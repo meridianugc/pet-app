@@ -65,7 +65,7 @@ namespace PocketPet
         {
             if (w == null && it == null) return;
             var s = I; if (s.ride.isPlaying) { s.ride.volume = Mathf.MoveTowards(s.ride.volume, s.rideGoal > 0 ? 0.15f + 0.5f * s.rideGoal : 0, Time.unscaledDeltaTime * 1.5f); if (s.ride.volume <= 0 && s.rideGoal <= 0) s.ride.Stop(); }
-            string bed = w == null ? null : w.UnderLevel == 1 ? "under_works" : w.UnderLevel == 2 ? "under_drip" : null;
+            string bed = w == null ? null : w.UnderLevel == 1 ? "under_works" : w.UnderLevel == 2 ? "under_drip" : w.UnderLevel == 3 ? "under_hum" : w.UnderLevel == 4 ? "under_club" : null;
             if (bed != null && s.below.clip != null && s.below.clip.name != bed) { s.below.Stop(); s.below.clip = null; }
             Fade(s.below, bed != null ? 0.32f : 0, bed ?? "under_works");
             bool hall = w != null && (w.Id == "greathall" || w.IsConcourse), quiet = w != null && (w.Id == "airbridge" || w.Id == "airtrain" || w.Id == "citytrain" || w.Id == "airport");

@@ -353,6 +353,8 @@ namespace PocketPet
             foreach (var x in new[] { 22f, 29f }) { k.Cyl(mug, P(x - 0.6f, 0.77f, 40.5f), 0.045f, 0.1f, 12); k.Cyl(red, P(x + 0.55f, 0.77f, 40.8f), 0.045f, 0.1f, 12); for (int i = 0; i < 9; i++) k.Box(i % 4 == 1 ? red : card, P(x - 0.25f + i % 5 * 0.12f, 0.772f + i * 0.001f, 40.45f + i / 5 * 0.24f), V(0.065f, 0.002f, 0.095f), i * 37 % 40 - 20, 0.5f, true, true); }
             k.Tube(Shapes.Mat(Shapes.Hex("#24282E"), 0.5f), P(26, 2.45f, 36.19f), P(26, 2.45f, 36.24f), 0.2f, 24); k.Tube(card, P(26, 2.45f, 36.24f), P(26, 2.45f, 36.25f), 0.18f, 24); k.Box(red, P(26.04f, 2.51f, 36.255f), V(0.015f, 0.15f, 0.005f), Quaternion.Euler(0, 0, -35), Vector2.one * 0.5f, true, true); k.Box(red, P(25.95f, 2.45f, 36.255f), V(0.1f, 0.02f, 0.005f), 0, 0.5f, true, true);
             Poster(k, V(20.5f, 1.7f, 36.225f), 0, "LEVEL 2 IS CLOSED", "#7A4B31"); Poster(k, V(31.5f, 1.7f, 36.225f), 0, "BOWLING FRIDAY", "#2D6CA8"); Poster(k, V(33.975f, 1.7f, 39), 270, "NO LIZARDS ON SHIFT", "#2F7D4F");
+            // Tucked beside the notice nobody believes.
+            HidePhoto(1, V(22.0f, 1.55f, 36.225f), 0, V(22.0f, 0, 37.2f), 180);
             yield return null;
         }
 
