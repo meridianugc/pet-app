@@ -152,6 +152,9 @@ namespace PocketPet
             return h;
         }
 
+        /// Metres from the middle of the highway where it runs in its cut, from the last bend to the tunnel; far away anywhere else.
+        public static float CutSide(float x, float z) => x < ArcX - 20 || x > 300 || z < -20 || z > PortalZ + 24 ? 1e3f : z > ArcR ? Mathf.Abs(x - TubeX) : x < ArcX ? Mathf.Abs(z) : Mathf.Abs(new Vector2(x - ArcX, z - ArcR).magnitude - ArcR);
+
         /// The highway's cut from the last bend to the tunnel.
         static float PchCut(float x, float z, float h, bool under)
         {

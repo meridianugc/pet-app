@@ -9,7 +9,7 @@ namespace PocketPet
     {
         class Passer { public Avatar Look; public int Walk = -1; public float S, Pace, Side, Rest; public bool Back, Moving; public float Y; }
 
-        class Promenade { public readonly List<Vector3> P = new List<Vector3>(); public readonly List<float> L = new List<float>(); public float Room, Share; }
+        class Promenade { public readonly List<Vector3> P = new List<Vector3>(); public readonly List<float> L = new List<float>(); public float Room, Share, Clear = 0.15f; }
 
         const int WestCrowd = 22;
         readonly List<Passer> passers = new List<Passer>(); List<Promenade> promenades; float passerNext;
@@ -28,7 +28,7 @@ namespace PocketPet
             Walk(0.5f, 3, new Vector3(-6, T, 73), new Vector3(-690, T, 73)); Walk(0.5f, 1.5f, new Vector3(-6, T, 54.4f), new Vector3(-480, T, 54.4f)); Walk(1.1f, 2, new Vector3(-12, T, 48.5f), new Vector3(-480, T, 48.5f));
             Walk(0.6f, 2.5f, new Vector3(-6, T, 130.4f), new Vector3(-690, T, 130.4f)); Walk(0.6f, 2.5f, new Vector3(-6, T, 145.6f), new Vector3(-690, T, 145.6f));
             for (int i = 0; i < 7; i++) foreach (int e in new[] { -1, 1 }) { float x = West.StreetX(i) + e * (i == 4 || i == 2 ? 8.6f : 7.6f); if (x < 4) Walk(0.4f, 0.5f, new Vector3(x, T, 74), new Vector3(x, T, 200)); }
-            Walk(3, 1.2f, new Vector3(0, T, 53), new Vector3(0, 13, 14), new Vector3(0, West.PierY, West.PierFoot)); Walk(5, 4, new Vector3(-1, West.PierY, West.PierFoot - 2), new Vector3(-1, West.PierY, -262));
+            Walk(3, 1.2f, new Vector3(0, T, 53), new Vector3(0, 13, 14), new Vector3(0, West.PierY, West.PierFoot)); Walk(2.9f, 4, new Vector3(0, West.PierY, West.PierFoot - 2), new Vector3(0, West.PierY, -262)); all[all.Count - 1].Clear = 1.5f;
             var path = new List<Vector3>(); for (float x = 90; x > -1700; x -= 30) path.Add(new Vector3(x, 0, West.C(x) - 47.5f)); Walk(1, 5, path.ToArray());
             var hill = new List<Vector3>(); foreach (var p in West.Bluffs.P) if (p.x < -1130 && p.x > -1560) hill.Add(p + new Vector3(0, 0, -6)); if (hill.Count > 1) Walk(0.4f, 1, hill.ToArray());
             return all;
@@ -58,7 +58,7 @@ namespace PocketPet
             void Set(Passer p, int walk0, float s0) { p.Walk = walk0; p.S = s0; p.Back = Random.value < 0.5f; p.Pace = Random.Range(1.05f, 1.5f); p.Side = Random.Range(-1f, 1f); p.Rest = Random.value < 0.2f ? Random.Range(1f, 5f) : 0; p.Moving = false; p.Y = PasserAt(promenades[walk0], s0, out _).y + 0.5f; p.Look.Play("idle", false, true); Stand(p, 0); }
             void Stand(Passer p, float step)
             {
-                var w = promenades[p.Walk]; var at = PasserAt(w, p.S, out var dir); if (p.Back) dir = -dir; at += Vector3.Cross(Vector3.up, dir) * (Mathf.Abs(p.Side) * w.Room + 0.15f);
+                var w = promenades[p.Walk]; var at = PasserAt(w, p.S, out var dir); if (p.Back) dir = -dir; at += Vector3.Cross(Vector3.up, dir) * (Mathf.Abs(p.Side) * w.Room + w.Clear);
                 at.y = p.Y = Abroad.Level(at.x, at.z, p.Y); var t = p.Look.transform; t.position = at + Vector3.up * 0.1f * (w.Room < 1 ? 1 : 0); var turn = Quaternion.LookRotation(dir); t.rotation = step > 0 ? Quaternion.RotateTowards(t.rotation, turn, 300 * step) : turn;
             }
         }

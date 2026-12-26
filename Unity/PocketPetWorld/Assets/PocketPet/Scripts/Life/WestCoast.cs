@@ -31,7 +31,7 @@ namespace PocketPet
         /// (shape, height above the town, floors, look) of every building in a block, for the real one and its far twin.
         static List<(Rect foot, int look, int floors, int streets, int joined, int seed)> WestBlock(int i, bool back)
         {
-            var l = new List<(Rect, int, int, int, int, int)>(); float x0 = West.StreetX(i + 1) + 11, x1 = West.StreetX(i) - 11, wide = x1 - x0; int k = i * 7 + (back ? 31 : 3);
+            var l = new List<(Rect, int, int, int, int, int)>(); float x0 = West.StreetX(i + 1) + 11, x1 = West.StreetX(i) - 11, wide = x1 - x0; if (i < 0) i = 8; int k = i * 7 + (back ? 31 : 3);
             if (!back)
             {
                 // Hotels and apartments over the park, a row of shops on 2nd Street behind them.
@@ -64,7 +64,7 @@ namespace PocketPet
                     float a = s, b = Mathf.Min(s + 120, r.Len); var m = r.At((a + b) / 2, out _); var road = r; if (m.x < -2250) continue;
                     Put(r.Name, m.x - 62, m.z - 62, m.x + 62, m.z + 62, 760, 0, t => t.WestRoadSteps(road, a, b)).First = 200;
                 }
-            for (int i = 0; i < 7; i++)
+            for (int i = -1; i < 8; i++)
             {
                 int n = i; float x0 = West.StreetX(i + 1) + 10, x1 = West.StreetX(i) - 10;
                 foreach (bool back in new[] { false, true }) { bool bk = back; string far = "block" + n + (bk ? "b" : "a"); var p = Put("Santa Monica " + n + (bk ? " east" : " west"), x0, bk ? 147 : 76, x1, bk ? 203 : 130, 300, West.TownY, t => t.WestBlockSteps(n, bk)); p.Shown = (q, up) => { if (westFar.TryGetValue(far, out var g) && g != null) g.SetActive(!up); }; }
@@ -72,7 +72,7 @@ namespace PocketPet
             }
             Put("Pier bridge", -8, PierBridgeEnd, 8, 56, 560, 0, t => t.WestPierBridgeSteps()); Put("Pier deck", -88, West.PierTip, 48, West.PierFoot, 900, 0, t => t.WestPierSteps()).Lo = 5.5f;
             Put("Pier coaster", -86, -262, -11, -104, 1100, West.PierY, t => t.WestCoasterSteps(), -CoasterOffX, -CoasterOffZ).Hi = 60; Put("Pier wheel", 12, -236, 46, -164, 1300, West.PierY, t => t.WestWheelSteps()).Hi = 60;
-            Put("Pier stands", -11, West.PierTip, 11, West.PierFoot, 260, West.PierY, t => t.WestStandSteps()).Hi = 60; Put("Footbridge", -304, -46, -296, 48, 420, 0, t => t.WestFootbridgeSteps());
+            Put("Pier stands", -11, West.PierTip, 11, West.PierFoot, 260, West.PierY, t => t.WestStandSteps()).Hi = 60; Put("Pier life", -42, West.PierTip, 42, West.PierFoot, 240, West.PierY, t => t.WestPierLifeSteps()).Hi = 60; Put("Footbridge", -304, -46, -296, 48, 420, 0, t => t.WestFootbridgeSteps());
             // Houses on the sand, four to a piece.
             for (int i = 0; i < WestHomes; i += 4) { int n = i; float a = HomeX(Mathf.Min(i + 3, WestHomes - 1)), b = HomeX(i); Put("Beach houses " + n, a - 10, -45, b + 10, -16, 820, 0, t => t.WestHomeSteps(n)).Hi = 1e5f; }
             for (int i = 0; i < 18; i += 3) { int n = i; float x = -1170 - i * 22; Put("Palisades homes " + n, x - 56, West.C(x) + 46, x + 11, West.C(x) + 122, 900, West.BluffY, t => t.WestBluffHomeSteps(n)); }
@@ -90,7 +90,7 @@ namespace PocketPet
         IEnumerator WestFarSteps(Transform holder)
         {
             westFar.Clear();
-            for (int i = 0; i < 7; i++)
+            for (int i = -1; i < 8; i++)
                 foreach (bool back in new[] { false, true })
                 {
                     var k = new Kit { Chart = true };
@@ -99,6 +99,14 @@ namespace PocketPet
                 }
             // Santa Monica goes on behind 4th Street, then the flat city, then downtown's towers in the haze.
             var rng = new System.Random(26);
+            {
+                // South of the pier, on both sides of the highway's cut: low blocks, so the cut runs through a town.
+                var k = new Kit { Chart = true };
+                foreach (var (x0, x1, z0) in new[] { (112f, 176f, 118f), (256f, 420f, 70f) })
+                    for (float z = z0; z < 200; z += 34)
+                        for (float x = x0; x + 24 < x1; x += 27) FarHouse(k, new Rect(x, z, 22 + rng.Next(4), 18 + rng.Next(7)), WestLow[rng.Next(6)], 1 + rng.Next(3), 0, rng.Next(400));
+                var steps = k.BuildSteps(holder, "South side", true, true); while (steps.MoveNext()) yield return null; k.Built.transform.localPosition = V(0, West.TownY, 0);
+            }
             for (int c = 0; c < 5; c++)
             {
                 var k = new Kit { Chart = true };
@@ -153,7 +161,7 @@ namespace PocketPet
             foreach (var (foot, look, floors, streets, joined, seed) in list)
             {
                 // The first block has the old deco hotels; everywhere else tall fronts and shop rows.
-                if (!back && i < 2 && foot.y < 90 && foot.width < 40) DecoHotel(kit, fronts, lit, foot, DecoHouses[(i * 3 + seed) % DecoHouses.Length], Mathf.Min(floors, 7), streets, 0, seed, -1);
+                if (!back && i >= 0 && i < 2 && foot.y < 90 && foot.width < 40) DecoHotel(kit, fronts, lit, foot, DecoHouses[(i * 3 + seed) % DecoHouses.Length], Mathf.Min(floors, 7), streets, 0, seed, -1);
                 else CityBuilding(kit, fronts, foot, look, floors, streets, joined, seed);
                 ShadeFoot(kit, foot); yield return null;
             }

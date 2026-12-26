@@ -69,7 +69,12 @@ namespace PocketPet
             if (d < 17.4f) return WestShoulder;
             if (d > 480) return steep > 0.14f ? WestScree : Mathf.PerlinNoise(x * 0.01f + 90, c.z * 0.01f + 90) > 0.56f ? WestSage : WestDry;
             if (steep > 0.13f) return c.y - West.Top(x) * 0.6f > 3 && steep < 0.2f ? WestDry : WestCliff;
-            if (x > -790 && x < 330) return d < 56 && x < 60 ? WestLawn : WestPaved;
+            if (x > -790 && x < 330)
+            {
+                // Beside the highway's cut the bank ends in dry grass, and nothing is paved at its foot.
+                if (c.y < West.Top(x) - 1.5f) return d < 60 ? WestShoulder : WestDry;
+                return d < 56 && x < 60 ? WestLawn : West.CutSide(x, c.z) < 40 ? WestDry : WestPaved;
+            }
             return x < -1000 && x > -1640 && d < 140 ? WestLawn : WestDry;
         }
 

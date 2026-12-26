@@ -47,7 +47,7 @@ namespace PocketPet
 
         IEnumerator WestPierSteps()
         {
-            var deck = Sf("planks", "#A98A62"); var beam = Sf("timber", "#6E5A45"); var pile = Sf("timber", "#5E4C3B"); var rail = Sf("timber", "#B79A72"); var white = Pt("#F1EDE2", 0.3f); float y = West.PierY; var k = new Kit { Chart = true }; int n = 0;
+            var deck = Sf("planks", "#8C7A64", 0.8f); var beam = Sf("timber", "#6E5A45"); var pile = Sf("timber", "#5E4C3B"); var rail = Sf("timber", "#B79A72"); var white = Pt("#F1EDE2", 0.3f); float y = West.PierY; var k = new Kit { Chart = true }; int n = 0;
             foreach (var r in West.PierDecks)
             {
                 for (float z = r.yMin; z < r.yMax - 0.01f; z += 20) { float z1 = Mathf.Min(z + 20, r.yMax); k.Quad(deck, V(r.xMin, y + 0.03f, z), V(r.xMin, y + 0.03f, z1), V(r.xMax, y + 0.03f, z1), V(r.xMax, y + 0.03f, z), Uv2(r.xMin, z), Uv2(r.xMin, z1), Uv2(r.xMax, z1), Uv2(r.xMax, z)); }
@@ -114,9 +114,51 @@ namespace PocketPet
             }
             var pen = PenAt(k, Vector3.zero); for (float z = -52; z > -300; z -= 17.5f) foreach (int e in new[] { -1, 1 }) Bench(pen, e * 5.6f, z, e > 0 ? 270 : 90);
             for (int i = 0; i < 26; i++) Gull(k, V(-10.8f + i * 7 % 22, i % 3 == 0 ? 0.03f : 1.2f, -300 + i * 9.3f), i * 67); 
-            // The head of the pier: the bait shop and the cafe at the end of Route 66's world.
-            var wall = Sf("siding", "#E9E4D6"); var teal = Pt("#2F7F86", 0.45f); k.Block(wall, V(-22, 0, -294), V(22, 4.2f, 13)); k.Hip(Sf("shingle", "#5E6A6C"), V(-22, 4.2f, -294), 23, 14, 3.4f, 0, 0.7f); foreach (float x in new[] { -30, -26, -22, -18, -14f }) { k.Box(FarPane, V(x, 1.9f, -287.45f), V(2.9f, 1.9f, 0.06f)); k.Box(teal, V(x, 2.95f, -287.4f), V(3.2f, 0.16f, 0.14f), 0, 0.5f, true, true); k.Box(teal, V(x, 0.88f, -287.4f), V(3.2f, 0.12f, 0.14f), 0, 0.5f, true, true); } Solids.Add(new Rect(-33, -300.5f, 22, 13)); Sign(V(-22, 3.65f, -287.3f), 180, "END OF THE PIER CAFE", "#1F5FA8", 9, 0.8f, root);
             var steps = k.BuildSteps(root, "Pier stands", true, true); while (steps.MoveNext()) yield return null;
+        }
+
+        /// Life on the pier: the cafe at the end, its tables under umbrellas, the swing ride, lights across the deck,
+        /// planters, spyglasses, and fishing rods leaning on the rail.
+        IEnumerator WestPierLifeSteps()
+        {
+            var k = new Kit { Chart = true }; var wall = Sf("siding", "#E9E4D6"); var teal = Pt("#2F7F86", 0.45f); var white = Pt("#F6F4EE", 0.4f); var dark = Pt("#2B2E33", 0.45f); var wood = Sf("timber", "#A5835A");
+            // The cafe: windows all the way round, a serving counter toward the land, an awning over it.
+            const float X0 = -38, X1 = -15, Z0 = -305, Z1 = -293; float mx = (X0 + X1) / 2, mz = (Z0 + Z1) / 2; k.Block(Sf("concrete", "#A9A49A"), V(mx, 0, mz), V(X1 - X0 + 0.3f, 0.35f, Z1 - Z0 + 0.3f)); k.Block(wall, V(mx, 0.35f, mz), V(X1 - X0, 3.9f, Z1 - Z0)); k.Hip(Sf("shingle", "#5E6A6C"), V(mx, 4.25f, mz), X1 - X0 + 1.6f, Z1 - Z0 + 1.6f, 3.2f, 0, 0.5f);
+            Solids.Add(Rect.MinMaxRect(X0, Z0, X1, Z1)); foreach (float x in new[] { X0, X1 }) foreach (float z in new[] { Z0, Z1 }) k.Block(white, V(x, 0.3f, z), V(0.3f, 3.95f, 0.3f)); k.Block(white, V(mx, 4.05f, mz), V(X1 - X0 + 0.5f, 0.24f, Z1 - Z0 + 0.5f));
+            void Window(Vector3 c, float yaw, float w)
+            {
+                var p = new Pen(k, c.x, c.z, yaw); p.Box(FarPane, 0, 2.1f, 0.03f, w, 1.7f, 0.05f); p.Box(white, 0, 3.02f, 0.06f, w + 0.36f, 0.18f, 0.14f, true); p.Box(white, 0, 1.18f, 0.08f, w + 0.36f, 0.12f, 0.2f, true); foreach (int e in new[] { -1, 1 }) p.Box(white, e * (w / 2 + 0.08f), 2.1f, 0.06f, 0.16f, 1.9f, 0.12f); p.Box(white, 0, 2.1f, 0.07f, 0.07f, 1.7f, 0.07f); p.Box(white, 0, 2.45f, 0.07f, w, 0.07f, 0.07f, true);
+                foreach (int e in new[] { -1, 1 }) p.Box(teal, e * (w / 2 + 0.42f), 2.1f, 0.05f, 0.44f, 1.9f, 0.07f); p.Box(wood, 0, 0.92f, 0.2f, w, 0.26f, 0.32f, true); for (int i = 0; i < 6; i++) p.Ball(Pt(i % 3 == 0 ? "#E0577A" : i % 3 == 1 ? "#F2C23E" : "#5E8B45", 0.2f), -w / 2 + 0.2f + i * (w - 0.4f) / 5, 1.02f, 0.2f, 0.13f, 7);
+            }
+            for (int i = 0; i < 4; i++) { Window(V(X0 + 2.9f + i * 5.75f, 0, Z0), 180, 2.3f); } foreach (float z in new[] { Z0 + 3, Z1 - 3 }) { Window(V(X0, 0, z), 270, 2.3f); Window(V(X1, 0, z), 90, 2.3f); } Window(V(X0 + 2.6f, 0, Z1), 0, 2.3f); Window(V(X1 - 2.6f, 0, Z1), 0, 2.3f); yield return null;
+            {
+                var p = new Pen(k, mx, Z1); p.Box(Pt("#2A2521", 0.2f), 0, 2.05f, 0.02f, 11, 1.9f, 0.05f); p.Box(wood, 0, 1.05f, 0.28f, 11.4f, 0.1f, 0.62f, true); p.Box(white, 0, 3.1f, 0.05f, 11.4f, 0.18f, 0.16f, true); for (int i = 0; i < 5; i++) p.Box(white, -5.5f + i * 2.75f, 2.05f, 0.06f, 0.12f, 1.95f, 0.12f);
+                for (int i = 0; i < 24; i++) { float x = -5.75f + i * 0.5f; var m = i % 2 == 0 ? teal : white; k.Quad(m, p.P(x, 3.35f, 0.08f), p.P(x + 0.5f, 3.35f, 0.08f), p.P(x + 0.5f, 2.75f, 1.75f), p.P(x, 2.75f, 1.75f), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); k.Quad(m, p.P(x, 2.75f, 1.75f), p.P(x + 0.5f, 2.75f, 1.75f), p.P(x + 0.5f, 3.35f, 0.08f), p.P(x, 3.35f, 0.08f), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); p.Box(m, x + 0.25f, 2.62f, 1.75f, 0.5f, 0.28f, 0.03f, true); }
+                string[] cup = { "#D8433B", "#F2B91D", "#FBF8F0", "#2FA3A8" }; for (int i = 0; i < 18; i++) p.Cyl(Pt(cup[i % 4], 0.4f), -5.2f + i * 0.6f, 1.1f, 0.2f + i % 3 * 0.1f, 0.045f + i % 2 * 0.02f, 0.13f + i % 3 * 0.05f, 9); for (int i = 0; i < 7; i++) { float x = -4.8f + i * 1.6f; p.Cyl(Pt("#C9CDD0", 0.7f), x, 0, 1.1f, 0.03f, 0.74f, 8); p.Cyl(Pt("#C9CDD0", 0.7f), x, 0, 1.1f, 0.2f, 0.03f, 12); p.Cyl(Pt("#D8433B", 0.45f), x, 0.74f, 1.1f, 0.19f, 0.07f, 14); }
+                Sign(p.P(0, 3.75f, 0.2f), 0, "END OF THE PIER CAFE", "#1F5FA8", 9, 0.7f, root);
+            }
+            yield return null; string[] cloth = { "#D8433B", "#F2B91D", "#2FA3A8", "#FBF3E2" };
+            for (int i = 0; i < 10; i++) { float x = -37 + i % 5 * 5.4f, z = -286.5f + i / 5 * 5.6f; BayTable(k, V(x, 0.04f, z), i * 37, i % 3 == 2 ? null : cloth[i % 4]); Solids.Add(new Rect(x - 0.5f, z - 0.5f, 1, 1)); if (i % 3 == 2) yield return null; }
+            for (int i = 0; i < 6; i++) { var p = PenAt(k, V(-39.4f + i * 4.6f, 0.03f, -277.4f)); k.Block(wood, p.P(0, 0, 0), V(2.4f, 0.62f, 0.62f)); for (int j = 0; j < 4; j++) Shrub(PenAt(k, p.P(0, 0.45f, 0)), -0.85f + j * 0.57f, 0, 0.34f, j % 2 == 0 ? "6F8F4A" : "5B8B45", j % 2 == 0 ? "#E07FA0" : "#F0B03C", i * 5 + j); Solids.Add(new Rect(p.At.x - 1.2f, p.At.z - 0.3f, 2.4f, 0.6f)); }
+            // Lights strung across the deck from lamp to lamp, all the way out.
+            for (int i = 0; i < 11; i++) { float z = -48 - i * 22; LampString(k, V(-10.3f, 4.3f, z), V(10.3f, 4.3f, z - 22), 0.7f, i); LampString(k, V(10.3f, 4.3f, z), V(-10.3f, 4.3f, z - 22), 0.7f, i + 20); }
+            for (int i = 0; i < 9; i++) { float z = -70 - i * 24; Picnic(PenAt(k, V(0, 0.03f, z)), 0, 0, i * 9 - 30, i); Solids.Add(new Rect(-0.9f, z - 0.9f, 1.8f, 1.8f)); if (i % 3 == 2) yield return null; }
+            // Spyglasses and fishing rods along the rail, a bucket by each.
+            for (int i = 0; i < 6; i++) { float x = -36 + i * 14.4f; var p = PenAt(k, V(x, 0.03f, -310.8f), 180); p.Cyl(teal, 0, 0, 0, 0.16f, 1.15f, 12, 0.09f); k.Box(teal, p.P(0, 1.38f, 0), V(0.3f, 0.34f, 0.56f)); foreach (int e in new[] { -1, 1 }) p.Tube(dark, V(e * 0.08f, 1.42f, 0.2f), V(e * 0.08f, 1.46f, 0.44f), 0.06f, 8); }
+            for (int i = 0; i < 16; i++) { int e = i % 2 == 0 ? -1 : 1; float x = i < 8 ? e * 41.4f : -33 + (i - 8) * 9.7f, z = i < 8 ? -272 - i * 4.6f : -311.4f; Vector3 out_ = i < 8 ? V(e, 0, 0) : V(0, 0, -1), at = V(x, 0.03f, z); var tip = at + out_ * 2.2f + V(0, 2.9f, 0); k.Tube(dark, at - out_ * 0.3f, tip, 0.022f, 5, false, 0.006f); k.Tube(Pt("#DDE6EA", 0.6f), tip, tip + out_ * 1.2f + V(0, -9.4f, 0), 0.004f, 3, false); k.Cyl(Pt(i % 3 == 0 ? "#D8433B" : "#E8E4DA", 0.4f), at - out_ * 0.75f + V(0.3f, 0, 0.3f), 0.15f, 0.3f, 12, true, 0.5f, 0.18f); }
+            yield return null;
+            // The swing ride at the other corner of the head: a painted crown, and sixteen seats that fly out over the water.
+            var hub = V(27, 0, -287); Solids.Add(new Rect(hub.x - 1.8f, hub.z - 1.8f, 3.6f, 3.6f)); string[] paint = { "#E2463F", "#F2B91D", "#2FA3A8", "#FBF3E2" }; k.Cyl(Sf("boards", "#B98B5A"), hub, 7.2f, 0.12f, 40); k.Cyl(Pt("#E2463F", 0.45f), hub + V(0, 0.1f, 0), 1.7f, 1.1f, 24, true, 0.5f, 1.45f); k.Cyl(white, hub + V(0, 1.2f, 0), 0.75f, 7.2f, 20);
+            for (int i = 0; i < 12; i++) { float a = i * Mathf.PI / 6; k.Tube(Pt(paint[i % 4], 0.5f), hub + V(Mathf.Cos(a) * 0.8f, 1.3f, Mathf.Sin(a) * 0.8f), hub + V(Mathf.Cos(a + 1.6f) * 0.78f, 8.2f, Mathf.Sin(a + 1.6f) * 0.78f), 0.08f, 6, false); }
+            for (int i = 0; i < 30; i++) { float a = i * Mathf.PI / 15; if (i % 15 == 4) continue; k.Tube(white, hub + V(Mathf.Cos(a) * 10.2f, 0, Mathf.Sin(a) * 10.2f), hub + V(Mathf.Cos(a) * 10.2f, 1.05f, Mathf.Sin(a) * 10.2f), 0.04f, 7); float b = a + Mathf.PI / 15; if (i % 15 != 3) k.Tube(teal, hub + V(Mathf.Cos(a) * 10.2f, 1.05f, Mathf.Sin(a) * 10.2f), hub + V(Mathf.Cos(b) * 10.2f, 1.05f, Mathf.Sin(b) * 10.2f), 0.035f, 7, false); }
+            var steps = k.BuildSteps(root, "Pier life", true, true); while (steps.MoveNext()) yield return null;
+            var turn = new GameObject("Swing ride").transform; turn.SetParent(root, false); turn.localPosition = hub + V(0, 8.4f, 0); var c = new Kit { Chart = true }; var lit = new Kit(); const int N = 16;
+            for (int i = 0; i < N * 2; i++) { float a = i * Mathf.PI / N, b = a + Mathf.PI / N; var m = Pt(paint[i % 4], 0.5f); Vector3 P(float t, float r, float y) => V(Mathf.Cos(t) * r, y, Mathf.Sin(t) * r); c.Quad(m, P(a, 0.3f, 2.3f), P(b, 0.3f, 2.3f), P(b, 5.4f, 0.7f), P(a, 5.4f, 0.7f), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); c.Quad(white, P(a, 5.4f, 0), P(b, 5.4f, 0), P(b, 0.6f, 0.2f), P(a, 0.6f, 0.2f), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); c.Quad(m, P(a, 5.4f, 0.75f), P(b, 5.4f, 0.75f), P(b, 5.4f, -0.1f), P(a, 5.4f, -0.1f), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); lit.Dome(Shapes.Glow(Shapes.Hex(paint[i % 4])), P(a, 5.46f, 0.3f), 0.1f, 0.1f, 6, 2); }
+            c.Dome(Pt("#F2B91D", 0.6f), V(0, 2.2f, 0), 0.45f, 0.8f, 12, 4); c.Build(turn, "Crown", true, true); LitAfterDark(lit, turn, "Crown lights"); yield return null;
+            var seats = new List<Transform>();
+            for (int i = 0; i < N; i++) { float a = i * 360f / N; var arm = new GameObject("Seat").transform; arm.SetParent(turn, false); arm.localPosition = Quaternion.Euler(0, a, 0) * V(5, 0, 0); arm.localRotation = Quaternion.Euler(0, a, 0); var g = new Kit { Chart = true }; var m = Pt(paint[i % 3], 0.5f); foreach (int e in new[] { -1, 1 }) g.Tube(dark, V(0, 0, e * 0.1f), V(0, -5.4f, e * 0.27f), 0.014f, 4, false); g.Box(m, V(0, -6.05f, 0), V(0.46f, 0.07f, 0.54f), 0, 0.5f, true, true); g.Box(m, V(0, -5.75f, 0.0f) + V(0, 0, 0.27f), V(0.46f, 0.6f, 0.05f), 0, 0.5f, true, true); g.Box(white, V(0.22f, -5.72f, 0), V(0.04f, 0.05f, 0.54f), 0, 0.5f, true, true); foreach (int e in new[] { -1, 1 }) g.Tube(dark, V(0, -5.4f, e * 0.27f), V(0, -6.02f, e * 0.27f), 0.018f, 5, false); g.Build(arm, "Seat", true, true); seats.Add(arm); if (i % 5 == 4) yield return null; }
+            // Forty seconds of ride, then a rest: it winds up, flies, and settles again.
+            parcel.Ticks.Add(t => { float u = t % 60, fast = Mathf.SmoothStep(0, 1, Mathf.Clamp01(u / 12)) * (1 - Mathf.SmoothStep(0, 1, Mathf.Clamp01((u - 42) / 10))); turn.Rotate(0, fast * 62 * Time.deltaTime, 0, Space.Self); for (int i = 0; i < seats.Count; i++) { var e = seats[i].localEulerAngles; seats[i].localRotation = Quaternion.Euler(0, e.y, fast * 33); } });
         }
 
         IEnumerator WestFootbridgeSteps()
