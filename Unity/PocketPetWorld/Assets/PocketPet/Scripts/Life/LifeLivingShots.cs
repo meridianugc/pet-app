@@ -45,7 +45,7 @@ namespace PocketPet
             Hud.CloseModal(); if (InCar) ExitCar(); You.ResetAll(); SetSpeed(1); Weather.Force = 0; Save.money = 50000; Save.wanted = 0;
             Save.day = 8; while (!Careers.IsWorkday(Save.day)) Save.day++; int workday = Save.day;
             hold = 8 * 60 + 5; yield return Stand(new Vector3(-22, 0, -57), 90);
-            float wait = Time.unscaledTime + 120; while (!crowd.MovedIn && Time.unscaledTime < wait) yield return Play(0.5f);
+            Rig.Cam.enabled = false; for (int wait = 0; !crowd.MovedIn && wait < 6000; wait++) yield return Play(0.05f); Rig.Cam.enabled = true;
 
             // ---- The net and who lives on it.
             var net = Town.Net; int walks = net.Edges.Count(e => !e.Crossing), blocked = net.Edges.Count(e => !e.Crossing && e.Bad), lights = net.Edges.Count(e => e.Crossing && e.Light != null);
@@ -85,14 +85,14 @@ namespace PocketPet
             foreach (var (sort, name) in new[] { (StreetCrowd.Sort.Couple, "1604-couple"), (StreetCrowd.Sort.Friend, "1605-friends"), (StreetCrowd.Sort.Parent, "1606-pram"), (StreetCrowd.Sort.DogWalker, "1607-dog"), (StreetCrowd.Sort.Jogger, "1608-jogger") })
             {
                 StreetCrowd.Passer got = null;
-                bool Good(StreetCrowd.Passer p) => p.Sort == sort && p.Now == StreetCrowd.Doing.Walk && crowd.BodyOf(p) != null && Flat2D(p.P - You.transform.position) < 70 && (sort != StreetCrowd.Sort.Couple && sort != StreetCrowd.Sort.Friend || crowd.Company(p) > 0);
+                bool Good(StreetCrowd.Passer p) => p.Sort == sort && crowd.Alone(p) && p.Now == StreetCrowd.Doing.Walk && crowd.BodyOf(p) != null && Flat2D(p.P - You.transform.position) < 70 && (sort != StreetCrowd.Sort.Couple && sort != StreetCrowd.Sort.Friend || crowd.Company(p) > 0);
                 for (int i = 0; i < 90 && got == null; i++) { got = crowd.Find(Good); if (got == null) yield return Fast(2); }
                 Check("out walking: " + sort, got != null); if (got == null) continue;
                 yield return Play(1.5f); yield return Close(got, name, 3.0f, -1.1f, 0.8f);
             }
             foreach (var (what, name) in new[] { ("tie", "1609-tying-a-shoe"), ("watch", "1610-checking-the-time"), ("call", "1611-on-the-phone") })
             {
-                StreetCrowd.Passer got = null; for (int i = 0; i < 40 && got == null; i++) { got = crowd.Find(p => p.Sort == StreetCrowd.Sort.Shopper && p.Now == StreetCrowd.Doing.Walk && crowd.BodyOf(p) != null && Flat2D(p.P - You.transform.position) < 70); if (got == null) yield return Fast(2); }
+                StreetCrowd.Passer got = null; for (int i = 0; i < 40 && got == null; i++) { got = crowd.Find(p => p.Sort == StreetCrowd.Sort.Shopper && crowd.Alone(p) && p.Now == StreetCrowd.Doing.Walk && crowd.BodyOf(p) != null && Flat2D(p.P - You.transform.position) < 70); if (got == null) yield return Fast(2); }
                 if (got == null) { Check("somebody to " + what, false); continue; }
                 StreetCrowd.ShowDoing(got, what); yield return Play(what == "tie" ? 2.4f : 1.2f); yield return Close(got, name, 2.2f, 0.9f, what == "tie" ? 0.5f : 1.1f);
             }
@@ -120,12 +120,12 @@ namespace PocketPet
 
             // ---- Leaving home by the front door.
             var early = Locals.All.Where(l => l.Home.Step != null && l.Working(workday)).OrderBy(l => Flat2D(l.Home.Door - new Vector3(0, 0, -12))).ToList(); bool left = false;
-            foreach (var l in early.Take(4))
+            foreach (var l in early.Take(9))
             {
                 Save.day = workday; Save.minute = l.Starts - 14; var f = l.Home.Step.Value - l.Home.Into * 6;
-                yield return Stand(f, Quaternion.LookRotation(l.Home.Into).eulerAngles.y); yield return Fast(1.5f); if (!l.AtHome) continue;
+                yield return Stand(f, Quaternion.LookRotation(l.Home.Into).eulerAngles.y); yield return Fast(1.5f); if (!l.AtHome) { Note("INFO  " + l.Name + " is out early: " + l.Walk.Now); continue; }
                 Save.minute = l.Starts - 0.05f; float end = Time.time + 25; Rig.Cam.enabled = false; while (Time.time < end && !(crowd.BodyOf(l.Walk) != null && l.Walk.Now == StreetCrowd.Doing.Walk && l.Walk.At >= 1)) yield return null; Rig.Cam.enabled = true;
-                var body = crowd.BodyOf(l.Walk); if (body == null) continue;
+                var body = crowd.BodyOf(l.Walk); if (body == null) { Note($"INFO  {l.Name} starts {l.Starts}, now {Save.minute:0.0}: {l.Walk.Now}, leg {l.Walk.At} of {l.Walk.Way.Count}, at {l.Walk.P}, you {You.transform.position}, {crowd.Bodies} bodies"); Rig.Cam.enabled = true; continue; }
                 left = true; Note("INFO  " + l.Name + " came out at " + body.position.ToString("0.00") + ", door " + l.Home.Door.ToString("0.00"));
                 Hold(f + Vector3.up * 1.7f, l.Home.Door + Vector3.up * 0.8f); yield return Still("1617-leaving-home"); yield return Play(1.2f); yield return Still("1618-down-the-steps"); yield return Fast(5); yield return Close(l.Walk, "1619-neighbor");
                 // Say hi.
@@ -151,6 +151,7 @@ namespace PocketPet
             }
 
             Time.captureDeltaTime = 0; Weather.Force = -1; Application.logMessageReceived -= hook;
+            Note($"INFO  longest it took to make or change one person: {crowd.Worst:0.0} ms, {crowd.Made} made");
             Check("no errors", errors.Count == 0, errors.Count + " errors"); foreach (var e in errors) Note(e);
             Note(bad == 0 ? "ALL GOOD" : bad + " to look at");
         }

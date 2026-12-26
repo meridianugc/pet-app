@@ -123,11 +123,11 @@ namespace PocketPet
         /// Somebody's clip of you is on Glimmer. Good for your following; less good if it was a crime.
         void Posted(string what, int phones)
         {
-            bool crime = what != "drift"; bool big = Random.value < 0.08f;
+            bool stunt = what == "wheelie" || what == "knee down" || what == "lane split" || what == "crashed a motorcycle"; bool crime = what != "drift" && !stunt; bool big = Random.value < 0.08f;
             int gain = Save.glimOn ? Mathf.RoundToInt((12 + Save.glimFollowers * 0.012f) * phones * Random.Range(0.7f, 1.4f) * (big ? 6 : 1)) : 0;
             Save.glimFollowers += gain;
             if (crime) Save.heat = Mathf.Min(100, Save.heat + 1.5f * phones);
-            string clip = what == "drift" ? "your drift" : what == "police chase" ? "you running from the police" : "your driving";
+            string clip = what == "drift" ? "your drift" : what == "police chase" ? "you running from the police" : what == "wheelie" ? "your wheelie" : what == "knee down" ? "you dragging a knee" : what == "lane split" ? "you splitting lanes" : stunt ? "you coming off a motorcycle" : "your driving";
             Toast((big ? "A clip of " + clip + " is going viral" : "Somebody posted a clip of " + clip) + (gain > 0 ? "  ·  +" + Short(gain) + " followers" : crime ? "  ·  the police watch those too" : ""));
             if (gain > 0) Sfx("ui_pluck_001", 0.5f);
         }

@@ -36,7 +36,7 @@ namespace PocketPet
 
             Hud.CloseModal(); if (InCar) ExitCar(); You.ResetAll(); SetSpeed(1); Weather.Force = 0; Save.money = 50000; Save.wanted = 0; Save.heat = 0; Save.day = 8; while (!Careers.IsWorkday(Save.day)) Save.day++;
             var main = new Vector3(-22, 0, -57); yield return Stand(main, 90);
-            float wait = Time.unscaledTime + 120; while (!crowd.MovedIn && Time.unscaledTime < wait) yield return Play(0.5f); yield return Fast(20);
+            Rig.Cam.enabled = false; for (int wait = 0; !crowd.MovedIn && wait < 6000; wait++) yield return Play(0.05f); Rig.Cam.enabled = true; yield return Fast(20);
 
             // ---- The regulars.
             for (int i = 0; i < 60 && (folk == null || !folk.TrueForAll(f => f.Tried)); i++) yield return Play(0.3f);

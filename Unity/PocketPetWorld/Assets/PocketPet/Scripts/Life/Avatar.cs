@@ -605,6 +605,8 @@ namespace PocketPet
             rateFrame = Time.frameCount;
         }
         public float Fade = 8;
+        /// How much of the standing pose goes into the walk (0: the plain clip).
+        public float Ease;
         /// Stepping backwards: the walk plays the other way round.
         public bool Backward;
 
@@ -629,9 +631,11 @@ namespace PocketPet
                 if (loopOnce && clip != null && !clip.isLooping && p.GetTime() > clip.length) p.SetTime(0);
                 if (clip != null && p.GetSpeed() < 0 && p.GetTime() < 0.02) p.SetTime(p.GetTime() + clip.length);
             }
+            // An easy walk: some of the standing pose mixed in, for shorter steps and knees that don't lift so high.
+            float ease = current == "walk" && Ease > 0 ? Ease : 0; int rest = ease > 0 && slots.TryGetValue("idle", out var still) ? still : -1;
             for (int i = 0; i < playables.Count; i++)
             {
-                float w = slots.TryGetValue(current, out var c) && c == i ? 1 : 0;
+                float w = slots.TryGetValue(current, out var c) && c == i ? 1 - ease : i == rest ? ease : 0;
                 mixer.SetInputWeight(i, Mathf.MoveTowards(mixer.GetInputWeight(i), w, Time.deltaTime * Fade));
             }
             // Measure how fast this person really moves, and match the stride to it, so feet
@@ -648,7 +652,7 @@ namespace PocketPet
             if (rateFrame < Time.frameCount - 1 && (current == "walk" || current == "walk_carry" || current == "run") && slots.TryGetValue(current, out var mi))
             {
                 var mp = playables[mi];
-                float rate = current == "run" ? Mathf.Clamp(measured / 3.6f, 0.75f, 1.25f) : Mathf.Clamp(measured / 1.7f, 0.62f, 1.3f);
+                float rate = current == "run" ? Mathf.Clamp(measured / 3.6f, 0.75f, 1.25f) : Mathf.Clamp(measured / (1.7f * (1 - ease * 0.85f)), 0.62f, 1.4f);
                 if (measured < 0.05f) rate = 0.8f;
                 if (mp.GetSpeed() != 0) mp.SetSpeed(Backward ? -rate : rate);
             }

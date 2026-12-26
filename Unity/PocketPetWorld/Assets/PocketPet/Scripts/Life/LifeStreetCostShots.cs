@@ -18,19 +18,27 @@ namespace PocketPet
             var log = new StringBuilder(); void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "streetcost-report.txt"), log.ToString()); }
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Save.day = 8; while (!Careers.IsWorkday(Save.day)) Save.day++; Save.wanted = 0; Weather.Force = 0;
             int n = 0;
+            using var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count"); using var tris = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
             foreach (var (name, at, yaw) in new[] { ("Main Street", new Vector3(-22, 0, -57), 90f), ("Maple Lane", new Vector3(-20, 0, -7.6f), 90f), ("Maple City", new Vector3(430, 0, -254), 90f), ("Silver Bay", new Vector3(1100, 0, -80), 90f), ("Palm Shores", new Vector3(200, 0, -470), 90f), ("Pinecrest", new Vector3(-1200, 0, 306), 270f), ("Main Street again", new Vector3(-22, 0, -57), 90f) })
             {
                 Save.minute = 8 * 60; You.ResetAll(); You.Place(at, yaw); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.ShoulderFrom(yaw); Rig.Snap();
-                float end = Time.unscaledTime + 40; while (Time.unscaledTime < end) { Save.minute = 8 * 60; yield return null; }
+                // Long enough for the street to settle: without drawing, so it's thousands of frames on a slow test computer too.
+                Rig.Cam.enabled = false; Time.captureDeltaTime = 1 / 30f; for (int i = 0; i < (n == 0 ? 3000 : 1200); i++) { Save.minute = 8 * 60; yield return null; } Time.captureDeltaTime = 0; Rig.Cam.enabled = true;
                 IEnumerator Time_(bool drawing, List<double> ms)
                 {
                     Rig.Cam.enabled = drawing; for (int i = 0; i < 10; i++) yield return null;
-                    var clock = Stopwatch.StartNew(); double last = 0; for (int i = 0; i < (drawing ? 60 : 400); i++) { yield return null; double now = clock.Elapsed.TotalMilliseconds; ms.Add(now - last); last = now; }
+                    var clock = Stopwatch.StartNew(); double last = 0; for (int i = 0; i < (drawing ? 24 : 600); i++) { yield return null; double now = clock.Elapsed.TotalMilliseconds; ms.Add(now - last); last = now; }
                     Rig.Cam.enabled = true;
                 }
-                var work = new List<double>(); var all = new List<double>(); yield return Time_(false, work); yield return Time_(true, all); work.Sort(); all.Sort();
+                var work = new List<double>(); var all = new List<double>(); var empty = new List<double>(); yield return Time_(false, work); yield return Time_(true, all);
+                long dc = draws.LastValue, tr = tris.LastValue;
+                // The same picture without anybody in it: what the people cost, on this very computer.
+                var hid = new List<Renderer>(); foreach (var a in Avatar.Live) if (a != null && a.isActiveAndEnabled && a.transform != You.transform) foreach (var r in a.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; hid.Add(r); }
+                yield return Time_(true, empty); long dc0 = draws.LastValue, tr0 = tris.LastValue; foreach (var r in hid) if (r != null) r.enabled = true;
+                work.Sort(); all.Sort(); empty.Sort();
                 var people = Avatar.Live.Where(a => a != null && a.isActiveAndEnabled).ToList(); var cam = Rig.Cam.transform.position;
                 Note($"{name,-20} everything but drawing {work[work.Count / 2],6:0.00} ms (slow ones {work[(int)(work.Count * 0.98f)],6:0.00}), with drawing {all[all.Count / 2],7:0.0} ms, people {people.Count,3}, within 60 m {people.Count(a => (a.transform.position - cam).magnitude < 60),3}, held {HeldMB()} MB");
+                Note($"{"",-20} draws {dc}, without people {dc0}; triangles {tr / 1000}k, without {tr0 / 1000}k; drawing without people {empty[empty.Count / 2],7:0.0} ms; five slowest without drawing: {string.Join(", ", work.Skip(work.Count - 5).Select(x => x.ToString("0")))} ms");
                 yield return snap("170" + n++ + "-" + name.ToLowerInvariant().Replace(' ', '-'), 0.2f);
             }
             Note("DONE");

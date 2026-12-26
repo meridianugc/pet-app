@@ -49,7 +49,7 @@ namespace PocketPet
 
         void WorksTick(float dt)
         {
-            if (Traffic == null || !Town.Net.Ready) return;
+            if (Traffic == null || Town.Net == null || !Town.Net.Ready) return;
             BumpTick(dt); float hour = Save.minute / 60; var me = Rig.Cam.transform.position;
             if ((worksClock -= dt) <= 0)
             {

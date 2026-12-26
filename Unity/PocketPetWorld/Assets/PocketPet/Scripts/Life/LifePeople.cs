@@ -259,7 +259,7 @@ namespace PocketPet
         /// The people in other cities are only a name and a place until you're in the neighborhood. True when they should be there in person.
         bool NearFolk(Townie t, int slot)
         {
-            if (!cornersFound) { if (Town.Net.Ready) FindCorner(); if (!cornersFound) return false; }
+            if (!cornersFound) { if (Town.Net != null && Town.Net.Ready) FindCorner(); if (!cornersFound) return false; }
             if (t.Mode != 0 && t.Mode != 3) return true;
             t.Far = false; if (slot < 0) return true;
             int spot = t.P.Spots[slot]; var s = People.Spots[spot]; float d = Flat(s.at - You.transform.position).magnitude;

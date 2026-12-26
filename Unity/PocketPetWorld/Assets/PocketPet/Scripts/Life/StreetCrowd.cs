@@ -85,6 +85,11 @@ namespace PocketPet
 
         void OnDestroy() => byBody.Clear();
 
+        /// Everybody a full street needs, made while the game loads: made on the street, each one is a hitch.
+        public void MakeReady() { while (frames.Count < MostStrangers + 3) if (NewFrame(null) == null) return; }
+        /// The longest any one body took to make or change since the game started, for the test tour.
+        public double Worst { get; private set; }
+
         // ---------- The hour ----------
 
         static readonly float[] Weekday = { 0.10f, 0.07f, 0.05f, 0.05f, 0.08f, 0.18f, 0.40f, 0.78f, 1.00f, 0.80f, 0.66f, 0.72f, 0.92f, 0.84f, 0.68f, 0.72f, 0.86f, 1.00f, 0.92f, 0.76f, 0.62f, 0.48f, 0.32f, 0.18f };
@@ -126,7 +131,7 @@ namespace PocketPet
             if (jumped) for (int i = strangers.Count - 1; i >= 0; i--) if (Flat(strangers[i].P - eye) > Seen) Leave(strangers[i]);
             Fill();
             OneWay();
-            OnRoad.Clear();
+            OnRoad.Clear(); Elbows(dt);
             Notice(dt);
             for (int i = strangers.Count - 1; i >= 0; i--) Step(strangers[i], dt);
             foreach (var p in locals) if (p.Body != null) Step(p, dt);
@@ -134,6 +139,43 @@ namespace PocketPet
         }
 
         static float Flat(Vector3 v) { v.y = 0; return v.magnitude; }
+
+        readonly List<Passer> about = new List<Passer>();
+
+        /// Nobody stands inside anybody else: people who end up too close step apart, each to their own right.
+        void Elbows(float dt)
+        {
+            about.Clear();
+            foreach (var f in frames) { var p = f.P; if (p != null && f.Out && !p.Shaken && p.In == null && p.FleeFor <= 0 && p.Now != Doing.Sit && p.Now != Doing.Inside && !Lent(f)) about.Add(p); }
+            for (int i = 0; i < about.Count; i++)
+                for (int j = i + 1; j < about.Count; j++)
+                {
+                    Passer a = about[i], b = about[j]; var d = b.P - a.P; if (Mathf.Abs(d.x) > 1.7f || Mathf.Abs(d.z) > 1.7f || Mathf.Abs(d.y) > 1) continue; d.y = 0;
+                    bool party = a.Lead == b || b.Lead == a || a.Lead != null && a.Lead == b.Lead;
+                    float room = party ? 0.46f : a.Pram != null || b.Pram != null ? 0.95f : 0.62f, far = d.magnitude; if (far >= room) continue;
+                    var apart = far > 0.03f ? d / far : Quaternion.Euler(0, i * 73, 0) * Vector3.forward;
+                    float push = Mathf.Min((room - far) / 2 + 0.004f, 0.9f * dt);
+                    Nudge(a, -apart, push); Nudge(b, apart, push);
+                }
+        }
+
+        void Nudge(Passer p, Vector3 way, float far)
+        {
+            // Walking straight at each other they'd only stop dead: go round.
+            var right = Quaternion.Euler(0, p.Yaw, 0) * Vector3.right; var to = p.P + (p.Now == Doing.Walk ? (way + right * 0.8f).normalized : way) * far;
+            if (town.FreeStep(to)) p.P = new Vector3(to.x, p.P.y, to.z);
+        }
+
+        /// Which side of the line to walk on so a lamp post or a tree isn't in the way.
+        float Round(Passer p, Vector3 from, Vector3 way, Vector3 right, float side)
+        {
+            var on = from + way * Vector3.Dot(p.P - from, way); on.y = 0;
+            bool Free(float s) { for (float a = -0.3f; a < 1.8f; a += 0.45f) if (!town.FreeStep(on + way * a + right * s)) return false; return true; }
+            if (Free(side)) return side;
+            foreach (float s in Sides) if (Free(s)) return s;
+            return side;
+        }
+        static readonly float[] Sides = { 0.5f, -0.3f, 0.7f, -0.55f, -0.8f, 0.95f };
 
         void Settle()
         {
@@ -261,9 +303,16 @@ namespace PocketPet
 
         Frame NewFrame(Local l)
         {
+            long began = Launch.Now; try { return NewBody(l); } finally { Took(began); }
+        }
+
+        void Took(long began) { double ms = (Launch.Now - began) * 1000.0 / System.Diagnostics.Stopwatch.Frequency; if (MovedIn && ms > Worst) Worst = ms; }
+
+        Frame NewBody(Local l)
+        {
             int i = frames.Count; string model = Models[i % Models.Length];
             var a = l != null ? Avatar.Spawn(transform, l.Model, l.Skin, l.Hair, l.Top, l.Bottom, l.Name) : Avatar.Spawn(transform, model, (i * 5 + 1) % 6, (i * 3) % 8, (i * 7 + 2) % 12, (i * 3 + 1) % 8, "Passer-by");
-            if (a == null) return null;
+            if (a == null) return null; a.Ease = 0.22f + i * 7 % 10 * 0.014f;
             var f = new Frame { A = a, As = l, Hands = a.gameObject.AddComponent<Gesture>(), Pose = GunPose.On(a) };
             a.gameObject.SetActive(false); frames.Add(f); byBody[a] = f; Joined?.Invoke(a);
             return f;
@@ -287,9 +336,10 @@ namespace PocketPet
             var l = p.Who; bool duty = l.OnRounds(day, minute);
             if (f.As != l || f.Duty != duty)
             {
+                long began = Launch.Now;
                 f.As = l; f.Duty = duty; if (f.A.TryGetComponent<Umbrella>(out var u)) { Destroy(u); var shade = f.A.transform.Find("Umbrella"); if (shade != null) Destroy(shade.gameObject); }
                 if (f.Bag != null) Destroy(f.Bag); f.Bag = null; f.Satchel = false;
-                ArmyKit.Clear(f.A); Uniform(f, l, duty); f.A.name = l.Name; f.Hands.Restart(); f.Fist = null;
+                ArmyKit.Clear(f.A); Uniform(f, l, duty); f.A.name = l.Name; f.Hands.Restart(); f.Fist = null; Took(began);
             }
             Wear(p, f);
         }
@@ -513,10 +563,10 @@ namespace PocketPet
             if (p.OnRoad) { if (cross) OnRoad.Add(p.P); else p.OnRoad = false; }
 
             // Keep right, and swing out a little for whoever is coming.
-            if ((tick + p.GetHashCode()) % 7 == 0) p.Aside = Room(p);
-            p.Side = Mathf.MoveTowards(p.Side, leg.Via < 0 ? 0 : 0.17f + p.Aside, dt * 0.7f);
             var way = leg.P - from; way.y = 0; bool last = p.At == p.Way.Count - 1;
             var right = way.sqrMagnitude > 0.05f ? new Vector3(way.z, 0, -way.x).normalized : Vector3.zero;
+            if ((tick + p.GetHashCode()) % 7 == 0) { p.Aside = Room(p); if (leg.Via >= 0 && !cross && right != Vector3.zero) p.Aside = Round(p, from, way.normalized, right, 0.17f + p.Aside) - 0.17f; }
+            p.Side = Mathf.MoveTowards(p.Side, leg.Via < 0 ? 0 : 0.17f + p.Aside, dt * 0.9f);
             var to = leg.P + right * p.Side; var d = to - p.P; d.y = 0; float left = d.magnitude;
             bool jog = p.Sort == Sort.Jogger || p.Rush > 2;
             if (left < (leg.Via >= 0 && !last ? 0.5f : 0.1f)) { Passed(p); return; }
@@ -730,6 +780,8 @@ namespace PocketPet
 
         public Passer Find(System.Predicate<Passer> what) => strangers.Find(what) ?? locals.Find(p => p.Body != null && what(p));
         public int Company(Passer p) => p.With.Count;
+        /// Nobody else close by, apart from whoever they came with.
+        public bool Alone(Passer p) { foreach (var f in frames) { var o = f.P; if (o != null && f.Out && o != p && o.Lead != p && p.Lead != o && Flat(o.P - p.P) < 2.5f) return false; } return true; }
         public Transform BodyOf(Passer p) => p?.Body?.A != null ? p.Body.A.transform : null;
         /// How many of the people walking stand somewhere a person can't.
         public int Stuck(out string where)

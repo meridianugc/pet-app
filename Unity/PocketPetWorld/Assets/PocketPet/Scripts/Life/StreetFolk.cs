@@ -141,7 +141,7 @@ namespace PocketPet
         void FolkTick(float dt)
         {
             if (folk == null) { MakeFolk(); return; }
-            if (!Town.Net.Ready) return;
+            if (Town.Net == null || !Town.Net.Ready) return;
             var me = Rig.Cam.transform.position; float hour = Save.minute / 60;
             if (folkLooking != null) { if (!folkLooking.MoveNext()) { folkLooking = null; folkFor.Tried = true; } return; }
             if ((folkClock -= dt) <= 0)

@@ -145,7 +145,11 @@ jobs:
           GAME=$(find "$RUNNER_TEMP/game/StandaloneLinux64" -maxdepth 1 -type f -name "PocketPet*" ! -name "*.so" | head -1)
           chmod +x "$GAME"
           W=1311; H=603; [ "$TOUR" = sharp ] && { W=2622; H=1206; }   # the phone's own size, to judge how sharp it is
-          xvfb-run -a -s "-screen 0 ${W}x${H}x24 +extension GLX" "$GAME" -force-glcore -screen-width $W -screen-height $H -screen-fullscreen 0 -logFile "$RUNNER_TEMP/game.log" &
+          MORE=""   # smaller blocks of engine memory: does less stay set aside for nothing?
+          B=-memorysetup
+          [ "$TOUR" = memsmall ] && MORE="$B-main-allocator-block-size=4194304 $B-gfx-main-allocator-block-size=4194304 $B-cache-allocator-block-size=1048576 $B-thread-allocator-block-size=4194304 $B-gfx-thread-allocator-block-size=4194304 $B-typetree-allocator-block-size=1048576"
+          [ "$TOUR" = memtiny ] && MORE="$B-main-allocator-block-size=1048576 $B-gfx-main-allocator-block-size=1048576 $B-cache-allocator-block-size=524288 $B-thread-allocator-block-size=1048576 $B-gfx-thread-allocator-block-size=1048576 $B-typetree-allocator-block-size=524288"
+          xvfb-run -a -s "-screen 0 ${W}x${H}x24 +extension GLX" "$GAME" -force-glcore -screen-width $W -screen-height $H -screen-fullscreen 0 $MORE -logFile "$RUNNER_TEMP/game.log" &
           for i in $(seq 1 1560); do
             [ -f "$DATA/shots/done.txt" ] && break
             sleep 5
@@ -155,6 +159,7 @@ jobs:
             if [ "$NEWEST" != "$LAST" ]; then LAST="$NEWEST"; SINCE=$i; fi
             if [ $((i - ${SINCE:-0})) -gt 144 ]; then echo "No new picture for 12 minutes after $LAST: the tour is stuck"; tail -60 "$RUNNER_TEMP/game.log"; break; fi
           done
+          [ -n "${TOUR##mem*}" ] || { sleep 20; grep -nE "memorysetup|ALLOC_|Peak|bytes" "$RUNNER_TEMP/game.log" | tail -150 > "$DATA/shots/engine-report.txt"; }
           mkdir -p "$RUNNER_TEMP/shots"
           cp "$DATA/shots/"*.png "$DATA/shots/"*-report.txt "$RUNNER_TEMP/shots/" 2>/dev/null || true
           grep -nE -A6 "PocketPet\]|Exception|Error|Vulkan|GPU|OpenGL|renderer" "$RUNNER_TEMP/game.log" | head -200 > "$RUNNER_TEMP/shots/game-log.txt" || true

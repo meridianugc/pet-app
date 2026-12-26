@@ -4,3 +4,6 @@ Engine sound banks (i6, v12, v8) were rendered with:
 Presets used (Engine Simulator example engines): 2JZ inline-six (i6), Lexus 1LR-GUE V10 (v10), Ferrari F136 V8 (f136), GM LS V8 (v8, and coyote with a 7500 rpm redline), Subaru EJ25 unequal-header (ej25, 6700 rpm), generic 60-degree V6 (vq, 7400 rpm).
 
 moto (the dirt bike): a real motocross bike recorded on board, Freesound 450020 by kyles, CC0 (https://freesound.org/s/450020/), cut into loops by Tools/audio/moto.py.
+
+vtwin (the Iron Horse cruiser and chopper): a real Harley-Davidson, Freesound 536730 by egomassive, CC0 (https://freesound.org/s/536730/), and the idle of a real Harley-Davidson Shovelhead, Freesound 185077 by klankbeeld, CC BY 4.0 (https://freesound.org/s/185077/, https://creativecommons.org/licenses/by/4.0/). Both cut into loops and changed in pitch by Tools/audio/bikes.py.
+inline (the Kaze sport bike): "motorcycle sprint", a real sport bike, Freesound 7917 by Anton, CC BY 4.0 (https://freesound.org/s/7917/, https://creativecommons.org/licenses/by/4.0/), cut into loops and changed in pitch by Tools/audio/bikes.py.
