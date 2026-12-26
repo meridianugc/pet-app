@@ -164,6 +164,13 @@ namespace PocketPet
             if (d.sqrMagnitude > 0.5f) lookedAt = Clock;
         }
 
+        /// Moves everything the camera remembers along with you, so a road can go on somewhere else without a blink.
+        public void Carry(Vector3 by)
+        {
+            Focus += by; focusSmooth += by; shoulderPos += by; shoulderPivot += by; shoulderPivotLast += by; carLast += by;
+            Cam.transform.position += by;
+        }
+
         /// The gun jumps: most of it settles back by itself, the rest you pull down again.
         public void KickBy(float up, float side) { kick += new Vector2(up, side) * 0.65f; ShoulderPitch = Mathf.Max(Eyes ? -78 : -35, ShoulderPitch - up * 0.35f); Yaw += side * 0.35f; }
 
@@ -567,7 +574,7 @@ namespace PocketPet
             if (!below) position = HomeGarage.CameraFit(car, position);
             if (position != open) SqueezedBy += "garage ";
             position = DriveWash.CameraFit(car, position);
-            if (Mtn.InTube(car)) position = Mtn.TubeFit(car, position);
+            if (Mtn.InTube(car)) position = Mtn.TubeFit(car, position); else if (car.z < -5000) position = Abroad.TubeFit(car, position);
             // Squeezed in by a wall or a deck: move in quickly, ease back out.
             var want = AboveMountain(position) - ideal;
             push = snap ? want : Vector3.SmoothDamp(push, want, ref pushV, want.sqrMagnitude > push.sqrMagnitude ? 0.2f : 0.4f, 13, dt);

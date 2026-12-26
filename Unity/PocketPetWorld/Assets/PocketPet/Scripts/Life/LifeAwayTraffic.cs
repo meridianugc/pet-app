@@ -60,12 +60,12 @@ namespace PocketPet
             foreach (var o in awayDrivers) if (o != d && (Flat(o.At) - mid).magnitude < 26) return false;
             var dir = (b - a).normalized;
             d.Line.Clear(); d.Top.Clear(); d.Line.Add(mid + Right(dir) * AwayLane(e)); d.Top.Add(40); d.Node = back ? e.A : e.B; d.Edge = k;
-            d.Cruise = (e.Road.Width > 7.4f ? 11 : 9) + Random.value * 3; d.Speed = d.Cruise * 0.7f; d.Along = d.Dodge = d.Stuck = 0;
-            Ahead(d); d.At = d.Line[0];
+            d.Cruise = (e.Road.Width > 20 ? 17 : e.Road.Width > 7.4f ? 11 : 9) + Random.value * 3; d.Speed = d.Cruise * 0.7f; d.Along = d.Dodge = d.Stuck = 0;
+            Ahead(d); d.At = d.Line[0]; d.At.y = Abroad.H(d.At.x, d.At.z); if (Abroad.TunnelAt(new Vector3(d.At.x, West.TubeY(200), d.At.z), 4) != null) return false; if (d.Car != null) { var st = d.Car.transform.position; st.y = d.At.y; d.Car.transform.position = st; }
             return d.Line.Count > 1;
         }
 
-        static float AwayLane(REdge e) => Mathf.Clamp(e.Road.Width / 4, 1.2f, 2.3f);
+        static float AwayLane(REdge e) => e.Road.Width > 20 ? 3.6f : Mathf.Clamp(e.Road.Width / 4, 1.2f, 2.3f);
 
         /// Adds the next roads to a driver's line until it reaches far enough ahead. Corners are rounded off.
         void Ahead(AwayDriver d)
@@ -132,10 +132,10 @@ namespace PocketPet
             Ahead(d);
             var way = d.Line[1] - d.Line[0]; float len = Mathf.Max(way.magnitude, 0.01f); way /= len; var at = d.Line[0] + way * Mathf.Min(d.Along, len);
             // Round what's parked at the curb.
-            bool blocked = false; var right = Right(way); for (int i = 0; i < 5; i++) { var q = at + way * (i * 3 - 1.5f) + right * 0.95f; if (Abroad.Here.Hit(new Vector2(q.x, q.z))) { blocked = true; break; } }
+            bool blocked = false; var right = Right(way); for (int i = 0; i < 5; i++) { var q = at + way * (i * 3 - 1.5f) + right * 0.95f; if (Abroad.Here.Hit(new Vector2(q.x, q.z), at.y)) { blocked = true; break; } }
             d.Dodge = Mathf.MoveTowards(d.Dodge, blocked ? 1.5f : 0, dt * Mathf.Min(1.6f, d.Speed * 0.22f)); at -= right * d.Dodge;
             // On the road's slope, front and back.
-            at.y = Abroad.H(at.x, at.z); var nose = at + way * 1.4f; nose.y = Abroad.H(nose.x, nose.z); var tail = at - way * 1.4f; tail.y = Abroad.H(tail.x, tail.z); d.At = at;
+            float was = pos.y; at.y = Abroad.Level(at.x, at.z, was); var nose = at + way * 1.4f; nose.y = Abroad.Level(nose.x, nose.z, was); var tail = at - way * 1.4f; tail.y = Abroad.Level(tail.x, tail.z, was); d.At = at;
             car.Drive(at, Quaternion.Slerp(car.transform.rotation, Quaternion.LookRotation(nose - tail), Mathf.Min(1, dt * 8)), d.Speed, braking || d.Speed < 0.2f);
             car.SetLights(night);
         }

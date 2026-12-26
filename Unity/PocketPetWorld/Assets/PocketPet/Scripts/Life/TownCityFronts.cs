@@ -26,6 +26,8 @@ namespace PocketPet
             public int Made;
             public IEnumerator Putting; public Transform Parts;     // the one being put out right now
             public int[] Pick;      // the shops this block draws from; left out, it's the common two dozen
+            public Vector3 Shift;     // how far its things were moved inside that piece
+            public Parcel Frame;      // the piece of a big land it belongs to (TownPieces.cs)
             public bool Ready => Putting == null && Made >= Shops.Count + Details.Count;
         }
         readonly List<CityFronts> cityFronts = new List<CityFronts>();
@@ -99,7 +101,7 @@ namespace PocketPet
         /// One shop, made the first time it's needed. It stays hidden; copies of it go on the street.
         IEnumerator UnitSteps(int id)
         {
-            if (unitHolder == null) { unitHolder = new GameObject("City shop patterns").transform; unitHolder.SetParent(root, false); unitHolder.gameObject.SetActive(false); }
+            if (unitHolder == null) { unitHolder = new GameObject("City shop patterns").transform; unitHolder.SetParent(parcel == null ? root : transform, false); unitHolder.gameObject.SetActive(false); }
             var g = new GameObject("City shop " + id).transform; g.SetParent(unitHolder, false);
             var inside = new GameObject("Inside").transform; inside.SetParent(g, false);
             var k = new Kit { Chart = true }; var glass = new Kit(); var ik = new Kit { Chart = true }; var cases = new Kit();
@@ -387,7 +389,7 @@ namespace PocketPet
         }
 
         /// Starts a block; finish it with CloseFronts.
-        CityFronts OpenFronts(Rect area) { var f = new CityFronts { Area = area }; cityFronts.Add(f); return f; }
+        CityFronts OpenFronts(Rect area) { var f = new CityFronts { Area = area, Frame = parcel }; if (parcel != null) parcel.Fronts.Add(f); else cityFronts.Add(f); return f; }
 
         GameObject CloseFronts(CityFronts f, Kit shell, string name)
         {
@@ -395,7 +397,7 @@ namespace PocketPet
             f.Far = f.FarKit.Build(go.transform, "Shop windows from afar", false, true);
             var glow = f.Glow.Build(go.transform, "Window light", false, true);
             foreach (var r in glow.GetComponentsInChildren<Renderer>()) { r.receiveShadows = false; r.gameObject.layer = 22; LampGlows.Add(r); }
-            Sightline.Add(go);
+            if (parcel == null) Sightline.Add(go);
             return go;
         }
 
@@ -438,12 +440,15 @@ namespace PocketPet
         void PutOut(CityFronts f)
         {
             if (f.Putting == null) f.Putting = PutOutSteps(f, f.Made++);
-            if (!f.Putting.MoveNext()) f.Putting = null;
+            if (f.Frame == null) { if (!f.Putting.MoveNext()) f.Putting = null; return; }
+            var was = Into(f.Frame);
+            try { if (!f.Putting.MoveNext()) f.Putting = null; } finally { Back(was); }
+            if (f.Ready) Attach(f);
         }
 
         IEnumerator PutOutSteps(CityFronts f, int i)
         {
-            if (f.Near == null) { f.Near = new GameObject("City shops"); f.Near.transform.SetParent(root, false); f.Near.SetActive(false); }
+            if (f.Near == null) { f.Near = new GameObject("City shops"); if (f.Frame == null) f.Near.transform.SetParent(root, false); f.Near.SetActive(false); }
             if (i < f.Shops.Count)
             {
                 var (unit, at, turn) = f.Shops[i];

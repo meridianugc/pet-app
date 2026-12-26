@@ -112,6 +112,8 @@ namespace PocketPet
             dir = Vector2.right; return l[0];
         }
 
+        bool pineWest;
+
         void PinecrestTick()
         {
             if (Town == null || snowfall == null) return;
@@ -126,7 +128,13 @@ namespace PocketPet
             bool coast = !Inside && cam.x < -70 && cam.x > Mtn.East && cam.z < -625;
             if (!pineViewLock)
             {
-                if (up && north)
+                if (Abroad.Here != null && Abroad.Here.Id == "west" && !Inside)
+                {
+                    // The whole bay, from the pier to the mountains and downtown behind.
+                    Rig.Cam.farClipPlane = 3600; RenderSettings.fogStartDistance = 500; RenderSettings.fogEndDistance = 3500; pineWest = true;
+                }
+                else if (pineWest) { pineWest = false; Rig.Cam.farClipPlane = Reach.Far; RenderSettings.fogStartDistance = InCar ? Reach.FogNearCar : Reach.FogNear; RenderSettings.fogEndDistance = InCar ? Reach.FogFarCar : Reach.FogFar; }
+                else if (up && north)
                 {
                     // Clear arctic air: see the fells and the northern lights.
                     Rig.Cam.farClipPlane = 2200;

@@ -9,7 +9,7 @@ namespace PocketPet
     /// fly there, while you're in the air. Its streets, walls and places plug into the same
     /// walking, driving and door systems as home. It's cut into 200 m tiles; only the tiles
     /// around you are switched on, so a country this big stays light on the phone.
-    public static class Abroad
+    public static partial class Abroad
     {
         public class Land
         {
@@ -39,6 +39,8 @@ namespace PocketPet
             public readonly List<Rect> Water = new List<Rect>();   // canals, river, sea: boats float here
             public readonly Dictionary<long, List<int>> hash = new Dictionary<long, List<int>>();
             public readonly List<Transform> Always = new List<Transform>();   // landmarks seen from anywhere
+            public readonly List<Deck> Decks = new List<Deck>();   // bridges, piers and tunnels (LandLevels.cs)
+            public readonly List<Vector2> Tall = new List<Vector2>();   // from what height to what height a solid stands; missing = all of it
             public readonly List<Way> Ways = new List<Way>();   // every street and road with its name: the map, the route and the road markings
 
             public Vector3 W(float x, float z) => new Vector3(Origin.x + x, 0, Origin.y + z);
@@ -73,6 +75,21 @@ namespace PocketPet
             {
                 if (!hash.TryGetValue(Key(Mathf.FloorToInt(q.x / Cell), Mathf.FloorToInt(q.y / Cell)), out var l)) return false;
                 foreach (var i in l) if (Solids[i].Contains(q)) return true;
+                return false;
+            }
+
+            /// A wall that only stands between two heights (a booth on a pier isn't in the way on the beach under it).
+            public void Solid(Rect r, float from, float to)
+            {
+                while (Tall.Count < Solids.Count) Tall.Add(new Vector2(-1e6f, 1e6f));
+                Tall.Add(new Vector2(from, to)); Solid(r);
+            }
+
+            /// Hit, for someone whose feet are at height y.
+            public bool Hit(Vector2 q, float y)
+            {
+                if (!hash.TryGetValue(Key(Mathf.FloorToInt(q.x / Cell), Mathf.FloorToInt(q.y / Cell)), out var l)) return false;
+                foreach (var i in l) if (Solids[i].Contains(q) && (i >= Tall.Count || y > Tall[i].x && y < Tall[i].y)) return true;
                 return false;
             }
 
@@ -185,7 +202,15 @@ namespace PocketPet
                 Hello = "Hej!", Thanks = "Tack!", Currency = "krona",
                 Origin = new Vector2(0, -27000), Area = Rect.MinMaxRect(-3000, -28500, 3000, -25500),
             });
+            // The West: no plane needed, the interstate runs into it (West.cs, LifeWest.cs).
+            Lands.Add(new Land
+            {
+                Id = "west", Name = "Santa Monica", Airport = "I-10", Code = "WST", Language = "English", Hello = "Welcome to the coast!", Thanks = "Thanks!", Currency = "dollar",
+                Origin = West.O, Area = Rect.MinMaxRect(West.O.x - 640, West.O.y - 420, West.O.x + 590, West.O.y + 1900), Height = West.Height,
+            });
         }
+
+        public static Land Coast => Lands.Find(l => l.Id == "west");
 
         public static Land At(Vector2 q)
         {
@@ -199,6 +224,7 @@ namespace PocketPet
         public static bool Walkable(Vector2 q)
         {
             var l = At(q);
+            if (l != null && l.Decks.Count > 0) return !l.Hit(q, Feet) && (!l.OnWater(q) || OnDeck(q, Feet));
             return l != null && !l.Hit(q) && !l.OnWater(q);
         }
 
@@ -211,6 +237,14 @@ namespace PocketPet
             return l.Hit(q) || l.OnWater(q);
         }
 
+        /// The same for a car at a height of its own: bridges, piers and tunnels.
+        public static bool CarBlocked(Vector3 here, Vector3 there, bool boat)
+        {
+            var q = new Vector2(there.x, there.z); var l = At(q);
+            if (l == null || boat || l.Decks.Count == 0) return CarBlocked(q, boat);
+            return l.Hit(q, here.y) || l.OnWater(q) && !OnDeck(q, here.y) || DropsAt(here, there);
+        }
+
         /// Ground height abroad (only asked for points far south of home).
         public static float H(float x, float z)
         {
@@ -219,7 +253,7 @@ namespace PocketPet
             return l == null || l.Height == null ? 0 : l.Height(x - l.Origin.x, z - l.Origin.y);
         }
 
-        public static bool Hilly(Vector3 p) => p.z < -5000 && H(p.x, p.z) != 0;
+        public static bool Hilly(Vector3 p) => p.z < -5000 && (H(p.x, p.z) != 0 || Here != null && Here.Decks.Count > 0);
 
         public static string District(Vector3 p) { var l = At(p); return l == null ? null : l.DistrictAt(p); }
 
@@ -342,9 +376,10 @@ namespace PocketPet
                 UnityEngine.Object.Destroy(l.Root.gameObject);
             }
             Town.EuroClear(l);
+            if (l.Id == "west" && Town.I != null) Town.I.WestDown();
             l.Root = null; l.Built = false;
             l.Tiles.Clear(); l.Far.Clear(); l.Solids.Clear(); l.hash.Clear(); l.Dry.Clear(); l.Canals.Clear(); l.Water.Clear();
-            l.Roads.Clear(); l.Parking.Clear(); l.Districts.Clear(); l.Spots.Clear(); l.Map.Clear(); l.Pins.Clear(); l.Always.Clear(); l.Ways.Clear();
+            l.Roads.Clear(); l.Parking.Clear(); l.Districts.Clear(); l.Spots.Clear(); l.Map.Clear(); l.Pins.Clear(); l.Always.Clear(); l.Ways.Clear(); l.Decks.Clear(); l.Tall.Clear();
         }
 
         /// Frees every country except keep (null = keep none).
