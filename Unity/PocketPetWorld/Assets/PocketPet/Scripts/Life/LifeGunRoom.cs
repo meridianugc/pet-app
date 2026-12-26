@@ -50,6 +50,7 @@ namespace PocketPet
                 OnDone = l => l.BenchReload(),
             });
 
+            if (r.ClueWall != null) r.ClueWall.Add(new Act { Name = "Study the clue wall", Minutes = 1, OnDone = l => l.ReadClueWall() }); FillClueWall();
             r.Safe.Add(new Act { Name = "Open the safe", Minutes = 0, OnDone = l => l.OpenSafe() });
             r.Scanner.Add(new Act { Name = "Listen to the scanner", Minutes = 0, OnDone = l => l.OpenScanner() });
             r.Monitors.Add(new Act { Name = "Check the door camera", Minutes = 0, OnDone = l => l.OpenDoorCam() });

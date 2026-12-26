@@ -1,0 +1,52 @@
+-- elevator to level 2
+PASS  elevator to level 2 started
+PASS  elevator to level 2 finished  (18.5 s, 7.3 s out of sight)
+PASS  elevator to level 2: out of sight at least 4 s
+PASS  elevator to level 2: on level 2  (at (40.0, 0.0, 53.5), longest piece 309 ms)
+PASS  elevator to level 2: feet on the floor  (0.00)
+PASS  elevator to level 2: standing where you can walk
+PASS  the photo is up close
+PASS  level 3 is dark in the elevator until you've walked in
+-- vent to the Back Rooms
+PASS  vent to the Back Rooms started
+PASS  vent to the Back Rooms finished  (18.2 s, 14.5 s out of sight)
+PASS  vent to the Back Rooms: out of sight at least 4 s
+PASS  vent to the Back Rooms: on level 3  (at (1.7, 0.0, 25.5), longest piece 280 ms)
+PASS  vent to the Back Rooms: feet on the floor  (0.00)
+PASS  vent to the Back Rooms: standing where you can walk
+PASS  you can be seen again
+PASS  found the stairs by the scratches  (25 squares away, 47 s, 51 walls moved)
+PASS  the halls moved
+PASS  it's seen you  (9 m away)
+PASS  it gets to you and the lights go out
+PASS  and you're back by the vent
+PASS  photo 3
+-- flooded stairs down
+PASS  flooded stairs down started
+PASS  flooded stairs down finished  (29.1 s, 23.9 s out of sight)
+PASS  flooded stairs down: out of sight at least 4 s
+PASS  flooded stairs down: on level 4  (at (43.5, 0.0, 41.4), longest piece 266 ms)
+PASS  flooded stairs down: feet on the floor  (0.00)
+PASS  flooded stairs down: standing where you can walk
+-- flooded stairs up
+PASS  flooded stairs up started
+PASS  flooded stairs up finished  (12.7 s, 6.7 s out of sight)
+PASS  flooded stairs up: out of sight at least 4 s
+PASS  flooded stairs up: on level 3  (at (40.5, 0.0, 2.9), longest piece 6 ms)
+PASS  flooded stairs up: feet on the floor  (0.00)
+PASS  flooded stairs up: standing where you can walk
+-- vent back to the Lost Machine
+PASS  vent back to the Lost Machine started
+PASS  vent back to the Lost Machine finished  (20.5 s, 14.5 s out of sight)
+PASS  vent back to the Lost Machine: out of sight at least 4 s
+PASS  vent back to the Lost Machine: on level 2  (at (2.1, 0.0, 29.5), longest piece 102 ms)
+PASS  vent back to the Lost Machine: feet on the floor  (0.00)
+PASS  vent back to the Lost Machine: standing where you can walk
+-- elevator to level 3
+PASS  elevator to level 3 started
+PASS  elevator to level 3 finished  (17.3 s, 6.8 s out of sight)
+PASS  elevator to level 3: out of sight at least 4 s
+PASS  elevator to level 3: on level 3  (at (25.5, 0.0, 43.5), longest piece 5 ms)
+PASS  elevator to level 3: feet on the floor  (0.00)
+PASS  elevator to level 3: standing where you can walk
+ALL PASSED

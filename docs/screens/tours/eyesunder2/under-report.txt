@@ -1,0 +1,117 @@
+-- elevator to level 2
+PASS  elevator to level 2 started
+PASS  elevator to level 2 finished  (17.2 s, 6.4 s out of sight)
+PASS  elevator to level 2: out of sight at least 4 s
+PASS  elevator to level 2: on level 2  (at (40.0, 0.0, 53.5), longest piece 199 ms)
+PASS  elevator to level 2: feet on the floor  (0.00)
+PASS  elevator to level 2: standing where you can walk
+PASS  the photo is up close
+PASS  level 3 is dark in the elevator until you've walked in
+-- vent to the Back Rooms
+PASS  vent to the Back Rooms started
+PASS  vent to the Back Rooms finished  (14.9 s, 11.1 s out of sight)
+PASS  vent to the Back Rooms: out of sight at least 4 s
+PASS  vent to the Back Rooms: on level 3  (at (1.7, 0.0, 25.5), longest piece 214 ms)
+PASS  vent to the Back Rooms: feet on the floor  (0.00)
+PASS  vent to the Back Rooms: standing where you can walk
+PASS  you can be seen again
+PASS  found the stairs by the scratches  (29 squares away, 67 s, 105 walls moved)
+PASS  the halls moved
+PASS  it's seen you  (9 m away)
+PASS  it gets to you and the lights go out
+PASS  and you're back by the vent
+PASS  photo 3
+-- flooded stairs down
+PASS  flooded stairs down started
+PASS  flooded stairs down finished  (22.2 s, 16.9 s out of sight)
+PASS  flooded stairs down: out of sight at least 4 s
+PASS  flooded stairs down: on level 4  (at (43.5, 0.0, 41.4), longest piece 175 ms)
+PASS  flooded stairs down: feet on the floor  (0.00)
+PASS  flooded stairs down: standing where you can walk
+-- flooded stairs up
+PASS  flooded stairs up started
+PASS  flooded stairs up finished  (10.6 s, 6.9 s out of sight)
+PASS  flooded stairs up: out of sight at least 4 s
+PASS  flooded stairs up: on level 3  (at (40.5, 0.0, 2.9), longest piece 10 ms)
+PASS  flooded stairs up: feet on the floor  (0.00)
+PASS  flooded stairs up: standing where you can walk
+-- vent back to the Lost Machine
+PASS  vent back to the Lost Machine started
+PASS  vent back to the Lost Machine finished  (17.0 s, 11.1 s out of sight)
+PASS  vent back to the Lost Machine: out of sight at least 4 s
+PASS  vent back to the Lost Machine: on level 2  (at (2.1, 0.0, 29.5), longest piece 84 ms)
+PASS  vent back to the Lost Machine: feet on the floor  (0.00)
+PASS  vent back to the Lost Machine: standing where you can walk
+-- elevator to level 3
+PASS  elevator to level 3 started
+PASS  elevator to level 3 finished  (16.8 s, 6.5 s out of sight)
+PASS  elevator to level 3: out of sight at least 4 s
+PASS  elevator to level 3: on level 3  (at (25.5, 0.0, 43.5), longest piece 5 ms)
+PASS  elevator to level 3: feet on the floor  (0.00)
+PASS  elevator to level 3: standing where you can walk
+-- elevator to level 4
+PASS  elevator to level 4 started
+PASS  elevator to level 4 finished  (17.4 s, 9.3 s out of sight)
+PASS  elevator to level 4: out of sight at least 4 s
+PASS  elevator to level 4: on level 4  (at (34.0, 0.0, 42.5), longest piece 35 ms)
+PASS  elevator to level 4: feet on the floor  (0.00)
+PASS  elevator to level 4: standing where you can walk
+PASS  three guards
+PASS  wearing the robe
+PASS  a robe gets you past a guard
+PASS  the vote is up
+PASS  no more lamps lit than a phone draws  (24 lit)
+PASS  one vote a day
+PASS  chairman opened
+PASS  you can walk into chairman
+PASS  page 1
+PASS  listening opened
+PASS  you can walk into listening
+PASS  page 2
+PASS  weather opened
+PASS  you can walk into weather
+PASS  page 3
+PASS  lost opened
+PASS  you can walk into lost
+PASS  page 4
+PASS  your door needed the other four
+PASS  yours opened
+PASS  you can walk into yours
+PASS  page 5
+PASS  the levers are up
+PASS  the storm is on
+PASS  and off again
+PASS  the dial is up
+PASS  safe 0 open by feel  ($4000 in 4 s)
+PASS  the dial is up
+PASS  safe 1 open by feel  ($6500 in 4 s)
+PASS  your own clothes again
+PASS  seen without a robe
+PASS  caught
+PASS  walked to the elevator
+PASS  and up to Bag Works
+PASS  no guards left behind
+-- elevator to level 4 again
+PASS  elevator to level 4 again started
+PASS  elevator to level 4 again finished  (17.8 s, 9.3 s out of sight)
+PASS  elevator to level 4 again: out of sight at least 4 s
+PASS  elevator to level 4 again: on level 4  (at (34.0, 0.0, 42.5), longest piece 56 ms)
+PASS  elevator to level 4 again: feet on the floor  (0.00)
+PASS  elevator to level 4 again: standing where you can walk
+PASS  they lose sight of you
+PASS  and go back to their rounds  (round 47,20 round 36,29 round 38,29)
+PASS  the Fire button shows down here
+PASS  the guard shoots back
+PASS  the meeting runs
+PASS  all of them are people
+PASS  everybody's out
+PASS  a guard goes down  (Beg)
+PASS  knocked out: by the elevator, not in town
+-- elevator up
+PASS  elevator up started
+PASS  elevator up finished  (15.2 s, 6.5 s out of sight)
+PASS  elevator up: out of sight at least 4 s
+PASS  elevator up: all of it gone again  (in airhotel)
+PASS  elevator up: feet on the floor  (0.00)
+PASS  elevator up: standing where you can walk
+ALL PASSED

@@ -309,6 +309,8 @@ namespace PocketPet
             tFridge.Add(new Act { Name = "Grab an energy drink", Minutes = 5, Main = Need.Energy, Gain = 40, Also = new[] { (Need.Hunger, 20f) }, Anim = "pickup", Loop = false, Line = "Long night ahead." });
             tFridge.Add(new Act { Name = "Grab a snack", Minutes = 10, Main = Need.Hunger, Gain = 90, Anim = "pickup", Loop = false, Line = "Bunker rations." });
 
+            BuildClueWall();
+
             // ----- Drone pad, front middle -----
             Shapes.Cylinder(root, R(9, 0.02f, 3.2f), V(1.6f, 0.02f, 1.6f), Shapes.Mat(Shapes.Hex("#2A2D33"), 0.4f), "Pad");
             Shapes.Cylinder(root, R(9, 0.035f, 3.2f), V(1.15f, 0.01f, 1.15f), amber, "Pad ring");

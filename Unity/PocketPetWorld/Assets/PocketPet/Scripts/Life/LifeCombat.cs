@@ -146,7 +146,7 @@ namespace PocketPet
 
         /// Out of police sight: inside your house, a shop, work or another interior, or out past the edge of town.
         /// The street and yard in front of your house are NOT hidden.
-        bool HiddenAt(Vector3 me) => !Deployed && !RaidHere && (Inside || Home.IsInside(me) || (!You.InTown(me) && !Home.Grid.InBounds(HouseGrid.ToCell(me))));
+        bool HiddenAt(Vector3 me) => !Deployed && !RaidHere && !UnderFight && (Inside || Home.IsInside(me) || (!You.InTown(me) && !Home.Grid.InBounds(HouseGrid.ToCell(me))));
 
         float ffToldAt = -99;
 
@@ -157,7 +157,7 @@ namespace PocketPet
             OutfittersTick();
 
             bool onFoot = !InCar && !InTank && !InHeli && !InShip && !InJet && !InPlane && Hud.Walking && creator == null && !Sniping;
-            bool show = (CanFight || Deployed || Save.dealOn || Fought) && onFoot && !Hud.Busy && (Deployed || !AtWork && (rangeOn || RaidHere || InTower || (ShopIn == null && You.InTown(You.transform.position))));
+            bool show = (CanFight || Deployed || Save.dealOn || Fought) && onFoot && !Hud.Busy && (Deployed || !AtWork && (rangeOn || UnderFight && !garageRide || RaidHere || InTower || (ShopIn == null && You.InTown(You.transform.position))));
             if (combatUi.gameObject.activeSelf != show) combatUi.gameObject.SetActive(show);
             if (!show) firing = false;
             bool status = (CanFight || Deployed || Save.wanted > 0) && creator == null && !Hud.Busy && (Save.wanted > 0 || !(gunOut && show) && (Save.hp < 99.5f || foes.Exists(f => f.Active) || rangeOn || (Save.armor > 0 && show)));
@@ -177,7 +177,7 @@ namespace PocketPet
 
             // Step back outside while the police are shooting (or Vipers are on you) and the gun
             // comes straight back out, so you're not caught empty-handed at the door.
-            bool outside = onFoot && !AtWork && ((ShopIn == null && You.InTown(You.transform.position)) || RaidHere);
+            bool outside = onFoot && !AtWork && ((ShopIn == null && You.InTown(You.transform.position)) || RaidHere || UnderFight);
             if (outside && !wasOutside && !gunOut && !rangeOn && (Save.gun >= 0 || Save.knife >= 0) && CanFight
                 && (Save.wanted >= 2 || foes.Exists(f => f.Active && f.Team == 0 && !f.Calm)))
             {
@@ -351,6 +351,7 @@ namespace PocketPet
 
             FireShot(gun, g);
             if (rangeOn) rangeShots++;
+            else if (UnderFight) { if (Silenced(g)) Noise(You.transform.position, QuietReach(gun), 0, true); }
             else if (You.InTown(You.transform.position))
             {
                 bool quiet = Silenced(g);
@@ -504,6 +505,7 @@ namespace PocketPet
                 }
                 else if (f.Team == 0)
                 {
+                    if (f.Guard != null && Time.time - f.Engaged > 12) { GuardSettles(f); continue; }
                     bool job = f.Fight || f.Mission;   // a turf shootout or crew job: only over if YOU leave
                     float lost = Time.time - f.Engaged;
                     if (d > (job ? 45 : 80) || (hidden && lost > 6f) || (!job && lost > 18f))
@@ -536,6 +538,7 @@ namespace PocketPet
                     if (tg.magnitude > (home ? 0.5f : 4f)) { move = tg.normalized; speed = 2.4f; }
                     if (home) to = face = Flat(Home.FrontDoor - p);
                 }
+                if (f.Guard != null) { if (f.Held != null && !f.Held.activeSelf) f.Held.SetActive(true); if (!covering && !sees) { var way = GuardWay(f, me); if (way != Vector3.zero) { move = way.normalized; speed = 3.2f; face = way; } } }
                 // A guard holds near their post unless you're right on top of them.
                 if (!covering && f.Posted && speed > 0 && d > 14 && Flat(p + move - f.Post).magnitude > 5 && Vector3.Dot(move, f.Post - p) <= 0) { move = Vector3.Cross(Vector3.up, to.normalized) * f.Strafe; speed = Flat(p - f.Post).magnitude > 6 ? 0 : 1.2f; }
                 WoundTick(f, dt, ref speed, ref mayFire);
@@ -605,7 +608,7 @@ namespace PocketPet
             for (int tries = 0; tries < 16; tries++)
             {
                 var spot = me + Quaternion.Euler(0, Random.Range(0, 360f), 0) * Vector3.forward * Random.Range(9f, 14f);
-                if (!Town.Walkable(spot) || !Clear(spot, me)) continue;
+                if (!WalkableHere(spot) || !Clear(spot, me)) continue;
                 f.Body.transform.position = spot;
                 f.Engaged = Time.time;
                 return;
@@ -662,7 +665,7 @@ namespace PocketPet
         }
 
         /// Outside it's the town; inside a tower it's the floor you're on (desks and walls block).
-        bool WalkableHere(Vector3 q) => Deployed && deployMap != null ? deployMap.Grid.Walkable(HouseGrid.ToCell(q)) : InTower && Tower != null && Tower.Grid != null ? Tower.Grid.Walkable(HouseGrid.ToCell(q)) : Town.Walkable(q);
+        bool WalkableHere(Vector3 q) => Deployed && deployMap != null ? deployMap.Grid.Walkable(HouseGrid.ToCell(q)) : InTower && Tower != null && Tower.Grid != null ? Tower.Grid.Walkable(HouseGrid.ToCell(q)) : UnderFight ? under.Grid.Walkable(HouseGrid.ToCell(q)) : Town.Walkable(q);
 
         void HitFoe(Foe f, float dmg, Vector3 at, BodyParts.Part part = BodyParts.Part.Chest)
         {
@@ -959,6 +962,7 @@ namespace PocketPet
         void KnockedOut()
         {
             if (Deployed) { Medevac(); return; }
+            if (UnderFight) { KnockedOutBelow(); return; }
             Gore.Clean(You.Look); yourLimp = 0; Save.bloodOn = 0;
             Save.knockouts++;
             Save.clinicVisits++;

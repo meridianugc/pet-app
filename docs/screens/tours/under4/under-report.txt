@@ -1,0 +1,66 @@
+-- elevator to level 4
+PASS  elevator to level 4 started
+PASS  elevator to level 4 finished  (26.9 s, 15.7 s out of sight)
+PASS  elevator to level 4: out of sight at least 4 s
+PASS  elevator to level 4: on level 4  (at (34.0, 0.0, 42.5), longest piece 269 ms)
+PASS  elevator to level 4: feet on the floor  (0.00)
+PASS  elevator to level 4: standing where you can walk
+PASS  three guards
+PASS  wearing the robe
+PASS  a robe gets you past a guard
+PASS  the vote is up
+PASS  no more lamps lit than a phone draws  (24 lit)
+PASS  one vote a day
+PASS  chairman opened
+PASS  you can walk into chairman
+PASS  page 1
+PASS  listening opened
+PASS  you can walk into listening
+PASS  page 2
+PASS  weather opened
+PASS  you can walk into weather
+PASS  page 3
+PASS  lost opened
+PASS  you can walk into lost
+PASS  page 4
+PASS  your door needed the other four
+PASS  yours opened
+PASS  you can walk into yours
+PASS  page 5
+PASS  the levers are up
+PASS  the storm is on
+PASS  and off again
+PASS  the dial is up
+PASS  safe 0 open by feel  ($4000 in 4 s)
+PASS  the dial is up
+PASS  safe 1 open by feel  ($6500 in 4 s)
+PASS  your own clothes again
+PASS  seen without a robe
+PASS  caught
+PASS  walked to the elevator
+PASS  and up to Bag Works
+PASS  no guards left behind
+-- elevator to level 4 again
+PASS  elevator to level 4 again started
+PASS  elevator to level 4 again finished  (23.3 s, 14.5 s out of sight)
+PASS  elevator to level 4 again: out of sight at least 4 s
+PASS  elevator to level 4 again: on level 4  (at (34.0, 0.0, 42.5), longest piece 77 ms)
+PASS  elevator to level 4 again: feet on the floor  (0.00)
+PASS  elevator to level 4 again: standing where you can walk
+PASS  they lose sight of you
+PASS  and go back to their rounds  (round 46,19 round 34,29 round 36,29)
+PASS  the Fire button shows down here
+PASS  the guard shoots back
+PASS  the meeting runs
+PASS  all of them are people
+PASS  everybody's out
+PASS  a guard goes down  (None)
+PASS  knocked out: by the elevator, not in town
+-- elevator up
+PASS  elevator up started
+PASS  elevator up finished  (16.0 s, 6.5 s out of sight)
+PASS  elevator up: out of sight at least 4 s
+PASS  elevator up: all of it gone again  (in airhotel)
+PASS  elevator up: feet on the floor  (0.00)
+PASS  elevator up: standing where you can walk
+ALL PASSED
