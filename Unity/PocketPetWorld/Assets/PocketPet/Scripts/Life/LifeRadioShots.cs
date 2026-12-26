@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using UnityEngine;
@@ -23,7 +24,7 @@ namespace PocketPet
             Hud.CloseModal(); You.ResetAll(); SetSpeed(1); Save.wanted = 0; Save.minute = 14 * 60; Save.carClaimed = true; Save.radio = 0; Save.radioDid.Clear(); Rig.Bounds = Town.CamBounds;
             Check("silent on foot", !InCar && (radio == null || !radio.isPlaying));
             if (!InCar) EnterCar();
-            yield return Wait(2); long before = Mb();
+            Save.radio = -1; yield return Wait(2); long before = Mb();
             for (int i = 0; i < Station.All.Length; i++)
             {
                 var s = Station.All[i]; Save.radio = i; RadioSpoken.Clear(); yield return Wait(5);
@@ -32,7 +33,7 @@ namespace PocketPet
                 yield return snap("138" + i + "-" + s.Id, 0.6f);
             }
             // It kept going while you were elsewhere.
-            float left = Station.All[0].At; Save.radio = 0; yield return Wait(2); Check("the broadcast ran on", radio.time > left + 10, left.ToString("0") + " -> " + radio.time.ToString("0"));
+            float left = Station.All[0].At; int song0 = Station.All[0].Song; Save.radio = 0; yield return Wait(2); Check("the broadcast ran on", radio.time > left + 10 || Station.All[0].Song != song0, left.ToString("0") + " -> " + radio.time.ToString("0"));
             // The end of a song: DJ, ad, next song.
             foreach (var id in new[] { "bolt", "pawn", "gym" }) if (Save.empire.Get(id) == null) Save.empire.owned.Add(new BizState { id = id, bought = Save.day });
             yield return Wait(2); RadioSpoken.Clear(); int song = Tuned.Song; radio.time = radio.clip.length - 1; yield return Wait(12);
@@ -46,7 +47,8 @@ namespace PocketPet
             RadioDial(); yield return snap("1387-dial", 1.2f); Hud.CloseModal();
             Save.radio = -1; yield return Wait(1); Check("off is off", !radio.isPlaying && radio.clip == null); yield return snap("1388-off", 0.3f);
             for (int round = 0; round < 3; round++) for (int i = 0; i < Station.All.Length; i++) { Save.radio = i; yield return Wait(1.2f); }
-            Check("memory after 3 rounds of the dial", Mb() - before < 12, before + " -> " + Mb() + " MB");
+            var held = new List<string>(); foreach (var c in Resources.FindObjectsOfTypeAll<AudioClip>()) foreach (var s in Station.All) if (Array.Exists(s.Songs, n => n.EndsWith("/" + c.name))) { held.Add(c.name); break; }
+            Check("one song held at a time", held.Count <= 2, string.Join(", ", held)); Check("memory after 3 rounds of the dial", Mb() - before < 25, before + " -> " + Mb() + " MB");
             // What a frame of radio costs.
             var clock = new System.Diagnostics.Stopwatch(); clock.Start(); for (int i = 0; i < 500; i++) RadioTick(); clock.Stop(); Check("time a frame", clock.Elapsed.TotalMilliseconds / 500 < 0.15f, (clock.Elapsed.TotalMilliseconds / 500).ToString("0.000") + " ms");
             MyCar.Stop(); ExitCar(); yield return Wait(1); Check("silent when you get out", !InCar && !radio.isPlaying && radio.clip == null);

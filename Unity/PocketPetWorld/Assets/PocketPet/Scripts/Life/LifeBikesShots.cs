@@ -26,7 +26,7 @@ namespace PocketPet
 
             if (shop)
             {
-                yield return null; for (float t = 0; t < 30 && (motoShow[3] == null || motoWallAt < Hung.Length); t += Time.unscaledDeltaTime) yield return null;
+                yield return null; for (int f = 0; f < 400 && (motoShow[3] == null || motoWallAt < Hung.Length); f++) yield return null;
                 Check("four bikes out", Array.TrueForAll(motoShow, c => c != null)); Check("parts on the wall", motoWall != null && motoWall.transform.childCount >= Hung.Length - 1, (motoWall != null ? motoWall.transform.childCount : 0) + " of " + Hung.Length);
                 for (int i = 0; i < 4; i++) { var b = motoShow[i].Body; int n = b.GetComponentsInChildren<Renderer>().Length, m = 0; foreach (var r in b.GetComponentsInChildren<Renderer>()) m += r.sharedMaterials.Length; Note(motoShow[i].Spec.Full + ": " + n + " pieces, " + m + " draws, faces pointing nowhere " + Nowhere(b)); }
                 Cam(new Vector3(dx - 9, 3.2f, 404), new Vector3(dx, 2.6f, 374)); yield return snap("1300-front", 2);

@@ -322,7 +322,7 @@ namespace PocketPet
                 for (int i = 0; i < 12; i++) k.Box(paper, V3(-0.6f, 0.012f + i * 0.004f, 0.05f), V3(0.15f, 0.0035f, 0.21f), i * 7 % 13 - 6);
             }); FolkText(g.transform, V3(0.62f, 1.55f, -0.015f), "THE END\nIS ON\nA TUESDAY", "#8E1E1E", 0.66f, 0.56f, 180);
             var book = FolkKit(f.Root.transform, "Book", k => { k.Box(Mt("#1E1B1A", 0.35f), Vector3.zero, V3(0.15f, 0.035f, 0.21f), 0, 0.5f, true, true); k.Box(Mt("#EDE3C8", 0.15f), V3(0.004f, 0, 0), V3(0.15f, 0.027f, 0.2f), 0, 0.5f, true, true); });
-            foreach (var t in f.Who.GetComponentsInChildren<Transform>(true)) if (t.name == "Fist.L") { book.transform.SetParent(t, false); book.transform.position = t.position + f.Out * 0.06f; book.transform.rotation = Quaternion.LookRotation(f.Out); }
+            foreach (var t in f.Who.GetComponentsInChildren<Transform>(true)) if (t.name == "Fist.L") { book.transform.SetParent(t, true); book.transform.position = t.position + f.Out * 0.06f; book.transform.rotation = Quaternion.LookRotation(f.Out); }
         }
 
         void Washer(Folk f)
@@ -355,7 +355,7 @@ namespace PocketPet
                 k.Box(card, V3(0.34f, 0.17f, 0.17f), V3(0.36f, 0.25f, 0.006f), Quaternion.Euler(-20, 0, 2), Vector2.one * 0.5f, true, true); k.Cyl(tin, V3(-0.05f, 0.012f, 0.32f), 0.04f, 0.09f, 14, false);
             }); FolkText(g.transform, V3(0.34f, 0.172f, 0.176f), "EVEN A SMILE HELPS", "#26282C", 0.32f, 0.2f, 180, 20);
             var cup = FolkKit(f.Root.transform, "Paper cup", k => { k.Cyl(Mt("#F1EADC", 0.2f), V3(0, -0.05f, 0), 0.03f, 0.1f, 14, false, 0.5f, 0.04f); k.Cyl(Mt("#8E5A3A", 0.2f), V3(0, -0.025f, 0), 0.0345f, 0.045f, 14, false, 0.5f, 0.0385f); });
-            foreach (var t in f.Who.GetComponentsInChildren<Transform>(true)) if (t.name == "Fist.R") { cup.transform.SetParent(t, false); cup.transform.position = t.position + f.Out * 0.03f; cup.transform.rotation = Quaternion.identity; }
+            foreach (var t in f.Who.GetComponentsInChildren<Transform>(true)) if (t.name == "Fist.R") { cup.transform.SetParent(t, true); cup.transform.position = t.position + f.Out * 0.03f; cup.transform.rotation = Quaternion.identity; }
         }
     }
 }

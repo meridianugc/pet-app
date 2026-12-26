@@ -335,7 +335,7 @@ namespace PocketPet
                     if (m.A == null) return null;
                     m.A.Body.Hands.Clear(); break;
                 case Drama.Wallet:
-                    m.A = strangers.Find(p => Good(p, 3, 14) && p.With.Count == 0 && p.Pram == null && p.Sort != Sort.Jogger && InView(p.P, 20) && Vector3.Dot(p.P - eye, Quaternion.Euler(0, p.Yaw, 0) * Vector3.forward) > 0);
+                    m.A = strangers.Find(p => Good(p, 3, 14) && p.With.Count == 0 && p.Pram == null && p.Sort != Sort.Jogger && InView(p.P, 20) && Open(p.P) && Vector3.Dot(p.P - eye, Quaternion.Euler(0, p.Yaw, 0) * Vector3.forward) > 0);
                     if (m.A == null) return null;
                     m.At = m.A.P; m.Prop = StreetThings.Wallet(transform); m.Prop.transform.SetPositionAndRotation(m.At + Vector3.up * 0.012f, Quaternion.Euler(0, Random.value * 360, 0));
                     break;
@@ -348,6 +348,9 @@ namespace PocketPet
             foreach (var p in new[] { m.A, m.B }) if (p != null) p.In = kind == Drama.Wallet ? null : m;
             moment = m; return m;
         }
+
+        /// Room to stand there: no planter, sign or wall in the way (people don't count).
+        static bool Open(Vector3 at) { foreach (var c in Physics.OverlapSphere(at + Vector3.up * 0.95f, 0.45f, ~0, QueryTriggerInteraction.Ignore)) if (c.GetComponentInParent<Avatar>() == null) return false; return true; }
 
         void HoldProp() { var m = moment; if (m != null && m.Kind == Drama.Snatch && m.Prop != null && m.Hand != null) m.Prop.transform.SetPositionAndRotation(m.Hand.position - Vector3.up * 0.05f, m.A.Body.A.transform.rotation * Quaternion.Euler(0, 90, 0)); }
     }

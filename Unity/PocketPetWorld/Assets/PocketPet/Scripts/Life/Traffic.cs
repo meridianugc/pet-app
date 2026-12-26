@@ -143,6 +143,7 @@ namespace PocketPet
             if (Blocks.Count > 0) BlocksTick(dt);
             foreach (var d in drivers) Step(d, dt);
             Quieten();
+            Gather(dt);
         }
 
         void Step(Driver d, float dt)
@@ -314,6 +315,48 @@ namespace PocketPet
         public float OffLane(Car c) { var d = drivers.Find(o => o.Car == c); if (d == null) return -1; var q = c.transform.position - d.A; q.y = 0; return (q - d.Dir * Vector3.Dot(q, d.Dir)).magnitude; }
 
         // ---------- The small hours ----------
+
+        // ---------- Cars where you are ----------
+
+        public int NearNow { get; private set; }
+        float gatherIn = 2; const int Near = 9;
+
+        /// The same cars for the whole map, but the street you're on is never empty: one far away that nobody can see turns up round the corner.
+        void Gather(float dt)
+        {
+            if ((gatherIn -= dt) > 0 || Watcher == null || drivers.Count == 0) return;
+            gatherIn = 0.7f; var me = Watcher.position; if (me.y > 25 || me.y < -3 || me.z > 2000) return;      // up a tower, underground, or in a room
+            int near = 0; Driver spare = null; float far = 330 * 330;
+            foreach (var d in drivers)
+            {
+                if (d.Car == null || d.Asleep) continue; var q = d.Car.transform.position - me; q.y = 0; float m = q.sqrMagnitude;
+                if (m < 210 * 210 && !d.Fast) near++;
+                if (m > far && !d.Bumped && !d.Car.Upset && !d.Fast) { far = m; spare = d; }
+            }
+            NearNow = near; float busy = StreetCrowd.Clock == null ? 1 : StreetCrowd.Busy(StreetCrowd.Clock().day, StreetCrowd.Clock().minute, 0);
+            if (spare == null || near >= Mathf.Lerp(2, Near, busy * 1.6f)) return;
+            var cam = Camera.main; int nodes = town.Nodes.Count, from = Random.Range(0, nodes);
+            for (int k = 0; k < nodes; k++)
+            {
+                var n = town.Nodes[(from + k) % nodes]; var off = n.P - me; off.y = 0; float away = off.magnitude;
+                if (away < 90 || away > 260 || n.Links.Count == 0 || n.P.y > 0.3f || town.IsOverpass(n)) continue;
+                int to = -1; float best = 20;                                     // the way that brings it closest to you
+                foreach (int l in n.Links)
+                {
+                    var o = town.Nodes[l]; var way = (o.P - n.P).normalized; var road = Mathf.Abs(way.x) > 0.5f ? n.H : n.V; if (road == null || road.Highway || road.Wide || road.Sky) continue;
+                    float closer = away - PastYou(n.P, o.P, me) + Random.value * 30; if (closer > best) { best = closer; to = l; }
+                }
+                if (to < 0) continue;
+                var d0 = DirOf(n.Index, to); var at = Exit(n, d0) + d0 * 2;
+                if (drivers.Exists(o => o != spare && !o.Asleep && (o.Car.transform.position - at).sqrMagnitude < 14 * 14)) continue;
+                if (cam != null && away < 200) { var v = cam.WorldToViewportPoint(at + Vector3.up); if (v.z > 0 && v.x > -0.1f && v.x < 1.1f) continue; }      // never out of thin air
+                spare.From = n.Index; spare.To = to; spare.Turning = false; spare.Shift = Vector3.zero; spare.Stuck = spare.Ghost = spare.Hold = 0; StartRoad(spare, 2); spare.Speed = spare.Cruise * 0.6f;
+                spare.Car.transform.SetPositionAndRotation(at, Quaternion.LookRotation(d0)); return;
+            }
+        }
+
+        /// How near a street from a to b comes to you.
+        static float PastYou(Vector3 a, Vector3 b, Vector3 me) { a.y = b.y = me.y = 0; var ab = b - a; float t = Mathf.Clamp01(Vector3.Dot(me - a, ab) / Mathf.Max(ab.sqrMagnitude, 1)); return (a + ab * t - me).magnitude; }
 
         int napAt;
 
