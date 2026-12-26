@@ -43,6 +43,7 @@ namespace PocketPet
         void Awake()
         {
             Launch.Begin();
+            PerfLog.ShareSmallShapes();
             Application.targetFrameRate = 60;
             QualitySettings.vSyncCount = 0;
             Input.multiTouchEnabled = true;

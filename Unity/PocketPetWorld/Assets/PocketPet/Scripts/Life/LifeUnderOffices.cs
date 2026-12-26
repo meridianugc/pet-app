@@ -48,13 +48,17 @@ namespace PocketPet
 
         // ---------- The flooded stairs ----------
 
-        IEnumerator FloodDown()
+        IEnumerator FloodDown() => WindDown("stairs", Vector3.back * 1.0f, "underflood", 4, "flood", "flood", "splash");
+        IEnumerator FloodUp() { AirSounds.Under("splash", 0.6f); return WindUp("flood", Vector3.zero, "underflood", 3, "stairs", "flood", null); }
+
+        /// Down a winding stair from one level to the next, round as many times as it takes. step is a pace through the door you leave by.
+        IEnumerator WindDown(string door0, Vector3 step, string id, int level, string door1, string sound, string arrive)
         {
             if (garageRide) yield break;
-            BeginUnderRide(); var door = under.St["stairs"]; StartCoroutine(BuildWay("underflood"));
-            yield return Walk(door.Stand); yield return Walk(door.Stand + Vector3.back * 1.0f, 2); while (underWay == null || underWay.Unfinished) yield return null;
+            BeginUnderRide(); var door = under.St[door0]; StartCoroutine(BuildWay(id));
+            yield return Walk(door.Stand); yield return Walk(door.Stand + step, 2); while (underWay == null || underWay.Unfinished) yield return null;
             var d = underWay.Corner(1) - underWay.Corner(0); float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
-            Hop(underWay, underWay.Corner(0), Mathf.DeltaAngle(You.transform.eulerAngles.y, yaw), 0); Rig.Yaw = yaw; Rig.Snap(); Underground = true; PlanUnder(4); AirSounds.Ride("flood", 0.8f);
+            Hop(underWay, underWay.Corner(0), Mathf.DeltaAngle(You.transform.eulerAngles.y, yaw), 0); Rig.Yaw = yaw; Rig.Snap(); Underground = true; PlanUnder(level); AirSounds.Ride(sound, 0.8f);
             int last = -1; float gone = 0;
             for (int n = 0; ; n++)
             {
@@ -62,16 +66,16 @@ namespace PocketPet
                 if (last < 0 && UnderReady && gone > 1.5f) { last = n + 2; underWay.DoorAt(last); }
                 float t0 = Time.time; yield return Leg(underWay, n, n + 1, last == n + 1 ? 0 : 1); gone += Time.time - t0; if (last == n + 1) break;
             }
-            WalkInto(under, under.St["flood"]); Arrived(4); AirSounds.Ride("flood", 0); AirSounds.Under("splash", 0.7f); garageRide = false; TakeDown(ref underWay);
+            WalkInto(under, under.St[door1]); Arrived(level); AirSounds.Ride(sound, 0); if (arrive != null) AirSounds.Under(arrive, 0.7f); garageRide = false; TakeDown(ref underWay);
         }
 
-        IEnumerator FloodUp()
+        IEnumerator WindUp(string door0, Vector3 step, string id, int level, string door1, string sound, string arrive)
         {
             if (garageRide) yield break;
-            BeginUnderRide(); var door = under.St["flood"]; StartCoroutine(BuildWay("underflood")); AirSounds.Under("splash", 0.6f);
-            yield return Walk(door.Stand); while (underWay == null || underWay.Unfinished) yield return null;
+            BeginUnderRide(); var door = under.St[door0]; StartCoroutine(BuildWay(id));
+            yield return Walk(door.Stand); if (step != Vector3.zero) yield return Walk(door.Stand + step, 2); while (underWay == null || underWay.Unfinished) yield return null;
             LeaveOffices(); var d = underWay.Corner(2) - underWay.Corner(3); float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
-            Hop(underWay, underWay.Corner(3), Mathf.DeltaAngle(You.transform.eulerAngles.y, yaw), -Workplace.FlightDrop * 3); Rig.Yaw = yaw; Rig.Snap(); PlanUnder(3); AirSounds.Ride("flood", 0.8f);
+            Hop(underWay, underWay.Corner(3), Mathf.DeltaAngle(You.transform.eulerAngles.y, yaw), -Workplace.FlightDrop * 3); Rig.Yaw = yaw; Rig.Snap(); PlanUnder(level); AirSounds.Ride(sound, 0.8f);
             int last = -99; float gone = 0;
             for (int n = 3; ; n--)
             {
@@ -79,7 +83,7 @@ namespace PocketPet
                 if (last == -99 && UnderReady && gone > 1.5f) { last = n - 2; if (last < 1) last = 1; underWay.DoorUp(last); }
                 float t0 = Time.time; yield return Leg(underWay, n, n - 1, last == n - 1 ? 0 : 1); gone += Time.time - t0; if (last == n - 1) break;
             }
-            WalkInto(under, under.St["stairs"]); Arrived(3); AirSounds.Ride("flood", 0); garageRide = false; TakeDown(ref underWay);
+            WalkInto(under, under.St[door1]); Arrived(level); AirSounds.Ride(sound, 0); if (arrive != null) AirSounds.Under(arrive, 0.7f); garageRide = false; TakeDown(ref underWay);
         }
 
         // ---------- The Back Rooms ----------
@@ -502,7 +506,7 @@ namespace PocketPet
 
         // ---------- The photos ----------
 
-        static readonly string[] PhotoNotes = { "", "The bags, going down.", "The day they switched it off.", "It wasn't there when I took this.", "Nine chairs. Count again.", "Five buildings. They put the lid on and went home.", "", "", "" };
+        static readonly string[] PhotoNotes = { "", "The bags, going down.", "The day they switched it off.", "It wasn't there when I took this.", "Nine chairs. Count again.", "Five buildings. They put the lid on and went home.", "It's 4:00. It's always 4:00.", "", "" };
 
         void WirePhoto(Workplace w)
         {
@@ -522,7 +526,7 @@ namespace PocketPet
         void ReadClueWall()
         {
             int pages = 0; for (int i = 0; i < 5; i++) if ((Save.underStory >> i & 1) != 0) pages++;
-            string next = PhotosFound == 0 ? "Eight empty frames. Somebody down there has been taking pictures." : PhotosFound < 4 ? "The strings point at the floors you haven't found one on yet: " + Missing() + "." : "Four floors to go, and the elevator's buttons for them are still dark.";
+            string next = PhotosFound == 0 ? "Eight empty frames. Somebody down there has been taking pictures." : PhotosFound < 4 ? "The strings point at the floors you haven't found one on yet: " + Missing() + "." : UnderDeepest < 8 ? "The strings point at the floors you haven't found one on yet: " + (PhotosFound >= UnderDeepest ? "the ones whose buttons are still dark" : Missing()) + "." : "You have them all.";
             Toast(PhotosFound + " of 8 photos, " + pages + " of 5 pages. " + next);
         }
 

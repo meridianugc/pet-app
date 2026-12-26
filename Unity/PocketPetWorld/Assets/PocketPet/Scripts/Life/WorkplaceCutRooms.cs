@@ -58,7 +58,7 @@ namespace PocketPet
             if (r1 < 0) r1 = cutRooms.Count; if (d1 < 0) d1 = cutDoors.Count;
             for (int n = r0; n < r1; n++)
             {
-                var r = cutRooms[n]; var a = r.At; Look.Ground(root, new Rect(O.x + a.xMin, O.z + a.yMin, a.width, a.height), 0, r.F.Floor, "Floor " + n);
+                var r = cutRooms[n]; var a = r.At; if (r.F.Floor != null) Look.Ground(root, new Rect(O.x + a.xMin, O.z + a.yMin, a.width, a.height), 0, r.F.Floor, "Floor " + n);
                 CutSide(k, r, true, a.yMin, a.xMin, a.xMax, 1); CutSide(k, r, true, a.yMax, a.xMin, a.xMax, -1); CutSide(k, r, false, a.xMin, a.yMin, a.yMax, 1); CutSide(k, r, false, a.xMax, a.yMin, a.yMax, -1);
                 if (r.F.Ceiling != null) k.Box(r.F.Ceiling, P(a.center.x, r.H + 0.05f, a.center.y), V(a.width + 0.2f, 0.1f, a.height + 0.2f), 0, 0.5f, false, true);
                 yield return null;
@@ -109,7 +109,7 @@ namespace PocketPet
         {
             Vector3 At(float u, float y, float t) => alongX ? P(u, y, cell + t) : P(cell + t, y, u);
             Vector3 S(float len, float hh, float t) => alongX ? V(len, hh, t) : V(t, hh, len);
-            var r = alongX ? new Rect(O.x + a, O.z + cell, b - a, 1) : new Rect(O.x + cell, O.z + a, 1, b - a); Look.Ground(root, r, 0.001f, f.Floor, "Sill");
+            var r = alongX ? new Rect(O.x + a, O.z + cell, b - a, 1) : new Rect(O.x + cell, O.z + a, 1, b - a); Look.Ground(root, r, 0.001f, f.Floor ?? f.Dado, "Sill");
             foreach (var (u, s) in new[] { (a, -1), (b, 1) }) k.Box(f.Trim, At(u + s * 0.05f, h / 2, 0.5f), S(0.1f, h, 1.0f), 0, 0.5f);
             k.Box(f.Trim, At((a + b) / 2, h + 0.05f, 0.5f), S(b - a + 0.2f, 0.1f, 1.0f), 0, 0.5f, true, true);
             if (!frame) return;

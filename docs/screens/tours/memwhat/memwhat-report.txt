@@ -1,0 +1,20 @@
+as it is (0): ALL 2052 MB (+2052), engine 475 (+475.4) of 641 set aside, scripts 210 (+210.6) of 249
+IN MEMORY, 2.02 GB, engine 475 of 641 MB, scripts 210 of 249 MB, graphics 0 MB, town shapes 341 of 525 MB
+  canvases 27 = 65 MB: _MainLightShadowmapTexture_#x#_Shado 4096x4096 depth 32.0, _CameraDepthAttachment_#x#_D#_SFloat 1311x603 depth 3.8, Picture with corners_#x#_B#G#R#_UFlo 1311x603 3.0, Corners softened_#x#_R#G#B#A#_UNorm_ 1311x603 3.0, Corners_#x#_R#G#B#A#_UNorm_Tex#D 1311x603 3.0, Last depth_#x#_R#_SFloat_Tex#D 1311x603 3.0, _CameraTargetAttachment_#x#_B#G#R#_U 1311x603 3.0, _SSAO_OcclusionTexture#_#x#_R#G#B#A# 1311x603 3.0, _StopNaNsTarget_#x#_B#G#R#_UFloatPac 1311x603 3.0, _EdgeTexture_#x#_D#_UNorm_S#_UInt_Te 1311x603 depth 3.0, _BlendTexture_#x#_R#G#B#A#_UNorm_Tex 1311x603 3.0, _BloomMipDown#_#x#_B#G#R#_UFloatPack 655x301 0.8, _BloomMipUp#_#x#_B#G#R#_UFloatPack#_ 655x301 0.8
+  pictures 349 = 207 MB: AvenirNext-Bold (kept twice) x3 21.0, no name (kept twice) x51 15.0, no name x9 14.7, male_casualsuit#_n x5 6.7, hair_short# x4 5.3, tree_c 5.3, male_casualsuit# x5 3.3, Splash Screen Unity Logo 2.7, paint 2.7, skin_female 2.7, skin_male_dark 2.7, skin_male 2.7, skin_female_dark 2.7, tile_n x2 1.7, shingle_n x2 1.7, marble_n x2 1.7, stucco_n x2 1.7, sand_n x2 1.7, siding_n x2 1.7, Medium# x6 1.5, female_elegantsuit#_n 1.3, female_casualsuit#_n 1.3, boards_n 1.3, hair_braid# 1.3
+  shapes 20606 = 651 MB: kit mesh x15008 375.3, Body (kept twice) x30 52.0, Person_LOD# x36 33.1, no name x1787 25.0, Near x29 24.2, Snow on the pines (kept twice) x273 18.0, Pines (kept twice) x273 18.0, Street paint x648 17.6, fitting mesh x691 16.0, Glass (kept twice) x30 7.6, RoundedBox x813 7.0, Grove # # x21 6.7, ShibaInu (coat) 5.7, Rocks 4.4, Wheel_FL (kept twice) x29 3.3, Wheel_RL (kept twice) x29 3.3, Wheel_RR (kept twice) x29 3.3, Wheel_FR (kept twice) x29 3.3, Interior (kept twice) x29 3.1, RoundedBox (kept twice) x47 1.9, Cabin (kept twice) 1.9, HeadLamps (kept twice) x29 1.8, ShibaInu (rounded) 1.7, Pine trunks x49 1.2; 20606 hold something, 1103 MB if each takes whole 16 KB pages
+  sounds held open 103 = 11 MB: load_# x83 6.8, takeoff 2.8, start x3 0.7, skid 0.6
+  things 86915, drawn 48745, solid 689, surfaces 5499, scripts 20885; counted in 90 ms
+scripts stopped (0): ALL 2054 MB (+2), engine 468 (-6.9) of 641 set aside, scripts 210 (0) of 243
+renderers farther than 500 m (19633): ALL 2020 MB (-34), engine 457 (-11.1) of 641 set aside, scripts 210 (+0.3) of 216
+their mesh holders, and shapes nobody else uses (19633): ALL 1980 MB (-40), engine 450 (-6.8) of 641 set aside, scripts 210 (0) of 212
+the empty things themselves (19837): ALL 1980 MB (0), engine 442 (-8.0) of 641 set aside, scripts 210 (0) of 210
+second copies of pictures (72): ALL 1979 MB (-1), engine 424 (-18.3) of 641 set aside, scripts 210 (0) of 210
+second copies of shapes (1019): ALL 1980 MB (+1), engine 365 (-58.5) of 641 set aside, scripts 210 (0) of 211
+sounds (238): ALL 1979 MB (-1), engine 352 (-13.7) of 641 set aside, scripts 210 (0) of 211
+people's moves (202): ALL 1980 MB (+1), engine 340 (-11.6) of 641 set aside, scripts 210 (0) of 210
+people (401): ALL 1964 MB (-16), engine 302 (-38.4) of 641 set aside, scripts 210 (0) of 210
+signs out in the world (1512): ALL 1930 MB (-34), engine 265 (-36.8) of 641 set aside, scripts 184 (-26.5) of 210
+screens (1): ALL 1930 MB (0), engine 263 (-1.6) of 641 set aside, scripts 184 (-0.2) of 210
+everything else drawn (28473): ALL 1772 MB (-158), engine 222 (-41.5) of 629 set aside, scripts 183 (-0.2) of 185
+every other thing (3): ALL 1756 MB (-16), engine 221 (-0.6) of 629 set aside, scripts 183 (0) of 186

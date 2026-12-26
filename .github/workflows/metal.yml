@@ -1,0 +1,33 @@
+name: Metal check
+
+# Runs the plugin that puts small shapes together in shared blocks on a real Mac graphics chip.
+# Push a change to .github/metal.txt to start it.
+
+on:
+  push:
+    branches:
+      - "claude/**"
+    paths:
+      - ".github/metal.txt"
+
+permissions:
+  contents: read
+
+jobs:
+  shapes:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            Unity/PocketPetWorld/Assets/Plugins/iOS
+            Unity/PocketPetWorld/Tools/metal
+      - run: |
+          cd Unity/PocketPetWorld
+          clang++ -std=c++17 -O1 -fno-objc-arc -framework Foundation -framework Metal Assets/Plugins/iOS/PocketPetShapes.mm Tools/metal/shapestest.mm -o "$RUNNER_TEMP/shapes"
+          "$RUNNER_TEMP/shapes"
+          echo "With Metal's own checks on:"
+          MTL_DEBUG_LAYER=1 "$RUNNER_TEMP/shapes"
+          xcrun -sdk iphoneos clang++ -arch arm64 -miphoneos-version-min=15.0 -std=c++17 -fno-objc-arc -c Assets/Plugins/iOS/PocketPetShapes.mm -o "$RUNNER_TEMP/phone.o" && echo "SHAPES compiles for the phone"
