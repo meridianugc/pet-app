@@ -88,6 +88,8 @@ jobs:
           targetPlatform: StandaloneLinux64
           buildName: PocketPet
           buildMethod: PocketPet.EditorTools.Build.LinuxShots
+          # A test build needs no version number: working one out fetches the whole history, which once hung for an hour.
+          versioning: None
           allowDirtyBuild: true
           customImage: unityci/editor:ubuntu-6000.3.30f1-ios-4
 
