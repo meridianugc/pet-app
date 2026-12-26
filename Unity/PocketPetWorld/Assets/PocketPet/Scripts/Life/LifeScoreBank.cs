@@ -24,12 +24,13 @@ namespace PocketPet
             (4, "\"Then you'll know who signs for it.\"", "Eleanor Vance", "Martin Vance", "Whoever's at window two"),
         };
 
-        Vector3? bankCurb;
-        /// At the curb out front, with the car's right side toward the steps.
-        Vector3 BankCurb()
+        Vector3? bankCurb; float bankYaw;
+        Vector3 BankCurb() { if (bankCurb == null) bankCurb = CurbBy(Town.Site("bank").Stand, out bankYaw); BigScores[1].WaitYaw = bankYaw; return bankCurb.Value; }
+        /// At the curb nearest a door, with the car's right side toward it.
+        Vector3 CurbBy(Vector3 stand, out float yaw)
         {
-            if (bankCurb != null) return bankCurb.Value; var stand = Town.Site("bank").Stand; SnapToRoad(stand, true, out var road); var to = Flat(stand - road); float d = to.magnitude; to /= Mathf.Max(d, 0.1f); float edge = 0; while (edge < d && Town.OnRoad(road + to * edge)) edge += 0.25f;
-            var p = road + to * Mathf.Max(0, edge - 1.35f); p.y = Town.GroundY(p.x, p.z, stand.y); BigScores[1].WaitYaw = Quaternion.LookRotation(Vector3.Cross(to, Vector3.up)).eulerAngles.y; bankCurb = p; return p;
+            SnapToRoad(stand, true, out var road); var to = Flat(stand - road); float d = to.magnitude; to /= Mathf.Max(d, 0.1f); float edge = 0; while (edge < d && Town.OnRoad(road + to * edge)) edge += 0.25f;
+            var p = road + to * Mathf.Max(0, edge - 1.35f); p.y = Town.GroundY(p.x, p.z, stand.y); yaw = Quaternion.LookRotation(Vector3.Cross(to, Vector3.up)).eulerAngles.y; return p;
         }
 
         (Vector3 at, float reach) BankShot(int n)
@@ -68,7 +69,7 @@ namespace PocketPet
             else if (!jobAlarm) { JobButton("detective", () => { Mask(true); BankLoud(true); }, 0, Hud.Coral); if (jobMaskAt == 0) { jobMaskAt = Time.time; NpcLine(crewPartner, "Say when.", 2.5f); } return; }
             if (jobAlarm && jobWay != 1) FloorTick(dt, me, w);
             if (bankLimit > 0 && bankWait && !jobAlarm) { bankLimit -= dt; BankNote(bankMay > 0 ? bankMay + " bags on the order" : "That's the order. Walk out.", Hud.Gold); if (bankLimit <= 0) { NpcLine(BankPerson("boss"), "You're still here? Let me see that order again.", 3); BankLoud(false); } }
-            if (!jobButtonUp) LootTick(dt, me, w);
+            if (!jobButtonUp) LootTick(dt, me, w, bankSwing > 0.7f, jobWay != 2 || jobAlarm);
         }
 
         void SetTheBank(Workplace w)
@@ -142,9 +143,9 @@ namespace PocketPet
 
         // ---------- The bags ----------
 
-        void LootTick(float dt, Vector3 me, Workplace w)
+        void LootTick(float dt, Vector3 me, Workplace w, bool open, bool drawers)
         {
-            Workplace.Loot best = null; float near = 1.55f; foreach (var l in w.Loots) { if (l.Gone || !l.Drawer && bankSwing < 0.7f || l.Drawer && jobWay == 2 && !jobAlarm) continue; float d = Mathf.Min(Flat(l.From - me).magnitude, l.Drawer ? Flat(l.At - me).magnitude : 99); if (d < near) { near = d; best = l; } }
+            Workplace.Loot best = null; float near = 1.55f; foreach (var l in w.Loots) { if (l.Gone || !(l.Drawer ? drawers : open)) continue; float d = Mathf.Min(Flat(l.From - me).magnitude, l.Drawer ? Flat(l.At - me).magnitude : 99); if (d < near) { near = d; best = l; } }
             if (best == null || bankMay <= 0) { jobHold = 0; return; } if (best != bankTaking) { bankTaking = best; jobHold = 0; }
             float need = best.Drawer ? 0.9f : 1.7f; JobButton("money-bag", null, jobHold / need, Hud.Mint); if (!(scoreHeld || jobHeld)) { jobHold = 0; HandsOf(You.Look).Set(PocketPet.Gesture.Kind.None); return; }
             jobHold += dt; HandsOf(You.Look).Set(PocketPet.Gesture.Kind.Box); if (jobHold < need) return; jobHold = 0; HandsOf(You.Look).Set(PocketPet.Gesture.Kind.None); best.Gone = true; if (best.Thing != null) best.Thing.SetActive(false); bankMay--; jobBag += best.Worth; jobTaken++; Sfx("jingle_money", 0.5f); Hud.Say("+$" + best.Worth.ToString("N0"), Hud.Mint, 1.2f);

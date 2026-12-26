@@ -112,12 +112,12 @@ namespace PocketPet
         }
 
         /// He walks his round, stops, looks about, and walks on.
-        void GuardWalk(float dt, Vector3[] way, float pace)
+        void GuardWalk(float dt, Vector3[] way, float pace, JewelPerson who = null)
         {
-            var g = jewelGuard; if (g == null || g.Body == null || g.Body.Limp || Scared.On(g.Body)) return; var t = g.Body.transform; var me = You.transform.position;
+            var g = who ?? jewelGuard; if (g == null || g.Body == null || g.Body.Limp || Scared.On(g.Body)) return; var t = g.Body.transform; var me = You.transform.position;
             if (g.Pause > 0)
             {
-                g.Pause -= dt; g.Body.Play("idle", false, true); bool near = !InCar && InJewel(me) && Flat(me - t.position).sqrMagnitude < 9; g.Body.LookAt = near ? me + Vector3.up * 1.6f : (Vector3?)null;
+                g.Pause -= dt; g.Body.Play("idle", false, true); bool near = !InCar && (who != null || InJewel(me)) && Flat(me - t.position).sqrMagnitude < 9; g.Body.LookAt = near ? me + Vector3.up * 1.6f : (Vector3?)null;
                 if (!near) t.rotation = Quaternion.RotateTowards(t.rotation, Quaternion.Euler(0, g.Yaw + Mathf.Sin(Time.time * 0.8f) * 34, 0), 70 * dt); return;
             }
             var to = Flat(way[g.Leg % way.Length] - t.position); float d = to.magnitude;

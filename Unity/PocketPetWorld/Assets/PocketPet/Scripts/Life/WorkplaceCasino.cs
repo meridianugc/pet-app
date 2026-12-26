@@ -165,6 +165,7 @@ namespace PocketPet
             yield return null;
             Station(Group("High limit", V(24.8f, 0, 16.4f)), "vip", "High-limit room", V(24.8f, 0, 14.2f), 0);
             yield return null;
+            var behind = CountRoomSteps(seed); while (behind.MoveNext()) yield return null;
             BizBoss("Suit_Female", V(4.0f, 0, 4.0f), 60, PocketPet.Gesture.Kind.Clipboard);
             yield return null;
             // The owner's office door in the front right corner.
