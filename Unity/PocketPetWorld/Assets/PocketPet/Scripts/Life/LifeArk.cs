@@ -143,7 +143,7 @@ namespace PocketPet
             Vector3 mid = w.O + new Vector3(39, 0, 66); float a = Mathf.PI, gone = 0; You.Sitting = false; You.Look.Play("walk", true, true); const float laps = 2, speed = 0.36f; var start = edge; float deep = 0;
             while (a < Mathf.PI * (1 + laps * 2))
             {
-                float dt = Mathf.Min(Time.deltaTime, 0.05f); gone += dt; float into = Mathf.Clamp01(gone / 1.8f); if (into >= 1) a += dt * speed * (0.85f + 0.3f * Mathf.Abs(Mathf.Sin(gone * 1.7f))); deep = Mathf.SmoothStep(0, 1, into);
+                float dt = Mathf.Min(Time.deltaTime, 0.1f); gone += dt; float into = Mathf.Clamp01(gone / 1.8f); if (into >= 1) a += dt * speed * (0.85f + 0.3f * Mathf.Abs(Mathf.Sin(gone * 1.7f))); deep = Mathf.SmoothStep(0, 1, into);
                 var on = mid + new Vector3(Mathf.Cos(a) * 6.2f, 0, -Mathf.Sin(a) * 4.2f); var at = Vector3.Lerp(start, on, deep); var way = into < 1 ? Vector3.right : new Vector3(-Mathf.Sin(a) * 6.2f, 0, -Mathf.Cos(a) * 4.2f); float yaw = Quaternion.LookRotation(way).eulerAngles.y;
                 You.transform.SetPositionAndRotation(at, Quaternion.Slerp(You.transform.rotation, Quaternion.Euler(0, yaw, 0), 1 - Mathf.Exp(-dt * 5))); float flat = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.55f, 1, into));
                 body.localPosition = new Vector3(0, Mathf.Lerp(-0.9f * deep, -0.30f + Mathf.Sin(gone * 2.4f) * 0.04f, flat), -0.85f * flat); body.localRotation = Quaternion.Euler(78 * flat, 0, Mathf.Sin(gone * 3.4f) * 7 * flat);

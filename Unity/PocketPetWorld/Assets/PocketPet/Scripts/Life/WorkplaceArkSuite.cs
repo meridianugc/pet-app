@@ -25,7 +25,7 @@ namespace PocketPet
 
         static CutLook SuiteLook(SuiteStyle s, bool bath, bool bed) => new CutLook
         {
-            Floor = bath ? Look.Tile(s.Dark ? "#3A3F45" : "#DDE2E0", s.Dark ? "#23272B" : "#A8B2B0", 0.5f) : bed ? Surf.Get("carpet", s.Rug, 1) : s.Wood ? Surf.Get("boards", s.Floor, 1) : Surf.Get("terrazzo", s.Floor, 1), Wall = bath ? Look.Tile(s.Key == "manor" ? "#D9CFB4" : s.Dark ? "#383448" : "#EEF1EE", s.Dark ? "#25222F" : "#BFC8C6", 0.5f) : Look.Paint(s.Wall), Dado = s.Dado == null ? null : s.Wood ? Look.Wood(s.Dado, 1) : Shapes.Mat(Shapes.Hex(s.Dado), 0.5f), Trim = Shapes.Mat(Shapes.Hex(s.Trim), s.Key == "neon" ? 0.5f : 0.8f), Ceiling = Look.Paint(s.Ceiling), DadoH = 1.05f, Panels = s.Key == "manor",
+            Floor = bath ? Look.Tile(s.Dark ? "#3A3F45" : "#DDE2E0", s.Dark ? "#23272B" : "#A8B2B0", 2.5f) : bed ? Surf.Get("carpet", s.Rug, 1) : s.Wood ? Surf.Get("boards", s.Floor, 1) : Surf.Get("terrazzo", s.Floor, 1), Wall = bath ? Look.Tile(s.Key == "manor" ? "#D9CFB4" : s.Dark ? "#383448" : "#EEF1EE", s.Dark ? "#25222F" : "#BFC8C6", 2.5f) : Look.Paint(s.Wall), Dado = s.Dado == null ? null : s.Wood ? Look.Wood(s.Dado, 1) : Shapes.Mat(Shapes.Hex(s.Dado), 0.5f), Trim = Shapes.Mat(Shapes.Hex(s.Trim), s.Key == "neon" ? 0.5f : 0.8f), Ceiling = Look.Paint(s.Ceiling), DadoH = 1.05f, Panels = s.Key == "manor",
         };
 
         void SuitePlan()

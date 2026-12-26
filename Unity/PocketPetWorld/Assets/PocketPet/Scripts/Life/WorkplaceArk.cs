@@ -37,7 +37,7 @@ namespace PocketPet
             Cut(LawnX0, LawnZ0, LawnX1, LawnZ1, LawnH, arkLawn); Cut(22, LawnZ0, 25, LawnZ1, 3.1f, arkHall); CutGap(true, LawnZ0, 50, 58, LawnH); CutDoor(false, 25, 39, 41, 2.7f);
             Wing("farm", "The farm", Rect.MinMaxRect(83, 25, 111, 54), V(82.5f, 0, 39.5f), false, () => { Cut(83, 25, 111, 54, 5.2f, new CutLook { Floor = Surf.Get("concrete", "#B8BDB9", 1), Wall = white, Dado = Shapes.Mat(Shapes.Hex("#4F7F5B"), 0.4f), Trim = steel, Ceiling = Look.Paint("#D9DEDB"), DadoH = 0.9f }); CutDoor(false, 82, 38, 41, 2.8f); });
             Wing("stage", "The theater", Rect.MinMaxRect(54, 55, 82, 77), V(67.5f, 0, 54.5f), true, () => { Cut(54, 55, 82, 77, 8.6f, new CutLook { Floor = Surf.Get("carpet", "#5B1D2B", 1), Wall = Look.Paint("#7A2B35"), Dado = Look.Wood("#3A2217", 1), Trim = Shapes.Mat(Shapes.Hex("#CDA24B"), 0.8f), Ceiling = Look.Paint("#4A1F2A"), DadoH = 1.4f, Panels = true }); CutDoor(true, 54, 66, 69, 2.8f); });
-            Wing("pool", "The baths", Rect.MinMaxRect(26, 55, 52, 77), V(38.5f, 0, 54.5f), true, () => { Cut(26, 55, 52, 77, 6.2f, new CutLook { Floor = null, Wall = Look.Tile("#EAF0EC", "#B9C9C6", 0.5f), Dado = Look.Tile("#2E7F86", "#1D5A60", 0.5f), Trim = bronze, Ceiling = Look.Paint("#DDE9E8"), DadoH = 1.2f }); CutDoor(true, 54, 37, 40, 2.8f); });
+            Wing("pool", "The baths", Rect.MinMaxRect(26, 55, 52, 77), V(38.5f, 0, 54.5f), true, () => { Cut(26, 55, 52, 77, 6.2f, new CutLook { Floor = null, Wall = Look.Tile("#EAF0EC", "#B9C9C6", 2.5f), Dado = Look.Tile("#2E7F86", "#1D5A60", 2.5f), Trim = bronze, Ceiling = Look.Paint("#DDE9E8"), DadoH = 1.2f }); CutDoor(true, 54, 37, 40, 2.8f); });
             Wing("suite", "Your suite", Rect.MinMaxRect(2, 27, 21, 45), V(21.5f, 0, 34), false, () => { SuitePlan(); CutDoor(false, 21, 33, 35, 2.5f); });
             CutTheRest(); foreach (var h in Houses) WingCells(h, true);
         }
@@ -93,7 +93,7 @@ namespace PocketPet
 
         IEnumerator ArkArrivals()
         {
-            var end = DeepTo("ark"); var tile = Look.Tile("#E4DFD0", "#B4AC98", 0.5f); var band = Look.Tile(end.Hex, "#1D2A2A", 0.5f); var stone = Surf.Get("marble", "#C9C0AC", 1); var bronze = Shapes.Mat(Shapes.Hex("#A87B44"), 0.85f); var dark = Surf.Get("concrete", "#4B4F54", 1); var steel = Surf.Get("brushed", "#8C949B", 1); var k = new Kit();
+            var end = DeepTo("ark"); var tile = Look.Tile("#E4DFD0", "#B4AC98", 2.5f); var band = Look.Tile(end.Hex, "#1D2A2A", 2.5f); var stone = Surf.Get("marble", "#C9C0AC", 1); var bronze = Shapes.Mat(Shapes.Hex("#A87B44"), 0.85f); var dark = Surf.Get("concrete", "#4B4F54", 1); var steel = Surf.Get("brushed", "#8C949B", 1); var k = new Kit();
             // The wall behind the platform, with gaps for the stairs, the elevator and the gate.
             foreach (var (a, b) in new[] { (HallX0, 12.6f), (14.4f, 18.8f), (21.2f, 50f), (58f, HallX1) }) { k.Box(tile, P((a + b) / 2, HallSpring / 2, HallZ1 + 0.05f), V(b - a, HallSpring, 0.1f), 0, 0.5f); k.Box(band, P((a + b) / 2, 0.55f, HallZ1 - 0.012f), V(b - a, 0.5f, 0.03f), 0, 0.5f); if (a < 50) k.Box(bronze, P((a + b) / 2, 0.84f, HallZ1 - 0.03f), V(b - a, 0.05f, 0.05f), 0, 0.5f, true, true); }
             k.Box(tile, P(13.5f, (2.5f + HallSpring) / 2, HallZ1 + 0.05f), V(1.8f, HallSpring - 2.5f, 0.1f), 0, 0.5f, true, true); k.Box(tile, P(20, (2.9f + HallSpring) / 2, HallZ1 + 0.05f), V(2.4f, HallSpring - 2.9f, 0.1f), 0, 0.5f, true, true); RoundWall(k, tile, HallZ1, 50, 58, HallSpring, -1);

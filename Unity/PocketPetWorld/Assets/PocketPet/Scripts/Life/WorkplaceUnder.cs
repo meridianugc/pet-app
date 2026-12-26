@@ -147,12 +147,12 @@ namespace PocketPet
         /// On a level with more lamps than that, the ones near you are lit and the far ones fade out.
         public void LampTick(Vector3 me, float dt)
         {
-            if (lamps.Count <= LampsLit) return;
+            lamps.RemoveAll(q => q.l == null); if (lamps.Count <= LampsLit) return;   // a room that was redone takes its lamps with it
             lamps.Sort((a, b) => (a.l.transform.position - me).sqrMagnitude.CompareTo((b.l.transform.position - me).sqrMagnitude));
             for (int i = 0; i < lamps.Count; i++) { var (l, power) = lamps[i]; l.intensity = Mathf.MoveTowards(l.intensity, i < LampsLit ? power : 0, power * dt * 3); l.enabled = l.intensity > 0; }
         }
 
-        public int LampsOn { get { int n = 0; foreach (var (l, _) in lamps) if (l.enabled) n++; return n; } }
+        public int LampsOn { get { int n = 0; foreach (var (l, _) in lamps) if (l != null && l.enabled) n++; return n; } }
 
         IEnumerator CabShaftSteps()
         {
@@ -278,7 +278,7 @@ namespace PocketPet
         IEnumerator StairShaftSteps()
         {
             SpiralTop = P(8.8f, 0, 8.8f); spiral = true; entryAt = Corner(1);
-            var wall = Surf.Get("ashlar", "#7D7468", 0.8f); var core = Surf.Get("brick", "#6E5748", 1); var pipe = Shapes.Mat(Shapes.Hex("#5C4A38"), 0.4f); if (Id == "undermetro") { wall = Look.Tile("#E4DFD0", "#B4AC98", 0.5f); core = Look.Tile("#7A66A8", "#3A2F5C", 0.5f); } var moss = Shapes.Mat(Shapes.Hex("#4E5A3C"), 0.1f);
+            var wall = Surf.Get("ashlar", "#7D7468", 0.8f); var core = Surf.Get("brick", "#6E5748", 1); var pipe = Shapes.Mat(Shapes.Hex("#5C4A38"), 0.4f); if (Id == "undermetro") { wall = Look.Tile("#E4DFD0", "#B4AC98", 2.5f); core = Look.Tile("#7A66A8", "#3A2F5C", 2.5f); } var moss = Shapes.Mat(Shapes.Hex("#4E5A3C"), 0.1f);
             const float lo = -26, hi = 13; float mid = (lo + hi) / 2, tall = hi - lo;
             var k = new Kit();
             k.Box(core, P(6, mid, 6), V(4, tall, 4), 0, 0.5f);

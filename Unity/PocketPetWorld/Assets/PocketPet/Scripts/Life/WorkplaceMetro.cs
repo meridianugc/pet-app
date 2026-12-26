@@ -10,7 +10,7 @@ namespace PocketPet
 
         IEnumerator MetroStairs()
         {
-            var tile = Look.Tile("#E4DFD0", "#B4AC98", 0.5f); var band = Look.Tile("#6A4FA0", "#2A2140", 0.5f); var iron = Shapes.Mat(Shapes.Hex("#2F5A4A"), 0.6f); var bronze = Shapes.Mat(Shapes.Hex("#A87B44"), 0.85f); var black = Shapes.Glow(Shapes.Hex("#040506")); var glow = Shapes.Glow(Shapes.Hex("#CFF2DC")); var warm = Shapes.Glow(Shapes.Hex("#FFE0B0")); var yellow = Shapes.Mat(Shapes.Hex("#D9AE35"), 0.3f); var k = new Kit(); const float z0 = 38.62f, z1 = 40, h = 2.95f, half = 0.9f;
+            var tile = Look.Tile("#E4DFD0", "#B4AC98", 2.5f); var band = Look.Tile("#6A4FA0", "#2A2140", 2.5f); var iron = Shapes.Mat(Shapes.Hex("#2F5A4A"), 0.6f); var bronze = Shapes.Mat(Shapes.Hex("#A87B44"), 0.85f); var black = Shapes.Glow(Shapes.Hex("#040506")); var glow = Shapes.Glow(Shapes.Hex("#CFF2DC")); var warm = Shapes.Glow(Shapes.Hex("#FFE0B0")); var yellow = Shapes.Mat(Shapes.Hex("#D9AE35"), 0.3f); var k = new Kit(); const float z0 = 38.62f, z1 = 40, h = 2.95f, half = 0.9f;
             foreach (var s in new[] { -1, 1 })
             {
                 float x = MetroX + s * (half + 0.3f); k.Box(tile, P(x, h / 2, (z0 + z1) / 2), V(0.6f, h, z1 - z0), 0, 0.5f); k.Box(band, P(x, 0.55f, (z0 + z1) / 2), V(0.62f, 0.4f, z1 - z0 + 0.02f), 0, 0.5f); k.Box(bronze, P(MetroX + s * half, 1.25f, z0 - 0.02f), V(0.09f, 2.5f, 0.1f), 0, 0.5f, true, true); k.Box(iron, P(x, 0.09f, (z0 + z1) / 2), V(0.68f, 0.18f, z1 - z0 + 0.08f), 0, 0.5f);
