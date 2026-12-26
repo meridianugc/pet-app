@@ -31,6 +31,8 @@ namespace PocketPet
                 float at = Gap - left; while (at <= len) { Put(a + d * at); at += Gap; }
                 left = len - (at - Gap);
             }
+            // Where a ramp meets a deck the ground can step up at once. Nobody's car should.
+            for (int pass = 0; pass < 6; pass++) { bool step = false; for (int i = 1; i < line.P.Count; i++) if (Mathf.Abs(line.P[i].y - line.P[i - 1].y) > 0.5f) { step = true; for (int k = Mathf.Max(1, i - 4); k <= Mathf.Min(line.P.Count - 2, i + 3); k++) { var p = line.P[k]; p.y = (line.P[k - 1].y + p.y + line.P[k + 1].y) / 3; line.P[k] = p; } i += 3; } if (!step) break; }
             for (int i = 0; i < line.P.Count; i++)
             {
                 Vector3 a = line.P[Mathf.Max(0, i - 2)], b = line.P[i], c = line.P[Mathf.Min(line.P.Count - 1, i + 2)]; a.y = b.y = c.y = 0;

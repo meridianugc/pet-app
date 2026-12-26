@@ -72,7 +72,7 @@ namespace PocketPet
             if (meetRoot == null)
             {
                 if ((new Vector2(me.x, me.z) - MeetPlaces[place].area.center).magnitude > 330 || !(MeetFloor(place) is Vector3 at) || (at - me).magnitude > 260) return;
-                meetRoot = new GameObject("Street race meet").transform; meetRoot.SetParent(transform, false); meetAt = at; meetNight = place; meetBuilt = 0; meetClock = 0; meetGrace = 0; meetNext = 40; meetBet = 0;
+                meetRoot = new GameObject("Street race meet").transform; meetRoot.SetParent(transform, false); meetAt = at; meetNight = place; meetBuilt = 0; nightLines.Clear(); nightWarm = null; meetClock = 0; meetGrace = 0; meetNext = 40; meetBet = 0;
                 meetRaid = UnityEngine.Random.Range(260f, 620f); return;
             }
             if (meetBuilt < 6 + 8) { BuildMeet(meetBuilt++); return; }
@@ -190,6 +190,7 @@ namespace PocketPet
 
         void SideRaceTick(float dt)
         {
+            WarmRoutes();
             if (meetBet == 0)
             {
                 if ((meetNext -= dt) > 0 || meetCars.Count < 2) return;
@@ -200,7 +201,7 @@ namespace PocketPet
             if (meetBet == 1)
             {
                 if (sideClock > 0 || Hud.Busy) return;
-                var line = NightRoute(NightNo * 31 + (int)meetClock, 900, 2200); if (line == null) { meetBet = 0; meetNext = 60; Refund(); return; }
+                var line = NightRoute(SideSeed, 900, 2200); sideNo++; if (line == null) { meetBet = 0; meetNext = 60; Refund(); return; }
                 bool aWins = UnityEngine.Random.value < SideChance(sideA.R, sideB.R);
                 foreach (var m in new[] { sideA, sideB }) { m.Out = true; m.Ride.Running = true; if (m.Body != null) m.Body.gameObject.SetActive(false); }
                 runA = new RaceDriver(sideA.Ride, line, 11, 32, 1, RaceLine.Side) { Push = aWins ? 1.03f : 0.98f }; runB = new RaceDriver(sideB.Ride, line, 11, 32, 1, -RaceLine.Side) { Push = aWins ? 0.98f : 1.03f };
@@ -242,24 +243,42 @@ namespace PocketPet
 
         // ---------- The way round ----------
 
+        /// Ways round that are already worked out, by seed. Finding one takes a few hundred searches of the map, so the next ones are
+        /// found a street at a time while everybody stands around talking.
+        readonly Dictionary<int, RaceLine> nightLines = new Dictionary<int, RaceLine>(); IEnumerator nightWarm; int nightWarming; int sideNo;
+        int SideSeed => NightNo * 31 + 100000 + sideNo;
+
+        void WarmRoutes()
+        {
+            if (nightWarm != null) { if (!nightWarm.MoveNext()) nightWarm = null; return; }
+            int want = -1; bool side = false; if (!nightLines.ContainsKey(SideSeed)) { want = SideSeed; side = true; } else foreach (var m in meetCars) if (!nightLines.ContainsKey(Save.day * 8 + m.Who)) { want = Save.day * 8 + m.Who; break; }
+            if (want < 0) return; nightWarming = want; nightWarm = side ? RouteSteps(want, 900, 2200) : RouteSteps(want, 1300, 3200);
+        }
+
         /// Out through the city and back to the lot, by real streets. The same seed is always the same race.
         RaceLine NightRoute(int seed, float least, float most)
         {
-            var rng = new System.Random(seed * 7919 + 17); SnapToRoad(meetAt, true, out var start); start.y = Town.GroundY(start.x, start.z, 0);
+            if (nightLines.TryGetValue(seed, out var known)) return known;
+            var steps = nightWarm != null && nightWarming == seed ? nightWarm : RouteSteps(seed, least, most); while (steps.MoveNext()) { } nightWarm = null; return nightLines[seed];
+        }
+
+        IEnumerator RouteSteps(int seed, float least, float most)
+        {
+            var rng = new System.Random(seed * 7919 + 17); SnapToRoad(meetAt, true, out var start); start.y = Town.GroundY(start.x, start.z, 0); nightLines.Remove(seed);
             var near = Town.Nodes.FindAll(n => { float d = (n.P - start).magnitude; return n.Links.Count > 1 && d > 160 && d < most * 0.42f; }); if (near.Count < 2) near = Town.Nodes.FindAll(n => n.Links.Count > 1 && (n.P - start).magnitude < most);
-            if (near.Count < 2) return null;
+            if (near.Count < 2) { nightLines[seed] = null; yield break; }
             List<Vector3> best = null; float bestOff = float.MaxValue;
             for (int k = 0; k < 24; k++)
             {
                 Vector3 a = near[rng.Next(near.Count)].P, b = near[rng.Next(near.Count)].P; if ((a - b).magnitude < 120) continue;
                 var pts = RoadRoute(start, a, null, null); void On(Vector3 to) { var h = pts[pts.Count - 1] - pts[pts.Count - 2]; var more = RoadRoute(pts[pts.Count - 1], to, null, h); more.RemoveAt(0); pts.AddRange(more); }
-                if (pts.Count < 2) continue; On(b); On(start);
+                yield return null; if (pts.Count < 2) continue; On(b); yield return null; On(start);
                 float len = PathLength(pts), off = len < least ? least - len : len > most ? len - most : 0;
                 // No turning round in the road.
                 for (int i = 1; i < pts.Count - 1; i++) if (Vector3.Dot((pts[i] - pts[i - 1]).normalized, (pts[i + 1] - pts[i]).normalized) < -0.6f) off += 1200;
-                if (off < bestOff) { bestOff = off; best = pts; if (off <= 0) break; }
+                if (off < bestOff) { bestOff = off; best = pts; if (off <= 0) break; } yield return null;
             }
-            return best == null ? null : RaceLine.Of(best, start.y);
+            nightLines[seed] = best == null ? null : RaceLine.Of(best, start.y);
         }
     }
 }

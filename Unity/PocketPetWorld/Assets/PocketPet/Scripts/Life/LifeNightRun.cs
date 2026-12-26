@@ -259,7 +259,11 @@ namespace PocketPet
             if (InCar)
             {
                 Dash.Show(true); Rig.Mode = CameraRig.View.Chase; Rig.Walker = MyCar.transform; Rig.Yaw = 0; Rig.Snap();
-                if (keysLost) { MyCar.Stop(); ExitCar(); }
+                if (keysLost)
+                {
+                    // Out on a bridge there's nowhere to stand: you both roll back to the lot, and the keys change hands there.
+                    MyCar.Stop(); ExitCar(); if (InCar) { SnapToRoad(meetAt, true, out var back); back.y = Town.GroundY(back.x, back.z, 0); MyCar.transform.position = back; MyCar.Stop(); ExitCar(); }
+                }
             }
             if (keysLost && !InCar)
             {
