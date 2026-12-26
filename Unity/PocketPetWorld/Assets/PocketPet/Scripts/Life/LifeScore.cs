@@ -35,9 +35,10 @@ namespace PocketPet
 
         void HearScore(int n)
         {
-            if (Shooting || !Save.created) return; float dt = Time.deltaTime; var p = BigScores[n];
+            if (!Save.created) return; float dt = Time.deltaTime; var p = BigScores[n];
             // Your own eyes: stand in there long enough and you see it yourself.
             if (!InCar && p.Snoop()) { if ((scoreSnoop += dt) > 14) { scoreSnoop = 0; Hud.Say(n == 0 ? "Thirteen cases. Thin glass. One guard." : "Somebody could do this. You could do this.", Hud.Gold, 4); Tell(n, null, null); return; } }
+            if (Shooting) return;
             // The bartender hears everything.
             if (InClub || InLounge) { if ((scoreHear += dt) > 45) { scoreHear = 0; Tell(n, "The bartender", p.Tip); return; } }
             // A cop with bills to pay, once you're known for this kind of thing.
@@ -152,7 +153,9 @@ namespace PocketPet
             if (tableOpen) { TableView(); if (!here) CloseTable(); }
         }
 
-        void ClearTable() { if (scoreModel != null) Destroy(scoreModel); scoreModel = null; foreach (var o in modelOwns) if (o != null) Destroy(o); modelOwns.Clear(); }
+        void ClearTable() { if (scoreModel != null) Destroy(scoreModel); scoreModel = null; foreach (var o in modelOwns) if (o != null) Destroy(o); modelOwns.Clear(); TableMap(true); }
+        /// The bunker's own glowing map lies under the model, and its pins and notes would stick up through it.
+        void TableMap(bool on) { if (SecretRoom?.PlanTable == null) return; foreach (Transform t in SecretRoom.PlanTable.transform) if (t.name == "Map" || t.name == "Street" || t.name == "Highway" || t.name == "Pin" || t.name == "Notes") t.gameObject.SetActive(on); }
 
         const float Mini = 1 / 15.5f;
         /// Shop coordinates to the table top: the street side is the side you stand on.
@@ -161,7 +164,7 @@ namespace PocketPet
         /// The place in cardboard, your pictures round the edge, red string from each to what it shows, and the way in and out in light.
         void BuildTable(ScoreSave s)
         {
-            scoreModel = new GameObject("The score"); scoreModel.transform.SetParent(SecretRoom.transform, true); var root = scoreModel.transform; root.SetPositionAndRotation(Vector3.zero, Quaternion.identity); root.localScale = Vector3.one; Plan.Model(s, root);
+            scoreModel = new GameObject("The score"); scoreModel.transform.SetParent(SecretRoom.transform, true); var root = scoreModel.transform; root.SetPositionAndRotation(Vector3.zero, Quaternion.identity); root.localScale = Vector3.one; TableMap(false); Plan.Model(s, root);
         }
 
         /// Halcyon & Sons at 1:15.

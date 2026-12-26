@@ -52,7 +52,7 @@ namespace PocketPet
         }
         Workplace bankRoom;
 
-        void BankNote(string s, Color c) { if (bankText == null) { NeedScoreUi(); bankText = Lit(scoreUi, "", 34, Color.white, new Vector2(0.5f, 1), new Vector2(0, -196), new Vector2(760, 46)); bankText.raycastTarget = false; } if (bankText.text != s) bankText.text = s; bankText.color = c; }
+        void BankNote(string s, Color c) { if (bankText == null) { NeedScoreUi(); bankText = Lit(scoreUi, "", 34, Color.white, new Vector2(0.5f, 1), new Vector2(0, -228), new Vector2(760, 46)); bankText.raycastTarget = false; } if (bankText.text != s) bankText.text = s; bankText.color = c; }
 
         void BankTick(float dt, Vector3 me, bool inside)
         {
