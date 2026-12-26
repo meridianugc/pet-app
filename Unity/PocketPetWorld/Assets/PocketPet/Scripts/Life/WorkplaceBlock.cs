@@ -19,7 +19,7 @@ namespace PocketPet
         {
             public string Id, Name; public BlockSide F; public float DoorX; public int Rooms0, Rooms1, Doors0, Doors1;
             public Transform Inside, Left, Right, Blind; public float Open, Raised; public bool Shut = true, Ready, Wired;
-            public GameObject ForSale, Yours; public IEnumerator Steps; public Town.Decor Look; public Vector3 Door;
+            public GameObject ForSale, Yours; public IEnumerator Steps; public Town.Decor Look; public Vector3 Door; public Rect Area; public bool AlongX; public int[] Bare;
         }
         public readonly List<BlockHouse> Houses = new List<BlockHouse>();
         public BlockHouse House(string id) => Houses.Find(h => h.Id == id);
@@ -129,7 +129,7 @@ namespace PocketPet
 
         // ---------- The insides ----------
 
-        IEnumerator HouseSteps(BlockHouse h) => h.Id switch { "hotel" => HollowHotel(h), "movie" => LanternHouse(h), "bank" => DeepBank(h), "diner" => DotsDiner(h), _ => StrataHouse(h) };
+        IEnumerator HouseSteps(BlockHouse h) => h.Id switch { "hotel" => HollowHotel(h), "movie" => LanternHouse(h), "bank" => DeepBank(h), "diner" => DotsDiner(h), "farm" => ArkFarm(h), "stage" => ArkStage(h), "pool" => ArkPool(h), "suite" => ArkSuite(h), _ => StrataHouse(h) };
 
         /// Puts up one more piece of a building. Everything it makes hangs under the building's own inside.
         void HouseSome(BlockHouse h)
@@ -141,8 +141,8 @@ namespace PocketPet
             finally { root = was; h.Look = Town.Fit.Look; Town.Fit.Look = keep; LongestPiece = System.Math.Max(LongestPiece, clock.Elapsed.TotalMilliseconds); }
         }
 
-        float HouseGap(BlockHouse h, Vector3 p) { float x = p.x - O.x, z = p.z - O.z; float dx = Mathf.Max(h.F.X0 - x, x - h.F.X1, 0), dz = h.F.S < 0 ? Mathf.Max(h.F.Z - z, 0) : Mathf.Max(z - h.F.Z, 0); return Mathf.Sqrt(dx * dx + dz * dz); }
-        public bool InHouse(BlockHouse h, Vector3 p) { float z = p.z - O.z; return HouseGap(h, p) < 0.01f && (h.F.S < 0 ? z > StreetN : z < StreetS); }
+        float HouseGap(BlockHouse h, Vector3 p) { float x = p.x - O.x, z = p.z - O.z; if (h.Area.width > 0) return Mathf.Sqrt(Mathf.Pow(Mathf.Max(h.Area.xMin - x, x - h.Area.xMax, 0), 2) + Mathf.Pow(Mathf.Max(h.Area.yMin - z, z - h.Area.yMax, 0), 2)); float dx = Mathf.Max(h.F.X0 - x, x - h.F.X1, 0), dz = h.F.S < 0 ? Mathf.Max(h.F.Z - z, 0) : Mathf.Max(z - h.F.Z, 0); return Mathf.Sqrt(dx * dx + dz * dz); }
+        public bool InHouse(BlockHouse h, Vector3 p) { float z = p.z - O.z; return HouseGap(h, p) < 0.01f && (h.Area.width > 0 || (h.F.S < 0 ? z > StreetN : z < StreetS)); }
 
         /// The building you're in, or null out on the street.
         public BlockHouse HouseAt(Vector3 p) => Houses.Find(h => InHouse(h, p));
