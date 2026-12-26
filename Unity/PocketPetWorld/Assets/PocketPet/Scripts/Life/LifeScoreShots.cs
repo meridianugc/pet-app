@@ -39,15 +39,15 @@ namespace PocketPet
             var spots = new[] { (J(11, 0, -8), 0), (J(11, 0, 1.6f), 1), (J(11, 0, 2.8f), 2), (J(14.6f, 0, 14.6f), 3), (J(19, 0, 22), 4) };
             foreach (var (p, n) in spots)
             {
-                At(p); CameraRig.ThirdPerson = false; Rig.Mode = CameraRig.View.Overview; var spot = ShotSpot(n).at; if (n == 1) { At(jewelGuard.Body.transform.position - jewelGuard.Body.transform.forward * 2.6f); }
-                yield return null; Cam(You.transform.position + Vector3.up * 1.6f, ShotSpot(n).at, 60); yield return null; int seen = ShotInView(); Check("can photograph " + ShotName[n], seen == n, "sees " + seen); snapBusy = 0; yield return SnapShot(n); if (n == 2) { yield return new WaitForSecondsRealtime(0.7f); yield return Still("1450-print"); } yield return Fast(3);
+                At(p); CameraRig.ThirdPerson = false; Rig.Mode = CameraRig.View.Overview; var spot = BigScores[0].Spot(n).at; if (n == 1) { At(jewelGuard.Body.transform.position - jewelGuard.Body.transform.forward * 2.6f); }
+                yield return null; Cam(You.transform.position + Vector3.up * 1.6f, BigScores[0].Spot(n).at, 60); yield return null; int seen = ShotInView(0); Check("can photograph " + BigScores[0].Shots[n], seen == n, "sees " + seen); snapBusy = 0; yield return SnapShot(0, n); if (n == 2) { yield return new WaitForSecondsRealtime(0.7f); yield return Still("1450-print"); } yield return Fast(3);
             }
-            Check("five pictures saved", Bits(s0.photos) == 5 && File.Exists(ShotFile(2)), Bits(s0.photos).ToString());
+            Check("five pictures saved", Bits(s0.photos) == 5 && File.Exists(ShotFile(0, 2)), Bits(s0.photos).ToString());
 
             // The table.
             yield return EnterHideout(); s0.approach = 0; yield return Fast(0.5f); OpenTable(); yield return Fast(0.5f); yield return Still("1451-plan-loud"); PickWay(1); yield return Fast(0.3f); yield return Still("1452-plan-quiet"); PickWay(2); FlipHand(0, 1); yield return Fast(0.3f); yield return Still("1453-plan-disguise");
             Cam(OnTable(3, 9, -10), OnTable(11, 0, 7), 50); tableOpen = false; tableUi.gameObject.SetActive(false); yield return Still("1454-model-close"); tableOpen = true; tableUi.gameObject.SetActive(true);
-            PickWay(0); PlanDone(); Check("planned", s0.planned && !tableOpen); LeaveHideout(); yield return Fast(0.5f); At(GearSpot + Vector3.back * 2); yield return Fast(1); Check("Sully is there", sully != null, GearSpot.ToString()); if (sully != null) { var sp = sully.transform; Cam(sp.position + sp.forward * 2.8f + Vector3.up * 1.6f, sp.position + Vector3.up * 0.9f, 55); yield return Still("1455-gear"); } TakeGear(GearCost[0]); Check("gear bought", s0.gear);
+            PickWay(0); PlanDone(); Check("planned", s0.planned && !tableOpen); LeaveHideout(); yield return Fast(0.5f); At(GearSpot + Vector3.back * 2); yield return Fast(1); Check("Sully is there", sully != null, GearSpot.ToString()); if (sully != null) { var sp = sully.transform; Cam(sp.position + sp.forward * 2.8f + Vector3.up * 1.6f, sp.position + Vector3.up * 0.9f, 55); yield return Still("1455-gear"); } TakeGear(BigScores[0].Gear[0]); Check("gear bought", s0.gear);
 
             // Three ways to do it. Loud ends in their car, quiet on your own feet, disguise in their car.
             for (int way = 0; way < 3; way++)

@@ -327,7 +327,7 @@ namespace PocketPet
         public List<Grudge> grudges = new List<Grudge>();
         public int nightBeat, nightWins, nightBusted = -1, nightTold = -9; public int[] nightGone = new int[8], nightRide = new int[8];   // street races (LifeNightRace.cs)
         public List<LostCar> nightLost = new List<LostCar>();
-        public List<ScoreSave> scores = new List<ScoreSave>();  // the big jobs, one entry each (LifeScore.cs)
+        public int scoreNow; public List<ScoreSave> scores = new List<ScoreSave>();  // the big jobs, one entry each (LifeScore.cs)
         public int radio;                                       // the station your car radio is on, -1 is off (LifeRadio.cs)
         public bool radioLow;
         public List<string> radioDid = new List<string>();      // "day|what|where", for the morning news

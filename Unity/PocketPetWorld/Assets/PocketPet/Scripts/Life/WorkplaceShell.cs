@@ -117,7 +117,7 @@ namespace PocketPet
             if (name != null)
             {
                 // Over the counter on two rods where the back wall is full of equipment, else on the back wall.
-                float hang = Id != "biz" ? 0 : NextBizRoom == "food" ? 7.0f : NextBizRoom == "taproom" ? 7.4f : NextBizRoom == "rowdiner" ? 7.2f : NextBizRoom == "rowcarwash" ? 5.6f : 0, y = Skin.H - (hang > 0 ? 0.62f : 0.4f);
+                float hang = Id != "biz" ? 0 : NextBizRoom == "food" ? 7.0f : NextBizRoom == "taproom" ? 7.4f : NextBizRoom == "rowdiner" ? 7.2f : NextBizRoom == "rowcarwash" ? 5.6f : NextBizRoom == "bank" ? 11.66f : 0, y = Skin.H - (hang > 0 ? 0.62f : 0.4f);
                 Town.Sign(P(W / 2, y, hang > 0 ? hang : D - 0.03f), 180, name, signColor, 3.4f, 0.5f, root);
                 if (hang > 0) foreach (var x in new[] { -1.4f, 1.4f }) Shapes.Cylinder(root, P(W / 2 + x, Skin.H - 0.18f, hang), V(0.025f, 0.2f, 0.025f), Shapes.Mat(Shapes.Hex("#26282C"), 0.5f), "Sign rod");
             }
