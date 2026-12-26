@@ -42,6 +42,7 @@ namespace PocketPet
             ("1724-road-end", 13f, false, V3(-1800, 1.7f, West.C(-1800)), V3(-1850, 3, West.C(-1850)), 66f),
             ("1725-tunnel-mouth", 13f, true, V3(West.TubeX - 6, 1.7f, 60), V3(West.TubeX, 6, 110), 70f),
             ("1726-in-the-tunnel", 13f, true, V3(West.TubeX - 5, West.TubeY(330) + 1.7f, West.TubeEnd - 330), V3(West.TubeX - 3, 1, 200), 70f),
+            ("1730-pier-cafe", 13, true, V3(-20, 8.7f, -275), V3(-28, 8.6f, -293), 62f), ("1731-swing-ride", 13, true, V3(6, 8.7f, -270), V3(27, 13, -287), 62f),
             ("1727-night-ocean-ave", 21.5f, false, V3(-30, 1.7f, 74), V3(-130, 5, 70), 66f),
             ("1728-night-pier", 21.5f, true, V3(0, 8.7f, -60), V3(6, 14, -180), 70f),
             ("1729-night-pch", 21.5f, false, V3(-380, 1.7f, -6), V3(-200, 7, 0), 66f),
@@ -125,10 +126,11 @@ namespace PocketPet
                 }
                 note($"{(bad == 0 ? "PASS" : "FAIL")}  walk {what}: {went:0} m, {bad} blocked steps{first}, biggest step up or down {jump:0.00} m, ends at height {at.y:0.0}");
             }
-            WestRush(West.W(0, 0, 0)); Walk("down the pier", 1, V3(0, 18, 57), V3(0, 0, -300)); WestRush(West.W(-300, 0, 0)); Walk("the footbridge", 1, V3(-300, 18, 50), V3(-300, 0, -60));
+            WestRush(West.W(0, 0, 0)); Walk("down the pier", 1, V3(3, 18, 57), V3(3, 0, -300)); WestRush(West.W(-300, 0, 0)); Walk("the footbridge", 1, V3(-300, 18, 50), V3(-300, 0, -60));
             Walk("Ocean Avenue", 1, V3(-20, 18, 72.9f), V3(-700, 0, 72.9f)); Walk("the beach under the pier", 1, V3(-120, 0, -60), V3(80, 0, -60)); WestRush(West.W(-1300, 0, 60)); Walk("the Palisades", 1, V3(-1200, 36, West.C(-1200) + 90), V3(-1300, 0, West.C(-1300) + 84), V3(-1400, 0, West.C(-1400) + 84));
             foreach (var line in Town.ShopFloorReport()) note(line);
-            foreach (var s in land.Spots) note($"{(Town.Walkable(s.at) ? "PASS" : "FAIL")}  map spot {s.name}");
+            foreach (var s in land.Spots) { Abroad.Feet = s.at.y; note($"{(Town.Walkable(s.at) ? "PASS" : "FAIL")}  map spot {s.name}"); }
+            note(WestWhole());
             Rig.Mode = CameraRig.View.Overview;
         }
 
@@ -196,11 +198,19 @@ namespace PocketPet
             void Sum(string what, WestRun q) => note($"{(q.Hops == 0 && q.Late == 0 && q.Jolt < 0.6f ? "PASS" : "FAIL")}  {what}: {q.Moved:0} m in {q.Clock:0} s, stuck {q.Hops}, biggest jolt {q.Jolt:0.00} m at {q.JoltAt}, camera {q.CamJolt:0.00} m, biggest drop in a frame {q.Drop:0.00} m, late pieces {q.Late} {q.LateAt}");
         }
 
+        /// Is any shape over there missing? Shapes shared by many copies must never be freed with one piece.
+        string WestWhole()
+        {
+            int all = 0, gone = 0; var names = new List<string>();
+            foreach (var f in Abroad.Coast.Root.GetComponentsInChildren<MeshFilter>(true)) { all++; if (f.sharedMesh != null) continue; gone++; var t = f.transform; string n = t.name; for (int i = 0; i < 3 && t.parent != null; i++) { t = t.parent; n = t.name + "/" + n; } if (names.Count < 6 && !names.Contains(n)) names.Add(n); }
+            return $"{(gone == 0 ? "PASS" : "FAIL")}  {gone} of {all} shapes missing {string.Join("; ", names)}";
+        }
+
         /// Eight times there and back. What's left over after each must not grow.
         IEnumerator WestMemory(Action<string> note)
         {
             IEnumerator Clean() { var op = Resources.UnloadUnusedAssets(); while (!op.isDone) yield return null; GC.Collect(); yield return null; }
-            yield return WestSetOff(); yield return Clean(); long first = 0, last = 0, most = 0; note($"before: {HeldMB()} MB");
+            yield return WestSetOff(); yield return Clean(); long first = 0, last = 0, most = 0; string lastWhole = ""; note($"before: {HeldMB()} MB");
             for (int trip = 1; trip <= 8; trip++)
             {
                 for (int i = 0; i < 4; i++) yield return null;
@@ -209,11 +219,11 @@ namespace PocketPet
                 foreach (float x in new[] { 120f, -100, -500, -900, -1300, -1700 })
                 {
                     MyCar.Stop(); MyCar.transform.position = West.W(x, 0.05f, West.C(x) + 8.1f); Rig.Snap(); yield return null; WestRush(MePos); for (int i = 0; i < 25; i++) yield return null; most = Math.Max(most, HeldMB());
-                    if (trip == 1 || trip == 8) note($"  trip {trip} at {x:0}: {HeldMB()} MB, {WestUp} pieces up");
+                    if (x == -100) { for (int i = 0; i < 90; i++) yield return null; lastWhole = WestWhole(); if (!lastWhole.StartsWith("PASS")) note($"  trip {trip}: " + lastWhole); } if (trip == 1 || trip == 8) note($"  trip {trip} at {x:0}: {HeldMB()} MB, {WestUp} pieces up");
                 }
                 MyCar.Stop(); MyCar.transform.position = West.W(West.TubeX, West.TubeY(WestDive.Back - 4), West.TubeEnd - WestDive.Back + 4); for (int i = 0; i < 20 && Abroad.Here != null; i++) yield return null;
                 MyCar.transform.position = new Vector3(-300, 6, Town.I10WZ); Rig.Snap(); for (int i = 0; i < 30; i++) yield return null; yield return Clean(); last = HeldMB(); if (trip == 2) first = last;
-                note($"trip {trip}: home with {last} MB, the West is {(Abroad.Coast.Built ? "still up" : "put away")}");
+                if (trip == 8) note(lastWhole); note($"trip {trip}: home with {last} MB, the West is {(Abroad.Coast.Built ? "still up" : "put away")}");
             }
             note($"{(last - first < 50 ? "PASS" : "FAIL")}  from trip 2 to 8 it grew {last - first} MB, most held {most} MB");
         }

@@ -83,7 +83,8 @@ namespace PocketPet
         {
             if (s.Root == null) return;
             if (s.Ready) s.Shown?.Invoke(s, false);
-            foreach (CityFronts f in s.Fronts) { if (f.Near != null || f.Putting != null) TakeIn(f); cityFronts.Remove(f); if (frontNext == f) frontNext = null; }
+            // The shops leave first: every copy of a shop shares its shapes, so they must not be freed with this piece.
+            foreach (CityFronts f in s.Fronts) { if (f.Near != null) f.Near.transform.SetParent(null, false); if (f.Near != null || f.Putting != null) TakeIn(f); cityFronts.Remove(f); if (frontNext == f) frontNext = null; }
             foreach (var m in s.Root.GetComponentsInChildren<MeshFilter>(true)) if (m.sharedMesh != null && m.sharedMesh.name == Kit.KitMesh) Destroy(m.sharedMesh);
             Destroy(s.Root.gameObject);
             s.Root = null; s.Hold = null; s.Steps = null; s.Ready = false; s.Fronts.Clear(); s.Swaps.Clear(); s.Ticks.Clear();

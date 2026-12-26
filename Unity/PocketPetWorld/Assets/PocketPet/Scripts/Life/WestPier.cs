@@ -110,7 +110,7 @@ namespace PocketPet
             for (int i = 0; i < 14; i++)
             {
                 bool west = i % 2 == 0; float z = -58 - i * 17.5f, x = west ? -8.9f : 8.9f, yaw = west ? 90 : 270; if (z < -300 || !west && z < -160 && z > -240 && i % 4 == 1) continue; var p = new Pen(k, x, z, yaw); int kind = i % count; if (kind == 2) kind = 5 % count; PierBooth(p, kind); var (name, hex, _) = PierBooths[kind];
-                Sign(p.P(0, 3.42f, 0.98f), yaw, name, hex, 2.9f, 0.56f, root); Solids.Add(new Rect(x - 1.1f, z - 1.7f, 2.2f, 3.4f)); yield return null;
+                Sign(p.P(0, 3.42f, 0.98f), yaw, name, hex, 2.9f, 0.56f, root); Solids.Add(new Rect(x - 1.1f, z - 1.7f, 2.2f, 3.4f)); yield return null; if (i % 3 == 2) { var part = k.BuildSteps(root, "Pier stands", true, true); while (part.MoveNext()) yield return null; k = new Kit { Chart = true }; }
             }
             var pen = PenAt(k, Vector3.zero); for (float z = -52; z > -300; z -= 17.5f) foreach (int e in new[] { -1, 1 }) Bench(pen, e * 5.6f, z, e > 0 ? 270 : 90); yield return null;
             for (int i = 0; i < 26; i++) Gull(k, V(-10.8f + i * 7 % 22, i % 3 == 0 ? 0.03f : 1.2f, -300 + i * 9.3f), i * 67); yield return null;
@@ -141,7 +141,8 @@ namespace PocketPet
             for (int i = 0; i < 10; i++) { float x = -37 + i % 5 * 5.4f, z = -286.5f + i / 5 * 5.6f; BayTable(k, V(x, 0.04f, z), i * 37, i % 3 == 2 ? null : cloth[i % 4]); Solids.Add(new Rect(x - 0.5f, z - 0.5f, 1, 1)); if (i % 3 == 2) yield return null; }
             for (int i = 0; i < 6; i++) { var p = PenAt(k, V(-39.4f + i * 4.6f, 0.03f, -277.4f)); k.Block(wood, p.P(0, 0, 0), V(2.4f, 0.62f, 0.62f)); for (int j = 0; j < 4; j++) Shrub(PenAt(k, p.P(0, 0.45f, 0)), -0.85f + j * 0.57f, 0, 0.34f, j % 2 == 0 ? "6F8F4A" : "5B8B45", j % 2 == 0 ? "#E07FA0" : "#F0B03C", i * 5 + j); Solids.Add(new Rect(p.At.x - 1.2f, p.At.z - 0.3f, 2.4f, 0.6f)); }
             // Lights strung across the deck from lamp to lamp, all the way out.
-            for (int i = 0; i < 11; i++) { float z = -48 - i * 22; LampString(k, V(-10.3f, 4.3f, z), V(10.3f, 4.3f, z - 22), 0.7f, i); LampString(k, V(10.3f, 4.3f, z), V(-10.3f, 4.3f, z - 22), 0.7f, i + 20); }
+            for (int i = 0; i < 11; i++) { float z = -48 - i * 22; var hung = new Kit(); LampString(hung, V(-10.3f, 4.3f, z), V(10.3f, 4.3f, z - 22), 0.7f, i); LampString(hung, V(10.3f, 4.3f, z), V(-10.3f, 4.3f, z - 22), 0.7f, i + 20); hung.Build(root, "Lights"); yield return null; }
+            { var part = k.BuildSteps(root, "Pier cafe", true, true); while (part.MoveNext()) yield return null; k = new Kit { Chart = true }; }
             for (int i = 0; i < 9; i++) { float z = -70 - i * 24; Picnic(PenAt(k, V(0, 0.03f, z)), 0, 0, i * 9 - 30, i); Solids.Add(new Rect(-0.9f, z - 0.9f, 1.8f, 1.8f)); if (i % 3 == 2) yield return null; }
             // Spyglasses and fishing rods along the rail, a bucket by each.
             for (int i = 0; i < 6; i++) { float x = -36 + i * 14.4f; var p = PenAt(k, V(x, 0.03f, -310.8f), 180); p.Cyl(teal, 0, 0, 0, 0.16f, 1.15f, 12, 0.09f); k.Box(teal, p.P(0, 1.38f, 0), V(0.3f, 0.34f, 0.56f)); foreach (int e in new[] { -1, 1 }) p.Tube(dark, V(e * 0.08f, 1.42f, 0.2f), V(e * 0.08f, 1.46f, 0.44f), 0.06f, 8); }

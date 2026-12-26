@@ -85,7 +85,7 @@ namespace PocketPet
         /// The land from the sea bed to the mountains, a strip of coast at a time.
         IEnumerator WestLandSteps(Transform holder)
         {
-            var rows = WestRows(); int h = rows.Length; float x0 = -2100;
+            WestStage = "ground"; var rows = WestRows(); int h = rows.Length; float x0 = -2100;
             // (from, to, step): fine along the mile, coarse beyond it.
             var strips = new List<(float a, float b, float step)>();
             for (float x = -5700; x < x0; x += 720) strips.Add((x, Mathf.Min(x + 720, x0), 40)); for (float x = x0; x < 400; x += 100) strips.Add((x, x + 100, 4)); for (float x = 400; x < 3300; x += 725) strips.Add((x, x + 725, 29));
@@ -108,7 +108,7 @@ namespace PocketPet
                 skin.Add(p, (i, j, c, n) => rows[j] == rows[j + 1] && Mathf.Abs(c.x - West.TubeX) < 27 ? null : rows[j + 1] <= 104 && rows[j + 1] > 99 && Mathf.Abs(c.x - West.TubeX) < 27 && rows[j] == rows[j + 1] ? null : WestLand(c, n));
                 skin.Build(holder, "Coast " + a); yield return null;
             }
-            // The Pacific.
+            WestStage = "sea";
             var sea = new LandSkin(); var q = new Vector3[41, 21];
             for (int i = 0; i <= 40; i++) for (int j = 0; j <= 20; j++) q[i, j] = V(-6500 + i * 250, West.SeaY, -4600 + 4490 * (1 - Mathf.Pow(1 - j / 20f, 2)) + West.C(Mathf.Clamp(-6500 + i * 250, -2700, 0)) * j / 20f);
             sea.Add(q, (i, j, c, n) => WestSea); var go = sea.Build(holder, "Pacific"); go.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;

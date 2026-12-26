@@ -43,7 +43,7 @@ namespace PocketPet
             // Coming up to the tunnel, what stands at its far end goes up first.
             var at = there ? me : West.W(West.TubeX, 0, West.PortalZ - 20); float budget = there ? 2.6f : 2;
             westClock.Restart(); float t0 = Time.realtimeSinceStartup;
-            while (westSteps.Count > 0 && westClock.Elapsed.TotalMilliseconds < budget) Advance(westSteps);
+            while (westSteps.Count > 0 && westClock.Elapsed.TotalMilliseconds < budget) { double was = westClock.Elapsed.TotalMilliseconds; Advance(westSteps); if (Shooting) SlowStep("land: " + Town.WestStage, (float)(westClock.Elapsed.TotalMilliseconds - was)); }
             if (westWhole || there) WestParcelsTick(at, there, budget);
             WestWorst = Mathf.Max(WestWorst, (float)westClock.Elapsed.TotalMilliseconds);
             if (there) Town.WestTick(Rig.Cam.transform.position); WestPeopleTick(there, me);
@@ -65,9 +65,11 @@ namespace PocketPet
             while (next != null && westClock.Elapsed.TotalMilliseconds < budget)
             {
                 double was = westClock.Elapsed.TotalMilliseconds; string name = next.Name; if (Town.ParcelStep(next)) { Settle(next); next = null; }
-                float took = (float)(westClock.Elapsed.TotalMilliseconds - was); name = System.Text.RegularExpressions.Regex.Replace(name, "[0-9]+", "").Trim(); if (Shooting && (!WestSlow.TryGetValue(name, out float worst) || took > worst)) WestSlow[name] = took;
+                float took = (float)(westClock.Elapsed.TotalMilliseconds - was); name = System.Text.RegularExpressions.Regex.Replace(name, "[0-9]+", "").Trim(); if (Shooting) SlowStep(name, took);
             }
         }
+
+        static void SlowStep(string name, float took) { if (!WestSlow.TryGetValue(name, out float worst) || took > worst) WestSlow[name] = took; }
 
         void Settle(Town.Parcel p) { var land = Abroad.Coast; p.Root.SetParent(land.Root, true); Town.FileParcel(p, land); }
 

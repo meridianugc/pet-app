@@ -563,7 +563,7 @@ namespace PocketPet
             pulledBy = ideal - clear;
             SqueezedBy = pull < 0.98f ? "building " : "";
             var position = under ? Basement.CameraFit(car, ideal) : below ? CargoTunnel.CameraFit(car, ideal) : ideal;
-            float floor = Dunes.H(position.x, position.z) + 0.6f; if (position.y < floor && !below) { position.y = floor; SqueezedBy += "ground "; }
+            float floor = Dunes.H(position.x, position.z) + 0.6f; if (position.y < floor && !below && car.y > -0.6f) { position.y = floor; SqueezedBy += "ground "; }
             // Driving under an overpass: keep the camera below the deck.
             if (Town.I != null && Town.I.Spans.Count > 0)
             {

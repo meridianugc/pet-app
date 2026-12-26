@@ -87,9 +87,12 @@ namespace PocketPet
 
         // ---------- Always there: land, sea and the city on the horizon ----------
 
+        /// What of the always-there part is being made, for the test drive's list of slow steps.
+        public static string WestStage = "";
+
         IEnumerator WestFarSteps(Transform holder)
         {
-            westFar.Clear();
+            westFar.Clear(); WestStage = "far blocks";
             for (int i = -1; i < 8; i++)
                 foreach (bool back in new[] { false, true })
                 {
@@ -105,10 +108,11 @@ namespace PocketPet
                 foreach (var (x0, x1, z0) in new[] { (112f, 176f, 118f), (256f, 420f, 70f) })
                     for (float z = z0; z < 200; z += 34)
                         for (float x = x0; x + 24 < x1; x += 27) FarHouse(k, new Rect(x, z, 22 + rng.Next(4), 18 + rng.Next(7)), WestLow[rng.Next(6)], 1 + rng.Next(3), 0, rng.Next(400));
-                var steps = k.BuildSteps(holder, "South side", true, true); while (steps.MoveNext()) yield return null; k.Built.transform.localPosition = V(0, West.TownY, 0);
+                var steps = k.BuildSteps(holder, "South side", false, true); while (steps.MoveNext()) yield return null; k.Built.transform.localPosition = V(0, West.TownY, 0);
             }
             for (int c = 0; c < 5; c++)
             {
+                WestStage = "city behind";
                 var k = new Kit { Chart = true };
                 for (int col = c * 3 - 3; col < c * 3; col++)
                     for (int row = 0; row < 6; row++)
@@ -116,11 +120,11 @@ namespace PocketPet
                         float x0 = -100 * (col + 1) + 11, z = 216 + row * 78; if (x0 < -790) continue;
                         for (int j = 0; j < 3; j++) { float w = 22 + rng.Next(6), d = 24 + rng.Next(14); int fl = rng.Next(9) == 0 ? 12 + rng.Next(8) : 1 + rng.Next(row < 3 ? 7 : 4); FarHouse(k, new Rect(x0 + j * 26, z + (j % 2) * 26, w, d), (rng.Next(3) == 0 ? WestTall : WestLow)[rng.Next(6)], fl, 0, rng.Next(400)); }
                     }
-                var steps = k.BuildSteps(holder, "City behind", true, true); while (steps.MoveNext()) yield return null; k.Built.transform.localPosition = V(0, West.TownY, 0); yield return null;
+                var steps = k.BuildSteps(holder, "City behind", false, true); while (steps.MoveNext()) yield return null; k.Built.transform.localPosition = V(0, West.TownY, 0); yield return null;
             }
             {
                 var k = new Kit { Chart = true }; string[] wall = { "#D9CDB9", "#E6DFD0", "#C9B49A", "#BFC4C6", "#D8B79A", "#EFE8DA" }; string[] roof = { "#B0603F", "#8C8478", "#A8A296", "#7E6A58" }; var leaf = new[] { Pt("#5E7A44", 0.1f), Pt("#6F8A4C", 0.1f), Pt("#4F6B3E", 0.1f) };
-                for (int i = 0; i < 900; i++)
+                WestStage = "horizon"; for (int i = 0; i < 900; i++)
                 {
                     float x = -720 + (float)rng.NextDouble() * 2700, z = 700 + (float)(rng.NextDouble() * rng.NextDouble()) * 2400, y = West.Ground(x, z) - 0.5f; float w = 10 + rng.Next(22), d = 9 + rng.Next(16), h = rng.Next(14) == 0 ? 18 + rng.Next(30) : 5 + rng.Next(7);
                     k.Block(Pt(wall[rng.Next(6)], 0.2f), V(x, y, z), V(w, h, d), 0, 0.5f, false); k.Block(Pt(roof[rng.Next(4)], 0.15f), V(x, y + h, z), V(w + 0.6f, 0.7f, d + 0.6f)); if (i % 2 == 0) k.Dome(leaf[i % 3], V(x + w * 0.7f, y + 1, z + 3), 5, 7, 6, 2);
@@ -135,6 +139,7 @@ namespace PocketPet
             }
             // Homes in the hills over the highway.
             {
+                WestStage = "hills";
                 var k = new Kit { Chart = true }; var leaf = new[] { Pt("#58713F", 0.1f), Pt("#667F49", 0.1f), Pt("#4A6238", 0.1f) };
                 for (int i = 0; i < 420; i++)
                 {
