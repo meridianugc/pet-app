@@ -1,8 +1,8 @@
 -- elevator to level 4
 PASS  elevator to level 4 started
-PASS  elevator to level 4 finished  (20.9 s, 10.2 s out of sight)
+PASS  elevator to level 4 finished  (20.3 s, 9.5 s out of sight)
 PASS  elevator to level 4: out of sight at least 4 s
-PASS  elevator to level 4: on level 4  (at (34.0, 0.0, 42.5), longest piece 172 ms)
+PASS  elevator to level 4: on level 4  (at (34.0, 0.0, 42.5), longest piece 170 ms)
 PASS  elevator to level 4: feet on the floor  (0.00)
 PASS  elevator to level 4: standing where you can walk
 PASS  three guards
@@ -33,8 +33,8 @@ PASS  and off again
 PASS  the dial is up
 PASS  safe 0 open by feel  ($4000 in 5 s)
 PASS  the dial is up
-PASS  safe 1 open by feel  ($6500 in 6 s)
-FAIL  your own clothes again
+PASS  safe 1 open by feel  ($6500 in 5 s)
+PASS  your own clothes again
 PASS  seen without a robe
 PASS  caught
 PASS  walked to the elevator
@@ -42,15 +42,24 @@ PASS  and up to Bag Works
 PASS  no guards left behind
 -- elevator to level 4 again
 PASS  elevator to level 4 again started
-PASS  elevator to level 4 again finished  (16.7 s, 8.7 s out of sight)
+PASS  elevator to level 4 again finished  (16.1 s, 8.0 s out of sight)
 PASS  elevator to level 4 again: out of sight at least 4 s
-PASS  elevator to level 4 again: on level 4  (at (34.0, 0.0, 42.5), longest piece 56 ms)
+PASS  elevator to level 4 again: on level 4  (at (34.0, 0.0, 42.5), longest piece 63 ms)
 PASS  elevator to level 4 again: feet on the floor  (0.00)
 PASS  elevator to level 4 again: standing where you can walk
 PASS  they lose sight of you
-FAIL  and go back to their rounds
+PASS  and go back to their rounds  (round 46,19 round 34,29 round 36,29)
 PASS  the Fire button shows down here
-FAIL  the guard shoots back
+PASS  the guard shoots back
 PASS  the meeting runs
 PASS  everybody's out
-ERROR NullReferenceException: Object reference not set to an instance of an object.  @ UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) (at <d47e0e7ff55142a5937853f584f5466d>:0)
+PASS  a guard goes down
+PASS  knocked out: by the elevator, not in town
+-- elevator up
+PASS  elevator up started
+PASS  elevator up finished  (15.5 s, 6.4 s out of sight)
+PASS  elevator up: out of sight at least 4 s
+PASS  elevator up: all of it gone again  (in airhotel)
+PASS  elevator up: feet on the floor  (0.00)
+PASS  elevator up: standing where you can walk
+ALL PASSED
