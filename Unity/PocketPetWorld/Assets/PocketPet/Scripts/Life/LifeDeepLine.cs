@@ -15,7 +15,7 @@ namespace PocketPet
 
         class DeepDoor { public string Key; public Vector3 At; public float Yaw; public GameObject Go; public Thing Door; public readonly List<Rect> Solids = new List<Rect>(); }
         /// Found with a search over the map and checked in pictures. The door faces yaw + 180.
-        static readonly (string key, float x, float z, float yaw)[] DeepSpots = { ("pine", -1277, 344, 270), ("bay", 1238, 200, 90) };
+        static readonly (string key, float x, float z, float yaw)[] DeepSpots = { ("pine", -1339, 476, 0), ("bay", 984, 65, 90) };
         readonly List<DeepDoor> deepDoors = new List<DeepDoor>(); Thing vaultDeep; float deepLook;
 
         bool FoundStop(string key) => (Save.deepStops >> DeepIndex(key) & 1) != 0;

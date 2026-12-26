@@ -292,28 +292,6 @@ namespace PocketPet
                 yield return Ride("train home", DeepRide("ark"), 6); w = under; yield return Ride("stairs to Lost Avenue", MetroUp(), 5); UnderPanel(under); yield return snap(N(48, "elevator-6"), 0.8f); Check("the panel is up", LiftPanel.IsOpen && BeenTo(6)); Hud.CloseModal();
                 yield return Ride("stairs down again", MetroDown(), 6); yield return Ride("stairs up again", MetroUp(), 5); yield return Ride("elevator up", CabRide(under, 0, 0), 0); Check("the small station is gone too", farStop == null || farStop.UnderLevel == 0); LeaveAirForShots(); yield return Play(0.5f);
             }
-            if (OnlyShots == "undersite")
-            {
-                LeaveAirForShots(); yield return Play(1);
-                var tiles = new Dictionary<(int, int), List<Rect>>(); void Keep(Rect q) { for (int a = Mathf.FloorToInt(q.xMin / 20); a <= Mathf.FloorToInt(q.xMax / 20); a++) for (int b = Mathf.FloorToInt(q.yMin / 20); b <= Mathf.FloorToInt(q.yMax / 20); b++) { if (!tiles.TryGetValue((a, b), out var l)) tiles[(a, b)] = l = new List<Rect>(); l.Add(q); } }
-                var pine = Rect.MinMaxRect(-1510, -200, -1070, 530); foreach (var list in new[] { Town.Solids, Car.Solids, Town.Parking }) foreach (var q in list) if (q.Overlaps(pine)) Keep(q); foreach (var q in Upright(pine)) Keep(q); Note("walls gathered " + Time.realtimeSinceStartup.ToString("0"));
-                bool Clear(float x, float z, float half) { var r = new Rect(x - half, z - half, half * 2, half * 2); for (int a = Mathf.FloorToInt(r.xMin / 20); a <= Mathf.FloorToInt(r.xMax / 20); a++) for (int b = Mathf.FloorToInt(r.yMin / 20); b <= Mathf.FloorToInt(r.yMax / 20); b++) if (tiles.TryGetValue((a, b), out var l)) foreach (var q in l) if (q.Overlaps(r)) return false; return true; }
-                var found = new List<(float score, Vector3 at, float yaw, string what)>();
-                for (float x = -1498; x < -1082; x += 3) for (float z = -190; z < 520; z += 3) for (int q = 0; q < 4; q++)
-                {
-                    float yaw = q * 90; var f = Quaternion.Euler(0, yaw, 0) * Vector3.back; float g0 = GroundAt(x, z), gf = GroundAt(x + f.x * 6, z + f.z * 6), gb = GroundAt(x - f.x * 7, z - f.z * 7); if (Mathf.Abs(gf) > 0.4f || Mathf.Abs(g0) > 1.2f || gb < 2.2f) continue;
-                    if (!Clear(x, z, 3) || !Clear(x + f.x * 5, z + f.z * 5, 2) || Town.OnRoad(new Vector3(x, 0, z)) || !Town.Walkable(new Vector3(x, 0, z) + f * 5)) continue;
-                    float town = new Vector2(x + 1270, z - 300).magnitude; found.Add((town - gb * 4, new Vector3(x, g0, z), yaw, "behind " + gb.ToString("0.0") + " m up, town " + town.ToString("0")));
-                }
-                found.Sort((a, b) => a.score.CompareTo(b.score)); var picks = new List<(string, Vector3, float)>();
-                foreach (var s in found) { if (picks.Exists(p => (p.Item2 - s.at).magnitude < 40)) continue; Note("PINE " + s.at.ToString("0.0") + " yaw " + s.yaw + "  " + s.what); picks.Add(("pine", s.at, s.yaw)); if (picks.Count >= 7) break; }
-                foreach (var (x, z) in new[] { (1224f, -40f), (1000f, 60f), (1224f, 200f), (1400f, -100f), (1100f, -250f), (1000f, 250f) }) { var s = KioskSite(new TunnelStop { Key = "site" + x + "_" + z, Name = "x", Icon = "", Hex = "#ffffff", X = x, Z = z }); if (s != null) { Note("BAY " + s.Value.at.ToString("0.0") + " yaw " + s.Value.yaw); picks.Add(("bay", s.Value.at, s.Value.yaw)); } }
-                int i = 0; foreach (var (who, at, yaw) in picks)
-                {
-                    var f = Quaternion.Euler(0, yaw, 0) * Vector3.back; var g = new Kit(); g.Box(Shapes.Glow(Color.magenta), Vector3.up * 1.3f, new Vector3(2.4f, 2.6f, 0.3f)); var box = g.Build(Town.transform, "Site", false); box.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
-                    var st = at + f * 9; st.y = 0; You.Place(st, yaw); Look(yaw, 8); yield return Play(5); Look(yaw, 8); yield return snap("17" + (30 + i) + "-" + who + i, 0.5f); Look(yaw + 180, 8); yield return snap("17" + (50 + i) + "-" + who + i + "-back", 0.5f); i++;
-                }
-            }
             if (OnlyShots == "undermem")
             {
                 EnterSummit(); yield return Play(1); yield return Clean(); var ends = new List<long>(); Note("in the hotel before going down: " + Mem() + " MB");
