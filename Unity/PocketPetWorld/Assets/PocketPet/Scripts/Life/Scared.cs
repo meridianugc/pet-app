@@ -7,7 +7,7 @@ namespace PocketPet
     /// normally moves them (Traffic, Stroller, the townspeople) leaves them alone meanwhile.
     public class Scared : MonoBehaviour
     {
-        public enum Doing { Run, Hide, Freeze, Film, Call, Back }
+        public enum Doing { Run, Hide, Freeze, Film, Call, Back, Watch }
 
         public Doing Now { get; private set; }
         public static System.Func<Vector3, bool> CanStand;
@@ -16,7 +16,13 @@ namespace PocketPet
         Vector3 home, threat, goal; Quaternion turned;
         float calmAt, turnAt, wait; bool there; int tries;
 
-        public static bool On(Avatar a) => a != null && a.TryGetComponent<Scared>(out _);
+        public Vector3 Home => home;
+        public Quaternion Turned => turned;
+        /// Where they go back to, when it isn't where they stood when this began.
+        public void Belongs(Vector3 at, Quaternion facing) { home = at; turned = facing; }
+
+        /// Out of their own hands: scared, or taken hold of by somebody (Taken.cs).
+        public static bool On(Avatar a) => a != null && (a.TryGetComponent<Scared>(out _) || a.TryGetComponent<Taken>(out _));
 
         public static Scared Start(Avatar a, Doing what, Vector3 threat, Vector3 goal, float quiet)
         {
@@ -65,7 +71,9 @@ namespace PocketPet
                     else { there = true; look.Play("idle", false, true); Face(-away, dt); crouch = 1.15f; }
                     break;
                 case Doing.Freeze: look.Play("idle", false, true); Face(-away, dt); crouch = 1.1f; break;
-                case Doing.Film: case Doing.Call:
+                case Doing.Film: case Doing.Call: case Doing.Watch:
+                    // Nobody stands right next to a fight.
+                    if (Now == Doing.Watch && far < 3 && far > 0.05f && Go(away / far, 1.5f, dt)) break;
                     look.Play("idle", false, true); Face(-away, dt); break;
                 case Doing.Back:
                     var back = home - p; back.y = 0;

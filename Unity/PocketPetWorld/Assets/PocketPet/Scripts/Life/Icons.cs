@@ -49,6 +49,17 @@ namespace PocketPet
                 "aim" => (x, y) => Mathf.Min(Mathf.Abs(Circle(x, y, 0, 0, 0.5f)) - 0.05f, Mathf.Min(Mathf.Min(Seg(x, y, 0, 0.78f, 0, 0.28f, 0.05f), Seg(x, y, 0, -0.78f, 0, -0.28f, 0.05f)), Mathf.Min(Seg(x, y, 0.78f, 0, 0.28f, 0, 0.05f), Seg(x, y, -0.78f, 0, -0.28f, 0, 0.05f)))),
                 "crouch" => (x, y) => Mathf.Min(Circle(x, y, 0.22f, 0.52f, 0.19f), Mathf.Min(Mathf.Min(Seg(x, y, 0.06f, 0.18f, -0.26f, -0.18f, 0.13f), Seg(x, y, -0.26f, -0.18f, 0.22f, -0.22f, 0.09f)), Mathf.Min(Mathf.Min(Seg(x, y, 0.22f, -0.22f, 0.14f, -0.66f, 0.08f), Seg(x, y, -0.26f, -0.22f, -0.42f, -0.66f, 0.08f)), Seg(x, y, 0.1f, 0.12f, 0.52f, 0.02f, 0.07f)))),
                 "cover" => (x, y) => Mathf.Min(Mathf.Min(Box(x, y, -0.5f, 0.4f, 0.17f, 0.17f, 0.03f), Mathf.Min(Box(x, y, -0.5f, 0, 0.17f, 0.17f, 0.03f), Box(x, y, -0.5f, -0.4f, 0.17f, 0.17f, 0.03f))), Mathf.Min(Circle(x, y, 0.02f, 0.44f, 0.18f), Mathf.Min(Mathf.Min(Seg(x, y, -0.06f, 0.1f, -0.06f, -0.2f, 0.13f), Seg(x, y, -0.06f, -0.2f, 0.36f, -0.24f, 0.09f)), Mathf.Min(Seg(x, y, 0.36f, -0.24f, 0.36f, -0.62f, 0.08f), Seg(x, y, 0, 0.06f, 0.5f, 0.14f, 0.07f))))),
+                // Hands, and what's lying around.
+                "fist" => (x, y) => Mathf.Min(Mathf.Max(Mathf.Min(Box(x, y, -0.33f, 0.2f, 0.13f, 0.25f, 0.11f), Mathf.Min(Box(x, y, -0.06f, 0.26f, 0.13f, 0.27f, 0.11f), Mathf.Min(Box(x, y, 0.21f, 0.24f, 0.13f, 0.26f, 0.11f), Box(x, y, 0.46f, 0.16f, 0.11f, 0.22f, 0.1f)))), -1), Mathf.Min(Box(x, y, 0.06f, -0.27f, 0.46f, 0.2f, 0.12f), Box(x, y, 0.08f, -0.62f, 0.27f, 0.14f, 0.05f))),
+                "shove" => (x, y) => Mathf.Min(Palm(x + 0.34f, y), Palm(-(x - 0.34f), y)),
+                "grab" => (x, y) => Mathf.Min(Mathf.Min(Box(x, y, -0.36f, 0.34f, 0.085f, 0.3f, 0.08f), Mathf.Min(Box(x, y, -0.12f, 0.42f, 0.085f, 0.32f, 0.08f), Mathf.Min(Box(x, y, 0.12f, 0.4f, 0.085f, 0.32f, 0.08f), Box(x, y, 0.35f, 0.3f, 0.08f, 0.28f, 0.08f)))), Mathf.Min(Box(x, y, 0, -0.18f, 0.44f, 0.32f, 0.16f), Mathf.Min(Seg(x, y, -0.4f, -0.16f, -0.66f, 0.1f, 0.09f), Box(x, y, 0, -0.62f, 0.26f, 0.12f, 0.03f)))),
+                "bat" => (x, y) => Rot(x, y, 45, (a, b) => Mathf.Min(Seg(a, b, 0.1f, 0, 0.62f, 0, 0.13f), Mathf.Min(Seg(a, b, -0.62f, 0, 0.1f, 0, 0.055f), Circle(a, b, -0.68f, 0, 0.09f)))),
+                "cue" => (x, y) => Rot(x, y, 45, (a, b) => Mathf.Min(Seg(a, b, -0.78f, 0, -0.1f, 0, 0.06f), Seg(a, b, 0, 0, 0.8f, 0, 0.03f))),
+                "pipe" => (x, y) => Rot(x, y, 45, (a, b) => Mathf.Min(Box(a, b, -0.08f, 0, 0.62f, 0.07f, 0.02f), Mathf.Min(Box(a, b, 0.6f, 0, 0.14f, 0.13f, 0.03f), Box(a, b, 0.62f, 0, 0.08f, 0.24f, 0.02f)))),
+                "plank" => (x, y) => Rot(x, y, 45, (a, b) => Mathf.Max(Box(a, b, 0, 0, 0.74f, 0.15f, 0.01f), -Mathf.Min(Circle(a, b, 0.6f, 0.05f, 0.045f), Mathf.Min(Circle(a, b, 0.6f, -0.06f, 0.045f), Circle(a, b, -0.6f, 0, 0.045f))))),
+                "crowbar" => (x, y) => Rot(x, y, 45, (a, b) => Mathf.Min(Seg(a, b, -0.66f, 0, 0.42f, 0, 0.06f), Mathf.Max(Mathf.Abs(Circle(a, b, 0.42f, -0.16f, 0.16f)) - 0.06f, 0.42f - a))),
+                "wrench" => (x, y) => Rot(x, y, 45, (a, b) => Mathf.Min(Box(a, b, -0.16f, 0, 0.5f, 0.075f, 0.05f), Mathf.Max(Circle(a, b, 0.44f, 0, 0.27f), -Box(a, b, 0.6f, 0, 0.24f, 0.1f, 0.02f)))),
+                "chair" => (x, y) => Mathf.Min(Seg(x, y, -0.34f, 0.66f, -0.34f, -0.66f, 0.06f), Mathf.Min(Box(x, y, 0.02f, -0.04f, 0.4f, 0.08f, 0.03f), Mathf.Min(Seg(x, y, 0.36f, -0.06f, 0.36f, -0.66f, 0.06f), Seg(x, y, -0.34f, 0.44f, -0.34f, 0.44f, 0.1f)))),
                 // Sneaking up on people.
                 "crew" => (x, y) => Mathf.Min(Mathf.Min(Circle(x, y, 0, 0.3f, 0.23f), Mathf.Max(Circle(x, y, 0, -0.5f, 0.46f), -(y + 0.52f))), Mathf.Max(Mathf.Min(Mathf.Min(Circle(x, y, -0.5f, 0.16f, 0.17f), Mathf.Max(Circle(x, y, -0.52f, -0.5f, 0.36f), -(y + 0.52f))), Mathf.Min(Circle(x, y, 0.5f, 0.16f, 0.17f), Mathf.Max(Circle(x, y, 0.52f, -0.5f, 0.36f), -(y + 0.52f)))), -Mathf.Min(Circle(x, y, 0, 0.3f, 0.3f), Circle(x, y, 0, -0.5f, 0.54f)))),
                 "grenade" => (x, y) => Mathf.Min(Mathf.Max(Mathf.Max(Rot(x, y, 0, (a, b) => Box(a, b, -0.06f, -0.2f, 0.38f, 0.44f, 0.3f)), -Mathf.Min(Mathf.Min(Box(x, y, -0.06f, -0.06f, 0.5f, 0.03f, 0), Box(x, y, -0.06f, -0.34f, 0.5f, 0.03f, 0)), Mathf.Min(Box(x, y, -0.19f, -0.2f, 0.03f, 0.5f, 0), Box(x, y, 0.07f, -0.2f, 0.03f, 0.5f, 0)))), -1), Mathf.Min(Mathf.Min(Box(x, y, -0.06f, 0.38f, 0.17f, 0.1f, 0.03f), Mathf.Min(Seg(x, y, -0.06f, 0.52f, 0.28f, 0.52f, 0.06f), Seg(x, y, 0.28f, 0.52f, 0.44f, 0.06f, 0.06f))), Mathf.Abs(Circle(x, y, -0.38f, 0.5f, 0.15f)) - 0.045f)),
@@ -130,6 +141,9 @@ namespace PocketPet
             cache[key] = s;
             return s;
         }
+
+        /// An open hand seen from the back, thumb on the right.
+        static float Palm(float x, float y) => Mathf.Min(Mathf.Min(Box(x, y, -0.18f, 0.3f, 0.055f, 0.26f, 0.05f), Mathf.Min(Box(x, y, -0.05f, 0.38f, 0.055f, 0.28f, 0.05f), Mathf.Min(Box(x, y, 0.08f, 0.34f, 0.055f, 0.27f, 0.05f), Box(x, y, 0.2f, 0.24f, 0.05f, 0.22f, 0.05f)))), Mathf.Min(Box(x, y, 0.01f, -0.16f, 0.24f, 0.28f, 0.1f), Seg(x, y, -0.2f, -0.2f, -0.32f, 0.08f, 0.055f)));
 
         static float CarShape(float x, float y)
         {

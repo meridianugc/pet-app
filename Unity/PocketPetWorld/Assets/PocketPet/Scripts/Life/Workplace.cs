@@ -114,6 +114,7 @@ namespace PocketPet
         GameObject Put(string[] names, Vector3 local, float facing, Vector3 size, bool block = true)
         {
             var go = Fitted(names, local, facing, size) ?? Loose(names, local, facing + 180, size);
+            if (names[0] == "punchBag") go.AddComponent<BagSway>();
             if (block) Block(local, facing, size);
             return go;
         }

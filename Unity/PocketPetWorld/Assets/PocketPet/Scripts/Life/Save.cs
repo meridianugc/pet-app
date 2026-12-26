@@ -6,7 +6,7 @@ using UnityEngine;
 namespace PocketPet
 {
     public enum Need { Hunger, Energy, Hygiene, Bladder, Fun, Social }
-    public enum Skill { Cooking, Charisma, Fitness, Business, Creativity, Mechanic, Driving, Aim }
+    public enum Skill { Cooking, Charisma, Fitness, Business, Creativity, Mechanic, Driving, Aim, Fighting }
 
     /// A car you own that isn't the one you're using right now: its model and every mod on it.
     [Serializable]
@@ -63,7 +63,7 @@ namespace PocketPet
         public string dream = "mogul";
         public int money = 600;
         public float[] needs = { 80, 85, 75, 70, 70, 65 };
-        public float[] skills = new float[8];
+        public float[] skills = new float[9];
         public int day = 1;
         public float minute = 8 * 60;
         public float dogFood = 70, dogFun = 70, dogLove = 70;
@@ -238,6 +238,9 @@ namespace PocketPet
         public int armorKind, medkits, wanted, rangeBest, knockouts, clinicVisits, arrests, shootouts;
         public float armor, hp = 100;
         public bool permit;
+        // Fist fights (LifeFists.cs): combinations the gym has taught you (bits), the record, and how black your eye is.
+        public int combos, fightsWon, fightsLost, knockedOut;
+        public float eyeBruise;
         // Sniping: the best scope you own (0 none, 1 Scout, 2 Marksman, 3 Phantom), scopes owned
         // (bits), the suppressor, and your record from the rooftops.
         public int scope, scopesOwned, snipeHits, snipeHeads, contractsDone, contractDay = -1;
@@ -321,7 +324,7 @@ namespace PocketPet
                     var s = JsonUtility.FromJson<LifeSave>(File.ReadAllText(PathOf));
                     if (s != null && s.needs != null && s.needs.Length == 6)
                     {
-                        if (s.skills == null || s.skills.Length < 8) { var k = new float[8]; if (s.skills != null) Array.Copy(s.skills, k, s.skills.Length); s.skills = k; }
+                        if (s.skills == null || s.skills.Length < 9) { var k = new float[9]; if (s.skills != null) Array.Copy(s.skills, k, s.skills.Length); s.skills = k; }
                         if (s.ammo == null || s.ammo.Length < 4) s.ammo = new int[4];
                         if (s.guns == null) s.guns = new List<int>();
                         if (s.fleet == null) s.fleet = new List<OwnedCar>();
@@ -496,7 +499,7 @@ namespace PocketPet
 
     public static class Skills
     {
-        public static readonly string[] Names = { "Cooking", "Charisma", "Fitness", "Business", "Creativity", "Mechanic", "Driving", "Aim" };
+        public static readonly string[] Names = { "Cooking", "Charisma", "Fitness", "Business", "Creativity", "Mechanic", "Driving", "Aim", "Fighting" };
         public const int Max = 10;
 
         /// XP needed to go from level L to L+1 grows a little each level.

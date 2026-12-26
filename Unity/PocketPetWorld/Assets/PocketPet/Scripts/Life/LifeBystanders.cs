@@ -27,6 +27,7 @@ namespace PocketPet
             foreach (var a in street) if (a.TryGetComponent<Scared>(out var s)) { if (s.Now == Scared.Doing.Film) films++; else if (s.Now == Scared.Doing.Call) calls++; }
             foreach (var a in street)
             {
+                if (Taken.On(a)) continue;
                 float d = Flat(a.transform.position - at).magnitude;
                 if (d < close) { close = d; loud = a; }
                 if (a.TryGetComponent<Scared>(out var s)) { s.Again(at, Quiet); continue; }

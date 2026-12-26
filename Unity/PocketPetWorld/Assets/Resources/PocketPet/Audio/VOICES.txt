@@ -15,3 +15,6 @@ body_drag         "Scrapes", opengameart.org
 Explosions and fire. Recorded, public domain (CC0), opengameart.org:
 blast, bang_flash "25 CC0 bang / firework SFX" (rubberduck), "Dynamite sound effect"
 fire_loop         "Fireplace Sound loop"
+
+Fist fights (punch*, bag_hit*, slap, body_fall, wood_hit, wood_break*, wood_drop, metal_hit): real recordings from
+Mixkit (mixkit.co), Mixkit Sound Effects Free License, cut and leveled for the game.
