@@ -195,6 +195,7 @@ namespace PocketPet
             if (creator != null) return;
             if (Frozen)
             {
+                if (PhotoUp) { PhotoTick(); CoopTick(); VoiceTick(); return; }
                 if (MapUp) { CoopTick(); VoiceTick(); return; }      // your partner stays connected
                 Freeze(false);
             }
@@ -318,6 +319,7 @@ namespace PocketPet
             }
             Toast("Good morning! It's " + DayName(Save.day) + ".");
             WorkNewDay();
+            GossipNewDay();
             CottageNewDay();
             HustleNewDay();
             BlockNewDay();
@@ -382,6 +384,7 @@ namespace PocketPet
         void HandleInput()
         {
             if (creator != null) { creator.Tick(); return; }
+            if (PhotoUp) return;
             if (InBootCamp) return;
             if (Sniping) { SniperInput(); return; }
             if (InPlane) return;
@@ -719,6 +722,7 @@ namespace PocketPet
             phone.Add(new Act { Name = "Order pizza", Minutes = 5, Cost = 18, Prop = "phone", Line = "One large pepperoni, please.", OnDone = l => l.OrderPizza(), Blocked = s => pizzaAt > 0 ? "Pizza is on the way" : null });
             phone.Add(new Act { Name = "Scroll social media", Minutes = 30, Main = Need.Fun, Gain = 25, Also = new[] { (Need.Social, 15f) }, Prop = "phone" });
             phone.Add(new Act { Name = "Pay bills online", Minutes = 5, Prop = "phone", Blocked = s => s.billsDue <= 0 ? "No bills right now" : !CanBuy(s, s.billsDue) ? "Not enough money" : null, OnDone = l => l.PayBills() });
+            phone.Add(new Act { App = true, Name = "Photo mode", Minutes = 1, OnDone = l => l.StartPhoto() });
             phone.Add(new Act { App = true, Name = "Change my look", Minutes = 1, Prop = "phone", OnDone = l => l.EditCharacter() });
             phone.Add(new Act { Name = "Cheer", Minutes = 3, Anim = "victory", Loop = false, Main = Need.Fun, Gain = 60, Line = "Woo!" });
         }
@@ -904,6 +908,7 @@ namespace PocketPet
             if (OnlyShots == "phone") { yield return PhoneShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "living") { yield return LivingShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "living2") { yield return Living2Shots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "living3") { yield return Living3Shots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "streetcost") { yield return StreetCostShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "memory") { yield return MemoryShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "camera") { yield return CameraShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

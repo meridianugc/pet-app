@@ -15,6 +15,8 @@ namespace PocketPet
         public bool met;
         public float like;                  // -100 can't stand you, 100 would help you bury it
         public int lastDeed = -1, deedDay = -1, times, talks, talkDay = -1;
+        public int heard = -1, heardDay = -99, garble;          // what others say you did, and how far the story has come
+        public string heardFrom = "", heardAbout = ""; public bool told;
     }
 
     /// Somebody who lives here: a name, a front door, a job, habits, and a day of their own.

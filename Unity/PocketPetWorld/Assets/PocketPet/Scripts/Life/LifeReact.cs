@@ -37,7 +37,7 @@ namespace PocketPet
             var crowd = Traffic != null ? Traffic.Crowd : null;
             if (crowd == null || !crowd.MovedIn || Town == null || AtWork || ShopIn != null || Underground || Deployed || Sniping || InTower) { filming.Clear(); return; }
             float dt = Time.deltaTime; if (dt <= 0) return;
-            FolkTick(dt); CarryTick(); DramaTick(crowd, dt); FilmTick(dt);
+            FolkTick(dt); CarryTick(); DramaTick(crowd, dt); if (Save.wanted == 0 && !InFight) FameTick(crowd, dt); FilmTick(dt);
             if ((reactClock -= dt) > 0) return;
             reactClock = 0.3f;
             var me = InCar && MyCar != null ? MyCar.transform : You.transform; var at = me.position;
@@ -62,6 +62,7 @@ namespace PocketPet
             }
             if (!calm) return;
 
+            if (!InCar) GreetTick(crowd, at);
             // Eyes on what's worth looking at.
             var car = MyCar; bool nice = car != null && car.gameObject.activeInHierarchy && car.Spec != null && car.Spec.Price >= 90000 && (InCar || Flat(car.transform.position - at).magnitude < 9);
             bool gun = gunOut && !InCar, blood = Save.bloodOn > 0.3f && !InCar;
@@ -141,11 +142,12 @@ namespace PocketPet
                 bool now = NextDrama != null; if (!now && (InCar || Save.wanted > 0 || InFight || gunOut || (dramaAt -= dt) > 0)) return;
                 var kind = NextDrama ?? (StreetCrowd.Drama)Random.Range(0, 5); if (!now) dramaAt = 6;      // the right people may not be here yet
                 if (!now && kind == StreetCrowd.Drama.Wallet && inPocket != null) return;
-                drama = crowd.Begin(kind, (p, line, s) => { if (p?.Body != null) { NpcLine(p.Body.A, line, s); sayAt = Time.time + 5; } }); if (drama != null) NextDrama = null; return;
+                drama = crowd.Begin(kind, SayDrama); if (drama != null) NextDrama = null; return;
             }
             var m = drama; var me = You.transform.position; bool foot = !InCar;
             switch (m.Kind)
             {
+                case StreetCrowd.Drama.Fan: case StreetCrowd.Drama.Grudge: MetDrama(m); break;
                 case StreetCrowd.Drama.Snatch:
                     if (m.Step == 1 && foot && m.A != null && Flat(m.A.P - me).magnitude < 1.45f)
                     {

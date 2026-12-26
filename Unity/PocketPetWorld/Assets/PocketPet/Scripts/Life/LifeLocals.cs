@@ -13,7 +13,7 @@ namespace PocketPet
         {
             Locals.Load(Save);
             StreetCrowd.Clock = () => (Save.day, Save.minute, Weather.Rain, Sniping || Underground || Deployed || AtWork || ShopIn != null && ShopIn.transform.position.z > 2000);
-            StreetCrowd.Joined = JoinStreet; SetUpReact();
+            StreetCrowd.Joined = JoinStreet; SetUpReact(); SetUpGossip();
             StreetCrowd.Changed = a => { if (streetThings.TryGetValue(a, out var t) && t != null) t.Title = StreetName(a); };
         }
 
@@ -62,6 +62,7 @@ namespace PocketPet
             if (m.talkDay != Save.day) { m.talkDay = Save.day; m.talks++; m.like = Mathf.Clamp(m.like + 3, -100, 100); }
             if (streetThings.TryGetValue(who, out var t) && t != null) t.Title = l.Name;
             if (m.like < -25) { NpcLine(who, OneOf("You've got some nerve.", "Keep walking.", "I remember you. Stay away from me."), 3.2f); return; }
+            string news = first ? null : Rumor(l); if (news != null) { NpcLine(who, news, 4); return; }
             string line = first ? part + "! I'm " + l.First + ". " + l.Job() + "." : (m.talks > 4 ? "There you are! " : part + "! ") + Doing(l, p);
             NpcLine(who, line, first ? 4.2f : 3.6f);
         }

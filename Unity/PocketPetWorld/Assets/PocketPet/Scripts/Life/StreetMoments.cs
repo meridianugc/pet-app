@@ -135,7 +135,7 @@ namespace PocketPet
 
         // ---------- Small dramas ----------
 
-        internal enum Drama { Snatch, Proposal, Breakup, Wallet, LostDog }
+        internal enum Drama { Snatch, Proposal, Breakup, Wallet, LostDog, Fan, Grudge }
         internal Moment moment;
 
         /// Something going on between two people, one at a time.
@@ -146,7 +146,7 @@ namespace PocketPet
             /// What they say out loud: who, what, for how long. Life puts it on screen.
             public System.Action<Passer, string, float> Says;
 
-            public bool Drives(Passer p) => Kind == Drama.Proposal || Kind == Drama.Breakup || Kind == Drama.LostDog && p == A || Kind == Drama.Snatch && (p == B ? Step > 0 : Step == 0);
+            public bool Drives(Passer p) => Kind == Drama.Proposal || Kind == Drama.Breakup || Kind == Drama.Fan || Kind == Drama.Grudge || Kind == Drama.LostDog && p == A || Kind == Drama.Snatch && (p == B ? Step > 0 : Step == 0);
 
             /// One of them is out of it (gone in, hurt, scared off).
             public void Lost(Passer p) 
@@ -176,6 +176,7 @@ namespace PocketPet
                     case Drama.Snatch: Snatching(dt); break;
                     case Drama.Wallet: if (T > 100 || C.gone) End(); break;
                     case Drama.LostDog: if (T > 170 || C.gone) End(); else if (Dog.Owner == null && ((Dog.Roam ?? Dog.transform.position) - Dog.transform.position).sqrMagnitude < 0.3f && Random.value < dt * 0.5f) Dog.Roam = C.Stray(At, 16) ?? Dog.Roam; break;
+                    case Drama.Fan: case Drama.Grudge: Meeting(); break;
                     case Drama.Proposal: if (Step == 0 && T > 0.9f || Step == 1 && T > 3 || Step == 2 && T > 6.2f || Step == 3 && T > 11) { Step++; Proposing(); } break;
                     case Drama.Breakup: if (Step == 0 && T > 0.8f || Step == 1 && T > 4 || Step == 2 && T > 7.4f || Step == 3 && T > 10.4f || Step == 4 && T > 19) { Step++; Splitting(); } break;
                 }
@@ -205,6 +206,20 @@ namespace PocketPet
                     Step = 3; A.Body.Hands.Clear(); A.In = null; A.Now = Doing.Walk; A.Way.Clear(); A.At = 0; A.Rush = 4.6f; C.Run(A, C.eye); A = null; T = 0;
                 }
                 else if (Step == 3 && T > 90 || Step == 4 && T > 4) End();
+            }
+
+            // Somebody walks up to you: a fan with a phone, or a brother with a question.
+            void Meeting()
+            {
+                var you = Avatar.Player; if (you == null || C.gone || T > 60) { End(); return; }
+                float d = Flat(you.position - A.P);
+                if (Step == 0) { if (d < 1.55f) { Step = 1; T = 0; } else if (d > 45 || T > 25) End(); }
+                else if (Kind == Drama.Fan)
+                {
+                    // Stand still for it and they get their picture.
+                    if (Step == 1 && T > 3.6f) { Step = d < 3 ? 2 : 3; T = 0; } else if (Step == 1 && d > 4.5f) { Step = 3; T = 0; } else if (Step >= 2 && T > 2.6f) End();
+                }
+                else if (d > 30) End();
             }
 
             /// You got hold of him.
@@ -248,6 +263,15 @@ namespace PocketPet
                     case Drama.Snatch:      // the one who was robbed: after him a few steps, then on the phone
                         if (Step == 1 && T < 4 && A != null && Flat(A.P - p.P) > 1.5f && Flat(p.P - At) < 8) { C.Move(p, A.P, 2.9f, dt); return; }
                         C.Clip(p, "idle"); C.Face(p, (Step >= 2 ? C.eye : A != null ? A.P : C.eye) - p.P, dt, 220); Hold(p, Step == 1 ? T < 7 ? Gesture.Kind.Point : Gesture.Kind.Call : Gesture.Kind.None); return;
+                    case Drama.Fan: case Drama.Grudge:
+                    {
+                        var you = Avatar.Player; if (you == null) return; float d = Flat(you.position - p.P); var y = p.P.y;
+                        if (Step == 0 || Kind == Drama.Grudge && d > 2.2f) { C.Move(p, you.position, Kind == Drama.Fan ? 2.7f : 1.9f, dt); p.P.y = Mathf.MoveTowards(y, you.position.y, dt); Hold(p, Gesture.Kind.None); return; }
+                        C.Clip(p, "idle"); f.A.LookAt = you.position + Vector3.up * 1.6f;
+                        if (Kind == Drama.Fan && Step == 1) { C.Face(p, -(you.position - p.P), dt, 200); Hold(p, T > 1 ? Gesture.Kind.Film : Gesture.Kind.None); f.A.LookAt = null; }      // back to you, phone up: both of you in the picture
+                        else { C.Face(p, you.position - p.P, dt, 260); Hold(p, Kind == Drama.Fan ? Step == 2 ? Gesture.Kind.Wave : Gesture.Kind.None : Mathf.Repeat(T, 4) < 2 ? Gesture.Kind.Point : Gesture.Kind.Arms); }
+                        return;
+                    }
                     case Drama.LostDog:
                         C.Clip(p, "idle"); if (Dog.Owner == null) { p.Yaw += Mathf.Sin(T * 0.7f) * 50 * dt; Hold(p, Mathf.Repeat(T, 9) < 3.5f ? Gesture.Kind.Wave : Gesture.Kind.None); } else C.Face(p, Dog.transform.position - p.P, dt, 200); return;
                     case Drama.Proposal:
@@ -306,6 +330,10 @@ namespace PocketPet
                     if (m.A == null) return null;
                     m.B = m.A.With[0]; foreach (var p in new[] { m.A, m.B }) { p.Body.Hands.Clear(); p.Body.Clip = null; }
                     break;
+                case Drama.Fan: case Drama.Grudge:
+                    m.A = strangers.Find(p => Good(p, kind == Drama.Fan ? 4 : 10, kind == Drama.Fan ? 18 : 40) && p.With.Count == 0 && p.Pram == null && p.Dog == null && !p.Bag && p.Sort != Sort.Jogger && (kind == Drama.Fan || !p.Body.A.Model.Contains("Female")));
+                    if (m.A == null) return null;
+                    m.A.Body.Hands.Clear(); break;
                 case Drama.Wallet:
                     m.A = strangers.Find(p => Good(p, 3, 14) && p.With.Count == 0 && p.Pram == null && p.Sort != Sort.Jogger && InView(p.P, 20) && Vector3.Dot(p.P - eye, Quaternion.Euler(0, p.Yaw, 0) * Vector3.forward) > 0);
                     if (m.A == null) return null;

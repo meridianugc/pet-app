@@ -311,6 +311,7 @@ namespace PocketPet
         public EmpireSave empire = new EmpireSave();
         // Living Town: what the neighbors remember about you.
         public List<LocalMemo> locals = new List<LocalMemo>();
+        public List<Grudge> grudges = new List<Grudge>();
 
         static string PathOf => System.IO.Path.Combine(Application.persistentDataPath, "life.json");
 
