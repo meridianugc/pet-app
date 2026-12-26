@@ -1,3 +1,4 @@
 memwhat
-memsmall
-memtiny
+drive
+phone
+map
