@@ -1,8 +1,8 @@
-before the terminal is built: 466 MB in use, 0 MB graphics
-FAIL  terminal put itself together in 150.8 s, longest pause 18406 ms
-after: 480 MB in use, 0 MB graphics
+before the terminal is built: 459 MB in use, 0 MB graphics
+ok    terminal put itself together in 97.6 s, longest pause 9849 ms
+after: 490 MB in use, 0 MB graphics
 ok    escalator up, feet at 6.5
-ok    ticket bought and checked in, gate A7
+ok    ticket bought and checked in, gate A3
 ok    escalator down, feet at 0.0
 ok    past security and still there
 ok    escalator up, feet at 6.5
@@ -12,6 +12,6 @@ ok    room booked, paid $240
 ok    elevator to the room
 ok    elevator to the pool
 ok    back outside by the hotel door
-everything loaded: 499 MB in use, 0 MB graphics
+everything loaded: 495 MB in use, 0 MB graphics
 ok    terminal and hotel cleared away after driving off
-after: 492 MB in use, 0 MB graphics
+after: 494 MB in use, 0 MB graphics
