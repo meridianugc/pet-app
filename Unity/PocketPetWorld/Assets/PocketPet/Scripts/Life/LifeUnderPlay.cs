@@ -101,7 +101,7 @@ namespace PocketPet
 
         // ---------- The tug ----------
 
-        float tugShoulder = -1;
+        float tugShoulder = -1, tugPitch;
 
         void StartTug(Workplace w)
         {
