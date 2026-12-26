@@ -441,7 +441,7 @@ namespace PocketPet
 
         void OpenVicArms()
         {
-            Hud.OpenModal("Vic's back room", new Vector2(1320, 720), out var body);
+            Hud.OpenModal(under != null ? "The long crates" : "Vic's back room", new Vector2(1320, 720), out var body);
             var head = Ui.Label("Head", body, "Cash $" + Save.money.ToString("N0") + "   ·   Dirty $" + Save.dirty.ToString("N0") + "   ·   Heat " + Mathf.RoundToInt(Save.heat) + "/100", 22, Hud.Gold, true, TextAnchor.MiddleLeft);
             Ui.Place(head.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(1240, 54));
             var area = Ui.Rect("Area", body);

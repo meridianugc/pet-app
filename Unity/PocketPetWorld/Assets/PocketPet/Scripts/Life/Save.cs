@@ -45,6 +45,9 @@ namespace PocketPet
         public int underPhotos, underStory, underOffices, underCalls, underTapes, underRed, underVote, underVoteDay = -1, underSkyDay = -1, underLostDay = -1, underBottom = -1;
         public float underSky = -1; public bool underIronKey; public int[] underSafeDay = { -99, -99 };
         public bool underKey, underPower;
+        // The Buried Block: which of the five are yours and which mistakes you've spotted (bit n), and what's been done today.
+        public int blockOwned, blockWrong, blockWashDay = -1, blockWashed, blockVaultDay = -99, blockPermitDay = -1, blockSoldDay = -1, blockSold, blockPapersDay = -1, blockTalks, blockStallDay = -1, blockStallToday;
+        public bool blockStallOff, ironDoorOpen;
         public bool checkedIn, cleared;
         public List<string> stamps = new List<string>();
         public int[] italyHomes = new int[6];       // 0 for sale, 1 yours, 2 rented to vacationers
