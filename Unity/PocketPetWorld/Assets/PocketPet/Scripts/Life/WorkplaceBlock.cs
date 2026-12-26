@@ -348,7 +348,7 @@ namespace PocketPet
             {
                 float a = i * Mathf.PI / n, b = (i + 1) * Mathf.PI / n; Vector3 Q(float t, float r, float z) => P(54.5f - Mathf.Cos(t) * r, 2.0f + Mathf.Sin(t) * r * 0.62f, z); float R = 3.5f;
                 k.Quad(tile, Q(b, R, 40.4f), Q(b, R, 45), Q(a, R, 45), Q(a, R, 40.4f), new Vector2(0, i * 0.4f), new Vector2(2.3f, i * 0.4f), new Vector2(2.3f, i * 0.4f + 0.4f), new Vector2(0, i * 0.4f + 0.4f));
-                k.Quad(tile, Q(b, R, 45.0f), Q(b, 0, 45.0f), Q(a, 0, 45.0f), Q(a, R, 45.0f), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); float m = (a + b) / 2; var c = Q(m, R + 0.28f, 39.92f); k.Box(stone, c, V(0.86f, 0.66f, 0.3f), Quaternion.Euler(0, 0, Mathf.Atan2(Mathf.Cos(m) * 0.62f, Mathf.Sin(m)) * Mathf.Rad2Deg), Vector2.one * 0.5f, true, true);
+                k.Quad(stone, Q(a, R + 0.8f, 40.41f), Q(b, R + 0.8f, 40.41f), Q(b, R - 0.02f, 40.41f), Q(a, R - 0.02f, 40.41f), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); k.Quad(tile, Q(b, R, 45.0f), Q(b, 0, 45.0f), Q(a, 0, 45.0f), Q(a, R, 45.0f), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); float m = (a + b) / 2; var c = Q(m, R + 0.28f, 39.92f); k.Box(stone, c, V(0.86f, 0.66f, 0.3f), Quaternion.Euler(0, 0, Mathf.Atan2(Mathf.Cos(m) * 0.62f, Mathf.Sin(m)) * Mathf.Rad2Deg), Vector2.one * 0.5f, true, true);
             }
             // The wall the arch is cut in, up to the rock.
             var f = new BlockSide { X0 = 50, X1 = 59.5f, Z = 40, S = -1 }; var brick = Surf.Get("brick", "#6E5748", 1); for (int i = 0; i < 16; i++) { float x0 = 50 + i * 0.594f, x1 = x0 + 0.594f, m = (x0 + x1) / 2, d = (m - 54.5f) / 3.5f, y = Mathf.Abs(d) < 1 ? 2 + Mathf.Sqrt(1 - d * d) * 3.5f * 0.62f : 0; FB(k, brick, f, m, (y + 13) / 2, -0.2f, x1 - x0, 13 - y, 0.4f); }
@@ -429,10 +429,10 @@ namespace PocketPet
             {
                 Vector3 Q(int i, float q) { float a = Mathf.Lerp(-0.42f, Mathf.PI + 0.42f, i / (float)n); return V(-Mathf.Cos(a) * R, y0 + 1.1f + Mathf.Sin(a) * R, q); }
                 for (int i = 0; i < n; i++) k.Quad(brick, Q(i + 1, z), Q(i + 1, z + every), Q(i, z + every), Q(i, z), new Vector2(0, i * 0.35f), new Vector2(every / 2, i * 0.35f), new Vector2(every / 2, i * 0.35f + 0.35f), new Vector2(0, i * 0.35f + 0.35f));
-                k.Box(dark, V(0, y0 - 0.03f, z + every / 2), V(3.4f, 0.06f, every), 0, 0.5f); MineTrack(k, V(0, y0, z), V(0, y0, z + every)); foreach (var s in new[] { -1, 1 }) k.Box(timber, V(s * 1.45f, y0 + 0.95f, z + 6), V(0.2f, 1.9f, 0.24f), 0, 0.5f); k.Box(timber, V(0, y0 + 2.0f, z + 6), V(3.1f, 0.24f, 0.26f), 0, 0.5f, true, true);
+                k.Box(dark, V(0, y0 - 0.03f, z + every / 2), V(3.4f, 0.06f, every), 0, 0.5f); foreach (var s in new[] { -1, 1 }) k.Box(dark, V(s * 1.62f, y0 + 0.2f, z + every / 2), V(0.24f, 0.46f, every), 0, 0.5f); MineTrack(k, V(0, y0, z), V(0, y0, z + every)); foreach (var s in new[] { -1, 1 }) k.Box(timber, V(s * 1.45f, y0 + 0.95f, z + 6), V(0.2f, 1.9f, 0.24f), 0, 0.5f); k.Box(timber, V(0, y0 + 2.0f, z + 6), V(3.1f, 0.24f, 0.26f), 0, 0.5f, true, true);
                 k.Box(iron, V(-1.42f, y0 + 1.75f, z + 2), V(0.14f, 0.24f, 0.2f), 0, 0.5f, true, true); k.Box(lamp, V(-1.33f, y0 + 1.75f, z + 2), V(0.06f, 0.16f, 0.13f), 0, 0.5f, true, true); k.Tube(iron, V(-1.5f, y0 + 1.95f, z), V(-1.5f, y0 + 1.95f, z + every), 0.02f, 5, false); Lizard(k, chalk, V(1.6f, y0 + 1.05f, z + 3.4f), Quaternion.Euler(0, 90, 0) * Quaternion.Euler(0, 0, 90), 0.7f); yield return null;
             }
-            var go = k.Build(tilt, "Tunnel", false); go.transform.localPosition = Vector3.zero; ShaftBand = go.transform; BandEvery = every; bandHome = Vector3.zero; bandDir = Vector3.back; yield return null; UnderLamp(3.4f, 1.9f, 38.6f, "#FFCE8C", 7, 2.2f); UnderLamp(4, 1.6f, 44.5f, "#FFCE8C", 9, 2.6f);
+            foreach (var s in new[] { -1, 1 }) k.Box(Shapes.Mat(Shapes.Hex("#050505"), 0.05f), V(0, y0 + 1.4f, s * half), V(3.8f, 3.2f, 0.1f), 0, 0.5f); var go = k.Build(tilt, "Tunnel", false); go.transform.localPosition = Vector3.zero; ShaftBand = go.transform; BandEvery = every; bandHome = Vector3.zero; bandDir = Vector3.back; yield return null; UnderLamp(3.4f, 1.9f, 38.6f, "#FFCE8C", 7, 2.2f); UnderLamp(4, 1.6f, 44.5f, "#FFCE8C", 9, 2.6f);
         }
     }
 }
