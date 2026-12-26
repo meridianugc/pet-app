@@ -156,7 +156,7 @@ namespace PocketPet
         void LeaveHouse()
         {
             var j = house; var l = j.Who; EndFiddle(); if (houseTorch != null) houseTorch.enabled = false; if (armful != null) armful.transform.SetParent(Town.transform, true);
-            if (j.Took > 0 || j.Loud || j.Told) { if (!Save.burgled.Contains(j.Index) || BurgledDaysAgo(j.Index) > 1) { Save.burgled.Add(j.Index); Save.burgledDay.Add(Save.day); while (Save.burgled.Count > 80) { Save.burgled.RemoveAt(0); Save.burgledDay.RemoveAt(0); } Locals.Did(l, Deed.BrokeIn, Mathf.Clamp(j.Took / 3f, 0.4f, 1.5f)); if (j.Body != null) Remember(j.Body, "broke-in", 1); } }
+            if (j.Took > 0 || j.Loud || j.Told) { Rap(Crime.Burglary); if (!Save.burgled.Contains(j.Index) || BurgledDaysAgo(j.Index) > 1) { Save.burgled.Add(j.Index); Save.burgledDay.Add(Save.day); while (Save.burgled.Count > 80) { Save.burgled.RemoveAt(0); Save.burgledDay.RemoveAt(0); } Locals.Did(l, Deed.BrokeIn, Mathf.Clamp(j.Took / 3f, 0.4f, 1.5f)); if (j.Body != null) Remember(j.Body, "broke-in", 1); } }
             if (j.Ringing) CallItIn(5, 2, "The alarm brought them. Get off this street."); house = null; var way = Flat(-l.Home.Into); if (way.sqrMagnitude < 0.01f) way = Flat(l.Front - l.Home.Door); if (way.sqrMagnitude < 0.01f) way = Vector3.forward; StepOutside(l.Front, Quaternion.LookRotation(way).eulerAngles.y);
         }
 

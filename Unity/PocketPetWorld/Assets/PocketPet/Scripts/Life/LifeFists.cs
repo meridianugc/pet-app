@@ -267,7 +267,7 @@ namespace PocketPet
         void Blame(Brawl b, float weight)
         {
             if (!b.Told) { b.Told = true; Remember(b.Who, "hit", weight); }
-            if (b.TheyBegan || Time.time < fistCallAt) return; fistCallAt = Time.time + 20;
+            if (b.TheyBegan || Time.time < fistCallAt) return; if (!InPrison) Rap(Crime.Assault); fistCallAt = Time.time + 20;
             if (Random.value < 0.4f) Witnessed(b.Pos, 7, false);
         }
 

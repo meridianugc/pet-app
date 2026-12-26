@@ -95,8 +95,8 @@ namespace PocketPet
             ClearCruisers();
             ExitCar();
             Arrested();
-            yield return snap("126-arrested", 1.4f);
-            Hud.CloseModal();
+            yield return snap("126-arrested", 0.9f);
+            yield return OutOfTheStation();
             Save.hp = 0.5f;
             KnockedOut();
             yield return snap("127-clinic", 1.4f);

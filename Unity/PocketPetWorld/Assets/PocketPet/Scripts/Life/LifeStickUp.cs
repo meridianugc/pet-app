@@ -160,7 +160,7 @@ namespace PocketPet
             float top = y; if (till) { top = y + 1.02f; if (Physics.Raycast(spot + Vector3.up * 1.7f, Vector3.down, out var hit, 1.7f) && hit.point.y > y + 0.6f && hit.point.y < y + 1.4f) top = hit.point.y; }
             var s = Haul.Make(Town.transform, till ? "bag" : "cash", new Vector3(spot.x, top + 0.005f, spot.z), Random.Range(0, 360f), c.Cash); s.Lifted = () => { if (till) { Save.robbed.Add(c.Place); Save.robbedDay.Add(Save.day); if (Save.robbed.Count > 60) { Save.robbed.RemoveAt(0); Save.robbedDay.RemoveAt(0); } Save.stickups++; } else Save.muggings++; };
             if (c.Extra != null) Haul.Make(Town.transform, c.Extra, new Vector3(spot.x, y + 0.005f, spot.z) + Vector3.Cross(Vector3.up, way) * 0.28f, Random.Range(0, 360f));
-            Sfx(till ? "impactSoft_medium_000" : "impactSoft_medium_000", 0.4f); Remember(who, "robbed", 1); Save.heat = Mathf.Min(100, Save.heat + (till ? 5 : 2)); if (!c.Called && till) { c.Called = true; CallItIn(c.Till.Bank ? 4 : 14, c.Till.Bank ? 3 : 1, "The clerk called it in. The police are looking for you."); }
+            Sfx(till ? "impactSoft_medium_000" : "impactSoft_medium_000", 0.4f); Remember(who, "robbed", 1); Rap(Crime.Robbery); Save.heat = Mathf.Min(100, Save.heat + (till ? 5 : 2)); if (!c.Called && till) { c.Called = true; CallItIn(c.Till.Bank ? 4 : 14, c.Till.Bank ? 3 : 1, "The clerk called it in. The police are looking for you."); }
         }
 
         /// They had one too.
@@ -198,7 +198,7 @@ namespace PocketPet
         void PawnAll()
         {
             int sum = 0, count = 0; for (int i = 0; i < Save.loot.Length && i < Haul.All.Length; i++) { sum += Save.loot[i] * Haul.All[i].Worth; count += Save.loot[i]; Save.loot[i] = 0; }
-            sum = Mathf.RoundToInt(sum * (Save.empire.Get("pawn") != null ? 1.3f : 0.9f + 0.02f * Skills.Level(Save.skills[(int)Skill.Charisma]))); Save.dirty += sum; Toast("+$" + sum.ToString("N0") + " for " + count + (count == 1 ? " thing" : " things") + ", no questions"); Sfx("money_bag", 0.7f); Burst(You.Head, Hud.Gold);
+            sum = Mathf.RoundToInt(sum * (Save.prisonPal ? 1.15f : 1) * (Save.empire.Get("pawn") != null ? 1.3f : 0.9f + 0.02f * Skills.Level(Save.skills[(int)Skill.Charisma]))); Save.dirty += sum; Toast("+$" + sum.ToString("N0") + " for " + count + (count == 1 ? " thing" : " things") + ", no questions"); Sfx("money_bag", 0.7f); Burst(You.Head, Hud.Gold);
         }
     }
 }

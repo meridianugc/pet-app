@@ -10,6 +10,7 @@ namespace PocketPet
         public RoomSkin Skin { get; private set; }
         Rect inside;   // the part of this place that Skin closes in
         readonly List<Rect> rooms = new List<Rect>();   // its separate rooms, when it has any
+        readonly List<float> roomTops = new List<float>();   // and how high each one is, when they differ
         static readonly List<Workplace> eyeLevel = new List<Workplace>();
 
         /// The room this spot is in, when it's one made to be seen from inside at eye level.
@@ -20,7 +21,7 @@ namespace PocketPet
                 if (w != null && w.Skin != null && w.Skin.isActiveAndEnabled && w.inside.Contains(new Vector2(p.x, p.z)))
                 {
                     area = w.inside; ceiling = w.Skin.H;
-                    foreach (var r in w.rooms) if (r.Contains(new Vector2(p.x, p.z))) area = r;
+                    for (int i = 0; i < w.rooms.Count; i++) if (w.rooms[i].Contains(new Vector2(p.x, p.z))) { area = w.rooms[i]; if (i < w.roomTops.Count) ceiling = w.roomTops[i]; }
                     return true;
                 }
             var office = PocketPet.Office.Main;
@@ -166,6 +167,17 @@ namespace PocketPet
             Skin = Town.Fit.Room(root, P(x, 0, 0), w, D, look, new List<Town.Gap>(gaps), windows, Id.Length * 7);
             inside = new Rect(O.x + x, O.z, w, D); eyeLevel.RemoveAll(q => q == null); eyeLevel.Add(this);
         }
+
+        /// One closed room of a place that has several, each with its own look and height. Gaps are along this room.
+        void Chamber(Town.RoomLook look, float x, float z, float w, float d, params Town.Gap[] gaps)
+        {
+            Town.Fit.Look = look.Decor; if (windows == null) windows = new Material(Shapes.Glow(Shapes.Hex("#BFE3F5"))); const float thin = 0.1f;       // half a wall on this side, half on the next
+            var list = new List<Town.Gap>(); foreach (var g in gaps) { var q = g; q.At -= thin; list.Add(q); }
+            var skin = Town.Fit.Room(root, P(x + thin, 0, z + thin), w - thin * 2, d - thin * 2, look, list, windows, Mathf.RoundToInt(x * 3 + z * 7)); if (Skin == null) { Skin = skin; eyeLevel.RemoveAll(q => q == null); eyeLevel.Add(this); }
+            inside = new Rect(O.x, O.z, W, D); AddRoom(x, z, w, d, look.H);
+        }
+
+        void AddRoom(float x, float z, float w, float d, float high) { rooms.Add(new Rect(O.x + x, O.z + z, w, d)); roomTops.Add(high); }
 
         /// Which way the camera looks when you walk in.
         public float EntryYaw = 50;

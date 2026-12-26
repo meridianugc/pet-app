@@ -45,6 +45,8 @@ namespace PocketPet
             if (key.StartsWith("house:")) { int i = int.Parse(key.Substring(6)); var l = Locals.All.Find(x => x.Index == i); Workplace.NextHouse = Mathf.FloorToInt(Roll(i, 20) * 11.99f); Workplace.NextWealth = JobAt(l).Wealth; Workplace.NextDark = false; return Workplace.Build(transform, "house", HouseAt, slowly); }
             switch (key)
             {
+                case "lockup": return Workplace.Build(transform, "lockup", new Vector3(700, 0, 90), slowly);
+                case "prison": return Workplace.Build(transform, "prison", new Vector3(760, 0, 90), slowly);
                 case "club": return Workplace.Build(transform, "club", new Vector3(700, 0, 30), slowly);
                 case "lounge": return Workplace.Build(transform, "lounge", new Vector3(520, 0, 0), slowly);
                 case "bowl": return Workplace.Build(transform, "bowl", new Vector3(860, 0, 30), slowly);

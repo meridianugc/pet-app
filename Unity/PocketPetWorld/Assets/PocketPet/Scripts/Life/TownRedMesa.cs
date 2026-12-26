@@ -11,7 +11,7 @@ namespace PocketPet
     /// buildings, buttes, trucks and fields; Near is the fences, pumps' small parts, signs and clutter.
     public partial class Town
     {
-        public const float SR6X = -1250, SR6Z = -420, SR6Top = -160, SR6East = -800;
+        public const float SR6X = -1250, SR6Z = -420, SR6Top = -160, SR6East = -772;
         public static readonly Rect RedMesaBasin = Rect.MinMaxRect(-1000, -470, -800, -292);
         static readonly Vector2[] RedMesaButtes = { new Vector2(-985, -312), new Vector2(-822, -318) };
         static readonly (string name, float w, string wall, string roof, string sign)[] RedMesaNorth =

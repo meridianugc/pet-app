@@ -240,6 +240,8 @@ namespace PocketPet
         public bool permit;
         // Fist fights (LifeFists.cs): combinations the gym has taught you (bits), the record, and how black your eye is.
         public int stickups, muggings, picks; public List<string> robbed = new List<string>(); public List<int> robbedDay = new List<int>();    // hold-ups (LifeStickUp.cs), pockets (LifePockets.cs): where and when
+        // On the sheet, in a cell, in court or away: LifeRap.cs, LifePrison.cs.
+        public int[] raps = new int[7]; public int rapDay, fineDue, counsel, bailPaid, courtDay, owedDays, sentence, prisonTerms, washLoads, washDay, noodles; public string jail = ""; public long jailUntil, holdTill; public float tunnel = 0.55f; public bool wentLate, spoon, prisonPal, tunnelKnown, cellPhone, inOrange;
         public int breakins; public List<int> burgled = new List<int>(), burgledDay = new List<int>();
         public int[] loot = new int[12];                 // what you're carrying to the pawn shop, by Swag.All
         public int combos, fightsWon, fightsLost, knockedOut;

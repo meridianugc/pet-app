@@ -122,7 +122,7 @@ namespace PocketPet
             hurt.transform.SetAsFirstSibling();
 
             SetUpFightHud();
-            SetUpFists(); SetUpPockets(); SetUpBurglar();
+            SetUpFists(); SetUpPockets(); SetUpBurglar(); SetUpJail();
             SetUpOutfitters();
         }
 
@@ -203,7 +203,7 @@ namespace PocketPet
             StealthTick(dt, show);
             FoesTick(dt);
             KnifeTick(dt, show);
-            FistTick(dt); BumpTick(dt); ScrapTick(dt); StickTick(dt); SwagTick(); PocketTick(dt); BurglarTick(dt); FistHudTick();
+            FistTick(dt); BumpTick(dt); ScrapTick(dt); StickTick(dt); SwagTick(); PocketTick(dt); BurglarTick(dt); JailTick(dt); FistHudTick();
             BodiesTick(dt, show);
             ChaseTick(dt);
             PoliceTick(dt);
@@ -705,7 +705,7 @@ namespace PocketPet
         void KnockDown(Foe f)
         {
             if (f.Down) return;
-            f.Down = true; f.DownAt = Time.time;
+            f.Down = true; f.DownAt = Time.time; if (f.Team == 1) Rap(Crime.Officer);
             if (f.HitDir == Vector3.zero) { f.HitAt = f.Pos + Vector3.up * 1.2f; f.HitDir = -f.Body.transform.forward; f.HitPower = 1.2f; }
             DropGun(f.Held, f.Pos);
             f.Held = null;
@@ -934,39 +934,11 @@ namespace PocketPet
             Toast(Save.arrests > 0 ? "The police gave your " + Arms.Guns[g].Name + " back." : "You found your " + Arms.Guns[g].Name + ". It's loaded.");
         }
 
-        void Arrested()
-        {
-            int level = Mathf.Max(1, Save.wanted);
-            bool clean = Stock() == 0;
-            if (Save.trunkBodies > 0) { Save.billsDue += 4000 * Save.trunkBodies; Save.trunkBodies = 0; }
-            int fine = clean ? 120 * level : 250 * level + 100 * Mathf.Min(10, Stock());
-            bool fired = Save.career == "police";
-            if (fired) { if (AtWork) LeaveOffice(); Save.career = ""; Save.careerLevel = 0; }
-            Save.arrests++;
-            Save.billsDue += fine;
-            for (int g = 0; g < Save.dealStock.Length; g++) Save.dealStock[g] = Save.stash ? Save.dealStock[g] * 3 / 4 : 0;
-            Save.heat = Mathf.Max(Save.heat, 40);
-            AfterFight();
-            // A night in the holding cell, out at 8 AM.
-            float add = Save.minute >= 8 * 60 ? 1440 - Save.minute + 8 * 60 : 8 * 60 - Save.minute;
-            Save.minute += add - 0.5f;
-            You.Place(new Vector3(-35, 0, -66.6f), 0);
-            Sfx("ui_error_004", 0.8f);
-            Hud.OpenModal("Busted!", new Vector2(920, 560), out var body);
-            var text = Ui.Label("Text", body, "Officer Cole snaps the cuffs on. \"You have the right to remain quiet. Use it.\"\n\nYou spend the night in a Maple Police holding cell and walk out at 8 AM. A $" + fine.ToString("N0") + " fine was added to your bills"
-                + (Save.guns.Count > 0 ? ", and your guns were handed back at the desk" : "") + (Save.stash ? "." : ". Anything you were carrying is gone.")
-                + (clean ? "\n\nYou weren't carrying anything, so the fine is small." : "")
-                + (fired ? "\n\nSergeant Diaz takes your badge. You're off the force." : "")
-                + (Save.arrests >= 2 ? "\n\nThat's arrest number " + Save.arrests + "." : ""), 26, Color.white, false, TextAnchor.UpperLeft);
-            Ui.Stretch(text.rectTransform, 0, 0, 0, 90);
-            var ok = Hud.Pill(body, "Ugh", Hud.Coral, Color.white, 26, Hud.CloseModal);
-            Ui.Place((RectTransform)ok.transform, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, new Vector2(220, 74));
-        }
-
         void KnockedOut()
         {
             if (Deployed) { Medevac(); return; }
             if (UnderFight) { KnockedOutBelow(); return; }
+            if (InPrison) { Gore.Clean(You.Look); yourLimp = 0; Save.bloodOn = 0; AfterFight(); Save.hp = 60; StepInto(pen, pen.P0(Workplace.MyCell * 3 + 1.5f, 0, 39.4f), 180); Toast("You wake up on your bunk with a bandage on"); return; }
             Gore.Clean(You.Look); yourLimp = 0; Save.bloodOn = 0;
             Save.knockouts++;
             Save.clinicVisits++;

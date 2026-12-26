@@ -203,7 +203,7 @@ namespace PocketPet
             // The clock: at normal speed a game minute takes 30 real seconds, so the day barely moves
             // while you play. Fast forward runs it at 0.6 game minutes a second, double fast forward 6x that.
             // Whatever you're doing still moves along at the fast-forward pace, so tasks don't drag.
-            float perSecond = asleep ? 100f : ClockRates[Speed];   // a full night goes by in about five seconds
+            float perSecond = asleep ? 100f : Speed == 1 && Locked ? 1.0f : ClockRates[Speed];   // a full night goes by in about five seconds
             float minutes = Time.deltaTime * perSecond;
             float doing = asleep ? minutes : Time.deltaTime * DoRates[Speed];
             if (Speed == 0) minutes = 0;
@@ -911,6 +911,7 @@ namespace PocketPet
             if (OnlyShots == "wounds" || OnlyShots == "carblood") { yield return WoundShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "stealth" || OnlyShots == "drag") { yield return StealthShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "tactics") { yield return TacticsShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "prison" || OnlyShots == "eyesprison") { yield return PrisonShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "breakin" || OnlyShots == "eyesbreakin") { yield return BreakInShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "robbery" || OnlyShots == "eyesrobbery") { yield return RobberyShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "fists" || OnlyShots == "eyesfists") { yield return FistShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

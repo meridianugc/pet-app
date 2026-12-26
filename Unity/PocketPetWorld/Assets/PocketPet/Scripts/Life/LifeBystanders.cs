@@ -122,7 +122,7 @@ namespace PocketPet
             if (quietShot) Witnessed(at, NoiseKnife, true);          // nobody saw it, nobody calls
             else if (Save.wanted < 2) { Save.wanted = 2; Toast("You shot a bystander. The police are coming for you.", true); }
             else if (Random.value < 0.5f) Save.wanted = Mathf.Min(5, Save.wanted + 1);
-            Save.heat = Mathf.Min(100, Save.heat + 10);
+            Save.heat = Mathf.Min(100, Save.heat + 10); Rap(Crime.Murder);
         }
 
         System.Collections.IEnumerator FallSoon(Avatar body, Vector3 at, Vector3 dir, float power)
