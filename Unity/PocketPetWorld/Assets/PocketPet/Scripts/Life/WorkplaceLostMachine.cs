@@ -157,7 +157,7 @@ namespace PocketPet
 
             // ----- Light: a couple of red lamps that never went out, and the rest asleep.
             UnderLamp(40, 3.1f, 53.4f, "#FFDDB0", 8, 1.4f); UnderLamp(46, 3.4f, 50.2f, "#FF5A3C", 9, 1.3f); UnderLamp(60, 2.5f, 53.6f, "#6F9CFF", 4, 1.2f); UnderLamp(16, 4, 26, "#FF4A30", 14, 0.8f); UnderLamp(64, 5, 8, "#FF4A30", 14, 0.7f);
-            foreach (var (x, y, z, hex, range, power, at) in new[] { (31f, 5.2f, 47f, "#FFD694", 18f, 2.4f, 0.28f), (51f, 11.5f, 22f, "#BFE4FF", 26f, 2.6f, 0.4f), (20f, 11f, 22f, "#FFC98A", 26f, 2.4f, 0.52f), (68f, 11.5f, 24f, "#BFE4FF", 24f, 2.2f, 0.62f), (38f, 11f, 6f, "#FFC98A", 24f, 2.2f, 0.72f), (12f, 8f, 42f, "#A8F0D0", 20f, 1.9f, 0.82f) }) { var l = UnderLamp(x, y, z, hex, range, 0); l.enabled = false; lostLights.Add((l, power, at)); }
+            foreach (var (x, y, z, hex, range, power, at) in new[] { (31f, 5.2f, 47f, "#FFD694", 18f, 9f, 0.28f), (51f, 11.5f, 22f, "#BFE4FF", 26f, 17f, 0.4f), (20f, 11f, 22f, "#FFC98A", 26f, 16f, 0.52f), (68f, 11.5f, 24f, "#BFE4FF", 24f, 16f, 0.62f), (38f, 11f, 6f, "#FFC98A", 24f, 15f, 0.72f), (12f, 8f, 42f, "#A8F0D0", 20f, 11f, 0.82f) }) { var l = UnderLamp(x, y, z, hex, range, 0); l.enabled = false; lostLights.Add((l, power, at)); }
         }
 
         void Rail(Kit k, Vector3 a, Vector3 fa, Vector3 ua, Vector3 b, Vector3 fb, Vector3 ub, Material spine, Material rail)

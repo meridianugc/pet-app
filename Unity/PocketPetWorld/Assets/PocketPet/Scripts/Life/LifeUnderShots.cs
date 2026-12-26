@@ -39,12 +39,14 @@ namespace PocketPet
             // One ride: pictures along the way, how long nothing of the town was in sight, and that it lets go of you where it should.
             IEnumerator Ride(string name, IEnumerator ride, int level, params string[] shots)
             {
-                Note("-- " + name); bool wasUnder = Underground; float flipped = -1, clock = 0, hidden = 0; int next = 0; StartCoroutine(ride);
+                Note("-- " + name); bool wasUnder = Underground; float flipped = -1, clock = 0, hidden = 0, last = Time.time; bool away = false; int next = 0; StartCoroutine(ride);
                 yield return null; Check(name + " started", garageRide);
                 while (garageRide && clock < 150)
                 {
-                    clock += Time.deltaTime; if (Underground != wasUnder && flipped < 0) flipped = clock;
-                    if (ShopIn != null && ShopIn == underWay) { hidden += Time.deltaTime; if (next < shots.Length && hidden > 0.9f + next * 2.1f) { yield return snap(shots[next], 0.05f); next++; } }
+                    // Taking a picture takes frames of its own, so go by the clock rather than by adding up the frames seen here.
+                    float gone = Time.time - last; last = Time.time; clock += gone; if (away) hidden += gone; away = ShopIn != null && ShopIn == underWay;
+                    if (Underground != wasUnder && flipped < 0) flipped = clock;
+                    if (away && next < shots.Length && hidden > 0.9f + next * 2.1f) { yield return snap(shots[next], 0.05f); next++; }
                     yield return null;
                 }
                 Check(name + " finished", !garageRide, clock.ToString("0.0") + " s, " + hidden.ToString("0.0") + " s out of sight");
