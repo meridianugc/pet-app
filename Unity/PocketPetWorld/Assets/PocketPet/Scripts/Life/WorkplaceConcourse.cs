@@ -13,7 +13,7 @@ namespace PocketPet
         public const int ConGates = 8;
 
         /// Places you look at from over your shoulder, with a real ceiling.
-        public bool EyeLevel => Id == "greathall" || Id == "airport" || Id == "airhotel" || Id == "airbridge" || Id == "airtrain" || Id == "citytrain" || Id == "towercab" || IsConcourse;
+        public bool EyeLevel => Id == "greathall" || Id == "airport" || Id == "airhotel" || Id == "airbridge" || Id == "airtrain" || Id == "citytrain" || Id == "towercab" || IsConcourse || IsUnder;
         public bool IsConcourse => Id.StartsWith("concourse");
         public int Letter => IsConcourse ? Id[Id.Length - 1] - '0' : -1;
 
