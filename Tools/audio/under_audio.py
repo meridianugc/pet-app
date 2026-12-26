@@ -56,3 +56,31 @@ save("bags", fade(load("wood_slam_02.ogg", extra="lowpass=f=700"), 0.002, 0.15))
 save("latch", fade(load("lock_open_01.ogg"), 0.005, 0.1))
 save("door", fade(np.concatenate([load("metal_open_01.ogg"), load("metal_slam_01.ogg") * 0.8]), 0.005, 0.2))
 slam = load("metal_slam_01.ogg", extra="bass=g=6"); low = load("Electric noise.wav", 3, 6, "lowpass=f=300"); clunk = np.zeros(len(low)); clunk[:len(slam)] += slam / np.abs(slam).max(); save("breaker", fade(clunk + 0.3 * low / np.abs(low).max(), 0.002, 1.8))
+# Level 3: tubes humming overhead, with a second one a hair off pitch so it beats. Level 4: a slow clock in a quiet, carpeted building.
+buzz = even(load("Electric noise.wav", 3, 13, "highpass=f=90,lowpass=f=3200")); other = even(load("Electric noise.wav", 3, 13, "asetrate=43300,aresample=44100,highpass=f=90,lowpass=f=1500")); m = min(len(buzz), len(other))
+save("hum", loop(buzz[:m] / buzz.std() + 0.6 * other[:m] / other.std(), 1.5), 0.42)
+quiet, clock = loop(even(load("fan_reso_3.wav", 2, 27.6, "lowpass=f=220"))), load("Slow_Office_Clock_Tick_Sfx.wav", extra="lowpass=f=3500"); n = 24 * R
+save("club", np.resize(quiet, n) / quiet.std() * 0.05 + np.resize(clock[:12 * R], n) / np.abs(clock).max() * 0.55, 0.5)
+# The vent: tin sheet giving under your hands and knees, never the same two in a row. The stairs: running water.
+tins = [load(f"metal_sheet_0{i}.ogg", extra="lowpass=f=2400") for i in (1, 2, 3, 4, 5, 6)]; crawl = np.zeros(13 * R); at, last = 0.1, -1
+while at < 12:
+    j = int(rnd.integers(6)); j = (j + 1) % 6 if j == last else j; last = j; d = tins[j] / np.abs(tins[j]).max() * rnd.uniform(0.35, 0.9); i = int(at * R); d = d[:len(crawl) - i]; crawl[i:i + len(d)] += d; at += rnd.uniform(0.5, 0.72)
+save("ride_crawl", loop(crawl, 0.8), 0.6)
+save("ride_flood", loop(even(load("bg_water_running.wav", 0.3, 16.2)), 1.5), 0.7)
+save("vent", fade(np.concatenate([load("metal_sheet_04.ogg"), load("metal_open_01.ogg") * 0.7]), 0.005, 0.3))
+save("splash", fade(load("ws.mp3", 2.6, 3.0), 0.01, 0.12))
+one = load("Electric noise.wav", 5, 7.2, "highpass=f=400"); on = np.zeros(len(one)); tick = load("tools_02.ogg", extra="highpass=f=1200")
+for a, b in ((0.05, 0.13), (0.32, 0.38), (0.6, 2.2)): on[int(a * R):int(b * R)] = 1
+tubes = one / np.abs(one).max() * on * 0.5
+for a in (0.05, 0.32, 0.6): i = int(a * R); d = tick[:len(tubes) - i]; tubes[i:i + len(d)] += d / np.abs(d).max() * 0.7
+save("tubes", fade(tubes, 0.002, 1.1))
+save("cloth", fade(load("cloth_sounds.ogg", 1.05, 1.65), 0.02, 0.12))
+g = load("wood_hit_03.ogg"); g2 = np.zeros(int(0.45 * R) + len(g)); g2[:len(g)] += g; g2[int(0.45 * R):] += g; save("gavel", fade(g2, 0.002, 0.15))
+# An old telephone's bell, twice, the way they rang; the receiver up and down; and a radio opening its channel.
+bell = fade(load("doorbell-old-tring.ogg", 0.08, 1.35), 0.01, 0.12); ring = np.zeros(int(4.6 * R))
+for a in (0.0, 2.4): i = int(a * R); ring[i:i + len(bell)] += bell
+save("phone_ring", fade(ring, 0.005, 0.5), 0.8)
+save("phone_up", fade(load("tools_05.ogg"), 0.003, 0.1)); save("phone_down", fade(load("tools_08.ogg"), 0.003, 0.1))
+hiss = load("Electric noise.wav", 6, 6.55, "highpass=f=1100,lowpass=f=3800"); save("radio", fade(np.concatenate([tick[:int(0.05 * R)] / np.abs(tick).max(), hiss / np.abs(hiss).max() * 0.7, tick[:int(0.07 * R)] / np.abs(tick).max() * 0.8]), 0.002, 0.05), 0.7)
+t = load("Slow_Office_Clock_Tick_Sfx.wav", 0.6, 0.85); k = int(np.argmax(np.abs(t))); save("safe_tick", fade(t[max(0, k - 200):k + int(0.05 * R)], 0.001, 0.03))
+save("safe_clunk", fade(load("lock_open_01.ogg", extra="asetrate=33000,aresample=48000,bass=g=7"), 0.002, 0.12))

@@ -25,3 +25,9 @@ Creative Commons Attribution 3.0 (creativecommons.org/licenses/by/3.0), cut, fil
   "12 Ambient Machine Sounds" and "13 Ambient Machine Sounds", OpenGameArt, from the OLPC sound library
     prepared by Dr. Richard Boulanger, recorded at Berklee in Boston (works, drip, breaker, flaps, ride_belt, ride_cart, ride_lift, ride_tug)
   "Dripping Water" by spookymodem, OpenGameArt (drip)
+  "Slow Office Clock Tick" by Nicole Marie T, OpenGameArt, CC-BY 4.0 (club, safe_tick)
+  "Cloth swing sounds" by Vinrax, OpenGameArt, CC-BY 3.0 (cloth)
+  "Running water background noise" by HippoDevelopment, OpenGameArt, CC-BY 3.0 (ride_flood)
+  "6 short water splashes" by ezwa, OpenGameArt, CC0 (splash)
+  "Doorbell-old-tring" by Dub, OpenGameArt, CC0 (phone_ring)
+  Also from the CC0 and OLPC recordings above: hum, tubes, radio, ride_crawl, vent, gavel, phone_up, phone_down, safe_clunk
