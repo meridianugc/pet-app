@@ -50,6 +50,8 @@ namespace PocketPet
         public bool blockStallOff, ironDoorOpen;
         // The Ark: the train pass, the door, your suite and what's in it, and which ends of the Deep Line you've been to (bit n).
         public bool deepPass, arkGate, arkSuite; public string arkStyle = "penthouse"; public List<string> arkItems = new List<string>(); public int arkView, deepStops, arkTalks, arkSingDay = -1, arkLocks;
+        // Hangar Zero: whether the captain has told you where the line really ends, the jet's return from the shop, and the night runs.
+        public bool zeroTold; public int jetBackDay = -1, jetFlights, nightRunDay = -1, nightRuns, nightLoads, zeroChair, zeroTalks;
         public bool checkedIn, cleared;
         public List<string> stamps = new List<string>();
         public int[] italyHomes = new int[6];       // 0 for sale, 1 yours, 2 rented to vacationers

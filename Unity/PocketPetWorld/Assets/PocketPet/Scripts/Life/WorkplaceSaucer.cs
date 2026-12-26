@@ -91,13 +91,13 @@ namespace PocketPet
         // ---------- The south wall: cargo, benches and the truck lift ----------
 
         public Transform TruckDoor { get; private set; }
-        Transform truckPlate; Light truckLamp;
+        Light truckLamp;
 
         IEnumerator HangarSouth()
         {
             var steel = Surf.Get("brushed", "#7C858C", 1); var dark = Shapes.Mat(Shapes.Hex("#22272C"), 0.4f); var yellow = Shapes.Mat(Shapes.Hex("#E3B32E"), 0.35f); var k = new Kit(); TruckRoom(k, P(TruckX, 0, HgZ0 - 0.1f), 0, 0);
             foreach (int s in new[] { -1, 1 }) k.Box(steel, P(TruckX + s * (TruckW / 2 + 0.2f), 2.4f, HgZ0 + 0.06f), V(0.4f, 4.8f, 0.3f), 0, 0.5f, true, true); k.Box(steel, P(TruckX, 4.95f, HgZ0 + 0.06f), V(TruckW + 0.8f, 0.7f, 0.34f), 0, 0.5f, true, true); for (int i = 0; i < 16; i++) k.Box(i % 2 == 0 ? yellow : dark, P(TruckX - 3 + (i + 0.5f) * 0.375f, 4.68f, HgZ0 + 0.25f), V(0.375f, 0.16f, 0.03f), 0, 0.5f, true, true);
-            var b = Built(k, "Truck lift"); while (b.MoveNext()) yield return null; TruckDoor = MakeShutter(root); TruckDoor.position = P(TruckX, 0, HgZ0 - 0.06f); TruckOpen(0); Sign(P(TruckX, 5.85f, HgZ0 + 0.3f), 0, "FREIGHT  ·  UP TO THE TRUCK TUNNEL", "#5E3FA8", 6.8f, 0.7f); truckLamp = UnderLamp(TruckX, 4.2f, 8.5f, "#FFE3B5", 9, 8);
+            var b = Built(k, "Truck lift"); while (b.MoveNext()) yield return null; TruckBands(root, P(TruckX, 0, HgZ0 - 0.1f), 0); TruckDoor = MakeShutter(root); TruckDoor.position = P(TruckX, 0, HgZ0 - 0.06f); TruckOpen(0); Sign(P(TruckX, 5.85f, HgZ0 + 0.3f), 0, "FREIGHT  ·  UP TO THE TRUCK TUNNEL", "#5E3FA8", 6.8f, 0.7f); truckLamp = UnderLamp(TruckX, 4.2f, 8.5f, "#FFE3B5", 9, 8);
             BlockArea(TruckX - TruckW / 2, HgZ0 - 1, TruckX + TruckW / 2, HgZ0); var t = Station(BoxAt("Truck lift", V(TruckX, 1.6f, HgZ0 + 0.1f), V(TruckW, 3.2f, 0.7f)), "trucklift", "The truck lift", V(TruckX + 0.5f, 0, HgZ0 + 1.6f), 180); t.Touch = P(TruckX + 3.25f, 1.3f, HgZ0 + 0.2f); yield return null;
             // Crates with no return address, strapped down; a forklift; a bench where they take apart things that fell.
             var rng = new System.Random(5); var wood = Look.Wood("#9A7B52", 1); var wood2 = Look.Wood("#7E6240", 1); var net = Shapes.Mat(Shapes.Hex("#4A515C"), 0.3f); var black = Shapes.Mat(Shapes.Hex("#25282B"), 0.35f);

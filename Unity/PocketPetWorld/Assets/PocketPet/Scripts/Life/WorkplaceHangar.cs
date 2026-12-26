@@ -10,7 +10,7 @@ namespace PocketPet
     public partial class Workplace
     {
         public const float HangarW = 106, HangarD = 76, HangarH = 15;
-        const float HgX0 = 5, HgX1 = 101, HgZ0 = 14, HgZ1 = 62, SaucerX = 74, SaucerZ = 39, TruckX = 23, TruckZ0 = 3, TruckW = 6;
+        const float HgX0 = 5, HgX1 = 101, HgZ0 = 14, HgZ1 = 62, SaucerX = 74, SaucerZ = 39, TruckX = 23, TruckZ0 = 3; public const float TruckW = 6;
         /// The plate the jet stands on: its middle, and how wide and long it is. The hatch in the grass is the same size.
         public static readonly Vector3 PlateMid = new Vector3(34, 0, 39);
         public const float PlateW = 16.6f, PlateL = 19.6f, JetShaftH = 26;
@@ -27,7 +27,7 @@ namespace PocketPet
         {
             entryAt = P(8, 0, 33.5f); centerAt = P(52, 0, 24); Motion = root.gameObject.AddComponent<HallMoves>(); Motion.Set(this); Works = root.gameObject.AddComponent<UnderMoves>(); Works.Set(this);
             HangarPlan(); yield return null;
-            var parts = new[] { HangarShell(), HangarFloor(), HangarRoof(), JetPlateSteps(), Saucer(), HangarSouth(), ReadyRoom(), ControlRoom(), HangarCrew() };
+            var parts = new[] { HangarShell(), HangarFloor(), HangarRoof(), JetPlateSteps(), Saucer(), HangarSouth(), HangarTank(), ReadyRoom(), ControlRoom(), HangarCrew() };
             foreach (var p in parts) { while (p.MoveNext()) yield return null; yield return null; }
             HidePhoto(7, V(49.09f, 1.55f, 66.5f), 90, V(50.5f, 0, 66.5f), 270);
         }
@@ -40,6 +40,7 @@ namespace PocketPet
             hangarLook = new CutLook { Floor = null, Wall = concrete, Dado = paint, Trim = steel, Ceiling = null, DadoH = 1.6f };
             // Under the saucer's skin the ceiling is low, and so is its doorway: they come before the hall they stand in.
             cutZones.Add((Rect.MinMaxRect(SaucerX - 5.2f, SaucerZ - 5.2f, SaucerX + 5.2f, SaucerZ + 5.2f), 2.95f)); cutZones.Add((Rect.MinMaxRect(SaucerX - 1.05f, SaucerZ - 11.4f, SaucerX + 1.05f, SaucerZ - 5), 2.35f));
+            cutZones.Add((Rect.MinMaxRect(TankSpotX - PlateR, TankSpotZ - 2, TankSpotX + PlateR, TankSpotZ + PlateR), 2.95f));             // the round room
             Cut(HgX0, HgZ0, HgX1, HgZ1, HangarH, hangarLook);
             var room = new CutLook { Floor = Surf.Get("tile", "#8E969B", 1), Wall = Look.Paint("#C9CDCB"), Dado = Look.Paint("#4B5B66"), Trim = steel, Ceiling = Look.Paint("#DDE0DE") };
             Cut(24, 63, 44, 73, 3.4f, room); CutDoor(true, 62, 32, 34, 2.4f);
@@ -123,6 +124,21 @@ namespace PocketPet
                 foreach (int e in new[] { -1, 1 }) { k.Box(steel, foot + V(s * (hx - 0.12f), m, e * (hz - 0.12f)), V(0.24f, h, 0.24f), 0, 0.5f, true, true); k.Box(steel, foot + V(s * (hx - 0.1f), m, e * 4), V(0.2f, h, 0.3f), 0, 0.5f, true, true); }
                 for (float y = phase; y < h - 0.1f; y += 2) { if (y < 0.05f) continue; bool big = Mathf.RoundToInt((y - phase) / 2) % 3 == 0; k.Box(big ? yellow : glow, foot + V(s * (hx - 0.015f), y, 0), V(0.03f, big ? 0.3f : 0.09f, hz * 2 - 1), 0, 0.5f, true, true); k.Box(big ? yellow : glow, foot + V(0, y, s * (hz - 0.015f)), V(hx * 2 - 1, big ? 0.3f : 0.09f, 0.03f), 0, 0.5f, true, true); }
             }
+        }
+
+        // ---------- The round stone room ----------
+
+        /// The other end of the tank by the airfield fence: a drum of stone standing in the corner, older than the hangar round it.
+        const float TankSpotX = 8.4f, TankSpotZ = 50;
+
+        IEnumerator HangarTank()
+        {
+            var k = new Kit(); var stone = Surf.Get("ashlar", "#8C8172", 0.9f); var low = Surf.Get("ashlar", "#6F6658", 0.9f); var at = PlateSpot; const float R = 2.0f;
+            PlateWall(k, at, 3, true, 180); Plate(k, at); k.Disc(stone, at + V(0, 3, 0), PlateR + 0.1f, 24); k.Ring(stone, at, R, 3.2f, 30, 270 + 21, 270 + 339); k.Cyl(low, at + V(0, 3.2f, 0), R + 0.12f, 0.24f, 36); k.Ring(low, at, R + 0.1f, 0.3f, 30, 270 + 21, 270 + 339);
+            foreach (int s in new[] { -1, 1 }) k.Box(low, at + V(s * 0.7f, 1.5f, -1.68f), V(0.24f, 3, 0.6f), 0, 0.5f); k.Box(low, at + V(0, 2.84f, -1.68f), V(1.64f, 0.5f, 0.6f), 0, 0.5f, true, true); Lizard(k, Shapes.Mat(Shapes.Hex("#49B36B"), 0.2f), at + V(0, 2.86f, -1.99f), Quaternion.Euler(0, 0, 90), 0.62f);
+            var b = Built(k, "Round room"); while (b.MoveNext()) yield return null; PlateSlab = PlateDoor(root, 180).transform; PlateSlab.position = at;
+            for (int x = 6; x < 11; x++) for (int z = 47; z < 53; z++) { float dx = x + 0.5f - TankSpotX, dz = z + 0.5f - TankSpotZ; if (dx * dx + dz * dz < 2.3f * 2.3f) Grid.Block(HouseGrid.ToCell(P(x + 0.5f, 0, z + 0.5f))); }
+            Station(BoxAt("Stone room", V(TankSpotX, 1.4f, TankSpotZ - 1.7f), V(1.4f, 2.8f, 0.6f)), "plate", "Stone door", V(TankSpotX, 0, TankSpotZ - 3), 0); UnderLamp(TankSpotX, 2.4f, TankSpotZ - 0.2f, "#6F9CFF", 4, 1.4f); UnderLamp(TankSpotX, 3.0f, TankSpotZ - 3.6f, "#FFE3B5", 6, 4);
         }
 
         // ---------- The plate and what's on it ----------

@@ -19,6 +19,7 @@ namespace PocketPet
             new DeepEnd { Key = "pine", Name = "PINECREST", Sub = "INSIDE THE MOUNTAIN", Door = "A STEEL DOOR  ·  THEN SNOW", Hex = "#2F6B55", Icon = "snow-capped-mountain" },
             new DeepEnd { Key = "bay", Name = "SILVER BAY", Sub = "UNDER CLIFF RIDGE", Door = "PUMP ROOM 9  ·  THEN THE CITY", Hex = "#2A6A94", Icon = "cityscape" },
             new DeepEnd { Key = "vault", Name = "PRIVATE", Sub = "NOBODY ELSE HAS THIS STOP", Door = "YOUR VAULT", Hex = "#A5803A", Icon = "bank" },
+            new DeepEnd { Key = "zero", Name = "ZERO", Sub = "END OF THE LINE", Door = "NO PASSENGERS", Hex = "#3A4353", Icon = "night-with-stars" },
         };
         public static DeepEnd DeepTo(string key) => System.Array.Find(DeepEnds, e => e.Key == key);
         /// Which end the small station is built as. Set before it's built.
@@ -180,7 +181,15 @@ namespace PocketPet
             // Corners go round clockwise as you look at the wall.
             void Peak(Material m, float x, float y, float w, float hh, float o) => k.Tri(m, P(x - w / 2, y, f - 0.045f - o), P(x, y + hh, f - 0.045f - o), P(x + w / 2, y, f - 0.045f - o), Vector2.zero, Vector2.up, Vector2.one);
             var rng = new System.Random(End.Key.Length * 7);
-            if (End.Key == "pine")
+            if (End.Key == "zero")
+            {
+                // Night: a black jet with its wings out, climbing over a field with a hole in it, and a saucer where the moon should be.
+                Flat(C("#141A2A"), 61.5f, 2.55f, 19, 2.6f, 0); for (int i = 0; i < 70; i++) Flat(i % 5 == 0 ? C("#F2E4BC") : C("#8FA7C8"), 52.4f + (float)rng.NextDouble() * 18, 1.9f + (float)rng.NextDouble() * 1.85f, 0.035f, 0.035f, 0.012f); Flat(C("#23402F"), 61.5f, 1.42f, 19, 0.36f, 0.02f); Flat(C("#0C0E12"), 60.4f, 1.585f, 2.8f, 0.05f, 0.03f);
+                var jet = C("#07080A", 0.7f); var edge = C("#3A4353", 0.6f); k.Tri(edge, P(58.4f, 2.12f, f - 0.055f), P(64.9f, 3.22f, f - 0.055f), P(61.0f, 1.92f, f - 0.055f), Vector2.zero, Vector2.up, Vector2.one); k.Tri(jet, P(57.9f, 2.5f, f - 0.065f), P(64.8f, 3.2f, f - 0.065f), P(59.4f, 2.05f, f - 0.065f), Vector2.zero, Vector2.up, Vector2.one); k.Tri(jet, P(58.0f, 2.45f, f - 0.075f), P(58.3f, 2.98f, f - 0.075f), P(59.5f, 2.62f, f - 0.075f), Vector2.zero, Vector2.up, Vector2.one);
+                for (int i = 0; i < 9; i++) Flat(C(i % 2 == 0 ? "#6FC4FF" : "#2F6BA0"), 57.6f - i * 0.42f, 2.27f - i * 0.045f, 0.3f, 0.05f, 0.04f);
+                k.Tube(bronze, P(67.6f, 3.12f, f - 0.04f), P(67.6f, 3.12f, f - 0.07f), 0.52f, 28); k.Tube(C("#141A2A"), P(67.6f, 3.36f, f - 0.07f), P(67.6f, 3.36f, f - 0.076f), 0.5f, 28); Flat(bronze, 67.6f, 3.0f, 1.9f, 0.1f, 0.06f); for (int i = 0; i < 5; i++) Flat(Shapes.Glow(Shapes.Hex("#6FF0CB")), 66.9f + i * 0.35f, 2.99f, 0.08f, 0.04f, 0.075f);
+            }
+            else if (End.Key == "pine")
             {
                 Flat(C("#C9D8DC"), 61.5f, 2.55f, 19, 2.6f, 0); k.Tube(C("#F3E3B4"), P(56.4f, 3.3f, f - 0.03f), P(56.4f, 3.3f, f - 0.05f), 0.42f, 24); var far = C("#8FA7B4"); var near = C("#5B7685"); var snow = C("#F4F6F5");
                 for (int i = 0; i < 6; i++) { float x = 53.8f + i * 3.1f, hh = 1.5f + i * 37 % 5 * 0.12f; Peak(far, x, 1.3f, Mathf.Min(4.4f, 2 * Mathf.Min(x - m0, m1 - x)), hh, 0.03f); } for (int i = 0; i < 5; i++) { float x = 54.6f + i * 3.5f, hh = 1.75f + i * 23 % 4 * 0.16f, w = Mathf.Min(4.2f, 2 * Mathf.Min(x - m0, m1 - x)); Peak(near, x, 1.25f, w, hh, 0.05f); Peak(snow, x, 1.25f + hh * 0.66f, w * 0.34f, hh * 0.34f, 0.062f); }

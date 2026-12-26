@@ -31,6 +31,8 @@ namespace PocketPet
         public Vector3 Drift => OnGround ? Vector3.zero : Wind * Mathf.Lerp(0.35f, 1, Mathf.Clamp01((Pos.y - over) / 40)); float over;
 
         public static FlightModel Twin() => new FlightModel { Mass = 2900, Wing = 24, Pull = 12000, Watts = 340000, Quick = 0.72f, Base = 2.47f, TooFast = 92 };
+        /// The black jet: heavy, very strong, and happiest going fast. It still turns like something with a small wing.
+        public static FlightModel Dark() => new FlightModel { Mass = 5200, Wing = 44, Pull = 30000, Watts = 1300000, Quick = 1.05f, Base = 6.8f, TooFast = 130 };
 
         float F => FlapDeg / 30;
         float MaxLift => 1.62f + 0.75f * F;
