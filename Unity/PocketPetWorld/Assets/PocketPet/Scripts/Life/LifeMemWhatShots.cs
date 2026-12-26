@@ -29,6 +29,7 @@ namespace PocketPet
             yield return snap("1770-home", 1);
             yield return Note("as it is", 0);
             log.AppendLine(Inventory.Take());
+            try { log.AppendLine(ScriptsHeld.Take()); } catch (Exception e) { log.AppendLine("SCRIPTS HOLD: " + e); }
             enabled = false; var me = You.transform.position;
             foreach (var b in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (b != this && b != null) b.enabled = false;
             yield return Note("scripts stopped", 0);
@@ -54,8 +55,10 @@ namespace PocketPet
             yield return Note("people's moves", n); n = 0;
             foreach (var a in FindObjectsByType<SkinnedMeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None)) { DestroyImmediate(a.gameObject); n++; }
             yield return Note("people", n); n = 0;
+            foreach (var a in FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (a != null && a.renderMode == RenderMode.WorldSpace) { DestroyImmediate(a.gameObject); n++; }
+            yield return Note("signs out in the world", n); n = 0;
             foreach (var a in FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (a != null) { DestroyImmediate(a.gameObject); n++; }
-            yield return Note("signs and screens", n); n = 0;
+            yield return Note("screens", n); n = 0;
             foreach (var r in FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (r != null) { DestroyImmediate(r); n++; }
             foreach (var f in FindObjectsByType<MeshFilter>(FindObjectsInactive.Include, FindObjectsSortMode.None)) DestroyImmediate(f);
             yield return Note("everything else drawn", n); n = 0;

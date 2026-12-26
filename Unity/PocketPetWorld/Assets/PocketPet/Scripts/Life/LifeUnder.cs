@@ -21,7 +21,7 @@ namespace PocketPet
 
         const float UnderRideLeast = 5;
         static readonly string[] UnderNames = { "", "Bag Works", "The Lost Machine", "The Back Rooms", "The Commission", "The Buried Block", "The Ark", "Hangar Zero", "The Nest" };
-        const int UnderDeepest = 5;      // the levels below this one aren't dug yet
+        const int UnderDeepest = 6;      // the levels below this one aren't dug yet
 
         bool FoundWay(int way) => (Save.underWays & way) != 0;
         bool BeenTo(int level) => (Save.underLevels >> level & 1) != 0;
@@ -33,7 +33,7 @@ namespace PocketPet
         void PlanUnder(int level)
         {
             if (under != null && under.UnderLevel == level) return;
-            LeaveOffices(); TakeDown(ref under); if (level == 4 || level == 5) Workplace.DoorName = DoorNameNow;
+            LeaveOffices(); TakeDown(ref under); ClearArk(); if (level == 4 || level == 5) Workplace.DoorName = DoorNameNow; if (level == 6) ArkNow();
             if (under == null) under = Workplace.Build(transform, "under" + level, new Vector3(8000 + level * 200, 0, 30), true);
             // The rest of the airport past security isn't needed down here.
             TakeDown(ref pier); TakeDown(ref airTrain); TakeDown(ref airBridge);
@@ -51,7 +51,7 @@ namespace PocketPet
 
         void UnderTick()
         {
-            StonyTick(); StatueTick(); SkyTick();
+            StonyTick(); StatueTick(); SkyTick(); DeepTick();
             if (under != null && under.Unfinished)
             {
                 var clock = System.Diagnostics.Stopwatch.StartNew(); double room = Shooting ? 12 : 2;
@@ -81,15 +81,16 @@ namespace PocketPet
         void LeftUnder()
         {
             Underground = false; wantHall = wantSummit = false;
-            HangUpVest(); LeaveOffices(); tugRun = null; ClearDockMark();
+            HangUpVest(); LeaveOffices(); ClearArk(); tugRun = null; ClearDockMark();
             TakeDown(ref under); TakeDown(ref underWay);
         }
 
         /// No sky down here: each level has its own light, whatever the hour is up top.
         void UnderLight()
         {
-            var w = ShopIn; int level = w.UnderLevel; float dark = level == 2 ? Mathf.Lerp(0.3f, 1.3f, wakeNow) : level == 1 ? 1 : level == 3 ? lightsOut ? 0.05f : 1.15f : level == 4 ? 1.3f : level == 5 ? 0.9f : 0.8f;
+            var w = ShopIn; int level = w.UnderLevel; float dark = level == 2 ? Mathf.Lerp(0.3f, 1.3f, wakeNow) : level == 1 ? 1 : level == 3 ? lightsOut ? 0.05f : 1.15f : level == 4 ? 1.3f : level == 5 ? 0.9f : level == 6 ? 1.15f : 0.8f;
             RenderSettings.ambientSkyColor = new Color(0.60f, 0.62f, 0.66f) * dark; RenderSettings.ambientEquatorColor = new Color(0.50f, 0.50f, 0.52f) * dark; RenderSettings.ambientGroundColor = new Color(0.36f, 0.35f, 0.34f) * dark;
+            if (lockedDown) { float red = 0.55f + 0.25f * Mathf.Sin(Time.time * 5); RenderSettings.ambientSkyColor *= new Color(1, red, red); RenderSettings.ambientEquatorColor *= new Color(1, red, red); }
             if (Lighting.Sun != null) Lighting.Sun.intensity *= level == 1 ? 0.5f : 0;
             if (Lighting.Grade != null) Lighting.Grade.postExposure.value = 0.6f;
             if (w.StairLamp != null && w == underWay) StairLight(w);
@@ -135,7 +136,7 @@ namespace PocketPet
         {
             if (BeenTo(level)) return;
             Save.underLevels |= 1 << level; Sfx("jingle_skill", 0.6f); Save[Need.Fun] += 20;
-            Toast(level == 5 ? "The Buried Block. A whole street, five buildings, and no sky. Something is wrong with every one of them: see if you can spot it." : level == 3 ? "The Back Rooms. The halls move when you look away. Somebody scratched lizards on the walls: go where the noses point." : level == 4 ? "The Commission. Nine people, one round table. There are robes in the first room on the right." : level == 1 ? "Bag Works. Real people work down here, and you don't look like one of them." : "The Lost Machine. Nobody has been down here in a very long time.");
+            Toast(level == 6 ? "The Ark. A shelter for the richest people alive, behind thirty tons of door. One suite is still for sale." : level == 5 ? "The Buried Block. A whole street, five buildings, and no sky. Something is wrong with every one of them: see if you can spot it." : level == 3 ? "The Back Rooms. The halls move when you look away. Somebody scratched lizards on the walls: go where the noses point." : level == 4 ? "The Commission. Nine people, one round table. There are robes in the first room on the right." : level == 1 ? "Bag Works. Real people work down here, and you don't look like one of them." : "The Lost Machine. Nobody has been down here in a very long time.");
         }
 
         // ---------- The elevator ----------
@@ -160,8 +161,8 @@ namespace PocketPet
             var list = new List<LiftPanel.Button> { new LiftPanel.Button { Mark = "L", Lit = true, Here = w == summit && zone == 0, Pick = () => StartCoroutine(w == summit ? SummitRide(summit, 0) : CabRide(w, 0, 0)) } };
             for (int i = 1; i <= 8; i++)
             {
-                int level = i; bool open = i == 1 || i == 2 && (Save.underKey || BeenTo(2)) || (i == 3 || i == 4 || i == 5) && BeenTo(i);
-                list.Add(new LiftPanel.Button { Mark = i.ToString(), Lit = open, Dead = !open, Here = w.UnderLevel == i, Why = i == 2 ? "There's a little keyhole next to it, with a green tag scratched beside it." : i == 3 || i == 4 || i == 5 ? "Click. Nothing. You'd have to walk in the other way first." : "Click. Nothing. Not yet.", Pick = () => StartCoroutine(CabRide(w, zone, level)) });
+                int level = i; bool open = i == 1 || i == 2 && (Save.underKey || BeenTo(2)) || i >= 3 && i <= UnderDeepest && BeenTo(i);
+                list.Add(new LiftPanel.Button { Mark = i.ToString(), Lit = open, Dead = !open, Here = w.UnderLevel == i, Why = i == 2 ? "There's a little keyhole next to it, with a green tag scratched beside it." : i >= 3 && i <= UnderDeepest ? "Click. Nothing. You'd have to walk in the other way first." : "Click. Nothing. Not yet.", Pick = () => StartCoroutine(CabRide(w, zone, level)) });
             }
             LiftPanel.Open(this, "", true, list);
         }
@@ -379,7 +380,7 @@ namespace PocketPet
         void SetUpUnder()
         {
             // Went home in the vest once: it's back on its hook.
-            HangUpVest(); PinUnder();
+            HangUpVest(); PinUnder(); PinDeep();
             var g = new GameObject("Under the capybara"); g.transform.SetParent(Town.transform, false); g.transform.position = PocketPet.Town.CapyAt + new Vector3(3.7f, 0, 0);
             statue = g.AddComponent<Thing>(); statue.Id = "capybase"; statue.Title = "The Blue Capybara"; statue.Stand = PocketPet.Town.CapyAt + new Vector3(5.1f, 0, 0); statue.Face = 270;
             var b = g.AddComponent<BoxCollider>(); b.center = new Vector3(0, 1.4f, 0); b.size = new Vector3(0.6f, 2.8f, 1.9f);

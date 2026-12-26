@@ -17,14 +17,14 @@ namespace PocketPet
 
         static Vector2 UnderSize(string id) => id switch
         {
-            "under1" => new Vector2(BagsW, BagsD), "under2" => new Vector2(LostW, LostD), "under3" => new Vector2(HallsW, HallsD), "under4" => new Vector2(OfficesW, OfficesD), "under5" => new Vector2(BlockW, BlockD),
-            "underbelt" or "undervent" or "undercart" => new Vector2(8, 80), _ => new Vector2(12, 12),
+            "under1" => new Vector2(BagsW, BagsD), "under2" => new Vector2(LostW, LostD), "under3" => new Vector2(HallsW, HallsD), "under4" => new Vector2(OfficesW, OfficesD), "under5" => new Vector2(BlockW, BlockD), "under6" => new Vector2(ArkW, ArkD), "understop" => new Vector2(StopW, StopD),
+            "underbelt" or "undervent" or "undercart" or "undertrain" => new Vector2(8, 80), _ => new Vector2(12, 12),
         };
 
         IEnumerator UnderSteps() => Id switch
         {
-            "under1" => BagWorksSteps(), "under2" => LostMachineSteps(), "under3" => BackRoomsSteps(), "under4" => CommissionSteps(), "under5" => BuriedBlockSteps(), "undercart" => CartShaftSteps(),
-            "undercab" => CabShaftSteps(), "understairs" => StairShaftSteps(), "underbelt" => BeltShaftSteps(), "undervent" => VentSteps(), "underflood" => StairShaftSteps(), _ => PlateShaftSteps(),
+            "under1" => BagWorksSteps(), "under2" => LostMachineSteps(), "under3" => BackRoomsSteps(), "under4" => CommissionSteps(), "under5" => BuriedBlockSteps(), "under6" => ArkSteps(), "understop" => DeepStopSteps(), "undertrain" => DeepTunnelSteps(), "undercart" => CartShaftSteps(),
+            "undercab" => CabShaftSteps(), "understairs" => StairShaftSteps(), "underbelt" => BeltShaftSteps(), "undervent" => VentSteps(), "underflood" or "undermetro" => StairShaftSteps(), _ => PlateShaftSteps(),
         };
 
         float UnderCeiling(Vector3 p, float feet)
@@ -35,10 +35,11 @@ namespace PocketPet
                 case "under1": return z > 36 ? 3.1f : BagsH - 0.35f;
                 case "under2": return z > LostD - 8.5f ? 3.6f : LostH - 0.5f;
                 case "under3": return HallsH - 0.08f;
-                case "under4": case "under5": return CutCeiling(x, z);
+                case "under4": case "under5": case "under6": case "understop": return CutCeiling(x, z);
                 case "undervent": return 1.2f;
                 case "undercart": return 2.0f;
-                case "understairs": case "underflood": return feet + 2.9f;
+                case "undertrain": return 2.4f;
+                case "understairs": case "underflood": case "undermetro": return feet + 2.9f;
                 case "underbelt": return 2.25f;
                 case "undercab": return 2.5f;
                 default: return 3.2f;
@@ -54,10 +55,11 @@ namespace PocketPet
                 case "under1": return BagsRoom(x, z);
                 case "under2": return LostRoom(x, z);
                 case "under3": return z > 42 ? R(24, 41, 27, 45) : R(0, 0, HallsW, 42.4f);
-                case "under4": case "under5": return CutAt(x, z);
+                case "under4": case "under5": case "under6": case "understop": return CutAt(x, z);
                 case "undervent": return R(3.4f, 0, 4.6f, 80);
-                case "understairs": case "underflood": return SpiralRoom(p, Hall.FootY);
+                case "understairs": case "underflood": case "undermetro": return SpiralRoom(p, Hall.FootY);
                 case "underbelt": case "undercart": return R(2.9f, 0, 5.1f, 80);
+                case "undertrain": return R(2.6f, 33.7f, 5.4f, 46.3f);
                 case "undercab": return R(4.8f, 4.9f, 7.2f, 7.2f);
                 default: return R(4.4f, 4.4f, 7.6f, 7.6f);
             }
@@ -145,12 +147,12 @@ namespace PocketPet
         /// On a level with more lamps than that, the ones near you are lit and the far ones fade out.
         public void LampTick(Vector3 me, float dt)
         {
-            if (lamps.Count <= LampsLit) return;
+            lamps.RemoveAll(q => q.l == null); if (lamps.Count <= LampsLit) return;   // a room that was redone takes its lamps with it
             lamps.Sort((a, b) => (a.l.transform.position - me).sqrMagnitude.CompareTo((b.l.transform.position - me).sqrMagnitude));
             for (int i = 0; i < lamps.Count; i++) { var (l, power) = lamps[i]; l.intensity = Mathf.MoveTowards(l.intensity, i < LampsLit ? power : 0, power * dt * 3); l.enabled = l.intensity > 0; }
         }
 
-        public int LampsOn { get { int n = 0; foreach (var (l, _) in lamps) if (l.enabled) n++; return n; } }
+        public int LampsOn { get { int n = 0; foreach (var (l, _) in lamps) if (l != null && l.enabled) n++; return n; } }
 
         IEnumerator CabShaftSteps()
         {
@@ -276,7 +278,7 @@ namespace PocketPet
         IEnumerator StairShaftSteps()
         {
             SpiralTop = P(8.8f, 0, 8.8f); spiral = true; entryAt = Corner(1);
-            var wall = Surf.Get("ashlar", "#7D7468", 0.8f); var core = Surf.Get("brick", "#6E5748", 1); var pipe = Shapes.Mat(Shapes.Hex("#5C4A38"), 0.4f); var moss = Shapes.Mat(Shapes.Hex("#4E5A3C"), 0.1f);
+            var wall = Surf.Get("ashlar", "#7D7468", 0.8f); var core = Surf.Get("brick", "#6E5748", 1); var pipe = Shapes.Mat(Shapes.Hex("#5C4A38"), 0.4f); if (Id == "undermetro") { wall = Look.Tile("#E4DFD0", "#B4AC98", 2.5f); core = Look.Tile("#7A66A8", "#3A2F5C", 2.5f); } var moss = Shapes.Mat(Shapes.Hex("#4E5A3C"), 0.1f);
             const float lo = -26, hi = 13; float mid = (lo + hi) / 2, tall = hi - lo;
             var k = new Kit();
             k.Box(core, P(6, mid, 6), V(4, tall, 4), 0, 0.5f);
@@ -300,7 +302,7 @@ namespace PocketPet
             d.Box(frame, V(0, 1.08f, 0), V(1.16f, 2.16f, 0.06f), 0, 0.5f); d.Box(steel, V(0, 1.03f, 0.05f), V(0.96f, 2.02f, 0.06f), 0, 0.5f);
             d.Box(Shapes.Glow(Shapes.Hex("#CFE9FF")), V(0, 1.55f, 0.09f), V(0.4f, 0.4f, 0.02f), 0, 0.5f); d.Tube(frame, V(0.36f, 0.95f, 0.1f), V(0.36f, 1.2f, 0.1f), 0.018f, 8);
             StairDoor = d.Build(root, "Stair door", false).transform; StairDoor.position = P(6, -80, 6);
-            StairLamp = UnderLamp(6, 2, 6, Id == "underflood" ? "#BFE8C8" : "#FFC774", 9, 5);
+            StairLamp = UnderLamp(6, 2, 6, Id == "underflood" ? "#BFE8C8" : Id == "undermetro" ? "#FFE9C8" : "#FFC774", 9, 5);
         }
 
         // ---------- The bag belt ----------

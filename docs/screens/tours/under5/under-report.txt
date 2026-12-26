@@ -1,19 +1,19 @@
 -- elevator to level 4
 PASS  elevator to level 4 started
-PASS  elevator to level 4 finished  (18.4 s, 8.1 s out of sight)
+PASS  elevator to level 4 finished  (18.3 s, 7.8 s out of sight)
 PASS  elevator to level 4: out of sight at least 4 s
 PASS  elevator to level 4: nothing down here borrows a shape from the town  (0 )
-PASS  elevator to level 4: on level 4  (at (34.0, 0.0, 42.5), longest piece 137 ms)
+PASS  elevator to level 4: on level 4  (at (34.0, 0.0, 42.5), longest piece 169 ms)
 PASS  elevator to level 4: feet on the floor  (0.00)
 PASS  elevator to level 4: standing where you can walk
 PASS  locked without the key
 PASS  the door is open for good
 -- cart down
 PASS  cart down started
-PASS  cart down finished  (17.5 s, 12.7 s out of sight)
+PASS  cart down finished  (17.0 s, 12.2 s out of sight)
 PASS  cart down: out of sight at least 4 s
 PASS  cart down: nothing down here borrows a shape from the town  (0 )
-PASS  cart down: on level 5  (at (3.3, 0.0, 32.4), longest piece 189 ms)
+PASS  cart down: on level 5  (at (3.3, 0.0, 32.4), longest piece 187 ms)
 PASS  cart down: feet on the floor  (0.00)
 PASS  cart down: standing where you can walk
 PASS  no more lamps lit than a phone draws  (24 lit)
@@ -64,31 +64,31 @@ PASS  can pick 25 Weed  (15% under Vic, three stars, straight into your stash. D
 PASS  a bale
 PASS  papers
 PASS  can pick Stamped passport  (Heat down 18. You were in Portugal all week. Look how tan you are.)
-PASS  cooler  (28)
+PASS  cooler  (27)
 PASS  your stall
 PASS  can pick Open  (Sells from your stash all day and all night, 60 bags a day. Your seller keeps 20%. No heat.)
 PASS  the stall sells by itself  (30 bags, $8480)
 PASS  the panel is up
 -- cart up
 PASS  cart up started
-PASS  cart up finished  (16.1 s, 11.4 s out of sight)
+PASS  cart up finished  (16.0 s, 11.3 s out of sight)
 PASS  cart up: out of sight at least 4 s
 PASS  cart up: nothing down here borrows a shape from the town  (0 )
-PASS  cart up: on level 4  (at (53.0, 0.0, 39.8), longest piece 49 ms)
+PASS  cart up: on level 4  (at (53.0, 0.0, 39.8), longest piece 25 ms)
 PASS  cart up: feet on the floor  (0.00)
 PASS  cart up: standing where you can walk
 -- elevator to level 5
 PASS  elevator to level 5 started
-PASS  elevator to level 5 finished  (16.4 s, 6.5 s out of sight)
+PASS  elevator to level 5 finished  (16.3 s, 6.6 s out of sight)
 PASS  elevator to level 5: out of sight at least 4 s
 PASS  elevator to level 5: nothing down here borrows a shape from the town  (0 )
-PASS  elevator to level 5: on level 5  (at (54.5, 0.0, 43.5), longest piece 13 ms)
+PASS  elevator to level 5: on level 5  (at (54.5, 0.0, 43.5), longest piece 11 ms)
 PASS  elevator to level 5: feet on the floor  (0.00)
 PASS  elevator to level 5: standing where you can walk
 PASS  the plates remember
 -- elevator up
 PASS  elevator up started
-PASS  elevator up finished  (14.6 s, 6.6 s out of sight)
+PASS  elevator up finished  (14.4 s, 6.6 s out of sight)
 PASS  elevator up: out of sight at least 4 s
 PASS  elevator up: all of it gone again  (in airhotel)
 PASS  elevator up: feet on the floor  (0.00)

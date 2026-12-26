@@ -25,6 +25,12 @@ namespace PocketPet
 
         static readonly string[] WetWords = { "water", "pond", "lake", "ocean", "river", "pool", "tub", "fountain", "surf", "wave", "harbor", "marina", "ice rink" };
 
+        /// Only the invisible-wall check and the gas stations use the footprints, while the world is built: 13 MB.
+        public void ForgetFootprints()
+        {
+            feet.Clear(); feet.TrimExcess(); footGrid.Clear(); footGrid.TrimExcess(); upright.Clear(); upright.TrimExcess(); footSeen.Clear(); footSeen.TrimExcess();
+        }
+
         /// Every mesh in the scene with its footprint on the ground (moving cars left out).
         public void IndexFootprints()
         {

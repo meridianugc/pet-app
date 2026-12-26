@@ -75,7 +75,7 @@ namespace PocketPet
             w.St["papers"].Add(new Act { Name = "See what can be printed", Minutes = 0, OnDone = l => l.PapersDial() });
             w.St["noodles"].Add(new Act { Name = "A bowl of noodles · $8", Minutes = 15, Cost = 8, Main = Need.Hunger, Gain = 260, Also = new[] { (Need.Fun, 40f) }, Prop = "plate", Line = "Extra everything.", Done = "Best noodles under any airport." });
             w.St["stall"].Add(new Act { Name = "Check on your stall", Minutes = 0, Blocked = s => BlocksOwned == 0 ? "This pitch is for people who own something down here." : null, OnDone = l => l.StallDial() });
-            ShowDeeds(w);
+            WireMetro(w); ShowDeeds(w);
         }
 
         /// The plates by the doors, and your stall in the market.
@@ -314,6 +314,7 @@ namespace PocketPet
                 bool ok = !done && CanBuy(Save, cost) && Save.heat > 0; items.Add(new RadialDial.Item { Label = name, Tag = "$" + cost.ToString("N0"), Enabled = ok, Sub = done ? "One a day. The ink has to dry." : Save.heat <= 0 ? "Nobody's looking for you" : "Heat down " + cool + ". " + sub, ModelKey = "paper" + cool, Model = p => Prop(p, k => { var c = Shapes.Mat(Shapes.Hex(hex), 0.35f); var gold = Shapes.Mat(Shapes.Hex("#CDA24B"), 0.8f); var tilt = Quaternion.Euler(-18, 0, 0); k.Box(c, new Vector3(0, 0.4f, 0), cool == 8 ? new Vector3(1.0f, 0.5f, 0.04f) : new Vector3(0.56f, 0.76f, 0.06f), tilt, Vector2.one, true, true); k.Tube(gold, new Vector3(0, 0.44f, 0.05f), new Vector3(0, 0.45f, 0.075f), 0.13f, 20); k.Box(gold, new Vector3(0, 0.2f, 0.1f), new Vector3(0.34f, 0.04f, 0.02f), tilt, Vector2.one, true, true); }),
                     Pick = () => { PayMixed(cost); Save.blockPapersDay = Save.day; Save.heat = Mathf.Max(0, Save.heat - cool); AirSounds.Under("latch", 0.6f); Toast(name + ": done. Heat " + Mathf.RoundToInt(Save.heat) + "/100."); } });
             }
+            if (!Save.deepPass) { bool can = CanBuy(Save, DeepPassPrice); items.Add(new RadialDial.Item { Label = "Deep Line pass", Tag = "$" + DeepPassPrice.ToString("N0"), Icon = "admission-tickets", Enabled = can, Sub = can ? "For the train that isn't there. The stairs are at the west end." : ShortBy(Save, DeepPassPrice), Pick = BuyDeepPass }); }
             Hud.OpenDial("Papers", items, new RadialDial.Options { Icon = "passport-control", Text = "Heat " + Mathf.RoundToInt(Save.heat) + "/100.", Confirm = true });
         }
 
