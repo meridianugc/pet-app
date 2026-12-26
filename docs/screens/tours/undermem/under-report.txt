@@ -2,122 +2,31 @@ in the hotel before going down: 474 MB
 == round 1
 -- elevator to level 1
 PASS  elevator to level 1 started
-PASS  elevator to level 1 finished  (21.0 s, 9.7 s out of sight)
+PASS  elevator to level 1 finished  (20.7 s, 9.4 s out of sight)
 PASS  elevator to level 1: out of sight at least 4 s
-PASS  elevator to level 1: on level 1  (at (42.0, 0.0, 38.5), longest piece 42 ms)
+PASS  elevator to level 1: on level 1  (at (42.0, 0.0, 38.5), longest piece 37 ms)
 PASS  elevator to level 1: feet on the floor  (0.00)
 PASS  elevator to level 1: standing where you can walk
-Bag Works: 482 MB
+Bag Works: 480 MB, town shapes 327 of 654 MB
+FAIL  the town is put away down here  (, town shapes 327 of 654 MB)
 -- elevator to level 2
 PASS  elevator to level 2 started
 PASS  elevator to level 2 finished  (15.7 s, 6.9 s out of sight)
 PASS  elevator to level 2: out of sight at least 4 s
-PASS  elevator to level 2: on level 2  (at (40.0, 0.0, 53.5), longest piece 56 ms)
+PASS  elevator to level 2: on level 2  (at (40.0, 0.0, 53.5), longest piece 58 ms)
 PASS  elevator to level 2: feet on the floor  (0.00)
 PASS  elevator to level 2: standing where you can walk
-The Lost Machine: 479 MB
+The Lost Machine: 473 MB
 -- elevator to level 1
 PASS  elevator to level 1 started
-PASS  elevator to level 1 finished  (18.2 s, 9.5 s out of sight)
+PASS  elevator to level 1 finished  (17.2 s, 8.6 s out of sight)
 PASS  elevator to level 1: out of sight at least 4 s
-PASS  elevator to level 1: on level 1  (at (42.0, 0.0, 38.5), longest piece 31 ms)
+PASS  elevator to level 1: on level 1  (at (42.0, 0.0, 38.5), longest piece 45 ms)
 PASS  elevator to level 1: feet on the floor  (0.00)
 PASS  elevator to level 1: standing where you can walk
 -- belt up
 PASS  belt up started
-PASS  belt up finished  (24.3 s, 18.6 s out of sight)
-PASS  belt up: out of sight at least 4 s
-PASS  belt up: all of it gone again  (in greathall)
-PASS  belt up: feet on the floor  (0.00)
-PASS  belt up: standing where you can walk
--- stairs down
-PASS  stairs down started
-PASS  stairs down finished  (21.6 s, 13.6 s out of sight)
-PASS  stairs down: out of sight at least 4 s
-PASS  stairs down: on level 1  (at (53.0, 0.0, 32.9), longest piece 81 ms)
-PASS  stairs down: feet on the floor  (0.00)
-PASS  stairs down: standing where you can walk
--- elevator up
-PASS  elevator up started
-PASS  elevator up finished  (17.5 s, 6.4 s out of sight)
-PASS  elevator up: out of sight at least 4 s
-PASS  elevator up: all of it gone again  (in airhotel)
-PASS  elevator up: feet on the floor  (0.00)
-PASS  elevator up: standing where you can walk
-ROUND 1 done, back in the hotel: 478 MB, 20224 shapes, 5810 materials
-== round 2
--- elevator to level 1
-PASS  elevator to level 1 started
-PASS  elevator to level 1 finished  (17.8 s, 8.9 s out of sight)
-PASS  elevator to level 1: out of sight at least 4 s
-PASS  elevator to level 1: on level 1  (at (42.0, 0.0, 38.5), longest piece 30 ms)
-PASS  elevator to level 1: feet on the floor  (0.00)
-PASS  elevator to level 1: standing where you can walk
-Bag Works: 483 MB
--- elevator to level 2
-PASS  elevator to level 2 started
-PASS  elevator to level 2 finished  (15.4 s, 6.6 s out of sight)
-PASS  elevator to level 2: out of sight at least 4 s
-PASS  elevator to level 2: on level 2  (at (40.0, 0.0, 53.5), longest piece 51 ms)
-PASS  elevator to level 2: feet on the floor  (0.00)
-PASS  elevator to level 2: standing where you can walk
-The Lost Machine: 480 MB
--- elevator to level 1
-PASS  elevator to level 1 started
-PASS  elevator to level 1 finished  (17.4 s, 8.6 s out of sight)
-PASS  elevator to level 1: out of sight at least 4 s
-PASS  elevator to level 1: on level 1  (at (42.0, 0.0, 38.5), longest piece 44 ms)
-PASS  elevator to level 1: feet on the floor  (0.00)
-PASS  elevator to level 1: standing where you can walk
--- belt up
-PASS  belt up started
-PASS  belt up finished  (24.6 s, 18.6 s out of sight)
-PASS  belt up: out of sight at least 4 s
-PASS  belt up: all of it gone again  (in greathall)
-PASS  belt up: feet on the floor  (0.00)
-PASS  belt up: standing where you can walk
--- stairs down
-PASS  stairs down started
-PASS  stairs down finished  (21.6 s, 13.6 s out of sight)
-PASS  stairs down: out of sight at least 4 s
-PASS  stairs down: on level 1  (at (53.0, 0.0, 32.9), longest piece 32 ms)
-PASS  stairs down: feet on the floor  (0.00)
-PASS  stairs down: standing where you can walk
--- elevator up
-PASS  elevator up started
-PASS  elevator up finished  (17.5 s, 6.4 s out of sight)
-PASS  elevator up: out of sight at least 4 s
-PASS  elevator up: all of it gone again  (in airhotel)
-PASS  elevator up: feet on the floor  (0.00)
-PASS  elevator up: standing where you can walk
-ROUND 2 done, back in the hotel: 479 MB, 20224 shapes, 5810 materials
-== round 3
--- elevator to level 1
-PASS  elevator to level 1 started
-PASS  elevator to level 1 finished  (17.6 s, 8.7 s out of sight)
-PASS  elevator to level 1: out of sight at least 4 s
-PASS  elevator to level 1: on level 1  (at (42.0, 0.0, 38.5), longest piece 57 ms)
-PASS  elevator to level 1: feet on the floor  (0.00)
-PASS  elevator to level 1: standing where you can walk
-Bag Works: 483 MB
--- elevator to level 2
-PASS  elevator to level 2 started
-PASS  elevator to level 2 finished  (15.5 s, 6.7 s out of sight)
-PASS  elevator to level 2: out of sight at least 4 s
-PASS  elevator to level 2: on level 2  (at (40.0, 0.0, 53.5), longest piece 50 ms)
-PASS  elevator to level 2: feet on the floor  (0.00)
-PASS  elevator to level 2: standing where you can walk
-The Lost Machine: 480 MB
--- elevator to level 1
-PASS  elevator to level 1 started
-PASS  elevator to level 1 finished  (17.6 s, 8.9 s out of sight)
-PASS  elevator to level 1: out of sight at least 4 s
-PASS  elevator to level 1: on level 1  (at (42.0, 0.0, 38.5), longest piece 43 ms)
-PASS  elevator to level 1: feet on the floor  (0.00)
-PASS  elevator to level 1: standing where you can walk
--- belt up
-PASS  belt up started
-PASS  belt up finished  (24.6 s, 18.6 s out of sight)
+PASS  belt up finished  (24.1 s, 18.5 s out of sight)
 PASS  belt up: out of sight at least 4 s
 PASS  belt up: all of it gone again  (in greathall)
 PASS  belt up: feet on the floor  (0.00)
@@ -126,16 +35,113 @@ PASS  belt up: standing where you can walk
 PASS  stairs down started
 PASS  stairs down finished  (21.7 s, 13.7 s out of sight)
 PASS  stairs down: out of sight at least 4 s
+PASS  stairs down: on level 1  (at (53.0, 0.0, 32.9), longest piece 33 ms)
+PASS  stairs down: feet on the floor  (0.00)
+PASS  stairs down: standing where you can walk
+-- elevator up
+PASS  elevator up started
+PASS  elevator up finished  (17.5 s, 6.5 s out of sight)
+PASS  elevator up: out of sight at least 4 s
+PASS  elevator up: all of it gone again  (in airhotel)
+PASS  elevator up: feet on the floor  (0.00)
+PASS  elevator up: standing where you can walk
+PASS  the town is back when the doors open  (450 of 450 MB)
+ROUND 1 done, back in the hotel: 478 MB, 20223 shapes, 5810 materials
+== round 2
+-- elevator to level 1
+PASS  elevator to level 1 started
+PASS  elevator to level 1 finished  (16.8 s, 8.0 s out of sight)
+PASS  elevator to level 1: out of sight at least 4 s
+PASS  elevator to level 1: on level 1  (at (42.0, 0.0, 38.5), longest piece 67 ms)
+PASS  elevator to level 1: feet on the floor  (0.00)
+PASS  elevator to level 1: standing where you can walk
+Bag Works: 481 MB, town shapes 358 of 654 MB
+FAIL  the town is put away down here  (, town shapes 358 of 654 MB)
+-- elevator to level 2
+PASS  elevator to level 2 started
+PASS  elevator to level 2 finished  (15.4 s, 6.6 s out of sight)
+PASS  elevator to level 2: out of sight at least 4 s
+PASS  elevator to level 2: on level 2  (at (40.0, 0.0, 53.5), longest piece 55 ms)
+PASS  elevator to level 2: feet on the floor  (0.00)
+PASS  elevator to level 2: standing where you can walk
+The Lost Machine: 474 MB
+-- elevator to level 1
+PASS  elevator to level 1 started
+PASS  elevator to level 1 finished  (17.3 s, 8.7 s out of sight)
+PASS  elevator to level 1: out of sight at least 4 s
+PASS  elevator to level 1: on level 1  (at (42.0, 0.0, 38.5), longest piece 44 ms)
+PASS  elevator to level 1: feet on the floor  (0.00)
+PASS  elevator to level 1: standing where you can walk
+-- belt up
+PASS  belt up started
+PASS  belt up finished  (24.4 s, 18.4 s out of sight)
+PASS  belt up: out of sight at least 4 s
+PASS  belt up: all of it gone again  (in greathall)
+PASS  belt up: feet on the floor  (0.00)
+PASS  belt up: standing where you can walk
+-- stairs down
+PASS  stairs down started
+PASS  stairs down finished  (21.6 s, 13.6 s out of sight)
+PASS  stairs down: out of sight at least 4 s
 PASS  stairs down: on level 1  (at (53.0, 0.0, 32.9), longest piece 32 ms)
 PASS  stairs down: feet on the floor  (0.00)
 PASS  stairs down: standing where you can walk
 -- elevator up
 PASS  elevator up started
-PASS  elevator up finished  (17.5 s, 6.4 s out of sight)
+PASS  elevator up finished  (17.5 s, 6.5 s out of sight)
 PASS  elevator up: out of sight at least 4 s
 PASS  elevator up: all of it gone again  (in airhotel)
 PASS  elevator up: feet on the floor  (0.00)
 PASS  elevator up: standing where you can walk
-ROUND 3 done, back in the hotel: 479 MB, 20224 shapes, 5810 materials
+PASS  the town is back when the doors open  (450 of 450 MB)
+ROUND 2 done, back in the hotel: 479 MB, 20223 shapes, 5810 materials
+== round 3
+-- elevator to level 1
+PASS  elevator to level 1 started
+PASS  elevator to level 1 finished  (17.3 s, 8.4 s out of sight)
+PASS  elevator to level 1: out of sight at least 4 s
+PASS  elevator to level 1: on level 1  (at (42.0, 0.0, 38.5), longest piece 32 ms)
+PASS  elevator to level 1: feet on the floor  (0.00)
+PASS  elevator to level 1: standing where you can walk
+Bag Works: 481 MB, town shapes 339 of 654 MB
+FAIL  the town is put away down here  (, town shapes 339 of 654 MB)
+-- elevator to level 2
+PASS  elevator to level 2 started
+PASS  elevator to level 2 finished  (15.5 s, 6.8 s out of sight)
+PASS  elevator to level 2: out of sight at least 4 s
+PASS  elevator to level 2: on level 2  (at (40.0, 0.0, 53.5), longest piece 55 ms)
+PASS  elevator to level 2: feet on the floor  (0.00)
+PASS  elevator to level 2: standing where you can walk
+The Lost Machine: 475 MB
+-- elevator to level 1
+PASS  elevator to level 1 started
+PASS  elevator to level 1 finished  (17.5 s, 8.9 s out of sight)
+PASS  elevator to level 1: out of sight at least 4 s
+PASS  elevator to level 1: on level 1  (at (42.0, 0.0, 38.5), longest piece 62 ms)
+PASS  elevator to level 1: feet on the floor  (0.00)
+PASS  elevator to level 1: standing where you can walk
+-- belt up
+PASS  belt up started
+PASS  belt up finished  (24.0 s, 18.4 s out of sight)
+PASS  belt up: out of sight at least 4 s
+PASS  belt up: all of it gone again  (in greathall)
+PASS  belt up: feet on the floor  (0.00)
+PASS  belt up: standing where you can walk
+-- stairs down
+PASS  stairs down started
+PASS  stairs down finished  (21.6 s, 13.6 s out of sight)
+PASS  stairs down: out of sight at least 4 s
+PASS  stairs down: on level 1  (at (53.0, 0.0, 32.9), longest piece 47 ms)
+PASS  stairs down: feet on the floor  (0.00)
+PASS  stairs down: standing where you can walk
+-- elevator up
+PASS  elevator up started
+PASS  elevator up finished  (17.5 s, 6.5 s out of sight)
+PASS  elevator up: out of sight at least 4 s
+PASS  elevator up: all of it gone again  (in airhotel)
+PASS  elevator up: feet on the floor  (0.00)
+PASS  elevator up: standing where you can walk
+PASS  the town is back when the doors open  (450 of 450 MB)
+ROUND 3 done, back in the hotel: 479 MB, 20223 shapes, 5810 materials
 PASS  three times down and back ends where it started, within 50 MB  (478 > 479 > 479 MB)
-ALL PASSED
+3 FAILED
