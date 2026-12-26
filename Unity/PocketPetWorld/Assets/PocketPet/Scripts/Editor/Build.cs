@@ -85,6 +85,7 @@ namespace PocketPet.EditorTools
             asset.cascade4Split = new Vector3(0.07f, 0.2f, 0.48f);
             asset.supportsCameraDepthTexture = true;   // water reads how deep it is
             asset.renderScale = 1f;
+            asset.upscalingFilter = UpscalingFilterSelection.FSR;   // the game picks how many dots it draws (Lighting.Sharp)
             var so = new SerializedObject(asset);
             SetIf(so, "m_SoftShadowsSupported", true);
             SetIf(so, "m_MainLightShadowmapResolution", 4096);

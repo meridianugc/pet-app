@@ -345,11 +345,14 @@ namespace PocketPet
             Sky.Tick(hour, Save.day, Lighting.Sun, room);
             WeatherTick(hour, room);
             int tier = Perf != null && !Shooting ? Perf.Tier : OnlyShots == "viewsolder" ? 1 : 0;   // that tour shows what a 6 GB iPhone draws
+            if (sharpPin > 0) Lighting.DrawAt(sharpPin); else if (Shooting) Lighting.DrawAt(1); else Lighting.Sharp(tier);
+            // A slower look only means fewer dots to draw. Grass, small things and shadows stay as they are, except on a 6 GB phone.
+            if (!PerfLog.OlderPhone && OnlyShots != "viewsolder") tier = 0; else tier = Mathf.Min(tier, 1);
             Lighting.SetReach(room ? 24 : Mathf.Clamp(70 + Rig.Cam.transform.position.y * 2.2f, 80, 190), tier);
             Reach.Apply(Rig.Cam, tier);
             var eye = Rig.Cam.transform; var grassAt = Rig.Focus;
             if (Rig.Mode == CameraRig.View.Scope) { grassAt = eye.position + Vector3.ProjectOnPlane(eye.forward, Vector3.up) * 5; grassAt.y = InPlane ? flyGround : You.transform.position.y; }
-            Meadow.Tick(grassAt, room || InPlane && eye.position.y > flyGround + 32 ? 0 : tier == 0 ? 1 : tier == 1 ? 0.5f : 0);
+            Meadow.Tick(grassAt, room || InPlane && eye.position.y > flyGround + 32 ? 0 : tier == 0 ? 1 : 0.5f);
             float lamps = 1 - Mathf.Clamp01(Mathf.InverseLerp(6.5f, 8f, hour) * Mathf.InverseLerp(19.5f, 18f, hour));
             // Anything destroyed since (a neighbor house torn down for a new lot) drops off the lists.
             for (int i = Home.Lamps.Count - 1; i >= 0; i--)
@@ -891,6 +894,7 @@ namespace PocketPet
             if (OnlyShots == "design") { yield return DesignShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "glimmer") { yield return GlimmerShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "quick") { yield return QuickShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "sharp") { yield return SharpShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "closeshade") { yield return CloseShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots.StartsWith("views")) { yield return ViewShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "homesites" || OnlyShots == "homerooms" || OnlyShots == "warehouse" || OnlyShots == "homeride" || OnlyShots == "homeabroad") { yield return HomesShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
