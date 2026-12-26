@@ -50,7 +50,7 @@ namespace PocketPet
             ("1740-pier-from-above", 13f, true, V3(-190, 60, 30), V3(0, 6, -190), 62f),
             ("1741-bay-from-pier", 13f, true, V3(-10, 9, -308), V3(-900, 40, 60), 62f),
             ("1742-city-from-pier", 13f, true, V3(6, 9, -308), V3(10, 40, 100), 74f),
-            ("1743-downtown-from-bluffs", 13f, false, V3(-1300, 2, West.C(-1300) + 60), V3(0, 20, 500), 60f),
+            ("1743-downtown-from-bluffs", 13f, false, V3(-1215, 9, West.C(-1215) + 78), V3(0, 30, 420), 60f),
             ("1744-coast-north", 13f, false, V3(-760, 1.7f, 34), V3(-1500, 20, -60), 60f),
             ("1745-palisades-from-beach", 13f, false, V3(-1150, 1.7f, West.C(-1150) - 100), V3(-1350, 34, 60), 66f),
             ("1746-mountains", 13f, true, V3(-700, 90, -500), V3(-1500, 90, 700), 62f),
@@ -63,7 +63,7 @@ namespace PocketPet
             ("1753-sundown-pier", 19.2f, false, V3(-150, 1.7f, -40), V3(0, 14, -220), 66f),
             ("1754-sundown-bluffs", 19.2f, false, V3(-420, 1.7f, 30), V3(-60, 4, -260), 66f),
             ("1755-sundown-pch", 19.2f, false, V3(-1080, 1.7f, West.C(-1080) - 5), V3(-1240, 14, West.C(-1240)), 62f),
-            ("1756-night-from-bluffs", 21.5f, false, V3(-1200, 2, West.C(-1200) + 60), V3(0, 20, 0), 60f),
+            ("1756-night-from-bluffs", 21.5f, false, V3(-1130, 2, West.C(-1130) + 62), V3(0, 20, 0), 60f),
             ("1757-night-whole-pier", 21.5f, true, V3(-190, 60, 30), V3(0, 6, -190), 62f),
         };
 
@@ -126,7 +126,7 @@ namespace PocketPet
                 note($"{(bad == 0 ? "PASS" : "FAIL")}  walk {what}: {went:0} m, {bad} blocked steps{first}, biggest step up or down {jump:0.00} m, ends at height {at.y:0.0}");
             }
             WestRush(West.W(0, 0, 0)); Walk("down the pier", 1, V3(0, 18, 57), V3(0, 0, -300)); WestRush(West.W(-300, 0, 0)); Walk("the footbridge", 1, V3(-300, 18, 50), V3(-300, 0, -60));
-            Walk("Ocean Avenue", 1, V3(-20, 18, 74), V3(-700, 0, 74)); Walk("the beach under the pier", 1, V3(-120, 0, -60), V3(80, 0, -60)); WestRush(West.W(-1300, 0, 60)); Walk("the Palisades", 1, V3(-1200, 36, West.C(-1200) + 90), V3(-1300, 0, West.C(-1300) + 84), V3(-1400, 0, West.C(-1400) + 84));
+            Walk("Ocean Avenue", 1, V3(-20, 18, 72.9f), V3(-700, 0, 72.9f)); Walk("the beach under the pier", 1, V3(-120, 0, -60), V3(80, 0, -60)); WestRush(West.W(-1300, 0, 60)); Walk("the Palisades", 1, V3(-1200, 36, West.C(-1200) + 90), V3(-1300, 0, West.C(-1300) + 84), V3(-1400, 0, West.C(-1400) + 84));
             foreach (var line in Town.ShopFloorReport()) note(line);
             foreach (var s in land.Spots) note($"{(Town.Walkable(s.at) ? "PASS" : "FAIL")}  map spot {s.name}");
             Rig.Mode = CameraRig.View.Overview;
@@ -154,7 +154,9 @@ namespace PocketPet
                 var dir = to - from; dir.y = 0; float len = dir.magnitude; dir /= Mathf.Max(len, 0.01f); float along = Mathf.Clamp(Vector3.Dot(p - from, dir), 0, len);
                 float ahead = 9 + Mathf.Abs(MyCar.Speed) * 0.45f; int j = k; var aim = to; float left = ahead - (len - along); while (left > 0 && j + 1 < line.Count) { var seg = line[j + 1] - line[j]; seg.y = 0; if (left < seg.magnitude) { aim = line[j] + off + seg.normalized * left; break; } left -= seg.magnitude; aim = line[++j] + off; }
                 if (left <= 0) aim = from + dir * Mathf.Min(along + ahead, len); aim.y = p.y;
-                Dash.ShotSteer = GarageTour.Steer(p, MyCar.transform.eulerAngles.y, aim); float max = Mathf.Abs(Dash.ShotSteer) > 0.5f ? 11 : top; Dash.ShotGas = MyCar.Speed < max ? 1 : 0; Dash.ShotBrake = MyCar.Speed > max + 2; MyCar.Fuel = 100; Save.wanted = 0;
+                Dash.ShotSteer = GarageTour.Steer(p, MyCar.transform.eulerAngles.y, aim); float max = Mathf.Abs(Dash.ShotSteer) > 0.5f ? 11 : top;
+                // Behind someone slower: follow them.
+                foreach (var o in Car.All) { if (o == MyCar || o == null || !o.isActiveAndEnabled) continue; var rel = MyCar.transform.InverseTransformPoint(o.transform.position); if (rel.z > 0 && rel.z < 26 && Mathf.Abs(rel.x) < 2 && Mathf.Abs(rel.y) < 3) max = Mathf.Min(max, Mathf.Max(0, rel.z - 8) * 0.9f); } Dash.ShotGas = MyCar.Speed < max ? 1 : 0; Dash.ShotBrake = MyCar.Speed > max + 2; MyCar.Fuel = 100; Save.wanted = 0;
                 if (flat.magnitude < best - 1.5f) { best = flat.magnitude; still = 0; } else still += dt;
                 if (still > 3) { r.Hops++; still = 0; best = 1e9f; var s0 = West.S(p.x - off.x, p.z - off.z); note($"  stuck at shore {s0.x:0},{s0.y:0} height {p.y:0.0}: moved on"); int f = Mathf.Min(k + 4, line.Count - 1); MyCar.Stop(); var d2 = line[f] - line[f - 1]; d2.y = 0; MyCar.transform.SetPositionAndRotation(line[f] + off + Vector3.up * 0.05f, Quaternion.LookRotation(d2)); k = f; Rig.Snap(); was = MyCar.transform.position; camWas = Rig.Cam.transform.position; }
                 Rig.Cam.cullingMask = r.Frames % 30 == 0 ? mask : 0;
@@ -178,7 +180,7 @@ namespace PocketPet
             foreach (var p in WestDive.Line) if (WestDive.In(p) < 0) mid.Add(p + WestDive.By);
             foreach (var p in West.Pch.P) { if (p.x < toX) break; mid.Add(West.W(p)); }
             var line = new List<Vector3>();
-            for (int i = 0; i < mid.Count; i++) { var d = mid[Mathf.Min(i + 1, mid.Count - 1)] - mid[Mathf.Max(i - 1, 0)]; d.y = 0; line.Add(mid[i] + Vector3.Cross(Vector3.up, d.normalized) * (home ? -5.6f : 5.6f)); }
+            for (int i = 0; i < mid.Count; i++) { var d = mid[Mathf.Min(i + 1, mid.Count - 1)] - mid[Mathf.Max(i - 1, 0)]; d.y = 0; line.Add(mid[i] + Vector3.Cross(Vector3.up, d.normalized) * (home ? -8.1f : 8.1f)); }
             if (home) line.Reverse(); return line;
         }
 
@@ -190,6 +192,7 @@ namespace PocketPet
             MyCar.transform.SetPositionAndRotation(WestLane(-1780, true)[0] + Vector3.up * 0.05f, Quaternion.LookRotation(Flat(WestLane(-1780, true)[3] - WestLane(-1780, true)[0]))); Rig.Snap(); yield return null;
             r = new WestRun(); yield return WestFollow(WestLane(-1780, true), 38, r, snap, new List<(float, string)> { (700, "1770-heading-back"), (1750, "1771-pier-ahead"), (2200, "1772-into-the-tunnel"), (2700, "1773-home-again") }, note); Sum("home, fast", r);
             for (int i = 0; i < 90; i++) yield return null; note($"back at Pinecrest: {(Abroad.Here == null ? "PASS home" : "FAIL still over there")}, {HeldMB()} MB");
+            var slow = new List<string>(); foreach (var kv in WestSlow) slow.Add($"{kv.Value,6:0.0} ms  {kv.Key}"); slow.Sort(); slow.Reverse(); note("longest single steps:"); foreach (var l in slow) note("  " + l);
             void Sum(string what, WestRun q) => note($"{(q.Hops == 0 && q.Late == 0 && q.Jolt < 0.6f ? "PASS" : "FAIL")}  {what}: {q.Moved:0} m in {q.Clock:0} s, stuck {q.Hops}, biggest jolt {q.Jolt:0.00} m at {q.JoltAt}, camera {q.CamJolt:0.00} m, biggest drop in a frame {q.Drop:0.00} m, late pieces {q.Late} {q.LateAt}");
         }
 
@@ -201,11 +204,11 @@ namespace PocketPet
             for (int trip = 1; trip <= 8; trip++)
             {
                 for (int i = 0; i < 4; i++) yield return null;
-                MyCar.Stop(); MyCar.transform.position = new Vector3(WestDive.Mouth.x - WestDive.Out - 3, West.TubeY(WestDive.Out + 3), WestDive.Mouth.z + 5.6f); for (int i = 0; i < 20 && Abroad.Here == null; i++) yield return null;
+                MyCar.Stop(); MyCar.transform.position = new Vector3(WestDive.Mouth.x - WestDive.Out - 3, West.TubeY(WestDive.Out + 3), WestDive.Mouth.z + 8.1f); for (int i = 0; i < 20 && Abroad.Here == null; i++) yield return null;
                 if (Abroad.Here == null) { note("FAIL  never got over there"); yield break; }
                 foreach (float x in new[] { 120f, -100, -500, -900, -1300, -1700 })
                 {
-                    MyCar.Stop(); MyCar.transform.position = West.W(x, 0.05f, West.C(x) + 5.6f); Rig.Snap(); yield return null; WestRush(MePos); for (int i = 0; i < 25; i++) yield return null; most = Math.Max(most, HeldMB());
+                    MyCar.Stop(); MyCar.transform.position = West.W(x, 0.05f, West.C(x) + 8.1f); Rig.Snap(); yield return null; WestRush(MePos); for (int i = 0; i < 25; i++) yield return null; most = Math.Max(most, HeldMB());
                     if (trip == 1 || trip == 8) note($"  trip {trip} at {x:0}: {HeldMB()} MB, {WestUp} pieces up");
                 }
                 MyCar.Stop(); MyCar.transform.position = West.W(West.TubeX, West.TubeY(WestDive.Back - 4), West.TubeEnd - WestDive.Back + 4); for (int i = 0; i < 20 && Abroad.Here != null; i++) yield return null;

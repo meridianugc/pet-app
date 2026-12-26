@@ -10,6 +10,8 @@ namespace PocketPet
     {
         const float WestNear = 620, WestDrop = 900;
         readonly Stack<IEnumerator> westSteps = new Stack<IEnumerator>(); readonly System.Diagnostics.Stopwatch westClock = new System.Diagnostics.Stopwatch();
+        /// The longest single step of each kind of piece, in ms (test tours).
+        static readonly Dictionary<string, float> WestSlow = new Dictionary<string, float>();
         bool westWhole; public static float WestWorst; public int WestUp { get; private set; }
 
         /// Lays out the land (instant), then makes the ground and the far city, a little at a time.
@@ -19,7 +21,7 @@ namespace PocketPet
             land.Root.gameObject.SetActive(Abroad.Here == land); land.Built = true; westWhole = false;
             West.Plan(land); land.Arrive = West.W(14, West.TownY, 57); land.ArriveYaw = 270; Town.PlanWest();
             void Spot(string n, float x, float y, float z, float yaw) => land.Spots.Add((n, West.W(x, y, z), yaw));
-            Spot("Santa Monica Pier", 0, West.PierY, -60, 270); Spot("Pacific Wheel", 14, West.PierY, -200, 90); Spot("Palisades Park", -350, West.TownY, 50, 270); Spot("Pacific Palisades", -1300, West.BluffY, West.C(-1300) + 78, 270); Spot("Will Rogers Beach", -1100, 0, West.C(-1100) - 60, 270);
+            Spot("Santa Monica Pier", 0, West.PierY, -60, 270); Spot("Pacific Wheel", 7, West.PierY, -200, 90); Spot("Palisades Park", -350, West.TownY, 50, 270); Spot("Pacific Palisades", -1300, West.BluffY, West.C(-1300) + 78, 270); Spot("Will Rogers Beach", -1100, 0, West.C(-1100) - 60, 270);
             yield return Town.WestGround(land.Root); westWhole = true;
         }
 
@@ -34,7 +36,7 @@ namespace PocketPet
         {
             var land = Abroad.Coast; bool there = Abroad.Here == land; float gap = there ? 0 : Abroad.Here != null || Inside ? 1e6f : (Flat(me) - Flat(WestDive.Mouth)).magnitude;
             if (!there && gap > WestDrop) { if (land.Built) { westSteps.Clear(); Abroad.Unload(land); } return false; }
-            if (!land.Built) { if (gap > WestNear) return false; westSteps.Clear(); westSteps.Push(BuildWest(land)); }
+            if (!land.Built) { if (gap > WestNear) return false; westSteps.Clear(); westWhole = false; westSteps.Push(BuildWest(land)); }
             bool moved = false;
             if (!there && gap < 260 && WestDive.InTube(me.x, me.z, out _) && WestDive.In(me) > WestDive.Out && me.y < 2) { while (!westWhole && Advance(westSteps)) { } CrossOver(land, WestDive.By); moved = there = true; me += WestDive.By; }
             else if (there && West.TubeEnd - (me.x - West.O.x) < WestDive.Back && Abroad.TunnelAt(me) != null) { CrossOver(null, -WestDive.By); return true; }
@@ -60,7 +62,11 @@ namespace PocketPet
             }
             WestUp = up; if (gone != null) Town.ParcelDown(gone);
             if (next == null) return; if (best < 60) budget *= 1.7f;
-            while (next != null && westClock.Elapsed.TotalMilliseconds < budget) if (Town.ParcelStep(next)) { Settle(next); next = null; }
+            while (next != null && westClock.Elapsed.TotalMilliseconds < budget)
+            {
+                double was = westClock.Elapsed.TotalMilliseconds; string name = next.Name; if (Town.ParcelStep(next)) { Settle(next); next = null; }
+                float took = (float)(westClock.Elapsed.TotalMilliseconds - was); name = System.Text.RegularExpressions.Regex.Replace(name, "[0-9]+", "").Trim(); if (Shooting && (!WestSlow.TryGetValue(name, out float worst) || took > worst)) WestSlow[name] = took;
+            }
         }
 
         void Settle(Town.Parcel p) { var land = Abroad.Coast; p.Root.SetParent(land.Root, true); Town.FileParcel(p, land); }

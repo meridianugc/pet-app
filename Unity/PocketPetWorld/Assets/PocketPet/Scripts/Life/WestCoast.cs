@@ -259,13 +259,30 @@ namespace PocketPet
             parcel.Hold = null; hold.localPosition = shift; for (int s = s0; s < Solids.Count; s++) { var r = Solids[s]; r.x += shift.x; r.y += shift.z; Solids[s] = r; } fronts.Area = new Rect(fronts.Area.x + shift.x, fronts.Area.y + shift.z, fronts.Area.width, fronts.Area.height);
         }
 
+        static readonly List<Mesh[]> scrub = new List<Mesh[]>();
+
+        /// A band of low plants, six metres along the hill and not much deeper than one bush.
+        static List<Trees.Spot> ScrubSpots(int g)
+        {
+            var rng = new System.Random(g * 17 + 5); float R(float a, float b) => a + (float)rng.NextDouble() * (b - a); var l = new List<Trees.Spot>();
+            for (int n = 0; n < 5; n++) l.Add(new Trees.Spot { Kind = n == g ? Trees.Kind.Bloom : n % 3 == 2 ? Trees.Kind.Meadow : Trees.Kind.Shrub, Which = n + g, At = V(-2.6f + n * 1.3f + R(-0.3f, 0.3f), 0, R(-0.35f, 0.35f)), Yaw = R(0, 360), Size = R(0.6f, 1.25f) });
+            return l;
+        }
+
         IEnumerator WestBluffSteps(int i)
         {
-            float x1 = -100 * i, x0 = x1 - 100; var k = new Kit { Chart = true }; var rng = new System.Random(i * 31 + 900); Material[] green = { Pt("#6D7F45", 0.1f), Pt("#7F8C52", 0.1f), Pt("#586B3A", 0.1f), Pt("#8C8A54", 0.1f) }; var ice = Pt("#6E9A4A", 0.2f);
-            for (int n = 0; n < 230; n++)
+            float x1 = -100 * i, x0 = x1 - 100; var k = new Kit { Chart = true }; var rng = new System.Random(i * 31 + 900);
+            if (Trees.Material != null)
             {
-                float x = x0 + (float)rng.NextDouble() * 100, d = 16.6f + (float)rng.NextDouble() * 34, z = West.C(x) + d; if (x > 110 || West.RoadAt(x, z, 3.4f) != null || Mathf.Abs(x + 300) < 3) continue; float y = West.Ground(x, z), slope = Mathf.Abs(West.Ground(x, z + 1) - y); if (y > West.Top(x) - 0.4f || slope > 1.7f) continue; float s = 0.5f + (float)rng.NextDouble() * 0.9f;
-                k.Dome(n % 5 == 0 ? ice : green[n % 4], V(x, y - 0.25f, z), s * 1.2f, s, 7, 3); k.Dome(green[(n + 1) % 4], V(x + s * 0.8f, y - 0.2f, z + 0.3f), s * 0.75f, s * 0.7f, 6, 2); if (n % 60 == 59) yield return null;
+                // Coyote brush and sage in bands along the slope: each stand follows the hill, so nothing hangs in the air.
+                while (scrub.Count < 4) { scrub.Add(Trees.Clump("Scrub " + scrub.Count, ScrubSpots(scrub.Count))); yield return null; }
+                for (int n = 0; n < 34; n++)
+                {
+                    float x = x0 + (float)rng.NextDouble() * 100, d = 17.4f + (float)rng.NextDouble() * 32, z = West.C(x) + d; if (x > 108 || West.RoadAt(x, z, 5.5f) != null || Mathf.Abs(x + 300) < 5) continue;
+                    float y = West.Ground(x, z), e0 = West.Ground(x - 2, z), e1 = West.Ground(x + 2, z), slope = Mathf.Abs(West.Ground(x, z + 1) - y); if (y > West.Top(x) - 0.4f || slope > 1.7f || Mathf.Abs(e0 - e1) > 1.8f) continue;
+                    var go = Trees.Stand(root, scrub[n % 4], V(x, Mathf.Min(y, (e0 + e1) / 2) - 0.12f, z), 0, 0.75f + (float)rng.NextDouble() * 0.5f, "Scrub", 0.3f, 0.1f); go.transform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(e1 - e0, 4) * Mathf.Rad2Deg);
+                    if (n % 8 == 7) yield return null;
+                }
             }
             // Fallen rock along the foot, held back by the highway's low concrete wall.
             var wall = Sf("concrete", "#C4BEB0");

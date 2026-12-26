@@ -341,7 +341,7 @@ namespace PocketPet
         static Vector3 AboveMountain(Vector3 p)
         {
             if (Basement.Here != null) return p;        // down there the hillside is overhead
-            if (p.z < -5000) { float g = Abroad.H(p.x, p.z) + 1.2f; if (p.y < g) p.y = g; return p; }
+            if (p.z < -5000) { if (Abroad.TunnelAt(p, 2) != null) return p; float g = Abroad.H(p.x, p.z) + 1.2f; if (p.y < g) p.y = g; return p; }
             if (p.x >= Mtn.East || !Mtn.In(p.x, p.z) || Mtn.InTube(p)) return p;
             float floor = Mtn.Grid(p.x, p.z) + 1.2f;
             if (p.y < floor) p.y = floor;

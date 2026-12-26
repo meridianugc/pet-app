@@ -60,10 +60,10 @@ namespace PocketPet
             {
                 s.Root = new GameObject(s.Name).transform; s.Root.gameObject.SetActive(false);
                 s.Solids.Clear(); s.Parking.Clear(); s.Roofs.Clear(); s.Map.Clear(); s.Pins.Clear(); s.Fronts.Clear(); s.Swaps.Clear(); s.Ticks.Clear();
-                s.Steps = InTurn(s.Make(this));
             }
             var was = Into(s); bool more;
-            try { more = s.Steps.MoveNext(); } finally { Back(was); }
+            // Made with the parcel already in place, so what it asks for as its parent is the parcel, not the town.
+            try { s.Steps ??= InTurn(s.Make(this)); more = s.Steps.MoveNext(); } finally { Back(was); }
             if (more) return false;
             s.Steps = null; Reach.Sort(s.Root, false);
             s.Root.SetPositionAndRotation(s.At, s.Turn);
