@@ -713,11 +713,13 @@ namespace PocketPet
             Beaten(f);
         }
 
+        void FirstOne() { if (Save.First("first-kill")) GunHold.Shakes = 1; }
+
         /// Out of the fight, one way or the other: what it does to your heat and the police.
         void Beaten(Foe f)
         {
             if (f.Counted) return;
-            f.Counted = true; DropBlade(f);
+            f.Counted = true; DropBlade(f); FirstOne();
             fightAt = f.Pos; fightDone = Time.time;
             if (lockFoe == f) lockFoe = null;
             if (f.Team == 1) { Save.wanted = Mathf.Min(5, Save.wanted + 1); Toast("Officer down! Wanted level " + Save.wanted + ".", true); }
