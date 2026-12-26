@@ -1,2 +1,5 @@
-bikes
-bikeshop
+living
+living2
+living3
+living4
+streetcost
