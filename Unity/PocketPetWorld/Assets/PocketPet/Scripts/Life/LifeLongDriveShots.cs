@@ -82,7 +82,7 @@ namespace PocketPet
             yield return new WaitForSecondsRealtime(4f);
             EnterCar(); Hud.CloseModal();
             var first = Census(out var line0, out long total0);
-            Note($"at home: ALL {HeldMB()} MB, script space {MB(Profiler.GetMonoHeapSizeLong())} MB, game {MB(Profiler.GetTotalAllocatedMemoryLong())} MB, set aside {MB(Profiler.GetTotalReservedMemoryLong())} MB, listed {MB(total0)} MB{line0}");
+            Note($"at home: ALL {HeldMB()} MB, script space {MB(Profiler.GetMonoHeapSizeLong())} MB, game {MB(Profiler.GetTotalAllocatedMemoryLong())} MB, set aside {MB(Profiler.GetTotalReservedMemoryLong())} MB, listed {MB(total0)} MB{line0}"); Note(Inventory.Take());
 
             var stops = new List<(string name, Vector3 at)>
             {
@@ -145,7 +145,7 @@ namespace PocketPet
                     More($"  arrived, {hops} hops, {MB(legEnd - legTotal)} MB more than when we set off", legWas, legNow);
                 }
                 var now = Census(out var lapLine, out long lapTotal);
-                Note($"lap {lap} done: ALL {HeldMB()} MB, game {MB(Profiler.GetTotalAllocatedMemoryLong())} MB, listed {MB(lapTotal)} MB{lapLine}");
+                Note($"lap {lap} done: ALL {HeldMB()} MB, game {MB(Profiler.GetTotalAllocatedMemoryLong())} MB, listed {MB(lapTotal)} MB{lapLine}"); Note(Inventory.Take());
                 More("more than at the start of the lap:", lapWas, now); lapWas = now;
             }
             Time.captureDeltaTime = 0;

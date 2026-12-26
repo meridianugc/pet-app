@@ -60,6 +60,8 @@ jobs:
           targetPlatform: iOS
           buildName: PocketPet
           buildMethod: PocketPet.EditorTools.Build.iOS
+          # The version is set in the build itself. Working one out here fetched the whole history of the repository: 20 minutes.
+          versioning: None
           allowDirtyBuild: true
           customImage: unityci/editor:ubuntu-6000.3.30f1-ios-4
           customParameters: ${{ env.TARGET == 'simulator' && '-simulator' || '-device' }} -buildNumber ${{ github.run_number }}
