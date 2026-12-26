@@ -108,7 +108,7 @@ namespace PocketPet
             if (OnTug) return;
             w.PlayerTug.Mount(You); if (!OnTug) return;
             Rig.FollowTarget = You.transform; Rig.Yaw = You.transform.eulerAngles.y;
-            if (CameraRig.ThirdPerson || CameraRig.FirstPerson) { tugShoulder = Rig.ShoulderDistance; tugPitch = Rig.ShoulderPitch; Rig.ShoulderDistance = CameraRig.FirstPerson ? 5 : 5.7f; Rig.ShoulderPitch = CameraRig.FirstPerson ? 6 : 28; }
+            if (CameraRig.ThirdPerson || CameraRig.FirstPerson) { tugShoulder = Rig.ShoulderDistance; tugPitch = Rig.ShoulderPitch; Rig.ShoulderDistance = CameraRig.FirstPerson ? 5 : 5.7f; Rig.ShoulderPitch = CameraRig.FirstPerson ? 6 : 24; }
             tugRun = RunsLeft > 0 ? new TugRun() : null; MarkDock(w);
             if (Save.First("undertug")) Toast("Push the stick to drive. Stop on the green ring at each gate. Tap the bike picture to hop off.");
             else Toast(tugRun != null ? "First stop: " + Workplace.Docks[0].name + "." : "No runs left today, but the tug's yours.");
