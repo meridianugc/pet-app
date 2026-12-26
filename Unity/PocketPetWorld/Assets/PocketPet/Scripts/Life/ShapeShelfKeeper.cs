@@ -7,6 +7,7 @@ namespace PocketPet
     public class ShapeShelfKeeper : MonoBehaviour
     {
         public CameraRig Rig;
+        public Life Game;
 
         void LateUpdate()
         {
@@ -14,6 +15,7 @@ namespace PocketPet
             // Rooms stand far north of the map. The street outside the door stays loaded while you're in one.
             float z = Rig.Cam.transform.position.z;
             PerfLog.At("ShapeShelf");
+            ShapeShelf.Away = Game != null && Game.Underground;
             ShapeShelf.Tick(Rig.Cam, z > 2400);
             PerfLog.At("");
         }
