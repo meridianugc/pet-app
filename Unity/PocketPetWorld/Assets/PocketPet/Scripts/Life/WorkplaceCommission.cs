@@ -101,7 +101,7 @@ namespace PocketPet
 
         // ---------- The round table ----------
 
-        static readonly string[] MemberModels = { "Casual_Male", "Casual_Female", "Casual2_Male", "Casual2_Female", "Casual3_Male", "Casual3_Female", "Casual_Bald", "Casual2_Female" };
+        static readonly string[] MemberModels = { "Casual_Male", "Casual3_Female", "Casual2_Male", "Casual2_Female", "Casual3_Male", "Casual3_Female", "Casual_Bald", "Casual2_Female" };
         public const int RobeColor = 108;
 
         /// Where seat i of nine is, and the way it faces.
