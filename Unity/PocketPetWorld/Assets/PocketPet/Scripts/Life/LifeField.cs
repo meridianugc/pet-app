@@ -61,7 +61,7 @@ namespace PocketPet
         void FieldTick()
         {
             if (Town == null) return;
-            PlaneHomeTick();
+            PlaneHomeTick(); FieldLifeTick();
             if (OwnField && Save.fieldTier < 1) Save.fieldTier = 1;
             if (fieldBuilt != FieldTier && !fieldFlying) ApplyField();
             // Arrivals and departures while you're around.
@@ -103,10 +103,11 @@ namespace PocketPet
             fieldBuilt = t;
             Workplace.FieldTier = Mathf.Max(1, t);
             if (fieldTraffic != null) { StopCoroutine(fieldTraffic); fieldTraffic = null; }
-            if (fieldMover != null) Destroy(fieldMover);
+            DropMover();
             fieldGateFull = false;
             if (fieldRoot != null) { foreach (var f in fieldRoot.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null && f.sharedMesh.name == Kit.KitMesh) Destroy(f.sharedMesh); Destroy(fieldRoot); }
             if (fieldPlaneThing != null) Destroy(fieldPlaneThing.gameObject);
+            ClearFieldLife();
             foreach (var r in fieldSolids) { Town.Solids.Remove(r); while (Car.Solids.Remove(r)) { } }
             fieldSolids.Clear(); fieldTops.Clear(); planeSolid = null;
             fieldRoot = new GameObject(FieldTiers[t].name).transform.gameObject;
@@ -192,7 +193,7 @@ namespace PocketPet
             float ta = t >= 3 ? 676 : 690, tb = t >= 3 ? 2150 : 1790;
             Run(Look.Asphalt(), tx - th, ta, tx + th, tb, 0.011f);
             for (float z = ta; z < tb; z += 100) { float l = Mathf.Min(100, tb - z); K(z).Box(yellow, V3(tx, 0.02f, z + l / 2), V3(0.3f, 0.012f, l)); }
-            foreach (var z in t >= 3 ? new[] { 690f, 900f, 1110f, 1330f, 1556f, 1790f, 1980f, 2140f } : new[] { 700f, 920f, 1142f, 1360f, 1580f, 1782f })
+            foreach (var z in t >= 3 ? FieldLinks : new[] { 700f, 920f, 1142f, 1360f, 1580f, 1782f })
             {
                 var k = K(z);
                 k.Ground(Look.Asphalt(), Rect.MinMaxRect(tx, z - th, x - h, z + th), 0.0115f);
@@ -249,7 +250,7 @@ namespace PocketPet
             // The front (east) side: the door panels stacked at both ends, a beam across the top.
             foreach (int e in new[] { -1, 1 }) k.Box(trim, V3(x1 - 0.2f, h / 2 - 0.4f, cz + e * (d / 2 - 2.2f)), V3(0.35f, h - 0.8f, 4.0f));
             k.Box(trim, V3(x1 - 0.2f, h - 0.4f, cz), V3(0.4f, 0.8f, d));
-            k.Gable(PocketPet.Surf.Get("corrugated", rusty ? "#7A5A3A" : "#AEB4BA", 1), wall, V3((x0 + x1) / 2, h, cz), w + 0.6f, d + 0.6f, 2.0f, 90, 0.4f);
+            k.Gable(PocketPet.Surf.Get("corrugated", rusty ? "#7A5A3A" : "#AEB4BA", 1), wall, V3((x0 + x1) / 2, h, cz), w + 0.6f, d + 0.6f, 2.0f, 0, 0.4f);
             k.Ground(Look.Concrete(0.4f), Rect.MinMaxRect(x0, z0, x1, z1), 0.02f);
             if (label != null) Town.Sign(V3(x1 + 0.05f, h + 0.6f, cz), 90, label, labelColor, Mathf.Min(d - 4, 14), 1.0f, root);
             FieldHangarInside(k, root, x0, z0, x1, z1, h, rusty);
@@ -318,21 +319,6 @@ namespace PocketPet
             FieldSolid(new Rect(at.x - 1.8f, at.z - 1.8f, 3.6f, 3.6f)); Top(at.x - 1.8f, at.z - 1.8f, at.x + 1.8f, at.z + 1.8f, 0, 4.4f);
         }
 
-        void FieldTower(Kit k, Transform root, Vector3 at, float height, float cab, string color)
-        {
-            var conc = PocketPet.Surf.Get("concrete", "#D9D6CF", 1); var glass = Shapes.Mat(new Color(0.42f, 0.62f, 0.72f, 0.75f), 0.95f); var dark = FM("#2E3640", 0.5f);
-            k.Cyl(conc, at, cab * 0.42f, height, 16);
-            k.Cyl(dark, at + V3(0, height, 0), cab * 1.05f, 0.5f, 16);
-            k.Cyl(glass, at + V3(0, height + 0.5f, 0), cab, 3.2f, 16, false, 0.5f, cab * 1.12f);
-            k.Cyl(dark, at + V3(0, height + 3.7f, 0), cab * 1.2f, 0.5f, 16);
-            k.Cyl(FM(color, 0.4f), at + V3(0, height + 4.2f, 0), cab * 0.7f, 0.9f, 16);
-            k.Cyl(FM("#C9CED3", 0.7f), at + V3(0, height + 5.1f, 0), 0.08f, 4.0f, 6);
-            k.Dome(FG("#FF3B30"), at + V3(0, height + 9.2f, 0), 0.4f, 0.4f, 8, 3);
-            k.Box(FM("#1E2A3A", 0.3f), at + V3(cab * 0.43f, 1.2f, 0), V3(0.1f, 2.4f, 1.4f), 90);
-            FieldSolid(new Rect(at.x - cab * 0.45f, at.z - cab * 0.45f, cab * 0.9f, cab * 0.9f));
-            Top(at.x - cab * 0.45f, at.z - cab * 0.45f, at.x + cab * 0.45f, at.z + cab * 0.45f, 0, height); Top(at.x - cab, at.z - cab, at.x + cab, at.z + cab, height, height + 5.5f);
-        }
-
         void FieldStrip(Kit k, Transform root, int t)
         {
             bool old = t == 0;
@@ -360,9 +346,11 @@ namespace PocketPet
                 var wreck = FieldSkylark(root, V3(1660, 0, 716), 74, "#B8B2A4", "#8A5A3A", false);
                 wreck.localRotation = Quaternion.Euler(0, 74, 4);
                 foreach (var r in wreck.GetComponentsInChildren<Renderer>()) if (r.name == "Prop") r.transform.localRotation = Quaternion.Euler(0, 0, 63);
-                FieldSolid(new Rect(1655, 711, 10, 10));
+                // Only what you see of it: these have to go when the airstrip is yours, so they can't come out of TownOutlines.
+                foreach (var (wa, wb, wc, wd) in new[] { (1655f, 714.5f, 1655.5f, 717f), (1655.5f, 713f, 1656.5f, 717f), (1656.5f, 713f, 1657f, 716f), (1657f, 715f, 1658f, 716f), (1658f, 714.5f, 1660f, 721f), (1660f, 714.5f, 1660.5f, 719.5f), (1660.5f, 713.5f, 1661.5f, 717.5f), (1661.5f, 715.5f, 1663.5f, 718f) }) FieldSolid(Rect.MinMaxRect(wa, wb, wc, wd));
             }
-            // Tie-down rings and a little picnic table where the pilots wait.
+            FieldStripBits(k, root, old);
+            // Tie-down rings on the grass.
             if (!old) for (int i = 0; i < 4; i++) k.Ring(FM("#E8B931"), V3(1690, 0.02f, 690 + i * 12), 1.6f, 0.03f, 16);
         }
 
@@ -391,78 +379,18 @@ namespace PocketPet
             FieldTwin(root, V3(1622, 0, 748), 180, false);
             FieldSolid(new Rect(1613, 740, 18, 16));
             Top(1613, 740, 1631, 756, 0, 5);
+            FieldRegionalBits(root);
             // Three hangars down the west side, your Skylark out front of the first.
             for (int i = 0; i < 3; i++) FieldHangar(k, root, 1590, 806 + i * 33, 1638, 836 + i * 33, false, "HANGAR " + (i + 1), "#1F4E8C");
             k.Ground(Look.Concrete(0.35f), Rect.MinMaxRect(1638, 804, 1693, 905), 0.013f);
             fieldPark = V3(1662, 0, 822); fieldParkYaw = 90;
             // A second private plane in hangar 2's door.
             FieldSkylark(root, V3(1630, 0, 854), 90, "#F2E6C8", "#B3261E", false);
-            FieldTower(k, root, V3(1610, 0, 932), 13, 3.6f, "#1F4E8C");
+            FieldDish(FieldYard(root).Tower(V3(1610, 0, 932), 13, 3.6f, "#1F4E8C", "TOWER"));
             FieldTank(k, root, V3(1662, 0, 930), "JET A", "#1F4E8C");
             FieldTank(k, root, V3(1670, 0, 930), "AVGAS", "#2D6CDF");
             // Parking out front.
             for (int i = 0; i < 8; i++) k.Box(FM("#F2F2EC"), V3(1602 + i * 3, 0.02f, 662), V3(0.14f, 0.012f, 5));
-        }
-
-        void FieldInternational(Kit k, Transform root)
-        {
-            var glass = Shapes.Mat(new Color(0.45f, 0.64f, 0.76f, 0.82f), 0.95f); var frame = FM("#2E3640", 0.5f); var white = PocketPet.Surf.Get("stucco", "#F4F5F6", 1); var navy = FM("#12315E", 0.4f); var steel = FM("#C9CED3", 0.7f);
-            // The landside hall: two storeys of glass under a wing roof, a canopy along the drop-off.
-            float x0 = 1586, x1 = 1692, z0 = Town.FieldDoor.z, z1 = z0 + 40;
-            k.Box(white, V3((x0 + x1) / 2, 6.5f, (z0 + z1) / 2), V3(x1 - x0, 13, z1 - z0 - 0.4f));
-            k.Box(glass, V3((x0 + x1) / 2, 6.0f, z0 - 0.05f), V3(x1 - x0 - 6, 10.6f, 0.05f));
-            for (float x = x0 + 3; x <= x1 - 3; x += 4) k.Box(frame, V3(x, 6.0f, z0 - 0.1f), V3(0.16f, 10.6f, 0.16f));
-            k.Box(frame, V3((x0 + x1) / 2, 6.2f, z0 - 0.1f), V3(x1 - x0 - 6, 0.24f, 0.2f));
-            // The wing roof sweeps out over the front.
-            k.Box(navy, V3((x0 + x1) / 2, 13.4f, (z0 + z1) / 2 - 3), V3(x1 - x0 + 6, 0.7f, z1 - z0 + 8));
-            k.Box(FG("#F4F8FF"), V3((x0 + x1) / 2, 13.02f, z0 - 4.5f), V3(x1 - x0, 0.02f, 6.5f));
-            for (int i = 0; i < 6; i++) { float x = x0 + 8 + i * 18; k.Cyl(steel, V3(x, 0, z0 - 6.6f), 0.3f, 13.2f, 12); FieldSolid(new Rect(x - 0.4f, z0 - 7.0f, 0.8f, 0.8f)); }
-            k.Box(FM("#DADDE0", 0.4f), V3(1640, 4.4f, z0 - 4), V3(60, 0.35f, 8));
-            Town.Sign(V3(1640, 15.6f, z0 - 7.1f), 180, "EASTGATE INTERNATIONAL", "#12315E", 34, 2.2f, root);
-            Town.Sign(V3(1640, 5.2f, z0 - 8.1f), 180, "DEPARTURES  ·  ARRIVALS  ·  CARGO", "#12315E", 14, 0.7f, root);
-            SolidBox(x0, z0, x1, z1);
-            Top(x0, z0 - 7, x1, z1, 0, 14);
-            // The pier of seven gates, up the west side, and the jets at them.
-            float px0 = 1584, px1 = 1606, pz1 = 1006;
-            k.Box(white, V3((px0 + px1) / 2, 4.5f, (z1 + pz1) / 2), V3(px1 - px0, 9, pz1 - z1));
-            k.Box(glass, V3(px1 + 0.05f, 4.6f, (z1 + pz1) / 2), V3(0.05f, 5.6f, pz1 - z1 - 4));
-            k.Box(navy, V3((px0 + px1) / 2, 9.3f, (z1 + pz1) / 2), V3(px1 - px0 + 1, 0.6f, pz1 - z1 + 1));
-            SolidBox(px0, z1, px1, pz1);
-            Top(px0, z1, px1, pz1, 0, 10);
-            Jet.Livery[] paints = { EastgateAir, Jet.MapleAir, Jet.Nordvind, EastgateAir, Jet.Skyline, Jet.AureliaAir, EastgateAir };
-            k.Ground(Look.Concrete(0.35f), Rect.MinMaxRect(px1, z1, 1684, 1012), 0.013f);
-            for (int i = 0; i < 7; i++)
-            {
-                float gz = 740 + i * 40;
-                // Jet bridge out to the nose door, the gate number, and the stand lines.
-                k.Box(steel, V3(px1 + 4.2f, 4.4f, gz - 4.2f), V3(8.4f, 2.6f, 2.6f));
-                k.Box(frame, V3(px1 + 8.8f, 4.4f, gz - 4.2f), V3(1.2f, 2.8f, 2.8f));
-                k.Cyl(frame, V3(px1 + 7.6f, 0, gz - 4.2f), 0.35f, 3.1f, 8);
-                Town.Sign(V3(px1 + 0.1f, 7.6f, gz), 90, "GATE " + (i + 1), "#12315E", 3.2f, 0.8f, root);
-                k.Box(FM("#E8B931"), V3(1640, 0.025f, gz), V3(56, 0.012f, 0.3f));
-                k.Box(FM("#E8B931"), V3(px1 + 6, 0.025f, gz), V3(0.3f, 0.012f, 12));
-                if (i == 3) continue;   // gate 4 waits for the next arrival
-                Town.FarJet(k, V3(1630.3f, 0, gz), 270, paints[i]);
-            }
-            FieldSolid(new Rect(1612, 718, 40, 286));
-            Top(1612, 718, 1650, 1004, 0, 9);
-            // The tower, the cargo hub with a freighter, a GA corner with your Skylark.
-            FieldTower(k, root, V3(1600, 0, 1046), 30, 5.4f, "#12315E");
-            float cx0 = 1586, cx1 = 1650, cz0 = 1074, cz1 = 1150;
-            k.Box(PocketPet.Surf.Get("corrugated", "#C9CED3", 1), V3((cx0 + cx1) / 2, 5.5f, (cz0 + cz1) / 2), V3(cx1 - cx0, 11, cz1 - cz0));
-            for (int i = 0; i < 4; i++) k.Box(frame, V3(cx1 + 0.05f, 3.2f, cz0 + 10 + i * 18), V3(0.1f, 6.4f, 9));
-            Town.Sign(V3(cx1 + 0.15f, 9.0f, (cz0 + cz1) / 2), 90, "EASTGATE CARGO", "#12315E", 20, 1.5f, root);
-            SolidBox(cx0, cz0, cx1, cz1);
-            Top(cx0, cz0, cx1, cz1, 0, 11);
-            k.Ground(Look.Concrete(0.35f), Rect.MinMaxRect(1600, 1018, 1684, 1222), 0.013f);
-            Town.FarJet(k, V3(1660, 0, 1192), 90, new Jet.Livery { Name = "EASTGATE CARGO", Body = "#F4F5F7", Tail = "#E8742A", Stripe = "#12315E", Engine = "#E8742A" });
-            FieldSolid(new Rect(1640, 1174, 42, 36));
-            Top(1640, 1174, 1682, 1210, 0, 9);
-            for (int i = 0; i < 6; i++) k.Box(FM(i % 2 == 0 ? "#B3261E" : "#2D6CDF", 0.3f), V3(1658 + (i % 3) * 3.2f, 0.9f, 1160 - (i / 3) * 3.4f), V3(2.6f, 1.8f, 2.6f));
-            fieldPark = V3(1664, 0, 1040); fieldParkYaw = 90;
-            FieldHangar(k, root, 1612, 1018, 1646, 1066, false, "GA HANGAR", "#12315E");
-            // Parking lot rows out front.
-            for (int i = 0; i < 26; i++) k.Box(FM("#F2F2EC"), V3(1600 + i * 3, 0.02f, 660), V3(0.14f, 0.012f, 5));
         }
 
         // ---------- Planes ----------
@@ -484,10 +412,7 @@ namespace PocketPet
 
         GameObject FieldJet(Jet.Livery l)
         {
-            var k = new Kit(); Town.FarJet(k, Vector3.zero, 0, l);
-            k.Dome(FG("#FF3B30"), V3(0, 6.4f, -1), 0.4f, 0.4f, 8, 3);
-            foreach (var x in new[] { -1.4f, 1.4f }) k.Box(FG("#FFFBE8"), V3(x, 3.0f, 5.4f), V3(0.35f, 0.3f, 0.1f), 0, 0.5f);
-            return k.Build(transform, "Field jet", false);
+            return Airframe.Parked(transform, "Field jet", Vector3.zero, 0, AirSpec.Medium, l, true).gameObject;
         }
 
         // ---------- Flying a path ----------
@@ -579,7 +504,7 @@ namespace PocketPet
             if (InCar) ExitCar();
             fieldFlying = true;
             if (fieldTraffic != null) { StopCoroutine(fieldTraffic); fieldTraffic = null; }
-            if (fieldMover != null) Destroy(fieldMover);
+            DropMover();
             You.ResetAll();
             Transform pl; bool temp = false;
             Vector3 park = fieldPark; float parkYaw = fieldParkYaw;
@@ -644,7 +569,7 @@ namespace PocketPet
             int t = FieldTier;
             bool jet = t >= 3;
             float x = Town.FieldRunX, z0 = RunZ0(t), z1 = RunOut(t), tx = TaxiX(t);
-            Vector3 stand = jet ? V3(1630.3f, 0, 860) : V3(1666, 0, 748); float standYaw = jet ? 270 : 180;
+            Vector3 stand = jet ? V3(GateNose + 19.6f, 0, 860) : V3(1666, 0, 748); float standYaw = jet ? 270 : 180;
             bool arrive = !fieldGateFull;
             var paints = new[] { EastgateAir, Jet.MapleAir, Jet.Nordvind, Jet.Skyline, Jet.AureliaAir };
             Transform pl;
@@ -677,7 +602,7 @@ namespace PocketPet
             }
             yield return FlyAlong(pl, pts, sp, null, back);
             if (arrive) { fieldGateFull = true; if (pl != null) { pl.position = stand; pl.rotation = Quaternion.Euler(0, standYaw, 0); } }
-            else { fieldGateFull = false; if (fieldMover != null) Destroy(fieldMover); fieldMover = null; }
+            else { fieldGateFull = false; DropMover(); }
             fieldNextTraffic = Time.time + (arrive ? 30 : 45);
             fieldTraffic = null;
         }

@@ -61,7 +61,7 @@ namespace PocketPet
 
         void RideWithMate()
         {
-            if (flyRide || InPlane || matePlane == null || InCar) return; Hud.Dial?.Close(); Hud.CloseModal(); flyRide = true; fieldFlying = true; if (fieldTraffic != null) { StopCoroutine(fieldTraffic); fieldTraffic = null; } if (fieldMover != null) Destroy(fieldMover);
+            if (flyRide || InPlane || matePlane == null || InCar) return; Hud.Dial?.Close(); Hud.CloseModal(); flyRide = true; fieldFlying = true; if (fieldTraffic != null) { StopCoroutine(fieldTraffic); fieldTraffic = null; } DropMover();
             You.ResetAll(); You.gameObject.SetActive(false); FlyViewOn(matePlane.position, matePlaneYaw); mateBeside = Seated(Save.body, Save.skin, Save.hair, Save.top, Save.bottom, matePlane, 0.262f); FlySounds(true); flyCockpit = false; rideLast = matePlane.position; MakeRideUi(); mateSky.SetMap(TownPicture()); Hud.Say("Enjoy the view. Tap the camera to look out from your seat.", Hud.Mint, 3.5f);
         }
 
