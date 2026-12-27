@@ -42,9 +42,7 @@ ok    the office door can be walked to
 ok    in from the boulevard: 26 s, bumps 0
 ok    onto the strip: 35 s, bumps 0
 ok    out by the service gate: 19 s, bumps 0
-  bump 3.8 at (1272.6, 0.0, 1292.0)
-  bump 4.3 at (1259.9, 0.0, 1292.0)
-FAILED on to Circuit Road and Cargo Road: 87 s, bumps 2
+ok    on to Circuit Road and Cargo Road: 78 s, bumps 0
 ok    to the pumps: 12 s, bumps 0
 ok    Loop 1 north, under the stack ramps: 26 s, bumps 0
 ok    Loop 1 north, the other way: 26 s, bumps 0
