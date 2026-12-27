@@ -1,5 +1,5 @@
-PASS  walking jump keeps moving  (2.5 m)
-PASS  walking jump leaves the ground and shows  (0.63 m, 100% of it)
+PASS  walking jump keeps moving  (1.5 m)
+PASS  walking jump leaves the ground and shows  (2.06 m, 100% of it)
 PASS  runs on after landing  (run)
 PASS  running jump keeps moving  (5.0 m)
 PASS  running jump leaves the ground and shows  (0.75 m, 100% of it)
@@ -24,32 +24,35 @@ PASS  Terminal West Garage lets you out over most of its walls  (8/8)
       Terminal East Garage: out over the wall at 8 of 8 spots
 PASS  Terminal East Garage lets you out over most of its walls  (8/8)
 Gun probe: works
-      12, -50  1.8 m deep, 1.56 m tall, went over
-      20, -34  0.2 m deep, no way over
-      29, -34  0.2 m deep, no way over
-      12, -34  0.2 m deep, no way over
-      24, -32  0.2 m deep, no way over
-      24, -32  0.2 m deep, no way over
-      16, -32  0.2 m deep, no way over
-      -58, -71  1.0 m deep, 1.44 m tall, went over
-      -39, -55  1.1 m deep, 1.06 m tall, went over
-      -38, -55  0.8 m deep, 1.06 m tall, went over
+      12, -50  1.8 m deep, 1.46 m tall, went over
+      20, -34  0.2 m deep, 1.71 m tall, went over
+      29, -34  0.2 m deep, 1.71 m tall, went over
+      12, -34  0.2 m deep, 1.71 m tall, went over
+      24, -32  0.2 m deep, 1.71 m tall, went over
+      24, -32  0.2 m deep, 1.71 m tall, went over
+      16, -32  0.2 m deep, 1.71 m tall, went over
+      -58, -71  1.0 m deep, 2.96 m tall, went over
+      -39, -55  1.1 m deep, no way over
+      -38, -55  0.8 m deep, 0.96 m tall, went over
       -40, -51  0.3 m deep, no way over
-      -32, -55  0.2 m deep, 1.44 m tall, went over
-      -32, -55  0.8 m deep, 1.44 m tall, went over
-      -32, -55  0.5 m deep, 1.44 m tall, went over
-      274, -105  0.2 m deep, no way over
-      267, -105  1.4 m deep, no way over
-      252, -89  0.2 m deep, no way over
-      262, -105  1.4 m deep, no way over
-      264, -119  1.4 m deep, no way over
-      245, -105  1.4 m deep, no way over
-      259, -119  1.4 m deep, no way over
+      -32, -55  0.2 m deep, 1.46 m tall, went over
+      -32, -55  0.8 m deep, 1.46 m tall, went over
+      -32, -55  0.5 m deep, 1.46 m tall, went over
+      274, -105  0.2 m deep, 1.60 m tall, went over
+      267, -105  1.4 m deep, 1.71 m tall, went over
+      252, -89  0.2 m deep, 1.60 m tall, went over
+      262, -105  1.4 m deep, 1.71 m tall, went over
+      264, -119  1.4 m deep, 1.71 m tall, went over
+      245, -105  1.4 m deep, 1.71 m tall, went over
+      259, -119  1.4 m deep, 1.71 m tall, went over
       122, -22  0.3 m deep, no way over
       125, -25  0.3 m deep, no way over
       122, -29  0.3 m deep, no way over
-      106, -32  0.2 m deep, no way over
-      102, -34  0.2 m deep, no way over
+      106, -32  0.2 m deep, 1.71 m tall, went over
+      102, -34  0.2 m deep, 1.71 m tall, went over
       98, -32  0.2 m deep, no way over
       98, -32  0.2 m deep, no way over
 PASS  never ends up inside something  (0 times)
+PASS  sprinting into thin walls stops you  (0 of 24 went through)
+PASS  got over low things in town  (21 climbed, 7 too tall)
+ALL PASSED

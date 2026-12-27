@@ -151,9 +151,10 @@ namespace PocketPet
             IEnumerator Up(Rooftops.Climb c, bool walk, string shot)
             {
                 // Pressed, or just walked into.
+                Rig.Cam.enabled = false;
                 if (walk) { yield return Push(Vector2.up); for (float t = 0; t < 3 && !OnLadder; t += Time.deltaTime) yield return null; }
                 else { yield return Fast(0.3f); Check("the button says Climb", JumpOffer.word == "Climb", JumpOffer.word); Press(); for (float t = 0; t < 1 && !OnLadder; t += Time.deltaTime) yield return null; }
-                bool took = false;
+                bool took = false; Rig.Cam.enabled = false;
                 for (float t = 0; t < 60 && OnLadder; t += Time.deltaTime) { if (shot != null && !took && ladderAt > c.Long * 0.45f) { took = true; yield return Still(shot); Rig.Cam.enabled = false; } yield return null; }
                 Rig.Cam.enabled = true; yield return Free();
             }
@@ -197,6 +198,8 @@ namespace PocketPet
             // ----- Fire escapes: ladder, landings, stairs, roof -----
             {
                 int whole = 0, asked = 0; string where = "";
+                var feet = Rooftops.Climbs.FindAll(c => c.Low == null && c.High != null && Rooftops.Climbs.Exists(n => n.Low == c.High && n.Stairs)); int shut = feet.FindAll(c => !Town.Walkable(c.Foot)).Count;
+                Check("you can get to the foot of the fire escapes", shut <= feet.Count / 20, shut + " of " + feet.Count + " blocked");
                 foreach (var c in Rooftops.Climbs)
                 {
                     if (asked >= 4) break;
@@ -227,7 +230,7 @@ namespace PocketPet
             // Letting go halfway up.
             if (backs.Count > 0)
             {
-                var c = backs.Find(b => Town.Walkable(b.Foot)) ?? backs[0]; Stand(c.Foot, c.Yaw); yield return Fast(0.3f); Press(); for (float t = 0; t < 5 && ladderAt < 3; t += Time.deltaTime) yield return null;
+                var c = backs.Find(b => Town.Walkable(b.Foot)) ?? backs[0]; Stand(c.Foot, c.Yaw); yield return Fast(0.3f); Press(); for (float t = 0; t < 2 && !OnLadder; t += Time.deltaTime) yield return null; for (float t = 0; t < 5 && ladderAt < 3; t += Time.deltaTime) yield return null;
                 Press(); yield return Watch(); yield return Play(0.3f);
                 Check("jump lets go of a ladder", !OnLadder && You.transform.position.y == 0 && Town.Walkable(You.transform.position), At(You.transform.position));
             }
