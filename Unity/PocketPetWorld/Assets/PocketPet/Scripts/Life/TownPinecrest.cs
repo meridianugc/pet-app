@@ -386,6 +386,7 @@ namespace PocketPet
                         if (p.Name == "Pinecrest Pass" && Mathf.Abs(c0.y - 430) < 1 && c0.x < -795 && c0.x > -905) continue;   // in the snow shed
                         if (p.Name == "Pinecrest Pass" && side > 0 == (right.y > 0) && Mathf.Abs(c0.y - 400) < 1 && Mathf.Abs(c0.x - StripRoadX) < 9) continue;   // the dragway gate
                         if (p.Name == "Pinecrest Pass" && side > 0 != (right.y > 0) && Mathf.Abs(c0.y - 400) < 1 && Mathf.Abs(c0.x - DriftGateX) < 9) continue;   // the drift park gate
+                        if (p.Name == "Pinecrest Pass" && Mathf.Abs(c0.y - 400) < 1 && (side > 0 == (right.y > 0) ? Mathf.Abs(c0.x - LegendsDoorX) < 6 : Mathf.Abs(c0.x - IronDoorX) < 5.5f)) continue;   // the drives into Legends and Iron Horse
                         float n0 = Mathf.PerlinNoise(c0.x * 0.2f, c0.y * 0.2f) * 0.35f, n1 = Mathf.PerlinNoise(c1.x * 0.2f, c1.y * 0.2f) * 0.35f;
                         var in0 = OnRoad(c0 + right * side * (half + 0.1f), 0.05f); var in1 = OnRoad(c1 + right * side * (half + 0.1f), 0.05f);
                         var top0 = OnRoad(c0 + right * side * (half + 0.9f), 0.35f + n0); var top1 = OnRoad(c1 + right * side * (half + 0.9f), 0.35f + n1);
@@ -721,7 +722,7 @@ namespace PocketPet
                         if (at.x < cx || at.x >= cx + Chunk || at.z < cz || at.z >= cz + Chunk) continue;
                         float tw = at.x * 1.7f + at.z, r = tall * 0.29f; trunk.Cone(at, 0.35f, 0, tall * 0.35f, 5, tw); PlantFir(At(at), at, tall, r, tw);
                     }
-                    for (int k = 0; k < 9; k++) if (patch[k] != null) { patch[k].Green = Emit(patch[k].G, k % 2 == 0 ? green : dark, "Pines", true, null, true)?.GetComponent<MeshFilter>().sharedMesh; patch[k].Snow = Emit(patch[k].S, PineSnow, "Snow on the pines", false, null, true)?.GetComponent<MeshFilter>().sharedMesh; }
+                    for (int k = 0; k < 9; k++) if (patch[k] != null) { patch[k].Green = Emit(patch[k].G, k % 2 == 0 ? green : dark, "Pines", true, null, true)?.GetComponent<MeshFilter>().sharedMesh; patch[k].Snow = Emit(patch[k].S, PineSnow, "Snow on the pines", false, null, true)?.GetComponent<MeshFilter>().sharedMesh; patch[k].G = patch[k].S = null; }
                     Emit(a, green, "Pines", inside);
                     Emit(b, dark, "Pines", inside);
                     Emit(snow, PineSnow, "Snow on the pines");

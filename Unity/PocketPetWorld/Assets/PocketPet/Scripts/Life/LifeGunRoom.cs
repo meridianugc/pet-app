@@ -233,19 +233,7 @@ namespace PocketPet
                 return;
             }
             else if (!inV && !inH) return;
-            // Standing on a blocked spot: step to the nearest open one.
-            if (!You.Moving && You.Current == null && !You.Grid.Walkable(c))
-            {
-                for (int r = 1; r <= 3; r++)
-                    for (int dx = -r; dx <= r; dx++)
-                        for (int dz = -r; dz <= r; dz++)
-                        {
-                            var n = new Vector2Int(c.x + dx, c.y + dz);
-                            if (!You.Grid.Walkable(n)) continue;
-                            You.Place(HouseGrid.ToWorld(n), You.transform.eulerAngles.y);
-                            return;
-                        }
-            }
+            // Standing on a blocked spot: StayTick puts you back on the floor.
         }
 
         void CrossIntoVault()
@@ -614,7 +602,7 @@ namespace PocketPet
             }
             // Hover and look around.
             int people = 0, cops = 0;
-            if (Traffic != null) foreach (var p in Traffic.People) if ((p.transform.position - target).magnitude < 45) people++;
+            if (Traffic != null) foreach (var p in Traffic.People) if (p.isActiveAndEnabled && (p.transform.position - target).magnitude < 45) people++;
             foreach (var g in flatsGuys) if (g.Body != null && (g.Body.transform.position - target).magnitude < 45) people++;
             foreach (var f in foes) if (f.Team == 1 && f.Active && (f.Pos - target).magnitude < 45) cops++;
             for (float t = 0; t < 2.5f; t += Time.deltaTime)

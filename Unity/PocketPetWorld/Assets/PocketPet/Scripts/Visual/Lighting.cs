@@ -44,6 +44,7 @@ namespace PocketPet
             // The edges of shapes are already smoothed four times over; this only tidies what that leaves.
             data.antialiasingQuality = AntialiasingQuality.Medium;
             view = data;
+            OnePass.Build(cam);
 
             var volumeGo = new GameObject("PostFX");
             volumeGo.transform.SetParent(parent, false);
@@ -148,8 +149,9 @@ namespace PocketPet
         }
 
         /// How much of the screen's own dots the game is drawn at, look by look. FSR brings it back up to the screen's
-        /// dots with the edges kept sharp; words and buttons are always drawn at full size.
-        public static readonly float[] Scales = { 0.9f, 0.8f, 0.7f };
+        /// dots with the edges kept sharp; words and buttons are always drawn at full size. It starts light: 0.9 had the phone
+        /// hot within a minute, and a hot phone ends up at the bottom of this list with half the frames (tours "sharp", "heat").
+        public static readonly float[] Scales = { 0.75f, 0.7f, 0.65f };
         static float scaleNow = -1;
 
         public static void Sharp(int tier) => DrawAt(Scales[Mathf.Clamp(tier, 0, 2)]);
@@ -170,7 +172,7 @@ namespace PocketPet
         public static readonly string[] Trials =
         {
             "no corner shading", "no shadows", "picture 100%", "picture 70%", "picture 50%", "no grass", "2x edges",
-            "two shadow slices", "bad-dot check off", "edge pass off", "no glow",
+            "two shadow slices", "world drawn in pieces", "edge pass off", "no glow",
         };
 
         /// Switches one thing for a measurement; -1 puts everything back.
@@ -181,17 +183,13 @@ namespace PocketPet
             if (which < 0 || asset == null || view == null) return;
             switch (which)
             {
-                case 0:
-                    foreach (var data in asset.rendererDataList)
-                        foreach (var f in data.rendererFeatures)
-                            if (f is ScreenSpaceAmbientOcclusion && f.isActive) { var ssao = f; ssao.SetActive(false); undo += () => ssao.SetActive(true); }
-                    break;
+                case 0: OnePass.Corners = false; undo = () => OnePass.Corners = true; break;
                 case 1: { var was = Sun.shadows; Sun.shadows = LightShadows.None; undo = () => Sun.shadows = was; break; }
                 case 2: case 3: case 4: { float was = asset.renderScale; asset.renderScale = which == 2 ? 1 : which == 3 ? 0.7f : 0.5f; undo = () => asset.renderScale = was; break; }
                 case 5: Meadow.Hidden = true; undo = () => Meadow.Hidden = false; break;
                 case 6: { int was = asset.msaaSampleCount; asset.msaaSampleCount = Mathf.Min(was, 2); undo = () => asset.msaaSampleCount = was; break; }
                 case 7: { int was = asset.shadowCascadeCount; asset.shadowCascadeCount = 2; undo = () => asset.shadowCascadeCount = was; break; }
-                case 8: view.stopNaN = false; undo = () => view.stopNaN = true; break;
+                case 8: { var was = OnePass.Now; OnePass.Now = OnePass.Way.Apart; undo = () => OnePass.Now = was; break; }
                 case 9: { var was = view.antialiasing; view.antialiasing = AntialiasingMode.None; undo = () => view.antialiasing = was; break; }
                 case 10: { bool was = glow.active; glow.active = false; undo = () => glow.active = was; break; }
             }

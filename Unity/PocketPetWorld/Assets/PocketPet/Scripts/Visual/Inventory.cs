@@ -62,13 +62,16 @@ namespace PocketPet
                 Add(all, Kind(t.name) + (t.isReadable ? " (kept twice)" : ""), size);
             }
             List(text, "pictures", all, 24); all.Clear();
+            // A phone hands out graphics memory in pages of 16 KB, so many small shapes can take far more than they hold.
+            long pages = 0; int held = 0; long Page(long b) => b <= 0 ? 0 : (b + 16383) / 16384 * 16384;
             foreach (var m in Resources.FindObjectsOfTypeAll<Mesh>())
             {
                 long size = 0; for (int i = 0; i < m.vertexBufferCount; i++) size += (long)m.GetVertexBufferStride(i) * m.vertexCount;
-                for (int i = 0; i < m.subMeshCount; i++) size += (long)m.GetIndexCount(i) * (m.indexFormat == UnityEngine.Rendering.IndexFormat.UInt16 ? 2 : 4);
+                long points = size; for (int i = 0; i < m.subMeshCount; i++) size += (long)m.GetIndexCount(i) * (m.indexFormat == UnityEngine.Rendering.IndexFormat.UInt16 ? 2 : 4);
+                if (size > 0) { held++; pages += Page(points) + Page(size - points); }
                 Add(all, Kind(m.name) + (m.isReadable ? " (kept twice)" : ""), m.isReadable ? size * 2 : size);
             }
-            List(text, "shapes", all, 24); all.Clear();
+            List(text, "shapes", all, 24); all.Clear(); text.Append("; ").Append(held).Append(" hold something, ").Append(pages >> 20).Append(" MB if each takes whole 16 KB pages");
             foreach (var a in Resources.FindObjectsOfTypeAll<AudioClip>()) Add(all, Kind(a.name), a.loadType == AudioClipLoadType.DecompressOnLoad && a.loadState == AudioDataLoadState.Loaded ? (long)a.samples * a.channels * 2 : 0);
             List(text, "sounds held open", all, 8);
             text.Append("\n  things ").Append(Resources.FindObjectsOfTypeAll<Transform>().Length).Append(", drawn ").Append(Resources.FindObjectsOfTypeAll<Renderer>().Length)

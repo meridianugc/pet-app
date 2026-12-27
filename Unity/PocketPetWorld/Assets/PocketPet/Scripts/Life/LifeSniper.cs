@@ -363,7 +363,7 @@ namespace PocketPet
                 return;
             }
             if (Traffic == null) return;
-            // The town's own strollers don't take part, so they step aside while you're up here.
+            // The town's own strollers don't take part, so they step aside while you're up here (no new ones come: SetUpLocals).
             foreach (var a in Traffic.People)
                 if (a != null && a.gameObject.activeSelf && (a.transform.position - perch.Roof).magnitude < perch.Far + 80) { a.gameObject.SetActive(false); hiddenPeople.Add(a.gameObject); }
         }

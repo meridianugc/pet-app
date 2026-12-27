@@ -31,6 +31,10 @@ Shader "PocketPet/Sea"
             TEXTURE2D(_Waves); SAMPLER(sampler_Waves);
             TEXTURE2D(_Foam); SAMPLER(sampler_Foam);
             TEXTURECUBE(_SkyMirror); SAMPLER(sampler_SkyMirror);
+            // The last picture's depth and where the camera was (OnePass.cs); 0 = use this picture's, 2 = none yet.
+            TEXTURE2D_FLOAT(_LastDepth);
+            float4x4 _LastVP;
+            float _LastDepthOn;
             CBUFFER_START(UnityPerMaterial)
                 float4 _Waves_ST, _Foam_ST;
                 half4 _BaseColor;
@@ -70,10 +74,22 @@ Shader "PocketPet/Sea"
                 tilt *= saturate(60 / (dist + 20)) * 0.85 + 0.15;      // far water settles so it doesn't sparkle
                 half3 n = normalize(normalize(i.normalWS) + half3(tilt.x, 0, tilt.y));
 
-                float2 uv = i.screen.xy / i.screen.w;
-                float bed = LinearEyeDepth(SampleSceneDepth(uv + tilt * 0.02), _ZBufferParams);
-                float here = i.screen.w;
-                if (bed < here) bed = LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
+                float2 uv; float here, bed;
+                if (_LastDepthOn > 0.5)
+                {
+                    float4 was = mul(_LastVP, float4(i.positionWS, 1));
+                    here = was.w; uv = was.xy / max(was.w, 0.01) * 0.5 + 0.5;
+                    bed = LinearEyeDepth(SAMPLE_TEXTURE2D_LOD(_LastDepth, sampler_PointClamp, uv + tilt * 0.02, 0).r, _ZBufferParams);
+                    if (bed < here) bed = LinearEyeDepth(SAMPLE_TEXTURE2D_LOD(_LastDepth, sampler_PointClamp, uv, 0).r, _ZBufferParams);
+                    // Something stood in front of it a moment ago: take it for open water.
+                    if (_LastDepthOn > 1.5 || bed < here - 0.5) bed = here + 3;
+                }
+                else
+                {
+                    here = i.screen.w; uv = i.screen.xy / i.screen.w;
+                    bed = LinearEyeDepth(SampleSceneDepth(uv + tilt * 0.02), _ZBufferParams);
+                    if (bed < here) bed = LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
+                }
                 float depth = max(0, bed - here) * saturate(v.y + 0.15) + _Floor;
 
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));

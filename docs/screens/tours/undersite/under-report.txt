@@ -1,0 +1,15 @@
+walls gathered 575
+PINE (-1288.0, 0.4, 473.0) yaw 0  behind 4.3 m up, town 174
+PINE (-1246.0, 0.4, 473.0) yaw 0  behind 4.2 m up, town 175
+PINE (-1339.0, 1.2, 476.0) yaw 0  behind 5.5 m up, town 189
+PINE (-1204.0, 0.4, 473.0) yaw 0  behind 3.9 m up, town 185
+PINE (-1162.0, 0.4, 473.0) yaw 0  behind 3.5 m up, town 204
+PINE (-1381.0, 0.3, 473.0) yaw 0  behind 3.8 m up, town 206
+PINE (-1120.0, 1.1, 476.0) yaw 0  behind 5.5 m up, town 231
+BAY (1238.0, 0.0, -74.0) yaw 90
+BAY (984.0, 0.0, 65.0) yaw 90
+BAY (1221.5, 0.0, 188.5) yaw 270
+BAY (1408.0, 0.0, -101.0) yaw 90
+BAY (1069.0, 0.0, -249.5) yaw 90
+BAY (993.0, 0.0, 238.5) yaw 0
+ALL PASSED
