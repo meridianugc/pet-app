@@ -1,3 +1,9 @@
 eyescontrols
-climbup
-eyesrobbery
+sniper
+armor
+heli
+jets
+navy
+stealth
+eyesfists
+tactics
