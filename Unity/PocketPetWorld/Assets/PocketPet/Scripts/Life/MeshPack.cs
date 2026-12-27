@@ -65,7 +65,7 @@ namespace PocketPet
         public static void Pack(Mesh m)
         {
             if (m == null || !m.isReadable || m.vertexCount == 0 || m.vertexBufferCount != 1 || m.blendShapeCount > 0) return;
-            var lods = MeshThin.Of(m); var box = m.bounds; bool tight = ShapeShelf.Taking && m.name == Kit.KitMesh;
+            Step = "reading"; var lods = MeshThin.Of(m); var box = m.bounds; bool tight = ShapeShelf.Taking && m.name == Kit.KitMesh;
             var had = m.GetVertexAttributes(); var want = new List<VertexAttributeDescriptor>(had.Length);
             int normal = -1, tangent = -1, stride = m.GetVertexBufferStride(0) / 4, count = m.vertexCount;
             foreach (var a in had)
@@ -111,19 +111,22 @@ namespace PocketPet
             // Emptied first: the engine can't turn the old numbers into the new ones itself, and says so for every shape.
             if (!Sound(box)) box = Mended(m, box);
             for (int i = 0; i < subs.Length; i++) if (!Sound(subs[i].bounds)) { if (told++ < 8) Debug.Log("SHAPE SIZE: part " + i + " of " + subs.Length + " of " + m.name + " has " + subs[i].bounds + ", the shape " + box + ", " + count + " points, " + subs[i].indexCount + " corners"); subs[i].bounds = box; }
-            m.Clear();
-            m.SetVertexBufferParams(count, want.ToArray());
+            Step = "emptying"; m.Clear();
+            Step = "points"; m.SetVertexBufferParams(count, want.ToArray());
             m.SetVertexBufferData(to, 0, 0, to.Length, 0, Quiet);
             to.Dispose();
-            if (big.IsCreated) { m.SetIndexBufferParams(big.Length, IndexFormat.UInt32); m.SetIndexBufferData(big, 0, 0, big.Length, Quiet); big.Dispose(); }
+            Step = "corners"; if (big.IsCreated) { m.SetIndexBufferParams(big.Length, IndexFormat.UInt32); m.SetIndexBufferData(big, 0, 0, big.Length, Quiet); big.Dispose(); }
             else { m.SetIndexBufferParams(small.Length, IndexFormat.UInt16); m.SetIndexBufferData(small, 0, 0, small.Length, Quiet); small.Dispose(); }
-            m.subMeshCount = subs.Length;
+            Step = "parts"; m.subMeshCount = subs.Length;
             for (int i = 0; i < subs.Length; i++) m.SetSubMesh(i, subs[i], Quiet);
-            m.bounds = box; MeshThin.Put(m, lods);     // its size first: the engine checks it when lighter versions go in
-            m.bounds = box;
+            Step = "size"; m.bounds = box; Step = "lighter versions"; MeshThin.Put(m, lods);     // its size first: the engine checks it when lighter versions go in
+            Step = "size again"; m.bounds = box; Step = "";
         }
 
         static int told;
+
+        /// How far packing has come, for the tour that looks for what upsets the engine.
+        public static string Step = "";
 
         static bool Sound(Bounds b) { float x = b.center.sqrMagnitude + b.extents.sqrMagnitude; return !float.IsNaN(x) && !float.IsInfinity(x); }
 

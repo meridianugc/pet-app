@@ -90,9 +90,10 @@ namespace PocketPet
                 ranges.Add(new MeshLodRange(0, (uint)left));
             }
             if (left > count * 0.85f) return;
-            m.lodCount = ranges.Count; m.SetLods(ranges, 0, MeshUpdateFlags.DontValidateIndices);
+            var before = m.GetSubMesh(0).bounds.extents; m.lodCount = ranges.Count; var between = m.GetSubMesh(0).bounds.extents; m.SetLods(ranges, 0, MeshUpdateFlags.DontValidateIndices);
             float slope = 1 / Mathf.Log(Step, 2);
             m.lodSelectionCurve = new Mesh.LodSelectionCurve(slope, 1 - slope * Mathf.Log(first * Dot / (2 * r), 2));
+            if (told < 6 && float.IsInfinity(m.GetSubMesh(0).bounds.extents.x)) { told++; Debug.Log("SHAPE SIZE: lost while marking " + m.name + ", before " + before + ", with room for " + ranges.Count + " versions " + between + ", corners " + string.Join(" ", ranges.ConvertAll(x => x.indexCount.ToString()))); }
             m.bounds = box;      // the engine sometimes works the size out again, and wrongly
         }
 
@@ -108,6 +109,8 @@ namespace PocketPet
         }
 
         // ---------- Kept through packing and the shapes' file ----------
+
+        static int told;
 
         public class Lods { public MeshLodRange[][] Of; public Mesh.LodSelectionCurve Curve; }
 

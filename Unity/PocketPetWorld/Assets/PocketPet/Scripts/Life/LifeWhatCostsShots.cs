@@ -20,7 +20,7 @@ namespace PocketPet
             var log = new StringBuilder(); void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "whatcosts-report.txt"), log.ToString()); }
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Weather.Force = 0; int n = 0;
             // Which of our lines the engine was in when it complained about a shape's size.
-            Application.logMessageReceived += (msg, trace, type) => { if (msg.Contains("abnormal mesh")) { var at = new System.Diagnostics.StackTrace().ToString().Split('\n'); Note("ABNORMAL " + string.Join(" < ", at.Where(l => l.Contains("PocketPet")).Skip(1).Take(5).Select(l => l.Trim()))); } };
+            Application.logMessageReceived += (msg, trace, type) => { if (msg.Contains("abnormal mesh")) { var at = new System.Diagnostics.StackTrace().ToString().Split('\n'); Note("ABNORMAL while '" + MeshPack.Step + "' " + string.Join(" < ", at.Where(l => l.Contains("PocketPet")).Skip(1).Take(5).Select(l => l.Trim()))); } };
             using var tris = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count"); using var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count");
             foreach (var (name, at, yaw) in new[] { ("Home", new Vector3(14, 0, -6), 180f), ("Main Street", new Vector3(-22, 0, -57), 90f), ("Showroom street", new Vector3(-190, 0, 375), 0f), ("Maple City", new Vector3(430, 0, -254), 90f), ("Beltway deck", new Vector3(10, 12, -447), 90f), ("Meadow", new Vector3(-190, 0, 460), 180f) })
             {
