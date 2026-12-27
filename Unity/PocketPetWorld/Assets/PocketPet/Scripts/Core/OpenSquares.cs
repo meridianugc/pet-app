@@ -48,7 +48,7 @@ namespace PocketPet
             // The prison yard: beside the bar of the bench press
             (797, 2792),
             // Spark Lab: the paper on the floor of the two photo sets
-            (4901, 2736), (4901, 2738), (4914, 2740), (4915, 2740), (4916, 2740),
+            (4901, 2736), (4901, 2737), (4901, 2738), (4914, 2740), (4915, 2740), (4916, 2740),
             // The small Deep Line station: where the train's doors stop
             (7661, 2737), (7662, 2737),
         };

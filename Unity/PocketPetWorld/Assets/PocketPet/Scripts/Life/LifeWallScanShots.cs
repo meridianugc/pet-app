@@ -62,7 +62,7 @@ namespace PocketPet
             SetSpeed(1); Save.minute = 13 * 60; Rig.Cam.enabled = false;
             void Beat(string s) => File.WriteAllText(Path.Combine(folder, "beat-report.txt"), s + " " + Time.realtimeSinceStartup.ToString("0") + "\n");     // the runner stops a tour that writes nothing
             // What only shows from close by, or only from far off.
-            var within = Town.ShownWithin(); var far = new HashSet<Transform>(); foreach (var b in Town.CityBlocks) if (b.Far != null) far.Add(b.Far.transform);
+            var within = Town.ShownWithin(); if (Town.JewelRoot != null) within[Town.JewelRoot.transform] = 260; if (Town.JewelInside != null) within[Town.JewelInside.transform] = 70; var far = new HashSet<Transform>(); foreach (var b in Town.CityBlocks) if (b.Far != null) far.Add(b.Far.transform);
             foreach (var l in Abroad.Lands) foreach (var f in l.Far.Values) if (f != null) far.Add(f.transform);
             string Hides(Transform t)
             {

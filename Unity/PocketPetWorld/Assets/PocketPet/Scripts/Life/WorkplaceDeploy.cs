@@ -594,7 +594,8 @@ namespace PocketPet
                     Shapes.Box(t, V(dx, 1.7f, 0.9f), V(0.8f, 1.2f, 0.03f), m, "Hanging rug");
                 for (int i = 0; i < 5; i++) Shapes.Cylinder(t, V(-1.1f + i * 0.55f, 1.0f, -0.4f), V(0.3f, 0.14f, 0.3f), Shapes.Mat(Shapes.Hex(i % 2 == 0 ? "#B0643A" : "#C9A227"), 0.5f), "Pot");
             }
-            Block(at, yaw, V(3.0f, 1, 1.4f));
+            // Only the counter is in the way: you can stand under the awning in front of it.
+            Block(at + g.transform.rotation * V(0, 0, -0.4f), yaw, V(2.8f, 1, 1.0f));
         }
 
         void WaterTower(Vector3 at)
