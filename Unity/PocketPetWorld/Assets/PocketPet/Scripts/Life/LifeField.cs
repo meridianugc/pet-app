@@ -44,9 +44,12 @@ namespace PocketPet
         Text fieldHud;
 
         // Where things are at each stage.
-        static float RunHalf(int t) => t >= 3 ? 16 : t == 2 ? 12 : 9;
+        // 1,500 m of runway for the international airport, 1,100 for the regional, 700 of grass: what the biggest plane that comes to each needs.
+        static float RunHalf(int t) => t >= 3 ? 20 : t == 2 ? 14 : 10;
         static float RunZ0(int t) => t >= 3 ? 664 : t == 2 ? 684 : 700;
-        static float RunZ1(int t) => t >= 3 ? 1214 : t == 2 ? 1160 : 1030;
+        static float RunZ1(int t) => t >= 3 ? 2164 : t == 2 ? 1800 : 1400;
+        /// Where the traffic turns onto it to leave: a long way short of the far end, or it would taxi for minutes.
+        static float RunOut(int t) => t >= 3 ? 1576 : 1160;
         static float TaxiX(int t) => t >= 3 ? 1690 : t == 2 ? 1698 : Town.FieldRunX - 15;
 
         void SetUpField()
@@ -109,7 +112,7 @@ namespace PocketPet
             fieldRoot = new GameObject(FieldTiers[t].name).transform.gameObject;
             var root = fieldRoot.transform; root.SetParent(Town.transform, false);
             var k = new Kit();
-            FieldRunway(k, t);
+            FieldRunway(root, t);
             FieldWindsock(k, root, t);
             if (t <= 1) FieldStrip(k, root, t);
             else if (t == 2) FieldRegional(k, root);
@@ -137,60 +140,68 @@ namespace PocketPet
         static Material FM(string hex, float shine = 0.35f) => Shapes.Mat(Shapes.Hex(hex), shine);
         static Material FG(string hex) => Shapes.Glow(Shapes.Hex(hex));
 
-        void FieldRunway(Kit k, int t)
+        void FieldRunway(Transform root, int t)
         {
-            float x = Town.FieldRunX, h = RunHalf(t), z0 = RunZ0(t), z1 = RunZ1(t), mid = (z0 + z1) / 2, len = z1 - z0;
+            // In lengths of 250 m, so what's behind you isn't drawn.
+            var bits = new Dictionary<int, Kit>(); Kit K(float z) { int n = Mathf.FloorToInt(z / 250); if (!bits.TryGetValue(n, out var b)) bits[n] = b = new Kit(); return b; }
+            void Run(Material m, float ax, float az, float bx, float bz, float y) { for (float a = az; a < bz - 0.01f;) { float b = Mathf.Min(bz, (Mathf.FloorToInt(a / 250) + 1) * 250f); K(a).Ground(m, Rect.MinMaxRect(ax, a, bx, b), y); a = b; } }
+            void Up() { foreach (var b in bits.Values) b.Build(root, "Runway", false, true); }
+            float x = Town.FieldRunX, h = RunHalf(t), z0 = RunZ0(t), z1 = RunZ1(t), len = z1 - z0;
             var white = FM("#F2F2EC", 0.3f); var yellow = FM("#E8B931", 0.3f);
             if (t <= 1)
             {
-                k.Ground(PocketPet.Surf.Get("grass", t == 0 ? "#7E8F54" : "#8DB86A", 1), Rect.MinMaxRect(x - h, z0, x + h, z1), 0.008f);
+                Run(PocketPet.Surf.Get("grass", t == 0 ? "#7E8F54" : "#8DB86A", 1), x - h, z0, x + h, z1, 0.008f);
                 var rng = new System.Random(41);
                 if (t == 0)
                 {
                     // Tall weeds all over it, and a broken fence of old tire markers.
                     var weed = FM("#6A7A3E", 0.1f); var weed2 = FM("#8E8A4A", 0.1f);
-                    for (int i = 0; i < 260; i++) { float wx = x - h - 6 + (float)rng.NextDouble() * (h * 2 + 12), wz = z0 + (float)rng.NextDouble() * len; k.Cyl(i % 3 == 0 ? weed2 : weed, V3(wx, 0, wz), 0.3f + (float)rng.NextDouble() * 0.4f, 0.5f + (float)rng.NextDouble() * 0.7f, 5, false, 0.5f, 0.04f); }
-                    for (float z = z0; z < z1; z += 60) if (rng.NextDouble() > 0.4) k.Cyl(FM("#9A9488", 0.2f), V3(x - h, 0, z), 0.35f, 0.25f, 8);
+                    for (int i = 0; i < 480; i++) { float wx = x - h - 6 + (float)rng.NextDouble() * (h * 2 + 12), wz = z0 + (float)rng.NextDouble() * len; K(wz).Cyl(i % 3 == 0 ? weed2 : weed, V3(wx, 0, wz), 0.3f + (float)rng.NextDouble() * 0.4f, 0.5f + (float)rng.NextDouble() * 0.7f, 5, false, 0.5f, 0.04f); }
+                    for (float z = z0; z < z1; z += 60) if (rng.NextDouble() > 0.4) K(z).Cyl(FM("#9A9488", 0.2f), V3(x - h, 0, z), 0.35f, 0.25f, 8);
                 }
                 else
                 {
                     // Mowed stripes, white tire markers down both sides, a big white bar at each end.
                     var light = PocketPet.Surf.Get("grass", "#9CC777", 1);
-                    for (float z = z0; z < z1; z += 24) k.Ground(light, Rect.MinMaxRect(x - h, z, x + h, Mathf.Min(z + 12, z1)), 0.01f);
-                    for (float z = z0; z <= z1; z += 30) foreach (int e in new[] { -1, 1 }) { k.Cyl(white, V3(x + e * h, 0, z), 0.4f, 0.3f, 10); k.Cyl(white, V3(x + e * h, 0.3f, z), 0.22f, 0.06f, 10); }
-                    foreach (var z in new[] { z0 + 3, z1 - 3 }) k.Box(white, V3(x, 0.02f, z), V3(h * 2 - 2, 0.03f, 1.2f));
+                    for (float z = z0; z < z1; z += 24) K(z).Ground(light, Rect.MinMaxRect(x - h, z, x + h, Mathf.Min(z + 12, z1)), 0.01f);
+                    for (float z = z0; z <= z1; z += 30) foreach (int e in new[] { -1, 1 }) { K(z).Cyl(white, V3(x + e * h, 0, z), 0.4f, 0.3f, 10); K(z).Cyl(white, V3(x + e * h, 0.3f, z), 0.22f, 0.06f, 10); }
+                    foreach (var z in new[] { z0 + 3, z1 - 3 }) K(z).Box(white, V3(x, 0.02f, z), V3(h * 2 - 2, 0.03f, 1.2f));
                 }
-                return;
+                Up(); return;
             }
             // Asphalt, the edges, the centre line, piano keys, touchdown bars and the numbers.
-            k.Ground(Look.Asphalt(), Rect.MinMaxRect(x - h, z0, x + h, z1), 0.012f);
-            foreach (int e in new[] { -1, 1 }) k.Box(white, V3(x + e * (h - 0.7f), 0.02f, mid), V3(0.45f, 0.012f, len - 2));
-            for (float z = z0 + 48; z < z1 - 48; z += 30) k.Box(white, V3(x, 0.02f, z), V3(0.6f, 0.012f, 15));
+            Run(Look.Asphalt(), x - h, z0, x + h, z1, 0.012f);
+            foreach (int e in new[] { -1, 1 }) for (float z = z0 + 1; z < z1 - 1; z += 100) { float l = Mathf.Min(100, z1 - 1 - z); K(z).Box(white, V3(x + e * (h - 0.7f), 0.02f, z + l / 2), V3(0.45f, 0.012f, l)); }
+            for (float z = z0 + 48; z < z1 - 48; z += 30) K(z).Box(white, V3(x, 0.02f, z), V3(0.6f, 0.012f, 15));
             foreach (int end in new[] { 0, 1 })
             {
-                float zt = end == 0 ? z0 + 8 : z1 - 8, dir = end == 0 ? 1 : -1;
+                float zt = end == 0 ? z0 + 8 : z1 - 8, dir = end == 0 ? 1 : -1; var k = K(zt);
                 int keys = t >= 3 ? 8 : 6;
                 for (int i = 0; i < keys; i++) foreach (int e in new[] { -1, 1 }) k.Box(white, V3(x + e * (2.0f + i * (h - 3) / keys), 0.02f, zt), V3(1.0f, 0.012f, 12));
                 for (int b = 1; b <= (t >= 3 ? 3 : 2); b++) foreach (int e in new[] { -1, 1 }) k.Box(white, V3(x + e * (h * 0.45f), 0.02f, zt + dir * (60 + b * 22)), V3(1.6f, 0.012f, 7));
+                // The big blocks you aim at, and the rubber left behind them.
+                float aim = t >= 3 ? 292 : 172; foreach (int e in new[] { -1, 1 }) K(zt + dir * aim).Box(white, V3(x + e * h * 0.42f, 0.02f, zt + dir * aim), V3(h * 0.3f, 0.012f, 42)); for (int i = 0; i < 14; i++) { float rz = zt + dir * (aim - 10 + i * 29 % 150); K(rz).Box(FM("#26272A", 0.15f), V3(x + (i % 2 == 0 ? -1 : 1) * (1.7f + i % 4 * 0.5f), 0.017f, rz), V3(0.32f, 0.004f, 34 + i * 11 % 30)); }
                 FieldNumber(k, white, V3(x, 0.022f, zt + dir * 24), end == 0 ? "36" : "18", end == 0 ? 0 : 180, 3.2f);
             }
             // Edge lights every 30 m, green at each threshold, and a row of approach lights at the south end.
             var edge = FG("#FFF1C9"); var green = FG("#3DDC97"); var red = FG("#FF4A3A");
-            for (float z = z0 + 4; z <= z1 - 4; z += 30) foreach (int e in new[] { -1, 1 }) { k.Cyl(FM("#2E3338"), V3(x + e * (h + 1.2f), 0, z), 0.08f, 0.3f, 6); k.Dome(edge, V3(x + e * (h + 1.2f), 0.34f, z), 0.1f, 0.1f, 6, 3); }
-            for (float dx = -h + 1; dx <= h - 1; dx += 2.4f) { k.Dome(green, V3(x + dx, 0.25f, z0 + 1), 0.11f, 0.11f, 6, 3); k.Dome(red, V3(x + dx, 0.25f, z1 - 1), 0.11f, 0.11f, 6, 3); }
+            for (float z = z0 + 4; z <= z1 - 4; z += 30) foreach (int e in new[] { -1, 1 }) { K(z).Cyl(FM("#2E3338"), V3(x + e * (h + 1.2f), 0, z), 0.08f, 0.3f, 6); K(z).Dome(edge, V3(x + e * (h + 1.2f), 0.34f, z), 0.1f, 0.1f, 6, 3); }
+            for (float dx = -h + 1; dx <= h - 1; dx += 2.4f) { K(z0 + 1).Dome(green, V3(x + dx, 0.25f, z0 + 1), 0.11f, 0.11f, 6, 3); K(z1 - 1).Dome(red, V3(x + dx, 0.25f, z1 - 1), 0.11f, 0.11f, 6, 3); }
             // The taxiway: asphalt, a yellow centre line, and links onto the runway.
-            float tx = TaxiX(t), th = t >= 3 ? 6 : 5;
-            float ta = t >= 3 ? 676 : 690, tb = t >= 3 ? 1200 : 1150;
-            k.Ground(Look.Asphalt(), Rect.MinMaxRect(tx - th, ta, tx + th, tb), 0.011f);
-            k.Box(yellow, V3(tx, 0.02f, (ta + tb) / 2), V3(0.3f, 0.012f, tb - ta));
-            foreach (var z in t >= 3 ? new[] { 690f, 900f, 1110f, 1192f } : new[] { 700f, 920f, 1142f })
+            float tx = TaxiX(t), th = t >= 3 ? 8 : 6;
+            float ta = t >= 3 ? 676 : 690, tb = t >= 3 ? 2150 : 1790;
+            Run(Look.Asphalt(), tx - th, ta, tx + th, tb, 0.011f);
+            for (float z = ta; z < tb; z += 100) { float l = Mathf.Min(100, tb - z); K(z).Box(yellow, V3(tx, 0.02f, z + l / 2), V3(0.3f, 0.012f, l)); }
+            foreach (var z in t >= 3 ? new[] { 690f, 900f, 1110f, 1330f, 1556f, 1790f, 1980f, 2140f } : new[] { 700f, 920f, 1142f, 1360f, 1580f, 1782f })
             {
+                var k = K(z);
                 k.Ground(Look.Asphalt(), Rect.MinMaxRect(tx, z - th, x - h, z + th), 0.0115f);
                 k.Box(yellow, V3((tx + x - h) / 2, 0.02f, z), V3(x - h - tx, 0.012f, 0.3f));
                 k.Box(yellow, V3(x - h - 3, 0.021f, z), V3(0.3f, 0.012f, th * 2 - 0.6f));
                 k.Box(yellow, V3(x - h - 3.6f, 0.021f, z), V3(0.3f, 0.012f, th * 2 - 0.6f));
             }
-            for (float z = ta + 10; z < tb; z += 40) foreach (int e in new[] { -1, 1 }) k.Dome(FG("#3A8BFF"), V3(tx + e * (th + 0.8f), 0.25f, z), 0.1f, 0.1f, 6, 3);
+            for (float z = ta + 10; z < tb; z += 40) foreach (int e in new[] { -1, 1 }) K(z).Dome(FG("#3A8BFF"), V3(tx + e * (th + 0.8f), 0.25f, z), 0.1f, 0.1f, 6, 3);
+            Up();
         }
 
         /// Runway numbers painted flat on the asphalt, seven-segment style.
@@ -631,7 +642,7 @@ namespace PocketPet
         {
             int t = FieldTier;
             bool jet = t >= 3;
-            float x = Town.FieldRunX, z0 = RunZ0(t), z1 = RunZ1(t), tx = TaxiX(t);
+            float x = Town.FieldRunX, z0 = RunZ0(t), z1 = RunOut(t), tx = TaxiX(t);
             Vector3 stand = jet ? V3(1630.3f, 0, 860) : V3(1666, 0, 748); float standYaw = jet ? 270 : 180;
             bool arrive = !fieldGateFull;
             var paints = new[] { EastgateAir, Jet.MapleAir, Jet.Nordvind, Jet.Skyline, Jet.AureliaAir };
