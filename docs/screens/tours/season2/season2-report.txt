@@ -1,16 +1,16 @@
-cost  fog: 1349 ms a frame, 2.27 GB
+cost  fog: 1291 ms a frame, 2.14 GB
       rain 0.00 snow 0.00 hail 0.00 mist 1.00 gust 0.27; "Fog's rolling in off the bay. Low beams, and go easy till it burns off."
-cost  rain: 1024 ms a frame, 2.26 GB
+cost  rain: 999 ms a frame, 2.12 GB
       rain 0.70 snow 0.00 hail 0.00 mist 0.00 gust 0.28; "And it's raining. Wipers on, everybody."
-cost  hail: 1033 ms a frame, 2.30 GB
+cost  hail: 881 ms a frame, 2.13 GB
       rain 0.00 snow 0.00 hail 1.00 mist 0.00 gust 0.40; "Hail this afternoon. If you love your car, put a roof over it."
-cost  heat: 1019 ms a frame, 2.30 GB
+cost  heat: 1029 ms a frame, 2.13 GB
       rain 0.00 snow 0.00 hail 0.00 mist 0.00 gust 0.27; "High of 97. It's a scorcher. The road out there looks like a lake, and it isn't one."
-cost  wind: 1083 ms a frame, 2.30 GB
+cost  wind: 946 ms a frame, 2.11 GB
       rain 0.00 snow 0.00 hail 0.00 mist 0.00 gust 1.00; "Hold on to your hat. Wind all day, and the power company is already sweating."
-cost  snowfall: 1201 ms a frame, 2.32 GB
+cost  snowfall: 1160 ms a frame, 2.14 GB
       rain 0.00 snow 1.00 hail 0.00 mist 0.00 gust 0.40; "Look out the window, it's snowing. Leave early and brake even earlier."
-cost  blizzard: 1175 ms a frame, 2.31 GB
+cost  blizzard: 1214 ms a frame, 2.14 GB
       rain 0.00 snow 1.00 hail 0.00 mist 0.00 gust 1.00; "This is a real one, folks. Blizzard. Pinecrest Pass is closed, and if you don't have to drive, don't."
 WRONG the gate on the pass is down: no gate
 ok    the power's out
