@@ -106,8 +106,9 @@ namespace PocketPet
             if (OnlyShots == "wallscan" || OnlyShots == "wallscanfield")
             {
                 // "wallscanfield": the same, with Eastgate built all the way up to an international airport and the lost planes home in the yard.
-                if (OnlyShots == "wallscanfield") { for (int i = 0; i < LostPlane.All.Length; i++) Save.lost.Add(new LostFound { i = i, home = true }); You.Place(Town.FieldStand, 0); BuyBiz("eastgate"); Hud.CloseModal(); Save.fieldTier = 3; ApplyField(); fieldNextTraffic = float.MaxValue; yield return null; }
+                if (OnlyShots == "wallscanfield") { for (int i = 0; i < LostPlane.All.Length; i++) Save.lost.Add(new LostFound { i = i, home = true }); Save.money = 90000000; You.Place(Town.FieldStand, 0); BuyBiz("eastgate"); Hud.CloseModal(); Save.fieldTier = 3; ApplyField(); fieldNextTraffic = float.MaxValue; yield return null; }
                 // Every plane on Summit's lot, however far off you are.
+                if (OnlyShots == "wallscanfield" && FieldTier != 3) { Note("FAIL  Eastgate isn't an international airport"); bad++; } AllFieldParts(); yield return null;
                 PlanStood(); stoodDue = float.MaxValue; foreach (var st in stood) { if (!st.Up) Stand(st); yield return null; }
                 var scan = new Town.WallScan(Town, Town.World, null); scan.Decks(); scan.Beat = Beat; Note("reading the shapes"); Note("fences at the edges: " + Town.LimitMetres.ToString("0") + " m, walls cut to their outline: " + Town.Fitted);
                 // The two showrooms put their stock out when you walk up.

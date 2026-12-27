@@ -473,7 +473,7 @@ namespace PocketPet
             if (S.Power == AirSpec.Drive.Nose) { NoseEngine(k); return; }
             foreach (int s in new[] { -1, 1 })
             {
-                if (s == Bare) continue; if (S.Power == AirSpec.Drive.Props) { PropEngine(k, s); continue; }
+                if (s == Bare) continue; if (S.Power == AirSpec.Drive.Props) { PropEngine(k, s, S.EngineX, S.EngineY, ""); if (S.Engine2X > 0) PropEngine(k, s, S.Engine2X, S.Engine2Y, " 2"); continue; }
                 TurboFan(k, s, S.EngineX, S.EngineY, ""); if (S.Engine2X > 0) TurboFan(k, s, S.Engine2X, S.Engine2Y, " 2");
             }
         }
@@ -506,9 +506,9 @@ namespace PocketPet
         }
 
         /// An engine on the wing with a propeller: a long nacelle faired into it, the air scoop under the spinner, exhausts at the sides.
-        void PropEngine(Kit k, int s)
+        void PropEngine(Kit k, int s, float across, float up, string tag)
         {
-            var w = WingAt(S.EngineX); float r = S.EngineR, l = S.EngineLong; var c = V(s * S.EngineX, S.EngineY, w.Le.z + S.EngineAhead);
+            var w = WingAt(across); float r = S.EngineR, l = S.EngineLong; var c = V(s * across, up, w.Le.z + S.EngineAhead);
             Lathe(k, i => engine, c, new (float, float)[] { (-0.012f * l, 0.30f * r), (0, 0.44f * r), (-0.03f * l, 0.60f * r), (-0.12f * l, 0.80f * r), (-0.28f * l, 0.96f * r), (-0.5f * l, r), (-0.7f * l, 0.92f * r), (-0.86f * l, 0.66f * r), (-0.97f * l, 0.30f * r), (-l, 0.02f) }, 24);
             if (S.Piston) foreach (int e in new[] { -1, 1 }) { Lathe(k, i => i < 1 ? dark : engine, c + V(e * 0.46f * r, -0.02f * r, 0), new (float, float)[] { (-0.02f * l, 0.01f), (-0.02f * l, 0.24f * r), (0.0f, 0.27f * r), (-0.03f * l, 0.33f * r), (-0.16f * l, 0.38f * r) }, 14); k.Tube(metal, c + V(e * 0.4f * r, -0.8f * r, -0.45f * l), c + V(e * 0.45f * r, -1.02f * r, -0.58f * l), 0.07f * r, 8, false); }
             else
@@ -516,7 +516,7 @@ namespace PocketPet
                 Lathe(k, i => i < 1 ? dark : engine, c + V(0, -0.60f * r, 0.0f), new (float, float)[] { (-0.05f * l, 0.01f), (-0.05f * l, 0.30f * r), (0.01f * l, 0.33f * r), (-0.03f * l, 0.39f * r), (-0.2f * l, 0.44f * r), (-0.42f * l, 0.38f * r) }, 16, z => 0.75f);
                 foreach (int e in new[] { -1, 1 }) { var a = c + V(e * 0.78f * r, 0.12f * r, -0.2f * l); k.Tube(metal, a, a + V(e * 0.34f * r, 0.04f * r, -0.07f * l), 0.17f * r, 12, false); k.Tube(dark, a + V(e * 0.30f * r, 0.035f * r, -0.062f * l), a + V(e * 0.342f * r, 0.041f * r, -0.0702f * l), 0.14f * r, 12); }
             }
-            Prop("Fan " + (s < 0 ? "L" : "R"), c + V(0, 0, 0.02f * l), 0.40f * r);
+            Prop("Fan " + (s < 0 ? "L" : "R") + tag, c + V(0, 0, 0.02f * l), 0.40f * r);
         }
 
         /// The engine in the nose: its propeller, two air inlets either side of the spinner, and the exhausts.

@@ -157,6 +157,17 @@ namespace PocketPet
             FinD = 18.3f, FinRoot = 4.6f, FinTip = 1.7f, FinTop = 8.59f, FinSweep = 38, TailD = 20.6f, TailRoot = 2.7f, TailTip = 1.3f, TailSpan = 5.55f, TailY = 3.9f, TailBack = 0.18f, TailRise = 0.06f,
             GearX = 3.86f, WheelR = 0.48f, HingeY = 1.85f, NoseGear = 8.05f, NoseR = 0.32f, TitleD = 9.6f, TitleWide = 5.2f, TitleTall = 0.55f, TitleAt = 50,
         };
+        /// The army's, lent for a job: four turboprops, a fat body low to the ground, and a ramp at the back.
+        public static readonly AirSpec Hercules = new AirSpec
+        {
+            Id = "c130", Name = "C-130 Hercules", Power = Drive.Props, PropR = 2.05f, Blades = 4, HighWing = true, GlassFrom = 0.34f, GlassTo = 0.70f,
+            Length = 29.8f, Half = 2.16f, Belly = 0.62f, Tall = 4.30f, NoseD = 13.3f, NoseLen = 4.6f, TailLen = 11.6f, SlimTail = false,
+            WindowsFrom = 7.6f, WindowsTo = 18.4f, Pitch = 3.6f, WinTop = 0.72f, WinLow = 0.30f, WinWide = 0.10f, WinTall = 0.45f, Doors = new[] { 5.2f }, LeftDoorOnly = true, Exits = new[] { 17.8f }, Holds = new float[0],
+            WingD = 10.4f, WingY = 4.72f, Sweep = 2, Rise = 2.5f, Span = 20.2f, Root = 4.9f, KinkX = 8.2f, Kink = 4.6f, Tip = 2.45f, Winglet = 0,
+            EngineX = 5.05f, EngineY = 4.30f, EngineR = 0.66f, EngineLong = 5.4f, EngineAhead = 2.6f, Engine2X = 10.2f, Engine2Y = 4.55f,
+            FinD = 21.9f, FinRoot = 5.6f, FinTip = 2.1f, FinTop = 11.66f, FinSweep = 24, TailD = 25.0f, TailRoot = 4.3f, TailTip = 2.0f, TailSpan = 8.0f, TailY = 4.75f, TailBack = 0.12f, TailRise = 0,
+            GearX = 2.18f, WheelR = 0.64f, HingeY = 1.5f, NoseGear = 10.0f, NoseR = 0.48f, MoreLegs = new[] { new Vector2(2.18f, -1.55f) }, LegWheels = 1, TitleD = 8.4f, TitleWide = 3.4f, TitleTall = 0.5f, TitleAt = 50,
+        };
         public static AirSpec[] Found => found ??= new[] { Otter, Lear, Convair };
         static AirSpec[] found;
 

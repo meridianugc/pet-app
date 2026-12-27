@@ -35,8 +35,8 @@ namespace PocketPet
     [Serializable]
     public class AirlineSave
     {
-        public string name = "", hex = "#12315E", trim = "#2D6CDF"; public double clock = 6 * 60; public float stars = 3, fame; public int purse, day, nextRoute = 1, trips, people, paid, rivalAt; public long earned; public bool open;
-        public bool noRings; public List<AirRoute> routes = new List<AirRoute>(); public List<AirHand> crew = new List<AirHand>(), asking = new List<AirHand>(); public List<AirBuzz> buzz = new List<AirBuzz>(); public List<AirGuest> guests = new List<AirGuest>(); public List<string> news = new List<string>(), rights = new List<string>();     // rights: cities you may land at
+        public string name = "", hex = "#12315E", trim = "#2D6CDF"; public double clock = 6 * 60; public float stars = 3, fame; public int purse, day, nextRoute = 1, trips, people, paid, rivalAt, oddsFlown; public long earned; public bool open;
+        public bool noRings; public List<AirRoute> routes = new List<AirRoute>(); public List<AirHand> crew = new List<AirHand>(), asking = new List<AirHand>(); public List<AirBuzz> buzz = new List<AirBuzz>(); public List<AirGuest> guests = new List<AirGuest>(); public List<string> news = new List<string>(), rights = new List<string>(), odds = new List<string>();     // rights: cities you may land at
     }
 
     /// How the airline runs: who wants to fly, when planes leave and come back, what it earns, how people feel about it.

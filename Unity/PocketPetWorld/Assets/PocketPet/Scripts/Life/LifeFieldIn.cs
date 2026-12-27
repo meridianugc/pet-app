@@ -63,6 +63,9 @@ namespace PocketPet
             var clock = System.Diagnostics.Stopwatch.StartNew(); p.Root = new GameObject(p.Name); p.Root.transform.SetParent(fieldInside.transform, false); var y = FieldYard(p.Root.transform); if (!p.Known) y.House = p.Name == "Tower" ? towerHouse : fieldHouse; y.Firm = !p.Known; p.Known = true; p.Draw(y); p.Folk = AddFolk(p.Root.transform, y.People); FieldStrollers(p); Reach.Sort(p.Root.transform); p.Took = (float)clock.Elapsed.TotalMilliseconds;
         }
 
+        /// Everything up at once and staying up: for the wall scan, which looks at all of it from far off.
+        bool fieldPartsAll; void AllFieldParts() { fieldPartsAll = true; foreach (var p in fieldParts) if (p.Root == null) DrawPart(p); }
+
         void DropPart(FieldPart p) { DropFolk(p.Folk); p.Folk = null; FreePlane(p.Root.transform); p.Root = null; }
 
         /// People on their way somewhere.
@@ -76,7 +79,7 @@ namespace PocketPet
         void FieldInTick()
         {
             if (summitFolk == null && PocketPet.Town.SummitFolk != null) SummitPeople(); FolkTick(); if (fieldInside == null) return; bool here = Abroad.Here == null && !(Inside && !InField) && !InCabin; var me = InCar && MyCar != null ? MyCar.transform.position : You.gameObject.activeInHierarchy ? You.transform.position : Rig.Cam.transform.position; float feet = ParkingGarage.FootY; bool camera = !You.gameObject.activeInHierarchy && !InCar; if (camera) feet = me.y - 1.6f;
-            if (Time.time >= fieldPartDue)
+            if (!fieldPartsAll && Time.time >= fieldPartDue)
             {
                 fieldPartDue = Time.time + 0.12f; FieldPart next = null; float best = 1e9f; bool gone = false; float far = InPlane || InCar && Mathf.Abs(MyCar.Speed) > 22 ? 0.6f : 1;
                 foreach (var p in fieldParts)

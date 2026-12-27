@@ -93,9 +93,9 @@ namespace PocketPet
 
         Transform sky; readonly List<Transform> skyRows = new List<Transform>(); const float SkyLong = 2400;
         /// A white deck far below with heaps on it, in four stretches that follow one another round and round.
-        void SkyOn(bool on)
+        void SkyOn(bool on, float high = 1600)
         {
-            if (!on) { if (sky != null) { foreach (var f in sky.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null && f.sharedMesh.name == Kit.KitMesh) Destroy(f.sharedMesh); Destroy(sky.gameObject); } sky = null; skyRows.Clear(); return; } if (sky != null) return; sky = new GameObject("Over the clouds").transform; sky.SetParent(transform, false); var at = new Vector3(0, 1600, -15000);
+            if (!on) { if (sky != null) { foreach (var f in sky.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null && f.sharedMesh.name == Kit.KitMesh) Destroy(f.sharedMesh); Destroy(sky.gameObject); } sky = null; skyRows.Clear(); return; } if (sky != null) return; sky = new GameObject("Over the clouds").transform; sky.SetParent(transform, false); var at = new Vector3(0, high, -15000);
             var k = new Kit(); var white = Shapes.Mat(Shapes.Hex("#F6F8FB"), 0.05f); var shade = Shapes.Mat(Shapes.Hex("#E1E7EF"), 0.05f); float deck = -250; var rnd = new System.Random(UnityEngine.Random.Range(0, 999)); float R() => (float)rnd.NextDouble();
             k.Ground(shade, new Rect(-0.5f, -2600, SkyLong + 1, 5200), deck, 0.01f);
             for (int i = 0; i < 150; i++) { float z = -2500 + R() * 5000, r = (30 + R() * 130) * (1 + Mathf.Abs(z) / 3200), x = R() * SkyLong; k.Dome(i % 3 == 0 ? shade : white, new Vector3(x, deck - r * 0.16f, z), r, r * (0.3f + R() * 0.34f), 12, 4); if (R() < 0.45f) k.Dome(white, new Vector3(x + r * 0.7f, deck - r * 0.12f, z + r * 0.4f), r * 0.66f, r * 0.34f, 10, 3); }

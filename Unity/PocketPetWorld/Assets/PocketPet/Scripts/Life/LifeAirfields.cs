@@ -158,7 +158,7 @@ namespace PocketPet
         Vector3 AirWind()
         {
             if (flyWindSet is Vector3 set) return set;
-            if (Shooting) return Vector3.zero;
+            if (odd != null && (odd.Away || oddWind != Vector3.zero)) return oddWind; if (Shooting) return Vector3.zero;
             float Roll(float salt) => Mathf.Repeat(Mathf.Sin(Save.day * 53.17f + salt) * 24634.6345f, 1);
             float yaw = Roll(2.3f) * 360 + 25 * Mathf.Sin(Save.minute * 0.011f + Roll(8.8f) * 6), speed = 0.8f + 4.2f * Roll(4.9f) + 5 * Weather.Rain;
             speed *= 0.8f + 0.45f * Mathf.PerlinNoise(Time.time * 0.16f, 3.7f);
