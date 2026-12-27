@@ -411,7 +411,7 @@ namespace PocketPet
 
         void Tap(Vector2 screen, bool full = false)
         {
-            if (garageRide) return;
+            if (garageRide) { LetGoTap(); return; }
             var ray = Rig.Cam.ScreenPointToRay(screen);
             var hits = Physics.RaycastAll(ray, 400);
             Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
@@ -419,7 +419,7 @@ namespace PocketPet
             {
                 if (h.collider.GetComponentInParent<Sim>() == You) { OpenSelfMenu(screen); return; }
                 var t = h.collider.GetComponentInParent<Thing>();
-                if (t != null && !CanTouch(t)) continue;
+                if (t != null && (!CanTouch(t) || BehindWall(t, h.point))) continue;
                 if (t != null && !full && TryPrimary(t)) return;
                 if (t != null && (t.Menu != null || t.Acts.Exists(a => !a.Hidden))) { OpenThingMenu(t, screen); return; }
             }

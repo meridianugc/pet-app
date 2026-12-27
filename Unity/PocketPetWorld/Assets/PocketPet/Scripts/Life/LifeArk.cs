@@ -136,13 +136,13 @@ namespace PocketPet
             Save.arkSingDay = Save.day; Earn(1800, "Tips at the Ark theater"); Hud.Say("Somebody threw a bracelet.", Hud.Gold, 3);
         }
 
-        /// Down the steps, two laps of the baths, and out again.
+        /// Down the steps, two laps of the baths, and out again: at the nearest side, whenever you've had enough.
         IEnumerator ArkSwim(Workplace w)
         {
             if (garageRide) yield break;
-            BeginUnderRide(); var edge = w.O + new Vector3(30.4f, 0, 66); yield return Walk(edge, 5); var body = You.Look.Body; var cam = Rig.Cam.transform; Vector3 c0 = cam.position; var r0 = cam.rotation; Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; AirSounds.Under("splash", 0.6f);
+            BeginUnderRide(); var edge = w.O + new Vector3(30.4f, 0, 66); yield return Walk(edge, 5); var worn = Undress(); CanLetGo("Get out"); yield return null; var body = You.Look.Body; var cam = Rig.Cam.transform; Vector3 c0 = cam.position; var r0 = cam.rotation; Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; AirSounds.Under("splash", 0.6f);
             Vector3 mid = w.O + new Vector3(39, 0, 66); float a = Mathf.PI, gone = 0; You.Sitting = false; You.Look.Play("walk", true, true); const float laps = 2, speed = 0.36f; var start = edge; float deep = 0;
-            while (a < Mathf.PI * (1 + laps * 2))
+            while (a < Mathf.PI * (1 + laps * 2) && !LetMeGo && ShopIn == w)
             {
                 float dt = Mathf.Min(Time.deltaTime, 0.1f); gone += dt; float into = Mathf.Clamp01(gone / 1.8f); if (into >= 1) a += dt * speed * (0.85f + 0.3f * Mathf.Abs(Mathf.Sin(gone * 1.7f))); deep = Mathf.SmoothStep(0, 1, into);
                 var on = mid + new Vector3(Mathf.Cos(a) * 6.2f, 0, -Mathf.Sin(a) * 4.2f); var at = Vector3.Lerp(start, on, deep); var way = into < 1 ? Vector3.right : new Vector3(-Mathf.Sin(a) * 6.2f, 0, -Mathf.Cos(a) * 4.2f); float yaw = Quaternion.LookRotation(way).eulerAngles.y;
@@ -152,8 +152,13 @@ namespace PocketPet
                 cam.SetPositionAndRotation(Vector3.Lerp(gone < 1.4f ? c0 : cam.position, goal, gone < 1.4f ? e : 1 - Mathf.Exp(-dt * 2.5f)), Quaternion.Slerp(gone < 1.4f ? r0 : cam.rotation, look, gone < 1.4f ? e : 1 - Mathf.Exp(-dt * 4))); Rig.Focus = at;
                 Save[Need.Fun] += dt * 1.6f; Save[Need.Hygiene] += dt * 2; Save[Need.Energy] -= dt * 0.2f; Save.skills[(int)Skill.Fitness] += dt * 1.2f; yield return null;
             }
-            var from = You.transform.position; var b0 = body.localPosition; var q0 = body.localRotation; yield return Over(1.4f, t => { float k = Mathf.SmoothStep(0, 1, t); You.transform.position = Vector3.Lerp(from, edge, k); body.localPosition = Vector3.Lerp(b0, Vector3.zero, k); body.localRotation = Quaternion.Slerp(q0, Quaternion.identity, k); });
-            UnderStand(w, w.St["swim"].Stand, 0); garageRide = false; Toast("Two laps, and nobody in your lane.");
+            // Out at the nearest side.
+            bool whole = !LetMeGo; var from = You.transform.position; var pool = Workplace.ArkBath; var out1 = edge; float near = 99;
+            foreach (var side in new[] { new Vector3(pool.xMin - 0.6f, 0, from.z - w.O.z), new Vector3(pool.xMax + 0.6f, 0, from.z - w.O.z), new Vector3(from.x - w.O.x, 0, pool.yMin - 0.6f), new Vector3(from.x - w.O.x, 0, pool.yMax + 0.6f) })
+            { var p = w.O + side; float d = Flat(p - from).magnitude; if (d < near && w.Grid.Walkable(HouseGrid.ToCell(p))) { near = d; out1 = p; } }
+            var b0 = body.localPosition; var q0 = body.localRotation; var t0 = You.transform.rotation; var ashore = Flat(out1 - from); float yaw1 = ashore.sqrMagnitude > 0.01f ? Quaternion.LookRotation(ashore).eulerAngles.y : 0; AirSounds.Under("splash", 0.4f);
+            if (ShopIn == w) yield return Over(Mathf.Clamp(Flat(out1 - from).magnitude / 1.6f, 0.9f, 2.4f), t => { float k = Mathf.SmoothStep(0, 1, t), up = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.35f, 1, t)); You.transform.SetPositionAndRotation(Vector3.Lerp(from, out1, k), Quaternion.Slerp(t0, Quaternion.Euler(0, yaw1, 0), Mathf.Min(1, t * 2))); body.localPosition = Vector3.Lerp(b0, Vector3.zero, up); body.localRotation = Quaternion.Slerp(q0, Quaternion.identity, up); });
+            Dress(worn); if (ShopIn == w) UnderStand(w, out1, yaw1); garageRide = false; if (whole) Toast("Two laps, and nobody in your lane.");
         }
 
         // ---------- Your suite ----------

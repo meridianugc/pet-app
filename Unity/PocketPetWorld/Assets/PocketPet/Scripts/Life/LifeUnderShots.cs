@@ -21,7 +21,7 @@ namespace PocketPet
     {
         IEnumerator UnderShots(Func<string, float, IEnumerator> snap, string folder)
         {
-            var log = new StringBuilder(); int bad = 0;
+            var log = new StringBuilder(); int bad = 0; var closedOff = new List<Vector2Int>(); Sim.ThroughWalls = 0;
             void Write() => File.WriteAllText(Path.Combine(folder, "under-report.txt"), log.ToString());
             void Note(string s) { log.AppendLine(s); Write(); }
             void Check(string what, bool ok, string more = "") { if (!ok) bad++; Note((ok ? "PASS  " : "FAIL  ") + what + (more != "" ? "  (" + more + ")" : "")); }
@@ -32,6 +32,18 @@ namespace PocketPet
             IEnumerator Clean() { var op = Resources.UnloadUnusedAssets(); while (!op.isDone) yield return null; GC.Collect(); yield return null; }
             IEnumerator Play(float s) { for (float t = 0; t < s; t += Time.deltaTime) yield return null; }
             IEnumerator Until(Func<bool> ok, float most) { float t = 0; while (!ok() && t < most) { t += Time.deltaTime; yield return null; } }
+            // Anything that carries you along: never across a wall on the way, and off it a moment after you ask.
+            IEnumerator Watched(string name, float after, Action stop)
+            {
+                yield return Until(() => garageRide, 20); int crossed = 0; string where = ""; var was = You.transform.position; float t0 = Time.time, asked = -1; bool shown = false;
+                while (garageRide && Time.time - t0 < 90)
+                {
+                    yield return null; var now = You.transform.position; float step = Flat(now - was).magnitude; if (step > 0.001f && step < 3 && You.WallTo(was)) { crossed++; where = (now - ShopIn.O).ToString("0.0"); } was = now;
+                    if (asked < 0 && Time.time - t0 > after && LettingGo) { shown = mainImg.gameObject.activeInHierarchy && offer == letGoAct; asked = Time.time; stop(); }
+                }
+                Check(name + ": the way out is on the big button", shown); Check(name + ": lets go of you", asked > 0 && !garageRide && Time.time - asked < 5, (Time.time - asked).ToString("0.0") + " s after asking"); Check(name + ": never through a wall", crossed == 0, crossed + " " + where);
+                yield return Play(0.4f); Check(name + ": on your feet on open floor", !You.Sitting && !undressed && You.Look.gameObject.activeSelf && You.Look.Body.localPosition.sqrMagnitude < 0.01f && ShopIn.Grid.Walkable(HouseGrid.ToCell(You.transform.position)), (You.transform.position - ShopIn.O).ToString("0.0"));
+            }
             void Look(float yaw, float pitch) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Focus = You.transform.position; if (eyes) { Rig.ShoulderFrom(yaw); Rig.ShoulderPitch = pitch; } else { Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = 5; } Rig.Snap(); }
             IEnumerator Go(Workplace w, float x, float z, float yaw, float pitch = 6) { Hud.CloseModal(); You.ResetAll(); You.Place(w.O + new Vector3(x, 0, z), yaw); Look(yaw, pitch); yield return Play(0.8f); Look(yaw, pitch); }
             IEnumerator Use(Thing t, string act)
@@ -134,7 +146,7 @@ namespace PocketPet
                 yield return Go(w, 44, 49, 40, 4); yield return Use(w.St["breaker"], "Throw the main switch"); Look(180, 0); yield return snap(n + "1-waking", 2.6f); yield return Until(() => !waking, 20); Check("the machine is on", wakeNow >= 1 && Save.underPower);
                 yield return Go(w, 40, 48.5f, 180, 2); yield return snap(n + "2-lost-machine-awake", 1);
                 Note("-- cart ride"); StartCoroutine(CartRide(w)); yield return Play(2); float t0 = Time.time; int shot = 3; float len = w.Rails.Length; while (cartRiding && Time.time - t0 < 200) { if (shot < 9 && Time.time - t0 > (shot - 3) * 9) { yield return snap(n + shot + "-cart", 0.02f); shot++; } yield return null; }
-                Check("the ride ends", !cartRiding && !garageRide, len.ToString("0") + " m in " + (Time.time - t0).ToString("0") + " s"); yield return snap(n + "9-off-the-cart", 0.6f);
+                Check("the ride ends", !cartRiding && !garageRide, len.ToString("0") + " m in " + (Time.time - t0).ToString("0") + " s"); yield return snap(n + "9-off-the-cart", 0.6f); StartCoroutine(CartRide(w)); yield return Watched("the cart", 8, () => offer.Tap());
                 int cash = (int)Save.money; int opened = 0; for (int i = 0; i < 8; i++) { yield return Use(w.St["lost" + i], "Open the suitcase"); yield return Play(0.8f); if (BagOpened(i)) opened++; if (i == 3) yield return snap((eyes ? "153" : "147") + "0-lost-suitcase", 0.3f); }
                 Check("eight suitcases open", opened == 8, "$" + ((int)Save.money - cash)); n = eyes ? "153" : "147";
                 yield return Ride("elevator to Bag Works", CabRide(w, 0, 1), 1, n + "1-cab"); yield return Ride("elevator back down", CabRide(under, 0, 2), 2); w = under; Check("the power stayed on", wakeNow >= 1);
@@ -268,7 +280,14 @@ namespace PocketPet
                 // Something to do in each.
                 yield return Go(w, 85, 39.5f, 90); yield return Until(() => w.House("farm").Open >= 0.99f || w.House("farm").Ready, 10); yield return Use(w.St["produce"], "Pick strawberries"); yield return Go(w, 67.5f, 58, 0, 4); var show = w.St["show"]; You.Enqueue(show, show.Acts[0]); yield return Until(() => You.Sitting, 12); Check("sat down for the show", You.Sitting); yield return snap(N(19, "the-show"), 0.05f); You.ResetAll();
                 yield return Go(w, 67.5f, 66, 0, 4); int cash = (int)Save.money; yield return Use(w.St["sing"], "Sing for them"); Check("they tip", (int)Save.money == cash + 1800, "$" + ((int)Save.money - cash));
-                yield return Go(w, 31, 62, 45, 4); yield return Use(w.St["swim"], "Swim a few laps"); yield return Play(6); yield return snap(N(20, "swimming"), 0.05f); yield return Until(() => !garageRide, 240); Check("out of the pool on your feet", !garageRide && w.Grid.Walkable(HouseGrid.ToCell(You.transform.position))); var tub = w.St["arktub"]; You.Enqueue(tub, tub.Acts[0]); yield return Play(4); yield return snap(N(21, "hot-tub"), 0.3f); You.ResetAll();
+                yield return Go(w, 31, 62, 45, 4); yield return Use(w.St["swim"], "Swim a few laps"); yield return Play(6); yield return snap(N(20, "swimming"), 0.05f); yield return Until(() => !garageRide, 240); Check("out of the pool on your feet", !garageRide && w.Grid.Walkable(HouseGrid.ToCell(You.transform.position))); 
+                // In the robe and in armor, out halfway, from the button, a tap and the stick; and from the far side of the wall.
+                PutOnRobe(); Save.armorKind = 1; Save.armor = 30; yield return Go(w, 31, 62, 45, 4); var laps = w.St["swim"]; You.Enqueue(laps, laps.Acts[0]); StartCoroutine(Watched("the swim, by the button", 9, () => offer.Tap())); yield return Until(() => garageRide, 20); yield return Play(6); Check("nobody swims in a robe", !InRobe && You.Look.GetComponent<Robe>() == null && vestLook == null); yield return snap(N(43, "swimming-in-your-own-clothes"), 0.02f); yield return Until(() => !garageRide, 60); yield return Play(1); Check("the robe's back on", InRobe && You.Look.GetComponent<Robe>() != null); yield return snap(N(44, "out-at-the-side"), 0.4f);
+                yield return Go(w, 31, 62, 45, 4); You.Enqueue(laps, laps.Acts[0]); yield return Watched("the swim, by a tap", 16, () => Tap(Center2())); HangUpVest(); Save.armorKind = 0; Save.armor = 0;
+                yield return Go(w, 30, 52.5f, 0, 0); yield return Play(1); var overWall = laps.GetComponentInChildren<Collider>().bounds.center; Check("the pool can't be tapped through the wall", BehindWall(laps, overWall)); StartCoroutine(ArkSwim(w)); yield return Watched("the swim, from outside the baths", 14, () => letGo = true);
+                yield return Go(w, 30, 52.5f, 0, 0); WalkOff(w.House("pool"), true); You.Enqueue(laps, laps.Acts[0]); yield return Play(4); Check("no way in, no swim", !garageRide && You.Current == null && !w.House("pool").Area.Contains(new Vector2(You.transform.position.x - w.O.x, You.transform.position.z - w.O.z)), (You.transform.position - w.O).ToString("0.0")); WalkOff(w.House("pool"), false); yield return Go(w, 31, 62, 45, 4);
+                void WalkOff(Workplace.BlockHouse h, bool shut) { var d = h.Door - w.O; for (float x = d.x - 4; x <= d.x + 4; x++) { var c = HouseGrid.ToCell(w.O + new Vector3(x, 0, 54.5f)); if (shut) { if (w.Grid.Walkable(c)) { w.Grid.Block(c); closedOff.Add(c); } } } if (!shut) { foreach (var c in closedOff) w.Grid.Block(c, false); closedOff.Clear(); } }
+                var tub = w.St["arktub"]; You.Enqueue(tub, tub.Acts[0]); yield return Play(4); yield return snap(N(21, "hot-tub"), 0.3f); You.ResetAll();
                 // The suite.
                 Check("it isn't yours yet", w.St["arkbed"].Acts[0].Blocked(Save) != null && w.St["lockdown"].Acts[0].Blocked(Save) != null); yield return Go(w, 19.5f, 33, 0, 4); yield return Use(w.St["arkdesk"], "Buy this suite"); yield return Dialed(N(22, "suite-4"), "the suite's for sale"); cash = (int)Save.money; PickOf("Suite 4"); yield return Until(() => !suiteBusy, 30); yield return Play(0.5f); Check("the suite is yours", Save.arkSuite && cash - (int)Save.money == SuitePrice && w.St["arkbed"].Acts[0].Blocked(Save) == null, "$" + (cash - (int)Save.money));
                 yield return Use(w.St["arkdesk"], "Redecorate"); yield return Dialed(N(23, "styles"), "the styles"); var style = Workplace.SuiteStyles[Workplace.SuiteStyles.Length - 1]; float hitch = 0; PickOf(style.Name); yield return null; while (suiteBusy) { hitch = Mathf.Max(hitch, Time.unscaledDeltaTime); yield return null; } Check("redone in " + style.Name, Save.arkStyle == style.Key, "longest frame " + (hitch * 1000).ToString("0") + " ms"); yield return Go(w, 19.5f, 32, 300, 4); yield return snap(N(24, "redone"), 0.8f);
@@ -315,7 +334,7 @@ namespace PocketPet
                 yield return snap(N(14, "star-map"), 0.6f);
 
                 // In the chair.
-                var chair = w.St["saucer"]; You.Enqueue(chair, chair.Acts[0]); yield return Until(() => garageRide, 20); yield return Watch("the saucer", 60, (3, N(15, "it-notices")), (8, N(16, "no-walls")), (16, N(17, "somebody-in-it"))); InHangar("out of the chair"); yield return snap(N(18, "after"), 0.8f);
+                var chair = w.St["saucer"]; You.Enqueue(chair, chair.Acts[0]); yield return Until(() => garageRide, 20); yield return Watch("the saucer", 60, (3, N(15, "it-notices")), (8, N(16, "no-walls")), (16, N(17, "somebody-in-it"))); InHangar("out of the chair"); You.Enqueue(chair, chair.Acts[0]); yield return Watched("the chair", 7, () => offer.Tap()); yield return snap(N(18, "after"), 0.8f);
                 yield return Use(w.St["metro"], "Go through to the Deep Line"); yield return Until(() => !garageRide && ShopIn == farStop, 30); Check("back on Zero's platform", ShopIn == farStop && farStop != null); yield return Use(farStop.St["way"], "Go through the steel door"); yield return Until(() => !garageRide && ShopIn == under, 60); InHangar("and in again"); w = under;
 
                 // Out after dark.
@@ -395,7 +414,7 @@ namespace PocketPet
                 foreach (var (at, x, z, yaw, pitch, name) in new[] { (6, 44f, 46f, 0f, 2f, "the-throne"), (7, 30f, 30f, 290f, 2f, "the-pools"), (8, 66f, 44f, 45f, 6f, "the-eggs"), (9, 50f, 20f, 60f, 2f, "the-village"), (10, 46.5f, 14f, 0f, 2f, "from-the-elevator"), (11, 24f, 46f, 330f, 2f, "the-hoard"), (12, 60f, 30f, 220f, 2f, "looking-back") }) { var p = HouseGrid.ToWorld(w.Grid.NearestWalkable(HouseGrid.ToCell(w.O + new Vector3(x, 0, z)), HouseGrid.ToCell(w.O + new Vector3(x, 0, z)))) - w.O; yield return Go(w, p.x, p.z, yaw, pitch); yield return snap(N(at, name), 0.7f); Check(name + ": lamps", w.LampsOn <= 24, w.LampsOn + " lit"); }
                 foreach (var kv in w.St) Check("can walk to " + kv.Key, kv.Value.Acts.Count == 0 || Reach(w, kv.Value.Stand)); foreach (var id in new[] { "king8", "broody8", "cook8", "tags8", "guard8a", "guard8b", "guard8c" }) Check(id + " is home", Who8(w, id) != null && Who8(w, id).gameObject.activeInHierarchy);
                 yield return Use(w.St["photo"], "Take the photo"); yield return snap(N(13, "photo-8"), 0.6f); Check("photo 8", (Save.underPhotos & 256) != 0); Hud.CloseModal(); yield return Use(w.St["eggs"], "Warm the eggs"); Check("one visit", Save.nestEggs == 1); yield return Use(w.St["stew8"], "A bowl from the pot"); yield return Use(w.St["well8"], "Look down the well"); yield return Use(w.St["tags8"], "Ask what turned up"); yield return Use(w.St["rockbed8"], "Lie on the warm stone"); You.ResetAll(); Check("no gold for a stranger", w.St["hoard8"].Acts[0].Blocked(Save) != null); Check("no egg without a gun", w.St["goldegg"].Acts[0].Blocked(Save) != null);
-                yield return Go(w, w.St["soak8"].Stand.x - w.O.x, w.St["soak8"].Stand.z - w.O.z, 270); var pool = w.St["soak8"]; You.Enqueue(pool, pool.Acts[0]); yield return Until(() => garageRide, 20); yield return Watch("the hot pool", 60, (4, N(14, "in-the-pool")), (10, N(15, "in-the-pool-later"))); InNest("out of the hot pool");
+                yield return Go(w, w.St["soak8"].Stand.x - w.O.x, w.St["soak8"].Stand.z - w.O.z, 270); var pool = w.St["soak8"]; You.Enqueue(pool, pool.Acts[0]); yield return Until(() => garageRide, 20); yield return Watch("the hot pool", 60, (4, N(14, "in-the-pool")), (10, N(15, "in-the-pool-later"))); InNest("out of the hot pool"); You.Enqueue(pool, pool.Acts[0]); yield return Watched("the hot pool", 5, () => offer.Tap());
 
                 // The deal, the lettuce and the crown.
                 yield return King(N(16, "the-king")); Check("he can't be robbed by hand", Hud.Dial != null && !Hud.Dial.Find("Take his gold").Enabled); PickOf("Make a deal"); Check("a deal", Save.kingState == 1); yield return Play(1); yield return snap(N(17, "the-king-says"), 0.2f);
@@ -444,6 +463,7 @@ namespace PocketPet
                 }
                 Check("three times down and back ends where it started, within 50 MB", ends[2] - ends[0] <= 50, ends[0] + " > " + ends[1] + " > " + ends[2] + " MB");
             }
+            Check("no script walked you straight through a wall", Sim.ThroughWalls == 0, Sim.ThroughWalls + "");
             Note(bad == 0 ? "ALL PASSED" : bad + " FAILED"); Application.logMessageReceived -= Heard;
         }
 
