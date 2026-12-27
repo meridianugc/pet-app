@@ -102,6 +102,8 @@ namespace PocketPet
             var sea = Rect.MinMaxRect(World.xMin - 300, SandEdge - 900, World.xMax + 300, SandEdge + 4);
             Look.Ground(root, sea, OceanY, water, "Ocean");
             Look.Ground(root, sea, OceanY - 3, deep, "Sea bed");
+            // The harbor reaches in to the quay, further than the beach does.
+            var harbor = Rect.MinMaxRect(HarborWest, SandEdge + 4, RiverW, -680); Look.Ground(root, harbor, OceanY, water, "Harbor water"); Look.Ground(root, harbor, OceanY - 3, deep, "Harbor bed");
             Map.Add((Rect.MinMaxRect(World.xMin, World.yMin, World.xMax, SandEdge), MapWater, 4));
             // Foam where the waves break.
             ShoreFoam(CliffEast, RiverW);
@@ -109,7 +111,8 @@ namespace PocketPet
             // Main Beach is open for swimming out to the buoy line (Town.SwimOut); cars stay out.
             // The end of Sunset Pier is open to walk around (rides, fishing).
             float ew = PierEndHalf + 0.3f;
-            Solids.Add(Rect.MinMaxRect(World.xMin - 300, SandEdge - 900, -198, SandEdge + 0.5f));
+            Limit(Rect.MinMaxRect(World.xMin - 300, SandEdge - 900, MalibuSwim.xMin, SandEdge + 0.5f));
+            Solids.Add(Rect.MinMaxRect(MalibuSwim.xMin, SandEdge - 900, -198, SwimOut));
             Solids.Add(Rect.MinMaxRect(-198, SandEdge - 900, -103, -764));      // Cliffside Manor's point (Manor.cs) has its own edges
             Solids.Add(Rect.MinMaxRect(-103, SandEdge - 900, SwimArea.xMin, SandEdge + 0.5f));
             Solids.Add(Rect.MinMaxRect(SwimArea.xMin, SandEdge - 900, PierX - ew, SwimOut));
@@ -117,11 +120,12 @@ namespace PocketPet
             Solids.Add(Rect.MinMaxRect(PierX + PierHalf + 0.2f, PierEnd, PierX + ew, SwimOut));
             Solids.Add(Rect.MinMaxRect(PierX + ew, SandEdge - 900, HarborWest, SwimOut));
             Solids.Add(Rect.MinMaxRect(PierX - ew, SandEdge - 900, PierX + ew, PierEnd - PierEndDepth - 0.3f));
-            CarOnly.Add(SwimArea);
+            foreach (var s in Swims) CarOnly.Add(Rect.MinMaxRect(s.xMin, s.yMin, s.xMax, WheelsWet));
             VesperPlace();
             // The harbor water, with the marina dock (the first one) open to walk out on.
             Solids.Add(Rect.MinMaxRect(HarborWest, SandEdge - 900, MarinaDockX - 1.5f, -680));
-            Solids.Add(Rect.MinMaxRect(MarinaDockX + 1.5f, SandEdge - 900, World.xMax + 300, -680));
+            Solids.Add(Rect.MinMaxRect(MarinaDockX + 1.5f, SandEdge - 900, CliffSwim.xMin, -680));
+            Solids.Add(Rect.MinMaxRect(CliffSwim.xMin, SandEdge - 900, World.xMax + 300, SwimOut));
             Solids.Add(Rect.MinMaxRect(MarinaDockX - 1.5f, SandEdge - 900, MarinaDockX + 1.5f, MarinaDockEnd));
         }
 
@@ -139,6 +143,9 @@ namespace PocketPet
             var slope = Shapes.Box(root, V((CliffEast + HarborWest) / 2 - 2, OceanY / 2 - 0.25f, SandEdge - 8), V(HarborWest - CliffEast + 4, 0.3f, 17), WetSand, "Beach slope");
             slope.transform.localRotation = Quaternion.Euler(-Mathf.Atan2(-OceanY + 0.6f, 17) * Mathf.Rad2Deg, 0, 0);
             Map.Add((Rect.MinMaxRect(CliffEast - 4, SandEdge, HarborWest, -646), Shapes.Hex("#E9D6A8"), 2));
+            // And under the Silver Bay cliffs.
+            var cove = Shapes.Box(root, V((RiverE + World.xMax) / 2, OceanY / 2 - 0.25f, SandEdge - 8), V(World.xMax - RiverE, 0.3f, 17), WetSand, "Beach slope");
+            cove.transform.localRotation = slope.transform.localRotation; ShoreFoam(RiverE + 1, World.xMax);
             // The Boardwalk.
             Look.Ground(root, Rect.MinMaxRect(CliffEast, -654.5f, HarborWest - 2, -646.2f), 0.03f, Sf("planks", "#B08B5E"), "The Boardwalk");
             Map.Add((Rect.MinMaxRect(CliffEast, -654.5f, HarborWest - 2, -646.2f), Shapes.Hex("#B08B5E"), 3));
@@ -178,6 +185,9 @@ namespace PocketPet
                 for (float z = -656; z > PierEnd; z -= 4) Shapes.Box(g, V(x, 0.5f, z), V(0.1f, 1.0f, 0.1f), Stucco, "Rail post");
                 Solids.Add(Rect.MinMaxRect(x - 0.15f, PierEnd, x + 0.15f, SandEdge));
             }
+            // Steel posts across the deck where cars have to stop (CarOnly over the water); you and bikes go between them.
+            var post = Shapes.Mat(Shapes.Hex("#B9BFC4"), 0.8f); var bandOn = Shapes.Mat(Shapes.Hex("#F6C531"), 0.4f);
+            for (float dx = -PierHalf + 1.1f; dx < PierHalf - 0.6f; dx += 1.6f) { Shapes.Cylinder(g, V(PierX + dx, 0.5f, WheelsWet + 0.25f), V(0.2f, 0.5f, 0.2f), post, "Bollard"); Shapes.Cylinder(g, V(PierX + dx, 0.84f, WheelsWet + 0.25f), V(0.215f, 0.06f, 0.215f), bandOn, "Bollard band"); }
             // Arch over the entrance.
             foreach (int side in new[] { -1, 1 }) Shapes.Box(g, V(PierX + side * (PierHalf + 0.4f), 3.5f, -652), V(0.8f, 7, 0.8f), Stucco, "Arch post");
             Shapes.Box(g, V(PierX, 7.4f, -652), V(PierHalf * 2 + 2.4f, 1.6f, 0.8f), Shapes.Mat(Shapes.Hex("#1F6FB2"), 0.4f), "Arch board");

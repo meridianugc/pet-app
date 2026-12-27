@@ -11,7 +11,7 @@ namespace PocketPet
     /// around you are switched on, so a country this big stays light on the phone.
     public static partial class Abroad
     {
-        public class Land
+        public partial class Land
         {
             public string Id, Name, Airport, Code, Language, Hello, Thanks, Currency;
             public Vector2 Origin;              // world position of the country's local (0, 0)
@@ -381,7 +381,7 @@ namespace PocketPet
             Town.EuroClear(l);
             l.Root = null; l.Built = false;
             l.Tiles.Clear(); l.Far.Clear(); l.Solids.Clear(); l.hash.Clear(); l.Dry.Clear(); l.Canals.Clear(); l.Water.Clear();
-            l.Roads.Clear(); l.Parking.Clear(); l.Districts.Clear(); l.Spots.Clear(); l.Map.Clear(); l.Pins.Clear(); l.Always.Clear(); l.Ways.Clear(); l.Decks.Clear(); l.Tall.Clear();
+            l.Roads.Clear(); l.Parking.Clear(); l.Districts.Clear(); l.Spots.Clear(); l.Map.Clear(); l.Pins.Clear(); l.Always.Clear(); l.Ways.Clear(); l.Decks.Clear(); l.Tall.Clear(); l.Limits.Clear(); l.LimitMetres = 0;
         }
 
         /// Frees every country except keep (null = keep none).

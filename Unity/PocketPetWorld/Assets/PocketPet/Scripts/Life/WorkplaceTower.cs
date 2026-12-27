@@ -275,6 +275,9 @@ namespace PocketPet
                 ElevatorLobby(kind, floor);
                 StairsAndWindows(kind, floor);
                 DressTower(kind, floor);
+                // Squares the furniture claims but hardly reaches (see OpenSquares).
+                if (kind == 0 && floor == 9) foreach (var (x, z) in new[] { (8.5f, 12.5f), (9.5f, 11.5f) }) Grid.Free(HouseGrid.ToCell(P(x, 0, z)));
+                if (kind == 1 && floor == 2) Grid.Free(HouseGrid.ToCell(P(16.5f, 0, 2.5f)));
                 // The walls of a floor are one shape, not a hundred.
                 if (lowWalls.Verts > 0) lowWalls.Build(root, "Walls", true, true);
                 if (tallWalls.Verts > 0) Skin.Tall.Add(tallWalls.Build(root, "Upper walls", true, true));

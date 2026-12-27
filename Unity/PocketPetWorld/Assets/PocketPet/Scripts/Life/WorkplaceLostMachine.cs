@@ -99,7 +99,7 @@ namespace PocketPet
                 if (!first) Rail(k, a0, f0, u0, p, f, u, orange, steel);
                 k.Box(tie, p - u * 0.12f, V(1.1f, 0.08f, 0.18f), Quaternion.LookRotation(f, u), Vector2.one * 0.5f, true, true);
                 float y = p.y - O.y;
-                for (float e = -1.2f; e <= 1.21f; e += 0.6f) { var c = p + side * e; if (y < 2.2f && !(c.x - O.x > 44 && c.x - O.x < 47)) Grid.Block(HouseGrid.ToCell(c)); }
+                for (float e = -0.5f; e <= 0.51f; e += 0.25f) { var c = p + side * e; if (y < 2.2f && !(c.x - O.x > 44 && c.x - O.x < 47)) Grid.Block(HouseGrid.ToCell(c)); }
                 if (n % 6 == 0 && y > 0.8f && !Rails.TrackBelow(p, s, 1.8f)) Post(k, p, side, u, beam, orange, y);
                 (a0, f0, u0, s0, first) = (p, f, u, s, false); if (++n % 40 == 0) yield return null;
             }

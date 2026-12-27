@@ -140,6 +140,7 @@ namespace PocketPet
             Airfield(k);
             // Airside is off limits on foot and by car (you get to your plane through the terminal).
             Solids.Add(Rect.MinMaxRect(AirW, TermN + 3.3f, AirE, AirN));
+            Solids.Add(Rect.MinMaxRect(TermW - 2, TermN - 0.5f, TermE + 2, TermN + 3.4f));      // no dead end between the terminal and the ramp
 
             Cargo();
 

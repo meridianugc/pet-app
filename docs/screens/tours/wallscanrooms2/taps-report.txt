@@ -1,0 +1,42 @@
+PASS  lockup: 389 squares to walk on, 288 edges, 0 blocked with nothing there
+PASS  prison: 1999 squares to walk on, 668 edges, 0 blocked with nothing there
+PASS  somebody's house 0: 171 squares to walk on, 154 edges, 0 blocked with nothing there
+PASS  somebody's house 1: 171 squares to walk on, 154 edges, 0 blocked with nothing there
+PASS  somebody's house 2: 171 squares to walk on, 154 edges, 0 blocked with nothing there
+PASS  somebody's house 3: 171 squares to walk on, 154 edges, 0 blocked with nothing there
+PASS  somebody's house 4: 171 squares to walk on, 154 edges, 0 blocked with nothing there
+PASS  somebody's house 5: 171 squares to walk on, 154 edges, 0 blocked with nothing there
+PASS  somebody's house 6: 171 squares to walk on, 154 edges, 0 blocked with nothing there
+PASS  somebody's house 7: 171 squares to walk on, 154 edges, 0 blocked with nothing there
+PASS  somebody's house 8: 171 squares to walk on, 154 edges, 0 blocked with nothing there
+PASS  somebody's house 9: 171 squares to walk on, 154 edges, 0 blocked with nothing there
+PASS  somebody's house 10: 171 squares to walk on, 154 edges, 0 blocked with nothing there
+PASS  somebody's house 11: 171 squares to walk on, 154 edges, 0 blocked with nothing there
+PASS  gala: 304 squares to walk on, 156 edges, 0 blocked with nothing there
+PASS  evidence: 74 squares to walk on, 42 edges, 0 blocked with nothing there
+PASS  hold 2: 86 squares to walk on, 108 edges, 0 blocked with nothing there
+PASS  hold 3: 86 squares to walk on, 108 edges, 0 blocked with nothing there
+PASS  chop shop: 188 squares to walk on, 86 edges, 0 blocked with nothing there
+PASS  spark lab: 188 squares to walk on, 126 edges, 0 blocked with nothing there
+PASS  yacht cabin: 198 squares to walk on, 88 edges, 0 blocked with nothing there
+PASS  car warehouse: 955 squares to walk on, 366 edges, 0 blocked with nothing there
+PASS  tunnel station: 187 squares to walk on, 84 edges, 0 blocked with nothing there
+PASS  airport italy: 1163 squares to walk on, 604 edges, 0 blocked with nothing there
+PASS  airport sweden: 1163 squares to walk on, 604 edges, 0 blocked with nothing there
+PASS  airport norrland: 1163 squares to walk on, 604 edges, 0 blocked with nothing there
+PASS  concourse 0: 3494 squares to walk on, 1628 edges, 0 blocked with nothing there
+PASS  concourse 1: 3467 squares to walk on, 1660 edges, 0 blocked with nothing there
+PASS  concourse 2: 3488 squares to walk on, 1630 edges, 0 blocked with nothing there
+PASS  airbridge: 912 squares to walk on, 688 edges, 0 blocked with nothing there
+PASS  airtrain: 273 squares to walk on, 146 edges, 0 blocked with nothing there
+PASS  citytrain: 299 squares to walk on, 184 edges, 0 blocked with nothing there
+PASS  cabin: 84 squares to walk on, 92 edges, 0 blocked with nothing there
+PASS  understop: 360 squares to walk on, 114 edges, 0 blocked with nothing there
+PASS  undervault: 187 squares to walk on, 76 edges, 0 blocked with nothing there
+PASS  tower cab: 74 squares to walk on, 58 edges, 0 blocked with nothing there
+PASS  deploy: 10721 squares to walk on, 1856 edges, 0 blocked with nothing there
+PASS  deploysnow: 10721 squares to walk on, 1856 edges, 0 blocked with nothing there
+PASS  deployjungle: 10721 squares to walk on, 1856 edges, 0 blocked with nothing there
+PASS  fleet: 6815 squares to walk on, 1270 edges, 0 blocked with nothing there
+40 rooms
+ALL PASS
