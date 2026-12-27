@@ -235,7 +235,7 @@ namespace PocketPet
             }
             // Doors and your own cars first: walk in, get in.
             var go = t.Acts.Find(x => IsPrimary(x) && x.Name != "Take a tour" && DoorBlock(t, x) == null);
-            if (go != null) return new MainAct { Say = go.Door && !go.Name.StartsWith("Drive") ? GoingOut(go.Name) ? "Go out" : "Go in" : Short(go.Name), Icon = go.Door ? "door" : ActIcons.Name(go.Name) ?? "door", Tap = () => { if (!TryPrimary(t)) all(); }, Hold = all };
+            if (go != null) return new MainAct { Say = go.Door && !go.Name.StartsWith("Drive") ? GoingOut(go.Name) ? "Go out" : "Go in" : GoingIn(go.Name) ? "Go in" : Short(go.Name), Icon = go.Door || GoingIn(go.Name) ? "door" : ActIcons.Name(go.Name) ?? "door", Tap = () => { if (!TryPrimary(t)) all(); }, Hold = all };
             int shown = t.Acts.FindAll(a => !a.Hidden).Count;
             var act = t.Acts.Find(a => !a.Hidden && DoorBlock(t, a) == null);
             // Nothing works right now (the dial says why), or it costs real money: look first.
@@ -248,6 +248,7 @@ namespace PocketPet
         }
 
         static Vector2 Center2() => new Vector2(Screen.width / 2f, Screen.height / 2f);
+        static bool GoingIn(string name) => name.StartsWith("Go in") || name.StartsWith("Walk in") || name.StartsWith("Enter");
         static bool GoingOut(string name) => name.StartsWith("Go out") || name.StartsWith("Leave") || name.StartsWith("Go back");
         /// Before the dot: "Marlow  ·  Friend" is just Marlow.
         static string Short(string s)

@@ -108,7 +108,7 @@ namespace PocketPet
                     chip.SetActive(true);
                     var rt = (RectTransform)chip.transform;
                     Ui.Place(rt, new Vector2(0, 1), new Vector2(0, 1), new Vector2(6 + (i % 3) * 96, -6 - (i / 3) * 40), new Vector2(92, 34));
-                    label.text = Goods[g].name + " " + Save.dealStock[g];
+                    label.text = Goods[g].name + "\u00A0" + Save.dealStock[g];
                 }
                 stashEmpty.gameObject.SetActive(held.Count == 0);
             }
