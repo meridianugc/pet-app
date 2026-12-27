@@ -74,6 +74,7 @@ namespace PocketPet
                     {
                         if (done >= (off ? 3 : 5)) break;
                         if (used.Exists(u => (u - r.center).magnitude < 12)) continue;
+                        if (Array.Exists(Town.Roofs.ToArray(), b => b.Item2 > LeapHigh && b.Item1.Contains(r.center))) continue;     // a shop's front, not a fence
                         bool alongX = r.width > r.height; float deep = alongX ? r.height : r.width, yaw = alongX ? 0 : 90; var dir = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
                         var mid = new Vector3(r.center.x, 0, r.center.y); var from = mid - dir * (deep / 2 + 1.5f);
                         if (!Town.Walkable(from) || !Town.Walkable(from + dir * 1.2f) || !Town.Walkable(mid + dir * (deep / 2 + 0.5f)) || !Town.Walkable(mid + dir * (deep / 2 + 0.9f)) || ParkingGarage.At(from) != null || Basement.Over(from.x, from.z) != null) continue;

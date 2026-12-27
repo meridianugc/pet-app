@@ -297,6 +297,13 @@ namespace PocketPet
                     var p0 = Vector2.Lerp(a, b, q / (float)parts); var p1 = Vector2.Lerp(a, b, (q + 1) / (float)parts); var mid = (p0 + p1) / 2; float l = (p1 - p0).magnitude; bool alongX = oz != 0; var k = K(mid.x, mid.y);
                     k.Box(granite, P(mid.x, (low + 0.02f) / 2, mid.y), alongX ? new Vector3(l, 0.02f - low, 1.0f) : new Vector3(1.0f, 0.02f - low, l), 0, 0.5f); k.Box(stone, P(mid.x, 0.1f, mid.y), alongX ? new Vector3(l, 0.2f, 1.16f) : new Vector3(1.16f, 0.2f, l), 0, 0.5f, true, true);
                     var iron = Shapes.Mat(Shapes.Hex("#2A2C2E"), 0.4f); var d = (p1 - p0) / l;
+                    // Every third mooring has a ladder down to the water.
+                    for (float t = 4; t < l - 2; t += 9)
+                    {
+                        if ((int)(t / 9) % 3 != 1) continue;
+                        var o = new Vector3(ox, 0, oz); var h = P(mid.x, mid.y) + new Vector3(d.x, 0, d.y) * (t - l / 2 + 2); h.y = 0;
+                        Rooftops.Add(new Rooftops.Climb { A = h + o * 0.95f + Vector3.up * (Town.OceanY - 0.2f), B = h + o * 0.95f, Foot = h - o * 0.45f, Land = h - o * 0.45f, Yaw = Quaternion.LookRotation(-o).eulerAngles.y, Dip = true });
+                    }
                     Town.EuroSwap(L, P(mid.x, mid.y), l / 2, 1, null, (kk, c) =>
                     {
                         for (float t = 4; t < l - 2; t += 9)

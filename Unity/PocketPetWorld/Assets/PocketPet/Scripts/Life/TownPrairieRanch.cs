@@ -120,8 +120,9 @@ namespace PocketPet
             k.Cyl(stave, Vector3.zero, r, h, 24); for (float y = 1.5f; y < h; y += 1.5f) k.Cyl(PineIron, new Vector3(0, y, 0), r + 0.04f, 0.08f, 24, false);
             k.Dome(steel, new Vector3(0, h, 0), r + 0.15f, r * 0.8f, 24, 6); k.Dome(PineSnow, new Vector3(0, h + 0.04f, 0), r * 0.9f, r * 0.75f, 20, 4);
             k.Box(steel, new Vector3(0, h / 2, -r - 0.3f), new Vector3(0.9f, h, 0.5f));
-            for (float y = 0.5f; y < h; y += 0.45f) k.Box(PineIron, new Vector3(0, y, -r - 0.65f), new Vector3(0.6f, 0.04f, 0.04f));
+            for (float y = 0.35f; y < h; y += 0.32f) k.Box(PineIron, new Vector3(0, y, -r - 0.65f), new Vector3(0.6f, 0.04f, 0.04f));
             k.Build(g, "Silo", true, true);
+            Rooftops.Add(new Rooftops.Climb { A = at + new Vector3(0, 0, -r - 0.95f), B = at + new Vector3(0, h - 1.6f, -r - 0.95f), Foot = at + new Vector3(0, 0, -r - 1.25f), Yaw = 0, End = true });
             Solids.Add(new Rect(at.x - r, at.z - r - 0.8f, r * 2, r * 2 + 0.8f)); Map.Add((new Rect(at.x - r, at.z - r, r * 2, r * 2), MapBlock, 3)); Sightline.Add(g.gameObject);
         }
 

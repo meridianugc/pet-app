@@ -311,7 +311,10 @@ namespace PocketPet
                 Shapes.Box(tower.transform, V(x, 6.0f, z), V(0.08f, 1.5f, 0.08f), wood, "Roof post");
             var lamp = Shapes.Cylinder(tower.transform, V(0.8f, 5.9f, -1.3f), V(0.3f, 0.2f, 0.3f), darkSteel, "Searchlight");
             lamp.transform.localRotation = Quaternion.Euler(70, 0, 0);
-            for (int i = 0; i < 6; i++) Shapes.Box(tower.transform, V(1.1f, 0.4f + i * 0.75f, -1.2f), V(0.5f, 0.06f, 0.06f), wood, "Ladder rung");
+            for (int i = 0; i < 15; i++) Shapes.Box(tower.transform, V(1.0f, 0.35f + i * 0.32f, -1.36f), V(0.5f, 0.05f, 0.05f), wood, "Ladder rung");
+            foreach (float s in new[] { -0.25f, 0.25f }) Shapes.Box(tower.transform, V(1.0f + s, 2.5f, -1.36f), V(0.06f, 5.0f, 0.06f), wood, "Ladder rail");
+            var lookout = Rooftops.Add(new Rect(P(25.5f, 0, 31.6f).x - 1.05f, P(25.5f, 0, 31.6f).z - 1.0f, 2.1f, 2.0f), 4.9f, 0.8f); Rooftops.Block(lookout, P(25.5f, 0, 31.6f).x, P(25.5f, 0, 31.6f).z, 0.4f, 0.4f);
+            Rooftops.Add(new Rooftops.Climb { A = P(26.5f, 0, 29.92f), B = P(26.5f, 4.8f, 29.92f), Foot = P(26.5f, 0, 29.6f), Land = P(26.45f, 4.9f, 30.75f), Yaw = 0, High = lookout, Owner = tower });
             Block(V(25.5f, 0, 31.6f), 0, V(2.4f, 1, 2.4f));
             Station(tower, "guard", "Guard tower", V(25.5f, 0, 29.9f), 0);
             Person("sentry", "Sentry", "Casual3_Male", 2, 1, 100, 100, V(25.5f, 4.9f, 31.6f), 180, false);

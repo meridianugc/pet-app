@@ -1,0 +1,35 @@
+PASS  the story wants to begin  (ready True, free True)
+PASS  every picture is there  ()
+PASS  the phone has its ring  ()
+---- 1. The Offer
+PASS  the phone rings  ()
+      part 1 done in 27 s
+PASS  the police don't book you in a story  (jail "")
+      sent back (1), part 2
+PASS  back on your feet at the checkpoint  (hp 100, wanted 0, 0 m off)
+      part 2 done in 32 s
+PASS  The Offer can be played through  (medals 14, 1 sent back, 85 s, 12 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+---- 2. Blood on Paper
+PASS  the phone rings  ()
+      sent back (1), part 1
+PASS  back on your feet at the checkpoint  (hp 100, wanted 0, 0 m off)
+PASS  you can stand at the fuse  ((1072.6, 0.0, -294.8))
+PASS  you can stand at the tape  ((1054.9, 0.0, -301.2))
+      part 1 done in 9 s
+PASS  Blood on Paper can be played through  (medals 14, 1 sent back, 32 s, 7 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+---- 3. Right Hand
+PASS  the phone rings  ()
+      part 1 done in 6 s
+      sent back (1), part 2
+PASS  back on your feet at the checkpoint  (hp 100, wanted 0, 6 m off)
+      part 2 done in 37 s
+      part 3 done in 22 s
+PASS  Right Hand can be played through  (medals 10, 1 sent back, 104 s, 10 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+PASS  a finished one can be played again  ()
+PASS  and put down again  ()
+PASS  no leftovers  ()
+PASS  no errors  (0)
+ALL GOOD

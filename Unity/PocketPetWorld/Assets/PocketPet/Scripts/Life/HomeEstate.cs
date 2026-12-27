@@ -113,6 +113,7 @@ namespace PocketPet
             var steel = Shapes.Mat(Shapes.Hex("#D5DCE2"), 0.85f);
             foreach (var dz in new[] { -0.25f, 0.25f })
                 Shapes.Pill(root, V(x1 - 0.42f, 0.7f, z1 - 0.9f + dz), V(0.05f, 0.35f, 0.05f), steel, "Ladder");
+            Rooftops.Add(new Rooftops.Climb { A = V(x1 + 0.35f, 0, z1 - 0.9f), B = V(x1 + 0.35f, 0.5f, z1 - 0.9f), Foot = V(x1 + 0.35f, 0, z1 - 0.9f), Yaw = 270, Into = "pool", Owner = surface });
             var ring = Shapes.Cylinder(root, V(cx + 1.4f, 0.5f, cz + 0.3f), V(0.75f, 0.06f, 0.75f), Shapes.Mat(Shapes.Hex("#FF8A9A"), 0.6f), "Float");
             Shapes.Cylinder(root, V(cx + 1.4f, 0.52f, cz + 0.3f), V(0.38f, 0.07f, 0.38f), Water(), "Float hole");
             Shapes.Ball(root, V(cx - 1.8f, 0.52f, cz - 0.4f), 0.32f, Shapes.Mat(Shapes.Hex("#FFD34D"), 0.7f), "Beach ball");

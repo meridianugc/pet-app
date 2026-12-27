@@ -58,7 +58,7 @@ namespace PocketPet
             if (westRows != null) return westRows;
             var l = new List<float> { -620, -420, -300, -240, -200, -175, -160, -150, -143, -136, -129, -122, -110, -95, -80, -65, -52, -40, -28, -18, -14, -6, 6, 14, 16, 17.5f };
             for (float d = 19; d < 50; d += 1.5f) l.Add(d); for (float d = 50; d < 104; d += 4.5f) l.Add(d); l.Add(104); l.Add(104);
-            for (float d = 108; d < 240; d += 5) l.Add(d); for (float d = 240; d < 480; d += 12) l.Add(d); for (float d = 480; d < 1100; d += 32) l.Add(d); for (float d = 1100; d <= 3400; d += 90) l.Add(d);
+            for (float d = 108; d < 240; d += 5) l.Add(d); for (float d = 240; d < 480; d += 6) l.Add(d); for (float d = 480; d < 800; d += 16) l.Add(d); for (float d = 800; d < 1100; d += 32) l.Add(d); for (float d = 1100; d <= 3400; d += 90) l.Add(d);
             return westRows = l.ToArray();
         }
 
@@ -75,7 +75,7 @@ namespace PocketPet
                 if (c.y < West.Top(x) - 1.5f) return d < 60 ? WestShoulder : WestDry;
                 return d < 56 && x < 60 ? WestLawn : West.CutSide(x, c.z) < 40 ? WestDry : WestPaved;
             }
-            return x < -1000 && x > -1640 && d < 140 ? WestLawn : WestDry;
+            return x < -1000 && x > -1640 && d < 128 ? WestLawn : WestDry;
         }
 
         static readonly Material WestSand = Surf.Get("sand", "#E6D2A6", 1, true), WestShoulder = Surf.Get("dirt", "#B7A488", 1, true), WestCliff = Surf.Get("dirt", "#C2A06F", 0.7f, true), WestScree = Surf.Get("dirt", "#9C8A64", 0.4f, true),
@@ -99,7 +99,7 @@ namespace PocketPet
                     {
                         float z = c + rows[j], y = West.Ground(x, z, j + 1 < h && rows[j + 1] == rows[j]);
                         // Under a road the land dips out of the way.
-                        if (rows[j] > -16 && rows[j] < 470) { var r = West.RoadAt(x, z, 0.5f); if (r != null || Mathf.Abs(rows[j]) < 13.8f && x < 120) y -= 0.35f; }
+                        if (rows[j] > -16 && rows[j] < 480 && (Mathf.Abs(rows[j]) < 13.8f && x < 120 || West.Bedded(x, z))) y -= 0.35f;
                         p[i, j] = V(x, y, z);
                     }
                     if (i % 3 == 2) yield return null;
@@ -120,21 +120,40 @@ namespace PocketPet
         IEnumerator WestRoadSteps(West.Road r, float s0, float s1)
         {
             var k = new Kit { Chart = true }; int rank = West.Roads.IndexOf(r); float up = 0.036f - rank * 0.0016f, H = r.Half; var white = Pt("#F1EFE8", 0.2f); var yellow = Pt("#F2B92E", 0.25f);
-            int n = Mathf.Max(1, Mathf.CeilToInt((s1 - s0) / 4)); var pts = new List<(Vector3 p, Vector3 right, float s)>();
-            for (int i = 0; i <= n; i++) { float s = Mathf.Lerp(s0, s1, i / (float)n); var p = r.At(s, out _); r.At(Mathf.Clamp(s - 2, 0, r.Len), out var d0); r.At(Mathf.Clamp(s + 2, 0, r.Len - 0.01f), out var d1); var d = d0 + d1; d.y = 0; d.Normalize(); pts.Add((p, V(d.z, 0, -d.x), s)); }
-            Vector3 At((Vector3 p, Vector3 right, float s) q, float lat, float y) => q.p + q.right * lat + Vector3.up * y;
+            // The same street under its next name is no corner.
+            bool Other(West.Road o) => o != r && o != r.Prev && o != r.Next;
+            // Four metres at a time, one near a corner, so curbs and sidewalks end right where the other street begins.
+            var pts = new List<(Vector3 p, Vector3 right, float s)>(); var stops = new List<float> { s0 };
+            while (stops[stops.Count - 1] < s1 - 0.01f)
+            {
+                float s = stops[stops.Count - 1]; var p = r.At(s, out _); bool corner = false;
+                foreach (var o in West.Roads) { if (!Other(o)) continue; float reach = o.Half + H + 12; if (p.x < o.Box.xMin - reach || p.x > o.Box.xMax + reach || p.z < o.Box.yMin - reach || p.z > o.Box.yMax + reach) continue; if (o.Off(p.x, p.z, out _, out _) < reach) { corner = true; break; } }
+                float to = s + (corner ? 0.8f : 4); stops.Add(to > s1 - 0.3f ? s1 : to);
+            }
+            int n = stops.Count - 1;
+            for (int i = 0; i <= n; i++) { float s = stops[i]; var p = r.At(s, out _); var d0 = r.Dir(s - 2); var d1 = r.Dir(s + 2); var d = d0 + d1; d.y = 0; d.Normalize(); pts.Add((p, V(d.z, 0, -d.x), s)); }
+            Vector3 At((Vector3 p, Vector3 right, float s) q, float lat, float y) { var at = q.p + q.right * lat; if (r.Onto.Length > 0) at.y = r.Lie(at.x, at.z, at.y); at.y += y; return at; }
             void Strip(Material m, int i, float l0, float y0, float l1, float y1) { var a = pts[i]; var b = pts[i + 1]; k.Quad(m, At(a, l0, y0), At(b, l0, y0), At(b, l1, y1), At(a, l1, y1), new Vector2(l0, a.s) / 2, new Vector2(l0, b.s) / 2, new Vector2(l1, b.s) / 2, new Vector2(l1, a.s) / 2); }
             // Another road here? Then no curb, no sidewalk and no lines run through it.
-            bool Met(Vector3 q, float pad) { foreach (var o in West.Roads) { if (o == r) continue; float reach = o.Half + pad; if (q.x < o.Box.xMin - reach || q.x > o.Box.xMax + reach || q.z < o.Box.yMin - reach || q.z > o.Box.yMax + reach) continue; if (o.Off(q.x, q.z, out float y, out _) < reach && Mathf.Abs(y - q.y) < 2) return true; } return false; }
+            bool Met(Vector3 q, float pad) { foreach (var o in West.Roads) { if (!Other(o)) continue; float reach = o.Half + pad; if (q.x < o.Box.xMin - reach || q.x > o.Box.xMax + reach || q.z < o.Box.yMin - reach || q.z > o.Box.yMax + reach) continue; if (o.Off(q.x, q.z, out float y, out _) < reach && Mathf.Abs(y - q.y) < 2) return true; } return false; }
+            // Grass keeps right out of every other street, its sidewalks and its own strip of grass.
+            bool Open(Vector3 q) { foreach (var o in West.Roads) { if (!Other(o)) continue; float reach = o.Half + o.Walk + 2.2f; if (q.x < o.Box.xMin - reach || q.x > o.Box.xMax + reach || q.z < o.Box.yMin - reach || q.z > o.Box.yMax + reach) continue; if (o.Off(q.x, q.z, out _, out _) < reach) return false; } return true; }
+            static bool Dash(float s) => Mathf.FloorToInt((s + 0.01f) / 4) % 3 == 0;
             for (int i = 0; i < n; i++)
             {
                 var a = pts[i]; var b = pts[i + 1]; var mid = (a.p + b.p) / 2; bool tube = r == West.Pch && mid.z > West.PortalZ;
                 Strip(WestRoad, i, -H, up, H, up); bool met = Met(mid, 1.5f);
                 foreach (int e in new[] { -1, 1 })
                 {
-                    var side = mid + a.right * e * (H + 1); if (Met(side, 0.2f)) continue; float w = tube ? 0.6f : r.Walk; if (e > 0) { }
+                    var side = mid + a.right * e * (H + 1); if (Met(side, 0.2f)) continue; float w = tube ? 0.6f : r.Walk;
                     void S(Material m, float l0, float y0, float l1, float y1) { if (e > 0) Strip(m, i, l0, y0, l1, y1); else Strip(m, i, -l1, y1, -l0, y0); }
                     S(WestCurb, H - 0.02f, up, H, 0.14f); S(WestCurb, H, 0.14f, H + 0.3f, 0.14f); S(WestWalk, H + 0.3f, 0.14f, H + w, 0.13f); S(WestCurb, H + w, 0.13f, H + w + 0.7f, -0.6f);
+                    // Grass right up to the sidewalk, laid along it, over the edge of the land behind.
+                    if (r.Verge && Open(mid + a.right * e * (H + w)) && Open(mid + a.right * e * (H + w + 3.4f)))
+                    {
+                        var spot = mid + a.right * e * (H + w + 2); var grass = WestLand(V(spot.x, Mathf.Max(spot.y, West.Top(spot.x)), spot.z), Vector3.up);
+                        if (r == West.Incline) grass = WestDry; if (grass != WestPaved) { S(grass, H + w - 0.02f, 0.1f, H + w + 2.2f, 0.05f); S(grass, H + w + 2.2f, 0.05f, H + w + 3.4f, -0.6f); }
+                    }
                     if (!met) S(white, H - 0.45f, up + 0.008f, H - 0.32f, up + 0.008f);
                 }
                 if (met) continue;
@@ -142,23 +161,23 @@ namespace PocketPet
                 if (r == West.Pch)
                 {
                     // Two lanes each way with a turning lane between: solid yellow outside, dashes inside.
-                    foreach (int e in new[] { -1, 1 }) { Strip(yellow, i, e * 1.7f - 0.06f, y, e * 1.7f + 0.06f, y); if (i % 3 == 0) { Strip(yellow, i, e * 1.45f - 0.06f, y, e * 1.45f + 0.06f, y); Strip(white, i, e * 5.6f - 0.07f, y, e * 5.6f + 0.07f, y); } }
+                    foreach (int e in new[] { -1, 1 }) { Strip(yellow, i, e * 1.7f - 0.06f, y, e * 1.7f + 0.06f, y); if (Dash(a.s)) { Strip(yellow, i, e * 1.45f - 0.06f, y, e * 1.45f + 0.06f, y); Strip(white, i, e * 5.6f - 0.07f, y, e * 5.6f + 0.07f, y); } }
                 }
                 else
                 {
                     foreach (int e in new[] { -1, 1 }) Strip(yellow, i, e * 0.13f - 0.055f, y, e * 0.13f + 0.055f, y);
-                    if (r.Lanes == 4 && i % 3 == 0) foreach (int e in new[] { -1, 1 }) Strip(white, i, e * (H * 0.46f) - 0.06f, y, e * (H * 0.46f) + 0.06f, y);
+                    if (r.Lanes == 4 && Dash(a.s)) foreach (int e in new[] { -1, 1 }) Strip(white, i, e * (H * 0.46f) - 0.06f, y, e * (H * 0.46f) + 0.06f, y);
                 }
                 if (i % 12 == 11) yield return null;
             }
             // Crosswalks where a street meets it.
             foreach (var o in West.Roads)
             {
-                if (o == r || r == West.Pch && o == West.Incline) continue;
+                if (!Other(o) || r == West.Pch && o == West.Incline) continue;
                 for (int i = 0; i < n; i++)
                 {
                     var a = pts[i]; var b = pts[i + 1]; float da = o.Off(a.p.x, a.p.z, out _, out _), db = o.Off(b.p.x, b.p.z, out _, out _), edge = o.Half + 2.2f;
-                    if ((da - edge) * (db - edge) > 0) continue; float t = Mathf.Abs(da - edge) / Mathf.Max(Mathf.Abs(da - db), 0.01f); var c = Vector3.Lerp(a.p, b.p, t); var f = (b.p - a.p).normalized;
+                    if ((da - edge) * (db - edge) > 0) continue; float t = Mathf.Abs(da - edge) / Mathf.Max(Mathf.Abs(da - db), 0.01f); var c = Vector3.Lerp(a.p, b.p, t); c.y = r.Lie(c.x, c.z, c.y); var f = (b.p - a.p).normalized;
                     for (float l = -H + 0.7f; l < H - 0.4f; l += 1.2f) { var q = c + a.right * l + Vector3.up * (up + 0.012f); var x = a.right * 0.28f; var z = f * 1.4f; k.Quad(white, q - x - z, q - x + z, q + x + z, q + x - z, Vector2.zero, Vector2.up, Vector2.one, Vector2.right); }
                 }
             }

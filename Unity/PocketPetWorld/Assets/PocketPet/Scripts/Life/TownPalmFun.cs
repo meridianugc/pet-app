@@ -287,7 +287,7 @@ namespace PocketPet
         {
             var p = transform.position;
             float floor = Town.SeaFloor(p.x, p.z);
-            bool on = floor < -0.001f && p.y < 0.05f && (Pet == null || !Pet.Riding) && (Who == null || (!Who.Sitting && !Who.Lying));
+            bool on = floor < -0.001f && p.y < 0.05f && (Pet == null || !Pet.Riding) && (Who == null || (!Who.Sitting && !Who.Lying)) && !(Rooftops.Aloft && Who != null);
             Depth = on ? Town.SwimDepth(p) : 0;
             Swimming = on && Depth > Town.SwimDeep && Pet == null;
             if (ring == null)
