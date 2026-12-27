@@ -822,6 +822,7 @@ namespace PocketPet
             a.transform.localRotation = Quaternion.Euler(0, yaw, 0);
             if (sit) a.Freeze("sitdown"); else a.Play("idle", false, true);
             if (kind != Gesture.Kind.None) a.gameObject.AddComponent<Gesture>().Set(kind, touch.HasValue ? g.TransformPoint(touch.Value) : (Vector3?)null, true);
+            if (!sit && touch.HasValue && (kind == Gesture.Kind.Type || kind == Gesture.Kind.Count || kind == Gesture.Kind.Pour)) Keeper.On(a);
             return a;
         }
 

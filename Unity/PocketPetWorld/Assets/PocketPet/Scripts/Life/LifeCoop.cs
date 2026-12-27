@@ -293,7 +293,7 @@ namespace PocketPet
                 timeClock += Time.unscaledDeltaTime;
                 if (timeClock >= 4) { timeClock = 0; SendTime(); }
             }
-            MateTick();
+            MateTick(); MatePlaneTick(Mathf.Min(Time.unscaledDeltaTime, 0.1f));
         }
 
         // ---------- People around you, mirrored to your partner ----------
@@ -375,13 +375,15 @@ namespace PocketPet
             int dance = youGroove != null && youGroove.Now == Groove.Mode.Dance ? 1 : 0;
             int car = -1; Vector3 cp = Vector3.zero; float cy = 0;
             if (InCar && MyCar != null) { car = CarKind(MyCar); cp = MyCar.transform.position; cy = MyCar.transform.eulerAngles.y; }
-            return "S|" + place + "|" + F(look.position.x) + "|" + F(look.position.y) + "|" + F(look.position.z) + "|" + F(look.eulerAngles.y) + "|" + pose + "|" + clip + "|" + dance + "|" + (int)myTouch.Now + "|" + F(myTouch.Side) + "|" + car + "|" + F(cp.x) + "|" + F(cp.z) + "|" + F(cy);
+            var air = PlaneState();
+            string line = "S|" + place + "|" + F(look.position.x) + "|" + F(look.position.y) + "|" + F(look.position.z) + "|" + F(look.eulerAngles.y) + "|" + pose + "|" + clip + "|" + dance + "|" + (int)myTouch.Now + "|" + F(myTouch.Side) ;
+            return line + (air ?? "|" + car + "|" + F(cp.x) + "|" + F(cp.z) + "|" + F(cy));
         }
 
         int CarKind(Car c)
         {
             if (c == MyCar && !riding) return Mathf.Clamp(Save.car, 0, Car.Lineup.Length - 1);
-            if (c.Spec.Bike) return MotoKind;
+            if (c.Spec.Bike) { var fit = c.GetComponent<DirtBike>()?.Fit; return fit != null ? Motorcycles.Code(fit) : MotoKind; }
             int i = Array.IndexOf(Car.Lineup, c.Spec);
             if (i >= 0) return i;
             i = Array.IndexOf(DuneRides, c.Spec);
@@ -389,7 +391,7 @@ namespace PocketPet
         }
 
         const int MotoKind = 200;
-        static Car.Model CarSpec(int kind) => kind == MotoKind ? DirtBike.Spec : kind >= 100 && kind - 100 < DuneRides.Length ? DuneRides[kind - 100] : Car.Lineup[Mathf.Clamp(kind, 0, Car.Lineup.Length - 1)];
+        static Car.Model CarSpec(int kind) => Motorcycles.IsCode(kind) ? Motorcycles.Spec(Motorcycles.FromCode(kind)) : kind == MotoKind ? DirtBike.Spec : kind >= 100 && kind - 100 < DuneRides.Length ? DuneRides[kind - 100] : Car.Lineup[Mathf.Clamp(kind, 0, Car.Lineup.Length - 1)];
 
         void Heard(string line)
         {
@@ -452,7 +454,7 @@ namespace PocketPet
 
         void DropMate()
         {
-            ClearExtras();
+            ClearExtras(); MatePlaneGone(); mateRides = false;
             PranksEnd();
             if (mate != null) Destroy(mate.gameObject);
             mate = null; mateThing = null; mateHello = ""; matePlace = "off"; mateShown = false;
@@ -472,10 +474,10 @@ namespace PocketPet
             bool dance = p[8] == "1";
             var touch = (Groove.Mode)Pi(p[9]);
             float side = Pf(p[10]);
-            int car = Pi(p[11]);
+            int car = Pi(p[11]); bool flies = MatePlaneHeard(p, car); if (flies) car = -1;
 
             bool show = matePlace == "town" || matePlace == "visit" || (matePlace == "home" && visiting);
-            mateShown = show && car < 0;
+            mateShown = show && car < 0 && !flies;
             if (mate.gameObject.activeSelf != mateShown) { mate.gameObject.SetActive(mateShown); matePose = -1; }
 
             // Their car.
@@ -697,7 +699,7 @@ namespace PocketPet
                 "bowling" => MateName + " wants to go bowling at Pinline Lanes.",
                 _ => MateName + " wants to hang out.",
             };
-            Hud.OpenModal(KindTitle(kind), new Vector2(820, 420), out var body);
+            Hud.OpenStory("red-heart", KindTitle(kind), new Vector2(820, 420), out var body);
             var text = Ui.Label("Text", body, line + "\n\nYou'll both head there now.", 27, Color.white, false, TextAnchor.UpperLeft);
             Ui.Stretch(text.rectTransform, 0, 0, 0, 100);
             var yes = Hud.Pill(body, "Let's go", Pink, Color.white, 24, () =>
@@ -848,7 +850,7 @@ namespace PocketPet
         void RefreshTogether()
         {
             if (!openTogether) return;
-            var card = Hud.OpenModal("", new Vector2(560, 790), out var body);
+            var card = Hud.OpenModal("", new Vector2(1160, 690), out var body);
             card.GetComponent<Image>().color = PhoneBg;
             var watcher = card.gameObject.AddComponent<TogetherWatcher>();
             watcher.Life = this;
@@ -858,18 +860,18 @@ namespace PocketPet
             watcher.Invited = invited;
 
             var head = Ui.Panel("Head", card, Shapes.Hex("#FF5C8A"), false, 2.5f);
-            Ui.Place(head.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(20, -16), new Vector2(440, 110));
+            Ui.Place(head.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(40, -40), new Vector2(470, 420));
             var hi = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
             hi.transform.SetParent(head.transform, false);
             hi.sprite = Icons.Get("heart"); hi.raycastTarget = false;
-            Ui.Place(hi.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(24, 0), new Vector2(52, 52));
+            Ui.Place(hi.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 70), new Vector2(170, 170));
             var title = Ui.Label("Title", head.transform, "Together", 36, Color.white, true, TextAnchor.MiddleLeft);
-            Ui.Place(title.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(92, 14), new Vector2(400, 46));
+            Ui.Place(title.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(34, 82), new Vector2(400, 60));
             var sub = Ui.Label("Sub", head.transform, "Same town, live, with your person.", 18, new Color(1, 1, 1, 0.85f), false, TextAnchor.MiddleLeft);
-            Ui.Place(sub.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(92, -24), new Vector2(340, 30));
+            Ui.Place(sub.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(34, 44), new Vector2(420, 34));
 
             var page = Ui.Rect("Page", card);
-            Ui.Place(page, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -140), new Vector2(520, 620));
+            Ui.Place(page, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-60, -40), new Vector2(520, 620));
 
             Text Line(string text, float y, int size, Color color, bool bold = false, float h = 40)
             {
@@ -884,7 +886,7 @@ namespace PocketPet
                 return b;
             }
             var close = Hud.Pill(card, "Close", new Color(1, 1, 1, 0.12f), Color.white, 20, () => { openTogether = false; Hud.CloseModal(); });
-            Ui.Place((RectTransform)close.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 18), new Vector2(200, 54));
+            Ui.Place((RectTransform)close.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(40, 130), new Vector2(470, 76));
 
             var state = link == null ? CoopLink.State.Off : link.Now;
             if (!CoopReady && !Shooting)

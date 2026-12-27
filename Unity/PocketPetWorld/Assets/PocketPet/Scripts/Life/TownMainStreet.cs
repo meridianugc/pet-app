@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -15,6 +16,7 @@ namespace PocketPet
 
         public static bool RoomAt(Vector3 p, out Rect area, out float ceiling)
         {
+            if (Rooftops.On != null && p.y > 3) { area = default; ceiling = 0; return false; }      // on the roof over it
             foreach (var (a, c) in Rooms) if (a.Contains(new Vector2(p.x, p.z))) { area = a; ceiling = c; return true; }
             area = default; ceiling = 0;
             return false;
@@ -28,6 +30,7 @@ namespace PocketPet
             public string Name, Color, Kind;      // Kind picks the room behind the glass
             public string Wall = "brick", WallHex = "#8C4A38", Trim = "#E6DFD0", Frame = "#26312C", Awning;
             public int Floors = 2, Windows = 4;
+            public bool Ajar;                     // the doors stand open and you can walk into the window room (ShopFloor.cs)
             public bool Open, OwnDoor;            // Open: walk in. OwnDoor: the door is made elsewhere (workplaces)
             public float Front => North ? MainN : MainS;
         }
@@ -59,7 +62,7 @@ namespace PocketPet
             new MainShop { X = 95, X0 = 89.5f, X1 = 100.5f, Name = "Thread & Hem", Color = "#365A6E", Kind = "clothes", WallHex = "#B08468", Trim = "#F0E8DA", Frame = "#23404F", Awning = "#5F8CA3" },
         };
 
-        class MainRoom { public GameObject Go; public Vector3 At; public readonly List<Light> Lamps = new List<Light>(); public float Far = 48; public System.Action Make; }
+        class MainRoom { public GameObject Go; public Vector3 At; public readonly List<Light> Lamps = new List<Light>(); public float Far = 48; public System.Func<IEnumerator> Make; public IEnumerator Making; }
         readonly List<MainRoom> mainRooms = new List<MainRoom>();
 
         static Material pane, lateRoom;
@@ -125,8 +128,7 @@ public void MainNight(float dark)
             var l = Ui.Label("Text", rt, text, Mathf.RoundToInt(h * 160), color, true);
             Ui.Stretch(l.rectTransform, 0, 0, 0, 0);
             l.alignment = TextAnchor.MiddleCenter;
-            l.horizontalOverflow = HorizontalWrapMode.Wrap; l.verticalOverflow = VerticalWrapMode.Truncate;
-            l.resizeTextForBestFit = true; l.resizeTextMinSize = 8; l.resizeTextMaxSize = Mathf.RoundToInt(h * 160);
+            Ui.Paint(l, text, w * 200, h * 200, h * 160);
             return l;
         }
 
@@ -223,6 +225,7 @@ public void MainNight(float dark)
             foreach (int e in new[] { -1, 1 }) Slab(k, wall, e < 0 ? -half : half - t, e < 0 ? -half + t : half, top, top + para * 0.8f, t, MainDeep);
             Slab(k, trim, -half - 0.03f, half + 0.03f, top + para, top + para + 0.08f, -0.03f, t + 0.05f, true);
             if (!nest) RoofThings(k, half, top, seed);
+            BackLadder(k, g, half, top, nest, para, seed);
 
             k.Build(g, "Building", true, true);
             // The room behind the glass.
@@ -232,14 +235,16 @@ public void MainNight(float dark)
             float deep = s.Open ? MainDeep - t : 4.4f;
             room.Go = inside.gameObject;
             // Fitted out the first time you come near, so starting the game stays quick.
-            room.Make = () =>
+            IEnumerator Fit()
             {
                 var ik = new Kit { Chart = true }; var cases = new Kit();
                 FitOut(s, ik, cases, inside, room, half - t, deep, door, seed);
-                ik.Build(inside, "Room", s.Open, true);
-                cases.Build(inside, "Cases", false, true);
-            };
-            if (s.Open) { room.Make(); room.Make = null; }
+                yield return null;
+                foreach (var steps in new[] { ik.BuildSteps(inside, "Room", s.Open, true), cases.BuildSteps(inside, "Cases", false, true) })
+                    while (steps.MoveNext()) yield return null;
+            }
+            room.Make = Fit;
+            if (s.Open) { var steps = Fit(); while (steps.MoveNext()) { } room.Make = null; }
             mainRooms.Add(room);
             glass.Build(g, "Glass", false, true);
 
@@ -305,7 +310,7 @@ public void MainNight(float dark)
             // Over the door.
             Slab(k, frame, door - dw, door + dw, head, head + 0.08f, 0, 0.14f, true);
             Slab(glass, Pane, door - dw, door + dw, head + 0.08f, high, 0.07f, 0.078f);
-            Windows.Add(new Window { Shop = signs, X0 = door - dw, X1 = door + dw, Y0 = s.Open ? head + 0.08f : 0.35f, Y1 = high, Z = 0.09f });
+            Windows.Add(new Window { Shop = signs, X0 = door - dw, X1 = door + dw, Y0 = s.Open || s.Ajar ? head + 0.08f : 0.35f, Y1 = high, Z = 0.09f });
             Slab(k, Sf("slabs", "#8B857B"), door - dw, door + dw, 0, 0.045f, -0.12f, 0.3f);
             if (!s.OwnDoor)
             {
@@ -316,7 +321,7 @@ public void MainNight(float dark)
                     // Each leaf hangs from its jamb: shut, or folded back into the shop when it's open.
                     float w = dw - 0.15f;
                     var hinge = V(door + e * (dw - 0.14f), 0, 0.1f);
-                    var turn = Quaternion.Euler(0, s.Open ? e * 84 : 0, 0);
+                    var turn = Quaternion.Euler(0, s.Open || s.Ajar ? e * 84 : 0, 0);
                     void Leaf(Material m, float cx, float cy, float sx, float sy, float sz, float dz = 0)
                         => k.Box(m, hinge + turn * V(-e * cx, cy, dz), V(sx, sy, sz), turn, Vector2.one * 0.5f, true, true);
                     Leaf(frame, 0.05f, head / 2, 0.1f, head - 0.02f, 0.05f);
@@ -480,16 +485,40 @@ public void MainNight(float dark)
         /// Rooms behind the glass only when you're near enough to look in.
         void MainLod(Vector3 cam)
         {
-            int fitted = 0;
+            MainRoom next = null; float best = 1e9f;
             foreach (var r in mainRooms)
             {
                 float d = Mathf.Max(Mathf.Abs(r.At.x - cam.x), Mathf.Abs(r.At.z - cam.z));
-                bool on = d < r.Far;
-                if (r.Make != null && d < r.Far + 14 && fitted++ < (jumped ? 2 : 1)) { r.Make(); r.Make = null; if (r.Go != null) Reach.Sort(r.Go.transform); }   // or grass grows up through the floor
+                // Fitted out a little per frame as you come up to it (RoomsStep). Close by with nothing there yet, all at once.
+                if (r.Make != null && d < (jumped ? r.Far : 20)) while (!MakeRoom(r)) { }
+                if (r.Make != null && d < r.Far + 45 && d < best) { best = d; next = r; }
+                bool on = d < r.Far && r.Make == null;
                 if (r.Go.activeSelf != on) r.Go.SetActive(on);
                 foreach (var l in r.Lamps) if (l.enabled != d < 34) l.enabled = d < 34;
             }
-            MainPeople(cam);
+            roomNext = next; roomNear = next != null && best < next.Far;
+        }
+
+        MainRoom roomNext; bool roomNear;      // the nearest shop still to be fitted out, and whether it should show already
+
+        /// One step of fitting out a shop. True once it's done.
+        static bool MakeRoom(MainRoom r)
+        {
+            r.Making ??= r.Make();
+            if (r.Making.MoveNext()) return false;
+            r.Make = null; r.Making = null; Reach.Sort(r.Go.transform);   // or grass grows up through the floor
+            return true;
+        }
+
+        readonly System.Diagnostics.Stopwatch roomClock = new System.Diagnostics.Stopwatch();
+
+        /// Every frame: a little more of the shop you're coming up to.
+        public void RoomsStep()
+        {
+            if (roomNext == null) return;
+            roomClock.Restart();
+            while (roomNext.Make != null && roomClock.Elapsed.TotalMilliseconds < (roomNear ? 3 : 1.5)) MakeRoom(roomNext);
+            if (roomNext.Make == null) roomNext = null;
         }
     }
 }

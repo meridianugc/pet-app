@@ -14,7 +14,7 @@ namespace PocketPet
         readonly List<(GameObject go, Rect solid, float until)> wrecks = new List<(GameObject, Rect, float)>();
         readonly List<(Car car, float until)> parkedAway = new List<(Car, float)>();
         bool windowOut, windowFire, ducked; Avatar gunner; GameObject gunnerGun; int gunnerKind = -1; float windowAt; Vector3 windowGoal;
-        RectTransform windowUi; Image windowFireImg, duckImg, windowImg, engineImg, engineRing; Foe windowFoe;
+        RectTransform windowUi; Image windowFireImg, duckImg, engineImg, engineRing; Foe windowFoe;
 
         CarHurt HurtOf(Car c) { if (!hurtCars.TryGetValue(c, out var h)) hurtCars[c] = h = new CarHurt(); return h; }
 
@@ -144,13 +144,13 @@ namespace PocketPet
         void WindowTick(float dt)
         {
             CarHurtTick(dt);
-            bool can = InCar && MyCar != null && !MyCar.Spec.Bike && Dash != null && !StripOn && !SlideOn && !GpOn && !boating && !Hud.Busy && !testing && Save.permit | Save.dealOn;
-            int g = can ? WindowGun() : -1; bool trouble = can && (Save.wanted > 0 || foes.Exists(f => f.Active && !f.Calm && Flat(f.Pos - MyCar.transform.position).magnitude < 60));
+            bool can = InCar && MyCar != null && !MyCar.Spec.Bike && Dash != null && !StripOn && !SlideOn && !GpOn && !boating && !Hud.Busy && !testing && (Save.permit | Save.dealOn | StoryOn);
+            int g = can ? WindowGun() : -1; bool trouble = can && (Save.wanted > 0 || Hounded || wheels.Exists(x => x.Fleeing) || foes.Exists(f => f.Active && !f.Calm && Flat(f.Pos - MyCar.transform.position).magnitude < 60));
             bool show = can && (g >= 0 && (trouble || windowOut) || trouble);
             if (windowUi == null) { if (!show) return; SetUpWindowHud(); }
             Show(windowUi, show);
             if (!show || g < 0) { if (windowOut) WindowIn(); if (!show) { ducked = false; return; } }
-            Show(windowImg, g >= 0); Show(windowFireImg, windowOut); windowImg.color = windowOut ? HudOn : HudDark; duckImg.color = ducked ? HudOn : HudDark;
+            Show(windowFireImg, g >= 0); Show(duckImg, trouble); duckImg.color = ducked ? HudOn : HudDark;
             float hp = hurtCars.TryGetValue(MyCar, out var h) ? Mathf.Clamp01(h.Hp / 100) : 1; engineRing.fillAmount = hp; engineRing.color = hp > 0.5f ? Shapes.Hex("#3DDC97") : hp > 0.2f ? Shapes.Hex("#FFC93C") : Shapes.Hex("#FF5A4E");
             if (!windowOut) { return; }
             if (Time.time - windowAt > 14 && !trouble) { WindowIn(); return; }
@@ -165,6 +165,7 @@ namespace PocketPet
             foreach (var f in foes) if (f.Active && !f.Calm) Try(BodyParts.Of(f.Body).Chest, f);
             if (windowFoe == null) foreach (var c in cruisers) if (c.Car != null && c.Leave < 0) { var t = c.Car.transform; for (int s = -1; s <= 1; s += 2) Try(t.TransformPoint(new Vector3(s * c.Car.Width * 0.49f, 0.34f, c.Car.Length * 0.31f)), null); Try(t.TransformPoint(new Vector3(0, FightMap.HeightOf(c.Car) * 0.8f, c.Car.Length * 0.12f)), null); }
 
+            if (windowFoe == null) { foreach (var x in hounds) if (x.Car != null && !x.Out) Try(x.Pos + Vector3.up * 0.95f, null); foreach (var x in wheels) if (x.Fleeing && x.Car != null) Try(x.Car.transform.TransformPoint(new Vector3(0, 0.45f, -x.Car.Length * 0.45f)), null); }
             if (Shooting && Rig.Mode == CameraRig.View.Scope) goal = windowGoal; else windowGoal = goal;      // a test picture from the side doesn't turn them round
             if (gunner == null) { var me = You.Look; gunner = Avatar.Spawn(car, me.Model, me.Skin, me.Hair, me.Top, me.Bottom, "You, out the window"); gunner.Play("idle", true, true); gunner.gameObject.AddComponent<NoLegs>().Body = gunner; }
             gunner.gameObject.SetActive(!ducked);
@@ -192,14 +193,17 @@ namespace PocketPet
             quietShot = false;
         }
 
+        void WindowLean() { ducked = false; if (windowOut) return; windowOut = true; windowAt = Time.time; Sfx("rack", 0.3f); }
+
         void SetUpWindowHud()
         {
-            windowUi = Ui.Rect("Car fight", Hud.Root); Ui.Stretch(windowUi); windowUi.SetAsFirstSibling();
-            Image At(string icon, float x, float y, float size, System.Action press, string caption) { Hud.RoundButton(windowUi, icon, HudDark, Color.white, size, press, out var img); AtCorner(img, x, y, size / 2); Hud.AddCaption(img.transform, caption); return img; }
-            windowImg = At("aim", 540, 330, 88, () => { if (windowOut) WindowIn(); else { windowOut = true; ducked = false; windowAt = Time.time; Sfx("rack", 0.3f); } }, "Window");
-            duckImg = At("crouch", 540, 440, 88, () => { ducked = !ducked; }, "Duck");
-            windowFireImg = At("crosshair", 420, 440, 120, null, "Fire"); var hold = windowFireImg.gameObject.AddComponent<HoldButton>(); hold.Changed = v => { windowFire = v; if (v) ducked = false; }; hold.Dragged = Rig.LookBy;
-            engineImg = RoundPart("Engine", windowUi, HudDark, 74, Vector2.zero); Ui.Place(engineImg.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(44, -150), new Vector2(74, 74));
+            // Under the steering thumb, so the other one stays on the gas. A touch leans you out of the window and shoots.
+            windowUi = Ui.Rect("Car fight", Hud.Safe); Ui.Stretch(windowUi); windowUi.SetAsFirstSibling();
+            Hud.RoundButton(windowUi, "crosshair", Shapes.Hex("#E2463A"), Color.white, 120, null, out windowFireImg); AtLeft(windowFireImg, 175, 478, 60); Hud.AddCaption(windowFireImg.transform, "Fire");
+            var hold = windowFireImg.gameObject.AddComponent<HoldButton>(); hold.Changed = v => { windowFire = v; if (v) WindowLean(); }; hold.Dragged = Rig.LookBy;
+            Hud.RoundButton(windowUi, "crouch", HudDark, Color.white, 96, () => { ducked = !ducked; }, out duckImg); AtLeft(duckImg, 345, 330, 48); Hud.AddCaption(duckImg.transform, "Duck");
+            Dash.KeepOff.Add(windowFireImg.rectTransform); Dash.KeepOff.Add(duckImg.rectTransform);
+            engineImg = RoundPart("Engine", windowUi, HudDark, 74, Vector2.zero); Ui.Place(engineImg.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(232, -118), new Vector2(74, 74));
             var pic = RoundPart("Car", engineImg.transform, Color.white, 38, Vector2.zero); pic.sprite = Icons.Get("car"); engineRing = RingPart("Health", engineImg.transform, HudOn, 74, 0.1f);
         }
     }

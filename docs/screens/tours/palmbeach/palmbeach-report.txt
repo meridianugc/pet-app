@@ -1,66 +1,66 @@
-30-boardwalk: 1 fps, 0.90 GB
-    draws 4710, triangles 3170383, blocks hidden 220 of 403
-    4136 pieces: T:palm 1014/1014, Traffic 724/724, T:City towers 311/17, T:Sidewalk 237/237, T:Curb 232/232, T:The Strip 174/7, T:Sunset Pier 152/147, T:I 117/117, T:Main Beach 104/4, T:Crosswalk 98/98, T:Townsperson 86/86, T:Line 85/85, T:Boardwalk shops 61/3, T:Exit gantry 53/53, T:City shops 51/12, T:Harbor block 41/1,
-31-camps: 1 fps, 0.94 GB
-    draws 4867, triangles 3056290, blocks hidden 221 of 403
-    4430 pieces: T:palm 1008/1008, Traffic 822/822, T:City towers 448/24, T:Sidewalk 275/275, T:Curb 273/273, T:The Strip 174/7, T:I 119/119, T:Main Beach 103/3, T:Line 84/84, T:Townsperson 78/78, T:Sunset Pier 73/68, T:Crosswalk 69/69, T:Exit gantry 62/62, T:Boardwalk shops 58/3, T:River wall 48/0, T:In line 44/44,
-32-tower: 1 fps, 0.96 GB
-    draws 9311, triangles 5757453, blocks hidden 230 of 403
-    8309 pieces: Traffic 846/846, T:palm 810/810, Home 787/776, T:City shops 661/77, T:City towers 506/26, Capybaras 390/390, T:Sidewalk 291/291, T:Curb 290/290, T:I 244/244, T:Townsperson 242/242, T:Surf Town 240/1, T:Pine 156/156, T:Cedar Cottage 145/145, T:Line 144/144, Side hustles 140/137, T:Crosswalk 138/138,
-33-surf-shack: 1 fps, 0.96 GB
-    draws 561, triangles 466609, blocks hidden 119 of 403
-    384 pieces: T:City shops 119/26, T:Sunset Pier 78/73, T:palm 66/66, T:Main Beach 54/5, T:Waves 14/0, Coaster car 13/13, You 9/9, Traffic 8/8, T:Harbor quay and docks 4/0, Sunset bench 4/4, T:Surf foam 2/0, T:Curb 2/2, T:Sidewalk 2/2, T:Buoy line 2/0, T:Town lawn 1/1, T:Sea bed 1/1,
-34-tiki: 1 fps, 0.96 GB
-    draws 1586, triangles 1611160, blocks hidden 246 of 403
-    1212 pieces: T:palm 309/309, T:Sunset Pier 196/191, T:Main Beach 90/5, T:City shops 83/19, T:Coast rocks 57/0, T:Crosswalk 45/45, T:Townsperson 45/45, Pier bike 42/30, T:The Strip 38/4, T:Line 27/27, T:Harbor quay and docks 23/0, T:Sidewalk 20/20, Palm Marina Jet Ski 20/20, T:Curb 20/20, T:Harbor block 19/1, T:Rock tunnel 16/0,
-35-ride-and-roll: 1 fps, 0.96 GB
-    draws 1977, triangles 1724420, blocks hidden 158 of 403
-    1598 pieces: T:palm 474/474, T:City shops 189/42, T:Sunset Pier 133/128, T:Main Beach 112/5, T:The Strip 59/4, T:Crosswalk 58/58, Traffic 49/49, T:Harbor block 41/1, T:Townsperson 41/41, T:Line 41/41, T:Coast rocks 40/0, Pier bike 39/27, T:Sidewalk 30/30, T:Curb 28/28, T:Harbor quay and docks 23/0, T:Boardwalk shops 22/3,
-36-volleyball: 1 fps, 0.96 GB
-    draws 8175, triangles 4743022, blocks hidden 159 of 403
-    7537 pieces: T:palm 1290/1290, Traffic 1254/1254, T:City towers 856/43, T:Sidewalk 447/447, T:Curb 445/445, T:City shops 417/55, T:I 287/287, T:Townsperson 203/203, T:The Flats 182/9, T:The Strip 174/7, T:Maple International 154/154, Side hustles 125/122, T:Main Beach 117/4, T:Surf Town 114/2, T:Line 102/102, Maple Police 86/86,
-37-quay: 1 fps, 0.96 GB
-    draws 5128, triangles 3794458, blocks hidden 184 of 403
-    4616 pieces: T:palm 1293/1293, Capybaras 390/390, Traffic 367/367, T:City shops 180/57, T:Pine 152/152, T:I 134/134, T:The Strip 133/7, T:Main Beach 132/1, T:Surf Town 128/0, T:Curb 122/122, T:Sidewalk 122/122, Sandline Hornet 120/120, People 117/117, T:Townsperson 113/113, T:Sidewinder Drift Park 91/53, T:Sunset Pier 78/73,
-38-dock: 2 fps, 0.99 GB
-    draws 395, triangles 520523, blocks hidden 242 of 403
-    163 pieces: T:City shops 77/77, T:Harbor quay and docks 14/1, Coastline Speedboat 13/13, Palm Marina Jet Ski 11/11, T:Coast rocks 10/0, You 9/9, Palm Marina Paddle Board 6/6, Palm Marina Kayak 6/6, T:Waves 5/0, T:Coastal Air Tours 2/2, T:Buoy line 2/0, T:Surf foam 2/0, T:River bed 1/1, T:Town lawn 1/1, T:Shore Boulevard 1/1, T:River 1/1,
-39-boats: 2 fps, 0.99 GB
-    draws 455, triangles 592433, blocks hidden 185 of 403
-    237 pieces: T:Sunset Pier 89/85, T:City shops 46/44, Palm Marina Jet Ski 20/20, T:Harbor quay and docks 17/1, Coaster car 13/13, Coastline Speedboat 13/13, T:Waves 8/0, You 7/7, Palm Marina Paddle Board 6/6, Palm Marina Kayak 6/6, Sunset bench 4/4, T:Buoy line 2/0, T:Surf foam 2/0, T:Beach slope 1/1, T:Sea bed 1/1, T:Main Beach 1/1,
-40-helicopter: 2 fps, 0.99 GB
-    draws 364, triangles 532744, blocks hidden 183 of 403
-    200 pieces: T:Coast rocks 67/0, T:City shops 62/41, T:Harbor quay and docks 19/1, T:Coastal Air Tours 16/5, T:Coastal Air Tours door 7/7, You 7/7, T:River wall 5/1, T:Sidewalk 2/2, T:Surf foam 2/0, T:Curb 2/2, T:Wall cap 1/1, T:Coast shelf 1/1, T:River bed 1/1, T:Coast Highway 1/1, T:Town lawn 1/1, T:Sound wall 1/1,
-41-air-tours: 2 fps, 0.99 GB
-    draws 814, triangles 703926, blocks hidden 176 of 403
-    607 pieces: T:City shops 65/33, T:I 63/63, T:Coast rocks 59/0, Traffic 49/49, T:Sidewalk 40/40, T:Curb 38/38, T:Hills homes 36/2, T:Bay row 34/2, T:Pump & Go station 27/27, T:Harbor quay and docks 19/1, T:Exit gantry 16/16, T:Rock tunnel 16/0, T:Coastal Air Tours 14/4, T:Lookout 11/0, T:River wall 10/2, T:Block paving 10/10,
-42-coast-bridge: 1 fps, 0.99 GB
-    draws 2226, triangles 1096319, blocks hidden 166 of 403
-    2043 pieces: Traffic 466/466, T:City towers 197/12, T:Curb 162/162, T:Sidewalk 162/162, T:Bay row 146/9, T:Hills homes 115/4, T:I 101/101, T:Coast rocks 58/0, T:Line 47/47, T:Block paving 46/46, T:Exit gantry 43/43, T:Warehouse 29/3, T:Pump & Go station 28/28, T:Containers 27/0, T:Two Barrels Brewery 26/1, T:Bolt Burger 23/1,
-43-tunnel: 2 fps, 0.99 GB
-    draws 1205, triangles 546613, blocks hidden 60 of 403
-    1003 pieces: Traffic 152/152, T:I 94/94, T:Curb 90/90, T:Sidewalk 90/90, T:Hills homes 82/3, T:Coast rocks 67/2, T:City towers 65/4, T:Line 46/46, T:Exit gantry 40/40, T:Bay row 34/2, T:Block paving 25/25, Workplace tower 21/18, T:Pump & Go station 19/19, T:Rock tunnel 17/1, T:Home ground 16/0, T:Divider 13/13,
-44-in-tunnel: 2 fps, 0.99 GB
-    draws 1274, triangles 644735, blocks hidden 49 of 403
-    1095 pieces: Traffic 217/217, T:Curb 102/102, T:Sidewalk 102/102, T:I 101/101, T:City towers 79/5, T:Coast rocks 66/2, T:Line 46/46, T:Exit gantry 42/42, T:Bay row 34/2, T:Hills homes 33/1, T:Block paving 29/29, Workplace tower 22/19, T:Pump & Go station 19/19, T:Rock tunnel 17/1, T:City shops 17/2, T:Home ground 16/0,
-45-lookout: 2 fps, 0.99 GB
-    draws 351, triangles 391933, blocks hidden 36 of 403
-    213 pieces: T:Coast rocks 68/3, T:Line 51/51, T:Pump & Go station 22/22, T:City shops 18/3, T:Lookout 15/1, T:Rock tunnel 9/1, You 7/7, T:Sidewalk 4/4, T:Curb 4/4, T:Coast Highway 2/2, T:Bay Loop 2/2, T:Wall cap 1/1, T:Bay Bridge 1/1, T:Coast shelf 1/1, T:Dock Street 1/1, T:Sound wall 1/1,
-46-cliffs: 1 fps, 0.99 GB
-    draws 4189, triangles 2077331, blocks hidden 3 of 403
-    4000 pieces: Traffic 1043/1043, T:City towers 590/33, T:Sidewalk 329/329, T:Curb 328/328, T:I 217/217, T:Bay row 204/12, T:Hills homes 186/7, T:Exit gantry 68/68, T:Overpass I 58/58, T:Coast rocks 51/4, T:Block paving 47/47, T:Containers 36/0, T:Warehouse 36/4, T:River wall 32/0, T:Pump & Go station 32/32, T:Cliff Ridge 29/19,
-47-sea-view: 1 fps, 0.99 GB
-    draws 9505, triangles 5003149, blocks hidden 0 of 403
-    8999 pieces: T:palm 1254/1254, Traffic 1250/1250, Home 787/776, T:City towers 714/35, T:Sidewalk 439/439, T:Curb 437/437, Capybaras 390/390, T:I 292/292, T:Surf Town 243/0, T:The Flats 182/9, T:Pine 156/156, Side hustles 140/137, T:The Strip 132/7, T:Hills homes 123/4, Sandline Hornet 120/120, T:Main Beach 119/8,
-48-beach-golden: 1 fps, 0.99 GB
-    draws 6188, triangles 4329923, blocks hidden 176 of 403
-    5130 pieces: T:palm 1089/1089, Traffic 1041/1041, T:City towers 584/30, T:Sidewalk 300/300, T:Curb 296/296, T:The Strip 176/9, T:City shops 159/32, T:I 137/137, T:Main Beach 110/6, T:Townsperson 108/108, T:Line 78/78, T:Sunset Pier 77/72, T:Boardwalk shops 67/3, T:Exit gantry 59/59, T:Crosswalk 58/58, T:River wall 48/0,
-49-harbor-golden: 1 fps, 0.99 GB
-    draws 1451, triangles 1397360, blocks hidden 274 of 403
-    876 pieces: T:City shops 213/98, T:I 64/64, T:palm 63/63, Traffic 56/56, T:Coast rocks 53/0, T:Curb 49/49, T:Sidewalk 49/49, T:Townsperson 44/44, T:Harbor quay and docks 26/1, T:City towers 25/2, T:Line 24/24, T:Exit gantry 19/19, T:Pump & Go station 19/19, T:Rock tunnel 16/0, T:Coastal Air Tours 16/4, T:Block paving 15/15,
-50-bay-golf: 1 fps, 0.99 GB
-    draws 1594, triangles 1021868, blocks hidden 76 of 403
-    1341 pieces: T:Silver Bay International Circuit 490/182, T:Maple International 249/235, Formula cars 198/198, T:Tree 136/136, T:Stall 69/69, T:River wall 34/2, T:Far hill 32/32, T:Hole 25/0, T:Overpass I 22/22, Workplace tower 21/18, T:Pilaster 18/18, T:Redline Dragway 18/13, T:City shops 4/1, T:Parking lot 3/3, T:Far lawn 2/2, T:Under the overpass 2/2,
-51-bay-golf-above: 1 fps, 0.99 GB
-    draws 2138, triangles 1358404, blocks hidden 52 of 403
-    1775 pieces: T:Silver Bay International Circuit 446/201, Formula cars 330/330, T:City shops 164/15, T:Tree 124/124, Traffic 99/99, T:City towers 97/9, T:Hills homes 66/3, T:Hole 49/0, T:Townsperson 48/48, T:Curb 43/43, T:Sidewalk 43/43, T:Street life 36/26, T:Exit gantry 31/31, T:Lane 26/26, T:Line 18/18, T:Far hill 17/17,
+30-boardwalk: 1 fps, 2.15 GB
+    draws 4053, triangles 2476471, blocks hidden 358 of 660
+    3485 pieces: palm 864/864, City towers 318/17, I 303/303, Sidewalk 237/237, Sunset Pier 220/212, Street paint 196/0, The Strip 174/7, I and I 142/142, Street lamp 106/106, Main Beach 104/4, Boardwalk shops 62/3, Exit gantry 62/62, Street life 56/0, City shops 50/11, Harbor block 41/1, Near grass 37/0,
+31-camps: 1 fps, 2.16 GB
+    draws 4119, triangles 2469289, blocks hidden 341 of 660
+    3599 pieces: palm 834/834, City towers 456/24, I 305/305, Sidewalk 273/273, Street paint 184/0, I and I 180/180, The Strip 174/7, Street lamp 104/104, Main Beach 103/3, Street life 96/0, Sunset Pier 78/70, Exit gantry 67/67, Boardwalk shops 59/3, City shops 44/9, River wall 44/0, Harbor block 41/1,
+32-tower: 0 fps, 2.18 GB
+    draws 6452, triangles 3286277, blocks hidden 347 of 660
+    5506 pieces: palm 798/798, City towers 512/26, I 465/465, Sidewalk 293/293, Surf Town 244/1, I and I 234/234, Street paint 203/0, Pinecrest 144/46, I West 127/127, Cedar Cottage 115/63, Red Mesa 110/16, Maple Lane south 105/4, Street life 104/0, Pine 101/0, Maple Lane north 87/3, Downtown towers 85/4,
+33-surf-shack: 2 fps, 2.05 GB
+    draws 598, triangles 675971, blocks hidden 293 of 684
+    394 pieces: Sunset Pier 106/98, palm 66/66, Main Beach 54/5, City shops 46/9, Near grass 37/0, Street lamp 18/18, Waves 12/0, You 8/8, Far grass 6/0, I 6/6, Sunset Pier door 6/6, Clumps 6/0, Harbor quay and docks 4/0, Town lawn 4/4, Beach runway 3/3, Sidewalk 2/2,
+34-tiki: 1 fps, 2.09 GB
+    draws 1841, triangles 1852612, blocks hidden 375 of 697
+    1417 pieces: palm 318/318, Sunset Pier 211/203, I 191/191, Main Beach 96/5, City shops 58/14, Coast rocks 57/0, Street lamp 56/56, The Strip 40/4, Near grass 39/0, Street paint 30/0, Pier bike 27/21, Sidewalk 26/26, Street life 25/0, Wild 24/0, Harbor quay and docks 24/0, Harbor block 19/1,
+35-ride-and-roll: 1 fps, 2.11 GB
+    draws 2155, triangles 1893638, blocks hidden 297 of 697
+    1698 pieces: palm 519/519, I 148/148, Sunset Pier 142/134, Main Beach 120/5, City shops 105/23, Street lamp 86/86, The Strip 60/4, Street paint 51/0, Harbor block 43/1, Coast rocks 40/0, Sidewalk 39/39, Wild 39/0, Near grass 35/0, Street life 28/0, Boardwalk shops 25/3, Harbor quay and docks 24/0,
+36-volleyball: 1 fps, 2.11 GB
+    draws 6949, triangles 3428411, blocks hidden 303 of 697
+    6231 pieces: palm 996/996, City towers 856/43, I 540/540, Sidewalk 445/445, City shops 424/55, I and I 263/263, Street paint 252/0, The Flats 215/9, The Strip 174/7, Maple International 151/151, Main Beach 118/4, Surf Town 114/2, Street lamp 112/112, Street life 105/0, Exit gantry 92/92, Boardwalk shops 66/2,
+37-quay: 1 fps, 2.12 GB
+    draws 3953, triangles 2644454, blocks hidden 429 of 711
+    3394 pieces: palm 789/789, I 350/350, I and I 166/166, Main Beach 133/1, The Strip 133/7, Surf Town 128/0, Street paint 125/0, Sidewalk 120/120, Street lamp 102/102, Sunset Pier 100/92, Pine 93/0, City shops 92/49, Sidewinder Drift Park 90/52, I West 88/88, Boardwalk shops 57/2, Street life 48/0,
+38-dock: 2 fps, 2.05 GB
+    draws 731, triangles 1249617, blocks hidden 460 of 711
+    219 pieces: City shops 78/78, Near grass 29/0, Harbor quay and docks 14/1, Coastline Speedboat 13/13, Palm Marina Jet Ski 11/11, Coast rocks 10/0, Street lamp 10/10, You 8/8, Palm Marina Paddle Board 6/6, Palm Marina Kayak 6/6, I 6/6, Waves 5/0, Clumps 5/0, Far grass 5/0, Surf foam 2/0, Buoy line 2/0,
+39-boats: 3 fps, 2.04 GB
+    draws 442, triangles 720484, blocks hidden 413 of 711
+    273 pieces: Sunset Pier 96/88, City shops 48/46, Near grass 38/0, Harbor quay and docks 17/1, Palm Marina Jet Ski 15/15, Coastline Speedboat 13/13, You 8/8, Waves 7/0, I 6/6, Clumps 6/0, Far grass 5/0, Palm Marina Kayak 4/4, Surf foam 2/0, Buoy line 2/0, Palm Marina Paddle Board 2/2, Beach slope 1/1,
+40-helicopter: 2 fps, 2.04 GB
+    draws 504, triangles 886276, blocks hidden 433 of 711
+    308 pieces: Coast rocks 67/0, City shops 62/41, I 57/57, Near grass 36/0, Harbor quay and docks 19/1, Coastal Air Tours 16/5, You 8/8, Coastal Air Tours door 7/7, Street lamp 6/6, River wall 5/1, Clumps 4/0, Far grass 4/0, Sidewalk 2/2, Town lawn 2/2, Surf foam 2/0, River 1/1,
+41-air-tours: 2 fps, 2.06 GB
+    draws 1515, triangles 1321212, blocks hidden 427 of 711
+    1185 pieces: I 396/396, Wild 112/0, City shops 65/33, Coast rocks 59/0, Street paint 54/0, Sidewalk 50/50, I and I 47/47, Near grass 36/0, Hills homes 36/2, Bay row 34/2, Saltwater Junction 26/15, Exit gantry 26/26, Harbor quay and docks 19/1, Pump & Go station 17/0, Rock tunnel 16/0, Saltwater Truck Stop station 15/0,
+42-coast-bridge: 2 fps, 2.07 GB
+    draws 2491, triangles 1303508, blocks hidden 412 of 735
+    2168 pieces: I 375/375, City towers 197/12, Sidewalk 178/178, Street paint 156/0, Bay row 146/9, Wild 124/0, Hills homes 115/4, I and I 113/113, Coast rocks 58/0, Block paving 46/46, Exit gantry 45/45, Near grass 34/0, Two Barrels Brewery 28/1, Saltwater Junction 26/15, Ironside Auto & Body 25/1, Bolt Burger 23/1,
+43-tunnel: 1 fps, 2.09 GB
+    draws 2095, triangles 1146091, blocks hidden 163 of 739
+    1725 pieces: I 589/589, Wild 177/4, Sidewalk 108/108, Street paint 104/0, I and I 82/82, Hills homes 82/3, City towers 69/4, Coast rocks 67/2, Exit gantry 44/44, Saltwater Junction 38/24, Near grass 37/0, Bay row 34/2, Pump & Go station 29/0, Block paving 25/25, Rock tunnel 17/1, Home ground 16/0,
+44-in-tunnel: 2 fps, 2.06 GB
+    draws 2268, triangles 1207040, blocks hidden 127 of 744
+    1817 pieces: I 659/659, Wild 174/4, Sidewalk 124/124, Street paint 123/0, I and I 89/89, City towers 83/5, Coast rocks 66/2, Exit gantry 44/44, Saltwater Junction 38/24, Near grass 36/0, Bay row 34/2, Hills homes 33/1, Block paving 29/29, Rock tunnel 17/1, City shops 17/2, Pump & Go station 17/0,
+45-lookout: 1 fps, 2.01 GB
+    draws 894, triangles 888460, blocks hidden 59 of 744
+    571 pieces: I 211/211, Wild 87/2, Coast rocks 68/3, Near grass 32/0, Saltwater Junction 26/22, Pump & Go station 20/0, City shops 18/3, Saltwater Truck Stop station 17/0, Lookout 15/1, Street paint 11/0, Sidewalk 10/10, Rock tunnel 9/1, You 8/8, I and I 6/6, Far grass 6/0, Clumps 5/0,
+46-cliffs: 1 fps, 2.03 GB
+    draws 4029, triangles 1731356, blocks hidden 10 of 744
+    3664 pieces: City towers 590/33, I 551/551, Sidewalk 339/339, Street paint 251/0, Bay row 204/12, Hills homes 186/7, I and I 147/147, Wild 137/0, Exit gantry 81/81, Overpass I 58/58, Coast rocks 51/4, Block paving 47/47, Cliff Ridge 42/13, River wall 32/0, Saltwater Junction 31/19, Overpass Loop 28/28,
+47-sea-view: 1 fps, 2.05 GB
+    draws 7131, triangles 3321068, blocks hidden 0 of 744
+    6547 pieces: palm 1266/1266, City towers 715/35, I 580/580, Sidewalk 439/439, I and I 310/310, Street paint 271/0, Surf Town 243/0, The Flats 182/9, I West 151/151, The Strip 132/7, Main Beach 127/8, Hills homes 123/4, Maple Lane south 105/4, Pine 99/0, Street lamp 98/98, Exit gantry 96/96,
+48-beach-golden: 1 fps, 2.05 GB
+    draws 4932, triangles 3355556, blocks hidden 340 of 744
+    3866 pieces: palm 813/813, City towers 585/30, I 330/330, Sidewalk 298/298, Street paint 192/0, The Strip 176/9, I and I 172/172, City shops 132/28, Main Beach 110/6, Street lamp 100/100, Sunset Pier 87/79, Street life 70/0, Exit gantry 70/70, Boardwalk shops 67/3, River wall 44/0, Harbor block 41/1,
+49-harbor-golden: 1 fps, 2.02 GB
+    draws 2329, triangles 2234964, blocks hidden 544 of 744
+    1331 pieces: I 320/320, City shops 218/98, Wild 95/0, palm 63/63, Street paint 62/0, Sidewalk 59/59, Coast rocks 53/0, I and I 51/51, Near grass 36/0, Saltwater Junction 26/15, Harbor quay and docks 26/1, Street life 25/0, City towers 25/2, Exit gantry 23/23, Street lamp 18/18, Coastal Air Tours 16/4,
+50-bay-golf: 1 fps, 2.15 GB
+    draws 2269, triangles 1378782, blocks hidden 130 of 797
+    1720 pieces: Silver Bay International Circuit 503/195, Maple International 316/275, Tree 266/9, Formula cars 198/198, I 78/78, Hill trees 76/0, I and I 34/34, Near grass 33/0, Hole 25/0, Overpass I 22/22, Far hill 19/19, Pilaster 18/18, Redline Dragway 17/12, Street paint 15/0, River wall 14/2, Eastgate Field grounds 13/1,
+51-bay-golf-above: 1 fps, 2.14 GB
+    draws 2814, triangles 1119878, blocks hidden 87 of 797
+    2394 pieces: Silver Bay International Circuit 460/215, I 350/350, Formula cars 330/330, Tree 236/2, I and I 115/115, Bayview Heights 110/7, City towers 98/9, Street paint 78/0, Home ground 75/0, Hills homes 75/3, Wild 68/0, Sidewalk 58/58, Hole 49/0, Exit gantry 40/40, Eastgate Field 32/29, Street life 29/3,

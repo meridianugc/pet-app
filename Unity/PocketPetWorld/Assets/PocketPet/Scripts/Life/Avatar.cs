@@ -35,7 +35,7 @@ namespace PocketPet
         public static readonly string[] BottomColors = { "#2D3A52", "#3B3B3F", "#6B5B4B", "#4E6E9E", "#C9B79C", "#7A2E3A", "#2F4F3A", "#E8E4DC" };
         /// Uniform colors, picked with indexes of 100 and up so the creator's swatches stay as they are:
         /// 100 olive drab, 101 desert tan, 102 navy blue, 103 dress green, 104 drill sergeant khaki.
-        public static readonly string[] Uniforms = { "#56663F", "#B49A6C", "#22304A", "#3E4A33", "#8A7A55", "#D6D9D4", "#1C1E22" };   // ...105 winter white, 106 SWAT black
+        public static readonly string[] Uniforms = { "#56663F", "#B49A6C", "#22304A", "#3E4A33", "#8A7A55", "#D6D9D4", "#1C1E22", "#C9D42E", "#4A1620", "#8CA6C2", "#D0601E" };   // ...105 winter white, 106 SWAT black, 107 the airport crew's vest, 108 a council robe, 109 the mail, 110 prison orange
         static string TopHex(int i) => i >= 100 ? Uniforms[(i - 100) % Uniforms.Length] : TopColors[Mathf.Abs(i) % TopColors.Length];
         static string BottomHex(int i) => i >= 100 ? Uniforms[(i - 100) % Uniforms.Length] : BottomColors[Mathf.Abs(i) % BottomColors.Length];
 
@@ -56,7 +56,7 @@ namespace PocketPet
         }
 
         /// Bodies rooms ask for that were never made: who comes instead (or a plain pill would stand there).
-        static readonly Dictionary<string, string> NoBody = new Dictionary<string, string> { ["Worker_Male"] = "Casual_Male", ["OldClassy_Male"] = "Suit_Male" };
+        static readonly Dictionary<string, string> NoBody = new Dictionary<string, string> { ["Worker_Male"] = "Casual_Male", ["OldClassy_Male"] = "Suit_Male", ["Casual_Female"] = "Casual2_Female" };
 
         public void Rebuild(string model, int skin, int hair, int top, int bottom, int under = -1, int socks = -1, int shoes = -1)
         {
@@ -213,13 +213,13 @@ namespace PocketPet
         // ---------- Faces: blinking, talking, a smile for the player ----------
 
         SkinnedMeshRenderer faceSkin;
-        int blinkAt = -1, talkAt = -1, smileAt = -1, gripLAt = -1, gripRAt = -1;
+        int blinkAt = -1, talkAt = -1, smileAt = -1, gripLAt = -1, gripRAt = -1, fistLAt = -1, fistRAt = -1;
         float blinkClock, blinkT = 1, mouth, smile;
         Gesture hands;
 
         void FindFace(GameObject model)
         {
-            rest.Clear(); faceSkin = null; blinkAt = talkAt = smileAt = gripLAt = gripRAt = -1; hands = null;
+            rest.Clear(); faceSkin = null; blinkAt = talkAt = smileAt = gripLAt = gripRAt = fistLAt = fistRAt = -1; hands = null;
             foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
                 var mesh = r.sharedMesh; if (mesh == null || mesh.blendShapeCount == 0) continue;
@@ -227,7 +227,7 @@ namespace PocketPet
                 for (int i = 0; i < mesh.blendShapeCount; i++)
                 {
                     string n = mesh.GetBlendShapeName(i);
-                    if (n.EndsWith("Blink")) blinkAt = i; else if (n.EndsWith("Talk")) talkAt = i; else if (n.EndsWith("Smile")) smileAt = i; else if (n.EndsWith("GripL")) gripLAt = i; else if (n.EndsWith("GripR")) gripRAt = i;
+                    if (n.EndsWith("Blink")) blinkAt = i; else if (n.EndsWith("Talk")) talkAt = i; else if (n.EndsWith("Smile")) smileAt = i; else if (n.EndsWith("GripL")) gripLAt = i; else if (n.EndsWith("GripR")) gripRAt = i; else if (n.EndsWith("FistL")) fistLAt = i; else if (n.EndsWith("FistR")) fistRAt = i;
                 }
                 break;
             }
@@ -237,8 +237,15 @@ namespace PocketPet
         /// Fingers closed round something: 0 open, 1 shut. Side 0 is the left hand.
         public void Grip(int side, float shut)
         {
-            int i = side == 0 ? gripLAt : gripRAt;
-            if (i >= 0 && faceSkin != null) faceSkin.SetBlendShapeWeight(i, Mathf.Clamp01(shut) * 100);
+            int i = side == 0 ? gripLAt : gripRAt, f = side == 0 ? fistLAt : fistRAt; if (faceSkin == null) return;
+            if (i >= 0) faceSkin.SetBlendShapeWeight(i, Mathf.Clamp01(shut) * 100); if (f >= 0) faceSkin.SetBlendShapeWeight(f, 0);
+        }
+
+        /// Shuts a hand on nothing, the thumb over the fingers: a fist, tighter than a hand round a handle.
+        public void Fist(int side, float shut)
+        {
+            int i = side == 0 ? gripLAt : gripRAt, f = side == 0 ? fistLAt : fistRAt; if (faceSkin == null) return; if (f < 0) { Grip(side, shut); return; }
+            faceSkin.SetBlendShapeWeight(f, Mathf.Clamp01(shut) * 100); if (i >= 0) faceSkin.SetBlendShapeWeight(i, 0);
         }
 
         /// Turns a hand so the palm and the fingers point where they're told (1 all the way, 0 leave it to the clip).
@@ -605,6 +612,8 @@ namespace PocketPet
             rateFrame = Time.frameCount;
         }
         public float Fade = 8;
+        /// How much of the standing pose goes into the walk (0: the plain clip).
+        public float Ease;
         /// Stepping backwards: the walk plays the other way round.
         public bool Backward;
 
@@ -629,9 +638,11 @@ namespace PocketPet
                 if (loopOnce && clip != null && !clip.isLooping && p.GetTime() > clip.length) p.SetTime(0);
                 if (clip != null && p.GetSpeed() < 0 && p.GetTime() < 0.02) p.SetTime(p.GetTime() + clip.length);
             }
+            // An easy walk: some of the standing pose mixed in, for shorter steps and knees that don't lift so high.
+            float ease = current == "walk" && Ease > 0 ? Ease : 0; int rest = ease > 0 && slots.TryGetValue("idle", out var still) ? still : -1;
             for (int i = 0; i < playables.Count; i++)
             {
-                float w = slots.TryGetValue(current, out var c) && c == i ? 1 : 0;
+                float w = slots.TryGetValue(current, out var c) && c == i ? 1 - ease : i == rest ? ease : 0;
                 mixer.SetInputWeight(i, Mathf.MoveTowards(mixer.GetInputWeight(i), w, Time.deltaTime * Fade));
             }
             // Measure how fast this person really moves, and match the stride to it, so feet
@@ -648,7 +659,7 @@ namespace PocketPet
             if (rateFrame < Time.frameCount - 1 && (current == "walk" || current == "walk_carry" || current == "run") && slots.TryGetValue(current, out var mi))
             {
                 var mp = playables[mi];
-                float rate = current == "run" ? Mathf.Clamp(measured / 3.6f, 0.75f, 1.25f) : Mathf.Clamp(measured / 1.7f, 0.62f, 1.3f);
+                float rate = current == "run" ? Mathf.Clamp(measured / 3.6f, 0.75f, 1.25f) : Mathf.Clamp(measured / (1.7f * (1 - ease * 0.85f)), 0.62f, 1.4f);
                 if (measured < 0.05f) rate = 0.8f;
                 if (mp.GetSpeed() != 0) mp.SetSpeed(Backward ? -rate : rate);
             }

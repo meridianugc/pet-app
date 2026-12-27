@@ -24,7 +24,6 @@ namespace PocketPet
 
         void SetUpMap()
         {
-            Hud.MapPressed += () => OpenMap();
             Dash.MapPressed += () => { if (!Hud.Covered) OpenMap(); };
 
             // A tall see-through beam with a bobbing pin, so the spot shows from far away.
@@ -73,7 +72,7 @@ namespace PocketPet
 
         Vector3 MePos => InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
 
-        Action wayArrive;
+        Action wayArrive; bool wayQuiet;      // the story's own waypoints come and go without a word
 
         public void SetWaypoint(Vector3 at, string name, Action arrive = null)
         {
@@ -97,6 +96,7 @@ namespace PocketPet
             navAngle = float.NaN;
             Sfx("ui_select_003", 0.5f);
             routeClock = 0; routeRaw.Clear();
+            if (wayQuiet) { wayQuiet = false; return; }
             Toast("Waypoint set: " + name + (InCar ? ". Follow the blue line." : ". Follow the blue arrow."));
         }
 
@@ -105,6 +105,7 @@ namespace PocketPet
         void ClearWaypoint(bool arrived, bool quiet = false)
         {
             if (waypoint == null) return;
+            if (wayQuiet) { wayQuiet = false; quiet = true; }
             if (arrived && !quiet) { Toast("You made it to " + waypointName + "!"); Sfx("jingle_skill", 0.5f); Burst(wayBeam.transform.position + Vector3.up * 1.5f, DriveHud.WayColor); }
             var then = arrived && !quiet ? wayArrive : null;
             wayArrive = null;
@@ -235,6 +236,7 @@ namespace PocketPet
                 var v = BlockAt(Save.turfHit);
                 list.Add(new MapPlace { At = new Vector2(v.x, v.z), Go = v, Color = Hud.Coral, Name = "Vipers on your turf", Cat = "Now" });
             }
+            if (StoryPin(out var sp, out var sn)) list.Add(new MapPlace { At = new Vector2(sp.x, sp.z), Go = sp, Color = Hud.Gold, Name = sn, Cat = "Now" });
             foreach (var p in list)
             {
                 if (p.Cat == null) p.Cat = MapCat(p.Name);

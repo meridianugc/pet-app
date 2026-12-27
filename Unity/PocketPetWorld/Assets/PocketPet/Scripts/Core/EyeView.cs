@@ -32,6 +32,10 @@ namespace PocketPet
         /// Where the eyes rest while the hands are busy with something in front of you, in degrees down.
         public float? Glance;
 
+        /// On a ladder you hang back from it on your arms, so you see the rungs and your hands.
+        public Vector3 EyesBack;
+        Vector3 eyesBack;
+
         bool PlayerView => Mode == View.Overview && FollowTarget != null && FollowTarget == Avatar.Player && Avatar.Player.gameObject.activeInHierarchy;
         bool EyesWanted => FirstPerson && !StepBack && PlayerView && Head() != null;
         /// Seeing through your own eyes right now.
@@ -61,12 +65,19 @@ namespace PocketPet
             if (me == null) return null;
             if (eyeBody == null || eyeBody.transform != me) eyeBody = me.GetComponent<Avatar>();
             if (eyeBody == null || eyeBody.Body == null) return null;
-            if (eyeBound == eyeBody.Body) return eyeHead;
-            eyeBound = eyeBody.Body; eyeHead = null; hair.Clear();
-            foreach (var r in eyeBound.GetComponentsInChildren<Renderer>(true)) if (r.name.StartsWith("Hair")) hair.Add(r);
+            if (eyeBound == eyeBody.Body)
+            {
+                if (vests != Vests.Changes) { vests = Vests.Changes; FindHair(); }
+                return eyeHead;
+            }
+            eyeBound = eyeBody.Body; eyeHead = null; vests = Vests.Changes; FindHair();
             foreach (var t in eyeBound.GetComponentsInChildren<Transform>()) if (t.name == "Head") { eyeHead = t; headScale = t.localScale; break; }
+            neckBone = eyeHead != null && eyeHead.parent != null && eyeHead.parent.name.ToLower().Contains("neck") ? eyeHead.parent : null; if (neckBone != null) neckScale = neckBone.localScale;
             return eyeHead;
         }
+
+        int vests;
+        void FindHair() { hair.Clear(); foreach (var r in eyeBound.GetComponentsInChildren<Renderer>(true)) if (r.name.StartsWith("Hair")) hair.Add(r); }
 
         public void SetFirstPerson(bool on)
         {
@@ -95,9 +106,31 @@ namespace PocketPet
         internal void EyesLate()
         {
             bool on = EyesWanted;
+            if (neckBone != null && backHidden) neckBone.localScale = neckScale;     // the head hangs from it: read where that is first
             if (on) { ApplyEyes(false); Sway(); }
             else if (wasEyes) LeaveEyes();
             if (on && eyeHead != null) HideHead();
+            BackHair(on && EyesBack != Vector3.zero);
+            // Your neck too, down to the collar.
+            if (backHidden && neckBone != null) neckBone.localScale = neckScale * 0.0001f;
+        }
+
+        /// Leaning back on a ladder puts your eyes behind your own shoulders, where long hair hangs: it's left out until you're off.
+        readonly System.Collections.Generic.List<(Renderer r, int slot)> backHair = new System.Collections.Generic.List<(Renderer, int)>();
+        Transform neckBone; Vector3 neckScale = Vector3.one;
+        bool backHidden; static Texture2D noHair; static MaterialPropertyBlock noHairBlock;
+        void BackHair(bool hide)
+        {
+            if (hide == backHidden) return;
+            backHidden = hide;
+            if (!hide) { foreach (var (r, slot) in backHair) if (r != null) r.SetPropertyBlock(null, slot); backHair.Clear(); return; }
+            if (noHair == null) { noHair = new Texture2D(1, 1, TextureFormat.RGBA32, false) { name = "No hair" }; noHair.SetPixel(0, 0, Color.clear); noHair.Apply(); }
+            noHairBlock ??= new MaterialPropertyBlock(); noHairBlock.SetTexture("_BaseMap", noHair);
+            foreach (var r in eyeBound.GetComponentsInChildren<Renderer>(true))
+            {
+                var m = r.sharedMaterials;
+                for (int i = 0; i < m.Length; i++) if (m[i] != null && m[i].name.StartsWith("Real hair_")) { r.SetPropertyBlock(noHairBlock, i); backHair.Add((r, i)); }
+            }
         }
 
         void LeaveEyes()
@@ -166,6 +199,7 @@ namespace PocketPet
             var neck = at + headOff;
             // Looking down leans the head out over the chest, so you see your own legs and feet.
             var position = neck + Vector3.up * EyeUp + level * Vector3.forward * (EyeAhead + 0.13f * Mathf.Clamp01(pitchSmooth / 70));
+            eyesBack = Vector3.Lerp(eyesBack, EyesBack, snap ? 1 : 1 - Mathf.Exp(-dt * 7)); position += eyesBack;
             position.y = Mathf.Max(position.y, at.y + 0.3f);
             position = EyeClip(me.position, position);
             float aim = aimNow * aimNow * (3 - 2 * aimNow), fov = Mathf.Lerp(EyeFov, 44, aim);

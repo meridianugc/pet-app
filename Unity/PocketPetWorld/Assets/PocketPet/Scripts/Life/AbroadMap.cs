@@ -137,6 +137,7 @@ namespace PocketPet
                 list.Add(new AwayPlace { Name = name, Cat = cat, At = at, Go = go, Face = face, Mine = mine, Pic = pic, Color = Shapes.Hex(c) });
             }
             void Spot(string name, string cat, Aurelia.DoorSpot d, bool mine = false, string pic = null) { if (d.Ok) Add(name, cat, d.Door, d.Stand, d.Face, mine, pic); }
+            if (l.Id == "west") { foreach (var (name, at, yaw) in l.Spots) Add(name, "Fun", at, at, yaw); return list; }
             bool italy = l.Id == "italy", sweden = l.Id == "sweden";
             var doors = italy ? Aurelia.Doors : sweden ? Norrhamn.Doors : Norrland.Doors;
             // Homes and businesses: yours first.

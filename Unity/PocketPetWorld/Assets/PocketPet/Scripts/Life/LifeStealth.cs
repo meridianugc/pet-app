@@ -153,8 +153,9 @@ namespace PocketPet
         /// Somebody who doesn't know you're here: strolling round their spot, stopping to listen, coming to look.
         void CalmTick(Foe f, float dt)
         {
+            if (f.Guard != null) { if (UnderFight && !garageRide) { if (f.AlertAt > 0 && Time.time >= f.AlertAt) Alert(f, f.Found); else GuardTick(f, dt); } return; }   // they were there before the elevator was
             float now = Time.time; var p = f.Pos; var me = InCar && MyCar != null ? MyCar.transform.position : You.transform.position; float d = Flat(me - p).magnitude;
-            if (f.Raid ? raidStage == 0 || (me - raidAt).magnitude > 85 : d > 90) { f.Calm = false; GiveUp(f); return; }
+            if (f.Raid ? raidStage == 0 || (me - raidAt).magnitude > 85 : d > 90 && !f.Story) { f.Calm = false; GiveUp(f); return; }
             if (f.AlertAt > 0 && now >= f.AlertAt) { Alert(f, f.Found); return; }
             var t = f.Body.transform;
 
@@ -223,6 +224,7 @@ namespace PocketPet
             float light = LightAt(at); Avatar best = null; float bd = float.MaxValue; bool any = false;
             foreach (var a in street)
             {
+                if (Taken.On(a)) continue;
                 var to = Flat(at - a.transform.position); float d = to.magnitude;
                 bool sees = d < Mathf.Lerp(11, 27, light) && (d < 3 || Vector3.Angle(a.transform.forward, to) < 72) && Clear(a.transform.position, at);
                 if (!sees && d > heard * (Clear(a.transform.position, at) ? 1 : 0.55f)) continue;

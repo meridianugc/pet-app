@@ -261,7 +261,7 @@ namespace PocketPet
         IEnumerator Snap(bool reel)
         {
             Sfx("ui_click_002", 0.9f);
-            var rt = new RenderTexture(432, 540, 24) { antiAliasing = 2, name = "Glimmer shot" };
+            var rt = new RenderTexture(432, 540, 24) { antiAliasing = PictureLooks, name = "Glimmer shot" };
             shootUi.gameObject.SetActive(false);
             yield return null;
             // Draw one frame straight into the picture (no waiting for the end of the frame, which some players never reach).

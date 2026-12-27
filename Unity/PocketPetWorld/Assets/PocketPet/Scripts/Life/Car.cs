@@ -24,6 +24,8 @@ namespace PocketPet
             public bool Boat;                     // floats: drives on open water only
             public bool Sled;                     // a snowmobile: full grip on snow, crawls on bare road
             public bool Bike;                     // two wheels: leans into turns, one headlight, the rider in plain sight (DirtBike)
+            public bool Slides;                   // a supermoto: turning hard on the wheelie pedal steps the back out instead
+            public float Balance;                 // degrees nose up where a wheelie balances (0 = it won't)
             public System.Action<Car> Build;      // a vehicle built from shapes instead of a kit model
             public string Full => Brand + " " + Name;
         }
@@ -102,6 +104,7 @@ namespace PocketPet
         EngineAudio engine;
         float roll, pitch, wheelSpin;
         public float Length = 4.2f, Width = 1.9f;
+        [System.NonSerialized] public bool InTheWay;      // standing in a lane the others are being led round (TrafficWorks.cs)
         public static readonly List<Car> All = new List<Car>();
         public static readonly List<Rect> Solids = new List<Rect>();   // building footprints to bump into
 
@@ -189,7 +192,8 @@ namespace PocketPet
                 l.enabled = false;
                 c.heads.Add(l);
             }
-            if (spec.Bike) { }      // its lamps are part of the bike
+            if (spec.Bike) c.ownLamps = BlenderCar.Is(spec.Kit);      // the dirt bike's lamps are part of its shape
+            if (spec.Bike && !c.ownLamps) { }
             else if (c.ownLamps)
             {
                 // The model brings its own lamp lenses.
@@ -202,7 +206,7 @@ namespace PocketPet
             }
             c.brakeOff = Shapes.Mat(Shapes.Hex("#5A1414"), 0.6f);
             c.brakeOn = Shapes.Glow(Shapes.Hex("#FF2A2A"));
-            if (spec.Bike) { }
+            if (spec.Bike && !c.ownLamps) { }
             else if (c.ownLamps)
             {
                 var bl = BlenderCar.Part(c.Body, "BrakeLights"); if (bl != null && bl.GetComponent<Renderer>() != null) { c.brakeLights.Add(bl.GetComponent<Renderer>()); bl.GetComponent<Renderer>().sharedMaterial = c.brakeOff; }
@@ -386,6 +390,7 @@ namespace PocketPet
             float yawBefore = transform.eulerAngles.y; sliding = false;
             for (int i = 0; i < steps; i++) Step(frame / steps, out gas, out turnRate, out steerAngle);
             Lean(frame);
+            if (Spec.Bike && Player) WheelieTick(frame, gas);
             Settle(frame);
             // Sideways at the drift park, the front wheels point where the car is going.
             if (sliding) { turnRate = Mathf.DeltaAngle(yawBefore, transform.eulerAngles.y) / frame; steerAngle = Mathf.Clamp(-Slip * 0.75f, -38, 38); }
@@ -437,11 +442,11 @@ namespace PocketPet
             turnRate = Speed / Mathf.Max(Length * 0.62f, 1) * Mathf.Tan(steerAngle * Mathf.Deg2Rad) * Mathf.Rad2Deg;
 
             // Two wheels can only lean so far, so the faster you go the wider you turn.
-            if (Spec.Bike) { float most = 11.5f * Spec.Grip / Mathf.Max(Mathf.Abs(Speed), 3.5f) * Mathf.Rad2Deg; turnRate = Mathf.Clamp(turnRate, -most, most); }
+            if (Spec.Bike) { float most = 11.5f * Spec.Grip / Mathf.Max(Mathf.Abs(Speed), 3.5f) * Mathf.Rad2Deg; turnRate = Mathf.Clamp(turnRate, -most, most) * (Wheelie > 4 ? Mathf.Lerp(1, 0.3f, Wheelie / 30) : 1); }
 
             // Drifting: pull the drift brake while turning at speed and the back end steps out.
             // Keep the gas on to hold the slide; let go of the drift button to grip up again.
-            if (Player && !Reverse && Handbrake && Speed > 7 && Mathf.Abs(steerSmooth) > 0.2f && !Airborne) Drifting = true;
+            if (Player && !Reverse && Handbrake && Speed > 7 && Mathf.Abs(steerSmooth) > 0.2f && !Airborne && (!Spec.Bike || Spec.Slides && Wheelie < 3)) Drifting = true;
             if (Park && (Drifting || spinLeft > 0) && !Reverse && !Airborne) { Slide(dt, gas); sliding = true; return; }
             if (Drifting && (Speed < 4 || Reverse || (!Handbrake && Mathf.Abs(Slip) < 6))) Drifting = false;
             if (Drifting)
@@ -454,7 +459,7 @@ namespace PocketPet
                 // Way sideways the tires scrub off speed smoothly (no sudden stop).
                 Speed = Mathf.MoveTowards(Speed, 0, Mathf.Clamp01((Mathf.Abs(Slip) - 45f) / 40f) * 3.2f / hold * dt);
             }
-            else if (Player && Handbrake) Speed = Mathf.MoveTowards(Speed, 0, 6f * dt);
+            else if (Player && Handbrake && !Spec.Bike) Speed = Mathf.MoveTowards(Speed, 0, 6f * dt);
             // Deep in a drift the tail can't swing past ~80 degrees: the rotation that would push the
             // slide further eases off instead of the car snapping straight (that was the jackknife glitch).
             if (Drifting && Player)
@@ -512,6 +517,7 @@ namespace PocketPet
                     return f;
                 }
                 flameL = Make(-Width * 0.28f); flameR = Make(Width * 0.28f);
+                if (TipL.HasValue) { flameL.transform.SetParent(Body, false); flameR.transform.SetParent(Body, false); flameL.transform.localPosition = TipL.Value; flameR.transform.localPosition = TipR; }
             }
             flameL.SetActive(Boosting); flameR.SetActive(Boosting);
             if (Boosting)
@@ -533,6 +539,7 @@ namespace PocketPet
         public bool Nitro; public float NitroCap, NitroLeft;
         public bool Boosting { get; private set; }
         GameObject flameL, flameR;
+        public Vector3? TipL; public Vector3 TipR;      // where the flames come out, on a bike
         public bool Drifting { get; private set; }
         const float MaxSlip = 82f;   // the deepest a drift goes before the tail stops swinging out
         public float Slip { get; private set; }      // degrees between where the car points and where it goes
@@ -666,7 +673,7 @@ namespace PocketPet
                 Airborne = false; Vy = 0;
                 return;
             }
-            float ground = Town.GroundY(p.x, p.z, p.y);
+            float ground = Town.WheelY(p.x, p.z, p.y);
             if (ground <= 0.001f && ground > -0.001f && p.y <= 0.001f && p.y > -0.001f && !Airborne) { Vy = 0; return; }
             Vy -= 24f * dt;
             float y = p.y + Vy * dt;
@@ -708,8 +715,8 @@ namespace PocketPet
             if (Airborne) { slopePitch = Mathf.Lerp(slopePitch, Mathf.Clamp(-Vy * 2.2f, -18, 14), dt * 2); return; }
             float half = Mathf.Max(Length * 0.4f, 0.8f), side = Mathf.Max(Width * 0.4f, 0.4f);
             var f = transform.forward; var r = transform.right;
-            float hf = Town.GroundY(p.x + f.x * half, p.z + f.z * half, y), hb = Town.GroundY(p.x - f.x * half, p.z - f.z * half, y);
-            float hr = Town.GroundY(p.x + r.x * side, p.z + r.z * side, y), hl = Town.GroundY(p.x - r.x * side, p.z - r.z * side, y);
+            float hf = Town.WheelY(p.x + f.x * half, p.z + f.z * half, y), hb = Town.WheelY(p.x - f.x * half, p.z - f.z * half, y);
+            float hr = Town.WheelY(p.x + r.x * side, p.z + r.z * side, y), hl = Town.WheelY(p.x - r.x * side, p.z - r.z * side, y);
             slopeForce = Mathf.Clamp(-(hf - hb) / (half * 2), -0.6f, 0.6f) * 9.81f * 0.65f;
             float tp = -Mathf.Atan2(hf - hb, half * 2) * Mathf.Rad2Deg, tr = Mathf.Atan2(hr - hl, side * 2) * Mathf.Rad2Deg;
             float k = 1 - Mathf.Exp(-dt * 12);
@@ -723,7 +730,7 @@ namespace PocketPet
         /// Screenshots: start the car already rolling at this speed.
         public void Launch(float speed) { Speed = speed; moveYaw = transform.eulerAngles.y; }
 
-        public void Stop() { Speed = 0; Throttle = Brake = 0; Drifting = false; Slip = 0; recoil = Vector3.zero; jolt = joltV = Vector2.zero; touching = 0; spinLeft = overHeat = 0; Unspring(); if (rubberL != null && rubberL.emitting) { rubberL.Clear(); rubberR.Clear(); } moveYaw = transform.eulerAngles.y; }
+        public void Stop() { Speed = 0; Wheelie = wheelieV = 0; Throttle = Brake = 0; Drifting = false; Slip = 0; recoil = Vector3.zero; jolt = joltV = Vector2.zero; touching = 0; spinLeft = overHeat = 0; Unspring(); if (rubberL != null && rubberL.emitting) { rubberL.Clear(); rubberR.Clear(); } moveYaw = transform.eulerAngles.y; }
 
         public float Kmh => Mathf.Abs(Speed) * 3.6f;
     }

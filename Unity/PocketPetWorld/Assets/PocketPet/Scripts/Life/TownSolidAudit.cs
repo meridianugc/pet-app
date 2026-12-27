@@ -25,6 +25,12 @@ namespace PocketPet
 
         static readonly string[] WetWords = { "water", "pond", "lake", "ocean", "river", "pool", "tub", "fountain", "surf", "wave", "harbor", "marina", "ice rink" };
 
+        /// Only the invisible-wall check and the gas stations use the footprints, while the world is built: 13 MB.
+        public void ForgetFootprints()
+        {
+            feet.Clear(); feet.TrimExcess(); footGrid.Clear(); footGrid.TrimExcess(); upright.Clear(); upright.TrimExcess(); footSeen.Clear(); footSeen.TrimExcess();
+        }
+
         /// Every mesh in the scene with its footprint on the ground (moving cars left out).
         public void IndexFootprints()
         {
@@ -195,7 +201,7 @@ namespace PocketPet
             void Judge(Rect s)
             {
                 if (verdict.ContainsKey(s)) return;
-                if (AuditSkip(s) || !World.Contains(s.center)) { verdict[s] = s; return; }
+                if (AuditSkip(s) || limits.Contains(s) || !World.Contains(s.center)) { verdict[s] = s; return; }
                 float ground = GroundY(s.center.x, s.center.y, 0);
                 FeetIn(Shrink(s, Mathf.Min(0.05f, Mathf.Min(s.width, s.height) * 0.2f)), ground, near);
                 bool giant = UprightIn(s);

@@ -47,6 +47,8 @@ namespace PocketPet
                 flap.type = cam.type = door.type = Image.Type.Simple;
                 Ui.Place(door.rectTransform, right, right, new Vector2(-316, 128), new Vector2(116, 116));
 
+                MakeBailButton();
+
                 // The two dials.
                 RectTransform Dial(string name, float x, string unit, out Text number, out RectTransform hand)
                 {
@@ -117,9 +119,9 @@ namespace PocketPet
         }
 
         /// Inside, the plane's own gauges tell you how fast and how high.
-        void FlyView1(bool inside) { flyCockpit = inside; foreach (var d in flyDials) if (d != null) d.SetActive(!inside); flySky?.Close(inside); flyLook = flyLookUp = 0; flyRoll = 0; if (fieldPlane != null) flyCamYaw = fieldPlane.eulerAngles.y; }
+        void FlyView1(bool inside) { flyCockpit = inside; foreach (var d in flyDials) if (d != null) d.SetActive(!inside || PlaneDark); flySky?.Close(inside); flyLook = flyLookUp = 0; flyRoll = 0; if (fieldPlane != null) flyCamYaw = fieldPlane.eulerAngles.y; }
 
-        static float KnotArc(float knots) => Mathf.Clamp01(knots / 160);
+        float KnotArc(float knots) => Mathf.Clamp01(knots / (PlaneDark ? 240 : 160));
 
         void FlyHudTick(float dt)
         {
@@ -129,7 +131,7 @@ namespace PocketPet
             flyKnotShown = Mathf.Lerp(flyKnotShown, knots, k); flyFeetShown = Mathf.Lerp(flyFeetShown, feet, k);
             flyLever.Set(f.Lever);
             // Green starts where she'll lift off, or in the air a little above where she'd stall.
-            float slow = KnotArc((f.OnGround ? f.LiftSpeed * 0.97f : f.StallSpeed * 1.14f) * FlightModel.ToKnots), fast = KnotArc(132);
+            float slow = KnotArc((f.OnGround ? f.LiftSpeed * 0.97f : f.StallSpeed * 1.14f) * FlightModel.ToKnots), fast = KnotArc(PlaneDark ? 205 : 132);
             void Span(Image a, float from, float to) { a.fillAmount = Mathf.Max(0, to - from) * 0.75f; a.rectTransform.localRotation = Quaternion.Euler(0, 0, -45 - from * 270); }
             Span(flySlow, 0, slow - 0.012f); Span(flyGood, slow, fast - 0.012f); Span(flyFast, fast, 1); Span(flyFeetFill, 0, Mathf.Clamp01(flyFeetShown / 3300));
             flyKnotHand.localRotation = Quaternion.Euler(0, 0, 135 - KnotArc(flyKnotShown) * 270); flyFeetHand.localRotation = Quaternion.Euler(0, 0, 135 - Mathf.Clamp01(flyFeetShown / 3300) * 270);
@@ -149,6 +151,7 @@ namespace PocketPet
             if (lined) { int white = Whites(angle, strip.Glide[end]); for (int i = 0; i < 4; i++) flyPapiDots[i].color = i >= 4 - white ? Color.white : Shapes.Hex("#FF3B30"); }
             flyFuelFill.fillAmount = 0.75f * flyFuel; bool dry = flyFuel < 0.2f; flyFuelFill.color = dry ? Shapes.Hex("#FF5A4E") : flyFuel < 0.4f ? Hud.Gold : Hud.Mint; flyFuelArt.color = dry && Mathf.Repeat(Time.time, 0.8f) < 0.4f ? Shapes.Hex("#FF5A4E") : Color.white;
             var wind = f.Wind; Show(flyWindText, Mathf.RoundToInt(wind.magnitude * FlightModel.ToKnots)); if (wind.sqrMagnitude > 0.1f) flyWindHand.localRotation = Quaternion.Euler(0, 0, -Mathf.DeltaAngle(Rig.Cam.transform.eulerAngles.y, Quaternion.LookRotation(wind).eulerAngles.y));
+            BailButtonTick(); BridgeShowTick();
             if (flyStarRow.gameObject.activeSelf)
             {
                 float left = flyStarsUntil - Time.time; if (left <= 0) flyStarRow.gameObject.SetActive(false);

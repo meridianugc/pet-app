@@ -1,0 +1,27 @@
+name: Metal check
+
+# Runs the plugin that puts small shapes together in shared blocks on a real Mac graphics chip.
+# Push a change to .github/metal.txt to start it.
+
+on:
+  push:
+    branches:
+      - "claude/**"
+    paths:
+      - ".github/metal.txt"
+
+permissions:
+  contents: read
+
+jobs:
+  shapes:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            Unity/PocketPetWorld/Assets/Plugins/iOS
+            Unity/PocketPetWorld/Tools/metal
+      - run: bash Unity/PocketPetWorld/Tools/metal/check.sh

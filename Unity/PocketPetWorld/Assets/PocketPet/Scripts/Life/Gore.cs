@@ -138,6 +138,10 @@ namespace PocketPet
             }
         }
 
+        public static Mesh StainShape => StainBox;
+        /// Its own paint, since every bruise is a different shade.
+        public static Material BruisePaint() => Stain == null ? null : new Material(Stain) { name = "Bruise" };
+
         /// Blood soaking into whatever they're wearing where the bullet went in, dripping for a few seconds.
         public static void Wound(Avatar body, Vector3 at)
         {

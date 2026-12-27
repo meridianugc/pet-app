@@ -85,6 +85,7 @@ namespace PocketPet.EditorTools
             asset.cascade4Split = new Vector3(0.07f, 0.2f, 0.48f);
             asset.supportsCameraDepthTexture = true;   // water reads how deep it is
             asset.renderScale = 1f;
+            asset.upscalingFilter = UpscalingFilterSelection.FSR;   // the game picks how many dots it draws (Lighting.Sharp)
             var so = new SerializedObject(asset);
             SetIf(so, "m_SoftShadowsSupported", true);
             SetIf(so, "m_MainLightShadowmapResolution", 4096);
@@ -159,17 +160,18 @@ namespace PocketPet.EditorTools
             Save("Grass", "PocketPet/Grass", null);
             // Real surfaces (Surf.cs): color, bumps, shine; the same with big soft patches for wide
             // ground; and faint bumps only, for plain painted things.
-            Save("Surf", "Universal Render Pipeline/Lit", Surface);
-            Save("SurfMacro", "Universal Render Pipeline/Lit", m =>
+            Save("Surf", "PocketPet/Surf", Surface);
+            Save("SurfMacro", "PocketPet/Surf", m =>
             {
                 Surface(m);
                 m.SetTexture("_DetailAlbedoMap", SurfMap("macro_l.jpg"));
                 m.SetFloat("_DetailAlbedoMapScale", 1);
                 m.EnableKeyword("_DETAIL_MULX2");
             });
-            Save("SurfMicro", "Universal Render Pipeline/Lit", m => { m.SetTexture("_BumpMap", SurfMap("micro_n.jpg")); m.EnableKeyword("_NORMALMAP"); });
+            Save("SurfMicro", "PocketPet/Surf", m => { m.SetTexture("_BumpMap", SurfMap("micro_n.jpg")); m.EnableKeyword("_NORMALMAP"); });
             Save("Sky", "PocketPet/Sky", null);
             Save("Sea", "PocketPet/Sea", null);
+            Save("OnePass", "PocketPet/OnePass", null);
             Save("Tower", "PocketPet/Tower", null);
             Save("Tree", "PocketPet/Tree", m =>
             {

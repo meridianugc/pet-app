@@ -22,6 +22,7 @@ namespace PocketPet
             return f == 8 ? TowerFood : f == 12 ? TowerGym : f == 1 || f == 16 || f == 24 ? TowerDark : TowerOffice;
         }
 
+        readonly HashSet<Vector2Int> taken = new HashSet<Vector2Int>();      // floor that furniture already has: a whole seating corner, though you can walk between its chairs
         readonly List<Vector3> keep = new List<Vector3>();   // spots that must stay free, and how far around them (y)
 
         /// Is this piece of floor free, with room to walk all the way round it?
@@ -35,7 +36,7 @@ namespace PocketPet
             }
             for (int x = Mathf.FloorToInt(x0 + 0.02f) - 1; x <= Mathf.FloorToInt(x1 - 0.02f) + 1; x++)
                 for (int z = Mathf.FloorToInt(z0 + 0.02f) - 1; z <= Mathf.FloorToInt(z1 - 0.02f) + 1; z++)
-                    if (x >= 0 && z >= 0 && x < TowerW && z < PlateD && !Grid.Walkable(new Vector2Int((int)O.x + x, (int)O.z + z))) return false;
+                    if (x >= 0 && z >= 0 && x < TowerW && z < PlateD && (taken.Contains(new Vector2Int(x, z)) || !Grid.Walkable(new Vector2Int((int)O.x + x, (int)O.z + z)))) return false;
             return true;
         }
 
@@ -43,7 +44,7 @@ namespace PocketPet
         {
             if (!Clear(x0, z0, x1, z1)) return false;
             for (int x = Mathf.FloorToInt(x0 + 0.02f); x <= Mathf.FloorToInt(x1 - 0.02f); x++)
-                for (int z = Mathf.FloorToInt(z0 + 0.02f); z <= Mathf.FloorToInt(z1 - 0.02f); z++) Grid.Block(new Vector2Int((int)O.x + x, (int)O.z + z));
+                for (int z = Mathf.FloorToInt(z0 + 0.02f); z <= Mathf.FloorToInt(z1 - 0.02f); z++) taken.Add(new Vector2Int(x, z));
             return true;
         }
 
@@ -73,13 +74,15 @@ namespace PocketPet
         GameObject FillAt(string name, float x, float z, float facing, Vector3 size)
         {
             bool side = Mathf.Abs(Mathf.Sin(facing * Mathf.Deg2Rad)) > 0.7f; float hw = (side ? size.z : size.x) / 2, hd = (side ? size.x : size.z) / 2;
-            return Claim(x - hw, z - hd, x + hw, z + hd) ? Put(new[] { name }, V(x, 0, z), facing, size, false) : null;
+            if (!Claim(x - hw, z - hd, x + hw, z + hd)) return null;
+            BlockRect(x - hw, z - hd, x + hw, z + hd); return Put(new[] { name }, V(x, 0, z), facing, size, false);
         }
 
         /// Something that stands from floor to ceiling. From above only its foot shows.
         void FillTall(string name, float x, float z, Vector3 size)
         {
             if (Skin == null || !Claim(x - size.x / 2, z - size.z / 2, x + size.x / 2, z + size.z / 2)) return;
+            BlockRect(x - size.x / 2, z - size.z / 2, x + size.x / 2, z + size.z / 2);
             Skin.Tall.Add(Put(new[] { name }, V(x, 0, z), 0, size, false)); Shapes.Box(root, P(x, 0.09f, z), V(size.x + 0.05f, 0.18f, size.z + 0.05f), Shapes.Mat(Shapes.Hex("#5E5A54"), 0.4f), "Foot");
         }
 
@@ -92,8 +95,8 @@ namespace PocketPet
             if (!Claim(x - hw, z - hd, x + hw, z + hd)) return false;
             var turn = Quaternion.Euler(0, yaw, 0); Vector3 At(float a, float b) => V(x, 0, z) + turn * V(a, 0, b);
             Rug(V(x, 0.012f, z), side ? V(2.7f, 0.01f, 3.4f) : V(3.4f, 0.01f, 2.7f), rug);
-            Put(new[] { "loungeDesignSofa" }, At(0, -0.95f), yaw, V(2.0f, 0.82f, 0.88f), false); Put(new[] { "tableCoffee" }, At(0, 0.12f), yaw, V(1.0f, 0.4f, 0.55f), false);
-            foreach (int e in new[] { -1, 1 }) Put(new[] { "loungeDesignChair" }, At(e * 0.72f, 1.02f), yaw + 180 + e * 14, V(0.78f, 0.85f, 0.78f), false);
+            Put(new[] { "loungeDesignSofa" }, At(0, -0.95f), yaw, V(2.0f, 0.82f, 0.88f)); Put(new[] { "tableCoffee" }, At(0, 0.12f), yaw, V(1.0f, 0.4f, 0.55f));
+            foreach (int e in new[] { -1, 1 }) Put(new[] { "loungeDesignChair" }, At(e * 0.72f, 1.02f), yaw + 180 + e * 14, V(0.78f, 0.85f, 0.78f));
             if (lamp) Put(new[] { "lampRoundFloor" }, At(1.28f, -1.0f), yaw, V(0.4f, 1.6f, 0.4f), false);
             return true;
         }
@@ -104,7 +107,7 @@ namespace PocketPet
         bool TablesAt(float x, float z, string table, string chair, int seats, float r, string on)
         {
             if (!Claim(x - r - 0.55f, z - r - 0.55f, x + r + 0.55f, z + r + 0.55f)) return false;
-            Put(new[] { table }, V(x, 0, z), 0, V(r * 2, 0.75f, r * 2), false);
+            Put(new[] { table }, V(x, 0, z), 0, V(r * 2, 0.75f, r * 2));
             for (int i = 0; i < seats; i++) { float a = i * 360f / seats + 45; var d = Quaternion.Euler(0, a, 0) * V(0, 0, r + 0.3f); Put(new[] { chair }, V(x, 0, z) + d, a + 180, V(0.5f, 0.88f, 0.5f), false); }
             if (on != null) Put(new[] { on }, V(x, 0.75f, z), 0, V(0.3f, 0.26f, 0.3f), false);
             return true;
@@ -112,7 +115,7 @@ namespace PocketPet
 
         void TowerKeep(int f)
         {
-            keep.Clear();
+            keep.Clear(); taken.Clear();
             void Free(float x, float z, float r) => keep.Add(new Vector3(x, r, z));
             foreach (var t in Things) if (t != null) { Free(t.Stand.x - O.x, t.Stand.z - O.z, 0.9f); if (t.SeatHeight > 0) Free(t.Seat.x - O.x, t.Seat.z - O.z, 0.9f); }
             foreach (var a in People.Values) if (a != null) Free(a.transform.position.x - O.x, a.transform.position.z - O.z, 0.75f);

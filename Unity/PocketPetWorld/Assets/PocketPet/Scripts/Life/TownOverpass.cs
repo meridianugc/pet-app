@@ -253,16 +253,29 @@ namespace PocketPet
             return best;
         }
 
+        /// Is this the steep grass bank of a road that goes over a hump (as HillLook draws it)?
+        bool HillBank(Vector2 q)
+        {
+            var p = new Vector3(q.x, 0, q.y);
+            foreach (var o in Spans)
+            {
+                if (!o.Hill) continue; float s = S(o.R, p); if (!InRoad(o.R, s) || s < o.Lo || s > o.Hi) continue;
+                float h = DeckOn(o.R, s); if (h > 0.6f && Mathf.Abs(Lat(o.R, p)) < o.R.Width / 2 + h * 0.9f) return true;
+            }
+            return false;
+        }
+
         /// The deck you'd be standing on at (x, z) coming from height fromY (or 0 if you're under it).
         public float DeckY(float x, float z, float fromY) => DeckBelow(x, z, fromY + 1.3f);
 
         /// Ground height for cars: dunes and decks.
         public static float GroundY(float x, float z, float fromY)
         {
-            if (z < -5000) return Basement.GroundY(x, z, fromY, out float deep) ? deep : Abroad.H(x, z);
+            if (z < -5000) return Basement.GroundY(x, z, fromY, out float deep) ? deep : Abroad.Level(x, z, fromY);
             var garage = ParkingGarage.At(x, z);
             if (garage != null) return garage.GroundY(x, z, fromY);
             if (CargoTunnel.GroundY(x, z, fromY, out float below) || Basement.GroundY(x, z, fromY, out below)) return below;
+            if (WestDive.Floor(x, z, fromY, out below)) return below;
             float g = x < Mtn.East ? (Mtn.TubeFloor(x, z, fromY, out float tube) ? tube : Mtn.H(x, z)) : Dunes.H(x, z);   // in a tunnel the hill above isn't the ground
             if (I != null && I.Spans.Count > 0) g = Mathf.Max(g, I.DeckY(x, z, fromY));
             return g;
@@ -291,6 +304,7 @@ namespace PocketPet
         public bool DeckWall(Vector3 from, Vector3 to)
         {
             if (CargoTunnel.Blocks(from, to) || Basement.Stops(from, to, true)) return true;
+            if (to.y < 4 && OnRailBody(to.x, to.z, 0.7f) && !OnRailBody(from.x, from.z, 0.7f)) return true;
             if (Spans.Count == 0 || CargoTunnel.In(from) || Basement.In(from)) return false;
             if (OnDeck(from))
             {
@@ -328,7 +342,7 @@ namespace PocketPet
                 float s = S(r, to), lat = Lat(r, to);
                 if (!InRoad(r, s) || s < o.Lo || s > o.Hi) continue;
                 float hh = DeckOn(r, s);
-                if (hh <= 0 || Mathf.Abs(lat) > r.Width / 2 + (o.Hill ? hh * 0.9f : 0.05f)) continue;
+                if (hh <= 0 || Mathf.Abs(lat) > r.Width / 2 + (o.Hill ? hh * 0.8f : 0.05f)) continue;
                 // Coming along the road itself you just drive up it; only its sides are walls.
                 if (Mathf.Abs(Lat(r, from)) <= r.Width / 2 - 0.3f) continue;
                 if (o.Hill ? hh > from.y + 0.6f : hh > from.y + 0.6f && hh < from.y + FillBelow) return true;   // a hillside / the solid end of a ramp
@@ -354,7 +368,7 @@ namespace PocketPet
                 float s = S(r, to), lat = Lat(r, to);
                 if (!InRoad(r, s) || s < o.Lo || s > o.Hi) continue;
                 float hh = DeckOn(r, s);
-                if (hh <= 0 || Mathf.Abs(lat) > r.Width / 2 + (o.Hill ? hh * 0.9f : 0.05f)) continue;
+                if (hh <= 0 || Mathf.Abs(lat) > r.Width / 2 + (o.Hill ? hh * 0.8f : 0.05f)) continue;
                 if (Mathf.Abs(Lat(r, from)) <= r.Width / 2 - 0.3f) continue;
                 if (o.Hill ? hh > from.y + 0.6f : hh > from.y + 0.6f && hh < from.y + FillBelow) return "side of " + r.Name + (o.Hill ? " hill" : " deck") + " at " + hh.ToString("0.0") + " m";
             }
@@ -637,7 +651,7 @@ namespace PocketPet
                 if (v.Count == 0) return;
                 var mesh = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
                 mesh.SetVertices(v); mesh.SetTriangles(t, 0);
-                mesh.RecalculateNormals(); mesh.RecalculateBounds(); mesh.UploadMeshData(true);
+                mesh.RecalculateNormals(); mesh.RecalculateBounds(); mesh.UploadMeshData(!MeshDiet.Off);
                 var go = new GameObject(name);
                 go.transform.SetParent(parent, false);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -694,7 +708,7 @@ namespace PocketPet
             mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTriangles(tri, 0);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
-            mesh.RecalculateTangents(); mesh.UploadMeshData(true);   // only the graphics copy is kept
+            mesh.RecalculateTangents(); mesh.UploadMeshData(!MeshDiet.Off);   // only the graphics copy is kept
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;

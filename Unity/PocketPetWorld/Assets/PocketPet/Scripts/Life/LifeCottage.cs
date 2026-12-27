@@ -132,11 +132,18 @@ namespace PocketPet
 
         // ---------- Every frame and every morning ----------
 
+        bool greenStops;
+
         void CottageTick()
         {
             Town.CottageNight(darkness, CottageUp(0));
             if (Town.CottageSwingSet != null && Town.CottageSwingSet.activeSelf != CottageUp(1)) Town.CottageSwingSet.SetActive(CottageUp(1));
             if (Town.CottageGreen != null && Town.CottageGreen.activeSelf != CottageUp(2)) Town.CottageGreen.SetActive(CottageUp(2));
+            if (greenStops != CottageUp(2))
+            {
+                greenStops = !greenStops; var foot = PocketPet.Town.GreenhouseFoot;
+                if (greenStops) { Town.Solids.Add(foot); Car.Solids.Add(foot); } else { Town.Solids.Remove(foot); while (Car.Solids.Remove(foot)) { } }
+            }
             bool pin = OwnsCottage;
             if (pin != cottagePinned)
             {
@@ -332,7 +339,7 @@ namespace PocketPet
                 return;
             }
             Hud.CloseModal();
-            Hud.OpenModal(KindTitle(kind), new Vector2(820, 420), out var body);
+            Hud.OpenStory("red-heart", KindTitle(kind), new Vector2(820, 420), out var body);
             var text = Ui.Label("Text", body, KindTitle(kind) + " is at " + whose + " on Cedar Lane, across Loop 1 north of town.", 27, Color.white, false, TextAnchor.UpperLeft);
             Ui.Stretch(text.rectTransform, 0, 0, 0, 100);
             var drive = Hud.Pill(body, "Drive there", Pink, Color.white, 24, () =>

@@ -98,7 +98,7 @@ namespace PocketPet
                     o.Shove(-w * (j / its), spot); Shove(w * (j / mine), spot);
                 }
                 // Down onto whatever's underneath.
-                var here = transform.position; float ground = Town.GroundY(here.x, here.z, here.y);
+                var here = transform.position; float ground = Town.WheelY(here.x, here.z, here.y);
                 fallV = here.y > ground + 0.02f ? fallV + 20 * h : 0;
                 here.y = Mathf.Max(ground, here.y - fallV * h); transform.position = here;
             }
@@ -164,7 +164,7 @@ namespace PocketPet
                     transform.rotation = Quaternion.Euler(0, transform.eulerAngles.y + turn * dt, 0);
                     transform.position = p + transform.forward * Speed * dt;
                 }
-                var here = transform.position; here.y = Town.GroundY(here.x, here.z, here.y + 0.3f); transform.position = here;
+                var here = transform.position; here.y = Town.WheelY(here.x, here.z, here.y + 0.3f); transform.position = here;
             }
             Lean(dt); Settle(dt);
             Animate(dt, turn, 0, daze > 0 ? 1 : 0, 0);

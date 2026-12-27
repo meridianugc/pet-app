@@ -301,7 +301,7 @@ namespace PocketPet
                 Save[Need.Fun] += dt * 0.9f;
                 Save[Need.Energy] -= dt * 0.15f;
                 Save.skills[(int)Skill.Fitness] += dt * 0.6f;
-                if (swimClock > 1.5f && Save.First("swim")) Toast("Swimming at Main Beach! Swim out as far as the buoys. Rent a board at Swell Surf to ride the waves.");
+                if (swimClock > 1.5f && Save.First("swim")) Toast("You're swimming! Go out as far as the buoys. Rent a board at Swell Surf to ride the waves.");
             }
             if (surf != null) SurfTick(dt);
             if (fishBob != null) FishTick();
@@ -483,7 +483,7 @@ namespace PocketPet
                 bikes.Add(b);
                 BikeStandSpot(b);
             }
-            Hud.BikePressed += () => { if (You.Bike != null) { You.Bike.Dismount(); Sfx("ui_close_002", 0.4f); } };
+            Hud.BikePressed += () => { if (OnTug) { StopTug(); Sfx("ui_close_002", 0.4f); return; } if (You.Bike != null) { You.Bike.Dismount(); Sfx("ui_close_002", 0.4f); } };
         }
 
         static void BikeStandSpot(BeachBike b)
@@ -500,14 +500,14 @@ namespace PocketPet
             Rig.FollowTarget = You.transform;
             if (CameraRig.ThirdPerson || CameraRig.FirstPerson) { shoulderWas = Rig.ShoulderDistance; Rig.ShoulderDistance = 4.6f; }
             Rig.Yaw = b.transform.eulerAngles.y;
-            if (Save.First("pierbike")) Toast("Push the stick to pedal, Run to go faster. Tap the bike picture to hop off.");
+            if (Save.First("pierbike")) Toast("Push the stick to pedal, all the way past its edge to go faster. The big button hops off.");
         }
 
         void BikesTick(float dt)
         {
             RidesTick(dt);
             bool riding = You.Bike != null;
-            Hud.ShowBike(riding);
+            Hud.ShowBike(riding || OnTug);
             if (riding)
             {
                 float v = You.Bike.Speed;

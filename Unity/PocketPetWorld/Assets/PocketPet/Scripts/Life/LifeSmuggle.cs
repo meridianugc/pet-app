@@ -428,7 +428,7 @@ namespace PocketPet
             var kButtons = new List<(string, bool, Action)>();
             string kLines;
             if (!Save.dealOn) kLines = "Get Vic's number first.";
-            else if (!CanKingpin) kLines = "Run your own stash house (Empire > Kingpin) and make the Los Halcones connection (Network). Then you can stop selling bag by bag: big packs only, straight off the plane.";
+            else if (!CanKingpin) kLines = "Run your own stash house (Kingpin on your phone) and make the Los Halcones connection. Then you can stop selling bag by bag: big packs only, straight off the plane.";
             else
             {
                 kLines = Save.kingpinMode ? "ON. No corner buyers or door knocks. Crews order up to 1,000 a load and pay 8% more. Heat cools faster. Planes drop up to 5,000 bags."
@@ -441,7 +441,7 @@ namespace PocketPet
             // Bulk orders.
             var bButtons = new List<(string, bool, Action)>();
             string bLines;
-            if (!BulkOpen) bLines = "Crews across the city buy 50 to 1,000 bags at a time once you run your own stash house (Empire > Kingpin).";
+            if (!BulkOpen) bLines = "Crews across the city buy 50 to 1,000 bags at a time once you run your own stash house (Kingpin on your phone).";
             else
             {
                 var open = Save.bulk.FindAll(o => o.route < 0);

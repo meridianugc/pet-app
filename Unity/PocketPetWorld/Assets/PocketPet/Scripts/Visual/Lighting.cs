@@ -40,10 +40,13 @@ namespace PocketPet
             var data = cam.gameObject.GetComponent<UniversalAdditionalCameraData>() ?? cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
             data.renderPostProcessing = true;
             data.stopNaN = true;
-            data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
-            // The edges of shapes are already smoothed four times over; this only tidies what that leaves.
+            // Edges smoothed four times over need no second pass: tour "heat" shows the same picture without it, and eyes and
+            // leaves a little sharper. Where they're smoothed less (a 6 GB iPhone), this tidies what that leaves.
+            bool four = GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset pipe && pipe.msaaSampleCount >= 4 && !PerfLog.OlderPhone;
+            data.antialiasing = four ? AntialiasingMode.None : AntialiasingMode.SubpixelMorphologicalAntiAliasing;
             data.antialiasingQuality = AntialiasingQuality.Medium;
             view = data;
+            OnePass.Build(cam);
 
             var volumeGo = new GameObject("PostFX");
             volumeGo.transform.SetParent(parent, false);
@@ -131,7 +134,7 @@ namespace PocketPet
             return was;
         }
 
-        static float shadowNow = -1; static int tierNow = -1;
+        static float shadowNow = -1; static int tierNow = -1, shadowDots = -1;
 
         /// How far shadows reach (short and sharp in a room, down the whole street outside), and
         /// the lighter settings a slower phone gets.
@@ -141,11 +144,27 @@ namespace PocketPet
             if (asset == null) return;
             if (tier >= 1) meters = Mathf.Min(meters, 60);
             if (Mathf.Abs(meters - shadowNow) > 1) { shadowNow = meters; asset.shadowDistance = meters; }
+            // In a room shadows only reach 24 m, so a quarter of the dots is still finer than the street gets (tour "heat").
+            int dots = tier == 0 && meters > 30 ? 4096 : 2048;
+            if (dots != shadowDots) { shadowDots = dots; asset.mainLightShadowmapResolution = dots; }
             if (tier == tierNow) return;
             tierNow = tier;
-            asset.mainLightShadowmapResolution = tier == 0 ? 4096 : 2048;
-            asset.renderScale = tier >= 2 ? 0.82f : 1f;
             if (PerfLog.OlderPhone && asset.msaaSampleCount > 2) asset.msaaSampleCount = 2;
+        }
+
+        /// How much of the screen's own dots the game is drawn at, look by look. FSR brings it back up to the screen's
+        /// dots with the edges kept sharp; words and buttons are always drawn at full size. It starts light: 0.9 had the phone
+        /// hot within a minute, and a hot phone ends up at the bottom of this list with half the frames (tours "sharp", "heat").
+        public static readonly float[] Scales = { 0.75f, 0.7f, 0.65f };
+        static float scaleNow = -1;
+
+        public static void Sharp(int tier) => DrawAt(Scales[Mathf.Clamp(tier, 0, 2)]);
+
+        public static void DrawAt(float scale)
+        {
+            if (scale == scaleNow || !(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset asset)) return;
+            scaleNow = scale; asset.renderScale = scale;
+            asset.upscalingFilter = scale < 1 ? UpscalingFilterSelection.FSR : UpscalingFilterSelection.Auto;
         }
 
         // ---------- What each part costs (ChipTest) ----------
@@ -156,9 +175,8 @@ namespace PocketPet
 
         public static readonly string[] Trials =
         {
-            "edge pass low", "edge pass off", "no bad-pixel check", "no glow", "no corner shading", "shadow map 2048",
-            "two shadow slices", "hard shadows", "no shadows", "2x edges", "picture 82%", "picture 50%",
-            "both shadings as in 380", "corner shading as in 380", "corner shading at half size",
+            "no corner shading", "no shadows", "picture 100%", "picture 70%", "picture 50%", "nothing past 60 m", "nothing past 300 m",
+            "every triangle", "world drawn in pieces", "no glow", "nothing but the sky", "only things over 11 m", "nobody", "nothing past 1200 m",
         };
 
         /// Switches one thing for a measurement; -1 puts everything back.
@@ -169,25 +187,15 @@ namespace PocketPet
             if (which < 0 || asset == null || view == null) return;
             switch (which)
             {
-                case 0: { var was = view.antialiasingQuality; view.antialiasingQuality = AntialiasingQuality.Low; undo = () => view.antialiasingQuality = was; break; }
-                case 1: { var was = view.antialiasing; view.antialiasing = AntialiasingMode.None; undo = () => view.antialiasing = was; break; }
-                case 2: { bool was = view.stopNaN; view.stopNaN = false; undo = () => view.stopNaN = was; break; }
-                case 3: { bool was = glow.active; glow.active = false; undo = () => glow.active = was; break; }
-                case 4:
-                    foreach (var data in asset.rendererDataList)
-                        foreach (var f in data.rendererFeatures)
-                            if (f is ScreenSpaceAmbientOcclusion && f.isActive) { var ssao = f; ssao.SetActive(false); undo += () => ssao.SetActive(true); }
-                    break;
-                case 5: { int was = asset.mainLightShadowmapResolution; asset.mainLightShadowmapResolution = 2048; undo = () => asset.mainLightShadowmapResolution = was; break; }
-                case 6: { int was = asset.shadowCascadeCount; asset.shadowCascadeCount = 2; undo = () => asset.shadowCascadeCount = was; break; }
-                case 7: { var was = Sun.shadows; Sun.shadows = LightShadows.Hard; undo = () => Sun.shadows = was; break; }
-                case 8: { var was = Sun.shadows; Sun.shadows = LightShadows.None; undo = () => Sun.shadows = was; break; }
-                case 9: { int was = asset.msaaSampleCount; asset.msaaSampleCount = Mathf.Min(was, 2); undo = () => asset.msaaSampleCount = was; break; }
-                case 10: { float was = asset.renderScale; asset.renderScale = 0.82f; undo = () => asset.renderScale = was; break; }
-                case 12: FastShade(false); undo = () => FastShade(true); break;
-                case 13: Corners("Samples", 1); undo = () => Corners("Samples", 2); break;
-                case 14: Corners("Downsample", true); undo = () => Corners("Downsample", false); break;
-                case 11: { float was = asset.renderScale; asset.renderScale = 0.5f; undo = () => asset.renderScale = was; break; }
+                case 0: OnePass.Corners = false; undo = () => OnePass.Corners = true; break;
+                case 1: { var was = Sun.shadows; Sun.shadows = LightShadows.None; undo = () => Sun.shadows = was; break; }
+                case 2: case 3: case 4: { float was = asset.renderScale; asset.renderScale = which == 2 ? 1 : which == 3 ? 0.7f : 0.5f; undo = () => asset.renderScale = was; break; }
+                case 5: case 6: case 13: { var cam = view.GetComponent<Camera>(); float was = cam.farClipPlane; cam.farClipPlane = which == 5 ? 60 : which == 6 ? 300 : 1200; undo = () => cam.farClipPlane = was; break; }
+                case 7: { float was = QualitySettings.meshLodThreshold; QualitySettings.meshLodThreshold = 0.0001f; undo = () => QualitySettings.meshLodThreshold = was; break; }
+                case 8: { var was = OnePass.Now; OnePass.Now = OnePass.Way.Apart; undo = () => OnePass.Now = was; break; }
+                case 9: { bool was = glow.active; glow.active = false; undo = () => glow.active = was; break; }
+                case 10: case 11: { var cam = view.GetComponent<Camera>(); int was = cam.cullingMask; cam.cullingMask = which == 10 ? 0 : was & ~Reach.SmallLayers; undo = () => cam.cullingMask = was; break; }
+                case 12: { var off = new System.Collections.Generic.List<Renderer>(); foreach (var a in Avatar.Live) if (a != null) foreach (var r in a.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; off.Add(r); } undo = () => { foreach (var r in off) if (r != null) r.enabled = true; }; break; }
             }
         }
 

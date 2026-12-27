@@ -29,10 +29,13 @@ namespace PocketPet
         /// The big map is up over a frozen game: the moment to measure what the picture costs.
         public Func<bool> Covered;
         ChipTest chip;
+        /// Seconds the graphics chip has worked for the game so far, without the waiting in between (0 where nobody can tell).
+        public static double ChipWorked => PocketPetChipWorked();
         /// Test tours run as fast as they can.
         public bool Free;
 
         string file, alive;
+        PerfMail mail;
         float clock, slow, worst, since;
         int frames; float span;
         GUIStyle style;
@@ -46,7 +49,15 @@ namespace PocketPet
         [DllImport("__Internal")] static extern int PocketPetScreenRate();
         [DllImport("__Internal")] static extern long PocketPetMemoryGraphics();
         [DllImport("__Internal")] static extern int PocketPetBuildNumber();
+        [DllImport("__Internal")] static extern void PocketPetShareSmallShapes(int share);
+        [DllImport("__Internal")] static extern void PocketPetTidyShapes();
+        [DllImport("__Internal")] static extern long PocketPetSmallShapes(int what);
+        [DllImport("__Internal")] static extern double PocketPetChipWorked();
 #else
+        static void PocketPetShareSmallShapes(int share) { }
+        static void PocketPetTidyShapes() { }
+        static long PocketPetSmallShapes(int what) => 0;
+        static double PocketPetChipWorked() => 0;
         static long PocketPetMemoryGraphics() => 0;
         static int PocketPetBuildNumber() => 0;
         static int PocketPetHeat() => 0;
@@ -62,6 +73,31 @@ namespace PocketPet
         }
         static long PocketPetMemoryLeft() => 0;
 #endif
+
+        // Small shapes share blocks of graphics memory (PocketPetShapes.mm). If a launch with that on never got as far as
+        // its first line in the log, the next one goes without it.
+        const string Sharing = "smallShapesTried"; static bool sharing;
+
+        /// Before the world is built.
+        public static void ShareSmallShapes()
+        {
+            sharing = PlayerPrefs.GetInt(Sharing, 0) == 0;
+            PlayerPrefs.SetInt(Sharing, sharing ? 1 : 0); PlayerPrefs.Save();
+            PocketPetShareSmallShapes(sharing ? 1 : 0);
+        }
+
+        /// The game is up and running: it went well.
+        static void SharingWorks()
+        {
+            if (sharing && PlayerPrefs.GetInt(Sharing, 0) != 0) { PlayerPrefs.SetInt(Sharing, 0); PlayerPrefs.Save(); }
+        }
+
+        static string SmallShapes()
+        {
+            PocketPetTidyShapes();
+            if (PocketPetSmallShapes(2) + PocketPetSmallShapes(4) == 0) return "";
+            return $"SMALL SHAPES {(sharing ? "in shared blocks" : "on their own (the last launch didn't finish)")}: {PocketPetSmallShapes(0) * 4} MB of blocks, {PocketPetSmallShapes(1) >> 20} MB of it in use; so far {PocketPetSmallShapes(2)} shared, {PocketPetSmallShapes(3) >> 20} MB of empty pages saved; {PocketPetSmallShapes(4)} on their own, {PocketPetSmallShapes(5) >> 20} MB empty; no room {PocketPetSmallShapes(6)} times";
+        }
 
         public static float UsedGb => PocketPetMemoryUsed() / 1073741824f;
         /// Where it goes: what the engine set aside and really uses, the scripts, and the graphics.
@@ -87,10 +123,11 @@ namespace PocketPet
             try
             {
                 if (File.Exists(I.alive)) { I.LastCrash = File.ReadAllText(I.alive); File.Delete(I.alive); }
-                if (File.Exists(I.file) && new FileInfo(I.file).Length > 200000) File.Delete(I.file);
+                if (File.Exists(I.file) && new FileInfo(I.file).Length > 200000) { File.Delete(I.file); PerfMail.StartOver(); }
                 I.Write((I.LastCrash != null ? "closed by the phone last time: " + I.LastCrash + "\n" : "") + "--- " + DateTime.Now.ToString("MMM d HH:mm") + " " + SystemInfo.deviceModel + " " + SystemInfo.systemMemorySize + " MB, build " + PocketPetBuildNumber() + $", the phone allows {UsedGb + LeftGb:0.00} GB, {Screen.width}x{Screen.height} at up to {ScreenRate} a second");
             }
             catch (Exception) { }
+            if (Application.platform == RuntimePlatform.IPhonePlayer || Environment.GetEnvironmentVariable("POCKET_MAIL") == "1") I.mail = new PerfMail(I.file, PocketPetBuildNumber());
             Application.lowMemory += I.Low;
             FrameParts.Start();
             return I;
@@ -125,17 +162,20 @@ namespace PocketPet
         {
             float dt = Time.unscaledDeltaTime;
             since += dt;
+            mail?.Tick(dt);
             if (Measure()) return;
             frames++; span += dt;
             if (since > 8 && dt < 1) worst = Mathf.Max(worst, dt);
             Held(dt);
             KeepPace(dt);
             Time3();
-            if (span >= 1) { Fps = frames / span; frames = 0; span = 0; if (since > 20) Judge(); }
+            if (span >= 1) { Fps = frames / span; frames = 0; span = 0; if (since > 20 && !resting) Judge(); }
             if ((clock += dt) < (LeftGb > 0 && LeftGb < 0.4f ? 4 : 15)) return;      // more often when it's getting tight
             clock = 0;
             string parts = FrameParts.Line(); Write(Line()); Write(parts); if (Free) Debug.Log("[PocketPet] " + Line() + "\n" + parts);
+            SharingWorks(); string small = SmallShapes(); if (small != "") Write(small);
             try { File.WriteAllText(alive, Line()); } catch (Exception) { }
+            if (rests > 0) { Write($"at rest {restedFor:0} s of the last 15, at 30 a second"); rests = resting ? 1 : 0; restedFor = 0; }
             worst = 0; scriptsMs = drawMs = graphicsMs = 0; timed = 0;
         }
 
@@ -177,11 +217,13 @@ namespace PocketPet
 
         /// Another app was in front: the time away is no freeze.
         bool away;
-        bool measuring;
+        bool measuring; float mapUp, nextCount;
 
         bool Measure()
         {
             chip ??= new ChipTest(Write);
+            // The big map covers a frozen game: a good moment to count what's in memory.
+            if (Covered != null && Covered()) { if ((mapUp += Time.unscaledDeltaTime) > 0.6f && Time.unscaledTime > nextCount) { nextCount = Time.unscaledTime + 420; Did("counted what's in memory"); Write(Inventory.Take()); } } else mapUp = 0;
             bool was = measuring;
             measuring = chip.Tick(Covered != null && Covered());
             if (measuring) { At(""); longest = 0; return true; }
@@ -192,10 +234,29 @@ namespace PocketPet
         void KeepPace(float dt)
         {
             if (Free) return;
+            bool still = Still(dt);
+            if (still != resting) { resting = still; Application.targetFrameRate = resting ? Math.Min(Pace.Target, 30) : Pace.Target; Pace.Rest(); if (resting) { slow = 0; rests++; } }
+            if (resting) { restedFor += dt; return; }
             int was = Pace.Target;
             if (!Pace.Feed(dt, Heat, ScreenRate)) return;
             Application.targetFrameRate = Pace.Target;
             Write($"{DateTime.Now:HH:mm:ss} pace {was} to {Pace.Target} a second, {Pace.Uneven * 100:0}% of frames were uneven, {HeatWords[Mathf.Clamp(Heat, 0, 3)]}");
+        }
+
+        /// The camera, to see whether the view is standing still.
+        public Transform Eye;
+        bool resting; int rests; float restedFor, stillFor; Vector3 eyeWas; Quaternion turnWas;
+
+        /// Nobody touches the screen and the view hasn't moved for a few seconds: half the pictures look the same then, and
+        /// the phone cools down. The first touch brings the full beat back at once.
+        bool Still(float dt)
+        {
+            if (Eye == null || dt <= 0) return false;
+            Eye.GetPositionAndRotation(out var at, out var turn);
+            bool moved = (at - eyeWas).magnitude > 0.08f * dt + 0.0005f || Quaternion.Angle(turn, turnWas) > 1.5f * dt + 0.02f;
+            eyeWas = at; turnWas = turn;
+            stillFor = moved || Input.touchCount > 0 ? 0 : stillFor + dt;
+            return stillFor > 4;
         }
 
         float good, patience = 60, turnedUp = -1000;
@@ -204,14 +265,16 @@ namespace PocketPet
         /// turns out too much for the phone, it waits twice as long before trying again.
         void Judge()
         {
-            // A steady 40 is smooth enough to keep everything on. So is what a hot phone is held to: that isn't the look's fault.
-            slow = Fps < (Pace.Target == 40 || Pace.Most == 40 ? 37 : Pace.Most == 30 ? 27 : 46) ? slow + 1 : Mathf.Max(0, slow - 2);
-            good = Fps > 56 && Heat < 2 ? good + 1 : 0;
+            // Behind means a slower beat than the phone's heat allows, or not even keeping that one.
+            slow = Pace.Target < Pace.Most || Fps < Pace.Target * 0.85f ? slow + 1 : Mathf.Max(0, slow - 2);
+            // A warm phone soon slows itself down. Drawing fewer dots now keeps it from getting that far.
+            if (Heat >= 1 && Tier == 0) slow = 10;
+            good = Fps > 56 && Heat == 0 ? good + 1 : 0;
             if (slow >= 10 && Tier < 2)
             {
                 if (Time.unscaledTime - turnedUp < 90) patience = Mathf.Min(patience * 2, 960);
                 slow = 0; good = 0; Tier++; Pace.Lighter();
-                Write("too slow, look turned down to " + Tier);
+                Write((Heat >= 1 && Tier == 1 ? "warm" : "too slow") + ", drawn at " + Lighting.Scales[Tier] * 100 + "% from here (look " + Tier + ")");
             }
             else if (good >= patience && Tier > Best)
             {

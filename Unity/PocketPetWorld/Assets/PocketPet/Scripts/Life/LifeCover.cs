@@ -106,9 +106,9 @@ namespace PocketPet
         void StanceTick(float dt, bool on)
         {
             if (You.Mover == null) You.Mover = CoverMove;
-            if (vaultAt < 0 && !Leaping && You.Look != null) GunPose.On(You.Look).Climb = -1;
+            if (vaultAt < 0 && !Leaping && !OnLadder && You.Look != null) GunPose.On(You.Look).Climb = -1;
             if (!on || !FightMap.On) LeaveCover();
-            if (!on) crouched = false;
+            if (!on && !CanSneak) crouched = false;
             if (rollLeft <= 0 && vaultAt < 0 && You.Run && You.Moving && !inCover && !Aiming) crouched = false;       // you can't sprint crouched
             if (inCover)
             {
@@ -119,7 +119,7 @@ namespace PocketPet
             float want = rollLeft > 0 || vaultAt >= 0 || grab != null ? 0 : dragging != null ? 0.4f : inCover && cover.Low ? (Peeking ? Mathf.Clamp((StandOver - cover.Top - 0.16f) / 0.52f, 0, 0.9f) : 1.12f) : crouched ? 0.95f : 0;
             crouchNow = Mathf.MoveTowards(crouchNow, want, dt * 4.6f);
             if (You.Look != null) GunPose.On(You.Look).Crouch = crouchNow;
-            if (!on) return;
+            if (!on) { Rig.Drop = crouchNow * 0.5f; return; }
             Rig.Drop = vaultAt >= 0 ? -0.55f * Mathf.Max(0, GunPose.On(You.Look).Climb) : inCover && !Peeking ? (cover.Low ? 0.12f : 0) : crouchNow * 0.5f;
 
             coverClock -= dt;
@@ -136,6 +136,7 @@ namespace PocketPet
         {
             var t = You.transform;
             if (grab != null) { GrabMove(dt); return true; }
+            if (FistMove(drive, dt)) return true;
             if (dumping != null) return true;
             if (rollLeft > 0)
             {

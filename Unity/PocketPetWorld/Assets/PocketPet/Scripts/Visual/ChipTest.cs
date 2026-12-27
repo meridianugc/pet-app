@@ -5,17 +5,18 @@ using UnityEngine;
 namespace PocketPet
 {
     /// Finds out what each part of the picture costs the graphics chip on the phone it runs on. While the big
-    /// map covers a frozen game it switches one thing at a time for half a second, measures, and puts it back.
+    /// map covers a frozen game it switches one thing at a time off and on again, three times over, and measures both.
     /// Closing the map halts it; the next time the map opens it goes on. perf.txt gets the list once it's through.
     public class ChipTest
     {
-        const int SettleFrames = 12, Frames = 24;
+        const int SettleFrames = 8, Frames = 12, Rounds = 3;
 
         readonly FrameTiming[] timing = new FrameTiming[1];
         readonly List<string> found = new List<string>();
         readonly Action<string> write;
         int step, frame, counted;
-        double sum, normal;
+        double sum, normal, lastNormal, worked; int round;
+        readonly double[] change = new double[Rounds];
         bool plain = true, running;
         float calm;
 
@@ -32,18 +33,24 @@ namespace PocketPet
             if ((calm += Time.unscaledDeltaTime) < 1) return false;
             if (!running) { running = true; plain = true; Begin(); return true; }
             FrameTimingManager.CaptureFrameTimings();
-            if (++frame <= SettleFrames) return true;
+            if (++frame <= SettleFrames) { worked = PerfLog.ChipWorked; return true; }
             if (FrameTimingManager.GetLatestTimings(1, timing) > 0 && timing[0].gpuFrameTime > 0) { sum += timing[0].gpuFrameTime; counted++; }
             if (frame < SettleFrames + Frames) return true;
-            double ms = counted > 0 ? sum / counted : 0;
-            // The normal picture is measured again before each change, so a phone that slows down on the way doesn't blur the result.
-            if (plain) { normal = ms; plain = false; Begin(); return true; }
-            found.Add(Lighting.Trials[step] + " " + (ms - normal).ToString("+0.0;-0.0;0.0") + " of " + normal.ToString("0.0"));
+            // The chip's own work where the phone tells it, or else the time from a frame's first work to its last, waiting and all.
+            double real = PerfLog.ChipWorked - worked, ms = real > 0 ? real * 1000 / Frames : counted > 0 ? sum / counted : 0;
+            // Normal and changed take turns: the chip changes its own speed all the time, and this way both get the same share of it.
+            if (plain) { normal += ms; lastNormal = ms; plain = false; Begin(); return true; }
+            change[round] = (ms / Math.Max(lastNormal, 0.01) - 1) * 100;
+            if (++round < Rounds) { plain = true; Begin(); return true; }
+            // The middle one of the three, and how far apart they were: a wide spread means the chip changed speed meanwhile.
+            Array.Sort(change);
+            found.Add(Lighting.Trials[step] + " " + change[Rounds / 2].ToString("+0;-0;0") + "% (" + change[0].ToString("+0;-0;0") + " to " + change[Rounds - 1].ToString("+0;-0;0") + ") of " + (normal / Rounds).ToString("0.0"));
+            round = 0; normal = 0;
             plain = true;
             if (++step < Lighting.Trials.Length) { Begin(); return true; }
             Halt();
             Done = true;
-            write("CHIP TEST, ms each change makes: " + string.Join(", ", found));
+            write("CHIP TEST, what each change does to the chip's ms: " + string.Join(", ", found));
             return false;
         }
 
@@ -56,7 +63,8 @@ namespace PocketPet
 
         void Halt()
         {
-            running = false;
+            running = false; round = 0; normal = 0;
+            if (step < Lighting.Trials.Length && found.Count > 0) write("CHIP TEST so far: " + string.Join(", ", found));
             Lighting.Trial(-1);
         }
     }

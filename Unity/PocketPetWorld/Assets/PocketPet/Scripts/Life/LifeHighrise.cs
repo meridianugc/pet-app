@@ -107,13 +107,8 @@ namespace PocketPet
 
         void HighriseDirectory(int kind)
         {
-            var lines = new List<string>();
-            for (int f = 25; f >= 1; f--) lines.Add((f == 1 ? "L" : f.ToString()) + "  " + Workplace.HighriseTenant(kind, f));
-            Hud.OpenModal(TowerName(kind) + " directory", new Vector2(1100, 700), out var body);
-            var a = Ui.Label("A", body, string.Join("\n", lines.GetRange(0, 13)), 19, Color.white, false, TextAnchor.UpperLeft);
-            Ui.Place(a.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(500, 580));
-            var b = Ui.Label("B", body, string.Join("\n", lines.GetRange(13, 12)), 19, Color.white, false, TextAnchor.UpperLeft);
-            Ui.Place(b.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(520, 0), new Vector2(500, 580));
+            Hud.OpenModal(TowerName(kind) + " directory", new Vector2(1300, 720), out var body);
+            FloorPad(body, f => f == 1 ? "L" : f.ToString(), f => Workplace.HighriseTenant(kind, f), f => false, f => { });
         }
 
         void JanitorDisguise()

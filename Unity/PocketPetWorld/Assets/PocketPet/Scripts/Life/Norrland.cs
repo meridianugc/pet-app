@@ -79,7 +79,7 @@ namespace PocketPet
             L.Spots.Add(("The frozen lake", P(-580, -100), 180));
             L.Spots.Add(("Husky kennel", P(1100, -150), 0));
             L.Spots.Add(("Reindeer meadow", P(1050, 250), 0));
-            L.Solid(L.R(-3000, -1500, 3000, -1494)); L.Solid(L.R(-3000, 1494, 3000, 1500)); L.Solid(L.R(-3000, -1500, -2994, 1500)); L.Solid(L.R(2994, -1500, 3000, 1500));
+            L.Edges();
 
             // The snowy ground, cut in tiles.
             int n = 0;
@@ -116,6 +116,7 @@ namespace PocketPet
             Doors["home5"] = Abroad.FrontDoor(L, K, Height, 410, -216, "Fjällstugan", "#F2F0EA", "#5B3A2A", true);
             Doors["cafe"] = Abroad.FrontDoor(L, K, Height, 690, -216, "Kaffe & Bulle", "#F6EBD9", "#8E2A20");
             People(); yield return null;
+            PocketPet.Town.FenceLand(L, K, 2); yield return null;
 
             yield return Abroad.FlushKits(L, kits, "Norrland");
             yield return AbroadFar.Build(L, (x, z) => (Lake.Contains(new Vector2(x, z)) ? ice : snow, Height(x, z)));
@@ -143,7 +144,7 @@ namespace PocketPet
                     var m = P(x + 20, TrackZ - 3.2f); k.Cyl(dark, m, 0.13f, 7.2f, 7, true, 0.5f, 0.09f); k.Tube(dark, m + Vector3.up * 6.6f, m + new Vector3(0, 6.9f, 3.4f), 0.05f, 5); k.Tube(dark, m + Vector3.up * 5.6f, m + new Vector3(0, 6.1f, 3.3f), 0.04f, 5); k.Tube(Shapes.Mat(Shapes.Hex("#6B3A2A"), 0.5f), m + new Vector3(0, 6.62f, 0.3f), m + new Vector3(0, 6.68f, 0.8f), 0.09f, 7); for (int s = 0; s < 8; s++) { Vector3 W(float t) => m + new Vector3(t * 80, 6.9f - 2.6f * t * (1 - t), 3.3f); k.Tube(dark, W(s / 8f), W((s + 1) / 8f), 0.014f, 3, false); k.Tube(dark, m + new Vector3(s * 10, 5.95f, 3.3f), m + new Vector3(s * 10 + 10, 5.95f, 3.3f), 0.012f, 3, false); k.Tube(dark, W(s / 8f), m + new Vector3(s * 10, 5.95f, 3.3f), 0.007f, 3, false); }
                 }
             }
-            L.Solid(L.R(-3000, TrackZ - 2.2f, 520, TrackZ - 1.6f));
+            L.Solid(L.R(-2990.5f, TrackZ - 2.2f, 520, TrackZ - 1.6f));
             L.Solid(L.R(680, TrackZ - 2.2f, 3000, TrackZ - 1.6f));
         }
 

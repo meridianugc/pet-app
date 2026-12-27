@@ -59,7 +59,7 @@ namespace PocketPet
             ("person-swimming", "swim|laps|cannonball|float|pool|lifeguard|lifeguarding"), ("beach-with-umbrella", "sunbathe|cabana|beach|ocean|shade"), ("sunset", "sunset|view"),
             ("fire", "fire|campfire|fireplace|bonfire"), ("candle", "candle|candlelit"), ("camping", "tent|camp|campground"), ("wood", "firewood|lumber|lumberjack"),
             ("person-lifting-weights", "work out|lift|weights|arm day|push-ups|fitness|gym|pt"), ("running-shoe", "treadmill|jog|walk|hike|obstacle|run on|practice drills|run them"),
-            ("person-in-lotus-position", "yoga|stretch|pilates|relax"), ("boxing-glove", "bag|punch"), ("moai", "sculpt|sculptures|sculpture"),
+            ("person-in-lotus-position", "yoga|stretch|pilates|relax"), ("boxing-glove", "bag|punch|boxing|spar"), ("moai", "sculpt|sculptures|sculpture"),
             // Fun.
             ("basketball", "practice shots|pickup game|sports|coach|teammate|ring toss|hoops|game ·"), ("volleyball", "volleyball|tournament"), ("flag-in-hole", "golf"), ("bowling", "bowling|lane"), ("ferris-wheel", "ferris"), ("roller-coaster", "plunge|coaster"),
             ("joker", "cards|card|solitaire|poker|high rollers"), ("joystick", "arcade|claw"), ("video-game", "video games|computer games|stream a game|game"),
@@ -86,7 +86,7 @@ namespace PocketPet
         };
 
         /// Every picture the game asks for by name rather than through a rule.
-        public static readonly string[] Extra = { "sparkles", "locked", "right-arrow", "left-arrow", "package", "star", "warning", "crown", "convenience-store", "trophy", "gem-stone", "crossed-swords", "syringe", "hospital", "man-cook", "mechanic", "police-officer", "pilot", "crescent-moon", "light-bulb", "crossed-flags", "shield", "bomb", "chart-decreasing", "money-with-wings", "lotus", "potted-plant", "sailboat", "horizontal-traffic-light", "microscope", "bell", "backpack", "gear" };
+        public static readonly string[] Extra = { "busts-in-silhouette", "round-pushpin", "motorway", "compass", "sparkles", "locked", "right-arrow", "left-arrow", "package", "star", "warning", "crown", "convenience-store", "trophy", "gem-stone", "crossed-swords", "syringe", "hospital", "man-cook", "mechanic", "police-officer", "pilot", "crescent-moon", "light-bulb", "crossed-flags", "shield", "bomb", "chart-decreasing", "money-with-wings", "lotus", "potted-plant", "sailboat", "horizontal-traffic-light", "microscope", "bell", "backpack", "gear", "headphone" };
 
         static readonly Dictionary<string, Sprite> art = new Dictionary<string, Sprite>();
         static readonly Dictionary<string, string> found = new Dictionary<string, string>();
@@ -138,7 +138,7 @@ namespace PocketPet
             // Careers.
             { "Business", "briefcase" }, { "Chef", "man-cook" }, { "Mechanic", "mechanic" }, { "Medical", "stethoscope" }, { "Police", "police-officer" }, { "Army", "military-medal" },
             // Skills.
-            { "Cooking", "cooking" }, { "Charisma", "microphone" }, { "Fitness", "person-lifting-weights" }, { "Creativity", "artist-palette" }, { "Driving", "racing-car" }, { "Aim", "bullseye" },
+            { "Cooking", "cooking" }, { "Charisma", "microphone" }, { "Fitness", "person-lifting-weights" }, { "Creativity", "artist-palette" }, { "Driving", "racing-car" }, { "Aim", "bullseye" }, { "Fighting", "boxing-glove" },
             { "Off the kitchen", "cooking" }, { "Off the den", "television" }, { "Off the living room", "house" }, { "Off the bedroom", "bed" },
             { "Tonight", "party-popper" }, { "Upgrades", "wrench" }, { "The books", "money-bag" }, { "Underground vault", "elevator" }, { "The lot to the east", "person-swimming" }, { "Pool yard (yours)", "person-swimming" }, { "The lot to the west", "hammer" },
         };

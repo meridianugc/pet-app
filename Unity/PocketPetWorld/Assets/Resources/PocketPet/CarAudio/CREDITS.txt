@@ -20,3 +20,4 @@ CC0 (public domain):
   Money     209578, 211453                        Bell      532751
   Crashes   40158 moxobna, 592388 magnuswaker, 587443 SamsterBirdies (crash, thud)    Scraping  656207 shpira (scrape), cut by crash_audio.py
   Plane     322321 "Small plane (Cessna) engine start, idle, and takeoff", JLWSound (propeller, propidle, propstart), cut by plane_audio.py
+  Helicopter 348991 bzamecnik, CC0, a real Bell 407 (rotor), cut to a 5.9 s seamless loop

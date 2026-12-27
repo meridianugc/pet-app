@@ -32,7 +32,7 @@ namespace PocketPet
         class Shape
         {
             public Mesh Mesh; public string Name; public VertexAttributeDescriptor[] Points; public SubMeshDescriptor[] Parts;
-            public int Count, Indexes, PointBytes, IndexBytes; public bool Wide; public Bounds Box;
+            public int Count, Indexes, PointBytes, IndexBytes; public bool Wide; public Bounds Box; public MeshThin.Lods Lods;
             public Hash128 Key; public long At = -1; public volatile bool Written; public Shape Twin;
             public int First, Users; public bool Fixed, Coming, Placed, Small;
             public int Bytes => PointBytes + IndexBytes;
@@ -151,7 +151,7 @@ namespace PocketPet
         {
             if (!Taking || Off || broken || m == null || !m.isReadable || m.vertexBufferCount != 1 || m.blendShapeCount > 0 || m.HasVertexAttribute(VertexAttribute.BlendIndices) || taken.ContainsKey(m)) return;
             if (!started) Start();
-            var s = new Shape { Mesh = m, Name = m.name, Points = m.GetVertexAttributes(), Count = m.vertexCount, Wide = m.indexFormat == IndexFormat.UInt32, Box = m.bounds, Parts = new SubMeshDescriptor[m.subMeshCount] };
+            var s = new Shape { Mesh = m, Name = m.name, Points = m.GetVertexAttributes(), Count = m.vertexCount, Wide = m.indexFormat == IndexFormat.UInt32, Box = m.bounds, Lods = MeshThin.Of(m), Parts = new SubMeshDescriptor[m.subMeshCount] };
             for (int i = 0; i < s.Parts.Length; i++) s.Parts[i] = m.GetSubMesh(i);
             NativeArray<byte> all;
             using (var data = Mesh.AcquireReadOnlyMeshData(m))
@@ -201,7 +201,7 @@ namespace PocketPet
                 var s = kv.Key; if (s.Fixed || kv.Value.Count == 0 || kv.Value.Count > 24) continue;
                 s.First = flat.Count; s.Users = kv.Value.Count; flat.AddRange(kv.Value); shapes.Add(s); shelved.Add(s.Mesh); all += s.Bytes;
             }
-            users = flat.ToArray(); Held = Total = all; taken.Clear(); fresh.Clear();
+            users = flat.ToArray(); Held = Total = all; taken.Clear(); taken.TrimExcess(); fresh.Clear(); fresh.TrimExcess();
             var text = new System.Text.StringBuilder(); var most = new List<KeyValuePair<string, long>>(why); most.Sort((a, b) => b.Value.CompareTo(a.Value));
             for (int i = 0; i < most.Count && i < 12; i++) text.Append(", ").Append(most[i].Key).Append(' ').Append(most[i].Value >> 20).Append(" MB");
             Debug.Log("[PocketPet] Town shapes: " + shapes.Count + " shapes, " + (all >> 20) + " MB, can come and go; " + Kit.FineTriangles / 1000 + "k of " + Kit.AllTriangles / 1000 + "k kit triangles are fine; file " + (end >> 20) + " MB, " + written + " written so far. Staying put" + text);
@@ -270,7 +270,12 @@ namespace PocketPet
             var clock = System.Diagnostics.Stopwatch.StartNew();
             var at = cam.transform.position;
             float moved = any ? (at - last).magnitude : 1e6f, dt = Mathf.Max(Time.unscaledDeltaTime, 0.001f);
-            if (still) { Bring(clock, 2); return; }
+            if (still)
+            {
+                if (Away) Empty(); else Refill();
+                Bring(clock, back.Count > 0 ? 4 : 2); return;
+            }
+            back.Clear();       // out on the map again: the look around below asks for what's needed
             if (farOn || squares.Count > 0) FarTick(at, clock);
             bool jump = moved > 40;
             // In a plane you see kilometres, and holding all of that for a cut is a good part of the town.
@@ -301,6 +306,32 @@ namespace PocketPet
             int got = 0;
             while (left > 0 && clock.ElapsedMilliseconds < 90) { int n = Bring(clock, 90); left -= n; got += n; if (n == 0) Thread.Sleep(1); else Ask(); }
             if (wanted.Count > 0) PerfLog.Did("fetched " + got + " of " + wanted.Count + " town shapes");
+        }
+
+        /// On while the player is deep underground, with seconds of riding between them and the first view of the town:
+        /// all of it is put away, and what was there comes back on the way up.
+        public static bool Away;
+        static readonly List<Shape> back = new List<Shape>();
+
+        static void Empty()
+        {
+            int from = shapes.Count * slice / Slices, to = shapes.Count * (slice + 1) / Slices, gone = 0;
+            for (int i = from; i < to && gone < 40; i++)
+            {
+                var s = shapes[i]; if (s.Fixed || s.Coming || s.Mesh == null || !s.Saved) continue;
+                PutAway(s); gone++;
+                if (s.Mesh == null) back.Add(s);
+            }
+            if (gone < 40) slice = (slice + 1) % Slices;
+        }
+
+        static void Refill()
+        {
+            while (back.Count > 0 && coming < MostComing)
+            {
+                var s = back[back.Count - 1]; back.RemoveAt(back.Count - 1);
+                if (s.Mesh == null && !s.Coming) Fetch(s);
+            }
         }
 
         static float Closest() { float d = 0; foreach (var w in wanted) d = Mathf.Max(d, -w.d); return d; }
@@ -405,6 +436,7 @@ namespace PocketPet
                     if (s.Wide) m.SetIndexBufferData(indexes.Reinterpret<uint>(1), 0, 0, s.Indexes, Quiet); else m.SetIndexBufferData(indexes.Reinterpret<ushort>(1), 0, 0, s.Indexes, Quiet);
                     m.subMeshCount = s.Parts.Length;
                     for (int i = 0; i < s.Parts.Length; i++) m.SetSubMesh(i, s.Parts[i], Quiet);
+                    m.bounds = s.Box; MeshThin.Put(m, s.Lods);
                     m.bounds = s.Box; m.UploadMeshData(true);
                     s.Mesh = m; Held += s.Bytes;
                     for (int u = s.First; u < s.First + s.Users; u++) if (users[u].F != null) users[u].F.sharedMesh = m;

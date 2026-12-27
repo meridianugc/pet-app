@@ -65,7 +65,7 @@ namespace PocketPet
             // Only the big no-go areas are cut, but every piece left of one is cut by the next road too.
             var pieces = new List<Rect>();
             for (int i = Solids.Count - 1; i >= 0; i--)
-                if (Solids[i].width * Solids[i].height >= 6000 && beltRoadAreas.Exists(h => h.Overlaps(Solids[i]))) { pieces.Add(Solids[i]); Solids.RemoveAt(i); }
+                if (Solids[i].width * Solids[i].height >= 6000 && beltRoadAreas.Exists(h => h.Overlaps(Solids[i]))) { pieces.Add(Solids[i]); limits.Remove(Solids[i]); Solids.RemoveAt(i); }
             foreach (var h in beltRoadAreas)
             {
                 var next = new List<Rect>();
@@ -80,7 +80,7 @@ namespace PocketPet
                 }
                 pieces = next;
             }
-            Solids.AddRange(pieces);
+            foreach (var s in pieces) Limit(s);
         }
 
         public bool NearBeltRoad(float x, float z, float pad)

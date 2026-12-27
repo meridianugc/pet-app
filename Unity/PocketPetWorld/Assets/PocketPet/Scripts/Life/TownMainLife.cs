@@ -4,7 +4,7 @@ using UnityEngine;
 namespace PocketPet
 {
     /// The street in front of the shops: gutters, drains, manholes, tar lines, trees, bins, bikes,
-    /// tables, wires and lights overhead, and people who are on their way somewhere.
+    /// tables, wires and lights overhead. (The people are in StreetCrowd.)
     public partial class Town
     {
         void MainStreetThings()
@@ -30,6 +30,8 @@ namespace PocketPet
             }
         }
 
+        /// Where steam comes up on a cold morning.
+        public static readonly List<Vector3> Manholes = new List<Vector3>();
         const float MainCurbN = -57.5f, MainCurbS = -66.5f;
 
         void StreetGround(Kit k, float x0, float x1)
@@ -58,6 +60,7 @@ namespace PocketPet
             for (float x = Mathf.Ceil((x0 + 11) / 23) * 23 - 11; x < x1; x += 23)
             {
                 float z = -62 + (Mathf.Abs(x) % 2 < 1 ? 1.9f : -2.1f);
+                Manholes.Add(V(x, 0.02f, z));
                 k.Disc(hole, V(x, 0.0166f, z), 0.4f, 24); k.Disc(iron, V(x, 0.0182f, z), 0.37f, 24);
                 for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) if (i * i + j * j < 7) k.Box(iron, V(x + i * 0.125f, 0.021f, z + j * 0.125f), V(0.07f, 0.007f, 0.07f), 45);
             }
@@ -88,6 +91,12 @@ namespace PocketPet
             foreach (var s in MainShops) if (s.North == north && Mathf.Abs(s.X - x) < pad) return true;
             return false;
         }
+
+        /// The shop doors on Main Street: a spot on the sidewalk right in front of each.
+        public static List<(Vector3 at, bool north)> MainDoorsAt() { var l = new List<(Vector3, bool)>(); foreach (var s in MainShops) l.Add((new Vector3(s.X, 0, s.Front), s.North)); return l; }
+
+        /// Is there a door, a crossing or a corner within reach of here on Main Street? Snow and holiday things keep clear of those.
+        public bool MainDoorNear(float x, bool north, float pad) => AtMainDoor(x, north, pad) || Nodes.Exists(n => Mathf.Abs(n.P.x - x) < pad + 5 && Mathf.Abs(n.P.z + 62) < 3);
 
         void StreetSide(Kit k, Transform g, float x0, float x1)
         {
@@ -310,130 +319,6 @@ namespace PocketPet
             foreach (var z in new[] { -71.2f, -77.4f }) k.Tube(Pt("#6F757C", 0.6f), V(15.52f, 0.1f, z), V(15.52f, 7.4f, z), 0.055f, 8, false);
             for (int i = 0; i < 3; i++) { k.Box(Pt("#8D9298", 0.6f), V(15.53f, 1.5f, -70.2f - i * 0.32f), V(0.12f, 0.36f, 0.24f)); k.Tube(Pt("#C9D3D6", 0.9f), V(15.47f, 1.55f, -70.2f - i * 0.32f), V(15.42f, 1.55f, -70.2f - i * 0.32f), 0.08f, 12); }
             k.Build(g, "Alley", true, true);
-        }
-
-        // ---------- People with somewhere to be ----------
-
-        readonly List<Errand> errands = new List<Errand>();
-        float errandWait;
-
-        /// Fills Main Street with people doing the rounds while you're near.
-        void MainPeople(Vector3 cam)
-        {
-            bool near = cam.z > -130 && cam.z < 10 && cam.x > -110 && cam.x < 170;
-            if (near && errands.Count < 14 && Time.unscaledTime > errandWait)
-            {
-                errandWait = Time.unscaledTime + 0.4f;
-                int i = errands.Count;
-                var a = Avatar.Spawn(root, WalkerModels[(i * 3 + 1) % WalkerModels.Length], i % 5, (i * 5) % 7, (i * 7 + 2) % 11, (i * 3) % 7, "Townsperson");
-                Errand e = null;
-                if (a != null)
-                {
-                    e = a.gameObject.AddComponent<Errand>();
-                    bool north = i % 2 == 0; bool west = i % 7 < 5;
-                    var doors = new List<float>();
-                    foreach (var s in MainShops) if (s.North == north && !s.Open && s.X < 40 == west) doors.Add(s.X);
-                    e.Set(a, doors.ToArray(), north ? -56.55f : -67.45f, north ? MainN - 0.35f : MainS + 0.35f, north, west ? -40f : 46.5f, west ? 34f : 104f, i);
-                }
-                errands.Add(e);
-            }
-            foreach (var e in errands) if (e != null && e.gameObject.activeSelf != near) e.gameObject.SetActive(near);
-        }
-    }
-
-    /// Someone running errands: walks to a shop, goes in, comes out a while later, looks in a
-    /// window or at their phone, and heads for the next place.
-    public class Errand : MonoBehaviour
-    {
-        Avatar look;
-        float[] doors;
-        float lane, sill, x0, x1, pace, wait, goal;
-        bool north;
-        int door = -1;
-        enum Doing { Walk, ToDoor, Inside, Out, Browse }
-        Doing now;
-        System.Random rng;
-        Renderer[] skins;
-        string clip;
-
-        public void Set(Avatar a, float[] shopDoors, float laneZ, float sillZ, bool northSide, float from, float to, int seed)
-        {
-            look = a; doors = shopDoors; sill = sillZ; north = northSide; x0 = from; x1 = to;
-            rng = new System.Random(seed * 97 + 5);
-            lane = laneZ + (seed / 2 % 3 - 1) * 0.2f;
-            pace = 1.05f + (float)rng.NextDouble() * 0.45f;
-            transform.position = new Vector3(Mathf.Lerp(from, to, (float)rng.NextDouble()), 0.03f, lane);
-            Next();
-        }
-
-        void Next()
-        {
-            // Mostly a shop; now and then just further along to look in a window.
-            if (doors.Length > 0 && rng.Next(4) > 0) { int d = rng.Next(doors.Length); if (d == door) d = (d + 1) % doors.Length; door = d; goal = doors[d]; }
-            else { door = -1; goal = Mathf.Lerp(x0, x1, (float)rng.NextDouble()); }
-            now = Doing.Walk;
-        }
-
-        void Show(bool on)
-        {
-            if (skins == null) skins = GetComponentsInChildren<Renderer>(true);
-            foreach (var r in skins) if (r != null) r.enabled = on;
-        }
-
-        void Clip(string c) { if (clip == c) return; clip = c; look.Play(c, false, true); }
-        void OnEnable() { clip = null; }
-
-        void Face(Vector3 dir)
-        {
-            if (dir.sqrMagnitude < 1e-5f) return;
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(dir), 260 * Time.deltaTime);
-        }
-
-        /// True once there. Turns first, then walks, so nobody slides sideways.
-        bool Go(Vector3 to)
-        {
-            var d = to - transform.position; d.y = 0;
-            if (d.magnitude < 0.06f) return true;
-            Face(d);
-            float along = Mathf.Clamp01(Vector3.Dot(transform.forward, d.normalized));
-            // Wait for you to pass rather than walk through you.
-            var you = Avatar.Player;
-            if (you != null) { var y = you.position - transform.position; y.y = 0; if (y.magnitude < 0.9f && Vector3.Dot(y.normalized, transform.forward) > 0.5f) { Clip("idle"); return false; } }
-            Clip("walk");
-            transform.position += transform.forward * Mathf.Min(pace * along * Time.deltaTime, d.magnitude);
-            return false;
-        }
-
-        void Update()
-        {
-            using var part = FrameParts.In("Main Street people");
-            if (look == null) return;
-            var into = north ? Vector3.forward : Vector3.back;
-            switch (now)
-            {
-                case Doing.Walk:
-                    if (!Go(new Vector3(goal, 0, lane))) return;
-                    if (door >= 0) now = Doing.ToDoor;
-                    else { now = Doing.Browse; wait = 3 + (float)rng.NextDouble() * 6; }
-                    break;
-                case Doing.ToDoor:
-                    if (!Go(new Vector3(goal, 0, sill))) return;
-                    Show(false); now = Doing.Inside; wait = 6 + (float)rng.NextDouble() * 18;
-                    break;
-                case Doing.Inside:
-                    wait -= Time.deltaTime;
-                    if (wait > 0) return;
-                    transform.rotation = Quaternion.LookRotation(-into); Show(true); now = Doing.Out;
-                    break;
-                case Doing.Out:
-                    if (Go(new Vector3(goal, 0, lane))) Next();
-                    break;
-                case Doing.Browse:
-                    Clip("idle"); Face(into);
-                    wait -= Time.deltaTime;
-                    if (wait <= 0) Next();
-                    break;
-            }
         }
     }
 }

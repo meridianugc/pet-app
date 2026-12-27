@@ -12,6 +12,14 @@ namespace PocketPet
         public const float PierEndHalf = 24, PierEndDepth = 40;
         public const float MarinaDockX = HarborWest + 14, MarinaDockEnd = -760;
         public static readonly Rect SwimArea = Rect.MinMaxRect(CliffEast + 1, SwimOut, HarborWest - 1, SandEdge + 0.5f);
+        /// Every beach you can swim off: Main Beach, the Malibu sand and the coves under the Silver Bay cliffs. Each has its
+        /// buoy line, so the sea never just stops you.
+        static readonly Rect MalibuSwim = Rect.MinMaxRect(PalmWest + 1, SwimOut, -199, SandEdge + 0.5f), CliffSwim = Rect.MinMaxRect(RiverE + 1.5f, SwimOut, 1898, SandEdge + 0.5f);
+        static readonly Rect[] Swims = { SwimArea, MalibuSwim, CliffSwim };
+        static bool Swim(float x, float z) { if (z > SandEdge + 0.5f || z < SwimOut) return false; foreach (var r in Swims) if (r.Contains(new Vector2(x, z))) return true; return false; }
+        const float WheelsWet = SandEdge - 12.5f;      // cars go down the wet sand as far as the first wave
+        /// The ground under a car's wheels: the beach slopes down to the water.
+        public static float WheelY(float x, float z, float fromY) { float g = GroundY(x, z, fromY); return z < SandEdge + 0.5f && z > SwimOut && g < 0.01f ? g + SeaFloor(x, z) : g; }
         public static readonly Vector3 SurfShack = new Vector3(-10, 0, -661);
         public static readonly Vector3 SurfBreak = new Vector3(-10, 0, SandEdge - 52);
         public static readonly Vector3 FishSpot = new Vector3(PierX + 2, 0, PierEnd - PierEndDepth + 1.4f);
@@ -30,10 +38,11 @@ namespace PocketPet
 
         // ---------- The sea floor and the swim area ----------
 
-        /// Height of the sand under the water on Main Beach (0 on dry land).
+        /// Height of the sand under the water off a beach (0 on dry land).
         public static float SeaFloor(float x, float z)
         {
-            if (!SwimArea.Contains(new Vector2(x, z)) || OnPier(x, z)) return 0;
+            if (!Swim(x, z) || Afloat || OnPier(x, z)) return 0;
+            if (OnVesper(x, z)) return VesperFloor(x);
             float d = SandEdge - z;
             if (d <= -0.5f) return 0;
             if (d < 17) return Mathf.Lerp(0, OceanY - 0.6f, (d + 0.5f) / 17.5f);
@@ -45,7 +54,7 @@ namespace PocketPet
         public static bool OnPier(float x, float z) => z > PierEnd - PierEndDepth - 0.5f && z < -654
             && Mathf.Abs(x - PierX) < (z < PierEnd ? PierEndHalf : PierHalf) + 0.1f;
 
-        /// How deep the water is where you stand (0 on dry sand or anywhere but Main Beach).
+        /// How deep the water is where you stand (0 on dry sand).
         public static float SwimDepth(Vector3 p) => Mathf.Max(0, OceanY - SeaFloor(p.x, p.z));
         public const float SwimDeep = 0.75f;       // deeper than this you're swimming, not wading
 
@@ -59,6 +68,7 @@ namespace PocketPet
             if (p.x > RiverW + 1 && p.x < RiverE - 1 && p.z < CoastZ - 12 && p.z >= SandEdge - 12) return true;
             if (p.z > SandEdge - 12) return p.x > HarborWest + 0.8f && p.x < RiverW && p.z < -681.5f && HarborFree(q);
             if (p.x > SwimArea.xMin - 3 && p.x < HarborWest + 0.8f && p.z > SwimOut - 3) return false;   // swimmers
+            if (p.z > SwimOut - 3 && (p.x < MalibuSwim.xMax && p.x > MalibuSwim.xMin - 3 || p.x > CliffSwim.xMin - 3)) return false;
             if (Mathf.Abs(p.x - PierX) < PierEndHalf + 2 && p.z > PierEnd - PierEndDepth - 2) return false;
             if (CoasterTrack.Area.Contains(q)) return false;
             if (p.x >= HarborWest && p.x < RiverW && p.z > -681.5f) return false;
@@ -172,14 +182,23 @@ namespace PocketPet
         void BeachFun()
         {
             Waves();
-            // The buoy line: as far out as the lifeguards let you swim.
-            var k = new Kit { Chart = true }; var orange = Pt("#F2803A", 0.5f); var white = Pt("#F4F1EA", 0.5f); var rope = Pt("#E8DDB8", 0.2f); float z = SwimOut + 0.6f;
-            for (float x = SwimArea.xMin + 2; x < SwimArea.xMax; x += 9)
+            // The buoy lines: as far out as the lifeguards let you swim, and across the ends of a beach where nothing else closes it.
+            var k = new Kit { Chart = true }; var orange = Pt("#F2803A", 0.5f); var white = Pt("#F4F1EA", 0.5f); var rope = Pt("#E8DDB8", 0.2f);
+            void Buoys(Vector3 a, Vector3 b)
             {
-                if (Mathf.Abs(x - PierX) < PierHalf + 2) continue;
-                var c = V(x, OceanY - 0.1f, z); k.Cyl(orange, c, 0.34f, 0.42f, 12, false, 0.5f, 0.3f); k.Cyl(white, c + Vector3.up * 0.42f, 0.305f, 0.13f, 12, false, 0.5f, 0.27f); k.Dome(orange, c + Vector3.up * 0.55f, 0.27f, 0.24f, 12, 4); k.Tube(white, c + Vector3.up * 0.75f, c + Vector3.up * 1.0f, 0.03f, 6);
-                if (x + 9 < SwimArea.xMax && Mathf.Abs(x + 9 - PierX) >= PierHalf + 2) for (int i = 1; i < 6; i++) { k.Tube(rope, V(x + (i - 1) * 1.8f, OceanY + 0.05f, z), V(x + i * 1.8f, OceanY + 0.05f, z), 0.03f, 4, false); if (i < 5) k.Tube(i % 2 == 0 ? orange : white, V(x + i * 1.8f - 0.13f, OceanY + 0.06f, z), V(x + i * 1.8f + 0.13f, OceanY + 0.06f, z), 0.09f, 7); }
+                float len = (b - a).magnitude; var d = (b - a) / len; var turn = Quaternion.LookRotation(d); int n = Mathf.Max(1, Mathf.RoundToInt(len / 9)); float gap = len / n; a.y = 0;
+                bool Pier(float s) => Mathf.Abs(a.x + d.x * s - PierX) < PierHalf + 2 && Mathf.Abs(d.x) > 0.5f;
+                for (int j = 0; j <= n; j++)
+                {
+                    if (Pier(j * gap)) continue;
+                    var c = a + d * (j * gap) + Vector3.up * (OceanY - 0.1f); k.Cyl(orange, c, 0.34f, 0.42f, 12, false, 0.5f, 0.3f); k.Cyl(white, c + Vector3.up * 0.42f, 0.305f, 0.13f, 12, false, 0.5f, 0.27f); k.Dome(orange, c + Vector3.up * 0.55f, 0.27f, 0.24f, 12, 4); k.Tube(white, c + Vector3.up * 0.75f, c + Vector3.up * 1.0f, 0.03f, 6);
+                    if (j == n || Pier((j + 1) * gap)) continue;
+                    for (int i = 1; i < 6; i++) { var p = a + d * (j * gap + i * gap / 5) + Vector3.up * (OceanY + 0.05f); k.Tube(rope, p - d * (gap / 5), p, 0.03f, 4, false); if (i < 5) k.Tube(i % 2 == 0 ? orange : white, p - d * 0.13f, p + d * 0.13f, 0.09f, 7); }
+                }
             }
+            float z = SwimOut + 0.6f, wet = SandEdge - 11.5f; Buoys(V(SwimArea.xMin + 2, 0, z), V(SwimArea.xMax - 2, 0, z));
+            Buoys(V(MalibuSwim.xMin + 0.6f, 0, wet), V(MalibuSwim.xMin + 0.6f, 0, z)); Buoys(V(MalibuSwim.xMin + 0.6f, 0, z), V(MalibuSwim.xMax, 0, z));
+            Buoys(V(CliffSwim.xMin + 0.6f, 0, wet), V(CliffSwim.xMin + 0.6f, 0, z)); Buoys(V(CliffSwim.xMin + 0.6f, 0, z), V(CliffSwim.xMax - 0.6f, 0, z)); Buoys(V(CliffSwim.xMax - 0.6f, 0, z), V(CliffSwim.xMax - 0.6f, 0, wet));
             k.Build(root, "Buoy line", false, true);
             MarinaHut();
         }
@@ -189,7 +208,10 @@ namespace PocketPet
         /// Where the front car waits, on the rails beside the platform.
         public static Vector3 CoasterStop => CoasterTrack.At(0);
 
-        void Coaster(Transform g)
+        void Coaster(Transform g) { var steps = CoasterSteps(g, false); while (steps.MoveNext()) { } }
+
+        /// `release` frees the shapes' second copy as they're made, for a coaster that is built while you play.
+        System.Collections.IEnumerator CoasterSteps(Transform g, bool release)
         {
             var c = new GameObject("Pacific Plunge").transform; c.SetParent(g, false);
             var rail = Shapes.Mat(Shapes.Hex("#E2463F"), 0.45f);
@@ -200,8 +222,10 @@ namespace PocketPet
             var k = new Kit();
             var spots = new List<(float s, Vector3 p, Vector3 f, Vector3 u)>(CoasterTrack.Every(1f));
             Vector3 Off((float s, Vector3 p, Vector3 f, Vector3 u) q, float side, float up) => q.p + Vector3.Cross(q.u, q.f) * side + q.u * up;
+            yield return null;
             for (int i = 0; i < spots.Count; i++)
             {
+                if (i % 60 == 59) yield return null;
                 var a = spots[i]; var b = spots[(i + 1) % spots.Count];
                 foreach (int e in new[] { -1, 1 }) k.Tube(rail, Off(a, e * 0.5f, 0), Off(b, e * 0.5f, 0), 0.055f, 6, false);
                 k.Tube(rail, Off(a, 0, -0.42f), Off(b, 0, -0.42f), 0.15f, 8, false);
@@ -213,6 +237,7 @@ namespace PocketPet
             // Columns down to the deck or the sea bed, never through a stretch of track below.
             for (int i = 0; i < spots.Count; i += 9)
             {
+                if (i % 90 == 81) yield return null;
                 var a = spots[i];
                 var top = Off(a, 0, -0.5f);
                 if (CoasterTrack.TrackBelow(a.p, a.s, 1.7f)) continue;
@@ -230,7 +255,7 @@ namespace PocketPet
                     break;
                 }
             }
-            k.Build(c, "Coaster track");
+            if (release) { yield return null; var steps = k.BuildSteps(c, "Coaster track", true, true); while (steps.MoveNext()) yield return null; } else k.Build(c, "Coaster track");
             // The station: a covered platform where the train waits.
             var st = CoasterStop;
             Shapes.Box(c, V(st.x + 1.65f, 0.5f, st.z - 2), V(1.6f, 1.0f, 9), Plank, "Station platform");
@@ -238,7 +263,7 @@ namespace PocketPet
             Shapes.Box(c, V(st.x + 0.8f, 4.45f, st.z - 2), V(4, 0.25f, 10), rail, "Station roof");
             foreach (var dz in new[] { -6f, 2f }) Shapes.Box(c, V(st.x + 2.2f, 4.2f, st.z + dz), V(0.18f, 0.5f, 0.18f), post, "Station post");
             Sign(V(st.x + 2.4f, 5.2f, st.z - 2), 90, "PACIFIC PLUNGE", "#E2463F", 6, 0.9f, c);
-            Solids.Add(Rect.MinMaxRect(PierX - PierEndHalf, PierEnd - PierEndDepth + 2, st.x + 2.5f, PierEnd - 2));
+            Solids.Add(Rect.MinMaxRect(st.x - 0.9f, PierEnd - PierEndDepth + 3, st.x + 1.2f, PierEnd - 1)); Solids.Add(new Rect(st.x + 0.8f, st.z - 6.6f, 1.8f, 9.2f));      // the rails and the platform; behind them the deck is open
             // Rails round the end of the pier.
             foreach (var side in new[] { -1, 1 })
                 Shapes.Box(g, V(PierX + side * (PierEndHalf - 0.2f), 1.0f, PierEnd - PierEndDepth / 2), V(0.12f, 0.1f, PierEndDepth), Stucco, "Pier rail");
@@ -263,7 +288,7 @@ namespace PocketPet
         {
             var p = transform.position;
             float floor = Town.SeaFloor(p.x, p.z);
-            bool on = floor < -0.001f && p.y < 0.05f && (Pet == null || !Pet.Riding) && (Who == null || (!Who.Sitting && !Who.Lying));
+            bool on = floor < -0.001f && p.y < 0.05f && (Pet == null || !Pet.Riding) && (Who == null || (!Who.Sitting && !Who.Lying)) && !(Rooftops.Aloft && Who != null);
             Depth = on ? Town.SwimDepth(p) : 0;
             Swimming = on && Depth > Town.SwimDeep && Pet == null;
             if (ring == null)

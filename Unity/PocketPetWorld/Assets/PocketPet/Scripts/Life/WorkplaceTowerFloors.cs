@@ -125,6 +125,7 @@ namespace PocketPet
             Shapes.Box(cage.transform, V(0, 0.03f, 0), V(3.4f, 0.06f, 3.2f), Shapes.Mat(Shapes.Hex("#4A4F5C"), 0.6f), "Platform");
             foreach (var (x, z) in new[] { (-1.6f, -1.5f), (1.6f, -1.5f), (-1.6f, 1.5f), (1.6f, 1.5f) }) Shapes.Box(cage.transform, V(x, 1.4f, z), V(0.12f, 2.8f, 0.12f), yellow, "Post");
             Shapes.Box(cage.transform, V(0, 2.8f, 0), V(3.4f, 0.12f, 3.2f), yellow, "Top");
+            foreach (float y in new[] { 0.55f, 1.1f, 1.65f }) foreach (int e in new[] { -1, 1 }) { Shapes.Box(cage.transform, V(e * 1.6f, y, 0), V(0.05f, 0.06f, 3.0f), yellow, "Cage bar"); Shapes.Box(cage.transform, V(0, y, e * 1.5f), V(3.2f, 0.06f, 0.05f), yellow, "Cage bar"); }
             Shapes.Box(cage.transform, V(0, 0.08f, -1.6f), V(3.2f, 0.04f, 0.15f), yellow, "Edge stripe");
             Model(new[] { "cardboardBoxClosed" }, V(2.2f, 0.06f, 15.0f), 10, V(0.6f, 0.5f, 0.6f), false);
             Model(new[] { "cardboardBoxClosed" }, V(2.9f, 0.06f, 15.2f), 40, V(0.5f, 0.4f, 0.5f), false);
@@ -428,7 +429,8 @@ namespace PocketPet
             foreach (var x in new[] { -0.8f, 0.8f }) Shapes.Box(heli.transform, V(x, 0.15f, 0.3f), V(0.1f, 0.1f, 3.0f), Shapes.Mat(Shapes.Hex("#9AA3B2"), 0.8f), "Skid");
             Shapes.Cylinder(heli.transform, V(0, 2.35f, 0.3f), V(0.25f, 0.18f, 0.25f), paint, "Mast");
             for (int i = 0; i < 4; i++) Shapes.Box(heli.transform, V(0, 2.55f, 0.3f), V(0.25f, 0.04f, 9.0f), Shapes.Mat(Shapes.Hex("#2A2F3A"), 0.6f), "Blade").transform.localRotation = Quaternion.Euler(0, 45 * i, 0);
-            BlockRect(7.2f, 5.6f, 11.2f, 11.6f);
+            // Only the cabin and the tail boom (it hangs at chest height) are in your way, not the whole pad.
+            for (float s = -4.4f; s < 1.8f; s += 0.5f) for (int e = -1; e <= 1; e++) { if (e != 0 && s < -1.2f) continue; var c = HouseGrid.ToCell(heli.transform.TransformPoint(V(e * 0.6f, 0, s))); if (!Grid.IsBlocked(c)) Grid.Block(c); }
             var ht = MakeThing(heli, "heli", "Helicopter", V(12.2f, 0, 6.2f), 300);
             ht.Touch = P(10, 1.4f, 7.6f);
             // Rooftop plant and a viewing spot at the front edge.

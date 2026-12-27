@@ -50,6 +50,7 @@ namespace PocketPet
                 OnDone = l => l.BenchReload(),
             });
 
+            if (r.ClueWall != null) r.ClueWall.Add(new Act { Name = "Study the clue wall", Minutes = 1, OnDone = l => l.ReadClueWall() }); FillClueWall();
             r.Safe.Add(new Act { Name = "Open the safe", Minutes = 0, OnDone = l => l.OpenSafe() });
             r.Scanner.Add(new Act { Name = "Listen to the scanner", Minutes = 0, OnDone = l => l.OpenScanner() });
             r.Monitors.Add(new Act { Name = "Check the door camera", Minutes = 0, OnDone = l => l.OpenDoorCam() });
@@ -232,19 +233,7 @@ namespace PocketPet
                 return;
             }
             else if (!inV && !inH) return;
-            // Standing on a blocked spot: step to the nearest open one.
-            if (!You.Moving && You.Current == null && !You.Grid.Walkable(c))
-            {
-                for (int r = 1; r <= 3; r++)
-                    for (int dx = -r; dx <= r; dx++)
-                        for (int dz = -r; dz <= r; dz++)
-                        {
-                            var n = new Vector2Int(c.x + dx, c.y + dz);
-                            if (!You.Grid.Walkable(n)) continue;
-                            You.Place(HouseGrid.ToWorld(n), You.transform.eulerAngles.y);
-                            return;
-                        }
-            }
+            // Standing on a blocked spot: StayTick puts you back on the floor.
         }
 
         void CrossIntoVault()
@@ -509,14 +498,10 @@ namespace PocketPet
                 : Save.homeHeat >= 60 ? "\"Neighbors keep calling about a house on Maple Lane.\""
                 : Save.heat >= 60 ? "\"Keep an eye out for a known dealer working the streets tonight.\""
                 : "\"Quiet night. Units, grab a coffee.\"";
-            string text = chatter + "\n\n"
-                + "Heat  " + Mathf.RoundToInt(Save.heat) + "/100\n"
-                + "Bust risk on a deal  " + Mathf.RoundToInt(BustRisk() * 100) + "%  (scanner cuts it by a fifth)\n"
-                + "Home heat  " + Mathf.RoundToInt(Save.homeHeat) + "/100\n"
-                + (Save.stash || Save.probe > 0 ? "Police case on you  " + Mathf.RoundToInt(Save.probe) + "/100\n" : "")
-                + "Officers chasing you  " + cops + (Save.wanted > 0 ? "   ·   Wanted " + Save.wanted + "★" : "");
-            var t = Ui.Label("Text", body, text, 24, Color.white, false, TextAnchor.UpperLeft);
-            Ui.Stretch(t.rectTransform, 0, 0, 0, 90);
+            var t = Ui.Label("Text", body, chatter, 28, Color.white, true, TextAnchor.UpperLeft); Ui.Place(t.rectTransform, TopLeft, TopLeft, Vector2.zero, new Vector2(930, 80));
+            Gauge(body, new Vector2(0, -110), 170, "fire", "Heat", Save.heat / 100f); Gauge(body, new Vector2(250, -110), 170, "detective", "Bust risk", BustRisk()); Gauge(body, new Vector2(500, -110), 170, "house", "Home heat", Save.homeHeat / 100f);
+            if (Save.stash || Save.probe > 0) Gauge(body, new Vector2(750, -110), 170, "clipboard", "Police case", Save.probe / 100f);
+            if (cops > 0 || Save.wanted > 0) PicLine(body, new Vector2(0, -410), 700, "police-car-light", cops + (cops == 1 ? " officer" : " officers") + " chasing you" + (Save.wanted > 0 ? "  ·  wanted " + Save.wanted + "★" : ""), 26, Hud.Coral);
             var ok = Hud.Pill(body, "Got it", Hud.Mint, Hud.Ink, 24, Hud.CloseModal);
             Ui.Place((RectTransform)ok.transform, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, new Vector2(200, 74));
         }
@@ -553,7 +538,7 @@ namespace PocketPet
             view.transform.SetParent(body, false);
             view.texture = doorTex;
             view.raycastTarget = false;
-            Ui.Place(view.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(720, 405));
+            Ui.Place(view.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(676, 380));
             var rec = Ui.Label("Rec", view.transform, "●  LIVE  FRONT DOOR", 18, Hud.Coral, true, TextAnchor.UpperLeft);
             Ui.Stretch(rec.rectTransform, 12, 12, 8, 8);
             string status = doorBuyer != null ? "Someone's at the door waiting to buy."
@@ -561,7 +546,7 @@ namespace PocketPet
             if (Save.homeHeat >= 50) status += "\n\nAn unmarked car has been parked across the street.";
             status += "\n\nHome heat " + Mathf.RoundToInt(Save.homeHeat) + "/100";
             var t = Ui.Label("Text", body, status, 22, Color.white, false, TextAnchor.UpperLeft);
-            Ui.Place(t.rectTransform, new Vector2(1, 1), new Vector2(1, 1), Vector2.zero, new Vector2(330, 405));
+            Ui.Place(t.rectTransform, new Vector2(1, 1), new Vector2(1, 1), Vector2.zero, new Vector2(326, 380));
             if (doorBuyer != null)
             {
                 var away = Hud.Pill(body, "Send them away", new Color(1, 1, 1, 0.14f), Color.white, 22, () =>
@@ -613,7 +598,7 @@ namespace PocketPet
             }
             // Hover and look around.
             int people = 0, cops = 0;
-            if (Traffic != null) foreach (var p in Traffic.People) if ((p.transform.position - target).magnitude < 45) people++;
+            if (Traffic != null) foreach (var p in Traffic.People) if (p.isActiveAndEnabled && (p.transform.position - target).magnitude < 45) people++;
             foreach (var g in flatsGuys) if (g.Body != null && (g.Body.transform.position - target).magnitude < 45) people++;
             foreach (var f in foes) if (f.Team == 1 && f.Active && (f.Pos - target).magnitude < 45) cops++;
             for (float t = 0; t < 2.5f; t += Time.deltaTime)

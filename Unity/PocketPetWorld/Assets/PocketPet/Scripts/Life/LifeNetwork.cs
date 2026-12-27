@@ -42,7 +42,7 @@ namespace PocketPet
         string PromoteWhy()
         {
             if (!Save.dealOn) return "Get Vic's number first";
-            if (DealRank < 2) return "Own a block first (After dark > Turf)";
+            if (DealRank < 2) return "Own a block first (Crew, then Turf)";
             if (Save.dealerNames.Count >= MaxDealers) return "You have all three dealers";
             if (Save.dealerNames.Count >= TurfCount) return "Each dealer needs a block: claim another";
             if (Save.runners == 0) return "Hire a runner to promote";
@@ -50,20 +50,20 @@ namespace PocketPet
             return null;
         }
 
-        void Promote()
+        void Promote(int who_ = -1)
         {
             if (PromoteWhy() != null) return;
-            string who = RunnerName(Save.runners - 1);
+            string who = RunnerName(who_ < 0 ? Save.runners - 1 : who_);
             string block = DealerBlock(Save.dealerNames.Count);
             PayMixed(PromotePrice);
             Save.runners--;
             Save.dealerNames.Add(who);
             Burst(You.transform.position + Vector3.up * 2.2f, CrewColor);
             Sfx("jingle_skill", 0.7f);
-            Hud.OpenModal(who + " is a dealer now", new Vector2(920, 470), out var body);
+            Hud.OpenStory("crown", who + " is a dealer now", new Vector2(920, 470), out var body);
             var text = Ui.Label("Text", body, "\"I won't let you down, boss.\"\n\n" + who + " runs " + block + " now with two runners of their own. Every day they buy up to " + Save.dealerPacks + " bags from your stash at " + Mathf.RoundToInt(DealerShare * 100) + "% of street price and move it themselves. You never touch the street.\n\nKeep the stash full. Bulk buys from Vic or a plane drop keep up best.", 24, Color.white, false, TextAnchor.UpperLeft);
             Ui.Stretch(text.rectTransform, 0, 0, 0, 90);
-            var ok = Hud.Pill(body, "Let's go", Hud.Mint, Hud.Ink, 26, () => { Hud.CloseModal(); hustlePage = 5; OpenHustles(); });
+            var ok = Hud.Pill(body, "Let's go", Hud.Mint, Hud.Ink, 26, OpenCrewApp);
             Ui.Place((RectTransform)ok.transform, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, new Vector2(240, 74));
             if (!Shooting) Save.Write();
         }
@@ -102,7 +102,7 @@ namespace PocketPet
                     Save.dealerNames.RemoveAt(i);
                     Save.dlrLost++;
                     Save.probe = Mathf.Min(100, Save.probe + 8);
-                    Notify("dlrraid" + Save.day + who, "Dealers", "Maple Police raided " + who + "'s spot. " + who + " is locked up and kept your name out of it, but the probe went up. Promote someone new in Hustles > Network.", "Network", () => { hustlePage = 5; OpenHustles(); }, 6);
+                    Notify("dlrraid" + Save.day + who, "Dealers", "Maple Police raided " + who + "'s spot. " + who + " is locked up and kept your name out of it, but the probe went up. Promote someone new in Crew on your phone.", "Network", () => { hustlePage = 5; OpenHustles(); }, 6);
                 }
             }
         }
@@ -123,7 +123,7 @@ namespace PocketPet
                     Save.dealerPacks = p;
                     Hud.CloseModal();
                     Toast("Dealers will move up to " + p + " bags each a day." + (risk >= 20 ? " That's a lot of attention." : ""), risk >= 20);
-                    hustlePage = 5; OpenHustles();
+                    OpenCrewApp();
                 }));
             }
             Tiles("How much does each dealer move a day?  ·  heat " + Mathf.RoundToInt(Save.heat), items, 3);
@@ -205,7 +205,7 @@ namespace PocketPet
             PayMixed(CartelPrice);
             Save.cartel = true;
             Sfx("jingle_skill", 0.7f);
-            Hud.OpenModal("Los Halcones", new Vector2(920, 480), out var body);
+            Hud.OpenStory("handshake", "Los Halcones", new Vector2(920, 480), out var body);
             var text = Ui.Label("Text", body, "A man in a linen suit counts your cash without looking up. \"You run this town. Good. We fly at night.\"\n\nOrder a drop from your phone. The next night at 1 AM a small plane comes in low over your house and drops the crate by parachute into the backyard (it's too small to land). Bags cost less than half of Vic's price. Patrols can spook the pilot, so check the odds first.", 24, Color.white, false, TextAnchor.UpperLeft);
             Ui.Stretch(text.rectTransform, 0, 0, 0, 90);
             var ok = Hud.Pill(body, "Order a drop", Hud.Mint, Hud.Ink, 26, OpenDrops);
@@ -448,7 +448,7 @@ namespace PocketPet
             Save.cops++;
             Save.copsPaidDay = Save.day;
             Sfx("jingle_skill", 0.6f);
-            Hud.OpenModal(Cops[i].name + " is on the payroll", new Vector2(900, 430), out var body);
+            Hud.OpenStory("police-officer", Cops[i].name + " is on the payroll", new Vector2(900, 430), out var body);
             string[] lines =
             {
                 "\"I didn't see anything. I never do.\" Hale pockets the envelope behind the diner.",
@@ -543,7 +543,7 @@ namespace PocketPet
                 {
                     string why = PromoteWhy();
                     string who = Save.runners > 0 ? RunnerName(Save.runners - 1) : "a runner";
-                    dButtons.Add((why == null ? "Promote " + who + " · $" + PromotePrice.ToString("N0") : why, why == null, Promote));
+                    dButtons.Add((why == null ? "Promote " + who + " · $" + PromotePrice.ToString("N0") : why, why == null, () => Promote()));
                 }
                 if (Save.dealerNames.Count > 0) dButtons.Add(("Bags per dealer: " + Save.dealerPacks + " · " + Mathf.RoundToInt(DealerRisk(Save.dealerPacks) * 100) + "% risk", true, OpenDealerPacks));
             }
@@ -553,7 +553,7 @@ namespace PocketPet
             // Cartel drops.
             var cButtons = new List<(string, bool, Action)>();
             string cLines;
-            if (!Save.stash) cLines = "Run your own stash house (Empire > Kingpin) and Los Halcones will deal with you: night planes drop 250 to 1,000 bags into your backyard for less than half of Vic's price.";
+            if (!Save.stash) cLines = "Run your own stash house (Kingpin on your phone) and Los Halcones will deal with you: night planes drop 250 to 1,000 bags into your backyard for less than half of Vic's price.";
             else if (!Save.cartel)
             {
                 cLines = "Los Halcones fly in at night. Bags cost less than half of Vic's price, dropped by parachute into your backyard at 1 AM.";

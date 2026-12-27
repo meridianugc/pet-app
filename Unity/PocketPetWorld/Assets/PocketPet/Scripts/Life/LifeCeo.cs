@@ -425,30 +425,12 @@ namespace PocketPet
         void BizMorale(BizState b, int m) { foreach (var w in b.staff) w.morale = Mathf.Clamp(w.morale + m, 0, 100); }
         void BizBoost(BizState b, int pct, int days) { b.boost = pct; b.boostDays = days; }
 
+        /// The decision, first on My Businesses with its choices under it.
         void OpenBizEvent(string id)
         {
             var b = E.Get(id);
-            if (b == null || b.evt < 0) { Toast("Nothing needs you there right now."); return; }
-            var d = DefOf(b);
-            var ev = EventOf(b, d, b.evt);
-            var items = new List<RadialDial.Item>();
-            foreach (var (label, odds, result) in ev.Options)
-            {
-                if (odds <= 0) continue;
-                var opt = (label, odds, result);
-                items.Add(new RadialDial.Item
-                {
-                    Label = label, Tag = odds + "%", Sub = odds + "% it goes well", Icon = ActIcons.Name(label) ?? "thinking-face",
-                    Pick = () =>
-                    {
-                        bool ok = UnityEngine.Random.Range(0, 100) < opt.odds;
-                        b.evt = -1;
-                        opt.result(this, b, ok);
-                        if (!Shooting) Save.Write();
-                    }
-                });
-            }
-            Hud.OpenDial(ev.Title, items, new RadialDial.Options { Text = d.Name + " · " + d.Boss + "\n\n" + ev.Text });
+            if (b == null || !NeedsYou(b)) { Toast("Nothing needs you there right now."); return; }
+            OpenBusinesses(id);
         }
 
         // ---------- Weekly report ----------
@@ -484,7 +466,7 @@ namespace PocketPet
         {
             var d = Ceo.Def(id);
             var site = Town.Site(id);
-            if (d == null || site == null) return;
+            if (d == null || site == null || id == "bank" && BankLocked) return;
             if (!bizRooms.TryGetValue(id, out var room))
             {
                 room = Ready("biz:" + id);
@@ -533,7 +515,7 @@ namespace PocketPet
             r.Exit?.Add(new Act { Name = "Leave", Minutes = 0, OnDone = l => l.LeaveBiz() });
             if (r.St.TryGetValue("ceo", out var desk))
             {
-                desk.Add(new Act { Name = "Run the business (CEO Desk)", Minutes = 0, Blocked = s => s.empire.Get(id) == null ? "Not your desk" : null, OnDone = l => l.OpenCeo(id) });
+                desk.Add(new Act { Name = "Run the business", Minutes = 0, Blocked = s => s.empire.Get(id) == null ? "Not your desk" : null, OnDone = l => l.OpenCeo(id) });
                 desk.Add(new Act { Name = "Go over the books", Minutes = 30, Move = "Type", Trains = Skill.Business, Xp = 60, Line = "Let's see where the money goes.", Blocked = s => s.empire.Get(id) == null ? "Not your desk" : null, OnDone = l => { var b = l.E.Get(id); if (b != null) { b.visit = l.Save.day; b.stars = Mathf.Min(5, b.stars + 0.02f); } l.Toast("You found a few savings in the books."); } });
                 desk.Add(new Act { Name = "Count the day's cash", Minutes = 20, Move = "Count", Blocked = s => s.empire.Get(id) == null ? "Not your desk" : null, Done = "All there. Probably." });
             }
@@ -556,11 +538,12 @@ namespace PocketPet
 
         IEnumerable<Act> CustomerActs(BizDef d)
         {
+            if (d.Id == "pawn") yield return new Act { Name = "Sell what you found", Minutes = 5, Move = "Box", Line = "Don't ask where I got it.", Blocked = _ => PawnBlocked(), OnDone = l => l.PawnAll() };
             switch (d.Room)
             {
                 case "food": yield return new Act { Name = d.Id == "coffee" ? "Order a latte · $6" : d.Id == "pizza" ? "Order a slice · $4" : "Order a combo · $12", Minutes = 25, Cost = d.Id == "coffee" ? 6 : d.Id == "pizza" ? 4 : 12, Main = d.Id == "coffee" ? Need.Energy : Need.Hunger, Gain = 80, Prop = d.Id == "coffee" ? "mug" : "plate", Line = "One please!" }; break;
                 case "taproom": yield return new Act { Name = "Order a pint · $8", Minutes = 20, Cost = 8, Main = Need.Fun, Gain = 40, Also = new[] { (Need.Social, 20f) }, Prop = "mug", Line = "What's on tap?", OnDone = l => l.Sip(1) }; break;
-                case "gym": yield return new Act { Name = "Work out · $15", Minutes = 60, Cost = 15, Anim = "punch", Trains = Skill.Fitness, Xp = 90, Also = new[] { (Need.Energy, -20f), (Need.Hygiene, -15f) }, Line = "Leg day." }; break;
+                case "gym": yield return new Act { Name = "Work out · $15", Minutes = 60, Cost = 15, Anim = "punch", Trains = Skill.Fitness, Xp = 90, Also = new[] { (Need.Energy, -20f), (Need.Hygiene, -15f) }, Line = "Leg day." }; yield return new Act { Name = "Boxing lesson · $60", Minutes = 45, Cost = 60, Anim = "punch", Trains = Skill.Fighting, Xp = 60, Also = new[] { (Need.Energy, -18f), (Need.Hygiene, -14f) }, Line = "Hands up, chin down.", Blocked = _ => LessonBlocked(), OnDone = l => l.Lesson() }; break;
                 case "spa": yield return new Act { Name = "Get a massage · $110", Minutes = 50, Cost = 110, Main = Need.Energy, Gain = 60, Also = new[] { (Need.Fun, 30f), (Need.Hygiene, 20f) }, Line = "I need this." }; break;
                 case "track": yield return new Act { Name = "Race a kart · $25", Minutes = 20, Cost = 25, Main = Need.Fun, Gain = 120, Trains = Skill.Driving, Xp = 60, Line = "Let's race!" }; break;
                 case "club": yield return new Act { Name = "Play a round of golf · $120", Minutes = 120, Cost = 120, Main = Need.Fun, Gain = 40, Also = new[] { (Need.Social, 25f) }, Trains = Skill.Charisma, Xp = 30, Line = "Fore!" }; yield return new Act { Name = "Dinner at the club · $60", Minutes = 40, Cost = 60, Main = Need.Hunger, Gain = 120, Prop = "plate" }; break;
@@ -605,27 +588,7 @@ namespace PocketPet
             Toast("You worked a shift at " + d.Name + ": +$" + extra.ToString("N0") + " in sales today, and the team liked seeing the boss on the floor.");
         }
 
-        void OpenBizAbout(string id)
-        {
-            var d = Ceo.Def(id);
-            bool own = E.Get(id) != null;
-            Hud.OpenModal(d.Name, new Vector2(1000, 580), out var body);
-            string tier = d.Tier == 0 ? "Flagship company" : d.Tier == 1 ? "Mid-size business" : "Cozy business";
-            var tint = Shapes.Hex(Town.Site(id)?.Color ?? "#FFD166");
-            Hud.ArtBand(body, Vector2.zero, new Vector2(330, 260), new Color(tint.r, tint.g, tint.b, 0.8f), BizArt(d), 200);
-            var t = Ui.Label("Text", body, tier + " · " + d.Kind + (own ? " · yours" : "") + "\n\n" + d.Pitch, 21, Color.white, false, TextAnchor.UpperLeft);
-            Hud.Fit(t, 14);
-            Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(350, 0), new Vector2(580, 150));
-            PicStat(body, new Vector2(350, -158), new Vector2(186, 142), "money-bag", "$" + d.Price.ToString("N0"), Save.dealOn ? "Dirty cash +25%" : "Price", Hud.Gold);
-            PicStat(body, new Vector2(546, -158), new Vector2(186, 142), "crossed-swords", d.Rival, "Rival");
-            PicStat(body, new Vector2(742, -158), new Vector2(186, 142), "soap", "$" + d.Clean.ToString("N0"), "Cleans a day");
-            if (!own)
-            {
-                var buy = Hud.Pill(body, "Buy · $" + d.Price.ToString("N0"), CanBuy(Save, d.Price) ? Hud.Mint : new Color(1, 1, 1, 0.1f), CanBuy(Save, d.Price) ? Hud.Ink : Hud.Muted, 23, () => { if (CanBuy(Save, d.Price)) { Hud.CloseModal(); BuyBiz(id); } else Toast("You need $" + d.Price.ToString("N0") + ".", true); });
-                Ui.Place((RectTransform)buy.transform, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, new Vector2(320, 68));
-            }
-            var go = Hud.Pill(body, "Go there", new Color(1, 1, 1, 0.14f), Color.white, 23, () => TakeMeThere(PlaceOf(id)));
-            Ui.Place((RectTransform)go.transform, new Vector2(0, 0), new Vector2(0, 0), Vector2.zero, new Vector2(240, 68));
-        }
+        /// Its page on the phone: the photo, the price, the way there and the Buy button.
+        void OpenBizAbout(string id) { var p = PlaceOf(id); if (p != null) OpenPlace(p); }
     }
 }

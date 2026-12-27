@@ -38,14 +38,14 @@ namespace PocketPet
 
         public readonly List<Road> Roads = new List<Road>();
         /// Building blocks with their roof height (footprint, top y): what a sniper's bullet can't pass through.
-        public readonly List<(Rect foot, float top)> Roofs = new List<(Rect, float)>();
+        public List<(Rect foot, float top)> Roofs = new List<(Rect, float)>();
         public readonly List<Node> Nodes = new List<Node>();
-        public readonly List<Rect> Solids = new List<Rect>();
-        public readonly List<Rect> Parking = new List<Rect>();
-        public readonly List<(Rect area, Color color, int layer)> Map = new List<(Rect, Color, int)>();
+        public List<Rect> Solids = new List<Rect>();        // not readonly: a piece of a big land being made has its own (TownPieces.cs)
+        public List<Rect> Parking = new List<Rect>();
+        public List<(Rect area, Color color, int layer)> Map = new List<(Rect, Color, int)>();
         /// Where something can disappear.
         public readonly List<Vector3> Dumpsters = new List<Vector3>();
-        public readonly List<(Vector2 at, Color color, string label)> Pins = new List<(Vector2, Color, string)>();
+        public List<(Vector2 at, Color color, string label)> Pins = new List<(Vector2, Color, string)>();
         public readonly List<Renderer> LampGlows = new List<Renderer>();
         public readonly List<Light> StreetLights = new List<Light>();
         public readonly List<Transform> Showroom = new List<Transform>();   // display car spots
@@ -57,6 +57,7 @@ namespace PocketPet
         public float DealerExitYaw = 270;                             // nose toward Auto Row
         public Vector3 GasPump = new Vector3(57, 0, -50);
         Transform root;
+        internal Transform TopLevel => root;
 
         public const float Sidewalk = 1.6f;
         public const float Lane = 1.9f;      // lane center offset from the road center
@@ -73,7 +74,7 @@ namespace PocketPet
             go.transform.SetParent(parent, false);
             var t = go.AddComponent<Town>();
             I = t;
-            ParkingGarage.All.Clear(); ParkingGarage.Keep.Clear();
+            ParkingGarage.All.Clear(); ParkingGarage.Keep.Clear(); Rooftops.Clear();
             t.root = go.transform;
             t.Lay();
             return t;
@@ -117,10 +118,11 @@ namespace PocketPet
             AirportRoads();
             StripRoads();
             LegendsRoads();
+            IronRoads();
             DriftRoads();
             I35Roads();
             DiagonalRoads();
-            BeltwayRoads();
+            BeltwayRoads(); PlanRail();
             I10WestRoads();
             US287Roads();
             FieldRoads();
@@ -154,7 +156,7 @@ namespace PocketPet
             Launch.Did("roads");
             Launch.Run(Houses, Shops, Park, GasStation, Dealer, Willow, Highway, Flats, LoopHighway, City, Skyline, Overpasses, HighwayExtras, DuneLand, CottageLand,
                 SilverBay, I10Dressing, I35Dressing, DiagonalDressing, BeltwayDressing, I10WestDressing, US287Dressing, PalmShores, Pinecrest, Airport, DragStrip,
-                Legends, DriftPark, F1Circuit, EastgateField, FarPlaces, HomeDriveways, Lamps, StreetLife, HideBehind);
+                Legends, IronHorse, DriftPark, F1Circuit, EastgateField, FarPlaces, HomeDriveways, Lamps, StreetLife, HideBehind);
         }
 
         void DrawRoad(Road r)
@@ -336,8 +338,12 @@ namespace PocketPet
             Pins.Add((new Vector2(7, 5), Shapes.Hex("#3DDC97"), "Home"));
         }
 
+        /// Low over the ends of the west runway: planes come in here, so nothing tall is planted.
+        static bool UnderTheWayIn(Vector3 p) => Mathf.Abs(p.x - SideW) < 26 && (p.z > SideS - 210 && p.z < SideS || p.z > SideN && p.z < SideN + 210);
+
         void Tree(Vector3 at, float w, float h)
         {
+            if (UnderTheWayIn(at)) return;
             string[] names = { "CommonTree_1", "CommonTree_2", "CommonTree_3", "CommonTree_4", "CommonTree_5", "tree-large" };
             Catalog.Spawn(root, new[] { names[Mathf.Abs((int)(at.x * 7 + at.z * 3)) % 5], "tree-large" }, at, at.x * 37 + at.z * 11, V(w, h, w), true, "Tree");
             Solids.Add(new Rect(at.x - 0.3f, at.z - 0.3f, 0.6f, 0.6f));
@@ -643,6 +649,7 @@ namespace PocketPet
                         if (ParkingGarage.InKeep(at, 0.6f)) continue;        // a garage driveway
                         if (RawDeck(at.x, at.z, 4) > 0) continue;            // under an overpass
                         if (r.Name == "Maple Lane" && at.x > 13 && at.x < 20) continue;
+                        if (r.Name == "Cargo Road" && at.z > CargoZ && at.z < RailZ + 6) continue;      // the railroad runs along that side
                         var toRoad = r.Horizontal ? V(0, 0, -side) : V(-side, 0, 0);
                         StreetLamp(at, toRoad, step <= 18);
                     }
@@ -733,6 +740,7 @@ namespace PocketPet
             var q = new Vector2(p.x, p.z);
             if (!World.Contains(q)) return Abroad.Walkable(q) && !Basement.StopsWalk(p.x, p.z);
             if (Manor.In(p)) return !Manor.Blocked(q);
+            if (WestDive.InTube(p.x, p.z, out float off) && WestDive.Floor(p.x, p.z, p.y, out _)) return Mathf.Abs(off) < TubeHalf - 0.6f;
             if (ParkingGarage.At(p) != null) return false;      // only you go in there (see StepOk)
             foreach (var r in Solids) if (r.Contains(q)) return false;
             return !CargoTunnel.StopsWalk(p.x, p.z) && !Basement.StopsWalk(p.x, p.z) && !WayStopsWalk(p);
@@ -742,6 +750,9 @@ namespace PocketPet
         /// walls on every level.
         public bool StepOk(Vector3 from, Vector3 to)
         {
+            if (RailStep != null) return RailStep(from, to); if (OnRailBody(to.x, to.z) && !OnRailBody(from.x, from.z)) return false;
+            // Up on a roof or a fire escape, only its own edges count.
+            if (Rooftops.On != null) return Rooftops.On.Open(to);
             // Down a ramp and in the garage under a building, on foot.
             if (Basement.Over(from.x, from.z) != null || Basement.Over(to.x, to.z) != null)
             {
@@ -749,7 +760,7 @@ namespace PocketPet
                 if (Basement.In(from) || Basement.GroundY(to.x, to.z, from.y, out _)) return true;
             }
             bool inside = ParkingGarage.At(to) != null;
-            if (!inside && ParkingGarage.At(from) == null) return Walkable(to);
+            if (!inside && ParkingGarage.At(from) == null) return Walkable(to) && (to.z > -5000 || Abroad.StepsTo(from, to, Abroad.Feet));
             from.y = to.y = ParkingGarage.FootY;
             return !ParkingGarage.Wall(from, to, false) && (inside || Walkable(to));
         }
@@ -763,6 +774,7 @@ namespace PocketPet
             if (AirportArea.Contains(new Vector2(p.x, p.z))) return "Maple International";
             if (StripArea.Contains(new Vector2(p.x, p.z))) return "Redline Dragway";
             if (LegendsArea.Contains(new Vector2(p.x, p.z))) return "Legends";
+            if (IronArea.Contains(new Vector2(p.x, p.z))) return "Iron Horse Cycles";
             if (DriftArea.Contains(new Vector2(p.x, p.z))) return "Sidewinder Drift Park";
             if (Circuit.Area.Contains(new Vector2(p.x, p.z))) return "Silver Bay Circuit";
             if (p.x < Mtn.East - 6) return Mtn.Place(p);

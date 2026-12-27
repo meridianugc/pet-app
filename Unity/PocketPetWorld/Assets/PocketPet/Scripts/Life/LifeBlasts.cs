@@ -92,24 +92,33 @@ namespace PocketPet
 
         // ---------- Fire ----------
 
+        void Scald(Foe f, float dmg, Vector3 from)
+        {
+            lastShotFrom = from; lastShotPower = 0.3f; hitSide = 0; f.Hp -= dmg;
+            if (f.Hp <= 0) { f.HitDir = Vector3.up * 0.1f; f.HitAt = f.Pos + Vector3.up; f.HitPower = 0.2f; KnockDown(f); }
+        }
+
         void BurnTick(float dt)
         {
             blazes.RemoveAll(b => b.fire == null || b.fire.Out);
-            if (blazes.Count == 0 || (burnClock -= dt) > 0) return;
+            if (blazes.Count == 0 && !foes.Exists(f => f.Alight != null && !f.Alight.Out) || (burnClock -= dt) > 0) return;
             burnClock = 0.35f;
+            // Whoever caught fire goes on burning after they run out of it.
+            blown.Clear(); blown.AddRange(foes); foreach (var f in blown) if (f.Alive && !f.Held_ && f.Alight != null && !f.Alight.Out) Scald(f, 4, f.Pos);
             foreach (var (fire, mine) in blazes.ToArray())
             {
-                var at = fire.transform.position; float r = fire.Radius + 0.35f;
+                var at = fire.transform.position; float r = fire.Radius + 0.8f;      // as far as the flames reach on screen
                 blown.Clear(); blown.AddRange(foes);
                 foreach (var f in blown)
                 {
                     if (!f.Alive || f.Held_ || Flat(f.Pos - at).magnitude > r) continue;
-                    lastShotFrom = at; lastShotPower = 0.3f; hitSide = 0; f.HasHide = false; f.Think = Mathf.Min(f.Think, Time.time);
-                    f.Hp -= 9; f.HurtAt = f.Engaged = Time.time; f.NextShot = Mathf.Max(f.NextShot, Time.time + 0.7f);
+                    f.HasHide = false; f.Think = Mathf.Min(f.Think, Time.time);
+                    if (f.Alight != null && f.Alight.Out) f.Alight = null;      // caught again
+                    Scald(f, 9, at); f.HurtAt = f.Engaged = Time.time; f.NextShot = Mathf.Max(f.NextShot, Time.time + 0.7f);
                     if (f.Alight == null) { f.Alight = Flames.Burn(f.Pos + Vector3.up * 0.9f, 0.28f, 5, false, f.Body.transform); Cry(f.Body, "scream", 0.7f); }
-                    if (f.Hp <= 0) { f.HitDir = Vector3.up * 0.1f; f.HitAt = f.Pos + Vector3.up; f.HitPower = 0.2f; KnockDown(f); } else if (f.Calm) Rouse(f, 0.1f);
+                    if (f.Alive && f.Calm) Rouse(f, 0.1f);
                 }
-                if (!InCar && !dying && Flat(You.transform.position - at).magnitude < r) { lastShotFrom = at; lastShotPower = 0.2f; BurnYou(5); }
+                if (!InCar && !dying && Flat(You.transform.position - at).magnitude < fire.Radius + 0.35f) { lastShotFrom = at; lastShotPower = 0.2f; BurnYou(5); }
                 foreach (var c in Car.All.ToArray()) if (c != null && c.isActiveAndEnabled && Flat(c.transform.position - at).magnitude < fire.Radius + c.Width * 0.6f) HurtCar(c, 6, mine);
             }
         }
@@ -155,22 +164,31 @@ namespace PocketPet
 
         // ---------- Buttons ----------
 
-        Image fragImg, molotovImg; Text fragText, molotovText;
+        /// One Throw button: a tap throws what you threw last, holding it lets you pick.
+        Image throwImg; Text throwText; string throwPic = "grenade"; Thrown.Kind throwNext = Thrown.Kind.Frag;
 
         void SetUpBlastHud()
         {
-            Image One(string icon, float x, float y, Thrown.Kind kind, out Text count)
-            {
-                Hud.RoundButton(gunUi, icon, HudDark, Color.white, 78, () => PressToss(kind), out var img); AtCorner(img, x, y, 39);
-                var dot = RoundPart("Count", img.transform, HudOn, 30, new Vector2(27, 27)); count = Ui.Label("N", dot.transform, "", 19, Hud.Ink, true, TextAnchor.MiddleCenter); Ui.Stretch(count.rectTransform); return img;
-            }
-            fragImg = One("grenade", 500, 222, Thrown.Kind.Frag, out fragText); molotovImg = One("molotov", 500, 318, Thrown.Kind.Molotov, out molotovText);
+            Hud.PressButton(gunUi, "grenade", HudDark, Color.white, 108, () => PressToss(throwNext), () => { ThrowDial(); SlideOnDial(throwImg); }, out throwImg); AtCorner(throwImg, 436, 110, 54); Hud.AddCaption(throwImg.transform, "Throw");
+            var dot = RoundPart("Count", throwImg.transform, HudOn, 34, new Vector2(38, 38)); throwText = Ui.Label("N", dot.transform, "", 20, Hud.Ink, true, TextAnchor.MiddleCenter); Ui.Stretch(throwText.rectTransform);
         }
 
         void BlastHudTick()
         {
-            int a = Save.throwables[0], b = Save.throwables[1]; bool free = !HandsBusy && !rangeOn;
-            Show(fragImg, a > 0 && free); Show(molotovImg, b > 0 && free); fragText.text = a.ToString(); molotovText.text = b.ToString();
+            int a = Save.throwables[0], b = Save.throwables[1]; bool any = a + b > 0 && !HandsBusy && !rangeOn; Show(throwImg, any); if (!any) return;
+            if (Save.throwables[(int)throwNext] <= 0) throwNext = a > 0 ? Thrown.Kind.Frag : Thrown.Kind.Molotov;
+            SetIcon(throwImg, ref throwPic, throwNext == Thrown.Kind.Frag ? "grenade" : "molotov", "Throw"); string n = Save.throwables[(int)throwNext].ToString(); if (throwText.text != n) throwText.text = n;
+        }
+
+        void ThrowDial()
+        {
+            void Now(Thrown.Kind k) { throwNext = k; PressToss(k); }
+            Hud.OpenDial("Throw", new List<RadialDial.Item>
+            {
+                new RadialDial.Item { Label = "Grenade", Sub = "Clears out whoever is hiding", Tag = Save.throwables[0].ToString(), Art = Icons.Get("grenade"), Enabled = Save.throwables[0] > 0, Current = throwNext == Thrown.Kind.Frag, Pick = () => Now(Thrown.Kind.Frag) },
+                new RadialDial.Item { Label = "Molotov", Sub = "Sets the ground on fire", Tag = Save.throwables[1].ToString(), Art = Icons.Get("molotov"), Enabled = Save.throwables[1] > 0, Current = throwNext == Thrown.Kind.Molotov, Pick = () => Now(Thrown.Kind.Molotov) },
+                new RadialDial.Item { Label = "Bottle", Sub = "The noise draws them away from you", Art = Icons.Get("bottle"), Enabled = Time.time >= bottleReady, Pick = PressBottle },
+            });
         }
 
         /// Two for sale on the counter at Vic's, as pictures with a price.

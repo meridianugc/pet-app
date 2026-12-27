@@ -28,9 +28,9 @@ strip Main Beach end 1: 326 m, heading 270, aim (221.00, 0.00, -689.00), mark 25
   ground under the way in, every 40 m: 0 0 0 0 0 0 0 0 0 0 0
 1360-mesa: from 260 m out at 4.2 deg, mark 12 m in
   lined up: True Mesa Airstrip 1, 2.5 deg, wind (0.00, 0.00, 0.00)
-  1360-mesa: down at (-1019.60, 19.95, -317.10), 28 m before the mark, -2.1 m off the middle, 57 knots, sinking 2.1
-1360-mesa: 0 knots at the end, stopped at (-1132.83, 20.00, -314.97), 13 s, on Mesa Airstrip, money 11557040, seen 4, last 2.1
+  1360-mesa: down at (-1019.51, 19.95, -317.10), 28 m before the mark, -2.1 m off the middle, 57 knots, sinking 2.1
+1360-mesa: 0 knots at the end, stopped at (-1132.74, 20.00, -314.97), 13 s, on Mesa Airstrip, money 11557040, seen 4, last 2.1
 passenger paid 7040, job over True
-got out on the mesa at (-1132.83, 20.00, -317.77), plane out True, tank 1.00, pump The tank's full $5
-back in: True at (-1132.83, 20.00, -314.97), tank 1.00
+got out on the mesa at (-1132.74, 20.00, -317.77), plane out True, tank 1.00, pump The tank's full $5
+back in: True at (-1132.74, 20.00, -314.97), tank 1.00
 done

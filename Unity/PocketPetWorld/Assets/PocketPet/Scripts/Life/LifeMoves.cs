@@ -14,18 +14,18 @@ namespace PocketPet
             var safe = Hud.Safe;
             SetUpJump();
             Hud.RoundButton(safe, "prone", Shapes.Hex("#2E6B4F"), Color.white, 96, GoProne, out proneImg);
-            Ui.Place(proneImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-250, 24), new Vector2(96, 96));
+            AtCorner(proneImg, 97, 345, 50);
             Hud.AddCaption(proneImg.transform, "Prone");
             jumpImg.gameObject.SetActive(false);
             proneImg.gameObject.SetActive(false);
         }
 
-        bool OnFootFree => Hud.Walking && !InCar && !Sniping && creator == null && !Hud.Busy && !InBootCamp && !armyScript && !palmBusy && !InTank && !InHeli && !InShip && !InJet && !InPlane;
+        bool OnFootFree => OnFeet && !Hud.Busy;
 
         void MovesTick()
         {
             bool foot = OnFootFree && !gunOut;
-            JumpTick(CanJump);
+            JumpTick(CanJump && !fistsOn);
             bool prone = foot && (ProneInTower || (HasSniper && ProneOnStreet));
             if (proneImg.gameObject.activeSelf != prone) proneImg.gameObject.SetActive(prone);
         }
@@ -62,14 +62,15 @@ namespace PocketPet
         /// Flat on the pavement, looking the way the camera looks.
         void ProneHere()
         {
-            var me = You.transform.position; me.y = 0;
+            // On a hill, a beach or a roof the ground isn't at 0 (the eye ended up under the sand, looking up).
+            var me = You.transform.position; float ground = me.y > 0.05f ? me.y : SandFeet.Ground(me);
             float yaw = Rig.Yaw;
             var fwd = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
             var p = new Perch
             {
                 Id = "prone_" + Mathf.RoundToInt(me.x) + "_" + Mathf.RoundToInt(me.z), Name = "Prone on the street",
                 // The scope eye sits 0.85 up and 1.2 ahead of Roof: that puts it 35 cm off the ground, just past your head.
-                Roof = me + fwd * (0.4f - 1.2f) + Vector3.up * (0.35f - 0.85f),
+                Roof = new Vector3(me.x, ground, me.z) + fwd * (0.4f - 1.2f) + Vector3.up * (0.35f - 0.85f),
                 Door = me, Stand = me - fwd * 0.6f, Face = yaw + 180,
                 Yaw = yaw, Pitch = 1, Own = new Rect(me.x - 0.2f, me.z - 0.2f, 0.4f, 0.4f), Far = 240,
             };

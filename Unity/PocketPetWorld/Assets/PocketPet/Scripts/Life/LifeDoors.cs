@@ -72,7 +72,7 @@ namespace PocketPet
 
         void DoorsTick()
         {
-            if (You == null || InCar || You.Bike != null || towerRide || garageRide || Sniping || InBootCamp || armyScript || creator != null) { if (You != null) doorLastPos = You.transform.position; return; }
+            if (You == null || InCar || Aloft || You.Bike != null || towerRide || garageRide || Sniping || InBootCamp || armyScript || creator != null) { if (You != null) doorLastPos = You.transform.position; return; }
             var me = You.transform.position;
 
             doorScan -= Time.unscaledDeltaTime;
@@ -177,6 +177,7 @@ namespace PocketPet
         {
             var room = JobRoom(id);
             if (room == null) return;
+            if (id == "police" && GoToCourt()) return;
             visitJob = id; ShopIn = room;
             You.ResetAll();
             You.Grid = room.Grid;
@@ -221,6 +222,7 @@ namespace PocketPet
         {
             if (visitJob == null) return;
             if (ShopIn == null) { visitJob = null; return; }
+            if (EvIn != null) return;
             if (visitJob != Save.career || WorkBlocked(Save) != null || Hud.Busy || You.Current != null) return;
             var p = You.transform.position; float yaw = You.transform.eulerAngles.y;
             visitJob = null; ShopIn = null;

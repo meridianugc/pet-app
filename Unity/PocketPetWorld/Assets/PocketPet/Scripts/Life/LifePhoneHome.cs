@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace PocketPet
 {
-    /// The phone: ten picture apps, where you are right now, and the newest place you own. Every app opens
+    /// The phone: twelve picture apps, where you are right now, and the newest place you own. Every app opens
     /// as one wide page (PhonePage) made of photo cards, so nothing is a list of words.
     public partial class Life
     {
@@ -17,25 +17,75 @@ namespace PocketPet
         static readonly Dictionary<string, Sprite> placePhotos = new Dictionary<string, Sprite>();
         float photosIdle;
 
+        // A page may show a hundred of these. The first few come at once, the rest one after another while the page is
+        // already up, and only once they're on the screen (a list of all of them held the game up for three seconds).
+        class LatePhoto { public Image Img; public string Key; public Vector2 Card; public Sprite Art; }
+        const string Later = "later:";
+        const int AtOnce = 3;
+        static readonly List<LatePhoto> latePhotos = new List<LatePhoto>();
+        static readonly Dictionary<string, Sprite> laterSprites = new Dictionary<string, Sprite>();
+        static readonly Vector3[] photoCorners = new Vector3[4];
+        static ResourceRequest photoComing; static string photoComingKey;
+        static int photoFrame, photosNow;
+
         /// The photo of a place, taken in the game (Resources/PocketPet/Places). Null when there isn't one.
+        /// When many are asked for at once it's a stand-in that ShowPhoto swaps for the real one.
         static Sprite PlacePhoto(string key)
         {
             if (string.IsNullOrEmpty(key)) return null;
             if (placePhotos.TryGetValue(key, out var s)) return s;
-            var tex = Resources.Load<Texture2D>("PocketPet/Places/" + key);
-            s = tex == null ? null : Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100, 0, SpriteMeshType.FullRect);
-            placePhotos[key] = s;
-            return s;
+            if (photoFrame != Time.frameCount) { photoFrame = Time.frameCount; photosNow = 0; }
+            if (++photosNow > AtOnce)
+            {
+                if (!laterSprites.TryGetValue(key, out var later) || later == null) { laterSprites[key] = later = Sprite.Create(Texture2D.blackTexture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f)); later.name = Later + key; }
+                return later;
+            }
+            return KeepPhoto(key, Resources.Load<Texture2D>("PocketPet/Places/" + key));
+        }
+
+        static Sprite KeepPhoto(string key, Texture2D tex) => placePhotos[key] = tex == null ? null : Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100, 0, SpriteMeshType.FullRect);
+
+        /// Puts a place's photo in a frame of this size, now or as soon as it's there. Without one, the art takes its place.
+        static void ShowPhoto(Image img, Sprite photo, Vector2 frame, Sprite art = null)
+        {
+            if (photo.name.StartsWith(Later)) { img.enabled = false; latePhotos.Add(new LatePhoto { Img = img, Key = photo.name.Substring(Later.Length), Card = frame, Art = art }); return; }
+            img.enabled = true; img.sprite = photo; float s = Mathf.Max(frame.x / photo.rect.width, frame.y / photo.rect.height); Ui.Place(img.rectTransform, Center, Center, Vector2.zero, photo.rect.size * s);
         }
 
         /// The photos leave memory a few seconds after the last page that showed them is closed.
         void PhotosTick()
         {
+            LatePhotosTick();
             if (Hud.Busy || placePhotos.Count == 0) { photosIdle = 0; return; }
             photosIdle += Time.unscaledDeltaTime;
-            if (photosIdle < 4) return;
+            if (photosIdle < 4 || photoComing != null) return;
             foreach (var s in placePhotos.Values) if (s != null) { var tex = s.texture; Destroy(s); Resources.UnloadAsset(tex); }
             placePhotos.Clear();
+        }
+
+        void LatePhotosTick()
+        {
+            if (photoComing != null)
+            {
+                if (!photoComing.isDone) return;
+                if (!placePhotos.ContainsKey(photoComingKey)) KeepPhoto(photoComingKey, photoComing.asset as Texture2D);
+                photoComing = null;
+            }
+            for (int i = 0; i < latePhotos.Count; i++)
+            {
+                var l = latePhotos[i];
+                if (l.Img == null) { latePhotos.RemoveAt(i--); continue; }
+                if (placePhotos.TryGetValue(l.Key, out var s))
+                {
+                    latePhotos.RemoveAt(i--);
+                    if (s != null) ShowPhoto(l.Img, s, l.Card); else if (l.Art != null) Hud.Art(l.Img.transform.parent, l.Art, new Vector2(0, l.Card.y * 0.13f), Mathf.Min(l.Card.x * 0.55f, l.Card.y * 0.5f));
+                    continue;
+                }
+                if (photoComing != null) continue;
+                ((RectTransform)l.Img.transform.parent).GetWorldCorners(photoCorners);
+                if (photoCorners[1].y < -Screen.height * 0.3f || photoCorners[0].y > Screen.height * 1.3f) continue;
+                photoComingKey = l.Key; photoComing = Resources.LoadAsync<Texture2D>("PocketPet/Places/" + l.Key);
+            }
         }
 
         static readonly Dictionary<string, Sprite> flagArt = new Dictionary<string, Sprite>();
@@ -122,8 +172,8 @@ namespace PocketPet
             inner.gameObject.AddComponent<Mask>();
             if (photo != null)
             {
-                var img = Ui.Rect("Photo", inner.transform).gameObject.AddComponent<Image>(); img.sprite = photo; img.raycastTarget = false;
-                float s = Mathf.Max(w / photo.rect.width, h / photo.rect.height); Ui.Place(img.rectTransform, Center, Center, Vector2.zero, photo.rect.size * s);
+                var img = Ui.Rect("Photo", inner.transform).gameObject.AddComponent<Image>(); img.raycastTarget = false;
+                ShowPhoto(img, photo, new Vector2(w, h), art);
             }
             else if (art != null) Hud.Art(inner.transform, art, new Vector2(0, h * 0.13f), Mathf.Min(w * 0.55f, h * 0.5f));
             var dark = Ui.Rect("Fade", inner.transform).gameObject.AddComponent<Image>(); dark.sprite = Fade; dark.raycastTarget = false;
@@ -241,6 +291,7 @@ namespace PocketPet
 
         void OpenPhone()
         {
+            if (Locked && !(InPrison && Save.cellPhone)) { Toast("They took your phone. There's one on the wall"); return; }
             var body = PhonePage(ClockText + "   " + DayName(Save.day), null);
             const float left = 490, gap = 16;
 
@@ -252,23 +303,37 @@ namespace PocketPet
             Words(here, "You are here", 18, 172, 300, 28, 19, Color.white);
             Flag(here, land, 18, 208, 45); Words(here, WhereAmI(), 74, 202, left - 90, 42, 25, Color.white);
 
-            // Your newest place.
-            var p = LatestPlace;
-            var big = PhotoCard(body, 0, 262 + gap, left, PhoneH - 262 - gap, PhotoOf(p), ArtOf(p), ColorOf(p), false, () => OpenPlace(p));
-            FlagTag(big, p.Land, p.Land == Save.abroad ? "Yours" : p.Land == "" ? "Back home" : "It's in " + LandName(p.Land), 16, 16);
-            CardWords(big, p.Name, WhereOf(p), 28, 88);
-            IconButton(big, 16, PhoneH - 262 - gap - 92, left - 32, 76, "compass", "Take me there", Hud.Mint, Hud.Ink, () => TakeMeThere(p), 27);
-
-            // The ten apps.
-            const float x0 = left + 24; float w = (PhoneW - x0 - gap * 4) / 5, h = (PhoneH - gap) / 2;
-            int k = 0;
-            void App(string name, string icon, string photo, string color, Action open, int badge = 0)
+            // A decision that's waiting, or else your newest place.
+            var wait = Waiting(); float bh = PhoneH - 262 - gap;
+            if (wait.Count > 0)
             {
-                var c = PhotoCard(body, x0 + k % 5 * (w + gap), k / 5 * (h + gap), w, h, PlacePhoto(photo), null, Shapes.Hex(color), false, open);
-                Pic(c, icon, 16, h - 142, 74); Words(c, name, 18, h - 60, w - 30, 40, 26, Color.white); Badge(c, badge, 12, 12); k++;
+                var b = wait[0]; var where = PlaceOf(b.id); int n = EmpireBadge();
+                var ask = PhotoCard(body, 0, 262 + gap, left, bh, PhotoOf(where), ArtOf(where), ColorOf(where), false, () => OpenBusinesses(b.id));
+                var tag = Ui.Panel("Needs you", ask, Hud.Coral, false, 1.8f); tag.raycastTarget = false; At(tag.rectTransform, 16, 16, 230, 48); Ui.Stretch(Ui.Label("N", tag.transform, n == 1 ? "Needs you" : n + " need you", 23, Color.white, true).rectTransform);
+                CardWords(ask, where.Name, b.evt >= 0 ? EventOf(b, DefOf(b), b.evt).Title : Reports[b.report].title, 28, 88);
+                IconButton(ask, 16, bh - 92, left - 32, 76, "bell", "Decide", Hud.Mint, Hud.Ink, () => OpenBusinesses(b.id), 27);
             }
+            else
+            {
+                var p = LatestPlace;
+                var big = PhotoCard(body, 0, 262 + gap, left, PhoneH - 262 - gap, PhotoOf(p), ArtOf(p), ColorOf(p), false, () => OpenPlace(p));
+                FlagTag(big, p.Land, p.Land == Save.abroad ? "Yours" : p.Land == "" ? "Back home" : "It's in " + LandName(p.Land), 16, 16);
+                CardWords(big, p.Name, WhereOf(p), 28, 88);
+                IconButton(big, 16, PhoneH - 262 - gap - 92, left - 32, 76, "compass", "Take me there", Hud.Mint, Hud.Ink, () => TakeMeThere(p), 27);
+            }
+
+            // The twelve apps, and the story once it has begun.
+            bool story = Tale.copied || StoryOn || Tale.next > 0; int across = story ? 7 : 6; const float x0 = left + 24; float w = (PhoneW - x0 - gap * (across - 1)) / across, h = (PhoneH - gap) / 2;
+            int k = 0;
+            RectTransform App(string name, string icon, string photo, string color, Action open, int badge = 0)
+            {
+                var c = PhotoCard(body, x0 + k % across * (w + gap), k / across * (h + gap), w, h, PlacePhoto(photo), null, Shapes.Hex(color), false, open);
+                Pic(c, icon, 16, h - 142, 74); Words(c, name, 18, h - 60, w - 26, 40, 24, Color.white); Badge(c, badge, 12, 12); k++; return c;
+            }
+            if (story) App("Story", "clapper-board", null, "#7A1F2B", OpenStoryApp, !StoryOn && StoryReady ? 1 : 0);
             App("Map", "world-map", "app-map", "#3FA8A0", () => OpenMap());
-            App("My Places", "key", "app-places", "#D97757", OpenMyPlaces, EmpireBadge());
+            App("My Places", "key", "app-places", "#D97757", OpenMyPlaces);
+            App("Businesses", "chart-increasing", "halden", "#2E8C5A", () => OpenBusinesses(), EmpireBadge());
             App("For Sale", "house-with-garden", "app-sale", "#C9A227", OpenForSale);
             App("Travel", "airplane", "app-travel", "#2D6CDF", OpenTravelApp, HasTicket ? 1 : 0);
             App("Rides", "automobile", "app-rides", "#E8562A", OpenRidesApp);
@@ -276,8 +341,10 @@ namespace PocketPet
             App("People", "speech-balloon", "app-people", "#4F7CC7", () => OpenPeopleApp(), Unread);
             App("Money", "money-bag", "app-money", "#2E8C5A", OpenMoneyApp, (Save.billsDue > 0 ? 1 : 0) + (R.missed > 0 ? 1 : 0));
             App("Me", "t-shirt", "app-me", "#B05CC8", OpenMeApp);
-            if (Save.dealOn) App("Street", "herb", "app-street", "#5E4B8B", OpenStreetApp, (Stock() <= 3 ? 1 : 0) + (Save.mktEvents.Exists(e => e.start == Save.day) ? 1 : 0));
-            else App("Together", "red-heart", "app-together", "#FF5C8A", () => OpenFrom(OpenPhone, OpenTogether));
+            if (Save.dealOn) App("Stash", "herb", "app-street", "#5E4B8B", OpenStreetApp, (Stock() <= 3 ? 1 : 0) + (Save.mktEvents.Exists(e => e.start == Save.day) ? 1 : 0));
+            if (Save.dealOn) { var crew = App("Crew", "man-running", "", "#6B45C6", OpenCrewApp, Save.turfHit >= 0 ? 1 : 0); string lead = RunnerName(0); CrewFace(crew, 14, 14, w - 28, lead, "#3D5A80"); }
+            else App("Skills", "person-lifting-weights", "gym", "#4F7CC7", () => OpenFrom(OpenPhone, Hud.ShowSkills));
+            if (!Save.dealOn) App("Together", "red-heart", "app-together", "#FF5C8A", () => OpenFrom(OpenPhone, OpenTogether));
         }
 
         static void ShadeBottom(RectTransform card)

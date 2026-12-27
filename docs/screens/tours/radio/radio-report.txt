@@ -1,0 +1,152 @@
+ok    silent on foot
+ok    Low End plays: low1 95 s at 4.8, volume 0.15
+ok    Low End badge
+ok    Low End says hello: Yeah, it's Big Reggie, Low End ninety-seven three.
+ok    The Anvil plays: anvil1 60 s at 4.9, volume 0.15
+ok    The Anvil badge
+ok    The Anvil says hello: You found The Anvil. Everything else is elevator music.
+ok    Neon plays: neon1 96 s at 4.9, volume 0.15
+ok    Neon badge
+ok    Neon says hello: Good evening. It's always evening here. Vance Carter, Neon ninety-four one.
+ok    Palm FM plays: palm1 96 s at 4.9, volume 0.15
+ok    Palm FM badge
+ok    Palm FM says hello: It's Marisol on Palm FM, coming to you with sand in the microphone.
+ok    Dusty plays: dusty1 96 s at 4.9, volume 0.15
+ok    Dusty badge
+ok    Dusty says hello: Hank Dooley with you. Coffee's hot, truck's not running. Same as yesterday.
+ok    Blue Note plays: jazzy 53 s at 4.9, volume 0.15
+ok    Blue Note badge
+ok    Blue Note says hello: This is Miss Odette. I've been doing this since before your car was born.
+ok    the broadcast ran on: 32 -> 2
+ok    next song: low3
+ok    talk between songs
+      Here's Slow Pour. Windows down.
+      Big news. Ironworks Gym has a new owner. Be nice, they might be listening.
+ok    talks about your drift: Big Reggie on your dial. Turn it up, let the neighbors know. / To whoever's sliding around Maple Lane: your tire guy just bought a boat.
+      now  drift: Somebody just went sideways through Main Street. I can smell it from here.
+      now  drift: To whoever's sliding around Main Street: your tire guy just bought a boat.
+      now  drift: Caller on line two says a car went past the window sideways. In Main Street. Beautiful.
+      news drift: Fresh tire marks were found all over Main Street. Police are calling it vandalism. Fans are calling it art.
+      now  police chase: Police chase in Main Street, folks. If you see it, wave. Then get off the road.
+      now  police chase: I'm hearing sirens in Main Street. If that's you, I'm not judging. I'm turning you up.
+      now  police chase: Traffic update for Main Street: there's a lot of it, and it's mostly police.
+      news police chase: A police chase tore through Main Street last night. Officers describe the driver as, quote, annoyingly good.
+      now  haunted: Somebody just walked out of the haunted house in Main Street the color of printer paper. Go see for yourself.
+      now  haunted: The haunted house in Main Street is claiming victims, folks. I went in. I'm not discussing it.
+      news haunted: The haunted house in Main Street had screams going until midnight. Three people asked for refunds. Nobody got one.
+      now  new year: Happy New Year, everybody! Welcome to Main Street. It already looks better on you.
+      now  new year: And that's it, it's Main Street! Kiss somebody. Ask first.
+      news new year: Maple City rang in Main Street with the whole park singing. Somebody lost a shoe on the lawn. It's at the front desk here.
+      now  halloween: The word on the street, and the street is seven years old, is that Main Street gives out full-size candy bars.
+      news halloween: Kids are calling Main Street the best stop in town. Full-size bars. Full. Size.
+      now  engaged: Somebody in this town just got down on one knee, and Main Street said yes. This next one's for the two of you.
+      now  engaged: Caller says there's a new ring on Main Street's hand. Congratulations! Start saving.
+      news engaged: In happier news: Main Street is engaged. The family is thrilled and already arguing about the cake.
+      now  wedding: They did it! Main Street are married. If you hear cans dragging down the road, that's them.
+      now  wedding: To Main Street: we'd have played your song, but nobody told us what it is.
+      news wedding: Main Street were married yesterday. There was cake, there was dancing, and at least one guest cried before it started.
+      now  score: Something loud just happened at a jewelry store in Silver Bay. If you bought a ring there this morning, hold on to it.
+      now  score: Masks, hammers, Old Town Row. That's all I've got, and it's plenty.
+      news score: Police are looking for a crew that cleaned out Halcyon and Sons in under two minutes. Mr. Halcyon says it's the first time since 1921.
+      news score: The front of Halcyon and Sons is shuttered this week after a daylight robbery.
+      now  clean score: Quiet night in Silver Bay. Almost too quiet, if you ask me.
+      news clean score: Halcyon and Sons opened this morning to empty cases and not one alarm. The police have no idea, and they said so.
+      now  bank score: Every siren in the city is headed for Maple Trust Bank. If you've got money in there, so did somebody else, for about two minutes.
+      now  bank score: Bank robbery in Silver Bay. A real one. With masks. I thought those were over.
+      news bank score: Maple Trust Bank is closed this morning after a robbery. Nobody was hurt, and the tellers would like a week off.
+      now  clean bank score: Nothing to report from Silver Bay tonight, which is what everybody will be saying tomorrow.
+      news clean bank score: Maple Trust opened its vault this morning and found it had already been opened. There was no alarm and there are no suspects.
+      now  evidence score: Somebody just robbed the police. The police! They've asked us to ask you if you saw anything. I said I'd ask.
+      now  evidence score: There's a line of officers on Main Street looking at an empty shelf. If you're listening: wow.
+      news evidence score: Maple Police are investigating a burglary at Maple Police. The chief says they have every confidence in Maple Police.
+      now  clean evidence score: All quiet at the station on Main Street. Officer Pruitt says the crossword is going well.
+      news clean evidence score: Maple Police did inventory this morning. They're doing it again now. They'd like everybody to stop asking.
+      now  cargo score: If you saw a pair of masks running across a taxiway with duffel bags tonight, you're not dreaming, and neither is Sky Cargo.
+      now  cargo score: Somebody held up an airplane. On the ground! They didn't even wait for the peanuts.
+      news cargo score: Police are looking for two people who robbed a Sky Cargo freighter at Maple International. The loadmaster says they were polite about it.
+      now  clean cargo score: Sky Cargo has lost a pallet. Not misplaced. Lost. At two thousand feet. If you find some roses and a mattress in the dunes, that's the rest of it.
+      news clean cargo score: Sky Cargo says one of its freighters landed last night four pallets lighter than it took off. The airline is checking the ramp. The loadmaster is checking his blood pressure.
+      now  train score: If your registered mail is late, it's because somebody unhooked it. Unhooked it! From a moving train!
+      now  train score: The mail train came in tonight four cars short. The engineer says he thought she was pulling light.
+      news train score: Police are looking for two masked people who robbed the Maple and Western mail train near Cargo Road. The railroad says the bags held worn-out bank notes on their way to be destroyed.
+      news train score: A robbery on the Maple and Western tonight. Nobody was badly hurt. The guard, who gave only the name Dutch, says he is thinking about a job in an office.
+      now  clean train score: The Maple and Western says it has lost some mail. In other news, the sun came up.
+      news clean train score: Several bags of worn-out bank notes did not arrive at the shredder in Granite this morning. The railroad says the car was locked, the seal was good, and the clerk slept very well.
+      now  break score: There's a hole in Red Mesa Correctional. In the prison! I'm told that's the one kind of building that isn't supposed to have one.
+      now  break score: Sirens all the way out SR 6. If somebody in orange asks you for a ride, folks, use your judgment.
+      news break score: Red Mesa Correctional is one prisoner short this morning. The warden says the count was done twice, and it was wrong both times.
+      now  clean break score: Quiet night out at Red Mesa. The night shift says you could hear a pin drop. Or a spoon.
+      news clean break score: Red Mesa Correctional has lost a prisoner and can't say how. The paperwork is in order, and the warden says that's the worst part.
+      now  vault score: I'm holding a note that says I did not see any men in robes running through a hotel lobby tonight. I didn't write it. It's in my handwriting.
+      now  vault score: Every delayed flight at Maple International left on time tonight. All of them. The airport says it's looking into it, and it sounds frightened.
+      news vault score: Guests at the Summit Hotel say several people in hooded robes ran out of an elevator last night and asked for a taxi. The hotel says there is no such elevator.
+      news vault score: The airport has denied, before anybody asked, that anything is missing from underneath it.
+      now  clean vault score: Forty-one people got a phone call from lost luggage today. Their bags have been found. Some of those bags have been missing since 1962.
+      news clean vault score: The airport's weather delays have stopped, all at once, and nobody at the airport will say why. The clerk we spoke to said only that somebody had counted the money.
+      now  gala score: News from Aurelia: somebody robbed the Fontana gala tonight. In evening clothes! I've never been robbed by anybody that well dressed.
+      now  gala score: La Sognatrice is off her wall and half of Aurelia is standing in the street in ball gowns. Buonasera, everybody.
+      news gala score: Police in Aurelia are looking for two very elegant people after the robbery at the Palazzo Fontana. The Contessa says they danced beautifully.
+      now  clean gala score: A lovely evening at the Fontana gala in Aurelia, I'm told. The Contessa says one couple stole the show.
+      news clean gala score: An art student in Aurelia says La Sognatrice looks different this morning. The Palazzo Fontana says she looks exactly the same, and has asked the student to leave.
+      now  yacht score: Somebody boarded the Lady Vesper off Main Beach tonight and left by jet ski. A jet ski, folks.
+      now  yacht score: Conrad Vale's party ended early. So did his evening. The Coast Guard would love to hear from you.
+      news yacht score: Masked guests, a very empty safe and a jet ski. Conrad Vale says he is fine, thank you.
+      now  clean yacht score: Beautiful night out by Main Beach. The Lady Vesper's still lit up. Nobody aboard's noticed a thing.
+      news clean yacht score: Conrad Vale opened his safe this morning and closed it again. Then opened it again. It was still empty.
+      now  ace score: Alarm at the Golden Ace. Somebody finally beat the house, and it wasn't at a table.
+      now  ace score: Police are all over the Golden Ace. The slots are still going. Of course they are.
+      news ace score: The Golden Ace says somebody walked into its count room and out again with a very good night's work.
+      now  clean ace score: Slow night at the Golden Ace, I'm told. Real slow. They keep counting it again.
+      news clean ace score: The Golden Ace came up short this morning and nobody can say how. Management has asked everybody to stop laughing.
+      now  wheelie: Somebody's on one wheel in Main Street. Half the bike, half the gas. Smart.
+      now  wheelie: A motorcycle in Main Street has lost its front wheel. No wait. It's just up in the air.
+      news wheelie: Drivers in Main Street reported a motorcycle going by on one wheel. The second wheel is said to be fine.
+      now  lane split: To the bike that just went between two cars: I saw my life go by, and I'm in a studio.
+      now  lane split: Somebody's threading the needle in Main Street. Mirrors in, people.
+      news lane split: Two drivers in Main Street are looking for their mirrors, after a motorcycle went between them.
+      now  knee down: A rider just dragged a knee through Main Street. Somebody check the pavement.
+      news knee down: A rider was seen dragging a knee through a corner in Main Street. The corner is doing well.
+      now  crashed a motorcycle: Ooh. Bike down in Main Street. Walk it off, champ. Wear a helmet, everybody.
+      now  crashed a motorcycle: Somebody just got off their motorcycle in Main Street. Before it stopped.
+      news crashed a motorcycle: A motorcycle went down in Main Street. The rider got up, bowed, and left.
+      now  almost ran somebody over: Hey! People are walking in Main Street! They were there first!
+      now  almost ran somebody over: Somebody in Main Street just jumped out of the way of a car. Ten out of ten for the jump.
+      news almost ran somebody over: People in Main Street say a driver nearly ran them over. They'd like a word, and an apology, and maybe lunch.
+      now  shootout: Shots fired in Main Street. Stay inside, stay low, stay on this station.
+      now  shootout: Reports of a gunfight in Main Street. That's not a drum solo, people.
+      news shootout: Shots were fired in Main Street. Neighbors say they saw nothing, heard nothing, and would like to stay out of it.
+      now  arrest: Welcome back to the outside. You didn't miss much. Same songs.
+      news arrest: An arrest was made in Main Street. The suspect was described as well dressed, and out by breakfast.
+      now  knockout: Somebody in Main Street just got put to sleep, and it wasn't my show.
+      news knockout: A fight broke out in Main Street. It was short. The winner did not leave a name.
+      now  new car: Somebody just picked up a Main Street. New car smell, new car payment. Congratulations!
+      now  new car: There's a Main Street fresh on the road today. Give it some room. Then race it.
+      news new car: A Main Street found a new owner. The old owner was seen waving, for some time.
+      now  new bike: Fresh motorcycle on the road: a Main Street. Look twice, save a life.
+      news new bike: Iron Horse Cycles sold a Main Street. Somebody's mother has been informed.
+      now  new business: Big news. Main Street has a new owner. Be nice, they might be listening.
+      news new business: In business: Main Street was sold. The new owner is said to be young, rich, and never at the office.
+      now  promotion: Somebody got promoted today. Drinks are on them. I don't make the rules.
+      news promotion: Good news for one worker in town, who moved up a step. Everybody else is happy for them. Officially.
+      now  won a race: Word is somebody just won a street race against Main Street. I know nothing. I hear everything.
+      now  won a race: Main Street lost tonight. Main Street is saying the sun was in their eyes. It's night.
+      news won a race: Street racers were out last night. Police found tire smoke, a folding chair, and one very sad driver named Main Street.
+      now  lost a race: Somebody lost to Main Street tonight. It's fine. It's about the journey. The slow, slow journey.
+      news lost a race: Street racers were out last night. Main Street is said to be impossible to be around this morning.
+      now  pink slip: They raced for the keys tonight, and somebody's walking home.
+      news pink slip: A driver came home without a car last night. Asked where it was, the driver said, quote, ask me tomorrow.
+ok    morning news: You're on Blue Note, and you're in good company. Mine. / It's 7 in the morning. Here's what happened last night. / A police chase tore through Maple Lane last night. Officers describe the driver as, quote, annoyingly good. / Fresh tire marks were found all over Maple Lane. Police are calling it vandalism. Fans are calling it art.
+      ad: Gold Coast Pawn. We buy watches, guitars, and wedding rings. No questions. All right, one question. Is it stolen?
+      ad: Ironworks Gym. You paid for January. Come back. The treadmill asks about you.
+      ad: Mattress Barn. It's a barn. It's full of mattresses. We don't know what else to tell you.
+      ad: Gold Coast Pawn. We buy watches, guitars, and wedding rings. No questions. All right, one question. Is it stolen?
+      ad: Ironworks Gym. You paid for January. Come back. The treadmill asks about you.
+      ad: Bolt Burger. Two patties, one regret, no regrets. Bolt Burger. Eat it before it gets away.
+      ad: Did somebody trip in your store? Did you trip in somebody's store? Dunley and Dunley, lawyers. We were just walking by.
+      ad: Ironworks Gym. You paid for January. Come back. The treadmill asks about you.
+ok    off is off
+ok    one song held at a time: ragtime
+ok    memory after 3 rounds of the dial: 466 -> 482 MB
+ok    time a frame: 0.002 ms
+ok    silent when you get out
+ALL GOOD

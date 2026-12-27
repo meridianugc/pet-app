@@ -234,9 +234,16 @@ namespace PocketPet
             {
                 if (h.H < 0.45f || Mathf.Abs(h.H - from.y) > 1.6f) continue;     // low enough to just drive off
                 foreach (var t in hitsC)
-                    if (t.W == h.W && Mathf.Abs(t.Lat) > h.W.Half - 0.5f && Mathf.Abs(t.Lat) >= Mathf.Abs(h.Lat) - 0.01f) return true;
+                    if (t.W == h.W && Mathf.Abs(t.Lat) > h.W.Half - 0.5f && Mathf.Abs(t.Lat) >= Mathf.Abs(h.Lat) - 0.01f && RailAt(t)) return true;
             }
             return false;
+        }
+
+        /// Is there a rail on the deck's side here? None where another road leaves it or runs into it (as DrawWay draws them).
+        bool RailAt(WayHit t)
+        {
+            int s = t.Lat > 0 ? 1 : -1; if (t.W.IsOpen(t.S, s)) return false;
+            var p = t.W.At(t.S) + Way.Right(t.W.Dir(t.S)) * (s * (t.W.Half + 0.5f)); return !Covered(t.W, p, t.H, -0.3f);
         }
 
         /// Down on the ground: the solid sides of a ramp.
@@ -258,7 +265,9 @@ namespace PocketPet
         /// On foot (always at street level) you can't walk through the solid part of a ramp.
         bool WayStopsWalk(Vector3 p)
         {
-            foreach (var h in WaysAt(p.x, p.z, 0.4f, hitsA)) if (h.H > 0.35f && h.H < 2.6f) return true;
+            bool hills = p.x < Mtn.East; float g = hills ? Mtn.H(p.x, p.z) : 0, top = hills ? 2.6f : FillBelow;      // in the mountains the ground comes up to the road
+            if (hills && p.z > 482 && p.z < 486 && p.x > -1281 && p.x < -1259) return false;      // two ramps meet the pass road here: the ground is open up to the slab you see
+            foreach (var h in WaysAt(p.x, p.z, 0.4f, hitsA)) if (h.H - g > 0.35f && h.H - g < top) return true;
             return false;
         }
 
@@ -337,15 +346,31 @@ namespace PocketPet
                     foreach (int s in new[] { -1, 1 })
                     {
                         // The slab's edge: solid down to the ground where the ramp is low, a deep beam higher up.
-                        Side(Fascia, i, s * o, Under(h), h + 0.02f, Under(h1), h1 + 0.02f, s);
+                        if (h < FillBelow == h1 < FillBelow) Side(Fascia, i, s * o, Under(h), h + 0.02f, Under(h1), h1 + 0.02f, s);
                         if (Mathf.Max(h, h1) < 0.2f || w.IsOpen(w.S[i], s)) continue;
-                        if (Covered(w, E(i, s * (w.Half + 0.5f), 0), h, -0.3f) || Covered(w, E(i + 1, s * (w.Half + 0.5f), 0), h1, -0.3f)) continue;
+                        if (Covered(w, E(i, s * (w.Half + 0.5f), 0), h, -0.3f) && Covered(w, E(i + 1, s * (w.Half + 0.5f), 0), h1, -0.3f)) continue;     // the rail starts right where the other road leaves off
                         float up = 0.95f, inn = s * (w.Half - 0.05f);
                         Side(DeckSide, i, inn, h, h + up, h1, h1 + up, -s);
                         Side(DeckSide, i, s * o, h, h + up, h1, h1 + up, s);
                         Flat(DeckSide, i, Mathf.Min(inn, s * o), Mathf.Max(inn, s * o), up);
                         k.Tube(Rail, E(i, s * (w.Half + 0.12f), h + 1.32f), E(i + 1, s * (w.Half + 0.12f), h1 + 1.32f), 0.055f, 6, false);
                         if (i % 2 == 0) k.Box(Rail, E(i, s * (w.Half + 0.12f), h + 1.12f), new Vector3(0.09f, 0.4f, 0.09f), 0, 0.5f, false);
+                    }
+                    if (h < FillBelow != h1 < FillBelow)
+                    {
+                        // Where the solid ramp ends and the open deck begins: a wall right across, with the headroom behind it.
+                        float t = (FillBelow - h) / (h1 - h); bool rising = h1 > h;
+                        Vector3 At(float u, float l, float y) { var q = Vector3.Lerp(E(i, l, 0), E(i + 1, l, 0), u); q.y = y; return q; }
+                        void Part(float u0, float u1, bool solid)
+                        {
+                            float y0 = Mathf.Lerp(h, h1, u0), y1 = Mathf.Lerp(h, h1, u1), f0 = solid ? -0.02f : y0 - 0.6f, f1 = solid ? -0.02f : y1 - 0.6f;
+                            k.Face(Fascia, At(u0, o, f0), At(u0, o, y0 + 0.02f), At(u1, o, y1 + 0.02f), At(u1, o, f1), Vector2.one * 0.5f);
+                            k.Face(Fascia, At(u1, -o, f1), At(u1, -o, y1 + 0.02f), At(u0, -o, y0 + 0.02f), At(u0, -o, f0), Vector2.one * 0.5f);
+                            if (!solid) k.Face(DeckUnder, At(u0, -o, f0), At(u0, o, f0), At(u1, o, f1), At(u1, -o, f1), Vector2.one * 0.5f);
+                        }
+                        Part(0, t, rising); Part(t, 1, !rising);
+                        float e = rising ? o : -o; k.Face(Fascia, At(t, e, -0.02f), At(t, e, FillBelow), At(t, -e, FillBelow), At(t, -e, -0.02f), Vector2.one * 0.5f);
+                        k.Face(Fascia, At(t, -e, -0.02f), At(t, -e, FillBelow), At(t, e, FillBelow), At(t, e, -0.02f), Vector2.one * 0.5f);
                     }
                     if (h >= FillBelow && h1 >= FillBelow)
                     {

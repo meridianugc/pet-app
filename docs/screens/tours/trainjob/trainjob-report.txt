@@ -1,0 +1,87 @@
+ok    it's the next one you'd hear about: 7
+ok    the line is built
+ok    you can walk over the crossing
+ok    the gates come down in time: gate 1.0, nose 1100
+info  longest frame without drawing 17 ms
+ok    and go back up
+ok    it goes into the hill
+ok    it stops for you: nose 40.5 m away
+ok    and goes on
+ok    can photograph The engine: sees 0
+ok    can photograph The registered mail car: sees 1
+ok    can photograph Dutch, on the platform: sees 2
+ok    can photograph The signal box: sees 3
+ok    can photograph The crossing at Exit 72: sees 4
+ok    jump: they're waiting
+ok    jump: on
+ok    jump: into the bed: delivery-truck
+ok    jump: standing in it: (1516.0, 0.9, 1293.5) floor -1, Truck, Inside
+ok    jump: alongside the flatcar: man-running x 671, (671.4, 0.9, 1294.6) floor -1, Truck, Inside
+ok    jump: on the train: (662.9, 1.2, 1298.3) floor 0, Riding, Inside
+ok    jump: carried along: (-0.8, 1.1, 6.4)
+ok    jump: on the coil car: (624.4, 3.1, 1298.4) floor 1, Riding, Inside
+ok    jump: Dutch: detective 92.3[0 ladder] 94.3[1 man-running] 95.9[1] 99.3[1 detective]
+ok    jump: he gives up
+ok    jump: his platform: (492.6, 1.3, 1298.7) floor 2, Riding, Inside
+ok    jump: up on the roof: (469.5, 4.2, 1299.0) floor 3, Riding, Inside
+ok    jump: along the roof: man-running, no bridge, not a scratch
+ok    jump: the front platform: (325.1, 1.3, 1299.3) floor 4, Riding, Inside
+ok    jump: the pin: (301.7, 1.3, 1299.3) floor 4, Halting, Inside
+ok    jump: stopped: x 231, 171 s left
+ok    jump: a way down: ladder
+ok    jump: on the ground: (224.1, 0.0, 1296.6) floor -1, Standing, Inside
+ok    jump: the charge
+ok    jump: climb in: ladder
+ok    jump: inside: (230.5, 1.3, 1298.2) floor 5, Standing, Inside
+ok    jump: can stand by sack 7: (236.21, 1.30, 1298.80)
+ok    jump: can stand by sack 6: (237.01, 1.30, 1298.80)
+ok    jump: can stand by sack 5: (237.81, 1.30, 1298.80)
+ok    jump: can stand by sack 4: (238.61, 1.30, 1298.80)
+ok    jump: can stand by sack 3: (236.21, 1.30, 1298.80)
+ok    jump: can stand by sack 2: (237.01, 1.30, 1298.80)
+ok    jump: can stand by sack 1: (237.81, 1.30, 1298.80)
+ok    jump: can stand by sack 0: (238.61, 1.30, 1298.80)
+ok    jump: the money: 8 sacks, $524,668, 152 s left
+ok    jump: out: (230.5, 0.0, 1296.6) floor -1, Standing, Out, wanted 1, police 0
+ok    jump: in their car: 4720 m
+ok    jump: got away: bag $524,668, wanted 0
+ok    signal: they're waiting
+ok    signal: on
+ok    signal: the box is open
+ok    signal: it's red
+ok    signal: she stops: door at 1163, 182 s
+ok    signal: the door: 163 s left
+ok    signal: climb in: ladder
+ok    signal: inside: (1163.0, 1.3, 1298.2) floor 5, Standing, Inside
+ok    signal: can stand by sack 7: (1168.71, 1.30, 1298.80)
+ok    signal: can stand by sack 6: (1169.51, 1.30, 1298.80)
+ok    signal: can stand by sack 5: (1170.31, 1.30, 1298.80)
+ok    signal: can stand by sack 4: (1171.11, 1.30, 1298.80)
+ok    signal: can stand by sack 3: (1168.71, 1.30, 1298.80)
+ok    signal: can stand by sack 2: (1169.51, 1.30, 1298.80)
+ok    signal: can stand by sack 1: (1170.31, 1.30, 1298.80)
+ok    signal: can stand by sack 0: (1171.11, 1.30, 1298.80)
+ok    signal: the money: 8 sacks, $527,260, 150 s left
+ok    signal: out: (1163.0, 0.0, 1296.6) floor -1, Standing, Out, wanted 0, police 0
+ok    signal: in their car: 1503 m
+ok    signal: got away: bag $527,260, wanted 0
+ok    flag: they're waiting
+ok    flag: on
+ok    flag: he saw you
+ok    flag: stopped at the crossing: door at 988
+ok    flag: Mr. Abernathy: speech-balloon
+ok    flag: he opens up: 117 s
+ok    flag: climb in: ladder
+ok    flag: inside: (988.0, 1.3, 1298.2) floor 5, Standing, Inside
+ok    flag: can stand by sack 7: (993.71, 1.30, 1298.80)
+ok    flag: can stand by sack 6: (994.51, 1.30, 1298.80)
+ok    flag: can stand by sack 5: (995.31, 1.30, 1298.80)
+ok    flag: can stand by sack 4: (996.11, 1.30, 1298.80)
+ok    flag: can stand by sack 3: (993.71, 1.30, 1298.80)
+ok    flag: can stand by sack 2: (994.51, 1.30, 1298.80)
+ok    flag: the money: 6 sacks, $391,401, 107 s left
+ok    flag: out: (988.0, 0.0, 1296.6) floor -1, Standing, Out, wanted 0, police 0
+ok    flag: in their car: 3940 m
+ok    flag: got away: bag $391,401, wanted 0
+ok    the line's put away when you leave
+ALL GOOD
