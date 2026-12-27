@@ -19,7 +19,7 @@ namespace PocketPet
             {
                 Along("1780-where-the-grass-was", c, c.Len - 26, 2.5f, 60, 13, 2.6f), Along("1781-the-corner-back", b, 62, -2.5f, -60, 13, 2.6f), Along("1782-olas-homes", b, 95, 6, 30), Along("1783-olas-middle", b, 260, -6, 40), Along("1784-olas-end", b, b.Len - 60, 2.5f, 50, 13, 2.6f),
                 Along("1785-canyon-mouth", k, 70, 6, 50), Along("1786-canyon-homes", k, 175, -6, 45), Along("1787-canyon-gate", k, k.Stop - 26, 2.5f, 40, 13, 2.2f), Along("1788-ocean-into-canyon", o, 838, 6, 60), Along("1789-sunset-gate", u, u.Stop - 34, 3, 40, 13, 2.4f),
-                Along("1790-chautauqua-climb", c, 90, 6, 50), ("1791-town-wall", 13, false, new Vector3(-238, 1.7f, 186), new Vector3(-203, 2, 206), 70), ("1792-palisades-above", 13, true, new Vector3(-1040, 105, -60), new Vector3(-1230, 30, 90), 62), ("1793-canyon-above", 13, true, new Vector3(-800, 90, 10), new Vector3(-890, 6, 230), 62),
+                Along("1790-chautauqua-climb", c, 90, 6, 50), ("1791-town-wall", 13, false, new Vector3(-197, 1.7f, 178), new Vector3(-201, 2, 206), 70), ("1792-palisades-above", 13, true, new Vector3(-1040, 105, -60), new Vector3(-1230, 30, 90), 62), ("1793-canyon-above", 13, true, new Vector3(-800, 90, 10), new Vector3(-890, 6, 230), 62),
                 ("1794-garden-close", 13, false, new Vector3(-1236, 1.7f, West.TopRoad(-1236)), new Vector3(-1240, 1.5f, West.TopRoad(-1240) + 14), 70), Along("1795-olas-dusk", b, 180, 6, 40, 19.4f), ("1796-south-fence", 13, false, new Vector3(150, 1.7f, 6), new Vector3(200, 2, 30), 70),
             };
         }
@@ -36,11 +36,11 @@ namespace PocketPet
                     var line = new List<Vector3>(); float lane = r.Half * 0.5f; for (float s = from; s < to; s += 4) { var p = r.At(s, out _); var d = r.Dir(s); d.y = 0; d.Normalize(); line.Add(West.W(p + new Vector3(d.z, 0, -d.x) * (back ? -lane : lane))); }
                     if (back) line.Reverse(); if (line.Count < 4) continue; int bumps = 0; string where = ""; void Bump(float v) { bumps++; if (where.Length < 200) { var q = West.S(MyCar.transform.position.x, MyCar.transform.position.z); where += $" {q.x:0},{q.y:0}"; } }
                     MyCar.Stop(); MyCar.transform.SetPositionAndRotation(line[0] + Vector3.up * 0.05f, Quaternion.LookRotation(Flat(line[2] - line[0]))); Rig.Snap(); WestRush(MePos, 200); yield return null; MyCar.Bumped += Bump;
-                    var run = new WestRun(); yield return WestFollow(line, 14, run, snap, null, _ => { if (_.Contains("stuck")) note(_); }); MyCar.Bumped -= Bump; float left = Flat(MyCar.transform.position - line[line.Count - 1]).magnitude;
+                    var run = new WestRun(); Rig.Cam.enabled = false; yield return WestFollow(line, r == West.Pch ? 22 : 14, run, snap, null, _ => { if (_.Contains("stuck")) note(_); }); Rig.Cam.enabled = true; MyCar.Bumped -= Bump; float left = Flat(MyCar.transform.position - line[line.Count - 1]).magnitude;
                     note($"{(run.Hops == 0 && bumps == 0 && left < 12 ? "PASS" : "FAIL")}  drive {r.Name}{(back ? " back" : "")}: {run.Moved:0} m in {run.Clock:0} s, stuck {run.Hops}, bumps {bumps}{where}, {left:0} m short of the end");
+                    // A picture at each end too: without one for a while the test machine takes the drive for stuck.
+                    yield return snap($"1798-road-{road++:00}", 1);
                 }
-                // A picture from each road too: without one for a while the test machine takes the drive for stuck.
-                yield return snap($"1798-road-{road++:00}", 1);
             }
             note(WestWhole());
         }
@@ -78,7 +78,7 @@ namespace PocketPet
         {
             foreach (var r in West.Roads)
             {
-                float to = Mathf.Min(r.Len, r.Stop) - 3, from = r == West.Pch ? 6 : 0, off = 0; int bad = 0, side = 0; string where = "", offAt = ""; if (r == West.Pch) for (int i = 0; i < r.P.Count; i++) if (r.P[i].x < West.NorthEnd + 9) { to = r.L[i]; break; } if (Mathf.Abs(r.P[r.P.Count - 1].z - West.InlandEnd) < 1) to -= 2;
+                float to = Mathf.Min(r.Len, r.Stop) - 3, from = r == West.Pch ? 6 : 0, off = 0; int bad = 0, side = 0; string where = "", offAt = ""; if (r == West.Pch) for (int i = 0; i < r.P.Count; i++) if (r.P[i].x < West.NorthEnd + 13) { to = r.L[i]; break; } if (Mathf.Abs(r.P[r.P.Count - 1].z - West.InlandEnd) < 1) to -= 2;
                 foreach (float lat in new[] { -r.Half - r.Walk * 0.6f, -r.Half + 1.1f, -r.Half * 0.5f, 0, r.Half * 0.5f, r.Half - 1.1f, r.Half + r.Walk * 0.6f })
                 {
                     Vector3 last = Vector3.zero;

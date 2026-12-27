@@ -53,6 +53,9 @@ namespace PocketPet
             Vector2 V(float x, float z) => new Vector2(x, z); Vector2 S(float x, float d) => new Vector2(x, C(x) + d);
             void Add(Rim kind, string sign, params Vector2[] p) => Edges.Add(new Edge { Kind = kind, Sign = sign, P = p });
             Vector2[] Arc(float r, float a0, float a1, Vector2[] before, Vector2 after) { var l = new List<Vector2>(before); for (int i = 0; i <= 10; i++) { float a = Mathf.Lerp(a0, a1, i / 10f) * Mathf.Deg2Rad; l.Add(V(ArcX + r * Mathf.Cos(a), ArcR + r * Mathf.Sin(a))); } l.Add(after); return l.ToArray(); }
+            // A gate across a road stands on its level edges, never up on the banks.
+            Vector2 Post(Road r, float side) { var p = r.At(r.Stop, out var d); d.y = 0; d.Normalize(); p += new Vector3(d.z, 0, -d.x) * side * (r.Half + r.Walk + 1.6f); return V(p.x, p.z); }
+            Vector2 can0 = Post(Canyon, 1), can1 = Post(Canyon, -1), sun0 = Post(Sunset, 1), sun1 = Post(Sunset, -1); if (can0.x < can1.x) (can0, can1) = (can1, can0); if (sun0.x < sun1.x) (sun0, sun1) = (sun1, sun0);
             // South: a jetty over the beach, then a fence along the foot of the banks to the tunnel, on both sides of the highway.
             Add(Rim.Rocks, null, V(331, -152), V(331, 14)); Add(Rim.Fence, null, Arc(112, -45.6f, 0, new[] { V(331, 15), V(199, 15) }, V(232, 103))); Add(Rim.Fence, null, Arc(78, -90, 0, new[] { V(106, 17) }, V(198, 103)));
             // The town: garden walls, and hoardings where its streets are still being built.
@@ -60,11 +63,11 @@ namespace PocketPet
             float x = 106; for (int i = 0; i < Streets.Length; i++) { float a = StreetX(i) + 11, b = StreetX(i) - 11; Add(Rim.Wall, null, V(x, 206), V(a, 206)); Add(Rim.Works, "ROAD WORK", V(a, 206), V(b, 206)); x = b; }
             Add(Rim.Wall, null, V(x, 206), V(-792, 206)); Add(Rim.Works, "2ND ST CLOSED", V(-792, 127), V(-792, 149));
             // The canyon and the Palisades: ranch fence behind the last gardens, a gate where a road goes on into the hills.
-            Add(Rim.Fence, null, V(-792, 206), V(-806, 250), V(-806, 362), V(-841, 385)); Add(Rim.Gate, "FIRE ROAD  NO ENTRY", V(-841, 385), V(-859, 385));
-            var back = new List<Vector2> { V(-859, 385), V(-898, 366), V(-901, 330), V(-919, 260), V(-942, 215), V(-957, 186), V(-1000, 186), V(-1040, 184), V(-1085, 166), V(-1125, 142), S(-1165, 138) }; for (float q = -1200; q > -1550; q -= 40) back.Add(S(q, 131));
-            back.AddRange(new[] { S(-1560, 133), S(-1590, 140), S(-1625, 163), S(-1652, 195), S(-1664, 230), S(-1648, 300), S(-1628, 385) }); Add(Rim.Fence, null, back.ToArray());
-            Add(Rim.Gate, "SUNSET BLVD CLOSED", S(-1628, 385), S(-1662, 394));
-            Add(Rim.Fence, null, S(-1662, 394), S(-1704, 300), S(-1732, 200), S(-1770, 185), S(-1836, 185), S(-1836, 38)); Add(Rim.Rocks, null, S(-1836, 18), S(-1836, 15)); Add(Rim.Rocks, null, S(-1836, -15), S(-1836, -152));
+            Add(Rim.Fence, null, V(-792, 206), V(-806, 250), V(-806, 362), can0); Add(Rim.Gate, "FIRE ROAD  NO ENTRY", can0, can1);
+            var back = new List<Vector2> { can1, V(-898, 366), V(-901, 330), V(-919, 260), V(-942, 215), V(-957, 186), V(-1000, 186), V(-1040, 184), V(-1085, 166), V(-1125, 142), S(-1165, 138) }; for (float q = -1200; q > -1550; q -= 40) back.Add(S(q, 131));
+            back.AddRange(new[] { S(-1560, 133), S(-1590, 140), S(-1625, 163), S(-1652, 195), S(-1664, 230), S(-1648, 300), sun0 }); Add(Rim.Fence, null, back.ToArray());
+            Add(Rim.Gate, "SUNSET BLVD CLOSED", sun0, sun1);
+            Add(Rim.Fence, null, sun1, S(-1704, 300), S(-1732, 200), S(-1770, 185), S(-1836, 185), S(-1836, 17)); Add(Rim.Rocks, null, S(-1836, 18), S(-1836, 15)); Add(Rim.Rocks, null, S(-1836, -15), S(-1836, -152));
         }
     }
 
@@ -114,7 +117,7 @@ namespace PocketPet
                 if (e.Kind == West.Rim.Gate)
                 {
                     // A pair of tall steel field gates between stone posts, with the sign on them.
-                    float y = Mathf.Max(G(a), G(b), G((a + b) / 2)); var stone = Sf("stone", "#B7A68A") ?? Sf("concrete", "#B7A68A");
+                    float y = G((a + b) / 2); var stone = Sf("stone", "#B7A68A") ?? Sf("concrete", "#B7A68A");
                     foreach (var q in new[] { a, b }) { k.Block(stone, At(q, G(q) - 0.5f), V(0.9f, 3.1f, 0.9f), yaw); k.Block(Sf("concrete", "#D8D0C0"), At(q, G(q) + 2.6f), V(1.1f, 0.14f, 1.1f), yaw); }
                     for (int j = 0; j < 7; j++) k.Tube(steel, At(a + d * 0.45f, y + 0.25f + j * 0.29f), At(b - d * 0.45f, y + 0.25f + j * 0.29f), 0.035f, 7);
                     for (int j = 0; j <= 8; j++) { var q = Vector2.Lerp(a + d * 0.5f, b - d * 0.5f, j / 8f); k.Tube(steel, At(q, y + 0.05f), At(q, y + 2.02f), j % 4 == 0 ? 0.06f : 0.03f, 7); }
