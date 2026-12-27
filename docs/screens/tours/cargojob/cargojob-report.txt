@@ -1,6 +1,6 @@
 ok    it's the next one you'd hear about: 6
 ok    Dolores is in
-WRONG you can walk from the yard to her ramp: (546.20, 0.00, 1098.00)
+WRONG you can walk from the yard to her ramp: (540.94, 0.00, 1079.80)
 ok    can photograph Dolores: sees 0
 ok    the hold is ready before you reach the ramp
 ok    up the ramp, no tapping
@@ -28,7 +28,7 @@ ok    vest: the wrap comes off
 ok    vest: the money: 6, $340,500, nobody noticed
 ok    vest: out: Out, wanted 0, police 0
 ok    vest: in their car: 4673 m
-WRONG vest: got away: bag $0, wanted 0, Ground
+ok    vest: got away: bag $340,500, wanted 0, Ground
 ok    air: they're in the yard
 ok    air: on
 ok    air: inside: Inside
@@ -38,9 +38,13 @@ ok    air: up
 ok    air: the guard's buckled in
 ok    air: the latches
 ok    air: the ramp's going down
-WRONG air: the money's gone out
-WRONG air: jump: warning
-WRONG air: falling
-WRONG air: down: wanted 0, 3110 m from the box
-WRONG air: the strongbox is down
-7 to look at
+ok    air: the money's gone out: strong 3, rolling -1 -1 -1 -1, free True True True True, at -30.0 -26.0 -26.9 -27.7, ramp 1.00
+ok    air: jump: parachute
+ok    air: falling
+ok    air: down: wanted 0, 5 m from the box
+ok    air: the strongbox is down
+ok    air: all of it: $458,000, Out
+ok    air: the car's on Dune Road: (-226.00, 0.00, -197.35)
+ok    air: in their car: 1215 m
+ok    air: got away: bag $458,000, wanted 0, Ground
+1 to look at
