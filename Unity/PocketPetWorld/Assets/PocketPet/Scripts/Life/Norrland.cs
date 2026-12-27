@@ -71,10 +71,10 @@ namespace PocketPet
             L.Door = P(600, -330); L.DoorStand = P(600, -328.6f);
             L.Taxi = P(640, -318); L.Rental = P(560, -322);
             L.Hours = 0;
-            L.Districts.Add((L.R(Town.xMin, Town.yMin, Town.xMax, Town.yMax), "Kiruvik"));
+            L.Districts.Add((L.R(Town.xMin, Town.yMin, Town.xMax, Town.yMax), "Kiruna"));
             L.Districts.Add((L.R(-3000, -1500, 3000, 1500), "Norrland"));
-            L.Spots.Add(("Kiruvik station", P(600, -322), 0));
-            L.Spots.Add(("Kiruvik church", P(610, 45), 0));
+            L.Spots.Add(("Kiruna station", P(600, -322), 0));
+            L.Spots.Add(("Kiruna church", P(610, 45), 0));
             L.Spots.Add(("Ishotellet", P(-200, -300), 180));
             L.Spots.Add(("The frozen lake", P(-580, -100), 180));
             L.Spots.Add(("Husky kennel", P(1100, -150), 0));
@@ -227,7 +227,7 @@ namespace PocketPet
             Solid(r.xMin, r.yMin, r.xMax, r.yMax); Solid(b.x - 4, b.y - 4, b.x + 4, b.y + 4);
             for (int i = 0; i < 26; i++) { float x = i < 13 ? r.xMin + i * 3.6f : r.xMin + (i - 13) * 3.6f, z = i < 13 ? r.yMin - 0.5f : r.yMax + 0.5f; if (Mathf.Abs(x - c.x) < 5 && i < 13) continue; k.Dome(snow, P(x, -0.1f, z), 1.6f + i % 3 * 0.4f, 0.8f + i % 4 * 0.16f, 9, 3); }
             for (int i = 0; i < 8; i++) { PocketPet.Town.EuroTree(L, P(572 + i * 10, 98 + i % 2 * 6), PocketPet.Town.EuroPlant.SnowSpruce, 8 + i % 3 * 2); if (i % 2 == 0) { Lamp(k, P(c.x - 6, r.yMin - 8 - i * 3)); Lamp(k, P(c.x + 6, r.yMin - 8 - i * 3)); } }
-            Jet.Letters(L.Root, P(c.x, 4.6f, r.yMin - 5.7f), 180, "KIRUVIKS KYRKA", "#D9B24A", 4.4f, 0.4f);
+            Jet.Letters(L.Root, P(c.x, 4.6f, r.yMin - 5.7f), 180, "KIRUNA KYRKA", "#D9B24A", 4.4f, 0.4f);
         }
 
         static void StationAndTrain()
@@ -252,7 +252,7 @@ namespace PocketPet
             // The platform along the tracks, its edge in white, a canopy on iron columns with brackets.
             k.Box(Surf.Get("slabs", "#A9A49A") ?? rock, P(s.x, 0.4f, -336), new Vector3(160, 0.8f, 8), 0, 0.5f); k.Box(white, P(s.x, 0.81f, -339.4f), new Vector3(160, 0.02f, 0.3f), 0, 0.5f, true); k.Box(green, P(s.x, 4.75f, -335), new Vector3(80, 0.2f, 6.4f), 0, 0.5f, true, true); k.Box(green, P(s.x, 4.55f, -338.2f), new Vector3(80, 0.5f, 0.08f)); k.Box(green, P(s.x, 4.55f, -331.8f), new Vector3(80, 0.5f, 0.08f)); k.Box(snowTop, P(s.x, 5.0f, -335), new Vector3(80, 0.34f, 6.2f), 0, 0.5f); for (int i = 0; i < 100; i++) foreach (float z in new[] { -338.2f, -331.8f }) k.Tri(green, P(s.x - 40 + i * 0.8f, 4.3f, z - 0.04f), P(s.x - 39.6f + i * 0.8f, 4.3f, z - 0.04f), P(s.x - 39.8f + i * 0.8f, 4.08f, z - 0.04f), Vector2.zero, Vector2.right, Vector2.one);
             for (float x = s.x - 38; x <= s.x + 38.1f; x += 9.5f) { var p = P(x, 0.8f, -335); k.Cyl(green, p, 0.24f, 0.5f, 8); k.Cyl(green, p + up * 0.5f, 0.12f, 3.4f, 8, false); foreach (int e in new[] { -1, 1 }) { k.Tube(green, p + up * 2.7f, p + new Vector3(0, 3.8f, e * 1.6f), 0.06f, 5); k.Tube(green, p + up * 2.7f, p + new Vector3(e * 1.6f, 3.8f, 0), 0.06f, 5); } k.Box(lit, p + new Vector3(0, 3.5f, 0.9f), new Vector3(0.24f, 0.3f, 0.24f)); if ((int)((x - s.x + 38) / 9.5f) % 2 == 0) PocketPet.Town.EuroBenchAt(L, p + new Vector3(3, 0, 1), 180, true); }
-            Jet.Letters(L.Root, P(s.x, 4.5f, -331.7f), 0, "KIRUVIK", "#F2F0EA", 5, 0.4f); Jet.Letters(L.Root, P(s.x, 8.8f, r.yMin + 0.9f), 180, "KIRUVIK", "#1E3A5F", 5, 0.9f);
+            Jet.Letters(L.Root, P(s.x, 4.5f, -331.7f), 0, "KIRUNA", "#F2F0EA", 5, 0.4f); Jet.Letters(L.Root, P(s.x, 8.8f, r.yMin + 0.9f), 180, "KIRUNA", "#1E3A5F", 5, 0.9f);
             // The night train: a red electric locomotive and six blue sleeper coaches, snow on their roofs.
             float x0 = s.x - 110;
             for (int c = 0; c < 7; c++)

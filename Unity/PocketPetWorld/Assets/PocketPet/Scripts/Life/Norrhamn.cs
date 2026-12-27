@@ -153,14 +153,14 @@ namespace PocketPet
             L.Water.Add(L.R(-3000, -1500, 3000, 1500));
             foreach (var r in new[] { Norrmalm, Quay, StadsTip, Gamla, Riddaro, Skepps, Djuro, South }) L.Dry.Add(L.R(r.xMin, r.yMin, r.xMax, r.yMax));
 
-            L.Districts.Add((L.R(-2900, -1450, -1600, -800), "Norrhamn Airport"));
+            L.Districts.Add((L.R(-2900, -1450, -1600, -800), "Stockholm Airport"));
             L.Districts.Add((L.R(Gamla.xMin, Gamla.yMin, Gamla.xMax, Gamla.yMax), "Gamla Öya"));
             L.Districts.Add((L.R(Riddaro.xMin, Riddaro.yMin, Riddaro.xMax, Riddaro.yMax), "Riddarö"));
             L.Districts.Add((L.R(Skepps.xMin, Skepps.yMin, Skepps.xMax, Skepps.yMax), "Skeppsö"));
             L.Districts.Add((L.R(Djuro.xMin, Djuro.yMin, Djuro.xMax, Djuro.yMax), "Djurö"));
             L.Districts.Add((L.R(-1400, -1500, 1400, -260), "Söder"));
             L.Districts.Add((L.R(-1400, 150, 1400, 1150), "Norrmalm"));
-            L.Districts.Add((L.R(-3000, -1500, 3000, 1500), "Norrhamn"));
+            L.Districts.Add((L.R(-3000, -1500, 3000, 1500), "Stockholm"));
 
             Color town = Shapes.Hex("#E7DFD0"), park = Shapes.Hex("#86B874"), yard = Shapes.Hex("#CFD3D9");
             L.Map.Add((L.R(NX0 - 20, NZ0, NX1 + 20, NZ1 + 20), town, 1)); L.Map.Add((L.R(-1250, -1500, 1250, -400), town, 1));
@@ -172,7 +172,7 @@ namespace PocketPet
             L.Arrive = P(-2150, -1011); L.ArriveYaw = 0;
             L.Taxi = P(-2100, -1001.5f); L.Rental = P(-2205, -1013);
             L.Hours = 8 + 50 / 60f;
-            L.Spots.Add(("Norrhamn Airport", P(-2150, -1011), 0));
+            L.Spots.Add(("Stockholm Airport", P(-2150, -1011), 0));
             L.Spots.Add(("Stortorget, Gamla Öya", P(-10, -86), 0));
             L.Spots.Add(("Slottet", P(-100, -6), 0));
             L.Spots.Add(("Stadshuset", P(-700, 160), 180));

@@ -195,7 +195,7 @@ namespace PocketPet
                 Ui.Place(top.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(146, k == 3 ? 54 : 40), new Vector2(k == 3 ? 48 : 118, 8));
                 var n = Ui.Label("Name", card.transform, Aurelia.HomeNames[i], 23, Color.white, true, TextAnchor.UpperLeft);
                 Ui.Place(n.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -76), new Vector2(380, 30));
-                string where = new[] { "Aurelia, by the Rotonda", "Aurelia, across the river", "Positina, Costa Limone", "Montecielo", "Val d'Oro", "Laguna Serena" }[i];
+                string where = new[] { "Rome, by the Rotonda", "Rome, across the river", "Positina, Costa Limone", "Montecielo", "Val d'Oro", "Venice" }[i];
                 string info = where + "\n" + (st == 0 ? "$" + Aurelia.HomePrice[i].ToString("N0") : st == 1 ? "Yours  ·  vault stair inside" : "Yours  ·  rented to vacationers")
                     + "\nAbout $" + ItalyNightly(i).ToString("N0") + " a night as a vacation rental";
                 var d = Ui.Label("Info", card.transform, info, 17, Hud.Muted, false, TextAnchor.UpperLeft);

@@ -213,7 +213,7 @@ namespace PocketPet
             yield return null;
             // The departures wall: two storeys of glowing flight lines.
             Shapes.Box(root, P(14.0f, 4.6f, 19.9f), V(9.0f, 3.2f, 0.1f), Shapes.Mat(Shapes.Hex("#0E1218"), 0.6f), "Departures wall");
-            string[] dest = { "PINECREST", "PALM SHORES", "SILVER BAY", "AURELIA", "NORRHAMN", "MAPLE CITY", "CLIFFSIDE", "SKYLINE" };
+            string[] dest = { "PINECREST", "PALM SHORES", "SILVER BAY", "ROME", "STOCKHOLM", "MAPLE CITY", "CLIFFSIDE", "SKYLINE" };
             for (int i = 0; i < 8; i++)
             {
                 yield return null;

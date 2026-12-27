@@ -23,7 +23,7 @@ namespace PocketPet
         public static readonly string[] HomeNames = { "Attico Navona", "Casa Oltrefiume", "Villa Limonaia", "Torre Montecielo", "Podere Val d'Oro", "Palazzo sul Canale" };
         public static readonly string[] HomeAbout =
         {
-            "A top-floor apartment over the Rotonda with a roof terrace of lemon trees and a view of every dome in Aurelia.",
+            "A top-floor apartment over the Rotonda with a roof terrace of lemon trees and a view of every dome in Rome.",
             "A painted house across the river, on a lane of trattorias and ivy, with a courtyard and a rooftop table for eight.",
             "A white villa on the cliffs above Positina: lemon terraces, a pool over the sea and the whole coast at sunset.",
             "A medieval stone tower inside Montecielo's walls, four floors up a spiral stair, with the valley under your windows.",
@@ -72,7 +72,7 @@ namespace PocketPet
             // Walking routes: along the avenues, Piazza Lunga, the embankment, the Laguna fondamenta.
             void S(float x0, float z0, float x1, float z1) => Strolls.Add((P(x0, z0), P(x1, z1)));
             S(-90, -390, -90, -110); S(-10, -110, -10, -390); S(-60, -380, -60, -120);
-            S(-395, -1200, -395, 1000); S(5, -1200, 5, 1000); S(805, -1200, 805, 1000);
+            S(-395, -1200, -395, 1000); S(5, -1200, 5, 1000); S(805, -1200, 805, -805); S(805, -590, 805, 1000);
             S(-1200, 5, 1200, 5); S(-1200, -395, 1200, -395); S(-1200, 405, 1200, 405);
             S(347, -1100, 347, 1000); S(453, -1000, 453, 1000);
             S(-560, 230, -440, 230); S(-300, 395, -200, 395); S(-95, 495, -5, 495);

@@ -23,10 +23,10 @@ namespace PocketPet
             "A yellow villa in the oaks on Djurö with a glassed-in veranda, a jetty and the tivoli lights across the water.",
             "A red cabin with white trim on a still forest lake, a wood-fired sauna and a jetty to jump off.",
             "A summer house alone on a granite islet in the archipelago. You get there by boat. Nobody else does.",
-            "A timber cabin in Kiruvik under the northern lights, with a fireplace, reindeer skins and the fells out back.",
+            "A timber cabin in Kiruna under the northern lights, with a fireplace, reindeer skins and the fells out back.",
         };
         public static readonly int[] HomePrice = { 740000, 460000, 1150000, 380000, 1450000, 320000 };
-        public static readonly string[] HomeWhere = { "Norrhamn, Gamla Öya", "Norrhamn, Söder", "Norrhamn, Djurö", "Sjöskogen lakes", "Skärgården", "Kiruvik, far north" };
+        public static readonly string[] HomeWhere = { "Stockholm, Gamla Öya", "Stockholm, Söder", "Stockholm, Djurö", "Sjöskogen lakes", "Skärgården", "Kiruna, far north" };
 
         static void LifeSpots()
         {

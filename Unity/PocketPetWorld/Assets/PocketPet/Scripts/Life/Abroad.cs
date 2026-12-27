@@ -27,6 +27,8 @@ namespace PocketPet
             public System.Func<float, float, float> Height;   // ground height at a local point (hills, cliffs), null = flat
             public readonly List<Rect> Dry = new List<Rect>();      // islands and causeways inside the water
             public readonly List<Rect> Canals = new List<Rect>();   // water inside the islands
+            public EuroRail Line;               // the railway through the country, if it has one you can ride
+            public Func<Vector2, bool> Keep;    // ground kept free while the country is being built
             public Vector3 RunwayA, RunwayB;    // touchdown end and far end of the runway (world)
             public readonly List<(Rect r, string name)> Districts = new List<(Rect, string)>();
             public readonly List<(Rect area, Color color, int layer)> Map = new List<(Rect, Color, int)>();
@@ -73,6 +75,7 @@ namespace PocketPet
 
             public bool Hit(Vector2 q)
             {
+                if (!Built && Keep != null && Keep(q)) return true;
                 if (!hash.TryGetValue(Key(Mathf.FloorToInt(q.x / Cell), Mathf.FloorToInt(q.y / Cell)), out var l)) return false;
                 foreach (var i in l) if (Solids[i].Contains(q)) return true;
                 return false;
@@ -188,20 +191,20 @@ namespace PocketPet
             // draws 320 m at most). Italy-inspired first, then a Sweden-inspired country.
             Lands.Add(new Land
             {
-                Id = "italy", Name = "Italia", Airport = "Aurelia International", Code = "AUR", Language = "Italian",
+                Id = "italy", Name = "Italia", Airport = "Rome International", Code = "FCO", Language = "Italian",
                 Hello = "Ciao!", Thanks = "Grazie!", Currency = "euro",
                 Origin = new Vector2(0, -9000), Area = Rect.MinMaxRect(-3000, -10500, 3000, -7500),
             });
             Lands.Add(new Land
             {
-                Id = "sweden", Name = "Sverige", Airport = "Norrhamn Airport", Code = "NRH", Language = "Swedish",
+                Id = "sweden", Name = "Sverige", Airport = "Stockholm Airport", Code = "ARN", Language = "Swedish",
                 Hello = "Hej!", Thanks = "Tack!", Currency = "krona",
                 Origin = new Vector2(0, -21000), Area = Rect.MinMaxRect(-3000, -22500, 3000, -19500),
             });
             // The far north: no airport, a night train from Norrhamn Centralen.
             Lands.Add(new Land
             {
-                Id = "norrland", Name = "Norrland", Airport = "Kiruvik station", Code = "KRV", Language = "Swedish",
+                Id = "norrland", Name = "Norrland", Airport = "Kiruna station", Code = "KRN", Language = "Swedish",
                 Hello = "Hej!", Thanks = "Tack!", Currency = "krona",
                 Origin = new Vector2(0, -27000), Area = Rect.MinMaxRect(-3000, -28500, 3000, -25500),
             });
@@ -237,7 +240,7 @@ namespace PocketPet
         {
             var l = At(q);
             if (l == null) return true;
-            if (boat) return !l.OnWater(q);
+            if (boat) return !l.OnWater(q) || l.Line != null && l.Hit(q) && l.Line.Off(q, out _) < 8;      // the viaduct's piers
             return l.Hit(q) || l.OnWater(q);
         }
 
@@ -384,7 +387,7 @@ namespace PocketPet
             Town.EuroClear(l);
             l.Root = null; l.Built = false;
             l.Tiles.Clear(); l.Far.Clear(); l.Solids.Clear(); l.hash.Clear(); l.Dry.Clear(); l.Canals.Clear(); l.Water.Clear();
-            l.Roads.Clear(); l.Parking.Clear(); l.Districts.Clear(); l.Spots.Clear(); l.Map.Clear(); l.Pins.Clear(); l.Always.Clear(); l.Ways.Clear(); l.Decks.Clear(); l.Tall.Clear(); l.Limits.Clear(); l.LimitMetres = 0;
+            l.Roads.Clear(); l.Parking.Clear(); l.Districts.Clear(); l.Spots.Clear(); l.Map.Clear(); l.Pins.Clear(); l.Always.Clear(); l.Ways.Clear(); l.Decks.Clear(); l.Tall.Clear(); l.Limits.Clear(); l.LimitMetres = 0; l.Line = null; l.Keep = null;
         }
 
         /// Frees every country except keep (null = keep none).

@@ -95,6 +95,7 @@ namespace PocketPet
             yield return Hills();
             yield return Abroad.FlushKits(L, kits, "Aurelia");
             yield return Laguna();
+            SantaLucia(); yield return Railway();
             yield return Town.EuroRoads(L, K, Height, RoadLook());
             yield return Country(); RoadSigns();
             yield return Abroad.FlushKits(L, kits, "Aurelia");
@@ -129,17 +130,19 @@ namespace PocketPet
             reserved.Add(Rect.MinMaxRect(-100, 500, 0, 700));      // Scalinata
             reserved.Add(Rect.MinMaxRect(500, 100, 800, 500));     // San Aurelio
             reserved.Add(Rect.MinMaxRect(0, 800, 355, 1100));      // Villa Borghi
-            reserved.Add(Rect.MinMaxRect(700, -800, 1100, -600));  // Stazione Centrale
+            reserved.Add(Rect.MinMaxRect(700, -800, 1100, -600));  // Roma Termini
+            reserved.Add(Rect.MinMaxRect(1050, -700, 1330, -600)); // the railway out of it
             for (int i = 0; i < reserved.Count; i++) { var r = reserved[i]; reserved[i] = Rect.MinMaxRect(r.xMin + 3, r.yMin + 3, r.xMax - 3, r.yMax - 3); }
 
-            L.Districts.Add((L.R(-2900, -1450, -1600, -800), "Aurelia International"));
+            L.Districts.Add((L.R(-2900, -1450, -1600, -800), "Rome International"));
             L.Districts.Add((L.R(-700, -500, 355, 700), "Centro Storico"));
             L.Districts.Add((L.R(445, -1300, 1300, 1100), "Oltrefiume"));
             L.Districts.Add((L.R(-1300, 700, 355, 1100), "Monti"));
             L.Districts.Add((L.R(-1300, -1300, 355, -500), "Testaccio"));
             L.Districts.Add((L.R(-1300, -500, -700, 700), "Esquilino"));
-            L.Districts.Add((L.R(-3000, -1500, 3000, 1500), "Campagna Aurelia"));
+            L.Districts.Add((L.R(-3000, -1500, 3000, 1500), "Campagna Romana"));
 
+            PlanRail();
             Color town = Shapes.Hex("#EADFCB"), yard = Shapes.Hex("#CFD3D9"), park = Shapes.Hex("#93BC74"), sand = Shapes.Hex("#EBDDB4");
             L.Map.Add((L.R(X0 - 20, Z0 - 20, X1 + 20, Z1 + 20), town, 1)); L.Map.Add((L.R(3, 803, 350, 1097), park, 2)); L.Map.Add((L.R(-2700, 200, -2570, 1000), sand, 1));
             L.Map.Add((L.R(-2380, -1194, -1920, -1086), yard, 2)); L.Map.Add((L.R(-2700, -1212, -1700, -1194), yard, 2));
@@ -149,7 +152,7 @@ namespace PocketPet
             L.Arrive = P(-2150, -1011); L.ArriveYaw = 0;
             L.Taxi = P(-2100, -1001.5f); L.Rental = P(-2205, -1013);
             L.Hours = 9 + 40 / 60f;
-            L.Spots.Add(("Aurelia International", P(-2150, -1011), 0));
+            L.Spots.Add(("Rome International", P(-2150, -1011), 0));
             L.Spots.Add(("The Arena", P(-500, 196), 0));
             L.Spots.Add(("Foro Aurelio", P(-396, 100), 270));
             L.Spots.Add(("La Rotonda", P(-150, 128), 180));
@@ -158,7 +161,7 @@ namespace PocketPet
             L.Spots.Add(("The Scalinata", P(-50, 498), 0));
             L.Spots.Add(("San Aurelio", P(650, 120), 0));
             L.Spots.Add(("Villa Borghi", P(180, 796), 0));
-            L.Spots.Add(("Stazione Centrale", P(900, -596), 180));
+            L.Spots.Add(("Roma Termini", P(900, -596), 180));
         }
 
         static float StreetW(float line) => line == 355 || line == 445 ? 12 : (Mathf.Abs(line) % 400 < 0.5f ? 18 : 9);
@@ -782,7 +785,7 @@ namespace PocketPet
             k.Ground(concrete, L.R(703, -797, 1097, -603), 0.012f, 0.2f);
             // The long stone front: an arcade below, tall windows above, a middle that steps forward.
             var face = EuroTex.Stone("#D6CFC2"); var shade = Shapes.Mat(Shapes.Hex("#2A2D30"), 0.5f);
-            k.Block(face, P(900, 0, -624.4f), new Vector3(299, 15, 27.2f), 0, 0.5f); Town.EuroArches(k, face, P(1050, 0, -607), P(750, 0, -607), 7.6f, 50, 0.66f, 4, 1, 3, shade, travertine); k.Box(face, P(900, 11.4f, -608.2f), new Vector3(300, 7.6f, 2.4f), 0, 0.5f);
+            foreach (var (a, b, n) in new[] { (1050f, 918f, 22), (918f, 882f, 6), (882f, 750f, 22) }) Town.EuroArches(k, face, P(a, 0, -607), P(b, 0, -607), 7.6f, n, 0.66f, 4, 1, 3, n == 6 ? null : shade, travertine, n == 6); TerminiHall(k, face, shade); k.Box(face, P(900, 11.4f, -608.2f), new Vector3(300, 7.6f, 2.4f), 0, 0.5f);
             for (int i = 0; i < 50; i++) { float x = 753 + i * 6; k.Box(travertine, P(x, 11.2f, -606.95f), new Vector3(3.4f, 5.4f, 0.2f)); k.Box(shade, P(x, 11.2f, -606.9f), new Vector3(2.8f, 4.8f, 0.24f)); k.Box(travertine, P(x, 11.2f, -606.85f), new Vector3(0.12f, 4.8f, 0.24f)); k.Box(travertine, P(x, 12.2f, -606.85f), new Vector3(2.8f, 0.12f, 0.24f)); k.Box(travertine, P(x + 3, 11.2f, -606.8f), new Vector3(0.7f, 7, 0.4f)); }
             Town.EuroLedge(k, travertine, P(1050, 7.5f, -607), P(750, 7.5f, -607), 0.6f, 0.4f); Town.EuroLedge(k, travertine, P(1050, 14.7f, -607), P(750, 14.7f, -607), 1, 1); Town.EuroBalusters(k, travertine, P(1050, 15.6f, -607.2f), P(750, 15.6f, -607.2f), 1.1f);
             // The canopy: glass between green iron ribs, a fringed edge, lamps under it.
@@ -794,24 +797,15 @@ namespace PocketPet
             var oak = Look.Wood("#5E3B24"); var pane = Shapes.Mat(Shapes.Hex("#3E5563"), 0.9f); var warm = Shapes.Glow(Shapes.Hex("#FFE2B0")); var brass = Shapes.Mat(Shapes.Hex("#C9A24A"), 0.8f); var signs = new[] { "#7A2A2E", "#0F6E66", "#1C2A44", "#8A5A2B" };
             for (int i = 0; i < 50; i++)
             {
-                float x = 753 + i * 6, z = -609.86f; bool way = i > 17 && i < 32; k.Box(way ? oak : travertine, P(x, 2, z), new Vector3(3.9f, 4, 0.1f), 0, 0.5f); k.Box(warm, P(x, 4.9f, z), new Vector3(2.4f, 0.9f, 0.08f)); k.Box(way ? oak : travertine, P(x, 4.9f, z + 0.05f), new Vector3(0.1f, 1, 0.08f));
+                float x = 753 + i * 6, z = -609.86f; bool way = i > 17 && i < 32; if (i > 21 && i < 28) { k.Tube(dark, P(x + 3, 6.2f, -606.7f), P(x + 3, 5.9f, -606.2f), 0.04f, 5); k.Cyl(warm, P(x + 3, 5.2f, -606.2f), 0.13f, 0.5f, 8, true, 0.5f, 0.2f); continue; } k.Box(way ? oak : travertine, P(x, 2, z), new Vector3(3.9f, 4, 0.1f), 0, 0.5f); k.Box(warm, P(x, 4.9f, z), new Vector3(2.4f, 0.9f, 0.08f)); k.Box(way ? oak : travertine, P(x, 4.9f, z + 0.05f), new Vector3(0.1f, 1, 0.08f));
                 foreach (int e in new[] { -1, 1 }) { k.Box(pane, P(x + e * 0.92f, way ? 2.2f : 2, z + 0.06f), new Vector3(way ? 1.3f : 1.6f, way ? 2.5f : 2.8f, 0.08f)); if (way) { k.Box(brass, P(x + e * 0.92f, 0.45f, z + 0.07f), new Vector3(1.4f, 0.5f, 0.05f)); k.Tube(brass, P(x + e * 0.16f, 1.2f, z + 0.16f), P(x + e * 0.16f, 2, z + 0.16f), 0.03f, 5); } }
                 if (!way) k.Box(Shapes.Mat(Shapes.Hex(signs[i / 3 % 4]), 0.3f), P(x, 3.8f, z + 0.12f), new Vector3(3.6f, 0.6f, 0.14f)); if (i % 2 == 0) { k.Tube(dark, P(x + 3, 6.2f, -606.7f), P(x + 3, 5.9f, -606.2f), 0.04f, 5); k.Cyl(warm, P(x + 3, 5.2f, -606.2f), 0.13f, 0.5f, 8, true, 0.5f, 0.2f); }
             }
-            Solid(750, -637, 1050, -609.4f);
-            Jet.Letters(L.Root, P(900, 18.4f, -606.8f), 0, "STAZIONE CENTRALE", "#1C2A44", 56, 3);
+            Jet.Letters(L.Root, P(900, 18.4f, -606.8f), 0, "ROMA TERMINI", "#1C2A44", 46, 3);
             // Platforms under steel canopies, tracks and trains waiting.
             var canopy = Shapes.Mat(Shapes.Hex("#5E6A70"), 0.4f);
-            for (int p = 0; p < 4; p++)
-            {
-                float z = -660 - p * 34;
-                k.Block(concrete, P(900, 0, z), new Vector3(300, 0.9f, 8), 0, 0.2f); foreach (int e in new[] { -1, 1 }) { k.Box(travertine, P(900, 0.9f, z + e * 3.8f), new Vector3(300, 0.06f, 0.5f)); k.Box(Shapes.Mat(Shapes.Hex("#E8C23A"), 0.3f), P(900, 0.91f, z + e * 3.2f), new Vector3(300, 0.02f, 0.16f)); }
-                k.Gable(canopy, canopy, P(900, 5.9f, z), 300, 9, 0.9f, 0, 0.3f, 0.2f);
-                for (int c = 0; c < 20; c++) { var at = P(757 + c * 15, 0.9f, z); k.Cyl(steel, at, 0.24f, 0.3f, 8); k.Cyl(steel, at, 0.13f, 4.9f, 8, false); foreach (int e in new[] { -1, 1 }) k.Tube(steel, at + Vector3.up * 3.6f, at + new Vector3(0, 4.95f, e * 3.6f), 0.06f, 5); if (c % 3 == 1) Town.EuroBenchAt(L, at + new Vector3(4, 0, 0), 0, false); }
-                foreach (var dz in new[] { -9f, -20f }) Town.EuroTrack(k, P(750, z + dz), P(1050, z + dz));
-            }
-            L.Limit(L.R(703, -797, 1097, -640));   // the yard: chain-link round the tracks
-            for (int car = 0; car < 9; car++) { Town.EuroCoach(k, P(780 + car * 26.5f, 0.3f, -669), 26.3f, "#F2F0EA", "#0F6E66", car == 0 ? -1 : car == 8 ? 1 : 0); if (car < 5) Town.EuroCoach(k, P(800 + car * 26.5f, 0.3f, -714), 26.3f, "#7A2A2E", "#E8D9B8", car == 0 ? -1 : car == 4 ? 1 : 0); }
+            for (int p = 0; p < 4; p++) Platform(k, -660 - p * 34, p + 1, concrete, canopy);
+            TerminiYard(k, face, shade);
             for (int t = 0; t < 12; t++) Lamp(k, P(760 + t * 26, -598));
         }
 
@@ -825,7 +819,7 @@ namespace PocketPet
             // The terminal, the tower, the hangars and everything round the jets.
             float tx0 = -2300, tx1 = -2000, tz0 = -1086, tz1 = -1020; Town.EuroAirport(L, K, false);
             Solid(tx0 - 0.5f, tz0, tx1 + 0.5f, tz1);
-            Town.EuroRoofSign(L, K(-2150, tz1), P(-2150, 18.6f, tz1 + 11.2f), "AURELIA INTERNATIONAL", "#F6F1E4", "#0F6E66", 90, 3.6f, true);
+            Town.EuroRoofSign(L, K(-2150, tz1), P(-2150, 18.6f, tz1 + 11.2f), "ROMA INTERNAZIONALE", "#F6F1E4", "#0F6E66", 90, 3.6f, true);
             Jet.Letters(L.Root, P(-2150, 5.95f, tz1 + 2.4f), 0, "PARTENZE · ARRIVI", "#0F6E66", 14, 0.9f);
             for (float x = -2420; x < -1880; x += 180) K(x + 90, -1000).Ground(tarmac, L.R(x, -1006, x + 180, -994), 0.022f, 0.25f);
             L.Roads.Add(L.R(-2420, -1006, -1880, -994));
@@ -915,10 +909,10 @@ namespace PocketPet
                 if (L.OnWater(q) || L.Hit(q) || L.NearWay(q, 0.3f) != null) return;
                 Town.EuroSignPost(L, new Vector3(q.x, Height(q.x - L.Origin.x, q.y - L.Origin.y), q.y), right ? d : -d, kind, text, look);
             }
-            Post("Via Aurelia Nuova", 60, true, 3, "AURELIA 9"); Post("Via Aurelia Nuova", 90, true, 1, "90"); Post("Via Aurelia Nuova", 700, true, 3, "CENTRO"); Post("Via Aurelia Nuova", 860, true, 1, "50"); Post("Via Aurelia Nuova", 330, false, 3, "AEROPORTO"); Post("Via Aurelia Nuova", -40, false, 3, "AEROPORTO 10");
-            Post("Strada Costiera", 40, true, 3, "POSITINA 11"); Post("Strada Costiera", 90, true, 1, "70"); Post("Strada Costiera", 260, true, 3, "COSTA LIMONE"); Post("Strada Costiera", -60, false, 3, "AURELIA 12");
-            Post("Strada del Vino", 40, true, 3, "MONTECIELO 9"); Post("Strada del Vino", 90, true, 1, "70"); Post("Strada del Vino", 420, true, 2, ""); Post("Strada del Vino", 700, true, 3, "VAL D'ORO"); Post("Strada del Vino", -50, false, 3, "AURELIA 10"); Post("Salita di Montecielo", 40, true, 3, "MONTECIELO 1");
-            Post("Ponte della Laguna", 20, true, 3, "LAGUNA SERENA 4"); Post("Via dei Pini", 40, true, 1, "70"); Post("Via dei Pini", 300, true, 2, ""); Post("Strada dei Limoni", 60, true, 1, "50"); Post("Strada dei Limoni", 400, true, 2, "");
+            Post("Via Aurelia Nuova", 60, true, 3, "ROMA 9"); Post("Via Aurelia Nuova", 90, true, 1, "90"); Post("Via Aurelia Nuova", 700, true, 3, "CENTRO"); Post("Via Aurelia Nuova", 860, true, 1, "50"); Post("Via Aurelia Nuova", 330, false, 3, "AEROPORTO"); Post("Via Aurelia Nuova", -40, false, 3, "AEROPORTO 10");
+            Post("Strada Costiera", 40, true, 3, "POSITINA 11"); Post("Strada Costiera", 90, true, 1, "70"); Post("Strada Costiera", 260, true, 3, "COSTA LIMONE"); Post("Strada Costiera", -60, false, 3, "ROMA 12");
+            Post("Strada del Vino", 40, true, 3, "MONTECIELO 9"); Post("Strada del Vino", 90, true, 1, "70"); Post("Strada del Vino", 420, true, 2, ""); Post("Strada del Vino", 700, true, 3, "VAL D'ORO"); Post("Strada del Vino", -50, false, 3, "ROMA 10"); Post("Salita di Montecielo", 40, true, 3, "MONTECIELO 1");
+            Post("Ponte della Laguna", 20, true, 3, "VENEZIA 4"); Post("Via dei Pini", 40, true, 1, "70"); Post("Via dei Pini", 300, true, 2, ""); Post("Strada dei Limoni", 60, true, 1, "50"); Post("Strada dei Limoni", 400, true, 2, "");
             foreach (var (road, off) in new[] { ("Strada Costiera", 8f), ("Strada dei Limoni", 6.5f), ("Via dei Pini", -7f), ("Strada Bianca", 5f), ("Strada del Vino", 9f) }) { var w = L.Ways.Find(o => o.Name == road); if (w != null) Town.EuroWires(L, w, off, 16, w.Len - 15, K, Height, look); }
         }
 

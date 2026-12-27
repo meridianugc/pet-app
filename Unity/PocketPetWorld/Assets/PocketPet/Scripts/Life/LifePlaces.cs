@@ -378,7 +378,7 @@ namespace PocketPet
             }
             tripAsk = false;
             if (airIn != null && !train) { Toast(Save.checkedIn ? "Your flight to " + CityOf(hop) + " leaves from Gate " + MyGate + "." : "Check in at a desk for your flight to " + CityOf(hop) + "."); return; }
-            string gate = train ? (here == "norrland" ? "Kiruvik station" : "Norrhamn Centralen") : AirportName(here);
+            string gate = train ? (here == "norrland" ? "Kiruna station" : "Stockholm Centralen") : AirportName(here);
             SetWaypoint(GateOf(here, train), gate + (train ? ", then the night train" : ", then fly " + (hop == "" ? "home" : "to " + goal)), () => Toast(train ? "Buy a sleeper ticket here. " + t.Name + " is at the other end." : "Go in and check in for your flight to " + CityOf(hop) + "."));
         }
 

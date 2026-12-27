@@ -116,7 +116,7 @@ namespace PocketPet
                 Blocked = s => s.minute < 8 * 60 || s.minute > 16 * 60 ? "The carvers work 8 AM to 4 PM" : s.northDay == s.day ? "One job up here a day" : null,
                 OnDone = l => { l.Save.northDay = l.Save.day; l.Earn(180, "Ice carving"); l.Toast("Your ice reindeer guards suite 12 now. +$180."); } });
 
-            var church = SpotThing(root, "northchurch", "Kiruvik church", At(Norrland.ChurchDoor, 0), new Vector3(2.4f, 2.6f, 1));
+            var church = SpotThing(root, "northchurch", "Kiruna church", At(Norrland.ChurchDoor, 0), new Vector3(2.4f, 2.6f, 1));
             church.Add(new Act { Name = "Light a candle", Minutes = 10, Main = Need.Fun, Gain = 10, Also = new[] { (Need.Social, 5f) }, Anim = "idle", Line = "So quiet in here." });
 
             var look = SpotThing(root, "auroralook", "Northern lights lookout", At(land.W(-580, 0, -100), 180), new Vector3(2, 2, 1.2f));
@@ -319,7 +319,7 @@ namespace PocketPet
                     string need = k == 5 ? "norrland" : "sweden";
                     if (Abroad.Here == null || Abroad.Here.Id != need)
                     {
-                        Toast(k == 5 ? "It's in Kiruvik. Take the night train north from Norrhamn Centralen." : "It's in Sverige. Fly to Norrhamn from Maple International (Travel app).", false);
+                        Toast(k == 5 ? "It's in Kiruna. Take the night train north from Stockholm Centralen." : "It's in Sverige. Fly to Stockholm from Maple International (Travel app).", false);
                         return;
                     }
                     var doors = k == 5 ? Norrland.Doors : Norrhamn.Doors;

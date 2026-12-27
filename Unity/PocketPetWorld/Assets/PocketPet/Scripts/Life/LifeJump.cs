@@ -70,7 +70,7 @@ namespace PocketPet
         /// Every frame, after everything else that poses you.
         void JumpTick(bool show)
         {
-            show &= !flyRide;
+            show &= !flyRide && !EuroAboard;
             LadderTick(show);
             show |= OnLadder && OnFootFree;
             if (jumpImg.gameObject.activeSelf != show) jumpImg.gameObject.SetActive(show);

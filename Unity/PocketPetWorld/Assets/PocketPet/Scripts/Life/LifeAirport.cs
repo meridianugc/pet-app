@@ -30,7 +30,7 @@ namespace PocketPet
 
         Abroad.Land LandOf(string id) => string.IsNullOrEmpty(id) ? null : Abroad.Lands.Find(l => l.Id == id);
         string AirportName(string id) => string.IsNullOrEmpty(id) ? "Maple International" : LandOf(id).Airport;
-        static string CityOf(string id) => id == "italy" ? "Aurelia" : id == "sweden" ? "Norrhamn" : id == "norrland" ? "Kiruvik" : id == "west" ? "Santa Monica" : "Maple City";
+        static string CityOf(string id) => id == "italy" ? "Rome" : id == "sweden" ? "Stockholm" : id == "norrland" ? "Kiruna" : id == "west" ? "Santa Monica" : "Maple City";
         static string CountryOf(string id) => id == "italy" ? "Italia" : id == "sweden" || id == "norrland" ? "Sverige" : id == "west" ? "California" : "home";
 
         static float FlightHours(string a, string b)
@@ -109,14 +109,14 @@ namespace PocketPet
         {
             if (id == "italy") return new Workplace.AirStyle
             {
-                Name = "AURELIA INTERNATIONAL", Code = "AUR", Floor = "#E3D8C6", Accent = "#0F6E66", Accent2 = "#C9A227", Wall = "#EFE7DA",
+                Name = "ROMA INTERNAZIONALE", Code = "FCO", Floor = "#E3D8C6", Accent = "#0F6E66", Accent2 = "#C9A227", Wall = "#EFE7DA",
                 Departures = "PARTENZE", Arrivals = "ARRIVI", Gates = "GATE", Security = "CONTROLLI", Passport = "CONTROLLO PASSAPORTI", Baggage = "RITIRO BAGAGLI", Exit = "USCITA",
                 Coffee = "Caffè Aurelio", Food = "Trattoria del Volo", Bar = "Bar Spritz", Duty = "Duty Free", Lounge = "Sala Doria",
                 OutsideA = Jet.AureliaAir, OutsideB = Jet.MapleAir,
             };
             return new Workplace.AirStyle
             {
-                Name = "NORRHAMN ARLANDA", Code = "NRH", Floor = "#DCDFE0", Accent = "#1D3F8A", Accent2 = "#F2C230", Wall = "#F1F2F0",
+                Name = "STOCKHOLM ARLANDA", Code = "ARN", Floor = "#DCDFE0", Accent = "#1D3F8A", Accent2 = "#F2C230", Wall = "#F1F2F0",
                 Departures = "AVGÅNGAR", Arrivals = "ANKOMSTER", Gates = "GATE", Security = "SÄKERHET", Passport = "PASSKONTROLL", Baggage = "BAGAGEBAND", Exit = "UTGÅNG",
                 Coffee = "Fika Bar", Food = "Smörgås Kök", Bar = "Skål Bar", Duty = "Tax Free", Lounge = "Norrsken Lounge",
                 OutsideA = Jet.Nordvind, OutsideB = Jet.MapleAir,
@@ -281,7 +281,7 @@ namespace PocketPet
         {
             Hud.CloseModal();
             if (Save.abroad == "west") { Toast("Fly from Maple International: the I-10 tunnel takes you back."); return; }
-            if (Save.abroad == "norrland") { Toast("There's no airport up here. Take the night train back to Norrhamn and fly from there."); return; }
+            if (Save.abroad == "norrland") { Toast("There's no airport up here. Take the night train back to Stockholm and fly from there."); return; }
             OpenFlightBoard();
         }
 

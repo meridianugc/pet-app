@@ -171,6 +171,15 @@ namespace PocketPet
             Cam.transform.position += by;
         }
 
+        /// The floor you stand on carries you along, and round its bends.
+        public void CarryBy(Vector3 by, float yaw, Vector3 round)
+        {
+            Carry(by); var turn = Quaternion.Euler(0, yaw, 0); bodyLast += by; bodyYawLast += yaw; Yaw += yaw; yawSmooth += yaw; headOff = turn * headOff;
+            shoulderPos = round + turn * (shoulderPos - round); shoulderPivot = round + turn * (shoulderPivot - round);
+        }
+        /// Inside something that moves: keeps a camera behind your shoulder within its walls.
+        public static System.Func<Vector3, Vector3, Vector3> Cabin;
+
         /// The gun jumps: most of it settles back by itself, the rest you pull down again.
         public void KickBy(float up, float side) { kick += new Vector2(up, side) * 0.65f; ShoulderPitch = Mathf.Max(Eyes ? -78 : -35, ShoulderPitch - up * 0.35f); Yaw += side * 0.35f; }
 
@@ -484,6 +493,7 @@ namespace PocketPet
             if (Town.I != null) position = OutOfTowers(look, position);
             position = WallClip(look, position);
             position = StayInRoom(me.position, look, position);
+            if (Cabin != null) position = Cabin(look, position);
             float floor = Dunes.H(position.x, position.z) + 0.35f;
             if (position.y < floor && Basement.Here == null) position.y = floor;
             if (Town.I != null && Town.I.Spans.Count > 0)

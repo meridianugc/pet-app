@@ -18,14 +18,14 @@ namespace PocketPet
         {
             if (land.Id == "norrland")
             {
-                var st = make("nighttrain-n", "Kiruvik station", Norrland.Station + new Vector3(0, 0, -6), Norrland.Station, 180, new Vector3(6, 2.8f, 0.8f));
-                st.Add(new Act { Name = "Night train to Norrhamn · $" + TrainFare, Minutes = 0, Cost = TrainFare, Line = "One sleeper south, please.", Blocked = s => onTrain ? "You're already on the train" : null, OnDone = l => l.StartCoroutine(l.TrainTo("sweden")) });
+                var st = make("nighttrain-n", "Kiruna station", Norrland.Station + new Vector3(0, 0, -6), Norrland.Station, 180, new Vector3(6, 2.8f, 0.8f));
+                st.Add(new Act { Name = "Night train to Stockholm · $" + TrainFare, Minutes = 0, Cost = TrainFare, Line = "One sleeper south, please.", Blocked = s => onTrain ? "You're already on the train" : null, OnDone = l => l.StartCoroutine(l.TrainTo("sweden")) });
             }
             else if (land.Id == "sweden")
             {
                 var at = land.W(100, 0, 261.2f);
-                var st = make("nighttrain-s", "Norrhamn Centralen", land.W(100, 0, 262), at, 0, new Vector3(10, 4, 0.8f));
-                st.Add(new Act { Name = "Night train north to Kiruvik · $" + TrainFare, Minutes = 0, Cost = TrainFare, Line = "A sleeper to Kiruvik, please.", Blocked = s => onTrain ? "You're already on the train" : null, OnDone = l => l.StartCoroutine(l.TrainTo("norrland")) });
+                var st = make("nighttrain-s", "Stockholm Centralen", land.W(100, 0, 262), at, 0, new Vector3(10, 4, 0.8f));
+                st.Add(new Act { Name = "Night train north to Kiruna · $" + TrainFare, Minutes = 0, Cost = TrainFare, Line = "A sleeper to Kiruna, please.", Blocked = s => onTrain ? "You're already on the train" : null, OnDone = l => l.StartCoroutine(l.TrainTo("norrland")) });
             }
         }
 
@@ -61,8 +61,8 @@ namespace PocketPet
             yield return Curtain(0, 0.8f);
             onTrain = false;
             Toast(id == "norrland"
-                ? "Good morning, Kiruvik! Snow on the fells, -18 out. Look up at night for the northern lights."
-                : "Back in Norrhamn after a night on the sleeper. Flights home leave from Norrhamn Airport.");
+                ? "Good morning, Kiruna! Snow on the fells, -18 out. Look up at night for the northern lights."
+                : "Back in Stockholm after a night on the sleeper. Flights home leave from Stockholm Airport.");
         }
 
         /// Every frame: the northern lights fade in after dark and out before dawn.

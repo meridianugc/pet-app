@@ -86,7 +86,18 @@ namespace PocketPet
                         i = j;
                     }
                 }
+            if (l.Line != null) Railway(l.Line, country, H("#4A5160"), H("#FFFFFF"));
             return country;
+        }
+
+        /// A railway the way maps draw them: a dark line with white dashes, and its two stations.
+        static void Railway(EuroRail line, List<Bit> on, Color32 dark, Color32 light)
+        {
+            Vector2 F(float s) { var p = line.Mid(s, out _); return new Vector2(p.x, p.z); }
+            const float dash = 24; int n = Mathf.CeilToInt(line.Length / dash);
+            for (int i = 0; i < n; i++) on.Add(new Bit { A = F(i * dash - 1), B = F(Mathf.Min(line.Length, (i + 1) * dash + 1)), Half = 4.2f, C = dark });
+            for (int i = 0; i < n; i += 2) on.Add(new Bit { A = F(i * dash), B = F(Mathf.Min(line.Length, (i + 1) * dash)), Half = 2.2f, C = light });
+            foreach (var s in line.Stops) { var a = F(s.Middle - 40); var b = F(s.Middle + 40); on.Add(new Bit { A = a, B = b, Half = 15, C = dark }); on.Add(new Bit { A = a, B = b, Half = 11, C = light }); }
         }
 
         /// Lays the whole country out under `parent`, in as many pictures as one mesh each can hold.
@@ -112,14 +123,14 @@ namespace PocketPet
 
         static readonly Dictionary<string, string> AwayPics = new Dictionary<string, string>
         {
-            { "Aurelia International", "airplane" }, { "The Arena", "stadium" }, { "Foro Aurelio", "classical-building" }, { "La Rotonda", "classical-building" }, { "Piazza Lunga", "amphora" }, { "Fontana dei Sogni", "coin" },
-            { "The Scalinata", "rose" }, { "San Aurelio", "classical-building" }, { "Villa Borghi", "national-park" }, { "Stazione Centrale", "locomotive" }, { "Positina", "umbrella-with-rain-drops" }, { "Costa Limone beach", "beach-with-umbrella" },
-            { "Montecielo", "house" }, { "Val d'Oro vineyards", "grapes" }, { "Piazza del Leone", "crown" }, { "Laguna Serena: the Arch Bridge", "canoe" }, { "Lemon terraces", "lemon" }, { "Arena tours", "camera" }, { "Vineyard harvest", "grapes" },
+            { "Rome International", "airplane" }, { "The Arena", "stadium" }, { "Foro Aurelio", "classical-building" }, { "La Rotonda", "classical-building" }, { "Piazza Lunga", "amphora" }, { "Fontana dei Sogni", "coin" },
+            { "The Scalinata", "rose" }, { "San Aurelio", "classical-building" }, { "Villa Borghi", "national-park" }, { "Roma Termini", "locomotive" }, { "Venezia Santa Lucia", "locomotive" }, { "Positina", "umbrella-with-rain-drops" }, { "Costa Limone beach", "beach-with-umbrella" },
+            { "Montecielo", "house" }, { "Val d'Oro vineyards", "grapes" }, { "Piazza del Leone", "crown" }, { "Venice: the Arch Bridge", "canoe" }, { "Lemon terraces", "lemon" }, { "Arena tours", "camera" }, { "Vineyard harvest", "grapes" },
             { "Trattoria da Nonna Rosa", "spaghetti" }, { "Gelateria del Ponte", "ice-cream" }, { "Moda Aurelia", "dress" }, { "Hotel Fontana", "hotel" }, { "Cantina Val d'Oro", "wine-glass" }, { "Bar Centrale", "hot-beverage" }, { "Pizza al Taglio", "pizza" },
             { "Spritz & Co.", "cocktail-glass" }, { "Gelato by the steps", "ice-cream" }, { "Caffè del Leone", "hot-beverage" }, { "Limoncello", "lemon" }, { "Gondola dock", "canoe" }, { "Taxi", "taxi" }, { "Car rental", "automobile" }, { "Your rental car", "automobile" },
-            { "Norrhamn Airport", "airplane" }, { "Stortorget, Gamla Öya", "house" }, { "Slottet", "crown" }, { "Stadshuset", "classical-building" }, { "Centralen", "locomotive" }, { "Kungsparken", "national-park" }, { "Torget", "tulip" }, { "Djurö: Gamlegård", "barn" },
+            { "Stockholm Airport", "airplane" }, { "Stortorget, Gamla Öya", "house" }, { "Slottet", "crown" }, { "Stadshuset", "classical-building" }, { "Centralen", "locomotive" }, { "Kungsparken", "national-park" }, { "Torget", "tulip" }, { "Djurö: Gamlegård", "barn" },
             { "Tivoli Lyckan", "roller-coaster" }, { "Utsikten, Söder", "camera" }, { "Södra Arenan", "ice-hockey" }, { "Sjöskogen lake sauna", "hot-springs" }, { "Archipelago ferry", "ferry" }, { "Forestry yard", "evergreen-tree" }, { "Lake sauna", "hot-springs" },
-            { "Kaffestugan", "hot-beverage" }, { "Konditori Ljung", "shortcake" }, { "Korvkiosken", "hot-dog" }, { "Glass", "ice-cream" }, { "Räkmackan", "shrimp" }, { "Kiruvik station", "locomotive" }, { "Kiruvik church", "bell" }, { "Ishotellet", "ice" },
+            { "Kaffestugan", "hot-beverage" }, { "Konditori Ljung", "shortcake" }, { "Korvkiosken", "hot-dog" }, { "Glass", "ice-cream" }, { "Räkmackan", "shrimp" }, { "Kiruna station", "locomotive" }, { "Kiruna church", "bell" }, { "Ishotellet", "ice" },
             { "The frozen lake", "ice-skate" }, { "Husky kennel", "dog-face" }, { "Reindeer meadow", "deer" }, { "Kaffe & Bulle", "croissant" },
         };
 
