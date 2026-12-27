@@ -1,8 +1,5 @@
-westvenice
-westlook
-westroads
-westmem
-westdrive
-wallscanwest
+westvillage
+westmalibu
 westfar
-# Venice and downtown Santa Monica
+westroads
+# Palisades village and Malibu
