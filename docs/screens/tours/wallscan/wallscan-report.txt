@@ -1,26 +1,16 @@
 reading the shapes
-fences at the edges: 17185 m, walls cut to their outline: 264
+fences at the edges: 17185 m, walls cut to their outline: 265
 home: 88454 shapes, 53690k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 36
 
-  rules known after 92 s
-  edges tried: 284321 on foot, 278297 by car
-FAIL  home, on foot: 6 spots, about 9 m, where nothing you can see stops you
-  3.0 m at (-1277.3, 484.3), x -1279..-1276 z 484..485, by side of a curved ramp  (Mountains)
-  2.5 m at (-1262.3, 484.3), x -1264..-1261 z 484..485, by side of a curved ramp  (Mountains)
-  1.0 m at (261.8, 802.3), x 262..262 z 802..803, by box [261.5,799.5 77.0x3.2]  (Surf concrete, Surf asphalt, Lit, Surf grass)
-  1.0 m at (338.3, 802.3), x 338..339 z 802..803, by box [261.5,799.5 77.0x3.2]  (Surf concrete, Surf asphalt, Lit, Surf grass)
-  0.5 m at (-430.3, -671.3), x -431..-430 z -672..-671, by box [-432.0,-677.3 2.0x25.3]  (Surf timber, Near)
-  0.5 m at (-842.3, -297.3), x -843..-842 z -298..-297, by box [-842.6,-298.1 38.3x1.0]  (Snow on the pines, Mountains, Pines, Pine trunks)
+  rules known after 137 s
+  edges tried: 283905 on foot, 278297 by car
+PASS  home, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 3 pieces over 300 m2
     9363 m2, x -756..-651 z -478..-363, one spot (-754, -477)
     3462 m2, x 540..583 z 968..1063, one spot (540, 968)
     702 m2, x 1362..1398 z 587..606, one spot (1362, 587)
-FAIL  home, by car: 5 spots, about 4 m, where nothing you can see stops you
+FAIL  home, by car: 1 spots, about 1 m, where nothing you can see stops you
   1.0 m at (-506.3, -9.8), x -507..-506 z -11..-10, by deck side  (Surf concrete, Mountains)
-  1.0 m at (261.8, 802.3), x 262..262 z 802..803, by box [261.5,799.5 77.0x3.2]  (Surf concrete, Surf asphalt, Lit, Surf grass)
-  1.0 m at (338.3, 802.3), x 338..339 z 802..803, by box [261.5,799.5 77.0x3.2]  (Surf concrete, Surf asphalt, Lit, Surf grass)
-  0.5 m at (-430.3, -671.3), x -431..-430 z -672..-671, by box [-432.0,-677.3 2.0x25.3]  (Surf timber, Near)
-  0.5 m at (-842.3, -297.3), x -843..-842 z -298..-297, by box [-842.6,-298.1 38.3x1.0]  (Snow on the pines, Mountains, Pines, Pine trunks)
   ground you can't get to although nothing stands on it: 37 pieces over 300 m2
     9363 m2, x -756..-651 z -478..-363, one spot (-754, -477)
     4309 m2, x 540..634 z 968..1063, one spot (540, 968)
@@ -60,16 +50,6 @@ FAIL  home, by car: 5 spots, about 4 m, where nothing you can see stops you
     311 m2, x 434..447 z 621..649, one spot (434, 621)
     305 m2, x 166..194 z 556..569, one spot (166, 556)
 PASS  home, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: foot spot 2
-  picture 2102: foot spot 3
-  picture 2103: foot spot 4
-  picture 2104: foot spot 5
-  picture 2105: foot spot 6
-  picture 2106: car spot 1
-  picture 2107: car spot 2
-  picture 2108: car spot 3
-  picture 2109: car spot 4
-  picture 2110: car spot 5
-11 FAILED
+  picture 2100: car spot 1
+1 FAILED
 done
