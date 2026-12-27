@@ -1,1250 +1,551 @@
 reading the shapes
-fences at the edges: 17085 m
-home: 87030 shapes, 50141k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 36
+fences at the edges: 17085 m, walls cut to their outline: 117
+home: 88377 shapes, 52941k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 36
 
-  rules known after 138 s
-  edges tried: 281968 on foot, 282799 by car
-FAIL  home, on foot: 639 spots, about 4822 m, where nothing you can see stops you
-  265.0 m at (-340.8, -693.8), x -472..-209 z -694..-691, by box [-2000.0,-1594.0 1802.0x900.5]  (Ocean, Beach slope, Surf foam, headland(Clone))
-  203.0 m at (-194.8, 485.8), x -224..-166 z 438..486, by box [-224.0,485.6 58.0x0.5]; something switched off stands there  (Surf concrete, Legends window, Lit, Glow)
-  116.5 m at (-180.8, 373.8), x -186..-160 z 352..376, by box [-186.0,352.0 26.0x0.5]; something switched off stands there  (Surf concrete, Surf brushed, Surf timber, Shade)
-  84.0 m at (1678.8, -680.3), x 1637..1721 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Rock#A08E76, Shade, Rock#8E7E68)
-  82.5 m at (993.8, -680.3), x 953..1035 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Rock#A08E76, Shade, Rock#8E7E68)
-  78.5 m at (1443.3, -680.3), x 1404..1483 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Rock#A08E76, Shade, Rock#8E7E68)
-  77.0 m at (300.3, 803.8), x 262..339 z 804..804, by box [-140.0,803.3 680.0x456.7]  (Surf concrete, Lit, Surf asphalt, Surf grass)
-  71.5 m at (1521.8, -680.3), x 1486..1558 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#8E7E68, Rock#A08E76)
-  68.0 m at (1134.8, -537.3), x 1127..1173 z -549..-537, by box [1141.0,-553.5 18.0x5.0]  (Surf concrete, Rock#A08E76, Shade, Surf grass)
-  68.0 m at (964.8, -537.3), x 957..1003 z -549..-537, by box [971.0,-553.5 18.0x5.0]  (Surf concrete, Rock#8C7B64, Surf grass, Shade)
-  68.0 m at (980.3, -571.3), x 957..1003 z -583..-571, by box [971.0,-571.5 18.0x5.0]  (Surf concrete, Surf grass, Rock#8C7B64, Shade)
-  67.0 m at (1150.3, -571.3), x 1128..1173 z -583..-571, by box [1141.0,-571.5 18.0x5.0]  (Surf concrete, Rock#A08E76, Shade, Surf grass)
-  64.5 m at (-1006.3, -308.8), x -1007..-987 z -332..-291, by box [-994.6,-332.1 19.1x1.5]  (Mountains, Snow on the pines, Surf concrete, Pines)
-  62.5 m at (1597.8, -680.3), x 1567..1629 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Rock#A08E76, Shade, Rock#8E7E68)
-  51.0 m at (1828.3, -680.3), x 1803..1854 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Rock#A08E76, Shade, Rock#8E7E68)
-  45.5 m at (-1052.3, 1091.8), x -1063..-1052 z 1079..1111, by box [-1056.0,1090.7 4.0x18.7]  (Pine trunks, Pine Lake water, Mountains, Pine Lake shore ice)
-  45.0 m at (1318.8, -680.3), x 1296..1341 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#A08E76, Rock#8E7E68)
-  40.0 m at (-309.8, 1214.8), x -324..-296 z 1211..1215, by box [-324.0,1211.0 28.0x4.0]  (Surf concrete, Lit)
-  40.0 m at (1744.3, -680.3), x 1724..1764 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#8E7E68, Rock#A08E76)
-  38.5 m at (1114.3, -680.3), x 1095..1134 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#A08E76, Rock#8E7E68)
-  37.0 m at (-333.8, -628.8), x -353..-316 z -629..-629, by box [-454.0,-629.0 348.0x80.0]  (bluff1(Clone), bluff2(Clone))
-  34.5 m at (-245.3, -549.3), x -263..-228 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, bluff3(Clone))
-  33.0 m at (1881.8, -680.3), x 1865..1898 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#8E7E68, Rock#A08E76)
-  32.5 m at (-313.8, -549.3), x -330..-298 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, bluff2(Clone))
-  30.0 m at (-444.8, -628.8), x -454..-430 z -629..-623, by box [-454.0,-629.0 348.0x80.0]  (palm2(Clone), bluff0(Clone), Chart 0.15, Chart 0.38)
-  28.0 m at (601.3, 277.8), x 601..615 z 264..278, by box [601.0,232.0 38.0x46.0]  (Surf concrete, Chart 0.15, Shade, Light mast)
-  28.0 m at (637.8, 277.8), x 625..639 z 264..278, by box [601.0,232.0 38.0x46.0]  (Surf concrete, Chart 0.15, Shade, Chart 0.38)
-  27.5 m at (601.3, 238.8), x 601..615 z 232..247, by box [601.0,232.0 38.0x46.0]  (Surf concrete, Shade, Surf ashlar, Chart 0.15)
-  27.0 m at (638.8, 233.3), x 626..639 z 232..247, by box [601.0,232.0 38.0x46.0]  (Surf concrete, Shade, Surf ashlar, Chart 0.15)
-  26.5 m at (1782.8, -680.3), x 1770..1796 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Rock#8E7E68, Rock#A08E76, Shade)
-  26.0 m at (1245.3, -680.3), x 1232..1258 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#A08E76)
-  25.5 m at (1152.3, -680.3), x 1140..1165 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#A08E76, Rock#8E7E68)
-  25.5 m at (1278.8, -680.3), x 1266..1292 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#A08E76)
-  25.0 m at (894.3, -680.3), x 882..907 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Rock#A08E76, Rock#8E7E68, Shade)
-  24.5 m at (1358.3, -680.3), x 1346..1371 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Rock#8E7E68, Shade, Rock#A08E76)
-  24.0 m at (-276.3, -628.8), x -289..-265 z -629..-629, by box [-454.0,-629.0 348.0x80.0]  (bluff3(Clone), bluff2(Clone))
-  23.5 m at (1664.8, 712.8), x 1655..1665 z 711..721, by box [1655.0,711.0 10.0x10.0]  (Surf concrete, Glass, FlapL, FlapR)
-  23.5 m at (-389.3, -628.8), x -401..-378 z -629..-629, by box [-454.0,-629.0 348.0x80.0]  (bluff0(Clone), Chart 0.15, Chart 0.38, bluff1(Clone))
-  23.0 m at (-415.8, -677.3), x -423..-409 z -678..-673, by box [-423.2,-677.3 14.4x25.3]  (Near)
-  22.5 m at (-169.8, -549.3), x -181..-159 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, bluff4(Clone), bluff5(Clone))
-  22.0 m at (1386.8, -680.3), x 1376..1398 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Rock#8E7E68, Shade, Rock#A08E76)
-  22.0 m at (992.3, -661.8), x 981..1003 z -662..-662, by box [985.0,-662.0 8.0x50.0]  (Shade, Rock#8C7B64, Rock#A08E76)
-  22.0 m at (-229.8, -628.8), x -241..-219 z -629..-629, by box [-454.0,-629.0 348.0x80.0]  (bluff3(Clone), bluff4(Clone))
-  22.0 m at (-390.3, -549.3), x -402..-380 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, Chart 0.66, Chart 0.38, Chart 0.15)
-  21.5 m at (1180.3, -680.3), x 1170..1191 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#A08E76, Rock#8E7E68)
-  21.0 m at (-159.3, -628.8), x -170..-149 z -629..-629, by box [-454.0,-629.0 348.0x80.0]  (bluff4(Clone), bluff5(Clone))
-  21.0 m at (-113.3, -549.3), x -123..-106 z -554..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, bluff5(Clone), Chart 0.38, Chart 0.66)
-  21.0 m at (-258.8, -677.3), x -267..-253 z -678..-673, by box [-267.2,-677.3 14.4x25.3]  (Lit, Surf concrete, Near)
+  rules known after 141 s
+  edges tried: 282384 on foot, 281757 by car
+FAIL  home, on foot: 266 spots, about 663 m, where nothing you can see stops you
+  53.5 m at (-1005.3, -312.3), x -1006..-992 z -333..-294, by box [-996.0,-294.5 22.0x1.0]  (Mountains, Surf concrete, Pines, Snow on the pines)
   20.0 m at (-103.3, -652.3), x -105..-103 z -659..-648, by manor  (Manor rock point)
-  19.0 m at (-835.8, -341.3), x -842..-828 z -345..-336, by box [-832.9,-344.1 21.8x1.5]  (Mountains, Surf concrete, Pine trunks)
-  18.5 m at (-419.3, -549.3), x -429..-410 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, Chart 0.66, Chart 0.38, Chart 0.15)
-  18.5 m at (-140.8, -549.3), x -150..-132 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, bluff5(Clone))
-  18.0 m at (-279.8, -549.3), x -289..-271 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, bluff3(Clone), bluff2(Clone))
-  18.0 m at (-349.3, -549.3), x -359..-341 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, palm0(Clone), bluff1(Clone))
-  17.5 m at (-315.3, -677.3), x -324..-310 z -678..-674, by box [-327.0,-677.3 17.0x25.3]  (Near)
-  17.5 m at (-299.3, -502.8), x -307..-292 z -503..-501, by box [-306.6,-502.9 14.4x25.3]  (Surf concrete, Near)
-  17.5 m at (-399.8, -507.3), x -407..-393 z -509..-507, by box [-407.0,-532.4 14.4x25.3]  (Surf concrete, Near, Chart 0.66, Chart 0.38)
-  17.0 m at (-445.3, -549.3), x -454..-437 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, Chart 0.66, Chart 0.38, Chart 0.15)
-  17.0 m at (-190.8, -507.3), x -198..-184 z -509..-507, by box [-198.2,-532.4 14.4x25.3]  (Surf concrete, Near)
-  17.0 m at (1381.3, -653.8), x 1373..1390 z -655..-654, by box [1373.0,-654.0 8.0x42.0]  (Shade, Rock#A08E76, Surf grass, Rock#8C7B64)
-  17.0 m at (-490.8, -654.8), x -491..-488 z -664..-649, by box [-491.0,-694.0 20.0x45.0]  (Mountains, headland(Clone))
-  17.0 m at (-196.3, -655.3), x -198..-195 z -663..-648, by manor  (Surf concrete, Manor rock point, Near)
-  17.0 m at (1073.3, -680.3), x 1065..1082 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#A08E76, Rock#8E7E68)
-  16.0 m at (1757.8, -653.8), x 1750..1766 z -655..-654, by box [1750.0,-654.0 8.0x42.0]  (Rock#A08E76, Surf grass, Shade, Rock#8C7B64)
-  16.0 m at (-457.3, -677.3), x -464..-450 z -678..-676, by box [-464.1,-677.3 18.2x25.3]  (Near)
-  15.5 m at (-335.3, -677.3), x -343..-330 z -678..-675, by box [-346.6,-677.3 17.2x25.3]  (Near)
-  15.5 m at (1177.8, -661.8), x 1171..1186 z -663..-662, by box [1171.0,-662.0 8.0x50.0]  (Surf grass, Shade, Rock#A08E76, Rock#8C7B64)
-  15.0 m at (-363.8, -507.3), x -371..-357 z -509..-507, by box [-373.5,-532.4 17.0x25.3]  (Surf concrete, Near)
-  15.0 m at (-436.3, -502.8), x -444..-430 z -503..-502, by box [-447.1,-502.9 17.0x25.3]  (Surf concrete, Chart 0.66, Chart 0.38, Near)
-  15.0 m at (-399.3, -677.3), x -405..-392 z -678..-675, by box [-404.9,-677.3 16.8x25.3]  (Near)
-  14.5 m at (-223.8, -677.3), x -229..-217 z -678..-675, by box [-229.0,-677.3 16.0x25.3]  (Lit, Surf concrete, Near, Glow)
-  14.5 m at (-290.8, -676.3), x -297..-291 z -678..-669, by box [-307.5,-677.3 17.0x25.3]  (Lit, Surf concrete, Near)
-  14.5 m at (-303.3, -677.3), x -308..-301 z -678..-669, by box [-307.5,-677.3 17.0x25.3]  (Near)
-  14.5 m at (-354.8, -677.3), x -362..-350 z -678..-675, by box [-365.5,-677.3 16.0x25.3]  (Near)
-  14.0 m at (1787.3, -653.8), x 1782..1794 z -656..-654, by box [1782.0,-654.0 8.0x42.0]  (Rock#A08E76, Surf grass, Shade, Rock#8C7B64)
-  14.0 m at (-207.3, -628.8), x -215..-201 z -629..-629, by box [-454.0,-629.0 348.0x80.0]  (bluff4(Clone))
-  13.5 m at (-471.3, -672.8), x -472..-471 z -680..-666, by box [-491.0,-694.0 20.0x45.0]  (headland(Clone))
-  13.5 m at (1398.8, -655.8), x 1392..1406 z -656..-656, by box [1394.0,-656.0 8.0x44.0]  (Rock#8C7B64, Surf grass, Rock#A08E76, Shade)
-  13.0 m at (-439.3, -677.3), x -444..-433 z -678..-675, by box [-443.5,-677.3 16.0x25.3]  (Near)
-  13.0 m at (970.8, -659.8), x 964..977 z -660..-660, by box [964.0,-660.0 8.0x48.0]  (Shade, Rock#8C7B64, Rock#A08E76, Surf grass)
-  13.0 m at (-182.3, 469.3), x -183..-180 z 467..472, by box [-182.3,466.8 2.1x4.9]  (Surf concrete, Lit, Glow)
-  13.0 m at (-182.3, 450.8), x -183..-180 z 448..453, by box [-182.3,448.0 2.1x4.9]  (Surf concrete, Lit, Glow)
-  13.0 m at (-335.8, -502.8), x -343..-330 z -503..-503, by box [-342.6,-502.9 16.8x25.3]  (Surf concrete, Near)
-  13.0 m at (-182.3, 478.8), x -183..-180 z 476..481, by box [-182.3,476.2 2.1x4.9]  (Surf concrete, Lit, Glow)
-  12.0 m at (-191.3, 469.3), x -192..-190 z 467..472, by box [-191.5,466.8 2.1x4.9]  (Surf concrete, Lit, Glow)
-  12.0 m at (-172.8, 469.3), x -173..-171 z 467..472, by box [-173.1,466.8 2.1x4.9]  (Surf concrete, Glow, Lit)
-  12.0 m at (-200.3, 469.3), x -201..-199 z 467..472, by box [-200.7,466.8 2.1x4.9]  (Surf concrete, Indicator, Lit)
-  12.0 m at (-218.8, 478.8), x -219..-217 z 476..481, by box [-219.1,476.2 2.1x4.9]  (Surf concrete, Lit, Glow)
-  12.0 m at (-209.8, 478.8), x -210..-208 z 476..481, by box [-209.9,476.2 2.1x4.9]  (Surf concrete, Glow, Lit)
-  12.0 m at (-200.3, 478.8), x -201..-199 z 476..481, by box [-200.7,476.2 2.1x4.9]  (Surf concrete, Indicator, Lit)
-  12.0 m at (-815.8, -344.8), x -822..-810 z -346..-342, by box [-828.4,-345.6 12.7x1.5]  (Mountains, Surf concrete, Pine trunks)
-  12.0 m at (-191.3, 478.8), x -192..-190 z 476..481, by box [-191.5,476.2 2.1x4.9]  (Surf concrete, Lit, Glow)
-  12.0 m at (-180.3, 459.8), x -183..-180 z 458..462, by box [-182.3,457.4 2.1x4.9]  (Surf concrete, Lit, Glow)
-  12.0 m at (-209.8, 469.3), x -210..-208 z 467..472, by box [-209.9,466.8 2.1x4.9]  (Surf concrete, Glow, Lit)
-  12.0 m at (-172.8, 450.8), x -173..-171 z 448..453, by box [-173.1,448.0 2.1x4.9]  (Surf concrete, Glow, Lit)
-  12.0 m at (-218.8, 469.3), x -219..-217 z 467..472, by box [-219.1,466.8 2.1x4.9]  (Surf concrete, Lit, Glow)
-  12.0 m at (892.3, -648.3), x 892..893 z -655..-643, by box [892.0,-660.0 8.0x46.0]  (Surf grass, Rock#A08E76, Shade, Rock#8C7B64)
-  12.0 m at (-172.8, 478.8), x -173..-171 z 476..481, by box [-173.1,476.2 2.1x4.9]  (Surf concrete, Glow, Lit)
-  12.0 m at (-191.3, 450.8), x -192..-190 z 448..453, by box [-191.5,448.0 2.1x4.9]  (Surf concrete, Lit, Glow)
-  12.0 m at (-200.3, 450.8), x -201..-199 z 448..453, by box [-200.7,448.0 2.1x4.9]  (Surf concrete, Indicator, Lit)
-  12.0 m at (-209.8, 450.8), x -210..-208 z 448..453, by box [-209.9,448.0 2.1x4.9]  (Surf concrete, Glow, Lit)
-  12.0 m at (-218.8, 450.8), x -219..-217 z 448..453, by box [-219.1,448.0 2.1x4.9]  (Surf concrete, Lit, Glow)
-  12.0 m at (1105.3, -657.8), x 1100..1111 z -660..-658, by box [1102.0,-658.0 8.0x44.0]  (Rock#8C7B64, Shade, Rock#A08E76, Surf grass)
-  11.5 m at (590.3, -682.8), x 590..594 z -689..-680, by box [590.0,-1594.0 12.5x914.0]  (Surf concrete, Shade, Surf ashlar, Surf slabs)
-  11.5 m at (303.3, -862.3), x 298..309 z -863..-862, by box [296.0,-898.0 17.2x36.0]  (Ocean, Lit, Pier end beam, Glow)
-  11.5 m at (1624.3, -661.8), x 1620..1629 z -665..-662, by box [1620.0,-662.0 8.0x50.0]  (Rock#A08E76, Shade, Rock#8C7B64)
-  11.5 m at (312.8, -867.8), x 313..313 z -874..-862, by box [296.0,-898.0 17.2x36.0]  (Ocean, Lit, Pier end beam, Piling)
-  11.0 m at (312.8, -890.3), x 313..313 z -896..-885, by box [296.0,-898.0 17.2x36.0]  (Ocean, Lit, Pier end beam, Piling)
-  11.0 m at (-110.8, -628.8), x -117..-106 z -629..-628, by box [-454.0,-629.0 348.0x80.0]  (palm0(Clone), bluff5(Clone))
-  11.0 m at (1461.8, -663.8), x 1456..1467 z -665..-664, by box [1458.0,-664.0 8.0x52.0]  (Rock#8C7B64, Rock#A08E76, Shade)
-  11.0 m at (-189.8, 459.8), x -192..-190 z 458..462, by box [-191.5,457.4 2.1x4.9]  (Surf concrete, Lit, Glow)
-  11.0 m at (303.3, -897.8), x 298..309 z -898..-898, by box [296.0,-898.0 17.2x36.0]  (Ocean, Lit, Pier end beam, Glow)
-  11.0 m at (-1497.8, -135.3), x -1503..-1498 z -136..-130, by box [-1517.0,-136.0 19.6x28.0]  (Mountains, Pines, Snow, Rock)
-  11.0 m at (-198.8, 459.8), x -201..-199 z 458..462, by box [-200.7,457.4 2.1x4.9]  (Surf concrete, Indicator, Lit)
-  11.0 m at (-208.3, 459.8), x -210..-208 z 458..462, by box [-209.9,457.4 2.1x4.9]  (Surf concrete, Glow, Lit)
-  11.0 m at (-217.3, 459.8), x -219..-217 z 458..462, by box [-219.1,457.4 2.1x4.9]  (Surf concrete, Lit, Glow)
-  11.0 m at (-171.3, 459.8), x -173..-171 z 458..462, by box [-173.1,457.4 2.1x4.9]  (Surf concrete, Glow, Lit)
-  10.5 m at (1842.3, -663.8), x 1837..1848 z -664..-664, by box [1835.0,-664.0 8.0x52.0]  (Rock#8C7B64, Shade, Rock#A08E76)
-  10.0 m at (1583.3, -651.8), x 1580..1588 z -654..-652, by box [1580.0,-652.0 8.0x40.0]  (Rock#A08E76, Surf grass, Shade, Rock#8C7B64)
-  10.0 m at (440.3, 639.8), x 435..445 z 640..640, by side of a curved ramp  (Surf concrete, Lit, Surf slabs, Surf asphalt)
-  10.0 m at (-371.8, -549.3), x -377..-367 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, Chart 0.66, Chart 0.38, bluff1(Clone))
-  10.0 m at (1305.8, -437.8), x 1301..1310 z -438..-437, by box [1290.0,-438.0 20.0x9.5]  (Surf concrete, Lit, Shade)
-  10.0 m at (240.3, 620.3), x 235..245 z 620..621, by side of a curved ramp  (Surf concrete, Lit, Surf slabs, Surf asphalt)
-  10.0 m at (184.8, 562.3), x 185..185 z 557..567, by side of a curved ramp  (Surf concrete, Surf asphalt, Lit, Surf ashlar)
-  9.5 m at (763.8, 1278.3), x 764..764 z 1274..1283, by box [754.5,499.4 9.6x785.1]  (Surf concrete, Surf paving, Surf ashlar, Surf asphalt)
-  9.5 m at (776.3, 1278.3), x 776..777 z 1274..1283, by box [775.9,499.4 310.1x785.1]  (Surf concrete, Surf paving, Surf ashlar, Surf asphalt)
-  9.5 m at (938.8, -680.3), x 934..944 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Rock#A08E76, Rock#8E7E68, Shade)
-  9.5 m at (1855.3, -661.8), x 1851..1860 z -663..-662, by box [1851.0,-662.0 8.0x50.0]  (Rock#8C7B64, Shade, Rock#A08E76)
-  9.5 m at (1830.8, -661.8), x 1827..1836 z -663..-662, by box [1827.0,-662.0 8.0x50.0]  (Rock#8C7B64, Shade, Rock#A08E76)
-  9.5 m at (1291.8, -655.8), x 1288..1297 z -657..-656, by box [1288.0,-656.0 8.0x44.0]  (Shade, Rock#8C7B64, Surf grass, Rock#A08E76)
-  9.0 m at (-246.8, -677.3), x -250..-243 z -678..-675, by box [-249.7,-677.3 18.4x25.3]  (Near)
-  9.0 m at (-233.8, -677.3), x -239..-232 z -678..-675, by box [-249.7,-677.3 18.4x25.3]  (Near)
-  9.0 m at (-205.3, -549.3), x -210..-201 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, bluff4(Clone))
-  9.0 m at (1043.8, -680.3), x 1039..1048 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#8E7E68, Rock#A08E76)
+  17.0 m at (-196.3, -655.3), x -198..-195 z -663..-648, by manor  (Surf concrete, Near, Manor rock point)
+  11.5 m at (590.3, -682.8), x 590..594 z -689..-680, by box [590.0,-1594.0 12.5x914.0]  (Shade, Surf ashlar, Surf concrete, Surf planks)
+  10.5 m at (881.3, -700.3), x 881..882 z -706..-695, by box [605.5,-1594.0 276.0x914.0]  (Ocean, Surf foam, Chart 0.38, Beach slope)
+  10.0 m at (184.8, 562.3), x 185..185 z 557..567, by side of a curved ramp  (Surf concrete, Surf ashlar, Lit, Surf asphalt)
+  10.0 m at (240.3, 620.3), x 235..245 z 620..621, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt, Surf slabs)
+  10.0 m at (440.3, 639.8), x 435..445 z 640..640, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt, Surf slabs)
+  9.5 m at (763.8, 1278.3), x 764..764 z 1274..1283, by box [754.5,499.4 9.6x785.1]  (Surf concrete, Surf paving, Surf asphalt, Surf ashlar)
+  9.5 m at (776.3, 1278.3), x 776..777 z 1274..1283, by box [775.9,499.4 310.1x785.1]  (Surf concrete, Surf paving, Surf asphalt, Surf ashlar)
   9.0 m at (770.3, 1270.3), x 766..775 z 1270..1271, by cargo tunnel  (Surf concrete, Surf paving, Surf ashlar, Surf asphalt)
-  8.5 m at (183.3, 769.3), x 181..185 z 765..774, by side of a curved ramp  (Surf concrete, Surf asphalt, Lit, Surf slabs)
-  8.0 m at (1419.8, -479.3), x 1420..1421 z -482..-478, by box [1419.7,-481.5 0.8x3.8]  (Surf concrete)
-  8.0 m at (1422.3, -479.3), x 1422..1423 z -482..-478, by box [1422.1,-481.5 0.8x3.8]  (Surf concrete)
-  8.0 m at (1424.8, -479.3), x 1425..1426 z -482..-478, by box [1424.5,-481.5 0.8x3.8]  (Surf concrete)
-  8.0 m at (1781.3, 374.8), x 1781..1782 z 371..379, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
-  8.0 m at (1781.3, 385.8), x 1781..1782 z 382..390, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
-  8.0 m at (1158.3, -425.3), x 1158..1159 z -430..-422, by side of a curved ramp  (Surf concrete, Surf asphalt, Lit)
+  8.5 m at (183.3, 769.3), x 181..185 z 765..774, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt, Surf slabs)
   8.0 m at (-108.8, -339.3), x -109..-109 z -344..-336, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
-  8.0 m at (-194.8, 445.3), x -197..-193 z 445..446, by box [-196.8,444.9 3.6x1.0]; something switched off stands there  (Surf concrete, Surf planks, Lit)
   8.0 m at (-108.8, -328.3), x -109..-109 z -333..-325, by side of a curved ramp  (Surf concrete, Surf asphalt, Lit)
-  8.0 m at (-801.3, -300.3), x -804..-799 z -304..-298, by box [-843.0,-300.8 42.0x1.5]  (Surf concrete, Mountains, Pines, Pine trunks)
-  8.0 m at (-1434.8, 58.8), x -1435..-1434 z 55..63, by box [-1435.0,55.1 4.0x21.7]  (Shore rocks, Mountains, Snow)
-  8.0 m at (-155.8, -229.3), x -160..-152 z -230..-229, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
-  8.0 m at (-155.8, -14.3), x -160..-152 z -15..-14, by side of a curved ramp  (Surf concrete, Surf asphalt, Lit)
-  8.0 m at (1763.8, -133.8), x 1764..1764 z -138..-130, by side of a curved ramp  (Surf concrete, Surf asphalt, Lit)
+  8.0 m at (1158.3, -414.3), x 1158..1159 z -419..-411, by side of a curved ramp  (Surf concrete, Surf asphalt, Lit)
+  8.0 m at (1158.3, -425.3), x 1158..1159 z -430..-422, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
   8.0 m at (1763.8, -145.8), x 1764..1764 z -150..-142, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
-  8.0 m at (1158.3, -414.3), x 1158..1159 z -419..-411, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
-  7.5 m at (-1299.3, 49.3), x -1301..-1299 z 47..53, by box [-1303.0,46.7 4.0x38.5]  (Shore rocks, Mountains, Snow)
-  7.5 m at (-89.8, 446.3), x -91..-89 z 443..450, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
+  8.0 m at (1763.8, -133.8), x 1764..1764 z -138..-130, by side of a curved ramp  (Surf concrete, Surf asphalt, Lit)
+  8.0 m at (-155.8, -14.3), x -160..-152 z -15..-14, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
+  8.0 m at (1781.3, 385.8), x 1781..1782 z 382..390, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
+  8.0 m at (1781.3, 374.8), x 1781..1782 z 371..379, by side of a curved ramp  (Surf concrete, Surf asphalt, Lit)
+  8.0 m at (-155.8, -229.3), x -160..-152 z -230..-229, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
   7.5 m at (-92.3, 435.3), x -93..-91 z 432..439, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
-  7.5 m at (1610.3, -659.8), x 1607..1613 z -663..-660, by box [1604.0,-660.0 8.0x48.0]  (Rock#A08E76, Shade, Rock#8C7B64, Surf grass)
-  7.0 m at (-189.3, -502.8), x -193..-186 z -503..-503, by box [-204.2,-502.9 18.4x25.3]  (Surf concrete, Near)
-  7.0 m at (624.3, 3.8), x 624..625 z 2..6, by box [623.5,2.2 0.8x3.1]  (Surf concrete)
-  7.0 m at (626.3, 3.8), x 626..627 z 2..6, by box [625.7,2.2 0.8x3.1]  (Surf concrete)
-  7.0 m at (-200.3, -502.8), x -204..-197 z -503..-503, by box [-204.2,-502.9 18.4x25.3]  (Surf concrete, Near)
-  7.0 m at (59.8, -39.3), x 59..60 z -41..-38, by box [59.1,-40.8 0.8x3.1]  (Surf concrete)
-  7.0 m at (-1295.3, 67.8), x -1296..-1295 z 64..71, by box [-1299.0,55.1 4.0x21.7]  (Mountains, Snow)
-  7.0 m at (-181.8, 370.3), x -184..-182 z 370..372, by box [-184.0,369.7 2.7x1.9]  (Surf concrete, Surf brushed, Surf timber, Lit)
-  7.0 m at (-181.8, 366.3), x -184..-182 z 366..368, by box [-184.0,365.8 2.7x1.9]  (Surf concrete, Surf brushed, Surf timber, Lit)
-  7.0 m at (-164.8, 366.3), x -167..-165 z 365..368, by box [-166.6,365.3 1.9x2.3]; something switched off stands there  (Surf concrete, Surf brushed, Surf timber, Lit)
-  7.0 m at (-181.8, 358.8), x -184..-182 z 358..360, by box [-184.0,358.0 2.7x1.9]  (Surf concrete, Surf brushed, Surf timber, Lit)
-  7.0 m at (1675.8, -657.8), x 1673..1679 z -659..-658, by box [1673.0,-658.0 8.0x46.0]  (Shade, Rock#8C7B64, Rock#A08E76, Surf grass)
-  7.0 m at (1252.3, -659.8), x 1250..1257 z -661..-660, by box [1248.0,-660.0 8.0x48.0]  (Shade, Rock#8C7B64, Rock#A08E76, Surf grass)
-  7.0 m at (-258.8, -502.8), x -263..-256 z -503..-502, by box [-273.1,-502.9 17.0x25.3]  (Surf concrete, Near)
-  7.0 m at (1224.3, -680.3), x 1221..1228 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#A08E76)
-  7.0 m at (-269.8, -502.8), x -273..-267 z -503..-502, by box [-273.1,-502.9 17.0x25.3]  (Surf concrete, Near)
-  7.0 m at (-177.8, -628.8), x -182..-175 z -629..-629, by box [-454.0,-629.0 348.0x80.0]  (bluff4(Clone))
+  7.5 m at (-89.8, 446.3), x -91..-89 z 443..450, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
+  7.5 m at (-800.3, -302.3), x -803..-797 z -305..-299, by box [-846.0,-303.1 46.5x1.0]  (Surf concrete, Pines, Mountains, Pine trunks)
   7.0 m at (285.8, -330.8), x 282..289 z -333..-330, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
-  7.0 m at (296.3, -326.8), x 293..300 z -329..-326, by side of a curved ramp  (Surf concrete, Lit, Chart 0.15, Chart 0.66)
-  7.0 m at (-440.3, -507.3), x -444..-437 z -508..-507, by box [-443.8,-532.4 18.4x25.3]  (Surf concrete, Chart 0.66, Chart 0.38, Near)
-  7.0 m at (925.3, -659.8), x 923..929 z -662..-660, by box [924.0,-660.0 8.0x48.0]  (Rock#A08E76, Shade, Rock#8C7B64)
-  7.0 m at (-231.3, -507.3), x -235..-228 z -508..-507, by box [-235.0,-532.4 18.4x25.3]  (Surf concrete, Near)
-  7.0 m at (-219.8, -507.3), x -224..-217 z -508..-507, by box [-235.0,-532.4 18.4x25.3]  (Surf concrete, Near)
-  7.0 m at (-428.8, -507.3), x -433..-426 z -508..-507, by box [-443.8,-532.4 18.4x25.3]  (Surf concrete, Chart 0.66, Chart 0.38, Near)
-  7.0 m at (-363.3, -502.8), x -367..-360 z -503..-503, by box [-378.2,-502.9 18.4x25.3]  (Surf concrete, Near)
-  7.0 m at (-374.3, -502.8), x -378..-371 z -503..-503, by box [-378.2,-502.9 18.4x25.3]  (Surf concrete, Chart 0.66, Chart 0.38, Near)
-  6.5 m at (1668.3, -659.8), x 1665..1672 z -660..-660, by box [1665.0,-660.0 8.0x48.0]  (Shade, Rock#8C7B64, Rock#A08E76, Surf grass)
-  6.5 m at (-51.3, 204.3), x -54..-51 z 204..207, by box [-55.0,203.5 4.0x3.0]; something switched off stands there  (Surf concrete, Potting bench, Frame, Mid)
-  6.5 m at (1699.3, -659.8), x 1695..1700 z -660..-658, by box [1697.0,-660.0 8.0x48.0]  (Shade, Rock#8C7B64, Rock#A08E76, Surf grass)
-  6.5 m at (-189.3, -549.3), x -193..-186 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, bluff4(Clone))
-  6.5 m at (1593.8, -653.8), x 1590..1597 z -655..-654, by box [1588.0,-654.0 8.0x44.0]  (Rock#A08E76, Surf grass, Shade, Rock#8C7B64)
-  6.0 m at (-1245.3, 224.3), x -1247..-1244 z 224..225, by box [-1247.1,224.1 3.1x0.8]  ()
-  6.0 m at (-1516.8, -113.8), x -1517..-1517 z -117..-111, by box [-1517.0,-136.0 19.6x28.0]  (Mountains, Pines, Snow on the pines)
+  7.0 m at (296.3, -326.8), x 293..300 z -329..-326, by side of a curved ramp  (Surf concrete, Lit, Chart 0.38, Surf asphalt)
+  7.0 m at (59.8, -39.3), x 59..60 z -41..-38, by box [59.1,-40.8 0.8x3.1]  (Surf concrete)
+  6.5 m at (-1507.3, -132.3), x -1511..-1504 z -133..-132, by box [-1515.0,-133.5 14.0x1.0]  (Rock, Pines, Mountains, Snow on the pines)
   6.0 m at (61.8, -39.8), x 62..63 z -42..-39, by box [61.6,-41.7 0.7x3.2]  (Surf concrete)
-  6.0 m at (-188.3, -183.3), x -189..-188 z -185..-182, by box [-188.5,-185.2 0.8x3.1]  (Surf concrete)
-  6.0 m at (628.3, 3.3), x 628..629 z 2..5, by box [628.2,1.3 0.7x3.2]  (Surf concrete)
-  6.0 m at (1824.8, 93.8), x 1823..1826 z 94..95, by box [1822.8,93.6 3.2x0.7]  (Surf concrete)
-  6.0 m at (-186.3, -183.3), x -187..-186 z -185..-182, by box [-186.3,-185.2 0.8x3.1]  (Surf concrete)
-  6.0 m at (-14.3, -349.8), x -15..-14 z -352..-349, by box [-14.3,-351.7 0.8x3.1]  (Surf concrete)
-  6.0 m at (1202.3, -543.8), x 1202..1203 z -546..-543, by box [1202.2,-545.6 0.7x3.2]  (Surf concrete)
-  6.0 m at (-1246.3, 221.8), x -1248..-1245 z 222..223, by box [-1248.0,221.7 3.2x0.7]  ()
-  6.0 m at (1823.8, 91.3), x 1822..1825 z 91..92, by box [1822.0,91.1 3.1x0.8]  (Surf concrete)
-  6.0 m at (-183.8, -184.3), x -184..-183 z -186..-183, by box [-183.8,-186.1 0.7x3.2]  (Surf concrete)
-  6.0 m at (-11.8, -350.8), x -12..-11 z -353..-350, by box [-11.8,-352.6 0.7x3.2]  (Surf concrete)
-  6.0 m at (224.3, 442.8), x 223..226 z 443..444, by box [222.5,442.7 3.2x0.7]  (Surf concrete)
-  6.0 m at (1809.3, 633.8), x 1809..1810 z 632..635, by box [1809.1,631.9 0.7x3.2]  (Surf concrete)
-  6.0 m at (347.3, 616.8), x 344..350 z 617..617, by side of a curved ramp  (Surf concrete, Lit, Surf slabs, Surf asphalt)
-  6.0 m at (225.3, 445.3), x 224..227 z 445..446, by box [223.4,445.1 3.1x0.8]  (Surf concrete)
-  6.0 m at (-76.3, 273.3), x -77..-76 z 272..275, by box [-76.5,271.6 0.8x3.1]  (Surf concrete)
-  6.0 m at (-169.3, 441.3), x -171..-168 z 440..442, by box [-170.7,440.2 2.6x1.2]; something switched off stands there  (Surf concrete, Lit)
-  6.0 m at (1416.8, -477.3), x 1417..1418 z -479..-476, by box [1416.7,-479.0 0.7x3.2]  (Surf concrete)
-  6.0 m at (-220.8, 441.3), x -222..-220 z 440..442, by box [-221.9,440.2 2.6x1.2]; something switched off stands there  (Surf concrete, Lit)
-  6.0 m at (-300.8, 424.8), x -301..-300 z 423..426, by box [-300.9,422.9 0.7x3.2]  (Surf concrete, Lit, Surf asphalt)
-  6.0 m at (1813.8, 632.8), x 1814..1815 z 631..634, by box [1813.7,631.1 0.8x3.1]  (Surf concrete)
-  6.0 m at (-296.3, 423.8), x -297..-296 z 422..425, by box [-296.3,422.1 0.8x3.1]  (Surf concrete, Lit, Surf asphalt)
-  6.0 m at (1811.8, 632.8), x 1812..1813 z 631..634, by box [1811.5,631.1 0.8x3.1]  (Surf concrete)
-  6.0 m at (-298.3, 423.8), x -299..-298 z 422..425, by box [-298.5,422.1 0.8x3.1]  (Surf concrete, Lit, Surf asphalt)
-  6.0 m at (-182.8, 363.3), x -184..-182 z 362..364, by box [-184.0,361.9 2.7x1.9]  (Surf concrete, Surf brushed, Surf timber, Lit)
-  6.0 m at (743.8, -511.3), x 742..745 z -512..-511, by box [742.0,-511.3 3.2x0.7]  (Surf concrete)
-  6.0 m at (1199.8, -542.8), x 1200..1201 z -545..-542, by box [1199.7,-544.7 0.8x3.1]  (Surf concrete)
-  6.0 m at (-16.3, -349.8), x -17..-16 z -352..-349, by box [-16.5,-351.7 0.8x3.1]  (Surf concrete)
-  6.0 m at (1247.8, -655.8), x 1245..1249 z -659..-656, by box [1240.0,-656.0 8.0x44.0]  (Shade, Rock#8C7B64, Surf grass, Rock#A08E76)
-  6.0 m at (-78.8, 274.3), x -79..-78 z 273..276, by box [-78.9,272.4 0.7x3.2]  (Surf concrete)
-  6.0 m at (-74.3, 273.3), x -75..-74 z 272..275, by box [-74.3,271.6 0.8x3.1]  (Surf concrete)
-  6.0 m at (1197.8, -542.8), x 1198..1199 z -545..-542, by box [1197.5,-544.7 0.8x3.1]  (Surf concrete)
-  6.0 m at (744.8, -508.8), x 743..746 z -509..-508, by box [742.9,-508.9 3.1x0.8]  (Surf concrete)
-  5.5 m at (1461.8, -269.8), x 1461..1465 z -273..-270, by box [1410.9,-270.2 58.2x28.9]  (Surf concrete, Tower hall, Surf slabs, Shade)
-  5.5 m at (1418.3, -241.8), x 1416..1419 z -242..-239, by box [1410.9,-270.2 58.2x28.9]  (Surf concrete, Tower hall, Shade, Chart 0.38)
-  5.5 m at (1463.3, -241.8), x 1461..1465 z -242..-239, by box [1410.9,-270.2 58.2x28.9]  (Surf concrete, Tower hall, Shade, Chart 0.38)
-  5.5 m at (1417.8, -269.8), x 1416..1419 z -273..-270, by box [1410.9,-270.2 58.2x28.9]  (Surf concrete, Tower hall, Surf slabs, Shade)
-  5.5 m at (1055.3, -680.3), x 1053..1058 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#A08E76, Rock#8E7E68)
-  5.5 m at (1813.3, -657.8), x 1811..1815 z -661..-658, by box [1806.0,-658.0 8.0x46.0]  (Rock#A08E76, Shade, Rock#8C7B64, Surf grass)
-  5.5 m at (1876.8, -657.8), x 1875..1880 z -659..-658, by box [1875.0,-658.0 8.0x46.0]  (Surf grass, Rock#8C7B64, Shade, Rock#A08E76)
+  6.0 m at (347.3, 616.8), x 344..350 z 617..617, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt, Surf slabs)
+  5.5 m at (-840.3, -295.3), x -843..-838 z -298..-294, by box [-840.5,-296.1 34.4x1.0]  (Surf concrete, Pines, Mountains, Pine trunks)
   5.5 m at (-130.3, 196.3), x -133..-128 z 194..199, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
-  5.5 m at (547.3, -131.3), x 546..550 z -132..-130, by box [545.5,-131.5 29.0x12.2]  (Surf concrete, Surf slabs, Surf ashlar, Chart 0.38)
-  5.0 m at (906.3, 1356.3), x 906..907 z 1354..1359, by side of a curved ramp  (Lit, Surf concrete, Surf asphalt)
-  5.0 m at (404.8, -423.8), x 405..405 z -427..-422, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
-  5.0 m at (206.3, -423.8), x 206..207 z -427..-422, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
-  5.0 m at (393.8, -455.8), x 394..394 z -459..-454, by side of a curved ramp  (Surf concrete, Surf asphalt, Lit)
-  5.0 m at (1223.8, -583.8), x 1224..1224 z -587..-582, by side of a curved ramp  (Surf concrete, Shade, Surf grass, Lit)
-  5.0 m at (1414.8, -583.8), x 1415..1415 z -587..-582, by side of a curved ramp  (Surf concrete, Surf asphalt, Lit, Shade)
+  5.0 m at (1223.8, -583.8), x 1224..1224 z -587..-582, by side of a curved ramp  (Surf concrete, Lit, Shade, Surf asphalt)
+  5.0 m at (1414.8, -583.8), x 1415..1415 z -587..-582, by side of a curved ramp  (Surf concrete, Lit, Shade, Surf grass)
   5.0 m at (195.3, -455.8), x 195..196 z -459..-454, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
-  5.0 m at (-138.3, 188.8), x -141..-136 z 187..191, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
-  5.0 m at (916.3, -101.8), x 914..919 z -102..-102, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
-  5.0 m at (1093.8, 1324.3), x 1094..1094 z 1322..1327, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
-  5.0 m at (895.3, 1324.3), x 895..896 z 1322..1327, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
-  5.0 m at (-490.8, -690.3), x -491..-491 z -693..-688, by box [-491.0,-694.0 20.0x45.0]  (Ocean, Mountains, headland(Clone))
+  5.0 m at (393.8, -455.8), x 394..394 z -459..-454, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
   5.0 m at (-475.8, 889.3), x -479..-474 z 889..890, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
-  5.0 m at (1866.8, 874.8), x 1864..1869 z 875..875, by side of a curved ramp  (Lit, Surf asphalt, Surf concrete)
-  5.0 m at (-475.8, 725.3), x -479..-474 z 725..726, by side of a curved ramp  (Surf concrete, Surf asphalt, Lit)
-  5.0 m at (1866.8, 713.8), x 1864..1869 z 714..714, by side of a curved ramp  (Lit, Surf asphalt, Surf concrete)
+  5.0 m at (206.3, -423.8), x 206..207 z -427..-422, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
+  5.0 m at (404.8, -423.8), x 405..405 z -427..-422, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
+  5.0 m at (1093.8, 1324.3), x 1094..1094 z 1322..1327, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
+  5.0 m at (-475.8, 725.3), x -479..-474 z 725..726, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
+  5.0 m at (-350.8, -47.8), x -352..-351 z -51..-46, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
+  5.0 m at (1866.8, 713.8), x 1864..1869 z 714..714, by side of a curved ramp  (Lit, Surf concrete, Surf asphalt)
   5.0 m at (373.3, 579.8), x 372..377 z 578..581, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
-  5.0 m at (573.8, -131.3), x 571..575 z -132..-130, by box [545.5,-131.5 29.0x12.2]  (Surf concrete, Surf slabs, Surf ashlar, Chart 0.38)
-  5.0 m at (631.3, -680.3), x 629..634 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Chart 0.38, Surf concrete, Surf planks, Shade)
-  5.0 m at (683.3, -680.3), x 681..686 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Chart 0.38, Surf concrete, Surf planks, Shade)
-  5.0 m at (735.3, -680.3), x 733..738 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Chart 0.38, Surf concrete, Surf planks, Shade)
-  5.0 m at (1441.8, -659.8), x 1439..1443 z -662..-660, by box [1434.0,-660.0 8.0x46.0]  (Rock#8C7B64, Surf grass, Rock#A08E76, Shade)
-  5.0 m at (1273.8, -659.8), x 1272..1276 z -661..-660, by box [1272.0,-660.0 8.0x48.0]  (Shade, Rock#8C7B64, Rock#A08E76, Surf grass)
-  5.0 m at (1200.3, -680.3), x 1198..1203 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#A08E76, Rock#8E7E68)
-  5.0 m at (-1303.3, 41.3), x -1306..-1303 z 41..44, by box [-1307.0,41.2 4.0x49.5]  (Shore rocks, Lake water, Mountains, Snow)
-  5.0 m at (-350.8, -47.8), x -352..-351 z -51..-46, by side of a curved ramp  (Surf concrete, Surf asphalt, Lit)
-  5.0 m at (655.3, -680.3), x 653..658 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Chart 0.38, Surf concrete, Surf planks, Shade)
-  5.0 m at (1104.8, 1356.3), x 1105..1105 z 1354..1359, by side of a curved ramp  (Surf asphalt, Surf concrete, Lit)
-  4.5 m at (1655.3, 720.3), x 1655..1657 z 718..721, by box [1655.0,711.0 10.0x10.0]  (Surf concrete, Surf grass, Body, Lamps)
-  4.5 m at (578.3, 299.8), x 576..581 z 300..300, by underground garage  (Surf concrete, Chart 0.38, Surf ashlar, Chart 0.66)
-  4.5 m at (-1311.3, 33.8), x -1314..-1311 z 34..36, by box [-1315.0,33.5 4.0x64.9]  (Shore rocks, Lake water, Mountains, Snow)
-  4.5 m at (941.3, -661.8), x 940..944 z -663..-662, by box [940.0,-662.0 8.0x50.0]  (Rock#A08E76, Shade, Rock#8C7B64)
-  4.5 m at (1145.3, -663.8), x 1144..1148 z -665..-664, by box [1139.0,-664.0 8.0x52.0]  (Shade, Rock#A08E76, Rock#8C7B64)
-  4.5 m at (1262.8, -663.8), x 1261..1265 z -664..-664, by box [1256.0,-664.0 8.0x52.0]  (Shade, Rock#8C7B64, Rock#A08E76)
-  4.5 m at (1358.3, -655.8), x 1357..1361 z -657..-656, by box [1357.0,-656.0 8.0x44.0]  (Shade, Rock#A08E76, Rock#8C7B64)
-  4.0 m at (1427.3, -479.3), x 1427..1428 z -482..-478, by box [1426.9,-481.5 0.8x3.8]  (Surf concrete)
-  4.0 m at (1009.8, -657.8), x 1009..1012 z -660..-658, by box [1009.0,-658.0 8.0x46.0]  (Shade, Rock#8C7B64, Surf grass, Rock#A08E76)
-  4.0 m at (-1319.8, 28.3), x -1322..-1319 z 28..30, by box [-1323.0,28.1 4.0x75.8]  (Shore rocks, Mountains, Lake water, Snow)
-  4.0 m at (-172.8, 356.3), x -175..-171 z 356..357, by box [-175.2,355.9 4.4x0.7]; something switched off stands there  (Surf concrete, Chart 0.38, Surf timber, Chart glow)
-  4.0 m at (-427.8, -676.3), x -429..-428 z -678..-675, by box [-443.5,-677.3 16.0x25.3]  (Near)
-  4.0 m at (1427.3, -476.3), x 1425..1429 z -477..-476, by box [1424.7,-476.4 1.9x1.1]  (Surf concrete)
-  4.0 m at (-1434.8, 73.3), x -1435..-1435 z 71..75, by box [-1435.0,55.1 4.0x21.7]  (Shore rocks, Mountains, Snow)
-  4.0 m at (1291.8, -437.8), x 1290..1294 z -438..-437, by box [1290.0,-438.0 20.0x9.5]  (Surf concrete, Lit, Shade)
-  4.0 m at (-471.3, -658.8), x -472..-471 z -661..-657, by box [-491.0,-694.0 20.0x45.0]  (headland(Clone))
-  4.0 m at (1267.8, -435.8), x 1267..1269 z -437..-436, by box [1265.5,-436.4 5.0x0.8]  (Surf concrete, Lit)
-  4.0 m at (1743.3, -655.8), x 1742..1745 z -657..-656, by box [1742.0,-656.0 8.0x44.0]  (Rock#A08E76, Surf grass, Shade, Rock#8C7B64)
-  4.0 m at (-188.8, 435.8), x -190..-189 z 435..437, by box [-190.1,434.9 1.4x1.4]; something switched off stands there  (Surf concrete, Lit, Legends topiary)
-  4.0 m at (-200.3, 435.8), x -202..-200 z 435..437, by box [-201.3,434.9 1.4x1.4]; something switched off stands there  (Surf concrete, Legends topiary, Lit)
-  4.0 m at (-122.8, -628.8), x -125..-121 z -629..-629, by box [-454.0,-629.0 348.0x80.0]  (bluff5(Clone))
+  5.0 m at (-138.3, 188.8), x -141..-136 z 187..191, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
+  5.0 m at (906.3, 1356.3), x 906..907 z 1354..1359, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
+  5.0 m at (895.3, 1324.3), x 895..896 z 1322..1327, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
+  5.0 m at (1866.8, 874.8), x 1864..1869 z 875..875, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
+  5.0 m at (916.3, -101.8), x 914..919 z -102..-102, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
+  5.0 m at (1104.8, 1356.3), x 1105..1105 z 1354..1359, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
+  5.0 m at (655.3, -680.3), x 653..658 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  5.0 m at (683.3, -680.3), x 681..686 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  5.0 m at (735.3, -680.3), x 733..738 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  5.0 m at (631.3, -680.3), x 629..634 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Surf planks)
+  4.5 m at (578.3, 299.8), x 576..581 z 300..300, by underground garage  (Surf concrete, Chart 0.38, Surf brushed, Lit)
   4.0 m at (-261.3, -37.8), x -263..-261 z -40..-36, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
-  4.0 m at (-1301.3, 85.3), x -1303..-1299 z 85..86, by box [-1303.0,46.7 4.0x38.5]  (Shore rocks, Mountains, Snow)
-  4.0 m at (-141.3, -628.8), x -144..-140 z -629..-629, by box [-454.0,-629.0 348.0x80.0]  (bluff5(Clone))
-  4.0 m at (-1511.8, -108.3), x -1514..-1510 z -109..-108, by box [-1517.0,-136.0 19.6x28.0]  (Mountains, Pines, Rock, Snow on the pines)
-  3.5 m at (956.3, -570.3), x 956..957 z -572..-569, by box [956.0,-583.2 2.4x16.0]  (Surf concrete, Surf grass, Rock#8C7B64, Shade)
+  4.0 m at (1267.8, -435.8), x 1267..1269 z -437..-436, by box [1265.5,-436.4 5.0x0.8]  (Surf concrete, Lit)
+  4.0 m at (-1433.3, 74.3), x -1434..-1433 z 73..75, by box [-1433.5,73.0 1.0x2.0]  (Mountains, Shore rocks, Snow)
   3.5 m at (57.3, -39.3), x 57..58 z -41..-38, by box [56.9,-40.8 0.8x3.1]  (Surf concrete)
-  3.5 m at (1210.3, -680.3), x 1209..1212 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#A08E76, Rock#8E7E68)
-  3.5 m at (-1308.3, 37.3), x -1310..-1307 z 37..38, by box [-1311.0,37.0 4.0x58.0]  (Shore rocks, Lake water, Mountains, Snow)
-  3.5 m at (1460.3, -277.3), x 1459..1462 z -278..-277, by box [1418.4,-277.7 43.2x43.9]  (Surf concrete, Tower hall, Surf slabs, Shade)
-  3.5 m at (-1516.8, -134.8), x -1517..-1516 z -136..-133, by box [-1517.0,-136.0 19.6x28.0]  (Mountains, Pines, Snow on the pines)
-  3.5 m at (1434.8, -659.8), x 1434..1437 z -661..-660, by box [1434.0,-660.0 8.0x46.0]  (Rock#8C7B64, Surf grass, Rock#A08E76, Shade)
-  3.5 m at (1776.8, -655.8), x 1775..1779 z -656..-656, by box [1774.0,-656.0 8.0x44.0]  (Rock#A08E76, Surf grass, Shade, Rock#8C7B64)
-  3.5 m at (1419.8, -234.3), x 1419..1422 z -235..-234, by box [1418.4,-277.7 43.2x43.9]  (Surf concrete, Tower hall, Shade, Chart 0.38)
-  3.5 m at (249.3, -528.3), x 248..251 z -529..-528, by box [223.6,-528.4 26.8x8.0]  (Surf concrete, Surf slabs, Shade, Chart 0.66)
-  3.5 m at (-197.8, -664.8), x -198..-198 z -667..-663, by manor  (Lit, Surf concrete, Manor rock point)
-  3.0 m at (-869.8, -461.8), x -871..-870 z -463..-461, by box [-870.3,-464.0 0.7x3.2]  (Mountains)
-  3.0 m at (1503.8, -659.8), x 1503..1505 z -661..-660, by box [1503.0,-660.0 8.0x46.0]  (Surf grass, Shade, Rock#8C7B64, Rock#A08E76)
-  3.0 m at (-266.3, -549.3), x -268..-265 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, bluff3(Clone))
-  3.0 m at (225.3, 447.8), x 224..227 z 448..448, by box [223.4,447.3 3.1x0.8]  (Surf concrete)
-  3.0 m at (1823.8, 89.3), x 1822..1825 z 89..90, by box [1822.0,88.9 3.1x0.8]  (Surf concrete)
-  3.0 m at (-432.3, -549.3), x -434..-431 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, Chart 0.66, Chart 0.38, Chart 0.15)
-  3.0 m at (-1331.8, 22.8), x -1334..-1331 z 23..24, by box [-1335.0,22.5 4.0x86.9]
-  3.0 m at (-1245.3, 226.8), x -1247..-1244 z 227..227, by box [-1247.1,226.3 3.1x0.8]
-  3.0 m at (-196.8, -549.3), x -199..-196 z -550..-549, by box [-454.0,-629.0 348.0x80.0]
-  3.0 m at (-1207.8, 1108.8), x -1208..-1207 z 1107..1110, by box [-1208.0,1090.7 4.0x18.7]
-  3.0 m at (-153.8, -549.3), x -156..-153 z -550..-549, by box [-454.0,-629.0 348.0x80.0]
-  3.0 m at (-1207.8, 1091.8), x -1208..-1207 z 1091..1093, by box [-1208.0,1090.7 4.0x18.7]
-  3.0 m at (-127.3, -549.3), x -129..-126 z -550..-549, by box [-454.0,-629.0 348.0x80.0]
-  3.0 m at (602.3, -686.8), x 602..603 z -689..-686, by box [590.0,-1594.0 12.5x914.0]
-  3.0 m at (1727.8, -657.8), x 1726..1729 z -658..-658, by box [1721.0,-658.0 8.0x46.0]
-  3.0 m at (-293.3, -549.3), x -295..-292 z -550..-549, by box [-454.0,-629.0 348.0x80.0]
-  3.0 m at (1155.8, -663.8), x 1155..1157 z -665..-664, by box [1155.0,-664.0 8.0x52.0]
-  3.0 m at (-335.8, -549.3), x -338..-335 z -550..-549, by box [-454.0,-629.0 348.0x80.0]
-  3.0 m at (1119.8, -661.8), x 1118..1121 z -662..-662, by box [1118.0,-662.0 8.0x48.0]
-  3.0 m at (-490.8, -674.3), x -491..-491 z -676..-673, by box [-491.0,-694.0 20.0x45.0]
-  3.0 m at (1461.3, -234.3), x 1459..1462 z -235..-234, by box [1418.4,-277.7 43.2x43.9]
-  3.0 m at (-1377.8, 114.3), x -1379..-1377 z 114..115, by box [-1379.0,17.7 4.0x96.5]
-  3.0 m at (-362.8, -549.3), x -365..-362 z -550..-549, by box [-454.0,-629.0 348.0x80.0]
-  3.0 m at (-1397.8, 109.3), x -1399..-1397 z 109..110, by box [-1399.0,22.5 4.0x86.9]
-  3.0 m at (1418.8, -276.8), x 1419..1421 z -278..-277, by box [1418.4,-277.7 43.2x43.9]
-  3.0 m at (744.8, -506.3), x 743..746 z -507..-506, by box [742.9,-506.7 3.1x0.8]
-  3.0 m at (-1277.3, 484.3), x -1279..-1276 z 484..485, by side of a curved ramp
-  3.0 m at (1892.3, -655.8), x 1891..1894 z -657..-656, by box [1891.0,-656.0 8.0x42.0]
-  3.0 m at (269.8, -520.8), x 270..271 z -523..-521, by box [269.6,-528.4 26.8x8.0]
-  3.0 m at (918.8, -680.3), x 917..920 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  2.5 m at (-33.8, 173.3), x -34..-34 z 172..175, by underground garage
-  2.5 m at (-1311.3, 97.3), x -1312..-1311 z 96..99, by box [-1315.0,33.5 4.0x64.9]
-  2.5 m at (-1328.3, 107.8), x -1329..-1327 z 107..108, by box [-1331.0,24.1 4.0x83.8]
-  2.5 m at (-1295.3, 75.3), x -1296..-1295 z 74..77, by box [-1299.0,55.1 4.0x21.7]
-  2.5 m at (915.8, -659.8), x 914..917 z -661..-660, by box [908.0,-660.0 8.0x48.0]
-  2.5 m at (-223.8, -549.3), x -225..-223 z -550..-549, by box [-454.0,-629.0 348.0x80.0]
-  2.5 m at (-214.3, -549.3), x -216..-213 z -550..-549, by box [-454.0,-629.0 348.0x80.0]
-  2.5 m at (-467.3, -633.8), x -468..-467 z -635..-633, by underground garage
-  2.5 m at (-471.3, -685.8), x -472..-471 z -687..-685, by box [-491.0,-694.0 20.0x45.0]
-  2.5 m at (295.8, -520.8), x 295..297 z -522..-521, by box [269.6,-528.4 26.8x8.0]
-  2.5 m at (-490.8, -683.3), x -491..-491 z -685..-682, by box [-491.0,-694.0 20.0x45.0]
-  2.5 m at (-185.8, -628.8), x -187..-185 z -629..-629, by box [-454.0,-629.0 348.0x80.0]
-  2.5 m at (1818.8, -661.8), x 1817..1820 z -663..-662, by box [1814.0,-662.0 8.0x50.0]
-  2.5 m at (601.8, -680.3), x 601..603 z -681..-680, by box [590.0,-1594.0 12.5x914.0]
-  2.5 m at (-405.8, -549.3), x -407..-405 z -550..-549, by box [-454.0,-629.0 348.0x80.0]
-  2.5 m at (-1262.3, 484.3), x -1264..-1261 z 484..485, by side of a curved ramp
-  2.5 m at (-1339.8, 20.3), x -1341..-1339 z 20..21, by box [-1343.0,20.0 4.0x91.9]
-  2.5 m at (714.3, -669.3), x 714..715 z -670..-668, by box [709.6,-670.2 4.8x6.4]
-  2.5 m at (1773.8, -653.8), x 1772..1775 z -655..-654, by box [1766.0,-654.0 8.0x42.0]
-  2.0 m at (-1381.8, 18.8), x -1383..-1381 z 19..19, by box [-1383.0,18.3 4.0x95.4]
-  2.0 m at (1805.3, -655.8), x 1805..1807 z -657..-656, by box [1798.0,-656.0 8.0x44.0]
-  2.0 m at (-1401.3, 107.8), x -1403..-1401 z 108..108, by box [-1403.0,24.1 4.0x83.8]
-  2.0 m at (33.3, -38.3), x 33..34 z -40..-38, by underground garage
-  2.0 m at (-415.8, -628.8), x -417..-415 z -629..-629, by box [-454.0,-629.0 348.0x80.0]
-  2.0 m at (80.3, -177.8), x 79..81 z -178..-178, by box [70.9,-177.8 10.3x9.4]
-  2.0 m at (1690.3, -657.8), x 1689..1691 z -658..-658, by box [1689.0,-658.0 8.0x46.0]
-  2.0 m at (-201.8, -647.3), x -203..-201 z -648..-647, by underground garage
-  2.0 m at (1608.8, 280.3), x 1608..1610 z 280..281, by box [1598.4,280.0 11.3x10.0]
-  2.0 m at (-1346.3, 445.8), x -1348..-1346 z 446..446, by underground garage
-  2.0 m at (-1390.3, 445.8), x -1392..-1390 z 446..446, by underground garage
-  2.0 m at (-1440.3, 445.8), x -1442..-1440 z 446..446, by underground garage
-  2.0 m at (-1281.8, 599.8), x -1282..-1281 z 599..600, by box [-1281.8,599.1 0.7x0.7]
-  2.0 m at (1420.8, -476.3), x 1420..1422 z -477..-476, by box [1419.5,-476.4 1.9x1.1]
-  2.0 m at (-1258.8, 599.8), x -1259..-1258 z 599..600, by box [-1258.8,599.1 0.7x0.7]
-  2.0 m at (-1306.3, 432.3), x -1308..-1306 z 432..433, by underground garage
-  2.0 m at (-1381.3, 432.3), x -1383..-1381 z 432..433, by underground garage
-  2.0 m at (605.8, -687.3), x 606..606 z -689..-687, by box [605.5,-1594.0 1594.5x914.0]
-  2.0 m at (-369.8, -659.8), x -371..-369 z -660..-660, by underground garage
-  2.0 m at (224.8, -528.3), x 224..225 z -529..-528, by box [223.6,-528.4 26.8x8.0]
-  2.0 m at (-1302.3, 445.8), x -1304..-1302 z 446..446, by underground garage
-  2.0 m at (705.8, -680.3), x 705..707 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  2.0 m at (1613.3, 280.3), x 1612..1614 z 280..281, by box [1611.9,280.0 11.3x10.0]
-  2.0 m at (49.3, -242.8), x 49..50 z -244..-242, by underground garage
-  2.0 m at (-270.8, -658.3), x -272..-270 z -659..-658, by underground garage
-  2.0 m at (1738.8, 280.3), x 1738..1740 z 280..281, by box [1728.4,280.0 11.3x10.0]
-  2.0 m at (1716.3, 280.3), x 1715..1717 z 280..281, by box [1714.9,280.0 11.3x10.0]
-  2.0 m at (1689.3, 280.3), x 1688..1690 z 280..281, by box [1687.9,280.0 11.3x10.0]
-  2.0 m at (1635.8, 280.3), x 1635..1637 z 280..281, by box [1625.4,280.0 11.3x10.0]
-  2.0 m at (-247.8, -628.8), x -249..-247 z -629..-629, by box [-454.0,-629.0 348.0x80.0]
-  2.0 m at (1684.8, 280.3), x 1684..1686 z 280..281, by box [1674.4,280.0 11.3x10.0]
-  2.0 m at (882.8, -218.8), x 882..884 z -219..-218, by side of a curved ramp
-  1.5 m at (-295.8, 973.8), x -297..-295 z 974..974, by box [-298.1,973.3 4.6x0.6]
-  1.5 m at (1652.3, -663.8), x 1652..1653 z -665..-664, by box [1649.0,-664.0 8.0x52.0]
-  1.5 m at (-228.8, -662.3), x -229..-229 z -663..-662, by box [-229.0,-677.3 16.0x25.3]; only its far-off shape stands there
-  1.5 m at (-346.3, -662.3), x -347..-346 z -663..-662, by box [-346.6,-677.3 17.2x25.3]; only its far-off shape stands there
-  1.5 m at (-329.8, -662.3), x -330..-330 z -663..-662, by box [-346.6,-677.3 17.2x25.3]; only its far-off shape stands there
-  1.5 m at (1168.8, -663.8), x 1168..1170 z -664..-664, by box [1163.0,-664.0 8.0x52.0]
-  1.5 m at (-324.3, 973.8), x -325..-324 z 974..974, by box [-326.5,973.3 4.6x0.6]
-  1.5 m at (1487.8, -661.8), x 1487..1489 z -662..-662, by box [1487.0,-662.0 8.0x48.0]
-  1.5 m at (1446.3, -663.8), x 1446..1447 z -664..-664, by box [1442.0,-664.0 8.0x52.0]
-  1.5 m at (1431.3, -661.8), x 1431..1432 z -662..-662, by box [1426.0,-662.0 8.0x50.0]
-  1.5 m at (1341.8, -657.8), x 1341..1343 z -658..-658, by box [1341.0,-658.0 8.0x44.0]
-  1.5 m at (1657.8, -661.8), x 1657..1659 z -662..-662, by box [1657.0,-662.0 8.0x50.0]
-  1.5 m at (-463.8, -662.3), x -464..-464 z -663..-662, by box [-464.1,-677.3 18.2x25.3]; only its far-off shape stands there
-  1.5 m at (-365.3, -662.3), x -366..-365 z -663..-662, by box [-365.5,-677.3 16.0x25.3]; only its far-off shape stands there
-  1.5 m at (-427.8, -662.3), x -428..-428 z -663..-662, by box [-443.5,-677.3 16.0x25.3]; only its far-off shape stands there
-  1.5 m at (-443.3, -662.3), x -444..-443 z -663..-662, by box [-443.5,-677.3 16.0x25.3]; only its far-off shape stands there
-  1.5 m at (-1394.8, 110.8), x -1395..-1394 z 110..111, by box [-1395.0,21.2 4.0x89.7]
-  1.5 m at (-446.3, -662.3), x -447..-446 z -663..-662, by box [-464.1,-677.3 18.2x25.3]; only its far-off shape stands there
-  1.5 m at (1713.3, -657.8), x 1713..1714 z -658..-658, by box [1713.0,-658.0 8.0x46.0]
-  1.5 m at (-349.8, -662.3), x -350..-350 z -663..-662, by box [-365.5,-677.3 16.0x25.3]; only its far-off shape stands there
-  1.5 m at (956.8, -659.8), x 956..958 z -660..-660, by box [956.0,-660.0 8.0x48.0]
-  1.5 m at (-346.3, -666.3), x -347..-346 z -667..-666, by box [-346.6,-677.3 17.2x25.3]; only its far-off shape stands there
-  1.5 m at (-463.8, -671.8), x -464..-464 z -673..-671, by box [-464.1,-677.3 18.2x25.3]
-  1.5 m at (-463.8, -666.3), x -464..-464 z -667..-666, by box [-464.1,-677.3 18.2x25.3]; only its far-off shape stands there
-  1.5 m at (-446.3, -671.8), x -447..-446 z -673..-671, by box [-464.1,-677.3 18.2x25.3]
-  1.5 m at (-423.8, -628.8), x -425..-423 z -629..-629, by box [-454.0,-629.0 348.0x80.0]
-  1.5 m at (-388.3, -671.3), x -389..-388 z -672..-671, by box [-404.9,-677.3 16.8x25.3]; only its far-off shape stands there
-  1.5 m at (-228.8, -666.3), x -229..-229 z -667..-666, by box [-229.0,-677.3 16.0x25.3]; only its far-off shape stands there
-  1.5 m at (-446.3, -666.3), x -447..-446 z -667..-666, by box [-464.1,-677.3 18.2x25.3]; only its far-off shape stands there
-  1.5 m at (-213.3, -662.3), x -214..-213 z -663..-662, by box [-229.0,-677.3 16.0x25.3]; only its far-off shape stands there
-  1.5 m at (-443.3, -666.3), x -444..-443 z -667..-666, by box [-443.5,-677.3 16.0x25.3]; only its far-off shape stands there
-  1.5 m at (-427.8, -666.3), x -428..-428 z -667..-666, by box [-443.5,-677.3 16.0x25.3]; only its far-off shape stands there
-  1.5 m at (-404.8, -671.3), x -405..-405 z -672..-671, by box [-404.9,-677.3 16.8x25.3]; only its far-off shape stands there
-  1.5 m at (710.3, -669.8), x 710..711 z -670..-670, by box [709.6,-670.2 4.8x6.4]
-  1.5 m at (-349.8, -666.3), x -350..-350 z -667..-666, by box [-365.5,-677.3 16.0x25.3]; only its far-off shape stands there
-  1.5 m at (-329.8, -666.3), x -330..-330 z -667..-666, by box [-346.6,-677.3 17.2x25.3]; only its far-off shape stands there
-  1.5 m at (47.3, -225.3), x 47..48 z -226..-225, by box [45.9,-225.3 12.3x11.0]
-  1.5 m at (-365.3, -666.3), x -366..-365 z -667..-666, by box [-365.5,-677.3 16.0x25.3]; only its far-off shape stands there
-  1.5 m at (-213.3, -666.3), x -214..-213 z -667..-666, by box [-229.0,-677.3 16.0x25.3]; only its far-off shape stands there
-  1.5 m at (-453.8, -557.8), x -454..-454 z -559..-557, by box [-454.0,-629.0 348.0x80.0]
-  1.5 m at (-106.3, -558.8), x -107..-106 z -560..-558, by box [-454.0,-629.0 348.0x80.0]
-  1.5 m at (102.8, -225.3), x 102..104 z -226..-225, by box [91.9,-225.3 12.3x11.0]
-  1.0 m at (997.8, 187.8), x 997..998 z 188..188, by box [997.3,187.3 0.6x0.6]
-  1.0 m at (701.3, -680.3), x 701..702 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (717.3, -680.3), x 717..718 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (689.3, -680.3), x 689..690 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (-231.8, -665.8), x -232..-232 z -667..-666, by box [-249.7,-677.3 18.4x25.3]; only its far-off shape stands there
-  1.0 m at (713.3, -680.3), x 713..714 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (928.8, 187.8), x 928..929 z 188..188, by box [928.2,187.3 0.6x0.6]
-  1.0 m at (697.3, -680.3), x 697..698 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (1462.3, 185.8), x 1462..1463 z 186..186, by box [1461.7,185.3 0.6x0.6]
-  1.0 m at (669.3, -680.3), x 669..670 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (665.3, -680.3), x 665..666 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (661.3, -680.3), x 661..662 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (1440.3, 185.8), x 1440..1441 z 186..186, by box [1439.7,185.3 0.6x0.6]
-  1.0 m at (993.3, -180.3), x 993..994 z -181..-180, by box [992.7,-180.4 0.6x0.6]
-  1.0 m at (888.3, 132.3), x 888..889 z 132..133, by box [887.9,131.7 0.6x0.6]
-  1.0 m at (888.3, 119.3), x 888..889 z 119..120, by box [887.9,118.7 0.6x0.6]
-  1.0 m at (649.3, -680.3), x 649..650 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (1017.3, -180.3), x 1017..1018 z -181..-180, by box [1016.7,-180.4 0.6x0.6]
-  1.0 m at (641.3, -680.3), x 641..642 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (1041.3, -180.3), x 1041..1042 z -181..-180, by box [1040.7,-180.4 0.6x0.6]
-  1.0 m at (637.3, -680.3), x 637..638 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (625.3, -680.3), x 625..626 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (673.3, -680.3), x 673..674 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (1033.3, 187.8), x 1033..1034 z 188..188, by box [1032.8,187.3 0.6x0.6]
-  1.0 m at (1462.3, -99.3), x 1462..1463 z -100..-99, by box [1461.7,-99.7 0.6x0.6]
-  1.0 m at (725.3, -680.3), x 725..726 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (1418.3, -186.8), x 1418..1419 z -187..-187, by box [1417.7,-187.2 0.6x0.6]
-  1.0 m at (1440.3, -186.8), x 1440..1441 z -187..-187, by box [1439.7,-187.2 0.6x0.6]
-  1.0 m at (1425.8, -657.8), x 1426..1427 z -659..-658, by box [1418.0,-658.0 8.0x46.0]
-  1.0 m at (1572.3, -657.8), x 1572..1573 z -659..-658, by box [1564.0,-662.0 8.0x50.0]
-  1.0 m at (946.8, -680.3), x 946..947 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (-367.3, -628.8), x -368..-367 z -629..-629, by box [-454.0,-629.0 348.0x80.0]
-  1.0 m at (-365.3, -671.3), x -366..-365 z -672..-671, by box [-365.5,-677.3 16.0x25.3]
-  1.0 m at (926.8, -680.3), x 926..927 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (-349.8, -671.3), x -350..-350 z -672..-671, by box [-365.5,-677.3 16.0x25.3]
-  1.0 m at (-346.3, -671.3), x -347..-346 z -672..-671, by box [-346.6,-677.3 17.2x25.3]
-  1.0 m at (1462.3, 194.3), x 1462..1463 z 194..195, by box [1461.7,194.1 0.6x0.6]
-  1.0 m at (1440.3, 194.3), x 1440..1441 z 194..195, by box [1439.7,194.1 0.6x0.6]
-  1.0 m at (721.3, -680.3), x 721..722 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (1418.3, 194.3), x 1418..1419 z 194..195, by box [1417.7,194.1 0.6x0.6]
-  1.0 m at (-329.8, -671.3), x -330..-330 z -672..-671, by box [-346.6,-677.3 17.2x25.3]
-  1.0 m at (-228.8, -671.3), x -229..-229 z -672..-671, by box [-229.0,-677.3 16.0x25.3]
-  1.0 m at (753.3, -680.3), x 753..754 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (-213.3, -671.3), x -214..-213 z -672..-671, by box [-229.0,-677.3 16.0x25.3]
-  1.0 m at (-290.8, -665.3), x -291..-291 z -666..-665, by box [-307.5,-677.3 17.0x25.3]; only its far-off shape stands there
-  1.0 m at (749.3, -680.3), x 749..750 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (951.8, 192.3), x 951..952 z 192..193, by box [951.2,192.1 0.6x0.6]
-  1.0 m at (-307.3, -665.3), x -308..-307 z -666..-665, by box [-307.5,-677.3 17.0x25.3]; only its far-off shape stands there
-  1.0 m at (928.8, 192.3), x 928..929 z 192..193, by box [928.2,192.1 0.6x0.6]
-  1.0 m at (-326.8, -669.8), x -327..-327 z -671..-670, by box [-327.0,-677.3 17.0x25.3]
-  1.0 m at (-310.3, -669.8), x -311..-310 z -671..-670, by box [-327.0,-677.3 17.0x25.3]
-  1.0 m at (745.3, -680.3), x 745..746 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (1187.3, -659.8), x 1187..1188 z -661..-660, by box [1179.0,-662.0 8.0x50.0]
-  1.0 m at (621.3, -680.3), x 621..622 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (888.3, 106.3), x 888..889 z 106..107, by box [887.9,105.7 0.6x0.6]
-  1.0 m at (1239.8, -653.8), x 1239..1240 z -654..-654, by box [1232.0,-654.0 8.0x42.0]
-  1.0 m at (-1337.3, 21.3), x -1338..-1337 z 21..22, by box [-1339.0,21.2 4.0x89.7]
-  1.0 m at (80.3, -142.3), x 80..81 z -143..-142, by box [70.9,-152.0 10.3x9.9]
-  1.0 m at (84.3, -142.3), x 84..85 z -143..-142, by box [82.9,-152.0 10.3x9.9]
-  1.0 m at (104.3, -142.3), x 104..105 z -143..-142, by box [94.9,-152.0 10.3x9.9]
-  1.0 m at (617.3, -680.3), x 617..618 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (-103.3, -676.3), x -104..-103 z -677..-676, by manor
-  1.0 m at (888.3, -34.8), x 888..889 z -36..-35, by box [887.9,-35.3 0.6x0.6]
-  1.0 m at (1078.3, -635.3), x 1078..1079 z -636..-635, by box [1078.0,-654.0 8.0x38.0]
-  1.0 m at (296.3, -528.3), x 296..297 z -529..-528, by box [269.6,-528.4 26.8x8.0]
-  1.0 m at (1440.3, -99.3), x 1440..1441 z -100..-99, by box [1439.7,-99.7 0.6x0.6]
-  1.0 m at (-471.3, -651.8), x -472..-471 z -653..-652, by box [-491.0,-694.0 20.0x45.0]
-  1.0 m at (888.3, -47.8), x 888..889 z -49..-48, by box [887.9,-48.3 0.6x0.6]
-  1.0 m at (56.3, -142.3), x 56..57 z -143..-142, by box [46.9,-152.0 10.3x9.9]
-  1.0 m at (888.3, -60.8), x 888..889 z -62..-61, by box [887.9,-61.3 0.6x0.6]
-  1.0 m at (888.3, -86.8), x 888..889 z -88..-87, by box [887.9,-87.3 0.6x0.6]
-  1.0 m at (123.8, -88.8), x 123..124 z -89..-89, by box [117.5,-97.7 9.1x9.4]
-  1.0 m at (-307.3, -661.8), x -308..-307 z -663..-662, by box [-307.5,-677.3 17.0x25.3]; only its far-off shape stands there
-  1.0 m at (1462.3, -90.8), x 1462..1463 z -91..-91, by box [1461.7,-90.9 0.6x0.6]
-  1.0 m at (1440.3, -90.8), x 1440..1441 z -91..-91, by box [1439.7,-90.9 0.6x0.6]
-  1.0 m at (1418.3, -90.8), x 1418..1419 z -91..-91, by box [1417.7,-90.9 0.6x0.6]
-  1.0 m at (-388.3, -661.8), x -389..-388 z -663..-662, by box [-404.9,-677.3 16.8x25.3]; only its far-off shape stands there
-  1.0 m at (-1064.3, 1075.3), x -1065..-1064 z 1075..1076, by box [-1068.0,1074.7 4.0x43.3]
-  1.0 m at (1126.3, -92.8), x 1126..1127 z -93..-93, by box [1125.7,-92.9 0.6x0.6]
-  1.0 m at (1102.3, -92.8), x 1102..1103 z -93..-93, by box [1101.7,-92.9 0.6x0.6]
-  1.0 m at (1078.3, -92.8), x 1078..1079 z -93..-93, by box [1077.7,-92.9 0.6x0.6]
-  1.0 m at (-404.8, -661.8), x -405..-405 z -663..-662, by box [-404.9,-677.3 16.8x25.3]; only its far-off shape stands there
-  1.0 m at (888.3, -73.8), x 888..889 z -75..-74, by box [887.9,-74.3 0.6x0.6]
-  1.0 m at (-290.8, -661.8), x -291..-291 z -663..-662, by box [-307.5,-677.3 17.0x25.3]; only its far-off shape stands there
-  1.0 m at (709.8, -664.3), x 710..710 z -665..-664, by box [709.6,-670.2 4.8x6.4]
-  1.0 m at (1462.3, -178.3), x 1462..1463 z -179..-178, by box [1461.7,-178.4 0.6x0.6]
-  1.0 m at (993.3, 97.8), x 993..994 z 98..98, by box [992.7,97.4 0.6x0.6]
-  1.0 m at (609.3, -680.3), x 609..610 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (1017.3, 97.8), x 1017..1018 z 98..98, by box [1016.7,97.4 0.6x0.6]
-  1.0 m at (-249.3, -661.8), x -250..-249 z -663..-662, by box [-249.7,-677.3 18.4x25.3]; only its far-off shape stands there
-  1.0 m at (888.3, 93.3), x 888..889 z 93..94, by box [887.9,92.7 0.6x0.6]
-  1.0 m at (1041.3, 97.8), x 1041..1042 z 98..98, by box [1040.7,97.4 0.6x0.6]
-  1.0 m at (613.3, -680.3), x 613..614 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (-404.8, -665.8), x -405..-405 z -667..-666, by box [-404.9,-677.3 16.8x25.3]; only its far-off shape stands there
-  1.0 m at (-249.3, -665.8), x -250..-249 z -667..-666, by box [-249.7,-677.3 18.4x25.3]; only its far-off shape stands there
-  1.0 m at (56.3, -178.3), x 56..57 z -179..-178, by box [46.9,-178.4 10.3x9.9]
-  1.0 m at (888.3, 80.3), x 888..889 z 80..81, by box [887.9,79.7 0.6x0.6]
-  1.0 m at (-388.3, -665.8), x -389..-388 z -667..-666, by box [-404.9,-677.3 16.8x25.3]; only its far-off shape stands there
-  1.0 m at (1418.3, -178.3), x 1418..1419 z -179..-178, by box [1417.7,-178.4 0.6x0.6]
-  1.0 m at (104.3, -178.3), x 104..105 z -179..-178, by box [94.9,-178.4 10.3x9.9]
-  1.0 m at (888.3, 67.3), x 888..889 z 67..68, by box [887.9,66.7 0.6x0.6]
-  1.0 m at (-231.8, -661.8), x -232..-232 z -663..-662, by box [-249.7,-677.3 18.4x25.3]; only its far-off shape stands there
-  1.0 m at (-1430.8, 53.3), x -1431..-1431 z 53..54, by box [-1431.0,46.7 4.0x38.5]
-  1.0 m at (60.3, -178.3), x 60..61 z -179..-178, by box [58.9,-178.4 10.3x9.9]
-  1.0 m at (1440.3, -178.3), x 1440..1441 z -179..-178, by box [1439.7,-178.4 0.6x0.6]
-  1.0 m at (888.3, 54.3), x 888..889 z 54..55, by box [887.9,53.7 0.6x0.6]
-  0.5 m at (-422.8, -664.8), x -423..-423 z -665..-665, by box [-423.2,-677.3 14.4x25.3]; only its far-off shape stands there
-  0.5 m at (328.8, -884.3), x 329..329 z -885..-884, by box [325.0,-884.5 14.0x5.0]
-  0.5 m at (-848.8, -311.8), x -849..-849 z -312..-312, by box [-848.9,-312.8 53.9x1.5]
-  0.5 m at (-198.8, -693.8), x -199..-199 z -694..-694, by box [-2000.0,-1594.0 1802.0x900.5]
-  0.5 m at (-409.3, -664.8), x -410..-409 z -665..-665, by box [-423.2,-677.3 14.4x25.3]; only its far-off shape stands there
-  0.5 m at (-326.8, -661.8), x -327..-327 z -662..-662, by box [-327.0,-677.3 17.0x25.3]; only its far-off shape stands there
-  0.5 m at (-310.3, -661.8), x -311..-310 z -662..-662, by box [-327.0,-677.3 17.0x25.3]; only its far-off shape stands there
-  0.5 m at (328.8, -879.8), x 329..329 z -880..-880, by box [325.0,-884.5 14.0x5.0]
-  0.5 m at (-828.3, -290.8), x -829..-828 z -291..-291, by box [-828.4,-291.9 12.7x1.5]
-  0.5 m at (-253.3, -664.8), x -254..-253 z -665..-665, by box [-267.2,-677.3 14.4x25.3]; only its far-off shape stands there
-  0.5 m at (-409.3, -669.3), x -410..-409 z -670..-669, by box [-423.2,-677.3 14.4x25.3]
-  0.5 m at (269.8, -528.3), x 270..270 z -529..-528, by box [269.6,-528.4 26.8x8.0]
-  0.5 m at (-253.3, -661.8), x -254..-253 z -662..-662, by box [-267.2,-677.3 14.4x25.3]; only its far-off shape stands there
-  0.5 m at (-422.8, -661.8), x -423..-423 z -662..-662, by box [-423.2,-677.3 14.4x25.3]; only its far-off shape stands there
-  0.5 m at (-310.3, -665.3), x -311..-310 z -666..-665, by box [-327.0,-677.3 17.0x25.3]; only its far-off shape stands there
-  0.5 m at (-131.8, -628.8), x -132..-132 z -629..-629, by box [-454.0,-629.0 348.0x80.0]
-  0.5 m at (-326.8, -665.3), x -327..-327 z -666..-665, by box [-327.0,-677.3 17.0x25.3]; only its far-off shape stands there
-  0.5 m at (1040.8, -623.8), x 1041..1041 z -624..-624, by box [1033.0,-654.0 8.0x40.0]
-  0.5 m at (-253.3, -669.3), x -254..-253 z -670..-669, by box [-267.2,-677.3 14.4x25.3]
-  0.5 m at (-1289.8, 689.8), x -1290..-1290 z 690..690, by box [-1560.0,499.4 270.4x240.6]
-  0.5 m at (-443.3, -671.3), x -444..-443 z -672..-671, by box [-443.5,-677.3 16.0x25.3]
-  0.5 m at (-106.3, -622.3), x -107..-106 z -623..-622, by box [-454.0,-629.0 348.0x80.0]
-  0.5 m at (-867.3, -461.3), x -868..-867 z -462..-461, by box [-867.6,-461.4 1.9x1.1]
-  0.5 m at (-427.8, -671.3), x -428..-428 z -672..-671, by box [-443.5,-677.3 16.0x25.3]
-  0.5 m at (741.3, -680.3), x 741..742 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  0.5 m at (-409.3, -661.8), x -410..-409 z -662..-662, by box [-423.2,-677.3 14.4x25.3]; only its far-off shape stands there
-  0.5 m at (-422.8, -669.3), x -423..-423 z -670..-669, by box [-423.2,-677.3 14.4x25.3]
-  0.5 m at (1019.8, 192.3), x 1020..1020 z 192..193, by box [1019.4,192.1 0.6x0.6]
-  0.5 m at (1317.3, -657.8), x 1317..1318 z -658..-658, by box [1309.0,-660.0 8.0x46.0]
-  0.5 m at (1513.8, -180.3), x 1514..1514 z -181..-180, by box [1513.4,-180.4 0.6x0.6]
-  0.5 m at (1509.3, 92.8), x 1509..1510 z 93..93, by box [1509.0,92.6 0.6x0.6]
-  0.5 m at (1513.8, 92.8), x 1514..1514 z 93..93, by box [1513.4,92.6 0.6x0.6]
-  0.5 m at (1533.8, 92.8), x 1534..1534 z 93..93, by box [1533.5,92.6 0.6x0.6]
-  0.5 m at (1489.3, -180.3), x 1489..1490 z -181..-180, by box [1488.9,-180.4 0.6x0.6]
-  0.5 m at (-1309.8, 94.8), x -1310..-1310 z 95..95, by box [-1311.0,37.0 4.0x58.0]
-  0.5 m at (1470.8, -180.3), x 1471..1471 z -181..-180, by box [1470.5,-180.4 0.6x0.6]
-  0.5 m at (1489.3, 97.8), x 1489..1490 z 98..98, by box [1488.9,97.4 0.6x0.6]
-  0.5 m at (1523.8, 90.8), x 1524..1524 z 91..91, by box [1523.5,90.6 0.6x0.6]
-  0.5 m at (1513.8, 97.8), x 1514..1514 z 98..98, by box [1513.4,97.4 0.6x0.6]
-  0.5 m at (1499.3, 99.8), x 1499..1500 z 100..100, by box [1499.0,99.4 0.6x0.6]
-  0.5 m at (1523.8, 99.8), x 1524..1524 z 100..100, by box [1523.5,99.4 0.6x0.6]
-  0.5 m at (-1324.8, 105.8), x -1325..-1325 z 106..106, by box [-1327.0,26.0 4.0x80.1]
-  0.5 m at (1453.3, -180.3), x 1453..1454 z -181..-180, by box [1452.9,-180.4 0.6x0.6]
-  0.5 m at (1431.3, -180.3), x 1431..1432 z -181..-180, by box [1430.9,-180.4 0.6x0.6]
-  0.5 m at (1409.3, -180.3), x 1409..1410 z -181..-180, by box [1408.9,-180.4 0.6x0.6]
-  0.5 m at (-1389.8, 111.8), x -1390..-1390 z 112..112, by box [-1391.0,20.0 4.0x91.9]
-  0.5 m at (-1351.3, 114.3), x -1352..-1351 z 114..115, by box [-1355.0,17.7 4.0x96.5]
-  0.5 m at (1533.8, 97.8), x 1534..1534 z 98..98, by box [1533.5,97.4 0.6x0.6]
-  0.5 m at (1418.3, 185.8), x 1418..1419 z 186..186, by box [1417.7,185.3 0.6x0.6]
-  0.5 m at (1499.3, 90.8), x 1499..1500 z 91..91, by box [1499.0,90.6 0.6x0.6]
-  0.5 m at (1615.8, -663.8), x 1616..1616 z -664..-664, by box [1612.0,-664.0 8.0x52.0]
-  0.5 m at (1409.3, -97.3), x 1409..1410 z -98..-97, by box [1408.9,-97.7 0.6x0.6]
-  0.5 m at (1426.8, -97.3), x 1427..1427 z -98..-97, by box [1426.5,-97.7 0.6x0.6]
-  0.5 m at (1448.8, -97.3), x 1449..1449 z -98..-97, by box [1448.5,-97.7 0.6x0.6]
-  0.5 m at (1470.8, -97.3), x 1471..1471 z -98..-97, by box [1470.5,-97.7 0.6x0.6]
-  0.5 m at (1509.3, -97.3), x 1509..1510 z -98..-97, by box [1509.0,-97.7 0.6x0.6]
-  0.5 m at (1533.8, -97.3), x 1534..1534 z -98..-97, by box [1533.5,-97.7 0.6x0.6]
-  0.5 m at (1409.3, -92.8), x 1409..1410 z -93..-93, by box [1408.9,-92.9 0.6x0.6]
-  0.5 m at (1426.8, -92.8), x 1427..1427 z -93..-93, by box [1426.5,-92.9 0.6x0.6]
-  0.5 m at (1533.8, -180.3), x 1534..1534 z -181..-180, by box [1533.5,-180.4 0.6x0.6]
-  0.5 m at (1431.3, -92.8), x 1431..1432 z -93..-93, by box [1430.9,-92.9 0.6x0.6]
-  0.5 m at (1489.3, -92.8), x 1489..1490 z -93..-93, by box [1488.9,-92.9 0.6x0.6]
-  0.5 m at (1513.8, -92.8), x 1514..1514 z -93..-93, by box [1513.4,-92.9 0.6x0.6]
-  0.5 m at (126.3, -91.8), x 126..127 z -92..-92, by box [117.5,-97.7 9.1x9.4]
-  0.5 m at (1499.3, -90.8), x 1499..1500 z -91..-91, by box [1499.0,-90.9 0.6x0.6]
-  0.5 m at (1523.8, -90.8), x 1524..1524 z -91..-91, by box [1523.5,-90.9 0.6x0.6]
-  0.5 m at (1418.3, -99.3), x 1418..1419 z -100..-99, by box [1417.7,-99.7 0.6x0.6]
-  0.5 m at (1523.8, -178.3), x 1524..1524 z -179..-178, by box [1523.5,-178.4 0.6x0.6]
-  0.5 m at (1499.3, -178.3), x 1499..1500 z -179..-178, by box [1499.0,-178.4 0.6x0.6]
-  0.5 m at (1453.3, -92.8), x 1453..1454 z -93..-93, by box [1452.9,-92.9 0.6x0.6]
-  0.5 m at (1499.3, 185.8), x 1499..1500 z 186..186, by box [1499.0,185.3 0.6x0.6]
-  0.5 m at (1523.8, 185.8), x 1524..1524 z 186..186, by box [1523.5,185.3 0.6x0.6]
-  0.5 m at (1533.8, -184.8), x 1534..1534 z -185..-185, by box [1533.5,-185.2 0.6x0.6]
-  0.5 m at (1033.3, 192.3), x 1033..1034 z 192..193, by box [1032.8,192.1 0.6x0.6]
-  0.5 m at (1037.3, 192.3), x 1037..1038 z 192..193, by box [1037.2,192.1 0.6x0.6]
-  0.5 m at (1409.3, 192.3), x 1409..1410 z 192..193, by box [1408.9,192.1 0.6x0.6]
-  0.5 m at (1426.8, 192.3), x 1427..1427 z 192..193, by box [1426.5,192.1 0.6x0.6]
-  0.5 m at (1431.3, 192.3), x 1431..1432 z 192..193, by box [1430.9,192.1 0.6x0.6]
-  0.5 m at (1453.3, 192.3), x 1453..1454 z 192..193, by box [1452.9,192.1 0.6x0.6]
-  0.5 m at (1489.3, 192.3), x 1489..1490 z 192..193, by box [1488.9,192.1 0.6x0.6]
-  0.5 m at (1513.8, 192.3), x 1514..1514 z 192..193, by box [1513.4,192.1 0.6x0.6]
-  0.5 m at (1499.3, -99.3), x 1499..1500 z -100..-99, by box [1499.0,-99.7 0.6x0.6]
-  0.5 m at (1513.8, -184.8), x 1514..1514 z -185..-185, by box [1513.4,-185.2 0.6x0.6]
-  0.5 m at (1523.8, 194.3), x 1524..1524 z 194..195, by box [1523.5,194.1 0.6x0.6]
-  0.5 m at (1509.3, -184.8), x 1509..1510 z -185..-185, by box [1509.0,-185.2 0.6x0.6]
-  0.5 m at (1470.8, -184.8), x 1471..1471 z -185..-185, by box [1470.5,-185.2 0.6x0.6]
-  0.5 m at (1453.3, -184.8), x 1453..1454 z -185..-185, by box [1452.9,-185.2 0.6x0.6]
-  0.5 m at (1448.8, -184.8), x 1449..1449 z -185..-185, by box [1448.5,-185.2 0.6x0.6]
-  0.5 m at (1426.8, -184.8), x 1427..1427 z -185..-185, by box [1426.5,-185.2 0.6x0.6]
-  0.5 m at (1523.8, -186.8), x 1524..1524 z -187..-187, by box [1523.5,-187.2 0.6x0.6]
-  0.5 m at (1499.3, -186.8), x 1499..1500 z -187..-187, by box [1499.0,-187.2 0.6x0.6]
-  0.5 m at (1499.3, 194.3), x 1499..1500 z 194..195, by box [1499.0,194.1 0.6x0.6]
-  0.5 m at (1001.8, 192.3), x 1002..1002 z 192..193, by box [1001.7,192.1 0.6x0.6]
-  0.5 m at (997.8, 192.3), x 998..998 z 192..193, by box [997.3,192.1 0.6x0.6]
-  0.5 m at (984.3, 192.3), x 984..985 z 192..193, by box [983.9,192.1 0.6x0.6]
-  0.5 m at (914.3, 187.8), x 914..915 z 188..188, by box [913.9,187.3 0.6x0.6]
-  0.5 m at (932.8, 187.8), x 933..933 z 188..188, by box [932.6,187.3 0.6x0.6]
-  0.5 m at (947.3, 187.8), x 947..948 z 188..188, by box [946.8,187.3 0.6x0.6]
-  0.5 m at (951.3, 187.8), x 951..952 z 188..188, by box [951.2,187.3 0.6x0.6]
-  0.5 m at (965.8, 187.8), x 966..966 z 188..188, by box [965.5,187.3 0.6x0.6]
-  0.5 m at (1001.8, 187.8), x 1002..1002 z 188..188, by box [1001.7,187.3 0.6x0.6]
-  0.5 m at (1015.3, 187.8), x 1015..1016 z 188..188, by box [1015.0,187.3 0.6x0.6]
-  0.5 m at (1019.8, 187.8), x 1020..1020 z 188..188, by box [1019.4,187.3 0.6x0.6]
-  0.5 m at (1037.3, 187.8), x 1037..1038 z 188..188, by box [1037.2,187.3 0.6x0.6]
-  0.5 m at (1050.8, 187.8), x 1051..1051 z 188..188, by box [1050.5,187.3 0.6x0.6]
-  0.5 m at (1409.3, 187.8), x 1409..1410 z 188..188, by box [1408.9,187.3 0.6x0.6]
-  0.5 m at (1426.8, 187.8), x 1427..1427 z 188..188, by box [1426.5,187.3 0.6x0.6]
-  0.5 m at (1448.8, 187.8), x 1449..1449 z 188..188, by box [1448.5,187.3 0.6x0.6]
-  0.5 m at (1470.8, 187.8), x 1471..1471 z 188..188, by box [1470.5,187.3 0.6x0.6]
-  0.5 m at (1509.3, 187.8), x 1509..1510 z 188..188, by box [1509.0,187.3 0.6x0.6]
-  0.5 m at (1533.8, 187.8), x 1534..1534 z 188..188, by box [1533.5,187.3 0.6x0.6]
-  0.5 m at (914.3, 192.3), x 914..915 z 192..193, by box [913.9,192.1 0.6x0.6]
-  0.5 m at (932.8, 192.3), x 933..933 z 192..193, by box [932.6,192.1 0.6x0.6]
-  0.5 m at (947.3, 192.3), x 947..948 z 192..193, by box [946.8,192.1 0.6x0.6]
-  0.5 m at (1462.3, -186.8), x 1462..1463 z -187..-187, by box [1461.7,-187.2 0.6x0.6]
-  0.5 m at (1523.8, -99.3), x 1524..1524 z -100..-99, by box [1523.5,-99.7 0.6x0.6]
+  3.5 m at (-197.8, -664.8), x -198..-198 z -667..-663, by manor  (Surf concrete, Lit, Manor rock point)
+  3.5 m at (956.3, -570.3), x 956..957 z -572..-569, by box [956.0,-592.2 2.4x25.0]  (Surf concrete, Rock#A08E76, Shade, Surf grass)
+  3.0 m at (-1277.3, 484.3), x -1279..-1276 z 484..485, by side of a curved ramp  (Mountains)
+  3.0 m at (602.3, -686.8), x 602..603 z -689..-686, by box [590.0,-1594.0 12.5x914.0]  (Shade, Surf ashlar, Surf timber, Surf planks)
+  3.0 m at (1622.8, -662.3), x 1621..1624 z -663..-662, by box [1621.0,-662.5 3.0x53.0]  (Rock#A08E76, Shade, Rock#8C7B64)
+  2.5 m at (-1262.3, 484.3), x -1264..-1261 z 484..485, by side of a curved ramp  (Mountains)
+  2.5 m at (601.8, -680.3), x 601..603 z -681..-680, by box [590.0,-1594.0 12.5x914.0]  (Shade, Surf ashlar, Surf timber, Surf planks)
+  2.5 m at (-467.3, -633.8), x -468..-467 z -635..-633, by underground garage  (Surf ashlar, Surf concrete, Glow, Lit)
+  2.5 m at (-33.8, 173.3), x -34..-34 z 172..175, by underground garage  (Surf concrete, Lit, Surf ashlar, Glow)
+  2.0 m at (-1302.3, 445.8), x -1304..-1302 z 446..446, by underground garage  (Surf ashlar, Glow, Pine trunks, Lit)
+  2.0 m at (-270.8, -658.3), x -272..-270 z -659..-658, by underground garage  (Surf ashlar, palm0(Clone), Glow, Surf concrete)
+  2.0 m at (-369.8, -659.8), x -371..-369 z -660..-660, by underground garage  (Lit, Glow, Surf concrete, Surf ashlar)
+  2.0 m at (260.3, 800.8), x 260..261 z 800..802, by box [260.0,799.5 80.0x3.9]  (Surf concrete, Surf asphalt, Surf grass)
+  2.0 m at (-201.8, -647.3), x -203..-201 z -648..-647, by underground garage  (Surf ashlar, Lit, Manor rock point, Glow)
+  2.0 m at (49.3, -242.8), x 49..50 z -244..-242, by underground garage  (Surf concrete, Glow, Lit, Surf ashlar)
+  2.0 m at (339.8, 800.8), x 340..340 z 800..802, by box [260.0,799.5 80.0x3.9]  (Surf concrete, Surf asphalt, Surf grass)
+  2.0 m at (-1306.3, 432.3), x -1308..-1306 z 432..433, by underground garage  (Lit, Pine trunks, Glow, Surf concrete)
+  2.0 m at (705.8, -680.3), x 705..707 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  2.0 m at (605.8, -687.3), x 606..606 z -689..-687, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Surf planks)
+  2.0 m at (-1346.3, 445.8), x -1348..-1346 z 446..446, by underground garage  (Lit, Pine trunks, Surf ashlar, Glow)
+  2.0 m at (-1390.3, 445.8), x -1392..-1390 z 446..446, by underground garage  (Lit, Surf ashlar, Pines, Pine trunks)
+  2.0 m at (-1440.3, 445.8), x -1442..-1440 z 446..446, by underground garage  (Lit, Pines, Surf ashlar, Surf concrete)
+  2.0 m at (882.8, -218.8), x 882..884 z -219..-218, by side of a curved ramp  (Surf concrete, Lit, Surf asphalt)
+  2.0 m at (-1381.3, 432.3), x -1383..-1381 z 432..433, by underground garage  (Lit, Surf ashlar, Pine trunks, Surf concrete)
+  2.0 m at (33.3, -38.3), x 33..34 z -40..-38, by underground garage  (Surf concrete, Glow, Lit, Surf ashlar)
+  1.5 m at (-1432.8, 62.3), x -1434..-1433 z 62..63, by box [-1433.5,62.0 2.5x1.5]  (Mountains, Shore rocks, Snow)
+  1.5 m at (1275.3, -659.8), x 1275..1276 z -661..-660, by box [1275.0,-660.0 3.0x50.5]  (Rock#8C7B64, Shade, Rock#A08E76, Surf grass)
+  1.5 m at (-815.3, -288.3), x -816..-815 z -289..-288, by box [-818.7,-289.1 4.3x1.0]  (Surf concrete, Pines, Mountains, Pine trunks)
+  1.5 m at (-388.8, -671.3), x -389..-389 z -672..-671, by box [-391.0,-677.3 2.5x25.3]; only its far-off shape stands there  (Lit, Near, Far)
+  1.5 m at (-446.3, -671.8), x -447..-446 z -673..-671, by box [-464.0,-674.5 18.0x22.5]  (Near)
+  1.5 m at (-463.8, -671.8), x -464..-464 z -673..-671, by box [-464.0,-674.5 18.0x22.5]  (Near)
+  1.5 m at (1250.3, -659.8), x 1250..1251 z -660..-660, by box [1248.0,-660.0 3.0x50.0]  (Rock#8C7B64, Shade, Rock#A08E76, Surf grass)
+  1.5 m at (-463.8, -666.3), x -464..-464 z -667..-666, by box [-464.0,-674.5 18.0x22.5]; only its far-off shape stands there  (Far, Near)
+  1.5 m at (-404.3, -671.3), x -405..-404 z -672..-671, by box [-404.5,-674.0 13.5x22.0]; only its far-off shape stands there  (Near, Far)
+  1.5 m at (-228.8, -662.3), x -229..-229 z -663..-662, by box [-229.0,-674.0 16.0x22.0]; only its far-off shape stands there  (Near, Far)
+  1.5 m at (-446.3, -662.3), x -447..-446 z -663..-662, by box [-464.0,-674.5 18.0x22.5]; only its far-off shape stands there  (Far, Near)
+  1.5 m at (-443.3, -662.3), x -444..-443 z -663..-662, by box [-443.5,-669.0 0.5x17.0]; only its far-off shape stands there  (Far, Near)
+  1.5 m at (-427.8, -662.3), x -428..-428 z -663..-662, by box [-430.0,-673.5 2.5x21.5]; only its far-off shape stands there  (Far, Near)
+  1.5 m at (-365.3, -662.3), x -366..-365 z -663..-662, by box [-365.5,-674.0 16.0x22.0]; only its far-off shape stands there  (Far, Near)
+  1.5 m at (-349.8, -662.3), x -350..-350 z -663..-662, by box [-365.5,-674.0 16.0x22.0]; only its far-off shape stands there  (Far, Near)
+  1.5 m at (-346.3, -662.3), x -347..-346 z -663..-662, by box [-346.5,-669.0 0.5x17.0]; only its far-off shape stands there  (Near, Far)
+  1.5 m at (-329.8, -662.3), x -330..-330 z -663..-662, by box [-344.0,-674.0 14.5x22.0]; only its far-off shape stands there  (Near, Far)
+  1.5 m at (-213.3, -666.3), x -214..-213 z -667..-666, by box [-229.0,-674.0 16.0x22.0]; only its far-off shape stands there  (Near, Surf concrete, Lit, Surf timber)
+  1.5 m at (-213.3, -662.3), x -214..-213 z -663..-662, by box [-229.0,-674.0 16.0x22.0]; only its far-off shape stands there  (Near, Surf concrete, Lit, Far)
+  1.5 m at (-228.8, -666.3), x -229..-229 z -667..-666, by box [-229.0,-674.0 16.0x22.0]; only its far-off shape stands there  (Near, Far)
+  1.5 m at (-295.8, 973.8), x -297..-295 z 974..974, by box [-298.1,973.3 4.6x0.6]  (Surf concrete)
+  1.5 m at (-463.8, -662.3), x -464..-464 z -663..-662, by box [-464.0,-674.5 18.0x22.5]; only its far-off shape stands there  (Far, Near)
+  1.5 m at (-324.3, 973.8), x -325..-324 z 974..974, by box [-326.5,973.3 4.6x0.6]  (Surf concrete, Surf asphalt)
+  1.5 m at (-329.8, -666.3), x -330..-330 z -667..-666, by box [-344.0,-674.0 14.5x22.0]; only its far-off shape stands there  (Near, Far)
+  1.5 m at (-446.3, -666.3), x -447..-446 z -667..-666, by box [-464.0,-674.5 18.0x22.5]; only its far-off shape stands there  (Far, Near)
+  1.5 m at (-443.3, -666.3), x -444..-443 z -667..-666, by box [-443.5,-669.0 0.5x17.0]; only its far-off shape stands there  (Far, Near)
+  1.5 m at (-346.3, -666.3), x -347..-346 z -667..-666, by box [-346.5,-669.0 0.5x17.0]; only its far-off shape stands there  (Near, Far)
+  1.5 m at (-427.8, -666.3), x -428..-428 z -667..-666, by box [-430.0,-673.5 2.5x21.5]; only its far-off shape stands there  (Far, Near)
+  1.5 m at (-365.3, -666.3), x -366..-365 z -667..-666, by box [-365.5,-674.0 16.0x22.0]; only its far-off shape stands there  (Far, Near)
+  1.5 m at (-349.8, -666.3), x -350..-350 z -667..-666, by box [-365.5,-674.0 16.0x22.0]; only its far-off shape stands there  (Far, Near)
+  1.0 m at (721.3, -680.3), x 721..722 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  1.0 m at (609.3, -680.3), x 609..610 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Surf planks)
+  1.0 m at (-290.8, -665.3), x -291..-291 z -666..-665, by box [-307.5,-668.0 17.0x16.0]; only its far-off shape stands there  (Far, Near, Lit)
+  1.0 m at (-307.3, -665.3), x -308..-307 z -666..-665, by box [-307.5,-668.0 17.0x16.0]; only its far-off shape stands there  (Far, Near)
+  1.0 m at (-232.3, -665.8), x -233..-232 z -667..-666, by box [-249.0,-674.0 17.0x22.0]; only its far-off shape stands there  (Far, Near)
+  1.0 m at (-248.8, -665.8), x -249..-249 z -667..-666, by box [-249.0,-674.0 17.0x22.0]; only its far-off shape stands there  (Far, Near)
+  1.0 m at (725.3, -680.3), x 725..726 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  1.0 m at (-388.3, -665.8), x -389..-388 z -667..-666, by box [-391.0,-677.3 2.5x25.3]; only its far-off shape stands there  (Lit, Near, Far)
+  1.0 m at (673.3, -680.3), x 673..674 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  1.0 m at (-404.3, -665.8), x -405..-404 z -667..-666, by box [-404.5,-674.0 13.5x22.0]; only its far-off shape stands there  (Near, Far)
+  1.0 m at (621.3, -680.3), x 621..622 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Surf planks)
+  1.0 m at (613.3, -680.3), x 613..614 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Surf planks)
+  1.0 m at (713.3, -680.3), x 713..714 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  1.0 m at (697.3, -680.3), x 697..698 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  1.0 m at (745.3, -680.3), x 745..746 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Chart 0.38, Surf concrete)
+  1.0 m at (717.3, -680.3), x 717..718 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  1.0 m at (669.3, -680.3), x 669..670 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  1.0 m at (617.3, -680.3), x 617..618 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Surf planks)
+  1.0 m at (689.3, -680.3), x 689..690 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  1.0 m at (665.3, -680.3), x 665..666 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  1.0 m at (-307.3, -661.8), x -308..-307 z -663..-662, by box [-307.5,-668.0 17.0x16.0]; only its far-off shape stands there  (Far, Near)
+  1.0 m at (1811.8, -659.3), x 1811..1812 z -660..-659, by box [1809.0,-659.5 3.0x49.5]  (Rock#8C7B64, Rock#A08E76, Shade)
+  1.0 m at (-290.8, -661.8), x -291..-291 z -663..-662, by box [-307.5,-668.0 17.0x16.0]; only its far-off shape stands there  (Far, Near, Lit)
+  1.0 m at (-248.8, -661.8), x -249..-249 z -663..-662, by box [-249.0,-674.0 17.0x22.0]; only its far-off shape stands there  (Far, Near)
+  1.0 m at (-232.3, -661.8), x -233..-232 z -663..-662, by box [-249.0,-674.0 17.0x22.0]; only its far-off shape stands there  (Far, Near)
+  1.0 m at (1253.8, -660.3), x 1253..1254 z -661..-660, by box [1251.0,-660.5 3.0x50.5]  (Rock#8C7B64, Shade, Rock#A08E76, Surf grass)
+  1.0 m at (749.3, -680.3), x 749..750 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Chart 0.38, Surf concrete)
+  1.0 m at (637.3, -680.3), x 637..638 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Surf planks)
+  1.0 m at (-404.3, -661.8), x -405..-404 z -663..-662, by box [-404.5,-674.0 13.5x22.0]; only its far-off shape stands there  (Near, Far)
+  1.0 m at (641.3, -680.3), x 641..642 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Surf planks)
+  1.0 m at (-310.3, -669.8), x -311..-310 z -671..-670, by box [-327.0,-672.5 17.0x20.5]  (Far, Near)
+  1.0 m at (-326.8, -669.8), x -327..-327 z -671..-670, by box [-327.0,-672.5 17.0x20.5]  (Far, Near)
+  1.0 m at (-388.3, -661.8), x -389..-388 z -663..-662, by box [-391.0,-677.3 2.5x25.3]; only its far-off shape stands there  (Lit, Near, Far)
+  1.0 m at (625.3, -680.3), x 625..626 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Surf planks)
+  1.0 m at (649.3, -680.3), x 649..650 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Surf planks)
+  1.0 m at (661.3, -680.3), x 661..662 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  1.0 m at (-213.3, -671.3), x -214..-213 z -672..-671, by box [-229.0,-674.0 16.0x22.0]  (Near, Surf concrete, Lit, Glow)
+  1.0 m at (-228.8, -671.3), x -229..-229 z -672..-671, by box [-229.0,-674.0 16.0x22.0]  (Near)
+  1.0 m at (-329.8, -671.3), x -330..-330 z -672..-671, by box [-344.0,-674.0 14.5x22.0]  (Near, Far)
+  1.0 m at (753.3, -680.3), x 753..754 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Chart 0.38, Surf concrete)
+  1.0 m at (-103.3, -676.3), x -104..-103 z -677..-676, by manor  (Manor rock point)
+  1.0 m at (701.3, -680.3), x 701..702 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  1.0 m at (-365.3, -671.3), x -366..-365 z -672..-671, by box [-365.5,-674.0 16.0x22.0]  (Near)
+  1.0 m at (-349.8, -671.3), x -350..-350 z -672..-671, by box [-365.5,-674.0 16.0x22.0]  (Near)
+  1.0 m at (-345.8, -671.3), x -346..-346 z -672..-671, by box [-346.0,-677.3 2.0x25.3]  (Near, Far)
+  0.5 m at (1448.8, 187.8), x 1449..1449 z 188..188, by box [1448.5,187.3 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Chart 0.15)
+  0.5 m at (1426.8, 187.8), x 1427..1427 z 188..188, by box [1426.5,187.3 0.6x0.6]  (Surf concrete, Chart 0.15, Chart glow, Chart 0.38)
+  0.5 m at (1050.8, 187.8), x 1051..1051 z 188..188, by box [1050.5,187.3 0.6x0.6]  (Surf concrete, Surf brushed, Lit, Surf cobble)
+  0.5 m at (914.3, 187.8), x 914..915 z 188..188, by box [913.9,187.3 0.6x0.6]  (Surf concrete, Shade, Surf slabs, Lit)
+  0.5 m at (1037.3, 187.8), x 1037..1038 z 188..188, by box [1037.2,187.3 0.6x0.6]  (Surf concrete, Lit, Surf brushed, Surf cobble)
+  0.5 m at (1019.8, 187.8), x 1020..1020 z 188..188, by box [1019.4,187.3 0.6x0.6]  (Surf concrete, Lit, Surf brushed, Surf ashlar)
+  0.5 m at (1015.3, 187.8), x 1015..1016 z 188..188, by box [1015.0,187.3 0.6x0.6]  (Surf concrete, Lit, Surf brushed, Surf ashlar)
+  0.5 m at (1001.8, 187.8), x 1002..1002 z 188..188, by box [1001.7,187.3 0.6x0.6]  (Surf concrete, Lit, Surf brushed, Surf ashlar)
+  0.5 m at (965.8, 187.8), x 966..966 z 188..188, by box [965.5,187.3 0.6x0.6]  (Surf concrete, Shade, Lit, Chart 0.38)
+  0.5 m at (951.3, 187.8), x 951..952 z 188..188, by box [951.2,187.3 0.6x0.6]  (Surf concrete, Shade, Lit, Chart 0.66)
+  0.5 m at (932.8, 187.8), x 933..933 z 188..188, by box [932.6,187.3 0.6x0.6]  (Surf concrete, Shade, Chart 0.38, Lit)
+  0.5 m at (1409.3, 187.8), x 1409..1410 z 188..188, by box [1408.9,187.3 0.6x0.6]  (Surf concrete, Chart 0.15, Chart 0.38, Surf brushed)
+  0.5 m at (947.3, 187.8), x 947..948 z 188..188, by box [946.8,187.3 0.6x0.6]  (Surf concrete, Shade, Chart 0.38, Lit)
+  0.5 m at (947.3, 192.3), x 947..948 z 192..193, by box [946.8,192.1 0.6x0.6]  (Surf concrete, Shade, Chart 0.38, Lit)
+  0.5 m at (1470.8, 187.8), x 1471..1471 z 188..188, by box [1470.5,187.3 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Chart 0.15)
+  0.5 m at (1523.8, 194.3), x 1524..1524 z 194..195, by box [1523.5,194.1 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Chart 0.15)
+  0.5 m at (1499.3, 194.3), x 1499..1500 z 194..195, by box [1499.0,194.1 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Chart 0.15)
+  0.5 m at (1513.8, 192.3), x 1514..1514 z 192..193, by box [1513.4,192.1 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Chart 0.15)
+  0.5 m at (1489.3, 192.3), x 1489..1490 z 192..193, by box [1488.9,192.1 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Chart 0.15)
+  0.5 m at (1453.3, 192.3), x 1453..1454 z 192..193, by box [1452.9,192.1 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Chart 0.15)
+  0.5 m at (1431.3, 192.3), x 1431..1432 z 192..193, by box [1430.9,192.1 0.6x0.6]  (Surf concrete, Chart 0.15, Chart glow, Chart 0.38)
+  0.5 m at (1426.8, 192.3), x 1427..1427 z 192..193, by box [1426.5,192.1 0.6x0.6]  (Surf concrete, Chart 0.15, Chart glow, Chart 0.38)
+  0.5 m at (1409.3, 192.3), x 1409..1410 z 192..193, by box [1408.9,192.1 0.6x0.6]  (Surf concrete, Chart 0.15, Chart 0.38, Surf brushed)
+  0.5 m at (-1289.8, 689.8), x -1290..-1290 z 690..690, by box [-1560.0,499.4 270.4x240.6]  (Mountains)
+  0.5 m at (1037.3, 192.3), x 1037..1038 z 192..193, by box [1037.2,192.1 0.6x0.6]  (Surf concrete, Lit, Surf brushed, Surf cobble)
+  0.5 m at (1019.8, 192.3), x 1020..1020 z 192..193, by box [1019.4,192.1 0.6x0.6]  (Surf concrete, Lit, Surf brushed, Surf ashlar)
+  0.5 m at (1001.8, 192.3), x 1002..1002 z 192..193, by box [1001.7,192.1 0.6x0.6]  (Surf concrete, Lit, Surf brushed, Surf ashlar)
+  0.5 m at (997.8, 192.3), x 998..998 z 192..193, by box [997.3,192.1 0.6x0.6]  (Surf concrete, Lit, Surf brushed, Surf ashlar)
+  0.5 m at (984.3, 192.3), x 984..985 z 192..193, by box [983.9,192.1 0.6x0.6]  (Surf concrete, Surf brushed, Lit, Surf ashlar)
+  0.5 m at (932.8, 192.3), x 933..933 z 192..193, by box [932.6,192.1 0.6x0.6]  (Surf concrete, Shade, Chart 0.38, Lit)
+  0.5 m at (914.3, 192.3), x 914..915 z 192..193, by box [913.9,192.1 0.6x0.6]  (Surf concrete, Shade, Lit, Chart 0.38)
+  0.5 m at (1533.8, 187.8), x 1534..1534 z 188..188, by box [1533.5,187.3 0.6x0.6]  (Surf concrete, Chart 0.38, Shade, Lit)
+  0.5 m at (1509.3, 187.8), x 1509..1510 z 188..188, by box [1509.0,187.3 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Chart 0.15)
+  0.5 m at (1033.3, 192.3), x 1033..1034 z 192..193, by box [1032.8,192.1 0.6x0.6]  (Surf concrete, Lit, Surf brushed, Surf ashlar)
+  0.5 m at (1523.8, 185.8), x 1524..1524 z 186..186, by box [1523.5,185.3 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Chart 0.15)
+  0.5 m at (1448.8, -97.3), x 1449..1449 z -98..-97, by box [1448.5,-97.7 0.6x0.6]  (Surf concrete, Chart 0.66, Chart 0.38, Lit)
+  0.5 m at (1418.3, 185.8), x 1418..1419 z 186..186, by box [1417.7,185.3 0.6x0.6]  (Surf concrete, Chart 0.15, Chart glow, Chart 0.38)
+  0.5 m at (1470.8, -180.3), x 1471..1471 z -181..-180, by box [1470.5,-180.4 0.6x0.6]  (Surf concrete, Shade, Chart 0.38, Lit)
+  0.5 m at (1453.3, -180.3), x 1453..1454 z -181..-180, by box [1452.9,-180.4 0.6x0.6]  (Surf concrete, Shade, Chart glow, Chart 0.38)
+  0.5 m at (1431.3, -180.3), x 1431..1432 z -181..-180, by box [1430.9,-180.4 0.6x0.6]  (Surf concrete, Shade, Chart glow, Chart 0.15)
+  0.5 m at (1409.3, -180.3), x 1409..1410 z -181..-180, by box [1408.9,-180.4 0.6x0.6]  (Surf concrete, Shade, Chart 0.15, Lit)
+  0.5 m at (1533.8, -184.8), x 1534..1534 z -185..-185, by box [1533.5,-185.2 0.6x0.6]  (Surf concrete, Chart 0.38, Shade, Lit)
+  0.5 m at (1513.8, -184.8), x 1514..1514 z -185..-185, by box [1513.4,-185.2 0.6x0.6]  (Surf concrete, Chart 0.38, Chart glow, Chart 0.66)
+  0.5 m at (1509.3, -184.8), x 1509..1510 z -185..-185, by box [1509.0,-185.2 0.6x0.6]  (Surf concrete, Chart 0.38, Chart glow, Chart 0.66)
+  0.5 m at (1470.8, -184.8), x 1471..1471 z -185..-185, by box [1470.5,-185.2 0.6x0.6]  (Surf concrete, Shade, Chart 0.38, Lit)
+  0.5 m at (1453.3, -184.8), x 1453..1454 z -185..-185, by box [1452.9,-185.2 0.6x0.6]  (Surf concrete, Shade, Chart glow, Chart 0.38)
+  0.5 m at (1448.8, -184.8), x 1449..1449 z -185..-185, by box [1448.5,-185.2 0.6x0.6]  (Surf concrete, Shade, Chart glow, Chart 0.38)
+  0.5 m at (1426.8, -184.8), x 1427..1427 z -185..-185, by box [1426.5,-185.2 0.6x0.6]  (Surf concrete, Shade, Chart glow, Chart 0.15)
+  0.5 m at (1499.3, -186.8), x 1499..1500 z -187..-187, by box [1499.0,-187.2 0.6x0.6]  (Surf concrete, Chart 0.38, Chart glow, Chart 0.66)
+  0.5 m at (1462.3, -186.8), x 1462..1463 z -187..-187, by box [1461.7,-187.2 0.6x0.6]  (Surf concrete, Shade, Chart glow, Chart 0.38)
+  0.5 m at (-442.8, -671.3), x -443..-443 z -672..-671, by box [-443.0,-673.5 11.0x21.5]  (Near)
+  0.5 m at (-427.8, -671.3), x -428..-428 z -672..-671, by box [-430.0,-673.5 2.5x21.5]  (Near)
+  0.5 m at (-106.3, -622.3), x -107..-106 z -623..-622, by box [-107.5,-627.0 1.0x65.5]  (palm0(Clone), bluff5(Clone))
+  0.5 m at (1805.8, -656.8), x 1806..1806 z -657..-657, by box [1803.0,-657.0 3.0x47.0]  (Surf grass, Rock#8C7B64, Rock#A08E76, Shade)
+  0.5 m at (-326.8, -665.3), x -327..-327 z -666..-665, by box [-327.0,-672.5 17.0x20.5]; only its far-off shape stands there  (Far, Near)
+  0.5 m at (-310.3, -665.3), x -311..-310 z -666..-665, by box [-327.0,-672.5 17.0x20.5]; only its far-off shape stands there  (Far, Near)
+  0.5 m at (-422.8, -664.8), x -423..-423 z -665..-665, by box [-423.0,-671.5 14.0x19.5]; only its far-off shape stands there  (Near, Far)
+  0.5 m at (-409.3, -664.8), x -410..-409 z -665..-665, by box [-423.0,-671.5 14.0x19.5]; only its far-off shape stands there  (Near, Far)
+  0.5 m at (-253.3, -664.8), x -254..-253 z -665..-665, by box [-259.0,-671.5 6.0x19.5]; only its far-off shape stands there  (Near, Far)
+  0.5 m at (-409.3, -669.3), x -410..-409 z -670..-669, by box [-423.0,-671.5 14.0x19.5]  (Near)
+  0.5 m at (1489.3, -180.3), x 1489..1490 z -181..-180, by box [1488.9,-180.4 0.6x0.6]  (Surf concrete, Chart 0.38, Shade, Chart 0.66)
+  0.5 m at (1257.3, -662.3), x 1257..1258 z -663..-662, by box [1254.0,-662.0 3.0x52.5]  (Rock#8C7B64, Shade, Rock#A08E76)
+  0.5 m at (-409.3, -661.8), x -410..-409 z -662..-662, by box [-423.0,-671.5 14.0x19.5]; only its far-off shape stands there  (Near, Far)
+  0.5 m at (-326.8, -661.8), x -327..-327 z -662..-662, by box [-327.0,-672.5 17.0x20.5]; only its far-off shape stands there  (Far, Near)
+  0.5 m at (-310.3, -661.8), x -311..-310 z -662..-662, by box [-327.0,-672.5 17.0x20.5]; only its far-off shape stands there  (Far, Near)
+  0.5 m at (-253.3, -661.8), x -254..-253 z -662..-662, by box [-259.0,-671.5 6.0x19.5]; only its far-off shape stands there  (Near, Far)
+  0.5 m at (-422.8, -669.3), x -423..-423 z -670..-669, by box [-423.0,-671.5 14.0x19.5]  (Near)
+  0.5 m at (1244.8, -657.3), x 1245..1245 z -658..-657, by box [1242.0,-657.5 3.0x47.5]  (Rock#8C7B64, Shade, Surf grass, Rock#A08E76)
+  0.5 m at (-422.8, -661.8), x -423..-423 z -662..-662, by box [-423.0,-671.5 14.0x19.5]; only its far-off shape stands there  (Near, Far)
+  0.5 m at (1513.8, -180.3), x 1514..1514 z -181..-180, by box [1513.4,-180.4 0.6x0.6]  (Surf concrete, Chart 0.38, Chart glow, Chart 0.66)
+  0.5 m at (1533.8, -180.3), x 1534..1534 z -181..-180, by box [1533.5,-180.4 0.6x0.6]  (Surf concrete, Surf slabs, Chart 0.38, Shade)
+  0.5 m at (1499.3, -178.3), x 1499..1500 z -179..-178, by box [1499.0,-178.4 0.6x0.6]  (Surf concrete, Chart 0.38, Chart glow, Chart 0.66)
+  0.5 m at (1523.8, -90.8), x 1524..1524 z -91..-91, by box [1523.5,-90.9 0.6x0.6]  (Surf concrete, Chart 0.38, Lit, Chart 0.66)
+  0.5 m at (1499.3, 90.8), x 1499..1500 z 91..91, by box [1499.0,90.6 0.6x0.6]  (Surf concrete, Chart glow, Shade, Lit)
+  0.5 m at (1523.8, 90.8), x 1524..1524 z 91..91, by box [1523.5,90.6 0.6x0.6]  (Surf concrete, Chart glow, Shade, Lit)
+  0.5 m at (1509.3, 92.8), x 1509..1510 z 93..93, by box [1509.0,92.6 0.6x0.6]  (Surf concrete, Chart glow, Shade, Lit)
+  0.5 m at (1513.8, 92.8), x 1514..1514 z 93..93, by box [1513.4,92.6 0.6x0.6]  (Surf concrete, Chart glow, Shade, Lit)
+  0.5 m at (1533.8, 92.8), x 1534..1534 z 93..93, by box [1533.5,92.6 0.6x0.6]  (Surf concrete, Shade, Chart 0.38, Chart 0.66)
+  0.5 m at (1499.3, -90.8), x 1499..1500 z -91..-91, by box [1499.0,-90.9 0.6x0.6]  (Surf concrete, Surf brushed, Chart 0.38, Lit)
+  0.5 m at (1489.3, 97.8), x 1489..1490 z 98..98, by box [1488.9,97.4 0.6x0.6]  (Surf concrete, Shade, Chart 0.38, Lit)
+  0.5 m at (1533.8, 97.8), x 1534..1534 z 98..98, by box [1533.5,97.4 0.6x0.6]  (Surf concrete, Surf slabs, Shade, Chart 0.38)
+  0.5 m at (1499.3, 99.8), x 1499..1500 z 100..100, by box [1499.0,99.4 0.6x0.6]  (Surf concrete, Chart glow, Shade, Lit)
+  0.5 m at (1523.8, 99.8), x 1524..1524 z 100..100, by box [1523.5,99.4 0.6x0.6]  (Surf concrete, Chart glow, Shade, Lit)
+  0.5 m at (-1324.8, 105.8), x -1325..-1325 z 106..106, by box [-1327.0,26.0 4.0x80.1]  (Lake water, Shore rocks, Mountains, Snow)
+  0.5 m at (-1389.8, 111.8), x -1390..-1390 z 112..112, by box [-1391.0,20.0 4.0x91.9]  (Mountains, Shore rocks, Snow)
+  0.5 m at (-1351.3, 114.3), x -1352..-1351 z 114..115, by box [-1355.0,17.7 4.0x96.5]  (Mountains, Shore rocks, Snow)
+  0.5 m at (1513.8, 97.8), x 1514..1514 z 98..98, by box [1513.4,97.4 0.6x0.6]  (Surf concrete, Chart glow, Shade, Lit)
+  0.5 m at (1499.3, 185.8), x 1499..1500 z 186..186, by box [1499.0,185.3 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Chart 0.15)
+  0.5 m at (1513.8, -92.8), x 1514..1514 z -93..-93, by box [1513.4,-92.9 0.6x0.6]  (Surf concrete, Surf brushed, Chart 0.38, Lit)
+  0.5 m at (1453.3, -92.8), x 1453..1454 z -93..-93, by box [1452.9,-92.9 0.6x0.6]  (Surf concrete, Chart 0.66, Chart 0.38, Lit)
+  0.5 m at (1523.8, -178.3), x 1524..1524 z -179..-178, by box [1523.5,-178.4 0.6x0.6]  (Surf concrete, Chart 0.38, Chart glow, Chart 0.66)
+  0.5 m at (741.3, -680.3), x 741..742 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Chart 0.66, Chart 0.38)
+  0.5 m at (1418.3, -99.3), x 1418..1419 z -100..-99, by box [1417.7,-99.7 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Lit)
+  0.5 m at (1499.3, -99.3), x 1499..1500 z -100..-99, by box [1499.0,-99.7 0.6x0.6]  (Surf concrete, Surf brushed, Chart 0.38, Lit)
+  0.5 m at (1523.8, -99.3), x 1524..1524 z -100..-99, by box [1523.5,-99.7 0.6x0.6]  (Surf concrete, Chart 0.38, Lit, Chart 0.66)
+  0.5 m at (1409.3, -97.3), x 1409..1410 z -98..-97, by box [1408.9,-97.7 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Lit)
+  0.5 m at (1489.3, -92.8), x 1489..1490 z -93..-93, by box [1488.9,-92.9 0.6x0.6]  (Surf concrete, Surf brushed, Chart 0.38, Lit)
+  0.5 m at (1426.8, -97.3), x 1427..1427 z -98..-97, by box [1426.5,-97.7 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Lit)
+  0.5 m at (1470.8, -97.3), x 1471..1471 z -98..-97, by box [1470.5,-97.7 0.6x0.6]  (Surf concrete, Chart 0.38, Lit, Chart 0.66)
+  0.5 m at (1509.3, -97.3), x 1509..1510 z -98..-97, by box [1509.0,-97.7 0.6x0.6]  (Surf concrete, Surf brushed, Chart 0.38, Lit)
+  0.5 m at (1533.8, -97.3), x 1534..1534 z -98..-97, by box [1533.5,-97.7 0.6x0.6]  (Surf concrete, Chart 0.38, Lit, Shade)
+  0.5 m at (1409.3, -92.8), x 1409..1410 z -93..-93, by box [1408.9,-92.9 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Lit)
+  0.5 m at (1426.8, -92.8), x 1427..1427 z -93..-93, by box [1426.5,-92.9 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Lit)
+  0.5 m at (1431.3, -92.8), x 1431..1432 z -93..-93, by box [1430.9,-92.9 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Lit)
+  0.5 m at (-253.3, -669.3), x -254..-253 z -670..-669, by box [-259.0,-671.5 6.0x19.5]  (Near)
+  0.5 m at (1523.8, -186.8), x 1524..1524 z -187..-187, by box [1523.5,-187.2 0.6x0.6]  (Surf concrete, Chart 0.38, Chart glow, Chart 0.66)
   ground you can't get to although nothing stands on it: 3 pieces over 300 m2
     9363 m2, x -756..-651 z -478..-363, one spot (-754, -477)
     3462 m2, x 540..583 z 968..1063, one spot (540, 968)
     702 m2, x 1362..1398 z 587..606, one spot (1362, 587)
-FAIL  home, by car: 592 spots, about 5771 m, where nothing you can see stops you
-  407.5 m at (109.3, -693.8), x -95..313 z -694..-694, by box [-99.0,-764.0 688.0x70.5]  (Ocean, Surf foam, Beach slope, Manor rock point)
-  272.0 m at (463.3, -693.8), x 327..589 z -704..-694, by box [-99.0,-764.0 688.0x70.5]  (Ocean, Surf foam, Beach slope)
-  265.0 m at (-340.8, -693.8), x -472..-209 z -694..-691, by box [-2000.0,-1594.0 1802.0x900.5]  (Ocean, Beach slope, Surf foam, headland(Clone))
-  203.0 m at (-194.8, 485.8), x -224..-166 z 438..486, by box [-224.0,485.6 58.0x0.5]; something switched off stands there  (Surf concrete, Legends window, Lit, Glow)
-  116.5 m at (-180.8, 373.8), x -186..-160 z 352..376, by box [-186.0,352.0 26.0x0.5]; something switched off stands there  (Surf concrete, Surf brushed, Surf timber, Shade)
-  111.5 m at (176.8, -285.8), x 177..178 z -316..-256, by deck side  (Surf concrete, Hill road, Hill lines, Hill)
-  111.5 m at (162.8, -285.8), x 163..164 z -316..-256, by deck side  (Surf concrete, Hill road, Guardrail, Hill lines)
-  84.0 m at (1678.8, -680.3), x 1637..1721 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Rock#A08E76, Shade, Rock#8E7E68)
-  84.0 m at (-62.8, -381.8), x -105..-21 z -382..-382, by deck side  (Surf concrete, Hill, Rail posts, Hill road)
-  84.0 m at (-62.8, -398.3), x -105..-21 z -399..-398, by deck side  (Surf concrete, Hill, Rail posts, Hill road)
-  82.5 m at (993.8, -680.3), x 953..1035 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Rock#A08E76, Shade, Rock#8E7E68)
-  78.5 m at (1443.3, -680.3), x 1404..1483 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Rock#A08E76, Shade, Rock#8E7E68)
-  77.0 m at (300.3, 803.8), x 262..339 z 804..804, by box [-140.0,803.3 680.0x456.7]  (Surf concrete, Lit, Surf asphalt, Surf grass)
-  71.5 m at (1521.8, -680.3), x 1486..1558 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#8E7E68, Rock#A08E76)
-  68.0 m at (964.8, -537.3), x 957..1003 z -549..-537, by box [971.0,-553.5 18.0x5.0]  (Surf concrete, Rock#8C7B64, Surf grass, Shade)
-  68.0 m at (980.3, -571.3), x 957..1003 z -583..-571, by box [971.0,-571.5 18.0x5.0]  (Surf concrete, Surf grass, Rock#8C7B64, Shade)
-  68.0 m at (1134.8, -537.3), x 1127..1173 z -549..-537, by box [1141.0,-553.5 18.0x5.0]  (Surf concrete, Rock#A08E76, Shade, Surf grass)
-  67.0 m at (1150.3, -571.3), x 1128..1173 z -583..-571, by box [1141.0,-571.5 18.0x5.0]  (Surf concrete, Rock#A08E76, Shade, Surf grass)
-  64.5 m at (-1006.3, -308.8), x -1007..-987 z -332..-291, by box [-994.6,-332.1 19.1x1.5]  (Mountains, Snow on the pines, Surf concrete, Pines)
-  62.5 m at (1597.8, -680.3), x 1567..1629 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Rock#A08E76, Shade, Rock#8E7E68)
-  51.0 m at (234.8, -398.3), x 209..260 z -399..-398, by deck side  (Surf concrete, Guardrail, Rail posts, Hill road)
-  51.0 m at (234.8, -381.8), x 209..260 z -382..-382, by deck side  (Surf concrete, Rail posts, Guardrail, Hill road)
-  51.0 m at (1828.3, -680.3), x 1803..1854 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Rock#A08E76, Shade, Rock#8E7E68)
+FAIL  home, by car: 266 spots, about 1574 m, where nothing you can see stops you
+  147.5 m at (1163.3, -705.3), x 1090..1237 z -706..-705, by box [881.5,-764.0 1016.5x59.0]  (Ocean, Rock#8E7E68, Chart 0.38, Rock#A08E76)
+  129.5 m at (936.3, -705.3), x 881..1001 z -706..-695, by box [881.5,-764.0 1016.5x59.0]  (Ocean, Surf foam, Chart 0.38, Rock#A08E76)
+  111.0 m at (1586.8, -705.3), x 1531..1642 z -706..-705, by box [881.5,-764.0 1016.5x59.0]  (Ocean, Rock#A08E76, Rock#8E7E68, Shade)
+  81.5 m at (1785.3, -705.3), x 1745..1826 z -706..-705, by box [881.5,-764.0 1016.5x59.0]  (Ocean, Chart 0.38, Rock#A08E76, Beach slope)
+  76.0 m at (1044.3, -705.3), x 1006..1082 z -706..-705, by box [881.5,-764.0 1016.5x59.0]  (Ocean, Chart 0.38, Shade, Rock#A08E76)
+  68.0 m at (1322.3, -705.3), x 1288..1356 z -706..-705, by box [881.5,-764.0 1016.5x59.0]  (Ocean, Rock#8E7E68, Chart 0.38, Shade)
+  66.5 m at (1682.8, -705.3), x 1650..1716 z -706..-705, by box [881.5,-764.0 1016.5x59.0]  (Ocean, Rock#A08E76, Shade, Chart 0.38)
+  66.5 m at (1424.3, -705.3), x 1391..1458 z -706..-705, by box [881.5,-764.0 1016.5x59.0]  (Ocean, Rock#A08E76, Shade, Chart 0.38)
+  66.0 m at (1865.3, -705.3), x 1832..1898 z -706..-705, by box [881.5,-764.0 1016.5x59.0]  (Ocean, Rock#A08E76, Shade, Chart 0.38)
+  61.5 m at (1494.3, -705.3), x 1464..1525 z -706..-705, by box [881.5,-764.0 1016.5x59.0]  (Ocean, Rock#A08E76, Shade, Chart 0.38)
+  53.5 m at (-1005.3, -312.3), x -1006..-992 z -333..-294, by box [-996.0,-294.5 22.0x1.0]  (Mountains, Surf concrete, Pines, Snow on the pines)
   49.0 m at (-62.8, -400.8), x -88..-39 z -401..-401, by deck side  (Surf concrete, Hill)
-  45.5 m at (-1052.3, 1091.8), x -1063..-1052 z 1079..1111, by box [-1056.0,1090.7 4.0x18.7]  (Pine trunks, Pine Lake water, Mountains, Pine Lake shore ice)
-  45.0 m at (1318.8, -680.3), x 1296..1341 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#A08E76, Rock#8E7E68)
-  40.0 m at (1744.3, -680.3), x 1724..1764 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#8E7E68, Rock#A08E76)
-  40.0 m at (-309.8, 1214.8), x -324..-296 z 1211..1215, by box [-324.0,1211.0 28.0x4.0]  (Surf concrete, Lit)
-  38.5 m at (1114.3, -680.3), x 1095..1134 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#A08E76, Rock#8E7E68)
-  37.0 m at (-333.8, -628.8), x -353..-316 z -629..-629, by box [-454.0,-629.0 348.0x80.0]  (bluff1(Clone), bluff2(Clone))
-  34.5 m at (-245.3, -549.3), x -263..-228 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, bluff3(Clone))
-  33.0 m at (1881.8, -680.3), x 1865..1898 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#8E7E68, Rock#A08E76)
-  32.5 m at (-313.8, -549.3), x -330..-298 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, bluff2(Clone))
-  30.0 m at (-444.8, -628.8), x -454..-430 z -629..-623, by box [-454.0,-629.0 348.0x80.0]  (palm2(Clone), bluff0(Clone), Chart 0.15, Chart 0.38)
-  28.0 m at (637.8, 277.8), x 625..639 z 264..278, by box [601.0,232.0 38.0x46.0]  (Surf concrete, Chart 0.15, Shade, Chart 0.38)
-  28.0 m at (601.3, 277.8), x 601..615 z 264..278, by box [601.0,232.0 38.0x46.0]  (Surf concrete, Chart 0.15, Shade, Light mast)
-  27.5 m at (601.3, 238.8), x 601..615 z 232..247, by box [601.0,232.0 38.0x46.0]  (Surf concrete, Shade, Surf ashlar, Chart 0.15)
-  27.0 m at (638.8, 233.3), x 626..639 z 232..247, by box [601.0,232.0 38.0x46.0]  (Surf concrete, Shade, Surf ashlar, Chart 0.15)
-  26.5 m at (1782.8, -680.3), x 1770..1796 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Rock#8E7E68, Rock#A08E76, Shade)
-  26.0 m at (1245.3, -680.3), x 1232..1258 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#A08E76)
-  25.5 m at (1278.8, -680.3), x 1266..1292 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#A08E76)
-  25.5 m at (1152.3, -680.3), x 1140..1165 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#A08E76, Rock#8E7E68)
-  25.5 m at (-507.3, -52.3), x -508..-507 z -62..-47, by deck side  (Surf concrete, Mountains)
-  25.0 m at (894.3, -680.3), x 882..907 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Rock#A08E76, Rock#8E7E68, Shade)
-  24.5 m at (1358.3, -680.3), x 1346..1371 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Rock#8E7E68, Shade, Rock#A08E76)
-  24.0 m at (-276.3, -628.8), x -289..-265 z -629..-629, by box [-454.0,-629.0 348.0x80.0]  (bluff3(Clone), bluff2(Clone))
-  23.5 m at (-389.3, -628.8), x -401..-378 z -629..-629, by box [-454.0,-629.0 348.0x80.0]  (bluff0(Clone), Chart 0.15, Chart 0.38, bluff1(Clone))
-  23.5 m at (1664.8, 712.8), x 1655..1665 z 711..721, by box [1655.0,711.0 10.0x10.0]  (Surf concrete, Glass, FlapL, FlapR)
-  23.0 m at (-415.8, -677.3), x -423..-409 z -678..-673, by box [-423.2,-677.3 14.4x25.3]  (Near)
-  22.5 m at (-169.8, -549.3), x -181..-159 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, bluff4(Clone), bluff5(Clone))
-  22.0 m at (-390.3, -549.3), x -402..-380 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, Chart 0.66, Chart 0.38, Chart 0.15)
-  22.0 m at (-229.8, -628.8), x -241..-219 z -629..-629, by box [-454.0,-629.0 348.0x80.0]  (bluff3(Clone), bluff4(Clone))
-  22.0 m at (992.3, -661.8), x 981..1003 z -662..-662, by box [985.0,-662.0 8.0x50.0]  (Shade, Rock#8C7B64, Rock#A08E76)
-  22.0 m at (1386.8, -680.3), x 1376..1398 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Rock#8E7E68, Shade, Rock#A08E76)
-  21.5 m at (1180.3, -680.3), x 1170..1191 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#A08E76, Rock#8E7E68)
-  21.0 m at (-159.3, -628.8), x -170..-149 z -629..-629, by box [-454.0,-629.0 348.0x80.0]  (bluff4(Clone), bluff5(Clone))
-  21.0 m at (-113.3, -549.3), x -123..-106 z -554..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, bluff5(Clone), Chart 0.38, Chart 0.66)
-  21.0 m at (-258.8, -677.3), x -267..-253 z -678..-673, by box [-267.2,-677.3 14.4x25.3]  (Lit, Surf concrete, Near)
+  24.0 m at (1270.8, -705.3), x 1259..1283 z -706..-705, by box [881.5,-764.0 1016.5x59.0]  (Ocean, Rock#8E7E68, Chart 0.38, Shade)
+  23.0 m at (1373.3, -705.3), x 1362..1385 z -706..-705, by box [881.5,-764.0 1016.5x59.0]  (Ocean, Rock#A08E76, Chart 0.38, Rock#8E7E68)
   20.0 m at (-103.3, -652.3), x -105..-103 z -659..-648, by manor  (Manor rock point)
-  19.0 m at (-835.8, -341.3), x -842..-828 z -345..-336, by box [-832.9,-344.1 21.8x1.5]  (Mountains, Surf concrete, Pine trunks)
-  18.5 m at (-419.3, -549.3), x -429..-410 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, Chart 0.66, Chart 0.38, Chart 0.15)
-  18.5 m at (-140.8, -549.3), x -150..-132 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, bluff5(Clone))
-  18.0 m at (-279.8, -549.3), x -289..-271 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, bluff3(Clone), bluff2(Clone))
-  18.0 m at (-349.3, -549.3), x -359..-341 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, palm0(Clone), bluff1(Clone))
-  17.5 m at (-315.3, -677.3), x -324..-310 z -678..-674, by box [-327.0,-677.3 17.0x25.3]  (Near)
-  17.5 m at (-299.3, -502.8), x -307..-292 z -503..-501, by box [-306.6,-502.9 14.4x25.3]  (Surf concrete, Near)
-  17.5 m at (-399.8, -507.3), x -407..-393 z -509..-507, by box [-407.0,-532.4 14.4x25.3]  (Surf concrete, Near, Chart 0.66, Chart 0.38)
-  17.0 m at (-490.8, -654.8), x -491..-488 z -664..-649, by box [-491.0,-694.0 20.0x45.0]  (Mountains, headland(Clone))
-  17.0 m at (1073.3, -680.3), x 1065..1082 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#A08E76, Rock#8E7E68)
-  17.0 m at (-190.8, -507.3), x -198..-184 z -509..-507, by box [-198.2,-532.4 14.4x25.3]  (Surf concrete, Near)
-  17.0 m at (1381.3, -653.8), x 1373..1390 z -655..-654, by box [1373.0,-654.0 8.0x42.0]  (Shade, Rock#A08E76, Surf grass, Rock#8C7B64)
-  17.0 m at (-196.3, -655.3), x -198..-195 z -663..-648, by manor  (Surf concrete, Manor rock point, Near)
-  17.0 m at (-445.3, -549.3), x -454..-437 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, Chart 0.66, Chart 0.38, Chart 0.15)
-  16.0 m at (-457.3, -677.3), x -464..-450 z -678..-676, by box [-464.1,-677.3 18.2x25.3]  (Near)
-  16.0 m at (1757.8, -653.8), x 1750..1766 z -655..-654, by box [1750.0,-654.0 8.0x42.0]  (Rock#A08E76, Surf grass, Shade, Rock#8C7B64)
-  15.5 m at (1177.8, -661.8), x 1171..1186 z -663..-662, by box [1171.0,-662.0 8.0x50.0]  (Surf grass, Shade, Rock#A08E76, Rock#8C7B64)
-  15.5 m at (-335.3, -677.3), x -343..-330 z -678..-675, by box [-346.6,-677.3 17.2x25.3]  (Near)
-  15.0 m at (-363.8, -507.3), x -371..-357 z -509..-507, by box [-373.5,-532.4 17.0x25.3]  (Surf concrete, Near)
-  15.0 m at (-436.3, -502.8), x -444..-430 z -503..-502, by box [-447.1,-502.9 17.0x25.3]  (Surf concrete, Chart 0.66, Chart 0.38, Near)
-  15.0 m at (-399.3, -677.3), x -405..-392 z -678..-675, by box [-404.9,-677.3 16.8x25.3]  (Near)
-  14.5 m at (-223.8, -677.3), x -229..-217 z -678..-675, by box [-229.0,-677.3 16.0x25.3]  (Lit, Surf concrete, Near, Glow)
-  14.5 m at (-303.3, -677.3), x -308..-301 z -678..-669, by box [-307.5,-677.3 17.0x25.3]  (Near)
-  14.5 m at (-290.8, -676.3), x -297..-291 z -678..-669, by box [-307.5,-677.3 17.0x25.3]  (Lit, Surf concrete, Near)
-  14.5 m at (-354.8, -677.3), x -362..-350 z -678..-675, by box [-365.5,-677.3 16.0x25.3]  (Near)
-  14.0 m at (-207.3, -628.8), x -215..-201 z -629..-629, by box [-454.0,-629.0 348.0x80.0]  (bluff4(Clone))
-  14.0 m at (1787.3, -653.8), x 1782..1794 z -656..-654, by box [1782.0,-654.0 8.0x42.0]  (Rock#A08E76, Surf grass, Shade, Rock#8C7B64)
-  13.5 m at (-471.3, -672.8), x -472..-471 z -680..-666, by box [-491.0,-694.0 20.0x45.0]  (headland(Clone))
-  13.5 m at (1398.8, -655.8), x 1392..1406 z -656..-656, by box [1394.0,-656.0 8.0x44.0]  (Rock#8C7B64, Surf grass, Rock#A08E76, Shade)
-  13.0 m at (-182.3, 450.8), x -183..-180 z 448..453, by box [-182.3,448.0 2.1x4.9]  (Surf concrete, Lit, Glow)
-  13.0 m at (-439.3, -677.3), x -444..-433 z -678..-675, by box [-443.5,-677.3 16.0x25.3]  (Near)
-  13.0 m at (-182.3, 469.3), x -183..-180 z 467..472, by box [-182.3,466.8 2.1x4.9]  (Surf concrete, Lit, Glow)
-  13.0 m at (-182.3, 478.8), x -183..-180 z 476..481, by box [-182.3,476.2 2.1x4.9]  (Surf concrete, Lit, Glow)
-  13.0 m at (970.8, -659.8), x 964..977 z -660..-660, by box [964.0,-660.0 8.0x48.0]  (Shade, Rock#8C7B64, Rock#A08E76, Surf grass)
-  13.0 m at (-335.8, -502.8), x -343..-330 z -503..-503, by box [-342.6,-502.9 16.8x25.3]  (Surf concrete, Near)
-  12.0 m at (-172.8, 478.8), x -173..-171 z 476..481, by box [-173.1,476.2 2.1x4.9]  (Surf concrete, Glow, Lit)
-  12.0 m at (-172.8, 450.8), x -173..-171 z 448..453, by box [-173.1,448.0 2.1x4.9]  (Surf concrete, Glow, Lit)
-  12.0 m at (-815.8, -344.8), x -822..-810 z -346..-342, by box [-828.4,-345.6 12.7x1.5]  (Mountains, Surf concrete, Pine trunks)
-  12.0 m at (-180.3, 459.8), x -183..-180 z 458..462, by box [-182.3,457.4 2.1x4.9]  (Surf concrete, Lit, Glow)
-  12.0 m at (-209.8, 450.8), x -210..-208 z 448..453, by box [-209.9,448.0 2.1x4.9]  (Surf concrete, Glow, Lit)
-  12.0 m at (-200.3, 450.8), x -201..-199 z 448..453, by box [-200.7,448.0 2.1x4.9]  (Surf concrete, Indicator, Lit)
-  12.0 m at (1105.3, -657.8), x 1100..1111 z -660..-658, by box [1102.0,-658.0 8.0x44.0]  (Rock#8C7B64, Shade, Rock#A08E76, Surf grass)
-  12.0 m at (-191.3, 450.8), x -192..-190 z 448..453, by box [-191.5,448.0 2.1x4.9]  (Surf concrete, Lit, Glow)
-  12.0 m at (-209.8, 469.3), x -210..-208 z 467..472, by box [-209.9,466.8 2.1x4.9]  (Surf concrete, Glow, Lit)
-  12.0 m at (-172.8, 469.3), x -173..-171 z 467..472, by box [-173.1,466.8 2.1x4.9]  (Surf concrete, Glow, Lit)
-  12.0 m at (-191.3, 478.8), x -192..-190 z 476..481, by box [-191.5,476.2 2.1x4.9]  (Surf concrete, Lit, Glow)
-  12.0 m at (-218.8, 450.8), x -219..-217 z 448..453, by box [-219.1,448.0 2.1x4.9]  (Surf concrete, Lit, Glow)
-  12.0 m at (-191.3, 469.3), x -192..-190 z 467..472, by box [-191.5,466.8 2.1x4.9]  (Surf concrete, Lit, Glow)
-  12.0 m at (-200.3, 469.3), x -201..-199 z 467..472, by box [-200.7,466.8 2.1x4.9]  (Surf concrete, Indicator, Lit)
-  12.0 m at (-200.3, 478.8), x -201..-199 z 476..481, by box [-200.7,476.2 2.1x4.9]  (Surf concrete, Indicator, Lit)
-  12.0 m at (892.3, -648.3), x 892..893 z -655..-643, by box [892.0,-660.0 8.0x46.0]  (Surf grass, Rock#A08E76, Shade, Rock#8C7B64)
-  12.0 m at (-209.8, 478.8), x -210..-208 z 476..481, by box [-209.9,476.2 2.1x4.9]  (Surf concrete, Glow, Lit)
-  12.0 m at (-218.8, 478.8), x -219..-217 z 476..481, by box [-219.1,476.2 2.1x4.9]  (Surf concrete, Lit, Glow)
-  12.0 m at (-218.8, 469.3), x -219..-217 z 467..472, by box [-219.1,466.8 2.1x4.9]  (Surf concrete, Lit, Glow)
-  11.5 m at (1624.3, -661.8), x 1620..1629 z -665..-662, by box [1620.0,-662.0 8.0x50.0]  (Rock#A08E76, Shade, Rock#8C7B64)
-  11.5 m at (590.3, -682.8), x 590..594 z -689..-680, by box [590.0,-1594.0 12.5x914.0]  (Surf concrete, Shade, Surf ashlar, Surf slabs)
-  11.0 m at (-110.8, -628.8), x -117..-106 z -629..-628, by box [-454.0,-629.0 348.0x80.0]  (palm0(Clone), bluff5(Clone))
-  11.0 m at (-171.3, 459.8), x -173..-171 z 458..462, by box [-173.1,457.4 2.1x4.9]  (Surf concrete, Glow, Lit)
-  11.0 m at (-217.3, 459.8), x -219..-217 z 458..462, by box [-219.1,457.4 2.1x4.9]  (Surf concrete, Lit, Glow)
-  11.0 m at (-208.3, 459.8), x -210..-208 z 458..462, by box [-209.9,457.4 2.1x4.9]  (Surf concrete, Glow, Lit)
-  11.0 m at (-198.8, 459.8), x -201..-199 z 458..462, by box [-200.7,457.4 2.1x4.9]  (Surf concrete, Indicator, Lit)
-  11.0 m at (-189.8, 459.8), x -192..-190 z 458..462, by box [-191.5,457.4 2.1x4.9]  (Surf concrete, Lit, Glow)
-  11.0 m at (-1497.8, -135.3), x -1503..-1498 z -136..-130, by box [-1517.0,-136.0 19.6x28.0]  (Mountains, Pines, Snow, Rock)
-  11.0 m at (1461.8, -663.8), x 1456..1467 z -665..-664, by box [1458.0,-664.0 8.0x52.0]  (Rock#8C7B64, Rock#A08E76, Shade)
-  10.5 m at (1842.3, -663.8), x 1837..1848 z -664..-664, by box [1835.0,-664.0 8.0x52.0]  (Rock#8C7B64, Shade, Rock#A08E76)
-  10.0 m at (193.8, 562.3), x 194..194 z 557..567, by deck side  (Surf concrete, Surf asphalt, Lit, Surf ashlar)
-  10.0 m at (-507.8, -2.3), x -508..-507 z -5..2, by deck side  (Surf concrete, Mountains)
-  10.0 m at (-371.8, -549.3), x -377..-367 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, Chart 0.66, Chart 0.38, bluff1(Clone))
-  10.0 m at (1305.8, -437.8), x 1301..1310 z -438..-437, by box [1290.0,-438.0 20.0x9.5]  (Surf concrete, Lit, Shade)
-  10.0 m at (240.3, 628.8), x 235..245 z 629..629, by deck side  (Surf concrete, Lit, Surf slabs, Surf asphalt)
-  10.0 m at (1583.3, -651.8), x 1580..1588 z -654..-652, by box [1580.0,-652.0 8.0x40.0]  (Rock#A08E76, Surf grass, Shade, Rock#8C7B64)
-  10.0 m at (196.8, 773.3), x 197..198 z 768..778, by deck side  (Surf concrete, Surf asphalt, Surf slabs, Surf grass)
-  10.0 m at (440.3, 648.8), x 435..445 z 649..649, by deck side  (Surf concrete, Lit, Surf slabs, Surf asphalt)
-  9.5 m at (1830.8, -661.8), x 1827..1836 z -663..-662, by box [1827.0,-662.0 8.0x50.0]  (Rock#8C7B64, Shade, Rock#A08E76)
-  9.5 m at (1291.8, -655.8), x 1288..1297 z -657..-656, by box [1288.0,-656.0 8.0x44.0]  (Shade, Rock#8C7B64, Surf grass, Rock#A08E76)
-  9.5 m at (1855.3, -661.8), x 1851..1860 z -663..-662, by box [1851.0,-662.0 8.0x50.0]  (Rock#8C7B64, Shade, Rock#A08E76)
-  9.5 m at (763.8, 1278.3), x 764..764 z 1274..1283, by box [754.5,499.4 9.6x785.1]  (Surf concrete, Surf paving, Surf ashlar, Surf asphalt)
-  9.5 m at (776.3, 1278.3), x 776..777 z 1274..1283, by box [775.9,499.4 310.1x785.1]  (Surf concrete, Surf paving, Surf ashlar, Surf asphalt)
-  9.5 m at (938.8, -680.3), x 934..944 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Rock#A08E76, Rock#8E7E68, Shade)
-  9.0 m at (-205.3, -549.3), x -210..-201 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, bluff4(Clone))
-  9.0 m at (-233.8, -677.3), x -239..-232 z -678..-675, by box [-249.7,-677.3 18.4x25.3]  (Near)
-  9.0 m at (-246.8, -677.3), x -250..-243 z -678..-675, by box [-249.7,-677.3 18.4x25.3]  (Near)
-  9.0 m at (320.3, -693.8), x 316..325 z -694..-694, by box [-99.0,-764.0 688.0x70.5]  (Ocean, Surf foam, Chart 0.66, Pier beam)
-  9.0 m at (1043.8, -680.3), x 1039..1048 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#8E7E68, Rock#A08E76)
-  8.5 m at (-514.8, 54.3), x -516..-515 z 51..57, by deck side  (Surf concrete, Mountains)
-  8.0 m at (1133.8, -425.3), x 1134..1134 z -430..-422, by deck side  (Surf concrete, Surf asphalt, Lit)
-  8.0 m at (-95.8, -328.3), x -96..-96 z -333..-325, by deck side  (Surf concrete)
-  8.0 m at (-155.8, -216.8), x -160..-152 z -217..-217, by deck side  (Surf concrete, Lit, Surf asphalt)
-  8.0 m at (1133.8, -414.3), x 1134..1134 z -419..-411, by deck side  (Surf concrete, Lit, Surf asphalt)
-  8.0 m at (1752.3, -145.8), x 1752..1753 z -150..-142, by deck side  (Surf concrete, Lit, Surf asphalt)
-  8.0 m at (1767.3, 374.8), x 1767..1768 z 371..379, by deck side  (Surf concrete, Lit, Surf asphalt)
-  8.0 m at (-194.8, 445.3), x -197..-193 z 445..446, by box [-196.8,444.9 3.6x1.0]; something switched off stands there  (Surf concrete, Surf planks, Lit)
-  8.0 m at (-95.8, -339.3), x -96..-96 z -344..-336, by deck side  (Surf concrete, Lit, Surf asphalt)
-  8.0 m at (-78.3, 445.8), x -79..-78 z 442..450, by deck side  (Surf concrete, Lit, Surf asphalt)
-  8.0 m at (1767.3, 385.8), x 1767..1768 z 382..390, by deck side  (Surf concrete, Lit, Surf asphalt)
-  8.0 m at (1748.8, -133.8), x 1749..1749 z -138..-130, by deck side  (Surf concrete, Surf asphalt, Lit)
-  8.0 m at (-801.3, -300.3), x -804..-799 z -304..-298, by box [-843.0,-300.8 42.0x1.5]  (Surf concrete, Mountains, Pines, Pine trunks)
-  8.0 m at (-1434.8, 58.8), x -1435..-1434 z 55..63, by box [-1435.0,55.1 4.0x21.7]  (Shore rocks, Mountains, Snow)
-  8.0 m at (-78.3, 434.8), x -79..-78 z 431..439, by deck side  (Surf concrete, Lit, Surf asphalt)
-  8.0 m at (-155.8, -32.8), x -160..-152 z -33..-33, by deck side  (Surf concrete, Surf asphalt, Lit)
-  7.5 m at (-1299.3, 49.3), x -1301..-1299 z 47..53, by box [-1303.0,46.7 4.0x38.5]  (Shore rocks, Mountains, Snow)
-  7.5 m at (1610.3, -659.8), x 1607..1613 z -663..-660, by box [1604.0,-660.0 8.0x48.0]  (Rock#A08E76, Shade, Rock#8C7B64, Surf grass)
-  7.0 m at (-177.8, -628.8), x -182..-175 z -629..-629, by box [-454.0,-629.0 348.0x80.0]  (bluff4(Clone))
-  7.0 m at (1252.3, -659.8), x 1250..1257 z -661..-660, by box [1248.0,-660.0 8.0x48.0]  (Shade, Rock#8C7B64, Rock#A08E76, Surf grass)
-  7.0 m at (-1295.3, 67.8), x -1296..-1295 z 64..71, by box [-1299.0,55.1 4.0x21.7]  (Mountains, Snow)
-  7.0 m at (-181.8, 358.8), x -184..-182 z 358..360, by box [-184.0,358.0 2.7x1.9]  (Surf concrete, Surf brushed, Surf timber, Lit)
-  7.0 m at (-181.8, 370.3), x -184..-182 z 370..372, by box [-184.0,369.7 2.7x1.9]  (Surf concrete, Surf brushed, Surf timber, Lit)
-  7.0 m at (-164.8, 366.3), x -167..-165 z 365..368, by box [-166.6,365.3 1.9x2.3]; something switched off stands there  (Surf concrete, Surf brushed, Surf timber, Lit)
-  7.0 m at (1675.8, -657.8), x 1673..1679 z -659..-658, by box [1673.0,-658.0 8.0x46.0]  (Shade, Rock#8C7B64, Rock#A08E76, Surf grass)
-  7.0 m at (-440.3, -507.3), x -444..-437 z -508..-507, by box [-443.8,-532.4 18.4x25.3]  (Surf concrete, Chart 0.66, Chart 0.38, Near)
-  7.0 m at (-181.8, 366.3), x -184..-182 z 366..368, by box [-184.0,365.8 2.7x1.9]  (Surf concrete, Surf brushed, Surf timber, Lit)
-  7.0 m at (290.3, -313.3), x 287..294 z -316..-312, by deck side  (Surf concrete, Lit, Surf asphalt)
-  7.0 m at (280.3, -318.8), x 277..284 z -321..-317, by deck side  (Surf concrete, Lit, Surf asphalt)
-  7.0 m at (-428.8, -507.3), x -433..-426 z -508..-507, by box [-443.8,-532.4 18.4x25.3]  (Surf concrete, Chart 0.66, Chart 0.38, Near)
-  7.0 m at (-363.3, -502.8), x -367..-360 z -503..-503, by box [-378.2,-502.9 18.4x25.3]  (Surf concrete, Near)
-  7.0 m at (-269.8, -502.8), x -273..-267 z -503..-502, by box [-273.1,-502.9 17.0x25.3]  (Surf concrete, Near)
-  7.0 m at (-200.3, -502.8), x -204..-197 z -503..-503, by box [-204.2,-502.9 18.4x25.3]  (Surf concrete, Near)
-  7.0 m at (-374.3, -502.8), x -378..-371 z -503..-503, by box [-378.2,-502.9 18.4x25.3]  (Surf concrete, Chart 0.66, Chart 0.38, Near)
-  7.0 m at (-219.8, -507.3), x -224..-217 z -508..-507, by box [-235.0,-532.4 18.4x25.3]  (Surf concrete, Near)
-  7.0 m at (-258.8, -502.8), x -263..-256 z -503..-502, by box [-273.1,-502.9 17.0x25.3]  (Surf concrete, Near)
-  7.0 m at (-231.3, -507.3), x -235..-228 z -508..-507, by box [-235.0,-532.4 18.4x25.3]  (Surf concrete, Near)
-  7.0 m at (925.3, -659.8), x 923..929 z -662..-660, by box [924.0,-660.0 8.0x48.0]  (Rock#A08E76, Shade, Rock#8C7B64)
-  7.0 m at (-189.3, -502.8), x -193..-186 z -503..-503, by box [-204.2,-502.9 18.4x25.3]  (Surf concrete, Near)
-  7.0 m at (1224.3, -680.3), x 1221..1228 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#A08E76)
-  6.5 m at (-51.3, 204.3), x -54..-51 z 204..207, by box [-55.0,203.5 4.0x3.0]; something switched off stands there  (Surf concrete, Potting bench, Frame, Mid)
-  6.5 m at (1668.3, -659.8), x 1665..1672 z -660..-660, by box [1665.0,-660.0 8.0x48.0]  (Shade, Rock#8C7B64, Rock#A08E76, Surf grass)
-  6.5 m at (1699.3, -659.8), x 1695..1700 z -660..-658, by box [1697.0,-660.0 8.0x48.0]  (Shade, Rock#8C7B64, Rock#A08E76, Surf grass)
-  6.5 m at (1593.8, -653.8), x 1590..1597 z -655..-654, by box [1588.0,-654.0 8.0x44.0]  (Rock#A08E76, Surf grass, Shade, Rock#8C7B64)
-  6.5 m at (-189.3, -549.3), x -193..-186 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, bluff4(Clone))
-  6.0 m at (-182.8, 363.3), x -184..-182 z 362..364, by box [-184.0,361.9 2.7x1.9]  (Surf concrete, Surf brushed, Surf timber, Lit)
-  6.0 m at (-1516.8, -113.8), x -1517..-1517 z -117..-111, by box [-1517.0,-136.0 19.6x28.0]  (Mountains, Pines, Snow on the pines)
-  6.0 m at (-169.3, 441.3), x -171..-168 z 440..442, by box [-170.7,440.2 2.6x1.2]; something switched off stands there  (Surf concrete, Lit)
-  6.0 m at (348.3, 605.8), x 344..350 z 606..607, by deck side  (Surf concrete, Lit, Surf slabs, Surf asphalt)
-  6.0 m at (1247.8, -655.8), x 1245..1249 z -659..-656, by box [1240.0,-656.0 8.0x44.0]  (Shade, Rock#8C7B64, Surf grass, Rock#A08E76)
-  6.0 m at (-220.8, 441.3), x -222..-220 z 440..442, by box [-221.9,440.2 2.6x1.2]; something switched off stands there  (Surf concrete, Lit)
-  5.5 m at (-120.3, 186.3), x -123..-118 z 184..189, by deck side  (Surf concrete, Lit, Surf asphalt)
-  5.5 m at (1461.8, -269.8), x 1461..1465 z -273..-270, by box [1410.9,-270.2 58.2x28.9]  (Surf concrete, Tower hall, Surf slabs, Shade)
-  5.5 m at (1876.8, -657.8), x 1875..1880 z -659..-658, by box [1875.0,-658.0 8.0x46.0]  (Surf grass, Rock#8C7B64, Shade, Rock#A08E76)
-  5.5 m at (547.3, -131.3), x 546..550 z -132..-130, by box [545.5,-131.5 29.0x12.2]  (Surf concrete, Surf slabs, Surf ashlar, Chart 0.38)
-  5.5 m at (1813.3, -657.8), x 1811..1815 z -661..-658, by box [1806.0,-658.0 8.0x46.0]  (Rock#A08E76, Shade, Rock#8C7B64, Surf grass)
-  5.5 m at (1417.8, -269.8), x 1416..1419 z -273..-270, by box [1410.9,-270.2 58.2x28.9]  (Surf concrete, Tower hall, Surf slabs, Shade)
-  5.5 m at (1463.3, -241.8), x 1461..1465 z -242..-239, by box [1410.9,-270.2 58.2x28.9]  (Surf concrete, Tower hall, Shade, Chart 0.38)
-  5.5 m at (1418.3, -241.8), x 1416..1419 z -242..-239, by box [1410.9,-270.2 58.2x28.9]  (Surf concrete, Tower hall, Shade, Chart 0.38)
-  5.5 m at (-128.3, 178.3), x -131..-126 z 176..181, by deck side  (Surf concrete, Lit, Surf asphalt)
-  5.5 m at (1055.3, -680.3), x 1053..1058 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#A08E76, Rock#8E7E68)
-  5.0 m at (1107.3, 1324.3), x 1107..1108 z 1322..1327, by deck side  (Surf concrete, Lit, Surf asphalt)
-  5.0 m at (573.8, -131.3), x 571..575 z -132..-130, by box [545.5,-131.5 29.0x12.2]  (Surf concrete, Surf slabs, Surf ashlar, Chart 0.38)
-  5.0 m at (1431.3, -583.8), x 1431..1432 z -587..-582, by deck side  (Surf concrete, Surf asphalt, Lit, Shade)
-  5.0 m at (878.8, 1324.3), x 879..879 z 1322..1327, by deck side  (Surf concrete, Lit, Surf asphalt)
-  5.0 m at (-1303.3, 41.3), x -1306..-1303 z 41..44, by box [-1307.0,41.2 4.0x49.5]  (Shore rocks, Lake water, Mountains, Snow)
-  5.0 m at (916.8, -112.8), x 914..919 z -114..-113, by deck side  (Surf concrete, Lit, Surf asphalt)
-  5.0 m at (892.8, 1356.3), x 893..893 z 1354..1359, by deck side  (Lit, Surf concrete, Surf asphalt)
-  5.0 m at (-475.8, 904.8), x -479..-474 z 905..905, by deck side  (Surf concrete, Lit, Surf asphalt)
-  5.0 m at (1866.8, 884.8), x 1864..1869 z 885..885, by deck side  (Lit, Surf asphalt, Surf concrete)
-  5.0 m at (178.8, -455.8), x 179..179 z -459..-454, by deck side  (Surf concrete, Lit, Surf asphalt)
-  5.0 m at (1866.8, 701.3), x 1864..1869 z 701..702, by deck side  (Lit, Surf asphalt, Surf concrete)
-  5.0 m at (407.3, -455.8), x 407..408 z -459..-454, by deck side  (Surf concrete, Surf asphalt, Lit)
-  5.0 m at (-475.8, 713.8), x -479..-474 z 714..714, by deck side  (Surf concrete, Surf asphalt, Lit)
-  5.0 m at (1212.8, -583.8), x 1213..1213 z -587..-582, by deck side  (Surf concrete, Lit, Shade, Surf asphalt)
-  5.0 m at (421.3, -423.8), x 421..422 z -427..-422, by deck side  (Surf concrete, Lit, Surf asphalt)
-  5.0 m at (192.8, -423.8), x 193..193 z -427..-422, by deck side  (Surf concrete, Lit, Surf asphalt)
-  5.0 m at (1121.3, 1356.3), x 1121..1122 z 1354..1359, by deck side  (Surf asphalt, Surf concrete, Lit)
-  5.0 m at (-490.8, -690.3), x -491..-491 z -693..-688, by box [-491.0,-694.0 20.0x45.0]  (Ocean, Mountains, headland(Clone))
-  5.0 m at (1273.8, -659.8), x 1272..1276 z -661..-660, by box [1272.0,-660.0 8.0x48.0]  (Shade, Rock#8C7B64, Rock#A08E76, Surf grass)
-  5.0 m at (683.3, -680.3), x 681..686 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Chart 0.38, Surf concrete, Surf planks, Shade)
-  5.0 m at (631.3, -680.3), x 629..634 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Chart 0.38, Surf concrete, Surf planks, Shade)
-  5.0 m at (1441.8, -659.8), x 1439..1443 z -662..-660, by box [1434.0,-660.0 8.0x46.0]  (Rock#8C7B64, Surf grass, Rock#A08E76, Shade)
-  5.0 m at (1200.3, -680.3), x 1198..1203 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#A08E76, Rock#8E7E68)
-  5.0 m at (735.3, -680.3), x 733..738 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Chart 0.38, Surf concrete, Surf planks, Shade)
-  5.0 m at (655.3, -680.3), x 653..658 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Chart 0.38, Surf concrete, Surf planks, Shade)
-  4.5 m at (-1311.3, 33.8), x -1314..-1311 z 34..36, by box [-1315.0,33.5 4.0x64.9]  (Shore rocks, Lake water, Mountains, Snow)
-  4.5 m at (1358.3, -655.8), x 1357..1361 z -657..-656, by box [1357.0,-656.0 8.0x44.0]  (Shade, Rock#A08E76, Rock#8C7B64)
-  4.5 m at (1655.3, 720.3), x 1655..1657 z 718..721, by box [1655.0,711.0 10.0x10.0]  (Surf concrete, Surf grass, Body, Lamps)
-  4.5 m at (1262.8, -663.8), x 1261..1265 z -664..-664, by box [1256.0,-664.0 8.0x52.0]  (Shade, Rock#8C7B64, Rock#A08E76)
-  4.5 m at (1145.3, -663.8), x 1144..1148 z -665..-664, by box [1139.0,-664.0 8.0x52.0]  (Shade, Rock#A08E76, Rock#8C7B64)
-  4.5 m at (-335.3, -50.8), x -336..-335 z -53..-49, by deck side  (Surf concrete, Surf asphalt, Lit)
-  4.5 m at (941.3, -661.8), x 940..944 z -663..-662, by box [940.0,-662.0 8.0x50.0]  (Rock#A08E76, Shade, Rock#8C7B64)
-  4.0 m at (1009.8, -657.8), x 1009..1012 z -660..-658, by box [1009.0,-658.0 8.0x46.0]  (Shade, Rock#8C7B64, Surf grass, Rock#A08E76)
-  4.0 m at (-172.8, 356.3), x -175..-171 z 356..357, by box [-175.2,355.9 4.4x0.7]; something switched off stands there  (Surf concrete, Chart 0.38, Surf timber, Chart glow)
-  4.0 m at (1291.8, -437.8), x 1290..1294 z -438..-437, by box [1290.0,-438.0 20.0x9.5]  (Surf concrete, Lit, Shade)
+  18.5 m at (1729.3, -705.3), x 1720..1739 z -706..-705, by box [881.5,-764.0 1016.5x59.0]  (Ocean, Rock#A08E76, Chart 0.38, Beach slope)
+  17.0 m at (-196.3, -655.3), x -198..-195 z -663..-648, by manor  (Surf concrete, Near, Manor rock point)
+  14.0 m at (1248.3, -705.3), x 1241..1255 z -706..-705, by box [881.5,-764.0 1016.5x59.0]  (Ocean, Rock#8E7E68, Chart 0.38, Shade)
+  11.5 m at (590.3, -682.8), x 590..594 z -689..-680, by box [590.0,-1594.0 12.5x914.0]  (Shade, Surf ashlar, Surf concrete, Surf planks)
+  9.5 m at (776.3, 1278.3), x 776..777 z 1274..1283, by box [775.9,499.4 310.1x785.1]  (Surf concrete, Surf paving, Surf asphalt, Surf ashlar)
+  9.5 m at (763.8, 1278.3), x 764..764 z 1274..1283, by box [754.5,499.4 9.6x785.1]  (Surf concrete, Surf paving, Surf asphalt, Surf ashlar)
+  9.5 m at (196.8, 772.8), x 197..198 z 768..778, by deck side  (Surf concrete, Surf asphalt, Surf slabs, Surf grass)
+  9.0 m at (440.3, 648.8), x 436..445 z 649..649, by deck side  (Surf concrete, Lit, Surf asphalt, Surf slabs)
+  9.0 m at (240.3, 628.8), x 236..245 z 629..629, by deck side  (Surf concrete, Lit, Surf asphalt, Surf slabs)
+  9.0 m at (193.8, 562.3), x 194..194 z 558..567, by deck side  (Surf concrete, Surf ashlar, Surf asphalt, Lit)
+  8.5 m at (-210.3, -705.3), x -215..-206 z -706..-705, by box [-489.0,-764.0 290.0x59.0]  (Ocean, Surf foam, Chart 0.38, Beach slope)
+  7.5 m at (-95.8, -339.8), x -96..-96 z -344..-336, by deck side  (Surf concrete, Lit, Surf asphalt)
+  7.5 m at (1133.8, -425.8), x 1134..1134 z -430..-422, by deck side  (Surf concrete, Lit, Surf asphalt)
+  7.5 m at (-95.8, -328.3), x -96..-96 z -332..-325, by deck side  (Surf concrete)
+  7.5 m at (-800.3, -302.3), x -803..-797 z -305..-299, by box [-846.0,-303.1 46.5x1.0]  (Surf concrete, Pines, Mountains, Pine trunks)
+  7.5 m at (-78.3, 434.3), x -79..-78 z 431..438, by deck side  (Surf concrete, Lit, Surf asphalt)
+  7.5 m at (-78.3, 445.8), x -79..-78 z 442..450, by deck side  (Surf concrete, Lit, Surf asphalt)
+  7.5 m at (1133.8, -414.3), x 1134..1134 z -418..-411, by deck side  (Surf concrete, Surf asphalt, Lit)
+  7.0 m at (-155.8, -216.8), x -160..-153 z -217..-217, by deck side  (Surf concrete, Lit, Surf asphalt)
+  7.0 m at (-155.8, -32.8), x -160..-153 z -33..-33, by deck side  (Surf concrete, Lit, Surf asphalt)
+  7.0 m at (1752.3, -145.8), x 1752..1753 z -150..-143, by deck side  (Surf concrete, Lit, Surf asphalt)
+  7.0 m at (1748.8, -133.8), x 1749..1749 z -138..-131, by deck side  (Surf concrete, Surf asphalt, Lit)
+  6.5 m at (-1507.3, -132.3), x -1511..-1504 z -133..-132, by box [-1515.0,-133.5 14.0x1.0]  (Rock, Pines, Mountains, Snow on the pines)
+  6.0 m at (321.8, -705.3), x 319..325 z -706..-705, by box [-99.0,-764.0 688.0x59.0]  (Ocean, Surf foam, Chart 0.38, Pier beam)
+  6.0 m at (1767.3, 375.3), x 1767..1768 z 372..378, by deck side  (Surf concrete, Surf asphalt, Lit)
+  6.0 m at (290.3, -313.3), x 287..293 z -315..-312, by deck side  (Surf concrete, Lit, Surf asphalt)
+  5.5 m at (280.3, -318.8), x 278..283 z -320..-317, by deck side  (Surf concrete, Lit, Surf asphalt)
+  5.5 m at (-840.3, -295.3), x -843..-838 z -298..-294, by box [-840.5,-296.1 34.4x1.0]  (Surf concrete, Pines, Mountains, Pine trunks)
+  5.0 m at (347.8, 605.8), x 345..350 z 606..607, by deck side  (Surf concrete, Lit, Surf asphalt, Surf slabs)
+  5.0 m at (735.3, -680.3), x 733..738 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  5.0 m at (655.3, -680.3), x 653..658 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  5.0 m at (683.3, -680.3), x 681..686 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  5.0 m at (631.3, -680.3), x 629..634 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Surf planks)
+  4.5 m at (-128.3, 178.3), x -131..-126 z 176..181, by deck side  (Surf concrete, Lit, Surf asphalt)
+  4.5 m at (-120.3, 186.3), x -123..-118 z 184..189, by deck side  (Surf concrete, Lit, Surf asphalt)
+  4.5 m at (1866.3, 701.3), x 1864..1869 z 701..702, by deck side  (Lit, Surf concrete, Surf asphalt)
+  4.5 m at (1866.3, 884.8), x 1864..1869 z 885..885, by deck side  (Surf concrete, Lit, Surf asphalt)
+  4.0 m at (-335.3, -50.8), x -336..-335 z -53..-49, by deck side  (Surf concrete, Lit, Surf asphalt)
+  4.0 m at (1212.8, -583.8), x 1213..1213 z -586..-582, by deck side  (Surf concrete, Lit, Shade, Surf asphalt)
+  4.0 m at (1431.3, -583.8), x 1431..1432 z -586..-582, by deck side  (Surf concrete, Shade, Surf grass, Surf asphalt)
+  4.0 m at (178.8, -455.8), x 179..179 z -458..-454, by deck side  (Surf concrete, Surf asphalt)
+  4.0 m at (407.3, -455.8), x 407..408 z -458..-454, by deck side  (Surf concrete, Lit, Surf asphalt)
   4.0 m at (1267.8, -435.8), x 1267..1269 z -437..-436, by box [1265.5,-436.4 5.0x0.8]  (Surf concrete, Lit)
-  4.0 m at (-200.3, 435.8), x -202..-200 z 435..437, by box [-201.3,434.9 1.4x1.4]; something switched off stands there  (Surf concrete, Legends topiary, Lit)
-  4.0 m at (-1301.3, 85.3), x -1303..-1299 z 85..86, by box [-1303.0,46.7 4.0x38.5]  (Shore rocks, Mountains, Snow)
-  4.0 m at (-188.8, 435.8), x -190..-189 z 435..437, by box [-190.1,434.9 1.4x1.4]; something switched off stands there  (Surf concrete, Lit, Legends topiary)
-  4.0 m at (-471.3, -658.8), x -472..-471 z -661..-657, by box [-491.0,-694.0 20.0x45.0]  (headland(Clone))
-  4.0 m at (-1434.8, 73.3), x -1435..-1435 z 71..75, by box [-1435.0,55.1 4.0x21.7]  (Shore rocks, Mountains, Snow)
-  4.0 m at (365.3, 565.3), x 364..368 z 564..567, by deck side  (Surf concrete, Lit, Surf asphalt)
-  4.0 m at (-427.8, -676.3), x -429..-428 z -678..-675, by box [-443.5,-677.3 16.0x25.3]  (Near)
-  4.0 m at (-1319.8, 28.3), x -1322..-1319 z 28..30, by box [-1323.0,28.1 4.0x75.8]  (Shore rocks, Mountains, Lake water, Snow)
-  4.0 m at (1743.3, -655.8), x 1742..1745 z -657..-656, by box [1742.0,-656.0 8.0x44.0]  (Rock#A08E76, Surf grass, Shade, Rock#8C7B64)
-  4.0 m at (-122.8, -628.8), x -125..-121 z -629..-629, by box [-454.0,-629.0 348.0x80.0]  (bluff5(Clone))
-  4.0 m at (-1511.8, -108.3), x -1514..-1510 z -109..-108, by box [-1517.0,-136.0 19.6x28.0]  (Mountains, Pines, Rock, Snow on the pines)
-  4.0 m at (-141.3, -628.8), x -144..-140 z -629..-629, by box [-454.0,-629.0 348.0x80.0]  (bluff5(Clone))
-  3.5 m at (1210.3, -680.3), x 1209..1212 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Shade, Rock#A08E76, Rock#8E7E68)
-  3.5 m at (-197.8, -664.8), x -198..-198 z -667..-663, by manor  (Lit, Surf concrete, Manor rock point)
-  3.5 m at (-1516.8, -134.8), x -1517..-1516 z -136..-133, by box [-1517.0,-136.0 19.6x28.0]  (Mountains, Pines, Snow on the pines)
-  3.5 m at (1434.8, -659.8), x 1434..1437 z -661..-660, by box [1434.0,-660.0 8.0x46.0]  (Rock#8C7B64, Surf grass, Rock#A08E76, Shade)
-  3.5 m at (1419.8, -234.3), x 1419..1422 z -235..-234, by box [1418.4,-277.7 43.2x43.9]  (Surf concrete, Tower hall, Shade, Chart 0.38)
-  3.5 m at (1460.3, -277.3), x 1459..1462 z -278..-277, by box [1418.4,-277.7 43.2x43.9]  (Surf concrete, Tower hall, Surf slabs, Shade)
+  4.0 m at (1107.3, 1324.3), x 1107..1108 z 1322..1326, by deck side  (Surf concrete, Lit, Surf asphalt)
+  4.0 m at (892.8, 1356.3), x 893..893 z 1354..1358, by deck side  (Surf concrete, Lit, Surf asphalt)
+  4.0 m at (421.3, -423.8), x 421..422 z -426..-422, by deck side  (Surf concrete, Surf asphalt)
+  4.0 m at (916.8, -112.8), x 915..919 z -114..-113, by deck side  (Surf concrete, Lit, Surf asphalt)
+  4.0 m at (878.8, 1324.3), x 879..879 z 1322..1326, by deck side  (Surf concrete, Surf asphalt)
+  4.0 m at (-475.8, 904.8), x -478..-474 z 905..905, by deck side  (Surf concrete, Surf asphalt, Lit)
+  4.0 m at (-1433.3, 74.3), x -1434..-1433 z 73..75, by box [-1433.5,73.0 1.0x2.0]  (Mountains, Shore rocks, Snow)
+  4.0 m at (192.8, -423.8), x 193..193 z -426..-422, by deck side  (Surf concrete, Lit, Surf asphalt)
+  4.0 m at (-475.8, 713.8), x -478..-474 z 714..714, by deck side  (Surf concrete, Lit, Surf asphalt)
+  4.0 m at (1121.3, 1356.3), x 1121..1122 z 1354..1358, by deck side  (Surf concrete, Surf asphalt)
   3.5 m at (-244.8, -47.3), x -246..-244 z -49..-46, by deck side  (Surf concrete, Lit, Surf asphalt)
-  3.5 m at (1776.8, -655.8), x 1775..1779 z -656..-656, by box [1774.0,-656.0 8.0x44.0]  (Rock#A08E76, Surf grass, Shade, Rock#8C7B64)
-  3.5 m at (956.3, -570.3), x 956..957 z -572..-569, by box [956.0,-583.2 2.4x16.0]  (Surf concrete, Surf grass, Rock#8C7B64, Shade)
-  3.5 m at (249.3, -528.3), x 248..251 z -529..-528, by box [223.6,-528.4 26.8x8.0]  (Surf concrete, Surf slabs, Shade, Chart 0.66)
-  3.5 m at (-1308.3, 37.3), x -1310..-1307 z 37..38, by box [-1311.0,37.0 4.0x58.0]  (Shore rocks, Lake water, Mountains, Snow)
-  3.0 m at (1418.8, -276.8), x 1419..1421 z -278..-277, by box [1418.4,-277.7 43.2x43.9]  (Surf concrete, Tower hall, Surf slabs, Shade)
-  3.0 m at (1119.8, -661.8), x 1118..1121 z -662..-662, by box [1118.0,-662.0 8.0x48.0]  (Rock#8C7B64, Shade, Rock#A08E76)
-  3.0 m at (-1377.8, 114.3), x -1379..-1377 z 114..115, by box [-1379.0,17.7 4.0x96.5]  (Shore rocks, Mountains, Snow)
-  3.0 m at (-1397.8, 109.3), x -1399..-1397 z 109..110, by box [-1399.0,22.5 4.0x86.9]  (Shore rocks, Lake water, Mountains, Snow)
-  3.0 m at (-490.8, -674.3), x -491..-491 z -676..-673, by box [-491.0,-694.0 20.0x45.0]  (Mountains, headland(Clone))
-  3.0 m at (1155.8, -663.8), x 1155..1157 z -665..-664, by box [1155.0,-664.0 8.0x52.0]  (Shade, Rock#A08E76, Rock#8C7B64)
-  3.0 m at (-1331.8, 22.8), x -1334..-1331 z 23..24, by box [-1335.0,22.5 4.0x86.9]  (Shore rocks, Mountains, Lake water, Snow)
-  3.0 m at (269.8, -520.8), x 270..271 z -523..-521, by box [269.6,-528.4 26.8x8.0]  (Surf concrete, Surf slabs, Shade, Chart 0.66)
-  3.0 m at (-153.8, -549.3), x -156..-153 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, bluff5(Clone))
-  3.0 m at (602.3, -686.8), x 602..603 z -689..-686, by box [590.0,-1594.0 12.5x914.0]  (Chart 0.38, Surf planks, Surf timber, Shade)
-  3.0 m at (-1207.8, 1108.8), x -1208..-1207 z 1107..1110, by box [-1208.0,1090.7 4.0x18.7]  (Pine Lake shore ice, Pines, Pine trunks, Surf gravel)
-  3.0 m at (-1207.8, 1091.8), x -1208..-1207 z 1091..1093, by box [-1208.0,1090.7 4.0x18.7]  (Pine Lake shore ice, Pines, Pine trunks, Surf gravel)
-  3.0 m at (1892.3, -655.8), x 1891..1894 z -657..-656, by box [1891.0,-656.0 8.0x42.0]  (Surf grass, Rock#8C7B64, Shade, Rock#A08E76)
-  3.0 m at (1727.8, -657.8), x 1726..1729 z -658..-658, by box [1721.0,-658.0 8.0x46.0]  (Shade, Rock#8C7B64, Rock#A08E76, Surf grass)
-  3.0 m at (-432.3, -549.3), x -434..-431 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, Chart 0.66, Chart 0.38, Chart 0.15)
-  3.0 m at (-127.3, -549.3), x -129..-126 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, palm2(Clone), bluff5(Clone))
-  3.0 m at (-335.8, -549.3), x -338..-335 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, bluff2(Clone))
-  3.0 m at (-293.3, -549.3), x -295..-292 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, bluff2(Clone))
-  3.0 m at (-266.3, -549.3), x -268..-265 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, bluff3(Clone))
-  3.0 m at (918.8, -680.3), x 917..920 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]  (Rock#A08E76, Rock#8E7E68, Shade)
-  3.0 m at (-362.8, -549.3), x -365..-362 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, bluff1(Clone))
-  3.0 m at (1461.3, -234.3), x 1459..1462 z -235..-234, by box [1418.4,-277.7 43.2x43.9]  (Surf concrete, Tower hall, Shade, Chart 0.38)
-  3.0 m at (-196.8, -549.3), x -199..-196 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, bluff4(Clone))
-  3.0 m at (1503.8, -659.8), x 1503..1505 z -661..-660, by box [1503.0,-660.0 8.0x46.0]  (Surf grass, Shade, Rock#8C7B64, Rock#A08E76)
-  2.5 m at (-1339.8, 20.3), x -1341..-1339 z 20..21, by box [-1343.0,20.0 4.0x91.9]  (Shore rocks, Snow, Mountains)
-  2.5 m at (1818.8, -661.8), x 1817..1820 z -663..-662, by box [1814.0,-662.0 8.0x50.0]  (Rock#8C7B64, Rock#A08E76, Shade)
-  2.5 m at (-518.3, 25.3), x -519..-518 z 25..27, by deck side  (Lit, Surf concrete, Mountains, Surf asphalt)
-  2.5 m at (-214.3, -549.3), x -216..-213 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, bluff4(Clone))
-  2.5 m at (-223.8, -549.3), x -225..-223 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, bluff3(Clone))
-  2.5 m at (-405.8, -549.3), x -407..-405 z -550..-549, by box [-454.0,-629.0 348.0x80.0]  (Surf concrete, Chart 0.66, Chart 0.38, Chart 0.15)
-  2.5 m at (-1295.3, 75.3), x -1296..-1295 z 74..77, by box [-1299.0,55.1 4.0x21.7]  (Mountains, Snow)
-  2.5 m at (-490.8, -683.3), x -491..-491 z -685..-682, by box [-491.0,-694.0 20.0x45.0]  (Mountains, headland(Clone))
-  2.5 m at (601.8, -680.3), x 601..603 z -681..-680, by box [590.0,-1594.0 12.5x914.0]  (Chart 0.38, Surf concrete, Surf planks, Shade)
-  2.5 m at (-1311.3, 97.3), x -1312..-1311 z 96..99, by box [-1315.0,33.5 4.0x64.9]  (Shore rocks, Lake water, Mountains, Snow)
-  2.5 m at (1773.8, -653.8), x 1772..1775 z -655..-654, by box [1766.0,-654.0 8.0x42.0]  (Rock#A08E76, Surf grass, Shade, Rock#8C7B64)
-  2.5 m at (-1328.3, 107.8), x -1329..-1327 z 107..108, by box [-1331.0,24.1 4.0x83.8]  (Shore rocks, Lake water, Mountains, Snow)
-  2.5 m at (-185.8, -628.8), x -187..-185 z -629..-629, by box [-454.0,-629.0 348.0x80.0]  (bluff4(Clone))
-  2.5 m at (-471.3, -685.8), x -472..-471 z -687..-685, by box [-491.0,-694.0 20.0x45.0]
-  2.5 m at (295.8, -520.8), x 295..297 z -522..-521, by box [269.6,-528.4 26.8x8.0]
-  2.5 m at (714.3, -669.3), x 714..715 z -670..-668, by box [709.6,-670.2 4.8x6.4]
-  2.5 m at (915.8, -659.8), x 914..917 z -661..-660, by box [908.0,-660.0 8.0x48.0]
-  2.0 m at (-6.8, 7.3), x -8..-6 z 7..8, by box [-13.0,0.5 7.0x7.0]
-  2.0 m at (605.8, -687.3), x 606..606 z -689..-687, by box [605.5,-1594.0 1594.5x914.0]
-  2.0 m at (80.3, -177.8), x 79..81 z -178..-178, by box [70.9,-177.8 10.3x9.4]
-  2.0 m at (21.8, 7.3), x 21..23 z 7..8, by box [21.0,0.5 7.0x7.0]
-  2.0 m at (-12.3, 7.3), x -13..-12 z 7..8, by box [-13.0,0.5 7.0x7.0]
-  2.0 m at (-1258.8, 599.8), x -1259..-1258 z 599..600, by box [-1258.8,599.1 0.7x0.7]
-  2.0 m at (-1381.8, 18.8), x -1383..-1381 z 19..19, by box [-1383.0,18.3 4.0x95.4]
-  2.0 m at (-1281.8, 599.8), x -1282..-1281 z 599..600, by box [-1281.8,599.1 0.7x0.7]
-  2.0 m at (1738.8, 280.3), x 1738..1740 z 280..281, by box [1728.4,280.0 11.3x10.0]
-  2.0 m at (-509.3, 94.3), x -510..-509 z 93..95, by deck side
-  2.0 m at (705.8, -680.3), x 705..707 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  2.0 m at (1716.3, 280.3), x 1715..1717 z 280..281, by box [1714.9,280.0 11.3x10.0]
-  2.0 m at (1689.3, 280.3), x 1688..1690 z 280..281, by box [1687.9,280.0 11.3x10.0]
-  2.0 m at (-1401.3, 107.8), x -1403..-1401 z 108..108, by box [-1403.0,24.1 4.0x83.8]
-  2.0 m at (1684.8, 280.3), x 1684..1686 z 280..281, by box [1674.4,280.0 11.3x10.0]
-  2.0 m at (1635.8, 280.3), x 1635..1637 z 280..281, by box [1625.4,280.0 11.3x10.0]
-  2.0 m at (1608.8, 280.3), x 1608..1610 z 280..281, by box [1598.4,280.0 11.3x10.0]
-  2.0 m at (27.3, 7.3), x 27..28 z 7..8, by box [21.0,0.5 7.0x7.0]
-  2.0 m at (1613.3, 280.3), x 1612..1614 z 280..281, by box [1611.9,280.0 11.3x10.0]
-  2.0 m at (-415.8, -628.8), x -417..-415 z -629..-629, by box [-454.0,-629.0 348.0x80.0]
-  2.0 m at (1805.3, -655.8), x 1805..1807 z -657..-656, by box [1798.0,-656.0 8.0x44.0]
-  2.0 m at (-247.8, -628.8), x -249..-247 z -629..-629, by box [-454.0,-629.0 348.0x80.0]
-  2.0 m at (1690.3, -657.8), x 1689..1691 z -658..-658, by box [1689.0,-658.0 8.0x46.0]
-  2.0 m at (224.8, -528.3), x 224..225 z -529..-528, by box [223.6,-528.4 26.8x8.0]
-  1.5 m at (1652.3, -663.8), x 1652..1653 z -665..-664, by box [1649.0,-664.0 8.0x52.0]
-  1.5 m at (-213.3, -662.3), x -214..-213 z -663..-662, by box [-229.0,-677.3 16.0x25.3]; only its far-off shape stands there
-  1.5 m at (-349.8, -666.3), x -350..-350 z -667..-666, by box [-365.5,-677.3 16.0x25.3]; only its far-off shape stands there
-  1.5 m at (-1394.8, 110.8), x -1395..-1394 z 110..111, by box [-1395.0,21.2 4.0x89.7]
-  1.5 m at (-346.3, -666.3), x -347..-346 z -667..-666, by box [-346.6,-677.3 17.2x25.3]; only its far-off shape stands there
-  1.5 m at (47.3, -225.3), x 47..48 z -226..-225, by box [45.9,-225.3 12.3x11.0]
-  1.5 m at (956.8, -659.8), x 956..958 z -660..-660, by box [956.0,-660.0 8.0x48.0]
-  1.5 m at (-213.3, -666.3), x -214..-213 z -667..-666, by box [-229.0,-677.3 16.0x25.3]; only its far-off shape stands there
-  1.5 m at (-228.8, -666.3), x -229..-229 z -667..-666, by box [-229.0,-677.3 16.0x25.3]; only its far-off shape stands there
-  1.5 m at (102.8, -225.3), x 102..104 z -226..-225, by box [91.9,-225.3 12.3x11.0]
-  1.5 m at (-329.8, -666.3), x -330..-330 z -667..-666, by box [-346.6,-677.3 17.2x25.3]; only its far-off shape stands there
-  1.5 m at (-463.8, -671.8), x -464..-464 z -673..-671, by box [-464.1,-677.3 18.2x25.3]
-  1.5 m at (-446.3, -671.8), x -447..-446 z -673..-671, by box [-464.1,-677.3 18.2x25.3]
-  1.5 m at (-404.8, -671.3), x -405..-405 z -672..-671, by box [-404.9,-677.3 16.8x25.3]; only its far-off shape stands there
-  1.5 m at (1657.8, -661.8), x 1657..1659 z -662..-662, by box [1657.0,-662.0 8.0x50.0]
-  1.5 m at (1487.8, -661.8), x 1487..1489 z -662..-662, by box [1487.0,-662.0 8.0x48.0]
-  1.5 m at (-388.3, -671.3), x -389..-388 z -672..-671, by box [-404.9,-677.3 16.8x25.3]; only its far-off shape stands there
-  1.5 m at (-517.3, -76.8), x -518..-517 z -78..-76, by deck side
-  1.5 m at (-346.3, -662.3), x -347..-346 z -663..-662, by box [-346.6,-677.3 17.2x25.3]; only its far-off shape stands there
-  1.5 m at (1431.3, -661.8), x 1431..1432 z -662..-662, by box [1426.0,-662.0 8.0x50.0]
-  1.5 m at (1168.8, -663.8), x 1168..1170 z -664..-664, by box [1163.0,-664.0 8.0x52.0]
-  1.5 m at (1446.3, -663.8), x 1446..1447 z -664..-664, by box [1442.0,-664.0 8.0x52.0]
-  1.5 m at (710.3, -669.8), x 710..711 z -670..-670, by box [709.6,-670.2 4.8x6.4]
-  1.5 m at (-423.8, -628.8), x -425..-423 z -629..-629, by box [-454.0,-629.0 348.0x80.0]
-  1.5 m at (-228.8, -662.3), x -229..-229 z -663..-662, by box [-229.0,-677.3 16.0x25.3]; only its far-off shape stands there
-  1.5 m at (-295.8, 973.8), x -297..-295 z 974..974, by box [-298.1,973.3 4.6x0.6]
-  1.5 m at (-324.3, 973.8), x -325..-324 z 974..974, by box [-326.5,973.3 4.6x0.6]
-  1.5 m at (-463.8, -666.3), x -464..-464 z -667..-666, by box [-464.1,-677.3 18.2x25.3]; only its far-off shape stands there
-  1.5 m at (-446.3, -666.3), x -447..-446 z -667..-666, by box [-464.1,-677.3 18.2x25.3]; only its far-off shape stands there
-  1.5 m at (-329.8, -662.3), x -330..-330 z -663..-662, by box [-346.6,-677.3 17.2x25.3]; only its far-off shape stands there
-  1.5 m at (-443.3, -666.3), x -444..-443 z -667..-666, by box [-443.5,-677.3 16.0x25.3]; only its far-off shape stands there
-  1.5 m at (-106.3, -558.8), x -107..-106 z -560..-558, by box [-454.0,-629.0 348.0x80.0]
-  1.5 m at (-365.3, -662.3), x -366..-365 z -663..-662, by box [-365.5,-677.3 16.0x25.3]; only its far-off shape stands there
-  1.5 m at (-427.8, -666.3), x -428..-428 z -667..-666, by box [-443.5,-677.3 16.0x25.3]; only its far-off shape stands there
-  1.5 m at (-349.8, -662.3), x -350..-350 z -663..-662, by box [-365.5,-677.3 16.0x25.3]; only its far-off shape stands there
-  1.5 m at (-365.3, -666.3), x -366..-365 z -667..-666, by box [-365.5,-677.3 16.0x25.3]; only its far-off shape stands there
-  1.5 m at (-427.8, -662.3), x -428..-428 z -663..-662, by box [-443.5,-677.3 16.0x25.3]; only its far-off shape stands there
-  1.5 m at (-453.8, -557.8), x -454..-454 z -559..-557, by box [-454.0,-629.0 348.0x80.0]
-  1.5 m at (1713.3, -657.8), x 1713..1714 z -658..-658, by box [1713.0,-658.0 8.0x46.0]
-  1.5 m at (1341.8, -657.8), x 1341..1343 z -658..-658, by box [1341.0,-658.0 8.0x44.0]
-  1.5 m at (-443.3, -662.3), x -444..-443 z -663..-662, by box [-443.5,-677.3 16.0x25.3]; only its far-off shape stands there
-  1.5 m at (-446.3, -662.3), x -447..-446 z -663..-662, by box [-464.1,-677.3 18.2x25.3]; only its far-off shape stands there
-  1.5 m at (-463.8, -662.3), x -464..-464 z -663..-662, by box [-464.1,-677.3 18.2x25.3]; only its far-off shape stands there
-  1.0 m at (928.8, 192.3), x 928..929 z 192..193, by box [928.2,192.1 0.6x0.6]
-  1.0 m at (1033.3, 187.8), x 1033..1034 z 188..188, by box [1032.8,187.3 0.6x0.6]
-  1.0 m at (997.8, 187.8), x 997..998 z 188..188, by box [997.3,187.3 0.6x0.6]
-  1.0 m at (928.8, 187.8), x 928..929 z 188..188, by box [928.2,187.3 0.6x0.6]
-  1.0 m at (1418.3, 194.3), x 1418..1419 z 194..195, by box [1417.7,194.1 0.6x0.6]
-  1.0 m at (1440.3, 194.3), x 1440..1441 z 194..195, by box [1439.7,194.1 0.6x0.6]
-  1.0 m at (951.8, 192.3), x 951..952 z 192..193, by box [951.2,192.1 0.6x0.6]
-  1.0 m at (888.3, 106.3), x 888..889 z 106..107, by box [887.9,105.7 0.6x0.6]
-  1.0 m at (993.3, 97.8), x 993..994 z 98..98, by box [992.7,97.4 0.6x0.6]
-  1.0 m at (1041.3, 97.8), x 1041..1042 z 98..98, by box [1040.7,97.4 0.6x0.6]
-  1.0 m at (1017.3, 97.8), x 1017..1018 z 98..98, by box [1016.7,97.4 0.6x0.6]
-  1.0 m at (1440.3, 185.8), x 1440..1441 z 186..186, by box [1439.7,185.3 0.6x0.6]
-  1.0 m at (888.3, 132.3), x 888..889 z 132..133, by box [887.9,131.7 0.6x0.6]
-  1.0 m at (888.3, 119.3), x 888..889 z 119..120, by box [887.9,118.7 0.6x0.6]
-  1.0 m at (-307.3, -661.8), x -308..-307 z -663..-662, by box [-307.5,-677.3 17.0x25.3]; only its far-off shape stands there
-  1.0 m at (-388.3, -661.8), x -389..-388 z -663..-662, by box [-404.9,-677.3 16.8x25.3]; only its far-off shape stands there
-  1.0 m at (1462.3, 194.3), x 1462..1463 z 194..195, by box [1461.7,194.1 0.6x0.6]
-  1.0 m at (1462.3, 185.8), x 1462..1463 z 186..186, by box [1461.7,185.3 0.6x0.6]
-  1.0 m at (-404.8, -661.8), x -405..-405 z -663..-662, by box [-404.9,-677.3 16.8x25.3]; only its far-off shape stands there
-  1.0 m at (-349.8, -671.3), x -350..-350 z -672..-671, by box [-365.5,-677.3 16.0x25.3]
-  1.0 m at (-310.3, -669.8), x -311..-310 z -671..-670, by box [-327.0,-677.3 17.0x25.3]
-  1.0 m at (697.3, -680.3), x 697..698 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (689.3, -680.3), x 689..690 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (673.3, -680.3), x 673..674 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (669.3, -680.3), x 669..670 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (665.3, -680.3), x 665..666 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (661.3, -680.3), x 661..662 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (649.3, -680.3), x 649..650 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (641.3, -680.3), x 641..642 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (701.3, -680.3), x 701..702 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (637.3, -680.3), x 637..638 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (621.3, -680.3), x 621..622 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (617.3, -680.3), x 617..618 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (613.3, -680.3), x 613..614 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (609.3, -680.3), x 609..610 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (-1064.3, 1075.3), x -1065..-1064 z 1075..1076, by box [-1068.0,1074.7 4.0x43.3]
-  1.0 m at (1239.8, -653.8), x 1239..1240 z -654..-654, by box [1232.0,-654.0 8.0x42.0]
-  1.0 m at (-471.3, -651.8), x -472..-471 z -653..-652, by box [-491.0,-694.0 20.0x45.0]
-  1.0 m at (1078.3, -635.3), x 1078..1079 z -636..-635, by box [1078.0,-654.0 8.0x38.0]
-  1.0 m at (625.3, -680.3), x 625..626 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (1572.3, -657.8), x 1572..1573 z -659..-658, by box [1564.0,-662.0 8.0x50.0]
-  1.0 m at (713.3, -680.3), x 713..714 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (717.3, -680.3), x 717..718 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (-326.8, -669.8), x -327..-327 z -671..-670, by box [-327.0,-677.3 17.0x25.3]
-  1.0 m at (-249.3, -661.8), x -250..-249 z -663..-662, by box [-249.7,-677.3 18.4x25.3]; only its far-off shape stands there
-  1.0 m at (-231.8, -661.8), x -232..-232 z -663..-662, by box [-249.7,-677.3 18.4x25.3]; only its far-off shape stands there
-  1.0 m at (-213.3, -671.3), x -214..-213 z -672..-671, by box [-229.0,-677.3 16.0x25.3]
-  1.0 m at (-228.8, -671.3), x -229..-229 z -672..-671, by box [-229.0,-677.3 16.0x25.3]
-  1.0 m at (-329.8, -671.3), x -330..-330 z -672..-671, by box [-346.6,-677.3 17.2x25.3]
-  1.0 m at (-346.3, -671.3), x -347..-346 z -672..-671, by box [-346.6,-677.3 17.2x25.3]
-  1.0 m at (-365.3, -671.3), x -366..-365 z -672..-671, by box [-365.5,-677.3 16.0x25.3]
-  1.0 m at (296.3, -528.3), x 296..297 z -529..-528, by box [269.6,-528.4 26.8x8.0]
-  1.0 m at (-103.3, -676.3), x -104..-103 z -677..-676, by manor
-  1.0 m at (1187.3, -659.8), x 1187..1188 z -661..-660, by box [1179.0,-662.0 8.0x50.0]
-  1.0 m at (946.8, -680.3), x 946..947 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (926.8, -680.3), x 926..927 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (753.3, -680.3), x 753..754 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (749.3, -680.3), x 749..750 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (745.3, -680.3), x 745..746 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (1425.8, -657.8), x 1426..1427 z -659..-658, by box [1418.0,-658.0 8.0x46.0]
-  1.0 m at (725.3, -680.3), x 725..726 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (721.3, -680.3), x 721..722 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  1.0 m at (-290.8, -661.8), x -291..-291 z -663..-662, by box [-307.5,-677.3 17.0x25.3]; only its far-off shape stands there
-  1.0 m at (888.3, 93.3), x 888..889 z 93..94, by box [887.9,92.7 0.6x0.6]
-  1.0 m at (888.3, -47.8), x 888..889 z -49..-48, by box [887.9,-48.3 0.6x0.6]
-  1.0 m at (56.3, -178.3), x 56..57 z -179..-178, by box [46.9,-178.4 10.3x9.9]
-  1.0 m at (1017.3, -180.3), x 1017..1018 z -181..-180, by box [1016.7,-180.4 0.6x0.6]
-  1.0 m at (888.3, -60.8), x 888..889 z -62..-61, by box [887.9,-61.3 0.6x0.6]
-  1.0 m at (888.3, -73.8), x 888..889 z -75..-74, by box [887.9,-74.3 0.6x0.6]
-  1.0 m at (1440.3, -99.3), x 1440..1441 z -100..-99, by box [1439.7,-99.7 0.6x0.6]
-  1.0 m at (1041.3, -180.3), x 1041..1042 z -181..-180, by box [1040.7,-180.4 0.6x0.6]
-  1.0 m at (888.3, -86.8), x 888..889 z -88..-87, by box [887.9,-87.3 0.6x0.6]
-  1.0 m at (-515.3, -120.8), x -516..-515 z -122..-121, by deck side
-  1.0 m at (-404.8, -665.8), x -405..-405 z -667..-666, by box [-404.9,-677.3 16.8x25.3]; only its far-off shape stands there
-  1.0 m at (123.8, -88.8), x 123..124 z -89..-89, by box [117.5,-97.7 9.1x9.4]
-  1.0 m at (-388.3, -665.8), x -389..-388 z -667..-666, by box [-404.9,-677.3 16.8x25.3]; only its far-off shape stands there
-  1.0 m at (80.3, -142.3), x 80..81 z -143..-142, by box [70.9,-152.0 10.3x9.9]
-  1.0 m at (-249.3, -665.8), x -250..-249 z -667..-666, by box [-249.7,-677.3 18.4x25.3]; only its far-off shape stands there
-  1.0 m at (60.3, -178.3), x 60..61 z -179..-178, by box [58.9,-178.4 10.3x9.9]
-  1.0 m at (104.3, -178.3), x 104..105 z -179..-178, by box [94.9,-178.4 10.3x9.9]
-  1.0 m at (1418.3, -178.3), x 1418..1419 z -179..-178, by box [1417.7,-178.4 0.6x0.6]
-  1.0 m at (1440.3, -178.3), x 1440..1441 z -179..-178, by box [1439.7,-178.4 0.6x0.6]
-  1.0 m at (1462.3, -178.3), x 1462..1463 z -179..-178, by box [1461.7,-178.4 0.6x0.6]
-  1.0 m at (-231.8, -665.8), x -232..-232 z -667..-666, by box [-249.7,-677.3 18.4x25.3]; only its far-off shape stands there
-  1.0 m at (104.3, -142.3), x 104..105 z -143..-142, by box [94.9,-152.0 10.3x9.9]
-  1.0 m at (-290.8, -665.3), x -291..-291 z -666..-665, by box [-307.5,-677.3 17.0x25.3]; only its far-off shape stands there
-  1.0 m at (84.3, -142.3), x 84..85 z -143..-142, by box [82.9,-152.0 10.3x9.9]
-  1.0 m at (56.3, -142.3), x 56..57 z -143..-142, by box [46.9,-152.0 10.3x9.9]
-  1.0 m at (1126.3, -92.8), x 1126..1127 z -93..-93, by box [1125.7,-92.9 0.6x0.6]
-  1.0 m at (1440.3, -90.8), x 1440..1441 z -91..-91, by box [1439.7,-90.9 0.6x0.6]
-  1.0 m at (993.3, -180.3), x 993..994 z -181..-180, by box [992.7,-180.4 0.6x0.6]
-  1.0 m at (1462.3, -99.3), x 1462..1463 z -100..-99, by box [1461.7,-99.7 0.6x0.6]
-  1.0 m at (-307.3, -665.3), x -308..-307 z -666..-665, by box [-307.5,-677.3 17.0x25.3]; only its far-off shape stands there
-  1.0 m at (1418.3, -186.8), x 1418..1419 z -187..-187, by box [1417.7,-187.2 0.6x0.6]
-  1.0 m at (888.3, 80.3), x 888..889 z 80..81, by box [887.9,79.7 0.6x0.6]
-  1.0 m at (1440.3, -186.8), x 1440..1441 z -187..-187, by box [1439.7,-187.2 0.6x0.6]
-  1.0 m at (888.3, 67.3), x 888..889 z 67..68, by box [887.9,66.7 0.6x0.6]
-  1.0 m at (888.3, 54.3), x 888..889 z 54..55, by box [887.9,53.7 0.6x0.6]
-  1.0 m at (-1430.8, 53.3), x -1431..-1431 z 53..54, by box [-1431.0,46.7 4.0x38.5]
-  1.0 m at (1102.3, -92.8), x 1102..1103 z -93..-93, by box [1101.7,-92.9 0.6x0.6]
-  1.0 m at (1078.3, -92.8), x 1078..1079 z -93..-93, by box [1077.7,-92.9 0.6x0.6]
-  1.0 m at (1418.3, -90.8), x 1418..1419 z -91..-91, by box [1417.7,-90.9 0.6x0.6]
-  1.0 m at (1462.3, -90.8), x 1462..1463 z -91..-91, by box [1461.7,-90.9 0.6x0.6]
-  1.0 m at (-367.3, -628.8), x -368..-367 z -629..-629, by box [-454.0,-629.0 348.0x80.0]
-  1.0 m at (888.3, -34.8), x 888..889 z -36..-35, by box [887.9,-35.3 0.6x0.6]
-  1.0 m at (-506.3, -9.8), x -507..-506 z -11..-10, by deck side
-  1.0 m at (709.8, -664.3), x 710..710 z -665..-664, by box [709.6,-670.2 4.8x6.4]
-  1.0 m at (-1337.3, 21.3), x -1338..-1337 z 21..22, by box [-1339.0,21.2 4.0x89.7]
-  0.5 m at (1426.8, -97.3), x 1427..1427 z -98..-97, by box [1426.5,-97.7 0.6x0.6]
-  0.5 m at (-443.3, -671.3), x -444..-443 z -672..-671, by box [-443.5,-677.3 16.0x25.3]
-  0.5 m at (1499.3, -99.3), x 1499..1500 z -100..-99, by box [1499.0,-99.7 0.6x0.6]
-  0.5 m at (1523.8, -99.3), x 1524..1524 z -100..-99, by box [1523.5,-99.7 0.6x0.6]
-  0.5 m at (1418.3, -99.3), x 1418..1419 z -100..-99, by box [1417.7,-99.7 0.6x0.6]
-  0.5 m at (-310.3, -665.3), x -311..-310 z -666..-665, by box [-327.0,-677.3 17.0x25.3]; only its far-off shape stands there
-  0.5 m at (-422.8, -664.8), x -423..-423 z -665..-665, by box [-423.2,-677.3 14.4x25.3]; only its far-off shape stands there
-  0.5 m at (1533.8, -97.3), x 1534..1534 z -98..-97, by box [1533.5,-97.7 0.6x0.6]
-  0.5 m at (1509.3, -97.3), x 1509..1510 z -98..-97, by box [1509.0,-97.7 0.6x0.6]
-  0.5 m at (269.8, -528.3), x 270..270 z -529..-528, by box [269.6,-528.4 26.8x8.0]
-  0.5 m at (1448.8, -97.3), x 1449..1449 z -98..-97, by box [1448.5,-97.7 0.6x0.6]
-  0.5 m at (1409.3, -97.3), x 1409..1410 z -98..-97, by box [1408.9,-97.7 0.6x0.6]
-  0.5 m at (1470.8, -97.3), x 1471..1471 z -98..-97, by box [1470.5,-97.7 0.6x0.6]
-  0.5 m at (1499.3, 90.8), x 1499..1500 z 91..91, by box [1499.0,90.6 0.6x0.6]
-  0.5 m at (-326.8, -665.3), x -327..-327 z -666..-665, by box [-327.0,-677.3 17.0x25.3]; only its far-off shape stands there
-  0.5 m at (-198.8, -693.8), x -199..-199 z -694..-694, by box [-2000.0,-1594.0 1802.0x900.5]
-  0.5 m at (1462.3, -186.8), x 1462..1463 z -187..-187, by box [1461.7,-187.2 0.6x0.6]
-  0.5 m at (1499.3, -186.8), x 1499..1500 z -187..-187, by box [1499.0,-187.2 0.6x0.6]
-  0.5 m at (-131.8, -628.8), x -132..-132 z -629..-629, by box [-454.0,-629.0 348.0x80.0]
-  0.5 m at (1040.8, -623.8), x 1041..1041 z -624..-624, by box [1033.0,-654.0 8.0x40.0]
-  0.5 m at (1523.8, -186.8), x 1524..1524 z -187..-187, by box [1523.5,-187.2 0.6x0.6]
-  0.5 m at (1426.8, -184.8), x 1427..1427 z -185..-185, by box [1426.5,-185.2 0.6x0.6]
-  0.5 m at (1448.8, -184.8), x 1449..1449 z -185..-185, by box [1448.5,-185.2 0.6x0.6]
-  0.5 m at (-106.3, -622.3), x -107..-106 z -623..-622, by box [-454.0,-629.0 348.0x80.0]
-  0.5 m at (1453.3, -184.8), x 1453..1454 z -185..-185, by box [1452.9,-185.2 0.6x0.6]
-  0.5 m at (1470.8, -184.8), x 1471..1471 z -185..-185, by box [1470.5,-185.2 0.6x0.6]
-  0.5 m at (1509.3, -184.8), x 1509..1510 z -185..-185, by box [1509.0,-185.2 0.6x0.6]
-  0.5 m at (1513.8, -184.8), x 1514..1514 z -185..-185, by box [1513.4,-185.2 0.6x0.6]
-  0.5 m at (1533.8, -184.8), x 1534..1534 z -185..-185, by box [1533.5,-185.2 0.6x0.6]
-  0.5 m at (-1289.8, 689.8), x -1290..-1290 z 690..690, by box [-1560.0,499.4 270.4x240.6]
-  0.5 m at (1409.3, -180.3), x 1409..1410 z -181..-180, by box [1408.9,-180.4 0.6x0.6]
-  0.5 m at (1431.3, -180.3), x 1431..1432 z -181..-180, by box [1430.9,-180.4 0.6x0.6]
-  0.5 m at (1453.3, -180.3), x 1453..1454 z -181..-180, by box [1452.9,-180.4 0.6x0.6]
-  0.5 m at (1470.8, -180.3), x 1471..1471 z -181..-180, by box [1470.5,-180.4 0.6x0.6]
-  0.5 m at (1489.3, -180.3), x 1489..1490 z -181..-180, by box [1488.9,-180.4 0.6x0.6]
-  0.5 m at (1513.8, -180.3), x 1514..1514 z -181..-180, by box [1513.4,-180.4 0.6x0.6]
-  0.5 m at (1533.8, -180.3), x 1534..1534 z -181..-180, by box [1533.5,-180.4 0.6x0.6]
-  0.5 m at (1317.3, -657.8), x 1317..1318 z -658..-658, by box [1309.0,-660.0 8.0x46.0]
-  0.5 m at (1499.3, -178.3), x 1499..1500 z -179..-178, by box [1499.0,-178.4 0.6x0.6]
-  0.5 m at (1523.8, -178.3), x 1524..1524 z -179..-178, by box [1523.5,-178.4 0.6x0.6]
-  0.5 m at (741.3, -680.3), x 741..742 z -681..-680, by box [605.5,-1594.0 1594.5x914.0]
-  0.5 m at (-427.8, -671.3), x -428..-428 z -672..-671, by box [-443.5,-677.3 16.0x25.3]
-  0.5 m at (1453.3, -92.8), x 1453..1454 z -93..-93, by box [1452.9,-92.9 0.6x0.6]
-  0.5 m at (-310.3, -661.8), x -311..-310 z -662..-662, by box [-327.0,-677.3 17.0x25.3]; only its far-off shape stands there
-  0.5 m at (1037.3, 187.8), x 1037..1038 z 188..188, by box [1037.2,187.3 0.6x0.6]
-  0.5 m at (1523.8, -90.8), x 1524..1524 z -91..-91, by box [1523.5,-90.9 0.6x0.6]
-  0.5 m at (1019.8, 187.8), x 1020..1020 z 188..188, by box [1019.4,187.3 0.6x0.6]
-  0.5 m at (1015.3, 187.8), x 1015..1016 z 188..188, by box [1015.0,187.3 0.6x0.6]
-  0.5 m at (1001.8, 187.8), x 1002..1002 z 188..188, by box [1001.7,187.3 0.6x0.6]
-  0.5 m at (965.8, 187.8), x 966..966 z 188..188, by box [965.5,187.3 0.6x0.6]
-  0.5 m at (951.3, 187.8), x 951..952 z 188..188, by box [951.2,187.3 0.6x0.6]
-  0.5 m at (947.3, 187.8), x 947..948 z 188..188, by box [946.8,187.3 0.6x0.6]
-  0.5 m at (932.8, 187.8), x 933..933 z 188..188, by box [932.6,187.3 0.6x0.6]
-  0.5 m at (914.3, 187.8), x 914..915 z 188..188, by box [913.9,187.3 0.6x0.6]
-  0.5 m at (1523.8, 185.8), x 1524..1524 z 186..186, by box [1523.5,185.3 0.6x0.6]
-  0.5 m at (1499.3, 185.8), x 1499..1500 z 186..186, by box [1499.0,185.3 0.6x0.6]
-  0.5 m at (1418.3, 185.8), x 1418..1419 z 186..186, by box [1417.7,185.3 0.6x0.6]
-  0.5 m at (-409.3, -669.3), x -410..-409 z -670..-669, by box [-423.2,-677.3 14.4x25.3]
-  0.5 m at (-253.3, -669.3), x -254..-253 z -670..-669, by box [-267.2,-677.3 14.4x25.3]
-  0.5 m at (-828.3, -290.8), x -829..-828 z -291..-291, by box [-828.4,-291.9 12.7x1.5]
-  0.5 m at (-409.3, -664.8), x -410..-409 z -665..-665, by box [-423.2,-677.3 14.4x25.3]; only its far-off shape stands there
-  0.5 m at (1509.3, 92.8), x 1509..1510 z 93..93, by box [1509.0,92.6 0.6x0.6]
-  0.5 m at (1513.8, 92.8), x 1514..1514 z 93..93, by box [1513.4,92.6 0.6x0.6]
-  0.5 m at (1533.8, 92.8), x 1534..1534 z 93..93, by box [1533.5,92.6 0.6x0.6]
-  0.5 m at (-1309.8, 94.8), x -1310..-1310 z 95..95, by box [-1311.0,37.0 4.0x58.0]
-  0.5 m at (1615.8, -663.8), x 1616..1616 z -664..-664, by box [1612.0,-664.0 8.0x52.0]
-  0.5 m at (1489.3, 97.8), x 1489..1490 z 98..98, by box [1488.9,97.4 0.6x0.6]
-  0.5 m at (1050.8, 187.8), x 1051..1051 z 188..188, by box [1050.5,187.3 0.6x0.6]
-  0.5 m at (1513.8, 97.8), x 1514..1514 z 98..98, by box [1513.4,97.4 0.6x0.6]
-  0.5 m at (1499.3, 99.8), x 1499..1500 z 100..100, by box [1499.0,99.4 0.6x0.6]
-  0.5 m at (1523.8, 99.8), x 1524..1524 z 100..100, by box [1523.5,99.4 0.6x0.6]
-  0.5 m at (-1324.8, 105.8), x -1325..-1325 z 106..106, by box [-1327.0,26.0 4.0x80.1]
-  0.5 m at (-253.3, -664.8), x -254..-253 z -665..-665, by box [-267.2,-677.3 14.4x25.3]; only its far-off shape stands there
-  0.5 m at (-848.8, -311.8), x -849..-849 z -312..-312, by box [-848.9,-312.8 53.9x1.5]
-  0.5 m at (-1351.3, 114.3), x -1352..-1351 z 114..115, by box [-1355.0,17.7 4.0x96.5]
-  0.5 m at (1533.8, 97.8), x 1534..1534 z 98..98, by box [1533.5,97.4 0.6x0.6]
-  0.5 m at (1409.3, 187.8), x 1409..1410 z 188..188, by box [1408.9,187.3 0.6x0.6]
-  0.5 m at (1426.8, 187.8), x 1427..1427 z 188..188, by box [1426.5,187.3 0.6x0.6]
-  0.5 m at (1448.8, 187.8), x 1449..1449 z 188..188, by box [1448.5,187.3 0.6x0.6]
-  0.5 m at (1513.8, 192.3), x 1514..1514 z 192..193, by box [1513.4,192.1 0.6x0.6]
-  0.5 m at (126.3, -91.8), x 126..127 z -92..-92, by box [117.5,-97.7 9.1x9.4]
-  0.5 m at (1499.3, 194.3), x 1499..1500 z 194..195, by box [1499.0,194.1 0.6x0.6]
-  0.5 m at (1523.8, 194.3), x 1524..1524 z 194..195, by box [1523.5,194.1 0.6x0.6]
-  0.5 m at (-422.8, -669.3), x -423..-423 z -670..-669, by box [-423.2,-677.3 14.4x25.3]
-  0.5 m at (1513.8, -92.8), x 1514..1514 z -93..-93, by box [1513.4,-92.9 0.6x0.6]
-  0.5 m at (1489.3, 192.3), x 1489..1490 z 192..193, by box [1488.9,192.1 0.6x0.6]
-  0.5 m at (1489.3, -92.8), x 1489..1490 z -93..-93, by box [1488.9,-92.9 0.6x0.6]
-  0.5 m at (1431.3, -92.8), x 1431..1432 z -93..-93, by box [1430.9,-92.9 0.6x0.6]
-  0.5 m at (1426.8, -92.8), x 1427..1427 z -93..-93, by box [1426.5,-92.9 0.6x0.6]
-  0.5 m at (1409.3, -92.8), x 1409..1410 z -93..-93, by box [1408.9,-92.9 0.6x0.6]
-  0.5 m at (-422.8, -661.8), x -423..-423 z -662..-662, by box [-423.2,-677.3 14.4x25.3]; only its far-off shape stands there
-  0.5 m at (-409.3, -661.8), x -410..-409 z -662..-662, by box [-423.2,-677.3 14.4x25.3]; only its far-off shape stands there
-  0.5 m at (-326.8, -661.8), x -327..-327 z -662..-662, by box [-327.0,-677.3 17.0x25.3]; only its far-off shape stands there
-  0.5 m at (1523.8, 90.8), x 1524..1524 z 91..91, by box [1523.5,90.6 0.6x0.6]
-  0.5 m at (-253.3, -661.8), x -254..-253 z -662..-662, by box [-267.2,-677.3 14.4x25.3]; only its far-off shape stands there
-  0.5 m at (1453.3, 192.3), x 1453..1454 z 192..193, by box [1452.9,192.1 0.6x0.6]
-  0.5 m at (1426.8, 192.3), x 1427..1427 z 192..193, by box [1426.5,192.1 0.6x0.6]
-  0.5 m at (1470.8, 187.8), x 1471..1471 z 188..188, by box [1470.5,187.3 0.6x0.6]
-  0.5 m at (1509.3, 187.8), x 1509..1510 z 188..188, by box [1509.0,187.3 0.6x0.6]
-  0.5 m at (1533.8, 187.8), x 1534..1534 z 188..188, by box [1533.5,187.3 0.6x0.6]
-  0.5 m at (914.3, 192.3), x 914..915 z 192..193, by box [913.9,192.1 0.6x0.6]
-  0.5 m at (1499.3, -90.8), x 1499..1500 z -91..-91, by box [1499.0,-90.9 0.6x0.6]
-  0.5 m at (932.8, 192.3), x 933..933 z 192..193, by box [932.6,192.1 0.6x0.6]
-  0.5 m at (1431.3, 192.3), x 1431..1432 z 192..193, by box [1430.9,192.1 0.6x0.6]
-  0.5 m at (947.3, 192.3), x 947..948 z 192..193, by box [946.8,192.1 0.6x0.6]
-  0.5 m at (997.8, 192.3), x 998..998 z 192..193, by box [997.3,192.1 0.6x0.6]
-  0.5 m at (1001.8, 192.3), x 1002..1002 z 192..193, by box [1001.7,192.1 0.6x0.6]
-  0.5 m at (1019.8, 192.3), x 1020..1020 z 192..193, by box [1019.4,192.1 0.6x0.6]
-  0.5 m at (1033.3, 192.3), x 1033..1034 z 192..193, by box [1032.8,192.1 0.6x0.6]
-  0.5 m at (1037.3, 192.3), x 1037..1038 z 192..193, by box [1037.2,192.1 0.6x0.6]
-  0.5 m at (1409.3, 192.3), x 1409..1410 z 192..193, by box [1408.9,192.1 0.6x0.6]
-  0.5 m at (984.3, 192.3), x 984..985 z 192..193, by box [983.9,192.1 0.6x0.6]
-  0.5 m at (-1389.8, 111.8), x -1390..-1390 z 112..112, by box [-1391.0,20.0 4.0x91.9]
+  3.5 m at (365.3, 565.3), x 364..367 z 564..567, by deck side  (Surf concrete, Lit, Surf asphalt)
+  3.5 m at (956.3, -570.3), x 956..957 z -572..-569, by box [956.0,-592.2 2.4x25.0]  (Surf concrete, Rock#A08E76, Shade, Surf grass)
+  3.5 m at (-197.8, -664.8), x -198..-198 z -667..-663, by manor  (Surf concrete, Lit, Manor rock point)
+  3.0 m at (1622.8, -662.3), x 1621..1624 z -663..-662, by box [1621.0,-662.5 3.0x53.0]  (Rock#A08E76, Shade, Rock#8C7B64)
+  3.0 m at (602.3, -686.8), x 602..603 z -689..-686, by box [590.0,-1594.0 12.5x914.0]  (Shade, Surf ashlar, Surf timber, Surf planks)
+  2.5 m at (601.8, -680.3), x 601..603 z -681..-680, by box [590.0,-1594.0 12.5x914.0]  (Shade, Surf ashlar, Surf timber, Surf planks)
+  2.5 m at (1767.3, 383.3), x 1767..1768 z 382..385, by deck side  (Surf concrete, Surf asphalt, Lit)
+  2.0 m at (339.8, 800.8), x 340..340 z 800..802, by box [260.0,799.5 80.0x3.9]  (Surf concrete, Surf asphalt, Surf grass)
+  2.0 m at (605.8, -687.3), x 606..606 z -689..-687, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Surf planks)
+  2.0 m at (705.8, -680.3), x 705..707 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  2.0 m at (260.3, 800.8), x 260..261 z 800..802, by box [260.0,799.5 80.0x3.9]  (Surf concrete, Surf asphalt, Surf grass)
+  1.5 m at (-329.8, -662.3), x -330..-330 z -663..-662, by box [-344.0,-674.0 14.5x22.0]; only its far-off shape stands there  (Near, Far)
+  1.5 m at (-213.3, -662.3), x -214..-213 z -663..-662, by box [-229.0,-674.0 16.0x22.0]; only its far-off shape stands there  (Near, Surf concrete, Lit, Far)
+  1.5 m at (-324.3, 973.8), x -325..-324 z 974..974, by box [-326.5,973.3 4.6x0.6]  (Surf concrete, Surf asphalt)
+  1.5 m at (-346.3, -662.3), x -347..-346 z -663..-662, by box [-346.5,-669.0 0.5x17.0]; only its far-off shape stands there  (Near, Far)
+  1.5 m at (-228.8, -662.3), x -229..-229 z -663..-662, by box [-229.0,-674.0 16.0x22.0]; only its far-off shape stands there  (Near, Far)
+  1.5 m at (-488.3, -705.3), x -489..-488 z -706..-705, by box [-489.0,-764.0 290.0x59.0]  (Ocean, Surf foam, Chart 0.38, Beach slope)
+  1.5 m at (1275.3, -659.8), x 1275..1276 z -661..-660, by box [1275.0,-660.0 3.0x50.5]  (Rock#8C7B64, Shade, Rock#A08E76, Surf grass)
+  1.5 m at (1250.3, -659.8), x 1250..1251 z -660..-660, by box [1248.0,-660.0 3.0x50.0]  (Rock#8C7B64, Shade, Rock#A08E76, Surf grass)
+  1.5 m at (-404.3, -671.3), x -405..-404 z -672..-671, by box [-404.5,-674.0 13.5x22.0]; only its far-off shape stands there  (Near, Far)
+  1.5 m at (-446.3, -671.8), x -447..-446 z -673..-671, by box [-464.0,-674.5 18.0x22.5]  (Near)
+  1.5 m at (-463.8, -671.8), x -464..-464 z -673..-671, by box [-464.0,-674.5 18.0x22.5]  (Near)
+  1.5 m at (-815.3, -288.3), x -816..-815 z -289..-288, by box [-818.7,-289.1 4.3x1.0]  (Surf concrete, Pines, Mountains, Pine trunks)
+  1.5 m at (-1432.8, 62.3), x -1434..-1433 z 62..63, by box [-1433.5,62.0 2.5x1.5]  (Mountains, Shore rocks, Snow)
+  1.5 m at (-349.8, -662.3), x -350..-350 z -663..-662, by box [-365.5,-674.0 16.0x22.0]; only its far-off shape stands there  (Far, Near)
+  1.5 m at (-365.3, -662.3), x -366..-365 z -663..-662, by box [-365.5,-674.0 16.0x22.0]; only its far-off shape stands there  (Far, Near)
+  1.5 m at (-388.8, -671.3), x -389..-389 z -672..-671, by box [-391.0,-677.3 2.5x25.3]; only its far-off shape stands there  (Lit, Near, Far)
+  1.5 m at (-443.3, -662.3), x -444..-443 z -663..-662, by box [-443.5,-669.0 0.5x17.0]; only its far-off shape stands there  (Far, Near)
+  1.5 m at (-463.8, -666.3), x -464..-464 z -667..-666, by box [-464.0,-674.5 18.0x22.5]; only its far-off shape stands there  (Far, Near)
+  1.5 m at (-446.3, -666.3), x -447..-446 z -667..-666, by box [-464.0,-674.5 18.0x22.5]; only its far-off shape stands there  (Far, Near)
+  1.5 m at (-443.3, -666.3), x -444..-443 z -667..-666, by box [-443.5,-669.0 0.5x17.0]; only its far-off shape stands there  (Far, Near)
+  1.5 m at (-427.8, -662.3), x -428..-428 z -663..-662, by box [-430.0,-673.5 2.5x21.5]; only its far-off shape stands there  (Far, Near)
+  1.5 m at (-365.3, -666.3), x -366..-365 z -667..-666, by box [-365.5,-674.0 16.0x22.0]; only its far-off shape stands there  (Far, Near)
+  1.5 m at (-349.8, -666.3), x -350..-350 z -667..-666, by box [-365.5,-674.0 16.0x22.0]; only its far-off shape stands there  (Far, Near)
+  1.5 m at (-346.3, -666.3), x -347..-346 z -667..-666, by box [-346.5,-669.0 0.5x17.0]; only its far-off shape stands there  (Near, Far)
+  1.5 m at (-329.8, -666.3), x -330..-330 z -667..-666, by box [-344.0,-674.0 14.5x22.0]; only its far-off shape stands there  (Near, Far)
+  1.5 m at (-228.8, -666.3), x -229..-229 z -667..-666, by box [-229.0,-674.0 16.0x22.0]; only its far-off shape stands there  (Near, Far)
+  1.5 m at (-213.3, -666.3), x -214..-213 z -667..-666, by box [-229.0,-674.0 16.0x22.0]; only its far-off shape stands there  (Near, Surf concrete, Lit, Surf timber)
+  1.5 m at (-427.8, -666.3), x -428..-428 z -667..-666, by box [-430.0,-673.5 2.5x21.5]; only its far-off shape stands there  (Far, Near)
+  1.5 m at (-295.8, 973.8), x -297..-295 z 974..974, by box [-298.1,973.3 4.6x0.6]  (Surf concrete)
+  1.5 m at (-463.8, -662.3), x -464..-464 z -663..-662, by box [-464.0,-674.5 18.0x22.5]; only its far-off shape stands there  (Far, Near)
+  1.5 m at (-199.8, -705.3), x -201..-199 z -706..-705, by box [-489.0,-764.0 290.0x59.0]  (Ocean, Surf foam, Chart 0.38, Beach slope)
+  1.5 m at (-446.3, -662.3), x -447..-446 z -663..-662, by box [-464.0,-674.5 18.0x22.5]; only its far-off shape stands there  (Far, Near)
+  1.5 m at (-97.8, -705.3), x -99..-97 z -706..-705, by box [-99.0,-764.0 688.0x59.0]  (Ocean, Surf foam, Chart 0.38, Beach slope)
+  1.0 m at (-290.8, -665.3), x -291..-291 z -666..-665, by box [-307.5,-668.0 17.0x16.0]; only its far-off shape stands there  (Far, Near, Lit)
+  1.0 m at (-388.3, -661.8), x -389..-388 z -663..-662, by box [-391.0,-677.3 2.5x25.3]; only its far-off shape stands there  (Lit, Near, Far)
+  1.0 m at (-103.3, -676.3), x -104..-103 z -677..-676, by manor  (Manor rock point)
+  1.0 m at (753.3, -680.3), x 753..754 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Chart 0.38, Surf concrete)
+  1.0 m at (749.3, -680.3), x 749..750 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Chart 0.38, Surf concrete)
+  1.0 m at (-404.3, -661.8), x -405..-404 z -663..-662, by box [-404.5,-674.0 13.5x22.0]; only its far-off shape stands there  (Near, Far)
+  1.0 m at (649.3, -680.3), x 649..650 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Surf planks)
+  1.0 m at (661.3, -680.3), x 661..662 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  1.0 m at (665.3, -680.3), x 665..666 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  1.0 m at (669.3, -680.3), x 669..670 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  1.0 m at (-307.3, -661.8), x -308..-307 z -663..-662, by box [-307.5,-668.0 17.0x16.0]; only its far-off shape stands there  (Far, Near)
+  1.0 m at (-232.3, -661.8), x -233..-232 z -663..-662, by box [-249.0,-674.0 17.0x22.0]; only its far-off shape stands there  (Far, Near)
+  1.0 m at (697.3, -680.3), x 697..698 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  1.0 m at (-506.3, -9.8), x -507..-506 z -11..-10, by deck side  (Surf concrete, Mountains)
+  1.0 m at (701.3, -680.3), x 701..702 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  1.0 m at (725.3, -680.3), x 725..726 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  1.0 m at (721.3, -680.3), x 721..722 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  1.0 m at (717.3, -680.3), x 717..718 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  1.0 m at (713.3, -680.3), x 713..714 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  1.0 m at (1767.3, 389.3), x 1767..1768 z 389..390, by deck side  (Surf concrete, Surf asphalt, Lit)
+  1.0 m at (-290.8, -661.8), x -291..-291 z -663..-662, by box [-307.5,-668.0 17.0x16.0]; only its far-off shape stands there  (Far, Near, Lit)
+  1.0 m at (745.3, -680.3), x 745..746 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Chart 0.38, Surf concrete)
+  1.0 m at (-365.3, -671.3), x -366..-365 z -672..-671, by box [-365.5,-674.0 16.0x22.0]  (Near)
+  1.0 m at (-232.3, -665.8), x -233..-232 z -667..-666, by box [-249.0,-674.0 17.0x22.0]; only its far-off shape stands there  (Far, Near)
+  1.0 m at (-248.8, -665.8), x -249..-249 z -667..-666, by box [-249.0,-674.0 17.0x22.0]; only its far-off shape stands there  (Far, Near)
+  1.0 m at (613.3, -680.3), x 613..614 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Surf planks)
+  1.0 m at (617.3, -680.3), x 617..618 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Surf planks)
+  1.0 m at (1253.8, -660.3), x 1253..1254 z -661..-660, by box [1251.0,-660.5 3.0x50.5]  (Rock#8C7B64, Shade, Rock#A08E76, Surf grass)
+  1.0 m at (-388.3, -665.8), x -389..-388 z -667..-666, by box [-391.0,-677.3 2.5x25.3]; only its far-off shape stands there  (Lit, Near, Far)
+  1.0 m at (-404.3, -665.8), x -405..-404 z -667..-666, by box [-404.5,-674.0 13.5x22.0]; only its far-off shape stands there  (Near, Far)
+  1.0 m at (1811.8, -659.3), x 1811..1812 z -660..-659, by box [1809.0,-659.5 3.0x49.5]  (Rock#8C7B64, Rock#A08E76, Shade)
+  1.0 m at (673.3, -680.3), x 673..674 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  1.0 m at (-310.3, -669.8), x -311..-310 z -671..-670, by box [-327.0,-672.5 17.0x20.5]  (Far, Near)
+  1.0 m at (609.3, -680.3), x 609..610 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Surf planks)
+  1.0 m at (621.3, -680.3), x 621..622 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Surf planks)
+  1.0 m at (-307.3, -665.3), x -308..-307 z -666..-665, by box [-307.5,-668.0 17.0x16.0]; only its far-off shape stands there  (Far, Near)
+  1.0 m at (641.3, -680.3), x 641..642 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Surf planks)
+  1.0 m at (625.3, -680.3), x 625..626 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Surf planks)
+  1.0 m at (-349.8, -671.3), x -350..-350 z -672..-671, by box [-365.5,-674.0 16.0x22.0]  (Near)
+  1.0 m at (-345.8, -671.3), x -346..-346 z -672..-671, by box [-346.0,-677.3 2.0x25.3]  (Near, Far)
+  1.0 m at (-326.8, -669.8), x -327..-327 z -671..-670, by box [-327.0,-672.5 17.0x20.5]  (Far, Near)
+  1.0 m at (637.3, -680.3), x 637..638 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Surf planks)
+  1.0 m at (-329.8, -671.3), x -330..-330 z -672..-671, by box [-344.0,-674.0 14.5x22.0]  (Near, Far)
+  1.0 m at (-248.8, -661.8), x -249..-249 z -663..-662, by box [-249.0,-674.0 17.0x22.0]; only its far-off shape stands there  (Far, Near)
+  1.0 m at (689.3, -680.3), x 689..690 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Surf timber, Chart 0.66)
+  1.0 m at (-213.3, -671.3), x -214..-213 z -672..-671, by box [-229.0,-674.0 16.0x22.0]  (Near, Surf concrete, Lit, Glow)
+  1.0 m at (-228.8, -671.3), x -229..-229 z -672..-671, by box [-229.0,-674.0 16.0x22.0]  (Near)
+  0.5 m at (1019.8, 187.8), x 1020..1020 z 188..188, by box [1019.4,187.3 0.6x0.6]  (Surf concrete, Lit, Surf brushed, Surf ashlar)
+  0.5 m at (951.3, 187.8), x 951..952 z 188..188, by box [951.2,187.3 0.6x0.6]  (Surf concrete, Shade, Lit, Chart 0.66)
+  0.5 m at (965.8, 187.8), x 966..966 z 188..188, by box [965.5,187.3 0.6x0.6]  (Surf concrete, Shade, Lit, Chart 0.38)
+  0.5 m at (1001.8, 187.8), x 1002..1002 z 188..188, by box [1001.7,187.3 0.6x0.6]  (Surf concrete, Lit, Surf brushed, Surf ashlar)
+  0.5 m at (1037.3, 187.8), x 1037..1038 z 188..188, by box [1037.2,187.3 0.6x0.6]  (Surf concrete, Lit, Surf brushed, Surf cobble)
+  0.5 m at (1015.3, 187.8), x 1015..1016 z 188..188, by box [1015.0,187.3 0.6x0.6]  (Surf concrete, Lit, Surf brushed, Surf ashlar)
+  0.5 m at (932.8, 187.8), x 933..933 z 188..188, by box [932.6,187.3 0.6x0.6]  (Surf concrete, Shade, Chart 0.38, Lit)
+  0.5 m at (914.3, 187.8), x 914..915 z 188..188, by box [913.9,187.3 0.6x0.6]  (Surf concrete, Shade, Surf slabs, Lit)
+  0.5 m at (1523.8, 185.8), x 1524..1524 z 186..186, by box [1523.5,185.3 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Chart 0.15)
+  0.5 m at (1499.3, 185.8), x 1499..1500 z 186..186, by box [1499.0,185.3 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Chart 0.15)
+  0.5 m at (1418.3, 185.8), x 1418..1419 z 186..186, by box [1417.7,185.3 0.6x0.6]  (Surf concrete, Chart 0.15, Chart glow, Chart 0.38)
+  0.5 m at (1050.8, 187.8), x 1051..1051 z 188..188, by box [1050.5,187.3 0.6x0.6]  (Surf concrete, Surf brushed, Lit, Surf cobble)
+  0.5 m at (947.3, 187.8), x 947..948 z 188..188, by box [946.8,187.3 0.6x0.6]  (Surf concrete, Shade, Chart 0.38, Lit)
+  0.5 m at (1409.3, 187.8), x 1409..1410 z 188..188, by box [1408.9,187.3 0.6x0.6]  (Surf concrete, Chart 0.15, Chart 0.38, Surf brushed)
+  0.5 m at (1453.3, 192.3), x 1453..1454 z 192..193, by box [1452.9,192.1 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Chart 0.15)
+  0.5 m at (1448.8, 187.8), x 1449..1449 z 188..188, by box [1448.5,187.3 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Chart 0.15)
+  0.5 m at (-1289.8, 689.8), x -1290..-1290 z 690..690, by box [-1560.0,499.4 270.4x240.6]  (Mountains)
+  0.5 m at (-1351.3, 114.3), x -1352..-1351 z 114..115, by box [-1355.0,17.7 4.0x96.5]  (Mountains, Shore rocks, Snow)
+  0.5 m at (1523.8, 194.3), x 1524..1524 z 194..195, by box [1523.5,194.1 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Chart 0.15)
+  0.5 m at (1499.3, 194.3), x 1499..1500 z 194..195, by box [1499.0,194.1 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Chart 0.15)
+  0.5 m at (1513.8, 192.3), x 1514..1514 z 192..193, by box [1513.4,192.1 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Chart 0.15)
+  0.5 m at (1489.3, 192.3), x 1489..1490 z 192..193, by box [1488.9,192.1 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Chart 0.15)
+  0.5 m at (1431.3, 192.3), x 1431..1432 z 192..193, by box [1430.9,192.1 0.6x0.6]  (Surf concrete, Chart 0.15, Chart glow, Chart 0.38)
+  0.5 m at (1426.8, 192.3), x 1427..1427 z 192..193, by box [1426.5,192.1 0.6x0.6]  (Surf concrete, Chart 0.15, Chart glow, Chart 0.38)
+  0.5 m at (1409.3, 192.3), x 1409..1410 z 192..193, by box [1408.9,192.1 0.6x0.6]  (Surf concrete, Chart 0.15, Chart 0.38, Surf brushed)
+  0.5 m at (1037.3, 192.3), x 1037..1038 z 192..193, by box [1037.2,192.1 0.6x0.6]  (Surf concrete, Lit, Surf brushed, Surf cobble)
+  0.5 m at (1033.3, 192.3), x 1033..1034 z 192..193, by box [1032.8,192.1 0.6x0.6]  (Surf concrete, Lit, Surf brushed, Surf ashlar)
+  0.5 m at (1019.8, 192.3), x 1020..1020 z 192..193, by box [1019.4,192.1 0.6x0.6]  (Surf concrete, Lit, Surf brushed, Surf ashlar)
+  0.5 m at (1001.8, 192.3), x 1002..1002 z 192..193, by box [1001.7,192.1 0.6x0.6]  (Surf concrete, Lit, Surf brushed, Surf ashlar)
+  0.5 m at (997.8, 192.3), x 998..998 z 192..193, by box [997.3,192.1 0.6x0.6]  (Surf concrete, Lit, Surf brushed, Surf ashlar)
+  0.5 m at (984.3, 192.3), x 984..985 z 192..193, by box [983.9,192.1 0.6x0.6]  (Surf concrete, Surf brushed, Lit, Surf ashlar)
+  0.5 m at (947.3, 192.3), x 947..948 z 192..193, by box [946.8,192.1 0.6x0.6]  (Surf concrete, Shade, Chart 0.38, Lit)
+  0.5 m at (932.8, 192.3), x 933..933 z 192..193, by box [932.6,192.1 0.6x0.6]  (Surf concrete, Shade, Chart 0.38, Lit)
+  0.5 m at (914.3, 192.3), x 914..915 z 192..193, by box [913.9,192.1 0.6x0.6]  (Surf concrete, Shade, Lit, Chart 0.38)
+  0.5 m at (1533.8, 187.8), x 1534..1534 z 188..188, by box [1533.5,187.3 0.6x0.6]  (Surf concrete, Chart 0.38, Shade, Lit)
+  0.5 m at (1509.3, 187.8), x 1509..1510 z 188..188, by box [1509.0,187.3 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Chart 0.15)
+  0.5 m at (1470.8, 187.8), x 1471..1471 z 188..188, by box [1470.5,187.3 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Chart 0.15)
+  0.5 m at (1426.8, 187.8), x 1427..1427 z 188..188, by box [1426.5,187.3 0.6x0.6]  (Surf concrete, Chart 0.15, Chart glow, Chart 0.38)
+  0.5 m at (-1389.8, 111.8), x -1390..-1390 z 112..112, by box [-1391.0,20.0 4.0x91.9]  (Mountains, Shore rocks, Snow)
+  0.5 m at (1418.3, -99.3), x 1418..1419 z -100..-99, by box [1417.7,-99.7 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Lit)
+  0.5 m at (1523.8, 99.8), x 1524..1524 z 100..100, by box [1523.5,99.4 0.6x0.6]  (Surf concrete, Chart glow, Shade, Lit)
+  0.5 m at (1409.3, -180.3), x 1409..1410 z -181..-180, by box [1408.9,-180.4 0.6x0.6]  (Surf concrete, Shade, Chart 0.15, Lit)
+  0.5 m at (1533.8, -184.8), x 1534..1534 z -185..-185, by box [1533.5,-185.2 0.6x0.6]  (Surf concrete, Chart 0.38, Shade, Lit)
+  0.5 m at (1513.8, -184.8), x 1514..1514 z -185..-185, by box [1513.4,-185.2 0.6x0.6]  (Surf concrete, Chart 0.38, Chart glow, Chart 0.66)
+  0.5 m at (1509.3, -184.8), x 1509..1510 z -185..-185, by box [1509.0,-185.2 0.6x0.6]  (Surf concrete, Chart 0.38, Chart glow, Chart 0.66)
+  0.5 m at (1470.8, -184.8), x 1471..1471 z -185..-185, by box [1470.5,-185.2 0.6x0.6]  (Surf concrete, Shade, Chart 0.38, Lit)
+  0.5 m at (1453.3, -184.8), x 1453..1454 z -185..-185, by box [1452.9,-185.2 0.6x0.6]  (Surf concrete, Shade, Chart glow, Chart 0.38)
+  0.5 m at (1448.8, -184.8), x 1449..1449 z -185..-185, by box [1448.5,-185.2 0.6x0.6]  (Surf concrete, Shade, Chart glow, Chart 0.38)
+  0.5 m at (1426.8, -184.8), x 1427..1427 z -185..-185, by box [1426.5,-185.2 0.6x0.6]  (Surf concrete, Shade, Chart glow, Chart 0.15)
+  0.5 m at (1523.8, -186.8), x 1524..1524 z -187..-187, by box [1523.5,-187.2 0.6x0.6]  (Surf concrete, Chart 0.38, Chart glow, Chart 0.66)
+  0.5 m at (1499.3, -186.8), x 1499..1500 z -187..-187, by box [1499.0,-187.2 0.6x0.6]  (Surf concrete, Chart 0.38, Chart glow, Chart 0.66)
+  0.5 m at (1462.3, -186.8), x 1462..1463 z -187..-187, by box [1461.7,-187.2 0.6x0.6]  (Surf concrete, Shade, Chart glow, Chart 0.38)
+  0.5 m at (741.3, -680.3), x 741..742 z -681..-680, by box [605.5,-1594.0 276.0x914.0]  (Shade, Surf ashlar, Chart 0.66, Chart 0.38)
+  0.5 m at (-442.8, -671.3), x -443..-443 z -672..-671, by box [-443.0,-673.5 11.0x21.5]  (Near)
+  0.5 m at (-427.8, -671.3), x -428..-428 z -672..-671, by box [-430.0,-673.5 2.5x21.5]  (Near)
+  0.5 m at (-106.3, -622.3), x -107..-106 z -623..-622, by box [-107.5,-627.0 1.0x65.5]  (palm0(Clone), bluff5(Clone))
+  0.5 m at (1805.8, -656.8), x 1806..1806 z -657..-657, by box [1803.0,-657.0 3.0x47.0]  (Surf grass, Rock#8C7B64, Rock#A08E76, Shade)
+  0.5 m at (1244.8, -657.3), x 1245..1245 z -658..-657, by box [1242.0,-657.5 3.0x47.5]  (Rock#8C7B64, Shade, Surf grass, Rock#A08E76)
+  0.5 m at (-253.3, -661.8), x -254..-253 z -662..-662, by box [-259.0,-671.5 6.0x19.5]; only its far-off shape stands there  (Near, Far)
+  0.5 m at (-310.3, -661.8), x -311..-310 z -662..-662, by box [-327.0,-672.5 17.0x20.5]; only its far-off shape stands there  (Far, Near)
+  0.5 m at (-326.8, -661.8), x -327..-327 z -662..-662, by box [-327.0,-672.5 17.0x20.5]; only its far-off shape stands there  (Far, Near)
+  0.5 m at (-409.3, -661.8), x -410..-409 z -662..-662, by box [-423.0,-671.5 14.0x19.5]; only its far-off shape stands there  (Near, Far)
+  0.5 m at (-422.8, -661.8), x -423..-423 z -662..-662, by box [-423.0,-671.5 14.0x19.5]; only its far-off shape stands there  (Near, Far)
+  0.5 m at (1257.3, -662.3), x 1257..1258 z -663..-662, by box [1254.0,-662.0 3.0x52.5]  (Rock#8C7B64, Shade, Rock#A08E76)
+  0.5 m at (-422.8, -669.3), x -423..-423 z -670..-669, by box [-423.0,-671.5 14.0x19.5]  (Near)
+  0.5 m at (-253.3, -664.8), x -254..-253 z -665..-665, by box [-259.0,-671.5 6.0x19.5]; only its far-off shape stands there  (Near, Far)
+  0.5 m at (-409.3, -664.8), x -410..-409 z -665..-665, by box [-423.0,-671.5 14.0x19.5]; only its far-off shape stands there  (Near, Far)
+  0.5 m at (-422.8, -664.8), x -423..-423 z -665..-665, by box [-423.0,-671.5 14.0x19.5]; only its far-off shape stands there  (Near, Far)
+  0.5 m at (-310.3, -665.3), x -311..-310 z -666..-665, by box [-327.0,-672.5 17.0x20.5]; only its far-off shape stands there  (Far, Near)
+  0.5 m at (-326.8, -665.3), x -327..-327 z -666..-665, by box [-327.0,-672.5 17.0x20.5]; only its far-off shape stands there  (Far, Near)
+  0.5 m at (1431.3, -180.3), x 1431..1432 z -181..-180, by box [1430.9,-180.4 0.6x0.6]  (Surf concrete, Shade, Chart glow, Chart 0.15)
+  0.5 m at (1453.3, -180.3), x 1453..1454 z -181..-180, by box [1452.9,-180.4 0.6x0.6]  (Surf concrete, Shade, Chart glow, Chart 0.38)
+  0.5 m at (1470.8, -180.3), x 1471..1471 z -181..-180, by box [1470.5,-180.4 0.6x0.6]  (Surf concrete, Shade, Chart 0.38, Lit)
+  0.5 m at (1489.3, -180.3), x 1489..1490 z -181..-180, by box [1488.9,-180.4 0.6x0.6]  (Surf concrete, Chart 0.38, Shade, Chart 0.66)
+  0.5 m at (1499.3, 99.8), x 1499..1500 z 100..100, by box [1499.0,99.4 0.6x0.6]  (Surf concrete, Chart glow, Shade, Lit)
+  0.5 m at (1533.8, 97.8), x 1534..1534 z 98..98, by box [1533.5,97.4 0.6x0.6]  (Surf concrete, Surf slabs, Shade, Chart 0.38)
+  0.5 m at (1513.8, 97.8), x 1514..1514 z 98..98, by box [1513.4,97.4 0.6x0.6]  (Surf concrete, Chart glow, Shade, Lit)
+  0.5 m at (1489.3, 97.8), x 1489..1490 z 98..98, by box [1488.9,97.4 0.6x0.6]  (Surf concrete, Shade, Chart 0.38, Lit)
+  0.5 m at (1533.8, 92.8), x 1534..1534 z 93..93, by box [1533.5,92.6 0.6x0.6]  (Surf concrete, Shade, Chart 0.38, Chart 0.66)
+  0.5 m at (1513.8, 92.8), x 1514..1514 z 93..93, by box [1513.4,92.6 0.6x0.6]  (Surf concrete, Chart glow, Shade, Lit)
+  0.5 m at (1509.3, 92.8), x 1509..1510 z 93..93, by box [1509.0,92.6 0.6x0.6]  (Surf concrete, Chart glow, Shade, Lit)
+  0.5 m at (1523.8, 90.8), x 1524..1524 z 91..91, by box [1523.5,90.6 0.6x0.6]  (Surf concrete, Chart glow, Shade, Lit)
+  0.5 m at (1499.3, 90.8), x 1499..1500 z 91..91, by box [1499.0,90.6 0.6x0.6]  (Surf concrete, Chart glow, Shade, Lit)
+  0.5 m at (1523.8, -90.8), x 1524..1524 z -91..-91, by box [1523.5,-90.9 0.6x0.6]  (Surf concrete, Chart 0.38, Lit, Chart 0.66)
+  0.5 m at (1499.3, -90.8), x 1499..1500 z -91..-91, by box [1499.0,-90.9 0.6x0.6]  (Surf concrete, Surf brushed, Chart 0.38, Lit)
+  0.5 m at (1513.8, -92.8), x 1514..1514 z -93..-93, by box [1513.4,-92.9 0.6x0.6]  (Surf concrete, Surf brushed, Chart 0.38, Lit)
+  0.5 m at (1489.3, -92.8), x 1489..1490 z -93..-93, by box [1488.9,-92.9 0.6x0.6]  (Surf concrete, Surf brushed, Chart 0.38, Lit)
+  0.5 m at (1453.3, -92.8), x 1453..1454 z -93..-93, by box [1452.9,-92.9 0.6x0.6]  (Surf concrete, Chart 0.66, Chart 0.38, Lit)
+  0.5 m at (-1324.8, 105.8), x -1325..-1325 z 106..106, by box [-1327.0,26.0 4.0x80.1]  (Lake water, Shore rocks, Mountains, Snow)
+  0.5 m at (1431.3, -92.8), x 1431..1432 z -93..-93, by box [1430.9,-92.9 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Lit)
+  0.5 m at (1409.3, -92.8), x 1409..1410 z -93..-93, by box [1408.9,-92.9 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Lit)
+  0.5 m at (1533.8, -97.3), x 1534..1534 z -98..-97, by box [1533.5,-97.7 0.6x0.6]  (Surf concrete, Chart 0.38, Lit, Shade)
+  0.5 m at (1509.3, -97.3), x 1509..1510 z -98..-97, by box [1509.0,-97.7 0.6x0.6]  (Surf concrete, Surf brushed, Chart 0.38, Lit)
+  0.5 m at (1470.8, -97.3), x 1471..1471 z -98..-97, by box [1470.5,-97.7 0.6x0.6]  (Surf concrete, Chart 0.38, Lit, Chart 0.66)
+  0.5 m at (1448.8, -97.3), x 1449..1449 z -98..-97, by box [1448.5,-97.7 0.6x0.6]  (Surf concrete, Chart 0.66, Chart 0.38, Lit)
+  0.5 m at (1426.8, -97.3), x 1427..1427 z -98..-97, by box [1426.5,-97.7 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Lit)
+  0.5 m at (1409.3, -97.3), x 1409..1410 z -98..-97, by box [1408.9,-97.7 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Lit)
+  0.5 m at (1523.8, -99.3), x 1524..1524 z -100..-99, by box [1523.5,-99.7 0.6x0.6]  (Surf concrete, Chart 0.38, Lit, Chart 0.66)
+  0.5 m at (1499.3, -99.3), x 1499..1500 z -100..-99, by box [1499.0,-99.7 0.6x0.6]  (Surf concrete, Surf brushed, Chart 0.38, Lit)
+  0.5 m at (-409.3, -669.3), x -410..-409 z -670..-669, by box [-423.0,-671.5 14.0x19.5]  (Near)
+  0.5 m at (1523.8, -178.3), x 1524..1524 z -179..-178, by box [1523.5,-178.4 0.6x0.6]  (Surf concrete, Chart 0.38, Chart glow, Chart 0.66)
+  0.5 m at (1499.3, -178.3), x 1499..1500 z -179..-178, by box [1499.0,-178.4 0.6x0.6]  (Surf concrete, Chart 0.38, Chart glow, Chart 0.66)
+  0.5 m at (1533.8, -180.3), x 1534..1534 z -181..-180, by box [1533.5,-180.4 0.6x0.6]  (Surf concrete, Surf slabs, Chart 0.38, Shade)
+  0.5 m at (1513.8, -180.3), x 1514..1514 z -181..-180, by box [1513.4,-180.4 0.6x0.6]  (Surf concrete, Chart 0.38, Chart glow, Chart 0.66)
+  0.5 m at (1426.8, -92.8), x 1427..1427 z -93..-93, by box [1426.5,-92.9 0.6x0.6]  (Surf concrete, Chart 0.38, Chart 0.66, Lit)
+  0.5 m at (-253.3, -669.3), x -254..-253 z -670..-669, by box [-259.0,-671.5 6.0x19.5]  (Near)
   ground you can't get to although nothing stands on it: 37 pieces over 300 m2
     9363 m2, x -756..-651 z -478..-363, one spot (-754, -477)
     4309 m2, x 540..634 z 968..1063, one spot (540, 968)
-    2347 m2, x 296..345 z -901..-764, one spot (296, -900)
+    2898 m2, x 296..345 z -901..-764, one spot (296, -900)
     1372 m2, x -642..-514 z -121..-34, one spot (-516, -120)
     1214 m2, x -648..-519 z -27..25, one spot (-646, -26)
     855 m2, x -157..-117 z 175..218, one spot (-132, 175)
@@ -1333,5 +634,5 @@ FAIL  home, rails and center barriers: 19 stretches you can't see
   picture 2131: car spot 10
   picture 2132: car spot 11
   picture 2133: car spot 12
-1250 FAILED
+551 FAILED
 done
