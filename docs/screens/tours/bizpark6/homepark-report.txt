@@ -1,0 +1,79 @@
+173 Skärgårdsbåtar garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 0 bay 0, feet -4.4
+ok    walked to the elevator
+ok    buttons come up
+ok    skargard ride Garage to Shop took 8.9 s
+ok    up in biz:skargard
+ok    room to step out in biz:skargard at 2.0, 4.5
+ok    skargard ride Shop to Garage took 12.4 s
+ok    back at the cars
+ok    walked out to the street
+174 Fikabaren Kanel garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 0 bay 0, feet -4.4
+ok    walked to the elevator
+ok    buttons come up
+ok    fika ride Garage to Shop took 8.9 s
+ok    up in biz:fika
+ok    room to step out in biz:fika at 2.0, 4.5
+ok    fika ride Shop to Garage took 12.3 s
+ok    back at the cars
+ok    walked out to the street
+175 Hotell Nordstjärnan garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 0 bay 0, feet -4.4
+ok    walked to the elevator
+ok    buttons come up
+ok    nordstjarna ride Garage to Shop took 8.9 s
+ok    up in biz:nordstjarna
+ok    room to step out in biz:nordstjarna at 2.0, 4.5
+ok    nordstjarna ride Shop to Garage took 12.5 s
+ok    back at the cars
+ok    walked out to the street
+176 Norrsken Design garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 0 bay 0, feet -4.4
+ok    walked to the elevator
+ok    buttons come up
+ok    norrsken ride Garage to Shop took 8.9 s
+ok    up in biz:norrsken
+ok    room to step out in biz:norrsken at 2.0, 4.5
+ok    norrsken ride Shop to Garage took 12.5 s
+ok    back at the cars
+ok    walked out to the street
+177 Bryggeri Söder garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 0 bay 0, feet 13.6
+ok    walked to the elevator
+ok    buttons come up
+ok    bryggeri ride Garage to Shop took 8.9 s
+ok    up in biz:bryggeri
+ok    room to step out in biz:bryggeri at 2.0, 4.5
+ok    bryggeri ride Shop to Garage took 12.4 s
+ok    back at the cars
+ok    walked out to the street
+178 Gamla Krogen garage, ground over the hall 0.0 to 0.0
+WRONG room to drive in: ahead True, from the left False, the right False, straight on False
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 0 bay 0, feet -4.4
+ok    walked to the elevator
+ok    buttons come up
+ok    krogen ride Garage to Shop took 8.9 s
+ok    up in biz:krogen
+ok    room to step out in biz:krogen at 2.0, 4.5
+ok    krogen ride Shop to Garage took 12.6 s
+ok    back at the cars
+ok    walked out to the street
+1 WRONG
