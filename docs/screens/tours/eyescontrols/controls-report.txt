@@ -1,0 +1,63 @@
+PASS  home: no buttons on top of each other
+PASS  the map is in the corner indoors
+PASS  needs stay away while you're fine
+PASS  the button finds the fridge  (Fridge, says Grab a snack)
+INFO  fridge spot (7.6, 0.0, 3.8), 1 in reach
+PASS  the button finds the stove  (Stove, says Practice a new recipe  $15)
+INFO  stove spot (9.5, 0.0, 3.9), 2 in reach
+PASS  the button finds the sofa  (Sofa, says Watch TV)
+INFO  sofa spot (3.0, 0.0, 1.5), 1 in reach
+PASS  the button finds the bed  (Bed, says Sleep)
+INFO  bed spot (3.8, 0.0, 8.2), 1 in reach
+PASS  the button finds the computer  (Computer, says Do a freelance gig)
+INFO  computer spot (10.6, 0.0, 8.3), 1 in reach
+PASS  holding it opens everything else  (Fridge)
+PASS  check can be pressed
+FAIL  a tap does the first thing  (nothing)
+FAIL  then it says Stop or Get up  ()
+FAIL  check can be pressed
+PASS  and stops it
+PASS  the home button  (Home)
+PASS  tapping the floor never moves you  (0.00)
+PASS  holding the phone  (Phone)
+PASS  My Places opens
+PASS  Runners opens
+PASS  Crew opens
+PASS  Kingpin opens
+PASS  Stash opens
+PASS  My cars opens
+PASS  Call opens
+PASS  phone can be pressed
+FAIL  a tap opens the phone
+PASS  Time can be pressed
+FAIL  tapping the time  (none)
+PASS  street: no buttons on top of each other
+INFO  at a shop door: Say hi / 
+FAIL  at a door it says Go in
+PASS  check can be pressed
+FAIL  and takes you in
+INFO  inside: Chat
+PASS  somebody in front of you  (Someone new, says Chat)
+PASS  a full push walks  (3.3 m/s)
+PASS  past the rim runs  (6.2 m/s)
+PASS  and letting go stops
+PASS  up can be pressed
+FAIL  a tap jumps
+PASS  holding it crouches  (0.95)
+FAIL  the view comes down  (0.00)
+PASS  sneaking is slow  (1.9 m/s)
+PASS  holding it again: quiet things  (Sneaking)
+FAIL  still down with the dial up
+PASS  up can be pressed
+FAIL  a tap stands you up
+PASS  the gun button shows your gun
+FAIL  holding it: the weapon wheel  (none)
+PASS  crosshair can be pressed
+FAIL  a tap draws
+PASS  gun out: no buttons on top of each other
+FAIL  the big button makes room
+PASS  hurt: no buttons on top of each other
+PASS  the same map in the car
+PASS  and after it
+14 FAILED
+FAIL  controls
