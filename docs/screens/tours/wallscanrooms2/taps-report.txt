@@ -14,13 +14,10 @@ PASS  somebody's house 10: 171 squares to walk on, 154 edges, 0 blocked with not
 PASS  somebody's house 11: 171 squares to walk on, 154 edges, 0 blocked with nothing there
 PASS  gala: 304 squares to walk on, 156 edges, 0 blocked with nothing there
 PASS  evidence: 74 squares to walk on, 42 edges, 0 blocked with nothing there
-FAIL  hold 2: 86 squares to walk on, 108 edges, 5 blocked with nothing there (1161, 2880) (1162, 2908) (1163, 2908) (1164, 2908) (1165, 2908)
-    all of hold 2: 1161,2880/0.0 1162,2908/none 1163,2908/none 1164,2908/none 1165,2908/none
-FAIL  hold 3: 86 squares to walk on, 108 edges, 5 blocked with nothing there (1161, 2880) (1162, 2908) (1163, 2908) (1164, 2908) (1165, 2908)
-    all of hold 3: 1161,2880/0.0 1162,2908/none 1163,2908/none 1164,2908/none 1165,2908/none
+PASS  hold 2: 86 squares to walk on, 108 edges, 0 blocked with nothing there
+PASS  hold 3: 86 squares to walk on, 108 edges, 0 blocked with nothing there
 PASS  chop shop: 188 squares to walk on, 86 edges, 0 blocked with nothing there
-FAIL  spark lab: 187 squares to walk on, 128 edges, 1 blocked with nothing there (4901, 2737)
-    all of spark lab: 4901,2737/0.0
+PASS  spark lab: 188 squares to walk on, 126 edges, 0 blocked with nothing there
 PASS  yacht cabin: 198 squares to walk on, 88 edges, 0 blocked with nothing there
 PASS  car warehouse: 955 squares to walk on, 366 edges, 0 blocked with nothing there
 PASS  tunnel station: 187 squares to walk on, 84 edges, 0 blocked with nothing there
@@ -37,12 +34,9 @@ PASS  cabin: 84 squares to walk on, 92 edges, 0 blocked with nothing there
 PASS  understop: 360 squares to walk on, 114 edges, 0 blocked with nothing there
 PASS  undervault: 187 squares to walk on, 76 edges, 0 blocked with nothing there
 PASS  tower cab: 74 squares to walk on, 58 edges, 0 blocked with nothing there
-FAIL  deploy: 10689 squares to walk on, 1874 edges, 5 blocked with nothing there (4455, 2973) (4454, 2973) (4446, 2973) (4438, 2973) (4437, 2973)
-    all of deploy: 4455,2973/0.0 4454,2973/0.0 4446,2973/0.0 4438,2973/0.0 4437,2973/0.0
-FAIL  deploysnow: 10689 squares to walk on, 1874 edges, 5 blocked with nothing there (4455, 4173) (4454, 4173) (4446, 4173) (4438, 4173) (4437, 4173)
-    all of deploysnow: 4455,4173/0.0 4454,4173/0.0 4446,4173/0.0 4438,4173/0.0 4437,4173/0.0
-FAIL  deployjungle: 10689 squares to walk on, 1874 edges, 4 blocked with nothing there (4455, 5373) (4454, 5373) (4446, 5373) (4437, 5373)
-    all of deployjungle: 4455,5373/0.0 4454,5373/0.0 4446,5373/0.0 4437,5373/0.0
+PASS  deploy: 10721 squares to walk on, 1856 edges, 0 blocked with nothing there
+PASS  deploysnow: 10721 squares to walk on, 1856 edges, 0 blocked with nothing there
+PASS  deployjungle: 10721 squares to walk on, 1856 edges, 0 blocked with nothing there
 PASS  fleet: 6815 squares to walk on, 1270 edges, 0 blocked with nothing there
 40 rooms
-25 FAILED
+ALL PASS
