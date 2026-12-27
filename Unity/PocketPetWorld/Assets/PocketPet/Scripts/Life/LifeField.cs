@@ -730,7 +730,7 @@ namespace PocketPet
             HustleCard(body, 0, "Your airfield", "airplane", "#2D6CDF", a, new List<(string, bool, Action)>
             {
                 ("Go to Eastgate Field", true, () => { Hud.CloseModal(); SetWaypoint(Town.FieldStand, "Eastgate Field"); }),
-                (OwnField ? "Open the Empire app" : "About buying it", true, () => { Hud.CloseModal(); if (OwnField) OpenCeo("eastgate"); else OpenBizAbout("eastgate"); }),
+                (OwnField ? "Run the business" : "About buying it", true, () => { Hud.CloseModal(); if (OwnField) OpenCeo("eastgate"); else OpenBizAbout("eastgate"); }),
             });
             string b = "Scenic loops, skydive drops, sunset charters and, after dark, runs for Los Halcones. You fly them all yourself.\n" + Save.fieldFlights + " flights  ·  earned $" + Save.fieldEarned.ToString("N0") + "  ·  " + Save.fieldRuns + " runs";
             HustleCard(body, 1, "Fly", "airplane-departure", "#1F4E8C", b, new List<(string, bool, Action)>

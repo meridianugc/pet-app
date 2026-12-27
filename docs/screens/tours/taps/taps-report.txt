@@ -22,409 +22,404 @@ PASS  level 2: brought back from inside the walls  (at (8462, 2730))
 PASS  level 2: brought back with nothing to go by  (at (8412, 2776))
 PASS  level 2: brought back from off the edge  (at (8426, 2744))
 PASS  got to level 3
-PASS  level 3: 240 taps, 209 walked, 31 ignored
-PASS  level 3: brought back from inside the walls  (at (8636, 2762))
+PASS  level 3: 240 taps, 206 walked, 34 ignored
+PASS  level 3: brought back from inside the walls  (at (8621, 2737))
 PASS  level 3: brought back with nothing to go by  (at (8638, 2771))
-PASS  level 3: brought back from off the edge  (at (8625, 2768))
+PASS  level 3: brought back from off the edge  (at (8622, 2771))
 PASS  got to level 5
 PASS  level 5: 240 taps, 152 walked, 88 ignored
 PASS  level 5: brought back from inside the walls  (at (9069, 2767))
 PASS  level 5: brought back with nothing to go by  (at (9054, 2773))
 PASS  level 5: brought back from off the edge  (at (9045, 2744))
 PASS  got to level 6
-PASS  level 6: 240 taps, 149 walked, 91 ignored
-PASS  level 6: brought back from inside the walls  (at (9243, 2742))
+PASS  level 6: 240 taps, 148 walked, 92 ignored
+PASS  level 6: brought back from inside the walls  (at (9242, 2741))
 PASS  level 6: brought back with nothing to go by  (at (9220, 2747))
 PASS  level 6: brought back from off the edge  (at (9223, 2742))
-PASS  got to level 7
-PASS  level 7: 240 taps, 192 walked, 48 ignored
-PASS  level 7: brought back from inside the walls  (at (9418, 2757))
-PASS  level 7: brought back with nothing to go by  (at (9408, 2763))
-PASS  level 7: brought back from off the edge  (at (9426, 2755))
-PASS  job chef: 240 taps, 214 walked, 26 ignored
-PASS  job chef: brought back from off the edge  (at (417, 2730))
-PASS  job mechanic: 240 taps, 217 walked, 23 ignored
-PASS  job mechanic: brought back from inside the walls  (at (404, 2770))
+PASS  job chef: 240 taps, 216 walked, 24 ignored
+PASS  job chef: brought back from off the edge  (at (406, 2734))
+PASS  job mechanic: 240 taps, 215 walked, 25 ignored
+PASS  job mechanic: brought back from inside the walls  (at (408, 2760))
 PASS  job mechanic: brought back with nothing to go by  (at (406, 2768))
-PASS  job mechanic: brought back from off the edge  (at (414, 2763))
-PASS  job medical: 240 taps, 212 walked, 28 ignored
-PASS  job medical: brought back from off the edge  (at (408, 2791))
-PASS  job police: 240 taps, 215 walked, 25 ignored
-PASS  job police: brought back from off the edge  (at (412, 2829))
-PASS  job pharmacy: 240 taps, 210 walked, 30 ignored
-PASS  job pharmacy: brought back from off the edge  (at (406, 2858))
+PASS  job mechanic: brought back from off the edge  (at (412, 2769))
+PASS  job medical: 240 taps, 201 walked, 39 ignored
+PASS  job medical: brought back from off the edge  (at (405, 2800))
+PASS  job police: 240 taps, 209 walked, 31 ignored
+PASS  job police: brought back from off the edge  (at (403, 2825))
+PASS  job pharmacy: 240 taps, 207 walked, 33 ignored
+PASS  job pharmacy: brought back from off the edge  (at (400, 2858))
 PASS  job army: 240 taps, 226 walked, 14 ignored
-PASS  job army: brought back from inside the walls  (at (4019, 2915))
-PASS  job army: brought back with nothing to go by  (at (4002, 2905))
-PASS  job army: brought back from off the edge  (at (4046, 2911))
-PASS  gun shop: 240 taps, 204 walked, 36 ignored
-PASS  gun shop: brought back from inside the walls  (at (464, 2734))
+PASS  job army: brought back from inside the walls  (at (4016, 2910))
+PASS  job army: brought back with nothing to go by  (at (4002, 2902))
+PASS  job army: brought back from off the edge  (at (4021, 2919))
+PASS  gun shop: 240 taps, 209 walked, 31 ignored
+PASS  gun shop: brought back from inside the walls  (at (460, 2737))
 PASS  gun shop: brought back with nothing to go by  (at (461, 2732))
-PASS  gun shop: brought back from off the edge  (at (465, 2730))
-PASS  club: 240 taps, 219 walked, 21 ignored
-PASS  club: brought back from inside the walls  (at (713, 2745))
-PASS  club: brought back with nothing to go by  (at (701, 2732))
-PASS  club: brought back from off the edge  (at (712, 2743))
-PASS  bowling: 240 taps, 200 walked, 40 ignored
-PASS  bowling: brought back from inside the walls  (at (880, 2739))
-PASS  bowling: brought back with nothing to go by  (at (880, 2741))
+PASS  gun shop: brought back from off the edge  (at (471, 2730))
+PASS  club: 240 taps, 216 walked, 24 ignored
+PASS  club: brought back from inside the walls  (at (711, 2730))
+PASS  club: brought back with nothing to go by  (at (701, 2736))
+PASS  club: brought back from off the edge  (at (706, 2741))
+PASS  bowling: 240 taps, 207 walked, 33 ignored
+PASS  bowling: brought back from inside the walls  (at (880, 2738))
+PASS  bowling: brought back with nothing to go by  (at (865, 2743))
 PASS  bowling: brought back from off the edge  (at (880, 2733))
-PASS  lounge: 240 taps, 220 walked, 20 ignored
-PASS  lounge: brought back from inside the walls  (at (529, 2707))
-PASS  lounge: brought back with nothing to go by  (at (524, 2707))
-PASS  lounge: brought back from off the edge  (at (532, 2700))
-PASS  cottage: 240 taps, 184 walked, 56 ignored
-PASS  cottage: brought back from inside the walls  (at (816, 2740))
+PASS  lounge: 240 taps, 217 walked, 23 ignored
+PASS  lounge: brought back from inside the walls  (at (537, 2707))
+PASS  lounge: brought back with nothing to go by  (at (541, 2708))
+PASS  lounge: brought back from off the edge  (at (520, 2712))
+PASS  cottage: 240 taps, 191 walked, 49 ignored
+PASS  cottage: brought back from inside the walls  (at (809, 2730))
 PASS  cottage: brought back with nothing to go by  (at (801, 2741))
-PASS  cottage: brought back from off the edge  (at (815, 2737))
-PASS  vault: 240 taps, 214 walked, 26 ignored
-FAIL  vault: brought back from inside the walls  (at (972, 2730))
-PASS  vault: brought back with nothing to go by  (at (972, 2730))
-FAIL  vault: brought back from off the edge  (at (976, 2733))
-PASS  hideout: 240 taps, 165 walked, 75 ignored
-FAIL  hideout: brought back from inside the walls  (at (979, 2733))
-FAIL  hideout: brought back with nothing to go by  (at (979, 2733))
+PASS  cottage: brought back from off the edge  (at (809, 2734))
+PASS  vault: 240 taps, 201 walked, 39 ignored
+PASS  vault: brought back from inside the walls  (at (972, 2740))
+PASS  vault: brought back with nothing to go by  (at (975, 2732))
+PASS  vault: brought back from off the edge  (at (976, 2733))
+PASS  hideout: 240 taps, 164 walked, 76 ignored
+PASS  hideout: brought back from inside the walls  (at (1001, 2741))
+PASS  hideout: brought back with nothing to go by  (at (1015, 2730))
 PASS  hideout: brought back from off the edge  (at (976, 2737))
-PASS  home villa: 240 taps, 186 walked, 54 ignored
-PASS  home villa: brought back from inside the walls  (at (569, 2731))
+PASS  home villa: 240 taps, 190 walked, 50 ignored
+PASS  home villa: brought back from inside the walls  (at (578, 2737))
 PASS  home villa: brought back with nothing to go by  (at (561, 2732))
-PASS  home villa: brought back from off the edge  (at (580, 2737))
-PASS  home beach0: 240 taps, 194 walked, 46 ignored
-PASS  home beach0: brought back from inside the walls  (at (581, 2739))
+PASS  home villa: brought back from off the edge  (at (562, 2731))
+PASS  home beach0: 240 taps, 186 walked, 54 ignored
+PASS  home beach0: brought back from inside the walls  (at (569, 2731))
 PASS  home beach0: brought back with nothing to go by  (at (561, 2732))
-PASS  home beach0: brought back from off the edge  (at (580, 2733))
-PASS  home beach1: 240 taps, 206 walked, 34 ignored
-PASS  home beach1: brought back from inside the walls  (at (560, 2736))
+PASS  home beach0: brought back from off the edge  (at (580, 2737))
+PASS  home beach1: 240 taps, 194 walked, 46 ignored
+PASS  home beach1: brought back from inside the walls  (at (581, 2739))
 PASS  home beach1: brought back with nothing to go by  (at (561, 2732))
-PASS  home beach1: brought back from off the edge  (at (580, 2739))
-PASS  home beach2: 240 taps, 173 walked, 67 ignored
-PASS  home beach2: brought back from inside the walls  (at (584, 2733))
+PASS  home beach1: brought back from off the edge  (at (580, 2733))
+PASS  home beach2: 240 taps, 206 walked, 34 ignored
+PASS  home beach2: brought back from inside the walls  (at (560, 2736))
 PASS  home beach2: brought back with nothing to go by  (at (561, 2732))
-PASS  home beach2: brought back from off the edge  (at (569, 2730))
-PASS  home beach3: 240 taps, 203 walked, 37 ignored
-PASS  home beach3: brought back from inside the walls  (at (582, 2730))
+PASS  home beach2: brought back from off the edge  (at (580, 2739))
+PASS  home beach3: 240 taps, 173 walked, 67 ignored
+PASS  home beach3: brought back from inside the walls  (at (584, 2733))
 PASS  home beach3: brought back with nothing to go by  (at (561, 2732))
-PASS  home beach3: brought back from off the edge  (at (575, 2730))
-PASS  home beach4: 240 taps, 193 walked, 47 ignored
-PASS  home beach4: brought back from inside the walls  (at (578, 2738))
+PASS  home beach3: brought back from off the edge  (at (569, 2730))
+PASS  home beach4: 240 taps, 203 walked, 37 ignored
+PASS  home beach4: brought back from inside the walls  (at (582, 2730))
 PASS  home beach4: brought back with nothing to go by  (at (561, 2732))
-PASS  home beach4: brought back from off the edge  (at (576, 2738))
-PASS  home beach5: 240 taps, 201 walked, 39 ignored
-PASS  home beach5: brought back from inside the walls  (at (582, 2738))
+PASS  home beach4: brought back from off the edge  (at (575, 2730))
+PASS  home beach5: 240 taps, 193 walked, 47 ignored
+PASS  home beach5: brought back from inside the walls  (at (578, 2738))
 PASS  home beach5: brought back with nothing to go by  (at (561, 2732))
-PASS  home beach5: brought back from off the edge  (at (571, 2735))
-PASS  home cabin0: 240 taps, 183 walked, 57 ignored
-PASS  home cabin0: brought back from inside the walls  (at (580, 2738))
+PASS  home beach5: brought back from off the edge  (at (576, 2738))
+PASS  home cabin0: 240 taps, 203 walked, 37 ignored
+PASS  home cabin0: brought back from inside the walls  (at (582, 2738))
 PASS  home cabin0: brought back with nothing to go by  (at (561, 2732))
-PASS  home cabin0: brought back from off the edge  (at (574, 2736))
-PASS  home cabin1: 240 taps, 191 walked, 49 ignored
-PASS  home cabin1: brought back from inside the walls  (at (582, 2732))
+PASS  home cabin0: brought back from off the edge  (at (571, 2735))
+PASS  home cabin1: 240 taps, 183 walked, 57 ignored
+PASS  home cabin1: brought back from inside the walls  (at (580, 2738))
 PASS  home cabin1: brought back with nothing to go by  (at (561, 2732))
-PASS  home cabin1: brought back from off the edge  (at (576, 2735))
-PASS  home cabin2: 240 taps, 201 walked, 39 ignored
-PASS  home cabin2: brought back from inside the walls  (at (570, 2730))
+PASS  home cabin1: brought back from off the edge  (at (574, 2736))
+PASS  home cabin2: 240 taps, 191 walked, 49 ignored
+PASS  home cabin2: brought back from inside the walls  (at (582, 2732))
 PASS  home cabin2: brought back with nothing to go by  (at (561, 2732))
-PASS  home cabin2: brought back from off the edge  (at (573, 2741))
-PASS  home cabin3: 240 taps, 195 walked, 45 ignored
-PASS  home cabin3: brought back from inside the walls  (at (579, 2731))
+PASS  home cabin2: brought back from off the edge  (at (576, 2735))
+PASS  home cabin3: 240 taps, 201 walked, 39 ignored
+PASS  home cabin3: brought back from inside the walls  (at (570, 2730))
 PASS  home cabin3: brought back with nothing to go by  (at (561, 2732))
-PASS  home cabin3: brought back from off the edge  (at (579, 2736))
-PASS  home cabin4: 240 taps, 181 walked, 59 ignored
-PASS  home cabin4: brought back from inside the walls  (at (568, 2734))
+PASS  home cabin3: brought back from off the edge  (at (573, 2741))
+PASS  home cabin4: 240 taps, 195 walked, 45 ignored
+PASS  home cabin4: brought back from inside the walls  (at (579, 2731))
 PASS  home cabin4: brought back with nothing to go by  (at (561, 2732))
-PASS  home cabin4: brought back from off the edge  (at (574, 2733))
-PASS  home cabin5: 240 taps, 197 walked, 43 ignored
-PASS  home cabin5: brought back from inside the walls  (at (564, 2734))
+PASS  home cabin4: brought back from off the edge  (at (579, 2736))
+PASS  home cabin5: 240 taps, 181 walked, 59 ignored
+PASS  home cabin5: brought back from inside the walls  (at (568, 2734))
 PASS  home cabin5: brought back with nothing to go by  (at (561, 2732))
-PASS  home cabin5: brought back from off the edge  (at (578, 2734))
-PASS  home italy0: 240 taps, 164 walked, 76 ignored
-PASS  home italy0: brought back from inside the walls  (at (560, 2736))
+PASS  home cabin5: brought back from off the edge  (at (574, 2733))
+PASS  home italy0: 240 taps, 198 walked, 42 ignored
+PASS  home italy0: brought back from inside the walls  (at (564, 2734))
 PASS  home italy0: brought back with nothing to go by  (at (561, 2732))
-PASS  home italy0: brought back from off the edge  (at (565, 2733))
-PASS  home italy1: 240 taps, 183 walked, 57 ignored
-PASS  home italy1: brought back from inside the walls  (at (568, 2733))
+PASS  home italy0: brought back from off the edge  (at (578, 2734))
+PASS  home italy1: 240 taps, 164 walked, 76 ignored
+PASS  home italy1: brought back from inside the walls  (at (560, 2736))
 PASS  home italy1: brought back with nothing to go by  (at (561, 2732))
-PASS  home italy1: brought back from off the edge  (at (575, 2739))
-PASS  home italy2: 240 taps, 203 walked, 37 ignored
-PASS  home italy2: brought back from inside the walls  (at (577, 2734))
+PASS  home italy1: brought back from off the edge  (at (565, 2733))
+PASS  home italy2: 240 taps, 183 walked, 57 ignored
+PASS  home italy2: brought back from inside the walls  (at (568, 2733))
 PASS  home italy2: brought back with nothing to go by  (at (561, 2732))
-PASS  home italy2: brought back from off the edge  (at (572, 2740))
-PASS  home italy3: 240 taps, 178 walked, 62 ignored
-PASS  home italy3: brought back from inside the walls  (at (561, 2733))
+PASS  home italy2: brought back from off the edge  (at (575, 2739))
+PASS  home italy3: 240 taps, 203 walked, 37 ignored
+PASS  home italy3: brought back from inside the walls  (at (577, 2734))
 PASS  home italy3: brought back with nothing to go by  (at (561, 2732))
-PASS  home italy3: brought back from off the edge  (at (576, 2735))
-PASS  home italy4: 240 taps, 181 walked, 59 ignored
-PASS  home italy4: brought back from inside the walls  (at (575, 2730))
+PASS  home italy3: brought back from off the edge  (at (572, 2740))
+PASS  home italy4: 240 taps, 178 walked, 62 ignored
+PASS  home italy4: brought back from inside the walls  (at (561, 2733))
 PASS  home italy4: brought back with nothing to go by  (at (561, 2732))
-PASS  home italy4: brought back from off the edge  (at (571, 2740))
-PASS  home italy5: 240 taps, 204 walked, 36 ignored
-PASS  home italy5: brought back from inside the walls  (at (562, 2736))
+PASS  home italy4: brought back from off the edge  (at (576, 2735))
+PASS  home italy5: 240 taps, 181 walked, 59 ignored
+PASS  home italy5: brought back from inside the walls  (at (575, 2730))
 PASS  home italy5: brought back with nothing to go by  (at (561, 2732))
-PASS  home italy5: brought back from off the edge  (at (578, 2739))
-PASS  home sweden0: 240 taps, 194 walked, 46 ignored
-PASS  home sweden0: brought back from inside the walls  (at (583, 2740))
+PASS  home italy5: brought back from off the edge  (at (571, 2740))
+PASS  home sweden0: 240 taps, 204 walked, 36 ignored
+PASS  home sweden0: brought back from inside the walls  (at (562, 2736))
 PASS  home sweden0: brought back with nothing to go by  (at (561, 2732))
-PASS  home sweden0: brought back from off the edge  (at (570, 2735))
-PASS  home sweden1: 240 taps, 204 walked, 36 ignored
-PASS  home sweden1: brought back from inside the walls  (at (579, 2737))
+PASS  home sweden0: brought back from off the edge  (at (578, 2739))
+PASS  home sweden1: 240 taps, 194 walked, 46 ignored
+PASS  home sweden1: brought back from inside the walls  (at (583, 2740))
 PASS  home sweden1: brought back with nothing to go by  (at (561, 2732))
-PASS  home sweden1: brought back from off the edge  (at (581, 2730))
-PASS  home sweden2: 240 taps, 206 walked, 34 ignored
-PASS  home sweden2: brought back from inside the walls  (at (579, 2733))
+PASS  home sweden1: brought back from off the edge  (at (570, 2735))
+PASS  home sweden2: 240 taps, 204 walked, 36 ignored
+PASS  home sweden2: brought back from inside the walls  (at (579, 2737))
 PASS  home sweden2: brought back with nothing to go by  (at (561, 2732))
-PASS  home sweden2: brought back from off the edge  (at (570, 2739))
-PASS  home sweden3: 240 taps, 187 walked, 53 ignored
-PASS  home sweden3: brought back from inside the walls  (at (583, 2738))
+PASS  home sweden2: brought back from off the edge  (at (581, 2730))
+PASS  home sweden3: 240 taps, 206 walked, 34 ignored
+PASS  home sweden3: brought back from inside the walls  (at (579, 2733))
 PASS  home sweden3: brought back with nothing to go by  (at (561, 2732))
-PASS  home sweden3: brought back from off the edge  (at (584, 2733))
-PASS  home sweden4: 240 taps, 194 walked, 46 ignored
-PASS  home sweden4: brought back from inside the walls  (at (561, 2736))
+PASS  home sweden3: brought back from off the edge  (at (570, 2739))
+PASS  home sweden4: 240 taps, 187 walked, 53 ignored
+PASS  home sweden4: brought back from inside the walls  (at (583, 2738))
 PASS  home sweden4: brought back with nothing to go by  (at (561, 2732))
-PASS  home sweden4: brought back from off the edge  (at (568, 2735))
-PASS  home sweden5: 240 taps, 197 walked, 43 ignored
-PASS  home sweden5: brought back from inside the walls  (at (569, 2732))
+PASS  home sweden4: brought back from off the edge  (at (584, 2733))
+PASS  home sweden5: 240 taps, 194 walked, 46 ignored
+PASS  home sweden5: brought back from inside the walls  (at (561, 2736))
 PASS  home sweden5: brought back with nothing to go by  (at (561, 2732))
-PASS  home sweden5: brought back from off the edge  (at (576, 2730))
-PASS  business bank: 240 taps, 211 walked, 29 ignored
-PASS  business bank: brought back from inside the walls  (at (3008, 2733))
-PASS  business bank: brought back with nothing to go by  (at (3007, 2736))
-PASS  business bank: brought back from off the edge  (at (3009, 2735))
-PASS  business logistics: 240 taps, 214 walked, 26 ignored
-PASS  business logistics: brought back from off the edge  (at (3045, 2730))
-PASS  business lumen: 240 taps, 218 walked, 22 ignored
-PASS  business lumen: brought back from off the edge  (at (3088, 2730))
-PASS  business hawks: 240 taps, 204 walked, 36 ignored
-PASS  business hawks: brought back from off the edge  (at (3120, 2737))
-PASS  business bolt: 240 taps, 215 walked, 25 ignored
-PASS  business bolt: brought back from off the edge  (at (3160, 2739))
-PASS  business keystone: 240 taps, 210 walked, 30 ignored
-PASS  business keystone: brought back from off the edge  (at (3201, 2737))
-PASS  business records: 240 taps, 211 walked, 29 ignored
-PASS  business records: brought back from off the edge  (at (3252, 2739))
-PASS  business greenleaf: 240 taps, 209 walked, 31 ignored
-PASS  business greenleaf: brought back from inside the walls  (at (3283, 2740))
+PASS  home sweden5: brought back from off the edge  (at (568, 2735))
+PASS  business bank: 240 taps, 213 walked, 27 ignored
+PASS  business bank: brought back from inside the walls  (at (3002, 2736))
+PASS  business bank: brought back with nothing to go by  (at (3005, 2736))
+PASS  business bank: brought back from off the edge  (at (3000, 2741))
+PASS  business logistics: 240 taps, 208 walked, 32 ignored
+PASS  business logistics: brought back from off the edge  (at (3045, 2736))
+PASS  business lumen: 240 taps, 205 walked, 35 ignored
+PASS  business lumen: brought back from off the edge  (at (3091, 2735))
+PASS  business hawks: 240 taps, 214 walked, 26 ignored
+PASS  business hawks: brought back from off the edge  (at (3128, 2732))
+PASS  business bolt: 240 taps, 216 walked, 24 ignored
+PASS  business bolt: brought back from off the edge  (at (3168, 2733))
+PASS  business keystone: 240 taps, 220 walked, 20 ignored
+PASS  business keystone: brought back from off the edge  (at (3215, 2732))
+PASS  business records: 240 taps, 215 walked, 25 ignored
+PASS  business records: brought back from off the edge  (at (3242, 2734))
+PASS  business greenleaf: 240 taps, 213 walked, 27 ignored
+PASS  business greenleaf: brought back from inside the walls  (at (3283, 2730))
 PASS  business greenleaf: brought back with nothing to go by  (at (3283, 2740))
-PASS  business greenleaf: brought back from off the edge  (at (3292, 2736))
-PASS  business brewery: 240 taps, 212 walked, 28 ignored
-PASS  business brewery: brought back from off the edge  (at (3334, 2730))
-PASS  business pawn: 240 taps, 215 walked, 25 ignored
-PASS  business pawn: brought back from inside the walls  (at (3361, 2736))
+PASS  business greenleaf: brought back from off the edge  (at (3293, 2738))
+PASS  business brewery: 240 taps, 206 walked, 34 ignored
+PASS  business brewery: brought back from off the edge  (at (3329, 2735))
+PASS  business pawn: 240 taps, 209 walked, 31 ignored
+PASS  business pawn: brought back from inside the walls  (at (3377, 2732))
 PASS  business pawn: brought back with nothing to go by  (at (3363, 2740))
-PASS  business pawn: brought back from off the edge  (at (3361, 2740))
-PASS  business gym: 240 taps, 223 walked, 17 ignored
-PASS  business gym: brought back from off the edge  (at (3417, 2730))
-PASS  business pizza: 240 taps, 212 walked, 28 ignored
-PASS  business pizza: brought back from off the edge  (at (3443, 2740))
-PASS  business news: 240 taps, 210 walked, 30 ignored
-PASS  business news: brought back from off the edge  (at (3495, 2740))
-PASS  business storage: 240 taps, 208 walked, 32 ignored
-PASS  business storage: brought back from off the edge  (at (3534, 2737))
-PASS  business flowers: 240 taps, 209 walked, 31 ignored
-PASS  business flowers: brought back from inside the walls  (at (3570, 2737))
+PASS  business pawn: brought back from off the edge  (at (3367, 2740))
+PASS  business gym: 240 taps, 213 walked, 27 ignored
+PASS  business gym: brought back from off the edge  (at (3405, 2733))
+PASS  business pizza: 240 taps, 218 walked, 22 ignored
+PASS  business pizza: brought back from off the edge  (at (3440, 2730))
+PASS  business news: 240 taps, 204 walked, 36 ignored
+PASS  business news: brought back from off the edge  (at (3493, 2733))
+PASS  business storage: 240 taps, 218 walked, 22 ignored
+PASS  business storage: brought back from off the edge  (at (3528, 2739))
+PASS  business flowers: 240 taps, 212 walked, 28 ignored
+PASS  business flowers: brought back from inside the walls  (at (3569, 2730))
 PASS  business flowers: brought back with nothing to go by  (at (3563, 2740))
-PASS  business flowers: brought back from off the edge  (at (3570, 2738))
+PASS  business flowers: brought back from off the edge  (at (3573, 2738))
 PASS  business spa: 240 taps, 212 walked, 28 ignored
-PASS  business spa: brought back from off the edge  (at (3600, 2736))
-PASS  business pets: 240 taps, 216 walked, 24 ignored
-PASS  business pets: brought back from inside the walls  (at (3649, 2734))
+PASS  business spa: brought back from off the edge  (at (3606, 2741))
+PASS  business pets: 240 taps, 212 walked, 28 ignored
+PASS  business pets: brought back from inside the walls  (at (3645, 2740))
 PASS  business pets: brought back with nothing to go by  (at (3643, 2740))
-PASS  business pets: brought back from off the edge  (at (3649, 2733))
-PASS  business coffee: 240 taps, 210 walked, 30 ignored
-PASS  business coffee: brought back from off the edge  (at (3688, 2735))
-PASS  business golf: 240 taps, 214 walked, 26 ignored
-PASS  business golf: brought back from off the edge  (at (3737, 2730))
-PASS  business karts: 240 taps, 216 walked, 24 ignored
-PASS  business karts: brought back from off the edge  (at (3775, 2733))
-PASS  business pier: 240 taps, 210 walked, 30 ignored
-PASS  business pier: brought back from off the edge  (at (3802, 2741))
-PASS  business resort: 240 taps, 219 walked, 21 ignored
-PASS  business resort: brought back from off the edge  (at (3855, 2737))
-PASS  business surf: 240 taps, 216 walked, 24 ignored
-PASS  business surf: brought back from inside the walls  (at (3893, 2737))
+PASS  business pets: brought back from off the edge  (at (3644, 2730))
+PASS  business coffee: 240 taps, 214 walked, 26 ignored
+PASS  business coffee: brought back from off the edge  (at (3687, 2736))
+PASS  business golf: 240 taps, 208 walked, 32 ignored
+PASS  business golf: brought back from off the edge  (at (3725, 2738))
+PASS  business karts: 240 taps, 205 walked, 35 ignored
+PASS  business karts: brought back from off the edge  (at (3769, 2733))
+PASS  business pier: 240 taps, 218 walked, 22 ignored
+PASS  business pier: brought back from off the edge  (at (3807, 2738))
+PASS  business resort: 240 taps, 202 walked, 38 ignored
+PASS  business resort: brought back from off the edge  (at (3856, 2732))
+PASS  business surf: 240 taps, 212 walked, 28 ignored
+PASS  business surf: brought back from inside the walls  (at (3890, 2731))
 PASS  business surf: brought back with nothing to go by  (at (3883, 2740))
-PASS  business surf: brought back from off the edge  (at (3888, 2732))
-PASS  business tiki: 240 taps, 214 walked, 26 ignored
-PASS  business tiki: brought back from off the edge  (at (3926, 2735))
-PASS  business air: 240 taps, 203 walked, 37 ignored
-PASS  business air: brought back from off the edge  (at (3966, 2736))
+PASS  business surf: brought back from off the edge  (at (3895, 2735))
+PASS  business tiki: 240 taps, 212 walked, 28 ignored
+PASS  business tiki: brought back from off the edge  (at (3930, 2740))
+PASS  business air: 240 taps, 212 walked, 28 ignored
+PASS  business air: brought back from off the edge  (at (3974, 2734))
 PASS  business rideroll: 240 taps, 217 walked, 23 ignored
-PASS  business rideroll: brought back from inside the walls  (at (4001, 2735))
+PASS  business rideroll: brought back from inside the walls  (at (4009, 2730))
 PASS  business rideroll: brought back with nothing to go by  (at (4003, 2740))
-PASS  business rideroll: brought back from off the edge  (at (4010, 2738))
-PASS  business trattoria: 240 taps, 218 walked, 22 ignored
-PASS  business trattoria: brought back from off the edge  (at (4055, 2737))
-PASS  business gelato: 240 taps, 218 walked, 22 ignored
-PASS  business gelato: brought back from off the edge  (at (4081, 2730))
-PASS  business cantina: 240 taps, 211 walked, 29 ignored
-PASS  business cantina: brought back from off the edge  (at (4123, 2738))
-PASS  business gondole: 240 taps, 210 walked, 30 ignored
-PASS  business gondole: brought back from off the edge  (at (4176, 2734))
-PASS  business hotelf: 240 taps, 206 walked, 34 ignored
-PASS  business hotelf: brought back from off the edge  (at (4208, 2738))
-PASS  business moda: 240 taps, 219 walked, 21 ignored
-PASS  business moda: brought back from off the edge  (at (4256, 2734))
-PASS  business fika: 240 taps, 222 walked, 18 ignored
-PASS  business fika: brought back from off the edge  (at (4287, 2736))
-PASS  business krogen: 240 taps, 215 walked, 25 ignored
-PASS  business krogen: brought back from off the edge  (at (4332, 2731))
-PASS  business skargard: 240 taps, 208 walked, 32 ignored
-PASS  business skargard: brought back from off the edge  (at (4365, 2740))
-PASS  business nordstjarna: 240 taps, 208 walked, 32 ignored
-PASS  business nordstjarna: brought back from off the edge  (at (4411, 2741))
-PASS  business norrsken: 240 taps, 217 walked, 23 ignored
-PASS  business norrsken: brought back from off the edge  (at (4446, 2741))
-PASS  business bryggeri: 240 taps, 207 walked, 33 ignored
-PASS  business bryggeri: brought back from off the edge  (at (4489, 2735))
+PASS  business rideroll: brought back from off the edge  (at (4010, 2732))
+PASS  business trattoria: 240 taps, 214 walked, 26 ignored
+PASS  business trattoria: brought back from off the edge  (at (4041, 2735))
+PASS  business gelato: 240 taps, 221 walked, 19 ignored
+PASS  business gelato: brought back from off the edge  (at (4085, 2731))
+PASS  business cantina: 240 taps, 209 walked, 31 ignored
+PASS  business cantina: brought back from off the edge  (at (4136, 2735))
+PASS  business gondole: 240 taps, 208 walked, 32 ignored
+PASS  business gondole: brought back from off the edge  (at (4161, 2737))
+PASS  business hotelf: 240 taps, 214 walked, 26 ignored
+PASS  business hotelf: brought back from off the edge  (at (4216, 2735))
+PASS  business moda: 240 taps, 209 walked, 31 ignored
+PASS  business moda: brought back from off the edge  (at (4244, 2734))
+PASS  business fika: 240 taps, 218 walked, 22 ignored
+PASS  business fika: brought back from off the edge  (at (4284, 2736))
+PASS  business krogen: 240 taps, 218 walked, 22 ignored
+PASS  business krogen: brought back from off the edge  (at (4324, 2737))
+PASS  business skargard: 240 taps, 216 walked, 24 ignored
+PASS  business skargard: brought back from off the edge  (at (4375, 2735))
+PASS  business nordstjarna: 240 taps, 207 walked, 33 ignored
+PASS  business nordstjarna: brought back from off the edge  (at (4409, 2740))
+PASS  business norrsken: 240 taps, 223 walked, 17 ignored
+PASS  business norrsken: brought back from off the edge  (at (4445, 2731))
+PASS  business bryggeri: 240 taps, 212 walked, 28 ignored
+PASS  business bryggeri: brought back from off the edge  (at (4496, 2731))
 PASS  business skiresort: 240 taps, 219 walked, 21 ignored
-PASS  business skiresort: brought back from off the edge  (at (4535, 2738))
-PASS  business timber: 240 taps, 219 walked, 21 ignored
-PASS  business timber: brought back from off the edge  (at (4562, 2737))
-PASS  business outfit: 240 taps, 207 walked, 33 ignored
-PASS  business outfit: brought back from inside the walls  (at (4612, 2736))
+PASS  business skiresort: brought back from off the edge  (at (4536, 2733))
+PASS  business timber: 240 taps, 214 walked, 26 ignored
+PASS  business timber: brought back from off the edge  (at (4564, 2741))
+PASS  business outfit: 240 taps, 214 walked, 26 ignored
+PASS  business outfit: brought back from inside the walls  (at (4613, 2737))
 PASS  business outfit: brought back with nothing to go by  (at (4603, 2740))
-PASS  business outfit: brought back from off the edge  (at (4614, 2738))
-PASS  business blackbear: 240 taps, 219 walked, 21 ignored
-PASS  business blackbear: brought back from off the edge  (at (4643, 2732))
-PASS  business ridgeline: 240 taps, 212 walked, 28 ignored
-PASS  business ridgeline: brought back from off the edge  (at (4683, 2732))
-PASS  business glamp: 240 taps, 210 walked, 30 ignored
-PASS  business glamp: brought back from off the edge  (at (4721, 2736))
+PASS  business outfit: brought back from off the edge  (at (4602, 2737))
+PASS  business blackbear: 240 taps, 214 walked, 26 ignored
+PASS  business blackbear: brought back from off the edge  (at (4647, 2741))
+PASS  business ridgeline: 240 taps, 220 walked, 20 ignored
+PASS  business ridgeline: brought back from off the edge  (at (4693, 2731))
+PASS  business glamp: 240 taps, 215 walked, 25 ignored
+PASS  business glamp: brought back from off the edge  (at (4735, 2733))
 PASS  business nestnook: 240 taps, 215 walked, 25 ignored
-PASS  business nestnook: brought back from inside the walls  (at (4773, 2730))
+PASS  business nestnook: brought back from inside the walls  (at (4770, 2731))
 PASS  business nestnook: brought back with nothing to go by  (at (4770, 2740))
-PASS  business nestnook: brought back from off the edge  (at (4773, 2730))
-PASS  business threadhem: 240 taps, 208 walked, 32 ignored
-PASS  business threadhem: brought back from off the edge  (at (4801, 2739))
-PASS  business casino: 240 taps, 221 walked, 19 ignored
-PASS  business casino: brought back from inside the walls  (at (4849, 2733))
-PASS  business casino: brought back with nothing to go by  (at (4857, 2735))
-PASS  business casino: brought back from off the edge  (at (4853, 2732))
-PASS  business eastgate: 240 taps, 199 walked, 41 ignored
-PASS  business eastgate: brought back from off the edge  (at (4886, 2736))
-PASS  business autobody: 240 taps, 208 walked, 32 ignored
-PASS  business autobody: brought back from inside the walls  (at (4920, 2738))
+PASS  business nestnook: brought back from off the edge  (at (4761, 2736))
+PASS  business threadhem: 240 taps, 217 walked, 23 ignored
+PASS  business threadhem: brought back from off the edge  (at (4814, 2733))
+PASS  business casino: 240 taps, 218 walked, 22 ignored
+PASS  business casino: brought back from inside the walls  (at (4858, 2730))
+PASS  business casino: brought back with nothing to go by  (at (4844, 2736))
+PASS  business casino: brought back from off the edge  (at (4848, 2740))
+PASS  business eastgate: 240 taps, 206 walked, 34 ignored
+PASS  business eastgate: brought back from off the edge  (at (4884, 2731))
+PASS  business autobody: 240 taps, 214 walked, 26 ignored
+PASS  business autobody: brought back from inside the walls  (at (4922, 2733))
 PASS  business autobody: brought back with nothing to go by  (at (4921, 2732))
-PASS  business autobody: brought back from off the edge  (at (4922, 2735))
-PASS  business starlite: 240 taps, 224 walked, 16 ignored
-PASS  business starlite: brought back from off the edge  (at (4977, 2730))
-PASS  business pinline: 240 taps, 213 walked, 27 ignored
-PASS  business pinline: brought back from inside the walls  (at (5011, 2737))
+PASS  business autobody: brought back from off the edge  (at (4920, 2739))
+PASS  business starlite: 240 taps, 210 walked, 30 ignored
+PASS  business starlite: brought back from off the edge  (at (4965, 2736))
+PASS  business pinline: 240 taps, 219 walked, 21 ignored
+PASS  business pinline: brought back from inside the walls  (at (5017, 2738))
 PASS  business pinline: brought back with nothing to go by  (at (5003, 2740))
-PASS  business pinline: brought back from off the edge  (at (5008, 2732))
-PASS  business cinema: 240 taps, 167 walked, 73 ignored
-PASS  business cinema: brought back from inside the walls  (at (5048, 2732))
-PASS  business cinema: brought back with nothing to go by  (at (5041, 2732))
-PASS  business cinema: brought back from off the edge  (at (5043, 2736))
-PASS  business yachts: 240 taps, 217 walked, 23 ignored
-PASS  business yachts: brought back from off the edge  (at (5090, 2735))
-PASS  business harborfish: 240 taps, 216 walked, 24 ignored
-PASS  business harborfish: brought back from inside the walls  (at (5131, 2731))
+PASS  business pinline: brought back from off the edge  (at (5017, 2741))
+PASS  business cinema: 240 taps, 153 walked, 87 ignored
+PASS  business cinema: brought back from inside the walls  (at (5054, 2732))
+PASS  business cinema: brought back with nothing to go by  (at (5053, 2734))
+PASS  business cinema: brought back from off the edge  (at (5044, 2730))
+PASS  business yachts: 240 taps, 221 walked, 19 ignored
+PASS  business yachts: brought back from off the edge  (at (5088, 2730))
+PASS  business harborfish: 240 taps, 213 walked, 27 ignored
+PASS  business harborfish: brought back from inside the walls  (at (5128, 2736))
 PASS  business harborfish: brought back with nothing to go by  (at (5131, 2740))
-PASS  business harborfish: brought back from off the edge  (at (5124, 2741))
-PASS  business reeldeal: 240 taps, 213 walked, 27 ignored
-PASS  business reeldeal: brought back from off the edge  (at (5162, 2737))
-PASS  shop carwash: 240 taps, 197 walked, 43 ignored
-PASS  shop carwash: brought back from inside the walls  (at (3016, 2832))
+PASS  business harborfish: brought back from off the edge  (at (5131, 2734))
+PASS  business reeldeal: 240 taps, 217 walked, 23 ignored
+PASS  business reeldeal: brought back from off the edge  (at (5171, 2731))
+PASS  shop carwash: 240 taps, 182 walked, 58 ignored
+PASS  shop carwash: brought back from inside the walls  (at (3015, 2832))
 PASS  shop carwash: brought back with nothing to go by  (at (3001, 2832))
-PASS  shop carwash: brought back from off the edge  (at (3000, 2834))
-PASS  shop laundromat: 240 taps, 209 walked, 31 ignored
-PASS  shop laundromat: brought back from inside the walls  (at (3053, 2830))
+PASS  shop carwash: brought back from off the edge  (at (3004, 2831))
+PASS  shop laundromat: 240 taps, 204 walked, 36 ignored
+PASS  shop laundromat: brought back from inside the walls  (at (3052, 2841))
 PASS  shop laundromat: brought back with nothing to go by  (at (3043, 2840))
-PASS  shop laundromat: brought back from off the edge  (at (3049, 2832))
-PASS  shop drycleaners: 240 taps, 210 walked, 30 ignored
-PASS  shop drycleaners: brought back from off the edge  (at (3081, 2834))
-PASS  shop diner: 240 taps, 212 walked, 28 ignored
-PASS  shop diner: brought back from inside the walls  (at (3122, 2836))
+PASS  shop laundromat: brought back from off the edge  (at (3044, 2830))
+PASS  shop drycleaners: 240 taps, 208 walked, 32 ignored
+PASS  shop drycleaners: brought back from off the edge  (at (3094, 2830))
+PASS  shop diner: 240 taps, 205 walked, 35 ignored
+PASS  shop diner: brought back from inside the walls  (at (3135, 2835))
 PASS  shop diner: brought back with nothing to go by  (at (3125, 2832))
-PASS  shop diner: brought back from off the edge  (at (3127, 2837))
-PASS  shop barber: 240 taps, 213 walked, 27 ignored
-PASS  shop barber: brought back from off the edge  (at (3162, 2833))
-PASS  shop tattoo: 240 taps, 198 walked, 42 ignored
-PASS  shop tattoo: brought back from off the edge  (at (3210, 2836))
-PASS  tower 0 floor 1: 240 taps, 226 walked, 14 ignored
-PASS  tower 0 floor 1: brought back from inside the walls  (at (2420, 2745))
+PASS  shop diner: brought back from off the edge  (at (3121, 2834))
+PASS  shop barber: 240 taps, 217 walked, 23 ignored
+PASS  shop barber: brought back from off the edge  (at (3167, 2832))
+PASS  shop tattoo: 240 taps, 214 walked, 26 ignored
+PASS  shop tattoo: brought back from off the edge  (at (3216, 2841))
+PASS  tower 0 floor 1: 240 taps, 210 walked, 30 ignored
+PASS  tower 0 floor 1: brought back from inside the walls  (at (2418, 2745))
 PASS  tower 0 floor 1: brought back with nothing to go by  (at (2409, 2747))
-PASS  tower 0 floor 1: brought back from off the edge  (at (2426, 2741))
-PASS  tower 0 floor 2: 240 taps, 221 walked, 19 ignored
-PASS  tower 0 floor 2: brought back from inside the walls  (at (2412, 2740))
-PASS  tower 0 floor 2: brought back with nothing to go by  (at (2400, 2747))
-PASS  tower 0 floor 2: brought back from off the edge  (at (2403, 2733))
-PASS  tower 0 floor 5: 240 taps, 222 walked, 18 ignored
-PASS  tower 0 floor 5: brought back from inside the walls  (at (2418, 2733))
+PASS  tower 0 floor 1: brought back from off the edge  (at (2417, 2744))
+PASS  tower 0 floor 2: 240 taps, 225 walked, 15 ignored
+PASS  tower 0 floor 2: brought back from inside the walls  (at (2410, 2732))
+PASS  tower 0 floor 2: brought back with nothing to go by  (at (2409, 2747))
+PASS  tower 0 floor 2: brought back from off the edge  (at (2423, 2735))
+PASS  tower 0 floor 5: 240 taps, 218 walked, 22 ignored
+PASS  tower 0 floor 5: brought back from inside the walls  (at (2418, 2741))
 PASS  tower 0 floor 5: brought back with nothing to go by  (at (2414, 2746))
-PASS  tower 0 floor 5: brought back from off the edge  (at (2426, 2739))
-PASS  tower 0 floor 9: 240 taps, 220 walked, 20 ignored
-PASS  tower 0 floor 9: brought back from inside the walls  (at (2423, 2731))
-PASS  tower 0 floor 9: brought back with nothing to go by  (at (2414, 2749))
-PASS  tower 0 floor 9: brought back from off the edge  (at (2400, 2732))
-PASS  tower 0 floor 14: 240 taps, 229 walked, 11 ignored
-PASS  tower 0 floor 14: brought back from inside the walls  (at (2409, 2745))
-PASS  tower 0 floor 14: brought back with nothing to go by  (at (2407, 2747))
-PASS  tower 0 floor 14: brought back from off the edge  (at (2403, 2735))
+PASS  tower 0 floor 5: brought back from off the edge  (at (2404, 2732))
+PASS  tower 0 floor 9: 240 taps, 224 walked, 16 ignored
+PASS  tower 0 floor 9: brought back from inside the walls  (at (2424, 2739))
+PASS  tower 0 floor 9: brought back with nothing to go by  (at (2423, 2747))
+PASS  tower 0 floor 9: brought back from off the edge  (at (2411, 2731))
+PASS  tower 0 floor 14: 240 taps, 219 walked, 21 ignored
+PASS  tower 0 floor 14: brought back from inside the walls  (at (2400, 2731))
+PASS  tower 0 floor 14: brought back with nothing to go by  (at (2414, 2749))
+PASS  tower 0 floor 14: brought back from off the edge  (at (2409, 2730))
 PASS  tower 0 floor 20: 240 taps, 221 walked, 19 ignored
-PASS  tower 0 floor 20: brought back from inside the walls  (at (2424, 2745))
+PASS  tower 0 floor 20: brought back from inside the walls  (at (2420, 2747))
 PASS  tower 0 floor 20: brought back with nothing to go by  (at (2414, 2746))
-PASS  tower 0 floor 20: brought back from off the edge  (at (2419, 2742))
-PASS  tower 0 floor 25: 240 taps, 216 walked, 24 ignored
-PASS  tower 0 floor 25: brought back from inside the walls  (at (2412, 2731))
-PASS  tower 0 floor 25: brought back with nothing to go by  (at (2406, 2740))
-PASS  tower 0 floor 25: brought back from off the edge  (at (2417, 2746))
-PASS  tower 1 floor 1: 240 taps, 211 walked, 29 ignored
-PASS  tower 1 floor 1: brought back from inside the walls  (at (2414, 2749))
-PASS  tower 1 floor 1: brought back with nothing to go by  (at (2414, 2746))
-PASS  tower 1 floor 1: brought back from off the edge  (at (2401, 2741))
-PASS  tower 1 floor 2: 240 taps, 199 walked, 41 ignored
-PASS  tower 1 floor 2: brought back from inside the walls  (at (2401, 2741))
-PASS  tower 1 floor 2: brought back with nothing to go by  (at (2401, 2736))
-PASS  tower 1 floor 2: brought back from off the edge  (at (2416, 2742))
-PASS  tower 1 floor 5: 240 taps, 217 walked, 23 ignored
-PASS  tower 1 floor 5: brought back from inside the walls  (at (2407, 2736))
-PASS  tower 1 floor 5: brought back with nothing to go by  (at (2414, 2746))
-PASS  tower 1 floor 5: brought back from off the edge  (at (2409, 2735))
-PASS  tower 1 floor 9: 240 taps, 221 walked, 19 ignored
-PASS  tower 1 floor 9: brought back from inside the walls  (at (2412, 2740))
+PASS  tower 0 floor 20: brought back from off the edge  (at (2401, 2745))
+PASS  tower 0 floor 25: 240 taps, 221 walked, 19 ignored
+PASS  tower 0 floor 25: brought back from inside the walls  (at (2406, 2743))
+PASS  tower 0 floor 25: brought back with nothing to go by  (at (2414, 2746))
+PASS  tower 0 floor 25: brought back from off the edge  (at (2417, 2740))
+PASS  tower 1 floor 1: 240 taps, 219 walked, 21 ignored
+PASS  tower 1 floor 1: brought back from inside the walls  (at (2404, 2738))
+PASS  tower 1 floor 1: brought back with nothing to go by  (at (2406, 2747))
+PASS  tower 1 floor 1: brought back from off the edge  (at (2413, 2731))
+PASS  tower 1 floor 2: 240 taps, 215 walked, 25 ignored
+PASS  tower 1 floor 2: brought back from inside the walls  (at (2407, 2732))
+PASS  tower 1 floor 2: brought back with nothing to go by  (at (2411, 2732))
+PASS  tower 1 floor 2: brought back from off the edge  (at (2401, 2734))
+PASS  tower 1 floor 5: 240 taps, 212 walked, 28 ignored
+PASS  tower 1 floor 5: brought back from inside the walls  (at (2405, 2746))
+PASS  tower 1 floor 5: brought back with nothing to go by  (at (2403, 2747))
+PASS  tower 1 floor 5: brought back from off the edge  (at (2414, 2739))
+PASS  tower 1 floor 9: 240 taps, 219 walked, 21 ignored
+PASS  tower 1 floor 9: brought back from inside the walls  (at (2420, 2742))
 PASS  tower 1 floor 9: brought back with nothing to go by  (at (2414, 2746))
-PASS  tower 1 floor 9: brought back from off the edge  (at (2416, 2734))
-PASS  tower 1 floor 14: 240 taps, 219 walked, 21 ignored
-PASS  tower 1 floor 14: brought back from inside the walls  (at (2424, 2742))
-PASS  tower 1 floor 14: brought back with nothing to go by  (at (2417, 2746))
-PASS  tower 1 floor 14: brought back from off the edge  (at (2403, 2738))
-PASS  tower 1 floor 20: 240 taps, 218 walked, 22 ignored
-PASS  tower 1 floor 20: brought back from inside the walls  (at (2408, 2736))
-PASS  tower 1 floor 20: brought back with nothing to go by  (at (2408, 2747))
-PASS  tower 1 floor 20: brought back from off the edge  (at (2418, 2744))
+PASS  tower 1 floor 9: brought back from off the edge  (at (2422, 2745))
+PASS  tower 1 floor 14: 240 taps, 224 walked, 16 ignored
+PASS  tower 1 floor 14: brought back from inside the walls  (at (2415, 2739))
+PASS  tower 1 floor 14: brought back with nothing to go by  (at (2414, 2746))
+PASS  tower 1 floor 14: brought back from off the edge  (at (2418, 2732))
+PASS  tower 1 floor 20: 240 taps, 217 walked, 23 ignored
+PASS  tower 1 floor 20: brought back from inside the walls  (at (2424, 2738))
+PASS  tower 1 floor 20: brought back with nothing to go by  (at (2417, 2746))
+PASS  tower 1 floor 20: brought back from off the edge  (at (2402, 2739))
 PASS  tower 1 floor 25: 240 taps, 204 walked, 36 ignored
-PASS  tower 1 floor 25: brought back from inside the walls  (at (2418, 2733))
-PASS  tower 1 floor 25: brought back with nothing to go by  (at (2404, 2747))
-PASS  tower 1 floor 25: brought back from off the edge  (at (2420, 2736))
-PASS  tower 2 floor 1: 240 taps, 209 walked, 31 ignored
-PASS  tower 2 floor 1: brought back from inside the walls  (at (2427, 2736))
-PASS  tower 2 floor 1: brought back with nothing to go by  (at (2414, 2746))
-PASS  tower 2 floor 1: brought back from off the edge  (at (2403, 2747))
-PASS  tower 2 floor 2: 240 taps, 230 walked, 10 ignored
-PASS  tower 2 floor 2: brought back from inside the walls  (at (2410, 2732))
-PASS  tower 2 floor 2: brought back with nothing to go by  (at (2414, 2749))
-PASS  tower 2 floor 2: brought back from off the edge  (at (2407, 2737))
-PASS  tower 2 floor 5: 240 taps, 213 walked, 27 ignored
-PASS  tower 2 floor 5: brought back from inside the walls  (at (2403, 2737))
-PASS  tower 2 floor 5: brought back with nothing to go by  (at (2414, 2746))
-PASS  tower 2 floor 5: brought back from off the edge  (at (2408, 2742))
-PASS  tower 2 floor 9: 240 taps, 219 walked, 21 ignored
-PASS  tower 2 floor 9: brought back from inside the walls  (at (2414, 2735))
-PASS  tower 2 floor 9: brought back with nothing to go by  (at (2414, 2746))
-PASS  tower 2 floor 9: brought back from off the edge  (at (2427, 2746))
-PASS  tower 2 floor 14: 240 taps, 218 walked, 22 ignored
-PASS  tower 2 floor 14: brought back from inside the walls  (at (2410, 2744))
-PASS  tower 2 floor 14: brought back with nothing to go by  (at (2413, 2748))
-PASS  tower 2 floor 14: brought back from off the edge  (at (2400, 2736))
-PASS  tower 2 floor 20: 240 taps, 220 walked, 20 ignored
-PASS  tower 2 floor 20: brought back from inside the walls  (at (2401, 2742))
-PASS  tower 2 floor 20: brought back with nothing to go by  (at (2414, 2746))
-PASS  tower 2 floor 20: brought back from off the edge  (at (2417, 2738))
-PASS  tower 2 floor 25: 240 taps, 224 walked, 16 ignored
-PASS  tower 2 floor 25: brought back from inside the walls  (at (2411, 2734))
+PASS  tower 1 floor 25: brought back from inside the walls  (at (2420, 2738))
+PASS  tower 1 floor 25: brought back with nothing to go by  (at (2407, 2735))
+PASS  tower 1 floor 25: brought back from off the edge  (at (2417, 2744))
+PASS  tower 2 floor 1: 240 taps, 210 walked, 30 ignored
+PASS  tower 2 floor 1: brought back from inside the walls  (at (2412, 2740))
+PASS  tower 2 floor 1: brought back with nothing to go by  (at (2401, 2741))
+PASS  tower 2 floor 1: brought back from off the edge  (at (2411, 2740))
+PASS  tower 2 floor 2: 240 taps, 219 walked, 21 ignored
+PASS  tower 2 floor 2: brought back from inside the walls  (at (2423, 2743))
+PASS  tower 2 floor 2: brought back with nothing to go by  (at (2414, 2746))
+PASS  tower 2 floor 2: brought back from off the edge  (at (2402, 2732))
+PASS  tower 2 floor 5: 240 taps, 226 walked, 14 ignored
+PASS  tower 2 floor 5: brought back from inside the walls  (at (2426, 2735))
+PASS  tower 2 floor 5: brought back with nothing to go by  (at (2413, 2750))
+PASS  tower 2 floor 5: brought back from off the edge  (at (2405, 2745))
+PASS  tower 2 floor 9: 240 taps, 210 walked, 30 ignored
+PASS  tower 2 floor 9: brought back from inside the walls  (at (2408, 2735))
+PASS  tower 2 floor 9: brought back with nothing to go by  (at (2413, 2750))
+PASS  tower 2 floor 9: brought back from off the edge  (at (2419, 2739))
+PASS  tower 2 floor 14: 240 taps, 221 walked, 19 ignored
+PASS  tower 2 floor 14: brought back from inside the walls  (at (2416, 2735))
+PASS  tower 2 floor 14: brought back with nothing to go by  (at (2414, 2746))
+PASS  tower 2 floor 14: brought back from off the edge  (at (2427, 2746))
+PASS  tower 2 floor 20: 240 taps, 222 walked, 18 ignored
+PASS  tower 2 floor 20: brought back from inside the walls  (at (2405, 2741))
+PASS  tower 2 floor 20: brought back with nothing to go by  (at (2413, 2748))
+PASS  tower 2 floor 20: brought back from off the edge  (at (2400, 2733))
+PASS  tower 2 floor 25: 240 taps, 218 walked, 22 ignored
+PASS  tower 2 floor 25: brought back from inside the walls  (at (2406, 2734))
 PASS  tower 2 floor 25: brought back with nothing to go by  (at (2414, 2746))
-PASS  tower 2 floor 25: brought back from off the edge  (at (2422, 2735))
+PASS  tower 2 floor 25: brought back from off the edge  (at (2412, 2740))
 PASS  home: 12 taps all end where you can walk
 PASS  Main Street: 12 taps all end where you can walk
 PASS  Main Street east: 12 taps all end where you can walk
@@ -432,5 +427,5 @@ PASS  Palm Shores: 12 taps all end where you can walk
 PASS  Pinecrest: 12 taps all end where you can walk
 PASS  the airport: 12 taps all end where you can walk
 PASS  brought back from inside a building in town
-129 rooms, 30960 taps worked out, 459 really walked, 207 times brought back
-4 FAILED
+128 rooms, 30720 taps worked out, 456 really walked, 206 times brought back
+ALL PASSED

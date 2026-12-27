@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace PocketPet
 {
-    /// The phone: ten picture apps, where you are right now, and the newest place you own. Every app opens
+    /// The phone: twelve picture apps, where you are right now, and the newest place you own. Every app opens
     /// as one wide page (PhonePage) made of photo cards, so nothing is a list of words.
     public partial class Life
     {
@@ -253,23 +253,36 @@ namespace PocketPet
             Words(here, "You are here", 18, 172, 300, 28, 19, Color.white);
             Flag(here, land, 18, 208, 45); Words(here, WhereAmI(), 74, 202, left - 90, 42, 25, Color.white);
 
-            // Your newest place.
-            var p = LatestPlace;
-            var big = PhotoCard(body, 0, 262 + gap, left, PhoneH - 262 - gap, PhotoOf(p), ArtOf(p), ColorOf(p), false, () => OpenPlace(p));
-            FlagTag(big, p.Land, p.Land == Save.abroad ? "Yours" : p.Land == "" ? "Back home" : "It's in " + LandName(p.Land), 16, 16);
-            CardWords(big, p.Name, WhereOf(p), 28, 88);
-            IconButton(big, 16, PhoneH - 262 - gap - 92, left - 32, 76, "compass", "Take me there", Hud.Mint, Hud.Ink, () => TakeMeThere(p), 27);
-
-            // The ten apps.
-            const float x0 = left + 24; float w = (PhoneW - x0 - gap * 4) / 5, h = (PhoneH - gap) / 2;
-            int k = 0;
-            void App(string name, string icon, string photo, string color, Action open, int badge = 0)
+            // A decision that's waiting, or else your newest place.
+            var wait = Waiting(); float bh = PhoneH - 262 - gap;
+            if (wait.Count > 0)
             {
-                var c = PhotoCard(body, x0 + k % 5 * (w + gap), k / 5 * (h + gap), w, h, PlacePhoto(photo), null, Shapes.Hex(color), false, open);
-                Pic(c, icon, 16, h - 142, 74); Words(c, name, 18, h - 60, w - 30, 40, 26, Color.white); Badge(c, badge, 12, 12); k++;
+                var b = wait[0]; var where = PlaceOf(b.id); int n = EmpireBadge();
+                var ask = PhotoCard(body, 0, 262 + gap, left, bh, PhotoOf(where), ArtOf(where), ColorOf(where), false, () => OpenBusinesses(b.id));
+                var tag = Ui.Panel("Needs you", ask, Hud.Coral, false, 1.8f); tag.raycastTarget = false; At(tag.rectTransform, 16, 16, 230, 48); Ui.Stretch(Ui.Label("N", tag.transform, n == 1 ? "Needs you" : n + " need you", 23, Color.white, true).rectTransform);
+                CardWords(ask, where.Name, b.evt >= 0 ? EventOf(b, DefOf(b), b.evt).Title : Reports[b.report].title, 28, 88);
+                IconButton(ask, 16, bh - 92, left - 32, 76, "bell", "Decide", Hud.Mint, Hud.Ink, () => OpenBusinesses(b.id), 27);
+            }
+            else
+            {
+                var p = LatestPlace;
+                var big = PhotoCard(body, 0, 262 + gap, left, PhoneH - 262 - gap, PhotoOf(p), ArtOf(p), ColorOf(p), false, () => OpenPlace(p));
+                FlagTag(big, p.Land, p.Land == Save.abroad ? "Yours" : p.Land == "" ? "Back home" : "It's in " + LandName(p.Land), 16, 16);
+                CardWords(big, p.Name, WhereOf(p), 28, 88);
+                IconButton(big, 16, PhoneH - 262 - gap - 92, left - 32, 76, "compass", "Take me there", Hud.Mint, Hud.Ink, () => TakeMeThere(p), 27);
+            }
+
+            // The twelve apps.
+            const int across = 6; const float x0 = left + 24; float w = (PhoneW - x0 - gap * (across - 1)) / across, h = (PhoneH - gap) / 2;
+            int k = 0;
+            RectTransform App(string name, string icon, string photo, string color, Action open, int badge = 0)
+            {
+                var c = PhotoCard(body, x0 + k % across * (w + gap), k / across * (h + gap), w, h, PlacePhoto(photo), null, Shapes.Hex(color), false, open);
+                Pic(c, icon, 16, h - 142, 74); Words(c, name, 18, h - 60, w - 26, 40, 24, Color.white); Badge(c, badge, 12, 12); k++; return c;
             }
             App("Map", "world-map", "app-map", "#3FA8A0", () => OpenMap());
-            App("My Places", "key", "app-places", "#D97757", OpenMyPlaces, EmpireBadge());
+            App("My Places", "key", "app-places", "#D97757", OpenMyPlaces);
+            App("Businesses", "chart-increasing", "halden", "#2E8C5A", () => OpenBusinesses(), EmpireBadge());
             App("For Sale", "house-with-garden", "app-sale", "#C9A227", OpenForSale);
             App("Travel", "airplane", "app-travel", "#2D6CDF", OpenTravelApp, HasTicket ? 1 : 0);
             App("Rides", "automobile", "app-rides", "#E8562A", OpenRidesApp);
@@ -277,8 +290,10 @@ namespace PocketPet
             App("People", "speech-balloon", "app-people", "#4F7CC7", () => OpenPeopleApp(), Unread);
             App("Money", "money-bag", "app-money", "#2E8C5A", OpenMoneyApp, (Save.billsDue > 0 ? 1 : 0) + (R.missed > 0 ? 1 : 0));
             App("Me", "t-shirt", "app-me", "#B05CC8", OpenMeApp);
-            if (Save.dealOn) App("Street", "herb", "app-street", "#5E4B8B", OpenStreetApp, (Stock() <= 3 ? 1 : 0) + (Save.mktEvents.Exists(e => e.start == Save.day) ? 1 : 0));
-            else App("Together", "red-heart", "app-together", "#FF5C8A", () => OpenFrom(OpenPhone, OpenTogether));
+            if (Save.dealOn) App("Stash", "herb", "app-street", "#5E4B8B", OpenStreetApp, (Stock() <= 3 ? 1 : 0) + (Save.mktEvents.Exists(e => e.start == Save.day) ? 1 : 0));
+            if (Save.dealOn) { var crew = App("Crew", "man-running", "", "#6B45C6", OpenCrewApp, Save.turfHit >= 0 ? 1 : 0); string lead = RunnerName(0); CrewFace(crew, 14, 14, w - 28, lead, "#3D5A80"); }
+            else App("Skills", "person-lifting-weights", "gym", "#4F7CC7", () => OpenFrom(OpenPhone, Hud.ShowSkills));
+            if (!Save.dealOn) App("Together", "red-heart", "app-together", "#FF5C8A", () => OpenFrom(OpenPhone, OpenTogether));
         }
 
         static void ShadeBottom(RectTransform card)
