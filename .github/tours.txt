@@ -1,8 +1,4 @@
-fists
-eyesfists
 robbery
-eyesrobbery
 breakin
 eyesbreakin
 prison
-eyesprison
