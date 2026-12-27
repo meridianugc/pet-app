@@ -22,9 +22,10 @@ namespace PocketPet
             Application.logMessageReceived += hook;
             bool aim = false;
             void Hold() { Save.hp = 100; if (aim) { lastShotAt = Time.time; aimOn = true; } }
+            int drawn = Rig.Cam.cullingMask; Rig.Cam.cullingMask = 0;      // the town is only drawn for the pictures: many times faster on the test machine
             IEnumerator Play(float seconds) { float end = Time.time + seconds; while (Time.time < end) { Hold(); yield return null; } }
             IEnumerator Until(Func<bool> done, float seconds) { float end = Time.time + seconds; while (Time.time < end && !done()) { Hold(); yield return null; } }
-            IEnumerator Still(string name) { Time.timeScale = 0; yield return snap(name, 0); Time.timeScale = 1; }
+            IEnumerator Still(string name) { Time.timeScale = 0; Rig.Cam.cullingMask = drawn; yield return null; yield return null; yield return snap(name, 0); Rig.Cam.cullingMask = 0; Time.timeScale = 1; }
             void Look(Vector3 eye, Vector3 at, float fov) { Rig.Mode = CameraRig.View.Scope; Rig.Cam.fieldOfView = fov; Rig.Cam.nearClipPlane = 0.05f; Rig.Cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(at - eye)); }
             void Back(float yaw) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.ShoulderFrom(yaw); Rig.Snap(); }
             void Face(Avatar a) { var to = Flat(a.transform.position - You.transform.position); float yaw = Quaternion.LookRotation(to).eulerAngles.y; You.transform.rotation = Quaternion.Euler(0, yaw, 0); Back(yaw); }
@@ -86,7 +87,7 @@ namespace PocketPet
             {
                 Clean(); Stand(street, 90); var a = Man(street + new Vector3(2.6f, 0, 0), 270, 2 + (int)kind); yield return Play(0.4f); Empty(0); Gun(true); yield return Play(0.2f); Corner(a, kind); var c = cornered.Find(x => x.Who == a); yield return Play(1.25f); string tag = (n0 + 8) + "-mug-" + kind.ToString().ToLower(); yield return Still(tag);
                 if (kind == Cornered.Kind.Calm) { yield return Until(() => c.Gave, 6); Check("they give you their wallet", c.Gave); yield return Play(0.3f); if (!eyes) { Look(street + new Vector3(1.3f, 1.4f, -2.2f), street + new Vector3(1.6f, 0.7f, 0), 55); yield return Still(tag + "-wallet"); Back(90); } }
-                if (kind == Cornered.Kind.Runner) Check("this one runs", !cornered.Contains(c) && Scared.On(a)); if (kind == Cornered.Kind.Fighter) Check("this one swings", BrawlOf(a) != null); if (kind == Cornered.Kind.Armed) { yield return Until(() => foes.Count > 0, 3); Check("this one has a gun too", foes.Count > 0); yield return Play(0.4f); yield return Still(tag + "-gun"); }
+                if (kind == Cornered.Kind.Runner) { yield return Until(() => !cornered.Contains(c) && Scared.On(a), 3); Check("this one runs", !cornered.Contains(c) && Scared.On(a)); yield return Play(0.6f); yield return Still(tag + "-gone"); } if (kind == Cornered.Kind.Fighter) Check("this one swings", BrawlOf(a) != null); if (kind == Cornered.Kind.Armed) { yield return Until(() => foes.Count > 0, 3); Check("this one has a gun too", foes.Count > 0); yield return Play(0.4f); yield return Still(tag + "-gun"); }
             }
 
             // Pockets: from behind, walking with them, and done badly.
@@ -101,7 +102,7 @@ namespace PocketPet
             // Selling it.
             Clean(); Save.loot[1] = 2; Save.loot[3] = 1; Save.loot[7] = 1; EnterBiz("pawn"); yield return Play(1); { float was = Save.dirty; Check("something to sell", PawnBlocked() == null); PawnAll(); Check("the pawn shop pays", Save.dirty > was + 1500, "+$" + (Save.dirty - was)); yield return Play(0.3f); yield return Still((n0 + 16) + "-pawn"); Check("and now there's nothing left", PawnBlocked() != null); } LeaveBiz(); yield return Play(0.4f);
 
-            Clean(); Application.logMessageReceived -= hook; Time.captureDeltaTime = 0; foreach (var e in errors) Note("ERROR  " + e); Check("no errors", errors.Count == 0, errors.Count.ToString()); Note(bad == 0 ? "ALL GOOD" : bad + " FAILED");
+            Clean(); Application.logMessageReceived -= hook; Rig.Cam.cullingMask = drawn; Time.captureDeltaTime = 0; foreach (var e in errors) Note("ERROR  " + e); Check("no errors", errors.Count == 0, errors.Count.ToString()); Note(bad == 0 ? "ALL GOOD" : bad + " FAILED");
         }
     }
 }

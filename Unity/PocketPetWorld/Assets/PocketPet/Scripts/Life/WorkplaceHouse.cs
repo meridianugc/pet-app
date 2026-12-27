@@ -44,7 +44,7 @@ namespace PocketPet
             Put(new[] { "cabinetTelevisionDoors", "cabinetTelevision" }, V(6.2f, 0, 6.5f), 180, V(1.9f, 0.52f, 0.46f)); Goods.Add(new Prize { Key = "tv", At = P(6.2f, 0.52f, 6.5f), Yaw = 180 }); if (rich > 0.3f || k % 3 == 0) Goods.Add(new Prize { Key = "console", At = P(7.0f, 0.52f, 6.42f), Yaw = 180 }); yield return null;
             var arm = Put(new[] { "loungeChair", "loungeDesignChair" }, V(8.5f, 0, 2.9f), 270, V(0.9f, 0.9f, 0.9f)); Tint(arm, Shapes.Hex(s.Chair)); Put(new[] { "lampRoundFloor" }, V(8.6f, 0, 1.0f), 0, V(0.4f, 1.6f, 0.4f)); Put(new[] { "pottedPlant" }, V(4.2f, 0, 0.7f), 0, V(0.65f, 1.3f, 0.65f)); yield return null;
             Put(new[] { "bookcaseClosedWide", "bookcaseOpen" }, V(2.0f, 0, 6.68f), 180, V(1.7f, 2.0f, 0.42f)); Put(new[] { "sideTableDrawers", "sideTable" }, V(0.42f, 0, 4.0f), 90, V(0.6f, 0.75f, 0.42f)); Drawers.Add(new Prize { Key = "hall", At = P(0.45f, 0.75f, 4.0f), Yaw = 90 });
-            PanelAt = P(0.1f, 1.42f, 3.2f); DogAt = P(9.7f, 0, 6.3f); yield return null;
+            PanelAt = P(0.1f, 1.22f, 3.2f); DogAt = P(9.7f, 0, 6.3f); yield return null;
             if (rich > 0.35f) Goods.Add(new Prize { Key = "painting", At = P(10.9f, 1.32f, 0.12f), Yaw = 0 }); HasSafe = rich > 0.55f; SafeAt = P(10.9f, 1.68f, 0.05f);
 
             // ----- Kitchen and the table -----
@@ -54,7 +54,7 @@ namespace PocketPet
             Put(new[] { "table" }, V(13.3f, 0, 2.5f), 0, V(1.7f, 0.75f, 0.95f)); foreach (var (cx, cz, y) in new[] { (12.9f, 1.7f, 0f), (13.7f, 1.7f, 0f), (12.9f, 3.3f, 180f), (13.7f, 3.3f, 180f) }) Put(new[] { "chairCushion", "chair" }, V(cx, 0, cz), y, V(0.46f, 0.9f, 0.46f)); Put(new[] { "bouquet" }, V(13.3f, 0.75f, 2.5f), 0, V(0.3f, 0.4f, 0.3f), false); yield return null;
 
             // ----- Bedroom -----
-            float bx = bed0 + 3.6f, doorSide = other ? 12.5f : 4.5f; Rug(V(bx, 0.012f, 8.9f), V(3.0f, 0.01f, 1.6f), s.Rug2); var bed = Put(new[] { "bedDouble" }, V(bx, 0, 10.8f), 180, V(1.9f, 1.05f, 2.25f)); Tint(bed, Shapes.Hex(s.Bed), wood); LieAt = P(bx - 0.4f, 0.6f, 10.1f); RiseAt = P(bx - 1.6f, 0, 9.4f); yield return null;
+            float bx = bed0 + 3.6f, doorSide = other ? 12.5f : 4.5f; Rug(V(bx, 0.012f, 8.9f), V(3.0f, 0.01f, 1.6f), s.Rug2); var bed = Put(new[] { "bedDouble" }, V(bx, 0, 10.8f), 180, V(1.9f, 1.05f, 2.25f)); Tint(bed, Shapes.Hex(s.Bed), wood); LieAt = P(bx - 0.4f, 0.87f, 10.1f); RiseAt = P(bx - 1.6f, 0, 9.4f); yield return null;
             foreach (int e in new[] { -1, 1 }) { Put(new[] { "sideTableDrawers", "sideTable" }, V(bx + e * 1.35f, 0, 11.6f), 180, V(0.5f, 0.55f, 0.42f)); Put(new[] { "lampRoundTable" }, V(bx + e * 1.5f, 0.55f, 11.65f), 0, V(0.26f, 0.4f, 0.26f), false); }
             Drawers.Add(new Prize { Key = "night", At = P(bx + 1.35f, 0.55f, 11.55f), Yaw = 180 }); Goods.Add(new Prize { Key = "phone", At = P(bx - 1.22f, 0.556f, 11.52f), Yaw = 200 }); yield return null;
             Put(new[] { "cabinetBedDrawerTable", "cabinetBedDrawer" }, V(bed0 + 0.42f, 0, 8.7f), 90, V(1.1f, 0.95f, 0.5f)); Put(new[] { "bathroomMirror" }, V(bed0 + 0.1f, 1.4f, 8.7f), 90, V(0.7f, 0.85f, 0.06f), false); if (rich > 0.3f) Goods.Add(new Prize { Key = "jewelry", At = P(bed0 + 0.42f, 0.95f, 8.95f), Yaw = 90 }); else Goods.Add(new Prize { Key = "necklace", At = P(bed0 + 0.42f, 0.95f, 8.95f), Yaw = 90 });

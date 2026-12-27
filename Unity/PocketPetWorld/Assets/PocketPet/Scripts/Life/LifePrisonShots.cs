@@ -26,9 +26,10 @@ namespace PocketPet
             void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "prison-report.txt"), log.ToString()); }
             void Check(string what, bool ok, string more = "") { if (!ok) bad++; Note((ok ? "PASS  " : "FAIL  ") + what + "  (" + more + ")"); }
             var errors = new List<string>(); Application.LogCallback hook = (msg, stack, type) => { if (type == LogType.Exception || type == LogType.Error) if (errors.Count < 40) errors.Add(type + ": " + msg + "\n" + stack); }; Application.logMessageReceived += hook;
+            int drawn = Rig.Cam.cullingMask; Rig.Cam.cullingMask = 0;      // the town is only drawn for the pictures: many times faster on the test machine
             IEnumerator Play(float seconds) { float end = Time.time + seconds; while (Time.time < end) yield return null; }
             IEnumerator Until(Func<bool> done, float seconds) { float end = Time.time + seconds; while (Time.time < end && !done()) yield return null; }
-            IEnumerator Still(string name) { Time.timeScale = 0; yield return snap(n0 + name, 0); Time.timeScale = 1; }
+            IEnumerator Still(string name) { Time.timeScale = 0; Rig.Cam.cullingMask = drawn; yield return null; yield return null; yield return snap(n0 + name, 0); Rig.Cam.cullingMask = 0; Time.timeScale = 1; }
             void Look(Workplace w, float x, float z, float tx, float tz, float ty = 1.1f, float fov = 66, float y = 1.62f) { Rig.Mode = CameraRig.View.Scope; Rig.Cam.fieldOfView = fov; Rig.Cam.nearClipPlane = 0.05f; var e = w.P0(x, y, z); Rig.Cam.transform.SetPositionAndRotation(e, Quaternion.LookRotation(w.P0(tx, ty, tz) - e)); }
             void Back() { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.ShoulderFrom(You.transform.eulerAngles.y); Rig.Snap(); }
             void Stand(Workplace w, float x, float z, float yaw) { You.ResetAll(); You.Place(w.P0(x, 0, z), yaw); Back(); }
@@ -65,7 +66,7 @@ namespace PocketPet
             int walking = cons.FindAll(c => !c.There && !c.Guard).Count, stuck = cons.FindAll(c => c.Stuck > 3).Count; Check("nobody is stuck", stuck == 0, walking + " walking, " + stuck + " stuck"); foreach (var c in cons) Note("  " + c.Name + " at " + (c.Look.transform.position - pen.O).ToString("0.0") + " " + c.What + (c.There ? "" : " (on the way)")); Stand(pen, 30, 12, 200); yield return Play(1); yield return Still("g-yard-you");
 
             // Meals.
-            Save.minute = 11 * 60 + 25; yield return Play(38); if (Save.minute < 12 * 60) Save.minute = 12 * 60; yield return Play(3); int sat = cons.FindAll(c => c.There && c.What == Con.Do.Sit).Count; Check("everybody sits down to eat", sat >= 6, sat.ToString()); if (!eyes) { Look(pen, 25, 41, 34, 31, 0.8f, 74); yield return Still("h-lunch"); } Stand(pen, 29.5f, 36.8f, 0); Save.needs[(int)Need.Hunger] = 30; yield return Play(0.4f); yield return Still("h-serving"); You.Enqueue(pen.Counter, pen.Counter.Get("Get a tray")); yield return Play(6); Check("a tray fills you up", Save[Need.Hunger] > 31, Save[Need.Hunger].ToString("0")); You.ResetAll();
+            Save.minute = 11 * 60 + 25; yield return Play(38); if (Save.minute < 12 * 60) Save.minute = 12 * 60; yield return Until(() => cons.FindAll(c => c.There && c.What == Con.Do.Sit).Count >= 7, 20); int sat = cons.FindAll(c => c.There && c.What == Con.Do.Sit).Count; Check("everybody sits down to eat", sat >= 6, sat.ToString()); if (!eyes) { Look(pen, 25, 41, 34, 31, 0.8f, 74); yield return Still("h-lunch"); } Stand(pen, 29.5f, 36.8f, 0); Save.needs[(int)Need.Hunger] = 30; yield return Play(0.4f); yield return Still("h-serving"); You.Enqueue(pen.Counter, pen.Counter.Get("Get a tray")); yield return Play(6); Check("a tray fills you up", Save[Need.Hunger] > 31, Save[Need.Hunger].ToString("0")); You.ResetAll();
 
             // Work.
             Save.minute = 9 * 60; yield return Play(1); long until = Save.jailUntil; Save.washLoads = 0; Save.washDay = Save.day; Stand(pen, 0, 0, 0); You.transform.position = pen.PileAt; You.Place(pen.PileAt, 90); yield return Play(0.4f); Check("a bundle to pick up", prisonNear == "wash", prisonNear); for (int i = 0; i < 3; i++) { You.Place(pen.PileAt, 90); yield return Play(0.3f); PrisonPress(); yield return Play(0.4f); if (i == 0) { yield return Still("i-sheets"); } You.Place(pen.Washers[i].Stand, 0); yield return Play(0.3f); if (i == 0) { Back(); yield return Still("i-washer"); } Check("the washer takes it", prisonNear == "load", prisonNear); PrisonPress(); yield return Play(0.2f); } Check("a shift takes four hours off", Save.jailUntil == until - ShiftOff, (until - Save.jailUntil).ToString());
@@ -104,7 +105,7 @@ namespace PocketPet
             // Doing the time to the end.
             Clean(); Save.jail = "pen"; Save.sentence = 1; Save.jailUntil = AbsMinute + 60; Save.minute = 9 * 60; Save.jailUntil = AbsMinute + 5; yield return GetRoom("prison", w => pen = w, 40); GoInside(true); yield return Play(8); Check("the gate opens at the end", pen.FreeGate.Open); Stand(pen, 46, 25.5f, 90); yield return Play(0.4f); yield return Still("p-free"); ServedTime(); yield return Play(1); Check("out of the front gate", ShopIn == null && Save.jail == "" && !Save.inOrange, You.transform.position.ToString("0")); Back(); yield return Still("p-gate");
 
-            Application.logMessageReceived -= hook; Time.captureDeltaTime = 0; foreach (var e in errors) Note("ERROR  " + e); Check("no errors", errors.Count == 0, errors.Count.ToString()); Note(bad == 0 ? "ALL GOOD" : bad + " FAILED");
+            Application.logMessageReceived -= hook; Rig.Cam.cullingMask = drawn; Time.captureDeltaTime = 0; foreach (var e in errors) Note("ERROR  " + e); Check("no errors", errors.Count == 0, errors.Count.ToString()); Note(bad == 0 ? "ALL GOOD" : bad + " FAILED");
         }
         RadialDial.Item pickNow;
     }

@@ -22,9 +22,10 @@ namespace PocketPet
             Application.logMessageReceived += hook;
             bool healthy = true;
             void Hold() { if (healthy) Save.hp = 100; Save.wanted = 0; fistUpUntil = Time.time + 9; }
+            int drawn = Rig.Cam.cullingMask; Rig.Cam.cullingMask = 0;      // the town is only drawn for the pictures: many times faster on the test machine
             IEnumerator Play(float seconds) { float end = Time.time + seconds; while (Time.time < end) { Hold(); yield return null; } }
             IEnumerator Until(Func<bool> done, float seconds) { float end = Time.time + seconds; while (Time.time < end && !done()) { Hold(); yield return null; } }
-            IEnumerator Still(string name) { Time.timeScale = 0; yield return snap(name, 0); Time.timeScale = 1; }
+            IEnumerator Still(string name) { Time.timeScale = 0; Rig.Cam.cullingMask = drawn; yield return null; yield return null; yield return snap(name, 0); Rig.Cam.cullingMask = 0; Time.timeScale = 1; }
             void Look(Vector3 eye, Vector3 at, float fov) { Rig.Mode = CameraRig.View.Scope; Rig.Cam.fieldOfView = fov; Rig.Cam.nearClipPlane = 0.05f; Rig.Cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(at - eye)); }
             void Side(Vector3 from, float aim, float fov = 42) { var p = You.transform.position + You.transform.forward * 0.5f; Look(p + You.transform.rotation * from, p + Vector3.up * aim, fov); }
             void Back(float yaw) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.ShoulderFrom(yaw); Rig.Snap(); }
@@ -132,7 +133,7 @@ namespace PocketPet
                 Check("and you wake up where you fell", !dying && !You.Look.Limp && Save.hp > 20, "health " + Save.hp.ToString("0") + ", " + You.transform.position.ToString("0.0")); yield return Still((n0 + 19) + "-awake");
             }
 
-            Clean(); Application.logMessageReceived -= hook; Time.captureDeltaTime = 0; foreach (var e in errors) Note("ERROR  " + e); Check("no errors", errors.Count == 0, errors.Count.ToString()); Note(bad == 0 ? "ALL GOOD" : bad + " FAILED");
+            Clean(); Application.logMessageReceived -= hook; Rig.Cam.cullingMask = drawn; Time.captureDeltaTime = 0; foreach (var e in errors) Note("ERROR  " + e); Check("no errors", errors.Count == 0, errors.Count.ToString()); Note(bad == 0 ? "ALL GOOD" : bad + " FAILED");
         }
     }
 }

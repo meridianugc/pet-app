@@ -60,7 +60,7 @@ namespace PocketPet
             var b = BrawlOf(who); if (b != null) { if (b.Now == Scuffle.Do.Talk || b.Now == Scuffle.Do.Shove) { b.Now = Scuffle.Do.Square; b.NextAt = Time.time + 0.35f; b.TheyBegan |= theySwingFirst; } return b; }
             if (!Fightable(who)) return null;
             float skill = Mathf.Pow(Nature(who, 3), 1.4f), build = Nature(who, 5) * 34 + (who.Female ? 0 : 12);
-            b = new Scuffle { Who = who, Hold = Taken.Take(who), Friend = townies.Find(t => t.Look == who), Skill = skill, Temper = Nature(who, 1), Full = 52 + build + skill * 26, TheyBegan = theySwingFirst, NextAt = Time.time + (theySwingFirst ? 0.25f : Random.Range(0.8f, 1.5f)), Flip = Time.time + 1, Mood = Random.value };
+            b = new Scuffle { Who = who, Hold = Taken.Take(who), Friend = townies.Find(t => t.Is(who)), Skill = skill, Temper = Nature(who, 1), Full = 52 + build + skill * 26, TheyBegan = theySwingFirst, NextAt = Time.time + (theySwingFirst ? 0.25f : Random.Range(0.8f, 1.5f)), Flip = Time.time + 1, Mood = Random.value };
             b.Hp = b.Full; b.Hold.Gone = () => { Loose(b); brawls.Remove(b); };
             brawls.Add(b); Scared.CanStand = StreetOk;
             if (quietly) return b;
@@ -181,7 +181,7 @@ namespace PocketPet
             float strong = (0.78f + FitLevel * 0.075f) * (1 + FightLevel * 0.045f) * Mathf.Lerp(0.55f, 1, fistWind * 2);
             if (foe != null) { HitFoeByHand(foe, (arm != null ? arm.Kind.Damage : PunchDamage(m)) * strong, m, arm); Used(arm, foe.Pos); return; }
             if (b == null && a == null) { if (!HitBag(reach, way, m)) chain.Clear(); return; }
-            var friend = b == null ? townies.Find(t => t.Look == a) : b.Friend;
+            var friend = b == null ? townies.Find(t => t.Is(a)) : b.Friend;
             if (friend != null && b == null)
             {
                 // A friend: you can't really hurt them, but they won't forget it.
@@ -221,7 +221,7 @@ namespace PocketPet
                 foreach (var q in Avatar.Live)
                 {
                     if (!Fightable(q) || Flat(q.transform.position - p).magnitude > 0.42f || p.y < q.transform.position.y + 0.3f || p.y > q.transform.position.y + 1.9f) continue;
-                    if (townies.Exists(t => t.Look == q)) continue;
+                    if (townies.Exists(t => t.Is(q))) continue;
                     var b = StartBrawl(q, false); if (b == null) continue; Blame(b, 0.6f); Sfx(arm.Kind.Hit, 0.8f); Struck(b, arm.Kind.Damage * 0.9f, FistHands.Move.Overhead, Flat(v).normalized, false, true);
                     if (arm.Kind.Glass) arm.Break(p); return true;
                 }
