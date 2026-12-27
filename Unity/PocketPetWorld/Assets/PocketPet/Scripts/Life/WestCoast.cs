@@ -226,6 +226,7 @@ namespace PocketPet
             Dictionary<string, string> paint = null; if (lot.Paint != null && lot.Paint.Length > 0) { paint = new Dictionary<string, string>(); for (int i = 0; i + 1 < lot.Paint.Length; i += 2) paint[lot.Paint[i]] = lot.Paint[i + 1]; }
             var h = Malibu(lot.Model + "-" + kind, root, at, yaw, lot.Flip, paint); if (h == null) return; var (half, top) = HouseSize[lot.Model];
             var far = Deep(h.transform, "Far"); if (far != null) { far.SetParent(root, true); parcel?.Swaps.Add((h, far.gameObject, at, 105)); }
+            if (kind == "beach") Slats(root, at, half);
             float z0 = yaw < 90 ? at.z - 25.5f : at.z - 0.2f, z1 = yaw < 90 ? at.z + 0.2f : at.z + 25.5f;
             // Some are shallower than their lot: what stops you ends where the house does.
             float b0 = 1e9f, b1 = -1e9f; foreach (var f in h.GetComponentsInChildren<MeshFilter>(true)) { if (f.sharedMesh == null) continue; var m = root.worldToLocalMatrix * f.transform.localToWorldMatrix; var b = f.sharedMesh.bounds; for (int i = 0; i < 8; i++) { float z = m.MultiplyPoint3x4(b.center + Vector3.Scale(b.extents, V((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1))).z; b0 = Mathf.Min(b0, z); b1 = Mathf.Max(b1, z); } }

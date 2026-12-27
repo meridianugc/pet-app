@@ -85,6 +85,9 @@ namespace PocketPet
                 Tall.Add(new Vector2(from, to)); Solid(r);
             }
 
+            /// Whether a wall (by its number in Solids) stands at height y.
+            public bool Reaches(int i, float y) => i >= Tall.Count || y > Tall[i].x && y < Tall[i].y;
+
             /// Hit, for someone whose feet are at height y.
             public bool Hit(Vector2 q, float y)
             {
