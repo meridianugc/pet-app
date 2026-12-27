@@ -20,7 +20,7 @@ namespace PocketPet
         {
             if (flyRide) return "|" + RideKind + "|0|0|0|0|0|0|0";
             if (!InPlane || flyBail || flyCrashed || fieldPlane == null || flyer == null) return null;
-            var p = flyer.Pos; return "|" + (PlaneKind + (PlaneDark ? 2 : PlaneTwin ? 1 : 0)) + "|" + F(p.x) + "|" + F(p.z) + "|" + F(flyer.Yaw) + "|" + F(p.y) + "|" + F(flyer.Pitch) + "|" + F(flyer.Bank) + "|" + F(flySky.Rpm);
+            var p = flyer.Pos; return "|" + (PlaneKind + (PlaneBig ? 3 : PlaneDark ? 2 : PlaneTwin ? 1 : 0)) + "|" + F(p.x) + "|" + F(p.z) + "|" + F(flyer.Yaw) + "|" + F(p.y) + "|" + F(flyer.Pitch) + "|" + F(flyer.Bank) + "|" + F(flySky.Rpm);
         }
 
         /// True if they're in the air (or beside you), so there's no car and nobody on foot to show.
@@ -30,7 +30,7 @@ namespace PocketPet
             var at = new Vector3(Pf(p[12]), Pf(p[15]), Pf(p[13])); float since = Mathf.Clamp(Time.unscaledTime - matePlaneHeard, 0.05f, 1);
             if (matePlane == null || matePlaneKind != kind)
             {
-                MatePlaneGone(); matePlaneKind = kind; mateSky = Skylark.Build(transform, at, Pf(p[14]), null, kind == PlaneKind + 1, kind == PlaneKind + 2); matePlane = mateSky.transform; matePlaneV = Vector3.zero; mateSky.enabled = true;
+                MatePlaneGone(); matePlaneKind = kind; mateSky = kind == PlaneKind + 3 ? Skylark.Build(transform, at, Pf(p[14]), AirSpec.Medium, Jet.MapleAir) : Skylark.Build(transform, at, Pf(p[14]), null, kind == PlaneKind + 1, kind == PlaneKind + 2); matePlane = mateSky.transform; matePlaneV = Vector3.zero; mateSky.enabled = true;
                 if (mate != null) matePilot = Seated(mate.Model, mate.Skin, mate.Hair, mate.Top, mate.Bottom, matePlane, -0.262f);
             }
             else if ((at - matePlaneAt).sqrMagnitude < 200 * 200) matePlaneV = Vector3.Lerp(matePlaneV, (at - matePlaneAt) / since, 0.5f); else matePlaneV = Vector3.zero;
@@ -75,7 +75,7 @@ namespace PocketPet
         void RideAlongTick(float dt)
         {
             Hud.SetFight(true); rideLast = matePlane.position; FlyLooking(dt); var t = matePlane; var cam = Rig.Cam; var c = cam.transform; float speed = Mathf.InverseLerp(20, 65, matePlaneV.magnitude); RenderSettings.fogStartDistance = 420; RenderSettings.fogEndDistance = FlyView - 150; cam.farClipPlane = FlyView;
-            if (flyCockpit) { c.position = t.TransformPoint(mateSky.Dark ? mateSky.Eyes + new Vector3(0, 0.12f, -1.3f) : new Vector3(-Skylark.Eye.x, Skylark.Eye.y, Skylark.Eye.z)); c.rotation = Quaternion.Slerp(t.rotation, Quaternion.Euler(-matePlanePitch * 0.85f, matePlaneYaw, 0), 0.14f) * Quaternion.Euler(7.5f + flyLookUp, flyLook, 0); cam.fieldOfView = 64; cam.nearClipPlane = 0.13f; }
+            if (flyCockpit) { c.position = t.TransformPoint(mateSky.Big ? Vector3.Scale(mateSky.Eyes, new Vector3(-1, 1, 1)) : mateSky.Dark ? mateSky.Eyes + new Vector3(0, 0.12f, -1.3f) : new Vector3(-Skylark.Eye.x, Skylark.Eye.y, Skylark.Eye.z)); c.rotation = Quaternion.Slerp(t.rotation, Quaternion.Euler(-matePlanePitch * 0.85f, matePlaneYaw, 0), 0.14f) * Quaternion.Euler(7.5f + flyLookUp, flyLook, 0); cam.fieldOfView = 64; cam.nearClipPlane = 0.13f; }
             else
             {
                 flyCamYaw = Mathf.LerpAngle(flyCamYaw, matePlaneYaw, 1 - Mathf.Exp(-dt * 2.5f)); var aim = Quaternion.Euler(Mathf.Clamp(11 + flyLookUp, -40, 80), flyCamYaw + flyLook, 0); var mid = t.position + Vector3.up * mateSky.Middle; var at = mid - aim * Vector3.forward * Mathf.Lerp(12, 14.5f, speed) * mateSky.Size; at.y = Mathf.Max(at.y, FlyFloor(at) + 1.1f);

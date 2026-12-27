@@ -20,7 +20,7 @@ namespace PocketPet
         {
             if (m == null || !f.gameObject.activeInHierarchy) return;
             var r = f.GetComponent<MeshRenderer>(); if (r == null || !r.enabled || r.shadowCastingMode == ShadowCastingMode.ShadowsOnly) return;
-            var b = r.bounds; if (b.size.y < 1.5f || b.max.y < 2 || b.size.x > 60 || b.size.z > 60 || b.center.z > 2400) return;
+            var b = r.bounds; if (b.size.y < 1.5f || b.max.y < 2 || b.size.x > 60 || b.size.z > 60 || b.center.z > Workplace.From) return;
             loose.Add(r);
         }
 
@@ -64,7 +64,7 @@ namespace PocketPet
                 if ((i & 63) == 0 && Full()) { yield return null; clock.Restart(); }
                 var st = stands[i];
                 if (st.R == null || !st.S.Saved || st.R.shadowCastingMode == ShadowCastingMode.ShadowsOnly || !st.R.gameObject.activeInHierarchy) continue;
-                var p = Place(st); if (p == null || p.Box.max.y < 1.6f || p.Box.center.z > 2400 || p.Box.center.z < -2500) continue;
+                var p = Place(st); if (p == null || p.Box.max.y < 1.6f || p.Box.center.z > Workplace.From || p.Box.center.z < -2500) continue;
                 p.Trees = tree != null && st.R.sharedMaterial == tree; into.Add(p);
             }
             for (int i = 0; i < loose.Count; i++)
