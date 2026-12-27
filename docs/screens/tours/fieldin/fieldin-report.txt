@@ -1,0 +1,151 @@
+  1960-curb: 3 fps, 4 rooms up, 6 groups
+FAIL walked to the hall: 0.9 m off, feet at 0.0 of 0.0, 6 s, at (1641.01, 0.00, 675.84)
+PASS you're inside, with no loading
+  1961-hall: 3 fps, 5 rooms up, 7 groups
+  1962-check-in: 3 fps, 5 rooms up, 7 groups
+  1963-hall-the-other-way: 3 fps, 5 rooms up, 7 groups
+FAIL walked to the foot of the stairs: 4.4 m off, feet at 0.0 of 0.0, 41 s, at (1638.24, 0.00, 676.31)
+FAIL walked to the top of the stairs: 1.3 m off, feet at 3.5 of 3.5, 7 s, at (1640.00, 0.00, 693.54)
+  1964-security: 3 fps, 7 rooms up, 9 groups
+  1965-down-the-hall: 3 fps, 7 rooms up, 9 groups
+107363 spots to stand on, found in 9359 ms
+PASS you can walk up to: Your desk (ceo) at (1688.50, 3.50, 695.80), floor 3.5
+PASS you can walk up to: The dial table (ops) at (1665.30, 3.50, 696.30), floor 3.5
+PASS you can walk up to: Flight desk (work) at (1663.25, 3.50, 701.80), floor 3.5
+PASS you can walk up to: Hank Delaney (boss) at (1668.20, 3.50, 695.40), floor 3.5
+PASS you can walk up to: Check-in (buy) at (1622.20, 0.00, 686.30), floor 0.0
+PASS you can walk up to: Departures (board) at (1640.00, 0.00, 679.80), floor 0.0
+PASS you can walk up to: A chair over the ramp (seat) at (1622.24, 3.50, 710.02), floor 3.5
+PASS you can walk up to: Sky Lounge bar (bar) at (1621.90, 3.50, 704.15), floor 3.5
+PASS you can walk up to: Lounge buffet (buffet) at (1627.70, 3.50, 703.00), floor 3.5
+PASS you can walk up to: The piano (piano) at (1630.50, 3.50, 708.30), floor 3.5
+PASS you can walk up to: First Class Burgers (burger) at (1590.40, 3.50, 694.20), floor 3.5
+PASS you can walk up to: Duty free (duty) at (1590.20, 3.50, 709.50), floor 3.5
+PASS you can walk up to: Crew coffee (crew) at (1654.40, 0.00, 710.30), floor 0.0
+PASS you can walk up to: Lost bags (lost) at (1633.70, 0.00, 708.30), floor 0.0
+PASS you can walk up to: Runway Coffee (shop0) at (1587.90, 3.50, 723.00), floor 3.5
+PASS you can walk up to: Cloud Nine Books (shop1) at (1587.50, 3.50, 752.00), floor 3.5
+PASS you can walk up to: Little Wings Toys (shop2) at (1586.50, 3.50, 772.00), floor 3.5
+PASS you can walk up to: Noodle Hangar (shop3) at (1588.90, 3.50, 795.00), floor 3.5
+PASS you can walk up to: Restroom (wc-1) at (1586.60, 3.50, 816.60), floor 3.5
+PASS you can walk up to: Restroom (wc1) at (1586.60, 3.50, 821.40), floor 3.5
+PASS you can walk up to: Shades (shop5) at (1588.90, 3.50, 843.00), floor 3.5
+PASS you can walk up to: The Holding Pattern (shop8) at (1588.10, 3.50, 915.00), floor 3.5
+PASS you can walk up to: Pinecrest Outfitters (shop9) at (1587.70, 3.50, 939.00), floor 3.5
+PASS you can walk up to: Before the Jets (shop10) at (1587.90, 3.50, 963.00), floor 3.5
+PASS you can walk up to: Quiet Room (shop11) at (1587.90, 3.50, 987.00), floor 3.5
+PASS you can walk up to: Gate 1 (gate0) at (1603.65, 3.50, 748.10), floor 3.5
+PASS you can walk up to: Gate 2 (gate1) at (1603.65, 3.50, 785.90), floor 3.5
+PASS you can walk up to: Gate 3 (gate2) at (1603.65, 3.50, 829.10), floor 3.5
+PASS you can walk up to: Gate 4 (gate3) at (1603.65, 3.50, 866.90), floor 3.5
+PASS you can walk up to: Gate 5 (gate4) at (1603.65, 3.50, 910.10), floor 3.5
+PASS you can walk up to: Gate 6 (gate5) at (1603.65, 3.50, 947.90), floor 3.5
+PASS you can walk up to: Gate 7 (gate6) at (1603.65, 3.50, 985.70), floor 3.5
+2 spots in the tower
+PASS you can walk into: Check-in
+PASS you can walk into: Security
+PASS you can walk into: Baggage claim
+PASS you can walk into: Crew room
+PASS you can walk into: Market
+PASS you can walk into: Lounge
+PASS you can walk into: Operations
+PASS you can walk into: Office
+PASS you can walk into: Shop 0
+PASS you can walk into: Shop 1
+PASS you can walk into: Shop 2
+PASS you can walk into: Shop 3
+PASS you can walk into: Shop 4
+PASS you can walk into: Shop 5
+PASS you can walk into: Shop 6
+PASS you can walk into: Shop 7
+PASS you can walk into: Shop 8
+PASS you can walk into: Shop 9
+PASS you can walk into: Shop 10
+PASS you can walk into: Shop 11
+PASS you can walk into: Gate 1
+PASS you can walk into: Gate 2
+PASS you can walk into: Gate 3
+PASS you can walk into: Gate 4
+PASS you can walk into: Gate 5
+PASS you can walk into: Gate 6
+PASS you can walk into: Gate 7
+FAIL went to the market: 43.9 m off, feet at 3.5, 1 s, STUCK at (1640.00, 0.00, 692.20)
+  1966-market: 3 fps, 8 rooms up, 10 groups
+  1967-market-2: 3 fps, 8 rooms up, 10 groups
+FAIL went to the lounge: 26.0 m off, feet at 3.5, 1 s, STUCK at (1596.60, 0.00, 699.00)
+  1968-lounge: 3 fps, 8 rooms up, 10 groups
+  1969-lounge-bar: 3 fps, 8 rooms up, 10 groups
+FAIL went to operations: 44.0 m off, feet at 3.5, 1 s, STUCK at (1622.00, 0.00, 704.00)
+  1970-operations: 3 fps, 7 rooms up, 9 groups
+  1971-operations-map: 3 fps, 7 rooms up, 9 groups
+FAIL went to your office: 23.1 m off, feet at 3.5, 0 s, STUCK at (1665.30, 0.00, 696.30)
+  1972-office: 3 fps, 5 rooms up, 7 groups
+  1973-office-window: 3 fps, 5 rooms up, 7 groups
+FAIL went to the pier: 91.4 m off, feet at 3.5, 0 s, STUCK at (1688.50, 0.00, 695.80)
+  1974-pier: 3 fps, 7 rooms up, 9 groups
+FAIL went to gate 2: 65.2 m off, feet at 3.5, 0 s, STUCK at (1599.60, 0.00, 717.00)
+  1975-gate-2: 3 fps, 9 rooms up, 11 groups
+  1976-gate-2-shops: 3 fps, 9 rooms up, 11 groups
+FAIL went to the end of the pier: 217.9 m off, feet at 3.5, 1 s, STUCK at (1602.80, 0.00, 782.00)
+  1977-end-of-the-pier: 3 fps, 4 rooms up, 6 groups
+  1978-end-window: 3 fps, 4 rooms up, 6 groups
+PASS Sky Lounge bar: Order a ginger ale · $6 started
+  body at (1621.90, 0.00, 704.15), feet 3.5, paid 6
+PASS A chair over the ramp: Sit and watch the planes started
+  body at (1622.24, 0.00, 710.02), feet 3.5, paid 0
+FAIL went to baggage claim: 29.0 m off, feet at 0.0, 0 s, STUCK at (1640.00, 0.00, 680.00)
+  1982-claim: 3 fps, 7 rooms up, 9 groups
+  1983-claim-2: 3 fps, 7 rooms up, 9 groups
+FAIL went to the crew room: 20.9 m off, feet at 0.0, 1 s, STUCK at (1633.70, 0.00, 708.30)
+  1984-crew-room: 3 fps, 6 rooms up, 8 groups
+  1985-crew-room-2: 3 fps, 6 rooms up, 8 groups
+  1986-hall-at-night: 3 fps, 6 rooms up, 8 groups
+  1987-pier-at-night: 3 fps, 8 rooms up, 10 groups
+FAIL walked to the tower's radar room: 0.9 m off, feet at 0.0 of 0.0, 9 s, at (1604.18, 0.00, 1046.31)
+  1990-radar-room: 3 fps, 1 rooms up, 3 groups
+  1991-tower-stairs: 3 fps, 1 rooms up, 3 groups
+FAIL climbed the tower to 0.5 of 30.5 m in 181 s
+  1992-cab: 3 fps, 2 rooms up, 4 groups
+  1993-cab-2: 3 fps, 2 rooms up, 4 groups
+  1994-cab-3: 4 fps, 2 rooms up, 4 groups
+  1995-hangar-1: 3 fps, 2 rooms up, 4 groups
+  1996-hangar-1-engine: 4 fps, 2 rooms up, 4 groups
+  1997-hangar-2: 3 fps, 2 rooms up, 4 groups
+  1998-hangar-2-back: 4 fps, 2 rooms up, 4 groups
+  Check-in went up in 77 ms
+  Security went up in 156 ms
+  Baggage claim went up in 178 ms
+  Crew room went up in 153 ms
+  Market went up in 331 ms
+  Lounge went up in 127 ms
+  Operations went up in 198 ms
+  Office went up in 70 ms
+  Shop 0 went up in 122 ms
+  Shop 1 went up in 123 ms
+  Shop 2 went up in 60 ms
+  Shop 3 went up in 41 ms
+  Shop 4 went up in 43 ms
+  Shop 5 went up in 17 ms
+  Shop 6 went up in 18 ms
+  Shop 7 went up in 36 ms
+  Shop 8 went up in 72 ms
+  Shop 9 went up in 98 ms
+  Shop 10 went up in 38 ms
+  Shop 11 went up in 45 ms
+  Gate 1 went up in 28 ms
+  Gate 2 went up in 43 ms
+  Gate 3 went up in 31 ms
+  Gate 4 went up in 48 ms
+  Gate 5 went up in 25 ms
+  Gate 6 went up in 41 ms
+  Gate 7 went up in 48 ms
+  Tower went up in 311 ms
+  Hangar 1 went up in 43 ms
+  Hangar 2 went up in 54 ms
+  2000-stage-0-hangar: 3 fps, 1 rooms up, 3 groups
+  2003-stage-1-hangar: 3 fps, 1 rooms up, 3 groups
+  2004-fuel-shack: 3 fps, 1 rooms up, 3 groups
+  2006-stage-2-hangar: 3 fps, 1 rooms up, 3 groups
+  2010-summit: 3 fps, 0 rooms up, 2 groups
+  2011-summit-2: 3 fps, 0 rooms up, 2 groups
+14 FAILED
