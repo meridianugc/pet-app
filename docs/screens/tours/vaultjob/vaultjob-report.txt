@@ -1,4 +1,4 @@
-ok    it's the last one you'd hear about: 8
+ok    it's the last one you'd hear about: 9
 ok    down on level 4: under4 (34.0, 0.0, 42.5), Off, $0
 ok    can photograph The round table: saw 0, 6.3 m of 11
 ok    can photograph The lizards in the floor: saw 1, 1.8 m of 7
@@ -31,7 +31,7 @@ ok    loud: it's yours: $400000, alarm
 ok    loud: the bag: 14 things, undervault (22.0, 0.0, 8.7), Inside, $1996700
 ok    loud: the way up: ladder
 ok    loud: back up: under4 (35.3, 0.0, 16.9), Inside, $1996700
-info  guards upstairs 0, clock 203
+info  guards upstairs 0, clock 202
 ok    loud: the elevator: ladder
 ok    loud: the lobby: airhotel (14.5, 0.0, 13.5), Inside, $1996700
 ok    loud: out: town (273.8, 0.0, 595.0), Out, $1996700, wanted 1
