@@ -22,10 +22,10 @@ PASS  level 2: brought back from inside the walls  (at (8462, 2730))
 PASS  level 2: brought back with nothing to go by  (at (8412, 2776))
 PASS  level 2: brought back from off the edge  (at (8426, 2744))
 PASS  got to level 3
-PASS  level 3: 240 taps, 206 walked, 34 ignored
-PASS  level 3: brought back from inside the walls  (at (8621, 2737))
+PASS  level 3: 240 taps, 211 walked, 29 ignored
+PASS  level 3: brought back from inside the walls  (at (8629, 2748))
 PASS  level 3: brought back with nothing to go by  (at (8638, 2771))
-PASS  level 3: brought back from off the edge  (at (8622, 2771))
+PASS  level 3: brought back from off the edge  (at (8627, 2770))
 PASS  got to level 5
 PASS  level 5: 240 taps, 152 walked, 88 ignored
 PASS  level 5: brought back from inside the walls  (at (9069, 2767))
