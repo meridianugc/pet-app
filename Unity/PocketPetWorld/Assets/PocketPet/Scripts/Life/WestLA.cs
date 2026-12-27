@@ -78,6 +78,7 @@ namespace PocketPet
                 ("Fairfax Ave", 2080f, 430f, -1290f, 7f), ("La Brea Ave", 2220f, 430f, -1290f, 8f), ("Highland Ave", 2360f, 430f, -1290f, 8f), ("Vine St", 2500f, 430f, -1290f, 7f), ("Western Ave", 2640f, 430f, -1290f, 7f), ("Normandie Ave", 2780f, 430f, -1290f, 6f), ("Vermont Ave", 2920f, 430f, -1290f, 8f), ("Alvarado St", 3050f, 430f, -881f, 7f),
                 ("Figueroa St", 3210f, 430f, -660f, 8f), ("Grand Ave", 3330f, 430f, -660f, 7f), ("Broadway", 3440f, 430f, -660f, 7f), ("Main St", 3550f, 430f, -660f, 6f), ("Alameda St", 3670f, 430f, -660f, 8f), ("Santa Fe Ave", LaZ1, 430f, -660f, 6f),
             }) LaStreet(name, half, 3, half >= 8 ? 4 : 2, half >= 8, false, new Vector3(x0, TownY, z), new Vector3(x1, TownY, z));
+            PlanFreeways();
         }
 
         // ---------- The blocks ----------
@@ -116,6 +117,9 @@ namespace PocketPet
                 Cells.Add(new Cell { N = Cells.Count, R = Rect.MinMaxRect(x0, InlandEnd + 2, x1, LincolnZ - 11), Kind = i % 3 == 1 ? Lot.Flats : Lot.Shops, Least = 1, Most = 3, Busy = true, X0 = 3, X1 = i < 0 ? 0 : 3, Z1 = 3 });
             }
             foreach (var (name, x0, z0, x1, z1) in LaKeeps) { Block(x0, z0, x1, z1); var c = Cells[Cells.Count - 1]; c.Kind = Lot.Keep; c.Name = name; }
+
+            // Echo Park, under the 101: gardens between Vermont, Sunset where it runs aslant, and Beverly.
+            foreach (var (x0, z0, x1, z1, near) in new[] { (-1036f, 2931f, -672f, 3040f, 3f), (-881, 3060, -672, 3198, 3) }) Cells.Add(new Cell { N = Cells.Count, R = Rect.MinMaxRect(x0, z0, x1, z1), Kind = Lot.Homes, Least = 1, Most = 1, Z0 = near });
 
             void Block(float x0, float z0, float x1, float z1)
             {
@@ -156,7 +160,7 @@ namespace PocketPet
         /// Nothing stands on a slanting street, nor right under a freeway.
         static bool LaFree(Rect r)
         {
-            if (r.xMax > TenX - 17 && r.xMin < TenX + 17 || r.yMax > FourOhFiveZ - 17 && r.yMin < FourOhFiveZ + 17 || r.yMax > OneTenZ - 17 && r.yMin < OneTenZ + 17) return false;
+            if (Roofed(r, 1.6f)) return false;
             foreach (var o in new[] { SunsetSlant, MonicaSlant })
             {
                 float pad = o.Half + o.Walk + 1.5f; if (r.xMax < o.Box.xMin - pad || r.xMin > o.Box.xMax + pad || r.yMax < o.Box.yMin - pad || r.yMin > o.Box.yMax + pad) continue;

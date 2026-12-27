@@ -32,7 +32,7 @@ namespace PocketPet
             }
             foreach (var h in West.Homes) if (h.City) quarters.Add(LaKey(h.At.x, h.At.z));
             foreach (var key in quarters) { var k = key; var p = Put("LA far " + k.x + " " + k.y, k.x * LaQuarter, k.y * LaQuarter, (k.x + 1) * LaQuarter, (k.y + 1) * LaQuarter, 3400, T, t => t.LaFarSteps(k)); p.First = -140; p.Shown = (q, up) => { if (!up) laFar.Remove(k); }; }
-            PlanLaSights();
+            PlanLaSights(); PlanWestFreeways();
             // The corners where two streets cross and both go on.
             foreach (var a in West.LaRoads)
             {
@@ -88,7 +88,7 @@ namespace PocketPet
             // A lot between the shops: a few cars' room, open to the sidewalk.
             foreach (var (q, green) in plot.Open)
             {
-                if (green && c.Kind == West.Lot.Flats) { int i = 0; for (float x = q.xMin + 2; x < q.xMax - 1; x += 13.5f) { bool low = q.center.y < r.center.y; var at = V(x, 0, low ? q.yMin + 1.8f : q.yMax - 1.8f); if (West.Cells.Count > 0 && !LaOnSlant(new Vector2(at.x, at.z), 6)) { if ((c.N + i++) % 3 == 0) Palm(at, 9 + (c.N + i) % 4); else StreetTree(at, c.N * 3 + i); } } }
+                if (green && c.Kind == West.Lot.Flats) { int i = 0; for (float x = q.xMin + 2; x < q.xMax - 1; x += 13.5f) { bool low = q.center.y < r.center.y; var at = V(x, 0, low ? q.yMin + 1.8f : q.yMax - 1.8f); if (West.Cells.Count > 0 && !LaOnSlant(new Vector2(at.x, at.z), 6) && !West.Roofed(at.x, at.z, 3)) { if ((c.N + i++) % 3 == 0) Palm(at, 9 + (c.N + i) % 4); else StreetTree(at, c.N * 3 + i); } } }
                 if (c.Kind == West.Lot.Tall) LaPlaza(kit, lit, fronts, q, plot, c.N);
             }
             yield return null; LaSidewalks(kit, lit, fronts, c); yield return null;
@@ -98,7 +98,7 @@ namespace PocketPet
         /// The open middle of a block of towers: a pool or a planted square, trees and benches.
         void LaPlaza(Kit k, Kit lit, CityFronts fronts, Rect r, West.Plot plot, int n)
         {
-            var c = V(r.center.x, 0, r.center.y); bool Free(float x, float z, float pad) { foreach (var s in plot.Shells) if (x > s.Foot.xMin - pad && x < s.Foot.xMax + pad && z > s.Foot.yMin - pad && z < s.Foot.yMax + pad) return false; return !LaOnSlant(new Vector2(x, z), 5); }
+            var c = V(r.center.x, 0, r.center.y); bool Free(float x, float z, float pad) { foreach (var s in plot.Shells) if (x > s.Foot.xMin - pad && x < s.Foot.xMax + pad && z > s.Foot.yMin - pad && z < s.Foot.yMax + pad) return false; return !LaOnSlant(new Vector2(x, z), 5) && !West.Roofed(x, z, 4); }
             var stone = Sf("concrete", "#E2DACB"); if (Free(c.x, c.z, 5)) { if (n % 2 == 0) WestFountain(k, c); else { k.Ring(stone, c, 4, 0.5f, 28); k.Disc(Sf("grass", "#6F9A45"), c + Vector3.up * 0.44f, 3.9f, 28); StreetTree(c + Vector3.up * 0.3f, n); Solids.Add(new Rect(c.x - 3.4f, c.z - 3.4f, 6.8f, 6.8f)); } }
             for (int i = 0; i < 12; i++) { float a = i * Mathf.PI / 6, x = c.x + Mathf.Cos(a) * Mathf.Min(r.width * 0.42f, 12 + i % 3 * 9), z = c.z + Mathf.Sin(a) * Mathf.Min(r.height * 0.42f, 12 + i % 2 * 12); if (!Free(x, z, 2.5f)) continue; if (i % 3 == 0) GlobeLamp(k, V(x, 0, z), 4.2f); else if (i % 3 == 1) Palm(V(x, 0, z), 10 + (n + i) % 4); else StreetTree(V(x, 0, z), n + i); }
             fronts.Details.Add(d => { var p = PenAt(d, Vector3.zero); for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4 + 0.2f, x = c.x + Mathf.Cos(a) * 8, z = c.z + Mathf.Sin(a) * 8; if (!Free(x, z, 1.2f)) continue; Bench(p, x, z, 90 - a * Mathf.Rad2Deg + 180); if (i % 2 == 0) Bin(d, V(x + 1.6f, 0, z)); } });
@@ -107,7 +107,7 @@ namespace PocketPet
         /// What stands on the sidewalks round a block: tall palms and lamps along the boulevards, shade trees on the avenues, benches, meters.
         void LaSidewalks(Kit k, Kit lit, CityFronts fronts, West.Cell c)
         {
-            var r = c.R; bool homes = c.Kind == West.Lot.Homes; bool Ok(Vector3 q) => !LaOnSlant(new Vector2(q.x, q.z), 0.5f); var benches = new List<(Vector3 at, float turn)>(); var posts = new List<Vector3>(); int step = 0;
+            var r = c.R; bool homes = c.Kind == West.Lot.Homes; bool Ok(Vector3 q) => !LaOnSlant(new Vector2(q.x, q.z), 0.5f) && !West.Roofed(q.x, q.z, 2.4f); var benches = new List<(Vector3 at, float turn)>(); var posts = new List<Vector3>(); int step = 0;
             foreach (bool north in new[] { true, false })
             {
                 float walk = north ? c.X0 : c.X1; if (walk <= 0) continue; float x = north ? r.xMin - walk + 0.85f : r.xMax + walk - 0.85f; var over = V(north ? -1 : 1, 0, 0);

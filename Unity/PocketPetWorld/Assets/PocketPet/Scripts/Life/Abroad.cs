@@ -128,6 +128,7 @@ namespace PocketPet
             public float Width;     // edge to edge of what you drive on
             public bool Main;       // named big on the map
             public float Lift;      // how far its surface sits above the ground (a bridge deck)
+            public bool High;       // a freeway up on its deck: on the map, but no corner with the streets under it
             public readonly List<Vector2> P = new List<Vector2>();
             public readonly List<float> S = new List<float>();   // metres from the start at each point
             public Rect Box;

@@ -44,7 +44,7 @@ namespace PocketPet
             for (int i = 0; i < l.Ways.Count; i++)
                 for (int j = i + 1; j < l.Ways.Count; j++)
                 {
-                    var a = l.Ways[i]; var b = l.Ways[j]; const float pad = 8;
+                    var a = l.Ways[i]; var b = l.Ways[j]; const float pad = 8; if (a.High || b.High) continue;
                     if (a.Box.xMin > b.Box.xMax + pad || a.Box.xMax < b.Box.xMin - pad || a.Box.yMin > b.Box.yMax + pad || a.Box.yMax < b.Box.yMin - pad) continue;
                     void Join(float sa, float sb, Vector2 at)
                     {
@@ -76,7 +76,7 @@ namespace PocketPet
                 }
             for (int i = 0; i < l.Ways.Count; i++)
             {
-                var w = l.Ways[i]; var c = cuts[i]; var road = new Town.Road { Name = w.Name, Width = w.Width };
+                var w = l.Ways[i]; if (w.High) continue; var c = cuts[i]; var road = new Town.Road { Name = w.Name, Width = w.Width };
                 for (int m = 0; m < w.P.Count; m++) if (!c.Exists(x => Mathf.Abs(x.s - w.S[m]) < 0.5f)) c.Add((w.S[m], NodeAt(w.P[m])));
                 c.Sort((x, y) => x.s.CompareTo(y.s));
                 for (int m = 0; m + 1 < c.Count; m++)

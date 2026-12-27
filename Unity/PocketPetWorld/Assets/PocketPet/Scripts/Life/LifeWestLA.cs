@@ -54,6 +54,29 @@ namespace PocketPet
             foreach (var s in Abroad.Coast.Spots) { if (West.S(s.at.x, s.at.z).y < West.InlandEnd) continue; WestRush(s.at); Abroad.Feet = s.at.y; note($"{(Town.Walkable(s.at) ? "PASS" : "FAIL")}  map spot {s.name}"); }
         }
 
+        static (string, float, bool, Vector3, Vector3, float)[] FreewayViews()
+        {
+            const float F = West.FreeY - West.TownY, O = West.OverY - West.TownY;
+            (string, float, bool, Vector3, Vector3, float) Up(string name, float x, float y, float z, float tx, float ty, float tz, float hour = 13, float fov = 66) => (name, hour, true, new Vector3(x, y, z), new Vector3(tx, ty, tz), fov); (string, float, bool, Vector3, Vector3, float) At(string name, float x, float z, float tx, float ty, float tz) => (name, 13, false, new Vector3(x, 1.7f, z), new Vector3(tx, ty, tz), 70);
+            return new[]
+            {
+                At("1950-lincoln-on-ramp", 222, 496, 222, 5, 600), At("1951-under-the-ten", 262, 1700, 205, 5, 1760), At("1952-la-cienega-exit", 236, 1922, 230, 3, 1860), At("1953-under-the-stack", 260, 1050, 200, 12, 1100),
+                Up("1954-on-the-ten", 222, F + 3.2f, 1480, 222, F + 2, 1600), Up("1955-ten-meets-405", 222, F + 3.2f, 880, 222, F + 4, 1000), Up("1956-stack-from-above", 330, 95, 900, 215, 8, 1085), Up("1957-on-the-405", 120, O + 1, 1092, 0, F + 2, 1092), Up("1958-110-to-downtown", 60, F + 5, 3137, -80, F + 5, 3140), Up("1959-101-bend", -600, F + 14, 3150, -720, F + 4, 3100),
+                Up("1960-101-hollywood", -985, F + 5, 2760, -985, F, 2620), Up("1961-downtown-stack", 330, 95, 2950, 200, 8, 3130), Up("1962-night-on-the-110", 60, F + 5, 3137, -80, F + 5, 3140, 21.5f), Up("1963-dusk-stack", 330, 95, 900, 215, 8, 1085, 19.3f),
+            };
+        }
+
+        IEnumerator FreewayTour(Func<string, float, IEnumerator> snap, Action<string> note)
+        {
+            Save.minute = 13 * 60; if (!InCar) { MyCar.gameObject.SetActive(true); EnterCar(); } Hud.CloseModal(); Rig.Bounds = Town.CamBounds; yield return WestDrives(snap, note, r => true, true);
+            // Who else is on the road.
+            foreach (var (x, y, z, up) in new[] { (222.4f, West.FreeY, 1500f, true), (-396, West.TownY, 2400, false), (-396, West.TownY, 3400, false) })
+            {
+                var at = West.W(x, y, z); MyCar.Stop(); MyCar.transform.SetPositionAndRotation(at, Quaternion.LookRotation(West.W(x, y, z + 5) - at)); Rig.Snap(); WestRush(MePos, 200); Time.captureDeltaTime = 1 / 30f; for (int i = 0; i < 900; i++) yield return null; Time.captureDeltaTime = 0;
+                int high = 0, all = 0, buried = 0; foreach (var d in awayDrivers) { if (d.Car == null || d.Line.Count < 2) continue; all++; var p = d.Car.transform.position; if (d.Free != null) high++; if (Mathf.Abs(Abroad.Level(p.x, p.z, p.y) - p.y) > 0.5f) buried++; } note($"{(all >= 6 && buried == 0 && (!up || high >= 5) ? "PASS" : "FAIL")}  traffic at {x:0},{z:0}: {all} cars near you, {high} on the freeways, {buried} off the road's height"); yield return snap($"1799-traffic-{(up ? "freeway" : z < 3000 ? "wilshire" : "downtown")}", 1);
+            }
+        }
+
         /// A piece of Los Angeles, whose walls its own tour checks.
         static bool LaParcel(Town.Parcel p) { var at = West.S(p.Box.center.x, p.Box.center.y); return at.y > West.InlandEnd - 2 && !p.Name.StartsWith("Tunnel"); }
 
