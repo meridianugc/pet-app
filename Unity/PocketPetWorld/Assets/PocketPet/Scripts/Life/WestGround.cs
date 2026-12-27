@@ -150,7 +150,7 @@ namespace PocketPet
                     if (r.Verge && !Met(mid + a.right * e * (H + w + 1.5f), 0.2f))
                     {
                         var spot = mid + a.right * e * (H + w + 2); var grass = WestLand(V(spot.x, Mathf.Max(spot.y, West.Top(spot.x)), spot.z), Vector3.up);
-                        if (grass != WestPaved) { S(grass, H + w - 0.02f, 0.1f, H + w + 2.2f, 0.05f); S(grass, H + w + 2.2f, 0.05f, H + w + 3.4f, -0.6f); }
+                        if (r == West.Incline) grass = WestDry; if (grass != WestPaved) { S(grass, H + w - 0.02f, 0.1f, H + w + 2.2f, 0.05f); S(grass, H + w + 2.2f, 0.05f, H + w + 3.4f, -0.6f); }
                     }
                     if (!met) S(white, H - 0.45f, up + 0.008f, H - 0.32f, up + 0.008f);
                 }
