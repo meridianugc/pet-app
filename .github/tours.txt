@@ -1,5 +1,4 @@
-westvillage
-westmalibu
-westfar
-westroads
-# Palisades village and Malibu
+westla
+westla2
+westlaroads
+# Los Angeles 1 and 2
