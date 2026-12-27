@@ -38,7 +38,7 @@ namespace PocketPet
                 yield return Until(() => garageRide, 20); int crossed = 0; string where = ""; var was = You.transform.position; float t0 = Time.time, asked = -1; bool shown = false;
                 while (garageRide && Time.time - t0 < 90)
                 {
-                    yield return null; var now = You.transform.position; float step = Flat(now - was).magnitude; if (step > 0.001f && step < 3 && You.WallTo(was)) { crossed++; where = (now - ShopIn.O).ToString("0.0"); } was = now;
+                    yield return null; var now = You.transform.position; float step = Flat(now - was).magnitude; if (step > 0.001f && step < 3 && (WallTo(was) || ShopIn.InRock(now))) { crossed++; where = (now - ShopIn.O).ToString("0.0"); } was = now;
                     if (asked < 0 && Time.time - t0 > after && LettingGo) { shown = mainImg.gameObject.activeInHierarchy && offer == letGoAct; asked = Time.time; stop(); }
                 }
                 Check(name + ": the way out is on the big button", shown); Check(name + ": lets go of you", asked > 0 && !garageRide && Time.time - asked < 5, (Time.time - asked).ToString("0.0") + " s after asking"); Check(name + ": never through a wall", crossed == 0, crossed + " " + where);

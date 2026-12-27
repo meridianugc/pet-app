@@ -303,7 +303,7 @@ namespace PocketPet
                         }
                         triedPath = false;
                         // Underground, nothing happens from the far side of a wall: what you do there can take you with it.
-                        if (life.Underground && !job.Thing.Dynamic && grid != null && grid != home.Grid && NoWay(job.Thing.Stand)) { life.Toast("There's no way over there from here.", true); Queue.RemoveAt(0); return; }
+                        if (life.Underground && !job.Thing.Dynamic && grid != null && grid != home.Grid && NoWay(job.Thing.Stand, life)) { life.Toast("There's no way over there from here.", true); Queue.RemoveAt(0); return; }
                         // Down in the street while you're on a roof: out of reach.
                         if (Rooftops.On != null && (Flat(transform.position) - Flat(job.Thing.Stand)).magnitude > 0.8f) { Queue.RemoveAt(0); return; }
                         var block = job.Act.Blocked?.Invoke(life.Save);
@@ -377,7 +377,7 @@ namespace PocketPet
         bool triedPath;
 
         /// You've walked as near as you can get, and it's still out of reach.
-        bool NoWay(Vector3 stand) { float far = (Flat(transform.position) - Flat(stand)).magnitude; return far > 3 || far > 1.2f && WallBetween(transform.position, stand); }
+        bool NoWay(Vector3 stand, Life life) { float far = (Flat(transform.position) - Flat(stand)).magnitude; return far > 3 || far > 1.2f && life.WallTo(stand); }
 
         /// Quick things (getting in the car, going through a door, buying, paying, opening an app)
         /// happen the moment you get there: no settling in, no progress bar.

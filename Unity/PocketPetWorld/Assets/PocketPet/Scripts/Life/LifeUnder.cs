@@ -119,10 +119,15 @@ namespace PocketPet
             Rig.Yaw += turn; Hall.FootY = ParkingGarage.FootY = feet; Rig.FollowTarget = You.transform; Rig.Focus = at; Rig.Snap();
         }
 
-        IEnumerator Walk(Vector3 to, float most = 4)
+        IEnumerator Walk(Vector3 to, float most = 4) => WalkTo(to, most, false);
+
+        /// For something you do in a room: round by the door if there's a wall in between.
+        IEnumerator WalkRound(Vector3 to, float most) => WalkTo(to, most, true);
+
+        IEnumerator WalkTo(Vector3 to, float most, bool round)
         {
-            // A step or two is straight there (into a train, through a gap). Anything longer with a wall in between goes round by the door.
-            float far = Flat(to - You.transform.position).magnitude; if (ShopIn == null || far < 2.5f || !You.WallTo(to)) You.StepTo(to); else most += You.StepRound(to) / 1.2f;
+            // Into a train, a lift or a gap is straight there, through a door that has just opened for you.
+            if (!round || ShopIn == null || !WallTo(to)) You.StepTo(to); else most += You.StepRound(to) / 1.2f;
             float t = 0; while (You.OnPath && t < most) { t += Time.deltaTime; yield return null; }
             if (You.OnPath) You.Place(Flat(to), You.transform.eulerAngles.y);
         }
