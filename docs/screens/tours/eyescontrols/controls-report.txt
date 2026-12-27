@@ -13,9 +13,9 @@ PASS  the button finds the computer  (Computer, says Do a freelance gig)
 INFO  computer spot (10.6, 0.0, 8.3), 1 in reach
 PASS  holding it opens everything else  (Fridge)
 PASS  check can be pressed
-FAIL  a tap does the first thing  (nothing)
-FAIL  then it says Stop or Get up  ()
-FAIL  check can be pressed
+PASS  a tap does the first thing  (Grab a snack)
+PASS  then it says Stop or Get up  (Stop)
+PASS  check can be pressed
 PASS  and stops it
 PASS  the home button  (Home)
 PASS  tapping the floor never moves you  (0.00)
@@ -28,36 +28,36 @@ PASS  Stash opens
 PASS  My cars opens
 PASS  Call opens
 PASS  phone can be pressed
-FAIL  a tap opens the phone
+PASS  a tap opens the phone
 PASS  Time can be pressed
-FAIL  tapping the time  (none)
+PASS  tapping the time  (Friday, day 12)
 PASS  street: no buttons on top of each other
-INFO  at a shop door: Say hi / 
+INFO  at a shop door: Go inside / Maple Clinic
 FAIL  at a door it says Go in
 PASS  check can be pressed
-FAIL  and takes you in
-INFO  inside: Chat
-PASS  somebody in front of you  (Someone new, says Chat)
+PASS  and takes you in
+INFO  inside: 
+PASS  somebody in front of you  (, says Say hi)
 PASS  a full push walks  (3.3 m/s)
 PASS  past the rim runs  (6.2 m/s)
 PASS  and letting go stops
 PASS  up can be pressed
-FAIL  a tap jumps
+PASS  a tap jumps
 PASS  holding it crouches  (0.95)
-FAIL  the view comes down  (0.00)
+PASS  the view comes down  (0.46)
 PASS  sneaking is slow  (1.9 m/s)
 PASS  holding it again: quiet things  (Sneaking)
-FAIL  still down with the dial up
+PASS  still down with the dial up
 PASS  up can be pressed
-FAIL  a tap stands you up
+PASS  a tap stands you up
 PASS  the gun button shows your gun
-FAIL  holding it: the weapon wheel  (none)
+PASS  holding it: the weapon wheel  (Your guns)
 PASS  crosshair can be pressed
-FAIL  a tap draws
+PASS  a tap draws
 PASS  gun out: no buttons on top of each other
-FAIL  the big button makes room
+PASS  the big button makes room
 PASS  hurt: no buttons on top of each other
 PASS  the same map in the car
 PASS  and after it
-14 FAILED
+1 FAILED
 FAIL  controls
