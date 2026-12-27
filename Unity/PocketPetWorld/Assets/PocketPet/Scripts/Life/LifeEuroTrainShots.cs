@@ -31,11 +31,11 @@ namespace PocketPet
             Abroad.Here = land; Save.abroad = land.Id; land.Root.gameObject.SetActive(true); Note($"{land.Name} built in {Time.realtimeSinceStartup - began:0} s, {PerfLog.UsedGb:0.00} GB used, {Abroad.MemMB} MB reserved"); DoorChecks(land, log);
             File.WriteAllText(Path.Combine(folder, "train-map.txt"), JsonUtility.ToJson(ReadLand(land, Aurelia.Doors)));
             var line = land.Line; Check("the country has its railway", line != null); if (line == null) yield break;
-            yield return Until(() => EuroReady, 120); Check("both trains stand", EuroReady); Note($"line {line.Length:0} m, ride {line.Ride:0.0} s, a round {line.Round:0.0} s, {PerfLog.UsedGb:0.00} GB with the trains");
-            foreach (var s in line.Stops) { Check("you can stand at the front of " + s.Name, Town.Walkable(s.Front)); Check("you can stand at the tracks of " + s.Name, Town.Walkable(s.Track)); for (int t = 0; t < 2; t++) Check($"you can stand on platform {t + 1} of {s.Name}", Town.Walkable(s.Places[t])); }
-
             void Rush(Vector3 at) { Abroad.Stream(at, true); PocketPet.Town.EuroRush = true; for (int i = 0; i < 400; i++) { PocketPet.Town.EuroTick(land, at, false); if (!PocketPet.Town.EuroBusy) break; } PocketPet.Town.EuroRush = false; }
             void Stand(Vector3 at, float yaw) { at.y = 0; You.ResetAll(); You.Place(at, yaw); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Yaw = yaw; Rig.Snap(); }
+            // Be there: a country you're far away from is packed up again.
+            Stand(line.Stops[0].Front, 180); Rush(You.transform.position); yield return Until(() => EuroReady, 120); Check("both trains stand", EuroReady); Note($"line {line.Length:0} m, ride {line.Ride:0.0} s, a round {line.Round:0.0} s, {PerfLog.UsedGb:0.00} GB with the trains");
+            foreach (var s in line.Stops) { Check("you can stand at the front of " + s.Name, Town.Walkable(s.Front)); Check("you can stand at the tracks of " + s.Name, Town.Walkable(s.Track)); for (int t = 0; t < 2; t++) Check($"you can stand on platform {t + 1} of {s.Name}", Town.Walkable(s.Places[t])); }
 
             // ----- From outside. A train stands in Rome for the pictures of the platforms.
             foreach (var v in TrainViews)
