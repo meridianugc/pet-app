@@ -163,7 +163,7 @@ namespace PocketPet
             for (int car = 0; car < 9; car++) { Town.EuroCoach(k, P(780 + car * 26.5f, 0.3f, -733.65f), 26.3f, "#F2F0EA", "#0F6E66", car == 0 ? -1 : car == 8 ? 1 : 0); if (car < 5) Town.EuroCoach(k, P(800 + car * 26.5f, 0.3f, -756.35f), 26.3f, "#7A2A2E", "#E8D9B8", car == 0 ? -1 : car == 4 ? 1 : 0); }
             Solid(764, -735.1f, 1008, -732.2f); Solid(784, -757.8f, 922, -754.9f);
             // The sheds the other tracks run into.
-            Town.EuroArches(k, brick, P(1092, 0, -693.975f), P(1092, 0, -762.075f), 8, 6, 0.52f, 3.6f, 1, 2.5f, shade, travertine); k.Block(brick, P(1096, 0, -728), new Vector3(3, 8, 68.1f), 0, 0.5f); k.Gable(roof, brick, P(1094.7f, 8, -728), 68.1f, 6, 2, 90); Solid(1092, -762.1f, 1097.5f, -693.95f);
+            Town.EuroArches(k, brick, P(1092, 0, -693.975f), P(1092, 0, -762.075f), 8, 6, 0.52f, 3.6f, 1, 2.5f, shade, travertine); k.Block(brick, P(1096, 0, -728), new Vector3(3, 8, 68.1f), 0, 0.5f); k.Gable(roof, brick, P(1094.7f, 8, -728), 68.1f, 6, 2, 90); Solid(1094.4f, -762.1f, 1097.5f, -693.95f); for (int i = 0; i <= 6; i++) { float z = -693.975f - i * 11.35f; Solid(1092, Mathf.Max(-762.1f, z - 2.72f), 1094.4f, Mathf.Min(-693.95f, z + 2.72f)); }
             // A garden by the line, where the houses stop.
             foreach (var (a, b) in new[] { (1107f, 1188f), (1212f, 1262f) })
             {

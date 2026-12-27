@@ -131,7 +131,6 @@ namespace PocketPet
             reserved.Add(Rect.MinMaxRect(500, 100, 800, 500));     // San Aurelio
             reserved.Add(Rect.MinMaxRect(0, 800, 355, 1100));      // Villa Borghi
             reserved.Add(Rect.MinMaxRect(700, -800, 1100, -600));  // Roma Termini
-            reserved.Add(Rect.MinMaxRect(1050, -700, 1330, -600)); // the railway out of it
             for (int i = 0; i < reserved.Count; i++) { var r = reserved[i]; reserved[i] = Rect.MinMaxRect(r.xMin + 3, r.yMin + 3, r.xMax - 3, r.yMax - 3); }
 
             L.Districts.Add((L.R(-2900, -1450, -1600, -800), "Rome International"));
@@ -322,6 +321,18 @@ namespace PocketPet
 
         // ---------- City blocks ----------
 
+        /// The two blocks the railway took, just east of the station.
+        static readonly Rect RailBlocks = Rect.MinMaxRect(1110, -690, 1290, -610);
+        static bool Vacant;
+
+        /// Throws the dice a block's houses, trees and parked cars would have thrown.
+        static void BlockDice(float x0, float x1, float z0, float z1)
+        {
+            float d = R(13, 17); Row(x0, x1, z0, z0 + d, true, 1, 3, 5); Row(x0, x1, z1 - d, z1, true, 1, 3, 5);
+            if (z1 - z0 > 2 * d + 4) { Row(z0 + d, z1 - d, x0, x0 + d, false, 1, 3, 5); Row(z0 + d, z1 - d, x1 - d, x1, false, 1, 3, 5); for (int t = 0; t < 9; t++) R(0, 1); }
+            for (float x = x0 + 4; x < x1 - 4; x += 6.5f) if (rnd.NextDouble() < 0.3f) RI(0, 4);
+        }
+
         static void Block(int i, int j)
         {
             float x0 = xs[i] + StreetW(xs[i]) / 2, x1 = xs[i + 1] - StreetW(xs[i + 1]) / 2;
@@ -329,6 +340,8 @@ namespace PocketPet
             if (x0 < RiverE && x1 > RiverW) return;
             var block = Rect.MinMaxRect(x0, z0, x1, z1);
             if (Reserved(block)) return;
+            bool rail = block.Overlaps(RailBlocks); if (rail) Vacant = true;      // no houses here, but the dice are thrown all the same, so the rest of the city stays as it was
+            if (rail) { BlockDice(x0 + 2.6f, x1 - 2.6f, z0 + 2.6f, z1 - 2.6f); Vacant = false; return; }
             var k = K((x0 + x1) / 2, (z0 + z1) / 2);
             const float Walk = 2.6f; int seed = i * 101 + j * 13 + 7;
             x0 += Walk; x1 -= Walk; z0 += Walk; z1 -= Walk;
@@ -977,7 +990,8 @@ namespace PocketPet
                 float t = s + w;
                 var lot = alongX ? Rect.MinMaxRect(s, c, t, e) : Rect.MinMaxRect(c, s, e, t);
                 bool noble = w > 11 && rnd.NextDouble() < grand;
-                Town.EuroBuilding(lot, noble ? "noble" : "roman", RI(fMin, fMax + 1) - (noble ? 1 : 0), RI(0, 100000));
+                int floors = RI(fMin, fMax + 1) - (noble ? 1 : 0), seed = RI(0, 100000);
+                if (!Vacant) Town.EuroBuilding(lot, noble ? "noble" : "roman", floors, seed);
                 s = t;
             }
         }

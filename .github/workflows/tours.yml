@@ -70,6 +70,7 @@ jobs:
           for W in $WORDS; do
             LINE=$(git show "$HERE:$LIFE/Life.cs" | grep "OnlyShots == \"$W\") {" | head -1)
             CALL=$(echo "$LINE" | grep -oE '[A-Za-z0-9]+Shots\(' | head -1)
+            [ -n "$CALL" ] || continue      # a tour with several names ("italy", "italycoast"): the older game's own script does
             FILE=$(git grep -l "IEnumerator $CALL" "$HERE" -- "$LIFE" | head -1 | sed 's/^[^:]*://')
             git show "$HERE:$FILE" > "$FILE"
             grep -q "OnlyShots == \"$W\"" "$LIFE/Life.cs" || awk -v line="$LINE" '!done && /OnlyShots == "memory"|OnlyShots == "gunmem"/ {print line; done=1} {print}' "$LIFE/Life.cs" > /tmp/life.cs
