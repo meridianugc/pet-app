@@ -283,7 +283,8 @@ namespace PocketPet
                 Shapes.Box(root, P(12 + dx, 0.9f, 2.8f), V(0.05f, 1.85f, 0.06f), alu, "Ladder rail").transform.rotation = Quaternion.Euler(-12, 0, 0);
                 Shapes.Box(root, P(12 + dx, 0.9f, 3.4f), V(0.05f, 1.85f, 0.06f), alu, "Ladder rail").transform.rotation = Quaternion.Euler(12, 0, 0);
             }
-            for (int k = 0; k < 4; k++) Shapes.Box(root, P(12, 0.35f + k * 0.42f, 2.86f + k * 0.04f), V(0.5f, 0.04f, 0.12f), alu, "Ladder step");
+            GameObject step = null; for (int k = 0; k < 4; k++) step = Shapes.Box(root, P(12, 0.35f + k * 0.42f, 2.86f + k * 0.04f), V(0.5f, 0.04f, 0.12f), alu, "Ladder step");
+            Rooftops.Add(new Rooftops.Climb { A = P(12, 0, 2.5f), B = P(12, 1.05f, 2.72f), Foot = P(12, 0, 2.2f), Yaw = 0, End = true, Owner = step });
             BlockRect(11.6f, 2.5f, 12.4f, 3.7f);
             Stander("builder" + f, "Worker_Female", f + 5, V(11, 0, 7.2f), 200, Gesture.Kind.Box);
             Stander("builder2_" + f, "Casual_Bald", f + 9, V(20, 0, 4.2f), 90, Gesture.Kind.Clipboard);
