@@ -3,3 +3,9 @@ PASS  West tunnel tunnel on foot: 50 spots, 0 more than 0.5 m off the road, wors
 PASS  US 287 Elk Ridge tunnel on foot: 78 spots, 0 more than 0.5 m off the road, worst 0.00 m at (0, 0, 0)
 PASS  US 287 Eagle Gap tunnel on foot: 106 spots, 0 more than 0.5 m off the road, worst 0.00 m at (0, 0, 0)
 4 tunnels
+PASS  I-10 into Pinecrest by bike: worst height off the road 0.02 m, hands off their mark by 0.000/0.000
+FAIL  I-10 West by bike: rode 16 m in 240 s, worst height off the road 0.00 m at (0, 0, 0), came out at height 15.4
+FAIL  West tunnel by bike: rode 12296 m in 240 s, worst height off the road 0.60 m at (-1382, -2, -128), came out at height 1.1
+PASS  US 287 Elk Ridge by bike: rode 276 m in 23 s, worst height off the road 0.02 m at (-1270, 0, 508), came out at height 0.0
+PASS  US 287 Eagle Gap by bike: rode 348 m in 28 s, worst height off the road 0.02 m at (-756, 0, 971), came out at height 0.0
+done
