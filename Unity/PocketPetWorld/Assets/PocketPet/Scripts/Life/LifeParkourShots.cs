@@ -39,6 +39,15 @@ namespace PocketPet
             Note("height check " + GunProbe.State); FileLadders();
             var all = ladderBuildings.FindAll(b => id != null ? b.foot.y < -5000 : b.foot.y > -5000); Note(all.Count + " buildings, " + sideLadders.Count + " already planned");
             // Block by block, so each street is fetched once.
+            if (id == "west")
+            {
+                all.Clear(); foreach (var p in Town.WestParcels)
+                {
+                    WestRush(new Vector3(p.Box.center.x, 0, p.Box.center.y)); if (p.Root == null) continue;
+                    foreach (var (foot, top) in p.Roofs) all.Add((p.W(foot), p.At.y + top));
+                }
+                Note(all.Count + " buildings in the West");
+            }
             var blocks = new SortedDictionary<int, List<(Rect foot, float top)>>();
             foreach (var b in all) { int x = Mathf.FloorToInt(b.foot.center.x / 90), z = Mathf.FloorToInt(b.foot.center.y / 90), key = x * 4000 + (x % 2 == 0 ? z : -z); if (!blocks.TryGetValue(key, out var some)) blocks[key] = some = new List<(Rect, float)>(); some.Add(b); }
             int done = 0, made = 0, had = 0, pic = 1240; float seen = Time.realtimeSinceStartup; var none = new List<string>(); SideLadder show = null;
@@ -46,7 +55,7 @@ namespace PocketPet
             foreach (var block in blocks.Values)
             {
                 var mid = Vector2.zero; foreach (var b in block) mid += b.foot.center / block.Count;
-                Rig.Cam.enabled = false; yield return GoSee(new Vector3(mid.x, 0, mid.y));
+                Rig.Cam.enabled = false; if (id == "west") WestRush(new Vector3(mid.x, 0, mid.y)); yield return GoSee(new Vector3(mid.x, 0, mid.y));
                 foreach (var (foot, top) in block)
                 {
                     done++; if (HasLadder(foot)) { had++; continue; }

@@ -57,7 +57,8 @@ namespace PocketPet
         /// The buildings there are now, and the ladders already worked out for them.
         void FileLadders()
         {
-            var land = Abroad.Here; int count = Town.Roofs.Count;
+            var land = Abroad.Here; int count = Town.Roofs.Count; bool west = land != null && land.Id == "west";
+            if (west) foreach (var p in Town.WestParcels) if (p.Ready) count += 1000 + p.Roofs.Count;
             if (count == ladderCount && land == ladderLand) return;
             if (land != ladderLand) { ladderless.Clear(); foreach (var r in new List<Rect>(sideLadders.Keys)) if (r.y < -5000) DropSide(r); }
             ladderCount = count; ladderLand = land; ladderBuildings.Clear();
@@ -65,6 +66,13 @@ namespace PocketPet
             var seen = new HashSet<Rect>();
             foreach (var (foot, top) in Town.Roofs) if (seen.Add(foot)) Building(foot, top);
             if (land != null) foreach (var foot in PocketPet.Town.EuroBuildings) if (land.Area.Overlaps(foot) && seen.Add(foot)) Building(foot, 0);
+
+            if (west)
+            {
+                // The coast's blocks come and go as you drive along it, and their ladders with them.
+                foreach (var p in Town.WestParcels) if (p.Ready) foreach (var (foot, top) in p.Roofs) { var at = p.W(foot); if (seen.Add(at)) Building(at, p.At.y + top); }
+                foreach (var foot in new List<Rect>(sideLadders.Keys)) if (foot.y < -5000 && !seen.Contains(foot)) DropSide(foot);
+            }
 
             void Building(Rect foot, float top)
             {
@@ -139,7 +147,7 @@ namespace PocketPet
                         var p = mid + along * s; if (CanStandAt(p - into * 1.25f) && CanStandAt(p - into * 1.7f) && !DoorBeside(p - into)) spots.Add(s);
                     }
                     if (spots.Count == 0) continue;
-                    float ground = SandFeet.Ground(mid - into * 1.3f), tall = (top > 0 ? Mathf.Max(top - ground, 3) : 24) + 2.5f, half = Mathf.Clamp(Mathf.Max(Mathf.Min(wide / 2 + 0.5f, 14), tall / 2 + 0.5f), 4, 46);
+                    Abroad.Feet = Abroad.Here != null ? SandFeet.Ground(mid - into * 1.3f) : Abroad.Feet; float ground = SandFeet.Ground(mid - into * 1.3f), tall = (top > 0 ? Mathf.Max(top - ground, 3) : 24) + 2.5f, half = Mathf.Clamp(Mathf.Max(Mathf.Min(wide / 2 + 0.5f, 14), tall / 2 + 0.5f), 4, 46);
                     const float Out = 2.6f; bool back = false; GunProbe.Look pic = default; float middle = Mathf.Clamp(spots[spots.Count / 2], -Mathf.Max(0, wide / 2 - half), Mathf.Max(0, wide / 2 - half));
                     var eye = mid + along * middle - into * Out; eye.y = ground + half - 0.4f;
                     for (float t = 0; t < 1 && !GunProbe.Face(eye, into, half, Out + 4, look => { pic = look; back = true; }); t += 0.02f) yield return null;
