@@ -15,9 +15,9 @@ namespace PocketPet
         /// A home by the road: the middle of its front, which way that looks (in the shore's frame), metres to the sidewalk.
         public struct Home
         {
-            public Vector3 At; public float Turn, Gap; public int N; public bool Canyon;
+            public Vector3 At; public float Turn, Gap; public int N, End; public bool Canyon;     // End: the side (-1 or 1) nobody lives on
             /// Metres from the front to the sidewalk at x along the front: the streets run at a slant to their houses.
-            public float GapAt(float x) { var q = At + Quaternion.Euler(0, Turn, 0) * new Vector3(x, 0, 0); return Canyon ? Mathf.Abs(AtZ(Canyon0, q.z).x - At.x) - 7.1f : Mathf.Abs(TopRoad(q.x) - At.z) - 7.2f; }
+            public float GapAt(float x) { var q = At + Quaternion.Euler(0, Turn, 0) * new Vector3(x, 0, 0); return Canyon ? Mathf.Abs(AtZ(Canyon0, q.z).x - At.x) - 7.1f : Mathf.Abs(TopRoad(q.x) - At.z) - 7.2f * Mathf.Sqrt(1 + Mathf.Pow((TopRoad(q.x + 2) - TopRoad(q.x - 2)) / 4, 2)); }
         }
         static Road Canyon0 => Canyon;
         public static readonly List<Home> Homes = new List<Home>();
@@ -34,8 +34,9 @@ namespace PocketPet
             for (int i = -3; i < 18; i++)
                 foreach (bool sea in new[] { true, false })
                 {
+                    if (i == -3 && !sea) continue;      // the corner stays open
                     float x = -1170 - i * 22 - (sea ? 0 : 4), lo = 1e9f, hi = -1e9f; for (float q = -10; q <= 10; q += 2) { float z = TopRoad(x + q); lo = Mathf.Min(lo, z); hi = Mathf.Max(hi, z); }
-                    float gap = i == -3 && !sea ? 6.5f : 4 + (i * 7 + 21) % 3 * 0.4f, at = sea ? lo - 7 - gap : hi + 7 + gap; Homes.Add(new Home { At = new Vector3(x, BluffY, at), Turn = sea ? 0 : 180, Gap = Mathf.Abs(TopRoad(x) - at) - 7, N = (i + 3) + (sea ? 0 : 4) });
+                    float gap = 4 + (i * 7 + 21) % 3 * 0.4f, at = sea ? lo - 7 - gap : hi + 7 + gap; Homes.Add(new Home { At = new Vector3(x, BluffY, at), Turn = sea ? 0 : 180, Gap = Mathf.Abs(TopRoad(x) - at) - 7, N = (i + 3) + (sea ? 0 : 4), End = i == (sea ? -3 : -2) ? sea ? 1 : -1 : i == 17 ? sea ? -1 : 1 : 0 });
                 }
             // Up West Channel Road, each on level ground cut into the canyon's side.
             for (int i = 0; i < 7; i++)
@@ -189,6 +190,13 @@ namespace PocketPet
             // Low lamps along the forecourt, a tree in the garden, a hedge or a fence between the lots.
             foreach (int e in new[] { -1, 1 }) for (float z = 1.2f; z < h.GapAt(e * 6.85f) - 0.6f; z += 2.2f) { k.Cyl(Pt("#2B2F33", 0.5f), V(e * 6.85f, 0, z), 0.05f, 0.5f, 8); lit.Cyl(Shapes.Glow(Shapes.Hex("#FFE0A8")), V(e * 6.85f, 0.42f, z), 0.055f, 0.07f, 8); }
             if (n % 2 == 0) StreetTree(V(n % 4 == 0 ? 8.8f : -8.8f, 0, gap * 0.45f), n); else Palm(V(n % 4 == 1 ? 8.9f : -8.9f, 0, gap * 0.45f), 8 + n % 4);
+            // The last house of a row shows its side to the road: old trees and a hedge stand along it.
+            if (h.End != 0)
+            {
+                var turn = Quaternion.Euler(0, h.Turn, 0); float Y(float x, float z) { var q = h.At + turn * V(x, 0, z); return West.Ground(q.x, q.z) - h.At.y; } bool Free(float x, float z) { var q = h.At + turn * V(x, 0, z); return West.RoadAt(q.x, q.z, 4.5f) == null; }
+                for (int i = 0; i < 4; i++) { float x = h.End * (12.6f + i % 2 * 1.4f), z = -1.5f - i * 6.2f; if (Free(x, z)) StreetTree(V(x, Y(x, z) - 0.1f, z), n + i * 3); }
+                for (float z = -24; z < 0; z += 1.6f) if (Free(h.End * 11.6f, z)) k.Block(LeafMat("4C7D3A"), V(h.End * 11.6f, Y(h.End * 11.6f, z) - 0.3f, z), V(1.1f, 2.3f + ((int)(z * 5) & 3) * 0.12f, 1.62f));
+            }
             var leaf = LeafMat(n % 2 == 0 ? "3F6E36" : "4F6E3C"); var board = Sf("timber", n % 2 == 0 ? "#9A7A54" : "#C9BBA2");
             foreach (int e in h.Canyon ? new[] { -1, 1 } : new[] { 1 }) if (n % 3 != 2) for (float z = -24; z < gap - 1.6f; z += 2.4f) k.Block(leaf, V(e * 11, -0.5f, z), V(0.7f, 2.2f + ((int)(z * 3) & 3) * 0.08f, 2.38f)); else for (float z = -24; z < gap - 1.6f; z += 2.4f) { k.Block(board, V(e * 11, -0.5f, z), V(0.05f, 2.3f, 2.36f)); k.Block(board, V(e * 11, -0.5f, z - 1.2f), V(0.13f, 2.45f, 0.13f)); }
             yield return null; var close = CloseFrontsSteps(fronts, k, lit, "Garden"); while (close.MoveNext()) yield return null;

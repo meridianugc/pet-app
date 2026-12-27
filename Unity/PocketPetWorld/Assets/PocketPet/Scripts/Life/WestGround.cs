@@ -132,10 +132,12 @@ namespace PocketPet
             }
             int n = stops.Count - 1;
             for (int i = 0; i <= n; i++) { float s = stops[i]; var p = r.At(s, out _); var d0 = r.Dir(s - 2); var d1 = r.Dir(s + 2); var d = d0 + d1; d.y = 0; d.Normalize(); pts.Add((p, V(d.z, 0, -d.x), s)); }
-            Vector3 At((Vector3 p, Vector3 right, float s) q, float lat, float y) => q.p + q.right * lat + Vector3.up * y;
+            Vector3 At((Vector3 p, Vector3 right, float s) q, float lat, float y) { var at = q.p + q.right * lat; if (r.Onto.Length > 0) at.y = r.Lie(at.x, at.z, at.y); at.y += y; return at; }
             void Strip(Material m, int i, float l0, float y0, float l1, float y1) { var a = pts[i]; var b = pts[i + 1]; k.Quad(m, At(a, l0, y0), At(b, l0, y0), At(b, l1, y1), At(a, l1, y1), new Vector2(l0, a.s) / 2, new Vector2(l0, b.s) / 2, new Vector2(l1, b.s) / 2, new Vector2(l1, a.s) / 2); }
             // Another road here? Then no curb, no sidewalk and no lines run through it.
             bool Met(Vector3 q, float pad) { foreach (var o in West.Roads) { if (!Other(o)) continue; float reach = o.Half + pad; if (q.x < o.Box.xMin - reach || q.x > o.Box.xMax + reach || q.z < o.Box.yMin - reach || q.z > o.Box.yMax + reach) continue; if (o.Off(q.x, q.z, out float y, out _) < reach && Mathf.Abs(y - q.y) < 2) return true; } return false; }
+            // Grass keeps right out of every other street, its sidewalks and its own strip of grass.
+            bool Open(Vector3 q) { foreach (var o in West.Roads) { if (!Other(o)) continue; float reach = o.Half + o.Walk + 2.2f; if (q.x < o.Box.xMin - reach || q.x > o.Box.xMax + reach || q.z < o.Box.yMin - reach || q.z > o.Box.yMax + reach) continue; if (o.Off(q.x, q.z, out _, out _) < reach) return false; } return true; }
             static bool Dash(float s) => Mathf.FloorToInt((s + 0.01f) / 4) % 3 == 0;
             for (int i = 0; i < n; i++)
             {
@@ -147,7 +149,7 @@ namespace PocketPet
                     void S(Material m, float l0, float y0, float l1, float y1) { if (e > 0) Strip(m, i, l0, y0, l1, y1); else Strip(m, i, -l1, y1, -l0, y0); }
                     S(WestCurb, H - 0.02f, up, H, 0.14f); S(WestCurb, H, 0.14f, H + 0.3f, 0.14f); S(WestWalk, H + 0.3f, 0.14f, H + w, 0.13f); S(WestCurb, H + w, 0.13f, H + w + 0.7f, -0.6f);
                     // Grass right up to the sidewalk, laid along it, over the edge of the land behind.
-                    if (r.Verge && !Met(mid + a.right * e * (H + w + 1.5f), 0.2f))
+                    if (r.Verge && Open(mid + a.right * e * (H + w)) && Open(mid + a.right * e * (H + w + 3.4f)))
                     {
                         var spot = mid + a.right * e * (H + w + 2); var grass = WestLand(V(spot.x, Mathf.Max(spot.y, West.Top(spot.x)), spot.z), Vector3.up);
                         if (r == West.Incline) grass = WestDry; if (grass != WestPaved) { S(grass, H + w - 0.02f, 0.1f, H + w + 2.2f, 0.05f); S(grass, H + w + 2.2f, 0.05f, H + w + 3.4f, -0.6f); }
@@ -175,7 +177,7 @@ namespace PocketPet
                 for (int i = 0; i < n; i++)
                 {
                     var a = pts[i]; var b = pts[i + 1]; float da = o.Off(a.p.x, a.p.z, out _, out _), db = o.Off(b.p.x, b.p.z, out _, out _), edge = o.Half + 2.2f;
-                    if ((da - edge) * (db - edge) > 0) continue; float t = Mathf.Abs(da - edge) / Mathf.Max(Mathf.Abs(da - db), 0.01f); var c = Vector3.Lerp(a.p, b.p, t); var f = (b.p - a.p).normalized;
+                    if ((da - edge) * (db - edge) > 0) continue; float t = Mathf.Abs(da - edge) / Mathf.Max(Mathf.Abs(da - db), 0.01f); var c = Vector3.Lerp(a.p, b.p, t); c.y = r.Lie(c.x, c.z, c.y); var f = (b.p - a.p).normalized;
                     for (float l = -H + 0.7f; l < H - 0.4f; l += 1.2f) { var q = c + a.right * l + Vector3.up * (up + 0.012f); var x = a.right * 0.28f; var z = f * 1.4f; k.Quad(white, q - x - z, q - x + z, q + x + z, q + x - z, Vector2.zero, Vector2.up, Vector2.one, Vector2.right); }
                 }
             }

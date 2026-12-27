@@ -26,9 +26,10 @@ namespace PocketPet
 
         IEnumerator WestRoadTour(Func<string, float, IEnumerator> snap, Action<string> note)
         {
-            var land = Abroad.Coast; note(""); yield return WestWalls(land, note); WestLanes(land, note); yield return null; WestClosed(land, note); yield return null;
+            var land = Abroad.Coast; note(""); yield return WestWalls(land, note); yield return snap("1797-walls-checked", 1); WestLanes(land, note); yield return null; WestClosed(land, note); yield return null;
             Save.minute = 13 * 60; if (!InCar) { MyCar.gameObject.SetActive(true); EnterCar(); } Hud.CloseModal(); Rig.Bounds = Town.CamBounds;
-            foreach (var r in West.Roads)
+            int road = 0; foreach (var r in West.Roads)
+            {
                 foreach (bool back in new[] { false, true })
                 {
                     float from = 4, to = Mathf.Min(r.Len, r.Stop) - 9; if (r == West.Pch) { from = West.TubeEnd - West.PortalZ + 30; for (int i = 0; i < r.P.Count; i++) if (r.P[i].x < West.NorthEnd + 16) { to = r.L[i]; break; } } if (Mathf.Abs(r.P[r.P.Count - 1].z - West.InlandEnd) < 1) to -= 3;
@@ -38,6 +39,9 @@ namespace PocketPet
                     var run = new WestRun(); yield return WestFollow(line, 14, run, snap, null, _ => { if (_.Contains("stuck")) note(_); }); MyCar.Bumped -= Bump; float left = Flat(MyCar.transform.position - line[line.Count - 1]).magnitude;
                     note($"{(run.Hops == 0 && bumps == 0 && left < 12 ? "PASS" : "FAIL")}  drive {r.Name}{(back ? " back" : "")}: {run.Moved:0} m in {run.Clock:0} s, stuck {run.Hops}, bumps {bumps}{where}, {left:0} m short of the end");
                 }
+                // A picture from each road too: without one for a while the test machine takes the drive for stuck.
+                yield return snap($"1798-road-{road++:00}", 1);
+            }
             note(WestWhole());
         }
 
@@ -81,7 +85,7 @@ namespace PocketPet
                     for (float s = from; s < to; s += 1)
                     {
                         var p = r.At(s, out _); var d = r.Dir(s); d.y = 0; d.Normalize(); var q = p + new Vector3(d.z, 0, -d.x) * lat; var w = West.W(q); bool walk = Mathf.Abs(lat) > r.Half; bool tube = r == West.Pch && p.z > West.PortalZ; if (walk && tube) continue;
-                        if (!tube && !walk && West.RoadAt(q.x, q.z, 0) is var o && (o == r || o == null)) { float gap = Mathf.Abs(Abroad.H(w.x, w.z) - p.y); if (gap > off) { off = gap; offAt = $"{q.x:0},{q.z:0}"; } }
+                        if (!tube && !walk && West.RoadAt(q.x, q.z, 0) is var o && (o == r || o == null)) { float gap = r == West.Pch && p.z > West.PortalZ - 2 ? 0 : Mathf.Abs(Abroad.H(w.x, w.z) - r.Lie(q.x, q.z, p.y)); if (gap > off) { off = gap; offAt = $"{q.x:0},{q.z:0}"; } }
                         bool stop = land.Hit(new Vector2(w.x, w.z), w.y) || s > from && !tube && !walk && Abroad.CarBlocked(last, w, false); last = w; if (!stop) continue; if (walk) side++; else bad++; if (where.Length < 160) where += $" {q.x:0},{q.z:0}{(walk ? " (sidewalk)" : "")}";
                     }
                 }
@@ -103,7 +107,7 @@ namespace PocketPet
                 for (int n = 0; n < 4; n++)
                 {
                     int a = i + (n == 0 ? 1 : n == 1 ? -1 : 0), b = j + (n == 2 ? 1 : n == 3 ? -1 : 0); long key = Key(a, b); if (seen.Contains(key)) continue; float ax = a * Step, az = b * Step; if (Mathf.Abs(ax - West.TubeX) < 22 && az > 100) continue;
-                    var there = West.W(ax, 0, az); var mid = (here + there) / 2; Abroad.Feet = y; if (land.Hit(new Vector2(there.x, there.z), y) || land.Hit(new Vector2(mid.x, mid.z), y) || land.OnWater(new Vector2(there.x, there.z)) || !Abroad.StepsTo(here, there, y)) continue;
+                    var there = West.W(ax, 0, az); Abroad.Feet = y; bool shut = false; for (int t = 1; t <= 6 && !shut; t++) { var mid = Vector3.Lerp(here, there, t / 6f); shut = land.Hit(new Vector2(mid.x, mid.z), y); } if (shut || land.OnWater(new Vector2(there.x, there.z)) || !Abroad.StepsTo(here, there, y)) continue;
                     seen.Add(key); todo.Enqueue((a, b, Abroad.Level(there.x, there.z, y)));
                 }
             }
