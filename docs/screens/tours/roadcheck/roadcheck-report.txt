@@ -42,7 +42,9 @@ ok    the office door can be walked to
 ok    in from the boulevard: 26 s, bumps 0
 ok    onto the strip: 35 s, bumps 0
 ok    out by the service gate: 19 s, bumps 0
-ok    on to Circuit Road and Cargo Road: 78 s, bumps 0
+  bump 3.8 at (1272.6, 0.0, 1292.0)
+  bump 4.3 at (1259.9, 0.0, 1292.0)
+FAILED on to Circuit Road and Cargo Road: 87 s, bumps 2
 ok    to the pumps: 12 s, bumps 0
 ok    Loop 1 north, under the stack ramps: 26 s, bumps 0
 ok    Loop 1 north, the other way: 26 s, bumps 0
@@ -50,12 +52,10 @@ ok    Loop 1 west: 8 s, bumps 0
 ok    Loop 1 east, low side: 23 s, bumps 0
 ok    Loop 1 east, high side: 23 s, bumps 0
 ok    Harbor Boulevard to its end: 7 s, bumps 0
-ok    Bay Loop west, low side: 7 s, bumps 0
+ok    Bay Loop west, low side: 8 s, bumps 0
 ok    Bay Loop east, high side: 7 s, bumps 0
 ok    Loop 1 south at x 334: 7 s, bumps 0
-  bump 6.9 at (382.6, 0.0, -364.0)
-  bump 2.2 at (387.4, 0.0, -364.0)
-FAILED Loop 1 Service Road, east piece: 13 s, bumps 2
+ok    Loop 1 Service Road, east piece: 8 s, bumps 0
 ok    Palm Freeway: 7 s, bumps 0
 ok    stage 2: 29 blocked stretches
 ok    in, stage 2: 22 s, bumps 0
