@@ -1,4 +1,5 @@
 eyescontrols
-eyesguns
-jump
-stealth
+climb
+eyesrobbery
+eyesbreakin
+eyesfists
