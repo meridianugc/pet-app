@@ -1,81 +1,78 @@
-Walk: nobody can stand at Maple City (560.00, 0.00, -136.00)
-Walk: nobody can stand at the Silver Bay port (990.00, 0.00, -260.00)
-Walk: wall spot in a house (253.85, 0.00, -105.85)
 Walk: home door to across the street: clear
 Walk: villa door: clear
 Walk: motel lot: clear
-970-maple-from-home: 1 fps, 0.88 GB
-    draws 6446, triangles 4725771, blocks hidden 61 of 343
-    4782 pieces: Town 3665/2649, Capybaras 390/390, Traffic 257/257, Sandline Hornet 120/120, People 117/117, Sandline Rattler 77/77, Pier bike 39/27, Palm Marina Jet Ski 20/20, Brute Monster Truck 18/18, Coastline Speedboat 13/13, Side hustles 13/13, Coaster car 13/13, You 9/9, Home 7/7, Palm Marina Paddle Board 6/6, Palm Marina Kayak 6/6,
-971-maple-east: 2 fps, 0.88 GB
-    draws 7617, triangles 2949489, blocks hidden 65 of 343
-    6658 pieces: Town 5245/3526, Traffic 1166/1166, Side hustles 113/110, Maple Police 86/86, Palm Marina Jet Ski 20/20, Coastline Speedboat 13/13, Palm Marina Paddle Board 6/6, Palm Marina Kayak 6/6, Home 3/3,
-972-maple-north-side: 3 fps, 0.90 GB
-    draws 3683, triangles 1790710, blocks hidden 105 of 343
-    3077 pieces: Town 2318/1729, Traffic 574/574, Home 162/151, Workplace tower 22/19, Snowfall 1/0,
-973-porch-close: 2 fps, 0.90 GB
-    draws 3588, triangles 1577732, blocks hidden 74 of 343
-    2490 pieces: Town 1658/1376, Home 567/550, Traffic 233/233, Brook Wagon 22/22, Pinecrest Snowplow 10/10,
-974-maple-west: 2 fps, 0.90 GB
-    draws 2561, triangles 1620274, blocks hidden 63 of 343
-    1717 pieces: Town 953/636, Capybaras 301/301, Drift regulars 294/286, Sandline Rattler 77/77, People 46/46, Traffic 43/43, Home 3/3,
-975-next-door: 2 fps, 0.90 GB
-    draws 2444, triangles 1472426, blocks hidden 66 of 343
-    1809 pieces: Town 1260/952, Drift regulars 294/286, Home 210/187, Traffic 43/43, Falls mist 1/0, Ski spray 1/0,
-976-back-yards: 1 fps, 0.91 GB
-    draws 8885, triangles 4562903, blocks hidden 19 of 343
-    6567 pieces: Town 4359/2914, Home 805/780, Traffic 401/401, Capybaras 390/390, Sandline Hornet 120/120, People 117/117, Car lift hatch 109/107, Sandline Rattler 77/77, Brook Wagon 44/44, Pier bike 39/27, Palm Marina Jet Ski 20/20, Brute Monster Truck 18/18, Side hustles 17/17, Coaster car 13/13, Coastline Speedboat 13/13, Palm Marina Paddle Board 6/6,
-977-maple-golden: 1 fps, 0.91 GB
-    draws 10277, triangles 4441182, blocks hidden 47 of 343
-    7968 pieces: Town 5761/3582, Traffic 1329/1329, Home 421/403, Side hustles 123/120, Car lift hatch 95/93, Maple Police 86/86, Brook Wagon 44/44, Pier bike 39/27, Palm Marina Jet Ski 20/20, People 19/19, Coastline Speedboat 13/13, Palm Marina Paddle Board 6/6, Palm Marina Kayak 6/6, Mochi 6/6,
-978-maple-night: 2 fps, 0.91 GB
-    draws 7925, triangles 3238858, blocks hidden 69 of 343
-    6579 pieces: Town 5217/3446, Traffic 1160/1160, Side hustles 113/110, Maple Police 86/86, Home 3/3,
-979-willow-gate: 2 fps, 0.91 GB
-    draws 3810, triangles 2479182, blocks hidden 166 of 343
-    2926 pieces: Town 2565/2048, Traffic 251/251, Pier bike 39/27, Palm Marina Jet Ski 20/20, Coaster car 13/13, Coastline Speedboat 13/13, You 7/7, Palm Marina Paddle Board 6/6, Palm Marina Kayak 6/6, Sunset bench 4/4, Log seat 2/2,
-980-hillcrest: 1 fps, 0.91 GB
-    draws 7245, triangles 2830353, blocks hidden 89 of 343
-    6123 pieces: Town 4704/3364, Traffic 1175/1175, Side hustles 113/110, Maple Police 86/86, Palm Marina Jet Ski 20/20, Coastline Speedboat 13/13, Palm Marina Paddle Board 6/6, Palm Marina Kayak 6/6,
-981-hillcrest-north: 1 fps, 0.91 GB
-    draws 8355, triangles 3912084, blocks hidden 59 of 343
-    6810 pieces: Town 4538/3038, Home 806/776, Traffic 670/670, Capybaras 390/390, Side hustles 128/125, People 117/117, Car lift hatch 109/107, Brook Wagon 44/44, Mochi 6/6, Snowfall 1/0, Ski spray 1/0,
-982-hillcrest-south: 2 fps, 0.91 GB
-    draws 3464, triangles 2425918, blocks hidden 76 of 343
-    2639 pieces: Town 2278/1940, Traffic 248/248, Pier bike 39/27, Palm Marina Jet Ski 20/20, Coaster car 13/13, Coastline Speedboat 13/13, You 9/9, Palm Marina Paddle Board 6/6, Palm Marina Kayak 6/6, Sunset bench 4/4, Log seat 2/2, Snowfall 1/0,
-983-willow-green: 1 fps, 0.91 GB
-    draws 9262, triangles 3799542, blocks hidden 54 of 343
-    8078 pieces: Town 5778/3662, Traffic 1069/1069, Home 801/776, Side hustles 127/124, Car lift hatch 109/107, Maple Police 86/86, People 57/57, Brook Wagon 44/44, Mochi 6/6, Ski spray 1/0,
-984-villa: 2 fps, 0.91 GB
-    draws 2217, triangles 1698986, blocks hidden 70 of 343
-    1802 pieces: Town 1630/1445, Traffic 105/105, Pier bike 39/27, Coaster car 13/13, You 9/9, Sunset bench 4/4, Log seat 2/2,
-985-villa-pool: 1 fps, 0.91 GB
-    draws 7562, triangles 4043871, blocks hidden 49 of 343
-    6397 pieces: Town 4124/2727, Home 800/776, Traffic 452/452, Capybaras 390/390, Side hustles 128/125, Sandline Hornet 120/120, People 117/117, Car lift hatch 109/107, Sandline Rattler 77/77, Brook Wagon 44/44, Brute Monster Truck 18/18, Pinecrest Snowplow 10/10, Mochi 6/6, Falls mist 1/0, Ski spray 1/0,
-986-willow-night: 2 fps, 0.91 GB
-    draws 2698, triangles 2066126, blocks hidden 85 of 343
-    2040 pieces: Town 1643/1343, Traffic 182/182, Sandline Hornet 120/120, Sandline Rattler 77/77, Brute Monster Truck 18/18,
-987-flats-street: 1 fps, 0.92 GB
-    draws 6525, triangles 3725464, blocks hidden 118 of 343
-    5707 pieces: Town 4546/3631, Traffic 1030/1030, Maple Police 86/86, Palm Marina Jet Ski 20/20, Coastline Speedboat 13/13, Palm Marina Paddle Board 6/6, Palm Marina Kayak 6/6,
-988-row-close: 2 fps, 0.92 GB
-    draws 4524, triangles 2525470, blocks hidden 106 of 343
-    3879 pieces: Town 3164/2518, Traffic 715/715,
-989-stoops: 2 fps, 0.92 GB
-    draws 4681, triangles 2776840, blocks hidden 94 of 343
-    3711 pieces: Town 3107/2437, Traffic 276/276, Sandline Hornet 120/120, Sandline Rattler 77/77, Pier bike 39/27, Palm Marina Jet Ski 20/20, Brute Monster Truck 18/18, Coaster car 13/13, Coastline Speedboat 13/13, You 9/9, Palm Marina Paddle Board 6/6, Palm Marina Kayak 6/6, Sunset bench 4/4, Log seat 2/2, Snowfall 1/0,
-990-motel: 3 fps, 0.92 GB
-    draws 3775, triangles 2274796, blocks hidden 119 of 343
-    3117 pieces: Town 2630/2295, Traffic 374/374, Pier bike 39/27, Palm Marina Jet Ski 20/20, Coaster car 13/13, Coastline Speedboat 13/13, You 9/9, Palm Marina Paddle Board 6/6, Palm Marina Kayak 6/6, Sunset bench 4/4, Log seat 2/2, Snowfall 1/0,
-991-alley: 2 fps, 0.92 GB
-    draws 7066, triangles 3989892, blocks hidden 78 of 343
-    6061 pieces: Town 4778/3647, Traffic 1152/1152, Maple Police 86/86, Palm Marina Jet Ski 20/20, Coastline Speedboat 13/13, Palm Marina Paddle Board 6/6, Palm Marina Kayak 6/6,
-992-vacant-lot: 2 fps, 0.92 GB
-    draws 7127, triangles 3846054, blocks hidden 117 of 343
-    5937 pieces: Town 4308/3182, Home 792/772, Traffic 525/525, Side hustles 115/112, Car lift hatch 109/107, Brook Wagon 44/44, Maple Police 43/43, Ski spray 1/0,
-993-flats-golden: 1 fps, 0.92 GB
-    draws 7575, triangles 4657245, blocks hidden 96 of 343
-    5766 pieces: Town 4513/3495, Traffic 1122/1122, Maple Police 86/86, Palm Marina Jet Ski 20/20, Coastline Speedboat 13/13, Palm Marina Paddle Board 6/6, Palm Marina Kayak 6/6,
-994-motel-night: 2 fps, 0.92 GB
-    draws 4925, triangles 2825142, blocks hidden 125 of 343
-    4009 pieces: Town 3144/2746, Traffic 752/752, Pier bike 39/27, Palm Marina Jet Ski 20/20, Coaster car 13/13, Coastline Speedboat 13/13, You 9/9, Palm Marina Paddle Board 6/6, Palm Marina Kayak 6/6, Sunset bench 4/4, Log seat 2/2, Snowfall 1/0,
+970-maple-from-home: 0 fps, 2.16 GB
+    draws 5344, triangles 3489816, blocks hidden 95 of 607
+    4092 pieces: I 394/394, I and I 174/174, palm 165/165, Sidewalk 154/154, Street paint 153/0, City shops 150/58, Red Mesa 145/16, Pine 132/0, Pinecrest 119/38, Cliffside far 115/115, Maple Lane south 110/5, Downtown towers 91/6, People 86/86, Bean & Bloom 80/30, Hillcrest north 71/2, Sandline Dunes 67/53,
+971-maple-east: 1 fps, 2.18 GB
+    draws 8277, triangles 4956416, blocks hidden 95 of 607
+    5897 pieces: City towers 811/40, Sidewalk 472/472, I 442/442, City shops 333/134, I and I 312/312, Street paint 270/0, The Flats 239/8, palm 174/174, The Strip 174/7, Maple Lane north 122/4, Pump & Go station 119/30, Maple Lane south 114/4, Exit gantry 112/112, Hills homes 111/4, Overpass I 89/89, Signal 67/67,
+972-maple-north-side: 1 fps, 2.17 GB
+    draws 4024, triangles 2268077, blocks hidden 159 of 607
+    3121 pieces: Maple International 345/314, City towers 269/13, I 220/220, Cedar Cottage 213/163, Home 186/138, City shops 134/43, Redline Dragway 119/90, Sidewalk 119/119, Sidewinder Drift Park 112/71, Pinecrest 108/26, Maple Lane north 100/4, Overpass I 99/99, Street paint 93/0, I and I 87/87, US 78/78, Skyway I 50/50,
+973-porch-close: 1 fps, 2.14 GB
+    draws 3935, triangles 2193092, blocks hidden 95 of 607
+    2727 pieces: Home 607/437, Maple International 416/383, I 199/199, Cedar Cottage 191/156, Sidewinder Drift Park 121/74, Pinecrest 111/52, Redline Dragway 107/82, City towers 95/5, I and I 68/68, Street paint 56/0, Skyway I 51/51, Tree 51/1, Overpass I 48/48, Pump & Go station 44/0, US 41/41, Cedar Cottage garage 38/23,
+974-maple-west: 1 fps, 2.13 GB
+    draws 3034, triangles 1837896, blocks hidden 104 of 607
+    2415 pieces: Pinecrest 307/110, Drift regulars 283/275, I 260/260, I West 235/235, Red Mesa 170/19, Sidewinder Drift Park 129/79, Redline Dragway 115/91, Sandline Dunes 106/91, City shops 97/37, US 77/77, I and I 54/54, Maple Lane north 53/2, Capybaras 37/37, Near grass 37/0, People 35/35, Pump & Go station 33/0,
+975-next-door: 1 fps, 2.14 GB
+    draws 3355, triangles 1975958, blocks hidden 109 of 607
+    2572 pieces: Drift regulars 283/275, Pinecrest 254/89, I West 250/250, I 248/248, Home 235/170, Cedar Cottage 224/191, Redline Dragway 141/106, Sidewinder Drift Park 123/73, City shops 98/34, Maple International 73/49, I and I 61/61, Maple Lane north 54/2, Tree 50/4, Street paint 41/0, Skyway I 40/40, US 39/39,
+976-back-yards: 1 fps, 2.14 GB
+    draws 7929, triangles 3859624, blocks hidden 32 of 607
+    5837 pieces: Home 715/633, I 498/498, City shops 343/157, Sidewalk 231/231, I and I 215/215, The Flats 201/7, Street paint 186/0, Maple Lane south 149/8, Pine 133/1, Surf Town 121/0, City towers 120/7, Cliffside far 115/115, Car lift hatch 109/107, The Strip 106/4, Downtown towers 86/4, Pump & Go station 81/8,
+977-maple-golden: 0 fps, 2.16 GB
+    draws 8701, triangles 4695509, blocks hidden 83 of 607
+    6548 pieces: City towers 940/50, Sidewalk 488/488, City shops 461/181, Home 449/323, I 419/419, I and I 305/305, Street paint 268/0, The Flats 220/8, Maple Lane south 180/6, palm 174/174, Maple Lane north 129/4, Exit gantry 109/109, Car lift hatch 95/93, Overpass I 86/86, Hillcrest north 72/3, Pump & Go station 66/8,
+978-maple-night: 1 fps, 2.17 GB
+    draws 7408, triangles 4557668, blocks hidden 88 of 607
+    6089 pieces: City towers 942/46, I 468/468, Sidewalk 459/459, City shops 330/135, I and I 309/309, Street paint 255/0, The Flats 255/8, The Strip 126/4, Maple Lane north 126/4, Maple International 126/106, Maple Lane south 118/4, Overpass I 98/98, Exit gantry 95/95, Hill trees 76/0, Side hustles 71/68, Pump & Go station 57/7,
+979-willow-gate: 1 fps, 2.18 GB
+    draws 4041, triangles 2598394, blocks hidden 405 of 607
+    3275 pieces: palm 480/480, City shops 352/122, I 296/296, Surf Town 241/0, I and I 148/148, Street paint 132/0, Sidewalk 116/116, Cliffside far 115/115, Pine 103/36, Main Beach 91/1, Hillcrest south 83/3, Hillcrest north 80/3, Signal 57/57, Sunset Pier 57/53, Willow Circle south 57/3, Willow Circle north 53/2,
+980-hillcrest: 1 fps, 2.18 GB
+    draws 6583, triangles 3930101, blocks hidden 199 of 622
+    5565 pieces: City towers 639/31, Sidewalk 468/468, I 451/451, City shops 324/114, I and I 298/298, palm 288/288, The Flats 271/9, Street paint 265/0, The Strip 172/7, Exit gantry 108/108, Overpass I 85/85, Hillcrest north 76/3, Hillcrest south 75/3, Hill trees 71/0, Signal 68/68, Side hustles 45/42,
+981-hillcrest-north: 1 fps, 2.26 GB
+    draws 7153, triangles 4277282, blocks hidden 172 of 622
+    5285 pieces: City shops 387/84, I 312/312, Home 293/198, I and I 257/257, Maple International 253/250, City towers 207/11, Sidewalk 195/195, Cedar Cottage 161/108, Maple Lane south 160/3, Pinecrest 155/72, Street paint 150/0, Sidewinder Drift Park 124/74, Maple Lane north 117/2, Overpass I 97/97, Redline Dragway 95/74, Downtown towers 83/8,
+982-hillcrest-south: 1 fps, 2.27 GB
+    draws 4639, triangles 3068227, blocks hidden 220 of 622
+    3932 pieces: palm 1020/1020, I 319/319, Surf Town 241/0, City shops 211/80, The Strip 174/7, I and I 140/140, Street paint 138/0, Sidewalk 125/125, Main Beach 121/1, Cliffside far 115/115, Hillcrest south 75/3, Willow Circle south 63/4, Pine 62/19, Street lamp 60/60, Sunset Pier 57/53, Willow Circle north 53/2,
+983-willow-green: 1 fps, 2.26 GB
+    draws 7762, triangles 3847493, blocks hidden 119 of 622
+    6493 pieces: City towers 693/36, City shops 331/105, Sidewalk 331/331, I 316/316, Home 293/198, I and I 287/287, Maple International 226/223, Street paint 225/0, The Flats 180/9, Maple Lane south 175/3, Maple Lane north 166/3, Cedar Cottage 161/108, Redline Dragway 113/84, Signal 100/100, Exit gantry 94/94, Overpass I 91/91,
+984-villa: 1 fps, 2.27 GB
+    draws 3734, triangles 2513497, blocks hidden 132 of 622
+    3093 pieces: palm 834/834, Surf Town 243/0, I 190/190, Red Mesa 168/17, Pinecrest 148/50, Cliffside far 115/115, Main Beach 93/1, Street paint 86/0, I and I 68/68, Sidewalk 66/66, Sunset Pier 63/55, Boardwalk shops 60/2, Willow Circle south 54/4, Street lamp 54/54, Street life 52/0, City shops 50/20,
+985-villa-pool: 1 fps, 2.27 GB
+    draws 6176, triangles 3335438, blocks hidden 102 of 622
+    4947 pieces: I 361/361, Maple International 352/349, City shops 296/110, Pinecrest 282/94, I West 279/279, Maple Lane south 165/3, Cedar Cottage 161/108, Maple Lane north 154/3, Sidewinder Drift Park 114/64, Pine 112/25, I and I 110/110, Downtown towers 92/8, Street paint 85/0, Hillcrest south 82/3, Hillcrest north 82/3, Redline Dragway 81/64,
+986-willow-night: 1 fps, 2.25 GB
+    draws 3483, triangles 2288878, blocks hidden 154 of 622
+    2699 pieces: Pinecrest 327/125, I 280/280, palm 258/258, I West 231/231, Surf Town 117/0, Cliffside far 115/115, Pine 108/27, City shops 87/30, Street paint 74/0, I and I 70/70, Traffic 59/59, Sidewalk 50/50, Street life 50/0, Willow Circle south 47/4, Willow Circle north 43/2, Willow Circle garage 43/27,
+987-flats-street: 1 fps, 2.30 GB
+    draws 5165, triangles 2743409, blocks hidden 264 of 649
+    4344 pieces: City towers 686/34, Sidewalk 419/419, I 359/359, palm 354/354, Street life 299/1, I and I 288/288, Street paint 258/0, City shops 143/65, The Flats 126/9, City block 99/85, The Strip 94/4, Signal 89/89, Exit gantry 86/86, Overpass I 67/67, River wall 44/0, Overpass Loop 42/42,
+988-row-close: 1 fps, 2.28 GB
+    draws 4388, triangles 2390814, blocks hidden 233 of 649
+    3528 pieces: City towers 477/25, I 306/306, Maple International 300/280, I and I 279/279, Sidewalk 239/239, Street paint 186/0, Cedar Cottage 134/107, Redline Dragway 126/93, Street life 111/0, Overpass I 101/101, Exit gantry 78/78, US 70/70, Hole 56/0, Skyway I 50/50, Wild 48/1, The Flats 48/4,
+989-stoops: 1 fps, 2.31 GB
+    draws 5768, triangles 3335338, blocks hidden 245 of 649
+    4662 pieces: palm 849/849, I 355/355, Surf Town 241/0, City shops 213/106, The Flats 171/12, Red Mesa 170/19, Pinecrest 161/56, I and I 154/154, Street paint 139/0, Sidewalk 137/137, The Strip 136/6, Pine 126/6, Main Beach 125/1, Signal 116/116, Cliffside far 115/115, Hillcrest north 82/3,
+990-motel: 1 fps, 2.33 GB
+    draws 5158, triangles 3256503, blocks hidden 291 of 676
+    3969 pieces: palm 1032/1032, I 434/434, Surf Town 243/0, Sidewalk 215/215, City towers 187/14, I and I 182/182, Street paint 177/0, Street life 142/0, The Strip 138/6, Signal 109/109, Main Beach 107/1, Exit gantry 96/96, City shops 89/43, Street lamp 58/58, The Flats 58/5, Sunset Pier 57/53,
+991-alley: 1 fps, 2.30 GB
+    draws 6187, triangles 3331266, blocks hidden 274 of 676
+    5049 pieces: City towers 730/36, Sidewalk 427/427, I 394/394, palm 363/363, I and I 320/320, Street life 316/0, City shops 292/137, Street paint 253/0, The Flats 218/16, Signal 126/126, The Strip 118/5, City block 97/83, Exit gantry 82/82, Local 78/78, Bay row 68/4, Overpass I 63/63,
+992-vacant-lot: 1 fps, 2.33 GB
+    draws 6277, triangles 3793465, blocks hidden 303 of 676
+    4958 pieces: City towers 442/24, Home 284/196, I 268/268, I and I 257/257, Maple International 253/250, Sidewalk 208/208, City shops 193/88, Cedar Cottage 161/108, The Flats 155/11, Street paint 153/0, Maple Lane north 124/2, Maple Lane south 116/3, Street life 114/0, Sidewinder Drift Park 101/60, Overpass I 101/101, Redline Dragway 95/74,
+993-flats-golden: 1 fps, 2.27 GB
+    draws 5861, triangles 3360074, blocks hidden 301 of 676
+    4634 pieces: City towers 677/45, Sidewalk 417/417, I 383/383, palm 342/342, Street life 306/0, I and I 275/275, City shops 256/117, Street paint 247/0, The Flats 195/14, The Strip 131/5, Signal 121/121, Traffic 82/82, Exit gantry 80/80, Local 72/72, Overpass I 45/45, River wall 44/0,
+994-motel-night: 1 fps, 2.32 GB
+    draws 5965, triangles 3612625, blocks hidden 313 of 676
+    4597 pieces: palm 918/918, I 469/468, Sidewalk 303/303, City towers 258/16, Street life 246/0, Surf Town 225/0, Street paint 209/0, I and I 197/197, The Strip 175/6, Signal 141/141, Street lamp 139/68, Exit gantry 118/118, Main Beach 113/1, City shops 95/56, City block 91/69, Boardwalk shops 68/2,

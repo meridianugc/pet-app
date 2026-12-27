@@ -38,6 +38,7 @@ namespace PocketPet
             w.St["fountain"].Add(new Act { Name = "Sit and look at the sky", Minutes = 20, Main = Need.Fun, Gain = 90, Also = new[] { (Need.Energy, 20f) }, Line = "I know it's a ceiling. I know.", Done = "One of the clouds has come round four times." });
             w.St["arkpond"].Add(new Act { Name = "Feed the capybaras", Minutes = 10, Main = Need.Fun, Gain = 320, Anim = "pickup", Line = "You're the calmest people in here.", Done = "They have no idea they're a mile down. Or they do, and it's fine." });
             if (Save.arkGate) { gateAt = 0; }
+            w.St["captain6"].Add(new Act { Name = "Talk to the captain", Minutes = 2, Main = Need.Social, Gain = 120, OnDone = l => l.CaptainTells(w) });
         }
 
         // ---------- Every frame ----------
