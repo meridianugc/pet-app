@@ -553,7 +553,7 @@ namespace PocketPet
                 if ((++n & 63) == 0 && clock.Elapsed.TotalMilliseconds > Mathf.Clamp(Time.unscaledDeltaTime * 90, 1.5f, 60)) { yield return null; clock.Restart(); }
                 var t = left.Pop(); if (t == null || !t.gameObject.activeSelf) continue;
                 for (int i = t.childCount - 1; i >= 0; i--) left.Push(t.GetChild(i));
-                var p = t.position; if (!(p.z > 2400 && p.z < 6000 || p.x > 3800) || !t.TryGetComponent<Renderer>(out var r) || r.forceRenderingOff || Beyond.Owns(t)) continue;
+                var p = t.position; if (!(p.z > Workplace.From && p.z < 7500 || p.x > 3800) || !t.TryGetComponent<Renderer>(out var r) || r.forceRenderingOff || Beyond.Owns(t)) continue;
                 r.forceRenderingOff = true; flyHidden.Add(r);
             }
             flyHiding = null;

@@ -70,7 +70,7 @@ namespace PocketPet
                 if (r == null || !st.S.Saved || r.gameObject.layer != 0 || !Drawn(r) || r.shadowCastingMode == ShadowCastingMode.ShadowsOnly || r.HasPropertyBlock()) continue;
                 if (comes != null && Limit(r.transform, null, comes) > 0 || r.GetComponentInParent<LODGroup>() != null || FarAway.Owns(r.transform)) continue;
                 var looks = r.sharedMaterials; bool plain = looks.Length >= st.S.Parts.Length; foreach (var m in looks) if (m == null || m.renderQueue > 2500 || m == tree) plain = false; if (!plain) continue;
-                var p = Place(st); if (p == null) continue; var e = p.Box.extents; if (e.x > 260 || e.z > 260 || p.Box.center.z > 2400) continue;
+                var p = Place(st); if (p == null) continue; var e = p.Box.extents; if (e.x > 260 || e.z > 260 || p.Box.center.z > Workplace.From) continue;
                 var key = (Mathf.FloorToInt(p.Box.center.x / FarSquare), Mathf.FloorToInt(p.Box.center.z / FarSquare)); if (!bySquare.TryGetValue(key, out var sq)) bySquare[key] = sq = new Square();
                 sq.Low = Vector3.Min(sq.Low, p.Box.min); sq.High = Vector3.Max(sq.High, p.Box.max); sq.Of.Add(st); sq.Parts.Add((st, p, looks));
             }
