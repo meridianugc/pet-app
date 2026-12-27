@@ -378,13 +378,14 @@ def rock():         # 10 m of mountain face: tilted beds of uneven thickness, sp
     part = 1 - smooth(dv + ragged, .0005, .008)
     rough = noise(9, 3, 60, 1.15); fine = noise(10, 40, 500, .6); chips = warp(noise(11, 8, 90, 1.0, sx=.5), 12, .05)
     facet, _, fi = cells(13, 900); face = pick(fi, 14, 0, 1)
-    fr = cracks(15, 40, .004)
+    fr = cracks(53, 40, .004)
     n = noise(16, 1, 6, 1.2); streak = smooth(noise(17, 3, 90, .9, sy=6), .5, .95)
     c = mix(rgb('#8d8982'), rgb('#6e6a66'), tone[bed]); c = mix(c, rgb('#a59a8a'), pick(block, 18, 0, .3))
     c = c * (.62 + .3 * rough + .22 * chips + .16 * (fine - .5) + .08 * face)[..., None]
-    c = mix(c, rgb('#8c6f52'), smooth(n, .62, .95) * .35)                                  # iron stain
+    c = mix(c, rgb('#8c6f52'), smooth(n, .62, .95) * .18)                                  # iron stain
     c = c * (1 - .28 * streak * smooth(v, .1, .9))[..., None]
     c = mix(c, rgb('#2f2d2c'), np.clip(np.maximum(np.maximum(joint * .75, part * .8), fr * .6), 0, 1))
+    lum = c.mean(-1); c = c * (lum.mean() / blur(lum, 45))[..., None] ** .85              # no spot that stands out when it repeats
     h = out[bed] * .16 + pick(block, 19, 0, .09) + rough * .10 + chips * .05 + face * .025 + fine * .006 - joint * .07 - part * .09 - fr * .04
     return c, blur(h, .8), .1 + .08 * n, 0
 

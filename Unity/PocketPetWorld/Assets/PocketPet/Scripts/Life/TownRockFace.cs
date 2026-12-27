@@ -26,7 +26,7 @@ namespace PocketPet
         /// The face round basin r, reaching Reach metres back from its edge.
         void RockFace(Rect r, float reach)
         {
-            var rock = Surf.Get("rock", "#837D75", 1, true); var snow = Surf.Get("snow", "#DDE3EA", 1, true);
+            var rock = Surf.Get("rock", "#837D75", 0.75f, true); var snow = Surf.Get("snow", "#DDE3EA", 1, true);
             // Round the basin: straight along each side, fanning out at the corners.
             var foot = new List<Vector2>(); var outward = new List<Vector2>(); var along = new List<float>(); float run = 0;
             void Side(Vector2 a, Vector2 b, Vector2 o)
@@ -80,19 +80,41 @@ namespace PocketPet
                 foreach (bool white in new[] { false, true })
                 {
                     var v = new List<Vector3>(); var n = new List<Vector3>(); var u = new List<Vector2>(); var tan = new List<Vector4>(); var t = new List<int>(); var seen = new Dictionary<int, int>();
+                    // The pattern slides and bends along the wall, so its repeats never line up in rows.
+                    Vector2 Pattern(int i, int j)
+                    {
+                        var p = at[i, j]; float bend = Mathf.PerlinNoise(p.x / 47 + 3.3f, (p.z + p.y * 1.3f) / 47 + 8.8f), lift = Mathf.PerlinNoise(p.x / 61 + 12.6f, p.z / 61 + 1.4f);
+                        return new Vector2(along[i] + bend * 17 + up[i, j] * 0.13f, up[i, j] + lift * 19) / 2;
+                    }
+                    // Snow keeps to where the rock lies flat enough, and ends along a line, not at the corners of squares.
+                    float Lies(int i, int j) { var p = at[i, j]; return shown[i, j] < 0.02f ? -1 : soft[i, j].y - 0.62f - 0.22f * (Mathf.PerlinNoise(p.x / 4.3f + 5.2f, p.z / 4.3f + p.y / 5 + 9.1f) - 0.5f); }
+                    void Drift(int ai, int aj, int bi, int bj, int ci, int cj)
+                    {
+                        var ring = new[] { (i: ai, j: aj), (i: bi, j: bj), (i: ci, j: cj) }; int start = v.Count;
+                        for (int e = 0; e < 3; e++)
+                        {
+                            var (p, q) = (ring[e], ring[(e + 1) % 3]); float f = Lies(p.i, p.j), g = Lies(q.i, q.j);
+                            if (f >= 0) Lay(p, q, 0); if (f >= 0 != g >= 0) Lay(p, q, f / (f - g));
+                        }
+                        for (int k = start + 1; k + 1 < v.Count; k++) { t.Add(start); t.Add(k); t.Add(k + 1); }
+                    }
+                    void Lay((int i, int j) p, (int i, int j) q, float f)
+                    {
+                        var nor = Vector3.Lerp(soft[p.i, p.j], soft[q.i, q.j], f).normalized; var pos = Vector3.Lerp(at[p.i, p.j], at[q.i, q.j], f) + nor * 0.07f; var side = Vector3.Cross(nor, Vector3.forward).normalized;
+                        v.Add(pos); n.Add(nor); u.Add(new Vector2(pos.x, pos.z) / 2); tan.Add(new Vector4(side.x, side.y, side.z, -1));
+                    }
                     int Corner(int i, int j)
                     {
                         int key = i * rows + j; if (seen.TryGetValue(key, out int k)) return k;
                         var nor = soft[i, j]; var side = (at[Mathf.Min(i + 1, last), j] - at[Mathf.Max(i - 1, 0), j]).normalized; side = (side - nor * Vector3.Dot(side, nor)).normalized;
-                        v.Add(at[i, j]); n.Add(nor); u.Add(new Vector2(along[i], up[i, j]) / 2); tan.Add(new Vector4(side.x, side.y, side.z, Vector3.Cross(nor, side).y >= 0 ? 1 : -1));
+                        v.Add(at[i, j]); n.Add(nor); u.Add(Pattern(i, j)); tan.Add(new Vector4(side.x, side.y, side.z, Vector3.Cross(nor, side).y >= 0 ? 1 : -1));
                         return seen[key] = v.Count - 1;
                     }
                     for (int i = from; i < Mathf.Min(from + part, last); i++)
                         for (int j = 0; j + 1 < rows; j++)
                         {
                             if (Mathf.Max(Mathf.Max(shown[i, j], shown[i + 1, j]), Mathf.Max(shown[i, j + 1], shown[i + 1, j + 1])) <= 0.02f) continue;
-                            float lie = (soft[i, j].y + soft[i + 1, j].y + soft[i, j + 1].y + soft[i + 1, j + 1].y) / 4;
-                            if (lie > 0.66f != white) continue;
+                            if (white) { Drift(i, j, i, j + 1, i + 1, j + 1); Drift(i, j, i + 1, j + 1, i + 1, j); continue; }
                             int a = Corner(i, j), b = Corner(i, j + 1), c = Corner(i + 1, j + 1), d = Corner(i + 1, j);
                             t.Add(a); t.Add(b); t.Add(c); t.Add(a); t.Add(c); t.Add(d);
                         }

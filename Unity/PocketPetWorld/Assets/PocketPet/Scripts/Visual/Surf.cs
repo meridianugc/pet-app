@@ -41,7 +41,7 @@ namespace PocketPet
             ["dirt"] = (3f, 0.186f, 0.124f, 0.073f),
             ["boards"] = (2f, 0.523f, 0.507f, 0.476f),
             ["timber"] = (1f, 0.396f, 0.266f, 0.152f),
-            ["rock"] = (10f, 0.167f, 0.151f, 0.131f),
+            ["rock"] = (10f, 0.166f, 0.151f, 0.133f),
         };
 
         static readonly Dictionary<string, Material> cache = new Dictionary<string, Material>();
