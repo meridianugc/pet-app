@@ -1,1 +1,1 @@
-reports: do they compile
+reports and power: do they compile
