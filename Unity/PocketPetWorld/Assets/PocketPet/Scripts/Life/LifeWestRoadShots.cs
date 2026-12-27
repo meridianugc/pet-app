@@ -85,7 +85,7 @@ namespace PocketPet
                     for (float s = from; s < to; s += 1)
                     {
                         var p = r.At(s, out _); var d = r.Dir(s); d.y = 0; d.Normalize(); var q = p + new Vector3(d.z, 0, -d.x) * lat; var w = West.W(q); bool walk = Mathf.Abs(lat) > r.Half; bool tube = r == West.Pch && p.z > West.PortalZ; if (walk && tube) continue;
-                        if (!tube && !walk && West.RoadAt(q.x, q.z, 0) is var o && (o == r || o == null)) { float gap = r == West.Pch && p.z > West.PortalZ - 2 ? 0 : Mathf.Abs(Abroad.H(w.x, w.z) - r.Lie(q.x, q.z, p.y)); if (gap > off) { off = gap; offAt = $"{q.x:0},{q.z:0}"; } }
+                        if (!tube && !walk && West.RoadAt(q.x, q.z, 0) is var o && (o == r || o == null)) { float gap = r == West.Pch && p.z > West.PortalZ - 2 ? 0 : Mathf.Abs(Abroad.Level(w.x, w.z, p.y) - r.Lie(q.x, q.z, p.y)); if (gap > off) { off = gap; offAt = $"{q.x:0},{q.z:0}"; } }
                         bool stop = land.Hit(new Vector2(w.x, w.z), w.y) || s > from && !tube && !walk && Abroad.CarBlocked(last, w, false); last = w; if (!stop) continue; if (walk) side++; else bad++; if (where.Length < 160) where += $" {q.x:0},{q.z:0}{(walk ? " (sidewalk)" : "")}";
                     }
                 }
@@ -98,11 +98,11 @@ namespace PocketPet
         {
             const float Step = 1.5f; var seen = new HashSet<long>(); var todo = new Queue<(int x, int z, float y)>(); long Key(int x, int z) => ((long)x << 32) ^ (uint)z; int outside = 0; string where = ""; var via = new Dictionary<long, long>(); float feet = Abroad.Feet;
             void Begin(float x, float z) { int i = Mathf.RoundToInt(x / Step), j = Mathf.RoundToInt(z / Step); seen.Add(Key(i, j)); todo.Enqueue((i, j, West.Ground(i * Step, j * Step))); }
-            Begin(-30, 60); Begin(-400, 0); Begin(-1300, West.TopRoad(-1300)); Begin(-880, 200); Begin(-250, 214);
+            Begin(-30, 60); Begin(-400, 0); Begin(-1300, West.TopRoad(-1300)); Begin(-880, 200); Begin(-250, 214); Begin(700, -6);
             while (todo.Count > 0 && seen.Count < 1500000)
             {
                 var (i, j, y) = todo.Dequeue(); float x = i * Step, z = j * Step, d = z - West.C(x);
-                if (x < -1842 || x > 337 || d > 420 || x > -780 && x < 180 && z > West.InlandEnd + 7 || x < -960 && x > -1600 && d > 205) {
+                if (x < -1842 || x > West.SouthEnd + 6 || x > 190 && z > 248 || d > 420 || x > -780 && x < 180 && z > West.InlandEnd + 7 || x < -960 && x > -1600 && d > 205) {
                     // The first one tells how it got there.
                     if (outside++ == 0) { long at = Key(i, j); for (int b = 0; b < 10; b++) { where += $" {(at >> 32) * Step:0.0},{(int)(uint)at * Step:0.0}"; if (!via.TryGetValue(at, out at)) break; } }
                     continue;

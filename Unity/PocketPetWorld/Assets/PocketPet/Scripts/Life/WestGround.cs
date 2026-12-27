@@ -65,6 +65,7 @@ namespace PocketPet
         static Material WestLand(Vector3 c, Vector3 n)
         {
             float d = c.z - West.C(c.x), x = c.x; float steep = 1 - n.y;
+            if (x > 470 && d > -14 && d < 480) return WestPaved;
             if (d < -14) return d < -132 ? WetSand : WestSand;
             if (d < 17.4f) return WestShoulder;
             if (d > 480) return steep > 0.14f ? WestScree : Mathf.PerlinNoise(x * 0.01f + 90, c.z * 0.01f + 90) > 0.56f ? WestSage : WestDry;
@@ -88,7 +89,7 @@ namespace PocketPet
             WestStage = "ground"; var rows = WestRows(); int h = rows.Length; float x0 = -2100;
             // (from, to, step): fine along the mile, coarse beyond it.
             var strips = new List<(float a, float b, float step)>();
-            for (float x = -5700; x < x0; x += 720) strips.Add((x, Mathf.Min(x + 720, x0), 40)); for (float x = x0; x < 400; x += 100) strips.Add((x, x + 100, 4)); for (float x = 400; x < 3300; x += 725) strips.Add((x, x + 725, 29));
+            for (float x = -5700; x < x0; x += 720) strips.Add((x, Mathf.Min(x + 720, x0), 40)); for (float x = x0; x < 1100; x += 100) strips.Add((x, x + 100, 4)); for (float x = 1100; x < 3900; x += 725) strips.Add((x, x + 725, 29));
             foreach (var (a, b, step) in strips)
             {
                 int w = Mathf.RoundToInt((b - a) / step) + 1; var p = new Vector3[w, h];
@@ -105,7 +106,7 @@ namespace PocketPet
                     if (i % 3 == 2) yield return null;
                 }
                 var skin = new LandSkin();
-                skin.Add(p, (i, j, c, n) => rows[j] == rows[j + 1] && Mathf.Abs(c.x - West.TubeX) < 27 ? null : rows[j + 1] <= 104 && rows[j + 1] > 99 && Mathf.Abs(c.x - West.TubeX) < 27 && rows[j] == rows[j + 1] ? null : WestLand(c, n));
+                skin.Add(p, (i, j, c, n) => c.x > 900 && West.InCanal(c.x, c.z) ? null : rows[j] == rows[j + 1] && Mathf.Abs(c.x - West.TubeX) < 27 ? null : rows[j + 1] <= 104 && rows[j + 1] > 99 && Mathf.Abs(c.x - West.TubeX) < 27 && rows[j] == rows[j + 1] ? null : WestLand(c, n));
                 skin.Build(holder, "Coast " + a); yield return null;
             }
             WestStage = "sea";
@@ -173,7 +174,7 @@ namespace PocketPet
             // Crosswalks where a street meets it.
             foreach (var o in West.Roads)
             {
-                if (!Other(o) || r == West.Pch && o == West.Incline) continue;
+                if (!Other(o) || r == West.Pch && (o == West.Incline || o == West.Neilson) || r == West.Neilson && (o == West.Pch || o == West.Ocean)) continue;
                 for (int i = 0; i < n; i++)
                 {
                     var a = pts[i]; var b = pts[i + 1]; float da = o.Off(a.p.x, a.p.z, out _, out _), db = o.Off(b.p.x, b.p.z, out _, out _), edge = o.Half + 2.2f;

@@ -12,7 +12,7 @@ namespace PocketPet
         class Promenade { public readonly List<Vector3> P = new List<Vector3>(); public readonly List<float> L = new List<float>(); public float Room, Share, Clear = 0.15f; }
 
         const int WestCrowd = 22;
-        readonly List<Passer> passers = new List<Passer>(); List<Promenade> promenades; float passerNext;
+        readonly List<Passer> passers = new List<Passer>(); List<Promenade> promenades; float passerNext; readonly List<float> walksNear = new List<float>();
 
         /// Where people walk, in shore metres: a line, how far they spread to the sides, and how busy it is.
         static List<Promenade> WestWalks()
@@ -34,6 +34,7 @@ namespace PocketPet
             Walk(3, 1.2f, new Vector3(0, T, 53), new Vector3(0, 13, 14), new Vector3(0, West.PierY, West.PierFoot)); Walk(2.9f, 4, new Vector3(0, West.PierY, West.PierFoot - 2), new Vector3(0, West.PierY, -262)); all[all.Count - 1].Clear = 1.5f;
             var path = new List<Vector3>(); for (float x = 90; x > -1700; x -= 30) path.Add(new Vector3(x, 0, West.C(x) - 47.5f)); Walk(1, 5, path.ToArray());
             var hill = new List<Vector3>(); foreach (var p in West.Bluffs.P) if (p.x < -1130 && p.x > -1560) hill.Add(p + new Vector3(0, 0, -6)); if (hill.Count > 1) Walk(0.4f, 1, hill.ToArray());
+            VeniceWalks((room, share, line) => Walk(room, share, line));
             return all;
         }
 
@@ -74,10 +75,12 @@ namespace PocketPet
         /// A place on a walk near you where nobody would see someone appear.
         bool WestSpot(Vector3 me, out int walk, out float s)
         {
-            float all = 0; foreach (var w in promenades) all += w.Share;
+            // Only the walks near you count, or a big coast would leave each street empty.
+            float all = 0; walksNear.Clear(); foreach (var w in promenades) { bool near = false; for (int i = 0; i + 1 < w.P.Count && !near; i++) { var d = Flat(w.P[i + 1] - w.P[i]); var q = Flat(me - w.P[i]); float t = Mathf.Clamp01(Vector3.Dot(q, d) / Mathf.Max(d.sqrMagnitude, 0.01f)); near = (q - d * t).sqrMagnitude < 135 * 135; } walksNear.Add(near ? w.Share : 0); all += near ? w.Share : 0; }
+            if (all <= 0) { walk = 0; s = 0; return false; }
             for (int tries = 0; tries < 12; tries++)
             {
-                float r = Random.value * all; walk = 0; while (walk + 1 < promenades.Count && r > promenades[walk].Share) r -= promenades[walk++].Share;
+                float r = Random.value * all; walk = 0; while (walk + 1 < promenades.Count && r > walksNear[walk]) r -= walksNear[walk++]; if (walksNear[walk] <= 0) continue;
                 var w = promenades[walk]; s = Random.value * w.L[w.L.Count - 1]; var p = PasserAt(w, s, out _); float far = Flat(p - me).magnitude; if (far < 14 || far > 135) continue;
                 var seen = Rig.Cam.WorldToViewportPoint(p + Vector3.up); if (far < 85 && !Shooting && seen.z > 0 && seen.x > -0.05f && seen.x < 1.05f) continue; return true;
             }

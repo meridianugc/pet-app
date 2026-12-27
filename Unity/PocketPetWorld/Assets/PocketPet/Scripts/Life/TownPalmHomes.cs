@@ -406,7 +406,7 @@ namespace PocketPet
         }
 
         /// Kelp Street skate park: quarter pipes at both ends, a pyramid with a rail, stairs, a painted wall.
-        void SkatePark(Kit k, CityFronts fronts, Rect r)
+        void SkatePark(Kit k, CityFronts fronts, Rect r, string called = "KELP STREET SKATE")
         {
             var c = r.center; const float hw = 26, hd = 13; var pad = Rect.MinMaxRect(c.x - hw, c.y - hd, c.x + hw, c.y + hd);
             var smooth = Sf("concrete", "#C6C3BC", 0.7f); var dark = Sf("concrete", "#9C9992"); var steel = Pt("#A9B1B7", 0.75f);
@@ -435,7 +435,7 @@ namespace PocketPet
             }
             fronts.Details.Add(d =>
             {
-                var t = new GameObject("Skate park name").transform; t.SetParent(fronts.Near.transform, false); t.position = V(c.x, 0, c.y + hd - 0.33f); Letters(t, V(0, 1.45f, -0.06f), "KELP STREET SKATE", Color.white, 13, 1.2f); Bit(PenAt(d, V(c.x, 0, c.y + hd - 0.3f)), Pt("#1D2733", 0.25f), -7.2f, 7.2f, 0.75f, 2.15f, -0.03f, 0);
+                var t = new GameObject("Skate park name").transform; t.SetParent(fronts.Near.transform, false); t.position = V(c.x, 0, c.y + hd - 0.33f); Letters(t, V(0, 1.45f, -0.06f), called, Color.white, 13, 1.2f); Bit(PenAt(d, V(c.x, 0, c.y + hd - 0.3f)), Pt("#1D2733", 0.25f), -7.2f, 7.2f, 0.75f, 2.15f, -0.03f, 0);
                 var n = PenAt(d, V(c.x, 0, c.y));
                 for (int i = 0; i < 4; i++) { float x = -18 + i * 12; Bench(n, x, -hd + 0.6f, 0); if (i % 2 == 0) TrashCan(d, n.P(x + 1.6f, 0.04f, -hd + 0.6f)); }
                 for (int i = 0; i < 5; i++) { float x = 14 + i % 3 * 0.7f; Bit(n, Pt(BoardPaints[i], 0.4f), x - 0.1f, x + 0.1f, 0.14f, 0.16f, 6 + i * 0.6f - 0.4f, 6.4f + i * 0.6f); foreach (int f in new[] { -1, 1 }) n.K.Tube(Pt("#F4F1E8", 0.4f), n.P(x - 0.1f, 0.09f, 6 + i * 0.6f + f * 0.27f), n.P(x + 0.1f, 0.09f, 6 + i * 0.6f + f * 0.27f), 0.028f, 8); }

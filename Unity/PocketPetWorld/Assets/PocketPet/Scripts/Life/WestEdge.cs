@@ -56,11 +56,11 @@ namespace PocketPet
             // A gate across a road stands on its level edges, never up on the banks.
             Vector2 Post(Road r, float side) { var p = r.At(r.Stop, out var d); d.y = 0; d.Normalize(); p += new Vector3(d.z, 0, -d.x) * side * (r.Half + r.Walk + 1.6f); return V(p.x, p.z); }
             Vector2 can0 = Post(Canyon, 1), can1 = Post(Canyon, -1), sun0 = Post(Sunset, 1), sun1 = Post(Sunset, -1); if (can0.x < can1.x) (can0, can1) = (can1, can0); if (sun0.x < sun1.x) (sun0, sun1) = (sun1, sun0);
-            // South: a jetty over the beach, then a fence along the foot of the banks to the tunnel, on both sides of the highway.
-            Add(Rim.Rocks, null, V(331, -152), V(331, 14)); Add(Rim.Fence, null, Arc(112, -45.6f, 0, new[] { V(331, 15), V(199, 15) }, V(232, 103))); Add(Rim.Fence, null, Arc(78, -90, 0, new[] { V(106, 17) }, V(198, 103)));
+            // South: a fence along the foot of the banks to the tunnel, on both sides of the highway.
+            Add(Rim.Fence, null, Arc(112, -45.6f, 0, new[] { V(478, 15.5f), V(199, 15) }, V(232, 103))); Add(Rim.Fence, null, Arc(78, -90, 0, new[] { V(106, 17) }, V(198, 103)));
             // The town: garden walls, and hoardings where its streets are still being built.
             const float End = InlandEnd + 1;
-            Add(Rim.Wall, null, V(106, 17), V(106, 50)); Add(Rim.Works, "OCEAN AVE CLOSED", V(106, 50), V(106, 78)); Add(Rim.Wall, null, V(106, 78), V(106, 127)); Add(Rim.Works, "2ND ST CLOSED", V(106, 127), V(106, 149)); Add(Rim.Wall, null, V(106, 149), V(106, 203)); Add(Rim.Works, "3RD ST CLOSED", V(106, 203), V(106, 225)); Add(Rim.Wall, null, V(106, 225), V(106, 280)); Add(Rim.Works, "4TH ST CLOSED", V(106, 280), V(106, 304)); Add(Rim.Wall, null, V(106, 304), V(106, 359)); Add(Rim.Works, "5TH ST CLOSED", V(106, 359), V(106, 381)); Add(Rim.Wall, null, V(106, 381), V(106, End));
+            Add(Rim.Wall, null, V(106, 17), V(106, 50)); Add(Rim.Wall, null, V(106, 50), V(112, 50.4f)); Add(Rim.Wall, null, V(140, 50.4f), V(164, 50.4f)); Add(Rim.Wall, null, V(106, 78), V(106, 127)); Add(Rim.Wall, null, V(106, 78), V(112, 77.6f)); PlanVeniceEdges(Add); Add(Rim.Works, "2ND ST CLOSED", V(106, 127), V(106, 149)); Add(Rim.Wall, null, V(106, 149), V(106, 203)); Add(Rim.Works, "3RD ST CLOSED", V(106, 203), V(106, 225)); Add(Rim.Wall, null, V(106, 225), V(106, 280)); Add(Rim.Works, "4TH ST CLOSED", V(106, 280), V(106, 304)); Add(Rim.Wall, null, V(106, 304), V(106, 359)); Add(Rim.Works, "5TH ST CLOSED", V(106, 359), V(106, 381)); Add(Rim.Wall, null, V(106, 381), V(106, End));
             float x = 106; for (int i = 0; i < Streets.Length; i++) { float a = StreetX(i) + 11, b = StreetX(i) - 11; Add(Rim.Wall, null, V(x, End), V(a, End)); Add(Rim.Works, "ROAD WORK", V(a, End), V(b, End)); x = b; }
             Add(Rim.Wall, null, V(x, End), V(-792, End), V(-792, 381)); Add(Rim.Works, "5TH ST CLOSED", V(-792, 381), V(-792, 359)); Add(Rim.Wall, null, V(-792, 359), V(-792, 304)); Add(Rim.Works, "4TH ST CLOSED", V(-792, 304), V(-792, 280)); Add(Rim.Wall, null, V(-792, 280), V(-792, 225)); Add(Rim.Works, "3RD ST CLOSED", V(-792, 225), V(-792, 203)); Add(Rim.Works, "2ND ST CLOSED", V(-792, 127), V(-792, 149));
             // The canyon and the Palisades: ranch fence behind the last gardens, a gate where a road goes on into the hills.
@@ -80,7 +80,8 @@ namespace PocketPet
             int n = 0;
             foreach (var e in West.Edges)
             {
-                var run = new List<Vector2> { e.P[0] }; float long0 = 0; void Cut() { if (run.Count < 2) return; float x0 = 1e9f, x1 = -1e9f, z0 = 1e9f, z1 = -1e9f; foreach (var q in run) { x0 = Mathf.Min(x0, q.x); x1 = Mathf.Max(x1, q.x); z0 = Mathf.Min(z0, q.y); z1 = Mathf.Max(z1, q.y); } var line = run.ToArray(); var edge = e; var p = Put("Edge " + n++, x0 - 1, z0 - 1, x1 + 1, z1 + 1, 380, 0, t => t.WestEdgeSteps(edge, line)); p.Hi = 1e5f; p.First = 60; run = new List<Vector2> { line[line.Length - 1] }; long0 = 0; }
+                // Fences in the highway's cut stop at 9 metres: Ocean Avenue's bridge runs over them.
+                var run = new List<Vector2> { e.P[0] }; float long0 = 0; void Cut() { if (run.Count < 2) return; float x0 = 1e9f, x1 = -1e9f, z0 = 1e9f, z1 = -1e9f; foreach (var q in run) { x0 = Mathf.Min(x0, q.x); x1 = Mathf.Max(x1, q.x); z0 = Mathf.Min(z0, q.y); z1 = Mathf.Max(z1, q.y); } var line = run.ToArray(); var edge = e; var p = Put("Edge " + n++, x0 - 1, z0 - 1, x1 + 1, z1 + 1, 380, 0, t => t.WestEdgeSteps(edge, line)); p.Hi = z1 < 110 && z0 > 10 && x0 > 105 && x1 < 260 && e.Kind == West.Rim.Fence && West.CutSide((x0 + x1) / 2, (z0 + z1) / 2) < 34 ? 9 : 1e5f; p.First = 60; run = new List<Vector2> { line[line.Length - 1] }; long0 = 0; }
                 for (int i = 0; i + 1 < e.P.Length; i++)
                 {
                     float len = (e.P[i + 1] - e.P[i]).magnitude; int parts = Mathf.Max(1, Mathf.CeilToInt(len / 60));
