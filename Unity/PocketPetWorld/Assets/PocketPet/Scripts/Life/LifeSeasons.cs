@@ -18,13 +18,13 @@ namespace PocketPet
         {
             bool away = Abroad.Here != null || Underground, inside = room || Indoors(cam); int day = Save.day;
             Season.Tick(day, hour, away ? 0 : Weather.HeatAt(day, hour), Sky.Haze);
-            SnowCover.Tick(Rig.Focus, away || inside && cam.z > 2350 ? 0 : Season.Deep, Shooting);
+            SnowCover.Tick(Rig.Focus, away || inside && cam.z > Workplace.From ? 0 : Season.Deep, Shooting);
             // Fog comes off the water: thickest by the bay and the beach, thinner the farther inland.
             float bay = away || mountains ? 0 : Mathf.Lerp(0.72f, 1, Mathf.Max(Mathf.InverseLerp(500, 60, Mathf.Abs(cam.x - Town.BayW)), Mathf.InverseLerp(-250, -520, cam.z)));
             float white = mountains && Weather.Of(day) == Weather.Kind.Blizzard ? Weather.At(day, hour) : Mathf.Max(Weather.Whiteout, Weather.Snow * 0.22f);
             Veil.Set(room || Underground || InPlane ? 0 : Mathf.Clamp01(Mathf.Max(Weather.Mist * bay * 0.95f, white * 0.92f)));
             // Leaves, petals and paper on the wind.
-            bool here = !away && cam.z > -470 && cam.z < 2350 && !mountains; float gust = Weather.Gust, leaves = here ? Season.Falling * (0.4f + 0.9f * gust) : 0;
+            bool here = !away && cam.z > -470 && cam.z < Workplace.From && !mountains; float gust = Weather.Gust, leaves = here ? Season.Falling * (0.4f + 0.9f * gust) : 0;
             float litter = Season.Plain || !here || Season.Deep > 0.25f || Weather.Rain > 0.2f ? 0 : 0.015f + 0.16f * Mathf.Max(0, gust - 0.2f), much = leaves + litter;
             Breeze.Tick(Rig.Cam, You.transform.position.y, much, Season.Petals, much > 0 ? litter / much : 0, gust, !inside && !InPlane);
             if (Trees.Material != null && Mathf.Abs(gust - windShown) > 0.03f) { windShown = gust; float how = Season.Plain ? 1 : 0.6f + 2.2f * gust; Trees.Material.SetFloat("_Wind", how); if (Trees.Snowy != null) Trees.Snowy.SetFloat("_Wind", how); }

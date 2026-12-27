@@ -9,6 +9,9 @@ namespace PocketPet
     /// Never list a square of the towers here: every floor of every tower shares the same squares (use Grid.Free there).
     public static class OpenSquares
     {
+        /// The list is written for rooms that start at z 2700; Workplace.Lift says where they start today.
+        const int Moved = (int)Workplace.Lift - 2700;
+
         static readonly (int x, int z)[] List =
         {
             // The great hall: beside the security gates
@@ -53,6 +56,6 @@ namespace PocketPet
             (7661, 2737), (7662, 2737),
         };
 
-        public static IEnumerable<Vector2Int> In(RectInt r) { foreach (var (x, z) in List) if (x >= r.xMin && x < r.xMax && z >= r.yMin && z < r.yMax) yield return new Vector2Int(x, z); }
+        public static IEnumerable<Vector2Int> In(RectInt r) { foreach (var (x, at) in List) { int z = at + Moved; if (x >= r.xMin && x < r.xMax && z >= r.yMin && z < r.yMax) yield return new Vector2Int(x, z); } }
     }
 }

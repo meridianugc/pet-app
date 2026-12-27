@@ -73,6 +73,15 @@ namespace PocketPet
             return p;
         }
 
+        /// Everything in another kit, moved by at. Both must chart their colors, or neither.
+        public void Add(Kit other, Vector3 at)
+        {
+            foreach (var m in other.order)
+            {
+                var q = other.parts[m]; var p = Of(m); int n = p.V.Count; foreach (var v in q.V) p.V.Add(v + at); p.N.AddRange(q.N); p.U.AddRange(q.U); foreach (int t in q.T) p.T.Add(t + n);
+            }
+        }
+
         /// One flat four-sided face: a, b, c, d go around it clockwise seen from the front
         /// (so Cross(b - a, d - a) points out of the front).
         public void Quad(Material m, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud)
