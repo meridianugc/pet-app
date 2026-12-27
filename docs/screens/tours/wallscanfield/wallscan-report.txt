@@ -1,19 +1,33 @@
 reading the shapes
-fences at the edges: 24920 m, walls cut to their outline: 275
-home: 90817 shapes, 61009k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+fences at the edges: 29320 m, walls cut to their outline: 274
+home: 91356 shapes, 61370k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 198 s
-  edges tried: 300010 on foot, 293967 by car
-FAIL  home, on foot: 2 spots, about 28 m, where nothing you can see stops you
-  23.5 m at (1664.8, 712.8), x 1655..1665 z 711..721, by box [1655.0,711.0 10.0x10.0]  (Surf concrete, Lamps, Rudder, Cabin)
-  4.5 m at (1655.3, 720.3), x 1655..1657 z 718..721, by box [1655.0,711.0 10.0x10.0]  (Surf concrete, Lamps, Surf gravel, Body)
+  rules known after 197 s
+  edges tried: 311662 on foot, 305467 by car
+FAIL  home, on foot: 9 spots, about 115 m, where nothing you can see stops you
+  36.0 m at (-139.8, 1233.3), x -140..-140 z 1215..1251, by box [-140.0,803.3 662.0x456.7]  (Surf concrete, Glow, Surf asphalt)
+  35.0 m at (1273.3, 1776.3), x 1271..1275 z 1761..1777, by box [1271.1,1723.5 3.8x52.8]  (Surf concrete, Surf paving, Surf grass)
+  12.0 m at (1271.3, 1726.8), x 1271..1275 z 1724..1728, by box [1271.1,1723.5 3.8x52.8]  (Surf concrete, Surf paving, Surf grass)
+  10.0 m at (1271.3, 1737.3), x 1271..1272 z 1732..1742, by box [1271.1,1723.5 3.8x52.8]  (Surf concrete, Surf paving, Surf grass)
+  10.0 m at (1274.8, 1737.3), x 1275..1275 z 1732..1742, by box [1271.1,1723.5 3.8x52.8]  (Surf concrete, Surf paving, Surf grass)
+  6.5 m at (1341.8, 1770.3), x 1341..1344 z 1768..1771, by box [1340.3,1723.5 3.3x47.0]  (Surf concrete, Surf paving, Surf grass)
+  4.0 m at (1342.3, 1723.8), x 1341..1344 z 1724..1725, by box [1340.3,1723.5 3.3x47.0]  (Surf concrete, Surf paving, Surf grass, Surf asphalt)
+  1.0 m at (1515.8, 1657.8), x 1516..1516 z 1657..1658, by box [1515.8,1657.3 2.8x7.1]  (Surf concrete, Lit, Surf grass, Surf asphalt)
+  0.5 m at (1515.8, 1672.3), x 1516..1516 z 1672..1673, by box [1515.8,1665.6 2.8x7.1]  (Surf concrete, Lit, Surf grass, Surf asphalt)
   ground you can't get to although nothing stands on it: 3 pieces over 300 m2
     9363 m2, x -756..-651 z -478..-363, one spot (-754, -477)
     4939 m2, x 522..583 z 968..1140, one spot (540, 968)
     702 m2, x 1362..1398 z 587..606, one spot (1362, 587)
-FAIL  home, by car: 2 spots, about 28 m, where nothing you can see stops you
-  23.5 m at (1664.8, 712.8), x 1655..1665 z 711..721, by box [1655.0,711.0 10.0x10.0]  (Surf concrete, Lamps, Rudder, Cabin)
-  4.5 m at (1655.3, 720.3), x 1655..1657 z 718..721, by box [1655.0,711.0 10.0x10.0]  (Surf concrete, Lamps, Surf gravel, Body)
+FAIL  home, by car: 9 spots, about 115 m, where nothing you can see stops you
+  36.0 m at (-139.8, 1233.3), x -140..-140 z 1215..1251, by box [-140.0,803.3 662.0x456.7]  (Surf concrete, Glow, Surf asphalt)
+  35.0 m at (1273.3, 1776.3), x 1271..1275 z 1761..1777, by box [1271.1,1723.5 3.8x52.8]  (Surf concrete, Surf paving, Surf grass)
+  12.0 m at (1271.3, 1726.8), x 1271..1275 z 1724..1728, by box [1271.1,1723.5 3.8x52.8]  (Surf concrete, Surf paving, Surf grass)
+  10.0 m at (1271.3, 1737.3), x 1271..1272 z 1732..1742, by box [1271.1,1723.5 3.8x52.8]  (Surf concrete, Surf paving, Surf grass)
+  10.0 m at (1274.8, 1737.3), x 1275..1275 z 1732..1742, by box [1271.1,1723.5 3.8x52.8]  (Surf concrete, Surf paving, Surf grass)
+  6.5 m at (1341.8, 1770.3), x 1341..1344 z 1768..1771, by box [1340.3,1723.5 3.3x47.0]  (Surf concrete, Surf paving, Surf grass)
+  4.0 m at (1342.3, 1723.8), x 1341..1344 z 1724..1725, by box [1340.3,1723.5 3.3x47.0]  (Surf concrete, Surf paving, Surf grass, Surf asphalt)
+  1.0 m at (1515.8, 1657.8), x 1516..1516 z 1657..1658, by box [1515.8,1657.3 2.8x7.1]  (Surf concrete, Lit, Surf grass, Surf asphalt)
+  0.5 m at (1515.8, 1672.3), x 1516..1516 z 1672..1673, by box [1515.8,1665.6 2.8x7.1]  (Surf concrete, Lit, Surf grass, Surf asphalt)
   ground you can't get to although nothing stands on it: 37 pieces over 300 m2
     9363 m2, x -756..-651 z -478..-363, one spot (-754, -477)
     5786 m2, x 522..634 z 968..1140, one spot (540, 968)
@@ -55,7 +69,21 @@ FAIL  home, by car: 2 spots, about 28 m, where nothing you can see stops you
 PASS  home, rails and center barriers: 0 stretches you can't see
   picture 2100: foot spot 1
   picture 2101: foot spot 2
-  picture 2102: car spot 1
-  picture 2103: car spot 2
-4 FAILED
+  picture 2102: foot spot 3
+  picture 2103: foot spot 4
+  picture 2104: foot spot 5
+  picture 2105: foot spot 6
+  picture 2106: foot spot 7
+  picture 2107: foot spot 8
+  picture 2108: foot spot 9
+  picture 2109: car spot 1
+  picture 2110: car spot 2
+  picture 2111: car spot 3
+  picture 2112: car spot 4
+  picture 2113: car spot 5
+  picture 2114: car spot 6
+  picture 2115: car spot 7
+  picture 2116: car spot 8
+  picture 2117: car spot 9
+18 FAILED
 done
