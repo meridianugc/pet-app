@@ -1,0 +1,80 @@
+ok    it's the next one you'd hear about: 8
+ok    the one inside can't drive: 1 and 0
+ok    the building's ready behind the door: town (-784.0, 0.0, -411.0), Off, $0, pal 0
+ok    can photograph The yard wall: saw 0, 11.8 m of 42
+ok    can photograph The towers: saw 1, 37.9 m of 70
+ok    can photograph The drain: saw 2, 7.7 m of 18
+ok    can photograph The truck gate: saw 3, 24.5 m of 45
+ok    you walk in at the visitors' door: prison (-1527.4, 0.0, -3201.0), Off, $0, pal 0
+ok    a visitor isn't a prisoner
+WRONG can photograph your friend
+ok    and walk out again: town (-777.7, 0.0, -411.0), Off, $0, pal 0
+ok    wall: they're waiting: town (-786.0, 0.0, -434.0), Off, $0, pal 0
+ok    wall: a road out
+ok    wall: on
+ok    wall: your friend's in there: Marlow
+ok    wall: the charge: bomb, town (-738.0, 0.0, -480.1), Go, $0, pal 0
+ok    wall: down it comes: 115
+ok    wall: you walk through it: prison (12.0, 0.0, 1.9), Inside, $0, pal 1
+ok    wall: the guards come: 3
+ok    wall: your friend's with you
+ok    wall: right behind you: (13.8, 0.0, 3.3)
+ok    wall: outside, both of you: town (-738.0, 0.0, -481.6), Out, $380000, pal 1
+ok    wall: your friend's in the open: (-738.0, 0.0, -480.8)
+ok    wall: the car: key, Out
+ok    wall: in it
+ok    wall: away: 156 s, $380000
+ok    wall: they owe you: 0
+ok    wall: your own clothes
+ok    drain: they're waiting: town (-786.0, 0.0, -434.0), Off, $380000, pal 0
+ok    drain: a road out
+ok    drain: on
+ok    drain: your friend's in there: Penny Shift
+ok    drain: the grate: wrench, town (-690.0, 0.0, -360.0), Go, $0, pal 0
+ok    drain: you come up in the laundry: prison (39.9, 0.0, 40.4), Inside, $0, pal 0
+ok    drain: the cells are shut
+ok    drain: the lock: key, prison (10.5, 0.0, 37.0), Inside, $0, pal 0
+ok    drain: out of the cell
+ok    drain: nobody's noticed
+ok    drain: right behind you: (10.5, 0.0, 35.9)
+ok    drain: outside, both of you: town (-690.0, 0.0, -358.1), Out, $380000, pal 1
+ok    drain: your friend's in the open: (-690.0, 0.0, -358.9)
+ok    drain: the car: key, Out
+ok    drain: in it
+WRONG drain: away: 200 s, $0
+WRONG drain: they owe you: 0
+ok    drain: your own clothes
+ok    papers: they're waiting: town (-786.0, 0.0, -434.0), Off, $380000, pal 0
+ok    papers: a road out
+ok    papers: on
+ok    papers: your friend's in there: Big Rusk
+ok    papers: in uniform
+ok    papers: in at the front: prison (50.2, 0.0, 25.5), Inside, $0, pal 0
+ok    papers: the desk: speech-balloon
+ok    papers: signed for
+ok    papers: through the gate
+ok    papers: no alarm
+ERROR [PocketPet] Glitch in CombatTick: InvalidOperationException: Collection was modified; enumeration operation may not execute.
+System.InvalidOperationException: Collection was modified; enumeration operation may not execute.
+  at System.Collections.Generic.List`1+Enumerator[T].MoveNextRare () [0x00013] in <5f09107de5d04cda937f8be8ae65a848>:0 
+  at System.Collections.Generic.List`1+Enumerator[T].MoveNext () [0x0004a] in <5f09107de5d04cda937f8be8ae65a848>:0 
+  at PocketPet.Life.PocketTick (System.Single dt) [0x0023e] in <7016107acb42435380bf281a34d7ecb2>:0 
+  at PocketPet.Life.CombatTick () [0x00709] in <7016107acb42435380bf281a34d7ecb2>:0 
+  at PocketPet.Life.Update () [0x004a6] in <7016107acb42435380bf281a34d7ecb2>:0 
+
+ok    papers: outside, both of you: town (-777.7, 0.0, -411.0), Out, $420000, pal 1
+ok    papers: your friend's in the open: (-776.9, 0.0, -411.0)
+ok    papers: the car: key, Out
+ok    papers: in it
+WRONG papers: away: 200 s, $0
+WRONG papers: they owe you: 0,1
+WRONG papers: your own clothes
+ok    nothing left standing behind you: town (-1196.0, 0.0, -420.0), Off, $420000, pal 0
+ok    yourself: inside: prison (10.5, 0.0, 39.4), Off, $420000, pal 0
+ok    yourself: they'll take the call
+ok    yourself: paid up front
+ok    yourself: the wall goes: prison (20.0, 0.0, 9.0), Off, $420000, pal 0
+ok    yourself: out, and they're there: town (-738.0, 0.0, -481.6), Out, $0, pal 0
+ok    yourself: in the car
+ok    yourself: away: town (13.8, 0.0, -6.9), Off, $0, pal 0
+7 things wrong
