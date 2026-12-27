@@ -319,7 +319,7 @@ namespace PocketPet
             switch (kind)
             {
                 case Drama.Snatch:
-                    m.B = strangers.Find(p => Good(p, 8, 32) && p.With.Count == 0 && p.Pram == null && p.Dog == null && p.Sort != Sort.Jogger && p.Body.A.Model.Contains("Female") && InView(p.P, 40));
+                    m.B = strangers.Find(p => Good(p, 8, 32) && p.With.Count == 0 && p.Pram == null && p.Dog == null && p.Sort != Sort.Jogger && p.Body.A.Model.Contains("Female") && InView(p.P, 40) && p.Goal != null && Flat(p.Goal.Door - p.P) > 24);      // not about to step inside
                     if (m.B == null) return null;
                     foreach (var p in strangers) if (p != m.B && Good(p, 6, 55) && p.With.Count == 0 && p.Pram == null && p.Dog == null && !p.Bag && !p.Body.A.Model.Contains("Female") && !p.Body.A.Model.StartsWith("Suit") && (m.A == null || Flat(p.P - m.B.P) < Flat(m.A.P - m.B.P))) m.A = p;
                     if (m.A == null || Flat(m.A.P - m.B.P) > 26) return null;
