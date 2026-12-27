@@ -195,6 +195,7 @@ namespace PocketPet
             if (creator != null) return;
             if (Frozen)
             {
+                LatePhotosTick();
                 if (PhotoUp) { PhotoTick(); CoopTick(); VoiceTick(); return; }
                 if (MapUp) { CoopTick(); VoiceTick(); return; }      // your partner stays connected
                 Freeze(false);
