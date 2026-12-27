@@ -1,4 +1,2 @@
 whatcosts
-streetcost
-memory
-phone
+tactics
