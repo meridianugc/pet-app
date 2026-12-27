@@ -33,6 +33,7 @@ namespace PocketPet
         public bool Free;
 
         string file, alive;
+        PerfMail mail;
         float clock, slow, worst, since;
         int frames; float span;
         GUIStyle style;
@@ -118,10 +119,11 @@ namespace PocketPet
             try
             {
                 if (File.Exists(I.alive)) { I.LastCrash = File.ReadAllText(I.alive); File.Delete(I.alive); }
-                if (File.Exists(I.file) && new FileInfo(I.file).Length > 200000) File.Delete(I.file);
+                if (File.Exists(I.file) && new FileInfo(I.file).Length > 200000) { File.Delete(I.file); PerfMail.StartOver(); }
                 I.Write((I.LastCrash != null ? "closed by the phone last time: " + I.LastCrash + "\n" : "") + "--- " + DateTime.Now.ToString("MMM d HH:mm") + " " + SystemInfo.deviceModel + " " + SystemInfo.systemMemorySize + " MB, build " + PocketPetBuildNumber() + $", the phone allows {UsedGb + LeftGb:0.00} GB, {Screen.width}x{Screen.height} at up to {ScreenRate} a second");
             }
             catch (Exception) { }
+            if (Application.platform == RuntimePlatform.IPhonePlayer || Environment.GetEnvironmentVariable("POCKET_MAIL") == "1") I.mail = new PerfMail(I.file, PocketPetBuildNumber());
             Application.lowMemory += I.Low;
             FrameParts.Start();
             return I;
@@ -156,18 +158,20 @@ namespace PocketPet
         {
             float dt = Time.unscaledDeltaTime;
             since += dt;
+            mail?.Tick(dt);
             if (Measure()) return;
             frames++; span += dt;
             if (since > 8 && dt < 1) worst = Mathf.Max(worst, dt);
             Held(dt);
             KeepPace(dt);
             Time3();
-            if (span >= 1) { Fps = frames / span; frames = 0; span = 0; if (since > 20) Judge(); }
+            if (span >= 1) { Fps = frames / span; frames = 0; span = 0; if (since > 20 && !resting) Judge(); }
             if ((clock += dt) < (LeftGb > 0 && LeftGb < 0.4f ? 4 : 15)) return;      // more often when it's getting tight
             clock = 0;
             string parts = FrameParts.Line(); Write(Line()); Write(parts); if (Free) Debug.Log("[PocketPet] " + Line() + "\n" + parts);
             SharingWorks(); string small = SmallShapes(); if (small != "") Write(small);
             try { File.WriteAllText(alive, Line()); } catch (Exception) { }
+            if (rests > 0) { Write($"at rest {restedFor:0} s of the last 15, at 30 a second"); rests = resting ? 1 : 0; restedFor = 0; }
             worst = 0; scriptsMs = drawMs = graphicsMs = 0; timed = 0;
         }
 
@@ -226,10 +230,29 @@ namespace PocketPet
         void KeepPace(float dt)
         {
             if (Free) return;
+            bool still = Still(dt);
+            if (still != resting) { resting = still; Application.targetFrameRate = resting ? Math.Min(Pace.Target, 30) : Pace.Target; Pace.Rest(); if (resting) { slow = 0; rests++; } }
+            if (resting) { restedFor += dt; return; }
             int was = Pace.Target;
             if (!Pace.Feed(dt, Heat, ScreenRate)) return;
             Application.targetFrameRate = Pace.Target;
             Write($"{DateTime.Now:HH:mm:ss} pace {was} to {Pace.Target} a second, {Pace.Uneven * 100:0}% of frames were uneven, {HeatWords[Mathf.Clamp(Heat, 0, 3)]}");
+        }
+
+        /// The camera, to see whether the view is standing still.
+        public Transform Eye;
+        bool resting; int rests; float restedFor, stillFor; Vector3 eyeWas; Quaternion turnWas;
+
+        /// Nobody touches the screen and the view hasn't moved for a few seconds: half the pictures look the same then, and
+        /// the phone cools down. The first touch brings the full beat back at once.
+        bool Still(float dt)
+        {
+            if (Eye == null || dt <= 0) return false;
+            Eye.GetPositionAndRotation(out var at, out var turn);
+            bool moved = (at - eyeWas).magnitude > 0.08f * dt + 0.0005f || Quaternion.Angle(turn, turnWas) > 1.5f * dt + 0.02f;
+            eyeWas = at; turnWas = turn;
+            stillFor = moved || Input.touchCount > 0 ? 0 : stillFor + dt;
+            return stillFor > 4;
         }
 
         float good, patience = 60, turnedUp = -1000;
