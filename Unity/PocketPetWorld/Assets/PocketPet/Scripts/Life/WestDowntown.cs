@@ -119,7 +119,7 @@ namespace PocketPet
         static void Bin(Kit d, Vector3 at) { d.Cyl(Pt("#2F7F86", 0.4f), at, 0.28f, 0.9f, 12); d.Cyl(Pt("#22303A", 0.5f), at + Vector3.up * 0.9f, 0.3f, 0.06f, 12); }
 
         /// The old picture house on the Promenade: a lit canopy over the doors and its name up the front.
-        void WestMarquee(Kit k, Kit lit, CityFronts fronts, Vector3 at)
+        void WestMarquee(Kit k, Kit lit, CityFronts fronts, Vector3 at, string name = "CRESCENDO")
         {
             var red = Pt("#8C1F2C", 0.5f); var gold = Pt("#D9B24A", 0.75f); var cream = Shapes.Glow(Shapes.Hex("#F7EBCB")); const float w = 11, y = 5.3f;
             k.Box(red, at + V(0, y, -1.3f), V(w, 1.15f, 2.6f), 0, 0.5f, true, true); k.Box(cream, at + V(0, y, -2.62f), V(w - 0.7f, 0.85f, 0.04f), 0, 0.5f, true, true); foreach (int e in new[] { -1, 1 }) k.Box(cream, at + V(e * (w / 2 + 0.01f), y, -1.3f), V(0.04f, 0.85f, 2), 0, 0.5f, true, true);
@@ -129,7 +129,7 @@ namespace PocketPet
             fronts.Details.Add(d =>
             {
                 var t = new GameObject("Marquee letters").transform; t.SetParent(fronts.Near.transform, false); t.localPosition = at;
-                Letters(t, V(0, y, -2.66f), "UNTOUCHABLE  ·  7:30\nTHE LAST WAVE  ·  9:45", Shapes.Hex("#7A1F2B"), w - 1.2f, 0.76f); foreach (int e in new[] { -1, 1 }) Letters(t, V(e * 0.3f, y + 4.8f, -0.75f), "C\nR\nE\nS\nC\nE\nN\nD\nO", Shapes.Hex("#FFE9B8"), 0.9f, 7, e > 0 ? -90 : 90);
+                Letters(t, V(0, y, -2.66f), "UNTOUCHABLE  ·  7:30\nTHE LAST WAVE  ·  9:45", Shapes.Hex("#7A1F2B"), w - 1.2f, 0.76f); foreach (int e in new[] { -1, 1 }) Letters(t, V(e * 0.3f, y + 4.8f, -0.75f), string.Join("\n", name.ToCharArray()), Shapes.Hex("#FFE9B8"), 0.9f, 7, e > 0 ? -90 : 90);
                 for (float x = -w / 2 + 0.1f; x < w / 2; x += 0.3f) foreach (float h in new[] { y - 0.6f, y + 0.6f }) d.Dome(cream, at + V(x, h - 0.02f, -2.7f), 0.04f, 0.05f, 6, 2);
                 for (float x = -w / 2 + 0.6f; x < w / 2; x += 0.9f) for (int z = 0; z < 3; z++) d.Dome(cream, at + V(x, y - 0.68f, -0.6f - z * 0.8f), 0.07f, 0.03f, 8, 2);
                 // The box office and the posters either side of the doors.

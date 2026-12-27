@@ -76,6 +76,7 @@ namespace PocketPet
                 if (c.y < West.Top(x) - 1.5f) return d < 60 ? WestShoulder : WestDry;
                 return d < 56 && x < 60 ? WestLawn : West.CutSide(x, c.z) < 40 ? WestDry : WestPaved;
             }
+            if (West.InVillage(x, c.z)) return West.Built(x, c.z) ? WestPaved : WestLawn;
             return x < -1000 && x > -1640 && d < 128 ? WestLawn : WestDry;
         }
 
@@ -120,7 +121,7 @@ namespace PocketPet
         /// The road from s0 to s1: asphalt, lines, curbs, sidewalks and crosswalks.
         IEnumerator WestRoadSteps(West.Road r, float s0, float s1)
         {
-            var k = new Kit { Chart = true }; int rank = West.Roads.IndexOf(r); float up = 0.036f - rank * 0.0016f, H = r.Half; var white = Pt("#F1EFE8", 0.2f); var yellow = Pt("#F2B92E", 0.25f);
+            var k = new Kit { Chart = true }; int rank = West.Roads.IndexOf(r) % 23; float up = 0.036f - rank * 0.0016f, H = r.Half; var white = Pt("#F1EFE8", 0.2f); var yellow = Pt("#F2B92E", 0.25f);
             // The same street under its next name is no corner.
             bool Other(West.Road o) => o != r && o != r.Prev && o != r.Next;
             // Four metres at a time, one near a corner, so curbs and sidewalks end right where the other street begins.
@@ -150,7 +151,7 @@ namespace PocketPet
                     void S(Material m, float l0, float y0, float l1, float y1) { if (e > 0) Strip(m, i, l0, y0, l1, y1); else Strip(m, i, -l1, y1, -l0, y0); }
                     S(WestCurb, H - 0.02f, up, H, 0.14f); S(WestCurb, H, 0.14f, H + 0.3f, 0.14f); S(WestWalk, H + 0.3f, 0.14f, H + w, 0.13f); S(WestCurb, H + w, 0.13f, H + w + 0.7f, -0.6f);
                     // Grass right up to the sidewalk, laid along it, over the edge of the land behind.
-                    if (r.Verge && Open(mid + a.right * e * (H + w)) && Open(mid + a.right * e * (H + w + 3.4f)))
+                    if (r.Verge && !r.Townlike(mid.x) && Open(mid + a.right * e * (H + w)) && Open(mid + a.right * e * (H + w + 3.4f)))
                     {
                         var spot = mid + a.right * e * (H + w + 2); var grass = WestLand(V(spot.x, Mathf.Max(spot.y, West.Top(spot.x)), spot.z), Vector3.up);
                         if (r == West.Incline) grass = WestDry; if (grass != WestPaved) { S(grass, H + w - 0.02f, 0.1f, H + w + 2.2f, 0.05f); S(grass, H + w + 2.2f, 0.05f, H + w + 3.4f, -0.6f); }

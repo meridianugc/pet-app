@@ -22,8 +22,12 @@ namespace PocketPet
             new MainShop { Name = "Promenade Kicks", Color = "#1D2026", Kind = "clothes", Frame = "#F2F2EE", Awning = "#E5482D" }, new MainShop { Name = "Pier & Pixel", Color = "#2E4FA3", Kind = "tech", Frame = "#D9DEE2" },
             new MainShop { Name = "Topanga Records", Color = "#6B3A6E", Kind = "books", Frame = "#231A26", Awning = "#B76BA3" }, new MainShop { Name = "Dune Denim", Color = "#2F4E6B", Kind = "clothes", Frame = "#C9A57A", Awning = "#3E6C94" },
             new MainShop { Name = "Salt & Cedar", Color = "#7A4E2D", Kind = "deli", Frame = "#EFE6D3", Awning = "#C98A4B" }, new MainShop { Name = "Gelato Gaviota", Color = "#E58A9B", Kind = "bakery", Frame = "#FFF6EC", Awning = "#F4B6BF" },
+            // 818 and up: the Palisades village.
+            new MainShop { Name = "Swarthmore Books", Color = "#31513F", Kind = "books", Frame = "#F4F0E4", Awning = "#4E7A5E" }, new MainShop { Name = "Palisades Provisions", Color = "#7C5A34", Kind = "deli", Frame = "#F6F1E4", Awning = "#C7A268" },
+            new MainShop { Name = "Alphabet Toys", Color = "#D9572F", Kind = "toys", Frame = "#F7F2E6", Awning = "#F0B03C" }, new MainShop { Name = "Via Paz Flowers", Color = "#A84A72", Kind = "flowers", Frame = "#F4EFE4", Awning = "#DFA0BB" },
+            new MainShop { Name = "Mesa Bakehouse", Color = "#8A5A3C", Kind = "bakery", Frame = "#EFE8DA", Awning = "#D8B48A" }, new MainShop { Name = "Highlands Linen", Color = "#40607A", Kind = "clothes", Frame = "#F3F1EA", Awning = "#8FA9BD" },
         };
-        static readonly int[] WestPick = { 800, 801, 802, 803, 804, 805, 806, 807, 808, 809, 810, 811 }, WestPromenade = { 812, 813, 814, 815, 816, 817, 800, 803, 808, 810 };
+        static readonly int[] WestPick = { 800, 801, 802, 803, 804, 805, 806, 807, 808, 809, 810, 811 }, WestPromenade = { 812, 813, 814, 815, 816, 817, 800, 803, 808, 810 }, VillagePick = { 818, 819, 820, 821, 822, 823, 805, 808, 811 };
         static readonly int[] WestTall = { 8, 7, 9, 4, 8, 5, 1, 7 }, WestLow = { 9, 11, 8, 1, 9, 2 };
 
         public readonly List<Parcel> WestParcels = new List<Parcel>();
@@ -54,7 +58,7 @@ namespace PocketPet
                 for (int row = 0; row < WestRowZ.Length; row++) { int w = row; string far = "block" + n + "-" + w; var (z0, z1) = WestRowZ[w]; var p = Put("Santa Monica " + n + " row " + w, x0, z0, x1, z1, w < 2 ? 300 : 250, West.TownY, t => t.WestBlockSteps(n, w)); p.Shown = (q, up) => { if (westFar.TryGetValue(far, out var g) && g != null) g.SetActive(!up); }; }
                 Put("Palisades Park " + n, x0 - 10, 26, x1 + 10, 56, 330, West.TownY, t => t.WestParkSteps(n));
             }
-            PlanWestDowntown(); PlanWestVenice();
+            PlanWestDowntown(); PlanWestVenice(); PlanWestVillage();
             Put("Pier bridge", -8, PierBridgeEnd, 8, 56, 560, 0, t => t.WestPierBridgeSteps()); Put("Pier deck", -88, West.PierTip, 48, West.PierFoot, 900, 0, t => t.WestPierSteps()).Lo = 5.5f;
             Put("Pier coaster", -86, -262, -11, -104, 1100, West.PierY, t => t.WestCoasterSteps(), -CoasterOffX, -CoasterOffZ).Hi = 60; Put("Pier wheel", 12, -236, 46, -164, 1300, West.PierY, t => t.WestWheelSteps()).Hi = 60;
             Put("Pier stands", -11, West.PierTip, 11, West.PierFoot, 260, West.PierY, t => t.WestStandSteps()).Hi = 60; Put("Pier life", -42, West.PierTip, 42, West.PierFoot, 240, West.PierY, t => t.WestPierLifeSteps()).Hi = 60; Put("Footbridge", -304, -46, -296, 48, 420, 0, t => t.WestFootbridgeSteps());
@@ -95,7 +99,7 @@ namespace PocketPet
                         for (float x = x0; x + 24 < x1; x += 27) FarHouse(k, new Rect(x, z, 22 + rng.Next(4), 18 + rng.Next(7)), WestLow[rng.Next(6)], 1 + rng.Next(3), 0, rng.Next(400), West.Ground(x + 12, z + 10) - West.TownY - 1);
                 var steps = k.BuildSteps(holder, "South side", false, true); while (steps.MoveNext()) yield return null; k.Built.transform.localPosition = V(0, West.TownY, 0);
             }
-            { var venice = VeniceFar(holder); while (venice.MoveNext()) yield return null; }
+            { var venice = VeniceFar(holder); while (venice.MoveNext()) yield return null; var village = VillageFar(holder); while (village.MoveNext()) yield return null; }
             for (int c = 0; c < 5; c++)
             {
                 WestStage = "city behind";
@@ -129,7 +133,7 @@ namespace PocketPet
                 var k = new Kit { Chart = true }; var leaf = new[] { Pt("#58713F", 0.1f), Pt("#667F49", 0.1f), Pt("#4A6238", 0.1f) };
                 for (int i = 0; i < 420; i++)
                 {
-                    float x = -1020 - (float)rng.NextDouble() * 2300, z = West.C(Mathf.Max(x, -2700)) + 330 + (float)rng.NextDouble() * 900, y = West.Ground(x, z); if (West.RoadAt(x, z, 14) != null) continue;
+                    float x = -1020 - (float)rng.NextDouble() * 2300, z = West.C(Mathf.Max(x, -2700)) + 330 + (float)rng.NextDouble() * 900, y = West.Ground(x, z); if (West.RoadAt(x, z, 14) != null || West.InVillage(x, z, 30)) continue;
                     if (i % 3 == 0) { float w = 14 + rng.Next(10); k.Block(Pt(i % 2 == 0 ? "#EFE9DD" : "#D8CDB9", 0.2f), V(x, y - 3, z), V(w, 9 + rng.Next(4), 12), 0, 0.5f, false); k.Block(Pt(i % 4 == 0 ? "#A8603F" : "#7C776E", 0.15f), V(x, y + 6 + i % 4, z), V(w + 1.4f, 0.6f, 13.4f)); k.Box(FarPane, V(x, y + 3, z - 6.05f), V(w * 0.8f, 2.6f, 0.05f)); }
                     for (int j = 0; j < 3; j++) { float tx = x + rng.Next(-24, 24), tz = z + rng.Next(-24, 24); k.Dome(leaf[(i + j) % 3], V(tx, West.Ground(tx, tz) - 0.5f, tz), 3 + rng.Next(3), 4 + rng.Next(5), 6, 2); }
                     if (i % 40 == 39) yield return null;
