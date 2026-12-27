@@ -36,7 +36,7 @@ namespace PocketPet
     public class AirlineSave
     {
         public string name = "", hex = "#12315E", trim = "#2D6CDF"; public double clock = 6 * 60; public float stars = 3, fame; public int purse, day, nextRoute = 1, trips, people, paid, rivalAt; public long earned; public bool open;
-        public List<AirRoute> routes = new List<AirRoute>(); public List<AirHand> crew = new List<AirHand>(), asking = new List<AirHand>(); public List<AirBuzz> buzz = new List<AirBuzz>(); public List<AirGuest> guests = new List<AirGuest>(); public List<string> news = new List<string>(), rights = new List<string>();     // rights: cities you may land at
+        public bool noRings; public List<AirRoute> routes = new List<AirRoute>(); public List<AirHand> crew = new List<AirHand>(), asking = new List<AirHand>(); public List<AirBuzz> buzz = new List<AirBuzz>(); public List<AirGuest> guests = new List<AirGuest>(); public List<string> news = new List<string>(), rights = new List<string>();     // rights: cities you may land at
     }
 
     /// How the airline runs: who wants to fly, when planes leave and come back, what it earns, how people feel about it.
@@ -179,6 +179,12 @@ namespace PocketPet
             float bad = 0.07f + storm * 0.6f; foreach (var c in A.crew) if (c.plane == p.tail) bad += Mathf.Max(0, c.tired - 60) * 0.004f + Mathf.Max(0, 35 - c.mood) * 0.004f; float gates = (Count(3) + 1f) * (0.6f + 0.08f * Skill(3)) / Mathf.Max(1, Planes.Count); bad += Mathf.Clamp01(0.7f - gates) * 0.22f; float hands = (Count(2) + 0.5f) * (0.6f + 0.08f * Skill(2)) / Mathf.Max(1, Planes.Count); bad += Mathf.Clamp01(0.6f - hands) * 0.22f;
             if (R.NextDouble() < bad) { t.late = 10 + (int)(R.NextDouble() * R.NextDouble() * 90) + (int)(storm * 40); t.left += t.late; }
             p.trip = t; Board(p, r, t); Left(p, t);
+        }
+
+        /// You're flying this one yourself, or sitting in the back of it: it leaves when you do.
+        public AirTrip Mine(OwnedPlane p, AirRoute r)
+        {
+            var s = p.Spec; int n = Mathf.Max(1, Daily(r.id)); var t = new AirTrip { route = r.id, left = A.clock, mine = true, go = Air(s, r.Km), turn = Turn(s), back = Air(s, r.Km) }; int Some(int at) => Mathf.Clamp(Mathf.RoundToInt(Fill(s, r, at, n) * (0.82f + 0.34f * (float)R.NextDouble())), 1, Seats(s)); t.paxOut = Some(Minute); t.paxBack = Some(Mod(Minute + t.go + t.turn)); p.trip = t; Board(p, r, t); return t;
         }
 
         void Landed(OwnedPlane p, AirTrip t) { }

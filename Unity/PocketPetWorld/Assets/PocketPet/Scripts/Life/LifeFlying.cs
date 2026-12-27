@@ -73,7 +73,7 @@ namespace PocketPet
             at.y = PocketPet.Town.GroundY(at.x, at.z, at.y + 0.5f);
             flyer = flySky.Big ? FlightModel.For(flySky.Air.S.Id) : flySky.Dark ? FlightModel.Dark() : flySky.Twin ? FlightModel.Twin() : new FlightModel(); flyer.Park(at, yaw); flyFuel = flySky.Big || flySky.Dark || flySky.Twin ? 1 : Save.planeFuel; flyLast = 9; flyGo = 0;
             flyHome = at; flyAir = new AirMap(at); StartCoroutine(flyAir.Start(Town.Roofs));
-            InPlane = true; flyCrashed = false; flyCockpit = false; flyLeft = false; flySince = flyAloft = 0; flyWorst = 0; flyBounces = 0; flyBlocked = 0; flyShake = 0; flyLook = flyLookUp = 0; flyOnField = true;
+            InPlane = true; flyAuto = false; landTo = null; woundTurn = 0; wound = default; birdAt = -1; Trouble = null; airRough = 0; later.Clear(); flyCrashed = false; flyCockpit = false; flyLeft = false; flySince = flyAloft = 0; flyWorst = 0; flyBounces = 0; flyBlocked = 0; flyShake = 0; flyLook = flyLookUp = 0; flyOnField = true;
             flyBail = false; flyHurt = 0; heliWait = 0; underKey = 0; flyWas = at; FlyViewOn(at, yaw);
             flySky.SetMap(TownPicture());
             FlySounds(true);
@@ -100,7 +100,7 @@ namespace PocketPet
         /// Back on your feet beside it, or (after a crash) wherever you wake up.
         void LeavePlane(bool wreck = false)
         {
-            if (!InPlane) return; if (skyJump) { CargoOver(); return; }
+            if (!InPlane) return; if (skyJump) { CargoOver(); return; } crewSeat = trip != null && trip.Crew && inCabin != null ? inCabin.Seat : null; crewYaw = inCabin != null ? inCabin.Yaw : 0; if (inCabin != null) BackToControls(); if (aloft != null) EndCruise(); flyAuto = false; landTo = null; woundTurn = 0;
             InPlane = false; flyCrashed = false; bool dark = PlaneDark, big = PlaneBig, twin = PlaneTwin || dark || big; EndJob(wreck); HurtOver(wreck); flySky?.Beam(false);
             if (!twin) Save.planeFuel = wreck ? 1 : flyFuel;
             HideFlyHud(); PapiLights(false); FlyViewOff(); FlySounds(false);
@@ -129,6 +129,7 @@ namespace PocketPet
             if (!Shooting) Save.Write();
         }
 
+        AirCabin.Spot crewSeat; float crewYaw;
         IEnumerator PropStops(Skylark s)
         {
             float r = 520; while (s != null && r > 0 && !InPlane) { r -= Time.deltaTime * 260; s.Rpm = Mathf.Max(r, 0); yield return null; }
@@ -161,7 +162,7 @@ namespace PocketPet
 
         void FlyTick()
         {
-            PlanesTick(); if (!InPlane) return;
+            PlanesTick(); VeilTick(); LaterTick(); if (!InPlane) { if (trip != null && inCabin != null && inCabin.St == trip.St) TripSeatTick(Mathf.Min(Time.deltaTime, 0.12f)); return; }
             if (skyJump) { float q = Mathf.Min(Time.deltaTime, 0.12f); RenderSettings.fogStartDistance = 420; RenderSettings.fogEndDistance = FlyView - 150; Rig.Cam.farClipPlane = FlyView; if (q > 0) { SkyTick(q); ChuteTick(q); } return; }
             if (fieldPlane == null || flyer == null) { LeavePlane(true); return; }
             float dt = Mathf.Min(Time.deltaTime, 0.12f);
@@ -171,8 +172,10 @@ namespace PocketPet
             if (jetRide) return;                 // the lift has her
             if (flyCrashed) { CrashCamera(dt); return; }
             if (flyBail) { ChuteTick(dt); return; }
-            var f = flyer; var stick = flyStick != null ? flyStick() : Hud.Busy ? Vector2.zero : Hud.Stick.Value;
-            stick.x = EdgeTurn(stick.x);
+            if (aloft != null) { CruiseTick(dt); return; }
+            var f = flyer; if (veilHold) { fieldPlane.SetPositionAndRotation(f.Pos, Quaternion.Euler(-f.Pitch, f.Yaw, -f.Bank)); flyAir.Follow(f.Pos, f.Velocity); if (inCabin != null) AboardTick(); else FlyCamera(dt); FlyHudTick(dt); FlyAbroadTick(); if (trip != null) TripHudTick(dt); return; }
+            var stick = flyAuto ? AutoStick(dt) : flyStick != null ? flyStick() : Hud.Busy || inCabin != null ? Vector2.zero : Hud.Stick.Value; if (!f.OnGround) stick.x = Mathf.Clamp(stick.x + woundTurn * (0.3f + f.Power), -1, 1);
+            if (!flyAuto) stick.x = EdgeTurn(stick.x);
             var air = AirWind(); FuelTick(dt); HurtTick();
             int steps = Mathf.Max(1, Mathf.CeilToInt(dt / 0.017f)); float h = dt / steps;
             for (int i = 0; i < steps; i++)
@@ -199,7 +202,7 @@ namespace PocketPet
             if (f.OnGround && f.V < 12 || Save.wanted > 0) { var y = f.Pos; You.transform.position = y; }
             flyShake = Mathf.MoveTowards(flyShake, 0, dt * 1.6f);
             if (f.Shake > 0.05f) Haptics.Rumble(f.Shake * 0.5f, f.Stalled ? 14 : 9);
-            if (flyWatch != null) flyWatch(); else FlyCamera(dt); Sky.Dip = Mathf.Clamp(Rig.Cam.transform.position.y / FlyView, 0.004f, 0.4f); FlyEngine(dt); FlyHudTick(dt); PapiTick(); BridgeTick(dt); FlyJobTick(dt); CheckTick(dt); if (InPlane) NightjarTick(dt); if (!InPlane || jetRide) return;
+            if (inCabin != null) AboardTick(); else if (flyWatch != null) flyWatch(); else FlyCamera(dt); Sky.Dip = Mathf.Clamp(Rig.Cam.transform.position.y / FlyView, 0.004f, 0.4f); FlyEngine(dt); FlyHudTick(dt); PapiTick(); BridgeTick(dt); FlyJobTick(dt); CheckTick(dt); if (InPlane) { if (trip != null) TripTick(dt); else TroubleTick(dt); if (InPlane) AutoTick(); FlyAbroadTick(); } if (InPlane) NightjarTick(dt); if (!InPlane || jetRide) return;
             // Seen from high up, thin paint and paving sink into the grass a few millimetres under them. Lift the
             // whole field a hand's width as the view climbs; it's back on the ground before the wheels are.
             float up = Mathf.Clamp((Rig.Cam.transform.position.y - 14) * 0.0035f, 0, 0.45f); fieldRoot.transform.position = new Vector3(0, up, 0);
@@ -208,7 +211,7 @@ namespace PocketPet
         /// The ground under the plane, in the town and past its edges.
         float FlyFloor(Vector3 p)
         {
-            if (!Town.World.Contains(new Vector2(p.x, p.z)) && !Mtn.In(p.x, p.z)) return Beyond.H(p.x, p.z);
+            if (p.z > -5000 && !Town.World.Contains(new Vector2(p.x, p.z)) && !Mtn.In(p.x, p.z)) return Beyond.H(p.x, p.z);
             // In the air a road deck counts only once you're over it: flying under one, it's a ceiling.
             return PocketPet.Town.GroundY(p.x, p.z, flyer == null || flyer.OnGround ? p.y : p.y - 1);
         }
@@ -216,7 +219,7 @@ namespace PocketPet
         /// What's painted on the map here: water, a road, or anything else.
         int FlySurface(Vector3 p)
         {
-            var at = new Vector2(p.x, p.z);
+            var at = new Vector2(p.x, p.z); if (Abroad.Here is Abroad.Land away && p.z < -5000) return away.OnWater(at) && p.y < 1.5f + Abroad.H(p.x, p.z) ? 1 : away.OnRoad(at) ? 2 : 0;
             if (!Town.World.Contains(at)) return p.z < PocketPet.Town.SandEdge ? 1 : 0;
             if (p.y > 1.2f) return 2;             // up on a deck
             int best = int.MinValue; Color c = Color.clear;
@@ -273,11 +276,12 @@ namespace PocketPet
             // Slowed down after a landing: how was it?
             if (flyWorst > 0 && f.V < 15)
             {
-                var strip = StripAt(f.Pos, 4); float hard = flyWorst + (flyBounces - 1) * 0.35f; int touches = flyBounces; flyLast = hard; flyWorst = 0; flyBounces = 0;
+                var strip = StripAt(f.Pos, 4); int score = strip != null ? LandingScore(strip, flyBounces) : 20; float hard = flyWorst + (flyBounces - 1) * 0.35f; int touches = flyBounces; flyLast = hard; flyWorst = 0; flyBounces = 0;
                 string word = hard < 0.8f ? "Butter. You barely felt the wheels." : hard < 1.5f ? "Smooth landing." : hard < 2.6f ? "Firm, but she's down." : "That was a hard one. She'll fly again.";
                 Hud.Say(word, hard < 1.5f ? Hud.Mint : hard < 2.6f ? Hud.Gold : Hud.Coral, 3);
                 FlyStars(hard < 0.8f ? 3 : hard < 1.6f ? 2 : hard < 2.8f ? 1 : 0);
                 if (strip != null) { LandedAt(strip, hard); Landed(strip, touches); Save.fieldFlights++; GainXp(Skill.Driving, hard < 0.8f ? 50 : hard < 1.6f ? 35 : 20); }
+                TripLanded(strip, score, hard);
             }
         }
 
@@ -307,7 +311,7 @@ namespace PocketPet
                 if (deck && p.y < floor + 2.3f) continue;
                 bool hit = flyAir.Hit(f.Pos + q * Slim(e)) || Mtn.In(p.x, p.z) && p.y < Mtn.Grid(p.x, p.z) - 1 && !deck;
                 if (!hit) foreach (var (r, lo, hi) in fieldTops) if (p.y > lo && p.y < hi && r.Contains(new Vector2(p.x, p.z))) { hit = true; break; }
-                if (!hit) hit = HitStood(p);
+                if (!hit) hit = HitStood(p) || HitAbroad(p);
                 if (!hit) continue;
                 if (gentle) { Bump(was); return false; }
                 CrashPlane(Mtn.In(p.x, p.z) && p.y < Mtn.Grid(p.x, p.z) + 6 && !StripAtMesa(f.Pos) ? "You flew into the mountain." : p.y > 60 ? "You flew into a tower." : p.y > 12 ? "You flew into a building." : "You hit something.");
@@ -356,7 +360,7 @@ namespace PocketPet
         /// Out past the last road there's farmland, mountains or the sea, and then nothing: she comes round by herself.
         float EdgeTurn(float x)
         {
-            var p = flyer.Pos; var w = Town.World; const float Out = 520;
+            var p = flyer.Pos; var w = Town.World; const float Out = 520; if (Abroad.Here is Abroad.Land away && p.z < -5000) { var a = away.Area; w = Rect.MinMaxRect(a.xMin - 1200, a.yMin - 200, a.xMax + 1200, a.yMax + 200); }
             float dx = Mathf.Max(w.xMin - 380 - p.x, p.x - w.xMax - Out, 0), dz = Mathf.Max(w.yMin - 700 - p.z, p.z - w.yMax - 420, 0);
             if (dx <= 0 && dz <= 0 || flyer.OnGround) return x;
             float want = Quaternion.LookRotation(new Vector3(w.center.x - p.x, 0, w.center.y - p.z)).eulerAngles.y, off = Mathf.DeltaAngle(flyer.Yaw, want), k = Mathf.Clamp01((dx + dz) / 160);
@@ -371,7 +375,7 @@ namespace PocketPet
 
         void CrashPlane(string why)
         {
-            if (flyCrashed) return;
+            if (flyCrashed) return; if (inCabin != null) BackToControls(); if (aloft != null) EndCruise(); DropRings(); DropGate(); veilTo = 0; veilMid = null; veilHold = false; flyAuto = false; landTo = null;
             var f = flyer; flyCrashed = true; flyCrashAt = Time.time; flyWhy = why;
             bool wet = FlySurface(f.Pos) == 1 && f.Pos.y < 3; var at = f.Pos + Vector3.up;
             HideFlyHud(); flySky.Close(false); flySky.Rpm = 0;
@@ -431,7 +435,7 @@ namespace PocketPet
         void PlaneCrashOver()
         {
             if (!InPlane) return; bool twin = PlaneTwin, dark = PlaneDark, big = PlaneBig;
-            LeavePlane(true);
+            if (Abroad.Here != null) LeaveLand(); LeavePlane(true);
             int repair = big ? WreckBill : dark ? 40000 : twin ? 24000 : 9500, clinic = Mathf.Min(900, 350 + 50 * ++Save.clinicVisits);
             Save.billsDue += repair + clinic; string bent = flight != null ? "The " + flight.S.Name + "'s back in two days" : "The 737's back in two days"; if (big) Wrecked(); else if (dark) Save.jetBackDay = Save.day + 2; else if (twin) Save.kestrelBackDay = Save.day + 2; else Save.planeBackDay = Save.day + 1; Save.knockouts++;
             AfterFight(); Save.hp = 60; Save.minute += 240;

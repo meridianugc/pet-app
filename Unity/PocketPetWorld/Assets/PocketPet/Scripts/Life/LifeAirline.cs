@@ -15,7 +15,7 @@ namespace PocketPet
         {
             get
             {
-                if (airline != null && airline.A == Save.airline) return airline; Save.airline ??= new AirlineSave(); foreach (var p in Save.planes) { p.slots ??= new List<AirSlot>(); if (p.trip != null && p.trip.route <= 0) p.trip = null; }
+                if (airline != null && airline.A == Save.airline) return airline; Save.airline ??= new AirlineSave(); foreach (var p in Save.planes) { p.slots ??= new List<AirSlot>(); p.land ??= ""; if (p.trip != null && (p.trip.route <= 0 || p.trip.mine && !p.trip.there)) p.trip = null; }
                 var a = new Airline { A = Save.airline, Planes = Save.planes }; airline = a;
                 a.Stage = () => Mathf.Max(1, FieldTier); a.Base = BaseOf; a.Busy = AirBusy; a.Month = () => Season.Plain ? 6 : Season.Now.Month; a.Rush = () => !Season.Plain && Season.Dressed != Season.Day.None;
                 a.Storm = () => { if (Season.Plain) return 0; var k = Weather.Of(Save.day); return k == Weather.Kind.Blizzard ? 0.85f : k == Weather.Kind.Snowfall ? 0.35f : k == Weather.Kind.Hail || k == Weather.Kind.Wind ? 0.3f : k == Weather.Kind.Fog ? 0.2f : k == Weather.Kind.Shower ? 0.08f : 0; };
@@ -26,8 +26,8 @@ namespace PocketPet
         bool AirOn => OwnField && Save.airline != null && Save.airline.open;
         bool airQuiet; int airOwed; float airOwedAt;
 
-        static string BaseOf(OwnedPlane p) => PocketPet.Town.FieldArea.Contains(new Vector2(p.x, p.z)) ? "EAS" : "MPL";
-        bool AirBusy(OwnedPlane p) => flight != null && flight.Own == p || inCabin != null && inCabin.St.Own == p || p.shopDay > Save.day || airMoving.Contains(p.tail);
+        static string BaseOf(OwnedPlane p) => !string.IsNullOrEmpty(p.land) ? "" : PocketPet.Town.FieldArea.Contains(new Vector2(p.x, p.z)) ? "EAS" : "MPL";
+        bool AirBusy(OwnedPlane p) => flight != null && flight.Own == p || inCabin != null && inCabin.St.Own == p || p.shopDay > Save.day || airMoving.Contains(p.tail) || !string.IsNullOrEmpty(p.land) || p.trip != null && p.trip.mine;
         /// Out on a trip with your crew: not on her stand, and not yours to fly until she's back.
         bool AirAway(OwnedPlane p) => p != null && (p.trip != null && p.trip.route > 0 && !p.trip.mine || airMoving.Contains(p.tail));
 
@@ -40,7 +40,7 @@ namespace PocketPet
         /// The crew flies her over to the airport the route starts from.
         void AirMove(OwnedPlane p, AirRoute r)
         {
-            if (BaseOf(p) == r.from) return; var to = r.from == "EAS" ? FieldSpot(p) : HomeOf(p); if (to == null) return; var st = stood.Find(s => s.Own == p); if (st != null) Unstand(st); p.At = to.Value.at; p.yaw = to.Value.yaw; if (st != null) { st.At = p.At; st.Yaw = p.yaw; } stoodFor = null;
+            if (BaseOf(p) == r.from || BaseOf(p) == "") return; var to = r.from == "EAS" ? FieldSpot(p) : HomeOf(p); if (to == null) return; var st = stood.Find(s => s.Own == p); if (st != null) Unstand(st); p.At = to.Value.at; p.yaw = to.Value.yaw; if (st != null) { st.At = p.At; st.Yaw = p.yaw; } stoodFor = null;
         }
 
         /// Work time, so a day on the wheel is about forty minutes of play, and a night's sleep is a night.
@@ -69,7 +69,7 @@ namespace PocketPet
         readonly HashSet<string> airMoving = new HashSet<string>(); readonly List<(OwnedPlane p, bool out1)> airQueue = new List<(OwnedPlane, bool)>();
         bool AirNear(OwnedPlane p, float r) { var me = InPlane && flyer != null ? flyer.Pos : InCar && MyCar != null ? MyCar.transform.position : You.transform.position; return Abroad.Here == null && Flat(p.At - me).magnitude < r; }
         void AirLeft(OwnedPlane p, AirTrip t) { var st = stood.Find(s => s.Own == p); if (st != null && st.Up && !airQuiet && !Hud.Covered && AirNear(p, 650) && FieldTier >= 2 | BaseOf(p) == "MPL") { airMoving.Add(p.tail); StartCoroutine(AirGo(p, st, true)); } else if (st != null) Unstand(st); }
-        void AirHome(OwnedPlane p, AirTrip t) { p.fuel = 1; if (airQuiet || Hud.Covered || airMoving.Contains(p.tail) || !AirNear(p, 900) || !(FieldTier >= 2 || BaseOf(p) == "MPL")) return; airMoving.Add(p.tail); StartCoroutine(AirGo(p, stood.Find(s => s.Own == p), false)); }
+        void AirHome(OwnedPlane p, AirTrip t) { p.fuel = 1; if (t.mine || airQuiet || Hud.Covered || airMoving.Contains(p.tail) || !AirNear(p, 900) || !(FieldTier >= 2 || BaseOf(p) == "MPL")) return; airMoving.Add(p.tail); StartCoroutine(AirGo(p, stood.Find(s => s.Own == p), false)); }
 
         int airRunBusy;       // one plane at a time on a runway: bit 1 Eastgate, bit 2 Maple
         IEnumerator AirGo(OwnedPlane p, Stood st, bool leaving)

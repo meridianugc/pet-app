@@ -141,7 +141,7 @@ namespace PocketPet
             On(flyPull, f.OnGround && f.Lever > 0.5f && KnotArc(knots) > slow && f.Pitch < 3);
             flyPull.transform.localScale = Vector3.one * (1 + 0.08f * Mathf.Sin(Time.time * 9));
             for (int i = 0; i < 3; i++) flyFlapDots[i].color = i < f.FlapSetting ? Hud.Mint : new Color(1, 1, 1, 0.35f);
-            On(flyDoor.gameObject, f.OnGround && f.V < 0.7f && f.Lever < 0.05f && f.Pos.y < 1.2f + (Mtn.In(f.Pos.x, f.Pos.z) ? 400 : 0) && Town.World.Contains(new Vector2(f.Pos.x, f.Pos.z)));
+            On(flyDoor.gameObject, f.OnGround && f.V < 0.7f && f.Lever < 0.05f && f.Pos.y < 1.2f + (Mtn.In(f.Pos.x, f.Pos.z) || Abroad.Here != null ? 400 : 0) && (Abroad.Here != null || Town.World.Contains(new Vector2(f.Pos.x, f.Pos.z))) && veil <= 0 && !flyAuto);
 
             // Home: the arrow turns around the ring, from where you're looking.
             var go = GoStrip; var pic = ActIcons.Art(go.Icon); if (pic != null && flyGoArt.sprite != pic) flyGoArt.sprite = pic; var to = go.Mid - f.Pos; to.y = 0;

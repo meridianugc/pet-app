@@ -14,7 +14,7 @@ namespace PocketPet
         public int find;                                                // one of the ten lost planes, counted from 1
         public string nick = ""; public int quirk, quirkAt, nickAt, dents, best = -1; public float fame; public List<string> log = new List<string>();
         public bool leased; public int paid, daily, missed, shopDay, since, flights; public float hours;
-        public float x, z, yaw, fuel = 1;
+        public float x, z, yaw, fuel = 1; public string land = ""; public int landDay;      // the country you left her in, and when
         public List<AirSlot> slots = new List<AirSlot>(); public AirTrip trip;      // her day wheel, and where she is on it right now (AirlineSave)
         public AirSpec Spec => AirSpec.Of(id);
         public Vector3 At { get => new Vector3(x, 0, z); set { x = value.x; z = value.z; } }

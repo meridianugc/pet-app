@@ -38,9 +38,17 @@ namespace PocketPet
         readonly List<Strip> strips = new List<Strip>(); int stripsFor = -1;
         const float BeachRunZ = -689, BeachRun0 = -80, BeachRun1 = 246;
 
+        readonly List<Strip> awayStrips = new List<Strip>(); Abroad.Land awayStripsFor;
+        /// The one runway of the country you're in.
+        List<Strip> AwayStrips(Abroad.Land l)
+        {
+            if (awayStripsFor == l && awayStrips.Count > 0) return awayStrips; awayStripsFor = l; awayStrips.Clear(); var d = (l.RunwayB - l.RunwayA).normalized; Vector3 On1(Vector3 p) { p.y = Abroad.H(p.x, p.z); return p; }
+            var s = new Strip { Name = l.Airport, Icon = "airplane-arrival", A = On1(l.RunwayA - d * 70), B = On1(l.RunwayB + d * 70), Half = 22, In = 200, Paved = true, Pump = true }; awayStrips.Add(s); for (int e = 0; e < 2; e++) WayIn(s, e); return awayStrips;
+        }
+
         List<Strip> Strips()
         {
-            int t = FieldTier, key = t + (BeenTo(7) ? 8 : 0); if (stripsFor == key && strips.Count > 0) return strips;
+            if (Abroad.Here is Abroad.Land l && l.RunwayA != l.RunwayB) return AwayStrips(l); int t = FieldTier, key = t + (BeenTo(7) ? 8 : 0); if (stripsFor == key && strips.Count > 0) return strips;
             stripsFor = key; strips.Clear(); float my = Mtn.MesaH + 0.08f, mz = Mtn.Mesa.center.y - 5;
             strips.Add(new Strip { Name = FieldTiers[t].name, Icon = "airplane", A = V3(Town.FieldRunX, 0, RunZ0(t)), B = V3(Town.FieldRunX, 0, RunZ1(t)), Half = RunHalf(t), In = t >= 3 ? 180 : t >= 2 ? 110 : 45, Paved = t >= 2, Pump = true });
             strips.Add(new Strip { Name = "Maple International", Icon = "airplane-arrival", A = V3(PocketPet.Town.LongW0, 0, PocketPet.Town.LongZ), B = V3(PocketPet.Town.LongW1, 0, PocketPet.Town.LongZ), Half = 25, In = 200, Old = (V3(PocketPet.Town.RunwayW0, 0, PocketPet.Town.RunwayZ), V3(PocketPet.Town.RunwayW1, 0, PocketPet.Town.RunwayZ), 21), Paved = true, Pump = true, Bonus = 1500 });
