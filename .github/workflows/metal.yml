@@ -24,10 +24,4 @@ jobs:
           sparse-checkout: |
             Unity/PocketPetWorld/Assets/Plugins/iOS
             Unity/PocketPetWorld/Tools/metal
-      - run: |
-          cd Unity/PocketPetWorld
-          clang++ -std=c++17 -O1 -fno-objc-arc -framework Foundation -framework Metal Assets/Plugins/iOS/PocketPetShapes.mm Tools/metal/shapestest.mm -o "$RUNNER_TEMP/shapes"
-          "$RUNNER_TEMP/shapes"
-          echo "With Metal's own checks on:"
-          MTL_DEBUG_LAYER=1 "$RUNNER_TEMP/shapes"
-          xcrun -sdk iphoneos clang++ -arch arm64 -miphoneos-version-min=15.0 -std=c++17 -fno-objc-arc -c Assets/Plugins/iOS/PocketPetShapes.mm -o "$RUNNER_TEMP/phone.o" && echo "SHAPES compiles for the phone"
+      - run: bash Unity/PocketPetWorld/Tools/metal/check.sh

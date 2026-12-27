@@ -1,0 +1,24 @@
+# Checks the speed log's inbox the way a phone sees it: a letter goes in, and nothing can be read back from outside.
+# Starts when Tools/perflog/check.txt changes.
+name: Speed log inbox
+on:
+  push:
+    paths: [Tools/perflog/check.txt]
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          open=https://pocket-life-logs.vercel.app
+          code() { curl -s -o /tmp/said -w '%{http_code}' "$@"; }
+          echo "letter: $(code -X POST --data-binary $'--- a test letter\nline two\n' "$open/api/log?build=1&phone=test-00000000&from=0") $(head -c 200 /tmp/said)"
+          echo "bad name: $(code -X POST --data-binary hi "$open/api/log?build=1&phone=../x&from=0")"
+          head -c 300000 /dev/zero | tr '\0' a > /tmp/big
+          echo "too long: $(code -X POST --data-binary @/tmp/big "$open/api/log?build=1&phone=test-00000000&from=0")"
+          echo "reading on the open address: $(code "$open/api/read")"
+          echo "reading, pretending: $(code -H 'X-Forwarded-Host: '"$(tail -1 <<<"$OWN")" "$open/api/read")"
+          echo "reading on its own address without signing in: $(code "https://$OWN/api/read")"
+        env:
+          OWN: pocket-life-logs-o7hajscmw-meridian-ugc.vercel.app
