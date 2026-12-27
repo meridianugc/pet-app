@@ -83,7 +83,8 @@ namespace PocketPet
             foreach (var kind in new[] { Thrown.Kind.Frag, Thrown.Kind.Molotov })
             {
                 bool frag = kind == Thrown.Kind.Frag; string n = frag ? "1104-grenade" : "1106-molotov"; int had = Save.throwables[(int)kind];
-                var a = Put(street + new Vector3(12, 0, 0.6f), 5, Manner.Owls); var b = Put(street + new Vector3(13.6f, 0, -0.8f), 5, Manner.Owls); yield return Play(0.4f);
+                // The bottle breaks where the crosshair points, so that's where they stand.
+                float off = frag ? 12 : Mathf.Clamp(aimPoint.x - street.x, 6, 12); var a = Put(street + new Vector3(off, 0, 0.6f), 5, Manner.Owls); var b = Put(street + new Vector3(off + 1.6f, 0, -0.8f), 5, Manner.Owls); yield return Play(0.4f);
                 aimPoint = a.Pos; PressToss(kind); yield return Play(0.3f); yield return Still(n + "-throw"); aimPoint = a.Pos;
                 Check(n + ": one less in your pocket", Save.throwables[(int)kind] == had - 1, had + " to " + Save.throwables[(int)kind]);
                 yield return Until(() => frag ? !a.Active || a.Hp < 60 : blazes.Count > 0, 7); yield return Play(0.14f); Look(street + new Vector3(3, 2.1f, -4), a.Pos + Vector3.up * 1.3f, 55); yield return Still(n + "-now");
