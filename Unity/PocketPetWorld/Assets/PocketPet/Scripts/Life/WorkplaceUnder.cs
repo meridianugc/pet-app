@@ -17,13 +17,13 @@ namespace PocketPet
 
         static Vector2 UnderSize(string id) => id switch
         {
-            "under1" => new Vector2(BagsW, BagsD), "under2" => new Vector2(LostW, LostD), "under3" => new Vector2(HallsW, HallsD), "under4" => new Vector2(OfficesW, OfficesD), "undervault" => new Vector2(VaultW, VaultD), "under5" => new Vector2(BlockW, BlockD), "under6" => new Vector2(ArkW, ArkD), "under7" => new Vector2(HangarW, HangarD), "understop" => new Vector2(StopW, StopD),
-            "underbelt" or "undervent" or "undercart" or "undertrain" => new Vector2(8, 80), "undershaft" => new Vector2(20, 24), "undertruck" => new Vector2(16, 14), _ => new Vector2(12, 12),
+            "under1" => new Vector2(BagsW, BagsD), "under2" => new Vector2(LostW, LostD), "under3" => new Vector2(HallsW, HallsD), "under4" => new Vector2(OfficesW, OfficesD), "undervault" => new Vector2(VaultW, VaultD), "under5" => new Vector2(BlockW, BlockD), "under6" => new Vector2(ArkW, ArkD), "under7" => new Vector2(HangarW, HangarD), "under8" => new Vector2(NestW, NestD), "understop" => new Vector2(StopW, StopD),
+            "underbelt" or "underslide" or "undervent" or "undercart" or "undertrain" => new Vector2(8, 80), "undershaft" => new Vector2(20, 24), "undertruck" => new Vector2(16, 14), _ => new Vector2(12, 12),
         };
 
         IEnumerator UnderSteps() => Id switch
         {
-            "under1" => BagWorksSteps(), "under2" => LostMachineSteps(), "under3" => BackRoomsSteps(), "under4" => CommissionSteps(), "undervault" => DeepVaultSteps(), "under5" => BuriedBlockSteps(), "under6" => ArkSteps(), "under7" => HangarSteps(), "understop" => DeepStopSteps(), "undertrain" => DeepTunnelSteps(), "undercart" => CartShaftSteps(),
+            "under1" => BagWorksSteps(), "under2" => LostMachineSteps(), "under3" => BackRoomsSteps(), "under4" => CommissionSteps(), "undervault" => DeepVaultSteps(), "under5" => BuriedBlockSteps(), "under6" => ArkSteps(), "under7" => HangarSteps(), "under8" => NestSteps(), "underslide" => RockSlideSteps(), "understop" => DeepStopSteps(), "undertrain" => DeepTunnelSteps(), "undercart" => CartShaftSteps(),
             "undershaft" => JetShaftSteps(), "undertruck" => TruckShaftSteps(), "undercab" => CabShaftSteps(), "understairs" => StairShaftSteps(), "underbelt" => BeltShaftSteps(), "undervent" => VentSteps(), "underflood" or "undermetro" => StairShaftSteps(), _ => PlateShaftSteps(),
         };
 
@@ -37,11 +37,12 @@ namespace PocketPet
                 case "under3": return HallsH - 0.08f;
                 case "undervault": return new Vector2(x - VaultPit.x, z - VaultPit.z).magnitude < ShaftR + 0.1f ? 25 : CutCeiling(x, z);
                 case "under4": case "under5": case "under6": case "under7": case "understop": return CutCeiling(x, z);
+                case "under8": return Mathf.Max(2.1f, Rock8 == null ? 3 : Rock8.Roof(x, z) - 0.35f);
                 case "undervent": return 1.2f;
                 case "undercart": return 2.0f;
                 case "undertrain": return 2.4f;
                 case "understairs": case "underflood": case "undermetro": return feet + 2.9f;
-                case "underbelt": return 2.25f;
+                case "underbelt": case "underslide": return 2.25f;
                 case "undercab": return 2.5f;
                 case "undershaft": return 24;
                 case "undertruck": return TruckHigh;
@@ -59,9 +60,10 @@ namespace PocketPet
                 case "under2": return LostRoom(x, z);
                 case "under3": return z > 42 ? R(24, 41, 27, 45) : R(0, 0, HallsW, 42.4f);
                 case "undervault": case "under4": case "under5": case "under6": case "under7": case "understop": return CutAt(x, z);
+                case "under8": return NestRoom(x, z);
                 case "undervent": return R(3.4f, 0, 4.6f, 80);
                 case "understairs": case "underflood": case "undermetro": return SpiralRoom(p, Hall.FootY);
-                case "underbelt": case "undercart": return R(2.9f, 0, 5.1f, 80);
+                case "underbelt": case "underslide": case "undercart": return R(2.9f, 0, 5.1f, 80);
                 case "undertrain": return R(2.6f, 33.7f, 5.4f, 46.3f);
                 case "undershaft": return R(2, 2.4f, 18, 21.6f);
                 case "undertruck": return R(5, 1.8f, 11, 12.2f);

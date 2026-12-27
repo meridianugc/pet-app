@@ -74,10 +74,9 @@ namespace PocketPet
             combatUi = Ui.Rect("Combat", safe);
             Ui.Stretch(combatUi);
 
-            var fire = Hud.RoundButton(combatUi, "crosshair", Shapes.Hex("#E2463A"), Color.white, 124, null, out fireImg);
-            Ui.Place(fireImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-150, 256), new Vector2(124, 124));
+            var fire = Hud.RoundButton(combatUi, "crosshair", Shapes.Hex("#E2463A"), Color.white, 182, null, out fireImg);
             Hud.AddCaption(fireImg.transform, "Fire");
-            var hold = fire.gameObject.AddComponent<HoldButton>(); hold.Changed = PressFire; hold.Dragged = d => { if (gunOut) Rig.LookBy(d); };
+            var hold = fire.gameObject.AddComponent<HoldButton>(); hold.Changed = v => { fireRight = v; if (v || !fireLeft) PressFire(v); }; hold.Dragged = d => { if (gunOut) Rig.LookBy(d); };
 
             var chip = Hud.Pill(combatUi, "Gun", Hud.Glass, Color.white, 20, CycleGun);
             gunChip = chip.gameObject;
@@ -175,7 +174,7 @@ namespace PocketPet
             if (combatUi.gameObject.activeSelf != show) combatUi.gameObject.SetActive(show);
             if (!show) firing = false;
             bool slim = Dash.MapShown;      // the map in the corner already shows health and armor
-            bool status = (!slim || Save.wanted > 0) && !(fistsOn && Save.wanted == 0) && (CanFight || Deployed || Save.wanted > 0) && creator == null && !Hud.Busy && (Save.wanted > 0 || !(gunOut && show) && (Save.hp < 99.5f || foes.Exists(f => f.Active) || rangeOn || (Save.armor > 0 && show)));
+            bool status = !InTank && !InHeli && !InShip && !InJet && (!slim || Save.wanted > 0) && !(fistsOn && Save.wanted == 0) && (CanFight || Deployed || Save.wanted > 0) && creator == null && !Hud.Busy && (Save.wanted > 0 || !(gunOut && show) && (Save.hp < 99.5f || foes.Exists(f => f.Active) || rangeOn || (Save.armor > 0 && show)));
             if (statusCard.gameObject.activeSelf != status) statusCard.gameObject.SetActive(status);
             rangeText.gameObject.SetActive(rangeOn && !Hud.Busy);
 
@@ -237,7 +236,7 @@ namespace PocketPet
             if (status)
             {
                 // (In a plane the middle is where the way to the runway is.)
-                statusCard.anchoredPosition = InPlane ? new Vector2(-312, -28) : new Vector2(0, -18);
+                statusCard.anchoredPosition = InPlane ? new Vector2(-312, -28) : InCar ? statusCard.anchoredPosition : new Vector2(0, -18);
                 SlimStatus(slim);
                 Fill(hpBar, Save.hp / 100f);
                 Fill(armorBar, Save.armorKind > 0 ? Save.armor / Arms.Armor[Save.armorKind].max : 0);
@@ -272,6 +271,8 @@ namespace PocketPet
             firing = down;
             if (!down) return;
             if (Speed == 0) SetSpeed(1);
+            // Behind somebody with the blade out: the big button takes them down.
+            if (gunOut && knifeOut && TakeReady && grab == null) { firing = false; PressKnife(); return; }
             if (!gunOut)
             {
                 if (!rangeOn && !Deployed && Save.gun < 0 && Save.knife < 0) { firing = false; Toast("You have no weapon. Vic sells guns and knives, and Maple Outfitters is on Main Street.", true); return; }
@@ -979,7 +980,7 @@ namespace PocketPet
             Save.minute += 240;
             You.Place(new Vector3(-24, 0, -66.6f), 0);
             Sfx("ui_error_004", 0.7f);
-            Hud.OpenModal("Lights out", new Vector2(920, 520), out var body);
+            Hud.OpenStory("hospital", "Lights out", new Vector2(920, 520), out var body);
             var text = Ui.Label("Text", body, "Everything goes dark...\n\nYou wake up at Maple Clinic four hours later. Dr. Shah: \"You're lucky. Try ducking next time.\" The $" + bill.ToString("N0") + " bill went in with your others."
                 + (wanted ? " The police lost track of you while you were out." : "") + lost, 26, Color.white, false, TextAnchor.UpperLeft);
             Ui.Stretch(text.rectTransform, 0, 0, 0, 90);

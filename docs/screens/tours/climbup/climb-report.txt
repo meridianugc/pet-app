@@ -16,13 +16,14 @@ PASS  the button says Climb  (Climb)
 PASS  the button says Climb  (Climb)
 PASS  the button says Climb  (Climb)
 PASS  every ladder behind Main Street goes up  (22 of 22, 22 in all)
-      from -30.5, 8.1, -53.9 to -28.3, 5.5, -54.0, a roof
+      from -30.5, 8.1, -53.9 to -28.3, 5.5, -53.9, a roof
       from -19.5, 5.5, -53.9 to -19.3, 5.5, -53.9, a roof  <-- stuck
-      from -8.6, 11.5, -53.9 to -6.4, 8.1, -54.1, a roof
-      from 2.7, 8.1, -53.9 to 4.3, 0.0, -54.0, the street
-      from 24.6, 8.1, -53.9 to 26.7, 8.1, -54.1, a roof
-      from 33.3, 8.1, -53.9 to 34.9, 0.0, -54.0, the street
+      from -8.6, 11.5, -53.9 to -6.4, 8.1, -54.0, a roof
+      from 2.7, 8.1, -53.9 to 4.3, 0.0, -53.9, the street
+      from 24.6, 8.1, -53.9 to 26.5, 8.1, -53.9, a roof
+      from 33.3, 8.1, -53.9 to 34.9, 0.0, -53.9, the street
 PASS  over the edge of a roof  (5 of 6)
+PASS  you can get to the foot of the fire escapes  (1 of 80 blocked)
 PASS  the button says Climb  (Climb)
 PASS  the button says Climb  (Climb)
 PASS  the button says Climb  (Climb)
@@ -30,7 +31,7 @@ PASS  the button says Climb  (Climb)
 PASS  the button says Climb  (Climb)
 PASS  the button says Climb  (Climb)
 PASS  the button says Climb  (Climb)
-      -35.7, 0.0, -107.0: 7 flights, now at -32.2, 25.1, -104.6
+      -40.5, 0.0, -107.0: 7 flights, now at -37.0, 25.1, -104.6
 PASS  the button says Climb  (Climb)
 PASS  the button says Climb  (Climb)
 PASS  the button says Climb  (Climb)
@@ -38,8 +39,8 @@ PASS  the button says Climb  (Climb)
 PASS  the button says Climb  (Climb)
 PASS  the button says Climb  (Climb)
 PASS  the button says Climb  (Climb)
-      54.8, 0.0, -107.0: 7 flights, now at 55.2, 25.4, -106.2
-      jumped from 25 m, now 56.3, 24.2, -106.2, health 100
+      52.2, 0.0, -107.0: 7 flights, now at 52.6, 25.4, -106.2
+      jumped from 25 m, now 53.7, 24.2, -106.2, health 100
 PASS  the button says Climb  (Climb)
 PASS  the button says Climb  (Climb)
 PASS  the button says Climb  (Climb)
@@ -47,7 +48,7 @@ PASS  the button says Climb  (Climb)
 PASS  the button says Climb  (Climb)
 PASS  the button says Climb  (Climb)
 PASS  the button says Climb  (Climb)
-      21.7, 0.0, -117.5: 7 flights, now at 18.2, 25.1, -120.0
+      26.5, 0.0, -117.5: 7 flights, now at 23.0, 25.1, -120.0
 PASS  the button says Climb  (Climb)
 PASS  the button says Climb  (Climb)
 PASS  the button says Climb  (Climb)
@@ -55,9 +56,9 @@ PASS  the button says Climb  (Climb)
 PASS  the button says Climb  (Climb)
 PASS  the button says Climb  (Climb)
 PASS  the button says Climb  (Climb)
-      371.4, 0.0, -17.6: 7 flights, now at 367.8, 25.1, -20.1
+      376.2, 0.0, -17.6: 7 flights, now at 372.6, 25.1, -20.1
 PASS  up fire escapes, all the way  (4 of 4)
-FAIL  jump lets go of a ladder  (-38.6, 1.6, -45.0)
+PASS  jump lets go of a ladder  (-38.6, 0.0, -44.3)
 PASS  walking is normal afterwards  (-7.2, 0.0, -16.6)
 PASS  no errors
-1 FAILED
+ALL PASSED

@@ -32,8 +32,8 @@ PASS  a tap opens the phone
 PASS  Time can be pressed
 PASS  tapping the time  (Friday, day 12)
 PASS  street: no buttons on top of each other
-INFO  at a shop door: Go inside / Maple Clinic
-FAIL  at a door it says Go in
+INFO  at a shop door: Go in / Maple Clinic
+PASS  at a door it says Go in
 PASS  check can be pressed
 PASS  and takes you in
 INFO  inside: 
@@ -59,5 +59,5 @@ PASS  the big button makes room
 PASS  hurt: no buttons on top of each other
 PASS  the same map in the car
 PASS  and after it
-1 FAILED
-FAIL  controls
+ALL GOOD
+PASS  controls

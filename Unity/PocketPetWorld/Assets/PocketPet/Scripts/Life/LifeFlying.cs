@@ -449,7 +449,7 @@ namespace PocketPet
             for (int i = 0; i < Input.touchCount; i++)
             {
                 var t = Input.GetTouch(i);
-                if (t.phase == TouchPhase.Began && t.fingerId != Hud.Stick.Finger && !Hud.OverUi(t.position) && t.position.x > Screen.width * 0.24f) flyLookFinger = t.fingerId;
+                if (t.phase == TouchPhase.Began && t.fingerId != Hud.Stick.Finger && !Hud.OverUi(t.position) && (Thumbs.LeftHanded ? t.position.x < Screen.width * 0.76f : t.position.x > Screen.width * 0.24f)) flyLookFinger = t.fingerId;
                 if (t.fingerId != flyLookFinger) continue;
                 if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled) { flyLookFinger = -99; continue; }
                 any = true; float k = 170f / Mathf.Max(Screen.height, 1);

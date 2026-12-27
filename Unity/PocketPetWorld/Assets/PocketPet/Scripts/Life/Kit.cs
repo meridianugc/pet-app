@@ -236,6 +236,21 @@ namespace PocketPet
             }
         }
 
+        /// Part of a big soft surface (a cave's wall, floor or roof): its corners are shared, so it takes a quarter of the room,
+        /// and the way it's lit is given for the whole surface, so parts of it meet without a seam. Clockwise like Sheet; want skips cells.
+        public void Skin(Material m, Vector3[,] g, Vector3[,] n, Vector2[,] u, int i0, int i1, int j0, int j1, System.Func<int, int, bool> want = null)
+        {
+            var p = Of(m); int h = j1 - j0 + 1; var at = new int[(i1 - i0 + 1) * h];
+            int Corner(int i, int j) { int q = (i - i0) * h + j - j0; if (at[q] == 0) { p.V.Add(g[i, j]); p.N.Add(n[i, j]); p.U.Add(u[i, j]); at[q] = p.V.Count; } return at[q] - 1; }
+            for (int i = i0; i < i1; i++) for (int j = j0; j < j1; j++)
+            {
+                if (want != null && !want(i, j)) continue;
+                int a = Corner(i, j), b = Corner(i, j + 1), c = Corner(i + 1, j + 1), d = Corner(i + 1, j);
+                // Folded along whichever corner to corner is flatter, so slopes have no saw teeth.
+                if ((g[i, j] - g[i + 1, j + 1]).sqrMagnitude <= (g[i, j + 1] - g[i + 1, j]).sqrMagnitude) { p.T.Add(a); p.T.Add(b); p.T.Add(c); p.T.Add(a); p.T.Add(c); p.T.Add(d); } else { p.T.Add(a); p.T.Add(b); p.T.Add(d); p.T.Add(b); p.T.Add(c); p.T.Add(d); }
+            }
+        }
+
         /// A dome (half sphere, squashed to height h) sitting on foot.
         public void Dome(Material m, Vector3 foot, float radius, float h, int sides = 16, int rings = 6, float uv = 0.5f)
         {

@@ -149,7 +149,7 @@ namespace PocketPet
         /// A finished shape, just before its readable copy goes.
         public static void Take(Mesh m)
         {
-            if (!Taking || Off || broken || m == null || !m.isReadable || m.vertexBufferCount != 1 || m.blendShapeCount > 0 || m.HasVertexAttribute(VertexAttribute.BlendIndices) || taken.ContainsKey(m)) return;
+            if (!Taking || Off || broken || m == null || !m.isReadable || m.vertexBufferCount != 1 || m.blendShapeCount > 0 || m.lodCount > 1 || m.HasVertexAttribute(VertexAttribute.BlendIndices) || taken.ContainsKey(m)) return;
             if (!started) Start();
             var s = new Shape { Mesh = m, Name = m.name, Points = m.GetVertexAttributes(), Count = m.vertexCount, Wide = m.indexFormat == IndexFormat.UInt32, Box = m.bounds, Parts = new SubMeshDescriptor[m.subMeshCount] };
             for (int i = 0; i < s.Parts.Length; i++) s.Parts[i] = m.GetSubMesh(i);

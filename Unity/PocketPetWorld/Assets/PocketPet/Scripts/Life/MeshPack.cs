@@ -50,11 +50,20 @@ namespace PocketPet
             m.SetVertexBufferData(to, 0, 0, at.Count, 0, Quiet); to.Dispose();
             m.indexFormat = at.Count <= 65000 ? IndexFormat.UInt16 : IndexFormat.UInt32; m.SetTriangles(corners, 0);
         }
+        /// A copy of a model to change: only its full version, because the lighter ones for far off would still show the old shape.
+        public static Mesh Copy(Mesh model)
+        {
+            var m = Object.Instantiate(model); if (m.lodCount <= 1) return m;
+            var all = new List<int[]>(); for (int s = 0; s < model.subMeshCount; s++) all.Add(model.GetTriangles(s));
+            m.lodCount = 1; for (int s = 0; s < all.Count; s++) m.SetTriangles(all[s], s, false);
+            return m;
+        }
+
         struct Dot { public Vector3 At; public uint Way, Spot; }
 
         public static void Pack(Mesh m)
         {
-            if (m == null || !m.isReadable || m.vertexCount == 0 || m.vertexBufferCount != 1 || m.blendShapeCount > 0) return;
+            if (m == null || !m.isReadable || m.vertexCount == 0 || m.vertexBufferCount != 1 || m.blendShapeCount > 0 || m.lodCount > 1) return;
             var box = m.bounds; bool tight = ShapeShelf.Taking && m.name == Kit.KitMesh;
             var had = m.GetVertexAttributes(); var want = new List<VertexAttributeDescriptor>(had.Length);
             int normal = -1, tangent = -1, stride = m.GetVertexBufferStride(0) / 4, count = m.vertexCount;

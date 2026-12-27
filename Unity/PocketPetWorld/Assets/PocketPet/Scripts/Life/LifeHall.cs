@@ -108,7 +108,7 @@ namespace PocketPet
             w.HallCafe.Add(new Act { Name = "Cinnamon roll · $7", Minutes = 10, Cost = 7, Main = Need.Hunger, Gain = 150, Prop = "plate", Line = "Still warm." });
             w.HallGarden.Add(new Act { Name = "Toss in a coin · $1", Minutes = 1, Cost = 1, Main = Need.Fun, Gain = 200, Anim = "pickup", Loop = false, Done = "Made a wish." });
             w.HallGarden.Add(new Act { Name = "Watch the paper planes", Minutes = 12, Main = Need.Fun, Gain = 90 });
-            WireUnderWays(w);
+            WireUnderWays(w); hallQueue = null; HallQueue(w);
             w.BigBoard.Add(new Act { Name = "Look at the flights", Minutes = 0, OnDone = l => l.TicketMenu() });
         }
 

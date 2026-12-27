@@ -60,7 +60,7 @@ namespace PocketPet
             Save.dealerNames.Add(who);
             Burst(You.transform.position + Vector3.up * 2.2f, CrewColor);
             Sfx("jingle_skill", 0.7f);
-            Hud.OpenModal(who + " is a dealer now", new Vector2(920, 470), out var body);
+            Hud.OpenStory("crown", who + " is a dealer now", new Vector2(920, 470), out var body);
             var text = Ui.Label("Text", body, "\"I won't let you down, boss.\"\n\n" + who + " runs " + block + " now with two runners of their own. Every day they buy up to " + Save.dealerPacks + " bags from your stash at " + Mathf.RoundToInt(DealerShare * 100) + "% of street price and move it themselves. You never touch the street.\n\nKeep the stash full. Bulk buys from Vic or a plane drop keep up best.", 24, Color.white, false, TextAnchor.UpperLeft);
             Ui.Stretch(text.rectTransform, 0, 0, 0, 90);
             var ok = Hud.Pill(body, "Let's go", Hud.Mint, Hud.Ink, 26, OpenCrewApp);
@@ -205,7 +205,7 @@ namespace PocketPet
             PayMixed(CartelPrice);
             Save.cartel = true;
             Sfx("jingle_skill", 0.7f);
-            Hud.OpenModal("Los Halcones", new Vector2(920, 480), out var body);
+            Hud.OpenStory("handshake", "Los Halcones", new Vector2(920, 480), out var body);
             var text = Ui.Label("Text", body, "A man in a linen suit counts your cash without looking up. \"You run this town. Good. We fly at night.\"\n\nOrder a drop from your phone. The next night at 1 AM a small plane comes in low over your house and drops the crate by parachute into the backyard (it's too small to land). Bags cost less than half of Vic's price. Patrols can spook the pilot, so check the odds first.", 24, Color.white, false, TextAnchor.UpperLeft);
             Ui.Stretch(text.rectTransform, 0, 0, 0, 90);
             var ok = Hud.Pill(body, "Order a drop", Hud.Mint, Hud.Ink, 26, OpenDrops);
@@ -448,7 +448,7 @@ namespace PocketPet
             Save.cops++;
             Save.copsPaidDay = Save.day;
             Sfx("jingle_skill", 0.6f);
-            Hud.OpenModal(Cops[i].name + " is on the payroll", new Vector2(900, 430), out var body);
+            Hud.OpenStory("police-officer", Cops[i].name + " is on the payroll", new Vector2(900, 430), out var body);
             string[] lines =
             {
                 "\"I didn't see anything. I never do.\" Hale pockets the envelope behind the diner.",
