@@ -1,0 +1,9 @@
+1 Main Street  held 2021 to 2300 MB, middle 2288; engine 478 of 647 MB, scripts 117 MB, draws 8138, triangles 5360k
+1 Maple City   held 2357 to 2406 MB, middle 2393; engine 483 of 715 MB, scripts 108 MB, draws 4406, triangles 2627k
+2 Main Street  held 2384 to 2443 MB, middle 2424; engine 487 of 715 MB, scripts 117 MB, draws 8235, triangles 5400k
+2 Maple City   held 2317 to 2382 MB, middle 2371; engine 484 of 715 MB, scripts 101 MB, draws 4477, triangles 2777k
+3 Main Street  held 2369 to 2430 MB, middle 2410; engine 488 of 715 MB, scripts 111 MB, draws 8615, triangles 5890k
+3 Maple City   held 2337 to 2402 MB, middle 2381; engine 485 of 716 MB, scripts 106 MB, draws 4415, triangles 2658k
+4 Main Street  held 2379 to 2420 MB, middle 2412; engine 488 of 716 MB, scripts 117 MB, draws 8246, triangles 5372k
+4 Maple City   held 2339 to 2396 MB, middle 2383; engine 485 of 716 MB, scripts 111 MB, draws 4413, triangles 2668k
+DONE
