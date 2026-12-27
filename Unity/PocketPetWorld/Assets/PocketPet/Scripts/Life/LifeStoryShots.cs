@@ -56,6 +56,7 @@ namespace PocketPet
                     if (Time.time - stepAt > stepLimit) { Check("part " + (step + 1) + " can be finished", false, "goal \"" + chipText.text + "\", " + BadLeft + " left, " + (goalAt == null ? "no place" : Flat(goalAt.Value - MePos).magnitude.ToString("0") + " m away") + ", car " + InCar + ", scene " + sceneOn + ", busy " + Hud.Busy); Tale.step++; Tale.bits = 0; storyRun.Clear(); CloseScene(); TidyPart(); if (Tale.step >= def.Parts.Length) { storyRun.Push(Passed(m)); } else storyRun.Push(Play(m)); stepAt = Time.time; yield return null; continue; }
                     if (!downed) Save.hp = 100;
 
+                    if (sceneOn && subText.text == "") lineAt = Mathf.Max(lineAt, Time.time - 0.2f);      // a view with nobody talking plays out
                     if ((sceneOn || call != null) && Time.time - lineAt > 1.7f) { skip = true; lineAt = Time.time; if (call != null && answer == 0) answer = 1; }
                     if (Hud.Dial != null && !Hud.Dial.Closing && chose < 0) { if (dialAt == 0) dialAt = Time.time; if (Time.time - dialAt > 0.9f) { dialAt = 0; if (shots < 20) { shots++; yield return Still(tag + "choice"); } int pick = m == 0 ? 1 : 0; Hud.CloseModal(); chose = pick; } yield return null; continue; } dialAt = 0;
                     if (sceneOn) { yield return null; continue; }

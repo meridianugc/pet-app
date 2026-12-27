@@ -258,7 +258,7 @@ namespace PocketPet
                 bool got = (won & 1 << i) != 0; var b = Box(card.transform, 34 + i * 254, 176, 240, 126, new Color(1, 1, 1, got ? 0.12f : 0.04f)); var pic = Pic(b.transform, what[i].Item1, 14, 16, 64); pic.color = new Color(1, 1, 1, got ? 1 : 0.25f); if (got) Pic(b.transform, "glowing-star", 166, 16, 56);
                 Words(b.transform, what[i].Item2, 14, 84, 214, 34, 20, got ? Color.white : Hud.Muted);
             }
-            for (float t = 0; t < 7 && !gone; t += Time.unscaledDeltaTime) { card.rectTransform.localScale = Vector3.one * Mathf.Min(1, 0.8f + t * 1.2f); yield return null; }
+            for (float t = 0; t < 7 && !gone; t += storyTest ? Time.deltaTime : Time.unscaledDeltaTime) { card.rectTransform.localScale = Vector3.one * Mathf.Min(1, 0.8f + t * 1.2f); yield return null; }
             if (card != null) Destroy(card.gameObject);
         }
 
