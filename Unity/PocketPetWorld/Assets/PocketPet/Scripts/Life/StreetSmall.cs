@@ -48,7 +48,16 @@ namespace PocketPet
             float dt = Time.deltaTime; if (dt <= 0 || birds.Count == 0) return; bool air = Flying;
             if (!air && Scary != null)
             {
-                foreach (var (at, near) in Scary()) foreach (var b in birds) if ((b.T.position - at).sqrMagnitude < near * near) { Up(at); air = true; break; }
+                foreach (var (at, near) in Scary())
+                {
+                    foreach (var b in birds)
+                    {
+                        var off = b.T.position - at; if (off.sqrMagnitude > near * near) continue; if (near > 0.8f) { Up(at); air = true; break; }
+                        // Somebody strolling through only makes the nearest one hurry out of the way.
+                        off.y = 0; b.Wait = 0; b.To = b.T.position + (off.sqrMagnitude < 0.001f ? Vector3.right : off.normalized) * 0.9f; if (Floor != null) b.To.y = Floor(b.To); b.T.position += off.normalized * dt * 0.9f;
+                    }
+                    if (air) break;
+                }
                 if (!air && (rest -= dt) < -90) { rest = 0; Up(home); }
             }
             foreach (var b in birds)
@@ -96,7 +105,7 @@ namespace PocketPet
             flock.Scary = () =>
             {
                 scares.Clear(); if (InCar && MyCar != null) scares.Add((MyCar.transform.position, 5.5f + Mathf.Abs(MyCar.Speed) * 0.25f)); else scares.Add((You.transform.position, You.Run ? 4.2f : You.Moving ? 2.3f : 1.1f));
-                if (Traffic?.Crowd != null) foreach (var a in Traffic.Crowd.Within(flock.Home, 6)) if (a.Rush > 0 || a.Pace > 0.1f && a.Seat < 0) scares.Add((a.P, 0.75f)); return scares;
+                if (Traffic?.Crowd != null) foreach (var a in Traffic.Crowd.Within(flock.Home, 6)) if (a.Rush > 0 || a.Pace > 0.1f && a.Seat < 0) scares.Add((a.P, a.Rush > 0 ? 1.6f : 0.75f)); return scares;
             };
             flock.Took = at => { var clip = Resources.Load<AudioClip>("PocketPet/Places/pigeons"); if (clip != null) AudioSource.PlayClipAtPoint(clip, at, 0.8f); };
         }

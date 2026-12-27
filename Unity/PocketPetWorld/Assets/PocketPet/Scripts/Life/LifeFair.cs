@@ -198,8 +198,8 @@ namespace PocketPet
             if (fair == null || huts.Count == 0) return; var eye = Rig.Cam.transform.position; if (on) { hutNear.Clear(); for (int i = 0; i < huts.Count; i++) hutNear.Add(i); hutNear.Sort((a, b) => (huts[a].hut - eye).sqrMagnitude.CompareTo((huts[b].hut - eye).sqrMagnitude)); }
             for (int i = 0; i < hutLamps.Length; i++)
             {
-                if (hutLamps[i] == null) { if (!on) continue; var l = new GameObject("Counter lamp").AddComponent<Light>(); l.transform.SetParent(fair, false); l.type = LightType.Point; l.color = Shapes.Hex("#FFC27A"); l.range = 5.5f; l.intensity = 4.2f; l.shadows = LightShadows.None; hutLamps[i] = l; }
-                bool lit = on && i < hutNear.Count; hutLamps[i].enabled = lit; if (lit) { var (front, hut) = huts[hutNear[i]]; hutLamps[i].transform.position = hut + Flat(front - hut).normalized * 0.45f + Vector3.up * 2.0f; }
+                if (hutLamps[i] == null) { if (!on) continue; var l = new GameObject("Counter lamp").AddComponent<Light>(); l.transform.SetParent(fair, false); l.type = LightType.Point; l.color = Shapes.Hex("#FFC27A"); l.range = 5.5f; l.intensity = 2.4f; l.shadows = LightShadows.None; hutLamps[i] = l; }
+                bool lit = on && i < hutNear.Count; hutLamps[i].enabled = lit; if (lit) { var (front, hut) = huts[hutNear[i]]; hutLamps[i].transform.position = hut + Flat(front - hut).normalized * 1.25f + Vector3.up * 1.75f; }
             }
         }
 
