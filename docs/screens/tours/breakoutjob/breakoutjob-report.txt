@@ -23,7 +23,7 @@ ok    wall: outside, both of you: town (-738.0, 0.0, -481.6), Out, $380000, pal 
 ok    wall: your friend's in the open: (-738.0, 0.0, -480.8)
 ok    wall: the car: key, Out
 ok    wall: in it
-ok    wall: away: 156 s, $380000
+ok    wall: away: 155 s, $380000
 ok    wall: they owe you: 0
 ok    wall: your own clothes
 ok    drain: they're waiting: town (-786.0, 0.0, -434.0), Off, $380000, pal 0
