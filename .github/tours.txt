@@ -1,2 +1,2 @@
 wallscan
-wallscanabroad 
+wallscanrooms
