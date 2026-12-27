@@ -22,12 +22,13 @@ namespace PocketPet
         }
 
         const float EscapeReach = 1.15f;
+        /// At the end of the wall, clear of the front door and the canopy over it.
+        const int EscapeBay = 0;
         /// Does this side of a building have a fire escape, and between where and where along the wall?
         static bool EscapeAt(TowerStyle s, Side e, int seed, out float a0, out float a1)
         {
             Bays(s, e.Wide, out int n, out float pier);
-            int eb = Mathf.Clamp(n / 2 - 1, 0, n - 2);
-            a0 = pier + eb * s.Cell.x + 0.15f; a1 = pier + (eb + 2) * s.Cell.x - 0.15f;
+            a0 = pier + EscapeBay * s.Cell.x + 0.15f; a1 = pier + (EscapeBay + 2) * s.Cell.x - 0.15f;
             return s.Set == "brick" && Mathf.Abs(seed) % 2 == 0 && n >= 5;
         }
         static float LandingY(TowerStyle s, int floor) => ShopTall + floor * s.Cell.y + s.Win.y - 0.35f;

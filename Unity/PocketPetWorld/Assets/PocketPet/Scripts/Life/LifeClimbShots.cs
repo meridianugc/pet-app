@@ -198,6 +198,8 @@ namespace PocketPet
             // ----- Fire escapes: ladder, landings, stairs, roof -----
             {
                 int whole = 0, asked = 0; string where = "";
+                var feet = Rooftops.Climbs.FindAll(c => c.Low == null && c.High != null && Rooftops.Climbs.Exists(n => n.Low == c.High && n.Stairs)); int shut = feet.FindAll(c => !Town.Walkable(c.Foot)).Count;
+                Check("you can get to the foot of the fire escapes", shut <= feet.Count / 20, shut + " of " + feet.Count + " blocked");
                 foreach (var c in Rooftops.Climbs)
                 {
                     if (asked >= 4) break;
@@ -228,7 +230,7 @@ namespace PocketPet
             // Letting go halfway up.
             if (backs.Count > 0)
             {
-                var c = backs.Find(b => Town.Walkable(b.Foot)) ?? backs[0]; Stand(c.Foot, c.Yaw); yield return Fast(0.3f); Press(); for (float t = 0; t < 5 && ladderAt < 3; t += Time.deltaTime) yield return null;
+                var c = backs.Find(b => Town.Walkable(b.Foot)) ?? backs[0]; Stand(c.Foot, c.Yaw); yield return Fast(0.3f); Press(); for (float t = 0; t < 2 && !OnLadder; t += Time.deltaTime) yield return null; for (float t = 0; t < 5 && ladderAt < 3; t += Time.deltaTime) yield return null;
                 Press(); yield return Watch(); yield return Play(0.3f);
                 Check("jump lets go of a ladder", !OnLadder && You.transform.position.y == 0 && Town.Walkable(You.transform.position), At(You.transform.position));
             }

@@ -326,7 +326,7 @@ namespace PocketPet
             Bays(s, e.Wide, out int n, out float pier);
             float bay = s.Cell.x, fh = s.Cell.y, l = s.Win.x, sill = s.Win.y, head = s.Win.z; int h = Mathf.Abs(seed);
             var ac = Pt("#C9CBC8", 0.35f); var fin = Pt("#70757A", 0.4f); var iron = Pt("#1E2022", 0.45f); var box = Sf("timber", "#5E4028");
-            bool escape = EscapeAt(s, e, seed, out float a0, out float a1); int eb = Mathf.Clamp(n / 2 - 1, 0, n - 2);
+            bool escape = EscapeAt(s, e, seed, out float a0, out float a1); const int eb = EscapeBay;
             for (int f = 0; f < floors; f++)
                 for (int b = 0; b < n; b++)
                 {
