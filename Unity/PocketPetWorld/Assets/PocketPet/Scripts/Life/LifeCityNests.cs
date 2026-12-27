@@ -17,6 +17,8 @@ namespace PocketPet
             public float Lo = 7, Hi = 45;                 // roof heights it may take
             public Perch P; public Transform Root;
             public float NextTry;
+            public bool Checked;                          // the real roof under it was looked at and is there
+            public readonly HashSet<Rect> Bad = new HashSet<Rect>();   // roofs that turned out pitched or not where the list said
         }
 
         readonly List<CityNest> cityNests = new List<CityNest>();
@@ -51,11 +53,37 @@ namespace PocketPet
             {
                 // A piece of the coast that came down took its nest with it.
                 if (n.P != null && n.Root == null) { perches.Remove(n.P); n.P = null; }
+                if (n.P != null && !n.Checked) CheckNestRoof(n);
                 if (n.P != null || Time.time < n.NextTry) continue;
                 if (n.Land == null ? here != null : here == null || here.Id != n.Land || !here.Built) continue;
                 PlaceCityNest(n);
                 n.NextTry = Time.time + 8;
             }
+        }
+
+        /// The listed roof height is the top of the walls; tiles can rise over it. Once the real roof round the nest is known
+        /// (from the roof picture, asked for when you're near and on the ground), keep the nest if it's on open flat roof,
+        /// or move it to another building.
+        void CheckNestRoof(CityNest n)
+        {
+            var p = n.P; var at = p.Roof;
+            if (RoofMap.Knows(at, 2, 8))
+            {
+                bool ok = RoofMap.Land(at, out float y) && Mathf.Abs(y - at.y) < 0.7f && RoofMap.Land(p.Stand, out float y2) && Mathf.Abs(y2 - y) < 0.4f;
+                if (ok)
+                {
+                    float dy = y - at.y; n.Checked = true;
+                    if (Mathf.Abs(dy) > 0.03f) { n.Root.position += Vector3.up * dy; p.Roof.y += dy; p.Stand.y += dy; p.Door.y += dy; }
+                    Debug.Log("[nests] " + n.Id + " roof checked, " + (dy >= 0 ? "+" : "") + dy.ToString("0.00") + " m");
+                    return;
+                }
+                Debug.Log("[nests] " + n.Id + " roof at " + at + " isn't open flat roof (" + RoofMap.At(at).ToString("0.0") + "), trying another");
+                n.Bad.Add(p.Own); perches.Remove(p); Destroy(n.Root.gameObject); n.P = null; n.Root = null; n.NextTry = 0;
+                return;
+            }
+            if (Rooftops.On != null || OnLadder || InCar) return;
+            var me = You.transform.position;
+            if (new Vector2(me.x - at.x, me.z - at.z).magnitude < 70) RoofMap.Look(at, true);
         }
 
         /// The roofs a nest of this land can choose from: home's, the blocks abroad, and the coast's pieces that are up.
@@ -71,7 +99,7 @@ namespace PocketPet
                     if (s.Ready && s.Root != null) foreach (var r in s.Roofs) yield return (s.W(r.foot), s.At.y + r.top, s.Root);
                 yield break;
             }
-            foreach (var r in Town.EuroRoofs) if (l.Area.Overlaps(r.foot)) yield return (r.foot, r.top, l.Tile(new Vector3(r.foot.center.x, 0, r.foot.center.y)));
+            foreach (var r in Town.EuroTerraces) if (l.Area.Overlaps(r.foot)) yield return (r.foot, r.top, l.Tile(new Vector3(r.foot.center.x, 0, r.foot.center.y)));
         }
 
         string NestDistrict(string land, Vector3 p)
@@ -92,7 +120,7 @@ namespace PocketPet
             foreach (var r in roofs)
             {
                 var f = r.foot;
-                if (f.width < 5 || f.height < 5 || f.width > 70 || f.height > 70) { why[0]++; continue; }
+                if (f.width < 5 || f.height < 5 || f.width > 70 || f.height > 70 || n.Bad.Contains(f)) { why[0]++; continue; }
                 // Abroad the ground under a roof can be a deck or a bridge: look down from just under the roof.
                 float ground = Town.GroundY(f.center.x, f.center.y, n.Land == null ? 0 : r.top - 1);
                 float high = r.top - ground;
@@ -135,7 +163,7 @@ namespace PocketPet
             root.SetParent(best.under, true);
             NestProps(root, p);
             NestPennant(root, p);
-            n.P = p; n.Root = root;
+            n.P = p; n.Root = root; n.Checked = false;
             perches.Add(p);
             var pin = (new Vector2(stand.x, stand.z), Shapes.Hex("#3B4034"), "Sniper nest");
             var l = n.Land == null ? null : Abroad.Lands.Find(x => x.Id == n.Land);

@@ -40,38 +40,38 @@ namespace PocketPet
             }
 
             // Abroad the roofs come with the blocks around you: go to each nest's districts until it finds one.
-            if (land != null)
+            var all = cityNests.FindAll(x => x.Land == land);
+            if (land == null) all.AddRange(perches.FindAll(p => !p.Window && (p.Id == "mainst" || p.Id == "city")).ConvertAll(p => new CityNest { Id = p.Id, Name = p.Name, P = p, Checked = true }));
+            var homeOf = Abroad.Lands.Find(x => x.Id == land);
+            foreach (var n in all)
             {
-                var l = Abroad.Here;
-                foreach (var n in cityNests.FindAll(x => x.Land == land))
+                var tries = new List<Vector3>();
+                if (homeOf != null)
                 {
-                    var tries = new List<Vector3>();
-                    if (land == "west")
-                    {
-                        foreach (var d in l.Districts) if (n.In(d.name)) tries.Add(new Vector3(d.r.center.x, 0, d.r.center.y));
-                        foreach (var s in Town.I.WestParcels) { var c = s.Box.center; var p3 = new Vector3(c.x, 0, c.y); if (s.Name.StartsWith("Santa Monica ") || s.Name.Contains("home")) if (n.In(l.DistrictAt(p3) ?? "")) tries.Add(p3); }
-                    }
-                    else
-                        foreach (var d in l.Districts) if (n.In(d.name)) tries.Add(new Vector3(d.r.center.x, 0, d.r.center.y));
-                    for (int i = 0; i < tries.Count && n.P == null && i < 8; i++)
-                    {
-                        var at = tries[i];
-                        if (land == "west") { at.y = Abroad.Level(at.x, at.z, 60); WestRush(at); for (int j = 0; j < 10; j++) yield return null; }
-                        else yield return GoSee(at);
-                        n.NextTry = 0; PlaceCityNest(n);
-                    }
-                    Check(n.Id + " placed", n.P != null, n.P != null ? At(n.P.Roof) : tries.Count + " places tried");
+                    foreach (var d in homeOf.Districts) if (n.In(d.name)) tries.Add(new Vector3(d.r.center.x, 0, d.r.center.y));
+                    if (land == "west") foreach (var s in Town.I.WestParcels) { var c = s.Box.center; var p3 = new Vector3(c.x, 0, c.y); if (s.Name.StartsWith("Santa Monica ") || s.Name.Contains("home")) if (n.In(homeOf.DistrictAt(p3) ?? "")) tries.Add(p3); }
                 }
-            }
-
-            var mine = cityNests.FindAll(x => x.Land == land && x.P != null);
-            if (land == null) mine.AddRange(perches.FindAll(p => !p.Window && (p.Id == "mainst" || p.Id == "city")).ConvertAll(p => new CityNest { Id = p.Id, Name = p.Name, P = p }));
-            foreach (var n in mine)
-            {
+                IEnumerator Go(Vector3 at)
+                {
+                    if (land == "west") { at.y = Abroad.Level(at.x, at.z, 60); WestRush(at); for (int j = 0; j < 10; j++) yield return null; }
+                    else yield return GoSee(new Vector3(at.x, 0, at.z));
+                }
+                // Find it a roof, walk up to it on the ground, and let it look at the real roof; again if that roof was wrong.
+                for (int round = 0; round < 4 && !n.Checked; round++)
+                {
+                    for (int i = 0; i < tries.Count && n.P == null && i < 8; i++) { yield return Go(tries[i]); n.NextTry = 0; PlaceCityNest(n); }
+                    if (n.P == null) break;
+                    var below = n.P.Roof; yield return Go(below);
+                    You.ResetAll(); Rooftops.On = null; Rooftops.Aloft = false;
+                    for (int i = 0; i < 80 && n.P != null && !n.Checked; i++) { CheckNestRoof(n); yield return null; }
+                    if (n.P == null) { n.NextTry = 0; PlaceCityNest(n); }
+                }
+                Check(n.Id + " placed on a real roof", n.P != null && n.Checked, n.P != null ? At(n.P.Roof) + (n.Checked ? "" : " (not checked)") : tries.Count + " places tried");
+                if (n.P == null) continue;
                 var p = n.P;
                 // Stand on its roof, just behind the sandbags.
                 var stand = p.Roof - Quaternion.Euler(0, p.Yaw, 0) * Vector3.forward * 1.5f;
-                if (land == "west") WestRush(stand); else if (land == null) yield return GoSee(new Vector3(stand.x, 0, stand.z)); else yield return GoSee(new Vector3(stand.x, 0, stand.z));
+                if (land == "west") WestRush(stand); else yield return GoSee(new Vector3(stand.x, 0, stand.z));
                 You.ResetAll(); You.Place(stand, p.Yaw);
                 Rooftops.Found.Y = stand.y; Rooftops.On = Rooftops.Found; Rooftops.Aloft = true; RoofMap.Look(stand, true);
                 Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Yaw = p.Yaw; Rig.Snap();
@@ -90,7 +90,7 @@ namespace PocketPet
                 if (contract != null) { AimAt(zoneAt); aimPitch = Mathf.Max(aimPitch, 3); }
                 yield return snap(P(n.Id + "-hit"), 1.5f);
                 Check(n.Id + ": contract", contract != null);
-                if (n == mine[0])
+                if (n == all[0])
                 {
                     ZoomSlideTo(1); for (int i = 0; i < 5; i++) yield return null;
                     Check("zoom slider: top = most power", scoped && Mathf.Abs(Zoom - ZoomHi) < 0.05f, Zoom.ToString("0.0") + "x of " + ZoomHi);
