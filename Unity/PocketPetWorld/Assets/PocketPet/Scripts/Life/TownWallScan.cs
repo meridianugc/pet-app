@@ -306,7 +306,9 @@ namespace PocketPet
                 }
                 else
                 {
-                    FootRects = CarRects = Land.Solids.FindAll(inArea);
+                    // Only what stands at the height of the ground: a rail up on the pier stops nobody on the sand under it.
+                    FootRects = CarRects = new List<Rect>();
+                    for (int i = 0; i < Land.Solids.Count; i++) { var r = Land.Solids[i]; if (inArea(r) && Land.Reaches(i, Ground(r.center.x, r.center.y) + 0.02f)) FootRects.Add(r); }
                     for (int z = 0; z < H; z++)
                     {
                         for (int x = 0; x < W; x++)
@@ -470,18 +472,25 @@ namespace PocketPet
             }
         }
 
-        /// Shop fronts, lodges and gas stations are only there while you're near: puts each one out in turn, has it read
-        /// and takes it in again.
-        public IEnumerator EachNear(Action<Transform> read, Action<string> beat)
+        /// The shop windows you only see up close, put out one row after the other. where: only the rows in there.
+        public IEnumerator FrontsNear(Rect? where, Action<Transform> read, Action<string> beat)
         {
             int n = 0;
             foreach (var f in cityFronts.ToArray())
             {
+                if (where != null && !where.Value.Overlaps(f.Area)) continue;
                 bool was = f.Near != null; for (int i = 0; i < 100000 && !f.Ready; i++) PutOut(f);
                 if (f.Near != null) { f.Near.SetActive(true); foreach (var i in f.Insides) i.SetActive(true); foreach (var r in f.Shades) r.enabled = true; read(f.Near.transform); }
                 if (!was && f.Near != null) TakeIn(f);
                 if (++n % 4 == 0) { beat("shop fronts " + n + " of " + cityFronts.Count); yield return null; }
             }
+        }
+
+        /// Shop fronts, lodges and gas stations are only there while you're near: puts each one out in turn, has it read
+        /// and takes it in again.
+        public IEnumerator EachNear(Action<Transform> read, Action<string> beat)
+        {
+            int n = 0; var fronts = FrontsNear(null, read, beat); while (fronts.MoveNext()) yield return null;
             foreach (var b in pineBlocks.ToArray())
             {
                 while (pineMade != null) MakePine();

@@ -143,7 +143,7 @@ namespace PocketPet
                     {
                         var mid = new Vector3(p.Box.center.x, 0, p.Box.center.y); You.transform.position = mid; WestRush(mid); if (p.Root == null) { Note("FAIL  " + p.Name + " didn't go up"); bad++; continue; }
                         foreach (var (near, _, _, _) in p.Swaps) if (near != null) near.SetActive(true);
-                        scan.AtOnce = true; for (var e = scan.Read(p.Root, null, Hides); e.MoveNext();) { } scan.AtOnce = false; Beat("west: " + p.Name + ", " + scan.Shapes + " shapes"); yield return null;
+                        scan.AtOnce = true; for (var e = scan.Read(p.Root, null, Hides); e.MoveNext();) { } for (var e = Town.FrontsNear(p.Box, t => { for (var q = scan.Read(t, null, Hides); q.MoveNext();) { } }, Beat); e.MoveNext();) { } scan.AtOnce = false; Beat("west: " + p.Name + ", " + scan.Shapes + " shapes"); yield return null;
                     }
                     yield return Scan(scan, id, land.Arrive); yield return Look(scan, false, 8); yield return Look(scan, true, 4);
                 }

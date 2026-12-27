@@ -53,6 +53,13 @@ namespace PocketPet
             { "barn", (8.2f, 11.8f) }, { "mid", (8.7f, 8.8f) }, { "cottage", (7.4f, 11f) }, { "pacific", (9.3f, 10.4f) },
         };
 
+        /// How far behind its street face a beach house's deck ends, and where along it the stairs to the sand are.
+        static readonly Dictionary<string, (float deck, float stairs)> BeachDeck = new Dictionary<string, (float, float)>
+        {
+            { "bluff", (21.5f, 4.5f) }, { "seaglass", (22, 6.75f) }, { "sunset", (22, -7) }, { "overlook", (20, 0) }, { "casa", (22, 0) },
+            { "barn", (22, 6.5f) }, { "mid", (20.5f, -7.5f) }, { "cottage", (19.5f, 0) }, { "pacific", (22.5f, 7.75f) },
+        };
+
         readonly Dictionary<int, CityBlock> coastChunks = new Dictionary<int, CityBlock>();
         CityBlock CoastChunk(Vector3 at)
         {
@@ -103,14 +110,14 @@ namespace PocketPet
             // The house runs from its street face back 25 m to the end of the deck.
             float z0 = yaw < 90 ? at.z - 25.5f : at.z - 0.2f, z1 = yaw < 90 ? at.z + 0.2f : at.z + 25.5f;
             Solid(Rect.MinMaxRect(at.x - half, z0, at.x + half, z1), at.y + top, Shapes.Hex("#EFE9DD"));
-            if (kind == "beach") Slats(chunk.Near.transform, at, half);
+            if (kind == "beach") Slats(chunk.Near.transform, at, half, BeachDeck[lot.Model].deck);
         }
 
         /// Between the pilings under a beach house: the breakaway boards the real ones have, so you see why you can't walk in under it.
-        void Slats(Transform to, Vector3 at, float half)
+        void Slats(Transform to, Vector3 at, float half, float To)
         {
             var wood = Surf.Get("timber", "#8A7157"); var k = new Kit { Chart = true };
-            const float From = 6.9f, To = 22.4f, Floor = 2.22f;      // behind the garage, to the edge of the deck; the main floor is 2.3 m up
+            const float From = 6.9f, Floor = 2.22f;      // behind the garage, to the edge of the deck; the main floor is 2.3 m up
             foreach (int s in new[] { -1, 1 })
             {
                 float x = at.x + s * (half - 0.32f);
