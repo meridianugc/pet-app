@@ -1,0 +1,166 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// Eastgate International, the outside: the terminal with its lit hall, the pier and its seven gates with planes being
+    /// turned round, the tower, cargo, the fire station, and north of the railroad tunnel the North Field with your hangars,
+    /// open stands, the fuel farm and the run-up pad. Vehicles drive the ramp and crews work on it while you're near.
+    public partial class Life
+    {
+        /// Where a plane's nose stops: at a gate, and at a stand on the North Field.
+        const float GateNose = 1612, NorthNose = 1606;
+        static readonly float[] NorthStands = { 1580, 1625, 1670, 1715 };
+        static Material fieldClear, fieldFlood;
+
+        AirYard FieldYard(Transform root)
+        {
+            if (fieldClear == null) fieldClear = PocketPet.Town.SeeThrough(new Color(0.72f, 0.84f, 0.90f, 0.15f));
+            return new AirYard { Root = root, Solid = SolidBox, Top = Top, Clear = fieldClear, Sign = (at, yaw, text, hex, w, h) => Town.Sign(at, yaw, text, hex, w, h, root), Mast = (at, yaw) => FieldMast(root, at, yaw) };
+        }
+
+        /// Three floodlights on a tall mast. They come on after dark.
+        void FieldMast(Transform root, Vector3 at, float yaw)
+        {
+            if (fieldFlood == null) { fieldFlood = new Material(Resources.Load<Material>("PocketPet/Particle")); var c = Shapes.Hex("#FFE2B0"); c.a = 0.34f; Shapes.SetColor(fieldFlood, c); }
+            PocketPet.Pole.Stand(root, "field mast", at, Quaternion.Euler(0, yaw, 0), 16.4f, Vector3.forward, Town.LampGlows, (post, bulb, glare) =>
+            {
+                var steel = FM("#8E969E", 0.55f); var dark = FM("#2E3338", 0.4f); post.Cyl(steel, Vector3.zero, 0.26f, 16, 10, true, 0.5f, 0.13f); post.Cyl(dark, Vector3.zero, 0.4f, 0.35f, 10); post.Box(dark, V3(0, 15.9f, 0.2f), V3(3.6f, 0.14f, 0.14f), 0, 0.5f, true, true); post.Box(steel, V3(0, 1.4f, -0.3f), V3(0.4f, 0.7f, 0.25f), 0, 0.5f, true, true);
+                foreach (float x in new[] { -1.4f, 0, 1.4f }) { var q = Quaternion.Euler(40, 0, 0); post.Box(dark, V3(x, 16.1f, 0.4f), V3(0.95f, 0.75f, 0.3f), q, Vector2.one, true, true); bulb.Box(FG("#FFF3D6"), V3(x, 16.1f, 0.4f) + q * V3(0, 0, 0.16f), V3(0.82f, 0.62f, 0.03f), q, Vector2.one, true, true); }
+                const float r = 21; var p = V3(0, 0.1f, 17); glare.Quad(fieldFlood, p + V3(-r, 0, -r), p + V3(-r, 0, r), p + V3(r, 0, r), p + V3(r, 0, -r), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
+            });
+            FieldSolid(new Rect(at.x - 0.35f, at.z - 0.35f, 0.7f, 0.7f)); Top(at.x - 0.3f, at.z - 0.3f, at.x + 0.3f, at.z + 0.3f, 0, 16);
+        }
+
+        void FieldInternational(Kit k, Transform root)
+        {
+            const string navy = "#12315E", blue = "#2D6CDF"; var y = FieldYard(root); float door = Town.FieldDoor.z;
+            y.Terminal(1586, door, 1692, door + 40, 1640, "EASTGATE INTERNATIONAL", navy, blue);
+            y.Pier(1584, door + 40, 1606, 1006, navy, blue); y.Ramp(1606, door + 40, 1684, 1012, 1);
+            Jet.Livery[] paints = { EastgateAir, Jet.MapleAir, Jet.Nordvind, EastgateAir, Jet.Skyline, Jet.AureliaAir, EastgateAir };
+            for (int i = 0; i < 7; i++)
+            {
+                float z = 740 + i * 40; bool here = i != 3;     // gate 4 waits for the next arrival
+                y.Bridge(1606, z, GateNose, "" + (i + 1), navy, here); y.StandPaint(k, GateNose, z, 1682, "" + (i + 1)); if (i % 2 == 1) y.Mast(V3(1609.4f, 0, z + 20), 90);
+                if (!here) continue; y.Plane("At gate " + (i + 1), V3(GateNose + 19.6f, 0, z), 270, AirSpec.Medium, paints[i]); y.Turnround(GateNose, z, 11 + i * 7, i % 3 == 1 ? "#C8372D" : blue, true, i % 2 == 0, i % 3 != 2);
+            }
+            FieldDish(y.Tower(V3(1600, 0, 1046), 30, 5.4f, navy, "TOWER"));
+            // Cargo and its freighter, your plane by the small hangar.
+            y.Ramp(1606, 1018, 1684, 1230, 2); y.Cargo(1586, 1074, 1650, 1150, navy, "#E8742A"); y.Mast(V3(1653, 0, 1070), 90); y.Mast(V3(1653, 0, 1156), 90);
+            y.Plane("Freighter", V3(1650, 0, 1192), 90, AirSpec.Medium, new Jet.Livery { Name = "EASTGATE CARGO", Body = "#F4F5F7", Tail = "#E8742A", Stripe = "#12315E", Engine = "#E8742A" });
+            fieldPark = V3(1664, 0, 1040); fieldParkYaw = 90; FieldHangar(k, root, 1612, 1018, 1646, 1066, false, "GA HANGAR", navy);
+            y.FireStation(1590, 1230, 1622, 1258);
+            // The North Field: past the tunnel along the taxiway, then hangars, stands, fuel and the run-up pad.
+            k.Ground(Look.Asphalt(), Rect.MinMaxRect(1654, 1258, 1684, 1404), 0.0125f); for (float z = 1262; z < 1400; z += 9) k.Box(FM("#F2F2EC", 0.3f), V3(1662, 0.02f, z + 1.5f), V3(0.14f, 0.012f, 3));
+            y.Works(1584, 1350, 1628, 1400, navy); y.Ramp(1632, 1404, 1684, 1546, 3); y.Ramp(1590, 1546, 1684, 1772, 4); y.Ramp(1617, 1772, 1684, 1828, 5); y.Ramp(1640, 1828, 1684, 1892, 6);
+            y.Hangar(1582, 1416, 1632, 1472, "HANGAR 1", navy, true); y.Plane("In the hangar", V3(1609.6f, 0, 1444), 270, AirSpec.Medium, EastgateAir);
+            y.Hangar(1582, 1484, 1632, 1540, "HANGAR 2", blue, false); FieldTwin(root, V3(1612, 0, 1500), 90, false); y.Solid(1604, 1496, 1618, 1504); FieldSkylark(root, V3(1614, 0, 1526), 90, "#F2E6C8", "#B3261E", false); y.Solid(1609, 1523.5f, 1618, 1528.5f);
+            for (int i = 0; i < 4; i++) { float z = NorthStands[i]; y.StandPaint(k, NorthNose, z, 1682, "N" + (i + 1)); y.Mast(V3(1594, 0, z + 22.5f), 90); }
+            y.Plane("On stand 1", V3(NorthNose + 19.6f, 0, NorthStands[0]), 270, AirSpec.Medium, EastgateAir); y.Turnround(NorthNose, NorthStands[0], 4, blue, false);
+            y.Plane("On stand 3", V3(NorthNose + 19.6f, 0, NorthStands[2]), 270, AirSpec.Medium, Jet.MapleAir); y.Turnround(NorthNose, NorthStands[2], 9, "#C8372D", false, false);
+            {
+                // Gear that waits its turn, in a row at the ramp's north end.
+                var g = new Kit { Chart = true }; const float z = 1757; void Put(float x, float half, float back, float front, Action<Vector3> put) { var at = V3(x, 0, z); put(at); y.Solid(x - half, z + back, x + half, z + front); }
+                Put(1600, 1.35f, -3.2f, 3.2f, at => RampGear.Pushback(g, at, 0, false)); Put(1605, 1.0f, -3.5f, 2.6f, at => RampGear.Stairs(g, at, 0, 2.6f, blue)); Put(1610, 1.0f, -4.2f, 3.9f, at => RampGear.BeltLoader(g, at, 0, 1.4f)); Put(1615, 1.0f, -4.2f, 3.9f, at => RampGear.BeltLoader(g, at, 0, 1.4f)); Put(1620, 0.85f, -6.6f, 1.8f, at => RampGear.Dollies(g, at, 0, 3, blue)); Put(1624, 0.8f, -1.4f, 2.5f, at => RampGear.Power(g, at, 0)); Put(1628, 0.8f, -1.4f, 2.5f, at => RampGear.Power(g, at, 0)); g.Build(root, "Gear in a row", true, true);
+            }
+            y.FuelFarm(1584, 1780, 1616, 1820); y.RunUp(1641, 1842, 1682, 1890);
+            // The far side of the runway, and the lit signs that tell pilots where they are.
+            k.Ground(Look.Asphalt(), Rect.MinMaxRect(1752, 664, 1774, 682), 0.0105f); FieldDish(y.RunwaySide(Town.FieldRunX, RunHalf(3), 664, 2164, 964, 1864, PocketPet.Town.FieldX1));
+            var b = new Kit(); int n = 0; foreach (float z in FieldLinks) { n++; Town.AirBoard(b, root, V3(1703, 0, z - 10.4f), 270, "A" + n, "#15171A"); if (n == 1 || n == FieldLinks.Length) Town.AirBoard(b, root, V3(1703, 0, z + 10.4f), 270, "36-18", "#B3261E"); } b.Build(root, "Airfield signs", false, true);
+            for (int i = 0; i < 26; i++) k.Box(FM("#F2F2EC"), V3(1600 + i * 3, 0.02f, 660), V3(0.14f, 0.012f, 5));
+
+            // Who works here, and what drives round.
+            foreach (int i in new[] { 0, 1, 2, 4, 5, 6 }) RampCrew(GateNose, 740 + i * 40, i, false); RampCrew(NorthNose, NorthStands[0], 7, true); RampCrew(NorthNose, NorthStands[2], 8, true);
+            Post(V3(GateNose - 2.8f, 0, 860), 90, null); Post(V3(NorthNose - 3, 0, NorthStands[1]), 90, null);
+            Post(V3(1599.2f, 0, 1438.4f), 0, PocketPet.Gesture.Kind.Repair); Post(V3(1585.2f, 0, 1458), 270, PocketPet.Gesture.Kind.Repair); Post(V3(1602, 0, 1450.5f), 180, PocketPet.Gesture.Kind.Clipboard); Post(V3(1620, 0, 1512), 200, PocketPet.Gesture.Kind.Talk); Post(V3(1619.4f, 0, 1510.4f), 20, PocketPet.Gesture.Kind.Arms);
+            Post(V3(1626, 0, 1238), 90, PocketPet.Gesture.Kind.Clipboard); Post(V3(1656, 0, 1104), 90, PocketPet.Gesture.Kind.Point);
+            Walk(V3(1609, 0, 1013), V3(1609, 0, 975), 1); Walk(V3(1636, 0, 1412), V3(1636, 0, 1542), 2); Walk(V3(1652.6f, 0, 1080), V3(1652.6f, 0, 1146), 0);
+            Drive(716, 1006, 0, 6.5f, g => RampGear.BagTrain(g, Vector3.zero, 0, 2, 3)); Drive(716, 1006, 0.36f, 8, g => RampGear.FollowMe(g, Vector3.zero, 0, null)); Drive(716, 1006, 0.7f, 6, g => RampGear.BagTrain(g, Vector3.zero, 0, 2, 8, "#2D6CDF"));
+            Drive(1264, 1822, 0.1f, 8, g => RampGear.Fuel(g, Vector3.zero, 0)); Drive(1264, 1822, 0.45f, 6.5f, g => RampGear.BagTrain(g, Vector3.zero, 0, 2, 5)); Drive(1264, 1822, 0.8f, 9, g => RampGear.FollowMe(g, Vector3.zero, 0, null));
+        }
+
+        /// Where the taxiway meets the big runway.
+        static readonly float[] FieldLinks = { 690, 900, 1110, 1330, 1556, 1790, 1980, 2140 };
+
+        // ---------- What moves ----------
+
+        class Worker { public Vector3 At, To; public float Yaw, Rest, Wait; public PocketPet.Gesture.Kind? Does; public bool Walks, Out; public Avatar Who; public Transform WandL, WandR; public int Look; }
+        class RampRig { public Transform T; public float Z0, Z1, D, Speed, Now; }
+        readonly List<Worker> fieldCrew = new List<Worker>(); readonly List<RampRig> fieldRigs = new List<RampRig>(); readonly List<Transform> fieldDishes = new List<Transform>(); float fieldCrewDue; int fieldCrewUp;
+        const int MostCrew = 7; const float CrewNear = 62, CrewFar = 80;
+
+        void FieldDish(Transform dish) => fieldDishes.Add(dish);
+        /// Somebody at work; no gesture means a marshaller with lit wands.
+        void Post(Vector3 at, float yaw, PocketPet.Gesture.Kind? does) => fieldCrew.Add(new Worker { At = at, Yaw = yaw, Does = does, Look = fieldCrew.Count });
+        void Walk(Vector3 a, Vector3 b, int look) => fieldCrew.Add(new Worker { At = a, To = b, Walks = true, Look = look });
+
+        void RampCrew(float nose, float z, int i, bool stairs)
+        {
+            Post(V3(nose + 11.6f, 0, z + 8.6f), 270, PocketPet.Gesture.Kind.Lift); if (i % 2 == 0) Post(V3(nose + 14.6f, 0, z - 9.4f), 90, PocketPet.Gesture.Kind.Clipboard); else Post(V3(nose + 13.2f, 0, z + 5.6f), 180, PocketPet.Gesture.Kind.Point); if (stairs) Post(V3(nose + 1.0f, 0, z - 3.2f), 60, PocketPet.Gesture.Kind.Talk);
+        }
+
+        /// A vehicle that keeps going round between two ends of the ramp, up one lane and down the other.
+        void Drive(float z0, float z1, float at, float speed, Action<Kit> draw)
+        {
+            var k = new Kit { Chart = true }; draw(k); var t = k.Build(fieldRoot.transform, "Ramp vehicle", true, true).transform; var r = new RampRig { T = t, Z0 = z0, Z1 = z1, Speed = speed }; r.D = Loop(r) * at; fieldRigs.Add(r); Place(r);
+        }
+        const float LaneW = 1656.5f, LaneE = 1665.5f, LaneR = (LaneE - LaneW) / 2;
+        static float Loop(RampRig r) => (r.Z1 - r.Z0 - LaneR * 2) * 2 + Mathf.PI * LaneR * 2;
+        static (Vector3 at, float yaw) OnLoop(RampRig r, float d)
+        {
+            float run = r.Z1 - r.Z0 - LaneR * 2, arc = Mathf.PI * LaneR; d = Mathf.Repeat(d, run * 2 + arc * 2); float mid = (LaneW + LaneE) / 2;
+            if (d < run) return (V3(LaneE, 0, r.Z0 + LaneR + d), 0); d -= run;
+            if (d < arc) { float a = d / LaneR; return (V3(mid + Mathf.Cos(a) * LaneR, 0, r.Z1 - LaneR + Mathf.Sin(a) * LaneR), -a * Mathf.Rad2Deg); } d -= arc;
+            if (d < run) return (V3(LaneW, 0, r.Z1 - LaneR - d), 180); d -= run;
+            { float a = d / LaneR; return (V3(mid - Mathf.Cos(a) * LaneR, 0, r.Z0 + LaneR - Mathf.Sin(a) * LaneR), 180 - a * Mathf.Rad2Deg); }
+        }
+        static void Place(RampRig r) { var (at, yaw) = OnLoop(r, r.D); r.T.localPosition = at; r.T.localRotation = Quaternion.Euler(0, yaw, 0); }
+
+        /// The jet that was coming and going is gone, and so are its shapes.
+        void DropMover()
+        {
+            if (fieldMover == null) return; foreach (var f in fieldMover.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null && f.sharedMesh.name == Kit.KitMesh) Destroy(f.sharedMesh); Destroy(fieldMover); fieldMover = null;
+        }
+
+        void ClearFieldLife() { foreach (var w in fieldCrew) if (w.Who != null) Destroy(w.Who.gameObject); fieldCrew.Clear(); fieldRigs.Clear(); fieldDishes.Clear(); fieldCrewUp = 0; }
+
+        void FieldLifeTick()
+        {
+            if (fieldDishes.Count == 0 || fieldRoot == null || Abroad.Here != null) return;
+            var eye = Rig.Cam.transform.position; float dt = Mathf.Min(Time.deltaTime, 0.1f); bool near = eye.x > 1200 && eye.x < 2200 && eye.z > 250 && eye.z < 2600 && eye.y < 400;
+            if (near) foreach (var d in fieldDishes) if (d != null) d.Rotate(0, 72 * dt, 0, Space.Self);
+            // You, your car, a taxiing jet, or another vehicle in front: they stop and wait.
+            var me = InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
+            if (near) foreach (var r in fieldRigs)
+            {
+                if (r.T == null || (r.T.localPosition - eye).sqrMagnitude > 380 * 380) continue; bool wait = false; float reach = 7 + r.Now * 0.8f;
+                for (float a = 3; a < reach + 4 && !wait; a += 3) { var p = OnLoop(r, r.D + a).at; if ((new Vector2(p.x - me.x, p.z - me.z)).sqrMagnitude < (InCar ? 14 : 4)) wait = true; foreach (var o in fieldRigs) if (o != r && o.T != null && (o.T.localPosition - p).sqrMagnitude < 90) wait = true; if (fieldMover != null && fieldMover.transform.position.y < 3) { var q = fieldMover.transform.InverseTransformPoint(p); if (Mathf.Abs(q.x) < 19 && q.z > -23 && q.z < 34) wait = true; } }
+                r.Now = Mathf.MoveTowards(r.Now, wait ? 0 : r.Speed, dt * (wait ? 7 : 2)); if (r.Now > 0) { r.D += r.Now * dt; Place(r); }
+            }
+            if (Time.time >= fieldCrewDue)
+            {
+                fieldCrewDue = Time.time + 0.4f; Worker best = null; float most = CrewNear * CrewNear;
+                foreach (var w in fieldCrew)
+                {
+                    float d = ((w.Who != null ? w.Who.transform.position : w.At) - eye).sqrMagnitude; if (w.Who != null) { if (d > CrewFar * CrewFar) { Destroy(w.Who.gameObject); w.Who = null; fieldCrewUp--; } } else if (near && d < most) { most = d; best = w; }
+                }
+                if (best != null && fieldCrewUp < MostCrew) { Hire(best); fieldCrewUp++; }
+            }
+            if (fieldCrewUp > 0) foreach (var w in fieldCrew)
+            {
+                if (w.Who == null) continue; if (w.WandL != null) { float s = Mathf.Sin(Time.time * 2.6f + w.Look) * 34; w.WandL.localRotation = Quaternion.Euler(0, 0, 40 + s); w.WandR.localRotation = Quaternion.Euler(0, 0, -40 - s); }
+                if (!w.Walks) continue; var t = w.Who.transform; var goal = w.Out ? w.At : w.To; var go = goal - t.position; go.y = 0;
+                if (w.Wait > 0) { w.Wait -= dt; if (w.Wait <= 0) w.Who.Play("walk", false, true); } else if (go.magnitude < 0.4f) { w.Out = !w.Out; w.Wait = UnityEngine.Random.Range(1.5f, 7f); w.Who.Play("idle", false, true); } else { t.position += go.normalized * 1.35f * dt; t.rotation = Quaternion.RotateTowards(t.rotation, Quaternion.LookRotation(go), 240 * dt); }
+            }
+        }
+
+        void Hire(Worker w)
+        {
+            var a = w.Who = Avatar.Spawn(fieldRoot.transform, w.Look % 3 == 1 ? "Worker_Female" : "Worker_Male", 1 + w.Look % 5, w.Look % 6, 107, 1 + w.Look % 3, "Ramp crew"); a.transform.SetPositionAndRotation(w.At, Quaternion.Euler(0, w.Walks ? Quaternion.LookRotation(w.To - w.At).eulerAngles.y : w.Yaw, 0));
+            if (w.Walks) { w.Out = false; w.Wait = 0; a.Play("walk", false, true); return; }
+            a.Play("idle", false, true); if (w.Does is PocketPet.Gesture.Kind kind) { HandsOf(a).Set(kind); return; }
+            var glow = FG("#FF7A2A"); Transform Wand(float x) { var t = new GameObject("Wand").transform; t.SetParent(a.transform, false); t.localPosition = V3(x, 1.35f, 0.18f); var k = new Kit(); k.Box(glow, V3(0, 0.3f, 0), V3(0.06f, 0.55f, 0.06f), 0, 0.5f); k.Build(t, "Wand", false); return t; } w.WandL = Wand(-0.34f); w.WandR = Wand(0.34f);
+        }
+    }
+}

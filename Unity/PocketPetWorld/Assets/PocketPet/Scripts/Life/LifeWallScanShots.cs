@@ -103,8 +103,10 @@ namespace PocketPet
                 var rails = scan.Rails(); Note((rails.Count == 0 ? "PASS  " : "FAIL  ") + name + ", rails and center barriers: " + rails.Count + " stretches you can't see"); foreach (var r in rails) Note("  " + r); bad += rails.Count;
             }
 
-            if (OnlyShots == "wallscan")
+            if (OnlyShots == "wallscan" || OnlyShots == "wallscanfield")
             {
+                // "wallscanfield": the same, with Eastgate built all the way up to an international airport.
+                if (OnlyShots == "wallscanfield") { You.Place(Town.FieldStand, 0); BuyBiz("eastgate"); Hud.CloseModal(); Save.fieldTier = 3; ApplyField(); fieldNextTraffic = float.MaxValue; yield return null; }
                 var scan = new Town.WallScan(Town, Town.World, null); scan.Decks(); scan.Beat = Beat; Note("reading the shapes"); Note("fences at the edges: " + Town.LimitMetres.ToString("0") + " m, walls cut to their outline: " + Town.Fitted);
                 // The two showrooms put their stock out when you walk up.
                 foreach (var (hall, show) in new[] { (Town.LegendsHall, Town.LegendsRoot), (Town.IronHall, Town.IronRoot) })

@@ -116,7 +116,7 @@ namespace PocketPet
         static bool LongLink(float x, float reach) { foreach (float l in LongLinks) if (Mathf.Abs(l - x) < reach) return true; return false; }
 
         /// A low lit airfield sign on two legs.
-        void AirBoard(Kit k, Transform on, Vector3 at, float yaw, string text, string hex, float tall = 1.0f)
+        internal void AirBoard(Kit k, Transform on, Vector3 at, float yaw, string text, string hex, float tall = 1.0f)
         {
             float w = Mathf.Max(tall, text.Length * tall * 0.62f + 0.3f); var q = Quaternion.Euler(0, yaw, 0);
             foreach (int s in new[] { -1, 1 }) k.Block(DarkSteel, at + q * V(s * w * 0.35f, 0, 0), V(0.08f, 0.35f, 0.08f), yaw);

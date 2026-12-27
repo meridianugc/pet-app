@@ -64,7 +64,7 @@ namespace PocketPet
             if (InCar) ExitCar();
             fieldFlying = true;
             if (fieldTraffic != null) { StopCoroutine(fieldTraffic); fieldTraffic = null; }
-            if (fieldMover != null) Destroy(fieldMover);
+            DropMover();
             You.ResetAll(); You.gameObject.SetActive(false);
             if (fieldPlaneThing != null) fieldPlaneThing.gameObject.SetActive(false);
             PlaneSolid(false); fieldPlane.SetParent(transform, true);
