@@ -44,7 +44,7 @@ namespace PocketPet
                 foreach (var y in new[] { 3.85f, 4.35f }) k.Tube(steel, P(0.1f, y, 36.55f), P(22, y, 36.55f), 0.022f, 8); for (float x = 0.3f; x <= 22; x += 1.45f) k.Tube(steel, P(x, 3.37f, 36.55f), P(x, 4.37f, 36.55f), 0.018f, 8);
                 for (int i = 0; i < 17; i++) { float y = 3.37f * (i + 1) / 17, z = 30.6f + i * 0.35f; k.Box(gray, P(23, y - 0.02f, z), V(1.7f, 0.04f, 0.36f), 0, 0.5f, true, true); k.Box(gray, P(23, y - 0.1f, z + 0.17f), V(1.7f, 0.18f, 0.02f), 0, 0.5f, true, true); }
                 foreach (var x in new[] { 22.1f, 23.86f }) { k.Tube(gray, P(x, 0.1f, 30.4f), P(x, 3.35f, 36.3f), 0.07f, 8); k.Tube(steel, P(x, 1.05f, 30.4f), P(x, 4.35f, 36.4f), 0.02f, 8); for (int i = 0; i < 6; i++) k.Tube(steel, P(x, 0.15f + i * 0.56f, 30.5f + i * 1.0f), P(x, 1.1f + i * 0.56f, 30.5f + i * 1.0f), 0.014f, 6); }
-                Bars(k, P(22.1f, 0, 30.35f), P(23.9f, 0, 30.35f), 0.04f, 1.9f, steel); BlockRect(22, 30, 24, 37);
+                Bars(k, P(22.1f, 0, 30.35f), P(23.9f, 0, 30.35f), 0.04f, 1.9f, steel); BlockRect(22, 30, 24, 37); Bars(k, P(22.1f, 0, 34.2f), P(22.1f, 0, 36.9f), 0.04f, 2.3f, steel); Bars(k, P(22.1f, 0, 36.9f), P(23.9f, 0, 36.9f), 0.04f, 2.3f, steel);
                 var made = k.BuildSteps(root, "Tiers", true, true); while (made.MoveNext()) yield return null;
             }
             for (int i = 0; i < 8; i++) Town.Sign(P(i * 3 + 1.5f, 2.72f, 37.94f), 180, "A" + (i + 1), "#E4E4DC", 0.4f, 0.22f, root); yield return null;

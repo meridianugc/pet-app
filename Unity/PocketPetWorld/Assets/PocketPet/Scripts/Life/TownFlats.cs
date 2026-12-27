@@ -118,7 +118,7 @@ namespace PocketPet
 
         static Material wireMesh;
         /// Diamonds of wire with nothing between them, eight to a tile.
-        static Material WireMesh
+        internal static Material WireMesh
         {
             get
             {

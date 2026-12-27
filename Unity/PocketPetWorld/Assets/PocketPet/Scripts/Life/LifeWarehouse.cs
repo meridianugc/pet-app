@@ -221,7 +221,7 @@ namespace PocketPet
             }
             foreach (var w in wareCars) if (!keep.Contains(w) && w.car != null) Destroy(w.car.gameObject);
             wareCars.Clear(); wareCars.AddRange(keep);
-            for (int s = 0; s < warehouse.WareSpots.Count; s++) { bool full = fleetSpot.ContainsValue(s); var spot = warehouse.WareSpots[s]; spot.Mark.SetActive(!full && SpotOpen(s)); }
+            for (int s = 0; s < warehouse.WareSpots.Count; s++) { bool full = fleetSpot.ContainsValue(s); var spot = warehouse.WareSpots[s]; spot.Mark.SetActive(!full && SpotOpen(s)); warehouse.WareStands(s, full); }
         }
 
         void StandCar(int i, int spotAt)

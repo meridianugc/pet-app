@@ -31,12 +31,12 @@ namespace PocketPet
             public int Shapes, Closed, Broken; public long Triangles; public Action<string> Beat;
             public readonly StringBuilder Log = new StringBuilder();
 
-            public WallScan(Town t, Rect area, Abroad.Land land, bool room = false)
+            public WallScan(Town t, Rect area, Abroad.Land land, bool room = false, float floor = 0)
             {
                 town = t; Area = area; Land = land; W = Mathf.CeilToInt(area.width / C); H = Mathf.CeilToInt(area.height / C);
                 See = new byte[W * H]; Close = new byte[W * H]; Foot = new byte[W * H]; Drive = new byte[W * H]; landTop = new sbyte[W * H]; wetTop = new sbyte[W * H]; for (int i = 0; i < landTop.Length; i++) landTop[i] = wetTop[i] = sbyte.MinValue;
                 gw = Mathf.CeilToInt(area.width / GC) + 2; gh = Mathf.CeilToInt(area.height / GC) + 2; ground = new float[gw * gh];
-                for (int z = 0; z < gh; z++) for (int x = 0; x < gw; x++) { float wx = area.xMin + x * GC, wz = area.yMin + z * GC; ground[z * gw + x] = room ? 0 : land != null ? Abroad.H(wx, wz) : Manor.In(wx, wz) ? Manor.H(wx, wz) : RoughGround(wx, wz); }
+                for (int z = 0; z < gh; z++) for (int x = 0; x < gw; x++) { float wx = area.xMin + x * GC, wz = area.yMin + z * GC; ground[z * gw + x] = room ? floor : land != null ? Abroad.H(wx, wz) : Manor.In(wx, wz) ? Manor.H(wx, wz) : RoughGround(wx, wz); }
             }
 
             public Vector2 At(int i) => new Vector2(Area.xMin + (i % W + 0.5f) * C, Area.yMin + (i / W + 0.5f) * C);

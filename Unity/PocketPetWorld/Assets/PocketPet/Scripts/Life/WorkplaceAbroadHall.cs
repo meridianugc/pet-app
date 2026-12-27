@@ -213,7 +213,7 @@ namespace PocketPet
             }
             var dg = Group("Check-in desks", V(45, 0, 10)); foreach (var (mid, l) in new[] { (26f, 10.4f), (48.1f, 16.2f) }) { var part = new GameObject("Desks"); part.transform.SetParent(dg.transform, false); part.transform.localPosition = V(mid - 45, 0.6f, 0); part.AddComponent<BoxCollider>().size = V(l, 1.2f, 1.0f); }
             var near = dg.AddComponent<BoxCollider>(); near.center = V(-4, 0.6f, 0); near.size = V(1, 1.2f, 1); CheckIn = MakeThing(dg, "checkin", "Check-in desks", V(41.4f, 0, 8.6f), 0);
-            BlockRect(19, 9, 32, 14); BlockRect(39, 9, 58, 14);
+            BlockRect(20, 9, 32, 14); BlockRect(19, 11, 20, 14); BlockRect(40, 9, 58, 14); BlockRect(39, 11, 40, 14);
             // Flight boards, on rods from the ceiling: departures over the way through, arrivals by the seats.
             foreach (var (x, z, title) in new[] { (35.7f, 11.6f, Air.Departures), (50.5f, 5.2f, Air.Arrivals) }) { Board(P(x, 4.0f, z), 180, title, 6.8f, 2.1f); foreach (int e in new[] { -1, 1 }) k.Tube(ab.Steel, P(x + e * 2.6f, 5.1f, z + 0.08f), P(x + e * 2.6f, 5.6f, z + 0.08f), 0.03f, 6); }
             // The information desk: a round counter with a lit ring and a tall "i".
@@ -312,6 +312,11 @@ namespace PocketPet
                 Queue(k, lx - 1.4f, z - 5.2f, 2, 2.8f, 3, ab.Accent);
                 Stander("tsa" + i, i % 2 == 0 ? "Worker_Female" : "Casual2_Male", i * 7 + 3, V(lx + 1.5f, 0, z + 1.4f), 200, i == 1 ? Gesture.Kind.Clipboard : Gesture.Kind.None);
                 for (int c = -2; c <= 2; c++) Grid.Block(new Vector2Int((int)(O.x + lx) + c, (int)(O.z + z)));
+            }
+            // Glass between the lanes: the scanners are the way through.
+            foreach (var (x0, x1) in new[] { (26.95f, 31.35f), (34.95f, 39.35f), (42.95f, 44.85f) })
+            {
+                float l = x1 - x0; k.Box(ab.Glass, P((x0 + x1) / 2, 0.72f, z), V(l, 1.1f, 0.03f)); k.Box(ab.Steel, P((x0 + x1) / 2, 1.3f, z), V(l, 0.06f, 0.08f), 0, 0.5f, true, true); k.Box(ab.Steel, P((x0 + x1) / 2, 0.09f, z), V(l, 0.18f, 0.1f)); int n = Mathf.Max(1, Mathf.RoundToInt(l / 1.5f)); for (int i = 0; i <= n; i++) k.Box(ab.Steel, P(Mathf.Lerp(x0, x1, i / (float)n), 0.66f, z), V(0.07f, 1.32f, 0.1f), 0, 0.5f, true, true);
             }
             Motion.Trays(this);
             var sg = Group("Security", V(34, 0, z)); var sb = sg.AddComponent<BoxCollider>(); sb.center = V(0, 1.1f, 0); sb.size = V(20, 2.2f, 1.2f); Security = MakeThing(sg, "security", Air.Security, V(34, 0, z - 2.2f), 0);

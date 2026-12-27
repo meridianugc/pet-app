@@ -45,6 +45,12 @@ namespace PocketPet
             (4923, 2738), (4926, 2734), (4926, 2735), (4926, 2738),
             // Business cinema
             (5055, 2738), (5055, 2739),
+            // The prison yard: beside the bar of the bench press
+            (797, 2792),
+            // Spark Lab: the paper on the floor of the two photo sets
+            (4901, 2736), (4901, 2738), (4914, 2740), (4915, 2740), (4916, 2740),
+            // The small Deep Line station: where the train's doors stop
+            (7661, 2737), (7662, 2737),
         };
 
         public static IEnumerable<Vector2Int> In(RectInt r) { foreach (var (x, z) in List) if (x >= r.xMin && x < r.xMax && z >= r.yMin && z < r.yMax) yield return new Vector2Int(x, z); }

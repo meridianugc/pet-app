@@ -64,6 +64,7 @@ namespace PocketPet
             // The walls of the map: rocky ridges and dunes. Nothing gets past them.
             for (int x = 0; x < W; x++) { Grid.Block(Cell(x, 0)); Grid.Block(Cell(x, (int)D - 1)); }
             for (int z = 0; z < D; z++) { Grid.Block(Cell(0, z)); Grid.Block(Cell((int)W - 1, z)); }
+            RimFence(0.9f, 0.9f, W - 0.9f, D - 0.9f, true);
             Ridges();
 
             Fob();
@@ -79,8 +80,7 @@ namespace PocketPet
 
         void Solid(float x0, float z0, float x1, float z1)
         {
-            for (int x = Mathf.FloorToInt(x0); x < Mathf.CeilToInt(x1); x++)
-                for (int z = Mathf.FloorToInt(z0); z < Mathf.CeilToInt(z1); z++) Grid.Block(Cell(x, z));
+            BlockRect(x0, z0, x1, z1);
         }
 
         // ---------- The ring of ridges and dunes ----------
@@ -121,7 +121,7 @@ namespace PocketPet
                 var boulder = Catalog.Spawn(root, new[] { rocks[i % 3] }, O + spots[i], i * 47, V(s * 1.6f, s, s * 1.4f), true, "Boulder");
                 // The kit's rocks are mossy green: sun-bleached sandstone here, grey granite in the snow.
                 if (boulder != null && Theme != 2) ArmyKit.Tint(boulder, Theme == 1 ? "#8E9095" : "#B39468", 0.75f);
-                Solid(spots[i].x - s * 0.6f, spots[i].z - s * 0.5f, spots[i].x + s * 0.6f, spots[i].z + s * 0.5f);
+                Solid(spots[i].x - s * 0.5f, spots[i].z - s * 0.4f, spots[i].x + s * 0.5f, spots[i].z + s * 0.4f);
             }
             for (int i = 0; i < 26; i++)
             {
@@ -149,13 +149,13 @@ namespace PocketPet
             // HESCO barrier walls round x 40..80, z 3..22, the gate in the north wall at x 58..62.
             for (float x = 40; x < 80; x += 1.1f)
             {
+                Hesco(V(x + 0.55f, 0, 3.0f));
                 if (x > 57.4f && x < 62.2f) continue;
                 Hesco(V(x + 0.55f, 0, 22.2f));
-                Hesco(V(x + 0.55f, 0, 3.0f));
             }
             for (float z = 3; z < 22.5f; z += 1.1f) { Hesco(V(40.0f, 0, z + 0.55f)); Hesco(V(80.2f, 0, z + 0.55f)); }
-            Solid(39.4f, 2.4f, 80.8f, 3.6f); Solid(39.4f, 2.4f, 40.6f, 22.8f); Solid(79.6f, 2.4f, 80.8f, 22.8f);
-            Solid(39.4f, 21.6f, 57.4f, 22.8f); Solid(62.6f, 21.6f, 80.8f, 22.8f);
+            Solid(40, 2.4f, 80.8f, 3.6f); Solid(39.4f, 3, 40.6f, 22.8f); Solid(79.6f, 2.4f, 80.8f, 22.8f);
+            Solid(39.4f, 21.6f, 57.4f, 22.8f); Solid(62.6f, 21.8f, 80.8f, 22.8f);
             FobGate = P(60, 0, 23.5f);
             // The gate: a pole barrier and a sandbag guard post.
             Shapes.Box(root, P(57.2f, 1.6f, 22.2f), V(0.3f, 3.2f, 0.3f), steelM, "Gate post");
@@ -216,7 +216,7 @@ namespace PocketPet
             for (int i = 0; i < 6; i++) Crate(V(44 + (i % 3) * 1.25f, 0, 6 + (i / 3) * 0.9f), i % 2 == 0, i);
             Solid(43.2f, 5.4f, 47.6f, 7.4f);
             for (int i = 0; i < 4; i++) Shapes.Cylinder(root, P(44.5f + i * 0.7f, 0.5f, 16.2f), V(0.55f, 0.5f, 0.55f), Shapes.Mat(Shapes.Hex(i % 2 == 0 ? "#3E4A2E" : "#5B6A3E"), 0.4f), "Water drum");
-            Solid(44, 15.8f, 47.6f, 16.6f);
+            Solid(44, 15.8f, 47, 16.6f);
             // Two trucks in desert tan.
             TruckSpot = P(66, 0, 21);
             ArmyTruck(V(52.5f, 0, 18.6f), 90);
@@ -254,7 +254,7 @@ namespace PocketPet
                     var b = Shapes.RoundedBox(g.transform, V((i - (n - 1) / 2f) * 0.62f + (row % 2) * 0.3f, 0.14f + row * 0.26f, 0), V(0.6f, 0.26f, 0.38f), sackM, "Sandbag", false, 0.1f);
                     b.transform.localRotation = Quaternion.Euler(0, (i * 7 + row * 3) % 9 - 4, 0);
                 }
-            var c = O + at; float half = n * 0.31f + 0.2f;
+            var c = O + at; float half = n * 0.31f - 0.05f;
             var dir = Quaternion.Euler(0, yaw, 0) * Vector3.right;
             for (float s = -half; s <= half; s += 0.5f) Grid.Block(HouseGrid.ToCell(c + dir * s));
         }
@@ -605,7 +605,7 @@ namespace PocketPet
             for (int i = 1; i < 4; i++) { Shapes.Box(g, V(0, i * 2, 1.4f), V(2.9f, 0.06f, 0.06f), steelM, "Brace"); Shapes.Box(g, V(0, i * 2, -1.4f), V(2.9f, 0.06f, 0.06f), steelM, "Brace"); }
             Shapes.Cylinder(g, V(0, 9.4f, 0), V(3.6f, 1.4f, 3.6f), Shapes.Mat(Shapes.Hex("#8C9AA0"), 0.5f), "Tank");
             Shapes.Cylinder(g, V(0, 10.9f, 0), V(3.8f, 0.12f, 3.8f), steelM, "Lid");
-            Solid(at.x - 1.7f, at.z - 1.7f, at.x + 1.7f, at.z + 1.7f);
+            foreach (var dx in new[] { -1.4f, 1.4f }) foreach (var dz in new[] { -1.4f, 1.4f }) Grid.Block(HouseGrid.ToCell(O + at + V(dx, 0, dz)));      // you can walk under the tank
         }
 
         void Palm(Vector3 at)

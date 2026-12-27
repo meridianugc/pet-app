@@ -46,7 +46,17 @@ namespace PocketPet
             foreach (var (x, z, s) in new[] { (9f, 10.2f, 2.6f), (3.6f, 10.2f, 1.7f), (14.6f, 10.2f, 1.7f), (22f, 10f, 1.6f) }) { var g = Put(new[] { "chandelier" }, V(x, H - s * 0.95f - 0.35f, z), 0, V(s, s * 0.95f + 0.35f, s), false); if (g != null) { Chandeliers.Add(g); Skin.Tall.Add(g); } yield return null; }
 
             // ---- Music, drinks, somewhere to put your glass.
-            k = new Kit { Chart = true }; k.Box(walnut, P(9, 0.11f, 18.1f), V(7.2f, 0.22f, 2.8f)); k.Box(gold, P(9, 0.21f, 16.69f), V(7.2f, 0.03f, 0.03f)); k.Build(root, "Bandstand", true, true); BlockRect(5, 16, 13, 20); Put(new[] { "grandPiano" }, V(7.6f, 0.22f, 18.3f), 90, V(1.6f, 1.1f, 2.1f), false); yield return null; Cello(P(11.2f, 0.22f, 17.35f)); yield return null;
+            k = new Kit { Chart = true }; k.Box(walnut, P(9, 0.11f, 18.1f), V(7.2f, 0.22f, 2.8f)); k.Box(gold, P(9, 0.21f, 16.69f), V(7.2f, 0.03f, 0.03f)); // A red rope round it on brass posts.
+            foreach (var (a, b) in new[] { (V(5.55f, 0, 19.3f), V(5.55f, 0, 16.85f)), (V(5.55f, 0, 16.85f), V(12.45f, 0, 16.85f)), (V(12.45f, 0, 16.85f), V(12.45f, 0, 19.3f)) })
+            {
+                int n = Mathf.RoundToInt((b - a).magnitude / 1.2f);
+                for (int i = 0; i <= n; i++)
+                {
+                    var p = O + Vector3.Lerp(a, b, i / (float)n) + V(0, 0.22f, 0); k.Cyl(gold, p, 0.12f, 0.03f, 16); k.Cyl(gold, p, 0.022f, 0.86f, 10); k.Dome(gold, p + V(0, 0.86f, 0), 0.04f, 0.05f, 10, 4); if (i == n) break;
+                    var q = O + Vector3.Lerp(a, b, (i + 1f) / n) + V(0, 0.22f, 0); Vector3 R(float t) => Vector3.Lerp(p, q, t) + V(0, 0.8f - Mathf.Sin(t * Mathf.PI) * 0.17f, 0); for (int j = 0; j < 6; j++) k.Tube(red, R(j / 6f), R((j + 1) / 6f), 0.022f, 8, false);
+                }
+            }
+            k.Build(root, "Bandstand", true, true); BlockRect(5, 16, 13, 20); Put(new[] { "grandPiano" }, V(7.6f, 0.22f, 18.3f), 90, V(1.6f, 1.1f, 2.1f), false); yield return null; Cello(P(11.2f, 0.22f, 17.35f)); yield return null;
             Put(new[] { "longBar" }, V(14.4f, 0, 1.3f), 0, V(4.6f, 1.1f, 0.75f)); yield return null; foreach (var (x, z) in new[] { (2.4f, 7.2f), (2.4f, 13.4f), (15.6f, 6.2f), (15.6f, 14.4f) }) { Put(new[] { "highTable" }, V(x, 0, z), 0, V(0.7f, 1.08f, 0.7f)); Put(new[] { "bouquet" }, V(x, 1.08f, z), 0, V(0.24f, 0.34f, 0.24f), false); yield return null; }
             foreach (float z in new[] { 8.55f, 11.45f }) Put(new[] { "ropeLine" }, V(16.6f, 0, z), 0, V(1.8f, 0.95f, 0.3f), false); yield return null;
             // The fuse box, behind a little door nobody dusts, by the service corner.

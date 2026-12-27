@@ -156,7 +156,7 @@ namespace PocketPet
             Shapes.Box(root, P(3.2f, 0.05f, 9.8f), V(1.2f, 0.1f, 0.9f), hoist, "Hoist foot");
             Shapes.Box(root, P(4.5f, 1.55f, 9.8f), V(0.7f, 0.6f, 0.55f), Shapes.Mat(Shapes.Hex("#5A5E62"), 0.7f), "Engine block");
             Shapes.Box(root, P(4.5f, 1.95f, 9.8f), V(0.5f, 0.2f, 0.4f), Shapes.Mat(Shapes.Hex("#B3261E"), 0.5f), "Valve cover");
-            BlockRect(2.5f, 9.2f, 5.0f, 10.4f);
+            Grid.Block(HouseGrid.ToCell(P(3.2f, 0, 9.8f))); Grid.Block(HouseGrid.ToCell(P(4.5f, 0, 9.8f)));
             yield return null;
             // Shelves of parts on the back wall, a crate of catalytic converters, stacked wheels.
             for (int i = 0; i < 3; i++) Put(new[] { "bookcaseOpen", "bookcaseOpenLow" }, V(7.2f + i * 1.6f, 0, 11.6f), 180, V(1.5f, 2.0f, 0.5f));

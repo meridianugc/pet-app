@@ -18,7 +18,9 @@ namespace PocketPet
         /// A room: every square you can walk up to but not onto has to have something standing on it or right beside it.
         IEnumerator RoomScan(string name, HouseGrid g, Action<string> note, Action<int> wrong, Func<string, float, IEnumerator> snap)
         {
-            var scan = new Town.WallScan(Town, new Rect(g.MinX - 2, g.MinZ - 2, g.Width + 4, g.Depth + 4), null, true) { AtOnce = true };
+            // The walls between the camera and the room step aside: scanned as you see it from inside.
+            foreach (var skin in FindObjectsByType<RoomSkin>(FindObjectsSortMode.None)) skin.Look(new Vector3(skin.W / 2, 1.6f, skin.D / 2));
+            var scan = new Town.WallScan(Town, new Rect(g.MinX - 2, g.MinZ - 2, g.Width + 4, g.Depth + 4), null, true, name == "tower cab" ? Workplace.CabY : 0) { AtOnce = true };
             foreach (var root in gameObject.scene.GetRootGameObjects()) for (var e = scan.Read(root.transform, null, t => "off"); e.MoveNext();) { }
             scan.People(); var seen = new HashSet<Vector2Int>(); var next = new Queue<Vector2Int>(); var bad = new List<Vector2Int>(); int edges = 0;
             var c0 = HouseGrid.ToCell(You.transform.position); if (!g.Walkable(c0)) c0 = g.NearestWalkable(c0, c0); seen.Add(c0); next.Enqueue(c0);
@@ -47,7 +49,7 @@ namespace PocketPet
             if (bad.Count > 0) { var all = new StringBuilder("    all of " + name + ":"); foreach (var b in bad) all.Append(" " + b.x + "," + b.y + "/" + scan.Floor(b.x + 0.5f, b.y + 0.5f)); note(all.ToString()); }
             if (bad.Count > 0 && roomShot < 2200)
             {
-                var at = HouseGrid.ToWorld(bad[bad.Count / 2]) + Vector3.up; Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = at; Rig.Yaw = 30; Rig.Pitch = 50; Rig.Distance = 6; Rig.Snap(); yield return snap(roomShot++ + "-" + name.Replace(' ', '-'), 0.3f);
+                var at = HouseGrid.ToWorld(bad[bad.Count / 2]) + Vector3.up * (name == "tower cab" ? Workplace.CabY + 1 : 1); var mode = Rig.Mode; var follow = Rig.FollowTarget; Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = at; Rig.Yaw = 30; Rig.Pitch = 50; Rig.Distance = 6; Rig.Snap(); yield return snap(roomShot++ + "-" + name.Replace(' ', '-'), 0.3f); Rig.Mode = mode; Rig.FollowTarget = follow;
             }
             yield return null;
         }
@@ -69,7 +71,7 @@ namespace PocketPet
                 {
                     if (far.Contains(t) || t.name == "Far" || t.name.StartsWith("Far ") || t.name.EndsWith(" far") || t.name.Contains("from afar")) return "far";
                     if (t.gameObject.activeSelf || within.ContainsKey(t) || t.name.StartsWith("Tile ") || t.name.StartsWith("Abroad ")) continue;
-                    bool swapped = false; foreach (var w in new[] { "near", "block", "shops", "close up", "room", "circuit" }) if (t.name.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0) { swapped = true; break; }
+                    bool swapped = false; foreach (var w in new[] { "near", "block", "shops", "close up", "room", "circuit", "inside" }) if (t.name.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0) { swapped = true; break; }
                     if (!swapped) off = true;
                 }
                 return off ? "off" : null;
