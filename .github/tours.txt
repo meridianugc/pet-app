@@ -1,6 +1,5 @@
-nestswest
-nestsitaly
-nestssweden
-nests
-nestclimb
-nestclimbitaly
+parkour
+nestclimbsweden
+nestclimbwest
+ladderplansweden
+ladderplanitaly
