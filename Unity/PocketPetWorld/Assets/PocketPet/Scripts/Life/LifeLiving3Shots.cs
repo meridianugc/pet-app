@@ -67,14 +67,14 @@ namespace PocketPet
                 var early = Locals.All.Where(l => l.Home.Step != null && l.On == Local.Duty.None && l.Working(Save.day)).OrderBy(l => Flat(l.Home.Door - main).sqrMagnitude).ToList();
                 for (int n = friend ? 0 : 1; n < 18 && n < early.Count && p == null; n += 2)
                 {
-                    var l = early[n]; Save.minute = l.Starts - 14; yield return Stand(l.Home.Step.Value - l.Home.Into * 6, Quaternion.LookRotation(l.Home.Into).eulerAngles.y); yield return Fast(1.5f); if (!l.AtHome) continue;
-                    Save.minute = l.Starts - 0.05f; for (int i = 0; i < 50 && p == null; i++) { yield return Fast(0.5f); if (l.Walk != null && crowd.BodyOf(l.Walk) != null && l.Walk.In == null && crowd.Free(l.Walk) && l.Walk.Now == StreetCrowd.Doing.Walk && l.Walk.At >= 1 && !l.Walk.OnRoad) p = l.Walk; }
+                    var l = early[n]; hold = l.Starts - 14; yield return Stand(l.Home.Step.Value - l.Home.Into * 6, Quaternion.LookRotation(l.Home.Into).eulerAngles.y); yield return Fast(1.5f); if (!l.AtHome) continue;
+                    hold = -1; Save.minute = l.Starts - 0.05f; for (int i = 0; i < 50 && p == null; i++) { yield return Fast(0.5f); if (l.Walk != null && crowd.BodyOf(l.Walk) != null && l.Walk.In == null && crowd.Free(l.Walk) && l.Walk.Now == StreetCrowd.Doing.Walk && l.Walk.At >= 1 && !l.Walk.OnRoad) p = l.Walk; }
                 }
                 if (p == null) { Check(friend ? "a friend to meet" : "an enemy to meet", false, crowd.Out.Count() + " out, " + crowd.Out.Count(q => q.Who != null) + " neighbors: " + string.Join(", ", crowd.Out.Where(q => q.Who != null).Take(8).Select(q => q.Now + (q.In != null ? " in" : "") + (q.OnRoad ? " road" : "") + (crowd.Free(q) ? "" : " busy")))); continue; }
                 greeted.Clear(); var body = crowd.BodyOf(p); You.Place(p.P + body.forward * 3.5f, body.eulerAngles.y + 180); for (int i = 0; i < 30 && greeted.Count == 0; i++) yield return Play(0.1f);
                 Check(friend ? "a neighbor who likes you says hello" : "a neighbor who can't stand you gets away", greeted.Count > 0 && (friend || p.Rush > 0 || p.EyeFor > 0), p.Now + ", rush " + p.Rush); yield return Play(0.6f); yield return Side(p.P, You.transform.position, friend ? "1684-hello" : "1685-cold-shoulder", 3.4f);
             }
-            foreach (var l in Locals.All) l.Memo.like = 0; Save.minute = 12 * 60 + 30;
+            foreach (var l in Locals.All) l.Memo.like = 0; Save.minute = 12 * 60 + 30; hold = Save.minute;
 
             // ---- A fan.
             yield return Stand(main, 90); yield return Fast(10); drama?.End(); Save.grudges.Clear(); Save.glimOn = true; Save.glimFollowers = 50000;

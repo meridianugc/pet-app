@@ -23,12 +23,25 @@ namespace PocketPet
             using var heap = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Used Memory"); using var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count"); using var tris = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
             if (city)
             {
+                double Size(Texture t)
+                {
+                    long all = 0; int faces = t.dimension == UnityEngine.Rendering.TextureDimension.Cube ? 6 : t is Texture2DArray a2 ? a2.depth : 1, layers = Mathf.Max(1, t.mipmapCount);
+                    for (int m = 0; m < layers; m++) all += UnityEngine.Experimental.Rendering.GraphicsFormatUtility.ComputeMipmapSize(Mathf.Max(1, t.width >> m), Mathf.Max(1, t.height >> m), t.graphicsFormat);
+                    return all * faces * (t is RenderTexture rt ? Mathf.Max(1, rt.antiAliasing) : 1) / 1048576.0;
+                }
                 // Only Maple City, over and over with Main Street between, and what holds the memory each time.
                 for (int round = 1; round <= 4; round++) foreach (var (name, at) in new[] { ("Main Street", new Vector3(-22, 0, -57)), ("Maple City", new Vector3(430, 0, -254)) })
                 {
                     Save.minute = 8 * 60; You.ResetAll(); You.Place(at, 90); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.ShoulderFrom(90); Rig.Snap(); Rig.Cam.enabled = false; Time.captureDeltaTime = 1 / 30f; for (int i = 0; i < 1500; i++) { Save.minute = 8 * 60; yield return null; } Time.captureDeltaTime = 0; Rig.Cam.enabled = true;
                     var held = new List<long>(); for (int i = 0; i < 40; i++) { yield return null; held.Add(HeldMB()); } held.Sort();
                     Note($"{round} {name,-12} held {held[0]} to {held[39]} MB, middle {held[20]}; engine {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() >> 20} of {UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() >> 20} MB, scripts {heap.CurrentValue >> 20} MB, draws {draws.LastValue}, triangles {tris.LastValue / 1000}k");
+                    if (round != 2) continue;
+                    // What the engine doesn't count: pictures the graphics driver keeps, and the code it makes for each kind of shading.
+                    var pics = Resources.FindObjectsOfTypeAll<Texture>().Select(t => (t.name + " " + t.width + "x" + t.height + " " + t.GetType().Name, mb: Size(t))).OrderByDescending(x => x.mb).ToList();
+                    Note($"   {pics.Count} pictures, {pics.Sum(x => x.mb):0} MB; canvases {pics.Where(x => x.Item1.EndsWith("RenderTexture")).Sum(x => x.mb):0} MB; {Resources.FindObjectsOfTypeAll<Material>().Length} materials, {Resources.FindObjectsOfTypeAll<Mesh>().Length} shapes; biggest: {string.Join(", ", pics.Take(14).Select(x => $"{x.Item1} {x.mb:0.0}"))}");
+                    Note("   kinds of shading: " + string.Join(", ", Resources.FindObjectsOfTypeAll<Material>().Where(m => m.shader != null).GroupBy(m => m.shader.name).OrderByDescending(g => g.Count()).Take(14).Select(g => g.Key + " " + g.Count() + " in " + g.Select(m => string.Join(" ", m.shaderKeywords.OrderBy(k => k))).Distinct().Count() + " ways")));
+                    var maps = new Dictionary<string, long>(); string kind = ""; foreach (var l in File.ReadLines("/proc/self/smaps")) { var w = l.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries); if (w[0].Contains("-") && w.Length > 4) kind = w[1] + (w.Length > 5 ? w[5].StartsWith("[") ? " " + w[5] : " file" : " none"); else if (w[0] == "Anonymous:") { maps.TryGetValue(kind, out long had); maps[kind] = had + long.Parse(w[1]); } }
+                    Note("   held as: " + string.Join(", ", maps.OrderByDescending(m => m.Value).Take(6).Select(m => m.Key + " " + m.Value / 1024 + " MB")));
                 }
                 Note("DONE"); yield break;
             }

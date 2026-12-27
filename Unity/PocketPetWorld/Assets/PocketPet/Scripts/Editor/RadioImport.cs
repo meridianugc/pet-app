@@ -15,7 +15,7 @@ namespace PocketPet.EditorTools
             var radio = (AudioImporter)assetImporter; bool hiss = at.EndsWith("/static.ogg");
             radio.forceToMono = true; radio.loadInBackground = !hiss;
             var r = radio.defaultSampleSettings;
-            r.loadType = hiss ? AudioClipLoadType.DecompressOnLoad : AudioClipLoadType.Streaming; r.compressionFormat = AudioCompressionFormat.Vorbis; r.quality = 0.1f; r.preloadAudioData = hiss;
+            r.loadType = hiss ? AudioClipLoadType.DecompressOnLoad : AudioClipLoadType.Streaming; r.compressionFormat = AudioCompressionFormat.Vorbis; r.quality = 0; r.preloadAudioData = hiss;
             r.sampleRateSetting = AudioSampleRateSetting.OverrideSampleRate; r.sampleRateOverride = 32000;
             radio.defaultSampleSettings = r;
         }
