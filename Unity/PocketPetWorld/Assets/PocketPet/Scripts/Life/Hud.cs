@@ -78,7 +78,7 @@ namespace PocketPet
                 var es = new GameObject("EventSystem");
                 es.transform.SetParent(parent, false);
                 es.AddComponent<EventSystem>();
-                es.AddComponent<StandaloneInputModule>();
+                es.AddComponent<TapWatch>();
             }
             var go = new GameObject("Hud");
             go.transform.SetParent(parent, false);
