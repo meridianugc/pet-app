@@ -329,7 +329,7 @@ namespace PocketPet
                 float s = S(r, to), lat = Lat(r, to);
                 if (!InRoad(r, s) || s < o.Lo || s > o.Hi) continue;
                 float hh = DeckOn(r, s);
-                if (hh <= 0 || Mathf.Abs(lat) > r.Width / 2 + (o.Hill ? hh * 0.9f : 0.05f)) continue;
+                if (hh <= 0 || Mathf.Abs(lat) > r.Width / 2 + (o.Hill ? hh * 0.8f : 0.05f)) continue;
                 // Coming along the road itself you just drive up it; only its sides are walls.
                 if (Mathf.Abs(Lat(r, from)) <= r.Width / 2 - 0.3f) continue;
                 if (o.Hill ? hh > from.y + 0.6f : hh > from.y + 0.6f && hh < from.y + FillBelow) return true;   // a hillside / the solid end of a ramp
@@ -355,7 +355,7 @@ namespace PocketPet
                 float s = S(r, to), lat = Lat(r, to);
                 if (!InRoad(r, s) || s < o.Lo || s > o.Hi) continue;
                 float hh = DeckOn(r, s);
-                if (hh <= 0 || Mathf.Abs(lat) > r.Width / 2 + (o.Hill ? hh * 0.9f : 0.05f)) continue;
+                if (hh <= 0 || Mathf.Abs(lat) > r.Width / 2 + (o.Hill ? hh * 0.8f : 0.05f)) continue;
                 if (Mathf.Abs(Lat(r, from)) <= r.Width / 2 - 0.3f) continue;
                 if (o.Hill ? hh > from.y + 0.6f : hh > from.y + 0.6f && hh < from.y + FillBelow) return "side of " + r.Name + (o.Hill ? " hill" : " deck") + " at " + hh.ToString("0.0") + " m";
             }

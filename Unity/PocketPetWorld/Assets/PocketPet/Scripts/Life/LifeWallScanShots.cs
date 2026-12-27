@@ -31,7 +31,7 @@ namespace PocketPet
                     edges++; float x0 = q.x, z0 = q.y, x1 = q.x + 1, z1 = q.y + 1;
                     if (s.x > 0) x0 -= 0.5f; else if (s.x < 0) x1 += 0.5f; else if (s.y > 0) z0 -= 0.5f; else z1 += 0.5f;
                     if (wall) { if (s.x > 0) x1 = x0 + 1; else if (s.x < 0) x0 = x1 - 1; else if (s.y > 0) z1 = z0 + 1; else z0 = z1 - 1; }
-                    if (!scan.Stands(x0, z0, x1, z1) && !bad.Contains(q)) bad.Add(q);
+                    if (!scan.Stands(x0, z0, x1, z1) && !(scan.FloorAt(q.x + 0.5f, q.y + 0.5f) < scan.FloorAt(c.x + 0.5f, c.y + 0.5f) - 0.4f) && !bad.Contains(q)) bad.Add(q);      // the edge of a pool is something you see
                 }
             }
             string list = ""; for (int i = 0; i < bad.Count && i < 14; i++) list += " " + bad[i]; wrong(bad.Count);
@@ -59,7 +59,7 @@ namespace PocketPet
                 bool off = false;
                 for (; t != null; t = t.parent)
                 {
-                    if (far.Contains(t) || t.name == "Far" || t.name.EndsWith(" far") || t.name.Contains("from afar")) return "far";
+                    if (far.Contains(t) || t.name == "Far" || t.name.StartsWith("Far ") || t.name.EndsWith(" far") || t.name.Contains("from afar")) return "far";
                     if (t.gameObject.activeSelf || within.ContainsKey(t) || t.name.StartsWith("Tile ") || t.name.StartsWith("Abroad ")) continue;
                     bool swapped = false; foreach (var w in new[] { "near", "block", "shops", "close up", "room", "circuit" }) if (t.name.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0) { swapped = true; break; }
                     if (!swapped) off = true;
@@ -117,7 +117,7 @@ namespace PocketPet
                 foreach (var id in OnlyShots == "wallscanwest" ? new[] { "west" } : new[] { "italy", "sweden", "norrland" })
                 {
                     Save.abroad = id; yield return ResumeAbroad(); var land = Abroad.Here; if (land == null) { Note("FAIL  " + id + " didn't build"); bad++; continue; }
-                    var scan = new Town.WallScan(Town, land.Area, land); scan.Decks(); scan.Beat = Beat; Note(id + ": reading the shapes"); yield return scan.Read(transform, null, Hides);
+                    var scan = new Town.WallScan(Town, land.Area, land); scan.Decks(); scan.Beat = Beat; Note(id + ": reading the shapes; fences " + land.LimitMetres.ToString("0") + " m, walls cut to their outline: " + land.Fitted); yield return scan.Read(transform, null, Hides);
                     // Streets and woods come and go with you: stand everywhere once.
                     var spots = Town.EuroSpots(land); for (float z = land.Area.yMin + 100; z < land.Area.yMax + 100; z += 200) for (float x = land.Area.xMin + 100; x < land.Area.xMax + 100; x += 200) spots.Add(new Vector3(x, 0, z));
                     var seen = new HashSet<Vector2Int>(); int stood = 0;

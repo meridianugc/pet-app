@@ -36,7 +36,7 @@ namespace PocketPet
                 town = t; Area = area; Land = land; W = Mathf.CeilToInt(area.width / C); H = Mathf.CeilToInt(area.height / C);
                 See = new byte[W * H]; Close = new byte[W * H]; Foot = new byte[W * H]; Drive = new byte[W * H]; landTop = new sbyte[W * H]; wetTop = new sbyte[W * H]; for (int i = 0; i < landTop.Length; i++) landTop[i] = wetTop[i] = sbyte.MinValue;
                 gw = Mathf.CeilToInt(area.width / GC) + 2; gh = Mathf.CeilToInt(area.height / GC) + 2; ground = new float[gw * gh];
-                for (int z = 0; z < gh; z++) for (int x = 0; x < gw; x++) { float wx = area.xMin + x * GC, wz = area.yMin + z * GC; ground[z * gw + x] = room ? 0 : land != null ? Abroad.H(wx, wz) : RoughGround(wx, wz); }
+                for (int z = 0; z < gh; z++) for (int x = 0; x < gw; x++) { float wx = area.xMin + x * GC, wz = area.yMin + z * GC; ground[z * gw + x] = room ? 0 : land != null ? Abroad.H(wx, wz) : Manor.In(wx, wz) ? Manor.H(wx, wz) : RoughGround(wx, wz); }
             }
 
             public Vector2 At(int i) => new Vector2(Area.xMin + (i % W + 0.5f) * C, Area.yMin + (i / W + 0.5f) * C);
@@ -138,7 +138,7 @@ namespace PocketPet
                     if (wet && lo < 1.5f && hi > -4) Fill(a, b, c, -4, 1.5f, Wet, wetTop);
                     else if (!wet && what == Seen && lo < Low && hi > -4) { var up = Vector3.Cross(b - a, c - a); if (Mathf.Abs(up.y) > 0.5f * up.magnitude) Fill(a, b, c, -4, Low, 0, landTop); }
                     if (lo < High && hi > Low) Fill(a, b, c, Low, High, what);
-                    if (decks && hi > -6 && lo < 40 && what == Seen) RailMarks(a, b, c);
+                    if (decks && (hi > -6 || a.x < Mtn.East) && lo < 40 && what == Seen) RailMarks(a, b, c);      // in a tunnel the ground is the mountain over it
                 }
             }
 
@@ -307,6 +307,23 @@ namespace PocketPet
                 }
             }
 
+            /// The water's edge, or the edge of a drop: you see why you stop, a little before you're in it.
+            bool Shore(int from, int at, int reach)
+            {
+                int x = at % W, z = at / W; float High(int i) => landTop[i] / 20f;      // over the lie of the land: a hillside is no edge
+                bool floor = landTop[from] != sbyte.MinValue; float top = floor ? High(from) : 0;
+                for (int nz = Mathf.Max(0, z - reach); nz <= Mathf.Min(H - 1, z + reach); nz++)
+                    for (int nx = Mathf.Max(0, x - reach); nx <= Mathf.Min(W - 1, x + reach); nx++)
+                    {
+                        int i = nz * W + nx; if ((See[i] & Wet) != 0) return true;
+                        if (floor && Mathf.Abs(nx - x) <= Near && Mathf.Abs(nz - z) <= Near && landTop[i] != sbyte.MinValue && High(i) < top - 0.4f) return true;
+                    }
+                return false;
+            }
+
+            /// How high the floor of a room is there, or NaN if there's none.
+            public float FloorAt(float x, float z) { int i = Index(x, z); return i < 0 || landTop[i] == sbyte.MinValue ? float.NaN : landTop[i] / 20f; }
+
             /// Fills in everywhere you can get to, and marks where you stop with nothing in sight.
             public int Fill(byte[] on, Vector3 from, bool car)
             {
@@ -330,7 +347,7 @@ namespace PocketPet
                                 on[j] |= 32;
                             }
                         }
-                        if (stop) { if ((b & 8) == 0) { stops++; on[j] |= 8; if ((Close[j] & (Seen | Wet | ((on[j] & 32) != 0 ? Rail : 0))) == 0) on[j] |= 4; } continue; }
+                        if (stop) { if ((b & 8) == 0) { stops++; on[j] |= 8; if ((Close[j] & (Seen | Wet | ((on[j] & 32) != 0 ? Rail : 0))) == 0 && !Shore(i, j, car ? 6 : 4)) on[j] |= 4; } continue; }
                         on[j] |= 2; todo.Enqueue(j);
                     }
                 }

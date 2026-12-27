@@ -43,10 +43,17 @@ namespace PocketPet
             return g;
         }
 
+        /// Blocks the squares something stands on. One it only reaches a hand's width into stays free: you'd stop in thin air.
         void BlockRect(float x0, float z0, float x1, float z1)
         {
-            for (int x = Mathf.FloorToInt(O.x + x0); x < O.x + x1; x++)
-                for (int z = Mathf.FloorToInt(O.z + z0); z < O.z + z1; z++) Grid.Block(new Vector2Int(x, z));
+            Squares(O.x + x0, O.x + x1, out int ax, out int bx); Squares(O.z + z0, O.z + z1, out int az, out int bz);
+            for (int x = ax; x <= bx; x++) for (int z = az; z <= bz; z++) Grid.Block(new Vector2Int(x, z));
+
+            static void Squares(float from, float to, out int a, out int b)
+            {
+                a = Mathf.FloorToInt(from + 0.25f); b = Mathf.CeilToInt(to - 0.25f) - 1;
+                if (a > b) a = b = Mathf.FloorToInt((from + to) / 2);
+            }
         }
 
         IEnumerator BowlingSteps()

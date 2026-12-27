@@ -79,7 +79,7 @@ namespace PocketPet
             L.Spots.Add(("The frozen lake", P(-580, -100), 180));
             L.Spots.Add(("Husky kennel", P(1100, -150), 0));
             L.Spots.Add(("Reindeer meadow", P(1050, 250), 0));
-            L.Solid(L.R(-3000, -1500, 3000, -1494)); L.Solid(L.R(-3000, 1494, 3000, 1500)); L.Solid(L.R(-3000, -1500, -2994, 1500)); L.Solid(L.R(2994, -1500, 3000, 1500));
+            L.Edges();
 
             // The snowy ground, cut in tiles.
             int n = 0;
@@ -116,6 +116,7 @@ namespace PocketPet
             Doors["home5"] = Abroad.FrontDoor(L, K, Height, 410, -216, "Fjällstugan", "#F2F0EA", "#5B3A2A", true);
             Doors["cafe"] = Abroad.FrontDoor(L, K, Height, 690, -216, "Kaffe & Bulle", "#F6EBD9", "#8E2A20");
             People(); yield return null;
+            PocketPet.Town.FenceLand(L, K, 2); yield return null;
 
             yield return Abroad.FlushKits(L, kits, "Norrland");
             yield return AbroadFar.Build(L, (x, z) => (Lake.Contains(new Vector2(x, z)) ? ice : snow, Height(x, z)));

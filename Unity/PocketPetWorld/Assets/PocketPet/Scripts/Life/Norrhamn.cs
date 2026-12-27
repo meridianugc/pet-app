@@ -115,6 +115,7 @@ namespace PocketPet
             yield return Abroad.FlushKits(L, kits, "Norrhamn");
             LifeSpots(); yield return null;
             People(); yield return null;
+            Town.FenceLand(L, K, 1); yield return null;
 
             yield return Abroad.FlushKits(L, kits, "Norrhamn");
             yield return AbroadFar.Build(L, (x, z) =>
@@ -219,7 +220,7 @@ namespace PocketPet
             TerrainMesh(Rect.MinMaxRect(-1400, -1500, -1250, -400), 8, (x, z, slope) => slope > 0.5f ? granite : grass);
             TerrainMesh(Rect.MinMaxRect(1250, -1500, 1400, -400), 8, (x, z, slope) => slope > 0.5f ? granite : grass);
             // The edge of the world.
-            Solid(-3000, -1500, 3000, -1494); Solid(-3000, 1494, 3000, 1500); Solid(-3000, -1500, -2994, 1500); Solid(2994, -1500, 3000, 1500);
+            L.Edges();
         }
 
         static void TerrainMesh(Rect local, float cell, System.Func<float, float, float, Material> pick)

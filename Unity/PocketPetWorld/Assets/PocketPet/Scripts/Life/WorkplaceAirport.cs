@@ -69,7 +69,7 @@ namespace PocketPet
             float sz = AirSecZ;
             k.Box(Shapes.Mat(Shapes.Hex("#CBD0D6"), 0.4f), P(12, 1.2f, sz), V(24, 2.4f, 0.2f), 0, 0.5f);
             k.Box(Shapes.Mat(Shapes.Hex("#CBD0D6"), 0.4f), P(60, 1.2f, sz), V(24, 2.4f, 0.2f), 0, 0.5f);
-            WallX((int)sz + 1, 0, 24); WallX((int)sz + 1, 48, (int)AirHallW);
+            WallX((int)sz, 0, 24); WallX((int)sz, 48, (int)AirHallW);
             for (int i = 0; i < 3; i++)
             {
                 float lx = 26 + i * 8;

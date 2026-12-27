@@ -55,6 +55,7 @@ namespace PocketPet
                 foreach (var s in near) if (s.Contains(q)) return false;
                 if (q.x > RiverW && q.x < RiverE && q.y < NorthZ) return false;                      // the river has its own banks
                 if (q.y < SandEdge + 2 && RoughGround(q.x, q.y) < OceanY + 1.6f) return false;        // a beach: you see the sea
+                if (Mathf.Abs(q.x - CargoTunnel.NorthX) < 8 && q.y > CargoTunnel.RoadZ - 30 && q.y < CargoTunnel.RoadZ - 5) return true;      // beside the truck tunnel's ramp: the fence runs along the road
                 foreach (var h in WaysAt(q.x, q.y, 0.6f, hitsA)) { float up = h.H - (q.x < Mtn.East ? Mtn.H(q.x, q.y) : 0); if (up > -1 && up < LimitHigh + 0.6f) return false; }
                 return true;
             }

@@ -125,6 +125,7 @@ namespace PocketPet
             Shapes.Box(cage.transform, V(0, 0.03f, 0), V(3.4f, 0.06f, 3.2f), Shapes.Mat(Shapes.Hex("#4A4F5C"), 0.6f), "Platform");
             foreach (var (x, z) in new[] { (-1.6f, -1.5f), (1.6f, -1.5f), (-1.6f, 1.5f), (1.6f, 1.5f) }) Shapes.Box(cage.transform, V(x, 1.4f, z), V(0.12f, 2.8f, 0.12f), yellow, "Post");
             Shapes.Box(cage.transform, V(0, 2.8f, 0), V(3.4f, 0.12f, 3.2f), yellow, "Top");
+            foreach (float y in new[] { 0.55f, 1.1f, 1.65f }) foreach (int e in new[] { -1, 1 }) { Shapes.Box(cage.transform, V(e * 1.6f, y, 0), V(0.05f, 0.06f, 3.0f), yellow, "Cage bar"); Shapes.Box(cage.transform, V(0, y, e * 1.5f), V(3.2f, 0.06f, 0.05f), yellow, "Cage bar"); }
             Shapes.Box(cage.transform, V(0, 0.08f, -1.6f), V(3.2f, 0.04f, 0.15f), yellow, "Edge stripe");
             Model(new[] { "cardboardBoxClosed" }, V(2.2f, 0.06f, 15.0f), 10, V(0.6f, 0.5f, 0.6f), false);
             Model(new[] { "cardboardBoxClosed" }, V(2.9f, 0.06f, 15.2f), 40, V(0.5f, 0.4f, 0.5f), false);

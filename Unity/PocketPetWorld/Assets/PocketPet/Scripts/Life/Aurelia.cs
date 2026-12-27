@@ -100,6 +100,7 @@ namespace PocketPet
             yield return Abroad.FlushKits(L, kits, "Aurelia");
             LifeSpots(); yield return null;
             People(); yield return null;
+            Town.FenceLand(L, K, 0); yield return null;
 
             // Meshes, a few tiles a frame.
             yield return Abroad.FlushKits(L, kits, "Aurelia");
@@ -199,8 +200,8 @@ namespace PocketPet
                     }
                     else k.Ground(grass, r, 0, 0.1f);
                 }
-            // A low wall all the way around the country (the edge of the world).
-            Solid(-3000, -1500, 3000, -1494); Solid(-3000, 1494, 3000, 1500); Solid(-3000, -1500, -2994, 1500); Solid(2994, -1500, 3000, 1500);
+            // A dry stone wall all the way around the country (the edge of the world).
+            L.Edges();
         }
 
         static void Streets()
@@ -622,7 +623,8 @@ namespace PocketPet
                 k.Block(front, P(tx, 15.5f, 652), new Vector3(8, 17, 8), 0, 0.5f); foreach (float y in new[] { 15.5f, 24f, 31.6f, 40.6f }) for (int i = 0; i < 4; i++) { var c0 = new[] { new Vector2(-4, -4), new Vector2(4, -4), new Vector2(4, 4), new Vector2(-4, 4) }; var u = c0[i]; var v = c0[(i + 1) % 4]; Town.EuroLedge(k, travertine, P(tx + u.x, y, 652 + u.y), P(tx + v.x, y, 652 + v.y), 0.7f, 0.5f); if (y == 31.6f) Town.EuroArches(k, front, P(tx + u.x, 32.3f, 652 + u.y), P(tx + v.x, 32.3f, 652 + v.y), 8.6f, 1, 0.44f, 5, 1, 1.1f, null, travertine, true); }
                 k.Block(front, P(tx, 41.2f, 652), new Vector3(7.4f, 1.5f, 7.4f)); k.Cyl(front, P(tx, 42.7f, 652), 3, 2.4f, 8, false); Town.EuroDome(k, lead, travertine, P(tx, 45, 652), 3.2f, 4.4f, 8, 0.6f, 16, 5); k.Cyl(Shapes.Mat(Shapes.Hex("#7A6236"), 0.6f), P(tx, 35.4f, 652), 1.1f, 1.5f, 12, true, 0.5f, 0.45f);
             }
-            Solid(-80, 645, -20, 675);
+            // The hill it stands on, faced in stone.
+            k.Block(travertine, P(-50, 0, 652.5f), new Vector3(68, 15.5f, 45), 0, 0.5f, true); Solid(-84, 630, -16, 675);
             k.Block(marble, P(-50, 15.5f, 628), new Vector3(3, 2.6f, 3)); k.Cyl(Surf.Get("concrete", "#B98E74", 2) ?? stone, P(-50, 18.1f, 628), 0.95f, 12, 4, false, 0.5f, 0.66f); k.Cyl(Surf.Get("concrete", "#B98E74", 2) ?? stone, P(-50, 30.1f, 628), 0.66f, 1, 4, true, 0.5f, 0.01f);
             // The little boat fountain at the foot of the steps.
             k.Cyl(travertine, P(-50, 0, 510), 6.4f, 0.16f, 24); k.Cyl(travertine, P(-50, 0.16f, 510), 6, 0.5f, 24, false); k.Cyl(marble, P(-50, 0.62f, 510), 6.1f, 0.14f, 24, false); k.Ring(travertine, P(-50, 0.1f, 510), 5.6f, 0.65f, 24, 0, 360, true); k.Cyl(marble, P(-50, 0.76f, 510), 6.1f, 0.01f, 24, false, 0.5f, 5.6f); k.Disc(water, P(-50, 0.55f, 510), 5.6f, 24, 0.25f);
@@ -772,7 +774,7 @@ namespace PocketPet
                 foreach (int e in new[] { -1, 1 }) { k.Box(pane, P(x + e * 0.92f, way ? 2.2f : 2, z + 0.06f), new Vector3(way ? 1.3f : 1.6f, way ? 2.5f : 2.8f, 0.08f)); if (way) { k.Box(brass, P(x + e * 0.92f, 0.45f, z + 0.07f), new Vector3(1.4f, 0.5f, 0.05f)); k.Tube(brass, P(x + e * 0.16f, 1.2f, z + 0.16f), P(x + e * 0.16f, 2, z + 0.16f), 0.03f, 5); } }
                 if (!way) k.Box(Shapes.Mat(Shapes.Hex(signs[i / 3 % 4]), 0.3f), P(x, 3.8f, z + 0.12f), new Vector3(3.6f, 0.6f, 0.14f)); if (i % 2 == 0) { k.Tube(dark, P(x + 3, 6.2f, -606.7f), P(x + 3, 5.9f, -606.2f), 0.04f, 5); k.Cyl(warm, P(x + 3, 5.2f, -606.2f), 0.13f, 0.5f, 8, true, 0.5f, 0.2f); }
             }
-            Solid(750, -637, 1050, -607);
+            Solid(750, -637, 1050, -609.4f);
             Jet.Letters(L.Root, P(900, 18.4f, -606.8f), 0, "STAZIONE CENTRALE", "#1C2A44", 56, 3);
             // Platforms under steel canopies, tracks and trains waiting.
             var canopy = Shapes.Mat(Shapes.Hex("#5E6A70"), 0.4f);
@@ -784,7 +786,7 @@ namespace PocketPet
                 for (int c = 0; c < 20; c++) { var at = P(757 + c * 15, 0.9f, z); k.Cyl(steel, at, 0.24f, 0.3f, 8); k.Cyl(steel, at, 0.13f, 4.9f, 8, false); foreach (int e in new[] { -1, 1 }) k.Tube(steel, at + Vector3.up * 3.6f, at + new Vector3(0, 4.95f, e * 3.6f), 0.06f, 5); if (c % 3 == 1) Town.EuroBenchAt(L, at + new Vector3(4, 0, 0), 0, false); }
                 foreach (var dz in new[] { -9f, -20f }) Town.EuroTrack(k, P(750, z + dz), P(1050, z + dz));
             }
-            Solid(703, -797, 1097, -640);
+            L.Limit(L.R(703, -797, 1097, -640));   // the yard: chain-link round the tracks
             for (int car = 0; car < 9; car++) { Town.EuroCoach(k, P(780 + car * 26.5f, 0.3f, -669), 26.3f, "#F2F0EA", "#0F6E66", car == 0 ? -1 : car == 8 ? 1 : 0); if (car < 5) Town.EuroCoach(k, P(800 + car * 26.5f, 0.3f, -714), 26.3f, "#7A2A2E", "#E8D9B8", car == 0 ? -1 : car == 4 ? 1 : 0); }
             for (int t = 0; t < 12; t++) Lamp(k, P(760 + t * 26, -598));
         }

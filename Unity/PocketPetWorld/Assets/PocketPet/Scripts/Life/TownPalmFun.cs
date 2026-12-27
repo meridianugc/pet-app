@@ -17,7 +17,7 @@ namespace PocketPet
         static readonly Rect MalibuSwim = Rect.MinMaxRect(PalmWest + 1, SwimOut, -199, SandEdge + 0.5f), CliffSwim = Rect.MinMaxRect(RiverE + 1.5f, SwimOut, 1898, SandEdge + 0.5f);
         static readonly Rect[] Swims = { SwimArea, MalibuSwim, CliffSwim };
         static bool Swim(float x, float z) { if (z > SandEdge + 0.5f || z < SwimOut) return false; foreach (var r in Swims) if (r.Contains(new Vector2(x, z))) return true; return false; }
-        const float WheelsWet = SandEdge - 11;      // cars go down the wet sand as far as the first wave
+        const float WheelsWet = SandEdge - 12.5f;      // cars go down the wet sand as far as the first wave
         /// The ground under a car's wheels: the beach slopes down to the water.
         public static float WheelY(float x, float z, float fromY) { float g = GroundY(x, z, fromY); return z < SandEdge + 0.5f && z > SwimOut && g < 0.01f ? g + SeaFloor(x, z) : g; }
         public static readonly Vector3 SurfShack = new Vector3(-10, 0, -661);

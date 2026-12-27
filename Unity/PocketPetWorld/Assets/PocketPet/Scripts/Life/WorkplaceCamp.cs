@@ -84,6 +84,7 @@ namespace PocketPet
             FenceRun(V(0, 0, 4.2f), V(0, 0, D));          // left side, gate gap at the front
             FenceRun(V(0, 0, D), V(W, 0, D));             // back
             FenceRun(V(W, 0, D), V(W, 0, 0));             // right side
+            FenceRun(V(W, 0, 0), V(0, 0, 0));             // front, along the road
             fence.Build(root, "Fence", true, true);
             BlockRect(-1, 33.4f, W + 1, D + 1);
 
@@ -92,7 +93,7 @@ namespace PocketPet
             Shapes.Box(gate.transform, V(-0.6f, 1.4f, -1.9f), V(0.3f, 2.8f, 0.3f), olive, "Gate post");
             Shapes.Box(gate.transform, V(-0.6f, 1.4f, 2.0f), V(0.3f, 2.8f, 0.3f), olive, "Gate post");
             var arm = Shapes.Box(gate.transform, V(-0.6f, 1.05f, 0.6f), V(0.12f, 0.12f, 3.2f), Shapes.Mat(Shapes.Hex("#D9473B"), 0.4f), "Boom");
-            arm.transform.localRotation = Quaternion.Euler(-70, 0, 0);
+            arm.transform.localPosition = V(-0.6f, 1.05f, 0.05f); arm.transform.localScale = V(0.12f, 0.12f, 3.7f);      // down: nobody just walks out
             Exit = MakeThing(gate, "exit", "Main gate", V(1.4f, 0, 2.2f), 270);
             Shapes.Box(root, P(-3.4f, 1.3f, 5.6f), V(2.4f, 2.6f, 2.4f), cream, "Guard shack");
             Shapes.Box(root, P(-3.4f, 2.7f, 5.6f), V(2.8f, 0.2f, 2.8f), oliveDark, "Shack roof");

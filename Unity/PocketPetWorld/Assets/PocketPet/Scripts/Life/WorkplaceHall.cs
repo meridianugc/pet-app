@@ -138,7 +138,7 @@ namespace PocketPet
             k.Box(sky, P(mid, 12.1f, D + 0.2f), V(W, 14, 0.2f), 0, 0.05f);
             for (float x = 0; x <= W; x += 3.8f) k.Box(white, P(x, 12.1f, D + 0.05f), V(0.16f, 14, 0.2f), 0, 0.5f);
             foreach (var x in new[] { 1f, W - 1f }) { k.Box(white, P(x, 2.6f, D), V(2, 5.2f, 0.3f), 0, 0.5f); k.Box(white, P(x, 1.2f, 66), V(2, 2.4f, 0.2f), 0, 0.5f); }
-            WallX(67, 0, 2); WallX(67, 74, 76);
+            WallX(66, 0, 2); WallX(66, 74, 76);
 
             // ----- The tent, and the masts that hold it: white steel, forked near the top.
             var field = new Rect(O.x - 0.5f, O.z - 0.5f, W + 1, D + 1);
@@ -268,7 +268,8 @@ namespace PocketPet
                 t.Add(new Act { Name = up ? "Ride up to Departures" : "Ride down to the main hall", Minutes = 0 });
             }
             int c0 = Mathf.FloorToInt(Mathf.Min(X(BalW), X(24))), c1 = Mathf.CeilToInt(Mathf.Max(X(BalW), X(24)));
-            for (int x = c0; x < c1; x++) for (int z = (int)EscZ0; z < (int)EscZ1; z++) Grid.Block(new Vector2Int((int)O.x + x, (int)O.z + z));
+            float clear = EscZ0 + (2.1f + 1.05f) / UpY * run;      // from here on there's headroom under it
+            for (int x = c0; x < c1; x++) for (int z = (int)EscZ0; z < clear; z++) Grid.Block(new Vector2Int((int)O.x + x, (int)O.z + z));
             Sign(P(X(22), 4.6f, EscZ0 - 0.2f), 180, "DEPARTURES  ·  CHECK-IN", "#1F6B45", 4.2f, 0.6f);
         }
 

@@ -34,7 +34,7 @@ namespace PocketPet
             var g = new GameObject("Cargo tunnel").transform; g.SetParent(AirRoot, false);
             CargoTube(g); CargoYardWest(g); TruckBay(g); Hatches();
             Pins.Add((new Vector2(CargoTunnel.Yard.center.x, CargoTunnel.Yard.center.y), Shapes.Hex("#5E3FA8"), "Sky Cargo"));
-            var t = AirRoot.gameObject.AddComponent<WayTraffic>(); t.Cargo = true; t.Begin(this);
+            var t = AirRoot.gameObject.AddComponent<WayTraffic>(); t.Cargo = true; t.Begin(this); g.gameObject.AddComponent<TunnelGate>().Begin(t);
         }
 
         /// Cuts a piece out of the big no-go areas.

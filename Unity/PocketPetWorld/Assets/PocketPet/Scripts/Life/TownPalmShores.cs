@@ -102,6 +102,8 @@ namespace PocketPet
             var sea = Rect.MinMaxRect(World.xMin - 300, SandEdge - 900, World.xMax + 300, SandEdge + 4);
             Look.Ground(root, sea, OceanY, water, "Ocean");
             Look.Ground(root, sea, OceanY - 3, deep, "Sea bed");
+            // The harbor reaches in to the quay, further than the beach does.
+            var harbor = Rect.MinMaxRect(HarborWest, SandEdge + 4, RiverW, -680); Look.Ground(root, harbor, OceanY, water, "Harbor water"); Look.Ground(root, harbor, OceanY - 3, deep, "Harbor bed");
             Map.Add((Rect.MinMaxRect(World.xMin, World.yMin, World.xMax, SandEdge), MapWater, 4));
             // Foam where the waves break.
             ShoreFoam(CliffEast, RiverW);

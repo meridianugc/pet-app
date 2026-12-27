@@ -86,7 +86,7 @@ namespace PocketPet
             k.Block(stone, P(5, 0, 13), V(6, 1.1f, 0.8f), 0, 0.5f); k.Box(walnut, P(5, 1.14f, 12.95f), V(6.3f, 0.08f, 1.1f), 0, 0.5f);
             for (int r = 0; r < 4; r++) for (int c = 0; c < 9; c++) { k.Box(dark, P(3 + c * 0.5f, 1.7f + r * 0.42f, 15.02f), V(0.4f, 0.34f, 0.06f), 0, 0.5f); if ((r * 5 + c * 3) % 4 != 0) k.Box(brass, P(3 + c * 0.5f, 1.68f + r * 0.42f, 14.98f), V(0.07f, 0.2f, 0.03f), 0, 0.5f); }
             Sign(P(5, 3.9f, 15.0f), 180, "THE SUMMIT", "#26394F", 5, 0.8f);
-            block(2, 8, 12, 14);
+            block(2, 8, 12, 14); block(0, 18, 15, 18);      // behind the desk wall there's no room, only the back of it
             var desk = Group("Front desk", V(5, 0, 13)); var fb = desk.AddComponent<BoxCollider>(); fb.center = V(0, 0.9f, 0); fb.size = V(6, 1.8f, 1.0f);
             Station(desk, "desk", "Front desk", V(5, 0, 11.6f), 0);
             Person("clerk", "Front desk", "Suit_Female", 3, 1, 1, 1, V(5.4f, 0, 14.1f), 180, false);

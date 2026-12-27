@@ -295,7 +295,7 @@ namespace PocketPet
             {
                 float mid = (x0 + x1) / 2, l = x1 - x0; k.Box(ab.Dark, P(mid, 1.3f, z), V(l, 2.6f, 0.12f)); for (float x = x0 + 0.12f; x < x1; x += 0.24f) foreach (int e in new[] { -1, 1 }) k.Box(ab.Wood, P(x, 1.35f, z + e * 0.09f), V(0.1f, 2.5f, 0.07f)); k.Box(ab.Stone, P(mid, 0.09f, z), V(l, 0.18f, 0.34f)); k.Box(ab.Steel, P(mid, 2.64f, z), V(l, 0.08f, 0.34f), 0, 0.5f, true, true);
             }
-            WallX(22, 0, 72);      // the only ways past are the scanner, the passport desks and the exit
+            WallX((int)z, 0, 72);      // the only ways past are the scanner, the passport desks and the exit
             for (int i = 0; i < 3; i++) LitPoster(k, P(49 + i * 3.2f, 0, z - 0.2f), 180, 2.2f, 30 + i); for (int i = 0; i < 3; i++) LitPoster(k, P(4 + i * 5, 0, z + 0.2f), 0, 2.2f, 40 + i);
             for (int i = 0; i < 3; i++)
             {
