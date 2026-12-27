@@ -65,7 +65,14 @@ namespace PocketPet
         public bool Sniping => perch != null;
 
         float aimYaw, aimPitch, recoil, swayT, breath = 1, breathOutUntil, boltAt, reloadAt = -1, flashA, hitShowUntil;
-        int zoomIx, inMag;
+        int inMag;
+        float zoomF = 3;                      // the scope's power, anywhere between its lowest and highest (the slider)
+        /// The nearest of the scope's printed steps; setting it jumps the slider there.
+        int zoomIx
+        {
+            get { var z = Glass.Zooms; int best = 0; for (int i = 1; i < z.Length; i++) if (Mathf.Abs(z[i] - zoomF) < Mathf.Abs(z[best] - zoomF)) best = i; return best; }
+            set { var z = Glass.Zooms; zoomF = z[Mathf.Clamp(value, 0, z.Length - 1)]; }
+        }
         bool scoped;                          // false: the wide look-around view, true: through the glass
         const float WideFov = 52;
         Vector2 tapFrom; float tapAt = -1; bool tapMoved;
@@ -97,7 +104,9 @@ namespace PocketPet
 
         int Scope => Mathf.Clamp(Save.scope, 0, Arms.Scopes.Length - 1);
         Arms.Scope Glass => Arms.Scopes[Mathf.Max(1, Scope)];
-        float Zoom => Glass.Zooms[Mathf.Clamp(zoomIx, 0, Glass.Zooms.Length - 1)];
+        float ZoomLo => Glass.Zooms[0];
+        float ZoomHi => Glass.Zooms[Glass.Zooms.Length - 1];
+        float Zoom => Mathf.Clamp(zoomF, ZoomLo, ZoomHi);
         float Fov => 36f / Zoom;
         /// The sniper rifle in his hand, or else the best one he owns.
         int SniperGun
@@ -327,7 +336,7 @@ namespace PocketPet
             Life.PlayClip(Arms.Sound("reload"), 0.5f);
             Sfx("ui_open_002", 0.4f);
             if (Save.First("sniper"))
-                Toast("Look around, then tap someone (or +) to bring the scope up. Zoom out all the way to lower it. Hold your breath to steady the shot, and lead people who are walking.");
+                Toast("Look around, then tap someone (or slide the zoom up) to bring the scope up. Slide it to the bottom to lower it. Hold your breath to steady the shot, and lead people who are walking.");
             else if (!hitQueued) Toast(p.Name + ". " + (wind.magnitude > 2.5f ? "Windy today." : "Calm air.") + (Save.suppressor ? " Suppressor on." : ""));
             if (hitQueued) { hitQueued = false; contractCool = 0; TakeContract(); }
         }
@@ -614,7 +623,8 @@ namespace PocketPet
             if (fingers >= 2)
             {
                 float d = (a - b).magnitude;
-                if (pinchLast > 0 && Mathf.Abs(d - pinchLast) > Screen.height * 0.07f) { ZoomStep(d > pinchLast ? 1 : -1); pinchLast = d; }
+                if (pinchLast > 0 && scoped && d > 1) { PinchZoom(d / pinchLast); pinchLast = d; }
+                else if (pinchLast > 0 && Mathf.Abs(d - pinchLast) > Screen.height * 0.07f) { ZoomStep(d > pinchLast ? 1 : -1); pinchLast = d; }
                 else if (pinchLast <= 0) pinchLast = d;
                 aimFinger = -1;
             }
@@ -648,6 +658,63 @@ namespace PocketPet
             int was = zoomIx;
             zoomIx = Mathf.Clamp(zoomIx + d, 0, Glass.Zooms.Length - 1);
             if (zoomIx != was) Sfx("ui_click_002", 0.35f);
+        }
+
+        /// Pinching through the glass changes the power smoothly; squeezing on past the lowest lowers the scope.
+        float pinchLow = 1;
+        void PinchZoom(float k)
+        {
+            float was = zoomF;
+            zoomF = Mathf.Clamp(Zoom * k, ZoomLo, ZoomHi);
+            if (zoomF <= ZoomLo + 0.01f && k < 1) { pinchLow *= k; if (pinchLow < 0.8f) { pinchLow = 1; ScopeUp(false); } } else pinchLow = 1;
+            if (Mathf.FloorToInt(was) != Mathf.FloorToInt(zoomF)) Sfx("ui_click_002", 0.15f);
+        }
+
+        // ---------- The zoom slider: bottom notch = the wide view, then the scope's lowest power up to its highest ----------
+        const float SlideTall = 300, SlideWide = 0.12f;
+        RectTransform zoomKnob, zoomFill; Text zoomKnobText, zoomTopText;
+
+        /// The slider's spot for the current view, 0 (wide, at the bottom) to 1 (highest power, at the top).
+        float ZoomSlideV => !scoped ? 0 : SlideWide + (1 - SlideWide) * Mathf.InverseLerp(Mathf.Log(ZoomLo), Mathf.Log(ZoomHi), Mathf.Log(Zoom));
+
+        void ZoomSlideTo(float v)
+        {
+            if (v < SlideWide * 0.6f) { ScopeUp(false); return; }
+            float was = Zoom;
+            if (!scoped) ScopeUp(true);
+            float t = Mathf.Clamp01((v - SlideWide) / (1 - SlideWide));
+            zoomF = Mathf.Exp(Mathf.Lerp(Mathf.Log(ZoomLo), Mathf.Log(ZoomHi), t));
+            if (Mathf.FloorToInt(was) != Mathf.FloorToInt(zoomF)) Sfx("ui_click_002", 0.15f);
+        }
+
+        void BuildZoomSlider(RectTransform parent)
+        {
+            var track = Ui.Panel("Zoom slider", parent, new Color(0.05f, 0.06f, 0.08f, 0.55f), true);
+            track.type = Image.Type.Sliced;
+            Thumbs.Put(track.rectTransform, new Vector2(97, 290 + SlideTall / 2), new Vector2(64, SlideTall));
+            var fill = Ui.Panel("Fill", track.transform, new Color(1, 1, 1, 0.22f), true); fill.raycastTarget = false;
+            zoomFill = fill.rectTransform; zoomFill.anchorMin = new Vector2(0.5f, 0); zoomFill.anchorMax = new Vector2(0.5f, 0); zoomFill.pivot = new Vector2(0.5f, 0);
+            // The wide notch at the bottom, a line where the glass starts.
+            var notch = Ui.Panel("Notch", track.transform, new Color(1, 1, 1, 0.5f)); notch.sprite = null; notch.raycastTarget = false;
+            Ui.Place(notch.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(0, 32 + (SlideTall - 64) * SlideWide * 0.8f), new Vector2(40, 3));
+            Hud.Art(track.transform, ActIcons.Art("eyes"), new Vector2(0, -SlideTall / 2 - 26), 36);
+            var knob = Ui.Panel("Knob", track.transform, Color.white, true); knob.raycastTarget = false;
+            zoomKnob = knob.rectTransform; zoomKnob.anchorMin = zoomKnob.anchorMax = new Vector2(0.5f, 0); zoomKnob.sizeDelta = new Vector2(70, 70);
+            zoomKnobText = Ui.Label("Power", zoomKnob, "", 20, Shapes.Hex("#15181F"), true); zoomKnobText.raycastTarget = false; Ui.Stretch(zoomKnobText.rectTransform);
+            zoomTopText = Ui.Label("Most", track.transform, "", 18, Color.white, true); zoomTopText.raycastTarget = false; Ui.Shadow(zoomTopText, 0.7f, 2);
+            Ui.Place(zoomTopText.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 0), new Vector2(0, 8), new Vector2(90, 26));
+            var drag = track.gameObject.AddComponent<SlideBar>();
+            drag.Moved = local => ZoomSlideTo(Mathf.InverseLerp(32, SlideTall - 32, local.y));
+        }
+
+        void ZoomSliderTick()
+        {
+            if (zoomKnob == null) return;
+            float y = Mathf.Lerp(32, SlideTall - 32, ZoomSlideV);
+            zoomKnob.anchoredPosition = new Vector2(0, y);
+            zoomFill.anchoredPosition = Vector2.zero; zoomFill.sizeDelta = new Vector2(64, y + 32);
+            zoomKnobText.text = scoped ? Zoom.ToString(Zoom < 10 ? "0.0" : "0") + "x" : "wide";
+            zoomTopText.text = ZoomHi.ToString("0") + "x";
         }
 
         void ScopeUp(bool up)
@@ -1292,8 +1359,7 @@ namespace PocketPet
             AtCorner(holdImg, 300, 97, 60); Hud.AddCaption(holdImg.transform, "Hold breath");
             hold.gameObject.AddComponent<HoldButton>().Changed = d => { holding = d && Time.unscaledTime > breathOutUntil; };
             RingPart("Breath back", holdImg.transform, new Color(1, 1, 1, 0.2f), 132, 0.07f); breathRing = RingPart("Breath", holdImg.transform, Shapes.Hex("#9FD4FF"), 132, 0.07f);
-            Hud.RoundButton(scopeSafe, "plus", HudDark, Color.white, 100, () => ZoomStep(1), out var plus); AtCorner(plus, 97, 345, 50); Hud.AddCaption(plus.transform, "Closer");
-            Hud.RoundButton(scopeSafe, "minus", HudDark, Color.white, 92, () => ZoomStep(-1), out var minus); AtCorner(minus, 225, 400, 46); Hud.AddCaption(minus.transform, "Wider");
+            BuildZoomSlider(scopeSafe);
             Hud.RoundButton(scopeSafe, "eye", HudDark, Shapes.Hex("#7CFF8A"), 108, () => { nightVision = !nightVision; }, out nvBtn); AtCorner(nvBtn, 410, 250, 54); Hud.AddCaption(nvBtn.transform, "Night"); nvButton = nvBtn.gameObject;
             ammoText = Ui.Label("Ammo", scopeSafe, "", 24, Color.white, true, TextAnchor.MiddleRight); Ui.Shadow(ammoText, 0.7f, 2);
             Ui.Place(ammoText.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30, -140), new Vector2(300, 34));
@@ -1395,7 +1461,8 @@ namespace PocketPet
             rangeText2.text = g.Rangefinder ? (range > 0 ? "Range " + Mathf.RoundToInt(range) + " m" : "Range ---") : "";
             float cross = Vector3.Dot(wind, Rig.Cam.transform.right);
             windText.text = g.Wind ? "Wind " + Mathf.Abs(cross).ToString("0.0") + " m/s " + (cross > 0.2f ? "→" : cross < -0.2f ? "←" : "·") : "";
-            zoomText.text = scoped ? g.Name + "   " + Zoom + "x" + (Save.suppressor ? "   ·   suppressed" : "") : g.Name + "   ·   wide view";
+            ZoomSliderTick();
+            zoomText.text = scoped ? g.Name + "   " + Zoom.ToString("0.#") + "x" + (Save.suppressor ? "   ·   suppressed" : "") : g.Name + "   ·   wide view";
             int left = Mathf.Max(0, Save.ammo[3] - inMag);
             ammoText.text = reloadAt > 0 ? "Reloading..." : Time.time < boltAt ? "Working the bolt..." : inMag + " / " + left;
             breathRing.fillAmount = breath;
@@ -1554,6 +1621,20 @@ namespace PocketPet
             tex.SetPixels32(px);
             tex.Apply();
             return tex;
+        }
+    }
+
+    /// A bar you press and slide along: reports where the finger is, in the bar's own points from its bottom left.
+    public class SlideBar : MonoBehaviour, IPointerDownHandler, IDragHandler, IInitializePotentialDragHandler
+    {
+        public System.Action<Vector2> Moved;
+        public void OnInitializePotentialDrag(PointerEventData e) => e.useDragThreshold = false;
+        public void OnPointerDown(PointerEventData e) => Report(e);
+        public void OnDrag(PointerEventData e) => Report(e);
+        void Report(PointerEventData e)
+        {
+            var r = (RectTransform)transform;
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(r, e.position, e.pressEventCamera, out var p)) Moved?.Invoke(p - r.rect.min);
         }
     }
 }

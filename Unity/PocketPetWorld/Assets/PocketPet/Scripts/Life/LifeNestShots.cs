@@ -87,6 +87,17 @@ namespace PocketPet
                 if (contract != null) { AimAt(zoneAt); aimPitch = Mathf.Max(aimPitch, 3); }
                 yield return snap(P(n.Id + "-hit"), 1.5f);
                 Check(n.Id + ": contract", contract != null);
+                if (n == mine[0])
+                {
+                    ZoomSlideTo(1); for (int i = 0; i < 5; i++) yield return null;
+                    Check("zoom slider: top = most power", scoped && Mathf.Abs(Zoom - ZoomHi) < 0.05f, Zoom.ToString("0.0") + "x of " + ZoomHi);
+                    ZoomSlideTo(0.5f); for (int i = 0; i < 5; i++) yield return null;
+                    Check("zoom slider: middle is between steps", scoped && Zoom > ZoomLo + 0.2f && Zoom < ZoomHi - 0.2f, Zoom.ToString("0.0") + "x");
+                    yield return snap(P("zoomslider"), 1.0f);
+                    ZoomSlideTo(0.02f); for (int i = 0; i < 5; i++) yield return null;
+                    Check("zoom slider: bottom = wide view", !scoped);
+                    yield return snap(P("zoomwide"), 0.5f);
+                }
                 LeaveNest(false);
                 for (int i = 0; i < 10; i++) yield return null;
                 var me = You.transform.position;
