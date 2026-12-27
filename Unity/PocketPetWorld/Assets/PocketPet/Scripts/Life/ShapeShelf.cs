@@ -436,7 +436,7 @@ namespace PocketPet
                     if (s.Wide) m.SetIndexBufferData(indexes.Reinterpret<uint>(1), 0, 0, s.Indexes, Quiet); else m.SetIndexBufferData(indexes.Reinterpret<ushort>(1), 0, 0, s.Indexes, Quiet);
                     m.subMeshCount = s.Parts.Length;
                     for (int i = 0; i < s.Parts.Length; i++) m.SetSubMesh(i, s.Parts[i], Quiet);
-                    MeshThin.Put(m, s.Lods);
+                    m.bounds = s.Box; MeshThin.Put(m, s.Lods);
                     m.bounds = s.Box; m.UploadMeshData(true);
                     s.Mesh = m; Held += s.Bytes;
                     for (int u = s.First; u < s.First + s.Users; u++) if (users[u].F != null) users[u].F.sharedMesh = m;

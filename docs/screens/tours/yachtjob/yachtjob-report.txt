@@ -1,0 +1,54 @@
+ok    can walk up the stern steps
+ok    can walk along the side deck
+ok    can walk into the cabin
+ok    can walk to the safe
+ok    can walk aft deck into the salon
+ok    can walk salon into the cabin
+ok    can walk to the sea gate
+ok    not through her side
+ok    the party's here: 12 people
+ok    swimming beside her
+ok    standing on the platform: feet at -1.00
+ok    strangers go over the side
+ok    you noticed the boat
+ok    can photograph The yacht: sees 0, 59 m
+ok    can photograph The stern platform: sees 1, 10 m
+ok    can photograph The deckhand: sees 2, 11 m
+ok    can photograph Conrad Vale: sees 3, 11 m
+ok    can photograph The cabin window: sees 4, 9 m
+ok    boarding: they're at the curb: (168.00, 0.00, -643.40)
+ok    boarding: the tender's offered
+ok    boarding: riding
+ok    boarding: aboard: (158.80, 0.00, -757.00)
+ok    boarding: masks offered
+ok    boarding: he gives the numbers
+ok    boarding: the picture swings out
+ok    boarding: emptied it: $235,830, alarm, 138 s left
+ok    boarding: the jet ski's offered
+ok    boarding: on the water: (172.00, -1.16, -769.50)
+ok    boarding: back on the dock: (603.05, 0.00, -742.35)
+ok    boarding: in their car: 1195 m
+ok    boarding: got away: bag $235,830, wanted 0
+ok    swim: they're at the curb: (168.00, 0.00, -643.40)
+ok    swim: the picture swings out
+ok    swim: three numbers: 6 s
+ok    swim: emptied it: $236,486, nobody noticed
+ok    swim: the jet ski's offered
+ok    swim: on the water: (172.00, -1.30, -769.50)
+ok    swim: back on the dock: (603.05, 0.00, -742.35)
+ok    swim: in their car: 1195 m
+ok    swim: got away: bag $236,486, wanted 0
+ok    guest: they're at the curb: (168.00, 0.00, -643.40)
+ok    guest: the tender's offered
+ok    guest: riding
+ok    guest: aboard: (158.80, 0.00, -757.00)
+ok    guest: Vale's busy: 204 s
+ok    guest: the picture swings out
+ok    guest: three numbers: 8 s
+ok    guest: emptied it: $237,903, nobody noticed
+ok    guest: the jet ski's offered
+ok    guest: on the water: (172.00, -1.25, -769.50)
+ok    guest: back on the dock: (603.05, 0.00, -742.35)
+ok    guest: in their car: 1195 m
+ok    guest: got away: bag $237,903, wanted 0
+ALL GOOD

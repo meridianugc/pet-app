@@ -398,6 +398,8 @@ namespace PocketPet
             mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTriangles(t, 0); mesh.RecalculateBounds(); MeshThin.Mark(mesh, 0, t.Count, true);
             if (release) MeshPack.Finish(mesh); else MeshPack.Early(mesh);
             var go = new GameObject("Shade"); go.transform.SetParent(root, false);
+            // What stands inside a shop throws no shadow you could see through the glass from across the street.
+            if (root.parent != null && root.parent.name == "Inside") go.layer = Reach.RoomShade;
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>(); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly; r.receiveShadows = false;
             r.sharedMaterial = shadeOnly != null ? shadeOnly : shadeOnly = Shapes.Mat(Color.gray, 0.1f);

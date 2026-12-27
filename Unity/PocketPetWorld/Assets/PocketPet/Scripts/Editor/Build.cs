@@ -160,15 +160,15 @@ namespace PocketPet.EditorTools
             Save("Grass", "PocketPet/Grass", null);
             // Real surfaces (Surf.cs): color, bumps, shine; the same with big soft patches for wide
             // ground; and faint bumps only, for plain painted things.
-            Save("Surf", "Universal Render Pipeline/Lit", Surface);
-            Save("SurfMacro", "Universal Render Pipeline/Lit", m =>
+            Save("Surf", "PocketPet/Surf", Surface);
+            Save("SurfMacro", "PocketPet/Surf", m =>
             {
                 Surface(m);
                 m.SetTexture("_DetailAlbedoMap", SurfMap("macro_l.jpg"));
                 m.SetFloat("_DetailAlbedoMapScale", 1);
                 m.EnableKeyword("_DETAIL_MULX2");
             });
-            Save("SurfMicro", "Universal Render Pipeline/Lit", m => { m.SetTexture("_BumpMap", SurfMap("micro_n.jpg")); m.EnableKeyword("_NORMALMAP"); });
+            Save("SurfMicro", "PocketPet/Surf", m => { m.SetTexture("_BumpMap", SurfMap("micro_n.jpg")); m.EnableKeyword("_NORMALMAP"); });
             Save("Sky", "PocketPet/Sky", null);
             Save("Sea", "PocketPet/Sea", null);
             Save("OnePass", "PocketPet/OnePass", null);

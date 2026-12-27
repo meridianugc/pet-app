@@ -1,0 +1,31 @@
+ok    sport: riding it
+ok    sport: hands on the grips: (0.008, 0.008)
+sport: 0-60 in 2.4 s, 123 mph after 9 s, at (-344.00, 0.00, 385.45)
+ok    cruiser: riding it
+ok    cruiser: hands on the grips: (0.007, 0.007)
+cruiser: 0-60 in 4.7 s, 75 mph after 9 s, at (-344.00, 0.00, 601.48)
+ok    chopper: riding it
+ok    chopper: hands on the grips: (0.008, 0.008)
+chopper: 0-60 in 5.4 s, 70 mph after 9 s, at (-344.57, 0.00, 628.05)
+ok    motard: riding it
+ok    motard: hands on the grips: (0.031, 0.031)
+motard: 0-60 in 3.7 s, 81 mph after 9 s, at (-344.00, 0.00, 567.34)
+ok    sidecar: riding it
+ok    sidecar: hands on the grips: (0.000, 0.000)
+sidecar: 0-60 in never, 58 mph after 9 s, at (-344.00, 0.00, 698.42)
+ok    RR 1000: holds a wheelie: up 6.3 s, highest 55 degrees, 627 ft
+ok    Heritage 114: holds a wheelie: up 6.0 s, highest 44 degrees, 304 ft
+ok    SM 450: holds a wheelie: up 6.0 s, highest 57 degrees, 420 ft
+ok    flat out, it loops over backwards
+ok    back on your feet: hp 63
+Kaze RR 1000: leaned 57 degrees, knee down 2.0 s
+ok    knee on the road
+Iron Horse Heritage 114: leaned 36 degrees, knee down 0.0 s
+Iron Horse Longfork: leaned 32 degrees, knee down 0.0 s
+Cobalt SM 450: leaned 52 degrees, knee down 0.0 s
+Iron Horse Heritage 114 with sidecar: leaned 5 degrees, knee down 0.0 s
+ok    splitting counted: 1
+ok    hitting a car throws you
+cost: bike 533.6 ms a frame and 104 draws, car 504.9 ms and 45 draws (this machine has no graphics chip, compare only)
+ALL GOOD
+done

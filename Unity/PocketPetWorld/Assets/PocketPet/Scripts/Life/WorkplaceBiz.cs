@@ -68,7 +68,7 @@ namespace PocketPet
             Put(new[] { "laptop" }, V(15.6f, 0.78f, 9.75f), 0, V(0.4f, 0.25f, 0.3f), false);
             Put(new[] { "lampSquareTable" }, V(16.3f, 0.78f, 9.7f), 0, V(0.3f, 0.5f, 0.3f), false);
             Put(new[] { "pottedPlant" }, V(17.3f, 0, 11.3f), 0, V(0.6f, 1.2f, 0.6f), false);
-            Town.Sign(P(15.6f, 2.3f, 11.86f), 180, "CEO", color, 1.4f, 0.4f, root);
+            Town.Sign(P(15.6f, 2.3f, NextBizRoom == "bank" ? 11.72f : 11.86f), 180, "CEO", color, 1.4f, 0.4f, root);
             Put(new[] { "filing" }, V(14.2f, 0, 11.65f), 180, V(0.5f, 1.05f, 0.55f));
             Rug(V(15.6f, 0.012f, 9.9f), V(3.0f, 0.01f, 2.4f), "#4A5568");
             Station(g, "ceo", "Your desk", V(15.6f, 0, 8.9f), 0);
@@ -306,7 +306,7 @@ namespace PocketPet
             yield return null;
             // The vault: a big round door on the back wall.
             var vault = Group("Vault", V(9.5f, 0, 11.7f));
-            Put(new[] { "vaultDoor" }, V(9.5f, 0.15f, 11.98f), 180, V(2.9f, 2.9f, 0.4f), false);
+            var behind = BankVaultSteps(); while (behind.MoveNext()) yield return null;
             yield return null;
             Put(new[] { "ropeLine" }, V(6.0f, 0, 5.2f), 0, V(3.0f, 0.95f, 0.3f), false);
             yield return null;
@@ -316,7 +316,7 @@ namespace PocketPet
             yield return null;
             for (int i = 0; i < 2; i++) Put(new[] { "filing" }, V(6.2f + i * 0.55f, 0, 11.65f), 180, V(0.5f, 1.35f, 0.55f));
             yield return null;
-            Put(new[] { "flagStand" }, V(12.2f, 0, 11.5f), 180, V(0.5f, 2.4f, 0.3f), false);
+            Put(new[] { "flagStand" }, V(13.2f, 0, 11.4f), 180, V(0.5f, 2.4f, 0.3f), false);
             yield return null;
             Put(new[] { "laptop" }, V(3.0f, 0.78f, 9.4f), 270, V(0.36f, 0.24f, 0.26f), false);
             yield return null;

@@ -188,8 +188,8 @@ namespace PocketPet
                 if (Step == 0)
                 {
                     float d = Flat(B.P - A.P); A.P.y = Mathf.Lerp(A.P.y, B.P.y, dt * 4);
-                    if (d > 0.75f && T < 9) { A.Now = Doing.Stop; C.Move(A, B.P, 3.4f, dt); if (B.Now == Doing.Inside) End(); return; }
-                    if (T >= 9) { End(); return; }
+                    if (d > 0.75f && T < 15) { A.Now = Doing.Stop; C.Move(A, B.P, 3.4f, dt); if (B.Now == Doing.Inside) End(); return; }
+                    if (T >= 15) { End(); return; }
                     Step = 1; T = 0; At = B.P; Prop.SetActive(true); Says(B, Last = "Hey! My purse! Stop him!", 3.4f);
                     B.Body.Hands.Clear(); B.Way.Clear(); B.At = 0; B.Goal = null; B.Here = null; B.Now = Doing.Stop; B.Reason = Why.Stare; B.Timer = 1e6f; B.Body.Clip = null;
                     A.Now = Doing.Walk; A.Way.Clear(); A.At = 0; A.Rush = 4.4f; C.Run(A, B.P);
@@ -319,7 +319,7 @@ namespace PocketPet
             switch (kind)
             {
                 case Drama.Snatch:
-                    m.B = strangers.Find(p => Good(p, 8, 32) && p.With.Count == 0 && p.Pram == null && p.Dog == null && p.Sort != Sort.Jogger && p.Body.A.Model.Contains("Female") && InView(p.P, 40));
+                    m.B = strangers.Find(p => Good(p, 8, 32) && p.With.Count == 0 && p.Pram == null && p.Dog == null && p.Sort != Sort.Jogger && p.Body.A.Model.Contains("Female") && InView(p.P, 40) && p.Goal != null && Flat(p.Goal.Door - p.P) > 24);      // not about to step inside
                     if (m.B == null) return null;
                     foreach (var p in strangers) if (p != m.B && Good(p, 6, 55) && p.With.Count == 0 && p.Pram == null && p.Dog == null && !p.Bag && !p.Body.A.Model.Contains("Female") && !p.Body.A.Model.StartsWith("Suit") && (m.A == null || Flat(p.P - m.B.P) < Flat(m.A.P - m.B.P))) m.A = p;
                     if (m.A == null || Flat(m.A.P - m.B.P) > 26) return null;
@@ -335,7 +335,7 @@ namespace PocketPet
                     if (m.A == null) return null;
                     m.A.Body.Hands.Clear(); break;
                 case Drama.Wallet:
-                    m.A = strangers.Find(p => Good(p, 3, 14) && p.With.Count == 0 && p.Pram == null && p.Sort != Sort.Jogger && InView(p.P, 20) && Vector3.Dot(p.P - eye, Quaternion.Euler(0, p.Yaw, 0) * Vector3.forward) > 0);
+                    m.A = strangers.Find(p => Good(p, 3, 26) && p.With.Count == 0 && p.Pram == null && p.Sort != Sort.Jogger && InView(p.P, 45) && Open(p.P) && Vector3.Dot((p.P - eye).normalized, Quaternion.Euler(0, p.Yaw, 0) * Vector3.forward) > -0.4f);
                     if (m.A == null) return null;
                     m.At = m.A.P; m.Prop = StreetThings.Wallet(transform); m.Prop.transform.SetPositionAndRotation(m.At + Vector3.up * 0.012f, Quaternion.Euler(0, Random.value * 360, 0));
                     break;
@@ -348,6 +348,9 @@ namespace PocketPet
             foreach (var p in new[] { m.A, m.B }) if (p != null) p.In = kind == Drama.Wallet ? null : m;
             moment = m; return m;
         }
+
+        /// Room to stand there: no planter, sign or wall in the way (people don't count).
+        static bool Open(Vector3 at) { foreach (var c in Physics.OverlapSphere(at + Vector3.up * 0.95f, 0.45f, ~0, QueryTriggerInteraction.Ignore)) if (c.GetComponentInParent<Avatar>() == null) return false; return true; }
 
         void HoldProp() { var m = moment; if (m != null && m.Kind == Drama.Snatch && m.Prop != null && m.Hand != null) m.Prop.transform.SetPositionAndRotation(m.Hand.position - Vector3.up * 0.05f, m.A.Body.A.transform.rotation * Quaternion.Euler(0, 90, 0)); }
     }

@@ -10,7 +10,7 @@ namespace PocketPet
     /// Can a tap ever take you out of the map? OnlyShots "taps" (1980-1999; "tapsvault" is only the vault and the hideout): goes into every room there is, taps the
     /// floor, the walls and past them from all over the room, really walks some of those taps, then puts you where you
     /// should never be and sees that you come back. Out in town it taps at houses and fences. Report: taps-report.txt.
-    /// "wallscanrooms" goes into the same rooms and looks for blocked squares with nothing standing on them (RoomScan)
+    /// "wallscanrooms" (and "wallscanrooms2" for the ones you only see on a mission, a ride or abroad) goes into the same rooms and looks for blocked squares with nothing standing on them (RoomScan)
     public partial class Life
     {
         IEnumerator TapShots(Func<string, float, IEnumerator> snap, string folder)
@@ -48,7 +48,7 @@ namespace PocketPet
             IEnumerator Room(string name, Workplace w = null, bool pictures = false)
             {
                 Shut(); yield return Fast(0.4f); var g = You.Grid; rooms++;
-                if (OnlyShots == "wallscanrooms") { yield return RoomScan(name, g, Note, k => bad += k, snap); yield break; }
+                if (OnlyShots.StartsWith("wallscanrooms")) { yield return RoomScan(name, g, Note, k => bad += k, snap); yield break; }
                 var enter = You.transform.position; var open = new List<Vector2Int>(); var shut = new List<Vector2Int>();
                 // Everywhere you can get to from the door.
                 var seen = new HashSet<Vector2Int>(); var next = new Queue<Vector2Int>(); var c0 = HouseGrid.ToCell(enter); if (!g.Walkable(c0)) c0 = g.NearestWalkable(c0, c0); seen.Add(c0); next.Enqueue(c0);
@@ -119,6 +119,25 @@ namespace PocketPet
             Shut(); if (InCar) ExitCar(); SetSpeed(1); Save.day = 10; Save.minute = 13 * 60; Save.money = 20000000; Save.wanted = 0; Rig.SetFirstPerson(true);
 
             if (OnlyShots == "tapsvault") { yield return Plain("vault", Vault); yield return Plain("hideout", SecretRoom); Save.garage = 2; Save.gunRoom = true; yield return Plain("vault with the tunnel", Vault); yield return Plain("hideout with the tunnel", SecretRoom); Note(bad == 0 ? "ALL PASSED" : bad + " FAILED"); Application.logMessageReceived -= Heard; Time.captureDeltaTime = 0; yield break; }
+
+            if (OnlyShots == "wallscanrooms2")
+            {
+                // The rooms you only get into on a mission, on a ride, behind bars, abroad, or in somebody else's house.
+                IEnumerator Once(string name, Func<Workplace> make) { var w = make(); yield return Plain(name, w); if (w != null) Destroy(w.gameObject); yield return null; }
+                Workplace Made(string id, float x, float z) => Workplace.Build(transform, id, new Vector3(x, 0, z));
+                Workplace Shop(string id, float x) { string keep = Workplace.NextBizRoom; Workplace.NextBizId = Workplace.NextBizRoom = id; Workplace.NextBizName = "Back room"; Workplace.NextBizColor = "#B3261E"; var w = Made("biz", x, 30); Workplace.NextBizRoom = keep; return w; }
+                yield return Once("lockup", () => Start("lockup", false)); yield return Once("prison", () => Start("prison", false));
+                for (int i = 0; i < 12; i++) { int k = i; yield return Once("somebody's house " + k, () => { Workplace.NextHouse = k; Workplace.NextWealth = k / 11f; Workplace.NextDark = false; return Workplace.Build(transform, "house", HouseAt); }); }
+                yield return Once("gala", () => NewGala(false)); yield return Once("evidence", () => Made("evidence", 820, 150)); foreach (int s in new[] { 2, 3 }) yield return Once("hold " + s, () => { Workplace.HoldStrong = s; return Made("hold", 1160, 180); });
+                yield return Once("chop shop", () => Shop("chop", 5440)); yield return Once("spark lab", () => Shop("sparklab", 4900)); yield return Once("yacht cabin", () => Shop("yachtcabin", 5200));
+                yield return Once("car warehouse", () => Workplace.Build(transform, "warehouse", WareAt)); yield return Once("tunnel station", () => Workplace.Build(transform, "station", StationAt));
+                foreach (var id in new[] { "italy", "sweden", "norrland" }) yield return Once("airport " + id, () => { Workplace.NextAir = StyleFor(id); var w = Made("airport", 5350, 30); Workplace.NextAir = null; return w; });
+                for (int c = 0; c < 3; c++) { int n = c; yield return Once("concourse " + n, () => Made("concourse" + n, 5800, 30)); }
+                foreach (var (id, x) in new[] { ("airbridge", 6000f), ("airtrain", 6100f), ("citytrain", 7200f), ("cabin", 5700f), ("understop", 7600f), ("undervault", 7400f) }) yield return Once(id, () => Made(id, x, id == "undervault" ? 160 : 30));
+                yield return Once("tower cab", () => Workplace.Build(transform, "towercab", Workplace.CabOrigin));
+                foreach (var (id, z) in new[] { ("deploy", 200f), ("deploysnow", 1400f), ("deployjungle", 2600f) }) yield return Once(id, () => Made(id, 4400, z)); yield return Once("fleet", () => Made("fleet", 6000, 200));
+                Application.logMessageReceived -= Heard; Time.captureDeltaTime = 0; Note(rooms + " rooms"); Note(bad == 0 ? "ALL PASS" : bad + " FAILED"); yield break;
+            }
 
             // The bug itself: level 4, standing by the round table, tapping at the walls all the way round.
             You.Place(Town.TerminalStand + new Vector3(0, 0, -3), 0); yield return Fast(1); EnterTerminal(airHome, airHome.Entry, 0); yield return Fast(1.5f);

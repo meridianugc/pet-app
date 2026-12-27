@@ -65,7 +65,7 @@ namespace PocketPet
             var marble = Surf.Get("marble", "#33463D", 1); var stone = Surf.Get("ashlar", "#8C8172", 0.9f); var carpet = Surf.Get("carpet", "#6B1F26", 1); var green = Surf.Get("carpet", "#2F4A3E", 1); var cream = Look.Paint("#CDBE9C"); var ceil = Look.Paint("#B8AB8E"); var warm = Shapes.Glow(Shapes.Hex("#FFD79A"));
             var corridor = new CutLook { Floor = carpet, Wall = Look.Paint("#7D5A41"), Dado = walnut, Trim = dark, Ceiling = ceil, DadoH = 1.25f, Panels = true };
             var grand = new CutLook { Floor = marble, Wall = Look.Paint("#4E6257"), Dado = walnut, Trim = dark, Ceiling = ceil, DadoH = 1.5f, Panels = true };
-            var room = new CutLook { Floor = marble, Wall = stone, Dado = walnut, Trim = dark, Ceiling = null, DadoH = 1.7f, Panels = true };
+            var room = new CutLook { Floor = null, Wall = stone, Dado = walnut, Trim = dark, Ceiling = null, DadoH = 1.7f, Panels = true };
             var office = new CutLook { Floor = green, Wall = cream, Dado = walnut, Trim = dark, Ceiling = ceil, DadoH = 1.05f, Panels = true };
             var plain = new CutLook { Floor = Look.Tile("#9BA39A", "#6E766E", 1), Wall = Look.Paint("#A9B09C"), Dado = Look.Paint("#5F7466"), Trim = Shapes.Mat(Shapes.Hex("#3E4A42"), 0.35f), Ceiling = ceil, DadoH = 1.2f };
             var raw = new CutLook { Floor = Surf.Get("slabs", "#5E6864", 1), Wall = Surf.Get("ashlar", "#5F6B66", 0.9f), Dado = null, Trim = null, Ceiling = Surf.Get("concrete", "#565B58", 1) };
@@ -139,23 +139,15 @@ namespace PocketPet
             yield return null;
             // The floor: rings of brass in the marble, and their mark under the table's edge.
             foreach (var q in new[] { 8.0f, 7.8f, 5.6f }) for (int i = 0; i < sides; i++) { float a = i * 360f / sides; var d = Quaternion.Euler(0, a, 0) * Vector3.forward; k.Box(gold, P(cx, 0.006f, cz) + d * q, V(q * Mathf.PI * 2 / sides + 0.02f, 0.012f, q > 7.9f ? 0.1f : 0.04f), a, 0.5f); }
-            foreach (var a in new[] { 0f, 90, 180, 270 }) { var d = Quaternion.Euler(0, a + 20, 0) * Vector3.forward; Lizard(k, gold, P(cx, 0.014f, cz) + d * 6.7f, Quaternion.Euler(90, a + 20, 0), 1.5f); }
-            // The table: a drum with a cloth to the floor, a green top, and what they're deciding about in the middle.
-            k.Cyl(red, P(cx, 0, cz), 2.86f, 0.72f, 40, false, 0.5f, 2.78f); k.Ring(gold, P(cx, 0.03f, cz), 2.87f, 0.05f, 40); k.Cyl(dark, P(cx, 0.72f, cz), 2.95f, 0.07f, 48); k.Ring(brass, P(cx, 0.73f, cz), 2.957f, 0.04f, 48); k.Disc(Surf.Get("leather", "#23402F", 1), P(cx, 0.794f, cz), 2.6f, 48); k.Ring(gold, P(cx, 0.79f, cz), 2.6f, 0.008f, 48);
-            Lizard(k, gold, P(cx + 1.1f, 0.802f, cz - 1.0f), Quaternion.Euler(90, 40, 0), 1.0f);
-            for (int gx = -3; gx <= 3; gx++) for (int gz = -3; gz <= 3; gz++) if (new Vector2(gx, gz).magnitude < 3.4f) Grid.Block(HouseGrid.ToCell(P(cx + gx, 0, cz + gz)));
+            // The floor round the shaft the table goes down. The table itself is in WorkplaceDeepVault.cs.
+            Holed(k, Surf.Get("marble", "#33463D", 1), P(cx, 0, cz), 10, ShaftR, true); ShaftWall(k, P(cx, 0, cz), -14.4f, 0); PlaceLizards(gold);
             for (int i = 0; i < 9; i++)
             {
-                // A place each: papers, a pen, a little lamp, water.
-                var (at, yaw) = CouncilSeat(i); var rot = Quaternion.Euler(0, yaw, 0); var c = O + TableAt + (at - TableAt).normalized * 2.25f + Vector3.up * 0.8f;
-                k.Box(Shapes.Mat(Shapes.Hex(i % 3 == 0 ? "#C9B07A" : "#EFE9DA"), 0.15f), c + rot * V(0.02f, 0.006f, 0), V(0.24f, 0.012f, 0.32f), yaw + i * 7 % 11, 0.5f); k.Box(gold, c + rot * V(0.2f, 0.008f, 0), V(0.012f, 0.012f, 0.15f), yaw + 20, 0.5f);
-                k.Cyl(brass, c + rot * V(-0.32f, 0, 0.12f), 0.07f, 0.02f, 12); k.Tube(brass, c + rot * V(-0.32f, 0, 0.12f), c + rot * V(-0.32f, 0.26f, 0.12f), 0.012f, 6); k.Dome(Shapes.Glow(Shapes.Hex("#3F8F63")), c + rot * V(-0.32f, 0.24f, 0.12f), 0.11f, 0.08f, 14, 4); k.Cyl(Shapes.Mat(Shapes.Hex("#BFD6DE"), 0.9f), c + rot * V(0.34f, 0, 0.14f), 0.035f, 0.11f, 10);
+                var (at, yaw) = CouncilSeat(i); var rot = Quaternion.Euler(0, yaw, 0);
                 Throne(k, O + at + rot * V(0, 0, -0.16f), yaw, dark, red, brass, i == 0); if (i != 8) Grid.Block(HouseGrid.ToCell(O + at));
             }
             yield return null;
-            // A model of the airport, tents and all, with the levels hanging under it.
-            for (int i = 0; i < 7; i++) k.Cyl(Shapes.Mat(Shapes.Hex("#F0F2F4"), 0.3f), P(cx - 0.6f + i * 0.2f, 1.42f, cz), 0.13f, 0.16f, 8, false, 0.5f, 0.01f); k.Box(steelish, P(cx, 1.4f, cz), V(1.7f, 0.04f, 0.6f), 0, 0.5f, true, true);
-            for (int i = 0; i < 8; i++) { float s = 0.75f - i * 0.05f; k.Box(i < 4 ? glow : Shapes.Mat(Shapes.Hex("#4A3A2C"), 0.4f), P(cx, 1.33f - i * 0.065f, cz), V(s * 1.6f, 0.02f, s * 0.7f), i * 9, 0.5f, true, true); } k.Tube(brass, P(cx, 0.79f, cz), P(cx, 1.42f, cz), 0.02f, 8); k.Cyl(brass, P(cx, 0.79f, cz), 0.34f, 0.03f, 24);
+            var table = RoundTable(P(cx, 0, cz), true); while (table.MoveNext()) yield return null;
             var b = k.BuildSteps(root, "Chamber", true, true); while (b.MoveNext()) yield return null;
 
             var map = WallMap(dark, brass); while (map.MoveNext()) yield return null;

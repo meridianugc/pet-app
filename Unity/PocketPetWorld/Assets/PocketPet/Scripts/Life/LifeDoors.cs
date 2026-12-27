@@ -222,6 +222,7 @@ namespace PocketPet
         {
             if (visitJob == null) return;
             if (ShopIn == null) { visitJob = null; return; }
+            if (EvIn != null) return;
             if (visitJob != Save.career || WorkBlocked(Save) != null || Hud.Busy || You.Current != null) return;
             var p = You.transform.position; float yaw = You.transform.eulerAngles.y;
             visitJob = null; ShopIn = null;

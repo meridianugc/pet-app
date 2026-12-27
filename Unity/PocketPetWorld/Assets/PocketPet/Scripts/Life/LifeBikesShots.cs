@@ -26,7 +26,7 @@ namespace PocketPet
 
             if (shop)
             {
-                yield return null; for (float t = 0; t < 30 && (motoShow[3] == null || motoWallAt < Hung.Length); t += Time.unscaledDeltaTime) yield return null;
+                yield return null; for (int f = 0; f < 400 && (motoShow[3] == null || motoWallAt < Hung.Length); f++) yield return null;
                 Check("four bikes out", Array.TrueForAll(motoShow, c => c != null)); Check("parts on the wall", motoWall != null && motoWall.transform.childCount >= Hung.Length - 1, (motoWall != null ? motoWall.transform.childCount : 0) + " of " + Hung.Length);
                 for (int i = 0; i < 4; i++) { var b = motoShow[i].Body; int n = b.GetComponentsInChildren<Renderer>().Length, m = 0; foreach (var r in b.GetComponentsInChildren<Renderer>()) m += r.sharedMaterials.Length; Note(motoShow[i].Spec.Full + ": " + n + " pieces, " + m + " draws, faces pointing nowhere " + Nowhere(b)); }
                 Cam(new Vector3(dx - 9, 3.2f, 404), new Vector3(dx, 2.6f, 374)); yield return snap("1300-front", 2);
@@ -100,7 +100,7 @@ namespace PocketPet
                 {
                     var pad = new Vector3(Town.DriftArea.center.x, 0, Town.DriftArea.center.y); Put(Save.motos[i], pad, 0); yield return null; moto.Launch(i == 0 ? 19 : 14); Rig.Mode = CameraRig.View.Chase; var pose = moto.GetComponent<DirtBike>(); float lean = 0, knee = 0;
                     for (float t = 0; t < 2.4f; t += Time.deltaTime) { Hands(0.55f, i == 4 ? 1 : 0.8f, false); lean = Mathf.Max(lean, Mathf.Abs(pose.LeanNow)); if (pose.KneeDown) knee += Time.deltaTime; yield return null; }
-                    var b = moto.transform; Cam(b.position + b.forward * 3.4f + b.right * 1.4f + Vector3.up * 0.7f, b.position + Vector3.up * 0.6f, 48); yield return snap("136" + i + "-lean", 0); Rig.Mode = CameraRig.View.Chase; Rig.Snap();
+                    var b = moto.transform; Cam(b.position + b.forward * 3.4f + b.right * 1.4f + Vector3.up * 0.7f, b.position + Vector3.up * 0.6f, 48); Time.timeScale = 0; yield return snap("136" + i + "-lean", 0); Time.timeScale = 1; Rig.Mode = CameraRig.View.Chase; Rig.Snap();
                     Note(moto.Spec.Full + (i == 4 ? " with sidecar" : "") + ": leaned " + lean.ToString("0") + " degrees, knee down " + knee.ToString("0.0") + " s"); if (i == 0) Check("knee on the road", knee > 0.4f); Hands(-1, 0, false); moto.Stop();
                 }
 

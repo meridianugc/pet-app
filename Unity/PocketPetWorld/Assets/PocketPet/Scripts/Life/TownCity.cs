@@ -292,9 +292,12 @@ namespace PocketPet
             }
             if (cityHall)
             {
-                CityHall(c.x, r.yMax - 7, parent);
+                CityHall(c.x, r.yMax - 7, parent); HallFront = V(c.x, 0, r.yMax - 7);
             }
         }
+
+        /// The middle of City Hall. Its steps go down toward -z.
+        public static Vector3 HallFront;
 
         /// City Hall: steps up to a row of columns under a pediment, two wings of tall windows, and a
         /// green copper dome on a ring of smaller columns.

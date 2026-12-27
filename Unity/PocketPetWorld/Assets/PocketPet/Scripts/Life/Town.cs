@@ -57,6 +57,7 @@ namespace PocketPet
         public float DealerExitYaw = 270;                             // nose toward Auto Row
         public Vector3 GasPump = new Vector3(57, 0, -50);
         Transform root;
+        internal Transform TopLevel => root;
 
         public const float Sidewalk = 1.6f;
         public const float Lane = 1.9f;      // lane center offset from the road center
@@ -121,7 +122,7 @@ namespace PocketPet
             DriftRoads();
             I35Roads();
             DiagonalRoads();
-            BeltwayRoads();
+            BeltwayRoads(); PlanRail();
             I10WestRoads();
             US287Roads();
             FieldRoads();
@@ -648,6 +649,7 @@ namespace PocketPet
                         if (ParkingGarage.InKeep(at, 0.6f)) continue;        // a garage driveway
                         if (RawDeck(at.x, at.z, 4) > 0) continue;            // under an overpass
                         if (r.Name == "Maple Lane" && at.x > 13 && at.x < 20) continue;
+                        if (r.Name == "Cargo Road" && at.z > CargoZ && at.z < RailZ + 6) continue;      // the railroad runs along that side
                         var toRoad = r.Horizontal ? V(0, 0, -side) : V(-side, 0, 0);
                         StreetLamp(at, toRoad, step <= 18);
                     }
@@ -748,6 +750,7 @@ namespace PocketPet
         /// walls on every level.
         public bool StepOk(Vector3 from, Vector3 to)
         {
+            if (RailStep != null) return RailStep(from, to); if (OnRailBody(to.x, to.z) && !OnRailBody(from.x, from.z)) return false;
             // Up on a roof or a fire escape, only its own edges count.
             if (Rooftops.On != null) return Rooftops.On.Open(to);
             // Down a ramp and in the garage under a building, on foot.

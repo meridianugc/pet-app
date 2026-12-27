@@ -466,7 +466,7 @@ namespace PocketPet
         {
             var d = Ceo.Def(id);
             var site = Town.Site(id);
-            if (d == null || site == null) return;
+            if (d == null || site == null || id == "bank" && BankLocked) return;
             if (!bizRooms.TryGetValue(id, out var room))
             {
                 room = Ready("biz:" + id);

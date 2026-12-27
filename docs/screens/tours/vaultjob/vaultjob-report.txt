@@ -1,0 +1,97 @@
+ok    it's the last one you'd hear about: 9
+ok    down on level 4: under4 (34.0, 0.0, 42.5), Off, $0
+ok    can photograph The round table: saw 0, 6.3 m of 11
+ok    can photograph The lizards in the floor: saw 1, 1.8 m of 7
+ok    can photograph The Chair: saw 2, 4.4 m of 11
+ok    can photograph The guards' radios: saw 3, 2.7 m of 13
+ok    can photograph The red phone: saw 4, 1.1 m of 5
+ok    back in the street: town (273.8, 0.0, 595.0), Off, $0
+ok    loud: they're waiting
+ok    loud: a road out
+ok    loud: on
+ok    loud: the elevator button: ladder, airhotel (14.5, 0.0, 14.1), Inside, $0
+ok    loud: level 4: under4 (34.0, 0.0, 42.5), Inside, $0
+ok    loud: robes on
+ok    loud: partner came along: (34.0, 0.0, 44.4)
+ok    loud: the vault is built
+ok    loud: masks: detective
+ok    loud: the clock runs: 268
+ok    loud: the guards stop being polite
+ok    loud: the Chair stayed
+ok    loud: the gavel
+ok    loud: the table's down
+ok    loud: you can stand on it: ladder, under4 (32.6, 0.0, 17.1), Inside, $0
+ok    loud: at the bottom: undervault (15.6, 0.0, 35.1), Inside, $0, y 0.00
+ok    loud: the door: bomb
+ok    loud: the charge
+ok    loud: open
+ok    loud: you can walk in
+ok    loud: the lizard: gem-stone
+ok    loud: it's yours: $400000, alarm
+ok    loud: the bag: 14 things, undervault (22.0, 0.0, 8.7), Inside, $1996700
+ok    loud: the way up: ladder
+ok    loud: back up: under4 (35.3, 0.0, 16.9), Inside, $1996700
+info  guards upstairs 0, clock 202
+ok    loud: the elevator: ladder
+ok    loud: the lobby: airhotel (14.5, 0.0, 13.5), Inside, $1996700
+ok    loud: out: town (273.8, 0.0, 595.0), Out, $1996700, wanted 1
+ok    loud: get in: key
+ok    loud: got away: bag $1,996,700, wanted 0
+ok    quiet: they're waiting
+ok    quiet: a road out
+ok    quiet: on
+ok    quiet: the elevator button: ladder, airhotel (14.5, 0.0, 14.1), Inside, $0
+ok    quiet: level 4: under4 (34.0, 0.0, 42.5), Inside, $0
+ok    quiet: no robes
+ok    quiet: partner came along: (34.0, 0.0, 44.4)
+ok    quiet: the vault is built
+ok    quiet: nobody's sitting there
+ok    quiet: the wrong lizard does nothing good
+ok    quiet: lizard 1: 1
+ok    quiet: lizard 2: 2
+ok    quiet: lizard 3: 3
+ok    quiet: lizard 4: 4
+ok    quiet: the table's down
+ok    quiet: you can stand on it: ladder, under4 (32.6, 0.0, 17.1), Inside, $0
+ok    quiet: at the bottom: undervault (15.6, 0.0, 35.1), Inside, $0, y 0.00
+ok    quiet: the door: key
+ok    quiet: the dial
+ok    quiet: open
+ok    quiet: you can walk in
+ok    quiet: the lizard: gem-stone
+ok    quiet: it's yours: $400000, not a sound
+ok    quiet: the bag: 6 things, undervault (12.0, 0.0, 15.6), Inside, $970000
+ok    quiet: the way up: ladder
+ok    quiet: back up: under4 (35.3, 0.0, 16.9), Inside, $970000
+ok    quiet: the elevator: ladder
+ok    quiet: the lobby: airhotel (14.5, 0.0, 13.5), Inside, $970000
+ok    quiet: out: town (273.8, 0.0, 595.0), Out, $970000, wanted 0
+ok    quiet: get in: key
+ok    quiet: got away: bag $970,000, wanted 0
+ok    chair: they're waiting
+ok    chair: a road out
+ok    chair: on
+ok    chair: the elevator button: ladder, airhotel (14.5, 0.0, 14.1), Inside, $0
+ok    chair: level 4: under4 (34.0, 0.0, 42.5), Inside, $0
+ok    chair: robes on
+ok    chair: partner came along: (34.0, 0.0, 44.4)
+ok    chair: the vault is built
+ok    chair: something to say: speech-balloon
+ok    chair: question 1
+ok    chair: question 2
+ok    chair: question 3
+ok    chair: the table's down
+ok    chair: you can stand on it: ladder, under4 (32.6, 0.0, 17.1), Inside, $0
+ok    chair: at the bottom: undervault (15.6, 0.0, 35.1), Inside, $0, y 0.00
+ok    chair: the door: key
+ok    chair: open
+ok    chair: you can walk in
+ok    chair: the bag: 6 things, undervault (12.0, 0.0, 15.6), Inside, $570000
+ok    chair: the way up: ladder
+ok    chair: back up: under4 (35.3, 0.0, 16.9), Inside, $570000
+ok    chair: the elevator: ladder
+ok    chair: the lobby: airhotel (14.5, 0.0, 13.5), Inside, $570000
+ok    chair: out: town (273.8, 0.0, 595.0), Out, $570000, wanted 0
+ok    chair: get in: key
+ok    chair: got away: bag $570,000, wanted 0
+ALL GOOD

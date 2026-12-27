@@ -119,7 +119,7 @@ namespace PocketPet
             Check(who.Name + " sleeps at home and goes to work", home >= 8 && atWork >= 5, day.ToString());
 
             // ---- Leaving home by the front door.
-            var early = Locals.All.Where(l => l.Home.Step != null && l.Working(workday)).OrderBy(l => Flat2D(l.Home.Door - new Vector3(0, 0, -12))).ToList(); bool left = false;
+            var early = Locals.All.Where(l => l.Home.Step != null && l.On == Local.Duty.None && l.Working(workday)).OrderBy(l => Flat2D(l.Home.Door - new Vector3(0, 0, -12))).ToList(); bool left = false;
             foreach (var l in early.Take(9))
             {
                 Save.day = workday; Save.minute = l.Starts - 14; var f = l.Home.Step.Value - l.Home.Into * 6;

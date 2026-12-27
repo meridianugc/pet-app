@@ -121,6 +121,7 @@ namespace PocketPet
             Solids.Add(Rect.MinMaxRect(PierX + ew, SandEdge - 900, HarborWest, SwimOut));
             Solids.Add(Rect.MinMaxRect(PierX - ew, SandEdge - 900, PierX + ew, PierEnd - PierEndDepth - 0.3f));
             foreach (var s in Swims) CarOnly.Add(Rect.MinMaxRect(s.xMin, s.yMin, s.xMax, WheelsWet));
+            VesperPlace();
             // The harbor water, with the marina dock (the first one) open to walk out on.
             Solids.Add(Rect.MinMaxRect(HarborWest, SandEdge - 900, MarinaDockX - 1.5f, -680));
             Solids.Add(Rect.MinMaxRect(MarinaDockX + 1.5f, SandEdge - 900, CliffSwim.xMin, -680));
