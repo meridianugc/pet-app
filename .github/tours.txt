@@ -1,7 +1,7 @@
-eastgate
-wallscanfield
-wallscan
-memory
-streetcost
-phone
-# speed fixes
+westlook
+westroads
+westmem
+westdrive
+wallscanwest
+westfar
+# downtown Santa Monica
