@@ -61,7 +61,7 @@ namespace PocketPet
             // (unless it's parked down in your vault).
             // Parked in a city garage, it's still in its bay.
             if (keepSpot) Save.carBelow = false;
-            var garage = Save.carBelow ? null : ParkingGarage.ById(Save.carGarage);
+            var garage = Save.carBelow ? null : CarBays.ById(Save.carGarage);
             if (garage == null || !garage.Valid(Save.carBay)) { garage = null; Save.carGarage = 0; }
             if (garage != null && !keepSpot)
             {
@@ -110,7 +110,7 @@ namespace PocketPet
             else if (car.GripUse > 1 && car.Speed > 10) Haptics.Rumble(0.14f, 7);
         }
 
-        static void Buzz()
+        public static void Buzz()
         {
 #if UNITY_IOS || UNITY_ANDROID
             Handheld.Vibrate();
@@ -248,6 +248,7 @@ namespace PocketPet
             if (!InCar) return;
             if (Mathf.Abs(MyCar.Speed) > 1.2f) { Toast("Come to a stop first.", true); return; }
             if (ValetAtDepartures()) return;
+            WindowIn(); ducked = false;
             if (Town != null && MyCar.transform.position.y > 1.2f && Town.RawDeck(MyCar.transform.position.x, MyCar.transform.position.z) > 1.2f) { Toast("No getting out on the overpass. Drive off it first.", true); return; }
             if (CargoTunnel.In(MyCar.transform.position)) { Toast("No getting out in the tunnel. Drive on to the yard first.", true); return; }
             InCar = false;
@@ -260,7 +261,7 @@ namespace PocketPet
             var t = MyCar.transform;
             var door = MyCar.DriverDoor;
             if (!Town.Walkable(door)) door = t.position + t.right * 1.25f;
-            if (ParkingGarage.At(t.position) != null) door = GarageDoorStep(MyCar.DriverDoor);
+            if (CarBays.At(t.position) != null) door = GarageDoorStep(MyCar.DriverDoor);
             if (boating) door = BoatLanding();
             You.gameObject.SetActive(true);
             // Step out from beside the seat instead of popping up on the sidewalk.
@@ -275,7 +276,7 @@ namespace PocketPet
             Rig.Focus = door;
             Rig.FollowTarget = You.transform;
             // In a garage: start beside the car and look past it, not over its roof.
-            if (ParkingGarage.At(t.position) != null) { ParkingGarage.OnFoot = true; Rig.ShoulderFrom(t.eulerAngles.y + (Vector3.Dot(door - t.position, t.right) < 0 ? 28 : -28)); }
+            if (CarBays.At(t.position) != null) { ParkingGarage.OnFoot = true; Rig.ShoulderFrom(t.eulerAngles.y + (Vector3.Dot(door - t.position, t.right) < 0 ? 28 : -28)); }
             Rig.Snap();
             Hud.SetDriving(false);
             Dash.Show(false);
@@ -348,8 +349,10 @@ namespace PocketPet
             MyCar.Nitro = Dash.Nitro;
             Dash.NitroFill = MyCar.NitroCap > 0 ? MyCar.NitroLeft / MyCar.NitroCap : 0;
             MyCar.Steer = Dash.ShotGas >= 0 ? Dash.ShotSteer : TipsySteer(Dash.Steer);
+            HurtDriving();
             if (StripOn) StripControls(g, b);
             if (SlideOn) SlideControls();
+            WashDrive();
             MyCar.SetLights(Dash.LightsOn || darkness > 0.5f);
             Rig.IgnoreFinger = Dash.Wheel.Finger;
             Rig.ChaseSpeed = MyCar.Speed;
@@ -379,6 +382,7 @@ namespace PocketPet
             else if (FavorAction(out var favText, out var favAct)) Dash.SetAction(favText, favAct);
             else if (HeistAction(out var heistText, out var heistAct)) Dash.SetAction(heistText, heistAct);
             else if (RaidAction(out var raidText, out var raidAct)) Dash.SetAction(raidText, raidAct);
+            else if (RepairAction(out var fixText, out var fixAct)) Dash.SetAction(fixText, fixAct);
             else if (RideAction(out var rideText, out var rideAct)) Dash.SetAction(rideText, rideAct);
             else Dash.SetAction(null, null);
 
@@ -395,23 +399,6 @@ namespace PocketPet
             if (!CanBuy(Save, cost)) { Toast("Not enough money to fill up ($" + cost + ").", true); return; }
             Spend(cost, "Gas");
             StartCoroutine(Fill(cost));
-        }
-
-        IEnumerator Fill(int cost)
-        {
-            filling = true;
-            Dash.SetAction("Filling...", null);
-            Sfx("ui_confirmation_002", 0.5f);
-            float from = MyCar.Fuel;
-            for (float t = 0; t < 1; t += Time.unscaledDeltaTime / 2.2f)
-            {
-                MyCar.Fuel = Mathf.Lerp(from, 100, Mathf.SmoothStep(0, 1, t));
-                yield return null;
-            }
-            MyCar.Fuel = 100;
-            filling = false;
-            Toast("Tank's full. That was $" + cost + ".");
-            SaveCar();
         }
 
         void Tow()

@@ -33,9 +33,8 @@ namespace PocketPet
         /// Ground height at a local point.
         public static float Height(float x, float z)
         {
-            if (CoastR.Contains(new Vector2(x, z))) return CoastH(x, z);
-            if (HillsR.Contains(new Vector2(x, z))) return HillsH(x, z);
-            return 0;
+            bool coast = CoastR.Contains(new Vector2(x, z)); if (!coast && !HillsR.Contains(new Vector2(x, z))) return 0;
+            return Basement.Leveled(L.Origin.x + x, L.Origin.y + z, coast ? CoastH(x, z) : HillsH(x, z));
         }
 
         static float CoastH(float x, float z)
@@ -81,7 +80,7 @@ namespace PocketPet
                     float slope = Mathf.Max(Mathf.Abs(h00 - h11), Mathf.Abs(h01 - h10)) / (cell * 1.41f);
                     var m = pick((x + x1) / 2, (z + z1) / 2, slope);
                     var k = K((x + x1) / 2, (z + z1) / 2);
-                    k.Quad(m, P(x, h00, z), P(x, h01, z1), P(x1, h11, z1), P(x1, h10, z), new Vector2(x, z) * 0.1f, new Vector2(x, z1) * 0.1f, new Vector2(x1, z1) * 0.1f, new Vector2(x1, z) * 0.1f);
+                    k.Hill(m, P(x, h00, z), P(x, h01, z1), P(x1, h11, z1), P(x1, h10, z), new Vector2(x, z) * 0.1f, new Vector2(x, z1) * 0.1f, new Vector2(x1, z1) * 0.1f, new Vector2(x1, z) * 0.1f);
                 }
         }
 
@@ -258,7 +257,7 @@ namespace PocketPet
             var k = K(cx, cz);
             var wallM = EuroTex.Stone("#BFA67F"); var pale = EuroTex.Stone("#D6C49C"); var shade = Shapes.Mat(Shapes.Hex("#2E2620"), 0.1f);
             // Cobbles over the hilltop.
-            k.Quad(EuroTex.Cobble("#8A7A68"), P(cx - MonteR, top + 0.03f, cz - MonteR), P(cx - MonteR, top + 0.03f, cz + MonteR), P(cx + MonteR, top + 0.03f, cz + MonteR), P(cx + MonteR, top + 0.03f, cz - MonteR),
+            k.Hill(EuroTex.Cobble("#8A7A68"), P(cx - MonteR, top + 0.03f, cz - MonteR), P(cx - MonteR, top + 0.03f, cz + MonteR), P(cx + MonteR, top + 0.03f, cz + MonteR), P(cx + MonteR, top + 0.03f, cz - MonteR),
                 new Vector2(0, 0), new Vector2(0, MonteR), new Vector2(MonteR, MonteR), new Vector2(MonteR, 0));
             // The walls, with battlements, round towers and a gate on the south.
             const int N = 48;
@@ -324,8 +323,8 @@ namespace PocketPet
         {
             var lag = EuroTex.Water("#4F8C8A");
             for (float x = 1400; x < 3000; x += 200)
-                for (float z = -1500; z < 400; z += 200)
-                    K(x + 100, z + 100).Ground(lag, L.R(x, z, x + 200, Mathf.Min(z + 200, 400)), Town.OceanY, 0.25f);
+                for (float z = -1600; z < 400; z += 200)      // on the same squares the country is switched on and off by
+                    K(x + 100, z + 100).Ground(lag, L.R(x, Mathf.Max(z, -1500), x + 200, Mathf.Min(z + 200, 400)), Town.OceanY, 0.25f);
             L.Water.Add(L.R(1400, -1500, 3000, 400));
             var shore = Shapes.Mat(Shapes.Hex("#A99D84"), 0.1f);
             // The mainland shore along the city's edge.

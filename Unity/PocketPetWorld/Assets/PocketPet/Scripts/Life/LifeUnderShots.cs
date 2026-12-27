@@ -1,0 +1,342 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using UnityEngine;
+using UnityEngine.Profiling;
+
+namespace PocketPet
+{
+    /// Test walks for the airport under the airport. "under1" (1400-1449): the gargoyle, the stone, the stairs, Bag Works, the
+    /// elevator and the belt. "under2" (1450-1489): the capybara at 3 AM, the Lost Machine and its ride. "undermem": down and
+    /// back up three times, which has to end at the same memory. "under3" (1520-1549): the vent, the Back Rooms and the flooded
+    /// stairs. "under4" (1550-1589): the Commission. "under5" (1590-1619): the iron door, the cart and the Buried
+    /// Block. "eyesunder" (1490-1519), "eyesunder2" (1620-1689), "eyesunder3" (1690-1719): what it looks like in first person.
+    /// "under6" (1760-1809) and "eyesunder4" (1810-1859): the Ark, your suite, the lockdown and the Deep Line.
+    /// Each writes under-report.txt.
+    public partial class Life
+    {
+        IEnumerator UnderShots(Func<string, float, IEnumerator> snap, string folder)
+        {
+            var log = new StringBuilder(); int bad = 0;
+            void Write() => File.WriteAllText(Path.Combine(folder, "under-report.txt"), log.ToString());
+            void Note(string s) { log.AppendLine(s); Write(); }
+            void Check(string what, bool ok, string more = "") { if (!ok) bad++; Note((ok ? "PASS  " : "FAIL  ") + what + (more != "" ? "  (" + more + ")" : "")); }
+            void Heard(string text, string stack, LogType type) { if (type == LogType.Exception) { bad++; Note("ERROR " + text + "  @ " + (stack ?? "").Split('\n')[0]); } }
+            Application.logMessageReceived += Heard;
+            bool eyes = OnlyShots.StartsWith("eyes");
+            long Mem() => (Profiler.GetTotalAllocatedMemoryLong() + Profiler.GetAllocatedMemoryForGraphicsDriver()) / 1048576;
+            IEnumerator Clean() { var op = Resources.UnloadUnusedAssets(); while (!op.isDone) yield return null; GC.Collect(); yield return null; }
+            IEnumerator Play(float s) { for (float t = 0; t < s; t += Time.deltaTime) yield return null; }
+            IEnumerator Until(Func<bool> ok, float most) { float t = 0; while (!ok() && t < most) { t += Time.deltaTime; yield return null; } }
+            void Look(float yaw, float pitch) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Focus = You.transform.position; if (eyes) { Rig.ShoulderFrom(yaw); Rig.ShoulderPitch = pitch; } else { Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = 5; } Rig.Snap(); }
+            IEnumerator Go(Workplace w, float x, float z, float yaw, float pitch = 6) { Hud.CloseModal(); You.ResetAll(); You.Place(w.O + new Vector3(x, 0, z), yaw); Look(yaw, pitch); yield return Play(0.8f); Look(yaw, pitch); }
+            IEnumerator Use(Thing t, string act)
+            {
+                var a = t.Acts.Find(x => x.Name == act); if (a == null) { Check("found " + act, false); yield break; }
+                string no = a.Blocked?.Invoke(Save); if (no != null) { Check(act, false, no); yield break; }
+                You.ResetAll(); You.Enqueue(t, a); float w = 0; while (You.Current != null && w < 40) { w += Time.deltaTime; yield return null; }
+                if (w >= 40) { Check("got to " + t.Title, false, "stuck at " + (You.transform.position - (ShopIn != null ? ShopIn.O : Vector3.zero)).ToString("0.0")); You.ResetAll(); }
+            }
+            // One ride: pictures along the way, how long nothing of the town was in sight, and that it lets go of you where it should.
+            IEnumerator Ride(string name, IEnumerator ride, int level, params string[] shots)
+            {
+                Note("-- " + name); bool wasUnder = Underground; float flipped = -1, clock = 0, hidden = 0, last = Time.time; bool away = false; int next = 0; StartCoroutine(ride);
+                yield return null; Check(name + " started", garageRide);
+                while (garageRide && clock < 150)
+                {
+                    // Taking a picture takes frames of its own, so go by the clock rather than by adding up the frames seen here.
+                    float gone = Time.time - last; last = Time.time; clock += gone; if (away) hidden += gone; away = ShopIn != null && ShopIn == underWay;
+                    if (Underground != wasUnder && flipped < 0) flipped = clock;
+                    if (away && next < shots.Length && hidden > 0.9f + next * 2.1f) { yield return snap(shots[next], 0.05f); next++; }
+                    yield return null;
+                }
+                Check(name + " finished", !garageRide, clock.ToString("0.0") + " s, " + hidden.ToString("0.0") + " s out of sight");
+                Check(name + ": out of sight at least 4 s", hidden >= 4);
+                yield return Play(0.3f);
+                if (level > 0 && ShopIn != null)
+                {
+                    int empty = 0; string which = "";
+                    foreach (var f in ShopIn.GetComponentsInChildren<MeshFilter>(true))
+                        if (f.GetComponent<MeshRenderer>() != null && (f.sharedMesh == null || f.sharedMesh.vertexCount == 0 || ShapeShelf.Shelved(f.sharedMesh))) { if (empty++ < 6) which += f.name + " on " + f.transform.parent?.name + ", "; }
+                    Check(name + ": nothing down here borrows a shape from the town", empty == 0, empty + " " + which);
+                }
+                if (level > 0) Check(name + ": on level " + level, ShopIn != null && ShopIn.UnderLevel == level && Underground && under == ShopIn && underWay == null, "at " + (ShopIn != null ? (You.transform.position - ShopIn.O).ToString("0.0") : "?") + ", longest piece " + (under != null ? under.LongestPiece.ToString("0") : "?") + " ms");
+                else if (level == 0) Check(name + ": all of it gone again", !Underground && under == null && underWay == null, "in " + (ShopIn != null ? ShopIn.Id : "the town"));
+                Check(name + ": feet on the floor", Mathf.Abs(ParkingGarage.FootY) < 0.05f && !You.Sitting, ParkingGarage.FootY.ToString("0.00"));
+                if (ShopIn != null) Check(name + ": standing where you can walk", ShopIn.Grid.Walkable(HouseGrid.ToCell(You.transform.position)));
+            }
+            Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1);
+            Save.minute = 13 * 60; Save.money = 20000; Save.wanted = 0; Save.underWays = Save.underLevels = 0; Save.underTop = -1; Save.underKey = Save.underPower = false; Save.underRunDay = Save.underSwapDay = Save.underBagDay = -1;
+            CameraRig.ThirdPerson = !eyes; if (eyes) Rig.SetFirstPerson(true);
+            You.Place(Town.TerminalStand + new Vector3(0, 0, -3), 0); yield return Play(1); 
+            EnterTerminal(airHome, airHome.Entry, 0); yield return Play(1.5f);
+
+            if (OnlyShots == "under1" || OnlyShots == "eyesunder")
+            {
+                string n = eyes ? "149" : "140";
+                yield return Go(airHome, 62.7f, 44.6f, 25, 14); yield return snap(n + "0-gargoyle", 1);
+                yield return Use(airHome.Stony, "Listen to it"); yield return snap(n + "1-gargoyle-talks", 0.6f); yield return Use(airHome.Stony, "Listen to it"); yield return Play(1);
+                yield return Go(airHome, 69, 43.4f, 130, 12); yield return snap(n + "2-belt-into-the-wall", 1);
+                yield return Go(airHome, 9, 61, 0, 10); yield return snap(n + "3-the-stone", 1);
+                yield return Use(airHome.Stone, "Press the raised dots"); Check("the stone opens up close", StonePanel.IsOpen); yield return snap(n + "4-stone-close-up", 0.8f);
+                StonePanel.Spell("WLBOE"); yield return Play(1.5f); Check("the wrong order does nothing", StonePanel.IsOpen && !airHome.StoneOpen && !stoneBusy);
+                StonePanel.Spell("BELOW"); yield return Until(() => stoneBusy, 5); Rig.Yaw = 180; yield return Play(1.0f); Look(180, 24); yield return snap(n + "5-floor-going-down", 0.1f);
+                yield return Until(() => airHome.StoneOpen, 8); Check("the floor opened", airHome.StoneOpen); Look(180, 26); yield return snap(n + "6-stairs-in-the-floor", 0.5f);
+                yield return Ride("stairs down", StairsDown(airHome), 1, n + "7-stairs-a", n + "8-stairs-b"); yield return snap(n + "9-first-look", 1);
+                n = eyes ? "150" : "141"; var w = under;
+                yield return Go(w, 34, 33, 200, 10); yield return snap(n + "0-bag-works", 1);
+                yield return Go(w, 12, 20, 80, 6); yield return snap(n + "1-belts", 1);
+                var crew = w.Crowd[0].transform.position; yield return Until(() => false, 0.1f); You.Place(Flat(crew) + new Vector3(2.2f, 0, 2.2f), 225); Look(225, 8); calledOutAt = 0; yield return snap(n + "2-called-out", 0.8f); Check("the crew notice you", calledOut > 0);
+                yield return Go(w, 5, 41, 270, 6); yield return snap(n + "3-lockers", 0.6f); int top = Save.top;
+                yield return Use(w.St["vests"], "Put on a crew vest"); Check("wearing the vest", Save.top == VestTop && InVest); Look(90, 6); yield return snap(n + "4-in-the-vest", 0.8f);
+                yield return Go(w, 22, 38.4f, 180, 4); yield return snap(n + "4b-break-room-photo", 0.6f); Save.underPhotos &= ~2; yield return Use(w.St["photo"], "Take the photo"); Check("photo 1", PaperPanel.IsOpen && (Save.underPhotos & 2) != 0); Hud.CloseModal();
+                yield return Go(w, 63, 41, 60, 6); yield return Use(w.Boss, "Talk to Marge"); yield return snap(n + "5-marge", 0.6f);
+                yield return Use(w.St["keys"], "Take the key with the green tag"); Check("got the key", Save.underKey);
+                yield return Use(w.St["swap"], "Swap a suitcase"); yield return Until(() => !Photo.Busy, 20); yield return snap(n + "6-swap-dial", 1.2f); Check("the bags are shown", Hud.Dial != null); Hud.CloseModal(); int cash = (int)Save.money; SwapFor(1); Check("something in it", Save.money > cash, "$" + ((int)Save.money - cash));
+                yield return Go(w, 34, 27, 0, 8); yield return Use(w.St["tug"], "Drive the tug"); Check("driving the tug", OnTug); yield return snap(n + "7-tug", 1);
+                yield return TugAround(w, snap, n, Check);
+                yield return Go(w, 42, 37.4f, 0, 6); UnderPanel(w); yield return snap(n + "9-elevator-buttons", 0.8f); Check("the panel is up", LiftPanel.IsOpen); Hud.CloseModal(); Save.underWays &= ~4;
+                n = eyes ? "151" : "142";
+                yield return Ride("elevator up", CabRide(w, 0, 0), 0, n + "0-cab-up", n + "1-shaft"); Check("up in the hotel", ShopIn == summit && Hall.In == summit); Check("your own clothes again", Save.top == top && !InVest); yield return snap(n + "2-hotel-lobby", 0.8f);
+                Save.underWays &= ~4; SummitPanel(summit); yield return snap(n + "3-hotel-buttons", 0.7f); LiftPanel.HoldTwo(); yield return snap(n + "4-two-held", 0.5f); yield return Until(() => garageRide, 6); Check("two buttons held go down", garageRide);
+                yield return Until(() => !garageRide, 90); Check("and end at Bag Works", ShopIn == under && under != null && under.UnderLevel == 1 && FoundWay(4)); w = under;
+                if (!eyes)
+                {
+                    yield return Go(w, 70, 12, 180, 8); yield return snap(n + "5-belt-up", 0.6f);
+                    yield return Ride("belt up", BeltUp(), 0, n + "6-tunnel-up"); Check("at baggage claim", Hall.In == airHall); yield return snap(n + "7-baggage-claim", 0.8f);
+                    yield return Ride("belt down", BeltDown(airHall), 1, n + "8-tunnel-a", n + "9-tunnel-b"); yield return snap("1430-off-the-belt", 0.8f);
+                    yield return Ride("stairs up", StairsUp(), 0, "1431-stairs-up"); Check("beside the stone", Hall.In == airHall && (Flat(You.transform.position) - Flat(airHall.Stone.Stand)).magnitude < 2); yield return snap("1432-back-in-the-hall", 0.4f);
+                    yield return Play(6); Check("the floor closed again", !airHall.StoneOpen);
+                    // The real thing: the stick, walking into the hole.
+                    You.ResetAll(); StartCoroutine(StoneOpens(airHall)); yield return Until(() => airHall.StoneOpen, 8); yield return Go(airHall, 9, 64.9f, 180); yield return Play(3.2f); float u = Screen.height / 1080f; var thumb = new Vector2(260, 260) * u;
+                    Hud.Stick.ShotThumb = thumb; yield return null; Hud.Stick.ShotThumb = thumb + Vector2.up * 85 * u; yield return Until(() => garageRide, 6); Hud.Stick.ShotThumb = null; Check("walking into the stairs takes you down", garageRide); yield return Until(() => !garageRide, 90); yield return null;
+                    // Something else takes you away: nothing may stay behind.
+                    LeaveTerminalFromBelow(); yield return Play(1); Check("nothing left after leaving another way", under == null && underWay == null && !Underground);
+                }
+            }
+            if (OnlyShots == "under2" || OnlyShots == "eyesunder")
+            {
+                string n = eyes ? "151" : "145"; LeaveAirForShots();
+                var stand = PocketPet.Town.CapyAt; You.Grid = null; You.Place(stand + new Vector3(16, 0, 6), 240); Look(240, 2); yield return Play(2); yield return snap(n + (eyes ? "5" : "0") + "-capybara", 1.5f);
+                Check("shut at one in the afternoon", statue.Acts[0].Blocked(Save) != null, statue.Acts[0].Blocked(Save) ?? "open"); You.Place(statue.Stand + Vector3.right * 1.6f, 270); Look(270, 4); yield return Play(1); yield return snap(n + (eyes ? "6" : "1") + "-capybara-back", 1);
+                Save.minute = 3 * 60 + 5; yield return Play(2.5f); Check("open at three in the morning", statue.Acts[0].Blocked(Save) == null && statueOpen >= 1, statueOpen.ToString("0.00")); Look(270, 4); yield return snap(n + (eyes ? "7" : "2") + "-three-am", 1);
+                yield return Ride("capybara down", StatueDown(), 2, n + (eyes ? "8" : "3") + "-round-lift"); yield return snap(n + (eyes ? "9" : "4") + "-in-the-dark", 0.8f);
+                var w = under; n = eyes ? "152" : "146";
+                yield return Go(w, 40, 48.5f, 180, 2); yield return snap(n + "0-lost-machine-dark", 1);
+                Check("the cart is dead", w.St["ride"].Acts[0].Blocked(Save) != null);
+                yield return Go(w, 44, 49, 40, 4); yield return Use(w.St["breaker"], "Throw the main switch"); Look(180, 0); yield return snap(n + "1-waking", 2.6f); yield return Until(() => !waking, 20); Check("the machine is on", wakeNow >= 1 && Save.underPower);
+                yield return Go(w, 40, 48.5f, 180, 2); yield return snap(n + "2-lost-machine-awake", 1);
+                Note("-- cart ride"); StartCoroutine(CartRide(w)); yield return Play(2); float t0 = Time.time; int shot = 3; float len = w.Rails.Length; while (cartRiding && Time.time - t0 < 200) { if (shot < 9 && Time.time - t0 > (shot - 3) * 9) { yield return snap(n + shot + "-cart", 0.02f); shot++; } yield return null; }
+                Check("the ride ends", !cartRiding && !garageRide, len.ToString("0") + " m in " + (Time.time - t0).ToString("0") + " s"); yield return snap(n + "9-off-the-cart", 0.6f);
+                int cash = (int)Save.money; int opened = 0; for (int i = 0; i < 8; i++) { yield return Use(w.St["lost" + i], "Open the suitcase"); yield return Play(0.8f); if (BagOpened(i)) opened++; if (i == 3) yield return snap((eyes ? "153" : "147") + "0-lost-suitcase", 0.3f); }
+                Check("eight suitcases open", opened == 8, "$" + ((int)Save.money - cash)); n = eyes ? "153" : "147";
+                yield return Ride("elevator to Bag Works", CabRide(w, 0, 1), 1, n + "1-cab"); yield return Ride("elevator back down", CabRide(under, 0, 2), 2); w = under; Check("the power stayed on", wakeNow >= 1);
+                yield return Go(w, 58, 48, 20, 6); yield return snap(n + "2-stone-door", 0.8f);
+                Save.minute = 13 * 60; yield return Ride("capybara up", StatueUp(), 0, n + "3-round-lift-up"); Check("out behind the statue", ShopIn == null && (Flat(You.transform.position) - Flat(statue.Stand)).magnitude < 3, You.transform.position.ToString("0.0")); yield return snap(n + "4-back-outside", 1);
+                Check("open at any hour once found", statue.Acts[0].Blocked(Save) == null);
+            }
+            if (OnlyShots == "under3" || OnlyShots == "eyesunder2")
+            {
+                string n = eyes ? "162" : "152"; Save.underKey = true; Save.underWays = 15; Save.underPhotos = Save.underStory = 0; EnterSummit(); yield return Play(1); yield return Ride("elevator to level 2", CabRide(summit, 0, 2), 2); var w = under;
+                yield return Go(w, 52, 50.4f, 60, 4); yield return snap(n + "0-photo-on-the-wall", 0.8f); yield return Use(w.St["photo"], "Take the photo"); Check("the photo is up close", PaperPanel.IsOpen && PhotosFound == 1); yield return snap(n + "1-photo", 0.7f); Hud.CloseModal();
+                yield return Go(w, 3.5f, Workplace.LostVentZ + 1, 250, 8); yield return snap(n + "2-loose-vent", 0.8f); Check("level 3 is dark in the elevator until you've walked in", !BeenTo(3));
+                yield return Ride("vent to the Back Rooms", Crawl(3), 3, n + "3-crawl-a", n + "4-crawl-b"); Check("you can be seen again", You.Look.gameObject.activeSelf); yield return snap(n + "5-out-of-the-vent", 0.8f);
+                w = under; var h = w.Halls; h.SendAway(You.transform.position); yield return Go(w, 25.5f, 37.5f, 180, 4); yield return snap(n + "6-yellow-halls", 0.8f); yield return Go(w, 25.5f, 43, 180, 4); yield return snap(n + "7-from-the-elevator", 0.8f);
+                // The way through, by the lizards: every step has to exist, and the walls have to have moved behind you.
+                yield return Go(w, 1.5f, 25.5f, 90, 4); int moved = h.Changes, far = h.StepsOut(You.transform.position), shot = 0; float t = 0, stuck = 0; var last = You.transform.position;
+                while (h.StepsOut(You.transform.position) > 0 && t < 200 && !lightsOut)
+                {
+                    if ((h.Someone.transform.position - You.transform.position).magnitude < 16) h.SendAway(You.transform.position);
+                    var to = h.WayOut(You.transform.position); You.StepTo(to); float leg = 0; while ((Flat(You.transform.position) - Flat(to)).magnitude > 0.25f && leg < 6) { leg += Time.deltaTime; t += Time.deltaTime; yield return null; } if (leg >= 6) stuck++;
+                    if (++shot == 4 || shot == 9 || shot == 14) { Look(Quaternion.LookRotation(Flat(to - last) + Vector3.forward * 0.01f).eulerAngles.y, 4); yield return snap(n + (shot == 4 ? "8" : shot == 9 ? "9" : "9b") + "-halls", 0.2f); } last = to;
+                }
+                Check("found the stairs by the scratches", h.StepsOut(You.transform.position) == 0 && stuck == 0, far + " squares away, " + t.ToString("0") + " s, " + (h.Changes - moved) + " walls moved"); Check("the halls moved", h.Changes > moved);
+                n = eyes ? "163" : "153"; yield return Go(w, 40.5f, 3.2f, 180, 4); yield return snap(n + "0-stairs-down", 0.8f);
+                // Somebody.
+                yield return Go(w, 25.5f, 37.5f, 180, 4); var here = Flat(You.transform.position); float best = 0; Vector3 spot = here; for (int i = 0; i < 4; i++) for (int m = 3; m <= 9; m += 3) { var q = here + Quaternion.Euler(0, i * 90, 0) * Vector3.forward * m; if (m > best && w.Grid.Walkable(HouseGrid.ToCell(q)) && h.Clear(q, here)) { best = m; spot = q; } }
+                float yaw = Quaternion.LookRotation(spot - here).eulerAngles.y; You.Place(here, yaw); Look(yaw, 2); bool wentDark = false, watch = true; IEnumerator WatchLights() { while (watch) { wentDark |= lightsOut; yield return null; } } StartCoroutine(WatchLights());   // it can happen while a picture is being taken
+                h.PutSomeone(spot); h.Someone.transform.rotation = Quaternion.Euler(0, yaw + 180, 0); yield return snap(n + "1-somebody", 0.7f); Check("it's seen you", h.Hunting, best + " m away"); yield return snap(n + "2-somebody-closer", 1.2f);
+                yield return Until(() => wentDark, 20); watch = false; Check("it gets to you and the lights go out", wentDark); yield return Until(() => !lightsOut, 6); Check("and you're back by the vent", !lightsOut && !h.Caught && (Flat(You.transform.position) - Flat(w.St["vent"].Stand)).magnitude < 3); yield return snap(n + "3-back-by-the-vent", 0.5f);
+                yield return Go(w, 48.6f, 40.4f, 70, 4); yield return Use(w.St["photo"], "Take the photo"); Hud.CloseModal(); Check("photo 3", PhotosFound == 2);
+                yield return Ride("flooded stairs down", FloodDown(), 4, n + "4-flooded-a", n + "5-flooded-b"); yield return snap(n + "6-landing", 0.8f); yield return Ride("flooded stairs up", FloodUp(), 3, n + "7-climbing"); yield return snap(n + "8-back-in-yellow", 0.6f);
+                yield return Ride("vent back to the Lost Machine", Crawl(2), 2, n + "9-crawl-back"); yield return Ride("elevator to level 3", CabRide(under, 0, 3), 3); yield return snap((eyes ? "164" : "154") + "0-lift-on-3", 0.8f);
+            }
+            if (OnlyShots == "under4" || OnlyShots == "eyesunder2")
+            {
+                string n = eyes ? "165" : "155"; Save.underLevels |= 24; Save.underWays = 15; Save.underOffices = Save.underStory = 0; Save.underSafeDay = new[] { -99, -99 }; Save.underVoteDay = -1; if (under == null) { EnterSummit(); yield return Play(1); yield return Ride("elevator to level 4", CabRide(summit, 0, 4), 4); } else yield return Ride("elevator to level 4", CabRide(under, 0, 4), 4);
+                var w = under; Foe[] guards() => foes.FindAll(f => f.Guard != null).ToArray(); Check("three guards", guards().Length == 3); yield return snap(n + "0-the-commission", 0.8f);
+                yield return Go(w, 23.5f, 40, 0, 4); yield return Use(w.St["robes"], "Put on a robe"); Check("wearing the robe", InRobe && Save.top == RobeTop && You.Look.GetComponent<Robe>() != null); Look(200, 4); yield return snap(n + "1-in-the-robe", 0.8f); Look(20, 4); yield return snap(n + "2-robe-behind", 0.6f);
+                yield return Go(w, 34, 27, 180, 6); yield return snap(n + "3-the-chamber", 1); councilAt = 0; yield return Play(1.5f); yield return snap(n + "4-meeting", 0.4f); yield return Go(w, 27.5f, 12.5f, 40, 4); yield return snap(n + "5-from-the-map", 0.8f);
+                var g0 = guards()[0]; yield return Go(w, 34, 30.5f, 270, 4); g0.Body.transform.position = w.O + new Vector3(29, 0, 30.5f); g0.Body.transform.rotation = Quaternion.Euler(0, 90, 0); yield return Play(1.2f); yield return snap(n + "6-guard-and-robe", 0.2f); yield return Play(3); Check("a robe gets you past a guard", !g0.Guard.Chasing && !g0.Guard.Escorting);
+                yield return Use(w.EmptyChair, "Take the empty chair"); yield return Until(() => !Photo.Busy, 20); yield return snap(n + "7-the-vote", 1); Check("the vote is up", Hud.Dial != null); Check("no more lamps lit than a phone draws", w.LampsOn > 0 && w.LampsOn <= 24, w.LampsOn + " lit"); Hud.CloseModal(); Voted(w, 1); Check("one vote a day", w.EmptyChair.Acts[0].Blocked(Save) != null); yield return Play(1);
+                n = eyes ? "166" : "156"; string[] at = { "14.8,4.5,270", "17,12.6,0", "55,28,60", "55,19.5,90", "45.8,5.5,90" }, inside = { "9.6,6.6,230", "12.6,14.2,250", "60.3,25,35", "60.4,12.2,40", "50.4,2,50" }; int secret = 0;
+                float[] F(string v) => Array.ConvertAll(v.Split(','), x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture));
+                foreach (var hide in Hiding)
+                {
+                    var a = F(at[secret]); yield return Go(w, a[0], a[1], a[2], 4); if (secret == 4) Check("your door needed the other four", OfficesFound == 4); yield return snap(n + secret + "a-" + hide.id + "-hidden", 0.6f); yield return Use(w.St["hide-" + hide.id], hide.act); yield return Play(2.4f); var sec = w.Secrets.Find(x => x.Id == hide.id); Check(hide.id + " opened", !sec.Shut && (Save.underOffices >> secret & 1) != 0); yield return snap(n + secret + "b-" + hide.id + "-open", 0.4f);
+                    var i = F(inside[secret]); var story = w.St["story-" + hide.id]; Check("you can walk into " + hide.id, w.Grid.FindPath(HouseGrid.ToCell(You.transform.position), HouseGrid.ToCell(story.Stand)) is var way && way != null && way.Count > 0 && way[way.Count - 1] == HouseGrid.ToCell(story.Stand)); yield return Go(w, i[0], i[1], i[2], 4); yield return snap(n + secret + "c-" + hide.id, 0.8f);
+                    yield return Use(story, story.Acts[0].Name); Check("page " + (secret + 1), PaperPanel.IsOpen && (Save.underStory >> secret & 1) != 0); yield return snap(n + secret + "d-page", 0.6f); Hud.CloseModal(); secret++;
+                }
+                n = eyes ? "167" : "157"; yield return Use(w.St["weather"], "Pull a weather lever"); yield return Until(() => !Photo.Busy, 20); yield return snap(n + "0-weather-dial", 1); Check("the levers are up", Hud.Dial != null); Hud.CloseModal(); SetSky(1); yield return Play(0.5f); Check("the storm is on", Weather.Force == 1); Save.underSkyDay = -1; yield return Play(0.3f); Check("and off again", Weather.Force < 0);
+                for (int safe = 0; safe < 2; safe++)
+                {
+                    int cash = (int)Save.money; yield return Use(w.St["safe" + safe], "Crack the safe"); Check("the dial is up", SafePanel.IsOpen); yield return snap(n + (1 + safe * 2) + "-safe-dial", 0.6f); float t = 0; while (SafePanel.IsOpen && t < 60) { SafePanel.Feel(150 * Time.deltaTime); t += Time.deltaTime; yield return null; }
+                    yield return Play(1.8f); Check("safe " + safe + " open by feel", (int)Save.money > cash, "$" + ((int)Save.money - cash) + " in " + t.ToString("0") + " s"); yield return snap(n + (2 + safe * 2) + "-safe-open", 0.4f);
+                }
+                yield return Use(w.St["calls"], "Plug in and listen"); yield return snap(n + "5-switchboard", 2); callOn++; yield return Use(w.St["photo"], "Take the photo"); Hud.CloseModal(); yield return Use(w.St["screens"], "Watch the cameras"); yield return snap(n + "6-guards-marked", 0.6f);
+                // No robe: seen, chased, walked to the elevator.
+                HangUpVest(); yield return null; Check("your own clothes again", !Dressed && You.Look.GetComponent<Robe>() == null); g0 = guards()[0]; seeGuards = 0; yield return Go(w, 34, 5.5f, 90, 4); g0.Body.transform.position = w.O + new Vector3(44, 0, 5.5f); g0.Body.transform.rotation = Quaternion.Euler(0, 270, 0); g0.Guard.Path = null;
+                yield return Until(() => g0.Guard.Chasing, 8); Check("seen without a robe", g0.Guard.Chasing); yield return snap(n + "7-chased", 0.7f); yield return Until(() => g0.Guard.Escorting, 14); Check("caught", g0.Guard.Escorting); yield return snap(n + "8-walked-out", 1.5f);
+                yield return Until(() => garageRide, 90); Check("walked to the elevator", garageRide); yield return Until(() => !garageRide && under != null && under.UnderLevel == 1, 90); Check("and up to Bag Works", under != null && under.UnderLevel == 1); Check("no guards left behind", guards().Length == 0);
+                // Running away: they lose you, look round, and go back to their rounds.
+                n = eyes ? "168" : "158"; yield return Ride("elevator to level 4 again", CabRide(under, 0, 4), 4); w = under; g0 = guards()[0]; yield return Go(w, 34, 5.5f, 90, 4); g0.Body.transform.position = w.O + new Vector3(43, 0, 5.5f); g0.Body.transform.rotation = Quaternion.Euler(0, 270, 0); g0.Guard.Path = null; yield return Until(() => g0.Guard.Chasing, 8);
+                foreach (var f in guards()) if (f != g0) f.Body.transform.position = w.O + new Vector3(21.5f, 0, 29); You.Place(w.O + new Vector3(55, 0, 27), 0); yield return Until(() => !System.Array.Exists(guards(), f => f.Guard.Chasing), 40); Check("they lose sight of you", !System.Array.Exists(guards(), f => f.Guard.Chasing)); PutOnRobe(); yield return Until(() => !System.Array.Exists(guards(), f => f.Guard.Searching || f.Guard.Chasing || f.Guard.Escorting), 60); Check("and go back to their rounds", !System.Array.Exists(guards(), f => f.Guard.Searching || f.Guard.Chasing), string.Join(" ", System.Array.ConvertAll(guards(), f => (f.Guard.Chasing ? "chasing" : f.Guard.Searching ? "searching" : f.Guard.Escorting ? "escorting" : "round") + " " + (int)(f.Pos.x - w.O.x) + "," + (int)(f.Pos.z - w.O.z)))); HangUpVest();
+                // A gun changes everything.
+                if (Save.guns.Count == 0) { Save.guns.Add(0); Save.gun = 0; } Save.ammo[Arms.Guns[Save.gun].Ammo] = 200; Save.hp = 100; g0 = guards()[0]; yield return Go(w, 30, 30.5f, 90, 4); g0.Body.transform.position = w.O + new Vector3(41, 0, 30.5f); g0.Body.transform.rotation = Quaternion.Euler(0, 270, 0); gunOut = true; lastShotAt = Time.time; yield return Play(0.4f); Check("the Fire button shows down here", combatUi.gameObject.activeSelf); LoudShot(You.transform.position, true); firedAt = Time.time;
+                yield return Play(1.5f); Check("the guard shoots back", !g0.Calm && g0.Held != null && g0.Held.activeSelf); yield return snap(n + "0-gunfight", 0.3f); Check("the meeting runs", councilGone); Check("all of them are people", w.Members.TrueForAll(m => m == null || m.Hand != m.Body)); yield return snap(n + "1-meeting-adjourned", 1); yield return Until(() => { Save.hp = 100; return w.Members.TrueForAll(m => m == null || !m.gameObject.activeSelf); }, 40); Check("everybody's out", w.Members.TrueForAll(m => m == null || !m.gameObject.activeSelf));
+                HitFoe(g0, 500, g0.Pos + Vector3.up * 1.2f); yield return snap(n + "2-guard-down", 1.5f); Check("a guard goes down", g0.Down || g0.Last != Ending.None, g0.Last.ToString()); KnockedOut(); yield return Play(0.5f); Check("knocked out: by the elevator, not in town", ShopIn == w && Underground && (Flat(You.transform.position) - Flat(w.LiftStand)).magnitude < 3 && Save.wanted == 0); yield return snap(n + "3-woke-up", 0.6f);
+                yield return Ride("elevator up", CabRide(w, 0, 0), 0); FillClueWall(); Save.underPhotos = 62; Save.underStory = 31; FillClueWall(); LeaveAirForShots(); yield return Play(0.5f);
+                if (SecretRoom != null) { LeaveAirForShots(); ShopIn = SecretRoom; You.Grid = SecretRoom.Grid; Rig.Bounds = SecretRoom.AirBounds; yield return Go(SecretRoom, Workplace.HideTunnel + 3.4f, 7.2f, 270, 2); yield return snap(n + "4-clue-wall", 1); LeaveAirForShots(); }
+            }
+            if (OnlyShots == "under5" || OnlyShots == "eyesunder3")
+            {
+                string n = eyes ? "169" : "159"; Save.underLevels |= 24; Save.underWays = 15; Save.underIronKey = Save.ironDoorOpen = false; Save.blockOwned = Save.blockWrong = 0; Save.blockWashDay = Save.blockPermitDay = Save.blockSoldDay = Save.blockPapersDay = Save.blockStallDay = -1; Save.blockVaultDay = -99; Save.day = Mathf.Max(Save.day, 1); Save.underPhotos = 0;
+                bool Reach(Workplace at, Vector3 to) => at.Grid.FindPath(HouseGrid.ToCell(You.transform.position), HouseGrid.ToCell(to)) is var way && way != null && (way.Count == 0 ? HouseGrid.ToCell(You.transform.position) == HouseGrid.ToCell(to) : way[way.Count - 1] == HouseGrid.ToCell(to));
+                void PickOf(string label) { var it = Hud.Dial != null ? Hud.Dial.Find(label) : null; bool ok = it != null && it.Enabled; Check("can pick " + label, ok, it == null ? "not on the dial" : it.Sub); Hud.CloseModal(); if (ok) it.Pick(); }
+                IEnumerator Dialed(string shot, string what) { yield return Until(() => !Photo.Busy, 20); yield return snap(shot, 1); Check(what, Hud.Dial != null); }
+                EnterSummit(); yield return Play(1); yield return Ride("elevator to level 4", CabRide(summit, 0, 4), 4); var w = under; PutOnRobe();
+                yield return Go(w, 43.5f, 40.5f, 90, 4); yield return snap(n + "0-iron-door", 0.8f); Check("locked without the key", w.St["irondoor"].Acts[0].Blocked(Save) != null && !Reach(w, w.St["cart"].Stand)); Save.underIronKey = true;
+                yield return Use(w.St["irondoor"], "Turn the iron key"); yield return Play(2.6f); Check("the door is open for good", Save.ironDoorOpen && Reach(w, w.St["cart"].Stand)); yield return snap(n + "1-iron-door-open", 0.3f); yield return Go(w, 49, 38.6f, 60, 6); yield return snap(n + "2-cart-room", 0.8f);
+                yield return Ride("cart down", CartTo(5), 5, n + "3-cart-a", n + "4-cart-b"); w = under; yield return snap(n + "5-end-of-the-line", 0.8f); Check("no more lamps lit than a phone draws", w.LampsOn > 0 && w.LampsOn <= 24, w.LampsOn + " lit");
+                yield return Go(w, 6, 34, 90, 3); yield return snap(n + "6-the-street", 1); yield return Go(w, 86, 34, 270, 3); yield return snap(n + "7-the-other-way", 1); yield return Go(w, 54.5f, 34, 0, 3); yield return snap(n + "8-the-lift", 0.8f);
+                n = eyes ? "170" : "160"; int hs = 0; Save.money = 2000000; Save.dirty = 60000; float slowest = 0;
+                float[] F(string v) => Array.ConvertAll(v.Split(','), x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture));
+                foreach (var (id, inside, spots) in new[] { ("diner", "20.5,22.5,250", "dinercounter,jukebox"), ("movie", "38,46,20", "popcorn,film"), ("office", "70,22.5,200", "receptionist?permits,plans"), ("hotel", "17,46,340", "frontdesk,hotelbed,dnd"), ("bank", "74.5,46,0", "teller,deeds,bankvault") })
+                {
+                    var h = w.House(id); var f = h.F; var door = w.F(f, h.DoorX, 0, 4.5f) - w.O; float yaw = f.S < 0 ? 0 : 180; yield return Go(w, door.x, door.z, yaw, 3); float t0 = Time.time; yield return Until(() => h.Ready && h.Wired && h.Open >= 0.99f, 30); slowest = Mathf.Max(slowest, Time.time - t0);
+                    Check(id + ": built and open as you walk up", h.Ready && h.Open >= 0.99f, (Time.time - t0).ToString("0.0") + " s after standing at the door"); yield return snap(n + hs + "a-" + id, 0.6f);
+                    foreach (var spot in spots.Substring(spots.IndexOf('?') + 1).Split(',')) Check(id + ": you can walk in to " + spot, w.St.ContainsKey(spot) && w.St[spot].Acts.Count > 0 && Reach(w, w.St[spot].Stand));
+                    var i = F(inside); yield return Go(w, i[0], i[1], i[2], 4); yield return snap(n + hs + "b-" + id + "-inside", 0.8f); hs++;
+                }
+                Check("no building takes longer than a walk to the door", slowest < 4, slowest.ToString("0.0") + " s");
+                n = eyes ? "171" : "161";
+                // The bank: cash in, vault, deeds.
+                int cash = (int)Save.money; yield return Use(w.St["teller"], "Hand over some cash"); yield return Dialed(n + "0-window-three", "the bank dial is up"); PickOf("$10,000"); Check("washed", (int)Save.money - cash == 8500 && Save.dirty == 50000, "$" + ((int)Save.money - cash)); yield return Use(w.St["teller"], "Hand over some cash"); Check("ten thousand a day", Hud.Dial != null && !Hud.Dial.Find("$1,000").Enabled); Hud.CloseModal();
+                yield return Use(w.St["bankvault"], "Crack the vault"); Check("the vault dial is up", SafePanel.IsOpen); float t = 0; while (SafePanel.IsOpen && t < 60) { SafePanel.Feel(150 * Time.deltaTime); t += Time.deltaTime; yield return null; } yield return Play(4.6f); Check("the vault can be walked into", Reach(w, w.St["bankcash"].Stand)); yield return Go(w, 74.5f, 54.5f, 0, 4); yield return snap(n + "1-vault", 0.6f); cash = (int)Save.money; yield return Use(w.St["bankcash"], "Fill a bag"); Check("first time in the vault", (int)Save.money - cash == 12000, "$" + ((int)Save.money - cash)); Check("once a week", w.St["bankcash"].Acts[0].Blocked(Save) != null);
+                yield return Use(w.St["deeds"], "See what's for sale"); yield return Dialed(n + "2-deeds", "all five for sale"); cash = (int)Save.money; PickOf("Dot's Diner"); Check("the diner is yours", OwnsBlock(0) && (int)Save.money == cash - 60000 && w.House("diner").Yours.activeSelf && !w.House("diner").ForSale.activeSelf && w.YourStall.activeSelf);
+                yield return Use(w.St["deed_hotel"], "Read the plate"); yield return Dialed(n + "3-hotel-plate", "the hotel's plate"); PickOf("The Hollow Hotel"); Check("two of them", BlocksOwned == 2); yield return Go(w, w.St["deed_hotel"].Stand.x - w.O.x, 38.6f, 0, 2); yield return snap(n + "4-yours", 0.6f); cash = (int)Save.money; BlockNewDay(); Check("they pay at night", (int)Save.money - cash == 3700);
+                // Things to do.
+                yield return Use(w.St["dinercounter"], "Burger, fries and a shake"); yield return Go(w, 14.5f, 21.5f, 180, 4); var meal = w.St["dinercounter"]; You.Enqueue(meal, meal.Acts[0]); yield return Until(() => You.Sitting, 8); Check("sat at the counter", You.Sitting); yield return snap(n + "5-at-the-counter", 0.4f); yield return Until(() => You.Current == null, 40);
+                Save[Need.Energy] = 20; var bed = w.St["hotelbed"]; yield return Go(w, 10.5f, 61.5f, 270, 6); You.Enqueue(bed, bed.Acts[0]); yield return Play(3.5f); yield return snap(n + "6-hotel-bed", 0.3f); SetSpeed(3); yield return Until(() => You.Current == null, 60); SetSpeed(1); Check("slept down here", Save[Need.Energy] > 80, Save[Need.Energy].ToString("0")); You.ResetAll();
+                var film = w.St["film"]; yield return Go(w, 41.5f, 56.5f, 20, 0); You.Enqueue(film, film.Acts[0]); yield return Until(() => You.Sitting, 8); yield return snap(n + "7-the-sky", 0.8f); You.ResetAll(); int made = (int)Save.money; Save.blockPermitDay = -1; yield return Use(w.St["permits"], "Stamp permits"); Check("permits pay", (int)Save.money > made);
+                // The five mistakes.
+                foreach (var wrong in new[] { "wrong_hotel", "wrong_movie", "wrong_office", "wrong_bank", "wrong_diner" }) { yield return Use(w.St[wrong], w.St[wrong].Acts[0].Name); yield return Play(0.3f); } Check("all five mistakes", Save.blockWrong == 31); yield return snap(n + "8-surveyor", 0.6f); Hud.CloseModal();
+                yield return Go(w, 48.9f, 24.6f, 90, 4); yield return snap(n + "9-photo-5", 0.6f); yield return Use(w.St["photo"], "Take the photo"); Hud.CloseModal(); Check("photo 5", (Save.underPhotos & 32) != 0);
+                // The market.
+                n = eyes ? "172" : "162"; Save.dealOn = true; Save.dealSales = 3000; Save.heat = 60; for (int g = 0; g < Goods.Length; g++) Save.dealStock[g] = 40; yield return Go(w, 40, 27, 180, 4); yield return snap(n + "0-market", 1); yield return Go(w, 32, 12, 40, 4); yield return snap(n + "1-market-from-the-back", 0.8f);
+                Check("the police never come", Save.wanted == 0); float heat = Save.heat, dirty = Save.dirty; yield return Use(w.St["fence"], "Sell from the stash"); yield return Dialed(n + "2-the-buyer", "the buyer's dial"); PickOf("40 Weed"); Check("sold for more, no heat", Save.dealStock[0] == 0 && Save.dirty > dirty && Save.heat <= heat, "$" + (Save.dirty - dirty)); yield return Use(w.St["bulk"], "Buy by the bale"); yield return Dialed(n + "3-by-the-bale", "bales"); PickOf("25 Weed"); Check("a bale", Save.dealStock[0] == 25);
+                yield return Use(w.St["papers"], "See what can be printed"); yield return Dialed(n + "4-papers", "papers"); PickOf("Stamped passport"); Check("cooler", Save.heat < heat - 15, Save.heat.ToString("0")); yield return Use(w.St["arms"], "Look in the long crates"); yield return snap(n + "5-long-crates", 0.8f); Hud.CloseModal(); yield return Use(w.St["stall"], "Check on your stall"); yield return Dialed(n + "6-your-stall", "your stall"); PickOf("Open"); dirty = Save.dirty; int left = 0; foreach (int s in Save.dealStock) left += s; BlockStallTick(720); int now = 0; foreach (int s in Save.dealStock) now += s; Check("the stall sells by itself", now < left && Save.dirty > dirty, (left - now) + " bags, $" + (Save.dirty - dirty));
+                yield return Use(w.St["noodles"], w.St["noodles"].Acts[0].Name); foreach (var talk in new[] { "talk0", "talk1", "talk2" }) { yield return Use(w.St[talk], "Say hello"); if (talk == "talk2") yield return snap(n + "7-neighbor", 0.5f); yield return Play(0.5f); } yield return Use(w.St["news"], "Read today's paper"); yield return snap(n + "8-paper", 0.6f); Hud.CloseModal();
+                // Out again, and back by the elevator's new button.
+                UnderPanel(w); yield return snap(n + "9-elevator-5", 0.8f); Check("the panel is up", LiftPanel.IsOpen && BeenTo(5)); Hud.CloseModal(); yield return Ride("cart up", CartTo(4), 4); PutOnRobe(); yield return Ride("elevator to level 5", CabRide(under, 0, 5), 5); w = under; Check("the plates remember", w.House("diner").Yours.activeSelf && w.YourStall.activeSelf); yield return Ride("elevator up", CabRide(w, 0, 0), 0);
+            }
+            if (OnlyShots == "under6" || OnlyShots == "eyesunder4")
+            {
+                int n0 = eyes ? 1810 : 1760; string N(int i, string name) => (n0 + i) + "-" + name;
+                Save.underLevels |= 56; Save.underWays = 15; Save.underIronKey = Save.ironDoorOpen = true; Save.blockOwned = 0; Save.deepPass = Save.arkGate = Save.arkSuite = false; Save.arkStyle = Workplace.SuiteStyles[0].Key; Save.arkItems.Clear(); Save.arkView = Save.deepStops = Save.arkLocks = 0; Save.arkSingDay = -1; Save.underPhotos = 0; Save.gunRoom = false; Save.money = 3000000;
+                bool Reach(Workplace at, Vector3 to) => at.Grid.FindPath(HouseGrid.ToCell(You.transform.position), HouseGrid.ToCell(to)) is var way && way != null && (way.Count == 0 ? HouseGrid.ToCell(You.transform.position) == HouseGrid.ToCell(to) : way[way.Count - 1] == HouseGrid.ToCell(to));
+                void PickOf(string label) { var it = Hud.Dial != null ? Hud.Dial.Find(label) : null; bool ok = it != null && it.Enabled; Check("can pick " + label, ok, it == null ? "not on the dial" : it.Sub); Hud.CloseModal(); if (ok) it.Pick(); }
+                IEnumerator Dialed(string shot, string what) { yield return Until(() => !Photo.Busy, 20); yield return snap(shot, 1); Check(what, Hud.Dial != null); }
+                // The old subway stairs, with and without a pass.
+                EnterSummit(); yield return Play(1); yield return Ride("elevator to level 5", CabRide(summit, 0, 5), 5); var w = under;
+                yield return Go(w, 6.5f, 34, 320, 4); yield return snap(N(0, "subway-stairs"), 0.8f); Check("no pass, no train", w.St["metro"].Acts[0].Blocked(Save) != null && Reach(w, w.St["metro"].Stand)); BuyDeepPass(); Check("the pass opens it", Save.deepPass && w.St["metro"].Acts[0].Blocked(Save) == null);
+                yield return Ride("stairs to the Ark", MetroDown(), 6, N(1, "stairs-a"), N(2, "stairs-b")); w = under; yield return snap(N(3, "the-platform"), 0.8f); Check("no more lamps lit than a phone draws", w.LampsOn > 0 && w.LampsOn <= 24, w.LampsOn + " lit"); Check("the door is shut to strangers", !Reach(w, w.St["clock4"].Stand));
+                yield return Go(w, 13, 15.4f, 270, 4); yield return snap(N(4, "photo-6"), 0.5f); yield return Use(w.St["photo"], "Take the photo"); Hud.CloseModal(); Check("photo 6", (Save.underPhotos & 64) != 0);
+                yield return Go(w, 40, 11.5f, 60, 3); yield return snap(N(5, "blast-door"), 0.8f); yield return Use(w.St["gate"], "Hold your pass to the reader"); yield return Play(2); yield return snap(N(6, "opening"), 0.05f); yield return Until(() => gateAt >= 1, 10); yield return Play(0.3f); Check("the blast door opens", gateAt >= 1 && Reach(w, w.St["clock4"].Stand)); yield return Go(w, 54, 13, 0, 3); yield return snap(N(7, "through-the-door"), 0.6f);
+                yield return Go(w, 54, 28, 0, 2); yield return snap(N(8, "garden"), 1); yield return Go(w, 74, 48, 230, 2); yield return snap(N(9, "garden-back"), 0.8f); foreach (var id in new[] { "clock4", "fountain", "arkpond" }) Check("can walk to " + id, Reach(w, w.St[id].Stand)); yield return Use(w.St["clock4"], "Check the time"); yield return Use(w.St["arkpond"], "Feed the capybaras"); yield return snap(N(10, "capybaras"), 0.4f);
+                // The four wings.
+                int at = 11; float slowest = 0;
+                foreach (var (id, x, z, yaw, spots) in new[] { ("farm", 85f, 39.5f, 90f, "produce"), ("stage", 67.5f, 57f, 0f, "show,sing"), ("pool", 30f, 57f, 45f, "swim,lounger,arktub"), ("suite", 19.5f, 32f, 300f, "arkdesk,arkbed,arkbath,arkshower,arkkitchen,arksofa,arkwardrobe,arkwindow,arksafe") })
+                {
+                    var h = w.House(id); var way = h.Door - w.O; var back = id == "farm" ? Vector3.left : id == "suite" ? Vector3.right : Vector3.back; way += back * (id == "suite" ? 1.9f : 3.2f); yield return Go(w, way.x, way.z, id == "farm" ? 90 : id == "suite" ? 270 : 0, 3); float t0 = Time.time; yield return Until(() => h.Ready && h.Wired && h.Open >= 0.99f, 40); slowest = Mathf.Max(slowest, Time.time - t0);
+                    Check(id + ": built and open as you walk up", h.Ready && h.Open >= 0.99f, (Time.time - t0).ToString("0.0") + " s after standing at the door"); yield return snap(N(at++, id + "-door"), 0.4f);
+                    foreach (var spot in spots.Split(',')) Check(id + ": you can walk in to " + spot, w.St.ContainsKey(spot) && w.St[spot].Acts.Count > 0 && Reach(w, w.St[spot].Stand));
+                    yield return Go(w, x, z, yaw, 4); yield return snap(N(at++, id + "-inside"), 0.8f); Check(id + ": lamps", w.LampsOn <= 24, w.LampsOn + " lit");
+                }
+                Check("no wing takes longer than a walk to the door", slowest < 4, slowest.ToString("0.0") + " s");
+                // Something to do in each.
+                yield return Go(w, 85, 39.5f, 90); yield return Until(() => w.House("farm").Open >= 0.99f || w.House("farm").Ready, 10); yield return Use(w.St["produce"], "Pick strawberries"); yield return Go(w, 67.5f, 58, 0, 4); var show = w.St["show"]; You.Enqueue(show, show.Acts[0]); yield return Until(() => You.Sitting, 12); Check("sat down for the show", You.Sitting); yield return snap(N(19, "the-show"), 0.05f); You.ResetAll();
+                yield return Go(w, 67.5f, 66, 0, 4); int cash = (int)Save.money; yield return Use(w.St["sing"], "Sing for them"); Check("they tip", (int)Save.money == cash + 1800, "$" + ((int)Save.money - cash));
+                yield return Go(w, 31, 62, 45, 4); yield return Use(w.St["swim"], "Swim a few laps"); yield return Play(6); yield return snap(N(20, "swimming"), 0.05f); yield return Until(() => !garageRide, 240); Check("out of the pool on your feet", !garageRide && w.Grid.Walkable(HouseGrid.ToCell(You.transform.position))); var tub = w.St["arktub"]; You.Enqueue(tub, tub.Acts[0]); yield return Play(4); yield return snap(N(21, "hot-tub"), 0.3f); You.ResetAll();
+                // The suite.
+                Check("it isn't yours yet", w.St["arkbed"].Acts[0].Blocked(Save) != null && w.St["lockdown"].Acts[0].Blocked(Save) != null); yield return Go(w, 19.5f, 33, 0, 4); yield return Use(w.St["arkdesk"], "Buy this suite"); yield return Dialed(N(22, "suite-4"), "the suite's for sale"); cash = (int)Save.money; PickOf("Suite 4"); yield return Until(() => !suiteBusy, 30); yield return Play(0.5f); Check("the suite is yours", Save.arkSuite && cash - (int)Save.money == SuitePrice && w.St["arkbed"].Acts[0].Blocked(Save) == null, "$" + (cash - (int)Save.money));
+                yield return Use(w.St["arkdesk"], "Redecorate"); yield return Dialed(N(23, "styles"), "the styles"); var style = Workplace.SuiteStyles[Workplace.SuiteStyles.Length - 1]; float hitch = 0; PickOf(style.Name); yield return null; while (suiteBusy) { hitch = Mathf.Max(hitch, Time.unscaledDeltaTime); yield return null; } Check("redone in " + style.Name, Save.arkStyle == style.Key, "longest frame " + (hitch * 1000).ToString("0") + " ms"); yield return Go(w, 19.5f, 32, 300, 4); yield return snap(N(24, "redone"), 0.8f);
+                yield return Use(w.St["arkdesk"], "Add something"); yield return Dialed(N(25, "extras"), "the extras"); foreach (var e in Workplace.SuiteExtras) { if (Hud.Dial == null) SuiteExtraDial(); yield return null; PickOf(e.name); yield return Until(() => !suiteBusy, 30); yield return Play(0.2f); } Check("all six are in", Save.arkItems.Count == 6);
+                yield return Go(w, 19.5f, 32, 300, 4); foreach (var spot in new[] { "arkpiano", "arkarcade", "arkguns", "arkbar", "arktank", "arkfire", "arkbed", "arkkitchen", "arkdesk" }) Check("furnished: can walk to " + spot, w.St.ContainsKey(spot) && w.St[spot].Acts.Count > 0 && Reach(w, w.St[spot].Stand)); yield return snap(N(26, "furnished"), 0.8f);
+                yield return Go(w, 15.5f, 40, 0, 2); yield return Use(w.St["arkwindow"], "Change the view"); yield return Dialed(N(27, "views"), "the views"); PickOf(Workplace.ArkViews[2].name); yield return Go(w, 15.5f, 40, 0, 2); yield return snap(N(28, "bottom-of-the-sea"), 0.8f); Save[Need.Energy] = 20; yield return Go(w, 7, 33, 270, 6); var bed = w.St["arkbed"]; You.Enqueue(bed, bed.Acts[0]); yield return Play(4); yield return snap(N(29, "asleep"), 0.3f); SetSpeed(3); yield return Until(() => You.Current == null, 60); SetSpeed(1); You.ResetAll(); Check("slept in it", Save[Need.Energy] > 80, Save[Need.Energy].ToString("0"));
+                // Lockdown, with the police after you.
+                yield return Go(w, 56, 29, 180, 3); Save.wanted = 3; Save.heat = 40; yield return Use(w.St["lockdown"], "Pull the lockdown lever"); yield return Play(3.2f); yield return snap(N(30, "lockdown"), 0.05f); yield return Until(() => gateAt <= 0, 12); Check("the door comes down", gateAt <= 0 && !Reach(w, w.St["train"].Stand)); Check("the train waits", w.St["train"].Acts[0].Blocked(Save) != null); yield return snap(N(31, "locked-down"), 0.4f); yield return Until(() => !lockedDown, 40); Check("nobody's looking for you", Save.wanted == 0 && Save.heat < 40, Save.wanted + " stars, heat " + Save.heat.ToString("0")); yield return Until(() => gateAt >= 1, 12); Check("and it opens again", gateAt >= 1 && Reach(w, w.St["train"].Stand));
+                // The train to each stop, and out of each door.
+                yield return Go(w, 46.5f, 11, 180, 3); yield return Play(1.5f); yield return snap(N(32, "train-waiting"), 0.5f); yield return Use(w.St["train"], "Ride the Deep Line"); yield return Dialed(N(33, "where-to"), "where to"); Check("no hideout, no stop", Hud.Dial != null && !Hud.Dial.Find("Your vault").Enabled); Hud.CloseModal(); at = 34;
+                foreach (var key in new[] { "pine", "bay" })
+                {
+                    Save.wanted = key == "bay" ? 2 : 0; yield return Ride("train to " + key, DeepRide(key), -1, key == "pine" ? new[] { N(at++, "train-a"), N(at++, "train-b"), N(at++, "train-c") } : new string[0]); Check(key + ": at the station", ShopIn == farStop && farKey == key && under == null && FoundStop(key) && !Underground); yield return snap(N(at++, key + "-station"), 0.8f); Check(key + ": lamps", farStop.LampsOn <= 32);
+                    yield return Use(farStop.St["way"], "Go outside"); yield return Play(1.2f); var spot = Array.Find(DeepSpots, q => q.key == key); Check(key + ": out on the map", ShopIn == null && new Vector2(You.transform.position.x - spot.x, You.transform.position.z - spot.z).magnitude < 6, You.transform.position.ToString("0.0")); yield return snap(N(at++, key + "-outside"), 1.5f);
+                    var d = deepDoors.Find(q => q.Key == key); Check(key + ": the door is up", d != null); if (d == null) continue; Look(spot.yaw, 6); yield return snap(N(at++, key + "-door"), 0.8f); var off = Quaternion.Euler(0, spot.yaw, 0) * new Vector3(key == "pine" ? 0.6f : 4, 0, -9); float turn = key == "pine" ? 0 : -22; You.Place(new Vector3(spot.x + off.x, 0, spot.z + off.z), spot.yaw + turn); Look(spot.yaw + turn, 0); yield return Play(1.5f); yield return snap(N(at++, key + "-door-far"), 0.5f); yield return Until(() => DeepReady(key), 20); Check(key + ": the station's ready while you walk up", DeepReady(key));
+                    yield return Use(d.Door, "Go down to the train"); yield return Until(() => !garageRide && ShopIn == farStop, 20); Check(key + ": back at the station", ShopIn == farStop && farStop != null); yield return Ride("train from " + key, DeepRide("ark"), 6); w = under; Check(key + ": the Ark remembers", Workplace.ArkMine && gateAt >= 0); Save.wanted = 0;
+                }
+                // Your own stop.
+                Save.gunRoom = true; ApplyGunRoom(); yield return Ride("train to your vault", DeepRide("vault"), -1); yield return snap(N(46, "vault-station"), 0.8f); yield return Use(farStop.St["way"], "Go into your vault"); yield return Play(1.2f); Check("in your vault", ShopIn == Vault && vaultDeep != null, You.transform.position.ToString("0.0")); if (vaultDeep != null) { yield return Go(Vault, 9, 5.5f, 180, 4); yield return snap(N(47, "vault-door"), 0.8f); yield return Use(vaultDeep, "Spin the wheel"); yield return Until(() => !garageRide && ShopIn == farStop, 20); Check("back at your stop", ShopIn == farStop); }
+                yield return Ride("train home", DeepRide("ark"), 6); w = under; yield return Ride("stairs to Lost Avenue", MetroUp(), 5); UnderPanel(under); yield return snap(N(48, "elevator-6"), 0.8f); Check("the panel is up", LiftPanel.IsOpen && BeenTo(6)); Hud.CloseModal();
+                yield return Ride("stairs down again", MetroDown(), 6); yield return Ride("stairs up again", MetroUp(), 5); yield return Ride("elevator up", CabRide(under, 0, 0), 0); Check("the small station is gone too", farStop == null || farStop.UnderLevel == 0); LeaveAirForShots(); yield return Play(0.5f);
+            }
+            if (OnlyShots == "undermem")
+            {
+                EnterSummit(); yield return Play(1); yield return Clean(); var ends = new List<long>(); Note("in the hotel before going down: " + Mem() + " MB");
+                Save.underKey = true; Save.underWays = 15;
+                for (int round = 1; round <= 3; round++)
+                {
+                    Note("== round " + round); long town = ShapeShelf.Held; yield return Ride("elevator to level 1", CabRide(summit, 0, 1), 1); yield return Clean(); Note("Bag Works: " + Mem() + " MB" + ShapeShelf.Word); for (int f = 0; f < 120 && ShapeShelf.Held >= town / 3; f++) yield return null; Check("the town is put away down here", ShapeShelf.Held < town / 3, ShapeShelf.Word); long one = Mem();
+                    yield return Ride("elevator to level 2", CabRide(under, 0, 2), 2); yield return Clean(); Note("The Lost Machine: " + Mem() + " MB");
+                    yield return Ride("vent to level 3", Crawl(3), 3); yield return Clean(); Note("The Back Rooms: " + Mem() + " MB"); yield return Ride("stairs to level 4", FloodDown(), 4); yield return Clean(); Note("The Commission: " + Mem() + " MB");
+                    Save.underIronKey = Save.ironDoorOpen = true; yield return Ride("cart to level 5", CartTo(5), 5); foreach (var h in under.Houses) { var at = under.F(h.F, h.DoorX, 0, 4) - under.O; yield return Go(under, at.x, at.z, 0); yield return Until(() => h.Ready, 30); } yield return Clean(); Note("The Buried Block, all five built: " + Mem() + " MB");
+                    Save.deepPass = Save.arkGate = Save.arkSuite = true; foreach (var e in Workplace.SuiteExtras) if (!Save.arkItems.Contains(e.key)) Save.arkItems.Add(e.key); yield return Ride("stairs to level 6", MetroDown(), 6); foreach (var h in under.Houses) { var at = h.Door - under.O; yield return Go(under, Mathf.Clamp(at.x, 26, 80), Mathf.Min(at.z, 51.5f), 0); yield return Until(() => h.Ready, 40); } yield return Clean(); Note("The Ark, all four wings built: " + Mem() + " MB");
+                    yield return Ride("train to Pinecrest", DeepRide("pine"), -1); yield return Clean(); Note("The Pinecrest station: " + Mem() + " MB"); yield return Ride("train back", DeepRide("ark"), 6); yield return Ride("stairs to level 5", MetroUp(), 5); yield return Ride("cart to level 4", CartTo(4), 4);
+                    yield return Ride("elevator to level 1", CabRide(under, 0, 1), 1); yield return Ride("belt up", BeltUp(), 0); yield return Ride("stairs down", OpenThenDown(), 1); yield return Ride("elevator up", CabRide(under, 0, 0), 0); Check("the town is back when the doors open", ShapeShelf.Held > town * 0.95f, (ShapeShelf.Held >> 20) + " of " + (town >> 20) + " MB");
+                    yield return Play(1); yield return Clean(); ends.Add(Mem()); Note("ROUND " + round + " done, back in the hotel: " + Mem() + " MB, " + Resources.FindObjectsOfTypeAll<Mesh>().Length + " shapes, " + Resources.FindObjectsOfTypeAll<Material>().Length + " materials");
+                }
+                Check("three times down and back ends where it started, within 50 MB", ends[2] - ends[0] <= 50, ends[0] + " > " + ends[1] + " > " + ends[2] + " MB");
+            }
+            Note(bad == 0 ? "ALL PASSED" : bad + " FAILED"); Application.logMessageReceived -= Heard;
+        }
+
+        IEnumerator OpenThenDown() { garageRide = false; yield return StoneNow(); yield return StairsDown(airHall); }
+        IEnumerator StoneNow() { garageRide = true; airHall.OpenStone(1); garageRide = false; yield break; }
+
+        void LeaveAirForShots() { ShopIn = airIn = null; Hall.In = null; Hall.FootY = ParkingGarage.FootY = 0; You.ResetAll(); You.Grid = null; Rig.Bounds = Town.CamBounds; }
+        void LeaveTerminalFromBelow() { LeaveAirForShots(); You.Place(Town.TerminalStand, 180); }
+
+        /// Drives the tug past all three gates along the painted road, with the stick.
+        IEnumerator TugAround(Workplace w, Func<string, float, IEnumerator> snap, string n, Action<string, bool, string> check)
+        {
+            if (!OnTug) yield break;
+            var way = new[] { (40f, 31.4f), (62f, 31.4f), (66f, 27f), (66f, 18f), (66f, 9f), (62f, 4.7f), (36f, 4.6f), (12f, 4.7f), (6.2f, 9f), (6f, 20f) }; float u = Screen.height / 1080f; var thumb = new Vector2(260, 260) * u; Hud.Stick.ShotThumb = thumb; yield return null;
+            int runs = Save.underRunDay == Save.day ? Save.underRuns : 0; float clock = 0;
+            for (int i = 0; i < way.Length && OnTug && clock < 240; i++)
+            {
+                var to = w.O + new Vector3(way[i].Item1, 0, way[i].Item2); bool dock = i == 3 || i == 6 || i == 9; float leg = 0; int at = tugRun != null ? tugRun.Next : -1;
+                while (OnTug && leg < 45)
+                {
+                    var d = Flat(to - w.PlayerTug.transform.position); if (d.magnitude < (dock ? 1.1f : 2.4f) || dock && (tugRun == null || tugRun.Next != at)) break;
+                    float turn = Mathf.DeltaAngle(Rig.Yaw, Quaternion.LookRotation(d).eulerAngles.y) * Mathf.Deg2Rad; float push = dock && d.magnitude < 6 ? 34 : 85; Hud.Stick.ShotThumb = thumb + new Vector2(Mathf.Sin(turn), Mathf.Cos(turn)) * push * u; leg += Time.deltaTime; clock += Time.deltaTime; yield return null;
+                }
+                if (dock) { Hud.Stick.ShotThumb = thumb; float s = 0; while (s < 2.5f) { s += Time.deltaTime; yield return null; } }
+                if (i == 1) yield return snap(n + "8-tug-driving", 0.02f);
+                if (leg >= 45) check("the tug got to " + way[i], false, "at " + (w.PlayerTug.transform.position - w.O).ToString("0.0"));
+            }
+            Hud.Stick.ShotThumb = null; check("a whole bag run", Save.underRunDay == Save.day && Save.underRuns > runs, "in " + clock.ToString("0") + " s"); StopTug(); yield return null; check("off the tug", !OnTug && !You.Sitting, "");
+        }
+    }
+}

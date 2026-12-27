@@ -103,6 +103,13 @@ namespace PocketPet
 
             // Meshes, a few tiles a frame.
             yield return Abroad.FlushKits(L, kits, "Aurelia");
+            yield return AbroadFar.Build(L, (x, z) =>
+            {
+                float h = Height(x, z);
+                if (x > RiverW && x < RiverE && z > Z0 - 20 && z < Z1 + 20) return (water, -3.2f);
+                if (L.OnWater(new Vector2(L.Origin.x + x, L.Origin.y + z))) return (water, Mathf.Min(h, Town.OceanY));
+                return (x > X0 - 20 && x < X1 + 20 && z > Z0 - 20 && z < Z1 + 20 ? cobble : grass, h);
+            });
             foreach (var t in L.Tiles.Values) t.gameObject.SetActive(false);
         }
 
@@ -367,7 +374,8 @@ namespace PocketPet
 
         static void ParkedCar(Kit k, Vector3 at, float yaw)
         {
-            Town.EuroCar(L, at, yaw, RI(0, 4) == 0 ? 1 : 0);
+            int kind = RI(0, 4) == 0 ? 1 : 0; if (Basement.Driveway(at.x, at.z)) return;
+            Town.EuroCar(L, at, yaw, kind);
             var q = Quaternion.Euler(0, yaw, 0);
             var c = at - new Vector3(L.Origin.x, 0, L.Origin.y);
             var fw = q * Vector3.forward; var rt = q * Vector3.right;

@@ -9,6 +9,7 @@ Shader "PocketPet/Sea"
         _Foam ("Foam", 2D) = "gray" {}
         _Calm ("Calm", Range(0, 1)) = 0.5
         _Floor ("Depth to assume at least", Float) = 0
+        _Clear ("Clear like a pool", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -30,11 +31,16 @@ Shader "PocketPet/Sea"
             TEXTURE2D(_Waves); SAMPLER(sampler_Waves);
             TEXTURE2D(_Foam); SAMPLER(sampler_Foam);
             TEXTURECUBE(_SkyMirror); SAMPLER(sampler_SkyMirror);
+            // The last picture's depth and where the camera was (OnePass.cs); 0 = use this picture's, 2 = none yet.
+            TEXTURE2D_FLOAT(_LastDepth);
+            float4x4 _LastVP;
+            float _LastDepthOn;
             CBUFFER_START(UnityPerMaterial)
                 float4 _Waves_ST, _Foam_ST;
                 half4 _BaseColor;
                 half _Calm;
                 float _Floor;
+                half _Clear;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; };
@@ -68,10 +74,22 @@ Shader "PocketPet/Sea"
                 tilt *= saturate(60 / (dist + 20)) * 0.85 + 0.15;      // far water settles so it doesn't sparkle
                 half3 n = normalize(normalize(i.normalWS) + half3(tilt.x, 0, tilt.y));
 
-                float2 uv = i.screen.xy / i.screen.w;
-                float bed = LinearEyeDepth(SampleSceneDepth(uv + tilt * 0.02), _ZBufferParams);
-                float here = i.screen.w;
-                if (bed < here) bed = LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
+                float2 uv; float here, bed;
+                if (_LastDepthOn > 0.5)
+                {
+                    float4 was = mul(_LastVP, float4(i.positionWS, 1));
+                    here = was.w; uv = was.xy / max(was.w, 0.01) * 0.5 + 0.5;
+                    bed = LinearEyeDepth(SAMPLE_TEXTURE2D_LOD(_LastDepth, sampler_PointClamp, uv + tilt * 0.02, 0).r, _ZBufferParams);
+                    if (bed < here) bed = LinearEyeDepth(SAMPLE_TEXTURE2D_LOD(_LastDepth, sampler_PointClamp, uv, 0).r, _ZBufferParams);
+                    // Something stood in front of it a moment ago: take it for open water.
+                    if (_LastDepthOn > 1.5 || bed < here - 0.5) bed = here + 3;
+                }
+                else
+                {
+                    here = i.screen.w; uv = i.screen.xy / i.screen.w;
+                    bed = LinearEyeDepth(SampleSceneDepth(uv + tilt * 0.02), _ZBufferParams);
+                    if (bed < here) bed = LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
+                }
                 float depth = max(0, bed - here) * saturate(v.y + 0.15) + _Floor;
 
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
@@ -79,7 +97,7 @@ Shader "PocketPet/Sea"
                 half3 light = sun.color * saturate(sun.direction.y + 0.1) * shade + SampleSH(half3(0, 1, 0));
                 half3 deep = _BaseColor.rgb * 0.55 * light;
                 half3 shallow = lerp(_BaseColor.rgb, half3(0.35, 0.78, 0.74), 0.45) * light;
-                half gone = 1 - exp(-depth * 0.75);
+                half gone = 1 - exp(-depth * 0.75 * (1 - _Clear * 0.7));
                 half3 body = lerp(shallow, deep, gone);
 
                 half facing = saturate(dot(n, v));
@@ -97,7 +115,7 @@ Shader "PocketPet/Sea"
                 half foam = saturate(shore + caps);
                 col = lerp(col, light * 0.85, foam);
 
-                half alpha = saturate(max(max(gone * 0.9 + 0.32, fresnel), foam));
+                half alpha = saturate(max(max(gone * 0.9 + 0.32 * (1 - _Clear * 0.5), fresnel), foam));
                 alpha *= smoothstep(0, 0.05, depth + 0.02);
                 // Fog is worked out here and not at the corners: the sea is one sheet over a kilometer wide.
                 half clearAir = saturate(i.screen.w * unity_FogParams.z + unity_FogParams.w);

@@ -1,35 +1,38 @@
-at home: ALL 2232 MB, script space 393 MB, game 444 MB, set aside 618 MB, listed 767 MB, shapes 19210 = 656 MB, pictures 367 = 98 MB, surfaces 5272 = 13 MB, sounds 110 = 0 MB, moves 187 = 0 MB
+at home: ALL 2043 MB, script space 212 MB, game 474 MB, set aside 641 MB, listed 677 MB, shapes 20149 = 556 MB, pictures 391 = 107 MB, surfaces 5521 = 13 MB, sounds 110 = 0 MB, moves 187 = 0 MB
+IN MEMORY, 2.00 GB, engine 474 of 641 MB, scripts 114 of 212 MB, graphics 0 MB, town shapes 353 of 525 MB
+  canvases 32 = 83 MB: _MainLightShadowmapTexture_#x#_Shado 4096x4096 depth 32.0, _SSAO_OcclusionTexture#_#x#_R#G#B#A# 900x1040 x2 7.1, _CameraDepthAttachment_#x#_D#_SFloat 900x1040 depth 4.5, _CameraDepthAttachment_#x#_D#_SFloat 1311x603 depth 3.8, _CameraDepthTexture_#x#_R#_SFloat_Te 900x1040 3.6, _CameraTargetAttachment_#x#_R#G#B#A# 900x1040 3.6, Picture with corners_#x#_B#G#R#_UFlo 1311x603 3.0, Corners softened_#x#_R#G#B#A#_UNorm_ 1311x603 3.0, Corners_#x#_R#G#B#A#_UNorm_Tex#D 1311x603 3.0, Last depth_#x#_R#_SFloat_Tex#D 1311x603 3.0, _BlendTexture_#x#_R#G#B#A#_UNorm_Tex 1311x603 3.0, _CameraTargetAttachment_#x#_B#G#R#_U 1311x603 3.0, _SSAO_OcclusionTexture#_#x#_R#G#B#A# 1311x603 3.0, _StopNaNsTarget_#x#_B#G#R#_UFloatPac 1311x603 3.0, _EdgeTexture_#x#_D#_UNorm_S#_UInt_Te 1311x603 depth 3.0, _BloomMipDown#_#x#_B#G#R#_UFloatPack 655x301 0.8, _BloomMipUp#_#x#_B#G#R#_UFloatPack#_ 655x301 0.8
+  pictures 350 = 207 MB: AvenirNext-Bold (kept twice) x3 21.0, no name (kept twice) x52 15.1, no name x9 14.7, male_casualsuit#_n x5 6.7, hair_short# x4 5.3, tree_c 5.3, male_casualsuit# x5 3.3, Splash Screen Unity Logo 2.7, paint 2.7, skin_female 2.7, skin_female_dark 2.7, skin_male 2.7, skin_male_dark 2.7, marble_n x2 1.7, sand_n x2 1.7, siding_n x2 1.7, shingle_n x2 1.7, stucco_n x2 1.7, tile_n x2 1.7, Medium# x6 1.5, concrete_n 1.3, female_casualsuit#_n 1.3, female_elegantsuit#_n 1.3, hair_afro# 1.3
+  shapes 20149 = 636 MB: kit mesh x14699 364.0, Body (kept twice) x30 52.0, Person_LOD# x36 33.1, no name x1787 25.0, Near x29 24.2, Snow on the pines (kept twice) x273 18.0, Pines (kept twice) x273 18.0, Street paint x648 17.6, fitting mesh x550 12.7, Glass (kept twice) x30 7.6, RoundedBox x806 7.0, Grove # # x21 6.7, ShibaInu (coat) 5.7, Rocks 4.4, Wheel_FL (kept twice) x29 3.3, Wheel_RL (kept twice) x29 3.3, Wheel_RR (kept twice) x29 3.3, Wheel_FR (kept twice) x29 3.3, Interior (kept twice) x29 3.1, RoundedBox (kept twice) x47 1.9, Cabin (kept twice) 1.9, HeadLamps (kept twice) x29 1.8, ShibaInu (rounded) 1.7, Pine trunks x49 1.2; 20149 hold something, 1077 MB if each takes whole 16 KB pages
+  sounds held open 110 = 8 MB: load_# x83 6.8, start x3 0.7, skid 0.6
+  things 84795, drawn 47788, solid 677, surfaces 5521, scripts 20701; counted in 119 ms
 ---- lap 1
 to Maple City: 556 m
-      0 s  Maple Lane             (17,0,-4)  ALL 2163 MB, town shapes 464 MB (0 late), game 443 MB, set aside 618, scripts 251, listed 767 MB, shapes 19210 = 656 MB, pictures 367 = 98 MB, surfaces 5272 = 13 MB, sounds 110 = 0 MB, moves 187 = 0 MB, objects 80274
-     10 s  Auto Row               (118,0,-12)  ALL 2339 MB, town shapes 449 MB (1 late), game 453 MB, set aside 618, scripts 268, listed 741 MB, shapes 20094 = 680 MB, pictures 361 = 47 MB, surfaces 5439 = 13 MB, sounds 127 = 0 MB, moves 187 = 0 MB, objects 83242
-     20 s  Auto Row               (266,0,-12)  ALL 2402 MB, town shapes 477 MB (1 late), game 461 MB, set aside 646, scripts 254, listed 782 MB, shapes 20635 = 717 MB, pictures 361 = 51 MB, surfaces 5462 = 13 MB, sounds 128 = 0 MB, moves 187 = 0 MB, objects 84006
-     30 s  Maple City             (416,0,-12)  ALL 2453 MB, town shapes 458 MB (1 late), game 468 MB, set aside 646, scripts 257, listed 810 MB, shapes 20664 = 713 MB, pictures 362 = 83 MB, surfaces 5537 = 13 MB, sounds 128 = 0 MB, moves 187 = 0 MB, objects 86887
-     40 s  Maple City             (470,0,-85)  ALL 2428 MB, town shapes 454 MB (1 late), game 469 MB, set aside 650, scripts 272, listed 816 MB, shapes 20637 = 718 MB, pictures 362 = 83 MB, surfaces 5543 = 13 MB, sounds 128 = 0 MB, moves 187 = 0 MB, objects 90131
-  arrived, 0 hops, 43 MB more than when we set off
-       59.9 MB   1506 more  shape  kit mesh
-        4.0 MB      0 more  picture  AvenirNext-Bold
+      0 s  Maple Lane             (17,0,-4)  ALL 2089 MB, town shapes 353 MB (0 late), game 473 MB, set aside 641, scripts 118, listed 696 MB, shapes 20149 = 575 MB, pictures 391 = 107 MB, surfaces 5521 = 13 MB, sounds 110 = 0 MB, moves 187 = 0 MB, objects 84795
+     10 s  Auto Row               (118,0,-12)  ALL 2177 MB, town shapes 353 MB (0 late), game 482 MB, set aside 641, scripts 105, listed 692 MB, shapes 21178 = 620 MB, pictures 385 = 56 MB, surfaces 5752 = 14 MB, sounds 127 = 0 MB, moves 187 = 0 MB, objects 88617
+     20 s  Auto Row               (267,0,-12)  ALL 2165 MB, town shapes 372 MB (0 late), game 486 MB, set aside 661, scripts 116, listed 719 MB, shapes 21574 = 647 MB, pictures 385 = 56 MB, surfaces 5775 = 14 MB, sounds 127 = 0 MB, moves 187 = 0 MB, objects 91311
+     30 s  Maple City             (417,0,-12)  ALL 2260 MB, town shapes 355 MB (0 late), game 493 MB, set aside 661, scripts 126, listed 736 MB, shapes 21478 = 633 MB, pictures 387 = 88 MB, surfaces 5858 = 14 MB, sounds 127 = 0 MB, moves 187 = 0 MB, objects 94576
+     40 s  Maple City             (470,0,-86)  ALL 2351 MB, town shapes 352 MB (0 late), game 494 MB, set aside 661, scripts 124, listed 746 MB, shapes 21506 = 642 MB, pictures 387 = 88 MB, surfaces 5864 = 14 MB, sounds 127 = 0 MB, moves 187 = 0 MB, objects 96808
+  arrived, 0 hops, 46 MB more than when we set off
+       67.6 MB   1423 more  shape  kit mesh
         3.0 MB      0 more  picture  Grass map
-        0.4 MB    151 more  surface  Lit
-        0.3 MB     -3 more  shape  Snow on the pines
-        0.2 MB     -4 more  shape  Pines
+        0.6 MB    210 more  surface  Lit
   most copies:
-     1506 more    59.9 MB  shape  kit mesh
-      151 more     0.4 MB  surface  Lit
-       32 more     0.1 MB  surface  Surf weave
-       19 more     0.1 MB  surface  Surf plaster
-       16 more     0.0 MB  surface  Surf timber
+     1423 more    67.6 MB  shape  kit mesh
+      210 more     0.6 MB  surface  Lit
+       31 more     0.1 MB  surface  Surf weave
+       20 more     0.1 MB  surface  Surf plaster
        16 more     0.0 MB  sound  pipe
+       14 more     0.0 MB  surface  Surf timber
        10 more     0.0 MB  surface  Glow
+        9 more     0.0 MB  surface  Surf leather
         8 more     0.1 MB  shape  Street paint
-        8 more     0.0 MB  surface  Surf leather
-        6 more     0.0 MB  surface  Surf marble
+        7 more     0.0 MB  surface  Surf marble
 to Maple City south: 262 m
-     42 s  Maple City             (470,0,-98)  ALL 2442 MB, town shapes 443 MB (1 late), game 470 MB, set aside 650, scripts 264, listed 811 MB, shapes 20563 = 713 MB, pictures 362 = 83 MB, surfaces 5543 = 13 MB, sounds 128 = 0 MB, moves 187 = 0 MB, objects 91512
-     52 s  Maple City             (470,0,-202)  ALL 2478 MB, town shapes 445 MB (1 late), game 479 MB, set aside 666, scripts 257, listed 796 MB, shapes 20905 = 730 MB, pictures 361 = 51 MB, surfaces 5733 = 14 MB, sounds 128 = 0 MB, moves 187 = 0 MB, objects 95368
-     62 s  Maple City             (538,0,-260)  ALL 2506 MB, town shapes 456 MB (1 late), game 477 MB, set aside 666, scripts 255, listed 799 MB, shapes 20618 = 733 MB, pictures 361 = 51 MB, surfaces 5733 = 14 MB, sounds 128 = 0 MB, moves 187 = 0 MB, objects 94256
-  arrived, 0 hops, 6 MB more than when we set off
-        6.2 MB   -155 more  shape  kit mesh
+     42 s  Maple City             (470,0,-98)  ALL 2267 MB, town shapes 345 MB (0 late), game 495 MB, set aside 661, scripts 107, listed 743 MB, shapes 21433 = 639 MB, pictures 387 = 88 MB, surfaces 5864 = 14 MB, sounds 127 = 0 MB, moves 187 = 0 MB, objects 97788
+     52 s  Maple City             (470,0,-202)  ALL 2307 MB, town shapes 345 MB (0 late), game 512 MB, set aside 686, scripts 114, listed 728 MB, shapes 21830 = 656 MB, pictures 386 = 56 MB, surfaces 6054 = 15 MB, sounds 127 = 0 MB, moves 187 = 0 MB, objects 102317
+     62 s  Maple City             (537,0,-260)  ALL 2305 MB, town shapes 353 MB (0 late), game 511 MB, set aside 686, scripts 121, listed 727 MB, shapes 21568 = 655 MB, pictures 386 = 56 MB, surfaces 6054 = 15 MB, sounds 127 = 0 MB, moves 187 = 0 MB, objects 101909
+  arrived, 0 hops, 8 MB more than when we set off
+        8.6 MB    -10 more  shape  kit mesh
         0.7 MB      1 more  shape  Body
   most copies:
        13 more     0.0 MB  surface  Paint
@@ -45,117 +48,122 @@ to Maple City south: 262 m
         9 more     0.0 MB  surface  TailLens
         9 more     0.0 MB  surface  Disc
 to Silver Bay: 832 m
-     64 s  Maple City             (560,0,-258)  ALL 2469 MB, town shapes 440 MB (1 late), game 480 MB, set aside 666, scripts 259, listed 818 MB, shapes 20365 = 720 MB, pictures 362 = 83 MB, surfaces 5733 = 14 MB, sounds 128 = 0 MB, moves 187 = 0 MB, objects 94683
-     74 s  Maple City             (664,0,-260)  ALL 2435 MB, town shapes 446 MB (1 late), game 475 MB, set aside 666, scripts 261, listed 783 MB, shapes 20233 = 717 MB, pictures 361 = 51 MB, surfaces 5733 = 14 MB, sounds 128 = 0 MB, moves 187 = 0 MB, objects 92422
-     84 s  The Flats              (750,0,-298)  ALL 2441 MB, town shapes 445 MB (1 late), game 470 MB, set aside 666, scripts 269, listed 765 MB, shapes 19660 = 699 MB, pictures 361 = 51 MB, surfaces 5733 = 14 MB, sounds 128 = 0 MB, moves 187 = 0 MB, objects 88669
-     94 s  Silver Bay · The Port  (891,0,-295)  ALL 2487 MB, town shapes 445 MB (1 late), game 470 MB, set aside 666, scripts 268, listed 799 MB, shapes 19400 = 701 MB, pictures 362 = 83 MB, surfaces 5786 = 14 MB, sounds 129 = 0 MB, moves 187 = 0 MB, objects 86903
-    104 s  Silver Bay · The Port  (1038,0,-295)  ALL 2496 MB, town shapes 421 MB (1 late), game 474 MB, set aside 666, scripts 275, listed 811 MB, shapes 19867 = 712 MB, pictures 362 = 83 MB, surfaces 5877 = 14 MB, sounds 129 = 0 MB, moves 187 = 0 MB, objects 89105
-    114 s  Silver Bay · Midtown   (1146,0,-270)  ALL 2492 MB, town shapes 397 MB (1 late), game 478 MB, set aside 666, scripts 273, listed 829 MB, shapes 20478 = 731 MB, pictures 365 = 83 MB, surfaces 5918 = 14 MB, sounds 129 = 0 MB, moves 187 = 0 MB, objects 92117
-    124 s  Silver Bay · Midtown   (1151,0,-138)  ALL 2513 MB, town shapes 403 MB (1 late), game 483 MB, set aside 666, scripts 270, listed 888 MB, shapes 21612 = 790 MB, pictures 365 = 83 MB, surfaces 5954 = 14 MB, sounds 129 = 0 MB, moves 187 = 0 MB, objects 96487
-  arrived, 0 hops, 70 MB more than when we set off
-       74.4 MB   1303 more  shape  kit mesh
-        0.4 MB    163 more  surface  Lit
+     64 s  Maple City             (559,0,-258)  ALL 2295 MB, town shapes 342 MB (0 late), game 514 MB, set aside 686, scripts 125, listed 751 MB, shapes 21366 = 647 MB, pictures 387 = 88 MB, surfaces 6054 = 15 MB, sounds 127 = 0 MB, moves 187 = 0 MB, objects 102278
+     74 s  Maple City             (664,0,-260)  ALL 2258 MB, town shapes 346 MB (0 late), game 508 MB, set aside 686, scripts 113, listed 715 MB, shapes 21195 = 643 MB, pictures 386 = 56 MB, surfaces 6054 = 15 MB, sounds 127 = 0 MB, moves 187 = 0 MB, objects 100172
+     84 s  The Flats              (750,0,-298)  ALL 2379 MB, town shapes 346 MB (0 late), game 504 MB, set aside 686, scripts 114, listed 698 MB, shapes 20634 = 626 MB, pictures 386 = 56 MB, surfaces 6054 = 15 MB, sounds 127 = 0 MB, moves 187 = 0 MB, objects 97308
+     94 s  Silver Bay · The Port  (891,0,-295)  ALL 2385 MB, town shapes 345 MB (0 late), game 505 MB, set aside 686, scripts 123, listed 727 MB, shapes 20315 = 623 MB, pictures 387 = 88 MB, surfaces 6104 = 15 MB, sounds 128 = 0 MB, moves 187 = 0 MB, objects 95740
+    104 s  Silver Bay · The Port  (935,0,-224)  ALL 2415 MB, town shapes 341 MB (0 late), game 503 MB, set aside 702, scripts 125, listed 754 MB, shapes 20822 = 649 MB, pictures 387 = 88 MB, surfaces 6179 = 15 MB, sounds 129 = 0 MB, moves 187 = 0 MB, objects 96455
+    114 s  Silver Bay · Old Town  (1063,0,-215)  ALL 2459 MB, town shapes 325 MB (0 late), game 519 MB, set aside 732, scripts 108, listed 792 MB, shapes 21634 = 679 MB, pictures 387 = 96 MB, surfaces 6239 = 15 MB, sounds 129 = 0 MB, moves 187 = 0 MB, objects 101595
+    124 s  Silver Bay · Old Town  (1104,0,-140)  ALL 2490 MB, town shapes 325 MB (0 late), game 523 MB, set aside 732, scripts 116, listed 836 MB, shapes 22196 = 724 MB, pictures 387 = 96 MB, surfaces 6284 = 15 MB, sounds 129 = 0 MB, moves 187 = 0 MB, objects 104864
+  arrived, 0 hops, 96 MB more than when we set off
+       92.3 MB   1316 more  shape  kit mesh
+        8.0 MB      0 more  picture  AvenirNext-Bold
+        0.5 MB    183 more  surface  Lit
   most copies:
-     1303 more    74.4 MB  shape  kit mesh
-      163 more     0.4 MB  surface  Lit
-       22 more     0.1 MB  surface  Surf weave
-       12 more     0.0 MB  surface  Surf timber
-        6 more     0.0 MB  surface  Surf concrete
+     1316 more    92.3 MB  shape  kit mesh
+      183 more     0.5 MB  surface  Lit
+       25 more     0.1 MB  surface  Surf weave
+       14 more     0.0 MB  surface  Surf timber
+        9 more     0.0 MB  shape  lamp pattern
+        8 more     0.0 MB  surface  Surf concrete
 to Eastgate: 879 m
-    128 s  Silver Bay · Midtown   (1191,0,-140)  ALL 2522 MB, town shapes 394 MB (1 late), game 483 MB, set aside 666, scripts 281, listed 888 MB, shapes 21431 = 790 MB, pictures 365 = 83 MB, surfaces 5954 = 14 MB, sounds 129 = 0 MB, moves 187 = 0 MB, objects 97599
-    138 s  Silver Bay · Midtown   (1299,0,-140)  ALL 2473 MB, town shapes 384 MB (1 late), game 485 MB, set aside 666, scripts 274, listed 871 MB, shapes 21516 = 804 MB, pictures 364 = 51 MB, surfaces 5980 = 15 MB, sounds 129 = 0 MB, moves 187 = 0 MB, objects 98806
-    148 s  Silver Bay · The Hills (1442,0,-140)  ALL 2445 MB, town shapes 373 MB (1 late), game 488 MB, set aside 691, scripts 280, listed 831 MB, shapes 20758 = 764 MB, pictures 364 = 51 MB, surfaces 6009 = 15 MB, sounds 129 = 0 MB, moves 187 = 0 MB, objects 94669
-    158 s  Bay Loop               (1547,0,-112)  ALL 2527 MB, town shapes 354 MB (1 late), game 486 MB, set aside 691, scripts 285, listed 806 MB, shapes 19699 = 708 MB, pictures 365 = 83 MB, surfaces 6009 = 15 MB, sounds 130 = 0 MB, moves 187 = 0 MB, objects 91728
-    168 s  Bay Loop               (1545,0,-10)  ALL 2533 MB, town shapes 357 MB (1 late), game 486 MB, set aside 691, scripts 285, listed 806 MB, shapes 19898 = 707 MB, pictures 365 = 83 MB, surfaces 6032 = 15 MB, sounds 133 = 0 MB, moves 187 = 0 MB, objects 92965
-    178 s  Bay Loop               (1547,0,81)  ALL 2498 MB, town shapes 357 MB (1 late), game 486 MB, set aside 707, scripts 287, listed 796 MB, shapes 19853 = 697 MB, pictures 365 = 83 MB, surfaces 6032 = 15 MB, sounds 133 = 0 MB, moves 187 = 0 MB, objects 92574
-    188 s  Bay Loop               (1545,0,184)  ALL 2526 MB, town shapes 377 MB (1 late), game 486 MB, set aside 707, scripts 290, listed 803 MB, shapes 20021 = 704 MB, pictures 365 = 83 MB, surfaces 6035 = 15 MB, sounds 133 = 0 MB, moves 187 = 0 MB, objects 92377
-    198 s  Silver Bay · The Hills (1605,0,230)  ALL 2394 MB, town shapes 345 MB (1 late), game 487 MB, set aside 707, scripts 291, listed 762 MB, shapes 19378 = 663 MB, pictures 365 = 83 MB, surfaces 6084 = 15 MB, sounds 133 = 0 MB, moves 187 = 0 MB, objects 92001
-  arrived, 3 hops, -201 MB more than when we set off
+    130 s  Silver Bay · Midtown   (1191,0,-140)  ALL 2471 MB, town shapes 306 MB (0 late), game 526 MB, set aside 732, scripts 108, listed 848 MB, shapes 22455 = 735 MB, pictures 387 = 96 MB, surfaces 6306 = 15 MB, sounds 130 = 0 MB, moves 187 = 0 MB, objects 107062
+    140 s  Silver Bay · Midtown   (1230,0,-84)  ALL 2512 MB, town shapes 306 MB (0 late), game 531 MB, set aside 732, scripts 113, listed 835 MB, shapes 22874 = 754 MB, pictures 386 = 64 MB, surfaces 6323 = 15 MB, sounds 130 = 0 MB, moves 187 = 0 MB, objects 111590
+    150 s  Silver Bay · Financial District (1242,0,42)  ALL 2478 MB, town shapes 307 MB (0 late), game 533 MB, set aside 748, scripts 115, listed 843 MB, shapes 22728 = 762 MB, pictures 386 = 64 MB, surfaces 6339 = 15 MB, sounds 130 = 0 MB, moves 187 = 0 MB, objects 113585
+    160 s  Silver Bay · Midtown   (1380,0,40)  ALL 2491 MB, town shapes 297 MB (0 late), game 533 MB, set aside 748, scripts 121, listed 837 MB, shapes 22106 = 724 MB, pictures 387 = 96 MB, surfaces 6397 = 16 MB, sounds 130 = 0 MB, moves 187 = 0 MB, objects 112516
+    170 s  Silver Bay · Financial District (1400,0,148)  ALL 2464 MB, town shapes 291 MB (0 late), game 529 MB, set aside 748, scripts 115, listed 808 MB, shapes 21689 = 695 MB, pictures 387 = 96 MB, surfaces 6398 = 16 MB, sounds 130 = 0 MB, moves 187 = 0 MB, objects 110951
+    180 s  Silver Bay · The Hills (1448,0,230)  ALL 2402 MB, town shapes 286 MB (0 late), game 529 MB, set aside 748, scripts 119, listed 763 MB, shapes 21117 = 650 MB, pictures 387 = 96 MB, surfaces 6445 = 16 MB, sounds 130 = 0 MB, moves 187 = 0 MB, objects 108122
+    190 s  Silver Bay · The Hills (1592,0,230)  ALL 2336 MB, town shapes 270 MB (0 late), game 526 MB, set aside 748, scripts 124, listed 729 MB, shapes 20515 = 616 MB, pictures 387 = 96 MB, surfaces 6450 = 16 MB, sounds 130 = 0 MB, moves 187 = 0 MB, objects 105871
+  arrived, 0 hops, -185 MB more than when we set off
         0.3 MB      1 more  shape  Body
-        0.2 MB     88 more  surface  Lit
+        0.3 MB     96 more  surface  Lit
   most copies:
-       88 more     0.2 MB  surface  Lit
-       12 more     0.0 MB  surface  Surf weave
+       96 more     0.3 MB  surface  Lit
+       11 more     0.0 MB  surface  Surf weave
         6 more     0.0 MB  surface  Paint
 to Maple City again: 1733 m
-    204 s  Silver Bay · The Hills (1691,0,230)  ALL 2341 MB, town shapes 300 MB (1 late), game 487 MB, set aside 707, scripts 283, listed 687 MB, shapes 18271 = 588 MB, pictures 365 = 83 MB, surfaces 6084 = 15 MB, sounds 133 = 0 MB, moves 187 = 0 MB, objects 90899
-    214 s  Silver Bay · The Hills (1603,0,230)  ALL 2385 MB, town shapes 326 MB (1 late), game 485 MB, set aside 707, scripts 286, listed 681 MB, shapes 18624 = 614 MB, pictures 364 = 51 MB, surfaces 6084 = 15 MB, sounds 137 = 0 MB, moves 187 = 0 MB, objects 90899
-    224 s  Silver Bay · The Hills (1458,0,230)  ALL 2521 MB, town shapes 355 MB (1 late), game 490 MB, set aside 707, scripts 292, listed 741 MB, shapes 19500 = 674 MB, pictures 364 = 51 MB, surfaces 6098 = 15 MB, sounds 137 = 0 MB, moves 187 = 0 MB, objects 93943
-    234 s  Silver Bay · Financial District (1312,0,230)  ALL 2459 MB, town shapes 374 MB (1 late), game 497 MB, set aside 707, scripts 298, listed 801 MB, shapes 19830 = 702 MB, pictures 365 = 83 MB, surfaces 6104 = 15 MB, sounds 139 = 0 MB, moves 187 = 0 MB, objects 96657
-    244 s  Silver Bay · Financial District (1164,0,230)  ALL 2525 MB, town shapes 383 MB (1 late), game 501 MB, set aside 707, scripts 293, listed 814 MB, shapes 20057 = 715 MB, pictures 365 = 83 MB, surfaces 6114 = 15 MB, sounds 139 = 0 MB, moves 187 = 0 MB, objects 99623
-    254 s  Silver Bay · The Hills (1059,0,203)  ALL 2499 MB, town shapes 407 MB (1 late), game 496 MB, set aside 707, scripts 283, listed 848 MB, shapes 20648 = 749 MB, pictures 365 = 83 MB, surfaces 6114 = 15 MB, sounds 139 = 0 MB, moves 187 = 0 MB, objects 98842
-    264 s  Silver Bay · The Hills (1006,0,150)  ALL 2622 MB, town shapes 418 MB (1 late), game 495 MB, set aside 707, scripts 284, listed 881 MB, shapes 20997 = 782 MB, pictures 365 = 83 MB, surfaces 6140 = 15 MB, sounds 139 = 0 MB, moves 187 = 0 MB, objects 97764
-    274 s  Silver Bay · Old Town  (975,0,59)  ALL 2601 MB, town shapes 428 MB (1 late), game 495 MB, set aside 707, scripts 287, listed 891 MB, shapes 21146 = 791 MB, pictures 365 = 83 MB, surfaces 6140 = 15 MB, sounds 139 = 0 MB, moves 187 = 0 MB, objects 97268
-    284 s  Tunnel Road            (867,0,40)  ALL 2690 MB, town shapes 439 MB (1 late), game 491 MB, set aside 707, scripts 281, listed 889 MB, shapes 21104 = 790 MB, pictures 365 = 83 MB, surfaces 6140 = 15 MB, sounds 139 = 0 MB, moves 187 = 0 MB, objects 94139
-    294 s  Loop 1                 (738,1,23)  ALL 2530 MB, town shapes 442 MB (1 late), game 489 MB, set aside 707, scripts 284, listed 820 MB, shapes 20199 = 721 MB, pictures 365 = 83 MB, surfaces 6140 = 15 MB, sounds 139 = 0 MB, moves 187 = 0 MB, objects 92549
-    304 s  Maple City             (654,0,-12)  ALL 2588 MB, town shapes 448 MB (1 late), game 494 MB, set aside 707, scripts 291, listed 830 MB, shapes 20595 = 731 MB, pictures 365 = 83 MB, surfaces 6140 = 15 MB, sounds 139 = 0 MB, moves 187 = 0 MB, objects 94676
-    314 s  Maple City             (512,0,-12)  ALL 2575 MB, town shapes 447 MB (1 late), game 499 MB, set aside 707, scripts 282, listed 844 MB, shapes 21155 = 745 MB, pictures 365 = 83 MB, surfaces 6140 = 15 MB, sounds 139 = 0 MB, moves 187 = 0 MB, objects 97938
-    324 s  Maple City             (409,0,-40)  ALL 2575 MB, town shapes 447 MB (1 late), game 498 MB, set aside 707, scripts 284, listed 839 MB, shapes 21165 = 739 MB, pictures 365 = 83 MB, surfaces 6140 = 15 MB, sounds 139 = 0 MB, moves 187 = 0 MB, objects 96557
-    334 s  Maple City             (410,0,-178)  ALL 2609 MB, town shapes 465 MB (1 late), game 505 MB, set aside 707, scripts 295, listed 873 MB, shapes 21624 = 774 MB, pictures 365 = 83 MB, surfaces 6141 = 15 MB, sounds 140 = 0 MB, moves 187 = 0 MB, objects 99846
-  arrived, 1 hops, 169 MB more than when we set off
-      157.2 MB   2483 more  shape  kit mesh
-        2.5 MB     83 more  shape  
-        2.1 MB    111 more  shape  Street paint
-        1.8 MB    192 more  shape  RoundedBox
-        1.3 MB      0 more  shape  Snow on the pines
-        1.3 MB      0 more  shape  Pines
+    197 s  Silver Bay · The Hills (1691,0,230)  ALL 2278 MB, town shapes 236 MB (0 late), game 521 MB, set aside 748, scripts 103, listed 663 MB, shapes 19430 = 550 MB, pictures 387 = 96 MB, surfaces 6450 = 16 MB, sounds 130 = 0 MB, moves 187 = 0 MB, objects 103107
+    207 s  Silver Bay · The Hills (1603,0,230)  ALL 2292 MB, town shapes 253 MB (0 late), game 520 MB, set aside 748, scripts 113, listed 648 MB, shapes 19726 = 567 MB, pictures 386 = 64 MB, surfaces 6450 = 16 MB, sounds 134 = 0 MB, moves 187 = 0 MB, objects 103107
+    217 s  Silver Bay · The Hills (1458,0,230)  ALL 2382 MB, town shapes 274 MB (0 late), game 526 MB, set aside 748, scripts 115, listed 698 MB, shapes 20506 = 617 MB, pictures 386 = 64 MB, surfaces 6450 = 16 MB, sounds 134 = 0 MB, moves 187 = 0 MB, objects 105574
+    227 s  Silver Bay · Financial District (1315,0,228)  ALL 2416 MB, town shapes 288 MB (0 late), game 534 MB, set aside 748, scripts 126, listed 755 MB, shapes 20857 = 642 MB, pictures 387 = 96 MB, surfaces 6454 = 16 MB, sounds 134 = 0 MB, moves 187 = 0 MB, objects 108244
+    237 s  Silver Bay · Financial District (1280,0,150)  ALL 2380 MB, town shapes 294 MB (0 late), game 534 MB, set aside 748, scripts 118, listed 779 MB, shapes 21198 = 666 MB, pictures 387 = 96 MB, surfaces 6454 = 16 MB, sounds 134 = 0 MB, moves 187 = 0 MB, objects 110600
+    247 s  Silver Bay · Financial District (1230,0,74)  ALL 2467 MB, town shapes 301 MB (0 late), game 538 MB, set aside 748, scripts 128, listed 815 MB, shapes 21725 = 702 MB, pictures 387 = 96 MB, surfaces 6454 = 16 MB, sounds 134 = 0 MB, moves 187 = 0 MB, objects 113956
+    258 s  Silver Bay · Old Town  (1137,0,40)  ALL 2499 MB, town shapes 311 MB (0 late), game 540 MB, set aside 748, scripts 126, listed 827 MB, shapes 22233 = 714 MB, pictures 387 = 96 MB, surfaces 6454 = 16 MB, sounds 134 = 0 MB, moves 187 = 0 MB, objects 114165
+    268 s  Silver Bay · Old Town  (989,0,40)  ALL 2520 MB, town shapes 328 MB (0 late), game 535 MB, set aside 748, scripts 143, listed 843 MB, shapes 22291 = 730 MB, pictures 387 = 96 MB, surfaces 6454 = 16 MB, sounds 134 = 0 MB, moves 187 = 0 MB, objects 109920
+    278 s  Tunnel Road            (842,0,40)  ALL 2501 MB, town shapes 340 MB (0 late), game 526 MB, set aside 748, scripts 112, listed 790 MB, shapes 21547 = 677 MB, pictures 387 = 96 MB, surfaces 6454 = 16 MB, sounds 134 = 0 MB, moves 187 = 0 MB, objects 104427
+    288 s  Loop 1                 (739,1,5)  ALL 2422 MB, town shapes 346 MB (0 late), game 527 MB, set aside 748, scripts 119, listed 765 MB, shapes 21209 = 652 MB, pictures 387 = 96 MB, surfaces 6454 = 16 MB, sounds 134 = 0 MB, moves 187 = 0 MB, objects 104745
+    298 s  Maple City             (632,0,-12)  ALL 2414 MB, town shapes 347 MB (0 late), game 556 MB, set aside 772, scripts 122, listed 780 MB, shapes 21664 = 667 MB, pictures 387 = 96 MB, surfaces 6454 = 16 MB, sounds 134 = 0 MB, moves 187 = 0 MB, objects 107492
+    308 s  Maple City             (524,0,-12)  ALL 2557 MB, town shapes 346 MB (0 late), game 559 MB, set aside 772, scripts 114, listed 793 MB, shapes 22130 = 680 MB, pictures 387 = 96 MB, surfaces 6454 = 16 MB, sounds 137 = 0 MB, moves 187 = 0 MB, objects 110034
+    318 s  Maple City             (470,0,-53)  ALL 2539 MB, town shapes 352 MB (0 late), game 559 MB, set aside 788, scripts 117, listed 799 MB, shapes 22181 = 686 MB, pictures 387 = 96 MB, surfaces 6454 = 16 MB, sounds 137 = 0 MB, moves 187 = 0 MB, objects 109860
+    328 s  Maple City             (419,0,-112)  ALL 2414 MB, town shapes 349 MB (0 late), game 561 MB, set aside 788, scripts 123, listed 799 MB, shapes 22262 = 686 MB, pictures 387 = 96 MB, surfaces 6455 = 16 MB, sounds 138 = 0 MB, moves 187 = 0 MB, objects 110775
+  arrived, 2 hops, 131 MB more than when we set off
+      121.4 MB   2270 more  shape  kit mesh
+        2.8 MB     92 more  shape  
+        2.1 MB    112 more  shape  Street paint
+        1.9 MB    205 more  shape  RoundedBox
         0.8 MB     16 more  shape  Dunes
-        0.7 MB     23 more  shape  Pine trunks
+        0.8 MB     25 more  shape  Pine trunks
         0.7 MB      4 more  shape  Snowbanks
   most copies:
-     2483 more   157.2 MB  shape  kit mesh
-      192 more     1.8 MB  shape  RoundedBox
-      111 more     2.1 MB  shape  Street paint
-       83 more     2.5 MB  shape  
-       41 more     0.1 MB  surface  Lit
-       23 more     0.7 MB  shape  Pine trunks
+     2270 more   121.4 MB  shape  kit mesh
+      205 more     1.9 MB  shape  RoundedBox
+      112 more     2.1 MB  shape  Street paint
+       92 more     2.8 MB  shape  
+       25 more     0.8 MB  shape  Pine trunks
        16 more     0.8 MB  shape  Dunes
-to Palm Shores: 788 m
-    338 s  Maple City             (401,0,-209)  ALL 2541 MB, town shapes 449 MB (1 late), game 508 MB, set aside 707, scripts 293, listed 856 MB, shapes 21193 = 757 MB, pictures 365 = 83 MB, surfaces 6141 = 15 MB, sounds 140 = 0 MB, moves 187 = 0 MB, objects 99353
-    348 s  Maple City             (350,0,-246)  ALL 2643 MB, town shapes 460 MB (1 late), game 503 MB, set aside 707, scripts 293, listed 833 MB, shapes 21262 = 766 MB, pictures 364 = 51 MB, surfaces 6150 = 15 MB, sounds 140 = 0 MB, moves 187 = 0 MB, objects 98062
-    358 s  Loop 1                 (350,0,-385)  ALL 2596 MB, town shapes 453 MB (1 late), game 501 MB, set aside 707, scripts 293, listed 822 MB, shapes 21087 = 755 MB, pictures 364 = 51 MB, surfaces 6212 = 15 MB, sounds 140 = 0 MB, moves 187 = 0 MB, objects 96234
-    368 s  Palm Freeway           (300,0,-431)  ALL 2653 MB, town shapes 440 MB (1 late), game 503 MB, set aside 707, scripts 288, listed 878 MB, shapes 21404 = 778 MB, pictures 365 = 83 MB, surfaces 6338 = 15 MB, sounds 140 = 0 MB, moves 187 = 0 MB, objects 98337
-    378 s  Palm Shores · The Strip (320,0,-513)  ALL 2674 MB, town shapes 436 MB (1 late), game 503 MB, set aside 739, scripts 292, listed 897 MB, shapes 21737 = 797 MB, pictures 365 = 83 MB, surfaces 6352 = 16 MB, sounds 140 = 0 MB, moves 187 = 0 MB, objects 98400
-    388 s  Sunset Pier            (320,0,-658)  ALL 2656 MB, town shapes 410 MB (1 late), game 505 MB, set aside 739, scripts 300, listed 915 MB, shapes 22276 = 815 MB, pictures 365 = 83 MB, surfaces 6399 = 16 MB, sounds 141 = 0 MB, moves 187 = 0 MB, objects 99624
-    398 s  Sunset Pier            (320,0,-751)  ALL 2615 MB, town shapes 379 MB (1 late), game 500 MB, set aside 739, scripts 293, listed 848 MB, shapes 20930 = 748 MB, pictures 365 = 83 MB, surfaces 6434 = 16 MB, sounds 141 = 0 MB, moves 187 = 0 MB, objects 96289
-  arrived, 2 hops, -104 MB more than when we set off
-        0.5 MB    166 more  surface  Lit
-        0.4 MB      0 more  shape  Pines
-        0.4 MB      0 more  shape  Snow on the pines
+to Palm Shores: 789 m
+    337 s  Maple City             (402,0,-209)  ALL 2449 MB, town shapes 348 MB (0 late), game 562 MB, set aside 788, scripts 110, listed 794 MB, shapes 22164 = 681 MB, pictures 387 = 96 MB, surfaces 6456 = 16 MB, sounds 138 = 0 MB, moves 187 = 0 MB, objects 111411
+    347 s  Maple City             (350,0,-246)  ALL 2518 MB, town shapes 356 MB (0 late), game 559 MB, set aside 788, scripts 114, listed 766 MB, shapes 22194 = 685 MB, pictures 386 = 64 MB, surfaces 6465 = 16 MB, sounds 138 = 0 MB, moves 187 = 0 MB, objects 109805
+    357 s  Loop 1                 (350,0,-384)  ALL 2477 MB, town shapes 349 MB (0 late), game 556 MB, set aside 788, scripts 124, listed 749 MB, shapes 21770 = 668 MB, pictures 386 = 64 MB, surfaces 6491 = 16 MB, sounds 139 = 0 MB, moves 187 = 0 MB, objects 107753
+    367 s  Palm Freeway           (300,0,-431)  ALL 2590 MB, town shapes 342 MB (0 late), game 559 MB, set aside 788, scripts 124, listed 801 MB, shapes 22034 = 687 MB, pictures 387 = 96 MB, surfaces 6625 = 16 MB, sounds 139 = 0 MB, moves 187 = 0 MB, objects 108369
+    377 s  Palm Shores · The Strip (320,0,-513)  ALL 2627 MB, town shapes 337 MB (0 late), game 561 MB, set aside 788, scripts 121, listed 834 MB, shapes 22722 = 720 MB, pictures 387 = 96 MB, surfaces 6663 = 16 MB, sounds 139 = 0 MB, moves 187 = 0 MB, objects 110644
+    387 s  Sunset Pier            (320,0,-657)  ALL 2568 MB, town shapes 319 MB (0 late), game 563 MB, set aside 788, scripts 139, listed 859 MB, shapes 23282 = 745 MB, pictures 387 = 96 MB, surfaces 6710 = 16 MB, sounds 140 = 0 MB, moves 187 = 0 MB, objects 111808
+    398 s  Sunset Pier            (320,0,-751)  ALL 2530 MB, town shapes 295 MB (0 late), game 560 MB, set aside 788, scripts 113, listed 811 MB, shapes 22230 = 697 MB, pictures 387 = 96 MB, surfaces 6745 = 17 MB, sounds 140 = 0 MB, moves 187 = 0 MB, objects 110158
+  arrived, 2 hops, -78 MB more than when we set off
+        0.5 MB    164 more  surface  Lit
   most copies:
-      166 more     0.5 MB  surface  Lit
+      164 more     0.5 MB  surface  Lit
        60 more     0.2 MB  surface  Surf weave
-       15 more     0.0 MB  surface  Glow
+       14 more     0.0 MB  surface  Glow
         9 more     0.0 MB  surface  Surf timber
         8 more     0.0 MB  surface  Surf leather
         7 more     0.0 MB  surface  Surf carpet
-lap 1 done: ALL 2506 MB, game 491 MB, listed 751 MB, shapes 19161 = 651 MB, pictures 365 = 83 MB, surfaces 6434 = 16 MB, sounds 141 = 0 MB, moves 187 = 0 MB
+lap 1 done: ALL 2448 MB, game 549 MB, listed 715 MB, shapes 20341 = 601 MB, pictures 387 = 96 MB, surfaces 6745 = 17 MB, sounds 140 = 0 MB, moves 187 = 0 MB
+IN MEMORY, 2.39 GB, engine 549 of 788 MB, scripts 107 of 144 MB, graphics 0 MB, town shapes 276 of 525 MB
+  canvases 28 = 68 MB: _MainLightShadowmapTexture_#x#_Shado 4096x4096 depth 32.0, _CameraDepthAttachment_#x#_D#_SFloat 1311x603 depth 3.8, Picture with corners_#x#_B#G#R#_UFlo 1311x603 3.0, Corners softened_#x#_R#G#B#A#_UNorm_ 1311x603 3.0, Corners_#x#_R#G#B#A#_UNorm_Tex#D 1311x603 3.0, Last depth_#x#_R#_SFloat_Tex#D 1311x603 3.0, _CameraTargetAttachment_#x#_B#G#R#_U 1311x603 3.0, _SSAO_OcclusionTexture#_#x#_R#G#B#A# 1311x603 3.0, _StopNaNsTarget_#x#_B#G#R#_UFloatPac 1311x603 3.0, _EdgeTexture_#x#_D#_UNorm_S#_UInt_Te 1311x603 depth 3.0, _BlendTexture_#x#_R#G#B#A#_UNorm_Tex 1311x603 3.0, Grass map 512x512 depth 3.0, _BloomMipUp#_#x#_B#G#R#_UFloatPack#_ 655x301 0.8, _BloomMipDown#_#x#_B#G#R#_UFloatPack 655x301 0.8
+  pictures 351 = 223 MB: AvenirNext-Bold (kept twice) x3 37.0, no name (kept twice) x52 15.1, no name x9 14.7, male_casualsuit#_n x5 6.7, hair_short# x4 5.3, tree_c 5.3, male_casualsuit# x5 3.3, Splash Screen Unity Logo 2.7, paint 2.7, skin_female 2.7, skin_female_dark 2.7, skin_male 2.7, skin_male_dark 2.7, marble_n x2 1.7, sand_n x2 1.7, siding_n x2 1.7, shingle_n x2 1.7, stucco_n x2 1.7, tile_n x2 1.7, Medium# x6 1.5, concrete_n 1.3, female_casualsuit#_n 1.3, female_elegantsuit#_n 1.3, hair_afro# 1.3
+  shapes 20341 = 665 MB: kit mesh x15237 395.4, Body (kept twice) x32 53.9, Person_LOD# x36 33.1, Near x29 24.2, no name x1687 22.1, Snow on the pines (kept twice) x273 18.0, Pines (kept twice) x273 18.0, Street paint x601 16.7, fitting mesh x550 12.7, Glass (kept twice) x31 7.8, Grove # # x21 6.7, ShibaInu (coat) 5.7, RoundedBox x606 5.1, Rocks 4.4, Wheel_RL (kept twice) x31 3.5, Wheel_RR (kept twice) x31 3.5, Wheel_FL (kept twice) x31 3.5, Wheel_FR (kept twice) x31 3.5, Interior (kept twice) x31 3.2, RoundedBox (kept twice) x47 1.9, Cabin (kept twice) 1.9, HeadLamps (kept twice) x30 1.9, ShibaInu (rounded) 1.7, Panel (kept twice) 1.1; 20341 hold something, 1119 MB if each takes whole 16 KB pages
+  sounds held open 140 = 14 MB: load_# x83 6.8, takeoff 2.8, pipe x16 1.3, start x3 0.7, skid 0.6
+  things 104483, drawn 58144, solid 701, surfaces 6745, scripts 21969; counted in 67 ms
 more than at the start of the lap:
-        4.0 MB      0 more  picture  AvenirNext-Bold
+       31.4 MB    538 more  shape  kit mesh
+        9.0 MB     -3 more  shape  Snow on the pines
+        8.9 MB     -4 more  shape  Pines
+        8.0 MB      0 more  picture  AvenirNext-Bold
         3.0 MB      0 more  picture  Grass map
-        2.0 MB     -3 more  shape  Snow on the pines
-        1.9 MB     -4 more  shape  Pines
-        1.7 MB    613 more  surface  Lit
+        1.8 MB    662 more  surface  Lit
         1.0 MB      2 more  shape  Body
-        0.4 MB    131 more  surface  Surf weave
+        0.3 MB    127 more  surface  Surf weave
   most copies:
-      613 more     1.7 MB  surface  Lit
-      310 more    -4.1 MB  shape  kit mesh
-      131 more     0.4 MB  surface  Surf weave
-       44 more     0.1 MB  surface  Surf timber
-       33 more     0.0 MB  surface  Glow
-       22 more     0.1 MB  surface  Surf plaster
-       21 more     0.1 MB  surface  Surf leather
+      662 more     1.8 MB  surface  Lit
+      538 more    31.4 MB  shape  kit mesh
+      127 more     0.3 MB  surface  Surf weave
+       42 more     0.1 MB  surface  Surf timber
+       32 more     0.0 MB  surface  Glow
+       23 more     0.1 MB  surface  Surf plaster
+       22 more     0.1 MB  surface  Surf leather
        19 more     0.1 MB  surface  Paint
        16 more     0.0 MB  sound  pipe
+       14 more     0.0 MB  surface  Surf concrete
        13 more     0.0 MB  surface  Surf carpet
-       12 more     0.0 MB  surface  Surf concrete
        11 more     0.0 MB  surface  Stripe
-most held: 915 MB, on the way to Palm Shores at (320.00, 0.00, -657.74)
-town shapes: 348 of 682 MB held at the end, 1 fetched too late
-after a clean-up: ALL 2525 MB, listed 750 MB (was 751), shapes 19152 = 651 MB, pictures 365 = 83 MB, surfaces 6070 = 15 MB, sounds 140 = 0 MB, moves 187 = 0 MB, game 487 MB
+most held: 859 MB, on the way to Palm Shores at (320.00, 0.00, -657.06)
+town shapes: 276 of 525 MB held at the end, 0 fetched too late
+after a clean-up: ALL 2464 MB, listed 711 MB (was 715), shapes 20303 = 598 MB, pictures 387 = 96 MB, surfaces 6380 = 16 MB, sounds 139 = 0 MB, moves 187 = 0 MB, game 545 MB
 thrown out by the clean-up:
+        2.8 MB     34 more  shape  kit mesh
   most copies:
+       34 more     2.8 MB  shape  kit mesh
        14 more     0.0 MB  surface  Paint
        14 more     0.0 MB  surface  Stripe
        14 more     0.0 MB  surface  Carbon
@@ -167,4 +175,3 @@ thrown out by the clean-up:
        13 more     0.0 MB  surface  SeatAccent
        13 more     0.0 MB  surface  Seat
        13 more     0.0 MB  surface  Gauge
-       13 more     0.0 MB  surface  Interior

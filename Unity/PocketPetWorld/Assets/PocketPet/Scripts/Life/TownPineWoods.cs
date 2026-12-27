@@ -18,13 +18,37 @@ namespace PocketPet
         /// A pine in the town: kept off the streets.
         void TownFir(Vector3 at, float tall)
         {
-            if (OnRoad(at.x, at.z, 3)) return;
+            if (OnRoad(at.x, at.z, 3) || Basement.Near(at.x, at.z, 7.5f)) return;      // its branches would hang in the way down
             foreach (var r in Solids) { var q = r; q.xMin -= 1.6f; q.yMin -= 1.6f; q.xMax += 1.6f; q.yMax += 1.6f; if (q.Contains(new Vector2(at.x, at.z))) return; }
             pineTown.Add((at, tall)); Solids.Add(new Rect(at.x - 0.4f, at.z - 0.4f, 0.8f, 0.8f));
         }
 
         /// The far trees of one patch of forest, kept so a tree can step aside for its full model.
-        class FirPatch { public readonly MB G = new MB(), S = new MB(); public Mesh Green, Snow; }
+        /// G and S are what a patch is built from; once it's drawn they go, and its corners are read back from the shape to move a tree.
+        class FirPatch
+        {
+            public MB G = new MB(), S = new MB(); public Mesh Green, Snow;
+            public List<Vector3> GreenAt, SnowAt;
+            static readonly Stack<List<Vector3>> spare = new Stack<List<Vector3>>();
+
+            public void Open()
+            {
+                if (GreenAt != null) return;
+                GreenAt = spare.Count > 0 ? spare.Pop() : new List<Vector3>(); SnowAt = spare.Count > 0 ? spare.Pop() : new List<Vector3>();
+                GreenAt.Clear(); SnowAt.Clear();
+                if (Green != null) Green.GetVertices(GreenAt);
+                if (Snow != null) Snow.GetVertices(SnowAt);
+            }
+
+            public void Close()
+            {
+                const UnityEngine.Rendering.MeshUpdateFlags Quick = UnityEngine.Rendering.MeshUpdateFlags.DontRecalculateBounds | UnityEngine.Rendering.MeshUpdateFlags.DontValidateIndices;
+                if (GreenAt == null) return;
+                if (Green != null) Green.SetVertices(GreenAt, 0, GreenAt.Count, Quick);
+                if (Snow != null) Snow.SetVertices(SnowAt, 0, SnowAt.Count, Quick);
+                spare.Push(GreenAt); spare.Push(SnowAt); GreenAt = SnowAt = null;
+            }
+        }
         readonly List<(FirPatch p, int g0, int g1, int s0, int s1)> firFar = new List<(FirPatch, int, int, int, int)>();
 
         void PlantFir(FirPatch p, Vector3 at, float tall, float wide, float turn)
@@ -36,15 +60,14 @@ namespace PocketPet
         /// Sinks a far tree out of sight, or brings it back.
         void FarFirShown(int tree, bool shown, HashSet<FirPatch> changed)
         {
-            var (p, g0, g1, s0, s1) = firFar[tree]; float by = shown ? 1024 : -1024; changed.Add(p);
-            for (int i = g0; i < g1; i++) { var v = p.G.V[i]; v.y += by; p.G.V[i] = v; }
-            for (int i = s0; i < s1; i++) { var v = p.S.V[i]; v.y += by; p.S.V[i] = v; }
+            var (p, g0, g1, s0, s1) = firFar[tree]; float by = shown ? 1024 : -1024; changed.Add(p); p.Open(); var g = p.GreenAt; var s = p.SnowAt;
+            for (int i = g0; i < g1 && i < g.Count; i++) { var v = g[i]; v.y += by; g[i] = v; }
+            for (int i = s0; i < s1 && i < s.Count; i++) { var v = s[i]; v.y += by; s[i] = v; }
         }
 
         static void Redraw(HashSet<FirPatch> changed)
         {
-            const UnityEngine.Rendering.MeshUpdateFlags Quick = UnityEngine.Rendering.MeshUpdateFlags.DontRecalculateBounds | UnityEngine.Rendering.MeshUpdateFlags.DontValidateIndices;
-            foreach (var p in changed) { if (p.Green != null) p.Green.SetVertices(p.G.V, 0, p.G.V.Count, Quick); if (p.Snow != null) p.Snow.SetVertices(p.S.V, 0, p.S.V.Count, Quick); }
+            foreach (var p in changed) p.Close();
         }
 
         void KnowFir(Vector3 at, float tall, float wide, float turn)

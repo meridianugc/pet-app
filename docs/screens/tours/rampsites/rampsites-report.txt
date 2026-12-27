@@ -1,0 +1,78 @@
+maple (Maple Lane) door 13.9, -5.5 ground 0.0: 
+   1: mouth (16.9, 21.5) yaw 270 height 0.00, uneven 0.00, road 6 m out, 27 m from the door, score 21.8
+   2: mouth (34.9, -38.5) yaw 270 height 0.00, uneven 0.00, road 3 m out, 39 m from the door, score 26.0
+   3: mouth (9.4, 29.0) yaw 270 height 0.00, uneven 0.00, road 6 m out, 35 m from the door, score 26.4
+villa (Willow Circle villa) door 77.0, -211.9 ground 0.0: 
+   1: mouth (81.5, -240.4) yaw 270 height 0.00, uneven 0.00, road 3 m out, 29 m from the door, score 19.8
+   2: mouth (75.5, -247.9) yaw 270 height 0.00, uneven 0.00, road 4 m out, 36 m from the door, score 25.6
+   3: mouth (35.0, -205.9) yaw 270 height 0.00, uneven 0.00, road 1 m out, 42 m from the door, score 26.5
+cottage (Cedar Cottage) door -40.0, 189.6 ground 0.0: 
+   1: mouth (-35.5, 173.1) yaw 90 height 0.00, uneven 0.00, road 3 m out, 17 m from the door, score 12.8
+   2: mouth (-26.5, 173.1) yaw 90 height 0.00, uneven 0.00, road 12 m out, 21 m from the door, score 24.3
+   3: mouth (-55.0, 153.6) yaw 270 height 0.00, uneven 0.00, road 12 m out, 39 m from the door, score 34.9
+beach0 (Bluff House) door -435.5, -650.1 ground 0.0: 
+   1: mouth (-465.5, -633.6) yaw 270 height 0.00, uneven 0.00, road 3 m out, 34 m from the door, score 23.0
+   2: mouth (-465.5, -624.6) yaw 270 height 0.00, uneven 0.00, road 3 m out, 39 m from the door, score 26.1
+   3: mouth (-465.5, -615.6) yaw 270 height 0.00, uneven 0.00, road 3 m out, 46 m from the door, score 29.9
+beach1 (Sea Glass Villa) door -396.5, -650.1 ground 0.0: 
+   1: mouth (-369.5, -662.1) yaw 180 height 0.00, uneven 0.00, road 19 m out, 30 m from the door, score 36.7
+   2: mouth (-369.5, -671.1) yaw 180 height 0.00, uneven 0.00, road 28 m out, 34 m from the door, score 48.5
+beach2 (Sunset Point) door -338.0, -650.1 ground 0.0: 
+   1: mouth (-369.5, -659.1) yaw 180 height 0.00, uneven 0.00, road 16 m out, 33 m from the door, score 35.7
+   2: mouth (-369.5, -668.1) yaw 180 height 0.00, uneven 0.00, road 25 m out, 36 m from the door, score 46.8
+beach3 (The Overlook) door -299.0, -650.1 ground 0.0: 
+   1: mouth (-370.0, -658.1) yaw 180 height 0.00, uneven 0.00, road 15 m out, 71 m from the door, score 57.4
+   2: mouth (-203.5, -644.6) yaw 180 height 0.00, uneven 0.00, road 1 m out, 96 m from the door, score 58.4
+   3: mouth (-205.0, -653.6) yaw 180 height 0.00, uneven 0.00, road 10 m out, 94 m from the door, score 66.4
+beach4 (Casa Marea) door -240.5, -650.1 ground 0.0: 
+   1: mouth (-271.0, -656.6) yaw 180 height 0.00, uneven 0.00, road 13 m out, 31 m from the door, score 31.7
+   2: mouth (-271.0, -665.6) yaw 180 height 0.00, uneven 0.00, road 22 m out, 34 m from the door, score 42.5
+   3: mouth (-278.5, -671.6) yaw 180 height 0.00, uneven 0.00, road 28 m out, 44 m from the door, score 54.2
+beach5 (Cliffside Manor) door -146.0, -727.4 ground 12.1: 
+   1: mouth (-98.5, -646.9) yaw 180 height 0.00, uneven 0.00, road 3 m out, 93 m from the door, score 58.6
+   2: mouth (-202.0, -645.4) yaw 180 height 0.00, uneven 0.00, road 1 m out, 99 m from the door, score 60.6
+   3: mouth (-98.5, -655.9) yaw 180 height 0.00, uneven 0.00, road 12 m out, 86 m from the door, score 63.0
+cabin0 (Snowberry A-frame) door -1424.0, 447.0 ground 0.0: 
+   1: mouth (-1440.5, 444.0) yaw 0 height 0.00, uneven 0.00, road 1 m out, 17 m from the door, score 11.1
+   2: mouth (-1431.5, 433.5) yaw 180 height 0.00, uneven 0.00, road 3 m out, 15 m from the door, score 11.8
+   3: mouth (-1407.5, 433.5) yaw 180 height 0.00, uneven 0.00, road 3 m out, 21 m from the door, score 15.3
+cabin1 (Fir Hollow A-frame) door -1380.0, 447.0 ground 0.0: 
+   1: mouth (-1390.5, 444.0) yaw 0 height 0.00, uneven 0.00, road 1 m out, 11 m from the door, score 7.6
+   2: mouth (-1381.5, 433.5) yaw 180 height 0.00, uneven 0.00, road 3 m out, 14 m from the door, score 10.6
+   3: mouth (-1357.5, 433.5) yaw 180 height 0.00, uneven 0.00, road 3 m out, 26 m from the door, score 18.2
+cabin2 (Aspen Ridge A-frame) door -1336.0, 447.0 ground 0.0: 
+   1: mouth (-1346.5, 444.0) yaw 0 height 0.00, uneven 0.00, road 1 m out, 11 m from the door, score 7.6
+   2: mouth (-1333.0, 433.5) yaw 180 height 0.00, uneven 0.00, road 3 m out, 14 m from the door, score 10.8
+   3: mouth (-1357.0, 433.5) yaw 180 height 0.00, uneven 0.00, road 3 m out, 25 m from the door, score 17.5
+cabin3 (Lookout A-frame) door -1292.0, 447.0 ground 0.0: 
+   1: mouth (-1302.5, 444.0) yaw 0 height 0.00, uneven 0.00, road 1 m out, 11 m from the door, score 7.6
+   2: mouth (-1281.5, 435.0) yaw 180 height 0.00, uneven 0.00, road 1 m out, 16 m from the door, score 10.6
+   3: mouth (-1307.0, 433.5) yaw 180 height 0.00, uneven 0.00, road 3 m out, 20 m from the door, score 14.6
+cabin4 (Bear Creek Lodge) door -1395.0, 433.8 ground 0.0: 
+   1: mouth (-1393.5, 444.3) yaw 0 height 0.00, uneven 0.00, road 1 m out, 11 m from the door, score 7.4
+   2: mouth (-1381.5, 433.8) yaw 180 height 0.00, uneven 0.00, road 3 m out, 14 m from the door, score 10.6
+   3: mouth (-1411.5, 444.3) yaw 0 height 0.00, uneven 0.00, road 1 m out, 20 m from the door, score 12.7
+cabin5 (Elk Ridge Lodge) door -1320.0, 433.8 ground 0.0: 
+   1: mouth (-1323.0, 444.3) yaw 0 height 0.00, uneven 0.00, road 1 m out, 11 m from the door, score 7.6
+   2: mouth (-1306.5, 433.8) yaw 180 height 0.00, uneven 0.00, road 3 m out, 14 m from the door, score 10.6
+   3: mouth (-1305.0, 444.3) yaw 0 height 0.00, uneven 0.00, road 1 m out, 18 m from the door, score 12.0
+italy0 (Attico Navona) door -150.0, -9105.8 ground 0.0: 
+   1: mouth (-94.5, -9108.8) yaw 90 height 0.00, uneven 0.00, road 3 m out, 56 m from the door, score 35.8
+   2: mouth (-94.5, -9117.8) yaw 90 height 0.00, uneven 0.00, road 3 m out, 57 m from the door, score 36.6
+   3: mouth (-94.5, -9126.8) yaw 90 height 0.00, uneven 0.00, road 3 m out, 59 m from the door, score 38.1
+italy1 (Casa Oltrefiume) door 650.0, -9305.8 ground 0.0: NOWHERE
+italy2 (Villa Limonaia) door -2380.0, -8051.3 ground 54.6: NOWHERE
+italy3 (Torre Montecielo) door 2323.4, -7991.3 ground 50.3: 
+   1: mouth (2296.4, -8043.8) yaw 0 height 50.27, uneven 0.00, road 21 m out, 59 m from the door, score 55.9
+   2: mouth (2296.4, -8034.8) yaw 0 height 50.27, uneven 0.00, road 30 m out, 51 m from the door, score 60.2
+italy4 (Podere Val d'Oro) door 2050.0, -8273.3 ground 26.2: NOWHERE
+italy5 (Palazzo sul Canale) door 2240.0, -9575.6 ground 0.0: NOWHERE
+sweden0 (Våning på Gamla Öya) door 143.8, -21060.0 ground 0.0: NOWHERE
+sweden1 (Söderloftet) door -255.6, -21624.6 ground 18.0: NOWHERE
+sweden2 (Villa Djurö) door 671.0, -20929.3 ground 0.0: NOWHERE
+sweden3 (Stugan vid sjön) door -2699.0, -21832.7 ground 0.0: NOWHERE
+sweden4 (Skärgårdsvillan) door 2727.5, -21666.7 ground 0.0: NOWHERE
+sweden5 (Fjällstugan) door 417.7, -27212.9 ground 0.0: 
+   1: mouth (444.7, -27224.9) yaw 180 height 0.00, uneven 0.00, road 1 m out, 30 m from the door, score 18.7
+   2: mouth (395.2, -27188.9) yaw 90 height 0.00, uneven 0.00, road 3 m out, 33 m from the door, score 22.2
+   3: mouth (381.7, -27215.9) yaw 0 height 0.00, uneven 0.00, road 1 m out, 36 m from the door, score 22.7

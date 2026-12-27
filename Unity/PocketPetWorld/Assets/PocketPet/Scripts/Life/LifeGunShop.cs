@@ -188,7 +188,10 @@ namespace PocketPet
             Ui.Place(rounds.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -376), new Vector2(W - 36, 26));
 
             if (Save.guns.Contains(g))
+            {
                 CardButton(side, W, Save.gun == g ? "In your hand" : "Carry this one", Save.gun != g, () => { CarryGun(g); OpenGunPage(g, vic); });
+                SilencerButton(side, W, g, vic);
+            }
             else if (!vic && !Save.permit) CardButton(side, W, "Needs a permit", false, null);
             else
             {
@@ -201,7 +204,7 @@ namespace PocketPet
 
         void CarryGun(int g)
         {
-            Save.gun = g;
+            Save.gun = g; knifeOut = false;
             mag = -1; reloadUntil = 0;
             PlayClip(Arms.Sound("reload"), 0.5f);
             Toast(Arms.Guns[g].Name + " in hand.");
@@ -252,6 +255,11 @@ namespace PocketPet
                         Pick = () => CarryGun(k),
                     });
                 }
+            if (type < 0) foreach (var i in Save.knives)
+            {
+                int k = i;
+                items.Add(new RadialDial.Item { Label = Knives.All[k].Name, Sub = "Quiet", Art = GunArt.Icon(Knives.All[k].Key), Current = knifeOut && Save.knife == k, Pick = () => { Save.knife = k; knifeOut = true; Sfx("knife_block_b", 0.3f); } });
+            }
             Hud.OpenDial(type < 0 ? "Your guns" : Arms.Types[type].name, items, new RadialDial.Options { Icon = "crosshair" });
         }
 

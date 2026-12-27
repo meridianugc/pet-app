@@ -43,6 +43,8 @@ namespace PocketPet
         public readonly List<Rect> Solids = new List<Rect>();
         public readonly List<Rect> Parking = new List<Rect>();
         public readonly List<(Rect area, Color color, int layer)> Map = new List<(Rect, Color, int)>();
+        /// Where something can disappear.
+        public readonly List<Vector3> Dumpsters = new List<Vector3>();
         public readonly List<(Vector2 at, Color color, string label)> Pins = new List<(Vector2, Color, string)>();
         public readonly List<Renderer> LampGlows = new List<Renderer>();
         public readonly List<Light> StreetLights = new List<Light>();
@@ -84,9 +86,11 @@ namespace PocketPet
         void Lay()
         {
             // Grass under the whole town (the home lawn sits on top of it).
-            Look.GroundHole(root, Rect.MinMaxRect(Mtn.East, ShoreZ - 6, RiverW, NorthZ), Home.LiftHole, -0.012f, Look.Lawn(0.35f), "Town lawn");
+            PlanBasements();
+            foreach (var r in AroundRamps(Rect.MinMaxRect(Mtn.East, ShoreZ - 6, RiverW, NorthZ))) { if (r.Overlaps(Home.LiftHole)) Look.GroundHole(root, r, Home.LiftHole, -0.012f, Look.Lawn(0.35f), "Town lawn"); else Look.Ground(root, r, -0.012f, Look.Lawn(0.35f), "Town lawn"); }
             foreach (var r in CargoTunnel.Around(Rect.MinMaxRect(Mtn.East, NorthZ, RiverW, World.yMax))) Look.Ground(root, r, -0.012f, Look.Lawn(0.35f), "Town lawn");
             Map.Add((World, Shapes.Hex("#7FAF72"), 0));
+            HomeBasements();
 
             Roads.Add(new Road { Name = "Maple Lane", Horizontal = true, At = -12.1f, From = -46, To = LoopE, Width = 7 });
             Roads.Add(new Road { Name = "Main Street", Horizontal = true, At = -62, From = -46, To = 112, Width = 9 });
@@ -150,7 +154,7 @@ namespace PocketPet
             Launch.Did("roads");
             Launch.Run(Houses, Shops, Park, GasStation, Dealer, Willow, Highway, Flats, LoopHighway, City, Skyline, Overpasses, HighwayExtras, DuneLand, CottageLand,
                 SilverBay, I10Dressing, I35Dressing, DiagonalDressing, BeltwayDressing, I10WestDressing, US287Dressing, PalmShores, Pinecrest, Airport, DragStrip,
-                Legends, DriftPark, F1Circuit, EastgateField, FarPlaces, Lamps, StreetLife, HideBehind);
+                Legends, DriftPark, F1Circuit, EastgateField, FarPlaces, HomeDriveways, Lamps, StreetLife, HideBehind);
         }
 
         void DrawRoad(Road r)
@@ -258,6 +262,7 @@ namespace PocketPet
                 Shapes.Box(g, V(0, 4.45f + y + 0.17f, 0.26f), V(0.34f, 0.03f, 0.14f), Shapes.Mat(Shapes.Hex("#1A1C22"), 0.3f), "Visor");
                 return b.GetComponent<Renderer>();
             }
+            PocketPet.Pole.Of(g.gameObject, 5.1f, Vector3.zero).Kind = "signal";
             n.Heads.Add((horizontal, Lamp(0.4f), Lamp(0f), Lamp(-0.4f)));
             Solids.Add(new Rect(at.x - 0.2f, at.z - 0.2f, 0.4f, 0.4f));
         }
@@ -391,7 +396,7 @@ namespace PocketPet
             rt.localScale = Vector3.one * 0.01f;
             rt.localPosition = V(0, 0, -0.015f);     // far enough off the board not to flicker into it
             // Every sign draws its letters at one of two sizes and scales them to its board: a size per board would fill the font's texture.
-            int px = height < 1.1f ? 40 : 88;
+            int px = height < 1.1f ? Ui.SignSmall : Ui.SignBig;
             var label = Ui.Label("Name", rt, text, px, Color.white, true);
             label.font = Ui.SignFont;
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
@@ -534,60 +539,16 @@ namespace PocketPet
 
         // ---------- Gas station ----------
 
+        /// The original Pump & Go. Its pad is laid out here; the station itself is built with the others (TownGas.cs).
         void GasStation()
         {
-            var pad = new Rect(47f, -55.9f, 24f, 13f);
-            GasZone = new Rect(49.5f, -54.5f, 19f, 9f);
-            GasZones.Add(GasZone); GasStops.Add(new Vector3(52, 0, -49)); gasYaw.Add(90);
-            Look.Ground(root, pad, 0.02f, Look.Concrete(0.3f), "Station pad");
+            GasZone = new Rect(49.5f, -55.5f, 19f, 9f);
+            var pad = new Rect(47f, -55.9f, 24f, 21f);
             Map.Add((pad, MapLot, 2));
-            Pins.Add((new Vector2(59, -49), Shapes.Hex("#FFD166"), "Pump & Go"));
-            var g = new GameObject("Pump & Go").transform;
-            g.SetParent(root, false);
-            var red = Shapes.Mat(Shapes.Hex("#E2463A"), 0.5f);
-            var whiteRoof = Shapes.Mat(Shapes.Hex("#F6F4F0"), 0.4f);
-            // Canopy on four columns, with glowing panels underneath.
-            foreach (var x in new[] { 52.5f, 65.5f }) foreach (var z in new[] { -52.5f, -47.5f })
-                {
-                    Shapes.RoundedBox(g, V(x, 2.4f, z), V(0.45f, 4.8f, 0.45f), whiteRoof, "Column", false, 0.08f);
-                    Solids.Add(new Rect(x - 0.3f, z - 0.3f, 0.6f, 0.6f));
-                }
-            Shapes.RoundedBox(g, V(59, 5.0f, -50), V(16, 0.5f, 8.5f), whiteRoof, "Canopy", false, 0.1f);
-            Shapes.RoundedBox(g, V(59, 5.0f, -54.27f), V(16.05f, 0.55f, 0.06f), red, "Stripe", false, 0.02f);
-            Shapes.RoundedBox(g, V(59, 5.0f, -45.73f), V(16.05f, 0.55f, 0.06f), red, "Stripe", false, 0.02f);
-            foreach (var x in new[] { 54.5f, 59f, 63.5f })
-            {
-                var glow = Shapes.Box(g, V(x, 4.73f, -50), V(2.6f, 0.03f, 6f), Shapes.Glow(Shapes.Hex("#FFF6E0")), "Panel");
-            }
-            var canopyLight = new GameObject("Canopy light").AddComponent<Light>();
-            canopyLight.transform.SetParent(g, false);
-            canopyLight.transform.position = V(59, 4.4f, -50);
-            canopyLight.type = LightType.Point; canopyLight.range = 14; canopyLight.intensity = 1.2f; canopyLight.color = Shapes.Hex("#FFF1D6");
-            StreetLights.Add(canopyLight);
-            // Two pump islands.
-            foreach (var x in new[] { 56f, 62f })
-            {
-                Shapes.RoundedBox(g, V(x, 0.12f, -50), V(1.1f, 0.24f, 4.2f), Look.Concrete(1), "Island", false, 0.06f);
-                foreach (var z in new[] { -51.1f, -48.9f })
-                {
-                    var pump = new GameObject("Pump").transform;
-                    pump.SetParent(g, false);
-                    pump.position = V(x, 0.24f, z);
-                    Shapes.RoundedBox(pump, V(0, 0.85f, 0), V(0.75f, 1.7f, 0.55f), red, "Body", false, 0.08f);
-                    Shapes.RoundedBox(pump, V(0, 1.75f, 0), V(0.8f, 0.2f, 0.6f), whiteRoof, "Top", false, 0.05f);
-                    Shapes.Box(pump, V(0.38f, 1.25f, 0), V(0.02f, 0.35f, 0.4f), Shapes.Glow(Shapes.Hex("#9FE8FF")), "Screen");
-                    Shapes.Box(pump, V(-0.38f, 1.25f, 0), V(0.02f, 0.35f, 0.4f), Shapes.Glow(Shapes.Hex("#9FE8FF")), "Screen");
-                    Shapes.Cylinder(pump, V(0.42f, 0.8f, 0.15f), V(0.08f, 0.2f, 0.08f), Shapes.Mat(Shapes.Hex("#222222"), 0.6f), "Nozzle");
-                }
-                Solids.Add(new Rect(x - 0.55f, -52.1f, 1.1f, 4.2f));
-            }
-            // A little shop behind and the tall price sign.
-            Building(new[] { "building-d", "building-a" }, V(59f, 0, -38.5f), Vector3.back, V(9, 0, 7), "Station shop");
-            Sign(V(59, 3.4f, -42.1f), 180, "Pump & Go", "#E2463A", 5.0f, 1.0f);
-            var post = Shapes.Cylinder(g, V(70.2f, 3.2f, -55f), V(0.22f, 3.2f, 0.22f), Pole, "Sign post");
-            Sign(V(70.2f, 6.8f, -55f), 180, "Pump & Go  $3.49", "#E2463A", 4.2f, 1.1f);
-            Solids.Add(new Rect(69.9f, -55.3f, 0.6f, 0.6f));
+            Solids.Add(Rect.MinMaxRect(54, -43, 64, -35)); gasHold = Solids[Solids.Count - 1];    // keeps the shop's ground free until then
+            gasPlans.Add((new Vector3(59, 0, -46.2f), 0, GasLayout.Main, GasCity, "Pump & Go"));
         }
+        Rect gasHold;
 
         // ---------- Car dealer ----------
 
@@ -694,12 +655,12 @@ namespace PocketPet
 
         /// The warm patch a lamp throws on the ground. Drawn, because a phone can't afford a real
         /// light in every lamp.
-        void LightPool(Vector3 at, Vector3 facing, float deep, float wide)
+        GameObject LightPool(Vector3 at, Vector3 facing, float deep, float wide)
         {
             if (poolGlow == null)
             {
                 var template = Resources.Load<Material>("PocketPet/Pool");
-                if (template == null) return;
+                if (template == null) return null;
                 poolGlow = new Material(template) { name = "Lamp light on the ground" };
                 Shapes.SetColor(poolGlow, new Color(1f, 0.82f, 0.56f, 1)); poolGlow.SetFloat("_Strength", 6);
                 poolMesh = new Mesh { name = "Lamp pool" };
@@ -716,6 +677,7 @@ namespace PocketPet
             var r = go.AddComponent<MeshRenderer>();
             r.sharedMaterial = poolGlow; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
             LampGlows.Add(r);
+            return go;
         }
 
         void StreetLamp(Vector3 at, Vector3 toRoad, bool mayLight = true)
@@ -730,7 +692,9 @@ namespace PocketPet
             Shapes.RoundedBox(g, V(0, 5.5f, 1.55f), V(0.42f, 0.16f, 0.7f), Pole, "Head", false, 0.06f);
             var glow = Shapes.Box(g, V(0, 5.41f, 1.55f), V(0.34f, 0.02f, 0.6f), Shapes.Glow(Shapes.Hex("#FFE2A8")), "Glow");
             LampGlows.Add(glow.GetComponent<Renderer>());
-            LightPool(at + toRoad * 1.9f + V(0, 0.135f, 0), toRoad, 9.5f, 13);
+            var pole = PocketPet.Pole.Of(g.gameObject, 5.6f, Vector3.forward).Bulb(glow.transform);
+            var pool = LightPool(at + toRoad * 1.9f + V(0, 0.135f, 0), toRoad, 9.5f, 13);
+            if (pool != null) pole.Glare(pool.transform);
             Solids.Add(new Rect(at.x - 0.2f, at.z - 0.2f, 0.4f, 0.4f));
             // A light only every few lamps, to stay quick on phones.
             if (mayLight && ++lampsMade % 4 == 0)
@@ -739,7 +703,7 @@ namespace PocketPet
                 l.transform.SetParent(g, false);
                 l.transform.localPosition = V(0, 5.2f, 1.55f);
                 l.type = LightType.Point; l.range = 11; l.intensity = 1.1f; l.color = Shapes.Hex("#FFD9A0"); l.shadows = LightShadows.None;
-                StreetLights.Add(l);
+                StreetLights.Add(l); pole.Bulb(l.transform);
             }
         }
 
@@ -767,17 +731,23 @@ namespace PocketPet
         public bool Walkable(Vector3 p)
         {
             var q = new Vector2(p.x, p.z);
-            if (!World.Contains(q)) return Abroad.Walkable(q);
+            if (!World.Contains(q)) return Abroad.Walkable(q) && !Basement.StopsWalk(p.x, p.z);
             if (Manor.In(p)) return !Manor.Blocked(q);
             if (ParkingGarage.At(p) != null) return false;      // only you go in there (see StepOk)
             foreach (var r in Solids) if (r.Contains(q)) return false;
-            return !CargoTunnel.StopsWalk(p.x, p.z) && !WayStopsWalk(p);
+            return !CargoTunnel.StopsWalk(p.x, p.z) && !Basement.StopsWalk(p.x, p.z) && !WayStopsWalk(p);
         }
 
         /// Can you walk from one spot to the next? Like Walkable, but parking garages have their own
         /// walls on every level.
         public bool StepOk(Vector3 from, Vector3 to)
         {
+            // Down a ramp and in the garage under a building, on foot.
+            if (Basement.Over(from.x, from.z) != null || Basement.Over(to.x, to.z) != null)
+            {
+                from.y = Basement.Feet; if (Basement.Stops(from, to, false)) return false;
+                if (Basement.In(from) || Basement.GroundY(to.x, to.z, from.y, out _)) return true;
+            }
             bool inside = ParkingGarage.At(to) != null;
             if (!inside && ParkingGarage.At(from) == null) return Walkable(to);
             from.y = to.y = ParkingGarage.FootY;
@@ -787,6 +757,7 @@ namespace PocketPet
         public string District(Vector3 p)
         {
             if (!World.Contains(new Vector2(p.x, p.z))) return Abroad.District(p) ?? "Far away";
+            var deep = Basement.Here; if (deep != null) return deep.Name;
             var garage = ParkingGarage.At(p);
             if (garage != null) { int level = garage.LevelAt(p.y < 0.05f ? ParkingGarage.FootY : p.y); return "Garage  ·  " + (level == 0 ? "Street" : garage.LevelName(level)); }
             if (AirportArea.Contains(new Vector2(p.x, p.z))) return "Maple International";

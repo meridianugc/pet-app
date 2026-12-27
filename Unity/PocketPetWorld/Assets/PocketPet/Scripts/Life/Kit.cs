@@ -210,6 +210,21 @@ namespace PocketPet
             }
         }
 
+        /// A soft surface through a grid of points, lit smoothly across its cells. pick gives each cell's material, null for a hole.
+        /// Clockwise from the front: (i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j).
+        public void Sheet(Vector3[,] g, System.Func<int, int, Material> pick)
+        {
+            int w = g.GetLength(0), h = g.GetLength(1); var n = new Vector3[w, h];
+            for (int i = 0; i < w; i++) for (int j = 0; j < h; j++) n[i, j] = Facing(Vector3.Cross(g[i, Mathf.Min(j + 1, h - 1)] - g[i, Mathf.Max(j - 1, 0)], g[Mathf.Min(i + 1, w - 1), j] - g[Mathf.Max(i - 1, 0), j]), Vector3.zero, Vector3.zero);
+            for (int i = 0; i + 1 < w; i++) for (int j = 0; j + 1 < h; j++)
+            {
+                var m = pick(i, j); if (m == null) continue; var dot = Vector2.zero; if (Chart && OnChart(m, out var shared, out var at)) { m = shared; dot = at; }
+                var p = Of(m); int k = p.V.Count;
+                foreach (var (x, y) in new[] { (i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j) }) { p.V.Add(g[x, y]); p.N.Add(n[x, y]); p.U.Add(dot); }
+                p.T.Add(k); p.T.Add(k + 1); p.T.Add(k + 2); p.T.Add(k); p.T.Add(k + 2); p.T.Add(k + 3);
+            }
+        }
+
         /// A dome (half sphere, squashed to height h) sitting on foot.
         public void Dome(Material m, Vector3 foot, float radius, float h, int sides = 16, int rings = 6, float uv = 0.5f)
         {
@@ -241,8 +256,66 @@ namespace PocketPet
         /// A flat ground patch with UVs in world meters times uv.
         public void Ground(Material m, Rect r, float y, float uv = 0.5f)
         {
+            // Abroad, where sheets are laid at their place in the world, a ramp down to a garage is a hole in each of them.
+            if (r.yMax < -5000)
+                foreach (var b in Basement.All)
+                {
+                    // Lower than the street (the sea under a quay) it would run through the hall too.
+                    if (!b.Far || y > b.Origin.y + 1.5f || y < b.Origin.y - b.Deep - 1) continue;
+                    var cut = y < b.Origin.y - 0.3f ? b.Whole : b.Cut; if (!cut.Overlaps(r)) continue;
+                    foreach (var part in Basement.Without(new List<Rect> { r }, cut)) if (part.width > 0.005f && part.height > 0.005f) Ground(m, part, y, uv);
+                    return;
+                }
             Quad(m, new Vector3(r.xMin, y, r.yMin), new Vector3(r.xMin, y, r.yMax), new Vector3(r.xMax, y, r.yMax), new Vector3(r.xMax, y, r.yMin),
                 new Vector2(r.xMin, r.yMin) * uv, new Vector2(r.xMin, r.yMax) * uv, new Vector2(r.xMax, r.yMax) * uv, new Vector2(r.xMax, r.yMin) * uv);
+        }
+
+        /// A level triangle of ground abroad, left open where a ramp goes down. T gives a point's place in the picture.
+        public void Flat(Material m, Vector3 a, Vector3 b, Vector3 c, System.Func<Vector3, Vector2> T)
+        {
+            var left = new List<List<Vector3>> { new List<Vector3> { a, b, c } };
+            foreach (var g in Basement.All)
+            {
+                if (!g.Far || Mathf.Abs(a.y - g.Origin.y) > 1.5f || !g.Cut.Overlaps(Rect.MinMaxRect(Mathf.Min(a.x, b.x, c.x), Mathf.Min(a.z, b.z, c.z), Mathf.Max(a.x, b.x, c.x), Mathf.Max(a.z, b.z, c.z)))) continue;
+                var cut = g.Cut; var next = new List<List<Vector3>>();
+                foreach (var whole in left)
+                {
+                    // Slice off what lies past each side of the hole; what remains after four slices is the hole.
+                    var rest = whole;
+                    for (int i = 0; i < 4 && rest.Count > 2; i++)
+                    {
+                        float Past(Vector3 p) => i == 0 ? cut.xMin - p.x : i == 1 ? p.x - cut.xMax : i == 2 ? cut.yMin - p.z : p.z - cut.yMax;
+                        var beyond = new List<Vector3>(); var within = new List<Vector3>();
+                        for (int j = 0; j < rest.Count; j++)
+                        {
+                            Vector3 p = rest[j], q = rest[(j + 1) % rest.Count]; float u = Past(p), v = Past(q);
+                            if (u >= 0) beyond.Add(p); if (u <= 0) within.Add(p);
+                            if (u > 0 && v < 0 || u < 0 && v > 0) { var on = Vector3.Lerp(p, q, u / (u - v)); beyond.Add(on); within.Add(on); }
+                        }
+                        if (beyond.Count > 2) next.Add(beyond); rest = within;
+                    }
+                }
+                left = next;
+            }
+            foreach (var part in left) for (int i = 1; i + 1 < part.Count; i++) Tri(m, part[0], part[i], part[i + 1], T(part[0]), T(part[i]), T(part[i + 1]));
+        }
+
+        /// One square of rolling ground abroad (corners near-left, far-left, far-right, near-right, in the world), left open where a ramp goes down.
+        public void Hill(Material m, Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, Vector2 t0, Vector2 t1, Vector2 t2, Vector2 t3)
+        {
+            var r = Rect.MinMaxRect(p0.x, p0.z, p2.x, p2.z);
+            foreach (var b in Basement.All)
+            {
+                if (!b.Far || !b.Cut.Overlaps(r)) continue;
+                foreach (var part in Basement.Without(new List<Rect> { r }, b.Cut))
+                {
+                    float x0 = (part.xMin - r.xMin) / r.width, x1 = (part.xMax - r.xMin) / r.width, z0 = (part.yMin - r.yMin) / r.height, z1 = (part.yMax - r.yMin) / r.height;
+                    Vector3 P(float x, float z) => Vector3.Lerp(Vector3.Lerp(p0, p1, z), Vector3.Lerp(p3, p2, z), x); Vector2 T(float x, float z) => Vector2.Lerp(Vector2.Lerp(t0, t1, z), Vector2.Lerp(t3, t2, z), x);
+                    if (part.width > 0.005f && part.height > 0.005f) Quad(m, P(x0, z0), P(x0, z1), P(x1, z1), P(x1, z0), T(x0, z0), T(x0, z1), T(x1, z1), T(x1, z0));
+                }
+                return;
+            }
+            Quad(m, p0, p1, p2, p3, t0, t1, t2, t3);
         }
 
         /// A ring wall (round arena, tower drums): outside face of a band between radii, open on top.
@@ -351,21 +424,45 @@ namespace PocketPet
         }
 
         static readonly Stack<Part> spare = new Stack<Part>();
+        static bool settled;
+
+        /// The world stands: the big work lists go (75 MB). What's built while you play needs far less.
+        public static void Slim()
+        {
+            settled = true; spare.Clear(); spare.TrimExcess();
+            sv.Clear(); sv.Capacity = 4000; sn.Clear(); sn.Capacity = 4000; su.Clear(); su.Capacity = 4000; stan.Clear(); stan.Capacity = 4000; st.Clear(); st.Capacity = 8000;
+            bulk.Clear(); bulk.Capacity = 4000; fine.Clear(); fine.Capacity = 4000; smap = new int[4000]; smark = new int[4000];
+        }
 
         static void Spare(Part p)
         {
-            if (spare.Count > 60 || p.V.Capacity > 70000) return;
+            if (settled ? spare.Count > 12 || p.V.Capacity > 8000 : spare.Count > 60 || p.V.Capacity > 70000) return;
             p.V.Clear(); p.N.Clear(); p.U.Clear(); p.T.Clear(); spare.Push(p);
         }
 
+        readonly List<System.Action<Transform>> beside = new List<System.Action<Transform>>();
+        /// Something of its own that goes up next to the kit's shapes when they're built (a lamp that can be knocked down).
+        public void Beside(System.Action<Transform> put) => beside.Add(put);
+
         public GameObject Build(Transform parent, string name, bool shadows = true, bool release = false)
         {
-            var root = new GameObject(name);
+            var steps = BuildSteps(parent, name, shadows, release);
+            while (steps.MoveNext()) { }
+            return Built;
+        }
+
+        /// What the last build made (from the first step of BuildSteps on).
+        public GameObject Built { get; private set; }
+
+        /// The same, one shape at a time, for things put up while you're playing.
+        public System.Collections.IEnumerator BuildSteps(Transform parent, string name, bool shadows = true, bool release = false)
+        {
+            var root = Built = new GameObject(name);
             root.transform.SetParent(parent, false);
             long began = Launch.Now;
             if (chartDirty) { chart.Apply(false); chartDirty = false; }
             bool one = Chart && shadows && order.Count > 2;
-            if (one) Shade(root.transform, release);
+            if (one) { Shade(root.transform, release); yield return null; }
             foreach (var m in order)
             {
                 var p = parts[m];
@@ -408,11 +505,13 @@ namespace PocketPet
                         mr.shadowCastingMode = shadows && !(one && m.renderQueue <= 2500) ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
                     }
                 }
+                yield return null;
             }
             foreach (var p in parts.Values) Spare(p);
             parts.Clear(); order.Clear();
+            foreach (var put in beside) put(parent);
+            beside.Clear();
             Launch.Job("filling kits (with packing)", began);
-            return root;
         }
     }
 }

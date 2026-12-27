@@ -168,6 +168,9 @@ namespace PocketPet
                                 k.Tube(cord, V(x, H, z), V(x, H - 0.75f, z), 0.008f, 5, false); k.Cyl(body, V(x, H - 0.92f, z), 0.1f, 0.18f, 14, true, 0.5f, 0.07f); k.Cyl(body, V(x, H - 1.14f, z), 0.32f, 0.23f, 22, false, 0.5f, 0.1f); Under(k, body, V(x, H - 1.14f, z), 0.32f, 0.1f, 0.23f); k.Tube(glow, V(x, H - 1.1f, z), V(x, H - 1.09f, z), 0.26f, 22); break;
                             case "globe":
                                 k.Tube(cord, V(x, H, z), V(x, H - 0.55f, z), 0.006f, 5, false); k.Cyl(Brass, V(x, H - 0.03f, z), 0.06f, 0.03f, 16); k.Cyl(Brass, V(x, H - 0.58f, z), 0.045f, 0.06f, 14, true, 0.5f, 0.03f); Globe(k, glow, V(x, H - 0.7f, z), 0.14f); break;
+                            case "spot":
+                                // A cluster of three small lights set into the ceiling.
+                                foreach (int e in new[] { -1, 0, 1 }) { var at = V(x + e * 0.34f, H, z); k.Tube(Pt("#F4F1EA", 0.5f), at, at + V(0, -0.012f, 0), 0.075f, 18); k.Tube(cord, at + V(0, -0.012f, 0), at + V(0, -0.014f, 0), 0.056f, 16); k.Tube(glow, at + V(0, -0.014f, 0), at + V(0, -0.017f, 0), 0.042f, 14); } break;
                             case "lantern":
                                 k.Tube(cord, V(x, H, z), V(x, H - 0.4f, z), 0.007f, 5, false); k.Cyl(body, V(x, H - 0.46f, z), 0.13f, 0.08f, 4, true, 0.5f, 0.04f); k.Box(body, V(x, H - 0.75f, z), V(0.21f, 0.02f, 0.21f), 0, 0.5f, true, true); foreach (int e in new[] { -1, 1 }) foreach (int f in new[] { -1, 1 }) k.Box(body, V(x + e * 0.09f, H - 0.61f, z + f * 0.09f), V(0.014f, 0.28f, 0.014f)); k.Cyl(Pt("#EFE6D2", 0.3f), V(x, H - 0.74f, z), 0.022f, 0.12f, 9); Globe(k, glow, V(x, H - 0.59f, z), 0.028f); break;
                             case "track":
@@ -359,6 +362,7 @@ namespace PocketPet
         public readonly List<GameObject> Tall = new List<GameObject>();      // full-height walls between rooms
         public readonly List<GameObject> Low = new List<GameObject>();       // the knee-high ones that stand in for them
         public readonly List<System.Action> Later = new List<System.Action>();   // what's outside, made the first time you look out
+        public bool Lift;                   // an elevator opens off the right-hand wall
         Camera cam;
 
         static void Show(GameObject g, bool on) { if (g != null && g.activeSelf != on) g.SetActive(on); }
@@ -371,6 +375,7 @@ namespace PocketPet
 
         public void Look(Vector3 p)
         {
+            if (Lift && p.x > W && p.x < W + 2.3f) p.x = W;      // in its cab you still see out into the room
             bool under = p.y < H, inside = under && p.x > -0.3f && p.x < W + 0.3f && p.z > -0.3f && p.z < D + 0.3f;
             Show(Ceiling, under);
             Show(Walls[0], p.z < D + 0.05f); Show(Walls[1], under && p.z > -0.05f); Show(Walls[2], p.x > -0.05f); Show(Walls[3], p.x < W + 0.05f);

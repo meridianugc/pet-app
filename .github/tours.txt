@@ -1,3 +1,1 @@
-phone
-map
-memory
+drive

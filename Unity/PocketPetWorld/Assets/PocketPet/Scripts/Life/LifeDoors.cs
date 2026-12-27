@@ -32,6 +32,9 @@ namespace PocketPet
         Vector3 doorLastPos;
         float doorToastAt;
 
+        /// Not a door up on the street while you're in the garage under it, or the other way round.
+        bool SameSideOfGround(Thing t) => Inside || (Basement.Here != null) == Basement.In(t.transform.position);
+
         string DoorBlock(Thing t, Act a) => a.Blocked?.Invoke(Save) ?? PowerBlock(t) ?? (CanBuy(Save, CostOf(a)) ? null : "Not enough money (needs $" + CostOf(a) + ")");
 
         /// A tap on a door or your car: go through it or get in, no menu. False if it's locked
@@ -88,19 +91,22 @@ namespace PocketPet
 
             if (Hud.Busy || You.Current != null) return;
             bool pushing = Hud.Stick != null && Hud.Stick.Value.sqrMagnitude > 0.01f;
+            // The way you're walking, which in first person isn't always the way you face.
+            float heading = pushing ? Rig.Yaw + Mathf.Atan2(Hud.Stick.Value.x, Hud.Stick.Value.y) * Mathf.Rad2Deg : You.transform.eulerAngles.y;
             foreach (var d in doors)
             {
                 if (d == null || !d.gameObject.activeInHierarchy) continue;
                 var off = Flat(d.Stand - me);
                 if (off.sqrMagnitude > 36) { doorArmed.Add(d); continue; }
                 if (Hall.In != null && Mathf.Abs(d.Stand.y - Hall.FootY) > 2) continue;      // on the other floor
+                if (!SameSideOfGround(d)) continue;
                 var (beside, past) = InDoorway(d, me);
                 bool at = beside <= 0 && past > -0.7f && past < 1.6f;
                 // Ready again once you've stepped back from it, or let go of the stick beside it.
                 if (!at && (!pushing || off.magnitude > DoorArm)) { doorArmed.Add(d); continue; }
                 if (!at || !pushing || !doorArmed.Contains(d)) continue;
                 // Only when you're walking into it, not past it.
-                if (Mathf.Abs(Mathf.DeltaAngle(You.transform.eulerAngles.y, d.Face)) > DoorAngle) continue;
+                if (Mathf.Abs(Mathf.DeltaAngle(Rig.Eyes ? heading : You.transform.eulerAngles.y, d.Face)) > DoorAngle) continue;
                 doorArmed.Remove(d);
                 WalkThrough(d);
                 return;
@@ -149,7 +155,7 @@ namespace PocketPet
             Thing near = null; float best = 4;
             foreach (var t in FindObjectsOfType<Thing>())
             {
-                if (!t.Acts.Exists(IsDoorAct) || Hall.In != null && Mathf.Abs(t.Stand.y - Hall.FootY) > 2) continue;
+                if (!t.Acts.Exists(IsDoorAct) || !SameSideOfGround(t) || Hall.In != null && Mathf.Abs(t.Stand.y - Hall.FootY) > 2) continue;
                 float dd = Flat(t.transform.position - me).magnitude;
                 if (dd < best) { best = dd; near = t; }
             }

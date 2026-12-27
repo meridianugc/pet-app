@@ -62,6 +62,7 @@ namespace PocketPet
             if (id == "citytrain") { w.W = CityW; w.D = CityD; }
             if (id == "towercab") { w.W = CabW; w.D = CabW; }
             if (id == "cabin") { w.W = CabinW; w.D = CabinD; }
+            if (id.StartsWith("under")) { var size = UnderSize(id); w.W = size.x; w.D = size.y; }
             w.Grid = new HouseGrid((int)origin.x, (int)origin.z, (int)w.W, (int)w.D);
             for (int x = 0; x < w.W; x++) for (int z = 0; z < w.D; z++) w.Grid.SetFloor(new Vector2Int((int)origin.x + x, (int)origin.z + z), true);
             switch (id)
@@ -87,7 +88,7 @@ namespace PocketPet
                 case "deploy": case "deploysnow": case "deployjungle": w.Deploy(); break;
                 case "fleet": w.Fleet(); break;
                 case "biz": w.steps = w.BizRoomSteps(); break;
-                case "airport": w.Terminal(); break;
+                case "airport": w.Air = NextAir; w.steps = w.AbroadHallSteps(); break;
                 case "greathall": w.GreatHall(); break;
                 case "airhotel": w.steps = w.HotelInsideSteps(); break;
                 case "concourse0": case "concourse1": case "concourse2": w.steps = w.ConcourseSteps(); break;
@@ -96,13 +97,16 @@ namespace PocketPet
                 case "citytrain": w.steps = w.CitySteps(); break;
                 case "towercab": w.TowerCab(); break;
                 case "cabin": w.Cabin(); break;
+                case var u when u.StartsWith("under"): w.steps = w.UnderSteps(); break;
             }
             // The airport's own places are always built a piece at a time by whoever asks for them.
-            if (!slowly && !id.StartsWith("air") && !id.StartsWith("concourse") && id != "citytrain" && id != "greathall" || !slowly && id == "airhotel") w.FinishBuilding();
+            if (!slowly && !id.StartsWith("air") && !id.StartsWith("concourse") && id != "citytrain" && id != "greathall" && !id.StartsWith("under") || !slowly && id == "airhotel") w.FinishBuilding();
             return w;
         }
 
         static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
+        /// A spot in this room, for the code that sets the room up.
+        public Vector3 P0(float x, float y, float z) => P(x, y, z);
         Vector3 P(float x, float y, float z) => O + new Vector3(x, y, z);
 
         // ---------- Helpers ----------

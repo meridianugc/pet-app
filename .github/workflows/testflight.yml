@@ -22,6 +22,14 @@ on:
         description: "Upload to TestFlight (false only checks the signing)"
         type: boolean
         default: true
+      mac:
+        description: "Which kind of Mac compiles it (macos-15-intel, macos-15, macos-26)"
+        required: false
+        default: "macos-15"
+      plugins:
+        description: "With from_run: put this branch's phone plugins (Assets/Plugins/iOS) in that game before compiling it"
+        type: boolean
+        default: false
       sign_test:
         description: "Only sign a tiny stand-in app, to see whether Apple grants the higher memory limit"
         type: boolean
@@ -42,10 +50,17 @@ jobs:
   upload:
     needs: unity
     if: ${{ !cancelled() && !inputs.sign_test && (needs.unity.result == 'success' || (inputs.from_run != '' && needs.unity.result == 'skipped')) }}
-    runs-on: macos-15-intel
+    runs-on: ${{ inputs.mac || 'macos-15' }}
     timeout-minutes: 75
     steps:
+      # Only the signing files: the test pictures and the game's art took over six minutes to fetch.
       - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            Config
+            Unity/PocketPetWorld/Assets/Plugins/iOS
+            Unity/PocketPetWorld/Tools/metal
 
       - name: Check secrets
         env:
@@ -95,6 +110,19 @@ jobs:
             exit 1
           fi
 
+      # A plugin that doesn't compile or misbehaves stops here, in a minute, instead of after the long compile.
+      - name: Check the phone plugins
+        run: |
+          if [ "${{ inputs.plugins }}" = true ]; then
+            for f in Unity/PocketPetWorld/Assets/Plugins/iOS/*.mm; do
+              there="$GAME/Libraries/Plugins/iOS/$(basename "$f")"
+              # One the game was made without isn't in its Xcode project, so it goes along in a file that is.
+              if [ -f "$there" ]; then cp -v "$f" "$there"; else NEW="$NEW $f"; fi
+            done
+            for f in $NEW; do echo "added to PocketPetMemory.mm: $f"; cat "$f" >> "$GAME/Libraries/Plugins/iOS/PocketPetMemory.mm"; done
+          fi
+          bash Unity/PocketPetWorld/Tools/metal/check.sh
+
       - name: Write the API key
         env:
           P8: ${{ secrets.ASC_PRIVATE_KEY }}
@@ -116,6 +144,8 @@ jobs:
             -configuration Release \
             -destination "generic/platform=iOS" \
             -archivePath "$RUNNER_TEMP/PocketPet.xcarchive" \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            -showBuildTimingSummary \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$ASC_KEY_PATH" \
             -authenticationKeyID "$KEY" \
@@ -123,7 +153,13 @@ jobs:
             DEVELOPMENT_TEAM="$TEAM" \
             CODE_SIGN_STYLE=Automatic \
             CODE_SIGNING_ALLOWED=NO \
-            2>&1 | grep -E "error:|ARCHIVE|Signing" | tail -40
+            > "$RUNNER_TEMP/archive.log" 2>&1 || { grep -E "error:|ARCHIVE" "$RUNNER_TEMP/archive.log" | tail -40; exit 1; }
+          grep -E "ARCHIVE [SF]" "$RUNNER_TEMP/archive.log"
+          sed -n '/Build Timing Summary/,$p' "$RUNNER_TEMP/archive.log" | head -30
+          # Where the compiled code lands, to see what's worth keeping for the next build.
+          grep -nE "il2cpp.*--|GameAssembly" "$RUNNER_TEMP/archive.log" | cut -c1-1500 | head -12
+          grep -oE "cachedirectory[^ ]*|buildstate[^ ]*" "$GAME/Unity-iPhone.xcodeproj/project.pbxproj" | sort -u | head
+          du -sh "$RUNNER_TEMP/dd" "$RUNNER_TEMP"/dd/Build/Intermediates.noindex/* 2>/dev/null; find "$RUNNER_TEMP/dd" "$GAME" -maxdepth 9 -type d \( -name buildstate -o -name artifacts -o -name cache \) 2>/dev/null | head
           # The archive is left unsigned on purpose. Signing happens at export with
           # Apple's cloud-managed distribution certificate, so CI never creates a new
           # development certificate (the account allows only a few).
@@ -159,6 +195,9 @@ jobs:
           ISSUER: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           set -o pipefail
+          # The check has already signed the very app TestFlight gets: send that one, and sign again only if it can't be sent.
+          mkdir -p ~/.appstoreconnect/private_keys && cp "$ASC_KEY_PATH" ~/.appstoreconnect/private_keys/AuthKey_"$KEY".p8
+          if xcrun altool --upload-app -f "$(ls "$RUNNER_TEMP"/check/*.ipa | head -1)" -t ios --apiKey "$KEY" --apiIssuer "$ISSUER" 2>&1 | tee "$RUNNER_TEMP/altool.log" | tail -5 && grep -qi "no errors uploading\|UPLOAD SUCCEEDED" "$RUNNER_TEMP/altool.log"; then exit 0; fi
           sed "s/TEAM_ID_PLACEHOLDER/$TEAM/" Config/ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/PocketPet.xcarchive" \
@@ -170,9 +209,29 @@ jobs:
             -authenticationKeyIssuerID "$ISSUER" \
             2>&1 | tail -30
 
+      # How much graphics memory Metal really takes for many small shapes (Inventory.cs guesses whole 16 KB pages).
+      - name: Measure small graphics buffers
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 4
+        run: |
+          cat > "$RUNNER_TEMP/pages.swift" <<'EOF'
+          import Metal
+          guard let d = MTLCreateSystemDefaultDevice() else { print("no graphics chip"); exit(0) }
+          print(d.name, "memoryless:", d.supportsFamily(.apple1), "depth resolve:", d.supportsFamily(.apple3))
+          for size in [300, 2000, 5000, 9000, 20000, 40000] {
+            for (name, mode) in [("shared", MTLResourceOptions.storageModeShared), ("private", MTLResourceOptions.storageModePrivate)] {
+              let before = d.currentAllocatedSize
+              let all = (0..<2000).map { _ in d.makeBuffer(length: size, options: mode)! }
+              print("BUFFERS", size, name, "take", (d.currentAllocatedSize - before) / 2000, "each; says", all[0].allocatedSize)
+            }
+          }
+          EOF
+          xcrun swiftc -O "$RUNNER_TEMP/pages.swift" -o "$RUNNER_TEMP/pages" && "$RUNNER_TEMP/pages"
+
       - name: Clean up the key
         if: always()
-        run: rm -f "$ASC_KEY_PATH"
+        run: rm -rf "$ASC_KEY_PATH" ~/.appstoreconnect/private_keys
 
   signtest:
     if: inputs.sign_test

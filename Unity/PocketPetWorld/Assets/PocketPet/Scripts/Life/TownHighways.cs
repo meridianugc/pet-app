@@ -134,7 +134,7 @@ namespace PocketPet
             Ui.Stretch(back.rectTransform, 0, 0, 0, 0);
             var label = Ui.Label("Message", rt, "", Mathf.RoundToInt(h * 34), Shapes.Hex("#FFB12E"), true);
             Ui.Stretch(label.rectTransform, 12, 12, 6, 6);
-            label.font = Ui.SignFont;
+            label.font = Ui.BoardFont;
             label.lineSpacing = 0.95f;
             label.horizontalOverflow = HorizontalWrapMode.Wrap; label.verticalOverflow = VerticalWrapMode.Truncate;
             label.resizeTextForBestFit = true; label.resizeTextMinSize = 18; label.resizeTextMaxSize = Mathf.RoundToInt(h * 34);

@@ -48,6 +48,7 @@ namespace PocketPet
             var sim = go.AddComponent<Sim>();
             sim.home = home;
             sim.Look = go.AddComponent<Avatar>();
+            sim.Look.Ink = s.ink;
             sim.Look.Rebuild(s.body, s.skin, s.hair, s.top, s.bottom, s.under, s.socks, s.shoes);
             sim.Hands = go.AddComponent<Gesture>();
             var col = go.AddComponent<CapsuleCollider>();
@@ -57,7 +58,7 @@ namespace PocketPet
             return sim;
         }
 
-        public void Restyle(LifeSave s) { Look.Rebuild(s.body, s.skin, s.hair, s.top, s.bottom, s.under, s.socks, s.shoes); if (Hands != null) Hands.Restart(); }
+        public void Restyle(LifeSave s) { Look.Ink = s.ink; Look.Rebuild(s.body, s.skin, s.hair, s.top, s.bottom, s.under, s.socks, s.shoes); if (Hands != null) Hands.Restart(); }
 
         // ---------- Orders ----------
 
@@ -102,6 +103,9 @@ namespace PocketPet
 
         /// Straight there, whatever is in between (into and out of an elevator).
         public void StepTo(Vector3 target) { path.Clear(); path.Add(new Vector3(target.x, 0, target.z)); }
+
+        /// ...and then on to here, round a corner of the stairs.
+        public void StepOn(Vector3 target) => path.Add(new Vector3(target.x, 0, target.z));
 
         public void Drive(Vector3 dir) => driveInput = dir;
 
@@ -195,6 +199,8 @@ namespace PocketPet
 
         public void Place(Vector3 at, float yaw) { HopOff(); path.Clear(); transform.position = at; transform.rotation = Quaternion.Euler(0, yaw, 0); }
 
+        /// Walking somewhere by yourself, to something tapped.
+        public bool OnPath => path.Count > 0;
         public bool Moving => path.Count > 0 || driveInput.sqrMagnitude > 0.01f;
 
         // ---------- Doing ----------
@@ -340,7 +346,7 @@ namespace PocketPet
             else if (Lying)
             {
                 Look.Play("idle");
-                blanket = Shapes.RoundedBox(transform, new Vector3(0, 0.1f, -0.6f), new Vector3(1.0f, 0.12f, 1.3f), Shapes.Mat(Shapes.Hex("#E9E2F5"), 0.1f), "Blanket", false, 0.05f);
+                if (!job.Thing.Id.Contains("pool")) blanket = Shapes.RoundedBox(transform, new Vector3(0, 0.11f, -0.6f), new Vector3(1.15f, 0.4f, 1.45f), Shapes.Mat(Shapes.Hex("#7F9BBF"), 0.08f), "Blanket", false, 0.17f);      // thick enough to cover your toes
             }
             else Look.Play(job.Act.Anim, true, job.Act.Loop);
             if (job.Act.Prop != null) Hold(job.Act.Prop);
@@ -432,6 +438,19 @@ namespace PocketPet
             return step;
         }
 
+        /// Nothing in the way all along the line, not just at its end: a fence is thinner than one running step on a
+        /// slow frame. Already inside something, only the end counts, so you can always walk out.
+        bool ClearTo(Vector3 to)
+        {
+            var from = transform.position;
+            if (!Town.I.StepOk(from, to)) return false;
+            var d = to - from; d.y = 0;
+            int n = Mathf.CeilToInt(d.magnitude / 0.08f);
+            if (n < 2 || !Town.I.StepOk(from, from)) return true;
+            for (int i = 1; i < n; i++) if (!Town.I.StepOk(from, from + d * ((float)i / n))) return false;
+            return true;
+        }
+
         Vector3 SlideIn(Vector3 step)
         {
             var dir = step.normalized;
@@ -441,11 +460,11 @@ namespace PocketPet
             bool inGrid = !InTown(next);
             if (!inGrid && Town.I != null)
             {
-                if (Town.I.StepOk(transform.position, next + dir * 0.25f)) return step;
+                if (ClearTo(next + dir * 0.25f)) return step;
                 var sx = new Vector3(step.x, 0, 0); var sz = new Vector3(0, 0, step.z);
                 var result = Vector3.zero;
-                if (Town.I.StepOk(transform.position, transform.position + sx * 2 + new Vector3(Mathf.Sign(step.x) * 0.25f, 0, 0))) result += sx;
-                if (Town.I.StepOk(transform.position, transform.position + sz * 2 + new Vector3(0, 0, Mathf.Sign(step.z) * 0.25f))) result += sz;
+                if (ClearTo(transform.position + sx * 2 + new Vector3(Mathf.Sign(step.x) * 0.25f, 0, 0))) result += sx;
+                if (ClearTo(transform.position + sz * 2 + new Vector3(0, 0, Mathf.Sign(step.z) * 0.25f))) result += sz;
                 return result;
             }
             if (to == from || (Grid.Walkable(to) && !Grid.HasWall(from, to))) return step;

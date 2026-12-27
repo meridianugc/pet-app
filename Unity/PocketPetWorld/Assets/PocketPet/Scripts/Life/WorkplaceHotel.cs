@@ -44,6 +44,7 @@ namespace PocketPet
                 foreach (var s in new[] { -1.15f, 1.15f }) k.Box(steel, P(x + s, 1.3f, 16.2f), V(0.1f, 2.6f, 2.0f), 0, 0.5f);
                 k.Box(warm, P(x, 2.62f, 16.2f), V(2.0f, 0.05f, 1.8f), 0, 0.5f, false, true);
                 k.Box(brass, P(x, 2.45f, 14.93f), V(2.3f, 0.1f, 0.08f), 0, 0.5f); k.Box(Shapes.Glow(Shapes.Hex("#FFB347")), P(x, 2.62f, 14.93f), V(0.5f, 0.18f, 0.04f), 0, 0.5f);
+                CabPlate(k, x, 15);
                 for (int s = 0; s < 2; s++) liftDoors[i, s] = Shapes.Box(root, Vector3.zero, V(1.0f, 2.4f, 0.08f), brass, "Lift door").transform;
                 LiftDoors(i, 0);
                 var g = Group("Elevator", V(x, 0, 15)); var b = g.AddComponent<BoxCollider>(); b.center = V(0, 1.3f, 0); b.size = V(2.4f, 2.6f, 0.4f);

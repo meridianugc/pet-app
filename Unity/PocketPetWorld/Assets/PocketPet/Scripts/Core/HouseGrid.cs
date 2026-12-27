@@ -28,6 +28,9 @@ namespace PocketPet
         public bool IsFloor(Vector2Int c) => InBounds(c) && floor[c.x - MinX, c.y - MinZ];
         /// Blocking is counted, so two things on one tile both have to go before it frees up.
         public void Block(Vector2Int c, bool on = true) { if (InBounds(c)) blocked[c.x - MinX, c.y - MinZ] = Mathf.Max(0, blocked[c.x - MinX, c.y - MinZ] + (on ? 1 : -1)); }
+        /// How many times each tile of a room is blocked, to put it back the way it was before the furniture came.
+        public int[] Remember(RectInt r) { var n = new int[r.width * r.height]; for (int i = 0; i < n.Length; i++) { var c = new Vector2Int(r.xMin + i % r.width, r.yMin + i / r.width); if (InBounds(c)) n[i] = blocked[c.x - MinX, c.y - MinZ]; } return n; }
+        public void Restore(RectInt r, int[] n) { for (int i = 0; i < n.Length; i++) { var c = new Vector2Int(r.xMin + i % r.width, r.yMin + i / r.width); if (InBounds(c)) blocked[c.x - MinX, c.y - MinZ] = n[i]; } }
         public bool IsBlocked(Vector2Int c) => !InBounds(c) || blocked[c.x - MinX, c.y - MinZ] > 0;
         public void ClearWalls() => walls.Clear();
         public Vector2Int RandomCell() => new Vector2Int(Random.Range(MinX, MinX + Width), Random.Range(MinZ, MinZ + Depth));

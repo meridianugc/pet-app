@@ -114,7 +114,8 @@ namespace PocketPet
             public readonly List<EuroTreeSpot> Trees = new List<EuroTreeSpot>();
             public readonly List<(Vector3 at, int kind, float yaw)> Posts = new List<(Vector3, int, float)>();
             public readonly List<EuroFace> Faces = new List<EuroFace>();
-            public GameObject Go; public Kit K, Glow; public Kit[] Shades; public int Made; public bool Ready;
+            public GameObject Go, Skyline; public Kit K, Glow; public Kit[] Shades;      // Skyline: what stands here while the block itself doesn't (TownEuroFar.cs)
+            public int Made; public bool Ready;
             public readonly List<Mesh> Own = new List<Mesh>(); public readonly List<Renderer> Glows = new List<Renderer>();
         }
 
@@ -149,7 +150,29 @@ namespace PocketPet
 
         /// Puts a building in the open block. r is measured from the country's middle.
         public static void EuroBuilding(Rect r, string look, int floors, int seed, int paint = -1, int top = -1, string roof = null)
-            => EuroAdd(euroOpen, euroLand, r, euroOpen.At.y, look, floors, seed, 0, paint, top, roof);
+        {
+            foreach (var part in EuroLeft(euroLand, r)) EuroAdd(euroOpen, euroLand, part, euroOpen.At.y, look, floors, seed, 0, paint, top, roof);
+        }
+
+        /// What is left of a building where a row of houses opens for the ramp of a garage, or for a way through to its yard.
+        static List<Rect> EuroLeft(Abroad.Land l, Rect r)
+        {
+            var world = l.R(r.xMin, r.yMin, r.xMax, r.yMax); var left = new List<Rect> { world };
+            void Open(Rect gap, bool alongX)
+            {
+                for (int i = left.Count - 1; i >= 0; i--)
+                {
+                    var o = left[i]; if (!o.Overlaps(gap)) continue; left.RemoveAt(i); const float least = 4;
+                    if (alongX) { if (gap.xMin - o.xMin > least) left.Add(Rect.MinMaxRect(o.xMin, o.yMin, gap.xMin, o.yMax)); if (o.xMax - gap.xMax > least) left.Add(Rect.MinMaxRect(gap.xMax, o.yMin, o.xMax, o.yMax)); }
+                    else { if (gap.yMin - o.yMin > least) left.Add(Rect.MinMaxRect(o.xMin, o.yMin, o.xMax, gap.yMin)); if (o.yMax - gap.yMax > least) left.Add(Rect.MinMaxRect(o.xMin, gap.yMax, o.xMax, o.yMax)); }
+                }
+            }
+            foreach (var b in Basement.All) if (b.Far) Open(b.OnMap(Rect.MinMaxRect(b.RampX - b.Wall - 0.7f, b.RampA - 1, b.RampX + b.Wall + 0.7f, b.Roof + 1.5f)), Mathf.Abs(Mathf.DeltaAngle(b.Yaw, 0)) % 180 < 1);
+            // The home on Gamla Öya has its door on the yard: this is the way out to the lane.
+            Open(Rect.MinMaxRect(157.5f, -21108, 162.5f, -21097), true);
+            for (int i = 0; i < left.Count; i++) left[i] = new Rect(left[i].x - l.Origin.x, left[i].y - l.Origin.y, left[i].width, left[i].height);
+            return left;
+        }
 
         /// A building on its own, windows and doors all round (streets: the sides with a front, 1 S 2 N 4 W 8 E).
         public static void EuroAlone(Abroad.Land l, Rect r, float y, string look, int floors, int seed, int streets = 15, int paint = -1, int top = -1, string roof = null, float deep = 0.6f, bool shops = true)
@@ -240,7 +263,7 @@ namespace PocketPet
         {
             WoodClear(l);
             if (!euroLands.TryGetValue(l, out var list)) return;
-            foreach (var b in list) EuroDown(b);
+            foreach (var b in list) { SkylineDown(b); EuroDown(b); }
             euroLands.Remove(l); euroOpen = null;
             var gone = new List<(Abroad.Land, Vector2Int)>(); foreach (var k in euroLoose.Keys) if (k.Item1 == l) gone.Add(k); foreach (var k in gone) euroLoose.Remove(k);
             // Only this country's: another one may be up already.
@@ -282,7 +305,7 @@ namespace PocketPet
             if (euroRootOf != l || euroRoot == null)
             {
                 // Off the train in another country: the streets you left come down, these go under their own country.
-                foreach (var other in euroLands) foreach (var b in other.Value) if (b.Go != null || b.K != null || b.Ready) EuroDown(b);
+                foreach (var other in euroLands) foreach (var b in other.Value) { SkylineDown(b); if (b.Go != null || b.K != null || b.Ready) EuroDown(b); }
                 if (euroRoot != null) Object.Destroy(euroRoot.gameObject);
                 euroRoot = new GameObject("Streets of " + l.Name).transform; euroRoot.SetParent(l.Root, false); euroRootOf = l; Shader.SetGlobalVector("_CityShadeAt", Vector4.zero);
             }
@@ -334,6 +357,7 @@ namespace PocketPet
                 }
             }
             euroNight = night;
+            SkylineTick(list, eye, now);
             euroSight.Look(eye, now);
         }
 
@@ -358,7 +382,7 @@ namespace PocketPet
             {
                 foreach (var a in b.Far) a(b.Shades[4]);
                 foreach (var t in b.Trees) FarTree(t.Real ? b.Shades[4] : b.K, t.At - b.At, t);
-                foreach (var (at, kind, yaw) in b.Posts) LampPost(b.K, b.Glow, at, kind, yaw);
+                foreach (var (at, kind, yaw) in b.Posts) LampPost(b.K, b.Glows, at, kind, yaw);
                 return;
             }
             b.Go = new GameObject("Block"); b.Go.transform.SetParent(euroRoot, false); b.Go.transform.position = b.At;

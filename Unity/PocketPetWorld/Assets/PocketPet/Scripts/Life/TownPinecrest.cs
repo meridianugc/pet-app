@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -188,9 +189,44 @@ namespace PocketPet
         static bool Woods(float x, float z, float h, float slope) =>
             h < 88 + 22 * Mathf.PerlinNoise(x / 90f, z / 90f) && slope < 0.8f && Mathf.PerlinNoise(x / 70f + 5, z / 70f + 2) > 0.36f && z > -600;
 
+        static float Grain(float x, float z) => Mathf.PerlinNoise(x * 0.05f, z * 0.05f) * 0.05f + Mathf.PerlinNoise(x * 0.3f, z * 0.3f) * 0.03f;
+
+        /// Snow, woods floor or bare rock, by height and steepness.
+        static Color SnowColor(float x, float z, float h, float s, float n)
+        {
+            var snow = new Color(0.90f + n, 0.92f + n, 0.955f + n * 0.5f);
+            var shade = new Color(0.80f + n, 0.84f + n, 0.88f + n);
+            // Rock lies in tilted beds: bands that follow the height, bent a little, with snow on the ledges.
+            float bed = h * 0.21f + x * 0.012f + Mathf.PerlinNoise(x * 0.021f + 9, z * 0.021f) * 5, band = Mathf.PerlinNoise(bed, 3.3f) * 0.65f + Mathf.PerlinNoise(bed * 2.3f, x * 0.02f + z * 0.02f) * 0.35f, crack = Mathf.PerlinNoise(x * 0.16f + z * 0.05f, z * 0.16f - x * 0.05f);
+            var rock = Color.Lerp(new Color(0.27f, 0.27f, 0.295f), new Color(0.55f, 0.525f, 0.49f), Mathf.Clamp01((band - 0.22f) * 1.9f)) * (0.84f + 0.32f * crack);
+            float ledge = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.5f, 0.72f, Mathf.PerlinNoise(bed * 0.95f + 40, crack * 0.7f))) * Mathf.InverseLerp(2.4f, 1.1f, s);
+            rock = Color.Lerp(rock, snow, ledge * 0.72f);
+            var c = Woods(x, z, h, s) && !Mtn.Valley.Contains(new Vector2(x, z)) ? shade : snow;
+            c = Color.Lerp(c, rock, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.7f, 1.2f, s)));
+            // Wind-scoured rock bands up high.
+            if (h > 70) c = Color.Lerp(c, rock, 0.35f * Mathf.Clamp01((Mathf.PerlinNoise(x / 25f, z / 25f) - 0.55f) * 4) * Mathf.Clamp01(s * 2));
+            return c;
+        }
+
+        /// For the mountains past the edge of the map (Beyond): the same paint, turning to grass by green.
+        internal static bool PineLand(float x, float z, float h, float slope) => h > 4 && Woods(x, z, h, slope);
+        internal static Material SnowOver(Texture2D paint, Rect area)
+        {
+            var m = SnowGround(paint, area); if (m != null) return m;
+            m = new Material(Shapes.Mat(Color.white, 0.12f)) { mainTexture = paint }; m.mainTextureScale = new Vector2(2 / area.width, 2 / area.height); m.mainTextureOffset = new Vector2(-area.xMin / area.width, -area.yMin / area.height); return m;
+        }
+        internal static Color32 SnowPaint(float x, float z, float h, float s, float green, bool field = false)
+        {
+            float n = Grain(x, z); var c = SnowColor(x, z, h, s, n);
+            if (field) { c = Color.Lerp(c, new Color(0.40f + n, 0.49f + n, 0.25f), green); green = 0; }       // the pastures at the foot of the mountains
+            c = Color.Lerp(c, new Color(0.43f + n, 0.6f + n, 0.36f), Mathf.Max(green, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-560, -640, z))));
+            var l = c.linear * SnowDay; return snowReal ? (Color32)new Color(l.r / (2 * SnowR), l.g / (2 * SnowG), l.b / (2 * SnowB)) : (Color32)l;
+        }
+        static bool snowReal;
+
         Material MountainMat()
         {
-            const int W = 1536, H = 2228; bool real = Surf.Get("snow", (Color?)null, 1, true) != null;
+            const int W = 1536, H = 2228; bool real = snowReal = Surf.Get("snow", (Color?)null, 1, true) != null;
             var tex = new Texture2D(W, H, TextureFormat.RGB24, true, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
             var px = new Color32[W * H];
             var f = Mtn.Field;
@@ -202,18 +238,7 @@ namespace PocketPet
                 {
                     float x = f.xMin + (i + 0.5f) / W * f.width, z = f.yMin + (j + 0.5f) / H * f.height;
                     float h = Mtn.Grid(x, z), s = Mtn.Slope(x, z);
-                    float n = Mathf.PerlinNoise(x * 0.05f, z * 0.05f) * 0.05f + Mathf.PerlinNoise(x * 0.3f, z * 0.3f) * 0.03f;
-                    var snow = new Color(0.90f + n, 0.92f + n, 0.955f + n * 0.5f);
-                    var shade = new Color(0.80f + n, 0.84f + n, 0.88f + n);
-                    // Rock lies in tilted beds: bands that follow the height, bent a little, with snow on the ledges.
-                    float bed = h * 0.21f + x * 0.012f + Mathf.PerlinNoise(x * 0.021f + 9, z * 0.021f) * 5, band = Mathf.PerlinNoise(bed, 3.3f) * 0.65f + Mathf.PerlinNoise(bed * 2.3f, x * 0.02f + z * 0.02f) * 0.35f, crack = Mathf.PerlinNoise(x * 0.16f + z * 0.05f, z * 0.16f - x * 0.05f);
-                    var rock = Color.Lerp(new Color(0.27f, 0.27f, 0.295f), new Color(0.55f, 0.525f, 0.49f), Mathf.Clamp01((band - 0.22f) * 1.9f)) * (0.84f + 0.32f * crack);
-                    float ledge = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.5f, 0.72f, Mathf.PerlinNoise(bed * 0.95f + 40, crack * 0.7f))) * Mathf.InverseLerp(2.4f, 1.1f, s);
-                    rock = Color.Lerp(rock, snow, ledge * 0.72f);
-                    var c = Woods(x, z, h, s) && !Mtn.Valley.Contains(new Vector2(x, z)) ? shade : snow;
-                    c = Color.Lerp(c, rock, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.7f, 1.2f, s)));
-                    // Wind-scoured rock bands up high.
-                    if (h > 70) c = Color.Lerp(c, rock, 0.35f * Mathf.Clamp01((Mathf.PerlinNoise(x / 25f, z / 25f) - 0.55f) * 4) * Mathf.Clamp01(s * 2));
+                    float n = Grain(x, z); var c = SnowColor(x, z, h, s, n);
                     // The groomed runs: bright corduroy, and the packed sled trail.
                     if (x < -1440 && x > -1720 && z > 160 && z < 470 && Mtn.Groomed(x, z, 1.5f))
                         c = new Color(0.955f + n * 0.4f, 0.965f + n * 0.4f, 0.985f) * (0.975f + 0.025f * Mathf.Sin((x + z * 0.3f) * 3.1f));
@@ -273,15 +298,34 @@ namespace PocketPet
                             float dx = Mtn.Grid(x + 2, z) - Mtn.Grid(x - 2, z), dz = Mtn.Grid(x, z + 2) - Mtn.Grid(x, z - 2);
                             nr[i * nz + j] = new Vector3(-dx / 4, 1, -dz / 4).normalized;
                         }
-                    var tris = new List<int>((nx - 1) * (nz - 1) * 6);
+                    var tris = new List<int>((nx - 1) * (nz - 1) * 6); var cut = Basement.All.FindAll(b => b.Cut.Overlaps(Rect.MinMaxRect(cx, cz, x1, z1)));
+                    var ev = new List<Vector3>(); var eu = new List<Vector2>(); var en = new List<Vector3>(); var et = new List<Vector4>();
                     for (int i = 0; i + 1 < nx; i++)
                         for (int j = 0; j + 1 < nz; j++)
                         {
                             int a = i * nz + j, b = (i + 1) * nz + j, c = (i + 1) * nz + j + 1, d = i * nz + j + 1;
                             // A tunnel mouth opens here: leave a hole (the portal's face covers its edges).
                             if (roads && Mtn.PortalHole((v[a].x + v[c].x) / 2, (v[a].z + v[c].z) / 2)) continue;
+                            var cell = Rect.MinMaxRect(v[a].x, v[a].z, v[c].x, v[c].z);
+                            if (roads && cut.Exists(q => q.Cut.Overlaps(cell)))
+                            {
+                                // The open cut of a garage ramp: only what's left of this square round it.
+                                var left = new List<Rect> { cell }; foreach (var q in cut) left = Basement.Without(left, q.Cut);
+                                foreach (var bit in left)
+                                {
+                                    int at = v.Length + ev.Count;
+                                    foreach (var p in new[] { new Vector2(bit.xMin, bit.yMin), new Vector2(bit.xMin, bit.yMax), new Vector2(bit.xMax, bit.yMax), new Vector2(bit.xMax, bit.yMin) })
+                                    {
+                                        float s = Mathf.InverseLerp(cell.xMin, cell.xMax, p.x), t = Mathf.InverseLerp(cell.yMin, cell.yMax, p.y);
+                                        ev.Add(new Vector3(p.x, Mathf.Lerp(Mathf.Lerp(v[a].y, v[b].y, s), Mathf.Lerp(v[d].y, v[c].y, s), t), p.y)); eu.Add(new Vector2(Mathf.Lerp(uv[a].x, uv[c].x, s), Mathf.Lerp(uv[a].y, uv[c].y, t))); en.Add(nr[a]); et.Add(tan[a]);
+                                    }
+                                    tris.AddRange(new[] { at, at + 1, at + 2, at, at + 2, at + 3 });
+                                }
+                                continue;
+                            }
                             tris.Add(a); tris.Add(d); tris.Add(c); tris.Add(a); tris.Add(c); tris.Add(b);
                         }
+                    if (ev.Count > 0) { v = v.Concat(ev).ToArray(); uv = uv.Concat(eu).ToArray(); nr = nr.Concat(en).ToArray(); tan = tan.Concat(et).ToArray(); }
                     var mesh = new Mesh { indexFormat = IndexFormat.UInt32, vertices = v, uv = uv, normals = nr, tangents = tan, triangles = tris.ToArray() };
                     mesh.RecalculateBounds(); MeshPack.Early(mesh);
                     var go = new GameObject("Mountains");
@@ -677,7 +721,7 @@ namespace PocketPet
                         if (at.x < cx || at.x >= cx + Chunk || at.z < cz || at.z >= cz + Chunk) continue;
                         float tw = at.x * 1.7f + at.z, r = tall * 0.29f; trunk.Cone(at, 0.35f, 0, tall * 0.35f, 5, tw); PlantFir(At(at), at, tall, r, tw);
                     }
-                    for (int k = 0; k < 9; k++) if (patch[k] != null) { patch[k].Green = Emit(patch[k].G, k % 2 == 0 ? green : dark, "Pines", true, null, true)?.GetComponent<MeshFilter>().sharedMesh; patch[k].Snow = Emit(patch[k].S, PineSnow, "Snow on the pines", false, null, true)?.GetComponent<MeshFilter>().sharedMesh; }
+                    for (int k = 0; k < 9; k++) if (patch[k] != null) { patch[k].Green = Emit(patch[k].G, k % 2 == 0 ? green : dark, "Pines", true, null, true)?.GetComponent<MeshFilter>().sharedMesh; patch[k].Snow = Emit(patch[k].S, PineSnow, "Snow on the pines", false, null, true)?.GetComponent<MeshFilter>().sharedMesh; patch[k].G = patch[k].S = null; }
                     Emit(a, green, "Pines", inside);
                     Emit(b, dark, "Pines", inside);
                     Emit(snow, PineSnow, "Snow on the pines");

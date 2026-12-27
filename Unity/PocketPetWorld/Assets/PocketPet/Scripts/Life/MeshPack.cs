@@ -7,6 +7,8 @@ namespace PocketPet
 {
     /// Shapes built in code store the direction every point faces, and the direction its surface runs, in
     /// full 32-bit numbers. 16 bits are exact to a few thousandths of a degree and take a quarter off the shape.
+    /// The town's own building pieces (Kit) are flat walls and straight edges: a byte for each part of a direction
+    /// is exact for those, and takes another quarter off.
     /// Point numbers go from 32 to 16 bits where a shape has few enough points.
     public static class MeshPack
     {
@@ -40,7 +42,7 @@ namespace PocketPet
         public static void Pack(Mesh m)
         {
             if (m == null || !m.isReadable || m.vertexCount == 0 || m.vertexBufferCount != 1 || m.blendShapeCount > 0) return;
-            var box = m.bounds;
+            var box = m.bounds; bool tight = ShapeShelf.Taking && m.name == Kit.KitMesh;
             var had = m.GetVertexAttributes(); var want = new List<VertexAttributeDescriptor>(had.Length);
             int normal = -1, tangent = -1, stride = m.GetVertexBufferStride(0) / 4, count = m.vertexCount;
             foreach (var a in had)
@@ -50,7 +52,7 @@ namespace PocketPet
                 if (pack && a.attribute == VertexAttribute.Normal && a.dimension == 3) normal = m.GetVertexAttributeOffset(a.attribute) / 4;
                 else if (pack && a.attribute == VertexAttribute.Tangent && a.dimension == 4) tangent = m.GetVertexAttributeOffset(a.attribute) / 4;
                 else { want.Add(a); continue; }
-                want.Add(new VertexAttributeDescriptor(a.attribute, VertexAttributeFormat.SNorm16, 4));
+                want.Add(new VertexAttributeDescriptor(a.attribute, tight ? VertexAttributeFormat.SNorm8 : VertexAttributeFormat.SNorm16, 4));
             }
             if (m.GetVertexBufferStride(0) % 4 != 0) return;
             bool wide = m.indexFormat == IndexFormat.UInt32, narrow = wide && count <= 65000;
@@ -58,7 +60,7 @@ namespace PocketPet
             for (int i = 0; i < subs.Length; i++) { subs[i] = m.GetSubMesh(i); if (subs[i].baseVertex != 0) return; }
             if (normal < 0 && tangent < 0 && !narrow) return;
 
-            int slim = stride - (normal >= 0 ? 1 : 0) - (tangent >= 0 ? 2 : 0);
+            int slim = stride - (normal >= 0 ? tight ? 2 : 1 : 0) - (tangent >= 0 ? tight ? 3 : 2 : 0);
             var to = new NativeArray<uint>(slim * count, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
             NativeArray<ushort> small = default; NativeArray<uint> big = default;
             using (var data = Mesh.AcquireReadOnlyMeshData(m))
@@ -68,7 +70,9 @@ namespace PocketPet
                 for (int i = 0, at = 0; i < count; i++, at += stride)
                     for (int k = 0; k < stride;)
                     {
-                        if (k == normal) { to[w++] = Two(from[at + k], from[at + k + 1]); to[w++] = Two(from[at + k + 2], 0); k += 3; }
+                        if (tight && k == normal) { to[w++] = Four(from[at + k], from[at + k + 1], from[at + k + 2], 0); k += 3; }
+                        else if (tight && k == tangent) { to[w++] = Four(from[at + k], from[at + k + 1], from[at + k + 2], from[at + k + 3]); k += 4; }
+                        else if (k == normal) { to[w++] = Two(from[at + k], from[at + k + 1]); to[w++] = Two(from[at + k + 2], 0); k += 3; }
                         else if (k == tangent) { to[w++] = Two(from[at + k], from[at + k + 1]); to[w++] = Two(from[at + k + 2], from[at + k + 3]); k += 4; }
                         else to[w++] = bits[at + k++];
                     }
@@ -93,6 +97,8 @@ namespace PocketPet
             m.bounds = box;
         }
 
+        static uint Four(float a, float b, float c, float d) => Byte(a) | Byte(b) << 8 | Byte(c) << 16 | Byte(d) << 24;
+        static uint Byte(float f) => (byte)(sbyte)(f >= 1 ? 127 : f <= -1 ? -127 : f == f ? (int)(f * 127 + (f < 0 ? -0.5f : 0.5f)) : 0);
         static uint Two(float a, float b) => Short(a) | Short(b) << 16;
         static uint Short(float f) => (ushort)(short)(f >= 1 ? 32767 : f <= -1 ? -32767 : f == f ? (int)(f * 32767 + (f < 0 ? -0.5f : 0.5f)) : 0);
     }

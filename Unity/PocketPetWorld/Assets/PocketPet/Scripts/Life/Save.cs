@@ -38,6 +38,18 @@ namespace PocketPet
         public string trip = "", lastPlace = "";   // where "Take me there" is taking you, and the last place you bought (LifePlaces.cs)
         public int ticketClass = -1, ticketGate = -1, ticketFlight, flights, airParkDay = -1, rentDay = -1, summitDay = -9;
         public long ticketDep = -1;
+        // Under the airport: the ways down you've found (1 the stone, 2 the bag belt, 4 the elevator, 8 the statue), the levels
+        // you've stood on (bit n), the key and the power, what's been opened or swapped today, and what you wore before the vest.
+        public int underWays, underLevels, underBags, underBagDay = -1, underSwaps, underSwapDay = -1, underRuns, underRunDay = -1, underTop = -1, underTalks;
+        // Levels 3 and 4: photos (bit n), pages and offices found, calls heard, what you voted, what the weather lever says until midnight.
+        public int underPhotos, underStory, underOffices, underCalls, underTapes, underRed, underVote, underVoteDay = -1, underSkyDay = -1, underLostDay = -1, underBottom = -1;
+        public float underSky = -1; public bool underIronKey; public int[] underSafeDay = { -99, -99 };
+        public bool underKey, underPower;
+        // The Buried Block: which of the five are yours and which mistakes you've spotted (bit n), and what's been done today.
+        public int blockOwned, blockWrong, blockWashDay = -1, blockWashed, blockVaultDay = -99, blockPermitDay = -1, blockSoldDay = -1, blockSold, blockPapersDay = -1, blockTalks, blockStallDay = -1, blockStallToday;
+        public bool blockStallOff, ironDoorOpen;
+        // The Ark: the train pass, the door, your suite and what's in it, and which ends of the Deep Line you've been to (bit n).
+        public bool deepPass, arkGate, arkSuite; public string arkStyle = "penthouse"; public List<string> arkItems = new List<string>(); public int arkView, deepStops, arkTalks, arkSingDay = -1, arkLocks;
         public bool checkedIn, cleared;
         public List<string> stamps = new List<string>();
         public int[] italyHomes = new int[6];       // 0 for sale, 1 yours, 2 rented to vacationers
@@ -48,6 +60,7 @@ namespace PocketPet
         public string name = "Alex";
         public string body = "Casual2_Female";
         public int skin = 1, hair = 1, top = 0, bottom = 3;
+        public int[] ink = new int[3];                     // tattoos: forearm, hand, neck (0 none, else the design on the flash sheet)
         public int under = 0, socks = 0, shoes = 0;   // the shirt under your top, socks and shoes
         public string dream = "mogul";
         public int money = 600;
@@ -203,7 +216,7 @@ namespace PocketPet
         public int bowlUps, bowlUpEarned, cinemaFilm = -1, cinemaSince, cinemaWatched, truckEarned;
         public List<string> trucks = new List<string>();
         public int casinoWashDay = -1, casinoWashed, casinoWon, casinoLost, casinoHands, whaleDay = -1;
-        public int fieldTier, fieldFlights, fieldEarned, fieldJumps, fieldRuns, fieldLeaseDay = -1;
+        public int fieldTier, fieldFlights, fieldEarned, fieldJumps, fieldRuns, fieldLeaseDay = -1, planeBackDay, kestrelBackDay, stripsSeen, bridgeDay = -1, bridgeCount; public List<int> bridges = new List<int>(); public float planeFuel = 1;   // planeBackDay: wrecked, and back from the shop on this day
         public int motelTier, motelNight = -1, repairJobs, repairEarned, chopCar = -1, chopPay, chopParts, boosts, chopEarned;   // "spot,menu,wrap" per food truck you own
         public int cottage, cottageUp;            // Cedar Cottage is yours; upgrades bits: 1 lights, 2 swing, 4 greenhouse
         public int[] crop = { -1, -1, -1, -1 }, cropDays = new int[4], cropWater = { -1, -1, -1, -1 };   // garden beds
@@ -217,6 +230,12 @@ namespace PocketPet
         // Guns and gear from Maple Outfitters (or Vic), health, armor and the wanted level.
         public List<int> guns = new List<int>();
         public int gun = -1;                         // the gun in your hand, -1 = none
+        public List<int> knives = new List<int>();   // the ones you own (Knives.All)
+        public int[] throwables = new int[3];       // grenades, Molotovs, flashbangs you carry
+        public int knife = -1;                       // the one on your belt, -1 = none
+        public List<int> silenced = new List<int>(); // guns with a silencer on the barrel
+        public float bloodOn;                        // 0..1, how much of somebody else's blood is on your clothes
+        public int trunkBodies;
         public int[] ammo = new int[4];              // rounds by kind: pistol, SMG, shells, rifle
         public int armorKind, medkits, wanted, rangeBest, knockouts, clinicVisits, arrests, shootouts;
         public float armor, hp = 100;
@@ -241,6 +260,8 @@ namespace PocketPet
         public int ironwoodGuards, ironwoodEarned, ironwoodDay = -1, ironwoodRep;
         public List<string> ironwoodJobs = new List<string>();
         // The secret room behind the bookcase.
+        public bool armory;          // this save has been looked at for guns an arrest took (Restock below)
+        public bool gunsBack;        // got a pistol back after the police kept every gun (LifeCombat.cs)
         public bool gunRoom;
         // Every home (LifeHomes): what's built at each, which one you're underneath, the car warehouse
         // (bits: 1 the hall, 2 the platforms, 4 the double stacks), its light color, and the tunnel line.
@@ -338,6 +359,7 @@ namespace PocketPet
                         if (s.shareCities == null || s.shareValues == null || s.shareCities.Count != s.shareValues.Count) { s.shareCities = new List<string>(); s.shareValues = new List<int>(); }
                         s.favorKind = -1;
                         if (s.quality == null || s.quality.Length < 9) { var q = new float[9]; if (s.quality != null) Array.Copy(s.quality, q, s.quality.Length); s.quality = q; }
+                        if (s.ink == null || s.ink.Length < 3) s.ink = new int[3];
                         if (s.realty == null) s.realty = new RealtySave();
                         if (s.realty.leases == null) s.realty.leases = new List<OfficeLease>();
                         if (s.realty.units == null) s.realty.units = new List<AptUnit>();
@@ -349,13 +371,43 @@ namespace PocketPet
                         if (s.beachHomes == null || s.beachHomes.Length < 6) { var bh = new int[6]; if (s.beachHomes != null) Array.Copy(s.beachHomes, bh, s.beachHomes.Length); s.beachHomes = bh; }
                         if (s.empire == null) s.empire = new EmpireSave();
                         s.empire.Fix();
+                        s.Restock();
                         return s;
                     }
                 }
             }
             catch (Exception e) { Debug.LogWarning("[PocketLife] Could not read save: " + e.Message); }
-            return new LifeSave();
+            return new LifeSave { armory = true };   // a new life starts without guns
         }
+
+        static readonly string[] Stock =
+        {
+            "glock17", "m1911", "deagle", "makarov", "python357", "model29", "mp5", "uzi", "p90", "mac10", "spas12", "benelli_m4", "doublebarrel",
+            "m4a1", "ak47", "scarh", "awm", "barrett", "m249", "pkm",
+        };
+
+        /// Until TestFlight 392 an arrest took every street gun you owned. A save from before that was fixed gets a full
+        /// set back, once: guns of every kind, rounds, knives, things to throw, a vest and med kits. True if it did.
+        public bool Restock()
+        {
+            if (armory) return false;
+            armory = true;
+            if (arrests == 0 && !gunsBack) return false;
+            foreach (var key in Stock) { int g = Array.FindIndex(Arms.Guns, x => x.Key == key); if (g >= 0 && !guns.Contains(g)) guns.Add(g); }
+            gun = Array.FindIndex(Arms.Guns, x => x.Key == "m4a1");
+            var full = new[] { 600, 1200, 240, 1500 };
+            for (int i = 0; i < full.Length; i++) ammo[i] = Mathf.Max(ammo[i], full[i]);
+            for (int i = 0; i < Knives.All.Length; i++) if (!knives.Contains(i)) knives.Add(i);
+            if (knife < 0) knife = 1;
+            if (throwables == null || throwables.Length < 3) throwables = new int[3];
+            for (int i = 0; i < throwables.Length; i++) throwables[i] = Mathf.Max(throwables[i], 6);
+            armorKind = 2; armor = Arms.Armor[2].max; medkits = Mathf.Max(medkits, 9);
+            scope = 3; scopesOwned |= 2 | 4 | 8;
+            gunsBack = armoryNews = true;
+            return true;
+        }
+
+        [NonSerialized] public bool armoryNews;   // tell them once they're out on foot
 
         public void Write()
         {

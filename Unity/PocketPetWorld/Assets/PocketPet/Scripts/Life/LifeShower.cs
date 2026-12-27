@@ -51,7 +51,7 @@ namespace PocketPet
 
             steam = MakeSteam(Home.transform, new Vector3(b.center.x, b.max.y - 0.1f, b.center.z));
             You.Started += j => { if (j.Thing == homeShower) { showerJob = j; introT = 0; outroT = -1; } };
-            You.Finished += j => { if (j == showerJob) { showerJob = null; introT = -1; outroT = 0; } };
+            You.Finished += j => { if (j.Act.Name.Contains("hower") || j.Act.Name.Contains("wim")) WashOff(); if (j == showerJob) { showerJob = null; introT = -1; outroT = 0; } };
         }
 
         static Vector3 Abs(Vector3 v) => new Vector3(Mathf.Abs(v.x), Mathf.Abs(v.y), Mathf.Abs(v.z));

@@ -188,7 +188,7 @@ namespace PocketPet
         {
             fleetSlot.Clear(); fleetSpot.Clear();
             var taken = new HashSet<int>(); int bay = 0;
-            bool Away(OwnedCar o) { var g = ParkingGarage.ById(o.garage); return g != null && g.Valid(o.bay); }
+            bool Away(OwnedCar o) { var g = CarBays.ById(o.garage); return g != null && g.Valid(o.bay); }
             for (int i = 0; i < Save.fleet.Count; i++)
             {
                 var o = Save.fleet[i];
