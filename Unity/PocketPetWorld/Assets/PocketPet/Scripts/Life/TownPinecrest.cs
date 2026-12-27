@@ -152,7 +152,7 @@ namespace PocketPet
             if (mb.V.Count == 0) return null;
             var mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32 };
             if (live) MeshPack.Live.Add(mesh);
-            if (live) MeshPack.Plain(mesh, mb.V, mb.N, mb.T);
+            if (live) MeshPack.Plain(mesh, mb.V, mb.N, mb.U, mb.T);
             else { mesh.SetVertices(mb.V); mesh.SetUVs(0, mb.U); mesh.SetNormals(mb.N); mesh.SetTriangles(mb.T, 0); }
             mesh.RecalculateBounds(); MeshPack.Early(mesh);
             var go = new GameObject(name);
