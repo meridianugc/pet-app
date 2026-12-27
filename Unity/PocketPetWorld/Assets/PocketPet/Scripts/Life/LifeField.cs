@@ -348,7 +348,8 @@ namespace PocketPet
                 foreach (var r in wreck.GetComponentsInChildren<Renderer>()) if (r.name == "Prop") r.transform.localRotation = Quaternion.Euler(0, 0, 63);
                 FieldSolid(new Rect(1655, 711, 10, 10));
             }
-            // Tie-down rings and a little picnic table where the pilots wait.
+            FieldStripBits(k, root, old);
+            // Tie-down rings on the grass.
             if (!old) for (int i = 0; i < 4; i++) k.Ring(FM("#E8B931"), V3(1690, 0.02f, 690 + i * 12), 1.6f, 0.03f, 16);
         }
 
@@ -377,6 +378,7 @@ namespace PocketPet
             FieldTwin(root, V3(1622, 0, 748), 180, false);
             FieldSolid(new Rect(1613, 740, 18, 16));
             Top(1613, 740, 1631, 756, 0, 5);
+            FieldRegionalBits(root);
             // Three hangars down the west side, your Skylark out front of the first.
             for (int i = 0; i < 3; i++) FieldHangar(k, root, 1590, 806 + i * 33, 1638, 836 + i * 33, false, "HANGAR " + (i + 1), "#1F4E8C");
             k.Ground(Look.Concrete(0.35f), Rect.MinMaxRect(1638, 804, 1693, 905), 0.013f);

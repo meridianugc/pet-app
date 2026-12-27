@@ -33,6 +33,52 @@ namespace PocketPet
             FieldSolid(new Rect(at.x - 0.35f, at.z - 0.35f, 0.7f, 0.7f)); Top(at.x - 0.3f, at.z - 0.3f, at.x + 0.3f, at.z + 0.3f, 0, 16);
         }
 
+        /// The small things round the grass strip: where the pilots wait, the fuel pump, planters at the door; or, before you own it, what got left behind.
+        void FieldStripBits(Kit k, Transform root, bool old)
+        {
+            var g = new Kit { Chart = true }; var wood = FM(old ? "#7C6A52" : "#A9794A", 0.2f); var dark = FM("#2A2F35", 0.4f); var steel = FM("#A3ABB3", 0.6f); var rust = FM("#7A4A32", 0.2f); float z0 = Town.FieldDoor.z;
+            // Drums on a pallet by the hangar, some tires; rusty and tipped over on the old field.
+            for (int i = 0; i < 5; i++) g.Box(wood, V3(1637.2f, 0.12f, 693.4f + i * 0.3f), V3(1.3f, 0.04f, 0.2f)); foreach (float x in new[] { -0.55f, 0, 0.55f }) g.Box(wood, V3(1637.2f + x, 0.05f, 694), V3(0.1f, 0.1f, 1.4f));
+            for (int i = 0; i < 4; i++) { var at = V3(1636.9f + i % 2 * 0.62f, 0.14f, 693.7f + i / 2 * 0.62f); var m = old ? rust : FM(i % 2 == 0 ? "#2D5F8A" : "#E3B01F", 0.4f); g.Cyl(m, at, 0.29f, 0.86f, 14); foreach (float y in new[] { 0.28f, 0.56f }) g.Cyl(dark, at + V3(0, y, 0), 0.3f, 0.03f, 14, false); }
+            SolidBox(1636.5f, 693.3f, 1637.9f, 694.7f);
+            for (int i = 0; i < 3; i++) { var at = V3(1639.6f, i * 0.22f, 694.4f); g.Ring(FM("#1C1D1F", 0.2f), at + V3(0, 0.11f, 0), 0.34f, 0.12f, 16); } SolidBox(1639.1f, 693.9f, 1640.1f, 694.9f);
+            if (old)
+            {
+                g.Tube(rust, V3(1643, 0.29f, 691.4f), V3(1643.8f, 0.29f, 691.0f), 0.29f, 14); for (int i = 0; i < 4; i++) g.Box(wood, V3(1645.6f, 0.05f + i * 0.09f, 693.6f), V3(2.6f - i * 0.3f, 0.07f, 0.22f), i * 9 - 12);
+                SolidBox(1642.9f, 690.7f, 1643.9f, 691.7f); g.Build(root, "Left behind", true, true); return;
+            }
+            // The pump beside the tank: a cabinet with dials, a nozzle and its hose.
+            var red = FM("#C4291F", 0.5f); var white = FM("#F4F5F7", 0.5f); var pump = V3(1672.2f, 0, 690); g.Box(FM("#8E9296", 0.2f), pump + V3(0, 0.08f, 0), V3(1.4f, 0.16f, 1.1f)); g.Box(red, pump + V3(0, 0.85f, 0), V3(0.8f, 1.4f, 0.55f)); g.Box(white, pump + V3(0, 1.62f, 0), V3(0.86f, 0.22f, 0.6f)); g.Box(dark, pump + V3(0, 1.22f, 0.28f), V3(0.6f, 0.36f, 0.03f)); g.Box(FG("#FFE9B8"), pump + V3(0, 1.26f, 0.3f), V3(0.46f, 0.14f, 0.01f));
+            g.Tube(dark, pump + V3(0.4f, 0.7f, 0), pump + V3(0.66f, 0.2f, 0.2f), 0.025f, 6); g.Tube(dark, pump + V3(0.66f, 0.2f, 0.2f), pump + V3(0.62f, 0.95f, 0.05f), 0.025f, 6); g.Tube(steel, pump + V3(0.62f, 0.95f, 0.05f), pump + V3(0.46f, 1.14f, 0), 0.03f, 6); g.Tube(steel, V3(1669.6f, 0.3f, 690), V3(1671.8f, 0.3f, 690), 0.05f, 8); SolidBox(1671.5f, 689.4f, 1672.9f, 690.6f);
+            g.Cyl(red, pump + V3(-1.1f, 0, 0.9f), 0.09f, 0.55f, 10); g.Cyl(dark, pump + V3(-1.1f, 0.55f, 0.9f), 0.04f, 0.09f, 8);
+            // A picnic table under a striped umbrella, a bench against the office, a barrel grill.
+            var t = V3(1648.5f, 0, 687); for (int i = 0; i < 4; i++) g.Box(wood, t + V3(0, 0.76f, -0.33f + i * 0.22f), V3(1.9f, 0.05f, 0.2f)); foreach (int e in new[] { -1, 1 }) { for (int i = 0; i < 2; i++) g.Box(wood, t + V3(0, 0.45f, e * (0.68f + i * 0.17f)), V3(1.9f, 0.05f, 0.15f)); foreach (int f in new[] { -1, 1 }) { g.Tube(wood, t + V3(f * 0.68f, 0.02f, e * 0.68f), t + V3(f * 0.68f, 0.72f, e * 0.2f), 0.045f, 6); g.Box(wood, t + V3(f * 0.68f, 0.41f, e * 0.5f), V3(0.07f, 0.08f, 0.72f)); } }
+            g.Cyl(steel, t, 0.03f, 2.45f, 8); for (int i = 0; i < 12; i++) { float a = i * Mathf.PI / 6, b = (i + 1) * Mathf.PI / 6; Vector3 c = t + V3(0, 2.55f, 0), p = t + V3(Mathf.Cos(a) * 1.5f, 2.08f, Mathf.Sin(a) * 1.5f), q = t + V3(Mathf.Cos(b) * 1.5f, 2.08f, Mathf.Sin(b) * 1.5f); var m = i % 2 == 0 ? FM("#2D6CDF", 0.1f) : white; g.Tri(m, c, q, p, Vector2.zero, Vector2.up, Vector2.one); g.Tri(m, c, p, q, Vector2.zero, Vector2.up, Vector2.one); }
+            foreach (var (dx, hex) in new[] { (-0.5f, "#FFFFFF"), (0.45f, "#C4291F") }) g.Cyl(FM(hex, 0.6f), t + V3(dx, 0.785f, 0.1f), 0.045f, 0.1f, 10); g.Box(FM("#E8D9A8", 0.2f), t + V3(-0.1f, 0.79f, -0.18f), V3(0.5f, 0.008f, 0.34f), 12);
+            SolidBox(t.x - 0.98f, t.z - 0.95f, t.x + 0.98f, t.z + 0.95f);
+            var bench = V3(1632, 0, z0 + 8.45f); for (int i = 0; i < 3; i++) g.Box(wood, bench + V3(0, 0.45f, -0.16f + i * 0.15f), V3(2.4f, 0.05f, 0.12f)); foreach (float x in new[] { -1f, 1f }) { g.Box(dark, bench + V3(x, 0.22f, 0), V3(0.07f, 0.44f, 0.42f)); } SolidBox(bench.x - 1.2f, bench.z - 0.24f, bench.x + 1.2f, bench.z + 0.24f);
+            var grill = V3(1652.2f, 0, 686.4f); g.Tube(dark, grill + V3(-0.45f, 0.86f, 0), grill + V3(0.45f, 0.86f, 0), 0.3f, 16); g.Box(steel, grill + V3(0, 1.0f, 0.3f), V3(0.4f, 0.03f, 0.05f)); foreach (float x in new[] { -0.35f, 0.35f }) foreach (float z in new[] { -0.2f, 0.2f }) g.Tube(dark, grill + V3(x, 0, z), grill + V3(x, 0.66f, z * 0.6f), 0.025f, 6); g.Cyl(dark, grill + V3(0.3f, 1.12f, 0), 0.05f, 0.4f, 8); SolidBox(grill.x - 0.5f, grill.z - 0.35f, grill.x + 0.5f, grill.z + 0.35f);
+            // Flower boxes either side of the front door.
+            string[] flowers = { "#D8433B", "#F2C230", "#F4F5F7", "#C65AA0" }; foreach (int e in new[] { -1, 1 })
+            {
+                var b = V3(1640 + e * 2.1f, 0, z0 - 0.55f); g.Box(wood, b + V3(0, 0.25f, 0), V3(1.5f, 0.5f, 0.5f)); g.Box(FM("#3B2A1E"), b + V3(0, 0.505f, 0), V3(1.4f, 0.02f, 0.4f)); for (int i = 0; i < 11; i++) { var f = b + V3(-0.64f + i * 0.128f, 0.5f, (i * 7 % 5 - 2) * 0.07f); float h = 0.16f + i * 5 % 4 * 0.05f; g.Tube(FM("#3F7A3A"), f, f + V3(0.02f, h, 0), 0.02f, 5); g.Cyl(FM(flowers[(i + (e > 0 ? 2 : 0)) % 4], 0.2f), f + V3(0.02f, h, 0), 0.055f, 0.05f, 8); } SolidBox(b.x - 0.75f, b.z - 0.25f, b.x + 0.75f, b.z + 0.25f);
+            }
+            g.Build(root, "Pilots' corner", true, true);
+            Post(V3(1666.6f, 0, 711.2f), 330, PocketPet.Gesture.Kind.Wipe); Post(V3(1635.4f, 0, 712), 90, PocketPet.Gesture.Kind.Sip);
+        }
+
+        /// What stands on the regional field's ramp: gear round the turboprop, floodlights, people at work.
+        void FieldRegionalBits(Transform root)
+        {
+            const string blue = "#2D6CDF"; var y = FieldYard(root); var g = new Kit { Chart = true };
+            RampGear.Fuel(g, V3(1635.2f, 0, 753), 0, blue); y.Solid(1633.9f, 747.7f, 1636.5f, 758.1f); RampGear.BagTrain(g, V3(1608.6f, 0, 752), 0, 1, 5); y.Solid(1607.8f, 746.6f, 1609.4f, 753.5f);
+            RampGear.Power(g, V3(1617, 0, 735.6f), 90, V3(1621.4f, 0.9f, 741.4f)); y.Solid(1615.6f, 734.8f, 1619.6f, 736.4f); foreach (var c in new[] { V3(1611.6f, 0, 739), V3(1632.4f, 0, 739), V3(1622, 0, 737.2f), V3(1622, 0, 758.4f) }) RampGear.Cone(g, c);
+            RampGear.FollowMe(g, V3(1641.6f, 0, 797), 90, root); y.Solid(1638.8f, 796, 1644.4f, 798); RampGear.Stairs(g, V3(1602.6f, 0, 778), 90, 1.4f, blue); y.Solid(1599.9f, 777, 1606, 779); RampGear.WorkStand(g, V3(1643, 0, 884), 0, 2.2f); y.Solid(1641.8f, 881.2f, 1644.2f, 884.9f);
+            g.Build(root, "Regional ramp gear", true, true);
+            y.Mast(V3(1599.4f, 0, 768), 90); y.Mast(V3(1599.4f, 0, 728), 90); y.Mast(V3(1640.4f, 0, 837.5f), 90); y.Mast(V3(1640.4f, 0, 870.5f), 90);
+            Post(V3(1633.2f, 0, 751), 90, PocketPet.Gesture.Kind.Repair); Post(V3(1618.4f, 0, 738.6f), 0, PocketPet.Gesture.Kind.Clipboard); Post(V3(1666, 0, 770), 180, null); Post(V3(1610.4f, 0, 748), 270, PocketPet.Gesture.Kind.Lift); Walk(V3(1645.4f, 0, 810), V3(1645.4f, 0, 878), 1);
+        }
+
         void FieldInternational(Kit k, Transform root)
         {
             const string navy = "#12315E", blue = "#2D6CDF"; var y = FieldYard(root); float door = Town.FieldDoor.z;
@@ -127,7 +173,7 @@ namespace PocketPet
 
         void FieldLifeTick()
         {
-            if (fieldDishes.Count == 0 || fieldRoot == null || Abroad.Here != null) return;
+            if (fieldDishes.Count + fieldCrew.Count == 0 || fieldRoot == null || Abroad.Here != null) return;
             var eye = Rig.Cam.transform.position; float dt = Mathf.Min(Time.deltaTime, 0.1f); bool near = eye.x > 1200 && eye.x < 2200 && eye.z > 250 && eye.z < 2600 && eye.y < 400;
             if (near) foreach (var d in fieldDishes) if (d != null) d.Rotate(0, 72 * dt, 0, Space.Self);
             // You, your car, a taxiing jet, or another vehicle in front: they stop and wait.
