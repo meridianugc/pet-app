@@ -114,7 +114,7 @@ namespace PocketPet
             t.Add(new Act
             {
                 Name = "Spray your tag · claim it · $" + ClaimPrice, Minutes = 10, Anim = "pickup", Loop = true, Line = "This corner's ours now.", Sound = "impactTin_medium_001",
-                Blocked = s => s.turf[k] > 0 ? "Already yours" : !s.dealOn ? "You're not in that game" : s.runners == 0 ? "Hire a runner first (Hustles > Crew)" : s.money + s.dirty < ClaimPrice ? "Not enough cash" : null,
+                Blocked = s => s.turf[k] > 0 ? "Already yours" : !s.dealOn ? "You're not in that game" : s.runners == 0 ? "Hire a runner first (Crew on your phone)" : s.money + s.dirty < ClaimPrice ? "Not enough cash" : null,
                 OnDone = l => l.ClaimBlock(k)
             });
             t.Add(new Act { Name = "Check on the corner", Minutes = 10, Main = Need.Social, Gain = 30, Line = "Everything good out here?", Blocked = s => s.turf[k] > 0 ? null : "Not your turf" });
@@ -254,7 +254,7 @@ namespace PocketPet
             if (report.Count == 0) return;
             lastCrewReport = string.Join("\n", report);
             // Into your Messages too, so you never miss it.
-            Notify("crew" + Save.day, "Crew report", string.Join(" ", report), "Crew", () => { hustlePage = 2; OpenHustles(); }, 6);
+            Notify("crew" + Save.day, "Crew report", string.Join(" ", report), "Crew", OpenCrewApp, 6);
         }
 
         // ---------- Phone cards ----------
@@ -275,11 +275,7 @@ namespace PocketPet
                     bool ok = Save.money + Save.dirty >= RunnerPrice;
                     buttons.Add(("Hire " + RunnerName(Save.runners) + " · $" + RunnerPrice, ok, () =>
                     {
-                        PayMixed(RunnerPrice);
-                        Save.runners++;
-                        Hud.CloseModal(); OpenHustles();
-                        Toast(RunnerName(Save.runners - 1) + " is on your crew. Keep them stocked.");
-                        foreach (var f in flags) if (f != null) f.SetActive(true);
+                        HireRunner();
                     }));
                 }
             }
@@ -366,7 +362,7 @@ namespace PocketPet
                 {
                     Save.runners--;
                     Save.runLost++;
-                    Notify("runpick" + Save.day + Save.runners, "Crew", RunnerName(Save.runners) + " got picked up by Maple Police. They're out of the crew. Hire someone new in Hustles > Crew.", "Crew", () => { hustlePage = 2; OpenHustles(); }, 6);
+                    Notify("runpick" + Save.day + Save.runners, "Crew", RunnerName(Save.runners) + " got picked up by Maple Police. They're out of the crew. Hire someone new in Crew on your phone.", "Crew", OpenCrewApp, 6);
                 }
             }
         }
@@ -379,7 +375,7 @@ namespace PocketPet
                 + (Save.dlrBags > 0 || Save.dlrLost > 0 ? " Your dealers bought " + Save.dlrBags + " bags wholesale for +$" + Save.dlrCash.ToString("N0") + "." + (Save.dlrLost > 0 ? " " + Save.dlrLost + " got raided." : "") : "")
                 + " Stash left: " + Stock() + ".";
             lastCrewReport = text;
-            Notify("runrep" + Save.runNight, "Crew report", text, "Crew", () => { hustlePage = 2; OpenHustles(); }, 6);
+            Notify("runrep" + Save.runNight, "Crew report", text, "Crew", OpenCrewApp, 6);
         }
 
         string RunnerList() { var l = new List<string>(); for (int i = 0; i < Save.runners; i++) l.Add(RunnerName(i)); return string.Join(", ", l); }
@@ -434,7 +430,7 @@ namespace PocketPet
                     Save.runnerPacks = p;
                     Hud.CloseModal();
                     Toast("Runners will carry " + p + (p == 1 ? " bag" : " bags") + " each a day. " + (risk >= 25 ? "That's risky with the heat this high." : risk <= 8 ? "Nice and quiet." : "Fair risk."), risk >= 25);
-                    hustlePage = 2; OpenHustles();
+                    OpenCrewApp();
                 }));
             }
             Tiles("How many bags does each runner sell a day?  ·  heat " + Mathf.RoundToInt(Save.heat), items, 3);

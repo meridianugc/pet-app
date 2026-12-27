@@ -70,7 +70,7 @@ namespace PocketPet
             int h = (int)(Save.minute / 60) % 24, m = (int)Save.minute % 60;
             inbox.Insert(0, new Msg { Key = key, From = from, Text = text, Action = action, OnAction = onAction, Live = live, OnDecline = decline, Time = $"{(h % 12 == 0 ? 12 : h % 12)}:{m:00} {(h < 12 ? "AM" : "PM")}" });
             if (inbox.Count > 40) inbox.RemoveAt(inbox.Count - 1);
-            Hud.SetPhoneBadge(Unread);
+            PhoneBadge();
         }
 
         /// Adds a second choice (like "Come over") to the newest text with this key.
@@ -85,7 +85,7 @@ namespace PocketPet
             var card = Hud.OpenModal("Messages", new Vector2(560, 790), out var body);
             card.GetComponent<Image>().color = PhoneBg;
             foreach (var msg in inbox) msg.Read = true;
-            Hud.SetPhoneBadge(0);
+            PhoneBadge();
             if (inbox.Count == 0)
             {
                 var none = Ui.Label("None", body, "No texts yet.", 22, Hud.Muted, false, TextAnchor.UpperLeft);
@@ -216,7 +216,7 @@ namespace PocketPet
             Hud.CloseModal();
             HideNotice(null);
             inbox.RemoveAll(x => x.Key == "shot");
-            Hud.SetPhoneBadge(Unread);
+            PhoneBadge();
             var cam = Rig.Cam;
             OpenThingMenu(phone, cam.WorldToScreenPoint(You.Head));
             yield return snap("159-tap-yourself", 1.0f);
