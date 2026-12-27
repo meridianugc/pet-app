@@ -91,3 +91,14 @@ save("ride_metro", loop(even(load("subwayTrain_B-line.wav", 12, 26, "lowpass=f=1
 hit = load("metal_slam_01.ogg", extra="asetrate=20000,aresample=44100,lowpass=f=1400,bass=g=8"); roll = even(load("loudmotor3.wav", 1.0, 5.8, "lowpass=f=500")); grit = even(load("Assorted_gravel_rock_and_stones.ogg", 24.6, 26.8, "aresample=44100,asetrate=20000,lowpass=f=700")); n = int(4.7 * R); door = np.zeros(n + len(hit))
 door[:n] += fade(np.resize(roll, n), 0.5, 0.5) / np.abs(roll).max() * 0.45 + fade(np.resize(loop(grit, 0.4), n), 0.5, 0.5) / np.abs(grit).max() * 0.35; door[:len(hit)] += hit / np.abs(hit).max() * 0.8; door[n:] += hit / np.abs(hit).max(); save("blastdoor", fade(door, 0.005, 0.3))
 one = load("doorbell-old-tring.ogg", 0.08, 1.2, "asetrate=26000,aresample=44100,highpass=f=200"); one = fade(one, 0.004, 0.06); gap = np.zeros(int(0.28 * R)); save("alarm", fade(np.concatenate([one, gap] * 5), 0.004, 0.2), 0.75)
+# Level 7: big fans a long way up. The jet lift: a heavy motor slowed down, with a steel clunk when it takes the weight; the leaves of lawn are the same motor over grinding stone.
+save("hangar", loop(even(load("ambient_machine2.wav", 1, 26, "lowpass=f=700,bass=g=3")), 1.5), 0.5)
+save("ride_jetlift", loop(even(load("loudmotor3.wav", 0.8, 6.6, "asetrate=30000,aresample=44100,lowpass=f=900,bass=g=5")), 1.2), 0.7)
+big = load("metal_slam_01.ogg", extra="asetrate=26000,aresample=44100,lowpass=f=1800,bass=g=7"); save("jetlift", fade(big, 0.002, 0.4))
+m = even(load("motor_2.wav", 1.5, 6.5, "asetrate=36000,aresample=44100,lowpass=f=1600")); g = even(load("Assorted_gravel_rock_and_stones.ogg", 24.6, 26.8, "aresample=44100,asetrate=30000,lowpass=f=1200")); n = int(3.2 * R); h = fade(np.resize(m, n) / np.abs(m).max() * 0.7 + np.resize(loop(g, 0.4), n) / np.abs(g).max() * 0.4, 0.25, 0.7); h[-min(n, len(big)):] += 0.5 * (big / np.abs(big).max())[:min(n, len(big))] * np.linspace(1, 0, min(n, len(big))); save("jethatch", fade(h, 0.02, 0.1), 0.8)
+s = even(load("motor_1.wav", 2, 4.2, "highpass=f=90,lowpass=f=3000")); t = np.zeros(int(1.9 * R)); t[:min(len(t), len(s))] += s[:len(t)] / np.abs(s).max() * 0.6
+for i in range(13): j = int((0.08 + i * 0.125) * R); d = load(f"metal_hit_0{i % 5 + 1}.ogg"); d = d[:int(0.16 * R)] / np.abs(d).max() * 0.5; d = d[:len(t) - j]; t[j:j + len(d)] += d * np.linspace(1, 0, len(d))
+save("shutter", fade(t, 0.02, 0.25))
+# The saucer: a fan in a pipe, slowed until it sings, and the same thing waking up.
+sing = even(load("fan_reso_1.wav", 0.5, 10.5, "asetrate=26000,aresample=44100,lowpass=f=1500")); save("ride_saucer", loop(sing, 1.5), 0.6)
+up = load("wind_up_long_1.wav", 0.2, 7, "asetrate=28000,aresample=44100,lowpass=f=1400"); save("saucer", fade(up[:int(6 * R)], 0.6, 2.2), 0.6)

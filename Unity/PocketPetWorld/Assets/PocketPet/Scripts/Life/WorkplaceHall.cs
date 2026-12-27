@@ -68,6 +68,8 @@ namespace PocketPet
         Town.Decor decor; string[] shop;
         /// The longest single piece so far, in milliseconds: how long a room can hold up a frame.
         public double LongestPiece { get; private set; }
+        /// Which piece that was, counted from the first, and what it put in the room.
+        public string LongestAt { get; private set; } = ""; int pieceNo;
 
         public void BuildSome()
         {
@@ -82,7 +84,7 @@ namespace PocketPet
             catch { steps = null; throw; }
             finally
             {
-                LongestPiece = System.Math.Max(LongestPiece, clock.Elapsed.TotalMilliseconds);
+                pieceNo++; double took = clock.Elapsed.TotalMilliseconds; if (took > LongestPiece) { LongestPiece = took; LongestAt = "piece " + pieceNo + ", " + (root != null && root.childCount > 0 ? root.GetChild(root.childCount - 1).name : "nothing yet"); }
                 decor = Town.Fit.Look; Town.Fit.Look = keep;
                 (NextBizId, NextBizRoom, NextBizName, NextBizColor) = (keepShop[0], keepShop[1], keepShop[2], keepShop[3]);
             }
