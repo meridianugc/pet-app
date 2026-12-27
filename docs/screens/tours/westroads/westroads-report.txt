@@ -1,71 +1,52 @@
-land and horizon: 5.6 s, 2067 MB held
-1780-where-the-grass-was: draws 2506, triangles 1449569, 1877 MB held, 215 pieces up (2.7 s)
-1781-the-corner-back: draws 3226, triangles 1573804, 1900 MB held, 222 pieces up (0.0 s)
-1782-olas-homes: draws 2641, triangles 1411791, 1847 MB held, 226 pieces up (0.0 s)
-1783-olas-middle: draws 2151, triangles 1041899, 1770 MB held, 225 pieces up (0.3 s)
-1784-olas-end: draws 780, triangles 530587, 1758 MB held, 168 pieces up (0.1 s)
-1785-canyon-mouth: draws 2410, triangles 1710362, 1764 MB held, 235 pieces up (2.2 s)
-1786-canyon-homes: draws 2420, triangles 1886373, 1763 MB held, 234 pieces up (0.0 s)
-1787-canyon-gate: draws 1404, triangles 1446242, 1763 MB held, 221 pieces up (0.0 s)
-1788-ocean-into-canyon: draws 2515, triangles 1159749, 1864 MB held, 233 pieces up (0.5 s)
-1789-sunset-gate: draws 1419, triangles 1348211, 1811 MB held, 155 pieces up (0.9 s)
-1790-chautauqua-climb: draws 2065, triangles 920032, 1832 MB held, 232 pieces up (2.0 s)
-1791-town-wall: draws 1730, triangles 1082006, 1843 MB held, 156 pieces up (1.3 s), nobody could stand here
-1792-palisades-above: draws 1966, triangles 892183, 1797 MB held, 218 pieces up (1.3 s)
-1793-canyon-above: draws 2791, triangles 1835745, 1831 MB held, 236 pieces up (0.5 s)
-1794-garden-close: draws 2575, triangles 1770492, 1806 MB held, 225 pieces up (0.3 s)
-1795-olas-dusk: draws 2839, triangles 1544459, 1735 MB held, 227 pieces up (0.1 s)
-1796-south-fence: draws 541, triangles 476704, 1792 MB held, 109 pieces up (1.7 s)
+land and horizon: 6.0 s, 2075 MB held
+1780-where-the-grass-was: draws 2313, triangles 1401505, 1879 MB held, 244 pieces up (4.6 s)
+1781-the-corner-back: draws 3154, triangles 1535345, 1890 MB held, 259 pieces up (0.1 s)
+1782-olas-homes: draws 2592, triangles 1471185, 1836 MB held, 265 pieces up (0.1 s)
+1783-olas-middle: draws 2112, triangles 1021581, 1795 MB held, 265 pieces up (0.5 s)
+1784-olas-end: draws 775, triangles 532681, 1783 MB held, 195 pieces up (0.1 s)
+1785-canyon-mouth: draws 2412, triangles 1711004, 1744 MB held, 257 pieces up (2.4 s)
+1786-canyon-homes: draws 2418, triangles 1880253, 1750 MB held, 254 pieces up (0.0 s)
+1787-canyon-gate: draws 1404, triangles 1446242, 1751 MB held, 237 pieces up (0.0 s)
+1788-ocean-into-canyon: draws 2388, triangles 1203093, 1840 MB held, 249 pieces up (0.5 s)
+1789-sunset-gate: draws 1419, triangles 1348211, 1786 MB held, 156 pieces up (1.6 s)
+1790-chautauqua-climb: draws 1914, triangles 902491, 1778 MB held, 256 pieces up (2.1 s)
+1791-town-wall: draws 1787, triangles 1115449, 1756 MB held, 155 pieces up (1.3 s), nobody could stand here
+1792-palisades-above: draws 1775, triangles 855324, 1775 MB held, 235 pieces up (2.3 s)
+1793-canyon-above: draws 2738, triangles 1785843, 1812 MB held, 251 pieces up (0.5 s)
+1794-garden-close: draws 2578, triangles 1771428, 1781 MB held, 266 pieces up (0.5 s)
+1795-olas-dusk: draws 2830, triangles 1562281, 1792 MB held, 266 pieces up (0.2 s)
+1796-south-fence: draws 541, triangles 476704, 1811 MB held, 109 pieces up (1.7 s)
 
-FAIL  walls with nothing to see: 648 of 3198
-FAIL  walls that stick out past what you see: 20 (4023 shapes could only be checked by their size)
-  NOTHING THERE  Santa Monica 3 west at shore -323,89, 23.2 by 20.9 m
-  NOTHING THERE  Santa Monica 3 east at shore -329,190, 36.4 by 19.9 m
-  NOTHING THERE  Santa Monica 4 east at shore -471,190, 36.4 by 19.9 m
-  STICKS OUT 20.5 m  Santa Monica 5 west at shore -577,89, 23.2 by 20.9 m
-  STICKS OUT 19.5 m  Santa Monica 5 west at shore -523,89, 23.2 by 20.9 m
-  STICKS OUT 12.0 m  Santa Monica 5 west at shore -583,121, 11.0 by 12.9 m
-  STICKS OUT 11.5 m  Santa Monica 5 west at shore -572,121, 11.0 by 12.9 m
-  STICKS OUT 11.5 m  Santa Monica 5 west at shore -561,121, 11.0 by 12.9 m
-  STICKS OUT 10.5 m  Santa Monica 5 west at shore -550,121, 11.0 by 12.9 m
-  STICKS OUT 10.5 m  Santa Monica 5 west at shore -539,121, 11.0 by 12.9 m
-  STICKS OUT 10.5 m  Santa Monica 5 west at shore -517,121, 11.0 by 12.9 m
-  STICKS OUT 20.0 m  Santa Monica 5 east at shore -529,190, 36.4 by 19.9 m
-  STICKS OUT 21.0 m  Santa Monica 7 west at shore -723,89, 23.2 by 20.9 m
-  STICKS OUT 19.4 m  Santa Monica 7 east at shore -729,190, 36.4 by 19.9 m
-  NOTHING THERE  Pier life at shore 27,-287, 3.6 by 3.6 m
-  STICKS OUT 1.5 m  Beach houses 0 at shore -245,-30, 14.8 by 25.7 m
-  STICKS OUT 1.5 m  Beach houses 8 at shore -362,-30, 14.8 by 25.7 m
-  STICKS OUT 1.5 m  Beach houses 8 at shore -401,-30, 14.8 by 25.7 m
-  STICKS OUT 1.5 m  Beach houses 12 at shore -479,-30, 14.8 by 25.7 m
-  STICKS OUT 1.5 m  Beach houses 20 at shore -679,-30, 14.8 by 25.7 m
-  STICKS OUT 1.5 m  Beach houses 20 at shore -718,-30, 14.8 by 25.7 m
-  STICKS OUT 1.5 m  Beach houses 24 at shore -796,-30, 14.8 by 25.7 m
-  NOTHING THERE  Edge 4 at shore 242,15, 2.2 by 0.6 m
-  NOTHING THERE  Edge 4 at shore 241,15, 2.2 by 0.6 m
-  NOTHING THERE  Edge 4 at shore 239,15, 2.2 by 0.6 m
-  NOTHING THERE  Edge 4 at shore 238,15, 2.2 by 0.6 m
-  NOTHING THERE  Edge 4 at shore 236,15, 2.2 by 0.6 m
-  NOTHING THERE  Edge 4 at shore 234,15, 2.2 by 0.6 m
-  NOTHING THERE  Edge 4 at shore 233,15, 2.2 by 0.6 m
-  NOTHING THERE  Edge 4 at shore 231,15, 2.2 by 0.6 m
-  NOTHING THERE  Edge 4 at shore 230,15, 2.2 by 0.6 m
-  NOTHING THERE  Edge 4 at shore 228,15, 2.2 by 0.6 m
-  NOTHING THERE  Edge 4 at shore 227,15, 2.2 by 0.6 m
-  NOTHING THERE  Edge 4 at shore 225,15, 2.2 by 0.6 m
-  NOTHING THERE  Edge 4 at shore 223,15, 2.2 by 0.6 m
-  NOTHING THERE  Edge 4 at shore 222,15, 2.2 by 0.6 m
-  NOTHING THERE  Edge 4 at shore 220,15, 2.2 by 0.6 m
-  NOTHING THERE  Edge 4 at shore 219,15, 2.2 by 0.6 m
-  NOTHING THERE  Edge 4 at shore 217,15, 2.2 by 0.6 m
-  NOTHING THERE  Edge 4 at shore 216,15, 2.2 by 0.6 m
-FAIL  Pacific Coast Hwy: 97 blocked spots on the road, 1 on the sidewalks -1782,-148 -1783,-148 -1784,-149 -1785,-149 -1786,-149 -1787,-149 -1788,-150 -1789,-150 -1790,-150 -1791,-151 -1792,-151 -1793,-151 -1794,-151 -1795,-152 -1796,-152, ground 12.30 m off the road at most at 225,104
-FAIL  California Incline: 2 blocked spots on the road, 0 on the sidewalks -718,15 -719,15, ground 1.09 m off the road at most at -718,15
-FAIL  West Channel Rd: 15 blocked spots on the road, 0 on the sidewalks -897,89 -897,90 -895,87 -895,88 -895,89 -894,90 -894,91 -894,92 -893,87 -893,88 -893,89 -893,90 -893,91 -893,92 -893,93, ground 1.54 m off the road at most at -893,87
+FAIL  walls with nothing to see: 20 of 3150
+FAIL  walls that stick out past what you see: 1 (2082 shapes could only be checked by their size)
+  STICKS OUT 1.3 m  Edge 52 at shore -1629,287, 2.1 by 0.6 m
+  NOTHING THERE  Edge 52 at shore -1630,287, 2.1 by 0.6 m
+  NOTHING THERE  Edge 52 at shore -1632,287, 2.1 by 0.6 m
+  NOTHING THERE  Edge 52 at shore -1633,287, 2.1 by 0.6 m
+  NOTHING THERE  Edge 52 at shore -1635,287, 2.1 by 0.6 m
+  NOTHING THERE  Edge 52 at shore -1637,287, 2.1 by 0.6 m
+  NOTHING THERE  Edge 52 at shore -1638,287, 2.1 by 0.6 m
+  NOTHING THERE  Edge 52 at shore -1640,287, 2.1 by 0.6 m
+  NOTHING THERE  Edge 52 at shore -1641,287, 2.1 by 0.6 m
+  NOTHING THERE  Edge 52 at shore -1643,287, 2.1 by 0.6 m
+  NOTHING THERE  Edge 52 at shore -1644,287, 2.1 by 0.6 m
+  NOTHING THERE  Edge 52 at shore -1646,287, 2.1 by 0.6 m
+  NOTHING THERE  Edge 52 at shore -1647,288, 2.1 by 0.6 m
+  NOTHING THERE  Edge 52 at shore -1649,288, 2.1 by 0.6 m
+  NOTHING THERE  Edge 52 at shore -1650,288, 2.1 by 0.6 m
+  NOTHING THERE  Edge 52 at shore -1652,288, 2.1 by 0.6 m
+  NOTHING THERE  Edge 52 at shore -1654,288, 2.1 by 0.6 m
+  NOTHING THERE  Edge 52 at shore -1655,288, 2.1 by 0.6 m
+  NOTHING THERE  Edge 52 at shore -1657,288, 2.1 by 0.6 m
+  NOTHING THERE  Edge 52 at shore -1658,288, 2.1 by 0.6 m
+  NOTHING THERE  Edge 52 at shore -1660,288, 2.1 by 0.6 m
+FAIL  Pacific Coast Hwy: 1 blocked spots on the road, 1 on the sidewalks -1834,-142 -1834,-139 (sidewalk), ground 0.01 m off the road at most 
+PASS  California Incline: 0 blocked spots on the road, 0 on the sidewalks, ground 0.10 m off the road at most at -497,54
+PASS  West Channel Rd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
 PASS  Chautauqua Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.21 m off the road at most at -1093,98
-FAIL  Via De Las Olas: 30 blocked spots on the road, 0 on the sidewalks -1698,72 -1699,73 -1700,73 -1700,74 -1701,75 -1702,75 -1703,76 -1704,76 -1705,77 -1698,74 -1699,74 -1700,75 -1700,76 -1701,76 -1702,77 -1703,77 -1704,78 -1697,77, ground 2.63 m off the road at most at -1698,72
-PASS  Sunset Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.03 m off the road at most 
-PASS  Ocean Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.04 m off the road at most 
+PASS  Via De Las Olas: 0 blocked spots on the road, 0 on the sidewalks, ground 0.03 m off the road at most 
+PASS  Sunset Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Ocean Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.10 m off the road at most at -494,57
 PASS  2nd St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
 PASS  Colorado Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
 PASS  Broadway: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
@@ -75,4 +56,4 @@ PASS  Wilshire Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.0
 PASS  California Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
 PASS  Washington Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
 PASS  Idaho Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
-FAIL  the mile is closed all round: 0.61 sq km to walk on, 1769 ways out -1007,200 -1008,200 -1005,200 -1010,200 -1004,200 -1011,200 -1002,200 -1013,200 -1001,200 -1014,200 -999,200 -1016,200 -998,200
+FAIL  the mile is closed all round: 0.57 sq km to walk on, 113 ways out -1844,-140 -1844,-138 -1844,-141 -1844,-143 -1844,-144 -1844,-146 -1844,-147 -1844,-149 -1844,-150 -1844,-152 -1844,-153
