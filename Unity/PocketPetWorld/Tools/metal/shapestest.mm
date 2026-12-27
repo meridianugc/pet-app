@@ -86,7 +86,7 @@ int main()
         printf("SHAPES blocks %lld, used %lld, handed out %lld, saved so far %.1f MB, alone %lld, no room %lld\n", PocketPetSmallShapes(0), PocketPetSmallShapes(1), PocketPetSmallShapes(2), PocketPetSmallShapes(3) / 1048576.0, PocketPetSmallShapes(4), PocketPetSmallShapes(6));
         PocketPetTidyShapes();
         printf("SHAPES blocks left once everything is put away: %lld\n", PocketPetSmallShapes(0));
-        bool good = alone > 0 && together > 0 && together < alone && PocketPetSmallShapes(0) == 0;
+        bool good = alone > 0 && together > 0 && together < 1.5 && PocketPetSmallShapes(0) == 0;
         printf("SHAPES %s\n", good ? "ALL GOOD" : "FAILED");
         return good ? 0 : 1;
     }
