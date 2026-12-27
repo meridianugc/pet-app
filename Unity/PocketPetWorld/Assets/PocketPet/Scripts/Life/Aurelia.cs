@@ -893,7 +893,7 @@ namespace PocketPet
             }
             // Oaks, broom and wildflowers on the open land between.
             foreach (var r in farmland.ToArray()) if (r.width < 48) farmland.Remove(r);
-            farmland.Add(Rect.MinMaxRect(X0 - 30, Z0 - 30, X1 + 30, Z1 + 30)); farmland.Add(Rect.MinMaxRect(-2790, -1300, -1610, -905)); farmland.Add(Rect.MinMaxRect(CoastR.xMin, CoastR.yMin, CliffTop + 60, CoastR.yMax));
+            farmland.Add(Rect.MinMaxRect(X0 - 30, Z0 - 30, X1 + 30, Z1 + 30)); farmland.Add(Rect.MinMaxRect(-2790, -1300, -1610, -905)); farmland.Add(LineStrip); farmland.Add(LineSquare); farmland.Add(Rect.MinMaxRect(CoastR.xMin, CoastR.yMin, CliffTop + 60, CoastR.yMax));
             foreach (var (r, _) in fields) farmland.Add(r); farmland.Add(Rect.MinMaxRect(Monte.x - MonteR - 20, Monte.y - MonteR - 20, Monte.x + MonteR + 20, Monte.y + MonteR + 20));
             yield return Town.EuroForest(L, Rect.MinMaxRect(-2990, -1490, X0 - 30, 1490), Height, (x, z) => 0.5f, farmland, Town.EuroWoods.South, 31);
             yield return Town.EuroForest(L, Rect.MinMaxRect(X1 + 30, -1490, 2990, 1490), Height, (x, z) => 0.5f, farmland, Town.EuroWoods.South, 32);

@@ -16,7 +16,7 @@ namespace PocketPet
             ("1403-termini-platform", 13, V3(840, 1.7f, -658.4f), V3(900, 3, -668), 74), ("1404-termini-yard", 13, V3(1072, 7, -640), V3(960, 2, -685), 66), ("1405-termini-air", 16.5f, V3(1080, 62, -520), V3(900, 4, -670), 58),
             ("1406-gates", 13, V3(1066, 1.8f, -668), V3(1110, 3, -677), 70), ("1407-viaduct-road", 13, V3(1312, 2, -330), V3(1352, 7, -270), 74), ("1408-viaduct-under", 13, V3(1330, 1.8f, 40), V3(1350, 8, 90), 74),
             ("1409-viaduct-hills", 16.8f, V3(1230, 34, 560), V3(1430, 20, 860), 60), ("1410-viaduct-top", 13, V3(1345, 16, 300), V3(1345, 11, 420), 66), ("1411-lagoon-crossing", 17.4f, V3(1600, 14, -470), V3(1690, 6, -560), 64),
-            ("1412-lucia-front", 13, V3(1748, 1.8f, -846), V3(1722, 8, -800), 76), ("1413-lucia-platform", 13, V3(1680, 1.8f, -790), V3(1682, 3, -700), 74), ("1414-lucia-square", 13, V3(1786, 1.8f, -800), V3(1715, 7, -790), 74),
+            ("1412-lucia-front", 13, V3(1766, 1.8f, -796), V3(1738, 6, -824), 76), ("1418-lucia-hall", 13, V3(1778, 1.8f, -829), V3(1720, 4, -842), 76), ("1419-termini-bar", 13, V3(930, 1.8f, -615), V3(960, 3, -632), 76), ("1413-lucia-platform", 13, V3(1680, 1.8f, -790), V3(1682, 3, -700), 74), ("1414-lucia-square", 13, V3(1786, 1.8f, -800), V3(1715, 7, -790), 74),
             ("1415-lucia-air", 17.4f, V3(1800, 54, -900), V3(1690, 4, -740), 60), ("1416-termini-night", 21.5f, V3(900, 1.7f, -560), V3(900, 9, -640), 74), ("1417-platform-night", 21.5f, V3(840, 1.7f, -658.4f), V3(900, 3, -668), 74),
         };
 
@@ -55,7 +55,7 @@ namespace PocketPet
             yield return Until(() => euroOpen[first] > 0.9f, 8); Check("its doors open", euroOpen[first] > 0.9f);
             int side = line.Stops[0].Side[first] * (Town.TrainTurned(1) ? -1 : 1); var car = euroCars[first, 1].T; var outside = car.TransformPoint(new Vector3(side * 2.6f, EuroRail.FloorY, Town.TrainDoorZ)); var inside = car.TransformPoint(new Vector3(side * 1.1f, EuroRail.FloorY, Town.TrainDoorZ));
             Check("you can stand at its door", Town.Walkable(outside)); var way = Flat(inside - outside); Stand(outside, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg); yield return snap("1420-at-the-door", 1f); euroTime = 9 + first * line.Round / 2;
-            float walked = 0; while (!EuroAboard && walked < 6) { walked += Mathf.Max(Time.deltaTime, 0.02f); You.transform.position += way.normalized * Mathf.Min(0.05f, 1.6f * Time.deltaTime); yield return null; }
+            float walked = 0; while (!EuroAboard && walked < 3) { walked += 0.06f; You.transform.position += way.normalized * 0.06f; yield return null; }
             Check("walked on through the door", EuroAboard); if (!EuroAboard) { Note("FAILED: never got aboard"); yield break; }
             // The aisle from end to end, by your own steps.
             int blocked = 0; for (int c = 0; c < EuroRail.Cars; c++) for (float z = -12.6f; z <= 12.6f; z += 0.3f) { if (Town.TrainKind(c) == 0 && z > 12.4f) continue; bool clear = false; for (float x = -1.1f; x <= 1.1f && !clear; x += 0.1f) clear = EuroStep(Vector3.zero, euroCars[first, c].T.TransformPoint(new Vector3(x, EuroRail.FloorY, z))); if (!clear) { blocked++; Note($"    no way through car {c} at {z:0.0}"); } }
@@ -76,7 +76,7 @@ namespace PocketPet
             skipFlight = true; yield return null; yield return null; yield return Until(() => euroDo[first].Stop == 1, 20); Check("skipped to Venice", euroDo[first].Stop == 1 && EuroAboard); Rush(You.transform.position);
             float gone = (Save.day - day) * 1440 + Save.minute - minute; Note($"clock moved {gone:0} minutes (part of the ride was jumped over by the test)"); Check("the clock moved on", gone > 10 && gone < 240);
             yield return Until(() => euroOpen[first] > 0.9f, 10); int out2 = line.Stops[1].Side[first] * (Town.TrainTurned(1) ? -1 : 1); car = euroCars[first, 1].T; euroCar = 1; euroLocal = new Vector3(out2 * 1.1f, EuroRail.FloorY, Town.TrainDoorZ); euroLast = You.transform.position = car.TransformPoint(euroLocal);
-            var leave = Flat(car.TransformDirection(new Vector3(out2, 0, 0))); walked = 0; while (EuroAboard && walked < 6) { walked += Mathf.Max(Time.deltaTime, 0.02f); You.transform.position += leave.normalized * Mathf.Min(0.05f, 1.6f * Time.deltaTime); yield return null; }
+            var leave = Flat(car.TransformDirection(new Vector3(out2, 0, 0))); walked = 0; while (EuroAboard && walked < 3) { walked += 0.06f; You.transform.position += leave.normalized * 0.06f; yield return null; }
             Check("stepped off", !EuroAboard); Check("onto the platform in Venice", Town.Walkable(You.transform.position) && (Flat(You.transform.position - line.Stops[1].Track)).magnitude < 190); Rig.Yaw = Mathf.Atan2(leave.x, leave.z) * Mathf.Rad2Deg; Rig.Snap(); yield return snap("1427-stepped-off-in-venice", 1.2f);
             Check("solid ground under you", Mathf.Abs(You.transform.position.y) < 0.05f || Mathf.Abs(You.transform.position.y - Abroad.H(You.transform.position.x, You.transform.position.z)) < 0.05f);
 

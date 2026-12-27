@@ -71,7 +71,7 @@ namespace PocketPet
                 var pr = new[] { (1.47f, Top), (1.32f, 3.48f), (0.82f, 3.8f), (0f, 3.9f) };
                 for (int i = 0; i + 1 < pr.Length; i++) { var (w0, y0) = pr[i]; var (w1, y1) = pr[i + 1]; Vector3 a = V(e * w0, y0, -Z), b = V(e * w1, y1, -Z), c = V(e * w1, y1, Z), d = V(e * w0, y0, Z); var m = i == 0 ? red : roofM; if (e > 0) k.Face(m, a, b, c, d, one); else k.Face(m, d, c, b, a, one); }
                 // Wheels.
-                foreach (float z in new[] { -10.6f, -7.9f, 7.9f, 10.6f }) k.Tube(steel, V(e * 0.68f, 0.52f, z), V(e * 0.82f, 0.52f, z), 0.44f, 14);
+                foreach (float z in new[] { -10.6f, -7.9f, 7.9f, 10.6f }) k.Tube(steel, V(e * 0.68f, 0.35f, z), V(e * 0.82f, 0.35f, z), 0.32f, 14);
             }
             foreach (float z in new[] { -9.25f, 9.25f }) B(dark, -1.0f, 1.0f, 0.36f, 0.68f, z - 1.9f, z + 1.9f); for (int i = 0; i < 4; i++) k.Block(roofM, V(0, 3.82f, -8 + i * 5.3f), V(1.3f, 0.24f, 2.6f), 0, 0.5f);
             B(liner, -TrainInner, TrainInner, 2.98f, 3.02f, -Z, Z); foreach (float x in new[] { -0.62f, 0.86f }) B(glow, x - 0.05f, x + 0.05f, 2.955f, 2.98f, -9.9f, 9.9f); foreach (float z in new[] { -11.6f, 11.6f }) B(glow, -0.3f, 0.3f, 2.955f, 2.98f, z - 0.3f, z + 0.3f);
@@ -80,7 +80,9 @@ namespace PocketPet
             {
                 bool shut = cab && e > 0; float z0 = e < 0 ? -Z : Z - 0.08f, z1 = z0 + 0.08f;
                 foreach (int s in new[] { -1, 1 }) { B(liner, s < 0 ? -1.43f : 0.5f, s < 0 ? -0.5f : 1.43f, F, Top, z0, z1); if (!shut) B(rubber, s < 0 ? -0.66f : 0.5f, s < 0 ? -0.5f : 0.66f, F, 2.9f, e < 0 ? -H - 0.02f : Z, e < 0 ? -Z : H + 0.02f); }
-                B(liner, -0.5f, 0.5f, 2.8f, Top, z0, z1); k.Tri(roofM, V(e * -1.47f, Top, e * Z), V(0, 3.9f, e * Z), V(e * 1.47f, Top, e * Z), Vector2.zero, Vector2.up, Vector2.right);
+                // Dark from outside, where the cars meet.
+                float o0 = e < 0 ? -Z - 0.015f : Z, o1 = o0 + 0.015f; foreach (int s in new[] { -1, 1 }) B(dark, s < 0 ? -1.47f : 0.5f, s < 0 ? -0.5f : 1.47f, 0.42f, Top, o0, o1); B(dark, -0.5f, 0.5f, 2.8f, Top, o0, o1); B(dark, -0.5f, 0.5f, 0.42f, F, o0, o1);
+                B(liner, -0.5f, 0.5f, 2.8f, Top, z0, z1); k.Tri(dark, V(e * -1.47f, Top, e * Z), V(0, 3.9f, e * Z), V(e * 1.47f, Top, e * Z), Vector2.zero, Vector2.up, Vector2.right);
                 if (shut) { B(steel, -0.5f, 0.5f, F, 2.8f, z0 + 0.02f, z1); B(black, -0.24f, 0.24f, F + 1.1f, F + 1.8f, z0, z0 + 0.03f); B(brass, 0.32f, 0.36f, F + 0.95f, F + 1.15f, z0 - 0.04f, z0 + 0.02f); } else B(rubber, -0.66f, 0.66f, 2.8f, 2.92f, e < 0 ? -H - 0.02f : Z, e < 0 ? -Z : H + 0.02f);
                 // The glass screen between the doors and the seats, with the sign over it.
                 float w = e * TrainSaloon; foreach (var (a, b) in new[] { (-TrainInner, -0.16f), (0.76f, TrainInner) }) { B(wood, a, b, F, F + 0.95f, w - 0.04f, w + 0.04f); B(glass, a, b, F + 0.95f, 2.6f, w - 0.006f, w + 0.006f); } foreach (float x in new[] { -0.18f, 0.76f }) B(steel, x - 0.03f + (x < 0 ? 0 : 0.03f), x + 0.03f, F, 2.62f, w - 0.045f, w + 0.045f); B(liner, -TrainInner, TrainInner, 2.6f, 2.98f, w - 0.045f, w + 0.045f); B(black, -0.42f, 1.0f, 2.66f, 2.92f, w - 0.07f, w + 0.07f);

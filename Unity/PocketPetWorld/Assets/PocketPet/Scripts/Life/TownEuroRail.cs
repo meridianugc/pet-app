@@ -16,7 +16,7 @@ namespace PocketPet
         /// wider arch. foot: how deep the ground (or the bed under water) lies there.
         public static IEnumerator EuroViaduct(Abroad.Land l, EuroRail r, Func<float, float, Kit> K, float from, float to, float[] over, Func<float, float, float> foot, Material stone, Material trim)
         {
-            var gravel = Surf.Get("gravel", "#8A8078"); var steel = Pt("#A9AEB3", 0.8f); var iron = Pt("#4E565C", 0.5f); var wire = Pt("#2A2D30", 0.4f);
+            var gravel = Surf.Get("gravel", "#8A8078"); var steel = Pt("#A9AEB3", 0.8f); var iron = Pt("#4E565C", 0.5f); var wire = Pt("#2A2D30", 0.4f); var wood = Pt("#6B5A4A", 0.1f);
             Kit At(Vector3 p) => K(p.x - l.Origin.x, p.z - l.Origin.y);
             float Foot(Vector3 p) => foot(p.x - l.Origin.x, p.z - l.Origin.y);
             // The spans: 20 m over the wide places, about 16 m everywhere else.
@@ -42,7 +42,12 @@ namespace PocketPet
                         k.Box(stone, m + up * 0.3f, new Vector3(0.4f, 1.0f, w), turn, Vector2.one * 0.5f, false); k.Box(trim, m + up * 0.87f, new Vector3(0.56f, 0.16f, w), turn, Vector2.one * 0.5f, true, true); k.Box(trim, m - up * 0.32f, new Vector3(0.8f, 0.26f, w), turn, Vector2.one * 0.5f, true, true);
                     }
                 }
-                foreach (int t in new[] { 0, 1 }) Rails(k, r, t, s0, s1, cut * 2, steel);
+                foreach (int t in new[] { 0, 1 })
+                {
+                    Rails(k, r, t, s0, s1, cut * 2, steel);
+                    // Sleepers: only their tops show between the walls.
+                    int ties = Mathf.RoundToInt(len / 0.9f); for (int c = 0; c < ties; c++) { float s = Mathf.Lerp(s0, s1, (c + 0.5f) / ties); var p = r.At(t, s) + up * 0.135f; r.Mid(s, out var d); d *= 0.13f; var w = new Vector3(d.z, 0, -d.x).normalized * 1.25f; k.Face(wood, p - w - d, p - w + d, p + w + d, p + w - d, Vector2.one * 0.5f); }
+                }
                 if (open) Arch(k, r, Side, Foot, s0, s1, cut, stone, trim); else Low(k, Side, Foot, s0, s1, cut, stone);
                 // Where the low walls end and the arches begin there's an end wall; every pier and wall stands in your way.
                 if (open != wasOpen && i > 0) Cap(k, Side, Foot, s0, open, stone);
