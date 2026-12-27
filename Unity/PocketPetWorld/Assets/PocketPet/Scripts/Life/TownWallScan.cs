@@ -28,7 +28,7 @@ namespace PocketPet
             readonly HashSet<int> done = new HashSet<int>(); readonly Dictionary<string, int> closed = new Dictionary<string, int>();
             public bool AtOnce;                                        // read without a pause: what you read is only there for a moment
             readonly sbyte[] landTop, wetTop;                                // the top of the ground and of the water in each square, in steps of 5 cm
-            public int Shapes, Closed; public long Triangles; public Action<string> Beat;
+            public int Shapes, Closed, Broken; public long Triangles; public Action<string> Beat;
             public readonly StringBuilder Log = new StringBuilder();
 
             public WallScan(Town t, Rect area, Abroad.Land land, bool room = false)
@@ -44,6 +44,7 @@ namespace PocketPet
 
             float Ground(float x, float z)
             {
+                if (float.IsNaN(x) || float.IsNaN(z)) return 0;
                 float fx = Mathf.Clamp((x - Area.xMin) / GC, 0, gw - 1.001f), fz = Mathf.Clamp((z - Area.yMin) / GC, 0, gh - 1.001f); int ix = (int)fx, iz = (int)fz; fx -= ix; fz -= iz; int i = iz * gw + ix;
                 return Mathf.Lerp(Mathf.Lerp(ground[i], ground[i + 1], fx), Mathf.Lerp(ground[i + gw], ground[i + gw + 1], fx), fz);
             }
@@ -78,7 +79,8 @@ namespace PocketPet
                     byte what = Seen;
                     if (!f.gameObject.activeInHierarchy) { string why = hidden(f.transform); if (why != null) what = why == "far" ? Distant : Hidden; }
                     else if (hidden(f.transform) == "far") what = Distant;
-                    Draw(m, to, box, what, IsWet(f, r)); Shapes++;
+                    try { Draw(m, to, box, what, IsWet(f, r)); } catch (Exception e) { Log.AppendLine("couldn't read " + f.name + " in " + (f.transform.parent != null ? f.transform.parent.name : "") + ": " + e.Message); }
+                    Shapes++;
                     if (++n % 400 == 0 && !AtOnce) { if (n % 4000 == 0) Beat?.Invoke("shapes read: " + n); yield return null; }
                 }
             }
@@ -121,7 +123,7 @@ namespace PocketPet
                 Triangles += tri.Length / 3; bool decks = nearDeck != null && Land == null && town.Spans.Count > 0;
                 for (int t = 0; t + 2 < tri.Length; t += 3)
                 {
-                    Vector3 a = pts[tri[t]], b = pts[tri[t + 1]], c = pts[tri[t + 2]];
+                    Vector3 a = pts[tri[t]], b = pts[tri[t + 1]], c = pts[tri[t + 2]]; if (float.IsNaN(a.x + b.x + c.x + a.z + b.z + c.z + a.y + b.y + c.y)) { Broken++; continue; }
                     float lo = Mathf.Min(a.y, Mathf.Min(b.y, c.y)), hi = Mathf.Max(a.y, Mathf.Max(b.y, c.y));
                     if (wet && lo < 1.5f && hi > -4) Fill(a, b, c, -4, 1.5f, Wet, wetTop);
                     else if (!wet && what == Seen && lo < Low && hi > -4) { var up = Vector3.Cross(b - a, c - a); if (Mathf.Abs(up.y) > 0.5f * up.magnitude) Fill(a, b, c, -4, Low, 0, landTop); }
