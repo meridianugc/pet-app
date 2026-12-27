@@ -3,7 +3,7 @@ ok    down on level 4: under4 (34.0, 0.0, 42.5), Off, $0
 ok    can photograph The round table: saw 0, 6.3 m of 11
 ok    can photograph The lizards in the floor: saw 1, 1.8 m of 7
 ok    can photograph The Chair: saw 2, 4.4 m of 11
-ok    can photograph The guards' radios: saw 3, 2.6 m of 13
+ok    can photograph The guards' radios: saw 3, 2.7 m of 13
 ok    can photograph The red phone: saw 4, 1.1 m of 5
 ok    back in the street: town (273.8, 0.0, 595.0), Off, $0
 ok    loud: they're waiting
