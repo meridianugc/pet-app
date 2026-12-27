@@ -212,11 +212,12 @@ namespace PocketPet
         {
             land = default; var look = body + into * 1.5f; look.y = edge; RoofMap.Look(look);
             if (!RoofMap.Knows(look, 2)) return false;
-            for (float d = 0.55f; d < 2.9f; d += 0.1f)
+            // Straight ahead first, then a step to either side: at the top of a steep gable only the ridge will hold you.
+            for (int i = 0; i < 7; i++) for (float d = 0.55f; d < 2.9f; d += 0.1f)
             {
-                var q = body + into * d;
+                var q = body + into * d + Vector3.Cross(Vector3.up, into) * ((i + 1) / 2 * (i % 2 == 0 ? -0.3f : 0.3f));
                 if (!RoofMap.Land(q, out float y) || y < edge - 3.2f || y > edge + 0.5f) continue;
-                if (RoofMap.Peak(body + into * WallGap, q) > edge + 1.0f) return false;
+                if (RoofMap.Peak(body + into * WallGap, q) > edge + 1.0f) break;
                 q.y = y; land = q; return true;
             }
             return false;

@@ -125,8 +125,8 @@ namespace PocketPet
                 }
                 if (!ok) continue;
                 Rig.Cam.enabled = false; tried++; yield return GoSee(spot); Face(Quaternion.LookRotation(into).eulerAngles.y); yield return Push(Vector2.up); yield return Play(0.35f); yield return Free();
-                string said = JumpOffer.word; Press(); for (float t = 0; t < 1 && !OnLadder && !Leaping; t += Time.deltaTime) yield return null;
-                if (!OnLadder && !Leaping && !SolidAhead(into)) { tried--; open++; if (missed++ < 6) yield return Still((1250 + missed) + "-open-front"); continue; }
+                bool front = SolidAhead(into); string said = JumpOffer.word; Press(); for (float t = 0; t < 1 && !OnLadder && !Leaping; t += Time.deltaTime) yield return null;
+                if (!OnLadder && !front) { for (float t = 0; t < 3 && Leaping; t += Time.deltaTime) yield return null; tried--; open++; if (missed++ < 6) yield return Still((1250 + missed) + "-open-front"); continue; }
                 if (!OnLadder) { for (float t = 0; t < 3 && Leaping; t += Time.deltaTime) yield return null; Note("      at " + At(spot) + " didn't take hold (" + said + "; stood at " + At(You.transform.position) + ", wall " + faceFar.ToString("0.00") + " m off), " + top.ToString("0") + " m building"); if (missed++ < 6) yield return Still((1250 + missed) + "-no-hold"); continue; }
                 yield return Push(Vector2.up); float high = 0; bool took = false;
                 for (float t = 0; t < 30 && OnLadder; t += Time.deltaTime) { high = Mathf.Max(high, You.transform.position.y); if (!took && shown < 5 && You.transform.position.y > top * 0.45f) { took = true; shown++; yield return Still(Pic("by-hand")); } yield return null; }
