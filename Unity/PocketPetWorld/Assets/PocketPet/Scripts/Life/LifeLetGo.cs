@@ -48,12 +48,15 @@ namespace PocketPet
 
         // ---------- Walls ----------
 
+        /// A wall of this room between you and there?
+        public bool WallTo(Vector3 to) => You.WallTo(to) || ShopIn != null && ShopIn.RockBetween(You.transform.position, to);
+
         /// Underground, a thing on the far side of a wall can't be tapped or used from here. Whatever you're standing right
         /// at always can.
         bool BehindWall(Thing t, Vector3 at)
         {
             if (!Underground || ShopIn == null || t.Dynamic || You.SeesSpot(t.Stand)) return false;
-            var d = Flat(at - You.transform.position); return d.magnitude > 0.6f && You.WallTo(You.transform.position + d.normalized * (d.magnitude - 0.6f));
+            var d = Flat(at - You.transform.position); return d.magnitude > 0.6f && WallTo(You.transform.position + d.normalized * (d.magnitude - 0.6f));
         }
     }
 }

@@ -140,14 +140,14 @@ namespace PocketPet
         IEnumerator ArkSwim(Workplace w)
         {
             if (garageRide) yield break;
-            BeginUnderRide(); var edge = w.O + new Vector3(30.4f, 0, 66); yield return Walk(edge, 5); var worn = Undress(); CanLetGo("Get out"); yield return null; var body = You.Look.Body; var cam = Rig.Cam.transform; Vector3 c0 = cam.position; var r0 = cam.rotation; Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; AirSounds.Under("splash", 0.6f);
+            BeginUnderRide(); var edge = w.O + new Vector3(30.4f, 0, 66); yield return WalkRound(edge, 5); var worn = Undress(); CanLetGo("Get out"); yield return null; var body = You.Look.Body; var cam = Rig.Cam.transform; Vector3 c0 = cam.position; var r0 = cam.rotation; Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; AirSounds.Under("splash", 0.6f);
             Vector3 mid = w.O + new Vector3(39, 0, 66); float a = Mathf.PI, gone = 0; You.Sitting = false; You.Look.Play("walk", true, true); const float laps = 2, speed = 0.36f; var start = edge; float deep = 0;
             while (a < Mathf.PI * (1 + laps * 2) && !LetMeGo && ShopIn == w)
             {
                 float dt = Mathf.Min(Time.deltaTime, 0.1f); gone += dt; float into = Mathf.Clamp01(gone / 1.8f); if (into >= 1) a += dt * speed * (0.85f + 0.3f * Mathf.Abs(Mathf.Sin(gone * 1.7f))); deep = Mathf.SmoothStep(0, 1, into);
                 var on = mid + new Vector3(Mathf.Cos(a) * 6.2f, 0, -Mathf.Sin(a) * 4.2f); var at = Vector3.Lerp(start, on, deep); var way = into < 1 ? Vector3.right : new Vector3(-Mathf.Sin(a) * 6.2f, 0, -Mathf.Cos(a) * 4.2f); float yaw = Quaternion.LookRotation(way).eulerAngles.y;
                 You.transform.SetPositionAndRotation(at, Quaternion.Slerp(You.transform.rotation, Quaternion.Euler(0, yaw, 0), 1 - Mathf.Exp(-dt * 5))); float flat = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.55f, 1, into));
-                body.localPosition = new Vector3(0, Mathf.Lerp(-0.9f * deep, -0.30f + Mathf.Sin(gone * 2.4f) * 0.04f, flat), -0.85f * flat); body.localRotation = Quaternion.Euler(78 * flat, 0, Mathf.Sin(gone * 3.4f) * 7 * flat);
+                body.localPosition = new Vector3(0, Mathf.Lerp(-0.9f * deep, -0.50f + Mathf.Sin(gone * 2.4f) * 0.04f, flat), -0.85f * flat); body.localRotation = Quaternion.Euler(78 * flat, 0, Mathf.Sin(gone * 3.4f) * 7 * flat);
                 var goal = at + You.transform.rotation * new Vector3(1.4f, 1.9f, -3.2f); goal.x = Mathf.Clamp(goal.x, w.O.x + 27, w.O.x + 51); goal.z = Mathf.Clamp(goal.z, w.O.z + 56, w.O.z + 76); float e = Mathf.SmoothStep(0, 1, gone / 1.4f); var look = Quaternion.LookRotation(at + Vector3.up * 0.1f - goal);
                 cam.SetPositionAndRotation(Vector3.Lerp(gone < 1.4f ? c0 : cam.position, goal, gone < 1.4f ? e : 1 - Mathf.Exp(-dt * 2.5f)), Quaternion.Slerp(gone < 1.4f ? r0 : cam.rotation, look, gone < 1.4f ? e : 1 - Mathf.Exp(-dt * 4))); Rig.Focus = at;
                 Save[Need.Fun] += dt * 1.6f; Save[Need.Hygiene] += dt * 2; Save[Need.Energy] -= dt * 0.2f; Save.skills[(int)Skill.Fitness] += dt * 1.2f; yield return null;

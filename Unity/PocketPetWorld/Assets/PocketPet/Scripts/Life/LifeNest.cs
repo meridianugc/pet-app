@@ -170,7 +170,7 @@ namespace PocketPet
         IEnumerator Soak(Workplace w)
         {
             if (garageRide) yield break;
-            BeginUnderRide(); var edge = Flat(w.St["soak8"].Stand); yield return Walk(edge, 5); var cam = Rig.Cam.transform; Vector3 c0 = cam.position; var r0 = cam.rotation; BeltSeat(true); AirSounds.Under("splash", 0.45f); Vector3 seat = w.O + new Vector3(20.4f, -0.42f, 23.4f), from = edge + new Vector3(-0.4f, 0.1f, 0); float gone = 0, gone0 = 0; const float In = 1.8f, Stay = 11, Out = 1.6f; var worn = Undress(); CanLetGo("Get out");
+            BeginUnderRide(); var edge = Flat(w.St["soak8"].Stand); yield return WalkRound(edge, 5); var cam = Rig.Cam.transform; Vector3 c0 = cam.position; var r0 = cam.rotation; BeltSeat(true); AirSounds.Under("splash", 0.45f); Vector3 seat = w.O + new Vector3(20.4f, -0.42f, 23.4f), from = edge + new Vector3(-0.4f, 0.1f, 0); float gone = 0, gone0 = 0; const float In = 1.8f, Stay = 11, Out = 1.6f; var worn = Undress(); CanLetGo("Get out");
             Hud.Say("Hot. Hot hot hot. ...Oh, that's nice.", Hud.Gold, 3.2f);
             while (gone < In + Stay + Out && ShopIn == w)
             {
