@@ -19,7 +19,7 @@ namespace PocketPet
         {
             var scan = new Town.WallScan(Town, new Rect(g.MinX - 2, g.MinZ - 2, g.Width + 4, g.Depth + 4), null, true) { AtOnce = true };
             foreach (var root in gameObject.scene.GetRootGameObjects()) for (var e = scan.Read(root.transform, null, t => "off"); e.MoveNext();) { }
-            var seen = new HashSet<Vector2Int>(); var next = new Queue<Vector2Int>(); var bad = new List<Vector2Int>(); int edges = 0;
+            scan.People(); var seen = new HashSet<Vector2Int>(); var next = new Queue<Vector2Int>(); var bad = new List<Vector2Int>(); int edges = 0;
             var c0 = HouseGrid.ToCell(You.transform.position); if (!g.Walkable(c0)) c0 = g.NearestWalkable(c0, c0); seen.Add(c0); next.Enqueue(c0);
             while (next.Count > 0)
             {
@@ -36,6 +36,7 @@ namespace PocketPet
             }
             string list = ""; for (int i = 0; i < bad.Count && i < 14; i++) list += " " + bad[i]; wrong(bad.Count);
             note((bad.Count == 0 ? "PASS  " : "FAIL  ") + name + ": " + seen.Count + " squares to walk on, " + edges + " edges, " + bad.Count + " blocked with nothing there" + list);
+            if (bad.Count > 0) { var all = new StringBuilder("    all of " + name + ":"); foreach (var b in bad) all.Append(" " + b.x + "," + b.y + "/" + scan.Floor(b.x + 0.5f, b.y + 0.5f)); note(all.ToString()); }
             if (bad.Count > 0 && roomShot < 2200)
             {
                 var at = HouseGrid.ToWorld(bad[bad.Count / 2]) + Vector3.up; Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = at; Rig.Yaw = 30; Rig.Pitch = 50; Rig.Distance = 6; Rig.Snap(); yield return snap(roomShot++ + "-" + name.Replace(' ', '-'), 0.3f);

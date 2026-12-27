@@ -85,6 +85,16 @@ namespace PocketPet
                 }
             }
 
+            /// Somebody standing or sitting there is something you see.
+            public void People()
+            {
+                foreach (var s in UnityEngine.Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None))
+                    if (s.enabled && s.gameObject.activeInHierarchy) { var c = s.bounds.center; for (float x = -0.25f; x < 0.3f; x += 0.25f) for (float z = -0.25f; z < 0.3f; z += 0.25f) Mark(c.x + x, c.z + z, Seen); }
+            }
+
+            /// The floor there: how high it is, or that there's none (within 4 m down).
+            public string Floor(float x, float z) { int i = Index(x, z); return i < 0 || landTop[i] == sbyte.MinValue ? "none" : (landTop[i] / 20f).ToString("0.0"); }
+
             static Bounds Bounds(Bounds b, Matrix4x4 m)
             {
                 var c = m.MultiplyPoint3x4(b.center); Vector3 x = m.GetColumn(0), y = m.GetColumn(1), z = m.GetColumn(2), e = b.extents;
