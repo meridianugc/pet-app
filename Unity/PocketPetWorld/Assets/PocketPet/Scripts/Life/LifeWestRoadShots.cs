@@ -26,13 +26,20 @@ namespace PocketPet
 
         IEnumerator WestRoadTour(Func<string, float, IEnumerator> snap, Action<string> note)
         {
-            var land = Abroad.Coast; note(""); yield return WestWalls(land, note); yield return snap("1797-walls-checked", 1); WestLanes(land, note); yield return null; WestClosed(land, note); yield return null;
+            var land = Abroad.Coast; note(""); yield return WestWalls(land, note, snap); yield return snap("1797-walls-checked", 1); WestLanes(land, note); yield return null; WestClosed(land, note); yield return null;
             Save.minute = 13 * 60; if (!InCar) { MyCar.gameObject.SetActive(true); EnterCar(); } Hud.CloseModal(); Rig.Bounds = Town.CamBounds;
+            yield return WestDrives(snap, note, r => !r.City); note(WestWhole());
+        }
+
+        /// Drives your car along every road that `which` picks, there and back.
+        IEnumerator WestDrives(Func<string, float, IEnumerator> snap, Action<string> note, Func<West.Road, bool> which)
+        {
             int road = 0; foreach (var r in West.Roads)
             {
+                if (!which(r)) continue;
                 foreach (bool back in new[] { false, true })
                 {
-                    float from = 4, to = Mathf.Min(r.Len, r.Stop) - 9; if (r == West.Pch) { from = West.TubeEnd - West.PortalZ + 30; for (int i = 0; i < r.P.Count; i++) if (r.P[i].x < West.NorthEnd + 16) { to = r.L[i]; break; } } if (Mathf.Abs(r.P[r.P.Count - 1].z - West.InlandEnd) < 1) to -= 3;
+                    float from = 4, to = Mathf.Min(r.Len, r.Stop) - 9; if (r == West.Pch) { from = West.TubeEnd - West.PortalZ + 30; for (int i = 0; i < r.P.Count; i++) if (r.P[i].x < West.NorthEnd + 16) { to = r.L[i]; break; } }
                     var line = new List<Vector3>(); float lane = r.Half * 0.5f; for (float s = from; s < to; s += 4) { var p = r.At(s, out _); var d = r.Dir(s); d.y = 0; d.Normalize(); line.Add(West.W(p + new Vector3(d.z, 0, -d.x) * (back ? -lane : lane))); }
                     if (back) line.Reverse(); if (line.Count < 4) continue; int bumps = 0; string where = ""; void Bump(float v) { bumps++; if (where.Length < 200) { var q = West.S(MyCar.transform.position.x, MyCar.transform.position.z); where += $" {q.x:0},{q.y:0}"; } }
                     MyCar.Stop(); MyCar.transform.SetPositionAndRotation(line[0] + Vector3.up * 0.05f, Quaternion.LookRotation(Flat(line[2] - line[0]))); Rig.Snap(); WestRush(MePos, 200); yield return null; MyCar.Bumped += Bump;
@@ -42,15 +49,15 @@ namespace PocketPet
                     yield return snap($"1798-road-{road++:00}", 1);
                 }
             }
-            note(WestWhole());
         }
 
         /// Puts up every piece once and looks for something standing at each of its walls.
-        IEnumerator WestWalls(Abroad.Land land, Action<string> note)
+        IEnumerator WestWalls(Abroad.Land land, Action<string> note, Func<string, float, IEnumerator> snap, bool city = false)
         {
             bool was = MeshDiet.Off; MeshDiet.Off = true; int all = 0, ghosts = 0, wide = 0, closed = 0; var list = new List<string>();
-            foreach (var p in Town.WestParcels)
+            int done = 0; foreach (var p in Town.WestParcels)
             {
+                if (LaParcel(p) != city || p.Name.StartsWith("LA far")) continue; if (++done % 150 == 0) yield return snap($"1796-walls-{done / 150:00}", 1);
                 if (p.Root != null) Town.ParcelDown(p); while (!Town.ParcelStep(p)) { } Settle(p); if (p.Solids.Count == 0) { Town.ParcelDown(p); continue; }
                 var seen = new HashSet<long>(); long Key(int x, int z) => ((long)x << 32) ^ (uint)z; const float Cell = 0.5f; float Floor(float x, float z) => p.At.y > 1 ? p.At.y : p.Lo > 0 ? West.PierY : Abroad.H(x, z);
                 void Mark(Vector3 lo, Vector3 hi) { float g = Floor((lo.x + hi.x) / 2, (lo.z + hi.z) / 2); if (hi.y < g + 0.3f || lo.y > g + 2.3f) return; int x0 = Mathf.FloorToInt(lo.x / Cell), x1 = Mathf.FloorToInt(hi.x / Cell), z0 = Mathf.FloorToInt(lo.z / Cell), z1 = Mathf.FloorToInt(hi.z / Cell); if ((x1 - x0 + 1) * (z1 - z0 + 1) > 6000) return; for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) seen.Add(Key(x, z)); }
@@ -74,11 +81,12 @@ namespace PocketPet
         }
 
         /// Every lane and both sidewalks of every road, a metre at a time.
-        void WestLanes(Abroad.Land land, Action<string> note)
+        void WestLanes(Abroad.Land land, Action<string> note, bool city = false)
         {
             foreach (var r in West.Roads)
             {
-                float to = Mathf.Min(r.Len, r.Stop) - 3, from = r == West.Pch ? 6 : 0, off = 0; int bad = 0, side = 0; string where = "", offAt = ""; if (r == West.Pch) for (int i = 0; i < r.P.Count; i++) if (r.P[i].x < West.NorthEnd + 13) { to = r.L[i]; break; } if (Mathf.Abs(r.P[r.P.Count - 1].z - West.InlandEnd) < 1) to -= 2;
+                if (r.City != city) continue;
+                float to = Mathf.Min(r.Len, r.Stop) - 3, from = r == West.Pch ? 6 : 0, off = 0; int bad = 0, side = 0; string where = "", offAt = ""; if (r == West.Pch) for (int i = 0; i < r.P.Count; i++) if (r.P[i].x < West.NorthEnd + 13) { to = r.L[i]; break; }
                 foreach (float lat in new[] { -r.Half - r.Walk * 0.6f, -r.Half + 1.1f, -r.Half * 0.5f, 0, r.Half * 0.5f, r.Half - 1.1f, r.Half + r.Walk * 0.6f })
                 {
                     Vector3 last = Vector3.zero;
@@ -94,15 +102,17 @@ namespace PocketPet
         }
 
         /// Walks everywhere you can walk, from the pier's gate on, and sees whether that ever leads out of the finished mile.
-        void WestClosed(Abroad.Land land, Action<string> note)
+        void WestClosed(Abroad.Land land, Action<string> note, bool city = false)
         {
             const float Step = 1.5f; var seen = new HashSet<long>(); var todo = new Queue<(int x, int z, float y)>(); long Key(int x, int z) => ((long)x << 32) ^ (uint)z; int outside = 0; string where = ""; var via = new Dictionary<long, long>(); float feet = Abroad.Feet;
             void Begin(float x, float z) { int i = Mathf.RoundToInt(x / Step), j = Mathf.RoundToInt(z / Step); seen.Add(Key(i, j)); todo.Enqueue((i, j, West.Ground(i * Step, j * Step))); }
-            Begin(-30, 60); Begin(-400, 0); Begin(-1300, West.TopRoad(-1300)); Begin(-880, 200); Begin(-250, 214); Begin(700, -6);
-            while (todo.Count > 0 && seen.Count < 1500000)
+            if (city) { Begin(-394, 700); Begin(-1171, 2150); Begin(-120, 3440); } else { Begin(-30, 60); Begin(-400, 0); Begin(-1300, West.TopRoad(-1300)); Begin(-880, 200); Begin(-250, 214); Begin(700, -6); }
+            while (todo.Count > 0 && seen.Count < (city ? 5000000 : 1500000))
             {
                 var (i, j, y) = todo.Dequeue(); float x = i * Step, z = j * Step, d = z - West.C(x);
-                if (x < -1842 || x > West.SouthEnd + 6 || x > 190 && z > 248 || d > 420 || x > -780 && x < 180 && z > West.InlandEnd + 7 || x < -960 && x > -1600 && d > 205) {
+                // Los Angeles is walked by its own tour.
+                if (!city && z > West.InlandEnd + 7 && West.InLA(x, z, 2)) continue; if (city && z < West.InlandEnd - 2) continue;
+                if (city ? !West.InLA(x, z, 2) || z > West.LaRiver + 2 : x < -1842 || x > West.SouthEnd + 6 || x > 190 && z > 248 || d > 420 || x > -780 && x < 180 && z > West.InlandEnd + 7 || x < -960 && x > -1600 && d > 205) {
                     // The first one tells how it got there.
                     if (outside++ == 0) { long at = Key(i, j); for (int b = 0; b < 10; b++) { where += $" {(at >> 32) * Step:0.0},{(int)(uint)at * Step:0.0}"; if (!via.TryGetValue(at, out at)) break; } }
                     continue;

@@ -15,7 +15,7 @@ namespace PocketPet
         /// A home by the road: the middle of its front, which way that looks (in the shore's frame), metres to the sidewalk.
         public struct Home
         {
-            public Vector3 At; public float Turn, Gap; public int N, End; public bool Canyon, Village;     // End: the side (-1 or 1) nobody lives on
+            public Vector3 At; public float Turn, Gap; public int N, End; public bool Canyon, Village, City;     // End: the side (-1 or 1) nobody lives on
             /// Metres from the front to the sidewalk at x along the front: the streets run at a slant to their houses.
             public float GapAt(float x) { var q = At + Quaternion.Euler(0, Turn, 0) * new Vector3(x, 0, 0); return Village ? Gap : Canyon ? Mathf.Abs(AtZ(Canyon0, q.z).x - At.x) - 7.1f : Mathf.Abs(TopRoad(q.x) - At.z) - 7.2f * Mathf.Sqrt(1 + Mathf.Pow((TopRoad(q.x + 2) - TopRoad(q.x - 2)) / 4, 2)); }
         }
@@ -45,7 +45,7 @@ namespace PocketPet
                     float z = (e > 0 ? 150 : 158) + i * 32; var m = AtZ(Canyon, z); var at = new Vector3(m.x + e * 12.5f, m.y, z); Homes.Add(new Home { At = at, Turn = e > 0 ? -90 : 90, Gap = 5.5f, N = i * 2 + (e > 0 ? 3 : 8), Canyon = true });
                     Pads.Add((Rect.MinMaxRect(e > 0 ? at.x - 2.5f : at.x - 28, z - 11, e > 0 ? at.x + 28 : at.x + 2.5f, z + 11), m.y));
                 }
-            PlanVillageHomes(); PlanDumeHomes(); PlanEdges();
+            PlanVillageHomes(); PlanDumeHomes(); PlanLaHomes(); PlanEdges();
         }
 
         static void PlanEdges()
@@ -61,8 +61,7 @@ namespace PocketPet
             // The town: garden walls, and hoardings where its streets are still being built.
             const float End = InlandEnd + 1;
             Add(Rim.Wall, null, V(106, 17), V(106, 50)); Add(Rim.Wall, null, V(106, 50), V(112, 50.4f)); Add(Rim.Wall, null, V(140, 50.4f), V(164, 50.4f)); Add(Rim.Wall, null, V(106, 78), V(106, 127)); Add(Rim.Wall, null, V(106, 78), V(112, 77.6f)); PlanVeniceEdges(Add); Add(Rim.Works, "2ND ST CLOSED", V(106, 127), V(106, 149)); Add(Rim.Wall, null, V(106, 149), V(106, 203)); Add(Rim.Works, "3RD ST CLOSED", V(106, 203), V(106, 225)); Add(Rim.Wall, null, V(106, 225), V(106, 280)); Add(Rim.Works, "4TH ST CLOSED", V(106, 280), V(106, 304)); Add(Rim.Wall, null, V(106, 304), V(106, 359)); Add(Rim.Works, "5TH ST CLOSED", V(106, 359), V(106, 381)); Add(Rim.Wall, null, V(106, 381), V(106, End));
-            float x = 106; for (int i = 0; i < Streets.Length; i++) { float a = StreetX(i) + 11, b = StreetX(i) - 11; Add(Rim.Wall, null, V(x, End), V(a, End)); Add(Rim.Works, "ROAD WORK", V(a, End), V(b, End)); x = b; }
-            Add(Rim.Wall, null, V(x, End), V(-792, End), V(-792, 381)); Add(Rim.Works, "5TH ST CLOSED", V(-792, 381), V(-792, 359)); Add(Rim.Wall, null, V(-792, 359), V(-792, 304)); Add(Rim.Works, "4TH ST CLOSED", V(-792, 304), V(-792, 280)); Add(Rim.Wall, null, V(-792, 280), V(-792, 225)); Add(Rim.Works, "3RD ST CLOSED", V(-792, 225), V(-792, 203)); Add(Rim.Works, "2ND ST CLOSED", V(-792, 127), V(-792, 149));
+            PlanLaEdges(Add); Add(Rim.Works, "5TH ST CLOSED", V(-792, 381), V(-792, 359)); Add(Rim.Wall, null, V(-792, 359), V(-792, 304)); Add(Rim.Works, "4TH ST CLOSED", V(-792, 304), V(-792, 280)); Add(Rim.Wall, null, V(-792, 280), V(-792, 225)); Add(Rim.Works, "3RD ST CLOSED", V(-792, 225), V(-792, 203)); Add(Rim.Works, "2ND ST CLOSED", V(-792, 127), V(-792, 149));
             // The canyon and the Palisades: ranch fence behind the last gardens, a gate where a road goes on into the hills.
             Add(Rim.Fence, null, V(-792, 206), V(-806, 250), V(-806, 362), can0); Add(Rim.Gate, "FIRE ROAD  NO ENTRY", can0, can1);
             var back = new List<Vector2> { can1, V(-898, 366), V(-901, 330), V(-919, 260), V(-942, 215), V(-957, 186), V(-1000, 186), V(-1040, 184), V(-1085, 180), V(-1121, 180), sun0 }; Add(Rim.Fence, null, back.ToArray());
@@ -91,9 +90,9 @@ namespace PocketPet
             foreach (var h in West.Homes)
             {
                 var home = h; var turn = Quaternion.Euler(0, h.Turn, 0); Vector3 a = h.At + turn * V(-11.5f, 0, -27), b = h.At + turn * V(11.5f, 0, h.Gap);
-                var p = Put((h.Canyon ? "Canyon home " : h.Village ? "Village home " : "Palisades home ") + n++, Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z), Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z), h.Canyon ? 420 : h.Village ? 320 : 760, h.At.y, t => t.WestHillHouse(home), h.At.x, h.At.z); p.Yaw = West.Yaw + h.Turn; if (h.Village) VillageTwin(p, h);
+                var p = Put((h.Canyon ? "Canyon home " : h.City ? "LA home " : h.Village ? "Village home " : "Palisades home ") + n++, Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z), Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z), h.Canyon ? 420 : h.Village ? 320 : 760, h.At.y, t => t.WestHillHouse(home), h.At.x, h.At.z); p.Yaw = West.Yaw + h.Turn; if (h.City) LaTwin(p, h.At.x, h.At.z); else if (h.Village) VillageTwin(p, h);
                 // Its garden is made of small things: they're there well before you could make them out.
-                Vector3 c = h.At + turn * V(-11.5f, 0, -2); p = Put("Garden " + n++, Mathf.Min(c.x, b.x), Mathf.Min(c.z, b.z), Mathf.Max(c.x, b.x), Mathf.Max(c.z, b.z), 260, h.At.y, t => t.WestHillHomeSteps(home), h.At.x, h.At.z); p.Yaw = West.Yaw + h.Turn;
+                Vector3 c = h.At + turn * V(-11.5f, 0, -2); p = Put((h.City ? "LA garden " : "Garden ") + n++, Mathf.Min(c.x, b.x), Mathf.Min(c.z, b.z), Mathf.Max(c.x, b.x), Mathf.Max(c.z, b.z), 260, h.At.y, t => t.WestHillHomeSteps(home), h.At.x, h.At.z); p.Yaw = West.Yaw + h.Turn;
             }
             foreach (var r in new[] { West.Canyon, West.Chautauqua, West.Bluffs, West.Sunset, West.Ocean, West.Incline, West.Topanga, West.MalibuCanyon, West.Tyler, West.Westward })
                 for (float s = r == West.Ocean ? 850 : 0; s < Mathf.Min(r.Len, r.Stop) - 1; s += 100) { float a = s, b = Mathf.Min(s + 100, Mathf.Min(r.Len, r.Stop)); var road = r; var m = r.At((a + b) / 2, out _); Put("Roadside " + n++, m.x - 54, m.z - 54, m.x + 54, m.z + 54, 380, 0, t => t.WestRoadsideSteps(road, a, b)).Hi = 1e5f; }
@@ -268,7 +267,7 @@ namespace PocketPet
             if (Trees.Material == null) yield break; var rng = new System.Random(seed * 71 + 13); float R() => (float)rng.NextDouble(); while (scrub.Count < 4) { scrub.Add(Trees.Clump("Scrub " + scrub.Count, ScrubSpots(scrub.Count))); yield return null; } var k = new Kit { Chart = true }; bool any = false;
             for (int i = 0; i < 46; i++)
             {
-                float x = x0 + R() * 100, z = z0 + R() * 100, y = West.Ground(x, z); bool tree = i < 15; if (West.RoadAt(x, z, tree ? 6.5f : 5.8f) != null || West.InVillage(x, z) || x < -2100 && West.PadAt(x, z - West.C(x)) > 0.15f || x > -796 && z < West.InlandEnd + 6 || x < -1000 && x > -1092 && z < 120) continue; bool home = false;
+                float x = x0 + R() * 100, z = z0 + R() * 100, y = West.Ground(x, z); bool tree = i < 15; if (West.RoadAt(x, z, tree ? 6.5f : 5.8f) != null || West.InVillage(x, z) || x < -2100 && West.PadAt(x, z - West.C(x)) > 0.15f || x > -796 && z < West.InlandEnd + 6 || West.InLA(x, z, 8) || x < -1000 && x > -1092 && z < 120) continue; bool home = false;
                 foreach (var h in West.Homes) { var l = Quaternion.Euler(0, -h.Turn, 0) * (V(x, 0, z) - h.At); if (Mathf.Abs(l.x) < 13 && l.z > -29 && l.z < h.Gap + 2) { home = true; break; } } if (home) continue;
                 float ex = West.Ground(x + 2, z) - West.Ground(x - 2, z), ez = West.Ground(x, z + 2) - West.Ground(x, z - 2), steep = Mathf.Sqrt(ex * ex + ez * ez) / 4; if (steep > (tree ? 0.55f : 0.8f)) { if (steep < 1.2f && i % 3 == 0) { Boulder(k, V(x, y - 0.2f, z), 0.5f + R() * 0.7f, 0.5f + R() * 0.5f, rng.Next(99), "#B79A6C"); any = true; } continue; }
                 if (tree) { var go = new GameObject("Oak").transform; go.SetParent(root, false); go.localPosition = V(x, y - 0.25f, z); go.localRotation = Quaternion.Euler(0, R() * 360, 0); float size = 5.4f + R() * 3; Trees.Grow(go, i % 4 == 0 ? Trees.Kind.Linden : Trees.Kind.Oak, V(size * 0.9f, size, size * 0.9f), rng.Next(99)); }

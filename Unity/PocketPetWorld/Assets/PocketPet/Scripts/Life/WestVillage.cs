@@ -59,7 +59,7 @@ namespace PocketPet
 
         readonly Dictionary<string, int> villageUp = new Dictionary<string, int>();
         static string VillageHomeRow(West.Home h) => "village homes " + (h.At.z > 300 ? 9 : h.Turn == 0 ? 0 : 1) + "-" + Mathf.FloorToInt((-1130 - h.At.x) / 110);
-        static int VillageRowOf(string row) { int n = 0; foreach (var h in West.Homes) if (h.Village && VillageHomeRow(h) == row) n++; return n; }
+        static int VillageRowOf(string row) { int n = 0; foreach (var h in West.Homes) if (h.Village && !h.City && VillageHomeRow(h) == row) n++; return n; }
         /// The simple shapes of a row of homes go once every real one in it stands.
         void VillageTwin(Parcel p, West.Home h)
         {
@@ -90,7 +90,7 @@ namespace PocketPet
                 }
             var kits = new Dictionary<string, Kit>(); var level = new Dictionary<string, float>(); foreach (var h in West.Homes)
             {
-                if (!h.Village) continue; string row = VillageHomeRow(h); if (!kits.TryGetValue(row, out var k)) kits[row] = k = new Kit { Chart = true }; level[row] = h.At.y; int s = h.N; float back = h.Turn == 0 ? -1 : 1, high = 4.6f + s % 3 * 0.8f; var c = V(h.At.x, 0, h.At.z + back * 9);
+                if (!h.Village || h.City) continue; string row = VillageHomeRow(h); if (!kits.TryGetValue(row, out var k)) kits[row] = k = new Kit { Chart = true }; level[row] = h.At.y; int s = h.N; float back = h.Turn == 0 ? -1 : 1, high = 4.6f + s % 3 * 0.8f; var c = V(h.At.x, 0, h.At.z + back * 9);
                 k.Block(Pt(wall[s % 4], 0.2f), c, V(13, high, 11), 0, 0.5f, false); k.Block(Pt(tile[s % 3], 0.15f), c + Vector3.up * high, V(13.8f, 0.6f, 11.8f)); k.Box(FarPane, c + Vector3.up * 2.4f, V(9, 1.5f, 11.06f));
             }
             foreach (var kv in kits) { var steps = kv.Value.BuildSteps(holder, "Far village homes", true, true); while (steps.MoveNext()) yield return null; kv.Value.Built.transform.localPosition = V(0, level[kv.Key], 0); westFar[kv.Key] = kv.Value.Built; }

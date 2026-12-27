@@ -209,7 +209,7 @@ namespace PocketPet
             Lands.Add(new Land
             {
                 Id = "west", Name = "Santa Monica", Airport = "I-10", Code = "WST", Language = "English", Hello = "Welcome to the coast!", Thanks = "Thanks!", Currency = "dollar",
-                Origin = West.O, Area = Rect.MinMaxRect(West.O.x - 1300, West.O.y - 1200, West.O.x + 590, West.O.y + 6700), Height = West.Height,
+                Origin = West.O, Area = Rect.MinMaxRect(West.O.x - 1300, West.O.y - 1200, West.O.x + 4100, West.O.y + 6700), Height = West.Height,
             });
         }
 

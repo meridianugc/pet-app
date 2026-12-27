@@ -26,6 +26,13 @@ namespace PocketPet
             new MainShop { Name = "Swarthmore Books", Color = "#31513F", Kind = "books", Frame = "#F4F0E4", Awning = "#4E7A5E" }, new MainShop { Name = "Palisades Provisions", Color = "#7C5A34", Kind = "deli", Frame = "#F6F1E4", Awning = "#C7A268" },
             new MainShop { Name = "Alphabet Toys", Color = "#D9572F", Kind = "toys", Frame = "#F7F2E6", Awning = "#F0B03C" }, new MainShop { Name = "Via Paz Flowers", Color = "#A84A72", Kind = "flowers", Frame = "#F4EFE4", Awning = "#DFA0BB" },
             new MainShop { Name = "Mesa Bakehouse", Color = "#8A5A3C", Kind = "bakery", Frame = "#EFE8DA", Awning = "#D8B48A" }, new MainShop { Name = "Highlands Linen", Color = "#40607A", Kind = "clothes", Frame = "#F3F1EA", Awning = "#8FA9BD" },
+            // 824 and up: Los Angeles. General, then Hollywood (834), Beverly Hills (840), Koreatown (845), downtown (850).
+            new MainShop { Name = "Pico Auto Parts", Color = "#B5382E", Kind = "parts", Frame = "#2B2E33" }, new MainShop { Name = "Olympic Donuts", Color = "#E07FA0", Kind = "bakery", Frame = "#FFF4E4", Awning = "#F4B6BF" }, new MainShop { Name = "El Farolito Grill", Color = "#2A7A4B", Kind = "diner", Frame = "#F4E6C6", Awning = "#D9472F" }, new MainShop { Name = "Sunbeam Laundry", Color = "#2F7FB8", Kind = "clinic", Frame = "#EAF1F4" }, new MainShop { Name = "Fairfax Vintage", Color = "#7A4B8C", Kind = "clothes", Frame = "#EFE6D3", Awning = "#B78AC8" },
+            new MainShop { Name = "La Brea Bagels", Color = "#A8702F", Kind = "bakery", Frame = "#F6EFDF", Awning = "#D8A95A" }, new MainShop { Name = "Silver Screen Video", Color = "#26324F", Kind = "tech", Frame = "#D9DEE2" }, new MainShop { Name = "Westside Drugs", Color = "#1F6FA8", Kind = "pharmacy", Frame = "#E6EEF2" }, new MainShop { Name = "Canyon Coffee", Color = "#5A3A24", Kind = "deli", Frame = "#EFE6D3", Awning = "#8E6A46" }, new MainShop { Name = "Vermont Florist", Color = "#C2387E", Kind = "flowers", Frame = "#F4F0E4", Awning = "#E39AB4" },
+            new MainShop { Name = "Star Souvenirs", Color = "#C8202F", Kind = "toys", Frame = "#1D2026", Awning = "#F0B03C" }, new MainShop { Name = "Cahuenga Books", Color = "#3A5A44", Kind = "books", Frame = "#22301F", Awning = "#6B8E5A" }, new MainShop { Name = "Neon Wig & Costume", Color = "#D13C9A", Kind = "salon", Frame = "#241A2C", Awning = "#7C3FC0" }, new MainShop { Name = "Vine Street Vinyl", Color = "#1F1F24", Kind = "books", Frame = "#C8452F", Awning = "#30343A" }, new MainShop { Name = "Midnight Slice", Color = "#D9472F", Kind = "diner", Frame = "#1D2A33", Awning = "#E8C36A" }, new MainShop { Name = "Boulevard Boots", Color = "#8A5A3C", Kind = "clothes", Frame = "#2D201A", Awning = "#C98A4B" },
+            new MainShop { Name = "Maison Doree", Color = "#1B1B1D", Kind = "clothes", Frame = "#D8C79A", Awning = "#1B1B1D" }, new MainShop { Name = "Bellucci", Color = "#3F2B1E", Kind = "clothes", Frame = "#E9DFC8", Awning = "#7A5A3C" }, new MainShop { Name = "Aurum Jewelers", Color = "#0F3B36", Kind = "tech", Frame = "#D9B24A", Awning = "#14504A" }, new MainShop { Name = "Canon Drive Salon", Color = "#B79A6C", Kind = "salon", Frame = "#F7F3EA", Awning = "#E6D9BE" }, new MainShop { Name = "Petit Palmier", Color = "#D98AA0", Kind = "bakery", Frame = "#FFF6EC", Awning = "#EBC0CB" },
+            new MainShop { Name = "Seoul Garden BBQ", Color = "#B5281E", Kind = "diner", Frame = "#26201C", Awning = "#E0762B" }, new MainShop { Name = "Hanbit Bakery", Color = "#E8A23A", Kind = "bakery", Frame = "#FBF3E0", Awning = "#F2C76A" }, new MainShop { Name = "Kpop Corner", Color = "#5B5FC7", Kind = "toys", Frame = "#EDEBFA", Awning = "#E07FD0" }, new MainShop { Name = "Glow Skin Lab", Color = "#4FB3BF", Kind = "pharmacy", Frame = "#F2FAFA", Awning = "#9FDDE3" }, new MainShop { Name = "Wilshire Karaoke", Color = "#7C2FC0", Kind = "tech", Frame = "#1D1826" },
+            new MainShop { Name = "Spring St Coffee", Color = "#2E2A26", Kind = "deli", Frame = "#E9DFC8", Awning = "#5A4A3A" }, new MainShop { Name = "Grand Avenue Deli", Color = "#A83A2A", Kind = "deli", Frame = "#F3ECDD", Awning = "#C8562F" }, new MainShop { Name = "Hill St Tailors", Color = "#2F4058", Kind = "clothes", Frame = "#D9D3C6", Awning = "#40607A" }, new MainShop { Name = "Bunker Hill Books", Color = "#6B2F2A", Kind = "books", Frame = "#EFE6D3", Awning = "#8C4A38" }, new MainShop { Name = "Sakura Sweets", Color = "#E58AAB", Kind = "bakery", Frame = "#FFF4F4", Awning = "#F4C4D4" }, new MainShop { Name = "Little Tokyo Toys", Color = "#C8202F", Kind = "toys", Frame = "#FBF8F0", Awning = "#E5482D" },
         };
         static readonly int[] WestPick = { 800, 801, 802, 803, 804, 805, 806, 807, 808, 809, 810, 811 }, WestPromenade = { 812, 813, 814, 815, 816, 817, 800, 803, 808, 810 }, VillagePick = { 818, 819, 820, 821, 822, 823, 805, 808, 811 };
         static readonly int[] WestTall = { 8, 7, 9, 4, 8, 5, 1, 7 }, WestLow = { 9, 11, 8, 1, 9, 2 };
@@ -58,7 +65,7 @@ namespace PocketPet
                 for (int row = 0; row < WestRowZ.Length; row++) { int w = row; string far = "block" + n + "-" + w; var (z0, z1) = WestRowZ[w]; var p = Put("Santa Monica " + n + " row " + w, x0, z0, x1, z1, w < 2 ? 300 : 250, West.TownY, t => t.WestBlockSteps(n, w)); p.Shown = (q, up) => { if (westFar.TryGetValue(far, out var g) && g != null) g.SetActive(!up); }; }
                 Put("Palisades Park " + n, x0 - 10, 26, x1 + 10, 56, 330, West.TownY, t => t.WestParkSteps(n));
             }
-            PlanWestDowntown(); PlanWestVenice(); PlanWestVillage(); PlanWestMalibu();
+            PlanWestDowntown(); PlanWestVenice(); PlanWestVillage(); PlanWestMalibu(); PlanWestLA();
             Put("Pier bridge", -8, PierBridgeEnd, 8, 56, 560, 0, t => t.WestPierBridgeSteps()); Put("Pier deck", -88, West.PierTip, 48, West.PierFoot, 900, 0, t => t.WestPierSteps()).Lo = 5.5f;
             Put("Pier coaster", -86, -262, -11, -104, 1100, West.PierY, t => t.WestCoasterSteps(), -CoasterOffX, -CoasterOffZ).Hi = 60; Put("Pier wheel", 12, -236, 46, -164, 1300, West.PierY, t => t.WestWheelSteps()).Hi = 60;
             Put("Pier stands", -11, West.PierTip, 11, West.PierFoot, 260, West.PierY, t => t.WestStandSteps()).Hi = 60; Put("Pier life", -42, West.PierTip, 42, West.PierFoot, 240, West.PierY, t => t.WestPierLifeSteps()).Hi = 60; Put("Footbridge", -304, -46, -296, 48, 420, 0, t => t.WestFootbridgeSteps());
@@ -89,7 +96,7 @@ namespace PocketPet
                     foreach (var (foot, look, floors, streets, joined, seed) in WestBlock(i, row)) FarHouse(k, foot, look, floors, joined, seed);
                     var steps = k.BuildSteps(holder, "Far block", true, true); while (steps.MoveNext()) yield return null; k.Built.transform.localPosition = V(0, West.TownY, 0); westFar["block" + i + "-" + row] = k.Built;
                 }
-            // Santa Monica goes on behind 5th Street, then the flat city, then downtown's towers in the haze.
+            // Behind 5th Street Los Angeles begins (WestLA.cs). South of both the flat city goes on into the haze.
             var rng = new System.Random(26);
             {
                 // South of the pier, on both sides of the highway's cut: low blocks, so the cut runs through a town.
@@ -100,30 +107,13 @@ namespace PocketPet
                 var steps = k.BuildSteps(holder, "South side", false, true); while (steps.MoveNext()) yield return null; k.Built.transform.localPosition = V(0, West.TownY, 0);
             }
             { var venice = VeniceFar(holder); while (venice.MoveNext()) yield return null; var village = VillageFar(holder); while (village.MoveNext()) yield return null; var malibu = MalibuFar(holder); while (malibu.MoveNext()) yield return null; }
-            for (int c = 0; c < 5; c++)
-            {
-                WestStage = "city behind";
-                var k = new Kit { Chart = true };
-                for (int col = c * 3 - 3; col < c * 3; col++)
-                    for (int row = 0; row < 4; row++)
-                    {
-                        float x0 = -100 * (col + 1) + 11, z = 406 + row * 78; if (x0 < -790) continue;
-                        for (int j = 0; j < 3; j++) { float w = 22 + rng.Next(6), d = 24 + rng.Next(14); int fl = rng.Next(9) == 0 ? 12 + rng.Next(8) : 1 + rng.Next(row < 2 ? 7 : 4); FarHouse(k, new Rect(x0 + j * 26, z + (j % 2) * 26, w, d), (rng.Next(3) == 0 ? WestTall : WestLow)[rng.Next(6)], fl, 0, rng.Next(400)); }
-                    }
-                var steps = k.BuildSteps(holder, "City behind", false, true); while (steps.MoveNext()) yield return null; k.Built.transform.localPosition = V(0, West.TownY, 0); yield return null;
-            }
             {
                 var k = new Kit { Chart = true }; string[] wall = { "#D9CDB9", "#E6DFD0", "#C9B49A", "#BFC4C6", "#D8B79A", "#EFE8DA" }; string[] roof = { "#B0603F", "#8C8478", "#A8A296", "#7E6A58" }; var leaf = new[] { Pt("#5E7A44", 0.1f), Pt("#6F8A4C", 0.1f), Pt("#4F6B3E", 0.1f) };
                 WestStage = "horizon"; for (int i = 0; i < 900; i++)
                 {
-                    float x = -720 + (float)rng.NextDouble() * 2700, z = 700 + (float)(rng.NextDouble() * rng.NextDouble()) * 2400, y = West.Ground(x, z) - 0.5f; float w = 10 + rng.Next(22), d = 9 + rng.Next(16), h = rng.Next(14) == 0 ? 18 + rng.Next(30) : 5 + rng.Next(7);
+                    float x = 470 + (float)rng.NextDouble() * 2300, z = 420 + (float)rng.NextDouble() * 3700, y = West.Ground(x, z) - 0.5f; if (West.InLA(x, z, 30)) continue; float w = 10 + rng.Next(22), d = 9 + rng.Next(16), h = rng.Next(14) == 0 ? 18 + rng.Next(30) : 5 + rng.Next(7);
                     k.Block(Pt(wall[rng.Next(6)], 0.2f), V(x, y, z), V(w, h, d), 0, 0.5f, false); k.Block(Pt(roof[rng.Next(4)], 0.15f), V(x, y + h, z), V(w + 0.6f, 0.7f, d + 0.6f)); if (i % 2 == 0) k.Dome(leaf[i % 3], V(x + w * 0.7f, y + 1, z + 3), 5, 7, 6, 2);
                     if (i % 60 == 59) yield return null;
-                }
-                for (int i = 0; i < 34; i++)
-                {
-                    float x = 420 + (float)rng.NextDouble() * 520, z = 2150 + (float)rng.NextDouble() * 420; float w = 34 + rng.Next(20); int fl = 24 + rng.Next(18) + (i % 6 == 0 ? 26 : 0); FarHouse(k, new Rect(x, z, w, w), TallLooks[i % TallLooks.Length], fl, 0, i * 7, West.TownY - 4);
-                    if (i % 5 == 0) k.Tube(Pt("#C8CDD0", 0.5f), V(x + w / 2, West.TownY + fl * 3.8f, z + w / 2), V(x + w / 2, West.TownY + fl * 3.8f + 34, z + w / 2), 0.9f, 6, false, 0.2f);
                 }
                 var steps = k.BuildSteps(holder, "City to the horizon", false, true); while (steps.MoveNext()) yield return null;
             }
@@ -133,7 +123,7 @@ namespace PocketPet
                 var k = new Kit { Chart = true }; var leaf = new[] { Pt("#58713F", 0.1f), Pt("#667F49", 0.1f), Pt("#4A6238", 0.1f) };
                 for (int i = 0; i < 700; i++)
                 {
-                    float x = -1020 - (float)rng.NextDouble() * 5400, z = West.C(x) + 360 + (float)rng.NextDouble() * 900, y = West.Ground(x, z); if (West.RoadAt(x, z, 14) != null || West.InVillage(x, z, 30)) continue;
+                    float x = -1020 - (float)rng.NextDouble() * 5400, z = West.C(x) + 360 + (float)rng.NextDouble() * 900, y = West.Ground(x, z); if (West.RoadAt(x, z, 14) != null || West.InVillage(x, z, 30) || West.InLA(x, z, 30)) continue;
                     if (i % 3 == 0) { float w = 14 + rng.Next(10); k.Block(Pt(i % 2 == 0 ? "#EFE9DD" : "#D8CDB9", 0.2f), V(x, y - 3, z), V(w, 9 + rng.Next(4), 12), 0, 0.5f, false); k.Block(Pt(i % 4 == 0 ? "#A8603F" : "#7C776E", 0.15f), V(x, y + 6 + i % 4, z), V(w + 1.4f, 0.6f, 13.4f)); k.Box(FarPane, V(x, y + 3, z - 6.05f), V(w * 0.8f, 2.6f, 0.05f)); }
                     for (int j = 0; j < 3; j++) { float tx = x + rng.Next(-24, 24), tz = z + rng.Next(-24, 24); k.Dome(leaf[(i + j) % 3], V(tx, West.Ground(tx, tz) - 0.5f, tz), 3 + rng.Next(3), 4 + rng.Next(5), 6, 2); }
                     if (i % 40 == 39) yield return null;

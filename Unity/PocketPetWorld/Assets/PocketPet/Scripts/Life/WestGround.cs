@@ -58,7 +58,7 @@ namespace PocketPet
             if (westRows != null) return westRows;
             var l = new List<float> { -620, -420, -300, -270, -255, -240, -228, -214, -200, -175, -160, -150, -143, -136, -129, -122, -110, -95, -80, -65, -52, -40, -28, -18, -14, -6, 6, 14, 16, 17.5f };
             for (float d = 19; d < 50; d += 1.5f) l.Add(d); for (float d = 50; d < 104; d += 4.5f) l.Add(d); l.Add(104); l.Add(104);
-            for (float d = 108; d < 240; d += 5) l.Add(d); for (float d = 240; d < 480; d += 6) l.Add(d); for (float d = 480; d < 800; d += 16) l.Add(d); for (float d = 800; d < 1100; d += 32) l.Add(d); for (float d = 1100; d <= 3400; d += 90) l.Add(d);
+            for (float d = 108; d < 240; d += 5) l.Add(d); for (float d = 240; d < 480; d += 6) l.Add(d); for (float d = 480; d < 800; d += 16) l.Add(d); for (float d = 800; d < 1100; d += 32) l.Add(d); for (float d = 1100; d < 3800; d += 36) l.Add(d); foreach (float d in new[] { 3800f, 3806, 3811, 3816, 3844, 3872, 3877, 3882, 3890 }) l.Add(d); for (float d = 3950; d < 4800; d += 85) l.Add(d); for (float d = 4800; d <= 7600; d += 280) l.Add(d);
             return westRows = l.ToArray();
         }
 
@@ -68,6 +68,7 @@ namespace PocketPet
             if (x > 470 && d > -14 && d < 480) return WestPaved;
             if (d < -14) return d < -132 ? WetSand : WestSand;
             if (d < 17.4f) return WestShoulder;
+            if (c.z > West.InlandEnd && West.InLA(x, c.z)) return c.z > 3804 && c.z < 3886 && x > -800 ? WestWalk : WestRoad;
             if (d > 480) return steep > 0.14f ? WestScree : Mathf.PerlinNoise(x * 0.01f + 90, c.z * 0.01f + 90) > 0.56f ? WestSage : WestDry;
             if (steep > 0.13f) return c.y - West.Top(x) * 0.6f > 3 && steep < 0.2f ? WestDry : WestCliff;
             if (x > -790 && x < 330)
@@ -115,7 +116,7 @@ namespace PocketPet
                     {
                         float z = c + rows[j], y = West.Ground(x, z, j + 1 < h && rows[j + 1] == rows[j]);
                         // Under a road the land dips out of the way.
-                        if (rows[j] > -16 && rows[j] < 480 && (Mathf.Abs(rows[j]) < 13.8f && x < 120 || West.Bedded(x, z))) y -= 0.35f;
+                        if (rows[j] > -16 && rows[j] < 480 && (Mathf.Abs(rows[j]) < 13.8f && x < 120 || West.Bedded(x, z)) || z > West.InlandEnd + 4 && West.InLA(x, z) && z < 3800) y -= 0.35f;
                         p[i, j] = V(x, y, z);
                     }
                     if (i % 3 == 2) yield return null;
@@ -131,7 +132,7 @@ namespace PocketPet
         /// The road from s0 to s1: asphalt, lines, curbs, sidewalks and crosswalks.
         IEnumerator WestRoadSteps(West.Road r, float s0, float s1)
         {
-            var k = new Kit { Chart = true }; int rank = West.Roads.IndexOf(r) % 23; float up = 0.036f - rank * 0.0016f, H = r.Half; var white = Pt("#F1EFE8", 0.2f); var yellow = Pt("#F2B92E", 0.25f);
+            var k = new Kit { Chart = true }; int rank = West.Roads.IndexOf(r) % 23; float up = r.Rise >= 0 ? r.Rise : 0.036f - rank * 0.0016f, H = r.Half; var white = Pt("#F1EFE8", 0.2f); var yellow = Pt("#F2B92E", 0.25f);
             // The same street under its next name is no corner.
             bool Other(West.Road o) => o != r && o != r.Prev && o != r.Next;
             // Four metres at a time, one near a corner, so curbs and sidewalks end right where the other street begins.
