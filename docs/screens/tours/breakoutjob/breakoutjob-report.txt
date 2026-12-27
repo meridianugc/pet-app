@@ -5,9 +5,9 @@ ok    can photograph The yard wall: saw 0, 11.8 m of 42
 ok    can photograph The towers: saw 1, 37.9 m of 70
 ok    can photograph The drain: saw 2, 7.7 m of 18
 ok    can photograph The truck gate: saw 3, 24.5 m of 45
-ok    you walk in at the visitors' door: prison (-1527.4, 0.0, -3201.0), Off, $0, pal 0
+ok    you walk in at the visitors' door: prison (50.2, 0.0, 25.5), Off, $0, pal 0
 ok    a visitor isn't a prisoner
-WRONG can photograph your friend: saw -1, 3589.5 m, has False, sees True, walking True, busy False, prison (-1527.4, 0.0, -3201.0), Off, $0, pal 0
+ok    can photograph your friend: saw 4, 2.6 m, has False, sees True, walking True, busy False, prison (50.2, 0.0, 25.5), Off, $0, pal 0
 ok    and walk out again: town (-777.7, 0.0, -411.0), Off, $0, pal 0
 ok    wall: they're waiting: town (-786.0, 0.0, -434.0), Off, $0, pal 0
 ok    wall: a road out
@@ -41,7 +41,7 @@ ok    drain: outside, both of you: town (-690.0, 0.0, -358.1), Out, $380000, pal
 ok    drain: your friend's in the open: (-690.0, 0.0, -358.9)
 ok    drain: the car: key, Out
 ok    drain: in it
-ok    drain: away: 240 s, $380000
+ok    drain: away: 173 s, $380000
 ok    drain: they owe you: 0,1
 ok    drain: your own clothes
 ok    papers: they're waiting: town (-786.0, 0.0, -434.0), Off, $380000, pal 0
@@ -58,7 +58,7 @@ ok    papers: outside, both of you: town (-777.7, 0.0, -411.0), Out, $380000, pa
 ok    papers: your friend's in the open: (-776.9, 0.0, -411.0)
 ok    papers: the car: key, Out
 ok    papers: in it
-ok    papers: away: 243 s, $380000
+ok    papers: away: 173 s, $380000
 ok    papers: they owe you: 0,1,2
 ok    papers: your own clothes
 ok    nothing left standing behind you: town (-1196.0, 0.0, -420.0), Off, $380000, pal 0
@@ -66,15 +66,7 @@ ok    yourself: inside: prison (10.5, 0.0, 39.4), Off, $380000, pal 0
 ok    yourself: they'll take the call
 ok    yourself: paid up front
 ok    yourself: the wall goes: prison (20.0, 0.0, 9.0), Off, $380000, pal 0
-ERROR [PocketPet] Glitch in CombatTick: NullReferenceException: Object reference not set to an instance of an object
-System.NullReferenceException: Object reference not set to an instance of an object
-  at PocketPet.Life.PrisonHud (UnityEngine.Vector3 me, System.Boolean asleep) [0x00283] in <6021c2c873304288b9cfeda4f5d49d4a>:0 
-  at PocketPet.Life.PrisonTick (System.Single dt) [0x0029a] in <6021c2c873304288b9cfeda4f5d49d4a>:0 
-  at PocketPet.Life.JailTick (System.Single dt) [0x002a5] in <6021c2c873304288b9cfeda4f5d49d4a>:0 
-  at PocketPet.Life.CombatTick () [0x00717] in <6021c2c873304288b9cfeda4f5d49d4a>:0 
-  at PocketPet.Life.Update () [0x004a6] in <6021c2c873304288b9cfeda4f5d49d4a>:0 
-
 ok    yourself: out, and they're there: town (-738.0, 0.0, -481.6), Out, $0, pal 0
 ok    yourself: in the car
 ok    yourself: away: town (13.8, 0.0, -6.9), Off, $0, pal 0
-2 things wrong
+ALL GOOD
