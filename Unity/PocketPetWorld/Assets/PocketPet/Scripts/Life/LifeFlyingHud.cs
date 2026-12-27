@@ -119,7 +119,7 @@ namespace PocketPet
         }
 
         /// Inside, the plane's own gauges tell you how fast and how high.
-        void FlyView1(bool inside) { flyCockpit = inside; foreach (var d in flyDials) if (d != null) d.SetActive(!inside); flySky?.Close(inside); flyLook = flyLookUp = 0; flyRoll = 0; if (fieldPlane != null) flyCamYaw = fieldPlane.eulerAngles.y; }
+        void FlyView1(bool inside) { flyCockpit = inside; foreach (var d in flyDials) if (d != null) d.SetActive(!inside || PlaneDark); flySky?.Close(inside); flyLook = flyLookUp = 0; flyRoll = 0; if (fieldPlane != null) flyCamYaw = fieldPlane.eulerAngles.y; }
 
         float KnotArc(float knots) => Mathf.Clamp01(knots / (PlaneDark ? 240 : 160));
 

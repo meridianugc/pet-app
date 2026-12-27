@@ -44,10 +44,11 @@ namespace PocketPet
             FuelTank(TankAt); TruckShutter = Workplace.MakeShutter(g); TruckShutter.SetPositionAndRotation(ShutterAt + V(-0.02f, 0, 0), Quaternion.Euler(0, 90, 0));
         }
 
+        static float hatchAt, hatchMown;
         /// 0 is a lawn, 1 is a hole with two walls of grass beside it.
         public static void OpenHatch(float t)
         {
-            if (hatchWest == null) return; float a = Mathf.SmoothStep(0, 1, t) * 94; hatchWest.rotation = Quaternion.Euler(0, 0, a); hatchEast.rotation = Quaternion.Euler(0, 0, -a); foreach (var l in hatchLamps) l.enabled = t > 0;
+            if (hatchWest == null) return; if (t != hatchAt && Time.time > hatchMown) { hatchMown = Time.time + 0.3f; Meadow.Again(); } if (t != hatchAt && (t <= 0 || t >= 1)) Meadow.Again(); hatchAt = t; float a = Mathf.SmoothStep(0, 1, t) * 94; hatchWest.rotation = Quaternion.Euler(0, 0, a); hatchEast.rotation = Quaternion.Euler(0, 0, -a); foreach (var l in hatchLamps) l.enabled = t > 0;
         }
 
         /// A squat white tank with a ladder and a warning on it. Inside is the same round room as under the statue.

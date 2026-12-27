@@ -16,7 +16,7 @@ namespace PocketPet
         const int DuskAt = 20 * 60, DawnAt = 5 * 60;
         bool JetNight => Save.minute >= DuskAt || Save.minute < DawnAt;
         /// The lift or the crew has her, not you.
-        bool jetRide; bool jetFlew, jetDayTold, jetDaySeen; float jetDay, jetStopped, jetToldWait, hangarChatAt;
+        bool jetRide; bool jetComing, jetFlew, jetDayTold, jetDaySeen; float jetDay, jetStopped, jetToldWait, hangarChatAt;
 
         // ---------- Finding it ----------
 
@@ -194,7 +194,7 @@ namespace PocketPet
 
         IEnumerator HatchShuts()
         {
-            var plate = PocketPet.Town.HatchPlate; AirSounds.Under("jethatch", 0.7f); yield return Over(1.4f, t => plate.position = HatchAt + Vector3.down * 9 * Mathf.SmoothStep(0, 1, t)); yield return Over(2.4f, t => PocketPet.Town.OpenHatch(1 - t)); if (!garageRide || !jetRide) plate.gameObject.SetActive(false);
+            var plate = PocketPet.Town.HatchPlate; AirSounds.Under("jethatch", 0.7f); yield return Over(1.4f, t => plate.position = HatchAt + Vector3.down * 9 * Mathf.SmoothStep(0, 1, t)); yield return Over(2.4f, t => PocketPet.Town.OpenHatch(1 - t)); if (!jetComing) plate.gameObject.SetActive(false);
         }
 
         // ---------- While she's out ----------
@@ -220,7 +220,7 @@ namespace PocketPet
         IEnumerator JetIn()
         {
             if (jetRide || garageRide || !InPlane) yield break;
-            jetRide = garageRide = true; var jet = flySky; var top = HatchAt; var nose = Vector3.forward * Workplace.JetAhead; var plate = PocketPet.Town.HatchPlate; flyUi.gameObject.SetActive(false); flyer.FlapSetting = 0; flySky.FlapDegrees = 0; flyCockpit = false; jet.Close(false); jet.Legs = true; Hud.Say("Hands off. They've got her.", Hud.Mint, 3); StartCoroutine(BuildWay("undershaft"));
+            jetRide = garageRide = jetComing = true; var jet = flySky; var top = HatchAt; var nose = Vector3.forward * Workplace.JetAhead; var plate = PocketPet.Town.HatchPlate; flyUi.gameObject.SetActive(false); flyer.FlapSetting = 0; flySky.FlapDegrees = 0; flyCockpit = false; jet.Close(false); jet.Legs = true; Hud.Say("Hands off. They've got her.", Hud.Mint, 3); StartCoroutine(BuildWay("undershaft"));
             // Down the runway, round at the bottom end, and up onto the plate from the south, so she always stands the same way.
             var p = flyer.Pos; p.y = 0; var way = new List<Vector3> { p }; var ahead = Quaternion.Euler(0, flyer.Yaw, 0) * Vector3.forward; float x = PocketPet.Town.SideW, turn = top.z - 30; var last = p;
             void To(Vector3 b, Vector3 c, Vector3 d) { Bend(way, last, b, c, d); last = d; }
@@ -237,7 +237,7 @@ namespace PocketPet
             while (underWay == null || underWay.Unfinished) yield return null;
             AirSounds.Under("jetlift", 0.7f); float py = 0, v = 0, shut = 1; bool first = Save.First("jetback");
             while (py > -11) { float dt = Mathf.Min(Time.deltaTime, 0.1f); v = Mathf.MoveTowards(v, 4, dt * 1.6f); py -= v * dt; plate.position = top + Vector3.up * py; jet.transform.position = plate.position + nose; if (py < -5.5f) { shut = Mathf.MoveTowards(shut, 0, dt / 1.1f); PocketPet.Town.OpenHatch(shut); } PlateFrame(plate.position, 0, Mathf.InverseLerp(-6, 0, py)); AirSounds.Ride("jetlift", v / 4); jet.Rpm = Mathf.Max(0, jet.Rpm - dt * 220); yield return null; }
-            PocketPet.Town.OpenHatch(0); plate.gameObject.SetActive(false); JetHanded(); Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null;
+            PocketPet.Town.OpenHatch(0); plate.gameObject.SetActive(false); jetComing = false; JetHanded(); Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null;
             NowIn(underWay); MochiAway = true; float slid = BandShift(-py); underWay.SlideShaft(slid); var mid2 = underWay.JetPlate.position; float gone = 0; Underground = true; PlanUnder(7); Workplace.JetGone = true;
             while (gone < UnderRideLeast || !UnderReady) { float dt = Mathf.Min(Time.deltaTime, 0.1f); gone += Time.deltaTime; underWay.SlideShaft(v * dt); slid += v * dt; jet.transform.position = mid2 + nose; PlateFrame(mid2, 0, 0); AirSounds.Ride("jetlift", 0.8f); yield return null; }
             var w = under; NowIn(w); var mid = w.O + Workplace.PlateMid; py = Workplace.HangarH + 12 - BandShift(slid);

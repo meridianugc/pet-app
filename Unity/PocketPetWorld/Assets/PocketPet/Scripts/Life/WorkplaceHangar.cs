@@ -26,9 +26,10 @@ namespace PocketPet
         IEnumerator HangarSteps()
         {
             entryAt = P(8, 0, 33.5f); centerAt = P(52, 0, 24); Motion = root.gameObject.AddComponent<HallMoves>(); Motion.Set(this); Works = root.gameObject.AddComponent<UnderMoves>(); Works.Set(this);
-            HangarPlan(); yield return null;
+            var picture = Resources.LoadAsync<Texture2D>("PocketPet/UnderPhotos/level7"); HangarPlan(); yield return null;
             var parts = new[] { HangarShell(), HangarFloor(), HangarRoof(), JetPlateSteps(), Saucer(), HangarSouth(), HangarTank(), ReadyRoom(), ControlRoom(), HangarCrew() };
             foreach (var p in parts) { while (p.MoveNext()) yield return null; yield return null; }
+            for (int i = 0; i < 40 && !picture.isDone; i++) yield return null;      // read off the disk while the rest went up
             HidePhoto(7, V(49.09f, 1.55f, 66.5f), 90, V(50.5f, 0, 66.5f), 270);
         }
 

@@ -85,6 +85,8 @@ namespace PocketPet
         {
             if (SaucerBody == null) return; float beat = 0.5f + 0.5f * Mathf.Sin(time * Mathf.Lerp(1.3f, 5, t)); Shapes.SetColor(saucerPulse, new Color(0.35f + 0.3f * beat, 1.1f + 1.4f * beat, 0.95f + 1.0f * beat));
             if (saucerRing != null) saucerRing.localRotation = Quaternion.identity; SaucerBody.position = P(SaucerX, Mathf.SmoothStep(0, 1, t) * 0.55f + Mathf.Sin(time * 1.1f) * 0.05f * t, SaucerZ); SaucerBody.rotation = Quaternion.Euler(Mathf.Sin(time * 0.7f) * 0.9f * t, 0, Mathf.Sin(time * 0.9f) * 0.9f * t);
+            // From behind your shoulder the camera can end up in the middle of the map: then it steps aside.
+            if (saucerMap != null && Camera.main is Camera eye && eye != null) { bool room = (eye.transform.position - saucerMap.position).sqrMagnitude > 1.7f; if (saucerMap.gameObject.activeSelf != room) saucerMap.gameObject.SetActive(room); }
             bool sky = t > 0.35f; if (saucerSky.gameObject.activeSelf != sky) saucerSky.gameObject.SetActive(sky); if (sky) saucerSky.GetChild(0).localRotation = Quaternion.Euler(0, time * 3, 0); if (saucerGlow != null) saucerGlow.color = Color.Lerp(Shapes.Hex("#6FF0CB"), Shapes.Hex("#B9FFF0"), t * beat);
         }
 
