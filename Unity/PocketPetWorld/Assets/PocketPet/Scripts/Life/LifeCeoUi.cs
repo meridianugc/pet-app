@@ -299,7 +299,7 @@ namespace PocketPet
 
         void ConfirmSell(BizState b, BizDef d, int sell)
         {
-            Hud.OpenModal("Sell " + d.Name + "?", new Vector2(900, 360), out var body);
+            Hud.OpenStory("money-bag", "Sell " + d.Name + "?", new Vector2(900, 360), out var body);
             Line(body, "A buyer will pay $" + sell.ToString("N0") + " (based on your " + b.stars.ToString("0.0") + " stars). Your staff stays with the new owner.", 0, 0, 840, 22, Color.white, false, 100);
             Btn(body, "Sell it", 0, 200, 400, true, () =>
             {

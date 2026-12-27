@@ -295,6 +295,7 @@ namespace PocketPet
                 int k = i;
                 items.Add(new RadialDial.Item { Label = Knives.All[k].Name, Sub = "Quiet", Art = GunArt.Shape(Knives.All[k].Key), Current = knifeOut && Save.knife == k, Pick = () => { Save.knife = k; knifeOut = true; Sfx("knife_block_b", 0.3f); } });
             }
+            if (type < 0 && gunOut) items.Add(new RadialDial.Item { Label = "Put away", Sub = "Hands free", Art = Icons.Get("drop"), Pick = () => { gunOut = aimOn = aimHeld = firing = false; } });
             Hud.OpenDial(type < 0 ? "Your guns" : Arms.Types[type].name, items, new RadialDial.Options { Icon = "crosshair" });
         }
 

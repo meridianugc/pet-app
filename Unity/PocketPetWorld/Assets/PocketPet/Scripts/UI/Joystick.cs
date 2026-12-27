@@ -100,7 +100,17 @@ namespace PocketPet
             LockChanged?.Invoke(on);
         }
 
-        void Start() { home = ring.anchoredPosition; center = home; }
+        void Start() { drawn = ring.anchoredPosition; size0 = ring.sizeDelta; Lay(); }
+
+        /// Your own place for it (Thumbs): moved, resized, or on the other side for left-handed.
+        Vector2 drawn, size0; int seen; float laidWide;
+        void Lay()
+        {
+            seen = Thumbs.Version; var parent = (RectTransform)ring.parent; laidWide = parent.rect.width; var spot = Thumbs.Of("stick"); bool right = Thumbs.LeftHanded;
+            ring.sizeDelta = size0 * spot.Size; var middle = drawn + size0 / 2 + spot.Move; if (right) middle.x = laidWide - middle.x;
+            home = center = middle - ring.sizeDelta / 2; ring.anchoredPosition = home;
+            var off = new Vector2(right ? -spot.Move.x : spot.Move.x, spot.Move.y); zone.anchorMin = new Vector2(right ? 0.76f : 0, 0); zone.anchorMax = new Vector2(right ? 1 : 0.24f, 0.62f); zone.offsetMin = zone.offsetMax = off;
+        }
 
         bool Local(RectTransform r, Vector2 screen, out Vector2 local) => RectTransformUtility.ScreenPointToLocalPointInRectangle(r, screen, null, out local);
 
@@ -125,6 +135,7 @@ namespace PocketPet
 
         void Update()
         {
+            if (seen != Thumbs.Version || Mathf.Abs(((RectTransform)ring.parent).rect.width - laidWide) > 1) Lay();
             Vector2? point = null;
             bool released = false;
             if (Covered != null && Covered()) released = Finger != -99;

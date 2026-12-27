@@ -14,13 +14,17 @@ namespace PocketPet
         /// The finger holding it down (-1 is the mouse), so a dial can take the press over and be slid on.
         public int Finger { get; private set; } = -99;
 
+        /// How big it is when nobody touches it.
+        public float Rest { get => rest; set { rest = value; if (!down) transform.localScale = new Vector3(value, value, 1); } }
+        float rest = 1;
+
         float heldFor; bool down, held;
 
         public void OnPointerDown(PointerEventData e)
         {
             if (down) return;
             down = true; held = false; heldFor = 0; Finger = e.pointerId;
-            transform.localScale = Vector3.one * 0.93f;
+            transform.localScale = new Vector3(rest * 0.93f, rest * 0.93f, 1);
         }
 
         public void OnPointerUp(PointerEventData e)
@@ -43,7 +47,7 @@ namespace PocketPet
             Hold();
         }
 
-        void Let() { down = false; transform.localScale = Vector3.one; }
+        void Let() { down = false; transform.localScale = new Vector3(rest, rest, 1); }
         void OnDisable() { Let(); held = false; }
     }
 }

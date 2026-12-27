@@ -159,7 +159,7 @@ namespace PocketPet
             Vector3 outward = car.Body.right * sx, up = car.Body.up;
             if (design != null || resized)
             {
-                var m = Instantiate(k.Factory);
+                var m = MeshPack.Copy(k.Factory);
                 if (design != null)
                 {
                     for (int s = 0; s < m.subMeshCount && s < mats.Length; s++)
@@ -407,7 +407,7 @@ namespace PocketPet
             int paintSub = -1;
             for (int s = 0; s < bodyFactory.subMeshCount && s < mats.Length; s++) if (Bare(mats[s]) == "Paint") { paintSub = s; break; }
             var skin = new List<int>();
-            var m = Instantiate(bodyFactory);
+            var m = MeshPack.Copy(bodyFactory);
             for (int s = 0; s < bodyFactory.subMeshCount && s < mats.Length; s++)
             {
                 string b = Bare(mats[s]);

@@ -42,7 +42,7 @@ namespace PocketPet
 
         void SetUpControls()
         {
-            var safe = Hud.Safe;
+            var safe = Hud.Safe; Thumbs.Read(Save.thumbs, Save.lefty);
             mainPress = Hud.PressButton(safe, "check", MainIdle, Color.white, MainR * 2, () => offer?.Tap?.Invoke(), HoldMain, out mainImg);
             AtCorner(mainImg, 97, 150, MainR);
             mainPic = mainImg.transform.Find("Icon").GetComponent<Image>(); mainPic.preserveAspect = true;
@@ -60,6 +60,8 @@ namespace PocketPet
 
             Hud.PhoneHeld += QuickDial;
             Hud.TimePressed += TimeDial;
+            Dash.HornHeld += CarDial;
+            Dash.PhoneTapped += OpenPhone; Dash.PhoneHeld += QuickDial;
             Dash.MapHeld += () => { if (!InCar && !Hud.Covered) SwitchView(); };
 
             // What the big button is about: its name over the thing itself, and a dot on anything else in reach.
@@ -139,7 +141,7 @@ namespace PocketPet
         /// Messages come up at the very top, out of the view, unless something already stands there.
         void ToastSpot(bool feet)
         {
-            if (InCar) { Hud.ToastTop = 160; return; }
+            if (InCar) return;
             bool Up(Component c) => c != null && c.gameObject.activeInHierarchy;
             Hud.ToastTop = Up(objChip) ? 252 : !feet && !Sniping || Up(rangeText) ? 160 : Up(raidTimer) || Up(statusCard) ? 112 : 18;
         }
@@ -337,13 +339,51 @@ namespace PocketPet
                 if (Save.First("sneaking")) Toast("Sneaking. Tap to stand up, hold for a whistle or a bottle to throw.");
                 return;
             }
+            SneakDial(jumpImg);
+        }
+
+        /// The quiet things you can do while you're down.
+        void SneakDial(Image from)
+        {
             Hud.OpenDial("Sneaking", new List<RadialDial.Item>
             {
                 new RadialDial.Item { Label = "Whistle", Sub = "They come and look", Art = Icons.Get("whistle"), Enabled = Time.time >= whistleReady, Pick = PressWhistle },
                 new RadialDial.Item { Label = "Throw a bottle", Sub = "The noise draws them away from you", Art = Icons.Get("bottle"), Enabled = Time.time >= bottleReady, Pick = PressBottle },
                 new RadialDial.Item { Label = "Stand up", Sub = "Back on your feet", Icon = "man-standing", Pick = () => crouched = false },
             });
-            SlideOnDial(jumpImg);
+            SlideOnDial(from);
+        }
+
+        /// The same with a weapon out: Crouch sits on Jump's spot.
+        void HoldCrouch()
+        {
+            if (HandsBusy || Leaping || rollLeft > 0 || vaultAt >= 0) return;
+            if (!crouched && !inCover) crouched = true;
+            SneakDial(crouchImg);
+        }
+
+        /// How aiming works for you.
+        void AimDial()
+        {
+            var items = new List<RadialDial.Item>(); string[] names = { "No help", "Light help", "Strong help" }, subs = { "Every shot is yours", "Shots lean a little toward them", "The aim sticks to whoever you're on" };
+            for (int i = 2; i >= 0; i--) { int k = i; items.Add(new RadialDial.Item { Label = names[i], Sub = subs[i], Art = Icons.Get("aimhelp"), Current = AimHelp == i, Pick = () => { while (AimHelp != k) NextAimHelp(); } }); }
+            items.Add(new RadialDial.Item { Label = "Slow motion", Sub = SlowEnds ? "On: the last one falls slowly" : "Off", Art = Icons.Get("slowfall"), Current = SlowEnds, Pick = NextSlowEnds });
+            Hud.OpenDial("Aiming", items);
+        }
+
+        /// Holding the horn: everything else the car can do.
+        void CarDial()
+        {
+            if (!InCar || MyCar == null) return;
+            var items = new List<RadialDial.Item>
+            {
+                new RadialDial.Item { Label = "Lights", Sub = Dash.LightsOn ? "On" : "Off", Art = Icons.Get("lights"), Current = Dash.LightsOn, Pick = Dash.ToggleLights },
+                new RadialDial.Item { Label = "Map", Sub = "Pick where to go", Icon = "world-map", Pick = () => OpenMap() },
+                new RadialDial.Item { Label = "My Places", Sub = "Everything you own, and the way there", Icon = "key", Pick = OpenMyPlaces },
+            };
+            if (!MyCar.Spec.Bike && !boating && !StripOn && !SlideOn && !GpOn && WindowGun() >= 0) items.Add(new RadialDial.Item { Label = windowOut ? "Back inside" : "Out the window", Sub = windowOut ? "Gun away" : "Lean out with your gun", Art = Icons.Get("crosshair"), Current = windowOut, Pick = () => { if (windowOut) WindowIn(); else WindowLean(); } });
+            items.Add(new RadialDial.Item { Label = "Get out", Sub = "Park it here", Art = Icons.Get("door"), Pick = ExitCar });
+            Hud.OpenDial("Your ride", items); if (Hud.Dial != null && !Hud.Dial.Closing) Hud.Dial.TakeOver(Dash.HornFinger);
         }
 
         void TapJump() { if (crouched) { crouched = false; return; } Jump(); }

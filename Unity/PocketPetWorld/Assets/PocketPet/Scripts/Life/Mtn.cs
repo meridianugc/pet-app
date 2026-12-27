@@ -350,6 +350,8 @@ namespace PocketPet
     {
         public Dog Pet;
         bool lifted; float feet; Vector3 was;
+        /// Where the player's feet were last frame: tells a tunnel floor from the hill over it.
+        public static float Feet;
 
         public static float Ground(Vector3 p)
         {
@@ -361,7 +363,13 @@ namespace PocketPet
             if (Hall.At(p)) return Hall.FootY;
             if (WestDive.Floor(p.x, p.z, 0, out under)) return under;
             if (Dunes.OnSand(p)) return Dunes.H(p.x, p.z);
-            if (Mtn.In(p.x, p.z)) return Mtn.H(p.x, p.z) + Town.PorchY(p.x, p.z);
+            if (Mtn.In(p.x, p.z))
+            {
+                // Same ground as the cars: in a tunnel the hill above isn't the ground, and a road in a cut sits
+                // a little above the dug-out hill under it (riders sank into I-10 and rode up over Elk Ridge).
+                float hill = Mtn.H(p.x, p.z), g = Town.GroundY(p.x, p.z, Feet);
+                return Mathf.Abs(g - hill) < 0.01f ? hill + Town.PorchY(p.x, p.z) : g;
+            }
             return 0;
         }
 
@@ -370,6 +378,7 @@ namespace PocketPet
             using var part = FrameParts.In("standing on hills");
             var p = transform.position;
             bool on = (Dunes.OnSand(p) || Manor.In(p) || Mtn.In(p.x, p.z) || Abroad.Hilly(p) || ParkingGarage.At(p) != null || Hall.At(p) || Basement.Here != null && Basement.Over(p.x, p.z) != null) && (Pet == null || !Pet.Riding) && !(Rooftops.Aloft && Avatar.Player == transform) && p.y < 0.05f;
+            if (!on && Avatar.Player == transform && !Rooftops.Aloft) Feet = 0;
             if (!on && !lifted) return;
             float h = on ? Ground(p) : 0;
             if (on && p.z < -5000 && Basement.Here == null)
@@ -384,6 +393,7 @@ namespace PocketPet
                 var c = transform.GetChild(i);
                 var l = c.localPosition; l.y = h; c.localPosition = l;
             }
+            if (Avatar.Player == transform) Feet = h;
             lifted = on;
         }
     }

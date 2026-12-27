@@ -1,0 +1,4 @@
+PASS  prone on ocean-avenue: standing at height 18.00, eye 18.35, ground under the eye 18.00, in the nest True
+PASS  prone on palisades: standing at height 36.00, eye 36.35, ground under the eye 36.00, in the nest True
+PASS  prone on beach: standing at height 0.00, eye 0.35, ground under the eye 0.00, in the nest True
+no errors

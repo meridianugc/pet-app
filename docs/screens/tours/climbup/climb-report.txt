@@ -16,12 +16,12 @@ PASS  the button says Climb  (Climb)
 PASS  the button says Climb  (Climb)
 PASS  the button says Climb  (Climb)
 PASS  every ladder behind Main Street goes up  (22 of 22, 22 in all)
-      from -30.5, 8.1, -53.9 to -28.3, 5.5, -54.0, a roof
+      from -30.5, 8.1, -53.9 to -28.3, 5.5, -53.9, a roof
       from -19.5, 5.5, -53.9 to -19.3, 5.5, -53.9, a roof  <-- stuck
-      from -8.6, 11.5, -53.9 to -6.4, 8.1, -54.1, a roof
-      from 2.7, 8.1, -53.9 to 4.3, 0.0, -54.0, the street
-      from 24.6, 8.1, -53.9 to 26.7, 8.1, -54.1, a roof
-      from 33.3, 8.1, -53.9 to 34.9, 0.0, -54.0, the street
+      from -8.6, 11.5, -53.9 to -6.4, 8.1, -54.0, a roof
+      from 2.7, 8.1, -53.9 to 4.3, 0.0, -53.9, the street
+      from 24.6, 8.1, -53.9 to 26.5, 8.1, -53.9, a roof
+      from 33.3, 8.1, -53.9 to 34.9, 0.0, -53.9, the street
 PASS  over the edge of a roof  (5 of 6)
 PASS  you can get to the foot of the fire escapes  (1 of 80 blocked)
 PASS  the button says Climb  (Climb)
