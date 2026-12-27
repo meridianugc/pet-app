@@ -96,7 +96,7 @@ namespace PocketPet
         /// The ground floor of a one- or two-storey shop: no tall drainpipes round the back, just meters and bins.
         void LowStreet(Kit k, CityFronts fronts, TowerStyle s, Rect foot, int streets, int seed, int[] named = null)
         {
-            int had = fronts.Details.Count; StreetLevel(k, fronts, s, foot, streets, seed, 1, null, true, named); fronts.Details.RemoveRange(had, fronts.Details.Count - had);
+            int had = fronts.Details.Count; StreetLevel(k, fronts, s, foot, streets, seed, 1, null, true, named, false, false); fronts.Details.RemoveRange(had, fronts.Details.Count - had);
             var back = new Side(foot, (streets & 1) != 0 ? 1 : 0); if (((streets >> ((streets & 1) != 0 ? 1 : 0)) & 1) != 0) return;
             fronts.Details.Add(d =>
             {
