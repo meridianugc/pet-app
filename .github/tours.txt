@@ -2,5 +2,3 @@ climb
 climbup
 eyesclimb
 eyesclimbup
-jump
-gunfight
