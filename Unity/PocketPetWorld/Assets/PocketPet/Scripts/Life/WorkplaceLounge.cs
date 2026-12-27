@@ -129,7 +129,7 @@ namespace PocketPet
             Put(new[] { "backBar" }, V(0.35f, 0, 8.5f), 90, V(6.4f, 2.9f, 0.66f), false);
             Put(new[] { "longBar" }, V(2.8f, 0, 8.5f), 90, V(6.5f, 1.12f, 0.8f), false);
             Block(V(2.8f, 0, 8.5f), 0, V(1.0f, 1, 6.7f));
-            Block(V(1.2f, 0, 8.5f), 0, V(2.0f, 1, 6.8f));
+            Block(V(0.4f, 0, 8.5f), 0, V(0.8f, 1, 6.8f));   // the bottle wall; you can walk along behind the bar
             for (float z = 6.2f; z < 11.2f; z += 1.2f) Put(new[] { "stoolBar", "stoolBarSquare" }, V(3.65f, 0, z), 90, V(0.45f, 0.78f, 0.45f));
             var bar = Group("Bar thing", V(2.8f, 0, 8.5f));
             var box = bar.AddComponent<BoxCollider>(); box.center = V(0, 0.7f, 0); box.size = V(1.1f, 1.4f, 6.7f);

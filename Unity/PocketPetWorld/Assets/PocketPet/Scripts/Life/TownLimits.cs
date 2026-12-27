@@ -40,6 +40,8 @@ namespace PocketPet
             var own = new Kit(); float gy = RoughGround(-1289.6f, 689.8f);
             own.Box(wood, new Vector3(-1289.6f, gy + 1.0f, 689.8f), new Vector3(0.12f, 2.4f, 3.2f));
             for (int i = 0; i < 5; i++) { float bx = -1510.4f + i * 1.65f, bz = -132.7f - (i % 2) * 0.3f; Boulder(own, new Vector3(bx, RoughGround(bx, bz) - 0.15f, bz), 1.05f, 1.3f + i % 3 * 0.25f, i + 5, "#7E7872"); }
+            // The gap between each end of the terminal's front and the airfield fence behind it.
+            foreach (float ex in new[] { 261.65f, 338.35f }) own.Box(Sf("concrete", "#D9DBDC"), new Vector3(ex, 1.6f, 801.9f), new Vector3(0.3f, 3.2f, 2.9f));
             own.Build(holder, "Edge rocks", true, true);
 
             void Edge(Rect of, Vector2 a, Vector2 b, Vector2 into)

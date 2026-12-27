@@ -85,7 +85,7 @@ namespace PocketPet
             // ----- The lanes -----
             Look.Ground(root, new Rect(O.x + 6.4f, O.z + 3.4f, 13.2f, 2.8f), 0.01f, Look.Wood("#C99A64", 3), "Approach");
             yield return null;
-            BlockRect(6.4f, HeadPinZ - 0.4f, 19.6f, BowlD);      // the pins; the lanes themselves are open
+            foreach (float px in LaneXs) BlockRect(px - 0.5f, HeadPinZ - 0.1f, px + 0.5f, BowlD);      // the pins; the lanes themselves are open
             yield return null;
             for (int li = 0; li < 4; li++)
             {

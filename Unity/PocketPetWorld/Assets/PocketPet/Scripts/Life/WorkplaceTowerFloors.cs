@@ -429,7 +429,8 @@ namespace PocketPet
             foreach (var x in new[] { -0.8f, 0.8f }) Shapes.Box(heli.transform, V(x, 0.15f, 0.3f), V(0.1f, 0.1f, 3.0f), Shapes.Mat(Shapes.Hex("#9AA3B2"), 0.8f), "Skid");
             Shapes.Cylinder(heli.transform, V(0, 2.35f, 0.3f), V(0.25f, 0.18f, 0.25f), paint, "Mast");
             for (int i = 0; i < 4; i++) Shapes.Box(heli.transform, V(0, 2.55f, 0.3f), V(0.25f, 0.04f, 9.0f), Shapes.Mat(Shapes.Hex("#2A2F3A"), 0.6f), "Blade").transform.localRotation = Quaternion.Euler(0, 45 * i, 0);
-            BlockRect(7.2f, 5.6f, 11.2f, 11.6f);
+            // Only the cabin and the tail boom (it hangs at chest height) are in your way, not the whole pad.
+            for (float s = -4.4f; s < 1.8f; s += 0.5f) for (int e = -1; e <= 1; e++) { if (e != 0 && s < -1.2f) continue; var c = HouseGrid.ToCell(heli.transform.TransformPoint(V(e * 0.6f, 0, s))); if (!Grid.IsBlocked(c)) Grid.Block(c); }
             var ht = MakeThing(heli, "heli", "Helicopter", V(12.2f, 0, 6.2f), 300);
             ht.Touch = P(10, 1.4f, 7.6f);
             // Rooftop plant and a viewing spot at the front edge.

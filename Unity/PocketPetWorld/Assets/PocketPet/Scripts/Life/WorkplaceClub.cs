@@ -108,7 +108,7 @@ namespace PocketPet
             // The counter.
             Put(new[] { "longBar" }, V(3.2f, 0, 10.5f), 90, V(9.1f, 1.12f, 0.8f), false);
             Block(V(3.2f, 0, 10.5f), 0, V(1.0f, 1, 9.3f));
-            Block(V(1.4f, 0, 10.5f), 0, V(2.4f, 1, 9.4f));   // staff only behind the bar
+            Block(V(0.4f, 0, 10.5f), 0, V(0.8f, 1, 9.4f));   // the bottle wall; you can walk along behind the bar
             // Warm pendant lights over the bar.
             for (int i = 0; i < 3; i++)
             {

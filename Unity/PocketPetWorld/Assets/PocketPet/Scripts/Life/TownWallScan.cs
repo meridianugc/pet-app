@@ -307,6 +307,9 @@ namespace PocketPet
                 }
             }
 
+            /// Where a rail begins: a deck's edge holds a car a metre in from it.
+            bool RailBy(int at) { int x = at % W, z = at / W; for (int j = Mathf.Max(0, z - 2); j <= Mathf.Min(H - 1, z + 2); j++) for (int i = Mathf.Max(0, x - 2); i <= Mathf.Min(W - 1, x + 2); i++) if ((See[j * W + i] & (Seen | Rail)) != 0) return true; return false; }
+
             /// The water's edge, or the edge of a drop: you see why you stop, a little before you're in it.
             bool Shore(int from, int at, int reach)
             {
@@ -354,7 +357,7 @@ namespace PocketPet
                             if (Basement.StopsWalk(q.x, q.y) && !Basement.Stops(new Vector3(p.x, y, p.y), new Vector3(q.x, y, q.y), false) && Basement.GroundY(q.x, q.y, y, out _)) { on[j] |= 8; continue; }
                         }
                         if (stop && car && town.HillBank(At(j))) { on[j] |= 8; continue; }
-                        if (stop) { if ((b & 8) == 0) { stops++; on[j] |= 8; if ((Close[j] & (Seen | Wet | ((on[j] & 32) != 0 ? Rail : 0))) == 0 && !Shore(i, j, car ? 6 : 4)) on[j] |= 4; } continue; }
+                        if (stop) { if ((b & 8) == 0) { stops++; on[j] |= 8; if ((Close[j] & (Seen | Wet | ((on[j] & 32) != 0 ? Rail : 0))) == 0 && !((on[j] & 32) != 0 && RailBy(j)) && !Shore(i, j, car ? 6 : 4)) on[j] |= 4; } continue; }
                         on[j] |= 2; todo.Enqueue(j);
                     }
                 }
