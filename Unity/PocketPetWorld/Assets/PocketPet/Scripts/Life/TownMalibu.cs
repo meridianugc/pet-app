@@ -57,7 +57,7 @@ namespace PocketPet
         static readonly Dictionary<string, (float deck, float stairs)> BeachDeck = new Dictionary<string, (float, float)>
         {
             { "bluff", (21.5f, 4.5f) }, { "seaglass", (22, 6.75f) }, { "sunset", (22, -7) }, { "overlook", (20, 0) }, { "casa", (22, 0) },
-            { "barn", (22, 6.5f) }, { "mid", (20.5f, 7.5f) }, { "cottage", (19.5f, 0) }, { "pacific", (22.5f, 7.75f) },
+            { "barn", (22, 6.5f) }, { "mid", (20.5f, -7.5f) }, { "cottage", (19.5f, 0) }, { "pacific", (22.5f, 7.75f) },
         };
 
         readonly Dictionary<int, CityBlock> coastChunks = new Dictionary<int, CityBlock>();
