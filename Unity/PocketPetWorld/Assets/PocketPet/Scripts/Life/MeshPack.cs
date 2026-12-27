@@ -109,6 +109,8 @@ namespace PocketPet
                 else small = new NativeArray<ushort>(data[0].GetIndexData<ushort>(), Allocator.Persistent);
             }
             // Emptied first: the engine can't turn the old numbers into the new ones itself, and says so for every shape.
+            if (!Sound(box)) box = Mended(m, box);
+            for (int i = 0; i < subs.Length; i++) if (!Sound(subs[i].bounds)) { if (told++ < 8) Debug.Log("SHAPE SIZE: part " + i + " of " + subs.Length + " of " + m.name + " has " + subs[i].bounds + ", the shape " + box + ", " + count + " points, " + subs[i].indexCount + " corners"); subs[i].bounds = box; }
             m.Clear();
             m.SetVertexBufferParams(count, want.ToArray());
             m.SetVertexBufferData(to, 0, 0, to.Length, 0, Quiet);
@@ -119,6 +121,19 @@ namespace PocketPet
             for (int i = 0; i < subs.Length; i++) m.SetSubMesh(i, subs[i], Quiet);
             m.bounds = box; MeshThin.Put(m, lods);     // its size first: the engine checks it when lighter versions go in
             m.bounds = box;
+        }
+
+        static int told;
+
+        static bool Sound(Bounds b) { float x = b.center.sqrMagnitude + b.extents.sqrMagnitude; return !float.IsNaN(x) && !float.IsInfinity(x); }
+
+        /// A point that isn't a number spoils the size of the whole shape, and then the engine can't tell when it's in view.
+        static Bounds Mended(Mesh m, Bounds was)
+        {
+            var points = new List<Vector3>(); m.GetVertices(points); var b = new Bounds(); int good = 0;
+            foreach (var p in points) { if (!Sound(new Bounds(p, Vector3.zero))) continue; if (good++ == 0) b = new Bounds(p, Vector3.zero); else b.Encapsulate(p); }
+            if (told++ < 8) Debug.Log("SHAPE SIZE: " + m.name + " had " + was + ", " + (points.Count - good) + " of " + points.Count + " points aren't numbers, now " + b);
+            return b;
         }
 
         static uint Four(float a, float b, float c, float d) => Byte(a) | Byte(b) << 8 | Byte(c) << 16 | Byte(d) << 24;

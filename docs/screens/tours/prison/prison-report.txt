@@ -24,13 +24,13 @@ PASS  the station is gone  ()
 PASS  nobody is stuck  (2 walking, 0 stuck)
   Duke at (41.4, 0.0, 5.6) Lift
   Benny at (27.5, 0.0, 19.8) Stand
-  Old Walt at (44.5, 0.0, 34.0) Box
+  Old Walt at (46.3, 0.0, 40.3) Box
   Tiny at (42.9, 0.0, 6.2) Stand
   Marcus at (36.1, 0.0, 10.7) Laps (on the way)
-  Fitz at (45.2, 0.0, 34.0) Box
+  Fitz at (47.6, 0.0, 40.3) Box
   Ramos at (36.0, 0.0, 10.3) Laps (on the way)
-  Shades at (45.0, 0.4, 14.9) Sit
-  Pike at (6.7, 0.0, 9.7) Shoot
+  Shades at (34.0, 0.0, 5.0) Box
+  Pike at (45.0, 0.4, 14.9) Sit
   Officer Hollis at (2.5, 0.0, 23.4) Stand
   Officer Banks at (32.8, 0.0, 25.5) Stand (on the way)
   Officer Dunn at (32.8, 0.0, 19.5) Stand (on the way)
