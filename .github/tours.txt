@@ -1,7 +1,8 @@
+westvenice
 westlook
 westroads
 westmem
 westdrive
 wallscanwest
 westfar
-# downtown Santa Monica
+# Venice and downtown Santa Monica
