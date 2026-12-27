@@ -1,0 +1,10 @@
+PASS in the seat with the examiner
+PASS she's decided: up, steep, slow, climb, land
+  asked: Take us up to 800 feet
+  asked: A steep turn. 30 degrees, and hold it
+  asked: Flaps out. Show me slow, and don't stall
+  asked: 500 feet higher, nice and steady
+PASS everything she asked for in the air, 67 s 
+PASS scored 97 in the Cirrus SR22 
+PASS rated for single engines
+ALL PASS
