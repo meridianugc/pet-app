@@ -1,0 +1,18 @@
+PASS  aur_centro placed  (-634.4, 18.6, -9413.0)
+PASS  aur_esq placed  (-1286.9, 18.6, -9991.5)
+PASS  aur_centro: Prone shows
+PASS  aur_centro: set up at the nest  (aur_centro)
+PASS  aur_centro: people on the street  (15 people, 2 pavements: Corso Vittoria, Via Baccina)
+PASS  aur_centro: people on the ground  (0.00 m off)
+PASS  aur_centro: contract
+PASS  zoom slider: top = most power  (14.0x of 14)
+PASS  zoom slider: middle is between steps  (5.8x)
+PASS  zoom slider: bottom = wide view
+PASS  aur_centro: back on the roof  (-634.4, 18.7, -9414.5)
+PASS  aur_esq: Prone shows
+PASS  aur_esq: set up at the nest  (aur_esq)
+PASS  aur_esq: people on the street  (18 people, 2 pavements: Via Galvani, Via dei Cedri)
+PASS  aur_esq: people on the ground  (0.00 m off)
+PASS  aur_esq: contract
+PASS  aur_esq: back on the roof  (-1286.9, 18.6, -9990.0)
+ALL PASSED

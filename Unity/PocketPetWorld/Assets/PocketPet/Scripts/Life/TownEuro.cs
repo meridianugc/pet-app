@@ -122,6 +122,8 @@ namespace PocketPet
         static readonly Dictionary<Abroad.Land, List<EuroBlock>> euroLands = new Dictionary<Abroad.Land, List<EuroBlock>>();
         /// Every building of a country abroad, by the ground it stands on.
         public static IEnumerable<Rect> EuroBuildings { get { foreach (var r in euroByWall.Keys) yield return r; foreach (var r in euroCots.Keys) yield return r; } }
+        /// Every block building abroad with how high its roof stands (for lines of sight, e.g. the sniper's).
+        public static IEnumerable<(Rect foot, float top)> EuroRoofs { get { foreach (var kv in euroByWall) yield return (kv.Key, kv.Value.l.Y + kv.Value.l.Tall); } }
         static readonly Dictionary<Rect, (EuroBlock b, EuroLot l)> euroByWall = new Dictionary<Rect, (EuroBlock, EuroLot)>();
         static readonly Dictionary<(Abroad.Land, Vector2Int), EuroBlock> euroLoose = new Dictionary<(Abroad.Land, Vector2Int), EuroBlock>();
         static EuroBlock euroOpen; static Abroad.Land euroLand;
