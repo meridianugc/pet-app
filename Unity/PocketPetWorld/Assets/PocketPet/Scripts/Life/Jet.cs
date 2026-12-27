@@ -234,7 +234,7 @@ namespace PocketPet
             rt.localRotation = Quaternion.Euler(0, yaw + 180, 0);
             var label = Ui.Label("Name", rt, text, Mathf.RoundToInt(height * 80), Shapes.Hex(hex), true);
             Ui.Stretch(label.rectTransform);
-            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Ui.Paint(label, text, 0, 0, height * 80, false);
             cgo.AddComponent<OneSided>().Face = canvas;
         }
 

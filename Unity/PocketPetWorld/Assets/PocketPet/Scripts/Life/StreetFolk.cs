@@ -246,7 +246,7 @@ namespace PocketPet
         {
             var go = new GameObject("Letters", typeof(RectTransform)); go.transform.SetParent(parent, false); go.AddComponent<Canvas>().renderMode = RenderMode.WorldSpace;
             var rt = (RectTransform)go.transform; rt.sizeDelta = new Vector2(w * 1000, h * 1000); rt.localScale = Vector3.one * 0.001f; rt.localPosition = at; rt.localRotation = Quaternion.Euler(tilt, yaw, 0);
-            var l = Ui.Label("Text", rt, text, 90, Shapes.Hex(hex), true); Ui.Stretch(l.rectTransform, 0, 0, 0, 0); l.alignment = TextAnchor.MiddleCenter; l.horizontalOverflow = HorizontalWrapMode.Wrap; l.verticalOverflow = VerticalWrapMode.Truncate; l.resizeTextForBestFit = true; l.resizeTextMinSize = 8; l.resizeTextMaxSize = 160;
+            var l = Ui.Label("Text", rt, text, 90, Shapes.Hex(hex), true); Ui.Stretch(l.rectTransform, 0, 0, 0, 0); l.alignment = TextAnchor.MiddleCenter; Ui.Paint(l, text, w * 1000, h * 1000, 160);
         }
 
         void HotDogs(Folk f)
