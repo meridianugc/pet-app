@@ -16,6 +16,8 @@ namespace PocketPet
         /// Where the range runs down to the plain, a little past the airport's end of the world. The heights
         /// have to reach at least as far as the ground does, or the last row gets stretched into a wall.
         public const float NorthEnd = 1560;
+        /// How far north anybody gets close to them: past that they're drawn lighter.
+        public const float NearN = 1420;
         /// The flat valley floor where the town is.
         public static readonly Rect Valley = Rect.MinMaxRect(-1500, -200, -1080, 470);
         public static readonly Vector2 LakeC = new Vector2(-1365, 66), LakeR = new Vector2(70, 50);

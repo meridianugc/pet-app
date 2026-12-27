@@ -9,7 +9,6 @@
 #import <Metal/Metal.h>
 #import <objc/runtime.h>
 #import <os/lock.h>
-#include <TargetConditionals.h>
 #include <string.h>
 #include <vector>
 
@@ -45,11 +44,13 @@ static id FromBlock(id<MTLDevice> device, NSUInteger length, MTLResourceOptions 
 static id FromBlock(id<MTLDevice> device, NSUInteger length, MTLResourceOptions options)
 {
     MTLSizeAndAlign need = [device heapBufferSizeAndAlignWithLength:length options:options];
-    // The last block that had room first, then the others: a shape put away leaves a gap somewhere.
+    // The last block that had room first, then a few others: a shape put away leaves a gap somewhere. Never all of them,
+    // or every shape takes longer to place than the one before.
     size_t n = blocks.size();
-    for (size_t k = 0; k < n; k++)
+    static size_t next = 0;
+    for (size_t k = 0; k < n && k < 7; k++)
     {
-        size_t i = (current + k) % n;
+        size_t i = k == 0 ? current % n : next++ % n;
         if ([blocks[i] maxAvailableSizeWithAlignment:need.align] < need.size) continue;
         id b = [blocks[i] newBufferWithLength:length options:options];
         if (b) { current = i; return b; }
@@ -80,16 +81,11 @@ static id Shared(id self, SEL how, NSUInteger length, MTLResourceOptions options
     return b;
 }
 
-/// share 0: only count what the engine asks for.
+/// share 0: only count what the engine asks for. The game turns it on once it's up and running, and leaves it off for
+/// good if it didn't last (PerfLog.ShareWhenReady).
 extern "C" void PocketPetShareSmallShapes(int share)
 {
-    // Off on phones for now: the first launch of TestFlight 410 with this on never reached its first line in the log, and
-    // nothing says why yet. PocketPetReports.mm will. The Mac test keeps trying it.
-#if TARGET_OS_IPHONE
-    on = false;
-#else
     on = share != 0;
-#endif
     if (engines) return;
     id<MTLDevice> device = MTLCreateSystemDefaultDevice();
     if (!device) return;

@@ -26,6 +26,8 @@ namespace PocketPet
         bool PlaneTwin => flySky != null && flySky.Twin;
         /// The Nightjar out of Hangar Zero.
         bool PlaneDark => flySky != null && flySky.Dark;
+        /// An airliner (Airframe.cs), lent to you by the airline.
+        bool PlaneBig => flySky != null && flySky.Big;
         /// She's out, and your own plane (if you have one) is put aside; it was standing out somewhere itself.
         bool lentOut, lentPlaneOut;
 
@@ -214,6 +216,17 @@ namespace PocketPet
         }
 
         string KestrelBlock() => FieldTier < 2 ? "Needs a paved runway" : Save.kestrelBackDay > Save.day ? "In the shop" : null;
+
+        string LinerBlock() => FieldTier < 3 ? "Needs the long runway" : Save.linerBackDay > Save.day ? "In the shop" : null;
+
+        /// Maple Air's 737, standing at the start of the runway with the engines ready. It's the airline's, like the Kestrel is the field's.
+        void FlyLiner()
+        {
+            if (InPlane || fieldFlying || fieldPlane == null || planeOut || FlyBlock(Save) != null || LinerBlock() != null) return;
+            TwinGone(); keptPlane = fieldPlane; keptPlane.gameObject.SetActive(false); fieldPlane = Skylark.Build(fieldRoot.transform, new Vector3(Town.FieldRunX, 0, RunZ0(3) + 34), 0, AirSpec.Medium, Jet.MapleAir).transform;
+            BoardPlane(); if (!InPlane) { PutKestrelAway(); return; }
+            flyer.FlapSetting = 1; Hud.Say("One notch of flaps, full power, and pull up at " + Mathf.RoundToInt(flyer.LiftSpeed * FlightModel.ToKnots / 5) * 5 + " knots. Come in slow with all three.", Hud.Mint, 6);
+        }
 
         /// The Kestrel, standing where you left it. Your own plane comes back once you've walked away from it.
         Transform twinLeft;
