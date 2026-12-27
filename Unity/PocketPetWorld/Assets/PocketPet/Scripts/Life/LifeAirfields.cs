@@ -37,12 +37,14 @@ namespace PocketPet
 
         List<Strip> Strips()
         {
-            int t = FieldTier; if (stripsFor == t && strips.Count > 0) return strips;
-            stripsFor = t; strips.Clear(); float my = Mtn.MesaH + 0.08f, mz = Mtn.Mesa.center.y - 5;
+            int t = FieldTier, key = t + (BeenTo(7) ? 8 : 0); if (stripsFor == key && strips.Count > 0) return strips;
+            stripsFor = key; strips.Clear(); float my = Mtn.MesaH + 0.08f, mz = Mtn.Mesa.center.y - 5;
             strips.Add(new Strip { Name = FieldTiers[t].name, Icon = "airplane", A = V3(Town.FieldRunX, 0, RunZ0(t)), B = V3(Town.FieldRunX, 0, RunZ1(t)), Half = RunHalf(t), In = t >= 2 ? 110 : 45, Paved = t >= 2, Pump = true });
             strips.Add(new Strip { Name = "Maple International", Icon = "airplane-arrival", A = V3(PocketPet.Town.RunwayW0, 0, PocketPet.Town.RunwayZ), B = V3(PocketPet.Town.RunwayW1, 0, PocketPet.Town.RunwayZ), Half = 21, In = 150, Paved = true, Pump = true, Bonus = 1500 });
             strips.Add(new Strip { Name = "Mesa Airstrip", Icon = "snow-capped-mountain", A = V3(Mtn.Mesa.xMin + 8, my, mz), B = V3(Mtn.Mesa.xMax - 8, my, mz), Half = 6, In = 12, Pump = true, Bonus = 4000 });
             strips.Add(new Strip { Name = "Main Beach", Icon = "beach-with-umbrella", A = V3(BeachRun0, 0, BeachRunZ), B = V3(BeachRun1, 0, BeachRunZ), Half = 5, In = 25, Bonus = 2500 });
+            // The runway beside the hatch: only somebody who has been in Hangar Zero lands there on purpose.
+            if (BeenTo(7)) strips.Add(new Strip { Name = "The hatch", Icon = "night-with-stars", A = V3(PocketPet.Town.SideW, 0, PocketPet.Town.SideS), B = V3(PocketPet.Town.SideW, 0, PocketPet.Town.SideN), Half = 21, In = 60, Paved = true, Bonus = 5000 });
             foreach (var s in strips) for (int e = 0; e < 2; e++) WayIn(s, e);
             return strips;
         }
@@ -75,7 +77,7 @@ namespace PocketPet
         bool Approach(out float angle, out Strip to, out int end)
         {
             angle = 0; end = 0; to = null; var f = flyer; float best = 1500;
-            if (f == null || f.OnGround || FieldTier < 1 || flyAloft < 12) return false;
+            if (f == null || f.OnGround || FieldTier < 1 && !PlaneDark || flyAloft < 12) return false;
             foreach (var s in Strips()) for (int e = 0; e < 2; e++)
             {
                 var d = s.Way(e); var r = s.Aim(e) - f.Pos; float away = r.x * d.x + r.z * d.z, side = Mathf.Abs(r.x * d.z - r.z * d.x);
@@ -187,7 +189,7 @@ namespace PocketPet
         void FuelTick(float dt)
         {
             float was = flyFuel; flyFuel = Mathf.Max(0, flyFuel - dt * (0.1f + 0.9f * flyer.Power) / (TankMinutes * 60)); flyer.Dry = flyFuel <= 0;
-            if (was > 0.2f && flyFuel <= 0.2f) Hud.Say("The tank's getting low. Find a runway with a pump.", Hud.Gold, 4);
+            if (was > 0.2f && flyFuel <= 0.2f) Hud.Say(PlaneDark ? "The tanks are getting low. Take her home." : "The tank's getting low. Find a runway with a pump.", Hud.Gold, 4);
             if (was > 0 && flyFuel <= 0) { Hud.Say("Out of fuel. Keep the nose down and glide her in.", Hud.Coral, 5); Haptics.Hit(0.6f); }
         }
 
@@ -219,7 +221,7 @@ namespace PocketPet
 
         /// Round the ring at the top of the screen: where its arrow points.
         int flyGo;
-        void NextGo() { flyGo = (flyGo + 1) % Strips().Count; Sfx("ui_click_002", 0.5f); Hud.Say(Strips()[flyGo].Name, Hud.Mint, 1.6f); }
+        void NextGo() { flyGo = (flyGo + 1) % Strips().Count; if (flyGo == 0 && FieldTier < 1) flyGo = 1; Sfx("ui_click_002", 0.5f); Hud.Say(Strips()[flyGo].Name, Hud.Mint, 1.6f); }
         Strip GoStrip => flyJob?.Land != null ? flyJob.Land : Strips()[Mathf.Clamp(flyGo, 0, Strips().Count - 1)];
     }
 

@@ -33,7 +33,7 @@ namespace PocketPet
             foreach (var hole in new[] { CargoTunnel.Yard, CargoTunnel.Mouth, CargoTunnel.CutW, Rect.MinMaxRect(CargoTunnel.CutN.xMin, CargoTunnel.CutN.yMin, CargoTunnel.CutN.xMax, CargoTunnel.RoadZ - 3) }) OpenGround(hole);
             OpenGround(FreighterPath, 20); OpenGround(FreighterApron, 20);      // the cuts above leave strips here, one only a meter wide
             var g = new GameObject("Cargo tunnel").transform; g.SetParent(AirRoot, false);
-            CargoTube(g); CargoYardWest(g);
+            CargoTube(g); CargoYardWest(g); TruckBay(g); Hatches();
             Pins.Add((new Vector2(CargoTunnel.Yard.center.x, CargoTunnel.Yard.center.y), Shapes.Hex("#5E3FA8"), "Sky Cargo"));
             var t = AirRoot.gameObject.AddComponent<WayTraffic>(); t.Cargo = true; t.Begin(this);
         }
@@ -82,6 +82,8 @@ namespace PocketPet
             var cuts = new List<float>();
             foreach (var (a, b) in new[] { (0f, CargoTunnel.RoofA), (CargoTunnel.RoofA, CargoTunnel.RoofB), (CargoTunnel.RoofB, CargoTunnel.End) }) { int n = Mathf.CeilToInt((b - a) / 3); for (int i = 0; i < n; i++) cuts.Add(Mathf.Lerp(a, b, i / (float)n)); }
             cuts.Add(CargoTunnel.End);
+            // The truck lift's shutter is in the west wall here: the wall stops at both sides of it.
+            const float d0 = ShutterS - 3.1f, d1 = ShutterS + 3.1f; cuts.RemoveAll(s => s > d0 - 1.7f && s < d1 + 1.7f); cuts.AddRange(new[] { d0, ShutterS, d1 }); cuts.Sort();
             for (int i = 0; i + 1 < cuts.Count; i++)
             {
                 float a = cuts[i], b = cuts[i + 1], ha = CargoTunnel.Floor(a), hb = CargoTunnel.Floor(b); bool roof = CargoTunnel.Roofed((a + b) / 2);
@@ -92,6 +94,7 @@ namespace PocketPet
                     foreach (int s in new[] { -1, 1 })
                     {
                         // A raised walkway along each wall.
+                        if (s > 0 && a > d0 - 0.1f && b < d1 + 0.1f) { Flat(tar, a, b, W - 0.1f, W + 0.2f, 0.02f); Side(tile, a, b, W, ha + 4.6f, ha + C, hb + 4.6f, hb + C, -1); continue; }
                         float e = s * 5.15f; Flat(curb, a, b, Mathf.Min(e, s * W), Mathf.Max(e, s * W), 0.2f); Side(curb, a, b, e, ha, ha + 0.2f, hb, hb + 0.2f, -s);
                         if (roof)
                         {
@@ -133,7 +136,7 @@ namespace PocketPet
                     Bit(dark, 0, 2.62f, 0.14f, 0.3f, 0.78f); Bit(green, 0, 2.62f, 0.15f, 0.22f, 0.7f); Bit(lamp, -0.2f, 2.62f, 0.155f, 0.14f, 0.12f); Bit(lamp, 0.1f, 2.62f, 0.155f, 0.04f, 0.3f);
                 }
             }
-            for (float s = 20; s < CargoTunnel.End - 8; s += 8) foreach (int e in new[] { -1, 1 }) k.Box(e > 0 ? lamp : red, P(s, e * (W - 0.06f), 0.95f), V(0.1f, 0.16f, 0.22f), YawOf(CargoTunnel.Dir(s)), 0.5f, true, true);
+            for (float s = 20; s < CargoTunnel.End - 8; s += 8) foreach (int e in new[] { -1, 1 }) if (e < 0 || Mathf.Abs(s - ShutterS) > 3.6f) k.Box(e > 0 ? lamp : red, P(s, e * (W - 0.06f), 0.95f), V(0.1f, 0.16f, 0.22f), YawOf(CargoTunnel.Dir(s)), 0.5f, true, true);
             // The two mouths: a deep stone beam with the name on it, lamps, and flashing-amber clearance bars.
             foreach (var (s, way) in new[] { (CargoTunnel.RoofA, -1f), (CargoTunnel.RoofB, 1f) })
             {

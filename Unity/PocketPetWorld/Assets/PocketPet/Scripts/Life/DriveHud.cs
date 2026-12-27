@@ -606,7 +606,7 @@ namespace PocketPet
                 if (far)
                 {
                     var dir = ((Vector2)rel).normalized;
-                    targetArrow.rectTransform.anchoredPosition = dir * 132;
+                    targetArrow.rectTransform.anchoredPosition = dir * 76;       // inside the rim, clear of the money above it
                     targetArrow.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
                 }
                 float pulse = 1 + Mathf.Sin(Time.unscaledTime * 5) * 0.15f;

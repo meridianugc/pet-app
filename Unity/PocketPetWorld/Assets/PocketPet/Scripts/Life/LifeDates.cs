@@ -64,7 +64,6 @@ namespace PocketPet
             if (nightRoot == null) { StartCoroutine(BuildNight(L.night)); return; } if (nightLove == null || InCar) return; if (nightLight != null) nightLight.intensity = 1.6f + Mathf.Sin(Time.time * 2) * 0.5f; var to = Flat(me - nightLove.transform.position); nightLove.LookAt = to.magnitude < 9 ? You.Head : (Vector3?)null; if (to.magnitude < 9 && nightTalk < Time.time) { nightTalk = Time.time + 14; NpcLine(nightLove, Pick(new[] { "There you are.", "Hi. You look good.", "I saved you the good spot." }), 2.6f); HandsOf(nightLove).Set(PocketPet.Gesture.Kind.Wave); StartCoroutine(After(1.6f, () => { if (nightLove != null) HandsOf(nightLove).Set(PocketPet.Gesture.Kind.None); })); }
             if (to.magnitude < 1.9f && !Hud.Busy && You.Current == null) StartCoroutine(L.night switch { 0 => Concert(t), 2 => Stars(t), 3 => CookClass(t), _ => HeliRide(t) });
         }
-        static IEnumerator After(float s, Action a) { yield return new WaitForSeconds(s); a(); }
 
         Avatar NightBody(Townie t, Vector3 at, float yaw) { var p = t.P; var a = Avatar.Spawn(nightRoot, p.Model, p.Skin, p.Hair, p.Top, p.Bottom, p.First); a.AutoLook = false; a.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); a.Play("idle", false, true); RingOn(a, L.married || L.engaged ? L.worn : -1); return a; }
         void NightSolid(Vector3 c, float rx, float rz) { var q = new Rect(c.x - rx, c.z - rz, rx * 2, rz * 2); Town.Solids.Add(q); nightSolids.Add(q); }

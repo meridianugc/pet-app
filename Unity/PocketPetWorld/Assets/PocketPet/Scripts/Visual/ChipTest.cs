@@ -9,13 +9,13 @@ namespace PocketPet
     /// Closing the map halts it; the next time the map opens it goes on. perf.txt gets the list once it's through.
     public class ChipTest
     {
-        const int SettleFrames = 8, Frames = 10, Rounds = 3;
+        const int SettleFrames = 8, Frames = 12, Rounds = 3;
 
         readonly FrameTiming[] timing = new FrameTiming[1];
         readonly List<string> found = new List<string>();
         readonly Action<string> write;
         int step, frame, counted;
-        double sum, normal, changed; int round;
+        double sum, normal, changed, worked; int round;
         bool plain = true, running;
         float calm;
 
@@ -32,10 +32,11 @@ namespace PocketPet
             if ((calm += Time.unscaledDeltaTime) < 1) return false;
             if (!running) { running = true; plain = true; Begin(); return true; }
             FrameTimingManager.CaptureFrameTimings();
-            if (++frame <= SettleFrames) return true;
+            if (++frame <= SettleFrames) { worked = PerfLog.ChipWorked; return true; }
             if (FrameTimingManager.GetLatestTimings(1, timing) > 0 && timing[0].gpuFrameTime > 0) { sum += timing[0].gpuFrameTime; counted++; }
             if (frame < SettleFrames + Frames) return true;
-            double ms = counted > 0 ? sum / counted : 0;
+            // The chip's own work where the phone tells it, or else the time from a frame's first work to its last, waiting and all.
+            double real = PerfLog.ChipWorked - worked, ms = real > 0 ? real * 1000 / Frames : counted > 0 ? sum / counted : 0;
             // Normal and changed take turns: the chip changes its own speed all the time, and this way both get the same share of it.
             if (plain) { normal += ms; plain = false; Begin(); return true; }
             changed += ms;

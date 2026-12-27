@@ -47,6 +47,7 @@ namespace PocketPet
                 yield return Stand(f.At + f.Out * 2.6f, Quaternion.LookRotation(-f.Out).eulerAngles.y); for (int i = 0; i < 30 && (f.Root == null || !f.Root.activeSelf); i++) yield return Play(0.3f);
                 Check("is out: " + f.Title, f.Root != null && f.Root.activeSelf && f.Who != null); if (f.Root == null) { k++; continue; }
                 yield return Fast(6); var side = Vector3.Cross(Vector3.up, f.Out);
+                { float big = 0; string what = ""; foreach (var r in f.Root.GetComponentsInChildren<MeshRenderer>()) { float m = r.bounds.size.magnitude; if (m > big) { big = m; what = r.name + " on " + r.transform.parent.name; } } Check("nothing giant on: " + f.Title, big < 4.5f, what + " " + big.ToString("0.0") + " m"); }
                 Hold(f.At + f.Out * 2.7f + side * 1.1f + Vector3.up * 1.55f, f.At + Vector3.up * 0.95f); yield return Still(k++ + "-" + f.Id);
                 Hold(f.At + f.Out * 1.35f - side * 0.7f + Vector3.up * 1.5f, f.At + Vector3.up * 1.1f, 46); yield return Still(k++ + "-" + f.Id + "-close");
                 int cash = Save.money; var act = f.Acts[0]; You.Place(f.Tap.Stand, f.Tap.Face); You.Enqueue(f.Tap, act, true); yield return Fast(9); Check("you can: " + act.Name, act.Cost == 0 || Save.money == cash - act.Cost || f.Id == "chess", "$" + cash + " to $" + Save.money);

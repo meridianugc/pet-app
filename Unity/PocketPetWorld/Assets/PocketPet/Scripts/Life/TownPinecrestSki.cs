@@ -118,7 +118,7 @@ namespace PocketPet
             Summit(g);
             RunMarkers(g);
             Park(g);
-            Map.Add((Rect.MinMaxRect(-1700, 175, -1486, 455), Shapes.Hex("#F6F8FB"), 2));
+            Map.Add((Rect.MinMaxRect(-1700, 175, -1486, 455), Shapes.Hex("#CBD8E4"), 2));
         }
 
         void Snowcat(Transform g, Vector3 at, float yaw)

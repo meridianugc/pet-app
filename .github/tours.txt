@@ -1,9 +1,7 @@
 cargojob
 living3
 season2
-streetcost
+living2
 yachtjob
-galajob
-breakoutjob
-trainjob
-
+vaultjob
+streetcost

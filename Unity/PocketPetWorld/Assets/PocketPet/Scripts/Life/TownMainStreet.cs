@@ -127,8 +127,7 @@ public void MainNight(float dark)
             var l = Ui.Label("Text", rt, text, Mathf.RoundToInt(h * 160), color, true);
             Ui.Stretch(l.rectTransform, 0, 0, 0, 0);
             l.alignment = TextAnchor.MiddleCenter;
-            l.horizontalOverflow = HorizontalWrapMode.Wrap; l.verticalOverflow = VerticalWrapMode.Truncate;
-            l.resizeTextForBestFit = true; l.resizeTextMinSize = 8; l.resizeTextMaxSize = Mathf.RoundToInt(h * 160);
+            Ui.Paint(l, text, w * 200, h * 200, h * 160);
             return l;
         }
 

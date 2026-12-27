@@ -17,14 +17,14 @@ namespace PocketPet
 
         static Vector2 UnderSize(string id) => id switch
         {
-            "under1" => new Vector2(BagsW, BagsD), "under2" => new Vector2(LostW, LostD), "under3" => new Vector2(HallsW, HallsD), "under4" => new Vector2(OfficesW, OfficesD), "undervault" => new Vector2(VaultW, VaultD), "under5" => new Vector2(BlockW, BlockD), "under6" => new Vector2(ArkW, ArkD), "understop" => new Vector2(StopW, StopD),
-            "underbelt" or "undervent" or "undercart" or "undertrain" => new Vector2(8, 80), _ => new Vector2(12, 12),
+            "under1" => new Vector2(BagsW, BagsD), "under2" => new Vector2(LostW, LostD), "under3" => new Vector2(HallsW, HallsD), "under4" => new Vector2(OfficesW, OfficesD), "undervault" => new Vector2(VaultW, VaultD), "under5" => new Vector2(BlockW, BlockD), "under6" => new Vector2(ArkW, ArkD), "under7" => new Vector2(HangarW, HangarD), "understop" => new Vector2(StopW, StopD),
+            "underbelt" or "undervent" or "undercart" or "undertrain" => new Vector2(8, 80), "undershaft" => new Vector2(20, 24), "undertruck" => new Vector2(16, 14), _ => new Vector2(12, 12),
         };
 
         IEnumerator UnderSteps() => Id switch
         {
-            "under1" => BagWorksSteps(), "under2" => LostMachineSteps(), "under3" => BackRoomsSteps(), "under4" => CommissionSteps(), "undervault" => DeepVaultSteps(), "under5" => BuriedBlockSteps(), "under6" => ArkSteps(), "understop" => DeepStopSteps(), "undertrain" => DeepTunnelSteps(), "undercart" => CartShaftSteps(),
-            "undercab" => CabShaftSteps(), "understairs" => StairShaftSteps(), "underbelt" => BeltShaftSteps(), "undervent" => VentSteps(), "underflood" or "undermetro" => StairShaftSteps(), _ => PlateShaftSteps(),
+            "under1" => BagWorksSteps(), "under2" => LostMachineSteps(), "under3" => BackRoomsSteps(), "under4" => CommissionSteps(), "undervault" => DeepVaultSteps(), "under5" => BuriedBlockSteps(), "under6" => ArkSteps(), "under7" => HangarSteps(), "understop" => DeepStopSteps(), "undertrain" => DeepTunnelSteps(), "undercart" => CartShaftSteps(),
+            "undershaft" => JetShaftSteps(), "undertruck" => TruckShaftSteps(), "undercab" => CabShaftSteps(), "understairs" => StairShaftSteps(), "underbelt" => BeltShaftSteps(), "undervent" => VentSteps(), "underflood" or "undermetro" => StairShaftSteps(), _ => PlateShaftSteps(),
         };
 
         float UnderCeiling(Vector3 p, float feet)
@@ -36,13 +36,15 @@ namespace PocketPet
                 case "under2": return z > LostD - 8.5f ? 3.6f : LostH - 0.5f;
                 case "under3": return HallsH - 0.08f;
                 case "undervault": return new Vector2(x - VaultPit.x, z - VaultPit.z).magnitude < ShaftR + 0.1f ? 25 : CutCeiling(x, z);
-                case "under4": case "under5": case "under6": case "understop": return CutCeiling(x, z);
+                case "under4": case "under5": case "under6": case "under7": case "understop": return CutCeiling(x, z);
                 case "undervent": return 1.2f;
                 case "undercart": return 2.0f;
                 case "undertrain": return 2.4f;
                 case "understairs": case "underflood": case "undermetro": return feet + 2.9f;
                 case "underbelt": return 2.25f;
                 case "undercab": return 2.5f;
+                case "undershaft": return 24;
+                case "undertruck": return TruckHigh;
                 default: return 3.2f;
             }
         }
@@ -56,11 +58,13 @@ namespace PocketPet
                 case "under1": return BagsRoom(x, z);
                 case "under2": return LostRoom(x, z);
                 case "under3": return z > 42 ? R(24, 41, 27, 45) : R(0, 0, HallsW, 42.4f);
-                case "undervault": case "under4": case "under5": case "under6": case "understop": return CutAt(x, z);
+                case "undervault": case "under4": case "under5": case "under6": case "under7": case "understop": return CutAt(x, z);
                 case "undervent": return R(3.4f, 0, 4.6f, 80);
                 case "understairs": case "underflood": case "undermetro": return SpiralRoom(p, Hall.FootY);
                 case "underbelt": case "undercart": return R(2.9f, 0, 5.1f, 80);
                 case "undertrain": return R(2.6f, 33.7f, 5.4f, 46.3f);
+                case "undershaft": return R(2, 2.4f, 18, 21.6f);
+                case "undertruck": return R(5, 1.8f, 11, 12.2f);
                 case "undercab": return R(4.8f, 4.9f, 7.2f, 7.2f);
                 default: return R(4.4f, 4.4f, 7.6f, 7.6f);
             }
@@ -380,6 +384,21 @@ namespace PocketPet
             var slab = Surf.Get("slabs", "#6A6258", 1); var blue = Shapes.Glow(Shapes.Hex("#4C8CFF"));
             k.Disc(slab, at + Vector3.up * 0.01f, PlateR, 30); k.Ring(blue, at, PlateR - 0.1f, 0.03f, 30); k.Ring(blue, at, PlateR - 0.14f, 0.03f, 30, 0, 360, true);
             Lizard(k, blue, at + Vector3.up * 0.02f, Quaternion.Euler(90, yaw, 0), 1.1f);
+        }
+
+        /// The shaft the black jet goes up in, for as long as it takes: only the walls move. The plate stands at the middle, top at 0.
+        IEnumerator JetShaftSteps()
+        {
+            entryAt = P(10, 0, 12); var k = new Kit(); JetShaft(k, P(10, -18, 12), 48, 0); yield return null; Band(k, "Jet shaft", 6, Vector3.up); yield return null;
+            k = new Kit(); var dark = Shapes.Mat(Shapes.Hex("#0B0D0F"), 0.1f); foreach (float y in new[] { -8f, 23f }) k.Box(dark, P(10, y, 12), V(PlateW + 0.7f, 0.2f, PlateL + 0.7f), 0, 0.5f, true, true); k.Build(root, "Dark", false); JetPlate = MakePlate(root); JetPlate.position = P(10, 0, 12); yield return null;
+            foreach (int s in new[] { -1, 1 }) { UnderLamp(10 + s * 6.5f, 5.5f, 12 + s * 7, "#CFE6FF", 17, 13); UnderLamp(10 - s * 6.5f, 1.2f, 12 + s * 7, "#7FD0FF", 9, 4); }
+        }
+
+        /// The truck lift between floors: the same room as at both ends, with only the bands on its walls going by.
+        IEnumerator TruckShaftSteps()
+        {
+            entryAt = P(8, 0, 7); var k = new Kit(); var foot = P(8, 0, 12.2f); TruckRoom(k, foot, 0, 0); k.Build(root, "Truck lift", false); yield return null; TruckDoor = MakeShutter(root); TruckDoor.position = foot + V(0, 0, 0.04f); ShutterOpen(TruckDoor, 0);
+            ShaftBand = TruckBands(root, foot, 0); BandEvery = 1.15f; bandHome = ShaftBand.localPosition; bandDir = Vector3.up; UnderLamp(8, 4.2f, 7, "#FFE3B5", 9, 8);
         }
 
         IEnumerator PlateShaftSteps()
