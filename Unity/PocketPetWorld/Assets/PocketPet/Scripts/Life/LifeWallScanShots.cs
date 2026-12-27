@@ -94,7 +94,10 @@ namespace PocketPet
 
             if (OnlyShots == "wallscan")
             {
-                var scan = new Town.WallScan(Town, Town.World, null); scan.Decks(); scan.Beat = Beat; Note("reading the shapes"); Note("fences at the edges: " + Town.LimitMetres.ToString("0") + " m");
+                var scan = new Town.WallScan(Town, Town.World, null); scan.Decks(); scan.Beat = Beat; Note("reading the shapes"); Note("fences at the edges: " + Town.LimitMetres.ToString("0") + " m, walls cut to their outline: " + Town.Fitted);
+                // The two showrooms put their stock out when you walk up.
+                foreach (var (hall, show) in new[] { (Town.LegendsHall, Town.LegendsRoot), (Town.IronHall, Town.IronRoot) })
+                { You.Place(new Vector3(hall.center.x, 0, hall.yMin - 6), 0); for (float t = 0; t < 12; t += Time.unscaledDeltaTime) yield return null; yield return scan.Read(show, null, Hides); }
                 yield return scan.Read(transform, null, Hides); foreach (var root in gameObject.scene.GetRootGameObjects()) if (root.transform != transform) yield return scan.Read(root.transform, null, Hides);
                 void Now(Transform t) { scan.AtOnce = true; for (var e = scan.Read(t, null, Hides); e.MoveNext();) { } scan.AtOnce = false; }
                 foreach (var p in Town.Places)

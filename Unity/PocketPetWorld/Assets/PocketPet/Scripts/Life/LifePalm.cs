@@ -301,7 +301,7 @@ namespace PocketPet
                 Save[Need.Fun] += dt * 0.9f;
                 Save[Need.Energy] -= dt * 0.15f;
                 Save.skills[(int)Skill.Fitness] += dt * 0.6f;
-                if (swimClock > 1.5f && Save.First("swim")) Toast("Swimming at Main Beach! Swim out as far as the buoys. Rent a board at Swell Surf to ride the waves.");
+                if (swimClock > 1.5f && Save.First("swim")) Toast("You're swimming! Go out as far as the buoys. Rent a board at Swell Surf to ride the waves.");
             }
             if (surf != null) SurfTick(dt);
             if (fishBob != null) FishTick();

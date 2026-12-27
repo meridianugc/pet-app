@@ -311,8 +311,16 @@ namespace PocketPet
                         int nx = x + (k == 0 ? 1 : k == 1 ? -1 : 0), nz = z + (k == 2 ? 1 : k == 3 ? -1 : 0); if (nx < 0 || nz < 0 || nx >= W || nz >= H) { on[i] |= 16; continue; }
                         int j = nz * W + nx; byte b = on[j]; bool stop = (b & 1) != 0;
                         if (!stop && (b & 2) != 0) continue;
-                        if (!stop && car && nearDeck[j]) { var p = At(i); var q = At(j); float y = Ground(p.x, p.y); stop = town.DeckWall(new Vector3(p.x, y, p.y), new Vector3(q.x, y, q.y)); if (stop) on[j] |= 32; }
-                        if (stop) { if ((b & 8) == 0) { stops++; on[j] |= 8; if ((Close[j] & (Seen | Wet)) == 0) on[j] |= 4; } continue; }
+                        if (!stop && car && nearDeck[j]) { var p = At(i); var q = At(j); float y = Ground(p.x, p.y); stop = town.DeckWall(new Vector3(p.x, y, p.y), new Vector3(q.x, y, q.y));
+                            if (stop)
+                            {
+                                // On a ramp you're as high as the ramp by now: going on up it isn't a stop (Rails looks at its sides).
+                                float up = Mathf.Max(town.DeckBelow(p.x, p.y, y + 1.3f), town.WayBelow(p.x, p.y, y + 1.3f, 0));
+                                if (up > y + 0.2f && !town.DeckWall(new Vector3(p.x, up, p.y), new Vector3(q.x, up, q.y))) { on[j] |= 8; continue; }
+                                on[j] |= 32;
+                            }
+                        }
+                        if (stop) { if ((b & 8) == 0) { stops++; on[j] |= 8; if ((Close[j] & (Seen | Wet | ((on[j] & 32) != 0 ? Rail : 0))) == 0) on[j] |= 4; } continue; }
                         on[j] |= 2; todo.Enqueue(j);
                     }
                 }
@@ -436,6 +444,11 @@ namespace PocketPet
                 {
                     var t = new GameObject("Near").transform; t.SetParent(s.G, false); for (var steps = GasNear(s, t); steps.MoveNext();) { }
                     read(t); TakeIn(t.gameObject); s.Doors = null;
+                    if (s.Room == null)
+                    {
+                        var inside = new GameObject("Inside").transform; inside.SetParent(s.G, false); for (var steps = GasRoom(s, inside); steps.MoveNext();) { }
+                        read(inside); TakeIn(inside.gameObject); s.Inside.Lamps.Clear();
+                    }
                 }
                 else read(s.Near.transform);
                 beat("gas station " + s.Name); yield return null;
