@@ -1,0 +1,17 @@
+ok    the market stands: 7 huts
+cost  the market at night: 954 ms a frame, 2.17 GB
+ok    a present to buy
+ok    wrapped
+ok    Main Street has its lights: 54
+cost  Main Street at Christmas: 1351 ms a frame, 2.24 GB
+ok    the ball's up
+ok    three
+ok    midnight: 2027
+ok    and it ends
+ok    the market's gone
+ok    a dial of months
+ok    they come singing: 4 people
+ok    cards: $100
+ok    and go home
+ok    a present on their day: Maya, February 19
+ALL GOOD
