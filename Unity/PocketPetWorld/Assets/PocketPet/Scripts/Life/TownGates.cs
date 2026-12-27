@@ -40,6 +40,15 @@ namespace PocketPet
             Place(near, st);
         }
 
+        /// Maple Air's maintenance hangar, open to the taxi lane: you walk or roll straight in under a plane up on jacks. What's
+        /// inside goes up as you come near (LifeFieldIn.cs).
+        public static readonly Rect MapleBay = Rect.MinMaxRect(579, 853, 629, 909); internal static readonly Vector3 MapleJacked = new Vector3(606.6f, AirYard.OnJacks, 881);
+        void MapleHangar()
+        {
+            var on = new GameObject("Maple hangar").transform; on.SetParent(AirRoot, false); var b = MapleBay; var y = new AirYard { Root = on, Solid = (x0, z0, x1, z1) => Solids.Add(Rect.MinMaxRect(x0, z0, x1, z1)), Sign = (at, yaw, text, hex, w, h) => Sign(at, yaw, text, hex, w, h, on) };
+            y.Hangar(b.xMin, b.yMin, b.xMax, b.yMax, "MAPLE AIR MAINTENANCE", "#C8372D", false); Airframe.Bare = -1; y.Plane("On jacks", MapleJacked, 270, AirSpec.Medium, Jet.MapleAir); Airframe.Bare = 0; Roofs.Add((b, 19)); Map.Add((b, Shapes.Hex("#C7CBD1"), 3));
+        }
+
         /// Who works there, in the world's own space: feeding the belt, minding the fuel, a chief with a clipboard, somebody walking the wing.
         internal static List<AirYard.Person> GateCrew(MapleGates.Stand st)
         {

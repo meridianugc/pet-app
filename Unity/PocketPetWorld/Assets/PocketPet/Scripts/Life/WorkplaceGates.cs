@@ -68,6 +68,39 @@ namespace PocketPet
             if (conClear == null) conClear = Town.SeeThrough(new Color(0.72f, 0.84f, 0.90f, 0.13f)); var b = new Kit { Chart = true }; var pane = new Kit(); c.Way.Draw(b, pane, c.At, c.Yaw, hex, conClear); b.Build(c.Dress, "Bridge", true, true); pane.Build(c.Dress, "Bridge glass", false, true); ConPlane(c, false);
         }
 
+        /// Customers and guests, a departures board over the middle, bins and phones charging at standing tables.
+        void FillShops(Kit k, string[] kinds, (float a, float b, float front, int dir)[] slots, int n)
+        {
+            Material M(string h, float s = 0.4f) => Shapes.Mat(Shapes.Hex(h), s); var steel = M("#C7CCD3", 0.75f); var dark = M("#22262D", 0.5f); var white = M("#ECEBE6", 0.45f); var wood = Look.Wood(n == 1 ? "#C9B79A" : "#B98A5E", 1); string[] who = { "Casual2_Female", "Suit_Male", "Casual_Male", "Casual3_Female", "Suit_Female", "Casual2_Male", "OldClassy_Female", "OldClassy_Male" }; int seed = n * 11; const float Near = 21;
+            for (int i = 0; i < slots.Length; i++)
+            {
+                var (a, b, front, dir) = slots[i]; float w = b - a, back = dir > 0 ? 0 : 180, out1 = back + 180; string kind = kinds[i]; Vector3 Q(float x, float v) => P(a + x, 0, front + dir * v); void One(float x, float v, float yaw, bool sit = false, float seat = 0.5f) { seed++; Motion.Stay(Q(x, v), yaw, who[(seed * 5 + i) % who.Length], seed, sit, seat, Near); }
+                switch (kind)
+                {
+                    case "coffee": One(1.6f + (w - 3.2f) / 5, 2.2f, back, true, 0.74f); One(1.6f + (w - 3.2f) * 3 / 5, 2.2f, back, true, 0.74f); One(w / 2 + 2.6f, 1.3f, back - 20); break;
+                    case "bar": One(2 + (w - 4) / 6, 2.0f, back, true, 0.74f); One(2 + (w - 4) * 2 / 6, 2.0f, back, true, 0.74f); One(2 + (w - 4) * 5 / 6, 2.0f, back, true, 0.74f); break;
+                    case "burger": case "taco": case "donut": case "noodle": One(w / 2 - 1.1f, 1.7f, back); One(w / 2 - 1.2f, 0.7f, back + 12); break;
+                    case "lounge": One(1.4f, 1.95f, out1, true); One(7.4f, 1.95f, out1, true); One(4.4f, 4.95f, out1, true); break;
+                    case "spa": One(1.5f + (w - 3) / 4, 4.55f, out1, true); One(1.5f + (w - 3) * 3 / 4, 4.55f, out1, true); break;
+                    default: One(w * 0.32f, 5.1f, back + 10); One(w * 0.62f, 1.2f, back - 35); break;
+                }
+            }
+            // Somebody at half of the little tables.
+            foreach (var (x, z, s) in new[] { (54.5f, 9.3f, -1), (54.5f, 9.3f, 1), (76.5f, 9.3f, 1), (54.5f, 20.8f, 1), (76.5f, 20.8f, -1) }) { seed++; Motion.Stay(P(x + s * 0.8f, 0, z), s < 0 ? 90 : 270, who[seed % who.Length], seed, true, 0.5f, 26); }
+            Motion.Flaps(P(66, 5.75f, 22.8f), 9.6f, 2.2f); foreach (float dx in new[] { -4, 4 }) k.Box(steel, P(66 + dx, 7.9f, 23), V(0.06f, 2.0f, 0.06f), 0, 0.5f);
+            // Three bins in a row: trash, paper, bottles.
+            foreach (var (x, z) in new[] { (36f, 7.6f), (95.5f, 22.4f), (36f, 22.4f), (95.5f, 7.6f) })
+            {
+                for (int j = 0; j < 3; j++) { var p = P(x + (j - 1) * 0.52f, 0, z); k.Box(steel, p + V(0, 0.5f, 0), V(0.5f, 1.0f, 0.5f), 0, 0.5f); k.Box(M(j == 0 ? "#2B313A" : j == 1 ? "#2B6CB0" : "#3F8F5A"), p + V(0, 1.02f, 0), V(0.52f, 0.05f, 0.52f), 0, 0.5f); k.Box(dark, p + V(0, 1.05f, 0), V(0.24f, 0.02f, 0.24f), 0, 0.5f); } Grid.Block(HouseGrid.ToCell(P(x, 0, z))); Grid.Block(HouseGrid.ToCell(P(x - 0.52f, 0, z)));
+            }
+            // A standing table where phones charge, a screen on its post.
+            foreach (float x in new[] { 38f, 94f })
+            {
+                float z = x < 60 ? 20.6f : 9.4f; k.Box(wood, P(x, 1.05f, z), V(2.4f, 0.07f, 0.6f), 0, 0.5f, true, true); foreach (float e in new[] { -1f, 1f }) k.Box(steel, P(x + e, 0.52f, z), V(0.08f, 1.04f, 0.44f), 0, 0.5f); k.Box(steel, P(x, 1.5f, z), V(0.06f, 0.9f, 0.06f), 0, 0.5f); foreach (float s in new[] { -1f, 1f }) k.Box(Shapes.Glow(Shapes.Hex("#24567E")), P(x, 1.95f, z + s * 0.045f), V(0.9f, 0.5f, 0.02f), 0, 0.5f); k.Box(dark, P(x, 1.95f, z), V(0.96f, 0.56f, 0.07f), 0, 0.5f);
+                for (int j = 0; j < 5; j++) k.Box(j % 2 == 0 ? dark : white, P(x - 0.9f + j * 0.42f, 1.095f, z + (j % 2 == 0 ? 0.12f : -0.1f)), V(0.08f, 0.012f, 0.16f), j * 25, 0.5f); for (float t = -1; t <= 1; t += 1) Grid.Block(HouseGrid.ToCell(P(x + t, 0, z))); seed++; Motion.Stay(P(x + 0.5f, 0, z + (x < 60 ? -0.75f : 0.75f)), x < 60 ? 0 : 180, who[seed % who.Length], seed, false, 0.5f, 26);
+            }
+        }
+
         void Scrap(Transform t) { if (t == null) return; foreach (var f in t.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null && f.sharedMesh.name == Kit.KitMesh) Destroy(f.sharedMesh); Destroy(t.gameObject); }
 
         /// The plane at a gate: light from across the hall, real from its own windows, with the belts and trucks round it.

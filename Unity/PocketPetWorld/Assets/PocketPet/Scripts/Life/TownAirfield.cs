@@ -34,7 +34,7 @@ namespace PocketPet
             Tower(k, TowerAt);
             AirfieldLights(k);
             // East end: Maple Air's maintenance bay and cargo, with its truck yard behind (TownCargo.cs).
-            Hangar(k, V(606, 0, 881), "MAPLE AIR  ·  MAINTENANCE", 90); Hangar(k, V(606, 0, 1010), "SKY CARGO", 90); Hangar(k, V(606, 0, 1138), "SKY CARGO  ·  SORTING", 90);
+            MapleHangar(); Hangar(k, V(606, 0, 1010), "SKY CARGO", 90); Hangar(k, V(606, 0, 1138), "SKY CARGO  ·  SORTING", 90);
             // West end: the private jets, Skyline's hangar, and the fire station.
             Hangar(k, V(-5, 0, 881), "SUMMIT PRIVATE AVIATION", 270); Hangar(k, V(-5, 0, 1010), "SKYLINE  ·  HANGAR 2", 270);
             FireStation(k, V(0, 0, 1138));

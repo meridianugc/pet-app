@@ -173,7 +173,7 @@ namespace PocketPet
 
         void WireConcourse(Workplace w)
         {
-            WireGates(w, "", w.Letter * 8);
+            WireGates(w, "", w.Letter * 8); w.Motion.Rows = BoardRows;
             WireShops(w);
             if (w.TowerDoor != null) w.TowerDoor.Add(new Act { Name = "Tower tour · $" + TowerFee, Door = true, Minutes = 0, Cost = TowerFee, OnDone = l => l.EnterCab() });
             if (w.BridgeDoorB != null) w.BridgeDoorB.Add(new Act { Name = "Walk over the bridge", Door = true, Minutes = 0, OnDone = l => l.WalkInto(l.Footbridge, l.Footbridge.BridgeDoorB) });

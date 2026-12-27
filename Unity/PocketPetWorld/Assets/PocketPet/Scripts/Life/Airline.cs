@@ -88,7 +88,7 @@ namespace PocketPet
         /// How many routes you may have open: more gates, more routes.
         public int MostRoutes => (Stage() >= 3 ? 30 : Stage() == 2 ? 10 : 4) + A.gates.Count * 2;
         /// What a gate at Maple costs a day, out of the purse. The two long stands at the ends of C cost more.
-        public static int GateRent(int g) => g == 17 || g == 23 ? 32000 : 18000;
+        public static int GateRent(int g) => g == 17 || g == 23 ? 22000 : 12000;
         /// A plane with her own gate turns round faster, and people would rather walk down a bridge than out in the rain.
         static float Bridge(OwnedPlane p) => p.gate > 0 ? 1.12f : 1; static int Turn(OwnedPlane p) => p.gate > 0 ? Turn(p.Spec) * 3 / 4 : Turn(p.Spec);
 

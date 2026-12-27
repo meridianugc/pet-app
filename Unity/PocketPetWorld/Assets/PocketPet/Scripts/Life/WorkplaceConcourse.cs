@@ -371,9 +371,11 @@ namespace PocketPet
             var lanes = new[] { (V(6, 0, 12), V(56, 0, 12)), (V(58, 0, 18), V(8, 0, 18)), (V(76, 0, 12), V(126, 0, 12)), (V(126, 0, 18), V(76, 0, 18)), (V(12, 0, 14), V(48, 0, 14)), (V(120, 0, 16), V(86, 0, 16)), (V(60, 0, 19.3f), V(74, 0, 19.3f)) };
             for (int i = 0; i < lanes.Length; i++) Motion.Walker(O + lanes[i].Item1, O + lanes[i].Item2, folk[(i + n) % folk.Length], i * 7 + n * 3 + 1, (i * 0.31f) % 1, i % 3 != 2);
             yield return null;
+            FillShops(k, plan[n], slots, n);
+            yield return null;
             // One flight is boarding: a line at the podium. And more people at the seats and tables.
             int busy = n == 0 ? 2 : n == 1 ? 5 : 6; bool up = busy % 2 == 1; float bx = gx[busy / 2] + 5.4f, bd = up ? -1 : 1, bz = up ? D : 0;
-            for (int i = 0; i < 6; i++) Motion.Stay(P(bx + Mathf.Sin(i * 1.7f) * 0.12f, 0, bz + bd * (3.2f + i * 0.95f)), (up ? 0 : 180) + i * 23 % 30 - 15, folk[(i + n) % 6], i + n * 7);
+            if (MapleGates.Spec(n * 8 + busy) != null) for (int i = 0; i < 6; i++) Motion.Stay(P(bx + Mathf.Sin(i * 1.7f) * 0.12f, 0, bz + bd * (3.2f + i * 0.95f)), (up ? 0 : 180) + i * 23 % 30 - 15, folk[(i + n) % 6], i + n * 7);
             for (int g = 0; g < ConGates; g++) for (int s = 0; s < 2; s++) { bool north = g % 2 == 1; float dir = north ? 1 : -1; int seat = (g + s * 2 + n) % 5; if (seat == (g * 2 + 3) % 5 || seat == g * 2 % 5) continue; Motion.Stay(P(gx[g / 2] - 6.6f + seat * 1.28f, 0, (north ? D : 0) - dir * (2.6f + 1.9f)), north ? 180 : 0, folk[(g * 3 + s + n) % 6], g * 2 + s, true); }
             yield return null;
             k.Build(root, "Concourse", true, true);
