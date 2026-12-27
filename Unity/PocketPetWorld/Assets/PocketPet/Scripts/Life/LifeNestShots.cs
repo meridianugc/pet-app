@@ -32,6 +32,8 @@ namespace PocketPet
                 var l = Abroad.Coast;
                 westSteps.Clear(); westSteps.Push(BuildWest(l)); while (!westWhole && Advance(westSteps)) { }
                 Abroad.Here = l; Save.abroad = "west"; l.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null;
+                // Straight there, before anything sees you still at home and puts the coast away again.
+                foreach (var d in l.Districts) if (d.name == "Santa Monica") { var c = d.r.center; WestRush(new Vector3(c.x, Abroad.Level(c.x, c.y, 60), c.y)); break; }
             }
             else if (land != null)
             {

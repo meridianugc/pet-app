@@ -123,8 +123,8 @@ namespace PocketPet
         /// Every building of a country abroad, by the ground it stands on.
         public static IEnumerable<Rect> EuroBuildings { get { foreach (var r in euroByWall.Keys) yield return r; foreach (var r in euroCots.Keys) yield return r; } }
         /// Every block building abroad with how high its roof stands (for lines of sight, e.g. the sniper's).
-        /// Only the flat roof terraces (the floor is half a metre over the walls): the ones you can lie down on.
-        public static IEnumerable<(Rect foot, float top)> EuroTerraces { get { foreach (var kv in euroByWall) if (kv.Value.l.Top == EuroTop.Terrace) yield return (kv.Key, kv.Value.l.Y + kv.Value.l.Tall + 0.5f); } }
+        /// The roofs you can lie down on: terraces, and the low roofs behind a balustrade. Not the pitched tiles and gables.
+        public static IEnumerable<(Rect foot, float top)> EuroFlatRoofs { get { foreach (var kv in euroByWall) { var t = kv.Value.l.Top; if (t == EuroTop.Terrace || t == EuroTop.Mansard || t == EuroTop.Low) yield return (kv.Key, kv.Value.l.Y + kv.Value.l.Tall + 0.06f); } } }
         public static IEnumerable<(Rect foot, float top)> EuroRoofs { get { foreach (var kv in euroByWall) yield return (kv.Key, kv.Value.l.Y + kv.Value.l.Tall); } }
         static readonly Dictionary<Rect, (EuroBlock b, EuroLot l)> euroByWall = new Dictionary<Rect, (EuroBlock, EuroLot)>();
         static readonly Dictionary<(Abroad.Land, Vector2Int), EuroBlock> euroLoose = new Dictionary<(Abroad.Land, Vector2Int), EuroBlock>();

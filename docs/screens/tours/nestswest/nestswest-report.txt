@@ -1,3 +1,3 @@
-FAIL  sm_city placed  (22 places tried)
-FAIL  sm_canyon placed  (0 places tried)
+FAIL  sm_city placed on a real roof  (22 places tried)
+FAIL  sm_canyon placed on a real roof  (0 places tried)
 2 FAILED
