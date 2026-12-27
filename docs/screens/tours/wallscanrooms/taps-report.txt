@@ -1,0 +1,138 @@
+FAIL  the great hall: 6452 squares to walk on, 1050 edges, 123 blocked with nothing there (5252, 2751) (5252, 2752) (5223, 2751) (5252, 2753) (5223, 2752) (5252, 2754) (5223, 2753) (5263, 2744) (5252, 2755) (5223, 2754) (5255, 2751) (5252, 2756) (5212, 2744) (5223, 2755)
+FAIL  the hotel: 248 squares to walk on, 134 edges, 16 blocked with nothing there (5299, 2748) (5302, 2746) (5300, 2748) (5298, 2748) (5302, 2747) (5301, 2748) (5297, 2748) (5296, 2748) (5295, 2748) (5294, 2748) (5293, 2748) (5306, 2746) (5292, 2748) (5306, 2747)
+PASS  16 taps at the walls round the round table all stay in the room  (0 went through)
+FAIL  level 4: 1220 squares to walk on, 800 edges, 6 blocked with nothing there (8850, 2771) (8851, 2771) (8835, 2751) (8855, 2771) (8856, 2771) (8837, 2747)
+PASS  got to level 1
+FAIL  level 1: 2497 squares to walk on, 792 edges, 11 blocked with nothing there (8238, 2755) (8248, 2755) (8228, 2755) (8258, 2755) (8249, 2744) (8229, 2750) (8266, 2772) (8259, 2748) (8218, 2755) (8219, 2745) (8212, 2751)
+PASS  got to level 2
+FAIL  level 2: 3607 squares to walk on, 906 edges, 94 blocked with nothing there (8440, 2776) (8441, 2776) (8439, 2776) (8442, 2776) (8448, 2776) (8449, 2776) (8450, 2776) (8451, 2776) (8442, 2773) (8441, 2773) (8448, 2773) (8440, 2773) (8449, 2773) (8439, 2773)
+PASS  got to level 3
+FAIL  level 3: 2145 squares to walk on, 1012 edges, 2 blocked with nothing there (8642, 2763) (8640, 2729)
+PASS  got to level 5
+FAIL  level 5: 1396 squares to walk on, 512 edges, 13 blocked with nothing there (9063, 2759) (9027, 2768) (9086, 2766) (9086, 2765) (9086, 2764) (9041, 2744) (9086, 2761) (9086, 2760) (9004, 2765) (9003, 2765) (9002, 2765) (9001, 2765) (9001, 2763)
+PASS  got to level 6
+FAIL  level 6: 638 squares to walk on, 182 edges, 4 blocked with nothing there (9248, 2746) (9245, 2737) (9246, 2737) (9256, 2744)
+PASS  got to level 7
+FAIL  level 7: 4355 squares to walk on, 812 edges, 13 blocked with nothing there (9443, 2777) (9463, 2796) (9472, 2780) (9462, 2770) (9462, 2768) (9475, 2780) (9462, 2767) (9449, 2753) (9450, 2751) (9450, 2749) (9460, 2746) (9485, 2767) (9477, 2756)
+FAIL  job chef: 189 squares to walk on, 114 edges, 3 blocked with nothing there (413, 2734) (412, 2737) (409, 2740)
+FAIL  job mechanic: 169 squares to walk on, 118 edges, 7 blocked with nothing there (404, 2764) (407, 2764) (404, 2767) (410, 2763) (407, 2767) (415, 2761) (416, 2768)
+FAIL  job medical: 192 squares to walk on, 122 edges, 2 blocked with nothing there (405, 2793) (410, 2799)
+FAIL  job police: 180 squares to walk on, 118 edges, 3 blocked with nothing there (402, 2824) (405, 2821) (411, 2828)
+FAIL  job pharmacy: 185 squares to walk on, 112 edges, 2 blocked with nothing there (409, 2853) (416, 2860)
+FAIL  job army: 1639 squares to walk on, 668 edges, 72 blocked with nothing there (4002, 2899) (4003, 2899) (3999, 2901) (4001, 2899) (4004, 2899) (4003, 2906) (4005, 2899) (4006, 2899) (4007, 2899) (4003, 2907) (4008, 2899) (4003, 2908) (4009, 2899) (4003, 2909)
+FAIL  gun shop: 138 squares to walk on, 104 edges, 1 blocked with nothing there (465, 2737)
+FAIL  club: 381 squares to walk on, 262 edges, 28 blocked with nothing there (701, 2737) (704, 2736) (705, 2736) (709, 2735) (709, 2736) (711, 2735) (710, 2736) (708, 2738) (715, 2734) (713, 2736) (711, 2738) (709, 2740) (708, 2742) (707, 2743)
+FAIL  bowling: 210 squares to walk on, 166 edges, 32 blocked with nothing there (866, 2736) (861, 2739) (867, 2736) (866, 2737) (868, 2736) (866, 2743) (872, 2736) (866, 2742) (873, 2736) (871, 2736) (866, 2741) (874, 2736) (878, 2736) (879, 2736)
+FAIL  lounge: 266 squares to walk on, 164 edges, 3 blocked with nothing there (521, 2705) (521, 2711) (540, 2714)
+PASS  cottage: 166 squares to walk on, 130 edges, 0 blocked with nothing there
+FAIL  vault: 186 squares to walk on, 94 edges, 8 blocked with nothing there (963, 2734) (964, 2734) (963, 2735) (963, 2736) (963, 2737) (964, 2735) (964, 2736) (964, 2737)
+FAIL  hideout: 224 squares to walk on, 112 edges, 2 blocked with nothing there (1013, 2738) (1012, 2738)
+PASS  home villa: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home beach0: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home beach1: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home beach2: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home beach3: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home beach4: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home beach5: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home cabin0: 235 squares to walk on, 200 edges, 0 blocked with nothing there
+PASS  home cabin1: 235 squares to walk on, 200 edges, 0 blocked with nothing there
+PASS  home cabin2: 235 squares to walk on, 200 edges, 0 blocked with nothing there
+PASS  home cabin3: 235 squares to walk on, 200 edges, 0 blocked with nothing there
+PASS  home cabin4: 235 squares to walk on, 200 edges, 0 blocked with nothing there
+PASS  home cabin5: 235 squares to walk on, 200 edges, 0 blocked with nothing there
+PASS  home italy0: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home italy1: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home italy2: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home italy3: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home italy4: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home italy5: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home sweden0: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home sweden1: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home sweden2: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home sweden3: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home sweden4: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home sweden5: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+FAIL  business bank: 191 squares to walk on, 116 edges, 7 blocked with nothing there (3006, 2736) (3008, 2736) (3006, 2738) (3010, 2736) (3008, 2738) (3010, 2738) (3012, 2738)
+FAIL  business logistics: 188 squares to walk on, 132 edges, 2 blocked with nothing there (3051, 2738) (3053, 2737)
+FAIL  business lumen: 188 squares to walk on, 132 edges, 2 blocked with nothing there (3091, 2738) (3093, 2737)
+FAIL  business hawks: 200 squares to walk on, 104 edges, 3 blocked with nothing there (3124, 2735) (3132, 2734) (3135, 2732)
+FAIL  business bolt: 183 squares to walk on, 130 edges, 2 blocked with nothing there (3171, 2735) (3168, 2738)
+FAIL  business keystone: 188 squares to walk on, 132 edges, 2 blocked with nothing there (3211, 2738) (3213, 2737)
+PASS  business records: 201 squares to walk on, 106 edges, 0 blocked with nothing there
+FAIL  business greenleaf: 189 squares to walk on, 104 edges, 3 blocked with nothing there (3289, 2735) (3284, 2740) (3293, 2735)
+FAIL  business brewery: 199 squares to walk on, 104 edges, 1 blocked with nothing there (3328, 2738)
+FAIL  business pawn: 189 squares to walk on, 104 edges, 3 blocked with nothing there (3369, 2735) (3364, 2740) (3373, 2735)
+FAIL  business gym: 194 squares to walk on, 102 edges, 3 blocked with nothing there (3411, 2735) (3413, 2735) (3414, 2738)
+FAIL  business pizza: 184 squares to walk on, 132 edges, 2 blocked with nothing there (3451, 2735) (3448, 2738)
+PASS  business news: 199 squares to walk on, 110 edges, 0 blocked with nothing there
+FAIL  business storage: 209 squares to walk on, 84 edges, 2 blocked with nothing there (3525, 2739) (3529, 2739)
+FAIL  business flowers: 189 squares to walk on, 104 edges, 3 blocked with nothing there (3569, 2735) (3564, 2740) (3573, 2735)
+FAIL  business spa: 194 squares to walk on, 102 edges, 3 blocked with nothing there (3613, 2735) (3611, 2739) (3612, 2739)
+FAIL  business pets: 187 squares to walk on, 110 edges, 3 blocked with nothing there (3649, 2735) (3644, 2740) (3653, 2735)
+FAIL  business coffee: 184 squares to walk on, 132 edges, 2 blocked with nothing there (3691, 2735) (3688, 2738)
+FAIL  business golf: 188 squares to walk on, 122 edges, 2 blocked with nothing there (3735, 2736) (3731, 2740)
+FAIL  business karts: 198 squares to walk on, 102 edges, 1 blocked with nothing there (3775, 2738)
+FAIL  business pier: 188 squares to walk on, 132 edges, 2 blocked with nothing there (3811, 2738) (3813, 2737)
+FAIL  business resort: 188 squares to walk on, 122 edges, 2 blocked with nothing there (3855, 2736) (3851, 2740)
+FAIL  business surf: 189 squares to walk on, 104 edges, 3 blocked with nothing there (3889, 2735) (3884, 2740) (3893, 2735)
+FAIL  business tiki: 199 squares to walk on, 104 edges, 1 blocked with nothing there (3928, 2738)
+FAIL  business air: 188 squares to walk on, 132 edges, 2 blocked with nothing there (3971, 2738) (3973, 2737)
+FAIL  business rideroll: 189 squares to walk on, 104 edges, 3 blocked with nothing there (4009, 2735) (4004, 2740) (4013, 2735)
+FAIL  business trattoria: 183 squares to walk on, 130 edges, 2 blocked with nothing there (4051, 2735) (4048, 2738)
+FAIL  business gelato: 183 squares to walk on, 130 edges, 2 blocked with nothing there (4091, 2735) (4088, 2738)
+FAIL  business cantina: 199 squares to walk on, 104 edges, 1 blocked with nothing there (4128, 2738)
+FAIL  business gondole: 188 squares to walk on, 132 edges, 2 blocked with nothing there (4171, 2738) (4173, 2737)
+FAIL  business hotelf: 188 squares to walk on, 122 edges, 2 blocked with nothing there (4215, 2736) (4211, 2740)
+PASS  business moda: 201 squares to walk on, 106 edges, 0 blocked with nothing there
+FAIL  business fika: 183 squares to walk on, 130 edges, 2 blocked with nothing there (4291, 2735) (4288, 2738)
+FAIL  business krogen: 183 squares to walk on, 130 edges, 2 blocked with nothing there (4331, 2735) (4328, 2738)
+FAIL  business skargard: 188 squares to walk on, 132 edges, 2 blocked with nothing there (4371, 2738) (4373, 2737)
+FAIL  business nordstjarna: 188 squares to walk on, 122 edges, 2 blocked with nothing there (4415, 2736) (4411, 2740)
+PASS  business norrsken: 201 squares to walk on, 106 edges, 0 blocked with nothing there
+FAIL  business bryggeri: 199 squares to walk on, 104 edges, 1 blocked with nothing there (4488, 2738)
+FAIL  business skiresort: 188 squares to walk on, 122 edges, 2 blocked with nothing there (4535, 2736) (4531, 2740)
+FAIL  business timber: 188 squares to walk on, 122 edges, 2 blocked with nothing there (4575, 2736) (4571, 2740)
+FAIL  business outfit: 189 squares to walk on, 104 edges, 3 blocked with nothing there (4609, 2735) (4604, 2740) (4613, 2735)
+FAIL  business blackbear: 199 squares to walk on, 104 edges, 1 blocked with nothing there (4648, 2738)
+FAIL  business ridgeline: 188 squares to walk on, 132 edges, 2 blocked with nothing there (4691, 2738) (4693, 2737)
+FAIL  business glamp: 188 squares to walk on, 132 edges, 2 blocked with nothing there (4731, 2738) (4733, 2737)
+FAIL  business nestnook: 192 squares to walk on, 114 edges, 3 blocked with nothing there (4764, 2738) (4769, 2738) (4774, 2735)
+FAIL  business threadhem: 186 squares to walk on, 126 edges, 3 blocked with nothing there (4805, 2736) (4813, 2735) (4810, 2739)
+FAIL  business casino: 449 squares to walk on, 192 edges, 7 blocked with nothing there (4845, 2737) (4853, 2735) (4853, 2736) (4853, 2737) (4853, 2738) (4853, 2739) (4863, 2747)
+FAIL  business eastgate: 154 squares to walk on, 100 edges, 1 blocked with nothing there (4893, 2731)
+FAIL  business autobody: 123 squares to walk on, 108 edges, 6 blocked with nothing there (4926, 2733) (4923, 2738) (4926, 2734) (4926, 2735) (4926, 2738) (4934, 2733)
+FAIL  business starlite: 180 squares to walk on, 132 edges, 1 blocked with nothing there (4966, 2733)
+FAIL  business pinline: 189 squares to walk on, 104 edges, 3 blocked with nothing there (5009, 2735) (5004, 2740) (5013, 2735)
+FAIL  business cinema: 127 squares to walk on, 96 edges, 2 blocked with nothing there (5055, 2738) (5055, 2739)
+FAIL  business yachts: 198 squares to walk on, 104 edges, 2 blocked with nothing there (5089, 2735) (5093, 2735)
+FAIL  business harborfish: 187 squares to walk on, 120 edges, 2 blocked with nothing there (5129, 2738) (5133, 2738)
+FAIL  business reeldeal: 205 squares to walk on, 88 edges, 3 blocked with nothing there (5168, 2735) (5169, 2735) (5174, 2737)
+FAIL  shop carwash: 86 squares to walk on, 92 edges, 3 blocked with nothing there (3007, 2835) (3012, 2834) (3014, 2832)
+FAIL  shop laundromat: 173 squares to walk on, 126 edges, 2 blocked with nothing there (3044, 2840) (3054, 2835)
+FAIL  shop drycleaners: 170 squares to walk on, 138 edges, 3 blocked with nothing there (3089, 2833) (3083, 2839) (3090, 2835)
+FAIL  shop diner: 171 squares to walk on, 116 edges, 1 blocked with nothing there (3133, 2836)
+FAIL  shop barber: 192 squares to walk on, 114 edges, 3 blocked with nothing there (3164, 2839) (3168, 2839) (3173, 2836)
+FAIL  shop tattoo: 198 squares to walk on, 112 edges, 2 blocked with nothing there (3201, 2838) (3212, 2836)
+FAIL  tower 0 floor 1: 378 squares to walk on, 328 edges, 11 blocked with nothing there (2414, 2737) (2403, 2733) (2410, 2742) (2405, 2742) (2410, 2743) (2407, 2743) (2410, 2744) (2424, 2741) (2404, 2742) (2403, 2742) (2402, 2742)
+FAIL  tower 0 floor 2: 394 squares to walk on, 226 edges, 17 blocked with nothing there (2410, 2744) (2410, 2743) (2410, 2742) (2422, 2745) (2407, 2744) (2423, 2745) (2404, 2745) (2426, 2746) (2404, 2744) (2407, 2743) (2403, 2746) (2407, 2742) (2402, 2746) (2423, 2742)
+FAIL  tower 0 floor 5: 404 squares to walk on, 272 edges, 7 blocked with nothing there (2419, 2745) (2410, 2744) (2410, 2743) (2410, 2742) (2407, 2744) (2407, 2743) (2407, 2742)
+FAIL  tower 0 floor 9: 467 squares to walk on, 190 edges, 2 blocked with nothing there (2408, 2742) (2409, 2741)
+FAIL  tower 0 floor 14: 360 squares to walk on, 330 edges, 12 blocked with nothing there (2419, 2745) (2410, 2744) (2410, 2743) (2410, 2742) (2422, 2745) (2407, 2744) (2423, 2745) (2426, 2746) (2407, 2743) (2407, 2742) (2423, 2742) (2404, 2740)
+FAIL  tower 0 floor 20: 404 squares to walk on, 272 edges, 7 blocked with nothing there (2419, 2745) (2410, 2744) (2410, 2743) (2410, 2742) (2407, 2744) (2407, 2743) (2407, 2742)
+FAIL  tower 0 floor 25: 408 squares to walk on, 192 edges, 16 blocked with nothing there (2411, 2741) (2410, 2741) (2411, 2740) (2409, 2741) (2408, 2741) (2411, 2738) (2407, 2741) (2411, 2737) (2411, 2736) (2411, 2735) (2407, 2740) (2407, 2739) (2410, 2735) (2409, 2735)
+FAIL  tower 1 floor 1: 363 squares to walk on, 282 edges, 11 blocked with nothing there (2422, 2735) (2405, 2731) (2404, 2731) (2423, 2735) (2422, 2739) (2409, 2742) (2405, 2739) (2424, 2739) (2404, 2739) (2425, 2739) (2426, 2739)
+FAIL  tower 1 floor 2: 289 squares to walk on, 310 edges, 25 blocked with nothing there (2414, 2738) (2414, 2737) (2411, 2738) (2410, 2738) (2409, 2738) (2408, 2738) (2419, 2736) (2414, 2733) (2407, 2738) (2416, 2732) (2406, 2738) (2405, 2738) (2413, 2733) (2404, 2738)
+PASS  tower 1 floor 5: 387 squares to walk on, 362 edges, 0 blocked with nothing there
+PASS  tower 1 floor 9: 405 squares to walk on, 332 edges, 0 blocked with nothing there
+PASS  tower 1 floor 14: 397 squares to walk on, 350 edges, 0 blocked with nothing there
+PASS  tower 1 floor 20: 394 squares to walk on, 354 edges, 0 blocked with nothing there
+FAIL  tower 1 floor 25: 351 squares to walk on, 256 edges, 27 blocked with nothing there (2414, 2741) (2414, 2740) (2411, 2741) (2418, 2741) (2414, 2739) (2410, 2741) (2409, 2741) (2408, 2741) (2407, 2741) (2406, 2741) (2405, 2741) (2413, 2736) (2404, 2741) (2412, 2736)
+FAIL  tower 2 floor 1: 378 squares to walk on, 318 edges, 12 blocked with nothing there (2415, 2737) (2413, 2737) (2403, 2733) (2410, 2742) (2405, 2742) (2410, 2743) (2407, 2743) (2410, 2744) (2424, 2741) (2404, 2742) (2403, 2742) (2402, 2742)
+FAIL  tower 2 floor 2: 372 squares to walk on, 318 edges, 2 blocked with nothing there (2426, 2731) (2401, 2731)
+FAIL  tower 2 floor 5: 405 squares to walk on, 308 edges, 2 blocked with nothing there (2411, 2737) (2422, 2736)
+FAIL  tower 2 floor 9: 372 squares to walk on, 318 edges, 2 blocked with nothing there (2426, 2731) (2401, 2731)
+FAIL  tower 2 floor 14: 367 squares to walk on, 318 edges, 2 blocked with nothing there (2426, 2731) (2401, 2731)
+FAIL  tower 2 floor 20: 348 squares to walk on, 360 edges, 1 blocked with nothing there (2422, 2738)
+FAIL  tower 2 floor 25: 381 squares to walk on, 170 edges, 1 blocked with nothing there (2407, 2741)
+129 rooms
+738 FAILED
