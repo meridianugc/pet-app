@@ -16,7 +16,7 @@ namespace PocketPet
         void StayTick()
         {
             // Rides, seats, jumps, swims and scripts move you themselves.
-            if (!OnFootFree || garageRide || tunnelBusy || dying || flyRide || Leaping || OnLadder || Rooftops.On != null || cartRiding || You.Current != null || You.OnPath || You.Sitting || You.Lying || You.InAir || You.Bike != null || You.Swim != null && You.Swim.Swimming || !You.gameObject.activeInHierarchy) { strayFor = 0; return; }
+            if (!OnFootFree || garageRide || OnLadder || Rooftops.On != null || tunnelBusy || dying || flyRide || Leaping || cartRiding || You.Current != null || You.OnPath || You.Sitting || You.Lying || You.InAir || You.Bike != null || You.Swim != null && You.Swim.Swimming || !You.gameObject.activeInHierarchy) { strayFor = 0; return; }
             strayLook += Time.deltaTime;
             if (strayLook < 0.2f) return;
             float dt = strayLook; strayLook = 0;

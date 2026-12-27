@@ -58,7 +58,7 @@ namespace PocketPet
         GameObject middlePhoto;
         Sprite middleDefault;
         int page, hot = -1, armed = -1, finger = -1;
-        bool pressed, slid, closing;
+        bool pressed, slid, closing, handed;
         Vector2 pressAt;
         float pop, turn;
 
@@ -79,6 +79,24 @@ namespace PocketPet
             if (keep.title == title && keep.page < d.Pages) d.page = keep.page;
             d.Build();
             return d;
+        }
+
+        /// Opened by holding a button: that same finger can slide onto a wedge and let go. Lifting it without sliding
+        /// leaves the wheel up to be tapped.
+        public void TakeOver(int byFinger)
+        {
+            if (byFinger < 0)
+            {
+                if (Input.touchCount > 0 || !Input.GetMouseButton(0)) return;
+                pressAt = Input.mousePosition; pressed = handed = true; slid = false;
+                return;
+            }
+            for (int i = 0; i < Input.touchCount; i++)
+            {
+                var t = Input.GetTouch(i);
+                if (t.fingerId != byFinger) continue;
+                finger = byFinger; pressAt = t.position; pressed = handed = true; slid = false;
+            }
         }
 
         /// For the test tours: the choice whose label starts like this, or null.
@@ -323,12 +341,13 @@ namespace PocketPet
             }
 
             if (!Pointer(out var at, out bool down, out bool up)) { pressed = false; return; }
-            if (down) { pressed = true; slid = false; pressAt = at; }
+            if (down) { pressed = true; slid = handed = false; pressAt = at; }
             if (!pressed) return;   // the touch that opened the wheel doesn't count
             if ((at - pressAt).magnitude > Mathf.Max(24, Screen.height * 0.04f)) slid = true;
             int over = At(at);
+            if (handed && !slid) { if (up) pressed = handed = false; return; }      // the finger that opened it, not going anywhere yet
             if (!up) { if (over >= 0 || slid) Light(Mathf.Max(-1, over)); return; }
-            pressed = false;
+            pressed = handed = false;
             if (over >= 0) Choose(over, slid);
             else if (over == -1 && !slid && armed >= 0) Choose(armed, true);
             else if (over == -2 && !slid && !opt.MustPick) { Life.Sfx("ui_close_002", 0.4f); var c = opt.Closed; Close(); c?.Invoke(); }

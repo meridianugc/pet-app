@@ -726,7 +726,7 @@ namespace PocketPet
         {
             var card = Hud.Card("Hustle", Hud.Safe, Hud.Glass);
             hustleCard = card.rectTransform;
-            Ui.Place(hustleCard, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -150), new Vector2(430, 130));
+            Ui.Place(hustleCard, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -236), new Vector2(430, 130));
             hustleTitle = Ui.Label("Title", card.transform, "", 24, Color.white, true, TextAnchor.UpperLeft);
             Ui.Place(hustleTitle.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -14), new Vector2(390, 32));
             hustleLines = Ui.Label("Lines", card.transform, "", 20, Hud.Muted, false, TextAnchor.UpperLeft);

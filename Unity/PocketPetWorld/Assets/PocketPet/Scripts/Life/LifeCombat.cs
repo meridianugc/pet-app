@@ -142,6 +142,18 @@ namespace PocketPet
             return bar;
         }
 
+        /// Only the stars, with nothing beside them.
+        bool statusSlim;
+        void SlimStatus(bool slim)
+        {
+            if (slim == statusSlim) return;
+            statusSlim = slim; float x = slim ? 20 : 282;
+            foreach (Transform c in statusCard) if (c.name == "Icon" || c.name == "Bg") c.gameObject.SetActive(!slim);
+            for (int i = 0; i < badges.Count; i++) badges[i].rectTransform.anchoredPosition = new Vector2(x + i * 36, -14);
+            statusNote.rectTransform.anchoredPosition = new Vector2(x, -48);
+            statusCard.sizeDelta = new Vector2(slim ? 216 : 470, 82);
+        }
+
         static void Fill(Image bar, float v) => bar.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(v), 1);
 
         // ---------- Every frame ----------
@@ -162,7 +174,8 @@ namespace PocketPet
             bool show = !fistsOn && !InLockup && !InPrison && (CanFight || Deployed || Save.dealOn || Fought) && onFoot && !Hud.Busy && (Deployed || !AtWork && (rangeOn || UnderFight && !garageRide || RaidHere || InTower || ShopFight || (ShopIn == null && You.InTown(You.transform.position))));
             if (combatUi.gameObject.activeSelf != show) combatUi.gameObject.SetActive(show);
             if (!show) firing = false;
-            bool status = !(fistsOn && Save.wanted == 0) && (CanFight || Deployed || Save.wanted > 0) && creator == null && !Hud.Busy && (Save.wanted > 0 || !(gunOut && show) && (Save.hp < 99.5f || foes.Exists(f => f.Active) || rangeOn || (Save.armor > 0 && show)));
+            bool slim = Dash.MapShown;      // the map in the corner already shows health and armor
+            bool status = (!slim || Save.wanted > 0) && !(fistsOn && Save.wanted == 0) && (CanFight || Deployed || Save.wanted > 0) && creator == null && !Hud.Busy && (Save.wanted > 0 || !(gunOut && show) && (Save.hp < 99.5f || foes.Exists(f => f.Active) || rangeOn || (Save.armor > 0 && show)));
             if (statusCard.gameObject.activeSelf != status) statusCard.gameObject.SetActive(status);
             rangeText.gameObject.SetActive(rangeOn && !Hud.Busy);
 
@@ -225,6 +238,7 @@ namespace PocketPet
             {
                 // (In a plane the middle is where the way to the runway is.)
                 statusCard.anchoredPosition = InPlane ? new Vector2(-312, -28) : new Vector2(0, -18);
+                SlimStatus(slim);
                 Fill(hpBar, Save.hp / 100f);
                 Fill(armorBar, Save.armorKind > 0 ? Save.armor / Arms.Armor[Save.armorKind].max : 0);
                 for (int i = 0; i < badges.Count; i++) badges[i].color = i < Save.wanted ? (Mathf.Repeat(Time.unscaledTime * 2, 1) < 0.5f || copSeen ? Hud.Gold : Shapes.Hex("#B08A2E")) : new Color(1, 1, 1, 0.16f);
@@ -240,7 +254,7 @@ namespace PocketPet
                     int inMag = magGun == g && mag >= 0 ? mag : Mathf.Min(gun.Mag, left);
                     gunText.text = gun.Name + "   " + (reloadUntil > 0 ? "reloading" : rangeOn || Deployed ? inMag + " / range" : inMag + " / " + Mathf.Max(0, left - inMag));
                 }
-                medImg.gameObject.SetActive(Save.medkits > 0 && !rangeOn && !Deployed);
+                medImg.gameObject.SetActive(Save.medkits > 0 && !rangeOn && !Deployed && (gunOut || Save.hp < 85));
                 medCount.text = Save.medkits + " left";
                 fireImg.color = !CanFight && !Deployed && !rangeOn ? new Color(0.4f, 0.42f, 0.48f, 0.8f) : reloadUntil > 0 ? Shapes.Hex("#8C3A33") : firing ? Shapes.Hex("#FF6B5E") : Shapes.Hex("#E2463A");
             }

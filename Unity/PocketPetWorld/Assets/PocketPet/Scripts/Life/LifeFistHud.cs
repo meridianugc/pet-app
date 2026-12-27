@@ -8,7 +8,7 @@ namespace PocketPet
     /// picture of whatever is lying at your feet. All pictures.
     public partial class Life
     {
-        RectTransform fistUi; Image fistImg, punchImg, fistBlockImg, shoveImg, collarImg, windRing, pickImg, dropArmImg, fistHp, foeRing; string fistPic = "fist", punchPic = "fist", collarPic = "grab", pickPic = "bat";
+        RectTransform fistUi; Image fistImg, punchImg, fistBlockImg, shoveImg, collarImg, windRing, pickImg, dropArmImg, fistHp, fistHpDisc, foeRing; string fistPic = "fist", punchPic = "fist", collarPic = "grab", pickPic = "bat";
         Text collarCaption;
 
         void SetUpFists()
@@ -21,7 +21,7 @@ namespace PocketPet
             Hud.RoundButton(fistUi, "grab", HudDark, Color.white, 92, PressCollar, out collarImg); AtCorner(collarImg, 156, 420, 46); Hud.AddCaption(collarImg.transform, "Grab"); collarCaption = collarImg.transform.Find("Caption").GetComponent<Text>();
             Hud.RoundButton(fistUi, "drop", HudDark, Color.white, 78, () => { Mine.Take(null); }, out dropArmImg); AtCorner(dropArmImg, 404, 318, 39); Hud.AddCaption(dropArmImg.transform, "Drop");
             // Your health, by the same corner as in a gunfight, and theirs over their head.
-            var ring = Ui.Panel("Health", fistUi, HudDark, true); ring.type = Image.Type.Simple; ring.raycastTarget = false; Ui.Place(ring.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(44, -26), new Vector2(104, 104));
+            var ring = Ui.Panel("Health", fistUi, HudDark, true); fistHpDisc = ring; ring.type = Image.Type.Simple; ring.raycastTarget = false; Ui.Place(ring.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(44, -26), new Vector2(104, 104));
             RingPart("Back", ring.transform, new Color(1, 1, 1, 0.13f), 90, 0.1f); fistHp = RingPart("Health", ring.transform, Shapes.Hex("#3DDC97"), 90, 0.1f); var heart = RoundPart("Heart", ring.transform, Color.white, 34, Vector2.zero); heart.sprite = Icons.Get("heart");
             var foe = RoundPart("Theirs", Hud.Root, HudDark, 40, Vector2.zero); foe.rectTransform.anchorMin = foe.rectTransform.anchorMax = new Vector2(0.5f, 0.5f); foe.transform.SetAsFirstSibling(); foeRing = RingPart("Left", foe.transform, Shapes.Hex("#FF5A4E"), 44, 0.16f); var f = RoundPart("Fist", foe.transform, Color.white, 22, Vector2.zero); f.sprite = Icons.Get("fist"); foe.gameObject.SetActive(false);
 
@@ -29,11 +29,22 @@ namespace PocketPet
             Hud.RoundButton(Hud.Safe, "bat", HudOn, Color.white, 92, PickUpScrap, out pickImg); AtCorner(pickImg, 404, 430, 46); Hud.AddCaption(pickImg.transform, "Pick up"); pickImg.gameObject.SetActive(false);
         }
 
-        /// One big button at a time says what's right in front of you: take it, talk, pick the lock. It never sits on Fire.
-        bool GunButton => combatUi != null && combatUi.gameObject.activeSelf;
-        bool BigOut => Out(takeImg) || Out(pickLockImg) || Out(pocketImg) || Out(prisonImg);
+        /// One big button at a time says what's right in front of you: take it, talk, pick the lock. These stand in for
+        /// the big button in the corner (LifeControls.cs), on the very same spot.
+        bool BigTaken => Out(takeImg) || Out(pickLockImg) || Out(prisonImg) || pocketBig && Out(pocketImg);
         static bool Out(Image i) => i != null && i.gameObject.activeInHierarchy;
-        void BigSpot(Image big) { if (GunButton) AtCorner(big, 352, 304, 64); else AtCorner(big, 180, 300, 64); }
+        void BigSpot(Image big) { big.type = Image.Type.Simple; AtCorner(big, 97, 150, 64); big.rectTransform.localScale = Vector3.one * (MainR / 64); }
+        /// Beside it, for a second choice (kick the door in, a treat for the dog).
+        static void SideSpot(Image img, float r = 54) { AtCorner(img, 400, 235, r); img.rectTransform.localScale = Vector3.one; }
+
+        /// A stranger's pocket is only the big button when nothing else in reach wants it.
+        bool pocketBig;
+        void PocketSpot()
+        {
+            bool other = Out(takeImg) || Out(pickLockImg) || Out(prisonImg);
+            if (!pickHeld || other) pocketBig = !other && (offer == null || offer.Off);
+            if (pocketBig) BigSpot(pocketImg); else if (other) { AtCorner(pocketImg, 475, 365, 64); pocketImg.rectTransform.localScale = Vector3.one * 0.72f; } else { SideSpot(pocketImg, 64); pocketImg.rectTransform.localScale = Vector3.one * 0.84f; }
+        }
 
         float fistLooked; bool fistOffer;
 
@@ -43,8 +54,8 @@ namespace PocketPet
             if (fistUi.gameObject.activeSelf != (fistsOn && free)) fistUi.gameObject.SetActive(fistsOn && free);
             // Offered when there's somebody (or a bag) right there and nothing in your hands.
             if (Time.time > fistLooked + 0.25f || Time.time < fistLooked) { fistLooked = Time.time; fistOffer = free && !fistsOn && (InReach(2.1f, 42, out fistFor_) != null || fistFor_ != null && !townies.Exists(t => t.Is(fistFor_)) || NearBag(2.2f) != null || Mine.Held != null); }
-            Show(fistImg, free && !fistsOn && fistOffer); if (fistImg.gameObject.activeSelf) { if (BigOut && GunButton) AtCorner(fistImg, 480, 410, 46); else if (BigOut || GunButton) AtCorner(fistImg, 312, 330, 46); else AtCorner(fistImg, 212, 300, 46); }
-            Show(pickImg, free && scrapNear != null && Mine.Held == null); if (pickImg.gameObject.activeSelf) { SetIcon(pickImg, ref pickPic, scrapNear.Kind.Icon, "Pick up"); if (!fistsOn) AtCorner(pickImg, 404, 300, 46); else AtCorner(pickImg, 404, 430, 46); }
+            Show(fistImg, free && !fistsOn && fistOffer); if (fistImg.gameObject.activeSelf) AtCorner(fistImg, 225, 422, 46);
+            Show(pickImg, free && scrapNear != null && Mine.Held == null); if (pickImg.gameObject.activeSelf) { SetIcon(pickImg, ref pickPic, scrapNear.Kind.Icon, "Pick up"); if (!fistsOn) AtCorner(pickImg, 345, 400, 46); else AtCorner(pickImg, 404, 430, 46); }
 
             // How the one you're facing is holding up.
             Scuffle who = null; if (free) foreach (var b in brawls) if (b.Up && b.Now != Scuffle.Do.Talk && Flat(b.Pos - You.transform.position).sqrMagnitude < 36 && (who == null || Flat(b.Pos - You.transform.position).sqrMagnitude < Flat(who.Pos - You.transform.position).sqrMagnitude)) who = b;
@@ -52,7 +63,7 @@ namespace PocketPet
             Show(foeRing.transform.parent, seen);
             if (!fistUi.gameObject.activeSelf) return;
             var arm = Mine.Held; SetIcon(punchImg, ref punchPic, arm != null ? arm.Kind.Icon : "fist", arm != null ? "Swing" : "Punch"); SetIcon(collarImg, ref collarPic, collar != null ? "drop" : arm != null ? arm.Kind.Icon : "grab", collar != null || arm != null ? "Throw" : "Grab"); collarImg.color = collar != null ? HudOn : HudDark;
-            Show(dropArmImg, arm != null); windRing.fillAmount = fistWind; windRing.color = fistWind < 0.25f ? Shapes.Hex("#FF8A5C") : new Color(1, 1, 1, 0.9f); fistBlockImg.color = fistBlock ? HudOn : HudDark; punchImg.color = Punching || fistHeld ? Shapes.Hex("#FF6B5E") : Shapes.Hex("#E2463A"); fistHp.fillAmount = Save.hp / 100f; fistHp.color = Save.hp < 30 ? Shapes.Hex("#FF5A4E") : Shapes.Hex("#3DDC97");
+            Show(dropArmImg, arm != null); Show(fistHpDisc, !Dash.MapShown); windRing.fillAmount = fistWind; windRing.color = fistWind < 0.25f ? Shapes.Hex("#FF8A5C") : new Color(1, 1, 1, 0.9f); fistBlockImg.color = fistBlock ? HudOn : HudDark; punchImg.color = Punching || fistHeld ? Shapes.Hex("#FF6B5E") : Shapes.Hex("#E2463A"); fistHp.fillAmount = Save.hp / 100f; fistHp.color = Save.hp < 30 ? Shapes.Hex("#FF5A4E") : Shapes.Hex("#3DDC97");
         }
     }
 }

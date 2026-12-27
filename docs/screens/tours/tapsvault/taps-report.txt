@@ -1,0 +1,17 @@
+PASS  vault: 240 taps, 213 walked, 27 ignored
+PASS  vault: brought back from inside the walls  (at (966, 2732))
+PASS  vault: brought back with nothing to go by  (at (972, 2730))
+PASS  vault: brought back from off the edge  (at (976, 2733))
+PASS  hideout: 240 taps, 176 walked, 64 ignored
+PASS  hideout: brought back from inside the walls  (at (1001, 2742))
+PASS  hideout: brought back with nothing to go by  (at (1015, 2730))
+PASS  hideout: brought back from off the edge  (at (976, 2737))
+PASS  vault with the tunnel: 240 taps, 209 walked, 31 ignored
+PASS  vault with the tunnel: brought back from inside the walls  (at (964, 2731))
+PASS  vault with the tunnel: brought back with nothing to go by  (at (975, 2732))
+PASS  vault with the tunnel: brought back from off the edge  (at (976, 2733))
+PASS  hideout with the tunnel: 240 taps, 152 walked, 88 ignored
+PASS  hideout with the tunnel: brought back from inside the walls  (at (1009, 2736))
+PASS  hideout with the tunnel: brought back with nothing to go by  (at (1015, 2730))
+PASS  hideout with the tunnel: brought back from off the edge  (at (976, 2737))
+ALL PASSED

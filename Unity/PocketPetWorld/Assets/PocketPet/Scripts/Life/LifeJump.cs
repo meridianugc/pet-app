@@ -47,13 +47,12 @@ namespace PocketPet
 
         void SetUpJump()
         {
-            Hud.RoundButton(Hud.Safe, "up", Hud.Glass, Color.white, 96, null, out jumpImg);
-            Ui.Place(jumpImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-250, 136), new Vector2(96, 96));
+            // A tap jumps. Holding it gets you down into a crouch, and from there it's how you sneak (LifeControls.cs).
+            Hud.PressButton(Hud.Safe, "up", Hud.Glass, Color.white, 120, TapJump, HoldJump, out jumpImg);
+            AtCorner(jumpImg, 300, 97, 60);
             Hud.AddCaption(jumpImg.transform, "Jump");
             jumpIcon = jumpImg.transform.Find("Icon").GetComponent<Image>();
             jumpText = jumpImg.transform.Find("Caption").GetComponent<Text>();
-            // The moment your thumb comes down, not when it lifts.
-            jumpImg.gameObject.AddComponent<HoldButton>().Changed = down => { if (down) Jump(); };
             You.Leaper = LeapMove;
         }
 
@@ -89,7 +88,8 @@ namespace PocketPet
             bool wanted = leapWanted >= 0;
             bool waiting = false;
             if (leapScan <= 0 && You.Moving || wanted) { leapScan = 0.15f; hurdleOn = FindHurdle(out hurdle, out waiting); }
-            if (ladderNear != null) JumpSays(ladderUp ? "Climb" : "Climb down", "ladder"); else if (hurdleOn) JumpSays("Climb over", "vault"); else JumpSays("Jump", "up");
+            jumpImg.color = crouched ? HudOn : Hud.Glass;
+            if (crouched) JumpSays("Stand up", "crouch"); else if (ladderNear != null) JumpSays(ladderUp ? "Climb" : "Climb down", "ladder"); else if (hurdleOn) JumpSays("Climb over", "vault"); else JumpSays("Jump", "up");
             if (!wanted) return;
             if (ladderNear != null) { leapWanted = -1; GetOn(ladderNear, ladderUp); return; }
             // Right in front of something nobody has looked at yet: give the look a moment to come back, then go by its shape.

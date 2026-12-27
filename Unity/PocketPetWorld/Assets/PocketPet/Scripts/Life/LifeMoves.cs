@@ -14,13 +14,13 @@ namespace PocketPet
             var safe = Hud.Safe;
             SetUpJump();
             Hud.RoundButton(safe, "prone", Shapes.Hex("#2E6B4F"), Color.white, 96, GoProne, out proneImg);
-            Ui.Place(proneImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-250, 24), new Vector2(96, 96));
+            AtCorner(proneImg, 97, 345, 50);
             Hud.AddCaption(proneImg.transform, "Prone");
             jumpImg.gameObject.SetActive(false);
             proneImg.gameObject.SetActive(false);
         }
 
-        bool OnFootFree => Hud.Walking && !InCar && !Sniping && creator == null && !Hud.Busy && !InBootCamp && !armyScript && !palmBusy && !InTank && !InHeli && !InShip && !InJet && !InPlane;
+        bool OnFootFree => OnFeet && !Hud.Busy;
 
         void MovesTick()
         {
