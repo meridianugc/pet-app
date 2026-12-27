@@ -489,7 +489,7 @@ namespace PocketPet
             // Mats for the class.
             for (int i = 0; i < 6; i++) Put(new[] { "yogaMat" }, V(10.3f + i % 3 * 1.7f, 0.0f, 4.2f + i / 3 * 2.1f), 0, V(0.75f, 0, 1.8f), false);
             yield return null;
-            Put(new[] { "dumbbells" }, V(0.4f, 0, 5.4f), 90, V(2.6f, 1.05f, 0.6f));
+            Put(new[] { "dumbbells" }, V(0.4f, 0, 7.0f), 90, V(2.6f, 1.05f, 0.6f));
             yield return null;
             Put(new[] { "mirrorWall" }, V(17.98f, 0.35f, 4.4f), 270, V(5.2f, 2.3f, 0.03f), false);
             yield return null;
@@ -554,7 +554,7 @@ namespace PocketPet
             yield return null;
             Put(new[] { "pottedPlant" }, V(6.4f, 0, 2.4f), 0, V(0.6f, 1.3f, 0.6f), false);
             yield return null;
-            Put(new[] { "pottedPlant" }, V(1.2f, 0, 4), 0, V(0.7f, 1.4f, 0.7f), false);
+            Put(new[] { "pottedPlant" }, V(0.6f, 0, 6.0f), 0, V(0.7f, 1.4f, 0.7f), false);
             yield return null;
             BizBoss("Casual3_Female", V(13.8f, 0, 5.4f), 200, Gesture.Kind.Type, P(13.8f, 1.0f, 4.6f));
             yield return null;

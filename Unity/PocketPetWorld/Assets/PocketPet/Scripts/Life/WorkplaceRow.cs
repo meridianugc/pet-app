@@ -127,8 +127,8 @@ namespace PocketPet
             Put(new[] { "bookcaseOpenLow" }, V(1.3f, 0, 11.65f), 180, V(1.5f, 1.0f, 0.45f)); Put(new[] { "laundryPile" }, V(1.0f, 1.0f, 11.65f), 180, V(0.36f, 0.3f, 0.3f), false); Put(new[] { "laundryPile" }, V(1.6f, 1.0f, 11.65f), 180, V(0.36f, 0.4f, 0.3f), false);
             var wash = Group("Washers", V(6.78f, 0, 11.4f)); Station(wash, "wash", "A free washer", V(6.78f, 0, 10.2f), 0);
             yield return null;
-            for (int i = 0; i < 6; i++) { Put(new[] { "dryerStack" }, V(0.45f, 0, 4.7f + i * 0.98f), 90, V(0.94f, 2.0f, 0.84f)); yield return null; }
-            Station(Group("Dryers", V(0.5f, 0, 6.66f)), "dry", "The dryers", V(1.8f, 0, 6.66f), 270);
+            for (int i = 0; i < 5; i++) { Put(new[] { "dryerStack" }, V(0.45f, 0, 6.1f + i * 0.98f), 90, V(0.94f, 2.0f, 0.84f)); yield return null; }
+            Station(Group("Dryers", V(0.5f, 0, 8.06f)), "dry", "The dryers", V(1.8f, 0, 8.06f), 270);
             // Folding tables in the middle, carts around them.
             foreach (var x in new[] { 5.2f, 7.6f }) { Put(new[] { "table" }, V(x, 0, 6.9f), 0, V(2.3f, 0.9f, 1.0f)); for (int i = 0; i < 3; i++) Put(new[] { "laundryPile" }, V(x - 0.75f + i * 0.7f, 0.9f, 6.75f + i % 2 * 0.25f), i * 20, V(0.36f, 0.2f + (i + seed) % 3 * 0.09f, 0.3f), false); yield return null; }
             Put(new[] { "laundryCart" }, V(3.2f, 0, 8.6f), 20, V(0.9f, 1.75f, 0.6f)); Put(new[] { "laundryCart" }, V(9.9f, 0, 8.6f), 80, V(0.9f, 1.75f, 0.6f)); Put(new[] { "laundryCart" }, V(12.1f, 0, 10.9f), 0, V(0.9f, 1.75f, 0.6f));
@@ -274,7 +274,7 @@ namespace PocketPet
         {
             Shell("planks", "#4A3A30", null, "#6E4236", color, name, "#7A1F2C", 0.7f, false); Turning = root.gameObject.AddComponent<RowMoves>();
             yield return null;
-            Put(new[] { "flashWall" }, V(0.02f, 0.95f, 7.3f), 90, V(5.6f, 2.05f, 0.05f), false); var wall = Group("Flash wall", V(0.2f, 0, 7.3f)); var wc = wall.AddComponent<BoxCollider>(); wc.center = V(0, 1.7f, 0); wc.size = V(0.4f, 2.6f, 5.6f); Station(wall, "flash", "Flash wall", V(1.5f, 0, 6.6f), 270);
+            Put(new[] { "flashWall" }, V(0.02f, 0.95f, 8.0f), 90, V(4.8f, 2.05f, 0.05f), false); var wall = Group("Flash wall", V(0.2f, 0, 8.0f)); var wc = wall.AddComponent<BoxCollider>(); wc.center = V(0, 1.7f, 0); wc.size = V(0.4f, 2.6f, 4.8f); Station(wall, "flash", "Flash wall", V(1.5f, 0, 6.6f), 270);
             yield return null;
             Put(new[] { "neonHeart" }, V(6.5f, 1.35f, 11.97f), 180, V(1.5f, 1.35f, 0.1f), false); Put(new[] { "flashWall" }, V(3.2f, 1.2f, 11.97f), 180, V(2.5f, 1.4f, 0.05f), false); Put(new[] { "flashWall" }, V(10.0f, 1.2f, 11.97f), 180, V(2.5f, 1.4f, 0.05f), false); Put(new[] { "flashWall" }, V(17.97f, 1.0f, 4.6f), 270, V(3.1f, 2.0f, 0.05f), false);
             yield return null;
