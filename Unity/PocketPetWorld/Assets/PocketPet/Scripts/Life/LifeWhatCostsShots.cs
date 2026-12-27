@@ -65,6 +65,19 @@ namespace PocketPet
                 foreach (var o in cast.OrderByDescending(x => x.Value.Tris).Take(16)) Note($"    {o.Value.Tris / 1000,5}k in {o.Value.Things,4}, {o.Value.Near,5:0}-{o.Value.Far,5:0} m: {o.Key}");
                 yield return null;
             }
+            // Mochi's coat from closer and farther off, thinned and in full: they must look the same.
+            if (Mochi != null)
+            {
+                You.ResetAll(); You.Place(new Vector3(14, 0, -6), 180); Mochi.enabled = false;
+                var dog = Mochi.transform; dog.SetParent(null); dog.SetPositionAndRotation(new Vector3(16, 0, -9), Quaternion.Euler(0, 60, 0));
+                foreach (float far in new[] { 2.5f, 5f, 10f })
+                {
+                    var eye = dog.position + new Vector3(0.5f, 0.35f, 0.75f).normalized * far; Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Rig.Cam.fieldOfView = 50; Rig.Cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(dog.position + Vector3.up * 0.4f - eye));
+                    float fine = QualitySettings.meshLodThreshold; yield return snap("192-mochi-" + far.ToString("0") + "m", 0.6f);
+                    QualitySettings.meshLodThreshold = 0.0001f; yield return snap("192-mochi-" + far.ToString("0") + "m-every-triangle", 0.3f); QualitySettings.meshLodThreshold = fine;
+                }
+                Mochi.enabled = true;
+            }
             Note("Threshold " + QualitySettings.meshLodThreshold); Note("DONE");
         }
     }

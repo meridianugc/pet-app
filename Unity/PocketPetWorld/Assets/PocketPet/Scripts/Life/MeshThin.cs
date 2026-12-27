@@ -94,6 +94,16 @@ namespace PocketPet
             m.lodSelectionCurve = new Mesh.LodSelectionCurve(slope, 1 - slope * Mathf.Log(first * Dot / (2 * r), 2));
         }
 
+        /// The first so many corners of a shape from "first" meters on, the next count from "step" times as far, and so on.
+        public static void Steps(Mesh m, float first, float step, float r, params int[] counts)
+        {
+            if (Off || r <= 0) return;
+            ranges.Clear(); foreach (int c in counts) ranges.Add(new MeshLodRange(0, (uint)c));
+            m.lodCount = ranges.Count; m.SetLods(ranges, 0, MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontRecalculateBounds);
+            float slope = 1 / Mathf.Log(step, 2);
+            m.lodSelectionCurve = new Mesh.LodSelectionCurve(slope, 1 - slope * Mathf.Log(first * Dot / (2 * r), 2));
+        }
+
         // ---------- Kept through packing and the shapes' file ----------
 
         public class Lods { public MeshLodRange[][] Of; public Mesh.LodSelectionCurve Curve; }
