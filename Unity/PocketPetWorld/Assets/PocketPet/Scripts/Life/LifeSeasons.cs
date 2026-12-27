@@ -98,7 +98,7 @@ namespace PocketPet
                 foreach (int s in new[] { -1, 1 }) k.Tube(steel, new Vector3(6, 0, 9.2f + s * 1.5f), new Vector3(6, 4.7f, 9.2f + s * 1.5f), 0.07f, 10);
                 k.Box(black, new Vector3(6, 3.7f, 9.2f), new Vector3(0.2f, 1.9f, 3.9f)); k.Box(yellow, new Vector3(6.02f, 3.7f, 9.2f), new Vector3(0.18f, 2.0f, 4.0f));
             });
-            Jet.Letters(passGate, new Vector3(6.13f, 3.7f, 9.2f), 90, "PINECREST PASS\nCLOSED", "#FFB43A", 3.6f, 1.7f);
+            var board = new GameObject("Board").transform; board.SetParent(passGate, false); board.localPosition = new Vector3(6.13f, 3.7f, 9.2f); board.localRotation = Quaternion.Euler(0, 90, 0); Print(board, new Vector3(0, 0.38f, 0), "PINECREST PASS", "#17181B", 3.6f, 0.75f); Print(board, new Vector3(0, -0.4f, 0), "CLOSED", "#A3160F", 3.4f, 0.95f);
             var arm = FolkKit(passGate, "Gate arm", k => { for (int i = 0; i < 9; i++) k.Box(i % 2 == 0 ? red : white, new Vector3(0, 0, -0.45f - i * 0.8f), new Vector3(0.07f, 0.15f, 0.8f), 0, 0.5f, true, true); k.Box(black, new Vector3(0, 0, 0.75f), new Vector3(0.3f, 0.34f, 0.5f), 0, 0.5f, true, true); k.Box(steel, new Vector3(0, 0, 0.2f), new Vector3(0.09f, 0.12f, 0.7f), 0, 0.5f, true, true); k.Box(red, new Vector3(0.03f, -0.36f, -3.6f), new Vector3(0.03f, 0.5f, 0.5f), 0, 0.5f, true, true); });
             passArm = arm.transform; passArm.localPosition = new Vector3(0, 1.15f, 7.3f); var box = arm.AddComponent<BoxCollider>(); box.center = new Vector3(0, -0.2f, -3.6f); box.size = new Vector3(0.3f, 1.2f, 7.4f);
             for (int i = 0; i < 4; i++) passLamps.Add(Shapes.Ball(passArm, new Vector3(0.05f, 0.16f, -1.2f - i * 1.9f), 0.16f, Shapes.Glow(Shapes.Hex("#FF3B26")), "Gate lamp").GetComponent<Renderer>());
@@ -106,10 +106,10 @@ namespace PocketPet
 
         // ---------- Breath and steam ----------
 
-        static ParticleSystem Mist(Transform parent, float size, float grow, float life, float up, int most, float alpha)
+        ParticleSystem Mist(Transform parent, float size, float grow, float life, float up, int most, float alpha)
         {
             var go = new GameObject("Steam"); go.transform.SetParent(parent, false); var ps = go.AddComponent<ParticleSystem>(); ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            var m = ps.main; m.loop = true; m.simulationSpace = ParticleSystemSimulationSpace.World; m.startLifetime = new ParticleSystem.MinMaxCurve(life * 0.7f, life); m.startSpeed = up; m.startSize = new ParticleSystem.MinMaxCurve(size * 0.7f, size); m.startColor = new Color(0.93f, 0.95f, 0.98f, alpha); m.maxParticles = most; m.startRotation = new ParticleSystem.MinMaxCurve(0, 6.28f);
+            var m = ps.main; m.loop = true; if (Shooting) m.cullingMode = ParticleSystemCullingMode.AlwaysSimulate; m.simulationSpace = ParticleSystemSimulationSpace.World; m.startLifetime = new ParticleSystem.MinMaxCurve(life * 0.7f, life); m.startSpeed = up; m.startSize = new ParticleSystem.MinMaxCurve(size * 0.7f, size); m.startColor = new Color(0.93f, 0.95f, 0.98f, alpha); m.maxParticles = most; m.startRotation = new ParticleSystem.MinMaxCurve(0, 6.28f);
             var e = ps.emission; e.rateOverTime = 0; var s = ps.shape; s.shapeType = ParticleSystemShapeType.Cone; s.angle = 9; s.radius = size * 0.3f;
             var g = ps.sizeOverLifetime; g.enabled = true; g.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.Linear(0, 0.35f, 1, grow));
             var c = ps.colorOverLifetime; c.enabled = true; c.color = new ParticleSystem.MinMaxGradient(new Gradient { colorKeys = new[] { new GradientColorKey(Color.white, 0) }, alphaKeys = new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(1, 0.2f), new GradientAlphaKey(0, 1) } });
@@ -118,7 +118,7 @@ namespace PocketPet
 
         void ColdTick(float hour, bool inside)
         {
-            bool cold = !Season.Plain && Season.Temperature(Save.day) < 44;
+            bool cold = !Season.Plain && Season.Temperature(Save.day) < 50;
             // Your breath, every few seconds, faster when you run.
             if (cold && !inside && !InCar )
             {
@@ -147,10 +147,10 @@ namespace PocketPet
             {
                 if (sprinklers.Count == 0) for (int i = 0; i < 3; i++)
                     {
-                        var s = Mist(Town.transform, 0.07f, 1.2f, 0.9f, 5.2f, 320, 0.55f); var m = s.main; m.gravityModifier = 1.1f; var sh = s.shape; sh.angle = 4; sh.radius = 0.02f; var r = s.GetComponent<ParticleSystemRenderer>(); r.renderMode = ParticleSystemRenderMode.Stretch; r.lengthScale = 2.2f; r.velocityScale = 0.05f; s.gameObject.AddComponent<Turner>(); sprinklers.Add(s);
+                        var s = Mist(Town.transform, 0.09f, 1.6f, 0.95f, 5.4f, 420, 0.8f); var m = s.main; m.gravityModifier = 1.1f; var sh = s.shape; sh.angle = 4; sh.radius = 0.02f; var r = s.GetComponent<ParticleSystemRenderer>(); r.renderMode = ParticleSystemRenderMode.Stretch; r.lengthScale = 2.2f; r.velocityScale = 0.05f; s.gameObject.AddComponent<Turner>(); sprinklers.Add(s);
                     }
                 lawnsAt.Sort((a, b) => (a - me).sqrMagnitude.CompareTo((b - me).sqrMagnitude));
-                for (int i = 0; i < 3; i++) { bool on = wet && i < lawnsAt.Count && (lawnsAt[i] - me).sqrMagnitude < 70 * 70; var s = sprinklers[i]; var e = s.emission; e.rateOverTime = on ? 190 : 0; if (on) { s.GetComponent<Turner>().At = lawnsAt[i] + Vector3.up * 0.12f; if (!s.isPlaying) s.Play(); } }
+                for (int i = 0; i < 3; i++) { bool on = wet && i < lawnsAt.Count && (lawnsAt[i] - me).sqrMagnitude < 70 * 70; var s = sprinklers[i]; var e = s.emission; e.rateOverTime = on ? 300 : 0; if (on) { s.GetComponent<Turner>().At = lawnsAt[i] + Vector3.up * 0.12f; if (!s.isPlaying) s.Play(); } }
             }
         }
 

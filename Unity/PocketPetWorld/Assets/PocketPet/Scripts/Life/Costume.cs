@@ -85,8 +85,8 @@ namespace PocketPet
                 {
                     // A sheet over the whole of them, in folds down to the shins.
                     var linen = M("#F1EFE8", 0.08f); const int N = 48, U = 16; var g = new Vector3[U + 1, N + 1];
-                    for (int i = 0; i <= U; i++) for (int j = 0; j <= N; j++) { float v = i / (float)U, o = j * Mathf.PI * 2 / N, y = Mathf.Lerp(1.755f, 0.30f, v), up = 1.755f - y, r = up < 0.24f ? 0.118f * Mathf.Sqrt(Mathf.Clamp01(1 - Mathf.Pow(1 - up / 0.13f, 2) * (up < 0.13f ? 1 : 0))) : Mathf.Lerp(0.13f, 0.36f, Mathf.Pow(Mathf.InverseLerp(0.24f, 0.62f, up), 0.6f)) + Mathf.Max(0, up - 0.62f) * 0.06f, fold = Mathf.Sin(o * 9 + v * 1.7f) * 0.028f * Mathf.InverseLerp(0.4f, 1.3f, up); g[i, j] = new Vector3(Mathf.Sin(o) * (r + fold) * 0.98f, y + Mathf.Sin(o * 9) * 0.02f * v, Mathf.Cos(o) * (r * 0.92f + fold)); } Skin(k, g, (x, y) => linen);
-                    foreach (int s in new[] { -1, 1 }) Ball(M("#0E0E12", 0.1f), new Vector3(s * 0.042f, 1.655f, 0.102f), 0.021f, 1.35f); break;
+                    for (int i = 0; i <= U; i++) for (int j = 0; j <= N; j++) { float v = i / (float)U, o = j * Mathf.PI * 2 / N, y = Mathf.Lerp(1.755f, 0.30f, v), up = 1.755f - y, r = up < 0.24f ? 0.150f * Mathf.Sqrt(Mathf.Clamp01(1 - Mathf.Pow(1 - up / 0.13f, 2) * (up < 0.13f ? 1 : 0))) : Mathf.Lerp(0.158f, 0.36f, Mathf.Pow(Mathf.InverseLerp(0.24f, 0.62f, up), 0.6f)) + Mathf.Max(0, up - 0.62f) * 0.06f, fold = Mathf.Sin(o * 9 + v * 1.7f) * 0.028f * Mathf.InverseLerp(0.4f, 1.3f, up); g[i, j] = new Vector3(Mathf.Sin(o) * (r + fold) * 0.98f, y + Mathf.Sin(o * 9) * 0.02f * v, Mathf.Cos(o) * (r * 0.98f + fold) + 0.018f * (1 - v)); } Skin(k, g, (x, y) => linen);
+                    foreach (int s in new[] { -1, 1 }) Ball(M("#0E0E12", 0.1f), new Vector3(s * 0.046f, 1.628f, 0.158f), 0.023f, 1.35f); break;
                 }
                 case Kind.Santa: Soft("#B81D24", "#F6F3EC", false); break;
                 case Kind.Elf: Soft("#2F7A3D", "#C22A2F", true); break;

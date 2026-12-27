@@ -174,7 +174,7 @@ namespace PocketPet
             }); FairSolid(c, 7.1f, 5.0f); FairSolid(c, 5.0f, 7.1f);
             var lamp = new GameObject("Tree glow").AddComponent<Light>(); lamp.transform.SetParent(root, false); lamp.transform.localPosition = new Vector3(3.4f, 3.2f, -3.4f); lamp.type = LightType.Point; lamp.color = Shapes.Hex("#FFC98A"); lamp.range = 13; lamp.intensity = 2.4f; lamp.shadows = LightShadows.None; fairLamp = lamp;
         }
-        static Kit boughs; Light fairLamp;
+        static Kit boughs; Light fairLamp; readonly Light[] hutLamps = new Light[3]; readonly List<int> hutNear = new List<int>();
 
         IEnumerator Cookout()
         {
@@ -192,9 +192,20 @@ namespace PocketPet
 
         // ---------- The people ----------
 
+        /// The lamps over the three counters nearest you really light the wood and the goods.
+        void HutLamps(bool on)
+        {
+            if (fair == null || huts.Count == 0) return; var eye = Rig.Cam.transform.position; if (on) { hutNear.Clear(); for (int i = 0; i < huts.Count; i++) hutNear.Add(i); hutNear.Sort((a, b) => (huts[a].hut - eye).sqrMagnitude.CompareTo((huts[b].hut - eye).sqrMagnitude)); }
+            for (int i = 0; i < hutLamps.Length; i++)
+            {
+                if (hutLamps[i] == null) { if (!on) continue; var l = new GameObject("Counter lamp").AddComponent<Light>(); l.transform.SetParent(fair, false); l.type = LightType.Point; l.color = Shapes.Hex("#FFC27A"); l.range = 5.5f; l.intensity = 4.2f; l.shadows = LightShadows.None; hutLamps[i] = l; }
+                bool lit = on && i < hutNear.Count; hutLamps[i].enabled = lit; if (lit) { var (front, hut) = huts[hutNear[i]]; hutLamps[i].transform.position = hut + Flat(front - hut).normalized * 0.45f + Vector3.up * 2.0f; }
+            }
+        }
+
         void FairTick(float hour, float d)
         {
-            bool near = d < 75, open = FairOpen(hour); if (fairLamp != null) fairLamp.enabled = near && !dimTown && (Season.Sun(hour) < 7.5f || Season.Sun(hour) > 17.5f); float dt = Time.deltaTime; bool count = nyCount >= 0;
+            bool near = d < 75, open = FairOpen(hour); if (fairLamp != null) fairLamp.enabled = near && !dimTown && (Season.Sun(hour) < 7.5f || Season.Sun(hour) > 17.5f); float dt = Time.deltaTime; bool count = nyCount >= 0; HutLamps(near && open && !dimTown && (fairLamp == null || fairLamp.enabled) && (Season.Sun(hour) < 7.5f || Season.Sun(hour) > 17.2f));
             foreach (var g in fairgoers)
             {
                 bool show = near && open; if (g.A.gameObject.activeSelf != show) { g.A.gameObject.SetActive(show); if (show) { var h0 = huts[g.At]; Put(g, Bearing(h0.front), Flat(h0.front - FairAt).magnitude - g.Out * 0.4f); g.Go = false; g.A.Play("idle", false, true); } } if (!show || Scared.On(g.A)) continue;
