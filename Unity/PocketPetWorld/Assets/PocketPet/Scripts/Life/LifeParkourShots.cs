@@ -189,5 +189,84 @@ namespace PocketPet
             Check("roof to roof, down in the ring", up >= tried * 0.85f && tried > 6, up + " of " + tried + ", worst " + worst.ToString("0.00") + " m off");
             Rig.Cam.enabled = true; Check("no errors", errors.Count == 0, string.Join(" | ", errors)); Note(bad == 0 ? "ALL PASSED" : bad + " FAILED"); yield return Still("1239-end");
         }
+
+        /// "nestclimb" (home), "nestclimbitaly", "nestclimbsweden", "nestclimbwest": every sniper nest there has to be reachable
+        /// from the street, up its building's ladder and across the roof, and up a bare wall too. Writes nestclimb-report.txt.
+        IEnumerator NestClimbShots(Func<string, float, IEnumerator> snap, string folder)
+        {
+            var log = new StringBuilder(); int bad = 0, pic = 1270; void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "nestclimb-report.txt"), log.ToString()); }
+            void Check(string what, bool ok, string more = "") { if (!ok) bad++; Note((ok ? "PASS  " : "FAIL  ") + what + (more == "" ? "" : "  (" + more + ")")); }
+            string At(Vector3 p) => p.x.ToString("0.0") + ", " + p.y.ToString("0.0") + ", " + p.z.ToString("0.0");
+            Application.logMessageReceived += (msg, stack, type) => { if (type == LogType.Exception) { bad++; Note("ERROR " + msg + "\n" + stack); } };
+            float unit = Hud.Canvas.scaleFactor; var thumb = new Vector2(150 * unit, 150 * unit); Time.captureDeltaTime = 1 / 24f;
+            IEnumerator Play(float seconds) { for (float t = 0; t < seconds; t += Time.deltaTime) yield return null; }
+            IEnumerator Push() { Hud.Stick.ShotThumb = thumb; yield return null; yield return null; Hud.Stick.ShotThumb = thumb + Vector2.up * 90 * unit; yield return null; }
+            IEnumerator Free() { Hud.Stick.ShotThumb = null; yield return null; yield return null; }
+            void Press() { var e = new PointerEventData(EventSystem.current); ExecuteEvents.Execute(jumpImg.gameObject, e, ExecuteEvents.pointerDownHandler); ExecuteEvents.Execute(jumpImg.gameObject, e, ExecuteEvents.pointerUpHandler); }
+            void Face(float yaw, float pitch = 4) { You.transform.rotation = Quaternion.Euler(0, yaw, 0); Rig.Yaw = yaw; Rig.ShoulderPitch = pitch; Rig.Snap(); }
+            IEnumerator Still(string name) { float was = Time.captureDeltaTime; Rig.Cam.enabled = true; yield return null; Time.timeScale = 0; yield return snap((pic++) + "-" + name, 0.1f); Time.timeScale = 1; Time.captureDeltaTime = was; Rig.Cam.enabled = false; }
+
+            Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Save.minute = 11 * 60; Rig.Bounds = Town.CamBounds;
+            string id = OnlyShots.Length > 9 ? OnlyShots.Substring(9) : null;
+            if (id != null) { Rig.Cam.enabled = false; Save.abroad = id; yield return ResumeAbroad(); }
+            GunProbe.WarmUp(); for (int i = 0; i < 20; i++) yield return null;
+            if (id != null)
+                foreach (var n in cityNests.FindAll(q => q.Land == id))
+                    foreach (var d in Abroad.Here.Districts)
+                    {
+                        if (n.P != null || !n.In(d.name)) continue;
+                        var mid = new Vector3(d.r.center.x, 0, d.r.center.y); if (id == "west") WestRush(mid); yield return GoSee(mid); n.NextTry = 0; cityNestAt = 0; yield return Play(0.5f);
+                    }
+            foreach (var n in cityNests) if (n.Land == id && n.P == null) Check(n.Name + " has a place", false);
+
+            foreach (var nest in new List<Perch>(perches))
+            {
+                if (nest.Window || nest.Roof.z < -5000 != (id != null)) continue;
+                var goal = nest.Roof; Rig.Cam.enabled = false; if (id == "west") WestRush(goal); yield return GoSee(goal); laddersAt = 0; yield return Play(0.6f); FileLadders();
+                Rect own = default; float top = 0, small = 1e9f;
+                foreach (var b in ladderBuildings) { var r = new Rect(b.foot.x - 0.5f, b.foot.y - 0.5f, b.foot.width + 1, b.foot.height + 1); if (r.Contains(new Vector2(goal.x, goal.z)) && r.width * r.height < small && (b.top <= 0 || Mathf.Abs(b.top - goal.y) < 4)) { small = r.width * r.height; own = b.foot; top = b.top; } }
+                if (own.width < 1) { Check(nest.Name, false, "no building under it at " + At(goal)); continue; }
+                if (!sideLadders.ContainsKey(own) && !HasLadder(own)) { ladderless.Remove(own); yield return PlanLadder(own, top); }
+                Rooftops.Climb c = sideLadders.TryGetValue(own, out var l) ? l.Climb : null;
+                if (c == null) foreach (var q in Rooftops.Climbs) if (!q.Finds && q.Low == null && q.High != null && !q.Gone && new Rect(own.x - 2, own.y - 2, own.width + 4, own.height + 4).Contains(new Vector2(q.A.x, q.A.z))) { c = q; break; }
+                float near = 99;
+                if (c != null)
+                {
+                    yield return GoSee(c.Foot); Face(c.Yaw); yield return Play(0.4f); Press(); for (float t = 0; t < 1.5f && !OnLadder; t += Time.deltaTime) yield return null;
+                    yield return Push(); for (float t = 0; t < 70 && OnLadder; t += Time.deltaTime) yield return null;
+                    if (Rooftops.On != null)
+                    {
+                        // Across the roof; something low in the way is jumped over.
+                        var last = You.transform.position; float still = 0;
+                        for (float t = 0; t < 40; t += Time.deltaTime)
+                        {
+                            var to = Flat(goal - You.transform.position); near = to.magnitude; if (near < 1.5f || Rooftops.On == null && !Leaping && !OnLadder) break;
+                            if (!OnLadder && !Leaping) Face(Quaternion.LookRotation(to).eulerAngles.y + (still > 1 ? 70 : 0));
+                            still = (You.transform.position - last).magnitude < 0.02f ? still + Time.deltaTime : Mathf.Max(0, still - Time.deltaTime * 0.5f); last = You.transform.position; if (still > 0.5f && still < 0.55f) Press();
+                            yield return null;
+                        }
+                    }
+                    yield return Free();
+                }
+                Check(nest.Name + ", by ladder", near < 2.5f && Mathf.Abs(You.transform.position.y - goal.y) < 2.5f, c == null ? "no ladder" : near > 90 ? "never got up, at " + At(You.transform.position) : near.ToString("0.0") + " m from it, at " + At(You.transform.position));
+                Face(nest.Yaw, 12); yield return Still(nest.Id);
+
+                // And without the ladder, from any side.
+                bool hand = false; string why = "";
+                for (int side = 0; side < 4 && !hand; side++)
+                {
+                    var into = side == 0 ? Vector3.forward : side == 1 ? Vector3.left : side == 2 ? Vector3.back : Vector3.right; var mid = new Vector3(own.center.x, 0, own.center.y) - into * (side % 2 == 0 ? own.height : own.width) / 2; float wide = side % 2 == 0 ? own.width : own.height;
+                    foreach (float k in new[] { 0.3f, -0.3f, 0.1f })
+                    {
+                        var spot = mid + Vector3.Cross(Vector3.up, into) * wide * k - into * 0.7f; if (!CanStandAt(spot) || !CanStandAt(spot - into) || DoorBeside(spot)) continue;
+                        yield return GoSee(spot); Face(Quaternion.LookRotation(into).eulerAngles.y); yield return Push(); yield return Play(0.35f); yield return Free(); Press(); for (float t = 0; t < 1 && !OnLadder && !Leaping; t += Time.deltaTime) yield return null;
+                        yield return Push(); for (float t = 0; t < 50 && OnLadder; t += Time.deltaTime) yield return null; yield return Free();
+                        hand = !OnLadder && Rooftops.On != null && Mathf.Abs(You.transform.position.y - goal.y) < 3; if (!hand) why += At(You.transform.position) + "; "; break;
+                    }
+                }
+                Note((hand ? "      up the wall by hand too: " : "      not by hand: ") + nest.Name + " " + why);
+            }
+            Rig.Cam.enabled = true; Note(bad == 0 ? "ALL PASSED" : bad + " FAILED"); yield return snap("1299-end", 0.1f);
+        }
     }
 }
