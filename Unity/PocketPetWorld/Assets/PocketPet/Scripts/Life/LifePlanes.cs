@@ -124,7 +124,7 @@ namespace PocketPet
             if (sale) { var w = st.At + turn * (at + new Vector3(0, 1.62f, 0.07f)); Town.Sign(w + Vector3.up * 0.30f, st.Yaw, s.Name, "#1C2A44", 2.3f, 0.52f, bits); Town.Sign(w - Vector3.up * 0.26f, st.Yaw, "$" + Millions(s.Card.price), "#B3261E", 2.3f, 0.52f, bits); }
             Block(st, true);
             // Two things to do: go up the steps, and the board (or the nose, when she's yours).
-            var foot = DoorAt(st); st.Door = MtnSpot("planedoor" + s.Id, s.Name, foot, st.Yaw + 90, V3(1.6f, 2.2f, 1.2f)); st.Door.Add(new Act { Name = s.SitOnly ? "Climb in" : "Step inCabin", Minutes = 0, Door = !s.SitOnly, Dial = true, OnDone = l => l.StepAboard(st) });
+            var foot = DoorAt(st); st.Door = MtnSpot("planedoor" + s.Id, s.Name, foot, st.Yaw + 90, V3(1.6f, 2.2f, 1.2f)); st.Door.Add(new Act { Name = s.SitOnly ? "Climb in" : "Step aboard", Minutes = 0, Door = !s.SitOnly, Dial = true, OnDone = l => l.StepAboard(st) });
             var by = st.At + turn * (at + new Vector3(0, 0, 1.5f)); st.Deal = MtnSpot("plane" + s.Id, s.Name, by, st.Yaw + 180, V3(2.4f, 2.2f, 0.8f)); st.Deal.Add(new Act { Name = sale ? "See the price" : "Your " + s.Name, Minutes = 0, Dial = true, OnDone = l => l.PlaneDial(st) });
         }
 
