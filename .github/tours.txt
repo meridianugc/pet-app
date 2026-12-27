@@ -1,4 +1,4 @@
-wallscan [alongside]
+wallscan
 wallscanrooms
 wallscanitaly
 wallscansweden
