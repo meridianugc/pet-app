@@ -417,7 +417,7 @@ namespace PocketPet
                 if (t != null && (t.Menu != null || t.Acts.Exists(a => !a.Hidden))) { OpenThingMenu(t, screen); return; }
             }
             if (full || You.Bike != null) return;      // riding: a stray tap doesn't throw you off
-            var ground = new Plane(Vector3.up, Vector3.up * ParkingGarage.FootY);
+            var ground = new Plane(Vector3.up, Vector3.up * (Rooftops.On != null ? Rooftops.On.Y : ParkingGarage.FootY));
             if (ground.Raycast(ray, out float d))
             {
                 var p = ray.GetPoint(d);
@@ -869,6 +869,7 @@ namespace PocketPet
             if (OnlyShots == "rampsites" || OnlyShots == "rampfar") { yield return RampSiteShots((n, w) => Snap(n, w), folder, OnlyShots == "rampfar"); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "homepark1" || OnlyShots == "homepark2" || OnlyShots == "homepark3" || OnlyShots == "homepark4") { yield return HomeParkShots((n, w) => Snap(n, w), folder, OnlyShots[8]); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "underpark") { yield return BasementShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "climb" || OnlyShots == "climbup" || OnlyShots == "eyesclimb" || OnlyShots == "eyesclimbup") { yield return ClimbShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "jump") { yield return JumpShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "parking") { yield return ParkingShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "legends") { yield return LegendsShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

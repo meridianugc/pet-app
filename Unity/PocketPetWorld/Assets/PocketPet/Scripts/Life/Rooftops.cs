@@ -1,0 +1,72 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// The roofs and fire escapes you can stand on, and the ladders and stairs that lead up to them. A deck is a flat
+    /// place above the street with its own edges; while you're on one, that's all your feet know about (Town.StepOk).
+    /// Up there you really are that high (your y), unlike in a parking garage or on a hill.
+    public static class Rooftops
+    {
+        public class Deck
+        {
+            public Rect Area;                                   // where your feet can go
+            public float Y, Wall;                               // how high it is, and how tall the wall or rail round it is
+            public readonly List<Rect> Blocks = new List<Rect>();       // machines, tanks, chimneys
+
+            public bool Open(Vector3 p)
+            {
+                var q = new Vector2(p.x, p.z);
+                if (!Area.Contains(q)) return false;
+                foreach (var b in Blocks) if (b.Contains(q)) return false;
+                return true;
+            }
+        }
+
+        /// A ladder, or a flight of stairs too steep to walk.
+        public class Climb
+        {
+            public Vector3 A, B;                // your feet at the bottom and at the top of it
+            public Vector3 Foot, Land;          // where you stand before getting on, and after getting off at the top
+            public float Yaw;                   // the way you face on it
+            public Deck Low, High;              // what it stands on (null: the ground), and what it leads to
+            public bool Stairs;
+            public float Long => (B - A).magnitude;
+        }
+
+        public static readonly List<Deck> Decks = new List<Deck>();
+        public static readonly List<Climb> Climbs = new List<Climb>();
+        /// The one you're standing on. Null: the ground, or a room.
+        public static Deck On;
+
+        public static void Clear() { Decks.Clear(); Climbs.Clear(); On = null; }
+
+        public static Deck Add(Rect area, float y, float wall)
+        {
+            var d = new Deck { Area = area, Y = y, Wall = wall };
+            Decks.Add(d);
+            return d;
+        }
+
+        public static void Block(Deck d, float x, float z, float w, float deep)
+        {
+            const float body = 0.25f;
+            d.Blocks.Add(new Rect(x - w / 2 - body, z - deep / 2 - body, w + body * 2, deep + body * 2));
+        }
+
+        /// The deck under this spot, near this height.
+        public static Deck At(Vector3 p, float y, float within = 0.6f)
+        {
+            foreach (var d in Decks) if (Mathf.Abs(d.Y - y) < within && d.Area.Contains(new Vector2(p.x, p.z))) return d;
+            return null;
+        }
+
+        /// Coming down here from up at y: which deck you'd land on, or null for the ground.
+        public static Deck Under(Vector3 p, float y)
+        {
+            Deck best = null;
+            foreach (var d in Decks) if (d.Y <= y && (best == null || d.Y > best.Y) && d.Open(p)) best = d;
+            return best;
+        }
+    }
+}

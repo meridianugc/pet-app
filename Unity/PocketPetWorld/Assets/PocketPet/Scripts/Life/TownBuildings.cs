@@ -193,7 +193,7 @@ namespace PocketPet
         {
             var s = LookOf(look);
             float fh = s.Cell.y;
-            StreetLevel(k, fronts, s, foot, streets, seed, floors, lobby, shops, named);
+            StreetLevel(k, fronts, s, foot, streets, seed, floors, lobby, shops, named, !flat && s.Top != Crown.Steps && s.Top != Crown.Glass && s.Top != Crown.Homes);
             float y = ShopTall;
             Solids.Add(new Rect(foot.x + 0.05f, foot.y + 0.05f, foot.width - 0.1f, foot.height - 0.1f));
             Map.Add((foot, MapBlock, 3));

@@ -16,6 +16,7 @@ namespace PocketPet
 
         public static bool RoomAt(Vector3 p, out Rect area, out float ceiling)
         {
+            if (Rooftops.On != null && p.y > 3) { area = default; ceiling = 0; return false; }      // on the roof over it
             foreach (var (a, c) in Rooms) if (a.Contains(new Vector2(p.x, p.z))) { area = a; ceiling = c; return true; }
             area = default; ceiling = 0;
             return false;
@@ -224,6 +225,7 @@ public void MainNight(float dark)
             foreach (int e in new[] { -1, 1 }) Slab(k, wall, e < 0 ? -half : half - t, e < 0 ? -half + t : half, top, top + para * 0.8f, t, MainDeep);
             Slab(k, trim, -half - 0.03f, half + 0.03f, top + para, top + para + 0.08f, -0.03f, t + 0.05f, true);
             if (!nest) RoofThings(k, half, top, seed);
+            BackLadder(k, g, half, top, nest, para, seed);
 
             k.Build(g, "Building", true, true);
             // The room behind the glass.

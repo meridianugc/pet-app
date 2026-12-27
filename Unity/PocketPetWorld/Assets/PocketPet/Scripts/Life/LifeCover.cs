@@ -106,7 +106,7 @@ namespace PocketPet
         void StanceTick(float dt, bool on)
         {
             if (You.Mover == null) You.Mover = CoverMove;
-            if (vaultAt < 0 && !Leaping && You.Look != null) GunPose.On(You.Look).Climb = -1;
+            if (vaultAt < 0 && !Leaping && !OnLadder && You.Look != null) GunPose.On(You.Look).Climb = -1;
             if (!on || !FightMap.On) LeaveCover();
             if (!on && !CanSneak) crouched = false;
             if (rollLeft <= 0 && vaultAt < 0 && You.Run && You.Moving && !inCover && !Aiming) crouched = false;       // you can't sprint crouched

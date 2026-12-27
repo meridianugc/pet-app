@@ -38,7 +38,7 @@ namespace PocketPet
         /// On your own feet with the stick live, whether or not a dial is up.
         bool OnFeet => Hud.Walking && !InCar && !Sniping && creator == null && !InBootCamp && !armyScript && !palmBusy && !InTank && !InHeli && !InShip && !InJet && !InPlane;
         /// Crouching works anywhere on foot, with or without a weapon out.
-        bool CanSneak => OnFeet && !garageRide && !flyRide && !dying && You.Bike == null && You.Current == null && !You.Sitting && !You.Lying && !(You.Swim != null && You.Swim.Swimming);
+        bool CanSneak => OnFeet && !OnLadder && !garageRide && !flyRide && !dying && You.Bike == null && You.Current == null && !You.Sitting && !You.Lying && !(You.Swim != null && You.Swim.Swimming);
 
         void SetUpControls()
         {
@@ -96,7 +96,7 @@ namespace PocketPet
             CornerTick(feet);
             RunTick(feet, dt);
 
-            bool big = feet && !Hud.Busy && !gunOut && !garageRide && !dying && !Hud.StickAway && grab == null;
+            bool big = feet && !Hud.Busy && !gunOut && !garageRide && !dying && !Hud.StickAway && grab == null && !OnLadder;
             if (big)
             {
                 reachScan -= dt; offerScan -= dt;
@@ -196,6 +196,7 @@ namespace PocketPet
             // Your cars on another level of a parking garage: go up (or down) there first.
             if (t.Id != "garagelift" && ParkingGarage.At(t.transform.position) != null && Mathf.Abs(t.transform.position.y - ParkingGarage.FootY) > 2) return false;
             if (!SameSideOfGround(t)) return false;      // on the other side of the ground
+            if (Rooftops.On != null && Mathf.Abs(t.transform.position.y - Rooftops.On.Y) > 3) return false;      // down in the street
             if (Hall.In != null && Mathf.Abs(t.Stand.y - Hall.FootY) > 2) return false;      // on the other floor
             // Indoors, things on the other side of a wall (the next room over) can't be used from here.
             return !Inside || t.Dynamic || You.Grid.InBounds(HouseGrid.ToCell(t.Stand));
@@ -314,6 +315,7 @@ namespace PocketPet
         /// Holding Jump: down into a crouch, and from there the quiet things you can do.
         void HoldJump()
         {
+            if (OnLadder) { Jump(); return; }      // lets go of it
             if (!CanJump) return;
             if (!crouched)
             {

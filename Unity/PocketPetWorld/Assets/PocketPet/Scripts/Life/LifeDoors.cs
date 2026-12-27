@@ -72,7 +72,7 @@ namespace PocketPet
 
         void DoorsTick()
         {
-            if (You == null || InCar || You.Bike != null || towerRide || garageRide || Sniping || InBootCamp || armyScript || creator != null) { if (You != null) doorLastPos = You.transform.position; return; }
+            if (You == null || InCar || Aloft || You.Bike != null || towerRide || garageRide || Sniping || InBootCamp || armyScript || creator != null) { if (You != null) doorLastPos = You.transform.position; return; }
             var me = You.transform.position;
 
             doorScan -= Time.unscaledDeltaTime;
