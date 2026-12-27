@@ -50,7 +50,7 @@ namespace PocketPet
         RectTransform toast; Text toastText; Image toastBg; float toastLeft;
         readonly Queue<(string, bool)> toasts = new Queue<(string, bool)>();
         // Panels
-        RectTransform modal;
+        RectTransform modal; public RectTransform PageUp => modal;
         public Joystick Stick { get; private set; }
         RectTransform walkUi;
         /// The thumbstick is always there on foot; it only hides while you drive.
@@ -625,34 +625,61 @@ namespace PocketPet
 
         // ---------- Modal panels ----------
 
-        public RectTransform OpenModal(string title, Vector2 size, out RectTransform body, bool dark = true)
+        static readonly Color PageColor = new Color(0.075f, 0.09f, 0.145f, 1);
+
+        /// Every menu is a page that fills the screen: what's on it is drawn as big as fits, X is always in the same top
+        /// right corner and Back in the top left. Nothing outside it can be touched, so a thumb that misses never closes
+        /// it. The world behind isn't drawn meanwhile. `see` keeps the world showing above a page at the bottom (clothes).
+        public RectTransform OpenModal(string title, Vector2 size, out RectTransform body, bool dark = true, bool see = false)
         {
             CloseModal();
             CloseMenu();
             Life.Sfx("ui_maximize_003", 0.45f);
-            var shade = Ui.Panel("Modal", Root, new Color(0.03f, 0.04f, 0.08f, 0.5f));
+            var shade = Ui.Panel("Modal", Root, see ? new Color(0, 0, 0, 0.001f) : PageColor);
             shade.sprite = null;
             Ui.Stretch(shade.rectTransform);
-            shade.gameObject.AddComponent<Button>().onClick.AddListener(CloseModal);
             modal = shade.rectTransform;
-            var card = Card("Card", shade.transform, dark ? new Color(0.1f, 0.12f, 0.2f, 0.97f) : GlassLight);
-            card.gameObject.AddComponent<Button>().transition = Selectable.Transition.None; // swallow taps
-            Ui.Place(card.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, size);
+
+            // As big as fits between the notch and the round corners, and never smaller than it was drawn.
+            float w = Root.rect.width, h = Root.rect.height, unit = Canvas.scaleFactor > 0 ? Canvas.scaleFactor : 1; var safe = Screen.safeArea;
+            float notch = Mathf.Max(safe.xMin, Screen.width - safe.xMax) / unit, edge = notch > 60 ? notch - 44 : 24;
+            float scale = Mathf.Min(Mathf.Min((w - notch * 2) / (size.x - 60), (h - 8) / size.y), 1.4f);
+            scale = Mathf.Max(scale, Mathf.Min(1, (w - 30) / size.x));
+            if (see) scale = Mathf.Min(scale, 1.05f);
+
+            var card = Card("Card", shade.transform, dark ? see ? new Color(PageColor.r, PageColor.g, PageColor.b, 0.95f) : PageColor : GlassLight);
+            if (!see && dark) card.GetComponent<Shadow>().enabled = false;
+            Ui.Place(card.rectTransform, new Vector2(0.5f, see ? 0 : 0.5f), new Vector2(0.5f, see ? 0 : 0.5f), new Vector2(0, see ? 10 : 0), size);
+            card.rectTransform.localScale = new Vector3(scale, scale, 1);
+            float left = (w - size.x * scale) / 2;
+            float inset = Back != null ? Mathf.Max(34, (edge + 92 - left) / scale) : 34;
             var t = Ui.Label("Title", card.transform, title, 34, dark ? Text : Ink, true, TextAnchor.UpperLeft);
-            Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(34, -26), new Vector2(size.x - 120, 48));
-            RoundButton(card.transform, "close", new Color(1, 1, 1, dark ? 0.1f : 0.6f), dark ? Color.white : Ink, 60, CloseModal, out var close);
-            close.GetComponent<Shadow>().enabled = false;
-            Ui.Place(close.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-20, -20), new Vector2(60, 60));
+            Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(inset, -26), new Vector2(size.x - 86 - inset, 48));
+            body = Ui.Rect("Body", card.transform);
+            Ui.Stretch(body, 34, 34, 90, 30);
+
+            RoundButton(shade.transform, "close", new Color(1, 1, 1, 0.16f), Color.white, 76, CloseModal, out var close);
+            close.type = Image.Type.Simple; close.GetComponent<Shadow>().enabled = false;
+            Ui.Place(close.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-edge, -14), new Vector2(76, 76));
             if (Back != null)
             {
                 var to = Back;
-                RoundButton(card.transform, "arrow", new Color(0.1f, 0.12f, 0.2f, 0.97f), Color.white, 68, () => { Back = null; to(); }, out var back);
-                Ui.Place(back.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(-14, -20), new Vector2(68, 68));
+                RoundButton(shade.transform, "arrow", new Color(1, 1, 1, 0.16f), Color.white, 76, () => { Back = null; to(); }, out var back);
+                back.type = Image.Type.Simple; back.GetComponent<Shadow>().enabled = false;
+                Ui.Place(back.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(edge, -14), new Vector2(76, 76));
                 var arrow = back.transform.Find("Icon").GetComponent<Image>(); arrow.sprite = ActIcons.Art("left-arrow"); arrow.preserveAspect = true;
             }
-            body = Ui.Rect("Body", card.transform);
-            Ui.Stretch(body, 34, 34, 90, 30);
+            if (!see) HideWorld(true);
             return card.rectTransform;
+        }
+
+        // A page covers everything, so the world behind it costs nothing while it's up.
+        int worldMask; bool worldHidden;
+        void HideWorld(bool on)
+        {
+            var cam = life.Rig != null ? life.Rig.Cam : null; if (cam == null || on == worldHidden) return;
+            worldHidden = on;
+            if (on) { worldMask = cam.cullingMask; cam.cullingMask = 0; } else if (cam.cullingMask == 0) cam.cullingMask = worldMask;
         }
 
         /// A full-screen layer with no shade and no card, for screens drawn as graphics over the
@@ -678,6 +705,7 @@ namespace PocketPet
             Life.Sfx("ui_close_002", 0.4f);
             Destroy(modal.gameObject);
             modal = null;
+            HideWorld(false);
         }
 
         public void ShowSkills()

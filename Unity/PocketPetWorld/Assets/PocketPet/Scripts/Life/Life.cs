@@ -750,7 +750,7 @@ namespace PocketPet
 
         public void OpenWardrobe()
         {
-            Hud.OpenModal("Wardrobe", new Vector2(1600, 470), out var body);
+            Hud.OpenModal("Wardrobe", new Vector2(1600, 470), out var body, true, true);
             Creator.Swatches(body, "Top or sweater", Avatar.TopColors, Save.top, 0, v => { Save.top = v; You.Restyle(Save); WashOff(); }, 0);
             Creator.Swatches(body, "Shirt underneath", Avatar.TopColors, Save.under, -120, v => { Save.under = v; You.Restyle(Save); WashOff(); }, 0);
             Creator.Swatches(body, "Hair color", Avatar.HairColors, Save.hair, -240, v => { Save.hair = v; You.Restyle(Save); WashOff(); }, 0);
@@ -869,7 +869,7 @@ namespace PocketPet
             creator.Finish();
             Save.minute = 9 * 60;
             SetSpeed(1);
-            if (OnlyShots == "eyes1" || OnlyShots == "eyes2" || OnlyShots == "eyescontrols" || OnlyShots == "eyesguns") { yield return EyesShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "eyes1" || OnlyShots == "eyes2" || OnlyShots == "eyescontrols" || OnlyShots == "eyesmenus" || OnlyShots == "eyesguns") { yield return EyesShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots.StartsWith("mem") && OnlyShots != "memory") { yield return MemWhatShots((n, w) => Snap(n, w), folder); yield break; }
             if (OnlyShots == "dial") { yield return DialShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots.StartsWith("pass")) { yield return PassShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

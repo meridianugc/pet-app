@@ -850,7 +850,7 @@ namespace PocketPet
         void RefreshTogether()
         {
             if (!openTogether) return;
-            var card = Hud.OpenModal("", new Vector2(560, 790), out var body);
+            var card = Hud.OpenModal("", new Vector2(1160, 690), out var body);
             card.GetComponent<Image>().color = PhoneBg;
             var watcher = card.gameObject.AddComponent<TogetherWatcher>();
             watcher.Life = this;
@@ -860,18 +860,18 @@ namespace PocketPet
             watcher.Invited = invited;
 
             var head = Ui.Panel("Head", card, Shapes.Hex("#FF5C8A"), false, 2.5f);
-            Ui.Place(head.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(20, -16), new Vector2(440, 110));
+            Ui.Place(head.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(40, -40), new Vector2(470, 420));
             var hi = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
             hi.transform.SetParent(head.transform, false);
             hi.sprite = Icons.Get("heart"); hi.raycastTarget = false;
-            Ui.Place(hi.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(24, 0), new Vector2(52, 52));
+            Ui.Place(hi.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 70), new Vector2(170, 170));
             var title = Ui.Label("Title", head.transform, "Together", 36, Color.white, true, TextAnchor.MiddleLeft);
-            Ui.Place(title.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(92, 14), new Vector2(400, 46));
+            Ui.Place(title.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(34, 82), new Vector2(400, 60));
             var sub = Ui.Label("Sub", head.transform, "Same town, live, with your person.", 18, new Color(1, 1, 1, 0.85f), false, TextAnchor.MiddleLeft);
-            Ui.Place(sub.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(92, -24), new Vector2(340, 30));
+            Ui.Place(sub.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(34, 44), new Vector2(420, 34));
 
             var page = Ui.Rect("Page", card);
-            Ui.Place(page, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -140), new Vector2(520, 620));
+            Ui.Place(page, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-60, -40), new Vector2(520, 620));
 
             Text Line(string text, float y, int size, Color color, bool bold = false, float h = 40)
             {
@@ -886,7 +886,7 @@ namespace PocketPet
                 return b;
             }
             var close = Hud.Pill(card, "Close", new Color(1, 1, 1, 0.12f), Color.white, 20, () => { openTogether = false; Hud.CloseModal(); });
-            Ui.Place((RectTransform)close.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 18), new Vector2(200, 54));
+            Ui.Place((RectTransform)close.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(40, 130), new Vector2(470, 76));
 
             var state = link == null ? CoopLink.State.Off : link.Now;
             if (!CoopReady && !Shooting)
