@@ -208,6 +208,7 @@ namespace PocketPet
 
         void JobTick(float dt)
         {
+            if (StoryOn && jobKind < 0) return;
             // A rare Viper ambush when you're out late with a fat roll of dirty cash.
             if (Save.dealOn && Save.guns.Count > 0 && Save.dirty >= 800 && NightOut((int)Save.minute) && !InFight && jobKind < 0 && !InCar && !Inside && You.InTown(You.transform.position))
             {

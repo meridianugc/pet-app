@@ -1,0 +1,20 @@
+PASS  the story wants to begin  (ready True, free True)
+PASS  every picture is there  ()
+PASS  the phone has its ring  ()
+---- 7. Old Friends
+PASS  the phone rings  ()
+PASS  he drives for his life  (205 m in 14 s)
+      part 1 done in 26 s
+PASS  Old Friends can be played through  (medals 15, 0 sent back, 53 s, 10 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+---- 8. Westbound
+PASS  the phone rings  ()
+PASS  Crane gets up to speed on I-10  (16.3 m/s, 776 m to go)
+      part 1 done in 74 s
+PASS  Westbound can be played through  (medals 15, 0 sent back, 102 s, 4 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+PASS  a finished one can be played again  ()
+PASS  and put down again  ()
+PASS  no leftovers  ()
+PASS  no errors  (0)
+ALL GOOD
