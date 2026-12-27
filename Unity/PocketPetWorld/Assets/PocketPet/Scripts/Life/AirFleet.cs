@@ -124,9 +124,45 @@ namespace PocketPet
             GearX = 5.5f, WheelR = 0.62f, HingeY = 3.0f, NoseGear = 24.4f, NoseR = 0.60f, LegWheels = 4, MoreLegs = new[] { new Vector2(1.95f, -3.2f) }, TitleD = 17.5f, TitleWide = 13, TitleTall = 1.6f, TitleAt = 40,
         };
 
+        // Three that nobody sells: you find them (LifeLost.cs).
+        public static readonly AirSpec Otter = new AirSpec
+        {
+            Id = "dhc6", Name = "Twin Otter", SlimTail = true, Power = Drive.Props, PropR = 1.30f, Blades = 3, HighWing = true, Strut = true, GlassFrom = 0.52f, GlassTo = 0.80f,
+            Length = 15.77f, Half = 0.86f, Belly = 0.92f, Tall = 1.90f, NoseD = 6.35f, NoseLen = 4.1f, TailLen = 5.6f,
+            WindowsFrom = 4.7f, WindowsTo = 8.9f, Pitch = 0.80f, WinTop = 0.50f, WinLow = 0.04f, WinWide = 0.38f, WinTall = 0.46f, Doors = new float[0], Exits = new float[0], Holds = new float[0], SideDoors = new[] { 3.62f }, BigDoor = 8.6f,
+            WingD = 5.15f, WingY = 2.72f, Sweep = 0, Rise = 2.5f, Span = 9.91f, Root = 1.98f, KinkX = 4.6f, Kink = 1.98f, Tip = 1.98f, Winglet = 0,
+            EngineX = 2.82f, EngineY = 2.52f, EngineR = 0.42f, EngineLong = 3.1f, EngineAhead = 1.55f,
+            FinD = 12.4f, FinRoot = 2.7f, FinTip = 1.5f, FinTop = 5.94f, FinSweep = 32, TailD = 13.7f, TailRoot = 1.55f, TailTip = 1.40f, TailSpan = 3.15f, TailY = 3.05f, TailBack = 0.04f, TailRise = 0,
+            GearX = 1.86f, WheelR = 0.40f, HingeY = 1.15f, NoseGear = 4.45f, NoseR = 0.30f, LegWheels = 1, FixedLegs = true, TitleD = 9.9f, TitleWide = 2.4f, TitleTall = 0.3f, TitleAt = 74,
+        };
+
+        public static readonly AirSpec Lear = new AirSpec
+        {
+            Id = "lear", Name = "Learjet 25", Power = Drive.Tail, HighTail = true, GlassFrom = 0.50f, GlassTo = 0.75f, RoundWindows = true,
+            Length = 14.50f, Half = 0.80f, Belly = 0.74f, Tall = 1.62f, NoseD = 7.3f, NoseLen = 4.0f, TailLen = 5.2f,
+            WindowsFrom = 5.2f, WindowsTo = 8.0f, Pitch = 0.92f, WinTop = 0.48f, WinLow = 0.08f, WinWide = 0.40f, WinTall = 0.45f, Doors = new[] { 4.35f }, LeftDoorOnly = true, Exits = new float[0], Holds = new float[0],
+            WingD = 6.55f, WingY = 0.92f, Sweep = 13, Rise = 2.5f, Span = 5.42f, Root = 2.75f, KinkX = 2.2f, Kink = 2.2f, Tip = 1.4f, Winglet = 0,
+            EngineX = 1.40f, EngineY = 1.86f, EngineR = 0.40f, EngineLong = 2.5f, EngineD = 9.3f,
+            FinD = 10.9f, FinRoot = 2.6f, FinTip = 1.5f, FinTop = 3.84f, FinSweep = 40, TailD = 12.75f, TailRoot = 1.35f, TailTip = 0.72f, TailSpan = 2.24f, TailY = 3.84f, TailBack = 0.45f, TailRise = 0,
+            GearX = 1.26f, WheelR = 0.26f, HingeY = 0.94f, NoseGear = 5.35f, NoseR = 0.21f, TitleD = 6.6f, TitleWide = 2.0f, TitleTall = 0.24f, TitleAt = 47,
+        };
+
+        public static readonly AirSpec Convair = new AirSpec
+        {
+            Id = "cv440", Name = "Convair 440", Power = Drive.Props, Piston = true, PropR = 2.0f, Blades = 3, GlassFrom = 0.42f, GlassTo = 0.68f,
+            Length = 24.84f, Half = 1.42f, Belly = 1.52f, Tall = 2.86f, NoseD = 11.4f, NoseLen = 4.6f, TailLen = 8.0f,
+            WindowsFrom = 5.4f, WindowsTo = 16.6f, Pitch = 0.98f, WinTop = 0.62f, WinLow = 0.12f, WinWide = 0.40f, WinTall = 0.45f, Doors = new[] { 17.5f }, LeftDoorOnly = true, Exits = new float[0], Holds = new float[0],
+            WingD = 9.1f, WingY = 1.92f, Sweep = 5, Rise = 6.5f, Span = 16.05f, Root = 4.2f, KinkX = 4.8f, Kink = 3.5f, Tip = 1.5f, Winglet = 0,
+            EngineX = 3.86f, EngineY = 2.34f, EngineR = 0.72f, EngineLong = 5.2f, EngineAhead = 2.7f,
+            FinD = 18.3f, FinRoot = 4.6f, FinTip = 1.7f, FinTop = 8.59f, FinSweep = 38, TailD = 20.6f, TailRoot = 2.7f, TailTip = 1.3f, TailSpan = 5.55f, TailY = 3.9f, TailBack = 0.18f, TailRise = 0.06f,
+            GearX = 3.86f, WheelR = 0.48f, HingeY = 1.85f, NoseGear = 8.05f, NoseR = 0.32f, TitleD = 9.6f, TitleWide = 5.2f, TitleTall = 0.55f, TitleAt = 50,
+        };
+        public static AirSpec[] Found => found ??= new[] { Otter, Lear, Convair };
+        static AirSpec[] found;
+
         /// Smallest first.
         public static AirSpec[] Fleet => fleet ??= new[] { SR22, Baron, Caravan, KingAir, Citation, Gulfstream, ATR, Embraer, Medium, A320, Dreamliner, Jumbo };     // made when asked for: Medium lives in another file
         static AirSpec[] fleet;
-        public static AirSpec Of(string id) { foreach (var s in Fleet) if (s.Id == id) return s; return Medium; }
+        public static AirSpec Of(string id) { foreach (var s in Fleet) if (s.Id == id) return s; foreach (var s in Found) if (s.Id == id) return s; return Medium; }
     }
 }

@@ -326,7 +326,7 @@ namespace PocketPet
 
         void Liner(CabinWork w)
         {
-            string first, eco; float p1 = 0.95f, p2 = 0.80f; int rows1; bool wide = S.Half > 2.4f; switch (S.Id) { case "atr72": first = null; eco = "2-2"; rows1 = 0; break; case "e175": first = "1-2"; eco = "2-2"; rows1 = 4; break; case "787": first = "1-2-1"; eco = "3-3-3"; rows1 = 0; break; default: first = "2-2"; eco = "3-3"; rows1 = 4; break; }
+            string first, eco; float p1 = 0.95f, p2 = 0.80f; int rows1; bool wide = S.Half > 2.4f; switch (S.Id) { case "atr72": case "cv440": first = null; eco = "2-2"; rows1 = 0; break; case "e175": first = "1-2"; eco = "2-2"; rows1 = 4; break; case "787": first = "1-2-1"; eco = "3-3-3"; rows1 = 0; break; default: first = "2-2"; eco = "3-3"; rows1 = 4; break; }
             float back = BackD, F = w.F; int row = 0; w.K.Box(w.Hard, V(0, F - 0.02f, S.Z(back)), V(0.7f, 0.03f, 0.10f), 0, 0.5f);
             // From the flight deck to the front door.
             float d0 = S.Doors[0], end = S.Doors[S.Doors.Length - 1]; bool rear = S.Doors.Length == 1; if (rear) d0 = back + 0.05f; Across(w, w.Wall, back + 0.03f, -S.Half, S.Half, -1, -1, -0.33f, 0.33f, Mathf.Min(1.9f, w.Ceil - 0.1f)); Pit(w, back, 0, F);
@@ -453,7 +453,7 @@ namespace PocketPet
         /// The Caravan, the King Air and the CJ4: too low to stand up in, so you go through them bent over.
         void SmallCabin(CabinWork w)
         {
-            float F = w.F, back = BackD; Collar(w, back - 0.01f); bool work = S.Id == "caravan"; float end = work ? S.BigDoor + 0.95f : S.Id == "kingair" ? 10.15f : 10.25f; Shell(w, back - 0.03f, end, false); Across(w, work ? w.Shade : w.Wood, end, -S.Half, S.Half); float seatTall = work ? 0.86f : 0.88f; w.C.Spots.Add(new AirCabin.Spot { Kind = "pit", Say = "Take the controls", At = V(0, F, S.Z(back + 0.05f)), Near = 0.8f });
+            float F = w.F, back = BackD; Collar(w, back - 0.01f); bool work = S.BigDoor > 0; float end = work ? S.BigDoor + 0.95f : S.Id == "kingair" ? 10.15f : S.Doors[0] + (S.Id == "lear" ? 4.9f : 5.4f); Shell(w, back - 0.03f, end, false); Across(w, work ? w.Shade : w.Wood, end, -S.Half, S.Half); float seatTall = work ? 0.86f : 0.88f; w.C.Spots.Add(new AirCabin.Spot { Kind = "pit", Say = "Take the controls", At = V(0, F, S.Z(back + 0.05f)), Near = 0.8f });
             float X(float d, float wide) => InsideAt(d, F + 0.45f) - wide / 2 - 0.09f; Walk(w, -0.08f, 0.08f, back + 0.10f, end - 0.30f);
             if (work)
             {

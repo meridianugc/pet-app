@@ -37,6 +37,9 @@ namespace PocketPet
                     case "737": return (48000000, 1250, 162, 330, "The one that's always at the next gate. It pays its way.");
                     case "a320": return (52000000, 1250, 174, 330, "A little wider, a little quieter, and it flies with a side stick.");
                     case "787": return (98000000, 1400, 290, 345, "Crosses oceans with the windows dimmed blue.");
+                    case "dhc6": return (3200000, 500, 8, 155, "Stops in the length of a football field. Bush pilots cry when one is lost.");
+                    case "lear": return (5200000, 850, 6, 320, "Loud, fast, and built off a fighter's wing. Every singer had one in 1974.");
+                    case "cv440": return (4800000, 1150, 52, 230, "Two radials, 1956. They don't make a sound like that anymore.");
                     default: return (156000000, 1400, 349, 345, "Two decks, four engines, a stair in the nose. The Queen.");
                 }
             }
