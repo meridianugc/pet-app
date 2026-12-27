@@ -24,7 +24,11 @@ namespace PocketPet
         public bool LightsOn;
         public float ShotGas = -1, ShotSteer;     // used by the screenshot tour
         public bool ShotBrake;     // the test driver's foot on the brake
-        public event Action Honk, GetOut, LightsToggled, MapPressed, MapHeld;
+        public event Action Honk, GetOut, LightsToggled, MapPressed, MapHeld, HornHeld, PhoneTapped, PhoneHeld;
+        /// Buttons the steering thumb can reach: a touch on one never grabs the wheel.
+        public readonly List<RectTransform> KeepOff = new List<RectTransform>();
+        Image hornImg, phoneImg; public Image HornImage => hornImg; public Image PhoneImage => phoneImg; HudPress hornPress; public int HornFinger => hornPress.Finger;
+        public void ToggleLights() { LightsOn = !LightsOn; LightsToggled?.Invoke(); }
 
         Hud hud;
         public Vector2? ShotPress;                // screenshot tour: a pretend finger, in screen points
@@ -55,7 +59,7 @@ namespace PocketPet
         }
 
         RectTransform root, gas, brake;
-        Image gasImg, brakeImg, speedArc, fuelFill, lightsBtn;
+        Image gasImg, brakeImg, speedArc, fuelFill;
         Text speedText, gearText, fuelText, placeText, brakeLabel;
         RectTransform mapRotor, mapContent, placePill;
         Button action; Text actionText; Action actionPick;
@@ -135,7 +139,6 @@ namespace PocketPet
             if (!on) nosLatched = false;
             // Horn, lights and Get out stand in their own column left of the pedals, so NOS and the minimap never cover them.
         }
-        readonly RectTransform[] topRow = new RectTransform[3];
         public void Show(bool on) { root.gameObject.SetActive(on); if (!on) { Gas = Brake = 0; nosLatched = false; } }
 
         void Lay(Town town)
@@ -144,18 +147,19 @@ namespace PocketPet
             Wheel = Joystick.Build(root);
             Wheel.SteerOnly = true;
             Wheel.Covered = () => hud.Covered;
+            Wheel.Blocked = at => KeepOff.Exists(k => k != null && k.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(k, at, null));
             Ui.Place((RectTransform)Wheel.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(60, 50), new Vector2(230, 230));
             var steerCap = Ui.Label("Steer", Wheel.transform, "STEER", 18, new Color(0.1f, 0.12f, 0.2f, 0.55f), true);
             Ui.Place(steerCap.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -14), new Vector2(160, 24));
 
             // Pedals on the right.
-            gasImg = Pedal("Gas", new Vector2(-34, 34), new Vector2(132, 232), Hud.Mint, "up", "GAS", out gas, out _);
-            brakeImg = Pedal("Brake", new Vector2(-184, 34), new Vector2(176, 132), Hud.Coral, "pause", "BRAKE", out brake, out brakeLabel);
-            driftImg = Pedal("Drift", new Vector2(-184, 176), new Vector2(176, 96), Hud.Gold, "swap", "DRIFT", out drift, out driftLabel);
-            nosImg = Pedal("Nitro", new Vector2(-184, 286), new Vector2(176, 84), Shapes.Hex("#5AB8FF"), "up", "NOS", out nos, out _);
+            gasImg = Pedal("Gas", new Vector2(-30, 36), new Vector2(185, 350), Hud.Mint, "up", "GAS", out gas, out _);
+            brakeImg = Pedal("Brake", new Vector2(-227, 36), new Vector2(194, 196), Hud.Coral, "pause", "BRAKE", out brake, out brakeLabel);
+            driftImg = Pedal("Drift", new Vector2(-227, 244), new Vector2(194, 142), Hud.Gold, "swap", "DRIFT", out drift, out driftLabel);
+            nosImg = Pedal("Nitro", new Vector2(-227, 398), new Vector2(194, 84), Shapes.Hex("#5AB8FF"), "up", "NOS", out nos, out _);
             nosBar = Ui.Panel("Fill", nos, Shapes.Hex("#5AB8FF"), false, 1f);
             nosBar.sprite = null;
-            Ui.Place(nosBar.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(14, 8), new Vector2(148, 6));
+            Ui.Place(nosBar.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(14, 8), new Vector2(166, 6));
             nos.gameObject.SetActive(false);
             // A second NOS button for the steering thumb, just above the wheel. A tap on either fires the whole
             // bottle (tap again to save the rest), and you can slide your gas thumb up onto NOS without letting go of the gas.
@@ -164,15 +168,15 @@ namespace PocketPet
             Hud.AddCaption(nosLeft.transform, "NOS");
             nosLeft.gameObject.SetActive(false);
 
-            // Horn, lights, get out in a column left of the pedals (the minimap is above the pedals).
-            Hud.RoundButton(root, "horn", Glass, Color.white, 86, () => Honk?.Invoke(), out var hornImg);
-            Ui.Place(hornImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-382, 40), new Vector2(86, 86));
-            Hud.RoundButton(root, "lights", Glass, Color.white, 86, () => { LightsOn = !LightsOn; LightsToggled?.Invoke(); }, out lightsBtn);
-            Ui.Place(lightsBtn.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-382, 158), new Vector2(86, 86));
-            Hud.RoundButton(root, "door", Glass, Color.white, 86, () => GetOut?.Invoke(), out var doorImg);
-            Ui.Place(doorImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-382, 276), new Vector2(86, 86));
-            Hud.AddCaption(hornImg.transform, "Horn"); Hud.AddCaption(lightsBtn.transform, "Lights"); Hud.AddCaption(doorImg.transform, "Get out");
-            topRow[0] = hornImg.rectTransform; topRow[1] = lightsBtn.rectTransform; topRow[2] = doorImg.rectTransform;
+            // Get out, and the horn: holding it shows everything else (lights, the map, the window). The phone keeps its spot.
+            hornPress = Hud.PressButton(root, "horn", Glass, Color.white, 112, () => Honk?.Invoke(), () => HornHeld?.Invoke(), out hornImg);
+            Ui.Place(hornImg.rectTransform, new Vector2(1, 0), new Vector2(0.5f, 0.5f), new Vector2(-494, 132), new Vector2(112, 112));
+            Hud.RoundButton(root, "door", Glass, Color.white, 100, () => GetOut?.Invoke(), out var doorImg); doorImg.type = Image.Type.Simple;
+            Ui.Place(doorImg.rectTransform, new Vector2(1, 0), new Vector2(0.5f, 0.5f), new Vector2(-494, 318), new Vector2(100, 100));
+            Hud.PressButton(root, "phone", Glass, Color.white, 104, () => PhoneTapped?.Invoke(), () => PhoneHeld?.Invoke(), out phoneImg);
+            Ui.Place(phoneImg.rectTransform, new Vector2(1, 0), new Vector2(0.5f, 0.5f), new Vector2(-66, 505), new Vector2(104, 104));
+            Hud.AddCaption(hornImg.transform, "Horn"); Hud.AddCaption(doorImg.transform, "Get out"); Hud.AddCaption(phoneImg.transform, "Phone");
+            nosLeft.type = Image.Type.Simple; KeepOff.Add(nosLeft.rectTransform);
 
             // Speedometer, bottom center.
             var dial = Hud.Card("Speedometer", root, Glass);
@@ -318,7 +322,7 @@ namespace PocketPet
             placeText = Ui.Label("Name", pill.transform, "Maple Lane", 26, Color.white, true);
             Ui.Stretch(placeText.rectTransform, 40, 18, 4, 4);
 
-            foreach (var c in new Component[] { hornImg, lightsBtn, doorImg, fuel, pill }) street.Add(c.gameObject);
+            foreach (var c in new Component[] { hornImg, phoneImg, doorImg, fuel, pill }) street.Add(c.gameObject);
 
             // A context action (fill up, call a tow...).
             action = Hud.Pill(root, "Fill up", Hud.Mint, Hud.Ink, 28, () => actionPick?.Invoke());
@@ -514,8 +518,7 @@ namespace PocketPet
             Nitro = nos.gameObject.activeSelf && (nh || nosLatched || ShotNitro);
             Press(nosImg, Nitro);
             if (nosLeft != null) nosLeft.color = Nitro ? Shapes.Hex("#5AB8FF") : Shapes.Hex("#2F6FB8");
-            nosBar.rectTransform.sizeDelta = new Vector2(148 * Mathf.Clamp01(NitroFill), 6);
-            lightsBtn.color = LightsOn ? Hud.Gold : Glass;
+            nosBar.rectTransform.sizeDelta = new Vector2(166 * Mathf.Clamp01(NitroFill), 6);
             PerfTick();
         }
 

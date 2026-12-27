@@ -8,7 +8,7 @@ using UnityEngine;
 namespace PocketPet
 {
     /// Test tours in first person: "eyes1" (1200-1239) is home, the street, doors, things you do and the view button;
-    /// "eyescontrols" (1400-1429) is every button on foot (LifeControlShots.cs, controls-report.txt);
+    /// "eyescontrols" (1400-1440) is every button on foot (LifeControlShots.cs, controls-report.txt);
     /// "eyesguns" (1290-1296) is the Fire button on saves with no gun, after an arrest and without Vic;
     /// "eyes2" (1240-1279) is guns, knife, cover, shops, towers, the airport and hills. Report: eyes-report.txt.
     public partial class Life

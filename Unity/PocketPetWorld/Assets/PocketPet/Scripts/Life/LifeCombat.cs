@@ -74,10 +74,9 @@ namespace PocketPet
             combatUi = Ui.Rect("Combat", safe);
             Ui.Stretch(combatUi);
 
-            var fire = Hud.RoundButton(combatUi, "crosshair", Shapes.Hex("#E2463A"), Color.white, 124, null, out fireImg);
-            Ui.Place(fireImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-150, 256), new Vector2(124, 124));
+            var fire = Hud.RoundButton(combatUi, "crosshair", Shapes.Hex("#E2463A"), Color.white, 182, null, out fireImg);
             Hud.AddCaption(fireImg.transform, "Fire");
-            var hold = fire.gameObject.AddComponent<HoldButton>(); hold.Changed = PressFire; hold.Dragged = d => { if (gunOut) Rig.LookBy(d); };
+            var hold = fire.gameObject.AddComponent<HoldButton>(); hold.Changed = v => { fireRight = v; if (v || !fireLeft) PressFire(v); }; hold.Dragged = d => { if (gunOut) Rig.LookBy(d); };
 
             var chip = Hud.Pill(combatUi, "Gun", Hud.Glass, Color.white, 20, CycleGun);
             gunChip = chip.gameObject;
@@ -272,6 +271,8 @@ namespace PocketPet
             firing = down;
             if (!down) return;
             if (Speed == 0) SetSpeed(1);
+            // Behind somebody with the blade out: the big button takes them down.
+            if (gunOut && knifeOut && TakeReady && grab == null) { firing = false; PressKnife(); return; }
             if (!gunOut)
             {
                 if (!rangeOn && !Deployed && Save.gun < 0 && Save.knife < 0) { firing = false; Toast("You have no weapon. Vic sells guns and knives, and Maple Outfitters is on Main Street.", true); return; }

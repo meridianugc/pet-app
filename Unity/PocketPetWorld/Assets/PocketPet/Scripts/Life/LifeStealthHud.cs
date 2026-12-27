@@ -14,7 +14,7 @@ namespace PocketPet
         readonly List<Arc> arcs = new List<Arc>();
         RectTransform arcUi, noiseCard;
         readonly Image[] noiseBars = new Image[10];
-        Image knifeImg, knifeRing, chokeImg, bottleImg, bottleRing, whistleImg, whistleRing, bodyImg, dumpImg, shirtImg, callImg, callRing, noiseIcon;
+        Image knifeImg, knifeRing, chokeImg, bodyImg, dumpImg, shirtImg, callImg, callRing, noiseIcon;
         Text bodyCaption, dumpCaption, knifeCaption; string firePic = "crosshair", aimPic = "aim", bodyPic = "drag", dumpPic = "dumpster";
         const float ArcWide = 46;
 
@@ -24,12 +24,10 @@ namespace PocketPet
             {
                 Hud.RoundButton(on, icon, HudDark, Color.white, size, press, out var img); AtCorner(img, x, y, size / 2); Hud.AddCaption(img.transform, caption); text = img.transform.Find("Caption").GetComponent<Text>(); return img;
             }
-            knifeImg = Button("knife", 130, 432, 96, PressKnife, "Knife", out knifeCaption, gunUi); knifeRing = RingPart("Push", knifeImg.transform, Color.white, 104, 0.08f); knifeRing.fillAmount = 0;
-            chokeImg = Button("choke", 240, 468, 78, PressChoke, "Choke", out _, gunUi);
-            bottleImg = Button("bottle", 404, 318, 74, PressBottle, "Bottle", out _, gunUi); bottleRing = RingPart("Wait", bottleImg.transform, new Color(1, 1, 1, 0.5f), 78, 0.07f);
-            whistleImg = Button("whistle", 392, 428, 74, PressWhistle, "Whistle", out _, gunUi); whistleRing = RingPart("Wait", whistleImg.transform, new Color(1, 1, 1, 0.5f), 78, 0.07f);
-            bodyImg = Button("drag", 420, 97, 92, PressBody, "Drag", out bodyCaption, combatUi);
-            dumpImg = Button("dumpster", 535, 97, 92, PressDump, "Dump", out dumpCaption, combatUi);
+            knifeImg = Button("knife", 225, 420, 96, PressKnife, "Knife", out knifeCaption, gunUi); knifeRing = RingPart("Push", knifeImg.transform, Color.white, 104, 0.08f); knifeRing.fillAmount = 0;
+            chokeImg = Button("choke", 345, 400, 88, PressChoke, "Choke", out _, gunUi);
+            bodyImg = Button("drag", 560, 97, 92, PressBody, "Drag", out bodyCaption, combatUi);
+            dumpImg = Button("dumpster", 676, 97, 92, PressDump, "Dump", out dumpCaption, combatUi);
 
             // How loud you are.
             var card = Ui.Panel("Noise", gunUi, HudDark, false, 1.2f); card.raycastTarget = false; noiseCard = card.rectTransform;
@@ -65,10 +63,14 @@ namespace PocketPet
             button.transform.Find("Icon").GetComponent<Image>().sprite = Icons.Get(icon); var c = button.transform.Find("Caption"); if (c != null) c.GetComponent<Text>().text = caption;
         }
 
+        /// Somebody in front of you can be taken down with a blade right now.
+        bool TakeReady => takeFoe != null && takeKind != KnifeHands.Move.Choke;
+
         void StealthHudTick(bool show, bool on)
         {
             float now = Time.time; bool knife = on && knifeOut, struggle = grab != null && grab.Kind == KnifeHands.Move.Struggle, sneaky = on && now - sneakAt < 1.5f;
-            SetIcon(fireImg, ref firePic, struggle ? "slash" : knife ? "slash" : "crosshair", knife || struggle ? "Slash" : "Fire");
+            bool take = TakeReady && knife && !struggle;
+            SetIcon(fireImg, ref firePic, take ? "knife" : struggle || knife ? "slash" : "crosshair", take ? "Take down" : knife || struggle ? "Slash" : "Fire"); Show(fireLeftImg, on && !knife);
             SetIcon(aimImg, ref aimPic, knife ? "shield" : "aim", knife ? "Block" : "Aim");
             Show(shirtImg, show && Save.bloodOn > 0.3f);
             bool body = show && (dragging != null || bodyNear != null), dump = show && (dragging != null ? binNear != null || trunkNear && Save.trunkBodies < TrunkHolds : binNear != null && Save.trunkBodies > 0 && CarBy(binNear.Value)) && dumping == null;
@@ -100,14 +102,12 @@ namespace PocketPet
             for (int i = n; i < arcs.Count; i++) Show(arcs[i].Root, false);
             if (!on) return;
 
-            bool ready = takeFoe != null && takeKind != KnifeHands.Move.Choke, chokes = takeFoe != null && takeKind != KnifeHands.Move.Down && takeKind != KnifeHands.Move.Struggle;
-            Show(knifeImg, Save.knife >= 0 || struggle); Show(chokeImg, chokes && grab == null);
+            bool ready = TakeReady, chokes = takeFoe != null && takeKind != KnifeHands.Move.Down && takeKind != KnifeHands.Move.Struggle;
+            Show(knifeImg, ready && Save.knife >= 0 && !knife || struggle); Show(chokeImg, chokes && grab == null);
             knifeImg.color = struggle ? Shapes.Hex("#E2463A") : ready ? HudOn : knife ? new Color(0.35f, 0.42f, 0.55f, 0.85f) : HudDark; chokeImg.color = HudOn;
             float beat = ready || struggle ? 1 + 0.05f * Mathf.Sin(Time.unscaledTime * (struggle ? 22 : 8)) : 1; knifeImg.rectTransform.localScale = Vector3.one * beat;
             knifeRing.fillAmount = struggle ? grab.Power : 0;
             string say = struggle ? "Tap fast!" : ready ? takeKind == KnifeHands.Move.Struggle ? "Fight" : "Take down" : knife && Save.gun >= 0 ? "Gun" : "Knife"; if (knifeCaption.text != say) knifeCaption.text = say;
-            Show(bottleImg, sneaky && !HandsBusy); Show(whistleImg, sneaky && !HandsBusy);
-            bottleRing.fillAmount = Mathf.Clamp01((bottleReady - now) / 5); whistleRing.fillAmount = Mathf.Clamp01((whistleReady - now) / 4);
 
             Show(noiseCard, sneaky || Silenced(GunNow) || knife);
             if (noiseCard.gameObject.activeSelf)

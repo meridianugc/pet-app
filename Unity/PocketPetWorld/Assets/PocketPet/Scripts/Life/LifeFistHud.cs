@@ -14,12 +14,12 @@ namespace PocketPet
         void SetUpFists()
         {
             fistUi = Ui.Rect("Fists", Hud.Safe); Ui.Stretch(fistUi); fistUi.gameObject.SetActive(false);
-            var punch = Hud.RoundButton(fistUi, "fist", Shapes.Hex("#E2463A"), Color.white, 148, null, out punchImg); AtCorner(punchImg, 150, 272, 74); Hud.AddCaption(punchImg.transform, "Punch"); var a = punch.gameObject.AddComponent<HoldButton>(); a.Changed = PressPunch; a.Dragged = d => { if (fistsOn) Rig.LookBy(d); };
-            windRing = RingPart("Breath", punchImg.transform, new Color(1, 1, 1, 0.9f), 158, 0.05f);
-            var block = Hud.RoundButton(fistUi, "shield", HudDark, Color.white, 104, null, out fistBlockImg); AtCorner(fistBlockImg, 312, 222, 52); Hud.AddCaption(fistBlockImg.transform, "Block"); var b = block.gameObject.AddComponent<HoldButton>(); b.Changed = d => fistBlock = d; b.Dragged = Rig.LookBy;
-            Hud.RoundButton(fistUi, "shove", HudDark, Color.white, 92, PressShove, out shoveImg); AtCorner(shoveImg, 290, 356, 46); Hud.AddCaption(shoveImg.transform, "Shove");
-            Hud.RoundButton(fistUi, "grab", HudDark, Color.white, 92, PressCollar, out collarImg); AtCorner(collarImg, 156, 420, 46); Hud.AddCaption(collarImg.transform, "Grab"); collarCaption = collarImg.transform.Find("Caption").GetComponent<Text>();
-            Hud.RoundButton(fistUi, "drop", HudDark, Color.white, 78, () => { Mine.Take(null); }, out dropArmImg); AtCorner(dropArmImg, 404, 318, 39); Hud.AddCaption(dropArmImg.transform, "Drop");
+            var punch = Hud.RoundButton(fistUi, "fist", Shapes.Hex("#E2463A"), Color.white, 182, null, out punchImg); AtCorner(punchImg, 97, 150, MainR); Hud.AddCaption(punchImg.transform, "Punch"); var a = punch.gameObject.AddComponent<HoldButton>(); a.Changed = PressPunch; a.Dragged = d => { if (fistsOn) Rig.LookBy(d); };
+            windRing = RingPart("Breath", punchImg.transform, new Color(1, 1, 1, 0.9f), 194, 0.05f);
+            var block = Hud.RoundButton(fistUi, "shield", HudDark, Color.white, 128, null, out fistBlockImg); AtCorner(fistBlockImg, 258, 270, 64); Hud.AddCaption(fistBlockImg.transform, "Block"); var b = block.gameObject.AddComponent<HoldButton>(); b.Changed = d => fistBlock = d; b.Dragged = Rig.LookBy;
+            Hud.RoundButton(fistUi, "shove", HudDark, Color.white, 92, PressShove, out shoveImg); AtCorner(shoveImg, 97, 345, 50); Hud.AddCaption(shoveImg.transform, "Shove");
+            Hud.RoundButton(fistUi, "grab", HudDark, Color.white, 92, PressCollar, out collarImg); AtCorner(collarImg, 410, 250, 54); Hud.AddCaption(collarImg.transform, "Grab"); collarCaption = collarImg.transform.Find("Caption").GetComponent<Text>();
+            Hud.RoundButton(fistUi, "drop", HudDark, Color.white, 78, () => { Mine.Take(null); }, out dropArmImg); AtCorner(dropArmImg, 436, 97, 44); Hud.AddCaption(dropArmImg.transform, "Drop");
             // Your health, by the same corner as in a gunfight, and theirs over their head.
             var ring = Ui.Panel("Health", fistUi, HudDark, true); fistHpDisc = ring; ring.type = Image.Type.Simple; ring.raycastTarget = false; Ui.Place(ring.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(44, -26), new Vector2(104, 104));
             RingPart("Back", ring.transform, new Color(1, 1, 1, 0.13f), 90, 0.1f); fistHp = RingPart("Health", ring.transform, Shapes.Hex("#3DDC97"), 90, 0.1f); var heart = RoundPart("Heart", ring.transform, Color.white, 34, Vector2.zero); heart.sprite = Icons.Get("heart");
@@ -33,7 +33,7 @@ namespace PocketPet
         /// the big button in the corner (LifeControls.cs), on the very same spot.
         bool BigTaken => Out(takeImg) || Out(pickLockImg) || Out(prisonImg) || pocketBig && Out(pocketImg);
         static bool Out(Image i) => i != null && i.gameObject.activeInHierarchy;
-        void BigSpot(Image big) { big.type = Image.Type.Simple; AtCorner(big, 97, 150, 64); big.rectTransform.localScale = Vector3.one * (MainR / 64); }
+        void BigSpot(Image big) { AtCorner(big, 97, 150, 64); big.rectTransform.localScale = Vector3.one * (MainR / 64); }
         /// Beside it, for a second choice (kick the door in, a treat for the dog).
         static void SideSpot(Image img, float r = 54) { AtCorner(img, 400, 235, r); img.rectTransform.localScale = Vector3.one; }
 
@@ -55,7 +55,7 @@ namespace PocketPet
             // Offered when there's somebody (or a bag) right there and nothing in your hands.
             if (Time.time > fistLooked + 0.25f || Time.time < fistLooked) { fistLooked = Time.time; fistOffer = free && !fistsOn && (InReach(2.1f, 42, out fistFor_) != null || fistFor_ != null && !townies.Exists(t => t.Is(fistFor_)) || NearBag(2.2f) != null || Mine.Held != null); }
             Show(fistImg, free && !fistsOn && fistOffer); if (fistImg.gameObject.activeSelf) AtCorner(fistImg, 225, 422, 46);
-            Show(pickImg, free && scrapNear != null && Mine.Held == null); if (pickImg.gameObject.activeSelf) { SetIcon(pickImg, ref pickPic, scrapNear.Kind.Icon, "Pick up"); if (!fistsOn) AtCorner(pickImg, 345, 400, 46); else AtCorner(pickImg, 404, 430, 46); }
+            Show(pickImg, free && scrapNear != null && Mine.Held == null); if (pickImg.gameObject.activeSelf) { SetIcon(pickImg, ref pickPic, scrapNear.Kind.Icon, "Pick up"); if (!fistsOn) AtCorner(pickImg, 345, 400, 46); else AtCorner(pickImg, 345, 400, 46); }
 
             // How the one you're facing is holding up.
             Scuffle who = null; if (free) foreach (var b in brawls) if (b.Up && b.Now != Scuffle.Do.Talk && Flat(b.Pos - You.transform.position).sqrMagnitude < 36 && (who == null || Flat(b.Pos - You.transform.position).sqrMagnitude < Flat(who.Pos - You.transform.position).sqrMagnitude)) who = b;
