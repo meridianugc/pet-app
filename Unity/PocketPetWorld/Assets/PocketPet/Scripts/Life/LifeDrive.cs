@@ -186,7 +186,7 @@ namespace PocketPet
             float top = b.max.y;
             var red = Shapes.Mat(Shapes.Hex("#E0303E"), 0.6f);
             Shapes.RoundedBox(g, new Vector3(0, top / 2 + 0.02f, 0), new Vector3(b.size.x + 0.05f, top + 0.04f, 0.18f), red, "Ribbon", false, 0.03f);
-            Shapes.RoundedBox(g, new Vector3(0, top / 2 + 0.02f, 0), new Vector3(0.18f, top + 0.04f, b.size.z + 0.05f), red, "Ribbon", false, 0.03f);
+            Shapes.RoundedBox(g, new Vector3(0, top + 0.02f, 0), new Vector3(0.18f, 0.03f, Mathf.Min(1.5f, b.size.z * 0.3f)), red, "Ribbon", false, 0.03f);
             var l = Shapes.Pill(g, new Vector3(-0.32f, top + 0.25f, 0), new Vector3(0.36f, 0.5f, 0.2f), red, "Loop");
             l.transform.localRotation = Quaternion.Euler(0, 0, 55);
             var r = Shapes.Pill(g, new Vector3(0.32f, top + 0.25f, 0), new Vector3(0.36f, 0.5f, 0.2f), red, "Loop");
