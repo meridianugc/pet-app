@@ -673,7 +673,7 @@ namespace PocketPet
                 Airborne = false; Vy = 0;
                 return;
             }
-            float ground = Town.GroundY(p.x, p.z, p.y);
+            float ground = Town.WheelY(p.x, p.z, p.y);
             if (ground <= 0.001f && ground > -0.001f && p.y <= 0.001f && p.y > -0.001f && !Airborne) { Vy = 0; return; }
             Vy -= 24f * dt;
             float y = p.y + Vy * dt;
@@ -715,8 +715,8 @@ namespace PocketPet
             if (Airborne) { slopePitch = Mathf.Lerp(slopePitch, Mathf.Clamp(-Vy * 2.2f, -18, 14), dt * 2); return; }
             float half = Mathf.Max(Length * 0.4f, 0.8f), side = Mathf.Max(Width * 0.4f, 0.4f);
             var f = transform.forward; var r = transform.right;
-            float hf = Town.GroundY(p.x + f.x * half, p.z + f.z * half, y), hb = Town.GroundY(p.x - f.x * half, p.z - f.z * half, y);
-            float hr = Town.GroundY(p.x + r.x * side, p.z + r.z * side, y), hl = Town.GroundY(p.x - r.x * side, p.z - r.z * side, y);
+            float hf = Town.WheelY(p.x + f.x * half, p.z + f.z * half, y), hb = Town.WheelY(p.x - f.x * half, p.z - f.z * half, y);
+            float hr = Town.WheelY(p.x + r.x * side, p.z + r.z * side, y), hl = Town.WheelY(p.x - r.x * side, p.z - r.z * side, y);
             slopeForce = Mathf.Clamp(-(hf - hb) / (half * 2), -0.6f, 0.6f) * 9.81f * 0.65f;
             float tp = -Mathf.Atan2(hf - hb, half * 2) * Mathf.Rad2Deg, tr = Mathf.Atan2(hr - hl, side * 2) * Mathf.Rad2Deg;
             float k = 1 - Mathf.Exp(-dt * 12);

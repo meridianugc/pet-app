@@ -110,7 +110,7 @@ namespace PocketPet
                 foreach (int e in new[] { -1, 1 }) { k.Box(pane, (r + half) / 2 + turn * V(e * 1.36f, 0.3f, 0), V(0.04f, 1.1f, (half - r).magnitude - 1), turn, Vector2.one * 0.5f); k.Box(accent, (half + hood) / 2 + turn * V(e * 1.57f, -0.9f, 0), V(0.04f, 0.4f, (hood - half).magnitude - 0.4f), turn, Vector2.one * 0.5f); for (int i = 0; i < 9; i++) k.Box(white, Vector3.Lerp(half, hood, (i + 0.5f) / 9) + turn * V(e * 1.6f, 0.25f, 0), V(0.08f, 2.4f, 0.16f), turn, Vector2.one * 0.5f); }
                 k.Box(white, hood + V(0.2f, 0, 0), V(3, 3.3f, 3.6f), 0, 0.5f, true, true); for (int i = 0; i < 4; i++) k.Box(dark, hood + V(1.75f + i * 0.09f, 0.05f, 0), V(0.05f, 3.1f - i * 0.1f, 3.3f - i * 0.1f), 0, 0.5f, true, true); k.Box(pane, hood + V(0, 0.4f, 1.82f), V(1.8f, 1.1f, 0.05f));
                 var leg = Vector3.Lerp(half, hood, 0.6f); var ground = V(leg.x, 0, leg.z); foreach (int e in new[] { -1, 1 }) { k.Box(steel, ground + turn * V(e * 1.9f, 0, 0) + up * 2.1f, V(0.35f, 3.6f, 0.35f)); k.Tube(rubber, ground + turn * V(e * 1.5f, 0, 0) + up * 0.55f, ground + turn * V(e * 2.1f, 0, 0) + up * 0.55f, 0.55f, 14); k.Tube(yellow, ground + turn * V(e * 1.46f, 0, 0) + up * 0.55f, ground + turn * V(e * 2.14f, 0, 0) + up * 0.55f, 0.25f, 10); } k.Box(yellow, ground + up * 1.2f, V(4.2f, 0.3f, 0.4f), turn, Vector2.one * 0.5f, true, true);
-                l.Solid(l.R(gx - 13.4f, EatZ0 - 8.4f, gx - 8.6f, EatZ0)); l.Solid(new Rect(ground.x - 2.4f, ground.z - 2.4f, 4.8f, 4.8f));
+                l.Solid(l.R(gx - 11.9f, EatZ0 - 6.9f, gx - 10.1f, EatZ0 - 5.1f)); l.Solid(new Rect(ground.x - 2.4f, ground.z - 2.4f, 4.8f, 4.8f));
                 // The gate number on a mast.
                 k.Cyl(steel, P(gx + 5, 0, EatZ0 - 5), 0.12f, 6, 8); k.Block(yellow, P(gx + 5, 5.2f, EatZ0 - 5), V(1.6f, 1.6f, 0.2f)); k.Block(dark, P(gx + 5, 5.3f, EatZ0 - 5.02f), V(1.4f, 1.4f, 0.2f)); Jet.Letters(l.Root, V(l.W(gx + 5, 0, 0).x, 6, l.W(0, 0, EatZ0 - 5.16f).z), 180, (north ? "A" : "B") + (g + 1), "#F2C230", 1.4f, 1.2f);
                 int s = g;
@@ -199,8 +199,8 @@ namespace PocketPet
             {
                 if (x > -2184 && x < -2116) continue;   // the road out
                 // Islands with trees and lamps between the rows of cars.
-                var k = K(x, -960); k.Block(stone, P(x, 0, -960), V(30, 0.16f, 4), 0, 0.5f); k.Box(Pt(north ? "#5F7F45" : "#7F8F4A", 0.05f), P(x, 0.17f, -960), V(29.4f, 0.05f, 3.4f)); l.Solid(l.R(x - 15, -962, x + 15, -958));
-                for (int i = 0; i < 3; i++) EuroTree(l, P(x - 10 + i * 10, 0.15f, -960), north ? EuroPlant.Birch : EuroPlant.Umbrella, north ? 8 : 8.5f); for (int i = 0; i < 4; i++) EuroTree(l, P(x - 13 + i * 8.6f, 0.15f, -960), north ? EuroPlant.Bush : EuroPlant.Oleander, 1.3f); EuroLamp(l, P(x + 19, 0, -960), north ? 2 : 1);
+                var k = K(x, -960); k.Block(stone, P(x, 0, -960), V(30, 0.16f, 4), 0, 0.5f); k.Box(Pt(north ? "#5F7F45" : "#7F8F4A", 0.05f), P(x, 0.17f, -960), V(29.4f, 0.05f, 3.4f)); 
+                for (int i = 0; i < 3; i++) { EuroTree(l, P(x - 10 + i * 10, 0.15f, -960), north ? EuroPlant.Birch : EuroPlant.Umbrella, north ? 8 : 8.5f); l.Solid(l.R(x - 10.3f + i * 10, -960.3f, x - 9.7f + i * 10, -959.7f)); } for (int i = 0; i < 4; i++) EuroTree(l, P(x - 13 + i * 8.6f, 0.15f, -960), north ? EuroPlant.Bush : EuroPlant.Oleander, 1.3f); EuroLamp(l, P(x + 19, 0, -960), north ? 2 : 1);
             }
         }
     }

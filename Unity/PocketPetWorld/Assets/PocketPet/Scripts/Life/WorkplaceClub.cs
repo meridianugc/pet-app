@@ -14,6 +14,18 @@ namespace PocketPet
         public Thing Floor, Bar, Decks, Vip, Restroom2, Office, Rico, Nikki;
         public Avatar Dj, Bouncer;
         public Transform CrowdRoot, MirrorBall;
+        readonly List<(GameObject who, Vector2Int at)> standing = new List<(GameObject, Vector2Int)>(); readonly HashSet<int> inTheWay = new HashSet<int>();
+        void Stands(Component who, Vector3 at) => standing.Add((who.gameObject, HouseGrid.ToCell(at)));
+        /// The guests are in your way only while they're here: an empty dance floor is open.
+        public void GuestsInTheWay()
+        {
+            for (int i = 0; i < standing.Count; i++)
+            {
+                bool here = standing[i].who != null && standing[i].who.activeInHierarchy; if (here == inTheWay.Contains(i)) continue;
+                Grid.Block(standing[i].at, here); if (here) inTheWay.Add(i); else inTheWay.Remove(i);
+            }
+        }
+
         /// Everyone on the floor, in the order they show up as the club fills.
         public readonly List<Avatar> Dancers = new List<Avatar>();
         public readonly List<Avatar> Regulars = new List<Avatar>();   // bar, tables, VIP and walkers
@@ -96,7 +108,7 @@ namespace PocketPet
             // The counter.
             Put(new[] { "longBar" }, V(3.2f, 0, 10.5f), 90, V(9.1f, 1.12f, 0.8f), false);
             Block(V(3.2f, 0, 10.5f), 0, V(1.0f, 1, 9.3f));
-            Block(V(1.4f, 0, 10.5f), 0, V(2.4f, 1, 9.4f));   // staff only behind the bar
+            Block(V(0.4f, 0, 10.5f), 0, V(0.8f, 1, 9.4f));   // the bottle wall; you can walk along behind the bar
             // Warm pendant lights over the bar.
             for (int i = 0; i < 3; i++)
             {
@@ -307,7 +319,7 @@ namespace PocketPet
                 if (i % 5 == 3 && i > 0) { g.Face = a.transform.position + (Dancers[i - 1].transform.position - a.transform.position); }
                 else g.Face = P(13, 0, 16);
                 Dancers.Add(a);
-                Grid.Block(HouseGrid.ToCell(O + spots[i]));
+                Stands(a, O + spots[i]);
             }
             yield return null;
             // A couple more dancing at the edge of the floor and in front of the booth.
@@ -318,7 +330,7 @@ namespace PocketPet
                 var g = Moves(a, Groove.Mode.Dance, rng.Next(6), 1.1f);
                 g.Face = P(13, 0, 16);
                 Dancers.Add(a);
-                Grid.Block(HouseGrid.ToCell(O + p));
+                Stands(a, O + p);
             }
 
             yield return null;
@@ -341,7 +353,7 @@ namespace PocketPet
                 Moves(a, Groove.Mode.Sip, 0);
                 Drink(a, "#8FD3FF");
                 Regulars.Add(a);
-                Grid.Block(HouseGrid.ToCell(O + p));
+                Stands(a, O + p);
             }
             yield return null;
             // Chatting at the high tables.
@@ -354,7 +366,7 @@ namespace PocketPet
                 a.LookAt = b.transform.position + Vector3.up * 1.5f; b.LookAt = a.transform.position + Vector3.up * 1.5f;
                 Drink(b, "#FF8FB1");
                 Regulars.Add(a); Regulars.Add(b);
-                Grid.Block(HouseGrid.ToCell(O + V(5.4f, 0, z))); Grid.Block(HouseGrid.ToCell(O + V(7.0f, 0, z)));
+                Stands(a, O + V(5.4f, 0, z)); Stands(b, O + V(7.0f, 0, z));
             }
             yield return null;
             // VIP booths: two to a booth, laughing and drinking.
@@ -422,7 +434,7 @@ namespace PocketPet
             yield return null;
             Bouncer.transform.position = P(19.3f, 0, 10.0f); Bouncer.transform.rotation = Quaternion.Euler(0, 230, 0);
             Bouncer.Play("idle");
-            Grid.Block(HouseGrid.ToCell(P(19.3f, 0, 10.0f)));
+            Stands(Bouncer, P(19.3f, 0, 10.0f));
         }
     }
 }

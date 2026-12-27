@@ -7,9 +7,9 @@ namespace PocketPet
     ///
     /// It runs clockwise (the Inner Loop) and anticlockwise (the Outer Loop): up the foot of the
     /// mountains at x -497 (jogging east to x -460 past Pinecrest Pass, west of the drag strip),
-    /// along z 1340 north of the airport and the circuit, down the east side over Eastgate Blvd,
+    /// swinging out to x -360 and along z 2400 north of both airports' long runways, down the east side over Eastgate Blvd,
     /// along z -600 under the Silver Bay cliffs, over the river and Coast Highway, and along
-    /// z -440 behind Palm Shores. The world grows north to z 1420 for it.
+    /// z -440 behind Palm Shores. The world grows north to z 2480 for it.
     ///
     /// On the east side the carriageways split apart (southbound x 1795, northbound x 1856) and
     /// I-10 and I-25 each meet the beltway in a four-level stack:
@@ -23,12 +23,12 @@ namespace PocketPet
         public Way BeltIn1, BeltIn2, BeltOut1, BeltOut2;
         public readonly List<Way> BeltRamps = new List<Way>();
         int beltFirst, beltLast;
-        public const float BeltH = 12, BeltDip = 8, BeltL3 = 14.5f, BeltL4 = 21, BeltSB = 1795, BeltNB = 1856, BeltNorthZ = 1340, BeltGapX = (BeltSB + BeltNB) / 2;
+        public const float BeltH = 12, BeltDip = 8, BeltL3 = 14.5f, BeltL4 = 21, BeltSB = 1795, BeltNB = 1856, BeltNorthZ = 2400, BeltJogX = -360, BeltGapX = (BeltSB + BeltNB) / 2;
         public const float Exit75N = -424, Exit75S = -456, BeltSouthZ = -440;
-        // Exit 72 (north side) comes down onto Cargo Road, which runs east to Circuit Road, down between
-        // the F1 circuit and Eastgate Field to Airfield Road. Exit 84 (northbound only: Eastgate Field's
+        // Exit 72 (north side) comes down onto North Field Road, which runs down between the two long runways
+        // to Cargo Road. That runs east to Circuit Road, down between the F1 circuit and Eastgate Field to Airfield Road. Exit 84 (northbound only: Eastgate Field's
         // fence is right inside the southbound side) comes off onto Eastgate Blvd, carried on north.
-        public const float Exit72X = 1000, CargoZ = 1290, CircuitRdX = 1571, Exit84Z = 800;
+        public const float Exit72X = 1130, CargoN = 1000, NorthFieldS = 1420, NorthFieldN = 2270, CargoZ = 1290, CircuitRdX = 1571, Exit84Z = 800;
         // Exit 80 (south side, westbound only: the cliff homes are right outside the eastbound side)
         // comes down onto Seaside Drive, which meets the Coast Highway where I-45 ends.
         public const float Exit80X = 1310, SeasideZ = -520;
@@ -44,7 +44,11 @@ namespace PocketPet
             // Exits 72 and 84 and the roads they come down on, out past the old north wall.
             int first = Roads.Count;
             Roads.Add(new Road { Name = "Cargo Road", Horizontal = true, At = CargoZ, From = AirE + 20, To = CircuitRdX, Width = 9 });
-            Roads.Add(new Road { Name = "Cargo Road", Horizontal = false, At = Exit72X, From = CargoZ, To = BeltNorthZ + DiagOff + 16, Width = 9 });
+            Roads.Add(new Road { Name = "Cargo Road", Horizontal = false, At = CargoN, From = CargoZ, To = NorthFieldS, Width = 9 });
+            Roads.Add(new Road { Name = "North Field Road", Horizontal = true, At = NorthFieldS, From = CargoN, To = CircuitRdX, Width = 9 });
+            Roads.Add(new Road { Name = "North Field Road", Horizontal = false, At = CircuitRdX, From = NorthFieldS, To = NorthFieldN, Width = 9 });
+            Roads.Add(new Road { Name = "North Field Road", Horizontal = true, At = NorthFieldN, From = Exit72X, To = CircuitRdX, Width = 9 });
+            Roads.Add(new Road { Name = "North Field Road", Horizontal = false, At = Exit72X, From = NorthFieldN, To = BeltNorthZ + DiagOff + 16, Width = 9 });
             Roads.Add(new Road { Name = "Exit 72", Horizontal = true, At = BeltNorthZ - DiagOff - 10.4f, From = Exit72X - 18, To = Exit72X + 18, Width = 8 });
             Roads.Add(new Road { Name = "Exit 72", Horizontal = true, At = BeltNorthZ + DiagOff + 10.4f, From = Exit72X - 18, To = Exit72X + 18, Width = 8 });
             Roads.Add(new Road { Name = "Circuit Road", Horizontal = false, At = CircuitRdX, From = FieldRoadZ, To = CargoZ, Width = 9 });
@@ -65,7 +69,7 @@ namespace PocketPet
             // Only the big no-go areas are cut, but every piece left of one is cut by the next road too.
             var pieces = new List<Rect>();
             for (int i = Solids.Count - 1; i >= 0; i--)
-                if (Solids[i].width * Solids[i].height >= 6000 && beltRoadAreas.Exists(h => h.Overlaps(Solids[i]))) { pieces.Add(Solids[i]); Solids.RemoveAt(i); }
+                if (Solids[i].width * Solids[i].height >= 6000 && beltRoadAreas.Exists(h => h.Overlaps(Solids[i]))) { pieces.Add(Solids[i]); limits.Remove(Solids[i]); Solids.RemoveAt(i); }
             foreach (var h in beltRoadAreas)
             {
                 var next = new List<Rect>();
@@ -80,7 +84,7 @@ namespace PocketPet
                 }
                 pieces = next;
             }
-            Solids.AddRange(pieces);
+            foreach (var s in pieces) Limit(s);
         }
 
         public bool NearBeltRoad(float x, float z, float pad)
@@ -119,9 +123,9 @@ namespace PocketPet
 
         /// The ring's middle line, clockwise from the west side at z -200; e = its east side's x.
         static List<Vector3> BeltMid(float e, float rNE, float rSE) => FilletLine(new[] {
-                new Vector2(-497, -200), new Vector2(-497, 380), new Vector2(-460, 470), new Vector2(-460, BeltNorthZ), new Vector2(e, BeltNorthZ),
+                new Vector2(-497, -200), new Vector2(-497, 380), new Vector2(-460, 470), new Vector2(-460, 1340), new Vector2(BeltJogX, 1700), new Vector2(BeltJogX, BeltNorthZ), new Vector2(e, BeltNorthZ),
                 new Vector2(e, -600), new Vector2(930, -600), new Vector2(790, BeltSouthZ), new Vector2(-497, BeltSouthZ), new Vector2(-497, -200) },
-            new[] { 200f, 200f, 300f, rNE, rSE, 150f, 150f, 120f });
+            new[] { 200f, 200f, 400f, 400f, 300f, rNE, rSE, 150f, 150f, 120f });
 
         /// Ring height: 12 m, 15 m from the river to past the cliff tunnels, and on the southbound
         /// side a dip to 8 m where the stack ramps cross over it.
@@ -352,16 +356,16 @@ namespace PocketPet
             WayGantry(holder, BeltOut1, N(BeltOut1, -200, BeltSouthZ - DiagOff), Pn("EXIT 75  ·  PALM FREEWAY\nPALM SHORES  ·  I-35", 3.2f, 45, 7), Pn("I-410 EAST\nSILVER BAY", -2.5f, 0, 7));
             WayGantry(holder, BeltIn1, N(BeltIn1, 200, BeltNorthZ - DiagOff), Pn("I-410 EAST\nSILVER BAY  ·  I-10  ·  I-25"));
             WayGantry(holder, BeltOut2, N(BeltOut2, 1000, BeltNorthZ + DiagOff), Pn("I-410 WEST\nPINECREST  ·  PALM SHORES"));
-            WayGantry(holder, BeltIn1, N(BeltIn1, 520, BeltNorthZ - DiagOff), Pn("EXIT 72  ·  CARGO RD\nAIRPORT NORTH", 3.2f, 45, 7), Pn("I-410 EAST\nSILVER BAY", -2.5f, 0, 7));
-            WayGantry(holder, BeltOut1, N(BeltOut1, 1500, BeltNorthZ + DiagOff), Pn("EXIT 72  ·  CARGO RD\nAIRPORT NORTH", 3.2f, 45, 7), Pn("I-410 WEST\nPINECREST", -2.5f, 0, 7));
+            WayGantry(holder, BeltIn1, N(BeltIn1, 650, BeltNorthZ - DiagOff), Pn("EXIT 72  ·  NORTH FIELD RD\nBOTH AIRPORTS", 3.2f, 45, 7), Pn("I-410 EAST\nSILVER BAY", -2.5f, 0, 7));
+            WayGantry(holder, BeltOut1, N(BeltOut1, 1520, BeltNorthZ + DiagOff), Pn("EXIT 72  ·  NORTH FIELD RD\nBOTH AIRPORTS", 3.2f, 45, 7), Pn("I-410 WEST\nPINECREST", -2.5f, 0, 7));
 
-            // Lamps, but none high on the north-west curve under the airport's landing line.
+            // Lamps, but none high where planes come in over it: west of Maple International's runways, and at both far ends of the long ones.
             foreach (var w in new[] { BeltIn1, BeltIn2, BeltOut1, BeltOut2 })
             {
                 float from = -1;
                 for (float s = 40; s < w.Len - 40; s += 6)
                 {
-                    var p = w.At(s); bool ok = !(p.x < -150 && p.z > 1150);
+                    var p = w.At(s); bool ok = !(p.x < -150 && p.z > 1150 && p.z < 1700) && !(p.x > 1700 && Mathf.Abs(p.z - LongZ) < 150) && !(p.z > 2200 && Mathf.Abs(p.x - FieldRunX) < 170);
                     if (ok && from < 0) from = s;
                     if ((!ok || s + 6 >= w.Len - 40) && from >= 0) { WayLamps(holder, w, from, s, 72, -1); from = -1; }
                 }
@@ -369,12 +373,12 @@ namespace PocketPet
 
             Color c = Shapes.Hex("#7D4CC2");
             Pins.Add((new Vector2(FreewayX + 14, Exit75N + 8), c, "I-410 Exit 75 (Palm Freeway)"));
-            Pins.Add((new Vector2(Exit72X + 14, CargoZ + 8), c, "I-410 Exit 72 (Cargo Road)"));
+            Pins.Add((new Vector2(Exit72X + 14, NorthFieldN + 8), c, "I-410 Exit 72 (North Field Road)"));
             Pins.Add((new Vector2(BeltNB + 14, Exit84Z + 8), c, "I-410 Exit 84 (Eastgate Blvd, northbound)"));
             Pins.Add((new Vector2(Exit80X + 14, SeasideZ - 8), c, "I-410 Exit 80 (Seaside Dr, westbound)"));
             Pins.Add((new Vector2(BeltGapX, -140), c, "I-10 / I-410 stack"));
             Pins.Add((new Vector2(BeltGapX, I25EastZ), c, "I-25 / I-410 stack"));
-            foreach (var (x, z) in new[] { (-497f, 0f), (-460f, 900f), (300f, BeltNorthZ), (1200f, BeltNorthZ), (BeltNB, 800f), (1300f, -600f), (-100f, BeltSouthZ) })
+            foreach (var (x, z) in new[] { (-497f, 0f), (-460f, 900f), (BeltJogX, 1950f), (300f, BeltNorthZ), (1200f, BeltNorthZ), (BeltNB, 1700f), (BeltNB, 800f), (1300f, -600f), (-100f, BeltSouthZ) })
                 WayShields.Add(("I-410", new Vector2(x, z)));
         }
 

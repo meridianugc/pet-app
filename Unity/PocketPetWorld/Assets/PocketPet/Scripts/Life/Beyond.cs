@@ -12,14 +12,15 @@ namespace PocketPet
     public static class Beyond
     {
         // One square net of points for everything, 20 m apart, lined up with the edges the town already has:
-        // its east lawn ends at x 1930, its north lawn at z 1560, the mountains at x -2050.
-        const float Step = 20, East = 1930, North = 1560, West = -2050, MtnE = -490, Coast = -700;
-        const int I0 = -332, I1 = 154, J0 = -113, J1 = 144;           // the net's ends: x -4710..5010, z -700..4440
+        // its east lawn ends at x 1930, its north lawn at z 2620, the mountains at x -2050 and z 1560.
+        const float Step = 20, East = 1930, North = 2620, West = -2050, MtnE = -490, Coast = -700;
+        const int I0 = -332, I1 = 154, J0 = -166, J1 = 120;           // the net's ends: x -4710..5010, z -700..5020
+        const int JM = -53;                                           // the row of the net along the mountains' north foot (z 1560): west of there the net starts further south
         const int Seam = -200;                                        // the column of the net along the town's mountains
         const int SecW = 16, SecD = 12;                               // a section of farmland: 320 x 240 m, with a lane round it
         const float Trees1 = 1500;                                    // how far out trees are planted; past that the haze has them
 
-        static readonly (float x, float z, float r)[] ponds = { (2230, 430, 46), (2480, -210, 60), (2900, 900, 85), (120, 1870, 52), (900, 2120, 75), (1580, 1790, 40), (2380, 1640, 58), (-180, 2480, 90), (3300, 260, 70) };
+        static readonly (float x, float z, float r)[] ponds = { (2230, 430, 46), (2480, -210, 60), (2900, 900, 85), (120, 2930, 52), (900, 3180, 75), (1580, 2850, 40), (2380, 1640, 58), (-180, 3540, 90), (3300, 260, 70) };
 
         static GameObject root; static bool on, built; static Task<Plan> work;
 
@@ -108,7 +109,7 @@ namespace PocketPet
         public static float H(float x, float z)
         {
             if (z < Town.SandEdge) return Town.OceanY;
-            if (x > West && x < East && z < North) return 0;
+            if (!Ours(x, z)) return 0;
             float fx = (x - East) / Step, fz = (z - North) / Step; int i = Mathf.FloorToInt(fx), j = Mathf.FloorToInt(fz); fx -= i; fz -= j;
             float A(int a, int b) => Raw(East + a * Step, North + b * Step);
             // Each square is cut from its low corner to its high one, as in Draw.
@@ -129,7 +130,7 @@ namespace PocketPet
             public Color32[] Paint; public int Planted;
         }
 
-        const int PaintW = 1024, PaintH = 1250;
+        const int PaintW = 1024, PaintH = 1390;
         static Rect PaintArea => Rect.MinMaxRect(East + I0 * Step, Coast, MtnE, North + J1 * Step);
 
         static int Div(int a, int b) => a >= 0 ? a / b : -((-a + b - 1) / b);
@@ -148,9 +149,9 @@ namespace PocketPet
             return (n, k < 0.24f ? Skin.Pasture : k < 0.38f ? Skin.Meadow : k < 0.52f ? Skin.Hay : k < 0.68f ? Skin.Wheat : k < 0.86f ? Skin.Green : k < 0.95f ? Skin.Plowed : Skin.Woods);
         }
 
-        static bool Ours(float x, float z) => !(x > West && x < East && z < North);
+        static bool Ours(float x, float z) => !(x > West && x < East && z < (Mountains(x) ? Mtn.NorthEnd : North));
         /// How far a place is from the part of the world you can fly over freely.
-        static float Out(float x, float z) { float dx = Mathf.Max(x - East, West - x, 0), dz = Mathf.Max(z - North, 0); return Mathf.Sqrt(dx * dx + dz * dz); }
+        static float Out(float x, float z) { float dx = Mathf.Max(x - East, West - x, 0), dz = Mathf.Max(z - (Mountains(x) ? Mtn.NorthEnd : North), 0); return Mathf.Sqrt(dx * dx + dz * dz); }
 
         static Plan Draw()
         {
@@ -175,7 +176,7 @@ namespace PocketPet
                     bool rock = x + Step / 2 < MtnE - 25 - 75 * Mathf.PerlinNoise(z / 130 + 5.2f, 3.3f); var (field, skin) = rock ? (0, Skin.Snow) : Field(i, j);
                     // Rough pasture along the foot of the mountains, with an edge that wanders.
                     if (!rock && x < MtnE + 60 + 150 * Mathf.PerlinNoise(z / 170 + 1.7f, 8.8f)) { field = 9; skin = Skin.Pasture; }
-                    if (i == Seam && j < 0) continue;
+                    if (i == Seam && j < JM) continue;
                     if (!rock && z < Coast + 60) skin = z < Coast + 20 ? Skin.Sand : Skin.Meadow;
                     var sh = On(skin, i, j); int v = sh.V.Count; bool turn = !rock && (Hash(Div(i, SecW), Div(j, SecD), 20 + field) & 1) == 1;
                     for (int q = 0; q < 4; q++)
@@ -189,15 +190,15 @@ namespace PocketPet
             // The strip against the town's mountains: points where the town has them (every 12 m) down its right side, the
             // net's own down its left, so there's no crack between the two.
             {
-                var cuts = new SortedSet<float>(); for (int j = J0; j <= 0; j++) cuts.Add(North + j * Step); for (float z = Mtn.Field.yMin; z < North; z += 12) cuts.Add(z);
+                var cuts = new SortedSet<float>(); for (int j = J0; j <= JM; j++) cuts.Add(North + j * Step); for (float z = Mtn.Field.yMin; z < Mtn.NorthEnd; z += 12) cuts.Add(z);
                 float TownY(float z) { if (z <= Mtn.Field.yMin) return At(Seam + 1, J0); float y = Mtn.Grid(West, z); return y + (Mathf.Abs(y) < 0.05f ? -0.03f : 0.006f); }
-                float Right(float z) { float k = Mathf.Floor((z - Mtn.Field.yMin) / 12 + 0.001f), z0 = Mtn.Field.yMin + k * 12, z1 = Mathf.Min(z0 + 12, North); return z >= North ? TownY(North) : Mathf.Lerp(TownY(z0), TownY(z1), (z - z0) / (z1 - z0)); }
+                float Right(float z) { float k = Mathf.Floor((z - Mtn.Field.yMin) / 12 + 0.001f), z0 = Mtn.Field.yMin + k * 12, z1 = Mathf.Min(z0 + 12, Mtn.NorthEnd); return z >= Mtn.NorthEnd ? TownY(Mtn.NorthEnd) : Mathf.Lerp(TownY(z0), TownY(z1), (z - z0) / (z1 - z0)); }
                 float had = float.NaN;
                 foreach (float z in cuts)
                 {
                     if (!float.IsNaN(had))
                     {
-                        int j = Mathf.Clamp(Mathf.FloorToInt(((had + z) / 2 - North) / Step), J0, -1); var sh = On(Skin.Snow, Seam, j); int v = sh.V.Count;
+                        int j = Mathf.Clamp(Mathf.FloorToInt(((had + z) / 2 - North) / Step), J0, JM - 1); var sh = On(Skin.Snow, Seam, j); int v = sh.V.Count;
                         foreach (float at in new[] { had, z })
                         {
                             float k = (at - North) / Step - j;
@@ -298,7 +299,7 @@ namespace PocketPet
             {
                 for (int a = 0; a < PaintW; a++)
                 {
-                    float x = area.xMin + (a + 0.5f) / PaintW * area.width, z = area.yMin + (b + 0.5f) / PaintH * area.height; if (x > West + 30 && z < North - 30) continue;
+                    float x = area.xMin + (a + 0.5f) / PaintW * area.width, z = area.yMin + (b + 0.5f) / PaintH * area.height; if (x > West + 30 && z < Mtn.NorthEnd - 30) continue;
                     float y = Quick(x, z), s = new Vector2(Quick(x + 6, z) - Quick(x - 6, z), Quick(x, z + 6) - Quick(x, z - 6)).magnitude / 12;
                     plan.Paint[b * PaintW + a] = Town.SnowPaint(x, z, y, s, Ease(MtnE - 300, MtnE - 105, x + (Mathf.PerlinNoise(x / 60, z / 60) - 0.5f) * 150), true);
                 }

@@ -182,7 +182,7 @@ namespace PocketPet
                 k.Box(wood, Q(wall - o * 0.23f, 1.05f, d / 2), V(0.06f, 0.1f, d - 0.3f), 0, 0.5f); k.Box(trim, Q(wall - o * 0.22f, 0.5f, d / 2), V(0.04f, 1.0f, d - 0.3f), 0, 0.5f);
             }
 
-            void Block2(float xa, float xb, float va, float vb) { for (float x = xa; x < xb; x += 0.5f) for (float v = va; v < vb; v += 0.5f) { var c = HouseGrid.ToCell(Q(x + 0.25f, 0, v + 0.25f)); if (Grid.Walkable(c)) Grid.Block(c); } }
+            void Block2(float xa, float xb, float va, float vb) { for (float x = xa; x < xb; x += 0.5f) for (float v = va; v < vb; v += 0.5f) { var c = HouseGrid.ToCell(Q(Mathf.Min(x + 0.25f, xb - 0.05f), 0, Mathf.Min(v + 0.25f, vb - 0.05f))); if (Grid.Walkable(c)) Grid.Block(c); } }
             // A counter with a top, an apron panel and a till, someone behind it.
             void Counter(float xa, float xb, float v, Material body, Material top, string clerk)
             {
@@ -330,7 +330,7 @@ namespace PocketPet
                 {
                     k.Box(dark, G(-3.4f + skip * 0.64f, 0.4f, 2.6f + row * 1.9f), V(7.4f - skip * 1.28f, 0.06f, 0.12f), 0, 0.5f);
                     for (int s = skip; s < 6; s++) { var p = G(-6.6f + s * 1.28f, 0, 2.6f + row * 1.9f); k.Box(s % 6 == 5 ? wood : main, p + V(0, 0.45f, 0), V(1.0f, 0.09f, 0.62f), 0, 0.5f); if (s % 6 != 5) k.Box(main, p + V(0, 0.82f, -dir * 0.3f), V(1.0f, 0.68f, 0.08f), Quaternion.Euler(-dir * 8, 0, 0), Vector2.one, true, true); foreach (var dx in new[] { -0.42f, 0.42f }) k.Box(steel, p + V(dx, 0.2f, 0), V(0.05f, 0.4f, 0.5f), 0, 0.5f); }
-                    for (int q = skip > 0 ? -5 : -8; q < 1; q++) Grid.Block(HouseGrid.ToCell(G(q + 0.5f, 0, 2.6f + row * 1.9f)));
+                    for (int q = Mathf.FloorToInt(x - 7.1f + skip * 1.28f + 0.25f); q <= Mathf.FloorToInt(x + 0.05f); q++) Grid.Block(HouseGrid.ToCell(G(q + 0.5f - x, 0, 2.6f + row * 1.9f)));
                 }
                 // The door out to the bridge, in a lit portal.
                 k.Box(main, G(6.2f, 1.7f, 0.25f), V(3.6f, 3.4f, 0.5f), 0, 0.5f); k.Box(dark, G(6.2f, 1.3f, 0.52f), V(2.2f, 2.6f, 0.08f), 0, 0.5f); k.Box(steel, G(6.2f, 1.3f, 0.57f), V(0.06f, 2.6f, 0.05f), 0, 0.5f); k.Box(glow, G(6.2f, 2.75f, 0.53f), V(2.4f, 0.1f, 0.06f), 0, 0.5f);

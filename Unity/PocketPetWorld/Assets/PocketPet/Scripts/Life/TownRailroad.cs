@@ -5,12 +5,12 @@ using UnityEngine;
 namespace PocketPet
 {
     /// The Maple & Western: one track along the north side of Cargo Road and the airport, between two tunnels, with a grade
-    /// crossing at Exit 72, signals over the line, a wire line beside it and a maintenance road. Built when you come near it
+    /// crossing at Cargo Road, signals over the line, a wire line beside it and a maintenance road. Built when you come near it
     /// (LifeRail.cs) and put away when you leave. The train itself is TownTrain.cs.
     public partial class Town
     {
         /// The middle of the track, its two tunnel mouths, the crossing, and how far the top of the rail is off the ground.
-        public const float RailZ = 1299, RailE = 1596, RailW = -110, RailCrossX = Exit72X, RailTop = 0.1f;
+        public const float RailZ = 1299, RailE = 1596, RailW = -110, RailCrossX = CargoN, RailTop = 0.1f;
         /// Where the signals hang over the track, and the clearance under them (from the top of the rail).
         public static readonly float[] RailGantries = { 1420, 1180, 760, 520, 280, 40 };
         public const float RailGantryY = 5.6f;
@@ -19,7 +19,7 @@ namespace PocketPet
         /// The land you can walk and drive on: the track, and the maintenance road beside it on to the west tunnel.
         static readonly Rect RailStrip = Rect.MinMaxRect(-128, 1288.5f, 1600, 1305.6f);
 
-        /// The gates are down at Exit 72.
+        /// The gates are down at Cargo Road.
         public static bool CrossingShut;
         /// You're up on the train, and the train decides where you can step (LifeRail.cs).
         public static bool RailAboard; public static System.Func<Vector3, Vector3, bool> RailStep;
@@ -87,7 +87,7 @@ namespace PocketPet
                 foreach (int e in new[] { -1, 1 }) for (int n = 0; n < 3; n += 2) { var g = new Kit(); g.Tube(Shapes.Glow(Shapes.Hex(n == 0 ? "#4DFFA0" : "#FF3B2E")), V(e * 0.012f, 0, 0), V(e * 0.03f, 0, 0), 0.112f, 14); var o = g.Build(on, n == 0 ? "Signal green" : "Signal red", false, true); o.transform.localPosition = V(x + e * 0.48f, under + 1.63f - n * 0.38f, RailZ + e * 0.6f); lamps.Add(o); o.SetActive(n == 0); } yield return null;
             }
 
-            // ---- The crossing at Exit 72: planks between the rails, gates, crossbucks, bells, and paint on the road.
+            // ---- The crossing at Cargo Road: planks between the rails, gates, crossbucks, bells, and paint on the road.
             k = new Kit(); var plank = Sf("timber", "#5A4B3E"); foreach (var (z0, z1) in new[] { (-2.3f, -0.84f), (-0.67f, 0.67f), (0.84f, 2.3f) }) { int n = Mathf.RoundToInt((z1 - z0) / 0.24f); for (int i = 0; i < n; i++) k.Box(plank, V(RailCrossX, 0.05f, RailZ + Mathf.Lerp(z0, z1, (i + 0.5f) / n)), V(9.4f, 0.084f, (z1 - z0) / n - 0.012f)); }
             foreach (int e in new[] { -1, 1 })
             {

@@ -35,7 +35,7 @@ namespace PocketPet
             var g = new GameObject("Cargo tunnel").transform; g.SetParent(AirRoot, false);
             CargoTube(g); CargoYardWest(g); TruckBay(g); Hatches();
             Pins.Add((new Vector2(CargoTunnel.Yard.center.x, CargoTunnel.Yard.center.y), Shapes.Hex("#5E3FA8"), "Sky Cargo"));
-            var t = AirRoot.gameObject.AddComponent<WayTraffic>(); t.Cargo = true; t.Begin(this);
+            var t = AirRoot.gameObject.AddComponent<WayTraffic>(); t.Cargo = true; t.Begin(this); g.gameObject.AddComponent<TunnelGate>().Begin(t);
         }
 
         /// Cuts a piece out of the big no-go areas.
@@ -45,12 +45,12 @@ namespace PocketPet
             {
                 var s = Solids[i];
                 if (s.width * s.height < least || !s.Overlaps(h)) continue;
-                Solids.RemoveAt(i);
+                Solids.RemoveAt(i); bool edge = limits.Remove(s); void Keep(Rect r) { if (edge) Limit(r); else Solids.Add(r); }
                 float x0 = Mathf.Max(s.xMin, h.xMin), x1 = Mathf.Min(s.xMax, h.xMax);
-                if (h.xMin > s.xMin) Solids.Add(Rect.MinMaxRect(s.xMin, s.yMin, h.xMin, s.yMax));
-                if (h.xMax < s.xMax) Solids.Add(Rect.MinMaxRect(h.xMax, s.yMin, s.xMax, s.yMax));
-                if (h.yMin > s.yMin) Solids.Add(Rect.MinMaxRect(x0, s.yMin, x1, h.yMin));
-                if (h.yMax < s.yMax) Solids.Add(Rect.MinMaxRect(x0, h.yMax, x1, s.yMax));
+                if (h.xMin > s.xMin) Keep(Rect.MinMaxRect(s.xMin, s.yMin, h.xMin, s.yMax));
+                if (h.xMax < s.xMax) Keep(Rect.MinMaxRect(h.xMax, s.yMin, s.xMax, s.yMax));
+                if (h.yMin > s.yMin) Keep(Rect.MinMaxRect(x0, s.yMin, x1, h.yMin));
+                if (h.yMax < s.yMax) Keep(Rect.MinMaxRect(x0, h.yMax, x1, s.yMax));
             }
         }
 

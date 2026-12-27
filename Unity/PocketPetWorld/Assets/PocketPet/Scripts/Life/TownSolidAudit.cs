@@ -201,7 +201,7 @@ namespace PocketPet
             void Judge(Rect s)
             {
                 if (verdict.ContainsKey(s)) return;
-                if (AuditSkip(s) || !World.Contains(s.center)) { verdict[s] = s; return; }
+                if (AuditSkip(s) || limits.Contains(s) || !World.Contains(s.center)) { verdict[s] = s; return; }
                 float ground = GroundY(s.center.x, s.center.y, 0);
                 FeetIn(Shrink(s, Mathf.Min(0.05f, Mathf.Min(s.width, s.height) * 0.2f)), ground, near);
                 bool giant = UprightIn(s);

@@ -21,6 +21,8 @@ namespace PocketPet
         public static readonly Vector3 CottageGreenhouse = new Vector3(-53f, 0, 205f);
         public readonly List<Renderer> CottageWindows = new List<Renderer>();
         public GameObject CottageLights, CottageSwingSet, CottageGreen, CottageFlowers;
+        /// The greenhouse stops you only once it's there.
+        public static Rect GreenhouseFoot => new Rect(CottageGreenhouse.x - 2, CottageGreenhouse.z - 1.5f, 4, 3);
         readonly List<Light> cottageLamps = new List<Light>();
 
         void CottageRoads()
@@ -296,7 +298,6 @@ namespace PocketPet
                 Shapes.Cylinder(gh, pp, V(0.22f, 0.09f, 0.22f), M("#B5654A", 0.2f), "Pot");
                 Shapes.Ball(gh, pp + V(0, 0.16f, 0), 0.22f, M(i % 2 == 0 ? "#5DA04F" : "#7DBF5E", 0.2f), "Seedling");
             }
-            Solids.Add(new Rect(gc.x - 2, gc.z - 1.5f, 4, 3));
 
             // Lily pond with stones, a cattail clump and lily pads.
             var pc = CottagePond;

@@ -14,13 +14,13 @@ PASS  masts on the base  (2)
 PASS  a quay ladder  (got to 6048.0, -1.7, 2946.3)
 PASS  room to stand by the quay ladders  (5 of 5)
 PASS  the fleet fuel tank  (got to 6092.0, 8.2, 2914.0)
-      580 mooring ladders in Norrhamn
-PASS  room to stand by the mooring ladders  (5 of 580 blocked)
-      560 on the quays
+      578 mooring ladders in Norrhamn
+PASS  room to stand by the mooring ladders  (5 of 578 blocked)
+      558 on the quays
       ground 0.00, rungs from -1.50 to 0.00
 PASS  a mooring ladder 1  (got to -785.0, -1.5, -20941.0)
       ground 0.00, rungs from -1.50 to 0.00
-PASS  a mooring ladder 2  (got to 222.0, -1.5, -20851.0)
+PASS  a mooring ladder 2  (got to 255.0, -1.5, -20859.5)
       ground 0.00, rungs from -1.50 to 0.00
 PASS  a mooring ladder 3  (got to 1401.0, -1.5, -21277.1)
       15 on jetties

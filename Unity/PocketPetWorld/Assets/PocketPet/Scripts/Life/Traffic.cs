@@ -327,7 +327,7 @@ namespace PocketPet
         void Gather(float dt)
         {
             if ((gatherIn -= dt) > 0 || Watcher == null || drivers.Count == 0) return;
-            gatherIn = 0.7f; var me = Watcher.position; if (me.y > 25 || me.y < -3 || me.z > 2000) return;      // up a tower, underground, or in a room
+            gatherIn = 0.7f; var me = Watcher.position; if (me.y > 25 || me.y < -3 || me.z > Workplace.From) return;      // up a tower, underground, or in a room
             int near = 0; Driver spare = null; float far = 330 * 330;
             foreach (var d in drivers)
             {

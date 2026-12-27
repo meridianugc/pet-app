@@ -83,7 +83,16 @@ namespace PocketPet
             for (int i = 0; i < Sides; i++) top.Quad(V(0, h + 0.3f, 0), P(i + 1, Bands) + V(0, 0.3f, 0), P(i, Bands) + V(0, 0.3f, 0), V(0, h + 0.3f, 0));
             k.Build(g, "Butte rock", true, true); Emit(top, PineSnow, "Butte snow", true, g);
             Sightline.Add(g.gameObject);
-            Solids.Add(new Rect(at.x - r * 1.2f, at.y - r * 1.2f, r * 2.4f, r * 2.4f));
+            // The rock stops you where it stands, bulges and all: its outline at chest height, as strips a metre wide.
+            float foot = Mathf.Clamp01(3 / h) * Bands; int f0 = Mathf.Min((int)foot, Bands - 1); var edge = new Vector2[Sides]; float reach = 0;
+            for (int i = 0; i < Sides; i++) { var p = Vector3.Lerp(P(i, f0), P(i, f0 + 1), foot - f0); edge[i] = new Vector2(p.x, p.z); reach = Mathf.Max(reach, Mathf.Abs(p.z)); }
+            int n = Mathf.CeilToInt(reach * 2); float wide = reach * 2 / n;
+            for (int s = 0; s < n; s++)
+            {
+                float z = -reach + (s + 0.5f) * wide, lo = 1e9f, hi = -1e9f;
+                for (int i = 0; i < Sides; i++) { var a = edge[i]; var b = edge[(i + 1) % Sides]; if (a.y > z == b.y > z) continue; float x = Mathf.Lerp(a.x, b.x, (z - a.y) / (b.y - a.y)); lo = Mathf.Min(lo, x); hi = Mathf.Max(hi, x); }
+                if (hi > lo) Solids.Add(Rect.MinMaxRect(at.x + lo, at.y + z - wide / 2, at.x + hi, at.y + z + wide / 2));
+            }
             Map.Add((new Rect(at.x - r, at.y - r, r * 2, r * 2), Shapes.Hex("#B5674A"), 2));
         }
 
