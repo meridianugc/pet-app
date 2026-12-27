@@ -404,7 +404,7 @@ namespace PocketPet
             Words(body, bags + " bags · +$" + pay.ToString("N0") + " today", PhoneW - 330, 0, 330, 66, 27, Hud.Mint, TextAnchor.MiddleRight);
             var here = Markets.FindAll(m => m.City == runnerCity); const float top = 84, mw = 980; float h = PhoneH - top; Vector2 lo = new Vector2(1e9f, 1e9f), hi = -lo;
             foreach (var m in here) { lo = Vector2.Min(lo, Flat2(m.At)); hi = Vector2.Max(hi, Flat2(m.At)); }
-            string land = here[0].At.z < -24000 ? "norrland" : here[0].At.z < -15000 ? "sweden" : here[0].At.z < -5000 && here[0].At.x > 3500 ? "west" : here[0].At.z < -11800 ? EuroCity.All.Find(c => new Rect(c.Origin.x + c.Ground.xMin, c.Origin.y + c.Ground.yMin, c.Ground.width, c.Ground.height).Contains(Flat2(here[0].At)))?.Id ?? "italy" : here[0].At.z < -5000 ? "italy" : "";
+            string land = EuroCity.All.Find(c => new Rect(c.Origin.x + c.Ground.xMin, c.Origin.y + c.Ground.yMin, c.Ground.width, c.Ground.height).Contains(Flat2(here[0].At)))?.Id ?? (here[0].At.z < -24000 ? "norrland" : here[0].At.z < -15000 ? "sweden" : here[0].At.z < -5000 && here[0].At.x > 3500 ? "west" : here[0].At.z < -5000 ? "italy" : "");
             var mid = (lo + hi) / 2; float scale = Mathf.Min(1.4f, Mathf.Min((mw - 260) / Mathf.Max(1, hi.x - lo.x), (h - 200) / Mathf.Max(1, hi.y - lo.y)));
             var map = PhotoCard(body, 0, top, mw, h, null, null, Panel1, false, null); MapInto(map, land, mid, scale, mw, h);
             var fadeOut = map.Find("Frame/Fade"); if (fadeOut != null) fadeOut.gameObject.SetActive(false);

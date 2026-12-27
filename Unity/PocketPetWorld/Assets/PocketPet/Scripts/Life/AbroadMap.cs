@@ -149,7 +149,7 @@ namespace PocketPet
             }
             void Spot(string name, string cat, Aurelia.DoorSpot d, bool mine = false, string pic = null) { if (d.Ok) Add(name, cat, d.Door, d.Stand, d.Face, mine, pic); }
             if (l.Id == "west") { foreach (var (name, at, yaw) in l.Spots) Add(name, "Fun", at, at, yaw); return list; }
-            var city = EuroCity.Of(l.Id); bool italy = l.Id == "italy", sweden = l.Id == "sweden", italian = italy || city != null;
+            var city = EuroCity.Of(l.Id); bool italy = l.Id == "italy", sweden = l.Id == "sweden", italian = Nation(l.Id) == "italy";
             var doors = DoorsOf(l.Id);
             // Homes and businesses: yours first.
             foreach (var id in italy ? ItalyBiz : sweden ? SwedenBiz : new string[0])

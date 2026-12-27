@@ -35,7 +35,7 @@ namespace PocketPet
                         case "beach": p.What = h.Manor ? "Cliffside mansion" : "Beach house"; p.Price = BeachHomePrice[h.K]; break;
                         case "cabin": p.What = h.K < 4 ? "A-frame cabin" : "Mountain lodge"; p.Price = CabinPrice[h.K]; break;
                         case "italy": p.What = new[] { "Rooftop flat", "Town house", "Sea cliff villa", "Tower house", "Vineyard farm", "Palace on the canal", "Palace rooms by the river", "Rooftop penthouse", "House over the bay" }[h.K]; p.Price = Aurelia.HomePrice[h.K]; break;
-                        default: p.What = new[] { "Old town flat", "Loft", "Seaside villa", "Lake cabin", "Island villa", "Mountain cabin" }[h.K]; p.Price = Norrhamn.HomePrice[h.K]; break;
+                        default: p.What = new[] { "Old town flat", "Loft", "Seaside villa", "Lake cabin", "Island villa", "Mountain cabin", "Old wooden town house", "Apartment by the sound", "Gable house on the canal" }[h.K]; p.Price = Norrhamn.HomePrice[h.K]; break;
                     }
                     everyPlace.Add(p);
                 }
@@ -49,7 +49,7 @@ namespace PocketPet
         OwnPlace PlaceOf(string key) => EveryPlace.Find(p => p.Key == key);
         bool Owns(OwnPlace p) => p.Home != null ? OwnsHome(p.Home) > 0 : p.Biz != null ? E.Get(p.Key) != null : p.Shop >= 0 ? OwnsShop(p.Key) : R.office;
 
-        static string LandName(string land) => Nation(land) == "italy" ? "Italy" : land == "" ? "Home" : land == "west" ? "California" : "Sweden";
+        static string LandName(string land) => Nation(land) == "italy" ? "Italy" : land == "" ? "Home" : land == "west" ? "California" : "Nordics";
         /// The far north is Sweden too, just its own piece of map.
         static string Nation(string land) => EuroNet.Hub(land);
 

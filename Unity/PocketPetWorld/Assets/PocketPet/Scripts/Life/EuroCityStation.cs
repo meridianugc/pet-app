@@ -77,6 +77,10 @@ namespace PocketPet
         protected virtual Material HallWall => pale;
         protected virtual Material HallTrim => marble;
         protected virtual string FloorHex => "#E4DAC6";
+        /// What's written over the counters, and the cities on the posters.
+        protected virtual string TicketSign => Language == "Swedish" ? "BILJETTER" : Language == "Danish" ? "BILLETTER" : "BIGLIETTI";
+        protected virtual string CafeSign => Language == "Swedish" ? "KAFÉ" : Language == "Danish" ? "CAFÉ" : "CAFFÈ";
+        protected virtual string[] Posters => Language == "Italian" ? new[] { "ROMA", "VENEZIA", "FIRENZE", "MILANO", "NAPOLI", "PARIGI", "VIENNA", "ZURIGO" } : new[] { "STOCKHOLM", "GÖTEBORG", "MALMÖ", "KØBENHAVN", "KIRUNA", "OSLO", "HAMBURG", "BERLIN" };
 
         void Hall(Kit k, float x0, float x1, float z0, float z1, float H)
         {
@@ -93,10 +97,10 @@ namespace PocketPet
             B(k, roof, x0 - 0.6f, x1 + 0.6f, H + 0.1f, H + 0.9f, z0 - 0.6f, z1 + 0.6f); B(k, plaster, x0, x1, H - 0.1f, H + 0.1f, z0, z1); for (int i = 0; i <= 14; i++) B(k, plaster, x0 + i * 8 - 0.35f, x0 + i * 8 + 0.35f, H - 0.7f, H - 0.1f, z0 + 1.2f, z1 - 1); foreach (float z in new[] { z0 + 9.5f, z1 - 9.5f }) B(k, plaster, x0, x1, H - 0.6f, H - 0.1f, z - 0.3f, z + 0.3f);
             for (int i = 0; i < 14; i++) B(k, glow, x0 + i * 8 + 1, x0 + i * 8 + 7, H - 0.16f, H - 0.1f, z0 + 12, z1 - 12);
             // Flat columns along the back wall, with a picture of a city between each two.
-            string[] far = { "ROMA", "VENEZIA", "FIRENZE", "MILANO", "NAPOLI", "PARIGI", "VIENNA", "ZURIGO" }; int n = 0;
+            var far = Posters; int n = 0;
             foreach (int e in new[] { -1, 1 }) for (int i = 0; i <= 4; i++) { float x = SX + e * (22.2f + i * 8.1f); B(k, trim, x - 0.6f, x + 0.6f, 0, H - 0.7f, z1 - 1.4f, z1 - 1); B(k, trim, x - 0.8f, x + 0.8f, 0, 1, z1 - 1.55f, z1 - 1); B(k, gold, x - 0.8f, x + 0.8f, H - 1.3f, H - 0.7f, z1 - 1.55f, z1 - 1); if (i < 4) Poster(k, x + e * 4.05f, 5, z1 - 1, far[n % far.Length], n++); }
             // Tickets on the left, the bar on the right.
-            foreach (var (a, b, name) in new[] { (SX - 52f, SX - 28f, "BIGLIETTI"), (SX + 28f, SX + 52f, "CAFFÈ") })
+            foreach (var (a, b, name) in new[] { (SX - 52f, SX - 28f, TicketSign), (SX + 28f, SX + 52f, CafeSign) })
             {
                 float w = z1 - 1; B(k, oak, a, b, 0, 1.05f, w - 3.6f, w - 3); B(k, marble, a - 0.1f, b + 0.1f, 1.05f, 1.12f, w - 3.8f, w - 2.8f); B(k, oak, a, b, 0, 3.4f, w - 1, w - 0.6f); B(k, red, a, b, 3.4f, 4.2f, w - 1.1f, w - 0.6f); Solid(a - 0.1f, w - 3.8f, b + 0.1f, w); Letters(P((a + b) / 2, 3.8f, w - 1.16f), 180, name, "#F6EBD2", 7, 0.6f);
                 for (int s = 0; s < 3; s++) { B(k, marble, a + 0.4f, b - 0.4f, 1.36f + s * 0.6f, 1.4f + s * 0.6f, w - 1.32f, w - 1); if (a > SX) for (float x = a + 1; x < b - 0.5f; x += 0.62f) k.Cyl(M(new[] { "#3E1420", "#214A2E", "#C9A24A", "#7A1F24", "#E9DFCD" }[((int)(x * 3 + 900) + s) % 5], 0.7f), P(x, 1.4f + s * 0.6f, w - 1.16f), 0.05f, 0.34f, 7, true, 0.5f, 0.025f); }

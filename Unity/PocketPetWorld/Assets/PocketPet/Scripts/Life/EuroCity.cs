@@ -11,7 +11,7 @@ namespace PocketPet
     /// Every block throws its own dice, so changing one never moves another.
     public abstract partial class EuroCity
     {
-        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples() };
+        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples(), new Gothenburg(), new Malmo(), new Copenhagen() };
         public static EuroCity Of(string land) => All.Find(c => c.Id == land);
 
         // ---------- What each city says about itself ----------
@@ -28,6 +28,8 @@ namespace PocketPet
         protected abstract Rect City { get; }
         /// Ordinary houses, the grand ones on the big streets, and how many floors.
         protected virtual string Look => "roman";
+        /// The same, where one quarter of the city is built differently from the rest.
+        protected virtual string LookAt(float x, float z) => Look;
         protected virtual string Grand => "noble";
         protected virtual (int low, int high) Floors(float x, float z) => (4, 6);
         /// Lays out the streets (Up, Across), what they leave free (Take), districts, roads and the spots for the map.
@@ -46,6 +48,7 @@ namespace PocketPet
         protected virtual string Awning => "#8E3A32";
         /// Trees in the courtyards and down the avenues.
         protected virtual Town.EuroPlant StreetTree => Town.EuroPlant.Plane;
+        protected virtual Town.EuroPlant YardTree => Town.EuroPlant.Olive;
 
         // ---------- What it's built with ----------
 
@@ -213,19 +216,19 @@ namespace PocketPet
             var block = Rect.MinMaxRect(x0, z0, x1, z1); if (block.width < 14 || block.height < 14 || Taken(block) || IsWet(block)) return;
             dice = new System.Random(i * 1009 + j * 9176 + Name.Length * 77); int seed = i * 101 + j * 13 + 7; x0 += Walk; x1 -= Walk; z0 += Walk; z1 -= Walk;
             Town.EuroBegin(L, Rect.MinMaxRect(x0, z0, x1, z1), 0.06f); Town.EuroWalk(L, block, Walk, 0, false, seed);
-            var (low, high) = Floors(block.center.x, block.center.y); float d = Mathf.Min(R(12, 16), Mathf.Min(x1 - x0, z1 - z0) / 2);
+            var (low, high) = Floors(block.center.x, block.center.y); string look = LookAt(block.center.x, block.center.y); float d = Mathf.Min(R(12, 16), Mathf.Min(x1 - x0, z1 - z0) / 2);
             K(block.center.x, block.center.y).Ground(lawn, L.R(x0, z0, x1, z1), 0.01f, 0.1f);
             float Chance(float wide) => wide > 13 ? 0.5f : 0.14f;
             void Row(float a, float b, float c, float e, bool alongX, float grand)
             {
-                for (float s = a; s < b - 4;) { float w = 3 * RI(3, 8); if (b - (s + w) < 9) w = b - s; float t = s + w; bool noble = w > 11 && dice.NextDouble() < grand; int floors = RI(low, high + 1) - (noble ? 1 : 0), its = RI(0, 100000); Town.EuroBuilding(alongX ? Rect.MinMaxRect(s, c, t, e) : Rect.MinMaxRect(c, s, e, t), noble ? Grand : Look, Mathf.Max(2, floors), its); s = t; }
+                for (float s = a; s < b - 4;) { float w = 3 * RI(3, 8); if (b - (s + w) < 9) w = b - s; float t = s + w; bool noble = w > 11 && dice.NextDouble() < grand; int floors = RI(low, high + 1) - (noble ? 1 : 0), its = RI(0, 100000); Town.EuroBuilding(alongX ? Rect.MinMaxRect(s, c, t, e) : Rect.MinMaxRect(c, s, e, t), noble ? Grand : look, Mathf.Max(2, floors), its); s = t; }
             }
             bool yard = z1 - z0 > 2 * d + 4 && x1 - x0 > 2 * d + 4;
             if (!yard) { float mid = (z0 + z1) / 2; if (z1 - z0 > 22) { Row(x0, x1, z0, mid, true, Chance(across[j].wide)); Row(x0, x1, mid, z1, true, Chance(across[j + 1].wide)); } else Row(x0, x1, z0, z1, true, Chance(across[j].wide)); }
             else
             {
                 Row(x0, x1, z0, z0 + d, true, Chance(across[j].wide)); Row(x0, x1, z1 - d, z1, true, Chance(across[j + 1].wide)); Row(z0 + d, z1 - d, x0, x0 + d, false, Chance(up[i].wide)); Row(z0 + d, z1 - d, x1 - d, x1, false, Chance(up[i + 1].wide));
-                for (int t = 0; t < 3; t++) if (x1 - x0 > 2 * d + 9 && z1 - z0 > 2 * d + 9) Town.EuroTree(L, P(R(x0 + d + 4, x1 - d - 4), R(z0 + d + 4, z1 - d - 4)), t == 0 ? StreetTree : t == 1 ? Town.EuroPlant.Lemon : Town.EuroPlant.Olive, t == 0 ? R(8, 11) : R(3, 4.5f));
+                for (int t = 0; t < 3; t++) if (x1 - x0 > 2 * d + 9 && z1 - z0 > 2 * d + 9) Town.EuroTree(L, P(R(x0 + d + 4, x1 - d - 4), R(z0 + d + 4, z1 - d - 4)), t == 0 ? StreetTree : t == 1 && YardTree == Town.EuroPlant.Olive ? Town.EuroPlant.Lemon : YardTree, t == 0 ? R(8, 11) : R(3, 4.5f));
             }
             for (float x = x0 + 4; x < x1 - 4; x += 6.5f) if (dice.NextDouble() < 0.3f) { var at = P(x, z0 - Walk - 1.3f); if (Basement.Driveway(at.x, at.z)) continue; Town.EuroCar(L, at, 90, RI(0, 4) == 0 ? 1 : 0); Solid(x - 1.8f, z0 - Walk - 2.1f, x + 1.8f, z0 - Walk - 0.5f); }
             bool wideZ = across[j].wide > 13, wideX = up[i].wide > 13;

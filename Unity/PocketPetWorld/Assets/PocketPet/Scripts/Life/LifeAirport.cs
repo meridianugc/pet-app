@@ -680,7 +680,7 @@ namespace PocketPet
                 var gon = Make("gondola", "Gondola", Aurelia.GondolaDock + new Vector3(0, 0, -1.2f), Aurelia.GondolaDock, 180, new Vector3(4, 1.4f, 1.4f));
                 gon.Add(new Act { Name = "Row a gondola · $80", Minutes = 1, Cost = 80, Line = "Una gondola, per favore!", Blocked = s => boating ? "You're already out on the water" : null, OnDone = l => l.StartGondola() });
             }
-            if (land.Id == "italy" || EuroCity.Of(land.Id) != null) WireItaly(land);
+            if (land.Id == "italy" || EuroCity.Of(land.Id) != null && Nation(land.Id) == "italy") WireItaly(land); else if (EuroCity.Of(land.Id) is EuroCity north) WireNorthCity(land, north);
             if (land.Id == "sweden") WireSweden(land);
             if (land.Id == "norrland") WireNorrlandLife(land);
             var rent = Make("rental" + land.Id, "Car rental", land.Rental, land.Rental + new Vector3(0, 0, 1.4f), 180, new Vector3(3, 2.4f, 1.2f));

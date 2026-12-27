@@ -79,6 +79,13 @@ namespace PocketPet
             }
         }
 
+        /// Gothenburg, Malmö and Copenhagen: the home with its door, and the cafés.
+        void WireNorthCity(Abroad.Land land, EuroCity city)
+        {
+            for (int i = 0; i < Norrhamn.HomeNames.Length; i++) if (Norrhamn.HomeLand(i) == land.Id && city.Doors.TryGetValue("home" + i, out var h) && h.Ok) SwedenHomeDoor(land, i, h);
+            foreach (var (kind, d, name) in city.Counters) { if (!d.Ok) continue; var t = SpotThing(land.Root, "counter" + kind + d.Door.x, name, d, new Vector3(2.2f, 2.4f, 1.2f)); foreach (var a in SwedenCounterActs(kind)) t.Add(a); }
+        }
+
         /// Kiruvik: the fell cabin, the café, the kennel, snowmobiles, reindeer, the ice hotel,
         /// the church and a lookout for the northern lights.
         void WireNorrlandLife(Abroad.Land land)
@@ -156,6 +163,14 @@ namespace PocketPet
                 case "korv":
                     yield return new Act { Name = "Hot dog with shrimp salad · $5", Minutes = 5, Cost = 5, Main = Need.Hunger, Gain = 28, Anim = "idle", Line = "Yes, shrimp on a hot dog. Trust them.", Done = "Weirdly perfect." };
                     yield return new Act { Name = "Hot dog in a bun · $3", Minutes = 5, Cost = 3, Main = Need.Hunger, Gain = 22, Anim = "idle", Line = "Mustard and crispy onions." };
+                    break;
+                case "meatballs":
+                    yield return new Act { Name = "Meatballs, mash and lingonberries · $16", Minutes = 25, Cost = 16, Main = Need.Hunger, Gain = 55, Also = new[] { (Need.Fun, 8f) }, Pose = Pose.Sit, Line = "Better than the furniture store's." };
+                    yield return new Act { Name = "Fish of the day · $22", Minutes = 30, Cost = 22, Main = Need.Hunger, Gain = 60, Also = new[] { (Need.Fun, 12f) }, Pose = Pose.Sit, Line = "It was swimming this morning." };
+                    break;
+                case "smorrebrod":
+                    yield return new Act { Name = "Smørrebrød with roast beef and crispy onions · $14", Minutes = 20, Cost = 14, Main = Need.Hunger, Gain = 45, Also = new[] { (Need.Fun, 10f) }, Pose = Pose.Sit, Line = "Knife and fork. It's the law here." };
+                    yield return new Act { Name = "Three kinds of herring · $12", Minutes = 20, Cost = 12, Main = Need.Hunger, Gain = 38, Pose = Pose.Sit, Line = "Skål!" };
                     break;
                 case "glass":
                     yield return new Act { Name = "Soft-serve with sprinkles · $4", Minutes = 5, Cost = 4, Main = Need.Fun, Gain = 15, Also = new[] { (Need.Hunger, 8f) }, Anim = "idle", Line = "Even when it's cold out." };
@@ -316,13 +331,13 @@ namespace PocketPet
                 var go = Hud.Pill(card.transform, "Go there", new Color(1, 1, 1, 0.12f), Color.white, 19, () =>
                 {
                     Hud.CloseModal();
-                    string need = k == 5 ? "norrland" : "sweden";
+                    string need = Norrhamn.HomeLand(k), town = CityOf(need);
                     if (Abroad.Here == null || Abroad.Here.Id != need)
                     {
-                        Toast(k == 5 ? "It's in Kiruna. Take the night train north from Stockholm Centralen." : "It's in Sverige. Fly to Stockholm from Maple International (Travel app).", false);
+                        Toast(need == "sweden" ? "It's in Stockholm. Fly there from Maple International (Travel app)." : "It's in " + town + ". Take the train from Stockholm Centralen (Travel app).", false);
                         return;
                     }
-                    var doors = k == 5 ? Norrland.Doors : Norrhamn.Doors;
+                    var doors = DoorsOf(need);
                     if (doors.TryGetValue("home" + k, out var dd) && dd.Ok) SetWaypoint(dd.Stand, Norrhamn.HomeNames[k]);
                 });
                 Ui.Place((RectTransform)go.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(206, 12), new Vector2(186, 50));

@@ -39,7 +39,7 @@ namespace PocketPet
                 for (int i = 0; i < BeachHomeNames.Length; i++) homes.Add(new HomePlace { Key = "beach" + i, Name = BeachHomeNames[i], Kind = "beach", K = i });
                 for (int i = 0; i < CabinNames.Length; i++) homes.Add(new HomePlace { Key = "cabin" + i, Name = CabinNames[i], Kind = "cabin", K = i });
                 for (int i = 0; i < Aurelia.HomeNames.Length; i++) homes.Add(new HomePlace { Key = "italy" + i, Name = Aurelia.HomeNames[i], Kind = "italy", K = i, Land = Aurelia.HomeLand(i) });
-                for (int i = 0; i < Norrhamn.HomeNames.Length; i++) homes.Add(new HomePlace { Key = "sweden" + i, Name = Norrhamn.HomeNames[i], Kind = "sweden", K = i, Land = i == 5 ? "norrland" : "sweden" });
+                for (int i = 0; i < Norrhamn.HomeNames.Length; i++) homes.Add(new HomePlace { Key = "sweden" + i, Name = Norrhamn.HomeNames[i], Kind = "sweden", K = i, Land = Norrhamn.HomeLand(i) });
                 return homes;
             }
         }

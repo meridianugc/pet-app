@@ -27,6 +27,11 @@ namespace PocketPet
             City("Florence", "Firenze Santa Maria Novella", "FIRENZE S.M.N.", "florence", "Italy", 11.25f, 43.78f);
             City("Milan", "Milano Centrale", "MILANO CENTRALE", "milan", "Italy", 9.20f, 45.48f);
             City("Naples", "Napoli Centrale", "NAPOLI CENTRALE", "naples", "Italy", 14.27f, 40.85f);
+            City("Stockholm", "Stockholm Centralen", "STOCKHOLM C", "sweden", "Sweden", 18.06f, 59.33f);
+            City("Gothenburg", "Göteborg Central", "GÖTEBORG C", "gothenburg", "Sweden", 11.97f, 57.71f);
+            City("Malmö", "Malmö Central", "MALMÖ C", "malmo", "Sweden", 13.00f, 55.61f);
+            City("Copenhagen", "København H", "KØBENHAVN H", "copenhagen", "Denmark", 12.57f, 55.67f);
+            City("Kiruna", "Kiruna station", "KIRUNA", "norrland", "Sweden", 20.23f, 67.86f);
             // The looks are named from A to B.
             Run("Rome", "Venice", 192, 54, "hills", "plain");
             Run("Rome", "Florence", 76, 39, "hills");
@@ -38,6 +43,13 @@ namespace PocketPet
             Run("Milan", "Venice", 138, 39, "plain");
             Run("Milan", "Naples", 270, 79, "plain", "hills", "coast");
             Run("Venice", "Naples", 315, 82, "plain", "hills", "coast");
+            Run("Stockholm", "Gothenburg", 181, 52, "woods", "plain");
+            Run("Stockholm", "Malmö", 268, 64, "woods", "plain");
+            Run("Stockholm", "Copenhagen", 315, 78, "woods", "plain", "sound");
+            Run("Gothenburg", "Malmö", 150, 34, "coast", "plain");
+            Run("Gothenburg", "Copenhagen", 210, 42, "coast", "sound");
+            Run("Malmö", "Copenhagen", 38, 14, "sound");
+            Run("Stockholm", "Kiruna", 910, 118, "woods", "fells");      // the night train
         }
 
         public static Place Of(string city) => Places.Find(p => p.City == city);
@@ -56,7 +68,7 @@ namespace PocketPet
         public static List<string> From(string city) { var l = new List<string>(); foreach (var h in hops) if (h.A == city) l.Add(h.B); else if (h.B == city) l.Add(h.A); return l; }
 
         /// A city you only get to by rail: its airport is the one of this land.
-        public static string Hub(string land) => land == "norrland" ? "sweden" : land == "florence" || land == "milan" || land == "naples" ? "italy" : land;
+        public static string Hub(string land) => land == "norrland" ? "sweden" : land == "florence" || land == "milan" || land == "naples" ? "italy" : land == "gothenburg" || land == "malmo" || land == "copenhagen" ? "sweden" : land;
         public static bool RailOnly(string land) => Hub(land) != land;
     }
 }
