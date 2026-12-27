@@ -58,10 +58,10 @@ namespace PocketPet
         {
             bool free = FistFree && !Hud.Busy && !gunOut && !fistsOn && brawls.Count == 0, fiddling = lockUi != null || safeUi != null || boxUi != null, inside = InHouse;
             Show(pickLockImg, free && !inside && doorLocal != null && !fiddling && armful == null); Show(kickImg, pickLockImg.gameObject.activeSelf); Show(putDownImg, armful != null && !InCar && Hud.Walking && !Hud.Busy);
-            if (pickLockImg.gameObject.activeSelf) { BigSpot(pickLockImg); if (GunButton) AtCorner(kickImg, 440, 308, 50); else AtCorner(kickImg, 330, 250, 50); }
+            if (pickLockImg.gameObject.activeSelf) { BigSpot(pickLockImg); if (GunButton) AtCorner(kickImg, 484, 330, 50); else AtCorner(kickImg, 330, 250, 50); }
             bool take = free && inside && nearKind != null && !fiddling && armful == null; Show(takeImg, take);
             if (take) { BigSpot(takeImg); SetIcon(takeImg, ref takePic, nearKind == "haul" ? nearHaul.Kind.Icon : nearKind == "drawer" ? "drawer" : nearKind == "safe" ? "dial" : "cutters", nearKind == "haul" ? "Take" : nearKind == "drawer" ? "Search" : nearKind == "safe" ? "Safe" : "Alarm"); takeRing.fillAmount = Mathf.Clamp01(bagLoad / BagHolds); }
-            Show(treatImg, free && inside && house.Hound != null && house.Hound.Now != Hound.Mood.Friend && Flat(house.Hound.transform.position - You.transform.position).sqrMagnitude < 25 && !fiddling && Save.money >= 4); if (treatImg.gameObject.activeSelf) { if (GunButton) AtCorner(treatImg, 440, 308, 48); else AtCorner(treatImg, 330, 250, 48); }
+            Show(treatImg, free && inside && house.Hound != null && house.Hound.Now != Hound.Mood.Friend && Flat(house.Hound.transform.position - You.transform.position).sqrMagnitude < 25 && !fiddling && Save.money >= 4); if (treatImg.gameObject.activeSelf) { if (GunButton) AtCorner(treatImg, 484, 330, 48); else AtCorner(treatImg, 330, 250, 48); }
             bool asleep = inside && (house.Owner == HouseJob.In.Asleep || house.Owner == HouseJob.In.Awake); Show(wakeImg, asleep); if (asleep) { wakeRing.fillAmount = house.Wake; string w = house.Owner == HouseJob.In.Asleep ? "moon" : "tv"; if (wakePic != w) { wakePic = w; wakeImg.transform.Find("Icon").GetComponent<Image>().sprite = Icons.Get(w); } }
             bool ticking = inside && house.AlarmAt > 0 && !house.AlarmOff; Show(bellImg, ticking); if (ticking) { bellRing.fillAmount = house.Ringing ? 1 : Mathf.Clamp01((house.AlarmAt - Time.time) / 26); bellRing.color = house.Ringing && Time.time % 0.4f < 0.2f ? Color.white : Shapes.Hex(house.Ringing ? "#FF5A4E" : "#FFC23D"); }
 
@@ -150,7 +150,7 @@ namespace PocketPet
         void PutOwner(HouseJob j, HouseJob.In how)
         {
             var r = houseRoom; var l = j.Who; var a = Avatar.Spawn(r.transform, l.Model, l.Skin, l.Hair, l.Top, l.Bottom, l.Name); j.Body = a; j.Owner = how; j.Since = Time.time;
-            if (how == HouseJob.In.Asleep) { a.transform.SetPositionAndRotation(r.LieAt, Quaternion.Euler(0, 180, 0)); a.Play("idle", false, true); a.Body.localRotation = Quaternion.Euler(-90, 0, 0); j.Blanket = Shapes.RoundedBox(a.transform, new Vector3(0, 0.03f, -0.6f), new Vector3(1.25f, 0.34f, 1.45f), Shapes.Mat(Shapes.Hex("#7F9BBF"), 0.08f), "Blanket", false, 0.17f); }
+            if (how == HouseJob.In.Asleep) { a.transform.SetPositionAndRotation(r.LieAt, Quaternion.Euler(0, 180, 0)); a.Play("idle", false, true); a.Body.localRotation = Quaternion.Euler(-90, 0, 0); j.Blanket = Shapes.RoundedBox(a.transform, new Vector3(0, 0.02f, -0.55f), new Vector3(1.25f, 0.4f, 1.3f), Shapes.Mat(Shapes.Hex("#7F9BBF"), 0.08f), "Blanket", false, 0.17f); }
             else if (how == HouseJob.In.Awake) { a.transform.SetPositionAndRotation(r.SitAt + Vector3.up * Sim.SitLift, Quaternion.Euler(0, r.SitYaw, 0)); a.Freeze("sitdown"); }
         }
 

@@ -33,7 +33,7 @@ namespace PocketPet
         bool GunButton => combatUi != null && combatUi.gameObject.activeSelf;
         bool BigOut => Out(takeImg) || Out(pickLockImg) || Out(pocketImg) || Out(prisonImg);
         static bool Out(Image i) => i != null && i.gameObject.activeInHierarchy;
-        void BigSpot(Image big) { if (GunButton) AtCorner(big, 300, 270, 64); else AtCorner(big, 180, 300, 64); }
+        void BigSpot(Image big) { if (GunButton) AtCorner(big, 352, 304, 64); else AtCorner(big, 180, 300, 64); }
 
         float fistLooked; bool fistOffer;
 
@@ -43,7 +43,7 @@ namespace PocketPet
             if (fistUi.gameObject.activeSelf != (fistsOn && free)) fistUi.gameObject.SetActive(fistsOn && free);
             // Offered when there's somebody (or a bag) right there and nothing in your hands.
             if (Time.time > fistLooked + 0.25f || Time.time < fistLooked) { fistLooked = Time.time; fistOffer = free && !fistsOn && (InReach(2.1f, 42, out fistFor_) != null || fistFor_ != null && !townies.Exists(t => t.Is(fistFor_)) || NearBag(2.2f) != null || Mine.Held != null); }
-            Show(fistImg, free && !fistsOn && fistOffer); if (fistImg.gameObject.activeSelf) { if (BigOut && GunButton) AtCorner(fistImg, 424, 396, 46); else if (BigOut || GunButton) AtCorner(fistImg, 312, 330, 46); else AtCorner(fistImg, 212, 300, 46); }
+            Show(fistImg, free && !fistsOn && fistOffer); if (fistImg.gameObject.activeSelf) { if (BigOut && GunButton) AtCorner(fistImg, 480, 410, 46); else if (BigOut || GunButton) AtCorner(fistImg, 312, 330, 46); else AtCorner(fistImg, 212, 300, 46); }
             Show(pickImg, free && scrapNear != null && Mine.Held == null); if (pickImg.gameObject.activeSelf) { SetIcon(pickImg, ref pickPic, scrapNear.Kind.Icon, "Pick up"); if (!fistsOn) AtCorner(pickImg, 404, 300, 46); else AtCorner(pickImg, 404, 430, 46); }
 
             // How the one you're facing is holding up.
