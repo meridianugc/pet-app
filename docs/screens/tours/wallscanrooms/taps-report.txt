@@ -1,41 +1,37 @@
-FAIL  the great hall: 6500 squares to walk on, 1006 edges, 3 blocked with nothing there (5238, 2796) (5246, 2796) (5230, 2796)
-    all of the great hall: 5238,2796/0.0 5246,2796/0.0 5230,2796/0.0
+PASS  the great hall: 6503 squares to walk on, 1000 edges, 0 blocked with nothing there
 PASS  the hotel: 209 squares to walk on, 120 edges, 0 blocked with nothing there
 PASS  16 taps at the walls round the round table all stay in the room  (0 went through)
-FAIL  level 4: 1226 squares to walk on, 806 edges, 3 blocked with nothing there (8851, 2772) (8855, 2772) (8856, 2772)
-    all of level 4: 8851,2772/0.0 8855,2772/0.0 8856,2772/0.0
+PASS  level 4: 1229 squares to walk on, 810 edges, 0 blocked with nothing there
 PASS  got to level 1
 PASS  level 1: 2502 squares to walk on, 792 edges, 0 blocked with nothing there
 PASS  got to level 2
-FAIL  level 2: 3733 squares to walk on, 898 edges, 1 blocked with nothing there (8406, 2771)
-    all of level 2: 8406,2771/0.0
+PASS  level 2: 3734 squares to walk on, 898 edges, 0 blocked with nothing there
 PASS  got to level 3
-FAIL  level 3: 2145 squares to walk on, 1058 edges, 2 blocked with nothing there (8642, 2763) (8640, 2729)
-    all of level 3: 8642,2763/0.0 8640,2729/none
+PASS  level 3: 2146 squares to walk on, 1016 edges, 0 blocked with nothing there
 PASS  got to level 5
-FAIL  level 5: 1406 squares to walk on, 520 edges, 1 blocked with nothing there (9001, 2764)
-    all of level 5: 9001,2764/0.0
+FAIL  level 5: 1407 squares to walk on, 520 edges, 1 blocked with nothing there (9000, 2764)
+    all of level 5: 9000,2764/0.0
 PASS  got to level 6
 PASS  level 6: 640 squares to walk on, 184 edges, 0 blocked with nothing there
 PASS  got to level 7
 PASS  level 7: 4363 squares to walk on, 812 edges, 0 blocked with nothing there
 PASS  got to level 8
-FAIL  level 8: 2137 squares to walk on, 1018 edges, 132 blocked with nothing there (9618, 2794) (9609, 2794) (9609, 2792) (9609, 2791) (9609, 2786) (9619, 2783) (9617, 2778) (9621, 2780) (9615, 2772) (9612, 2765) (9613, 2764) (9614, 2763) (9610, 2766) (9611, 2765)
-    all of level 8: 9618,2794/0.1 9609,2794/0.0 9609,2792/0.0 9609,2791/0.0 9609,2786/0.0 9619,2783/0.1 9617,2778/0.0 9621,2780/0.0 9615,2772/0.1 9612,2765/-0.1 9613,2764/-0.1 9614,2763/-0.1 9610,2766/0.0 9611,2765/-0.1 9615,2762/0.0 9609,2765/-0.1 9632,2776/-0.1 9631,2777/-0.1 9608,2764/-0.1 9615,2761/-0.1 9631,2778/-0.1 9617,2759/-0.1 9614,2760/-0.1 9616,2758/-0.1 9633,2776/-0.1 9632,2779/-0.1 9608,2763/-0.1 9618,2759/-0.1 9615,2758/-0.1 9634,2776/-0.1 9632,2780/-0.1 9608,2762/-0.1 9613,2759/-0.1 9619,2758/-0.1 9614,2757/-0.1 9633,2781/-0.1 9609,2761/-0.1 9620,2758/-0.1 9634,2777/-0.1 9635,2778/-0.1 9632,2783/0.0 9612,2759/-0.1 9613,2756/-0.1 9634,2782/-0.1 9610,2760/-0.1 9621,2757/-0.1 9611,2759/-0.1 9636,2779/-0.1 9612,2755/-0.1 9622,2756/-0.1 9635,2782/-0.1 9636,2780/-0.1 9623,2755/0.1 9612,2754/-0.1 9636,2781/-0.1 9636,2767/0.0 9612,2753/-0.1 9612,2752/-0.1 9623,2754/-0.1 9623,2753/-0.1 9613,2751/-0.1 9628,2755/0.0 9613,2750/-0.1 9628,2754/0.1 9622,2752/-0.1 9622,2751/-0.1 9614,2749/-0.1 9622,2750/0.0 9621,2749/-0.1 9616,2748/-0.1 9615,2749/-0.1 9653,2776/-0.1 9654,2776/-0.1 9653,2777/-0.1 9652,2778/-0.1 9651,2779/-0.1 9655,2776/-0.1 9651,2780/-0.1 9640,2793/0.1 9620,2749/-0.1 9617,2748/-0.1 9651,2781/-0.1 9618,2748/-0.1 9619,2749/-0.1 9656,2777/0.0 9651,2782/-0.1 9621,2744/0.0 9652,2782/-0.1 9659,2776/0.1 9653,2782/-0.1 9656,2778/0.0 9654,2782/0.0 9655,2779/-0.1 9655,2780/-0.1 9654,2781/-0.1 9652,2789/0.1 9660,2769/0.0 9663,2775/0.0 9662,2770/0.0 9647,2755/0.0 9648,2755/0.0 9650,2756/0.0 9647,2753/0.1 9666,2780/0.0 9648,2746/0.0 9677,2777/-0.1 9648,2744/0.0 9679,2776/-0.1 9678,2777/-0.1 9677,2778/-0.1 9676,2779/-0.1 9670,2765/0.0 9639,2740/0.0 9640,2739/0.0 9676,2780/-0.1 9640,2738/0.0 9680,2777/-0.1 9677,2781/-0.1 9653,2742/0.0 9644,2735/0.1 9680,2778/-0.1 9682,2774/0.1 9654,2742/0.0 9644,2734/0.1 9671,2790/0.0 9672,2790/0.1 9674,2789/0.1 9658,2749/0.0 9663,2749/0.1 9677,2754/0.0 9674,2746/0.0 9677,2743/0.0
+FAIL  level 8: 2137 squares to walk on, 1018 edges, 44 blocked with nothing there (9618, 2794) (9609, 2794) (9609, 2792) (9609, 2791) (9609, 2786) (9619, 2783) (9617, 2778) (9621, 2780) (9615, 2772) (9632, 2783) (9636, 2767) (9628, 2755) (9628, 2754) (9640, 2793)
+    all of level 8: 9618,2794/0.1 9609,2794/0.0 9609,2792/0.0 9609,2791/0.0 9609,2786/0.0 9619,2783/0.1 9617,2778/0.0 9621,2780/0.0 9615,2772/0.1 9632,2783/0.0 9636,2767/0.0 9628,2755/0.0 9628,2754/0.1 9640,2793/0.1 9621,2744/0.0 9659,2776/0.1 9652,2789/0.1 9660,2769/0.0 9663,2775/0.0 9662,2770/0.0 9647,2755/0.0 9648,2755/0.0 9650,2756/0.0 9647,2753/0.1 9666,2780/0.0 9648,2746/0.0 9648,2744/0.0 9670,2765/0.0 9639,2740/0.0 9640,2739/0.0 9640,2738/0.0 9653,2742/0.0 9644,2735/0.1 9682,2774/0.1 9654,2742/0.0 9644,2734/0.1 9671,2790/0.0 9672,2790/0.1 9674,2789/0.1 9658,2749/0.0 9663,2749/0.1 9677,2754/0.0 9674,2746/0.0 9677,2743/0.0
 PASS  job chef: 189 squares to walk on, 114 edges, 0 blocked with nothing there
 PASS  job mechanic: 173 squares to walk on, 118 edges, 0 blocked with nothing there
 PASS  job medical: 192 squares to walk on, 122 edges, 0 blocked with nothing there
 PASS  job police: 180 squares to walk on, 118 edges, 0 blocked with nothing there
 PASS  job pharmacy: 185 squares to walk on, 112 edges, 0 blocked with nothing there
-FAIL  job army: 1659 squares to walk on, 670 edges, 10 blocked with nothing there (4003, 2913) (4001, 2919) (4026, 2903) (4026, 2909) (4025, 2903) (4026, 2911) (4025, 2909) (4025, 2911) (4025, 2930) (4024, 2931)
-    all of job army: 4003,2913/0.0 4001,2919/0.0 4026,2903/0.1 4026,2909/0.1 4025,2903/0.0 4026,2911/0.1 4025,2909/0.0 4025,2911/0.0 4025,2930/0.0 4024,2931/0.0
+FAIL  job army: 1663 squares to walk on, 674 edges, 6 blocked with nothing there (4026, 2903) (4026, 2909) (4025, 2903) (4026, 2911) (4025, 2909) (4025, 2911)
+    all of job army: 4026,2903/0.1 4026,2909/0.1 4025,2903/0.0 4026,2911/0.1 4025,2909/0.0 4025,2911/0.0
 PASS  gun shop: 138 squares to walk on, 104 edges, 0 blocked with nothing there
-FAIL  club: 410 squares to walk on, 168 edges, 1 blocked with nothing there (701, 2743)
-    all of club: 701,2743/0.0
-FAIL  bowling: 398 squares to walk on, 188 edges, 14 blocked with nothing there (861, 2739) (865, 2739) (861, 2746) (865, 2746) (866, 2747) (869, 2747) (866, 2749) (872, 2747) (873, 2747) (876, 2747) (879, 2747) (884, 2745) (879, 2748) (879, 2749)
-    all of bowling: 861,2739/0.0 865,2739/0.0 861,2746/0.0 865,2746/0.0 866,2747/0.0 869,2747/0.0 866,2749/0.0 872,2747/0.0 873,2747/0.0 876,2747/0.0 879,2747/0.0 884,2745/0.0 879,2748/0.0 879,2749/0.0
-FAIL  lounge: 268 squares to walk on, 168 edges, 2 blocked with nothing there (521, 2706) (521, 2710)
-    all of lounge: 521,2706/0.0 521,2710/0.0
+FAIL  club: 411 squares to walk on, 170 edges, 1 blocked with nothing there (701, 2742)
+    all of club: 701,2742/0.0
+FAIL  bowling: 405 squares to walk on, 198 edges, 9 blocked with nothing there (864, 2739) (866, 2747) (869, 2747) (866, 2749) (872, 2747) (873, 2747) (876, 2747) (879, 2747) (878, 2749)
+    all of bowling: 864,2739/0.0 866,2747/0.0 869,2747/0.0 866,2749/0.0 872,2747/0.0 873,2747/0.0 876,2747/0.0 879,2747/0.0 878,2749/0.0
+FAIL  lounge: 270 squares to walk on, 172 edges, 2 blocked with nothing there (521, 2707) (521, 2709)
+    all of lounge: 521,2707/0.0 521,2709/0.0
 PASS  cottage: 166 squares to walk on, 130 edges, 0 blocked with nothing there
 PASS  vault: 194 squares to walk on, 82 edges, 0 blocked with nothing there
 PASS  hideout: 226 squares to walk on, 106 edges, 0 blocked with nothing there
@@ -110,8 +106,8 @@ PASS  business ridgeline: 188 squares to walk on, 132 edges, 0 blocked with noth
 PASS  business glamp: 188 squares to walk on, 132 edges, 0 blocked with nothing there
 PASS  business nestnook: 192 squares to walk on, 114 edges, 0 blocked with nothing there
 PASS  business threadhem: 186 squares to walk on, 126 edges, 0 blocked with nothing there
-FAIL  business casino: 473 squares to walk on, 186 edges, 2 blocked with nothing there (4846, 2737) (4852, 2737)
-    all of business casino: 4846,2737/0.0 4852,2737/0.0
+FAIL  business casino: 475 squares to walk on, 190 edges, 2 blocked with nothing there (4847, 2737) (4851, 2737)
+    all of business casino: 4847,2737/0.0 4851,2737/0.0
 PASS  business eastgate: 158 squares to walk on, 96 edges, 0 blocked with nothing there
 PASS  business autobody: 140 squares to walk on, 112 edges, 0 blocked with nothing there
 PASS  business starlite: 186 squares to walk on, 124 edges, 0 blocked with nothing there
@@ -126,29 +122,28 @@ PASS  shop drycleaners: 170 squares to walk on, 138 edges, 0 blocked with nothin
 PASS  shop diner: 171 squares to walk on, 116 edges, 0 blocked with nothing there
 PASS  shop barber: 192 squares to walk on, 114 edges, 0 blocked with nothing there
 PASS  shop tattoo: 198 squares to walk on, 112 edges, 0 blocked with nothing there
-PASS  tower 0 floor 1: 410 squares to walk on, 334 edges, 0 blocked with nothing there
-PASS  tower 0 floor 2: 434 squares to walk on, 224 edges, 0 blocked with nothing there
-PASS  tower 0 floor 5: 438 squares to walk on, 272 edges, 0 blocked with nothing there
-FAIL  tower 0 floor 9: 483 squares to walk on, 174 edges, 2 blocked with nothing there (2408, 2742) (2409, 2741)
-    all of tower 0 floor 9: 2408,2742/0.0 2409,2741/0.0
-PASS  tower 0 floor 14: 403 squares to walk on, 320 edges, 0 blocked with nothing there
-PASS  tower 0 floor 20: 438 squares to walk on, 272 edges, 0 blocked with nothing there
-FAIL  tower 0 floor 25: 434 squares to walk on, 182 edges, 13 blocked with nothing there (2410, 2741) (2409, 2741) (2410, 2740) (2408, 2741) (2407, 2741) (2410, 2737) (2410, 2736) (2407, 2740) (2410, 2735) (2407, 2739) (2409, 2735) (2408, 2735) (2407, 2735)
-    all of tower 0 floor 25: 2410,2741/0.1 2409,2741/0.1 2410,2740/0.1 2408,2741/0.1 2407,2741/0.1 2410,2737/0.1 2410,2736/0.1 2407,2740/0.1 2410,2735/0.1 2407,2739/0.1 2409,2735/0.1 2408,2735/0.1 2407,2735/0.1
-PASS  tower 1 floor 1: 413 squares to walk on, 304 edges, 0 blocked with nothing there
-FAIL  tower 1 floor 2: 306 squares to walk on, 314 edges, 1 blocked with nothing there (2416, 2732)
-    all of tower 1 floor 2: 2416,2732/0.0
-PASS  tower 1 floor 5: 388 squares to walk on, 364 edges, 0 blocked with nothing there
-PASS  tower 1 floor 9: 406 squares to walk on, 334 edges, 0 blocked with nothing there
-PASS  tower 1 floor 14: 398 squares to walk on, 352 edges, 0 blocked with nothing there
-PASS  tower 1 floor 20: 395 squares to walk on, 356 edges, 0 blocked with nothing there
-PASS  tower 1 floor 25: 360 squares to walk on, 256 edges, 0 blocked with nothing there
-PASS  tower 2 floor 1: 410 squares to walk on, 324 edges, 0 blocked with nothing there
-PASS  tower 2 floor 2: 389 squares to walk on, 320 edges, 0 blocked with nothing there
-PASS  tower 2 floor 5: 412 squares to walk on, 298 edges, 0 blocked with nothing there
-PASS  tower 2 floor 9: 389 squares to walk on, 320 edges, 0 blocked with nothing there
-PASS  tower 2 floor 14: 384 squares to walk on, 320 edges, 0 blocked with nothing there
-PASS  tower 2 floor 20: 356 squares to walk on, 362 edges, 0 blocked with nothing there
-PASS  tower 2 floor 25: 430 squares to walk on, 184 edges, 0 blocked with nothing there
+PASS  tower 0 floor 1: 412 squares to walk on, 328 edges, 0 blocked with nothing there
+PASS  tower 0 floor 2: 440 squares to walk on, 218 edges, 0 blocked with nothing there
+PASS  tower 0 floor 5: 440 squares to walk on, 268 edges, 0 blocked with nothing there
+PASS  tower 0 floor 9: 486 squares to walk on, 164 edges, 0 blocked with nothing there
+PASS  tower 0 floor 14: 405 squares to walk on, 320 edges, 0 blocked with nothing there
+PASS  tower 0 floor 20: 440 squares to walk on, 268 edges, 0 blocked with nothing there
+FAIL  tower 0 floor 25: 447 squares to walk on, 178 edges, 5 blocked with nothing there (2409, 2740) (2408, 2740) (2409, 2736) (2408, 2736) (2407, 2736)
+    all of tower 0 floor 25: 2409,2740/0.1 2408,2740/0.1 2409,2736/0.1 2408,2736/0.1 2407,2736/0.1
+PASS  tower 1 floor 1: 415 squares to walk on, 298 edges, 0 blocked with nothing there
+PASS  tower 1 floor 2: 312 squares to walk on, 302 edges, 0 blocked with nothing there
+PASS  tower 1 floor 5: 393 squares to walk on, 360 edges, 0 blocked with nothing there
+PASS  tower 1 floor 9: 411 squares to walk on, 330 edges, 0 blocked with nothing there
+PASS  tower 1 floor 14: 403 squares to walk on, 348 edges, 0 blocked with nothing there
+PASS  tower 1 floor 20: 400 squares to walk on, 352 edges, 0 blocked with nothing there
+FAIL  tower 1 floor 25: 369 squares to walk on, 268 edges, 15 blocked with nothing there (2411, 2741) (2409, 2740) (2411, 2740) (2410, 2739) (2408, 2740) (2406, 2741) (2406, 2740) (2408, 2739) (2406, 2739) (2407, 2738) (2411, 2736) (2409, 2736) (2411, 2737) (2409, 2737)
+    all of tower 1 floor 25: 2411,2741/-1.1 2409,2740/-1.1 2411,2740/-1.1 2410,2739/-1.1 2408,2740/-1.1 2406,2741/-1.1 2406,2740/-1.1 2408,2739/-1.1 2406,2739/-1.1 2407,2738/-1.1 2411,2736/-1.1 2409,2736/-1.1 2411,2737/-1.1 2409,2737/-1.1 2410,2738/-1.1
+PASS  tower 2 floor 1: 412 squares to walk on, 318 edges, 0 blocked with nothing there
+PASS  tower 2 floor 2: 390 squares to walk on, 318 edges, 0 blocked with nothing there
+PASS  tower 2 floor 5: 413 squares to walk on, 298 edges, 0 blocked with nothing there
+PASS  tower 2 floor 9: 390 squares to walk on, 318 edges, 0 blocked with nothing there
+PASS  tower 2 floor 14: 386 squares to walk on, 316 edges, 0 blocked with nothing there
+PASS  tower 2 floor 20: 360 squares to walk on, 358 edges, 0 blocked with nothing there
+PASS  tower 2 floor 25: 433 squares to walk on, 184 edges, 0 blocked with nothing there
 130 rooms
-187 FAILED
+85 FAILED
