@@ -8,7 +8,7 @@ namespace PocketPet.EditorTools
     /// stays around 50 MB on the phone.
     public class SurfImport : AssetPostprocessor
     {
-        public override uint GetVersion() => 3;
+        public override uint GetVersion() => 4;
 
         void OnPreprocessTexture()
         {
@@ -20,6 +20,15 @@ namespace PocketPet.EditorTools
                 on.overridden = true; on.maxTextureSize = 512; on.format = TextureImporterFormat.ASTC_8x8;
                 photo.SetPlatformTextureSettings(on);
                 return;
+            }
+            if (p.Contains("/Resources/PocketPet/War/"))
+            {
+                // War zones (Tools/blender/karsa): surfaces laid as in a mirror, and map.png, the light on every wall.
+                var war = (TextureImporter)assetImporter; bool light = p.EndsWith("/map.png"), bumps = p.EndsWith("_n.png"); var w = war.GetPlatformTextureSettings("iPhone");
+                war.textureType = bumps ? TextureImporterType.NormalMap : TextureImporterType.Default; war.sRGBTexture = !bumps; war.isReadable = false; war.maxTextureSize = 2048;
+                war.wrapMode = light ? TextureWrapMode.Clamp : TextureWrapMode.Mirror; war.filterMode = light ? FilterMode.Bilinear : FilterMode.Trilinear; war.anisoLevel = light ? 1 : 6; war.mipmapEnabled = !light;
+                war.alphaSource = light ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None; war.alphaIsTransparency = false;
+                w.overridden = true; w.maxTextureSize = bumps ? 1024 : 2048; w.format = TextureImporterFormat.ASTC_6x6; war.SetPlatformTextureSettings(w); return;
             }
             if (!p.Contains("/Resources/PocketPet/Surf/")) return;
             var t = (TextureImporter)assetImporter;

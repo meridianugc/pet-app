@@ -356,7 +356,8 @@ namespace PocketPet
             bool room = Inside || Home.IsInside(Rig.Focus);
             Sky.CityGlow = Mathf.MoveTowards(Sky.CityGlow, dimTown ? 0 : Rig.Focus.x < Mtn.East || Rig.Focus.z < -5000 ? 0.15f : 1, Time.unscaledDeltaTime * 0.3f);
             Sky.Tick(hour, Save.day, Lighting.Sun, room);
-            WeatherTick(hour, room);
+            WeatherTick(hour, room || WarLight.On);
+            WarLight.Tick(Lighting.Sun);
             int tier = Perf != null && !Shooting ? Perf.Tier : OnlyShots == "viewsolder" ? 1 : 0;   // that tour shows what a 6 GB iPhone draws
             if (sharpPin > 0) Lighting.DrawAt(sharpPin); else if (Shooting) Lighting.DrawAt(1); else Lighting.Sharp(tier);
             // A slower look only means fewer dots to draw. Grass, small things and shadows stay as they are, except on a 6 GB phone.
@@ -382,7 +383,7 @@ namespace PocketPet
                 g.enabled = house > 0.3f;
             }
             TownLights(lamps);
-            if (Lighting.Grade != null) Lighting.Grade.postExposure.value = Mathf.Lerp(0.95f, 0.35f, day);
+            if (Lighting.Grade != null) Lighting.Grade.postExposure.value = WarLight.On ? 0.35f : Mathf.Lerp(0.95f, 0.35f, day);
         }
 
         // ---------- Input ----------
@@ -1011,6 +1012,7 @@ namespace PocketPet
             if (OnlyShots == "navy") { yield return NavyShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "heli") { yield return HeliShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "armor") { yield return ArmorShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "karsa" || OnlyShots == "eyeskarsa") { yield return KarsaShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "deploy") { yield return DeployShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "army") { yield return ArmyShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "sniper") { yield return SniperShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

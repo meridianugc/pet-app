@@ -221,6 +221,15 @@ namespace PocketPet
             TickMirror(hour);
         }
 
+        /// A war zone keeps its own hour (WarLight): a low sun in a sky full of dust.
+        public static void War(Vector3 toSun, Color haze, Color sun)
+        {
+            if (mat == null) return;
+            mat.SetColor(Zenith, C("#8FA0AE")); mat.SetColor(Horizon, haze * 1.12f); mat.SetColor(Ground, haze * 0.8f); mat.SetColor(SunColor, sun);
+            var glow = C("#FFB070"); glow.a = 0.6f; mat.SetColor(Glow, glow); mat.SetColor(Lit, C("#EADFCB")); mat.SetColor(Shade, C("#B5A48C"));
+            mat.SetFloat(Cover, 0.5f); mat.SetFloat(Night, 0); mat.SetVector(SunDir, toSun);
+        }
+
         /// The fill colors above are written as light amounts; RenderSettings wants screen colors.
         static Color Lin(Color c) => c.gamma;
     }

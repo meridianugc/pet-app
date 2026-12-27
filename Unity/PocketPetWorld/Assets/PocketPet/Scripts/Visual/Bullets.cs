@@ -237,6 +237,7 @@ namespace PocketPet
             var b = I; var dir = to - from; float len = dir.magnitude; if (len < 0.05f) return; dir /= len;
             if (!quiet)
             {
+                WarLight.Flash(from + dir * 0.4f, 6, 5 * size, 0.05f);
                 var f = b.flashes[b.nextFlash];
                 f.go.transform.SetPositionAndRotation(from, Quaternion.LookRotation(dir) * Quaternion.Euler(0, 0, Random.Range(0f, 360f)));
                 f.go.transform.localScale = Vector3.one * size * Random.Range(0.8f, 1.2f); f.go.SetActive(true);

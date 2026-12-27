@@ -182,8 +182,9 @@ namespace PocketPet
             dropNow = Gun ? Drop : 0; sideNow = Gun ? Side : 1;      // kept up for a switch to third person
             kick *= Mathf.Exp(-dt * 8);
             float k = snap ? 1 : 1 - Mathf.Exp(-dt * 38);            // your eyes answer your finger at once
-            yawSmooth = Mathf.LerpAngle(yawSmooth, Yaw, k);
-            pitchSmooth = Mathf.Lerp(pitchSmooth, ShoulderPitch, k);
+            RoundTick(dt);
+            yawSmooth = Mathf.LerpAngle(yawSmooth, Yaw + roundYaw, k);
+            pitchSmooth = Mathf.Lerp(pitchSmooth, ShoulderPitch + roundPitch, k);
 
             // The head's place over your feet, with the bounce of every step mostly taken out.
             var at = Lifted(me); var off = head.position - at;

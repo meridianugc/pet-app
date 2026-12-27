@@ -1,0 +1,306 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// Contracts with the Harrow Group. The first one is a street in Karsa: you walk up it with three men and a woman from
+    /// Harrow, it's quiet, and then it isn't. The army's machinery (squad, orders, objective, medevac) does the work; what's
+    /// different is the ground, who's on it and how the fight comes: out of the alleys and houses, never the same way twice.
+    public partial class Life
+    {
+        /// Overseas for a company, not for the Army.
+        public bool OnContract { get; private set; }
+        static readonly string[] HarrowNames = { "Dalton", "Vance", "Boone", "Imani" };
+        const int KarsaPay = 2400;
+        Workplace karsa;
+        bool contractBusy;
+        // Where you were when you left, to be put back there.
+        Vector3 leftAt; float leftFace; HouseGrid leftGrid; CameraRig.View leftMode; Rect leftBounds;
+
+        float karsaTalkAt, karsaRumble, karsaQuietUntil, karsaFightAt; int karsaLine, karsaSign, karsaFlank; bool karsaKite;
+        Transform kite; Transform kiteRotor; AudioSource kiteSound; float kiteAt = -1;
+        ParticleSystem karsaDust, karsaSmoke;
+
+        Vector3 K(float x, float z) => deployMap.O + new Vector3(x, 0, z);
+
+        // ---------- There and back ----------
+
+        /// From the phone: Harrow has a job.
+        void OpenHarrow()
+        {
+            Hud.OpenDial("Harrow Group", new List<RadialDial.Item>
+            {
+                new RadialDial.Item { Label = "Fly to Karsa", Icon = "airplane", Tag = "+$" + KarsaPay.ToString("N0"), Sub = "One street, four of ours with you. Clear it to the clock tower", Pick = () => GoToKarsa() },
+                new RadialDial.Item { Label = "Not today", Icon = "door", Pick = () => { } },
+            }, new RadialDial.Options { Icon = "shield", Text = "\"Karsa, in Varos. The Ash Column held this street until last week, and we've been told it's empty. Walk it to the clock tower and make sure.\"" });
+        }
+
+        void GoToKarsa()
+        {
+            if (contractBusy || Deployed) return;
+            if (AtWork || ShopIn != null || InCar || InTower || InFight || Underground || Abroad.Here != null || Save.wanted > 0) { Toast("Finish up here first. The plane leaves from outside.", true); return; }
+            StartCoroutine(FlyToKarsa());
+        }
+
+        IEnumerator FlyToKarsa()
+        {
+            contractBusy = true; Hud.CloseModal();
+            yield return Curtain(1, 0.35f);
+            leftAt = You.transform.position; leftFace = You.transform.eulerAngles.y; leftGrid = You.Grid; leftMode = Rig.Mode; leftBounds = Rig.Bounds;
+            OnContract = true; Deployed = true; You.ResetAll();
+            karsa = deployMap = Workplace.Build(transform, "karsa", new Vector3(4800, 0, 200));
+            WarLight.Begin(); KarsaAir();
+            You.Look.Rebuild(Save.body, Save.skin, Save.hair, Camo, 103, 100, 1, 0); You.Hands?.Restart(); ArmyKit.Hat(You.Look, ArmyKit.Helmet);
+            issuedGun = IssuedGun(); if (!Save.guns.Contains(issuedGun)) { Save.guns.Add(issuedGun); Save.armyIssued = issuedGun; }
+            Save.gun = issuedGun; mag = -1; magGun = -1;
+            You.Grid = deployMap.Grid; You.Place(deployMap.FobSpawn, 0);
+            SpawnSquad(); DeployCamera(0); DressDeployVest();
+            StartMission(System.Array.FindIndex(Missions, m => m.group == "contract"));
+            // The street is on the graphics chip and in the light before you see it.
+            for (int i = 0; i < 4; i++) yield return null;
+            Resources.UnloadUnusedAssets();
+            yield return Curtain(0, 0.9f);
+            contractBusy = false;
+        }
+
+        void LeaveKarsa() { if (!contractBusy) StartCoroutine(FlyFromKarsa()); }
+
+        IEnumerator FlyFromKarsa()
+        {
+            contractBusy = true; Hud.CloseModal();
+            yield return Curtain(1, 0.4f);
+            HomeFromKarsa();
+            yield return null; yield return null;
+            yield return Curtain(0, 0.8f);
+            contractBusy = false;
+        }
+
+        /// All of it goes: the street, the light, the squad, the kit.
+        void HomeFromKarsa()
+        {
+            if (!OnContract) return;
+            EndMission(); ClearSquad(); ClearFoes(); KiteGone();
+            if (karsaDust != null) Destroy(karsaDust.gameObject); if (karsaSmoke != null) Destroy(karsaSmoke.gameObject); karsaDust = karsaSmoke = null;
+            Deployed = false; OnContract = false; gunOut = false; firing = false; reloadUntil = 0;
+            if (deployVest != null) { deployVest.GetComponent<Vests>().Off(); deployVest = null; }
+            ReturnIssuedGun(); WarLight.End(); TakeDown(ref karsa); deployMap = null;
+            ArmyKit.Clear(You.Look); You.Restyle(Save); You.Hands?.Restart(); You.ResetAll();
+            You.Grid = leftGrid; You.Place(leftAt, leftFace);
+            Rig.Mode = leftMode; Rig.Bounds = leftBounds; Rig.FollowTarget = You.transform; Rig.Focus = leftAt; Rig.Yaw = leftFace; Rig.Snap();
+            if (objChip != null) objChip.gameObject.SetActive(false);
+            if (!Shooting) Save.Write();
+        }
+
+        /// Gone down on a contract: Harrow flies you home.
+        void KarsaDown()
+        {
+            Gore.Clean(You.Look); Save.hp = 65; Save.armor = 0; HomeFromKarsa(); Sfx("ui_error_004", 0.6f);
+            Hud.OpenDial("Medevac", new List<RadialDial.Item> { new RadialDial.Item { Label = "Back on my feet", Icon = "hospital", Pick = () => { } } },
+                new RadialDial.Options { Icon = "hospital", MustPick = true, Text = "Vance has you by the vest and she's dragging you backwards, still shooting. Then rotor wash, and nothing.\n\nYou wake up at home. No pay for that one. The street is still there." });
+        }
+
+        // ---------- The street before anything happens ----------
+
+        void KarsaAir()
+        {
+            var mat = Resources.Load<Material>("PocketPet/Particle");
+            ParticleSystem Make(string name, int most, float rate, float life, float size0, float size1, Color c, Vector3 box)
+            {
+                var go = new GameObject(name); var p = go.AddComponent<ParticleSystem>(); p.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                var m = p.main; m.loop = true; m.prewarm = true; m.startLifetime = life; m.startSpeed = 0; m.startSize = new ParticleSystem.MinMaxCurve(size0, size1); m.startColor = c; m.maxParticles = most; m.simulationSpace = ParticleSystemSimulationSpace.World; m.startRotation = new ParticleSystem.MinMaxCurve(0, 6.28f);
+                var e = p.emission; e.rateOverTime = rate; var s = p.shape; s.shapeType = ParticleSystemShapeType.Box; s.scale = box;
+                var f = p.colorOverLifetime; f.enabled = true; f.color = new ParticleSystem.MinMaxGradient(new Gradient { colorKeys = new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) }, alphaKeys = new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(1, 0.25f), new GradientAlphaKey(0.7f, 0.6f), new GradientAlphaKey(0, 1) } });
+                var r = go.GetComponent<ParticleSystemRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; return p;
+            }
+            // Dust hanging in the light, always round you; and two fires somewhere behind the houses.
+            karsaDust = Make("Dust in the air", 160, 22, 7, 0.012f, 0.035f, new Color(1, 0.9f, 0.7f, 0.5f), new Vector3(16, 5, 16));
+            var n = karsaDust.noise; n.enabled = true; n.strength = 0.25f; n.frequency = 0.4f;
+            karsaSmoke = Make("Smoke over the roofs", 44, 3.2f, 13, 6, 11, new Color(0.16f, 0.14f, 0.13f, 0.5f), new Vector3(3, 1, 3));
+            karsaSmoke.transform.position = K(13, 96) + Vector3.up * 7; var v = karsaSmoke.velocityOverLifetime; v.enabled = true; v.space = ParticleSystemSimulationSpace.World; v.y = 3.1f; v.x = 1.3f; v.z = 0;
+            karsaDust.transform.position = K(40, 14) + Vector3.up * 2; karsaDust.Play(); karsaSmoke.Play();
+        }
+
+        void StartKarsa()
+        {
+            karsaTalkAt = Time.time + 7; karsaLine = 0; karsaSign = Random.Range(0, 3); karsaFlank = Random.Range(0, 3); karsaKite = false; karsaRumble = Time.time + 4; karsaQuietUntil = 0;
+            order = CrewOrder.Cover;
+            SetObjective(K(40, 40), "Walk up the street");
+            Radio("Dalton", "Harrow Two-One, moving. Spread out and watch the windows.");
+        }
+
+        static readonly (int who, string line)[][] KarsaQuiet =
+        {
+            new[] { (1, "Market day, and every shutter's down."), (2, "My cousin does weddings. He asked if I wanted in."), (3, "Two kids just got pulled inside. Left side.") },
+            new[] { (2, "You smell that? Somebody's cooking. So where are they?"), (0, "Eyes up, Boone."), (3, "There's a phone ringing. Second floor.") },
+            new[] { (3, "Washing's still wet. They left this morning."), (1, "Or they were told to."), (2, "I hate this street.") },
+        };
+
+        void KarsaTick(float dt)
+        {
+            float since = Time.time - stageAt; var me = You.transform.position; float z = me.z - deployMap.O.z; int left = foes.FindAll(f => f.Team == 2 && f.Active).Count;
+            if (karsaDust != null) karsaDust.transform.position = me + Flat(Rig.Cam.transform.forward).normalized * 5 + Vector3.up * 2;
+            KiteTick(dt);
+            // A war going on somewhere else.
+            if (Time.time > karsaRumble)
+            {
+                karsaRumble = Time.time + Random.Range(5f, 16f);
+                if (Random.value < 0.45f) PlayClip(Resources.Load<AudioClip>("PocketPet/Places/thunder_far"), 0.16f); else StartCoroutine(FarBurst(Random.Range(2, 6)));
+            }
+            switch (missionStage)
+            {
+                case 1:
+                    // The quiet. They talk while you walk, and nothing tells you when it ends.
+                    if (karsaLine < 3 && Time.time > karsaTalkAt && z > 12 + karsaLine * 5) { var (who, line) = KarsaQuiet[karsaSign][karsaLine++]; Radio(HarrowNames[who], line, 3.2f); karsaTalkAt = Time.time + Random.Range(5.5f, 8f); }
+                    if (z > 33 + karsaFlank * 2) { missionStage = 2; stageAt = Time.time; StartCoroutine(FirstShot()); }
+                    break;
+                case 2:
+                    if (since > 9 && left == 0) KarsaPause(3, K(40, 66), "Push up to the rubble", 0, "Street's clear. Reload, then we push to the rubble.");
+                    break;
+                case 3:
+                    if (z > 57 && Time.time > karsaQuietUntil) { missionStage = 4; stageAt = Time.time; KarsaSecond(); }
+                    break;
+                case 4:
+                    if (!karsaKite && since > 16) { karsaKite = true; SendKite(); }
+                    if (since > 9 && left == 0) KarsaPause(5, K(40, 98), "Keep going to the clock tower", 1, "Everyone still got ten fingers? Good. Keep moving.");
+                    break;
+                case 5:
+                    if (z > 88 && Time.time > karsaQuietUntil) { missionStage = 6; stageAt = Time.time; KarsaLast(); }
+                    break;
+                case 6:
+                    if (since > 9 && left == 0)
+                    {
+                        missionStage = 7; stageAt = Time.time; HaltFight(); SetObjective(K(40, 122), "Reach the clock tower");
+                        Radio("Imani", "That's it. They're running. Listen to that. Nothing.", 3.6f);
+                    }
+                    break;
+                case 7:
+                    if (z > 117) { missionStage = 8; KarsaDone(); }
+                    break;
+            }
+            // Somebody who can't find you any more goes home. Nobody has to be hunted down behind a wall.
+            if (left > 0 && left <= 2 && Time.time - karsaFightAt > 75) foreach (var f in foes) if (f.Team == 2 && f.Active && Time.time - f.LastShot > 10 && !SeenByYou(f.Pos)) { f.Leaving = true; f.GaveUp = true; f.DownAt = Time.time - 1.2f; if (lockFoe == f) lockFoe = null; }
+        }
+
+        bool SeenByYou(Vector3 p) { var v = Rig.Cam.WorldToViewportPoint(p + Vector3.up); return v.z > 0 && v.x > -0.1f && v.x < 1.1f && Clear(You.transform.position, p); }
+
+        void KarsaPause(int next, Vector3 at, string text, int who, string line)
+        {
+            missionStage = next; stageAt = Time.time; karsaQuietUntil = Time.time + Random.Range(2f, 7f); HaltFight();
+            SetObjective(at, text); Radio(HarrowNames[who], line, 3.4f);
+            foreach (var a in squad) if (!a.Down) a.Hp = 100;
+        }
+
+        void HaltFight() { foreach (var a in squad) a.HasHide = false; }
+
+        IEnumerator FarBurst(int n)
+        {
+            for (int i = 0; i < n; i++) { PlayClip(Arms.Sound("rifle") ?? Arms.Sound("sniper"), Random.Range(0.025f, 0.05f)); yield return new WaitForSeconds(Random.Range(0.09f, 0.16f)); }
+        }
+
+        // ---------- And then it isn't ----------
+
+        /// One round out of a high window, into the wall beside you. Then everybody.
+        IEnumerator FirstShot()
+        {
+            karsaFightAt = Time.time + 4;
+            var from = K(33.2f, 74) + Vector3.up * 7.2f; var me = You.transform.position; var gun = Arms.Guns[GunKey("m14")];
+            float side = me.x - deployMap.O.x < 40 ? -1 : 1; var hit = K(40 + side * 7.3f, me.z - deployMap.O.z + 1.5f) + Vector3.up * 1.7f;
+            Shot(from, hit, gun, false); Spark(hit, false); PlayClip(Arms.Sound("sniper"), 0.9f); WarLight.Flash(from + Vector3.back * 0.5f, 9, 9);
+            if (objBeacon != null) objBeacon.SetActive(false);
+            yield return new WaitForSeconds(0.55f);
+            if (!OnContract || mission < 0) yield break;
+            Radio("Vance", "CONTACT! Front! Get behind something!", 2.6f); objectiveText = "Fight through the ambush"; ShowObjective();
+            Ash(new[] { K(25, 55.5f), K(33.6f, 55.3f), K(36, 58) }, false);
+            Ash(new[] { K(52, 62), K(49, 61), K(45.6f, 60.4f) }, false);
+            Ash(new[] { K(38, 84), K(37.5f, 72) }, false);
+            yield return new WaitForSeconds(Random.Range(1.4f, 2.6f));
+            if (!OnContract || mission < 0 || missionStage != 2) yield break;
+            Ash(new[] { K(52, 67), K(49, 67.5f), K(45.5f, 67.5f) }, false);
+            Ash(new[] { K(24, 57), K(33.6f, 56.5f) }, true);
+        }
+
+        void KarsaSecond()
+        {
+            karsaFightAt = Time.time; if (objBeacon != null) objBeacon.SetActive(false);
+            Radio("Imani", karsaFlank == 0 ? "Behind us! The alley, behind us!" : "Movement! Both sides!", 2.6f); objectiveText = "Hold the rubble"; ShowObjective();
+            Ash(new[] { K(54, 80), K(46.6f, 80), K(44, 82) }, false);
+            Ash(new[] { K(56, 81.2f), K(46.8f, 81), K(43.4f, 85) }, true);
+            Ash(new[] { K(28, 93), K(33.4f, 91.2f), K(36, 89.5f) }, false);
+            Ash(new[] { K(39, 104), K(39, 90) }, false);
+            if (karsaFlank == 0) { Ash(new[] { K(24, 55.5f), K(33.8f, 55.2f) }, false); Ash(new[] { K(23.5f, 57), K(33.8f, 56.6f) }, false); }
+            else { Ash(new[] { K(28, 99), K(33.4f, 97.4f), K(35.5f, 95.5f) }, false); Ash(new[] { K(44, 105), K(43, 93) }, false); }
+        }
+
+        void KarsaLast()
+        {
+            karsaFightAt = Time.time; if (objBeacon != null) objBeacon.SetActive(false);
+            Radio("Dalton", "Here they come! Everything they've got left!", 3); objectiveText = "Last stand"; ShowObjective();
+            Ash(new[] { K(51, 105), K(46.4f, 106.2f), K(44, 108) }, false, true);
+            Ash(new[] { K(51, 111), K(46.4f, 112.2f), K(43, 112) }, false);
+            Ash(new[] { K(38, 123), K(38, 114) }, false); Ash(new[] { K(41, 123.5f), K(42, 116) }, false);
+            Ash(new[] { K(36, 122), K(35, 113) }, true); Ash(new[] { K(44, 122), K(45, 116) }, false);
+        }
+
+        /// One of the Ash Column, already running: out of a house or an alley to the end of the way, and from there they fight
+        /// for themselves.
+        void Ash(Vector3[] way, bool tough, bool gunner = false)
+        {
+            var f = Talon(way[0], false, tough ? 85 : 62); if (gunner) { } f.Rush = f.March = true; f.HasHide = false; f.Phase = 0; f.WayAt = 0; f.Way.Clear(); for (int i = 1; i < way.Length; i++) f.Way.Add(Flat(way[i]));
+            f.NextShot = Time.time + Random.Range(1.2f, 2.6f); f.Engaged = Time.time; f.Body.transform.rotation = Quaternion.LookRotation(Flat(way[1] - way[0]));
+        }
+
+        /// Running out to where the fight is, before there's any cover to think about. False once they're there (or stuck).
+        bool FoeMarch(Foe f, float d, float dt, out Vector3 move, out float speed, ref Vector3 face, out bool mayFire)
+        {
+            move = Vector3.zero; speed = 0; mayFire = true;
+            while (f.WayAt < f.Way.Count && Flat(f.Way[f.WayAt] - f.Pos).sqrMagnitude < 0.36f) f.WayAt++;
+            if ((f.Pos - f.StuckAt).sqrMagnitude > 0.16f) { f.StuckAt = f.Pos; f.StuckFor = 0; } else f.StuckFor += dt;
+            if (f.WayAt >= f.Way.Count || f.StuckFor > 1.3f) { f.March = f.Rush = false; f.StuckFor = 0; f.Think = Time.time; return false; }
+            move = Flat(f.Way[f.WayAt] - f.Pos).normalized; speed = 4.2f; if (Time.time - f.LastShot > 0.4f) face = move; mayFire = d < 13; return true;
+        }
+
+        // ---------- Kite ----------
+
+        /// The company's helicopter comes low down the street, once, with its door gun going.
+        void SendKite()
+        {
+            if (kite != null) return;
+            kite = new GameObject("Kite").transform; kite.SetParent(transform, false); var model = Skylark.Dress(kite, "bl-heli"); if (model != null) { model.localPosition = new Vector3(0, -1.5f, 0); foreach (var t in model.GetComponentsInChildren<Transform>(true)) if (t.name == "Rotor") kiteRotor = t; }
+            kiteSound = kite.gameObject.AddComponent<AudioSource>(); kiteSound.clip = CarSound.Clip("rotor"); kiteSound.loop = true; kiteSound.spatialBlend = 1; kiteSound.minDistance = 14; kiteSound.maxDistance = 160; kiteSound.volume = 0.9f; kiteSound.Play();
+            kiteAt = 0; Radio("Boone", "That's Kite! Heads down!", 2.4f);
+        }
+
+        float kiteShot;
+        void KiteTick(float dt)
+        {
+            if (kite == null) return;
+            kiteAt += dt / 9.5f; float k = kiteAt; var from = K(40, -70) + Vector3.up * 30; var to = K(41, 210) + Vector3.up * 34;
+            var at = Vector3.Lerp(from, to, k); at.y -= Mathf.Sin(Mathf.Clamp01(k) * Mathf.PI) * 9; at.x += Mathf.Sin(k * 5) * 1.6f;
+            kite.SetPositionAndRotation(at, Quaternion.Euler(9, Mathf.Sin(k * 5 + 1) * 4, Mathf.Sin(k * 5) * -5)); if (kiteRotor != null) kiteRotor.Rotate(0, 1100 * dt, 0, Space.Self);
+            if (k > 0.35f && k < 0.68f && Time.time > kiteShot)
+            {
+                kiteShot = Time.time + 0.11f; Foe t = null; float best = 40; foreach (var f in foes) if (f.Active && f.Team == 2) { float d = Flat(f.Pos - at).magnitude; if (d < best && Flat(f.Pos - You.transform.position).sqrMagnitude > 36) { best = d; t = f; } }
+                var goal = (t != null ? t.Pos : K(Random.Range(36f, 44f), at.z - deployMap.O.z + 14)) + new Vector3(Random.Range(-1.6f, 1.6f), 0.05f, Random.Range(-1.6f, 1.6f)); var gun = Arms.Guns[GunKey("m60")];
+                Shot(kite.position + kite.right * 1.4f + Vector3.down * 0.6f, goal, gun, false); Spark(goal, false); if (t != null && Random.value < 0.24f) HitFoe(t, gun.Damage, t.Pos + Vector3.up * 1.2f);
+            }
+            if (k > 1) KiteGone();
+        }
+
+        void KiteGone() { if (kite != null) Destroy(kite.gameObject); kite = null; kiteRotor = null; kiteAt = -1; }
+
+        // ---------- Paid ----------
+
+        void KarsaDone()
+        {
+            int k = mission; EndMission(); ClearFoes(); Save.contracts++;
+            int bonus = squad.Exists(a => a.Down) ? 0 : 600, pay = MissionPay(k) + bonus; Earn(pay, "Harrow Group"); Sfx("jingle_skill", 0.8f); Burst(You.Head, Hud.Gold);
+            Hud.OpenDial("The clock tower", new List<RadialDial.Item>
+            {
+                new RadialDial.Item { Label = "Fly home", Icon = "airplane", Pick = LeaveKarsa },
+                new RadialDial.Item { Label = "Walk it again", Icon = "refresh", Sub = "They come another way", Pick = () => StartMission(k) },
+            }, new RadialDial.Options { Icon = "shield", MustPick = true, Text = "Dalton sits down on the rubble and unclips the helmet. \"Empty, they said.\"\n\nHarrow pays $" + (pay - bonus).ToString("N0") + (bonus > 0 ? ", and $" + bonus + " more because everybody walked out." : ". Not everybody walked out.") });
+            if (!Shooting) Save.Write();
+        }
+    }
+}
