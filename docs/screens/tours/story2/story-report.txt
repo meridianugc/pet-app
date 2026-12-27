@@ -3,21 +3,21 @@ PASS  every picture is there  ()
 PASS  the phone has its ring  ()
 ---- 4. Lights Out
 PASS  the phone rings  ()
-      part 1 done in 32 s
-PASS  Lights Out can be played through  (medals 15, 0 sent back, 45 s, 10 pictures)
+      part 1 done in 33 s
+PASS  Lights Out can be played through  (medals 15, 0 sent back, 53 s, 10 pictures)
 PASS  nothing of yours is touched  ($600 and $48000)
 ---- 5. Block by Block
 PASS  the phone rings  ()
 PASS  you can stand at the ledger  ((539.0, 0.0, -197.9))
       part 1 done in 36 s
-PASS  Block by Block can be played through  (medals 11, 0 sent back, 47 s, 14 pictures)
+PASS  Block by Block can be played through  (medals 11, 0 sent back, 53 s, 14 pictures)
 PASS  nothing of yours is touched  ($600 and $48000)
 ---- 6. Hale's Wall
 PASS  the phone rings  ()
-      part 1 done in 19 s
+      part 1 done in 21 s
       part 2 done in 14 s
       part 3 done in 8 s
-PASS  Hale's Wall can be played through  (medals 15, 0 sent back, 55 s, 15 pictures)
+PASS  Hale's Wall can be played through  (medals 15, 0 sent back, 64 s, 15 pictures)
 PASS  nothing of yours is touched  ($600 and $48000)
 PASS  your flag is up at Pine Avenue  ()
 PASS  your flag is up at Liberty Avenue  ()
