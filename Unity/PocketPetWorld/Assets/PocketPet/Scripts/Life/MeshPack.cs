@@ -39,6 +39,18 @@ namespace PocketPet
         /// Shapes that change while you play (the far pines step aside for full ones), so they have to stay open.
         public static readonly HashSet<Mesh> Live = new HashSet<Mesh>();
 
+        /// A shape in one plain color that stays open, so it's held twice: only where its points are and, in a byte for each part,
+        /// which way they face. Half the size.
+        public static void Plain(Mesh m, List<Vector3> at, List<Vector3> facing, List<int> corners)
+        {
+            m.SetVertexBufferParams(at.Count, new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3), new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.SNorm8, 4));
+            var to = new NativeArray<Dot>(at.Count, Allocator.Temp, NativeArrayOptions.UninitializedMemory);
+            for (int i = 0; i < at.Count; i++) { var n = facing[i]; to[i] = new Dot { At = at[i], Way = Four(n.x, n.y, n.z, 0) }; }
+            m.SetVertexBufferData(to, 0, 0, at.Count, 0, Quiet); to.Dispose();
+            m.indexFormat = at.Count <= 65000 ? IndexFormat.UInt16 : IndexFormat.UInt32; m.SetTriangles(corners, 0);
+        }
+        struct Dot { public Vector3 At; public uint Way; }
+
         public static void Pack(Mesh m)
         {
             if (m == null || !m.isReadable || m.vertexCount == 0 || m.vertexBufferCount != 1 || m.blendShapeCount > 0) return;
