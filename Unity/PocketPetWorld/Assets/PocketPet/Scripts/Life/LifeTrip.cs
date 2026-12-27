@@ -16,7 +16,7 @@ namespace PocketPet
         {
             public Stood St; public OwnedPlane P; public AirRoute R; public AirTrip T; public bool Crew, Boarding, Up, Free; public float Clock, Mood = 1, Told; public int On, Seed, Said; public Strip From, To; public int End; public Vector3 Gate;
             /// The far end, or home again.
-            public bool Back => T.there; public AirWorld.Port Goal => Back ? R.A : R.B; public AirWorld.Port Start => Back ? R.B : R.A; public int People => Back ? T.paxBack : T.paxOut;
+            public bool Back => T.there; public AirWorld.Port Goal => Back ? R.A : R.B; public AirWorld.Port Start => Back ? R.B : R.A; public bool Boxes => Airline.Freight(P.Spec); public int People => Boxes ? 0 : Back ? T.paxBack : T.paxOut;
         }
         MyTrip trip;
 
@@ -52,7 +52,7 @@ namespace PocketPet
             for (int i = 0; i < Mathf.Min(7, can.Count); i++)
             {
                 var r = can[i]; int full = Mathf.RoundToInt(Air.Fill(st.S, r, Air.Minute, Mathf.Max(1, Air.Daily(r.id)))), guess = Air.Guess(st.S, r, Air.Minute, Mathf.Max(1, Air.Daily(r.id))), due = Next(r); string land = LandOfPort(r.to);
-                items.Add(new RadialDial.Item { Label = r.B.Name, Icon = PortIcon(r.B), Tag = (guess < 0 ? "-$" : "$") + Mathf.Abs(guess).ToString("N0"), Sub = "About " + full + " of " + Airline.Seats(st.S) + " seats sold" + (due < 1440 ? ", on her wheel at " + Clock(Mathf.RoundToInt(Air.Minute + due)) : "") + ". " + (r.B.Near ? "You land there and bring them back." : land != null ? "You land there yourself. Get out and stay a while." : "Your first officer turns her round there. The way home's yours."), Pick = () => WhoFlies(st, r) });
+                items.Add(new RadialDial.Item { Label = r.B.Name, Icon = PortIcon(r.B), Tag = (guess < 0 ? "-$" : "$") + Mathf.Abs(guess).ToString("N0"), Sub = "About " + full + " of " + Airline.Seats(st.S) + (Airline.Freight(st.S) ? " tons booked" : " seats sold") + (due < 1440 ? ", on her wheel at " + Clock(Mathf.RoundToInt(Air.Minute + due)) : "") + ". " + (r.B.Near ? "You land there and bring them back." : land != null ? "You land there yourself. Get out and stay a while." : "Your first officer turns her round there. The way home's yours."), Pick = () => WhoFlies(st, r) });
             }
             Hud.OpenDial("Where to?", items, new RadialDial.Options { Icon = "airplane-departure", Confirm = true });
         }
@@ -131,7 +131,7 @@ namespace PocketPet
                 // The gate stands off the end of the runway, up where the clouds start, on the side the place is.
                 var way = t.From.Way(0); bool east = Mathf.DeltaAngle(0, t.Goal.Lon - t.Start.Lon) > 0; var mid = t.From.Mid + way * 1250 + new Vector3(way.z, 0, -way.x) * (east == (way.x > 0.5f || way.z > 0.5f) ? 260 : -260); if (Abroad.Here == null) { var w = Town.World; mid.x = Mathf.Clamp(mid.x, w.xMin, w.xMax + 380); mid.z = Mathf.Clamp(mid.z, w.yMin, w.yMax + 260); } t.Gate = mid + Vector3.up * 330; PutGate(t.Gate, way);
             }
-            TripHud(true); Hud.Say(t.To != null ? t.Goal.Name + ", " + t.People + " aboard. It's a short one." : "Climb out and through the ring. " + t.Goal.Name + " is " + Hours(Air_(t)) + " away.", Hud.Mint, 5);
+            TripHud(true); Hud.Say(t.To != null ? t.Goal.Name + ", " + (t.Boxes ? (t.Back ? t.T.paxBack : t.T.paxOut) + " tons" : t.People.ToString()) + " aboard. It's a short one." : "Climb out and through the ring. " + t.Goal.Name + " is " + Hours(Air_(t)) + " away.", Hud.Mint, 5);
         }
         static int Air_(MyTrip t) => t.Back ? t.T.back : t.T.go;
         static string Hours(int minutes) => minutes < 60 ? minutes + " minutes" : minutes % 60 < 8 ? minutes / 60 + (minutes / 60 == 1 ? " hour" : " hours") : (minutes / 60f).ToString("0.0") + " hours";
@@ -340,15 +340,15 @@ namespace PocketPet
             var f = flyer; Vector2 hand = Vector2.zero; float Turn(float yaw) => Mathf.Clamp(Mathf.DeltaAngle(f.Yaw, yaw) / 25, -1, 1);
             if (landTo != null)
             {
-                var s = landTo; int e = landEnd; var d = s.Way(e); var over = new Vector3(d.z, 0, -d.x); var r = s.Aim(e) - f.Pos; float slow = f.StallSpeed, glide = Mathf.Tan(s.Glide[e] * Mathf.Deg2Rad), away = r.x * d.x + r.z * d.z, side = -(r.x * over.x + r.z * over.z), high = s.A.y + Mathf.Max(0, away) * glide - f.Pos.y, reach = Mathf.Clamp(slow * 2.8f, 60, 170); if (away < 900) f.FlapSetting = 3;
-                hand.x = Turn(s.Yaw(e) + Mathf.Clamp(-side * 0.8f - Vector3.Dot(f.Drift, over) * 0.9f, -12, 12)); if (f.OnGround) { f.Lever = 0; hand.y = 0; } else if (f.Pos.y - s.A.y < 8 && away < reach) { f.Lever = 0; hand.y = 0.6f; } else { f.Lever = Mathf.Clamp(0.33f + (slow * 1.2f - f.V) * 0.05f + high * 0.01f, 0, 1); hand.y = Mathf.Clamp((-s.Glide[e] + high * 0.35f) / 15, -0.95f, 0.4f); } return hand;
+                var s = landTo; int e = landEnd; var d = s.Way(e); var over = new Vector3(d.z, 0, -d.x); var r = s.Aim(e) - f.Pos; float slow = f.StallSpeed, glide = Mathf.Tan(s.Glide[e] * Mathf.Deg2Rad), away = r.x * d.x + r.z * d.z, side = -(r.x * over.x + r.z * over.z), high = s.A.y + Mathf.Max(0, away) * glide - f.Pos.y, reach = Mathf.Clamp(slow * 2.8f, 60, 170); if (away < 900) f.FlapSetting = 3; else if (away > 1500) f.FlapSetting = 1; float lean = 12, pull = 0.8f; if (LandsHerself && away > 900 && !f.OnGround) { float k = Mathf.InverseLerp(900, 1900, away); lean = Mathf.Lerp(12, 55, k); pull = Mathf.Lerp(0.8f, 0.12f, k); high = Mathf.Max(high, FlyFloor(f.Pos + Flat(f.Forward) * 260) + 70 - f.Pos.y); }
+                hand.x = Turn(s.Yaw(e) + Mathf.Clamp(-side * pull - Vector3.Dot(f.Drift, over) * 0.9f, -lean, lean)); if (f.OnGround) { f.Lever = 0; hand.y = 0; } else if (f.Pos.y - s.A.y < 8 && away < reach) { f.Lever = 0; hand.y = 0.6f; } else { f.Lever = Mathf.Clamp(0.33f + (slow * 1.2f - f.V) * 0.05f + high * 0.01f, 0, 1); hand.y = Mathf.Clamp((-s.Glide[e] + high * 0.35f) / 15, -0.95f, 0.4f); } return hand;
             }
             if (f.OnGround)
             {
                 var s = trip?.From ?? StripAt(f.Pos, 60); if (s == null) { flyAuto = false; return hand; } int e = Mathf.Abs(Mathf.DeltaAngle(f.Yaw, s.Yaw(0))) < 90 ? 0 : 1; var d = s.Way(e); var over = new Vector3(d.z, 0, -d.x); var r = f.Pos - s.A; float side = r.x * over.x + r.z * over.z; f.FlapSetting = 1; f.Lever = 1; hand.x = Turn(s.Yaw(e) + Mathf.Clamp(-side * 0.9f, -7, 7)); hand.y = f.V > f.LiftSpeed ? 0.8f : 0; return hand;
             }
             // Level and straight for where you're going, over whatever's in the way.
-            Vector3 to = trip != null && trip.To == null && !trip.Free ? trip.Gate : trip != null && trip.To != null ? trip.To.Aim(trip.End) - trip.To.Way(trip.End) * 1300 : GoStrip.Mid; var flat = Flat(to - f.Pos); float goal = Mathf.Max(300, flyGround + 170), yaw = flat.magnitude > 60 ? Quaternion.LookRotation(flat).eulerAngles.y : f.Yaw; for (float a = 200; a < 1000; a += 200) goal = Mathf.Max(goal, FlyFloor(f.Pos + Flat(f.Forward) * a) + 150);
+            Vector3 to = trip != null && trip.To == null && !trip.Free ? trip.Gate : trip != null && trip.To != null ? trip.To.Aim(trip.End) - trip.To.Way(trip.End) * 1300 : GoStrip.Mid; if (AutoGoal(out var goalStrip, out int goalEnd)) to = AutoGate(goalStrip, goalEnd); var flat = Flat(to - f.Pos); float goal = Mathf.Max(300, flyGround + 170), yaw = flat.magnitude > 60 ? Quaternion.LookRotation(flat).eulerAngles.y : f.Yaw; for (float a = 200; a < 1000; a += 200) goal = Mathf.Max(goal, FlyFloor(f.Pos + Flat(f.Forward) * a) + 150);
             float up = f.Pos.y - flyGround; if (up > 60) f.FlapSetting = 0; hand.x = up < 90 ? 0 : Turn(yaw) * 0.8f; hand.y = Mathf.Clamp((goal - f.Pos.y) / 60, -0.5f, up < 120 ? 0.6f : 0.5f); f.Lever = f.Pos.y < goal - 40 ? 1 : Mathf.Clamp(0.55f + (f.TooFast * 0.68f - f.V) * 0.04f, 0.1f, 1); return hand;
         }
 
@@ -362,7 +362,7 @@ namespace PocketPet
         {
             if (!flyAuto || flyer == null) return; var f = flyer; var t = trip;
             if (t != null && t.Crew) { if (landTo != null && f.OnGround && f.V < 0.4f && t.Up) { landTo = null; flyAuto = false; var to = t.To; var st = t.St; Through(() => { if (!InPlane || trip != t) return; if (Abroad.Here == null && t.Back) { var home = HomeOf(t.P); if (BaseOf(t.P) == "EAS" && FieldSpot(t.P) is (Vector3, float) spot) home = spot; if (PortAt(home.at) == PortAt(f.Pos)) { f.Pos = home.at; f.Yaw = home.yaw; } } LeavePlane(); }); } return; }
-            if (f.OnGround) { flyAuto = false; return; } if (inCabin == null && Mathf.Abs((flyStick != null ? flyStick() : Hud.Stick.Value).magnitude) > 0.6f) { AutoOn(false); return; }
+            if (AutoLands()) return; if (f.OnGround) { flyAuto = false; return; } if (inCabin == null && Mathf.Abs((flyStick != null ? flyStick() : Hud.Stick.Value).magnitude) > 0.6f) { AutoOn(false); return; }
             var s = t != null ? t.To : GoStrip; if (s != null && Flat(s.Mid - f.Pos).magnitude < s.Long / 2 + 900) { flyAuto = false; if (inCabin != null) BackToControls(); Hud.Say(Pick("Runway's close. Your airplane.", "Autopilot's off. She's yours."), Hud.Gold, 3); Haptics.Hit(0.4f); }
         }
     }

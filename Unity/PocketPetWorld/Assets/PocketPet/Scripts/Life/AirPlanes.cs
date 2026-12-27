@@ -16,7 +16,8 @@ namespace PocketPet
         public bool leased; public int paid, daily, missed, shopDay, since, flights; public float hours;
         public float x, z, yaw, fuel = 1; public string land = ""; public int landDay;      // the country you left her in, and when
         public List<AirSlot> slots = new List<AirSlot>(); public AirTrip trip;      // her day wheel, and where she is on it right now (AirlineSave)
-        public AirSpec Spec => AirSpec.Of(id);
+        public AirFit fit = new AirFit(); [NonSerialized] AirSpec built; [NonSerialized] int builtKey = -1;      // what's been bolted on, and how worn she is (AirFit)
+        public AirSpec Spec { get { fit ??= new AirFit(); if (fit.worn == null || fit.worn.Length != 5) fit.worn = new float[5]; int key = fit.Key; if (built == null || key != builtKey || built.Id != id) { built = AirSpec.Fitted(id, fit); builtKey = key; } return built; } }
         public Vector3 At { get => new Vector3(x, 0, z); set { x = value.x; z = value.z; } }
         public Jet.Livery Paint => new Jet.Livery { Name = name, Body = body, Tail = fin, Stripe = stripe, Engine = engine, Text = fin, Scars = Mathf.Min(dents, 7) };
     }
@@ -24,7 +25,8 @@ namespace PocketPet
     public partial class AirSpec
     {
         /// What one costs, how much runway it wants in meters, how many people fit, how fast it cruises here, and a line about it.
-        public (int price, int need, int seats, int knots, string say) Card
+        public (int price, int need, int seats, int knots, string say) Card { get { var c = Stock; if (Fit != null) { c.need = Mathf.RoundToInt(c.need * Fit.Need / 10) * 10; c.seats = Fit.Seats(c.seats); } return c; } }
+        public (int price, int need, int seats, int knots, string say) Stock
         {
             get
             {

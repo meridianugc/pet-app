@@ -88,7 +88,7 @@ namespace PocketPet
             Material M(string hex, float smooth) => Shapes.Mat(Shapes.Hex(hex), smooth); Material Tint(Color c, float light, float smooth) { c = Color.Lerp(c, light < 0 ? Color.black : Color.white, Mathf.Abs(light)); return Shapes.Mat(new Color(Mathf.Round(c.r * 32) / 32, Mathf.Round(c.g * 32) / 32, Mathf.Round(c.b * 32) / 32), smooth); }
             Color brand = Shapes.Hex(paint.Tail), second = Shapes.Hex(paint.Stripe); bool fancy = S.Power == AirSpec.Drive.Tail || S.Id == "kingair";
             w.Wall = M(fancy ? "#EFE8DA" : "#E9EAEC", 0.35f); w.Shade = M(fancy ? "#D9CDB8" : "#CFD2D6", 0.3f); w.Ceiling = M("#F4F4F2", 0.3f); w.Bin = M("#F1F2F4", 0.55f); w.Hard = M("#8C9198", 0.35f); w.Metal = M("#B9BEC4", 0.75f); w.Black = M("#1B1D21", 0.35f); w.Pale = M("#DADDE1", 0.4f); w.White = M("#F7F7F5", 0.6f); w.Red = M("#B3261E", 0.4f); w.Green = Shapes.Glow(Shapes.Hex("#3DDC97")); w.Screen = Shapes.Glow(Shapes.Hex("#2A5C8C")); w.Glow = Shapes.Glow(new Color(1.15f, 1.12f, 1.04f)); w.Warm = Shapes.Glow(new Color(1.2f, 0.98f, 0.70f));
-            w.Glass = M("#9FB7C4", 0.92f); w.Gold = M("#B99658", 0.8f); w.Wood = M("#5B3A22", 0.78f); w.Leather = M("#D8C6A6", 0.45f); w.Cushion = M("#8D6B4A", 0.3f);
+            if (S.Fit != null && S.Fit.Has(AirFit.Mood)) { w.Glow = Shapes.Glow(new Color(0.62f, 0.42f, 1.5f)); w.Trim = Shapes.Glow(new Color(0.20f, 0.55f, 1.25f)); } w.Glass = M("#9FB7C4", 0.92f); w.Gold = M("#B99658", 0.8f); w.Wood = M("#5B3A22", 0.78f); w.Leather = M("#D8C6A6", 0.45f); w.Cushion = M("#8D6B4A", 0.3f);
             w.Seat = fancy || S.U < 0.55f ? S.U < 0.36f ? M("#4A4038", 0.4f) : w.Leather : Tint(brand, -0.18f, 0.18f); w.Seat2 = Tint(brand, -0.42f, 0.4f); w.Head = fancy ? M("#EFE4CC", 0.4f) : M("#ECE7DC", 0.2f); w.Trim = Tint(second, 0, 0.45f); w.Floor = Look.Carpet(fancy ? "#7A6A55" : S.U < 0.36f ? "#3A3A3C" : "#" + ColorUtility.ToHtmlStringRGB(Color.Lerp(Color.Lerp(brand, Color.gray, 0.45f), Color.black, 0.35f)));
             w.Ceil = Mathf.Min(S.U < 0.55f ? 9 : S.Half > 2.5f ? 2.36f : 2.14f, S.Belly + S.Tall - Lining - w.F - 0.03f);
             w.C.Tall = Mathf.Min(1.64f, w.Ceil - 0.17f); if (S.U < 0.55f) w.C.Tall = Mathf.Min(1.64f, S.Belly + S.Tall - 0.05f - w.F - 0.14f);
@@ -117,7 +117,7 @@ namespace PocketPet
         /// The lining along a stretch of cabin: carpet, side walls with their windows, and either lockers over the seats or a plain arch.
         void Shell(CabinWork w, float d0, float d1, bool bins, bool windows = true, float locker = 0.62f, float well = 0)
         {
-            float F = w.F, wl = S.Mid + S.WinLow - F, wh = S.Mid + S.WinTop - F, C = w.Ceil; bool small = S.U < 0.55f; locker = Mathf.Clamp(InsideAt((d0 + d1) / 2, F + C - 0.35f) - 0.66f, 0.20f, locker);
+            if (Airline.Freight(S)) bins = false; float F = w.F, wl = S.Mid + S.WinLow - F, wh = S.Mid + S.WinTop - F, C = w.Ceil; bool small = S.U < 0.55f; locker = Mathf.Clamp(InsideAt((d0 + d1) / 2, F + C - 0.35f) - 0.66f, 0.20f, locker);
             // Rows at the edges of the window cells, so the holes line up with the ones in the skin.
             var rows = new List<float> { d0 }; for (float d = S.WindowsFrom; d < S.WindowsTo + 0.01f; d += S.Pitch) if (d > d0 + 0.02f && d < d1 - 0.02f) rows.Add(d); if (rows[rows.Count - 1] < d1 - 0.9f || rows.Count == 1) { float last = rows[rows.Count - 1]; int n = Mathf.CeilToInt((d1 - last) / 0.8f); for (int i = 1; i < n; i++) rows.Add(Mathf.Lerp(last, d1, i / (float)n)); } rows.Add(d1); if (rows[1] - rows[0] > 1.0f) { int n = Mathf.CeilToInt((rows[1] - rows[0]) / 0.8f); float a = rows[0], b = rows[1]; for (int i = 1; i < n; i++) rows.Insert(i, Mathf.Lerp(a, b, i / (float)n)); }
             // Up the side: height over the floor, and how far in from the wall.
@@ -294,12 +294,12 @@ namespace PocketPet
         List<float> Rows(CabinWork w, float d0, float d1, string plan, float pitch, bool first, ref int row, bool pods = false, bool screens = true)
         {
             var parts = plan.Split('-'); int seats = 0; foreach (var p in parts) seats += int.Parse(p); float sw = first ? 0.52f : 0.445f, arm = first ? 0.10f : 0.045f, room = InsideAt((d0 + d1) / 2, w.F + 0.62f) * 2 - 0.10f; if (pods) { sw = 1.0f; arm = 0.02f; } float used = 0; foreach (var p in parts) used += int.Parse(p) * (sw + arm) + arm; float aisle = (room - used) / (parts.Length - 1); if (aisle < 0.42f) { sw -= (0.42f - aisle) * (parts.Length - 1) / seats; aisle = 0.42f; } if (aisle > 0.75f && !pods) { sw += Mathf.Min((aisle - 0.75f) * (parts.Length - 1) / seats, 0.06f); used = 0; foreach (var p in parts) used += int.Parse(p) * (sw + arm) + arm; aisle = (room - used) / (parts.Length - 1); }
-            var aisles = new List<float>(); int n = Mathf.Max(1, Mathf.FloorToInt((d1 - d0 - 0.02f) / pitch)); pitch = (d1 - d0) / n;
+            var aisles = new List<float>(); bool boxes = Airline.Freight(S); if (S.Fit != null && !S.Fit.Has(AirFit.Screens)) screens = false; int n = Mathf.Max(1, Mathf.FloorToInt((d1 - d0 - 0.02f) / pitch)); pitch = (d1 - d0) / n; if (boxes) n = 1;
             for (int r = 0; r < n; r++)
             {
                 float d = d0 + (r + 0.5f) * pitch + (pods ? 0.18f : 0.12f), x = -room / 2; int letter = 0; row++; if (row == 13) row++; for (int g = 0; g < parts.Length; g++)
                 {
-                    int m = int.Parse(parts[g]); x += arm; for (int i = 0; i < m; i++)
+                    int m = int.Parse(parts[g]); if (boxes) { float x0 = x, x1 = x + m * (sw + arm) + arm; Freight(w, g == 0 ? -room / 2 : x0, g == parts.Length - 1 ? room / 2 : x1, d0, d1); x = x1; if (g < parts.Length - 1) aisles.Add(x + aisle / 2); x += aisle; continue; } x += arm; for (int i = 0; i < m; i++)
                     {
                         x += sw / 2; string name = row + Letters10.Substring(Mathf.Min(letter, 9), 1); letter++; float look = g == 0 ? -1 : g == parts.Length - 1 ? 1 : 0; bool fits = InsideAt(d, w.F + 0.6f) > Mathf.Abs(x) + sw * 0.42f; if (fits) { if (pods) Pod(w, V(x, w.F, S.Z(d)), sw, x < -0.3f ? -1 : x > 0.3f ? 1 : i == 0 ? -1 : 1, name); else RowSeat(w, V(x, w.F, S.Z(d)), sw, first, i == 0, true, screens, name, look); } x += sw / 2 + arm;
                     }
@@ -307,9 +307,23 @@ namespace PocketPet
                 }
                 // Lockers over the middle seats where there are two aisles.
             }
-            if (parts.Length == 3) MiddleLockers(w, d0, d1, (aisles[1] - aisles[0]) / 2 - 0.36f); foreach (float a in aisles) Walk(w, a - 0.09f, a + 0.09f, d0 - 0.05f, d1 + 0.05f);
+            if (parts.Length == 3 && !boxes) MiddleLockers(w, d0, d1, (aisles[1] - aisles[0]) / 2 - 0.36f); foreach (float a in aisles) Walk(w, a - 0.09f, a + 0.09f, d0 - 0.05f, d1 + 0.05f);
             // The aisle may lie a little to one side of the one before: you cross over in front of the first row.
             for (int i = 0; i < aisles.Count && w.Last.Count > 0; i++) { float from = w.Last[Mathf.Min(i, w.Last.Count - 1)]; Walk(w, Mathf.Min(from, aisles[i]) - 0.09f, Mathf.Max(from, aisles[i]) + 0.09f, d0 - 0.15f, d0 + 0.18f); } w.Last = aisles; return aisles;
+        }
+
+        /// Pallets down the length of her with nets over them, on a floor of rollers. x0..x1 is one lane.
+        void Freight(CabinWork w, float x0, float x1, float d0, float d1)
+        {
+            var k = w.K; float F = w.F, wide = x1 - x0 - 0.06f, mid = (x0 + x1) / 2, high = Mathf.Min(w.Ceil - 0.45f, 1.95f); Material M(string hex) => Shapes.Mat(Shapes.Hex(hex), 0.2f); var card = new[] { M("#B98A5A"), M("#A67747"), M("#C79C6C"), M("#2D5F8A"), M("#7A8288"), M("#3E7A57") }; var net = M("#E8742A"); var steel = w.Metal;
+            k.Box(steel, V(mid, F + 0.008f, S.Z((d0 + d1) / 2)), V(wide, 0.016f, d1 - d0), 0, 0.5f); foreach (float o in new[] { -0.36f, 0.36f }) { float x = mid + o * wide; k.Box(w.Hard, V(x, F + 0.022f, S.Z((d0 + d1) / 2)), V(0.10f, 0.03f, d1 - d0 - 0.1f), 0, 0.5f, true, true); for (float d = d0 + 0.2f; d < d1 - 0.1f; d += 0.42f) k.Tube(w.Pale, V(x - 0.045f, F + 0.04f, S.Z(d)), V(x + 0.045f, F + 0.04f, S.Z(d)), 0.018f, 6); }
+            int n = Mathf.Max(1, Mathf.FloorToInt((d1 - d0) / 2.3f)); float step = (d1 - d0) / n; for (int i = 0; i < n; i++)
+            {
+                float d = d0 + (i + 0.5f) * step, L = Mathf.Min(step - 0.18f, 2.2f), z = S.Z(d); if (w.R.Next(9) == 0) continue; k.Box(steel, V(mid, F + 0.075f, z), V(wide, 0.05f, L), 0, 0.5f, true, true); float y = F + 0.10f, top = F + high * (0.62f + w.R.Next(5) * 0.09f);
+                while (y < top - 0.2f) { float h = Mathf.Min(0.34f + w.R.Next(3) * 0.12f, top - y), a = -L / 2; while (a < L / 2 - 0.12f) { float l = Mathf.Min(0.42f + w.R.Next(4) * 0.16f, L / 2 - a); if (L / 2 - a - l < 0.2f) l = L / 2 - a; int split = wide > 1.1f ? 2 : 1; for (int s = 0; s < split; s++) k.Box(card[w.R.Next(20) < 14 ? w.R.Next(3) : 3 + w.R.Next(3)], V(x0 + 0.03f + wide * (s + 0.5f) / split, y + h / 2, z + a + l / 2), V(wide / split - 0.015f, h - 0.012f, l - 0.015f), 0, 0.5f); a += l; } y += h; }
+                foreach (float o in new[] { -0.3f, 0.3f }) { float zz = z + o * L; k.Tube(net, V(x0 + 0.025f, F + 0.1f, zz), V(x0 + 0.025f, y + 0.015f, zz), 0.012f, 5, false); k.Tube(net, V(x1 - 0.025f, F + 0.1f, zz), V(x1 - 0.025f, y + 0.015f, zz), 0.012f, 5, false); k.Tube(net, V(x0 + 0.025f, y + 0.015f, zz), V(x1 - 0.025f, y + 0.015f, zz), 0.012f, 5, false); }
+                foreach (float u in new[] { 0.35f, 0.7f }) foreach (float x in new[] { x0 + 0.02f, x1 - 0.02f }) k.Tube(net, V(x, Mathf.Lerp(F, y, u), z - L / 2), V(x, Mathf.Lerp(F, y, u), z + L / 2), 0.012f, 5, false);
+            }
         }
 
         void MiddleLockers(CabinWork w, float d0, float d1, float half)
@@ -327,6 +341,7 @@ namespace PocketPet
         void Liner(CabinWork w)
         {
             string first, eco; float p1 = 0.95f, p2 = 0.80f; int rows1; bool wide = S.Half > 2.4f; switch (S.Id) { case "atr72": case "cv440": first = null; eco = "2-2"; rows1 = 0; break; case "e175": first = "1-2"; eco = "2-2"; rows1 = 4; break; case "787": first = "1-2-1"; eco = "3-3-3"; rows1 = 0; break; default: first = "2-2"; eco = "3-3"; rows1 = 4; break; }
+            int plan1 = S.Fit?.plan ?? 0; bool drinks = S.Fit == null || S.Fit.Has(AirFit.Bar), dear = false; if (plan1 == 1) { rows1 = 0; p2 = 0.70f; if (wide) first = "3-3-3"; } else if (plan1 == 2) { if (rows1 > 0) rows1 = S.Id == "e175" ? 6 : 8; else if (!wide) p2 = 0.92f; if (wide) dear = true; } else if (plan1 == 3) { if (wide) dear = true; else if (S.Id is "737" or "a320") { first = "1-1"; rows1 = 5; p1 = 1.95f; eco = "2-2"; p2 = 0.96f; } else if (rows1 > 0) { rows1 = 10; p1 = 1.05f; } else { eco = "1-2"; p2 = 1.0f; } }
             float back = BackD, F = w.F; int row = 0; w.K.Box(w.Hard, V(0, F - 0.02f, S.Z(back)), V(0.7f, 0.03f, 0.10f), 0, 0.5f);
             // From the flight deck to the front door.
             float d0 = S.Doors[0], end = S.Doors[S.Doors.Length - 1]; bool rear = S.Doors.Length == 1; if (rear) d0 = back + 0.05f; Across(w, w.Wall, back + 0.03f, -S.Half, S.Half, -1, -1, -0.33f, 0.33f, Mathf.Min(1.9f, w.Ceil - 0.1f)); Pit(w, back, 0, F);
@@ -334,13 +349,13 @@ namespace PocketPet
             else
             {
                 float a = d0 + DoorHalf + 0.10f, len = wide ? 1.5f : 1.08f; Shell(w, back + 0.02f, a + len, false, false); Cross(w, d0, true); Walk(w, -0.14f, 0.14f, back + 0.12f, a + 0.1f); Jump(w, back + 0.09f, 0.62f, -1);
-                float ax = wide ? 0.95f : 0.36f; if (wide) { Bath(w, a, a + len, 1.62f, -1); Galley(w, a, a + len, 1.55f, 1); foreach (int s in new[] { -1, 1 }) Walk(w, s * 1.18f - 0.18f, s * 1.18f + 0.18f, a - 0.4f, a + len + 0.2f); w.Last = new List<float> { -1.18f, 1.18f }; Bar(w, a + 0.02f, a + len - 0.02f, 0.72f); } else { Bath(w, a, a + len, ax, -1); Galley(w, a, a + len, ax, 1); Walk(w, -0.13f, 0.13f, a - 0.4f, a + len + 0.1f); w.Last = new List<float> { 0 }; } at = a + len;
+                float ax = wide ? 0.95f : 0.36f; if (wide) { Bath(w, a, a + len, 1.62f, -1); Galley(w, a, a + len, 1.55f, 1); foreach (int s in new[] { -1, 1 }) Walk(w, s * 1.18f - 0.18f, s * 1.18f + 0.18f, a - 0.4f, a + len + 0.2f); w.Last = new List<float> { -1.18f, 1.18f }; if (drinks) Bar(w, a + 0.02f, a + len - 0.02f, 0.72f); else Core(w, a + 0.02f, a + len - 0.02f, 0.72f); } else { Bath(w, a, a + len, ax, -1); Galley(w, a, a + len, ax, 1); Walk(w, -0.13f, 0.13f, a - 0.4f, a + len + 0.1f); w.Last = new List<float> { 0 }; if (S.Fit != null && S.Fit.Has(AirFit.Bar)) Shelf(w, a, a + len, ax); } at = a + len;
             }
             // Row upon row, broken by the doors further back.
             for (int i = rear ? 0 : 1; i < S.Doors.Length; i++)
             {
-                bool lastDoor = i == S.Doors.Length - 1; float stop = S.Doors[i] - DoorHalf - 0.12f, bath = lastDoor && !rear ? 1.0f : rear ? 0 : 1.05f; float to = stop - bath; string plan = eco; float pitch = p2; bool pods = false, top = false; if (wide && i == 1) { plan = first; pitch = 1.95f; pods = true; }
-                if (rows1 > 0 && i == 1) { float cut = at + 0.10f + rows1 * p1; Shell(w, at, cut, true); float mid = Rows(w, at + 0.06f, cut, first, p1, true, ref row)[0]; foreach (int s in new[] { -1, 1 }) Across(w, w.Shade, cut + 0.03f, s > 0 ? mid + 0.34f : -S.Half, s > 0 ? S.Half : mid - 0.34f, -1, -1, 9, 9, 1.95f, 0.04f); w.K.Box(w.Trim, V(mid, F + w.Ceil - 0.16f, S.Z(cut + 0.03f)), V(0.72f, 0.16f, 0.03f), 0, 0.5f, true, true); Walk(w, mid - 0.12f, mid + 0.12f, cut - 0.2f, cut + 0.3f); at = cut + 0.06f; row = 6; }
+                bool lastDoor = i == S.Doors.Length - 1; float stop = S.Doors[i] - DoorHalf - 0.12f, bath = lastDoor && !rear ? 1.0f : rear ? 0 : 1.05f; float to = stop - bath; string plan = eco; float pitch = p2; bool pods = false, top = false; if (wide && i == 1) { plan = first; pitch = plan1 == 1 ? 0.76f : 1.95f; pods = plan1 != 1; } else if (dear && i == 2) { plan = "2-3-2"; pitch = 0.98f; top = true; if (plan1 == 3) { plan = first; pitch = 1.95f; pods = true; top = false; } }
+                if (rows1 > 0 && i == 1) { float cut = at + 0.10f + rows1 * p1; Shell(w, at, cut, true); float mid = Rows(w, at + 0.06f, cut, first, p1, true, ref row, first == "1-1")[0]; foreach (int s in new[] { -1, 1 }) Across(w, w.Shade, cut + 0.03f, s > 0 ? mid + 0.34f : -S.Half, s > 0 ? S.Half : mid - 0.34f, -1, -1, 9, 9, 1.95f, 0.04f); w.K.Box(w.Trim, V(mid, F + w.Ceil - 0.16f, S.Z(cut + 0.03f)), V(0.72f, 0.16f, 0.03f), 0, 0.5f, true, true); Walk(w, mid - 0.12f, mid + 0.12f, cut - 0.2f, cut + 0.3f); at = cut + 0.06f; row = 6; }
                 Shell(w, at, to, true); var aisles = Rows(w, at + 0.04f, to, plan, pitch, top, ref row, pods); if (pods) row = 9;
                 float far = lastDoor && !rear ? Mathf.Min(S.Doors[i] + DoorHalf + 1.15f, S.Length - S.TailLen * 0.42f) : S.Doors[i] + DoorHalf + 0.12f; if (rear) far = S.Doors[i] + DoorHalf + 1.25f; Shell(w, to, far, false, false); Cross(w, S.Doors[i], rear);
                 if (bath > 0) { if (wide) { foreach (int s in new[] { -1, 1 }) { Bath(w, to, stop, Mathf.Abs(aisles[0]) + 0.34f, s); Walk(w, aisles[s < 0 ? 0 : 1] - 0.12f, aisles[s < 0 ? 0 : 1] + 0.12f, to - 0.2f, stop + 0.6f); } Core(w, to + 0.03f, stop - 0.03f, Mathf.Abs(aisles[0]) - 0.36f); } else { foreach (int s in new[] { -1, 1 }) Bath(w, to, stop, 0.36f, s); Walk(w, -0.13f, 0.13f, to - 0.2f, stop + 0.4f); } } else Walk(w, -0.12f, 0.12f, to - 0.2f, stop + 0.4f);
@@ -362,6 +377,14 @@ namespace PocketPet
             var k = w.K; float F = w.F, mid = (d0 + d1) / 2, L = d1 - d0; k.Box(w.Wood, V(0, F + 0.52f, S.Z(mid)), V(half * 2, 1.04f, L), 0, 0.5f); k.Box(w.White, V(0, F + 1.06f, S.Z(mid)), V(half * 2 + 0.06f, 0.04f, L + 0.06f), 0, 0.5f, true, true); foreach (int s in new[] { -1, 1 }) w.Lit.Box(w.Warm, V(s * (half + 0.005f), F + 1.01f, S.Z(mid)), V(0.012f, 0.02f, L), 0, 0.5f, true, true); k.Box(w.Trim, V(0, F + 0.10f, S.Z(mid)), V(half * 2 + 0.02f, 0.04f, L + 0.02f), 0, 0.5f, true, true);
             string[] hex = { "#3E5B2C", "#7A2E1D", "#B98A3C", "#24405A", "#C9C2B4" }; for (int i = 0; i < 9; i++) { var c = V(-half * 0.7f + i * half * 0.175f, F + 1.08f, S.Z(mid) + (i % 2 == 0 ? 0.08f : -0.06f)); var m = Shapes.Mat(Shapes.Hex(hex[i % 5]), 0.9f); k.Tube(m, c, c + V(0, 0.19f, 0), 0.036f, 12); k.Tube(m, c + V(0, 0.19f, 0), c + V(0, 0.24f, 0), 0.034f, 10, true, 0.013f); k.Tube(m, c + V(0, 0.24f, 0), c + V(0, 0.30f, 0), 0.013f, 8); } for (int i = 0; i < 6; i++) { var c = V(half * 0.8f, F + 1.08f, S.Z(mid) - L * 0.36f + i * L * 0.14f); k.Tube(w.Glass, c, c + V(0, 0.10f, 0), 0.026f, 10, true, 0.034f); }
             foreach (int s in new[] { -1, 1 }) w.C.Spots.Add(new AirCabin.Spot { Kind = "bar", Say = "Have a drink", At = V(s * (half + 0.25f), F, S.Z(mid)), Near = 0.8f });
+        }
+
+        /// On a single-aisle one the galley by the door turns into a bar: lit shelves of bottles over a marble top, and glasses out.
+        void Shelf(CabinWork w, float d0, float d1, float x)
+        {
+            var k = w.K; float F = w.F, mid = (d0 + d1) / 2, L = d1 - d0 - 0.10f, f = x + 0.13f; k.Box(w.White, V(f, F + 0.965f, S.Z(mid)), V(0.40f, 0.03f, L), 0, 0.5f, true, true); k.Box(w.Wood, V(x - 0.045f, F + 0.48f, S.Z(mid)), V(0.02f, 0.94f, L), 0, 0.5f, true, true); w.Lit.Box(w.Warm, V(x - 0.058f, F + 0.92f, S.Z(mid)), V(0.008f, 0.02f, L), 0, 0.5f, true, true); string[] hex = { "#3E5B2C", "#7A2E1D", "#B98A3C", "#24405A", "#C9C2B4" };
+            for (int row = 0; row < 2; row++) { float y = F + 1.16f + row * 0.36f; k.Box(w.Wood, V(f + 0.06f, y, S.Z(mid)), V(0.18f, 0.02f, L), 0, 0.5f, true, true); w.Lit.Box(w.Warm, V(f + 0.145f, y + 0.02f, S.Z(mid)), V(0.008f, 0.02f, L), 0, 0.5f, true, true); for (int i = 0; i < 7; i++) { var c = V(f + 0.05f, y + 0.01f, S.Z(d0 + 0.12f + (L - 0.14f) * i / 6)); var m = Shapes.Mat(Shapes.Hex(hex[(i + row * 2) % 5]), 0.9f); k.Tube(m, c, c + V(0, 0.17f, 0), 0.034f, 10); k.Tube(m, c + V(0, 0.17f, 0), c + V(0, 0.27f, 0), 0.030f, 8, true, 0.012f); } }
+            for (int i = 0; i < 4; i++) { var c = V(f - 0.12f, F + 0.98f, S.Z(d0 + 0.2f + i * 0.16f)); k.Tube(w.Glass, c, c + V(0, 0.10f, 0), 0.026f, 10, true, 0.034f); } w.C.Spots.Add(new AirCabin.Spot { Kind = "bar", Say = "Have a drink", At = V(0, F, S.Z(mid)), Near = 0.7f });
         }
 
         /// Closets and a crew station filling the middle between two aisles.
@@ -458,7 +481,7 @@ namespace PocketPet
             if (work)
             {
                 // Nine seats, one on the left and two on the right, and the wide door at the back with its steps.
-                int row = 0; for (float d = back + 0.62f; d < S.BigDoor - 0.45f; d += 0.84f) { row++; Pads(w, V(-X(d, 0.42f), F, S.Z(d)), 0.42f, seatTall, row + "A", -1); Pads(w, V(X(d, 0.42f), F, S.Z(d)), 0.42f, seatTall, row + "C", 1); }
+                int row = 0; if (Airline.Freight(S)) { float fx = InsideAt(back + 1.5f, F + 0.5f) - 0.10f; foreach (int s in new[] { -1, 1 }) Freight(w, s < 0 ? -fx : 0.30f, s < 0 ? -0.30f : fx, back + 0.45f, S.BigDoor - 0.55f); } else for (float d = back + 0.62f; d < S.BigDoor - 0.45f; d += 0.84f) { row++; Pads(w, V(-X(d, 0.42f), F, S.Z(d)), 0.42f, seatTall, row + "A", -1); Pads(w, V(X(d, 0.42f), F, S.Z(d)), 0.42f, seatTall, row + "C", 1); }
                 float o = S.BigDoor, x = InsideAt(o, F + 0.6f); w.K.Box(w.Red, V(-x + 0.05f, F + 0.62f, S.Z(o) + 0.3f), V(0.03f, 0.03f, 0.16f), 0, 0.5f, true, true); for (int i = 0; i < 3; i++) w.K.Box(w.Hard, V(0.38f, F + 0.17f + i % 2 * 0.02f, S.Z(o + 0.55f - i * 0.36f)), V(0.44f, 0.34f - i * 0.05f, 0.30f), i * 9 - 6, 0.5f); for (int i = 0; i < 5; i++) { float y = F + 0.15f + i * 0.2f; w.K.Tube(w.Trim, V(0.12f, y, S.Z(o - 0.42f)), V(0.62f, y, S.Z(o - 0.42f)), 0.006f, 4, false); } for (int i = 0; i < 4; i++) w.K.Tube(w.Trim, V(0.14f + i * 0.155f, F + 0.05f, S.Z(o - 0.42f)), V(0.14f + i * 0.155f, F + 1.02f, S.Z(o - 0.42f)), 0.006f, 4, false);
                 w.C.Spots.Add(new AirCabin.Spot { Kind = "out", Say = "Climb out", At = V(-0.25f, F, S.Z(o)), Near = 0.8f, Yaw = -90 }); w.C.Start = V(0, F, S.Z(o)); w.C.StartYaw = 0; w.K.Box(w.Hard, V(0, F + 0.004f, S.Z(o)), V(0.9f, 0.008f, 1.2f), 0, 0.5f); return;
             }

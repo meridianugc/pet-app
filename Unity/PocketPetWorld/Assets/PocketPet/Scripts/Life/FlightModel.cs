@@ -24,7 +24,7 @@ namespace PocketPet
         public float Mass = 1080, Wing = 16.2f, Pull = 3500, Watts = 95000, Quick = 1, Base = 1.95f, TooFast = 78;
         /// How hard the brakes hold, how much of the lift is left on the ground once the spoilers are up, how far the nose
         /// comes up on the runway and from what speed, the steepest climb it takes and how far it banks.
-        public float Grip = 0.5f, Spoiled = 1, MaxNose = 11, NoseFrom = 12, Steep = 21, Lean = 54;
+        public float Slick = 1, Grip = 0.5f, Spoiled = 1, MaxNose = 11, NoseFrom = 12, Steep = 21, Lean = 54;
         float Weight => Mass * G; const float Slope = 5;     // lift per radian
         /// The air it flies in, moving over the ground (metres a second). Close to the ground there's less of it.
         public Vector3 Wind;
@@ -39,6 +39,9 @@ namespace PocketPet
 
         /// A 737 half full: 58 tonnes. Its engines push harder than the real ones and it brakes harder, so 1,500 m is plenty.
         public static FlightModel Medium() => new FlightModel { Mass = 58000, Wing = 125, Pull = 275000, Watts = 22000000, Quick = 0.55f, Base = 15.6f, TooFast = 172, Grip = 0.42f, Spoiled = 0.15f, MaxNose = 8.5f, NoseFrom = 52, Steep = 15, Lean = 36 };
+
+        /// This one, with her upgrades and her wear.
+        public static FlightModel For(AirSpec s) { var f = For(s.Id); if (s.Fit == null) return f; f.Pull *= s.Fit.Pull; f.Watts *= s.Fit.Pull; f.Grip *= s.Fit.Grip; f.Slick = s.Fit.Slick; return f; }
 
         /// How each plane in the fleet flies: weight, wing and engines close to the real one's, half full. Jets push and brake harder than real, so the runways are long enough.
         public static FlightModel For(string id)
@@ -144,7 +147,7 @@ namespace PocketPet
             if (Stalled && V > vs * 1.13f && stick.y < 0.75f || V > vs * 1.3f) Stalled = false;
             float cl = Mathf.Clamp(asked, -0.7f, most); if (Stalled) cl = most * 0.6f;
             float lift = cl * q * Wing; Load = lift / Weight;
-            float near = Mathf.Clamp01(high / 9), drag = q * Wing * (0.030f + 0.05f * F + 0.012f * (1 - Power) + 0.054f * Mathf.Lerp(0.45f, 1, near) * cl * cl + (Stalled ? 0.05f : 0));
+            float near = Mathf.Clamp01(high / 9), drag = q * Wing * (0.030f + 0.05f * F + 0.012f * (1 - Power) + 0.054f * Slick * Mathf.Lerp(0.45f, 1, near) * cl * cl + (Stalled ? 0.05f : 0));
             V = Mathf.Max(6, V + ((thrust - drag) / Mass - G * Mathf.Sin(g)) * dt);
             Gamma = Mathf.Clamp(Gamma + (lift * cb / Mass - G * Mathf.Cos(g)) / V * Mathf.Rad2Deg * dt, -70, 40);
             Yaw += lift * Mathf.Sin(Bank * Mathf.Deg2Rad) / (Mass * V * Mathf.Max(Mathf.Cos(g), 0.3f)) * Mathf.Rad2Deg * dt;

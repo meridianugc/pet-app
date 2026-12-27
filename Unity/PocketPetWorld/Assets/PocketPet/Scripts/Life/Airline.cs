@@ -35,7 +35,7 @@ namespace PocketPet
     [Serializable]
     public class AirlineSave
     {
-        public string name = "", hex = "#12315E", trim = "#2D6CDF"; public double clock = 6 * 60; public float stars = 3, fame; public int purse, day, nextRoute = 1, trips, people, paid, rivalAt, oddsFlown; public long earned; public bool open;
+        public string name = "", hex = "#12315E", trim = "#2D6CDF"; public double clock = 6 * 60; public float stars = 3, fame, hands; public int purse, day, nextRoute = 1, trips, people, paid, rivalAt, oddsFlown; public long earned; public bool open;
         public bool noRings; public List<AirRoute> routes = new List<AirRoute>(); public List<AirHand> crew = new List<AirHand>(), asking = new List<AirHand>(); public List<AirBuzz> buzz = new List<AirBuzz>(); public List<AirGuest> guests = new List<AirGuest>(); public List<string> news = new List<string>(), rights = new List<string>(), odds = new List<string>();     // rights: cities you may land at
     }
 
@@ -63,19 +63,23 @@ namespace PocketPet
             "cv440" => (1900, 460, 1.7f), "atr72" => (1500, 510, 1.35f), "e175" => (4000, 830, 1.35f), "737" => (5600, 830, 1.12f), "a320" => (6100, 830, 1.12f), "787" => (14100, 905, 1.35f), _ => (14300, 910, 1.55f),
         };
         /// Seats you can sell: up front in a small one somebody has to fly it.
-        public static int Seats(AirSpec s) => s.Card.seats - (s.Card.seats <= 10 ? 1 : 0);
-        public static bool Small(AirSpec s) => s.Card.seats < 20;
+        public static int Seats(AirSpec s) => s.Card.seats - (!Freight(s) && s.Card.seats <= 10 ? 1 : 0);
+        public static bool Small(AirSpec s) => s.Stock.seats < 20;
+        /// Seats out, a big door in her side: what she sells is tons.
+        public static bool Freight(AirSpec s) => s.Fit != null && s.Fit.Freight;
+        /// How far she goes with what's been bolted onto her.
+        public static float Range(AirSpec s) => Legs(s.Id).km * (s.Fit?.Reach ?? 1);
 
         /// Minutes in the air one way, on the airline's clock. The world's a bit smaller here than the real one.
         public static int Air(AirSpec s, float km) => Mathf.RoundToInt(16 + km / Legs(s.Id).kmh * 60 * 0.62f);
-        public static int Turn(AirSpec s) => Small(s) ? 20 : s.Card.seats < 100 ? 30 : s.Card.seats < 200 ? 40 : 65;
+        public static int Turn(AirSpec s) => Small(s) ? 20 : s.Stock.seats < 100 ? 30 : s.Stock.seats < 200 ? 40 : 65;
         /// The whole block on the wheel: out, a turn there, back, and getting ready for the next one.
         public static int Block(AirSpec s, AirRoute r) => Air(s, r.Km) * 2 + Turn(s) * 2;
 
         /// Why she can't fly it, or null.
         public string Cannot(AirSpec s, AirRoute r)
         {
-            if (r.Km > Legs(s.Id).km) return "Too far for her. She runs dry at " + Mathf.RoundToInt(Legs(s.Id).km * 0.621f / 10) * 10 + " miles."; int need = s.Card.need;
+            if (r.Km > Range(s)) return "Too far for her. She runs dry at " + Mathf.RoundToInt(Range(s) * 0.621f / 10) * 10 + " miles."; int need = s.Card.need;
             foreach (var p in new[] { r.A, r.B }) { int run = Runway(p, out bool grass); if (need > run && !(need <= 700 && run >= 700)) return "The runway at " + p.Name + " is too short for her."; if (grass && !s.Grass) return p.Name + " is grass, and she needs pavement."; }
             return null;
         }
@@ -87,7 +91,7 @@ namespace PocketPet
         // ---------- Who wants to go ----------
 
         /// One seat, one way, before you turn the dial.
-        public static float Fare(AirSpec s, float km) => (62 + 0.42f * Mathf.Pow(km, 0.78f)) * Legs(s.Id).fare;
+        public static float Fare(AirSpec s, float km) => Plain(s, km) * (s.Fit?.Fare(km, Small(s)) ?? 1); static float Plain(AirSpec s, float km) => (62 + 0.42f * Mathf.Pow(km, 0.78f)) * Legs(s.Id).fare;
         public static int Ticket(AirSpec s, AirRoute r) => Mathf.Max(5, Mathf.RoundToInt(Fare(s, r.Km) * r.price / 5) * 5);
 
         /// How a place sells right now: skiers in winter, beaches when it's cold at home, a big game, a holiday.
@@ -112,12 +116,13 @@ namespace PocketPet
         /// Seats that would fill on this departure, before luck.
         public float Fill(AirSpec s, AirRoute r, int at, int flights)
         {
-            float day = Want(r); if (Small(s)) { float few = (5 + day * 0.05f) * (0.55f + Seats(s) * 0.09f); return Mathf.Min(Seats(s), few * Hour(at) * Mood(r.price) / (0.35f + 0.65f * Mathf.Max(1, flights)) * 2.2f); }
+            float day = Want(r); if (Freight(s)) return Mathf.Min(Seats(s), (8 + day * 0.10f) * Mood(r.price) / (0.5f + 0.5f * Mathf.Max(1, flights)));      // boxes don't mind what time it is
+            if (Small(s)) { float few = (5 + day * 0.05f) * (0.55f + Seats(s) * 0.09f); return Mathf.Min(Seats(s), few * Hour(at) * Mood(r.price) / (0.35f + 0.65f * Mathf.Max(1, flights)) * 2.2f); }
             return Mathf.Min(Seats(s), day * Hour(at) * Mood(r.price) / (0.6f + Mathf.Max(1, flights)) * 1.25f);
         }
 
         /// Fuel, fees, food and wear for the round trip, and what a mechanic's worth takes off it.
-        public float Cost(AirSpec s, AirRoute r) { float full = Seats(s) * Fare(s, r.Km); return 2 * (full * (Small(s) ? 0.3f : 0.36f) + 30 + s.Card.seats * 1.5f) * (1 - 0.012f * Mathf.Min(8, Skill(2) * Count(2) / Mathf.Max(1, Planes.Count))); }
+        public float Cost(AirSpec s, AirRoute r) { float full = (s.Stock.seats - (Small(s) ? 1 : 0)) * Plain(s, r.Km); return 2 * (full * (Small(s) ? 0.3f : 0.36f) * (s.Fit?.Thirst ?? 1) + 30 + (Freight(s) ? 0 : s.Card.seats * 1.5f)) * (1 - 0.012f * Mathf.Min(8, Skill(2) * Count(2) / Mathf.Max(1, Planes.Count))); }
 
         /// What a trip at this time should bring in, for the wheel and the price dial.
         public int Guess(AirSpec s, AirRoute r, int at, int flights) => Mathf.RoundToInt(2 * Fill(s, r, at, flights) * Ticket(s, r) - Cost(s, r));
@@ -141,15 +146,18 @@ namespace PocketPet
         public int Teams(OwnedPlane p) { int w = Worked(p); return w == 0 ? 0 : w > 720 ? 2 : 1; }
         public List<AirHand> Crew(OwnedPlane p, int role) => A.crew.FindAll(c => c.role == role && c.plane == p.tail);
         bool Ready(AirHand c) => c.off <= A.clock && c.course == 0;
-        public bool NeedsCabin(AirSpec s) => s.Card.seats >= 20;
+        public bool NeedsCabin(AirSpec s) => s.Stock.seats >= 20 && !Freight(s);
         int Count(int role) { int n = 0; foreach (var c in A.crew) if (c.role == role) n++; return n; }
         float Skill(int role) { float s = 0; int n = 0; foreach (var c in A.crew) if (c.role == role) { s += c.skill; n++; } return n == 0 ? 0 : s / n; }
 
         /// Why she isn't going anywhere, or null.
         public string Grounded(OwnedPlane p)
         {
-            if (p.slots == null || p.slots.Count == 0) return "Nothing on her wheel."; if (!Crew(p, 0).Exists(Ready)) return Crew(p, 0).Count == 0 ? "No pilot." : "Her pilot is off."; if (NeedsCabin(p.Spec) && !Crew(p, 1).Exists(Ready)) return Crew(p, 1).Count == 0 ? "No cabin crew." : "Her cabin crew is off."; return null;
+            if (p.slots == null || p.slots.Count == 0) return "Nothing on her wheel."; if (Worn(p) is string worn) return worn; if (!Crew(p, 0).Exists(Ready)) return Crew(p, 0).Count == 0 ? "No pilot." : "Her pilot is off."; if (NeedsCabin(p.Spec) && !Crew(p, 1).Exists(Ready)) return Crew(p, 1).Count == 0 ? "No cabin crew." : "Her cabin crew is off."; return null;
         }
+
+        /// The part that keeps her on the ground, in words, or null.
+        public static string Worn(OwnedPlane p) => (p.Spec.Fit?.Dead ?? -1) switch { 0 => "Her engines are worn out. Get her in the hangar.", 1 => "Her tires are down to the cords. Get her in the hangar.", 2 => "There's a crack in her skin. Get her in the hangar.", 3 => "Her instruments are dead. Get her in the hangar.", _ => null };
 
         // ---------- Time ----------
 
@@ -179,7 +187,7 @@ namespace PocketPet
             int n = Daily(r.id); float luck = 0.82f + 0.34f * (float)R.NextDouble(); var t = new AirTrip { route = r.id, left = A.clock, go = Air(s, r.Km), turn = Turn(s), back = Air(s, r.Km) }; t.paxOut = Mathf.Clamp(Mathf.RoundToInt(Fill(s, r, slot.at, n) * luck), 1, Seats(s)); t.paxBack = Mathf.Clamp(Mathf.RoundToInt(Fill(s, r, Mod(slot.at + t.go + t.turn), n) * (0.82f + 0.34f * (float)R.NextDouble())), 1, Seats(s));
             // Late: tired people, bad weather, not enough hands on the ground.
             float bad = 0.07f + storm * 0.6f; foreach (var c in A.crew) if (c.plane == p.tail) bad += Mathf.Max(0, c.tired - 60) * 0.004f + Mathf.Max(0, 35 - c.mood) * 0.004f; float gates = (Count(3) + 1f) * (0.6f + 0.08f * Skill(3)) / Mathf.Max(1, Planes.Count); bad += Mathf.Clamp01(0.7f - gates) * 0.22f; float hands = (Count(2) + 0.5f) * (0.6f + 0.08f * Skill(2)) / Mathf.Max(1, Planes.Count); bad += Mathf.Clamp01(0.6f - hands) * 0.22f;
-            bad *= 1 - Tower(p); if (R.NextDouble() < bad) { t.late = 10 + (int)(R.NextDouble() * R.NextDouble() * 90) + (int)(storm * 40); t.left += t.late; }
+            bad += s.Fit?.Risk ?? 0; bad *= 1 - Tower(p); if (R.NextDouble() < bad) { t.late = 10 + (int)(R.NextDouble() * R.NextDouble() * 90) + (int)(storm * 40); t.left += t.late; }
             p.trip = t; Board(p, r, t); Left(p, t);
         }
 
@@ -197,11 +205,11 @@ namespace PocketPet
             var r = Route(t.route); var s = p.Spec; if (r == null) { Home(p, t); return; } int seats = Seats(s); float skill = 0, care = 0, joy = 0; int a = 0, b = 0;
             foreach (var c in A.crew) if (c.plane == p.tail) { if (c.role == 0) { skill += c.skill; a++; } else if (c.role == 1) { care += c.skill; b++; } joy += c.mood; } if (a > 0) skill /= a; if (b > 0) care /= b; if (a + b > 0) joy /= a + b; if (!NeedsCabin(s)) care = skill * 0.7f + 2; if (t.mine) skill = Mathf.Max(skill, 7);
             // Out of five: good hands up front, a smile in the back, on time, a fair price.
-            float rate = 2.55f + 0.09f * skill + 0.12f * care + 0.006f * (joy - 50) - 0.018f * t.late - Mathf.Max(0, r.price - 1.15f) * 1.5f + Mathf.Max(0, 1 - r.price) * 0.5f + ((float)R.NextDouble() - 0.5f) * 0.7f + t.rate; if (p.fame > 1) rate += 0.15f; rate = Mathf.Clamp(rate, 1, 5); int people = t.paxOut + t.paxBack; t.rate = rate;
-            A.stars = Mathf.Lerp(A.stars, rate, Mathf.Clamp(0.03f + people * 0.00006f, 0.03f, 0.06f)); int take = Mathf.RoundToInt(people * Ticket(s, r) - Cost(s, r)); A.purse += take; A.earned += take; A.trips++; A.people += people; A.fame = Mathf.Min(10, A.fame + (rate - 3) * 0.004f * Mathf.Sqrt(people / 40f)); if (A.fame < 0) A.fame = 0;
-            r.flown++; r.people += people; r.earned += take; r.full = r.flown == 1 ? people / (2f * seats) : Mathf.Lerp(r.full, people / (2f * seats), 0.3f); p.flights += 2; p.hours += t.go / 30f;
+            float rate = 2.55f + 0.09f * skill + 0.12f * care + 0.006f * (joy - 50) - 0.018f * t.late - Mathf.Max(0, r.price - 1.15f) * 1.5f + Mathf.Max(0, 1 - r.price) * 0.5f + ((float)R.NextDouble() - 0.5f) * 0.7f + t.rate + (s.Fit?.Joy(r.Km) ?? 0); bool boxes = Freight(s); if (p.fame > 1) rate += 0.15f; rate = Mathf.Clamp(rate, 1, 5); int people = t.paxOut + t.paxBack; t.rate = rate; if (s.Fit != null) for (int leg = 0; leg < 2; leg++) s.Fit.Fly(t.go / 60f, people / 2, R);
+            if (!boxes) A.stars = Mathf.Lerp(A.stars, rate, Mathf.Clamp(0.03f + people * 0.00006f, 0.03f, 0.06f)); int take = Mathf.RoundToInt(people * Ticket(s, r) - Cost(s, r)); A.purse += take; A.earned += take; A.trips++; if (!boxes) A.people += people; if (!boxes) A.fame = Mathf.Min(10, A.fame + (rate - 3) * 0.004f * Mathf.Sqrt(people / 40f)); if (A.fame < 0) A.fame = 0;
+            r.flown++; if (!boxes) r.people += people; r.earned += take; r.full = r.flown == 1 ? people / (2f * seats) : Mathf.Lerp(r.full, people / (2f * seats), 0.3f); p.flights += 2; p.hours += t.go / 30f;
             foreach (var c in A.crew) if (c.plane == p.tail) { c.flights += 2; Learn(c, 0.02f + t.All * 0.00005f); c.tired = Mathf.Min(100, c.tired + t.All / 60f * 5.2f / Mathf.Max(1, Crew(p, c.role).Count)); }
-            Stories(p, r, t, take); Home(p, t);
+            Mechanics(); if (!boxes) Stories(p, r, t, take); Home(p, t);
         }
 
         void Learn(AirHand c, float n) => c.skill = Mathf.Min(10, c.skill + n * (c.quirk == 3 ? 1.6f : 1) * (1.15f - c.skill * 0.1f));
@@ -210,8 +218,17 @@ namespace PocketPet
         void Midnight()
         {
             A.day++; int pay = 0; foreach (var c in A.crew) { pay += c.wage; c.days++; } if (A.purse >= pay) A.purse -= pay; else { bool any = pay > 0; A.purse = 0; if (any) { foreach (var c in A.crew) c.mood = Mathf.Max(0, c.mood - 9); Say("airpay", "Hank", "The airline couldn't cover everybody's pay today. They won't take that many times."); } }
-            int keep = pay * 2 + 4000 + Planes.Count * 1500; if (A.purse > keep * 1.3f) { int over = (A.purse - keep) / 100 * 100; A.purse -= over; A.paid += over; PayOut(over); }
+            float hands = 0; foreach (var c in A.crew) if (c.role == 2 && Ready(c)) hands += 0.03f + 0.055f * c.skill; A.hands = Mathf.Min(hands * 1.5f, A.hands + hands); Mechanics(); int keep = pay * 2 + 4000 + Planes.Count * 1500; if (A.purse > keep * 1.3f) { int over = (A.purse - keep) / 100 * 100; A.purse -= over; A.paid += over; PayOut(over); }
             A.buzz.RemoveAll(b => b.until <= A.clock); if (A.routes.Count > 0 && R.NextDouble() < 0.16) Buzz(); Applicants();
+        }
+
+        /// Overnight, and whenever one comes home, your mechanics take the worst part first, for as long as their hands and the purse last.
+        void Mechanics()
+        {
+            for (int i = 0; i < 40 && A.hands > 0.01f; i++)
+            {
+                OwnedPlane p = null; float most = 0.3f; foreach (var o in Planes) if (o.trip == null && o.Spec.Fit is AirFit x && x.Most > most) { most = x.Most; p = o; } if (p == null) return; var f = p.Spec.Fit; int part = f.Worst; float by = Mathf.Min(A.hands, f.worn[part]); int cost = Mathf.RoundToInt(f.MendCost(p.Spec.Stock.price, part, true) * by / Mathf.Max(0.05f, f.worn[part])); if (cost > A.purse) return; A.purse -= cost; A.hands -= by; f.worn[part] -= by; if (f.worn[part] < 0.02f) f.Mend(part);
+            }
         }
 
         static readonly (string what, float much, Func<AirWorld.Port, bool> fits)[] Buzzes =

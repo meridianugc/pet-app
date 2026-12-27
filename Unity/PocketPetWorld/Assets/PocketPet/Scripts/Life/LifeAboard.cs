@@ -30,7 +30,7 @@ namespace PocketPet
         {
             if (readyFor != st) { DropReady(); readyFor = st; }
             if (st == null || readyStep >= 3 || Time.unscaledTime < readyDue) return; readyDue = Time.unscaledTime + 0.12f; Beyond.Prepare(Town);
-            if (readyStep == 0) { readyShip = Skylark.Build(transform, st.At, st.Yaw, st.S, st.Paint); readyShip.enabled = false; readyShip.gameObject.SetActive(false); }
+            if (readyStep == 0) { readyShip = Skylark.Build(transform, st.At, st.Yaw, st.Own == null && st.Lost == null ? AirSpec.Fitted(st.S.Id, new AirFit()) : st.S, st.Paint); readyShip.enabled = false; readyShip.gameObject.SetActive(false); }
             else if (readyStep == 1) { readyShip.SetMap(TownPicture()); readyShip.Close(true); }
             else readyCabin = readyShip.Air.Cabin(readyShip.transform);
             readyStep++;
@@ -202,7 +202,7 @@ namespace PocketPet
             CheckEnd(false, null); var st = flight; flight = null; var ship = flySky; var cabin = flightCabin; flightCabin = null; var p = flyer.Pos; float yaw = flyer.Yaw; ship.transform.SetParent(transform, true); ship.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0));
             // The field's own plane stands where it stood.
             fieldPlane = null; PutKestrelAway(); if (fieldPlane != null) { PlaneSolid(true); if (planeOut) PlaneSpot(planeAt, planeAtYaw); else PlaneSpot(fieldPark, fieldParkYaw); } flySky = fieldPlane != null ? fieldPlane.GetComponent<Skylark>() : null;
-            st.At = p; st.Yaw = yaw; if (st.Own != null) { st.Own.At = p; st.Own.yaw = yaw; st.Own.land = Abroad.Here != null ? Abroad.Here.Id : ""; st.Own.landDay = Save.day; st.Own.fuel = flyFuel; st.Own.flights++; st.Own.hours += flySince / 60; PlaneFlown(st.Own); }
+            st.At = p; st.Yaw = yaw; if (st.Own != null) { st.Own.At = p; st.Own.yaw = yaw; st.Own.land = Abroad.Here != null ? Abroad.Here.Id : ""; st.Own.landDay = Save.day; st.Own.fuel = flyFuel; st.Own.flights++; st.Own.hours += flySince / 60; WornByFlying(st.Own); PlaneFlown(st.Own); }
             Stand(st); GoInside(st, ship, cabin); Buckle(); if (crewSeat != null) { inCabin.Pit = false; inCabin.Seat = crewSeat; inCabin.Yaw = crewYaw; crewSeat = null; } TripParked(); if (st.S.SitOnly && trip == null) StartCoroutine(OutWhenStopped(ship));
         }
 

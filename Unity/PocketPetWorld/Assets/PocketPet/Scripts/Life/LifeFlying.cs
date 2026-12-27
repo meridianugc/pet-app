@@ -71,7 +71,7 @@ namespace PocketPet
             flySky = fieldPlane.GetComponent<Skylark>(); flySky.enabled = true;
             var at = fieldPlane.position; float yaw = fieldPlane.eulerAngles.y;
             at.y = PocketPet.Town.GroundY(at.x, at.z, at.y + 0.5f);
-            flyer = flySky.Big ? FlightModel.For(flySky.Air.S.Id) : flySky.Dark ? FlightModel.Dark() : flySky.Twin ? FlightModel.Twin() : new FlightModel(); flyer.Park(at, yaw); flyFuel = flySky.Big || flySky.Dark || flySky.Twin ? 1 : Save.planeFuel; flyLast = 9; flyGo = 0;
+            flyer = flySky.Big ? FlightModel.For(flySky.Air.S) : flySky.Dark ? FlightModel.Dark() : flySky.Twin ? FlightModel.Twin() : new FlightModel(); flyer.Park(at, yaw); flyFuel = flySky.Big || flySky.Dark || flySky.Twin ? 1 : Save.planeFuel; flyLast = 9; flyGo = 0;
             flyHome = at; flyAir = new AirMap(at); StartCoroutine(flyAir.Start(Town.Roofs));
             InPlane = true; flyAuto = false; landTo = null; woundTurn = 0; wound = default; birdAt = -1; Trouble = null; airRough = 0; later.Clear(); flyCrashed = false; flyCockpit = false; flyLeft = false; flySince = flyAloft = 0; flyWorst = 0; flyBounces = 0; flyBlocked = 0; flyShake = 0; flyLook = flyLookUp = 0; flyOnField = true;
             flyBail = false; flyHurt = 0; heliWait = 0; underKey = 0; flyWas = at; FlyViewOn(at, yaw);
@@ -168,7 +168,7 @@ namespace PocketPet
             float dt = Mathf.Min(Time.deltaTime, 0.12f);
             if (dt <= 0) return;
             flySince += dt;
-            RenderSettings.fogStartDistance = 420; RenderSettings.fogEndDistance = FlyView - 150; Rig.Cam.farClipPlane = FlyView;
+            RenderSettings.fogStartDistance = 420; RenderSettings.fogEndDistance = FlyView - 150; Rig.Cam.farClipPlane = FlyView; FlyMurk();
             if (oddFog > 0) { RenderSettings.fogStartDistance = 20; RenderSettings.fogEndDistance = oddFog; }
             if (jetRide) return;                 // the lift has her
             if (flyCrashed) { CrashCamera(dt); return; }
@@ -283,7 +283,7 @@ namespace PocketPet
                 Hud.Say(word, hard < 1.5f ? Hud.Mint : hard < 2.6f ? Hud.Gold : Hud.Coral, 3);
                 FlyStars(hard < 0.8f ? 3 : hard < 1.6f ? 2 : hard < 2.8f ? 1 : 0);
                 if (odd != null && odd.Sim) { SimLanded(score); return; }
-                if (strip != null) { LandedAt(strip, hard); Landed(strip, touches); Save.fieldFlights++; GainXp(Skill.Driving, hard < 0.8f ? 50 : hard < 1.6f ? 35 : 20); }
+                WornByLanding(hard); if (strip != null) { LandedAt(strip, hard); Landed(strip, touches); Save.fieldFlights++; GainXp(Skill.Driving, hard < 0.8f ? 50 : hard < 1.6f ? 35 : 20); }
                 TripLanded(strip, score, hard);
             }
         }

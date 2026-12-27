@@ -182,7 +182,7 @@ namespace PocketPet
         /// Who's on board, decided as the door closes. Usually nobody you'd know.
         void Board(OwnedPlane p, AirRoute r, AirTrip t)
         {
-            t.who = ""; if (A.trips < 3 || R.NextDouble() > 0.11) return; var can = new List<string>(); foreach (var g in Guests) { var s = A.guests.Find(x => x.id == g.Id); int step = s?.step ?? 0; if (step >= g.Steps.Length || s != null && s.next > A.clock) continue; if (s == null && A.guests.FindAll(x => { var o = Array.Find(Guests, y => y.Id == x.id); return o != null && x.step < o.Steps.Length; }).Count >= 3) continue; var w = g.Steps[step].When; if (w != null && !w(r)) continue; can.Add(g.Id); }
+            t.who = ""; if (Freight(p.Spec) || A.trips < 3 || R.NextDouble() > 0.11) return; var can = new List<string>(); foreach (var g in Guests) { var s = A.guests.Find(x => x.id == g.Id); int step = s?.step ?? 0; if (step >= g.Steps.Length || s != null && s.next > A.clock) continue; if (s == null && A.guests.FindAll(x => { var o = Array.Find(Guests, y => y.Id == x.id); return o != null && x.step < o.Steps.Length; }).Count >= 3) continue; var w = g.Steps[step].When; if (w != null && !w(r)) continue; can.Add(g.Id); }
             if (can.Count > 0) t.who = can[R.Next(can.Count)];
         }
         public static (string name, string model, int look) Who(string id) { var g = Array.Find(Guests, x => x.Id == id); return g == null ? ("", "Casual_Male", 0) : (g.Name, g.Model, g.Look); }
