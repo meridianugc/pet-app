@@ -1,15 +1,15 @@
 -- elevator to level 7
 PASS  elevator to level 7 started
-PASS  elevator to level 7 finished  (17.7 s, 6.6 s out of sight)
+PASS  elevator to level 7 finished  (18.1 s, 6.9 s out of sight)
 PASS  elevator to level 7: out of sight at least 4 s
 PASS  elevator to level 7: nothing down here borrows a shape from the town  (0 )
-PASS  elevator to level 7: on level 7  (at (16.0, 0.0, 60.5), longest piece 19 ms at piece 148, waterCooler)
+PASS  elevator to level 7: on level 7  (at (16.0, 0.0, 60.5), longest piece 31 ms at piece 148, waterCooler)
 PASS  elevator to level 7: feet on the floor  (0.00)
 PASS  elevator to level 7: standing where you can walk
 PASS  can walk to the crack
 PASS  the crack and the slide started
-PASS  the crack and the slide finished  (30.6 s)
-PASS  out of the pool: in the Nest, on your feet  (at (23.5, 0.0, 26.5), longest piece 101 ms at piece 667, The king)
+PASS  the crack and the slide finished  (32.6 s)
+PASS  out of the pool: in the Nest, on your feet  (at (23.5, 0.0, 26.5), longest piece 65 ms at piece 339, Dripstone)
 PASS  the Nest is found
 PASS  nothing down here borrows a shape from the town  (0 )
 PASS  the-throne: lamps  (24 lit)
@@ -43,38 +43,42 @@ PASS  no gold for a stranger
 PASS  no egg without a gun
 PASS  the hot pool started
 PASS  the hot pool finished  (48.4 s)
-PASS  out of the hot pool: in the Nest, on your feet  (at (23.5, 0.0, 26.5), longest piece 101 ms at piece 667, The king)
+PASS  out of the hot pool: in the Nest, on your feet  (at (23.5, 0.0, 26.5), longest piece 65 ms at piece 339, Dripstone)
+PASS  the hot pool: the way out is on the big button
+FAIL  the hot pool: lets go of you  (6.0 s after asking)
+PASS  the hot pool: never through a wall  (0 )
+PASS  the hot pool: on your feet on open floor  ((23.5, 0.0, 26.5))
 PASS  the king's dial
 PASS  he can't be robbed by hand
 PASS  can pick Make a deal  (One crate of lettuce a day, from the farm on level 6. He pays in cash and doesn't haggle.)
 PASS  a deal
 -- elevator to level 6
 PASS  elevator to level 6 started
-PASS  elevator to level 6 finished  (24.1 s, 13.4 s out of sight)
+PASS  elevator to level 6 finished  (26.1 s, 15.2 s out of sight)
 PASS  elevator to level 6: out of sight at least 4 s
 PASS  elevator to level 6: nothing down here borrows a shape from the town  (0 )
-PASS  elevator to level 6: on level 6  (at (20.0, 0.0, 17.5), longest piece 41 ms at piece 216, Garden)
+PASS  elevator to level 6: on level 6  (at (20.0, 0.0, 17.5), longest piece 39 ms at piece 220, Hedges)
 PASS  elevator to level 6: feet on the floor  (0.00)
 PASS  elevator to level 6: standing where you can walk
 PASS  carrying lettuce
 -- elevator to level 4
 PASS  elevator to level 4 started
-PASS  elevator to level 4 finished  (30.2 s, 18.9 s out of sight)
+PASS  elevator to level 4 finished  (34.4 s, 23.1 s out of sight)
 PASS  elevator to level 4: out of sight at least 4 s
 PASS  elevator to level 4: nothing down here borrows a shape from the town  (0 )
-PASS  elevator to level 4: on level 4  (at (34.0, 0.0, 42.5), longest piece 121 ms at piece 334, Lamp)
+PASS  elevator to level 4: on level 4  (at (34.0, 0.0, 42.5), longest piece 139 ms at piece 170, bookcaseClosedDoors)
 PASS  elevator to level 4: feet on the floor  (0.00)
 PASS  elevator to level 4: standing where you can walk
 PASS  the crown is yours to carry
 -- elevator to level 8
 PASS  elevator to level 8 started
-PASS  elevator to level 8 finished  (26.7 s, 15.9 s out of sight)
+PASS  elevator to level 8 finished  (30.6 s, 20.0 s out of sight)
 PASS  elevator to level 8: out of sight at least 4 s
 PASS  elevator to level 8: nothing down here borrows a shape from the town  (0 )
-PASS  elevator to level 8: on level 8  (at (14.0, 0.0, 64.5), longest piece 27 ms at piece 371, Growths)
+PASS  elevator to level 8: on level 8  (at (14.0, 0.0, 64.5), longest piece 69 ms at piece 309, Dripstone)
 PASS  elevator to level 8: feet on the floor  (0.00)
 PASS  elevator to level 8: standing where you can walk
-PASS  by elevator: in the Nest, on your feet  (at (14.0, 0.0, 64.5), longest piece 27 ms at piece 371, Growths)
+PASS  by elevator: in the Nest, on your feet  (at (14.0, 0.0, 64.5), longest piece 69 ms at piece 309, Dripstone)
 PASS  the king's dial
 PASS  can pick Hand over the crate  (He can smell it from here.)
 PASS  paid for lettuce  ($2500)
@@ -85,7 +89,7 @@ PASS  a friend's handful
 PASS  something hatched
 -- elevator up
 PASS  elevator up started
-PASS  elevator up finished  (17.6 s, 6.7 s out of sight)
+PASS  elevator up finished  (17.6 s, 6.6 s out of sight)
 PASS  elevator up: out of sight at least 4 s
 PASS  elevator up: all of it gone again  (in airhotel)
 PASS  elevator up: feet on the floor  (0.00)
@@ -98,27 +102,27 @@ PASS  the tours pay  ($4000)
 PASS  a line in the great hall  (9 things)
 -- tours on level 5
 PASS  tours on level 5 started
-PASS  tours on level 5 finished  (19.6 s, 8.4 s out of sight)
+PASS  tours on level 5 finished  (20.9 s, 9.7 s out of sight)
 PASS  tours on level 5: out of sight at least 4 s
 PASS  tours on level 5: nothing down here borrows a shape from the town  (0 )
-PASS  tours on level 5: on level 5  (at (54.5, 0.0, 43.5), longest piece 71 ms at piece 87, Bulbs 2)
+PASS  tours on level 5: on level 5  (at (54.5, 0.0, 43.5), longest piece 31 ms at piece 67, Hotel front)
 PASS  tours on level 5: feet on the floor  (0.00)
 PASS  tours on level 5: standing where you can walk
 PASS  tourists on level 5  (7)
 PASS  standing room among them
 -- tours on level 8
 PASS  tours on level 8 started
-PASS  tours on level 8 finished  (27.8 s, 17.1 s out of sight)
+PASS  tours on level 8 finished  (32.6 s, 21.6 s out of sight)
 PASS  tours on level 8: out of sight at least 4 s
 PASS  tours on level 8: nothing down here borrows a shape from the town  (0 )
-PASS  tours on level 8: on level 8  (at (14.0, 0.0, 64.5), longest piece 34 ms at piece 309, Dripstone)
+PASS  tours on level 8: on level 8  (at (14.0, 0.0, 64.5), longest piece 35 ms at piece 309, Dripstone)
 PASS  tours on level 8: feet on the floor  (0.00)
 PASS  tours on level 8: standing where you can walk
 PASS  tourists on level 8  (7)
 PASS  standing room among them
 -- elevator up again
 PASS  elevator up again started
-PASS  elevator up again finished  (17.6 s, 6.7 s out of sight)
+PASS  elevator up again finished  (17.5 s, 6.4 s out of sight)
 PASS  elevator up again: out of sight at least 4 s
 PASS  elevator up again: all of it gone again  (in airhotel)
 PASS  elevator up again: feet on the floor  (0.00)
@@ -128,10 +132,10 @@ PASS  can pick Join it  (Burn the string, keep the photos. The tenth chair, your
 PASS  a member
 -- a member's ride to level 4
 PASS  a member's ride to level 4 started
-PASS  a member's ride to level 4 finished  (27.1 s, 15.8 s out of sight)
+PASS  a member's ride to level 4 finished  (31.8 s, 20.5 s out of sight)
 PASS  a member's ride to level 4: out of sight at least 4 s
 PASS  a member's ride to level 4: nothing down here borrows a shape from the town  (0 )
-PASS  a member's ride to level 4: on level 4  (at (34.0, 0.0, 42.5), longest piece 101 ms at piece 170, bookcaseClosedDoors)
+PASS  a member's ride to level 4: on level 4  (at (34.0, 0.0, 42.5), longest piece 125 ms at piece 170, bookcaseClosedDoors)
 PASS  a member's ride to level 4: feet on the floor  (0.00)
 PASS  a member's ride to level 4: standing where you can walk
 PASS  the favor dial
@@ -141,7 +145,7 @@ PASS  one a week
 PASS  no guard minds you
 -- up from the table
 PASS  up from the table started
-PASS  up from the table finished  (17.5 s, 6.7 s out of sight)
+PASS  up from the table finished  (17.7 s, 6.7 s out of sight)
 PASS  up from the table: out of sight at least 4 s
 PASS  up from the table: all of it gone again  (in airhotel)
 PASS  up from the table: feet on the floor  (0.00)
@@ -154,10 +158,10 @@ PASS  half as much again, twice
 PASS  what you were only running goes back
 -- back down to 8
 PASS  back down to 8 started
-PASS  back down to 8 finished  (30.9 s, 19.6 s out of sight)
+PASS  back down to 8 finished  (35.6 s, 24.3 s out of sight)
 PASS  back down to 8: out of sight at least 4 s
 PASS  back down to 8: nothing down here borrows a shape from the town  (0 )
-PASS  back down to 8: on level 8  (at (14.0, 0.0, 64.5), longest piece 40 ms at piece 399, Growths)
+PASS  back down to 8: on level 8  (at (14.0, 0.0, 64.5), longest piece 66 ms at piece 309, Dripstone)
 PASS  back down to 8: feet on the floor  (0.00)
 PASS  back down to 8: standing where you can walk
 PASS  the king's dial
@@ -167,8 +171,8 @@ PASS  a guard on the floor  ((38.8, 0.0, 52.5))
 PASS  a guard on the floor  ((49.6, 0.0, 51.4))
 PASS  a guard on the floor  ((29.3, 0.0, 43.4))
 PASS  a guard on the floor  ((53.8, 0.0, 45.2))
-PASS  a guard on the floor  ((45.2, 0.0, 32.6))
-PASS  they shoot back  (down to 77)
+PASS  a guard on the floor  ((45.3, 0.0, 32.6))
+PASS  they shoot back  (down to 82)
 PASS  knocked out: by the elevator
 PASS  he's cross with you
 PASS  his guard is back
@@ -176,10 +180,10 @@ PASS  run for it
 PASS  out with the egg  ($25000)
 -- down for the rest
 PASS  down for the rest started
-PASS  down for the rest finished  (29.1 s, 20.1 s out of sight)
+PASS  down for the rest finished  (32.3 s, 23.4 s out of sight)
 PASS  down for the rest: out of sight at least 4 s
 PASS  down for the rest: nothing down here borrows a shape from the town  (0 )
-PASS  down for the rest: on level 8  (at (14.0, 0.0, 64.5), longest piece 33 ms at piece 397, Growths)
+PASS  down for the rest: on level 8  (at (14.0, 0.0, 64.5), longest piece 56 ms at piece 122, Cave Floor)
 PASS  down for the rest: feet on the floor  (0.00)
 PASS  down for the rest: standing where you can walk
 PASS  the egg's gone
@@ -191,10 +195,11 @@ PASS  can pick His tribute  (Once a week, counted out loud, with a lot of sighin
 PASS  the panel is up
 -- elevator up at last
 PASS  elevator up at last started
-PASS  elevator up at last finished  (17.5 s, 6.7 s out of sight)
+PASS  elevator up at last finished  (17.4 s, 6.4 s out of sight)
 PASS  elevator up at last: out of sight at least 4 s
 PASS  elevator up at last: all of it gone again  (in airhotel)
 PASS  elevator up at last: feet on the floor  (0.00)
 PASS  elevator up at last: standing where you can walk
 PASS  nobody left over from the fight
-ALL PASSED
+PASS  no script walked you straight through a wall  (0)
+1 FAILED
