@@ -66,7 +66,12 @@ namespace PocketPet
         void OffPlane()
         {
             var o = inCabin; if (o == null) return; CabinOver(); FreePlane(o.Ship.transform); var st = o.St; if (st.T != null) st.T.gameObject.SetActive(true);
-            var foot = st.At + Quaternion.Euler(0, st.Yaw, 0) * (st.S.Foot + Vector3.left * 0.5f); foot.y = PocketPet.Town.GroundY(foot.x, foot.z, st.At.y + 0.5f);
+            var foot = st.At + Quaternion.Euler(0, st.Yaw, 0) * (st.S.Foot + Vector3.left * 0.5f); if (st.S.SitOnly)
+            {
+                // Down off the wing, to the nearest ground clear of her.
+                bool Clear(Vector3 p) => !Town.Solids.Exists(r => p.x > r.xMin - 0.3f && p.x < r.xMax + 0.3f && p.z > r.yMin - 0.3f && p.z < r.yMax + 0.3f); var from = foot; for (int i = 0; i < 96 && !Clear(foot); i++) foot = from + Quaternion.Euler(0, st.Yaw - 90 + (i % 2 == 0 ? 1 : -1) * (i % 12) * 15, 0) * Vector3.forward * (0.5f + i / 12 * 0.6f);
+            }
+            foot.y = PocketPet.Town.GroundY(foot.x, foot.z, st.At.y + 0.5f);
             You.gameObject.SetActive(true); You.Place(foot, st.Yaw - 90); doorLastPos = foot; if (st.Door != null) doorArmed.Remove(st.Door);
             Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Focus = foot; Rig.Yaw = st.Yaw - 90; Rig.Pitch = 20; Rig.Distance = 12; Rig.ShoulderFrom(st.Yaw - 90); Rig.Snap();
             if (!Shooting) Save.Write();

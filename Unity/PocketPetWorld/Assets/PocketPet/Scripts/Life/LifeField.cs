@@ -61,7 +61,7 @@ namespace PocketPet
         void FieldTick()
         {
             if (Town == null) return;
-            PlaneHomeTick(); FieldLifeTick();
+            PlaneHomeTick(); FieldLifeTick(); FieldInTick();
             if (OwnField && Save.fieldTier < 1) Save.fieldTier = 1;
             if (fieldBuilt != FieldTier && !fieldFlying) ApplyField();
             // Arrivals and departures while you're around.
@@ -107,7 +107,7 @@ namespace PocketPet
             fieldGateFull = false;
             if (fieldRoot != null) { foreach (var f in fieldRoot.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null && f.sharedMesh.name == Kit.KitMesh) Destroy(f.sharedMesh); Destroy(fieldRoot); }
             if (fieldPlaneThing != null) Destroy(fieldPlaneThing.gameObject);
-            ClearFieldLife();
+            ClearFieldLife(); ClearFieldIn();
             foreach (var r in fieldSolids) { Town.Solids.Remove(r); while (Car.Solids.Remove(r)) { } }
             fieldSolids.Clear(); fieldTops.Clear(); planeSolid = null;
             fieldRoot = new GameObject(FieldTiers[t].name).transform.gameObject;
@@ -120,8 +120,13 @@ namespace PocketPet
             else FieldInternational(k, root);
             k.Build(root, "Field", true, true);
             // The front door at x 1640, the same at every stage.
-            Shapes.Box(root, V3(1640, 1.1f, Town.FieldDoor.z - 0.06f), V3(1.6f, 2.2f, 0.08f), Shapes.Mat(Shapes.Hex(t == 0 ? "#6E5A40" : "#2E3640"), 0.5f), "Field door");
-            Town.Sign(V3(1640, 2.6f, Town.FieldDoor.z - 0.12f), 180, t == 0 ? "OFFICE" : t <= 1 ? "PILOTS · OFFICE" : "TERMINAL", t == 0 ? "#6E5A40" : FieldTiers[t].color, 2.0f, 0.36f, root);
+            // The big terminal has doors of its own: you walk straight in.
+            if (fieldPlan == null)
+            {
+                Shapes.Box(root, V3(1640, 1.1f, Town.FieldDoor.z - 0.06f), V3(1.6f, 2.2f, 0.08f), Shapes.Mat(Shapes.Hex(t == 0 ? "#6E5A40" : "#2E3640"), 0.5f), "Field door");
+                Town.Sign(V3(1640, 2.6f, Town.FieldDoor.z - 0.12f), 180, t == 0 ? "OFFICE" : t <= 1 ? "PILOTS · OFFICE" : "TERMINAL", t == 0 ? "#6E5A40" : FieldTiers[t].color, 2.0f, 0.36f, root);
+            }
+            foreach (var t1 in Town.GetComponentsInChildren<Thing>(true)) if (t1.Id == "biz-eastgate") t1.gameObject.SetActive(fieldPlan == null);
             // Your plane, and the spot you climb in from.
             if (t >= 1)
             {
@@ -626,7 +631,7 @@ namespace PocketPet
                     {
                         PayBusiness(m.price, m.name);
                         Save.fieldTier = k;
-                        bool inside = bizIn == "eastgate";
+                        bool inside = bizIn == "eastgate" || InField;
                         if (bizRooms.TryGetValue("eastgate", out var room)) { if (inside) LeaveBiz(); DropBiz("eastgate"); }
                         var b = E.Get("eastgate"); if (b != null) b.stars = Mathf.Min(5, b.stars + 0.6f);
                         ApplyField();
@@ -640,25 +645,25 @@ namespace PocketPet
             Hud.OpenDial("Grow the airfield", items, new RadialDial.Options { Icon = "building-construction", Text = "Each stage brings bigger planes, more customers and airlines paying gate rent. You'll see it from the road.", Confirm = true });
         }
 
-        void DressFieldRoom(Workplace r, BizDef d)
+        void DressFieldStations(Dictionary<string, Thing> st, Thing boss, BizDef d)
         {
             if (d.Id != "eastgate") return;
             int t = FieldTier;
             // Growing it: from flight ops, from your own desk, at the counter, or by asking Hank.
             Act Grow(string name) => new Act { Name = name, Minutes = 0, Blocked = s => !OwnField ? "It's not your airfield" : FieldTier >= 3 ? "It's an international airport now" : null, OnDone = l => l.FieldGrowDial() };
             string grow = t >= 2 ? "Build Eastgate International" : "Build Eastgate Regional";
-            if (r.St.TryGetValue("ceo", out var mine)) mine.Add(Grow(grow));
-            if (r.Boss != null) r.Boss.Add(Grow(grow));
-            if (r.St.TryGetValue("ops", out var ops))
+            if (st.TryGetValue("ceo", out var mine)) mine.Add(Grow(grow));
+            if (boss != null) boss.Add(Grow(grow));
+            if (st.TryGetValue("ops", out var ops))
             {
                 ops.Add(new Act { Name = "Fly", Minutes = 0, Blocked = s => !OwnField ? "Pilots only" : null, OnDone = l => l.FlyDial() });
                 ops.Add(Grow(grow));
             }
-            if (r.St.TryGetValue("buy", out var desk)) { desk.Add(Grow(grow));
+            if (st.TryGetValue("buy", out var desk)) { desk.Add(Grow(grow));
                 desk.Add(new Act { Name = "Book a scenic flight · $180", Minutes = 0, Cost = 180, Line = "One seat, window please.", Blocked = s => OwnField ? "It's your airfield: fly yourself from flight ops" : null, OnDone = l => l.StartCoroutine(l.FieldFlight()) }); }
-            if (r.St.TryGetValue("seat", out var seat))
+            if (st.TryGetValue("seat", out var seat))
                 seat.Add(new Act { Name = "Sit and watch the planes", Minutes = 40, Main = Need.Fun, Gain = 40, Pose = Pose.Sit, Line = "Is that one ours?" });
-            if (r.St.TryGetValue("board", out var board))
+            if (st.TryGetValue("board", out var board))
                 board.Add(new Act { Name = "Read the departures", Minutes = 1, Anim = "idle", OnDone = l => l.Toast(t >= 3 ? "EA 112 Aurelia  ·  boarding   |   MA 408 Pinecrest  ·  on time   |   NV 77 Norrhamn  ·  delayed   |   EA 230 Palm Shores  ·  on time" : "EG 14 Pinecrest  ·  on time   |   EG 22 Palm Shores  ·  boarding") });
         }
 

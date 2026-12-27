@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace PocketPet
@@ -91,7 +92,8 @@ namespace PocketPet
             {
                 // Each escalator: its truss, black steps, glass sides with a moving rail.
                 float ex = door + e * 3.1f; var tilt = Quaternion.LookRotation(V(0, Lift0, core - foot)); float len = Mathf.Sqrt(Lift0 * Lift0 + 8.5f * 8.5f); k.Box(dark, V(ex, Lift0 / 2 - 0.42f, (foot + core) / 2), V(1.5f, 0.8f, len), tilt, Vector2.one * 0.5f, true, true);
-                for (int i = 0; i < 26; i++) { float t = (i + 0.5f) / 26; k.Box(i % 2 == 0 ? M("#4A5058", 0.6f) : M("#3A4047", 0.6f), V(ex, t * Lift0 - 0.04f, Mathf.Lerp(foot, core, t)), V(1.02f, 0.16f, 0.34f)); k.Box(M("#E3B01F"), V(ex, t * Lift0 + 0.045f, Mathf.Lerp(foot, core, t) - 0.16f), V(1.02f, 0.012f, 0.025f)); }
+                var ride = new GameObject("Escalator steps").AddComponent<AirSlide>(); ride.transform.SetParent(Root, false); ride.Begin(V(0, Lift0, core - foot) / 26, e > 0 ? 0.7f / ((core - foot) / 26) : -0.7f / ((core - foot) / 26)); var steps = New(); for (int i = 0; i < 25; i++) { float t = (i + 0.5f) / 26; var s = steps; s.Box(M("#454B53", 0.6f), V(ex, t * Lift0 - 0.04f, Mathf.Lerp(foot, core, t)), V(1.02f, 0.16f, 0.34f)); s.Box(M("#E3B01F"), V(ex, t * Lift0 + 0.045f, Mathf.Lerp(foot, core, t) - 0.16f), V(1.02f, 0.012f, 0.025f)); } steps.Build(ride.transform, "Steps", false, true);
+                for (int i = 0; i < 26; i += 25) { float t = (i + 0.5f) / 26 ; k.Box(i % 2 == 0 ? M("#4A5058", 0.6f) : M("#3A4047", 0.6f), V(ex, t * Lift0 - 0.05f, Mathf.Lerp(foot, core, t)), V(1.02f, 0.16f, 0.34f)); k.Box(M("#E3B01F"), V(ex, t * Lift0 + 0.035f, Mathf.Lerp(foot, core, t) - 0.16f), V(1.02f, 0.012f, 0.025f)); }
                 foreach (float dx in new[] { -0.68f, 0.68f }) { k.Box(steel, V(ex + dx, Lift0 / 2 + 0.12f, (foot + core) / 2), V(0.2f, 0.16f, len), tilt, Vector2.one * 0.5f, true, true); k.Box(dark, V(ex + dx, Lift0 / 2 + 1.0f, (foot + core) / 2), V(0.12f, 0.09f, len + 0.5f), tilt, Vector2.one * 0.5f, true, true); if (Clear != null) { Vector3 a = V(ex + dx, 0.2f, foot), b = V(ex + dx, Lift0 + 0.2f, core), up = V(0, 0.8f, 0); g.Quad(Clear, a, a + up, b + up, b, Vector2.zero, Vector2.up, Vector2.one, Vector2.right); g.Quad(Clear, b, b + up, a + up, a, Vector2.zero, Vector2.up, Vector2.one, Vector2.right); } house.Solid(ex + dx - 0.08f, foot, ex + dx + 0.08f, core, 0, Lift0 + 1.2f); }
                 Flat(k, M("#8E969E", 0.7f), ex - 0.7f, foot - 1.1f, ex + 0.7f, foot, 0.03f); Flat(k, M("#8E969E", 0.7f), ex - 0.7f, core, ex + 0.7f, core + 1.1f, Lift0 + 0.01f);
             }
@@ -99,6 +101,11 @@ namespace PocketPet
             // Round columns that carry it all.
             foreach (float x in new[] { x0 + 24, door - 13, door + 13, x1 - 18 }) { k.Cyl(white, V(x, 0, core - 1.2f), 0.42f, H - 0.4f, 18); k.Cyl(trim, V(x, 0, core - 1.2f), 0.46f, 0.35f, 18); house.Solid(x - 0.42f, core - 1.62f, x + 0.42f, core - 0.78f, 0, H); }
             g.Build(Root, "Terminal inner glass", false, true);
+            // Glass doors that slide apart when you come near.
+            foreach (float d in FrontDoors)
+            {
+                var leaves = new GameObject("Sliding doors").AddComponent<AirDoors>(); leaves.transform.SetParent(Root, false); leaves.transform.localPosition = V(door + d, 0, z0 + 0.2f); foreach (int e in new[] { -1, 1 }) { var t = new GameObject("Leaf").transform; t.SetParent(leaves.transform, false); t.localPosition = V(e * DoorHalf / 2, 0, 0); var l = New(); foreach (int s in new[] { -1, 1 }) l.Box(frame, V(s * (DoorHalf / 2 - 0.04f), DoorHigh / 2, 0), V(0.08f, DoorHigh - 0.04f, 0.06f)); foreach (float y in new[] { 0.07f, 1.0f, DoorHigh - 0.07f }) l.Box(frame, V(0, y, 0), V(DoorHalf, y > 0.5f && y < 2 ? 0.05f : 0.12f, 0.05f), 0, 0.5f, true, true); l.Box(trim, V(0, 1.42f, 0), V(DoorHalf - 0.16f, 0.07f, 0.02f), 0, 0.5f, true, true); if (Clear != null) Pane(l, V(-DoorHalf / 2, 0, 0), V(DoorHalf / 2, 0, 0), 0.1f, DoorHigh - 0.1f); l.Build(t, "Leaf", false, true); leaves.Leaves.Add((t, e)); }
+            }
         }
 
         /// One length of the pier's upstairs hall: solid below, a stone lane between carpets, the west wall and the ceiling.
@@ -107,5 +114,23 @@ namespace PocketPet
             var white = T("stucco", "#F4F5F6"); float cz = (a + b) / 2, l = b - a, cx = (x0 + x1) / 2; k.Box(white, V(cx, up / 2 - 0.01f, cz), V(x1 - x0, up - 0.02f, l)); k.Box(white, V(x0 + 0.15f, (up + high) / 2, cz), V(0.3f, high - up, l)); k.Box(M("#F1F2F3", 0.2f), V(cx, high - 0.05f, cz), V(x1 - x0, 0.1f, l), 0, 0.5f, false, true);
             Flat(k, M("#E4E1DA", 0.75f), x0 + 0.3f, a, x0 + 16.6f, b, up); Flat(k, Look.Carpet("#3E5570"), x0 + 16.6f, a, x1 - 0.1f, b, up); var band = M("#8F8A80", 0.7f); Flat(k, band, x0 + 16.4f, a, x0 + 16.6f, b, up + 0.003f); Flat(k, band, x0 + 8.4f, a, x0 + 8.6f, b, up + 0.003f); for (float z = Mathf.Ceil(a / 5.4f) * 5.4f; z < b; z += 5.4f) Flat(k, band, x0 + 0.3f, z - 0.08f, x0 + 16.4f, z + 0.08f, up + 0.004f); for (float z = Mathf.Ceil(a / 2.7f) * 2.7f; z < b; z += 2.7f) k.Box(T("timber", "#C99C6A"), V(cx, high - 0.34f, z), V(x1 - x0 - 0.8f, 0.3f, 0.09f), 0, 0.5f, true, true);
         }
+    }
+
+    /// Glass doors in a front: the two halves slide apart when you're close, and shut behind you.
+    public class AirDoors : MonoBehaviour
+    {
+        public readonly List<(Transform T, int Side)> Leaves = new List<(Transform, int)>(); float open;
+        void Update()
+        {
+            var cam = Camera.main; if (cam == null) return; var me = Avatar.Player != null && Avatar.Player.gameObject.activeInHierarchy ? Avatar.Player.position : cam.transform.position; float dx = me.x - transform.position.x, dz = me.z - transform.position.z; float goal = Mathf.Abs(dx) < 3.2f && Mathf.Abs(dz) < 3.6f ? 1 : 0; if (goal == open) return;
+            if (open == 0 || open == 1) AirSounds.Under("door", 0.25f); open = Mathf.MoveTowards(open, goal, Mathf.Min(Time.deltaTime, 0.1f) * 2.2f); float t = open * open * (3 - 2 * open); foreach (var (l, e) in Leaves) l.localPosition = new Vector3(e * AirYard.DoorHalf * (0.5f + t * 0.96f), 0, 0);
+        }
+    }
+
+    /// Steps or plates that all look the same and keep moving one place on, over and over.
+    public class AirSlide : MonoBehaviour
+    {
+        Vector3 step; float speed, now; public void Begin(Vector3 one, float perSecond) { step = one; speed = perSecond; }
+        void Update() { now = Mathf.Repeat(now + speed * Mathf.Min(Time.deltaTime, 0.1f), 1); transform.localPosition = step * now; }
     }
 }
