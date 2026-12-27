@@ -114,7 +114,7 @@ namespace PocketPet
             float k = 1 - Mathf.Exp(-dt * 9), t = Time.time, slam = Mathf.Clamp01(1 - (t - slamAt) / 1.1f); slam = Mathf.SmoothStep(0, 1, Mathf.Min(1, slam * 1.6f)); if (Time.time - slamAt < 0.3f) k = 1 - Mathf.Exp(-dt * 30);
             step += Pace * dt * 2.1f; float run = Mathf.InverseLerp(2.5f, 7, Pace), go = Mathf.Clamp01(Pace / 1.6f), wave = Mathf.Sin(t * 1.6f);
             bool air = Now == Pose.Hover || Now == Pose.Fall, flat = Now == Pose.Cruise; float drop = 0;
-            float lean = flat ? 80 - Climb : air ? Lean : Lean * 0.4f + run * go * 13 + slam * 26; tilt = Mathf.LerpAngle(tilt, lean, 1 - Mathf.Exp(-dt * (flat ? 5 : 7))); roll = Mathf.Lerp(roll, Side, 1 - Mathf.Exp(-dt * 7));
+            float lean = flat ? 80 - Climb : air ? Lean : Lean * 0.4f + run * go * 13 + slam * 28; tilt = Mathf.LerpAngle(tilt, lean, 1 - Mathf.Exp(-dt * (flat ? 5 : 7))); roll = Mathf.Lerp(roll, Side, 1 - Mathf.Exp(-dt * 7));
             foreach (int s in new[] { -1, 1 })
             {
                 string e = s < 0 ? "L" : "R"; float ph = step + (s < 0 ? 0 : Mathf.PI), sw = Mathf.Sin(ph), up = Mathf.Max(0, Mathf.Cos(ph));
@@ -123,14 +123,14 @@ namespace PocketPet
                 else if (air) { bool fall = Now == Pose.Fall; thigh = (s < 0 ? -24 : -7) + wave * 2 + (fall ? -14 : 0); shin = (s < 0 ? 42 : 20) + wave * 3 + (fall ? 26 : 0); foot = 34; arm = 14 + wave * 2 - (fall ? 38 : 0); out_ = (fall ? 66 : 27) + wave * 2; fore = fall ? -46 : -20; }
                 else { thigh = -sw * Mathf.Lerp(24, 42, run) * go - 1; shin = up * Mathf.Lerp(38, 82, run) * go + 3; foot = (-thigh - shin) * 0.55f * go; arm = sw * Mathf.Lerp(20, 46, run) * go; out_ = 9 + wave * 0.6f; fore = -Mathf.Lerp(12, 78, run * go) - 2; }
                 // Down on one knee and a fist, wings thrown open.
-                if (slam > 0) { float q = slam; thigh = Mathf.Lerp(thigh, s < 0 ? -96 : -18, q); shin = Mathf.Lerp(shin, s < 0 ? 104 : 96, q); foot = Mathf.Lerp(foot, s < 0 ? -22 : 34, q); arm = Mathf.Lerp(arm, s < 0 ? 40 : -58, q); out_ = Mathf.Lerp(out_, s < 0 ? 44 : 8, q); fore = Mathf.Lerp(fore, s < 0 ? -18 : -4, q); }
+                if (slam > 0) { float q = slam; thigh = Mathf.Lerp(thigh, s < 0 ? -128 : -28, q); shin = Mathf.Lerp(shin, s < 0 ? 100 : 88, q); foot = Mathf.Lerp(foot, s < 0 ? 0 : 78, q); arm = Mathf.Lerp(arm, s < 0 ? 40 : -50, q); out_ = Mathf.Lerp(out_, s < 0 ? 44 : 8, q); fore = Mathf.Lerp(fore, s < 0 ? -18 : -4, q); }
                 if (Aim > 0 && !flat) { arm = Mathf.Lerp(arm, 26, Aim); out_ = Mathf.Lerp(out_, 34, Aim); fore = Mathf.Lerp(fore, -34, Aim); }
                 To("Thigh" + e, thigh, 0, s * (flat ? 2.5f : 3), k); To("Shin" + e, shin, 0, 0, k); To("Foot" + e, foot, 0, 0, k); To("UpperArm" + e, arm, turn, s * out_, k); To("ForeArm" + e, fore, 0, 0, k); To("Shoulder" + e, arm * 0.25f - Aim * 14, 0, s * (out_ * 0.32f + Aim * 9), k);
             }
             if (!flat && !air) drop = Mathf.Abs(Mathf.Sin(step)) * 0.035f * go + run * go * 0.03f;
-            float chest = flat ? -7 : air ? 4 : 1 + slam * 18; To("Chest", chest, Now == Pose.Stand ? Mathf.Sin(step) * -7 * go : 0, 0, k);
+            float chest = flat ? -7 : air ? 4 : 1 + slam * 22; To("Chest", chest, Now == Pose.Stand ? Mathf.Sin(step) * -7 * go : 0, 0, k);
             To("Head", flat ? -Mathf.Clamp(58 + LookUp * 0.3f, 20, 72) : Mathf.Clamp(LookUp, -35, 35) - tilt * 0.6f - slam * 14, Mathf.Clamp(Look, -60, 60), 0, k);
-            body.localPosition = Vector3.up * (Hip - drop - slam * 0.40f + (air ? wave * 0.03f : 0)); body.localRotation = Quaternion.AngleAxis(-roll, Vector3.forward) * Quaternion.Euler(tilt, 0, 0);
+            body.localPosition = Vector3.up * (Hip - drop - slam * 0.50f + (air ? wave * 0.03f : 0)); body.localRotation = Quaternion.AngleAxis(-roll, Vector3.forward) * Quaternion.Euler(tilt, 0, 0);
 
             // The wings: folded down the back like a stack of blades, half open to hover, all the way out to cruise.
             float want = Mathf.Max(Open, slam * 0.9f); open = Mathf.MoveTowards(open, want, dt * (want > open ? 4.2f : 2.2f)); float o = open * open * (3 - 2 * open), over = want > open ? Mathf.Sin(open * Mathf.PI) * 0.12f : 0;
