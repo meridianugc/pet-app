@@ -1,6 +1,5 @@
-wallscan
-wallscanrooms
 wallscanitaly
 wallscansweden
 wallscannorrland
-army
+ladders
+swedenwild
