@@ -86,6 +86,7 @@ namespace PocketPet
                 Hud.CloseModal(); Save.wanted = 0; Save.dealOn = true; yield return Stand(street, 90, 0); yield return Play(0.5f); Check("after the arrest the Fire button is there", Up()); yield return Shoot("after the arrest"); yield return Still("1295-after-arrest");
                 SwitchView(); yield return Play(1.2f); Check("third person: the Fire button is there", Up()); yield return Still("1296-third-person"); SwitchView();
             }
+            else if (OnlyShots == "eyesbuttons") yield return ButtonShots(snap, folder);
             else if (OnlyShots == "eyesmenus") yield return MenuShots(snap, folder);
             else if (OnlyShots == "eyescontrols") yield return ControlShots(snap, folder);
             else if (OnlyShots == "eyes1")

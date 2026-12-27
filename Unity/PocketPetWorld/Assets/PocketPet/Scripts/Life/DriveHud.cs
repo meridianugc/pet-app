@@ -164,17 +164,17 @@ namespace PocketPet
             // A second NOS button for the steering thumb, just above the wheel. A tap on either fires the whole
             // bottle (tap again to save the rest), and you can slide your gas thumb up onto NOS without letting go of the gas.
             Hud.RoundButton(root, "up", Shapes.Hex("#2F6FB8"), Color.white, 92, () => { nosLatched = !nosLatched && NitroFill > 0.03f; }, out nosLeft);
-            Ui.Place(nosLeft.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(129, 300), new Vector2(92, 92));
+            Thumbs.Put(nosLeft.rectTransform, new Vector2(175, 346), new Vector2(92, 92), true, 1, "nos2");
             Hud.AddCaption(nosLeft.transform, "NOS");
             nosLeft.gameObject.SetActive(false);
 
             // Get out, and the horn: holding it shows everything else (lights, the map, the window). The phone keeps its spot.
             hornPress = Hud.PressButton(root, "horn", Glass, Color.white, 112, () => Honk?.Invoke(), () => HornHeld?.Invoke(), out hornImg);
-            Ui.Place(hornImg.rectTransform, new Vector2(1, 0), new Vector2(0.5f, 0.5f), new Vector2(-494, 132), new Vector2(112, 112));
+            Thumbs.Put(hornImg.rectTransform, new Vector2(494, 132), new Vector2(112, 112), false, 1, "horn");
             Hud.RoundButton(root, "door", Glass, Color.white, 100, () => GetOut?.Invoke(), out var doorImg); doorImg.type = Image.Type.Simple;
-            Ui.Place(doorImg.rectTransform, new Vector2(1, 0), new Vector2(0.5f, 0.5f), new Vector2(-494, 318), new Vector2(100, 100));
+            Thumbs.Put(doorImg.rectTransform, new Vector2(494, 318), new Vector2(100, 100), false, 1, "door");
             Hud.PressButton(root, "phone", Glass, Color.white, 104, () => PhoneTapped?.Invoke(), () => PhoneHeld?.Invoke(), out phoneImg);
-            Ui.Place(phoneImg.rectTransform, new Vector2(1, 0), new Vector2(0.5f, 0.5f), new Vector2(-66, 505), new Vector2(104, 104));
+            Thumbs.Put(phoneImg.rectTransform, new Vector2(66, 505), new Vector2(104, 104));
             Hud.AddCaption(hornImg.transform, "Horn"); Hud.AddCaption(doorImg.transform, "Get out"); Hud.AddCaption(phoneImg.transform, "Phone");
             nosLeft.type = Image.Type.Simple; KeepOff.Add(nosLeft.rectTransform);
 
@@ -441,7 +441,8 @@ namespace PocketPet
             var img = Hud.Card(name, root, Glass);
             img.pixelsPerUnitMultiplier = 2.2f;
             rect = img.rectTransform;
-            Ui.Place(rect, new Vector2(1, 0), new Vector2(1, 0), pos, size);
+            // Given by the bottom right corner, kept by the middle.
+            Thumbs.Put(rect, new Vector2(size.x / 2 - pos.x, size.y / 2 + pos.y), size, false, 1, name == "Nitro" ? "nos" : name.ToLowerInvariant());
             var stripe = Ui.Panel("Accent", img.transform, accent, false, 4f);
             Ui.Place(stripe.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -12), new Vector2(size.x - 40, 8));
             var ic = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
@@ -524,7 +525,7 @@ namespace PocketPet
 
         static void Press(Image img, bool down)
         {
-            var target = down ? Vector3.one * 0.94f : Vector3.one;
+            var target = Vector3.one * (Thumbs.SizeOf(img) * (down ? 0.94f : 1));
             img.rectTransform.localScale = Vector3.Lerp(img.rectTransform.localScale, target, Time.unscaledDeltaTime * 20);
             img.color = Color.Lerp(img.color, down ? new Color(0.2f, 0.24f, 0.34f, 0.92f) : Glass, Time.unscaledDeltaTime * 20);
         }

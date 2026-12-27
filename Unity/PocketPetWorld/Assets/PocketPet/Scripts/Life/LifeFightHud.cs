@@ -22,9 +22,9 @@ namespace PocketPet
         static readonly Color HudDark = new Color(0.094f, 0.118f, 0.18f, 0.62f), HudOn = new Color(0.24f, 0.86f, 0.59f, 0.88f);
 
         /// Buttons are placed by their middle, measured from the bottom right corner.
-        static void AtCorner(Image img, float x, float y, float r) { img.type = Image.Type.Simple; Ui.Place(img.rectTransform, new Vector2(1, 0), new Vector2(0.5f, 0.5f), new Vector2(-x, y), Vector2.one * r * 2); }
+        static void AtCorner(Image img, float x, float y, float r, float scale = 1) { img.type = Image.Type.Simple; Thumbs.Put(img.rectTransform, new Vector2(x, y), Vector2.one * r * 2, false, scale); }
         /// The same, measured from the bottom left corner: what the steering thumb can reach.
-        static void AtLeft(Image img, float x, float y, float r) { img.type = Image.Type.Simple; Ui.Place(img.rectTransform, new Vector2(0, 0), new Vector2(0.5f, 0.5f), new Vector2(x, y), Vector2.one * r * 2); }
+        static void AtLeft(Image img, float x, float y, float r) { img.type = Image.Type.Simple; Thumbs.Put(img.rectTransform, new Vector2(x, y), Vector2.one * r * 2, true); }
 
         Image RoundPart(string name, Transform parent, Color color, float size, Vector2 at)
         {

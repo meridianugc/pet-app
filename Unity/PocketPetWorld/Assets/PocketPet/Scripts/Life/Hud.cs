@@ -322,7 +322,7 @@ namespace PocketPet
             // The phone, at the right edge: a tap opens it, holding it goes straight to the things you need most.
             PressButton(safe, "phone", Glass, Color.white, 104, () => PhonePressed?.Invoke(), () => PhoneHeld?.Invoke(), out var phoneImg).name = "phone";
             phonePress = phoneImg.GetComponent<HudPress>();
-            Ui.Place(phoneImg.rectTransform, new Vector2(1, 0), new Vector2(0.5f, 0.5f), new Vector2(-66, 505), new Vector2(104, 104));
+            Thumbs.Put(phoneImg.rectTransform, new Vector2(66, 505), new Vector2(104, 104));
             homeUi.AddRange(new[] { phoneImg.gameObject, needsPanel.gameObject, queueRow.gameObject });
             phoneBadge = Ui.Panel("Badge", phoneImg.transform, Shapes.Hex("#E5484D"), true);
             phoneBadge.type = Image.Type.Simple; phoneBadge.raycastTarget = false;

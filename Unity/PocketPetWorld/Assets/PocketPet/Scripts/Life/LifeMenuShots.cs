@@ -72,5 +72,38 @@ namespace PocketPet
             Hud.CloseModal(); Hud.CloseMenu(); yield return null; bool drawn = Rig.Cam.cullingMask != 0; if (!drawn) bad++; Note((drawn ? "PASS  " : "FAIL  ") + "the world is back once a page closes");
             Application.logMessageReceived -= hook; Note(bad == 0 ? "ALL GOOD" : bad + " FAILED");
         }
+
+        /// Test tour "eyesbuttons" (pictures buttons-*): the page that sets up your own buttons, then left-handed for real
+        /// on foot and in a car. Report: buttons-report.txt.
+        IEnumerator ButtonShots(Func<string, float, IEnumerator> snap, string folder)
+        {
+            var log = new StringBuilder(); int bad = 0; float unit = Hud.Canvas.scaleFactor;
+            void Check(string what, bool ok, string more = "") { if (!ok) bad++; log.AppendLine((ok ? "PASS  " : "FAIL  ") + what + (more == "" ? "" : "  (" + more + ")")); File.WriteAllText(Path.Combine(folder, "buttons-report.txt"), log.ToString()); }
+            IEnumerator Play(float seconds) { for (float t = 0; t < seconds; t += Time.deltaTime) yield return null; }
+            Vector2 At(Component c) { var r = (RectTransform)c.transform; return r.TransformPoint(r.rect.center); }
+            Hud.CloseModal(); Hud.CloseMenu(); You.ResetAll(); if (InCar) ExitCar(); Thumbs.StartOver(); var street = new Vector3(-26, 0, -60.2f);
+            You.Place(street, 90); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.ShoulderFrom(90); Rig.Snap(); yield return Play(1);
+            var was = At(mainImg);
+            string[] sets = { "foot", "fight", "car" };
+            for (int i = 0; i < 3; i++)
+            {
+                thumbSet = i; OpenButtons(); yield return null; yield return null; var touching = thumbDrags.FindAll(d => thumbDrags.Exists(o => o != d && o.Touches(d))).ConvertAll(d => d.Name);
+                Check(sets[i] + ": nothing touches as it comes", touching.Count == 0, string.Join(", ", touching)); yield return snap("buttons-" + sets[i], 0.4f);
+            }
+            // Drag the big one up and make it bigger.
+            thumbSet = 0; OpenButtons(); yield return null; var big = thumbDrags.Find(d => d.Spot.Key == "main"); var es = UnityEngine.EventSystems.EventSystem.current; var e = new UnityEngine.EventSystems.PointerEventData(es) { position = At(big) };
+            big.OnPointerDown(e); for (int i = 0; i < 10; i++) { e.delta = new Vector2(-3, 9) * unit; big.OnDrag(e); yield return null; } SizeThumb(0.2f); yield return snap("buttons-moved", 0.4f); Hud.CloseModal(); yield return null; yield return null;
+            var now = At(mainImg); Check("the real button moved with it", Mathf.Abs((now - was).y / unit - 90) < 3 && Mathf.Abs((now - was).x / unit + 30) < 3, ((now - was) / unit).ToString("0")); Check("and grew", Mathf.Abs(mainImg.rectTransform.localScale.x - 1.2f) < 0.02f, mainImg.rectTransform.localScale.x.ToString("0.00"));
+            Check("it's in the save", Save.thumbs.Count == 1, string.Join(" / ", Save.thumbs)); var kept = new List<string>(Save.thumbs); Thumbs.StartOver(); Thumbs.Read(kept, false); yield return null; Check("and comes back from it", (At(mainImg) - now).magnitude < 2 * unit); yield return snap("buttons-street-moved", 0.4f);
+            OpenButtons(); for (int i = 0; i < 40; i++) { e.delta = new Vector2(200, -200) * unit; thumbDrags[1].OnDrag(e); } var c = new Vector3[4]; ((RectTransform)thumbDrags[1].transform).GetWorldCorners(c); Check("it can't leave the screen", c[0].x > -1 && c[0].y > -1 && c[2].x < Screen.width + 1 && c[2].y < Screen.height + 1); Hud.CloseModal(); Thumbs.StartOver(); yield return null;
+            // Left-handed.
+            Thumbs.Flip(true); yield return null; yield return null; Check("the big button is on the left", At(mainImg).x < Screen.width / 2f); Check("the stick is on the right", At(Hud.Stick).x > Screen.width / 2f); yield return snap("buttons-left-handed", 0.4f);
+            var from = You.transform.position; var thumb = At(Hud.Stick); Hud.Stick.ShotThumb = thumb; yield return null; Hud.Stick.ShotThumb = thumb + Vector2.up * 78 * unit; yield return Play(1); Hud.Stick.ShotThumb = null; Check("and it walks you", (You.transform.position - from).magnitude > 0.8f, (You.transform.position - from).magnitude.ToString("0.0") + " m"); yield return Play(0.6f); Check("the stick goes home to the right", (At(Hud.Stick) - thumb).magnitude < 12 * unit);
+            Save.guns = new List<int> { 0, 4 }; Save.gun = 4; Save.ammo = new[] { 200, 200, 100, 200 }; gunOut = true; lastShotAt = Time.time + 30; yield return Play(1); yield return snap("buttons-left-gun", 0.4f); gunOut = false; You.ResetAll(); You.Place(street, 90); MyCar.transform.SetPositionAndRotation(street, Quaternion.Euler(0, 90, 0)); EnterCar(); yield return Play(1.5f); yield return snap("buttons-left-car", 0.4f);
+            Dash.ShotPress = At(Hud.Canvas.transform.GetComponentsInChildren<RectTransform>().FirstNamed("Gas")); float start = MyCar.Speed; yield return Play(1.5f); Dash.ShotPress = null; Check("the gas works on the left", MyCar.Speed > start + 1, MyCar.Speed.ToString("0.0")); Check("and is on the left", At(Hud.Canvas.transform.GetComponentsInChildren<RectTransform>().FirstNamed("Gas")).x < Screen.width / 2f);
+            MyCar.Stop(); ExitCar(); Thumbs.StartOver(); SaveButtons(); yield return Play(0.6f); Check("and back to how it was", (At(mainImg) - was).magnitude < 2 * unit); Check("buttons", bad == 0); log.AppendLine(bad == 0 ? "ALL GOOD" : bad + " FAILED"); File.WriteAllText(Path.Combine(folder, "buttons-report.txt"), log.ToString());
+        }
     }
+
+    static class ShotFind { public static RectTransform FirstNamed(this RectTransform[] all, string name) => Array.Find(all, r => r.name == name && r.gameObject.activeInHierarchy); }
 }

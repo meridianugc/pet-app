@@ -33,9 +33,9 @@ namespace PocketPet
         /// the big button in the corner (LifeControls.cs), on the very same spot.
         bool BigTaken => Out(takeImg) || Out(pickLockImg) || Out(prisonImg) || pocketBig && Out(pocketImg);
         static bool Out(Image i) => i != null && i.gameObject.activeInHierarchy;
-        void BigSpot(Image big) { AtCorner(big, 97, 150, 64); big.rectTransform.localScale = Vector3.one * (MainR / 64); }
+        void BigSpot(Image big) { AtCorner(big, 97, 150, 64, MainR / 64); }
         /// Beside it, for a second choice (kick the door in, a treat for the dog).
-        static void SideSpot(Image img, float r = 54) { AtCorner(img, 400, 235, r); img.rectTransform.localScale = Vector3.one; }
+        static void SideSpot(Image img, float r = 54, float scale = 1) { AtCorner(img, 400, 235, r, scale); }
 
         /// A stranger's pocket is only the big button when nothing else in reach wants it.
         bool pocketBig;
@@ -43,7 +43,7 @@ namespace PocketPet
         {
             bool other = Out(takeImg) || Out(pickLockImg) || Out(prisonImg);
             if (!pickHeld || other) pocketBig = !other && (offer == null || offer.Off);
-            if (pocketBig) BigSpot(pocketImg); else if (other) { AtCorner(pocketImg, 475, 365, 64); pocketImg.rectTransform.localScale = Vector3.one * 0.72f; } else { SideSpot(pocketImg, 64); pocketImg.rectTransform.localScale = Vector3.one * 0.84f; }
+            if (pocketBig) BigSpot(pocketImg); else if (other) AtCorner(pocketImg, 475, 365, 64, 0.72f); else SideSpot(pocketImg, 64, 0.84f);
         }
 
         float fistLooked; bool fistOffer;

@@ -105,7 +105,7 @@ namespace PocketPet
             bool ready = TakeReady, chokes = takeFoe != null && takeKind != KnifeHands.Move.Down && takeKind != KnifeHands.Move.Struggle;
             Show(knifeImg, ready && Save.knife >= 0 && !knife || struggle); Show(chokeImg, chokes && grab == null);
             knifeImg.color = struggle ? Shapes.Hex("#E2463A") : ready ? HudOn : knife ? new Color(0.35f, 0.42f, 0.55f, 0.85f) : HudDark; chokeImg.color = HudOn;
-            float beat = ready || struggle ? 1 + 0.05f * Mathf.Sin(Time.unscaledTime * (struggle ? 22 : 8)) : 1; knifeImg.rectTransform.localScale = Vector3.one * beat;
+            float beat = ready || struggle ? 1 + 0.05f * Mathf.Sin(Time.unscaledTime * (struggle ? 22 : 8)) : 1; knifeImg.rectTransform.localScale = Vector3.one * (beat * Thumbs.SizeOf(knifeImg));
             knifeRing.fillAmount = struggle ? grab.Power : 0;
             string say = struggle ? "Tap fast!" : ready ? takeKind == KnifeHands.Move.Struggle ? "Fight" : "Take down" : knife && Save.gun >= 0 ? "Gun" : "Knife"; if (knifeCaption.text != say) knifeCaption.text = say;
 

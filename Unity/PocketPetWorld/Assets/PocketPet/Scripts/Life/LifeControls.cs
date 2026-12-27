@@ -42,7 +42,7 @@ namespace PocketPet
 
         void SetUpControls()
         {
-            var safe = Hud.Safe;
+            var safe = Hud.Safe; Thumbs.Read(Save.thumbs, Save.lefty);
             mainPress = Hud.PressButton(safe, "check", MainIdle, Color.white, MainR * 2, () => offer?.Tap?.Invoke(), HoldMain, out mainImg);
             AtCorner(mainImg, 97, 150, MainR);
             mainPic = mainImg.transform.Find("Icon").GetComponent<Image>(); mainPic.preserveAspect = true;

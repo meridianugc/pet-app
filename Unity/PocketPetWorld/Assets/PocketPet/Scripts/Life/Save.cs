@@ -265,6 +265,8 @@ namespace PocketPet
         // (bits), the suppressor, and your record from the rooftops.
         public int scope, scopesOwned, snipeHits, snipeHeads, contractsDone, contractDay = -1;
         public bool suppressor, bulletCamOff;
+        // Your own buttons (Thumbs): left-handed, and each spot that was moved or resized.
+        public bool lefty; public List<string> thumbs = new List<string>();
         public float snipeLongest;
         // The Army: 0 civilian, 1 signed up (boot camp next), 2 graduated boot camp. Your route
         // (rifleman, tankgunner, helipilot, subcrew...), boot camp scores, marksmanship badge
