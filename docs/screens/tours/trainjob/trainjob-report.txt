@@ -2,11 +2,11 @@ ok    it's the next one you'd hear about: 7
 ok    the line is built
 ok    you can walk over the crossing
 ok    the gates come down in time: gate 1.0, nose 1100
-info  longest frame without drawing 41 ms
+info  longest frame without drawing 52 ms
 ok    and go back up
-WRONG it goes into the hill
-WRONG it stops for you: nose -967.5 m away
-WRONG and goes on
+ok    it goes into the hill
+WRONG it stops for you: nose 176.7 m away
+ok    and goes on
 ok    can photograph The engine: sees 0
 ok    can photograph The registered mail car: sees 1
 ok    can photograph Dutch, on the platform: sees 2
@@ -16,24 +16,55 @@ ok    jump: they're waiting
 ok    jump: on
 ok    jump: into the bed: delivery-truck
 ok    jump: standing in it: (1516.0, 0.9, 1293.5) floor -1, Truck, Inside
-ok    jump: alongside the flatcar: man-running x 671, (671.4, 0.9, 1294.6) floor -1, Truck, Inside
-ok    jump: on the train: (662.9, 1.2, 1298.3) floor 0, Riding, Inside
+ok    jump: alongside the flatcar: man-running x 671, (670.9, 0.9, 1294.6) floor -1, Truck, Inside
+ok    jump: on the train: (662.4, 1.2, 1298.3) floor 0, Riding, Inside
 ok    jump: carried along: (-0.8, 1.1, 6.4)
-ok    jump: on the coil car: (639.7, 3.1, 1298.4) floor 1, Riding, Inside
-WRONG jump: Dutch: man-running
-WRONG jump: he gives up
-WRONG jump: his platform: (583.1, 3.1, 1298.4) floor 1, Riding, Inside
-WRONG jump: up on the roof: (539.5, 1.2, 1298.4) floor 0, Riding, Inside
-ok    jump: along the roof: ladder, no bridge, not a scratch
-WRONG jump: the front platform: (490.9, 3.1, 1298.4) floor 1, Riding, Inside
-WRONG jump: the pin: (433.4, 3.1, 1298.4) floor 1, Riding, Inside
-WRONG jump: stopped: x -96, -1 s left
+ok    jump: on the coil car: (639.2, 3.1, 1298.4) floor 1, Riding, Inside
+ok    jump: Dutch: detective
+ok    jump: he gives up
+ok    jump: his platform: (530.7, 1.3, 1298.7) floor 2, Riding, Inside
+ok    jump: up on the roof: (523.0, 4.2, 1299.0) floor 3, Riding, Inside
+ok    jump: along the roof: man-running, ducked, hit his head
+ok    jump: the front platform: (371.7, 1.3, 1299.3) floor 4, Riding, Inside
+ok    jump: the pin: (348.3, 1.3, 1299.3) floor 4, Halting, Inside
+ok    jump: stopped: x 277, 173 s left
+ok    jump: a way down: ladder
+ok    jump: on the ground: (270.7, 0.0, 1296.6) floor -1, Standing, Inside
+ok    jump: the charge
+ok    jump: climb in: ladder
+ok    jump: inside: (277.1, 1.3, 1298.2) floor 5, Standing, Inside
+ok    jump: can stand by sack 7: (282.81, 1.30, 1298.80)
+ok    jump: can stand by sack 6: (283.61, 1.30, 1298.80)
+ok    jump: can stand by sack 5: (284.41, 1.30, 1298.80)
+ok    jump: can stand by sack 4: (285.21, 1.30, 1298.80)
+ok    jump: can stand by sack 3: (282.81, 1.30, 1298.80)
+ok    jump: can stand by sack 2: (283.61, 1.30, 1298.80)
+ok    jump: can stand by sack 1: (284.41, 1.30, 1298.80)
+ok    jump: can stand by sack 0: (285.21, 1.30, 1298.80)
+ok    jump: the money: 8 sacks, $524,668, 154 s left
+ok    jump: out: (277.1, 0.0, 1296.6) floor -1, Standing, Out, wanted 1, police 0
+ok    jump: in their car: 4675 m
+ok    jump: got away: bag $524,668, wanted 0
 ok    signal: they're waiting
 ok    signal: on
 ok    signal: the box is open
 ok    signal: it's red
 ok    signal: she stops: door at 1163, 182 s
-WRONG signal: the door: caught
+ok    signal: the door: 163 s left
+ok    signal: climb in: ladder
+ok    signal: inside: (1163.0, 1.3, 1298.2) floor 5, Standing, Inside
+ok    signal: can stand by sack 7: (1168.71, 1.30, 1298.80)
+ok    signal: can stand by sack 6: (1169.51, 1.30, 1298.80)
+ok    signal: can stand by sack 5: (1170.31, 1.30, 1298.80)
+ok    signal: can stand by sack 4: (1171.11, 1.30, 1298.80)
+ok    signal: can stand by sack 3: (1168.71, 1.30, 1298.80)
+ok    signal: can stand by sack 2: (1169.51, 1.30, 1298.80)
+ok    signal: can stand by sack 1: (1170.31, 1.30, 1298.80)
+ok    signal: can stand by sack 0: (1171.11, 1.30, 1298.80)
+ok    signal: the money: 8 sacks, $527,260, 150 s left
+ok    signal: out: (1163.0, 0.0, 1296.6) floor -1, Standing, Out, wanted 0, police 0
+ok    signal: in their car: 1503 m
+ok    signal: got away: bag $527,260, wanted 0
 ok    flag: they're waiting
 ok    flag: on
 ok    flag: he saw you
@@ -51,6 +82,6 @@ ok    flag: can stand by sack 2: (994.51, 1.30, 1298.80)
 ok    flag: the money: 6 sacks, $391,401, 107 s left
 ok    flag: out: (988.0, 0.0, 1296.6) floor -1, Standing, Out, wanted 0, police 0
 ok    flag: in their car: 3940 m
-WRONG flag: got away: bag $0, wanted 0
+ok    flag: got away: bag $391,401, wanted 0
 ok    the line's put away when you leave
-12 to look at
+1 to look at
