@@ -477,6 +477,8 @@ namespace PocketPet
             if (f.Parts != null) OwnMeshes(f, f.Parts);     // half put out
             f.Parts = null; f.Putting = null;
             foreach (var m in f.Own) Object.Destroy(m);     // the shops' meshes are shared, these aren't
+            // It's only gone at the end of the frame. Let go of it now: a piece of land freed in the same frame would take the shared shapes too.
+            if (f.Frame != null) f.Near.transform.SetParent(null, false);
             Object.Destroy(f.Near);
             f.Near = null; f.Own.Clear(); f.Insides.Clear(); f.Lamps.Clear(); f.Shades.Clear(); f.Made = 0;
             if (!f.Far.activeSelf) f.Far.SetActive(true);
