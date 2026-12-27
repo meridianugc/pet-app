@@ -1,0 +1,6 @@
+
+standing at home: 2 frames, 74 things on the screen's sheets
+  50% of frames: redrawn Town/Pump & Go station/Near/Letters/Text
+
+standing in the gun room: 3 frames, 74 things on the screen's sheets
+  366% of frames: redrawn Town/Message board/LED sign/Screen/Message
