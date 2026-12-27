@@ -27,7 +27,8 @@ namespace PocketPet
                 yield return snap("190" + n++ + "-" + name.ToLowerInvariant().Replace(' ', '-'), 1f);
                 yield return null; long all = tris.LastValue, calls = draws.LastValue;
                 var was = PocketPet.Lighting.Sun.shadows; PocketPet.Lighting.Sun.shadows = LightShadows.None; for (int i = 0; i < 6; i++) yield return null; long noShadow = tris.LastValue, fewer = draws.LastValue; PocketPet.Lighting.Sun.shadows = was;
-                Note($"=== {name}: {all / 1000}k triangles in {calls} draws, {noShadow / 1000}k in {fewer} without shadows");
+                float fine = QualitySettings.meshLodThreshold; QualitySettings.meshLodThreshold = 0.0001f; for (int i = 0; i < 6; i++) yield return null; long full = tris.LastValue; yield return snap("191" + (n - 1) + "-" + name.ToLowerInvariant().Replace(' ', '-') + "-every-triangle", 0.3f); QualitySettings.meshLodThreshold = fine;
+                Note($"=== {name}: {full / 1000}k with every model in full; {all / 1000}k triangles in {calls} draws, {noShadow / 1000}k in {fewer} without shadows");
                 var cam = Rig.Cam; var planes = GeometryUtility.CalculateFrustumPlanes(cam); var eye = cam.transform.position; var reach = cam.layerCullDistances; var by = new Dictionary<string, CostRow>(); var rings = new SortedDictionary<int, CostRow>();
                 float dotsPerRad = 2622f * 0.75f / (2 * Mathf.Atan(Mathf.Tan(cam.fieldOfView * Mathf.Deg2Rad / 2) * cam.aspect));
                 foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
@@ -48,9 +49,23 @@ namespace PocketPet
                 }
                 foreach (var o in rings) Note($"  up to {o.Key,5} m: {o.Value.Tris / 1000,6}k triangles, {o.Value.Things,5} things, {o.Value.Dots / Math.Max(o.Value.Tris / 2.0, 1),7:0.0} dots each");
                 foreach (var o in by.OrderByDescending(x => x.Value.Tris).Take(45)) Note($"    {o.Value.Tris / 1000,5}k in {o.Value.Things,4}, {o.Value.Near,5:0}-{o.Value.Far,5:0} m, {o.Value.Dots / Math.Max(o.Value.Tris / 2.0, 1),7:0.0} dots each: {o.Key}");
+                // Who throws shadows near enough to count, seen or not.
+                var cast = new Dictionary<string, CostRow>();
+                foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                {
+                    if (!r.enabled || !r.gameObject.activeInHierarchy || !r.isVisible || r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.Off) continue;
+                    float d = Mathf.Sqrt(r.bounds.SqrDistance(eye)), upTo = PocketPet.Reach.Shadows[r.gameObject.layer]; if (d > (upTo > 0 ? upTo : 190)) continue;
+                    var m = r is SkinnedMeshRenderer s ? s.sharedMesh : r.TryGetComponent<MeshFilter>(out var f) ? f.sharedMesh : null; if (m == null) continue;
+                    long t = 0; for (int i = 0; i < m.subMeshCount; i++) t += m.GetIndexCount(i) / 3;
+                    var up = r.transform; var chain = new List<string>(); while (up != null) { chain.Add(up.name); up = up.parent; } chain.Reverse();
+                    string path = System.Text.RegularExpressions.Regex.Replace(string.Join("/", chain.Skip(1).Take(3)) + " : " + m.name, @"\d+", "#");
+                    if (!cast.TryGetValue(path, out var w)) cast[path] = w = new CostRow(); w.Tris += t; w.Things++; w.Near = Mathf.Min(w.Near, d); w.Far = Mathf.Max(w.Far, d);
+                }
+                Note($"  throwing shadows: {cast.Values.Sum(x => x.Tris) / 1000}k triangles");
+                foreach (var o in cast.OrderByDescending(x => x.Value.Tris).Take(16)) Note($"    {o.Value.Tris / 1000,5}k in {o.Value.Things,4}, {o.Value.Near,5:0}-{o.Value.Far,5:0} m: {o.Key}");
                 yield return null;
             }
-            Note("DONE");
+            Note("Threshold " + QualitySettings.meshLodThreshold); Note("DONE");
         }
     }
 }

@@ -176,7 +176,7 @@ namespace PocketPet
         public static readonly string[] Trials =
         {
             "no corner shading", "no shadows", "picture 100%", "picture 70%", "picture 50%", "nothing past 60 m", "nothing past 300 m",
-            "two shadow slices", "world drawn in pieces", "no glow", "nothing but the sky", "only things over 11 m", "nobody", "nothing past 1200 m",
+            "every triangle", "world drawn in pieces", "no glow", "nothing but the sky", "only things over 11 m", "nobody", "nothing past 1200 m",
         };
 
         /// Switches one thing for a measurement; -1 puts everything back.
@@ -191,7 +191,7 @@ namespace PocketPet
                 case 1: { var was = Sun.shadows; Sun.shadows = LightShadows.None; undo = () => Sun.shadows = was; break; }
                 case 2: case 3: case 4: { float was = asset.renderScale; asset.renderScale = which == 2 ? 1 : which == 3 ? 0.7f : 0.5f; undo = () => asset.renderScale = was; break; }
                 case 5: case 6: case 13: { var cam = view.GetComponent<Camera>(); float was = cam.farClipPlane; cam.farClipPlane = which == 5 ? 60 : which == 6 ? 300 : 1200; undo = () => cam.farClipPlane = was; break; }
-                case 7: { int was = asset.shadowCascadeCount; asset.shadowCascadeCount = 2; undo = () => asset.shadowCascadeCount = was; break; }
+                case 7: { float was = QualitySettings.meshLodThreshold; QualitySettings.meshLodThreshold = 0.0001f; undo = () => QualitySettings.meshLodThreshold = was; break; }
                 case 8: { var was = OnePass.Now; OnePass.Now = OnePass.Way.Apart; undo = () => OnePass.Now = was; break; }
                 case 9: { bool was = glow.active; glow.active = false; undo = () => glow.active = was; break; }
                 case 10: case 11: { var cam = view.GetComponent<Camera>(); int was = cam.cullingMask; cam.cullingMask = which == 10 ? 0 : was & ~Reach.SmallLayers; undo = () => cam.cullingMask = was; break; }
