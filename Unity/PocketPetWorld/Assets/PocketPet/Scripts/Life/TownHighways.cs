@@ -259,14 +259,14 @@ namespace PocketPet
             Side(V(GolfAve + 10.5f, 0, z1), V(EastgateX - 7, 0, z1));
             Side(V(EastgateX + 7, 0, z1), V(x1, 0, z1));
             Side(V(x1, 0, z0), V(x1, 0, z1));
-            Solids.Add(Rect.MinMaxRect(World.xMin - 2, z0, World.xMin + 0.6f, NorthZ + 2));
-            Solids.Add(Rect.MinMaxRect(World.xMin - 2, NorthZ - 0.6f, StripArea.xMin, World.yMax + 2));
-            Solids.Add(Rect.MinMaxRect(StripArea.xMax, NorthZ - 0.6f, AirW, World.yMax + 2));
-            Solids.Add(Rect.MinMaxRect(StripArea.xMin, StripArea.yMax, StripArea.xMax, World.yMax + 2));
-            Solids.Add(Rect.MinMaxRect(AirE, NorthZ - 0.6f, 1086, World.yMax + 2));
+            Limit(Rect.MinMaxRect(World.xMin - 2, z0, World.xMin + 0.6f, NorthZ + 2));
+            Limit(Rect.MinMaxRect(World.xMin - 2, NorthZ - 0.6f, StripArea.xMin, World.yMax + 2));
+            Limit(Rect.MinMaxRect(StripArea.xMax, NorthZ - 0.6f, AirW, World.yMax + 2));
+            Limit(Rect.MinMaxRect(StripArea.xMin, StripArea.yMax, StripArea.xMax, World.yMax + 2));
+            Limit(Rect.MinMaxRect(AirE, NorthZ - 0.6f, 1086, World.yMax + 2));
             FieldSolids(NorthZ - 0.6f, World.xMax + 2, World.yMax + 2);
-            Solids.Add(Rect.MinMaxRect(1086, Circuit.PaddockN, 1398, World.yMax + 2));
-            Solids.Add(Rect.MinMaxRect(AirW, AirN, AirE, World.yMax + 2));   // the strip north of the airport fence
+            Limit(Rect.MinMaxRect(1086, Circuit.PaddockN, 1398, World.yMax + 2));
+            Limit(Rect.MinMaxRect(AirW, AirN, AirE, World.yMax + 2));   // the strip north of the airport fence
 
             // Grass beyond the wall (kept short on the east, where the inside places are built).
             var lawn = Look.Lawn(0.35f);

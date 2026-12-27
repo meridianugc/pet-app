@@ -258,7 +258,8 @@ namespace PocketPet
         /// On foot (always at street level) you can't walk through the solid part of a ramp.
         bool WayStopsWalk(Vector3 p)
         {
-            foreach (var h in WaysAt(p.x, p.z, 0.4f, hitsA)) if (h.H > 0.35f && h.H < 2.6f) return true;
+            float g = p.x < Mtn.East ? Mtn.H(p.x, p.z) : 0;      // in the mountains the ground comes up to the road
+            foreach (var h in WaysAt(p.x, p.z, 0.4f, hitsA)) if (h.H - g > 0.35f && h.H - g < 2.6f) return true;
             return false;
         }
 

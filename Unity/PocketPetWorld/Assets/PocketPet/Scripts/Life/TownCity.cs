@@ -62,7 +62,7 @@ namespace PocketPet
                     if (s1 - s0 < 2) continue;
                     foreach (var (f0, f1) in FlatParts(r, s0, s1))
                     {
-                        if (f1 - f0 < 0.5f) continue;
+                        if (f1 - f0 < 0.5f || r.Mountain) continue;     // up there the road is on the mountainside, and has no divider
                         var c = r.Horizontal ? V((f0 + f1) / 2, 0.4f, r.At) : V(r.At, 0.4f, (f0 + f1) / 2);
                         Shapes.Box(root, c, r.Horizontal ? V(f1 - f0, 0.8f, 0.5f) : V(0.5f, 0.8f, f1 - f0), Jersey, "Divider");
                         AddGroundMedian(r, f0, f1, 0.25f, r.Horizontal ? new Rect(f0, r.At - 0.3f, f1 - f0, 0.6f) : new Rect(r.At - 0.3f, f0, 0.6f, f1 - f0));

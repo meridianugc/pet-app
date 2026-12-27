@@ -109,7 +109,7 @@ namespace PocketPet
             // Main Beach is open for swimming out to the buoy line (Town.SwimOut); cars stay out.
             // The end of Sunset Pier is open to walk around (rides, fishing).
             float ew = PierEndHalf + 0.3f;
-            Solids.Add(Rect.MinMaxRect(World.xMin - 300, SandEdge - 900, -198, SandEdge + 0.5f));
+            Limit(Rect.MinMaxRect(World.xMin - 300, SandEdge - 900, -198, SandEdge + 0.5f));
             Solids.Add(Rect.MinMaxRect(-198, SandEdge - 900, -103, -764));      // Cliffside Manor's point (Manor.cs) has its own edges
             Solids.Add(Rect.MinMaxRect(-103, SandEdge - 900, SwimArea.xMin, SandEdge + 0.5f));
             Solids.Add(Rect.MinMaxRect(SwimArea.xMin, SandEdge - 900, PierX - ew, SwimOut));

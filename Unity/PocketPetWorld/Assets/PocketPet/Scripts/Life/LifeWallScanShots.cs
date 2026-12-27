@@ -63,10 +63,19 @@ namespace PocketPet
 
             if (OnlyShots == "wallscan")
             {
-                foreach (var p in Town.Places) { var mid = new Vector3(p.Area.center.x, 0, p.Area.center.y); for (int i = 0; i < 20000 && p.Near != null && !p.Up; i++) p.Tick(Town.transform, mid); yield return null; }
-                var scan = new Town.WallScan(Town, Town.World, null); scan.Decks(); scan.Beat = Beat; Note("reading the shapes");
+                var scan = new Town.WallScan(Town, Town.World, null); scan.Decks(); scan.Beat = Beat; Note("reading the shapes"); Note("fences at the edges: " + Town.LimitMetres.ToString("0") + " m");
                 yield return scan.Read(transform, null, Hides); foreach (var root in gameObject.scene.GetRootGameObjects()) if (root.transform != transform) yield return scan.Read(root.transform, null, Hides);
-                yield return Scan(scan, "home", new Vector3(7, 0, -11)); yield return Look(scan, false, 22); yield return Look(scan, true, 12);
+                void Now(Transform t) { scan.AtOnce = true; for (var e = scan.Read(t, null, Hides); e.MoveNext();) { } scan.AtOnce = false; }
+                foreach (var p in Town.Places)
+                {
+                    if (p.Near == null) continue; var mid = new Vector3(p.Area.center.x, 0, p.Area.center.y); for (int i = 0; i < 20000 && !p.Up; i++) p.Tick(Town.transform, mid);
+                    var near = Town.transform.Find(p.Id + " near"); if (near != null) Now(near); Beat("place " + p.Id); yield return null;
+                }
+                yield return Town.EachNear(Now, Beat);
+                yield return Scan(scan, "home", new Vector3(7, 0, -11)); Rig.Cam.enabled = true; Rig.Bounds = new Rect(-4000, -30000, 8000, 34000); int f = 2140;
+                foreach (var (at, yaw, off) in new[] { (new Vector3(-800, 0, 497), 330f, 14f), (new Vector3(-1286, 0, 580), 300f, 14f), (new Vector3(1130, 0, 1290), 20f, 14f), (new Vector3(-1100, 0, -690), 160f, 14f), (new Vector3(-1697, 0, 220), 300f, 14f) })
+                { var p = at; p.y = Town.GroundY(p.x, p.z, 0) + 1.2f; You.Place(p, 0); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = p; Rig.Yaw = yaw; Rig.Pitch = 14; Rig.Distance = off; Rig.Snap(); yield return snap(f++ + "-edge-fence", 1.5f); }
+                yield return Look(scan, false, 22); yield return Look(scan, true, 12);
             }
             else
             {
@@ -75,12 +84,15 @@ namespace PocketPet
                     Save.abroad = id; yield return ResumeAbroad(); var land = Abroad.Here; if (land == null) { Note("FAIL  " + id + " didn't build"); bad++; continue; }
                     var scan = new Town.WallScan(Town, land.Area, land); scan.Decks(); scan.Beat = Beat; Note(id + ": reading the shapes"); yield return scan.Read(transform, null, Hides);
                     // Streets and woods come and go with you: stand everywhere once.
-                    for (float z = land.Area.yMin + 60; z < land.Area.yMax; z += 120)
-                        for (float x = land.Area.xMin + 60; x < land.Area.xMax; x += 120)
-                        {
-                            var me = new Vector3(x, 0, z); You.transform.position = me; Rig.Cam.transform.position = me + Vector3.up * 3; Abroad.Stream(me, true);
-                            foreach (Transform t in land.Root) if (t.name.StartsWith("Streets of") || t.name == "Woods") yield return scan.Read(t, null, Hides);
-                        }
+                    var spots = Town.EuroSpots(land); for (float z = land.Area.yMin + 100; z < land.Area.yMax + 100; z += 200) for (float x = land.Area.xMin + 100; x < land.Area.xMax + 100; x += 200) spots.Add(new Vector3(x, 0, z));
+                    var seen = new HashSet<Vector2Int>(); int stood = 0;
+                    foreach (var p in spots)
+                    {
+                        if (!seen.Add(new Vector2Int(Mathf.FloorToInt(p.x / 36), Mathf.FloorToInt(p.z / 36)))) continue;
+                        var me = new Vector3(p.x, 0, p.z); You.transform.position = me; Rig.Cam.transform.position = me + Vector3.up * 3; for (int i = 0; i < 40; i++) { Abroad.Stream(me, true); if (!PocketPet.Town.EuroBusy) break; }
+                        scan.AtOnce = true; foreach (Transform t in land.Root) if (t.name.StartsWith("Streets of") || t.name == "Woods") for (var e = scan.Read(t, null, Hides); e.MoveNext();) { } scan.AtOnce = false;
+                        if (++stood % 5 == 0) Beat(id + ": stood at " + stood + " spots, " + scan.Shapes + " shapes"); yield return null;
+                    }
                     yield return Scan(scan, id, land.Arrive); yield return Look(scan, false, 8); yield return Look(scan, true, 4);
                 }
             }

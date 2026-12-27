@@ -26,13 +26,15 @@ namespace PocketPet
             public readonly byte[] Foot, Drive;                       // 1 blocked, 2 reached, 4 stops you with nothing to see, 8 stops you
             readonly Town town; readonly float[] ground; readonly int gw, gh; const float GC = 2;
             readonly HashSet<int> done = new HashSet<int>(); readonly Dictionary<string, int> closed = new Dictionary<string, int>();
+            public bool AtOnce;                                        // read without a pause: what you read is only there for a moment
+            readonly sbyte[] landTop, wetTop;                                // the top of the ground and of the water in each square, in steps of 5 cm
             public int Shapes, Closed; public long Triangles; public Action<string> Beat;
             public readonly StringBuilder Log = new StringBuilder();
 
             public WallScan(Town t, Rect area, Abroad.Land land)
             {
                 town = t; Area = area; Land = land; W = Mathf.CeilToInt(area.width / C); H = Mathf.CeilToInt(area.height / C);
-                See = new byte[W * H]; Close = new byte[W * H]; Foot = new byte[W * H]; Drive = new byte[W * H];
+                See = new byte[W * H]; Close = new byte[W * H]; Foot = new byte[W * H]; Drive = new byte[W * H]; landTop = new sbyte[W * H]; wetTop = new sbyte[W * H]; for (int i = 0; i < landTop.Length; i++) landTop[i] = wetTop[i] = sbyte.MinValue;
                 gw = Mathf.CeilToInt(area.width / GC) + 2; gh = Mathf.CeilToInt(area.height / GC) + 2; ground = new float[gw * gh];
                 for (int z = 0; z < gh; z++) for (int x = 0; x < gw; x++) { float wx = area.xMin + x * GC, wz = area.yMin + z * GC; ground[z * gw + x] = land != null ? Abroad.H(wx, wz) : RoughGround(wx, wz); }
             }
@@ -70,7 +72,7 @@ namespace PocketPet
                     if (!f.gameObject.activeInHierarchy) { string why = hidden(f.transform); if (why != null) what = why == "far" ? Distant : Hidden; }
                     else if (hidden(f.transform) == "far") what = Distant;
                     Draw(m, to, box, what, IsWet(f, r)); Shapes++;
-                    if (++n % 400 == 0) { if (n % 4000 == 0) Beat?.Invoke("shapes read: " + n); yield return null; }
+                    if (++n % 400 == 0 && !AtOnce) { if (n % 4000 == 0) Beat?.Invoke("shapes read: " + n); yield return null; }
                 }
             }
 
@@ -82,11 +84,12 @@ namespace PocketPet
 
             static bool IsWet(MeshFilter f, MeshRenderer r)
             {
-                string n = f.name.ToLowerInvariant(); foreach (var w in WetWords) if (n.Contains(w)) return true;
+                bool Says(string s) { s = s.ToLowerInvariant(); foreach (var w in new[] { "water", "ocean", "pond", "lake", "river", "sea bed" }) if (s.Contains(w)) return true; return false; }      // not "surf": that's every surface
+                if (Says(f.name)) return true;
                 foreach (var m in r.sharedMaterials)
                 {
-                    if (m == null) continue; n = m.name.ToLowerInvariant(); foreach (var w in WetWords) if (n.Contains(w)) return true;
-                    if (m.shader != null) { n = m.shader.name.ToLowerInvariant(); if (n.Contains("sea") || n.Contains("water")) return true; }
+                    if (m == null) continue; if (Says(m.name)) return true;
+                    if (m.shader != null) { string n = m.shader.name.ToLowerInvariant(); if (n.Contains("sea") || n.Contains("water") || n.Contains("pool")) return true; }
                 }
                 return false;
             }
@@ -113,15 +116,17 @@ namespace PocketPet
                 {
                     Vector3 a = pts[tri[t]], b = pts[tri[t + 1]], c = pts[tri[t + 2]];
                     float lo = Mathf.Min(a.y, Mathf.Min(b.y, c.y)), hi = Mathf.Max(a.y, Mathf.Max(b.y, c.y));
-                    if (wet && lo < 1.5f && hi > -4) Fill(a, b, c, -4, 1.5f, Wet);
+                    if (wet && lo < 1.5f && hi > -4) Fill(a, b, c, -4, 1.5f, Wet, wetTop);
+                    else if (!wet && what == Seen && lo < Low && hi > -4) { var up = Vector3.Cross(b - a, c - a); if (Mathf.Abs(up.y) > 0.5f * up.magnitude) Fill(a, b, c, -4, Low, 0, landTop); }
                     if (lo < High && hi > Low) Fill(a, b, c, Low, High, what);
                     if (decks && hi > 1.2f && lo < 40 && what == Seen) RailMarks(a, b, c);
                 }
             }
 
             /// The part of a triangle between two heights, drawn onto the squares.
-            void Fill(Vector3 a, Vector3 b, Vector3 c, float low, float high, byte what)
+            void Fill(Vector3 a, Vector3 b, Vector3 c, float low, float high, byte what, sbyte[] tops = null)
             {
+                Vector3 v0 = a, up = Vector3.Cross(b - a, c - a); bool flat = tops != null && Mathf.Abs(up.y) > 1e-9f;
                 cutA[0] = a; cutA[1] = b; cutA[2] = c; int n = 3;
                 n = Cut(cutA, n, cutB, low, 1); if (n < 2) return; n = Cut(cutB, n, cutA, high, -1); if (n < 2) return;
                 float x0 = 1e9f, x1 = -1e9f, z0 = 1e9f, z1 = -1e9f;
@@ -142,7 +147,11 @@ namespace PocketPet
                         float x = p.x + (q.x - p.x) * (z - p.z) / (q.z - p.z); l = Mathf.Min(l, x); r = Mathf.Max(r, x);
                     }
                     if (l > r) continue; int a0 = Mathf.Max(cx0, Mathf.FloorToInt((l - Area.xMin) / C)), a1 = Mathf.Min(cx1, Mathf.FloorToInt((r - Area.xMin) / C));
-                    for (int cx = a0; cx <= a1; cx++) See[cz * W + cx] |= what;
+                    for (int cx = a0; cx <= a1; cx++)
+                    {
+                        int i = cz * W + cx; See[i] |= what; if (!flat) continue;
+                        float x = Area.xMin + (cx + 0.5f) * C, y = Mathf.Clamp(v0.y - (up.x * (x - v0.x) + up.z * (z - v0.z)) / up.y, low, high); sbyte t = (sbyte)Mathf.Clamp(Mathf.RoundToInt(y * 20), -127, 127); if (t > tops[i]) tops[i] = t;
+                    }
                 }
             }
 
@@ -233,6 +242,8 @@ namespace PocketPet
 
             public IEnumerator Rules(List<Rect> carSolids)
             {
+                // Water under the ground isn't water you see.
+                for (int i = 0; i < See.Length; i++) if ((See[i] & Wet) != 0 && landTop[i] > wetTop[i] + 1) See[i] &= unchecked((byte)~Wet);
                 // Things with a height of their own, spread by a metre.
                 for (int z = 0; z < H; z++)
                     for (int x = 0; x < W; x++)
@@ -250,7 +261,7 @@ namespace PocketPet
                     {
                         for (int x = 0; x < W; x++)
                         {
-                            int i = z * W + x; var p = new Vector3(Area.xMin + (x + 0.5f) * C, 0, Area.yMin + (z + 0.5f) * C);
+                            int i = z * W + x; var p = new Vector3(Area.xMin + (x + 0.5f) * C, 0, Area.yMin + (z + 0.5f) * C); p.y = Ground(p.x, p.z);
                             if (ParkingGarage.At(p) != null) { Foot[i] = Drive[i] = 1; Close[i] |= Seen; continue; }
                             if (!town.Walkable(p)) Foot[i] = 1;
                             if (Manor.Blocked(new Vector2(p.x, p.z))) Drive[i] = 1;
@@ -390,6 +401,41 @@ namespace PocketPet
                 File.WriteAllText(Path.Combine(folder, name + "-boxes-report.txt"), s.ToString());
             }
         }
+
+        /// Shop fronts, lodges and gas stations are only there while you're near: puts each one out in turn, has it read
+        /// and takes it in again.
+        public IEnumerator EachNear(Action<Transform> read, Action<string> beat)
+        {
+            int n = 0;
+            foreach (var f in cityFronts.ToArray())
+            {
+                bool was = f.Near != null; for (int i = 0; i < 100000 && !f.Ready; i++) PutOut(f);
+                if (f.Near != null) { f.Near.SetActive(true); foreach (var i in f.Insides) i.SetActive(true); foreach (var r in f.Shades) r.enabled = true; read(f.Near.transform); }
+                if (!was && f.Near != null) TakeIn(f);
+                if (++n % 4 == 0) { beat("shop fronts " + n + " of " + cityFronts.Count); yield return null; }
+            }
+            foreach (var b in pineBlocks.ToArray())
+            {
+                while (pineMade != null) MakePine();
+                if (b.Near == null) { pineMade = b; pineMadeAt = 0; pineMadeKit = null; b.Near = new GameObject("Near"); b.Near.transform.SetParent(b.G, false); while (pineMade != null) MakePine(); }
+                read(b.Near.transform); if (b.Room != null) read(b.Room.transform);
+                TakeInPine(b); if (++n % 4 == 0) { beat("lodges, thing " + n); yield return null; }
+            }
+            foreach (var s in gasStops)
+            {
+                if (s.Near == null)
+                {
+                    var t = new GameObject("Near").transform; t.SetParent(s.G, false); for (var steps = GasNear(s, t); steps.MoveNext();) { }
+                    read(t); TakeIn(t.gameObject); s.Doors = null;
+                }
+                else read(s.Near.transform);
+                beat("gas station " + s.Name); yield return null;
+            }
+            var at = GameObject.Find("Edge fences"); if (at != null) beat("edge fences " + LimitMetres.ToString("0") + " m");
+        }
+
+        /// Every block and every side of one in a country, for standing beside each in turn.
+        public static List<Vector3> EuroSpots(Abroad.Land l) { var at = new List<Vector3>(); if (euroLands.TryGetValue(l, out var list)) foreach (var b in list) { at.Add(b.Area.center); foreach (var f in b.Faces) at.Add(f.Area.center); } return at; }
 
         /// The names of the shapes standing round a spot, for the wall check's report.
         public string StandsAt(Rect r) { if (feet.Count == 0) return ""; var near = new List<int>(); FeetIn(Rect.MinMaxRect(r.xMin - 0.5f, r.yMin - 0.5f, r.xMax + 0.5f, r.yMax + 0.5f), RoughGround(r.center.x, r.center.y), near); return Names(near); }

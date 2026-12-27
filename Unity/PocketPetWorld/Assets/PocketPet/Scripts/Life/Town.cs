@@ -738,7 +738,7 @@ namespace PocketPet
             var q = new Vector2(p.x, p.z);
             if (!World.Contains(q)) return Abroad.Walkable(q) && !Basement.StopsWalk(p.x, p.z);
             if (Manor.In(p)) return !Manor.Blocked(q);
-            if (WestDive.InTube(p.x, p.z, out float off)) return Mathf.Abs(off) < TubeHalf - 0.6f;
+            if (WestDive.InTube(p.x, p.z, out float off) && WestDive.Floor(p.x, p.z, p.y, out _)) return Mathf.Abs(off) < TubeHalf - 0.6f;
             if (ParkingGarage.At(p) != null) return false;      // only you go in there (see StepOk)
             foreach (var r in Solids) if (r.Contains(q)) return false;
             return !CargoTunnel.StopsWalk(p.x, p.z) && !Basement.StopsWalk(p.x, p.z) && !WayStopsWalk(p);

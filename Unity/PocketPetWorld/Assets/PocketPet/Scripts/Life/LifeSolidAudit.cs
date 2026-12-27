@@ -21,6 +21,7 @@ namespace PocketPet
             solidsReport = Town.AuditSolids(Car.Solids, out int removed, out int shrunk);
             float t1 = Time.realtimeSinceStartup;
             gasBuilt = Town.AddGasStations(Car.Solids);
+            Town.FenceLimits();      // whatever edge of the map you can walk up to gets a fence
             float t2 = Time.realtimeSinceStartup;
             solidsReport = "Gas stations added: " + gasBuilt + " (" + ((t2 - t1) * 1000).ToString("0") + " ms), index+audit " + ((t1 - t0) * 1000).ToString("0") + " ms\n" + solidsReport;
             Debug.Log("PocketPet " + solidsReport.Split('\n')[0] + " | " + solidsReport.Split('\n')[1]);
