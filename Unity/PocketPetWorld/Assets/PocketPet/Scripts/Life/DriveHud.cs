@@ -24,7 +24,7 @@ namespace PocketPet
         public bool LightsOn;
         public float ShotGas = -1, ShotSteer;     // used by the screenshot tour
         public bool ShotBrake;     // the test driver's foot on the brake
-        public event Action Honk, GetOut, LightsToggled, MapPressed;
+        public event Action Honk, GetOut, LightsToggled, MapPressed, MapHeld;
 
         Hud hud;
         public Vector2? ShotPress;                // screenshot tour: a pretend finger, in screen points
@@ -222,16 +222,26 @@ namespace PocketPet
             fuelFill.rectTransform.pivot = new Vector2(0, 0.5f);
             fuelFill.rectTransform.offsetMin = fuelFill.rectTransform.offsetMax = Vector2.zero;
 
-            // Minimap, under the clock.
-            var frame = Ui.Panel("Minimap", root, Shapes.Hex("#6E9C66"), true);
+            // The map, top left, with your health round its left side and armor round the right. It stays put when you
+            // get out of the car, so it hangs on the screen itself and not on the dashboard.
+            mapCorner = Ui.Rect("Map corner", hud.Safe);
+            Ui.Place(mapCorner, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -12), new Vector2(208, 208));
+            mapCorner.gameObject.AddComponent<Canvas>();      // it turns as you walk; the rest of the screen isn't laid out again with it
+            mapCorner.gameObject.AddComponent<GraphicRaycaster>();
+            Image Round(Color color, bool left)
+            {
+                var a = new GameObject("Ring", typeof(RectTransform)).AddComponent<Image>(); a.transform.SetParent(mapCorner, false);
+                a.sprite = Icons.Ring(0.055f); a.color = color; a.raycastTarget = false; a.type = Image.Type.Filled;
+                a.fillMethod = Image.FillMethod.Radial360; a.fillOrigin = (int)Image.Origin360.Bottom; a.fillClockwise = left; a.fillAmount = 0.49f;
+                Ui.Stretch(a.rectTransform); return a;
+            }
+            Round(new Color(0.05f, 0.07f, 0.12f, 0.7f), true); Round(new Color(0.05f, 0.07f, 0.12f, 0.7f), false);
+            healthArc = Round(Shapes.Hex("#3DDC97"), true); armorArc = Round(Shapes.Hex("#5AA9FF"), false);
+            var frame = Ui.Panel("Minimap", mapCorner, Shapes.Hex("#6E9C66"), true);
             frame.type = Image.Type.Simple;
-            Ui.Shadow(frame, 0.3f, 6);
-            Ui.Place(frame.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30, -194), new Vector2(184, 184));
+            Ui.Place(frame.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(184, 184));
             frame.gameObject.AddComponent<Mask>().showMaskGraphic = true;
-            frame.gameObject.AddComponent<Button>().onClick.AddListener(() => MapPressed?.Invoke());
-            // Its own canvas: the map turns every frame, and this keeps the rest of the screen from being redrawn with it.
-            frame.gameObject.AddComponent<Canvas>();
-            frame.gameObject.AddComponent<GraphicRaycaster>();
+            var mapPress = frame.gameObject.AddComponent<HudPress>(); mapPress.Tap = () => MapPressed?.Invoke(); mapPress.Hold = () => MapHeld?.Invoke();
             mapRotor = Ui.Rect("Rotor", frame.transform);
             Ui.Place(mapRotor, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             mapContent = Ui.Rect("Content", mapRotor);
@@ -262,14 +272,14 @@ namespace PocketPet
             }
             mapContent.gameObject.SetActive(true);
             var ring = new GameObject("Ring", typeof(RectTransform)).AddComponent<Image>();
-            ring.transform.SetParent(root, false);
-            ring.sprite = Icons.Ring(0.05f); ring.color = new Color(1, 1, 1, 0.9f); ring.raycastTarget = false;
-            Ui.Place(ring.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30, -194), new Vector2(184, 184));
+            ring.transform.SetParent(mapCorner, false);
+            ring.sprite = Icons.Ring(0.03f); ring.color = new Color(1, 1, 1, 0.75f); ring.raycastTarget = false;
+            Ui.Place(ring.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(184, 184));
             var me = new GameObject("You", typeof(RectTransform)).AddComponent<Image>();
             me.transform.SetParent(frame.transform, false);
             me.sprite = Icons.Get("play1"); me.color = Color.white; me.raycastTarget = false;
             Ui.Place(me.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(34, 34));
-            me.rectTransform.localRotation = Quaternion.Euler(0, 0, 90);
+            me.rectTransform.localRotation = Quaternion.Euler(0, 0, 90); meArrow = me.rectTransform;
             var meShadow = me.gameObject.AddComponent<Shadow>(); meShadow.effectColor = new Color(0, 0, 0, 0.5f); meShadow.effectDistance = new Vector2(0, -2);
             var north = Ui.Label("N", ring.transform, "N", 18, Color.white, true);
             Ui.Place(north.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -2), new Vector2(30, 30));
@@ -297,9 +307,7 @@ namespace PocketPet
             Ui.Place(targetArrow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(34, 34));
             targetArrow.gameObject.SetActive(false);
 
-            var mapCap = Ui.Label("Map", root, "TAP FOR MAP", 15, new Color(1, 1, 1, 0.85f), true);
-            Ui.Place(mapCap.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30 - 92 + 100, -194 - 184 - 2), new Vector2(200, 22));
-            mapCap.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.5f);
+            ShowMap(false);
 
             // Where you are, top center.
             var pill = Hud.Card("Place", root, Glass);
@@ -310,7 +318,7 @@ namespace PocketPet
             placeText = Ui.Label("Name", pill.transform, "Maple Lane", 26, Color.white, true);
             Ui.Stretch(placeText.rectTransform, 40, 18, 4, 4);
 
-            foreach (var c in new Component[] { hornImg, lightsBtn, doorImg, fuel, frame, ring, mapCap, pill }) street.Add(c.gameObject);
+            foreach (var c in new Component[] { hornImg, lightsBtn, doorImg, fuel, pill }) street.Add(c.gameObject);
 
             // A context action (fill up, call a tow...).
             action = Hud.Pill(root, "Fill up", Hud.Mint, Hud.Ink, 28, () => actionPick?.Invoke());
@@ -520,6 +528,54 @@ namespace PocketPet
 
         string lastPlace;
 
+        // ---------- The map in the corner ----------
+
+        RectTransform mapCorner, meArrow; Image healthArc, armorArc;
+        float mapZoom = 1, mapTurn = -999, meTurn = -999; Vector2 mapPut = new Vector2(1e6f, 0); float hpShown = -1, armorShown = -1;
+        public bool Showing => root.gameObject.activeSelf;
+        public bool MapShown => mapCorner.gameObject.activeSelf;
+        public void ShowMap(bool on) { if (mapCorner.gameObject.activeSelf != on) mapCorner.gameObject.SetActive(on); }
+
+        public void Health(float hp, float armor)
+        {
+            hp = Mathf.Round(Mathf.Clamp01(hp) * 100) / 100; armor = Mathf.Round(Mathf.Clamp01(armor) * 100) / 100;
+            if (hp != hpShown) { hpShown = hp; healthArc.fillAmount = 0.49f * hp; healthArc.color = hp < 0.3f ? Hud.Coral : Shapes.Hex("#3DDC97"); }
+            if (armor != armorShown) { armorShown = armor; armorArc.fillAmount = 0.49f * armor; }
+        }
+
+        /// The map around a spot, turned so `heading` is up; the arrow points the way you face. Nothing is touched while you stand still.
+        public void MapAt(Vector3 at, float heading, float facing, float zoom = 1)
+        {
+            var p = new Vector2(at.x, at.z);
+            bool moved = (p - mapPut).sqrMagnitude > 0.01f, turned = Mathf.Abs(Mathf.DeltaAngle(heading, mapTurn)) > 0.4f, scaled = zoom != mapZoom;
+            if (moved) { mapPut = p; CullMap(p); mapContent.anchoredPosition = -p * MapScale; }
+            if (scaled) { mapZoom = zoom; mapRotor.localScale = Vector3.one * zoom; }
+            if (turned)
+            {
+                mapTurn = heading;
+                mapRotor.localRotation = Quaternion.Euler(0, 0, heading);
+                var n = Quaternion.Euler(0, 0, heading) * Vector3.up * 84;
+                northLabel.anchoredPosition = new Vector2(n.x, n.y - 92);
+                northLabel.anchorMin = northLabel.anchorMax = new Vector2(0.5f, 1);
+                wayDot.rectTransform.localRotation = Quaternion.Euler(0, 0, -heading);   // pin stays upright as the map turns
+            }
+            float face = Mathf.DeltaAngle(facing, heading);
+            if (Mathf.Abs(Mathf.DeltaAngle(face, meTurn)) > 0.4f) { meTurn = face; meArrow.localRotation = Quaternion.Euler(0, 0, 90 + face); }
+            var goal = target ?? waypoint;
+            if (goal == null) { if (targetArrow.gameObject.activeSelf) targetArrow.gameObject.SetActive(false); return; }
+            if (target != null) targetDot.rectTransform.localScale = Vector3.one * (1 + Mathf.Sin(Time.unscaledTime * 5) * 0.15f);
+            targetArrow.color = target != null ? targetDot.color : WayColor;
+            var rel = (Vector2)(Quaternion.Euler(0, 0, heading) * (new Vector2(goal.Value.x - at.x, goal.Value.z - at.z) * MapScale * zoom));
+            bool far = rel.magnitude > 88;
+            if (targetArrow.gameObject.activeSelf != far) targetArrow.gameObject.SetActive(far);
+            if (!far) return;
+            var dir = rel.normalized;
+            var spot = dir * 78;
+            if ((targetArrow.rectTransform.anchoredPosition - spot).sqrMagnitude < 0.2f) return;
+            targetArrow.rectTransform.anchoredPosition = spot;
+            targetArrow.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
+        }
+
         /// Updates the dial, fuel, map and place pill from the car.
         public void Refresh(Car car, string place, Vector3 mapAt, float heading)
         {
@@ -534,31 +590,8 @@ namespace PocketPet
             fuelText.color = car.Fuel < 15 ? Hud.Coral : Color.white;
             fuelFill.rectTransform.anchorMax = new Vector2(Mathf.Clamp(car.Fuel / 100f, 0.06f, 1), 1);
             fuelFill.color = car.Fuel < 15 ? Hud.Coral : Hud.Gold;
-            CullMap(new Vector2(mapAt.x, mapAt.z));
             DriveLog.Place = place;
-            mapContent.anchoredPosition = -new Vector2(mapAt.x, mapAt.z) * MapScale;
-            mapRotor.localRotation = Quaternion.Euler(0, 0, heading);
-            var n = Quaternion.Euler(0, 0, heading) * Vector3.up * 84;
-            northLabel.anchoredPosition = new Vector2(n.x, n.y - 92);
-            northLabel.anchorMin = northLabel.anchorMax = new Vector2(0.5f, 1);
-            wayDot.rectTransform.localRotation = Quaternion.Euler(0, 0, -heading);   // pin stays upright as the map turns
-            var goal = target ?? waypoint;
-            if (goal == null) targetArrow.gameObject.SetActive(false);
-            else
-            {
-                targetArrow.color = target != null ? targetDot.color : WayColor;
-                var rel = Quaternion.Euler(0, 0, heading) * (new Vector2(goal.Value.x - mapAt.x, goal.Value.z - mapAt.z) * MapScale);
-                bool far = rel.magnitude > 100;
-                targetArrow.gameObject.SetActive(far);
-                if (far)
-                {
-                    var dir = ((Vector2)rel).normalized;
-                    targetArrow.rectTransform.anchoredPosition = dir * 76;       // inside the rim, clear of the money above it
-                    targetArrow.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
-                }
-                float pulse = 1 + Mathf.Sin(Time.unscaledTime * 5) * 0.15f;
-                targetDot.rectTransform.localScale = Vector3.one * pulse;
-            }
+            MapAt(mapAt, heading, heading);
             if (place != lastPlace)
             {
                 lastPlace = place;

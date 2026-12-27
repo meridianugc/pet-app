@@ -6,8 +6,8 @@ using UnityEngine.UI;
 
 namespace PocketPet
 {
-    /// The interface: your card with mood, the clock with money and game speed, your
-    /// needs, the action queue, the action dial,
+    /// The interface: one line with the time and your money, whichever needs are low, the
+    /// phone at the right edge, the thumbstick, the action queue, the action dial,
     /// speech and thought bubbles, and panels for skills, phone, mail and wardrobe.
     public class Hud : MonoBehaviour
     {
@@ -25,11 +25,8 @@ namespace PocketPet
         Life life;
         Camera cam;
 
-        // Sim card
-        Image moodBadge; Text initial, nameLabel, moodLabel, dreamLabel;
         // Clock
-        Text dayLabel, timeLabel, moneyLabel, dirtyLabel;
-        RectTransform dirtyCard;
+        Text timeLabel; RectTransform timePill;
         Image phoneBadge;
         Text phoneBadgeText;
 
@@ -39,15 +36,11 @@ namespace PocketPet
             phoneBadge.gameObject.SetActive(n > 0);
             phoneBadgeText.text = n > 9 ? "9+" : n.ToString();
         }
-        int clockTaps; float clockTapAt;
-        readonly List<Image> speedButtons = new List<Image>();
         // Needs
         RectTransform needsPanel;
         readonly Image[] needFills = new Image[6];
         static readonly string[] NeedPicture = { "hamburger", "high-voltage", "shower", "toilet", "video-game", "speech-balloon" };
-        readonly GameObject[] needRows = new GameObject[6];
         readonly RectTransform[] needAt = new RectTransform[6];
-        float needsPinnedFor;
         // Queue
         RectTransform queueRow;
         readonly List<(Image bg, Text label, Image bar, Image barBg)> chips = new List<(Image, Text, Image, Image)>();
@@ -60,16 +53,22 @@ namespace PocketPet
         RectTransform modal;
         public Joystick Stick { get; private set; }
         RectTransform walkUi;
-        Image runButton;
         /// The thumbstick is always there on foot; it only hides while you drive.
         public bool Walking => !DrivingUi;
 
         public event Action<int> SpeedPicked;
-        public event Action PhonePressed, SkillsPressed, FindPressed, MapPressed;
+        public event Action PhonePressed, PhoneHeld, TimePressed;
+        /// Picks how fast time goes, as the old clock buttons did.
+        public void PickSpeed(int speed) => SpeedPicked?.Invoke(speed);
+        /// The stick is locked on running, or let go again.
         public event Action<bool> RunToggled;
+        HudPress phonePress;
+        public void SlideFromPhone() { if (dial != null) dial.TakeOver(phonePress.Finger); }
         public event Action BikePressed;
-        Image bikeButton;
-        public void ShowBike(bool on) { if (bikeButton.gameObject.activeSelf != on) bikeButton.gameObject.SetActive(on); }
+        /// Riding something: the big button gets you off.
+        public bool OnBike { get; private set; }
+        public void ShowBike(bool on) => OnBike = on;
+        public void HopOff() => BikePressed?.Invoke();
         public event Action<int> CancelPressed;
 
         public static Hud Build(Transform parent, Life life, Camera cam)
@@ -135,6 +134,16 @@ namespace PocketPet
             ic.raycastTarget = false;
             Ui.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * size * 0.5f);
             return b;
+        }
+
+        /// A round button that does one thing on a tap and shows more when it's held.
+        public static HudPress PressButton(Transform parent, string icon, Color bg, Color fg, float size, Action tap, Action hold, out Image image)
+        {
+            image = Ui.Panel(icon, parent, bg, true); image.type = Image.Type.Simple;
+            Ui.Shadow(image, 0.25f, 5);
+            var ic = Art(image.transform, Icons.Get(icon), Vector2.zero, size * 0.5f); ic.color = fg;
+            var p = image.gameObject.AddComponent<HudPress>(); p.Tap = tap; p.Hold = hold;
+            return p;
         }
 
         /// The picture at the top of a card: a colored panel with a big piece of art on it.
@@ -219,8 +228,7 @@ namespace PocketPet
             if (quiet == null)
             {
                 var list = new List<CanvasGroup>();
-                foreach (Transform t in safe) if (t.name == "You" || t.name == "Clock" || t.name == "Dirty cash" || t.name == "phone" || t.name == "skills" || t.name == "find" || t.name == "map" || t.name == "Needs" || t.name == "Queue" || t.name == "Stash") list.Add(t.gameObject.AddComponent<CanvasGroup>());
-                list.Add(runButton.gameObject.AddComponent<CanvasGroup>());
+                foreach (Transform t in safe) if (t.name == "Time" || t.name == "phone" || t.name == "Needs" || t.name == "Queue" || t.name == "Stash") list.Add(t.gameObject.AddComponent<CanvasGroup>());
                 quiet = list.ToArray();
             }
             foreach (var g in quiet) { g.alpha = on ? 0 : 1; g.blocksRaycasts = g.interactable = !on; }
@@ -242,81 +250,29 @@ namespace PocketPet
         {
             safe = SafeArea(Root);
 
-            // Sim card, top left.
-            var card = Card("You", safe, Glass);
-            Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -18), new Vector2(430, 118));
-            moodBadge = Ui.Panel("Mood", card.transform, Mint, true);
-            Ui.Place(moodBadge.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(18, 0), new Vector2(84, 84));
-            var ring = Ui.Panel("Ring", moodBadge.transform, new Color(1, 1, 1, 0.25f), true);
-            Ui.Stretch(ring.rectTransform, -5, -5, -5, -5);
-            ring.transform.SetAsFirstSibling();
-            initial = Ui.Label("Initial", moodBadge.transform, "A", 40, Ink, true);
-            Ui.Stretch(initial.rectTransform);
-            nameLabel = Ui.Label("Name", card.transform, "Alex", 32, Text, true, TextAnchor.UpperLeft);
-            Ui.Place(nameLabel.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(122, -14), new Vector2(300, 42));
-            moodLabel = Ui.Label("Mood", card.transform, "Happy", 24, Mint, true, TextAnchor.UpperLeft);
-            Ui.Place(moodLabel.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(122, -54), new Vector2(300, 30));
-            dreamLabel = Ui.Label("Dream", card.transform, "", 19, Muted, false, TextAnchor.UpperLeft);
-            Ui.Place(dreamLabel.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(122, -84), new Vector2(300, 26));
+            // The time and your money, one line, top right. A tap picks how fast time goes.
+            var clock = Card("Time", safe, Glass);
+            timePill = clock.rectTransform;
+            Ui.Place(timePill, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-22, -18), new Vector2(300, 54));
+            var clockPress = clock.gameObject.AddComponent<HudPress>();
+            clockPress.Tap = () => TimePressed?.Invoke();
+            clockPress.Hold = () => { if (PerfLog.I != null) PerfLog.I.Showing = !PerfLog.I.Showing; };     // how smoothly the game runs
+            timeLabel = Ui.Label("Line", clock.transform, "", 26, Text, true);
+            timeLabel.raycastTarget = false; timeLabel.supportRichText = true; timeLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Ui.Stretch(timeLabel.rectTransform);
 
-            // Clock and money, top right.
-            var clock = Card("Clock", safe, Glass);
-            Ui.Place(clock.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-22, -18), new Vector2(470, 118));
-            Ui.OwnSheet(clock);
-            var clockTap = clock.gameObject.AddComponent<Button>();
-            clockTap.transition = Selectable.Transition.None;
-            clockTap.onClick.AddListener(() =>
-            {
-                clockTaps = Time.unscaledTime - clockTapAt < 0.6f ? clockTaps + 1 : 1; clockTapAt = Time.unscaledTime;
-                if (clockTaps == 3 && PerfLog.I != null) { PerfLog.I.Showing = !PerfLog.I.Showing; clockTaps = 0; }
-            });
-            dayLabel = Ui.Label("Day", clock.transform, "Monday", 20, Muted, true, TextAnchor.UpperLeft);
-            Ui.Place(dayLabel.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(24, -14), new Vector2(240, 28));
-            timeLabel = Ui.Label("Time", clock.transform, "8:00 AM", 40, Text, true, TextAnchor.UpperLeft);
-            Ui.Place(timeLabel.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -40), new Vector2(240, 56));
-            var money = Ui.Panel("Money", clock.transform, new Color(1, 0.82f, 0.4f, 0.16f), false, 2f);
-            Ui.Place(money.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-18, -14), new Vector2(170, 40));
-            moneyLabel = Ui.Label("Amount", money.transform, "$600", 26, Gold, true);
-            Ui.Stretch(moneyLabel.rectTransform);
-            // Dirty cash from the dealer side, shown under the clock once you have any.
-            var dirty = Card("Dirty cash", safe, new Color(0.35f, 0.22f, 0.55f, 0.82f));
-            dirtyCard = dirty.rectTransform;
-            Ui.Place(dirtyCard, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-22, -142), new Vector2(300, 46));
-            dirtyLabel = Ui.Label("Amount", dirty.transform, "", 20, Color.white, true);
-            Ui.Stretch(dirtyLabel.rectTransform, 12, 12, 0, 0);
-            var dbtn = dirty.gameObject.AddComponent<Button>();
-            dbtn.onClick.AddListener(() => life.Toast("Dirty cash pays Vic, runners and turf. Own a business (stand, salon, car lot or shop) to clean it into regular money each night."));
-            dirtyCard.gameObject.SetActive(false);
-            string[] speeds = { "pause", "play1", "play2", "play3" };
-            for (int i = 0; i < 4; i++)
-            {
-                int speed = i;
-                var b = Ui.Panel("Speed", clock.transform, new Color(1, 1, 1, 0.08f), false, 3f);
-                Ui.Place(b.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-18 - (3 - i) * 46, 14), new Vector2(40, 40));
-                var btn = b.gameObject.AddComponent<Button>();
-                btn.onClick.AddListener(() => { Life.Sfx("ui_click_002", 0.5f); SpeedPicked?.Invoke(speed); });
-                var ic = new GameObject("Icon", typeof(RectTransform)).AddComponent<Image>();
-                ic.transform.SetParent(b.transform, false);
-                ic.sprite = Icons.Get(speeds[i]);
-                ic.raycastTarget = false;
-                Ui.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(24, 24));
-                speedButtons.Add(b);
-            }
-
-            // Needs, bottom left: six small round gauges with a picture each. A gauge grows and
-            // shows its name only while that need is low; tap to see all of them for a moment.
+            // Needs, beside the map: a round gauge with a picture for each need that is running low, and nothing at
+            // all while you're fine.
             var needs = Ui.Panel("Needs", safe, new Color(0, 0, 0, 0.001f), false, 2f);
             needsPanel = needs.rectTransform; Ui.OwnSheet(needs);
-            Ui.Place(needsPanel, new Vector2(0, 0), new Vector2(0, 0), new Vector2(236, 18), new Vector2(6 * 50, 58));
-            var needsTap = needs.gameObject.AddComponent<Button>();
-            needsTap.transition = Selectable.Transition.None;
-            needsTap.onClick.AddListener(() => needsPinnedFor = needsPinnedFor > 0 ? 0 : 6);
+            Ui.Place(needsPanel, new Vector2(0, 1), new Vector2(0, 1), new Vector2(232, -18), new Vector2(0, 96));
+            needs.raycastTarget = false;
             for (int i = 0; i < 6; i++)
             {
                 var back = Ui.Panel("Need " + Needs.Names[i], needs.transform, new Color(0.05f, 0.06f, 0.1f, 0.62f), true);
                 back.type = Image.Type.Simple; back.raycastTarget = false;
                 needAt[i] = back.rectTransform;
-                Ui.Place(needAt[i], new Vector2(0, 0), new Vector2(0.5f, 0.5f), new Vector2(25 + i * 50, 27), new Vector2(44, 44));
+                Ui.Place(needAt[i], new Vector2(0, 0), new Vector2(0.5f, 0.5f), new Vector2(50 + i * 100, 62), new Vector2(66, 66));
                 var fill = Ui.Panel("Fill", back.transform, Mint, true);
                 fill.type = Image.Type.Filled; fill.fillMethod = Image.FillMethod.Radial360; fill.fillOrigin = 2; fill.raycastTarget = false;
                 Ui.Stretch(fill.rectTransform, 1, 1, 1, 1);
@@ -324,17 +280,17 @@ namespace PocketPet
                 var core = Ui.Panel("Core", back.transform, new Color(0.08f, 0.1f, 0.16f, 1), true);
                 core.type = Image.Type.Simple; core.raycastTarget = false;
                 Ui.Stretch(core.rectTransform, 5, 5, 5, 5);
-                Art(core.transform, ActIcons.Art(NeedPicture[i]), Vector2.zero, 24);
+                Art(core.transform, ActIcons.Art(NeedPicture[i]), Vector2.zero, 36);
                 var name = Ui.Label("Name", back.transform, Needs.Names[i], 17, Text, true);
                 name.raycastTarget = false;
-                Ui.Place(name.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 0), new Vector2(0, 4), new Vector2(110, 22));
+                Ui.Place(name.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 1), new Vector2(0, -3), new Vector2(110, 22));
                 Ui.Shadow(name, 0.7f, 2);
-                needRows[i] = name.gameObject;
+                back.gameObject.SetActive(false);
             }
 
             // Action queue, bottom center.
             queueRow = Ui.Rect("Queue", safe);
-            Ui.Place(queueRow, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(290, 22), new Vector2(760, 84));
+            Ui.Place(queueRow, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-70, 22), new Vector2(760, 84));
             for (int i = 0; i < 4; i++)
             {
                 int index = i;
@@ -363,26 +319,18 @@ namespace PocketPet
                 bg.gameObject.SetActive(false);
             }
 
-            // Buttons, bottom right.
-            float bx = -26;
-            RoundButton(safe, "phone", Glass, Color.white, 96, () => PhonePressed?.Invoke(), out var phoneImg);
-            Ui.Place(phoneImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(bx, 24), new Vector2(96, 96));
-            RoundButton(safe, "skills", Glass, Color.white, 96, () => SkillsPressed?.Invoke(), out var skillImg);
-            Ui.Place(skillImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(bx - 112, 24), new Vector2(96, 96));
-            RoundButton(safe, "find", Glass, Color.white, 96, () => FindPressed?.Invoke(), out var findImg);
-            Ui.Place(findImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(bx, 136), new Vector2(96, 96));
-            RoundButton(safe, "map", Glass, Color.white, 96, () => MapPressed?.Invoke(), out var mapImg);
-            Ui.Place(mapImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(bx, 248), new Vector2(96, 96));
-            AddCaption(mapImg.transform, "Map");
-            homeUi.AddRange(new[] { phoneImg.gameObject, skillImg.gameObject, findImg.gameObject, mapImg.gameObject, needsPanel.gameObject, queueRow.gameObject });
+            // The phone, at the right edge: a tap opens it, holding it goes straight to the things you need most.
+            PressButton(safe, "phone", Glass, Color.white, 104, () => PhonePressed?.Invoke(), () => PhoneHeld?.Invoke(), out var phoneImg).name = "phone";
+            phonePress = phoneImg.GetComponent<HudPress>();
+            Ui.Place(phoneImg.rectTransform, new Vector2(1, 0), new Vector2(0.5f, 0.5f), new Vector2(-66, 505), new Vector2(104, 104));
+            homeUi.AddRange(new[] { phoneImg.gameObject, needsPanel.gameObject, queueRow.gameObject });
             phoneBadge = Ui.Panel("Badge", phoneImg.transform, Shapes.Hex("#E5484D"), true);
-            phoneBadge.type = Image.Type.Simple;
-            Ui.Place(phoneBadge.rectTransform, new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(-10, -10), new Vector2(34, 34));
-            phoneBadgeText = Ui.Label("N", phoneBadge.transform, "", 18, Color.white, true);
+            phoneBadge.type = Image.Type.Simple; phoneBadge.raycastTarget = false;
+            Ui.Place(phoneBadge.rectTransform, new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(-12, -12), new Vector2(36, 36));
+            phoneBadgeText = Ui.Label("N", phoneBadge.transform, "", 19, Color.white, true); phoneBadgeText.raycastTarget = false;
             Ui.Stretch(phoneBadgeText.rectTransform);
             phoneBadge.gameObject.SetActive(false);
-            AddCaption(phoneImg.transform, "Phone"); AddCaption(skillImg.transform, "Skills"); AddCaption(findImg.transform, "Third person");
-            viewIcon = findImg.transform.Find("Icon").GetComponent<Image>(); viewText = findImg.transform.Find("Caption").GetComponent<Text>();
+            AddCaption(phoneImg.transform, "Phone");
 
             // Joystick mode.
             walkUi = Ui.Rect("Walk", safe);
@@ -391,18 +339,8 @@ namespace PocketPet
             Stick.Blocked = OverUi;
             Stick.Covered = () => Covered;
             Stick.CanLock = true;
-            Stick.LockChanged += _ => RunToggled?.Invoke(running || Stick.Locked);     // locked is always the fast run
+            Stick.LockChanged += on => RunToggled?.Invoke(on);     // locked is always the fast run
             Ui.Place((RectTransform)Stick.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(26, 30), new Vector2(196, 196));
-            RoundButton(walkUi, "run", Glass, Color.white, 96, () => { running = !running; runButton.color = running ? Mint : Glass; RunToggled?.Invoke(running || Stick.Locked); }, out runButton);
-            Ui.Place(runButton.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(bx - 112, 136), new Vector2(96, 96));
-            AddCaption(runButton.transform, "Run");
-            // Riding a bike: the picture of it gets you off.
-            RoundButton(walkUi, "run", Glass, Color.white, 96, () => BikePressed?.Invoke(), out bikeButton);
-            Ui.Place(bikeButton.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(bx - 112, 248), new Vector2(96, 96));
-            var bikeArt = bikeButton.transform.Find("Icon").GetComponent<Image>();
-            if (ActIcons.Art("bicycle") != null) { bikeArt.sprite = ActIcons.Art("bicycle"); bikeArt.preserveAspect = true; bikeArt.rectTransform.sizeDelta = new Vector2(62, 62); }
-            AddCaption(bikeButton.transform, "Hop off");
-            bikeButton.gameObject.SetActive(false);
 
             // Bubble.
             var bub = Ui.Panel("Bubble", Root, GlassLight, false, 1.2f);
@@ -447,7 +385,6 @@ namespace PocketPet
             toast.gameObject.SetActive(false);
         }
 
-        bool running;
 
         Image viewIcon; Text viewText;
         int viewShown = -1;
@@ -493,40 +430,30 @@ namespace PocketPet
             if (Back != null && modal == null && !MenuUp) Back = null;
             using var part = FrameParts.In("screen");
             var s = life.Save;
-            float mood = Needs.Mood(s);
-            var mc = Needs.MoodColor(mood);
-            moodBadge.color = Ui.Ease(moodBadge.color, mc, Time.unscaledDeltaTime * 4);
-            nameLabel.text = s.name;
-            initial.text = s.name.Length > 0 ? s.name.Substring(0, 1).ToUpperInvariant() : "?";
-            moodLabel.text = Needs.MoodName(mood, s);
-            moodLabel.color = mc;
-            dreamLabel.text = "Dream: " + Dreams.Name(s.dream);
             int h = (int)(s.minute / 60) % 24, m = (int)s.minute % 60;
-            timeLabel.text = $"{(h % 12 == 0 ? 12 : h % 12)}:{m:00} {(h < 12 ? "AM" : "PM")}";
-            dayLabel.text = Life.DayName(s.day).ToUpperInvariant() + "  ·  DAY " + s.day;
             shownMoney = Mathf.MoveTowards(shownMoney, s.money, Mathf.Max(1, Mathf.Abs(s.money - shownMoney)) * Time.unscaledDeltaTime * 6);
-            moneyLabel.text = "$" + Mathf.RoundToInt(shownMoney).ToString("N0");
-            bool showDirty = s.dirty > 0 && !Busy;
-            if (dirtyCard.gameObject.activeSelf != showDirty) dirtyCard.gameObject.SetActive(showDirty);
-            if (showDirty) dirtyLabel.text = "Dirty cash  $" + s.dirty.ToString("N0");
-            for (int i = 0; i < 4; i++) speedButtons[i].color = life.Speed == i ? Mint : new Color(1, 1, 1, 0.08f);
-            for (int i = 0; i < 4; i++) speedButtons[i].transform.GetChild(0).GetComponent<Image>().color = life.Speed == i ? Ink : Color.white;
-            needsPinnedFor -= Time.unscaledDeltaTime;
+            int cash = Mathf.RoundToInt(shownMoney);
+            if (h * 60 + m != lineMinute || cash != lineCash || s.dirty != lineDirty || life.Speed != lineSpeed)
+            {
+                lineMinute = h * 60 + m; lineCash = cash; lineDirty = s.dirty; lineSpeed = life.Speed;
+                string pace = life.Speed == 0 ? "<color=#FF8A5C>Paused</color>   " : life.Speed == 1 ? "" : "<color=#3DDC97>" + life.Speed + "x</color>   ";
+                timeLabel.text = pace + $"{(h % 12 == 0 ? 12 : h % 12)}:{m:00} {(h < 12 ? "AM" : "PM")}   <color=#FFD166>{Cash(cash)}</color>" + (s.dirty > 0 ? $"   <color=#C9A6FF>{Cash(s.dirty)}</color>" : "");
+                float wide = Mathf.Ceil(timeLabel.preferredWidth / 12) * 12 + 48;
+                if (Mathf.Abs(timePill.sizeDelta.x - wide) > 1) timePill.sizeDelta = new Vector2(wide, 54);
+            }
             float nx = 0;
             for (int i = 0; i < 6; i++)
             {
-                bool low = s.needs[i] < 30, wide = low || needsPinnedFor > 0;
+                // Shown from 30 down, gone again once it's past 40, so it doesn't blink on the line.
+                bool on = s.needs[i] < (needAt[i].gameObject.activeSelf ? 40 : 30);
+                if (needAt[i].gameObject.activeSelf != on) needAt[i].gameObject.SetActive(on);
+                if (!on) continue;
                 needFills[i].fillAmount = Mathf.Clamp(Mathf.Round(s.needs[i] * 2) / 200f, 0.04f, 1);   // in half percents: any change lays the whole screen out anew
                 needFills[i].color = Ui.Ease(needFills[i].color, Needs.BarColor(Mathf.Round(s.needs[i])), Time.unscaledDeltaTime * 5);
-                float size = Mathf.MoveTowards(needAt[i].sizeDelta.x, wide ? 66 : 44, Time.unscaledDeltaTime * 160);
-                if (low && s.needs[i] < 15) size += Mathf.Sin(Time.unscaledTime * 5) * 0.6f;
-                needAt[i].sizeDelta = Vector2.one * size;
-                float slot = Mathf.Lerp(50, 104, Mathf.InverseLerp(44, 66, size));
-                needAt[i].anchoredPosition = new Vector2(nx + slot / 2, 5 + size / 2);
-                nx += slot;
-                if (needRows[i].activeSelf != wide) needRows[i].SetActive(wide);
+                var at = new Vector2(nx + 50, 62);
+                if (needAt[i].anchoredPosition != at) needAt[i].anchoredPosition = at;
+                nx += 100;
             }
-            if (Mathf.Abs(needsPanel.sizeDelta.x - nx) > 0.5f) needsPanel.sizeDelta = new Vector2(nx, 58);
 
             var q = life.You.Queue;
             for (int i = 0; i < chips.Count; i++)
@@ -600,7 +527,16 @@ namespace PocketPet
 
         }
 
-        float shownMoney = -1;
+        float shownMoney = -1; int lineMinute = -1, lineCash, lineDirty, lineSpeed;
+
+        /// Money in as few letters as it takes: $640, $18,250, $4.63M.
+        public static string Cash(long v)
+        {
+            long a = Math.Abs(v); string sign = v < 0 ? "-$" : "$"; var c = System.Globalization.CultureInfo.InvariantCulture;
+            if (a >= 1000000000) return sign + (Math.Floor(a / 1e7) / 100).ToString("0.##", c) + "B";
+            if (a >= 1000000) return sign + (Math.Floor(a / 1e4) / 100).ToString("0.##", c) + "M";
+            return sign + a.ToString("N0", c);
+        }
 
         public void Toast(string text, bool bad = false)
         {
