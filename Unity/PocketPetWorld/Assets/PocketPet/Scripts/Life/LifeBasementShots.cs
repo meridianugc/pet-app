@@ -250,8 +250,9 @@ namespace PocketPet
 
         /// Tours "homepark1" (this country), "homepark2" (the cabins) "homepark3" (abroad) and "homepark4" (the countryside ones abroad): the garage under every house. From above, from the street, down the ramp in
         /// a car, park, walk to the elevator, up into the house, down to the vault, back to the car and out on foot.
-        /// Pictures 1560-<home>-..., homepark-report.txt.
-        IEnumerator HomeParkShots(System.Func<string, float, IEnumerator> snap, string folder, char part)
+        /// Pictures 1560-<home>-..., homepark-report.txt. "bizpark1" to "bizpark6" do the same at the garages under your
+        /// businesses, eight garages each (5 and 6 are Italy and Sweden), and look at where the elevator is in every shop.
+        IEnumerator HomeParkShots(System.Func<string, float, IEnumerator> snap, string folder, char part, bool biz = false)
         {
             var log = new StringBuilder(); int bad = 0;
             void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "homepark-report.txt"), log.ToString()); }
@@ -259,19 +260,21 @@ namespace PocketPet
             Hud.CloseModal(); You.ResetAll(); Save.minute = 13 * 60; Save.money = 900000; Save.day = 9; Save.villa = 1; Save.cottage = Mathf.Max(1, Save.cottage); if (!Save.carClaimed) { ClaimCar(); Hud.CloseModal(); }
             foreach (var h in Homes) { if (h.Kind == "beach") Save.beachHomes[h.K] = 1; if (h.Kind == "cabin") Save.pineCabins[h.K] = 1; if (h.Kind == "italy") Save.italyHomes[h.K] = 1; if (h.Kind == "sweden") Save.swedenHomes[h.K] = 1; }
             Save.garage = 2; ApplyGarage(); Save.tunnelLine = true; Save.warehouse |= WareHall; foreach (var h in Homes) if (h.Kind != "maple") { GiveUp(h, UpGarage); GiveUp(h, UpVault); GiveUp(h, UpTunnel); }
-            IEnumerator Ride(Basement b, HomePlace from, HomeStop at, HomePlace to, HomeStop stop, System.Action mid = null)
+            IEnumerator Ride(Basement b, HomePlace from, HomeStop at, HomePlace to, HomeStop stop, System.Action mid = null, string shop = null)
             {
-                StartCoroutine(RideSafely(HomeRide(b, from, at, to, stop))); yield return null; float w = 0;
+                StartCoroutine(RideSafely(HomeRide(b, from, at, to, stop, shop))); yield return null; float w = 0;
                 while (garageRide && w < 40) { w += Time.deltaTime; if (w > 2.6f && mid != null) { mid(); mid = null; } yield return null; }
-                Check(b.Homes[0] + " ride " + at + " to " + stop + " took " + w.ToString("0.0") + " s", !garageRide && w < 40);
+                Check(Tag(b) + " ride " + at + " to " + stop + " took " + w.ToString("0.0") + " s", !garageRide && w < 40);
             }
+            string Tag(Basement b) => b.Homes.Length > 0 ? b.Homes[0] : PlaceKey(b.Shops[0]); int nth = -1;
             foreach (var b in Basement.All)
             {
-                if (b.Id == Basement.FirstId || part != (b.Far ? '3' : b.Homes[0].StartsWith("cabin") ? '2' : '1') && !(part == '4' && System.Array.IndexOf(new[] { 116, 118, 122, 123, 124 }, b.Id) >= 0)) continue;
+                if (biz) { if (b.Shops.Length == 0 || b.Tower >= 0) continue; string land0 = PlaceOf(PlaceKey(b.Shops[0])).Land; if (land0 == "") nth++; if (part != (land0 == "italy" ? '5' : land0 == "sweden" ? '6' : (char)('1' + nth / 8))) continue; }
+                else if (b.Homes.Length == 0 || b.Tower >= 0 || part != (b.Far ? '3' : b.Homes[0].StartsWith("cabin") ? '2' : '1') && !(part == '4' && System.Array.IndexOf(new[] { 116, 118, 122, 123, 124 }, b.Id) >= 0)) continue;
                 if (b.Far)
                 {
                     if (InCar) { MyCar.Stop(); ExitCar(); }
-                    string id = HomeOf(b.Homes[0]).Land;
+                    string id = b.Homes.Length > 0 ? HomeOf(b.Homes[0]).Land : PlaceOf(PlaceKey(b.Shops[0])).Land;
                     if (Abroad.Here == null || Abroad.Here.Id != id)
                     {
                         if (renting) ReturnRental(); if (Abroad.Here != null) { var old = Abroad.Here; old.Root.gameObject.SetActive(false); Abroad.Here = null; Abroad.Unload(old); }
@@ -280,7 +283,7 @@ namespace PocketPet
                     }
                     You.ResetAll(); You.Place(b.World(4.5f, 0, -2), b.Yaw); Abroad.Stream(b.Origin, true); yield return null;
                 }
-                string n = "1560-" + b.Homes[0]; float D = b.Deep, back = b.RampB - 23.5f;
+                string n = "1560-" + Tag(b); float D = b.Deep, back = b.RampB - 23.5f;
                 if (InCar) { MyCar.Stop(); ExitCar(); }
                 You.ResetAll(); You.Grid = null; You.Place(b.World(4.5f, 0, -2), b.Yaw); for (float t = 0; t < 1.5f; t += Time.unscaledDeltaTime) yield return null;
                 float lo = 9, hi = -9; foreach (var r in b.Rooms) for (float x = r.xMin; x <= r.xMax; x += 3) for (float z = r.yMin; z <= r.yMax; z += 3) { var p = b.World(x, 0, z); float g = b.Far ? Abroad.H(p.x, p.z) - b.Origin.y : Mtn.In(p.x, p.z) ? Mtn.H(p.x, p.z) : 0; lo = Mathf.Min(lo, g); hi = Mathf.Max(hi, g); }
@@ -313,7 +316,14 @@ namespace PocketPet
                     if (ShopIn != null && ShopIn.Elevator != null) { var o = ShopIn.Elevator.transform.position; Rig.ShoulderFrom(90); You.Place(o + new Vector3(-2.2f, 0, 0), 90); Rig.Snap(); yield return snap(n + "-h-doors" + h.K, 1.5f); }
                     yield return Ride(b, h, HomeStop.Home, h, HomeStop.Garage); Check("back at the cars", Basement.Here == b && ShopIn == null && Mathf.Abs(ParkingGarage.FootY - b.Origin.y + D) < 0.1f);
                 }
-                var low = HomeWithVault(b); yield return Ride(b, null, HomeStop.Garage, low, HomeStop.Vault); Check("in the vault", ShopIn == Vault); yield return Ride(b, null, HomeStop.Vault, low, HomeStop.Garage); Check("up from the vault", Basement.Here == b && ShopIn == null);
+                foreach (var key in b.Shops)
+                {
+                    yield return Ride(b, null, HomeStop.Garage, null, HomeStop.Shop, null, key); bool there = ShopIn != null && ShopIn.Elevator != null; Check("up in " + key, there && Basement.Here == null); if (!there) { LeaveShopFor(b.LiftCab); continue; }
+                    var q = You.transform.position - ShopIn.O; Check("room to step out in " + key + " at " + q.x.ToString("0.0") + ", " + q.z.ToString("0.0"), ShopIn.Grid.Walkable(HouseGrid.ToCell(You.transform.position)));
+                    var o = ShopIn.Elevator.transform.position; Rig.ShoulderFrom(270); You.Place(o + new Vector3(3.6f, 0, -0.6f), 270); Rig.Snap(); yield return snap(n + "-h-doors-" + PlaceKey(key), 1.2f);
+                    yield return Ride(b, null, HomeStop.Shop, null, HomeStop.Garage, null, key); Check("back at the cars", Basement.Here == b && ShopIn == null && Mathf.Abs(ParkingGarage.FootY - b.Origin.y + D) < 0.1f);
+                }
+                var low = HomeWithVault(b); if (low != null) yield return Ride(b, null, HomeStop.Garage, low, HomeStop.Vault); if (low != null) { Check("in the vault", ShopIn == Vault); yield return Ride(b, null, HomeStop.Vault, low, HomeStop.Garage); Check("up from the vault", Basement.Here == b && ShopIn == null); }
                 if (b.Id == 101 || b.Id == 108) { yield return Ride(b, null, HomeStop.Garage, low, HomeStop.Warehouse); Check("in the warehouse", ShopIn == warehouse && warehouse != null); yield return snap(n + "-i-warehouse", 1); yield return Ride(b, null, HomeStop.Warehouse, low, HomeStop.Tunnel); Check("in the station", ShopIn == station && station != null); yield return Ride(b, null, HomeStop.Tunnel, low, HomeStop.Garage); }
                 You.WalkTo(b.World(0.8f, 0, -2)); w = 0; while (You.Moving && w < 60) { w += Time.deltaTime; yield return null; } Check("walked out to the street", b.Local(You.transform.position.x, You.transform.position.z).y < 0.6f && Mathf.Abs(ParkingGarage.FootY) < 0.3f);
             }
