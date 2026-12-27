@@ -1,3 +1,2 @@
 whatcosts
-viewsall
-mainstreet
+palmbeach
