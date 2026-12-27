@@ -64,6 +64,27 @@ namespace PocketPet
             return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100, 0, SpriteMeshType.FullRect, new Vector4(radius, radius, radius, radius));
         }
 
+        /// Gives something that moves or changes often its own sheet. Anything that changes makes the phone lay out its whole
+        /// sheet again, so what keeps still must not share one with it.
+        public static void OwnSheet(Component c)
+        {
+            if (c.GetComponent<Canvas>() != null) return;
+            c.gameObject.AddComponent<Canvas>(); c.gameObject.AddComponent<GraphicRaycaster>();
+        }
+
+        /// Toward a color, and exactly there once the eye can't tell: a color that keeps creeping is drawn anew every frame.
+        public static Color Ease(Color from, Color to, float t)
+        {
+            var c = Color.Lerp(from, to, t);
+            return Mathf.Abs(c.r - to.r) + Mathf.Abs(c.g - to.g) + Mathf.Abs(c.b - to.b) + Mathf.Abs(c.a - to.a) < 0.008f ? to : c;
+        }
+
+        public static Vector2 Ease(Vector2 from, Vector2 to, float t)
+        {
+            var p = Vector2.Lerp(from, to, t);
+            return (p - to).sqrMagnitude < 0.01f ? to : p;
+        }
+
         public static RectTransform Rect(string name, Transform parent)
         {
             var go = new GameObject(name, typeof(RectTransform));
