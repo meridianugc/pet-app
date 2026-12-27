@@ -138,6 +138,13 @@ namespace PocketPet
                         scan.AtOnce = true; foreach (Transform t in land.Root) if (t.name.StartsWith("Streets of") || t.name == "Woods") for (var e = scan.Read(t, null, Hides); e.MoveNext();) { } scan.AtOnce = false;
                         if (++stood % 5 == 0) Beat(id + ": stood at " + stood + " spots, " + scan.Shapes + " shapes"); yield return null;
                     }
+                    // The coast's blocks go up as you come near, its houses in full only from a hundred metres: read each with everything out.
+                    if (id == "west") foreach (var p in Town.WestParcels)
+                    {
+                        var mid = new Vector3(p.Box.center.x, 0, p.Box.center.y); You.transform.position = mid; WestRush(mid); if (p.Root == null) { Note("FAIL  " + p.Name + " didn't go up"); bad++; continue; }
+                        foreach (var (near, _, _, _) in p.Swaps) if (near != null) near.SetActive(true);
+                        scan.AtOnce = true; for (var e = scan.Read(p.Root, null, Hides); e.MoveNext();) { } scan.AtOnce = false; Beat("west: " + p.Name + ", " + scan.Shapes + " shapes"); yield return null;
+                    }
                     yield return Scan(scan, id, land.Arrive); yield return Look(scan, false, 8); yield return Look(scan, true, 4);
                 }
             }
