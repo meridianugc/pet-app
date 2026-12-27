@@ -431,9 +431,12 @@ namespace PocketPet
 
         // ---------- People who shoot back ----------
 
+        /// The heads their scarf is fitted to.
+        static readonly string[] MilitiaModels = { "Casual2_Male", "Casual3_Male", "Casual_Male", "Casual_Bald" };
+
         Foe SpawnFoe(int team, Vector3 at, int gun, float hp, bool fight, int top = -1, int bottom = -1, string name = null, Avatar like = null)
         {
-            string model = like != null ? like.Model : team == 1 ? (Random.value < 0.5f ? "Casual3_Male" : "Casual3_Female") : Avatar.Bodies[Random.Range(0, 5)].model;
+            string model = like != null ? like.Model : team == 1 ? (Random.value < 0.5f ? "Casual3_Male" : "Casual3_Female") : team == 2 && Deployed ? MilitiaModels[Random.Range(0, MilitiaModels.Length)] : Avatar.Bodies[Random.Range(0, 5)].model;
             var body = Avatar.Spawn(Town.transform, model, like != null ? like.Skin : Random.Range(0, 6), like != null ? like.Hair : Random.Range(0, 8), top >= 0 ? top : team == 1 ? (Save.wanted >= 4 ? 106 : 102) : 4, bottom >= 0 ? bottom : team == 1 ? (Save.wanted >= 4 ? 106 : 102) : 1, name ?? (team == 1 ? "Officer" : "Viper"));
             body.Mirror = true;
             body.transform.position = at;

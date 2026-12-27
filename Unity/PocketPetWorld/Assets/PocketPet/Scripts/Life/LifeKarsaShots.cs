@@ -51,6 +51,15 @@ namespace PocketPet
                 { yield return Stand(x, z, yaw, pitch); foreach (var a in squad) a.Body.transform.position = You.transform.position + Quaternion.Euler(0, yaw + 180, 0) * new Vector3((squad.IndexOf(a) - 1.5f) * 1.7f, 0, squad.IndexOf(a) % 2 == 0 ? -4.4f : -6); yield return Play(0.4f); yield return Still(n); Note("INFO  " + n + ": " + draws.LastValue + " draw calls, " + tris.LastValue + " triangles"); }
             }
 
+            // The people up close: the squad looking at you, then three of the Column.
+            yield return Stand(40, 48, 0, 4); gunOut = false;
+            foreach (var a in squad) { a.Body.transform.position = You.transform.position + new Vector3((squad.IndexOf(a) - 1.5f) * 0.85f, 0, 2.5f); a.Body.transform.rotation = Quaternion.Euler(0, 180, 0); }
+            yield return Play(0.15f); yield return Still("2310b-squad-close");
+            foreach (var a in squad) a.Body.transform.position = You.transform.position + new Vector3(squad.IndexOf(a) - 1.5f, 0, -9);
+            for (int i = 0; i < 3; i++) { var f = Talon(You.transform.position + new Vector3((i - 1) * 0.95f, 0, 2.5f), true); f.Fight = false; f.Body.transform.rotation = Quaternion.Euler(0, 180 + (i - 1) * 35, 0); }
+            yield return Play(0.15f); yield return Still("2310c-column-close");
+            foreach (var f in foes) { if (f.Held != null) Destroy(f.Held); if (f.Body != null) Destroy(f.Body.gameObject); } foes.Clear(); gunOut = true;
+
             // Straight at a wall: you stop at it, not a meter before.
             yield return Stand(36, 43.2f, -90); { int side = 0; foreach (float zz in new[] { 25f, 71.3f }) { yield return Stand(35, zz, -90); yield return Go(Vector2.up); yield return Play(3); float x = You.transform.position.x - deployMap.O.x; Check("walks right up to the wall at z " + zz, x < 33.2f && x > 32.4f || x < 32, "x " + x.ToString("0.00")); side++; } }
             // Through a house: in at one door, along the rooms.

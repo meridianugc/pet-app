@@ -679,20 +679,9 @@ namespace PocketPet
         {
             int gun = Random.value < 0.75f ? GunKey("ak47") : GunKey("pkm");
             var f = SpawnFoe(2, at, gun, hp, true, OnContract ? new[] { 1, 103, 106 }[Random.Range(0, 3)] : 1, OnContract ? 103 : 1, OnContract ? "Ash Column" : "Red Talon");
-            string wrapHex = OnContract ? "#77736B" : "#9E1F1A";      // their mark
             f.Posted = posted; f.Post = at;
-            // A red wrap round the neck and face, their mark.
-            var chest = Chest(f.Body.Body);
-            if (chest != null)
-            {
-                var wrap = new GameObject("Red wrap");
-                wrap.transform.SetParent(f.Body.transform, false);
-                Shapes.Cylinder(wrap.transform, Vector3.zero, new Vector3(0.2f, 0.06f, 0.2f), Shapes.Mat(Shapes.Hex(wrapHex), 0.2f), "Wrap");
-                var tail = Shapes.Box(wrap.transform, new Vector3(0, -0.12f, -0.1f), new Vector3(0.1f, 0.22f, 0.02f), Shapes.Mat(Shapes.Hex(wrapHex), 0.2f), "Tail");
-                tail.transform.localRotation = Quaternion.Euler(12, 0, 0);
-                var h = wrap.AddComponent<GunHold>(); h.Hand = chest; h.Owner = f.Body.transform; h.Offset = new Vector3(0, 0.24f, 0);
-                f.Stars = wrap;
-            }
+            // A checked scarf wound round the head and face, their mark: red for the Talon, sand and black for the Column.
+            ArmyKit.Hat(f.Body, ArmyKit.Scarf, OnContract ? Random.value < 0.6f ? "ScarfSand" : "ScarfBlack" : "ScarfRed");
             return f;
         }
 
