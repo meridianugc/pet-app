@@ -31,12 +31,12 @@ namespace PocketPet
             public int Shapes, Closed; public long Triangles; public Action<string> Beat;
             public readonly StringBuilder Log = new StringBuilder();
 
-            public WallScan(Town t, Rect area, Abroad.Land land)
+            public WallScan(Town t, Rect area, Abroad.Land land, bool room = false)
             {
                 town = t; Area = area; Land = land; W = Mathf.CeilToInt(area.width / C); H = Mathf.CeilToInt(area.height / C);
                 See = new byte[W * H]; Close = new byte[W * H]; Foot = new byte[W * H]; Drive = new byte[W * H]; landTop = new sbyte[W * H]; wetTop = new sbyte[W * H]; for (int i = 0; i < landTop.Length; i++) landTop[i] = wetTop[i] = sbyte.MinValue;
                 gw = Mathf.CeilToInt(area.width / GC) + 2; gh = Mathf.CeilToInt(area.height / GC) + 2; ground = new float[gw * gh];
-                for (int z = 0; z < gh; z++) for (int x = 0; x < gw; x++) { float wx = area.xMin + x * GC, wz = area.yMin + z * GC; ground[z * gw + x] = land != null ? Abroad.H(wx, wz) : RoughGround(wx, wz); }
+                for (int z = 0; z < gh; z++) for (int x = 0; x < gw; x++) { float wx = area.xMin + x * GC, wz = area.yMin + z * GC; ground[z * gw + x] = room ? 0 : land != null ? Abroad.H(wx, wz) : RoughGround(wx, wz); }
             }
 
             public Vector2 At(int i) => new Vector2(Area.xMin + (i % W + 0.5f) * C, Area.yMin + (i / W + 0.5f) * C);
@@ -49,6 +49,13 @@ namespace PocketPet
             }
 
             // ---------- What there is to see ----------
+
+            /// Is anything standing in this patch?
+            public bool Stands(float x0, float z0, float x1, float z1)
+            {
+                for (float z = z0 + C / 2; z < z1; z += C) for (float x = x0 + C / 2; x < x1; x += C) { int i = Index(x, z); if (i >= 0 && (See[i] & Seen) != 0) return true; }
+                return false;
+            }
 
             void Mark(float x, float z, byte what) { int i = Index(x, z); if (i >= 0) See[i] |= what; }
 
@@ -111,7 +118,7 @@ namespace PocketPet
                 }
                 if (pts.Length < v.Length) pts = new Vector3[Mathf.Max(v.Length, 4096) * 3 / 2];
                 for (int i = 0; i < v.Length; i++) { var p = to.MultiplyPoint3x4(v[i]); pts[i] = new Vector3(p.x, p.y - Ground(p.x, p.z), p.z); }
-                Triangles += tri.Length / 3; bool decks = Land == null && town.Spans.Count > 0 && box.max.y > 1.2f;
+                Triangles += tri.Length / 3; bool decks = nearDeck != null && Land == null && town.Spans.Count > 0;
                 for (int t = 0; t + 2 < tri.Length; t += 3)
                 {
                     Vector3 a = pts[tri[t]], b = pts[tri[t + 1]], c = pts[tri[t + 2]];
@@ -119,7 +126,7 @@ namespace PocketPet
                     if (wet && lo < 1.5f && hi > -4) Fill(a, b, c, -4, 1.5f, Wet, wetTop);
                     else if (!wet && what == Seen && lo < Low && hi > -4) { var up = Vector3.Cross(b - a, c - a); if (Mathf.Abs(up.y) > 0.5f * up.magnitude) Fill(a, b, c, -4, Low, 0, landTop); }
                     if (lo < High && hi > Low) Fill(a, b, c, Low, High, what);
-                    if (decks && hi > 1.2f && lo < 40 && what == Seen) RailMarks(a, b, c);
+                    if (decks && hi > -6 && lo < 40 && what == Seen) RailMarks(a, b, c);
                 }
             }
 
@@ -177,8 +184,8 @@ namespace PocketPet
                     for (int s = 0; s <= k; s++)
                     {
                         var e = Vector3.Lerp(p, q, k == 0 ? 0 : (float)s / k); int i = Index(e.x, e.z);
-                        if (e.y < 0.6f || i < 0 || (See[i] & Rail) != 0 || !nearDeck[i]) continue;
-                        float d = Mathf.Max(town.DeckBelow(e.x, e.z, e.y - 0.15f), town.WayBelow(e.x, e.z, e.y - 0.15f, 0.8f)); if (d > 0.05f && e.y - d < 2) See[i] |= Rail;
+                        if (i < 0 || (See[i] & Rail) != 0 || !nearDeck[i]) continue;
+                        float y = e.y + Ground(e.x, e.z), d = Mathf.Max(town.DeckBelow(e.x, e.z, y - 0.15f), town.WayBelow(e.x, e.z, y - 0.15f, 0.8f)); if (d > 0.05f && y - d < 2) See[i] |= Rail;
                     }
                 }
             }
@@ -380,7 +387,7 @@ namespace PocketPet
                 foreach (var m in town.Medians)
                 {
                     int gone = 0, n = 0; Vector3 at = default;
-                    for (float s = m.S0 + 0.5f; s < m.S1; s += 1) { n++; var p = m.R.Horizontal ? new Vector3(s, 0, m.R.At) : new Vector3(m.R.At, 0, s); if (!Drawn(p, m.Raised ? Rail : Seen)) { gone++; at = p; } }
+                    for (float s = m.S0 + 0.5f; s < m.S1; s += 1) { n++; var p = m.R.Horizontal ? new Vector3(s, 0, m.R.At) : new Vector3(m.R.At, 0, s); if (!Drawn(p, m.Raised ? (byte)(Rail | Seen) : Seen)) { gone++; at = p; } }
                     if (gone > 1) bad.Add("center barrier of " + m.R.Name + (m.Raised ? " up on the deck" : "") + ", " + m.S0.ToString("0") + " to " + m.S1.ToString("0") + ": nothing to see for " + gone + " of " + n + " m, one spot " + at.ToString("0"));
                 }
                 return bad;

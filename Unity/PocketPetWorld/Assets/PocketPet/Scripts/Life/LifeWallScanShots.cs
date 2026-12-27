@@ -12,6 +12,37 @@ namespace PocketPet
     /// TownWallScan.cs. wallscan-report.txt says PASS or FAIL and lists every spot; the maps next to it hold every square.
     public partial class Life
     {
+        int roomShot = 2150;
+
+        /// A room: every square you can walk up to but not onto has to have something standing on it or right beside it.
+        IEnumerator RoomScan(string name, HouseGrid g, Action<string> note, Action<int> wrong, Func<string, float, IEnumerator> snap)
+        {
+            var scan = new Town.WallScan(Town, new Rect(g.MinX - 2, g.MinZ - 2, g.Width + 4, g.Depth + 4), null, true) { AtOnce = true };
+            foreach (var root in gameObject.scene.GetRootGameObjects()) for (var e = scan.Read(root.transform, null, t => "off"); e.MoveNext();) { }
+            var seen = new HashSet<Vector2Int>(); var next = new Queue<Vector2Int>(); var bad = new List<Vector2Int>(); int edges = 0;
+            var c0 = HouseGrid.ToCell(You.transform.position); if (!g.Walkable(c0)) c0 = g.NearestWalkable(c0, c0); seen.Add(c0); next.Enqueue(c0);
+            while (next.Count > 0)
+            {
+                var c = next.Dequeue();
+                foreach (var s in Beside)
+                {
+                    var q = c + s; bool wall = g.HasWall(c, q); if (!wall && g.Walkable(q)) { if (seen.Add(q)) next.Enqueue(q); continue; }
+                    // What you'd see: anything on the blocked square, or up to half a metre this side of its edge.
+                    edges++; float x0 = q.x, z0 = q.y, x1 = q.x + 1, z1 = q.y + 1;
+                    if (s.x > 0) x0 -= 0.5f; else if (s.x < 0) x1 += 0.5f; else if (s.y > 0) z0 -= 0.5f; else z1 += 0.5f;
+                    if (wall) { if (s.x > 0) x1 = x0 + 1; else if (s.x < 0) x0 = x1 - 1; else if (s.y > 0) z1 = z0 + 1; else z0 = z1 - 1; }
+                    if (!scan.Stands(x0, z0, x1, z1) && !bad.Contains(q)) bad.Add(q);
+                }
+            }
+            string list = ""; for (int i = 0; i < bad.Count && i < 14; i++) list += " " + bad[i]; wrong(bad.Count);
+            note((bad.Count == 0 ? "PASS  " : "FAIL  ") + name + ": " + seen.Count + " squares to walk on, " + edges + " edges, " + bad.Count + " blocked with nothing there" + list);
+            if (bad.Count > 0 && roomShot < 2200)
+            {
+                var at = HouseGrid.ToWorld(bad[bad.Count / 2]) + Vector3.up; Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = at; Rig.Yaw = 30; Rig.Pitch = 50; Rig.Distance = 6; Rig.Snap(); yield return snap(roomShot++ + "-" + name.Replace(' ', '-'), 0.3f);
+            }
+            yield return null;
+        }
+
         IEnumerator WallScanShots(Func<string, float, IEnumerator> snap, string folder)
         {
             var log = new StringBuilder(); int bad = 0, shot = 2100;

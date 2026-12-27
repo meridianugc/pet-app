@@ -10,6 +10,7 @@ namespace PocketPet
     /// Can a tap ever take you out of the map? OnlyShots "taps" (1980-1999; "tapsvault" is only the vault and the hideout): goes into every room there is, taps the
     /// floor, the walls and past them from all over the room, really walks some of those taps, then puts you where you
     /// should never be and sees that you come back. Out in town it taps at houses and fences. Report: taps-report.txt.
+    /// "wallscanrooms" goes into the same rooms and looks for blocked squares with nothing standing on them (RoomScan)
     public partial class Life
     {
         IEnumerator TapShots(Func<string, float, IEnumerator> snap, string folder)
@@ -47,6 +48,7 @@ namespace PocketPet
             IEnumerator Room(string name, Workplace w = null, bool pictures = false)
             {
                 Shut(); yield return Fast(0.4f); var g = You.Grid; rooms++;
+                if (OnlyShots == "wallscanrooms") { yield return RoomScan(name, g, Note, k => bad += k, snap); yield break; }
                 var enter = You.transform.position; var open = new List<Vector2Int>(); var shut = new List<Vector2Int>();
                 // Everywhere you can get to from the door.
                 var seen = new HashSet<Vector2Int>(); var next = new Queue<Vector2Int>(); var c0 = HouseGrid.ToCell(enter); if (!g.Walkable(c0)) c0 = g.NearestWalkable(c0, c0); seen.Add(c0); next.Enqueue(c0);
@@ -126,7 +128,7 @@ namespace PocketPet
             if (under != null)
             {
                 LeaveOffices(); var g = under.Grid; int through = 0;
-                for (int i = 0; i < 16; i++)
+                for (int i = 0; i < 16 && OnlyShots != "wallscanrooms"; i++)
                 {
                     var from = under.O + new Vector3(34, 0, 27); if (!g.Walkable(HouseGrid.ToCell(from))) from = HouseGrid.ToWorld(g.NearestWalkable(HouseGrid.ToCell(from), HouseGrid.ToCell(from)));
                     Shut(); You.Place(from, 0); Face(i * 22.5f, 12); yield return Fast(0.15f); if (i == 4) yield return snap("1982-round-table-before", 0.3f);
@@ -153,6 +155,8 @@ namespace PocketPet
             foreach (var d in Ceo.Defs) { if (Town.Site(d.Id) == null) continue; EnterBiz(d.Id); if (ShopIn == null) continue; yield return Room("business " + d.Id, ShopIn); if (ShopIn != null) LeaveBiz(); ToStreet(); DropBiz(d.Id); yield return null; }
             foreach (var s in Shops) { EnterRow(s.id); if (ShopIn == null) continue; yield return Room("shop " + s.id, ShopIn); if (ShopIn != null) LeaveRow(); ToStreet(); DropBiz(RowKey + s.id); yield return null; }
             foreach (int kind in new[] { 0, 1, 2 }) { BuyTower(kind, true); foreach (int f in new[] { 1, 2, 5, 9, 14, 20, 25 }) { if (!InTower) EnterTower(kind, f); else BuildFloor(kind, f); You.ResetAll(); You.Grid = Tower.Grid; You.Place(f == 1 ? Tower.O + new Vector3(14, 0, 2.4f) : Tower.CabOutside, 0); yield return Room("tower " + kind + " floor " + f, Tower); } if (InTower) LeaveTower(); ToStreet(); }
+
+            if (OnlyShots == "wallscanrooms") { Application.logMessageReceived -= Heard; Time.captureDeltaTime = 0; Note(rooms + " rooms"); Note(bad == 0 ? "ALL PASS" : bad + " FAILED"); yield break; }
 
             // Out in town: at houses, fences and shop fronts.
             foreach (var (name, p) in new[] { ("home", new Vector3(12, 0, -10)), ("Main Street", new Vector3(-26, 0, -60.2f)), ("Main Street east", new Vector3(84, 0, -62)), ("Palm Shores", new Vector3(200, 0, -650)), ("Pinecrest", Town.PineDinerDoor), ("the airport", Town.TerminalStand + new Vector3(0, 0, -6)) })

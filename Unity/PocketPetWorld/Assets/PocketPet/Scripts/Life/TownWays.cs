@@ -340,7 +340,7 @@ namespace PocketPet
                         // The slab's edge: solid down to the ground where the ramp is low, a deep beam higher up.
                         Side(Fascia, i, s * o, Under(h), h + 0.02f, Under(h1), h1 + 0.02f, s);
                         if (Mathf.Max(h, h1) < 0.2f || w.IsOpen(w.S[i], s)) continue;
-                        if (Covered(w, E(i, s * (w.Half + 0.5f), 0), h, -0.3f) || Covered(w, E(i + 1, s * (w.Half + 0.5f), 0), h1, -0.3f)) continue;
+                        if (Covered(w, E(i, s * (w.Half + 0.5f), 0), h, -0.3f) && Covered(w, E(i + 1, s * (w.Half + 0.5f), 0), h1, -0.3f)) continue;     // the rail starts right where the other road leaves off
                         float up = 0.95f, inn = s * (w.Half - 0.05f);
                         Side(DeckSide, i, inn, h, h + up, h1, h1 + up, -s);
                         Side(DeckSide, i, s * o, h, h + up, h1, h1 + up, s);
