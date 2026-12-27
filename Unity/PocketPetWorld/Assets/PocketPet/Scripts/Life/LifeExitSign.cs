@@ -57,7 +57,7 @@ namespace PocketPet
         /// then the highway sign. Whichever is up pushes the rest down, so none of them ever covers another.
         void StackTop()
         {
-            if (!InCar) { Hud.UnderTop(objChip != null && objChip.gameObject.activeSelf ? 252 : 0); return; }
+            if (!InCar) return;
             float y = 18; bool rear = rearCard != null && rearCard.gameObject.activeInHierarchy;
             void Next(RectTransform r) { if (r == null || !r.gameObject.activeInHierarchy) return; var to = new Vector2(0, -y); if ((r.anchoredPosition - to).sqrMagnitude > 0.01f) r.anchoredPosition = to; y += r.rect.height + 10; }
             if (rear) Next(rearCard);

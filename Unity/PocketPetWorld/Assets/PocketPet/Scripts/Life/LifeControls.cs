@@ -95,7 +95,9 @@ namespace PocketPet
         {
             float dt = Time.unscaledDeltaTime;
             bool feet = OnFeet && !flyRide;
-            CornerTick(feet);
+            // Both hands on the grips: no weapon out while you ride, so the big button is always Hop off.
+            if (gunOut && (You.Bike != null || OnTug)) gunOut = firing = false;
+            CornerTick(feet); ToastSpot(feet);
             RunTick(feet, dt);
 
             bool big = feet && !Hud.Busy && !gunOut && !garageRide && !dying && !Hud.StickAway && grab == null && !OnLadder;
@@ -134,6 +136,14 @@ namespace PocketPet
                 }
             }
             Show(homeImg, big && !fistsOn && !combatUi.gameObject.activeSelf && AtYourPlace);
+        }
+
+        /// Messages come up at the very top, out of the view, unless something already stands there.
+        void ToastSpot(bool feet)
+        {
+            if (InCar) return;
+            bool Up(Component c) => c != null && c.gameObject.activeInHierarchy;
+            Hud.ToastTop = Up(objChip) ? 252 : !feet && !Sniping || Up(rangeText) ? 160 : Up(raidTimer) || Up(statusCard) ? 112 : 18;
         }
 
         /// The map in the corner (with your health around it), on foot and in the car.
