@@ -53,7 +53,7 @@ namespace PocketPet
                     {
                         Vector3 a = V(xa, y - up + lift, d / 2 + e * half), b = V(xa, y + lift, d / 2), c = V(xb, y + lift, d / 2), f = V(xb, y - up + lift, d / 2 + e * half); float run = Mathf.Sqrt(half * half + up * up);
                         Vector2 ua = new Vector2(xa, 0) * 0.5f, ub = new Vector2(xa, run) * 0.5f, uc = new Vector2(xb, run) * 0.5f, uf = new Vector2(xb, 0) * 0.5f;
-                        if (e < 0 == lift == 0) k.Quad(lift == 0 ? metal : trim, a, b, c, f, ua, ub, uc, uf); else k.Quad(lift == 0 ? metal : trim, f, c, b, a, uf, uc, ub, ua);
+                        if ((e < 0) == (lift == 0)) k.Quad(lift == 0 ? metal : trim, a, b, c, f, ua, ub, uc, uf); else k.Quad(lift == 0 ? metal : trim, f, c, b, a, uf, uc, ub, ua);
                     }
                 k.Tube(steel, V(xa, y + 0.02f, d / 2), V(xb, y + 0.02f, d / 2), 0.07f, 8);
                 foreach (int e in new[] { -1, 1 })
