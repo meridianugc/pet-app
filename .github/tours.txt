@@ -2,3 +2,5 @@ memory
 drive
 taps
 eyesfists
+westdrive
+westmem
