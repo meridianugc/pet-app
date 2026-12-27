@@ -360,6 +360,35 @@ def timber():       # one meter of solid wood, grain running along x
     return c, ring * .0003 - pores * .0003, .42 + .1 * n - .12 * pores, 0
 
 
+def rock():         # 10 m of mountain face: tilted beds of uneven thickness, split into blocks, worn and cracked
+    r = np.random.default_rng(5)
+    wavy = (noise(1, 1, 5, 1.4) - .5) * .13 + (noise(2, 5, 40, 1.2) - .5) * .035
+    y = (Y + wavy) % 1.0
+    # The beds: each has its own thickness, how far it stands out, its tone, and where it is split.
+    t = np.cumsum(np.concatenate([[0], r.choice([.35, .5, .8, 1.3, 2.2], 17)])); t /= t[-1]
+    bed = np.clip(np.searchsorted(t, y.ravel(), 'right') - 1, 0, 16).reshape(S, S)
+    thick = np.diff(t)[bed]; v = (y - t[bed]) / thick
+    out = r.random(17); tone = r.random(17); count = np.maximum(2, np.round(.42 / np.diff(t) * (.7 + .6 * r.random(17)))).clip(2, 9)
+    u = X + (noise(3, 2, 20, 1.2) - .5) * .06 + (v - .5) * thick * .25
+    k = u * count[bed] + r.random(17)[bed]; k = k + .22 * np.sin(k * 2 * np.pi + bed * 1.7)
+    block = np.floor(k).astype(int) % count[bed].astype(int) + bed * 31; fu = k - np.floor(k)
+    du = np.minimum(fu, 1 - fu) / count[bed]; dv = np.minimum(v, 1 - v) * thick
+    ragged = (noise(4, 12, 160, .9) - .5) * .009
+    joint = 1 - smooth(du + ragged, .0005, .007) * smooth(noise(6, 2, 12, 1) + pick(block, 8, -.2, .35), .2, .3) - (1 - smooth(noise(6, 2, 12, 1) + pick(block, 8, -.2, .35), .2, .3))
+    part = 1 - smooth(dv + ragged, .0005, .008)
+    rough = noise(9, 3, 60, 1.15); fine = noise(10, 40, 500, .6); chips = warp(noise(11, 8, 90, 1.0, sx=.5), 12, .05)
+    facet, _, fi = cells(13, 900); face = pick(fi, 14, 0, 1)
+    fr = cracks(15, 40, .004)
+    n = noise(16, 1, 6, 1.2); streak = smooth(noise(17, 3, 90, .9, sy=6), .5, .95)
+    c = mix(rgb('#8d8982'), rgb('#6e6a66'), tone[bed]); c = mix(c, rgb('#a59a8a'), pick(block, 18, 0, .3))
+    c = c * (.62 + .3 * rough + .22 * chips + .16 * (fine - .5) + .08 * face)[..., None]
+    c = mix(c, rgb('#8c6f52'), smooth(n, .62, .95) * .35)                                  # iron stain
+    c = c * (1 - .28 * streak * smooth(v, .1, .9))[..., None]
+    c = mix(c, rgb('#2f2d2c'), np.clip(np.maximum(np.maximum(joint * .75, part * .8), fr * .6), 0, 1))
+    h = out[bed] * .16 + pick(block, 19, 0, .09) + rough * .10 + chips * .05 + face * .025 + fine * .006 - joint * .07 - part * .09 - fr * .04
+    return c, blur(h, .8), .1 + .08 * n, 0
+
+
 def macro():        # big soft patches laid over tiled ground so the eye can't find the repeat
     a = noise(1, 2, 40, 1.1); b = noise(2, 1, 6, 1.3)
     return (np.stack([a * .6 + b * .4] * 3, -1) - .5) * .5 + .5, a * 0, a, 0
@@ -377,7 +406,7 @@ def micro():        # half a meter of faint grain for everything that is just pa
 
 SIZE = dict(asphalt=4, paving=3, concrete=4, brick=2, stucco=3, plaster=2, planks=2, siding=2, tile=1.2, mosaic=.5, weave=.25, carpet=1,
             brushed=1, corrugated=2, shingle=2, rooftile=2, cobble=2, slabs=3, ashlar=3, sand=3, snow=3, terrazzo=1, marble=2, gravel=2,
-            leather=.25, marks=2, grass=3, dirt=3, water=6, micro=.5, boards=2, timber=1, macro=50, sky=1)
+            leather=.25, marks=2, grass=3, dirt=3, water=6, micro=.5, boards=2, timber=1, rock=10, macro=50, sky=1)
 
 
 def bake(name, out):
