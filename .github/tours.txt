@@ -1,2 +1,5 @@
-whatcosts
 memory
+streetcost
+whatcosts
+viewsall
+longdrive
