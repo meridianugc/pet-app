@@ -22,18 +22,18 @@ PASS  sent to Red Mesa  (5 days)
 PASS  in orange  ()
 PASS  the station is gone  ()
 PASS  nobody is stuck  (1 walking, 0 stuck)
-  Duke at (41.4, 0.0, 5.6) Lift
+  Duke at (39.8, 0.0, 6.4) Stand
   Benny at (27.5, 0.0, 19.8) Stand
-  Old Walt at (46.3, 0.0, 40.3) Box
+  Old Walt at (45.5, 0.0, 34.0) Box
   Tiny at (42.9, 0.0, 6.2) Stand
-  Marcus at (5.1, 0.0, 13.7) Shoot
-  Fitz at (43.8, 0.0, 40.3) Box
-  Ramos at (30.9, 0.0, 14.3) Stand
-  Shades at (5.6, 0.0, 14.5) Shoot
-  Pike at (35.8, 0.0, 10.5) Laps (on the way)
+  Marcus at (35.7, 0.0, 10.5) Laps (on the way)
+  Fitz at (45.8, 0.0, 34.0) Box
+  Ramos at (45.0, 0.4, 14.9) Sit
+  Shades at (8.8, 0.0, 11.7) Shoot
+  Pike at (34.0, 0.0, 5.0) Box
   Officer Hollis at (2.5, 0.0, 23.4) Stand
   Officer Banks at (32.8, 0.0, 25.5) Stand (on the way)
-  Officer Dunn at (32.8, 0.0, 19.5) Stand (on the way)
+  Officer Dunn at (32.7, 0.0, 19.5) Stand (on the way)
 PASS  everybody sits down to eat  (7)
 PASS  a tray fills you up  (100)
 PASS  a bundle to pick up  (wash)
