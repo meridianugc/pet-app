@@ -1,0 +1,4 @@
+ERROR NullReferenceException: Object reference not set to an instance of an object
+PocketPet.Life+<LadderPlanShots>d__5628.MoveNext () (at <73da9e28066f4e5a82de9efaeeef4c39>:0)
+UnityEngine.SetupCoroutine.InvokeMoveNext (System.Collections.IEnumerator enumerator, System.IntPtr returnValueAddress) (at <d47e0e7ff55142a5937853f584f5466d>:0)
+
