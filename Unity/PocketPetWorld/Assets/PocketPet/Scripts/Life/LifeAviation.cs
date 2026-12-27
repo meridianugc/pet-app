@@ -75,7 +75,7 @@ namespace PocketPet
             AtCorner(rocketImg, 97, 150, MainR);
             Hud.AddCaption(rocketImg.transform, "Rockets");
             rocketText = Ui.Label("Ready", rocketImg.transform, "", 22, Color.white, true);
-            Ui.Place(rocketText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(140, 40));
+            Ui.Place(rocketText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -50), new Vector2(120, 30)); Hud.Fit(rocketText, 12);
             var gun = Hud.RoundButton(heliUi, "crosshair", Shapes.Hex("#E2463A"), Color.white, 182, null, out var gunImg);
             gun.name = "Gun";
             AtCorner(gunImg, 97, 150, MainR);

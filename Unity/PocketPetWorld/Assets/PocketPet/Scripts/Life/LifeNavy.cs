@@ -312,7 +312,7 @@ namespace PocketPet
                 }
                 Btn("Deck gun", "crosshair", Shapes.Hex("#E2463A"), Color.white, 182, new Vector2(97, 150), "Deck gun", () => deckFire = true, null, out deckImg);
                 deckText = Ui.Label("Ready", deckImg.transform, "", 22, Color.white, true);
-                Ui.Place(deckText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(140, 40));
+                Ui.Place(deckText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -50), new Vector2(120, 30)); Hud.Fit(deckText, 12);
                 Btn("Guns", "crosshair", Hud.Glass, Hud.Gold, 128, new Vector2(258, 270), "Guns", null, d => gunsDown = d, out _);
                 Btn("Torpedo", "crosshair", Shapes.Hex("#E2463A"), Color.white, 182, new Vector2(97, 150), "Torpedo", () => torpFire = true, null, out var torpImg);
                 var tt = Ui.Label("Tubes", torpImg.transform, "", 22, Color.white, true); tt.name = "Tubes";
@@ -400,7 +400,7 @@ namespace PocketPet
                     side.raycastTarget = false;
                     side.rectTransform.anchorMin = new Vector2(s < 0 ? 0 : 0.5f, 0); side.rectTransform.anchorMax = new Vector2(s < 0 ? 0.5f : 1, 1);
                     side.rectTransform.pivot = new Vector2(s < 0 ? 0 : 1, 0.5f);
-                    side.rectTransform.offsetMin = side.rectTransform.offsetMax = Vector2.zero;
+                    float half = Hud.Root.rect.height / 2 - 2; side.rectTransform.offsetMin = new Vector2(s < 0 ? 0 : half, 0); side.rectTransform.offsetMax = new Vector2(s < 0 ? -half : 0, 0);
                     side.name = s < 0 ? "Left" : "Right";
                 }
                 var cross = new Color(0.05f, 0.05f, 0.05f, 0.9f);
@@ -416,7 +416,7 @@ namespace PocketPet
                 }
                 var bearing = Ui.Label("Bearing", scopeUi2, "", 30, new Color(1f, 0.82f, 0.35f), true);
                 bearing.name = "Bearing";
-                Ui.Place(bearing.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -60), new Vector2(700, 50));
+                Ui.Place(bearing.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -250), new Vector2(700, 50));
                 var range = Ui.Label("Range", scopeUi2, "", 26, new Color(1f, 0.82f, 0.35f), true);
                 range.name = "Range";
                 Ui.Place(range.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -90), new Vector2(700, 44));

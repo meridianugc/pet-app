@@ -286,7 +286,7 @@ namespace PocketPet
             AtCorner(cannonImg, 97, 150, MainR);
             Hud.AddCaption(cannonImg.transform, "Main gun");
             cannonText = Ui.Label("Ready", cannonImg.transform, "", 22, Color.white, true);
-            Ui.Place(cannonText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(140, 40));
+            Ui.Place(cannonText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -50), new Vector2(120, 30)); Hud.Fit(cannonText, 12);
             var mg = Hud.RoundButton(tankUi, "crosshair", Hud.Glass, Hud.Gold, 128, null, out var mgImg);
             AtCorner(mgImg, 258, 270, 64);
             Hud.AddCaption(mgImg.transform, "MG");
