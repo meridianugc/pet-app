@@ -49,7 +49,7 @@ namespace PocketPet
         public readonly List<Renderer> LampGlows = new List<Renderer>();
         public readonly List<Light> StreetLights = new List<Light>();
         public readonly List<Transform> Showroom = new List<Transform>();   // display car spots
-        public Rect GasZone, Lot, World = new Rect(-1700, -936, 3600, 1436 + (AirN - NorthZ) + 160);   // up to z 1420: the airport north of the old edge and the beltway past it; down past the end of Sunset Pier
+        public Rect GasZone, Lot, World = new Rect(-1700, -936, 3600, 936 + BeltNorthZ + 80);   // up to z 2480: both airports with their long runways and the beltway round them; down past the end of Sunset Pier
         /// Where the camera may roam outdoors.
         public Rect CamBounds => Abroad.Here != null ? Abroad.Here.Area : new Rect(World.xMin + 6, World.yMin + 6, World.width - 10, World.height - 10);
         public Vector2 PondCenter = new Vector2(-80, -64), PondSize = new Vector2(15, 9.5f);
@@ -122,7 +122,7 @@ namespace PocketPet
             DriftRoads();
             I35Roads();
             DiagonalRoads();
-            BeltwayRoads(); PlanRail();
+            BeltwayRoads(); PlanRail(); PlanNorthfield();
             I10WestRoads();
             US287Roads();
             FieldRoads();
@@ -155,7 +155,7 @@ namespace PocketPet
             foreach (var n in Nodes) DrawCrossing(n);
             Launch.Did("roads");
             Launch.Run(Houses, Shops, Park, GasStation, Dealer, Willow, Highway, Flats, LoopHighway, City, Skyline, Overpasses, HighwayExtras, DuneLand, CottageLand,
-                SilverBay, I10Dressing, I35Dressing, DiagonalDressing, BeltwayDressing, I10WestDressing, US287Dressing, PalmShores, Pinecrest, Airport, DragStrip,
+                SilverBay, I10Dressing, I35Dressing, DiagonalDressing, BeltwayDressing, I10WestDressing, US287Dressing, PalmShores, Pinecrest, Airport, Northfield, DragStrip,
                 Legends, IronHorse, DriftPark, F1Circuit, EastgateField, FarPlaces, HomeDriveways, Lamps, StreetLife, HideBehind);
         }
 
@@ -339,7 +339,7 @@ namespace PocketPet
         }
 
         /// Low over the ends of the west runway: planes come in here, so nothing tall is planted.
-        static bool UnderTheWayIn(Vector3 p) => Mathf.Abs(p.x - SideW) < 26 && (p.z > SideS - 210 && p.z < SideS || p.z > SideN && p.z < SideN + 210);
+        static bool UnderTheWayIn(Vector3 p) => Mathf.Abs(p.x - SideW) < 26 && (p.z > SideS - 210 && p.z < SideS || p.z > SideN && p.z < SideN + 210) || NearLongRunway(p.x, p.z, 4);
 
         void Tree(Vector3 at, float w, float h)
         {
