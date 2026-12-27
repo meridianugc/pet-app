@@ -1,31 +1,17 @@
 reading the shapes
-fences at the edges: 19001 m, walls cut to their outline: 272
-home: 89088 shapes, 54063k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 36
+fences at the edges: 19001 m, walls cut to their outline: 273
+home: 89093 shapes, 54064k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 134 s
-  edges tried: 287712 on foot, 281766 by car
-FAIL  home, on foot: 8 spots, about 174 m, where nothing you can see stops you
-  90.5 m at (1240.8, -27.3), x 1240..1259 z -43..-24, by box [1240.0,-41.6 9.9x1.0]; something switched off stands there  (Surf concrete, Chart 0.38, Surf plaster, Surf brushed)
-  51.5 m at (1261.8, -38.3), x 1252..1262 z -43..-25, by box [1252.1,-41.6 9.9x1.0]; something switched off stands there  (Surf concrete, Halcyon box tree, Surf carpet, Chart 0.38)
-  13.0 m at (1249.3, -32.3), x 1246..1253 z -33..-32, by box [1245.6,-32.8 2.0x0.7]; something switched off stands there  (Surf concrete, Chart 0.38, Surf plaster, Glow)
-  8.0 m at (1246.8, -36.3), x 1247..1248 z -39..-35, by box [1246.7,-38.9 0.7x2.0]; something switched off stands there  (Surf concrete, Chart 0.38, Surf plaster, Surf brushed)
-  8.0 m at (1254.8, -36.3), x 1255..1256 z -39..-35, by box [1254.7,-38.9 0.7x2.0]; something switched off stands there  (Surf concrete, Chart 0.38, Surf plaster, Surf brushed)
-  2.0 m at (1250.8, -36.3), x 1251..1252 z -37..-36, by box [1250.6,-36.9 0.8x0.8]; something switched off stands there  (Surf concrete, Chart 0.38, Surf plaster, Surf brushed)
-  0.5 m at (-793.8, -323.8), x -794..-794 z -324..-324, by box [-848.8,-325.0 54.8x1.0]  (Mountains, Surf concrete, Pine trunks)
-  0.5 m at (-793.3, -320.8), x -794..-793 z -321..-321, by box [-849.4,-321.0 56.2x1.0]  (Mountains, Surf concrete, Pine trunks)
+  rules known after 139 s
+  edges tried: 287714 on foot, 281768 by car
+FAIL  home, on foot: 1 spots, about 1 m, where nothing you can see stops you
+  0.5 m at (-793.8, -323.8), x -794..-794 z -324..-324, by box [-849.1,-324.0 55.7x1.0]  (Mountains, Surf concrete, Pine trunks)
   ground you can't get to although nothing stands on it: 3 pieces over 300 m2
     9363 m2, x -756..-651 z -478..-363, one spot (-754, -477)
     4939 m2, x 522..583 z 968..1140, one spot (540, 968)
     702 m2, x 1362..1398 z 587..606, one spot (1362, 587)
-FAIL  home, by car: 8 spots, about 174 m, where nothing you can see stops you
-  90.5 m at (1240.8, -27.3), x 1240..1259 z -43..-24, by box [1240.0,-41.6 9.9x1.0]; something switched off stands there  (Surf concrete, Chart 0.38, Surf plaster, Surf brushed)
-  51.5 m at (1261.8, -38.3), x 1252..1262 z -43..-25, by box [1252.1,-41.6 9.9x1.0]; something switched off stands there  (Surf concrete, Halcyon box tree, Surf carpet, Chart 0.38)
-  13.0 m at (1249.3, -32.3), x 1246..1253 z -33..-32, by box [1245.6,-32.8 2.0x0.7]; something switched off stands there  (Surf concrete, Chart 0.38, Surf plaster, Glow)
-  8.0 m at (1246.8, -36.3), x 1247..1248 z -39..-35, by box [1246.7,-38.9 0.7x2.0]; something switched off stands there  (Surf concrete, Chart 0.38, Surf plaster, Surf brushed)
-  8.0 m at (1254.8, -36.3), x 1255..1256 z -39..-35, by box [1254.7,-38.9 0.7x2.0]; something switched off stands there  (Surf concrete, Chart 0.38, Surf plaster, Surf brushed)
-  2.0 m at (1250.8, -36.3), x 1251..1252 z -37..-36, by box [1250.6,-36.9 0.8x0.8]; something switched off stands there  (Surf concrete, Chart 0.38, Surf plaster, Surf brushed)
-  0.5 m at (-793.8, -323.8), x -794..-794 z -324..-324, by box [-848.8,-325.0 54.8x1.0]  (Mountains, Surf concrete, Pine trunks)
-  0.5 m at (-793.3, -320.8), x -794..-793 z -321..-321, by box [-849.4,-321.0 56.2x1.0]  (Mountains, Surf concrete, Pine trunks)
+FAIL  home, by car: 1 spots, about 1 m, where nothing you can see stops you
+  0.5 m at (-793.8, -323.8), x -794..-794 z -324..-324, by box [-849.1,-324.0 55.7x1.0]  (Mountains, Surf concrete, Pine trunks)
   ground you can't get to although nothing stands on it: 37 pieces over 300 m2
     9363 m2, x -756..-651 z -478..-363, one spot (-754, -477)
     5786 m2, x 522..634 z 968..1140, one spot (540, 968)
@@ -66,20 +52,6 @@ FAIL  home, by car: 8 spots, about 174 m, where nothing you can see stops you
     305 m2, x 166..194 z 556..569, one spot (166, 556)
 PASS  home, rails and center barriers: 0 stretches you can't see
   picture 2100: foot spot 1
-  picture 2101: foot spot 2
-  picture 2102: foot spot 3
-  picture 2103: foot spot 4
-  picture 2104: foot spot 5
-  picture 2105: foot spot 6
-  picture 2106: foot spot 7
-  picture 2107: foot spot 8
-  picture 2108: car spot 1
-  picture 2109: car spot 2
-  picture 2110: car spot 3
-  picture 2111: car spot 4
-  picture 2112: car spot 5
-  picture 2113: car spot 6
-  picture 2114: car spot 7
-  picture 2115: car spot 8
-16 FAILED
+  picture 2101: car spot 1
+2 FAILED
 done
