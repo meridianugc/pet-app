@@ -338,7 +338,7 @@ namespace PocketPet
         /// A story card; waits until it's closed (or, for screenshots, takes the shot and closes it).
         IEnumerator Story(string title, string text, string button, IEnumerator shot)
         {
-            Hud.OpenModal(title, new Vector2(1060, 560), out var body);
+            Hud.OpenStory("military-medal", title, new Vector2(1060, 560), out var body);
             var t = Ui.Label("Text", body, text, 25, Color.white, false, TextAnchor.UpperLeft);
             Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(990, 330));
             t.resizeTextForBestFit = true; t.resizeTextMinSize = 18; t.resizeTextMaxSize = 25;

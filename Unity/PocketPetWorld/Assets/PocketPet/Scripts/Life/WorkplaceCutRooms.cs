@@ -13,6 +13,19 @@ namespace PocketPet
         class CutRoom { public Rect At; public float H; public CutLook F; }
 
         readonly List<CutRoom> cutRooms = new List<CutRoom>();
+
+        /// Solid wall here: closed floor that isn't in any of the rooms (furniture is closed floor too, but it's in one).
+        public bool InRock(Vector3 p)
+        {
+            if (cutRooms.Count == 0 || Grid.Walkable(HouseGrid.ToCell(p))) return false; var at = new Vector2(p.x - O.x, p.z - O.z);
+            foreach (var r in cutRooms) if (r.At.Contains(at)) return false; return true;
+        }
+
+        public bool RockBetween(Vector3 a, Vector3 b)
+        {
+            if (cutRooms.Count == 0) return false; var d = b - a; d.y = 0; int n = Mathf.CeilToInt(d.magnitude / 0.2f);
+            for (int i = 1; i < n; i++) if (InRock(a + d * ((float)i / n))) return true; return false;
+        }
         readonly List<(Rect r, float h)> cutZones = new List<(Rect, float)>();
         readonly List<(bool alongX, float edge, float a, float b, float h)> cutGaps = new List<(bool, float, float, float, float)>();
         readonly List<(bool alongX, float cell, float a, float b, float h, bool frame)> cutDoors = new List<(bool, float, float, float, float, bool)>();

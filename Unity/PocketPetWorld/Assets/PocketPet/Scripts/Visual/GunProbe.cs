@@ -22,12 +22,15 @@ namespace PocketPet
         int askedFrame = -1;
         float nextSpot;
 
-        public static bool Works { get; private set; }
+        public static bool Works { get => works && !Off; private set => works = value; }
+        static bool works;
+        /// For the test tours: play as if this device couldn't do it.
+        public static bool Off;
         public static string State { get; private set; } = "not tried yet";
         /// Spots looked at so far, and how many had something there (for the test tour).
         public static int Asked, Found;
 
-        struct Spot { public Vector3 From, Dir; public float Near, Far, Half; public Action<Look> Then; }
+        struct Spot { public Vector3 From, Dir, Up; public float Near, Far, Half; public Action<Look> Then; }
         readonly Queue<Spot> spots = new Queue<Spot>();
 
         /// What one spot looks like: the depth picture, and how to turn it back into places.
@@ -37,6 +40,7 @@ namespace PocketPet
             public int Size;
             public Vector3 Origin, Right, Up, Forward;
             public float Half;
+            public Vector3 Walker;          // where you were when it was drawn
 
             public bool At(float u, float v, out Vector3 point, out Vector3 normal)
             {
@@ -105,13 +109,13 @@ namespace PocketPet
 
         void Draw(Spot s, RenderTexture depth, RenderTexture plain, int size, Action<Look> then)
         {
-            transform.SetPositionAndRotation(s.From, Quaternion.LookRotation(s.Dir, Mathf.Abs(s.Dir.y) > 0.99f ? Vector3.forward : Vector3.up));
+            transform.SetPositionAndRotation(s.From, Quaternion.LookRotation(s.Dir, s.Up != Vector3.zero ? s.Up : Mathf.Abs(s.Dir.y) > 0.99f ? Vector3.forward : Vector3.up));
             cam.orthographicSize = s.Half; cam.nearClipPlane = s.Near; cam.farClipPlane = s.Far;
             cam.targetTexture = depth;
             cam.Render();
             cam.targetTexture = null;
             Graphics.Blit(depth, plain, read);
-            var look = new Look { Size = size, Origin = s.From, Right = transform.right, Up = transform.up, Forward = transform.forward, Half = s.Half };
+            var look = new Look { Size = size, Origin = s.From, Right = transform.right, Up = transform.up, Forward = transform.forward, Half = s.Half, Walker = Avatar.Player != null ? Avatar.Player.position : s.From };
             bool turn = flipped;
             AsyncGPUReadback.Request(plain, 0, TextureFormat.RFloat, r =>
             {
@@ -138,6 +142,15 @@ namespace PocketPet
             if (!Works || p.spots.Count >= 5) return false;
             // Only a slice around the spot, so nobody standing in between gets in the picture.
             p.spots.Enqueue(new Spot { From = from + dir * (at - before), Dir = dir, Near = 0.02f, Far = 4.2f, Half = half, Then = then });
+            return true;
+        }
+
+        /// Straight down at a patch of ground, the picture's up being the way you're going. From is up to four meters above it.
+        public static bool AskDown(Vector3 from, Vector3 going, float half, Action<Look> then)
+        {
+            var p = I;
+            if (!Works || p.spots.Count >= 5) return false;
+            p.spots.Enqueue(new Spot { From = from, Dir = Vector3.down, Up = going, Near = 0.02f, Far = 4.2f, Half = half, Then = then });
             return true;
         }
 

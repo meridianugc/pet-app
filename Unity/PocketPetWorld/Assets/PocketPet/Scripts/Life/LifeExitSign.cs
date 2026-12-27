@@ -53,14 +53,31 @@ namespace PocketPet
             return null;
         }
 
+        /// Everything at the top center while you drive, one under the other: the rear camera or your stars, where you are,
+        /// then the highway sign. Whichever is up pushes the rest down, so none of them ever covers another.
+        void StackTop()
+        {
+            if (!InCar) return;
+            float y = 18; bool rear = rearCard != null && rearCard.gameObject.activeInHierarchy;
+            void Next(RectTransform r) { if (r == null || !r.gameObject.activeInHierarchy) return; var to = new Vector2(0, -y); if ((r.anchoredPosition - to).sqrMagnitude > 0.01f) r.anchoredPosition = to; y += r.rect.height + 10; }
+            if (rear) Next(rearCard);
+            Next(statusCard); Dash.PlaceAway(rear); Next(Dash.PlacePill); Next(exitSign); Hud.UnderTop(y);
+        }
+
         void ExitSignTick()
         {
+            StackTop();
             exitClock -= Time.unscaledDeltaTime;
             if (exitClock > 0) return;
             exitClock = 0.4f;
             float far = 0;
             string text = waypoint != null && InCar && !OffMap ? RouteExit(out far) : null;
             if (text == null) { if (exitSign != null && exitSign.gameObject.activeSelf) exitSign.gameObject.SetActive(false); exitShown = null; return; }
+            ShowExitSign(text, far);
+        }
+
+        void ShowExitSign(string text, float far)
+        {
             if (exitSign == null)
             {
                 // A small highway sign: green board, white border, white letters and a slanted arrow.

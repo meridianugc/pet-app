@@ -130,6 +130,21 @@ namespace PocketPet
         /// Straight there, whatever is in between (into and out of an elevator).
         public void StepTo(Vector3 target) { path.Clear(); path.Add(new Vector3(target.x, 0, target.z)); }
 
+        /// Times a script found no way round (the test tours read this).
+        public static int ThroughWalls;
+
+        /// The same, but round the walls if there's a way round them. How long the walk is.
+        public float StepRound(Vector3 target)
+        {
+            path.Clear(); tapped = byRoute = false; GridPath(HouseGrid.ToCell(transform.position), HouseGrid.ToCell(target), Flat(target));
+            if (path.Count == 0 || Flat(path[path.Count - 1] - target).magnitude > 2.5f) { ThroughWalls++; Debug.Log("No way round to " + target + " from " + transform.position); StepTo(target); return Flat(target - transform.position).magnitude; }
+            if (Flat(path[path.Count - 1] - target).magnitude > 0.05f) StepOn(target);
+            return Far(path);
+        }
+
+        /// Is there a wall of this room between you and there?
+        public bool WallTo(Vector3 target) => WallBetween(transform.position, target);
+
         /// ...and then on to here, round a corner of the stairs.
         public void StepOn(Vector3 target) => path.Add(new Vector3(target.x, 0, target.z));
 
@@ -142,6 +157,8 @@ namespace PocketPet
         void PathTo(Vector3 target, bool tap = false)
         {
             path.Clear(); tapped = byRoute = false;
+            // Up on a roof: straight across it, or not at all.
+            if (Rooftops.On != null) { if (ClearTo(target)) path.Add(new Vector3(target.x, 0, target.z)); return; }
             var g = Grid;
             var from = HouseGrid.ToCell(transform.position);
             var to = HouseGrid.ToCell(target);
@@ -221,6 +238,9 @@ namespace PocketPet
         }
 
         /// True when a straight walk from a to b stays on open floor and crosses no wall.
+        /// Nothing solid between you and a spot you'd stand on.
+        public bool SeesSpot(Vector3 at) => (at - transform.position).sqrMagnitude < 1.2f || Clear(transform.position, at);
+
         bool Clear(Vector3 a, Vector3 b)
         {
             var g = Grid;
@@ -282,6 +302,10 @@ namespace PocketPet
                             if (path.Count > 0) break;
                         }
                         triedPath = false;
+                        // Underground, nothing happens from the far side of a wall: what you do there can take you with it.
+                        if (life.Underground && !job.Thing.Dynamic && grid != null && grid != home.Grid && NoWay(job.Thing.Stand, life)) { life.Toast("There's no way over there from here.", true); Queue.RemoveAt(0); return; }
+                        // Down in the street while you're on a roof: out of reach.
+                        if (Rooftops.On != null && (Flat(transform.position) - Flat(job.Thing.Stand)).magnitude > 0.8f) { Queue.RemoveAt(0); return; }
                         var block = job.Act.Blocked?.Invoke(life.Save);
                         if (block == null && !life.CanBuy(life.Save, life.CostOf(job.Act))) block = "Not enough money (needs $" + life.CostOf(job.Act) + ").";
                         if (block != null) { life.Toast(block, true); Queue.RemoveAt(0); return; }
@@ -351,6 +375,9 @@ namespace PocketPet
         }
 
         bool triedPath;
+
+        /// You've walked as near as you can get, and it's still out of reach.
+        bool NoWay(Vector3 stand, Life life) { float far = (Flat(transform.position) - Flat(stand)).magnitude; return far > 3 || far > 1.2f && life.WallTo(stand); }
 
         /// Quick things (getting in the car, going through a door, buying, paying, opening an app)
         /// happen the moment you get there: no settling in, no progress bar.
@@ -507,7 +534,7 @@ namespace PocketPet
             var next = transform.position + step;
             var from = HouseGrid.ToCell(transform.position);
             var to = HouseGrid.ToCell(next + dir * 0.25f);
-            bool inGrid = !InTown(next);
+            bool inGrid = !InTown(next) && Rooftops.On == null;
             if (!inGrid && Town.I != null)
             {
                 if (ClearTo(next + dir * 0.25f)) return step;
@@ -601,7 +628,7 @@ namespace PocketPet
                     if (to < 0.12f) { path.RemoveAt(0); tapBest = float.MaxValue; } else if (tapStuck > 0.6f) { path.Clear(); tapped = false; }
                 }
                 else
-                if (d.magnitude <= move) { transform.position = new Vector3(target.x, 0, target.z); path.RemoveAt(0); step = d; }
+                if (d.magnitude <= move) { transform.position = new Vector3(target.x, Rooftops.On != null ? transform.position.y : 0, target.z); path.RemoveAt(0); step = d; }
                 else { transform.position += d.normalized * move; step = d; }
                 // Start turning into the next leg just before the corner, so turns are curves.
                 var face = d.normalized;

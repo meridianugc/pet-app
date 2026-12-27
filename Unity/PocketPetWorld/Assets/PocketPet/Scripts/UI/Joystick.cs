@@ -18,6 +18,9 @@ namespace PocketPet
         public Func<Vector2, bool> Blocked;
         /// Above this push your sim breaks into a run.
         public const float RunPush = 0.78f;
+        /// The thumb has slid out past the rim: that's how you ask to run. Running is set by the game when you do.
+        public bool Rim { get; private set; }
+        public bool Running;
         /// Steering wheel mode: only left and right count, straight from the thumb's offset.
         public bool SteerOnly;
         /// True while a card (the big map) covers the screen: the stick lets go and ignores touches.
@@ -85,7 +88,7 @@ namespace PocketPet
             return j;
         }
 
-        void OnDisable() { Finger = -99; Value = Vector2.zero; Unlock(); }
+        void OnDisable() { Finger = -99; Value = Vector2.zero; Rim = false; Unlock(); }
 
         public void Unlock() => SetLock(false);
 
@@ -97,7 +100,17 @@ namespace PocketPet
             LockChanged?.Invoke(on);
         }
 
-        void Start() { home = ring.anchoredPosition; center = home; }
+        void Start() { drawn = ring.anchoredPosition; size0 = ring.sizeDelta; Lay(); }
+
+        /// Your own place for it (Thumbs): moved, resized, or on the other side for left-handed.
+        Vector2 drawn, size0; int seen; float laidWide;
+        void Lay()
+        {
+            seen = Thumbs.Version; var parent = (RectTransform)ring.parent; laidWide = parent.rect.width; var spot = Thumbs.Of("stick"); bool right = Thumbs.LeftHanded;
+            ring.sizeDelta = size0 * spot.Size; var middle = drawn + size0 / 2 + spot.Move; if (right) middle.x = laidWide - middle.x;
+            home = center = middle - ring.sizeDelta / 2; ring.anchoredPosition = home;
+            var off = new Vector2(right ? -spot.Move.x : spot.Move.x, spot.Move.y); zone.anchorMin = new Vector2(right ? 0.76f : 0, 0); zone.anchorMax = new Vector2(right ? 1 : 0.24f, 0.62f); zone.offsetMin = zone.offsetMax = off;
+        }
 
         bool Local(RectTransform r, Vector2 screen, out Vector2 local) => RectTransformUtility.ScreenPointToLocalPointInRectangle(r, screen, null, out local);
 
@@ -122,6 +135,7 @@ namespace PocketPet
 
         void Update()
         {
+            if (seen != Thumbs.Version || Mathf.Abs(((RectTransform)ring.parent).rect.width - laidWide) > 1) Lay();
             Vector2? point = null;
             bool released = false;
             if (Covered != null && Covered()) released = Finger != -99;
@@ -157,6 +171,7 @@ namespace PocketPet
                 center = Ui.Ease(center, home, dt * 10);
                 ring.anchoredPosition = center;
                 knob.anchoredPosition = Ui.Ease(knob.anchoredPosition, Locked ? new Vector2(0, ring.rect.width * 0.42f) : Vector2.zero, dt * 22);
+                Rim = false;
                 Visuals(Locked ? 1 : 0, dt);
                 return;
             }
@@ -181,6 +196,7 @@ namespace PocketPet
             var clamped = Vector2.ClampMagnitude(p, radius);
             knob.anchoredPosition = clamped;
             float push = clamped.magnitude / radius;
+            Rim = !SteerOnly && p.magnitude > radius * (Rim ? 1.02f : 1.18f);
             float amount = Mathf.Clamp01((push - Dead) / (Full - Dead));
             if (SteerOnly)
             {
@@ -196,7 +212,7 @@ namespace PocketPet
         {
             active = Mathf.MoveTowards(active, Finger != -99 ? 1 : 0, dt * 6);
             ringImage.color = new Color(1, 1, 1, Mathf.Lerp(0.42f, 0.6f, active));
-            bool run = amount >= RunPush;
+            bool run = SteerOnly ? amount >= RunPush : Running;
             var want = run ? Hud.Gold : Hud.Mint;
             knobImage.color = Ui.Ease(knobImage.color, want, dt * 12);
             knob.localScale = Vector3.one * Mathf.Lerp(1f, 1.12f, amount);

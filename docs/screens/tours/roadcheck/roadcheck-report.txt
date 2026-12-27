@@ -45,7 +45,8 @@ ok    out by the service gate: 19 s, bumps 0
 ok    on to Circuit Road and Cargo Road: 78 s, bumps 0
 ok    to the pumps: 12 s, bumps 0
 ok    Loop 1 north, under the stack ramps: 26 s, bumps 0
-ok    Loop 1 north, the other way: 26 s, bumps 0
+  bump 4.2 at (157.5, 0.0, 73.0)
+FAILED Loop 1 north, the other way: 27 s, bumps 1
 ok    Loop 1 west: 8 s, bumps 0
 ok    Loop 1 east, low side: 23 s, bumps 0
 ok    Loop 1 east, high side: 23 s, bumps 0

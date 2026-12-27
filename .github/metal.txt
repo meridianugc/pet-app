@@ -1,1 +1,1 @@
-reports and power: do they compile
+chip meter: does it compile and count

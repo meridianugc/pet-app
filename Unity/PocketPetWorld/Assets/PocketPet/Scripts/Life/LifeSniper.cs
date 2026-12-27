@@ -68,7 +68,7 @@ namespace PocketPet
         Vector2 tapFrom; float tapAt = -1; bool tapMoved;
         readonly List<Image> markers = new List<Image>();
         readonly List<Image> brackets = new List<Image>();
-        Image wideDot; Text scopeBtnText, tagText;
+        Image wideDot; Text tagText; Image scopeBtn, nvBtn, camBtn, breathRing;
         float CamFov => scoped ? Fov : WideFov;
         bool holding, nightVision, firedOnce;
         Vector3 wind;
@@ -83,13 +83,12 @@ namespace PocketPet
         // Interface.
         RectTransform scopeUi, scopeSafe, scopeReticle;
         RawImage lens;
-        Image blackL, blackR, flash, nvTint, centerDot, dropDot, breathBar, breathBg;
+        Image blackL, blackR, flash, nvTint, centerDot, dropDot;
         readonly List<Image> milDots = new List<Image>();
         readonly List<Image> posts = new List<Image>();
         Image lineH, lineV;
         Text zoomText, rangeText2, windText, ammoText, hitText, topText, recordText;
         GameObject nvButton, contractButton, camButton;
-        Text camButtonText;
         Texture2D lensClean, lensDirty;
         static Material trailMat, bulletMat;
 
@@ -220,6 +219,15 @@ namespace PocketPet
                 var door = Shapes.Box(root, p.Door + Vector3.up * 1.15f, new Vector3(1.1f, 2.3f, 0.08f), Shapes.Mat(Shapes.Hex("#5E6470"), 0.5f), "Service door");
                 door.transform.rotation = Quaternion.LookRotation(outward);
                 Town.Sign(p.Door + outward * 0.06f + Vector3.up * 2.6f, Quaternion.LookRotation(outward).eulerAngles.y, "ROOF ACCESS", "#2E3442", 1.5f, 0.3f, root);
+            }
+
+            if (!stairs)
+            {
+                // Anybody can climb it, rifle or not.
+                var land = p.Door - outward * 1.3f; land.y = top;
+                var deck = Rooftops.At(land, top) ?? Rooftops.Add(Rect.MinMaxRect(p.Own.xMin + 0.6f, p.Own.yMin + 0.6f, p.Own.xMax - 0.6f, p.Own.yMax - 0.6f), top, 0.3f);
+                land.y = deck.Y;
+                Rooftops.Climbs.Add(new Rooftops.Climb { A = foot + outward * 0.32f, B = foot + outward * 0.32f + Vector3.up * (top - 0.05f), Foot = p.Door + outward * 1.1f, Land = land, Yaw = Quaternion.LookRotation(-outward).eulerAngles.y, High = deck });
             }
 
             // The nest: sandbags along the edge, a tarp to lie on, the rifle on its bipod, an ammo can.
@@ -1286,46 +1294,30 @@ namespace PocketPet
             windText = Ui.Label("Wind", scopeSafe, "", 22, Hud.Muted, true, TextAnchor.LowerLeft);
             Ui.Place(windText.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(28, 24), new Vector2(380, 34));
             recordText = Ui.Label("Record", scopeSafe, "", 18, Hud.Muted, true, TextAnchor.UpperLeft);
-            Ui.Place(recordText.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(28, -96), new Vector2(320, 80));
+            Ui.Place(recordText.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(28, -140), new Vector2(320, 80));
 
-            var down = Hud.Pill(scopeSafe, "Leave the nest", Hud.Glass, Color.white, 22, () => LeaveNest(false));
-            Ui.Place((RectTransform)down.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(24, -24), new Vector2(230, 60));
-            var sc = Hud.Pill(scopeSafe, "Raise scope", Shapes.Hex("#3B4034"), Color.white, 22, () => ScopeUp(!scoped));
-            Ui.Place((RectTransform)sc.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-196, 136), new Vector2(190, 64));
-            scopeBtnText = sc.GetComponentInChildren<Text>();
+            Hud.RoundButton(scopeSafe, "door", Hud.Glass, Color.white, 92, () => LeaveNest(false), out var down);
+            down.type = Image.Type.Simple; Ui.Place(down.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(28, -18), new Vector2(92, 92)); Hud.AddCaption(down.transform, "Leave");
 
-            var fire = Hud.RoundButton(scopeSafe, "crosshair", Shapes.Hex("#E2463A"), Color.white, 132, null, out var fireImg);
-            Ui.Place(fireImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-40, 40), new Vector2(132, 132));
-            Hud.AddCaption(fireImg.transform, "Fire");
+            // The same spots as in a gunfight: Fire big in the corner, the scope where Aim is, breath where Crouch is.
+            var fire = Hud.RoundButton(scopeSafe, "crosshair", Shapes.Hex("#E2463A"), Color.white, 182, null, out var fireImg);
+            AtCorner(fireImg, 97, 150, MainR); Hud.AddCaption(fireImg.transform, "Fire");
             fire.gameObject.AddComponent<HoldButton>().Changed = d => { if (d) SniperFire(); };
-            ammoText = Ui.Label("Ammo", scopeSafe, "", 22, Color.white, true, TextAnchor.MiddleRight);
-            Ui.Place(ammoText.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-40, 200), new Vector2(300, 30));
-
-            var hold = Hud.Pill(scopeSafe, "Hold breath", Shapes.Hex("#2F6BD8"), Color.white, 21, null);
-            Ui.Place((RectTransform)hold.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-196, 56), new Vector2(190, 64));
+            Hud.RoundButton(scopeSafe, "aim", HudDark, Color.white, 128, () => ScopeUp(!scoped), out scopeBtn);
+            AtCorner(scopeBtn, 258, 270, 64); Hud.AddCaption(scopeBtn.transform, "Scope");
+            var hold = Hud.RoundButton(scopeSafe, "lungs", Shapes.Hex("#2F6BD8"), Color.white, 120, null, out var holdImg);
+            AtCorner(holdImg, 300, 97, 60); Hud.AddCaption(holdImg.transform, "Hold breath");
             hold.gameObject.AddComponent<HoldButton>().Changed = d => { holding = d && Time.unscaledTime > breathOutUntil; };
-            breathBg = Ui.Panel("Breath bg", scopeSafe, new Color(1, 1, 1, 0.15f), false, 4f);
-            breathBg.raycastTarget = false;
-            Ui.Place(breathBg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-206, 40), new Vector2(170, 9));
-            breathBar = Ui.Panel("Breath", breathBg.transform, Shapes.Hex("#9FD4FF"), false, 4f);
-            breathBar.raycastTarget = false;
-            breathBar.rectTransform.anchorMin = Vector2.zero; breathBar.rectTransform.anchorMax = Vector2.one; breathBar.rectTransform.pivot = new Vector2(0, 0.5f);
-            breathBar.rectTransform.offsetMin = breathBar.rectTransform.offsetMax = Vector2.zero;
-
-            var plus = Hud.Pill(scopeSafe, "+", Hud.Glass, Color.white, 34, () => ZoomStep(1));
-            Ui.Place((RectTransform)plus.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-60, 300), new Vector2(84, 76));
-            var minus = Hud.Pill(scopeSafe, "-", Hud.Glass, Color.white, 34, () => ZoomStep(-1));
-            Ui.Place((RectTransform)minus.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-152, 300), new Vector2(84, 76));
-            var nv = Hud.Pill(scopeSafe, "Night vision", Hud.Glass, Shapes.Hex("#7CFF8A"), 20, () => { nightVision = !nightVision; Sfx("ui_click_002", 0.4f); });
-            nvButton = nv.gameObject;
-            Ui.Place((RectTransform)nv.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-60, 392), new Vector2(176, 56));
-            var con = Hud.Pill(scopeSafe, "Take a hit (Vic)", Shapes.Hex("#6B5444"), Color.white, 20, TakeContract);
-            contractButton = con.gameObject;
-            Ui.Place((RectTransform)con.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-24, -24), new Vector2(250, 56));
-            var bc = Hud.Pill(scopeSafe, "Bullet cam: on", Hud.Glass, Color.white, 18, () => { Save.bulletCamOff = !Save.bulletCamOff; Sfx("ui_click_002", 0.4f); });
-            camButton = bc.gameObject;
-            camButtonText = bc.GetComponentInChildren<Text>();
-            Ui.Place((RectTransform)bc.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-24, -90), new Vector2(200, 46));
+            RingPart("Breath back", holdImg.transform, new Color(1, 1, 1, 0.2f), 132, 0.07f); breathRing = RingPart("Breath", holdImg.transform, Shapes.Hex("#9FD4FF"), 132, 0.07f);
+            Hud.RoundButton(scopeSafe, "plus", HudDark, Color.white, 100, () => ZoomStep(1), out var plus); AtCorner(plus, 97, 345, 50); Hud.AddCaption(plus.transform, "Closer");
+            Hud.RoundButton(scopeSafe, "minus", HudDark, Color.white, 92, () => ZoomStep(-1), out var minus); AtCorner(minus, 225, 400, 46); Hud.AddCaption(minus.transform, "Wider");
+            Hud.RoundButton(scopeSafe, "eye", HudDark, Shapes.Hex("#7CFF8A"), 108, () => { nightVision = !nightVision; }, out nvBtn); AtCorner(nvBtn, 410, 250, 54); Hud.AddCaption(nvBtn.transform, "Night"); nvButton = nvBtn.gameObject;
+            ammoText = Ui.Label("Ammo", scopeSafe, "", 24, Color.white, true, TextAnchor.MiddleRight); Ui.Shadow(ammoText, 0.7f, 2);
+            Ui.Place(ammoText.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30, -140), new Vector2(300, 34));
+            Hud.RoundButton(scopeSafe, "person", Shapes.Hex("#6B5444"), Color.white, 92, TakeContract, out var con); con.type = Image.Type.Simple; contractButton = con.gameObject;
+            Ui.Place(con.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-28, -18), new Vector2(92, 92)); Hud.AddCaption(con.transform, "Vic's hit");
+            Hud.RoundButton(scopeSafe, "camera", HudDark, Color.white, 92, () => { Save.bulletCamOff = !Save.bulletCamOff; }, out camBtn); camBtn.type = Image.Type.Simple; camButton = camBtn.gameObject;
+            Ui.Place(camBtn.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-148, -18), new Vector2(92, 92)); Hud.AddCaption(camBtn.transform, "Bullet cam");
             // The hit card: the target's photo and what Vic told you.
             var card = Ui.Panel("Hit card", scopeSafe, new Color(0.07f, 0.08f, 0.11f, 0.86f), false, 1.2f);
             card.raycastTarget = false;
@@ -1373,7 +1365,7 @@ namespace PocketPet
             scopeReticle.gameObject.SetActive(glass);
             nvTint.gameObject.SetActive(nightVision && !riding);
             wideDot.gameObject.SetActive(!scoped && !riding);
-            scopeBtnText.text = scoped ? "Lower scope" : "Raise scope";
+            scopeBtn.color = scoped ? HudOn : HudDark; nvBtn.color = nightVision ? Shapes.Hex("#24563A") : HudDark;
             MarkPeople(!scoped && !riding, glass, H / Mathf.Max(1, Screen.height), D * 0.47f);
             var fc = flash.color; fc.a = flashA; flash.color = fc;
 
@@ -1423,11 +1415,11 @@ namespace PocketPet
             zoomText.text = scoped ? g.Name + "   " + Zoom + "x" + (Save.suppressor ? "   ·   suppressed" : "") : g.Name + "   ·   wide view";
             int left = Mathf.Max(0, Save.ammo[3] - inMag);
             ammoText.text = reloadAt > 0 ? "Reloading..." : Time.time < boltAt ? "Working the bolt..." : inMag + " / " + left;
-            Fill(breathBar, breath);
-            breathBar.color = Time.unscaledTime < breathOutUntil ? Hud.Coral : holding ? Hud.Mint : Shapes.Hex("#9FD4FF");
+            breathRing.fillAmount = breath;
+            breathRing.color = Time.unscaledTime < breathOutUntil ? Hud.Coral : holding ? Hud.Mint : Shapes.Hex("#9FD4FF");
             nvButton.SetActive(g.NightVision && night && !riding);
             contractButton.SetActive(Save.dealOn && contract == null && !riding);
-            camButtonText.text = "Bullet cam: " + (Save.bulletCamOff ? "off" : "on");
+            camBtn.color = Save.bulletCamOff ? HudDark : HudOn;
             camButton.SetActive(!riding);
             recordText.text = "Hits " + Save.snipeHits + "  ·  Headshots " + Save.snipeHeads + "\nLongest " + Mathf.RoundToInt(Save.snipeLongest) + " m" + (Save.contractsDone > 0 ? "  ·  Contracts " + Save.contractsDone : "");
 

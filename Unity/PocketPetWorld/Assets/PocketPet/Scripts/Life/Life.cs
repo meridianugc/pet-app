@@ -84,7 +84,7 @@ namespace PocketPet
             Launch.Did("home, people and screens");
             Launch.Run(
                 SetUpMochi, SetUpShower, SetUpOutside, SetUpPhone, SetUpTown, SetUpWork, SetUpHustles, SetUpPeople, SetUpCapybaras, SetUpCars, SetUpGigs, SetUpRooms,
-                SetUpEstate, SetUpMap, SetUpCombat, SetUpMoves, SetUpWillow, SetUpGarage, SetUpGunRoom, SetUpSuperCar, RestoreOldCars, RefreshFleet, SetUpLiftRide,
+                SetUpEstate, SetUpMap, SetUpCombat, SetUpMoves, SetUpControls, SetUpWillow, SetUpGarage, SetUpGunRoom, SetUpSuperCar, RestoreOldCars, RefreshFleet, SetUpLiftRide,
                 SetUpStreetSales, SetUpFlats, SetUpPolice, SetUpClub, SetUpLounge, SetUpCeo, SetUpDunes, SetUpPalm, SetUpPalmLife, SetUpPinecrest, SetUpCoop,
                 SetUpCottage, SetUpBowl, SetUpTowers, SetUpSniper, SetUpCooking, SetUpAirport, SetUpPhoneApps, SetUpStrip, SetUpSlide, SetUpCircuit, SetUpGarages, SetUpBasements,
                 SetUpLegends, SetUpWeather, SetUpQuickCash, SetUpGlimmer, SetUpDesign, SetUpHarbor2, SetUpFun, SetUpAuto, SetUpField, SetUpMotoShop, SetUpCrowd);
@@ -108,9 +108,7 @@ namespace PocketPet
             StartCoroutine(TellLastFlightCrash());
 
             Hud.SpeedPicked += SetSpeed;
-            Hud.SkillsPressed += Hud.ShowSkills;
             Hud.PhonePressed += OpenPhone;
-            Hud.FindPressed += SwitchView;
             Hud.CancelPressed += i => You.Cancel(i);
             Hud.RunToggled += on => You.Run = on;
             You.Driving = true;   // the thumbstick is always live on foot
@@ -197,6 +195,7 @@ namespace PocketPet
             if (creator != null) return;
             if (Frozen)
             {
+                LatePhotosTick();
                 if (PhotoUp) { PhotoTick(); CoopTick(); VoiceTick(); return; }
                 if (MapUp) { CoopTick(); VoiceTick(); return; }      // your partner stays connected
                 Freeze(false);
@@ -237,6 +236,7 @@ namespace PocketPet
             try { PerfLog.At("TripTick"); TripTick(); } catch (Exception e) { Broke("TripTick", e); }
             try { PerfLog.At("CombatTick"); CombatTick(); } catch (Exception e) { Broke("CombatTick", e); CombatFailSafe(); }
             try { PerfLog.At("MovesTick"); MovesTick(); } catch (Exception e) { Broke("MovesTick", e); }
+            try { PerfLog.At("ControlsTick"); ControlsTick(); } catch (Exception e) { Broke("ControlsTick", e); }
             try { PerfLog.At("WillowTick"); WillowTick(); } catch (Exception e) { Broke("WillowTick", e); }
             try { PerfLog.At("RoomsTick"); RoomsTick(); } catch (Exception e) { Broke("RoomsTick", e); }
             try { PerfLog.At("PlaceTick"); Town.PlaceTick(InCar && MyCar != null ? MyCar.transform.position : You.transform.position); } catch (Exception e) { Broke("PlaceTick", e); }
@@ -326,7 +326,7 @@ namespace PocketPet
             GossipNewDay();
             CottageNewDay();
             HustleNewDay();
-            BlockNewDay();
+            BlockNewDay(); UnderNewDay();
             QuickNewDay();
             GlimNewDay();
             DesignNewDay();
@@ -411,7 +411,7 @@ namespace PocketPet
 
         void Tap(Vector2 screen, bool full = false)
         {
-            if (garageRide) return;
+            if (garageRide) { LetGoTap(); return; }
             var ray = Rig.Cam.ScreenPointToRay(screen);
             var hits = Physics.RaycastAll(ray, 400);
             Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
@@ -419,12 +419,7 @@ namespace PocketPet
             {
                 if (h.collider.GetComponentInParent<Sim>() == You) { OpenSelfMenu(screen); return; }
                 var t = h.collider.GetComponentInParent<Thing>();
-                // Indoors, things on the other side of a wall (the next room over) can't be used from here.
-                // Your cars on another level of a parking garage: go up (or down) there first.
-                if (t != null && t.Id != "garagelift" && ParkingGarage.At(t.transform.position) != null && Mathf.Abs(t.transform.position.y - ParkingGarage.FootY) > 2) continue;
-                if (t != null && !SameSideOfGround(t)) continue;      // on the other side of the ground
-                if (t != null && Hall.In != null && Mathf.Abs(t.Stand.y - Hall.FootY) > 2) continue;      // on the other floor
-                if (t != null && Inside && !t.Dynamic && !You.Grid.InBounds(HouseGrid.ToCell(t.Stand))) continue;
+                if (t != null && (!CanTouch(t) || BehindWall(t, h.point))) continue;
                 if (t != null && !full && TryPrimary(t)) return;
                 if (t != null && (t.Menu != null || t.Acts.Exists(a => !a.Hidden))) { OpenThingMenu(t, screen); return; }
             }
@@ -432,22 +427,16 @@ namespace PocketPet
             TapFloor(ray, screen);
         }
 
-        /// Walk to the spot on the floor under your finger, if there's a way there.
+        /// Bare floor does nothing: the stick is for walking, and a stray thumb never takes you anywhere.
         void TapFloor(Ray ray, Vector2 screen)
         {
-            var ground = new Plane(Vector3.up, Vector3.up * ParkingGarage.FootY);
+            var ground = new Plane(Vector3.up, Vector3.up * (Rooftops.On != null ? Rooftops.On.Y : ParkingGarage.FootY));
             if (ground.Raycast(ray, out float d))
             {
                 var p = ray.GetPoint(d);
                 // Looking down at yourself: your own feet are you.
                 if (Rig.Eyes && Rig.ShoulderPitch > 38 && Flat(p - You.transform.position).magnitude < 0.6f) { OpenSelfMenu(screen); return; }
-                if (!You.Grid.InBounds(HouseGrid.ToCell(p)) && (Inside || (!Town.Walkable(p) && ParkingGarage.At(p) == null && Basement.Here == null))) return;
-                var way = Inside ? null : ParkingGarage.Route(You.transform.position, p, ParkingGarage.FootY);
-                if (way != null && way.Count == 0) return;      // no way there on this level
-                if (!You.WalkToTap(p, Rig.Eyes)) return;
-                Hud.Stick.Unlock();
-                TapMarker.Show(p);
-                Sfx("ui_pluck_001", 0.35f);
+                // Bare floor does nothing: the stick is for walking, and a stray thumb never takes you anywhere.
             }
         }
 
@@ -762,13 +751,19 @@ namespace PocketPet
 
         public void OpenWardrobe()
         {
-            Hud.OpenModal("Wardrobe", new Vector2(1600, 470), out var body);
-            Creator.Swatches(body, "Top or sweater", Avatar.TopColors, Save.top, 0, v => { Save.top = v; You.Restyle(Save); WashOff(); }, 0);
-            Creator.Swatches(body, "Shirt underneath", Avatar.TopColors, Save.under, -120, v => { Save.under = v; You.Restyle(Save); WashOff(); }, 0);
-            Creator.Swatches(body, "Hair color", Avatar.HairColors, Save.hair, -240, v => { Save.hair = v; You.Restyle(Save); WashOff(); }, 0);
-            Creator.Swatches(body, "Pants", Avatar.BottomColors, Save.bottom, 0, v => { Save.bottom = v; You.Restyle(Save); WashOff(); }, 770);
-            Creator.Swatches(body, "Socks", Avatar.SockColors, Save.socks, -120, v => { Save.socks = v; You.Restyle(Save); WashOff(); }, 770);
-            Creator.Swatches(body, "Shoes", Avatar.ShoeColors, Save.shoes, -240, v => { Save.shoes = v; You.Restyle(Save); WashOff(); }, 770);
+            Hud.OpenModal("Wardrobe", new Vector2(1240, 750), out var body);
+            // You on the left, changing as you pick.
+            var frame = Ui.Panel("You", body, Shapes.Hex("#5A7098"), false, 1.4f); frame.raycastTarget = false; Ui.Place(frame.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(430, 620)); frame.gameObject.AddComponent<UnityEngine.UI.Mask>();
+            Transform shown = null;
+            void Me()
+            {
+                if (shown != null) Destroy(shown.gameObject);
+                shown = Photo.Into(frame.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(430, 620), "me" + Save.body + Save.skin + "." + Save.hair + "." + Save.top + "." + Save.bottom + "." + Save.under + "." + Save.shoes + "." + Save.socks, Shapes.Hex("#5A7098"), r => { var a = Avatar.Spawn(r, Save.body, Save.skin, Save.hair, Save.top, Save.bottom, "You", Save.under, Save.socks, Save.shoes); a.Play("idle", true, true); return a.gameObject; }, 165, 3).transform;
+            }
+            void Row(int i, string say, string[] colors, int now, Action<int> set) => Creator.Swatches(body, say, colors, now, -i * 103, v => { set(v); You.Restyle(Save); WashOff(); Me(); }, 470);
+            Me();
+            Row(0, "Top or sweater", Avatar.TopColors, Save.top, v => Save.top = v); Row(1, "Shirt underneath", Avatar.TopColors, Save.under, v => Save.under = v); Row(2, "Hair color", Avatar.HairColors, Save.hair, v => Save.hair = v);
+            Row(3, "Pants", Avatar.BottomColors, Save.bottom, v => Save.bottom = v); Row(4, "Socks", Avatar.SockColors, Save.socks, v => Save.socks = v); Row(5, "Shoes", Avatar.ShoeColors, Save.shoes, v => Save.shoes = v);
         }
 
         void OpenCreator()
@@ -881,7 +876,7 @@ namespace PocketPet
             creator.Finish();
             Save.minute = 9 * 60;
             SetSpeed(1);
-            if (OnlyShots == "eyes1" || OnlyShots == "eyes2" || OnlyShots == "eyesguns") { yield return EyesShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "eyes1" || OnlyShots == "eyes2" || OnlyShots == "eyescontrols" || OnlyShots == "eyesmenus" || OnlyShots == "eyesbuttons" || OnlyShots == "eyesguns") { yield return EyesShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots.StartsWith("mem") && OnlyShots != "memory") { yield return MemWhatShots((n, w) => Snap(n, w), folder); yield break; }
             if (OnlyShots == "dial") { yield return DialShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots.StartsWith("pass")) { yield return PassShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
@@ -894,6 +889,7 @@ namespace PocketPet
             if (OnlyShots == "rampsites" || OnlyShots == "rampfar") { yield return RampSiteShots((n, w) => Snap(n, w), folder, OnlyShots == "rampfar"); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "homepark1" || OnlyShots == "homepark2" || OnlyShots == "homepark3" || OnlyShots == "homepark4") { yield return HomeParkShots((n, w) => Snap(n, w), folder, OnlyShots[8]); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "underpark") { yield return BasementShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "climb" || OnlyShots == "climbup" || OnlyShots == "eyesclimb" || OnlyShots == "eyesclimbup") { yield return ClimbShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "jump") { yield return JumpShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "parking") { yield return ParkingShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "legends") { yield return LegendsShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
@@ -925,6 +921,7 @@ namespace PocketPet
             if (OnlyShots == "living2") { yield return Living2Shots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "living3") { yield return Living3Shots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "living4") { yield return Living4Shots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "whatcosts") { yield return WhatCostsShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "streetcost") { yield return StreetCostShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "memory") { yield return MemoryShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "camera") { yield return CameraShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
@@ -972,6 +969,7 @@ namespace PocketPet
             if (OnlyShots == "pine") { yield return PineShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "palm3") { yield return PalmLifeShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "palm2") { yield return PalmFunShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "heights") { yield return HeightShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "rides") { yield return RideCallShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "pier") { yield return PierShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "palm") { yield return PalmShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

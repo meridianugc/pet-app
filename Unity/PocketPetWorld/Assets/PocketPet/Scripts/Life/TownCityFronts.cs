@@ -204,10 +204,11 @@ namespace PocketPet
 
         /// The ground floor of a building: shops along the streets, a lobby in the bigger ones, plain
         /// wall with a service door on the alleys.
-        void StreetLevel(Kit k, CityFronts fronts, TowerStyle s, Rect foot, int streets, int seed, int floors, string lobby, bool shops = true, int[] named = null)
+        void StreetLevel(Kit k, CityFronts fronts, TowerStyle s, Rect foot, int streets, int seed, int floors, string lobby, bool shops = true, int[] named = null, bool roofed = false, bool ladders = true)
         {
             bool south = (streets & 1) != 0, north = (streets & 2) != 0;
             int main = south ? 0 : north ? 1 : (streets & 4) != 0 ? 2 : 3;
+            var roof = roofed ? RoofDeck(s, foot, ShopTall + floors * s.Cell.y + 0.08f, 0.95f, seed, true) : null;
             for (int i = 0; i < 4; i++)
             {
                 var e = new Side(foot, i);
@@ -279,7 +280,7 @@ namespace PocketPet
                     var c0 = e.P(x + 0.2f, 0.145f, 0.05f); var c1 = e.P(x + ShopWide - 0.2f, 0.145f, 0.05f); var o = e.Out * 4.2f;
                     fronts.Glow.Quad(PoolSoft, c0 + o, c0 - e.Out * 1.2f, c1 - e.Out * 1.2f, c1 + o, Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
                 }
-                if (s.Masonry) { int f = floors; var kept = e; fronts.Details.Add(d => WallParts(d, s, kept, Mathf.Min(f, 7), seed + kept.Wide.GetHashCode() % 7, kept.Out)); }
+                if (s.Masonry) { int f = floors; var kept = e; int sd = seed + kept.Wide.GetHashCode() % 7; bool up = roofed && f <= 7; float roofAt = up ? roof.Y + roof.Wall : 0; if (ladders) FileEscape(s, kept, Mathf.Min(f, 7), sd, up ? roof : null); fronts.Details.Add(d => WallParts(d, s, kept, Mathf.Min(f, 7), sd, kept.Out, roofAt)); }
             }
         }
 
@@ -323,12 +324,12 @@ namespace PocketPet
         }
 
         /// Sills, lintels, air conditioners, flower boxes and a fire escape on the floors you can see well.
-        static void WallParts(Kit k, TowerStyle s, Side e, int floors, int seed, Vector3 _)
+        static void WallParts(Kit k, TowerStyle s, Side e, int floors, int seed, Vector3 _, float roofWall = 0)
         {
             Bays(s, e.Wide, out int n, out float pier);
             float bay = s.Cell.x, fh = s.Cell.y, l = s.Win.x, sill = s.Win.y, head = s.Win.z; int h = Mathf.Abs(seed);
             var ac = Pt("#C9CBC8", 0.35f); var fin = Pt("#70757A", 0.4f); var iron = Pt("#1E2022", 0.45f); var box = Sf("timber", "#5E4028");
-            bool escape = s.Set == "brick" && h % 2 == 0 && n >= 5; int eb = Mathf.Clamp(n / 2 - 1, 0, n - 2);
+            bool escape = EscapeAt(s, e, seed, out float a0, out float a1); const int eb = EscapeBay;
             for (int f = 0; f < floors; f++)
                 for (int b = 0; b < n; b++)
                 {
@@ -350,10 +351,10 @@ namespace PocketPet
                 }
             if (!escape) return;
             // The fire escape: a landing on every floor, a slanted stair to the next, a ladder at the bottom.
-            float a0 = pier + eb * bay + 0.15f, a1 = pier + (eb + 2) * bay - 0.15f; const float reach = 1.15f;
+            const float reach = EscapeReach;
             for (int f = 0; f < floors; f++)
             {
-                float y = ShopTall + f * fh + sill - 0.35f;
+                float y = LandingY(s, f);
                 foreach (var o in new[] { 0.06f, reach }) k.Box(iron, e.P((a0 + a1) / 2, y, o), V(a1 - a0, 0.08f, 0.06f), e.Turn, Vector2.one * 0.5f, true, true);
                 for (float o = 0.14f; o < reach; o += 0.13f) k.Box(iron, e.P((a0 + a1) / 2, y + 0.02f, o), V(a1 - a0, 0.02f, 0.05f), e.Turn, Vector2.one * 0.5f, true, true);
                 foreach (var r in new[] { 0.5f, 0.95f })
@@ -370,8 +371,17 @@ namespace PocketPet
                 for (int t = 1; t < 13; t++) { float u = t / 13f; k.Box(iron, e.P(Mathf.Lerp(s0, s1, u), y + fh * u, 0.71f), V(0.2f, 0.025f, 0.52f), e.Turn, Vector2.one * 0.5f, true, true); }
             }
             float y0 = ShopTall + sill - 0.35f;
-            foreach (var x in new[] { a0 + 0.3f, a0 + 0.72f }) k.Tube(iron, e.P(x, y0 + 0.9f, reach + 0.05f), e.P(x, 2.95f, reach + 0.05f), 0.02f, 5);
-            for (float y = 3.1f; y < y0 + 0.8f; y += 0.3f) k.Tube(iron, e.P(a0 + 0.3f, y, reach + 0.05f), e.P(a0 + 0.72f, y, reach + 0.05f), 0.012f, 4, false);
+            foreach (var x in new[] { a0 + 0.3f, a0 + 0.72f }) k.Tube(iron, e.P(x, y0 + 0.9f, reach + 0.05f), e.P(x, 0.3f, reach + 0.05f), 0.02f, 5);
+            for (float y = 0.45f; y < y0 + 0.8f; y += 0.3f) k.Tube(iron, e.P(a0 + 0.3f, y, reach + 0.05f), e.P(a0 + 0.72f, y, reach + 0.05f), 0.012f, 4, false);
+            if (roofWall <= 0) return;
+            // From the top landing to the roof: up the wall past the cornice, its rails bent in over the edge.
+            float yt = LandingY(s, floors - 1), xm = a1 - 0.4f; const float off = 0.82f;
+            foreach (var x in new[] { xm - 0.2f, xm + 0.2f })
+            {
+                k.Tube(iron, e.P(x, yt, off), e.P(x, roofWall + 0.9f, off), 0.02f, 5); k.Tube(iron, e.P(x, roofWall + 0.9f, off), e.P(x, roofWall + 0.9f, -0.5f), 0.02f, 5); k.Tube(iron, e.P(x, roofWall + 0.9f, -0.5f), e.P(x, roofWall - 0.9f, -0.5f), 0.02f, 5);
+                for (float y = yt + 1.6f; y < roofWall - 1; y += 2.4f) k.Tube(iron, e.P(x, y, off), e.P(x, y, 0), 0.014f, 4, false);
+            }
+            for (float y = yt + 0.35f; y < roofWall; y += 0.3f) k.Tube(iron, e.P(xm - 0.2f, y, off), e.P(xm + 0.2f, y, off), 0.012f, 4, false);
         }
 
         /// The back of a building: pipes, meters, a caged lamp, bins, boxes.

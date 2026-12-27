@@ -18,8 +18,8 @@ namespace PocketPet
         void WireUnder(Workplace w)
         {
             w.St["lift"].Add(new Act { Name = "Take the elevator", Door = true, Dial = true, Minutes = 0, OnDone = l => l.UnderPanel(w) });
-            if (w.UnderLevel == 1) WireBagWorks(w); else if (w.UnderLevel == 2) WireLostMachine(w); else if (w.UnderLevel == 3) WireBackRooms(w); else if (w.UnderLevel == 4) { WireCommission(w); WireIronDoor(w); } else if (w.UnderLevel == 5) WireBlock(w); else if (w.UnderLevel == 6) WireArk(w); else if (w.UnderLevel == 7) WireHangar(w);
-            WirePhoto(w);
+            if (w.UnderLevel == 1) WireBagWorks(w); else if (w.UnderLevel == 2) WireLostMachine(w); else if (w.UnderLevel == 3) WireBackRooms(w); else if (w.UnderLevel == 4) { WireCommission(w); WireIronDoor(w); } else if (w.UnderLevel == 5) WireBlock(w); else if (w.UnderLevel == 6) WireArk(w); else if (w.UnderLevel == 7) WireHangar(w); else if (w.UnderLevel == 8) WireNest(w);
+            WirePhoto(w); LetThemIn(w);
         }
 
         // ---------- Bag Works ----------
@@ -83,13 +83,14 @@ namespace PocketPet
         void UnderPlayTick(float dt)
         {
             if (under == null || under.Unfinished || ShopIn != under) return;
-            if (under.UnderLevel == 1) { TugTick(dt); CrewTick(); } else if (under.UnderLevel == 3) BackRoomsTick(); else if (under.UnderLevel == 4) CommissionTick(dt); else if (under.UnderLevel == 5) BlockPlayTick(dt); else if (under.UnderLevel == 6) ArkPlayTick(dt); else if (under.UnderLevel == 7) HangarPlayTick(dt);
+            if (under.UnderLevel == 1) { TugTick(dt); CrewTick(); } else if (under.UnderLevel == 3) BackRoomsTick(); else if (under.UnderLevel == 4) CommissionTick(dt); else if (under.UnderLevel == 5) BlockPlayTick(dt); else if (under.UnderLevel == 6) ArkPlayTick(dt); else if (under.UnderLevel == 7) HangarPlayTick(dt); else if (under.UnderLevel == 8) NestPlayTick(dt);
+            CrowdTick();
         }
 
         /// The crew leave you alone in a vest. Without one they say so, and the third time somebody walks you to the elevator.
         void CrewTick()
         {
-            if (InVest || You.Current != null || Hud.Busy || Time.time < calledOutAt) return;
+            if (InVest || FreeBelow || You.Current != null || Hud.Busy || Time.time < calledOutAt) return;
             var me = You.transform.position; Avatar near = null; float best = 6.5f;
             foreach (var who in under.Crowd) { if (who == null) continue; float d = (Flat(who.transform.position) - Flat(me)).magnitude; if (d < best) { best = d; near = who; } }
             if (near == null) return;
@@ -229,9 +230,9 @@ namespace PocketPet
         IEnumerator CartRide(Workplace w)
         {
             if (garageRide || waking) yield break;
-            BeginUnderRide(); BeltSeat(true); cartRiding = true; var cart = w.RideCarts[0]; float run = 0; bool yelled = false;
+            BeginUnderRide(); BeltSeat(true); cartRiding = true; var cart = w.RideCarts[0]; float run = 0; bool yelled = false; CanLetGo("Get off");
             Hud.Say("Keep your arms inside the suitcase.", Hud.Gold, 2.5f); if (You.Hands != null) You.Hands.Set(PocketPet.Gesture.Kind.Rail, cart.position + Vector3.up, false);
-            while (run < w.Rails.Length - 0.1f)
+            while (run < w.Rails.Length - 0.1f && !LetMeGo)
             {
                 run = w.Rails.Advance(run, Mathf.Min(Time.deltaTime, Shooting ? 0.3f : 0.07f)); CartFrame(w, run);
                 float v = w.Rails.Speed(run); AirSounds.Ride("cart", Mathf.InverseLerp(0, 20, v));
@@ -239,7 +240,7 @@ namespace PocketPet
                 yield return null;
             }
             AirSounds.Ride("cart", 0); w.PlaceCarts(0); cartRiding = false;
-            UnderStand(w, w.RideGate, 0); garageRide = false; Save[Need.Fun] += 45;
+            UnderStand(w, w.RideGate, 0); bool whole = !LetMeGo; garageRide = false; if (!whole) { Hud.Say("Off. Off, off, off.", Hud.Gold, 2); yield break; } Save[Need.Fun] += 45;
             Hud.Say(Save.First("undercart") ? "That was never meant for people. Again!" : "Best way to lose a suitcase.", Hud.Gold, 2.5f);
         }
 
@@ -277,7 +278,14 @@ namespace PocketPet
                 if (tips.Count == 0 && !BeenTo(4)) tips.Add("Lost in the yellow halls? Little lizards on the walls. Follow the noses. And don't run at the tall one.");
                 if (tips.Count == 0 && OfficesFound < 4) tips.Add(new[] { "A red book, in the library. Pull it.", "Count the mops in the closet. The middle one isn't holding anything up.", "Nobody has ever wanted a D7 from that vending machine. Try it.", "Locker thirteen. It isn't a locker." }[FirstHidden]);
                 if (tips.Count == 0 && (Save.underOffices & 16) == 0) tips.Add("There's a door down there with a name on it. I'd tell you whose, but I like you.");
-                if (tips.Count == 0) { tips.Add("Four more floors, you know. The buttons aren't lit yet. Give them time."); tips.Add("I used to have a rooftop. Now I have a zipper. Buckles, technically."); }
+                if (tips.Count == 0 && !BeenTo(5)) tips.Add("One of those offices has a safe, and one of those safes has a key with a five on it. There's a door it fits. It's made of iron.");
+                if (tips.Count == 0 && !BeenTo(6)) tips.Add("There's a street with no sky, and at the end of it there's a subway with no city. Buy a ticket.");
+                if (tips.Count == 0 && !BeenTo(7)) tips.Add("The man in the captain's hat, down by the train. He knows where the line really ends. He's bad at secrets.");
+                if (tips.Count == 0 && !BeenTo(8)) tips.Add("Behind the cold tanks in the hangar the wall is cracked, and the crack breathes. Follow the lizard. Nose down.");
+                if (tips.Count == 0 && Save.kingCrown == 0 && Save.kingState < 3) tips.Add("He wants his crown. It's in the Lost and Found with a tag on it. Don't polish it. He can tell.");
+                if (tips.Count == 0 && PhotosFound < 8) tips.Add("There's a photo taped up on every floor. You're missing " + (8 - PhotosFound) + ". He took them himself, you know. He gets lonely.");
+                if (tips.Count == 0 && Save.underEnd == 0) tips.Add("Eight photos. Go home, stand in front of your wall, and decide what sort of person you are.");
+                if (tips.Count == 0) { tips.Add(Exposed ? "Forty people an hour. FORTY. They want me to do a voice." : Member ? "Nice robe. Is it itchy? It looks itchy." : "I hear you run the place now. About my window seat."); tips.Add("I used to have a rooftop. Now I have a zipper. Buckles, technically."); }
             }
             string line = tips[stonySaid++ % tips.Count]; float len = 1.5f + line.Length * 0.055f; stonyUntil = Time.time + len;
             Hud.Reply(() => w != null && w.Stony != null ? w.Stony.transform.position + Vector3.up * 1.75f : You.Head, line, len + 1); Voice.Say(line, false, 3, 0.55f, 0.9f); Save.underTalks++;

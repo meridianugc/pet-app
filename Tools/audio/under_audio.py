@@ -102,3 +102,14 @@ save("shutter", fade(t, 0.02, 0.25))
 # The saucer: a fan in a pipe, slowed until it sings, and the same thing waking up.
 sing = even(load("fan_reso_1.wav", 0.5, 10.5, "asetrate=26000,aresample=44100,lowpass=f=1500")); save("ride_saucer", loop(sing, 1.5), 0.6)
 up = load("wind_up_long_1.wav", 0.2, 7, "asetrate=28000,aresample=44100,lowpass=f=1400"); save("saucer", fade(up[:int(6 * R)], 0.6, 2.2), 0.6)
+# Level 8: a pan of cocoa on the boil, slowed down until it's a hot pool, with the drips of level 2 falling a long way off. The slide: running water, close and fast.
+boil = loop(even(load("boiling_cocoa.wav", 20, 48, "asetrate=26000,aresample=48000,lowpass=f=1100,bass=g=4")), 2); n = len(boil); bed = boil / boil.std() * 0.5 + 0.25 * np.resize(loop(room), n) / room.std(); rnd = np.random.default_rng(8); at = 1.0
+while at < n / R - 5:
+    d = drip * rnd.uniform(0.2, 0.7); s = rnd.uniform(0.7, 1.0); d = np.interp(np.arange(0, len(d), s), np.arange(len(d)), d); i = int(at * R); d = d[:n - i]; bed[i:i + len(d)] += 1.4 * d / drip.std(); at += rnd.uniform(3, 7)
+save("nest", loop(bed, 1.5), 0.55)
+rush = even(load("bg_water_running.wav", 0.3, 16.2, "asetrate=56000,aresample=44100")); low = even(load("bg_water_running.wav", 0.3, 16.2, "asetrate=22000,aresample=44100,lowpass=f=300")); m = min(len(rush), len(low)); save("ride_slide", loop(rush[:m] / rush.std() + 0.8 * low[:m] / low.std(), 1.5), 0.75)
+save("hiss", fade(load("steam_hiss_2.wav", extra="highpass=f=1500,lowpass=f=7500"), 0.05, 0.4), 0.7)
+shell = np.zeros(int(2.4 * R))
+for a, i, g in ((0.0, 3, 0.5), (0.55, 4, 0.6), (0.95, 5, 0.75), (1.25, 1, 1.0)): d = load(f"crunch.{i}.ogg", extra="highpass=f=500,asetrate=52000,aresample=44100"); d = d[:int(0.42 * R)]; d = fade(d / np.abs(d).max() * g, 0.002, 0.12); j = int(a * R); shell[j:j + len(d)] += d
+save("hatch", fade(shell[:int(1.9 * R)], 0.002, 0.1), 0.8)
+save("shutter_click", fade(load("photo.ogg"), 0.002, 0.08), 0.7)

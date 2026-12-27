@@ -73,7 +73,7 @@ namespace PocketPet
             go.transform.SetParent(parent, false);
             var t = go.AddComponent<Town>();
             I = t;
-            ParkingGarage.All.Clear(); ParkingGarage.Keep.Clear();
+            ParkingGarage.All.Clear(); ParkingGarage.Keep.Clear(); Rooftops.Clear();
             t.root = go.transform;
             t.Lay();
             return t;
@@ -748,6 +748,8 @@ namespace PocketPet
         /// walls on every level.
         public bool StepOk(Vector3 from, Vector3 to)
         {
+            // Up on a roof or a fire escape, only its own edges count.
+            if (Rooftops.On != null) return Rooftops.On.Open(to);
             // Down a ramp and in the garage under a building, on foot.
             if (Basement.Over(from.x, from.z) != null || Basement.Over(to.x, to.z) != null)
             {

@@ -305,22 +305,22 @@ namespace PocketPet
                 {
                     var b = Hud.RoundButton(shipUi, icon, bg, fg, size, tap, out img);
                     b.name = name;
-                    Ui.Place(img.rectTransform, new Vector2(1, 0), new Vector2(1, 0), at, new Vector2(size, size));
+                    AtCorner(img, at.x, at.y, size / 2);
                     Hud.AddCaption(img.transform, caption);
                     if (hold != null) b.gameObject.AddComponent<HoldButton>().Changed = d => hold(d);
                     return b;
                 }
-                Btn("Deck gun", "crosshair", Shapes.Hex("#E2463A"), Color.white, 150, new Vector2(-140, 250), "Deck gun", () => deckFire = true, null, out deckImg);
+                Btn("Deck gun", "crosshair", Shapes.Hex("#E2463A"), Color.white, 182, new Vector2(97, 150), "Deck gun", () => deckFire = true, null, out deckImg);
                 deckText = Ui.Label("Ready", deckImg.transform, "", 22, Color.white, true);
-                Ui.Place(deckText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(140, 40));
-                Btn("Guns", "crosshair", Hud.Glass, Hud.Gold, 96, new Vector2(-320, 230), "Guns", null, d => gunsDown = d, out _);
-                Btn("Torpedo", "crosshair", Shapes.Hex("#E2463A"), Color.white, 150, new Vector2(-140, 250), "Torpedo", () => torpFire = true, null, out var torpImg);
+                Ui.Place(deckText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -50), new Vector2(120, 30)); Hud.Fit(deckText, 12);
+                Btn("Guns", "crosshair", Hud.Glass, Hud.Gold, 128, new Vector2(258, 270), "Guns", null, d => gunsDown = d, out _);
+                Btn("Torpedo", "crosshair", Shapes.Hex("#E2463A"), Color.white, 182, new Vector2(97, 150), "Torpedo", () => torpFire = true, null, out var torpImg);
                 var tt = Ui.Label("Tubes", torpImg.transform, "", 22, Color.white, true); tt.name = "Tubes";
-                Ui.Place(tt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(140, 40));
-                Btn("Dive", "minus", Hud.Glass, Hud.Mint, 96, new Vector2(-330, 200), "Dive", () => SetDepth(subDepth + 1), null, out _);
-                Btn("Surface", "plus", Hud.Glass, Hud.Mint, 96, new Vector2(-330, 330), "Surface", () => SetDepth(subDepth - 1), null, out _);
-                Btn("Scope", "find", Hud.Glass, Hud.Gold, 96, new Vector2(-480, 230), "Periscope", () => { if (periscope) ScopeOff(); else ScopeOn(); }, null, out _);
-                Btn("Photo", "pin", Hud.Glass, Hud.Gold, 96, new Vector2(-480, 360), "Photo", () => photoTap = true, null, out _);
+                Ui.Place(tt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -50), new Vector2(120, 30));
+                Btn("Dive", "minus", Hud.Glass, Hud.Mint, 120, new Vector2(300, 97), "Dive", () => SetDepth(subDepth + 1), null, out _);
+                Btn("Surface", "plus", Hud.Glass, Hud.Mint, 128, new Vector2(258, 270), "Surface", () => SetDepth(subDepth - 1), null, out _);
+                Btn("Scope", "find", Hud.Glass, Hud.Gold, 108, new Vector2(436, 110), "Periscope", () => { if (periscope) ScopeOff(); else ScopeOn(); }, null, out _);
+                Btn("Photo", "pin", Hud.Glass, Hud.Gold, 108, new Vector2(410, 250), "Photo", () => photoTap = true, null, out _);
                 var card = Hud.Card("Hull", shipUi, Hud.Glass);
                 Ui.Place(card.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -18), new Vector2(560, 70));
                 shipHullText = Ui.Label("Hull text", card.transform, "HULL", 20, Color.white, true, TextAnchor.MiddleLeft);
@@ -393,14 +393,14 @@ namespace PocketPet
                 var lensImg = new GameObject("Lens", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
                 lensImg.transform.SetParent(scopeUi2, false); lensImg.texture = tex; lensImg.raycastTarget = false;
                 var ar = lensImg.gameObject.AddComponent<AspectRatioFitter>(); ar.aspectMode = AspectRatioFitter.AspectMode.HeightControlsWidth; ar.aspectRatio = 1;
-                Ui.Place(lensImg.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 1), Vector2.zero, Vector2.zero);
+                var lens = lensImg.rectTransform; lens.anchorMin = new Vector2(0.5f, 0); lens.anchorMax = new Vector2(0.5f, 1); lens.pivot = new Vector2(0.5f, 0.5f); lens.anchoredPosition = lens.sizeDelta = Vector2.zero;
                 foreach (int s in new[] { -1, 1 })
                 {
                     var side = Ui.Panel("Side", scopeUi2, Color.black, false, 0);
                     side.raycastTarget = false;
                     side.rectTransform.anchorMin = new Vector2(s < 0 ? 0 : 0.5f, 0); side.rectTransform.anchorMax = new Vector2(s < 0 ? 0.5f : 1, 1);
                     side.rectTransform.pivot = new Vector2(s < 0 ? 0 : 1, 0.5f);
-                    side.rectTransform.offsetMin = side.rectTransform.offsetMax = Vector2.zero;
+                    float half = Hud.Root.rect.height / 2 - 2; side.rectTransform.offsetMin = new Vector2(s < 0 ? 0 : half, 0); side.rectTransform.offsetMax = new Vector2(s < 0 ? -half : 0, 0);
                     side.name = s < 0 ? "Left" : "Right";
                 }
                 var cross = new Color(0.05f, 0.05f, 0.05f, 0.9f);
@@ -416,7 +416,7 @@ namespace PocketPet
                 }
                 var bearing = Ui.Label("Bearing", scopeUi2, "", 30, new Color(1f, 0.82f, 0.35f), true);
                 bearing.name = "Bearing";
-                Ui.Place(bearing.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -60), new Vector2(700, 50));
+                Ui.Place(bearing.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -250), new Vector2(700, 50));
                 var range = Ui.Label("Range", scopeUi2, "", 26, new Color(1f, 0.82f, 0.35f), true);
                 range.name = "Range";
                 Ui.Place(range.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -90), new Vector2(700, 44));

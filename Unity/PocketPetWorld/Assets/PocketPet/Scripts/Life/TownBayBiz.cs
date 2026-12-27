@@ -65,7 +65,7 @@ namespace PocketPet
             }
             float tall = look.Floors * look.Tall; Shaft(k, st, foot, ShopTall, look.Floors, seed); float top = ShopTall + tall;
             BayCornice(b, st, foot, top, seed); ShadeFoot(k, foot); BayFile(foot, top + 1.2f);
-            if (st.Masonry) { var e = b.Side(foot, 0); int fl = look.Floors; b.F.Details.Add(d => WallParts(d, st, e, fl, seed, e.Out)); }
+            if (st.Masonry) { var e = b.Side(foot, 0); int fl = look.Floors; FileEscape(st, e, fl, seed, null); b.F.Details.Add(d => WallParts(d, st, e, fl, seed, e.Out)); }
             // The big sign on the roof, on its own steel legs.
             var roof = b.Pen(k, 0, 1.6f, 0, top + 0.7f); var steel = Pt("#33373C", 0.5f);
             foreach (float x in new[] { -1.6f, 1.6f }) { roof.Tube(steel, V(x, 0, 0.25f), V(x, 3.4f, 0.25f), 0.07f, 6); roof.Tube(steel, V(x, 0.1f, 1.9f), V(x, 2.6f, 0.3f), 0.05f, 5); }

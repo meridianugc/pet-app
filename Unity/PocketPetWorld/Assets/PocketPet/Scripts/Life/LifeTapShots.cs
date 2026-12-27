@@ -137,7 +137,7 @@ namespace PocketPet
                 }
                 Check("16 taps at the walls round the round table all stay in the room", through == 0, through + " went through");
                 yield return Room("level 4", under, true);
-                foreach (int level in new[] { 1, 2, 3, 5, 6, 7 })
+                foreach (int level in new[] { 1, 2, 3, 5, 6, 7, 8 })
                 {
                     if (level > UnderDeepest) continue;
                     LeaveOffices(); StartCoroutine(CabRide(under, 0, level)); yield return null; Rig.Cam.enabled = false; yield return Until(() => !garageRide && under != null && ShopIn == under && under.UnderLevel == level, 150); Rig.Cam.enabled = true;

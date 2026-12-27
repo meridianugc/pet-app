@@ -236,6 +236,21 @@ namespace PocketPet
             }
         }
 
+        /// Part of a big soft surface (a cave's wall, floor or roof): its corners are shared, so it takes a quarter of the room,
+        /// and the way it's lit is given for the whole surface, so parts of it meet without a seam. Clockwise like Sheet; want skips cells.
+        public void Skin(Material m, Vector3[,] g, Vector3[,] n, Vector2[,] u, int i0, int i1, int j0, int j1, System.Func<int, int, bool> want = null)
+        {
+            var p = Of(m); int h = j1 - j0 + 1; var at = new int[(i1 - i0 + 1) * h];
+            int Corner(int i, int j) { int q = (i - i0) * h + j - j0; if (at[q] == 0) { p.V.Add(g[i, j]); p.N.Add(n[i, j]); p.U.Add(u[i, j]); at[q] = p.V.Count; } return at[q] - 1; }
+            for (int i = i0; i < i1; i++) for (int j = j0; j < j1; j++)
+            {
+                if (want != null && !want(i, j)) continue;
+                int a = Corner(i, j), b = Corner(i, j + 1), c = Corner(i + 1, j + 1), d = Corner(i + 1, j);
+                // Folded along whichever corner to corner is flatter, so slopes have no saw teeth.
+                if ((g[i, j] - g[i + 1, j + 1]).sqrMagnitude <= (g[i, j + 1] - g[i + 1, j]).sqrMagnitude) { p.T.Add(a); p.T.Add(b); p.T.Add(c); p.T.Add(a); p.T.Add(c); p.T.Add(d); } else { p.T.Add(a); p.T.Add(b); p.T.Add(d); p.T.Add(b); p.T.Add(c); p.T.Add(d); }
+            }
+        }
+
         /// A dome (half sphere, squashed to height h) sitting on foot.
         public void Dome(Material m, Vector3 foot, float radius, float h, int sides = 16, int rings = 6, float uv = 0.5f)
         {
@@ -378,8 +393,9 @@ namespace PocketPet
                 v.AddRange(p.V); n.AddRange(p.N); foreach (int i in p.T) t.Add(at + i);
             }
             if (!any) return;
+            MeshThin.Order(t, v);
             var mesh = new Mesh { name = KitMesh, indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
-            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTriangles(t, 0); mesh.RecalculateBounds();
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTriangles(t, 0); mesh.RecalculateBounds(); MeshThin.Mark(mesh, 0, t.Count, true);
             if (release) MeshPack.Finish(mesh); else MeshPack.Early(mesh);
             var go = new GameObject("Shade"); go.transform.SetParent(root, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -483,13 +499,14 @@ namespace PocketPet
                 for (int pass = 0; pass < (split ? 2 : 1); pass++)
                 {
                     var T = !split ? p.T : pass == 0 ? bulk : fine;
+                    bool thin = m.renderQueue <= 2500 && !Shines(m); if (thin) MeshThin.Order(T, p.V);
                     for (int start = 0; start < T.Count;)
                     {
                         // Take whole quads/triangles until the vertex budget is used.
                         if (smap.Length < p.V.Count) { smap = new int[p.V.Count * 2]; smark = new int[p.V.Count * 2]; }
                         var map = smap; var mark = smark; int round = ++sround; var v = sv; var n = sn; var u = su; var t = st;
                         v.Clear(); n.Clear(); u.Clear(); t.Clear();
-                        int k = start;
+                        int k = start, begin = start;
                         while (k < T.Count && v.Count < Max)
                         {
                             for (int q = 0; q < 3; q++)
@@ -505,7 +522,7 @@ namespace PocketPet
                         var mesh = new Mesh { indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
                         mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTangents(Tangents(v, n, u, t)); mesh.SetUVs(0, u); mesh.SetTriangles(t, 0);
                         mesh.RecalculateBounds();
-                        mesh.name = KitMesh;
+                        mesh.name = KitMesh; if (thin) MeshThin.Mark(mesh, begin, t.Count);
                         if (release) MeshPack.Finish(mesh); else MeshPack.Early(mesh);   // the graphics copy is all we need
                         var go = new GameObject(m.name);
                         go.transform.SetParent(root.transform, false);

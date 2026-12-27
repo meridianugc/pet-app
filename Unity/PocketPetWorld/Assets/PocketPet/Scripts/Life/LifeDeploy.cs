@@ -626,7 +626,7 @@ namespace PocketPet
                 var band = Ui.Panel("Band", bg.transform, Shapes.Hex("#B49A6C"), false, 1.6f);
                 Ui.Place(band.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0), new Vector2(10, 92));
                 objLabel = Ui.Label("Text", bg.transform, "", 27, Color.white, true, TextAnchor.MiddleLeft);
-                Ui.Stretch(objLabel.rectTransform, 30, 150, 8, 30);
+                Ui.Stretch(objLabel.rectTransform, 30, 130, 6, 34); Hud.Fit(objLabel, 17);
                 objMeters = Ui.Label("Meters", bg.transform, "", 24, new Color(1f, 0.82f, 0.35f), true, TextAnchor.MiddleRight);
                 Ui.Stretch(objMeters.rectTransform, 400, 24, 8, 30);
                 var orders = Ui.Label("Orders", bg.transform, "", 18, Hud.Muted, false, TextAnchor.MiddleLeft);

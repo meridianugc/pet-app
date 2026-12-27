@@ -123,6 +123,14 @@ namespace PocketPet
         }
 
         /// A picture with a big number and a short word under it.
+        /// How much of something, 0 to 1: a ring that fills up around its picture, mint to gold to red.
+        void Gauge(RectTransform parent, Vector2 at, float size, string icon, string what, float much)
+        {
+            var disc = RoundPart("Gauge", parent, new Color(1, 1, 1, 0.08f), size, Vector2.zero); Ui.Place(disc.rectTransform, TopLeft, TopLeft, at, new Vector2(size, size));
+            RingPart("Fill", disc.transform, much >= 0.6f ? Hud.Coral : much >= 0.3f ? Hud.Gold : Hud.Mint, size, 0.09f).fillAmount = Mathf.Clamp01(much); Hud.Art(disc.transform, ActIcons.Art(icon), Vector2.zero, size * 0.48f);
+            var l = Ui.Label("Say", parent, what + "\n" + Mathf.RoundToInt(much * 100) + "%", Mathf.RoundToInt(14 + size * 0.055f), Color.white, true, TextAnchor.UpperCenter); Ui.Place(l.rectTransform, TopLeft, TopLeft, at + new Vector2(-14, -size - 6), new Vector2(size + 28, 70));
+        }
+
         static void PicStat(Transform parent, Vector2 at, Vector2 size, string icon, string value, string label, Color? color = null)
         {
             var cell = Ui.Panel("Stat", parent, new Color(1, 1, 1, 0.06f), false, 2.2f);
