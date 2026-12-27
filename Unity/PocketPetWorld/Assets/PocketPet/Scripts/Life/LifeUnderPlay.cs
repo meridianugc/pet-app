@@ -230,9 +230,9 @@ namespace PocketPet
         IEnumerator CartRide(Workplace w)
         {
             if (garageRide || waking) yield break;
-            BeginUnderRide(); BeltSeat(true); cartRiding = true; var cart = w.RideCarts[0]; float run = 0; bool yelled = false;
+            BeginUnderRide(); BeltSeat(true); cartRiding = true; var cart = w.RideCarts[0]; float run = 0; bool yelled = false; CanLetGo("Get off");
             Hud.Say("Keep your arms inside the suitcase.", Hud.Gold, 2.5f); if (You.Hands != null) You.Hands.Set(PocketPet.Gesture.Kind.Rail, cart.position + Vector3.up, false);
-            while (run < w.Rails.Length - 0.1f)
+            while (run < w.Rails.Length - 0.1f && !LetMeGo)
             {
                 run = w.Rails.Advance(run, Mathf.Min(Time.deltaTime, Shooting ? 0.3f : 0.07f)); CartFrame(w, run);
                 float v = w.Rails.Speed(run); AirSounds.Ride("cart", Mathf.InverseLerp(0, 20, v));
@@ -240,7 +240,7 @@ namespace PocketPet
                 yield return null;
             }
             AirSounds.Ride("cart", 0); w.PlaceCarts(0); cartRiding = false;
-            UnderStand(w, w.RideGate, 0); garageRide = false; Save[Need.Fun] += 45;
+            UnderStand(w, w.RideGate, 0); bool whole = !LetMeGo; garageRide = false; if (!whole) { Hud.Say("Off. Off, off, off.", Hud.Gold, 2); yield break; } Save[Need.Fun] += 45;
             Hud.Say(Save.First("undercart") ? "That was never meant for people. Again!" : "Best way to lose a suitcase.", Hud.Gold, 2.5f);
         }
 

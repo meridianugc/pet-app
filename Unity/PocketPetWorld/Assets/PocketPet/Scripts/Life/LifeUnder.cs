@@ -108,7 +108,7 @@ namespace PocketPet
 
         void BeginUnderRide()
         {
-            garageRide = true; Hud.CloseModal(); You.ResetAll(); You.Drive(Vector3.zero); You.Run = false;
+            garageRide = true; letGoSay = null; Hud.CloseModal(); You.ResetAll(); You.Drive(Vector3.zero); You.Run = false;
         }
 
         /// From one place to the same spot in another that looks just like it: the view and your pose carry on.
@@ -119,9 +119,16 @@ namespace PocketPet
             Rig.Yaw += turn; Hall.FootY = ParkingGarage.FootY = feet; Rig.FollowTarget = You.transform; Rig.Focus = at; Rig.Snap();
         }
 
-        IEnumerator Walk(Vector3 to, float most = 4)
+        IEnumerator Walk(Vector3 to, float most = 4) => WalkTo(to, most, false);
+
+        /// For something you do in a room: round by the door if there's a wall in between.
+        IEnumerator WalkRound(Vector3 to, float most) => WalkTo(to, most, true);
+
+        IEnumerator WalkTo(Vector3 to, float most, bool round)
         {
-            You.StepTo(to); float t = 0; while (You.OnPath && t < most) { t += Time.deltaTime; yield return null; }
+            // Into a train, a lift or a gap is straight there, through a door that has just opened for you.
+            if (!round || ShopIn == null || !WallTo(to)) You.StepTo(to); else most += You.StepRound(to) / 1.2f;
+            float t = 0; while (You.OnPath && t < most) { t += Time.deltaTime; yield return null; }
             if (You.OnPath) You.Place(Flat(to), You.transform.eulerAngles.y);
         }
 

@@ -20,7 +20,7 @@ namespace PocketPet
             var log = new StringBuilder(); void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "whatcosts-report.txt"), log.ToString()); }
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Weather.Force = 0; int n = 0;
             using var tris = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count"); using var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count");
-            foreach (var (name, at, yaw) in new[] { ("Home", new Vector3(14, 0, -6), 180f), ("Main Street", new Vector3(-22, 0, -57), 90f), ("Main Street east", new Vector3(123, 0, -25), 90f), ("Maple City", new Vector3(430, 0, -254), 90f), ("Beltway deck", new Vector3(10, 12, -447), 90f), ("Meadow", new Vector3(-190, 0, 460), 180f) })
+            foreach (var (name, at, yaw) in new[] { ("Home", new Vector3(14, 0, -6), 180f), ("Main Street", new Vector3(-22, 0, -57), 90f), ("Showroom street", new Vector3(-190, 0, 375), 0f), ("Maple City", new Vector3(430, 0, -254), 90f), ("Beltway deck", new Vector3(10, 12, -447), 90f), ("Meadow", new Vector3(-190, 0, 460), 180f) })
             {
                 Save.minute = 14 * 60; You.ResetAll(); You.Place(at, yaw); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.ShoulderFrom(yaw); Rig.Snap();
                 for (int i = 0; i < 90; i++) yield return null;
@@ -64,6 +64,19 @@ namespace PocketPet
                 Note($"  throwing shadows: {cast.Values.Sum(x => x.Tris) / 1000}k triangles");
                 foreach (var o in cast.OrderByDescending(x => x.Value.Tris).Take(16)) Note($"    {o.Value.Tris / 1000,5}k in {o.Value.Things,4}, {o.Value.Near,5:0}-{o.Value.Far,5:0} m: {o.Key}");
                 yield return null;
+            }
+            // Mochi's coat from closer and farther off, thinned and in full: they must look the same.
+            if (Mochi != null)
+            {
+                You.ResetAll(); You.Place(new Vector3(14, 0, -6), 180); Mochi.enabled = false;
+                var dog = Mochi.transform; dog.SetParent(null); dog.SetPositionAndRotation(new Vector3(16, 0, -9), Quaternion.Euler(0, 60, 0));
+                foreach (float far in new[] { 2.5f, 5f, 10f })
+                {
+                    var eye = dog.position + new Vector3(0.5f, 0.35f, 0.75f).normalized * far; Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Rig.Cam.fieldOfView = 50; Rig.Cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(dog.position + Vector3.up * 0.4f - eye));
+                    float fine = QualitySettings.meshLodThreshold; yield return snap("192-mochi-" + far.ToString("0") + "m", 0.6f);
+                    QualitySettings.meshLodThreshold = 0.0001f; yield return snap("192-mochi-" + far.ToString("0") + "m-every-triangle", 0.3f); QualitySettings.meshLodThreshold = fine;
+                }
+                Mochi.enabled = true;
             }
             Note("Threshold " + QualitySettings.meshLodThreshold); Note("DONE");
         }

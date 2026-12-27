@@ -63,8 +63,8 @@ namespace PocketPet
 
         public static void Pack(Mesh m)
         {
-            if (m == null || !m.isReadable || m.vertexCount == 0 || m.vertexBufferCount != 1 || m.blendShapeCount > 0 || m.lodCount > 1) return;
-            var box = m.bounds; bool tight = ShapeShelf.Taking && m.name == Kit.KitMesh;
+            if (m == null || !m.isReadable || m.vertexCount == 0 || m.vertexBufferCount != 1 || m.blendShapeCount > 0) return;
+            var lods = MeshThin.Of(m); var box = m.bounds; bool tight = ShapeShelf.Taking && m.name == Kit.KitMesh;
             var had = m.GetVertexAttributes(); var want = new List<VertexAttributeDescriptor>(had.Length);
             int normal = -1, tangent = -1, stride = m.GetVertexBufferStride(0) / 4, count = m.vertexCount;
             foreach (var a in had)
@@ -116,6 +116,7 @@ namespace PocketPet
             else { m.SetIndexBufferParams(small.Length, IndexFormat.UInt16); m.SetIndexBufferData(small, 0, 0, small.Length, Quiet); small.Dispose(); }
             m.subMeshCount = subs.Length;
             for (int i = 0; i < subs.Length; i++) m.SetSubMesh(i, subs[i], Quiet);
+            MeshThin.Put(m, lods);
             m.bounds = box;
         }
 
