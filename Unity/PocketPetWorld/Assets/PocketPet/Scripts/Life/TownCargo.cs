@@ -31,7 +31,7 @@ namespace PocketPet
         void Cargo()
         {
             foreach (var hole in new[] { CargoTunnel.Yard, CargoTunnel.Mouth, CargoTunnel.CutW, Rect.MinMaxRect(CargoTunnel.CutN.xMin, CargoTunnel.CutN.yMin, CargoTunnel.CutN.xMax, CargoTunnel.RoadZ - 3) }) OpenGround(hole);
-            OpenGround(FreighterPath, 200); OpenGround(FreighterApron, 200);      // what the cuts above left there is small
+            OpenGround(FreighterPath, 20); OpenGround(FreighterApron, 20);      // the cuts above leave strips here, one only a meter wide
             var g = new GameObject("Cargo tunnel").transform; g.SetParent(AirRoot, false);
             CargoTube(g); CargoYardWest(g);
             Pins.Add((new Vector2(CargoTunnel.Yard.center.x, CargoTunnel.Yard.center.y), Shapes.Hex("#5E3FA8"), "Sky Cargo"));
