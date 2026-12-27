@@ -48,6 +48,22 @@ namespace PocketPet
             if (I != null) I.drawnAt = Vector3.one * 1e6f;
         }
 
+        /// Everything standing within half of here that reaches above floor and is big enough to keep snow off the ground.
+        public static void Overhead(Vector3 at, float half, float floor, List<Renderer> into)
+        {
+            into.Clear(); stamp++;
+            void Look(Piece p)
+            {
+                if (p.Seen == stamp) return; p.Seen = stamp;
+                if (p.R == null || p.B.max.y < floor || p.B.size.x < 0.9f && p.B.size.z < 0.9f || p.B.max.x < at.x - half || p.B.min.x > at.x + half || p.B.max.z < at.z - half || p.B.min.z > at.z + half) return;
+                if (p.R.gameObject.activeInHierarchy) into.Add(p.R);
+            }
+            foreach (var p in wide) Look(p);
+            for (int x = Mathf.FloorToInt((at.x - half) / Cell); x <= Mathf.FloorToInt((at.x + half) / Cell); x++)
+                for (int z = Mathf.FloorToInt((at.z - half) / Cell); z <= Mathf.FloorToInt((at.z + half) / Cell); z++)
+                    if (near.TryGetValue((x, z), out var list)) foreach (var p in list) Look(p);
+        }
+
         /// Something moved on the lawn: look at the ground again soon.
         public static void Again() { if (I != null) I.drawnAt = Vector3.one * 1e6f; }
 

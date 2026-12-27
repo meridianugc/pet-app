@@ -46,17 +46,17 @@ namespace PocketPet
                 var p = e.P(a0 + 0.25f, 0, 0.3f); var q = e.P(a1 - 0.25f, 0, EscapeReach - 0.25f);
                 var deck = Rooftops.Add(Rect.MinMaxRect(Mathf.Min(p.x, q.x), Mathf.Min(p.z, q.z), Mathf.Max(p.x, q.x), Mathf.Max(p.z, q.z)), y, 0.95f);
                 if (f == 0)
-                    Rooftops.Climbs.Add(new Rooftops.Climb { A = e.P(a0 + 0.51f, 0, EscapeReach + 0.37f), B = e.P(a0 + 0.51f, y + 0.1f, EscapeReach + 0.37f), Foot = e.P(a0 + 0.51f, 0, EscapeReach + 0.85f), Land = e.P(a0 + 0.51f, y, 0.72f), Yaw = yaw, High = deck });
+                    Rooftops.Add(new Rooftops.Climb { A = e.P(a0 + 0.51f, 0, EscapeReach + 0.37f), B = e.P(a0 + 0.51f, y + 0.1f, EscapeReach + 0.37f), Foot = e.P(a0 + 0.51f, 0, EscapeReach + 0.85f), Land = e.P(a0 + 0.51f, y, 0.72f), Yaw = yaw, High = deck });
                 else
                 {
                     bool right = (f - 1) % 2 == 0; float s0 = right ? a0 + 0.7f : a1 - 0.7f, s1 = right ? a1 - 0.9f : a0 + 0.9f;
-                    Rooftops.Climbs.Add(new Rooftops.Climb { A = e.P(s0, last.Y, 0.71f), B = e.P(s1, y, 0.71f), Foot = e.P(s0, last.Y, 0.71f), Land = e.P(s1, y, 0.71f), Yaw = Quaternion.LookRotation(e.Right * (s1 - s0)).eulerAngles.y, Low = last, High = deck, Stairs = true });
+                    Rooftops.Add(new Rooftops.Climb { A = e.P(s0, last.Y, 0.71f), B = e.P(s1, y, 0.71f), Foot = e.P(s0, last.Y, 0.71f), Land = e.P(s1, y, 0.71f), Yaw = Quaternion.LookRotation(e.Right * (s1 - s0)).eulerAngles.y, Low = last, High = deck, Stairs = true });
                 }
                 last = deck;
             }
             if (roof == null || last == null) return;
             // Up past the cornice, then in over the wall.
-            Rooftops.Climbs.Add(new Rooftops.Climb { A = e.P(a1 - 0.4f, last.Y, 1.12f), B = e.P(a1 - 0.4f, roof.Y + roof.Wall - 0.1f, 1.12f), Foot = e.P(a1 - 0.4f, last.Y, 0.6f), Land = e.P(a1 - 0.4f, roof.Y, -0.95f), Yaw = yaw, Low = last, High = roof });
+            Rooftops.Add(new Rooftops.Climb { A = e.P(a1 - 0.4f, last.Y, 1.12f), B = e.P(a1 - 0.4f, roof.Y + roof.Wall - 0.1f, 1.12f), Foot = e.P(a1 - 0.4f, last.Y, 0.6f), Land = e.P(a1 - 0.4f, roof.Y, -0.95f), Yaw = yaw, Low = last, High = roof });
         }
 
         /// The ladder up the back of a Main Street shop, by the alley. `half` and `top` are the shop's own.
@@ -83,7 +83,7 @@ namespace PocketPet
                 if (seed % 3 == 0) Thing(-m, 3.55f, 1, 0.8f);
                 if (seed % 4 == 1) Thing(-m, 4.2f, 1.7f, 1.7f);
             }
-            Rooftops.Climbs.Add(new Rooftops.Climb { A = W(x, 0, z + 0.32f), B = W(x, top - 0.05f, z + 0.32f), Foot = W(x, 0, z + 0.8f), Land = W(x, top, MainDeep - 0.85f), Yaw = g.eulerAngles.y + 180, High = deck });
+            Rooftops.Add(new Rooftops.Climb { A = W(x, 0, z + 0.32f), B = W(x, top - 0.05f, z + 0.32f), Foot = W(x, 0, z + 0.8f), Land = W(x, top, MainDeep - 0.85f), Yaw = g.eulerAngles.y + 180, High = deck });
         }
     }
 }

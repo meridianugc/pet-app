@@ -1,6 +1,6 @@
 Height check: works, first person False
 PASS  the right view
-      566 ladders and stairs, 782 roofs and landings
+      570 ladders and stairs, 783 roofs and landings
 PASS  the button says Climb  (Climb)
 PASS  you can walk about up there  (-38.8, 8.1, -50.4)
 PASS  the button says Climb down  (Climb down)

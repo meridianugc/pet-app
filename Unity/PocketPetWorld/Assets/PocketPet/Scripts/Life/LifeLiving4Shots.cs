@@ -56,19 +56,19 @@ namespace PocketPet
                         if (q.z > 1 && q.z < w.Long - 1 && Mathf.Abs(q.x) < 2) inside++; if (q.z > -30 && q.z < w.Long + 30 && Mathf.Abs(q.x) < 6) { if (was.TryGetValue(c, out float z) && (z < 5) != (q.z < 5) && Mathf.Abs(z - q.z) < 5) through++; was[c] = q.z; if (!shot && c.transform.forward.x * w.Dir.x + c.transform.forward.z * w.Dir.z > 0.8f && q.z > 2 && q.z < 9 && q.x < -2) { shot = true; Rig.Cam.enabled = true; Look(w.At, w.Dir, 12, 4.5f, 3.4f); yield return Still("1693-round-the-cones"); Rig.Cam.enabled = false; } }
                     }
                 }
-                Rig.Cam.enabled = true; Check("cars get past", through > 0, through + " went by, turns " + turns[0] + "/" + turns[1]); Check("nobody drives through the works", inside == 0, inside + " frames in the hole");
+                Rig.Cam.enabled = true; Check("cars get past", through > 0, Traffic.NearNow + " cars near, " + through + " went by, turns " + turns[0] + "/" + turns[1]); Check("nobody drives through the works", inside == 0, inside + " frames in the hole");
                 yield return Stand(MyCar.DriverDoor, 0); if (!InCar) EnterCar(); MyCar.Stop(); var yaw = Quaternion.LookRotation(w.Dir); MyCar.transform.SetPositionAndRotation(w.In(-0.5f, 0, -14), yaw); MyCar.Launch(9); yield return Play(1.1f); int flew = cones.Count(c => c.Away); Check("cones fly when you hit them", flew > 0, flew + " cones"); Look(w.At, w.Dir, 10, 3, 4); yield return Still("1694-cones"); MyCar.Stop(); MyCar.transform.position = new Vector3(20, MyCar.transform.position.y, -62); ExitCar(); yield return Play(0.5f);
             }
 
             // ---- Moving day.
-            yield return Stand(new Vector3(-20, 0, -7.6f), 90); while (Save.day % 3 != 1) Save.day++; movers.Found = false; movers.Day = -1; WorksNear = 40; worksClock = 0; for (int i = 0; i < 40 && movers.Root == null; i++) yield return Play(0.5f);
+            yield return Stand(new Vector3(-20, 0, -7.6f), 90); while (Save.day % 3 != 1) Save.day++; movers.Found = false; movers.Day = -1; WorksNear = 40; worksClock = 0; for (int i = 0; i < 40 && movers.Root == null; i++) { yield return Play(0.5f); if (i % 5 == 4) Rig.Yaw += 100; }
             Check("a family moves in", movers.Root != null, movers.Found ? movers.House.Name + " " + movers.At.ToString("0") : "no spot");
             if (movers.Root != null) { var w = movers; yield return Stand(w.In(5, 0, -5), Quaternion.LookRotation(w.Dir).eulerAngles.y); yield return Fast(7); Look(w.At, w.Dir, 6, 2.2f, 4.5f); yield return Still("1695-moving-day"); int had = w.Boxes; yield return Fast(60); Check("the boxes go in", w.Boxes > had, w.Boxes + " boxes"); Hold(w.House.Walk - w.House.Into * 5 + Vector3.up * 1.7f, w.House.Door + Vector3.up); yield return Still("1696-their-things"); }
 
             // ---- A fender bender.
             hold = 12.5f * 60; row = null; bool got = false;
             for (int go = 0; go < 6 && !got; go++) { yield return Stand(main + Vector3.right * (go * 26), 90); NextBump = true; for (int i = 0; i < 40 && (row == null || !row.C.Hit); i++) yield return Fast(1); got = row != null && row.C.Hit; }
-            Check("two cars meet", got); NextBump = false;
+            Check("two cars meet", got, Traffic.NearNow + " cars near"); NextBump = false;
             if (got)
             {
                 var r = row; var f = r.C.Front; for (int i = 0; i < 80 && row == r && r.Stage < 3; i++) yield return Play(0.2f); Check("both get out and face each other", r.Stage == 3 && Flat(r.Who[0].A.transform.position - r.Who[1].A.transform.position).magnitude < 2.2f, "stage " + r.Stage); yield return Play(4);

@@ -321,22 +321,22 @@ namespace PocketPet
                     foreach (var m in w.Members) if (m != null && m != who) m.LookAt = who.transform.position + Vector3.up * 1.3f; NpcLine(who, line, 1.8f + line.Length * 0.055f);
                 }
             }
-            if (!councilGone && InChamber(me) && !InRobe && !FreeBelow) { if (!intruder) { intruder = true; councilAt = Time.time + 5; if (w.Members.Count > 2) NpcLine(w.Members[2], "Who let that in here without a hood?", 3); RadioCall(me); } } else if (!InChamber(me)) intruder = false;
+            if (!councilGone && !ScoreOn && InChamber(me) && !InRobe && !FreeBelow) { if (!intruder) { intruder = true; councilAt = Time.time + 5; if (w.Members.Count > 2) NpcLine(w.Members[2], "Who let that in here without a hood?", 3); RadioCall(me); } } else if (!InChamber(me)) intruder = false;
             if (Time.time > ringAt) { ringAt = Time.time + 38; if (Flat(me - w.St["redphone"].Stand).sqrMagnitude < 150 && You.Current == null) AirSounds.Under("phone_ring", 0.6f); }
             if (!councilGone && firedAt > councilStart && Time.time - firedAt < 1) StartCoroutine(CouncilRuns(w));
         }
         float councilStart;
 
         /// Somebody fired a gun at the meeting. Robes up, everybody out, the way they planned it for forty years.
-        IEnumerator CouncilRuns(Workplace w)
+        IEnumerator CouncilRuns(Workplace w, bool keepChair = false)
         {
             councilGone = true; var goal = HouseGrid.ToCell(w.St["flood"].Stand); var go = new List<(Avatar who, List<Vector2Int> way, int at, float wait)>();
-            for (int i = 0; i < w.Members.Count; i++)
+            for (int i = keepChair ? 1 : 0; i < w.Members.Count; i++)
             {
                 var m = w.Members[i]; if (m == null || m.Limp) continue; var p = m.transform.position; p.y = 0; var cell = w.Grid.NearestWalkable(HouseGrid.ToCell(p - m.transform.forward * 1.2f), HouseGrid.ToCell(p)); m.transform.position = HouseGrid.ToWorld(cell); m.LookAt = null; Robe.On(m);
                 go.Add((m, w.Grid.FindPath(cell, goal), 0, i * 0.12f)); m.Play("run", false, true); if (i % 4 == 3) yield return null;
             }
-            NpcLine(go.Count > 0 ? go[0].who : null, "Meeting adjourned! Meeting adjourned!", 2.5f); float t = 0;
+            if (!keepChair) NpcLine(go.Count > 0 ? go[0].who : null, "Meeting adjourned! Meeting adjourned!", 2.5f); float t = 0;
             while (w != null && go.Count > 0 && t < 25)
             {
                 t += Time.deltaTime;
@@ -412,7 +412,7 @@ namespace PocketPet
         void GuardTick(Foe f, float dt)
         {
             var g = f.Guard; float now = Time.time; var p = f.Pos; var me = You.transform.position; float d = Flat(me - p).magnitude; var t = f.Body.transform; if (f.Held != null && f.Held.activeSelf) f.Held.SetActive(false);
-            bool cover = (InRobe || FreeBelow) && !gunOut && !SafePanel.IsOpen; float see = garageRide ? 0 : Notices(p, t.forward, me, 20);
+            bool cover = (InRobe && !NoMeeting || FreeBelow) && !(ScoreOn && jobAlarm) && !gunOut && !SafePanel.IsOpen; float see = garageRide ? 0 : Notices(p, t.forward, me, 20);
             if ((f.BodyClock -= dt) <= 0) { f.BodyClock = 0.5f; Corpse.Near(p, 13, bodiesSeen); foreach (var b in bodiesSeen) if (Clear(p, b + Flat(p - b).normalized * 0.5f)) { f.Place = b; f.Found = true; Rouse(f, 0.6f); break; } }
             if (cover && !g.Chasing && !g.Escorting) { g.Wary = Mathf.Max(0, g.Wary - dt); if (see > 0 && d < 3.2f && now > g.NodAt) { g.NodAt = now + 25; f.Body.LookAt = You.Head; GuardSays(f, Boss ? BossNods : Exposed ? TourNods : NodLines); } else if (d > 5) f.Body.LookAt = null; }
             else if (see > 0) { g.Wary += see * dt * (gunOut ? 2 : 1); g.Place = me; if (g.Chasing) g.SeenAt = now; }
@@ -470,8 +470,8 @@ namespace PocketPet
         /// A hand on the shoulder: they walk you to the elevator. Pull away on the way there and it's a chase again.
         void Caught(Foe f)
         {
-            foreach (var o in foes) if (o.Guard != null && o != f) { o.Guard.Chasing = o.Guard.Searching = false; o.Guard.Wary = 0; o.Guard.Path = null; }
-            var g = f.Guard; g.Chasing = false; g.Escorting = true; g.Since = Time.time; g.SayAt = 0; g.Path = null; Buzz(); AirSounds.Under("cloth", 0.8f); GuardSays(f, new[] { "Elevator. Now. You were never here.", "Up you go. And you didn't see any robes." }, 3.5f); You.WalkTo(under.LiftStand);
+            bool bag = VaultCaught(f); foreach (var o in foes) if (o.Guard != null && o != f) { o.Guard.Chasing = o.Guard.Searching = false; o.Guard.Wary = 0; o.Guard.Path = null; }
+            var g = f.Guard; g.Chasing = false; g.Escorting = true; g.Since = Time.time; g.SayAt = 0; g.Path = null; Buzz(); AirSounds.Under("cloth", 0.8f); if (!bag) GuardSays(f, new[] { "Elevator. Now. You were never here.", "Up you go. And you didn't see any robes." }, 3.5f); You.WalkTo(under.LiftStand);
         }
 
         RectTransform marks;

@@ -33,7 +33,8 @@ namespace PocketPet
         /// Height of the sand under the water on Main Beach (0 on dry land).
         public static float SeaFloor(float x, float z)
         {
-            if (!SwimArea.Contains(new Vector2(x, z)) || OnPier(x, z)) return 0;
+            if (!SwimArea.Contains(new Vector2(x, z)) || Afloat || OnPier(x, z)) return 0;
+            if (OnVesper(x, z)) return VesperFloor(x);
             float d = SandEdge - z;
             if (d <= -0.5f) return 0;
             if (d < 17) return Mathf.Lerp(0, OceanY - 0.6f, (d + 0.5f) / 17.5f);
@@ -269,7 +270,7 @@ namespace PocketPet
         {
             var p = transform.position;
             float floor = Town.SeaFloor(p.x, p.z);
-            bool on = floor < -0.001f && p.y < 0.05f && (Pet == null || !Pet.Riding) && (Who == null || (!Who.Sitting && !Who.Lying));
+            bool on = floor < -0.001f && p.y < 0.05f && (Pet == null || !Pet.Riding) && (Who == null || (!Who.Sitting && !Who.Lying)) && !(Rooftops.Aloft && Who != null);
             Depth = on ? Town.SwimDepth(p) : 0;
             Swimming = on && Depth > Town.SwimDeep && Pet == null;
             if (ring == null)

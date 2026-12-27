@@ -117,7 +117,7 @@ namespace PocketPet
             else { m.SetIndexBufferParams(small.Length, IndexFormat.UInt16); m.SetIndexBufferData(small, 0, 0, small.Length, Quiet); small.Dispose(); }
             m.subMeshCount = subs.Length;
             for (int i = 0; i < subs.Length; i++) m.SetSubMesh(i, subs[i], Quiet);
-            MeshThin.Put(m, lods);
+            m.bounds = box; MeshThin.Put(m, lods);     // its size first: the engine checks it when lighter versions go in
             m.bounds = box;
         }
 

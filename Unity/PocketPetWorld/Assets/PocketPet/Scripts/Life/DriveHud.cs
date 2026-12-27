@@ -24,7 +24,7 @@ namespace PocketPet
         public bool LightsOn;
         public float ShotGas = -1, ShotSteer;     // used by the screenshot tour
         public bool ShotBrake;     // the test driver's foot on the brake
-        public event Action Honk, GetOut, LightsToggled, MapPressed, MapHeld, HornHeld, PhoneTapped, PhoneHeld;
+        public event Action Honk, GetOut, LightsToggled, MapPressed, MapHeld, HornHeld, PhoneTapped, PhoneHeld, RadioTap, RadioHold;
         /// Buttons the steering thumb can reach: a touch on one never grabs the wheel.
         public readonly List<RectTransform> KeepOff = new List<RectTransform>();
         Image hornImg, phoneImg; public Image HornImage => hornImg; public Image PhoneImage => phoneImg; HudPress hornPress; public int HornFinger => hornPress.Finger;
@@ -112,7 +112,7 @@ namespace PocketPet
             if (tilt == null)
             {
                 if (!show) return;
-                tilt = Ui.Rect("Balance", root); Ui.Place(tilt, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 60), new Vector2(220, 170));
+                tilt = Ui.Rect("Balance", root); Ui.Place(tilt, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 126), new Vector2(220, 170));
                 var back = Ui.Panel("Back", tilt, Glass, false, 1.4f); Ui.Stretch(back.rectTransform); back.raycastTarget = false;
                 RectTransform Hand(string n, Color c, float from, float len, float wide)
                 {
@@ -132,6 +132,58 @@ namespace PocketPet
             if (!show) return;
             tiltMark.localEulerAngles = new Vector3(0, 0, -balance); tiltNeedle.localEulerAngles = new Vector3(0, 0, -up);
             int feet = Mathf.RoundToInt(meters * 3.28f / 5) * 5; string t = feet + " ft"; if (tiltText.text != t) tiltText.text = t;
+        }
+
+        // ---------- The radio ----------
+
+        RectTransform radioFace, ticker; Image radioBadge; Text radioFreq, radioWords; readonly RectTransform[] radioBars = new RectTransform[5]; readonly float[] radioWave = new float[64];
+        Station radioShown; bool radioLit; string radioSays; float radioRoll, radioBarAt;
+
+        void LayRadio()
+        {
+            var face = Hud.Card("Radio", root, Glass); radioFace = face.rectTransform; street.Add(face.gameObject);
+            Ui.Place(radioFace, new Vector2(0.5f, 0), new Vector2(0, 0), new Vector2(-40, 30), new Vector2(300, 86));
+            face.gameObject.AddComponent<Canvas>(); face.gameObject.AddComponent<GraphicRaycaster>();      // it moves all the time: redraw only this
+            face.raycastTarget = true;
+            var press = face.gameObject.AddComponent<TapOrHold>(); press.Tap = () => RadioTap?.Invoke(); press.Hold = () => RadioHold?.Invoke();
+            radioBadge = new GameObject("Badge", typeof(RectTransform)).AddComponent<Image>(); radioBadge.transform.SetParent(face.transform, false); radioBadge.raycastTarget = false;
+            Ui.Place(radioBadge.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(8, 0), new Vector2(70, 70));
+            radioFreq = Ui.Label("Freq", face.transform, "", 30, Color.white, true, TextAnchor.UpperLeft); radioFreq.raycastTarget = false;
+            Ui.Place(radioFreq.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(88, -8), new Vector2(120, 38));
+            for (int i = 0; i < radioBars.Length; i++)
+            {
+                var bar = Ui.Panel("Bar", face.transform, Color.white); bar.sprite = null; bar.raycastTarget = false; radioBars[i] = bar.rectTransform;
+                Ui.Place(radioBars[i], new Vector2(1, 1), new Vector2(0.5f, 0), new Vector2(-74 + i * 13, -42), new Vector2(8, 4));
+            }
+            var slot = Ui.Rect("Slot", face.transform); Ui.Place(slot, new Vector2(0, 0), new Vector2(0, 0), new Vector2(88, 8), new Vector2(198, 28)); slot.gameObject.AddComponent<RectMask2D>();
+            radioWords = Ui.Label("Words", slot, "", 19, Hud.Muted, true, TextAnchor.MiddleLeft); radioWords.raycastTarget = false; radioWords.horizontalOverflow = HorizontalWrapMode.Overflow;
+            ticker = radioWords.rectTransform; Ui.Place(ticker, new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero, new Vector2(198, 28));
+        }
+
+        /// The radio's own little display: the station, bars that move with the music, and the DJ's words running by.
+        public void Radio(Station s, bool show, AudioSource from, string says)
+        {
+            if (radioFace == null) return;
+            bool on = show && !Racing; if (radioFace.gameObject.activeSelf != on) radioFace.gameObject.SetActive(on);
+            if (!on) return;
+            if (s != radioShown || !radioLit)
+            {
+                radioShown = s; radioLit = true; radioSays = null; radioBadge.sprite = s != null ? s.Badge : Icons.Get("play1"); radioBadge.color = s != null ? Color.white : new Color(1, 1, 1, 0.25f);
+                radioFreq.text = s != null ? s.Freq : "OFF"; radioFreq.color = s != null ? s.Color : Hud.Muted;
+                foreach (var b in radioBars) { b.gameObject.SetActive(s != null); b.GetComponent<Image>().color = s != null ? s.Color : Color.clear; }
+            }
+            string words = s == null ? "Tap to turn on" : says ?? s.Name + "  ·  " + s.Titles[s.Song];
+            if (words != radioSays) { radioSays = words; radioWords.text = words; radioRoll = 0; }
+            float over = Mathf.Max(0, radioWords.preferredWidth - 190);
+            if (over > 0) { radioRoll += Time.unscaledDeltaTime * (says != null ? Mathf.Max(60, over / Mathf.Max(1, words.Length / 15f)) : 40); ticker.anchoredPosition = new Vector2(-Mathf.Clamp(radioRoll - 40, 0, over + (says != null ? 0 : 30)), 0); if (says == null && radioRoll > over + 140) radioRoll = 0; }
+            else ticker.anchoredPosition = Vector2.zero;
+            if (s == null || from == null || Time.unscaledTime < radioBarAt) return;
+            radioBarAt = Time.unscaledTime + 0.07f; if (from.isPlaying) from.GetOutputData(radioWave, 0); else Array.Clear(radioWave, 0, radioWave.Length);
+            for (int i = 0; i < radioBars.Length; i++)
+            {
+                float top = 0; for (int k = 0; k < 12; k++) top = Mathf.Max(top, Mathf.Abs(radioWave[i * 12 + k]));
+                radioBars[i].sizeDelta = new Vector2(8, Mathf.Lerp(radioBars[i].sizeDelta.y, 4 + Mathf.Clamp01(top * 2.2f) * 26, 0.6f));
+            }
         }
 
         public bool ShotNitro;
@@ -326,6 +378,7 @@ namespace PocketPet
             placeText = Ui.Label("Name", pill.transform, "Maple Lane", 26, Color.white, true);
             Ui.Stretch(placeText.rectTransform, 40, 18, 4, 4);
 
+            LayRadio(); KeepOff.Add(radioFace);
             foreach (var c in new Component[] { hornImg, phoneImg, doorImg, fuel, pill }) street.Add(c.gameObject);
 
             // A context action (fill up, call a tow...).

@@ -1,2 +1,4 @@
-viewsall
-prison
+whatcosts
+streetcost
+memory
+phone

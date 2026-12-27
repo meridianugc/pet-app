@@ -33,6 +33,9 @@ namespace PocketPet
             SunColor = Shader.PropertyToID("_SunColor"), Glow = Shader.PropertyToID("_Glow"), Lit = Shader.PropertyToID("_CloudLit"), Shade = Shader.PropertyToID("_CloudShade"),
             City = Shader.PropertyToID("_City"), Cover = Shader.PropertyToID("_Cover"), Night = Shader.PropertyToID("_Night"), SunDir = Shader.PropertyToID("_SunDir"),
             MoonDir = Shader.PropertyToID("_MoonDir"), Drift = Shader.PropertyToID("_Drift"), DipId = Shader.PropertyToID("_Dip");
+        /// The color of the air low down, and how light the day is (0 night, 1 day).
+        public static Color Haze { get; private set; }
+        public static float Day { get; private set; }
         /// Up in a plane: how far under the horizon the land disappears in the haze (0 on the ground).
         public static float Dip;
 
@@ -158,14 +161,15 @@ namespace PocketPet
         /// Sets the sun, sky, fog and fill light for this hour. inside softens what the sky does to a room.
         public static void Tick(float hour, int dayNumber, Light sun, bool inside)
         {
+            float clock = hour; hour = Season.Sun(hour);    // the sun goes by the time of year, the weather by the clock
             float day = Mathf.Clamp01(Mathf.InverseLerp(5.5f, 7.2f, hour)) * Mathf.Clamp01(Mathf.InverseLerp(20.4f, 18.8f, hour));
             float along = Mathf.Clamp01((hour - 6) / 14f);
-            float height = Mathf.Lerp(-5, 60, Mathf.Sin(along * Mathf.PI));
+            float height = Mathf.Lerp(-5, Season.Noon, Mathf.Sin(along * Mathf.PI));
             float golden = Mathf.Clamp01(1 - Mathf.InverseLerp(6, 30, height));
             var m = Mix(Dark, Mix(Noon, Gold, golden), day);
-            float cover = Mathf.Lerp(CloudsOn(dayNumber), CloudsOn(dayNumber + 1), hour / 24f);
+            float cover = Mathf.Lerp(CloudsOn(dayNumber), CloudsOn(dayNumber + 1), clock / 24f);
             // A shower brings its own low, dark clouds.
-            float front = Weather.Front(dayNumber, hour);
+            float front = Weather.Front(dayNumber, clock);
             cover = Mathf.Lerp(cover, 0.98f, Mathf.Clamp01(front * 2.5f));
             float grey = Mathf.Max(Mathf.InverseLerp(0.55f, 0.85f, cover), Mathf.Clamp01(front * 2.5f));
             float gloom = Mathf.Clamp01(front * 1.4f);
@@ -189,10 +193,13 @@ namespace PocketPet
             RenderSettings.ambientGroundColor = Lin(m.Down);
             m.CloudLit = Color.Lerp(m.CloudLit, m.CloudShade * 0.92f, gloom * 0.75f); m.CloudShade = Color.Lerp(m.CloudShade, m.CloudShade * 0.72f, gloom);
             var haze = Color.Lerp(m.Horizon, m.CloudShade, Mathf.Max(grey * 0.4f, gloom * 0.85f));
-            RenderSettings.fogColor = haze;
+            // Fog and thick snow are as bright as the day behind them, and take the whole sky with them.
+            float veil = Mathf.Max(Weather.Mist, Weather.Whiteout, Weather.Snow * 0.45f);
+            haze = Color.Lerp(haze, Color.Lerp(C("#20252F"), C("#C4CBD3"), day), veil * 0.85f);
+            RenderSettings.fogColor = haze; Haze = haze; Day = day;
             if (mat == null) return;
             drift += Time.deltaTime * 0.0016f;
-            mat.SetColor(Zenith, Color.Lerp(m.Zenith, m.CloudShade, Mathf.Max(grey * 0.45f, gloom * 0.9f)));
+            mat.SetColor(Zenith, Color.Lerp(Color.Lerp(m.Zenith, m.CloudShade, Mathf.Max(grey * 0.45f, gloom * 0.9f)), haze, veil * 0.9f));
             mat.SetColor(Horizon, haze);
             mat.SetColor(Ground, m.Ground);
             mat.SetColor(SunColor, m.Sun * (1 - grey * 0.5f));
@@ -200,7 +207,7 @@ namespace PocketPet
             mat.SetColor(Glow, glow);
             mat.SetColor(Lit, m.CloudLit); mat.SetColor(Shade, m.CloudShade);
             mat.SetColor(City, C("#8A5A34") * (0.55f * CityGlow * (1 - day)));
-            mat.SetFloat(Cover, cover);
+            mat.SetFloat(Cover, cover * (1 - veil * 0.7f));
             mat.SetFloat(Night, 1 - day); mat.SetFloat(DipId, Dip);
             mat.SetVector(SunDir, toSun); mat.SetVector(MoonDir, toMoon);
             mat.SetVector(Drift, new Vector4(drift + dayNumber * 0.37f, drift * 0.35f, 0, 0));

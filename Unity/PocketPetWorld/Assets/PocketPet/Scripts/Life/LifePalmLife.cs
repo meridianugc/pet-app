@@ -268,24 +268,26 @@ namespace PocketPet
         }
 
         /// A big firework shell: a wide sphere of bright sparks that fall and fade, visible from across the beach.
-        void Firework(Vector3 at, Color color)
+        void Firework(Vector3 at, Color color, float big = 1)
         {
             var go = new GameObject("Firework");
             go.transform.position = at;
             var ps = go.AddComponent<ParticleSystem>();
             ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var main = ps.main;
-            main.duration = 0.3f; main.loop = false; main.startLifetime = new ParticleSystem.MinMaxCurve(1.4f, 2.0f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(11f, 15f); main.startSize = new ParticleSystem.MinMaxCurve(0.7f, 1.1f);
-            main.startColor = color; main.gravityModifier = 0.35f; main.maxParticles = 200;
-            var em = ps.emission; em.rateOverTime = 0; em.SetBursts(new[] { new ParticleSystem.Burst(0, 110) });
+            main.duration = 0.3f; main.loop = false; main.startLifetime = new ParticleSystem.MinMaxCurve(1.4f * Mathf.Sqrt(big), 2.0f * Mathf.Sqrt(big)); if (Shooting) main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
+            main.startSpeed = new ParticleSystem.MinMaxCurve(11f * big, 15f * big); main.startSize = new ParticleSystem.MinMaxCurve(0.7f * Mathf.Sqrt(big), 1.1f * Mathf.Sqrt(big));
+            main.startColor = color; main.gravityModifier = 0.35f; main.maxParticles = 320;
+            var em = ps.emission; em.rateOverTime = 0; em.SetBursts(new[] { new ParticleSystem.Burst(0, (short)Mathf.Min(320, 130 * big)) });
             var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Sphere; shape.radius = 0.5f;
-            var drag = ps.limitVelocityOverLifetime; drag.enabled = true; drag.dampen = 0.12f; drag.limit = 3f;
+            var drag = ps.limitVelocityOverLifetime; drag.enabled = true; drag.dampen = 0.12f; drag.limit = 3f * big;
             var col = ps.colorOverLifetime; col.enabled = true;
             col.color = new ParticleSystem.MinMaxGradient(new Gradient { colorKeys = new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) }, alphaKeys = new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(1, 0.6f), new GradientAlphaKey(0, 1) } });
             var size = ps.sizeOverLifetime; size.enabled = true; size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, 1, 1, 0.3f));
             var r = go.GetComponent<ParticleSystemRenderer>();
             r.sharedMaterial = Resources.Load<Material>("PocketPet/Particle");
+            // Every third spark draws a tail behind it.
+            var tail = ps.trails; tail.enabled = true; tail.ratio = 0.34f; tail.lifetime = 0.22f; tail.minVertexDistance = 0.8f; tail.dieWithParticles = true; tail.inheritParticleColor = true; tail.widthOverTrail = new ParticleSystem.MinMaxCurve(0.45f, AnimationCurve.Linear(0, 1, 1, 0)); r.trailMaterial = r.sharedMaterial;
             ps.Play();
             // A quick flash of light on the water below.
             var light = new GameObject("Flash").AddComponent<Light>();

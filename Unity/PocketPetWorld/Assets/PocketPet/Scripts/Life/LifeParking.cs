@@ -34,7 +34,7 @@ namespace PocketPet
         }
 
         /// The car you're driving is one of your own (not the Phantom, a rental, a test drive or a boat).
-        bool OwnCar => MyCar != null && Save.carClaimed && !riding && !superOut && !boating && !renting && !testing;
+        bool OwnCar => MyCar != null && Save.carClaimed && !riding && !superOut && !boating && !renting && !testing && !crewRide;
 
         void ParkTick()
         {
