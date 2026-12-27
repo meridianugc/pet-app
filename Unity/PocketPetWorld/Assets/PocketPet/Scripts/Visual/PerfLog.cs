@@ -33,6 +33,7 @@ namespace PocketPet
         public bool Free;
 
         string file, alive;
+        PerfMail mail;
         float clock, slow, worst, since;
         int frames; float span;
         GUIStyle style;
@@ -118,10 +119,11 @@ namespace PocketPet
             try
             {
                 if (File.Exists(I.alive)) { I.LastCrash = File.ReadAllText(I.alive); File.Delete(I.alive); }
-                if (File.Exists(I.file) && new FileInfo(I.file).Length > 200000) File.Delete(I.file);
+                if (File.Exists(I.file) && new FileInfo(I.file).Length > 200000) { File.Delete(I.file); PerfMail.StartOver(); }
                 I.Write((I.LastCrash != null ? "closed by the phone last time: " + I.LastCrash + "\n" : "") + "--- " + DateTime.Now.ToString("MMM d HH:mm") + " " + SystemInfo.deviceModel + " " + SystemInfo.systemMemorySize + " MB, build " + PocketPetBuildNumber() + $", the phone allows {UsedGb + LeftGb:0.00} GB, {Screen.width}x{Screen.height} at up to {ScreenRate} a second");
             }
             catch (Exception) { }
+            if (Application.platform == RuntimePlatform.IPhonePlayer || Environment.GetEnvironmentVariable("POCKET_MAIL") == "1") I.mail = new PerfMail(I.file, PocketPetBuildNumber());
             Application.lowMemory += I.Low;
             FrameParts.Start();
             return I;
@@ -156,6 +158,7 @@ namespace PocketPet
         {
             float dt = Time.unscaledDeltaTime;
             since += dt;
+            mail?.Tick(dt);
             if (Measure()) return;
             frames++; span += dt;
             if (since > 8 && dt < 1) worst = Mathf.Max(worst, dt);

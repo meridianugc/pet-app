@@ -26,6 +26,10 @@ on:
         description: "Which kind of Mac compiles it (macos-15-intel, macos-15, macos-26)"
         required: false
         default: "macos-15"
+      plugins:
+        description: "With from_run: put this branch's phone plugins (Assets/Plugins/iOS) in that game before compiling it"
+        type: boolean
+        default: false
       sign_test:
         description: "Only sign a tiny stand-in app, to see whether Apple grants the higher memory limit"
         type: boolean
@@ -53,7 +57,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           filter: blob:none
-          sparse-checkout: Config
+          sparse-checkout: |
+            Config
+            Unity/PocketPetWorld/Assets/Plugins/iOS
+            Unity/PocketPetWorld/Tools/metal
 
       - name: Check secrets
         env:
@@ -102,6 +109,14 @@ jobs:
             echo "::error::Unity's 30 frames a second cap for hot phones is still in the game."
             exit 1
           fi
+
+      # A plugin that doesn't compile or misbehaves stops here, in a minute, instead of after the long compile.
+      - name: Check the phone plugins
+        run: |
+          if [ "${{ inputs.plugins }}" = true ]; then
+            for f in Unity/PocketPetWorld/Assets/Plugins/iOS/*.mm; do cp -v "$f" "$GAME/Libraries/Plugins/iOS/"; done
+          fi
+          bash Unity/PocketPetWorld/Tools/metal/check.sh
 
       - name: Write the API key
         env:
