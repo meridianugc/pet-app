@@ -1,23 +1,30 @@
-before: 2091 MB
-  trip 1 at 120: 2107 MB, 86 pieces up
-  trip 1 at -100: 2070 MB, 110 pieces up
-  trip 1 at -500: 1993 MB, 135 pieces up
-  trip 1 at -900: 1921 MB, 128 pieces up
-  trip 1 at -1300: 1880 MB, 98 pieces up
-  trip 1 at -1700: 1855 MB, 62 pieces up
-trip 1: home with 2167 MB, the West is put away
-trip 2: home with 2180 MB, the West is put away
-trip 3: home with 2159 MB, the West is put away
-trip 4: home with 2148 MB, the West is put away
-trip 5: home with 2134 MB, the West is put away
-trip 6: home with 2144 MB, the West is put away
-trip 7: home with 2134 MB, the West is put away
-  trip 8 at 120: 2155 MB, 86 pieces up
-  trip 8 at -100: 2142 MB, 110 pieces up
-  trip 8 at -500: 2093 MB, 135 pieces up
-  trip 8 at -900: 2065 MB, 128 pieces up
-  trip 8 at -1300: 2045 MB, 98 pieces up
-  trip 8 at -1700: 2037 MB, 62 pieces up
-trip 8: home with 2108 MB, the West is put away
-PASS  from trip 2 to 8 it grew -72 MB, most held 2184 MB
+before: 2109 MB
+  trip 1 at 120: 2080 MB, 86 pieces up
+  trip 1 at -100: 1923 MB, 110 pieces up
+  trip 1 at -500: 1899 MB, 135 pieces up
+  trip 1 at -900: 1885 MB, 128 pieces up
+  trip 1 at -1300: 1873 MB, 98 pieces up
+  trip 1 at -1700: 1870 MB, 62 pieces up
+trip 1: home with 2156 MB, the West is put away
+trip 2: home with 2159 MB, the West is put away
+  trip 3: FAIL  1026 of 5168 shapes missing City shop 807(Clone)/Inside/Room/Surf concrete; City shop 807(Clone)/Inside/Room/Surf plaster; City shop 807(Clone)/Inside/Room/Chart 0.38; City shop 807(Clone)/Inside/Room/Chart 0.66; City shop 807(Clone)/Inside/Room/Chart glow; City shop 807(Clone)/Inside/Room/Surf brushed
+trip 3: home with 2133 MB, the West is put away
+  trip 4: FAIL  1026 of 5168 shapes missing City shop 807(Clone)/Inside/Room/Surf concrete; City shop 807(Clone)/Inside/Room/Surf plaster; City shop 807(Clone)/Inside/Room/Chart 0.38; City shop 807(Clone)/Inside/Room/Chart 0.66; City shop 807(Clone)/Inside/Room/Chart glow; City shop 807(Clone)/Inside/Room/Surf brushed
+trip 4: home with 2154 MB, the West is put away
+  trip 5: FAIL  1026 of 5168 shapes missing City shop 807(Clone)/Inside/Room/Surf concrete; City shop 807(Clone)/Inside/Room/Surf plaster; City shop 807(Clone)/Inside/Room/Chart 0.38; City shop 807(Clone)/Inside/Room/Chart 0.66; City shop 807(Clone)/Inside/Room/Chart glow; City shop 807(Clone)/Inside/Room/Surf brushed
+trip 5: home with 2132 MB, the West is put away
+  trip 6: FAIL  1026 of 5168 shapes missing City shop 807(Clone)/Inside/Room/Surf concrete; City shop 807(Clone)/Inside/Room/Surf plaster; City shop 807(Clone)/Inside/Room/Chart 0.38; City shop 807(Clone)/Inside/Room/Chart 0.66; City shop 807(Clone)/Inside/Room/Chart glow; City shop 807(Clone)/Inside/Room/Surf brushed
+trip 6: home with 2126 MB, the West is put away
+  trip 7: FAIL  1026 of 5168 shapes missing City shop 807(Clone)/Inside/Room/Surf concrete; City shop 807(Clone)/Inside/Room/Surf plaster; City shop 807(Clone)/Inside/Room/Chart 0.38; City shop 807(Clone)/Inside/Room/Chart 0.66; City shop 807(Clone)/Inside/Room/Chart glow; City shop 807(Clone)/Inside/Room/Surf brushed
+trip 7: home with 2087 MB, the West is put away
+  trip 8 at 120: 2169 MB, 86 pieces up
+  trip 8: FAIL  1026 of 5168 shapes missing City shop 807(Clone)/Inside/Room/Surf concrete; City shop 807(Clone)/Inside/Room/Surf plaster; City shop 807(Clone)/Inside/Room/Chart 0.38; City shop 807(Clone)/Inside/Room/Chart 0.66; City shop 807(Clone)/Inside/Room/Chart glow; City shop 807(Clone)/Inside/Room/Surf brushed
+  trip 8 at -100: 2100 MB, 110 pieces up
+  trip 8 at -500: 2074 MB, 135 pieces up
+  trip 8 at -900: 2063 MB, 128 pieces up
+  trip 8 at -1300: 2060 MB, 98 pieces up
+  trip 8 at -1700: 2056 MB, 62 pieces up
+FAIL  1026 of 5168 shapes missing City shop 807(Clone)/Inside/Room/Surf concrete; City shop 807(Clone)/Inside/Room/Surf plaster; City shop 807(Clone)/Inside/Room/Chart 0.38; City shop 807(Clone)/Inside/Room/Chart 0.66; City shop 807(Clone)/Inside/Room/Chart glow; City shop 807(Clone)/Inside/Room/Surf brushed
+trip 8: home with 2130 MB, the West is put away
+PASS  from trip 2 to 8 it grew -29 MB, most held 2185 MB
 no errors
