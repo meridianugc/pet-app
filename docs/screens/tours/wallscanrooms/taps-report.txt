@@ -7,7 +7,7 @@ PASS  level 1: 2502 squares to walk on, 792 edges, 0 blocked with nothing there
 PASS  got to level 2
 PASS  level 2: 3734 squares to walk on, 898 edges, 0 blocked with nothing there
 PASS  got to level 3
-PASS  level 3: 2146 squares to walk on, 1006 edges, 0 blocked with nothing there
+PASS  level 3: 2146 squares to walk on, 988 edges, 0 blocked with nothing there
 PASS  got to level 5
 PASS  level 5: 1410 squares to walk on, 518 edges, 0 blocked with nothing there
 PASS  got to level 6
@@ -15,19 +15,16 @@ PASS  level 6: 640 squares to walk on, 184 edges, 0 blocked with nothing there
 PASS  got to level 7
 PASS  level 7: 4363 squares to walk on, 812 edges, 0 blocked with nothing there
 PASS  got to level 8
-FAIL  level 8: 2137 squares to walk on, 1018 edges, 5 blocked with nothing there (9648, 2746) (9648, 2744) (9677, 2754) (9674, 2746) (9677, 2743)
-    all of level 8: 9648,2746/0.0 9648,2744/0.0 9677,2754/0.0 9674,2746/0.0 9677,2743/0.0
+PASS  level 8: 2142 squares to walk on, 1018 edges, 0 blocked with nothing there
 PASS  job chef: 189 squares to walk on, 114 edges, 0 blocked with nothing there
 PASS  job mechanic: 173 squares to walk on, 118 edges, 0 blocked with nothing there
 PASS  job medical: 192 squares to walk on, 122 edges, 0 blocked with nothing there
 PASS  job police: 180 squares to walk on, 118 edges, 0 blocked with nothing there
 PASS  job pharmacy: 185 squares to walk on, 112 edges, 0 blocked with nothing there
-FAIL  job army: 1663 squares to walk on, 674 edges, 6 blocked with nothing there (4026, 2903) (4026, 2909) (4025, 2903) (4026, 2911) (4025, 2909) (4025, 2911)
-    all of job army: 4026,2903/0.1 4026,2909/0.1 4025,2903/0.0 4026,2911/0.1 4025,2909/0.0 4025,2911/0.0
+PASS  job army: 1665 squares to walk on, 672 edges, 0 blocked with nothing there
 PASS  gun shop: 138 squares to walk on, 104 edges, 0 blocked with nothing there
 PASS  club: 424 squares to walk on, 178 edges, 0 blocked with nothing there
-FAIL  bowling: 420 squares to walk on, 216 edges, 10 blocked with nothing there (861, 2746) (865, 2746) (867, 2749) (870, 2749) (868, 2749) (871, 2749) (874, 2749) (877, 2749) (875, 2749) (878, 2749)
-    all of bowling: 861,2746/0.0 865,2746/0.0 867,2749/0.0 870,2749/0.0 868,2749/0.0 871,2749/0.0 874,2749/0.0 877,2749/0.0 875,2749/0.0 878,2749/0.0
+PASS  bowling: 424 squares to walk on, 224 edges, 0 blocked with nothing there
 PASS  lounge: 273 squares to walk on, 176 edges, 0 blocked with nothing there
 PASS  cottage: 166 squares to walk on, 130 edges, 0 blocked with nothing there
 PASS  vault: 194 squares to walk on, 82 edges, 0 blocked with nothing there
@@ -140,4 +137,4 @@ PASS  tower 2 floor 14: 384 squares to walk on, 320 edges, 0 blocked with nothin
 PASS  tower 2 floor 20: 356 squares to walk on, 362 edges, 0 blocked with nothing there
 PASS  tower 2 floor 25: 430 squares to walk on, 184 edges, 0 blocked with nothing there
 130 rooms
-21 FAILED
+ALL PASS
