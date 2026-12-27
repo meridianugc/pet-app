@@ -1,13 +1,13 @@
-920-cafe-front: 1 fps, 2.28 GB
-921-grocery-front: 0 fps, 2.28 GB
-922-south-side: 0 fps, 2.31 GB
-923-cafe-inside: 1 fps, 2.35 GB
-924-cafe-tables: 0 fps, 2.36 GB
-925-grocery-inside: 1 fps, 2.36 GB
-926-alley: 1 fps, 2.35 GB
-927-walk-up: 0 fps, 2.39 GB
-928-walk-in-cafe: 1 fps, 2.40 GB
-929-walk-in-grocery: 1 fps, 2.40 GB
+920-cafe-front: 1 fps, 2.11 GB
+921-grocery-front: 1 fps, 2.17 GB
+922-south-side: 1 fps, 2.17 GB
+923-cafe-inside: 1 fps, 2.18 GB
+924-cafe-tables: 1 fps, 2.20 GB
+925-grocery-inside: 1 fps, 2.12 GB
+926-alley: 1 fps, 2.12 GB
+927-walk-up: 1 fps, 2.11 GB
+928-walk-in-cafe: 1 fps, 2.12 GB
+929-walk-in-grocery: 1 fps, 2.12 GB
 Walk test, sidewalk to cafe counter: clear, to grocery fridges: clear
-930-main-lights: 0 fps, 2.38 GB
-931-cafe-night: 0 fps, 2.38 GB
+930-main-lights: 1 fps, 2.06 GB
+931-cafe-night: 1 fps, 2.11 GB

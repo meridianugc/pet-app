@@ -4,7 +4,10 @@
 // processor drew for this game and how busy the graphics chip was with it: that's what makes a phone hot.
 #import <Foundation/Foundation.h>
 #import <MetricKit/MetricKit.h>
+#import <Metal/Metal.h>
+#import <objc/runtime.h>
 #include <dlfcn.h>
+#include <os/lock.h>
 #include <mach/mach.h>
 #include <time.h>
 #include <fcntl.h>
@@ -63,20 +66,60 @@ static NSString *Places(NSData *json, NSUInteger most)
 
 static PocketPetReports *reports;
 
+// ---------- How long the graphics chip really worked ----------
+
+// iOS doesn't tell a game that (its own counter stays at 0), and the time from a frame's first piece of work to its last
+// holds all the waiting in between. So every piece of work handed to the chip says when it started and ended, and the
+// stretches are added up without counting overlaps twice.
+static os_unfair_lock busyLock = OS_UNFAIR_LOCK_INIT;
+static double busyFor, busyUntil;
+static void (*commitWas)(id, SEL);
+
+static void Commit(id<MTLCommandBuffer> work, SEL name)
+{
+    [work addCompletedHandler:^(id<MTLCommandBuffer> done) {
+        double from = done.GPUStartTime, to = done.GPUEndTime;
+        if (!(to > from)) return;
+        os_unfair_lock_lock(&busyLock);
+        if (to > busyUntil) { busyFor += to - (from > busyUntil ? from : busyUntil); busyUntil = to; }
+        os_unfair_lock_unlock(&busyLock);
+    }];
+    commitWas(work, name);
+}
+
+static void WatchChip(void)
+{
+    @autoreleasepool
+    {
+        id<MTLCommandBuffer> one = [[MTLCreateSystemDefaultDevice() newCommandQueue] commandBuffer];
+        Method m = one ? class_getInstanceMethod(object_getClass(one), @selector(commit)) : NULL;
+        if (!m) return;
+        commitWas = (void (*)(id, SEL))method_getImplementation(m);
+        method_setImplementation(m, (IMP)Commit);
+    }
+}
+
+/// Seconds the graphics chip has worked for this game so far.
+extern "C" double PocketPetChipWorked(void)
+{
+    os_unfair_lock_lock(&busyLock); double s = busyFor; os_unfair_lock_unlock(&busyLock);
+    return s;
+}
+
 static dispatch_source_t meter;
 
 static void ReadPower(void)
 {
-    static uint64_t energy, chip, at, wakes;
+    static uint64_t energy, at, wakes; static double chip;
     task_power_info_v2_data_t p; mach_msg_type_number_t n = TASK_POWER_INFO_V2_COUNT;
     if (task_info(mach_task_self(), TASK_POWER_INFO_V2, (task_info_t)&p, &n) != KERN_SUCCESS) return;
-    uint64_t now = clock_gettime_nsec_np(CLOCK_UPTIME_RAW), e = p.task_energy, g = p.gpu_energy.task_gpu_utilisation, w = p.cpu_energy.task_interrupt_wakeups;
-    double s = (now - at) / 1e9;
+    uint64_t now = clock_gettime_nsec_np(CLOCK_UPTIME_RAW), e = p.task_energy, w = p.cpu_energy.task_interrupt_wakeups;
+    double s = (now - at) / 1e9, g = PocketPetChipWorked();
     // Not the first time, nor after a stay in the background.
     if (at && s < 25)
     {
         NSDateFormatter *f = [NSDateFormatter new]; f.dateFormat = @"HH:mm:ss";
-        WriteLine([NSString stringWithFormat:@"%@ POWER processor %.2f W, graphics chip busy %.0f%%, %.0f wakes a second", [f stringFromDate:NSDate.date], (e - energy) / 1e9 / s, (g - chip) / 1e7 / s, (w - wakes) / s]);
+        WriteLine([NSString stringWithFormat:@"%@ POWER processor %.2f W, graphics chip busy %.0f%%, %.0f wakes a second", [f stringFromDate:NSDate.date], (e - energy) / 1e9 / s, (g - chip) * 100 / s, (w - wakes) / s]);
     }
     energy = e; chip = g; at = now; wakes = w;
 }
@@ -84,6 +127,7 @@ static void ReadPower(void)
 // Opened by name, so the Xcode project needs no extra framework.
 __attribute__((constructor)) static void StartReports(void)
 {
+    WatchChip();
     meter = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, dispatch_get_global_queue(QOS_CLASS_UTILITY, 0));
     dispatch_source_set_timer(meter, dispatch_time(DISPATCH_TIME_NOW, 15 * NSEC_PER_SEC), 15 * NSEC_PER_SEC, NSEC_PER_SEC);
     dispatch_source_set_event_handler(meter, ^{ ReadPower(); });

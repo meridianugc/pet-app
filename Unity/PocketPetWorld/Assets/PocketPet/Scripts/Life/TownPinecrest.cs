@@ -177,8 +177,8 @@ namespace PocketPet
             Launch.Did("mountain roads");
             Launch.Run(SnowShed, Lookouts, PassSigns, CrystalLake, PineTown, PinecrestMountain, PinecrestBiz, Forest);
             // The map: snow country, the valley and the lake.
-            Map.Add((Rect.MinMaxRect(World.xMin, Mtn.South, Mtn.East, World.yMax), Shapes.Hex("#DCE3EA"), 1));
-            Map.Add((Rect.MinMaxRect(Mtn.Valley.xMin + 10, Mtn.Valley.yMin + 10, Mtn.Valley.xMax, Mtn.Valley.yMax - 10), Shapes.Hex("#EEF2F5"), 1));
+            Map.Add((Rect.MinMaxRect(World.xMin, Mtn.South, Mtn.East, World.yMax), Shapes.Hex("#A9BACA"), 1));
+            Map.Add((Rect.MinMaxRect(Mtn.Valley.xMin + 10, Mtn.Valley.yMin + 10, Mtn.Valley.xMax, Mtn.Valley.yMax - 10), Shapes.Hex("#BCCAD8"), 1));
             Map.Add((Rect.MinMaxRect(Mtn.LakeC.x - Mtn.LakeR.x * 0.85f, Mtn.LakeC.y - Mtn.LakeR.y * 0.85f, Mtn.LakeC.x + Mtn.LakeR.x * 0.85f, Mtn.LakeC.y + Mtn.LakeR.y * 0.85f), MapWater, 4));
             Pins.Add((new Vector2(-1270, PineMainZ), Shapes.Hex("#3E7A5A"), "Pinecrest"));
             Pins.Add((new Vector2(-850, 430), Shapes.Hex("#6B7B8C"), "Pinecrest Pass summit"));
