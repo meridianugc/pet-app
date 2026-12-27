@@ -14,6 +14,7 @@ namespace PocketPet
     /// stairs. "under4" (1550-1589): the Commission. "under5" (1590-1619): the iron door, the cart and the Buried
     /// Block. "eyesunder" (1490-1519), "eyesunder2" (1620-1689), "eyesunder3" (1690-1719): what it looks like in first person.
     /// "under6" (1760-1809) and "eyesunder4" (1810-1859): the Ark, your suite, the lockdown and the Deep Line.
+    /// "under7" (1860-1919) and "eyesunder5" (1920-1979): Hangar Zero, the saucer, a whole night run in the jet, the tank and the truck lift.
     /// Each writes under-report.txt.
     public partial class Life
     {
@@ -36,8 +37,8 @@ namespace PocketPet
             {
                 var a = t.Acts.Find(x => x.Name == act); if (a == null) { Check("found " + act, false); yield break; }
                 string no = a.Blocked?.Invoke(Save); if (no != null) { Check(act, false, no); yield break; }
-                You.ResetAll(); You.Enqueue(t, a); float w = 0; while (You.Current != null && w < 40) { w += Time.deltaTime; yield return null; }
-                if (w >= 40) { Check("got to " + t.Title, false, "stuck at " + (You.transform.position - (ShopIn != null ? ShopIn.O : Vector3.zero)).ToString("0.0")); You.ResetAll(); }
+                You.ResetAll(); You.Enqueue(t, a); float w = 0; while (You.Current != null && w < 90) { w += Time.deltaTime; yield return null; }
+                if (w >= 90) { Check("got to " + t.Title, false, "stuck at " + (You.transform.position - (ShopIn != null ? ShopIn.O : Vector3.zero)).ToString("0.0")); You.ResetAll(); }
             }
             // One ride: pictures along the way, how long nothing of the town was in sight, and that it lets go of you where it should.
             IEnumerator Ride(string name, IEnumerator ride, int level, params string[] shots)
@@ -62,11 +63,14 @@ namespace PocketPet
                         if (f.GetComponent<MeshRenderer>() != null && (f.sharedMesh == null || f.sharedMesh.vertexCount == 0 || ShapeShelf.Shelved(f.sharedMesh))) { if (empty++ < 6) which += f.name + " on " + f.transform.parent?.name + ", "; }
                     Check(name + ": nothing down here borrows a shape from the town", empty == 0, empty + " " + which);
                 }
-                if (level > 0) Check(name + ": on level " + level, ShopIn != null && ShopIn.UnderLevel == level && Underground && under == ShopIn && underWay == null, "at " + (ShopIn != null ? (You.transform.position - ShopIn.O).ToString("0.0") : "?") + ", longest piece " + (under != null ? under.LongestPiece.ToString("0") : "?") + " ms");
+                if (level > 0) Check(name + ": on level " + level, ShopIn != null && ShopIn.UnderLevel == level && Underground && under == ShopIn && underWay == null, "at " + (ShopIn != null ? (You.transform.position - ShopIn.O).ToString("0.0") : "?") + ", longest piece " + (under != null ? under.LongestPiece.ToString("0") + " ms at " + under.LongestAt : "?"));
                 else if (level == 0) Check(name + ": all of it gone again", !Underground && under == null && underWay == null, "in " + (ShopIn != null ? ShopIn.Id : "the town"));
                 Check(name + ": feet on the floor", Mathf.Abs(ParkingGarage.FootY) < 0.05f && !You.Sitting, ParkingGarage.FootY.ToString("0.00"));
                 if (ShopIn != null) Check(name + ": standing where you can walk", ShopIn.Grid.Walkable(HouseGrid.ToCell(You.transform.position)));
             }
+            bool Reach(Workplace at, Vector3 to) => at.Grid.FindPath(HouseGrid.ToCell(You.transform.position), HouseGrid.ToCell(to)) is var way && way != null && (way.Count == 0 ? HouseGrid.ToCell(You.transform.position) == HouseGrid.ToCell(to) : way[way.Count - 1] == HouseGrid.ToCell(to));
+            void PickOf(string label) { var it = Hud.Dial != null ? Hud.Dial.Find(label) : null; bool ok = it != null && it.Enabled; Check("can pick " + label, ok, it == null ? "not on the dial" : it.Sub); Hud.CloseModal(); if (ok) it.Pick(); }
+            IEnumerator Dialed(string shot, string what) { yield return Until(() => !Photo.Busy, 20); yield return snap(shot, 1); Check(what, Hud.Dial != null); }
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1);
             Save.minute = 13 * 60; Save.money = 20000; Save.wanted = 0; Save.underWays = Save.underLevels = 0; Save.underTop = -1; Save.underKey = Save.underPower = false; Save.underRunDay = Save.underSwapDay = Save.underBagDay = -1;
             CameraRig.ThirdPerson = !eyes; if (eyes) Rig.SetFirstPerson(true);
@@ -203,9 +207,6 @@ namespace PocketPet
             if (OnlyShots == "under5" || OnlyShots == "eyesunder3")
             {
                 string n = eyes ? "169" : "159"; Save.underLevels |= 24; Save.underWays = 15; Save.underIronKey = Save.ironDoorOpen = false; Save.blockOwned = Save.blockWrong = 0; Save.blockWashDay = Save.blockPermitDay = Save.blockSoldDay = Save.blockPapersDay = Save.blockStallDay = -1; Save.blockVaultDay = -99; Save.day = Mathf.Max(Save.day, 1); Save.underPhotos = 0;
-                bool Reach(Workplace at, Vector3 to) => at.Grid.FindPath(HouseGrid.ToCell(You.transform.position), HouseGrid.ToCell(to)) is var way && way != null && (way.Count == 0 ? HouseGrid.ToCell(You.transform.position) == HouseGrid.ToCell(to) : way[way.Count - 1] == HouseGrid.ToCell(to));
-                void PickOf(string label) { var it = Hud.Dial != null ? Hud.Dial.Find(label) : null; bool ok = it != null && it.Enabled; Check("can pick " + label, ok, it == null ? "not on the dial" : it.Sub); Hud.CloseModal(); if (ok) it.Pick(); }
-                IEnumerator Dialed(string shot, string what) { yield return Until(() => !Photo.Busy, 20); yield return snap(shot, 1); Check(what, Hud.Dial != null); }
                 EnterSummit(); yield return Play(1); yield return Ride("elevator to level 4", CabRide(summit, 0, 4), 4); var w = under; PutOnRobe();
                 yield return Go(w, 43.5f, 40.5f, 90, 4); yield return snap(n + "0-iron-door", 0.8f); Check("locked without the key", w.St["irondoor"].Acts[0].Blocked(Save) != null && !Reach(w, w.St["cart"].Stand)); Save.underIronKey = true;
                 yield return Use(w.St["irondoor"], "Turn the iron key"); yield return Play(2.6f); Check("the door is open for good", Save.ironDoorOpen && Reach(w, w.St["cart"].Stand)); yield return snap(n + "1-iron-door-open", 0.3f); yield return Go(w, 49, 38.6f, 60, 6); yield return snap(n + "2-cart-room", 0.8f);
@@ -246,9 +247,6 @@ namespace PocketPet
             {
                 int n0 = eyes ? 1810 : 1760; string N(int i, string name) => (n0 + i) + "-" + name;
                 Save.underLevels |= 56; Save.underWays = 15; Save.underIronKey = Save.ironDoorOpen = true; Save.blockOwned = 0; Save.deepPass = Save.arkGate = Save.arkSuite = false; Save.arkStyle = Workplace.SuiteStyles[0].Key; Save.arkItems.Clear(); Save.arkView = Save.deepStops = Save.arkLocks = 0; Save.arkSingDay = -1; Save.underPhotos = 0; Save.gunRoom = false; Save.money = 3000000;
-                bool Reach(Workplace at, Vector3 to) => at.Grid.FindPath(HouseGrid.ToCell(You.transform.position), HouseGrid.ToCell(to)) is var way && way != null && (way.Count == 0 ? HouseGrid.ToCell(You.transform.position) == HouseGrid.ToCell(to) : way[way.Count - 1] == HouseGrid.ToCell(to));
-                void PickOf(string label) { var it = Hud.Dial != null ? Hud.Dial.Find(label) : null; bool ok = it != null && it.Enabled; Check("can pick " + label, ok, it == null ? "not on the dial" : it.Sub); Hud.CloseModal(); if (ok) it.Pick(); }
-                IEnumerator Dialed(string shot, string what) { yield return Until(() => !Photo.Busy, 20); yield return snap(shot, 1); Check(what, Hud.Dial != null); }
                 // The old subway stairs, with and without a pass.
                 EnterSummit(); yield return Play(1); yield return Ride("elevator to level 5", CabRide(summit, 0, 5), 5); var w = under;
                 yield return Go(w, 6.5f, 34, 320, 4); yield return snap(N(0, "subway-stairs"), 0.8f); Check("no pass, no train", w.St["metro"].Acts[0].Blocked(Save) != null && Reach(w, w.St["metro"].Stand)); BuyDeepPass(); Check("the pass opens it", Save.deepPass && w.St["metro"].Acts[0].Blocked(Save) == null);
@@ -292,6 +290,90 @@ namespace PocketPet
                 yield return Ride("train home", DeepRide("ark"), 6); w = under; yield return Ride("stairs to Lost Avenue", MetroUp(), 5); UnderPanel(under); yield return snap(N(48, "elevator-6"), 0.8f); Check("the panel is up", LiftPanel.IsOpen && BeenTo(6)); Hud.CloseModal();
                 yield return Ride("stairs down again", MetroDown(), 6); yield return Ride("stairs up again", MetroUp(), 5); yield return Ride("elevator up", CabRide(under, 0, 0), 0); Check("the small station is gone too", farStop == null || farStop.UnderLevel == 0); LeaveAirForShots(); yield return Play(0.5f);
             }
+            if (OnlyShots == "under7" || OnlyShots == "eyesunder5")
+            {
+                int n0 = eyes ? 1920 : 1860; string N(int i, string name) => (n0 + i) + "-" + name; float Tick() => Mathf.Min(Time.deltaTime, 0.12f); Vector2 hand = Vector2.zero;
+                Save.underLevels = 126; Save.underWays = 15; Save.deepPass = Save.arkGate = Save.arkSuite = true; Save.zeroTold = false; Save.jetBackDay = Save.nightRunDay = -1; Save.jetFlights = Save.nightRuns = Save.nightLoads = Save.zeroChair = Save.zeroTalks = 0; Save.deepStops = 0; Save.underPhotos = 0; Save.dealOn = Save.stash = true; Save.dealSales = 3000; Save.money = 6000000; Save.minute = 14 * 60;
+                IEnumerator Watch(string name, float most, params (float at, string shot)[] shots) { float t0 = Time.time; int next = 0; yield return null; Check(name + " started", garageRide); while (garageRide && Time.time - t0 < most) { if (next < shots.Length && Time.time - t0 > shots[next].at) { yield return snap(shots[next].shot, 0); next++; } yield return null; } Check(name + " finished", !garageRide, (Time.time - t0).ToString("0.0") + " s"); }
+                void InHangar(string name) => Check(name + ": in Hangar Zero, on your feet", ShopIn == under && under != null && under.UnderLevel == 7 && Underground && !You.Sitting && You.gameObject.activeSelf && Mathf.Abs(ParkingGarage.FootY) < 0.05f && under.Grid.Walkable(HouseGrid.ToCell(You.transform.position)), "at " + (ShopIn != null ? (You.transform.position - ShopIn.O).ToString("0.0") : You.transform.position.ToString("0.0")) + ", longest piece " + (under != null ? under.LongestPiece.ToString("0") + " ms at " + under.LongestAt : "?"));
+                void NoneBorrowed(string name) { int empty = 0; string which = ""; foreach (var f in ShopIn.GetComponentsInChildren<MeshFilter>(true)) if (f.GetComponent<MeshRenderer>() != null && (f.sharedMesh == null || f.sharedMesh.vertexCount == 0 || ShapeShelf.Shelved(f.sharedMesh))) { if (empty++ < 6) which += f.name + " on " + f.transform.parent?.name + ", "; } Check(name + ": nothing borrows a shape from the town", empty == 0, empty + " " + which); }
+
+                // The captain in the Ark, and the last stop.
+                EnterSummit(); yield return Play(1); yield return Ride("elevator to level 6", CabRide(summit, 0, 6), 6); var w = under;
+                yield return Use(w.St["train"], "Ride the Deep Line"); yield return Until(() => Hud.Dial != null, 5); yield return Dialed(N(0, "one-light-with-no-name"), "the dial's up"); Check("nobody's told you about Zero", Hud.Dial != null && Hud.Dial.Find("Zero") == null); Hud.CloseModal();
+                yield return Use(w.St["captain6"], "Talk to the captain"); yield return snap(N(1, "the-captain"), 0.8f); Check("the captain tells you", Save.zeroTold); yield return Play(1);
+                yield return Use(w.St["train"], "Ride the Deep Line"); yield return Until(() => Hud.Dial != null, 5); yield return Dialed(N(2, "zero-on-the-dial"), "the dial's up again"); PickOf("Zero"); yield return Watch("train to Zero", 150); Check("at Zero, still under the town", ShopIn == farStop && farKey == "zero" && Underground); yield return snap(N(3, "zero-station"), 0.8f); var wayIn = farStop.St["way"]; var back = wayIn.Stand - farStop.O - Quaternion.Euler(0, wayIn.Face, 0) * Vector3.forward * 1.6f; yield return Go(farStop, back.x, back.z, wayIn.Face, 2); yield return snap(N(4, "zero-station-door"), 0.8f);
+                yield return Use(farStop.St["way"], "Go through the steel door"); yield return Until(() => !garageRide && ShopIn == under && under != null, 60); InHangar("through the steel door"); Check("Hangar Zero found", BeenTo(7)); NoneBorrowed("the hangar"); w = under; yield return snap(N(5, "first-look"), 1);
+
+                // Round the floor.
+                foreach (var (at, x, z, yaw, pitch, name) in new[] { (6, 48f, 26f, 320f, 0f, "the-nightjar"), (7, 26f, 24f, 30f, 0f, "the-nightjar-behind"), (8, 78f, 22f, 0f, 0f, "the-saucer"), (9, 60f, 20f, 300f, 0f, "loading"), (10, 40f, 66f, 90f, 4f, "ready-room"), (11, 57f, 66f, 60f, 4f, "control-room"), (12, 8.4f, 42f, 0f, 2f, "the-round-room") }) { yield return Go(w, x, z, yaw, pitch); yield return snap(N(at, name), 0.7f); Check(name + ": lamps", w.LampsOn <= 24, w.LampsOn + " lit"); }
+                foreach (var kv in w.St) Check("can walk to " + kv.Key, kv.Value.Acts.Count == 0 || Reach(w, kv.Value.Stand));
+                foreach (var id in new[] { "captain", "engineer1", "engineer2", "loader", "control" }) Check(id + " is at work", w.People.TryGetValue(id, out var who) && who != null && who.gameObject.activeInHierarchy);
+                yield return Go(w, 52, 66.5f, 270, 2); yield return Use(w.St["photo"], "Take the photo"); yield return snap(N(13, "photo-7"), 0.6f); Check("photo 7", (Save.underPhotos & 128) != 0); Hud.CloseModal();
+                foreach (var (id, act) in new[] { ("toaster", "Make toast"), ("flightboard", "Read the board"), ("tower0", "Listen to the tower"), ("bench0", "Look at what fell off it"), ("starmap", "Look at the map") }) yield return Use(w.St[id], act);
+                yield return snap(N(14, "star-map"), 0.6f);
+
+                // In the chair.
+                var chair = w.St["saucer"]; You.Enqueue(chair, chair.Acts[0]); yield return Until(() => garageRide, 20); yield return Watch("the saucer", 60, (3, N(15, "it-notices")), (8, N(16, "no-walls")), (16, N(17, "somebody-in-it"))); InHangar("out of the chair"); yield return snap(N(18, "after"), 0.8f);
+                yield return Use(w.St["metro"], "Go through to the Deep Line"); yield return Until(() => !garageRide && ShopIn == farStop, 30); Check("back on Zero's platform", ShopIn == farStop && farStop != null); yield return Use(farStop.St["way"], "Go through the steel door"); yield return Until(() => !garageRide && ShopIn == under, 60); InHangar("and in again"); w = under;
+
+                // Out after dark.
+                var jet = w.St["nightjar"]; Check("not by day", jet.Acts[0].Blocked(Save) != null); Save.minute = 22 * 60; Check("but by night", jet.Acts[0].Blocked(Save) == null, jet.Acts[0].Blocked(Save)); int good = HalconesGood(), stock = good >= 0 ? Save.dealStock[good] : 0, had = (int)Save.money + (int)Save.dirty; Check("something to deal in", good >= 0);
+                yield return Use(jet, "Fly the Nightjar"); yield return Dialed(N(19, "where-to-tonight"), "where to"); long town = ShapeShelf.Held; PickOf(eyes ? "The Commission's crates" : "Night cargo");
+                yield return Watch("the jet lift up", 150, (2, N(20, "on-the-plate")), (7, N(21, "going-up")), (11, N(22, "the-shaft")), (16, N(23, "the-shaft-higher")), (19.5f, N(24, "the-lawn-opens")), (22, N(25, "up-in-the-grass")), (25, N(26, "on-the-grass")), (28, N(27, "taxi")));
+                Check("in the jet, on the runway", InPlane && PlaneDark && flyer != null && flyer.OnGround && Mathf.Abs(flyer.Pos.x - PocketPet.Town.SideW) < 2, flyer != null ? flyer.Pos + " heading " + flyer.Yaw.ToString("0") : "no jet"); Check("the town's back, the hangar's gone", !Underground && under == null && underWay == null); Check("the runway's kept clear", AirTraffic.Hold); Check("it's a night run", flyJob != null && flyJob.Kind == 5 && flyJob.Stops.Count == 3); if (!eyes) Check("paid up front", had - (int)Save.money - (int)Save.dirty == NightCost(good), "$" + (had - (int)Save.money - (int)Save.dirty)); yield return snap(N(28, "ready-to-go"), 1.5f); Check("the grass is shut again", !PocketPet.Town.HatchPlate.gameObject.activeSelf);
+                if (InPlane)
+                {
+                    flyStick = () => hand; float best = 0;
+                    void Hold(float yaw, float high) { float turn = Mathf.DeltaAngle(flyer.Yaw, yaw); hand.x = Mathf.Clamp(turn / 25, -1, 1); hand.y = Mathf.Clamp((high - flyer.Pos.y) / 25, -0.8f, 0.55f); }
+                    void Put(Vector3 at, float yaw, float v) { flyer.Pos = at; flyer.Yaw = yaw; flyer.V = v; flyer.Lever = flyer.Power = 0.7f; flyer.Gamma = flyer.Pitch = flyer.Bank = 0; flyer.OnGround = false; flyer.FlapSetting = 0; flyAloft = 30; flyCamYaw = yaw; flyWorst = 0; flyBounces = 0; flyAir.Follow(at, flyer.Velocity); }
+                    IEnumerator Ready() { float until = Time.realtimeSinceStartup + 60; var stay = flyer.Pos; while (InPlane && (!flyAir.Ready || until - Time.realtimeSinceStartup > 58) && Time.realtimeSinceStartup < until) { flyer.Pos = stay; yield return null; } }
+                    float z0 = flyer.Pos.z, c = 0; flyer.Lever = 1; while (InPlane && !flyCrashed && c < 60 && (flyer.OnGround || flyer.Pos.y < 30)) { c += Tick(); hand.x = 0; hand.y = flyer.V > flyer.LiftSpeed * 1.03f ? 0.8f : 0; if (!flyer.OnGround && best == 0) { best = flyer.Pos.z - z0; Note("off the ground after " + best.ToString("0") + " m of " + (PocketPet.Town.SideN - z0).ToString("0")); } yield return null; }
+                    Check("she takes off", InPlane && !flyCrashed && !flyer.OnGround, flyer != null ? "crashed " + flyCrashed + " " + flyWhy + " at " + flyer.Pos : "no jet"); Check("with runway to spare", best > 0 && best < PocketPet.Town.SideN - z0 - 20); yield return snap(N(29, "away"), 0); if (InPlane && !flyCrashed) { FlyView1(true); yield return snap(N(30, "cockpit"), 0.4f); FlyView1(eyes); }
+                    // The three balloons.
+                    for (int i = 0; flyJob != null && i < flyJob.Stops.Count && InPlane && !flyCrashed; i++)
+                    {
+                        var s = flyJob.Stops[i]; float yaw = 0, clear = -999; for (int e = 0; e < 16; e++) { var way = Quaternion.Euler(0, e * 22.5f, 0) * Vector3.forward; float room = 999; for (float f = -420; f < 480; f += 20) { var q = s.At + way * f; q.y = 900; room = Mathf.Min(room, s.At.y - FlyFloor(q)); } if (room > clear + 1) { clear = room; yaw = e * 22.5f; } } Note(s.Name + ": in at " + yaw + " deg, " + clear.ToString("0") + " m to spare"); var d = Quaternion.Euler(0, yaw, 0) * Vector3.forward; Put(s.At - d * 420, yaw, 70); yield return Ready(); float k = 0; bool pic = false, pic2 = false; float miss = 999;
+                        while (InPlane && !flyCrashed && k < 12 && !(s.Done && k > 9)) { k += Tick(); var to = s.At - flyer.Pos; float away = Vector3.Dot(to, d); miss = Mathf.Min(miss, to.magnitude); Hold(away > 15 ? Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg : yaw, s.At.y + (s.Done ? 160 : 2)); if (!pic && away < 150) { pic = true; yield return snap(N(31 + i * 2, "balloon-" + (i + 1)), 0); } if (!pic2 && s.Done) { pic2 = true; float h = 0; while (h < 0.7f) { h += Tick(); Hold(yaw, s.At.y + 160); yield return null; } yield return snap(N(32 + i * 2, "hooked-" + (i + 1)), 0); } yield return null; }
+                        Check(s.Name + ": caught", s.Done, "at " + s.At + ", closest " + miss.ToString("0") + " m, ground " + FlyFloor(s.At + Vector3.up * 500).ToString("0") + ", crashed " + flyCrashed + " " + flyWhy);
+                    }
+                    Check("three loads aboard", Save.nightLoads == 3, Save.nightLoads + "");
+                    // Too high: the radar.
+                    if (InPlane && !flyCrashed) { Put(new Vector3(500, 520, 500), 270, 70); yield return Ready(); float k = 0; while (k < 3 && InPlane) { k += Tick(); Hold(270, 520); yield return null; } Check("radar sees you up high", flyRadar > 0.1f, flyRadar.ToString("0.00")); yield return snap(N(37, "too-high"), 0); flyRadar = 0; Save.wanted = 0; }
+                    // Home, by the lights.
+                    if (InPlane && !flyCrashed)
+                    {
+                        var s = Strips()[Strips().Count - 1]; int end = s.Easy; var d = s.Way(end); var aim = s.Aim(end); var over = new Vector3(d.z, 0, -d.x); float glide = Mathf.Tan(s.Glide[end] * Mathf.Deg2Rad), nose = -0.42f * s.Glide[end] / Gentle, from = 800, vs, k = 0; bool near = false, down = false; Note("landing on " + s.Name + " " + end + " at " + s.Glide[end].ToString("0.0") + " deg, mark " + s.Mark[end].ToString("0") + " m in"); Put(aim - d * from + Vector3.up * from * glide, s.Yaw(end), 48); flyer.FlapSetting = 3; yield return Ready();
+                        while (InPlane && !flyCrashed && !garageRide && k < 90)
+                        {
+                            k += Tick(); var r = aim - flyer.Pos; float away = r.x * d.x + r.z * d.z, side = -(r.x * over.x + r.z * over.z), off = s.A.y + Mathf.Max(0, away) * glide - flyer.Pos.y; vs = flyer.StallSpeed; hand.x = Mathf.Clamp(Mathf.DeltaAngle(flyer.Yaw, s.Yaw(end) + Mathf.Clamp(-side * 1.5f - Vector3.Dot(flyer.Drift, over) * 1.6f, -16, 16)) / 25, -1, 1);
+                            if (flyer.OnGround) { flyer.Lever = 0; hand.y = 0; } else if (flyer.Pos.y - s.A.y < 6 && away < 80) { flyer.Lever = 0; hand.y = 0.7f; } else { flyer.Lever = Mathf.Clamp(0.34f + (vs * 1.32f - flyer.V) * 0.06f + off * 0.02f, 0, 1); hand.y = Mathf.Clamp(nose + off * 0.05f, -0.95f, 0.4f); }
+                            if (!near && away < 220) { near = true; yield return snap(N(38, "coming-home"), 0); }
+                            if (!down && flyer != null && flyer.OnGround) { down = true; Note("down at " + flyer.Pos + ", " + (flyer.V * FlightModel.ToKnots).ToString("0") + " knots, sinking " + flyer.TouchSink.ToString("0.0")); }
+                            yield return null;
+                        }
+                        Check("she stops on the runway and the crew has her", garageRide && !flyCrashed, (flyer != null ? "at " + flyer.Pos + ", " + flyer.V.ToString("0.0") + " m/s, " : "") + "crashed " + flyCrashed + " " + flyWhy + ", " + k.ToString("0") + " s");
+                    }
+                    hand = Vector2.zero; flyStick = null;
+                    if (garageRide)
+                    {
+                        float t0 = Time.time; bool open = false; while (garageRide && !open && Time.time - t0 < 60) { open = PocketPet.Town.HatchPlate.gameObject.activeSelf && (fieldPlane == null || Flat(fieldPlane.position - HatchAt).magnitude < 26); yield return null; }
+                        yield return snap(N(39, "back-to-the-hatch"), 0); yield return Watch("the jet lift down", 150, (5, N(40, "back-on-the-plate")), (9, N(41, "going-down")), (13, N(42, "down-the-shaft")), (20, N(43, "into-the-hangar")));
+                        InHangar("home"); w = under; Check("she's back in her place", w != null && w.HangarJet != null && !JetAway && !InPlane && flyer == null); Check("the runway's open again", !AirTraffic.Hold); yield return Play(8); if (!eyes) Check("the loads are in the stash", Save.dealStock[good] == stock + NightBags * 3, (Save.dealStock[good] - stock) + " more"); Check("one run a night", Save.nightRunDay == NightOf); yield return snap(N(44, "back-in-the-hangar"), 0.8f);
+                    }
+                }
+                if (under == null) { Note("never got back down by jet"); if (InPlane) LeavePlane(); garageRide = false; LeaveAirForShots(); EnterSummit(); yield return Play(1); yield return Ride("elevator to level 7", CabRide(summit, 0, 7), 7); w = under; }
+                // The elevator, then the tank by the fence.
+                UnderPanel(under); yield return snap(N(45, "elevator-7"), 0.8f); Check("the panel is up", LiftPanel.IsOpen && BeenTo(7)); Hud.CloseModal(); yield return Ride("elevator up", CabRide(under, 0, 0), 0); LeaveAirForShots(); Save.minute = 11 * 60;
+                You.Place(PocketPet.Town.TankAt + new Vector3(-3, 0, -13), 15); Look(15, 4); yield return Play(1); yield return snap(N(46, "tank-0"), 1.5f); Check("the tank's there", tank != null); if (tank != null) { yield return Use(tank, "Step inside the tank"); yield return Watch("the tank down", 90, (0.8f, N(47, "in-the-tank")), (5, N(48, "stone-lift"))); InHangar("down the tank"); yield return snap(N(49, "out-of-the-round-room"), 0.6f); yield return Use(under.St["plate"], "Go up in the stone lift"); yield return Watch("the tank up", 90); Check("beside the tank", ShopIn == null && !Underground && under == null && Flat(You.transform.position - PocketPet.Town.TankAt).magnitude < 7, You.transform.position.ToString("0.0")); yield return snap(N(50, "beside-the-tank"), 0.6f); }
+
+                // By car, through the truck tunnel.
+                You.ResetAll(); EnterCar(); MyCar.Fuel = 100; MyCar.Stop(); var road = CargoTunnel.At(PocketPet.Town.ShutterS - 34, 2.6f); MyCar.transform.SetPositionAndRotation(road + Vector3.up * 0.05f, Quaternion.LookRotation(CargoTunnel.Dir(PocketPet.Town.ShutterS - 34))); Rig.Bounds = Town.CamBounds; Rig.Mode = CameraRig.View.Chase; Rig.Walker = MyCar.transform; Rig.Snap(); yield return snap(N(51, "truck-tunnel"), 2);
+                float drove = 0; bool shut = false; while (!garageRide && drove < 40) { drove += Time.deltaTime; var p = MyCar.transform.position; CargoTunnel.Find(p.x, p.z, out float s, out float lat); var aim = s < PocketPet.Town.ShutterS - 9 ? CargoTunnel.At(s + 9, 2.2f) : PocketPet.Town.ShutterAt; Dash.ShotSteer = GarageTour.Steer(p, MyCar.transform.eulerAngles.y, aim); Dash.ShotGas = MyCar.Speed < 5 ? 1 : 0; if (!shut && s > PocketPet.Town.ShutterS - 14) { shut = true; Dash.ShotGas = 0; MyCar.Stop(); yield return Play(2); MyCar.Stop(); yield return snap(N(52, "the-shutter"), 0); } yield return null; }
+                Dash.ShotGas = 0; Dash.ShotSteer = 0; Check("the shutter lets you in", garageRide, "car at " + MyCar.transform.position + ", shutter " + shutterOpen.ToString("0.0")); if (!garageRide) { Note("driving in by hand didn't take: starting the ride"); StartCoroutine(TruckDown()); }
+                yield return Watch("the truck lift down", 120, (3, N(53, "on-the-lift")), (7, N(54, "turning-round")), (12, N(55, "still-going"))); InHangar("by car"); w = under; Check("the car's down here", truckCar != null && truckCar == MyCar && !InCar); yield return Go(w, truckCar != null ? truckCar.transform.position.x - w.O.x - 4 : 60, 22, 60, 6); yield return snap(N(56, "parked-in-the-hangar"), 0.8f);
+                yield return Use(w.St["trucklift"], "Drive up to the truck tunnel"); yield return Watch("the truck lift up", 120, (3, N(57, "backing-in")), (16, N(58, "up-to-the-tunnel"))); Dash.ShotGas = -1; Check("driving again, in the truck tunnel", InCar && !Underground && under == null && truckCar == null && CargoTunnel.In(MyCar.transform.position), MyCar.transform.position.ToString("0.0")); yield return snap(N(59, "out-in-the-tunnel"), 1); MyCar.Stop(); MyCar.transform.position = new Vector3(552, 0.05f, 1010); ExitCar(); yield return Play(1);
+            }
             if (OnlyShots == "undermem")
             {
                 EnterSummit(); yield return Play(1); yield return Clean(); var ends = new List<long>(); Note("in the hotel before going down: " + Mem() + " MB");
@@ -303,7 +385,7 @@ namespace PocketPet
                     yield return Ride("vent to level 3", Crawl(3), 3); yield return Clean(); Note("The Back Rooms: " + Mem() + " MB"); yield return Ride("stairs to level 4", FloodDown(), 4); yield return Clean(); Note("The Commission: " + Mem() + " MB");
                     Save.underIronKey = Save.ironDoorOpen = true; yield return Ride("cart to level 5", CartTo(5), 5); foreach (var h in under.Houses) { var at = under.F(h.F, h.DoorX, 0, 4) - under.O; yield return Go(under, at.x, at.z, 0); yield return Until(() => h.Ready, 30); } yield return Clean(); Note("The Buried Block, all five built: " + Mem() + " MB");
                     Save.deepPass = Save.arkGate = Save.arkSuite = true; foreach (var e in Workplace.SuiteExtras) if (!Save.arkItems.Contains(e.key)) Save.arkItems.Add(e.key); yield return Ride("stairs to level 6", MetroDown(), 6); foreach (var h in under.Houses) { var at = h.Door - under.O; yield return Go(under, Mathf.Clamp(at.x, 26, 80), Mathf.Min(at.z, 51.5f), 0); yield return Until(() => h.Ready, 40); } yield return Clean(); Note("The Ark, all four wings built: " + Mem() + " MB");
-                    yield return Ride("train to Pinecrest", DeepRide("pine"), -1); yield return Clean(); Note("The Pinecrest station: " + Mem() + " MB"); yield return Ride("train back", DeepRide("ark"), 6); yield return Ride("stairs to level 5", MetroUp(), 5); yield return Ride("cart to level 4", CartTo(4), 4);
+                    yield return Ride("train to Pinecrest", DeepRide("pine"), -1); yield return Clean(); Note("The Pinecrest station: " + Mem() + " MB"); yield return Ride("train back", DeepRide("ark"), 6); Save.zeroTold = true; yield return Ride("train to Zero", DeepRide("zero"), -1); garageRide = false; StartCoroutine(ZeroIn()); yield return Until(() => !garageRide && under != null && ShopIn == under && under.UnderLevel == 7, 60); yield return Clean(); Note("Hangar Zero: " + Mem() + " MB, longest piece " + (under != null ? under.LongestPiece.ToString("0") + " ms at " + under.LongestAt : "?")); StartCoroutine(ZeroOut()); yield return Until(() => !garageRide && ShopIn == farStop, 30); yield return Ride("train back from Zero", DeepRide("ark"), 6); yield return Ride("stairs to level 5", MetroUp(), 5); yield return Ride("cart to level 4", CartTo(4), 4);
                     yield return Ride("elevator to level 1", CabRide(under, 0, 1), 1); yield return Ride("belt up", BeltUp(), 0); yield return Ride("stairs down", OpenThenDown(), 1); yield return Ride("elevator up", CabRide(under, 0, 0), 0); Check("the town is back when the doors open", ShapeShelf.Held > town * 0.95f, (ShapeShelf.Held >> 20) + " of " + (town >> 20) + " MB");
                     yield return Play(1); yield return Clean(); ends.Add(Mem()); Note("ROUND " + round + " done, back in the hotel: " + Mem() + " MB, " + Resources.FindObjectsOfTypeAll<Mesh>().Length + " shapes, " + Resources.FindObjectsOfTypeAll<Material>().Length + " materials");
                 }

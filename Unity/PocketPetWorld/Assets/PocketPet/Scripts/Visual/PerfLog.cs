@@ -29,6 +29,8 @@ namespace PocketPet
         /// The big map is up over a frozen game: the moment to measure what the picture costs.
         public Func<bool> Covered;
         ChipTest chip;
+        /// Seconds the graphics chip has worked for the game so far, without the waiting in between (0 where nobody can tell).
+        public static double ChipWorked => PocketPetChipWorked();
         /// Test tours run as fast as they can.
         public bool Free;
 
@@ -50,10 +52,12 @@ namespace PocketPet
         [DllImport("__Internal")] static extern void PocketPetShareSmallShapes(int share);
         [DllImport("__Internal")] static extern void PocketPetTidyShapes();
         [DllImport("__Internal")] static extern long PocketPetSmallShapes(int what);
+        [DllImport("__Internal")] static extern double PocketPetChipWorked();
 #else
         static void PocketPetShareSmallShapes(int share) { }
         static void PocketPetTidyShapes() { }
         static long PocketPetSmallShapes(int what) => 0;
+        static double PocketPetChipWorked() => 0;
         static long PocketPetMemoryGraphics() => 0;
         static int PocketPetBuildNumber() => 0;
         static int PocketPetHeat() => 0;

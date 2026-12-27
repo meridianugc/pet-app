@@ -54,6 +54,12 @@ namespace PocketPet
 
         internal List<Folk> folk; readonly List<Vector3> folkSpots = new List<Vector3>(); float folkClock; int folkAt; System.Collections.IEnumerator folkLooking; Folk folkFor;
         static GameObject FolkKit(Transform parent, string name, System.Action<Kit> make) { var k = new Kit { Chart = true }; make(k); return k.Build(parent, name, true, true); }
+        /// Puts something in a hand at its real size: some bodies' bones are a hundred times bigger or smaller than they look.
+        static void IntoHand(GameObject thing, Transform hand)
+        {
+            var t = thing.transform; t.SetParent(hand, false); var s = hand.lossyScale;
+            t.localScale = new Vector3(1 / Mathf.Max(s.x, 1e-3f), 1 / Mathf.Max(s.y, 1e-3f), 1 / Mathf.Max(s.z, 1e-3f));
+        }
         static Material Mt(string hex, float shine = 0.35f) => Shapes.Mat(Shapes.Hex(hex), shine);
 
         void MakeFolk()
@@ -246,7 +252,7 @@ namespace PocketPet
         {
             var go = new GameObject("Letters", typeof(RectTransform)); go.transform.SetParent(parent, false); go.AddComponent<Canvas>().renderMode = RenderMode.WorldSpace;
             var rt = (RectTransform)go.transform; rt.sizeDelta = new Vector2(w * 1000, h * 1000); rt.localScale = Vector3.one * 0.001f; rt.localPosition = at; rt.localRotation = Quaternion.Euler(tilt, yaw, 0);
-            var l = Ui.Label("Text", rt, text, 90, Shapes.Hex(hex), true); Ui.Stretch(l.rectTransform, 0, 0, 0, 0); l.alignment = TextAnchor.MiddleCenter; l.horizontalOverflow = HorizontalWrapMode.Wrap; l.verticalOverflow = VerticalWrapMode.Truncate; l.resizeTextForBestFit = true; l.resizeTextMinSize = 8; l.resizeTextMaxSize = 160;
+            var l = Ui.Label("Text", rt, text, 90, Shapes.Hex(hex), true); Ui.Stretch(l.rectTransform, 0, 0, 0, 0); l.alignment = TextAnchor.MiddleCenter; Ui.Paint(l, text, w * 1000, h * 1000, 160);
         }
 
         void HotDogs(Folk f)
@@ -322,7 +328,7 @@ namespace PocketPet
                 for (int i = 0; i < 12; i++) k.Box(paper, V3(-0.6f, 0.012f + i * 0.004f, 0.05f), V3(0.15f, 0.0035f, 0.21f), i * 7 % 13 - 6);
             }); FolkText(g.transform, V3(0.62f, 1.55f, -0.015f), "THE END\nIS ON\nA TUESDAY", "#8E1E1E", 0.66f, 0.56f, 180);
             var book = FolkKit(f.Root.transform, "Book", k => { k.Box(Mt("#1E1B1A", 0.35f), Vector3.zero, V3(0.15f, 0.035f, 0.21f), 0, 0.5f, true, true); k.Box(Mt("#EDE3C8", 0.15f), V3(0.004f, 0, 0), V3(0.15f, 0.027f, 0.2f), 0, 0.5f, true, true); });
-            foreach (var t in f.Who.GetComponentsInChildren<Transform>(true)) if (t.name == "Fist.L") { book.transform.SetParent(t, false); book.transform.position = t.position + f.Out * 0.06f; book.transform.rotation = Quaternion.LookRotation(f.Out); }
+            foreach (var t in f.Who.GetComponentsInChildren<Transform>(true)) if (t.name == "Fist.L") { IntoHand(book, t); book.transform.position = t.position + f.Out * 0.06f; book.transform.rotation = Quaternion.LookRotation(f.Out); }
         }
 
         void Washer(Folk f)
@@ -338,7 +344,7 @@ namespace PocketPet
                 foreach (int s in new[] { -1, 1 }) k.Box(Mt("#F2C230", 0.35f), V3(-0.62f, 0.3f, 0.12f + s * 0.09f), V3(0.28f, 0.62f, 0.012f), Quaternion.Euler(s * -16, 0, 0), Vector2.one * 0.5f, true, true);
             });
             var tool = FolkKit(f.Root.transform, "Squeegee", k => { k.Tube(Mt("#26282C", 0.3f), V3(0, -0.02f, 0), V3(0, 0.13f, 0), 0.013f, 8); k.Box(Mt("#C3C7CB", 0.8f), V3(0, 0.14f, 0), V3(0.34f, 0.022f, 0.018f), 0, 0.5f, true, true); k.Box(Mt("#17181A", 0.2f), V3(0, 0.158f, 0.004f), V3(0.34f, 0.018f, 0.006f), 0, 0.5f, true, true); });
-            foreach (var t in f.Who.GetComponentsInChildren<Transform>(true)) if (t.name == "Fist.R") { tool.transform.SetParent(t, false); tool.transform.position = t.position; tool.transform.rotation = Quaternion.LookRotation(-f.Out); f.Hands.Restart(); }
+            foreach (var t in f.Who.GetComponentsInChildren<Transform>(true)) if (t.name == "Fist.R") { IntoHand(tool, t); tool.transform.position = t.position; tool.transform.rotation = Quaternion.LookRotation(-f.Out); f.Hands.Restart(); }
         }
 
         void RaysCorner(Folk f)
@@ -355,7 +361,7 @@ namespace PocketPet
                 k.Box(card, V3(0.34f, 0.17f, 0.17f), V3(0.36f, 0.25f, 0.006f), Quaternion.Euler(-20, 0, 2), Vector2.one * 0.5f, true, true); k.Cyl(tin, V3(-0.05f, 0.012f, 0.32f), 0.04f, 0.09f, 14, false);
             }); FolkText(g.transform, V3(0.34f, 0.172f, 0.176f), "EVEN A SMILE HELPS", "#26282C", 0.32f, 0.2f, 180, 20);
             var cup = FolkKit(f.Root.transform, "Paper cup", k => { k.Cyl(Mt("#F1EADC", 0.2f), V3(0, -0.05f, 0), 0.03f, 0.1f, 14, false, 0.5f, 0.04f); k.Cyl(Mt("#8E5A3A", 0.2f), V3(0, -0.025f, 0), 0.0345f, 0.045f, 14, false, 0.5f, 0.0385f); });
-            foreach (var t in f.Who.GetComponentsInChildren<Transform>(true)) if (t.name == "Fist.R") { cup.transform.SetParent(t, false); cup.transform.position = t.position + f.Out * 0.03f; cup.transform.rotation = Quaternion.identity; }
+            foreach (var t in f.Who.GetComponentsInChildren<Transform>(true)) if (t.name == "Fist.R") { IntoHand(cup, t); cup.transform.position = t.position + f.Out * 0.03f; cup.transform.rotation = Quaternion.identity; }
         }
     }
 }

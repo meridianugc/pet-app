@@ -98,11 +98,11 @@ namespace PocketPet
         /// Rain and birdsong don't reach in here.
         public static bool Under(Vector3 p) => p.y < -0.5f && Find(p.x, p.z, out float s, out float lat) && Mathf.Abs(lat) < Wall && Roofed(s);
 
-        /// What's left of a sheet of ground once the open cuts are taken out of it.
+        /// What's left of a sheet of ground once the open cuts, and the jet hatch in the grass, are taken out of it.
         public static List<Rect> Around(Rect r)
         {
             var left = new List<Rect> { r };
-            foreach (var c in new[] { CutN, CutW })
+            foreach (var c in new[] { CutN, CutW, Town.HatchCut })
             {
                 var next = new List<Rect>();
                 foreach (var a in left)

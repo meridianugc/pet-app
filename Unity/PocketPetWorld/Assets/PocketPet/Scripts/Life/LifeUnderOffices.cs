@@ -506,7 +506,7 @@ namespace PocketPet
 
         // ---------- The photos ----------
 
-        static readonly string[] PhotoNotes = { "", "The bags, going down.", "The day they switched it off.", "It wasn't there when I took this.", "Nine chairs. Count again.", "Five buildings. They put the lid on and went home.", "It's 4:00. It's always 4:00.", "", "" };
+        static readonly string[] PhotoNotes = { "", "The bags, going down.", "The day they switched it off.", "It wasn't there when I took this.", "Nine chairs. Count again.", "Five buildings. They put the lid on and went home.", "It's 4:00. It's always 4:00.", "They told us it was weather. It has a parking space.", "" };
 
         void WirePhoto(Workplace w)
         {

@@ -14,7 +14,7 @@ namespace PocketPet
         /// Set by the game: a police alert for the message signs (or null when all is calm).
         public static System.Func<string> AlertText;
 
-        class LedBoard { public Text Text; public Image Back; public int Seed; }
+        class LedBoard { public Text Text; public Image Back; public int Seed; public float W, H, Cap; string said; public void Say(string s) { if (s != said) Ui.Paint(Text, said = s, W, H, Cap); } }
         readonly List<LedBoard> boards = new List<LedBoard>();
         float boardClock;
         string lastAlert;
@@ -134,13 +134,10 @@ namespace PocketPet
             Ui.Stretch(back.rectTransform, 0, 0, 0, 0);
             var label = Ui.Label("Message", rt, "", Mathf.RoundToInt(h * 34), Shapes.Hex("#FFB12E"), true);
             Ui.Stretch(label.rectTransform, 12, 12, 6, 6);
-            label.font = Ui.BoardFont;
             label.lineSpacing = 0.95f;
-            label.horizontalOverflow = HorizontalWrapMode.Wrap; label.verticalOverflow = VerticalWrapMode.Truncate;
-            label.resizeTextForBestFit = true; label.resizeTextMinSize = 18; label.resizeTextMaxSize = Mathf.RoundToInt(h * 34);
-            var b = new LedBoard { Text = label, Back = back, Seed = boards.Count * 5 };
+            var b = new LedBoard { Text = label, Back = back, Seed = boards.Count * 5, W = w * 100 - 24, H = h * 100 - 12, Cap = h * 34 };
             boards.Add(b);
-            label.text = BoardLines[b.Seed % BoardLines.Length];
+            b.Say(BoardLines[b.Seed % BoardLines.Length]);
         }
 
         /// Called from Update: messages change every few seconds; police alerts flash while wanted.
@@ -156,7 +153,7 @@ namespace PocketPet
                 bool on = Mathf.Repeat(Time.time, 1.2f) < 0.85f;
                 foreach (var b in boards)
                 {
-                    b.Text.text = alert;
+                    b.Say(alert);
                     b.Text.color = on ? Shapes.Hex("#FF4B3A") : Shapes.Hex("#5A1A14");
                 }
                 lastAlert = alert;
@@ -167,7 +164,7 @@ namespace PocketPet
             foreach (var b in boards)
             {
                 b.Seed++;
-                b.Text.text = BoardLines[b.Seed % BoardLines.Length];
+                b.Say(BoardLines[b.Seed % BoardLines.Length]);
                 b.Text.color = Shapes.Hex("#FFB12E");
             }
         }
