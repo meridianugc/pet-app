@@ -1,2 +1,5 @@
 whatcosts
-tactics
+streetcost
+memory
+viewsall
+prison
