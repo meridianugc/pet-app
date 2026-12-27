@@ -1,6 +1,6 @@
 ok    it's the next one you'd hear about: 6
 ok    Dolores is in
-WRONG you can walk from the yard to her ramp: (541.00, 0.00, 1118.00), 17.1 m short
+ok    you can walk from the yard to her ramp: (540.94, 0.00, 1079.80), 0.0 m short
 ok    can photograph Dolores: sees 0
 ok    the hold is ready before you reach the ramp
 ok    up the ramp, no tapping
@@ -47,4 +47,4 @@ ok    air: all of it: $458,000, Out
 ok    air: the car's on Dune Road: (-226.00, 0.00, -197.35)
 ok    air: in their car: 1215 m
 ok    air: got away: bag $458,000, wanted 0, Ground
-1 to look at
+ALL GOOD
