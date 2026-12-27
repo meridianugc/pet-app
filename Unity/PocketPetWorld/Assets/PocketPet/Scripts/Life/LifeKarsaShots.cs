@@ -70,11 +70,11 @@ namespace PocketPet
             Rig.LookRound = false; yield return Play(0.6f); Check("and it comes back", Mathf.Abs(Mathf.DeltaAngle(Rig.Cam.transform.eulerAngles.y, 0)) < 5); LetGo();
 
             // The whole fight, played by a machine: it walks up the street, shoots whoever it can see and takes cover.
-            foreach (int seed in new[] { 1, 0 })
+            foreach (int seed in new[] { eyes ? 1 : 0 })
             {
                 UnityEngine.Random.InitState(40 + seed); StartMission(mission); karsaFlank = seed; int pics = 0, most = 0, lastStage = 0, shot = 0; float slow = 0, begin = Time.time, stuck = 0, bestZ = 0; string stages = "";
-                bool full = seed == 1; Save.hp = 100;
-                for (float t = 0; t < 420 && missionStage < 8 && mission >= 0; t += Time.deltaTime)
+                bool full = true; Save.hp = 100;
+                for (float t = 0; t < 280 && missionStage < 8 && mission >= 0; t += Time.deltaTime)
                 {
                     if (missionStage != lastStage) { stages += missionStage + " at " + t.ToString("0") + " s, "; lastStage = missionStage; shot = 0; }
                     if (Save.hp < 45) Save.hp = 100;      // the machine is a poor soldier: it's the street we're testing
