@@ -13,14 +13,25 @@ namespace PocketPet
     /// are about. Uses nothing new, so it runs the same on older builds (tours-before.txt). Report: streetcost-report.txt.
     public partial class Life
     {
-        IEnumerator StreetCostShots(Func<string, float, IEnumerator> snap, string folder)
+        IEnumerator StreetCostShots(Func<string, float, IEnumerator> snap, string folder, bool city = false)
         {
-            var log = new StringBuilder(); void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "streetcost-report.txt"), log.ToString()); }
+            var log = new StringBuilder(); void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, (city ? "citycost" : "streetcost") + "-report.txt"), log.ToString()); }
             // A plain summer day, like builds from before the seasons. Asked by name, because this tour also runs in those builds.
             typeof(Life).Assembly.GetType("PocketPet.Season")?.GetField("Force")?.SetValue(null, (DateTime?)new DateTime(2026, 6, 16));
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Save.day = 8; while (!Careers.IsWorkday(Save.day)) Save.day++; Save.wanted = 0; Weather.Force = 0;
             int n = 0; QualitySettings.vSyncCount = 0; Application.targetFrameRate = 1000;
             using var heap = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Used Memory"); using var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count"); using var tris = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
+            if (city)
+            {
+                // Only Maple City, over and over with Main Street between, and what holds the memory each time.
+                for (int round = 1; round <= 4; round++) foreach (var (name, at) in new[] { ("Main Street", new Vector3(-22, 0, -57)), ("Maple City", new Vector3(430, 0, -254)) })
+                {
+                    Save.minute = 8 * 60; You.ResetAll(); You.Place(at, 90); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.ShoulderFrom(90); Rig.Snap(); Rig.Cam.enabled = false; Time.captureDeltaTime = 1 / 30f; for (int i = 0; i < 1500; i++) { Save.minute = 8 * 60; yield return null; } Time.captureDeltaTime = 0; Rig.Cam.enabled = true;
+                    var held = new List<long>(); for (int i = 0; i < 40; i++) { yield return null; held.Add(HeldMB()); } held.Sort();
+                    Note($"{round} {name,-12} held {held[0]} to {held[39]} MB, middle {held[20]}; engine {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() >> 20} of {UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() >> 20} MB, scripts {heap.CurrentValue >> 20} MB, draws {draws.LastValue}, triangles {tris.LastValue / 1000}k");
+                }
+                Note("DONE"); yield break;
+            }
             foreach (var (name, at, yaw) in new[] { ("Main Street", new Vector3(-22, 0, -57), 90f), ("Maple Lane", new Vector3(-20, 0, -7.6f), 90f), ("Maple City", new Vector3(430, 0, -254), 90f), ("Silver Bay", new Vector3(1100, 0, -80), 90f), ("Palm Shores", new Vector3(200, 0, -470), 90f), ("Pinecrest", new Vector3(-1200, 0, 306), 270f), ("Main Street again", new Vector3(-22, 0, -57), 90f) })
             {
                 Save.minute = 8 * 60; You.ResetAll(); You.Place(at, yaw); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.ShoulderFrom(yaw); Rig.Snap();

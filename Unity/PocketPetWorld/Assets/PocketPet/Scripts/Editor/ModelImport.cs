@@ -37,16 +37,7 @@ namespace PocketPet.EditorTools
         void OnPreprocessAudio()
         {
             string at = assetPath.Replace('\\', '/');
-            if (at.Contains("/PocketPet/Radio/"))
-            {
-                // The car radio: songs play straight from storage, so a station costs next to no memory.
-                var radio = (AudioImporter)assetImporter; bool hiss = at.EndsWith("/static.ogg");
-                radio.forceToMono = hiss; radio.loadInBackground = !hiss;
-                var r = radio.defaultSampleSettings;
-                r.loadType = hiss ? AudioClipLoadType.DecompressOnLoad : AudioClipLoadType.Streaming; r.compressionFormat = AudioCompressionFormat.Vorbis; r.quality = 0.28f; r.preloadAudioData = hiss;
-                radio.defaultSampleSettings = r;
-                return;
-            }
+            if (at.Contains("/PocketPet/Radio/")) return;      // RadioImport
             if (at.Contains("/PocketPet/Places/"))
             {
                 // Minutes of stereo: kept packed in memory and unpacked as they play.
