@@ -1,6 +1,8 @@
 nestswest
-nestsitaly
 nestssweden
+nestsitaly
+nestclimbsweden
+nestclimbwest
+nestclimbitaly
 nests
 nestclimb
-nestclimbitaly
