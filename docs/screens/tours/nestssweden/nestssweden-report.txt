@@ -2,17 +2,17 @@ PASS  nor_gamla placed  (-195.1, 17.5, -20945.0)
 PASS  nor_city placed  (-508.8, 18.2, -20833.4)
 PASS  nor_gamla: Prone shows
 PASS  nor_gamla: set up at the nest  (nor_gamla)
-FAIL  nor_gamla: people on the street  (16 people, 1 pavements: Norra Kajen)
+PASS  nor_gamla: people on the street  (18 people, 1 pavements: Norra Kajen)
 PASS  nor_gamla: people on the ground  (0.00 m off)
 PASS  nor_gamla: contract
 PASS  zoom slider: top = most power  (14.0x of 14)
 PASS  zoom slider: middle is between steps  (5.8x)
 PASS  zoom slider: bottom = wide view
-FAIL  nor_gamla: back on the roof  (-193.6, 18.1, -20945.0)
+PASS  nor_gamla: back on the roof  (-193.6, 18.1, -20945.0)
 PASS  nor_city: Prone shows
 PASS  nor_city: set up at the nest  (nor_city)
 PASS  nor_city: people on the street  (17 people, 3 pavements: Kungsvägen, Norra Kajen, Västerlånggatan)
 PASS  nor_city: people on the ground  (0.00 m off)
 PASS  nor_city: contract
 PASS  nor_city: back on the roof  (-510.3, 18.2, -20833.4)
-2 FAILED
+ALL PASSED
