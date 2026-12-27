@@ -37,6 +37,12 @@ namespace PocketPet
         public float Z(float d) => NoseD - d;
         public float Mid => Belly + Tall / 2;
         /// How big it is beside a 737, for what grows with the body and for what grows with the length.
+        /// The floor you walk on, from the ground: about a meter under the middle of the windows (less where nobody can stand up).
+        public float Floor => Mid + (WinTop + WinLow) / 2 - (U < 0.55f ? U < 0.36f ? 0.72f : 0.90f : 0.99f);
+        /// The door you go in by, from the nose, always on the left.
+        public float Entry => Doors.Length > 0 ? Doors[0] : SideDoors[0];
+        /// Too small to walk about in: you climb straight into the front seat.
+        public bool SitOnly => U < 0.36f;
         public float U => Tall / 4.01f; public float L => Length / 39.47f;
         public bool Props => Power == Drive.Props || Power == Drive.Nose;
     }

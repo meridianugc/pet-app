@@ -121,7 +121,7 @@ namespace PocketPet
         /// Inside, the plane's own gauges tell you how fast and how high.
         void FlyView1(bool inside) { flyCockpit = inside; foreach (var d in flyDials) if (d != null) d.SetActive(!inside || PlaneDark || PlaneBig); flySky?.Close(inside); flyLook = flyLookUp = 0; flyRoll = 0; if (fieldPlane != null) flyCamYaw = fieldPlane.eulerAngles.y; }
 
-        float KnotArc(float knots) => Mathf.Clamp01(knots / (PlaneBig ? 340 : PlaneDark ? 240 : 160));
+        float KnotArc(float knots) => Mathf.Clamp01(knots / (PlaneBig ? flySky.Air.S.Card.knots * 1.08f : PlaneDark ? 240 : 160));
 
         void FlyHudTick(float dt)
         {
@@ -131,7 +131,7 @@ namespace PocketPet
             flyKnotShown = Mathf.Lerp(flyKnotShown, knots, k); flyFeetShown = Mathf.Lerp(flyFeetShown, feet, k);
             flyLever.Set(f.Lever);
             // Green starts where she'll lift off, or in the air a little above where she'd stall.
-            float slow = KnotArc((f.OnGround ? f.LiftSpeed * 0.97f : f.StallSpeed * 1.14f) * FlightModel.ToKnots), fast = KnotArc(PlaneBig ? 300 : PlaneDark ? 205 : 132);
+            float slow = KnotArc((f.OnGround ? f.LiftSpeed * 0.97f : f.StallSpeed * 1.14f) * FlightModel.ToKnots), fast = KnotArc(PlaneBig ? flySky.Air.S.Card.knots * 0.94f : PlaneDark ? 205 : 132);
             void Span(Image a, float from, float to) { a.fillAmount = Mathf.Max(0, to - from) * 0.75f; a.rectTransform.localRotation = Quaternion.Euler(0, 0, -45 - from * 270); }
             Span(flySlow, 0, slow - 0.012f); Span(flyGood, slow, fast - 0.012f); Span(flyFast, fast, 1); Span(flyFeetFill, 0, Mathf.Clamp01(flyFeetShown / 3300));
             flyKnotHand.localRotation = Quaternion.Euler(0, 0, 135 - KnotArc(flyKnotShown) * 270); flyFeetHand.localRotation = Quaternion.Euler(0, 0, 135 - Mathf.Clamp01(flyFeetShown / 3300) * 270);

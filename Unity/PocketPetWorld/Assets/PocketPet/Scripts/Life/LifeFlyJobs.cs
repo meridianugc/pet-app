@@ -28,6 +28,8 @@ namespace PocketPet
         bool PlaneDark => flySky != null && flySky.Dark;
         /// An airliner (Airframe.cs), lent to you by the airline.
         bool PlaneBig => flySky != null && flySky.Big;
+        /// It roars like a jet, not like a propeller.
+        bool PlaneJets => PlaneDark || PlaneBig && !flySky.Air.S.Props;
         /// She's out, and your own plane (if you have one) is put aside; it was standing out somewhere itself.
         bool lentOut, lentPlaneOut;
 

@@ -19,10 +19,17 @@ namespace PocketPet
             Rect.MinMaxRect(LongTaxiX - LongTaxiHalf, RunwayZ - LongTaxiHalf, RunwayW0, RunwayZ + LongTaxiHalf),
         };
 
+        /// Where you can walk and drive out here: the runway and its taxiways, so you can climb out of a plane anywhere on them, and Summit's lot up to the road.
+        static readonly Rect[] NorthfieldOpen =
+        {
+            Rect.MinMaxRect(LongW0 - 60, LongTaxiZ - 26, LongW1 + 66, LongZ + 46), Rect.MinMaxRect(LongTaxiX - 19, RunwayZ - 19, LongTaxiX + 19, LongTaxiZ), Rect.MinMaxRect(LongTaxiX - 19, RunwayZ - 19, RunwayW0 + 4, RunwayZ + 19), Rect.MinMaxRect(1229, 1600, 1568, 1803),
+        };
+
         /// On or beside the long runway and its taxiways, or under the way in at either end of it or of Eastgate's.
         static bool NearLongRunway(float x, float z, float pad)
         {
             foreach (var r in LongPaving) if (x > r.xMin - pad && x < r.xMax + pad && z > r.yMin - pad && z < r.yMax + pad) return true;
+            foreach (var r in SummitPaving) if (x > r.xMin - pad && x < r.xMax + pad && z > r.yMin - pad && z < r.yMax + pad) return true;
             return Mathf.Abs(z - LongZ) < 60 + pad && x > LongW0 - 260 && x < LongW1 + 330 || Mathf.Abs(x - FieldRunX) < 50 + pad && z > FieldZ1 && z < World0N;
         }
         const float World0N = BeltNorthZ + 220;
@@ -38,7 +45,7 @@ namespace PocketPet
         void Northfield()
         {
             var on = new GameObject("Northfield").transform; on.SetParent(root, false);
-            LongRunway(on);
+            LongRunway(on); SummitLot(on);
             NorthfieldLand(on);
         }
 

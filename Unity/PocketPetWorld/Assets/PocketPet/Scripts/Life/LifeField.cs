@@ -130,7 +130,9 @@ namespace PocketPet
             }
             else fieldPlane = null;
             Reach.Sort(root);     // it goes up while you play: without this, grass grows up through the floors and runways
+            if (planesTier >= 0 && planesTier != t) PlanesReplaced(); planesTier = t;
         }
+        int planesTier = -1;
 
         void FieldSolid(Rect r) { Town.Solids.Add(r); Car.Solids.Add(r); fieldSolids.Add(r); }   // cars bump into it too, also when it goes up while you play
         void SolidBox(float x0, float z0, float x1, float z1) => FieldSolid(Rect.MinMaxRect(x0, z0, x1, z1));

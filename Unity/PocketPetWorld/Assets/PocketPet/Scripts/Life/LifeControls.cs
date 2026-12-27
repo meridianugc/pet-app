@@ -36,7 +36,7 @@ namespace PocketPet
         float reachScan, offerScan, rimFor; bool ranByStick;
 
         /// On your own feet with the stick live, whether or not a dial is up.
-        bool OnFeet => Hud.Walking && !InCar && !Sniping && creator == null && !InBootCamp && !armyScript && !palmBusy && !InTank && !InHeli && !InShip && !InJet && !InPlane;
+        bool OnFeet => Hud.Walking && !InCar && !Sniping && creator == null && !InBootCamp && !armyScript && !palmBusy && !InTank && !InHeli && !InShip && !InJet && !InPlane && !InCabin;
         /// Crouching works anywhere on foot, with or without a weapon out.
         bool CanSneak => OnFeet && !OnLadder && !garageRide && !flyRide && !dying && You.Bike == null && You.Current == null && !You.Sitting && !You.Lying && !(You.Swim != null && You.Swim.Swimming);
 
@@ -119,7 +119,8 @@ namespace PocketPet
             }
             else { reachNow = null; reach.Clear(); offer = null; }
             bool letGo = feet && LettingGo; if (letGo) { offer = letGoAct; DrawMain(); }
-            Show(mainImg, letGo || big && !fistsOn && !BigTaken);
+            bool cabin = InCabin && !Hud.Busy; if (cabin) { offerScan -= dt; if (offer == null || offerScan <= 0) { offerScan = 0.12f; offer = CabinAct(); } DrawMain(); }
+            Show(mainImg, letGo || cabin || big && !fistsOn && !BigTaken);
             NearTick(big && !fistsOn && !BigTaken && You.Current == null && !Hud.OnBike);
 
             bool armed = combatUi.gameObject.activeSelf && !gunOut && !fistsOn;

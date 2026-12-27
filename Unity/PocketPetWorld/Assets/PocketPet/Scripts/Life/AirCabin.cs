@@ -61,13 +61,11 @@ namespace PocketPet
     {
         // ---------- The cabin ----------
 
-        /// The floor you walk on, from the ground: about a meter under the middle of the windows (less where nobody can stand up).
-        public float CabinFloor => S.Mid + (S.WinTop + S.WinLow) / 2 - (S.U < 0.55f ? S.U < 0.36f ? 0.72f : 0.90f : 0.99f);
+        public float CabinFloor => S.Floor;
         /// Where the wall behind the pilots stands.
         public float BackD { get { float d = GlassD(0.94f); if (S.Upper <= 0) foreach (float o in S.Doors) if (o > d * 0.7f && o - DoorHalf - 0.10f < d) d = Mathf.Max(o - DoorHalf - 0.10f, GlassD(0.78f)); return d; } }
         /// The upper deck's floor on the one that has it.
         float DeckTwo => Eye.y - 1.22f * Room.y;
-        public bool SitOnly => S.U < 0.36f;
         const float Lining = 0.085f;
 
         /// Half the width inside at this height.

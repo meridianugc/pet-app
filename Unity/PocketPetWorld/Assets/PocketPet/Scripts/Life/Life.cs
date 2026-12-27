@@ -336,7 +336,7 @@ namespace PocketPet
             DesignNewDay();
             Harbor2NewDay();
             FunNewDay();
-            FieldNewDay();
+            FieldNewDay(); PlanesNewDay();
             PeopleNewDay();
             CarsNewDay();
             RealtyNewDay();

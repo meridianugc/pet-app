@@ -12,7 +12,7 @@ namespace PocketPet
         /// Where a plane's nose stops: at a gate, and at a stand on the North Field.
         const float GateNose = 1612, NorthNose = 1606;
         static readonly float[] NorthStands = { 1580, 1625, 1670, 1715 };
-        static Material fieldClear, fieldFlood;
+        static Material fieldClear;
 
         AirYard FieldYard(Transform root)
         {
@@ -23,13 +23,7 @@ namespace PocketPet
         /// Three floodlights on a tall mast. They come on after dark.
         void FieldMast(Transform root, Vector3 at, float yaw)
         {
-            if (fieldFlood == null) { fieldFlood = new Material(Resources.Load<Material>("PocketPet/Particle")); var c = Shapes.Hex("#FFE2B0"); c.a = 0.34f; Shapes.SetColor(fieldFlood, c); }
-            PocketPet.Pole.Stand(root, "field mast", at, Quaternion.Euler(0, yaw, 0), 16.4f, Vector3.forward, Town.LampGlows, (post, bulb, glare) =>
-            {
-                var steel = FM("#8E969E", 0.55f); var dark = FM("#2E3338", 0.4f); post.Cyl(steel, Vector3.zero, 0.26f, 16, 10, true, 0.5f, 0.13f); post.Cyl(dark, Vector3.zero, 0.4f, 0.35f, 10); post.Box(dark, V3(0, 15.9f, 0.2f), V3(3.6f, 0.14f, 0.14f), 0, 0.5f, true, true); post.Box(steel, V3(0, 1.4f, -0.3f), V3(0.4f, 0.7f, 0.25f), 0, 0.5f, true, true);
-                foreach (float x in new[] { -1.4f, 0, 1.4f }) { var q = Quaternion.Euler(40, 0, 0); post.Box(dark, V3(x, 16.1f, 0.4f), V3(0.95f, 0.75f, 0.3f), q, Vector2.one, true, true); bulb.Box(FG("#FFF3D6"), V3(x, 16.1f, 0.4f) + q * V3(0, 0, 0.16f), V3(0.82f, 0.62f, 0.03f), q, Vector2.one, true, true); }
-                const float r = 21; var p = V3(0, 0.1f, 17); glare.Quad(fieldFlood, p + V3(-r, 0, -r), p + V3(-r, 0, r), p + V3(r, 0, r), p + V3(r, 0, -r), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
-            });
+            AirYard.Flood(root, at, yaw, Town.LampGlows);
             FieldSolid(new Rect(at.x - 0.35f, at.z - 0.35f, 0.7f, 0.7f)); Top(at.x - 0.3f, at.z - 0.3f, at.x + 0.3f, at.z + 0.3f, 0, 16);
         }
 

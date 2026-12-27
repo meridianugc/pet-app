@@ -321,9 +321,13 @@ namespace PocketPet
         }
 
         /// A single line to type on, over the shop.
-        void AskText(string ask, string now, int max, bool digits, Action<string> done)
+        void AskText(string ask, string now, int max, bool digits, Action<string> done) => AskOn(shopRoot, ask, now, max, digits, done);
+        /// The same with nothing else open.
+        void AskWords(string ask, string now, int max, Action<string> done) => AskOn(Hud.Safe, ask, now, max, false, done);
+
+        void AskOn(RectTransform on, string ask, string now, int max, bool digits, Action<string> done)
         {
-            var shade = Ui.Panel("Ask", shopRoot, new Color(0, 0, 0, 0.55f), false);
+            var shade = Ui.Panel("Ask", on, new Color(0, 0, 0, 0.55f), false);
             Ui.Stretch(shade.rectTransform);
             shade.gameObject.AddComponent<Button>().onClick.AddListener(() => Destroy(shade.gameObject));
             var card = Hud.Card("Card", shade.transform, Hud.Glass);

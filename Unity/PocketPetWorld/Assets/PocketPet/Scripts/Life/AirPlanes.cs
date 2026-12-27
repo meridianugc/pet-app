@@ -1,0 +1,95 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// A plane that's yours, or that you lease: what it is, how it's painted, where you left it.
+    [Serializable]
+    public class OwnedPlane
+    {
+        public string id, tail;                                          // the model, and the number on its side
+        public string name = "", body = "#F4F5F7", fin = "#12315E", stripe = "#2D6CDF", engine = "#12315E";
+        public bool leased; public int paid, daily, missed, shopDay, since, flights; public float hours;
+        public float x, z, yaw, fuel = 1;
+        public AirSpec Spec => AirSpec.Of(id);
+        public Vector3 At { get => new Vector3(x, 0, z); set { x = value.x; z = value.z; } }
+        public Jet.Livery Paint => new Jet.Livery { Name = name, Body = body, Tail = fin, Stripe = stripe, Engine = engine, Text = fin };
+    }
+
+    public partial class AirSpec
+    {
+        /// What one costs, how much runway it wants in meters, how many people fit, how fast it cruises here, and a line about it.
+        public (int price, int need, int seats, int knots, string say) Card
+        {
+            get
+            {
+                switch (Id)
+                {
+                    case "sr22": return (620000, 500, 4, 180, "Leather seats, a stick at your side, and a parachute for the whole plane.");
+                    case "baron": return (880000, 500, 6, 200, "Two engines, six seats. The one every pilot learns twins on.");
+                    case "caravan": return (2400000, 650, 10, 165, "Lands on grass, hauls anything, never complains.");
+                    case "kingair": return (3900000, 650, 9, 260, "Two turboprops and a club cabin. Half the ranchers in Texas own one.");
+                    case "cj4": return (8500000, 850, 8, 300, "Your first jet. You can fly it by yourself.");
+                    case "g650": return (29500000, 850, 14, 340, "Two living rooms and a bed. This is the one in the music videos.");
+                    case "atr72": return (19000000, 1150, 70, 250, "Seventy seats on two propellers. Cheap to run on short hops.");
+                    case "e175": return (31000000, 1150, 76, 320, "Seventy-six seats and not one of them in the middle.");
+                    case "737": return (48000000, 1250, 162, 330, "The one that's always at the next gate. It pays its way.");
+                    case "a320": return (52000000, 1250, 174, 330, "A little wider, a little quieter, and it flies with a side stick.");
+                    case "787": return (98000000, 1400, 290, 345, "Crosses oceans with the windows dimmed blue.");
+                    default: return (156000000, 1400, 349, 345, "Two decks, four engines, a stair in the nose. The Queen.");
+                }
+            }
+        }
+        /// Ten percent now, and this much every day.
+        public int Down => Card.price / 10;
+        public int Daily => Mathf.Max(500, Mathf.RoundToInt(Card.price * 0.002f / 100) * 100);
+        /// Fine on grass.
+        public bool Grass => Power != Drive.Tail && U < 0.5f;
+
+        /// What stands in your way on foot, in the plane's own space (x across, y along, nose up): low things only. You walk under the wings of the big ones.
+        public IEnumerable<Rect> Footprint()
+        {
+            float body = Belly > 1.1f ? 0.58f * Half : 0.92f * Half; yield return Rect.MinMaxRect(-body, Z(Length - TailLen * (Belly > 1.1f ? 0.68f : 0.45f)), body, Z(U < 0.5f ? 0.1f : 1.5f));
+            foreach (int e in new[] { -1, 1 })
+            {
+                yield return new Rect(e * GearX - WheelR * 0.9f, -WheelR * 1.1f, WheelR * 1.8f, WheelR * 2.2f);
+                if (Power != Drive.Tail && Power != Drive.Nose && EngineY - EngineR < 1.7f) foreach (float x in Engine2X > 0 ? new[] { EngineX, Engine2X } : new[] { EngineX }) { float lead = Z(WingD + (x - Half) * Mathf.Tan(Sweep * Mathf.Deg2Rad)) + EngineAhead; yield return Rect.MinMaxRect(e * x - EngineR, lead - EngineLong, e * x + EngineR, lead + (Props ? 0.3f : 0)); }
+                if (WingY < 1.55f) { float x0 = Half * 0.8f, x1 = Span; yield return e > 0 ? Rect.MinMaxRect(x0, Z(WingD + Root * 0.92f), x1, Z(WingD)) : Rect.MinMaxRect(-x1, Z(WingD + Root * 0.92f), -x0, Z(WingD)); }
+                if (TailY < 1.7f && !HighTail) yield return e > 0 ? Rect.MinMaxRect(0.1f, Z(TailD + TailRoot), TailSpan, Z(TailD)) : Rect.MinMaxRect(-TailSpan, Z(TailD + TailRoot), -0.1f, Z(TailD));
+            }
+        }
+
+        // ---------- Getting in ----------
+
+        /// The stairs are on wheels where the door is high up, and fold out of the plane itself where it isn't.
+        public bool RollUp => Floor > 1.9f;
+        /// Where the bottom step is, in the plane's own space.
+        public Vector3 Foot => new Vector3(-(Half + (RollUp ? Floor / 0.62f + 3.05f : Mathf.Max(0.8f, Floor * 0.85f + 0.55f))), 0, Z(Entry));
+
+        /// The steps up to the door, and the door standing open.
+        public void Steps(Kit k, string color)
+        {
+            var at = new Vector3(0, 0, Z(Entry)); Material M(string hex, float shine) => Shapes.Mat(Shapes.Hex(hex), shine); if (SitOnly) return;
+            // The doorway: dark inside, with a lit edge. It follows the round of the body from the sill up.
+            float tall = Mathf.Min(1.86f, Belly + Tall - Floor - 0.30f), wide = Mathf.Min(0.86f, 0.5f + U * 0.4f), mid = Mid, b = Tall / 2; const int N = 6; float X(float y) { float c = Mathf.Clamp((y - mid) / b, -1, 1); return Half * Mathf.Sqrt(1 - c * c); }
+            var inside = M("#22262C", 0.3f); var warm = Shapes.Glow(new Color(0.95f, 0.86f, 0.68f)); var alloy = M("#C9CED4", 0.75f);
+            for (int i = 0; i < N; i++)
+            {
+                float y0 = Floor + tall * i / N, y1 = Floor + tall * (i + 1) / N, a0 = X(y0) + 0.02f, a1 = X(y1) + 0.02f, z0 = at.z - wide / 2, z1 = at.z + wide / 2; var o = Vector2.zero; var m = i >= N - 1 ? warm : inside;
+                k.Quad(m, new Vector3(-a0, y0, z1), new Vector3(-a1, y1, z1), new Vector3(-a1, y1, z0), new Vector3(-a0, y0, z0), o, o, o, o);
+                foreach (float z in new[] { z0, z1 }) k.Tube(alloy, new Vector3(-a0 - 0.01f, y0, z), new Vector3(-a1 - 0.01f, y1, z), 0.035f, 5, false);
+            }
+            if (RollUp)
+            {
+                // The door swung forward against the body, and the stairs at the sill.
+                float run = Floor / 0.62f, ahead = at.z + wide / 2 + 0.52f; for (int i = 0; i < N; i++) { float y0 = Floor + tall * i / N, y1 = Floor + tall * (i + 1) / N; var o = Vector2.zero; float a0 = X(y0) + 0.16f, a1 = X(y1) + 0.16f; var p = new[] { new Vector3(-a0, y0, ahead + 0.44f), new Vector3(-a1, y1, ahead + 0.44f), new Vector3(-a1, y1, ahead - 0.44f), new Vector3(-a0, y0, ahead - 0.44f) }; k.Quad(alloy, p[0], p[1], p[2], p[3], o, o, o, o); k.Quad(alloy, p[3], p[2], p[1], p[0], o, o, o, o); }
+                RampGear.Stairs(k, new Vector3(-(Half + 0.06f + run / 2 + 1.0f), 0, at.z), 90, Floor - 0.03f, color); return;
+            }
+            // A door that folds down: its steps, two rails, and the cables it hangs on.
+            int steps = Mathf.Max(2, Mathf.RoundToInt(Floor / 0.27f)); float reach = Floor * 0.85f + 0.1f, x0 = X(Floor); var dark = M("#2A2E34", 0.35f);
+            for (int i = 0; i < steps; i++) { float t = (i + 0.5f) / steps; k.Box(alloy, new Vector3(-(x0 + reach * (1 - t)), Floor * t, at.z), new Vector3(0.26f, 0.04f, wide * 0.86f), 0, 0.5f, true, true); k.Box(dark, new Vector3(-(x0 + reach * (1 - t)), Floor * t + 0.022f, at.z), new Vector3(0.22f, 0.006f, wide * 0.8f)); }
+            foreach (int e in new[] { -1, 1 }) { float z = at.z + e * wide * 0.44f; k.Tube(alloy, new Vector3(-(x0 + reach), 0.04f, z), new Vector3(-x0, Floor - 0.02f, z), 0.035f, 6); k.Tube(alloy, new Vector3(-(x0 + reach * 0.86f), 0.86f, z), new Vector3(-x0 - 0.04f, Floor + 0.80f, z), 0.016f, 6); k.Tube(alloy, new Vector3(-(x0 + reach * 0.86f), 0.12f, z), new Vector3(-(x0 + reach * 0.86f), 0.86f, z), 0.016f, 6); }
+        }
+    }
+}
