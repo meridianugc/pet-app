@@ -45,6 +45,8 @@ namespace PocketPet
             VaultDeepDoor();
             string near = ShopIn == Vault && vaultDeep != null ? "vault" : null; var me = InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
             if (!Inside && Abroad.Here == null) foreach (var s in DeepSpots) { float d = new Vector2(me.x - s.x, me.z - s.z).magnitude; DeepDoorNear(s, d); if (FoundStop(s.key) && !InCar && d < (farKey == s.key ? 45 : 30)) near = s.key; }
+            // On the hangar's floor by the steel door: the small station behind it is put together before you reach it.
+            if (ShopIn == under && under != null && under.UnderLevel == 7 && !under.Unfinished && (Flat(me) - Flat(under.St["metro"].Stand)).sqrMagnitude < 14 * 14) near = "zero";
             if (near != null) PlanStop(near); else if (farStop != null) { TakeDown(ref farStop); farKey = ""; }
         }
 
@@ -99,7 +101,7 @@ namespace PocketPet
             if (pine) { var rng = new System.Random(9); var rock = PocketPet.Surf.Get("dirt", "#77736A", 0.4f); foreach (var (x, y, z, r) in new[] { (-2.7f, 0.2f, -0.4f, 0.9f), (2.8f, 0.1f, -0.2f, 1.0f), (-2.5f, 1.4f, 0.8f, 1.0f), (2.6f, 1.5f, 1.1f, 1.1f), (-1.6f, 3.4f, 1.4f, 0.9f), (0.3f, 3.6f, 1.8f, 1.1f), (1.9f, 3.3f, 1.2f, 0.8f), (-3.2f, -0.1f, -1.2f, 0.5f), (3.3f, -0.1f, -1.2f, 0.45f) }) Boulder(k, rock, V(x, y, z), r, rng); }
             else { foreach (var s in new[] { -1, 1 }) { k.Tube(steel, V(s * 2.35f, -0.2f, 0.4f), V(s * 2.35f, 2.5f, 0.4f), 0.13f, 12); k.Tube(steel, V(s * 2.35f, 2.5f, 0.4f), V(s * 1.9f, 2.8f, 0.4f), 0.13f, 12); foreach (var y in new[] { 0.6f, 1.8f }) k.Tube(dark, V(s * 2.35f, y, 0.4f), V(s * 2.35f, y + 0.1f, 0.4f), 0.17f, 12); } }
             k.Build(root, "Deep Line door", true, true);
-            Town.Sign(root.TransformPoint(V(0, 2.95f, -0.99f)), yaw + 180, pine ? "MOUNTAIN SERVICE  ·  KEEP OUT" : "PUMP ROOM 9  ·  KEEP OUT", "#20262B", 2.6f, 0.3f, root);
+            Town.Sign(root.TransformPoint(V(0, 3.29f, -1.175f)), yaw + 180, pine ? "MOUNTAIN SERVICE  ·  KEEP OUT" : "PUMP ROOM 9  ·  KEEP OUT", "#20262B", 2.6f, 0.3f, root);
             var l = new GameObject("Door light").AddComponent<Light>(); l.transform.SetParent(root, false); l.transform.localPosition = V(0, 2.5f, -1.8f); l.type = LightType.Point; l.range = 6; l.intensity = 1.4f; l.color = Shapes.Hex("#FFD9A0"); l.shadows = LightShadows.None;
         }
 
@@ -168,7 +170,8 @@ namespace PocketPet
 
         void WireStop(Workplace w, string key)
         {
-            WireTrain(w, key); string name = key == "vault" ? "Go into your vault" : "Go outside";
+            WireTrain(w, key); if (key == "zero") { w.St["way"].Add(new Act { Name = "Go through the steel door", Door = true, Minutes = 0, OnDone = l => l.StartCoroutine(l.ZeroIn()) }); return; }
+            string name = key == "vault" ? "Go into your vault" : "Go outside";
             w.St["way"].Add(new Act { Name = name, Door = true, Minutes = 0, OnDone = l => l.DeepWayOut(key) });
         }
 
@@ -177,9 +180,9 @@ namespace PocketPet
             var items = new List<RadialDial.Item>();
             foreach (var e in Workplace.DeepEnds)
             {
-                var to = e; bool at = e.Key == here, vault = e.Key == "vault", ok = !vault || Save.gunRoom;
-                string sub = at ? "You're here" : e.Key == "ark" ? "Level 6. Garden, theater, baths, and a very thick door." : e.Key == "pine" ? "A steel door in the mountain, and then snow." : e.Key == "bay" ? "Pump room 9, and then the city." : ok ? "Straight into your own vault. Nobody else has this stop." : "A stop with no name on it. It needs a hideout at the other end: the secret room off your vault.";
-                items.Add(new RadialDial.Item { Label = vault ? "Your vault" : Title5(e.Name), Icon = e.Icon, Sub = sub, Current = at, Enabled = ok && !at, Tint = Shapes.Hex(e.Hex), Pick = () => StartCoroutine(DeepRide(to.Key)) });
+                var to = e; bool at = e.Key == here, vault = e.Key == "vault", zero = e.Key == "zero", ok = zero ? Save.zeroTold || BeenTo(7) : !vault || Save.gunRoom;
+                string sub = at ? "You're here" : e.Key == "ark" ? "Level 6. Garden, theater, baths, and a very thick door." : e.Key == "pine" ? "A steel door in the mountain, and then snow." : e.Key == "bay" ? "Pump room 9, and then the city." : zero ? ok ? "Past the last station on the map. Hangar Zero." : "The light for this one is painted over. Somebody on the platform might know why." : ok ? "Straight into your own vault. Nobody else has this stop." : "A stop with no name on it. It needs a hideout at the other end: the secret room off your vault.";
+                items.Add(new RadialDial.Item { Label = vault ? "Your vault" : zero && !ok ? "?" : Title5(e.Name), Icon = e.Icon, Sub = sub, Current = at, Enabled = ok && !at, Tint = Shapes.Hex(e.Hex), Pick = () => StartCoroutine(DeepRide(to.Key)) });
             }
             Hud.OpenDial("The Deep Line", items, new RadialDial.Options { Icon = "railway-track", Text = Save.wanted > 0 ? "No police have ever been on this train." : null });
         }
@@ -199,7 +202,7 @@ namespace PocketPet
         IEnumerator DeepRide(string key)
         {
             var from = ShopIn; if (garageRide || from == null || from.DeepCar == null) yield break;
-            bool home = key == "ark"; float yaw = from == under ? 90 : 270, back = home ? 270 : 90; BeginUnderRide(); StartCoroutine(BuildWay("undertrain"));
+            bool home = key == "ark"; float yaw = from == under && from.UnderLevel == 6 ? 90 : 270, back = home ? 270 : 90; BeginUnderRide(); StartCoroutine(BuildWay("undertrain"));
             float open = trainAt == from ? trainOpen : 0; if (open < 1) AirSounds.Under("lift_doors", 0.6f); yield return Over(Mathf.Max(0.05f, (1 - open) * 0.7f), t => from.TrainDoors(-1, Mathf.Lerp(open, 1, t)));
             yield return Walk(from.TrainStep, 5); yield return Walk(from.TrainAisle, 3); yield return Walk(from.TrainAisle + Quaternion.Euler(0, yaw, 0) * Vector3.back * 3.9f, 4);
             var cam = Rig.Cam.transform; Vector3 c0 = cam.position; var r0 = cam.rotation; BeltSeat(true); AirSounds.Under("lift_doors", 0.6f);
@@ -209,7 +212,7 @@ namespace PocketPet
             for (float t = 0; t < leave; t += Time.deltaTime) { float u = t / leave; from.MoveTrain(u * u); TrainFrame(from, yaw, 0); AirSounds.Ride("deep", 0.15f + 0.4f * u); yield return null; }
             while (underWay == null || underWay.Unfinished) { from.MoveTrain(1); TrainFrame(from, yaw, 0); yield return null; }
             // In the tunnel. What's behind you goes, and what's ahead gets put together.
-            NowIn(underWay); trainAt = null; Underground = home;
+            NowIn(underWay); trainAt = null; Underground = home || key == "zero";
             if (home) { TakeDown(ref farStop); farKey = ""; PlanUnder(6); } else { ClearArk(); TakeDown(ref under); PlanStop(key); }
             float v = 2 * Workplace.TrainAway / leave, end = 2 * Workplace.TrainAway / slow, gone = 0, eyes = 90; bool stop = false;
             while (!stop || v > end + 0.2f)
@@ -224,7 +227,7 @@ namespace PocketPet
             to.MoveTrain(0); TrainFrame(to, back, 0); AirSounds.Ride("deep", 0); AirSounds.Under("lift_doors", 0.6f); yield return Over(0.7f, t => { to.TrainDoors(-1, t); TrainFrame(to, back, 0); });
             UnderStand(to, to.TrainAisle, 0); yield return Walk(to.TrainStep, 4); yield return Walk(to.St["train"].Stand + new Vector3(-0.5f, 0, 1.2f), 4);
             trainAt = to; trainOpen = 1; garageRide = false; TakeDown(ref underWay);
-            if (home) Arrived(6); else if (!FoundStop(key)) { Save.deepStops |= 1 << DeepIndex(key); PinDeep(); Sfx("jingle_skill", 0.5f); if (key != "vault") Toast("The steel door goes out to " + Title5(Workplace.DeepTo(key).Name) + ". It opens from both sides now, even with the police behind you."); }
+            if (key == "zero") PlanUnder(7); if (home) Arrived(6); else if (!FoundStop(key)) { Save.deepStops |= 1 << DeepIndex(key); PinDeep(); Sfx("jingle_skill", 0.5f); if (key == "zero") Toast("No posters, no bench, one steel door. Whatever is behind it wasn't meant to have visitors."); else if (key != "vault") Toast("The steel door goes out to " + Title5(Workplace.DeepTo(key).Name) + ". It opens from both sides now, even with the police behind you."); }
         }
 
         // ---------- The stairs down from Lost Avenue ----------

@@ -1,0 +1,17 @@
+PASS  foot: nothing touches as it comes
+PASS  fight: nothing touches as it comes
+PASS  car: nothing touches as it comes
+PASS  the real button moved with it  ((-30, 90))
+PASS  and grew  (1.20)
+PASS  it's in the save  (main 30 90 1.2)
+PASS  and comes back from it
+PASS  it can't leave the screen
+PASS  the big button is on the left
+PASS  the stick is on the right
+PASS  and it walks you  (2.6 m)
+PASS  the stick goes home to the right
+PASS  the gas works on the left  (5.2)
+PASS  and is on the left
+PASS  and back to how it was
+PASS  buttons
+ALL GOOD

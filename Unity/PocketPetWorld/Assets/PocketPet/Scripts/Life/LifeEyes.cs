@@ -49,7 +49,7 @@ namespace PocketPet
             Rig.Lying = You.Lying;
 
             bool walks = Hud.Walking && !InCar && !garageRide && !onCoaster && !Sniping && !InBootCamp && !armyScript;
-            bool free = Rig.Eyes && walks && job == null && !You.OnPath && !You.Sitting && CameraRig.Clock >= eyesLed;
+            bool free = Rig.Eyes && walks && !OnLadder && job == null && !You.OnPath && !You.Sitting && CameraRig.Clock >= eyesLed;
             if (!free && !Rig.BodyLeads) Rig.LetBodyLead();
             Rig.BodyLeads = !free;
             Rig.Glance = doing && !job.Act.App && (hands != PocketPet.Gesture.Kind.None && hands != PocketPet.Gesture.Kind.Call && hands != PocketPet.Gesture.Kind.Talk && hands != PocketPet.Gesture.Kind.Salute && hands != PocketPet.Gesture.Kind.Attention || job.Act.Prop != null || job.Thing != null && job.Thing.Touch.HasValue) ? 30 : doing ? 3 : (float?)null;

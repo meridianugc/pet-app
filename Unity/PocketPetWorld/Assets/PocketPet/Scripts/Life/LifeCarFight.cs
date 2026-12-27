@@ -14,7 +14,7 @@ namespace PocketPet
         readonly List<(GameObject go, Rect solid, float until)> wrecks = new List<(GameObject, Rect, float)>();
         readonly List<(Car car, float until)> parkedAway = new List<(Car, float)>();
         bool windowOut, windowFire, ducked; Avatar gunner; GameObject gunnerGun; int gunnerKind = -1; float windowAt; Vector3 windowGoal;
-        RectTransform windowUi; Image windowFireImg, duckImg, windowImg, engineImg, engineRing; Foe windowFoe;
+        RectTransform windowUi; Image windowFireImg, duckImg, engineImg, engineRing; Foe windowFoe;
 
         CarHurt HurtOf(Car c) { if (!hurtCars.TryGetValue(c, out var h)) hurtCars[c] = h = new CarHurt(); return h; }
 
@@ -150,7 +150,7 @@ namespace PocketPet
             if (windowUi == null) { if (!show) return; SetUpWindowHud(); }
             Show(windowUi, show);
             if (!show || g < 0) { if (windowOut) WindowIn(); if (!show) { ducked = false; return; } }
-            Show(windowImg, g >= 0); Show(windowFireImg, windowOut); windowImg.color = windowOut ? HudOn : HudDark; duckImg.color = ducked ? HudOn : HudDark;
+            Show(windowFireImg, g >= 0); Show(duckImg, trouble); duckImg.color = ducked ? HudOn : HudDark;
             float hp = hurtCars.TryGetValue(MyCar, out var h) ? Mathf.Clamp01(h.Hp / 100) : 1; engineRing.fillAmount = hp; engineRing.color = hp > 0.5f ? Shapes.Hex("#3DDC97") : hp > 0.2f ? Shapes.Hex("#FFC93C") : Shapes.Hex("#FF5A4E");
             if (!windowOut) { return; }
             if (Time.time - windowAt > 14 && !trouble) { WindowIn(); return; }
@@ -193,14 +193,17 @@ namespace PocketPet
             quietShot = false;
         }
 
+        void WindowLean() { ducked = false; if (windowOut) return; windowOut = true; windowAt = Time.time; Sfx("rack", 0.3f); }
+
         void SetUpWindowHud()
         {
-            windowUi = Ui.Rect("Car fight", Hud.Root); Ui.Stretch(windowUi); windowUi.SetAsFirstSibling();
-            Image At(string icon, float x, float y, float size, System.Action press, string caption) { Hud.RoundButton(windowUi, icon, HudDark, Color.white, size, press, out var img); AtCorner(img, x, y, size / 2); Hud.AddCaption(img.transform, caption); return img; }
-            windowImg = At("aim", 540, 330, 88, () => { if (windowOut) WindowIn(); else { windowOut = true; ducked = false; windowAt = Time.time; Sfx("rack", 0.3f); } }, "Window");
-            duckImg = At("crouch", 540, 440, 88, () => { ducked = !ducked; }, "Duck");
-            windowFireImg = At("crosshair", 420, 440, 120, null, "Fire"); var hold = windowFireImg.gameObject.AddComponent<HoldButton>(); hold.Changed = v => { windowFire = v; if (v) ducked = false; }; hold.Dragged = Rig.LookBy;
-            engineImg = RoundPart("Engine", windowUi, HudDark, 74, Vector2.zero); Ui.Place(engineImg.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(44, -150), new Vector2(74, 74));
+            // Under the steering thumb, so the other one stays on the gas. A touch leans you out of the window and shoots.
+            windowUi = Ui.Rect("Car fight", Hud.Safe); Ui.Stretch(windowUi); windowUi.SetAsFirstSibling();
+            Hud.RoundButton(windowUi, "crosshair", Shapes.Hex("#E2463A"), Color.white, 120, null, out windowFireImg); AtLeft(windowFireImg, 175, 478, 60); Hud.AddCaption(windowFireImg.transform, "Fire");
+            var hold = windowFireImg.gameObject.AddComponent<HoldButton>(); hold.Changed = v => { windowFire = v; if (v) WindowLean(); }; hold.Dragged = Rig.LookBy;
+            Hud.RoundButton(windowUi, "crouch", HudDark, Color.white, 96, () => { ducked = !ducked; }, out duckImg); AtLeft(duckImg, 345, 330, 48); Hud.AddCaption(duckImg.transform, "Duck");
+            Dash.KeepOff.Add(windowFireImg.rectTransform); Dash.KeepOff.Add(duckImg.rectTransform);
+            engineImg = RoundPart("Engine", windowUi, HudDark, 74, Vector2.zero); Ui.Place(engineImg.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(232, -118), new Vector2(74, 74));
             var pic = RoundPart("Car", engineImg.transform, Color.white, 38, Vector2.zero); pic.sprite = Icons.Get("car"); engineRing = RingPart("Health", engineImg.transform, HudOn, 74, 0.1f);
         }
     }

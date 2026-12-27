@@ -454,10 +454,10 @@ namespace PocketPet
         void OpenPortfolio()
         {
             Hud.OpenModal("My portfolio", new Vector2(1300, 680), out var body);
-            PicStat(body, new Vector2(0, 0), new Vector2(190, 160), "couch-and-lamp", Save.designJobs.ToString(), "Rooms designed");
-            PicStat(body, new Vector2(0, -170), new Vector2(190, 160), "star", DesignRating.ToString("0.0"), "Average stars", Hud.Gold);
-            PicStat(body, new Vector2(0, -340), new Vector2(190, 160), "party-popper", Save.designEvents.ToString(), "Events");
-            PicStat(body, new Vector2(0, -510), new Vector2(190, 160), "money-bag", "$" + (Save.designEarned + Save.designEventEarned).ToString("N0"), "Earned");
+            PicStat(body, new Vector2(0, 0), new Vector2(190, 132), "couch-and-lamp", Save.designJobs.ToString(), "Rooms designed");
+            PicStat(body, new Vector2(0, -141), new Vector2(190, 132), "star", DesignRating.ToString("0.0"), "Average stars", Hud.Gold);
+            PicStat(body, new Vector2(0, -282), new Vector2(190, 132), "party-popper", Save.designEvents.ToString(), "Events");
+            PicStat(body, new Vector2(0, -423), new Vector2(190, 132), "money-bag", "$" + (Save.designEarned + Save.designEventEarned).ToString("N0"), "Earned");
             int n = 0;
             for (int i = Save.designBook.Count - 1; i >= 0 && n < 8; i--, n++)
             {

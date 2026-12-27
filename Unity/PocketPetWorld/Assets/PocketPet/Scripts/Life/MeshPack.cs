@@ -40,10 +40,32 @@ namespace PocketPet
         /// Shapes that change while you play (the far pines step aside for full ones), so they have to stay open.
         public static readonly HashSet<Mesh> Live = new HashSet<Mesh>();
 
+        /// A shape that stays open, so it's held twice: which way its points face in a byte for each part, and where they are on
+        /// the picture in two. Two thirds the size, or half with the point numbers.
+        public static void Plain(Mesh m, List<Vector3> at, List<Vector3> facing, List<Vector2> picture, List<int> corners)
+        {
+            m.SetVertexBufferParams(at.Count, new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3), new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.SNorm8, 4),
+                new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float16, 2));
+            var to = new NativeArray<Dot>(at.Count, Allocator.Temp, NativeArrayOptions.UninitializedMemory);
+            for (int i = 0; i < at.Count; i++) { var n = facing[i]; to[i] = new Dot { At = at[i], Way = Four(n.x, n.y, n.z, 0), Spot = (uint)(Mathf.FloatToHalf(picture[i].x) | Mathf.FloatToHalf(picture[i].y) << 16) }; }
+            m.SetVertexBufferData(to, 0, 0, at.Count, 0, Quiet); to.Dispose();
+            m.indexFormat = at.Count <= 65000 ? IndexFormat.UInt16 : IndexFormat.UInt32; m.SetTriangles(corners, 0);
+        }
+        /// A copy of a model to change: only its full version, because the lighter ones for far off would still show the old shape.
+        public static Mesh Copy(Mesh model)
+        {
+            var m = Object.Instantiate(model); if (m.lodCount <= 1) return m;
+            var all = new List<int[]>(); for (int s = 0; s < model.subMeshCount; s++) all.Add(model.GetTriangles(s));
+            m.lodCount = 1; for (int s = 0; s < all.Count; s++) m.SetTriangles(all[s], s, false);
+            return m;
+        }
+
+        struct Dot { public Vector3 At; public uint Way, Spot; }
+
         public static void Pack(Mesh m)
         {
             if (m == null || !m.isReadable || m.vertexCount == 0 || m.vertexBufferCount != 1 || m.blendShapeCount > 0) return;
-            var box = m.bounds; bool tight = ShapeShelf.Taking && m.name == Kit.KitMesh;
+            var lods = MeshThin.Of(m); var box = m.bounds; bool tight = ShapeShelf.Taking && m.name == Kit.KitMesh;
             var had = m.GetVertexAttributes(); var want = new List<VertexAttributeDescriptor>(had.Length);
             int normal = -1, tangent = -1, stride = m.GetVertexBufferStride(0) / 4, count = m.vertexCount;
             foreach (var a in had)
@@ -95,6 +117,7 @@ namespace PocketPet
             else { m.SetIndexBufferParams(small.Length, IndexFormat.UInt16); m.SetIndexBufferData(small, 0, 0, small.Length, Quiet); small.Dispose(); }
             m.subMeshCount = subs.Length;
             for (int i = 0; i < subs.Length; i++) m.SetSubMesh(i, subs[i], Quiet);
+            MeshThin.Put(m, lods);
             m.bounds = box;
         }
 

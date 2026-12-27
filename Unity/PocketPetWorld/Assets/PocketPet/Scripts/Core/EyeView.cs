@@ -32,6 +32,10 @@ namespace PocketPet
         /// Where the eyes rest while the hands are busy with something in front of you, in degrees down.
         public float? Glance;
 
+        /// On a ladder you hang back from it on your arms, so you see the rungs and your hands.
+        public Vector3 EyesBack;
+        Vector3 eyesBack;
+
         bool PlayerView => Mode == View.Overview && FollowTarget != null && FollowTarget == Avatar.Player && Avatar.Player.gameObject.activeInHierarchy;
         bool EyesWanted => FirstPerson && !StepBack && PlayerView && Head() != null;
         /// Seeing through your own eyes right now.
@@ -166,6 +170,7 @@ namespace PocketPet
             var neck = at + headOff;
             // Looking down leans the head out over the chest, so you see your own legs and feet.
             var position = neck + Vector3.up * EyeUp + level * Vector3.forward * (EyeAhead + 0.13f * Mathf.Clamp01(pitchSmooth / 70));
+            eyesBack = Vector3.Lerp(eyesBack, EyesBack, snap ? 1 : 1 - Mathf.Exp(-dt * 7)); position += eyesBack;
             position.y = Mathf.Max(position.y, at.y + 0.3f);
             position = EyeClip(me.position, position);
             float aim = aimNow * aimNow * (3 - 2 * aimNow), fov = Mathf.Lerp(EyeFov, 44, aim);

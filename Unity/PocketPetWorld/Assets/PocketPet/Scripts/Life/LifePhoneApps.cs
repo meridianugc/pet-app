@@ -307,10 +307,11 @@ namespace PocketPet
                 }
                 Pic(needs.transform, NeedArt[i], cx - 34, 78, 68); Words(needs.transform, NeedWord[i], cx - step / 2, 192, step, 38, 24, Color.white, TextAnchor.MiddleCenter); Words(needs.transform, Mathf.RoundToInt(v * 100) + "%", cx - step / 2, 228, step, 32, 20, c, TextAnchor.MiddleCenter);
             }
-            float tw = (w - gap * 2) / 3, th = PhoneH - 300 - gap;
+            float tw = (w - gap * 3) / 4, th = PhoneH - 300 - gap;
             void Card3(int i, string icon, string name, string sub, string photo, string color, Action go) { var c = PhotoCard(body, x0 + i * (tw + gap), 300 + gap, tw, th, PlacePhoto(photo), null, Shapes.Hex(color), false, go); Pic(c, icon, 18, th - 176, 80); CardWords(c, name, sub, 30); }
             Card3(0, "dress", "Style", "Hair, clothes, face", "app-me", "#B05CC8", EditCharacter);
             Card3(1, "pizza", "Food", "Order it to you", "me-food", "#E5484D", () => { if (Save.abroad != "") Toast("Pizza delivery doesn't cross the ocean. Find a place to eat on the map.", true); else PhoneDo("Order pizza"); });
+            Card3(3, "joystick", "Buttons", "Move them, flip sides", "app-play", "#2F8F6B", OpenButtons);
             Card3(2, "person-lifting-weights", "Skills", "Cook, drive, charm", "app-work", "#4F7CC7", () => OpenFrom(OpenMeApp, Hud.ShowSkills));
         }
 

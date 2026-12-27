@@ -101,8 +101,8 @@ namespace PocketPet
             var way = Flat(MePos - at).normalized; Mark(Spot(at + way * 46, 1), Yaw(at + way * 46, at)); int[] guns = { 5, 6, 5, 6, 5 };
             for (int i = 0; i < 5; i++) Bad(at + Quaternion.Euler(0, i * 72 + 20, 0) * Vector3.forward * (i < 2 ? 3.4f : 8.5f), guns[i], 62, true, "Crane's man", at);
             bool got = false, pulled = false, loud = false;
-            var take = Reachable(box, "tape", "Port cameras", at + Quaternion.Euler(0, box.transform.eulerAngles.y, 0) * Vector3.forward * 0.95f, box.transform.eulerAngles.y + 180); take.Add(new Act { Name = "Take the tape", Minutes = 2, Anim = "pickup", Loop = false, Line = "Got you.", Blocked = s => foes.Exists(f => f.Story && f.Active && !f.Calm && Flat(f.Pos - at).magnitude < 34) ? "Not while they're shooting" : null, OnDone = l => got = true });
-            Reachable(fuse, "fuse", "Fuse box", fuseAt + fuse.transform.forward * 0.85f, fuse.transform.eulerAngles.y + 180).Add(new Act { Name = "Pull the fuse", Minutes = 1, Anim = "pickup", Loop = false, Blocked = s => pulled ? "It's already out" : null, OnDone = l => { pulled = true; Sfx("bang_flash", 0.35f); Bullets.Burst(fuseAt + Vector3.up * 1.4f, fuse.transform.forward, Vector3.up, Bullets.Kind.Metal, 2); Noise(fuseAt, 70, 3); Hud.Say("There goes the light. Here they come.", Hud.Gold, 2.2f); } });
+            var take = StoryReachable(box, "tape", "Port cameras", at + Quaternion.Euler(0, box.transform.eulerAngles.y, 0) * Vector3.forward * 0.95f, box.transform.eulerAngles.y + 180); take.Add(new Act { Name = "Take the tape", Minutes = 2, Anim = "pickup", Loop = false, Line = "Got you.", Blocked = s => foes.Exists(f => f.Story && f.Active && !f.Calm && Flat(f.Pos - at).magnitude < 34) ? "Not while they're shooting" : null, OnDone = l => got = true });
+            StoryReachable(fuse, "fuse", "Fuse box", fuseAt + fuse.transform.forward * 0.85f, fuse.transform.eulerAngles.y + 180).Add(new Act { Name = "Pull the fuse", Minutes = 1, Anim = "pickup", Loop = false, Blocked = s => pulled ? "It's already out" : null, OnDone = l => { pulled = true; Sfx("bang_flash", 0.35f); Bullets.Burst(fuseAt + Vector3.up * 1.4f, fuse.transform.forward, Vector3.up, Bullets.Kind.Metal, 2); Noise(fuseAt, 70, 3); Hud.Say("There goes the light. Here they come.", Hud.Gold, 2.2f); } });
             Goal("video-camera", "Take the tape. They haven't seen you", at, "The camera box");
             while (!got) { if (!loud && StoryLoud) { loud = true; Tale.style = false; Goal("crossed-swords", "They know you're here. Get the tape", at, "The camera box"); } yield return null; }
             Sfx("lock_open", 0.6f); Goal("running-shoe", "Get clear of the yard");
@@ -143,7 +143,7 @@ namespace PocketPet
             return g;
         }
 
-        Thing Reachable(GameObject g, string id, string title, Vector3 stand, float face)
+        Thing StoryReachable(GameObject g, string id, string title, Vector3 stand, float face)
         {
             var t = g.AddComponent<Thing>(); t.Id = "story-" + id; t.Title = title; t.Stand = Footing(stand); t.Face = face; t.Touch = g.transform.position + Vector3.up * 1.1f; var b = g.AddComponent<BoxCollider>(); b.center = new Vector3(0, 0.85f, 0); b.size = new Vector3(1.1f, 1.7f, 0.9f); return t;
         }

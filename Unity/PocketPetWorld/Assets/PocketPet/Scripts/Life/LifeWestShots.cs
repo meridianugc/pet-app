@@ -84,9 +84,35 @@ namespace PocketPet
             CameraRig.ThirdPerson = true; yield return new WaitForSecondsRealtime(3f);
             if (OnlyShots == "westdrive") yield return WestDriveTour(snap, Note);
             else if (OnlyShots == "westmem") yield return WestMemory(Note);
+            else if (OnlyShots == "westprone") yield return WestProne(snap, Note);
             else { yield return WestLooks(snap, Note); if (OnlyShots == "westroads") yield return WestRoadTour(snap, Note); }
             foreach (var e in errors) Note("ERROR x" + e.Value + "  " + e.Key);
             Note(errors.Count == 0 ? "no errors" : errors.Count + " kinds of error"); Application.logMessageReceived -= Heard;
+        }
+
+        /// Lying prone on Santa Monica's streets and up on the Palisades bluff: the scope eye must sit just
+        /// above the ground there, not under it (Trenton saw the palms from underneath).
+        IEnumerator WestProne(Func<string, float, IEnumerator> snap, Action<string> note)
+        {
+            var land = Abroad.Coast;
+            westSteps.Clear(); westSteps.Push(BuildWest(land)); while (!westWhole && Advance(westSteps)) { }
+            Abroad.Here = land; Save.abroad = "west"; land.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null;
+            Save.guns = new List<int> { 0, Arms.Hawkeye }; Save.gun = 0; Save.ammo = new[] { 48, 0, 0, 80 };
+            int k = 0;
+            foreach (var (name, s, yaw) in new[] { ("ocean-avenue", V3(-300, 0, 72.9f), 270f), ("palisades", V3(-1200, 0, West.C(-1200) + 90), 270f), ("beach", V3(-120, 0, -60), 0f) })
+            {
+                var at = West.W(s); at.y = Abroad.Level(at.x, at.z, 60); Abroad.Feet = at.y;
+                WestRush(at);
+                You.ResetAll(); You.Place(at, yaw); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Yaw = yaw; Rig.Snap();
+                for (int i = 0; i < 20; i++) yield return null;
+                GoProne();
+                for (int i = 0; i < 20; i++) yield return null;
+                var eye = Rig.Cam.transform.position; float ground = Abroad.Level(eye.x, eye.z, at.y + 1);
+                note($"{(eye.y > ground + 0.1f && eye.y < ground + 1.2f ? "PASS" : "FAIL")}  prone on {name}: standing at height {at.y:0.00}, eye {eye.y:0.00}, ground under the eye {ground:0.00}, in the nest {perch != null}");
+                yield return snap((1617 + k++) + "-prone-" + name, 2f);
+                if (perch != null) LeaveNest(false);
+                yield return null;
+            }
         }
 
         IEnumerator WestLooks(Func<string, float, IEnumerator> snap, Action<string> note)

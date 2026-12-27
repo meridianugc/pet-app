@@ -446,7 +446,7 @@ namespace PocketPet
             if (t == null) return;
             var act = t.Acts[0];
             string why = act.Blocked?.Invoke(Save);
-            Hud.OpenModal("Tag " + BlockName(b), new Vector2(820, 420), out var body);
+            Hud.OpenStory("triangular-flag", "Tag " + BlockName(b), new Vector2(820, 420), out var body);
             var text = Ui.Label("Text", body, "See the gray flag? Spray your crew's tag here and the block is yours. It pays $" + BlockCut + " a night, and your runners work it.\n\n" + (why != null ? "Can't yet: " + why + "." : "Costs $" + ClaimPrice + " (dirty cash first)."), 25, Color.white, false, TextAnchor.UpperLeft);
             Ui.Stretch(text.rectTransform, 0, 0, 0, 100);
             var go = Hud.Pill(body, why == null ? "Spray the tag" : "OK", why == null ? CrewColor : new Color(1, 1, 1, 0.14f), Color.white, 24, () =>

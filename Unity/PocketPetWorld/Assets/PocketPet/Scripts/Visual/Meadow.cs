@@ -48,6 +48,9 @@ namespace PocketPet
             if (I != null) I.drawnAt = Vector3.one * 1e6f;
         }
 
+        /// Something moved on the lawn: look at the ground again soon.
+        public static void Again() { if (I != null) I.drawnAt = Vector3.one * 1e6f; }
+
         /// For measuring what the grass costs (ChipTest).
         public static bool Hidden { get => I != null && !I.gameObject.activeSelf; set { if (I != null) I.gameObject.SetActive(!value); } }
 

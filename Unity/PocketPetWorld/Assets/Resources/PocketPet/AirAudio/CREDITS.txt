@@ -30,4 +30,9 @@ Creative Commons Attribution 3.0 (creativecommons.org/licenses/by/3.0), cut, fil
   "Running water background noise" by HippoDevelopment, OpenGameArt, CC-BY 3.0 (ride_flood)
   "6 short water splashes" by ezwa, OpenGameArt, CC0 (splash)
   "Doorbell-old-tring" by Dub, OpenGameArt, CC0 (phone_ring)
-  Also from the CC0 and OLPC recordings above: ride_deep, ride_metro, blastdoor, alarm, hum, tubes, radio, ride_crawl, vent, gavel, phone_up, phone_down, safe_clunk
+  Also from the CC0 and OLPC recordings above: ride_deep, ride_metro, blastdoor, alarm, hum, tubes, radio, ride_crawl, vent, gavel, phone_up, phone_down, safe_clunk, hangar, ride_jetlift, jetlift, jethatch, shutter, ride_saucer, saucer
+  "Ambient of Boiling Pot" by Ludrol, OpenGameArt, CC-BY 4.0 (nest)
+  "Camera" by themightyglider, OpenGameArt, CC0 (shutter_click)
+  "Steam release sounds" by bart, OpenGameArt, CC0 (hiss)
+  "7 Eating Crunches" by StarNinjas, OpenGameArt, CC0 (hatch)
+  Also from the recordings above: ride_slide

@@ -40,8 +40,10 @@ namespace PocketPet
             var data = cam.gameObject.GetComponent<UniversalAdditionalCameraData>() ?? cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
             data.renderPostProcessing = true;
             data.stopNaN = true;
-            data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
-            // The edges of shapes are already smoothed four times over; this only tidies what that leaves.
+            // Edges smoothed four times over need no second pass: tour "heat" shows the same picture without it, and eyes and
+            // leaves a little sharper. Where they're smoothed less (a 6 GB iPhone), this tidies what that leaves.
+            bool four = GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset pipe && pipe.msaaSampleCount >= 4 && !PerfLog.OlderPhone;
+            data.antialiasing = four ? AntialiasingMode.None : AntialiasingMode.SubpixelMorphologicalAntiAliasing;
             data.antialiasingQuality = AntialiasingQuality.Medium;
             view = data;
             OnePass.Build(cam);
@@ -132,7 +134,7 @@ namespace PocketPet
             return was;
         }
 
-        static float shadowNow = -1; static int tierNow = -1;
+        static float shadowNow = -1; static int tierNow = -1, shadowDots = -1;
 
         /// How far shadows reach (short and sharp in a room, down the whole street outside), and
         /// the lighter settings a slower phone gets.
@@ -142,9 +144,11 @@ namespace PocketPet
             if (asset == null) return;
             if (tier >= 1) meters = Mathf.Min(meters, 60);
             if (Mathf.Abs(meters - shadowNow) > 1) { shadowNow = meters; asset.shadowDistance = meters; }
+            // In a room shadows only reach 24 m, so a quarter of the dots is still finer than the street gets (tour "heat").
+            int dots = tier == 0 && meters > 30 ? 4096 : 2048;
+            if (dots != shadowDots) { shadowDots = dots; asset.mainLightShadowmapResolution = dots; }
             if (tier == tierNow) return;
             tierNow = tier;
-            asset.mainLightShadowmapResolution = tier == 0 ? 4096 : 2048;
             if (PerfLog.OlderPhone && asset.msaaSampleCount > 2) asset.msaaSampleCount = 2;
         }
 
@@ -171,8 +175,8 @@ namespace PocketPet
 
         public static readonly string[] Trials =
         {
-            "no corner shading", "no shadows", "picture 100%", "picture 70%", "picture 50%", "no grass", "2x edges",
-            "two shadow slices", "world drawn in pieces", "edge pass off", "no glow",
+            "no corner shading", "no shadows", "picture 100%", "picture 70%", "picture 50%", "nothing past 60 m", "nothing past 300 m",
+            "every triangle", "world drawn in pieces", "no glow", "nothing but the sky", "only things over 11 m", "nobody", "nothing past 1200 m",
         };
 
         /// Switches one thing for a measurement; -1 puts everything back.
@@ -186,12 +190,12 @@ namespace PocketPet
                 case 0: OnePass.Corners = false; undo = () => OnePass.Corners = true; break;
                 case 1: { var was = Sun.shadows; Sun.shadows = LightShadows.None; undo = () => Sun.shadows = was; break; }
                 case 2: case 3: case 4: { float was = asset.renderScale; asset.renderScale = which == 2 ? 1 : which == 3 ? 0.7f : 0.5f; undo = () => asset.renderScale = was; break; }
-                case 5: Meadow.Hidden = true; undo = () => Meadow.Hidden = false; break;
-                case 6: { int was = asset.msaaSampleCount; asset.msaaSampleCount = Mathf.Min(was, 2); undo = () => asset.msaaSampleCount = was; break; }
-                case 7: { int was = asset.shadowCascadeCount; asset.shadowCascadeCount = 2; undo = () => asset.shadowCascadeCount = was; break; }
+                case 5: case 6: case 13: { var cam = view.GetComponent<Camera>(); float was = cam.farClipPlane; cam.farClipPlane = which == 5 ? 60 : which == 6 ? 300 : 1200; undo = () => cam.farClipPlane = was; break; }
+                case 7: { float was = QualitySettings.meshLodThreshold; QualitySettings.meshLodThreshold = 0.0001f; undo = () => QualitySettings.meshLodThreshold = was; break; }
                 case 8: { var was = OnePass.Now; OnePass.Now = OnePass.Way.Apart; undo = () => OnePass.Now = was; break; }
-                case 9: { var was = view.antialiasing; view.antialiasing = AntialiasingMode.None; undo = () => view.antialiasing = was; break; }
-                case 10: { bool was = glow.active; glow.active = false; undo = () => glow.active = was; break; }
+                case 9: { bool was = glow.active; glow.active = false; undo = () => glow.active = was; break; }
+                case 10: case 11: { var cam = view.GetComponent<Camera>(); int was = cam.cullingMask; cam.cullingMask = which == 10 ? 0 : was & ~Reach.SmallLayers; undo = () => cam.cullingMask = was; break; }
+                case 12: { var off = new System.Collections.Generic.List<Renderer>(); foreach (var a in Avatar.Live) if (a != null) foreach (var r in a.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; off.Add(r); } undo = () => { foreach (var r in off) if (r != null) r.enabled = true; }; break; }
             }
         }
 

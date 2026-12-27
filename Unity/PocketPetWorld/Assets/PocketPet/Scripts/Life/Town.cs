@@ -73,7 +73,7 @@ namespace PocketPet
             go.transform.SetParent(parent, false);
             var t = go.AddComponent<Town>();
             I = t;
-            ParkingGarage.All.Clear(); ParkingGarage.Keep.Clear();
+            ParkingGarage.All.Clear(); ParkingGarage.Keep.Clear(); Rooftops.Clear();
             t.root = go.transform;
             t.Lay();
             return t;
@@ -337,8 +337,12 @@ namespace PocketPet
             Pins.Add((new Vector2(7, 5), Shapes.Hex("#3DDC97"), "Home"));
         }
 
+        /// Low over the ends of the west runway: planes come in here, so nothing tall is planted.
+        static bool UnderTheWayIn(Vector3 p) => Mathf.Abs(p.x - SideW) < 26 && (p.z > SideS - 210 && p.z < SideS || p.z > SideN && p.z < SideN + 210);
+
         void Tree(Vector3 at, float w, float h)
         {
+            if (UnderTheWayIn(at)) return;
             string[] names = { "CommonTree_1", "CommonTree_2", "CommonTree_3", "CommonTree_4", "CommonTree_5", "tree-large" };
             Catalog.Spawn(root, new[] { names[Mathf.Abs((int)(at.x * 7 + at.z * 3)) % 5], "tree-large" }, at, at.x * 37 + at.z * 11, V(w, h, w), true, "Tree");
             Solids.Add(new Rect(at.x - 0.3f, at.z - 0.3f, 0.6f, 0.6f));
@@ -744,6 +748,8 @@ namespace PocketPet
         /// walls on every level.
         public bool StepOk(Vector3 from, Vector3 to)
         {
+            // Up on a roof or a fire escape, only its own edges count.
+            if (Rooftops.On != null) return Rooftops.On.Open(to);
             // Down a ramp and in the garage under a building, on foot.
             if (Basement.Over(from.x, from.z) != null || Basement.Over(to.x, to.z) != null)
             {

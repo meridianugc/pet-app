@@ -155,22 +155,31 @@ namespace PocketPet
 
         // ---------- Buttons ----------
 
-        Image fragImg, molotovImg; Text fragText, molotovText;
+        /// One Throw button: a tap throws what you threw last, holding it lets you pick.
+        Image throwImg; Text throwText; string throwPic = "grenade"; Thrown.Kind throwNext = Thrown.Kind.Frag;
 
         void SetUpBlastHud()
         {
-            Image One(string icon, float x, float y, Thrown.Kind kind, out Text count)
-            {
-                Hud.RoundButton(gunUi, icon, HudDark, Color.white, 78, () => PressToss(kind), out var img); AtCorner(img, x, y, 39);
-                var dot = RoundPart("Count", img.transform, HudOn, 30, new Vector2(27, 27)); count = Ui.Label("N", dot.transform, "", 19, Hud.Ink, true, TextAnchor.MiddleCenter); Ui.Stretch(count.rectTransform); return img;
-            }
-            fragImg = One("grenade", 500, 222, Thrown.Kind.Frag, out fragText); molotovImg = One("molotov", 500, 318, Thrown.Kind.Molotov, out molotovText);
+            Hud.PressButton(gunUi, "grenade", HudDark, Color.white, 108, () => PressToss(throwNext), () => { ThrowDial(); SlideOnDial(throwImg); }, out throwImg); AtCorner(throwImg, 436, 110, 54); Hud.AddCaption(throwImg.transform, "Throw");
+            var dot = RoundPart("Count", throwImg.transform, HudOn, 34, new Vector2(38, 38)); throwText = Ui.Label("N", dot.transform, "", 20, Hud.Ink, true, TextAnchor.MiddleCenter); Ui.Stretch(throwText.rectTransform);
         }
 
         void BlastHudTick()
         {
-            int a = Save.throwables[0], b = Save.throwables[1]; bool free = !HandsBusy && !rangeOn;
-            Show(fragImg, a > 0 && free); Show(molotovImg, b > 0 && free); fragText.text = a.ToString(); molotovText.text = b.ToString();
+            int a = Save.throwables[0], b = Save.throwables[1]; bool any = a + b > 0 && !HandsBusy && !rangeOn; Show(throwImg, any); if (!any) return;
+            if (Save.throwables[(int)throwNext] <= 0) throwNext = a > 0 ? Thrown.Kind.Frag : Thrown.Kind.Molotov;
+            SetIcon(throwImg, ref throwPic, throwNext == Thrown.Kind.Frag ? "grenade" : "molotov", "Throw"); string n = Save.throwables[(int)throwNext].ToString(); if (throwText.text != n) throwText.text = n;
+        }
+
+        void ThrowDial()
+        {
+            void Now(Thrown.Kind k) { throwNext = k; PressToss(k); }
+            Hud.OpenDial("Throw", new List<RadialDial.Item>
+            {
+                new RadialDial.Item { Label = "Grenade", Sub = "Clears out whoever is hiding", Tag = Save.throwables[0].ToString(), Art = Icons.Get("grenade"), Enabled = Save.throwables[0] > 0, Current = throwNext == Thrown.Kind.Frag, Pick = () => Now(Thrown.Kind.Frag) },
+                new RadialDial.Item { Label = "Molotov", Sub = "Sets the ground on fire", Tag = Save.throwables[1].ToString(), Art = Icons.Get("molotov"), Enabled = Save.throwables[1] > 0, Current = throwNext == Thrown.Kind.Molotov, Pick = () => Now(Thrown.Kind.Molotov) },
+                new RadialDial.Item { Label = "Bottle", Sub = "The noise draws them away from you", Art = Icons.Get("bottle"), Enabled = Time.time >= bottleReady, Pick = PressBottle },
+            });
         }
 
         /// Two for sale on the counter at Vic's, as pictures with a price.

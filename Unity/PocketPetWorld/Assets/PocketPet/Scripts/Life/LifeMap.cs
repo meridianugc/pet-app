@@ -24,7 +24,6 @@ namespace PocketPet
 
         void SetUpMap()
         {
-            Hud.MapPressed += () => OpenMap();
             Dash.MapPressed += () => { if (!Hud.Covered) OpenMap(); };
 
             // A tall see-through beam with a bobbing pin, so the spot shows from far away.

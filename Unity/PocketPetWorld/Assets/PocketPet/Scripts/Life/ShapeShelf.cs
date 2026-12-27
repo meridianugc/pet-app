@@ -32,7 +32,7 @@ namespace PocketPet
         class Shape
         {
             public Mesh Mesh; public string Name; public VertexAttributeDescriptor[] Points; public SubMeshDescriptor[] Parts;
-            public int Count, Indexes, PointBytes, IndexBytes; public bool Wide; public Bounds Box;
+            public int Count, Indexes, PointBytes, IndexBytes; public bool Wide; public Bounds Box; public MeshThin.Lods Lods;
             public Hash128 Key; public long At = -1; public volatile bool Written; public Shape Twin;
             public int First, Users; public bool Fixed, Coming, Placed, Small;
             public int Bytes => PointBytes + IndexBytes;
@@ -151,7 +151,7 @@ namespace PocketPet
         {
             if (!Taking || Off || broken || m == null || !m.isReadable || m.vertexBufferCount != 1 || m.blendShapeCount > 0 || m.HasVertexAttribute(VertexAttribute.BlendIndices) || taken.ContainsKey(m)) return;
             if (!started) Start();
-            var s = new Shape { Mesh = m, Name = m.name, Points = m.GetVertexAttributes(), Count = m.vertexCount, Wide = m.indexFormat == IndexFormat.UInt32, Box = m.bounds, Parts = new SubMeshDescriptor[m.subMeshCount] };
+            var s = new Shape { Mesh = m, Name = m.name, Points = m.GetVertexAttributes(), Count = m.vertexCount, Wide = m.indexFormat == IndexFormat.UInt32, Box = m.bounds, Lods = MeshThin.Of(m), Parts = new SubMeshDescriptor[m.subMeshCount] };
             for (int i = 0; i < s.Parts.Length; i++) s.Parts[i] = m.GetSubMesh(i);
             NativeArray<byte> all;
             using (var data = Mesh.AcquireReadOnlyMeshData(m))
@@ -436,6 +436,7 @@ namespace PocketPet
                     if (s.Wide) m.SetIndexBufferData(indexes.Reinterpret<uint>(1), 0, 0, s.Indexes, Quiet); else m.SetIndexBufferData(indexes.Reinterpret<ushort>(1), 0, 0, s.Indexes, Quiet);
                     m.subMeshCount = s.Parts.Length;
                     for (int i = 0; i < s.Parts.Length; i++) m.SetSubMesh(i, s.Parts[i], Quiet);
+                    MeshThin.Put(m, s.Lods);
                     m.bounds = s.Box; m.UploadMeshData(true);
                     s.Mesh = m; Held += s.Bytes;
                     for (int u = s.First; u < s.First + s.Users; u++) if (users[u].F != null) users[u].F.sharedMesh = m;

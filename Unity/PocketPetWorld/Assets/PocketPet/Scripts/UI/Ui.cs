@@ -21,7 +21,7 @@ namespace PocketPet
         public static Font Bold => boldFont ??= Pick(new[] { "AvenirNext-Bold", "Avenir Next Bold", "AvenirNext-DemiBold", "Helvetica Neue Bold", "Arial Bold" });
         /// The same letters as Bold on a texture of their own, for signs out in the world, so a street full of them can't push the screen's text off its texture.
         public static Font SignFont => signFont ??= Lettered(Pick(new[] { "AvenirNext-Bold", "Avenir Next Bold", "AvenirNext-DemiBold", "Helvetica Neue Bold", "Arial Bold" }));
-        /// And once more for the lit boards over the highway: they try many sizes for every new message, which would fill the signs' texture and spoil their letters.
+        /// And once more for the biggest lettering and the exit sign, which come in many sizes: they would fill the signs' texture and spoil their letters.
         public static Font BoardFont => boardFont ??= Pick(new[] { "AvenirNext-Bold", "Avenir Next Bold", "AvenirNext-DemiBold", "Helvetica Neue Bold", "Arial Bold" });
 
         /// The two sizes Town.Sign draws at.
@@ -33,6 +33,29 @@ namespace PocketPet
         {
             f.RequestCharactersInTexture(SignLetters, SignBig); f.RequestCharactersInTexture(SignLetters, SignSmall);
             return f;
+        }
+
+        /// Letters out in the world, as big as fits a box of w by h and never over "cap": drawn at one of the two sign sizes and
+        /// scaled to fit, on a second line where that leaves them bigger. The engine's own best fit draws every letter at every size
+        /// it tries, on the same texture as the buttons, which grew by 16 MB on one drive. Lettering well over a meter tall gets
+        /// letters of its own size, so it stays sharp up close.
+        public static void Paint(Text l, string text, float w, float h, float cap, bool shrink = true)
+        {
+            int px = cap < 56 ? SignSmall : SignBig;
+            l.resizeTextForBestFit = false; l.font = SignFont; l.fontSize = px;
+            l.horizontalOverflow = HorizontalWrapMode.Overflow; l.verticalOverflow = VerticalWrapMode.Overflow;
+            float best = 0; string shown = text;
+            void Try(string lines)
+            {
+                l.text = lines;
+                float fit = shrink ? Mathf.Min(cap / px, Mathf.Min(w / Mathf.Max(1, l.preferredWidth), h / Mathf.Max(1, l.preferredHeight))) : cap / px;
+                if (fit > best * 1.02f) { best = fit; shown = lines; }
+            }
+            Try(text);
+            if (shrink && text.IndexOf('\n') < 0) for (int i = text.IndexOf(' '); i > 0; i = text.IndexOf(' ', i + 1)) Try(text.Substring(0, i) + "\n" + text.Substring(i + 1));
+            best = Mathf.Max(best, 0.02f); l.text = shown;
+            if (best * px > 176) { l.font = BoardFont; l.fontSize = Mathf.RoundToInt(best * px); best = 1; }
+            l.rectTransform.localScale = Vector3.one * best;
         }
 
         static Font Pick(string[] names)
@@ -100,6 +123,7 @@ namespace PocketPet
             image.sprite = circleShape ? Circle : Rounded;
             image.type = Image.Type.Sliced;
             image.pixelsPerUnitMultiplier = pixelsPerUnit;
+            if (!circleShape && pixelsPerUnit <= 0) { image.sprite = null; image.type = Image.Type.Simple; }   // 0 = square corners (it used to come out as an oval)
             image.color = color;
             return image;
         }

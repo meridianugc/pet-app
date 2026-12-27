@@ -75,10 +75,9 @@ namespace PocketPet
             combatUi = Ui.Rect("Combat", safe);
             Ui.Stretch(combatUi);
 
-            var fire = Hud.RoundButton(combatUi, "crosshair", Shapes.Hex("#E2463A"), Color.white, 124, null, out fireImg);
-            Ui.Place(fireImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-150, 256), new Vector2(124, 124));
+            var fire = Hud.RoundButton(combatUi, "crosshair", Shapes.Hex("#E2463A"), Color.white, 182, null, out fireImg);
             Hud.AddCaption(fireImg.transform, "Fire");
-            var hold = fire.gameObject.AddComponent<HoldButton>(); hold.Changed = PressFire; hold.Dragged = d => { if (gunOut) Rig.LookBy(d); };
+            var hold = fire.gameObject.AddComponent<HoldButton>(); hold.Changed = v => { fireRight = v; if (v || !fireLeft) PressFire(v); }; hold.Dragged = d => { if (gunOut) Rig.LookBy(d); };
 
             var chip = Hud.Pill(combatUi, "Gun", Hud.Glass, Color.white, 20, CycleGun);
             gunChip = chip.gameObject;
@@ -143,6 +142,18 @@ namespace PocketPet
             return bar;
         }
 
+        /// Only the stars, with nothing beside them.
+        bool statusSlim;
+        void SlimStatus(bool slim)
+        {
+            if (slim == statusSlim) return;
+            statusSlim = slim; float x = slim ? 20 : 282;
+            foreach (Transform c in statusCard) if (c.name == "Icon" || c.name == "Bg") c.gameObject.SetActive(!slim);
+            for (int i = 0; i < badges.Count; i++) badges[i].rectTransform.anchoredPosition = new Vector2(x + i * 36, -14);
+            statusNote.rectTransform.anchoredPosition = new Vector2(x, -48);
+            statusCard.sizeDelta = new Vector2(slim ? 216 : 470, 82);
+        }
+
         static void Fill(Image bar, float v) => bar.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(v), 1);
 
         // ---------- Every frame ----------
@@ -163,7 +174,8 @@ namespace PocketPet
             bool show = !fistsOn && !InLockup && !InPrison && (CanFight || Deployed || Save.dealOn || Fought) && onFoot && !Hud.Busy && (Deployed || !AtWork && (rangeOn || UnderFight && !garageRide || RaidHere || InTower || ShopFight || (ShopIn == null && You.InTown(You.transform.position))));
             if (combatUi.gameObject.activeSelf != show) combatUi.gameObject.SetActive(show);
             if (!show) firing = false;
-            bool status = !(fistsOn && Save.wanted == 0) && (CanFight || Deployed || Save.wanted > 0) && creator == null && !Hud.Busy && (Save.wanted > 0 || !(gunOut && show) && (Save.hp < 99.5f || foes.Exists(f => f.Active) || rangeOn || (Save.armor > 0 && show)));
+            bool slim = Dash.MapShown;      // the map in the corner already shows health and armor
+            bool status = !InTank && !InHeli && !InShip && !InJet && (!slim || Save.wanted > 0) && !(fistsOn && Save.wanted == 0) && (CanFight || Deployed || Save.wanted > 0) && creator == null && !Hud.Busy && (Save.wanted > 0 || !(gunOut && show) && (Save.hp < 99.5f || foes.Exists(f => f.Active) || rangeOn || (Save.armor > 0 && show)));
             if (statusCard.gameObject.activeSelf != status) statusCard.gameObject.SetActive(status);
             rangeText.gameObject.SetActive(rangeOn && !Hud.Busy);
 
@@ -225,7 +237,8 @@ namespace PocketPet
             if (status)
             {
                 // (In a plane the middle is where the way to the runway is.)
-                statusCard.anchoredPosition = InPlane ? new Vector2(-312, -28) : new Vector2(0, -18);
+                statusCard.anchoredPosition = InPlane ? new Vector2(-312, -28) : InCar ? statusCard.anchoredPosition : new Vector2(0, -18);
+                SlimStatus(slim);
                 Fill(hpBar, Save.hp / 100f);
                 Fill(armorBar, Save.armorKind > 0 ? Save.armor / Arms.Armor[Save.armorKind].max : 0);
                 for (int i = 0; i < badges.Count; i++) badges[i].color = i < Save.wanted ? (Mathf.Repeat(Time.unscaledTime * 2, 1) < 0.5f || copSeen ? Hud.Gold : Shapes.Hex("#B08A2E")) : new Color(1, 1, 1, 0.16f);
@@ -241,7 +254,7 @@ namespace PocketPet
                     int inMag = magGun == g && mag >= 0 ? mag : Mathf.Min(gun.Mag, left);
                     gunText.text = gun.Name + "   " + (reloadUntil > 0 ? "reloading" : rangeOn || Deployed ? inMag + " / range" : inMag + " / " + Mathf.Max(0, left - inMag));
                 }
-                medImg.gameObject.SetActive(Save.medkits > 0 && !rangeOn && !Deployed);
+                medImg.gameObject.SetActive(Save.medkits > 0 && !rangeOn && !Deployed && (gunOut || Save.hp < 85));
                 medCount.text = Save.medkits + " left";
                 fireImg.color = !CanFight && !Deployed && !rangeOn ? new Color(0.4f, 0.42f, 0.48f, 0.8f) : reloadUntil > 0 ? Shapes.Hex("#8C3A33") : firing ? Shapes.Hex("#FF6B5E") : Shapes.Hex("#E2463A");
             }
@@ -259,6 +272,8 @@ namespace PocketPet
             firing = down;
             if (!down) return;
             if (Speed == 0) SetSpeed(1);
+            // Behind somebody with the blade out: the big button takes them down.
+            if (gunOut && knifeOut && TakeReady && grab == null) { firing = false; PressKnife(); return; }
             if (!gunOut)
             {
                 if (!rangeOn && !Deployed && Save.gun < 0 && Save.knife < 0) { firing = false; Toast("You have no weapon. Vic sells guns and knives, and Maple Outfitters is on Main Street.", true); return; }
@@ -302,7 +317,7 @@ namespace PocketPet
 
         void WearVest()
         {
-            int want = Save.armor > 0.5f && !InCar && deployVest == null ? Save.armorKind : 0;
+            int want = Save.armor > 0.5f && !InCar && !undressed && deployVest == null ? Save.armorKind : 0;
             if (vestLook != null && (vestKind != want || !vestLook.On)) { vestLook.Off(); vestLook = null; vestKind = -1; }
             if (want > 0 && vestLook == null) { vestLook = Vests.Wear(You.Look, want)?.GetComponent<Vests>(); vestKind = want; }
             if (vestLook != null) vestLook.Wear(Save.armor / Arms.Armor[want].max);
@@ -966,7 +981,7 @@ namespace PocketPet
             Save.minute += 240;
             You.Place(new Vector3(-24, 0, -66.6f), 0);
             Sfx("ui_error_004", 0.7f);
-            Hud.OpenModal("Lights out", new Vector2(920, 520), out var body);
+            Hud.OpenStory("hospital", "Lights out", new Vector2(920, 520), out var body);
             var text = Ui.Label("Text", body, "Everything goes dark...\n\nYou wake up at Maple Clinic four hours later. Dr. Shah: \"You're lucky. Try ducking next time.\" The $" + bill.ToString("N0") + " bill went in with your others."
                 + (wanted ? " The police lost track of you while you were out." : "") + lost, 26, Color.white, false, TextAnchor.UpperLeft);
             Ui.Stretch(text.rectTransform, 0, 0, 0, 90);

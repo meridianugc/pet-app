@@ -437,7 +437,7 @@ namespace PocketPet
                 var at = On(side, c, u, y, 0.02f); var look = Quaternion.LookRotation(-D(OutOf(side).x, 0, OutOf(side).z)); string t = Tags[Pick(Tags.Length, 3)]; float turn = Pick(9, 4) - 4;
                 var g = new GameObject("Spray paint").transform; g.SetParent(Holder, false); g.SetPositionAndRotation(P(at.x, at.y, at.z), look * Quaternion.Euler(0, 0, turn));
                 var edge = Letters(g, Vector3.zero, t, Shapes.Hex(TagColors[Pick(TagColors.Length, 8)]), 2.5f, 0.95f).gameObject.AddComponent<UnityEngine.UI.Outline>();
-                edge.effectColor = Shapes.Hex("#1B1A1E"); edge.effectDistance = Vector2.one * 8; edge.useGraphicAlpha = false;
+                edge.effectColor = Shapes.Hex("#1B1A1E"); edge.effectDistance = Vector2.one * 8 / edge.transform.localScale.x; edge.useGraphicAlpha = false;
             }
 
             void Dish(float x, float y, float z)
