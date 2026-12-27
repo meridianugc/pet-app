@@ -185,11 +185,12 @@ namespace PocketPet
                 if (st.Own.land != "" && Abroad.Here != null) items.Add(new RadialDial.Item { Label = "Crew van", Sub = "Into the terminal, and wherever you like from there. She'll wait.", Icon = "delivery-truck", Pick = () => VanTo(Abroad.Here.Arrive, Abroad.Here.ArriveYaw) });
                 var p = st.Own; string no = FlyBlockMine(st); bool field = Town.FieldArea.Contains(new Vector2(p.x, p.z)); var spot = field ? null : FieldSpot(p);
                 items.Add(new RadialDial.Item { Label = "Fly", Sub = no ?? runway, Icon = "airplane-departure", Enabled = no == null, Pick = () => { StepAboard(st); if (InCabin) Buckle(); } });
+                { string shut = WorksNo(p); float worn = p.fit.Most; items.Add(new RadialDial.Item { Label = "Work on her", Sub = shut ?? (p.fit.light >= 0 ? "There's an amber light on. " : "") + (worn > 0.05f ? PartNames[p.fit.Worst] + " " + Mathf.RoundToInt(worn * 100) + "% worn. " : "Nothing's worn. ") + "Into the hall for repairs, engines, wings, seats and screens.", Icon = "wrench", Enabled = shut == null, Pick = () => WorksEnter(p) }); }
                 items.Add(new RadialDial.Item { Label = "Paint", Sub = "Body, tail, stripe and engines, in your own colors.", Icon = "artist-palette", Tag = "$" + PaintCost(s).ToString("N0"), Pick = () => PaintDial(st) });
                 int fill = FillCost(p); items.Add(new RadialDial.Item { Label = "Fill the tanks", Sub = p.fuel > 0.97f ? "They're full." : Mathf.RoundToInt(p.fuel * 100) + "% left.", Icon = "fuel-pump", Tag = "$" + fill.ToString("N0"), Enabled = p.fuel <= 0.97f && Funds >= fill, Pick = () => { Spend(fill, "Jet fuel"); p.fuel = 1; Toast("Tanks full."); } });
                 if (OwnField && !field) items.Add(new RadialDial.Item { Label = "Send to Eastgate", Sub = spot == null ? (s.Length > 42 ? "Too big for the stands at Eastgate. She lives here." : FieldTier < 3 ? "No room for her there until the field grows." : "Every stand there is taken.") : "The crew flies her over and parks her for you.", Icon = "airplane-arrival", Enabled = spot != null, Pick = () => { Unstand(st); p.At = st.At = spot.Value.at; p.yaw = st.Yaw = spot.Value.yaw; stoodFor = null; Toast("The crew's taking her over to Eastgate."); if (!Shooting) Save.Write(); } });
                 items.Add(new RadialDial.Item { Label = "Logbook", Sub = "Where she's been, what she's been through, and what people call her.", Icon = "open-book", Pick = () => OpenLogbook(st) }); items.Add(new RadialDial.Item { Label = "Your wings", Sub = "Check rides, medals and your best landing at every runway.", Icon = "military-medal", Pick = () => OpenPilotBook(st) });
-                int back = p.leased ? 0 : Mathf.RoundToInt(c.price * 0.65f * Worth(p) / 1000) * 1000; items.Add(new RadialDial.Item { Label = p.leased ? "End the lease" : "Sell", Sub = p.leased ? "Hand her back. What you've paid stays paid." : p.fame > 1 ? "People know her name, so Summit pays " + Mathf.RoundToInt(65 * Worth(p)) + "% of the sticker." : "Summit takes her for 65% of the sticker.", Icon = p.leased ? "waving-hand" : "money-bag", Tag = back > 0 ? "+$" + Millions(back) : "$" + p.daily.ToString("N0") + " a day", Pick = () => LetGoOf(st, back) });
+                int back = p.leased ? 0 : Mathf.RoundToInt((c.price * 0.65f * Worth(p) * (1 - 0.12f * p.fit.Most) + p.fit.spent * 0.4f) / 1000) * 1000; items.Add(new RadialDial.Item { Label = p.leased ? "End the lease" : "Sell", Sub = p.leased ? "Hand her back. What you've paid stays paid." : p.fame > 1 ? "People know her name, so Summit pays " + Mathf.RoundToInt(65 * Worth(p)) + "% of the sticker." : "Summit takes her for 65% of the sticker" + (p.fit.spent > 0 ? ", and pays for some of what you've put into her." : "."), Icon = p.leased ? "waving-hand" : "money-bag", Tag = back > 0 ? "+$" + Millions(back) : "$" + p.daily.ToString("N0") + " a day", Pick = () => LetGoOf(st, back) });
             }
             Hud.OpenDial(s.Name, items, new RadialDial.Options { Icon = "airplane", Confirm = true, Text = (st.Own != null ? st.Own.tail + ". " : "") + c.seats + " seats, " + c.knots + " knots. " + runway + (st.Own != null && st.Own.leased ? " Leased: $" + st.Own.daily.ToString("N0") + " a day" + (st.Own.missed > 0 ? ", " + st.Own.missed + " missed." : ".") : "") });
         }
@@ -231,7 +232,7 @@ namespace PocketPet
             void Part(string name, string now, Action<string> put) => items.Add(new RadialDial.Item { Label = name, Sub = "Pick a color for the " + name.ToLower() + ".", Swatch = Shapes.Hex(now), Tag = "$" + cost.ToString("N0"), Enabled = Funds >= cost, Pick = () => ColorDial(st, name, now, put) });
             Part("Body", p.body, h => p.body = h); Part("Tail", p.fin, h => p.fin = h); Part("Stripe", p.stripe, h => p.stripe = h); Part("Engines", p.engine, h => p.engine = h);
             items.Add(new RadialDial.Item { Label = "Name", Sub = p.name == "" ? "Put a name down her side." : p.name, Icon = "pencil", Tag = "$" + cost.ToString("N0"), Enabled = Funds >= cost, Pick = () => NameOnSide(st) });
-            Hud.OpenDial("Paint", items, new RadialDial.Options { Icon = "artist-palette" });
+            Hud.OpenDial("Paint", items, new RadialDial.Options { Icon = "artist-palette", Offset = new Vector2(works != null ? 330 : 0, 0), Closed = works != null ? (Action)WorksBack : null });
         }
 
         void ColorDial(Stood st, string part, string now, Action<string> put)
@@ -240,7 +241,7 @@ namespace PocketPet
             Hud.OpenDial(part, items, new RadialDial.Options { Icon = "artist-palette", Closed = () => PaintDial(st) });
         }
 
-        void Repaint(Stood st) { if (st.Up) Stand(st); if (!Shooting) Save.Write(); }
+        void Repaint(Stood st) { if (works != null) StartCoroutine(WorksSwap(works, () => { })); if (st.Up) Stand(st); if (!Shooting) Save.Write(); }
 
         void NameOnSide(Stood st) => AskWords("NAME", st.Own.name, 16, v => { if (v == st.Own.name) return; int cost = PaintCost(st.S); if (Funds < cost) return; Spend(cost, "Lettering"); st.Own.name = v; Repaint(st); });
 
