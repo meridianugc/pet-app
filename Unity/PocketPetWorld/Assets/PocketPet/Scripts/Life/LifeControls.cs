@@ -113,10 +113,10 @@ namespace PocketPet
                 DrawMain();
             }
             else { reachNow = null; reach.Clear(); offer = null; }
-            Show(mainImg, big);
-            NearTick(big && You.Current == null && !Hud.OnBike);
+            Show(mainImg, big && !fistsOn && !BigTaken);
+            NearTick(big && !fistsOn && !BigTaken && You.Current == null && !Hud.OnBike);
 
-            bool armed = combatUi.gameObject.activeSelf && !gunOut;
+            bool armed = combatUi.gameObject.activeSelf && !gunOut && !fistsOn;
             Show(gunImg, armed);
             if (armed)
             {
@@ -131,7 +131,7 @@ namespace PocketPet
                     gunImg.transform.Find("Caption").GetComponent<Text>().text = g < 0 && Save.knife >= 0 ? "Knife" : "Gun";
                 }
             }
-            Show(homeImg, big && !combatUi.gameObject.activeSelf && AtYourPlace);
+            Show(homeImg, big && !fistsOn && !combatUi.gameObject.activeSelf && AtYourPlace);
         }
 
         /// The map in the corner (with your health around it), on foot and in the car.

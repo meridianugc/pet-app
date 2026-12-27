@@ -38,14 +38,14 @@ namespace PocketPet
             void Room(string where)
             {
                 var up = new List<Image>();
-                foreach (var i in new[] { mainImg, jumpImg, gunImg, homeImg, proneImg, fireImg, aimImg, reloadImg, crouchImg, coverImg, knifeImg, chokeImg, bodyImg, dumpImg, medImg, shirtImg, fragImg, molotovImg }) if (i != null && i.gameObject.activeInHierarchy) up.Add(i);
+                foreach (var i in new[] { mainImg, jumpImg, gunImg, homeImg, proneImg, fireImg, aimImg, reloadImg, crouchImg, coverImg, knifeImg, chokeImg, bodyImg, dumpImg, medImg, shirtImg, fragImg, molotovImg, fistImg, pickImg, punchImg, fistBlockImg, shoveImg, collarImg, dropArmImg, pocketImg, pickLockImg, kickImg, takeImg, treatImg, putDownImg, prisonImg }) if (i != null && i.gameObject.activeInHierarchy) up.Add(i);
                 var phoneBtn = Hud.Safe.Find("phone").GetComponent<Image>(); if (phoneBtn.gameObject.activeInHierarchy && !gunOut) up.Add(phoneBtn);
                 string over = "";
                 for (int a = 0; a < up.Count; a++)
                     for (int b = a + 1; b < up.Count; b++)
                     {
                         var pa = Hud.Safe.InverseTransformPoint(up[a].rectTransform.TransformPoint(up[a].rectTransform.rect.center)); var pb = Hud.Safe.InverseTransformPoint(up[b].rectTransform.TransformPoint(up[b].rectTransform.rect.center));
-                        if ((pa - pb).magnitude < up[a].rectTransform.rect.width / 2 + up[b].rectTransform.rect.width / 2) over += up[a].name + " on " + up[b].name + "; ";
+                        if ((pa - pb).magnitude < up[a].rectTransform.rect.width * up[a].rectTransform.localScale.x / 2 + up[b].rectTransform.rect.width * up[b].rectTransform.localScale.x / 2) over += up[a].name + " on " + up[b].name + "; ";
                     }
                 Check(where + ": no buttons on top of each other", over == "", over);
             }

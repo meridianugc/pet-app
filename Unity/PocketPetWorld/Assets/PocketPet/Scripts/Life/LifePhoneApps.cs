@@ -79,7 +79,7 @@ namespace PocketPet
             var body = PhonePage("Travel", "airplane"); string here = Save.abroad;
             var goes = new List<(string land, string name, string sub, string photo, string price, bool train)>();
             string Mine(string land) { var p = EveryPlace.FindAll(q => q.Land == land && Owns(q)); return p.Count == 0 ? null : p.Count == 1 ? "You own " + p[0].Name + " here" : "You own " + p.Count + " places here"; }
-            if (here != "norrland")
+            if (here != "norrland" && here != "west")
                 foreach (var land in new[] { "italy", "", "sweden" })
                     if (land != here && (land != "sweden" || SwedenOpen)) goes.Add((land, LandName(land), Mine(land) ?? AirportName(land), land == "italy" ? "travel-italy" : land == "" ? "travel-home" : "travel-sweden", "from $" + Fare(here, land, 0).ToString("N0"), false));
             if (here == "sweden") goes.Add(("norrland", "Kiruvik", "Night train to the northern lights", "travel-north", "$" + TrainFare, true));
@@ -135,6 +135,7 @@ namespace PocketPet
             for (int i = 0; i < Save.fleet.Count; i++) { int idx = i; var o = Save.fleet[i]; all.Add((CarKey(o) + "#" + i, CarName(o.model), Kept(o.garage), cars, "", r => CarForPhoto(r, o), () => CallCar(idx))); }
             all.Insert(Mathf.Min(1, all.Count), ("ride-trail", "Mountain bike", "Ready anywhere", bikes, Save.abroad, BikePhoto, CallBike));
             all.Insert(Mathf.Min(2, all.Count), ("ride-moto", "Dirt bike", Away ? "Back home" : "Ready anywhere", bikes ?? (Away ? "It can't cross the ocean" : null), "", MotoPhoto, CallMoto));
+            for (int i = 0; i < Save.motos.Count; i++) { var o = Save.motos[i]; all.Insert(Mathf.Min(2 + i, all.Count), (MotoKey(o) + "#m" + i, Motorcycles.All[o.model].Full, Away ? "Back home" : "Ready anywhere", bikes ?? (Away ? "It can't cross the ocean" : null), "", r => MotoPhotoOf(r, o), () => CallMoto(o))); }
 
             int at = Mathf.Max(0, all.FindIndex(r => r.key == ridesPick)); var pick = all[at];
             RectTransform Model(Transform p, float x, float y, float w, float h, int i, bool on, Action click)
@@ -144,7 +145,7 @@ namespace PocketPet
                 Flag(c, r.land, 16, 16, 48); return c;
             }
             var big = Model(body, 0, 0, 560, PhoneH, at, true, null); CardWords(big, pick.name, pick.why ?? pick.where, 34, 108);
-            IconButton(big, 20, PhoneH - 108, 520, 88, pick.key.StartsWith("ride-trail") ? "bicycle" : "automobile", pick.key == "rental" ? "Show me where" : pick.key == "ride-trail" || pick.key == "ride-moto" ? "Hop on" : "Bring it to me", pick.why == null || pick.key == "rental" ? Hud.Mint : Panel2, pick.why == null || pick.key == "rental" ? Hud.Ink : Hud.Muted, () =>
+            IconButton(big, 20, PhoneH - 108, 520, 88, pick.key.StartsWith("ride-trail") ? "bicycle" : "automobile", pick.key == "rental" ? "Show me where" : pick.key == "ride-trail" || pick.key.StartsWith("ride-moto") ? "Hop on" : "Bring it to me", pick.why == null || pick.key == "rental" ? Hud.Mint : Panel2, pick.why == null || pick.key == "rental" ? Hud.Ink : Hud.Muted, () =>
             {
                 if (pick.key == "rental") { Hud.CloseModal(); if (rental != null) SetWaypoint(rental.DriverDoor, "Your rental car"); return; }
                 if (pick.why != null) { Toast(pick.why + ".", true); return; }
@@ -190,13 +191,14 @@ namespace PocketPet
 
         // ---------- People ----------
 
-        int personPick = -1;
+        int personPick = -1, personPage;
 
         void OpenPeopleApp()
         {
             var body = PhonePage("People", "red-heart");
             var list = new List<Townie>(townies); int Texts(Townie t) => inbox.FindAll(m => !m.Read && (m.From == t.P.Name || m.From == t.P.First)).Count;
-            list.Sort((a, b) => a.B.met != b.B.met ? b.B.met.CompareTo(a.B.met) : b.B.friend.CompareTo(a.B.friend));
+            list.Sort((a, b) => a.B.met != b.B.met ? b.B.met.CompareTo(a.B.met) : a.B.friend != b.B.friend ? b.B.friend.CompareTo(a.B.friend) : a.Index.CompareTo(b.Index));
+            int pages = (list.Count + 8) / 9; personPage = Mathf.Clamp(personPage, 0, pages - 1);
             var pick = townies.Find(t => t.Index == personPick) ?? list[0];
             const float cw = 250, gap = 14; float ch = (PhoneH - gap * 2) / 3;
             void Face(Transform frame, Townie t, float w, float h)
@@ -205,16 +207,22 @@ namespace PocketPet
                 Photo.Into(frame, Center, Vector2.zero, new Vector2(s, s), "face" + p.Id, Shapes.Hex(p.Color), r => { var a = Avatar.Spawn(r, p.Model, p.Skin, p.Hair, p.Top, p.Bottom, p.Name); a.Play("idle", true, true); return a.gameObject; }, 170, 2, true).transform.SetAsFirstSibling();
             }
             void Hearts(Transform p, Bond b, float x, float y, float s) { for (int i = 0; i < 5; i++) { var d = Ui.Panel("Heart", p, b.friend > i * 20 ? b.dating || b.partner ? Pink : Hud.Coral : new Color(1, 1, 1, 0.22f), true); d.type = Image.Type.Simple; d.raycastTarget = false; At(d.rectTransform, x + i * (s + 6), y, s, s); } }
-            for (int i = 0; i < list.Count && i < 9; i++)
+            for (int i = 0; i < 9 && personPage * 9 + i < list.Count; i++)
             {
-                var t = list[i]; var c = PhotoCard(body, i % 3 * (cw + gap), i / 3 * (ch + gap), cw, ch, null, t.B.met ? null : ActIcons.Art("busts-in-silhouette"), Shapes.Hex(t.P.Color), t == pick, () => { personPick = t.Index; OpenPeopleApp(); });
+                var t = list[personPage * 9 + i]; var c = PhotoCard(body, i % 3 * (cw + gap), i / 3 * (ch + gap), cw, ch, null, t.B.met ? null : ActIcons.Art("busts-in-silhouette"), Shapes.Hex(t.P.Color), t == pick, () => { personPick = t.Index; OpenPeopleApp(); });
                 if (t.B.met) { Face(c.Find("Frame"), t, cw, ch); Hearts(c, t.B, 16, ch - 30, 16); }
                 Words(c, t.B.met ? t.P.First : "Someone new", 16, ch - 68, cw - 28, 34, 24, Color.white); Badge(c, Texts(t), 10, 10);
+            }
+            // More faces to either side.
+            foreach (int s in new[] { -1, 1 })
+            {
+                int to = personPage + s; if (to < 0 || to >= pages) continue;
+                var more = Hud.RoundButton(body, "up", new Color(0, 0, 0, 0.6f), Color.white, 72, () => { personPage = to; OpenPeopleApp(); }, out _); var mr = (RectTransform)more.transform; At(mr, s < 0 ? -30 : 3 * (cw + gap) - 50, PhoneH / 2 - 36, 72, 72); mr.pivot = new Vector2(0.5f, 0.5f); mr.anchoredPosition += new Vector2(36, -36); mr.localRotation = Quaternion.Euler(0, 0, s < 0 ? 90 : -90);
             }
             // The one you picked: what they last said, and a wheel of what you can do.
             float x0 = 3 * (cw + gap) + 4, w = PhoneW - x0; var side = Box(body, x0, 0, w, PhoneH - 104, Panel1); var b0 = pick.B; float cx = w - 236, cy = 270;
             Words(side.transform, b0.met ? pick.P.Name : "Someone new", 26, 16, 420, 52, 34, Color.white); Words(side.transform, b0.met ? People.Tier(b0) : "Say hi when you see them", 26, 64, 400, 34, 22, b0.partner || b0.dating ? Pink : Hud.Mint);
-            string where = pick.Mode == 1 ? "At your place" : pick.Mode == 2 ? "On a date with you" : !pick.Out ? "At home" : pick.SpotIndex >= 0 ? People.Spots[pick.SpotIndex].place : "Out and about";
+            string where = pick.Mode == 1 ? "At your place" : pick.Mode == 2 ? "On a date with you" : !pick.Out && !pick.Far ? "At home" : pick.SpotIndex >= 0 ? People.Spots[pick.SpotIndex].place : "Out and about";
             PicLine(side.transform, new Vector2(26, -108), 330, "round-pushpin", where, 20);
             float my = 160; var said = inbox.FindAll(m => m.From == pick.P.Name || m.From == pick.P.First);
             for (int i = 0; i < Mathf.Min(3, said.Count); i++) { var m = said[i]; var bub = Box(side.transform, 26, my, 320, 104, i == 0 ? new Color(0.24f, 0.32f, 0.52f) : new Color(0.2f, 0.26f, 0.42f), () => OpenFrom(OpenPeopleApp, OpenMessages)); Words(bub.transform, m.Text, 16, 6, 290, 92, 19, Color.white, TextAnchor.MiddleLeft, false); my += 116; }
@@ -365,7 +373,7 @@ namespace PocketPet
             Words(body, bags + " bags · +$" + pay.ToString("N0") + " today", PhoneW - 330, 0, 330, 66, 27, Hud.Mint, TextAnchor.MiddleRight);
             var here = Markets.FindAll(m => m.City == runnerCity); const float top = 84, mw = 980; float h = PhoneH - top; Vector2 lo = new Vector2(1e9f, 1e9f), hi = -lo;
             foreach (var m in here) { lo = Vector2.Min(lo, Flat2(m.At)); hi = Vector2.Max(hi, Flat2(m.At)); }
-            string land = here[0].At.z < -24000 ? "norrland" : here[0].At.z < -15000 ? "sweden" : here[0].At.z < -5000 ? "italy" : "";
+            string land = here[0].At.z < -24000 ? "norrland" : here[0].At.z < -15000 ? "sweden" : here[0].At.z < -5000 && here[0].At.x > 3500 ? "west" : here[0].At.z < -5000 ? "italy" : "";
             var mid = (lo + hi) / 2; float scale = Mathf.Min(1.4f, Mathf.Min((mw - 260) / Mathf.Max(1, hi.x - lo.x), (h - 200) / Mathf.Max(1, hi.y - lo.y)));
             var map = PhotoCard(body, 0, top, mw, h, null, null, Panel1, false, null); MapInto(map, land, mid, scale, mw, h);
             var fadeOut = map.Find("Frame/Fade"); if (fadeOut != null) fadeOut.gameObject.SetActive(false);

@@ -56,6 +56,7 @@ namespace PocketPet
             j.zone = zoneRect;
             j.ring = ringImage.rectTransform;
             j.ringImage = ringImage;
+            Ui.OwnSheet(ringImage);
             Ui.Place(j.ring, new Vector2(0, 0), new Vector2(0, 0), new Vector2(26, 30), new Vector2(150, 150));
             var inner = Ui.Panel("Inner", j.ring, new Color(1, 1, 1, 0.18f), true);
             inner.type = Image.Type.Simple; inner.raycastTarget = false;
@@ -156,9 +157,9 @@ namespace PocketPet
             {
                 if (released) { Finger = -99; if (armed) SetLock(true); armed = false; lockHold = 0; }
                 Value = Locked ? Vector2.up : Vector2.zero;
-                center = Vector2.Lerp(center, home, dt * 10);
+                center = Ui.Ease(center, home, dt * 10);
                 ring.anchoredPosition = center;
-                knob.anchoredPosition = Vector2.Lerp(knob.anchoredPosition, Locked ? new Vector2(0, ring.rect.width * 0.42f) : Vector2.zero, dt * 22);
+                knob.anchoredPosition = Ui.Ease(knob.anchoredPosition, Locked ? new Vector2(0, ring.rect.width * 0.42f) : Vector2.zero, dt * 22);
                 Rim = false;
                 Visuals(Locked ? 1 : 0, dt);
                 return;
@@ -202,7 +203,7 @@ namespace PocketPet
             ringImage.color = new Color(1, 1, 1, Mathf.Lerp(0.42f, 0.6f, active));
             bool run = SteerOnly ? amount >= RunPush : Running;
             var want = run ? Hud.Gold : Hud.Mint;
-            knobImage.color = Color.Lerp(knobImage.color, want, dt * 12);
+            knobImage.color = Ui.Ease(knobImage.color, want, dt * 12);
             knob.localScale = Vector3.one * Mathf.Lerp(1f, 1.12f, amount);
             if (Finger == -99) padShown = Mathf.MoveTowards(padShown, Locked ? 1 : 0, dt * 7);
             bool pad = padShown > 0.01f;

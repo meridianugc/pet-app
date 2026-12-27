@@ -42,7 +42,7 @@ namespace PocketPet
             if (Speed == 0) SetSpeed(1);
             if (gunOut || GunNow < 0 && Save.knife < 0) return;
             if (GunNow < 0) knifeOut = true;
-            You.CancelAll();
+            You.CancelAll(); if (fistsOn) LowerFists();
             gunOut = true;
             nextShot = Mathf.Max(nextShot, Time.time + 0.3f);
             lastShotAt = Mathf.Max(lastShotAt, Time.time - 4);     // out for a few seconds at least

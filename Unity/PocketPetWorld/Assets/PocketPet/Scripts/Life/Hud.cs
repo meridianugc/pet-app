@@ -264,7 +264,7 @@ namespace PocketPet
             // Needs, beside the map: a round gauge with a picture for each need that is running low, and nothing at
             // all while you're fine.
             var needs = Ui.Panel("Needs", safe, new Color(0, 0, 0, 0.001f), false, 2f);
-            needsPanel = needs.rectTransform;
+            needsPanel = needs.rectTransform; Ui.OwnSheet(needs);
             Ui.Place(needsPanel, new Vector2(0, 1), new Vector2(0, 1), new Vector2(232, -18), new Vector2(0, 96));
             needs.raycastTarget = false;
             for (int i = 0; i < 6; i++)
@@ -345,7 +345,7 @@ namespace PocketPet
             // Bubble.
             var bub = Ui.Panel("Bubble", Root, GlassLight, false, 1.2f);
             Ui.Shadow(bub, 0.2f, 5);
-            bubble = bub.rectTransform;
+            bubble = bub.rectTransform; Ui.OwnSheet(bub);
             bubble.pivot = new Vector2(0.5f, 0);
             bubble.sizeDelta = new Vector2(380, 70);
             bubbleDot = Ui.Panel("Dot", bubble, Coral, true);
@@ -362,7 +362,7 @@ namespace PocketPet
             // A second bubble for whoever you're talking to.
             var rep = Ui.Panel("Reply", Root, GlassLight, false, 1.2f);
             Ui.Shadow(rep, 0.2f, 5);
-            reply = rep.rectTransform;
+            reply = rep.rectTransform; Ui.OwnSheet(rep);
             reply.pivot = new Vector2(0.5f, 0);
             reply.sizeDelta = new Vector2(380, 70);
             replyDot = Ui.Panel("Dot", reply, Shapes.Hex("#FF7FB0"), true);
@@ -378,7 +378,7 @@ namespace PocketPet
 
             // Toast.
             toastBg = Card("Toast", Root, Glass);
-            toast = toastBg.rectTransform;
+            toast = toastBg.rectTransform; Ui.OwnSheet(toastBg);
             Ui.Place(toast, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -160), new Vector2(640, 64));
             toastText = Ui.Label("Text", toast, "", 24, Text, true);
             Ui.Stretch(toastText.rectTransform, 22, 22, 6, 6);
@@ -449,7 +449,7 @@ namespace PocketPet
                 if (needAt[i].gameObject.activeSelf != on) needAt[i].gameObject.SetActive(on);
                 if (!on) continue;
                 needFills[i].fillAmount = Mathf.Clamp(Mathf.Round(s.needs[i] * 2) / 200f, 0.04f, 1);   // in half percents: any change lays the whole screen out anew
-                needFills[i].color = Needs.BarColor(Mathf.Round(s.needs[i]));
+                needFills[i].color = Ui.Ease(needFills[i].color, Needs.BarColor(Mathf.Round(s.needs[i])), Time.unscaledDeltaTime * 5);
                 var at = new Vector2(nx + 50, 62);
                 if (needAt[i].anchoredPosition != at) needAt[i].anchoredPosition = at;
                 nx += 100;
@@ -691,25 +691,25 @@ namespace PocketPet
                 int level = Skills.Level(s.skills[i]);
                 float part = (level + (level < Skills.Max ? Skills.Into(s.skills[i]) : 0)) / Skills.Max;
                 var cell = Ui.Rect("Skill", body);
-                Ui.Place(cell, new Vector2(0, 1), new Vector2(0, 1), new Vector2(i % 4 * 228, -46 - i / 4 * 262), new Vector2(220, 256));
+                Ui.Place(cell, new Vector2(0, 1), new Vector2(0, 1), new Vector2(i % 5 * 184, -46 - i / 5 * 262), new Vector2(180, 256));
                 Image Ring(Color c)
                 {
                     var r = Ui.Rect("Ring", cell).gameObject.AddComponent<Image>();
                     r.sprite = Icons.Ring(0.12f); r.color = c; r.raycastTarget = false;
-                    Ui.Place(r.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -4), new Vector2(180, 180));
+                    Ui.Place(r.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -4), new Vector2(166, 166));
                     return r;
                 }
                 Ring(new Color(1, 1, 1, 0.1f));
                 var fill = Ring(level > 0 ? Mint : Gold);
                 fill.type = Image.Type.Filled; fill.fillMethod = Image.FillMethod.Radial360; fill.fillOrigin = (int)Image.Origin360.Top; fill.fillClockwise = true;
                 fill.fillAmount = part;
-                Art(cell, ActIcons.Card(Skills.Names[i], "skills"), new Vector2(0, 34), 100);
+                Art(cell, ActIcons.Card(Skills.Names[i], "skills"), new Vector2(0, 40), 92);
                 var chip = Ui.Panel("Level", cell, level > 0 ? Mint : new Color(0.25f, 0.28f, 0.38f), true); chip.type = Image.Type.Simple;
-                Ui.Place(chip.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(62, -160), new Vector2(50, 50));
+                Ui.Place(chip.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(56, -150), new Vector2(50, 50));
                 var lv = Ui.Label("N", chip.transform, level.ToString(), 26, level > 0 ? Ink : Color.white, true);
                 Ui.Stretch(lv.rectTransform);
                 var name = Ui.Label("Name", cell, Skills.Names[i], 23, Text, true);
-                Ui.Place(name.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 30), new Vector2(220, 34));
+                Ui.Place(name.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 38), new Vector2(180, 34));
             }
         }
     }

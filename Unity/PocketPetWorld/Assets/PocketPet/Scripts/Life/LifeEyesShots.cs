@@ -81,7 +81,7 @@ namespace PocketPet
                 OpenWeaponWheel(); yield return Play(0.4f); yield return Still("1298-wheel"); Hud.CloseMenu(); OpenWeaponWheel(Arms.Pistol); yield return Play(0.4f); yield return Still("1299-pistols"); Hud.CloseMenu();
                 foreach (var g in Save.guns.ToArray()) { Save.wanted = 0; Save.hp = 100; ClearFoes(); ClearCruisers(); gunOut = false; yield return null; CarryGun(g); yield return Shoot(Arms.Guns[g].Name); }
                 Save.wanted = 0; ClearFoes(); ClearCruisers();
-                Bare(true, 0); Save.guns.AddRange(new[] { 5, 6 }); Save.gun = 5; Save.ammo[0] = 60; Save.wanted = 0; Arrested(); yield return Play(0.5f); yield return Still("1294-busted");
+                Bare(true, 0); Save.guns.AddRange(new[] { 5, 6 }); Save.gun = 5; Save.ammo[0] = 60; Save.wanted = 0; Arrested(); yield return Play(0.5f); yield return Still("1294-busted"); yield return OutOfTheStation();
                 Check("an arrest leaves your guns", Save.guns.Count == 2 && Save.gun == 5, Save.guns.Count + " guns");
                 Hud.CloseModal(); Save.wanted = 0; Save.dealOn = true; yield return Stand(street, 90, 0); yield return Play(0.5f); Check("after the arrest the Fire button is there", Up()); yield return Shoot("after the arrest"); yield return Still("1295-after-arrest");
                 SwitchView(); yield return Play(1.2f); Check("third person: the Fire button is there", Up()); yield return Still("1296-third-person"); SwitchView();

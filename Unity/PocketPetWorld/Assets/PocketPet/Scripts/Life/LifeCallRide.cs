@@ -32,6 +32,7 @@ namespace PocketPet
             string bikes = BikeBlocked(), cars = CarCallBlocked();
             Add("Mountain bike", "Trails, sidewalks, alleys  ·  free", bikes, "ride-trail", BikePhoto, CallBike);
             Add("Dirt bike", "Fast, and fits anywhere  ·  free", bikes ?? (Away ? "It can't cross the ocean" : null), "ride-moto", MotoPhoto, CallMoto);
+            foreach (var m in Save.motos) { var o = m; Add(Motorcycles.All[o.model].Full, "Right under you", bikes ?? (Away ? "It can't cross the ocean" : null), MotoKey(o), r => MotoPhotoOf(r, o), () => CallMoto(o)); }
             var mine = PackCurrent();
             Add(CarName(Save.car), "Drives over to you", cars ?? (carStolen ? MateName + " has it right now" : Save.repo ? "Repossessed. Pay your bills to get it back" : Arriving(MyCar) ? "Already on its way" : null), CarKey(mine), r => CarForPhoto(r, mine), () => CallCar(-1));
             if (superCar != null && Save.garage >= 2)
@@ -144,52 +145,6 @@ namespace PocketPet
             Sfx("ui_pluck_001", 0.4f);
         }
 
-        void CallMoto()
-        {
-            if (BikeBlocked() != null || Away || riding) return;
-            if (You.Bike != null) You.Bike.Dismount();
-            You.ResetAll();
-            var (at, yaw, here) = BikeSpot(1.05f);
-            at.y = Town.GroundY(at.x, at.z, SandFeet.Ground(at));
-            if (moto == null)
-            {
-                moto = Car.Spawn(transform, DirtBike.Spec, at, yaw);
-                moto.SetUpSound();
-                moto.Bumped += v => { Sfx("ui_error_004", 0.5f); Buzz(); Rig.Knock(v); };
-                moto.Landed += Landed;
-                moto.GetComponent<DirtBike>().Passenger = Mochi;
-                var t = moto.gameObject.AddComponent<Thing>();
-                t.Id = "moto"; t.Title = DirtBike.Spec.Full;
-                t.Add(new Act { Name = "Ride the dirt bike", Minutes = 0.5f, Anim = "idle", Blocked = s => PalmBlocked(), OnDone = l => l.RideMoto() });
-            }
-            moto.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
-            moto.Stop(); moto.Running = false;
-            PlaceMotoThing();
-            if (here) RideMoto();
-            else { Toast("Your dirt bike is out front, by the gate."); Sfx("ui_pluck_001", 0.4f); }
-        }
-
-        void RideMoto()
-        {
-            if (InCar || riding || moto == null) return;
-            rentOld = MyCar;
-            MyCar = moto;
-            riding = true;
-            moto.Fuel = 100;
-            moto.GetComponent<DirtBike>().Seat(Save.body, Save.skin, Save.hair, Save.top, Save.bottom, Save.under, Save.socks, Save.shoes);
-            EnterCar();
-            moto.RevUp(1.2f);
-        }
-
-        /// Called from EndRide: you stepped off, and it stays right there on its stand.
-        void MotoEnded(Car car)
-        {
-            Rig.CloseChase = false;
-            if (car == null || car != moto) return;
-            moto.GetComponent<DirtBike>().Empty();
-            PlaceMotoThing();
-        }
-
         void PlaceMotoThing()
         {
             var t = moto.GetComponent<Thing>();
@@ -207,7 +162,9 @@ namespace PocketPet
                 BikeStandSpot(myBike);
                 if ((Flat(myBike.transform.position) - Flat(me)).sqrMagnitude > 160 * 160) { Destroy(myBike.gameObject); myBike = null; }
             }
-            if (moto != null && MyCar != moto && (Flat(moto.transform.position) - Flat(me)).sqrMagnitude > 160 * 160) { Destroy(moto.gameObject); moto = null; }
+            float gone = motoLoan ? 30 : 160;
+            if (moto != null && MyCar != moto && (Flat(moto.transform.position) - Flat(me)).sqrMagnitude > gone * gone) { Destroy(moto.gameObject); moto = null; motoOf = null; motoLoan = false; }
+            MotoTick(dt);
             ArriveTick(dt);
         }
 

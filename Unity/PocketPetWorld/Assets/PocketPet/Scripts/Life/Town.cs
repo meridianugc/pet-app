@@ -38,14 +38,14 @@ namespace PocketPet
 
         public readonly List<Road> Roads = new List<Road>();
         /// Building blocks with their roof height (footprint, top y): what a sniper's bullet can't pass through.
-        public readonly List<(Rect foot, float top)> Roofs = new List<(Rect, float)>();
+        public List<(Rect foot, float top)> Roofs = new List<(Rect, float)>();
         public readonly List<Node> Nodes = new List<Node>();
-        public readonly List<Rect> Solids = new List<Rect>();
-        public readonly List<Rect> Parking = new List<Rect>();
-        public readonly List<(Rect area, Color color, int layer)> Map = new List<(Rect, Color, int)>();
+        public List<Rect> Solids = new List<Rect>();        // not readonly: a piece of a big land being made has its own (TownPieces.cs)
+        public List<Rect> Parking = new List<Rect>();
+        public List<(Rect area, Color color, int layer)> Map = new List<(Rect, Color, int)>();
         /// Where something can disappear.
         public readonly List<Vector3> Dumpsters = new List<Vector3>();
-        public readonly List<(Vector2 at, Color color, string label)> Pins = new List<(Vector2, Color, string)>();
+        public List<(Vector2 at, Color color, string label)> Pins = new List<(Vector2, Color, string)>();
         public readonly List<Renderer> LampGlows = new List<Renderer>();
         public readonly List<Light> StreetLights = new List<Light>();
         public readonly List<Transform> Showroom = new List<Transform>();   // display car spots
@@ -117,6 +117,7 @@ namespace PocketPet
             AirportRoads();
             StripRoads();
             LegendsRoads();
+            IronRoads();
             DriftRoads();
             I35Roads();
             DiagonalRoads();
@@ -154,7 +155,7 @@ namespace PocketPet
             Launch.Did("roads");
             Launch.Run(Houses, Shops, Park, GasStation, Dealer, Willow, Highway, Flats, LoopHighway, City, Skyline, Overpasses, HighwayExtras, DuneLand, CottageLand,
                 SilverBay, I10Dressing, I35Dressing, DiagonalDressing, BeltwayDressing, I10WestDressing, US287Dressing, PalmShores, Pinecrest, Airport, DragStrip,
-                Legends, DriftPark, F1Circuit, EastgateField, FarPlaces, HomeDriveways, Lamps, StreetLife, HideBehind);
+                Legends, IronHorse, DriftPark, F1Circuit, EastgateField, FarPlaces, HomeDriveways, Lamps, StreetLife, HideBehind);
         }
 
         void DrawRoad(Road r)
@@ -733,6 +734,7 @@ namespace PocketPet
             var q = new Vector2(p.x, p.z);
             if (!World.Contains(q)) return Abroad.Walkable(q) && !Basement.StopsWalk(p.x, p.z);
             if (Manor.In(p)) return !Manor.Blocked(q);
+            if (WestDive.InTube(p.x, p.z, out float off)) return Mathf.Abs(off) < TubeHalf - 0.6f;
             if (ParkingGarage.At(p) != null) return false;      // only you go in there (see StepOk)
             foreach (var r in Solids) if (r.Contains(q)) return false;
             return !CargoTunnel.StopsWalk(p.x, p.z) && !Basement.StopsWalk(p.x, p.z) && !WayStopsWalk(p);
@@ -751,7 +753,7 @@ namespace PocketPet
                 if (Basement.In(from) || Basement.GroundY(to.x, to.z, from.y, out _)) return true;
             }
             bool inside = ParkingGarage.At(to) != null;
-            if (!inside && ParkingGarage.At(from) == null) return Walkable(to);
+            if (!inside && ParkingGarage.At(from) == null) return Walkable(to) && (to.z > -5000 || Abroad.StepsTo(from, to, Abroad.Feet));
             from.y = to.y = ParkingGarage.FootY;
             return !ParkingGarage.Wall(from, to, false) && (inside || Walkable(to));
         }
@@ -765,6 +767,7 @@ namespace PocketPet
             if (AirportArea.Contains(new Vector2(p.x, p.z))) return "Maple International";
             if (StripArea.Contains(new Vector2(p.x, p.z))) return "Redline Dragway";
             if (LegendsArea.Contains(new Vector2(p.x, p.z))) return "Legends";
+            if (IronArea.Contains(new Vector2(p.x, p.z))) return "Iron Horse Cycles";
             if (DriftArea.Contains(new Vector2(p.x, p.z))) return "Sidewinder Drift Park";
             if (Circuit.Area.Contains(new Vector2(p.x, p.z))) return "Silver Bay Circuit";
             if (p.x < Mtn.East - 6) return Mtn.Place(p);

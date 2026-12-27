@@ -11,7 +11,7 @@ namespace PocketPet
         class AwayDriver
         {
             public Car Car; public readonly List<Vector3> Line = new List<Vector3>(); public readonly List<float> Top = new List<float>();
-            public int Node, Edge = -1; public float Speed, Cruise, Dodge, Stuck, Ghost, Along; public Vector3 At;
+            public int Node, Edge = -1; public bool Outer; public float Speed, Cruise, Dodge, Stuck, Ghost, Along; public Vector3 At;
         }
 
         const int AwayCars = 12;
@@ -59,13 +59,14 @@ namespace PocketPet
             var seen = Rig.Cam.WorldToViewportPoint(mid + Vector3.up); if (far < 210 && seen.z > 0 && seen.x > -0.1f && seen.x < 1.1f) return false;
             foreach (var o in awayDrivers) if (o != d && (Flat(o.At) - mid).magnitude < 26) return false;
             var dir = (b - a).normalized;
-            d.Line.Clear(); d.Top.Clear(); d.Line.Add(mid + Right(dir) * AwayLane(e)); d.Top.Add(40); d.Node = back ? e.A : e.B; d.Edge = k;
-            d.Cruise = (e.Road.Width > 7.4f ? 11 : 9) + Random.value * 3; d.Speed = d.Cruise * 0.7f; d.Along = d.Dodge = d.Stuck = 0;
-            Ahead(d); d.At = d.Line[0];
+            d.Outer = Random.value < 0.5f; d.Line.Clear(); d.Top.Clear(); d.Line.Add(mid + Right(dir) * AwayLane(e, d)); d.Top.Add(40); d.Node = back ? e.A : e.B; d.Edge = k;
+            d.Cruise = (e.Road.Width > 20 ? 17 : e.Road.Width > 7.4f ? 11 : 9) + Random.value * 3; d.Speed = d.Cruise * 0.7f; d.Along = d.Dodge = d.Stuck = 0;
+            Ahead(d); d.At = d.Line[0]; d.At.y = Abroad.H(d.At.x, d.At.z); if (Abroad.TunnelAt(new Vector3(d.At.x, West.TubeY(200), d.At.z), 4) != null) return false; if (d.Car != null) { var st = d.Car.transform.position; st.y = d.At.y; d.Car.transform.position = st; }
             return d.Line.Count > 1;
         }
 
-        static float AwayLane(REdge e) => Mathf.Clamp(e.Road.Width / 4, 1.2f, 2.3f);
+        /// Middle of the lane, right of the middle line. The wide coast highway has two lanes each way.
+        static float AwayLane(REdge e, AwayDriver d) => e.Road.Width > 20 ? d.Outer ? 8.1f : 3.65f : Mathf.Clamp(e.Road.Width / 4, 1.2f, 2.3f);
 
         /// Adds the next roads to a driver's line until it reaches far enough ahead. Corners are rounded off.
         void Ahead(AwayDriver d)
@@ -73,7 +74,7 @@ namespace PocketPet
             float left = -d.Along; for (int i = 0; i + 1 < d.Line.Count; i++) left += (d.Line[i + 1] - d.Line[i]).magnitude;
             for (int guard = 0; left < 90 && guard < 40; guard++)
             {
-                var e = rEdges[d.Edge]; var n = rNodes[d.Node]; var from = rNodes[e.A == d.Node ? e.B : e.A].P; var d0 = (n.P - from).normalized; float lane0 = AwayLane(e);
+                var e = rEdges[d.Edge]; var n = rNodes[d.Node]; var from = rNodes[e.A == d.Node ? e.B : e.A].P; var d0 = (n.P - from).normalized; float lane0 = AwayLane(e, d);
                 // Mostly straight on, never back the way it came unless the road ends.
                 int next = -1; float best = -1;
                 foreach (var (to, k) in n.Adj)
@@ -89,7 +90,7 @@ namespace PocketPet
                     var side = Right(d0) * lane0; for (int i = 0; i <= 6; i++) { float a = i / 6f * Mathf.PI; Put(n.P - d0 * 4 + side * Mathf.Cos(a) + d0 * Mathf.Sin(a) * 2.6f, 3); }
                     d.Node = e.A == d.Node ? e.B : e.A; continue;
                 }
-                var f = rEdges[next]; int into = f.A == d.Node ? f.B : f.A; var d1 = (rNodes[into].P - n.P).normalized; float lane1 = AwayLane(f), cos = Vector3.Dot(d0, d1);
+                var f = rEdges[next]; int into = f.A == d.Node ? f.B : f.A; var d1 = (rNodes[into].P - n.P).normalized; float lane1 = AwayLane(f, d), cos = Vector3.Dot(d0, d1);
                 if (cos > 0.9f) { var r = (Right(d0) + Right(d1)).normalized; Put(n.P + r * (lane0 + lane1) / 2 / Mathf.Max(0.8f, Vector3.Dot(r, Right(d0))), cos > 0.99f ? 40 : 11); }
                 else
                 {
@@ -132,10 +133,10 @@ namespace PocketPet
             Ahead(d);
             var way = d.Line[1] - d.Line[0]; float len = Mathf.Max(way.magnitude, 0.01f); way /= len; var at = d.Line[0] + way * Mathf.Min(d.Along, len);
             // Round what's parked at the curb.
-            bool blocked = false; var right = Right(way); for (int i = 0; i < 5; i++) { var q = at + way * (i * 3 - 1.5f) + right * 0.95f; if (Abroad.Here.Hit(new Vector2(q.x, q.z))) { blocked = true; break; } }
+            bool blocked = false; var right = Right(way); for (int i = 0; i < 5; i++) { var q = at + way * (i * 3 - 1.5f) + right * 0.95f; if (Abroad.Here.Hit(new Vector2(q.x, q.z), at.y)) { blocked = true; break; } }
             d.Dodge = Mathf.MoveTowards(d.Dodge, blocked ? 1.5f : 0, dt * Mathf.Min(1.6f, d.Speed * 0.22f)); at -= right * d.Dodge;
             // On the road's slope, front and back.
-            at.y = Abroad.H(at.x, at.z); var nose = at + way * 1.4f; nose.y = Abroad.H(nose.x, nose.z); var tail = at - way * 1.4f; tail.y = Abroad.H(tail.x, tail.z); d.At = at;
+            float was = pos.y; at.y = Abroad.Level(at.x, at.z, was); var nose = at + way * 1.4f; nose.y = Abroad.Level(nose.x, nose.z, was); var tail = at - way * 1.4f; tail.y = Abroad.Level(tail.x, tail.z, was); d.At = at;
             car.Drive(at, Quaternion.Slerp(car.transform.rotation, Quaternion.LookRotation(nose - tail), Mathf.Min(1, dt * 8)), d.Speed, braking || d.Speed < 0.2f);
             car.SetLights(night);
         }
