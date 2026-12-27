@@ -137,7 +137,8 @@ namespace PocketPet
             {
                 Put(way[0] + Vector3.up * 0.05f, Quaternion.LookRotation(way[1] - way[0]).eulerAngles.y);
                 int at = 1, bumps = 0; float clock = 0, still = 0; bool stuck = false;
-                void Bump(float v) { bumps++; if (bumps < 5) Note("  bump " + v.ToString("0.0") + " at " + MyCar.transform.position.ToString("0.0")); }
+                // Traffic running into you is no fault of the road.
+                void Bump(float v) { if (MyCar.BumpedInto != null) { Note("  another car, " + v.ToString("0.0") + " at " + MyCar.transform.position.ToString("0.0")); return; } bumps++; if (bumps < 5) Note("  bump " + v.ToString("0.0") + " at " + MyCar.transform.position.ToString("0.0")); }
                 MyCar.Bumped += Bump;
                 while (at < way.Length)
                 {

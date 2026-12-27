@@ -9,6 +9,8 @@ namespace PocketPet
     public partial class Car
     {
         public event System.Action<float> Bumped;
+        /// What the last Bumped was against: another car, or something that stands still (null).
+        public Car BumpedInto { get; private set; }
 
         Vector3 recoil;            // the little roll back after a crash, fading out
         Vector2 jolt, joltV;       // the body rocking on its springs: x nose down, y roll
@@ -239,12 +241,12 @@ namespace PocketPet
                 if (square) recoil += n * Mathf.Min(took * 0.16f, 3f);
                 float ahead = Vector3.Dot(n, transform.forward), side = Vector3.Dot(n, transform.right);
                 joltV += new Vector2(-ahead, -side) * Mathf.Min(took * 5f, 75f);
-                if (took > (gives ? 2 : 4)) { scrape = 0; Bumped?.Invoke(took); }
+                if (took > (gives ? 2 : 4)) { scrape = 0; BumpedInto = other; Bumped?.Invoke(took); }
             }
             else
             {
                 scrape += dt;
-                if (scrape > 0.35f && before > 6 && theirs.sqrMagnitude < 0.25f) { scrape = 0; rubbed = true; Bumped?.Invoke(before * 0.3f); rubbed = false; }
+                if (scrape > 0.35f && before > 6 && theirs.sqrMagnitude < 0.25f) { scrape = 0; rubbed = true; BumpedInto = other; Bumped?.Invoke(before * 0.3f); rubbed = false; }
             }
             return into;
         }
