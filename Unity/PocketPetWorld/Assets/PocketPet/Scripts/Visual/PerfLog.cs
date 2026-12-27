@@ -144,7 +144,11 @@ namespace PocketPet
             Resources.UnloadUnusedAssets();
         }
 
-        string Line() => $"{DateTime.Now:HH:mm:ss} {Fps:0} fps of {Pace.Target}, {Pace.Uneven * 100:0}% uneven, slowest {worst * 1000:0} ms, {Work()}{UsedGb:0.00} GB used, {LeftGb:0.00} GB left ({Split()}), {HeatWords[Mathf.Clamp(Heat, 0, 3)]}{(PocketPetLowPower() != 0 ? ", low power mode" : "")}, look {Tier}, {(Where != null ? Where() : "")}";
+        // How fast the battery drains is the one true reading of the heat the whole phone makes. A phone
+        // on the charger, or with its screen turned right up, gets hot without the game's help.
+        static string Battery() => SystemInfo.batteryLevel < 0 ? "" : $", battery {SystemInfo.batteryLevel * 100:0}%{(SystemInfo.batteryStatus == BatteryStatus.Charging ? " and charging" : SystemInfo.batteryStatus == BatteryStatus.Discharging ? "" : " and plugged in")}, screen {Screen.brightness * 100:0}% bright";
+
+        string Line() => $"{DateTime.Now:HH:mm:ss} {Fps:0} fps of {Pace.Target}, {Pace.Uneven * 100:0}% uneven, slowest {worst * 1000:0} ms, {Work()}{UsedGb:0.00} GB used, {LeftGb:0.00} GB left ({Split()}), {HeatWords[Mathf.Clamp(Heat, 0, 3)]}{(PocketPetLowPower() != 0 ? ", low power mode" : "")}{Battery()}, look {Tier}, {(Where != null ? Where() : "")}";
 
         // How long the scripts, the draw commands and the graphics chip each took, so a slow stretch shows which one it was.
         readonly FrameTiming[] timing = new FrameTiming[1];

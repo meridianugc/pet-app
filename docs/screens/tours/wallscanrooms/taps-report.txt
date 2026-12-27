@@ -1,34 +1,46 @@
-PASS  the great hall: 6503 squares to walk on, 1000 edges, 0 blocked with nothing there
+FAIL  the great hall: 6500 squares to walk on, 1006 edges, 3 blocked with nothing there (5238, 3696) (5246, 3696) (5230, 3696)
+    all of the great hall: 5238,3696/0.0 5246,3696/0.0 5230,3696/0.0
 PASS  the hotel: 209 squares to walk on, 120 edges, 0 blocked with nothing there
 PASS  16 taps at the walls round the round table all stay in the room  (0 went through)
-PASS  level 4: 1229 squares to walk on, 810 edges, 0 blocked with nothing there
+FAIL  level 4: 1220 squares to walk on, 800 edges, 6 blocked with nothing there (8850, 3671) (8851, 3671) (8835, 3651) (8855, 3671) (8856, 3671) (8837, 3647)
+    all of level 4: 8850,3671/0.0 8851,3671/0.0 8835,3651/0.0 8855,3671/0.0 8856,3671/0.0 8837,3647/none
 PASS  got to level 1
-PASS  level 1: 2502 squares to walk on, 792 edges, 0 blocked with nothing there
+FAIL  level 1: 2497 squares to walk on, 792 edges, 5 blocked with nothing there (8238, 3655) (8248, 3655) (8228, 3655) (8258, 3655) (8218, 3655)
+    all of level 1: 8238,3655/0.0 8248,3655/0.0 8228,3655/0.0 8258,3655/0.0 8218,3655/0.0
 PASS  got to level 2
-PASS  level 2: 3734 squares to walk on, 898 edges, 0 blocked with nothing there
+FAIL  level 2: 3733 squares to walk on, 898 edges, 1 blocked with nothing there (8406, 3671)
+    all of level 2: 8406,3671/0.0
 PASS  got to level 3
-PASS  level 3: 2146 squares to walk on, 1030 edges, 0 blocked with nothing there
+PASS  level 3: 2145 squares to walk on, 1040 edges, 0 blocked with nothing there
 PASS  got to level 5
-PASS  level 5: 1410 squares to walk on, 518 edges, 0 blocked with nothing there
+FAIL  level 5: 1396 squares to walk on, 512 edges, 10 blocked with nothing there (9086, 3666) (9086, 3665) (9086, 3664) (9086, 3661) (9086, 3660) (9004, 3665) (9003, 3665) (9002, 3665) (9001, 3665) (9001, 3663)
+    all of level 5: 9086,3666/0.0 9086,3665/0.0 9086,3664/0.0 9086,3661/0.0 9086,3660/0.0 9004,3665/0.0 9003,3665/0.0 9002,3665/0.0 9001,3665/0.0 9001,3663/0.0
 PASS  got to level 6
-PASS  level 6: 640 squares to walk on, 184 edges, 0 blocked with nothing there
+FAIL  level 6: 638 squares to walk on, 182 edges, 2 blocked with nothing there (9245, 3637) (9246, 3637)
+    all of level 6: 9245,3637/0.0 9246,3637/0.0
 PASS  got to level 7
-PASS  level 7: 4363 squares to walk on, 812 edges, 0 blocked with nothing there
+FAIL  level 7: 4355 squares to walk on, 812 edges, 8 blocked with nothing there (9472, 3680) (9462, 3670) (9462, 3668) (9475, 3680) (9462, 3667) (9450, 3651) (9450, 3649) (9485, 3667)
+    all of level 7: 9472,3680/0.0 9462,3670/0.0 9462,3668/0.0 9475,3680/0.0 9462,3667/0.0 9450,3651/0.1 9450,3649/0.0 9485,3667/0.0
 PASS  got to level 8
-PASS  level 8: 2142 squares to walk on, 1018 edges, 0 blocked with nothing there
+FAIL  level 8: 2137 squares to walk on, 1018 edges, 5 blocked with nothing there (9648, 3646) (9648, 3644) (9677, 3654) (9674, 3646) (9677, 3643)
+    all of level 8: 9648,3646/0.0 9648,3644/0.0 9677,3654/0.0 9674,3646/0.0 9677,3643/0.0
 PASS  job chef: 189 squares to walk on, 114 edges, 0 blocked with nothing there
-PASS  job mechanic: 173 squares to walk on, 118 edges, 0 blocked with nothing there
+FAIL  job mechanic: 169 squares to walk on, 118 edges, 4 blocked with nothing there (404, 3664) (407, 3664) (404, 3667) (407, 3667)
+    all of job mechanic: 404,3664/0.0 407,3664/0.0 404,3667/0.0 407,3667/0.0
 PASS  job medical: 192 squares to walk on, 122 edges, 0 blocked with nothing there
 PASS  job police: 180 squares to walk on, 118 edges, 0 blocked with nothing there
 PASS  job pharmacy: 185 squares to walk on, 112 edges, 0 blocked with nothing there
-PASS  job army: 1665 squares to walk on, 672 edges, 0 blocked with nothing there
+FAIL  job army: 1661 squares to walk on, 668 edges, 3 blocked with nothing there (4003, 3813) (4001, 3819) (4024, 3831)
+    all of job army: 4003,3813/0.0 4001,3819/0.0 4024,3831/0.0
 PASS  gun shop: 138 squares to walk on, 104 edges, 0 blocked with nothing there
 PASS  club: 424 squares to walk on, 178 edges, 0 blocked with nothing there
-PASS  bowling: 424 squares to walk on, 224 edges, 0 blocked with nothing there
+FAIL  bowling: 420 squares to walk on, 218 edges, 3 blocked with nothing there (861, 3639) (865, 3639) (884, 3645)
+    all of bowling: 861,3639/0.0 865,3639/0.0 884,3645/0.0
 PASS  lounge: 273 squares to walk on, 176 edges, 0 blocked with nothing there
 PASS  cottage: 166 squares to walk on, 130 edges, 0 blocked with nothing there
 PASS  vault: 194 squares to walk on, 82 edges, 0 blocked with nothing there
-PASS  hideout: 226 squares to walk on, 106 edges, 0 blocked with nothing there
+FAIL  hideout: 224 squares to walk on, 112 edges, 2 blocked with nothing there (1013, 3638) (1012, 3638)
+    all of hideout: 1013,3638/0.1 1012,3638/0.1
 PASS  home villa: 234 squares to walk on, 202 edges, 0 blocked with nothing there
 PASS  home beach0: 234 squares to walk on, 202 edges, 0 blocked with nothing there
 PASS  home beach1: 234 squares to walk on, 202 edges, 0 blocked with nothing there
@@ -100,12 +112,15 @@ PASS  business ridgeline: 188 squares to walk on, 132 edges, 0 blocked with noth
 PASS  business glamp: 188 squares to walk on, 132 edges, 0 blocked with nothing there
 PASS  business nestnook: 192 squares to walk on, 114 edges, 0 blocked with nothing there
 PASS  business threadhem: 186 squares to walk on, 126 edges, 0 blocked with nothing there
-PASS  business casino: 480 squares to walk on, 198 edges, 0 blocked with nothing there
+FAIL  business casino: 468 squares to walk on, 186 edges, 5 blocked with nothing there (4845, 3637) (4853, 3635) (4853, 3636) (4853, 3637) (4853, 3638)
+    all of business casino: 4845,3637/0.0 4853,3635/0.0 4853,3636/0.0 4853,3637/0.0 4853,3638/0.0
 PASS  business eastgate: 158 squares to walk on, 96 edges, 0 blocked with nothing there
-PASS  business autobody: 140 squares to walk on, 112 edges, 0 blocked with nothing there
+FAIL  business autobody: 136 squares to walk on, 110 edges, 4 blocked with nothing there (4923, 3638) (4926, 3634) (4926, 3635) (4926, 3638)
+    all of business autobody: 4923,3638/0.0 4926,3634/0.0 4926,3635/0.0 4926,3638/0.0
 PASS  business starlite: 186 squares to walk on, 124 edges, 0 blocked with nothing there
 PASS  business pinline: 189 squares to walk on, 104 edges, 0 blocked with nothing there
-PASS  business cinema: 129 squares to walk on, 98 edges, 0 blocked with nothing there
+FAIL  business cinema: 127 squares to walk on, 96 edges, 2 blocked with nothing there (5055, 3638) (5055, 3639)
+    all of business cinema: 5055,3638/0.0 5055,3639/0.0
 PASS  business yachts: 198 squares to walk on, 104 edges, 0 blocked with nothing there
 PASS  business harborfish: 187 squares to walk on, 120 edges, 0 blocked with nothing there
 PASS  business reeldeal: 205 squares to walk on, 88 edges, 0 blocked with nothing there
@@ -137,4 +152,4 @@ PASS  tower 2 floor 14: 384 squares to walk on, 320 edges, 0 blocked with nothin
 PASS  tower 2 floor 20: 356 squares to walk on, 362 edges, 0 blocked with nothing there
 PASS  tower 2 floor 25: 430 squares to walk on, 184 edges, 0 blocked with nothing there
 130 rooms
-ALL PASS
+63 FAILED
