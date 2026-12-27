@@ -897,6 +897,7 @@ namespace PocketPet
             if (OnlyShots == "climb" || OnlyShots == "climbup" || OnlyShots == "eyesclimb" || OnlyShots == "eyesclimbup") { yield return ClimbShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "ladders" || OnlyShots == "eyesladders") { yield return LadderShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots.StartsWith("nests")) { yield return NestShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots.StartsWith("nestclimb")) { yield return NestClimbShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots.StartsWith("ladderplan")) { yield return LadderPlanShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "parkour" || OnlyShots == "eyesparkour") { yield return ParkourShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "jump") { yield return JumpShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
@@ -921,6 +922,9 @@ namespace PocketPet
             if (OnlyShots == "strip") { yield return StripShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "field") { yield return FieldShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "flying") { yield return FlyingShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "runways") { yield return RunwayShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "eastgate") { yield return EastgateShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "airliner") { yield return AirlinerShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "flyjobs" || OnlyShots == "flymesa") { yield return FlyJobShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "staff") { yield return StaffShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "flyrisky" || OnlyShots == "flybridges") { yield return FlyRiskyShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

@@ -1,0 +1,4 @@
+height check works
+641 buildings, 0 already planned
+641 looked at, 641 new ladders, 0 had one, 0 without:
+

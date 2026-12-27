@@ -103,8 +103,10 @@ namespace PocketPet
                 var rails = scan.Rails(); Note((rails.Count == 0 ? "PASS  " : "FAIL  ") + name + ", rails and center barriers: " + rails.Count + " stretches you can't see"); foreach (var r in rails) Note("  " + r); bad += rails.Count;
             }
 
-            if (OnlyShots == "wallscan")
+            if (OnlyShots == "wallscan" || OnlyShots == "wallscanfield")
             {
+                // "wallscanfield": the same, with Eastgate built all the way up to an international airport.
+                if (OnlyShots == "wallscanfield") { You.Place(Town.FieldStand, 0); BuyBiz("eastgate"); Hud.CloseModal(); Save.fieldTier = 3; ApplyField(); fieldNextTraffic = float.MaxValue; yield return null; }
                 var scan = new Town.WallScan(Town, Town.World, null); scan.Decks(); scan.Beat = Beat; Note("reading the shapes"); Note("fences at the edges: " + Town.LimitMetres.ToString("0") + " m, walls cut to their outline: " + Town.Fitted);
                 // The two showrooms put their stock out when you walk up.
                 foreach (var (hall, show) in new[] { (Town.LegendsHall, Town.LegendsRoot), (Town.IronHall, Town.IronRoot) })
@@ -143,7 +145,7 @@ namespace PocketPet
                     {
                         var mid = new Vector3(p.Box.center.x, 0, p.Box.center.y); You.transform.position = mid; WestRush(mid); if (p.Root == null) { Note("FAIL  " + p.Name + " didn't go up"); bad++; continue; }
                         foreach (var (near, _, _, _) in p.Swaps) if (near != null) near.SetActive(true);
-                        scan.AtOnce = true; for (var e = scan.Read(p.Root, null, Hides); e.MoveNext();) { } scan.AtOnce = false; Beat("west: " + p.Name + ", " + scan.Shapes + " shapes"); yield return null;
+                        scan.AtOnce = true; for (var e = scan.Read(p.Root, null, Hides); e.MoveNext();) { } for (var e = Town.FrontsNear(p.Box, t => { for (var q = scan.Read(t, null, Hides); q.MoveNext();) { } }, Beat); e.MoveNext();) { } scan.AtOnce = false; Beat("west: " + p.Name + ", " + scan.Shapes + " shapes"); yield return null;
                     }
                     yield return Scan(scan, id, land.Arrive); yield return Look(scan, false, 8); yield return Look(scan, true, 4);
                 }

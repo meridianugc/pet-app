@@ -426,7 +426,7 @@ namespace PocketPet
                 pose.Tuck = 0.5f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(leapRise * 0.55f, leapRise * 0.95f, t)) * (1 - Mathf.SmoothStep(0, 1, after));
                 Rig.Raise = LeapUp() * 0.7f;
             }
-            You.Carry = over.Dir * Mathf.Min(You.Pace, 5.4f);
+            You.Carry = over.Dir * Mathf.Min(You.Pace, 7);
             if (leapAt >= 1) EndLeap(true);
             return true;
         }

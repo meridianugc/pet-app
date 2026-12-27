@@ -132,7 +132,7 @@ namespace PocketPet
             reserved.Add(Rect.MinMaxRect(700, -800, 1100, -600));  // Stazione Centrale
             for (int i = 0; i < reserved.Count; i++) { var r = reserved[i]; reserved[i] = Rect.MinMaxRect(r.xMin + 3, r.yMin + 3, r.xMax - 3, r.yMax - 3); }
 
-            L.Districts.Add((L.R(-2900, -1450, -1600, -800), "Aurelia International"));
+            L.Districts.Add((L.R(-2990, -1450, -1400, -800), "Aurelia International"));
             L.Districts.Add((L.R(-700, -500, 355, 700), "Centro Storico"));
             L.Districts.Add((L.R(445, -1300, 1300, 1100), "Oltrefiume"));
             L.Districts.Add((L.R(-1300, 700, 355, 1100), "Monti"));
@@ -142,9 +142,9 @@ namespace PocketPet
 
             Color town = Shapes.Hex("#EADFCB"), yard = Shapes.Hex("#CFD3D9"), park = Shapes.Hex("#93BC74"), sand = Shapes.Hex("#EBDDB4");
             L.Map.Add((L.R(X0 - 20, Z0 - 20, X1 + 20, Z1 + 20), town, 1)); L.Map.Add((L.R(3, 803, 350, 1097), park, 2)); L.Map.Add((L.R(-2700, 200, -2570, 1000), sand, 1));
-            L.Map.Add((L.R(-2380, -1194, -1920, -1086), yard, 2)); L.Map.Add((L.R(-2700, -1212, -1700, -1194), yard, 2));
+            L.Map.Add((L.R(-2380, -1194, -1920, -1086), yard, 2)); L.Map.Add((L.R(Town.EuroRun0 + 80, -1212, Town.EuroRun1 - 80, -1194), yard, 2));
             L.Height = Height;
-            L.RunwayA = P(-2700, -1250); L.RunwayB = P(-1700, -1250);
+            L.RunwayA = P(Town.EuroRun0 + 80, -1250); L.RunwayB = P(Town.EuroRun1 - 80, -1250);
             L.Door = P(-2150, -1019.8f); L.DoorStand = P(-2150, -1018.4f);
             L.Arrive = P(-2150, -1011); L.ArriveYaw = 0;
             L.Taxi = P(-2100, -1001.5f); L.Rental = P(-2205, -1013);
@@ -243,7 +243,7 @@ namespace PocketPet
             Road("Strada dei Limoni", C, 7, false, -1720, 300, -1715, 700, -1722, 1100, X0, 1100);
             Road("Strada del Vino", C, 9, true, X1, 600, 2300, 600); Road("Salita di Montecielo", C, 8, false, 2300, 600, 2300, 926);
             Road("Ponte della Laguna", C, 9, true, X1, -300, 1400, -300); Road("Ponte della Laguna", Town.WayStreet, 9, true, 1399, -300, 1798, -300).Lift = 0.12f;
-            Road("Via dei Pini", C, 7.4f, false, -1700, -600, -1700, -1330, X0, -1300);
+            Road("Via dei Pini", C, 7.4f, false, -1700, -600, -1700, -1080, -1660, -1120, X0, -1120);
             Road("Strada Bianca", G, 5, false, X0, -200, -1560, -210, -1700, -420, -1700, -600);
         }
 
@@ -899,7 +899,7 @@ namespace PocketPet
             }
             // Oaks, broom and wildflowers on the open land between.
             foreach (var r in farmland.ToArray()) if (r.width < 48) farmland.Remove(r);
-            farmland.Add(Rect.MinMaxRect(X0 - 30, Z0 - 30, X1 + 30, Z1 + 30)); farmland.Add(Rect.MinMaxRect(-2790, -1300, -1610, -905)); farmland.Add(Rect.MinMaxRect(CoastR.xMin, CoastR.yMin, CliffTop + 60, CoastR.yMax));
+            farmland.Add(Rect.MinMaxRect(X0 - 30, Z0 - 30, X1 + 30, Z1 + 30)); farmland.Add(Rect.MinMaxRect(Town.EuroRun0 - 15, -1300, Town.EuroRun1 + 15, -1180)); farmland.Add(Rect.MinMaxRect(-2790, -1180, -1610, -905)); farmland.Add(Rect.MinMaxRect(CoastR.xMin, CoastR.yMin, CliffTop + 60, CoastR.yMax));
             foreach (var (r, _) in fields) farmland.Add(r); farmland.Add(Rect.MinMaxRect(Monte.x - MonteR - 20, Monte.y - MonteR - 20, Monte.x + MonteR + 20, Monte.y + MonteR + 20));
             yield return Town.EuroForest(L, Rect.MinMaxRect(-2990, -1490, X0 - 30, 1490), Height, (x, z) => 0.5f, farmland, Town.EuroWoods.South, 31);
             yield return Town.EuroForest(L, Rect.MinMaxRect(X1 + 30, -1490, 2990, 1490), Height, (x, z) => 0.5f, farmland, Town.EuroWoods.South, 32);

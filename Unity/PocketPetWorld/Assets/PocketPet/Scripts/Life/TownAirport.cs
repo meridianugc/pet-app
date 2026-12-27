@@ -59,7 +59,7 @@ namespace PocketPet
             var grass = Look.Lawn(0.35f);
 
             // ----- Fences round the airport grounds (the old north wall opens here).
-            Wall(V(AirW, 0, NorthZ), V(AirW, 0, AirN));
+            Wall(V(AirW, 0, NorthZ), V(AirW, 0, RunwayZ - 34));      // open to the north of that: the taxiway to the long runway goes out there
             Wall(V(AirE, 0, NorthZ), V(AirE, 0, AirN));
             Wall(V(AirW, 0, AirN), V(AirE, 0, AirN));
             Map.Add((AirportArea, Shapes.Hex("#8FB27F"), 0));

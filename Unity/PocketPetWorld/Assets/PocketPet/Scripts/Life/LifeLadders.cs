@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 namespace PocketPet
 {
     /// A ladder on every building. Where each one goes was worked out from pictures of the building's sides: the tour
-    /// "ladderplan" writes Resources/PocketPet/ladders.txt. A building that isn't in there (new, or moved since) gets
+    /// "ladderplan" writes what goes into Resources/PocketPet/ladders.txt. A building that isn't in there (new, or moved since) gets
     /// its ladder worked out the same way the first time you come near it. Tall ones are bolted to the wall, a house
     /// has one leaning on its eaves. Only the ones near you exist as shapes.
     public partial class Life
@@ -26,7 +26,7 @@ namespace PocketPet
         Dictionary<Vector2Int, List<SideLadder>> plannedLadders;
         readonly List<(Rect foot, float top)> ladderBuildings = new List<(Rect, float)>();
         float laddersAt; bool ladderPlanning, ladderBake; int ladderCount = -1; Abroad.Land ladderLand;
-        const float LadderSeen = 150;
+        const float LadderSeen = 150; string ladderWhy = "";                    // why a building got none, for the test tour
 
         static Vector2Int LadderKey(Rect r) => new Vector2Int(Mathf.RoundToInt(r.center.x), Mathf.RoundToInt(r.center.y));
 
@@ -57,7 +57,8 @@ namespace PocketPet
         /// The buildings there are now, and the ladders already worked out for them.
         void FileLadders()
         {
-            var land = Abroad.Here; int count = Town.Roofs.Count;
+            var land = Abroad.Here; int count = Town.Roofs.Count; bool west = land != null && land.Id == "west";
+            if (west) foreach (var p in Town.WestParcels) if (p.Ready) count += 1000 + p.Roofs.Count;
             if (count == ladderCount && land == ladderLand) return;
             if (land != ladderLand) { ladderless.Clear(); foreach (var r in new List<Rect>(sideLadders.Keys)) if (r.y < -5000) DropSide(r); }
             ladderCount = count; ladderLand = land; ladderBuildings.Clear();
@@ -66,9 +67,16 @@ namespace PocketPet
             foreach (var (foot, top) in Town.Roofs) if (seen.Add(foot)) Building(foot, top);
             if (land != null) foreach (var foot in PocketPet.Town.EuroBuildings) if (land.Area.Overlaps(foot) && seen.Add(foot)) Building(foot, 0);
 
+            if (west)
+            {
+                // The coast's blocks come and go as you drive along it, and their ladders with them.
+                foreach (var p in Town.WestParcels) if (p.Ready) foreach (var (foot, top) in p.Roofs) { var at = p.W(foot); if (seen.Add(at)) Building(at, p.At.y + top); }
+                foreach (var foot in new List<Rect>(sideLadders.Keys)) if (foot.y < -5000 && !seen.Contains(foot)) DropSide(foot);
+            }
+
             void Building(Rect foot, float top)
             {
-                if (Mathf.Min(foot.width, foot.height) < 2.4f || top > 0 && top < 2.6f) return;
+                if (Mathf.Min(foot.width, foot.height) < 3.1f || top > 0 && top < 2.6f) return;
                 ladderBuildings.Add((foot, top));
                 if (sideLadders.ContainsKey(foot) || !plannedLadders.TryGetValue(LadderKey(foot), out var some)) return;
                 var l = some.Find(q => Mathf.Abs(q.Foot.width - foot.width) < 0.1f && Mathf.Abs(q.Foot.height - foot.height) < 0.1f && (q.Foot.center - foot.center).sqrMagnitude < 0.04f);
@@ -123,9 +131,11 @@ namespace PocketPet
 
         IEnumerator PlanLadder(Rect foot, float top)
         {
-            ladderPlanning = true; SideLadder best = null;
-            if (!HasLadder(foot))
+            ladderPlanning = true; SideLadder best = null; ladderWhy = "";
+            // A second, easier look where the first finds nothing: deep eaves, a wall set back from its lot, a door close by.
+            if (!HasLadder(foot)) for (int pass = 0; pass < 2 && best == null; pass++)
             {
+                bool easy = pass > 0; float reach = easy ? 1.9f : 1.0f; int stood = 0, wall = 0, near = 0, no = 0; float cellOf = 0;      // a tall one's picture is coarse, so its edge is measured again from above
                 var found = new List<(float cost, SideLadder l)>();
                 for (int side = 0; side < 4; side++)
                 {
@@ -136,23 +146,23 @@ namespace PocketPet
                     var spots = new List<float>();
                     for (float s = -wide / 2 + 0.6f; s <= wide / 2 - 0.6f; s += 0.25f)
                     {
-                        var p = mid + along * s; if (CanStandAt(p - into * 1.25f) && CanStandAt(p - into * 1.7f) && !DoorBeside(p - into)) spots.Add(s);
+                        var p = mid + along * s; if (CanStandAt(p - into * 1.25f) && (easy || CanStandAt(p - into * 1.7f)) && (!DoorBeside(p - into) || easy && wide < 9)) spots.Add(s);
                     }
-                    if (spots.Count == 0) continue;
-                    float ground = SandFeet.Ground(mid - into * 1.3f), tall = (top > 0 ? Mathf.Max(top - ground, 3) : 24) + 2.5f, half = Mathf.Clamp(Mathf.Max(Mathf.Min(wide / 2 + 0.5f, 14), tall / 2 + 0.5f), 4, 46);
+                    stood += spots.Count; if (spots.Count == 0) continue;
+                    Abroad.Feet = Abroad.Here != null ? SandFeet.Ground(mid - into * 1.3f) : Abroad.Feet; float ground = SandFeet.Ground(mid - into * 1.3f), tall = (top > 0 ? Mathf.Max(top - ground, 3) : 24) + 2.5f, half = Mathf.Clamp(Mathf.Max(Mathf.Min(wide / 2 + 0.5f, 14), tall / 2 + 0.5f), 4, 92);
                     const float Out = 2.6f; bool back = false; GunProbe.Look pic = default; float middle = Mathf.Clamp(spots[spots.Count / 2], -Mathf.Max(0, wide / 2 - half), Mathf.Max(0, wide / 2 - half));
                     var eye = mid + along * middle - into * Out; eye.y = ground + half - 0.4f;
-                    for (float t = 0; t < 1 && !GunProbe.Face(eye, into, half, Out + 4, look => { pic = look; back = true; }); t += 0.02f) yield return null;
+                    for (float t = 0; t < 1 && !GunProbe.Face(eye, into, half, Out + 6, look => { pic = look; back = true; }); t += 0.02f) yield return null;
                     for (int i = 0; i < 40 && !back; i++) yield return null;
                     if (!back) continue;
-                    float cell = half * 2 / pic.Size; int span = 0;
+                    float cell = half * 2 / pic.Size; cellOf = Mathf.Max(cellOf, cell > 0.2f ? cell : 0); int span = 0;
                     foreach (var s in spots)
                     {
                         if (++span % 24 == 0) yield return null;
                         float q = s - middle; if (Mathf.Abs(q) > half - 0.5f) continue;
-                        if (LadderColumn(pic, q, ground, cell, Out, out float edge, out float far, out float rough, out float eave) is false) continue;
-                        float high = edge - ground; bool lean = high < 7.2f && eave > 0.2f;
-                        float off = lean ? eave : far; if (off > 1.0f) continue;
+                        if (LadderColumn(pic, q, ground, cell, Out, easy ? 3.5f : 1.3f, out float edge, out float far, out float rough, out float eave) is false) continue;
+                        wall++; float high = edge - ground; bool lean = high < 7.2f && eave > 0.2f;
+                        float off = lean ? eave : far; if (off > reach) continue; near++;
                         float cost = off + rough * 2 + (top > 0 ? Mathf.Max(0, top - edge - 1) * 0.12f : 0) + 0.25f * Mathf.Clamp01(1 - (wide / 2 - Mathf.Abs(s)) / 3) * -1;
                         // Not the first thing you see: a side with a door on it is the front.
                         foreach (var d in doors) if (d != null) { var to = Flat(d.Stand - mid); if (Mathf.Abs(Vector3.Dot(to, along)) < wide / 2 + 1 && Mathf.Abs(Vector3.Dot(to, into)) < 3) { cost += 0.8f; break; } }
@@ -163,14 +173,14 @@ namespace PocketPet
                 }
                 found.Sort((a, b) => a.cost.CompareTo(b.cost));
                 // The best one that really leads onto something.
-                for (int tries = 0; tries < 4 && found.Count > 0 && best == null; tries++)
+                for (int tries = 0; tries < 10 && found.Count > 0 && best == null; tries++)
                 {
                     var l = found[0].l; var b = l.At - l.In * 0.32f + (l.Lean ? l.In * ((l.Top - l.At.y) * RungLean) : Vector3.zero); b.y = l.Top;
                     RoofMap.Forget(); float t0 = Time.time; bool ok = false;
-                    while (Time.time - t0 < 1.5f) { if (OverTheEdge(b, l.In, l.Top - 0.05f, out _)) { ok = true; break; } if (RoofMap.Knows(b + l.In * 1.5f, 2)) break; yield return null; }
-                    if (ok) best = l; else found.RemoveAll(f => Mathf.Abs(f.l.Yaw - l.Yaw) < 1 && Flat(f.l.At - l.At).sqrMagnitude < 9);
+                    while (Time.time - t0 < 1.5f) { if (OverTheEdge(b, l.In, l.Top - 0.05f + cellOf, out var land)) { ok = true; if (cellOf > 0.2f) l.Top = Mathf.Max(land.y, RoofMap.Peak(b + l.In * 0.3f, land)); break; } if (RoofMap.Knows(b + l.In * 1.5f, 2)) break; yield return null; }
+                    if (ok) best = l; else no++; if (!ok) found.RemoveAll(f => Mathf.Abs(f.l.Yaw - l.Yaw) < 1 && Flat(f.l.At - l.At).sqrMagnitude < 9);
                 }
-                RoofMap.Forget();
+                RoofMap.Forget(); ladderWhy += (easy ? ", then " : "") + stood + " spots, " + wall + " walls, " + near + " near, " + no + " led nowhere";
             }
             if (best != null) AddSide(best); else ladderless.Add(foot);
             ladderPlanning = false;
@@ -178,14 +188,14 @@ namespace PocketPet
 
         /// Up one line of the wall: how high it goes without a gap, how far it sticks out, how uneven it is, and how far
         /// the eaves stick out past the wall under them.
-        static bool LadderColumn(GunProbe.Look pic, float s, float ground, float cell, float outBy, out float edge, out float far, out float rough, out float eave)
+        static bool LadderColumn(GunProbe.Look pic, float s, float ground, float cell, float outBy, float setBack, out float edge, out float far, out float rough, out float eave)
         {
             edge = far = rough = eave = 0; int n = pic.Size, a = Mathf.Clamp((int)((s - 0.34f + pic.Half) / cell), 0, n - 1), b = Mathf.Clamp((int)((s + 0.34f + pic.Half) / cell), 0, n - 1);
             var outs = new List<float>(); float gap = 0; int first = Mathf.Max(0, Mathf.CeilToInt((0.35f + 0.4f) / cell));
             for (int r = first; r < n; r++)
             {
                 float near = 99; for (int c = a; c <= b; c++) { float d = pic.Far[r * n + c]; if (d >= 0 && d < near) near = d; }
-                if (near > outBy + 1.3f) { gap += cell; if (gap > 1.1f) break; continue; }
+                if (near > outBy + setBack) { gap += cell; if (gap > 1.1f) break; continue; }
                 gap = 0; outs.Add(outBy - near); edge = ground - 0.4f + (r + 1) * cell;
             }
             if (outs.Count < 4 || edge - ground < 2.6f || edge - ground > pic.Half * 2 - 1.2f) return false;

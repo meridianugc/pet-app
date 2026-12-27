@@ -12,7 +12,7 @@ namespace PocketPet
         bool onWall; int wallPart;                      // 0 climbing, 1 pulling yourself up over the edge
         Vector3 wallInto; float wallWent, wallAsked = -9; Vector3 wallAskedAt;
         GunProbe.Look wallLook; float wallLookAt = -9;   // the wall as last seen
-        Vector3 mantleFrom, mantleTo, mantleEdge; float mantleAt, mantleTime;
+        Vector3 mantleFrom, mantleTo, mantleEdge; float mantleAt, mantleTime, mantleOut;
         // The wall in front of you while you're still on your feet.
         GunProbe.Look faceLook; float faceAt = -9, faceAsk = -9, faceFar; Vector3 faceMe, faceDir; bool faceGood;
 
@@ -61,11 +61,16 @@ namespace PocketPet
         /// Something to hold on to nearly all the way from your knees to over your head.
         static bool IsWall(GunProbe.Look look, float feet, float hit, out float far)
         {
-            far = Near(look, -0.3f, 0.3f, feet + 0.4f, feet + 2.0f);
-            if (far > hit + 0.9f) return false;
-            int rows = 0, on = 0;
-            for (float y = feet + 0.5f; y < feet + 2.3f; y += 0.19f) { rows++; if (Near(look, -0.3f, 0.3f, y, y) < far + 0.7f) on++; }
-            return on >= rows * 0.7f;
+            var rows = new System.Collections.Generic.List<float>();
+            for (float y = feet + 0.5f; y < feet + 2.3f; y += 0.19f) rows.Add(Near(look, -0.3f, 0.3f, y, y));
+            rows.Sort(); far = rows[0];
+            // The nearest thing may be a planter or a step in front of it: the wall is what most of the rows are on.
+            for (int i = 0; i < rows.Count && rows[i] < hit + 1.7f; i++)
+            {
+                int on = 0; for (int j = i; j < rows.Count && rows[j] < rows[i] + 0.7f; j++) on++;
+                if (on >= rows.Count * 0.6f) { far = rows[i]; return true; }
+            }
+            return false;
         }
 
         /// How far the nearest thing in this part of the picture is, along the way it looks. s is sideways from the
@@ -118,7 +123,7 @@ namespace PocketPet
             if (y > 0)
             {
                 // Something sticks out over your head further than you could lean round.
-                if (N(-0.25f, 0.25f, 1.95f, 2.45f) < body - 0.55f) y = 0;
+                if (N(-0.25f, 0.25f, 1.95f, 2.45f) < body - 0.55f) { if (RoundTheLip(p, feet)) return; y = 0; }
                 if (TopEdge(w, off, feet, body, out float edge))
                 {
                     var over = p; over.y = edge; RoofMap.Look(over + wallInto * 1.5f);
@@ -187,6 +192,21 @@ namespace PocketPet
             return false;
         }
 
+        /// Under the eaves: a hand out to the rim, and round it onto the roof.
+        bool RoundTheLip(Vector3 p, float feet)
+        {
+            RoofMap.Look(p); if (!RoofMap.Knows(p, 1.5f)) return false;
+            float lip = RoofMap.At(p); if (lip < feet + 1.5f || lip > feet + 3.0f) return false;
+            for (float d = 0.1f; d < 1.9f; d += 0.1f)
+            {
+                var rim = p - wallInto * d; float high = RoofMap.At(rim); if (high > lip + 0.4f) return false;
+                if (high > feet + 1) { lip = high; continue; }
+                if (!OverTheEdge(rim, wallInto, lip, out var land)) return false;
+                var edge = rim + wallInto * 0.08f; edge.y = lip; StartMantle(edge, wallInto, land); mantleOut = d + 0.2f; mantleTime += d * 0.3f; return true;
+            }
+            return false;
+        }
+
         /// Somewhere to stand just past the edge you're hanging from.
         bool OverTheEdge(Vector3 body, Vector3 into, float edge, out Vector3 land)
         {
@@ -195,7 +215,7 @@ namespace PocketPet
             for (float d = 0.55f; d < 2.9f; d += 0.1f)
             {
                 var q = body + into * d;
-                if (!RoofMap.Land(q, out float y) || y < edge - 1.6f || y > edge + 0.5f) continue;
+                if (!RoofMap.Land(q, out float y) || y < edge - 3.2f || y > edge + 0.5f) continue;
                 if (RoofMap.Peak(body + into * WallGap, q) > edge + 1.0f) return false;
                 q.y = y; land = q; return true;
             }
@@ -206,8 +226,8 @@ namespace PocketPet
 
         void StartMantle(Vector3 edge, Vector3 into, Vector3 land)
         {
-            onWall = true; wallPart = 1; wallInto = into; mantleEdge = edge; mantleFrom = You.transform.position; mantleTo = land; mantleAt = 0;
-            float up = Mathf.Max(edge.y, land.y) - mantleFrom.y; mantleTime = 0.35f + 0.3f * Mathf.Max(0.4f, up) + 0.1f * Flat(land - mantleFrom).magnitude;
+            onWall = true; wallPart = 1; wallInto = into; mantleEdge = edge; mantleFrom = You.transform.position; mantleTo = land; mantleAt = 0; mantleOut = 0;
+            float up = Mathf.Max(edge.y, land.y) - mantleFrom.y; mantleTime = 0.35f + 0.3f * Mathf.Max(0.4f, up) + 0.1f * Flat(land - mantleFrom).magnitude + 0.22f * Mathf.Max(0, edge.y - land.y - 0.8f);
             Rooftops.On = null; Rooftops.Aloft = true; You.InAir = true;
         }
 
@@ -215,6 +235,8 @@ namespace PocketPet
         {
             mantleAt = Mathf.Min(1, mantleAt + dt / mantleTime); float k = mantleAt, over = Mathf.Max(mantleEdge.y + 0.04f, mantleTo.y);
             var p = Vector3.Lerp(mantleFrom, mantleTo, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.45f, 1, k)));
+            // Out round whatever sticks out over you, and back in on top of it.
+            p -= wallInto * mantleOut * Mathf.SmoothStep(0, 1, k / 0.3f) * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.5f, 0.85f, k)));
             p.y = k < 0.65f ? Mathf.Lerp(mantleFrom.y, over, Mathf.SmoothStep(0, 1, k / 0.65f)) : Mathf.Lerp(over, mantleTo.y, Mathf.InverseLerp(0.8f, 1, k));
             You.transform.position = upLast = p;
             You.transform.rotation = Quaternion.Slerp(You.transform.rotation, Quaternion.LookRotation(wallInto), 1 - Mathf.Exp(-dt * 12));

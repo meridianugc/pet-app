@@ -193,7 +193,7 @@ namespace PocketPet
         readonly Transform[] arm = new Transform[2], elbow = new Transform[2], fist = new Transform[2], thigh = new Transform[2], shin = new Transform[2], foot = new Transform[2];
         bool rungs, hang, ready; Vector3 at, into, left, right; float weight;
         /// How far to bend your knees while your feet stay where they are, in meters.
-        public float Tuck;
+        public float Tuck; bool sunk;
 
         public static ClimbPose On(Avatar a)
         {
@@ -271,8 +271,11 @@ namespace PocketPet
         void LateUpdate()
         {
             weight = Mathf.MoveTowards(weight, rungs || hang || walls ? 1 : 0, Time.deltaTime * 7);
+            // Nothing else moves the body back up, so without this it sank further every frame.
+            if (sunk) { if (body.Body != null) body.Body.localPosition = Vector3.zero; sunk = false; }
             if (Tuck > 0.01f && Bind())
             {
+                sunk = true;
                 var on = (foot[0].position, foot[1].position); var turn = (foot[0].rotation, foot[1].rotation);
                 body.Body.position += Vector3.down * Tuck;
                 var out_ = Vector3.Cross(Vector3.up, into) * 0.35f;
