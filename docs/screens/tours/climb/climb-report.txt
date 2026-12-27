@@ -1,0 +1,88 @@
+Height check: works, first person False
+PASS  the right view
+      24.1, 0.0, -31.6  1.7 m tall, 0.2 m deep
+      -5.5, 0.0, -33.8  1.7 m tall, 0.2 m deep
+      46.2, 0.0, -31.6  1.7 m tall, 0.2 m deep
+      56.1, 0.0, -42.7  0.7 m tall, 0.5 m deep
+      -18.1, 0.0, -31.6  1.7 m tall, 0.2 m deep
+      106.2, 0.0, -31.6  1.7 m tall, 0.2 m deep
+      93.5, 0.0, -33.8  1.7 m tall, 0.2 m deep
+      109.7, 0.0, 10.4  1.7 m tall, 0.2 m deep
+      81.5, 0.0, -6.8  0.7 m tall, 0.1 m deep
+      105.7, 0.0, -181.1  1.7 m tall, 0.2 m deep
+      105.7, 0.0, -138.3  1.7 m tall, 0.2 m deep
+      170.0, 0.0, -183.0  0.7 m tall, 0.6 m deep
+      69.7, 0.0, -181.1  1.7 m tall, 0.2 m deep
+      104.7, 0.0, -229.8  1.7 m tall, 0.2 m deep
+      252.0, 0.0, -153.5  1.6 m tall, 0.2 m deep
+      219.0, 0.0, -181.7  1.6 m tall, 0.2 m deep
+      219.0, 0.0, -138.3  1.6 m tall, 0.2 m deep
+      274.0, 0.0, -181.7  1.6 m tall, 0.2 m deep
+      274.0, 0.0, -138.3  1.6 m tall, 0.2 m deep
+      274.0, 0.0, -104.5  1.6 m tall, 0.2 m deep
+      252.0, 0.0, -89.3  1.6 m tall, 0.2 m deep
+      252.0, 0.0, -119.5  1.6 m tall, 0.2 m deep
+      274.0, 0.0, -134.7  1.6 m tall, 0.2 m deep
+      219.0, 0.0, -89.3  1.6 m tall, 0.2 m deep
+      622.7, 0.0, 0.3  0.7 m tall, 0.6 m deep
+      665.0, 0.0, 70.0  0.7 m tall, 0.6 m deep
+      695.0, 0.0, 70.0  0.7 m tall, 0.6 m deep
+      224.3, 0.0, 450.5  1.5 m tall, 0.7 m deep
+      741.0, 0.0, -505.1  0.7 m tall, 0.5 m deep
+      680.0, 0.0, -390.0  0.7 m tall, 0.6 m deep
+      725.0, 0.0, -390.0  0.7 m tall, 0.6 m deep
+      740.0, 0.0, -378.0  0.7 m tall, 0.6 m deep
+      620.0, 0.0, -390.0  0.7 m tall, 0.6 m deep
+      1199.0, 0.0, -199.0  2.7 m tall, 0.8 m deep
+      1126.1, 0.0, -256.0  1.6 m tall, 0.2 m deep
+      -57.5, 0.0, -71.0  1.2 m tall, 1.0 m deep
+      -74.9, 0.0, -101.4  1.2 m tall, 1.0 m deep
+      -26.3, 0.0, -49.6  1.7 m tall, 0.8 m deep
+      -36.0, 0.0, -33.8  1.7 m tall, 0.2 m deep
+      missed:
+      not over 121.5, 0.0, -21.8, 0.3 m deep, looked at, said Jump
+      not over -39.0, 0.0, -54.8, 1.1 m deep, looked at, said Jump
+PASS  over nearly every fence and wall  (39 of 41)
+PASS  never stuck inside one  (0)
+      24.1, 0.0, -31.6  1.6 m tall, 0.2 m deep
+      -5.5, 0.0, -33.8  1.6 m tall, 0.2 m deep
+      46.2, 0.0, -31.6  1.6 m tall, 0.2 m deep
+      121.5, 0.0, -21.8  1.6 m tall, 0.3 m deep
+      106.2, 0.0, -31.6  1.6 m tall, 0.2 m deep
+      93.5, 0.0, -33.8  1.6 m tall, 0.2 m deep
+      105.7, 0.0, -181.1  1.6 m tall, 0.2 m deep
+      105.7, 0.0, -138.3  1.6 m tall, 0.2 m deep
+      170.0, 0.0, -183.0  1.6 m tall, 0.6 m deep
+      252.0, 0.0, -153.5  1.6 m tall, 0.2 m deep
+      219.0, 0.0, -181.7  1.6 m tall, 0.2 m deep
+      219.0, 0.0, -138.3  1.6 m tall, 0.2 m deep
+      274.0, 0.0, -104.5  1.6 m tall, 0.2 m deep
+      252.0, 0.0, -89.3  1.6 m tall, 0.2 m deep
+      252.0, 0.0, -119.5  1.6 m tall, 0.2 m deep
+      665.0, 0.0, 70.0  1.6 m tall, 0.6 m deep
+      695.0, 0.0, 70.0  1.6 m tall, 0.6 m deep
+      680.0, 0.0, -390.0  1.6 m tall, 0.6 m deep
+      725.0, 0.0, -390.0  1.6 m tall, 0.6 m deep
+      1199.0, 0.0, -199.0  1.1 m tall, 0.8 m deep
+      1126.1, 0.0, -256.0  1.6 m tall, 0.2 m deep
+      -57.5, 0.0, -71.0  1.1 m tall, 1.0 m deep
+      -74.9, 0.0, -101.4  1.1 m tall, 1.0 m deep
+      missed:
+      not over 622.7, 0.0, 0.3, 0.6 m deep, not looked at, said Jump
+      not over 224.3, 0.0, 450.5, 0.7 m deep, not looked at, said Jump
+      not over 741.0, 0.0, -505.1, 0.5 m deep, not looked at, said Jump
+      not over -39.0, 0.0, -54.8, 1.1 m deep, not looked at, said Jump
+PASS  height check off: over nearly every fence and wall  (23 of 27)
+PASS  height check off: never stuck inside one  (0)
+      went through (x:-29.50, y:-55.50, width:11.00, height:10.00)
+FAIL  nobody climbs through a building  (1 of 12)
+PASS  over your own back fence  (4.8, 0.0, 20.8)
+PASS  and back into the garden  (4.7, 0.0, 17.1)
+PASS  over your own back fence  (10.8, 0.0, 20.8)
+PASS  and back into the garden  (10.7, 0.0, 17.1)
+PASS  over a parked car  (-18.2, 0.0, -16.8, 1.5 m tall)
+PASS  over a car from end to end  (-16.8, 0.0, -16.7, 1.5 m tall)
+FAIL  jumping clears a bench that doesn't stop you  (feet up to 0.7, -10.5, 0.0, -17.5)
+PASS  walking is normal afterwards  (-6.8, 0.0, -16.6)
+PASS  no errors
+2 FAILED
