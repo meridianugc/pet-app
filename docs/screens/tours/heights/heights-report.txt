@@ -1,0 +1,5 @@
+PASS  I-10 West tunnel on foot: 130 spots, 0 more than 0.5 m off the road, worst 0.30 m at (-674, 16, -30)
+PASS  West tunnel tunnel on foot: 50 spots, 0 more than 0.5 m off the road, worst 0.00 m at (0, 0, 0)
+PASS  US 287 Elk Ridge tunnel on foot: 78 spots, 0 more than 0.5 m off the road, worst 0.00 m at (0, 0, 0)
+PASS  US 287 Eagle Gap tunnel on foot: 106 spots, 0 more than 0.5 m off the road, worst 0.00 m at (0, 0, 0)
+4 tunnels
