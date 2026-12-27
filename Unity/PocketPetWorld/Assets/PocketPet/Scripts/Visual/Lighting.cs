@@ -176,7 +176,7 @@ namespace PocketPet
         public static readonly string[] Trials =
         {
             "no corner shading", "no shadows", "picture 100%", "picture 70%", "picture 50%", "no grass", "2x edges",
-            "two shadow slices", "world drawn in pieces", "edge pass off", "no glow",
+            "two shadow slices", "world drawn in pieces", "no glow", "nothing but the sky", "only things over 11 m", "nobody", "small shadow picture",
         };
 
         /// Switches one thing for a measurement; -1 puts everything back.
@@ -194,8 +194,10 @@ namespace PocketPet
                 case 6: { int was = asset.msaaSampleCount; asset.msaaSampleCount = Mathf.Min(was, 2); undo = () => asset.msaaSampleCount = was; break; }
                 case 7: { int was = asset.shadowCascadeCount; asset.shadowCascadeCount = 2; undo = () => asset.shadowCascadeCount = was; break; }
                 case 8: { var was = OnePass.Now; OnePass.Now = OnePass.Way.Apart; undo = () => OnePass.Now = was; break; }
-                case 9: { var was = view.antialiasing; view.antialiasing = AntialiasingMode.None; undo = () => view.antialiasing = was; break; }
-                case 10: { bool was = glow.active; glow.active = false; undo = () => glow.active = was; break; }
+                case 9: { bool was = glow.active; glow.active = false; undo = () => glow.active = was; break; }
+                case 10: case 11: { var cam = view.GetComponent<Camera>(); int was = cam.cullingMask; cam.cullingMask = which == 10 ? 0 : was & ~Reach.SmallLayers; undo = () => cam.cullingMask = was; break; }
+                case 12: { var off = new System.Collections.Generic.List<Renderer>(); foreach (var a in Avatar.Live) if (a != null) foreach (var r in a.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; off.Add(r); } undo = () => { foreach (var r in off) if (r != null) r.enabled = true; }; break; }
+                case 13: { int was = asset.mainLightShadowmapResolution; asset.mainLightShadowmapResolution = 2048; undo = () => asset.mainLightShadowmapResolution = was; break; }
             }
         }
 
