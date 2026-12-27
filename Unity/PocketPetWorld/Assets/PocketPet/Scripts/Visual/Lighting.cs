@@ -149,8 +149,9 @@ namespace PocketPet
         }
 
         /// How much of the screen's own dots the game is drawn at, look by look. FSR brings it back up to the screen's
-        /// dots with the edges kept sharp; words and buttons are always drawn at full size.
-        public static readonly float[] Scales = { 0.9f, 0.8f, 0.7f };
+        /// dots with the edges kept sharp; words and buttons are always drawn at full size. It starts light: 0.9 had the phone
+        /// hot within a minute, and a hot phone ends up at the bottom of this list with half the frames (tours "sharp", "heat").
+        public static readonly float[] Scales = { 0.75f, 0.7f, 0.65f };
         static float scaleNow = -1;
 
         public static void Sharp(int tier) => DrawAt(Scales[Mathf.Clamp(tier, 0, 2)]);

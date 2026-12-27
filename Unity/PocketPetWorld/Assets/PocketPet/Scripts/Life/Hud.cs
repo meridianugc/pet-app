@@ -515,7 +515,7 @@ namespace PocketPet
             for (int i = 0; i < 6; i++)
             {
                 bool low = s.needs[i] < 30, wide = low || needsPinnedFor > 0;
-                needFills[i].fillAmount = Mathf.Clamp(s.needs[i] / 100f, 0.04f, 1);
+                needFills[i].fillAmount = Mathf.Clamp(Mathf.Round(s.needs[i] * 2) / 200f, 0.04f, 1);   // in half percents: any change lays the whole screen out anew
                 needFills[i].color = Color.Lerp(needFills[i].color, Needs.BarColor(s.needs[i]), Time.unscaledDeltaTime * 5);
                 float size = Mathf.MoveTowards(needAt[i].sizeDelta.x, wide ? 66 : 44, Time.unscaledDeltaTime * 160);
                 if (low && s.needs[i] < 15) size += Mathf.Sin(Time.unscaledTime * 5) * 0.6f;
