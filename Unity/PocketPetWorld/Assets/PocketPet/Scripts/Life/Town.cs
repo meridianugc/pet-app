@@ -57,6 +57,7 @@ namespace PocketPet
         public float DealerExitYaw = 270;                             // nose toward Auto Row
         public Vector3 GasPump = new Vector3(57, 0, -50);
         Transform root;
+        internal Transform TopLevel => root;
 
         public const float Sidewalk = 1.6f;
         public const float Lane = 1.9f;      // lane center offset from the road center

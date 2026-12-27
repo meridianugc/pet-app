@@ -350,9 +350,9 @@ namespace PocketPet
         void DayLight()
         {
             float hour = Save.minute / 60f;
-            float day = Mathf.Clamp01(Mathf.InverseLerp(5.5f, 7.5f, hour)) * Mathf.Clamp01(Mathf.InverseLerp(20.5f, 18.5f, hour));
+            float sunHour = Season.Sun(hour), day = Mathf.Clamp01(Mathf.InverseLerp(5.5f, 7.5f, sunHour)) * Mathf.Clamp01(Mathf.InverseLerp(20.5f, 18.5f, sunHour));
             bool room = Inside || Home.IsInside(Rig.Focus);
-            Sky.CityGlow = Mathf.MoveTowards(Sky.CityGlow, Rig.Focus.x < Mtn.East || Rig.Focus.z < -5000 ? 0.15f : 1, Time.unscaledDeltaTime * 0.3f);
+            Sky.CityGlow = Mathf.MoveTowards(Sky.CityGlow, dimTown ? 0 : Rig.Focus.x < Mtn.East || Rig.Focus.z < -5000 ? 0.15f : 1, Time.unscaledDeltaTime * 0.3f);
             Sky.Tick(hour, Save.day, Lighting.Sun, room);
             WeatherTick(hour, room);
             int tier = Perf != null && !Shooting ? Perf.Tier : OnlyShots == "viewsolder" ? 1 : 0;   // that tour shows what a 6 GB iPhone draws
@@ -364,20 +364,20 @@ namespace PocketPet
             var eye = Rig.Cam.transform; var grassAt = Rig.Focus;
             if (Rig.Mode == CameraRig.View.Scope) { grassAt = eye.position + Vector3.ProjectOnPlane(eye.forward, Vector3.up) * 5; grassAt.y = InPlane ? flyGround : You.transform.position.y; }
             Meadow.Tick(grassAt, room || InPlane && eye.position.y > flyGround + 32 ? 0 : tier == 0 ? 1 : 0.5f);
-            float lamps = 1 - Mathf.Clamp01(Mathf.InverseLerp(6.5f, 8f, hour) * Mathf.InverseLerp(19.5f, 18f, hour));
+            float lamps = 1 - Mathf.Clamp01(Mathf.InverseLerp(6.5f, 8f, sunHour) * Mathf.InverseLerp(19.5f, 18f, sunHour)), house = dimTown ? 0 : lamps;
             // Anything destroyed since (a neighbor house torn down for a new lot) drops off the lists.
             for (int i = Home.Lamps.Count - 1; i >= 0; i--)
             {
                 var l = Home.Lamps[i];
                 if (l == null) { Home.Lamps.RemoveAt(i); continue; }
-                l.enabled = lamps > 0.05f;
-                l.intensity = Mathf.Lerp(0, l.range > 3.5f ? 1.1f : 0.8f, lamps);
+                l.enabled = house > 0.05f;
+                l.intensity = Mathf.Lerp(0, l.range > 3.5f ? 1.1f : 0.8f, house);
             }
             for (int i = Home.LampGlows.Count - 1; i >= 0; i--)
             {
                 var g = Home.LampGlows[i];
                 if (g == null) { Home.LampGlows.RemoveAt(i); continue; }
-                g.enabled = lamps > 0.3f;
+                g.enabled = house > 0.3f;
             }
             TownLights(lamps);
             if (Lighting.Grade != null) Lighting.Grade.postExposure.value = Mathf.Lerp(0.95f, 0.35f, day);
@@ -907,6 +907,7 @@ namespace PocketPet
             if (OnlyShots == "vaultjob") { yield return VaultShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "breakoutjob") { yield return BreakoutShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "evidencejob") { yield return EvidenceShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots.StartsWith("season") && OnlyShots.Length == 7) { yield return SeasonShots((n, w) => Snap(n, w), folder, OnlyShots[6] - (char)48); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "love1" || OnlyShots == "love2" || OnlyShots == "love3") { yield return LoveShots((n, w) => Snap(n, w), folder, OnlyShots[4] - '0'); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "gas") { yield return GasShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "strip") { yield return StripShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

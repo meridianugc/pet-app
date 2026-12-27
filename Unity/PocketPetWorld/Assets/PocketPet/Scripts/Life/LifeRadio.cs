@@ -102,11 +102,11 @@ namespace PocketPet
             {
                 radioNews[i] = Save.day; radioLines.Enqueue("It's " + (hour % 12 == 0 ? 12 : hour % 12) + (hour < 12 ? " in the morning" : " o'clock") + ". Here's what happened last night.");
                 foreach (var n in news) radioLines.Enqueue(n);
-                radioLines.Enqueue(Weather.Rain > 0.12f ? "And it's raining. Wipers on, everybody." : "And that's the news. The sky is doing its job today.");
+                radioLines.Enqueue(Forecast());
             }
             else if (RaceHours && Save.nightBusted != NightNo && Random.value < 0.35f) radioLines.Enqueue("Word is, there are headlights in " + MeetPlaces[MeetPlace].name + " tonight. You didn't hear it from me.");
             else if (betweenSongs && Random.value < 0.6f) radioLines.Enqueue(RadioAd());
-            else if (betweenSongs) radioLines.Enqueue(Weather.Rain > 0.12f && Random.value < 0.4f ? "It's wet out there. Brake early, and don't be a hero." : s.Chat[radioTold++ % s.Chat.Length]);
+            else if (betweenSongs) radioLines.Enqueue(Weather.Rain > 0.12f && Random.value < 0.4f ? "It's wet out there. Brake early, and don't be a hero." : Random.value < 0.3f ? Forecast() : s.Chat[radioTold++ % s.Chat.Length]);
             if (betweenSongs) radioLines.Enqueue(string.Format(Any(s.Next), s.Titles[s.Song]));
         }
 

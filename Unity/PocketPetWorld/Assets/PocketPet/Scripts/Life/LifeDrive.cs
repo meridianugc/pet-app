@@ -436,10 +436,10 @@ namespace PocketPet
 
         void TownLights(float lamps)
         {
-            darkness = lamps;
+            darkness = lamps; float power = dimTown ? 0 : lamps;
             if (Town == null) return;
-            bool on = lamps > 0.3f;
-            Town.MainNight(lamps);
+            bool on = power > 0.3f;
+            Town.MainNight(power);
             Traffic.Night = lamps > 0.5f;
             // Every glowing lamp in every city: only when they go on or off, or some were added, and once a second to be sure.
             if (Town.LampGlows.Count != glowsSet || on != glowsOn || Time.unscaledTime >= glowsDue)
@@ -456,7 +456,7 @@ namespace PocketPet
             {
                 var l = Town.StreetLights[i];
                 if (l == null) { Town.StreetLights.RemoveAt(i); continue; }
-                l.enabled = lamps > 0.05f; l.intensity = Mathf.Lerp(0, 2.2f, lamps);
+                l.enabled = power > 0.05f; l.intensity = Mathf.Lerp(0, 2.2f, power);
             }
         }
 

@@ -841,7 +841,12 @@ namespace PocketPet
         /// The charge going off: a flash, a fireball, dust and a ringing boom.
         void Blast(Vector3 at)
         {
-            var go = Shapes.Ball(null, at, 2, Shapes.Glow(Shapes.Hex("#FFB347")), "Blast");
+            var go = new GameObject("Blast"); go.transform.position = at;
+            // Fire that rolls outward and burns down to soot, with bits thrown clear of it.
+            var fire = go.AddComponent<ParticleSystem>(); fire.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear); var fm = fire.main; fm.loop = false; fm.duration = 0.3f; fm.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.95f); fm.startSpeed = new ParticleSystem.MinMaxCurve(3f, 13f); fm.startSize = new ParticleSystem.MinMaxCurve(1.1f, 3.2f); fm.startRotation = new ParticleSystem.MinMaxCurve(0, 6.28f); fm.startColor = new ParticleSystem.MinMaxGradient(new Color(1, 0.78f, 0.35f), new Color(1, 0.45f, 0.12f)); fm.maxParticles = 90;
+            var fe = fire.emission; fe.rateOverTime = 0; fe.SetBursts(new[] { new ParticleSystem.Burst(0, 60), new ParticleSystem.Burst(0.08f, 26) }); var fs = fire.shape; fs.shapeType = ParticleSystemShapeType.Sphere; fs.radius = 0.7f; var fl = fire.limitVelocityOverLifetime; fl.enabled = true; fl.dampen = 0.16f; fl.limit = 1.6f; var fz = fire.sizeOverLifetime; fz.enabled = true; fz.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.EaseInOut(0, 0.45f, 1, 1.3f));
+            var fc = fire.colorOverLifetime; fc.enabled = true; fc.color = new ParticleSystem.MinMaxGradient(new Gradient { colorKeys = new[] { new GradientColorKey(new Color(1, 0.98f, 0.85f), 0), new GradientColorKey(new Color(1, 0.72f, 0.42f), 0.3f), new GradientColorKey(new Color(0.42f, 0.22f, 0.14f), 0.68f), new GradientColorKey(new Color(0.13f, 0.11f, 0.10f), 1) }, alphaKeys = new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(0.85f, 0.55f), new GradientAlphaKey(0, 1) } }); var fr = go.GetComponent<ParticleSystemRenderer>(); fr.sharedMaterial = Resources.Load<Material>("PocketPet/Particle"); fr.sortingFudge = -5; fire.Play();
+            var bits = new GameObject("Bits"); bits.transform.position = at; var bp = bits.AddComponent<ParticleSystem>(); bp.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear); var bm = bp.main; bm.loop = false; bm.duration = 0.2f; bm.startLifetime = new ParticleSystem.MinMaxCurve(0.6f, 1.6f); bm.startSpeed = new ParticleSystem.MinMaxCurve(9f, 24f); bm.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.22f); bm.startColor = new ParticleSystem.MinMaxGradient(new Color(1, 0.75f, 0.35f), new Color(0.24f, 0.20f, 0.17f)); bm.gravityModifier = 1.7f; bm.maxParticles = 70; var be = bp.emission; be.rateOverTime = 0; be.SetBursts(new[] { new ParticleSystem.Burst(0, 70) }); var bs = bp.shape; bs.shapeType = ParticleSystemShapeType.Sphere; bs.radius = 0.4f; bits.GetComponent<ParticleSystemRenderer>().sharedMaterial = fr.sharedMaterial; bp.Play(); Destroy(bits, 2.5f);
             var l = go.AddComponent<Light>();
             l.type = LightType.Point; l.range = 40; l.intensity = 8; l.color = Shapes.Hex("#FFB35A"); l.shadows = LightShadows.None;
             StartCoroutine(Grow(go, 0.9f, 9));
@@ -867,7 +872,7 @@ namespace PocketPet
             {
                 t += Time.deltaTime;
                 float k = t / secs;
-                go.transform.localScale = Vector3.one * Mathf.Lerp(2, size, Mathf.Sqrt(k));
+                if (go.GetComponent<ParticleSystem>() == null) go.transform.localScale = Vector3.one * Mathf.Lerp(2, size, Mathf.Sqrt(k));
                 if (l != null) l.intensity = Mathf.Lerp(8, 0, k);
                 yield return null;
             }

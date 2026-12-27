@@ -33,7 +33,7 @@ namespace PocketPet
             else if (Time.time > markLooked + 0.15f || Time.time < markLooked)
             {
                 markLooked = Time.time; Avatar best = null; float bd = 1.75f * 1.75f; var way = Quaternion.Euler(0, Rig.Eyes ? Rig.Yaw : You.transform.eulerAngles.y, 0) * Vector3.forward;
-                if (free) foreach (var a in Avatar.Live)
+                if (free) foreach (var a in Avatar.Live.ToArray())
                 {
                     if (a == null) continue; var to = a.transform.position - me; if (Mathf.Abs(to.y) > 0.8f) continue; to.y = 0; float d = to.sqrMagnitude; if (d >= bd || d < 0.04f) continue;
                     // From behind, or somebody out cold.
