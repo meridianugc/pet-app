@@ -151,9 +151,10 @@ namespace PocketPet
             IEnumerator Up(Rooftops.Climb c, bool walk, string shot)
             {
                 // Pressed, or just walked into.
+                Rig.Cam.enabled = false;
                 if (walk) { yield return Push(Vector2.up); for (float t = 0; t < 3 && !OnLadder; t += Time.deltaTime) yield return null; }
                 else { yield return Fast(0.3f); Check("the button says Climb", JumpOffer.word == "Climb", JumpOffer.word); Press(); for (float t = 0; t < 1 && !OnLadder; t += Time.deltaTime) yield return null; }
-                bool took = false;
+                bool took = false; Rig.Cam.enabled = false;
                 for (float t = 0; t < 60 && OnLadder; t += Time.deltaTime) { if (shot != null && !took && ladderAt > c.Long * 0.45f) { took = true; yield return Still(shot); Rig.Cam.enabled = false; } yield return null; }
                 Rig.Cam.enabled = true; yield return Free();
             }

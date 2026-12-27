@@ -164,6 +164,8 @@ namespace PocketPet
         Avatar body; Transform bound;
         readonly Transform[] arm = new Transform[2], elbow = new Transform[2], fist = new Transform[2], thigh = new Transform[2], shin = new Transform[2], foot = new Transform[2];
         bool rungs, hang, ready; Vector3 at, into, left, right; float weight;
+        /// How far to bend your knees while your feet stay where they are, in meters.
+        public float Tuck;
 
         public static ClimbPose On(Avatar a)
         {
@@ -174,7 +176,7 @@ namespace PocketPet
 
         public void Ladder(Vector3 feet, Vector3 wall, bool on) { rungs = on; hang = false; at = feet; into = wall; }
         public void Hang(Vector3 l, Vector3 r, Vector3 wall, bool on) { hang = on; rungs = false; left = l; right = r; into = wall; }
-        public void Rest() { rungs = hang = false; weight = 0; }
+        public void Rest() { rungs = hang = false; weight = Tuck = 0; }
 
         bool Bind()
         {
@@ -205,6 +207,14 @@ namespace PocketPet
         void LateUpdate()
         {
             weight = Mathf.MoveTowards(weight, rungs || hang ? 1 : 0, Time.deltaTime * 7);
+            if (Tuck > 0.01f && Bind())
+            {
+                var on = (foot[0].position, foot[1].position); var turn = (foot[0].rotation, foot[1].rotation);
+                body.Body.position += Vector3.down * Tuck;
+                var out_ = Vector3.Cross(Vector3.up, into) * 0.35f;
+                GunHold.Reach(thigh[0], shin[0], foot[0], on.Item1, into - out_); GunHold.Reach(thigh[1], shin[1], foot[1], on.Item2, into + out_);
+                foot[0].rotation = turn.Item1; foot[1].rotation = turn.Item2;
+            }
             if (weight <= 0.001f || !Bind()) return;
             var side = Vector3.Cross(Vector3.up, into);
             for (int s = 0; s < 2; s++)

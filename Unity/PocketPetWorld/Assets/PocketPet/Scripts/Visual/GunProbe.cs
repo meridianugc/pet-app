@@ -40,6 +40,7 @@ namespace PocketPet
             public int Size;
             public Vector3 Origin, Right, Up, Forward;
             public float Half;
+            public Vector3 Walker;          // where you were when it was drawn
 
             public bool At(float u, float v, out Vector3 point, out Vector3 normal)
             {
@@ -114,7 +115,7 @@ namespace PocketPet
             cam.Render();
             cam.targetTexture = null;
             Graphics.Blit(depth, plain, read);
-            var look = new Look { Size = size, Origin = s.From, Right = transform.right, Up = transform.up, Forward = transform.forward, Half = s.Half };
+            var look = new Look { Size = size, Origin = s.From, Right = transform.right, Up = transform.up, Forward = transform.forward, Half = s.Half, Walker = Avatar.Player != null ? Avatar.Player.position : s.From };
             bool turn = flipped;
             AsyncGPUReadback.Request(plain, 0, TextureFormat.RFloat, r =>
             {

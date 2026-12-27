@@ -174,6 +174,8 @@ namespace PocketPet
             // The railing round a garage is always the same; anything else gets looked at.
             if (garage != null && garage.Rail(me + dir * near, me + dir * far)) { h.Top = ParkingGarage.RailTop; return true; }
             if (garage == null && ParkingGarage.At(me + dir * (far + 0.3f)) is ParkingGarage other && other.Rail(me + dir * far, me + dir * (near - S))) { h.Top = ParkingGarage.RailTop; return true; }
+            // In or out of a building is through its door, not over its wall.
+            foreach (var (foot, top) in Town.Roofs) if (top > LeapHigh && foot.Contains(new Vector2(me.x, me.z)) != foot.Contains(new Vector2(land.x, land.z))) return false;
             var hit = me + dir * near; float thick = far - near;
             var key = new Vector3Int(Mathf.RoundToInt(hit.x * 2), Mathf.RoundToInt(feet) * 16 + Mathf.RoundToInt(Mathf.Repeat(Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg, 360) / 30) % 12, Mathf.RoundToInt(hit.z * 2));
             // Too tall is looked at again after a while: it may have been somebody walking past.
@@ -300,13 +302,15 @@ namespace PocketPet
             const float half = 1.6f, mid = 1.9f;
             GunProbe.AskDown(propFrom + propDir * mid + Vector3.up * (feet + 2.6f), propDir, half, look =>
             {
-                if (!Leaping || leapOver || propAt != when || Time.time - when > 0.3f) return;
+                if (!Leaping || leapOver || propAt != when || Time.time - when > 0.45f) return;
                 int n = look.Size; float near = -1, far = -1, top = 0, moved = Vector3.Dot(Flat(You.transform.position) - propFrom, propDir);
+                // You were already on your way when it was drawn: the first bit of the picture is you.
+                float skip = Mathf.Max(0.5f, Vector3.Dot(Flat(look.Walker) - propFrom, propDir) + 0.6f);
                 for (int y = 0; y < n; y++)
                 {
                     float d = mid + ((y + 0.5f) / n * 2 - 1) * half, high = 0;
                     for (int x = n / 2 - 1; x <= n / 2; x++) { float t = look.Far[y * n + x]; if (t >= 0) high = Mathf.Max(high, 2.6f - t - (Rooftops.On != null ? 0 : SandFeet.Ground(propFrom + propDir * d) - feet)); }
-                    if (d < 0.5f) continue;
+                    if (d - half / n < skip) continue;
                     if (high > 0.3f) { if (near < 0) near = d - half / n; far = d + half / n; top = Mathf.Max(top, high); }
                     else if (near >= 0) break;
                 }
@@ -405,6 +409,10 @@ namespace PocketPet
                 var pose = ClimbPose.On(You.Look); float t = k * leapTime;
                 var edge = Flat(leapFrom) + over.Dir * (over.Near + 0.06f); edge.y = groundFrom + over.Top + 0.02f; var side = Vector3.Cross(Vector3.up, over.Dir) * 0.24f;
                 pose.Hang(edge - side, edge + side, over.Dir, t < leapRise + leapCross * 0.4f);
+                // Low over the top with your knees up, not standing on it, and legs down again for the landing.
+                float after = Mathf.InverseLerp(leapRise + leapCross, Mathf.Lerp(leapRise + leapCross, leapTime, 0.7f), t);
+                pose.Tuck = 0.5f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(leapRise * 0.55f, leapRise * 0.95f, t)) * (1 - Mathf.SmoothStep(0, 1, after));
+                Rig.Raise = LeapUp() * 0.7f;
             }
             You.Carry = over.Dir * Mathf.Min(You.Pace, 5.4f);
             if (leapAt >= 1) EndLeap(true);
@@ -427,7 +435,7 @@ namespace PocketPet
             bool fell = LeapFalls; float drop = over.Drop;
             // Cut short (a door, a call, a menu): back on your feet on the nearer side, unless something already moved you.
             if (leapOver && (landed || (You.transform.position - leapLast).sqrMagnitude < 0.01f)) { bool there = landed || leapAt * 2 >= leapNear + leapFar; var p = there ? leapTo : leapFrom; p.y = there ? over.LandY : over.FromUp ? groundFrom : 0; if (there && over.FromUp) Rooftops.On = over.Deck; You.transform.position = p; }
-            leapAt = -1; leapOver = false; leapScan = 0;
+            leapAt = -1; leapOver = false; leapScan = 0; Rig.Raise = 0;
             You.InAir = ParkingGarage.OffTheSide = false;
             GunPose.On(You.Look).Climb = -1;
             if (You.Look.Body != null) You.Look.Body.localPosition = Vector3.zero;

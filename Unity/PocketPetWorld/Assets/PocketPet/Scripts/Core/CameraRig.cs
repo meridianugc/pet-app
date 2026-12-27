@@ -321,6 +321,9 @@ namespace PocketPet
             Cam.transform.rotation = rotation;
         }
 
+        /// How much higher to look while you go over something tall.
+        public float Raise;
+
         /// Where a walker really is: out on the dunes and up in the mountains the walker stays at
         /// y 0 and only its body is lifted onto the ground, so the camera lifts with it.
         static Vector3 Lifted(Transform t)
@@ -461,7 +464,7 @@ namespace PocketPet
             pitchSmooth = Mathf.Lerp(pitchSmooth, ShoulderPitch, k);
             distanceSmooth = Mathf.Lerp(distanceSmooth, Mathf.Lerp(Mathf.Lerp(ShoulderDistance, Mathf.Min(ShoulderDistance, 2.6f), gunNow), 1.35f, aim), k);
             float h = Avatar.RealHeight;
-            var pivot = Lifted(me) + Vector3.up * (h * 0.9f - dropNow);
+            var pivot = Lifted(me) + Vector3.up * (h * 0.9f - dropNow + Raise);
             if (StepBack && Lying) pivot = Lifted(me) + Vector3.up * 0.75f - me.forward * 0.9f;
             shoulderPivot = snap ? pivot : Vector3.Lerp(shoulderPivot, pivot, 1 - Mathf.Exp(-dt * 18));
             var rotation = Quaternion.Euler(pitchSmooth - kick.x, yawSmooth + kick.y, 0);
