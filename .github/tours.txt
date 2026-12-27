@@ -1,2 +1,2 @@
-memory
-streetcost
+karsa
+eyeskarsa
