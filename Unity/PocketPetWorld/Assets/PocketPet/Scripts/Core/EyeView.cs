@@ -72,6 +72,7 @@ namespace PocketPet
             }
             eyeBound = eyeBody.Body; eyeHead = null; vests = Vests.Changes; FindHair();
             foreach (var t in eyeBound.GetComponentsInChildren<Transform>()) if (t.name == "Head") { eyeHead = t; headScale = t.localScale; break; }
+            neckBone = eyeHead != null && eyeHead.parent != null && eyeHead.parent.name.ToLower().Contains("neck") ? eyeHead.parent : null; if (neckBone != null) neckScale = neckBone.localScale;
             return eyeHead;
         }
 
@@ -105,14 +106,18 @@ namespace PocketPet
         internal void EyesLate()
         {
             bool on = EyesWanted;
+            if (neckBone != null && backHidden) neckBone.localScale = neckScale;     // the head hangs from it: read where that is first
             if (on) { ApplyEyes(false); Sway(); }
             else if (wasEyes) LeaveEyes();
             if (on && eyeHead != null) HideHead();
             BackHair(on && EyesBack != Vector3.zero);
+            // Your neck too, down to the collar.
+            if (backHidden && neckBone != null) neckBone.localScale = neckScale * 0.0001f;
         }
 
         /// Leaning back on a ladder puts your eyes behind your own shoulders, where long hair hangs: it's left out until you're off.
         readonly System.Collections.Generic.List<(Renderer r, int slot)> backHair = new System.Collections.Generic.List<(Renderer, int)>();
+        Transform neckBone; Vector3 neckScale = Vector3.one;
         bool backHidden; static Texture2D noHair; static MaterialPropertyBlock noHairBlock;
         void BackHair(bool hide)
         {
