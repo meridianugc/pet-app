@@ -30,8 +30,11 @@ namespace PocketPet
 
         Abroad.Land LandOf(string id) => string.IsNullOrEmpty(id) ? null : Abroad.Lands.Find(l => l.Id == id);
         string AirportName(string id) => string.IsNullOrEmpty(id) ? "Maple International" : LandOf(id).Airport;
-        static string CityOf(string id) => id == "italy" ? "Rome" : id == "sweden" ? "Stockholm" : id == "norrland" ? "Kiruna" : id == "west" ? "Santa Monica" : "Maple City";
-        static string CountryOf(string id) => id == "italy" ? "Italia" : id == "sweden" || id == "norrland" ? "Sverige" : id == "west" ? "California" : "home";
+        static string CityOf(string id) => EuroCity.Of(id) != null ? EuroCity.Of(id).Name : id == "italy" ? "Rome" : id == "sweden" ? "Stockholm" : id == "norrland" ? "Kiruna" : id == "west" ? "Santa Monica" : "Maple City";
+        static string CountryOf(string id) => EuroNet.RailOnly(id) && id != "norrland" ? CountryOf(EuroNet.Hub(id)) : id == "italy" ? "Italia" : id == "sweden" || id == "norrland" ? "Sverige" : id == "west" ? "California" : "home";
+
+        /// Every door that's been given a purpose in a country abroad.
+        static Dictionary<string, Aurelia.DoorSpot> DoorsOf(string land) => EuroCity.Of(land)?.Doors ?? (land == "sweden" ? Norrhamn.Doors : land == "norrland" ? Norrland.Doors : Aurelia.Doors);
 
         static float FlightHours(string a, string b)
         {
@@ -643,6 +646,7 @@ namespace PocketPet
             else if (land.Id == "sweden") yield return Norrhamn.Build(land);
             else if (land.Id == "norrland") yield return Norrland.Build(land);
             else if (land.Id == "west") { yield return BuildWest(land); done?.Invoke(); yield break; }
+            else if (EuroCity.Of(land.Id) is EuroCity city) yield return city.Build(land);
             WireLand(land);
             Town.LandBasements(land); WireBasements(true);
             land.Built = true;
@@ -663,7 +667,7 @@ namespace PocketPet
                 return t;
             }
             WireTrains(land, Make);
-            if (land.Id != "norrland")
+            if (!EuroNet.RailOnly(land.Id))
             {
                 var door = Make("abroaddoor" + land.Id, land.Airport, land.Door, land.DoorStand, 180, new Vector3(6, 2.8f, 0.8f));
                 door.Add(new Act { Name = "Go inside", Minutes = 0, OnDone = l => { var w = l.TerminalFor(land.Id); l.EnterTerminal(w, w.Entry, 0); } });
@@ -676,7 +680,7 @@ namespace PocketPet
                 var gon = Make("gondola", "Gondola", Aurelia.GondolaDock + new Vector3(0, 0, -1.2f), Aurelia.GondolaDock, 180, new Vector3(4, 1.4f, 1.4f));
                 gon.Add(new Act { Name = "Row a gondola · $80", Minutes = 1, Cost = 80, Line = "Una gondola, per favore!", Blocked = s => boating ? "You're already out on the water" : null, OnDone = l => l.StartGondola() });
             }
-            if (land.Id == "italy") WireItaly(land);
+            if (land.Id == "italy" || EuroCity.Of(land.Id) != null) WireItaly(land);
             if (land.Id == "sweden") WireSweden(land);
             if (land.Id == "norrland") WireNorrlandLife(land);
             var rent = Make("rental" + land.Id, "Car rental", land.Rental, land.Rental + new Vector3(0, 0, 1.4f), 180, new Vector3(3, 2.4f, 1.2f));

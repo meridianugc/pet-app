@@ -93,7 +93,7 @@ namespace PocketPet
         /// The flag of a country: "" is home.
         static Sprite FlagOf(string land)
         {
-            string key = land == "norrland" ? "sweden" : land;
+            string key = EuroNet.Hub(land);
             if (flagArt.TryGetValue(key, out var s) && s != null) return s;
             const int w = 60, h = 40;
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };

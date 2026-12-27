@@ -50,7 +50,7 @@ namespace PocketPet
             Rig.Cam.fieldOfView = 60; Save.minute = 13 * 60; Hud.Root.gameObject.SetActive(true);
 
             // ----- One trip, on foot.
-            euroTime = 4; Stand(line.Stops[0].Places[0], 90); Rush(You.transform.position); yield return null; yield return null; int first = euroDo[0].Stop == 0 ? 0 : 1; Check("a train stands in Rome", euroDo[first].Stop == 0);
+            euroTime = 4; Stand(line.Stops[0].Places[0], 90); Rush(You.transform.position); yield return null; yield return null; int first = euroDo[0].Stop == 0 ? 0 : 1; for (int k = -4; k < 12; k++) euroPicks[(0, k)] = "Venice"; Check("a train stands in Rome", euroDo[first].Stop == 0);
             if (euroDo[first].Stop != 0) { Note("FAILED: no train to ride"); yield break; }
             yield return Until(() => euroOpen[first] > 0.9f, 8); Check("its doors open", euroOpen[first] > 0.9f);
             int side = line.Stops[0].Side[first] * (Town.TrainTurned(1) ? -1 : 1); var car = euroCars[first, 1].T; var outside = car.TransformPoint(new Vector3(side * 2.6f, EuroRail.FloorY, Town.TrainDoorZ)); var inside = car.TransformPoint(new Vector3(side * 1.1f, EuroRail.FloorY, Town.TrainDoorZ));

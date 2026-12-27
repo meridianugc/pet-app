@@ -142,8 +142,35 @@ namespace PocketPet
             foreach (var (p, q) in new[] { (c0, c1), (c1, c2), (c2, c3), (c3, c0) }) { var d = q - p; d.y = 0; float len = d.magnitude; d /= Mathf.Max(len, 0.01f); var inn = new Vector3(d.z, 0, -d.x); for (float x = 0.35f; x < len; x += 0.5f) { var at = p + d * Mathf.Min(x, len - 0.35f) + inn * 0.45f; l.Solid(new Rect(at.x - size / 2, at.z - size / 2, size, size)); } }
         }
 
+        /// A long stone house over the viaduct, open at both ends: dark inside with a lamp every 16 m, buttresses and a tiled roof outside.
+        public static void EuroGallery(Abroad.Land l, EuroRail r, Func<float, float, Kit> K, float from, float to, Material stone, Material trim, Material tiles)
+        {
+            const float bay = 8, high = 6.4f; int n = Mathf.RoundToInt((to - from) / bay); var up = Vector3.up; var uv = Vector2.one * 0.5f;
+            for (int i = 0; i < n; i++)
+            {
+                float a = from + i * bay, b = a + bay; var p = r.Mid(a, out _); var q = r.Mid(b, out _); var v = q - p; var turn = Quaternion.LookRotation(v); var side = turn * Vector3.right; var m = (p + q) / 2; float w = r.Half(a) + RailEdge + 0.1f, len = v.magnitude + 0.02f; var k = K(m.x - l.Origin.x, m.z - l.Origin.y);
+                foreach (int e in new[] { -1, 1 })
+                {
+                    k.Box(stone, m + side * (e * w) + up * (high / 2 - 0.2f), new Vector3(0.5f, high + 0.4f, len), turn, uv, true, true); k.Box(trim, m + side * (e * (w + 0.06f)) + up * (high - 0.1f), new Vector3(0.8f, 0.36f, len), turn, uv, true, true);
+                    k.Box(stone, p + side * (e * (w + 0.42f)) + up * 2.4f, new Vector3(0.6f, 5.2f, 1.1f), turn, uv, true, true); k.Box(trim, p + side * (e * (w + 0.42f)) + up * 5.1f, new Vector3(0.75f, 0.24f, 1.3f), turn, uv, true, true);
+                    // A blind arch between the buttresses.
+                    k.Box(trim, m + side * (e * (w + 0.27f)) + up * 4.3f, new Vector3(0.12f, 0.3f, 4.6f), turn, uv, true, true); foreach (int f in new[] { -1, 1 }) k.Box(trim, m + side * (e * (w + 0.27f)) + turn * Vector3.forward * (f * 2.15f) + up * 2.6f, new Vector3(0.12f, 3.2f, 0.3f), turn, uv, true, true);
+                }
+                EuroDark(k, m, turn, w - 0.27f, high - 0.02f, len, i % 2 == 0); k.Gable(tiles, stone, m + up * (high + 0.1f), len, w * 2 + 1.2f, 1.9f, turn.eulerAngles.y - 90, 0.02f, 0.4f);
+            }
+            foreach (float s in new[] { from, to }) { var c = r.Mid(s, out var d); var turn = Quaternion.LookRotation(d); float w = r.Half(s) + RailEdge + 0.8f; var k = K(c.x - l.Origin.x, c.z - l.Origin.y); foreach (int e in new[] { -1, 1 }) k.Box(trim, c + turn * Vector3.right * (e * (w - 0.35f)) + up * 3.1f, new Vector3(1.1f, 7, 1), turn, uv, true, true); k.Box(trim, c + up * 6.9f, new Vector3(w * 2 + 0.6f, 0.9f, 1.1f), turn, uv, true, true); }
+        }
+
+        /// The inside of a tunnel, `len` meters of it: black walls and roof, a cable along each side, and a lamp.
+        public static void EuroDark(Kit k, Vector3 mid, Quaternion turn, float half, float high, float len, bool lamp)
+        {
+            var black = Pt("#141416", 0.05f); var cable = Pt("#2E3136", 0.3f); var glow = Shapes.Glow(Shapes.Hex("#FFE2B0")); var side = turn * Vector3.right; var up = Vector3.up; var uv = Vector2.one * 0.5f;
+            foreach (int e in new[] { -1, 1 }) { k.Box(black, mid + side * (e * half) + up * (high / 2), new Vector3(0.06f, high, len), turn, uv, true, true); k.Box(cable, mid + side * (e * (half - 0.08f)) + up * 2.3f, new Vector3(0.1f, 0.16f, len), turn, uv, true, true); if (lamp) k.Box(glow, mid + side * (e * (half - 0.07f)) + up * 3.4f, new Vector3(0.1f, 0.2f, 0.9f), turn, uv, true, true); }
+            k.Box(black, mid + up * high, new Vector3(half * 2, 0.06f, len), turn, uv, true, true);
+        }
+
         /// The end of a yard: a stone gateway over the tracks. The gates in it are moved by Life.EuroTrainTick.
-        static void LinePortal(Abroad.Land l, EuroRail r, Kit k, float s, int way, Material stone, Material trim)
+        public static void LinePortal(Abroad.Land l, EuroRail r, Kit k, float s, int way, Material stone, Material trim)
         {
             var c = r.Mid(s, out var d); var right = new Vector3(d.z, 0, -d.x).normalized; var turn = Quaternion.LookRotation(d); float h = r.Half(s), w = h + RailEdge; const float open = 1.95f;
             void Wall(float a, float b) { if (b - a < 0.1f) return; var m = c + right * ((a + b) / 2); k.Box(stone, m + Vector3.up * 2.7f, new Vector3(b - a, 6.2f, 1.2f), turn, Vector2.one * 0.5f); k.Box(trim, m + Vector3.up * 0.3f, new Vector3(b - a + 0.1f, 0.9f, 1.4f), turn, Vector2.one * 0.5f); }

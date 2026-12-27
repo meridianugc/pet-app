@@ -214,6 +214,17 @@ namespace PocketPet
                 Id = "west", Name = "Santa Monica", Airport = "I-10", Code = "WST", Language = "English", Hello = "Welcome to the coast!", Thanks = "Thanks!", Currency = "dollar",
                 Origin = West.O, Area = Rect.MinMaxRect(West.O.x - 640, West.O.y - 420, West.O.x + 590, West.O.y + 1900), Height = West.Height,
             });
+            AddCities();
+        }
+
+        /// The cities you reach by rail (EuroCity.cs).
+        static void AddCities()
+        {
+            foreach (var c in EuroCity.All)
+            {
+                var net = EuroNet.On(c.Id); var g = c.Ground;
+                Lands.Add(new Land { Id = c.Id, Name = c.Name, Airport = net.Station, Code = c.Name.Substring(0, 3).ToUpper(), Language = c.Language, Hello = c.Hello, Thanks = c.Thanks, Currency = "euro", Origin = c.Origin, Area = new Rect(c.Origin.x + g.xMin, c.Origin.y + g.yMin, g.width, g.height) });
+            }
         }
 
         public static Land Coast => Lands.Find(l => l.Id == "west");
@@ -221,7 +232,7 @@ namespace PocketPet
         public static Land At(Vector2 q)
         {
             foreach (var l in Lands) if (l.Built && l.Area.Contains(q)) return l;
-            return null;
+            return Here != null && Here.Built && Here.Area.Contains(q) ? Here : null;      // the open line between two countries isn't one of them
         }
 
         public static Land At(Vector3 p) => At(new Vector2(p.x, p.z));

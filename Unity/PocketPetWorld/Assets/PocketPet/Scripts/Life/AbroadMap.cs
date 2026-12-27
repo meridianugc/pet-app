@@ -53,7 +53,7 @@ namespace PocketPet
             bool snow = l.Id == "norrland";
             Color32 H(string hex) => Shapes.Hex(hex);
             void Area(Rect r, Color32 c) => country.Add(new Bit { A = new Vector2(r.xMin, r.center.y), B = new Vector2(r.xMax, r.center.y), Half = r.height / 2, C = c });
-            Color32 land = H(snow ? "#E6EDF2" : l.Id == "italy" ? "#B9CE8E" : "#9DC58A"), sea = H(snow ? "#A9CBE0" : "#7DB9DC");
+            Color32 land = H(snow ? "#E6EDF2" : EuroNet.Hub(l.Id) == "italy" ? "#B9CE8E" : "#9DC58A"), sea = H(snow ? "#A9CBE0" : "#7DB9DC");
             Area(l.Area, land);
             foreach (var r in l.Water) Area(r, sea);
             foreach (var r in l.Dry) Area(r, land);
@@ -97,7 +97,7 @@ namespace PocketPet
             const float dash = 24; int n = Mathf.CeilToInt(line.Length / dash);
             for (int i = 0; i < n; i++) on.Add(new Bit { A = F(i * dash - 1), B = F(Mathf.Min(line.Length, (i + 1) * dash + 1)), Half = 4.2f, C = dark });
             for (int i = 0; i < n; i += 2) on.Add(new Bit { A = F(i * dash), B = F(Mathf.Min(line.Length, (i + 1) * dash)), Half = 2.2f, C = light });
-            foreach (var s in line.Stops) { var a = F(s.Middle - 40); var b = F(s.Middle + 40); on.Add(new Bit { A = a, B = b, Half = 15, C = dark }); on.Add(new Bit { A = a, B = b, Half = 11, C = light }); }
+            for (int i = 0; i < line.Count; i++) { var s = line.Stops[i]; var a = F(s.Middle - 40); var b = F(s.Middle + 40); on.Add(new Bit { A = a, B = b, Half = 15, C = dark }); on.Add(new Bit { A = a, B = b, Half = 11, C = light }); }
         }
 
         /// Lays the whole country out under `parent`, in as many pictures as one mesh each can hold.
@@ -149,8 +149,8 @@ namespace PocketPet
             }
             void Spot(string name, string cat, Aurelia.DoorSpot d, bool mine = false, string pic = null) { if (d.Ok) Add(name, cat, d.Door, d.Stand, d.Face, mine, pic); }
             if (l.Id == "west") { foreach (var (name, at, yaw) in l.Spots) Add(name, "Fun", at, at, yaw); return list; }
-            bool italy = l.Id == "italy", sweden = l.Id == "sweden";
-            var doors = italy ? Aurelia.Doors : sweden ? Norrhamn.Doors : Norrland.Doors;
+            var city = EuroCity.Of(l.Id); bool italy = l.Id == "italy", sweden = l.Id == "sweden", italian = italy || city != null;
+            var doors = DoorsOf(l.Id);
             // Homes and businesses: yours first.
             foreach (var id in italy ? ItalyBiz : sweden ? SwedenBiz : new string[0])
             {
@@ -158,13 +158,14 @@ namespace PocketPet
                 if (site == null || def == null || !doors.TryGetValue(id, out var d) || !d.Ok) continue;
                 bool mine = E.Get(id) != null; Add(def.Name, mine ? "Home" : "Shops", d.Door, d.Stand, d.Face, mine);
             }
-            var names = italy ? Aurelia.HomeNames : Norrhamn.HomeNames; var owned = italy ? Save.italyHomes : Save.swedenHomes;
+            var names = italian ? Aurelia.HomeNames : Norrhamn.HomeNames; var owned = italian ? Save.italyHomes : Save.swedenHomes;
             for (int i = 0; i < names.Length; i++)
                 if (doors.TryGetValue("home" + i, out var d)) { bool mine = owned != null && i < owned.Length && owned[i] > 0; Spot(names[i], "Home", d, mine, mine ? "house-with-garden" : "house"); }
             foreach (var (name, at, yaw) in l.Spots) Add(name, "Fun", at, at, yaw);
             var counters = italy ? Aurelia.Counters : sweden ? Norrhamn.Counters : null; var titles = italy ? ItalyCounters : SwedenCounters;
             if (counters != null) for (int i = 0; i < counters.Count && i < titles.Length; i++) Spot(titles[i], "Shops", counters[i].at);
-            if (!italy && !sweden && doors.TryGetValue("cafe", out var cafe)) Spot("Kaffe & Bulle", "Shops", cafe);
+            if (city != null) foreach (var (_, d, name) in city.Counters) Spot(name, "Shops", d);
+            if (city == null && !italy && !sweden && doors.TryGetValue("cafe", out var cafe)) Spot("Kaffe & Bulle", "Shops", cafe);
             if (italy) foreach (var (id, name) in new[] { ("harvest", "Vineyard harvest"), ("lemons", "Lemon terraces"), ("guide", "Arena tours") }) if (Aurelia.Jobs.TryGetValue(id, out var j)) Spot(name, "Work", j);
             if (sweden) foreach (var (id, name) in new[] { ("ferry", "Archipelago ferry"), ("forest", "Forestry yard") }) if (Norrhamn.Jobs.TryGetValue(id, out var j)) Spot(name, "Work", j);
             if (italy && Aurelia.GondolaDock != Vector3.zero) Add("Gondola dock", "Fun", Aurelia.GondolaDock, Aurelia.GondolaDock, 180);

@@ -193,7 +193,7 @@ namespace PocketPet
         {
             int n = 0, bad = 0;
             void Check(string what, bool ok, Vector3 at) { n++; if (ok && Town.Walkable(at)) return; bad++; log.AppendLine($"    can't stand at {what} {at.x - land.Origin.x:0.0},{at.z - land.Origin.y:0.0}{(ok ? "" : " (no door found)")}"); }
-            var doors = land.Id == "italy" ? Aurelia.Doors : land.Id == "sweden" ? Norrhamn.Doors : Norrland.Doors;
+            var doors = DoorsOf(land.Id); if (EuroCity.Of(land.Id) is EuroCity city) foreach (var c in city.Counters) Check("counter " + c.name, c.at.Ok, c.at.Stand);
             foreach (var d in doors) Check("door " + d.Key, d.Value.Ok, d.Value.Stand);
             if (land.Id == "italy") foreach (var c in Aurelia.Counters) Check("counter " + c.kind, c.at.Ok, c.at.Stand);
             if (land.Id == "sweden") foreach (var c in Norrhamn.Counters) Check("counter " + c.kind, c.at.Ok, c.at.Stand);

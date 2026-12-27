@@ -67,7 +67,7 @@ namespace PocketPet
         public bool kingMet, lettuceHeld, goldEgg, favorRun;
         public bool checkedIn, cleared;
         public List<string> stamps = new List<string>();
-        public int[] italyHomes = new int[6];       // 0 for sale, 1 yours, 2 rented to vacationers
+        public int[] italyHomes = new int[9];       // 0 for sale, 1 yours, 2 rented to vacationers
         public int italyPaidDay = -1, italyTotal, gondolaTips, harvestDay = -1, guideDay = -1;
         public int[] swedenHomes = new int[6];      // 0 for sale, 1 yours, 2 rented to vacationers
         public int swedenPaidDay = -1, swedenTotal, northDay = -1, auroraDay = -1, auroraPhotos;
@@ -408,7 +408,7 @@ namespace PocketPet
                         if (s.realty.leases == null) s.realty.leases = new List<OfficeLease>();
                         if (s.realty.units == null) s.realty.units = new List<AptUnit>();
                         if (s.realty.biz == null) s.realty.biz = new List<string>();
-                        if (s.italyHomes == null || s.italyHomes.Length < 6) s.italyHomes = new int[6];
+                        if (s.italyHomes == null) s.italyHomes = new int[9]; else if (s.italyHomes.Length < 9) Array.Resize(ref s.italyHomes, 9);
                         if (s.swedenHomes == null || s.swedenHomes.Length < 6) s.swedenHomes = new int[6];
                         if (s.pineCabins == null || s.pineCabins.Length < 6) s.pineCabins = new int[6];
                         if (s.stamps == null) s.stamps = new List<string>();

@@ -16,26 +16,31 @@ namespace PocketPet
         class EuroFolk { public Avatar A; public int Train, Car, Seat; public bool Bar; }
         class EuroBoard { public int Stop; public Transform T; public readonly List<Text> Rows = new List<Text>(); public readonly string[] Was = new string[4], Is = new string[4]; public readonly float[] At = new float[4]; }
 
-        EuroRail euroLine; Transform euroRoot; IEnumerator euroSteps; readonly EuroCar[,] euroCars = new EuroCar[2, EuroRail.Cars]; readonly EuroRail.Doing[] euroDo = new EuroRail.Doing[2]; readonly float[] euroOpen = new float[2];
-        readonly List<Transform> euroGates = new List<Transform>(); readonly List<EuroFolk> euroFolk = new List<EuroFolk>(); readonly List<EuroBoard> euroBoards = new List<EuroBoard>(); readonly HashSet<Mesh> euroMeshes = new HashSet<Mesh>();
+        /// What belongs to one country's stations: the gates in its yards and the departure boards.
+        class EuroWorks { public Transform Root; public IEnumerator Steps; public readonly List<Transform> Gates = new List<Transform>(); public readonly List<EuroBoard> Boards = new List<EuroBoard>(); }
+
+        EuroWorks euroStand; string euroFrom = ""; EuroRail euroLine; Transform euroRoot; IEnumerator euroSteps; readonly EuroCar[,] euroCars = new EuroCar[2, EuroRail.Cars]; readonly EuroRail.Doing[] euroDo = new EuroRail.Doing[2]; readonly float[] euroOpen = new float[2];
+        List<Transform> euroGates => euroStand != null ? euroStand.Gates : euroNoGates; List<EuroBoard> euroBoards => euroStand != null ? euroStand.Boards : euroNoBoards; readonly List<Transform> euroNoGates = new List<Transform>(); readonly List<EuroBoard> euroNoBoards = new List<EuroBoard>(); readonly List<EuroFolk> euroFolk = new List<EuroFolk>(); readonly HashSet<Mesh> euroMeshes = new HashSet<Mesh>();
         AudioSource euroRoll, euroBell; Light euroLight; float euroTime = 8, euroChat, euroServed, euroBoardAt, euroFolkAt, euroBarAt; int euroTrain = -1, euroCar, euroSeat = -1, euroSaid = -1; Vector3 euroLocal, euroLast; string euroSign = "";
 
-        bool EuroReady => euroRoot != null && euroSteps == null;
+        bool EuroReady => euroRoot != null && euroSteps == null && euroStand != null && euroStand.Steps == null;
         /// On the train, on your feet or in a seat.
         bool EuroAboard => euroTrain >= 0;
 
         void EuroTrainTick()
         {
             var land = Abroad.Here; var line = land != null && land.Built ? land.Line : null;
-            if (line != euroLine) { EuroGone(); euroLine = line; } if (line == null) return;
-            if (euroRoot == null) { euroRoot = new GameObject("Trains").transform; euroRoot.SetParent(land.Root, false); euroRoot.position = Vector3.zero; euroSteps = EuroBuild(line); }
-            if (euroSteps != null) { var clock = System.Diagnostics.Stopwatch.StartNew(); while (euroSteps != null && clock.Elapsed.TotalMilliseconds < 3) if (!euroSteps.MoveNext()) euroSteps = null; if (euroSteps != null) return; }
-            float dt = Time.deltaTime; euroTime += dt; if (EuroAboard && skipFlight && euroDo[euroTrain].Stop < 0) EuroSkip(line);
+            if (line != euroLine) { if (euroTrip != null) EuroTripOff(); EuroStandDown(euroStand); euroStand = null; euroPicks.Clear(); euroTo[0] = euroTo[1] = null; if (EuroAboard) EuroOff(false); euroLine = line; } if (line == null) { if (euroRoot != null) EuroGone(); return; }
+            if (euroRoot == null) { euroRoot = new GameObject("Trains").transform; euroRoot.SetParent(transform, false); euroRoot.position = Vector3.zero; euroSteps = EuroBuild(); }
+            if (euroStand == null && !line.Open) euroStand = EuroStandUp(land, line);
+            if (!EuroReady && !line.Open) { var clock = System.Diagnostics.Stopwatch.StartNew(); while (!EuroReady && clock.Elapsed.TotalMilliseconds < 3) { if (euroSteps != null) { if (!euroSteps.MoveNext()) euroSteps = null; } else if (!euroStand.Steps.MoveNext()) euroStand.Steps = null; } if (!EuroReady) return; }
+            float dt = Time.deltaTime; euroTime += dt; EuroBeyondTick(line); EuroTripTick(dt); line = euroLine; if (line == null) return; if (EuroAboard && skipFlight && euroTrip == null && euroDo[euroTrain].Stop < 0) EuroSkip(line);
             EuroMove(line, dt); if (!EuroAboard) EuroOutside(line); else EuroRide(line, dt);
             EuroGateTick(line, dt); EuroSounds(line); EuroFolkTick(line, dt); EuroBoardTick(line); EuroButtons(line, dt);
         }
 
-        IEnumerator EuroBuild(EuroRail line)
+        /// The two trains. They stay as long as you're in countries with rails, and carry you from one to the next.
+        IEnumerator EuroBuild()
         {
             var kinds = new Transform[3]; var shed = new GameObject("Shed").transform; shed.SetParent(euroRoot, false); shed.gameObject.SetActive(false);
             for (int i = 0; i < 3; i++) { kinds[i] = new GameObject("Car " + i).transform; kinds[i].SetParent(shed, false); var s = Town.EuroTrainCar(kinds[i], i, new List<Text>()); while (s.MoveNext()) yield return null; yield return null; }
@@ -46,27 +51,37 @@ namespace PocketPet
                 foreach (int e in new[] { -1, 1 }) foreach (int x in new[] { -1, 1 }) { var d = Instantiate(leaf, car.T).transform; car.Doors.Add((d, e, x)); }
                 car.T.gameObject.SetActive(false); euroCars[t, c] = car; yield return null;
             }
-            foreach (var g in line.Gates) { var hinge = new GameObject("Rail gate").transform; hinge.SetParent(euroRoot, false); hinge.SetPositionAndRotation(g.at - Quaternion.Euler(0, g.yaw, 0) * Vector3.right * 1.95f, Quaternion.Euler(0, g.yaw, 0)); Town.EuroRailGate(hinge); euroGates.Add(hinge); } yield return null;
-            for (int s = 0; s < 2; s++) foreach (var (at, yaw, size) in line.Stops[s].Boards) { EuroBoardUp(line, s, at, yaw, size); yield return null; }
             foreach (var f in euroRoot.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null && f.sharedMesh.name == Kit.KitMesh) euroMeshes.Add(f.sharedMesh);
             AudioSource Source(string name, string clip, float near, float reach) { var a = new GameObject(name).AddComponent<AudioSource>(); a.transform.SetParent(euroRoot, false); a.clip = clip == null ? null : AirSounds.Clip(clip); a.playOnAwake = false; a.spatialBlend = 1; a.minDistance = near; a.maxDistance = reach; a.rolloffMode = AudioRolloffMode.Linear; return a; }
             euroRoll = Source("Wheels", "train_roll", 8, 180); euroRoll.loop = true; euroBell = Source("Horn and chime", null, 14, 260);
             euroLight = new GameObject("Cabin light").AddComponent<Light>(); euroLight.transform.SetParent(euroRoot, false); euroLight.type = LightType.Point; euroLight.range = 17; euroLight.intensity = 1.5f; euroLight.color = Shapes.Hex("#FFEBCF"); euroLight.shadows = LightShadows.None; euroLight.enabled = false;
         }
 
+        /// Gates and boards of a country's stations, a little at a time.
+        EuroWorks EuroStandUp(Abroad.Land land, EuroRail line) { var t = new GameObject("Station works").transform; t.SetParent(land.Root, false); t.position = Vector3.zero; var up = new EuroWorks { Root = t }; up.Steps = EuroStandSteps(up, line); return up; }
+        IEnumerator EuroStandSteps(EuroWorks up, EuroRail line)
+        {
+            foreach (var g in line.Gates) { var hinge = new GameObject("Rail gate").transform; hinge.SetParent(up.Root, false); hinge.SetPositionAndRotation(g.at - Quaternion.Euler(0, g.yaw, 0) * Vector3.right * 1.95f, Quaternion.Euler(0, g.yaw, 0)); Town.EuroRailGate(hinge); up.Gates.Add(hinge); } yield return null;
+            for (int s = 0; s < line.Count; s++) foreach (var (at, yaw, size) in line.Stops[s].Boards) { EuroBoardUp(up, line, s, at, yaw, size); yield return null; }
+        }
+        static void EuroStandDown(EuroWorks up) { if (up == null || up.Root == null) return; foreach (var f in up.Root.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null && f.sharedMesh.name == Kit.KitMesh) Destroy(f.sharedMesh); Destroy(up.Root.gameObject); }
+
         /// The country is gone, or you are.
         void EuroGone()
         {
-            if (EuroAboard) EuroOff(false); euroSteps = null; euroFolk.Clear(); euroBoards.Clear(); euroGates.Clear(); foreach (var m in euroMeshes) if (m != null) Destroy(m); euroMeshes.Clear(); if (euroRoot != null) Destroy(euroRoot.gameObject); euroRoot = null; for (int t = 0; t < 2; t++) for (int c = 0; c < EuroRail.Cars; c++) euroCars[t, c] = null; euroSaid = -1; euroSign = "";
+            if (EuroAboard) EuroOff(false); euroSteps = null; euroFolk.Clear(); EuroStandDown(euroStand); euroStand = null; if (euroNext != null) { euroNext.Gone(); euroNext = null; } euroFlip[0] = euroFlip[1] = false; foreach (var m in euroMeshes) if (m != null) Destroy(m); euroMeshes.Clear(); if (euroRoot != null) Destroy(euroRoot.gameObject); euroRoot = null; for (int t = 0; t < 2; t++) for (int c = 0; c < EuroRail.Cars; c++) euroCars[t, c] = null; euroSaid = -1; euroSign = "";
         }
 
         // ---------- Where they are ----------
 
         /// Puts a car on the rails with both its ends on them, so it leans into every bend and climbs with the line.
-        static void EuroPlace(EuroRail line, int train, int car, float s, out Vector3 at, out Quaternion turn)
+        static void EuroPlace(EuroRail line, int train, int car, float s, bool flip, out Vector3 at, out Quaternion turn)
         {
-            float m = s + (car - (EuroRail.Cars - 1) / 2f) * EuroRail.CarLength; var a = line.At(train, m - 9.25f); var b = line.At(train, m + 9.25f); at = (a + b) / 2; turn = Quaternion.LookRotation(b - a); if (Town.TrainTurned(car)) turn *= Quaternion.Euler(0, 180, 0);
+            float m = s + ((flip ? EuroRail.Cars - 1 - car : car) - (EuroRail.Cars - 1) / 2f) * EuroRail.CarLength; var a = line.At(train, m - 9.25f); var b = line.At(train, m + 9.25f); at = (a + b) / 2; turn = Quaternion.LookRotation(b - a); if (Town.TrainTurned(car) != flip) turn *= Quaternion.Euler(0, 180, 0);
         }
+
+        /// Which side of a car (as you see it from inside, looking ahead in it) has the platform at this stop.
+        int EuroSide(EuroRail line, int train, int car, int stop) => line.Stops[stop].Side[train] * (Town.TrainTurned(car) != euroFlip[train] ? -1 : 1);
 
         void EuroMove(EuroRail line, float dt)
         {
@@ -74,7 +89,7 @@ namespace PocketPet
             if (car != null)
             {
                 // Where your own steps took you inside it since the last frame.
-                if ((me - euroLast).sqrMagnitude > 16) lost = true;
+                if ((me - euroLast).sqrMagnitude > 16) lost = euroTrip == null;
                 else if (euroSeat < 0) { if (EuroFind(euroTrain, me, out int c, out var q)) { euroCar = c; euroLocal = q; car = euroCars[euroTrain, c].T; } }
                 yawWas = car.eulerAngles.y;
             }
@@ -82,12 +97,12 @@ namespace PocketPet
             var wasAt = car != null ? car.position : Vector3.zero; var wasTurn = car != null ? car.rotation : Quaternion.identity;
             for (int t = 0; t < 2; t++)
             {
-                var now = euroDo[t] = line.Train(t, euroTime); bool open = now.Stop >= 0 && now.Left > 3.2f && now.Left < EuroRail.Dwell - 1.2f;
+                var now = euroDo[t] = EuroNow(line, t); if (now.Stop >= 0) euroTo[t] = EuroCityFor(line, now.Stop, EuroTurn(line, t, now.Stop)); bool open = now.Stop >= 0 && now.Left > 3.2f && now.Left < EuroRail.Dwell - 1.2f;
                 float was = euroOpen[t]; euroOpen[t] = Mathf.MoveTowards(was, open ? 1 : 0, dt / 1.6f);
                 for (int c = 0; c < EuroRail.Cars; c++)
                 {
-                    var k = euroCars[t, c]; EuroPlace(line, t, c, now.S, out var at, out var turn); bool near = (at - me).sqrMagnitude < 560 * 560; if (k.T.gameObject.activeSelf != near) k.T.gameObject.SetActive(near); k.T.SetPositionAndRotation(at, turn); if (!near) continue;
-                    int side = now.Stop >= 0 ? line.Stops[now.Stop].Side[t] * (Town.TrainTurned(c) ? -1 : 1) : 0; float o = Mathf.SmoothStep(0, 1, euroOpen[t]);
+                    var k = euroCars[t, c]; EuroPlace(line, t, c, now.S, euroFlip[t], out var at, out var turn); bool near = !now.Gone && (at - me).sqrMagnitude < 560 * 560 || EuroAboard && t == euroTrain; if (k.T.gameObject.activeSelf != near) k.T.gameObject.SetActive(near); k.T.SetPositionAndRotation(at, turn); if (!near) continue;
+                    int side = now.Stop >= 0 ? EuroSide(line, t, c, now.Stop) : 0; float o = Mathf.SmoothStep(0, 1, euroOpen[t]);
                     foreach (var (d, e, x) in k.Doors) { float f = x == side ? o : 0; d.localPosition = new Vector3(x * (1.455f + 0.07f * Mathf.Clamp01(f * 6)), EuroRail.FloorY, e * (Town.TrainDoorZ - 1.32f * f)); }
                 }
             }
@@ -110,7 +125,7 @@ namespace PocketPet
         /// A side door that's open right where q is.
         bool EuroDoorway(int train, int car, Vector3 q, float slack)
         {
-            int stop = euroDo[train].Stop; if (stop < 0 || euroOpen[train] < 0.55f) return false; int side = euroLine.Stops[stop].Side[train] * (Town.TrainTurned(car) ? -1 : 1);
+            int stop = euroDo[train].Stop; if (stop < 0 || euroOpen[train] < 0.55f) return false; int side = EuroSide(euroLine, train, car, stop);
             return Mathf.Abs(Mathf.Abs(q.z) - Town.TrainDoorZ) < Town.TrainDoorHalf - slack && q.x * side > 0.5f;
         }
 
@@ -143,13 +158,13 @@ namespace PocketPet
         void EuroOn(int train, int car, Vector3 q)
         {
             euroTrain = train; euroCar = car; euroSeat = -1; q.y = EuroRail.FloorY; euroLocal = q; euroLast = You.transform.position = euroCars[train, car].T.TransformPoint(q); Town.RailAboard = true; Town.RailStep = EuroStep; Sfx("impactMetal_light_001", 0.25f); Haptics.Hit(0.2f);
-            CameraRig.Cabin = EuroCabin; skipFlight = false; euroChat = Time.time + 2; var d = euroDo[train]; if (d.Stop >= 0) Hud.Say(euroLine.Stops[1 - d.Stop].City + " in " + Mathf.CeilToInt(d.Left) + " s", Hud.Mint, 2.6f);
+            CameraRig.Cabin = EuroCabin; skipFlight = false; euroChat = Time.time + 2; var d = euroDo[train]; if (d.Stop >= 0) Hud.Say(EuroHeading(euroLine, train) + " in " + Mathf.CeilToInt(d.Left) + " s", Hud.Mint, 2.6f);
         }
 
         /// Off it: onto the platform where you stand, or (put: false) somebody else has already moved you.
         void EuroOff(bool put = true)
         {
-            bool sat = euroSeat >= 0; euroTrain = -1; euroSeat = -1; Town.RailAboard = false; Town.RailStep = null; CameraRig.Cabin = null; if (sat) { You.Mover = null; You.ResetAll(); } Abroad.Sight = Abroad.ShowRadius; if (flightUi != null && flightUi.gameObject.activeSelf && !flying) ShowFlightUi(false, ""); skipFlight = false; euroSign = "";
+            bool sat = euroSeat >= 0; euroTrain = -1; euroSeat = -1; Town.RailAboard = false; Town.RailStep = null; CameraRig.Cabin = null; if (sat) { You.Mover = null; You.ResetAll(); } euroSaid = -1; Abroad.Sight = Abroad.ShowRadius; if (flightUi != null && flightUi.gameObject.activeSelf && !flying) ShowFlightUi(false, ""); skipFlight = false; euroSign = "";
             if (put) { var p = You.transform.position; Abroad.Feet = Abroad.H(p.x, p.z); p.y = 0; You.transform.position = p; }
         }
 
@@ -165,18 +180,21 @@ namespace PocketPet
         {
             var d = euroDo[euroTrain]; if (euroSeat < 0 && Mathf.Abs(euroLocal.x) > 1.5f && EuroDoorway(euroTrain, euroCar, euroLocal, 0)) { EuroOff(); return; }
             if (euroSeat >= 0 && Hud.Stick != null && Hud.Stick.Value.sqrMagnitude > 0.12f) EuroStand();
-            int leg = d.Stop >= 0 ? -1 : d.Way > 0 ? 1 : 0;
+            int leg = d.Stop >= 0 ? -1 : 1; string to = euroTrip != null ? euroTrip.To : EuroHeading(line, euroTrain);
+            if (d.Stop >= 0) euroFrom = line.Stops[d.Stop].City;
             if (leg != euroSaid)
             {
                 if (leg >= 0)
                 {
-                    if (CanBuy(Save, line.Fare)) Spend(line.Fare, "Train to " + line.Stops[leg].City); else Hud.Say("The conductor looks at your empty wallet and walks on.", Hud.Gold, 3.4f); skipFlight = false; Abroad.Sight = 560;
+                    var hop = EuroNet.Between(euroFrom, to); int fare = hop != null ? hop.Fare : line.Fare; euroLeft = hop != null ? hop.Minutes : line.RealMinutes;
+                    if (CanBuy(Save, fare)) Spend(fare, "Train to " + to); else Hud.Say("The conductor looks at your empty wallet and walks on.", Hud.Gold, 3.4f); skipFlight = false; Abroad.Sight = 560;
                 }
                 else if (euroSaid >= 0) { Abroad.Sight = Abroad.ShowRadius; ShowFlightUi(false, ""); euroSign = ""; if (d.Stop >= 0) { Hud.Say(line.Stops[d.Stop].Name, Hud.Gold, 4); EuroStamp(line.Stops[d.Stop].City); } }
                 euroSaid = leg;
             }
-            if (leg < 0) return; AddMinutes((line.RealMinutes / line.Ride - 1 / 30f) * dt);
-            int left = Mathf.Max(1, Mathf.CeilToInt(line.RealMinutes * d.Left / line.Ride)); string text = line.Stops[leg].City + "   ·   " + (left >= 60 ? left / 60 + " h " : "") + (left % 60) + " min   ·   " + Mathf.RoundToInt(d.V * 4.2f) + " km/h"; if (text != euroSign) { euroSign = text; ShowFlightUi(true, text); }
+            if (leg < 0) return;
+            if (euroTrip == null) euroLeft = Mathf.Max(0, euroLeft - EuroSpend(dt, EuroBeyond(line, euroTrain) ? EuroToVeil(line, d) + Mathf.Clamp(euroLeft / 3, 35, 150) + 22 : d.Left));
+            int left = Mathf.Max(1, Mathf.CeilToInt(euroLeft)); string text = euroTrip != null && euroTrip.Skip ? "Next stop   ·   " + to : to + "   ·   " + (left >= 60 ? left / 60 + " h " : "") + (left % 60) + " min   ·   " + Mathf.RoundToInt(d.V * 4.2f) + " km/h"; if (text != euroSign) { euroSign = text; ShowFlightUi(true, text); }
         }
 
         void EuroStamp(string city) { Haptics.Hit(0.2f); Save.Write(); }
@@ -184,7 +202,7 @@ namespace PocketPet
         /// Straight to the platform at the other end; the clock goes on by what was left of the trip.
         void EuroSkip(EuroRail line)
         {
-            skipFlight = false; float left = euroDo[euroTrain].Left; AddMinutes(line.RealMinutes * left / line.Ride); euroTime += left + 0.05f; EuroMove(line, 0); Abroad.Stream(You.transform.position, true); Rig.Snap();
+            skipFlight = false; float left = euroDo[euroTrain].Left; AddMinutes(euroLeft); euroLeft = 0; euroTime += left + 0.05f; EuroMove(line, 0); Abroad.Stream(You.transform.position, true); Rig.Snap();
         }
 
         void EuroSit(int seat)
@@ -220,8 +238,8 @@ namespace PocketPet
                 // Under a departures board: where the next train leaves from.
                 foreach (var b in euroBoards)
                 {
-                    if (Flat(b.T.position - me).sqrMagnitude > 11 * 11 || Vector3.Dot(b.T.forward, Flat(me - b.T.position)) < 0.2f) continue; int stop = b.Stop, t = line.LeavesIn(0, stop, euroTime) < line.LeavesIn(1, stop, euroTime) ? 0 : 1; if (line.LeavesIn(t, stop, euroTime) < 9) t = 1 - t; var to = line.Stops[stop].Places[t]; if (waypoint.HasValue && Flat(waypoint.Value - to).sqrMagnitude < 4 || Flat(me - to).sqrMagnitude < 64) return;
-                    JobButton("locomotive", () => { SetWaypoint(to, line.Stops[1 - stop].City + ", track " + (t + 1)); Sfx("click_001", 0.4f); }, 0, Hud.Gold); return;
+                    if (b.T == null || Flat(b.T.position - me).sqrMagnitude > 11 * 11 || Vector3.Dot(b.T.forward, Flat(me - b.T.position)) < 0.2f) continue; int stop = b.Stop, t = line.LeavesIn(0, stop, euroTime) < line.LeavesIn(1, stop, euroTime) ? 0 : 1; if (line.LeavesIn(t, stop, euroTime) < 9) t = 1 - t; var to = line.Stops[stop].Places[t]; if (waypoint.HasValue && Flat(waypoint.Value - to).sqrMagnitude < 4 || Flat(me - to).sqrMagnitude < 64) return;
+                    JobButton("locomotive", () => { SetWaypoint(to, EuroCityFor(line, stop, EuroTurn(line, t, stop)) + ", track " + (t + 1)); Sfx("click_001", 0.4f); }, 0, Hud.Gold); return;
                 }
                 return;
             }
@@ -257,7 +275,7 @@ namespace PocketPet
         {
             for (int i = 0; i < euroGates.Count; i++)
             {
-                var g = line.Gates[i]; var d = euroDo[g.track]; float off = Mathf.Abs(d.S - g.s); bool open = off < EuroRail.TrainLength / 2 + 8 || d.Stop >= 0 && d.Left < 5 && off < 330 || d.Way != 0 && (g.s - d.S) * d.Way > 0 && off < 420;
+                var g = line.Gates[i]; var d = euroDo[g.track]; float off = Mathf.Abs(d.S - g.s); bool open = !d.Gone && off < EuroRail.TrainLength / 2 + 8 || d.Stop >= 0 && d.Left < 5 && off < 330 || d.Way != 0 && (g.s - d.S) * d.Way > 0 && off < 420;
                 var turn = Quaternion.Euler(0, g.yaw + (open ? -96 : 0), 0); if (euroGates[i].rotation != turn) euroGates[i].rotation = Quaternion.RotateTowards(euroGates[i].rotation, turn, dt * 55);
             }
         }
@@ -273,21 +291,23 @@ namespace PocketPet
             float v = Mathf.Clamp01(euroDo[t].V / 60); euroRoll.transform.position = at; euroRoll.spatialBlend = EuroAboard ? 0 : 1; euroRoll.volume = (EuroAboard ? 0.24f : 0.9f) * Mathf.Sqrt(v); euroRoll.pitch = 0.75f + 0.6f * v; bool on = v > 0.01f && best < 190 * 190; if (on != euroRoll.isPlaying) { if (on) euroRoll.Play(); else euroRoll.Stop(); }
             for (int k = 0; k < 2; k++)
             {
-                var d = euroDo[k]; int now = d.Stop >= 0 ? d.Left < 4.6f ? 1 : 0 : 2; if (now == euroRang[k]) continue; int was = euroRang[k]; euroRang[k] = now; if (was == -9) continue; var p = euroCars[k, d.Way < 0 ? 0 : 4].T.position; if (EuroAboard ? k != euroTrain : (euroCars[k, 2].T.position - me).sqrMagnitude > 170 * 170) continue;
+                var d = euroDo[k]; int now = d.Stop >= 0 ? d.Left < 4.6f ? 1 : 0 : 2; if (now == euroRang[k]) continue; int was = euroRang[k]; euroRang[k] = now; if (was == -9) continue; var p = euroCars[k, d.Way < 0 != euroFlip[k] ? 0 : 4].T.position; if (EuroAboard ? k != euroTrain : (euroCars[k, 2].T.position - me).sqrMagnitude > 170 * 170) continue;
                 euroBell.transform.position = EuroAboard ? me : Vector3.MoveTowards(euroCars[k, 2].T.position, me, 60); var clip = AirSounds.Clip(now == 2 ? "train_toot" : "chime"); if (now == 2) euroBell.transform.position = p; if (clip != null) euroBell.PlayOneShot(clip, now == 2 ? 0.7f : 0.45f);
             }
         }
 
         /// A black board with four rows of flaps: when, where to, which track and how long you've got.
-        void EuroBoardUp(EuroRail line, int stop, Vector3 at, float yaw, float size)
+        void EuroBoardUp(EuroWorks up, EuroRail line, int stop, Vector3 at, float yaw, float size)
         {
-            var g = new GameObject("Departures").transform; g.SetParent(euroRoot, false); g.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); g.localScale = Vector3.one * size; const float w = 13, h = 4.2f;
+            var g = new GameObject("Departures").transform; g.SetParent(up.Root, false); g.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); g.localScale = Vector3.one * size; const float w = 13, h = 4.2f;
             Shapes.RoundedBox(g, new Vector3(0, 0, -0.1f), new Vector3(w + 0.5f, h + 0.5f, 0.3f), Shapes.Mat(Shapes.Hex("#15181D"), 0.6f), "Case", false, 0.1f); var b = new EuroBoard { Stop = stop, T = g }; var cgo = new GameObject("Text", typeof(RectTransform)); cgo.transform.SetParent(g, false); var canvas = cgo.AddComponent<Canvas>(); canvas.renderMode = RenderMode.WorldSpace; var rt = (RectTransform)cgo.transform; rt.sizeDelta = new Vector2(w * 60, h * 60); rt.localScale = Vector3.one / 60; rt.localPosition = new Vector3(0, 0, 0.16f); rt.localRotation = Quaternion.Euler(0, 180, 0); float row = h * 60 / 5;
             Text Cell(Transform on, string text, float x, float wide, Color c, int px) { var t = Ui.Label("Cell", on, text, px, c, true, TextAnchor.MiddleLeft); Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(x, 0), new Vector2(wide, row)); t.horizontalOverflow = HorizontalWrapMode.Overflow; t.verticalOverflow = VerticalWrapMode.Overflow; return t; }
             Cell(rt, line.Stops[stop].Sign, 24, 500, Shapes.Hex("#F2C230"), 34);
             for (int i = 0; i < 4; i++) { var strip = Ui.Panel("Row", rt, i % 2 == 0 ? Shapes.Hex("#1C2026") : Shapes.Hex("#171A20")); strip.sprite = null; Ui.Place(strip.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(10, -row * (i + 1)), new Vector2(w * 60 - 20, row - 4)); var t = Cell(strip.transform, "", 14, w * 60 - 40, Shapes.Hex("#FFB347"), 36); t.font = HallMoves.Mono ?? t.font; b.Rows.Add(t); b.Was[i] = b.Is[i] = ""; }
-            euroBoards.Add(b);
+            up.Boards.Add(b);
         }
+
+        static string EuroSignOf(string city) => EuroNet.Of(city)?.Sign ?? city.ToUpper();
 
         void EuroBoardTick(EuroRail line)
         {
@@ -300,7 +320,7 @@ namespace PocketPet
                     float a = line.LeavesIn(0, b.Stop, euroTime), c = line.LeavesIn(1, b.Stop, euroTime); int first = a < c ? 0 : 1;
                     for (int i = 0; i < 4; i++)
                     {
-                        int t = (first + i) % 2; float left = (t == 0 ? a : c) + i / 2 * line.Round; int m = Mathf.FloorToInt(Mathf.Repeat(Save.minute + left / 30, 1440)), s = Mathf.CeilToInt(left); bool here = euroDo[t].Stop == b.Stop && i == 0; string text = (m / 60).ToString("00") + ":" + (m % 60).ToString("00") + "  " + line.Stops[1 - b.Stop].Sign.PadRight(17) + " BIN " + (t + 1) + (i == 0 ? "  " + s / 60 + ":" + (s % 60).ToString("00") : "");
+                        int t = (first + i) % 2; float left = (t == 0 ? a : c) + i / 2 * line.Round; int m = Mathf.FloorToInt(Mathf.Repeat(Save.minute + left / 30, 1440)), s = Mathf.CeilToInt(left); bool here = euroDo[t].Stop == b.Stop && i == 0; string text = (m / 60).ToString("00") + ":" + (m % 60).ToString("00") + "  " + EuroSignOf(EuroCityFor(line, b.Stop, EuroTurn(line, t, b.Stop) + i / 2 * 2)).PadRight(17) + " BIN " + (t + 1) + (i == 0 ? "  " + s / 60 + ":" + (s % 60).ToString("00") : "");
                         if (text == b.Is[i]) continue; bool small = b.Is[i].Length == text.Length && string.CompareOrdinal(b.Is[i], 0, text, 0, 26) == 0; b.Was[i] = small ? text : b.Is[i]; b.Is[i] = text; b.At[i] = small ? -9 : Time.time; if (small) b.Rows[i].text = text; b.Rows[i].color = here && s < 12 ? Shapes.Hex("#FF6B4A") : Shapes.Hex("#FFB347");
                     }
                 }
@@ -308,7 +328,7 @@ namespace PocketPet
             }
             if (!turn) return;
             // The signs inside the cars.
-            for (int t = 0; t < 2; t++) { if (!euroCars[t, 2].T.gameObject.activeSelf) continue; var d = euroDo[t]; int to = d.Stop >= 0 ? 1 - d.Stop : d.Way > 0 ? 1 : 0; string text = line.Stops[to].Sign; for (int c = 0; c < EuroRail.Cars; c++) foreach (var s in euroCars[t, c].Signs) if (s.text != text) s.text = text; }
+            for (int t = 0; t < 2; t++) { if (!euroCars[t, 2].T.gameObject.activeSelf) continue; string text = EuroSignOf(euroTrip != null && t == euroTrain ? euroTrip.To : EuroHeading(line, t)); for (int c = 0; c < EuroRail.Cars; c++) foreach (var s in euroCars[t, c].Signs) if (s.text != text) s.text = text; }
         }
     }
 }

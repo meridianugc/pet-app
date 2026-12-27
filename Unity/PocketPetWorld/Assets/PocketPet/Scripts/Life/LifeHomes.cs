@@ -38,7 +38,7 @@ namespace PocketPet
                 };
                 for (int i = 0; i < BeachHomeNames.Length; i++) homes.Add(new HomePlace { Key = "beach" + i, Name = BeachHomeNames[i], Kind = "beach", K = i });
                 for (int i = 0; i < CabinNames.Length; i++) homes.Add(new HomePlace { Key = "cabin" + i, Name = CabinNames[i], Kind = "cabin", K = i });
-                for (int i = 0; i < Aurelia.HomeNames.Length; i++) homes.Add(new HomePlace { Key = "italy" + i, Name = Aurelia.HomeNames[i], Kind = "italy", K = i, Land = "italy" });
+                for (int i = 0; i < Aurelia.HomeNames.Length; i++) homes.Add(new HomePlace { Key = "italy" + i, Name = Aurelia.HomeNames[i], Kind = "italy", K = i, Land = Aurelia.HomeLand(i) });
                 for (int i = 0; i < Norrhamn.HomeNames.Length; i++) homes.Add(new HomePlace { Key = "sweden" + i, Name = Norrhamn.HomeNames[i], Kind = "sweden", K = i, Land = i == 5 ? "norrland" : "sweden" });
                 return homes;
             }
@@ -78,7 +78,7 @@ namespace PocketPet
                 case "tower": var t = Town.HighRises[1]; if (t == null) return false; stand = t.Stand; face = 0; return true;
                 case "beach": stand = Town.BeachHomeStand(h.K); return true;
                 case "cabin": if (h.K >= Town.CabinStands.Count) return false; stand = Town.CabinStands[h.K]; face = Town.CabinFaces[h.K]; return true;
-                case "italy": if (!Aurelia.Doors.TryGetValue("home" + h.K, out d) || !d.Ok) return false; stand = d.Stand; face = d.Face; return true;
+                case "italy": if (!DoorsOf(h.Land).TryGetValue("home" + h.K, out d) || !d.Ok) return false; stand = d.Stand; face = d.Face; return true;
                 case "sweden":
                     if (!(h.K == 5 ? Norrland.Doors : Norrhamn.Doors).TryGetValue("home" + h.K, out d) || !d.Ok) return false;
                     stand = d.Stand; face = d.Face; return true;

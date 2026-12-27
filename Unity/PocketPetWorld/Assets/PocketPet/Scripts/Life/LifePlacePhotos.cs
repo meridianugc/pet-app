@@ -18,8 +18,8 @@ namespace PocketPet
             var ids = new Dictionary<string, string>();
             var biz = land.Id == "italy" ? ItalyBiz : land.Id == "sweden" ? SwedenBiz : new string[0];
             foreach (var id in biz) if (Ceo.Def(id) != null) ids[Ceo.Def(id).Name] = id;
-            var names = land.Id == "italy" ? Aurelia.HomeNames : Norrhamn.HomeNames;
-            for (int i = 0; i < names.Length; i++) ids[names[i]] = (land.Id == "italy" ? "italy" : "sweden") + i;
+            var names = Nation(land.Id) == "italy" ? Aurelia.HomeNames : Norrhamn.HomeNames;
+            for (int i = 0; i < names.Length; i++) ids[names[i]] = Nation(land.Id) + i;
             foreach (var p in AwayPlaces(land))
             {
                 ids.TryGetValue(p.Name, out var id);
@@ -80,15 +80,15 @@ namespace PocketPet
                 yield return Shoot("airport", PocketPet.Town.TerminalStand, 0, null);
             }
             else
-                foreach (var id in OnlyShots == "photosagain2" ? new[] { "italy" } : new[] { "italy", "sweden", "norrland" })
+                foreach (var id in OnlyShots == "photosagain2" ? new[] { "italy" } : OnlyShots == "photoscities" ? EuroCity.All.ConvertAll(c => c.Id).ToArray() : new[] { "italy", "sweden", "norrland" })
                 {
                     if (Abroad.Here != null) { var old = Abroad.Here; old.Root.gameObject.SetActive(false); Abroad.Here = null; Abroad.Unload(old); }
                     var land = Abroad.Lands.Find(l => l.Id == id);
                     yield return BuildLand(land, null);
                     Abroad.Here = land; Save.abroad = id; land.Root.gameObject.SetActive(true);
-                    var doors = id == "italy" ? Aurelia.Doors : id == "sweden" ? Norrhamn.Doors : Norrland.Doors;
+                    var doors = DoorsOf(id);
                     File.WriteAllText(Path.Combine(folder, id + "-report.txt"), JsonUtility.ToJson(ReadLand(land, doors)));
-                    foreach (var d in doors) if (d.Value.Ok) yield return Shoot((d.Key.StartsWith("home") ? (id == "italy" ? "italy" : "sweden") + d.Key.Substring(4) : d.Key), d.Value.Stand, d.Value.Face, land);
+                    foreach (var d in doors) if (d.Value.Ok) yield return Shoot((d.Key.StartsWith("home") ? Nation(id) + d.Key.Substring(4) : d.Key), d.Value.Stand, d.Value.Face, land);
                 }
             Hud.Root.gameObject.SetActive(true);
             Rig.Mode = CameraRig.View.Overview;

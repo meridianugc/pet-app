@@ -1,0 +1,278 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// A European city you reach by rail, a land of its own: a grid of streets laid out line by line, blocks of houses
+    /// between them, its river or sea, its great sights and its station. This is what every such city shares; each one
+    /// has a file with its own plan and sights (CityFlorence.cs, CityMilan.cs, CityNaples.cs). Its station is in
+    /// EuroCityStation.cs. Everything is measured from the middle of the city; the railway leaves to the north.
+    /// Every block throws its own dice, so changing one never moves another.
+    public abstract partial class EuroCity
+    {
+        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples() };
+        public static EuroCity Of(string land) => All.Find(c => c.Id == land);
+
+        // ---------- What each city says about itself ----------
+
+        public abstract string Id { get; }
+        public abstract string Name { get; }
+        public virtual string Language => "Italian";
+        public virtual string Hello => "Ciao!";
+        public virtual string Thanks => "Grazie!";
+        /// Where its middle lies in the world, and how far you can walk and drive (local).
+        public abstract Vector2 Origin { get; }
+        public abstract Rect Ground { get; }
+        /// The built-up part: streets fill it from edge to edge.
+        protected abstract Rect City { get; }
+        /// Ordinary houses, the grand ones on the big streets, and how many floors.
+        protected virtual string Look => "roman";
+        protected virtual string Grand => "noble";
+        protected virtual (int low, int high) Floors(float x, float z) => (4, 6);
+        /// Lays out the streets (Up, Across), what they leave free (Take), districts, roads and the spots for the map.
+        protected abstract void Plan();
+        /// The sights, a few milliseconds at a time.
+        protected abstract IEnumerator Sights();
+        /// Doors, counters, walks.
+        protected abstract void Spots();
+        protected virtual string[] UpNames => new[] { "Via Roma" };
+        protected virtual string[] AcrossNames => new[] { "Via Nazionale" };
+        /// The ground's height, without the hill the railway goes under.
+        protected virtual float Land(float x, float z) => 0;
+        /// Paving of the streets, and what the ground is made of outside the city.
+        protected virtual string Paving => "#6E6862";
+        protected virtual string Grass => "#9FA05A";
+        protected virtual string Awning => "#8E3A32";
+        /// Trees in the courtyards and down the avenues.
+        protected virtual Town.EuroPlant StreetTree => Town.EuroPlant.Plane;
+
+        // ---------- What it's built with ----------
+
+        protected Abroad.Land L;
+        readonly Dictionary<Vector2Int, Kit> kits = new Dictionary<Vector2Int, Kit>();
+        readonly List<Rect> taken = new List<Rect>();
+        readonly List<(float at, float wide)> up = new List<(float, float)>(), across = new List<(float, float)>();
+        readonly List<Rect> wet = new List<Rect>();
+        protected System.Random dice;
+        public readonly Dictionary<string, Aurelia.DoorSpot> Doors = new Dictionary<string, Aurelia.DoorSpot>();
+        public readonly List<(string kind, Aurelia.DoorSpot at, string name)> Counters = new List<(string, Aurelia.DoorSpot, string)>();
+        public readonly List<(Vector3 a, Vector3 b)> Strolls = new List<(Vector3, Vector3)>();
+
+        protected Material cobble, slabs, asphalt, lawn, grass, stone, pale, brick, roof, water, white, dark, glass, steel, marble, gravel, lead, gold, shade, warm, glow, green, wood, iron;
+
+        protected float R(float a, float b) => a + (float)dice.NextDouble() * (b - a);
+        protected int RI(int a, int b) => dice.Next(a, b);
+        protected Vector3 P(float x, float y, float z) => L.W(x, y, z);
+        protected Vector3 P(float x, float z) => L.W(x, 0, z);
+        protected Vector3 G(float x, float z) => L.W(x, Height(x, z), z);
+        protected static Material M(string hex, float shine = 0.25f) => Shapes.Mat(Shapes.Hex(hex), shine);
+        protected void Solid(float x0, float z0, float x1, float z1) => L.Solid(L.R(x0, z0, x1, z1));
+
+        protected Kit K(float x, float z)
+        {
+            var key = new Vector2Int(Mathf.FloorToInt((x + L.Origin.x) / Abroad.TileSize), Mathf.FloorToInt((z + L.Origin.y) / Abroad.TileSize));
+            if (!kits.TryGetValue(key, out var k)) kits[key] = k = new Kit { Chart = true };
+            return k;
+        }
+
+        /// A box by its edges (local), with its underside.
+        protected void B(Kit k, Material m, float x0, float x1, float y0, float y1, float z0, float z1, bool under = true)
+            => k.Box(m, P((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), new Vector3(x1 - x0, y1 - y0, z1 - z0), Quaternion.identity, Vector2.one * 0.5f, true, under);
+
+        protected void Letters(Vector3 at, float yaw, string text, string hex, float wide, float high) { var t = L.Tile(at); Jet.Letters(t, t.InverseTransformPoint(at), yaw, text, hex, wide, high); }
+
+        // ---------- Laying out ----------
+
+        /// Streets that run north at these x, or east at these z: where, how wide from house to house.
+        protected void Up(params float[] atWide) { for (int i = 0; i + 1 < atWide.Length; i += 2) up.Add((atWide[i], atWide[i + 1])); }
+        protected void Across(params float[] atWide) { for (int i = 0; i + 1 < atWide.Length; i += 2) across.Add((atWide[i], atWide[i + 1])); }
+        /// Ground a square, a park or a great building takes from the grid.
+        protected void Take(float x0, float z0, float x1, float z1) => taken.Add(Rect.MinMaxRect(x0, z0, x1, z1));
+        protected bool Taken(Rect r) { foreach (var q in taken) if (q.Overlaps(r)) return true; return false; }
+        /// Water the city is cut by. Streets that cross it need a bridge of their own.
+        protected void Wet(float x0, float z0, float x1, float z1) { wet.Add(Rect.MinMaxRect(x0, z0, x1, z1)); L.Water.Add(L.R(x0, z0, x1, z1)); }
+        protected bool IsWet(Rect r) { foreach (var q in wet) if (q.Overlaps(r)) return true; return false; }
+        protected void District(string name, float x0, float z0, float x1, float z1) => L.Districts.Add((L.R(x0, z0, x1, z1), name));
+        protected void Sight(string name, float x, float z, float yaw) => L.Spots.Add((name, G(x, z), yaw));
+        protected void Paint(string hex, float x0, float z0, float x1, float z1, int layer = 2) => L.Map.Add((L.R(x0, z0, x1, z1), Shapes.Hex(hex), layer));
+        protected Abroad.Way Road(string name, int kind, float w, bool main, params float[] xz)
+        {
+            var p = new Vector2[xz.Length / 2]; for (int i = 0; i < p.Length; i++) p[i] = new Vector2(xz[i * 2], xz[i * 2 + 1]);
+            return Town.EuroRoad(L, name, kind, w, main, p);
+        }
+
+        // ---------- Building ----------
+
+        public IEnumerator Build(Abroad.Land land)
+        {
+            L = land; kits.Clear(); taken.Clear(); up.Clear(); across.Clear(); wet.Clear(); Doors.Clear(); Counters.Clear(); Strolls.Clear(); dice = new System.Random(1861);
+            cobble = EuroTex.Cobble(Paving); slabs = EuroTex.Slabs(); asphalt = Look_Asphalt(); lawn = PocketPet.Look.Lawn(1); grass = Surf.Get("grass", Grass, 1, true);
+            stone = EuroTex.Stone(); pale = EuroTex.Stone("#E4DAC4"); brick = EuroTex.Brick(); roof = EuroTex.RoofTile(); water = EuroTex.Water("#4B7F78"); white = M("#F2F0EA", 0.3f); dark = M("#2B2723", 0.3f);
+            glass = M("#8FB4C8", 0.92f); steel = M("#C7CCD3", 0.7f); marble = Surf.Get("marble", "#EEEAE2", 1, false); gravel = Surf.Get("gravel", "#B5A585", 1, true) ?? PocketPet.Look.Dirt(1); lead = M("#7F8C93", 0.35f);
+            gold = M("#C9A227", 0.75f); shade = M("#33281F", 0.15f); warm = Shapes.Glow(Shapes.Hex("#FFE9C4")); glow = Shapes.Glow(Shapes.Hex("#FFF4DF")); green = M("#1F4E3C", 0.4f); wood = PocketPet.Look.Wood("#6E4428"); iron = M("#2A2C2E", 0.45f);
+            L.Height = Height; L.Hours = 9.7f;
+            Plan(); PlanStation();
+            Paint("#EADFCB", City.xMin - 14, City.yMin - 14, City.xMax + 14, City.yMax + 14, 1);
+            L.Districts.Add((L.Area, Name));
+            yield return null;
+            Floor(); yield return null;
+            Streets(); yield return null;
+            up.Sort((a, b) => a.at.CompareTo(b.at)); across.Sort((a, b) => a.at.CompareTo(b.at)); int n = 0;
+            for (int i = 0; i + 1 < up.Count; i++) for (int j = 0; j + 1 < across.Count; j++) { Block(i, j); if (++n % 12 == 0) yield return null; }
+            yield return Abroad.FlushKits(L, kits, Name);
+            yield return Station(); yield return Abroad.FlushKits(L, kits, Name);
+            yield return Sights(); yield return Abroad.FlushKits(L, kits, Name);
+            yield return Town.EuroRoads(L, K, Height, new Town.EuroRoadLook { Asphalt = asphalt, Shoulder = gravel, Line = white, Gravel = gravel, Snow = gravel, Post = white, Glint = M("#B8342B", 0.6f), Pole = PocketPet.Look.Wood("#7A6650"), Wire = dark, Sign = steel, Board = "#1F5FA8", Ink = "#F6F7F9" });
+            Spots(); yield return null; People(); yield return null;
+            Town.FenceLand(L, K, 0); yield return null;
+            yield return Abroad.FlushKits(L, kits, Name);
+            yield return AbroadFar.Build(L, (x, z) => { if (L.OnWater(new Vector2(L.Origin.x + x, L.Origin.y + z))) return (water, WaterY(x, z)); return (City.Contains(new Vector2(x, z)) ? cobble : FarGround(x, z), Height(x, z)); });
+            foreach (var t in L.Tiles.Values) t.gameObject.SetActive(false);
+        }
+
+        static Material Look_Asphalt() => PocketPet.Look.Asphalt();
+        protected virtual float WaterY(float x, float z) => -3.2f;
+        protected virtual Material FarGround(float x, float z) => grass;
+
+        /// Height of the ground here: the city's own, the platforms, and the hill over the tunnel.
+        public float Height(float x, float z)
+        {
+            float s = StationGround(x, z); if (s >= 0) return s;
+            float h = Mathf.Max(Land(x, z), Hill(x, z)); return h;
+        }
+
+        /// The ground in squares of 8 m where it isn't flat, in big sheets where it is. Paved in the city, grass outside, open over the water.
+        void Floor()
+        {
+            var a = Ground; var c = City;
+            for (float x = a.xMin; x < a.xMax; x += 200) for (float z = a.yMin; z < a.yMax; z += 200)
+            {
+                var tile = Rect.MinMaxRect(x, z, x + 200, z + 200); var parts = new List<(Rect r, Material m)>();
+                void Split(Rect r)
+                {
+                    float x0 = Mathf.Max(r.xMin, c.xMin), x1 = Mathf.Min(r.xMax, c.xMax), z0 = Mathf.Max(r.yMin, c.yMin), z1 = Mathf.Min(r.yMax, c.yMax);
+                    if (x0 >= x1 || z0 >= z1) { parts.Add((r, null)); return; }
+                    parts.Add((Rect.MinMaxRect(x0, z0, x1, z1), cobble)); if (x0 > r.xMin) parts.Add((Rect.MinMaxRect(r.xMin, r.yMin, x0, r.yMax), null)); if (x1 < r.xMax) parts.Add((Rect.MinMaxRect(x1, r.yMin, r.xMax, r.yMax), null));
+                    if (z0 > r.yMin) parts.Add((Rect.MinMaxRect(x0, r.yMin, x1, z0), null)); if (z1 < r.yMax) parts.Add((Rect.MinMaxRect(x0, z1, x1, r.yMax), null));
+                }
+                Split(tile);
+                foreach (var (r, m) in parts)
+                {
+                    bool flat = true; for (int i = 0; i <= 8 && flat; i++) for (int j = 0; j <= 8; j++) if (Mathf.Abs(Height(Mathf.Lerp(r.xMin + 0.01f, r.xMax - 0.01f, i / 8f), Mathf.Lerp(r.yMin + 0.01f, r.yMax - 0.01f, j / 8f))) > 0.01f && StationGround(Mathf.Lerp(r.xMin + 0.01f, r.xMax - 0.01f, i / 8f), Mathf.Lerp(r.yMin + 0.01f, r.yMax - 0.01f, j / 8f)) < 0) { flat = false; break; }
+                    if (flat) { foreach (var q in Without(r, wet)) K(r.center.x, r.center.y).Ground(m ?? grass, L.R(q.xMin, q.yMin, q.xMax, q.yMax), 0, m == null ? 0.1f : 0.5f); continue; }
+                    // Rolling ground: corners are taken just inside each square, so a cutting has straight sides.
+                    const float cell = 8; var k = K(r.center.x, r.center.y);
+                    for (float u = r.xMin; u < r.xMax - 0.01f; u += cell) for (float v = r.yMin; v < r.yMax - 0.01f; v += cell)
+                    {
+                        float u1 = Mathf.Min(u + cell, r.xMax), v1 = Mathf.Min(v + cell, r.yMax); if (IsWet(Rect.MinMaxRect(u + 0.1f, v + 0.1f, u1 - 0.1f, v1 - 0.1f))) continue; const float e = 0.02f; if (StationGround((u + u1) / 2, (v + v1) / 2) >= 0) { K(u, v).Ground(gravel, L.R(u, v, u1, v1), 0, 0.2f); continue; }
+                        float h00 = Height(u + e, v + e), h01 = Height(u + e, v1 - e), h11 = Height(u1 - e, v1 - e), h10 = Height(u1 - e, v + e), slope = Mathf.Max(Mathf.Abs(h00 - h11), Mathf.Abs(h01 - h10)) / (cell * 1.41f);
+                        var w = m ?? Cover((u + u1) / 2, (v + v1) / 2, slope); float s = m == null ? 0.1f : 0.5f; k.Hill(w, P(u, h00, v), P(u, h01, v1), P(u1, h11, v1), P(u1, h10, v), new Vector2(u, v) * s, new Vector2(u, v1) * s, new Vector2(u1, v1) * s, new Vector2(u1, v) * s);
+                    }
+                }
+            }
+            L.Edges();
+        }
+
+        /// What grows on a slope outside the city.
+        protected virtual Material Cover(float x, float z, float slope) => slope > 0.8f ? stone : grass;
+
+        /// What's left of a when all of these are cut out of it.
+        protected static List<Rect> Without(Rect a, List<Rect> cuts)
+        {
+            var left = new List<Rect> { a };
+            foreach (var c in cuts)
+                for (int i = left.Count - 1; i >= 0; i--)
+                {
+                    var r = left[i]; if (!r.Overlaps(c)) continue; left.RemoveAt(i); float x0 = Mathf.Max(r.xMin, c.xMin), x1 = Mathf.Min(r.xMax, c.xMax);
+                    if (c.xMin > r.xMin) left.Add(Rect.MinMaxRect(r.xMin, r.yMin, c.xMin, r.yMax)); if (c.xMax < r.xMax) left.Add(Rect.MinMaxRect(c.xMax, r.yMin, r.xMax, r.yMax));
+                    if (c.yMin > r.yMin) left.Add(Rect.MinMaxRect(x0, r.yMin, x1, c.yMin)); if (c.yMax < r.yMax) left.Add(Rect.MinMaxRect(x0, c.yMax, x1, r.yMax));
+                }
+            return left;
+        }
+
+        void Streets()
+        {
+            var no = new List<Rect>(taken); no.AddRange(wet); var c = City;
+            void Lay(bool north, int i, float at, float wide)
+            {
+                float a = north ? c.yMin : c.xMin, b = north ? c.yMax : c.xMax; var names = north ? UpNames : AcrossNames; bool main = wide >= 14;
+                var whole = north ? Rect.MinMaxRect(at - wide / 2, a, at + wide / 2, b) : Rect.MinMaxRect(a, at - wide / 2, b, at + wide / 2);
+                foreach (var r in Without(whole, no)) L.Roads.Add(L.R(r.xMin, r.yMin, r.xMax, r.yMax));
+                Town.EuroStreet(L, names[i % names.Length], main ? wide - 3 : Mathf.Min(5.8f, wide - 2.6f), main, north ? new Vector2(at, a) : new Vector2(a, at), north ? new Vector2(at, b) : new Vector2(b, at), no);
+                if (!main) return; var lane = north ? Rect.MinMaxRect(at - wide / 2 + 1.5f, a, at + wide / 2 - 1.5f, b) : Rect.MinMaxRect(a, at - wide / 2 + 1.5f, b, at + wide / 2 - 1.5f);
+                foreach (var r in Without(lane, no)) { float len = north ? r.height : r.width; if ((north ? r.width : r.height) < 4) continue; for (float s = 0; s < len; s += 100) { float e = Mathf.Min(len, s + 100); var q = north ? Rect.MinMaxRect(r.xMin, r.yMin + s, r.xMax, r.yMin + e) : Rect.MinMaxRect(r.xMin + s, r.yMin, r.xMin + e, r.yMax); K(q.center.x, q.center.y).Ground(asphalt, L.R(q.xMin, q.yMin, q.xMax, q.yMax), north ? 0.012f : 0.0135f, 0.25f); } }
+            }
+            for (int i = 0; i < up.Count; i++) Lay(true, i, up[i].at, up[i].wide); for (int i = 0; i < across.Count; i++) Lay(false, i, across[i].at, across[i].wide);
+        }
+
+        /// One block between four streets: houses all round, a yard with trees, cars at the curb, lamps.
+        void Block(int i, int j)
+        {
+            float x0 = up[i].at + up[i].wide / 2, x1 = up[i + 1].at - up[i + 1].wide / 2, z0 = across[j].at + across[j].wide / 2, z1 = across[j + 1].at - across[j + 1].wide / 2; const float Walk = 2.6f;
+            var block = Rect.MinMaxRect(x0, z0, x1, z1); if (block.width < 14 || block.height < 14 || Taken(block) || IsWet(block)) return;
+            dice = new System.Random(i * 1009 + j * 9176 + Name.Length * 77); int seed = i * 101 + j * 13 + 7; x0 += Walk; x1 -= Walk; z0 += Walk; z1 -= Walk;
+            Town.EuroBegin(L, Rect.MinMaxRect(x0, z0, x1, z1), 0.06f); Town.EuroWalk(L, block, Walk, 0, false, seed);
+            var (low, high) = Floors(block.center.x, block.center.y); float d = Mathf.Min(R(12, 16), Mathf.Min(x1 - x0, z1 - z0) / 2);
+            K(block.center.x, block.center.y).Ground(lawn, L.R(x0, z0, x1, z1), 0.01f, 0.1f);
+            float Chance(float wide) => wide > 13 ? 0.5f : 0.14f;
+            void Row(float a, float b, float c, float e, bool alongX, float grand)
+            {
+                for (float s = a; s < b - 4;) { float w = 3 * RI(3, 8); if (b - (s + w) < 9) w = b - s; float t = s + w; bool noble = w > 11 && dice.NextDouble() < grand; int floors = RI(low, high + 1) - (noble ? 1 : 0), its = RI(0, 100000); Town.EuroBuilding(alongX ? Rect.MinMaxRect(s, c, t, e) : Rect.MinMaxRect(c, s, e, t), noble ? Grand : Look, Mathf.Max(2, floors), its); s = t; }
+            }
+            bool yard = z1 - z0 > 2 * d + 4 && x1 - x0 > 2 * d + 4;
+            if (!yard) { float mid = (z0 + z1) / 2; if (z1 - z0 > 22) { Row(x0, x1, z0, mid, true, Chance(across[j].wide)); Row(x0, x1, mid, z1, true, Chance(across[j + 1].wide)); } else Row(x0, x1, z0, z1, true, Chance(across[j].wide)); }
+            else
+            {
+                Row(x0, x1, z0, z0 + d, true, Chance(across[j].wide)); Row(x0, x1, z1 - d, z1, true, Chance(across[j + 1].wide)); Row(z0 + d, z1 - d, x0, x0 + d, false, Chance(up[i].wide)); Row(z0 + d, z1 - d, x1 - d, x1, false, Chance(up[i + 1].wide));
+                for (int t = 0; t < 3; t++) if (x1 - x0 > 2 * d + 9 && z1 - z0 > 2 * d + 9) Town.EuroTree(L, P(R(x0 + d + 4, x1 - d - 4), R(z0 + d + 4, z1 - d - 4)), t == 0 ? StreetTree : t == 1 ? Town.EuroPlant.Lemon : Town.EuroPlant.Olive, t == 0 ? R(8, 11) : R(3, 4.5f));
+            }
+            for (float x = x0 + 4; x < x1 - 4; x += 6.5f) if (dice.NextDouble() < 0.3f) { var at = P(x, z0 - Walk - 1.3f); if (Basement.Driveway(at.x, at.z)) continue; Town.EuroCar(L, at, 90, RI(0, 4) == 0 ? 1 : 0); Solid(x - 1.8f, z0 - Walk - 2.1f, x + 1.8f, z0 - Walk - 0.5f); }
+            bool wideZ = across[j].wide > 13, wideX = up[i].wide > 13;
+            for (float x = x0 + 6; x < x1; x += 28) Town.EuroLamp(L, P(x, 0.09f, z0 - Walk + 0.4f), wideZ ? 1 : 0, 90); for (float z = z0 + 10; z < z1; z += 28) Town.EuroLamp(L, P(x0 - Walk + 0.4f, 0.09f, z), wideX ? 1 : 0, 0);
+            if (wideX) for (float z = z0 + 24; z < z1 - 8; z += 28) Town.EuroTree(L, P(x0 - Walk + 0.5f, z), StreetTree, 9.5f); if (wideZ) for (float x = x0 + 20; x < x1 - 8; x += 28) Town.EuroTree(L, P(x, z0 - Walk + 0.5f), StreetTree, 9.5f);
+        }
+
+        // ---------- What squares and sights share ----------
+
+        /// Paving in panels between bands of pale stone.
+        protected void Piazza(float x0, float z0, float x1, float z1, float panel, string field = "#857D73", string band = "#E9DFCB")
+        {
+            var b = EuroTex.Slabs(band); var f = EuroTex.Slabs(field);
+            for (float x = x0; x < x1 - 0.1f; x += 100) for (float z = z0; z < z1 - 0.1f; z += 100) { float xe = Mathf.Min(x + 100, x1), ze = Mathf.Min(z + 100, z1); K((x + xe) / 2, (z + ze) / 2).Ground(f, L.R(x, z, xe, ze), 0.012f, 0.5f); }
+            for (float x = x0; x <= x1 + 0.1f; x += panel) { float c = Mathf.Clamp(x, x0 + 0.3f, x1 - 0.3f); K(c, (z0 + z1) / 2).Ground(b, L.R(c - 0.3f, z0, c + 0.3f, z1), 0.018f, 0.5f); }
+            for (float z = z0; z <= z1 + 0.1f; z += panel) { float c = Mathf.Clamp(z, z0 + 0.3f, z1 - 0.3f); K((x0 + x1) / 2, c).Ground(b, L.R(x0, c - 0.3f, x1, c + 0.3f), 0.02f, 0.5f); }
+        }
+        protected void Lamps(float x0, float z0, float x1, float z1, int n) { for (int i = 0; i < n; i++) { float t = n == 1 ? 0.5f : i / (n - 1f), x = Mathf.Lerp(x0, x1, t), z = Mathf.Lerp(z0, z1, t); Town.EuroLamp(L, G(x, z), 1, 0); } }
+        protected void Benches(float x0, float z0, float x1, float z1, int n, float yaw) { for (int i = 0; i < n; i++) { float t = n == 1 ? 0.5f : i / (n - 1f); Town.EuroBenchAt(L, G(Mathf.Lerp(x0, x1, t), Mathf.Lerp(z0, z1, t)), yaw, false); } }
+        protected void Cafes(float x0, float z0, float x1, float z1, int n, string canopy = null) { for (int i = 0; i < n; i++) { float t = n == 1 ? 0.5f : i / (n - 1f); Town.EuroCafe(L, P(Mathf.Lerp(x0, x1, t), Mathf.Lerp(z0, z1, t)), i * 40 % 90, canopy ?? Awning, false); } }
+        protected void Trees(Town.EuroPlant kind, float high, params float[] xz) { for (int i = 0; i + 1 < xz.Length; i += 2) { Town.EuroTree(L, G(xz[i], xz[i + 1]), kind, high + Mathf.Abs(xz[i] * 3) % 2); Solid(xz[i] - 0.35f, xz[i + 1] - 0.35f, xz[i] + 0.35f, xz[i + 1] + 0.35f); } }
+        protected void Fountain(float x, float z, float r, int kind) { Town.EuroFountain(K(x, z), pale, marble, water, P(x, z), r, kind); Solid(x - r, z - r, x + r, z + r); }
+        /// A row of houses of one look, filed like a block's: a front on the south (1), north (2), west (4), east (8).
+        protected void House(float x0, float z0, float x1, float z1, string look, int floors, int seed, int fronts, int paint = -1, bool shops = true, int top = -1)
+        { float h = Height((x0 + x1) / 2, (z0 + z1) / 2); Town.EuroAlone(L, Rect.MinMaxRect(x0, z0, x1, z1), h, look, floors, seed, fronts, paint, top, null, 0.6f, shops); }
+
+        /// The front door of the building nearest (x, z) with a sign over it.
+        protected Aurelia.DoorSpot FrontDoor(float x, float z, string sign, string ink, string board, bool home = false) => Abroad.FrontDoor(L, K, Height, x, z, sign, ink, board, home);
+        protected void Counter(string kind, float x, float z, string sign, string ink, string board) => Counters.Add((kind, FrontDoor(x, z, sign, ink, board), System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(sign.ToLowerInvariant())));
+        protected void Stroll(float x0, float z0, float x1, float z1) => Strolls.Add((G(x0, z0), G(x1, z1)));
+
+        static readonly string[] Models = { "Casual2_Female", "Casual_Male", "Casual3_Female", "Suit_Male", "Casual2_Male", "OldClassy_Female", "Suit_Female", "Casual_Bald" };
+        protected void Someone(float x, float y, float z, float yaw, bool sit = false)
+        {
+            var at = P(x, y, z); var a = Avatar.Spawn(L.Tile(at), Models[RI(0, Models.Length)], RI(1, 5), RI(0, 6), RI(0, 8), RI(0, 5), "Person"); a.transform.position = sit ? at + Vector3.up * Sim.SitLift : at; a.transform.rotation = Quaternion.Euler(0, yaw, 0);
+            if (sit) a.Freeze("sitdown"); else a.Play("idle", false, true);
+        }
+
+        /// The people who walk the streets, up and down each stroll.
+        void People()
+        {
+            dice = new System.Random(77);
+            foreach (var (a, b) in Strolls)
+            {
+                int n = Mathf.Clamp(Mathf.RoundToInt((b - a).magnitude / 45), 2, 8);
+                for (int c = 0; c < n; c++) { float f = (c + (float)dice.NextDouble() * 0.6f) / n; var at = Vector3.Lerp(a, b, f); var who = Avatar.Spawn(L.Tile(at), Models[RI(0, Models.Length)], RI(1, 5), RI(0, 6), RI(0, 8), RI(0, 5), "Person"); who.gameObject.AddComponent<Stroller>().Set(who, a, b, f, dice.NextDouble() < 0.5, R(1.0f, 1.3f)); }
+            }
+        }
+    }
+}

@@ -10,6 +10,8 @@ namespace PocketPet
     public static partial class Aurelia
     {
         const float RailZ = -677, RailBend = 150, RailUp = 1345, RailDown = 1680.35f, RailTurn = 820, RomeGap = 11.35f, VeniceGap = 5.65f;
+        /// A stone gallery over the viaduct: here a train to another city goes dark, and comes out in the country beyond.
+        const float GalleryAt = 1350, GalleryLong = 176;
         const float StairZ = -656, PlatS = 750, PlatE = 1050, WalkW = 904, WalkE = 912, VenN = -640, VenS = -800;
         static readonly Rect LineStrip = Rect.MinMaxRect(1664, -835, 1697, -622), LineSquare = Rect.MinMaxRect(1697, -862, 1800.4f, -738);
 
@@ -33,6 +35,7 @@ namespace PocketPet
             var r = L.Line = new EuroRail(pts, Half, Most, first, last) { Fare = 54, RealMinutes = 192 };
             r.Stops[0] = new EuroRail.Stop { City = "Rome", Name = "Roma Termini", Sign = "ROMA TERMINI", Middle = first, Front = P(900, -600), FrontYaw = 180, Track = P(908, -658) }; r.Stops[0].Side[0] = -1; r.Stops[0].Side[1] = 1;
             r.Stops[1] = new EuroRail.Stop { City = "Venice", Name = "Venezia Santa Lucia", Sign = "VENEZIA S. LUCIA", Middle = last, Front = P(1742, -818), FrontYaw = 180, Track = P(RailDown, -806) }; r.Stops[1].Side[0] = 1; r.Stops[1].Side[1] = -1;
+            r.Veil = GalleryAt; r.Goes[0].AddRange(EuroNet.From("Rome")); r.Goes[1].AddRange(EuroNet.From("Venice"));
             r.Stops[0].Boards.Add((P(900, 10.3f, -636.35f), 0, 1)); r.Stops[0].Boards.Add((P(900, 4.4f, -655.6f), 0, 0.42f)); r.Stops[1].Boards.Add((P(1700.45f, 6.6f, -836), 90, 0.6f)); r.Stops[1].Boards.Add((P(RailDown, 4.4f, -794.5f), 180, 0.42f));
             for (int t = 0; t < 2; t++) { r.Stops[0].Places.Add(P(t == 0 ? 880 : 885, t == 0 ? -660 : -694)); r.Stops[1].Places.Add(P(t == 0 ? 1682 : 1678.6f, -770)); }
             // Keep everything else off the line until the country stands: the yard and a strip 9 m either side.
@@ -74,6 +77,7 @@ namespace PocketPet
             float S(float x, float z) { r.Off(new Vector2(L.Origin.x + x, L.Origin.y + z), out float s); return s; }
             Town.EuroLineBed(L, r, K, 0, 305); yield return null;
             yield return Town.EuroViaduct(L, r, K, 305, end - 182, new[] { S(RailUp, -300), S(RailUp, 600), S(RailDown, 600), S(RailDown, -300) }, (x, z) => Lagoon(x, z) ? Town.OceanY - 2 : Height(x, z), EuroTex.Stone("#CDBB98"), travertine);
+            Town.EuroGallery(L, r, K, GalleryAt - GalleryLong / 2, GalleryAt + GalleryLong / 2, EuroTex.Stone("#CDBB98"), travertine, EuroTex.RoofTile()); yield return null;
             Town.EuroLineBed(L, r, K, end - 182, end);
             yield return Abroad.FlushKits(L, kits, "Aurelia");
         }

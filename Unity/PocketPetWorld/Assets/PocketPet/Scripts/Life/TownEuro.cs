@@ -44,6 +44,17 @@ namespace PocketPet
             // Hill towns and farms: rough stone, brown shutters.
             ["tuscan"] = new EuroLook { Quiet = true, Set = "ashlar", Zoom = 1.5f, Walls = new[] { "#C9AE82", "#BFA27A", "#D3BD94", "#B5986E", "#CBB48E", "#C2A580", "#D8C5A0", "#B9A07C" }, Trim = "#DCCBA8", Frame = "#E3D8C2", Foot = "#B49C76", Shutters = new[] { "#6B4A30", "#5A6B45", "#7A5A3C", "#4C5A48" }, RoofHex = "#B06A45",
                 Cell = new Vector4(3.1f, 3.3f, 1, 4.5f), Win = new Vector4(1.02f, 0.85f, 2.45f, 0.3f), Bars = new Vector4(2, 2, 0.055f, 0), Shut = new Vector4(0.48f, 4, 0, 0.13f), Tops = new[] { EuroTop.Tiles, EuroTop.Gable }, Balconies = 0.05f, Flowers = 0.2f },
+            // Florence: ochre and cream plaster, stone round the windows, deep eaves.
+            ["florentine"] = new EuroLook { Walls = new[] { "#E4C68C", "#D9B06A", "#EAD9B0", "#C99A5E", "#E6CFA0", "#D2A874", "#EFE2C2", "#C68E5A" }, Trim = "#BFB199", Frame = "#EDE6D6", Foot = "#A99C84", Shutters = new[] { "#4A5E45", "#5E4A36", "#3F5648", "#6B5A44" },
+                Cell = new Vector4(3, 3.6f, 1, 4.6f), Win = new Vector4(0.95f, 0.8f, 2.75f, 0.26f), Bars = new Vector4(2, 3, 0.05f, 0), Shut = new Vector4(0.5f, 4, 0, 0.16f), Tops = new[] { EuroTop.Tiles, EuroTop.Tiles, EuroTop.Low }, Balconies = 0.04f, Flowers = 0.08f },
+            ["tuscan palace"] = new EuroLook { Set = "ashlar", Zoom = 1.3f, Walls = new[] { "#C4A878", "#CDB48A", "#B99C6E", "#D6C49E", "#C9AE82", "#BFA27A", "#D3BD94", "#C2A98C" }, Trim = "#D8C7A2", Frame = "#3A3128", Foot = "#A8916A", Rustic = true, Floor = 4.6f,
+                Cell = new Vector4(3.6f, 4.6f, 1, 6), Win = new Vector4(0.8f, 0.9f, 3.4f, 0.34f), Bars = new Vector4(2, 3, 0.055f, 0.12f), Shut = new Vector4(0, 0, 0, 0.2f), Tops = new[] { EuroTop.Tiles, EuroTop.Low }, Balconies = 0, Flowers = 0 },
+            // Milan: tall grey, sand and yellow apartment houses, iron balconies, stone below.
+            ["milanese"] = new EuroLook { Walls = new[] { "#E3C67A", "#D9CDB4", "#C9B79A", "#E8DCC0", "#B8AFA2", "#D8B26A", "#CFC3AE", "#C49A6C" }, Trim = "#E2DACA", Frame = "#EFE9DC", Foot = "#A39A8C", Rustic = true, Floor = 3.8f, Shutters = new[] { "#5A6258", "#4C5552", "#6A5E4E", "#3F4A48" },
+                Cell = new Vector4(3, 3.8f, 1, 5.2f), Win = new Vector4(0.9f, 0.6f, 2.95f, 0.26f), Bars = new Vector4(2, 3, 0.05f, 0.08f), Shut = new Vector4(0.46f, 4, 0, 0.14f), Tops = new[] { EuroTop.Tiles, EuroTop.Mansard, EuroTop.Low }, Balconies = 0.3f, Flowers = 0.12f },
+            // Naples: sun-worn reds, yellows and pinks, a balcony at every window, washing across.
+            ["neapolitan"] = new EuroLook { Walls = new[] { "#D98A5A", "#E6B55C", "#C9604A", "#E8C99A", "#D9A28C", "#B9543F", "#EBD79E", "#CF8E72" }, Trim = "#D6CCBA", Frame = "#EDE6D6", Foot = "#7E776E", Shutters = new[] { "#3E6650", "#5E4A36", "#3F5F7A", "#4A6B45" },
+                Cell = new Vector4(3, 3.6f, 1, 4.6f), Win = new Vector4(0.95f, 0.25f, 2.75f, 0.24f), Bars = new Vector4(2, 3, 0.05f, 0), Shut = new Vector4(0.5f, 4, 0, 0.16f), Tops = new[] { EuroTop.Terrace, EuroTop.Terrace, EuroTop.Tiles }, Balconies = 0.55f, Flowers = 0.24f, Wash = 0.22f },
             // Norrhamn: stone apartment houses in ochre and rust under copper and black tin.
             ["stone town"] = new EuroLook { Walls = new[] { "#D9AE62", "#B9654A", "#E3C689", "#E4D8BE", "#C7906A", "#9FAE94", "#D8B895", "#A8503F" }, Trim = "#EBE4D6", Frame = "#F4F1EA", Glass = "#BFD0D8", Foot = "#9C958B", Rustic = true, Floor = 3.4f, RoofSet = "copper", RoofHex = "#6E9C8A", Shops = 7,
                 Cell = new Vector4(2.5f, 3.4f, 1, 4.5f), Win = new Vector4(0.62f, 0.65f, 2.7f, 0.18f), Bars = new Vector4(2, 3, 0.055f, 0.12f), Life = new Vector4(0.6f, 0.55f, 0.07f, 0), Shut = new Vector4(0, 0, 0, 0.16f), Tops = new[] { EuroTop.Mansard, EuroTop.Mansard, EuroTop.Low }, Balconies = 0.09f, Flowers = 0.05f },
@@ -293,6 +304,8 @@ namespace PocketPet
         public static int EuroBlocksUp, EuroFacesUp; public static int EuroHidden => euroSight.Hidden; public static float EuroWorst;
         /// Test tours only: Rush puts everything in reach up without minding the frame rate; Busy is true while there's more to do.
         public static bool EuroRush, EuroBusy;
+        /// You're not there yet: put up what's round `me`, whatever the camera is looking at.
+        public static bool EuroAhead;
 
         static float Off(Bounds b, Vector3 p) => Mathf.Sqrt(b.SqrDistance(p));
 
@@ -309,7 +322,7 @@ namespace PocketPet
                 if (euroRoot != null) Object.Destroy(euroRoot.gameObject);
                 euroRoot = new GameObject("Streets of " + l.Name).transform; euroRoot.SetParent(l.Root, false); euroRootOf = l; Shader.SetGlobalVector("_CityShadeAt", Vector4.zero);
             }
-            var cam = Camera.main; var eye = cam != null && !now ? cam.transform.position : me + Vector3.up * 3;
+            var cam = Camera.main; var eye = cam != null && !now && !EuroAhead ? cam.transform.position : me + Vector3.up * 3;
             var at = now ? me : eye.y > 120 ? eye : Vector3.Lerp(me, eye, 0.5f);
             euroClock.Restart();
             // Which is next? The closest thing that isn't up yet; the sides of a block come after its body.

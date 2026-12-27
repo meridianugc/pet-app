@@ -30,7 +30,7 @@ namespace PocketPet
             }
 
             // The businesses use the same doors as every other business.
-            foreach (var id in ItalyBiz)
+            var city = EuroCity.Of(land.Id); if (city == null) foreach (var id in ItalyBiz)
             {
                 var site = Town.Site(id);
                 if (site == null || !Aurelia.Doors.TryGetValue(id, out var d) || !d.Ok) continue;
@@ -41,7 +41,7 @@ namespace PocketPet
             // The homes.
             for (int i = 0; i < Aurelia.HomeNames.Length; i++)
             {
-                if (!Aurelia.Doors.TryGetValue("home" + i, out var d) || !d.Ok) continue;
+                if (Aurelia.HomeLand(i) != land.Id || !DoorsOf(land.Id).TryGetValue("home" + i, out var d) || !d.Ok) continue;
                 int k = i;
                 string name = Aurelia.HomeNames[i];
                 var t = Make("italyhome" + i, name, d, new Vector3(2.2f, 2.6f, 1.2f));
@@ -54,6 +54,12 @@ namespace PocketPet
                 t.Add(new Act { Name = "Rent it to vacationers", Minutes = 1, Blocked = s => s.italyHomes[k] == 0 ? "You don't own it" : s.italyHomes[k] == 2 ? "Already rented out" : null, OnDone = l => { l.Save.italyHomes[k] = 2; l.Toast(name + " is listed: about $" + ItalyNightly(k).ToString("N0") + " a night, paid every morning."); } });
                 t.Add(new Act { Name = "Take it off the rental site", Minutes = 1, Blocked = s => s.italyHomes[k] != 2 ? "It isn't rented out" : null, OnDone = l => { l.Save.italyHomes[k] = 1; l.Toast(name + " is all yours again."); } });
                 HomeDoorActs(t, "italy" + k);
+            }
+
+            if (city != null)
+            {
+                foreach (var (kind, d, name) in city.Counters) { if (!d.Ok) continue; var t = Make("counter" + kind + d.Door.x, name, d, new Vector3(2.2f, 2.4f, 1.2f)); foreach (var a in CounterActs(kind)) t.Add(a); }
+                return;
             }
 
             // The Palazzo Fontana, open on gala nights.
@@ -195,7 +201,7 @@ namespace PocketPet
                 Ui.Place(top.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(146, k == 3 ? 54 : 40), new Vector2(k == 3 ? 48 : 118, 8));
                 var n = Ui.Label("Name", card.transform, Aurelia.HomeNames[i], 23, Color.white, true, TextAnchor.UpperLeft);
                 Ui.Place(n.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -76), new Vector2(380, 30));
-                string where = new[] { "Rome, by the Rotonda", "Rome, across the river", "Positina, Costa Limone", "Montecielo", "Val d'Oro", "Venice" }[i];
+                string where = new[] { "Rome, by the Rotonda", "Rome, across the river", "Positina, Costa Limone", "Montecielo", "Val d'Oro", "Venice", "Florence, by the river", "Milan, Brera", "Naples, over the bay" }[i];
                 string info = where + "\n" + (st == 0 ? "$" + Aurelia.HomePrice[i].ToString("N0") : st == 1 ? "Yours  ·  vault stair inside" : "Yours  ·  rented to vacationers")
                     + "\nAbout $" + ItalyNightly(i).ToString("N0") + " a night as a vacation rental";
                 var d = Ui.Label("Info", card.transform, info, 17, Hud.Muted, false, TextAnchor.UpperLeft);
@@ -212,8 +218,8 @@ namespace PocketPet
                 var go = Hud.Pill(card.transform, "Go there", new Color(1, 1, 1, 0.12f), Color.white, 19, () =>
                 {
                     Hud.CloseModal();
-                    if (Abroad.Here == null || Abroad.Here.Id != "italy") { Toast("It's in Italia. Fly there from Maple International (Travel app).", false); return; }
-                    if (Aurelia.Doors.TryGetValue("home" + k, out var dd) && dd.Ok) SetWaypoint(dd.Stand, Aurelia.HomeNames[k]);
+                    if (Abroad.Here == null || Abroad.Here.Id != Aurelia.HomeLand(k)) { Toast(Aurelia.HomeLand(k) == "italy" ? "It's in Italia. Fly there from Maple International (Travel app)." : "It's in " + CityOf(Aurelia.HomeLand(k)) + ". Trains go there from Rome and Venice.", false); return; }
+                    if (DoorsOf(Aurelia.HomeLand(k)).TryGetValue("home" + k, out var dd) && dd.Ok) SetWaypoint(dd.Stand, Aurelia.HomeNames[k]);
                 });
                 Ui.Place((RectTransform)go.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(206, 12), new Vector2(186, 50));
             }

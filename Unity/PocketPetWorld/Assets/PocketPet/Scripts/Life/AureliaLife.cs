@@ -20,7 +20,9 @@ namespace PocketPet
         /// Paths the walking locals follow (world points).
         public static readonly List<(Vector3 a, Vector3 b)> Strolls = new List<(Vector3, Vector3)>();
 
-        public static readonly string[] HomeNames = { "Attico Navona", "Casa Oltrefiume", "Villa Limonaia", "Torre Montecielo", "Podere Val d'Oro", "Palazzo sul Canale" };
+        public static readonly string[] HomeNames = { "Attico Navona", "Casa Oltrefiume", "Villa Limonaia", "Torre Montecielo", "Podere Val d'Oro", "Palazzo sul Canale", "Altana sull'Arno", "Attico di Brera", "Casa Posillipo" };
+        /// The country each one stands in: the last three are in cities of their own.
+        public static string HomeLand(int i) => i == 6 ? "florence" : i == 7 ? "milan" : i == 8 ? "naples" : "italy";
         public static readonly string[] HomeAbout =
         {
             "A top-floor apartment over the Rotonda with a roof terrace of lemon trees and a view of every dome in Rome.",
@@ -29,8 +31,11 @@ namespace PocketPet
             "A medieval stone tower inside Montecielo's walls, four floors up a spiral stair, with the valley under your windows.",
             "A stone farmhouse in the vines of the Val d'Oro with cypress lanes, an olive press and your own wine cellar.",
             "A Gothic palazzo on the Laguna's grand canal with a water gate, a piano nobile and a boat at your door.",
+            "The top floors of a palace by the Arno: frescoed ceilings, a wooden loggia on the roof and the great dome in every window.",
+            "A penthouse in Brera with a garden on the roof, pale oak floors, and the spires of the cathedral over the chimneys.",
+            "A house above the bay with majolica floors and a wide terrace, Vesuvius across the water and the fishing boats below.",
         };
-        public static readonly int[] HomePrice = { 680000, 420000, 1250000, 560000, 890000, 1600000 };
+        public static readonly int[] HomePrice = { 680000, 420000, 1250000, 560000, 890000, 1600000, 980000, 1350000, 740000 };
 
         static void LifeSpots()
         {
