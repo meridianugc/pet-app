@@ -283,7 +283,7 @@ namespace PocketPet
             void Small(int i, string icon, string name, string sub, Color c, Action go) { var b = Box(body, x0 + i * (tw + gap), 460 + gap, tw, PhoneH - 460 - gap, Panel1, go); Pic(b.transform, icon, 24, 42, 78); Words(b.transform, name, 118, 34, tw - 130, 46, 29, Color.white); Words(b.transform, sub, 118, 80, tw - 130, 40, 21, c); }
             Small(0, "bell", "Bills", Save.powerOff ? "Power is off!" : Save.billsOff ? "Turned off" : Save.billsDue > 0 ? "$" + Save.billsDue.ToString("N0") + (late ? " late" : " due") : "All paid", late ? Hud.Coral : Save.billsDue > 0 ? Hud.Gold : Hud.Mint, () => { if (Save.billsDue > 0 && !Save.billsOff && CanBuy(Save, Save.billsDue)) PhoneDo("Pay bills online"); else OpenFrom(OpenMoneyApp, OpenBank); });
             Small(1, "bank", "Bank", "Credit " + Save.credit + (Save.loanLeft > 0 ? " · loan $" + Save.loanLeft.ToString("N0") : ""), Hud.Muted, () => OpenFrom(OpenMoneyApp, OpenBank));
-            int wash = RealtyCleanPerNight; foreach (var b in E.owned) wash += b.lastWashed; Small(2, "soap", "Clean it", wash > 0 ? "$" + wash.ToString("N0") + " a night" : E.owned.Count > 0 || R.biz.Count > 0 ? "Nothing washed yet" : "Own a business to clean cash", wash > 0 ? Hud.Mint : Hud.Muted, () => { if (E.owned.Count > 0) OpenFrom(OpenMoneyApp, OpenEmpire); else { saleGroup = "Business"; OpenForSale(); } });
+            int wash = RealtyCleanPerNight; foreach (var b in E.owned) wash += b.lastWashed; Small(2, "soap", "Clean it", wash > 0 ? "$" + wash.ToString("N0") + " a night" : E.owned.Count > 0 || R.biz.Count > 0 ? "Nothing washed yet" : "Own a business to clean cash", wash > 0 ? Hud.Mint : Hud.Muted, () => { if (E.owned.Count > 0) OpenBusinesses(); else { saleGroup = "Business"; OpenForSale(); } });
         }
 
         // ---------- Me ----------
@@ -318,7 +318,7 @@ namespace PocketPet
 
         void OpenStreetApp()
         {
-            var body = PhonePage("Street", "herb"); const float lw = 440, gap = 16; float heat = Mathf.Clamp(Save.heat, 0, 100); var hot = heat >= 60 ? Hud.Coral : heat >= 30 ? Hud.Gold : Hud.Mint;
+            var body = PhonePage("Stash", "herb"); StreetTabs(body, 0); const float lw = 440, gap = 16; float heat = Mathf.Clamp(Save.heat, 0, 100); var hot = heat >= 60 ? Hud.Coral : heat >= 30 ? Hud.Gold : Hud.Mint;
             var side = PhotoCard(body, 0, 0, lw, PhoneH, PlacePhoto("app-street"), null, Color.Lerp(Shapes.Hex("#241A38"), Hud.Coral, heat / 300), false, () => OpenFrom(OpenStreetApp, () => OpenMarket(3)));
             foreach (bool full in new[] { true, false })
             {
@@ -340,10 +340,10 @@ namespace PocketPet
             IconButton(body, x0 + k % 5 * (cw + gap), k / 5 * (ch + gap), cw, ch, "package", "Restock", Hud.Gold, Hud.Ink, () => OpenFrom(OpenStreetApp, OrderStock));
             float by = (ch + gap) * 2, bh = PhoneH - by, bw = (w - gap * 4) / 5;
             void Do(int i, string icon, string name, Color bg, Color ink, Action go) => IconButton(body, x0 + i * (bw + gap), by, bw, bh, icon, name, bg, ink, go, 24);
-            Do(0, "handshake", "Sell", Hud.Mint, Hud.Ink, () => OpenFrom(OpenStreetApp, () => OpenMarket(0))); Do(1, "man-running", "Runners", Panel2, Color.white, () => OpenRunners());
-            Do(2, "crown", "Kingpin", Panel2, Color.white, () => OpenFrom(OpenStreetApp, () => OpenMarket(4))); Do(3, Save.openShop ? "locked" : "door", Save.openShop ? "Close shop" : "Open shop", Save.openShop ? Hud.Gold : Panel2, Save.openShop ? Hud.Ink : Color.white, () =>
+            Do(0, "handshake", "Sell", Hud.Mint, Hud.Ink, () => OpenFrom(OpenStreetApp, () => OpenMarket(0))); Do(1, "smiling-face-with-sunglasses", "Clients", Panel2, Color.white, () => OpenFrom(OpenStreetApp, () => OpenMarket(1)));
+            Do(2, "label", "Brand", Panel2, Color.white, () => OpenFrom(OpenStreetApp, () => OpenMarket(2))); Do(3, Save.openShop ? "locked" : "door", Save.openShop ? "Close shop" : "Open shop", Save.openShop ? Hud.Gold : Panel2, Save.openShop ? Hud.Ink : Color.white, () =>
             {
-                if (Save.kingpinMode) { Toast("Kingpin mode is on: you only move big packs now. Turn it off in Hustles > Smuggling.", true); return; }
+                if (Save.kingpinMode) { Toast("Kingpin mode is on: you only move big packs now. Turn it off in Kingpin.", true); return; }
                 Save.openShop = !Save.openShop; if (Save.openShop) { textClock = textNext; Toast("You put the word out. Your phone's about to blow up."); } OpenStreetApp();
             });
             Do(4, "locked", "Hide it", Purple, Color.white, () =>
@@ -361,7 +361,7 @@ namespace PocketPet
         void OpenRunners(string city = null)
         {
             if (city != null) runnerCity = city; if (runnerCity == null) runnerCity = Markets[0].City;
-            var body = PhonePage("Runners", "man-running", OpenStreetApp); var cities = new List<string>(); foreach (var m in Markets) if (!cities.Contains(m.City)) cities.Add(m.City);
+            var body = PhonePage("Runners", "man-running"); StreetTabs(body, 2); var cities = new List<string>(); foreach (var m in Markets) if (!cities.Contains(m.City)) cities.Add(m.City);
             const float gap = 12; float cw = Mathf.Min(250, (PhoneW - 340 - gap * cities.Count) / cities.Count), x = 0; int bags = 0, pay = 0;
             foreach (var c in Save.corners) if (CornerWorkers(c) > 0) { bags += c.today; pay += c.todayPay; }
             foreach (var c in cities)

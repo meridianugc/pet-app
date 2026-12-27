@@ -262,6 +262,7 @@ namespace PocketPet
             // Clock and money, top right.
             var clock = Card("Clock", safe, Glass);
             Ui.Place(clock.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-22, -18), new Vector2(470, 118));
+            Ui.OwnSheet(clock);
             var clockTap = clock.gameObject.AddComponent<Button>();
             clockTap.transition = Selectable.Transition.None;
             clockTap.onClick.AddListener(() =>
@@ -305,7 +306,7 @@ namespace PocketPet
             // Needs, bottom left: six small round gauges with a picture each. A gauge grows and
             // shows its name only while that need is low; tap to see all of them for a moment.
             var needs = Ui.Panel("Needs", safe, new Color(0, 0, 0, 0.001f), false, 2f);
-            needsPanel = needs.rectTransform;
+            needsPanel = needs.rectTransform; Ui.OwnSheet(needs);
             Ui.Place(needsPanel, new Vector2(0, 0), new Vector2(0, 0), new Vector2(236, 18), new Vector2(6 * 50, 58));
             var needsTap = needs.gameObject.AddComponent<Button>();
             needsTap.transition = Selectable.Transition.None;
@@ -406,7 +407,7 @@ namespace PocketPet
             // Bubble.
             var bub = Ui.Panel("Bubble", Root, GlassLight, false, 1.2f);
             Ui.Shadow(bub, 0.2f, 5);
-            bubble = bub.rectTransform;
+            bubble = bub.rectTransform; Ui.OwnSheet(bub);
             bubble.pivot = new Vector2(0.5f, 0);
             bubble.sizeDelta = new Vector2(380, 70);
             bubbleDot = Ui.Panel("Dot", bubble, Coral, true);
@@ -423,7 +424,7 @@ namespace PocketPet
             // A second bubble for whoever you're talking to.
             var rep = Ui.Panel("Reply", Root, GlassLight, false, 1.2f);
             Ui.Shadow(rep, 0.2f, 5);
-            reply = rep.rectTransform;
+            reply = rep.rectTransform; Ui.OwnSheet(rep);
             reply.pivot = new Vector2(0.5f, 0);
             reply.sizeDelta = new Vector2(380, 70);
             replyDot = Ui.Panel("Dot", reply, Shapes.Hex("#FF7FB0"), true);
@@ -439,7 +440,7 @@ namespace PocketPet
 
             // Toast.
             toastBg = Card("Toast", Root, Glass);
-            toast = toastBg.rectTransform;
+            toast = toastBg.rectTransform; Ui.OwnSheet(toastBg);
             Ui.Place(toast, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -160), new Vector2(640, 64));
             toastText = Ui.Label("Text", toast, "", 24, Text, true);
             Ui.Stretch(toastText.rectTransform, 22, 22, 6, 6);
@@ -494,7 +495,7 @@ namespace PocketPet
             var s = life.Save;
             float mood = Needs.Mood(s);
             var mc = Needs.MoodColor(mood);
-            moodBadge.color = Color.Lerp(moodBadge.color, mc, Time.unscaledDeltaTime * 4);
+            moodBadge.color = Ui.Ease(moodBadge.color, mc, Time.unscaledDeltaTime * 4);
             nameLabel.text = s.name;
             initial.text = s.name.Length > 0 ? s.name.Substring(0, 1).ToUpperInvariant() : "?";
             moodLabel.text = Needs.MoodName(mood, s);
@@ -516,7 +517,7 @@ namespace PocketPet
             {
                 bool low = s.needs[i] < 30, wide = low || needsPinnedFor > 0;
                 needFills[i].fillAmount = Mathf.Clamp(Mathf.Round(s.needs[i] * 2) / 200f, 0.04f, 1);   // in half percents: any change lays the whole screen out anew
-                needFills[i].color = Color.Lerp(needFills[i].color, Needs.BarColor(s.needs[i]), Time.unscaledDeltaTime * 5);
+                needFills[i].color = Ui.Ease(needFills[i].color, Needs.BarColor(Mathf.Round(s.needs[i])), Time.unscaledDeltaTime * 5);
                 float size = Mathf.MoveTowards(needAt[i].sizeDelta.x, wide ? 66 : 44, Time.unscaledDeltaTime * 160);
                 if (low && s.needs[i] < 15) size += Mathf.Sin(Time.unscaledTime * 5) * 0.6f;
                 needAt[i].sizeDelta = Vector2.one * size;

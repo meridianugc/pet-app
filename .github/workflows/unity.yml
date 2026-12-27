@@ -22,7 +22,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: unity-${{ github.workflow }}-${{ github.ref }}
+  # A build started by hand has its own place, so a newer one never cancels it.
+  group: unity-${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
   cancel-in-progress: true
 
 env:

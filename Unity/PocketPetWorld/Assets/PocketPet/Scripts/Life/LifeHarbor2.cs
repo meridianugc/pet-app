@@ -491,7 +491,7 @@ namespace PocketPet
             };
             HustleCard(body, 1, "Fishing charters", "fishing-pole", "#2F4A5F", b, bButtons);
 
-            string c = "Harbor Fish Co. buys your catch for 30% more than the pier and fries the best fish and chips in Palm Shores. You can buy it, Reel Deal and Bayside Yachts in the Empire app. All clean money." + (Save.fishCooler > 0 ? "\nIn your cooler: $" + Save.fishCooler + "." : "");
+            string c = "Harbor Fish Co. buys your catch for 30% more than the pier and fries the best fish and chips in Palm Shores. You can buy it, Reel Deal and Bayside Yachts in For Sale on your phone. All clean money." + (Save.fishCooler > 0 ? "\nIn your cooler: $" + Save.fishCooler + "." : "");
             var cButtons = new List<(string, bool, Action)>
             {
                 ("Go to Harbor Fish Co.", true, () => { Hud.CloseModal(); var s = Town.Site("harborfish"); if (s != null) SetWaypoint(s.Stand, "Harbor Fish Co."); }),
