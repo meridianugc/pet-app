@@ -76,7 +76,7 @@ namespace PocketPet
                     Put("Palisades village " + b + " row " + row, x0, VillageZ[row].z0, x1, VillageZ[row].z1, 280, West.BluffY, t => t.VillageBlockSteps(n, w)).Shown = (q, up) => { if (westFar.TryGetValue(far, out var g) && g != null) g.SetActive(!up); };
                 }
             { var (x0, x1) = West.VillageX(1); Put("Village green", x0 + 14, 258.5f, x1 - 14, 316, 260, West.BluffY, t => t.VillageGreenSteps()); }
-            { var (x0, x1) = West.VillageX(3); Put("Temescal Canyon Park", x0, 191, x1, 330.6f, 340, West.BluffY, t => t.VillageParkSteps()); }
+            { var (x0, x1) = West.VillageX(3); Put("Temescal Canyon Park", x0, 191, x1, 330.6f, 340, West.BluffY, t => t.VillageParkSteps(Rect.MinMaxRect(x0, 191, x1, 330.6f), "TEMESCAL CANYON PARK")); }
             for (int b = 0; b < 4; b++) { int n = b; var (x0, x1) = West.VillageX(b); Put("Village streets " + b, x0 - 12, 100, x1, 352, 260, West.BluffY, t => t.VillageStreetSteps(n)); }
         }
 
@@ -88,12 +88,12 @@ namespace PocketPet
                     var list = VillageBlock(b, row); if (list.Count == 0) continue; var k = new Kit { Chart = true }; foreach (var (foot, look, floors, _, joined, seed) in list) FarHouse(k, foot, look, floors, joined, seed);
                     var steps = k.BuildSteps(holder, "Far village", true, true); while (steps.MoveNext()) yield return null; k.Built.transform.localPosition = V(0, West.BluffY, 0); westFar["village" + b + "-" + row] = k.Built;
                 }
-            var kits = new Dictionary<string, Kit>(); foreach (var h in West.Homes)
+            var kits = new Dictionary<string, Kit>(); var level = new Dictionary<string, float>(); foreach (var h in West.Homes)
             {
-                if (!h.Village) continue; string row = VillageHomeRow(h); if (!kits.TryGetValue(row, out var k)) kits[row] = k = new Kit { Chart = true }; int s = h.N; float back = h.Turn == 0 ? -1 : 1, high = 4.6f + s % 3 * 0.8f; var c = V(h.At.x, 0, h.At.z + back * 9);
+                if (!h.Village) continue; string row = VillageHomeRow(h); if (!kits.TryGetValue(row, out var k)) kits[row] = k = new Kit { Chart = true }; level[row] = h.At.y; int s = h.N; float back = h.Turn == 0 ? -1 : 1, high = 4.6f + s % 3 * 0.8f; var c = V(h.At.x, 0, h.At.z + back * 9);
                 k.Block(Pt(wall[s % 4], 0.2f), c, V(13, high, 11), 0, 0.5f, false); k.Block(Pt(tile[s % 3], 0.15f), c + Vector3.up * high, V(13.8f, 0.6f, 11.8f)); k.Box(FarPane, c + Vector3.up * 2.4f, V(9, 1.5f, 11.06f));
             }
-            foreach (var kv in kits) { var steps = kv.Value.BuildSteps(holder, "Far village homes", true, true); while (steps.MoveNext()) yield return null; kv.Value.Built.transform.localPosition = V(0, West.BluffY, 0); westFar[kv.Key] = kv.Value.Built; }
+            foreach (var kv in kits) { var steps = kv.Value.BuildSteps(holder, "Far village homes", true, true); while (steps.MoveNext()) yield return null; kv.Value.Built.transform.localPosition = V(0, level[kv.Key], 0); westFar[kv.Key] = kv.Value.Built; }
         }
 
         IEnumerator VillageBlockSteps(int b, int row)
@@ -191,9 +191,9 @@ namespace PocketPet
         }
 
         /// The park at the mouth of Temescal Canyon: live oaks and sycamores over a winding path, picnic tables, a trail sign.
-        IEnumerator VillageParkSteps()
+        IEnumerator VillageParkSteps(Rect r, string name)
         {
-            var (x0, x1) = West.VillageX(3); const float Z0 = 191, Z1 = 330.6f; var k = new Kit { Chart = true }; var lit = new Kit(); var fronts = OpenFronts(Rect.MinMaxRect(x0, Z0, x1, Z1)); var rng = new System.Random(9); var gravel = Sf("gravel", "#D4C4A4"); var wood = Sf("timber", "#7E5B3B"); float mx = (x0 + x1) / 2;
+            float x0 = r.xMin, x1 = r.xMax, Z0 = r.yMin, Z1 = r.yMax; var k = new Kit { Chart = true }; var lit = new Kit(); var fronts = OpenFronts(Rect.MinMaxRect(x0, Z0, x1, Z1)); var rng = new System.Random(9); var gravel = Sf("gravel", "#D4C4A4"); var wood = Sf("timber", "#7E5B3B"); float mx = (x0 + x1) / 2;
             k.Ground(Sf("grass", "#7E9C4C"), Rect.MinMaxRect(x0, Z0, x1, Z1), 0.012f); Vector3 P(float t) => V(mx + Mathf.Sin(t * 8.4f) * 22, 0.03f, Mathf.Lerp(Z0 + 2, Z1, t)); const int N = 70; for (int i = 0; i < N; i++) { Vector3 a = P(i / (float)N), b = P((i + 1f) / N), d = (b - a).normalized, w = V(d.z, 0, -d.x) * 1.15f; var c = (P((i + 1.6f) / N) - P((i + 0.6f) / N)).normalized; var v = V(c.z, 0, -c.x) * 1.15f; k.Quad(gravel, a - w, b - v, b + v, a + w, new Vector2(0, i), new Vector2(0, i + 1), new Vector2(1, i + 1), new Vector2(1, i)); }
             bool Free(float x, float z, float r) { for (int i = 0; i <= N; i++) { var q = P(i / (float)N); if ((q.x - x) * (q.x - x) + (q.z - z) * (q.z - z) < r * r) return false; } return true; }
             var trunks = new List<Vector2>(); for (int i = 0; i < 90 && trunks.Count < 26; i++) { float x = Mathf.Lerp(x0 + 4, x1 - 4, (float)rng.NextDouble()), z = Mathf.Lerp(Z0 + 4, Z1 - 5, (float)rng.NextDouble()); if (!Free(x, z, 3.2f)) continue; bool ok = true; foreach (var t in trunks) if ((t - new Vector2(x, z)).sqrMagnitude < 90) ok = false; if (!ok) continue; trunks.Add(new Vector2(x, z)); var go = new GameObject("Oak").transform; go.SetParent(root, false); go.localPosition = V(x, -0.2f, z); go.localRotation = Quaternion.Euler(0, rng.Next(360), 0); float size = 6 + (float)rng.NextDouble() * 3; Trees.Grow(go, trunks.Count % 4 == 0 ? Trees.Kind.Linden : Trees.Kind.Oak, V(size, size, size), rng.Next(99)); if (trunks.Count % 6 == 5) yield return null; }
@@ -201,7 +201,7 @@ namespace PocketPet
             var spots = new List<Vector3>(); for (int i = 0; i < 9; i++) { var q = P(0.08f + i * 0.1f); float side = i % 2 == 0 ? 4 : -4; var at = V(q.x + side, 0, q.z + 1); bool ok = Free(at.x, at.z, 2.4f); foreach (var t in trunks) if ((t - new Vector2(at.x, at.z)).sqrMagnitude < 5) ok = false; if (ok) spots.Add(at); }
             foreach (var at in spots) { k.Box(wood, at + Vector3.up * 0.75f, V(1.9f, 0.07f, 0.8f), 0, 0.5f, true, true); foreach (int e in new[] { -1, 1 }) { k.Box(wood, at + V(0, 0.44f, e * 0.72f), V(1.9f, 0.06f, 0.28f), 0, 0.5f, true, true); foreach (int c in new[] { -1, 1 }) k.Tube(wood, at + V(c * 0.65f, 0, e * 0.75f), at + V(c * 0.65f, 0.74f, e * 0.2f), 0.045f, 6); k.Box(wood, at + V(e * 0.65f, 0.4f, 0), V(0.07f, 0.09f, 1.6f), 0, 0.5f, true, true); } Solids.Add(new Rect(at.x - 0.95f, at.z - 0.86f, 1.9f, 1.72f)); }
             for (int i = 0; i < 12; i++) { float x = Mathf.Lerp(x0 + 5, x1 - 5, (float)rng.NextDouble()), z = Mathf.Lerp(Z0 + 5, Z1 - 9, (float)rng.NextDouble()); if (Free(x, z, 2.6f)) Boulder(k, V(x, -0.1f, z), 0.6f + (float)rng.NextDouble() * 0.6f, 0.6f, i, "#A8977C"); }
-            { var at = P(1); foreach (int e in new[] { -1, 1 }) k.Tube(wood, V(at.x + 4 + e * 2, 0, 328.6f), V(at.x + 4 + e * 2, 2.2f, 328.6f), 0.13f, 10); k.Box(wood, V(at.x + 4, 1.6f, 328.6f), V(4.4f, 0.95f, 0.14f), 0, 0.5f, true, true); foreach (int e in new[] { -1, 1 }) Sign(V(at.x + 4, 1.6f, 328.6f + e * 0.08f), e > 0 ? 0 : 180, "TEMESCAL CANYON PARK", "#4A3524", 4.1f, 0.75f, root); }
+            { var at = P(1); foreach (int e in new[] { -1, 1 }) k.Tube(wood, V(at.x + 4 + e * 2, 0, Z1 - 2), V(at.x + 4 + e * 2, 2.2f, Z1 - 2), 0.13f, 10); k.Box(wood, V(at.x + 4, 1.6f, Z1 - 2), V(4.4f, 0.95f, 0.14f), 0, 0.5f, true, true); foreach (int e in new[] { -1, 1 }) Sign(V(at.x + 4, 1.6f, Z1 - 2 + e * 0.08f), e > 0 ? 0 : 180, name, "#4A3524", 4.1f, 0.75f, root); }
             fronts.Details.Add(d => { var p = PenAt(d, Vector3.zero); for (int i = 0; i < 40; i++) { var q = P(i / 40f); float e = i % 2 == 0 ? 1.9f : -1.9f; if (i % 5 == 0) Bench(p, q.x + e * 1.2f, q.z, e > 0 ? 270 : 90); else Shrub(p, q.x + e * (1 + i % 3 * 0.3f), q.z, 0.35f + i % 4 * 0.08f, i % 3 == 0 ? "7E9A56" : "6F8F4A", i % 4 == 0 ? "#F0B03C" : null, i); } });
             var close = CloseFrontsSteps(fronts, k, lit, "Canyon park"); while (close.MoveNext()) yield return null;
         }

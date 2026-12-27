@@ -34,7 +34,7 @@ namespace PocketPet
             Walk(3, 1.2f, new Vector3(0, T, 53), new Vector3(0, 13, 14), new Vector3(0, West.PierY, West.PierFoot)); Walk(2.9f, 4, new Vector3(0, West.PierY, West.PierFoot - 2), new Vector3(0, West.PierY, -262)); all[all.Count - 1].Clear = 1.5f;
             var path = new List<Vector3>(); for (float x = 90; x > -1700; x -= 30) path.Add(new Vector3(x, 0, West.C(x) - 47.5f)); Walk(1, 5, path.ToArray());
             var hill = new List<Vector3>(); foreach (var p in West.Bluffs.P) if (p.x < -1130 && p.x > -1560) hill.Add(p + new Vector3(0, 0, -6)); if (hill.Count > 1) Walk(0.4f, 1, hill.ToArray());
-            VillageWalks((room, share, line) => Walk(room, share, line)); VeniceWalks((room, share, line) => Walk(room, share, line));
+            MalibuWalks((room, share, line) => Walk(room, share, line)); VillageWalks((room, share, line) => Walk(room, share, line)); VeniceWalks((room, share, line) => Walk(room, share, line));
             return all;
         }
 

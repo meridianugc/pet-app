@@ -56,7 +56,7 @@ namespace PocketPet
         static float[] WestRows()
         {
             if (westRows != null) return westRows;
-            var l = new List<float> { -620, -420, -300, -240, -200, -175, -160, -150, -143, -136, -129, -122, -110, -95, -80, -65, -52, -40, -28, -18, -14, -6, 6, 14, 16, 17.5f };
+            var l = new List<float> { -620, -420, -300, -270, -255, -240, -228, -214, -200, -175, -160, -150, -143, -136, -129, -122, -110, -95, -80, -65, -52, -40, -28, -18, -14, -6, 6, 14, 16, 17.5f };
             for (float d = 19; d < 50; d += 1.5f) l.Add(d); for (float d = 50; d < 104; d += 4.5f) l.Add(d); l.Add(104); l.Add(104);
             for (float d = 108; d < 240; d += 5) l.Add(d); for (float d = 240; d < 480; d += 6) l.Add(d); for (float d = 480; d < 800; d += 16) l.Add(d); for (float d = 800; d < 1100; d += 32) l.Add(d); for (float d = 1100; d <= 3400; d += 90) l.Add(d);
             return westRows = l.ToArray();
@@ -77,6 +77,7 @@ namespace PocketPet
                 return d < 56 && x < 60 ? WestLawn : West.CutSide(x, c.z) < 40 ? WestDry : WestPaved;
             }
             if (West.InVillage(x, c.z)) return West.Built(x, c.z) ? WestPaved : WestLawn;
+            if (x < -2100 && MalibuGround(x, d, c.y) is Material malibu) return malibu;
             return x < -1000 && x > -1640 && d < 128 ? WestLawn : WestDry;
         }
 
@@ -87,16 +88,29 @@ namespace PocketPet
         /// The land from the sea bed to the mountains, a strip of coast at a time.
         IEnumerator WestLandSteps(Transform holder)
         {
-            WestStage = "ground"; var rows = WestRows(); int h = rows.Length; float x0 = -2100;
-            // (from, to, step): fine along the mile, coarse beyond it.
+            westFar.Clear(); WestStage = "ground"; const float x0 = -2100;
+            // (from, to, step): fine along the city, coarse beyond it. Malibu's fine ground goes up piece by piece (WestMalibuGround).
             var strips = new List<(float a, float b, float step)>();
-            for (float x = -5700; x < x0; x += 720) strips.Add((x, Mathf.Min(x + 720, x0), 40)); for (float x = x0; x < 1100; x += 100) strips.Add((x, x + 100, 4)); for (float x = 1100; x < 3900; x += 725) strips.Add((x, x + 725, 29));
+            for (float x = -9620; x < West.GroundX0 - 1; x += 780) strips.Add((x, Mathf.Min(x + 780, West.GroundX0), 60)); for (float x = West.GroundX0; x < x0 - 1; x += 200) strips.Add((x, x + 200, 25)); for (float x = x0; x < 1100; x += 100) strips.Add((x, x + 100, 4)); for (float x = 1100; x < 3900; x += 725) strips.Add((x, x + 725, 29));
             foreach (var (a, b, step) in strips)
+            {
+                var made = new GameObject[1]; var one = WestStrip(holder, a, b, step, made); while (one.MoveNext()) yield return null; if (b <= x0 + 1 && a >= West.GroundX0 - 1) westFar["ground" + Mathf.RoundToInt(a)] = made[0]; yield return null;
+            }
+            WestStage = "sea";
+            var sea = new LandSkin(); var q = new Vector3[53, 21];
+            for (int i = 0; i <= 52; i++) for (int j = 0; j <= 20; j++) q[i, j] = V(-9500 + i * 250, West.SeaY, -4600 + 4490 * (1 - Mathf.Pow(1 - j / 20f, 2)) + West.C(Mathf.Min(-9500 + i * 250, 0)) * j / 20f);
+            sea.Add(q, (i, j, c, n) => WestSea); var go = sea.Build(holder, "Pacific"); go.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        /// One strip of the land, from a to b along the coast.
+        IEnumerator WestStrip(Transform holder, float a, float b, float step, GameObject[] made)
+        {
+            var rows = WestRows(); int h = rows.Length;
             {
                 int w = Mathf.RoundToInt((b - a) / step) + 1; var p = new Vector3[w, h];
                 for (int i = 0; i < w; i++)
                 {
-                    float x = a + (b - a) * i / (w - 1), c = West.C(Mathf.Max(x, -2700)) + (x < -2700 ? (x + 2700) * 0.543f : 0);
+                    float x = a + (b - a) * i / (w - 1), c = West.C(x);
                     for (int j = 0; j < h; j++)
                     {
                         float z = c + rows[j], y = West.Ground(x, z, j + 1 < h && rows[j + 1] == rows[j]);
@@ -107,13 +121,9 @@ namespace PocketPet
                     if (i % 3 == 2) yield return null;
                 }
                 var skin = new LandSkin();
-                skin.Add(p, (i, j, c, n) => c.x > 900 && West.InCanal(c.x, c.z) ? null : rows[j] == rows[j + 1] && Mathf.Abs(c.x - West.TubeX) < 27 ? null : rows[j + 1] <= 104 && rows[j + 1] > 99 && Mathf.Abs(c.x - West.TubeX) < 27 && rows[j] == rows[j + 1] ? null : WestLand(c, n));
-                skin.Build(holder, "Coast " + a); yield return null;
+                skin.Add(p, (i, j, c, n) => c.x > 900 && West.InCanal(c.x, c.z) || step < 5 && c.x < -4100 && West.InLagoon(c.x, c.z - West.C(c.x)) ? null : rows[j] == rows[j + 1] && Mathf.Abs(c.x - West.TubeX) < 27 ? null : rows[j + 1] <= 104 && rows[j + 1] > 99 && Mathf.Abs(c.x - West.TubeX) < 27 && rows[j] == rows[j + 1] ? null : WestLand(c, n));
+                made[0] = skin.Build(holder, "Coast " + a);
             }
-            WestStage = "sea";
-            var sea = new LandSkin(); var q = new Vector3[41, 21];
-            for (int i = 0; i <= 40; i++) for (int j = 0; j <= 20; j++) q[i, j] = V(-6500 + i * 250, West.SeaY, -4600 + 4490 * (1 - Mathf.Pow(1 - j / 20f, 2)) + West.C(Mathf.Clamp(-6500 + i * 250, -2700, 0)) * j / 20f);
-            sea.Add(q, (i, j, c, n) => WestSea); var go = sea.Build(holder, "Pacific"); go.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         // ---------- Roads ----------
