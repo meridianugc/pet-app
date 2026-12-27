@@ -1,9 +1,12 @@
 // If the phone closed the game, iOS itself knows why. It hands that over the next time the game opens (MetricKit); here
 // it goes into perf.txt as one CRASH line with the place in the code, so nobody has to dig a report out of the
-// Settings app. Also names long hangs. Nothing here runs while you play.
+// Settings app. Also names long hangs. And every 15 seconds it notes the power the
+// processor drew for this game and how busy the graphics chip was with it: that's what makes a phone hot.
 #import <Foundation/Foundation.h>
 #import <MetricKit/MetricKit.h>
 #include <dlfcn.h>
+#include <mach/mach.h>
+#include <time.h>
 #include <fcntl.h>
 #include <unistd.h>
 
@@ -60,9 +63,31 @@ static NSString *Places(NSData *json, NSUInteger most)
 
 static PocketPetReports *reports;
 
+static dispatch_source_t meter;
+
+static void ReadPower(void)
+{
+    static uint64_t energy, chip, at, wakes;
+    task_power_info_v2_data_t p; mach_msg_type_number_t n = TASK_POWER_INFO_V2_COUNT;
+    if (task_info(mach_task_self(), TASK_POWER_INFO_V2, (task_info_t)&p, &n) != KERN_SUCCESS) return;
+    uint64_t now = clock_gettime_nsec_np(CLOCK_UPTIME_RAW), e = p.task_energy, g = p.gpu_energy.task_gpu_utilisation, w = p.cpu_energy.task_interrupt_wakeups;
+    double s = (now - at) / 1e9;
+    // Not the first time, nor after a stay in the background.
+    if (at && s < 25)
+    {
+        NSDateFormatter *f = [NSDateFormatter new]; f.dateFormat = @"HH:mm:ss";
+        WriteLine([NSString stringWithFormat:@"%@ POWER processor %.2f W, graphics chip busy %.0f%%, %.0f wakes a second", [f stringFromDate:NSDate.date], (e - energy) / 1e9 / s, (g - chip) / 1e7 / s, (w - wakes) / s]);
+    }
+    energy = e; chip = g; at = now; wakes = w;
+}
+
 // Opened by name, so the Xcode project needs no extra framework.
 __attribute__((constructor)) static void StartReports(void)
 {
+    meter = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, dispatch_get_global_queue(QOS_CLASS_UTILITY, 0));
+    dispatch_source_set_timer(meter, dispatch_time(DISPATCH_TIME_NOW, 15 * NSEC_PER_SEC), 15 * NSEC_PER_SEC, NSEC_PER_SEC);
+    dispatch_source_set_event_handler(meter, ^{ ReadPower(); });
+    dispatch_resume(meter);
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 20 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
         if (!dlopen("/System/Library/Frameworks/MetricKit.framework/MetricKit", RTLD_LAZY)) return;
         MXMetricManager *m = [NSClassFromString(@"MXMetricManager") sharedManager];
