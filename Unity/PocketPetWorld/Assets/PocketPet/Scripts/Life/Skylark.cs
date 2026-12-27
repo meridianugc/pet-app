@@ -112,6 +112,10 @@ namespace PocketPet
                 case "Carpet": m = Lit("#3E4249", 0.03f); break;
                 case "Navy": m = Lit("#1B2750", 0.72f); break;
                 case "White": m = Lit("#E9ECEF", 0.7f); break;
+                case "KitePaint": m = Pic("kite", "#FFFFFF", 0.3f); break;
+                case "KiteGlass": m = Lit("#0B0F12", 0.94f); break;
+                case "KiteSeat": m = Lit("#6A2A22", 0.1f); break;
+                case "KiteFloor": m = Lit("#3C3D31", 0.12f); break;
                 case "Hull": m = Lit("#2B2E33", 0.8f); break;
                 case "Deck": m = Lit("#8E8B84", 0.2f); break;
                 case "Stripe": m = Lit("#B3261E", 0.7f); break;

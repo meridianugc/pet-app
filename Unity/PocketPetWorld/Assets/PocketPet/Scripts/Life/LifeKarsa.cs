@@ -19,7 +19,7 @@ namespace PocketPet
         Vector3 leftAt; float leftFace; HouseGrid leftGrid; CameraRig.View leftMode; Rect leftBounds;
 
         float karsaTalkAt, karsaRumble, karsaQuietUntil, karsaFightAt; int karsaLine, karsaSign, karsaFlank; bool karsaKite;
-        Transform kite; Transform kiteRotor; AudioSource kiteSound; float kiteAt = -1;
+        Transform kite, kiteRotor, kiteTail; AudioSource kiteSound; float kiteAt = -1;
         ParticleSystem karsaDust, karsaSmoke;
 
         Vector3 K(float x, float z) => deployMap.O + new Vector3(x, 0, z);
@@ -124,7 +124,7 @@ namespace PocketPet
         void StartKarsa()
         {
             karsaTalkAt = Time.time + 7; karsaLine = 0; karsaSign = Random.Range(0, 3); karsaFlank = Random.Range(0, 3); karsaKite = false; karsaRumble = Time.time + 4; karsaQuietUntil = 0;
-            order = CrewOrder.Cover;
+            order = CrewOrder.Cover; if (kite == null) MakeKite();
             SetObjective(K(40, 40), "Walk up the street");
             Radio("Dalton", "Harrow Two-One, moving. Spread out and watch the windows.");
         }
@@ -262,22 +262,35 @@ namespace PocketPet
 
         // ---------- Kite ----------
 
+        /// Kite and its two door gunners, made while the squad is still on the base so nothing has to be made in the fight.
+        void MakeKite()
+        {
+            kite = new GameObject("Kite").transform; kite.SetParent(transform, false); kiteAt = -1;
+            var model = Skylark.Dress(kite, "bl-kite"); if (model != null) { model.localPosition = new Vector3(0, -1.5f, 0); foreach (var t in model.GetComponentsInChildren<Transform>(true)) if (t.name == "Rotor") kiteRotor = t; else if (t.name == "TailRotor") kiteTail = t; }
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var body = Avatar.Spawn(kite, SquadModels[side < 0 ? 0 : 1], side < 0 ? 2 : 4, 1, Camo, Camo, "Door gunner"); body.transform.localPosition = new Vector3(side * 0.92f, -0.81f, 1.25f); body.transform.localRotation = Quaternion.Euler(0, side * 24, 0);
+                body.Play("idle", false, true); ArmyKit.Hat(body, ArmyKit.Helmet); Vests.Wear(body, 2, CamoHex);
+            }
+            kiteSound = kite.gameObject.AddComponent<AudioSource>(); kiteSound.clip = CarSound.Clip("rotor"); kiteSound.loop = true; kiteSound.playOnAwake = false; kiteSound.spatialBlend = 1; kiteSound.minDistance = 14; kiteSound.maxDistance = 160; kiteSound.volume = 0.9f;
+            kite.gameObject.SetActive(false);
+        }
+
         /// The company's helicopter comes low down the street, once, with its door gun going.
         void SendKite()
         {
-            if (kite != null) return;
-            kite = new GameObject("Kite").transform; kite.SetParent(transform, false); var model = Skylark.Dress(kite, "bl-heli"); if (model != null) { model.localPosition = new Vector3(0, -1.5f, 0); foreach (var t in model.GetComponentsInChildren<Transform>(true)) if (t.name == "Rotor") kiteRotor = t; }
-            kiteSound = kite.gameObject.AddComponent<AudioSource>(); kiteSound.clip = CarSound.Clip("rotor"); kiteSound.loop = true; kiteSound.spatialBlend = 1; kiteSound.minDistance = 14; kiteSound.maxDistance = 160; kiteSound.volume = 0.9f; kiteSound.Play();
+            if (kite == null) MakeKite(); if (kiteAt >= 0) return;
+            kite.position = K(40, -70) + Vector3.up * 30; kite.gameObject.SetActive(true); kiteSound.Play();
             kiteAt = 0; Radio("Boone", "That's Kite! Heads down!", 2.4f);
         }
 
         float kiteShot;
         void KiteTick(float dt)
         {
-            if (kite == null) return;
+            if (kite == null || kiteAt < 0) return;
             kiteAt += dt / 9.5f; float k = kiteAt; var from = K(40, -70) + Vector3.up * 30; var to = K(41, 210) + Vector3.up * 34;
             var at = Vector3.Lerp(from, to, k); at.y -= Mathf.Sin(Mathf.Clamp01(k) * Mathf.PI) * 9; at.x += Mathf.Sin(k * 5) * 1.6f;
-            kite.SetPositionAndRotation(at, Quaternion.Euler(9, Mathf.Sin(k * 5 + 1) * 4, Mathf.Sin(k * 5) * -5)); if (kiteRotor != null) kiteRotor.Rotate(0, 1100 * dt, 0, Space.Self);
+            kite.SetPositionAndRotation(at, Quaternion.Euler(9, Mathf.Sin(k * 5 + 1) * 4, Mathf.Sin(k * 5) * -5)); if (kiteRotor != null) kiteRotor.Rotate(0, 1100 * dt, 0, Space.Self); if (kiteTail != null) kiteTail.Rotate(1500 * dt, 0, 0, Space.Self);
             if (k > 0.35f && k < 0.68f && Time.time > kiteShot)
             {
                 kiteShot = Time.time + 0.11f; Foe t = null; float best = 40; foreach (var f in foes) if (f.Active && f.Team == 2) { float d = Flat(f.Pos - at).magnitude; if (d < best && Flat(f.Pos - You.transform.position).sqrMagnitude > 36) { best = d; t = f; } }
@@ -287,7 +300,7 @@ namespace PocketPet
             if (k > 1) KiteGone();
         }
 
-        void KiteGone() { if (kite != null) Destroy(kite.gameObject); kite = null; kiteRotor = null; kiteAt = -1; }
+        void KiteGone() { if (kite != null) Destroy(kite.gameObject); kite = kiteRotor = kiteTail = null; kiteAt = -1; }
 
         // ---------- Paid ----------
 
