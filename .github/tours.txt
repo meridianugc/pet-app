@@ -1,1 +1,6 @@
-whatcosts
+eyescontrols
+eyesmenus
+eyesbuttons
+tactics
+phone
+memory
