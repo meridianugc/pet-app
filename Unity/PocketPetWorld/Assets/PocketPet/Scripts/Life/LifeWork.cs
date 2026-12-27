@@ -336,7 +336,7 @@ namespace PocketPet
         {
             var card = Hud.Card("Work", Hud.Safe, Hud.Glass);
             workCard = card.rectTransform;
-            Ui.Place(workCard, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -150), new Vector2(430, 120));
+            Ui.Place(workCard, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -236), new Vector2(430, 120));
             workTitle = Ui.Label("Title", card.transform, "", 24, Color.white, true, TextAnchor.UpperLeft);
             workTitle.resizeTextForBestFit = true; workTitle.resizeTextMinSize = 16; workTitle.resizeTextMaxSize = 24;
             Ui.Place(workTitle.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -14), new Vector2(390, 32));

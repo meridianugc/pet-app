@@ -18,6 +18,9 @@ namespace PocketPet
         public Func<Vector2, bool> Blocked;
         /// Above this push your sim breaks into a run.
         public const float RunPush = 0.78f;
+        /// The thumb has slid out past the rim: that's how you ask to run. Running is set by the game when you do.
+        public bool Rim { get; private set; }
+        public bool Running;
         /// Steering wheel mode: only left and right count, straight from the thumb's offset.
         public bool SteerOnly;
         /// True while a card (the big map) covers the screen: the stick lets go and ignores touches.
@@ -84,7 +87,7 @@ namespace PocketPet
             return j;
         }
 
-        void OnDisable() { Finger = -99; Value = Vector2.zero; Unlock(); }
+        void OnDisable() { Finger = -99; Value = Vector2.zero; Rim = false; Unlock(); }
 
         public void Unlock() => SetLock(false);
 
@@ -156,6 +159,7 @@ namespace PocketPet
                 center = Vector2.Lerp(center, home, dt * 10);
                 ring.anchoredPosition = center;
                 knob.anchoredPosition = Vector2.Lerp(knob.anchoredPosition, Locked ? new Vector2(0, ring.rect.width * 0.42f) : Vector2.zero, dt * 22);
+                Rim = false;
                 Visuals(Locked ? 1 : 0, dt);
                 return;
             }
@@ -180,6 +184,7 @@ namespace PocketPet
             var clamped = Vector2.ClampMagnitude(p, radius);
             knob.anchoredPosition = clamped;
             float push = clamped.magnitude / radius;
+            Rim = !SteerOnly && p.magnitude > radius * (Rim ? 1.02f : 1.18f);
             float amount = Mathf.Clamp01((push - Dead) / (Full - Dead));
             if (SteerOnly)
             {
@@ -195,7 +200,7 @@ namespace PocketPet
         {
             active = Mathf.MoveTowards(active, Finger != -99 ? 1 : 0, dt * 6);
             ringImage.color = new Color(1, 1, 1, Mathf.Lerp(0.42f, 0.6f, active));
-            bool run = amount >= RunPush;
+            bool run = SteerOnly ? amount >= RunPush : Running;
             var want = run ? Hud.Gold : Hud.Mint;
             knobImage.color = Color.Lerp(knobImage.color, want, dt * 12);
             knob.localScale = Vector3.one * Mathf.Lerp(1f, 1.12f, amount);

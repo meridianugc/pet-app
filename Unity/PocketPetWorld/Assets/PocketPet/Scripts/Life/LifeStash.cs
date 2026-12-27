@@ -39,7 +39,7 @@ namespace PocketPet
         {
             var card = Hud.Card("Stash", Hud.Safe, new Color(0.08f, 0.1f, 0.16f, 0.88f));
             stashStrip = card.rectTransform;
-            Ui.Place(stashStrip, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-22, -194), new Vector2(300, 46));
+            Ui.Place(stashStrip, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-22, -84), new Vector2(300, 46));
             stashGlow = Ui.Panel("Low", card.transform, new Color(0.95f, 0.42f, 0.38f, 0), false, 2f);
             Ui.Stretch(stashGlow.rectTransform, -3, -3, -3, -3);
             stashGlow.transform.SetAsFirstSibling();
@@ -89,8 +89,7 @@ namespace PocketPet
             bool show = Save.dealOn && !Hud.Busy && !InCar;
             if (stashStrip.gameObject.activeSelf != show) stashStrip.gameObject.SetActive(show);
             if (!show) return;
-            // Sit right under the dirty cash, or take its place when there isn't any.
-            float y = Save.dirty > 0 ? -194 : -142;
+            const float y = -84;      // right under the time and money
             var held = new List<int>();
             for (int g = 0; g < Goods.Length; g++) if (Save.dealStock[g] > 0) held.Add(g);
             int rows = Mathf.Max(1, (held.Count + 2) / 3);

@@ -171,6 +171,9 @@ namespace PocketPet
         }
 
         /// True when a straight walk from a to b stays on open floor and crosses no wall.
+        /// Nothing solid between you and a spot you'd stand on.
+        public bool SeesSpot(Vector3 at) => (at - transform.position).sqrMagnitude < 1.2f || Clear(transform.position, at);
+
         bool Clear(Vector3 a, Vector3 b)
         {
             var g = Grid;

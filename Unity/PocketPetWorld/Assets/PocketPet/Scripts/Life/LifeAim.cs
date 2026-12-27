@@ -75,7 +75,7 @@ namespace PocketPet
             bloom = Mathf.MoveTowards(bloom, 0, dt * (Aiming ? 5.5f : 4));
             lockFoe = helpFoe = null; lockTarget = -1; aimOnFoe = false;
             You.AimYaw = null;
-            You.Cap = !on ? 99 : Aiming ? (crouched ? 1.2f : 1.7f) : crouched ? 1.9f : 99;
+            You.Cap = !on ? crouched ? 1.9f : 99 : Aiming ? (crouched ? 1.2f : 1.7f) : crouched ? 1.9f : 99;
             if (dragging != null) You.Cap = Mathf.Min(You.Cap, 1.15f);
             if (yourLimp > 0) You.Cap = Mathf.Min(You.Cap, Mathf.Lerp(3.6f, 1.5f, Mathf.Clamp01(yourLimp / 5)));
             var pose = GunPose.On(You.Look);

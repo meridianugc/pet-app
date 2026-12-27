@@ -14,6 +14,7 @@ namespace PocketPet
         readonly Image[] arms = new Image[4], ticks = new Image[4], helpDots = new Image[2];
         readonly List<Image> pips = new List<Image>();
         Image crossDot;
+        Image healthDisc; bool medOut = true;
         Text magText, spareText;
         int picFor = -1, pipsFor = -1;
         string crouchPic = "crouch", coverPic = "cover";
@@ -50,7 +51,7 @@ namespace PocketPet
             reloadRing = RingPart("Going", reloadImg.transform, HudOn, 98, 0.07f); reloadRing.fillAmount = 0;
 
             Hud.RoundButton(gunUi, "crouch", HudDark, Color.white, 92, PressCrouch, out crouchImg);
-            AtCorner(crouchImg, 240, 92, 46); Hud.AddCaption(crouchImg.transform, "Crouch");
+            AtCorner(crouchImg, 300, 97, 46); Hud.AddCaption(crouchImg.transform, "Crouch");
             crouchIcon = crouchImg.transform.Find("Icon").GetComponent<Image>();
 
             Hud.RoundButton(gunUi, "cover", HudDark, Color.white, 92, PressCover, out coverImg);
@@ -88,6 +89,7 @@ namespace PocketPet
             Ui.Place(ring.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(44, -26), new Vector2(120, 120));
             RingPart("Back", ring.transform, new Color(1, 1, 1, 0.13f), 104, 0.09f); healthRing = RingPart("Health", ring.transform, Shapes.Hex("#3DDC97"), 104, 0.09f);
             RingPart("Back", ring.transform, new Color(1, 1, 1, 0.13f), 78, 0.09f); armorRing = RingPart("Armor", ring.transform, Shapes.Hex("#6FB6FF"), 78, 0.09f);
+            healthDisc = ring; AtCorner(fireImg, 150, 272, 74);
             var heart = RoundPart("Heart", ring.transform, Color.white, 36, Vector2.zero); heart.sprite = Icons.Get("heart");
 
             SetUpStealthHud();
@@ -148,11 +150,10 @@ namespace PocketPet
             Hud.SetFight(on || InPlane || flyRide);
             bool aimed = on && rollLeft <= 0 && vaultAt < 0 && Rig.Mode == CameraRig.View.Overview;
             if (!windowOut && cross.gameObject.activeSelf != aimed) cross.gameObject.SetActive(aimed);
-            gunChip.SetActive(!on && GunNow >= 0);
-            // With the gun out, Fire moves down to where the other fight buttons are.
-            if (on) AtCorner(fireImg, 150, 272, 74);
-            else Ui.Place(fireImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-150, 256), new Vector2(124, 124));
-            medImg.rectTransform.anchoredPosition = on ? new Vector2(-398, 178) : new Vector2(-290, 272);
+            // Put away, the Gun button (LifeControls.cs) stands in for Fire.
+            if (gunChip.activeSelf) gunChip.SetActive(false);
+            Show(fireImg, on); Show(healthDisc, !Dash.MapShown);
+            if (on != medOut) { medOut = on; if (on) Ui.Place(medImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-398, 178), new Vector2(78, 78)); else Ui.Place(medImg.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(306, -118), new Vector2(62, 62)); }
             StealthHudTick(show, on); if (on) BlastHudTick();
             bool blade = knifeOut && !rangeOn; Show(reloadImg, on && !blade);
             if (!on) return;
