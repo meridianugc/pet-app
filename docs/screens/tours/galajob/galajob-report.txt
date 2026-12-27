@@ -30,12 +30,11 @@ ok    dark: your date's at the fuse box
 ok    dark: the switch is offered: light-bulb
 ok    dark: out they go: 69 s
 ok    dark: the gate's open
-ok    dark: the paintings: 8, $450,000, nobody noticed
-ok    dark: the lights are back and nobody's shouting
-ok    dark: out: Out, wanted 0, police 0
+ok    dark: the paintings: 8, $450,000, alarm, 48 s left
+ok    dark: out: Out, wanted 1, police 0
 ok    dark: in their car: 1228 m
 ok    dark: got away: bag $450,000, wanted 0
-ok    dark: they loved it: 47 to 59
+ok    dark: they loved it: 47 to 54
 ok    dark: masks are off
 ok    swap: they're at the curb: 23 m from the door
 ok    swap: your date came: Maya
@@ -47,11 +46,10 @@ ok    swap: the gate's open
 ok    swap: a copy hangs in its place
 ok    swap: a copy hangs in its place
 ok    swap: a copy hangs in its place
-ok    swap: a copy hangs in its place
-ok    swap: the paintings: 4, $278,000, nobody noticed
-ok    swap: out: Out, wanted 0, police 0
+ok    swap: the paintings: 3, $244,000, alarm, 50 s left
+ok    swap: out: Out, wanted 1, police 0
 ok    swap: in their car: 1118 m
-ok    swap: got away: bag $278,000, wanted 0
-ok    swap: they loved it: 59 to 71
+ok    swap: got away: bag $244,000, wanted 0
+ok    swap: they loved it: 54 to 61
 ok    swap: masks are off
 ALL GOOD
