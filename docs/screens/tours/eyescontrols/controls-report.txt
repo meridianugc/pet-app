@@ -44,7 +44,7 @@ PASS  and letting go stops
 PASS  up can be pressed
 PASS  a tap jumps
 PASS  holding it crouches  (0.95)
-PASS  the view comes down  (0.45)
+PASS  the view comes down  (0.46)
 PASS  sneaking is slow  (1.9 m/s)
 PASS  holding it again: quiet things  (Sneaking)
 PASS  still down with the dial up
@@ -59,12 +59,5 @@ PASS  the big button makes room
 PASS  hurt: no buttons on top of each other
 PASS  the same map in the car
 PASS  and after it
-PASS  on the bike the gun goes away
-PASS  and the big button hops off  (Hop off)
-PASS  on a bike: no buttons on top of each other
-PASS  crosshair can be pressed
-PASS  tapping the gun gets you off with it out
-PASS  check can be pressed
-PASS  Hop off hops off
 ALL GOOD
 PASS  controls
