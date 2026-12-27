@@ -386,9 +386,9 @@ namespace PocketPet
         }
 
 
-        float toastTop = 160;
+        public float ToastTop = 160;
         /// Whatever stands at the top center ends here: messages come up below it.
-        public void UnderTop(float y) => toastTop = Mathf.Max(160, y);
+        public void UnderTop(float y) => ToastTop = Mathf.Max(18, y);
 
         Image viewIcon; Text viewText;
         int viewShown = -1;
@@ -514,7 +514,7 @@ namespace PocketPet
             {
                 toastLeft -= Time.unscaledDeltaTime;
                 float a = Mathf.Clamp01(toastLeft * 3) * Mathf.Clamp01((3.2f - toastLeft) * 5);
-                toast.anchoredPosition = new Vector2(0, -toastTop - (1 - a) * 20);
+                toast.anchoredPosition = new Vector2(0, -ToastTop - (1 - a) * 20);
                 toastBg.color = new Color(toastBg.color.r, toastBg.color.g, toastBg.color.b, 0.88f * a);
                 toastText.color = new Color(1, 1, 1, a);
                 if (toastLeft <= 0) toast.gameObject.SetActive(false);
