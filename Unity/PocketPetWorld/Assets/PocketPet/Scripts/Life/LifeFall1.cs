@@ -25,7 +25,7 @@ namespace PocketPet
                 Text = "This is Hale. I'm off duty for one hour. Maple Park. Come alone." },
             new Mission { Name = "Old Friends", Art = "racing-car", Par = 480, MedalArt = "saluting-face", Medal = "No shots fired", From = OldVic, Call = FriendsCall, Parts = new Func<IEnumerator>[] { FriendsChase, FriendsTalk }, At = () => new Vector3(590, 0, -206),
                 Text = "Found him. Nico's sitting in that red car like nothing happened. Call me." },
-            new Mission { Name = "Westbound", Art = "motorway", Par = 540, MedalArt = "shield", Medal = "Above half health", From = Josie, Call = WestCall, Parts = new Func<IEnumerator>[] { WestChase, WestTunnel }, At = () => WestStart,
+            new Mission { Name = "Westbound", Art = "motorway", Par = 540, MedalArt = "stethoscope", Medal = "Above half health", From = Josie, Call = WestCall, Parts = new Func<IEnumerator>[] { WestChase, WestTunnel }, At = () => WestStart,
                 Text = "You don't know me. I keep Silas Crane's books. He's taking me west tonight. Please pick up." },
         };
 

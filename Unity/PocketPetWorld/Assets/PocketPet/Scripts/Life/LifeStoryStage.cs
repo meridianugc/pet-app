@@ -120,7 +120,7 @@ namespace PocketPet
         IEnumerator Ring(int m)
         {
             var def = Act1[m]; CallCard(def.From, true); RingTone(true); Buzz(); answer = 0; float until = Time.unscaledTime + 22;
-            while (answer == 0 && Time.unscaledTime < until && (storyTest || StoryFree)) { if (Mathf.Repeat(Time.unscaledTime, 2) < Time.unscaledDeltaTime) Buzz(); yield return null; }
+            while (answer == 0 && (storyTest || Time.unscaledTime < until && StoryFree)) { if (Mathf.Repeat(Time.unscaledTime, 2) < Time.unscaledDeltaTime) Buzz(); yield return null; }
             RingTone(false);
             if (answer != 1)
             {

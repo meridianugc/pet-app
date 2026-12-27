@@ -33,7 +33,7 @@ namespace PocketPet
             void Shootone(bool calm) { var f = foes.Find(x => x.Story && x.Active && (calm || !x.Calm)); if (f != null) { lastShotFrom = MePos + Vector3.up * 1.4f; lastShotPower = 1; HitFoe(f, 500, f.Pos + Vector3.up * 1.2f); } }
 
             Time.captureDeltaTime = 1 / 30f; Hud.CloseModal(); Hud.CloseMenu(); if (InCar) ExitCar(); You.ResetAll(); SetSpeed(1); storyTest = true;
-            Save.day = 12; Save.minute = 13 * 60; Save.hp = 100; Save.wanted = 0; Save.dirty = 48000; Save.guns = new List<int> { 0 }; Save.gun = 0; Save.ammo = new[] { 900, 900, 300, 900 }; Save.story = new StorySave { next = first }; CameraRig.ThirdPerson = true; ClearFoes(); ClearBrawls(); ClearCruisers();
+            Save.day = 12; Save.minute = 13 * 60; Save.hp = 100; Save.wanted = 0; Save.dirty = 48000; Save.guns = new List<int> { 0 }; Save.gun = 0; Save.ammo = new[] { 900, 900, 300, 900 }; Save.story = new StorySave { next = first }; if (!Save.carClaimed) { ClaimCar(); Hud.CloseModal(); } CameraRig.ThirdPerson = true; ClearFoes(); ClearBrawls(); ClearCruisers();
             if (part > 0) Tale.picks.AddRange(new[] { "sent tape", "vic close", "told truth" }); float money = Save.money, dirty = Save.dirty; int homes = JsonUtility.ToJson(Save).Length;
             Check("the story wants to begin", StoryReady && StoryFree, "ready " + StoryReady + ", free " + StoryFree);
 
@@ -48,7 +48,7 @@ namespace PocketPet
                 while (storyRun.Count > 0)
                 {
                     // One picture of everything new on the screen, once it has settled.
-                    now = sceneOn ? "s" + subName.text : StoryOn ? "g" + chipText.text : call != null ? "" : "card"; if (now != seen) { seen = now; seenAt = Time.time; }
+                    now = sceneOn ? "s" + (subName.text == "" ? "scene " + Tale.step + " " + Mathf.RoundToInt(eyeFov) : subName.text) : StoryOn ? "g" + chipText.text : call != null ? "" : " medals"; if (now != seen) { seen = now; seenAt = Time.time; }
                     if (now.Length > 1 && Time.time - seenAt > 0.8f && !had.Contains(now) && shots < 17) { had.Add(now); shots++; yield return Still(tag + Slug(now.Substring(1).Length > 0 ? now.Substring(1) : now)); }
                     if (!StoryOn) { if (sceneOn == false && call != null && Time.time - lineAt > 1.4f) { skip = true; lineAt = Time.time; } yield return null; if (Time.time - began > 900) break; continue; }
                     if (Tale.step != step) { if (step >= 0) Note("      part " + (step + 1) + " done in " + (Time.time - stepAt).ToString("0") + " s"); step = Tale.step; stepAt = Time.time; stage = 0; tested = false; way = null; from = MePos; }
@@ -110,7 +110,7 @@ namespace PocketPet
                     else if (m == 7 && step == 0)
                     {
                         if (tw == null) { if (goalAt != null && tick) { moveAt = Time.time; Car_(OnInterstate(WestStart.x + 60), 270); Rig.Snap(); } }
-                        else { Behind(tw, 30); if (!tested && Time.time - stepAt > 25) { tested = true; Check("Crane gets up to speed on I-10", tw.V > 18, tw.V.ToString("0.0") + " m/s, " + tw.Left.ToString("0") + " m to go"); } stepLimit = 260; }
+                        else { Behind(tw, 30); if (!tested && Time.time - stepAt > 25) { tested = true; Check("Crane gets up to speed on I-10", tw.V > 0.75f * Mathf.Max(18, MyCar.Spec.TopSpeed), tw.V.ToString("0.0") + " m/s, " + tw.Left.ToString("0") + " m to go"); } stepLimit = 260; }
                     }
                     else if (m == 7 && step == 1) { if (goalAt != null && tick) { moveAt = Time.time; Car_(Footing(goalAt.Value + new Vector3(4, 0, -2)), 270); } }
                     else if (goalAt != null && tick && d > 2.5f) { moveAt = Time.time; Walk(d > 70 ? goalAt.Value + Vector3.back * 36 : goalAt.Value + Vector3.back * 1.9f, goalAt.Value); }
