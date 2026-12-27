@@ -71,7 +71,7 @@ namespace PocketPet
             flySky = fieldPlane.GetComponent<Skylark>(); flySky.enabled = true;
             var at = fieldPlane.position; float yaw = fieldPlane.eulerAngles.y;
             at.y = PocketPet.Town.GroundY(at.x, at.z, at.y + 0.5f);
-            flyer = flySky.Big ? FlightModel.Medium() : flySky.Dark ? FlightModel.Dark() : flySky.Twin ? FlightModel.Twin() : new FlightModel(); flyer.Park(at, yaw); flyFuel = flySky.Big || flySky.Dark || flySky.Twin ? 1 : Save.planeFuel; flyLast = 9; flyGo = 0;
+            flyer = flySky.Big ? FlightModel.For(flySky.Air.S.Id) : flySky.Dark ? FlightModel.Dark() : flySky.Twin ? FlightModel.Twin() : new FlightModel(); flyer.Park(at, yaw); flyFuel = flySky.Big || flySky.Dark || flySky.Twin ? 1 : Save.planeFuel; flyLast = 9; flyGo = 0;
             flyHome = at; flyAir = new AirMap(at); StartCoroutine(flyAir.Start(Town.Roofs));
             InPlane = true; flyCrashed = false; flyCockpit = false; flyLeft = false; flySince = flyAloft = 0; flyWorst = 0; flyBounces = 0; flyBlocked = 0; flyShake = 0; flyLook = flyLookUp = 0; flyOnField = true;
             flyBail = false; flyHurt = 0; heliWait = 0; underKey = 0; flyWas = at; FlyViewOn(at, yaw);

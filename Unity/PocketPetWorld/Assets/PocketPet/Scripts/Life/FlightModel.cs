@@ -40,6 +40,27 @@ namespace PocketPet
         /// A 737 half full: 58 tonnes. Its engines push harder than the real ones and it brakes harder, so 1,500 m is plenty.
         public static FlightModel Medium() => new FlightModel { Mass = 58000, Wing = 125, Pull = 275000, Watts = 22000000, Quick = 0.55f, Base = 15.6f, TooFast = 172, Grip = 0.42f, Spoiled = 0.15f, MaxNose = 8.5f, NoseFrom = 52, Steep = 15, Lean = 36 };
 
+        /// How each plane in the fleet flies: weight, wing and engines close to the real one's, half full. Jets push and brake harder than real, so the runways are long enough.
+        public static FlightModel For(string id)
+        {
+            FlightModel M(float mass, float wing, float pull, float watts, float quick, float wheels, float fast, float grip = 0.5f, float spoiled = 1, float nose = 11, float from = 20, float steep = 21, float lean = 50) => new FlightModel { Mass = mass, Wing = wing, Pull = pull, Watts = watts, Quick = quick, Base = wheels, TooFast = fast, Grip = grip, Spoiled = spoiled, MaxNose = nose, NoseFrom = from, Steep = steep, Lean = lean };
+            switch (id)
+            {
+                case "sr22": return M(1450, 13.5f, 5600, 205000, 1.05f, 1.82f, 100);
+                case "baron": return M(2250, 18.5f, 10000, 400000, 0.88f, 2.15f, 112);
+                case "caravan": return M(3500, 26, 14000, 520000, 0.74f, 3.3f, 92);
+                case "kingair": return M(6100, 28.8f, 27000, 1500000, 0.72f, 4.75f, 135, 0.5f, 0.6f, 10, 32, 20, 46);
+                case "cj4": return M(6800, 30.7f, 34000, 3400000, 0.86f, 6.1f, 160, 0.48f, 0.4f, 10, 34, 20, 46);
+                case "g650": return M(33000, 119, 165000, 15000000, 0.66f, 13.7f, 174, 0.45f, 0.25f, 10, 40, 19, 42);
+                case "atr72": return M(19500, 61, 92000, 4700000, 0.58f, 10.77f, 132, 0.46f, 0.4f, 8.5f, 38, 16, 38);
+                case "e175": return M(33000, 72.7f, 165000, 13500000, 0.62f, 11.4f, 170, 0.44f, 0.2f, 9, 46, 17, 40);
+                case "a320": return M(60000, 122.6f, 285000, 23000000, 0.57f, 12.64f, 172, 0.42f, 0.15f, 9, 50, 16, 37);
+                case "787": return M(185000, 360, 900000, 78000000, 0.44f, 25.8f, 174, 0.42f, 0.12f, 9, 50, 14, 33);
+                case "747": return M(270000, 525, 1300000, 112000000, 0.37f, 24.4f, 174, 0.42f, 0.12f, 9, 50, 13, 31);
+                default: return Medium();
+            }
+        }
+
         float F => FlapDeg / 30;
         float MaxLift => 1.62f + 0.75f * F;
         float ZeroLift => 0.28f + 0.55f * F;
