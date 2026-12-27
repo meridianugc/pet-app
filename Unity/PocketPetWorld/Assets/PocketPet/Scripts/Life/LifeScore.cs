@@ -55,7 +55,7 @@ namespace PocketPet
 
         // ---------- Casing the place ----------
 
-        RectTransform scoreUi, scorePolaroid; Image scoreBtn, scoreRing; readonly Image[] scoreDots = new Image[Shots5]; string scoreArt; Action scorePress; bool scoreHeld; int snapsSeen; float seenSnap, snapBusy;
+        RectTransform scoreUi, scorePolaroid; Image scoreBtn, scoreRing; readonly Image[] scoreDots = new Image[Shots5]; string scoreArt; Action scorePress; bool scoreHeld, scoreBig; int snapsSeen; float seenSnap, snapBusy;
 
         void NeedScoreUi()
         {
@@ -72,6 +72,9 @@ namespace PocketPet
             if (jobButtonUp && art == null) return;
             bool on = art != null; if (scoreBtn.gameObject.activeSelf != on) scoreBtn.gameObject.SetActive(on); if (!on) { scoreHeld = false; return; }
             if (scoreArt != art) { scoreArt = art; Picture(scoreBtn, ActIcons.Art(art), 82); }
+            // On a job it is the big button itself; while you case a place, or with a weapon out, it stays beside it.
+            bool big = !dots && OnFeet && !gunOut && !fistsOn && !Out(takeImg) && !Out(pickLockImg) && !Out(prisonImg);
+            if (big != scoreBig) { scoreBig = big; if (big) AtCorner(scoreBtn, 97, 150, 69, MainR / 69); else AtCorner(scoreBtn, 515, 214, 69); }
             scorePress = press; scoreRing.fillAmount = ring; scoreBtn.color = tint ?? HudDark; for (int i = 0; i < Shots5; i++) { scoreDots[i].enabled = dots; if (dots) scoreDots[i].color = HasShot(caseAt, i) ? Hud.Gold : new Color(1, 1, 1, 0.3f); }
         }
 
