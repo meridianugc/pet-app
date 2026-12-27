@@ -82,8 +82,8 @@ namespace PocketPet
             if (!j.Down) { if (!wreck && got > 0) Toast("You left the loads in the jet. The crew says finders, keepers.", true); return; }
             if (got == 0) { StartCoroutine(After(7, () => Toast(nightGood >= 0 ? "Back with an empty hold. They keep the deposit." : "Back with an empty hold. The Commission doesn't pay for sightseeing.", true))); return; }
             GainXp(Skill.Driving, 40 * got); string said;
-            if (nightGood >= 0) { int bags = NightBags * got; Save.dealStock[nightGood] += bags; AddQuality(nightGood, bags, 3); said = bags.ToString("N0") + " " + Goods[nightGood].name.ToLower() + " straight off the plate and into your stash. No customs."; }
-            else { int pay = CratePay * got + (got == 3 ? 5000 : 0); Earn(pay, "The Commission's crates"); said = "+$" + pay.ToString("N0") + "  ·  " + (got == 3 ? "All three crates, and something extra for not asking." : got + (got == 1 ? " crate" : " crates") + " signed for with a stamp nobody recognises."); }
+            if (nightGood >= 0) { int bags = Mathf.RoundToInt(NightBags * got * NightMore()); Save.dealStock[nightGood] += bags; AddQuality(nightGood, bags, 3); said = bags.ToString("N0") + " " + Goods[nightGood].name.ToLower() + " straight off the plate and into your stash. No customs."; }
+            else { int pay = Mathf.RoundToInt((CratePay * got + (got == 3 ? 5000 : 0)) * NightMore()); Earn(pay, "The Commission's crates"); said = "+$" + pay.ToString("N0") + "  ·  " + (got == 3 ? "All three crates, and something extra for not asking." : got + (got == 1 ? " crate" : " crates") + " signed for with a stamp nobody recognises."); }
             StartCoroutine(After(7, () => { Sfx("jingle_money", 0.6f); Toast(said); }));
         }
     }

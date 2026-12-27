@@ -108,7 +108,7 @@ namespace PocketPet
             switch (h.Id)
             {
                 case "farm":
-                    On("produce", new Act { Name = "Help yourself", Minutes = 10, Main = Need.Hunger, Gain = 420, Anim = "pickup", Loop = false, Line = "It tastes like June.", Done = "Best salad under any airport." }, new Act { Name = "Pick strawberries", Minutes = 15, Main = Need.Fun, Gain = 160, Also = new[] { (Need.Hunger, 120f) }, Anim = "pickup", Line = "One for the basket, two for me.", Done = "The basket is empty. Strange." });
+                    On("produce", new Act { Name = "Help yourself", Minutes = 10, Main = Need.Hunger, Gain = 420, Anim = "pickup", Loop = false, Line = "It tastes like June.", Done = "Best salad under any airport." }, new Act { Name = "Pick strawberries", Minutes = 15, Main = Need.Fun, Gain = 160, Also = new[] { (Need.Hunger, 120f) }, Anim = "pickup", Line = "One for the basket, two for me.", Done = "The basket is empty. Strange." }, new Act { Name = "Pick a crate of lettuce", Minutes = 6, Anim = "pickup", Loop = false, Blocked = s => s.kingState == 0 || s.kingState == 3 ? "That's a lot of lettuce for one person" : s.lettuceHeld ? "You're carrying one already" : null, OnDone = l => l.PickLettuce() });
                     break;
                 case "stage":
                     On("show", new Act { Name = "Watch the show", Minutes = 60, Main = Need.Fun, Gain = 90, Also = new[] { (Need.Energy, 10f), (Need.Social, 15f) }, Pose = Pose.Sit, Line = "Shh. This is the bit with the boat.", Done = "Everyone on the boat lives. They wrote it that way." });

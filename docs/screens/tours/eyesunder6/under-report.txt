@@ -1,0 +1,200 @@
+-- elevator to level 7
+PASS  elevator to level 7 started
+PASS  elevator to level 7 finished  (17.4 s, 6.5 s out of sight)
+PASS  elevator to level 7: out of sight at least 4 s
+PASS  elevator to level 7: nothing down here borrows a shape from the town  (0 )
+PASS  elevator to level 7: on level 7  (at (16.0, 0.0, 60.5), longest piece 28 ms at piece 47, The Nightjar)
+PASS  elevator to level 7: feet on the floor  (0.00)
+PASS  elevator to level 7: standing where you can walk
+PASS  can walk to the crack
+PASS  the crack and the slide started
+PASS  the crack and the slide finished  (23.7 s)
+PASS  out of the pool: in the Nest, on your feet  (at (23.5, 0.0, 26.5), longest piece 92 ms at piece 667, The king)
+PASS  the Nest is found
+PASS  nothing down here borrows a shape from the town  (0 )
+PASS  the-throne: lamps  (24 lit)
+PASS  the-pools: lamps  (24 lit)
+PASS  the-eggs: lamps  (24 lit)
+PASS  the-village: lamps  (24 lit)
+PASS  from-the-elevator: lamps  (24 lit)
+PASS  the-hoard: lamps  (24 lit)
+PASS  looking-back: lamps  (24 lit)
+PASS  can walk to lift
+PASS  can walk to king
+PASS  can walk to goldegg
+PASS  can walk to eggs
+PASS  can walk to stew8
+PASS  can walk to well8
+PASS  can walk to hoard8
+PASS  can walk to tags8
+PASS  can walk to soak8
+PASS  can walk to rockbed8
+PASS  can walk to photo
+PASS  king8 is home
+PASS  broody8 is home
+PASS  cook8 is home
+PASS  tags8 is home
+PASS  guard8a is home
+PASS  guard8b is home
+PASS  guard8c is home
+PASS  photo 8
+PASS  one visit
+PASS  no gold for a stranger
+PASS  no egg without a gun
+PASS  the hot pool started
+PASS  the hot pool finished  (48.4 s)
+PASS  out of the hot pool: in the Nest, on your feet  (at (23.5, 0.0, 26.5), longest piece 92 ms at piece 667, The king)
+PASS  the king's dial
+PASS  he can't be robbed by hand
+PASS  can pick Make a deal  (One crate of lettuce a day, from the farm on level 6. He pays in cash and doesn't haggle.)
+PASS  a deal
+-- elevator to level 6
+PASS  elevator to level 6 started
+PASS  elevator to level 6 finished  (20.4 s, 9.8 s out of sight)
+PASS  elevator to level 6: out of sight at least 4 s
+PASS  elevator to level 6: nothing down here borrows a shape from the town  (0 )
+PASS  elevator to level 6: on level 6  (at (20.0, 0.0, 17.5), longest piece 48 ms at piece 132, Suites)
+PASS  elevator to level 6: feet on the floor  (0.00)
+PASS  elevator to level 6: standing where you can walk
+PASS  carrying lettuce
+-- elevator to level 4
+PASS  elevator to level 4 started
+PASS  elevator to level 4 finished  (22.7 s, 12.9 s out of sight)
+PASS  elevator to level 4: out of sight at least 4 s
+PASS  elevator to level 4: nothing down here borrows a shape from the town  (0 )
+PASS  elevator to level 4: on level 4  (at (34.0, 0.0, 42.5), longest piece 70 ms at piece 162, bench)
+PASS  elevator to level 4: feet on the floor  (0.00)
+PASS  elevator to level 4: standing where you can walk
+PASS  the crown is yours to carry
+-- elevator to level 8
+PASS  elevator to level 8 started
+PASS  elevator to level 8 finished  (23.9 s, 12.9 s out of sight)
+PASS  elevator to level 8: out of sight at least 4 s
+PASS  elevator to level 8: nothing down here borrows a shape from the town  (0 )
+PASS  elevator to level 8: on level 8  (at (14.0, 0.0, 64.5), longest piece 39 ms at piece 321, Dripstone)
+PASS  elevator to level 8: feet on the floor  (0.00)
+PASS  elevator to level 8: standing where you can walk
+PASS  by elevator: in the Nest, on your feet  (at (14.0, 0.0, 64.5), longest piece 39 ms at piece 321, Dripstone)
+PASS  the king's dial
+PASS  can pick Hand over the crate  (He can smell it from here.)
+PASS  paid for lettuce  ($2500)
+PASS  the king's dial
+PASS  can pick His crown  (It's still warm. Give it back, and you'll never have a better friend down here.)
+PASS  his friend
+PASS  a friend's handful
+PASS  something hatched
+-- elevator up
+PASS  elevator up started
+PASS  elevator up finished  (17.1 s, 6.5 s out of sight)
+PASS  elevator up: out of sight at least 4 s
+PASS  elevator up: all of it gone again  (in airhotel)
+PASS  elevator up: feet on the floor  (0.00)
+PASS  elevator up: standing where you can walk
+PASS  eight photos
+PASS  what do you do about it
+PASS  can pick Expose it  (The front page. Crowds with cameras on every level, and a cut of the tours every day.)
+PASS  exposed
+PASS  the tours pay  ($4000)
+PASS  a line in the great hall  (9 things)
+-- tours on level 5
+PASS  tours on level 5 started
+PASS  tours on level 5 finished  (17.3 s, 6.7 s out of sight)
+PASS  tours on level 5: out of sight at least 4 s
+PASS  tours on level 5: nothing down here borrows a shape from the town  (0 )
+PASS  tours on level 5: on level 5  (at (54.5, 0.0, 43.5), longest piece 13 ms at piece 87, Bulbs 2)
+PASS  tours on level 5: feet on the floor  (0.00)
+PASS  tours on level 5: standing where you can walk
+PASS  tourists on level 5  (7)
+PASS  standing room among them
+-- tours on level 8
+PASS  tours on level 8 started
+PASS  tours on level 8 finished  (23.9 s, 13.1 s out of sight)
+PASS  tours on level 8: out of sight at least 4 s
+PASS  tours on level 8: nothing down here borrows a shape from the town  (0 )
+PASS  tours on level 8: on level 8  (at (14.0, 0.0, 64.5), longest piece 42 ms at piece 371, Growths)
+PASS  tours on level 8: feet on the floor  (0.00)
+PASS  tours on level 8: standing where you can walk
+PASS  tourists on level 8  (7)
+PASS  standing room among them
+-- elevator up again
+PASS  elevator up again started
+PASS  elevator up again finished  (17.2 s, 6.5 s out of sight)
+PASS  elevator up again: out of sight at least 4 s
+PASS  elevator up again: all of it gone again  (in airhotel)
+PASS  elevator up again: feet on the floor  (0.00)
+PASS  elevator up again: standing where you can walk
+PASS  changed your mind
+PASS  can pick Join it  (Burn the string, keep the photos. The tenth chair, your own robe, and one favor every week.)
+PASS  a member
+-- a member's ride to level 4
+PASS  a member's ride to level 4 started
+PASS  a member's ride to level 4 finished  (22.1 s, 11.4 s out of sight)
+PASS  a member's ride to level 4: out of sight at least 4 s
+PASS  a member's ride to level 4: nothing down here borrows a shape from the town  (0 )
+PASS  a member's ride to level 4: on level 4  (at (34.0, 0.0, 42.5), longest piece 69 ms at piece 162, bench)
+PASS  a member's ride to level 4: feet on the floor  (0.00)
+PASS  a member's ride to level 4: standing where you can walk
+PASS  the favor dial
+PASS  can pick Lose the file  (Every police computer forgets your name for the afternoon. Heat to zero.)
+PASS  the file is lost
+PASS  one a week
+PASS  no guard minds you
+-- up from the table
+PASS  up from the table started
+PASS  up from the table finished  (17.6 s, 6.6 s out of sight)
+PASS  up from the table: out of sight at least 4 s
+PASS  up from the table: all of it gone again  (in airhotel)
+PASS  up from the table: feet on the floor  (0.00)
+PASS  up from the table: standing where you can walk
+PASS  one more time
+PASS  can pick Take it over  (Lost Avenue, the bank, the black market, the train, the jet and Suite 4. $5,000 a night on top.)
+PASS  the boss of all of it
+PASS  the takings
+PASS  half as much again, twice
+PASS  what you were only running goes back
+-- back down to 8
+PASS  back down to 8 started
+PASS  back down to 8 finished  (24.3 s, 13.5 s out of sight)
+PASS  back down to 8: out of sight at least 4 s
+PASS  back down to 8: nothing down here borrows a shape from the town  (0 )
+PASS  back down to 8: on level 8  (at (14.0, 0.0, 64.5), longest piece 48 ms at piece 371, Growths)
+PASS  back down to 8: feet on the floor  (0.00)
+PASS  back down to 8: standing where you can walk
+PASS  the king's dial
+PASS  can pick Take his gold  (Five guards with pistols out of lost bags. Win, and he pays you every week. Lose, and you wake up by the elevator.)
+PASS  five guards  (5)
+PASS  a guard on the floor  ((39.0, 0.0, 53.4))
+PASS  a guard on the floor  ((49.6, 0.0, 51.4))
+PASS  a guard on the floor  ((29.3, 0.0, 43.4))
+PASS  a guard on the floor  ((53.8, 0.0, 45.2))
+PASS  a guard on the floor  ((45.2, 0.0, 32.6))
+PASS  they shoot back  (down to 87)
+PASS  knocked out: by the elevator
+PASS  he's cross with you
+PASS  his guard is back
+PASS  run for it
+PASS  out with the egg  ($25000)
+-- down for the rest
+PASS  down for the rest started
+PASS  down for the rest finished  (21.4 s, 12.8 s out of sight)
+PASS  down for the rest: out of sight at least 4 s
+PASS  down for the rest: nothing down here borrows a shape from the town  (0 )
+PASS  down for the rest: on level 8  (at (14.0, 0.0, 64.5), longest piece 43 ms at piece 371, Growths)
+PASS  down for the rest: feet on the floor  (0.00)
+PASS  down for the rest: standing where you can walk
+PASS  the egg's gone
+PASS  the king's dial
+PASS  can pick Take his gold  (Five guards with pistols out of lost bags. Win, and he pays you every week. Lose, and you wake up by the elevator.)
+PASS  the Nest is beaten  ($40000)
+PASS  the king's dial
+PASS  can pick His tribute  (Once a week, counted out loud, with a lot of sighing.)
+PASS  the panel is up
+-- elevator up at last
+PASS  elevator up at last started
+PASS  elevator up at last finished  (17.3 s, 6.7 s out of sight)
+PASS  elevator up at last: out of sight at least 4 s
+PASS  elevator up at last: all of it gone again  (in airhotel)
+PASS  elevator up at last: feet on the floor  (0.00)
+PASS  elevator up at last: standing where you can walk
+PASS  nobody left over from the fight
+ALL PASSED
