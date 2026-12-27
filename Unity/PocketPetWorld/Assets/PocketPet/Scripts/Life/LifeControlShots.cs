@@ -117,6 +117,14 @@ namespace PocketPet
             // ---------- In a car ----------
             yield return Stand(new Vector3(-26, 0, -60.2f), 90); You.ResetAll(); EnterCar(); yield return Play(1.5f); Check("the same map in the car", InCar && Dash.MapShown); yield return Still("1418-car"); if (InCar) ExitCar(); yield return Play(1); Check("and after it", Dash.MapShown && mainImg.gameObject.activeSelf); yield return Still("1419-by-the-car");
             SwitchView(); yield return Play(1); yield return Still("1420-third-person"); SwitchView();
+            // ---------- On a bike with a gun ----------
+            if (bikes.Count > 0)
+            {
+                Save.guns = new List<int> { 0, 4 }; Save.gun = 4; Save.wanted = 0; var b = bikes[0]; BikeStandSpot(b); yield return Stand(b.transform.position + b.transform.right, 0); gunOut = true; lastShotAt = Time.time + 30; HopOn(b); yield return Play(1.5f);
+                Check("on the bike the gun goes away", You.Bike != null && !gunOut); Check("and the big button hops off", mainImg.gameObject.activeInHierarchy && offer != null && offer.Say == "Hop off", offer == null ? "nothing" : offer.Say); Room("on a bike"); Toast("Mochi is hungry. Her bowl is out back."); yield return Play(1); yield return Still("1443-on-a-bike");
+                yield return TapOn(gunImg); yield return Play(0.6f); Check("tapping the gun gets you off with it out", You.Bike == null && gunOut); gunOut = false; HopOn(b); yield return Play(1); yield return TapOn(mainImg); yield return Play(0.4f); Check("Hop off hops off", You.Bike == null);
+            }
+            else Check("a bike to try", false);
             Note(bad == 0 ? "ALL GOOD" : bad + " FAILED");
             Check("controls", bad == 0);
         }
