@@ -26,7 +26,7 @@ namespace PocketPet
             public readonly byte[] Foot, Drive;                       // 1 blocked, 2 reached, 4 stops you with nothing to see, 8 stops you
             readonly Town town; readonly float[] ground; readonly int gw, gh; const float GC = 2;
             readonly HashSet<int> done = new HashSet<int>(); readonly Dictionary<string, int> closed = new Dictionary<string, int>();
-            public int Shapes, Closed; public long Triangles;
+            public int Shapes, Closed; public long Triangles; public Action<string> Beat;
             public readonly StringBuilder Log = new StringBuilder();
 
             public WallScan(Town t, Rect area, Abroad.Land land)
@@ -70,7 +70,7 @@ namespace PocketPet
                     if (!f.gameObject.activeInHierarchy) { string why = hidden(f.transform); if (why != null) what = why == "far" ? Distant : Hidden; }
                     else if (hidden(f.transform) == "far") what = Distant;
                     Draw(m, to, box, what, IsWet(f, r)); Shapes++;
-                    if (++n % 400 == 0) yield return null;
+                    if (++n % 400 == 0) { if (n % 4000 == 0) Beat?.Invoke("shapes read: " + n); yield return null; }
                 }
             }
 
@@ -255,7 +255,7 @@ namespace PocketPet
                             if (!town.Walkable(p)) Foot[i] = 1;
                             if (Manor.Blocked(new Vector2(p.x, p.z))) Drive[i] = 1;
                         }
-                        if (z % 200 == 0) { town.Solids = kept; yield return null; town.Solids = new List<Rect>(); }
+                        if (z % 200 == 0) { town.Solids = kept; Beat?.Invoke("rules, line " + z); yield return null; town.Solids = new List<Rect>(); }
                     }
                     town.Solids = kept;
                     foreach (var r in FootRects) Paint(Foot, r, 1); foreach (var r in CarRects) Paint(Drive, r, 1);
@@ -271,7 +271,7 @@ namespace PocketPet
                             if (water) { Foot[i] = Drive[i] = 1; continue; }
                             if (Basement.StopsWalk(q.x, q.y)) Foot[i] = 1;
                         }
-                        if (z % 200 == 0) yield return null;
+                        if (z % 200 == 0) { Beat?.Invoke("rules, line " + z); yield return null; }
                     }
                     foreach (var r in FootRects) { Paint(Foot, r, 1); Paint(Drive, r, 1); }
                 }

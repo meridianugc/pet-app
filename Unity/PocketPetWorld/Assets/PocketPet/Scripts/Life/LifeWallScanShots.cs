@@ -18,6 +18,7 @@ namespace PocketPet
             void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "wallscan-report.txt"), log.ToString()); }
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar();
             SetSpeed(1); Save.minute = 13 * 60; Rig.Cam.enabled = false;
+            void Beat(string s) => File.WriteAllText(Path.Combine(folder, "beat-report.txt"), s + " " + Time.realtimeSinceStartup.ToString("0") + "\n");     // the runner stops a tour that writes nothing
             // What only shows from close by, or only from far off.
             var within = Town.ShownWithin(); var far = new HashSet<Transform>(); foreach (var b in Town.CityBlocks) if (b.Far != null) far.Add(b.Far.transform);
             foreach (var l in Abroad.Lands) foreach (var f in l.Far.Values) if (f != null) far.Add(f.transform);
@@ -63,7 +64,7 @@ namespace PocketPet
             if (OnlyShots == "wallscan")
             {
                 foreach (var p in Town.Places) { var mid = new Vector3(p.Area.center.x, 0, p.Area.center.y); for (int i = 0; i < 20000 && p.Near != null && !p.Up; i++) p.Tick(Town.transform, mid); yield return null; }
-                var scan = new Town.WallScan(Town, Town.World, null); scan.Decks(); Note("reading the shapes");
+                var scan = new Town.WallScan(Town, Town.World, null); scan.Decks(); scan.Beat = Beat; Note("reading the shapes");
                 yield return scan.Read(transform, null, Hides); foreach (var root in gameObject.scene.GetRootGameObjects()) if (root.transform != transform) yield return scan.Read(root.transform, null, Hides);
                 yield return Scan(scan, "home", new Vector3(7, 0, -11)); yield return Look(scan, false, 22); yield return Look(scan, true, 12);
             }
@@ -72,7 +73,7 @@ namespace PocketPet
                 foreach (var id in OnlyShots == "wallscanwest" ? new[] { "west" } : new[] { "italy", "sweden", "norrland" })
                 {
                     Save.abroad = id; yield return ResumeAbroad(); var land = Abroad.Here; if (land == null) { Note("FAIL  " + id + " didn't build"); bad++; continue; }
-                    var scan = new Town.WallScan(Town, land.Area, land); scan.Decks(); Note(id + ": reading the shapes"); yield return scan.Read(transform, null, Hides);
+                    var scan = new Town.WallScan(Town, land.Area, land); scan.Decks(); scan.Beat = Beat; Note(id + ": reading the shapes"); yield return scan.Read(transform, null, Hides);
                     // Streets and woods come and go with you: stand everywhere once.
                     for (float z = land.Area.yMin + 60; z < land.Area.yMax; z += 120)
                         for (float x = land.Area.xMin + 60; x < land.Area.xMax; x += 120)
