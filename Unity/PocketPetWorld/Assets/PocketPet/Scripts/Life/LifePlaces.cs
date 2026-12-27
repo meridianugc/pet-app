@@ -316,7 +316,7 @@ namespace PocketPet
             var disc = Ui.Panel("Disc", ring, ColorOf(m), true); disc.type = Image.Type.Simple; disc.raycastTarget = false; Ui.Stretch(disc.rectTransform, inset, inset, inset, inset);
             disc.gameObject.AddComponent<Mask>(); var photo = PlacePhoto(m.Key);
             if (photo == null) { var a = Hud.Art(disc.transform, ArtOf(m), Vector2.zero, size * 0.7f); a.rectTransform.anchorMin = new Vector2(0.14f, 0.14f); a.rectTransform.anchorMax = new Vector2(0.86f, 0.86f); a.rectTransform.offsetMin = a.rectTransform.offsetMax = Vector2.zero; return; }
-            var img = Ui.Rect("Photo", disc.transform).gameObject.AddComponent<Image>(); img.sprite = photo; img.raycastTarget = false; Ui.Stretch(img.rectTransform);
+            var img = Ui.Rect("Photo", disc.transform).gameObject.AddComponent<Image>(); img.raycastTarget = false; ShowPhoto(img, photo, new Vector2(size, size), ArtOf(m));
         }
 
         // ---------- Take me there ----------

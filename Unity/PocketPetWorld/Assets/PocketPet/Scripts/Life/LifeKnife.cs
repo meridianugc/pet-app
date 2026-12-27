@@ -242,7 +242,7 @@ namespace PocketPet
         void EndGrab()
         {
             if (grab == null) return;
-            crouched = grab.WasDown && gunOut; grab = null; takeFoe = null;
+            crouched = grab.WasDown; grab = null; takeFoe = null;
             var mine = KnifeHands.On(You.Look); mine.Now = KnifeHands.Move.None; mine.On_ = null;
         }
 
@@ -262,7 +262,7 @@ namespace PocketPet
             if (Save.knife < 0 && Save.knives.Count > 0) Save.knife = Save.knives[0];
             if (Save.knife < 0) knifeOut = false;
             if (grab != null && (InCar || dying)) LetGoOf();
-            FindTakedown(); if (!show || !gunOut) takeFoe = null;
+            FindTakedown(); if (!show || !gunOut && !crouched) takeFoe = null;
             var mine = KnifeHands.On(You.Look); float now = Time.time;
             bool useful = grab != null && grab.Kind != KnifeHands.Move.Choke || grab == null && !HandsBusy && gunOut && knifeOut && show && rollLeft <= 0;
             mine.Hold(useful ? Save.knife : -1);

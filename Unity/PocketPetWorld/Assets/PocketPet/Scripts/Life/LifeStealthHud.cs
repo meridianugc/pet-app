@@ -28,8 +28,8 @@ namespace PocketPet
             chokeImg = Button("choke", 240, 468, 78, PressChoke, "Choke", out _, gunUi);
             bottleImg = Button("bottle", 404, 318, 74, PressBottle, "Bottle", out _, gunUi); bottleRing = RingPart("Wait", bottleImg.transform, new Color(1, 1, 1, 0.5f), 78, 0.07f);
             whistleImg = Button("whistle", 392, 428, 74, PressWhistle, "Whistle", out _, gunUi); whistleRing = RingPart("Wait", whistleImg.transform, new Color(1, 1, 1, 0.5f), 78, 0.07f);
-            bodyImg = Button("drag", 385, 92, 92, PressBody, "Drag", out bodyCaption, combatUi);
-            dumpImg = Button("dumpster", 505, 92, 92, PressDump, "Dump", out dumpCaption, combatUi);
+            bodyImg = Button("drag", 420, 97, 92, PressBody, "Drag", out bodyCaption, combatUi);
+            dumpImg = Button("dumpster", 535, 97, 92, PressDump, "Dump", out dumpCaption, combatUi);
 
             // How loud you are.
             var card = Ui.Panel("Noise", gunUi, HudDark, false, 1.2f); card.raycastTarget = false; noiseCard = card.rectTransform;
@@ -43,7 +43,7 @@ namespace PocketPet
             }
 
             // Blood on your clothes.
-            shirtImg = RoundPart("Bloody", combatUi, HudDark, 62, Vector2.zero); Ui.Place(shirtImg.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(176, -30), new Vector2(62, 62));
+            shirtImg = RoundPart("Bloody", combatUi, HudDark, 62, Vector2.zero); Ui.Place(shirtImg.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(232, -118), new Vector2(62, 62));
             var shirt = RoundPart("Shirt", shirtImg.transform, Shapes.Hex("#E2463A"), 40, Vector2.zero); shirt.sprite = Icons.Get("bloody");
 
             arcUi = Ui.Rect("Suspicion", Hud.Root); arcUi.anchorMin = arcUi.anchorMax = arcUi.pivot = new Vector2(0.5f, 0.5f); arcUi.anchoredPosition = Vector2.zero; arcUi.sizeDelta = Vector2.zero; arcUi.SetAsFirstSibling();

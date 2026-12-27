@@ -222,6 +222,15 @@ namespace PocketPet
                 Town.Sign(p.Door + outward * 0.06f + Vector3.up * 2.6f, Quaternion.LookRotation(outward).eulerAngles.y, "ROOF ACCESS", "#2E3442", 1.5f, 0.3f, root);
             }
 
+            if (!stairs)
+            {
+                // Anybody can climb it, rifle or not.
+                var land = p.Door - outward * 1.3f; land.y = top;
+                var deck = Rooftops.At(land, top) ?? Rooftops.Add(Rect.MinMaxRect(p.Own.xMin + 0.6f, p.Own.yMin + 0.6f, p.Own.xMax - 0.6f, p.Own.yMax - 0.6f), top, 0.3f);
+                land.y = deck.Y;
+                Rooftops.Climbs.Add(new Rooftops.Climb { A = foot + outward * 0.32f, B = foot + outward * 0.32f + Vector3.up * (top - 0.05f), Foot = p.Door + outward * 1.1f, Land = land, Yaw = Quaternion.LookRotation(-outward).eulerAngles.y, High = deck });
+            }
+
             // The nest: sandbags along the edge, a tarp to lie on, the rifle on its bipod, an ammo can.
             var fwd = Quaternion.Euler(0, p.Yaw, 0) * Vector3.forward;
             var right = Vector3.Cross(Vector3.up, fwd);
