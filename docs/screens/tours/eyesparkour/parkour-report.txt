@@ -2,20 +2,16 @@ PASS  the right view
 PASS  the height check works  (works)
 PASS  stops from a walk  (at 3.3 m/s, 0.38 m on)
 PASS  stops from a run  (at 6.2 m/s, 0.71 m on)
-      at 1021.1, 0.0, -345.7 didn't take hold (Jump), 8 m building
-      at -259.4, 0.0, -503.8 didn't take hold (Jump), 14 m building
-      at -313.3, 0.0, -678.2 didn't take hold (Jump), 9 m building
-      at 106.8, 0.0, -529.3 didn't take hold (Jump), 6 m building
-FAIL  bare walls climbed to the top  (22 of 26)
-      no place for a ladder at (1759.50, -632.75), 7.4 m
-      no place for a ladder at (1841.50, -637.50), 10.2 m
-      no place for a ladder at (-1346.40, 283.65), 7.3 m
-      no place for a ladder at (1838.50, -637.50), 10.2 m
-      no place for a ladder at (1546.50, -638.50), 5.9 m
-      no place for a ladder at (1859.50, -636.50), 7.8 m
-      no place for a ladder at (264.95, -626.80), 6.1 m
+      at -449.4, 0.0, -678.2 didn't take hold (Jump; stood at -449.4, 0.0, -676.9, wall 0.16 m off), 10 m building
+      at -1146.5, 0.0, 419.8 on a 4.2 m building: hung at -1146.2, 7.0, 414.8, highest 7.0
+      at -293.8, 0.0, -678.2 didn't take hold (Jump; stood at -293.8, 0.0, -676.9, wall 0.31 m off), 14 m building
+      at -313.3, 0.0, -678.2 didn't take hold (Jump; stood at -313.2, 0.0, -676.8, wall 0.06 m off), 9 m building
+      at -23.0, 0.0, -529.3 didn't take hold (Jump; stood at -23.0, 0.0, -528.7, wall 0.20 m off), 9 m building
+      at 123.0, 0.0, -529.3 didn't take hold (Jump; stood at 123.0, 0.0, -528.7, wall 2.42 m off), 5 m building
+      at -7.8, 0.0, -529.3 didn't take hold (Jump; stood at -7.8, 0.0, -528.7, wall 2.84 m off), 5 m building
+FAIL  bare walls climbed to the top  (19 of 26)
 PASS  ladders up and down  (16 of 16)
-      no ring from 1175.5, 12.3, -637.3 toward 1167.5, 10.4, -637.5, now at 1160.2, 12.9, -636.8 (Jump)
+      no ring from 953.7, 10.0, 249.0 toward 946.7, 4.0, 249.0, now at 953.5, 9.8, 249.1 (Jump)
 PASS  roof to roof, down in the ring  (23 of 24, worst 0.00 m off)
 PASS  no errors
 1 FAILED

@@ -1,476 +1,143 @@
 height check works
-1516 buildings, 0 already planned
-1516 looked at, 959 new ladders, 84 had one, 473 without:
--1460, 344  15 by 30, 7 m tall
--1404, 316  15 by 14, 7 m tall
--1385, 316  16 by 14, 7 m tall
--1423, 284  18 by 14, 7 m tall
--1404, 284  15 by 14, 7 m tall
--1329, 316  15 by 14, 7 m tall
--1288, 316  18 by 14, 7 m tall
--1346, 284  14 by 14, 7 m tall
--1307, 284  16 by 14, 7 m tall
--1172, 129  64 by 24, 10 m tall
--1232, 316  18 by 14, 7 m tall
--1213, 316  14 by 14, 7 m tall
--1233, 284  16 by 14, 7 m tall
--1124, 316  24 by 14, 10 m tall
--439, -490  17 by 26, 9 m tall
--319, -665  17 by 26, 9 m tall
--5, 1010  46 by 70, 22 m tall
--5, 881  46 by 70, 22 m tall
-2, -99  8 by 6, 63 m tall
-2, -99  12 by 10, 51 m tall
-20, -99  12 by 10, 48 m tall
-20, -99  16 by 14, 44 m tall
-76, -126  8 by 6, 63 m tall
-76, -126  12 by 10, 51 m tall
-43, 0  7 by 9, 6 m tall
-70, 0  7 by 9, 6 m tall
-93, -25  7 by 9, 6 m tall
-94, -126  12 by 10, 48 m tall
-255, -664  9 by 6, 3 m tall
-222, -627  10 by 11, 7 m tall
-233, -627  10 by 11, 7 m tall
-243, -627  10 by 11, 6 m tall
-254, -627  10 by 11, 7 m tall
-265, -627  10 by 11, 6 m tall
-260, -500  72 by 27, 9 m tall
-237, -498  3 by 7, 42 m tall
-246, -502  6 by 10, 49 m tall
-256, -504  8 by 12, 56 m tall
-264, -504  8 by 12, 63 m tall
-300, 1156  300 by 24, 15 m tall
-300, 1010  460 by 24, 15 m tall
-300, 864  380 by 24, 15 m tall
-327, 378  22 by 12, 106 m tall
-327, 378  26 by 16, 87 m tall
-327, 378  30 by 20, 55 m tall
-294, 446  26 by 6, 69 m tall
-327, 446  25 by 5, 51 m tall
-294, 269  25 by 21, 61 m tall
-327, 241  22 by 17, 84 m tall
-327, 241  26 by 21, 69 m tall
-294, 179  22 by 12, 106 m tall
-294, 179  26 by 16, 87 m tall
-274, -502  6 by 10, 59 m tall
-283, -498  3 by 7, 53 m tall
-276, -627  10 by 11, 7 m tall
-380, -483  34 by 11, 9 m tall
-428, -281  16 by 21, 38 m tall
-368, -222  12 by 10, 66 m tall
-368, -222  16 by 14, 51 m tall
-368, -222  20 by 18, 33 m tall
-392, -222  16 by 14, 38 m tall
-428, -243  12 by 10, 66 m tall
-428, -243  16 by 14, 51 m tall
-380, -96  40 by 18, 16 m tall
-392, -174  12 by 7, 59 m tall
-392, -174  16 by 11, 51 m tall
-368, -45  12 by 7, 59 m tall
-368, -45  16 by 11, 51 m tall
-392, -45  16 by 10, 57 m tall
-440, 247  30 by 22, 101 m tall
-440, 317  30 by 22, 101 m tall
-440, 387  28 by 22, 101 m tall
-428, 433  16 by 6, 69 m tall
-452, 433  16 by 5, 71 m tall
-512, 402  12 by 12, 84 m tall
-512, 402  16 by 16, 69 m tall
-488, 446  16 by 6, 77 m tall
-512, 446  16 by 5, 81 m tall
-500, 325  20 by 20, 68 m tall
-488, 202  16 by 15, 51 m tall
-512, 179  12 by 12, 95 m tall
-512, 179  16 by 16, 77 m tall
-512, -76  12 by 9, 66 m tall
-512, -76  16 by 13, 51 m tall
-488, -127  12 by 7, 74 m tall
-488, -127  16 by 11, 62 m tall
-512, -146  16 by 11, 57 m tall
-452, -243  16 by 14, 51 m tall
-526, -483  30 by 11, 12 m tall
-572, -309  12 by 18, 74 m tall
-572, -309  16 by 21, 62 m tall
-608, -309  16 by 21, 38 m tall
-548, -96  16 by 12, 44 m tall
-560, -124  28 by 9, 10 m tall
-608, -27  12 by 7, 59 m tall
-608, -27  16 by 11, 51 m tall
-620, 255  27 by 32, 12 m tall
-560, 316  26 by 20, 101 m tall
-560, 387  30 by 22, 101 m tall
-608, 378  12 by 12, 95 m tall
-608, 378  16 by 16, 77 m tall
-608, 446  16 by 5, 81 m tall
-606, 881  46 by 70, 22 m tall
-606, 1138  46 by 70, 22 m tall
-632, 378  16 by 16, 61 m tall
-632, -27  16 by 10, 51 m tall
-668, -45  12 by 7, 59 m tall
-668, -45  16 by 11, 51 m tall
-692, -45  16 by 10, 38 m tall
-668, -76  16 by 12, 51 m tall
-692, -96  12 by 9, 66 m tall
-692, -96  16 by 13, 51 m tall
-692, -174  12 by 7, 59 m tall
-692, -174  16 by 11, 51 m tall
-668, -222  12 by 10, 66 m tall
-668, -222  16 by 14, 51 m tall
-668, -222  20 by 18, 33 m tall
-692, -222  16 by 14, 44 m tall
-634, -483  30 by 11, 12 m tall
-666, -483  30 by 11, 9 m tall
-639, -591  7 by 12, 3 m tall
-740, -656  24 by 12, 5 m tall
-895, -637  3 by 6, 4 m tall
-898, -636  3 by 6, 6 m tall
-901, -636  3 by 6, 7 m tall
-904, -635  3 by 6, 8 m tall
-907, -635  3 by 6, 8 m tall
-910, -635  3 by 6, 8 m tall
-913, -635  3 by 6, 9 m tall
-916, -636  3 by 6, 9 m tall
-919, -636  3 by 6, 8 m tall
-922, -636  3 by 6, 9 m tall
-925, -636  3 by 6, 9 m tall
-928, -636  3 by 6, 9 m tall
-931, -636  3 by 6, 9 m tall
-934, -636  3 by 6, 9 m tall
-937, -637  3 by 6, 8 m tall
-940, -638  3 by 6, 9 m tall
-943, -637  3 by 6, 10 m tall
-946, -636  3 by 6, 11 m tall
-949, -636  3 by 6, 11 m tall
-952, -636  3 by 6, 11 m tall
-955, -636  3 by 6, 11 m tall
-958, -636  3 by 6, 11 m tall
-961, -635  3 by 6, 11 m tall
-964, -635  3 by 6, 10 m tall
-967, -636  3 by 6, 10 m tall
-971, -636  3 by 6, 10 m tall
-974, -636  3 by 6, 10 m tall
-977, -636  3 by 6, 10 m tall
-980, -636  3 by 6, 11 m tall
-983, -637  3 by 6, 11 m tall
-986, -637  3 by 6, 11 m tall
-989, -637  3 by 6, 11 m tall
-980, -573  18 by 11, 7 m tall
-980, -547  18 by 11, 7 m tall
-922, -279  14 by 9, 6 m tall
-939, 0  38 by 60, 9 m tall
-939, 90  38 by 80, 9 m tall
-992, -637  3 by 6, 10 m tall
-995, -637  3 by 6, 10 m tall
-998, -637  3 by 6, 10 m tall
-1001, -637  3 by 6, 9 m tall
-1004, -637  3 by 6, 9 m tall
-1007, -636  3 by 6, 9 m tall
-1010, -635  3 by 6, 9 m tall
-1013, -635  3 by 6, 9 m tall
-1016, -634  3 by 6, 8 m tall
-1019, -633  3 by 6, 8 m tall
-1022, -633  3 by 6, 8 m tall
-1025, -633  3 by 6, 8 m tall
-1028, -632  3 by 6, 8 m tall
-1031, -632  3 by 6, 7 m tall
-1034, -633  3 by 6, 6 m tall
-1037, -634  3 by 6, 4 m tall
-1083, -634  3 by 6, 3 m tall
-1086, -633  3 by 6, 4 m tall
-1089, -633  3 by 6, 5 m tall
-1092, -633  3 by 6, 5 m tall
-1095, -634  3 by 6, 5 m tall
-1098, -635  3 by 6, 5 m tall
-1101, -636  3 by 6, 5 m tall
-1104, -636  3 by 6, 6 m tall
-1107, -636  3 by 6, 5 m tall
-1110, -636  3 by 6, 6 m tall
-1113, -637  3 by 6, 6 m tall
-1116, -638  3 by 6, 6 m tall
-1119, -638  3 by 6, 5 m tall
-1122, -637  3 by 6, 6 m tall
-1125, -638  3 by 6, 6 m tall
-1128, -638  3 by 6, 6 m tall
-1131, -638  3 by 6, 6 m tall
-1134, -638  3 by 6, 7 m tall
-1137, -638  3 by 6, 7 m tall
-1141, -638  3 by 6, 6 m tall
-1144, -638  3 by 6, 7 m tall
-1147, -638  3 by 6, 7 m tall
-1150, -638  3 by 6, 8 m tall
-1153, -639  3 by 6, 8 m tall
-1156, -638  3 by 6, 8 m tall
-1159, -637  3 by 6, 9 m tall
-1162, -637  3 by 6, 9 m tall
-1165, -637  3 by 6, 10 m tall
-1168, -638  3 by 6, 10 m tall
-1150, -573  18 by 11, 7 m tall
-1150, -547  18 by 11, 7 m tall
-1170, -320  28 by 26, 54 m tall
-1170, -76  25 by 28, 81 m tall
-1170, -76  29 by 32, 66 m tall
-1170, 71  25 by 38, 135 m tall
-1170, 71  29 by 41, 113 m tall
-1085, 173  32 by 30, 119 m tall
-1120, 173  32 by 30, 114 m tall
-1120, 207  25 by 23, 178 m tall
-1120, 207  29 by 27, 145 m tall
-1120, 207  32 by 30, 91 m tall
-1120, 250  32 by 24, 100 m tall
-1170, 207  28 by 26, 100 m tall
-1170, 207  32 by 30, 97 m tall
-1170, 250  32 by 24, 98 m tall
-1085, 277  25 by 16, 117 m tall
-1085, 277  29 by 20, 98 m tall
-1120, 277  28 by 19, 114 m tall
-1120, 277  32 by 24, 110 m tall
-1170, 277  32 by 24, 100 m tall
-1255, 250  25 by 16, 149 m tall
-1255, 250  29 by 20, 123 m tall
-1205, 119  32 by 45, 118 m tall
-1180, 175  18 by 19, 109 m tall
-1197, 176  14 by 17, 74 m tall
-1205, 71  28 by 41, 100 m tall
-1205, 71  32 by 45, 97 m tall
-1255, 71  32 by 45, 114 m tall
-1205, -76  28 by 31, 48 m tall
-1180, -203  26 by 13, 6 m tall
-1171, -638  3 by 6, 11 m tall
-1174, -637  3 by 6, 11 m tall
-1177, -637  3 by 6, 10 m tall
-1180, -637  3 by 6, 10 m tall
-1183, -637  3 by 6, 9 m tall
-1186, -637  3 by 6, 6 m tall
-1189, -637  3 by 6, 4 m tall
-1232, -634  3 by 6, 4 m tall
-1235, -633  3 by 6, 5 m tall
-1238, -633  3 by 6, 7 m tall
-1241, -633  3 by 6, 8 m tall
-1244, -634  3 by 6, 8 m tall
-1247, -635  3 by 6, 9 m tall
-1250, -635  3 by 6, 9 m tall
-1253, -635  3 by 6, 9 m tall
-1256, -636  3 by 6, 9 m tall
-1259, -637  3 by 6, 10 m tall
-1262, -638  3 by 6, 10 m tall
-1265, -638  3 by 6, 10 m tall
-1268, -637  3 by 6, 10 m tall
-1271, -637  3 by 6, 10 m tall
-1274, -636  3 by 6, 10 m tall
-1277, -635  3 by 6, 9 m tall
-1280, -635  3 by 6, 9 m tall
-1283, -634  3 by 6, 9 m tall
-1286, -634  3 by 6, 8 m tall
-1289, -634  3 by 6, 8 m tall
-1292, -634  3 by 6, 8 m tall
-1295, -634  3 by 6, 8 m tall
-1298, -634  3 by 6, 7 m tall
-1301, -634  3 by 6, 6 m tall
-1304, -635  3 by 6, 6 m tall
-1307, -635  3 by 6, 6 m tall
-1311, -636  3 by 6, 6 m tall
-1314, -636  3 by 6, 6 m tall
-1317, -636  3 by 6, 6 m tall
-1320, -635  3 by 6, 6 m tall
-1323, -635  3 by 6, 5 m tall
-1326, -635  3 by 6, 5 m tall
-1329, -635  3 by 6, 5 m tall
-1332, -635  3 by 6, 6 m tall
-1335, -635  3 by 6, 6 m tall
-1338, -636  3 by 6, 6 m tall
-1341, -636  3 by 6, 6 m tall
-1344, -635  3 by 6, 6 m tall
-1347, -635  3 by 6, 7 m tall
-1350, -635  3 by 6, 7 m tall
-1290, 14  25 by 28, 81 m tall
-1290, 14  29 by 31, 66 m tall
-1290, 119  32 by 45, 119 m tall
-1273, 177  27 by 18, 67 m tall
-1290, 250  32 by 24, 118 m tall
-1375, 277  32 by 24, 119 m tall
-1356, 177  22 by 13, 53 m tall
-1358, 174  40 by 21, 11 m tall
-1358, -119  44 by 22, 11 m tall
-1358, -330  44 by 22, 14 m tall
-1358, -332  26 by 14, 52 m tall
-1353, -635  3 by 6, 6 m tall
-1356, -635  3 by 6, 7 m tall
-1359, -634  3 by 6, 7 m tall
-1362, -634  3 by 6, 7 m tall
-1365, -634  3 by 6, 7 m tall
-1368, -634  3 by 6, 7 m tall
-1371, -634  3 by 6, 7 m tall
-1374, -634  3 by 6, 7 m tall
-1377, -633  3 by 6, 7 m tall
-1380, -633  3 by 6, 7 m tall
-1383, -633  3 by 6, 6 m tall
-1386, -633  3 by 6, 7 m tall
-1389, -634  3 by 6, 7 m tall
-1392, -634  3 by 6, 7 m tall
-1396, -634  3 by 6, 7 m tall
-1399, -634  3 by 6, 7 m tall
-1402, -634  3 by 6, 6 m tall
-1405, -634  3 by 6, 6 m tall
-1408, -634  3 by 6, 7 m tall
-1411, -634  3 by 6, 7 m tall
-1414, -633  3 by 6, 7 m tall
-1417, -634  3 by 6, 7 m tall
-1420, -634  3 by 6, 8 m tall
-1423, -634  3 by 6, 8 m tall
-1426, -635  3 by 6, 8 m tall
-1429, -636  3 by 6, 8 m tall
-1432, -637  3 by 6, 7 m tall
-1435, -637  3 by 6, 8 m tall
-1438, -637  3 by 6, 8 m tall
-1441, -637  3 by 6, 8 m tall
-1444, -638  3 by 6, 8 m tall
-1447, -638  3 by 6, 8 m tall
-1450, -638  3 by 6, 7 m tall
-1453, -638  3 by 6, 7 m tall
-1456, -638  3 by 6, 7 m tall
-1459, -638  3 by 6, 7 m tall
-1462, -638  3 by 6, 7 m tall
-1465, -639  3 by 6, 6 m tall
-1468, -639  3 by 6, 7 m tall
-1471, -639  3 by 6, 7 m tall
-1474, -639  3 by 6, 7 m tall
-1477, -638  3 by 6, 7 m tall
-1481, -638  3 by 6, 6 m tall
-1484, -638  3 by 6, 6 m tall
-1487, -638  3 by 6, 6 m tall
-1490, -637  3 by 6, 6 m tall
-1493, -637  3 by 6, 6 m tall
-1496, -637  3 by 6, 6 m tall
-1499, -638  3 by 6, 6 m tall
-1502, -638  3 by 6, 5 m tall
-1505, -637  3 by 6, 5 m tall
-1508, -636  3 by 6, 5 m tall
-1511, -637  3 by 6, 6 m tall
-1514, -637  3 by 6, 6 m tall
-1517, -637  3 by 6, 6 m tall
-1520, -637  3 by 6, 5 m tall
-1523, -636  3 by 6, 5 m tall
-1526, -637  3 by 6, 5 m tall
-1529, -637  3 by 6, 5 m tall
-1440, -256  54 by 33, 20 m tall
-1532, -637  3 by 6, 5 m tall
-1535, -637  3 by 6, 5 m tall
-1538, -638  3 by 6, 5 m tall
-1541, -638  3 by 6, 6 m tall
-1544, -638  3 by 6, 6 m tall
-1547, -639  3 by 6, 6 m tall
-1550, -639  3 by 6, 6 m tall
-1553, -639  3 by 6, 6 m tall
-1556, -639  3 by 6, 6 m tall
-1559, -639  3 by 6, 7 m tall
-1562, -639  3 by 6, 7 m tall
-1566, -638  3 by 6, 8 m tall
-1569, -637  3 by 6, 8 m tall
-1572, -636  3 by 6, 8 m tall
-1575, -635  3 by 6, 8 m tall
-1578, -634  3 by 6, 9 m tall
-1581, -633  3 by 6, 9 m tall
-1584, -632  3 by 6, 9 m tall
-1587, -631  3 by 6, 10 m tall
-1590, -632  3 by 6, 10 m tall
-1593, -633  3 by 6, 10 m tall
-1596, -633  3 by 6, 11 m tall
-1599, -633  3 by 6, 11 m tall
-1602, -634  3 by 6, 11 m tall
-1605, -635  3 by 6, 12 m tall
-1608, -635  3 by 6, 12 m tall
-1611, -636  3 by 6, 12 m tall
-1614, -637  3 by 6, 11 m tall
-1617, -637  3 by 6, 11 m tall
-1620, -637  3 by 6, 11 m tall
-1623, -636  3 by 6, 10 m tall
-1626, -637  3 by 6, 11 m tall
-1629, -638  3 by 6, 11 m tall
-1632, -638  3 by 6, 11 m tall
-1635, -638  3 by 6, 10 m tall
-1638, -638  3 by 6, 10 m tall
-1641, -638  3 by 6, 10 m tall
-1644, -638  3 by 6, 10 m tall
-1647, -638  3 by 6, 10 m tall
-1651, -638  3 by 6, 9 m tall
-1654, -638  3 by 6, 9 m tall
-1657, -637  3 by 6, 8 m tall
-1660, -637  3 by 6, 8 m tall
-1663, -636  3 by 6, 8 m tall
-1666, -636  3 by 6, 8 m tall
-1669, -636  3 by 6, 9 m tall
-1672, -635  3 by 6, 10 m tall
-1675, -635  3 by 6, 11 m tall
-1678, -635  3 by 6, 11 m tall
-1681, -635  3 by 6, 11 m tall
-1684, -634  3 by 6, 10 m tall
-1687, -634  3 by 6, 9 m tall
-1690, -635  3 by 6, 9 m tall
-1693, -635  3 by 6, 10 m tall
-1696, -635  3 by 6, 10 m tall
-1699, -635  3 by 6, 9 m tall
-1702, -635  3 by 6, 9 m tall
-1705, -635  3 by 6, 9 m tall
-1708, -634  3 by 6, 9 m tall
-1711, -635  3 by 6, 9 m tall
-1714, -635  3 by 6, 9 m tall
-1717, -635  3 by 6, 9 m tall
-1720, -635  3 by 6, 9 m tall
-1723, -635  3 by 6, 8 m tall
-1726, -635  3 by 6, 8 m tall
-1729, -635  3 by 6, 7 m tall
-1732, -635  3 by 6, 7 m tall
-1736, -636  3 by 6, 7 m tall
-1739, -636  3 by 6, 7 m tall
-1742, -635  3 by 6, 7 m tall
-1745, -634  3 by 6, 7 m tall
-1748, -634  3 by 6, 7 m tall
-1751, -634  3 by 6, 7 m tall
-1754, -633  3 by 6, 7 m tall
-1757, -633  3 by 6, 7 m tall
-1760, -633  3 by 6, 7 m tall
-1763, -633  3 by 6, 8 m tall
-1766, -633  3 by 6, 8 m tall
-1769, -633  3 by 6, 8 m tall
-1772, -633  3 by 6, 9 m tall
-1775, -634  3 by 6, 9 m tall
-1778, -634  3 by 6, 9 m tall
-1781, -633  3 by 6, 9 m tall
-1784, -633  3 by 6, 8 m tall
-1787, -633  3 by 6, 9 m tall
-1790, -634  3 by 6, 9 m tall
-1793, -634  3 by 6, 8 m tall
-1796, -633  3 by 6, 8 m tall
-1799, -633  3 by 6, 8 m tall
-1802, -633  3 by 6, 8 m tall
-1805, -634  3 by 6, 8 m tall
-1808, -634  3 by 6, 8 m tall
-1811, -635  3 by 6, 9 m tall
-1814, -636  3 by 6, 9 m tall
-1817, -636  3 by 6, 10 m tall
-1821, -637  3 by 6, 10 m tall
-1824, -637  3 by 6, 10 m tall
-1827, -637  3 by 6, 10 m tall
-1830, -637  3 by 6, 10 m tall
-1833, -637  3 by 6, 10 m tall
-1836, -637  3 by 6, 10 m tall
-1839, -638  3 by 6, 10 m tall
-1842, -638  3 by 6, 10 m tall
-1845, -637  3 by 6, 10 m tall
-1848, -637  3 by 6, 10 m tall
-1851, -637  3 by 6, 9 m tall
-1854, -637  3 by 6, 8 m tall
-1857, -637  3 by 6, 8 m tall
-1860, -637  3 by 6, 8 m tall
-1863, -636  3 by 6, 7 m tall
-1866, -636  3 by 6, 8 m tall
-1869, -636  3 by 6, 7 m tall
-1872, -635  3 by 6, 7 m tall
-1875, -636  3 by 6, 6 m tall
-1878, -635  3 by 6, 6 m tall
-1881, -635  3 by 6, 6 m tall
-1884, -635  3 by 6, 6 m tall
-1887, -634  3 by 6, 6 m tall
-1890, -634  3 by 6, 6 m tall
-1893, -634  3 by 6, 5 m tall
+1090 buildings, 0 already planned
+1090 looked at, 866 new ladders, 84 had one, 140 without:
+-5, 1010  46 by 70, 22 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+-5, 881  46 by 70, 22 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+2, -99  8 by 6, 63 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+2, -99  12 by 10, 51 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+20, -99  12 by 10, 48 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+20, -99  16 by 14, 44 m tall: 219 spots, 201 walls, 94 near, 4 led nowhere, then 219 spots, 44 walls, 32 near, 4 led nowhere
+76, -126  8 by 6, 63 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+76, -126  12 by 10, 51 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+43, 0  7 by 9, 6 m tall: 87 spots, 69 walls, 6 near, 2 led nowhere, then 87 spots, 69 walls, 12 near, 2 led nowhere
+70, 0  7 by 9, 6 m tall: 87 spots, 69 walls, 7 near, 2 led nowhere, then 87 spots, 6 walls, 5 near, 2 led nowhere
+93, -25  7 by 9, 6 m tall: 77 spots, 62 walls, 6 near, 2 led nowhere, then 77 spots, 6 walls, 4 near, 2 led nowhere
+94, -126  12 by 10, 48 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+260, -500  72 by 27, 9 m tall: 730 spots, 317 walls, 205 near, 4 led nowhere, then 730 spots, 312 walls, 312 near, 4 led nowhere
+246, -502  6 by 10, 49 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+256, -504  8 by 12, 56 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+264, -504  8 by 12, 63 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+300, 1156  300 by 24, 15 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+300, 1010  460 by 24, 15 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+300, 864  380 by 24, 15 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+327, 378  22 by 12, 106 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+327, 378  26 by 16, 87 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+327, 378  30 by 20, 55 m tall: 378 spots, 296 walls, 221 near, 4 led nowhere, then 378 spots, 29 walls, 27 near, 4 led nowhere
+294, 446  26 by 6, 69 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+327, 446  25 by 5, 51 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+294, 269  25 by 21, 61 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+327, 241  22 by 17, 84 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+327, 241  26 by 21, 69 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+294, 179  22 by 12, 106 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+294, 179  26 by 16, 87 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+274, -502  6 by 10, 59 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+380, -483  34 by 11, 9 m tall: 344 spots, 273 walls, 174 near, 4 led nowhere, then 344 spots, 273 walls, 223 near, 4 led nowhere
+428, -281  16 by 21, 38 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+368, -222  12 by 10, 66 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+368, -222  16 by 14, 51 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+368, -222  20 by 18, 33 m tall: 284 spots, 228 walls, 143 near, 4 led nowhere, then 284 spots, 25 walls, 22 near, 4 led nowhere
+392, -222  16 by 14, 38 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+428, -243  12 by 10, 66 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+428, -243  16 by 14, 51 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+380, -96  40 by 18, 16 m tall: 443 spots, 335 walls, 185 near, 4 led nowhere, then 443 spots, 335 walls, 228 near, 4 led nowhere
+392, -174  12 by 7, 59 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+392, -174  16 by 11, 51 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+368, -45  12 by 7, 59 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+368, -45  16 by 11, 51 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+392, -45  16 by 10, 57 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+440, 247  30 by 22, 101 m tall: 383 spots, 0 walls, 0 near, 0 led nowhere, then 383 spots, 0 walls, 0 near, 0 led nowhere
+440, 317  30 by 22, 101 m tall: 365 spots, 0 walls, 0 near, 0 led nowhere, then 365 spots, 0 walls, 0 near, 0 led nowhere
+440, 387  28 by 22, 101 m tall: 367 spots, 0 walls, 0 near, 0 led nowhere, then 367 spots, 0 walls, 0 near, 0 led nowhere
+428, 433  16 by 6, 69 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+452, 433  16 by 5, 71 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+512, 402  12 by 12, 84 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+512, 402  16 by 16, 69 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+488, 446  16 by 6, 77 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+512, 446  16 by 5, 81 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+500, 325  20 by 20, 68 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+488, 202  16 by 15, 51 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+512, 179  12 by 12, 95 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+512, 179  16 by 16, 77 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+512, -76  12 by 9, 66 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+512, -76  16 by 13, 51 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+488, -127  12 by 7, 74 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+488, -127  16 by 11, 62 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+512, -146  16 by 11, 57 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+452, -243  16 by 14, 51 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+526, -483  30 by 11, 12 m tall: 310 spots, 263 walls, 175 near, 4 led nowhere, then 310 spots, 266 walls, 216 near, 4 led nowhere
+572, -309  12 by 18, 74 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+572, -309  16 by 21, 62 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+608, -309  16 by 21, 38 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+548, -96  16 by 12, 44 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+560, -124  28 by 9, 10 m tall: 194 spots, 194 walls, 59 near, 4 led nowhere, then 194 spots, 194 walls, 58 near, 4 led nowhere
+608, -27  12 by 7, 59 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+608, -27  16 by 11, 51 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+620, 255  27 by 32, 12 m tall: 62 spots, 46 walls, 0 near, 0 led nowhere, then 62 spots, 46 walls, 0 near, 0 led nowhere
+560, 316  26 by 20, 101 m tall: 259 spots, 0 walls, 0 near, 0 led nowhere, then 259 spots, 0 walls, 0 near, 0 led nowhere
+560, 387  30 by 22, 101 m tall: 383 spots, 0 walls, 0 near, 0 led nowhere, then 383 spots, 0 walls, 0 near, 0 led nowhere
+608, 378  12 by 12, 95 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+608, 378  16 by 16, 77 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+608, 446  16 by 5, 81 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+606, 881  46 by 70, 22 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+606, 1138  46 by 70, 22 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+632, 378  16 by 16, 61 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+632, -27  16 by 10, 51 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+668, -45  12 by 7, 59 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+668, -45  16 by 11, 51 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+692, -45  16 by 10, 38 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+668, -76  16 by 12, 51 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+692, -96  12 by 9, 66 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+692, -96  16 by 13, 51 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+692, -174  12 by 7, 59 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+692, -174  16 by 11, 51 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+668, -222  12 by 10, 66 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+668, -222  16 by 14, 51 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+668, -222  20 by 18, 33 m tall: 284 spots, 224 walls, 181 near, 4 led nowhere, then 284 spots, 23 walls, 21 near, 4 led nowhere
+692, -222  16 by 14, 44 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+634, -483  30 by 11, 12 m tall: 310 spots, 269 walls, 179 near, 4 led nowhere, then 310 spots, 269 walls, 214 near, 4 led nowhere
+666, -483  30 by 11, 9 m tall: 310 spots, 263 walls, 162 near, 4 led nowhere, then 310 spots, 271 walls, 222 near, 4 led nowhere
+639, -591  7 by 12, 3 m tall: 130 spots, 16 walls, 16 near, 4 led nowhere, then 130 spots, 82 walls, 82 near, 4 led nowhere
+980, -573  18 by 11, 7 m tall: 68 spots, 68 walls, 0 near, 0 led nowhere, then 68 spots, 68 walls, 0 near, 0 led nowhere
+980, -547  18 by 11, 7 m tall: 68 spots, 68 walls, 0 near, 0 led nowhere, then 68 spots, 68 walls, 0 near, 0 led nowhere
+939, 0  38 by 60, 9 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+939, 90  38 by 80, 9 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+1150, -573  18 by 11, 7 m tall: 68 spots, 68 walls, 0 near, 0 led nowhere, then 68 spots, 68 walls, 0 near, 0 led nowhere
+1150, -547  18 by 11, 7 m tall: 68 spots, 68 walls, 0 near, 0 led nowhere, then 68 spots, 68 walls, 0 near, 0 led nowhere
+1170, -320  28 by 26, 54 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+1170, -76  25 by 28, 81 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+1170, -76  29 by 32, 66 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+1170, 71  25 by 38, 135 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+1170, 71  29 by 41, 113 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+1085, 173  32 by 30, 119 m tall: 484 spots, 0 walls, 0 near, 0 led nowhere, then 484 spots, 0 walls, 0 near, 0 led nowhere
+1120, 173  32 by 30, 114 m tall: 484 spots, 0 walls, 0 near, 0 led nowhere, then 484 spots, 0 walls, 0 near, 0 led nowhere
+1120, 207  25 by 23, 178 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+1120, 207  29 by 27, 145 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+1120, 207  32 by 30, 91 m tall: 484 spots, 0 walls, 0 near, 0 led nowhere, then 484 spots, 0 walls, 0 near, 0 led nowhere
+1120, 250  32 by 24, 100 m tall: 430 spots, 0 walls, 0 near, 0 led nowhere, then 430 spots, 0 walls, 0 near, 0 led nowhere
+1170, 207  28 by 26, 100 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+1170, 207  32 by 30, 97 m tall: 484 spots, 0 walls, 0 near, 0 led nowhere, then 484 spots, 0 walls, 0 near, 0 led nowhere
+1170, 250  32 by 24, 98 m tall: 430 spots, 0 walls, 0 near, 0 led nowhere, then 430 spots, 0 walls, 0 near, 0 led nowhere
+1085, 277  25 by 16, 117 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+1085, 277  29 by 20, 98 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+1120, 277  28 by 19, 114 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+1120, 277  32 by 24, 110 m tall: 430 spots, 0 walls, 0 near, 0 led nowhere, then 430 spots, 0 walls, 0 near, 0 led nowhere
+1170, 277  32 by 24, 100 m tall: 430 spots, 0 walls, 0 near, 0 led nowhere, then 430 spots, 0 walls, 0 near, 0 led nowhere
+1255, 250  25 by 16, 149 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+1255, 250  29 by 20, 123 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+1205, 119  32 by 45, 118 m tall: 602 spots, 0 walls, 0 near, 0 led nowhere, then 602 spots, 0 walls, 0 near, 0 led nowhere
+1180, 175  18 by 19, 109 m tall: 197 spots, 182 walls, 0 near, 0 led nowhere, then 197 spots, 15 walls, 15 near, 4 led nowhere
+1205, 71  28 by 41, 100 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+1205, 71  32 by 45, 97 m tall: 602 spots, 0 walls, 0 near, 0 led nowhere, then 602 spots, 0 walls, 0 near, 0 led nowhere
+1255, 71  32 by 45, 114 m tall: 602 spots, 0 walls, 0 near, 0 led nowhere, then 602 spots, 0 walls, 0 near, 0 led nowhere
+1205, -76  28 by 31, 48 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+1180, -203  26 by 13, 6 m tall: 279 spots, 236 walls, 154 near, 4 led nowhere, then 279 spots, 236 walls, 214 near, 4 led nowhere
+1290, 14  25 by 28, 81 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+1290, 14  29 by 31, 66 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+1290, 119  32 by 45, 119 m tall: 602 spots, 0 walls, 0 near, 0 led nowhere, then 602 spots, 0 walls, 0 near, 0 led nowhere
+1273, 177  27 by 18, 67 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
+1290, 250  32 by 24, 118 m tall: 430 spots, 0 walls, 0 near, 0 led nowhere, then 430 spots, 0 walls, 0 near, 0 led nowhere
+1375, 277  32 by 24, 119 m tall: 430 spots, 0 walls, 0 near, 0 led nowhere, then 430 spots, 0 walls, 0 near, 0 led nowhere
+1358, 174  40 by 21, 11 m tall: 454 spots, 270 walls, 270 near, 4 led nowhere, then 454 spots, 270 walls, 270 near, 4 led nowhere
+1358, -119  44 by 22, 11 m tall: 494 spots, 336 walls, 326 near, 4 led nowhere, then 494 spots, 336 walls, 336 near, 4 led nowhere
+1358, -330  44 by 22, 14 m tall: 486 spots, 340 walls, 327 near, 4 led nowhere, then 494 spots, 242 walls, 231 near, 4 led nowhere
+1358, -332  26 by 14, 52 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
