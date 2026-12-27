@@ -143,8 +143,8 @@ namespace PocketPet
             // The sight: a slanted pane in a thin frame.
             foreach (int s in new[] { -1, 1 }) k.Tube(rim, V(s * 0.17f, 2.53f, 4.1f), V(s * 0.15f, 2.86f, 4.02f), 0.008f, 6); k.Tube(rim, V(-0.15f, 2.86f, 4.02f), V(0.15f, 2.86f, 4.02f), 0.006f, 6); k.Build(cab, "Seat", false);
             var sight = new GameObject("Sight").transform; sight.SetParent(cab, false); sight.localPosition = V(0, 2.71f, 4.05f); k = new Kit(); foreach (int s in new[] { -1, 1 }) { k.Box(green, V(s * 0.06f, 0, 0), V(0.05f, 0.0035f, 0.001f), 0, 0.5f, true, true); foreach (int j in new[] { -2, -1, 1, 2 }) k.Box(green, V(s * 0.045f, j * 0.045f, 0), V(0.03f, 0.0025f, 0.001f), 0, 0.5f, true, true); } k.Box(green, V(0, 0, 0), V(0.008f, 0.008f, 0.001f), 0, 0.5f, true, true); k.Build(sight, "Lines", false);
-            // Left screen: the county from above.
-            k = new Kit(); var q = Quaternion.Euler(-14, 0, 0); Vector3 c = V(-0.3f, 2.27f, 4.022f), x = V(0.2f, 0, 0), y = q * V(0, 0.16f, 0); k.Quad(Shapes.Glow(new Color(0.26f, 0.3f, 0.27f)), c - x - y, c - x + y, c + x + y, c + x - y, new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0));
+            // Left screen: the county from above. A look of its own: Kit paints shared glows from one chart, without their pictures.
+            k = new Kit(); var q = Quaternion.Euler(-14, 0, 0); Vector3 c = V(-0.3f, 2.27f, 4.022f), x = V(0.2f, 0, 0), y = q * V(0, 0.16f, 0); k.Quad(new Material(Shapes.Glow(Color.white)) { name = "Jet screen" }, c - x - y, c - x + y, c + x + y, c + x - y, new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0));
             var map = k.Build(cab, "Map", false).GetComponentInChildren<Renderer>(); return (cab, map, sight);
         }
     }
