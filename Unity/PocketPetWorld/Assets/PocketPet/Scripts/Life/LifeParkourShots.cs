@@ -11,7 +11,7 @@ namespace PocketPet
     /// Test tours of climbing: "parkour" in third person, "eyesparkour" in first (pictures 1200-1239): bare walls by hand,
     /// the ladder on the side of buildings all over the map, jumps from roof to roof that have to come down in the ring, and
     /// how far you slide when you let go of the stick. Writes parkour-report.txt. "ladderplan" works out the ladder of
-    /// every building at home, "ladderplanitaly" (or sweden, norrland, west) of a country: ladders.txt goes into Resources/PocketPet.
+    /// every building at home, "ladderplanitaly" (or sweden, norrland, west) of a country: all the ladders-report.txt together are ladders.txt in Resources/PocketPet.
     public partial class Life
     {
         /// A building's ladder, looked for with its street really there: you're put next to it first.
@@ -66,7 +66,7 @@ namespace PocketPet
                     if (sideLadders.TryGetValue(foot, out var l)) { made++; lines.Add(LadderLine(l)); if (made % 12 == 1 || l.Lean && made % 5 == 0) show = l; }
                     else none.Add(foot.center.x.ToString("0") + ", " + foot.center.y.ToString("0") + "  " + foot.width.ToString("0") + " by " + foot.height.ToString("0") + ", " + top.ToString("0") + " m tall: " + ladderWhy);
                 }
-                File.WriteAllText(Path.Combine(folder, "ladders.txt"), string.Join("\n", lines));
+                File.WriteAllText(Path.Combine(folder, "ladders-report.txt"), string.Join("\n", lines));
                 if (show != null && (pic < 1246 || Time.realtimeSinceStartup - seen > 150) && pic < 1275)
                 {
                     seen = Time.realtimeSinceStartup; var l = show; show = null; if (l.Shape == null) l.Shape = LadderShape(l);

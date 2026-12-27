@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 namespace PocketPet
 {
     /// A ladder on every building. Where each one goes was worked out from pictures of the building's sides: the tour
-    /// "ladderplan" writes Resources/PocketPet/ladders.txt. A building that isn't in there (new, or moved since) gets
+    /// "ladderplan" writes what goes into Resources/PocketPet/ladders.txt. A building that isn't in there (new, or moved since) gets
     /// its ladder worked out the same way the first time you come near it. Tall ones are bolted to the wall, a house
     /// has one leaning on its eaves. Only the ones near you exist as shapes.
     public partial class Life

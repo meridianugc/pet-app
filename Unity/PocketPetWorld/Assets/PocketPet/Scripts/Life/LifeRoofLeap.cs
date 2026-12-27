@@ -113,7 +113,7 @@ namespace PocketPet
                 var side = Vector3.Cross(Vector3.up, over.Dir) * 0.25f; ClimbPose.On(You.Look).Hang(over.Edge - side, over.Edge + side, over.Dir, true);
             }
             // You land in control: slower than you came, so you don't run off the far side.
-            You.Carry = over.Grab ? Vector3.zero : over.Dir * Mathf.Min(You.Pace, 5.4f) * 0.5f;
+            You.Carry = over.Grab ? Vector3.zero : over.Dir * Mathf.Min(You.Pace, 7) * (over.Deck == null ? 1 : 0.5f);
         }
 
         /// The ring on the spot you'd land on.
