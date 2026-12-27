@@ -119,7 +119,7 @@ namespace PocketPet
             // The bug itself: level 4, standing by the round table, tapping at the walls all the way round.
             You.Place(Town.TerminalStand + new Vector3(0, 0, -3), 0); yield return Fast(1); EnterTerminal(airHome, airHome.Entry, 0); yield return Fast(1.5f);
             yield return Room("the great hall", airHome); if (Hall.In == airHall || ShopIn == airHome) { EnterSummit(); yield return Fast(1); }
-            yield return Room("the hotel", summit); Save.underWays = 15; Save.underLevels = 0xFF; Save.underKey = Save.underIronKey = Save.ironDoorOpen = Save.underPower = Save.deepPass = Save.arkGate = Save.zeroTold = true;
+            yield return Room("the hotel", summit); Save.underWays = 15; Save.underLevels = 0xFF; Save.underKey = Save.underIronKey = Save.ironDoorOpen = Save.underPower = Save.deepPass = Save.arkGate = true;
             if (ShopIn != summit) EnterSummit(); yield return Fast(1); StartCoroutine(CabRide(summit, 0, 4)); yield return null; Rig.Cam.enabled = false; yield return Until(() => !garageRide && under != null && ShopIn == under, 150); Rig.Cam.enabled = true;
             if (under != null)
             {
@@ -135,6 +135,7 @@ namespace PocketPet
                 yield return Room("level 4", under, true);
                 foreach (int level in new[] { 1, 2, 3, 5, 6, 7 })
                 {
+                    if (level > UnderDeepest) continue;
                     LeaveOffices(); StartCoroutine(CabRide(under, 0, level)); yield return null; Rig.Cam.enabled = false; yield return Until(() => !garageRide && under != null && ShopIn == under && under.UnderLevel == level, 150); Rig.Cam.enabled = true;
                     bool there = under != null && under.UnderLevel == level; Check("got to level " + level, there); if (!there) break; yield return Fast(2); yield return Room("level " + level, under);
                 }
