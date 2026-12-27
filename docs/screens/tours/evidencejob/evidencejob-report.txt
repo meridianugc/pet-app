@@ -1,7 +1,7 @@
 ok    what they took is in the box: 10 bags and $3,000
 ok    in the police station
 ok    the card door keeps you out
-WRONG you notice it yourself
+ok    you notice it yourself
 ok    can photograph The case board: sees 1
 ok    can photograph The card door: sees 2
 ok    can photograph Sergeant Diaz: sees 3
@@ -22,10 +22,29 @@ ok    drill: in their car: 1230 m
 ok    drill: got away: bag $117,000, wanted 0
 ok    drill: your things are yours again: bags 4 to 14, dirty 6000 to 9000, heat 0
 ok    night: they're at the curb: 1 m from the door
-WRONG night: the card door's open: caught
-WRONG night: the door swings open
-WRONG night: in the evidence room
+ok    night: the card door's open: nobody saw
+ok    night: the door swings open
+ok    night: in the evidence room
+ok    night: the gate's open
+ok    night: your own box
+ok    night: your own file
+ok    night: filled the bags: 8 boxes, $117,000, alarm, 47 s left
+ok    night: back in the front room
+ok    night: out: Out, wanted 1
+ok    night: in their car: 1213 m
+ok    night: got away: bag $117,000, wanted 0
+ok    night: your things are yours again: bags 14 to 24, dirty 9000 to 12000, heat 0
 ok    suits: they're at the curb: 1 m from the door
-WRONG suits: the door swings open
-WRONG suits: in the evidence room
-6 WRONG
+ok    suits: the door swings open
+ok    suits: in the evidence room
+ok    suits: your partner came along
+ok    suits: the gate's open
+ok    suits: your own box
+ok    suits: your own file
+ok    suits: filled the bags: 5 boxes, $78,000, nobody noticed
+ok    suits: back in the front room
+ok    suits: out: Out, wanted 0
+ok    suits: in their car: 1065 m
+ok    suits: got away: bag $78,000, wanted 0
+ok    suits: your things are yours again: bags 24 to 34, dirty 12000 to 15000, heat 0
+ALL GOOD
