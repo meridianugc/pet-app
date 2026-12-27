@@ -60,7 +60,7 @@ namespace PocketPet
         void MateTick(float dt, Vector3 me, Stage? st)
         {
             var t = Love; if (t == null) return; bool mine = t.Mode == 4; if (!PartnerIn || t.Mode == 2 || t.Mode == 5 || guest == t) { if (mine) LetGo(t); return; }
-            var does = st == null ? HomeDo.None : loveScene ? HomeDo.Cash : MateDoes((int)(Now / 60)); if (st == null || does == HomeDo.None) { if (mine && (st == null || !Seen(t.Look.transform.position))) LetGo(t); if (st == null) loveGone += dt; if (mine && st != null) { var h0 = loveMate; if (h0.Do != HomeDo.Stand) { h0.Do = HomeDo.Stand; Aim(h0, st.Value, st.Value.Door, 180, 0, false); GetUp(h0); } Steps(h0, dt, me); if (h0.There) LetGo(t); } return; }
+            var does = st == null ? HomeDo.None : loveScene ? HomeDo.Cash : MateDoes((int)(Now / 60)); if (st == null || does == HomeDo.None) { if (mine && (st == null || !Seen(t.Look.transform.position))) LetGo(t); if (st == null) loveGone += dt; if (mine && st != null) { var h0 = loveMate; if (h0.Do != HomeDo.Stand) { h0.Do = HomeDo.Stand; Aim(h0, st.Value, st.Value.Door, 180, 0, false); GetUp(h0); } h0.Grid = st.Value.G; Steps(h0, dt, me); if (h0.There) LetGo(t); } return; }
             var s = st.Value; var m = loveMate; if (!mine) { if (guest != null) return; t.Mode = 4; t.Route.Clear(); t.Arrived = null; StandUpTownie(t); t.Look.gameObject.SetActive(true); m.A = t.Look; m.Do = HomeDo.None; m.Grid = s.G; RingOn(t.Look, L.married ? L.worn : -1); }
             if (m.A != t.Look || m.Grid != s.G) { m.A = t.Look; m.Do = HomeDo.None; m.Grid = s.G; } if (Scared.On(m.A) || TalkingTo(t)) return;
             // They found it. It's all on the table.

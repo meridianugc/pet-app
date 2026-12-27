@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using UnityEngine;
@@ -38,7 +39,17 @@ namespace PocketPet
                         for (int i = 0; i <= 40 && all; i++) { var at = Vector3.Lerp(p, q, i / 40f); if (!Town.Walkable(at)) { all = false; stuck = at; } }
                     any |= all;
                 }
-                Check("you can walk from the yard to her ramp", any, stuck.ToString());
+                // Or any other way round.
+                float close = 0; if (!any)
+                {
+                    var from = new Vector2Int(1093, 2088); var seen = new HashSet<Vector2Int> { from }; var todo = new Queue<Vector2Int>(); todo.Enqueue(from); close = 1e9f;
+                    while (todo.Count > 0 && !any)
+                    {
+                        var c = todo.Dequeue(); var p = new Vector3(c.x * 0.5f, 0, c.y * 0.5f); float d = Flat(p - foot).magnitude; if (d < close) { close = d; stuck = p; } if (d < 0.8f) { any = true; break; }
+                        foreach (var step in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right }) { var n = c + step; if (Mathf.Abs(n.x - from.x) < 140 && Mathf.Abs(n.y - from.y) < 220 && Town.Walkable(new Vector3(n.x * 0.5f, 0, n.y * 0.5f)) && seen.Add(n)) todo.Enqueue(n); }
+                    }
+                }
+                Check("you can walk from the yard to her ramp", any, stuck + ", " + close.ToString("0.0") + " m short");
             }
             Cam(A(26, 1.7f, -17), A(-1, 4, 0), 62); yield return Still("1833-dolores-rear"); Cam(A(-24, 2.2f, 17), A(0, 4, 0), 62); yield return Still("1834-dolores-front"); Cam(A(-19.5f, 1.8f, -7.5f), A(-10, 3.2f, -1), 60); yield return Still("1835-nose"); Cam(A(16.5f, 1.7f, 1.0f), A(4, 2.4f, 0), 58); yield return Still("1836-ramp"); Cam(new Vector3(546.4f, 1.7f, 1043), new Vector3(545.6f, 1.6f, 1064), 66); yield return Still("1837-fence-gap"); Cam(A(-4, 26, -34), A(0, 2, 0), 58); yield return Still("1838-from-above");
             Save.minute = 21 * 60; yield return Fast(0.5f); Cam(A(27, 1.7f, 12), A(0, 3.6f, 0), 62); yield return Still("1839-night");

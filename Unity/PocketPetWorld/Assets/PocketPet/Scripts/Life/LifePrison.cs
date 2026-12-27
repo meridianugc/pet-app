@@ -206,7 +206,7 @@ namespace PocketPet
             if (AbsMinute >= Save.jailUntil && !freeTold) { freeTold = true; if (asleep) You.ResetAll(); Save.holdTill = 0; Doors(false); Sfx("prison_door", 0.9f); var g = NearestGuard(me); if (g != null) NpcLine(g.Look, "A4! You're done. Follow the yellow line and collect your things.", 5); Toast("You're free. Follow the yellow line"); }
             // Lock-up, and you're not where you should be.
             if (h == Hour.Night && !InCell && !cuffed && Time.time > countAt && AbsMinute < Save.jailUntil && !ventOpen) { countAt = Time.time + 9999; StartCoroutine(BackToCell(null, "You deaf? Lock-up means lock-up.", 0)); }
-            for (int i = 0; i < cons.Count; i++) ConTick(cons[i], dt); FightWatch(dt); DukeTick(me); VentTick(me, dt); SelfBreakTick(me, dt); PrisonHud(me, asleep);
+            for (int i = 0; i < cons.Count; i++) ConTick(cons[i], dt); FightWatch(dt); DukeTick(me); VentTick(me, dt); SelfBreakTick(me, dt); if (pen != null) PrisonHud(me, asleep);
             if (floored || dying) return; if (Save.hp <= 1) Save.hp = 20;
         }
 

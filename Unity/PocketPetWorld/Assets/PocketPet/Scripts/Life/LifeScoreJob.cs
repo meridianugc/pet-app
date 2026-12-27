@@ -323,7 +323,7 @@ namespace PocketPet
         {
             if (InCar || crewCar == null || jobGone) return; crewOld = MyCar; var line = AwayRoute(true); if (line == null || line.P.Count < 20) { crewOld = null; NpcLine(crewPartner, "Street's blocked. Take your own car!", 3); jobGone = true; return; }
             jobButtonUp = false; Unmask(); StopBell(); job = JobPhase.Ride; crewRide = true; MyCar = crewCar; crewCar.transform.SetParent(transform, true); crewCar.Ai = false; EnterCar(); crewCar.Ai = true; if (crewPartner != null) crewPartner.gameObject.SetActive(false); if (breakPal != null && breakPalState == 1) breakPal.gameObject.SetActive(false);
-            crewBot = new RaceDriver(crewCar, line, Mathf.Lerp(7, 11, Hand0.Skill), Mathf.Lerp(27, 42, Hand0.Skill), Mathf.Lerp(0.75f, 1.2f, Hand0.Skill), RaceLine.Side); if (sc == 7) crewBot.Facing(crewCar.transform.eulerAngles.y); jobPick = 0; Hud.Say(Hand0.Name + ": " + (Save.wanted > 0 ? "Hold on to something." : "Nice and easy."), Hud.Gold, 3); if (Save.wanted == 0) crewBot.Top = 15;
+            crewBot = new RaceDriver(crewCar, line, Mathf.Lerp(7, 11, Hand0.Skill), Mathf.Lerp(27, 42, Hand0.Skill), Mathf.Lerp(0.75f, 1.2f, Hand0.Skill), RaceLine.Side); if (sc == 7) crewBot.Facing(crewCar.transform.eulerAngles.y); jobPick = 0; Hud.Say(Hand0.Name + ": " + (Save.wanted > 0 ? "Hold on to something." : "Nice and easy."), Hud.Gold, 3); if (Save.wanted == 0) crewBot.Top = line.Length > 1500 ? 24 : 15;
         }
 
         void GetawayTick(float dt)
