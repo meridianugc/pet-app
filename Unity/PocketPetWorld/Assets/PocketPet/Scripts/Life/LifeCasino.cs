@@ -438,7 +438,7 @@ namespace PocketPet
             string c = !OwnCasino ? "The Golden Ace sells for $3,500,000. It washes $60,000 a day and you host the whales." : "The Golden Ace is yours. Host a high roller once a day in the back room.";
             HustleCard(body, 2, "Own the casino", "crown", "#C9A24A", c, new List<(string, bool, Action)>
             {
-                ("Open the Empire app", true, () => { Hud.CloseModal(); OpenCeo("casino"); }),
+                ("Run the business", true, () => { Hud.CloseModal(); OpenCeo("casino"); }),
             });
         }
     }

@@ -151,7 +151,7 @@ namespace PocketPet
             Save.money = 400000;
             foreach (var id in new[] { "bolt", "coffee" }) if (E.Get(id) == null) BuyBiz(id);
             var bolt = E.Get("bolt"); bolt.lastProfit = 3150; bolt.lastCustomers = 214; bolt.lastLost = 18; bolt.weekRev = 17400; bolt.report = 0;
-            OpenEmpire();
+            OpenBusinesses();
             yield return snap("667-empire", 1.5f);
             OpenBizAbout("golf");
             yield return snap("668-business-about", 1.2f);
