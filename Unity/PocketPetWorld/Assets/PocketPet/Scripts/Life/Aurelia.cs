@@ -456,6 +456,22 @@ namespace PocketPet
                     if (i % 6 == 0) k.Block(pale, E(a0, f1 + 1, g1 + 1, y - 0.8f), new Vector3(1.1f, 0.85f, 1.2f), -a0 * Mathf.Rad2Deg);
                 }
             }
+            // The broken ends of the stands: under the seats the wall goes on, in brick, as far in as they reach.
+            foreach (var (a, e) in new[] { (Ang(53), 1), (Ang(56), -1) })
+                for (int s = 0; s < 14; s++)
+                {
+                    float f0 = rx - 11 - s * 2, f1 = f0 - 2, g0 = rz - 11 - s * 2, g1 = g0 - 2, y = 24 - s * 1.65f - 0.35f; var m = s % 4 == 1 ? brick : worn;
+                    Vector3 a0 = E(a, f0, g0, 0), a1 = E(a, f0, g0, y), b0 = E(a, f1, g1, 0), b1 = E(a, f1, g1, y); Vector2 u0 = new Vector2(s, 0), u1 = new Vector2(s, y / 2), w0 = new Vector2(s + 1, 0), w1 = new Vector2(s + 1, y / 2);
+                    k.Quad(m, a0, a1, b1, b0, u0, u1, w1, w0); k.Quad(m, b0, b1, a1, a0, w0, w1, u1, u0);
+                }
+            // Iron gates in the arches at street level.
+            var iron = Shapes.Mat(Shapes.Hex("#2E2C2A"), 0.45f);
+            for (int i = 0; i < N; i++)
+            {
+                if (Gap(i)) continue; Vector3 a = E(Ang(i), rx - 0.5f, rz - 0.5f, 0), b = E(Ang(i + 1), rx - 0.5f, rz - 0.5f, 0), up = Vector3.up; Vector3 l = Vector3.Lerp(a, b, 0.2f), r = Vector3.Lerp(a, b, 0.8f); int bars = Mathf.CeilToInt((r - l).magnitude / 0.17f);
+                foreach (float y in new[] { 0.15f, 1.3f, 2.5f }) k.Tube(iron, l + up * y, r + up * y, 0.03f, 4, false);
+                for (int q = 0; q <= bars; q++) { var p = Vector3.Lerp(l, r, q / (float)bars); k.Tube(iron, p, p + up * (2.75f + 0.12f * (q % 2)), 0.014f, 3, false); }
+            }
             // Walls you can't walk through: the stands, in strips half a metre deep that follow the oval, so you stop
             // where you see stone. The floor and the way in stay open.
             float in0 = Mathf.Cos(Ang(N * 53 / 72)), in1 = Mathf.Cos(Ang(N * 56 / 72)), si = Mathf.Abs(Mathf.Sin(Ang(N * 53 / 72)));

@@ -129,6 +129,16 @@ namespace PocketPet
                     return;
                 }
                 if (pts.Length < v.Length) pts = new Vector3[Mathf.Max(v.Length, 4096) * 3 / 2];
+                if (wet)
+                {
+                    // A big flat sheet of water lies level while the ground under it goes up and down: measured square by square.
+                    bool flat = true; float y0 = 0; for (int i = 0; i < v.Length && flat; i++) { float y = to.MultiplyPoint3x4(v[i]).y; if (i == 0) y0 = y; else flat = Mathf.Abs(y - y0) < 0.05f; }
+                    if (flat && v.Length > 0)
+                    {
+                        for (int t = 0; t + 2 < tri.Length; t += 3) { Vector3 a = to.MultiplyPoint3x4(v[tri[t]]), b = to.MultiplyPoint3x4(v[tri[t + 1]]), c = to.MultiplyPoint3x4(v[tri[t + 2]]); a.y = b.y = c.y = 0; level = y0; Fill(a, b, c, -4, 1.5f, Wet, wetTop); level = float.NaN; }
+                        Triangles += tri.Length / 3; return;
+                    }
+                }
                 for (int i = 0; i < v.Length; i++) { var p = to.MultiplyPoint3x4(v[i]); pts[i] = new Vector3(p.x, p.y - Ground(p.x, p.z), p.z); }
                 Triangles += tri.Length / 3; bool decks = nearDeck != null && Land == null && town.Spans.Count > 0;
                 for (int t = 0; t + 2 < tri.Length; t += 3)
@@ -142,6 +152,8 @@ namespace PocketPet
                 }
             }
 
+            float level = float.NaN;      // how high the sheet of water being drawn lies
+
             /// The part of a triangle between two heights, drawn onto the squares.
             void Fill(Vector3 a, Vector3 b, Vector3 c, float low, float high, byte what, sbyte[] tops = null)
             {
@@ -153,7 +165,7 @@ namespace PocketPet
                 {
                     Vector3 p = cutA[i], q = cutA[(i + 1) % n]; x0 = Mathf.Min(x0, p.x); x1 = Mathf.Max(x1, p.x); z0 = Mathf.Min(z0, p.z); z1 = Mathf.Max(z1, p.z);
                     float len = Mathf.Max(Mathf.Abs(q.x - p.x), Mathf.Abs(q.z - p.z)); int k = Mathf.Min(20000, Mathf.CeilToInt(len / 0.25f));
-                    for (int s = 0; s <= k; s++) { float f = k == 0 ? 0 : (float)s / k; Mark(p.x + (q.x - p.x) * f, p.z + (q.z - p.z) * f, what); }
+                    if (float.IsNaN(level)) for (int s = 0; s <= k; s++) { float f = k == 0 ? 0 : (float)s / k; Mark(p.x + (q.x - p.x) * f, p.z + (q.z - p.z) * f, what); }
                 }
                 if (x1 - x0 < C || z1 - z0 < C) return;
                 int cx0 = Mathf.Max(0, Mathf.FloorToInt((x0 - Area.xMin) / C)), cx1 = Mathf.Min(W - 1, Mathf.FloorToInt((x1 - Area.xMin) / C)), cz0 = Mathf.Max(0, Mathf.FloorToInt((z0 - Area.yMin) / C)), cz1 = Mathf.Min(H - 1, Mathf.FloorToInt((z1 - Area.yMin) / C));
@@ -168,7 +180,9 @@ namespace PocketPet
                     if (l > r) continue; int a0 = Mathf.Max(cx0, Mathf.FloorToInt((l - Area.xMin) / C)), a1 = Mathf.Min(cx1, Mathf.FloorToInt((r - Area.xMin) / C));
                     for (int cx = a0; cx <= a1; cx++)
                     {
-                        int i = cz * W + cx; See[i] |= what; if (!flat) continue;
+                        int i = cz * W + cx;
+                        if (!float.IsNaN(level)) { float o = level - Ground(Area.xMin + (cx + 0.5f) * C, z); if (o > -4 && o < 1.5f) { See[i] |= what; sbyte w = (sbyte)Mathf.Clamp(Mathf.RoundToInt(o * 20), -127, 127); if (w > tops[i]) tops[i] = w; } continue; }
+                        See[i] |= what; if (!flat) continue;
                         float x = Area.xMin + (cx + 0.5f) * C, y = Mathf.Clamp(v0.y - (up.x * (x - v0.x) + up.z * (z - v0.z)) / up.y, low, high); sbyte t = (sbyte)Mathf.Clamp(Mathf.RoundToInt(y * 20), -127, 127); if (t > tops[i]) tops[i] = t;
                     }
                 }
