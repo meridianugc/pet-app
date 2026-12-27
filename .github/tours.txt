@@ -1,4 +1,3 @@
-roadcheck
-wallscan
-wallscanrooms
-wallscanrooms2
+wallscanitaly
+wallscansweden
+wallscannorrland
