@@ -1,0 +1,42 @@
+PASS caravan has a stand on Fleet Row: 7
+PASS 737 has a stand on Fleet Row: 3
+PASS 737 has a stand on Fleet Row: 4
+PASS 787 has a stand on Fleet Row: 1
+PASS a320 has a stand on Fleet Row: 5
+PASS 747 has a stand on Fleet Row: 2
+PASS e175 has a stand on Fleet Row: 6
+PASS sr22 has a stand on Fleet Row: 8
+PASS two 737s on two stands
+PASS all eight stand there: 8
+PASS the map takes a thumb
+PASS opened Eastgate to Main Beach for $4000
+PASS the first plane went to work, from Eastgate: caravan
+PASS somebody's there to fly her
+  after a day and a half: 12 trips, 3461 people, stars 3.2, purse 84864
+PASS planes flew by themselves
+PASS turning the dial changes the price: 1 to 1.35
+PASS a flight moved from 7:30 AM to 8:15 AM
+PASS the wall shows the map
+PASS eastgate: she starts to move
+  eastgate 5 s: (1648.96, 0.00, 1780.59), heading 93, tipped 0
+  eastgate 22 s: (1706.10, 0.00, 1829.42), heading 66, tipped 0
+  eastgate 60 s: (1728.00, 3.11, 1274.77), heading 180, tipped 359
+  eastgate 95 s: (1752.81, 182.08, -76.47), heading 176, tipped 348
+PASS eastgate: gone after 103 s
+PASS eastgate: her stand is empty
+PASS eastgate: you can't fly her while she's out
+FAIL eastgate: she's on her way in
+FAIL eastgate: back on her stand after 39 s
+PASS maple: she starts to move
+  maple 5 s: (559.45, 0.00, 1559.89), heading 90, tipped 0
+  maple 22 s: (880.05, 0.00, 1559.73), heading 88, tipped 0
+  maple 60 s: (927.00, 0.00, 1725.54), heading 180, tipped 0
+PASS maple: gone after 75 s
+PASS maple: her stand is empty
+PASS maple: you can't fly her while she's out
+PASS maple: she's on her way in
+  maple home 12 s: (-692.12, 86.01, 1560.00), heading 90
+  maple home 22 s: (-76.34, 0.25, 1560.00), heading 90
+  maple home 45 s: (761.05, 0.00, 1559.84), heading 90
+PASS maple: back on her stand after 175 s
+2 FAILED
