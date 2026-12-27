@@ -59,5 +59,34 @@ PASS  the big button makes room
 PASS  hurt: no buttons on top of each other
 PASS  the same map in the car
 PASS  and after it
+PASS  gunfight: no buttons on top of each other
+PASS  Fire is up and nothing covers it  (crosshair)
+PASS  the second Fire is up and nothing covers it  (crosshair)
+PASS  Aim is up and nothing covers it  (aim)
+PASS  Crouch is up and nothing covers it  (crouch)
+PASS  Reload is up and nothing covers it  (reload)
+PASS  Throw is up and nothing covers it  (grenade)
+PASS  Fire shoots  (200 to 197)
+PASS  Fire stops when you let go
+PASS  The second Fire shoots  (197 to 194)
+PASS  The second Fire stops when you let go
+PASS  holding Throw: pick what  (Throw)
+PASS  crouch can be pressed
+PASS  a tap crouches
+PASS  holding Crouch: quiet things  (Sneaking)
+PASS  holding the rounds: how aiming works  (Aiming)
+PASS  Cover comes up beside a car
+PASS  near cover: no buttons on top of each other
+PASS  and takes it
+PASS  in cover: no buttons on top of each other
+PASS  the takedown is offered  (Cut)
+PASS  behind them: no buttons on top of each other
+PASS  and Fire does it  (Cut)
+PASS  driving: nothing on top of anything  (6 buttons. )
+PASS  holding the horn: the car's dial  (Your ride)
+PASS  lights from the dial
+PASS  the phone works in the car  (Phone)
+PASS  driving in trouble: nothing on top of anything  (8 buttons. )
+PASS  Fire in the car leans you out
 ALL GOOD
 PASS  controls
