@@ -1,20 +1,12 @@
 west: reading the shapes; fences 0 m, walls cut to their outline: 0
-west: 73044 shapes, 38342k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+west: 73028 shapes, 38335k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 24 s
+  rules known after 23 s
   edges tried: 53241 on foot, 53241 by car
-FAIL  west, on foot: 2 spots, about 16 m, where nothing you can see stops you
-  8.0 m at (6458.8, -9149.3), x 6458..6462 z -9151..-9149, by box [6458.2,-9151.1 4.3x2.2]
-  8.0 m at (6458.8, -9066.8), x 6458..6462 z -9069..-9067, by box [6458.2,-9068.6 4.3x2.2]
+PASS  west, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 0 pieces over 300 m2
-FAIL  west, by car: 2 spots, about 16 m, where nothing you can see stops you
-  8.0 m at (6458.8, -9149.3), x 6458..6462 z -9151..-9149, by box [6458.2,-9151.1 4.3x2.2]
-  8.0 m at (6458.8, -9066.8), x 6458..6462 z -9069..-9067, by box [6458.2,-9068.6 4.3x2.2]
+PASS  west, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 0 pieces over 300 m2
 PASS  west, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: foot spot 2
-  picture 2102: car spot 1
-  picture 2103: car spot 2
-4 FAILED
+ALL PASS
 done
