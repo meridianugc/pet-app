@@ -26,14 +26,14 @@ PASS  nobody is stuck  (0 walking, 0 stuck)
   Benny at (27.5, 0.0, 19.8) Stand
   Old Walt at (44.8, 0.0, 34.0) Box
   Tiny at (42.9, 0.0, 6.2) Stand
-  Marcus at (5.8, 0.0, 11.8) Shoot
-  Fitz at (45.8, 0.0, 34.0) Box
+  Marcus at (34.0, 0.0, 5.0) Box
+  Fitz at (42.6, 0.0, 40.3) Box
   Ramos at (45.0, 0.4, 14.9) Sit
-  Shades at (30.1, 0.0, 15.0) Stand
+  Shades at (7.6, 0.0, 11.5) Shoot
   Pike at (45.9, 0.4, 14.0) Sit
   Officer Hollis at (2.5, 0.0, 23.4) Stand
-  Officer Banks at (32.5, 0.0, 25.5) Stand (on the way)
-  Officer Dunn at (33.0, 0.0, 19.5) Stand (on the way)
+  Officer Banks at (32.3, 0.0, 25.5) Stand (on the way)
+  Officer Dunn at (32.8, 0.0, 19.5) Stand (on the way)
 FAIL  everybody sits down to eat  (5)
 PASS  a tray fills you up  (100)
 PASS  a bundle to pick up  (wash)
@@ -50,7 +50,7 @@ PASS  Duke fights  ()
 PASS  beating him makes you somebody  ()
 PASS  back to the cell for it  (+720)
 PASS  and locked in  ()
-PASS  everybody is in their cell  (7)
+PASS  everybody is in their cell  (8)
 PASS  the bell wakes you at seven  (422)
 PASS  the vent is loose  (vent)
 PASS  it gets deeper  (0.69)
@@ -97,13 +97,5 @@ ERROR  Error: RenderPass: Attachment 0 was created with 1 samples but 2 samples 
 
 ERROR  Error: EndRenderPass: Not inside a Renderpass
 
-ERROR  Error: [PocketPet] Glitch in CombatTick: InvalidOperationException: Collection was modified; enumeration operation may not execute.
-System.InvalidOperationException: Collection was modified; enumeration operation may not execute.
-  at System.Collections.Generic.List`1+Enumerator[T].MoveNextRare () [0x00013] in <5f09107de5d04cda937f8be8ae65a848>:0 
-  at System.Collections.Generic.List`1+Enumerator[T].MoveNext () [0x0004a] in <5f09107de5d04cda937f8be8ae65a848>:0 
-  at PocketPet.Life.PocketTick (System.Single dt) [0x0023e] in <ecb5c2dd999d433a83fddd09b71c3e8d>:0 
-  at PocketPet.Life.CombatTick () [0x00709] in <ecb5c2dd999d433a83fddd09b71c3e8d>:0 
-  at PocketPet.Life.Update () [0x00482] in <ecb5c2dd999d433a83fddd09b71c3e8d>:0 
-
-FAIL  no errors  (19)
+FAIL  no errors  (18)
 3 FAILED
