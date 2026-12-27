@@ -2,17 +2,17 @@ PASS  the right view
 PASS  the height check works  (works)
 PASS  stops from a walk  (at 3.3 m/s, 0.38 m on)
 PASS  stops from a run  (at 6.2 m/s, 0.71 m on)
-      at -449.4, 0.0, -678.2 didn't take hold (Jump; stood at -449.3, 0.0, -676.9, wall 1.34 m off), 10 m building
-      at -1146.5, 0.0, 419.8 on a 4.2 m building: hung at -1146.5, 9.8, 415.4, highest 9.8
-      at -293.8, 0.0, -678.2 didn't take hold (Jump; stood at -293.6, 0.0, -676.8, wall 0.51 m off), 14 m building
-      at -313.3, 0.0, -678.2 didn't take hold (Jump; stood at -313.1, 0.0, -676.8, wall 0.16 m off), 9 m building
-      at -23.0, 0.0, -529.3 didn't take hold (Jump; stood at -22.9, 0.0, -528.7, wall 0.06 m off), 9 m building
-      at 123.0, 0.0, -529.3 didn't take hold (Jump; stood at 123.1, 0.0, -528.7, wall 2.56 m off), 5 m building
+      at -449.4, 0.0, -678.2 didn't take hold (Jump; stood at -449.3, 0.0, -676.8, wall 1.34 m off), 10 m building
+      at -1146.5, 0.0, 419.8 on a 4.2 m building: hung at -1146.5, 10.0, 415.4, highest 10.0
+      at -293.8, 0.0, -678.2 didn't take hold (Jump; stood at -293.6, 0.0, -676.8, wall 0.25 m off), 14 m building
+      at -313.3, 0.0, -678.2 didn't take hold (Jump; stood at -313.1, 0.0, -676.8, wall 0.12 m off), 9 m building
+      at -23.0, 0.0, -529.3 didn't take hold (Jump; stood at -22.8, 0.0, -528.7, wall 0.15 m off), 9 m building
+      at 123.0, 0.0, -529.3 didn't take hold (Jump; stood at 123.1, 0.0, -528.7, wall 2.46 m off), 5 m building
       at -7.8, 0.0, -529.3 didn't take hold (Jump; stood at -7.7, 0.0, -528.7, wall 2.46 m off), 5 m building
 FAIL  bare walls climbed to the top  (19 of 26, and 0 fronts that are porches or stilts)
 PASS  your body comes up with you  (0.00 m out of place)
 PASS  ladders up and down  (16 of 16)
-      no ring from 953.7, 10.0, 249.0 toward 946.7, 4.0, 249.0, now at 953.5, 9.8, 250.4 (Jump)
+      no ring from 953.7, 10.0, 249.0 toward 946.7, 4.0, 249.0, now at 953.5, 9.8, 250.5 (Jump)
 PASS  roof to roof, down in the ring  (23 of 24, worst 0.00 m off)
 PASS  no errors
 1 FAILED
