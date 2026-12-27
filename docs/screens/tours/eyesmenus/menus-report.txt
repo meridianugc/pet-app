@@ -18,7 +18,7 @@ PASS  together  (1 small buttons, least Refresh 48)
 PASS  people
 PASS  map
 PASS  mail
-PASS  wardrobe  (60 small buttons, least Ring 57)
+PASS  wardrobe  (60 small buttons, least Ring 59)
 PASS  skills
 PASS  hustles
 PASS  jobs
