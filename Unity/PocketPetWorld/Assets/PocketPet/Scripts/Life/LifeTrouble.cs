@@ -57,6 +57,16 @@ namespace PocketPet
         /// Something to do at a spot in the cabin: walk up to it and the big button does it.
         void DoAt(Vector3 at, string say, string icon, Action act) { var m = Trouble; if (m == null) return; m.At = at; m.Say = say; m.Icon = icon; m.Do = act; offerScan = 0; CabinPin(icon); }
 
+        /// Nobody walks through somebody standing in the aisle: you stop an arm's length off, and can always back away.
+        Vector3 RoundThem(Vector3 was, Vector3 to)
+        {
+            var m = Trouble; if (m == null) return to; if (m.Who != null && InTheWay(m.Who.transform, was, to)) return was; foreach (var g in m.Things) if (g != null && g.TryGetComponent<Avatar>(out _) && InTheWay(g.transform, was, to)) return was; return to;
+        }
+        static bool InTheWay(Transform who, Vector3 was, Vector3 to)
+        {
+            if (!who.gameObject.activeSelf || (who.localRotation * Vector3.up).y < 0.5f) return false; var a = who.localPosition - was; var b = who.localPosition - to; if (Mathf.Abs(b.y) > 1.2f) return false; a.y = b.y = 0; return b.sqrMagnitude < 0.64f && b.sqrMagnitude < a.sqrMagnitude;
+        }
+
         MainAct TroubleAct(CabinVisit o)
         {
             var m = Trouble; if (m == null || m.At == null || o.Pit || o.Seat != null) return null; var d = m.At.Value - o.Me; if (Mathf.Abs(d.y) > 1.2f || new Vector2(d.x, d.z).magnitude > 1.7f) return null; return new MainAct { Say = m.Say, Icon = m.Icon, Tap = () => { var act = m.Do; m.At = null; m.Do = null; CabinPin(null); act?.Invoke(); } };

@@ -98,7 +98,7 @@ namespace PocketPet
             k.Ground(Look.Asphalt(), Rect.MinMaxRect(1654, 1258, 1684, 1404), 0.0125f); for (float z = 1262; z < 1400; z += 9) k.Box(FM("#F2F2EC", 0.3f), V3(1662, 0.02f, z + 1.5f), V3(0.14f, 0.012f, 3));
             y.Works(1584, 1350, 1628, 1400, navy); y.Ramp(1632, 1404, 1684, 1546, 3); y.Ramp(1590, 1546, 1684, 1772, 4); y.Ramp(1617, 1772, 1684, 1828, 5); y.Ramp(1640, 1828, 1684, 1892, 6);
             y.Hangar(1582, 1416, 1632, 1472, "HANGAR 1", navy, true); Airframe.Bare = -1; y.Plane("In the hangar", JackedAt, 270, AirSpec.Medium, EastgateAir); Airframe.Bare = 0;
-            y.Hangar(1582, 1484, 1632, 1540, "HANGAR 2", blue, false); FieldTwin(root, V3(1612, 0, 1500), 90, false); y.Solid(1604, 1496, 1618, 1504); FieldSkylark(root, V3(1614, 0, 1526), 90, "#F2E6C8", "#B3261E", false); y.Solid(1609, 1523.5f, 1618, 1528.5f);
+            y.Hangar(1582, 1484, 1632, 1540, "HANGAR 2", blue, false); FieldTwin(root, V3(1612, 0, 1500), 90, false); y.Solid(1604, 1499, 1616, 1502); y.Solid(1610, 1496, 1616, 1504); FieldSkylark(root, V3(1614, 0, 1526), 90, "#F2E6C8", "#B3261E", false); y.Solid(1609, 1525, 1618, 1528); y.Solid(1609, 1523.5f, 1611.5f, 1528.5f); y.Solid(1612, 1523.5f, 1616, 1528.5f);
             for (int i = 0; i < 4; i++) { float z = NorthStands[i]; y.StandPaint(k, NorthNose, z, 1682, "N" + (i + 1)); y.Mast(V3(1594, 0, z + 22.5f), 90); }
             y.Plane("On stand 1", V3(NorthNose + 19.6f, 0, NorthStands[0]), 270, AirSpec.Medium, EastgateAir); y.Turnround(NorthNose, NorthStands[0], 4, blue, false);
             y.Plane("On stand 3", V3(NorthNose + 19.6f, 0, NorthStands[2]), 270, AirSpec.Medium, Jet.MapleAir); y.Turnround(NorthNose, NorthStands[2], 9, "#C8372D", false, false);

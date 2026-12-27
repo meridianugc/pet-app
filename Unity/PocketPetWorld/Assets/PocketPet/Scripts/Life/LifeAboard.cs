@@ -92,7 +92,7 @@ namespace PocketPet
             if (o.Seat != null || o.Pit) { o.Pushing = v.magnitude > 0.35f ? o.Pushing + dt : 0; if (o.Pushing > 0.25f && !o.St.S.SitOnly) GetUp(); }
             else if (v.sqrMagnitude > 0.004f)
             {
-                var was = o.Me; o.Me = o.C.Step(o.Me, Quaternion.Euler(0, o.Yaw, 0) * new Vector3(v.x, 0, v.y) * dt * 1.9f); float gone = (o.Me - was).magnitude; float beat = Mathf.Floor(o.Steps / 0.72f); o.Steps += gone; if (Mathf.Floor(o.Steps / 0.72f) != beat) Sfx("footstep_carpet_00" + (int)(beat % 5), 0.22f);
+                var was = o.Me; o.Me = RoundThem(was, o.C.Step(o.Me, Quaternion.Euler(0, o.Yaw, 0) * new Vector3(v.x, 0, v.y) * dt * 1.9f)); float gone = (o.Me - was).magnitude; float beat = Mathf.Floor(o.Steps / 0.72f); o.Steps += gone; if (Mathf.Floor(o.Steps / 0.72f) != beat) Sfx("footstep_carpet_00" + (int)(beat % 5), 0.22f);
                 WalkedOut(o, Quaternion.Euler(0, o.Yaw, 0) * new Vector3(v.x, 0, v.y)); if (inCabin == null) return;
             }
             o.C.Tick(dt, o.Seat != null || o.Pit ? new Vector3(0, -99, 0) : o.Me);
