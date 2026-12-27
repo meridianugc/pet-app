@@ -80,7 +80,7 @@ namespace PocketPet
             {
                 var k = new Kit(); var m = make(k); while (m.MoveNext()) yield return null; var b = Built(k, "Cave " + name); while (b.MoveNext()) yield return null;
             }
-            pool8 = CaveWater.Make("#17A496"); var w = new Kit(); c.Water(w, pool8); w.Build(root, "Glowing water", false);
+            var paint = CaveWater.Paint(); while (paint.MoveNext()) yield return null; pool8 = CaveWater.Water; var w = new Kit(); c.Water(w, pool8); w.Build(root, "Glowing water", false);
         }
 
         // ---------- Bits of cave ----------

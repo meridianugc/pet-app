@@ -115,9 +115,12 @@ namespace PocketPet
 
         static GameObject CoinHeap(Transform p) => Prop(p, k => { var gold = Shapes.Mat(Shapes.Hex("#E0B040"), 0.86f); var pale = Shapes.Mat(Shapes.Hex("#F0D07A"), 0.86f); for (int i = 0; i < 40; i++) { float a = i * 2.399f, r = 0.42f * Mathf.Sqrt(i / 40f); float h = 0.36f * (1 - r / 0.46f); k.Cyl(i % 3 == 0 ? pale : gold, new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r), 0.09f, 0.03f + h, 14); } });
 
+        /// Whatever you were looking at on the way in, you look at him now.
+        void FaceKing() { if (!CameraRig.FirstPerson) return; float from = Rig.Yaw; StartCoroutine(Over(0.35f, t => { if (CameraRig.FirstPerson && !garageRide) Rig.ShoulderFrom(Mathf.LerpAngle(from, 0, Mathf.SmoothStep(0, 1, t))); })); }
+
         void KingDial(Workplace w)
         {
-            if (Hud.Dial != null) return; bool carrying = Save.lettuceHeld; var items = new List<RadialDial.Item>();
+            if (Hud.Dial != null) return; FaceKing(); bool carrying = Save.lettuceHeld; var items = new List<RadialDial.Item>();
             if (KingBeaten)
             {
                 bool due = Save.day - Save.nestGoldDay >= 7; items.Add(new RadialDial.Item { Label = "His tribute", Tag = "+$10,000", ModelKey = "kinggold", Model = CoinHeap, Enabled = due, Sub = due ? "Once a week, counted out loud, with a lot of sighing." : "Once a week. The next one's in " + (7 - (Save.day - Save.nestGoldDay)) + " days.", Pick = () => { Save.nestGoldDay = Save.day; Earn(10000, "The king's tribute"); NestSays("king8", "...nine thousand nine hundred, ten thousand. I hope it's heavy."); } });
@@ -130,7 +133,7 @@ namespace PocketPet
             }
             items.Add(new RadialDial.Item { Label = "Just talk", Icon = "speech-balloon", Sub = "He has all the time in the world, and he's kept some of it in jars.", Pick = () => { Save[Need.Social] += 10; NestSays("king8", KingBeaten ? "You've made your point. It's in my wall." : Save.kingCrown == 0 && Save.nestTalks++ % 2 == 0 ? "They have my crown up there. In a cupboard, with the umbrellas. Lost and Found, they call it. It wasn't lost. I was asleep." : KingSmall[Save.nestTalks++ % KingSmall.Length], 6); if (Save.kingCrown == 0 && !KingBeaten && Save.First("kingcrownask")) StartCoroutine(After(6.5f, () => Toast("His crown is in the Lost and Found, behind locker 13 on level 4."))); } });
             if (!KingBeaten) items.Add(new RadialDial.Item { Label = "Take his gold", Tag = "$" + KingLoot.ToString("N0"), ModelKey = "kinggold", Model = CoinHeap, Tint = Shapes.Hex("#B3332E"), Enabled = Unarmed == null, Sub = Unarmed ?? (KingFriend ? "He'd call you a friend while you did it. Five guards, and no more favors." : "Five guards with pistols out of lost bags. Win, and he pays you every week. Lose, and you wake up by the elevator."), Pick = () => StartNestFight(w, "And I was going to offer you soup.") });
-            Hud.OpenDial("The king", items, new RadialDial.Options { Icon = "crown", Text = KingBeaten ? "He sits up very straight without it." : KingFriend ? "\"Sit! Not there. That's somebody's suitcase.\"" : "\"You're the one who's been collecting my photographs.\"", Confirm = true });
+            Hud.OpenDial("The king", items, new RadialDial.Options { Icon = "crown", Text = KingBeaten ? "He sits up very straight without it." : KingFriend ? "\"Sit! Not there. That's somebody's suitcase.\"" : Save.kingState == 1 ? "\"Did you bring it? I've been smelling every elevator since breakfast.\"" : "\"You're the one who's been collecting my photographs.\"", Confirm = true });
         }
 
         void GiveCrown(Workplace w)
@@ -229,7 +232,7 @@ namespace PocketPet
         /// Off this level, however it went.
         void NestLeft()
         {
-            if (!nestFight && !eggHeld) return; bool egg = eggHeld; nestFight = eggHeld = false; nestFoes.Clear(); Save.nestAngryDay = Save.day; if (!egg) { Toast("You got out. He won't want to see you today."); return; }
+            nestFoes.Clear(); if (!nestFight && !eggHeld) return; bool egg = eggHeld; nestFight = eggHeld = false; Save.nestAngryDay = Save.day; if (!egg) { Toast("You got out. He won't want to see you today."); return; }
             Save.goldEgg = true; Save.First("goldegg"); Save.nestAngryDay = Save.day + 2; StartCoroutine(After(2, () => { Earn(EggWorth, "One golden egg"); Toast("You got out with the egg. The buyer didn't ask. The king won't see you for three days."); }));
         }
 
