@@ -39,7 +39,7 @@ namespace PocketPet
             // Where the lamps are: rows in the hall, down below, upstairs, and along the pier.
             for (float x = p.X0 + 8; x < p.X1; x += 11) { fieldLampAt.Add(V3(x, 6.5f, p.Z0 + 5)); fieldLampAt.Add(V3(x, 6.5f, p.Z0 + 13)); foreach (float z in new[] { core + 5, core + 16 }) { fieldLampAt.Add(V3(x, AirYard.Lift0 + 3.6f, z)); if (x < D + 32) fieldLampAt.Add(V3(x, 2.7f, z)); } } for (float z = n + 6; z < p.PierZ1; z += 11) { fieldLampAt.Add(V3(p.PierX0 + 5, AirYard.Lift0 + 2.6f, z)); fieldLampAt.Add(V3(p.PierX0 + 15, AirYard.Lift0 + 4.4f, z)); }
             foreach (float e in new[] { -4.2f, 4.2f }) fieldLampAt.Add(TowerFoot + V3(e, 3.4f, 0)); for (float y = 3; y < TowerHigh - 2; y += 6.77f) fieldLampAt.Add(TowerFoot + V3(1.2f, y, 0)); fieldLampAt.Add(TowerFoot + V3(0, TowerHigh + 3.4f, 0));
-            FieldStations(p);
+            FieldStations(p); SimStation();
         }
 
         /// The smaller fields: what's going on in their hangars.

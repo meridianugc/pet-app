@@ -245,7 +245,7 @@ namespace PocketPet
         void Colors()
         {
             var livery = paint; Material M(string hex, float smooth) => Shapes.Mat(Shapes.Hex(hex), smooth);
-            skin = M(livery.Body, 0.78f); belly = M(livery.Belly, 0.62f); tailM = M(livery.Tail, 0.78f); stripe = M(livery.Stripe, 0.78f); engine = M(livery.Engine, 0.78f); wing = M("#C3C8CE", 0.5f); under = M("#AEB4BB", 0.5f); metal = M("#A9AFB6", 0.72f); chrome = M("#DDE1E6", 0.94f); seam = M("#7E858E", 0.35f);
+            skin = M(livery.Body, 0.78f); belly = M(livery.Belly, 0.62f); tailM = M(livery.Tail, 0.78f); stripe = M(livery.Stripe, 0.78f); engine = M(livery.Engine, 0.78f); wing = M(S.Id == "c130" ? livery.Body : "#C3C8CE", 0.5f); under = M(S.Id == "c130" ? livery.Belly : "#AEB4BB", 0.5f); metal = M("#A9AFB6", 0.72f); chrome = M("#DDE1E6", 0.94f); seam = M("#7E858E", 0.35f);
             glass = M("#141C26", 0.95f); dark = M("#1C1F24", 0.4f); tire = M("#17181A", 0.2f); rim = M("#D3D7DC", 0.7f); red = M("#B3261E", 0.6f); white = M("#F4F5F7", 0.7f);
             if (coarse) { glass = M("#141C26", 0.8f); chrome = M("#DDE1E6", 0.8f); }     // on the chart with the rest
         }

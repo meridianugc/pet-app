@@ -57,6 +57,7 @@ namespace PocketPet
             // Who's on it, and what they have beside them.
             var side = E(-r - 1.0f, 0, -l * 0.45f); float face = yaw + 90; Somebody(side.x, side.z, face, Gesture.Kind.Wipe, "Worker_Male"); var bay = E(r + 1.1f, 0, -l * 0.3f); Somebody(bay.x, bay.z, yaw - 90, Gesture.Kind.Clipboard, "Worker_Female"); Somebody(x0 + 9.4f, z1 - 2.6f, 0, Gesture.Kind.Type, "Worker_Male"); Somebody(x1 - 7, cz - 9.6f, 60, Gesture.Kind.Call, "Suit_Male"); Somebody(x0 + 13.6f, z0 + 5.4f, 200, Gesture.Kind.Point, "Worker_Female"); Somebody(x0 + 11.8f, z0 + 5.6f, 170, Gesture.Kind.Arms, "Worker_Male");
             var cart = E(-r - 1.5f, 0, -l * 0.05f); Put(k, "toolChest", cart.x, cart.z, yaw + 90, 1.0f, 1.0f, 0.5f); var lamp = E(-r - 2.6f, 0, -l * 0.95f); WorkLight(k, lamp.x, lamp.z, yaw + 60); lamp = E(r + 2.4f, 0, 0.6f); WorkLight(k, lamp.x, lamp.z, yaw - 125);
+            SimPod(k, x1 - 8.6f, z1 - 7.8f, hex);
             Corner(k, x0, z0, x1, z1, hex); Up(k, "Hangar 1 at work");
         }
 
@@ -140,6 +141,22 @@ namespace PocketPet
             // Who works here, and who's only looking.
             Somebody(x1 - 7, 1661.4f, 270, Gesture.Kind.Type, "Suit_Female"); Somebody(x1 - 7, 1664.4f, 270, Gesture.Kind.Call, "Suit_Male"); Somebody(small.x + 7.8f, small.z + 1.6f, 250, Gesture.Kind.Point, "Suit_Male"); Somebody(small.x + 8.9f, small.z + 0.6f, 270, Gesture.Kind.Arms, "Casual3_Male"); Somebody(small.x + 8.7f, small.z + 2.8f, 255, Gesture.Kind.Rest, "Casual2_Female"); Somebody(x0 + 17.4f, z0 + 4.9f, 180, Gesture.Kind.Write, "Casual_Female"); Somebody(x0 + 35.4f, 1635.7f, 0, Gesture.Kind.Sip, "OldClassy_Male", 0.46f); Somebody(x0 + 36.7f, 1635.7f, 0, Gesture.Kind.Talk, "OldClassy_Female", 0.46f); Somebody(x0 + 33.6f, z1 - 3.6f, 0, Gesture.Kind.Pour, "Casual_Male"); Somebody(x0 + 25.8f, z0 + 7.6f, 200, Gesture.Kind.Film, "Casual2_Male");
             Up(k, "Summit showroom");
+        }
+
+        /// The motion simulator: a cockpit with no plane round it, on six legs that push and pull. Steps up to its door in the back
+        /// (west), an instructor's desk with the same picture on its screens.
+        void SimPod(Kit k, float x, float z, string hex)
+        {
+            var white = M("#EEF1F4", 0.6f); var steel = M("#C9CED3", 0.75f); var dark = M("#22272D", 0.4f); var yellow = M("#E3B01F", 0.4f); var trim = M(hex, 0.6f); const float Up0 = 1.75f; Vector3 P(float a, float b, float c) => V(x + a, b, z + c);
+            k.Cyl(dark, P(0, 0, 0), 2.25f, 0.10f, 36); for (int i = 0; i < 28; i++) { float a = i * 360f / 28; k.Box(i % 2 == 0 ? yellow : dark, P(Mathf.Cos(a * Mathf.Deg2Rad) * 2.66f, 0.03f, Mathf.Sin(a * Mathf.Deg2Rad) * 2.66f), V(0.14f, 0.012f, 0.6f), -a); } for (int i = 0; i < 6; i++) { float a = (i / 2 * 120 + (i % 2 == 0 ? -14 : 14)) * Mathf.Deg2Rad, b = (i / 2 * 120 + (i % 2 == 0 ? -46 : 46)) * Mathf.Deg2Rad; var lo = P(Mathf.Cos(a) * 1.9f, 0.16f, Mathf.Sin(a) * 1.9f); var hi = P(Mathf.Cos(b) * 1.15f, Up0 - 0.12f, Mathf.Sin(b) * 1.15f); var mid = Vector3.Lerp(lo, hi, 0.56f); k.Tube(dark, lo, mid, 0.11f, 14); k.Tube(M("#DDE1E6", 0.94f), mid, hi, 0.055f, 12); k.Dome(steel, lo - V(0, 0.08f, 0), 0.17f, 0.17f, 12, 4); k.Cyl(steel, hi - V(0, 0.05f, 0), 0.1f, 0.12f, 12); k.Tube(M("#17181A", 0.3f), lo + V(0, 0.1f, 0), P(Mathf.Cos(a) * 0.5f, 0.12f, Mathf.Sin(a) * 0.5f), 0.03f, 6); }
+            k.Cyl(steel, P(0, Up0 - 0.08f, 0), 1.45f, 0.12f, 30); k.Block(white, P(-0.25f, Up0 + 0.04f, 0), V(2.7f, 2.05f, 2.3f), 0, 0.5f); k.Box(trim, P(-0.25f, Up0 + 0.62f, 0), V(2.72f, 0.2f, 2.32f), 0, 0.5f);
+            // The big curved screen shell round the front, the projectors' hump on top, a beacon that means "don't touch".
+            for (int i = 0; i < 9; i++) { float a = (-80 + i * 20) * Mathf.Deg2Rad; var c = P(1.02f + Mathf.Cos(a) * 1.0f, Up0 + 1.08f, Mathf.Sin(a) * 1.18f); k.Box(i % 4 == 0 ? trim : dark, c, V(0.09f, 2.0f, 0.46f), -a * Mathf.Rad2Deg, 0.5f, true, true); } k.Cyl(dark, P(1.0f, Up0 + 2.05f, 0), 1.12f, 0.08f, 28); k.Cyl(dark, P(1.0f, Up0 + 0.04f, 0), 1.12f, 0.06f, 28); k.Block(M("#3A424B", 0.4f), P(-0.3f, Up0 + 2.09f, 0), V(1.5f, 0.3f, 1.2f), 0, 0.5f); k.Cyl(G("#FF8A2A"), P(-0.9f, Up0 + 2.39f, 0.3f), 0.07f, 0.13f, 12);
+            // The door, a landing, eight steps with a rail each side.
+            k.Box(dark, P(-1.61f, Up0 + 1.02f, 0), V(0.03f, 1.9f, 0.86f), 0, 0.5f, true, true); k.Box(G("#BFE0FF"), P(-1.63f, Up0 + 1.45f, 0), V(0.02f, 0.4f, 0.4f), 0, 0.5f, true, true); k.Box(yellow, P(-1.64f, Up0 + 0.95f, 0.3f), V(0.05f, 0.16f, 0.04f)); k.Box(steel, P(-2.15f, Up0 - 0.02f, 0), V(1.0f, 0.08f, 1.2f)); for (int i = 0; i < 7; i++) k.Box(steel, P(-2.8f - i * 0.25f, Up0 - 0.24f - i * 0.23f, 0), V(0.27f, 0.05f, 1.0f)); foreach (int e in new[] { -1, 1 }) { k.Tube(yellow, P(-2.65f, Up0 + 0.9f, e * 0.56f), P(-4.4f, 0.98f, e * 0.56f), 0.03f, 8); k.Tube(yellow, P(-1.7f, Up0 + 0.9f, e * 0.56f), P(-2.65f, Up0 + 0.9f, e * 0.56f), 0.03f, 8); foreach (float s in new[] { -1.7f, -2.65f }) k.Tube(yellow, P(s, Up0, e * 0.56f), P(s, Up0 + 0.9f, e * 0.56f), 0.025f, 6); k.Tube(yellow, P(-4.4f, 0, e * 0.56f), P(-4.4f, 0.98f, e * 0.56f), 0.025f, 6); k.Tube(dark, P(-2.6f, Up0 - 0.1f, e * 0.5f), P(-4.45f, 0.06f, e * 0.5f), 0.05f, 6); k.Tube(dark, P(-2.6f, 0, e * 0.5f), P(-2.6f, Up0 - 0.05f, e * 0.5f), 0.045f, 6); }
+            // The instructor.
+            Put(k, "desk", x - 3.5f, z - 2.55f, 0, 1.6f, 0.75f, 0.7f); foreach (int e in new[] { -1, 1 }) Put(k, "computerScreen", x - 3.5f + e * 0.38f, z - 2.4f, 180, 0.62f, 0.45f, 0.18f, 0.75f, false); Put(k, "computerKeyboard", x - 3.5f, z - 2.72f, 180, 0.42f, 0.03f, 0.15f, 0.75f, false); Put(k, "chairDesk", x - 3.5f, z - 3.3f, 0, 0.6f, 1.05f, 0.6f, 0, false); Somebody(x - 3.5f, z - 3.3f, 0, Gesture.Kind.Type, "Suit_Female", 0.5f); Sign(P(-0.25f, Up0 + 1.72f, -1.17f), 0, "SIMULATOR", hex, 1.9f, 0.3f);
+            Bulk(x - 1.9f, z - 1.9f, x + 2.0f, z + 1.9f); Bulk(x - 4.5f, z - 0.6f, x - 1.9f, z + 0.6f);
         }
 
         public void InHangar2(float x0, float z0, float x1, float z1, string hex)

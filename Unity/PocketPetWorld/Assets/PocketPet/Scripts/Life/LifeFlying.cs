@@ -169,6 +169,7 @@ namespace PocketPet
             if (dt <= 0) return;
             flySince += dt;
             RenderSettings.fogStartDistance = 420; RenderSettings.fogEndDistance = FlyView - 150; Rig.Cam.farClipPlane = FlyView;
+            if (oddFog > 0) { RenderSettings.fogStartDistance = 20; RenderSettings.fogEndDistance = oddFog; }
             if (jetRide) return;                 // the lift has her
             if (flyCrashed) { CrashCamera(dt); return; }
             if (flyBail) { ChuteTick(dt); return; }
@@ -281,6 +282,7 @@ namespace PocketPet
                 string word = hard < 0.8f ? "Butter. You barely felt the wheels." : hard < 1.5f ? "Smooth landing." : hard < 2.6f ? "Firm, but she's down." : "That was a hard one. She'll fly again.";
                 Hud.Say(word, hard < 1.5f ? Hud.Mint : hard < 2.6f ? Hud.Gold : Hud.Coral, 3);
                 FlyStars(hard < 0.8f ? 3 : hard < 1.6f ? 2 : hard < 2.8f ? 1 : 0);
+                if (odd != null && odd.Sim) { SimLanded(score); return; }
                 if (strip != null) { LandedAt(strip, hard); Landed(strip, touches); Save.fieldFlights++; GainXp(Skill.Driving, hard < 0.8f ? 50 : hard < 1.6f ? 35 : 20); }
                 TripLanded(strip, score, hard);
             }
@@ -377,7 +379,7 @@ namespace PocketPet
 
         void CrashPlane(string why)
         {
-            if (flyCrashed) return; if (inCabin != null) BackToControls(); if (aloft != null) EndCruise(); DropRings(); DropGate(); veilTo = 0; veilMid = null; veilHold = false; flyAuto = false; landTo = null;
+            if (flyCrashed) return; if (odd != null && odd.Sim) { SimCrash(why); return; } if (inCabin != null) BackToControls(); if (aloft != null) EndCruise(); DropRings(); DropGate(); veilTo = 0; veilMid = null; veilHold = false; flyAuto = false; landTo = null;
             var f = flyer; flyCrashed = true; flyCrashAt = Time.time; flyWhy = why;
             bool wet = FlySurface(f.Pos) == 1 && f.Pos.y < 3; var at = f.Pos + Vector3.up;
             HideFlyHud(); flySky.Close(false); flySky.Rpm = 0;

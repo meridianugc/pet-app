@@ -13,7 +13,7 @@ namespace PocketPet
     {
         class Odd
         {
-            public string Key, Meter, Folk; public int Truth, Good, Tries; public bool Wild, DropAt, Down; public float T, Left, All, Next; public Strip Land; public Action<float> Tick; public Action<Stop> Over; public Action Drop; public Func<int> Pay; public Func<string> End;
+            public string Key, Meter, Folk; public int Truth, Good, Tries; public bool Wild, DropAt, Down, Sim; public int Day; public float T, Left, All, Next; public Strip Land; public Action<float> Tick; public Action<Stop> Over; public Action Drop; public Func<int> Pay; public Func<string> End;
             public bool Metered => Meter != null || Wild || Folk != null; public readonly List<GameObject> Things = new List<GameObject>(); public readonly List<(Rect r, float high)> Walls = new List<(Rect, float)>(); public Transform Stage; public bool Away;      // Away: in a place of its own
         }
         Odd odd; Vector3 oddWind; string oddSet; int oddTruth = -1; float oddDue = 240;
@@ -97,7 +97,7 @@ namespace PocketPet
 
         void OddClear()
         {
-            var o = odd; odd = null; oddWind = Vector3.zero; if (o == null) return; foreach (var g in o.Things) if (g != null) Destroy(g); if (o.Stage != null) { FreePlane(o.Stage); } SkyOn(false);
+            var o = odd; odd = null; oddWind = Vector3.zero; oddFog = 0; if (o == null) return; foreach (var g in o.Things) if (g != null) Destroy(g); if (o.Stage != null) { FreePlane(o.Stage); } SkyOn(false);
         }
 
         /// Down and stopped where it ends: what it was worth to them.
@@ -107,7 +107,7 @@ namespace PocketPet
         }
 
         /// You got out, or she went in, before it was done.
-        void OddOver(bool wreck) { var o = odd; OddClear(); if (o != null && !wreck) Toast("You walked away from it. They'll remember that.", true); }
+        void OddOver(bool wreck) { var o = odd; OddClear(); if (o != null && !o.Sim && !wreck) Toast("You walked away from it. They'll remember that.", true); }
 
         bool OddWall(Vector3 p) { if (odd == null) return false; foreach (var (r, high) in odd.Walls) if (p.y < high && r.Contains(new Vector2(p.x, p.z))) return true; return false; }
 

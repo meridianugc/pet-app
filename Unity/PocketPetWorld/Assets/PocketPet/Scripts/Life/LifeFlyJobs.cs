@@ -94,7 +94,7 @@ namespace PocketPet
             else if (jumpButton != null) On(jumpButton.gameObject, false);
             JobHudTick(j);
             // Down where they wanted to go and standing still: that's the job.
-            if (!j.Down && j.Kind != 5 && s == null && f.OnGround && f.V < 0.7f && f.Lever < 0.05f && StripAt(f.Pos, j.Land == Strips()[0] ? 70 : 14) == j.Land) JobDone(j);
+            if (!j.Down && j.Kind != 5 && !(odd != null && odd.Sim) && s == null && f.OnGround && f.V < 0.7f && f.Lever < 0.05f && StripAt(f.Pos, j.Land == Strips()[0] ? 70 : 14) == j.Land) JobDone(j);
         }
 
         /// Close enough for pictures: they lean to the window and shoot.
