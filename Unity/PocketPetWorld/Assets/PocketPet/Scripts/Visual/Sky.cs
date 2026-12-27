@@ -211,6 +211,9 @@ namespace PocketPet
             mat.SetFloat(Night, 1 - day); mat.SetFloat(DipId, Dip);
             mat.SetVector(SunDir, toSun); mat.SetVector(MoonDir, toMoon);
             mat.SetVector(Drift, new Vector4(drift + dayNumber * 0.37f, drift * 0.35f, 0, 0));
+            // A war zone fills the mirror itself, and home gets its own back afterwards.
+            if (WarLight.On) return;
+            if (warMirror) { warMirror = false; mirrorFace = -1; mirrorHour = -40; }
             RenderSettings.reflectionIntensity = inside ? 0.45f : 1;
             if (mirrorFace < 0)
             {
@@ -228,7 +231,17 @@ namespace PocketPet
             mat.SetColor(Zenith, C("#8FA0AE")); mat.SetColor(Horizon, haze * 1.12f); mat.SetColor(Ground, haze * 0.8f); mat.SetColor(SunColor, sun);
             var glow = C("#FFB070"); glow.a = 0.6f; mat.SetColor(Glow, glow); mat.SetColor(Lit, C("#EADFCB")); mat.SetColor(Shade, C("#B5A48C"));
             mat.SetFloat(Cover, 0.5f); mat.SetFloat(Night, 0); mat.SetVector(SunDir, toSun);
+            // Metal and glass mirror this sky, not the one at home, which may be in the middle of its night.
+            RenderSettings.reflectionIntensity = 1;
+            if (!warMirror) { warMirror = true; mirrorFace = -1; mirrorHour = -40; }
+            if (mirrorFace < 0)
+            {
+                mZenith = C("#8FA0AE").linear; mHorizon = haze.linear * 1.2f; mGround = haze.linear * 0.45f; mSun = sun.linear; mGlow = glow.linear; mGlow.a = glow.a;
+                mLit = C("#EADFCB").linear; mShade = C("#B5A48C").linear; mCity = Color.black; mSunDir = toSun; mCover = 0.5f; mNight = 0;
+            }
+            TickMirror(17);
         }
+        static bool warMirror;
 
         /// The fill colors above are written as light amounts; RenderSettings wants screen colors.
         static Color Lin(Color c) => c.gamma;

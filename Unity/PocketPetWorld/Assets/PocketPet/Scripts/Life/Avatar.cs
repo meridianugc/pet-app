@@ -154,7 +154,7 @@ namespace PocketPet
                     int dot = tex.IndexOf('.'); if (dot >= 0) tex = tex.Substring(0, dot);
                     switch (zone)
                     {
-                        case "Skin": mats[i] = RealMat("Skin", face, skinC, skin >= 3 ? 1.45f : 1.12f, 0.42f, 1, 60, 0.5f); break;
+                        case "Skin": mats[i] = RealMat("Skin", face, skinC, skin >= 3 ? 1.45f : 1.12f, 0.42f, 1, 60, 0.5f); if (top >= 111 && top <= 113) mats[i] = GearMat(mats[i], top, topC); break;
                         case "Eyes": mats[i] = RealMat("Eye", iris, Color.white, 1, 0.93f, 0); break;
                         case "Teeth": mats[i] = RealMat("Eye", "teeth", Color.white, 0.8f, 0.7f, 0); break;
                         case "Lashes": mats[i] = RealMat("Lash", "lashes", Color.Lerp(hairC, Color.black, 0.65f), 1.2f, 0.1f, 0); break;
@@ -182,6 +182,17 @@ namespace PocketPet
             return m;
         }
 
+        /// Gloves, and sleeves in the uniform's print down to them, on arms the shirt leaves bare.
+        static Material GearMat(Material skin, int pick, Color tint)
+        {
+            string key = "gear" + pick + skin.name + skin.GetColor("_BaseColor");
+            if (realMats.TryGetValue(key, out var m) && m != null) return m;
+            m = new Material(skin) { name = skin.name };
+            var c = Camos[pick - 111]; m.SetTexture("_Camo", Tex("camo")); m.SetFloat("_Gear", pick); m.SetColor("_Sleeve", tint);
+            m.SetColor("_Camo1", Shapes.Hex(c[0])); m.SetColor("_Camo2", Shapes.Hex(c[1])); m.SetColor("_Camo3", Shapes.Hex(c[2]));
+            return realMats[key] = m;
+        }
+
         /// Tattoos on the forearm, the back of the hand and the neck: 0 for bare skin, or a design (1-8) from the
         /// flash sheet at Iron & Ink. Takes effect at the next Rebuild.
         public int[] Ink;
@@ -197,7 +208,7 @@ namespace PocketPet
                 for (int i = 0; i < mats.Length; i++)
                 {
                     if (mats[i] == null || !mats[i].name.StartsWith("Real skin_")) continue;
-                    string key = "ink" + Ink[0] + "," + Ink[1] + "," + Ink[2] + mats[i].name + mats[i].GetColor("_BaseColor");
+                    string key = "ink" + Ink[0] + "," + Ink[1] + "," + Ink[2] + mats[i].name + mats[i].GetColor("_BaseColor") + mats[i].GetFloat("_Gear");
                     if (!realMats.TryGetValue(key, out var m) || m == null)
                     {
                         m = new Material(mats[i]) { name = mats[i].name };

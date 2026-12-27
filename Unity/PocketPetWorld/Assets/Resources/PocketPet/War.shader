@@ -84,7 +84,9 @@ Shader "PocketPet/War"
                     sun *= MainLightRealtimeShadow(TransformWorldToShadowCoord(i.place.xyz + i.normal.xyz * 0.05));
                 // Bumps still read in the shade: what looks up sees more sky.
                 half shade = 1 + 0.55 * (n.y - i.normal.y) + 0.35 * dot(n.xz - i.normal.xz, toSun.xz);
-                half3 all = light.rgb * _WarSun.w * shade + _WarSun.rgb * sun;
+                // Deep in a house the eye opens up: the darkest corners keep a little of the dust's own light.
+                half3 low = light.rgb * _WarSun.w; low += half3(0.150, 0.125, 0.098) * exp(-5 * dot(low, half3(0.3, 0.59, 0.11)));
+                half3 all = low * shade + _WarSun.rgb * sun;
                 float3 f = _WarFlash.xyz - i.place.xyz; half far = dot(f, f) * _WarFlash.w;
                 UNITY_BRANCH if (far < 1) all += _WarFlashColor.rgb * (1 - far) * (1 - far) * saturate(dot(n, normalize((half3)f)) * 0.8 + 0.2);
                 half3 c = paint * all;

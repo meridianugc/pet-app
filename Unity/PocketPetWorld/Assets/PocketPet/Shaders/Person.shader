@@ -20,6 +20,8 @@ Shader "PocketPet/Person"
         _Camo1 ("Light patches", Color) = (1, 1, 1, 1)
         _Camo2 ("Dark patches", Color) = (1, 1, 1, 1)
         _Camo3 ("Flecks", Color) = (1, 1, 1, 1)
+        _Gear ("Gloves and sleeves on the arms (0 bare)", Float) = 0
+        _Sleeve ("The sleeve's own color", Color) = (1, 1, 1, 1)
         [KeywordEnum(Cloth, Skin, Hair, Eye)] _Kind ("Kind", Float) = 0
         [Toggle(_SMOOTH_EDGES)] _SmoothEdges ("Smooth edges (needs MSAA)", Float) = 0
         [HideInInspector] _AlphaToMask ("", Float) = 0
@@ -40,8 +42,8 @@ Shader "PocketPet/Person"
 
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
-            half4 _BaseColor, _Camo1, _Camo2, _Camo3;
-            float _Gain, _Smoothness, _Bump, _FineTile, _FineBump, _CamoTile;
+            half4 _BaseColor, _Camo1, _Camo2, _Camo3, _Sleeve;
+            float _Gain, _Smoothness, _Bump, _FineTile, _FineBump, _CamoTile, _Gear;
             float4 _InkPick;
             float _Kind, _SmoothEdges, _AlphaToMask, _Cull, _Soft, _SrcBlend, _DstBlend, _ZWrite;
         CBUFFER_END
@@ -141,6 +143,19 @@ Shader "PocketPet/Person"
                     half3 f = UnpackNormalScale(SAMPLE_TEXTURE2D(_Fine, sampler_Fine, i.uv * _FineTile), _FineBump * close);
                     b = normalize(half3(b.xy + f.xy, b.z));
                 #endif
+                #if defined(_KIND_SKIN)
+                    // Dressed for war: in the skin picture the hands lie along the bottom, the arms at the top corners.
+                    half glove = _Gear > 0 && i.uv.y < 0.2 && i.uv.x > 0.355 && i.uv.x < 0.775;
+                    half sleeve = _Gear > 0 && i.uv.y > 0.73 && i.uv.y < 0.9 && (i.uv.x < 0.215 || (i.uv.x > 0.545 && i.uv.x < 0.76 && i.uv.y > 0.79));
+                    half4 print = 0;
+                    UNITY_BRANCH if (glove + sleeve > 0)
+                    {
+                        print = SAMPLE_TEXTURE2D_GRAD(_Camo, sampler_Camo, i.uv * 4, ddx(i.uv) * 4, ddy(i.uv) * 4);
+                        // Cloth pushed into folds round the arm, deeper where the noise says so.
+                        half fold = cos(i.uv.x * 560 + print.a * 5 + i.uv.y * 60) * (0.12 + print.a * 0.4) * sleeve;
+                        b = normalize(half3(b.xy * 0.35 + half2(fold, 0), b.z));
+                    }
+                #endif
                 half3 side = normalize(i.tangentWS.xyz), bit = cross(vn, side) * i.tangentWS.w;
                 half3 n = normalize(side * b.x + bit * b.y + vn * b.z);
 
@@ -166,6 +181,10 @@ Shader "PocketPet/Person"
                     s.albedo = lerp(s.albedo, s.albedo * half3(0.10, 0.12, 0.15), ink * 0.9);
                     // Lips and the oily middle of the face shine a little more than the rest.
                     half red = saturate((t.r - t.g) * 3.5); s.smoothness += red * 0.12 - (1 - nv) * 0.12;
+                    half dressed = saturate(glove + sleeve);
+                    half3 worn = glove > 0 ? half3(0.085, 0.066, 0.043) * (0.45 + t.g * 0.8) : lerp(lerp(lerp(_Sleeve.rgb, _Camo1.rgb, print.r), _Camo2.rgb, print.g), _Camo3.rgb, print.b) * 0.95;
+                    worn = lerp(worn, half3(0.275, 0.205, 0.107), print.a * (glove > 0 ? 0.18 : 0.35));
+                    s.albedo = lerp(s.albedo, worn, dressed); s.smoothness = lerp(s.smoothness, glove > 0 ? 0.3 : 0.15, dressed);
                 #elif defined(_KIND_HAIR)
                     s.albedo *= front ? 1 : 0.6; s.smoothness = 0.18;
                 #endif
@@ -184,9 +203,9 @@ Shader "PocketPet/Person"
                 #if defined(_KIND_SKIN)
                     // Light sinks in and comes out red where the face turns away from it.
                     half3 wrap = saturate((sl + half3(0.42, 0.16, 0.10)) / (1 + half3(0.42, 0.16, 0.10)));
-                    c += s.albedo * lamp * max(wrap - saturate(nl), 0) * half3(0.95, 0.55, 0.45);
+                    c += s.albedo * lamp * max(wrap - saturate(nl), 0) * half3(0.95, 0.55, 0.45) * (1 - dressed);
                     half thin = pow(saturate(dot(view, -sun.direction)), 4) * (1 - nv);      // ears and nose edges against the sun
-                    c += s.albedo * half3(1, 0.32, 0.2) * lamp * thin * 0.7;
+                    c += s.albedo * half3(1, 0.32, 0.2) * lamp * thin * 0.7 * (1 - dressed);
                 #elif defined(_KIND_HAIR)
                     // Two shines along the strands: a pale one, and a wider one in the hair's own color.
                     half3 strand = normalize(half3(0, -1, 0) + vn * dot(half3(0, 1, 0), vn) + half3(0.001, 0, 0));
