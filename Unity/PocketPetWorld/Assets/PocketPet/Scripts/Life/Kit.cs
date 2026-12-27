@@ -284,14 +284,21 @@ namespace PocketPet
         {
             // Abroad, where sheets are laid at their place in the world, a ramp down to a garage is a hole in each of them.
             if (r.yMax < -5000)
+            {
+                List<Rect> left = null;
                 foreach (var b in Basement.All)
                 {
                     // Lower than the street (the sea under a quay) it would run through the hall too.
                     if (!b.Far || y > b.Origin.y + 1.5f || y < b.Origin.y - b.Deep - 1) continue;
-                    var cut = y < b.Origin.y - 0.3f ? b.Whole : b.Cut; if (!cut.Overlaps(r)) continue;
-                    foreach (var part in Basement.Without(new List<Rect> { r }, cut)) if (part.width > 0.005f && part.height > 0.005f) Ground(m, part, y, uv);
-                    return;
+                    var cut = y < b.Origin.y - 0.3f ? b.Whole : b.Cut; if (cut.Overlaps(r)) left = Basement.Without(left ?? new List<Rect> { r }, cut);
                 }
+                if (left != null) { foreach (var part in left) if (part.width > 0.005f && part.height > 0.005f) Sheet(m, part, y, uv); return; }
+            }
+            Sheet(m, r, y, uv);
+        }
+
+        void Sheet(Material m, Rect r, float y, float uv)
+        {
             Quad(m, new Vector3(r.xMin, y, r.yMin), new Vector3(r.xMin, y, r.yMax), new Vector3(r.xMax, y, r.yMax), new Vector3(r.xMax, y, r.yMin),
                 new Vector2(r.xMin, r.yMin) * uv, new Vector2(r.xMin, r.yMax) * uv, new Vector2(r.xMax, r.yMax) * uv, new Vector2(r.xMax, r.yMin) * uv);
         }

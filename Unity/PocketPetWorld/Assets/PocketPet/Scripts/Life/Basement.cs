@@ -81,6 +81,8 @@ namespace PocketPet
             ramp = Rect.MinMaxRect(RampX - Wall, RampA - 5, RampX + Wall, RampB + 0.5f);
             bounds = ramp; foreach (var r in Rooms) bounds = Join(bounds, r); bounds = Join(bounds, Cab);
             around = OnMap(bounds);
+            Cut = OnMap(Rect.MinMaxRect(RampX - Wall, RampA, RampX + Wall, Roof));
+            Whole = OnMap(Rect.MinMaxRect(bounds.xMin - 0.4f, RampA, bounds.xMax + 0.4f, bounds.yMax + 0.4f));
             return this;
         }
         static Rect Join(Rect a, Rect b) => Rect.MinMaxRect(Mathf.Min(a.xMin, b.xMin), Mathf.Min(a.yMin, b.yMin), Mathf.Max(a.xMax, b.xMax), Mathf.Max(a.yMax, b.yMax));
@@ -100,10 +102,10 @@ namespace PocketPet
             return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z), Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z));
         }
         /// The open cut the ramp runs in: a hole in every sheet of ground above it.
-        public Rect Cut => OnMap(Rect.MinMaxRect(RampX - Wall, RampA, RampX + Wall, Roof));
+        public Rect Cut { get; private set; }
 
         /// The whole of it, ramp and hall: nothing that lies lower than the street (the sea under a quay) may run through.
-        public Rect Whole => OnMap(Rect.MinMaxRect(bounds.xMin - 0.4f, RampA, bounds.xMax + 0.4f, bounds.yMax + 0.4f));
+        public Rect Whole { get; private set; }
 
         public Vector3 LiftStand => Level(World(Cab.center.x, 0, Cab.yMax + 1.5f));
         public Vector3 LiftCab => Level(World(Cab.center.x, 0, Cab.center.y));
