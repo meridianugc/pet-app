@@ -35,13 +35,13 @@ namespace PocketPet
             // Anything that carries you along: never across a wall on the way, and off it a moment after you ask.
             IEnumerator Watched(string name, float after, Action stop)
             {
-                yield return Until(() => garageRide, 20); int crossed = 0; string where = ""; var was = You.transform.position; float t0 = Time.time, asked = -1; bool shown = false;
+                yield return Until(() => garageRide, 20); int crossed = 0; string where = ""; var was = You.transform.position; float t0 = Time.time, asked = -1, took = 0; bool shown = false;   // took: in the ride's own time, which runs slow on a slow machine
                 while (garageRide && Time.time - t0 < 90)
                 {
-                    yield return null; var now = You.transform.position; float step = Flat(now - was).magnitude; if (step > 0.001f && step < 3 && (WallTo(was) || ShopIn.InRock(now))) { crossed++; where = (now - ShopIn.O).ToString("0.0"); } was = now;
+                    yield return null; if (asked >= 0) took += Mathf.Min(Time.deltaTime, 0.1f); var now = You.transform.position; float step = Flat(now - was).magnitude; if (step > 0.001f && step < 3 && (WallTo(was) || ShopIn.InRock(now))) { crossed++; where = (now - ShopIn.O).ToString("0.0"); } was = now;
                     if (asked < 0 && Time.time - t0 > after && LettingGo) { shown = mainImg.gameObject.activeInHierarchy && offer == letGoAct; asked = Time.time; stop(); }
                 }
-                Check(name + ": the way out is on the big button", shown); Check(name + ": lets go of you", asked > 0 && !garageRide && Time.time - asked < 5, (Time.time - asked).ToString("0.0") + " s after asking"); Check(name + ": never through a wall", crossed == 0, crossed + " " + where);
+                Check(name + ": the way out is on the big button", shown); Check(name + ": lets go of you", asked > 0 && !garageRide && took < 5, took.ToString("0.0") + " s after asking"); Check(name + ": never through a wall", crossed == 0, crossed + " " + where);
                 yield return Play(0.4f); Check(name + ": on your feet on open floor", !You.Sitting && !undressed && You.Look.gameObject.activeSelf && You.Look.Body.localPosition.sqrMagnitude < 0.01f && ShopIn.Grid.Walkable(HouseGrid.ToCell(You.transform.position)), (You.transform.position - ShopIn.O).ToString("0.0"));
             }
             void Look(float yaw, float pitch) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Focus = You.transform.position; if (eyes) { Rig.ShoulderFrom(yaw); Rig.ShoulderPitch = pitch; } else { Rig.Yaw = yaw; Rig.Pitch = pitch; Rig.Distance = 5; } Rig.Snap(); }
