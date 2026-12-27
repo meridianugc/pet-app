@@ -370,6 +370,8 @@ namespace PocketPet
         public static void Unload(Land l)
         {
             if (l == null || !l.Built || l == Here) return;
+            // First, so its shops are out of the way: their shapes are shared and stay for the next visit.
+            if (l.Id == "west" && Town.I != null) Town.I.WestDown();
             if (l.Root != null)
             {
                 foreach (var mf in l.Root.GetComponentsInChildren<MeshFilter>(true))
@@ -377,7 +379,6 @@ namespace PocketPet
                 UnityEngine.Object.Destroy(l.Root.gameObject);
             }
             Town.EuroClear(l);
-            if (l.Id == "west" && Town.I != null) Town.I.WestDown();
             l.Root = null; l.Built = false;
             l.Tiles.Clear(); l.Far.Clear(); l.Solids.Clear(); l.hash.Clear(); l.Dry.Clear(); l.Canals.Clear(); l.Water.Clear();
             l.Roads.Clear(); l.Parking.Clear(); l.Districts.Clear(); l.Spots.Clear(); l.Map.Clear(); l.Pins.Clear(); l.Always.Clear(); l.Ways.Clear(); l.Decks.Clear(); l.Tall.Clear();

@@ -9,7 +9,7 @@ namespace PocketPet
     /// works the pass, the flashing chains sign, and pie at the diner and cocoa at the store.
     public partial class Life
     {
-        ParticleSystem snowfall;
+        ParticleSystem snowfall; ParticleSystemRenderer snowRenderer;
         bool pineView, pineViewLock;
         Car plow;
         Renderer[] plowBeacons;
@@ -125,6 +125,7 @@ namespace PocketPet
             bool up = north || Mtn.Snowy(cam) || (Rig.Focus.x < Mtn.East - 30 && Rig.Focus.z > -560);
             snowfall.transform.position = cam + Vector3.up * 12 + Rig.Cam.transform.forward * 14;
             var em = snowfall.emission; em.rateOverTime = up ? (north ? NorthSnow : 420) : 0;
+            bool roofed = !Inside && Indoors(cam); if (snowRenderer == null) snowRenderer = snowfall.GetComponent<ParticleSystemRenderer>(); if (snowRenderer.enabled == roofed) snowRenderer.enabled = !roofed;      // none falls in a tunnel
             bool coast = !Inside && cam.x < -70 && cam.x > Mtn.East && cam.z < -625;
             if (!pineViewLock)
             {

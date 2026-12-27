@@ -102,7 +102,7 @@ namespace PocketPet
                         if (rows[j] > -16 && rows[j] < 470) { var r = West.RoadAt(x, z, 0.5f); if (r != null || Mathf.Abs(rows[j]) < 13.8f && x < 120) y -= 0.35f; }
                         p[i, j] = V(x, y, z);
                     }
-                    if (i % 9 == 8) yield return null;
+                    if (i % 3 == 2) yield return null;
                 }
                 var skin = new LandSkin();
                 skin.Add(p, (i, j, c, n) => rows[j] == rows[j + 1] && Mathf.Abs(c.x - West.TubeX) < 27 ? null : rows[j + 1] <= 104 && rows[j + 1] > 99 && Mathf.Abs(c.x - West.TubeX) < 27 && rows[j] == rows[j + 1] ? null : WestLand(c, n));
