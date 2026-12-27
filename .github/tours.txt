@@ -1,5 +1,1 @@
 whatcosts
-streetcost
-memory
-viewsall
-prison
