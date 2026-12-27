@@ -112,7 +112,7 @@ namespace PocketPet
             // ----- Bare walls, all over the map -----
             FileLadders(); var some = ladderBuildings.FindAll(b => b.foot.y > -5000 && b.top > 3.2f && b.top < 16); var rnd = new System.Random(5);
             for (int i = some.Count - 1; i > 0; i--) { int j = rnd.Next(i + 1); (some[i], some[j]) = (some[j], some[i]); }
-            int tried = 0, up = 0, shown = 0, seen = 0;
+            int tried = 0, up = 0, shown = 0, seen = 0, missed = 0; float sank = 0;
             foreach (var (foot, top) in some)
             {
                 if (tried >= 26) break; seen++;
@@ -126,13 +126,16 @@ namespace PocketPet
                 if (!ok) continue;
                 Rig.Cam.enabled = false; tried++; yield return GoSee(spot); Face(Quaternion.LookRotation(into).eulerAngles.y); yield return Push(Vector2.up); yield return Play(0.35f); yield return Free();
                 string said = JumpOffer.word; Press(); for (float t = 0; t < 1 && !OnLadder && !Leaping; t += Time.deltaTime) yield return null;
-                if (!OnLadder) { for (float t = 0; t < 3 && Leaping; t += Time.deltaTime) yield return null; Note("      at " + At(spot) + " didn't take hold (" + said + "; stood at " + At(You.transform.position) + ", wall " + faceFar.ToString("0.00") + " m off), " + top.ToString("0") + " m building"); continue; }
+                if (!OnLadder) { for (float t = 0; t < 3 && Leaping; t += Time.deltaTime) yield return null; Note("      at " + At(spot) + " didn't take hold (" + said + "; stood at " + At(You.transform.position) + ", wall " + faceFar.ToString("0.00") + " m off), " + top.ToString("0") + " m building"); if (missed++ < 6) yield return Still((1250 + missed) + "-no-hold"); continue; }
                 yield return Push(Vector2.up); float high = 0; bool took = false;
                 for (float t = 0; t < 30 && OnLadder; t += Time.deltaTime) { high = Mathf.Max(high, You.transform.position.y); if (!took && shown < 5 && You.transform.position.y > top * 0.45f) { took = true; shown++; yield return Still(Pic("by-hand")); } yield return null; }
                 yield return Free(); bool there = !OnLadder && Rooftops.On != null; if (there) up++; else Note("      at " + At(spot) + " on a " + top.ToString("0.0") + " m building: " + (OnLadder ? "hung at " : "fell to ") + At(You.transform.position) + ", highest " + high.ToString("0.0"));
+                if (there) sank = Mathf.Max(sank, You.Look.Body.localPosition.magnitude); else if (missed++ < 6) yield return Still((1250 + missed) + "-stuck");
                 if (there && shown < 9) { shown++; yield return Still(Pic("up-by-hand")); }
             }
             Check("bare walls climbed to the top", up >= tried * 0.85f && tried > 10, up + " of " + tried);
+
+            Check("your body comes up with you", sank < 0.05f, sank.ToString("0.00") + " m out of place");
 
             // ----- Ladders on the side of buildings -----
             tried = up = shown = 0; laddersAt = float.MaxValue;
