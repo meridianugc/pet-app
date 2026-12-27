@@ -369,7 +369,7 @@ namespace PocketPet
         {
             var shade = Ui.Panel("Out cold", Hud.Root, new Color(0, 0, 0, 0)); shade.sprite = null; shade.raycastTarget = false; Ui.Stretch(shade.rectTransform);
             for (float t = 0; t < 2.6f; t += Time.deltaTime) { shade.color = new Color(0, 0, 0, Mathf.Clamp01((t - 1.5f) / 0.9f)); yield return null; }
-            var at = You.transform.position; Gore.GetUp(You.Look, false); You.Place(at, You.transform.eulerAngles.y); Save.minute += 25; Save.hp = 34; dying = floored = false; fistsOn = false; yourPush = Vector3.zero; You.Look.Play("idle", true, true);
+            var at = You.transform.position; Gore.GetUp(You.Look, false); You.Place(at, You.transform.eulerAngles.y); if (StoryOn) { dying = floored = false; fistsOn = false; You.Look.Play("idle", true, true); StoryCaught("You got knocked out"); Destroy(shade.gameObject, 0.6f); yield break; } Save.minute += 25; Save.hp = 34; dying = floored = false; fistsOn = false; yourPush = Vector3.zero; You.Look.Play("idle", true, true);
             foreach (var b in brawls.ToArray()) if (!b.Beaten) Release(b, Scared.Doing.Watch, 0);
             for (float t = 0; t < 1.8f; t += Time.deltaTime) { float k = Mathf.Clamp01(t / 1.8f); shade.color = new Color(0, 0, 0, (1 - k) * (0.75f + 0.25f * Mathf.Cos(k * 16))); yield return null; }
             Destroy(shade.gameObject); Hud.Say("Ow. How long was I out?");

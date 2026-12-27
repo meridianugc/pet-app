@@ -335,6 +335,7 @@ namespace PocketPet
         // Living Town: what the neighbors remember about you.
         public List<LocalMemo> locals = new List<LocalMemo>();
         public List<Grudge> grudges = new List<Grudge>();
+        public StorySave story = new StorySave();
         public int mailDay = -99;      // the last time there was something in the mail for you
 
         static string PathOf => System.IO.Path.Combine(Application.persistentDataPath, "life.json");
@@ -397,7 +398,7 @@ namespace PocketPet
                         if (s.stamps == null) s.stamps = new List<string>();
                         if (s.beachHomes == null || s.beachHomes.Length < 6) { var bh = new int[6]; if (s.beachHomes != null) Array.Copy(s.beachHomes, bh, s.beachHomes.Length); s.beachHomes = bh; }
                         if (s.empire == null) s.empire = new EmpireSave();
-                        s.empire.Fix();
+                        s.empire.Fix(); s.story ??= new StorySave(); s.story.Fix();
                         s.Restock();
                         return s;
                     }

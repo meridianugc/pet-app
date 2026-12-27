@@ -261,13 +261,14 @@ namespace PocketPet
             IconButton(big, 16, PhoneH - 262 - gap - 92, left - 32, 76, "compass", "Take me there", Hud.Mint, Hud.Ink, () => TakeMeThere(p), 27);
 
             // The ten apps.
-            const float x0 = left + 24; float w = (PhoneW - x0 - gap * 4) / 5, h = (PhoneH - gap) / 2;
+            const float x0 = left + 24; int cols = Tale.copied || StoryOn || Tale.next > 0 ? 6 : 5; float w = (PhoneW - x0 - gap * (cols - 1)) / cols, h = (PhoneH - gap) / 2;
             int k = 0;
             void App(string name, string icon, string photo, string color, Action open, int badge = 0)
             {
-                var c = PhotoCard(body, x0 + k % 5 * (w + gap), k / 5 * (h + gap), w, h, PlacePhoto(photo), null, Shapes.Hex(color), false, open);
+                var c = PhotoCard(body, x0 + k % cols * (w + gap), k / cols * (h + gap), w, h, PlacePhoto(photo), null, Shapes.Hex(color), false, open);
                 Pic(c, icon, 16, h - 142, 74); Words(c, name, 18, h - 60, w - 30, 40, 26, Color.white); Badge(c, badge, 12, 12); k++;
             }
+            if (cols == 6) App("Story", "clapper-board", null, "#7A1F2B", OpenStoryApp, !StoryOn && StoryReady ? 1 : 0);
             App("Map", "world-map", "app-map", "#3FA8A0", () => OpenMap());
             App("My Places", "key", "app-places", "#D97757", OpenMyPlaces, EmpireBadge());
             App("For Sale", "house-with-garden", "app-sale", "#C9A227", OpenForSale);

@@ -144,8 +144,8 @@ namespace PocketPet
         void WindowTick(float dt)
         {
             CarHurtTick(dt);
-            bool can = InCar && MyCar != null && !MyCar.Spec.Bike && Dash != null && !StripOn && !SlideOn && !GpOn && !boating && !Hud.Busy && !testing && Save.permit | Save.dealOn;
-            int g = can ? WindowGun() : -1; bool trouble = can && (Save.wanted > 0 || foes.Exists(f => f.Active && !f.Calm && Flat(f.Pos - MyCar.transform.position).magnitude < 60));
+            bool can = InCar && MyCar != null && !MyCar.Spec.Bike && Dash != null && !StripOn && !SlideOn && !GpOn && !boating && !Hud.Busy && !testing && (Save.permit | Save.dealOn | StoryOn);
+            int g = can ? WindowGun() : -1; bool trouble = can && (Save.wanted > 0 || Hounded || wheels.Exists(x => x.Fleeing) || foes.Exists(f => f.Active && !f.Calm && Flat(f.Pos - MyCar.transform.position).magnitude < 60));
             bool show = can && (g >= 0 && (trouble || windowOut) || trouble);
             if (windowUi == null) { if (!show) return; SetUpWindowHud(); }
             Show(windowUi, show);
@@ -165,6 +165,7 @@ namespace PocketPet
             foreach (var f in foes) if (f.Active && !f.Calm) Try(BodyParts.Of(f.Body).Chest, f);
             if (windowFoe == null) foreach (var c in cruisers) if (c.Car != null && c.Leave < 0) { var t = c.Car.transform; for (int s = -1; s <= 1; s += 2) Try(t.TransformPoint(new Vector3(s * c.Car.Width * 0.49f, 0.34f, c.Car.Length * 0.31f)), null); Try(t.TransformPoint(new Vector3(0, FightMap.HeightOf(c.Car) * 0.8f, c.Car.Length * 0.12f)), null); }
 
+            if (windowFoe == null) { foreach (var x in hounds) if (x.Car != null && !x.Out) Try(x.Pos + Vector3.up * 0.95f, null); foreach (var x in wheels) if (x.Fleeing && x.Car != null) Try(x.Car.transform.TransformPoint(new Vector3(0, 0.45f, -x.Car.Length * 0.45f)), null); }
             if (Shooting && Rig.Mode == CameraRig.View.Scope) goal = windowGoal; else windowGoal = goal;      // a test picture from the side doesn't turn them round
             if (gunner == null) { var me = You.Look; gunner = Avatar.Spawn(car, me.Model, me.Skin, me.Hair, me.Top, me.Bottom, "You, out the window"); gunner.Play("idle", true, true); gunner.gameObject.AddComponent<NoLegs>().Body = gunner; }
             gunner.gameObject.SetActive(!ducked);
