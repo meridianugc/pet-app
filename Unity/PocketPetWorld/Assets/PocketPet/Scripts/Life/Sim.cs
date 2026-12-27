@@ -101,6 +101,32 @@ namespace PocketPet
             PathTo(target);
         }
 
+        /// A tap on the ground. You go there only if there's a way on open floor: never into a wall, never to the other
+        /// side of one. False if there isn't, and then whatever you were doing carries on.
+        public bool WalkToTap(Vector3 target, bool throughEyes)
+        {
+            var had = path; bool hadTapped = tapped; path = new List<Vector3>();
+            PathTo(target, true);
+            var way = path; path = had; tapped = hadTapped;
+            // Looking at a wall, the tap lands on the floor behind it: nobody means the long way round to there.
+            if (throughEyes && way.Count > 0 && Far(way) > Flat(target - transform.position).magnitude * 2.5f + 6) return false;
+            if (way.Count == 0) return false;
+            HopOff(); CancelAll(); if (Sitting || Lying) StandUp();
+            path = way; tapped = !byRoute; tapBest = float.MaxValue; tapStuck = 0;
+            return true;
+        }
+
+        float Far(List<Vector3> way) { float n = 0; var at = Flat(transform.position); foreach (var p in way) { n += Flat(p - at).magnitude; at = Flat(p); } return n; }
+
+        /// Where the walk you're on ends (the test tours look at this).
+        public Vector3? PathEnd => path.Count > 0 ? path[path.Count - 1] : (Vector3?)null;
+        public IReadOnlyList<Vector3> PathAhead => path;
+        /// Pushing the stick and getting nowhere.
+        public bool Pushing => Driving && driveInput.sqrMagnitude > 0.02f && moveSpeed < 0.05f;
+
+        bool tapped, byRoute;        // walking to a tapped spot out in town: walls stop you there too
+        float tapBest, tapStuck;
+
         /// Straight there, whatever is in between (into and out of an elevator).
         public void StepTo(Vector3 target) { path.Clear(); path.Add(new Vector3(target.x, 0, target.z)); }
 
@@ -113,9 +139,9 @@ namespace PocketPet
 
         /// Inside the home grid, walk around walls; out in town, walk straight along the
         /// street, going in and out through the front walk or the driveway.
-        void PathTo(Vector3 target)
+        void PathTo(Vector3 target, bool tap = false)
         {
-            path.Clear();
+            path.Clear(); tapped = byRoute = false;
             // Up on a roof: straight across it, or not at all.
             if (Rooftops.On != null) { if (ClearTo(target)) path.Add(new Vector3(target.x, 0, target.z)); return; }
             var g = Grid;
@@ -126,7 +152,7 @@ namespace PocketPet
             // Inside a shop, the vault or any other room, there's no walking out into town:
             // doors and stairs move you. (Walking would cut across empty space to the house.)
             if (grid != null && grid != home.Grid && !toIn) return;
-            if (fromIn && toIn) { GridPath(from, to, flat); return; }
+            if (fromIn && toIn) { GridPath(from, to, flat, tap); return; }
             if (fromIn)
             {
                 var gate = Nearest(flat);
@@ -140,12 +166,12 @@ namespace PocketPet
                 path.Add(gate);
                 var cells = g.FindPath(HouseGrid.ToCell(gate), to);
                 for (int i = 1; i < cells.Count; i++) path.Add(HouseGrid.ToWorld(cells[i]));
-                path.Add(flat);
+                if (EndsAt(cells, to, flat, tap)) path.Add(flat);
                 return;
             }
             // In and around a parking garage: round the parked cars, on the level you're on.
             var way = ParkingGarage.Route(transform.position, flat, ParkingGarage.FootY);
-            if (way != null) { path.AddRange(way); return; }
+            if (way != null) { path.AddRange(way); byRoute = true; return; }
             path.Add(flat);
         }
 
@@ -154,13 +180,37 @@ namespace PocketPet
 
         static Vector3 Nearest(Vector3 p) => (Gates[0] - p).sqrMagnitude < (Gates[1] - p).sqrMagnitude ? Gates[0] : Gates[1];
 
-        void GridPath(Vector2Int from, Vector2Int to, Vector3 target)
+        /// May the walk end on the exact spot asked for, and not in the middle of the last open square? A tap only if
+        /// that square is open floor. A thing's stand can be tight against its furniture, but never behind a wall.
+        bool EndsAt(List<Vector2Int> cells, Vector2Int to, Vector3 target, bool tap)
+        {
+            var last = cells[cells.Count - 1];
+            if (last == to) return true;
+            return !tap && !Grid.Walkable(to) && Flat(target - HouseGrid.ToWorld(last)).magnitude < 2.2f && !WallBetween(HouseGrid.ToWorld(last), target);
+        }
+
+        bool WallBetween(Vector3 a, Vector3 b)
+        {
+            var g = Grid; var d = Flat(b - a); int n = Mathf.Max(1, Mathf.CeilToInt(d.magnitude / 0.05f)); var prev = HouseGrid.ToCell(a);
+            for (int i = 1; i <= n; i++)
+            {
+                var c = HouseGrid.ToCell(a + d * ((float)i / n)); if (c == prev) continue;
+                if (c.x == prev.x || c.y == prev.y) { if (g.HasWall(prev, c)) return true; }
+                else { var c1 = new Vector2Int(c.x, prev.y); var c2 = new Vector2Int(prev.x, c.y); if ((g.HasWall(prev, c1) || g.HasWall(c1, c)) && (g.HasWall(prev, c2) || g.HasWall(c2, c))) return true; }
+                prev = c;
+            }
+            return false;
+        }
+
+        void GridPath(Vector2Int from, Vector2Int to, Vector3 target, bool tap = false)
         {
             var cells = Grid.FindPath(from, to);
             int start = path.Count;
             for (int i = 1; i < cells.Count; i++) path.Add(HouseGrid.ToWorld(cells[i]));
-            if (path.Count > start) path[path.Count - 1] = target;
-            else if ((target - transform.position).magnitude < 1.5f) path.Add(target);
+            if (path.Count > start) { if (EndsAt(cells, to, target, tap)) path[path.Count - 1] = target; }
+            else if (from == to) path.Add(target);
+            // One step with no way round: up from a seat, or in between the furniture to a thing. Not through a wall.
+            else if (Flat(target - transform.position).magnitude < 1.5f && (tap ? Grid.Walkable(to) && !Grid.Walkable(from) : !Grid.Walkable(to) || !Grid.Walkable(from)) && !WallBetween(transform.position, target)) path.Add(target);
             // Pull the path straight: skip cell centers whenever the next point is in clear view,
             // so your sim walks in smooth lines instead of zig-zagging cell to cell.
             var at = start == 0 ? Flat(transform.position) : path[start - 1];
@@ -546,6 +596,15 @@ namespace PocketPet
                 float want = Mathf.Min(top, Mathf.Max(0.55f, left * 2.0f));
                 pathSpeed = Mathf.MoveTowards(pathSpeed, want, dt * (want > pathSpeed ? 5.5f : 9f));
                 float move = pathSpeed * dt;
+                if (tapped && InTown(transform.position))
+                {
+                    // Out in town a tap walks the way the stick does: along walls and fences, never through them.
+                    var by = Slide(d.normalized * Mathf.Min(move, d.magnitude)); transform.position += by; step = by;
+                    float to = Flat(target - transform.position).magnitude;
+                    if (to < tapBest - 0.02f) { tapBest = to; tapStuck = 0; } else tapStuck += dt;
+                    if (to < 0.12f) { path.RemoveAt(0); tapBest = float.MaxValue; } else if (tapStuck > 0.6f) { path.Clear(); tapped = false; }
+                }
+                else
                 if (d.magnitude <= move) { transform.position = new Vector3(target.x, Rooftops.On != null ? transform.position.y : 0, target.z); path.RemoveAt(0); step = d; }
                 else { transform.position += d.normalized * move; step = d; }
                 // Start turning into the next leg just before the corner, so turns are curves.

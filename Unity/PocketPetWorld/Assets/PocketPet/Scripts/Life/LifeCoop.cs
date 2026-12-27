@@ -383,7 +383,7 @@ namespace PocketPet
         int CarKind(Car c)
         {
             if (c == MyCar && !riding) return Mathf.Clamp(Save.car, 0, Car.Lineup.Length - 1);
-            if (c.Spec.Bike) return MotoKind;
+            if (c.Spec.Bike) { var fit = c.GetComponent<DirtBike>()?.Fit; return fit != null ? Motorcycles.Code(fit) : MotoKind; }
             int i = Array.IndexOf(Car.Lineup, c.Spec);
             if (i >= 0) return i;
             i = Array.IndexOf(DuneRides, c.Spec);
@@ -391,7 +391,7 @@ namespace PocketPet
         }
 
         const int MotoKind = 200;
-        static Car.Model CarSpec(int kind) => kind == MotoKind ? DirtBike.Spec : kind >= 100 && kind - 100 < DuneRides.Length ? DuneRides[kind - 100] : Car.Lineup[Mathf.Clamp(kind, 0, Car.Lineup.Length - 1)];
+        static Car.Model CarSpec(int kind) => Motorcycles.IsCode(kind) ? Motorcycles.Spec(Motorcycles.FromCode(kind)) : kind == MotoKind ? DirtBike.Spec : kind >= 100 && kind - 100 < DuneRides.Length ? DuneRides[kind - 100] : Car.Lineup[Mathf.Clamp(kind, 0, Car.Lineup.Length - 1)];
 
         void Heard(string line)
         {

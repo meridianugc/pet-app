@@ -276,6 +276,7 @@ namespace PocketPet
         void OpenMarket(int tab)
         {
             marketTab = tab;
+            if (tab == 4) { OpenKingpin(); return; }
             var card = Hud.OpenModal("Market", new Vector2(700, 812), out var body);
             card.GetComponent<Image>().color = PhoneBg;
             string[] tabs = { "Prices", "Clients", "Brand", "Case", "Kingpin" };
@@ -295,8 +296,7 @@ namespace PocketPet
             if (tab == 0) PricesTab(body);
             else if (tab == 1) ClientsTab(body);
             else if (tab == 2) BrandTab(body);
-            else if (tab == 3) CaseTab(body);
-            else EmpireTab(body);
+            else CaseTab(body);
         }
 
         void PricesTab(RectTransform body)

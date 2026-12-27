@@ -1,0 +1,81 @@
+at the end of I-10: 2066 MB
+      0 m  home -1100,-105  height 0.0  0 m/s  2078 MB  pieces up 0  slowest step 41.5 ms
+    200 m  home -1298,-115  height 0.0  14 m/s  1884 MB  pieces up 60  slowest step 45.7 ms
+  went over to the West at 10.4 m/s: car 0.002 m off, height -0.031, camera 0.34 m (one frame's drive is 0.35)
+    400 m  shore 207,384  height -13.5  17 m/s  1658 MB  pieces up 59  slowest step 59.1 ms
+    600 m  shore 207,184  height -4.0  11 m/s  1661 MB  pieces up 68  slowest step 12.6 ms
+    800 m  shore 144,12  height 0.0  16 m/s  1767 MB  pieces up 80  slowest step 24.6 ms
+   1001 m  shore -56,8  height 0.0  16 m/s  1854 MB  pieces up 103  slowest step 25.9 ms
+   1200 m  shore -256,8  height 0.0  17 m/s  1880 MB  pieces up 123  slowest step 23.8 ms
+   1400 m  shore -456,8  height 0.0  15 m/s  1861 MB  pieces up 136  slowest step 20.3 ms
+   1600 m  shore -655,8  height 0.0  17 m/s  1869 MB  pieces up 135  slowest step 16.7 ms
+   1800 m  shore -856,8  height 0.0  17 m/s  1814 MB  pieces up 126  slowest step 17.0 ms
+   2000 m  shore -1055,-1  height 0.0  15 m/s  1803 MB  pieces up 117  slowest step 23.0 ms
+   2200 m  shore -1254,-21  height 0.0  17 m/s  1780 MB  pieces up 103  slowest step 11.7 ms
+   2400 m  shore -1452,-52  height 0.0  13 m/s  1803 MB  pieces up 89  slowest step 15.8 ms
+   2600 m  shore -1647,-94  height 0.0  17 m/s  1775 MB  pieces up 67  slowest step 3.2 ms
+PASS  west: 2733 m in 229 s, stuck 0, biggest jolt 0.00 m at 207,484, camera 6.30 m, biggest drop in a frame 0.05 m, late pieces 0 
+      0 m  shore -1778,-145  height 0.0  1 m/s  1812 MB  pieces up 54  slowest step 0.5 ms
+    200 m  shore -1584,-96  height 0.0  16 m/s  1795 MB  pieces up 59  slowest step 16.7 ms
+    400 m  shore -1387,-58  height 0.0  17 m/s  1816 MB  pieces up 80  slowest step 16.7 ms
+    600 m  shore -1189,-30  height 0.0  17 m/s  1812 MB  pieces up 98  slowest step 26.7 ms
+    800 m  shore -990,-13  height 0.0  15 m/s  1774 MB  pieces up 111  slowest step 37.3 ms
+   1000 m  shore -790,-8  height 0.0  17 m/s  1863 MB  pieces up 125  slowest step 21.8 ms
+   1201 m  shore -590,-8  height 0.0  17 m/s  1817 MB  pieces up 130  slowest step 31.2 ms
+   1400 m  shore -390,-8  height 0.0  17 m/s  1807 MB  pieces up 134  slowest step 21.9 ms
+   1600 m  shore -190,-8  height 0.0  17 m/s  1886 MB  pieces up 128  slowest step 33.1 ms
+   1800 m  shore 10,-8  height 0.0  13 m/s  1794 MB  pieces up 113  slowest step 9.5 ms
+   2000 m  shore 199,29  height 0.0  17 m/s  1772 MB  pieces up 92  slowest step 16.0 ms
+   2200 m  shore 223,223  height -8.0  18 m/s  1811 MB  pieces up 86  slowest step 6.2 ms
+   2400 m  shore 223,424  height -10.7  16 m/s  1722 MB  pieces up 66  slowest step 0.4 ms
+  came home at 14.7 m/s: car 0.000 m off, height 0.031, camera 0.49 m (one frame's drive is 0.49)
+   2600 m  home -1261,-120  height 0.0  16 m/s  2156 MB  pieces up 72  slowest step 24.1 ms
+PASS  home, fast: 2705 m in 203 s, stuck 0, biggest jolt 0.00 m at -40,-8, camera 5.83 m, biggest drop in a frame 0.06 m, late pieces 0 
+back at Pinecrest: PASS home, 2156 MB
+longest single steps:
+    57.3 ms  Ocean Ave
+    45.7 ms  land: ground
+    38.1 ms  Pier coaster
+    34.5 ms  Pier stands
+    30.3 ms  land: horizon
+    27.4 ms  Pier life
+    27.0 ms  land: hills
+    25.9 ms  nd St
+    25.8 ms  Pier wheel
+    25.7 ms  Palisades Park
+    24.0 ms  California Incline
+    23.5 ms  Santa Monica  west
+    22.9 ms  Sunset Blvd
+    21.0 ms  California Ave
+    20.8 ms  Chautauqua Blvd
+    20.7 ms  Pier deck
+    19.9 ms  Wilshire Blvd
+    17.4 ms  Santa Monica Blvd
+    17.3 ms  West Channel Rd
+    16.9 ms  Via De Las Olas
+    16.6 ms  Washington Ave
+    16.5 ms  Idaho Ave
+    15.5 ms  Tunnel
+    15.5 ms  Palisades Park -
+    15.4 ms  Arizona Ave
+    15.1 ms  Broadway
+    14.9 ms  Pacific Coast Hwy
+    14.6 ms  Colorado Ave
+    14.3 ms  Bluffs
+    10.0 ms  Santa Monica - west
+     8.4 ms  land: far blocks
+     8.2 ms  Santa Monica - east
+     7.1 ms  Santa Monica  east
+     7.1 ms  Pier bridge
+     6.8 ms  Bluffs -
+     5.9 ms  Road works
+     5.9 ms  Beach -
+     5.3 ms  Beach lot pier
+     4.7 ms  Footbridge
+     4.0 ms  Beach
+     3.5 ms  Highway side
+     3.3 ms  Beach houses
+     3.2 ms  land: city behind
+     2.2 ms  Palisades homes
+     1.5 ms  Beach lot Will Rogers
+no errors

@@ -49,7 +49,7 @@ namespace PocketPet
         OwnPlace PlaceOf(string key) => EveryPlace.Find(p => p.Key == key);
         bool Owns(OwnPlace p) => p.Home != null ? OwnsHome(p.Home) > 0 : p.Biz != null ? E.Get(p.Key) != null : p.Shop >= 0 ? OwnsShop(p.Key) : R.office;
 
-        static string LandName(string land) => land == "italy" ? "Italy" : land == "" ? "Home" : "Sweden";
+        static string LandName(string land) => land == "italy" ? "Italy" : land == "" ? "Home" : land == "west" ? "California" : "Sweden";
         /// The far north is Sweden too, just its own piece of map.
         static string Nation(string land) => land == "norrland" ? "sweden" : land;
 
@@ -114,7 +114,7 @@ namespace PocketPet
                 var l = land; int n = mine.FindAll(p => Nation(p.Land) == l).Count;
                 x += LandChip(body, x, 0, l, LandName(l), n, placesLand == l, () => { placesLand = placesLand == l ? "all" : l; placesPick = null; OpenMyPlaces(); });
             }
-            float r = PhoneW - 226; IconButton(body, r, 0, 226, 62, "world-map", "See on map", Panel2, Color.white, () => OpenMap(placesLand == "all" ? null : placesLand, null, "Mine"), 22);
+            float r = PhoneW - 226; Badge(IconButton(body, r - 84 * 4 - 214, 0, 200, 62, "chart-increasing", "Businesses", Panel2, Color.white, () => OpenBusinesses(), 21), EmpireBadge(), -6, -6); IconButton(body, r, 0, 226, 62, "world-map", "See on map", Panel2, Color.white, () => OpenMap(placesLand == "all" ? null : placesLand, null, "Mine"), 22);
             foreach (var (g, icon) in new[] { ("Cars", "automobile"), ("Business", "briefcase"), ("Homes", "house-with-garden"), ("All", "key") })
             {
                 string k = g; r -= 84; var b = Box(body, r, 0, 72, 62, placesGroup == k ? Hud.Mint : Panel1, () => { if (k == "Cars") { OpenRidesApp(); return; } placesGroup = k; placesPick = null; OpenMyPlaces(); });
@@ -142,7 +142,7 @@ namespace PocketPet
             for (int i = 0; i < rest.Count; i++)
             {
                 var p = rest[i];
-                var c = PhotoCard(grid, i % 3 * (cw + gap), i / 3 * (ch + gap), cw, ch, PhotoOf(p), ArtOf(p), ColorOf(p), false, () => { placesPick = p.Key; OpenPlace(p, OpenMyPlaces); });
+                var c = PhotoCard(grid, i % 3 * (cw + gap), i / 3 * (ch + gap), cw, ch, PhotoOf(p), ArtOf(p), ColorOf(p), false, () => { placesPick = p.Key; if (p.Biz != null && NeedsYou(E.Get(p.Key))) OpenBusinesses(p.Key); else OpenPlace(p, OpenMyPlaces); });
                 Flag(c, p.Land, 14, 14, 48); CardWords(c, p.Name, WhereOf(p));
                 // What it has: car garage, vault, a problem to look at.
                 float fx = cw - 14;

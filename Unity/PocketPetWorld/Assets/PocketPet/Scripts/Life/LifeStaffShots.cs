@@ -75,7 +75,7 @@ namespace PocketPet
             yield return snap("766-two-weeks-later", 2f);
             OpenCeo("tiki", 0);
             yield return snap("767-overview", 1.5f);
-            OpenEmpire();
+            OpenBusinesses();
             yield return snap("768-empire", 1.5f);
             Hud.CloseModal();
             File.WriteAllText(Path.Combine(folder, "staff-report.txt"), log.ToString());

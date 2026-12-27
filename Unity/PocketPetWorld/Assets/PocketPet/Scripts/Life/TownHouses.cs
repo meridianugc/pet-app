@@ -41,6 +41,8 @@ namespace PocketPet
             public Vector3 O; public Quaternion R; public float M = 1;      // M -1 builds it mirrored
             public bool Near;                                                // building the small parts
             public HousePaint C; public int Seed;
+            /// The front doors of the house being built now, and how high each stands: people live behind them.
+            public static List<(Vector3 at, float deck)> Doors;
 
             public Vector3 P(float x, float y, float z) => O + R * new Vector3(M * x, y, z);
             public Vector3 D(float x, float y, float z) => R * new Vector3(M * x, y, z);
@@ -237,6 +239,7 @@ namespace PocketPet
             /// The front door in its frame, with glass over or beside it and a lantern.
             public void Door(float x, float y, float z, bool lights = false, bool arched = false, int lantern = 1, float w = 1.0f)
             {
+                if (!Near) Doors?.Add((P(x, y + 0.02f, z - 0.12f), y));
                 const float h = 2.15f; float a = x - w / 2, b = x + w / 2, wide = lights ? 0.42f : 0;
                 var leaf = Pt(C.Door, C.Worn ? 0.15f : 0.5f);
                 if (!Near)

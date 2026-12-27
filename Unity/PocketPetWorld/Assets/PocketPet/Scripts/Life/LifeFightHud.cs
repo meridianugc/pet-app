@@ -145,14 +145,14 @@ namespace PocketPet
         {
             bool on = show && gunOut;
             if (gunUi.gameObject.activeSelf != on) gunUi.gameObject.SetActive(on);
-            Hud.SetFight(on || InPlane || flyRide);
+            Hud.SetFight(on || fistsOn || InPlane || flyRide);
             bool aimed = on && rollLeft <= 0 && vaultAt < 0 && Rig.Mode == CameraRig.View.Overview;
             if (!windowOut && cross.gameObject.activeSelf != aimed) cross.gameObject.SetActive(aimed);
             gunChip.SetActive(!on && GunNow >= 0);
             // With the gun out, Fire moves down to where the other fight buttons are.
             if (on) AtCorner(fireImg, 150, 272, 74);
             else Ui.Place(fireImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-150, 256), new Vector2(124, 124));
-            medImg.rectTransform.anchoredPosition = on ? new Vector2(-398, 178) : new Vector2(-290, 272);
+            medImg.rectTransform.anchoredPosition = on ? new Vector2(-398, 178) : BigOut ? new Vector2(-440, 160) : new Vector2(-290, 272);
             StealthHudTick(show, on); if (on) BlastHudTick();
             bool blade = knifeOut && !rangeOn; Show(reloadImg, on && !blade);
             if (!on) return;

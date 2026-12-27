@@ -210,7 +210,7 @@ namespace PocketPet
             y -= 48;
             var open = Hud.Pill(body, Save.openShop ? "Close shop" : "Open shop", Save.openShop ? new Color(1, 1, 1, 0.14f) : Hud.Gold, Save.openShop ? Color.white : Hud.Ink, 22, () =>
             {
-                if (Save.kingpinMode) { Sfx("ui_error_004", 0.4f); Toast("Kingpin mode is on: you only move big packs now. Turn it off in Hustles > Smuggling.", true); return; }
+                if (Save.kingpinMode) { Sfx("ui_error_004", 0.4f); Toast("Kingpin mode is on: you only move big packs now. Turn it off in Kingpin on your phone.", true); return; }
                 Save.openShop = !Save.openShop;
                 if (Save.openShop) { textClock = textNext; Toast("You put the word out. Your phone's about to blow up."); }
                 Hud.CloseModal(); OpenStash();
@@ -259,7 +259,7 @@ namespace PocketPet
             if (Save.cartel)
                 foreach (var q in Save.kingpinMode ? new[] { 500, 1000, 2500, 5000 } : new[] { 250, 500, 1000 })
                     items.Add(OrderItem(g, q, true));
-            if (items.Count == 0) { Toast("Kingpin mode: you buy from Los Halcones now. Make the connection in Hustles > Network.", true); return; }
+            if (items.Count == 0) { Toast("Kingpin mode: you buy from Los Halcones now. Make the connection in Kingpin on your phone.", true); return; }
             string text = (PlaneOnly(g) ? "Only Los Halcones carry " + name.ToLower() + "." : Save.kingpinMode ? "Kingpin mode: Los Halcones' express courier only." : "Vic's runner: his price plus 15%." + (Save.cartel ? "\nLos Halcones express: bulk, a little over plane price." : ""))
                 + "\nYou have " + Save.dealStock[g].ToString("N0") + ".  Dirty cash $" + Save.dirty.ToString("N0");
             Hud.OpenDial("Restock " + name.ToLower(), items, new RadialDial.Options { Text = text, Confirm = true });

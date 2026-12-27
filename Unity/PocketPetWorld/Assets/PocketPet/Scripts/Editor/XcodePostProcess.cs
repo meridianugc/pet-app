@@ -63,6 +63,7 @@ namespace PocketPet.EditorTools
             string plistPath = Path.Combine(path, "Info.plist");
             var plist = new PlistDocument();
             plist.ReadFromFile(plistPath);
+            plist.root.SetString("NSPhotoLibraryAddUsageDescription", "Photo mode saves the pictures you take in the game to your Photos.");
             plist.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
             plist.root.SetString("CFBundleDisplayName", "Pocket Pet");
             // Lets the game pick any beat the screen can show, so it can hold an even 40 frames a second

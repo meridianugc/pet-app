@@ -5,62 +5,9 @@ using UnityEngine.UI;
 
 namespace PocketPet
 {
-    /// The CEO Desk (one per business) and the Empire phone app (all 20 at a glance).
+    /// What is on each part of a business's page: the team, prices, supply, the rival and growing it.
     public partial class Life
     {
-        static readonly string[] CeoPics = { "bar-chart", "handshake", "money-bag", "delivery-truck", "crossed-swords", "chart-increasing" };
-        static readonly string[] CeoTabs = { "Overview", "Staff", "Prices", "Supply", "Rival", "Growth" };
-        string ceoId;
-
-        int EmpireBadge()
-        {
-            int n = 0;
-            foreach (var b in E.owned) if (b.evt >= 0 || b.report >= 0) n++;
-            return n;
-        }
-
-        // ---------- Empire app ----------
-
-        public void OpenEmpire()
-        {
-            Hud.OpenModal("Empire", new Vector2(1300, 700), out var body);
-            int worth = 0; foreach (var b in E.owned) worth += Ceo.Def(b.id).Price;
-            var sum = Ui.Label("Sum", body, "You own " + E.owned.Count + " of " + Ceo.Defs.Length + " businesses  ·  yesterday " + Money(E.lastTotal) + "  ·  all-time " + Money(E.total) + "  ·  empire bonus +" + Mathf.RoundToInt((EmpireBonus(Save) - 1) * 100) + "%" + (Save.dealOn && E.lastWashed > 0 ? "  ·  cleaned $" + E.lastWashed.ToString("N0") : ""), 20, Hud.Gold, true, TextAnchor.UpperLeft);
-            Ui.Place(sum.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(1240, 28));
-            var cash = Ui.Label("Cash", body, "Cash $" + Save.money.ToString("N0") + (Save.dealOn ? "  ·  dirty $" + Save.dirty.ToString("N0") + " (sellers take it at +25%)" : "") + "  ·  every 5 businesses you own adds 5% to all of them", 18, Hud.Muted, false, TextAnchor.UpperLeft);
-            Ui.Place(cash.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -30), new Vector2(1240, 26));
-            var list = new List<BizDef>();
-            foreach (var d in Ceo.Defs) if (E.Get(d.Id) != null) list.Add(d);
-            foreach (var d in Ceo.Defs) if (E.Get(d.Id) == null) list.Add(d);
-            // Your businesses first, then the ones for sale: tap a picture to run it or read about it.
-            const float w = 236, h = 212;
-            var content = ScrollArea(body, 66, 0, (list.Count + 4) / 5 * (h + 12));
-            for (int i = 0; i < list.Count; i++)
-            {
-                var d = list[i];
-                var b = E.Get(d.Id);
-                string id = d.Id;
-                var tint = Shapes.Hex(Town.Site(id)?.Color ?? "#FFD166");
-                var card = Hud.Card("Business", content, b != null ? new Color(0.24f, 0.86f, 0.59f, 0.22f) : new Color(1, 1, 1, 0.06f));
-                Ui.Place(card.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(i % 5 * (w + 12), -(i / 5) * (h + 12)), new Vector2(w, h));
-                Hud.ArtBand(card.transform, new Vector2(8, -8), new Vector2(w - 16, 116), new Color(tint.r, tint.g, tint.b, 0.7f), BizArt(d), 94).raycastTarget = false;
-                var name = Ui.Label("Name", card.transform, d.Name, 19, Color.white, true);
-                Hud.Fit(name, 12);
-                Ui.Place(name.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 54), new Vector2(w - 14, 28));
-                var t = Ui.Label("Info", card.transform, b != null ? Money(b.lastProfit) : "$" + d.Price.ToString("N0"), 21, b != null ? Hud.Mint : CanBuy(Save, d.Price) ? Hud.Gold : Hud.Muted, true);
-                Ui.Place(t.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 27), new Vector2(w - 14, 28));
-                var wh = Ui.Label("Where", card.transform, b != null ? Ceo.Stars(b.stars) + "  ·  Lv " + TeamLevel(b) : BayDistrictName(Town.Site(id)), 14, b != null ? Hud.Gold : Hud.Muted, true);
-                Ui.Place(wh.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 7), new Vector2(w - 14, 20));
-                if (b != null && (b.evt >= 0 || b.report >= 0))
-                {
-                    var bell = Ui.Panel("Alert", card.transform, Hud.Coral, true); bell.type = Image.Type.Simple; bell.raycastTarget = false;
-                    Ui.Place(bell.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-12, -12), new Vector2(40, 40));
-                    Hud.Art(bell.transform, ActIcons.Art("bell"), Vector2.zero, 28);
-                }
-                card.gameObject.AddComponent<Button>().onClick.AddListener(() => { Sfx("ui_click_002", 0.5f); if (E.Get(id) != null) OpenCeo(id); else OpenBizAbout(id); });
-            }
-        }
-
         string BayDistrictName(Town.BizSite s)
         {
             if (s == null) return "Silver Bay";
@@ -77,44 +24,7 @@ namespace PocketPet
             return Town.BayDistrict(s.Stand) ?? "Silver Bay";
         }
 
-        // ---------- The CEO Desk ----------
-
-        void OpenCeo(string id) => OpenCeo(id, -1);
-
-        void OpenCeo(string id, int tab)
-        {
-            var b = E.Get(id); var d = Ceo.Def(id);
-            if (b == null || d == null) { Toast("You don't own that yet."); return; }
-            if (tab < 0) tab = ceoId == id ? Mathf.Max(0, ceoTab) : 0;
-            ceoId = id; ceoTab = tab;
-            b.visit = Save.day;
-            Hud.OpenModal(d.Name + " · CEO Desk", new Vector2(1300, 700), out var body);
-            int tabs = CeoTabs.Length + (d.Special != null ? 1 : 0);
-            for (int i = 0; i < tabs; i++)
-            {
-                int k = i;
-                string label = i < CeoTabs.Length ? CeoTabs[i] : d.Special;
-                var btn = Hud.Pill(body, label, i == tab ? Hud.Gold : new Color(1, 1, 1, 0.1f), i == tab ? Hud.Ink : Color.white, 19, () => OpenCeo(id, k));
-                Ui.Place((RectTransform)btn.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(i * 176, 0), new Vector2(168, 50));
-                Hud.Art(btn.transform, i < CeoPics.Length ? ActIcons.Art(CeoPics[i]) : BizArt(d), new Vector2(-62, 0), 34);
-                var tl = btn.GetComponentInChildren<Text>(); Hud.Fit(tl, 12); Ui.Stretch(tl.rectTransform, 42, 8, 2, 2);
-            }
-            var area = Ui.Rect("Area", body);
-            Ui.Stretch(area, 0, 0, 62, 0);
-            switch (tab)
-            {
-                case 0: CeoOverview(area, b, d); break;
-                case 1: CeoStaff(area, b, d); break;
-                case 2: CeoPrices(area, b, d); break;
-                case 3: CeoSupply(area, b, d); break;
-                case 4: CeoRival(area, b, d); break;
-                case 5: CeoGrowth(area, b, d); break;
-                default: FlagTab(area, b, d); break;
-            }
-        }
-        int ceoTab;
-
-        void Refresh() { if (ceoId != null) OpenCeo(ceoId, ceoTab); }
+        // ---------- The parts of a business's page (LifeBoss.cs) ----------
 
         Text Line(RectTransform p, string text, float x, float y, float w, int size, Color c, bool bold = false, float h = 30)
         {
@@ -129,44 +39,6 @@ namespace PocketPet
             var b = Hud.Pill(p, text, bg, !on ? Hud.Muted : primary ? Hud.Ink : Color.white, 19, () => { if (on) click(); });
             Ui.Place((RectTransform)b.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(x, -y), new Vector2(w, h));
             return b;
-        }
-
-        void CeoOverview(RectTransform a, BizState b, BizDef d)
-        {
-            float cap = Capacity(b, d);
-            void Stat(int k, string icon, string value, string label, Color? c = null) => PicStat(a, new Vector2(k * 162, 0), new Vector2(152, 178), icon, value, label, c);
-            Stat(0, "glowing-star", b.stars.ToString("0.0"), "Heading for " + StarsTarget(b, d).ToString("0.0"), Hud.Gold);
-            Stat(1, "beaming-face-with-smiling-eyes", b.lastCustomers.ToString("N0"), b.lastLost > 0 ? b.lastLost + " turned away" : d.Id == "lumen" ? "New users" : "Customers", b.lastLost > 0 ? Hud.Coral : (Color?)null);
-            Stat(2, "money-bag", Money(b.lastProfit), "Yesterday", b.lastProfit >= 0 ? Hud.Mint : Hud.Coral);
-            Stat(3, "spiral-calendar", Money(b.weekRev), "This week");
-            Stat(4, "man-cook", b.staff.Count + "  ·  Lv " + TeamLevel(b), "Staff, can serve " + Mathf.RoundToInt(cap));
-            // Profit chart, last 14 days.
-            var chart = Ui.Panel("Chart", a, new Color(1, 1, 1, 0.05f), false, 2f);
-            Ui.Place(chart.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -190), new Vector2(800, 170));
-            float max = 1; foreach (var p in b.history) max = Mathf.Max(max, Mathf.Abs(p));
-            for (int i = 0; i < b.history.Count; i++)
-            {
-                float v = b.history[i];
-                var bar = Ui.Panel("Bar", chart.transform, v >= 0 ? Hud.Mint : Hud.Coral, false, 3f);
-                float h = Mathf.Max(4, Mathf.Abs(v) / max * 70);
-                Ui.Place(bar.rectTransform, new Vector2(0, 0.5f), new Vector2(0, v >= 0 ? 0 : 1), new Vector2(20 + i * 55, 0), new Vector2(40, h));
-            }
-            Line(a, "Profit, last " + b.history.Count + " days", 12, 196, 400, 16, Hud.Muted);
-            // What needs you.
-            float y = 0;
-            if (b.evt >= 0) { var ev = EventOf(b, d, b.evt); Btn(a, "Decide: " + ev.Title, 830, y, 400, true, () => OpenBizEvent(b.id), true); y += 62; }
-            if (b.report >= 0)
-            {
-                var r = Reports[b.report];
-                Line(a, "Weekly report: " + r.title, 830, y, 400, 22, Hud.Gold, true); y += 32;
-                Line(a, r.text, 830, y, 400, 18, Hud.Muted, false, 50); y += 54;
-                Btn(a, r.a, 830, y, 400, true, () => { ApplyReport(b, true); Refresh(); }, true, 64); y += 72;
-                Btn(a, r.b, 830, y, 400, true, () => { ApplyReport(b, false); Refresh(); }); y += 64;
-            }
-            if (b.rivalNews != "" && Save.day - b.rivalMove <= 2) { Line(a, "Rival news: " + b.rivalNews, 830, y, 400, 18, Hud.Coral, false, 80); y += 86; }
-            if (y == 0) Line(a, d.Boss + ": \"" + BossLine(b.id) + "\"", 830, 0, 400, 20, Color.white, false, 160);
-            Btn(a, "Go there", 830, 470, 195, true, () => TakeMeThere(PlaceOf(b.id)));
-            Btn(a, "Empire app", 1035, 470, 195, true, () => OpenEmpire());
         }
 
         void CeoStaff(RectTransform a, BizState b, BizDef d)
@@ -205,7 +77,7 @@ namespace PocketPet
             {
                 var worker = apps[i];
                 var c = StaffCard(content, i % 3 * (w3 + 10), y + i / 3 * (h3 + 10), w3, h3, worker, d.Roles[Mathf.Clamp(worker.role, 0, d.Roles.Length - 1)], new Color(1, 0.82f, 0.4f, 0.12f));
-                Btn(c, "Hire · $" + worker.ask + "/day", 12, 126, w3 - 24, true, () => { E.applicants.Remove(worker); worker.morale = 75; b.staff.Add(worker); Toast(worker.name + " starts tomorrow."); Refresh(); }, true);
+                Btn(c, "Hire · $" + worker.ask + "/day", 12, 126, w3 - 24, true, () => Hire(b, worker), true);
             }
         }
 
@@ -278,16 +150,7 @@ namespace PocketPet
                 Label = "Team workshop", Icon = "busts-in-silhouette", Tag = "$" + all.ToString("N0"),
                 Sub = done ? "They had one today." : Save.money < all ? "You need $" + all.ToString("N0") + "." : "Everyone here learns a day and a half's worth, right now.",
                 Enabled = !done && Save.money >= all,
-                Pick = () =>
-                {
-                    Spend(all, "Team workshop");
-                    b.workshopDay = Save.day;
-                    int ups = 0;
-                    foreach (var o in b.staff) if (StaffGrowth.Learn(d, o, StaffGrowth.WorkshopPoints, Save.day) > 0) ups++;
-                    Sfx("jingle_skill", 0.6f);
-                    Toast("Great workshop at " + d.Name + "." + (ups > 0 ? " " + ups + (ups == 1 ? " person" : " people") + " leveled up." : " Everyone's a little closer to the next level."));
-                    Refresh();
-                },
+                Pick = () => Workshop(b, d),
             });
             string next = w.level >= StaffGrowth.MaxLevel ? "As good as it gets." : "Next level: " + Mathf.FloorToInt(w.xp) + " of " + StaffGrowth.Need(w.level) + " shift points.";
             string perk = w.level < StaffGrowth.QuickHands ? "At level 5: quick hands, serves 10% more." : w.level < StaffGrowth.Mentor ? "Quick hands. At level 10: a mentor, everyone around them learns faster."
@@ -443,10 +306,10 @@ namespace PocketPet
                 Hud.CloseModal();
                 E.owned.Remove(b);
                 Save.money += sell;
-                Toast("Sold " + d.Name + " for $" + sell.ToString("N0") + ".");
+                OpenBusinesses(); Toast("Sold " + d.Name + " for $" + sell.ToString("N0") + ".");
                 if (!Shooting) Save.Write();
             });
-            Btn(body, "Keep it", 440, 200, 400, true, () => OpenCeo(b.id), true);
+            Btn(body, "Keep it", 440, 200, 400, true, Refresh, true);
         }
     }
 }

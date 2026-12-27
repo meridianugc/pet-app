@@ -22,7 +22,7 @@ namespace PocketPet
             Hold(new Vector3(-22, 0.5f, -60), new Vector3(-10, 0.05f, -61), 45);
             yield return snap("532-splashes", 2f);
             // Someone with an umbrella, from the front and the side.
-            Avatar walker = null; if (Traffic != null) foreach (var a in Traffic.People) if (a != null && a.GetComponent<Umbrella>() != null) { walker = a; break; }
+            Avatar walker = null; if (Traffic != null) foreach (var a in Traffic.People) if (a != null && a.isActiveAndEnabled && a.GetComponent<Umbrella>() != null) { walker = a; break; }
             if (walker != null)
             {
                 var t = walker.transform;

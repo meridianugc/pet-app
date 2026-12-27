@@ -136,6 +136,7 @@ namespace PocketPet
         {
             var t = You.transform;
             if (grab != null) { GrabMove(dt); return true; }
+            if (FistMove(drive, dt)) return true;
             if (dumping != null) return true;
             if (rollLeft > 0)
             {

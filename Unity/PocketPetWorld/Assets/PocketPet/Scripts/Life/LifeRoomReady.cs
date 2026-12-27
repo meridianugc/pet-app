@@ -42,8 +42,11 @@ namespace PocketPet
             }
             if (key.StartsWith("job:")) return Workplace.Build(transform, key.Substring(4), JobSpot(key.Substring(4)), slowly);
             if (key.StartsWith("home:")) { Workplace.NextHome = HomeOf(key.Substring(5)); return Workplace.Build(transform, "residence", HomeRoomAt, slowly); }
+            if (key.StartsWith("house:")) { int i = int.Parse(key.Substring(6)); var l = Locals.All.Find(x => x.Index == i); Workplace.NextHouse = Mathf.FloorToInt(Roll(i, 20) * 11.99f); Workplace.NextWealth = JobAt(l).Wealth; Workplace.NextDark = false; return Workplace.Build(transform, "house", HouseAt, slowly); }
             switch (key)
             {
+                case "lockup": return Workplace.Build(transform, "lockup", new Vector3(700, 0, 90), slowly);
+                case "prison": return Workplace.Build(transform, "prison", new Vector3(760, 0, 90), slowly);
                 case "club": return Workplace.Build(transform, "club", new Vector3(700, 0, 30), slowly);
                 case "lounge": return Workplace.Build(transform, "lounge", new Vector3(520, 0, 0), slowly);
                 case "bowl": return Workplace.Build(transform, "bowl", new Vector3(860, 0, 30), slowly);
@@ -80,6 +83,7 @@ namespace PocketPet
                 var site = Town.Site(d.Id);
                 if (site != null) Door("biz:" + d.Id, bizRooms.ContainsKey(d.Id), site.Stand);
             }
+            if (houseWanted >= 0 && houseBuilt != houseWanted) { key = "house:" + houseWanted; best = 1; }      // the one you're picking the lock of
             return (key, best);
         }
 

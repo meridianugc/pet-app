@@ -27,6 +27,7 @@ namespace PocketPet
             foreach (var a in street) if (a.TryGetComponent<Scared>(out var s)) { if (s.Now == Scared.Doing.Film) films++; else if (s.Now == Scared.Doing.Call) calls++; }
             foreach (var a in street)
             {
+                if (Taken.On(a)) continue;
                 float d = Flat(a.transform.position - at).magnitude;
                 if (d < close) { close = d; loud = a; }
                 if (a.TryGetComponent<Scared>(out var s)) { s.Again(at, Quiet); continue; }
@@ -121,7 +122,9 @@ namespace PocketPet
             if (quietShot) Witnessed(at, NoiseKnife, true);          // nobody saw it, nobody calls
             else if (Save.wanted < 2) { Save.wanted = 2; Toast("You shot a bystander. The police are coming for you.", true); }
             else if (Random.value < 0.5f) Save.wanted = Mathf.Min(5, Save.wanted + 1);
-            Save.heat = Mathf.Min(100, Save.heat + 10);
+            Save.heat = Mathf.Min(100, Save.heat + 10); Rap(Crime.Murder); FirstOne();
+            // A clerk who never got to hand it over leaves the bag from the till where they fell.
+            if (a.TryGetComponent<Keeper>(out var till)) { cornered.RemoveAll(c => c.Who == a); string place = PlaceOf(a); if (RobbedDaysAgo(place) > 3) { Save.robbed.Add(place); Save.robbedDay.Add(Save.day); int cash = till.Bank ? 2600 : 180 + Mathf.RoundToInt(Nature(a, 25) * 420); Haul.Make(ShopIn != null ? ShopIn.transform : Town.transform, "bag", body.transform.position + body.transform.forward * 0.5f + Vector3.up * 0.005f, 40, cash); Rap(Crime.Robbery); } }
         }
 
         System.Collections.IEnumerator FallSoon(Avatar body, Vector3 at, Vector3 dir, float power)

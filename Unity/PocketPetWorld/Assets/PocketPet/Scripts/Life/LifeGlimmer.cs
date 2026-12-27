@@ -229,10 +229,11 @@ namespace PocketPet
             {
                 ("camera-with-flash", "Take a photo", PlaceNow() + (GoldenHour ? " · golden hour" : ""), CanShoot() == null, () => { Hud.CloseModal(); StartShoot(false); }),
                 ("clapper-board", "Film a reel", tripod ? "Trending: " + Trend() : "Needs a tripod (Spark Lab)", tripod && CanShoot() == null, () => { Hud.CloseModal(); StartShoot(true); }),
+                ("camera", "Photo mode", "Freeze the world, fly the camera", NoPhoto() == null, () => { Hud.CloseModal(); StartPhoto(); }),
                 ("video-camera", "Go live", "At your computer or studio desk", true, () => { Hud.CloseModal(); GoLiveFromApp(); }),
                 ("light-bulb", "Gear", Save.glimGear.Count + " of " + Gears.Length + " · Spark Lab, Main St", true, () => { Hud.CloseModal(); OpenGearRack(); }),
             };
-            for (int i = 0; i < acts.Length; i++) { var a = acts[i]; PicCard(body, i * 132, 240, 124, 190, ActIcons.Art(a.icon), a.title, a.sub, null, a.on, false, () => { if (a.on) a.go(); }); }
+            for (int i = 0; i < acts.Length; i++) { var a = acts[i]; PicCard(body, i * 105, 240, 100, 190, ActIcons.Art(a.icon), a.title, a.sub, null, a.on, false, () => { if (a.on) a.go(); }); }
             if (CanShoot() != null) { var why = Ui.Label("Why", body, CanShoot(), 16, Hud.Muted, false, TextAnchor.UpperLeft); Ui.Place(why.rectTransform, TopLeft, TopLeft, new Vector2(0, -440), new Vector2(520, 24)); }
 
             // The brand deal, as a card of its own.
