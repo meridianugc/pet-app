@@ -37,7 +37,7 @@ ok    tap "My Businesses"
 ok    and back to My Businesses
 ok    tap "Crew"
 ok    Crew opens
-WRONG Lex and Mo are there
+ok    Lex and Mo are there
 ok    tap "More bags"
 ok    one tap and they carry 100
 ok    tap "Runners"
