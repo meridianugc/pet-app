@@ -266,7 +266,7 @@ namespace PocketPet
         bool WayStopsWalk(Vector3 p)
         {
             bool hills = p.x < Mtn.East; float g = hills ? Mtn.H(p.x, p.z) : 0, top = hills ? 2.6f : FillBelow;      // in the mountains the ground comes up to the road
-            foreach (var h in WaysAt(p.x, p.z, 0.4f, hitsA)) if (h.H - g > 0.35f && h.H - g < top) return true;
+            foreach (var h in WaysAt(p.x, p.z, 0.4f, hitsA)) if (!(hills && (h.S < 2.5f || h.S > h.W.Len - 2.5f)) && h.H - g > 0.35f && h.H - g < top) return true;
             return false;
         }
 

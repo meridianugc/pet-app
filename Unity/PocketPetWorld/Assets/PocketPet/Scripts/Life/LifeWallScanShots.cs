@@ -31,8 +31,15 @@ namespace PocketPet
                     edges++; float x0 = q.x, z0 = q.y, x1 = q.x + 1, z1 = q.y + 1;
                     if (s.x > 0) x0 -= 0.5f; else if (s.x < 0) x1 += 0.5f; else if (s.y > 0) z0 -= 0.5f; else z1 += 0.5f;
                     if (wall) { if (s.x > 0) x1 = x0 + 1; else if (s.x < 0) x0 = x1 - 1; else if (s.y > 0) z1 = z0 + 1; else z0 = z1 - 1; }
-                    if (!scan.Stands(x0, z0, x1, z1) && !(scan.FloorAt(q.x + 0.5f, q.y + 0.5f) < scan.FloorAt(c.x + 0.5f, c.y + 0.5f) - 0.4f) && !bad.Contains(q)) bad.Add(q);      // the edge of a pool is something you see
+                    if (!scan.Stands(x0, z0, x1, z1) && !(scan.FloorAt(q.x + 0.5f, q.y + 0.5f) < scan.FloorAt(c.x + 0.5f, c.y + 0.5f) - 0.4f) && !HoleOrWater(q, c) && !bad.Contains(q)) bad.Add(q);      // the edge of a pool is something you see
                 }
+            }
+            // An open shaft, or the glowing pools of the Nest (their beds slope down gently): you see why you stop.
+            bool HoleOrWater(Vector2Int q, Vector2Int c)
+            {
+                if (float.IsNaN(scan.FloorAt(q.x + 0.5f, q.y + 0.5f)) && !float.IsNaN(scan.FloorAt(c.x + 0.5f, c.y + 0.5f))) return true;
+                var cave = under != null ? under.Rock8 : null; if (cave == null) return false;
+                float x = q.x + 0.5f - under.O.x, z = q.y + 0.5f - under.O.z; return x > 0 && z > 0 && x < 100 && z < 66 && cave.Depth(x, z) > 0.8f && cave.Wet(x, z) > -0.75f;
             }
             string list = ""; for (int i = 0; i < bad.Count && i < 14; i++) list += " " + bad[i]; wrong(bad.Count);
             note((bad.Count == 0 ? "PASS  " : "FAIL  ") + name + ": " + seen.Count + " squares to walk on, " + edges + " edges, " + bad.Count + " blocked with nothing there" + list);

@@ -253,6 +253,18 @@ namespace PocketPet
             return best;
         }
 
+        /// Is this the steep grass bank of a road that goes over a hump (as HillLook draws it)?
+        bool HillBank(Vector2 q)
+        {
+            var p = new Vector3(q.x, 0, q.y);
+            foreach (var o in Spans)
+            {
+                if (!o.Hill) continue; float s = S(o.R, p); if (!InRoad(o.R, s) || s < o.Lo || s > o.Hi) continue;
+                float h = DeckOn(o.R, s); if (h > 0.6f && Mathf.Abs(Lat(o.R, p)) < o.R.Width / 2 + h * 0.9f) return true;
+            }
+            return false;
+        }
+
         /// The deck you'd be standing on at (x, z) coming from height fromY (or 0 if you're under it).
         public float DeckY(float x, float z, float fromY) => DeckBelow(x, z, fromY + 1.3f);
 

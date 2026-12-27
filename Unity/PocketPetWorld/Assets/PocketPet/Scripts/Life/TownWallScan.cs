@@ -347,6 +347,13 @@ namespace PocketPet
                                 on[j] |= 32;
                             }
                         }
+                        if (stop && !car)
+                        {
+                            // The way down to an underground garage: Walkable says no, but StepOk lets you walk down it.
+                            var p = At(i); var q = At(j); float y = Ground(p.x, p.y);
+                            if (Basement.StopsWalk(q.x, q.y) && !Basement.Stops(new Vector3(p.x, y, p.y), new Vector3(q.x, y, q.y), false) && Basement.GroundY(q.x, q.y, y, out _)) { on[j] |= 8; continue; }
+                        }
+                        if (stop && car && town.HillBank(At(j))) { on[j] |= 8; continue; }
                         if (stop) { if ((b & 8) == 0) { stops++; on[j] |= 8; if ((Close[j] & (Seen | Wet | ((on[j] & 32) != 0 ? Rail : 0))) == 0 && !Shore(i, j, car ? 6 : 4)) on[j] |= 4; } continue; }
                         on[j] |= 2; todo.Enqueue(j);
                     }
@@ -477,7 +484,12 @@ namespace PocketPet
                         read(inside); TakeIn(inside.gameObject); s.Inside.Lamps.Clear();
                     }
                 }
-                else read(s.Near.transform);
+                else
+                {
+                    read(s.Near.transform);
+                    if (s.Room != null) read(s.Room.transform);
+                    else { var inside = new GameObject("Inside").transform; inside.SetParent(s.G, false); for (var steps = GasRoom(s, inside); steps.MoveNext();) { } read(inside); TakeIn(inside.gameObject); s.Inside.Lamps.Clear(); }
+                }
                 beat("gas station " + s.Name); yield return null;
             }
             var at = GameObject.Find("Edge fences"); if (at != null) beat("edge fences " + LimitMetres.ToString("0") + " m");

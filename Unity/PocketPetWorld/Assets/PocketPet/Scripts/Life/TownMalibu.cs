@@ -103,6 +103,37 @@ namespace PocketPet
             // The house runs from its street face back 25 m to the end of the deck.
             float z0 = yaw < 90 ? at.z - 25.5f : at.z - 0.2f, z1 = yaw < 90 ? at.z + 0.2f : at.z + 25.5f;
             Solid(Rect.MinMaxRect(at.x - half, z0, at.x + half, z1), at.y + top, Shapes.Hex("#EFE9DD"));
+            if (kind == "beach") Slats(chunk.Near.transform, at, half);
+        }
+
+        /// Between the pilings under a beach house: the breakaway boards the real ones have, so you see why you can't walk in under it.
+        void Slats(Transform to, Vector3 at, float half)
+        {
+            var wood = Surf.Get("timber", "#8A7157"); var k = new Kit { Chart = true };
+            const float From = 6.9f, To = 22.4f, Floor = 2.22f;      // behind the garage, to the edge of the deck; the main floor is 2.3 m up
+            foreach (int s in new[] { -1, 1 })
+            {
+                float x = at.x + s * (half - 0.32f);
+                for (float y = 0.12f; y < Floor; y += 0.24f) k.Box(wood, V(x, at.y + y, at.z - (From + To) / 2), V(0.05f, 0.16f, To - From), 0, 0.5f);
+                for (float z = From + 0.1f; z < To; z += 2.2f) k.Box(wood, V(x - s * 0.06f, at.y + Floor / 2, at.z - z), V(0.09f, Floor, 0.09f), 0, 0.5f);
+            }
+            k.Build(to, "Under the house", false, true);
+        }
+
+        /// A low dry-stone wall that follows the ground.
+        void StoneWall(Transform to, string name, params Vector2[] line)
+        {
+            var stone = Surf.Get("ashlar", "#B7A98F"); var cap = Surf.Get("concrete", "#CFC6B2"); var k = new Kit { Chart = true };
+            for (int i = 0; i + 1 < line.Length; i++)
+            {
+                Vector2 a = line[i], b = line[i + 1]; float len = (b - a).magnitude; int n = Mathf.Max(1, Mathf.CeilToInt(len / 1.5f)); float yaw = Mathf.Atan2(b.x - a.x, b.y - a.y) * Mathf.Rad2Deg;
+                for (int j = 0; j < n; j++)
+                {
+                    var p = Vector2.Lerp(a, b, (j + 0.5f) / n); float y = Mathf.Max(0, RoughGround(p.x, p.y));
+                    k.Box(stone, V(p.x, y + 0.4f, p.y), V(0.5f, 1.1f, len / n + 0.04f), yaw, 0.5f); k.Box(cap, V(p.x, y + 0.99f, p.y), V(0.64f, 0.1f, len / n + 0.06f), yaw, 0.5f);
+                }
+            }
+            k.Build(to, name, true, true);
         }
 
         void MalibuCoast()
@@ -185,6 +216,9 @@ namespace PocketPet
             if (far != null) far.SetParent(farRoot.transform, true);
             if (rocks != null) rocks.name = "Manor rock point";
             CityBlocks.Add(new CityBlock { Near = nearRoot, Far = farRoot, Center = Manor.Court });
+            // Along the foot of the point on both sides, where the garden bank starts.
+            StoneWall(root, "Manor garden wall", new Vector2(-197, -648.2f), new Vector2(-197, -668.5f)); StoneWall(root, "Manor garden wall", new Vector2(-197, -660.6f), new Vector2(-195.4f, -664.4f));
+            StoneWall(root, "Manor garden wall", new Vector2(-104, -650), new Vector2(-104, -660.4f));
             // The garage: two cars on show, and a free bay for yours.
             ShowCar(nearRoot.transform, "bl-720s", "#C8102E", 213);
             ShowCar(nearRoot.transform, "bl-phantom", "#1B1D22", 219.5f);

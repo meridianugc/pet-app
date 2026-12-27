@@ -184,6 +184,9 @@ namespace PocketPet
                 for (float z = -656; z > PierEnd; z -= 4) Shapes.Box(g, V(x, 0.5f, z), V(0.1f, 1.0f, 0.1f), Stucco, "Rail post");
                 Solids.Add(Rect.MinMaxRect(x - 0.15f, PierEnd, x + 0.15f, SandEdge));
             }
+            // Steel posts across the deck where cars have to stop (CarOnly over the water); you and bikes go between them.
+            var post = Shapes.Mat(Shapes.Hex("#B9BFC4"), 0.8f); var bandOn = Shapes.Mat(Shapes.Hex("#F6C531"), 0.4f);
+            for (float dx = -PierHalf + 1.1f; dx < PierHalf - 0.6f; dx += 1.6f) { Shapes.Cylinder(g, V(PierX + dx, 0.5f, WheelsWet + 0.25f), V(0.2f, 0.5f, 0.2f), post, "Bollard"); Shapes.Cylinder(g, V(PierX + dx, 0.84f, WheelsWet + 0.25f), V(0.215f, 0.06f, 0.215f), bandOn, "Bollard band"); }
             // Arch over the entrance.
             foreach (int side in new[] { -1, 1 }) Shapes.Box(g, V(PierX + side * (PierHalf + 0.4f), 3.5f, -652), V(0.8f, 7, 0.8f), Stucco, "Arch post");
             Shapes.Box(g, V(PierX, 7.4f, -652), V(PierHalf * 2 + 2.4f, 1.6f, 0.8f), Shapes.Mat(Shapes.Hex("#1F6FB2"), 0.4f), "Arch board");
