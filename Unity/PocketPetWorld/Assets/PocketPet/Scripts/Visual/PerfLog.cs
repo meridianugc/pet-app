@@ -222,8 +222,13 @@ namespace PocketPet
         bool away;
         bool measuring; float mapUp, nextCount;
 
+        public static bool TestChip = Application.platform != RuntimePlatform.IPhonePlayer;
+
         bool Measure()
         {
+            // Both only on request now: counting froze the phone for 1.8 s when the map opened (TestFlight 439), and the chip
+            // test runs the graphics chip flat out on a phone that's too hot already.
+            if (!TestChip) return false;
             chip ??= new ChipTest(Write);
             // The big map covers a frozen game: a good moment to count what's in memory.
             if (Covered != null && Covered()) { if ((mapUp += Time.unscaledDeltaTime) > 0.6f && Time.unscaledTime > nextCount) { nextCount = Time.unscaledTime + 420; Did("counted what's in memory"); Write(Inventory.Take()); } } else mapUp = 0;
