@@ -1,9 +1,9 @@
-Italia built in 294 s, 2.17 GB used, 668 MB reserved
-    34 of 34 doors, counters and map spots can be reached
-1200-airport-road: draws 506, triangles 667964, 2.18 GB, blocks 40, sides 8, hidden 0
-1201-airport-air: draws 694, triangles 535156, 2.18 GB, blocks 38, sides 3, hidden 0
-1202-wine-road: draws 565, triangles 869011, 2.25 GB, blocks 73, sides 14, hidden 0
-1203-vineyards-air: draws 574, triangles 2171616, 2.31 GB, blocks 73, sides 14, hidden 0
-1204-olive-road: draws 648, triangles 971924, 2.14 GB, blocks 65, sides 6, hidden 0
-1205-olive-air: draws 1042, triangles 937908, 2.13 GB, blocks 75, sides 9, hidden 0
-1206-city-from-the-road: draws 849, triangles 698571, 2.07 GB, blocks 69, sides 9, hidden 0
+Italia built in 177 s, 2.10 GB used, 697 MB reserved
+    35 of 35 doors, counters and map spots can be reached
+1200-airport-road: draws 430, triangles 661862, 2.18 GB, blocks 34, sides 8, hidden 0
+1201-airport-air: draws 670, triangles 568853, 2.17 GB, blocks 32, sides 3, hidden 0
+1202-wine-road: draws 696, triangles 846481, 2.26 GB, blocks 72, sides 10, hidden 1
+1203-vineyards-air: draws 793, triangles 2084125, 2.31 GB, blocks 72, sides 10, hidden 0
+1204-olive-road: draws 708, triangles 1049669, 2.21 GB, blocks 66, sides 6, hidden 0
+1205-olive-air: draws 1107, triangles 950801, 2.19 GB, blocks 77, sides 9, hidden 0
+1206-city-from-the-road: draws 783, triangles 570580, 2.09 GB, blocks 68, sides 11, hidden 0
