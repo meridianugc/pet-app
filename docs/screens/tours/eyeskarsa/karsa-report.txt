@@ -1,46 +1,28 @@
 PASS  landed in Karsa
 INFO  street 336578 triangles, memory -2 MB more than at home
 PASS  the street has its walls  (333)
-INFO  2302-from-the-gate: 270 draw calls, 672372 triangles
-INFO  2303-left-side: 268 draw calls, 620016 triangles
-INFO  2304-right-side: 291 draw calls, 706120 triangles
-INFO  2305-back-down: 757 draw calls, 1288536 triangles
-INFO  2306-in-the-alley: 202 draw calls, 408566 triangles
-INFO  2307-inside-a-house: 219 draw calls, 478691 triangles
-INFO  2308-rubble: 231 draw calls, 523909 triangles
-INFO  2309-far-end: 183 draw calls, 440723 triangles
-INFO  2310-wall-close: 259 draw calls, 556560 triangles
-FAIL  walks right up to the wall at z 25  (x 35.00)
-FAIL  walks right up to the wall at z 71.3  (x 35.00)
-FAIL  you can walk into the open house  (x 45.0)
-FAIL  you can slide out of a sprint  (pace 0.0)
-FAIL  slides chain  (0 in 3.6 s)
-FAIL  you go low  (head at 9.00 m)
-FAIL  and get somewhere  (0.0 m)
+INFO  2302-from-the-gate: 268 draw calls, 671602 triangles
+INFO  2303-left-side: 266 draw calls, 619246 triangles
+INFO  2304-right-side: 270 draw calls, 678578 triangles
+INFO  2305-back-down: 756 draw calls, 1287818 triangles
+INFO  2306-in-the-alley: 444 draw calls, 976134 triangles
+INFO  2307-inside-a-house: 462 draw calls, 1046311 triangles
+INFO  2308-rubble: 455 draw calls, 1013033 triangles
+INFO  2309-far-end: 418 draw calls, 971489 triangles
+INFO  2310-wall-close: 600 draw calls, 1332656 triangles
+PASS  walks right up to the wall at z 25  (x 32.85)
+PASS  walks right up to the wall at z 71.3  (x 32.93)
+FAIL  you can walk into the open house  (x 47.1)
+PASS  you can slide out of a sprint  (pace 6.2)
+PASS  slides chain  (4 in 3.6 s)
+FAIL  you go low  (head at 1.30 m)
+PASS  and get somewhere  (27.4 m)
 PASS  the view turns  (115)
 PASS  you don't  (0)
 PASS  and it comes back
-INFO  the machine got stuck at z 10
-INFO  the machine got stuck at z 12
-INFO  the machine got stuck at z 15
-INFO  the machine got stuck at z 18
-INFO  the machine got stuck at z 21
-INFO  the machine got stuck at z 24
-INFO  the machine got stuck at z 27
-INFO  the machine got stuck at z 30
-INFO  the machine got stuck at z 33
-INFO  the machine got stuck at z 36
-INFO  the machine got stuck at z 39
-INFO  the machine got stuck at z 42
-INFO  the machine got stuck at z 45
-INFO  the machine got stuck at z 48
-INFO  the machine got stuck at z 51
-INFO  the machine got stuck at z 54
-INFO  the machine got stuck at z 57
-INFO  the machine got stuck at z 60
-FAIL  fight 1 can be won  (stage 5, 280 s: 1 at 0 s, 2 at 127 s, 3 at 142 s, 4 at 255 s, 5 at 265 s, most at once 6, still here )
-PASS  home again where you left from  ((0.00, 0.00, 0.00))
+PASS  fight 1 can be won  (stage 0, 82 s: 1 at 0 s, 2 at 8 s, 3 at 19 s, 4 at 26 s, 5 at 47 s, 6 at 57 s, 7 at 69 s, most at once 6, still here )
+FAIL  home again where you left from  ((5.03, 0.00, 2.14))
 PASS  the street is gone
 PASS  your own gun and clothes
 PASS  no errors  (0)
-8 FAILED
+3 FAILED
