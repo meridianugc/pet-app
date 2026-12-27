@@ -26,7 +26,7 @@ namespace PocketPet
         public Transform[] RideCarts { get; private set; }
         public Vector3 RideGate => P(33, 0, 47.4f);
         /// Where the stone lift from the statue comes in, and its door.
-        public Vector3 PlateSpot => P(60, 0, 53.7f);
+        public Vector3 PlateSpot => UnderLevel == 7 ? P(TankSpotX, 0, TankSpotZ) : P(60, 0, 53.7f);
         public Transform PlateSlab { get; private set; }
         /// The lost suitcases you can open: their lids, in order.
         public readonly List<Transform> Lids = new List<Transform>();
