@@ -11,6 +11,13 @@ namespace PocketPet
         readonly HashSet<Rect> limits = new HashSet<Rect>();
         void Limit(Rect r) { Solids.Add(r); limits.Add(r); }
 
+        /// Something round, as strips a metre and a half wide: a square round it would stop you at its corners, in thin air.
+        void SolidRound(Vector2 at, float rx, float rz)
+        {
+            int n = Mathf.Max(3, Mathf.CeilToInt(rz * 2 / 1.5f)); float d = rz * 2 / n;
+            for (int i = 0; i < n; i++) { float z = -rz + d * (i + 0.5f), x = rx * Mathf.Sqrt(1 - z * z / (rz * rz)); Solids.Add(Rect.MinMaxRect(at.x - x, at.y + z - d / 2, at.x + x, at.y + z + d / 2)); }
+        }
+
         const float LimitHigh = 2.4f, LimitStep = 3;
         public float LimitMetres { get; private set; }
 

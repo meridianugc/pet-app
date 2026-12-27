@@ -83,7 +83,7 @@ namespace PocketPet
             for (int i = 0; i < Sides; i++) top.Quad(V(0, h + 0.3f, 0), P(i + 1, Bands) + V(0, 0.3f, 0), P(i, Bands) + V(0, 0.3f, 0), V(0, h + 0.3f, 0));
             k.Build(g, "Butte rock", true, true); Emit(top, PineSnow, "Butte snow", true, g);
             Sightline.Add(g.gameObject);
-            Solids.Add(new Rect(at.x - r * 1.2f, at.y - r * 1.2f, r * 2.4f, r * 2.4f));
+            SolidRound(at, r * 1.2f, r * 1.2f);
             Map.Add((new Rect(at.x - r, at.y - r, r * 2, r * 2), Shapes.Hex("#B5674A"), 2));
         }
 
