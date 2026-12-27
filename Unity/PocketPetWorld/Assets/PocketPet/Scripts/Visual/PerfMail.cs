@@ -10,7 +10,7 @@ namespace PocketPet
     /// Sends the new lines of perf.txt to a private inbox (Tools/perflog) every few minutes, so nobody has to dig the
     /// file out of the Files app. Speed, memory, heat, the phone's model and the place in the game go out; the
     /// save, names and anything about the player's things stay on the phone. Lines that couldn't go (no signal, or
-    /// the phone closed the game) go out next time. Only on a phone, never in test tours.
+    /// the phone closed the game) go out next time. Only on a phone, and in the one test tour that tries it (drive, tours.yml).
     public class PerfMail
     {
         const string Inbox = "https://pocket-life-logs.vercel.app/api/log";

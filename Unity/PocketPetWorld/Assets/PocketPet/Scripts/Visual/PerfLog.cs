@@ -123,7 +123,7 @@ namespace PocketPet
                 I.Write((I.LastCrash != null ? "closed by the phone last time: " + I.LastCrash + "\n" : "") + "--- " + DateTime.Now.ToString("MMM d HH:mm") + " " + SystemInfo.deviceModel + " " + SystemInfo.systemMemorySize + " MB, build " + PocketPetBuildNumber() + $", the phone allows {UsedGb + LeftGb:0.00} GB, {Screen.width}x{Screen.height} at up to {ScreenRate} a second");
             }
             catch (Exception) { }
-            if (Application.platform == RuntimePlatform.IPhonePlayer) I.mail = new PerfMail(I.file, PocketPetBuildNumber());
+            if (Application.platform == RuntimePlatform.IPhonePlayer || Environment.GetEnvironmentVariable("POCKET_MAIL") == "1") I.mail = new PerfMail(I.file, PocketPetBuildNumber());
             Application.lowMemory += I.Low;
             FrameParts.Start();
             return I;
