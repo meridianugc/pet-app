@@ -1,0 +1,73 @@
+PASS  phone
+PASS  messages
+PASS  bank
+PASS  my-places
+PASS  businesses
+PASS  runners
+PASS  crew
+PASS  kingpin  (1 small buttons, least Ask for a favor 59)
+PASS  street
+PASS  rides
+PASS  stash
+PASS  market-prices
+PASS  market-clients
+PASS  market-brand
+PASS  market-case
+PASS  brand-name
+PASS  together  (1 small buttons, least Refresh 48)
+PASS  people
+PASS  map
+PASS  mail
+PASS  wardrobe  (60 small buttons, least Ring 57)
+PASS  skills
+PASS  hustles
+PASS  jobs
+PASS  enlist
+PASS  routes
+PASS  car-deal
+PASS  first-car
+PASS  upgrades  (3 small buttons, least Bigger house  › 55)
+PASS  room-picker  (1 small buttons, least ‹  Back 55)
+PASS  home-ups
+PASS  garage-shop  (1 small buttons, least ‹  Back 55)
+PASS  cottage-ups
+PASS  secret-room  (1 small buttons, least ‹  Back 55)
+PASS  gun-wall
+PASS  floor-safe  (32 small buttons, least Out  $1,000 53)
+PASS  scanner
+PASS  door-cam
+PASS  realty-homes  (1 small buttons, least ‹  Rooms 55)
+PASS  realty-0
+PASS  realty-1  (12 small buttons, least Buy 59)
+PASS  realty-2
+PASS  office-books  (14 small buttons, least Floor 38)
+PASS  apt-books  (7 small buttons, least Budget $106 59)
+PASS  prospects
+PASS  directory
+PASS  floors
+PASS  stairs
+PASS  highrise
+PASS  vic
+PASS  vic-guns
+PASS  vic-knives
+PASS  gun-page
+PASS  outfitters
+PASS  shop-orders
+PASS  stand-prices
+PASS  portfolio
+PASS  design-client
+PASS  event-client
+PASS  glimmer
+PASS  club-office
+PASS  club-sales
+PASS  lounge-office
+PASS  slots
+PASS  raid-plan
+PASS  cartel
+PASS  chat  (8 small buttons, least Hi babe 59)
+INFO  tag didn't open anything here
+PASS  knocked-out
+PASS  exam
+INFO  crash didn't open anything here
+PASS  the world is back once a page closes
+ALL GOOD
