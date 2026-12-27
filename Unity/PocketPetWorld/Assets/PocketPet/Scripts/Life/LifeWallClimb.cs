@@ -62,10 +62,10 @@ namespace PocketPet
         static bool IsWall(GunProbe.Look look, float feet, float hit, out float far)
         {
             far = Near(look, -0.3f, 0.3f, feet + 0.4f, feet + 2.0f);
-            if (far > hit + 0.9f) return false;
+            if (far > hit + 1.7f) return false;
             int rows = 0, on = 0;
             for (float y = feet + 0.5f; y < feet + 2.3f; y += 0.19f) { rows++; if (Near(look, -0.3f, 0.3f, y, y) < far + 0.7f) on++; }
-            return on >= rows * 0.7f;
+            return on >= rows * 0.6f;
         }
 
         /// How far the nearest thing in this part of the picture is, along the way it looks. s is sideways from the

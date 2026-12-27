@@ -32,7 +32,10 @@ namespace PocketPet
             string id = OnlyShots.Length > 10 ? OnlyShots.Substring(10) : null;
             if (id != null)
             {
-                var land = Abroad.Lands.Find(l => l.Id == id); Rig.Cam.enabled = false; yield return BuildLand(land, null); Rig.Cam.enabled = true;
+                var land = LandOf(id); Rig.Cam.enabled = false; Save.abroad = id;
+                // The coast lets go of itself while you aren't there: build it in one go, and be there.
+                if (id == "west") yield return ResumeAbroad(); else yield return BuildLand(land, null);
+                Rig.Cam.enabled = true;
                 Abroad.Here = land; Save.abroad = land.Id; land.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null;
             }
             yield return GoSee(id != null ? Abroad.Here.Arrive : new Vector3(-4, 0, -16.6f)); GunProbe.WarmUp(); for (int i = 0; i < 20; i++) yield return null;
@@ -58,10 +61,10 @@ namespace PocketPet
                 Rig.Cam.enabled = false; if (id == "west") WestRush(new Vector3(mid.x, 0, mid.y)); yield return GoSee(new Vector3(mid.x, 0, mid.y));
                 foreach (var (foot, top) in block)
                 {
-                    done++; if (HasLadder(foot)) { had++; continue; }
+                    done++; if (HasLadder(foot) || sideLadders.ContainsKey(foot)) { had++; continue; }
                     DropSide(foot); ladderless.Remove(foot); yield return PlanLadder(foot, top);
                     if (sideLadders.TryGetValue(foot, out var l)) { made++; lines.Add(LadderLine(l)); if (made % 12 == 1 || l.Lean && made % 5 == 0) show = l; }
-                    else none.Add(foot.center.x.ToString("0") + ", " + foot.center.y.ToString("0") + "  " + foot.width.ToString("0") + " by " + foot.height.ToString("0") + ", " + top.ToString("0") + " m tall");
+                    else none.Add(foot.center.x.ToString("0") + ", " + foot.center.y.ToString("0") + "  " + foot.width.ToString("0") + " by " + foot.height.ToString("0") + ", " + top.ToString("0") + " m tall: " + ladderWhy);
                 }
                 File.WriteAllText(Path.Combine(folder, "ladders.txt"), string.Join("\n", lines));
                 if (show != null && (pic < 1246 || Time.realtimeSinceStartup - seen > 150) && pic < 1275)
@@ -123,7 +126,7 @@ namespace PocketPet
                 if (!ok) continue;
                 Rig.Cam.enabled = false; tried++; yield return GoSee(spot); Face(Quaternion.LookRotation(into).eulerAngles.y); yield return Push(Vector2.up); yield return Play(0.35f); yield return Free();
                 string said = JumpOffer.word; Press(); for (float t = 0; t < 1 && !OnLadder && !Leaping; t += Time.deltaTime) yield return null;
-                if (!OnLadder) { for (float t = 0; t < 3 && Leaping; t += Time.deltaTime) yield return null; Note("      at " + At(spot) + " didn't take hold (" + said + "), " + top.ToString("0") + " m building"); continue; }
+                if (!OnLadder) { for (float t = 0; t < 3 && Leaping; t += Time.deltaTime) yield return null; Note("      at " + At(spot) + " didn't take hold (" + said + "; stood at " + At(You.transform.position) + ", wall " + faceFar.ToString("0.00") + " m off), " + top.ToString("0") + " m building"); continue; }
                 yield return Push(Vector2.up); float high = 0; bool took = false;
                 for (float t = 0; t < 30 && OnLadder; t += Time.deltaTime) { high = Mathf.Max(high, You.transform.position.y); if (!took && shown < 5 && You.transform.position.y > top * 0.45f) { took = true; shown++; yield return Still(Pic("by-hand")); } yield return null; }
                 yield return Free(); bool there = !OnLadder && Rooftops.On != null; if (there) up++; else Note("      at " + At(spot) + " on a " + top.ToString("0.0") + " m building: " + (OnLadder ? "hung at " : "fell to ") + At(You.transform.position) + ", highest " + high.ToString("0.0"));
