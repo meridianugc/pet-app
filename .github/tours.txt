@@ -1,5 +1,2 @@
 memory
 streetcost
-whatcosts
-viewsall
-longdrive
