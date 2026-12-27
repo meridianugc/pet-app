@@ -1,0 +1,9 @@
+1 Main Street  held 1964 to 2144 MB, middle 2099; engine 477 of 639 MB, scripts 102 MB, draws 8089, triangles 5491k
+1 Maple City   held 2194 to 2257 MB, middle 2224; engine 483 of 723 MB, scripts 98 MB, draws 4858, triangles 3235k
+2 Main Street  held 2210 to 2323 MB, middle 2301; engine 486 of 723 MB, scripts 120 MB, draws 8285, triangles 5922k
+2 Maple City   held 2162 to 2255 MB, middle 2219; engine 484 of 723 MB, scripts 101 MB, draws 4934, triangles 3113k
+3 Main Street  held 2190 to 2293 MB, middle 2278; engine 486 of 723 MB, scripts 122 MB, draws 8261, triangles 5643k
+3 Maple City   held 2122 to 2259 MB, middle 2200; engine 484 of 723 MB, scripts 101 MB, draws 4981, triangles 3117k
+4 Main Street  held 2165 to 2292 MB, middle 2281; engine 487 of 723 MB, scripts 122 MB, draws 8273, triangles 5585k
+4 Maple City   held 2178 to 2263 MB, middle 2248; engine 484 of 723 MB, scripts 101 MB, draws 4855, triangles 3073k
+DONE
