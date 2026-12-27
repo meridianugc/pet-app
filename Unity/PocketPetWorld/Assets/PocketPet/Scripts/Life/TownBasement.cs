@@ -26,7 +26,7 @@ namespace PocketPet
         {
             float X = b.RampX, W = b.Wall, curb = float.NaN, up = b.Far ? 0.1f : 0.045f;      // (the sidewalks abroad are higher)
             for (float z = b.RampA - 1.2f; z > b.Street - 8 && float.IsNaN(curb); z -= 0.05f) if (OnRoad(b.World(X, 0, z))) curb = z;
-            var g = new GameObject(b.Name + " driveway").transform; g.SetParent(parent, false); g.SetPositionAndRotation(b.Origin, b.Turn); var k = new Kit();
+            var g = new GameObject(b.Name + " driveway").transform; g.SetParent(parent, false); g.SetPositionAndRotation(b.Origin, b.Turn); var k = new Kit { OverRamps = true };
             // Down a cobbled street it is cobbled too.
             var paving = b.Style == "roma" ? EuroTex.Cobble("#857D73") : b.Style == "stan" ? EuroTex.Cobble("#7A746E") : Asphalt0;
             // Where there's no road it just runs out into the yard.
@@ -65,7 +65,7 @@ namespace PocketPet
             var accent = Shapes.Mat(Shapes.Hex(accentHex), 0.45f); var gold = Shapes.Mat(Shapes.Hex(st.Metal), 0.85f); var stone = Surf.Get(st.Wall, b.Stone); var trim = Surf.Get(st.Trim, st.TrimHex); var conc = Surf.Get(st.Inside, st.InsideHex); var under = Surf.Get("concrete", "#B9B6AE");
             var floor = Surf.Get("concrete", "#83868C"); var ramp = Surf.Get("concrete", "#74777D"); var dark = Shapes.Mat(Shapes.Hex("#23262C"), 0.5f); var steel = Shapes.Mat(Shapes.Hex("#9AA1AB"), 0.7f); var white = Shapes.Mat(Shapes.Hex("#F4F4F0"), 0.3f); var yellow = Shapes.Mat(Shapes.Hex("#F6C531"), 0.35f);
             var lamp = Shapes.Glow(Shapes.Hex("#FFF4DE")); var warm = Shapes.Glow(Shapes.Hex(st.Glow)); var green = Shapes.Glow(Shapes.Hex("#3DDC97")); var red = Shapes.Glow(Shapes.Hex("#FF4A3D")); var oak = Surf.Get("timber", st.Slats); var marble = Surf.Get(st.Lobby, st.LobbyHex); var pipe = Shapes.Mat(Shapes.Hex("#B53A2E"), 0.45f);
-            var k = new Kit(); var paint = new Kit(); var soft = new Kit(); var pool = new Material(Resources.Load<Material>("PocketPet/Particle")); { var c = Shapes.Hex("#FFE6C0"); c.a = 0.2f; Shapes.SetColor(pool, c); }
+            var k = new Kit { OverRamps = true }; var paint = new Kit { OverRamps = true }; var soft = new Kit { OverRamps = true }; var pool = new Material(Resources.Load<Material>("PocketPet/Particle")); { var c = Shapes.Hex("#FFE6C0"); c.a = 0.2f; Shapes.SetColor(pool, c); }
             float X = b.RampX; Vector2 uv = Vector2.one * 0.3f;
             void Flat(Kit into, Material m, float x0, float z0, float x1, float z1, float y0, float y1 = float.NaN, bool down = false)
             {
