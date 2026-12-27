@@ -1,6 +1,6 @@
 PASS  photo mode opens and the world stops
 PASS  the camera flies  (6.1 m)
-PASS  a picture is taken  (1075 KB)
+PASS  a picture is taken  (1072 KB)
 PASS  and the world goes on
 PASS  it stops a moving car
 PASS  the car rolls on after  (7.8 m)
@@ -11,14 +11,22 @@ PASS  hurting a neighbor makes a grudge  (due day 9, today 8)
   morning 4: 60 have heard, 0 / 0 / 0 / 27 / 33
 PASS  the story gets around  (60 of 60)
   told 3 times: "Is it true you knocked out a horse?"
-FAIL  a friend to meet
-FAIL  an enemy to meet
+FAIL  a friend to meet  (35 out, 1 neighbors: Sit)
+FAIL  an enemy to meet  (35 out, 1 neighbors: Sit)
 PASS  a fan comes up to you
 PASS  and reaches you
 PASS  gets the picture  (50000 to 50220)
 PASS  and goes on
 PASS  family comes looking
-PASS  and finds you  (You're the one who put your hands on Marcus. I'm Marcus's brother.)
+PASS  and finds you
 PASS  you choose how it goes
-PASS  no errors  (0 errors)
-2 to look at
+FAIL  no errors  (1 errors)
+Error: [PocketPet] Glitch in CombatTick: InvalidOperationException: Collection was modified; enumeration operation may not execute.
+System.InvalidOperationException: Collection was modified; enumeration operation may not execute.
+  at System.Collections.Generic.List`1+Enumerator[T].MoveNextRare () [0x00013] in <5f09107de5d04cda937f8be8ae65a848>:0 
+  at System.Collections.Generic.List`1+Enumerator[T].MoveNext () [0x0004a] in <5f09107de5d04cda937f8be8ae65a848>:0 
+  at PocketPet.Life.PocketTick (System.Single dt) [0x0023e] in <f0c0790cfe9a4859aaf642750f8b8c1e>:0 
+  at PocketPet.Life.CombatTick () [0x00709] in <f0c0790cfe9a4859aaf642750f8b8c1e>:0 
+  at PocketPet.Life.Update () [0x004a6] in <f0c0790cfe9a4859aaf642750f8b8c1e>:0 
+
+3 to look at
