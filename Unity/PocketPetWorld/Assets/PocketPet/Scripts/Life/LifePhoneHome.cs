@@ -292,7 +292,7 @@ namespace PocketPet
             App("Me", "t-shirt", "app-me", "#B05CC8", OpenMeApp);
             if (Save.dealOn) App("Stash", "herb", "app-street", "#5E4B8B", OpenStreetApp, (Stock() <= 3 ? 1 : 0) + (Save.mktEvents.Exists(e => e.start == Save.day) ? 1 : 0));
             if (Save.dealOn) { var crew = App("Crew", "man-running", "", "#6B45C6", OpenCrewApp, Save.turfHit >= 0 ? 1 : 0); string lead = RunnerName(0); CrewFace(crew, 14, 14, w - 28, lead, "#3D5A80"); }
-            else App("Skills", "person-lifting-weights", "", "#4F7CC7", () => OpenFrom(OpenPhone, Hud.ShowSkills));
+            else App("Skills", "person-lifting-weights", "gym", "#4F7CC7", () => OpenFrom(OpenPhone, Hud.ShowSkills));
             if (!Save.dealOn) App("Together", "red-heart", "app-together", "#FF5C8A", () => OpenFrom(OpenPhone, OpenTogether));
         }
 
