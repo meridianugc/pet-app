@@ -86,6 +86,8 @@ PASS  driving: nothing on top of anything  (6 buttons. )
 PASS  holding the horn: the car's dial  (Your ride)
 PASS  lights from the dial
 PASS  the phone works in the car  (Phone)
+PASS  driving with stars and a route: nothing covers anything at the top  (3 there. )
+PASS  and in reverse: nothing covers anything at the top  (3 there. )
 PASS  driving in trouble: nothing on top of anything  (8 buttons. )
 PASS  Fire in the car leans you out
 ALL GOOD
