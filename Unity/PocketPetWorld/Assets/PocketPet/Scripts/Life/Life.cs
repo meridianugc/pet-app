@@ -326,7 +326,7 @@ namespace PocketPet
             GossipNewDay();
             CottageNewDay();
             HustleNewDay();
-            BlockNewDay();
+            BlockNewDay(); UnderNewDay();
             QuickNewDay();
             GlimNewDay();
             DesignNewDay();

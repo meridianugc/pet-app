@@ -13,6 +13,7 @@ namespace PocketPet
         public Cave Rock8 { get; private set; }
         public static readonly Vector3 ThroneAt = new Vector3(44, 0, 57.2f), SplashAt = new Vector3(15.5f, 0, 24);
         /// What the king has: his crown back, lettuce in the kitchen, how many eggs have hatched, and whether his egg is still there.
+        public static bool CrownGone; public GameObject LostCrown { get; private set; }
         public static bool KingCrowned, KingLettuce, GoldEggGone; public static int Hatched;
         Material pool8; readonly List<(Light l, float power)> flicker8 = new List<(Light, float)>();
         public readonly List<Avatar> Scaly = new List<Avatar>(); public Transform GoldEgg { get; private set; } public Vector3 HoleAt { get; private set; }
@@ -339,7 +340,7 @@ namespace PocketPet
             var towel = new[] { "#D9E3E8", "#C96A5A", "#4A8C9A" }; for (int i = 0; i < 3; i++) { float z = 28.6f + i * 0.0f; var at = P(25.2f + i * 0.35f, 0, 19.4f + i * 1.5f); Rock(k, Stone8, at + Vector3.down * 0.12f, 0.55f, 70 + i); k.Box(Surf.Get("weave", towel[i], 2), at + Vector3.up * 0.3f, V(0.42f, 0.09f, 0.3f), i * 25, 1); _ = z; } Grid.Block(HouseGrid.ToCell(P(25.4f, 0, 19.4f))); Grid.Block(HouseGrid.ToCell(P(25.5f, 0, 20.9f))); Grid.Block(HouseGrid.ToCell(P(25.9f, 0, 22.4f)));
             var b = Built(k, "Pool side"); while (b.MoveNext()) yield return null;
             { var d = new Kit(); var y = Shapes.Mat(Shapes.Hex("#F2C531"), 0.7f); var o = Shapes.Mat(Shapes.Hex("#E8782E"), 0.5f); Ball(d, y, V(0, 0.06f, 0), 0.11f, 14); Ball(d, y, V(0, 0.2f, 0.07f), 0.07f, 12); d.Tube(o, V(0, 0.19f, 0.12f), V(0, 0.18f, 0.18f), 0.028f, 8, true, 0.012f); d.Tube(y, V(0, 0.08f, -0.08f), V(0, 0.16f, -0.16f), 0.05f, 8, true, 0.01f); duck8 = d.Build(root, "Duck", false).transform; duck8.position = P(18, -0.08f, 21); }
-            Spot("soak8", "The hot pool", V(20, -0.3f, 26), V(9, 0.5f, 7), V(23.5f, 0, 26.5f), 250); Spot("rockbed8", "The warm stone", V(25.4f, 0, 28.2f), V(1.9f, 0.6f, 1.0f), V(25.5f, 0, 27.2f), 0);
+            Spot("soak8", "The hot pool", V(20, -0.3f, 26), V(9, 0.5f, 7), V(23.5f, 0, 26.5f), 250); { var bed = Spot("rockbed8", "The warm stone", V(25.4f, 0.2f, 28.3f), V(1.9f, 0.6f, 1.0f), V(25.5f, 0, 27.2f), 0); bed.Seat = P(25.3f, 0.4f, 28.3f); bed.SeatYaw = 90; }
             k = new Kit(); var slab = Surf.Get("slabs", "#A8714A", 1); k.Box(slab, P(25.4f, 0.2f, 28.3f), V(2.0f, 0.4f, 0.95f), 0, 0.5f); k.Dome(Surf.Get("weave", "#3E7C74", 2), P(24.65f, 0.4f, 28.3f), 0.22f, 0.12f, 12, 3); foreach (var z in new[] { 27.81f, 28.79f }) for (int i = 0; i < 3; i++) k.Box(Shapes.Glow(Shapes.Hex("#FF7A2E")), P(24.8f + i * 0.6f, 0.07f, z), V(0.4f, 0.05f, 0.02f), 0, 1); BlockArea(24.4f, 28, 26.4f, 29); k.Build(root, "Warm stone", true);
         }
         Transform duck8;
@@ -369,6 +370,9 @@ namespace PocketPet
         }
 
         // ---------- Every frame ----------
+
+        /// One more little one, by the nest it came out of.
+        public void Hatch() { geckos.Add(Hatchling(geckos.Count)); runs8.Add((P(72, 0, 53), 1.6f)); }
 
         public void NestTick(Vector3 me, float dt)
         {
