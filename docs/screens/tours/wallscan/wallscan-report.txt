@@ -1,17 +1,15 @@
 reading the shapes
-fences at the edges: 19001 m, walls cut to their outline: 273
-home: 89093 shapes, 54064k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+fences at the edges: 19001 m, walls cut to their outline: 275
+home: 89131 shapes, 54099k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 139 s
-  edges tried: 287714 on foot, 281768 by car
-FAIL  home, on foot: 1 spots, about 1 m, where nothing you can see stops you
-  0.5 m at (-793.8, -323.8), x -794..-794 z -324..-324, by box [-849.1,-324.0 55.7x1.0]  (Mountains, Surf concrete, Pine trunks)
+  rules known after 142 s
+  edges tried: 287713 on foot, 281767 by car
+PASS  home, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 3 pieces over 300 m2
     9363 m2, x -756..-651 z -478..-363, one spot (-754, -477)
     4939 m2, x 522..583 z 968..1140, one spot (540, 968)
     702 m2, x 1362..1398 z 587..606, one spot (1362, 587)
-FAIL  home, by car: 1 spots, about 1 m, where nothing you can see stops you
-  0.5 m at (-793.8, -323.8), x -794..-794 z -324..-324, by box [-849.1,-324.0 55.7x1.0]  (Mountains, Surf concrete, Pine trunks)
+PASS  home, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 37 pieces over 300 m2
     9363 m2, x -756..-651 z -478..-363, one spot (-754, -477)
     5786 m2, x 522..634 z 968..1140, one spot (540, 968)
@@ -51,7 +49,5 @@ FAIL  home, by car: 1 spots, about 1 m, where nothing you can see stops you
     311 m2, x 434..447 z 621..649, one spot (434, 621)
     305 m2, x 166..194 z 556..569, one spot (166, 556)
 PASS  home, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: car spot 1
-2 FAILED
+ALL PASS
 done
