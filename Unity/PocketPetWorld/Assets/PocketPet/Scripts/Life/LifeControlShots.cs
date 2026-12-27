@@ -165,6 +165,14 @@ namespace PocketPet
             Save.wanted = 2; exitClock = 60; ShowExitSign("I-10 WEST  ·  SANTA MONICA", 530); yield return Play(1); exitSign.localScale = Vector3.one; yield return null; Stacked("driving with stars and a route", 3); yield return Still("1441-top-stack");
             reverseGear = true; yield return null; yield return null; yield return null; Stacked("and in reverse", 3); yield return Still("1442-top-reverse"); reverseGear = false; exitClock = 0;
             Save.wanted = 2; Save.gun = 0; yield return Play(1); if (windowFireImg.gameObject.activeInHierarchy) { Apart("driving in trouble"); yield return Still("1439-car-trouble"); { var e = Press(windowFireImg); ExecuteEvents.ExecuteHierarchy(windowFireImg.gameObject, e, ExecuteEvents.pointerDownHandler); yield return Play(0.6f); Check("Fire in the car leans you out", windowOut); yield return Still("1440-window-fire"); ExecuteEvents.ExecuteHierarchy(windowFireImg.gameObject, e, ExecuteEvents.pointerUpHandler); } } else Check("Fire shows in the car when there's trouble", false); Save.wanted = 0; windowFire = false; WindowIn(); if (InCar) ExitCar(); yield return Play(1);
+            // ---------- On a bike with a gun ----------
+            if (bikes.Count > 0)
+            {
+                Save.guns = new List<int> { 0, 4 }; Save.gun = 4; Save.wanted = 0; var b = bikes[0]; BikeStandSpot(b); yield return Stand(b.transform.position + b.transform.right, 0); gunOut = true; lastShotAt = Time.time + 30; HopOn(b); yield return Play(1.5f);
+                Check("on the bike the gun goes away", You.Bike != null && !gunOut); Check("and the big button hops off", mainImg.gameObject.activeInHierarchy && offer != null && offer.Say == "Hop off", offer == null ? "nothing" : offer.Say); Room("on a bike"); Toast("Mochi is hungry. Her bowl is out back."); yield return Play(1); yield return Still("1443-on-a-bike");
+                yield return TapOn(gunImg); yield return Play(0.6f); Check("tapping the gun gets you off with it out", You.Bike == null && gunOut); gunOut = false; HopOn(b); yield return Play(1); yield return TapOn(mainImg); yield return Play(0.4f); Check("Hop off hops off", You.Bike == null);
+            }
+            else Check("a bike to try", false);
             Note(bad == 0 ? "ALL GOOD" : bad + " FAILED");
             Check("controls", bad == 0);
         }
