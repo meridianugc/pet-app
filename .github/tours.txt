@@ -1,7 +1,5 @@
+eastgate
+wallscanfield
+wallscan
 memory
 streetcost
-whatcosts
-viewsall
-longdrive
-wallscanrooms
-wallscanrooms2
