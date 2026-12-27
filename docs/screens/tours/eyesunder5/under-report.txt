@@ -1,9 +1,9 @@
 -- elevator to level 6
 PASS  elevator to level 6 started
-PASS  elevator to level 6 finished  (22.9 s, 12.0 s out of sight)
+PASS  elevator to level 6 finished  (24.7 s, 13.7 s out of sight)
 PASS  elevator to level 6: out of sight at least 4 s
 PASS  elevator to level 6: nothing down here borrows a shape from the town  (0 )
-PASS  elevator to level 6: on level 6  (at (20.0, 0.0, 17.5), longest piece 235 ms at piece 375, Photo)
+PASS  elevator to level 6: on level 6  (at (20.0, 0.0, 17.5), longest piece 260 ms at piece 375, Photo)
 PASS  elevator to level 6: feet on the floor  (0.00)
 PASS  elevator to level 6: standing where you can walk
 PASS  the dial's up
@@ -12,9 +12,9 @@ PASS  the captain tells you
 PASS  the dial's up again
 PASS  can pick Zero  (Past the last station on the map. Hangar Zero.)
 PASS  train to Zero started
-PASS  train to Zero finished  (50.8 s)
+PASS  train to Zero finished  (50.6 s)
 PASS  at Zero, still under the town
-PASS  through the steel door: in Hangar Zero, on your feet  (at (5.9, 0.0, 32.6), longest piece 297 ms at piece 179, Photo)
+PASS  through the steel door: in Hangar Zero, on your feet  (at (5.9, 0.0, 32.6), longest piece 30 ms at piece 141, waterCooler)
 PASS  Hangar Zero found
 PASS  the hangar: nothing borrows a shape from the town  (0 )
 PASS  the-nightjar: lamps  (24 lit)
@@ -45,10 +45,10 @@ PASS  loader is at work
 PASS  control is at work
 PASS  photo 7
 PASS  the saucer started
-PASS  the saucer finished  (44.7 s)
-PASS  out of the chair: in Hangar Zero, on your feet  (at (74.5, 0.0, 39.5), longest piece 297 ms at piece 179, Photo)
+PASS  the saucer finished  (46.2 s)
+PASS  out of the chair: in Hangar Zero, on your feet  (at (74.5, 0.0, 39.5), longest piece 30 ms at piece 141, waterCooler)
 PASS  back on Zero's platform
-PASS  and in again: in Hangar Zero, on your feet  (at (5.9, 0.0, 32.6), longest piece 297 ms at piece 179, Photo)
+PASS  and in again: in Hangar Zero, on your feet  (at (5.9, 0.0, 32.6), longest piece 30 ms at piece 141, waterCooler)
 PASS  not by day
 PASS  but by night  ()
 PASS  something to deal in
@@ -60,26 +60,33 @@ PASS  in the jet, on the runway  ((-101.00, 0.00, 933.99) heading 0)
 PASS  the town's back, the hangar's gone
 PASS  the runway's kept clear
 PASS  it's a night run
-FAIL  the grass is shut again
-off the ground after 215 m of 250
-PASS  she takes off  (crashed False  at (-101.00, 31.21, 1313.58))
+PASS  the grass is shut again
+off the ground after 152 m of 250
+PASS  she takes off  (crashed False  at (-101.00, 30.33, 1244.56))
 PASS  with runway to spare
-PASS  Over the water: caught  (at (1180.00, 105.00, -1180.00), closest 144 m, ground -1, crashed False )
-FAIL  In the mountains: caught  (at (-1270.00, 150.00, 300.00), closest 999 m, ground 0, crashed True You flew into the mountainside.)
-FAIL  three loads aboard  (1)
+Over the water: in at 67.5 deg, 106 m to spare
+PASS  Over the water: caught  (at (1180.00, 105.00, -1180.00), closest 146 m, ground -1, crashed False )
+In the mountains: in at 112.5 deg, 55 m to spare
+PASS  In the mountains: caught  (at (-1270.00, 150.00, 300.00), closest 146 m, ground 0, crashed False )
+Out past the last lights: in at 135 deg, 77 m to spare
+PASS  Out past the last lights: caught  (at (-920.00, 125.00, -420.00), closest 146 m, ground 0, crashed False )
+PASS  three loads aboard  (3)
+PASS  radar sees you up high  (0.71)
+landing on The hatch 0 at 4.2 deg, mark 60 m in
+FAIL  she stops on the runway and the crew has her  (at (-101.00, 9.03, 733.35), 42.6 m/s, crashed True You hit something., 12 s)
 never got back down by jet
 -- elevator to level 7
 PASS  elevator to level 7 started
-PASS  elevator to level 7 finished  (17.5 s, 6.3 s out of sight)
+PASS  elevator to level 7 finished  (17.4 s, 6.2 s out of sight)
 PASS  elevator to level 7: out of sight at least 4 s
 PASS  elevator to level 7: nothing down here borrows a shape from the town  (0 )
-PASS  elevator to level 7: on level 7  (at (16.0, 0.0, 60.5), longest piece 19 ms at piece 141, waterCooler)
+PASS  elevator to level 7: on level 7  (at (16.0, 0.0, 60.5), longest piece 18 ms at piece 141, waterCooler)
 PASS  elevator to level 7: feet on the floor  (0.00)
 PASS  elevator to level 7: standing where you can walk
 PASS  the panel is up
 -- elevator up
 PASS  elevator up started
-PASS  elevator up finished  (14.9 s, 6.5 s out of sight)
+PASS  elevator up finished  (14.7 s, 6.7 s out of sight)
 PASS  elevator up: out of sight at least 4 s
 PASS  elevator up: all of it gone again  (in airhotel)
 PASS  elevator up: feet on the floor  (0.00)
@@ -87,17 +94,16 @@ PASS  elevator up: standing where you can walk
 PASS  the tank's there
 PASS  the tank down started
 PASS  the tank down finished  (16.6 s)
-PASS  down the tank: in Hangar Zero, on your feet  (at (8.4, 0.0, 46.4), longest piece 19 ms at piece 141, waterCooler)
+PASS  down the tank: in Hangar Zero, on your feet  (at (8.4, 0.0, 46.4), longest piece 36 ms at piece 141, waterCooler)
 PASS  the tank up started
-PASS  the tank up finished  (17.1 s)
+PASS  the tank up finished  (16.8 s)
 PASS  beside the tank  ((-5.0, 0.0, 794.4))
-FAIL  the shutter lets you in  (car at (660.00, -6.70, 1060.21), shutter 0.0)
-driving in by hand didn't take: starting the ride
+PASS  the shutter lets you in  (car at (767.03, -6.70, 1170.07), shutter 1.0)
 PASS  the truck lift down started
-PASS  the truck lift down finished  (106.1 s)
+PASS  the truck lift down finished  (37.4 s)
 PASS  by car: in Hangar Zero, on your feet  (at (21.1, 0.0, 24.3), longest piece 18 ms at piece 141, waterCooler)
 PASS  the car's down here
 PASS  the truck lift up started
-PASS  the truck lift up finished  (51.8 s)
+PASS  the truck lift up finished  (51.5 s)
 PASS  driving again, in the truck tunnel  ((767.4, -6.7, 1154.0))
-4 FAILED
+1 FAILED
