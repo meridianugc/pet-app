@@ -47,6 +47,60 @@ namespace PocketPet
             }
         }
 
+        /// Tour "bizsites": everything you can own, where its door is, and the ground round it as a picture a program can
+        /// read (1 m to a dot: red = wall 200, small thing 120, road 60; green = can be walked on; blue = height, 8 cm a step
+        /// from the number in the report), with a photo from above. For choosing where the ramps under the businesses go.
+        IEnumerator BizSiteShots(System.Func<string, float, IEnumerator> snap, string folder)
+        {
+            var log = new StringBuilder(); void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "bizsites-report.txt"), log.ToString()); }
+            Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); Save.minute = 12.5f * 60; string land = ""; var seen = new List<Vector3>();
+            var list = new List<OwnPlace>(EveryPlace); list.Sort((a, b) => string.CompareOrdinal(a.Land, b.Land));
+            foreach (var p in list)
+            {
+                if (p.Home != null) continue;
+                if (p.Land != land)
+                {
+                    if (Abroad.Here != null) { var old = Abroad.Here; old.Root.gameObject.SetActive(false); Abroad.Here = null; Abroad.Unload(old); }
+                    var to = Abroad.Lands.Find(l => l.Id == p.Land); yield return BuildLand(to, null); Save.abroad = p.Land; to.Root.gameObject.SetActive(true); yield return null;
+                    You.ResetAll(); You.Grid = null; You.Place(to.Arrive, 0); Abroad.Here = to; land = p.Land;
+                }
+                if (!DoorOf(p, out var door, out float face)) { Note(p.Key + " (" + p.Name + "): no door"); continue; }
+                string line = $"{p.Key}|{p.Name}|{p.Land}|{WhereOf(p)}|{door.x:0.0}|{door.z:0.0}|{face:0}";
+                int near = seen.FindIndex(s => Flat(s - door).magnitude < 25); if (near >= 0) { Note(line + "|same view as number " + near); continue; }
+                seen.Add(door); door.y = 0; You.ResetAll(); You.Grid = null; You.Place(door, 0); if (land != "") Abroad.Stream(door, true);
+                for (float t = 0; t < 2; t += Time.unscaledDeltaTime) yield return null;
+                float low = GroundMap(door, Path.Combine(folder, "map-" + (seen.Count - 1) + ".png"));
+                Note(line + $"|map {seen.Count - 1}|from {Mathf.FloorToInt(door.x) - MapR}|{Mathf.FloorToInt(door.z) - MapR}|low {low:0.00}");
+                Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Rig.Cam.fieldOfView = 60; Rig.Focus = door; Rig.Cam.transform.SetPositionAndRotation(new Vector3(door.x, GroundAt(door.x, door.z) + 150, door.z), Quaternion.Euler(90, 0, 0));
+                yield return snap("2200-" + p.Key, 1);
+            }
+        }
+
+        const int MapR = 160;
+        float GroundMap(Vector3 door, string file)
+        {
+            const int N = MapR * 2; var land = door.z < -5000 ? Abroad.At(door) : null; var zone = new Rect(Mathf.FloorToInt(door.x) - MapR, Mathf.FloorToInt(door.z) - MapR, N, N);
+            var red = new byte[N, N]; var high = new float[N, N]; var open = new bool[N, N]; float low = 9999;
+            void Draw(Rect r)
+            {
+                if (!r.Overlaps(zone)) return; bool little = r.width < 1.6f && r.height < 1.6f;
+                int x0 = Mathf.Max(0, Mathf.FloorToInt(r.xMin - zone.x)), x1 = Mathf.Min(N - 1, Mathf.FloorToInt(r.xMax - zone.x)), z0 = Mathf.Max(0, Mathf.FloorToInt(r.yMin - zone.y)), z1 = Mathf.Min(N - 1, Mathf.FloorToInt(r.yMax - zone.y));
+                for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) red[x, z] = (byte)Mathf.Max(red[x, z], little ? 120 : 200);
+            }
+            foreach (var r in land != null ? land.Solids : Car.Solids) Draw(r); if (land == null) { foreach (var r in Town.Solids) Draw(r); foreach (var r in ParkingGarage.Keep) Draw(r); }
+            foreach (var r in land != null ? land.Parking : Town.Parking) Draw(r); foreach (var r in Upright(zone)) Draw(r);
+            foreach (var t in FindObjectsOfType<Thing>()) if (zone.Contains(new Vector2(t.Stand.x, t.Stand.z))) Draw(new Rect(t.Stand.x - 0.7f, t.Stand.z - 0.7f, 1.4f, 1.4f));
+            for (int x = 0; x < N; x++) for (int z = 0; z < N; z++)
+                {
+                    var p = new Vector3(zone.x + x + 0.5f, 0, zone.y + z + 0.5f); if (red[x, z] < 200 && Town.OnRoad(p)) red[x, z] = 60;
+                    if (land != null && land.OnWater(new Vector2(p.x, p.z))) red[x, z] = 200;
+                    open[x, z] = Town.Walkable(p); high[x, z] = GroundAt(p.x, p.z); low = Mathf.Min(low, high[x, z]);
+                }
+            var dots = new Color32[N * N]; for (int x = 0; x < N; x++) for (int z = 0; z < N; z++) dots[z * N + x] = new Color32(red[x, z], (byte)(open[x, z] ? 255 : 0), (byte)Mathf.Clamp(Mathf.RoundToInt((high[x, z] - low) / 0.08f), 0, 255), 255);
+            var tex = new Texture2D(N, N, TextureFormat.RGBA32, false); tex.SetPixels32(dots); File.WriteAllBytes(file, tex.EncodeToPNG()); Destroy(tex);
+            return low;
+        }
+
         /// Open, level ground w wide and len long, clear of every wall, tree and road, with a road to pull out onto. The best few, best first.
         List<(Vector3 at, float yaw, float score, float rough, float road)> FindRamps(HomePlace h, Vector3 door, float reach, float w, float len)
         {
