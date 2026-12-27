@@ -10,7 +10,7 @@ ok    the party's here: 12 people
 ok    swimming beside her
 ok    standing on the platform: feet at -1.00
 ok    strangers go over the side
-WRONG you noticed the boat
+ok    you noticed the boat
 ok    can photograph The yacht: sees 0, 59 m
 ok    can photograph The stern platform: sees 1, 10 m
 ok    can photograph The deckhand: sees 2, 11 m
@@ -25,7 +25,7 @@ ok    boarding: he gives the numbers
 ok    boarding: the picture swings out
 ok    boarding: emptied it: $235,830, alarm, 138 s left
 ok    boarding: the jet ski's offered
-ok    boarding: on the water: (172.00, -1.18, -769.50)
+ok    boarding: on the water: (172.00, -1.16, -769.50)
 ok    boarding: back on the dock: (603.05, 0.00, -742.35)
 ok    boarding: in their car: 1195 m
 ok    boarding: got away: bag $235,830, wanted 0
@@ -34,7 +34,7 @@ ok    swim: the picture swings out
 ok    swim: three numbers: 6 s
 ok    swim: emptied it: $236,486, nobody noticed
 ok    swim: the jet ski's offered
-ok    swim: on the water: (172.00, -1.21, -769.50)
+ok    swim: on the water: (172.00, -1.30, -769.50)
 ok    swim: back on the dock: (603.05, 0.00, -742.35)
 ok    swim: in their car: 1195 m
 ok    swim: got away: bag $236,486, wanted 0
@@ -44,11 +44,11 @@ ok    guest: riding
 ok    guest: aboard: (158.80, 0.00, -757.00)
 ok    guest: Vale's busy: 204 s
 ok    guest: the picture swings out
-ok    guest: three numbers: 7 s
+ok    guest: three numbers: 8 s
 ok    guest: emptied it: $237,903, nobody noticed
 ok    guest: the jet ski's offered
-ok    guest: on the water: (172.00, -1.28, -769.50)
+ok    guest: on the water: (172.00, -1.25, -769.50)
 ok    guest: back on the dock: (603.05, 0.00, -742.35)
 ok    guest: in their car: 1195 m
 ok    guest: got away: bag $237,903, wanted 0
-1 WRONG
+ALL GOOD
