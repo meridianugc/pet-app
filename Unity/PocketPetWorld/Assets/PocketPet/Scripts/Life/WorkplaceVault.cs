@@ -44,8 +44,6 @@ namespace PocketPet
             for (int i = -6; i <= 6; i++) Shapes.Box(VaultLift, V(0, 0.022f, i * 0.4f), V(2.7f, 0.006f, 0.05f), Shapes.Mat(Shapes.Hex("#767C86"), 0.8f), "Tread");
             foreach (var x in new[] { 2.6f, 5.8f }) Shapes.Box(root, P(x, 1.6f, 9.3f), V(0.14f, 3.2f, 0.14f), steel, "Rail");
             Shapes.Box(root, P(4.2f, 3.05f, 9.3f), V(3.4f, 0.14f, 0.14f), steel, "Rail top");
-            // Keep people off the plate.
-            for (int x = 3; x <= 4; x++) for (int z = 4; z <= 7; z++) Grid.Block(new Vector2Int((int)O.x + x, (int)O.z + z));
 
             // ----- Stairs up, on the left wall by the entrance -----
             var door = Group("Stairs door", V(0.05f, 0, 2.2f));
