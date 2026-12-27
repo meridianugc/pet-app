@@ -1,9 +1,9 @@
 insert: heli True, model True, rotor True, squad aboard 4
 heli size (14.26, 3.81, 16.73)
-after climb: alt 22.79439
-landed: stage 2, landedFor 3.976307, squad out 4, foes 6
+after climb: alt 22.77312
+landed: stage 2, landedFor 2.964345, squad out 4, foes 6
 cleared: stage 3
 home: stage 0, mission -1
-gunrun: heli at (59.22, 20.00, 53.54), path 2, technicals 3
-medevac: stage 3, landedFor 14.75573
+gunrun: heli at (59.23, 20.00, 53.55), path 2, technicals 3
+medevac: stage 3, landedFor 15.05489
 back: in heli False, rigs 0
