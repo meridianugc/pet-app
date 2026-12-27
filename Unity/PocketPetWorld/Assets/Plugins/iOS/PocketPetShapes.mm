@@ -9,6 +9,7 @@
 #import <Metal/Metal.h>
 #import <objc/runtime.h>
 #import <os/lock.h>
+#include <TargetConditionals.h>
 #include <string.h>
 #include <vector>
 
@@ -82,7 +83,13 @@ static id Shared(id self, SEL how, NSUInteger length, MTLResourceOptions options
 /// share 0: only count what the engine asks for.
 extern "C" void PocketPetShareSmallShapes(int share)
 {
+    // Off on phones for now: the first launch of TestFlight 410 with this on never reached its first line in the log, and
+    // nothing says why yet. PocketPetReports.mm will. The Mac test keeps trying it.
+#if TARGET_OS_IPHONE
+    on = false;
+#else
     on = share != 0;
+#endif
     if (engines) return;
     id<MTLDevice> device = MTLCreateSystemDefaultDevice();
     if (!device) return;
