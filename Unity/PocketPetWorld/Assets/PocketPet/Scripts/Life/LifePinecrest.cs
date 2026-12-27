@@ -122,7 +122,7 @@ namespace PocketPet
             bool north = Abroad.Here != null && Abroad.Here.Id == "norrland" && !Inside;
             bool up = north || Mtn.Snowy(cam) || (Rig.Focus.x < Mtn.East - 30 && Rig.Focus.z > -560);
             snowfall.transform.position = cam + Vector3.up * 12 + Rig.Cam.transform.forward * 14;
-            var em = snowfall.emission; em.rateOverTime = up ? (north ? NorthSnow : 420) : 0;
+            var em = snowfall.emission; em.rateOverTime = up ? (north ? NorthSnow : 420 + 900 * Weather.Snow * (0.4f + Weather.Gust)) : 0;
             bool coast = !Inside && cam.x < -70 && cam.x > Mtn.East && cam.z < -625;
             if (!pineViewLock)
             {

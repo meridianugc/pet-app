@@ -116,6 +116,34 @@ namespace PocketPet
             "Silver Bay ferry late, blames bay", "Bowling alley pin missing since Tuesday", "Weather: yes", "Duck returns to pond, declines interview", "Rent up, elevators down",
         };
 
+        Transform neonSign; Renderer neonShy; float neonAt; bool neonLit = true; AudioSource neonBuzz;
+        static readonly Dictionary<char, float[][]> Tubes = new Dictionary<char, float[][]>
+        {
+            { 'O', new[] { new[] { 0.3f, 0, 0.08f, 0.2f, 0, 0.5f, 0.08f, 0.8f, 0.3f, 1, 0.52f, 0.8f, 0.6f, 0.5f, 0.52f, 0.2f, 0.3f, 0 } } }, { 'P', new[] { new[] { 0, 0, 0, 1, 0.38f, 1, 0.55f, 0.88f, 0.55f, 0.62f, 0.38f, 0.5f, 0, 0.5f } } },
+            { 'E', new[] { new[] { 0.52f, 0, 0, 0, 0, 1, 0.52f, 1 }, new[] { 0, 0.5f, 0.42f, 0.5f } } }, { 'N', new[] { new[] { 0, 0, 0, 1, 0.55f, 0, 0.55f, 1 } } }, { 'L', new[] { new[] { 0, 1, 0, 0, 0.5f, 0 } } },
+            { 'A', new[] { new[] { 0, 0, 0.29f, 1, 0.58f, 0 }, new[] { 0.12f, 0.4f, 0.46f, 0.4f } } }, { 'T', new[] { new[] { 0, 1, 0.58f, 1 }, new[] { 0.29f, 1, 0.29f, 0 } } },
+        };
+        static readonly Vector3 NeonSpot = new Vector3(61.5f, 4.35f, -67.25f);
+
+        /// OPEN LATE, sticking out over the sidewalk. The L died years ago, and one of the others is thinking about it.
+        void NeonTick(Vector3 me, float hour)
+        {
+            bool near = (me - NeonSpot).sqrMagnitude < 140 * 140; if (near != (neonSign != null)) { if (near) MakeNeon(); else { Destroy(neonSign.gameObject); neonSign = null; neonShy = null; } } if (neonSign == null) return;
+            bool on = !dimTown && (hour < 7 || hour > 17); var lit = neonSign.GetChild(1).gameObject; if (lit.activeSelf != on) lit.SetActive(on); if (neonBuzz != null && neonBuzz.clip != null) { bool buzz = on && (me - NeonSpot).sqrMagnitude < 400; if (buzz != neonBuzz.isPlaying) { if (buzz) neonBuzz.Play(); else neonBuzz.Stop(); } }
+            if (on && Time.time > neonAt && neonShy != null) { neonLit = !neonLit; neonShy.enabled = neonLit; neonAt = Time.time + (neonLit ? UnityEngine.Random.value < 0.6f ? UnityEngine.Random.Range(0.03f, 0.15f) : UnityEngine.Random.Range(2f, 7f) : UnityEngine.Random.Range(0.03f, 0.12f)); }
+        }
+
+        void MakeNeon()
+        {
+            neonSign = new GameObject("Neon sign").transform; neonSign.SetParent(Town.TopLevel, false); neonSign.SetPositionAndRotation(NeonSpot, Quaternion.Euler(0, 90, 0)); var k = new Kit(); var tin = Mt("#1E2A30", 0.45f); var trim = Mt("#8F2B2B", 0.5f); var steel = Mt("#4A4E52", 0.5f); var dull = Mt("#6E5A5C", 0.5f);
+            k.Box(tin, Vector3.zero, new Vector3(1.75f, 1.12f, 0.16f), 0, 0.5f, true, true); foreach (int e in new[] { -1, 1 }) { k.Box(trim, new Vector3(0, e * 0.57f, 0), new Vector3(1.83f, 0.05f, 0.22f), 0, 0.5f, true, true); k.Box(trim, new Vector3(e * 0.89f, 0, 0), new Vector3(0.05f, 1.19f, 0.22f), 0, 0.5f, true, true); }
+            foreach (float y in new[] { 0.42f, -0.42f }) k.Tube(steel, new Vector3(0.9f, y, 0), new Vector3(1.32f, y, 0), 0.03f, 8);
+            var glow = new Kit(); var shy = new Kit(); var pink = Shapes.Glow(new Color(1f, 0.32f, 0.42f) * 1.5f); var blue = Shapes.Glow(new Color(0.42f, 0.9f, 1f) * 1.4f);
+            void Word(string w, float y, Material c) { float wide = w.Length * 0.36f - 0.12f; foreach (int face in new[] { -1, 1 }) for (int i = 0; i < w.Length; i++) { bool dead = w[i] == 'L', flick = w == "OPEN" && i == 2; var to = dead ? k : flick ? shy : glow; foreach (var line in Tubes[w[i]]) for (int n = 0; n + 3 < line.Length; n += 2) { Vector3 P(int q) => new Vector3(face * (-wide / 2 + i * 0.36f + line[q] * 0.42f), y + line[q + 1] * 0.38f, -face * 0.105f); to.Tube(dead ? dull : c, P(n), P(n + 2), 0.014f, 6); } } }
+            Word("OPEN", 0.07f, pink); Word("LATE", -0.45f, blue); k.Build(neonSign, "Sign", true, true); var lit = new GameObject("Lit").transform; lit.SetParent(neonSign, false); glow.Build(lit, "Tubes", false, true); neonShy = shy.Build(lit, "The shy E", false, true).GetComponentInChildren<Renderer>();
+            neonBuzz = neonSign.gameObject.AddComponent<AudioSource>(); neonBuzz.clip = Resources.Load<AudioClip>("PocketPet/Places/neon_buzz"); neonBuzz.loop = true; neonBuzz.spatialBlend = 1; neonBuzz.minDistance = 1.2f; neonBuzz.maxDistance = 14; neonBuzz.rolloffMode = AudioRolloffMode.Linear; neonBuzz.volume = 0.25f; neonBuzz.playOnAwake = false;
+        }
+
         /// Small print, sharp up close, facing local +z.
         static UnityEngine.UI.Text Print(Transform parent, Vector3 at, string text, string hex, float w, float h, float tall = 0)
         {

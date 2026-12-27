@@ -31,7 +31,7 @@ namespace PocketPet
 
             Outage(day, hour, away);
             if (Town == null || away) return;
-            PassTick(hour); ColdTick(hour, inside); HolidayTick(hour, cam);
+            PassTick(hour); ColdTick(hour, inside); HolidayTick(hour, cam); NeonTick(cam, hour);
             if ((seasonClock -= Time.deltaTime) > 0) return; seasonClock = 0.5f;
             LawnTick(hour); WinterStreet(cam); PigeonHome(); PaperTick();
             if (!Season.Plain && !Shooting && weatherSaid != day && hour > 7) { weatherSaid = day; Warned(day); }
