@@ -155,7 +155,7 @@ namespace PocketPet
         {
             if (f.Guard != null) { if (UnderFight && !garageRide) { if (f.AlertAt > 0 && Time.time >= f.AlertAt) Alert(f, f.Found); else GuardTick(f, dt); } return; }   // they were there before the elevator was
             float now = Time.time; var p = f.Pos; var me = InCar && MyCar != null ? MyCar.transform.position : You.transform.position; float d = Flat(me - p).magnitude;
-            if (f.Raid ? raidStage == 0 || (me - raidAt).magnitude > 85 : d > 90) { f.Calm = false; GiveUp(f); return; }
+            if (f.Raid ? raidStage == 0 || (me - raidAt).magnitude > 85 : d > 90 && !f.Story) { f.Calm = false; GiveUp(f); return; }
             if (f.AlertAt > 0 && now >= f.AlertAt) { Alert(f, f.Found); return; }
             var t = f.Body.transform;
 

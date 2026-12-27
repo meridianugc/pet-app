@@ -36,12 +36,12 @@ namespace PocketPet
                 {
                     var clock = System.Diagnostics.Stopwatch.StartNew(); var at = MeetFloor(i); Check("room for a meet in " + MeetPlaces[i].name, at != null, (at?.ToString() ?? "") + " found in " + clock.ElapsedMilliseconds + " ms"); if (at == null) continue;
                     float worst = 0; yield return Go(i); Check("everybody's here", meetCars.Count == 6 && meetFans.Count == 8, meetCars.Count + " cars, " + meetFans.Count + " people");
-                    Cam(meetAt + new Vector3(-21, 7, -17), meetAt + Vector3.up, 58); yield return Still("140" + i + "-meet"); Note("      worst step " + worst);
+                    Cam(raceMeetAt + new Vector3(-21, 7, -17), raceMeetAt + Vector3.up, 58); yield return Still("140" + i + "-meet"); Note("      worst step " + worst);
                 }
                 yield return Go(0); You.gameObject.SetActive(false);
-                Cam(meetAt + new Vector3(-7, 1.65f, 0), meetAt + new Vector3(4, 0.9f, 8), 66); yield return Still("1404-eye-level");
-                Cam(meetAt + new Vector3(7, 1.65f, 1), meetAt + new Vector3(-6, 0.9f, -8), 66); yield return Still("1405-eye-level");
-                Cam(meetAt + new Vector3(-9.5f, 1.6f, 1.6f), meetAt + new Vector3(-12.6f, 1.3f, 0), 50); yield return Still("1406-money");
+                Cam(raceMeetAt + new Vector3(-7, 1.65f, 0), raceMeetAt + new Vector3(4, 0.9f, 8), 66); yield return Still("1404-eye-level");
+                Cam(raceMeetAt + new Vector3(7, 1.65f, 1), raceMeetAt + new Vector3(-6, 0.9f, -8), 66); yield return Still("1405-eye-level");
+                Cam(raceMeetAt + new Vector3(-9.5f, 1.6f, 1.6f), raceMeetAt + new Vector3(-12.6f, 1.3f, 0), 50); yield return Still("1406-money");
                 // What they cost while nothing happens.
                 Rig.Cam.enabled = false; Time.captureDeltaTime = 1 / 30f; var t = new List<double>(); var c = System.Diagnostics.Stopwatch.StartNew(); for (int i = 0; i < 300; i++) { double was = c.Elapsed.TotalMilliseconds; yield return null; t.Add(c.Elapsed.TotalMilliseconds - was); } t.Sort(); double with = t[150]; Time.captureDeltaTime = 0;
                 meetRoot.gameObject.SetActive(false); t.Clear(); for (int i = 0; i < 300; i++) { double was = c.Elapsed.TotalMilliseconds; yield return null; t.Add(c.Elapsed.TotalMilliseconds - was); } t.Sort(); meetRoot.gameObject.SetActive(true); Rig.Cam.enabled = true; Note($"      a frame with the meet {with:0.00} ms, without {t[150]:0.00} ms (no drawing)");
@@ -49,11 +49,11 @@ namespace PocketPet
                 Check("Race on the dash", NightAction(out var text, out _) && text == "Race"); OpenNightPick(); yield return snap("1407-pick", 1.5f); NightFlip(1); yield return snap("1408-pick-next", 1.5f);
                 Check("keys need a win first", KeysBlocked(meetCars[racePick]) != null); Save.nightBeat = 255; raceStakes = 2; ShowNight(false); yield return snap("1409-for-the-keys", 1.2f); NightGo(); yield return snap("1410-asked-twice", 1); Hud.CloseModal(); yield return null; NightEnd(); Save.nightBeat = 0; Check("back to driving", race == RacePhase.Off);
                 // They race each other.
-                MyCar.Stop(); ExitCar(); You.Place(meetAt + new Vector3(-10.5f, 0, 1), 250); meetNext = 0; yield return Until(() => meetBet == 1, 10); Check("bets open", meetBet == 1); OpenSideBet(); yield return snap("1411-side-bet", 1); Hud.CloseModal(); yield return null;
+                MyCar.Stop(); ExitCar(); You.Place(raceMeetAt + new Vector3(-10.5f, 0, 1), 250); meetNext = 0; yield return Until(() => meetBet == 1, 10); Check("bets open", meetBet == 1); OpenSideBet(); yield return snap("1411-side-bet", 1); Hud.CloseModal(); yield return null;
                 int had = Save.money; Spend(500, "Side bet"); sideStake = 500; sideOdds = 2; sidePick = sideA; yield return Until(() => meetBet == 2, 40); yield return Fast(1.5f); if (runA != null) { var p = runA.Car.transform.position; Cam(p + Quaternion.Euler(0, runA.Car.transform.eulerAngles.y, 0) * new Vector3(3, 1.8f, 7), p + Vector3.up * 0.6f); yield return Still("1412-off-they-go"); }
                 yield return Until(() => meetBet == 0, 240); Check("side race finished", meetBet == 0); Check("bet settled", sideStake == 0 && (Save.money == had - 500 || Save.money == had + 500), (Save.money - had).ToString()); Check("both back in their spots", meetCars.TrueForAll(m => !m.Out));
                 // The police.
-                You.Place(meetAt + new Vector3(-9, 0, 1), 90); Cam(meetAt + new Vector3(-19, 6, -15), meetAt, 60); Scatter("COPS! Go, go, go!"); yield return Fast(1.4f); yield return Still("1413-scatter"); yield return Fast(2.5f); yield return Still("1414-scatter-later"); int most = 0; yield return Until(() => { most = Mathf.Max(most, Save.wanted); return meetRoot == null; }, 60); Check("lot empty again", meetRoot == null); Check("caught standing there", most > 0); Save.wanted = 0; ClearCruisers();
+                You.Place(raceMeetAt + new Vector3(-9, 0, 1), 90); Cam(raceMeetAt + new Vector3(-19, 6, -15), raceMeetAt, 60); Scatter("COPS! Go, go, go!"); yield return Fast(1.4f); yield return Still("1413-scatter"); yield return Fast(2.5f); yield return Still("1414-scatter-later"); int most = 0; yield return Until(() => { most = Mathf.Max(most, Save.wanted); return meetRoot == null; }, 60); Check("lot empty again", meetRoot == null); Check("caught standing there", most > 0); Save.wanted = 0; ClearCruisers();
                 yield return Fast(1); Check("no more tonight", meetRoot == null);
             }
             else

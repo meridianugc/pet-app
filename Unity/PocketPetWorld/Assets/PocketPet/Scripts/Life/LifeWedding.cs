@@ -142,7 +142,7 @@ namespace PocketPet
 
         IEnumerator Propose(Townie t)
         {
-            if (proposeBusy > Time.time) yield break; proposeBusy = Time.time + 40; var p = t.P; ShowScoreButton(null); wedOn = true; StopFor(t); if (t.Sitting) StandUpTownie(t); int mode = t.Mode; t.Mode = 5; Hud.SetFight(true); You.ResetAll();
+            if (StoryOn || proposeBusy > Time.time) yield break; proposeBusy = Time.time + 40; var p = t.P; ShowScoreButton(null); wedOn = true; StopFor(t); if (t.Sitting) StandUpTownie(t); int mode = t.Mode; t.Mode = 5; Hud.SetFight(true); You.ResetAll();
             var me = You.transform.position; var them = t.Look.transform; var way = Flat(me - them.position); if (way.sqrMagnitude < 0.01f) way = them.forward; way.Normalize(); var mine = Flat(them.position) + way * 0.95f + Vector3.up * me.y; if (ShopIn == null && !Home.IsInside(me) && !Town.Walkable(mine)) mine = me; You.Place(mine, Quaternion.LookRotation(-way).eulerAngles.y); them.rotation = Quaternion.LookRotation(way); t.Look.Play("idle", false, true); var side = Vector3.Cross(Vector3.up, way); var mid = (mine + them.position) / 2 + Vector3.up * 1.05f;
             // Which side has room for the camera?
             float Room(Vector3 d) => Physics.Raycast(mid, d, out var h, 4) ? h.distance : 4; if (Room(side) < Room(-side)) side = -side; float far = Mathf.Min(2.9f, Room(side) - 0.25f);

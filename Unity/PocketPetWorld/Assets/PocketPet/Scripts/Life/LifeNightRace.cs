@@ -25,7 +25,7 @@ namespace PocketPet
         readonly Vector3?[] meetFloor = new Vector3?[MeetPlaces.Length]; readonly bool[] meetLooked = new bool[MeetPlaces.Length];
         const float MeetW = 30, MeetD = 26;
 
-        Transform meetRoot; Vector3 meetAt; int meetNight = -1, meetBuilt; float meetClock, meetRaid = -1, meetGrace, meetNext; bool meetScatter; AudioSource meetMusic;
+        Transform meetRoot; Vector3 raceMeetAt; int meetNight = -1, meetBuilt; float meetClock, meetRaid = -1, meetGrace, meetNext; bool meetScatter; AudioSource meetMusic;
         readonly List<MeetRacer> meetCars = new List<MeetRacer>(); readonly List<MeetFan> meetFans = new List<MeetFan>(); readonly List<RaceDriver> meetRuns = new List<RaceDriver>();
         internal int ForceMeet = -1;       // for the test tour
 
@@ -67,18 +67,18 @@ namespace PocketPet
                 Notify("meet" + NightNo, "Nickel", "Cars are out tonight. " + char.ToUpper(MeetPlaces[place].name[0]) + MeetPlaces[place].name.Substring(1) + ". Bring money. Don't bring cops.", "Take me there", () => SetWaypoint(told, "The meet"), 6);
             }
             var me = MePos;
-            if (meetRoot != null && (meetNight != place || (meetAt - me).magnitude > 330)) { DropMeet(); return; }
+            if (meetRoot != null && (meetNight != place || (raceMeetAt - me).magnitude > 330)) { DropMeet(); return; }
             if (meetScatter) { ScatterTick(); return; }
             if (meetRoot == null)
             {
                 if ((new Vector2(me.x, me.z) - MeetPlaces[place].area.center).magnitude > 330 || !(MeetFloor(place) is Vector3 at) || (at - me).magnitude > 260) return;
-                meetRoot = new GameObject("Street race meet").transform; meetRoot.SetParent(transform, false); meetAt = at; meetNight = place; meetBuilt = 0; nightLines.Clear(); nightWarm = null; meetClock = 0; meetGrace = 0; meetNext = 40; meetBet = 0;
+                meetRoot = new GameObject("Street race meet").transform; meetRoot.SetParent(transform, false); raceMeetAt = at; meetNight = place; meetBuilt = 0; nightLines.Clear(); nightWarm = null; meetClock = 0; meetGrace = 0; meetNext = 40; meetBet = 0;
                 meetRaid = UnityEngine.Random.Range(260f, 620f); return;
             }
             if (meetBuilt < 6 + 8) { BuildMeet(meetBuilt++); return; }
-            if ((meetAt - me).magnitude > 130) return;
+            if ((raceMeetAt - me).magnitude > 130) return;
             float dt = Time.deltaTime; meetClock += dt;
-            if (Save.wanted > 0 && (meetAt - me).magnitude < 60) { Scatter("You brought cops! Everybody out!"); return; }
+            if (Save.wanted > 0 && (raceMeetAt - me).magnitude < 60) { Scatter("You brought cops! Everybody out!"); return; }
             if (!Shooting && meetClock > meetRaid) { Scatter("COPS! Go, go, go!"); return; }
             if (Save.First("street race meet")) Toast("Street racers. Stop your car in the middle and tap Race, or walk up to the one holding the money and bet.");
             SideRaceTick(dt);
@@ -95,7 +95,7 @@ namespace PocketPet
                 int next = 0; while (next < 7 && RaceBeat(next)) next++;
                 int who = next >= 5 ? (step + 2) : step; if (who >= NightRacer.All.Length) return;
                 var r = NightRacer.All[who]; var spot = new Vector3((step % 3 - 1) * 8.5f, 0, step < 3 ? 8 : -8);
-                var m = new MeetRacer { Who = who, R = r, At = meetAt + spot, Yaw = step < 3 ? 180 + (step - 1) * 9 : (step - 4) * -9 }; m.At.y = Town.GroundY(m.At.x, m.At.z, 0);
+                var m = new MeetRacer { Who = who, R = r, At = raceMeetAt + spot, Yaw = step < 3 ? 180 + (step - 1) * 9 : (step - 4) * -9 }; m.At.y = Town.GroundY(m.At.x, m.At.z, 0);
                 var lost = Save.nightLost.Find(l => l.who == who);
                 if (lost != null) { m.Yours = lost.car; m.Model = lost.car.model; } else m.Model = r.Rides[Save.nightGone[who] > Save.day ? 1 - Save.nightRide[who] : Save.nightRide[who]];
                 m.Ride = SpawnNightCar(m); meetCars.Add(m);
@@ -112,8 +112,8 @@ namespace PocketPet
             int i = step - 6; var kind = Avatar.Bodies[(i * 5 + NightNo) % Avatar.Bodies.Length];
             var at = i == 0 ? new Vector3(-12.6f, 0, 0) : i == 1 ? new Vector3(12.6f, 0, 1.4f) : new Vector3((i % 3 - 1) * 8.5f + 4.1f, 0, (i % 2 == 0 ? 1 : -1) * (5.4f + i * 0.35f));
             var f = new MeetFan { Bookie = i == 0, Starter = i == 1, Body = Avatar.Spawn(meetRoot, kind.model, (i * 7 + 2) % 6, (i * 3 + NightNo) % 6, (i * 5 + 1) % 9, i % 4, i == 0 ? "Penny Books" : i == 1 ? "Flagger" : "Fan") };
-            at += meetAt; at.y = Town.GroundY(at.x, at.z, 0); var look = Flat(meetAt + new Vector3(at.x > meetAt.x ? 3 : -3, 0, 0) - at);
-            f.Body.transform.SetPositionAndRotation(at, Quaternion.LookRotation(look.sqrMagnitude > 0.1f ? look : Vector3.forward)); f.Body.Play("idle", false, true); f.Run = Flat(at - meetAt).normalized; meetFans.Add(f);
+            at += raceMeetAt; at.y = Town.GroundY(at.x, at.z, 0); var look = Flat(raceMeetAt + new Vector3(at.x > raceMeetAt.x ? 3 : -3, 0, 0) - at);
+            f.Body.transform.SetPositionAndRotation(at, Quaternion.LookRotation(look.sqrMagnitude > 0.1f ? look : Vector3.forward)); f.Body.Play("idle", false, true); f.Run = Flat(at - raceMeetAt).normalized; meetFans.Add(f);
             if (i == 0) { HandsOf(f.Body).Set(PocketPet.Gesture.Kind.Clipboard); MeetThing(f.Body, "Penny Books", new Act { Name = "Side bet", Minutes = 0, Anim = "idle", Blocked = s => meetBet == 1 ? null : "Bets open when two of them line up", OnDone = l => l.OpenSideBet() }); }
         }
 
@@ -156,14 +156,14 @@ namespace PocketPet
                 if (m.Body != null) m.Body.gameObject.SetActive(false);        // in the car and gone
                 if (m.Ride == null || m.Out) continue;
                 m.Ride.Running = true; var nodes = Town.Nodes; var to = nodes[(m.Who * 13 + NightNo * 7) % nodes.Count].P;
-                for (int k = 0; k < 12 && ((to - meetAt).magnitude > 700 || (to - meetAt).magnitude < 200); k++) to = nodes[UnityEngine.Random.Range(0, nodes.Count)].P;
+                for (int k = 0; k < 12 && ((to - raceMeetAt).magnitude > 700 || (to - raceMeetAt).magnitude < 200); k++) to = nodes[UnityEngine.Random.Range(0, nodes.Count)].P;
                 var line = RaceLine.Of(RoadRoute(m.At, to, null, Quaternion.Euler(0, m.Yaw, 0) * Vector3.forward), m.At.y);
                 if (line.P.Count > 4) meetRuns.Add(new RaceDriver(m.Ride, line, 7 + m.Who * 0.4f, 24, 0.8f, 0));
             }
             foreach (var f in meetFans) if (f.Body != null) { HandsOf(f.Body).Set(PocketPet.Gesture.Kind.None); f.Body.Play("run", true, true); }
             // Two cruisers come up the nearest streets.
             int sent = 0;
-            foreach (var n in Town.Nodes) if (sent < 2 && (n.P - meetAt).magnitude > 50 && (n.P - meetAt).magnitude < 220) { SpawnCruiser(n.P, Quaternion.LookRotation(Flat(meetAt - n.P)).eulerAngles.y); sent++; }
+            foreach (var n in Town.Nodes) if (sent < 2 && (n.P - raceMeetAt).magnitude > 50 && (n.P - raceMeetAt).magnitude < 220) { SpawnCruiser(n.P, Quaternion.LookRotation(Flat(raceMeetAt - n.P)).eulerAngles.y); sent++; }
         }
 
         void ScatterTick()
@@ -175,10 +175,10 @@ namespace PocketPet
                 if (f.Body == null) continue; var t = f.Body.transform; var next = t.position + f.Run * 4.8f * dt;
                 if (!Town.Walkable(next + f.Run * 0.5f)) { f.Run = Quaternion.Euler(0, 50, 0) * f.Run; next = t.position; }
                 next.y = Town.GroundY(next.x, next.z, next.y); t.SetPositionAndRotation(next, Quaternion.RotateTowards(t.rotation, Quaternion.LookRotation(f.Run), 400 * dt));
-                if ((next - meetAt).magnitude > 75) { Destroy(f.Body.gameObject); f.Body = null; } else any = true;
+                if ((next - raceMeetAt).magnitude > 75) { Destroy(f.Body.gameObject); f.Body = null; } else any = true;
             }
             // Still standing there when they pull in: that's on you.
-            if (meetGrace > 9 && Save.wanted == 0 && (me - meetAt).magnitude < 32) { Save.wanted = 1; Hud.Say("Police! Nobody move!", Hud.Coral, 2); }
+            if (meetGrace > 9 && Save.wanted == 0 && (me - raceMeetAt).magnitude < 32) { Save.wanted = 1; Hud.Say("Police! Nobody move!", Hud.Coral, 2); }
             if (!any || meetGrace > 45) DropMeet();
         }
 
@@ -264,7 +264,7 @@ namespace PocketPet
 
         IEnumerator RouteSteps(int seed, float least, float most)
         {
-            var rng = new System.Random(seed * 7919 + 17); SnapToRoad(meetAt, true, out var start); start.y = Town.GroundY(start.x, start.z, 0); nightLines.Remove(seed);
+            var rng = new System.Random(seed * 7919 + 17); SnapToRoad(raceMeetAt, true, out var start); start.y = Town.GroundY(start.x, start.z, 0); nightLines.Remove(seed);
             var near = Town.Nodes.FindAll(n => { float d = (n.P - start).magnitude; return n.Links.Count > 1 && d > 160 && d < most * 0.42f; }); if (near.Count < 2) near = Town.Nodes.FindAll(n => n.Links.Count > 1 && (n.P - start).magnitude < most);
             if (near.Count < 2) { nightLines[seed] = null; yield break; }
             List<Vector3> best = null; float bestOff = float.MaxValue;

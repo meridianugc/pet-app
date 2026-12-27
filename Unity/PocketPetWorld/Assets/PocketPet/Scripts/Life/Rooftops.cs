@@ -31,6 +31,13 @@ namespace PocketPet
             public float Yaw;                   // the way you face on it
             public Deck Low, High;              // what it stands on (null: the ground), and what it leads to
             public bool Stairs;
+            public bool End;                    // nothing at the top: you hold on up there and come down again
+            public bool Dip;                    // down a quay to the water: you get on at the top and hold on at the bottom
+            public string Into;                 // a pool's: it gets you into the pool with this name instead
+            GameObject owner; bool owned;
+            /// What it's part of, for one in a room that comes and goes.
+            public GameObject Owner { set { owner = value; owned = true; } }
+            public bool Gone => owned && (owner == null || !owner.activeInHierarchy);
             public float Long => (B - A).magnitude;
         }
 
@@ -39,7 +46,17 @@ namespace PocketPet
         /// The one you're standing on. Null: the ground, or a room.
         public static Deck On;
 
-        public static void Clear() { Decks.Clear(); Climbs.Clear(); On = null; }
+        public static void Clear() { Decks.Clear(); Climbs.Clear(); On = null; Aloft = false; }
+
+        /// Put a ladder in the game. A place that's built again replaces its old one.
+        public static void Add(Climb c)
+        {
+            for (int i = Climbs.Count - 1; i >= 0; i--) if ((Climbs[i].A - c.A).sqrMagnitude < 0.0025f && (Climbs[i].B - c.B).sqrMagnitude < 0.0025f) Climbs.RemoveAt(i);
+            Climbs.Add(c);
+        }
+
+        /// You're on a ladder or a roof: your y is your real height, so nothing lifts or sinks you onto the ground.
+        public static bool Aloft;
 
         public static Deck Add(Rect area, float y, float wall)
         {

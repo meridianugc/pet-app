@@ -23,7 +23,7 @@ namespace PocketPet
         bool NightAction(out string text, out Action act)
         {
             text = null; act = null;
-            if (race != RacePhase.Off || meetRoot == null || meetScatter || meetBuilt < 14 || meetCars.Count == 0 || Mathf.Abs(MyCar.Speed) > 0.8f || Flat(MyCar.transform.position - meetAt).magnitude > 24 || Save.wanted > 0 || riding && !OnMoto || boating) return false;
+            if (race != RacePhase.Off || StoryOn || meetRoot == null || meetScatter || meetBuilt < 14 || meetCars.Count == 0 || Mathf.Abs(MyCar.Speed) > 0.8f || Flat(MyCar.transform.position - raceMeetAt).magnitude > 24 || Save.wanted > 0 || riding && !OnMoto || boating) return false;
             text = "Race"; act = OpenNightPick; return true;
         }
 
@@ -252,7 +252,7 @@ namespace PocketPet
             race = RacePhase.Off; raceBot = null; if (nightUi != null) Destroy(nightUi.gameObject); if (nightWay != null) nightWay.enabled = false;
             if (raceFoe2 != null)
             {
-                Home2(raceFoe2); var flag = meetFans.Find(f => f.Starter); if (flag?.Body != null) { var at = meetAt + new Vector3(12.6f, 0, 1.4f); at.y = Town.GroundY(at.x, at.z, 0); flag.Body.transform.position = at; HandsOf(flag.Body).Set(PocketPet.Gesture.Kind.None); }
+                Home2(raceFoe2); var flag = meetFans.Find(f => f.Starter); if (flag?.Body != null) { var at = raceMeetAt + new Vector3(12.6f, 0, 1.4f); at.y = Town.GroundY(at.x, at.z, 0); flag.Body.transform.position = at; HandsOf(flag.Body).Set(PocketPet.Gesture.Kind.None); }
                 if (keysWon != null && keysWon == raceFoe2) { if (raceFoe2.Ride != null) { Car.All.Remove(raceFoe2.Ride); Destroy(raceFoe2.Ride.gameObject); } if (raceFoe2.Body != null) Destroy(raceFoe2.Body.gameObject); meetCars.Remove(raceFoe2); }
             }
             keysWon = null; raceFoe2 = null;
@@ -262,7 +262,7 @@ namespace PocketPet
                 if (keysLost)
                 {
                     // Out on a bridge there's nowhere to stand: you both roll back to the lot, and the keys change hands there.
-                    MyCar.Stop(); ExitCar(); if (InCar) { SnapToRoad(meetAt, true, out var back); back.y = Town.GroundY(back.x, back.z, 0); MyCar.transform.position = back; MyCar.Stop(); ExitCar(); }
+                    MyCar.Stop(); ExitCar(); if (InCar) { SnapToRoad(raceMeetAt, true, out var back); back.y = Town.GroundY(back.x, back.z, 0); MyCar.transform.position = back; MyCar.Stop(); ExitCar(); }
                 }
             }
             if (keysLost && !InCar)
@@ -270,7 +270,7 @@ namespace PocketPet
                 keysLost = false; var next = Save.fleet[0]; Save.fleet.RemoveAt(0); Unpack(next); UnblockCar(); Car.All.Remove(MyCar); Destroy(MyCar.gameObject); Save.carBelow = Save.garage >= 2 && Save.carGarage == 0; SpawnMyCar(); RefreshFleet(); if (!Shooting) Save.Write();
                 Toast("You're on foot. Call a car on your phone, or walk it off.");
             }
-            if (Save.wanted > 0 && meetRoot != null && !meetScatter && Flat(MePos - meetAt).magnitude < 60) Scatter("You brought cops! Everybody out!");
+            if (Save.wanted > 0 && meetRoot != null && !meetScatter && Flat(MePos - raceMeetAt).magnitude < 60) Scatter("You brought cops! Everybody out!");
         }
     }
 }

@@ -9,7 +9,7 @@ namespace PocketPet
     /// Everything on this coast is planned in "shore" metres, the way Palm Shores is laid out: x runs down the coast
     /// (the pier is 0, the Palisades are at about -1600), z runs inland (the coast highway is 0, the sea is at -150
     /// and below). In the world the sea lies west, so the shore frame is turned a quarter: W() and S() go across.
-    public static class West
+    public static partial class West
     {
         public static readonly Vector2 O = new Vector2(6500, -9500);
         public const float Yaw = 90, TownY = 18, BluffY = 36, SeaY = -0.9f, SeaEdge = -149;
@@ -29,12 +29,32 @@ namespace PocketPet
             public readonly List<Vector3> P = new List<Vector3>();     // shore metres, every 4 m or so
             public readonly List<float> L = new List<float>();
             public Rect Box; public float Len => L[L.Count - 1];
+            public Road Prev, Next;             // the same street under another name: no corner where they meet
+            public float Stop = 1e9f;           // metres to the gate it's closed at
+            public Road[] Onto = { };           // the bigger roads it opens onto: it lies level with them there
+            public bool Verge;                  // country road: grass runs along its sidewalks
+            /// How much further out than the asphalt the land is laid lower: under the sidewalks too where grass comes up to them.
+            public float Bed(float x) => Verge && (this != Ocean || x < -755) ? Walk + 0.2f : 0.5f;
+
+            /// Which way it runs at s, on into the street it becomes at its ends.
+            public Vector3 Dir(float s) { Vector3 d; if (s < 0 && Prev != null) Prev.At(Prev.Len + s, out d); else if (s > Len && Next != null) Next.At(s - Len, out d); else At(Mathf.Clamp(s, 0, Len - 0.01f), out d); return d; }
 
             public Vector3 At(float s, out Vector3 dir)
             {
                 int lo = 0, hi = P.Count - 2; while (lo < hi) { int m = (lo + hi + 1) / 2; if (L[m] <= s) lo = m; else hi = m - 1; }
                 var d = P[lo + 1] - P[lo]; float len = L[lo + 1] - L[lo]; float t = Mathf.Clamp01((s - L[lo]) / Mathf.Max(len, 1e-4f)); dir = d / Mathf.Max(d.magnitude, 1e-4f);
                 return Vector3.Lerp(P[lo], P[lo + 1], t);
+            }
+
+            /// The road's surface at (x, z), its own height being y: where it opens onto a bigger road it takes on that one's.
+            public float Lie(float x, float z, float y)
+            {
+                foreach (var o in Onto)
+                {
+                    float reach = o.Half + 14; if (x < o.Box.xMin - reach || x > o.Box.xMax + reach || z < o.Box.yMin - reach || z > o.Box.yMax + reach) continue;
+                    float d = o.Off(x, z, out float at, out _); if (d < reach) y = Mathf.Lerp(at, y, Smooth(o.Half + 1, reach, d));
+                }
+                return y;
             }
 
             /// How far (x, z) is from the middle line, and the road's height beside it.
@@ -65,8 +85,12 @@ namespace PocketPet
 
         static Road Lay(string name, float half, float walk, int lanes, bool main, params Vector3[] knots)
         {
-            // A smooth line through the knots (heights too, so no kinks you'd feel at speed).
-            var r = new Road { Name = name, Half = half, Walk = walk, Lanes = lanes, Main = main };
+            var r = new Road { Name = name, Half = half, Walk = walk, Lanes = lanes, Main = main }; Curve(r.P, knots); return Close(r);
+        }
+
+        /// A smooth line through the knots (heights too, so no kinks you'd feel at speed).
+        static void Curve(List<Vector3> line, Vector3[] knots)
+        {
             for (int i = 0; i + 1 < knots.Length; i++)
             {
                 Vector3 a = knots[Mathf.Max(i - 1, 0)], b = knots[i], c = knots[i + 1], d = knots[Mathf.Min(i + 2, knots.Length - 1)];
@@ -76,11 +100,10 @@ namespace PocketPet
                 for (int j = 0; j < n; j++)
                 {
                     float t = j / (float)n, t2 = t * t, t3 = t2 * t;
-                    r.P.Add((2 * t3 - 3 * t2 + 1) * b + (t3 - 2 * t2 + t) * m0 + (-2 * t3 + 3 * t2) * c + (t3 - t2) * m1);
+                    line.Add((2 * t3 - 3 * t2 + 1) * b + (t3 - 2 * t2 + t) * m0 + (-2 * t3 + 3 * t2) * c + (t3 - t2) * m1);
                 }
             }
-            r.P.Add(knots[knots.Length - 1]);
-            return Close(r);
+            line.Add(knots[knots.Length - 1]);
         }
 
         static Road Close(Road r)
@@ -105,15 +128,23 @@ namespace PocketPet
             for (int i = 0; i <= 38; i++) { float a = i / 38f * Mathf.PI / 2; Pch.P.Add(new Vector3(ArcX + ArcR * Mathf.Cos(a), 0, ArcR - ArcR * Mathf.Sin(a))); }
             for (float x = ArcX - 4; x > -2300; x -= 4) Pch.P.Add(new Vector3(x, 0, C(x)));
             Close(Pch);
-            Incline = Lay("California Incline", 4.6f, 1.8f, 2, false, new Vector3(-500, TownY, 56), new Vector3(-512, 17.6f, 45), new Vector3(-540, 16, 37), new Vector3(-600, 11, 31), new Vector3(-660, 5.6f, 26), new Vector3(-710, 1.6f, 20), new Vector3(-745, 0.05f, 12), new Vector3(-775, 0, 6.5f));
-            Canyon = Lay("West Channel Rd", 5, 2, 2, false, new Vector3(-900, 0, 11), new Vector3(-900, 0.4f, 40), new Vector3(-896, 2.6f, 100), new Vector3(-884, 6, 190), new Vector3(-862, 10, 290), new Vector3(-850, 16, 420));
-            Chautauqua = Lay("Chautauqua Blvd", 5, 2, 2, false, new Vector3(-898, 1.0f, 56), new Vector3(-922, 4, 84), new Vector3(-960, 13, 122), new Vector3(-1010, 24, 142), new Vector3(-1060, 33, 132), new Vector3(-1100, BluffY, 96));
-            Bluffs = Lay("Via De Las Olas", 5, 2, 2, false, new Vector3(-1100, BluffY, 96), new Vector3(-1140, BluffY, 76), new Vector3(-1200, BluffY, C(-1200) + 90), new Vector3(-1300, BluffY, C(-1300) + 84), new Vector3(-1400, BluffY, C(-1400) + 84),
-                new Vector3(-1500, BluffY, C(-1500) + 84), new Vector3(-1570, BluffY - 1, C(-1570) + 92), new Vector3(-1625, 29, C(-1625) + 122), new Vector3(-1670, 19, C(-1670) + 165), new Vector3(-1706, 12, C(-1706) + 200));
-            Sunset = Lay("Sunset Blvd", 7, 2.4f, 4, true, new Vector3(-1720, 0, C(-1720) + 11), new Vector3(-1720, 0.5f, C(-1720) + 40), new Vector3(-1716, 5, C(-1716) + 110), new Vector3(-1706, 12, C(-1706) + 200), new Vector3(-1680, 20, C(-1680) + 300), new Vector3(-1640, 30, C(-1640) + 420));
-            Ocean = Lay("Ocean Ave", 8, 4, 4, true, new Vector3(100, TownY, 64), new Vector3(-790, TownY, 64));
+            Incline = Lay("California Incline", 4.6f, 1.8f, 2, false, new Vector3(-500, TownY, 56), new Vector3(-512, 17.95f, 45), new Vector3(-540, 16, 37), new Vector3(-600, 11, 31), new Vector3(-650, 5.2f, 27.5f), new Vector3(-690, 1.5f, 23.5f), new Vector3(-715, 0.15f, 19), new Vector3(-745, 0, 12), new Vector3(-775, 0, 6.5f));
+            Canyon = Lay("West Channel Rd", 5, 2, 2, false, new Vector3(-900, 0, 11), new Vector3(-900, 0.4f, 40), new Vector3(-896, 2.6f, 100), new Vector3(-884, 6, 190), new Vector3(-862, 10, 290), new Vector3(-850, 15, 385), new Vector3(-856, 19, 430), new Vector3(-880, 24, 474));
+            // Up from the canyon and along the top: one street that changes its name on the bluff.
+            var top = new List<Vector3>(); Curve(top, new[] { new Vector3(-898, 1.0f, 56), new Vector3(-922, 4, 84), new Vector3(-960, 13, 122), new Vector3(-1010, 24, 142), new Vector3(-1060, 33, 132), new Vector3(-1100, BluffY, 96), new Vector3(-1140, BluffY, 76),
+                new Vector3(-1200, BluffY, C(-1200) + 90), new Vector3(-1300, BluffY, C(-1300) + 84), new Vector3(-1400, BluffY, C(-1400) + 84), new Vector3(-1500, BluffY, C(-1500) + 84), new Vector3(-1570, BluffY - 1, C(-1570) + 92),
+                new Vector3(-1625, 26.5f, C(-1625) + 122), new Vector3(-1670, 16, C(-1670) + 165), new Vector3(-1693, 12.3f, C(-1693) + 187), new Vector3(-1706, 12, C(-1706) + 200) });
+            int turn = top.FindIndex(p => p.x <= -1099.9f); Chautauqua = new Road { Name = "Chautauqua Blvd", Half = 5, Walk = 2, Lanes = 2 }; Chautauqua.P.AddRange(top.GetRange(0, turn + 1)); Close(Chautauqua);
+            Bluffs = new Road { Name = "Via De Las Olas", Half = 5, Walk = 2, Lanes = 2 }; Bluffs.P.AddRange(top.GetRange(turn, top.Count - turn)); Close(Bluffs); Chautauqua.Next = Bluffs; Bluffs.Prev = Chautauqua;
+            Sunset = Lay("Sunset Blvd", 7, 2.4f, 4, true, new Vector3(-1720, 0, C(-1720) + 11), new Vector3(-1720, 0.5f, C(-1720) + 40), new Vector3(-1716, 5, C(-1716) + 110), new Vector3(-1706, 12, C(-1706) + 200), new Vector3(-1680, 20, C(-1680) + 300), new Vector3(-1645, 28, C(-1645) + 385), new Vector3(-1632, 32, C(-1632) + 430), new Vector3(-1640, 37, C(-1640) + 474));
+            // Past its last hotels Ocean Avenue drops into the canyon, the way the real one does.
+            Ocean = Lay("Ocean Ave", 8, 4, 4, true, new Vector3(100, TownY, 64), new Vector3(-745, TownY, 64), new Vector3(-775, 16.6f, 64), new Vector3(-805, 13, 65.5f), new Vector3(-835, 8.5f, 71), new Vector3(-858, 4.9f, 79.5f), new Vector3(-873, 3, 87), new Vector3(-884, 2.6f, 94), new Vector3(-896, 2.75f, 104));
             Second = Lay("2nd St", 6, 3, 2, false, new Vector3(100, TownY, 138), new Vector3(-790, TownY, 138));
             for (int i = 0; i < Streets.Length; i++) Lay(Streets[i], i == 4 || i == 2 ? 7 : 6, 3, 2, false, new Vector3(StreetX(i), TownY, 64), new Vector3(StreetX(i), TownY, 205));
+            foreach (var r in new[] { Incline, Canyon, Chautauqua, Bluffs, Sunset, Ocean }) r.Verge = true;
+            Canyon.Onto = Sunset.Onto = new[] { Pch }; Chautauqua.Onto = Ocean.Onto = new[] { Canyon }; Bluffs.Onto = new[] { Sunset };
+            Canyon.Off(-850, 385, out _, out Canyon.Stop); Sunset.Off(-1645, C(-1645) + 385, out _, out Sunset.Stop);
+            PlanHomes();
         }
 
         // ---------- The land ----------
@@ -147,6 +178,8 @@ namespace PocketPet
                 float can = 1 - Mathf.Clamp01(top / 18); h += Mathf.Max(0, d - 40) * 0.032f * can;
                 float hills = 60 + 330 * N(x * 0.0021f, z * 0.0021f) + 90 * (N(x * 0.008f, z * 0.008f) - 0.5f) + 26 * (N(x * 0.026f, z * 0.026f) - 0.5f);
                 h += rise * hills;
+                // The first hills begin right behind the last gardens of the Palisades.
+                h += (1 - Smooth(-1060, -960, x)) * Smooth(128, 340, d) * (8 + 30 * N(x * 0.012f, z * 0.012f));
                 if (d > 1700) h += Smooth(1700, 3000, d) * (1 - north) * Smooth(900, -500, x) * hills * 0.8f;
             }
             return h;
@@ -167,18 +200,23 @@ namespace PocketPet
         /// The ground at a spot on the shore. `under` reads the front side of the tunnel's headwall, where two heights meet.
         public static float Ground(float x, float z, bool under = false)
         {
-            float h = PchCut(x, z, Wild(x, z), under);
+            float h = PchCut(x, z, Wild(x, z), under); bool on = false;
             foreach (var r in Roads)
             {
-                if (r == Pch || r == Ocean || r == Second || r.Lanes == 0) continue;
+                if (r == Pch || r == Second || r.Lanes == 0) continue;
                 float reach = r.Half + r.Walk + 34; if (x < r.Box.xMin - reach || x > r.Box.xMax + reach || z < r.Box.yMin - reach || z > r.Box.yMax + reach) continue;
                 float lat = r.Off(x, z, out float y, out _), edge = lat - r.Half - r.Walk - 0.4f;
-                if (edge <= 0) { h = y; continue; }
-                // Steep cut banks above the road, a little less steep below it.
-                h = Mathf.Clamp(h, y - edge * 0.85f, y + edge * 1.25f);
+                if (edge <= 0) { h = r.Lie(x, z, y); on = true; continue; } if (on) continue; y = r.Lie(x, z, y);
+                // A flat strip beside the sidewalk, so no bank ever leans over it. Then steep cut banks above the road, a little less steep below it.
+                h = Mathf.Clamp(h, y - Mathf.Max(0, edge - 3) * 0.85f, y + Mathf.Max(0, edge - 4.5f) * 1.25f);
+            }
+            // Level ground for the canyon's homes.
+            if (!on && x < -780 && x > -960) foreach (var (r, y) in Pads)
+            {
+                float dx = Mathf.Max(r.xMin - x, x - r.xMax, 0), dz = Mathf.Max(r.yMin - z, z - r.yMax, 0), e = Mathf.Sqrt(dx * dx + dz * dz); if (e < 30) h = Mathf.Clamp(h, y - Mathf.Max(0, e - 1) * 0.85f, y + Mathf.Max(0, e - 1) * 1.25f);
             }
             // Nothing on the slopes falls onto the highway itself.
-            if (x < ArcX && Mathf.Abs(z - C(x)) < 15) h = 0;
+            if (!on && x < ArcX && Mathf.Abs(z - C(x)) < 15) h = 0;
             return h;
         }
 
@@ -194,6 +232,17 @@ namespace PocketPet
                 if (r.Off(x, z, out _, out _) < reach) return r;
             }
             return null;
+        }
+
+        /// Where the land is laid lower: under asphalt everywhere, and under the sidewalks of the country roads.
+        public static bool Bedded(float x, float z)
+        {
+            foreach (var r in Roads)
+            {
+                float reach = r.Half + r.Bed(x); if (x < r.Box.xMin - reach || x > r.Box.xMax + reach || z < r.Box.yMin - reach || z > r.Box.yMax + reach) continue;
+                if (r.Off(x, z, out _, out _) < reach) return true;
+            }
+            return false;
         }
 
         // ---------- The pier and the bridges ----------
@@ -247,12 +296,12 @@ namespace PocketPet
             foreach (var r in Roads)
             {
                 var w = new Abroad.Way { Name = r.Name, Width = r.Half * 2, Main = r.Main };
-                foreach (var p in r.P) { if (r == Pch && p.x < NorthEnd - 6) break; var q = W(p); w.P.Add(new Vector2(q.x, q.z)); }
+                for (int i = 0; i < r.P.Count; i++) { var p = r.P[i]; if (r == Pch && p.x < NorthEnd + 8 || r.L[i] > r.Stop - 1) break; var q = W(p); w.P.Add(new Vector2(q.x, q.z)); }
                 w.Close(); l.Ways.Add(w);
             }
-            l.Water.Add(W(Rect.MinMaxRect(-2600, -900, 900, SeaEdge)));
-            // Farther up, the shore runs out to the west with the coast.
-            for (float x = -840; x > -2300; x -= 40) l.Water.Add(W(Rect.MinMaxRect(x - 40, SeaEdge + C(x), x, SeaEdge + 1)));
+            // The sea stops you, so it's only ever where you see it: farther up, the shore and its highway bend out to the west.
+            l.Water.Add(W(Rect.MinMaxRect(-800, -1000, 900, SeaEdge)));
+            for (float x = -800; x > -2600; x -= 20) l.Water.Add(W(Rect.MinMaxRect(x - 20, -1000, x, SeaEdge + C(x - 10))));
             void D(string n, float x0, float z0, float x1, float z1) => l.Districts.Add((W(Rect.MinMaxRect(x0, z0, x1, z1)), n));
             D("Santa Monica Pier", -40, -900, 40, 30); D("Santa Monica State Beach", -860, -900, 900, -30); D("Will Rogers State Beach", -2600, -900, -860, 15); D("Palisades Park", -790, 17, 60, 55);
             D("Santa Monica Canyon", -1000, 15, -800, 900); D("Pacific Palisades", -1700, 15, -1000, 900); D("Santa Monica", -800, 17, 900, 900); D("Pacific Coast Highway", -2600, -900, 900, 17); D("Sunset", -2600, 15, -1700, 900);
@@ -260,10 +309,8 @@ namespace PocketPet
             M("#C9CFA8", 0, -2300, -160, 900, 900); M("#9BB77C", 1, -2300, 260, -790, 900); M("#D9D3C6", 1, -780, 74, 330, 900); M("#8FB36B", 1, -780, 26, 60, 54);
             for (float x = 900; x > -2300; x -= 40) M("#EFDDB0", 1, x - 40, SeaEdge + C(x - 20), x, C(x - 20) - 13);
             foreach (var r in PierDecks) M("#B08B5E", 4, r.xMin, r.yMin, r.xMax, r.yMax); M("#B08B5E", 4, -6, PierFoot, 6, 50); M("#B08B5E", 4, -302, -44, -298, 46);
-            // Where the mile ends for now: road works, a slide on the highway, fences.
-            void B(float x0, float z0, float x1, float z1) => l.Solid(W(Rect.MinMaxRect(x0, z0, x1, z1)));
-            B(NorthEnd - 3, -900, NorthEnd, 900); B(SouthEnd, -900, SouthEnd + 3, 900); B(-790, InlandEnd, 110, InlandEnd + 3); B(103, 30, 106, InlandEnd); B(106, 150, 190, 153);
-            B(-1000, 240, -790, 243); B(NorthEnd, 300 + C(-1720) - 90, -1000, 303 + C(-1720) - 90);
+            // Where the mile ends for now is up to WestEdge.cs: every limit is a wall, fence, gate or heap of rock you can see, and the
+            // piece that draws it is what stops you. Never add a wall here: nobody would see it.
             // The pier's rails: over the beach you can walk under them.
             foreach (var (p, q) in PierRails()) l.Solid(W(Rect.MinMaxRect(p.x - 0.2f, p.y - 0.2f, q.x + 0.2f, q.y + 0.2f)), 5.5f, 40);
         }

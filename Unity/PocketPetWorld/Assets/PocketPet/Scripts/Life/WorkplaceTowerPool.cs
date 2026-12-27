@@ -46,7 +46,7 @@ namespace PocketPet
             k.Build(root, "Pool basin", false, true);
             var top = new Kit(); var a = P(r.xMin + 0.05f, water, r.yMin + 0.05f); var b = P(r.xMax - 0.05f, water, r.yMax - 0.05f); top.Quad(ClearWater(), a, V(a.x, a.y, b.z), b, V(b.x, a.y, a.z), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); top.Build(root, "Pool water", false, true);
             for (int i = 1; i < lanes; i++) Put(new[] { "laneRope" }, V(cx, water + 0.01f, r.yMin + r.height * i / lanes), 180, V(r.width - 0.14f, 0.1f, 0.1f), false);
-            foreach (var (x, back) in new[] { (r.xMax - 2.2f, true), (r.xMin + 1.4f, false) }) Put(new[] { "poolLadder" }, V(x, 0, back ? r.yMax : r.yMin), back ? 180 : 0, V(0.5f, 0.85f, 0.8f), false);
+            foreach (var (x, back) in new[] { (r.xMax - 2.2f, true), (r.xMin + 1.4f, false) }) { var pl = Put(new[] { "poolLadder" }, V(x, 0, back ? r.yMax : r.yMin), back ? 180 : 0, V(0.5f, 0.85f, 0.8f), false); var by = P(x, 0, back ? r.yMax + 0.75f : r.yMin - 0.75f); Rooftops.Add(new Rooftops.Climb { A = by, B = by + V(0, 0.5f, 0), Foot = by, Yaw = back ? 180 : 0, Into = "pool", Owner = pl }); }
             BlockRect(r.xMin + 0.02f, r.yMin + 0.02f, r.xMax - 0.02f, r.yMax - 0.02f);
         }
 

@@ -322,14 +322,15 @@ namespace PocketPet
                 IconButton(big, 16, PhoneH - 262 - gap - 92, left - 32, 76, "compass", "Take me there", Hud.Mint, Hud.Ink, () => TakeMeThere(p), 27);
             }
 
-            // The twelve apps.
-            const int across = 6; const float x0 = left + 24; float w = (PhoneW - x0 - gap * (across - 1)) / across, h = (PhoneH - gap) / 2;
+            // The twelve apps, and the story once it has begun.
+            bool story = Tale.copied || StoryOn || Tale.next > 0; int across = story ? 7 : 6; const float x0 = left + 24; float w = (PhoneW - x0 - gap * (across - 1)) / across, h = (PhoneH - gap) / 2;
             int k = 0;
             RectTransform App(string name, string icon, string photo, string color, Action open, int badge = 0)
             {
                 var c = PhotoCard(body, x0 + k % across * (w + gap), k / across * (h + gap), w, h, PlacePhoto(photo), null, Shapes.Hex(color), false, open);
                 Pic(c, icon, 16, h - 142, 74); Words(c, name, 18, h - 60, w - 26, 40, 24, Color.white); Badge(c, badge, 12, 12); k++; return c;
             }
+            if (story) App("Story", "clapper-board", null, "#7A1F2B", OpenStoryApp, !StoryOn && StoryReady ? 1 : 0);
             App("Map", "world-map", "app-map", "#3FA8A0", () => OpenMap());
             App("My Places", "key", "app-places", "#D97757", OpenMyPlaces);
             App("Businesses", "chart-increasing", "halden", "#2E8C5A", () => OpenBusinesses(), EmpireBadge());

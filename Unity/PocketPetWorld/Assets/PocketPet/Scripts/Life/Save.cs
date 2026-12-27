@@ -349,6 +349,7 @@ namespace PocketPet
         public int radio;                                       // the station your car radio is on, -1 is off (LifeRadio.cs)
         public bool radioLow;
         public List<string> radioDid = new List<string>();      // "day|what|where", for the morning news
+        public StorySave story = new StorySave();
         public int mailDay = -99;      // the last time there was something in the mail for you
         public int birthday;           // month * 100 + day, by the real calendar
         public int presents;           // wrapped, waiting for somebody (LifeFair.cs)
@@ -413,7 +414,7 @@ namespace PocketPet
                         if (s.stamps == null) s.stamps = new List<string>();
                         if (s.beachHomes == null || s.beachHomes.Length < 6) { var bh = new int[6]; if (s.beachHomes != null) Array.Copy(s.beachHomes, bh, s.beachHomes.Length); s.beachHomes = bh; }
                         if (s.empire == null) s.empire = new EmpireSave();
-                        s.empire.Fix();
+                        s.empire.Fix(); s.story ??= new StorySave(); s.story.Fix();
                         s.Restock();
                         return s;
                     }
