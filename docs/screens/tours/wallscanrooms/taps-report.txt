@@ -7,7 +7,7 @@ PASS  level 1: 2502 squares to walk on, 792 edges, 0 blocked with nothing there
 PASS  got to level 2
 PASS  level 2: 3734 squares to walk on, 898 edges, 0 blocked with nothing there
 PASS  got to level 3
-PASS  level 3: 2146 squares to walk on, 988 edges, 0 blocked with nothing there
+PASS  level 3: 2146 squares to walk on, 1048 edges, 0 blocked with nothing there
 PASS  got to level 5
 PASS  level 5: 1410 squares to walk on, 518 edges, 0 blocked with nothing there
 PASS  got to level 6
