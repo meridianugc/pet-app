@@ -10,8 +10,7 @@ namespace PocketPet
 {
     /// Test tours of the ladders that aren't on a shop or a fire escape: "ladders" in third person and "eyesladders" in
     /// first (pictures 1160-1199). Silos, the hatch's tank, the hangar's step ladder, your pool, the camp's lookout, the
-    /// masts and the quay on duty, a tower's step ladder and pool, the moorings and jetties of Norrhamn; and a picture
-    /// of every fence the "climb" tour couldn't get over. Up, hold on, down again. Writes ladder-report.txt.
+    /// masts and the quay on duty, a tower's step ladder and pool, the moorings and jetties of Norrhamn. Up, hold on, down again. Writes ladder-report.txt.
     public partial class Life
     {
         IEnumerator LadderShots(Func<string, float, IEnumerator> snap, string folder)
@@ -48,9 +47,9 @@ namespace PocketPet
                 Press();
                 if (c.Into != null)
                 {
-                    for (float t = 0; t < 12 && (You.Current == null || You.OnPath); t += Time.deltaTime) yield return null;
+                    for (float t = 0; t < 20 && !You.Lying; t += Time.deltaTime) yield return null;
                     yield return Play(3); if (picture) yield return Still(Pic(what.Replace(' ', '-')));
-                    Check(what, You.Current != null, At(You.transform.position)); You.ResetAll(); yield break;
+                    Check(what, You.Lying, At(You.transform.position)); You.ResetAll(); yield break;
                 }
                 for (float t = 0; t < 1.5f && !OnLadder; t += Time.deltaTime) yield return null;
                 if (!OnLadder) { Check(what, false, "never got on"); yield break; }
@@ -85,18 +84,6 @@ namespace PocketPet
             Stand(new Vector3(-4, 0, -16.6f), 270); yield return Play(1.5f);
             Check("the right view", Rig.Eyes == eyes);
 
-            // ----- Fences the other tour didn't get over: what's there? -----
-            foreach (var (x, z) in new[] { (56.1f, -42.7f), (121.5f, -21.8f), (622.7f, 0.3f), (224.3f, 450.5f), (741.0f, -505.1f), (-39.0f, -54.8f) })
-            {
-                var r = Town.Solids.Find(s => (s.center - new Vector2(x, z)).magnitude < 0.15f); if (r.width == 0) { Note("      nothing at " + x + ", " + z); continue; }
-                bool alongX = r.width > r.height; var dir = Quaternion.Euler(0, alongX ? 0 : 90, 0) * Vector3.forward; float deep = alongX ? r.height : r.width;
-                Stand(new Vector3(x, 0, z) - dir * (deep / 2 + 1.5f), alongX ? 0 : 90); tops.Clear(); asking.Clear(); yield return Fast(0.3f); yield return Push(Vector2.up); yield return Fast(1.3f);
-                string seen = ""; foreach (var s in tops) seen += " " + s.Value.top.ToString("0.00"); string roofs = "";
-                foreach (var (foot, top) in Town.Roofs) if (foot.Contains(new Vector2(x, z)) || foot.Contains(new Vector2(You.transform.position.x, You.transform.position.z))) roofs += " " + foot + " " + top.ToString("0.0") + " m";
-                Note("      " + x + ", " + z + ": " + r + ", tall" + (seen == "" ? " not seen" : seen) + ", guess " + Guess(You.transform.position, dir, 0.4f, 0.4f + deep, false).ToString("0.0") + ", said " + JumpOffer.word + ", buildings" + (roofs == "" ? " none" : roofs));
-                yield return Free(); if (!eyes) { Rig.Yaw += 25; yield return Still(Pic("fence-" + Mathf.RoundToInt(x) + "-" + Mathf.RoundToInt(z))); }
-            }
-
             // ----- Town and home -----
             var farm = new List<Rooftops.Climb>(Rooftops.Climbs.FindAll(c => c.End && c.Long > 8)); Note("      " + farm.Count + " silos");
             if (farm.Count > 0) yield return Try("up a silo", farm[0]);
@@ -112,7 +99,7 @@ namespace PocketPet
                 Rooftops.Climb c = null;
                 for (int f = floor == 0 ? 3 : floor; f <= (floor == 0 ? 24 : floor) && c == null; f++)
                 {
-                    if (!InTower || towerIn != kind) { if (InTower) LeaveTower(); EnterTower(kind, f); } else BuildFloor(kind, f);
+                    if (!InTower || towerIn != kind) { if (InTower) LeaveTower(); EnterTower(kind, f); } BuildFloor(kind, f);
                     You.ResetAll(); You.Grid = Tower.Grid; TowerCamera(true); yield return null;
                     c = Rooftops.Climbs.Find(q => !q.Gone && (floor == 0 ? q.End : q.Into != null) && q.A.z > 1500);
                 }
@@ -142,6 +129,7 @@ namespace PocketPet
             }
 
             // ----- Norrhamn -----
+            LeaveOffice(); yield return Play(1); Hud.CloseModal();
             var land = Abroad.Lands.Find(l => l.Id == "sweden");
             yield return BuildLand(land, null); Abroad.Here = land; Save.abroad = land.Id; land.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null;
             var wet = Rooftops.Climbs.FindAll(c => c.Dip && c.A.z < -5000); Note("      " + wet.Count + " mooring ladders in Norrhamn");

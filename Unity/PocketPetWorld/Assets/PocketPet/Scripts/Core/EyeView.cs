@@ -65,12 +65,18 @@ namespace PocketPet
             if (me == null) return null;
             if (eyeBody == null || eyeBody.transform != me) eyeBody = me.GetComponent<Avatar>();
             if (eyeBody == null || eyeBody.Body == null) return null;
-            if (eyeBound == eyeBody.Body) return eyeHead;
-            eyeBound = eyeBody.Body; eyeHead = null; hair.Clear();
-            foreach (var r in eyeBound.GetComponentsInChildren<Renderer>(true)) if (r.name.StartsWith("Hair")) hair.Add(r);
+            if (eyeBound == eyeBody.Body)
+            {
+                if (vests != Vests.Changes) { vests = Vests.Changes; FindHair(); }
+                return eyeHead;
+            }
+            eyeBound = eyeBody.Body; eyeHead = null; vests = Vests.Changes; FindHair();
             foreach (var t in eyeBound.GetComponentsInChildren<Transform>()) if (t.name == "Head") { eyeHead = t; headScale = t.localScale; break; }
             return eyeHead;
         }
+
+        int vests;
+        void FindHair() { hair.Clear(); foreach (var r in eyeBound.GetComponentsInChildren<Renderer>(true)) if (r.name.StartsWith("Hair")) hair.Add(r); }
 
         public void SetFirstPerson(bool on)
         {

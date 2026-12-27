@@ -76,16 +76,18 @@ namespace PocketPet
         /// The pool a pool ladder goes into, if it's here.
         Thing Pool(string id) { var t = (AtWork ? WorkThings : ShopIn != null ? ShopIn.Things : Home.Things).Find(x => x.Id == id); return t != null && t.gameObject.activeInHierarchy ? t : null; }
 
-        void GetIn(string id)
+        void GetIn(Rooftops.Climb c)
         {
-            var t = Pool(id); var act = t?.Acts.Find(a => a.Name.StartsWith("Swim")); if (act == null) return;
+            var t = Pool(c.Into); var act = t?.Acts.Find(a => a.Name.StartsWith("Swim")); if (act == null) return;
             string why = act.Blocked?.Invoke(Save); if (why != null) { Toast(why, true); return; }
+            // In from the ladder, and out by it again.
+            if (FeetOk(c.Foot, c.Foot, out _)) { t.Stand = c.Foot; t.Face = c.Yaw; }
             You.ResetAll(); You.Enqueue(t, act); if (Speed == 0) SetSpeed(1);
         }
 
         void GetOn(Rooftops.Climb c, bool up)
         {
-            if (c.Into != null) { ladderNear = null; leapWanted = -1; GetIn(c.Into); return; }
+            if (c.Into != null) { ladderNear = null; leapWanted = -1; GetIn(c); return; }
             if (You.Current != null) You.ResetAll();
             if (Speed == 0) SetSpeed(1);
             gunOut = false; firing = false;
