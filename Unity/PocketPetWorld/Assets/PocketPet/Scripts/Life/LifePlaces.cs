@@ -35,6 +35,7 @@ namespace PocketPet
                         case "beach": p.What = h.Manor ? "Cliffside mansion" : "Beach house"; p.Price = BeachHomePrice[h.K]; break;
                         case "cabin": p.What = h.K < 4 ? "A-frame cabin" : "Mountain lodge"; p.Price = CabinPrice[h.K]; break;
                         case "italy": p.What = new[] { "Rooftop flat", "Town house", "Sea cliff villa", "Tower house", "Vineyard farm", "Palace on the canal", "Palace rooms by the river", "Rooftop penthouse", "House over the bay" }[h.K]; p.Price = Aurelia.HomePrice[h.K]; break;
+                        case "euro": p.What = EuroHome.Of(h.Key).What; p.Price = EuroHome.Of(h.Key).Price; break;
                         default: p.What = new[] { "Old town flat", "Loft", "Seaside villa", "Lake cabin", "Island villa", "Mountain cabin", "Old wooden town house", "Apartment by the sound", "Gable house on the canal" }[h.K]; p.Price = Norrhamn.HomePrice[h.K]; break;
                     }
                     everyPlace.Add(p);
@@ -49,9 +50,13 @@ namespace PocketPet
         OwnPlace PlaceOf(string key) => EveryPlace.Find(p => p.Key == key);
         bool Owns(OwnPlace p) => p.Home != null ? OwnsHome(p.Home) > 0 : p.Biz != null ? E.Get(p.Key) != null : p.Shop >= 0 ? OwnsShop(p.Key) : R.office;
 
-        static string LandName(string land) => Nation(land) == "italy" ? "Italy" : land == "" ? "Home" : land == "west" ? "California" : "Nordics";
-        /// The far north is Sweden too, just its own piece of map.
-        static string Nation(string land) => EuroNet.Hub(land);
+        static string LandName(string land) => land == "" ? "Home" : Nations.In(land)?.Name ?? "California";
+        /// The country a land lies in: the far north is Sweden too, just its own piece of map.
+        static string Nation(string land) => Nations.Id(land);
+        /// The land a country's map opens on.
+        static string MainLand(string nation) => Nations.Of(nation)?.Main ?? nation;
+        /// Home and every country, in the order you'd come across them.
+        static List<string> NationIds { get { var l = new List<string> { "" }; foreach (var n in Nations.All) l.Add(n.Id); return l; } }
 
         Sprite PhotoOf(OwnPlace p) => PlacePhoto(p.Key);
         static Sprite ArtOf(OwnPlace p) => p.Biz != null ? BizArt(p.Biz) : p.Shop >= 0 ? PlaceArt(p.Name, "Shops") : p.Home != null && p.Group == "Homes" ? ActIcons.Art(HomeIcon(p.Home)) : ActIcons.Art(p.Key == "halden" ? "office-building" : "cityscape");
@@ -64,7 +69,7 @@ namespace PocketPet
             if (p.Land != "")
             {
                 if (p.Home != null && HomeDoor(p.Home, out stand, out face)) return true;
-                var d = LandMap.Of(p.Land)?.DoorOf(p.Home != null ? "home" + p.Home.K : p.Key);
+                var d = LandMap.Of(p.Land)?.DoorOf(p.Home != null ? DoorKey(p.Home) : p.Key);
                 if (d == null) return false;
                 stand = d.Stand; face = d.face; return true;
             }
@@ -77,7 +82,7 @@ namespace PocketPet
         /// The part of town it's in, and the city and country when it's abroad.
         string WhereOf(OwnPlace p)
         {
-            if (p.Home != null && p.Home.Kind == "sweden") return Norrhamn.HomeWhere[p.Home.K] + ", Sweden";
+            if (p.Home != null && p.Home.Kind == "sweden") return Norrhamn.HomeWhere[p.Home.K] + ", " + LandName(p.Land);
             if (!DoorOf(p, out var at, out _)) return p.Land == "" ? "Maple City" : CityOf(p.Land) + ", " + LandName(p.Land);
             if (p.Land == "") return Town.District(at);
             string part = LandMap.Of(p.Land)?.DistrictAt(at);
@@ -109,12 +114,12 @@ namespace PocketPet
             var mine = EveryPlace.FindAll(Owns);
             // Countries on the left, kinds on the right.
             float x = 0;
-            foreach (var land in new[] { "", "italy", "sweden" })
+            foreach (var land in NationIds)
             {
-                var l = land; int n = mine.FindAll(p => Nation(p.Land) == l).Count;
+                var l = land; int n = mine.FindAll(p => Nation(p.Land) == l).Count; if (n == 0 && l != "" && l != Nation(Save.abroad)) continue;
                 x += LandChip(body, x, 0, l, LandName(l), n, placesLand == l, () => { placesLand = placesLand == l ? "all" : l; placesPick = null; OpenMyPlaces(); });
             }
-            float r = PhoneW - 226; Badge(IconButton(body, r - 84 * 4 - 214, 0, 200, 62, "chart-increasing", "Businesses", Panel2, Color.white, () => OpenBusinesses(), 21), EmpireBadge(), -6, -6); IconButton(body, r, 0, 226, 62, "world-map", "See on map", Panel2, Color.white, () => OpenMap(placesLand == "all" ? null : placesLand, null, "Mine"), 22);
+            float r = PhoneW - 226; Badge(IconButton(body, r - 84 * 4 - 214, 0, 200, 62, "chart-increasing", "Businesses", Panel2, Color.white, () => OpenBusinesses(), 21), EmpireBadge(), -6, -6); IconButton(body, r, 0, 226, 62, "world-map", "See on map", Panel2, Color.white, () => OpenMap(placesLand == "all" ? null : MainLand(placesLand), null, "Mine"), 22);
             foreach (var (g, icon) in new[] { ("Cars", "automobile"), ("Business", "briefcase"), ("Homes", "house-with-garden"), ("All", "key") })
             {
                 string k = g; r -= 84; var b = Box(body, r, 0, 72, 62, placesGroup == k ? Hud.Mint : Panel1, () => { if (k == "Cars") { OpenRidesApp(); return; } placesGroup = k; placesPick = null; OpenMyPlaces(); });
@@ -208,6 +213,7 @@ namespace PocketPet
             {
                 acts.Add(("building-construction", "Upgrades", () => OpenFrom(self, () => OpenHomeUps(p.Home))));
                 int tab = p.Home.Kind == "beach" ? 3 : p.Home.Kind == "italy" ? 4 : p.Home.Kind == "sweden" ? 5 : p.Home.Kind == "cabin" ? 6 : -1;
+                if (p.Home.Kind == "euro" && Owns(p)) acts.Add(("luggage", OwnsHome(p.Home) == 2 ? "Move back in" : "Rent it out", () => { LetFarHome(EuroHome.Of(p.Key)); OpenPlace(p, back); }));
                 if (tab > 0) acts.Add(("luggage", OwnsHome(p.Home) == 2 ? "Move back in" : "Rent it out", () => OpenFrom(self, () => OpenRealtyApp(tab))));
                 if (p.Key == "maple") acts.Add(("couch-and-lamp", "Rooms", () => OpenFrom(self, OpenUpgrades)));
             }
@@ -222,13 +228,13 @@ namespace PocketPet
             string Far(Vector3 a, Vector3 b) { float m = Flat(a - b).magnitude; return m < 1000 ? Mathf.RoundToInt(m / 10) * 10 + " m" : (m / 1000).ToString("0.0") + " km"; }
             bool door = DoorOf(p, out var at, out _); string own = p.Group == "Homes" ? "house-with-garden" : p.Biz != null && BizPics.TryGetValue(p.Key, out var pic) ? pic : "office-building";
             if (here == p.Land) steps.Add((InCar ? "automobile" : here == "" ? "automobile" : "taxi", here == "" || InCar ? "Drive" : "Taxi", door ? Far(MapMe, at) : ""));
-            while (here != p.Land && guard++ < 3)
+            while (here != p.Land && guard++ < 8)
             {
                 string hop = NextHop(here, p.Land); bool rail = ByRail(here, hop);
                 var gate = GateOf(here, rail);
                 if (steps.Count == 0) steps.Add(("automobile", "Drive", Far(MapMe, gate)));
                 steps.Add(rail ? ("luggage", CityOf(here), "Station") : ("passport-control", here == "" ? "Maple" : CityOf(here), "Airport"));
-                steps.Add(rail ? ("locomotive", "Train to " + CityOf(hop), "$" + EuroNet.Between(EuroNet.On(here).City, EuroNet.On(hop).City).Fare) : ("airplane", "Fly to " + (hop == "" ? "Maple City" : LandName(hop)), "from $" + Fare(here, hop, 0).ToString("N0")));
+                steps.Add(rail ? ("locomotive", "Train to " + CityOf(hop), "$" + EuroNet.Direct(here, hop).Fare) : ("airplane", "Fly to " + (hop == "" ? "Maple City" : LandName(hop)), "from $" + Fare(here, hop, 0).ToString("N0")));
                 here = hop;
                 if (here == p.Land && here != "" && here != "norrland") { var land = LandMap.Of(here); if (land != null && door) steps.Add(("taxi", "Taxi", "$" + (12 + Mathf.RoundToInt(Flat(new Vector3(land.airX, 0, land.airZ) - at).magnitude / 1000 * 6)))); }
             }
@@ -254,6 +260,7 @@ namespace PocketPet
                 case "cabin": BuyCabin(p.Home.K); break;
                 case "italy": BuyItalyHome(p.Home.K); break;
                 case "sweden": BuySwedenHome(p.Home.K); break;
+                case "euro": BuyFarHome(EuroHome.Of(p.Key)); break;
             }
         }
 
@@ -350,9 +357,16 @@ namespace PocketPet
         }
 
         /// Where you go next on the way there: by rail between cities on the same tracks, else by way of the nearest airport.
-        static string NextHop(string here, string to) => ByRail(here, to) ? to : EuroCity.Of(here) != null ? EuroNet.Hub(here) : EuroCity.Of(to) != null && here != EuroNet.Hub(to) ? EuroNet.Hub(to) : here == "norrland" ? "sweden" : to == "norrland" && here != "sweden" ? "sweden" : to;
+        static string NextHop(string here, string to)
+        {
+            // By train when the whole way takes a third of a day at most, or when no plane gets you any closer.
+            string from = EuroNet.Hub(here), goal = EuroNet.Hub(to); var way = EuroNet.Way(here, to, out float minutes);
+            if (way != null && (minutes <= 480 || from == goal)) return way[0];
+            if (here == from) return goal;
+            return EuroNet.Way(here, from, out _)?[0] ?? from;
+        }
 
-        static bool ByRail(string a, string b) => a != b && EuroNet.On(a) != null && EuroNet.On(b) != null;
+        static bool ByRail(string a, string b) => EuroNet.Direct(a, b) != null && (EuroNet.RailOnly(a) || EuroNet.RailOnly(b) || EuroNet.Direct(a, b).Minutes <= 480);
 
         /// Where you leave a country from: the airport doors, or the station.
         Vector3 GateOf(string land, bool train)

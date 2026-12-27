@@ -31,7 +31,7 @@ namespace PocketPet
         Abroad.Land LandOf(string id) => string.IsNullOrEmpty(id) ? null : Abroad.Lands.Find(l => l.Id == id);
         string AirportName(string id) => string.IsNullOrEmpty(id) ? "Maple International" : LandOf(id).Airport;
         static string CityOf(string id) => EuroCity.Of(id) != null ? EuroCity.Of(id).Name : id == "italy" ? "Rome" : id == "sweden" ? "Stockholm" : id == "norrland" ? "Kiruna" : id == "west" ? "Santa Monica" : "Maple City";
-        static string CountryOf(string id) => EuroNet.RailOnly(id) && id != "norrland" ? CountryOf(EuroNet.Hub(id)) : id == "italy" ? "Italia" : id == "sweden" || id == "norrland" ? "Sverige" : id == "west" ? "California" : "home";
+        static string CountryOf(string id) => Nations.In(id)?.Own ?? (id == "west" ? "California" : "home");
 
         /// Every door that's been given a purpose in a country abroad.
         static Dictionary<string, Aurelia.DoorSpot> DoorsOf(string land) => EuroCity.Of(land)?.Doors ?? (land == "sweden" ? Norrhamn.Doors : land == "norrland" ? Norrland.Doors : Aurelia.Doors);
@@ -40,12 +40,12 @@ namespace PocketPet
         {
             if (a == b) return 0;
             bool hasHome = a == "" || b == "";
-            if (hasHome) return (a == "italy" || b == "italy") ? 9 + 40 / 60f : 9 + 10 / 60f;
-            return 2 + 50 / 60f;
+            float km = Nations.Km(a, b);
+            return hasHome ? km / 980 + 0.7f : km / 850 + 0.5f;
         }
 
         static string HoursText(float h) { int m = Mathf.RoundToInt(h * 60); return (m / 60) + "h " + (m % 60).ToString("00") + "m"; }
-        static int Fare(string a, string b, int cls) => (a != "" && b != "") ? Fares[cls] / 3 : Fares[cls];
+        static int Fare(string a, string b, int cls) => (a != "" && b != "") ? Mathf.RoundToInt(Fares[cls] / 3f * Mathf.Clamp(Nations.Km(a, b) / 1980, 0.35f, 1.4f)) : Fares[cls];
 
         string MySeat
         {
@@ -58,7 +58,7 @@ namespace PocketPet
             }
         }
 
-        string FlightCode => (Save.ticketFrom == "" ? "MA" : Save.ticketFrom == "italy" ? "AU" : "NV") + " " + Save.ticketFlight;
+        string FlightCode => (Nations.In(Save.ticketFrom)?.Fly ?? "MA") + " " + Save.ticketFlight;
 
         // ---------- Setting up ----------
 
@@ -108,23 +108,7 @@ namespace PocketPet
             t.Add(new Act { Name = "Buy a plane ticket", Minutes = 0, OnDone = l => l.TicketMenu() });
         }
 
-        Workplace.AirStyle StyleFor(string id)
-        {
-            if (id == "italy") return new Workplace.AirStyle
-            {
-                Name = "ROMA INTERNAZIONALE", Code = "FCO", Floor = "#E3D8C6", Accent = "#0F6E66", Accent2 = "#C9A227", Wall = "#EFE7DA",
-                Departures = "PARTENZE", Arrivals = "ARRIVI", Gates = "GATE", Security = "CONTROLLI", Passport = "CONTROLLO PASSAPORTI", Baggage = "RITIRO BAGAGLI", Exit = "USCITA",
-                Coffee = "Caffè Aurelio", Food = "Trattoria del Volo", Bar = "Bar Spritz", Duty = "Duty Free", Lounge = "Sala Doria",
-                OutsideA = Jet.AureliaAir, OutsideB = Jet.MapleAir,
-            };
-            return new Workplace.AirStyle
-            {
-                Name = "STOCKHOLM ARLANDA", Code = "ARN", Floor = "#DCDFE0", Accent = "#1D3F8A", Accent2 = "#F2C230", Wall = "#F1F2F0",
-                Departures = "AVGÅNGAR", Arrivals = "ANKOMSTER", Gates = "GATE", Security = "SÄKERHET", Passport = "PASSKONTROLL", Baggage = "BAGAGEBAND", Exit = "UTGÅNG",
-                Coffee = "Fika Bar", Food = "Smörgås Kök", Bar = "Skål Bar", Duty = "Tax Free", Lounge = "Norrsken Lounge",
-                OutsideA = Jet.Nordvind, OutsideB = Jet.MapleAir,
-            };
-        }
+        Workplace.AirStyle StyleFor(string id) => (Nations.PortOf(id) ?? Nations.Ports[0]).Style;
 
         Workplace TerminalFor(string id)
         {
@@ -143,9 +127,11 @@ namespace PocketPet
             if (id == "" || airAbroad.ContainsKey(id)) return;
             if (airComing != null && airComingTo == id) { if (some) airComing.BuildSome(); return; }
             if (airComing != null) Destroy(airComing.gameObject);
+            // Only the terminal you left from and the one you're going to stand.
+            if (airAbroad.Count > 1) foreach (var old in new List<string>(airAbroad.Keys)) if (old != Save.abroad && airAbroad[old] != airIn) { Destroy(airAbroad[old].gameObject); airAbroad.Remove(old); }
             Workplace.NextAir = StyleFor(id);
-            int i = Abroad.Lands.FindIndex(l => l.Id == id);
-            airComingTo = id; airComing = Workplace.Build(transform, "airport", new Vector3(5350 + i * 150, 0, 30));
+            int i = Mathf.Max(0, Nations.Ports.FindIndex(p => p.Land == id));
+            airComingTo = id; airComing = Workplace.Build(transform, "airport", new Vector3(i < 2 ? 5350 + i * 150 : 10000 + i * 150, 0, 30));
             Workplace.NextAir = null;
         }
 
@@ -284,7 +270,7 @@ namespace PocketPet
         {
             Hud.CloseModal();
             if (Save.abroad == "west") { Toast("Fly from Maple International: the I-10 tunnel takes you back."); return; }
-            if (Save.abroad == "norrland") { Toast("There's no airport up here. Take the night train back to Stockholm and fly from there."); return; }
+            if (EuroNet.RailOnly(Save.abroad)) { Toast("There's no airport in " + CityOf(Save.abroad) + ". Take the train to " + CityOf(EuroNet.Hub(Save.abroad)) + " and fly from there."); return; }
             OpenFlightBoard();
         }
 
@@ -357,14 +343,20 @@ namespace PocketPet
         void PassportDone(Workplace w, string where)
         {
             arriving = false;
-            string stamp = where == "" ? "home" : where;
-            if (where != "" && !Save.stamps.Contains(stamp)) { Save.stamps.Add(stamp); Toast("New passport stamp: " + CountryOf(where) + "!"); }
+            Stamp(where);
             var land = LandOf(where);
             Say(land == null ? "Good to be home." : land.Thanks);
             You.ResetAll();
             You.Place(w.BagIn, 180);
-            if (land != null) Toast((where == "italy" ? "Benvenuti! " : "Välkommen! ") + "Grab your bag, then the exit's on the left. Taxis and rental cars are outside.");
+            if (land != null) Toast((Nations.In(where)?.Hello ?? "Welcome!") + " " + "Grab your bag, then the exit's on the left. Taxis and rental cars are outside.");
             else Toast("Welcome home! Grab your bag and head out. Your car is where you parked it.");
+        }
+
+        /// A stamp in your passport the first time you come into a country, by plane or by rail.
+        bool Stamp(string land)
+        {
+            string nation = Nation(land); if (nation == "" || nation == "west" || Save.stamps.Contains(nation)) return false;
+            Save.stamps.Add(nation); Toast("New passport stamp: " + CountryOf(land) + "!"); return true;
         }
 
         void Board()
@@ -413,7 +405,7 @@ namespace PocketPet
 
         // ---------- The flight ----------
 
-        static Jet.Livery LiveryFrom(string id) => id == "italy" ? Jet.AureliaAir : id == "sweden" ? Jet.Nordvind : Jet.MapleAir;
+        static Jet.Livery LiveryFrom(string id) => Nations.In(id)?.Paint ?? Jet.MapleAir;
 
         void Runway(string id, out Vector3 a, out Vector3 b)
         {
@@ -675,24 +667,30 @@ namespace PocketPet
             }
             var taxi = Make("taxi" + land.Id, "Taxi", land.Taxi, land.Taxi + new Vector3(0, 0, -2.2f), 0, new Vector3(4.6f, 1.6f, 2.2f));
             taxi.Add(new Act { Name = "Take a taxi", Minutes = 0, OnDone = l => l.TaxiMenu(land) });
+            if (land.StationTaxi != Vector3.zero) { var second = Make("taxi2" + land.Id, "Taxi", land.StationTaxi, land.StationTaxi + new Vector3(0, 0, -2.2f), 0, new Vector3(4.6f, 1.6f, 2.2f)); second.Add(new Act { Name = "Take a taxi", Minutes = 0, OnDone = l => l.TaxiMenu(land) }); }
             if (land.Id == "italy" && Aurelia.GondolaDock != Vector3.zero)
             {
                 var gon = Make("gondola", "Gondola", Aurelia.GondolaDock + new Vector3(0, 0, -1.2f), Aurelia.GondolaDock, 180, new Vector3(4, 1.4f, 1.4f));
                 gon.Add(new Act { Name = "Row a gondola · $80", Minutes = 1, Cost = 80, Line = "Una gondola, per favore!", Blocked = s => boating ? "You're already out on the water" : null, OnDone = l => l.StartGondola() });
             }
-            if (land.Id == "italy" || EuroCity.Of(land.Id) != null && Nation(land.Id) == "italy") WireItaly(land); else if (EuroCity.Of(land.Id) is EuroCity north) WireNorthCity(land, north);
+            if (land.Id == "italy" || EuroCity.Of(land.Id) != null && Nation(land.Id) == "italy") WireItaly(land); else if (Nation(land.Id) == "sweden" || Nation(land.Id) == "denmark") { if (EuroCity.Of(land.Id) is EuroCity north) WireNorthCity(land, north); }
+            if (EuroCity.Of(land.Id) is EuroCity town) WireFarHomes(land, town);
             if (land.Id == "sweden") WireSweden(land);
             if (land.Id == "norrland") WireNorrlandLife(land);
-            var rent = Make("rental" + land.Id, "Car rental", land.Rental, land.Rental + new Vector3(0, 0, 1.4f), 180, new Vector3(3, 2.4f, 1.2f));
-            rent.Add(new Act { Name = "Rent a car · $90", Minutes = 1, Cost = 90, Line = "Something small and fast?", Blocked = s => renting ? "You already have a rental" : null, OnDone = l => l.StartRental(land) });
+            foreach (var desk in new[] { land.Rental, land.StationRental })
+            {
+            if (desk == Vector3.zero) continue; var from = desk; var rent = Make((desk == land.Rental ? "rental" : "rental2") + land.Id, "Car rental", desk, desk + new Vector3(0, 0, 1.4f), 180, new Vector3(3, 2.4f, 1.2f));
+            rent.Add(new Act { Name = "Rent a car · $90", Minutes = 1, Cost = 90, Line = "Something small and fast?", Blocked = s => renting ? "You already have a rental" : null, OnDone = l => l.StartRental(from) });
+            }
         }
 
-        void StartRental(Abroad.Land land)
+        void StartRental(Abroad.Land land) => StartRental(land.Rental);
+        void StartRental(Vector3 desk)
         {
             if (InCar || renting) return;
             var spec = Array.Find(Car.Lineup, m => m.Name == "Hatch GT") ?? Car.Lineup[0];
             rentHome = MyCar;
-            rental = Car.Spawn(transform, spec, land.Rental + new Vector3(8, 0, 11.5f), 90);
+            rental = Car.Spawn(transform, spec, desk + new Vector3(8, 0, 11.5f), 90);
             rental.Fuel = 100;
             rental.SetUpSound();
             rental.Running = false;

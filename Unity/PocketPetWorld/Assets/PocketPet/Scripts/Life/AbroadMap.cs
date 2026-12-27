@@ -53,7 +53,7 @@ namespace PocketPet
             bool snow = l.Id == "norrland";
             Color32 H(string hex) => Shapes.Hex(hex);
             void Area(Rect r, Color32 c) => country.Add(new Bit { A = new Vector2(r.xMin, r.center.y), B = new Vector2(r.xMax, r.center.y), Half = r.height / 2, C = c });
-            Color32 land = H(snow ? "#E6EDF2" : EuroNet.Hub(l.Id) == "italy" ? "#B9CE8E" : "#9DC58A"), sea = H(snow ? "#A9CBE0" : "#7DB9DC");
+            Color32 land = H(snow ? "#E6EDF2" : Nations.Id(l.Id) == "italy" ? "#B9CE8E" : "#9DC58A"), sea = H(snow ? "#A9CBE0" : "#7DB9DC");
             Area(l.Area, land);
             foreach (var r in l.Water) Area(r, sea);
             foreach (var r in l.Dry) Area(r, land);
@@ -161,6 +161,7 @@ namespace PocketPet
             var names = italian ? Aurelia.HomeNames : Norrhamn.HomeNames; var owned = italian ? Save.italyHomes : Save.swedenHomes;
             for (int i = 0; i < names.Length; i++)
                 if (doors.TryGetValue("home" + i, out var d)) { bool mine = owned != null && i < owned.Length && owned[i] > 0; Spot(names[i], "Home", d, mine, mine ? "house-with-garden" : "house"); }
+            foreach (var e in EuroHome.All) if (e.Land == l.Id && doors.TryGetValue(e.Key, out var far)) { bool mine = FarHome(e.Key) > 0; Spot(e.Name, "Home", far, mine, mine ? "house-with-garden" : "house"); }
             foreach (var (name, at, yaw) in l.Spots) Add(name, "Fun", at, at, yaw);
             var counters = italy ? Aurelia.Counters : sweden ? Norrhamn.Counters : null; var titles = italy ? ItalyCounters : SwedenCounters;
             if (counters != null) for (int i = 0; i < counters.Count && i < titles.Length; i++) Spot(titles[i], "Shops", counters[i].at);

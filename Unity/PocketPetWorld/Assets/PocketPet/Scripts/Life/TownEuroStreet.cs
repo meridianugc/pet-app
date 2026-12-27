@@ -16,7 +16,7 @@ namespace PocketPet
         /// The block a loose thing belongs to: the one being filled when it stands in or round it, else its patch of country.
         static EuroBlock Nearby(Abroad.Land l, Vector3 at)
         {
-            if (euroOpen != null && euroLand == l && euroOpen.Land.width > 0)
+            if (euroOpen != null && euroLand == (l.Base ?? l) && euroOpen.Land.width > 0)
             {
                 var a = euroOpen.Land; float x = at.x - euroOpen.At.x, z = at.z - euroOpen.At.z; const float e = 9;
                 if (x > a.xMin - e && x < a.xMax + e && z > a.yMin - e && z < a.yMax + e) return euroOpen;

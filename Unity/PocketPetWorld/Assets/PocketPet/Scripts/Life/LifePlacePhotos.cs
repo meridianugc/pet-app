@@ -19,7 +19,8 @@ namespace PocketPet
             var biz = land.Id == "italy" ? ItalyBiz : land.Id == "sweden" ? SwedenBiz : new string[0];
             foreach (var id in biz) if (Ceo.Def(id) != null) ids[Ceo.Def(id).Name] = id;
             var names = Nation(land.Id) == "italy" ? Aurelia.HomeNames : Norrhamn.HomeNames;
-            for (int i = 0; i < names.Length; i++) ids[names[i]] = Nation(land.Id) + i;
+            for (int i = 0; i < names.Length; i++) ids[names[i]] = (Nation(land.Id) == "italy" ? "italy" : "sweden") + i;
+            foreach (var e in EuroHome.All) ids[e.Name] = e.Key;
             foreach (var p in AwayPlaces(land))
             {
                 ids.TryGetValue(p.Name, out var id);
@@ -88,7 +89,7 @@ namespace PocketPet
                     Abroad.Here = land; Save.abroad = id; land.Root.gameObject.SetActive(true);
                     var doors = DoorsOf(id);
                     File.WriteAllText(Path.Combine(folder, id + "-report.txt"), JsonUtility.ToJson(ReadLand(land, doors)));
-                    foreach (var d in doors) if (d.Value.Ok) yield return Shoot((d.Key.StartsWith("home") ? Nation(id) + d.Key.Substring(4) : d.Key), d.Value.Stand, d.Value.Face, land);
+                    foreach (var d in doors) if (d.Value.Ok) yield return Shoot((d.Key.StartsWith("home") ? (Nation(id) == "italy" ? "italy" : "sweden") + d.Key.Substring(4) : d.Key), d.Value.Stand, d.Value.Face, land);
                 }
             Hud.Root.gameObject.SetActive(true);
             Rig.Mode = CameraRig.View.Overview;

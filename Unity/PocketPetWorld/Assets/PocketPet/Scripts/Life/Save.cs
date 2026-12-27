@@ -71,6 +71,7 @@ namespace PocketPet
         public int italyPaidDay = -1, italyTotal, gondolaTips, harvestDay = -1, guideDay = -1;
         public int[] swedenHomes = new int[9];      // 0 for sale, 1 yours, 2 rented to vacationers
         public int swedenPaidDay = -1, swedenTotal, northDay = -1, auroraDay = -1, auroraPhotos;
+        public List<HomeUps> farHomes = new List<HomeUps>(); public int farPaidDay = -1;      // homes around Europe (EuroHome): 0 for sale, 1 yours, 2 rented out
         public bool created;
         public string name = "Alex";
         public string body = "Casual2_Female";
@@ -411,6 +412,7 @@ namespace PocketPet
                         if (s.italyHomes == null) s.italyHomes = new int[9]; else if (s.italyHomes.Length < 9) Array.Resize(ref s.italyHomes, 9);
                         if (s.swedenHomes == null) s.swedenHomes = new int[9]; else if (s.swedenHomes.Length < 9) Array.Resize(ref s.swedenHomes, 9);
                         if (s.pineCabins == null || s.pineCabins.Length < 6) s.pineCabins = new int[6];
+                        if (s.farHomes == null) s.farHomes = new List<HomeUps>();
                         if (s.stamps == null) s.stamps = new List<string>();
                         if (s.beachHomes == null || s.beachHomes.Length < 6) { var bh = new int[6]; if (s.beachHomes != null) Array.Copy(s.beachHomes, bh, s.beachHomes.Length); s.beachHomes = bh; }
                         if (s.empire == null) s.empire = new EmpireSave();

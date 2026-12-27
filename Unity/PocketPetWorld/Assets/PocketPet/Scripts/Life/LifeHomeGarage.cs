@@ -26,6 +26,7 @@ namespace PocketPet
             switch (kind)
             {
                 case "cabin": return new Style { Out = Surf.Get("timber", Pick("#8A5E3C", "#7A5233", "#96683F")), Trim = Shapes.Mat(Shapes.Hex("#3E2A1C"), 0.2f), Roof = Surf.Get("snow", "#E9EEF4") ?? Surf.Get("shingle", "#3F4A44"), Base = Surf.Get("ashlar", "#8B867C"), Panel = Surf.Get("boards", "#5B3C26"), Inside = Surf.Get("boards", "#B98A5E"), Top = 1, Sign = "#3E2A1C" };
+                case "paris": return new Style { Out = Surf.Get("ashlar", "#DDD2BA"), Trim = Surf.Get("concrete", "#EDE5D3"), Roof = Surf.Get("brushed", "#7C8894"), Base = Surf.Get("ashlar", "#B8AC94"), Panel = Surf.Get("boards", "#1F3A34"), Inside = Surf.Get("plaster", "#EDE8DC"), Top = 0, Sign = "#1B2F63" };
                 case "italy": return new Style { Out = Surf.Get("stucco", Pick("#E3B77E", "#E9CFA3", "#D9A067", "#E6C08E")), Trim = Surf.Get("concrete", "#E9DDC6"), Roof = Surf.Get("shingle", "#B8664A"), Base = Surf.Get("ashlar", "#B9A88A"), Panel = Surf.Get("boards", "#4A5D3E"), Inside = Surf.Get("stucco", "#F0DDB8"), Top = 2, Sign = "#A2452F" };
                 case "sweden": return new Style { Out = Surf.Get("siding", Pick("#9E3529", "#D8A83E", "#8F3026")), Trim = Shapes.Mat(Shapes.Hex("#F7F5EE"), 0.25f), Roof = k == 5 ? Surf.Get("snow", "#E9EEF4") ?? Surf.Get("shingle", "#33363B") : Surf.Get("shingle", "#33363B"), Base = Surf.Get("ashlar", "#85868A"), Panel = Surf.Get("boards", "#F4F2EA"), Inside = Surf.Get("boards", "#ECEAE2"), Top = 1, Sign = "#2E5E8C" };
                 case "tower": return new Style { Out = Surf.Get("slabs", "#4B5059"), Trim = Surf.Get("brushed", "#C8B89A"), Roof = Surf.Get("concrete", "#3A3F48"), Base = Surf.Get("concrete", "#6E737C"), Panel = Surf.Get("brushed", "#5B6068"), Inside = Surf.Get("concrete", "#8E9298"), Top = 0, Sign = "#1B1E24" };
@@ -40,7 +41,7 @@ namespace PocketPet
         /// shaft: the copy that has the real shaft under it.
         public static HomeGarage Build(Transform parent, HomePlace home, Vector3 at, float yaw, bool shaft)
         {
-            var g = new HomeGarage { Home = home }; var s = StyleOf(home.Kind, home.K);
+            var g = new HomeGarage { Home = home }; var (kind, no) = EuroHome.StyleOf(home); var s = StyleOf(kind, no);
             g.Root = new GameObject(shaft ? "Garage elevator" : "Garage at " + home.Name).transform; g.Root.SetParent(parent, false); g.Root.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
             const float hx = In / 2, hz = Deep / 2, ox = hx + Wall, oz = hz + Wall;
             var steel = Shapes.Mat(Shapes.Hex("#8D949F"), 0.85f); var yellow = Shapes.Mat(Shapes.Hex("#F2C14E"), 0.4f); var dark = Shapes.Mat(Shapes.Hex("#15171C"), 0.2f); var tread = Shapes.Mat(Shapes.Hex("#6E747E"), 0.8f);

@@ -10,12 +10,12 @@ namespace PocketPet
     {
         const float EatX0 = -2300, EatX1 = -2000, EatZ0 = -1086, EatZ1 = -1020;
 
-        public static void EuroAirport(Abroad.Land l, Func<float, float, Kit> K, bool north)
+        public static void EuroAirport(Abroad.Land l, Func<float, float, Kit> K, bool north, string paint = null)
         {
             Vector3 P(float x, float y, float z) => l.W(x, y, z);
             var up = Vector3.up;
             var stone = EuroTex.Stone(north ? "#B8B4AE" : "#E6DCCB"); var white = Pt("#E9EBEE", 0.5f); var steel = Pt("#C7CCD3", 0.7f); var dark = Pt("#2A2E34", 0.45f);
-            var beam = north ? Look.Wood("#B07F4E") : white; var side = north ? EuroTex.Siding("#B38B5D") : stone; var pane = Pt("#5F7F92", 0.92f); var accent = Pt(north ? "#1E3A5F" : "#0F6E66", 0.4f);
+            var beam = north ? Look.Wood("#B07F4E") : white; var side = north ? EuroTex.Siding("#B38B5D") : stone; var pane = Pt("#5F7F92", 0.92f); var accent = Pt(paint ?? (north ? "#1E3A5F" : "#0F6E66"), 0.4f);
             var yellow = Pt("#E8C23A", 0.3f); var red = Pt("#B8342B", 0.4f); var glow = Shapes.Glow(Shapes.Hex("#FFF3D6")); var rubber = Pt("#18191A", 0.15f); var paving = EuroTex.Slabs(north ? "#A9A7A2" : "#CFC4B0");
             float top = north ? 11.2f : 12.6f, mid = (EatZ0 + EatZ1) / 2, deep = EatZ1 - EatZ0;
 

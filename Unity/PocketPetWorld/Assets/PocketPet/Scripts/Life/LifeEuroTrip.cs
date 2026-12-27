@@ -98,7 +98,7 @@ namespace PocketPet
         void EuroTripEnd(bool toPlatform)
         {
             var p = euroTrip; var line = p.Land.Line; int t = euroTrain, s = EuroStopOf(line, p.To), way = s == 0 ? -1 : 1; euroTime = line.When(t, line.Veil, way); if (toPlatform) { AddMinutes(euroLeft); euroLeft = 0; euroTime += line.Train(t, euroTime).Left + 0.05f; } if (way < 0) euroFlip[t] = !euroFlip[t];
-            euroTrip = null; Abroad.Here = p.Land; Save.abroad = p.Land.Id; p.Land.Root.gameObject.SetActive(true); euroLine = line; euroStand = p.Stand; euroTo[1 - t] = null; euroPicks.Clear(); Rig.Bounds = Town.CamBounds; RenderSettings.fogStartDistance = euroFog0; RenderSettings.fogEndDistance = euroFog1; Rig.Cam.farClipPlane = euroFar;
+            euroTrip = null; Abroad.Here = p.Land; Save.abroad = p.Land.Id; Stamp(p.Land.Id); p.Land.Root.gameObject.SetActive(true); euroLine = line; euroStand = p.Stand; euroTo[1 - t] = null; euroPicks.Clear(); Rig.Bounds = Town.CamBounds; RenderSettings.fogStartDistance = euroFog0; RenderSettings.fogEndDistance = euroFog1; Rig.Cam.farClipPlane = euroFar;
             EuroMove(line, 0); Abroad.Sight = Abroad.ShowRadius; Abroad.Sight = 560; Abroad.Stream(You.transform.position); p.Way.Gone(); if (toPlatform) Rig.Snap(); Physics.SyncTransforms(); Save.Write();
         }
 

@@ -1,0 +1,147 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// A home you can own in one of Europe's rail cities. A new one is a line here and a front door of the same key in
+    /// its city's Spots(); buying, sleeping, renting out, the garage, vault, tunnel and the phone all follow from it.
+    public class EuroHome
+    {
+        public string Key, Name, Land, Where, What, About;
+        public int Price, No;           // No picks its colors within its style
+        public string Style;            // how it's furnished inside, and how its garage looks (Workplace.StyleOf, HomeGarage.StyleOf)
+        public string Buy, Night, Morning, Dish, DishLine, Party, PartyLine;
+
+        public static readonly List<EuroHome> All = new List<EuroHome>
+        {
+            new EuroHome { Key = "parisflat", Name = "Appartement Haussmann", Land = "paris", Where = "Paris, by the Opéra", What = "Grand city apartment", Price = 1900000, Style = "paris",
+                About = "High white rooms behind an iron balcony: herringbone floors, a marble fireplace in every room and zinc roofs as far as you can see.",
+                Buy = "On le prend ! We'll take it.", Night = "Bonne nuit...", Morning = "Bonjour ! There's a warm baguette downstairs.", Dish = "Cook a French dinner", DishLine = "Butter, wine, a little more butter.", Party = "Have friends over for wine and cheese · $60", PartyLine = "Nobody leaves before midnight." },
+            new EuroHome { Key = "parisatelier", Name = "Atelier de Montmartre", Land = "paris", Where = "Paris, Montmartre", What = "Painter's studio", Price = 690000, Style = "paris", No = 1,
+                About = "A painter's studio up on the hill of Montmartre, with the white domes at the end of the street and the whole city below.",
+                Buy = "On le prend ! We'll take it.", Night = "Bonne nuit...", Morning = "Bonjour ! The city's still asleep down there.", Dish = "Cook an omelette and salad", DishLine = "Three eggs, that's the whole secret.", Party = "Have the neighbors up for wine · $60", PartyLine = "Somebody brought an accordion." },
+            new EuroHome { Key = "parisboat", Name = "Péniche Joséphine", Land = "paris", Where = "Paris, on the Seine", What = "Houseboat on the Seine", Price = 460000, Style = "paris", No = 2,
+                About = "A long river barge made into a home, moored below the quays of the Seine with the tower at the end of the view.",
+                Buy = "On le prend ! We'll take it.", Night = "The river rocks you to sleep...", Morning = "Bonjour ! Ducks at the window.", Dish = "Cook mussels on deck", DishLine = "White wine, garlic, lid on.", Party = "Have friends aboard for the evening · $60", PartyLine = "The bridges light up one by one." },
+        };
+        /// The style a home is furnished in, and its number within it.
+        public static (string, int) StyleOf(HomePlace h) => h.Kind == "euro" ? (All[h.K].Style, All[h.K].No) : (h.Kind, h.K);
+        public static EuroHome Of(string key) => All.Find(h => h.Key == key);
+    }
+
+    public partial class Life
+    {
+        /// 0 for sale, 1 yours, 2 rented to vacationers.
+        int FarHome(string key) => Save.farHomes.Find(h => h.key == key)?.bits ?? 0;
+        void SetFarHome(string key, int state) { var h = Save.farHomes.Find(x => x.key == key); if (h == null) Save.farHomes.Add(h = new HomeUps { key = key }); h.bits = state; }
+
+        static int FarNightly(EuroHome h) => h.Price / 180;
+        string FarHomeUse(EuroHome h) => FarHome(h.Key) == 0 ? "You don't own it" : FarHome(h.Key) == 2 ? "Vacationers are staying here (take it off the rental site first)" : null;
+
+        string FarHomeAbout(EuroHome h)
+        {
+            int st = FarHome(h.Key); string night = "$" + FarNightly(h).ToString("N0") + " a night.";
+            return h.Name + ": " + h.About + " " + (st == 0 ? "$" + h.Price.ToString("N0") + ". Live in it, or rent it out for about " + night : st == 1 ? "Yours. A hidden stair goes down to your vault." : "Yours, rented to vacationers: about " + night);
+        }
+
+        /// The front doors of the homes in a city, and its counters where the country has food of its own.
+        void WireFarHomes(Abroad.Land land, EuroCity city)
+        {
+            foreach (var home in EuroHome.All)
+            {
+                if (home.Land != land.Id || !city.Doors.TryGetValue(home.Key, out var d) || !d.Ok) continue;
+                var h = home; var t = SpotThing(land.Root, "door" + h.Key, h.Name, d, new Vector3(2.2f, 2.6f, 1.2f));
+                t.Add(new Act { Name = "About this home", Minutes = 0, OnDone = l => l.Toast(l.FarHomeAbout(h)) });
+                t.Add(new Act { Name = "Buy " + h.Name + " · $" + h.Price.ToString("N0"), Minutes = 5, Line = h.Buy, Blocked = s => FarHome(h.Key) > 0 ? "It's yours" : !CanBuy(s, h.Price) ? ShortBy(s, h.Price) : null, OnDone = l => l.BuyFarHome(h) });
+                t.Add(new Act { Name = "Sleep here tonight", Minutes = 480, Main = Need.Energy, Gain = 14, UntilFull = true, Pose = Pose.Lie, Asleep = true, Line = h.Night, Done = h.Morning, Blocked = s => FarHomeUse(h) });
+                t.Add(new Act { Name = h.Dish, Minutes = 60, Main = Need.Hunger, Gain = 60, Also = new[] { (Need.Fun, 15f) }, Trains = Skill.Cooking, Xp = 50, Anim = "pickup", Line = h.DishLine, Blocked = s => FarHomeUse(h) });
+                t.Add(new Act { Name = h.Party, Minutes = 90, Cost = 60, Main = Need.Social, Gain = 75, Also = new[] { (Need.Fun, 40f), (Need.Hunger, 25f) }, Trains = Skill.Charisma, Xp = 40, Anim = "victory", Line = h.PartyLine, Blocked = s => FarHomeUse(h) });
+                t.Add(new Act { Name = "Shower and freshen up", Minutes = 20, Main = Need.Hygiene, Gain = 70, Also = new[] { (Need.Bladder, 60f) }, Anim = "idle", Line = "Much better.", Blocked = s => FarHomeUse(h) });
+                t.Add(new Act { Name = "Rent it to vacationers", Minutes = 1, Blocked = s => FarHome(h.Key) == 0 ? "You don't own it" : FarHome(h.Key) == 2 ? "Already rented out" : null, OnDone = l => l.LetFarHome(h) });
+                t.Add(new Act { Name = "Take it off the rental site", Minutes = 1, Blocked = s => FarHome(h.Key) != 2 ? "It isn't rented out" : null, OnDone = l => l.LetFarHome(h) });
+                HomeDoorActs(t, h.Key);
+            }
+            if (!EuroFood.TryGetValue(Nation(land.Id), out var menu)) return;
+            foreach (var (kind, d, name) in city.Counters)
+            {
+                if (!d.Ok || !menu.TryGetValue(kind, out var dishes)) continue;
+                var t = SpotThing(land.Root, "counter" + kind + d.Door.x, name, d, new Vector3(2.2f, 2.4f, 1.2f));
+                foreach (var f in dishes) t.Add(new Act { Name = f.Name + " · $" + f.Cost, Minutes = f.Minutes, Cost = f.Cost, Main = f.Main, Gain = f.Gain, Also = new[] { (f.Also, f.Too) }, Pose = f.Sit ? Pose.Sit : Pose.Stand, Anim = f.Sit ? null : "idle", Line = f.Line, Done = f.Done });
+            }
+        }
+
+        void BuyFarHome(EuroHome h)
+        {
+            if (FarHome(h.Key) > 0 || !CanBuy(Save, h.Price)) return;
+            PayBusiness(h.Price, h.Name); SetFarHome(h.Key, 1); JustBought(h.Key); Dash.PinsChanged(); Sfx("jingle_skill", 0.7f);
+            if (You != null) Burst(You.Head, Shapes.Hex("#E0B330"));
+            Toast(h.Name + " is yours! Sleep, cook and have friends over, or rent it to vacationers. There's a hidden stair down to your vault.");
+        }
+
+        /// Lists it for vacationers, or takes it back.
+        void LetFarHome(EuroHome h)
+        {
+            int st = FarHome(h.Key); if (st == 0) return; SetFarHome(h.Key, st == 1 ? 2 : 1);
+            Toast(st == 1 ? h.Name + " is listed: about $" + FarNightly(h).ToString("N0") + " a night, paid every morning." : h.Name + " is all yours again.");
+        }
+
+        /// Every morning at 9: rent from the homes you've listed around Europe.
+        void FarHomesTick()
+        {
+            if (Save.minute < 9 * 60 + 4 || Save.farPaidDay == Save.day) return; Save.farPaidDay = Save.day; int total = 0, nights = 0; bool weekend = Save.day % 7 == 0 || Save.day % 7 >= 5;
+            foreach (var h in EuroHome.All) if (FarHome(h.Key) == 2 && UnityEngine.Random.value < (weekend ? 0.95f : 0.7f)) { total += Mathf.RoundToInt(FarNightly(h) * (weekend ? 1.3f : 1f)); nights++; }
+            if (total <= 0) return; Save.money += total;
+            Toast("European vacation rentals: " + nights + (nights == 1 ? " home" : " homes") + " booked last night, +$" + total.ToString("N0") + ".");
+        }
+
+        // ---------- What they eat there ----------
+
+        class Dish { public string Name, Line, Done; public int Cost, Minutes; public Need Main = Need.Hunger, Also = Need.Fun; public float Gain, Too = 8; public bool Sit = true; }
+
+        /// Country, then the kind of counter (EuroCity.Counter).
+        static readonly Dictionary<string, Dictionary<string, Dish[]>> EuroFood = new Dictionary<string, Dictionary<string, Dish[]>>
+        {
+            ["france"] = new Dictionary<string, Dish[]>
+            {
+                ["cafe"] = new[]
+                {
+                    new Dish { Name = "Café crème and a croissant", Cost = 6, Minutes = 20, Gain = 20, Also = Need.Energy, Too = 14, Line = "Un café crème, s'il vous plaît.", Done = "Flaky all the way down your shirt." },
+                    new Dish { Name = "Espresso at the bar", Cost = 2, Minutes = 5, Main = Need.Energy, Gain = 14, Sit = false, Line = "Un express." },
+                    new Dish { Name = "Croque-monsieur", Cost = 11, Minutes = 20, Gain = 40, Line = "Ham, cheese, and then more cheese on top." },
+                },
+                ["bakery"] = new[]
+                {
+                    new Dish { Name = "Warm baguette with butter", Cost = 3, Minutes = 5, Gain = 22, Sit = false, Line = "You can hear it crackle.", Done = "Half of it never made it home." },
+                    new Dish { Name = "Pain au chocolat", Cost = 2, Minutes = 5, Gain = 16, Too = 12, Sit = false, Line = "Still warm." },
+                    new Dish { Name = "Six macarons", Cost = 14, Minutes = 10, Main = Need.Fun, Gain = 22, Also = Need.Hunger, Sit = false, Line = "Pistachio first." },
+                },
+                ["bistro"] = new[]
+                {
+                    new Dish { Name = "Steak frites", Cost = 24, Minutes = 35, Gain = 62, Too = 14, Line = "Saignant, please.", Done = "The fries alone were worth the trip." },
+                    new Dish { Name = "Onion soup", Cost = 11, Minutes = 20, Gain = 38, Line = "Break through the cheese." },
+                    new Dish { Name = "Snails in garlic butter", Cost = 16, Minutes = 20, Gain = 30, Too = 18, Line = "When in Paris.", Done = "Mostly garlic butter. Mostly wonderful." },
+                },
+                ["crepe"] = new[]
+                {
+                    new Dish { Name = "Crêpe with sugar and lemon", Cost = 5, Minutes = 5, Gain = 18, Too = 12, Sit = false, Line = "Folded in four, hot off the plate." },
+                    new Dish { Name = "Buckwheat galette with egg and ham", Cost = 9, Minutes = 10, Gain = 36, Sit = false, Line = "La complète, s'il vous plaît." },
+                },
+                ["wine"] = new[]
+                {
+                    new Dish { Name = "Glass of red and a cheese board", Cost = 18, Minutes = 40, Main = Need.Fun, Gain = 26, Also = Need.Social, Too = 18, Line = "Santé !", Done = "One of those cheeses is still talking to you." },
+                },
+                ["seafood"] = new[]
+                {
+                    new Dish { Name = "A dozen oysters", Cost = 28, Minutes = 25, Gain = 34, Too = 18, Line = "A squeeze of lemon and down it goes." },
+                    new Dish { Name = "Bouillabaisse", Cost = 34, Minutes = 40, Gain = 64, Too = 14, Line = "Every fish in the harbor's in here." },
+                },
+                ["fondue"] = new[]
+                {
+                    new Dish { Name = "Cheese fondue by the fire", Cost = 26, Minutes = 45, Gain = 66, Also = Need.Social, Too = 18, Line = "Drop your bread, buy the next round." },
+                    new Dish { Name = "Hot chocolate with cream", Cost = 6, Minutes = 10, Main = Need.Fun, Gain = 16, Also = Need.Energy, Line = "Thick enough to stand a spoon in." },
+                },
+            },
+        };
+    }
+}

@@ -19,7 +19,8 @@ namespace PocketPet
             var body = PhonePage("For Sale", "house-with-garden");
             List<OwnPlace> Open(string land, string group) => EveryPlace.FindAll(p => Nation(p.Land) == land && (group == null || p.Group == group) && !Owns(p));
             float x = 0;
-            foreach (var land in new[] { "", "italy", "sweden" }) { var l = land; x += LandChip(body, x, 0, l, LandName(l), Open(l, null).Count, saleLand == l, () => { saleLand = l; salePick = null; OpenForSale(); }); }
+            float chips = PhoneW - (saleLand == "" ? 606 : 404) - 10; var offers = NationIds.FindAll(l => l == "" || l == saleLand || Open(l, null).Count > 0); float all = 0; foreach (var l in offers) all += LandChipWide(LandName(l), 1); var strip = all > chips ? Drag(body, 0, 0, chips, 66, new Vector2(all, 66), "salelands") : body;
+            foreach (var land in offers) { var l = land; x += LandChip(strip, x, 0, l, LandName(l), Open(l, null).Count, saleLand == l, () => { saleLand = l; salePick = null; OpenForSale(); }); }
             if (saleLand != "" && saleGroup == "Offices") saleGroup = "Homes";
             x = PhoneW;
             foreach (var (g, icon) in new[] { ("Offices", "office-building"), ("Business", "briefcase"), ("Homes", "house-with-garden") })
@@ -80,26 +81,28 @@ namespace PocketPet
             var goes = new List<(string land, string name, string sub, string photo, string price, bool train)>();
             string Mine(string land) { var p = EveryPlace.FindAll(q => q.Land == land && Owns(q)); return p.Count == 0 ? null : p.Count == 1 ? "You own " + p[0].Name + " here" : "You own " + p.Count + " places here"; }
             if (here != "west" && !EuroNet.RailOnly(here))
-                foreach (var land in new[] { "italy", "", "sweden" })
-                    if (land != here && (land != "sweden" || SwedenOpen)) goes.Add((land, LandName(land), Mine(land) ?? AirportName(land), land == "italy" ? "travel-italy" : land == "" ? "travel-home" : "travel-sweden", "from $" + Fare(here, land, 0).ToString("N0"), false));
+                foreach (var land in Nations.FlightsFrom(here))
+                    goes.Add((land, land == "" || Nations.In(land).Main == land ? LandName(land) : CityOf(land), Mine(land) ?? AirportName(land), land == "" ? "travel-home" : "travel-" + (Nations.In(land).Main == land ? Nation(land) : land), "from $" + Fare(here, land, 0).ToString("N0"), false));
             var rail = Abroad.Here != null && Abroad.Here.Id == here && Abroad.Here.Built && !EuroAboard ? Abroad.Here.Line : null; int cards = goes.Count + (rail != null ? 1 : 0);
-            const float gap = 18; float h = PhoneH - 146, w = (PhoneW - gap * (cards - 1)) / cards;
-            if (rail != null) RailCard(body, goes.Count * (w + gap), 0, w, h, rail);
+            // Up to three cards fill the page; with more places to go the pictures slide sideways and the rail map stays put.
+            const float gap = 18; bool slide = cards > 3; float h = PhoneH - 146, railW = slide ? 640 : 0, w = slide ? 430 : (PhoneW - gap * (cards - 1)) / Mathf.Max(1, cards);
+            if (rail != null) RailCard(body, slide ? PhoneW - railW : goes.Count * (w + gap), 0, slide ? railW : w, h, rail);
+            float show = PhoneW - (slide && rail != null ? railW + gap : 0); var row = slide ? Drag(body, 0, 0, show, h, new Vector2(goes.Count * (w + gap) - gap, h), "travel") : body;
             for (int i = 0; i < goes.Count; i++)
             {
                 var (land, name, sub, photo, price, train) = goes[i]; bool booked = HasTicket && !train && Save.ticketTo == land && Save.ticketFrom == here;
-                var c = PhotoCard(body, i * (w + gap), 0, w, h, PlacePhoto(photo), ActIcons.Art(train ? "locomotive" : "airplane"), Shapes.Hex("#2D6CDF"), booked, () => Book(land, train));
+                var c = PhotoCard(row, i * (w + gap), 0, w, h, PlacePhoto(photo), ActIcons.Art(train ? "locomotive" : "airplane"), Shapes.Hex("#2D6CDF"), booked, () => Book(land, train));
                 PriceTag(c, booked ? "Booked" : price, 20, 20);
                 var disc = Ui.Panel("Stamp", c, new Color(0.08f, 0.12f, 0.22f, 0.9f), true); disc.type = Image.Type.Simple; disc.raycastTarget = false; At(disc.rectTransform, w - 118, 20, 98, 98); Pic(disc.transform, train ? "locomotive" : "airplane", 21, 21, 56);
                 Flag(c, land, 24, h - 106, 66); Words(c, name, 106, h - 116, w - 120, 62, 46, Color.white); Words(c, sub, 26, h - 54, w - 44, 36, 23, new Color(0.85f, 0.9f, 1), TextAnchor.MiddleLeft, false);
             }
             // The passport: a stamp from every country you've landed in.
             float py = PhoneH - 128; var pass = Box(body, 0, py, 1040, 128, Panel1); Pic(pass.transform, "passport-control", 22, 30, 68); Words(pass.transform, "Passport", 108, 34, 160, 60, 28, Color.white);
-            float sx = 280;
-            foreach (var land in new[] { "", "italy", "sweden", "norrland" })
+            var pages = NationIds; pages.Add("norrland"); float sx = 0; var book = Drag(pass.transform, 280, 0, 748, 128, new Vector2(Mathf.Max(748, pages.Count * 186), 128), "passport");
+            foreach (var land in pages)
             {
-                bool got = land == "" || Save.stamps.Contains(land) || Nation(here) == land;
-                var s = Box(pass.transform, sx, 24, 172, 80, got ? new Color(1, 1, 1, 0.12f) : new Color(1, 1, 1, 0.03f)); s.rectTransform.pivot = Center; s.rectTransform.anchoredPosition = new Vector2(sx + 86, -64); s.rectTransform.localRotation = Quaternion.Euler(0, 0, got ? (land.Length % 3 - 1) * 3 : 0);
+                bool got = land == "" || Save.stamps.Contains(land) || land != "norrland" && Nation(here) == land || here == land;
+                var s = Box(book, sx, 24, 172, 80, got ? new Color(1, 1, 1, 0.12f) : new Color(1, 1, 1, 0.03f)); s.rectTransform.pivot = Center; s.rectTransform.anchoredPosition = new Vector2(sx + 86, -64); s.rectTransform.localRotation = Quaternion.Euler(0, 0, got ? (land.Length % 3 - 1) * 3 : 0);
                 if (got) { Flag(s.transform, land, 14, 23, 50); Words(s.transform, land == "norrland" ? "Kiruna" : LandName(land), 74, 0, 92, 80, 22, Color.white); } else Pic(s.transform, "locked", 64, 18, 44).color = new Color(1, 1, 1, 0.4f);
                 sx += 186;
             }

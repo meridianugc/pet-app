@@ -10,14 +10,15 @@ namespace PocketPet
     public static class EuroNet
     {
         /// City: its name on boards and tickets. Land: where it's built. Map: kilometers east and north of Rome.
-        public class Place { public string City, Station, Sign, Land, Country; public Vector2 Map; }
+        public class Place { public string City, Station, Sign, Land, Country; public Vector2 Map, LonLat; }
         public class Hop { public string A, B; public float Minutes; public int Fare; public string[] Looks; }
 
         public static readonly List<Place> Places = new List<Place>();
         static readonly List<Hop> hops = new List<Hop>();
+        public static IReadOnlyList<Hop> Runs => hops;
 
         static void City(string city, string station, string sign, string land, string country, float lon, float lat)
-            => Places.Add(new Place { City = city, Station = station, Sign = sign, Land = land, Country = country, Map = new Vector2((lon - 12.5f) * 80.5f, (lat - 41.9f) * 111.2f) });
+            => Places.Add(new Place { City = city, Station = station, Sign = sign, Land = land, Country = country, LonLat = new Vector2(lon, lat), Map = new Vector2((lon - 12.5f) * 80.5f, (lat - 41.9f) * 111.2f) });
         static void Run(string a, string b, float minutes, int fare, params string[] looks) => hops.Add(new Hop { A = a, B = b, Minutes = minutes, Fare = fare, Looks = looks });
 
         static EuroNet()
@@ -67,8 +68,35 @@ namespace PocketPet
         /// Every city you can reach from here without changing.
         public static List<string> From(string city) { var l = new List<string>(); foreach (var h in hops) if (h.A == city) l.Add(h.B); else if (h.B == city) l.Add(h.A); return l; }
 
+        /// The train that runs straight from one land to another, null if there's none.
+        public static Hop Direct(string a, string b)
+        {
+            Hop best = null; if (a == b) return null;
+            foreach (var h in hops) { string x = Of(h.A).Land, y = Of(h.B).Land; if ((x == a && y == b || x == b && y == a) && (best == null || h.Minutes < best.Minutes)) best = h; }
+            return best;
+        }
+
+        /// The quickest way by rail from one land to another: the lands you come through, the last one included, and how
+        /// long it takes with a quarter of an hour at each change. Null if the rails don't go there.
+        public static List<string> Way(string a, string b, out float minutes)
+        {
+            minutes = 0; if (a == b || On(a) == null || On(b) == null) return null;
+            var far = new Dictionary<string, float> { [a] = 0 }; var from = new Dictionary<string, string>(); var done = new HashSet<string>();
+            while (true)
+            {
+                string at = null; foreach (var f in far) if (!done.Contains(f.Key) && (at == null || f.Value < far[at])) at = f.Key;
+                if (at == null) return null; if (at == b) break; done.Add(at);
+                foreach (var h in hops)
+                {
+                    string x = Of(h.A).Land, y = Of(h.B).Land, to = x == at ? y : y == at ? x : null; if (to == null || to == at || done.Contains(to)) continue;
+                    float t = far[at] + h.Minutes + (at == a ? 0 : 15); if (!far.TryGetValue(to, out var had) || t < had) { far[to] = t; from[to] = at; }
+                }
+            }
+            minutes = far[b]; var way = new List<string>(); for (var l = b; l != a; l = from[l]) way.Insert(0, l); return way;
+        }
+
         /// A city you only get to by rail: its airport is the one of this land.
-        public static string Hub(string land) => land == "norrland" ? "sweden" : land == "florence" || land == "milan" || land == "naples" ? "italy" : land == "gothenburg" || land == "malmo" || land == "copenhagen" ? "sweden" : land;
+        public static string Hub(string land) => Nations.Hub(land);
         public static bool RailOnly(string land) => Hub(land) != land;
     }
 }

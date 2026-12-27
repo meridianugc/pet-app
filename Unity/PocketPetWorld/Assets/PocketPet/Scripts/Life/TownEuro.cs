@@ -159,13 +159,13 @@ namespace PocketPet
             euroOpen = new EuroBlock { At = at, Land = new Rect(-land.width / 2, -land.height / 2, land.width, land.height) };
             Grow(euroOpen, at, true); EuroBlocks(l).Add(euroOpen);
         }
-        static List<EuroBlock> EuroBlocks(Abroad.Land l) { if (!euroLands.TryGetValue(l, out var list)) euroLands[l] = list = new List<EuroBlock>(); return list; }
+        static List<EuroBlock> EuroBlocks(Abroad.Land l) { l = l.Base ?? l; if (!euroLands.TryGetValue(l, out var list)) euroLands[l] = list = new List<EuroBlock>(); return list; }
         static void Grow(EuroBlock b, Vector3 p, bool first = false) { if (first) b.Area = new Bounds(p, Vector3.zero); else b.Area.Encapsulate(p); }
 
         /// The block for things that stand on their own: one for every 80 m of countryside.
         static EuroBlock Loose(Abroad.Land l, Vector3 at)
         {
-            var key = (l, new Vector2Int(Mathf.FloorToInt(at.x / 80), Mathf.FloorToInt(at.z / 80)));
+            l = l.Base ?? l; var key = (l, new Vector2Int(Mathf.FloorToInt(at.x / 80), Mathf.FloorToInt(at.z / 80)));
             if (euroLoose.TryGetValue(key, out var b)) return b;
             b = new EuroBlock { At = new Vector3((key.Item2.x + 0.5f) * 80, 0, (key.Item2.y + 0.5f) * 80), Land = new Rect(0, 0, 0, 0) };
             Grow(b, at, true); EuroBlocks(l).Add(b); euroLoose[key] = b;

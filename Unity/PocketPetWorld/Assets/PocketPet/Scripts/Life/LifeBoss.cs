@@ -104,9 +104,10 @@ namespace PocketPet
         {
             var body = PhonePage("My Businesses", "briefcase"); PhoneBadge();
             float x = 0;
-            foreach (var land in new[] { "", "italy", "sweden" })
+            foreach (var land in NationIds)
             {
                 string l = land; int n = E.owned.FindAll(b => Nation(PlaceOf(b.id).Land) == l).Count + (l == "" ? R.biz.Count + (R.office ? 1 : 0) + (R.apts ? 1 : 0) : 0);
+                if (n == 0 && l != "" && l != "italy" && l != "sweden") continue;
                 x += LandChip(body, x, 0, l, LandName(l), n, bossLand == l, () => { bossLand = bossLand == l ? "all" : l; OpenBusinesses(); });
             }
             IconButton(body, PhoneW - 230, 0, 230, 62, "key", "My Places", Panel2, Color.white, OpenMyPlaces, 22);

@@ -23,6 +23,11 @@ namespace PocketPet
             float[] front = { 4.4f, 10.7f, 17.4f, 22.4f }, right = { 9.4f }, left = { 4.8f, 10.4f }, back = { 13.4f, 23.6f };
             switch (kind)
             {
+                case "paris": return new ResStyle
+                {
+                    Look = new Town.RoomLook { Floor = "planks", FloorHex = "#B98A58", Wall = "plaster", WallHex = Pick("#F3F0E8", "#E9E4DA", "#DDE4E6"), Dado = "boards", DadoHex = "#F8F6F0", DadoH = 1.1f, Trim = "#FBFAF5", Frame = "#F4F2EA", Ceil = "plaster", CeilHex = "#FBFAF6", H = 4.0f, Lamp = "globe", Shop = false, View = "garden", Glow = "#FFEFD2", Light = "#FFE3B8", FrontAt = front, RightAt = right, LeftAt = left, BackAt = back, Decor = Furnish("#5A3A24", "#4A6B5C", "#7E2F3A", "#EFE6D2", "#C9A227", "#2E241C", false, 1) },
+                    Sofa = Pick("#34506B", "#8E3A46", "#4A6B5C"), Chair = "#C9A227", Bed = "#EFEBE2", Wood = "#5A3A24", Rug = "#7E2F3A", Rug2 = "#2F4058", Inner = "#F6F3EB", Trim = "#FBFAF5", Bath = "#F4F2EE", BathDark = "#23262B", Kitchen = "#F1EEE6", KitchenDark = "#2B2F36", Sign = "#1B2F63", Art = "Chez nous"
+                };
                 case "cabin": return new ResStyle
                 {
                     Look = new Town.RoomLook { Floor = "planks", FloorHex = "#7A5233", Wall = "timber", WallHex = Pick("#A9774C", "#9C6B42", "#B5855A", "#8E6240", "#A06F45", "#94663F"), Dado = null, Trim = "#5B3C26", Frame = "#3A281C", Ceil = "beams", CeilHex = "#C79B6E", H = 3.8f, Lamp = "lantern", LampHex = "#2B2520", Shop = false, View = "snow", Glow = "#FFD9A0", Light = "#FFCF94", FrontAt = front, RightAt = right, LeftAt = left, BackAt = back, Decor = Furnish("#6B4527", "#4A3526", "#9C3B2C", "#C9B79C", "#7A2F28", "#2A211B", false, 1) },
@@ -48,7 +53,7 @@ namespace PocketPet
 
         IEnumerator ResidenceSteps()
         {
-            if (NextHome != null) { resKind = NextHome.Kind; resNo = NextHome.K; }
+            if (NextHome != null) { (resKind, resNo) = EuroHome.StyleOf(NextHome); }
             string name = NextHome != null ? NextHome.Name : "Home"; var st = StyleOf(resKind, resNo); resLook = st.Look;
             Shell("wood", st.Look.FloorHex, st.Look.FloorHex, st.Look.WallHex, st.Look.Trim, null, st.Sign, 0.8f, false);
             Exit.Title = "Front door"; EntryYaw = 60;

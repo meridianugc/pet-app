@@ -45,6 +45,15 @@ namespace PocketPet
             public readonly List<Vector2> Tall = new List<Vector2>();   // from what height to what height a solid stands; missing = all of it
             public readonly List<Way> Ways = new List<Way>();   // every street and road with its name: the map, the route and the road markings
 
+            /// The same land measured from another middle: what's built into it goes to the same lists and tiles, dx and dz
+            /// further along. An airport drawn for one country stands anywhere in another this way.
+            public Land Shift(float dx, float dz)
+            {
+                var c = (Land)MemberwiseClone(); c.Base = this; c.Origin += new Vector2(dx, dz); var h = Height; c.Height = h == null ? (Func<float, float, float>)null : (x, z) => h(x + dx, z + dz); return c;
+            }
+            public Land Base;                   // the land this is a shifted copy of, else null
+            public Vector3 StationTaxi, StationRental;      // the ones outside the station, in a city with an airport too
+
             public Vector3 W(float x, float z) => new Vector3(Origin.x + x, 0, Origin.y + z);
             public Vector3 W(float x, float y, float z) => new Vector3(Origin.x + x, y, Origin.y + z);
             public Rect R(float x0, float z0, float x1, float z1) => Rect.MinMaxRect(Origin.x + x0, Origin.y + z0, Origin.x + x1, Origin.y + z1);
@@ -222,8 +231,8 @@ namespace PocketPet
         {
             foreach (var c in EuroCity.All)
             {
-                var net = EuroNet.On(c.Id); var g = c.Ground;
-                Lands.Add(new Land { Id = c.Id, Name = c.Name, Airport = net.Station, Code = c.Name.Substring(0, 3).ToUpper(), Language = c.Language, Hello = c.Hello, Thanks = c.Thanks, Currency = "euro", Origin = c.Origin, Area = new Rect(c.Origin.x + g.xMin, c.Origin.y + g.yMin, g.width, g.height) });
+                var net = EuroNet.On(c.Id); var g = c.Ground; var port = Nations.PortOf(c.Id);
+                Lands.Add(new Land { Id = c.Id, Name = c.Name, Airport = port?.Name ?? net.Station, Code = port?.Code ?? c.Name.Substring(0, 3).ToUpper(), Language = c.Language, Hello = c.Hello, Thanks = c.Thanks, Currency = "euro", Origin = c.Origin, Area = new Rect(c.Origin.x + g.xMin, c.Origin.y + g.yMin, g.width, g.height) });
             }
         }
 

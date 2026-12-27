@@ -129,7 +129,7 @@ namespace PocketPet
         public IEnumerator Build(Abroad.Land land)
         {
             Begin(land); L.Height = Height; L.Hours = 9.7f;
-            Plan(); PlanStation();
+            Plan(); PlanStation(); if (AirAt != null) PlanAirport(AirAt.Value);
             Paint("#EADFCB", City.xMin - 14, City.yMin - 14, City.xMax + 14, City.yMax + 14, 1);
             L.Districts.Add((L.Area, Name));
             yield return null;
@@ -139,6 +139,7 @@ namespace PocketPet
             for (int i = 0; i + 1 < up.Count; i++) for (int j = 0; j + 1 < across.Count; j++) { Block(i, j); if (++n % 12 == 0) yield return null; }
             yield return Abroad.FlushKits(L, kits, Name);
             yield return Station(); yield return Abroad.FlushKits(L, kits, Name);
+            if (AirAt != null) { yield return Airport(AirAt.Value); yield return Abroad.FlushKits(L, kits, Name); }
             yield return Sights(); yield return Abroad.FlushKits(L, kits, Name);
             yield return Town.EuroRoads(L, K, Height, new Town.EuroRoadLook { Asphalt = asphalt, Shoulder = gravel, Line = white, Gravel = gravel, Snow = gravel, Post = white, Glint = M("#B8342B", 0.6f), Pole = PocketPet.Look.Wood("#7A6650"), Wire = dark, Sign = steel, Board = "#1F5FA8", Ink = "#F6F7F9" });
             Spots(); yield return null; People(); yield return null;

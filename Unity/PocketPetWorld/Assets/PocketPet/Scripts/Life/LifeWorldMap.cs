@@ -157,12 +157,15 @@ namespace PocketPet
             for (int i = 0; i < 4; i++) { var d = Ui.Panel("Dot", phone.transform, Color.white, false, 6f); d.raycastTarget = false; At(d.rectTransform, 16 + i % 2 * 17, 16 + i / 2 * 17, 13, 13); }
             Pic(Box(card, 106, 18, 72, 62, Panel1, OpenWorldMap).transform, "world-map", 13, 8, 46);
             float x = 192;
-            foreach (var land in new[] { "", "italy", "sweden" })
+            // Home, the country you're looking at, the one you're in, then those where you own something, as far as they fit.
+            float end = 1740 - 100 - 74 * MapCats.Length - 20; var lands = new List<string> { "" }; void Want(string id) { if (id != "west" && !lands.Contains(id)) lands.Add(id); }
+            Want(Nation(mapView)); Want(Nation(Save.abroad)); foreach (var p in EveryPlace) if (Owns(p)) Want(Nation(p.Land)); foreach (var id in NationIds) Want(id);
+            foreach (var land in lands)
             {
-                var l = land; int n = EveryPlace.FindAll(p => Nation(p.Land) == l && Owns(p)).Count;
-                x += LandChip(card, x, 18, l, LandName(l), n, Nation(mapView) == l, () => OpenMap(l));
+                var l = land; int n = EveryPlace.FindAll(p => Nation(p.Land) == l && Owns(p)).Count; if (x + LandChipWide(LandName(l), n) > end) break;
+                x += LandChip(card, x, 18, l, LandName(l), n, Nation(mapView) == l, () => OpenMap(MainLand(l)));
             }
-            if (Nation(mapView) == "sweden") LandChip(card, x, 18, "norrland", "North", -1, mapView == "norrland", () => OpenMap(mapView == "norrland" ? "sweden" : "norrland"));
+            if (Nation(mapView) == "sweden" && x + 170 < end) LandChip(card, x, 18, "norrland", "North", -1, mapView == "norrland", () => OpenMap(mapView == "norrland" ? "sweden" : "norrland"));
             // Pictures that pick what the map shows.
             float r = 1740 - 100;
             for (int i = MapCats.Length - 1; i >= 0; i--) { r -= 74; MapFilterButton(card, r, i); }
@@ -257,19 +260,8 @@ namespace PocketPet
             var body = PhonePage("The world", "world-map", () => OpenMap());
             var sea = Box(body, 0, 0, PhoneW, PhoneH, Shapes.Hex("#2A5F8C")); sea.gameObject.AddComponent<Mask>();
             // Soft rings of shallower water, so it reads as an ocean.
-            foreach (var (x, y, d) in new[] { (330f, 330f, 900f), (1200f, 160f, 620f), (1230f, 480f, 620f) }) { var ring = Ui.Panel("Shallow", sea.transform, new Color(0.45f, 0.75f, 0.92f, 0.16f), true); ring.type = Image.Type.Simple; ring.raycastTarget = false; At(ring.rectTransform, x - d / 2, y - d / 2, d, d); }
-            void Arc(Vector2 a, Vector2 b, float bow, bool mine)
-            {
-                var side = new Vector2(-(b - a).y, (b - a).x).normalized * bow; int n = Mathf.RoundToInt((b - a).magnitude / 24);
-                for (int i = 1; i < n; i++)
-                {
-                    float t = i / (float)n; var p = Vector2.Lerp(a, b, t) + side * 4 * t * (1 - t);
-                    var dot = Ui.Panel("Dot", sea.transform, mine ? Hud.Mint : new Color(1, 1, 1, 0.75f), true); dot.type = Image.Type.Simple; dot.raycastTarget = false; At(dot.rectTransform, p.x - 4, p.y - 4, 8, 8);
-                }
-                var m = (a + b) / 2 + side; Pic(sea.transform, "airplane", m.x - 24, m.y - 24, 48);
-            }
-            string trip = Trip?.Land; bool To(string l) => trip != null && Nation(trip) == l;
-            Arc(new Vector2(600, 230), new Vector2(980, 160), -60, To("sweden") && Save.abroad == ""); Arc(new Vector2(600, 420), new Vector2(980, 490), 60, To("italy") && Save.abroad == ""); Arc(new Vector2(1270, 270), new Vector2(1270, 380), -40, false);
+            foreach (var (x, y, d) in new[] { (260f, 330f, 760f), (1000f, 160f, 620f), (1130f, 480f, 720f) }) { var ring = Ui.Panel("Shallow", sea.transform, new Color(0.45f, 0.75f, 0.92f, 0.16f), true); ring.type = Image.Type.Simple; ring.raycastTarget = false; At(ring.rectTransform, x - d / 2, y - d / 2, d, d); }
+            string trip = Trip?.Land; const float ex = 560; RailMap(sea.transform, ex, 16, PhoneW - ex - 16, PhoneH - 32, trip);
             void Island(string land, float x, float y, float w, float h)
             {
                 var mine = EveryPlace.FindAll(p => Nation(p.Land) == land && Owns(p)); bool here = Nation(Save.abroad) == land;
@@ -284,7 +276,39 @@ namespace PocketPet
                 Flag(c, land, 18, h - 60, 57); Words(c, LandName(land), 90, h - 64, w - 200, 46, 34, Color.white);
                 var tag = Box(c, w - 156, h - 64, 140, 46, here ? Hud.Mint : new Color(0.06f, 0.08f, 0.14f, 0.88f)); Words(tag.transform, here ? "You're here" : mine.Count + " yours", 8, 0, 124, 46, 20, here ? Hud.Ink : Color.white, TextAnchor.MiddleCenter);
             }
-            Island("", 40, 60, 560, 520); Island("sweden", 980, 24, 580, 250); Island("italy", 980, 370, 580, 250);
+            Island("", 24, 60, 500, PhoneH - 120);
+        }
+
+        /// Europe as it lies: every city with a station or an airport in its true place, the railways between them, and
+        /// what's yours. Tap a city to open its map.
+        void RailMap(Transform on, float x, float y, float w, float h, string trip)
+        {
+            var c = PhotoCard(on, x, y, w, h, null, null, Shapes.Hex("#101A2E"), Save.abroad != "" && Save.abroad != "west", null); Words(c, "Europe", 24, 14, 300, 50, 32, Color.white);
+            Vector2 lo = Vector2.one * 1e6f, hi = -lo; foreach (var p in EuroNet.Places) { lo = Vector2.Min(lo, p.Map); hi = Vector2.Max(hi, p.Map); }
+            float per = Mathf.Max((hi.x - lo.x) / (w - 260), (hi.y - lo.y) / (h - 150)); var middle = (lo + hi) / 2; var at = new Vector2(w / 2 - 40, -h / 2 - 14); var bits = new List<MapArt.Bit>(); Vector2 Spot(Vector2 km) => at + (km - middle) / per;
+            // The way there by rail, if you're on a trip.
+            var way = trip != null ? EuroNet.Way(Save.abroad, trip, out _) : null; if (way != null) way.Insert(0, Save.abroad);
+            foreach (var hop in EuroNet.Runs)
+            {
+                var from = EuroNet.Of(hop.A); var to = EuroNet.Of(hop.B); bool mine = false; if (way != null) for (int i = 0; i + 1 < way.Count; i++) mine |= way[i] == from.Land && way[i + 1] == to.Land || way[i] == to.Land && way[i + 1] == from.Land;
+                Vector2 a = from.Map, b = to.Map, side = new Vector2(b.y - a.y, a.x - b.x) * 0.07f; Vector2 On(float t) => Vector2.Lerp(a, b, t) + side * (4 * t * (1 - t));
+                foreach (var (half, tint) in mine ? new[] { (8f, new Color(0.3f, 0.95f, 0.65f, 0.22f)), (3f, new Color(0.6f, 1, 0.8f, 1)) } : new[] { (5f, new Color(0.35f, 0.75f, 1, 0.14f)), (1.8f, new Color(0.6f, 0.85f, 1, 0.85f)) }) for (int i = 0; i < 12; i++) bits.Add(new MapArt.Bit { A = On(i / 12f), B = On((i + 1.05f) / 12f), Half = half * per, C = tint });
+            }
+            var art = new GameObject("Lines", typeof(RectTransform)).AddComponent<MapArt>(); art.transform.SetParent(c, false); art.raycastTarget = false; Ui.Place(art.rectTransform, new Vector2(0, 1), Center, at, new Vector2(w, h)); art.Show(bits, 0, bits.Count, middle, 1 / per);
+            // Names go where there's room: the big cities first, small towns only as dots when it's crowded.
+            var named = new List<Rect>(); var places = new List<EuroNet.Place>(EuroNet.Places); places.Sort((a, b) => Weight(b).CompareTo(Weight(a)));
+            int Weight(EuroNet.Place p) => (p.Land == Save.abroad ? 8 : 0) + (p.Land == trip ? 8 : 0) + (Nations.In(p.Land)?.Main == p.Land ? 4 : 0) + (Nations.PortOf(p.Land) != null ? 2 : 0);
+            foreach (var p in places)
+            {
+                var q = Spot(p.Map); string land = p.Land; bool here = land == Save.abroad; int own = EveryPlace.FindAll(o => o.Land == land && Owns(o)).Count; float r = here ? 30 : Nations.PortOf(land) != null ? 24 : 17;
+                var dot = Ui.Panel("Station", c, here ? Hud.Mint : own > 0 ? Hud.Gold : Color.white, true); dot.type = Image.Type.Simple; dot.raycastTarget = false; Ui.Place(dot.rectTransform, new Vector2(0, 1), Center, q, Vector2.one * r);
+                float wide = p.City.Length * 12.5f + 16; foreach (int e in new[] { 1, -1 })
+                {
+                    var box = new Rect(e > 0 ? q.x + 16 : q.x - 16 - wide, q.y - 14, wide, 28); if (box.xMin < 4 || box.xMax > w - 4 || named.Exists(n => n.Overlaps(box))) continue; named.Add(box);
+                    var name = Ui.Label("City", c, p.City, 23, here ? Hud.Mint : Color.white, true, e > 0 ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight); name.raycastTarget = false; Ui.Place(name.rectTransform, new Vector2(0, 1), new Vector2(e > 0 ? 0 : 1, 0.5f), new Vector2(q.x + e * 18, q.y), new Vector2(wide + 30, 30)); break;
+                }
+                var tap = Ui.Panel("Open " + p.City, c, new Color(1, 1, 1, 0.001f)); Ui.Place(tap.rectTransform, new Vector2(0, 1), Center, q, new Vector2(74, 56)); var go = tap.gameObject.AddComponent<Button>(); go.transition = Selectable.Transition.None; go.onClick.AddListener(() => OpenMap(land));
+            }
         }
     }
 }
