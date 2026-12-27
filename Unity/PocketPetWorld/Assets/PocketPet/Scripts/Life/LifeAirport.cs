@@ -30,8 +30,8 @@ namespace PocketPet
 
         Abroad.Land LandOf(string id) => string.IsNullOrEmpty(id) ? null : Abroad.Lands.Find(l => l.Id == id);
         string AirportName(string id) => string.IsNullOrEmpty(id) ? "Maple International" : LandOf(id).Airport;
-        static string CityOf(string id) => id == "italy" ? "Aurelia" : id == "sweden" ? "Norrhamn" : id == "norrland" ? "Kiruvik" : "Maple City";
-        static string CountryOf(string id) => id == "italy" ? "Italia" : id == "sweden" || id == "norrland" ? "Sverige" : "home";
+        static string CityOf(string id) => id == "italy" ? "Aurelia" : id == "sweden" ? "Norrhamn" : id == "norrland" ? "Kiruvik" : id == "west" ? "Santa Monica" : "Maple City";
+        static string CountryOf(string id) => id == "italy" ? "Italia" : id == "sweden" || id == "norrland" ? "Sverige" : id == "west" ? "California" : "home";
 
         static float FlightHours(string a, string b)
         {
@@ -280,6 +280,7 @@ namespace PocketPet
         void TicketMenu()
         {
             Hud.CloseModal();
+            if (Save.abroad == "west") { Toast("Fly from Maple International: the I-10 tunnel takes you back."); return; }
             if (Save.abroad == "norrland") { Toast("There's no airport up here. Take the night train back to Norrhamn and fly from there."); return; }
             OpenFlightBoard();
         }
@@ -641,6 +642,7 @@ namespace PocketPet
             if (land.Id == "italy") yield return Aurelia.Build(land);
             else if (land.Id == "sweden") yield return Norrhamn.Build(land);
             else if (land.Id == "norrland") yield return Norrland.Build(land);
+            else if (land.Id == "west") { yield return BuildWest(land); done?.Invoke(); yield break; }
             WireLand(land);
             Town.LandBasements(land); WireBasements(true);
             land.Built = true;
@@ -759,6 +761,7 @@ namespace PocketPet
             You.Place(land.Arrive, land.ArriveYaw);
             Rig.Mode = CameraRig.View.Overview; Rig.Bounds = Town.CamBounds; Rig.FollowTarget = You.transform; Rig.Focus = land.Arrive; Rig.Snap();
             Abroad.Stream(land.Arrive, true);
+            if (land.Id == "west") ParkInWest();
             Toast("You're in " + CityOf(land.Id) + ". " + land.Hello);
         }
 
@@ -771,6 +774,7 @@ namespace PocketPet
             AwayTrafficTick();
             if (flying) return;
             var mePos = InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
+            if (WestDrive(mePos)) mePos = InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
             // Came home another way (the vault's car lift or tunnels from a home abroad).
             if (Abroad.Here != null && !Inside && mePos.z > -5000)
             {

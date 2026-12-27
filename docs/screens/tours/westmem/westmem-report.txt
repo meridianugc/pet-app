@@ -1,0 +1,30 @@
+before: 2075 MB
+  trip 1 at 120: 2073 MB, 86 pieces up
+  trip 1 at -100: 1913 MB, 110 pieces up
+  trip 1 at -500: 1890 MB, 135 pieces up
+  trip 1 at -900: 1876 MB, 128 pieces up
+  trip 1 at -1300: 1864 MB, 98 pieces up
+  trip 1 at -1700: 1860 MB, 62 pieces up
+trip 1: home with 2177 MB, the West is put away
+trip 2: home with 2157 MB, the West is put away
+  trip 3: FAIL  1026 of 5168 shapes missing City shop 807(Clone)/Inside/Room/Surf concrete; City shop 807(Clone)/Inside/Room/Surf plaster; City shop 807(Clone)/Inside/Room/Chart 0.38; City shop 807(Clone)/Inside/Room/Chart 0.66; City shop 807(Clone)/Inside/Room/Chart glow; City shop 807(Clone)/Inside/Room/Surf brushed
+trip 3: home with 2132 MB, the West is put away
+  trip 4: FAIL  1026 of 5168 shapes missing City shop 807(Clone)/Inside/Room/Surf concrete; City shop 807(Clone)/Inside/Room/Surf plaster; City shop 807(Clone)/Inside/Room/Chart 0.38; City shop 807(Clone)/Inside/Room/Chart 0.66; City shop 807(Clone)/Inside/Room/Chart glow; City shop 807(Clone)/Inside/Room/Surf brushed
+trip 4: home with 2101 MB, the West is put away
+  trip 5: FAIL  1026 of 5168 shapes missing City shop 807(Clone)/Inside/Room/Surf concrete; City shop 807(Clone)/Inside/Room/Surf plaster; City shop 807(Clone)/Inside/Room/Chart 0.38; City shop 807(Clone)/Inside/Room/Chart 0.66; City shop 807(Clone)/Inside/Room/Chart glow; City shop 807(Clone)/Inside/Room/Surf brushed
+trip 5: home with 2128 MB, the West is put away
+  trip 6: FAIL  1026 of 5168 shapes missing City shop 807(Clone)/Inside/Room/Surf concrete; City shop 807(Clone)/Inside/Room/Surf plaster; City shop 807(Clone)/Inside/Room/Chart 0.38; City shop 807(Clone)/Inside/Room/Chart 0.66; City shop 807(Clone)/Inside/Room/Chart glow; City shop 807(Clone)/Inside/Room/Surf brushed
+trip 6: home with 2094 MB, the West is put away
+  trip 7: FAIL  1026 of 5168 shapes missing City shop 807(Clone)/Inside/Room/Surf concrete; City shop 807(Clone)/Inside/Room/Surf plaster; City shop 807(Clone)/Inside/Room/Chart 0.38; City shop 807(Clone)/Inside/Room/Chart 0.66; City shop 807(Clone)/Inside/Room/Chart glow; City shop 807(Clone)/Inside/Room/Surf brushed
+trip 7: home with 2066 MB, the West is put away
+  trip 8 at 120: 2110 MB, 86 pieces up
+  trip 8: FAIL  1026 of 5168 shapes missing City shop 807(Clone)/Inside/Room/Surf concrete; City shop 807(Clone)/Inside/Room/Surf plaster; City shop 807(Clone)/Inside/Room/Chart 0.38; City shop 807(Clone)/Inside/Room/Chart 0.66; City shop 807(Clone)/Inside/Room/Chart glow; City shop 807(Clone)/Inside/Room/Surf brushed
+  trip 8 at -100: 2045 MB, 110 pieces up
+  trip 8 at -500: 2017 MB, 135 pieces up
+  trip 8 at -900: 2008 MB, 128 pieces up
+  trip 8 at -1300: 2004 MB, 98 pieces up
+  trip 8 at -1700: 1999 MB, 62 pieces up
+FAIL  1026 of 5168 shapes missing City shop 807(Clone)/Inside/Room/Surf concrete; City shop 807(Clone)/Inside/Room/Surf plaster; City shop 807(Clone)/Inside/Room/Chart 0.38; City shop 807(Clone)/Inside/Room/Chart 0.66; City shop 807(Clone)/Inside/Room/Chart glow; City shop 807(Clone)/Inside/Room/Surf brushed
+trip 8: home with 2068 MB, the West is put away
+PASS  from trip 2 to 8 it grew -89 MB, most held 2186 MB
+no errors

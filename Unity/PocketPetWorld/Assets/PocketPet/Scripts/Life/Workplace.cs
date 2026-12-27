@@ -50,6 +50,9 @@ namespace PocketPet
             if (id == "warehouse") { w.W = WareW; w.D = WareD; }
             if (id == "station") { w.W = StationW; w.D = StationD; }
             if (id == "residence") { w.W = ResW; w.D = ResD; }
+            if (id == "house") { w.W = HouseW; w.D = HouseD; }
+            if (id == "lockup") { w.W = LockW; w.D = LockD; }
+            if (id == "prison") { w.W = PenW; w.D = PenD; }
             if (id == "army") { w.W = CampW; w.D = CampD; }
             if (id.StartsWith("deploy")) { w.W = DeployW; w.D = DeployD; }
             if (id == "fleet") { w.W = FleetW; w.D = FleetD; }
@@ -78,6 +81,9 @@ namespace PocketPet
                 case "warehouse": w.steps = w.WarehouseSteps(); break;
                 case "station": w.steps = w.TunnelStationSteps(); break;
                 case "residence": w.steps = w.ResidenceSteps(); break;
+                case "house": w.steps = w.HouseSteps(); break;
+                case "lockup": w.steps = w.LockupSteps(); break;
+                case "prison": w.steps = w.PrisonSteps(); break;
                 case "gunroom": w.GunRoom(); break;
                 case "club": w.steps = w.ClubSteps(); break;
                 case "lounge": w.steps = w.LoungeSteps(); break;
@@ -114,6 +120,7 @@ namespace PocketPet
         GameObject Put(string[] names, Vector3 local, float facing, Vector3 size, bool block = true)
         {
             var go = Fitted(names, local, facing, size) ?? Loose(names, local, facing + 180, size);
+            if (names[0] == "punchBag") go.AddComponent<BagSway>();
             if (block) Block(local, facing, size);
             return go;
         }
@@ -240,7 +247,7 @@ namespace PocketPet
 
         Avatar Person(string id, string name, string model, int skin, int hair, int top, int bottom, Vector3 local, float yaw, bool sitting, float seat = 0.48f)
         {
-            var a = Avatar.Spawn(root, model, skin, hair, top, bottom, name);
+            var a = Avatar.Spawn(root, model, skin, hair, top, bottom, name); if (id.StartsWith("clerk") || id.StartsWith("cashier") || id.StartsWith("barista") || id.StartsWith("teller")) Keeper.On(a, id.StartsWith("teller"));
             var at = O + local;
             a.transform.position = sitting ? at + Vector3.up * (seat + Sim.SitLift) : at;
             a.transform.rotation = Quaternion.Euler(0, yaw, 0);
@@ -271,7 +278,7 @@ namespace PocketPet
             for (int z = z0; z < z1; z++) if (System.Array.IndexOf(gaps, z) < 0) Grid.SetWall(new Vector2Int((int)O.x + x - 1, (int)O.z + z), new Vector2Int((int)O.x + x, (int)O.z + z), true);
         }
 
-        public void Daylight(float dark) { if (Id == "army") CampDaylight(dark); if (Id.StartsWith("deploy")) DeployDaylight(dark); if (Id == "fleet") FleetDaylight(dark); if (TowerKind >= 0 || Id == "tower") TowerDaylight(dark); if (windows != null) Shapes.SetColor(windows, Color.Lerp(Shapes.Hex("#CBE8F7"), Shapes.Hex("#1E2A50"), dark)); }
+        public void Daylight(float dark) { if (Id == "prison") PrisonDaylight(dark); if (Id == "army") CampDaylight(dark); if (Id.StartsWith("deploy")) DeployDaylight(dark); if (Id == "fleet") FleetDaylight(dark); if (TowerKind >= 0 || Id == "tower") TowerDaylight(dark); if (windows != null) Shapes.SetColor(windows, Color.Lerp(Shapes.Hex("#CBE8F7"), Shapes.Hex("#1E2A50"), dark)); }
 
         // ---------- Hearth Kitchen ----------
 

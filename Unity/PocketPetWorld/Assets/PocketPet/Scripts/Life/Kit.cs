@@ -22,6 +22,17 @@ namespace PocketPet
 
         public int Verts { get { int n = 0; foreach (var p in parts.Values) n += p.V.Count; return n; } }
 
+        /// Every triangle, as its box: what a shop's floor plan is read from.
+        public void Boxes(System.Action<Vector3, Vector3> each)
+        {
+            foreach (var p in parts.Values)
+                for (int i = 0; i + 2 < p.T.Count; i += 3)
+                {
+                    Vector3 a = p.V[p.T[i]], b = p.V[p.T[i + 1]], c = p.V[p.T[i + 2]];
+                    each(Vector3.Min(a, Vector3.Min(b, c)), Vector3.Max(a, Vector3.Max(b, c)));
+                }
+        }
+
         /// Plain colors share one material: each color is a dot on a small chart and its faces point at
         /// that dot. A shop with thirty colors of goods then costs a few draw calls, not thirty.
         public bool Chart;

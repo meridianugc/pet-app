@@ -1,0 +1,6 @@
+PASS  photo mode opens and the world stops
+PASS  the camera flies  (6.1 m)
+PASS  a picture is taken  (41 KB)
+PASS  and the world goes on
+PASS  it stops a moving car
+PASS  the car rolls on after  (7.8 m)

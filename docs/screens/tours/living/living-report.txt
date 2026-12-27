@@ -1,0 +1,48 @@
+FAIL  the sidewalks are joined up  (933 stretches, 11 blocked, 594 crosswalks with lights, 1091 corners)
+INFO  blocked: (35, 0, -8) to (45, 0, -8)
+INFO  blocked: (107, 0, -8) to (117, 0, -8)
+INFO  blocked: (-51, 0, -67) to (-51, 0, -57)
+INFO  blocked: (117, 0, -67) to (117, 0, -57)
+INFO  blocked: (226, 0, -107) to (234, 0, -107)
+INFO  blocked: (286, 0, -107) to (294, 0, -107)
+INFO  blocked: (35, 0, -164) to (35, 0, -156)
+INFO  blocked: (35, 0, -210) to (35, 0, -202)
+INFO  blocked: (107, 0, -210) to (117, 0, -210)
+INFO  blocked: (226, 0, -210) to (234, 0, -210)
+INFO  blocked: (286, 0, -210) to (294, 0, -210)
+FAIL  doors people can reach: Home  (0 of 394)
+FAIL  doors people can reach: Shop  (0 of 474)
+FAIL  doors people can reach: Food  (0 of 331)
+FAIL  doors people can reach: Office  (0 of 140)
+FAIL  doors people can reach: Bench  (0 of 848)
+FAIL  doors people can reach: Stop  (0 of 30)
+FAIL  sixty people live here  (0 locals)
+PASS  everybody has a name of their own
+FAIL  rush hour is busy  (0 strangers, 0 bodies out of 0)
+PASS  nobody walks through things  (0 of 0)
+FAIL  people cross the road  (0 looks)
+PASS  no moving car goes through anybody crossing  (0 of 0, nearest 99.0 m)
+FAIL  somebody waited for the light
+PASS  out walking: Couple
+PASS  out walking: Friend
+PASS  out walking: Parent
+PASS  out walking: DogWalker
+FAIL  out walking: Jogger
+FAIL  somebody came out of a shop with a bag
+PASS  somebody sits on a bench
+PASS  two in the morning is nearly empty  (3 strangers, 4 at one in the afternoon)
+FAIL  fewer people out in the rain  (12 against 0)
+FAIL  a weekend at eight is slower than a weekday  (8 against 0)
+PASS  Marcus Delgado sleeps at home and goes to work  (0 home, 1 home, 2 home, 3 home, 4 home, 5 home, 6 home, 7 home, 8 home, 9 work, 10 work, 11 work, 12 work, 13 work, 14 work, 15 work, 16 work, 17 home, 18 Thread & Hem, 19 home, 20 Thread & Hem, 21 home, 22 home, 23 home, )
+FAIL  somebody leaves for work by their own front door
+PASS  somebody frightened runs
+PASS  and carries on with their day later  (moved 4.3 m)
+PASS  people about in maple-lane  (15 strangers, 15 bodies, stuck 0)
+PASS  people about in willow-heights  (8 strangers, 7 bodies, stuck 0)
+PASS  people about in the-flats  (7 strangers, 3 bodies, stuck 0)
+FAIL  sidewalks in silver-bay
+PASS  people about in palm-shores  (3 strangers, 3 bodies, stuck 0)
+PASS  people about in boardwalk  (37 strangers, 37 bodies, stuck 0)
+FAIL  people about in pinecrest  (0 strangers, 0 bodies, stuck 0)
+PASS  no errors  (0 errors)
+18 to look at

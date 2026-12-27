@@ -224,6 +224,7 @@ namespace PocketPet
             float light = LightAt(at); Avatar best = null; float bd = float.MaxValue; bool any = false;
             foreach (var a in street)
             {
+                if (Taken.On(a)) continue;
                 var to = Flat(at - a.transform.position); float d = to.magnitude;
                 bool sees = d < Mathf.Lerp(11, 27, light) && (d < 3 || Vector3.Angle(a.transform.forward, to) < 72) && Clear(a.transform.position, at);
                 if (!sees && d > heard * (Clear(a.transform.position, at) ? 1 : 0.55f)) continue;
