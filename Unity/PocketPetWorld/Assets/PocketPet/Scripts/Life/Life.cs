@@ -226,6 +226,7 @@ namespace PocketPet
             try { PerfLog.At("WorkTick"); WorkTick(minutes, minuteBefore); } catch (Exception e) { Broke("WorkTick", e); }
             // Stands, shops and gigs keep busy at the working pace.
             try { PerfLog.At("HustleTick"); HustleTick(doing); } catch (Exception e) { Broke("HustleTick", e); }
+            try { PerfLog.At("AirlineTick"); AirlineTick(Mathf.Max(doing, minutes)); } catch (Exception e) { Broke("AirlineTick", e); }
             try { PerfLog.At("PeopleTick"); PeopleTick(minutes); } catch (Exception e) { Broke("PeopleTick", e); }
             try { PerfLog.At("ReactTick"); ReactTick(); } catch (Exception e) { Broke("ReactTick", e); }
             try { PerfLog.At("RadioTick"); RadioTick(); } catch (Exception e) { Broke("RadioTick", e); }
@@ -920,6 +921,7 @@ namespace PocketPet
             if (OnlyShots == "flying") { yield return FlyingShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "runways") { yield return RunwayShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "eastgate") { yield return EastgateShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "airline") { yield return AirlineShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "fieldin") { yield return FieldInShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "planes") { yield return PlaneShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "planesfly1" || OnlyShots == "planesfly2") { yield return PlaneFlyShots((n, w) => Snap(n, w), folder, OnlyShots[9] - '0'); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

@@ -25,7 +25,7 @@ namespace PocketPet
         /// Where you can walk and drive out here: the runway and its taxiways, so you can climb out of a plane anywhere on them, and Summit's lot up to the road.
         static readonly Rect[] NorthfieldOpen =
         {
-            Rect.MinMaxRect(LongW0 - 60, LongTaxiZ - 26, LongW1 + 66, LongZ + 46), Rect.MinMaxRect(LongTaxiX - 19, RunwayZ - 19, LongTaxiX + 19, LongTaxiZ), Rect.MinMaxRect(LongTaxiX - 19, RunwayZ - 19, RunwayW0 + 4, RunwayZ + 19), Rect.MinMaxRect(1069, 1600, 1568, 1803), FireField,
+            Rect.MinMaxRect(LongW0 - 60, LongTaxiZ - 26, LongW1 + 66, LongZ + 46), Rect.MinMaxRect(LongTaxiX - 19, RunwayZ - 19, LongTaxiX + 19, LongTaxiZ), Rect.MinMaxRect(LongTaxiX - 19, RunwayZ - 19, RunwayW0 + 4, RunwayZ + 19), Rect.MinMaxRect(1069, 1600, 1568, 1803), Rect.MinMaxRect(764, 1600, 1069.5f, 1803), FireField,
         };
 
         /// On or beside the long runway and its taxiways, or under the way in at either end of it or of Eastgate's.

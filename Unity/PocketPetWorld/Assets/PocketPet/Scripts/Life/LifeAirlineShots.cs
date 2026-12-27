@@ -1,0 +1,59 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// Test tour "airline" (shots 2020-2079): Fleet Row, the map with a route dragged on it, the ticket dial, the day wheel, the
+    /// crew, the wall in the operations room, and planes really leaving and coming home at both airports.
+    public partial class Life
+    {
+        IEnumerator AirlineShots(Func<string, float, IEnumerator> snap, string folder)
+        {
+            var log = new StringBuilder(); int bad = 0; void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "airline-report.txt"), log.ToString()); } void Check(bool ok, string s) { if (!ok) bad++; Note((ok ? "PASS " : "FAIL ") + s); }
+            Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Save.wanted = 0; Save.heat = 0; Save.money = 400000000; Save.day = 23; Save.minute = 14 * 60; Rig.Bounds = Town.CamBounds; Save.planes.Clear(); Save.airline = new AirlineSave(); stoodFor = null;
+            IEnumerator Frames(int n) { for (int i = 0; i < n; i++) yield return null; }
+            IEnumerator Until(Func<bool> done, float most) { float w = Time.realtimeSinceStartup; while (!done() && Time.realtimeSinceStartup - w < most) yield return null; }
+            Func<Vector3> follow = null; Vector3 eyeAt = default; float eyeFov = 60; void Look() { if (follow == null) return; Rig.Focus = eyeAt; Rig.Cam.transform.SetPositionAndRotation(eyeAt, Quaternion.LookRotation(follow() - eyeAt)); Rig.Cam.fieldOfView = eyeFov; }
+            void Eye(bool on) { You.gameObject.SetActive(!on); Rig.Mode = on ? CameraRig.View.Scope : CameraRig.View.Overview; Rig.FollowTarget = on ? null : You.transform; Hud.Root.gameObject.SetActive(!on); if (!on) follow = null; }
+            IEnumerator From(string name, Vector3 eye, Func<Vector3> at, float fov = 60) { eyeAt = eye; eyeFov = fov; follow = at; Eye(true); for (int i = 0; i < 6; i++) { Look(); yield return null; } Look(); yield return snap(name, 0.1f); Eye(false); }
+            T Part<T>(string name) where T : Component { foreach (var t in Hud.Root.GetComponentsInChildren<T>()) if (t.name == name) return t; return null; }
+
+            // Eastgate at its biggest, and a fleet: two small ones at the field, the rest bought at Summit.
+            You.Place(Town.FieldStand, 0); BuyBiz("eastgate"); Hud.CloseModal(); Save.fieldTier = 3; ApplyField(); FieldTick(); yield return Frames(10);
+            foreach (var id in new[] { "caravan", "737", "737", "787", "a320", "747", "e175", "sr22" }) { var s = AirSpec.Of(id); int stand = FleetFree(s); Check(stand > 0, id + " has a stand on Fleet Row: " + stand); var p = new OwnedPlane { id = id, tail = "N" + (110 + Save.planes.Count * 37) + "PL", since = Save.day, stand = stand }; var home = HomeOf(p); p.At = home.at; p.yaw = home.yaw; Save.planes.Add(p); }
+            Check(Save.planes[1].stand != Save.planes[2].stand, "two 737s on two stands"); You.Place(new Vector3(930, 0, 1640), 0); Rig.Snap(); stoodDue = 0; yield return Until(() => stood.FindAll(x => x.Own != null && x.Up).Count >= 8, 60); Check(stood.FindAll(x => x.Own != null && x.Up).Count == 8, "all eight stand there: " + stood.FindAll(x => x.Own != null && x.Up).Count);
+            yield return From("2020-fleet-row-air", new Vector3(740, 90, 1590), () => new Vector3(930, 0, 1705), 58); yield return From("2021-fleet-row-ground", new Vector3(915, 1.7f, 1640), () => new Vector3(980, 5, 1735), 70); yield return From("2022-small-side", new Vector3(850, 1.7f, 1684), () => new Vector3(800, 1, 1650), 66);
+
+            // The map, empty, then a route drawn with a thumb.
+            airFrom = "EAS"; OpenAirline(); yield return Frames(4); yield return snap("2025-map-empty", 0.8f); var grab = Part<AirGrab>("Touch"); Check(grab != null, "the map takes a thumb");
+            var near = AirWorld.Of("PBC"); grab.Down(InLensAt(AirWorld.Of("EAS"))); grab.Move(InLensAt(near) + new Vector2(-10, 6)); yield return Frames(3); yield return snap("2026-dragging", 0.2f); grab.Up(InLensAt(near)); yield return Frames(3); yield return snap("2027-offer", 0.3f);
+            void Press(string word) { foreach (var b in Hud.Root.GetComponentsInChildren<UnityEngine.UI.Button>()) { var t = b.GetComponentInChildren<UnityEngine.UI.Text>(); if (t != null && t.text.StartsWith(word)) { b.onClick.Invoke(); return; } } Check(false, "no button: " + word); }
+            int cash = Save.money; Press("Open it"); yield return Frames(4); Check(Save.airline.routes.Count == 1 && cash - Save.money == near.Rights, "opened Eastgate to Main Beach for $" + (cash - Save.money)); yield return snap("2028-route", 1.2f); Press("Put her on it"); yield return Frames(4); var little = Save.planes.Find(p => p.slots.Count > 0); Check(little != null && BaseOf(little) == "EAS", "the first plane went to work, from Eastgate: " + (little != null ? little.id : "none")); Check(little != null && Air.Crew(little, 0).Count == 1, "somebody's there to fly her"); yield return snap("2029-day-wheel", 1.2f);
+            foreach (var (to, i, n) in new[] { ("JFK", 1, 2), ("LAX", 2, 2), ("FCO", 3, 1), ("CUN", 4, 1), ("LHR", 5, 1), ("DFW", 6, 2) }) { var r = Air.Open(AirWorld.Of("MPL"), AirWorld.Of(to), Save.day); for (int k = 0; k < n; k++) { var no = Air.Add(Save.planes[i], r); if (no != null) Note("  " + to + ": " + no); } Air.Staff(Save.planes[i]); } Air.Applicants(true); foreach (var h in Air.A.asking.ToArray()) if (h.role >= 2) Air.Hire(h);
+            airQuiet = true; Air.Run(1440 + 420); airQuiet = false; Note("  after a day and a half: " + Save.airline.trips + " trips, " + Save.airline.people + " people, stars " + Save.airline.stars.ToString("0.0") + ", purse " + Save.airline.purse); Check(Save.airline.trips > 5, "planes flew by themselves");
+            OpenAirMap(); yield return Frames(4); yield return snap("2030-map-busy", 0.8f); OpenAirRoute(Air.A.routes[1]); yield return Frames(4); yield return snap("2031-ticket", 1.2f); var knob = Part<AirGrab>("Knob"); float was = Air.A.routes[1].price; knob.Down(new Vector2(190, 460)); knob.Move(new Vector2(290, 400)); yield return Frames(2); Check(Air.A.routes[1].price > was, $"turning the dial changes the price: {was} to {Air.A.routes[1].price}"); yield return snap("2032-ticket-dear", 0.3f); Air.A.routes[1].price = 1; OpenAirPlane(Save.planes[2]); yield return Frames(4); yield return snap("2033-a-737s-day", 1.2f);
+            var pad = Part<AirGrab>("Pad"); var slot = Save.planes[2].slots[0]; int old = slot.at; Vector2 On(int m) { float a = m / 4f * Mathf.Deg2Rad; return new Vector2(360, 330) + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * 190; } pad.Down(On(old + 20)); pad.Move(On(old + 45)); yield return Frames(2); yield return snap("2034-moving-a-flight", 0.2f); pad.Up(On(old + 45)); Check(slot.at != old || Save.planes[2].slots.Count > 0, "a flight moved from " + Clock(old) + " to " + Clock(slot.at)); OpenAirCrew(); yield return Frames(4); yield return snap("2035-crew", 1.5f);
+            HandDial(Air.A.crew[0], () => { }); yield return Frames(3); yield return snap("2036-somebody", 0.8f); Hud.CloseMenu(); HireDial(0, null, () => { }); yield return Frames(3); yield return snap("2037-hire", 1.0f); Hud.CloseMenu(); Hud.CloseModal(); AirAsks(new AirAsk { Key = "test", From = "June", Icon = "smiling-face-with-sunglasses", Text = "Can you hold the plane two minutes? I'll explain someday." }.Or("Hold it", "Everybody waits.", "handshake", 0, () => "She made it.").Or("Close the door", "On time is on time.", "door", 0, () => "She didn't.")); yield return snap("2038-asked", 0.6f); AirAnswer("test"); yield return Frames(3); yield return snap("2039-the-question", 0.6f); Hud.CloseMenu();
+
+            // The wall upstairs.
+            var ops = fieldSpots.ContainsKey("ops") ? fieldSpots["ops"] : null; if (ops != null) { ParkingGarage.FootY = AirYard.Lift0; You.Place(new Vector3(ops.Stand.x, 0, ops.Stand.z), 0); ParkingGarage.FootY = AirYard.Lift0; yield return Until(() => AirYard.Wall != null, 30); yield return Frames(60); Check(AirYard.Wall != null && AirYard.Wall.childCount > 1, "the wall shows the map"); if (AirYard.Wall != null) { var w = AirYard.Wall; yield return From("2040-the-wall", w.position + w.forward * 8, () => w.position, 70); yield return From("2041-the-wall-close", w.position + w.forward * 3 + w.right * 2.5f, () => w.position + w.right * 2.5f, 60); } ParkingGarage.FootY = 0; }
+
+            // Out the window: one leaves Eastgate, one leaves Maple on a snow day, and both come home.
+            foreach (var (p, spot, title, snow) in new[] { (little, new Vector3(1600, 0, 1765), "eastgate", false), (Save.planes[1], new Vector3(930, 0, 1640), "maple", true) })
+            {
+                if (p == null) continue; You.Place(spot, 0); Rig.Snap(); airRunBusy = 0; stoodFor = null; stoodDue = 0; p.trip = null; airMoving.Clear(); yield return Until(() => stood.Exists(x => x.Own == p && x.Up), 40); var st = stood.Find(x => x.Own == p); if (st == null || !st.Up) { Check(false, title + ": she's not on her stand"); continue; }
+                if (fieldTraffic != null) { StopCoroutine(fieldTraffic); fieldTraffic = null; } fieldNextTraffic = Time.time + 9999; if (snow) { var ice = StartCoroutine(AirIce(p, st)); yield return new WaitForSeconds(4); yield return From("2045-de-icing", st.At + Quaternion.Euler(0, st.Yaw, 0) * new Vector3(st.S.Span + 16, 3, 16), () => st.At + Vector3.up * 4, 62); yield return ice; }
+                var trip = new AirTrip { route = p.slots[0].route, left = Air.A.clock, go = 9000, turn = 60, back = 9000 }; p.trip = trip; float t0 = Time.time; AirLeft(p, trip); yield return null; Check(airMoving.Contains(p.tail), title + ": she starts to move"); int shot = 0; Transform T() { foreach (Transform c in transform) if (c.name == p.Spec.Name && c.GetComponent<AudioSource>() != null) return c; return null; }
+                yield return Until(() => T() != null, 20); foreach (float wait in new[] { 5f, 22f, 60f, 95f }) { yield return Until(() => Time.time - t0 > wait || T() == null, 200); var t = T(); if (t == null) break; var at = t.position; Note($"  {title} {Time.time - t0:0} s: {at}, heading {t.eulerAngles.y:0}, tipped {t.eulerAngles.x:0}"); yield return From($"{(snow ? 2050 : 2046) + shot}-{title}-leaving", at + t.right * -34 + t.forward * 26 + Vector3.up * (3 + Mathf.Max(0, at.y)), () => t != null ? t.position + Vector3.up * 2 : at, 60); shot++; }
+                yield return Until(() => T() == null, 240); Check(T() == null && !airMoving.Contains(p.tail), $"{title}: gone after {Time.time - t0:0} s"); Check(!stood.Exists(x => x.Own == p && x.Up), title + ": her stand is empty"); Check(FlyBlockMine(stood.Find(x => x.Own == p) ?? new Stood { Own = p, S = p.Spec }) != null, title + ": you can't fly her while she's out");
+                p.trip = null; t0 = Time.time; AirHome(p, trip); shot = 0; yield return Until(() => T() != null, 20); Check(T() != null, title + ": she's on her way in"); foreach (float wait in new[] { 12f, 22f, 45f }) { yield return Until(() => Time.time - t0 > wait || T() == null, 200); var t = T(); if (t == null) break; var at = t.position; Note($"  {title} home {Time.time - t0:0} s: {at}, heading {t.eulerAngles.y:0}"); yield return From($"{(snow ? 2060 : 2056) + shot}-{title}-home", at + t.right * -34 + t.forward * 26 + Vector3.up * (3 + Mathf.Max(0, at.y)), () => t != null ? t.position + Vector3.up * 2 : at, 60); shot++; }
+                yield return Until(() => T() == null, 300); yield return Until(() => stood.Exists(x => x.Own == p && x.Up), 30); Check(stood.Exists(x => x.Own == p && x.Up), $"{title}: back on her stand after {Time.time - t0:0} s");
+            }
+            Note(bad == 0 ? "ALL PASS" : bad + " FAILED");
+        }
+    }
+}

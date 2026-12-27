@@ -65,7 +65,7 @@ namespace PocketPet
             if (OwnField && Save.fieldTier < 1) Save.fieldTier = 1;
             if (fieldBuilt != FieldTier && !fieldFlying) ApplyField();
             // Arrivals and departures while you're around.
-            if (FieldTier >= 2 && !fieldFlying && fieldTraffic == null && Time.time > fieldNextTraffic && Abroad.Here == null)
+            if (FieldTier >= 2 && !fieldFlying && (airRunBusy & 1) == 0 && fieldTraffic == null && Time.time > fieldNextTraffic && Abroad.Here == null)
             {
                 var me = InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
                 if ((new Vector2(me.x, me.z) - new Vector2(1680, 900)).magnitude < 1100) fieldTraffic = StartCoroutine(FieldTraffic());
@@ -652,10 +652,11 @@ namespace PocketPet
             // Growing it: from flight ops, from your own desk, at the counter, or by asking Hank.
             Act Grow(string name) => new Act { Name = name, Minutes = 0, Blocked = s => !OwnField ? "It's not your airfield" : FieldTier >= 3 ? "It's an international airport now" : null, OnDone = l => l.FieldGrowDial() };
             string grow = t >= 2 ? "Build Eastgate International" : "Build Eastgate Regional";
-            if (st.TryGetValue("ceo", out var mine)) mine.Add(Grow(grow));
+            if (st.TryGetValue("ceo", out var mine)) { mine.Add(new Act { Name = "Run your airline", Minutes = 0, Blocked = s => !OwnField ? "It's not your airline" : null, OnDone = l => l.OpenAirline() }); mine.Add(Grow(grow)); }
             if (boss != null) boss.Add(Grow(grow));
             if (st.TryGetValue("ops", out var ops))
             {
+                ops.Add(new Act { Name = "Run your airline", Minutes = 0, Blocked = s => !OwnField ? "It's not your airline" : null, OnDone = l => l.OpenAirline() });
                 ops.Add(new Act { Name = "Fly", Minutes = 0, Blocked = s => !OwnField ? "Pilots only" : null, OnDone = l => l.FlyDial() });
                 ops.Add(Grow(grow));
             }
@@ -664,7 +665,7 @@ namespace PocketPet
             if (st.TryGetValue("seat", out var seat))
                 seat.Add(new Act { Name = "Sit and watch the planes", Minutes = 40, Main = Need.Fun, Gain = 40, Pose = Pose.Sit, Line = "Is that one ours?" });
             if (st.TryGetValue("board", out var board))
-                board.Add(new Act { Name = "Read the departures", Minutes = 1, Anim = "idle", OnDone = l => l.Toast(t >= 3 ? "EA 112 Aurelia  ·  boarding   |   MA 408 Pinecrest  ·  on time   |   NV 77 Norrhamn  ·  delayed   |   EA 230 Palm Shores  ·  on time" : "EG 14 Pinecrest  ·  on time   |   EG 22 Palm Shores  ·  boarding") });
+                board.Add(new Act { Name = "Read the departures", Minutes = 1, Anim = "idle", OnDone = l => l.Toast(l.AirOn && l.AirBoard() is string live ? live : t >= 3 ? "EA 112 Aurelia  ·  boarding   |   MA 408 Pinecrest  ·  on time   |   NV 77 Norrhamn  ·  delayed   |   EA 230 Palm Shores  ·  on time" : "EG 14 Pinecrest  ·  on time   |   EG 22 Palm Shores  ·  boarding") });
         }
 
         void FieldCards(RectTransform body)
@@ -673,7 +674,7 @@ namespace PocketPet
             string a = !OwnField ? "Eastgate Field sells for $450,000: a grass strip past the end of Eastgate Boulevard. Buy it and the Skylark's yours." : "You own " + FieldTiers[t].name + ". " + FieldTiers[t].sub + ".";
             HustleCard(body, 0, "Your airfield", "airplane", "#2D6CDF", a, new List<(string, bool, Action)>
             {
-                ("Go to Eastgate Field", true, () => { Hud.CloseModal(); SetWaypoint(Town.FieldStand, "Eastgate Field"); }),
+                (OwnField ? "Your airline" : "Go to Eastgate Field", true, () => { if (OwnField) { OpenAirline(); return; } Hud.CloseModal(); SetWaypoint(Town.FieldStand, "Eastgate Field"); }),
                 (OwnField ? "Run the business" : "About buying it", true, () => { Hud.CloseModal(); if (OwnField) OpenCeo("eastgate"); else OpenBizAbout("eastgate"); }),
             });
             string b = "Scenic loops, skydive drops, sunset charters and, after dark, runs for Los Halcones. You fly them all yourself.\n" + Save.fieldFlights + " flights  ·  earned $" + Save.fieldEarned.ToString("N0") + "  ·  " + Save.fieldRuns + " runs";

@@ -54,7 +54,10 @@ namespace PocketPet
         static (Vector3 at, float yaw) SummitSpot(string id) { foreach (var (n, at, yaw) in PocketPet.Town.SummitStands) if (n == id) return (at, yaw); return (V3(1340, 0, 1690), 180); }
 
         /// Her own stand when she isn't at your field: Summit's, or the yard for one you brought back.
-        static (Vector3 at, float yaw) HomeOf(OwnedPlane p) => p.find > 0 ? LostPlane.Yard[p.find - 1] : SummitSpot(p.id);
+        static (Vector3 at, float yaw) HomeOf(OwnedPlane p) => p.find > 0 ? LostPlane.Yard[p.find - 1] : p.stand > 0 ? PocketPet.Town.FleetSpot(p.stand, p.Spec) : SummitSpot(p.id);
+        /// The smallest free stand on Fleet Row she fits, or 0.
+        int FleetFree(AirSpec s) { int best = 0; float low = 999; var all = PocketPet.Town.FleetStands; for (int i = 0; i < all.Length; i++) if (s.Span * 2 <= all[i].wide && s.Length <= (all[i].wide > 60 ? 78 : all[i].wide > 30 ? 50 : 30) && all[i].wide < low && !Save.planes.Exists(p => p.stand == i + 1)) { low = all[i].wide; best = i + 1; } return best; }
+        bool OwnedAt(string id, Vector3 at) => Save.planes.Exists(p => p.id == id && p.find == 0 && Flat(p.At - at).magnitude < 12);
 
         /// Everything that should be standing somewhere: one of each for sale unless yours is still on its spot, and all of yours.
         void PlanStood()
@@ -62,12 +65,12 @@ namespace PocketPet
             string key = FieldTier + ":"; foreach (var p in Save.planes) key += p.id + "," + p.x.ToString("0") + "," + p.z.ToString("0") + ";"; foreach (var f in Save.lost) key += f.i + "/" + f.home + f.done + ";"; if (key == stoodFor) return; stoodFor = key;
             for (int i = stood.Count - 1; i >= 0; i--)
             {
-                var st = stood[i]; bool keep = st.Lost != null ? LostStays(st) : st.Own != null ? Save.planes.Contains(st.Own) : !(Owned(st.S.Id) is OwnedPlane o && Flat(o.At - st.BaseAt).magnitude < 12); if (keep || st == flight || inCabin != null && inCabin.St == st) continue; Unstand(st); stood.RemoveAt(i);
+                var st = stood[i]; bool keep = st.Lost != null ? LostStays(st) : st.Own != null ? Save.planes.Contains(st.Own) : !OwnedAt(st.S.Id, st.BaseAt); if (keep || st == flight || inCabin != null && inCabin.St == st) continue; Unstand(st); stood.RemoveAt(i);
             }
             foreach (var p in Save.planes) if (!stood.Exists(s => s.Own == p)) stood.Add(new Stood { S = p.Spec, Own = p, At = p.At, Yaw = p.yaw });
             for (int i = 0; i < AirSpec.Fleet.Length; i++)
             {
-                var s = AirSpec.Fleet[i]; var (at, yaw) = SummitSpot(s.Id); if (stood.Exists(x => x.Own == null && x.Lost == null && x.S == s) || Owned(s.Id) is OwnedPlane o && Flat(o.At - at).magnitude < 12) continue;
+                var s = AirSpec.Fleet[i]; var (at, yaw) = SummitSpot(s.Id); if (stood.Exists(x => x.Own == null && x.Lost == null && x.S == s) || OwnedAt(s.Id, at)) continue;
                 stood.Add(new Stood { S = s, At = at, BaseAt = at, Yaw = yaw, BaseYaw = yaw, Look = i });
             }
             PlanLost();
@@ -85,7 +88,7 @@ namespace PocketPet
             if (Time.unscaledTime < stoodDue) return; stoodDue = Time.unscaledTime + 0.3f; PlanStood(); float show = InPlane ? 1300 : 700; Stood next = null; float best = show;
             foreach (var st in stood)
             {
-                if (st == flight) continue; if (st.Own != null && st.Own.shopDay > Save.day) { Unstand(st); continue; } float d = Flat(st.At - me).magnitude;
+                if (st == flight) continue; if (st.Own != null && (st.Own.shopDay > Save.day || AirAway(st.Own))) { if (!airMoving.Contains(st.Own.tail)) Unstand(st); continue; } float d = Flat(st.At - me).magnitude;
                 if (d > 150 && (st.Back || NeedsHome(st))) { Unstand(st); GoHome(st); st.Back = false; stoodFor = null; return; }
                 if (st.Up && d > show * 1.25f) Unstand(st); else if (!st.Up && d < best) { best = d; next = st; }
             }
@@ -107,7 +110,7 @@ namespace PocketPet
         {
             if (st.Own == null) { st.At = st.BaseAt; st.Yaw = st.BaseYaw; return; }
             var p = st.Own; bool field = Town.FieldArea.Contains(new Vector2(p.x, p.z)), out1 = StripAt(p.At, 60) == null && !field && !PocketPet.Town.Paved(p.x, p.z); var spot = field || out1 ? FieldSpot(p) : null; var to = spot ?? HomeOf(p);
-            p.At = st.At = to.at; p.yaw = st.Yaw = to.yaw; if (out1) { p.fuel = 1; Notify("planeback" + p.id + Save.day, "Hank", "Found your " + p.Spec.Name + " where you left her. She's at " + (spot != null ? FieldTiers[FieldTier].name : "Summit, at Maple International") + " now, tank full.", null, null, 5); }
+            p.At = st.At = to.at; p.yaw = st.Yaw = to.yaw; if (out1) { p.fuel = 1; Notify("planeback" + p.id + Save.day, "Hank", "Found your " + p.Spec.Name + " where you left her. She's at " + (spot != null ? FieldTiers[FieldTier].name : p.stand > 0 ? "Fleet Row, at Maple International" : "Summit, at Maple International") + " now, tank full.", null, null, 5); }
         }
 
         /// The field was rebuilt a size up: everything of yours on it gets a new spot.
@@ -172,7 +175,7 @@ namespace PocketPet
             items.Add(new RadialDial.Item { Label = s.SitOnly ? "Climb in" : "Step inside", Sub = c.say, Icon = "door", Pick = () => StepAboard(st) });
             if (st.Own == null)
             {
-                bool one = Owned(s.Id) != null; string had = "You have one of these already. More of a kind come with your airline.";
+                bool one = Owned(s.Id) != null && FleetFree(s) == 0; string had = "Every stand on Fleet Row that fits her is taken.";
                 items.Add(new RadialDial.Item { Label = "Test flight", Sub = "Take her up, free. If you bend her, you pay for it.", Icon = "airplane-departure", Tag = "Free", Pick = () => { StepAboard(st); if (InCabin) Buckle(); } });
                 items.Add(new RadialDial.Item { Label = "Buy", Sub = one ? had : Funds < c.price ? "You're $" + (c.price - Funds).ToString("N0") + " short." : "She's yours, keys and all. " + runway, Icon = "key", Tag = "$" + Millions(c.price), Enabled = !one && Funds >= c.price, Pick = () => TakePlane(st, false) });
                 items.Add(new RadialDial.Item { Label = "Lease", Sub = one ? had : Funds < s.Down ? "Ten percent down is $" + s.Down.ToString("N0") + "." : "Ten percent now and $" + s.Daily.ToString("N0") + " a day. Miss three days in a row and they come and get her.", Icon = "handshake", Tag = "$" + Millions(s.Down) + " down", Enabled = !one && Funds >= s.Down, Pick = () => TakePlane(st, true) });
@@ -197,8 +200,8 @@ namespace PocketPet
 
         void TakePlane(Stood st, bool lease)
         {
-            var s = st.S; int now = lease ? s.Down : s.Card.price; if (Funds < now || Owned(s.Id) != null) return; Spend(now, s.Name);
-            var paint = st.Paint; var p = new OwnedPlane { id = s.Id, tail = TailNumber(s), body = paint.Body, fin = paint.Tail, stripe = paint.Stripe, engine = paint.Engine, name = "", leased = lease, daily = lease ? s.Daily : 0, paid = now, since = Save.day, At = st.At, yaw = st.Yaw };
+            var s = st.S; int now = lease ? s.Down : s.Card.price; int stand = FleetFree(s); if (Funds < now || stand == 0 && Owned(s.Id) != null) return; Spend(now, s.Name);
+            var paint = st.Paint; var p = new OwnedPlane { id = s.Id, tail = TailNumber(s), body = paint.Body, fin = paint.Tail, stripe = paint.Stripe, engine = paint.Engine, name = "", leased = lease, daily = lease ? s.Daily : 0, paid = now, since = Save.day, stand = stand, At = st.At, yaw = st.Yaw };
             Save.planes.Add(p); Unstand(st); stood.Remove(st); stoodFor = null; stoodDue = 0; Burst(You.Head, Hud.Gold); Sfx("jingle_money", 0.6f); Toast(s.Name + " " + p.tail + (lease ? " is leased to you." : " is yours.")); Hud.Say(lease ? "Sign here, and here. First payment's tomorrow." : "Congratulations. She's fueled and pointed at the runway.", Hud.Mint, 4.5f); GainXp(Skill.Business, 60); if (!Shooting) Save.Write();
         }
 
@@ -209,6 +212,7 @@ namespace PocketPet
 
         void LetGoOf(Stood st, int back)
         {
+            foreach (var c in Save.airline.crew) if (c.plane == st.Own.tail) c.plane = ""; 
             Save.planes.Remove(st.Own); Unstand(st); stood.Remove(st); stoodFor = null; stoodDue = 0; if (back > 0) Earn(back, "Sold the " + st.S.Name); else Toast("The " + st.S.Name + " went back."); if (!Shooting) Save.Write();
         }
 

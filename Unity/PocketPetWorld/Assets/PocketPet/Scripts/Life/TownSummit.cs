@@ -11,7 +11,35 @@ namespace PocketPet
         static readonly Rect SummitApron = Rect.MinMaxRect(1236, 1628, 1503, 1796), SummitEast = Rect.MinMaxRect(1503, 1676, 1550, 1728), SummitOut = Rect.MinMaxRect(1310, 1585, 1410, 1628), SummitHall = Rect.MinMaxRect(1503, 1628, 1550, 1676), SummitCars = Rect.MinMaxRect(1550, 1628, 1568, 1746), SummitBack = Rect.MinMaxRect(1503, 1728, 1526, 1752);
         /// West of it: Second Wind's hangar and the yard where the lost planes are put right (LostPlanes.cs).
         static readonly Rect SummitYard = Rect.MinMaxRect(1106, 1628, 1236, 1796), SummitShop = Rect.MinMaxRect(1074, 1660, 1106, 1718);
-        static readonly Rect[] SummitPaving = { SummitApron, SummitEast, SummitOut, SummitHall, SummitCars, SummitBack, SummitYard, SummitShop };
+        static readonly Rect[] SummitPaving = { FleetApron, FleetOut, SummitApron, SummitEast, SummitOut, SummitHall, SummitCars, SummitBack, SummitYard, SummitShop };
+
+        /// Fleet Row, west of Second Wind: where the planes you buy live, with its own way out to the runway.
+        static readonly Rect FleetApron = Rect.MinMaxRect(768, 1628, 1068, 1796), FleetOut = Rect.MinMaxRect(884, 1585, 956, 1628);
+        public const float FleetOutX = 920;
+        /// Its stands: how far along, how wide the wings may be, and which side of the lane. The first is stand 1.
+        public static readonly (float x, float wide, bool north)[] FleetStands =
+        {
+            (806, 67, true), (874, 67, true), (927, 37.6f, true), (965, 37.6f, true), (1003, 37.6f, true), (1041, 37.6f, true), (780, 19, false), (800, 19, false), (820, 19, false), (840, 19, false), (860, 19, false), (980, 19, false), (1000, 19, false), (1020, 19, false), (1040, 19, false),
+        };
+        public static (Vector3 at, float yaw) FleetSpot(int stand, AirSpec s) { var f = FleetStands[Mathf.Clamp(stand - 1, 0, FleetStands.Length - 1)]; return f.north ? (new Vector3(f.x, 0, 1712 + s.NoseD), 180) : (new Vector3(f.x, 0, 1660 - s.NoseD), 0); }
+
+        void FleetRow(Transform on, AirYard y)
+        {
+            Material M(string hex, float shine = 0.35f) => Shapes.Mat(Shapes.Hex(hex), shine); var yellow = M("#F0C531", 0.3f); var white = M("#F2F2EC", 0.3f); var blue = Shapes.Glow(Shapes.Hex("#3D7BFF")); const float Lane = 1688;
+            y.Ramp(768, 1628, 1068, 1796, 46); var k = new Kit { Chart = true }; k.Ground(Look.Asphalt(), FleetOut, 0.045f, 0.25f); k.Box(yellow, V(920, 0.022f, Lane), V(282, 0.012f, 0.3f)); k.Box(yellow, V(FleetOutX, 0.056f, (Lane + 1586) / 2), V(0.35f, 0.07f, Lane - 1586)); for (int i = 0; i < 4; i++) k.Box(yellow, V(FleetOutX, 0.056f, 1593 + i * 0.6f), V(50, 0.03f, 0.25f));
+            for (int i = 0; i < FleetStands.Length; i++)
+            {
+                var (x, wide, north) = FleetStands[i]; float nose = north ? 1712 : 1660, d = north ? 1 : -1, deep = wide > 60 ? 76 : wide > 30 ? 50 : 17; k.Box(yellow, V(x, 0.021f, (Lane + nose + d * deep * 0.35f) / 2), V(0.25f, 0.012f, Mathf.Abs(nose + d * deep * 0.35f - Lane))); k.Box(yellow, V(x, 0.022f, nose + d * 1.2f), V(Mathf.Min(7, wide * 0.22f), 0.012f, 0.25f));
+                foreach (int e in new[] { -1, 1 }) for (float z = 0; z < deep; z += 5) k.Box(white, V(x + e * wide / 2, 0.021f, nose + d * (z + 1.2f)), V(0.14f, 0.012f, 2.4f)); Post(k, V(x + d * Mathf.Min(8, wide * 0.44f), 0, nose - d * 1.5f));
+                foreach (int back in new[] { 0, 180 }) Sign(V(x + d * Mathf.Min(8, wide * 0.44f), 0.95f, nose - d * 1.5f) + Quaternion.Euler(0, back, 0) * V(0, 0, 0.05f), back, (i + 1).ToString(), "#1C2A44", 0.8f, 0.6f, on);
+            }
+            void Post(Kit kit, Vector3 at) { kit.Box(M("#F0C531"), at + V(0, 0.32f, 0), V(0.08f, 0.64f, 0.08f)); kit.Box(M("#2A2F35"), at + V(0, 0.95f, 0), V(0.86f, 0.66f, 0.07f), 0, 0.5f, true, true); }
+            for (float x = 772; x < 1066; x += 22) if (x < 880 || x > 960) k.Box(blue, V(x, 0.2f, 1627.2f), V(0.2f, 0.3f, 0.2f)); for (float z = 1634; z < 1796; z += 20) k.Box(blue, V(767.2f, 0.2f, z), V(0.2f, 0.3f, 0.2f));
+            // Things that wait for a plane to turn up: tugs, power, steps, cones along the edge.
+            RampGear.Pushback(k, V(1060, 0, 1640), 270); RampGear.Power(k, V(1061, 0, 1650), 0); RampGear.Stairs(k, V(1058, 0, 1662), 270, 2.6f, "#2D6CDF"); RampGear.Dollies(k, V(1052, 0, 1632.5f), 90, 3, "#2D6CDF"); RampGear.Fuel(k, V(772.6f, 0, 1782), 0); foreach (var r in new[] { new Rect(1055, 1637, 10, 6), new Rect(1059, 1647.5f, 4, 5), new Rect(1053, 1660, 10, 4), new Rect(770, 1775, 5, 13) }) Solids.Add(r);
+            k.Build(on, "Fleet Row", false, true); foreach (var (x, z, yaw) in new[] { (840f, 1797.4f, 180f), (908f, 1797.4f, 180f), (984f, 1797.4f, 180f), (1064f, 1797.4f, 180f), (870.5f, 1629.4f, 0f), (969.5f, 1629.4f, 0f), (766.6f, 1700f, 90f) }) y.Mast(V(x, 0, z), yaw);
+            Pins.Add((new Vector2(918, 1700), Shapes.Hex("#2D6CDF"), "Fleet Row"));
+        }
 
         /// The people at Summit, for Life to bring out when you're near.
         public static Transform SummitOn; public static List<AirYard.Person> SummitFolk;
@@ -33,7 +61,7 @@ namespace PocketPet
             Material M(string hex, float shine = 0.35f) => Shapes.Mat(Shapes.Hex(hex), shine); Material G(string hex) => Shapes.Glow(Shapes.Hex(hex));
             var yellow = M("#F0C531", 0.3f); var white = M("#F2F2EC", 0.3f); var blue = G("#3D7BFF"); var tarmac = Look.Asphalt();
             y.Ramp(1236, 1628, 1503, 1796, 41); y.Ramp(1503, 1676, 1550, 1728, 42, 0.0132f); y.Ramp(1503, 1728, 1526, 1752, 43, 0.0132f); y.Ramp(1106, 1628, 1236, 1796, 44, 0.0134f); y.Ramp(1074, 1660, 1110, 1718, 45, 0.0136f); y.Hangar(1076, 1662, 1110, 1716, "SECOND WIND", "#6E1423", false);
-            var k = new Kit(); k.Ground(tarmac, SummitOut, 0.045f, 0.25f); k.Ground(tarmac, SummitCars, 0.014f, 0.25f);
+            FleetRow(on, y); var k = new Kit(); k.Ground(tarmac, SummitOut, 0.045f, 0.25f); k.Ground(tarmac, SummitCars, 0.014f, 0.25f);
             // The yellow lines: down from every nose to the taxi line, along it, and out to the runway.
             const float Lane = 1688, Out = 1360; k.Box(yellow, V((1112 + 1500) / 2f, 0.022f, Lane), V(388, 0.012f, 0.3f)); foreach (var (at, yaw) in LostPlane.Yard) { float z = yaw > 90 ? 1712 : 1666; k.Box(yellow, V(at.x, 0.021f, (z + Lane) / 2), V(0.25f, 0.012f, Mathf.Abs(z - Lane))); } k.Box(yellow, V(Out, 0.056f, (Lane + 1586) / 2), V(0.35f, 0.07f, Lane - 1586));
             foreach (var (id, at, yaw) in SummitStands)

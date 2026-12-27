@@ -260,21 +260,12 @@ namespace PocketPet
 
         // ---------- Operations and your office ----------
 
-        // The world in 48 by 18 squares.
-        static readonly string[] World = {
-            "............####................................", "..#####.#####.###.......#.......###..####.......", ".##############..#....#.##.###################..", "..#############.......####################.###..", "....#########.#......#.#################..#.....", "....##########.......##################.#.......", ".....#######.........##.#.#############.##......", ".....#######.........#...#.###########..#.......", "......####.#.........#######.########...........", ".......##...........##########.##.###...........", "........###.........##########.#...#.#..........", "..........#####......#..######......#.##........", "..........#######.......#####.......#.####......", "...........######........####.........#..##......", "...........#####.........###.#........######....", "...........####..........##...........######....", "...........##..............................#....", "...........#...................................." };
-        /// Where the six places on the map are, as squares.
-        static readonly (float x, float y, string name)[] Spots = { (9, 6.2f, "MAPLE"), (6.4f, 6.8f, "SANTA MONICA"), (11.6f, 8.4f, "PALM SHORES"), (24.6f, 5.9f, "ROME"), (25, 2.4f, "STOCKHOLM"), (8, 4.6f, "PINECREST") };
-
-        /// The live map: the world in dots of light, your routes over it, and planes moving along them.
+        /// The big screen in the operations room. Life puts the live map on it: the world, your routes, your planes (LifeAirlineMap.cs).
+        public static Transform Wall;
         void MapWall(Kit k, Vector3 mid, float yaw, float w, float h)
         {
-            var q = Quaternion.Euler(0, yaw, 0); float s = Mathf.Min(w / 49, h / 19); Vector3 At(float x, float y, float l) => mid + q * V(-(x - 23.5f) * s, (8.5f - y) * s, l); k.Box(M("#0B1017", 0.7f), mid, V(w + 0.2f, h + 0.2f, 0.12f), yaw, 0.5f, true, true); k.Box(G("#0A1C30"), mid + q * V(0, 0, 0.065f), V(w, h, 0.012f), yaw, 0.5f, true, true); var dot = G("#2F6E9E"); for (int r = 0; r < World.Length; r++) for (int c = 0; c < World[r].Length; c++) if (World[r][c] == '#') k.Box(dot, At(c, r, 0.076f), V(s * 0.6f, s * 0.6f, 0.01f), yaw, 0.5f, false, false);
-            for (int i = 1; i < 6; i++) k.Box(G("#123048"), mid + q * V(-w / 2 + i * w / 6, 0, 0.073f), V(0.012f, h, 0.004f), yaw); var fly = new GameObject("Planes on the map"); fly.transform.SetParent(Root, false);
-            for (int i = 1; i < Spots.Length; i++) { var (ax, ay, _) = Spots[0]; var (bx, by, name) = Spots[i]; const int N = 18; var path = new Vector3[N + 1]; for (int j = 0; j <= N; j++) { float t = j / (float)N, up = Mathf.Sin(t * Mathf.PI) * Mathf.Min(3.4f, Mathf.Abs(bx - ax) * 0.22f + 0.6f); path[j] = At(Mathf.Lerp(ax, bx, t), Mathf.Lerp(ay, by, t) - up, 0.09f); if (j > 0) k.Tube(G("#F2B93A"), path[j - 1], path[j], 0.012f, 4, false); } var b = new GameObject("Route").AddComponent<AirBelt>(); b.transform.SetParent(fly.transform, false); var dk = New(); dk.Dome(G("#FFFFFF"), V(0, -0.03f, 0), 0.05f, 0.08f, 8, 4); b.Items.Add(dk.Build(b.transform, "Plane light", false, true).transform); b.There = true; b.Begin(path, 0.16f + i * 0.02f, false); }
-            foreach (var (x, y, name) in Spots) { k.Box(G("#FF7A2A"), At(x, y, 0.092f), V(0.09f, 0.09f, 0.012f), q * Quaternion.Euler(0, 0, 45), Vector2.one * 0.5f, true, true); }
-            // Along the foot: today's flights as bars on a line of hours.
-            for (int r = 0; r < 4; r++) for (int i = 0; i < 9; i++) { float x = -w / 2 + 0.5f + i * w / 9.2f + r * 0.13f; k.Box(G((i + r * 2) % 7 == 0 ? "#FF6A4A" : (i + r) % 3 == 0 ? "#F2B93A" : "#3FAE7A"), mid + q * V(-x, -h / 2 + 0.18f + r * 0.11f, 0.08f), V(0.35f + (i * 3 + r) % 4 * 0.12f, 0.07f, 0.01f), yaw, 0.5f, true, true); }
+            var q = Quaternion.Euler(0, yaw, 0); k.Box(M("#0B1017", 0.7f), mid, V(w + 0.2f, h + 0.2f, 0.12f), yaw, 0.5f, true, true); k.Box(G("#0A1C30"), mid + q * V(0, 0, 0.065f), V(w, h, 0.012f), yaw, 0.5f, true, true); for (int i = 1; i < 12; i++) k.Box(G("#123048"), mid + q * V(-w / 2 + i * w / 12, 0, 0.073f), V(0.008f, h, 0.004f), yaw);
+            Wall = new GameObject("World on the wall").transform; Wall.SetParent(Root, false); Wall.localPosition = mid; Wall.localRotation = q;
         }
 
         public void InOps(Plan p)

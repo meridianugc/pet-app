@@ -182,7 +182,7 @@ namespace PocketPet
         /// The plane you're flying that's yours, leased, or out on a test flight; and its cabin.
         Stood flight; AirCabin flightCabin;
 
-        string FlyBlockMine(Stood st) => fieldFlying ? "Something's already flying" : st.Own != null && st.Own.shopDay > Save.day ? "She's in the shop until day " + st.Own.shopDay : st.Own != null && st.Own.missed >= 2 ? "The bank has her locked until you catch up" : null;
+        string FlyBlockMine(Stood st) => st.Own != null && AirAway(st.Own) ? "Your crew has her out on a trip" : fieldFlying ? "Something's already flying" : st.Own != null && st.Own.shopDay > Save.day ? "She's in the shop until day " + st.Own.shopDay : st.Own != null && st.Own.missed >= 2 ? "The bank has her locked until you catch up" : null;
 
         void TakeControls()
         {
