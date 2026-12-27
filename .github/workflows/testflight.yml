@@ -114,7 +114,12 @@ jobs:
       - name: Check the phone plugins
         run: |
           if [ "${{ inputs.plugins }}" = true ]; then
-            for f in Unity/PocketPetWorld/Assets/Plugins/iOS/*.mm; do cp -v "$f" "$GAME/Libraries/Plugins/iOS/"; done
+            for f in Unity/PocketPetWorld/Assets/Plugins/iOS/*.mm; do
+              there="$GAME/Libraries/Plugins/iOS/$(basename "$f")"
+              # One the game was made without isn't in its Xcode project, so it goes along in a file that is.
+              if [ -f "$there" ]; then cp -v "$f" "$there"; else NEW="$NEW $f"; fi
+            done
+            for f in $NEW; do echo "added to PocketPetMemory.mm: $f"; cat "$f" >> "$GAME/Libraries/Plugins/iOS/PocketPetMemory.mm"; done
           fi
           bash Unity/PocketPetWorld/Tools/metal/check.sh
 

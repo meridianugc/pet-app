@@ -1,0 +1,84 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// People out in the West: along Ocean Avenue and the shop streets, through the park, on the pier, on the beach path
+    /// and up in the Palisades. There are never more than these few; whoever falls far behind turns up on another walk ahead.
+    public partial class Life
+    {
+        class Passer { public Avatar Look; public int Walk = -1; public float S, Pace, Side, Rest; public bool Back, Moving; public float Y; }
+
+        class Promenade { public readonly List<Vector3> P = new List<Vector3>(); public readonly List<float> L = new List<float>(); public float Room, Share, Clear = 0.15f; }
+
+        const int WestCrowd = 22;
+        readonly List<Passer> passers = new List<Passer>(); List<Promenade> promenades; float passerNext;
+
+        /// Where people walk, in shore metres: a line, how far they spread to the sides, and how busy it is.
+        static List<Promenade> WestWalks()
+        {
+            var all = new List<Promenade>();
+            void Walk(float room, float share, params Vector3[] shore)
+            {
+                var w = new Promenade { Room = room, Share = share }; float s = 0;
+                for (int i = 0; i < shore.Length; i++) { if (i > 0) s += Flat(shore[i] - shore[i - 1]).magnitude; w.P.Add(West.W(shore[i])); w.L.Add(s); }
+                all.Add(w);
+            }
+            const float T = West.TownY;
+            Walk(0.5f, 3, new Vector3(-6, T, 73), new Vector3(-690, T, 73)); Walk(0.5f, 1.5f, new Vector3(-6, T, 54.4f), new Vector3(-480, T, 54.4f)); Walk(1.1f, 2, new Vector3(-12, T, 48.5f), new Vector3(-480, T, 48.5f));
+            Walk(0.6f, 2.5f, new Vector3(-6, T, 130.4f), new Vector3(-690, T, 130.4f)); Walk(0.6f, 2.5f, new Vector3(-6, T, 145.6f), new Vector3(-690, T, 145.6f));
+            for (int i = 0; i < 7; i++) foreach (int e in new[] { -1, 1 }) { float x = West.StreetX(i) + e * (i == 4 || i == 2 ? 8.6f : 7.6f); if (x < 4) Walk(0.4f, 0.5f, new Vector3(x, T, 74), new Vector3(x, T, 200)); }
+            Walk(3, 1.2f, new Vector3(0, T, 53), new Vector3(0, 13, 14), new Vector3(0, West.PierY, West.PierFoot)); Walk(2.9f, 4, new Vector3(0, West.PierY, West.PierFoot - 2), new Vector3(0, West.PierY, -262)); all[all.Count - 1].Clear = 1.5f;
+            var path = new List<Vector3>(); for (float x = 90; x > -1700; x -= 30) path.Add(new Vector3(x, 0, West.C(x) - 47.5f)); Walk(1, 5, path.ToArray());
+            var hill = new List<Vector3>(); foreach (var p in West.Bluffs.P) if (p.x < -1130 && p.x > -1560) hill.Add(p + new Vector3(0, 0, -6)); if (hill.Count > 1) Walk(0.4f, 1, hill.ToArray());
+            return all;
+        }
+
+        void WestPeopleTick(bool there, Vector3 me)
+        {
+            if (!there) { if (passers.Count > 0) { foreach (var p in passers) if (p.Look != null) Destroy(p.Look.gameObject); passers.Clear(); } return; }
+            promenades ??= WestWalks(); float dt = Mathf.Min(Time.deltaTime, 0.1f); passerNext -= dt; if (dt <= 0) return;
+            if (passers.Count < WestCrowd && passerNext <= 0 && WestSpot(me, out int walk, out float s))
+            {
+                passerNext = 0.35f; int i = passers.Count; var body = Avatar.Bodies[Random.Range(0, Avatar.Bodies.Length)].model;
+                var a = Avatar.Spawn(transform, body, Random.Range(0, 6), Random.Range(0, 8), Random.Range(0, 12), Random.Range(0, 8), "Passer-by"); var p = new Passer { Look = a }; Set(p, walk, s); passers.Add(p);
+            }
+            foreach (var p in passers)
+            {
+                if (p.Look == null) continue; var w = promenades[p.Walk]; var pos = p.Look.transform.position; float far = Flat(pos - me).magnitude;
+                if (far > 170 || p.Look.Limp && far > 90) { if (passerNext <= 0 && !p.Look.Limp && WestSpot(me, out int next, out float at)) { passerNext = 0.1f; Set(p, next, at); } continue; }
+                if (p.Look.Limp) continue; if (Scared.On(p.Look)) { p.Moving = false; continue; }
+                if (p.Rest > 0) { p.Rest -= dt; if (p.Moving) { p.Moving = false; p.Look.Play("idle", false, true); } continue; }
+                // Wait for you instead of walking through you.
+                var ahead = Flat(me - pos); if (!InCar && ahead.magnitude < 1.1f && Vector3.Dot(ahead, p.Look.transform.forward) > 0) { p.Rest = 0.6f; continue; }
+                if (!p.Moving) { p.Moving = true; p.Look.Play("walk", false, true); }
+                p.S += (p.Back ? -1 : 1) * p.Pace * dt; float len = w.L[w.L.Count - 1]; if (p.S < 0 || p.S > len) { p.S = Mathf.Clamp(p.S, 0, len); p.Back = !p.Back; } else if (Random.value < 0.0006f) p.Rest = Random.Range(2f, 6f);
+                Stand(p, dt);
+            }
+            void Set(Passer p, int walk0, float s0) { p.Walk = walk0; p.S = s0; p.Back = Random.value < 0.5f; p.Pace = Random.Range(1.05f, 1.5f); p.Side = Random.Range(-1f, 1f); p.Rest = Random.value < 0.2f ? Random.Range(1f, 5f) : 0; p.Moving = false; p.Y = PasserAt(promenades[walk0], s0, out _).y + 0.5f; p.Look.Play("idle", false, true); Stand(p, 0); }
+            void Stand(Passer p, float step)
+            {
+                var w = promenades[p.Walk]; var at = PasserAt(w, p.S, out var dir); if (p.Back) dir = -dir; at += Vector3.Cross(Vector3.up, dir) * (Mathf.Abs(p.Side) * w.Room + w.Clear);
+                at.y = p.Y = Abroad.Level(at.x, at.z, p.Y); var t = p.Look.transform; t.position = at + Vector3.up * 0.1f * (w.Room < 1 ? 1 : 0); var turn = Quaternion.LookRotation(dir); t.rotation = step > 0 ? Quaternion.RotateTowards(t.rotation, turn, 300 * step) : turn;
+            }
+        }
+
+        static Vector3 PasserAt(Promenade w, float s, out Vector3 dir)
+        {
+            int i = 0; while (i + 2 < w.L.Count && w.L[i + 1] < s) i++; dir = w.P[i + 1] - w.P[i]; float t = Mathf.Clamp01((s - w.L[i]) / Mathf.Max(0.01f, w.L[i + 1] - w.L[i])); var p = Vector3.Lerp(w.P[i], w.P[i + 1], t); dir.y = 0; dir.Normalize(); return p;
+        }
+
+        /// A place on a walk near you where nobody would see someone appear.
+        bool WestSpot(Vector3 me, out int walk, out float s)
+        {
+            float all = 0; foreach (var w in promenades) all += w.Share;
+            for (int tries = 0; tries < 12; tries++)
+            {
+                float r = Random.value * all; walk = 0; while (walk + 1 < promenades.Count && r > promenades[walk].Share) r -= promenades[walk++].Share;
+                var w = promenades[walk]; s = Random.value * w.L[w.L.Count - 1]; var p = PasserAt(w, s, out _); float far = Flat(p - me).magnitude; if (far < 14 || far > 135) continue;
+                var seen = Rig.Cam.WorldToViewportPoint(p + Vector3.up); if (far < 85 && !Shooting && seen.z > 0 && seen.x > -0.05f && seen.x < 1.05f) continue; return true;
+            }
+            walk = 0; s = 0; return false;
+        }
+    }
+}

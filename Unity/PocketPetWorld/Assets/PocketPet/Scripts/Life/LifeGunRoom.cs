@@ -233,19 +233,7 @@ namespace PocketPet
                 return;
             }
             else if (!inV && !inH) return;
-            // Standing on a blocked spot: step to the nearest open one.
-            if (!You.Moving && You.Current == null && !You.Grid.Walkable(c))
-            {
-                for (int r = 1; r <= 3; r++)
-                    for (int dx = -r; dx <= r; dx++)
-                        for (int dz = -r; dz <= r; dz++)
-                        {
-                            var n = new Vector2Int(c.x + dx, c.y + dz);
-                            if (!You.Grid.Walkable(n)) continue;
-                            You.Place(HouseGrid.ToWorld(n), You.transform.eulerAngles.y);
-                            return;
-                        }
-            }
+            // Standing on a blocked spot: StayTick puts you back on the floor.
         }
 
         void CrossIntoVault()

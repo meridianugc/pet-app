@@ -102,6 +102,8 @@ namespace PocketPet
         {
             var who = c.Who; if (who == null || who.Limp || !who.isActiveAndEnabled) { cornered.Remove(c); return; }
             float now = Time.time, age = now - c.Since; var me = You.transform.position; var to = Flat(me - who.transform.position); float d = to.magnitude; bool aimed = now - c.LastAimed < 0.5f, shot = firedAt > c.Since && now - firedAt < 1.2f;
+            // Bent over the till they drop out of your sights. As long as the gun still points their way, it counts.
+            if (c.Now == Cornered.Do.Empty && gunOut && d < 7 && Vector3.Angle(Flat(Rig.Cam.transform.forward), -to) < 50) c.LastAimed = now;
             gatheredAt = now; var pose = WoundPose.On(who); var legs = GunPose.On(who);
             if (c.Now != Cornered.Do.Empty && c.Now != Cornered.Do.Duck && d > 0.1f) who.transform.rotation = Quaternion.Slerp(who.transform.rotation, Quaternion.LookRotation(to), dt * 8);
             who.Play("idle", false, true);

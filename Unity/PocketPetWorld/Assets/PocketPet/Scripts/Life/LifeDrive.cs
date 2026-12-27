@@ -265,6 +265,7 @@ namespace PocketPet
             if (!Town.Walkable(door)) door = t.position + t.right * 1.25f;
             if (CarBays.At(t.position) != null) door = GarageDoorStep(MyCar.DriverDoor);
             if (boating) door = BoatLanding();
+            Abroad.Feet = t.position.y;
             You.gameObject.SetActive(true);
             // Step out from beside the seat instead of popping up on the sidewalk.
             var outDir = door - t.position; outDir.y = 0; outDir = outDir.sqrMagnitude > 0.01f ? outDir.normalized : t.right;

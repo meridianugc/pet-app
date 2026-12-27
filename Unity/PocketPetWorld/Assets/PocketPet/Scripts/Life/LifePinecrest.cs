@@ -9,7 +9,7 @@ namespace PocketPet
     /// works the pass, the flashing chains sign, and pie at the diner and cocoa at the store.
     public partial class Life
     {
-        ParticleSystem snowfall;
+        ParticleSystem snowfall; ParticleSystemRenderer snowRenderer;
         bool pineView, pineViewLock;
         Car plow;
         Renderer[] plowBeacons;
@@ -112,6 +112,8 @@ namespace PocketPet
             dir = Vector2.right; return l[0];
         }
 
+        bool pineWest;
+
         void PinecrestTick()
         {
             if (Town == null || snowfall == null) return;
@@ -123,10 +125,17 @@ namespace PocketPet
             bool up = north || Mtn.Snowy(cam) || (Rig.Focus.x < Mtn.East - 30 && Rig.Focus.z > -560);
             snowfall.transform.position = cam + Vector3.up * 12 + Rig.Cam.transform.forward * 14;
             var em = snowfall.emission; em.rateOverTime = up ? (north ? NorthSnow : 420 + 900 * Weather.Snow * (0.4f + Weather.Gust)) : 0;
+            bool roofed = !Inside && Indoors(cam); if (snowRenderer == null) snowRenderer = snowfall.GetComponent<ParticleSystemRenderer>(); if (snowRenderer.enabled == roofed) snowRenderer.enabled = !roofed;      // none falls in a tunnel
             bool coast = !Inside && cam.x < -70 && cam.x > Mtn.East && cam.z < -625;
             if (!pineViewLock)
             {
-                if (up && north)
+                if (Abroad.Here != null && Abroad.Here.Id == "west" && !Inside)
+                {
+                    // The whole bay, from the pier to the mountains and downtown behind.
+                    Rig.Cam.farClipPlane = 3600; RenderSettings.fogStartDistance = 500; RenderSettings.fogEndDistance = 3500; pineWest = true;
+                }
+                else if (pineWest) { pineWest = false; Rig.Cam.farClipPlane = Reach.Far; RenderSettings.fogStartDistance = InCar ? Reach.FogNearCar : Reach.FogNear; RenderSettings.fogEndDistance = InCar ? Reach.FogFarCar : Reach.FogFar; }
+                else if (up && north)
                 {
                     // Clear arctic air: see the fells and the northern lights.
                     Rig.Cam.farClipPlane = 2200;
