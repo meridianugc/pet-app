@@ -8,7 +8,7 @@ using UnityEngine;
 namespace PocketPet
 {
     /// Test tours in first person: "eyes1" (1200-1239) is home, the street, doors, things you do and the view button;
-    /// "eyescontrols" (1400-1429) is every button on foot (LifeControlShots.cs, controls-report.txt);
+    /// "eyescontrols" (1400-1440) is every button on foot (LifeControlShots.cs, controls-report.txt);
     /// "eyesguns" (1290-1296) is the Fire button on saves with no gun, after an arrest and without Vic;
     /// "eyes2" (1240-1279) is guns, knife, cover, shops, towers, the airport and hills. Report: eyes-report.txt.
     public partial class Life
@@ -86,6 +86,8 @@ namespace PocketPet
                 Hud.CloseModal(); Save.wanted = 0; Save.dealOn = true; yield return Stand(street, 90, 0); yield return Play(0.5f); Check("after the arrest the Fire button is there", Up()); yield return Shoot("after the arrest"); yield return Still("1295-after-arrest");
                 SwitchView(); yield return Play(1.2f); Check("third person: the Fire button is there", Up()); yield return Still("1296-third-person"); SwitchView();
             }
+            else if (OnlyShots == "eyesbuttons") yield return ButtonShots(snap, folder);
+            else if (OnlyShots == "eyesmenus") yield return MenuShots(snap, folder);
             else if (OnlyShots == "eyescontrols") yield return ControlShots(snap, folder);
             else if (OnlyShots == "eyes1")
             {

@@ -104,7 +104,7 @@ namespace PocketPet
         public void OpenEnlist()
         {
             if (Soldier && Save.army < 2) { Toast("You've signed. Boot camp starts now."); StartCoroutine(BootCamp(null)); return; }
-            Hud.OpenModal("Army Recruiting", new Vector2(1180, 690), out var body);
+            Hud.OpenStory("military-medal", "Army Recruiting", new Vector2(1180, 690), out var body);
             bool vet = Save.army == 2;
             string text = vet
                 ? "Staff Sergeant Nia Carter looks up from her desk.\n\n\"Welcome back, soldier. You've already earned your boots, so no boot camp this time. Sign here and you're back in as a Private at Camp Ironwood.\""

@@ -82,7 +82,8 @@ namespace PocketPet
 
         public void OpenMessages()
         {
-            var card = Hud.OpenModal("Messages", new Vector2(560, 790), out var body);
+            var card = Hud.OpenModal("Messages", new Vector2(1400, 760), out var body);
+            const float cw = 658;
             card.GetComponent<Image>().color = PhoneBg;
             foreach (var msg in inbox) msg.Read = true;
             PhoneBadge();
@@ -91,7 +92,7 @@ namespace PocketPet
                 var none = Ui.Label("None", body, "No texts yet.", 22, Hud.Muted, false, TextAnchor.UpperLeft);
                 Ui.Place(none.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(480, 30));
             }
-            // A scrolling list. Swipe a text left to delete it.
+            // Two columns of texts, newest first. Swipe one left to delete it.
             var view = Ui.Rect("Viewport", body);
             Ui.Stretch(view, 0, 0, 0, 104);
             view.gameObject.AddComponent<RectMask2D>();
@@ -100,19 +101,20 @@ namespace PocketPet
             var scroll = view.gameObject.AddComponent<ScrollRect>();
             scroll.horizontal = false; scroll.vertical = true; scroll.movementType = ScrollRect.MovementType.Elastic;
             scroll.viewport = view; scroll.content = content; scroll.scrollSensitivity = 30;
-            float y = 0;
+            var down = new float[2]; int next = 0;
             foreach (var msg in inbox)
             {
+                int col = next < 2 ? next : down[0] >= down[1] ? 0 : 1; next++; float x = col * (cw + 16), y = down[col];
                 bool live = msg.Live == null || msg.Live();
                 bool acts = live && msg.Action != null;
                 float hh = acts ? 222 : 120;
                 // Red "Delete" behind the row, revealed as you swipe.
                 var del = Ui.Panel("Delete", content, Hud.Coral, false, 2.5f);
-                Ui.Place(del.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, y), new Vector2(492, hh));
+                Ui.Place(del.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(x, y), new Vector2(cw, hh));
                 var dl = Ui.Label("Label", del.transform, "Delete", 21, Color.white, true, TextAnchor.MiddleRight);
                 Ui.Stretch(dl.rectTransform, 0, 26, 0, 0);
                 var c = Ui.Panel("Chat", content, Shapes.Hex("#2A3142"), false, 2.5f);
-                Ui.Place(c.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, y), new Vector2(492, hh));
+                Ui.Place(c.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(x, y), new Vector2(cw, hh));
                 var m = msg;
                 var swipe = c.gameObject.AddComponent<SwipeRow>();
                 swipe.Scroll = scroll;
@@ -131,7 +133,7 @@ namespace PocketPet
                 Ui.Place(when.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-16, -16), new Vector2(150, 24));
                 var text = Ui.Label("Text", c.transform, msg.Text, 19, new Color(1, 1, 1, 0.86f), false, TextAnchor.UpperLeft);
                 text.resizeTextForBestFit = true; text.resizeTextMinSize = 14; text.resizeTextMaxSize = 19;
-                Ui.Place(text.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(76, -44), new Vector2(400, 66));
+                Ui.Place(text.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(76, -44), new Vector2(cw - 92, 66));
                 if (acts)
                 {
                     if (m.OnAlt != null)
@@ -144,28 +146,28 @@ namespace PocketPet
                         for (int b = 0; b < 3; b++)
                         {
                             var pb = Hud.Pill(c.transform, labels[b], fills[b], inks[b], 19, acts3[b]);
-                            Ui.Place((RectTransform)pb.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(14 + b * 156, 14), new Vector2(150, 70));
+                            Ui.Place((RectTransform)pb.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(14 + b * 212, 14), new Vector2(204, 74));
                         }
                     }
                     else
                     {
                         var go = Hud.Pill(c.transform, m.Action, Hud.Mint, Hud.Ink, 21, () => { Sfx("ui_select_003", 0.5f); Hud.CloseModal(); m.OnAction?.Invoke(); });
-                        Ui.Place((RectTransform)go.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(14, 14), new Vector2(m.OnDecline != null ? 268 : 464, 70));
+                        Ui.Place((RectTransform)go.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(14, 14), new Vector2(m.OnDecline != null ? 400 : cw - 28, 74));
                         if (m.OnDecline != null)
                         {
                             var no = Hud.Pill(c.transform, "Not tonight", new Color(1, 1, 1, 0.12f), Color.white, 21, () => { Hud.CloseModal(); m.OnDecline(); });
-                            Ui.Place((RectTransform)no.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-14, 14), new Vector2(182, 70));
+                            Ui.Place((RectTransform)no.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-14, 14), new Vector2(220, 74));
                         }
                     }
                 }
-                y -= hh + 12;
+                down[col] -= hh + 14;
             }
-            Ui.Place(content, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(492, -y));
+            Ui.Place(content, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(1332, -Mathf.Min(down[0], down[1])));
             KeepScroll(scroll, "messages");
             if (inbox.Count > 0)
             {
                 var hint = Ui.Label("Hint", body, "Swipe a text left to delete it", 16, Hud.Muted, false);
-                Ui.Place(hint.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 74), new Vector2(480, 24));
+                Ui.Place(hint.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 22), new Vector2(480, 24));
             }
             var text2 = Hud.Pill(body, "Text a friend", new Color(1, 1, 1, 0.12f), Color.white, 22, () => PhoneDo("Text a friend"));
             Ui.Place((RectTransform)text2.transform, new Vector2(0, 0), new Vector2(0, 0), Vector2.zero, new Vector2(240, 66));
@@ -177,24 +179,36 @@ namespace PocketPet
 
         void OpenBank()
         {
-            var card = Hud.OpenModal("Bank", new Vector2(560, 790), out var body);
-            card.GetComponent<Image>().color = PhoneBg;
-            Tile(body, new Vector2(0, 0), "CASH", "$" + Save.money.ToString("N0"), new Color(1, 1, 1, 0.09f), Hud.Gold);
-            Tile(body, new Vector2(254, 0), "DIRTY CASH", "$" + Save.dirty.ToString("N0"), new Color(0.56f, 0.42f, 0.87f, 0.28f), Color.white);
-            bool late = !Save.billsOff && (Overdue >= 7 || Save.powerOff);
-            PicStat(body, new Vector2(0, -98), new Vector2(238, 180), Save.powerOff ? "high-voltage" : late ? "warning" : "envelope", Save.billsOff ? "Off" : Save.billsDue > 0 ? "$" + Save.billsDue.ToString("N0") : "All paid", Save.powerOff ? "Power is off!" : late ? "Bills " + Overdue + " days late" : "Bills", late ? Hud.Coral : (Color?)null);
-            PicStat(body, new Vector2(254, -98), new Vector2(238, 180), "credit-card", Save.credit.ToString(), "Credit  ·  " + CreditName, Save.credit >= 670 ? Hud.Mint : Save.credit >= 580 ? Hud.Gold : Hud.Coral);
-            PicStat(body, new Vector2(0, -290), new Vector2(238, 180), "automobile", Save.loanLeft > 0 ? "$" + Save.loanLeft.ToString("N0") : "Paid off", Save.loanLeft > 0 ? "Car loan, $" + Save.loanWeekly.ToString("N0") + " a week" : "No car loan");
-            PicStat(body, new Vector2(254, -290), new Vector2(238, 180), "bank", Mathf.RoundToInt((LoanRate - 1) * 100) + "%", "Your loan rate");
+            Hud.OpenModal("Bank", new Vector2(1400, 740), out var body);
+            const float w = 434, h = 298, gap = 15; bool late = !Save.billsOff && (Overdue >= 7 || Save.powerOff), can = CanBuy(Save, Save.billsDue);
+            RectTransform Block(int col, int row, int rows, Color color, string icon, string what, string value, Color ink, string more = null)
+            {
+                var c = Ui.Panel(what, body, color, false, 1.4f); Ui.Place(c.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(col * (w + gap), -row * (h + gap)), new Vector2(w, rows * h + (rows - 1) * gap));
+                var pic = Hud.Art(c.transform, ActIcons.Art(icon), Vector2.zero, 84); Ui.Place(pic.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(26, -26), new Vector2(84, 84));
+                var l = Ui.Label("What", c.transform, what, 26, new Color(ink.r, ink.g, ink.b, 0.8f), true, TextAnchor.UpperLeft); Ui.Place(l.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(26, -126), new Vector2(w - 50, 36));
+                var v = Ui.Label("Value", c.transform, value, 46, ink, true, TextAnchor.UpperLeft); Hud.Fit(v, 24); Ui.Place(v.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(26, -160), new Vector2(w - 50, 60));
+                if (more != null) { var m = Ui.Label("More", c.transform, more, 22, new Color(ink.r, ink.g, ink.b, 0.75f), false, TextAnchor.UpperLeft); Ui.Place(m.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(26, -226), new Vector2(w - 50, 60)); }
+                return c.rectTransform;
+            }
+            var navy = Shapes.Hex("#26304F");
+            Block(0, 0, 1, Hud.Gold, "bank", "Clean cash", "$" + Save.money.ToString("N0"), Hud.Ink);
+            Block(0, 1, 1, Shapes.Hex("#5B38A6"), "money-with-wings", "Dirty cash", "$" + Save.dirty.ToString("N0"), Color.white);
+            var bills = Block(1, 0, 2, late ? Shapes.Hex("#7A2B35") : navy, Save.powerOff ? "high-voltage" : late ? "warning" : "envelope", "Bills", Save.billsOff ? "Off" : Save.billsDue > 0 ? "$" + Save.billsDue.ToString("N0") : "All paid", Color.white, Save.powerOff ? "Your power is off!" : late ? Overdue + " days late" : null);
+            var tog = Hud.Pill(bills, Save.billsOff ? "Turn bills on" : "Turn bills off", new Color(1, 1, 1, 0.14f), Color.white, 24, ToggleBills);
+            Ui.Place((RectTransform)tog.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 24), new Vector2(w - 48, 76));
             if (Save.billsDue > 0)
             {
-                var pay = Hud.Pill(body, "Pay bills · $" + Save.billsDue.ToString("N0"), CanBuy(Save, Save.billsDue) ? Hud.Mint : new Color(1, 1, 1, 0.08f), CanBuy(Save, Save.billsDue) ? Hud.Ink : Hud.Muted, 22, () => PhoneDo("Pay bills online"));
-                Ui.Place((RectTransform)pay.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 82), new Vector2(492, 70));
+                var pay = Hud.Pill(bills, can ? "Pay them all" : "Not enough cash", can ? Hud.Mint : new Color(1, 1, 1, 0.08f), can ? Hud.Ink : Hud.Muted, 30, () => PhoneDo("Pay bills online"));
+                Ui.Place((RectTransform)pay.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 114), new Vector2(w - 48, 96));
             }
-            var back = Hud.Pill(body, "Home screen", new Color(1, 1, 1, 0.12f), Color.white, 22, OpenPhone);
-            Ui.Place((RectTransform)back.transform, new Vector2(0, 0), new Vector2(0, 0), Vector2.zero, new Vector2(240, 66));
-            var tog = Hud.Pill(body, Save.billsOff ? "Turn bills on" : "Turn bills off", new Color(1, 1, 1, 0.12f), Color.white, 22, ToggleBills);
-            Ui.Place((RectTransform)tog.transform, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, new Vector2(240, 66));
+            // The credit score on a half circle, 300 to 850.
+            var credit = Block(2, 0, 1, navy, "credit-card", "Credit  ·  " + CreditName, Save.credit.ToString(), Save.credit >= 670 ? Hud.Mint : Save.credit >= 580 ? Hud.Gold : Hud.Coral, "Loans cost you " + Mathf.RoundToInt((LoanRate - 1) * 100) + "%");
+            for (int i = 0; i < 2; i++)
+            {
+                var arc = Ui.Panel("Score", credit, i == 0 ? new Color(1, 1, 1, 0.14f) : Save.credit >= 670 ? Hud.Mint : Save.credit >= 580 ? Hud.Gold : Hud.Coral); arc.sprite = Icons.Ring(0.13f); arc.type = Image.Type.Filled; arc.fillMethod = Image.FillMethod.Radial360; arc.fillOrigin = (int)Image.Origin360.Bottom; arc.fillClockwise = true; arc.raycastTarget = false;
+                arc.fillAmount = i == 0 ? 0.76f : 0.76f * Mathf.Clamp01((Save.credit - 300) / 550f); arc.rectTransform.localRotation = Quaternion.Euler(0, 0, -43); Ui.Place(arc.rectTransform, new Vector2(1, 1), new Vector2(0.5f, 0.5f), new Vector2(-96, -90), new Vector2(136, 136));
+            }
+            Block(2, 1, 1, navy, "automobile", "Car loan", Save.loanLeft > 0 ? "$" + Save.loanLeft.ToString("N0") : "Paid off", Color.white, Save.loanLeft > 0 ? "$" + Save.loanWeekly.ToString("N0") + " a week" : null);
         }
 
         // ---------- Screenshot tour ----------

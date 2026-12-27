@@ -442,8 +442,8 @@ namespace PocketPet
         void OpenVicArms()
         {
             Hud.OpenModal(under != null ? "The long crates" : "Vic's back room", new Vector2(1320, 720), out var body);
-            var head = Ui.Label("Head", body, "Cash $" + Save.money.ToString("N0") + "   ·   Dirty $" + Save.dirty.ToString("N0") + "   ·   Heat " + Mathf.RoundToInt(Save.heat) + "/100", 22, Hud.Gold, true, TextAnchor.MiddleLeft);
-            Ui.Place(head.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(1240, 54));
+            var head = Ui.Label("Head", body, "Cash $" + Save.money.ToString("N0") + "   ·   Dirty $" + Save.dirty.ToString("N0"), 22, Hud.Gold, true, TextAnchor.MiddleLeft); Hud.Fit(head, 14);
+            Ui.Place(head.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(560, 54));
             var area = Ui.Rect("Area", body);
             Ui.Stretch(area, 0, 0, 72, 0);
             gunPage = -1;
@@ -535,7 +535,7 @@ namespace PocketPet
             if (ShopIn != null) ShopCamera();
             int acc = rangeShots > 0 ? Mathf.RoundToInt(100f * rangeHits / rangeShots) : 0;
             Sfx(record ? "jingle_skill" : "ui_confirmation_002", 0.6f);
-            Hud.OpenModal(record ? "New best!" : "Range results", new Vector2(860, 460), out var body);
+            Hud.OpenStory(record ? "trophy" : "bullseye", record ? "New best!" : "Range results", new Vector2(860, 460), out var body);
             var text = Ui.Label("Text", body, rangeScore + " points\n\n" + rangeHits + " hits from " + rangeShots + " shots (" + acc + "% accuracy).\nYour best: " + Save.rangeBest + "   ·   Aim skill level " + AimLevel
                 + "\n\nDusty: \"" + (acc >= 70 ? "Nice grouping. I'd hate to be a paper target around you." : acc >= 40 ? "Not bad. Slow down and let the lock settle." : "Plenty of room to grow. Keep coming back.") + "\"", 25, Color.white, false, TextAnchor.UpperLeft);
             Ui.Stretch(text.rectTransform, 0, 0, 0, 90);

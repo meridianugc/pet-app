@@ -302,23 +302,23 @@ namespace PocketPet
                 {
                     var b = Hud.RoundButton(jetUi, icon, bg, fg, size, tap, out img);
                     b.name = name;
-                    Ui.Place(img.rectTransform, new Vector2(1, 0), new Vector2(1, 0), at, new Vector2(size, size));
+                    AtCorner(img, at.x, at.y, size / 2);
                     Hud.AddCaption(img.transform, caption);
                     if (hold != null) b.gameObject.AddComponent<HoldButton>().Changed = d => hold(d);
                     return b;
                 }
-                Btn("Gun", "crosshair", Shapes.Hex("#E2463A"), Color.white, 150, new Vector2(-140, 230), "Gun", null, d => jetGun = d, out _);
-                Btn("Missile", "bolt", Shapes.Hex("#E2463A"), Color.white, 110, new Vector2(-330, 300), "Missile", () => jetMissileTap = true, null, out var mImg);
+                Btn("Gun", "crosshair", Shapes.Hex("#E2463A"), Color.white, 182, new Vector2(97, 150), "Gun", null, d => jetGun = d, out _);
+                Btn("Missile", "bolt", Shapes.Hex("#E2463A"), Color.white, 128, new Vector2(258, 270), "Missile", () => jetMissileTap = true, null, out var mImg);
                 missileText = Ui.Label("Count", mImg.transform, "", 22, Color.white, true);
                 Ui.Place(missileText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -2), new Vector2(110, 40));
-                Btn("Flares", "lights", Hud.Glass, Hud.Gold, 96, new Vector2(-150, 430), "Flares", () => jetFlareTap = true, null, out var fImg);
+                Btn("Flares", "lights", Hud.Glass, Hud.Gold, 100, new Vector2(97, 345), "Flares", () => jetFlareTap = true, null, out var fImg);
                 flareText = Ui.Label("Count", fImg.transform, "", 20, Color.white, true);
                 Ui.Place(flareText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -30), new Vector2(96, 30));
-                bombBtn = Btn("Bomb", "minus", Hud.Glass, Hud.Gold, 96, new Vector2(-480, 230), "Bomb", () => jetBombTap = true, null, out var bImg);
+                bombBtn = Btn("Bomb", "minus", Hud.Glass, Hud.Gold, 108, new Vector2(436, 110), "Bomb", () => jetBombTap = true, null, out var bImg);
                 bombText = Ui.Label("Count", bImg.transform, "", 20, Color.white, true);
                 Ui.Place(bombText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -30), new Vector2(96, 30));
-                Btn("Boost", "fuel", Hud.Glass, Hud.Mint, 96, new Vector2(-330, 160), "Boost", null, d => jetBoost = d, out _);
-                landBtn = Btn("Land", "down", Shapes.Hex("#3E8E5A"), Color.white, 120, new Vector2(-480, 380), "Land", () => jetLandTap = true, null, out _);
+                Btn("Boost", "fuel", Hud.Glass, Hud.Mint, 120, new Vector2(300, 97), "Boost", null, d => jetBoost = d, out _);
+                landBtn = Btn("Land", "down", Shapes.Hex("#3E8E5A"), Color.white, 120, new Vector2(410, 262), "Land", () => jetLandTap = true, null, out _);
                 var card = Hud.Card("Jet", jetUi, Hud.Glass);
                 Ui.Place(card.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -18), new Vector2(620, 70));
                 jetText = Ui.Label("Text", card.transform, "", 20, Color.white, true, TextAnchor.MiddleCenter);

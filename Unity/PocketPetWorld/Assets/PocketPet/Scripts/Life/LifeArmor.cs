@@ -282,13 +282,13 @@ namespace PocketPet
             if (tankUi != null) { tankUi.gameObject.SetActive(true); return; }
             tankUi = Ui.Rect("Tank", Hud.Safe);
             Ui.Stretch(tankUi);
-            var fire = Hud.RoundButton(tankUi, "crosshair", Shapes.Hex("#E2463A"), Color.white, 150, () => playerCannon = true, out cannonImg);
-            Ui.Place(cannonImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-140, 250), new Vector2(150, 150));
+            var fire = Hud.RoundButton(tankUi, "crosshair", Shapes.Hex("#E2463A"), Color.white, 182, () => playerCannon = true, out cannonImg);
+            AtCorner(cannonImg, 97, 150, MainR);
             Hud.AddCaption(cannonImg.transform, "Main gun");
             cannonText = Ui.Label("Ready", cannonImg.transform, "", 22, Color.white, true);
-            Ui.Place(cannonText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(140, 40));
-            var mg = Hud.RoundButton(tankUi, "crosshair", Hud.Glass, Hud.Gold, 96, null, out var mgImg);
-            Ui.Place(mgImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-320, 230), new Vector2(96, 96));
+            Ui.Place(cannonText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -50), new Vector2(120, 30)); Hud.Fit(cannonText, 12);
+            var mg = Hud.RoundButton(tankUi, "crosshair", Hud.Glass, Hud.Gold, 128, null, out var mgImg);
+            AtCorner(mgImg, 258, 270, 64);
             Hud.AddCaption(mgImg.transform, "MG");
             mg.gameObject.AddComponent<HoldButton>().Changed = d => mgDown = d;
             var card = Hud.Card("Hull", tankUi, Hud.Glass);

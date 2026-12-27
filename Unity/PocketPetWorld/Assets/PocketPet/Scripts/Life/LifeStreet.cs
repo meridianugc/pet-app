@@ -71,7 +71,7 @@ namespace PocketPet
             int qty = Mathf.Min(Save.dealStock[good], UnityEngine.Random.Range(1, 3));
             int pay = qty * Mathf.RoundToInt(StreetPrice(good, You.transform.position) * UnityEngine.Random.Range(0.95f, 1.2f));
             pitchUntil = Time.time + 30;
-            Hud.OpenModal("Passer-by", new Vector2(820, 400), out var body);
+            Hud.OpenStory("man-standing", "Passer-by", new Vector2(820, 400), out var body);
             string yesLine = Lines.StreetYes();
             NpcLine(who, yesLine);
             var text = Ui.Label("Text", body, "\"" + yesLine + "\"\n\nThey want " + qty + " " + Goods[good].name.ToLower() + " for $" + pay + "." + (night ? "" : "\nIt's broad daylight, so this draws extra heat."), 25, Color.white, false, TextAnchor.UpperLeft);

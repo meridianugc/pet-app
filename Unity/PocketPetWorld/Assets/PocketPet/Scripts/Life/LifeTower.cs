@@ -843,7 +843,7 @@ namespace PocketPet
         void CartelMeet()
         {
             R.cartelDay = Save.day;
-            Hud.OpenModal("Los Halcones · rooftop", new Vector2(1000, 560), out var body);
+            Hud.OpenStory("helicopter", "Los Halcones · rooftop", new Vector2(1000, 560), out var body);
             var t = Ui.Label("Text", body, "The helicopter's rotors are still turning. Their man has three crates.\nPay with dirty cash, delivered straight to your stash.", 22, Color.white, false, TextAnchor.UpperLeft);
             Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(930, 120));
             var offers = new[] { (0, 120, 3000), (2, 60, 3800), (4, 40, 5200) };
@@ -902,7 +902,7 @@ namespace PocketPet
             if (l == null) return;
             if (l.front) { R.leases.Remove(l); Toast(FrontName + " closed its office."); BuildFloor(0, f); return; }
             int fee = l.owed > 0 ? 0 : l.rent * 5;
-            Hud.OpenModal("Evict " + Companies[l.co].name + "?", new Vector2(900, 420), out var body);
+            Hud.OpenStory("door", "Evict " + Companies[l.co].name + "?", new Vector2(900, 420), out var body);
             var t = Ui.Label("Text", body, l.owed > 0 ? "They owe $" + l.owed.ToString("N0") + ", so you can throw them out for free. Their deposit covers the back rent." : "They're paid up. Breaking the lease costs you 5 days of rent ($" + fee.ToString("N0") + ") and word gets around: your other tenants get nervous.", 22, Color.white, false, TextAnchor.UpperLeft);
             Ui.Place(t.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(830, 160));
             var yes = Hud.Pill(body, "Evict", Hud.Coral, Color.white, 22, () =>
@@ -921,13 +921,8 @@ namespace PocketPet
 
         void ShowDirectory()
         {
-            var lines = new List<string>();
-            for (int f = 25; f >= 1; f--) lines.Add(f + "  " + FloorLabel(0, f));
-            Hud.OpenModal("Halden Tower directory", new Vector2(1100, 700), out var body);
-            var a = Ui.Label("A", body, string.Join("\n", lines.GetRange(0, 13)), 19, Color.white, false, TextAnchor.UpperLeft);
-            Ui.Place(a.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(500, 580));
-            var b = Ui.Label("B", body, string.Join("\n", lines.GetRange(13, 12)), 19, Color.white, false, TextAnchor.UpperLeft);
-            Ui.Place(b.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(520, 0), new Vector2(500, 580));
+            Hud.OpenModal("Halden Tower directory", new Vector2(1300, 720), out var body);
+            FloorPad(body, f => f.ToString(), f => FloorLabel(0, f), f => false, f => { });
         }
 
         string MarcusLine()

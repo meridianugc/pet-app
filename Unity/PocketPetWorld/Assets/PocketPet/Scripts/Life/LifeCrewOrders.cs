@@ -75,7 +75,7 @@ namespace PocketPet
 
         void SetUpOrderHud()
         {
-            Hud.RoundButton(combatUi, "crew", HudDark, Color.white, 82, null, out orderImg); Ui.Place(orderImg.rectTransform, new Vector2(0, 0), new Vector2(0.5f, 0.5f), new Vector2(420, 330), new Vector2(82, 82)); Hud.AddCaption(orderImg.transform, "Crew");
+            Hud.RoundButton(combatUi, "crew", HudDark, Color.white, 82, null, out orderImg); AtLeft(orderImg, 350, 210, 41); Hud.AddCaption(orderImg.transform, "Crew");
             var hold = orderImg.gameObject.AddComponent<HoldButton>(); hold.Changed = v => { if (v) { orderOpen = true; orderDrag = Vector2.zero; } else if (orderOpen) { orderOpen = false; int k = OrderPick(); if (k >= 0) GiveOrder((CrewOrder)k); } }; hold.Dragged = d => orderDrag += d;
             orderDial = Ui.Rect("Orders", orderImg.transform); orderDial.anchorMin = orderDial.anchorMax = orderDial.pivot = new Vector2(0.5f, 0.5f); orderDial.sizeDelta = Vector2.zero;
             // Up: push. Right: cover me. Down: hold. Left: fall back.
