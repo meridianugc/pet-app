@@ -1,6 +1,3 @@
-memory
-drive
-taps
-eyesfists
-westdrive
-westmem
+story1
+story2
+story3
