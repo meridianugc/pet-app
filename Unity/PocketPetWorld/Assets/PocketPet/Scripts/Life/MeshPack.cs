@@ -17,6 +17,7 @@ namespace PocketPet
         /// Packs the shape and drops the copy the processor keeps, so only the graphics copy stays.
         public static void Finish(Mesh m) 
         {
+            if (MeshDiet.Off) return;     // the wall check reads every shape
             long t = Launch.Now; Pack(m); Launch.Job("packing", t);
             t = Launch.Now; ShapeShelf.Take(m); Launch.Job("saving shapes", t);
             t = Launch.Now; m.UploadMeshData(true); Launch.Job("to the graphics chip", t);

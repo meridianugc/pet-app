@@ -57,7 +57,7 @@ namespace PocketPet
             // The flag file can name one tour, so a test build never has to be changed back before TestFlight.
             if (Shooting) { var tour = File.ReadAllText(Path.Combine(Application.persistentDataPath, "shots.flag")).Trim(); if (tour != "") OnlyShots = tour; }
             CameraRig.Touring = Shooting && !(OnlyShots ?? "").StartsWith("eyes");
-            if (OnlyShots == "walls") MeshDiet.Off = true;   // the wall audit reads meshes back
+            if (OnlyShots == "walls" || (OnlyShots ?? "").StartsWith("wallscan")) MeshDiet.Off = true;   // the wall audit reads meshes back
             sfx = gameObject.AddComponent<AudioSource>();
             sfx.playOnAwake = false;
 
@@ -101,7 +101,7 @@ namespace PocketPet
             var diet = MeshDiet.Release(transform);
             Debug.Log("[PocketPet] Spare mesh copies freed: " + diet.count + " meshes, " + diet.bytes / (1024 * 1024) + " MB");
             Launch.Did("MeshDiet");
-            ShapeShelf.Open(Town.transform, Town.ShownWithin()); Kit.Slim(); if (OnlyShots != "walls") Town.ForgetFootprints();
+            ShapeShelf.Open(Town.transform, Town.ShownWithin()); Kit.Slim(); if (!MeshDiet.Off) Town.ForgetFootprints();
             Launch.Did("ShapeShelf.Open");
             var keeper = gameObject.AddComponent<ShapeShelfKeeper>(); keeper.Rig = Rig; keeper.Game = this;
             StartCoroutine(TidyUp());
@@ -952,6 +952,7 @@ namespace PocketPet
             if (OnlyShots == "rowshops") { yield return RowShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "taps" || OnlyShots == "tapsvault") { yield return TapShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "deskcheck") { yield return DeskCheckShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots.StartsWith("wallscan")) { yield return WallScanShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "roadcheck") { yield return RoadCheckShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "cargo") { yield return CargoShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "i10") { yield return I10Shots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

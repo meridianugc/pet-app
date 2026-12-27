@@ -1,0 +1,89 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// Is there anything invisible that stops you? OnlyShots "wallscan" does the whole home map, "wallscanabroad" Italia,
+    /// Sverige and Norrland, "wallscanwest" the West (2100-2139 are pictures of the longest spots). How it looks:
+    /// TownWallScan.cs. wallscan-report.txt says PASS or FAIL and lists every spot; the maps next to it hold every square.
+    public partial class Life
+    {
+        IEnumerator WallScanShots(Func<string, float, IEnumerator> snap, string folder)
+        {
+            var log = new StringBuilder(); int bad = 0, shot = 2100;
+            void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "wallscan-report.txt"), log.ToString()); }
+            Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar();
+            SetSpeed(1); Save.minute = 13 * 60; Rig.Cam.enabled = false;
+            // What only shows from close by, or only from far off.
+            var within = Town.ShownWithin(); var far = new HashSet<Transform>(); foreach (var b in Town.CityBlocks) if (b.Far != null) far.Add(b.Far.transform);
+            foreach (var l in Abroad.Lands) foreach (var f in l.Far.Values) if (f != null) far.Add(f.transform);
+            string Hides(Transform t)
+            {
+                bool off = false;
+                for (; t != null; t = t.parent)
+                {
+                    if (far.Contains(t) || t.name == "Far" || t.name.EndsWith(" far") || t.name.Contains("from afar")) return "far";
+                    if (t.gameObject.activeSelf || within.ContainsKey(t) || t.name.StartsWith("Tile ") || t.name.StartsWith("Abroad ")) continue;
+                    bool swapped = false; foreach (var w in new[] { "near", "block", "shops", "close up", "room", "circuit" }) if (t.name.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0) { swapped = true; break; }
+                    if (!swapped) off = true;
+                }
+                return off ? "off" : null;
+            }
+            void Report(Town.WallScan scan, string name, bool car)
+            {
+                var on = car ? scan.Drive : scan.Foot; var spots = scan.Spots(on, car ? scan.CarRects : scan.FootRects); float metres = 0; foreach (var s in spots) metres += s.N * Town.WallScan.C;
+                Note((spots.Count == 0 ? "PASS  " : "FAIL  ") + name + (car ? ", by car: " : ", on foot: ") + spots.Count + " spots, about " + metres.ToString("0") + " m, where nothing you can see stops you"); bad += spots.Count;
+                for (int i = 0; i < spots.Count && i < 700; i++) { var s = spots[i]; Note("  " + (s.N * Town.WallScan.C).ToString("0.0") + " m at (" + s.At.x.ToString("0.0") + ", " + s.At.y.ToString("0.0") + "), x " + s.R.xMin.ToString("0") + ".." + s.R.xMax.ToString("0") + " z " + s.R.yMin.ToString("0") + ".." + s.R.yMax.ToString("0") + ", by " + s.By + (s.Off != "" ? "; " + s.Off : "") + (scan.Land == null && i < 300 ? "  (" + Town.StandsAt(s.R) + ")" : "")); }
+                var shut = scan.ShutIn(on, 1200); Note("  ground you can't get to although nothing stands on it: " + shut.Count + " pieces over 300 m2"); for (int i = 0; i < shut.Count && i < 60; i++) Note("    " + (shut[i].n * Town.WallScan.C * Town.WallScan.C).ToString("0") + " m2, x " + shut[i].r.xMin.ToString("0") + ".." + shut[i].r.xMax.ToString("0") + " z " + shut[i].r.yMin.ToString("0") + ".." + shut[i].r.yMax.ToString("0") + ", one spot (" + shut[i].at.x.ToString("0") + ", " + shut[i].at.y.ToString("0") + ")");
+            }
+            IEnumerator Look(Town.WallScan scan, bool car, int most)
+            {
+                Rig.Cam.enabled = true; var spots = scan.Spots(car ? scan.Drive : scan.Foot, car ? scan.CarRects : scan.FootRects); Rig.Bounds = new Rect(-4000, -30000, 8000, 34000);
+                for (int i = 0; i < spots.Count && i < most; i++)
+                {
+                    var at = new Vector3(spots[i].At.x, 0, spots[i].At.y); at.y = Town.GroundY(at.x, at.z, 0) + 1; You.Place(at, 0);
+                    Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = at; Rig.Yaw = 30; Rig.Pitch = 38; Rig.Distance = 24; Rig.Snap();
+                    Note("  picture " + shot + ": " + (car ? "car" : "foot") + " spot " + (i + 1)); yield return snap(shot++ + (car ? "-car-" : "-foot-") + (i + 1), 1.5f);
+                }
+                Rig.Cam.enabled = false;
+            }
+            IEnumerator Scan(Town.WallScan scan, string name, Vector3 from)
+            {
+                float t0 = Time.realtimeSinceStartup; Note(name + ": " + scan.Shapes + " shapes, " + scan.Triangles / 1000 + "k triangles read; shapes that couldn't be read: " + scan.Closed + " (" + scan.ClosedOnes() + ")");
+                yield return scan.Rules(Car.Solids); Note("  rules known after " + (Time.realtimeSinceStartup - t0).ToString("0") + " s"); yield return null;
+                int f = scan.Fill(scan.Foot, from, false); yield return null; int d = scan.Fill(scan.Drive, from, true); Note("  edges tried: " + f + " on foot, " + d + " by car"); yield return null;
+                scan.Save(folder, "map-" + name); Report(scan, name, false); yield return null; Report(scan, name, true); yield return null;
+                var rails = scan.Rails(); Note((rails.Count == 0 ? "PASS  " : "FAIL  ") + name + ", rails and center barriers: " + rails.Count + " stretches you can't see"); foreach (var r in rails) Note("  " + r); bad += rails.Count;
+            }
+
+            if (OnlyShots == "wallscan")
+            {
+                foreach (var p in Town.Places) { var mid = new Vector3(p.Area.center.x, 0, p.Area.center.y); for (int i = 0; i < 20000 && p.Near != null && !p.Up; i++) p.Tick(Town.transform, mid); yield return null; }
+                var scan = new Town.WallScan(Town, Town.World, null); scan.Decks(); Note("reading the shapes");
+                yield return scan.Read(transform, null, Hides); foreach (var root in gameObject.scene.GetRootGameObjects()) if (root.transform != transform) yield return scan.Read(root.transform, null, Hides);
+                yield return Scan(scan, "home", new Vector3(7, 0, -11)); yield return Look(scan, false, 22); yield return Look(scan, true, 12);
+            }
+            else
+            {
+                foreach (var id in OnlyShots == "wallscanwest" ? new[] { "west" } : new[] { "italy", "sweden", "norrland" })
+                {
+                    Save.abroad = id; yield return ResumeAbroad(); var land = Abroad.Here; if (land == null) { Note("FAIL  " + id + " didn't build"); bad++; continue; }
+                    var scan = new Town.WallScan(Town, land.Area, land); scan.Decks(); Note(id + ": reading the shapes"); yield return scan.Read(transform, null, Hides);
+                    // Streets and woods come and go with you: stand everywhere once.
+                    for (float z = land.Area.yMin + 60; z < land.Area.yMax; z += 120)
+                        for (float x = land.Area.xMin + 60; x < land.Area.xMax; x += 120)
+                        {
+                            var me = new Vector3(x, 0, z); You.transform.position = me; Rig.Cam.transform.position = me + Vector3.up * 3; Abroad.Stream(me, true);
+                            foreach (Transform t in land.Root) if (t.name.StartsWith("Streets of") || t.name == "Woods") yield return scan.Read(t, null, Hides);
+                        }
+                    yield return Scan(scan, id, land.Arrive); yield return Look(scan, false, 8); yield return Look(scan, true, 4);
+                }
+            }
+            Rig.Cam.enabled = true; Note(bad == 0 ? "ALL PASS" : bad + " FAILED"); Note("done");
+        }
+    }
+}
