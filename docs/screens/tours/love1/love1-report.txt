@@ -1,0 +1,10 @@
+ok    the ring tray's out: (1249.0, 0.0, -33.5), trust 70, in True, open True
+ok    bought
+ok    you can ask: ring, (0.0, 0.0, 1.5)
+ok    engaged: dates 5, romance 100
+ERROR DivideByZeroException: Attempted to divide by zero.
+PocketPet.Life+<BuildWedding>d__8285.MoveNext () (at <f0c0790cfe9a4859aaf642750f8b8c1e>:0)
+UnityEngine.SetupCoroutine.InvokeMoveNext (System.Collections.IEnumerator enumerator, System.IntPtr returnValueAddress) (at <d47e0e7ff55142a5937853f584f5466d>:0)
+
+WRONG the beach is ready: (430.0, 0.0, -672.0)
+2 things wrong
