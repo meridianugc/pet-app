@@ -1,36 +1,52 @@
 reading the shapes
-fences at the edges: 29320 m, walls cut to their outline: 274
-home: 91356 shapes, 61370k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+fences at the edges: 29554 m, walls cut to their outline: 274
+home: 91503 shapes, 61460k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 197 s
-  edges tried: 311662 on foot, 305467 by car
-FAIL  home, on foot: 9 spots, about 115 m, where nothing you can see stops you
-  36.0 m at (-139.8, 1233.3), x -140..-140 z 1215..1251, by box [-140.0,803.3 662.0x456.7]  (Surf concrete, Glow, Surf asphalt)
-  35.0 m at (1273.3, 1776.3), x 1271..1275 z 1761..1777, by box [1271.1,1723.5 3.8x52.8]  (Surf concrete, Surf paving, Surf grass)
-  12.0 m at (1271.3, 1726.8), x 1271..1275 z 1724..1728, by box [1271.1,1723.5 3.8x52.8]  (Surf concrete, Surf paving, Surf grass)
-  10.0 m at (1271.3, 1737.3), x 1271..1272 z 1732..1742, by box [1271.1,1723.5 3.8x52.8]  (Surf concrete, Surf paving, Surf grass)
-  10.0 m at (1274.8, 1737.3), x 1275..1275 z 1732..1742, by box [1271.1,1723.5 3.8x52.8]  (Surf concrete, Surf paving, Surf grass)
-  6.5 m at (1341.8, 1770.3), x 1341..1344 z 1768..1771, by box [1340.3,1723.5 3.3x47.0]  (Surf concrete, Surf paving, Surf grass)
-  4.0 m at (1342.3, 1723.8), x 1341..1344 z 1724..1725, by box [1340.3,1723.5 3.3x47.0]  (Surf concrete, Surf paving, Surf grass, Surf asphalt)
-  1.0 m at (1515.8, 1657.8), x 1516..1516 z 1657..1658, by box [1515.8,1657.3 2.8x7.1]  (Surf concrete, Lit, Surf grass, Surf asphalt)
-  0.5 m at (1515.8, 1672.3), x 1516..1516 z 1672..1673, by box [1515.8,1665.6 2.8x7.1]  (Surf concrete, Lit, Surf grass, Surf asphalt)
-  ground you can't get to although nothing stands on it: 3 pieces over 300 m2
+  rules known after 130 s
+  edges tried: 313029 on foot, 306826 by car
+FAIL  home, on foot: 16 spots, about 48 m, where nothing you can see stops you
+  17.0 m at (1616.8, 718.3), x 1614..1621 z 717..719, by box [1613.7,716.8 7.4x1.7]  (Surf concrete, Surf grass, Lit, Surf corrugated)
+  4.0 m at (1610.3, 706.8), x 1609..1611 z 706..708, by box [1609.1,705.9 1.6x1.4]  (Surf concrete, Surf grass, Lit, Surf corrugated)
+  3.0 m at (1172.3, 1646.3), x 1172..1174 z 1646..1647, by box [1172.2,1645.7 1.8x1.1]  (Surf concrete, Surf paving, Surf grass)
+  3.0 m at (1221.3, 1647.3), x 1221..1223 z 1647..1648, by box [1221.2,1646.6 1.8x1.1]  (Surf concrete, Surf paving, Surf grass)
+  3.0 m at (1203.3, 1648.8), x 1203..1205 z 1648..1649, by box [1203.2,1648.1 1.8x1.1]  (Surf concrete, Surf paving, Surf grass)
+  3.0 m at (1147.8, 1741.8), x 1148..1149 z 1741..1742, by box [1147.0,1740.9 1.8x1.1]  (Surf concrete, Surf paving, Surf grass)
+  2.0 m at (1627.3, 699.3), x 1627..1628 z 699..700, by box [1627.1,698.7 1.1x0.6]  (Surf concrete, Surf grass, Surf corrugated, Lit)
+  2.0 m at (1186.8, 1645.3), x 1187..1188 z 1645..1646, by box [1186.4,1644.6 1.8x1.1]  (Surf concrete, Surf paving, Surf grass)
+  2.0 m at (1148.3, 1653.3), x 1147..1149 z 1653..1654, by box [1147.2,1652.9 1.8x1.1]  (Surf concrete, Surf paving, Surf grass)
+  2.0 m at (1120.3, 1731.8), x 1120..1121 z 1731..1732, by box [1119.0,1731.1 1.8x1.1]  (Surf concrete, Surf paving, Surf grass)
+  2.0 m at (1180.8, 1747.3), x 1181..1182 z 1747..1748, by box [1179.9,1746.5 1.8x1.1]  (Surf concrete, Surf paving, Surf grass)
+  1.5 m at (1160.8, 1651.8), x 1160..1161 z 1652..1653, by box [1159.8,1651.7 1.8x1.1]  (Surf concrete, Surf paving, Surf grass)
+  1.5 m at (1215.3, 1756.3), x 1215..1216 z 1756..1757, by box [1214.4,1755.5 1.8x1.1]  (Surf concrete, Surf paving, Surf grass)
+  1.0 m at (1612.8, 705.3), x 1612..1613 z 705..706, by box [1611.9,705.2 1.0x0.5]  (Surf concrete, Surf grass, Lit, Surf corrugated)
+  0.5 m at (1625.8, 698.8), x 1626..1626 z 699..699, by box [1625.3,698.5 0.8x0.6]  (Surf concrete, Surf grass, Surf corrugated, Lit)
+  0.5 m at (1611.8, 708.3), x 1612..1612 z 708..709, by box [1611.4,708.2 0.4x0.4]  (Surf concrete, Surf grass, Lit, Surf corrugated)
+  ground you can't get to although nothing stands on it: 4 pieces over 300 m2
     9363 m2, x -756..-651 z -478..-363, one spot (-754, -477)
     4939 m2, x 522..583 z 968..1140, one spot (540, 968)
+    3402 m2, x 1185..1248 z 2208..2262, one spot (1185, 2208)
     702 m2, x 1362..1398 z 587..606, one spot (1362, 587)
-FAIL  home, by car: 9 spots, about 115 m, where nothing you can see stops you
-  36.0 m at (-139.8, 1233.3), x -140..-140 z 1215..1251, by box [-140.0,803.3 662.0x456.7]  (Surf concrete, Glow, Surf asphalt)
-  35.0 m at (1273.3, 1776.3), x 1271..1275 z 1761..1777, by box [1271.1,1723.5 3.8x52.8]  (Surf concrete, Surf paving, Surf grass)
-  12.0 m at (1271.3, 1726.8), x 1271..1275 z 1724..1728, by box [1271.1,1723.5 3.8x52.8]  (Surf concrete, Surf paving, Surf grass)
-  10.0 m at (1271.3, 1737.3), x 1271..1272 z 1732..1742, by box [1271.1,1723.5 3.8x52.8]  (Surf concrete, Surf paving, Surf grass)
-  10.0 m at (1274.8, 1737.3), x 1275..1275 z 1732..1742, by box [1271.1,1723.5 3.8x52.8]  (Surf concrete, Surf paving, Surf grass)
-  6.5 m at (1341.8, 1770.3), x 1341..1344 z 1768..1771, by box [1340.3,1723.5 3.3x47.0]  (Surf concrete, Surf paving, Surf grass)
-  4.0 m at (1342.3, 1723.8), x 1341..1344 z 1724..1725, by box [1340.3,1723.5 3.3x47.0]  (Surf concrete, Surf paving, Surf grass, Surf asphalt)
-  1.0 m at (1515.8, 1657.8), x 1516..1516 z 1657..1658, by box [1515.8,1657.3 2.8x7.1]  (Surf concrete, Lit, Surf grass, Surf asphalt)
-  0.5 m at (1515.8, 1672.3), x 1516..1516 z 1672..1673, by box [1515.8,1665.6 2.8x7.1]  (Surf concrete, Lit, Surf grass, Surf asphalt)
-  ground you can't get to although nothing stands on it: 37 pieces over 300 m2
+FAIL  home, by car: 16 spots, about 48 m, where nothing you can see stops you
+  17.0 m at (1616.8, 718.3), x 1614..1621 z 717..719, by box [1613.7,716.8 7.4x1.7]  (Surf concrete, Surf grass, Lit, Surf corrugated)
+  4.0 m at (1610.3, 706.8), x 1609..1611 z 706..708, by box [1609.1,705.9 1.6x1.4]  (Surf concrete, Surf grass, Lit, Surf corrugated)
+  3.0 m at (1172.3, 1646.3), x 1172..1174 z 1646..1647, by box [1172.2,1645.7 1.8x1.1]  (Surf concrete, Surf paving, Surf grass)
+  3.0 m at (1221.3, 1647.3), x 1221..1223 z 1647..1648, by box [1221.2,1646.6 1.8x1.1]  (Surf concrete, Surf paving, Surf grass)
+  3.0 m at (1203.3, 1648.8), x 1203..1205 z 1648..1649, by box [1203.2,1648.1 1.8x1.1]  (Surf concrete, Surf paving, Surf grass)
+  3.0 m at (1147.8, 1741.8), x 1148..1149 z 1741..1742, by box [1147.0,1740.9 1.8x1.1]  (Surf concrete, Surf paving, Surf grass)
+  2.0 m at (1627.3, 699.3), x 1627..1628 z 699..700, by box [1627.1,698.7 1.1x0.6]  (Surf concrete, Surf grass, Surf corrugated, Lit)
+  2.0 m at (1186.8, 1645.3), x 1187..1188 z 1645..1646, by box [1186.4,1644.6 1.8x1.1]  (Surf concrete, Surf paving, Surf grass)
+  2.0 m at (1148.3, 1653.3), x 1147..1149 z 1653..1654, by box [1147.2,1652.9 1.8x1.1]  (Surf concrete, Surf paving, Surf grass)
+  2.0 m at (1120.3, 1731.8), x 1120..1121 z 1731..1732, by box [1119.0,1731.1 1.8x1.1]  (Surf concrete, Surf paving, Surf grass)
+  2.0 m at (1180.8, 1747.3), x 1181..1182 z 1747..1748, by box [1179.9,1746.5 1.8x1.1]  (Surf concrete, Surf paving, Surf grass)
+  1.5 m at (1160.8, 1651.8), x 1160..1161 z 1652..1653, by box [1159.8,1651.7 1.8x1.1]  (Surf concrete, Surf paving, Surf grass)
+  1.5 m at (1215.3, 1756.3), x 1215..1216 z 1756..1757, by box [1214.4,1755.5 1.8x1.1]  (Surf concrete, Surf paving, Surf grass)
+  1.0 m at (1612.8, 705.3), x 1612..1613 z 705..706, by box [1611.9,705.2 1.0x0.5]  (Surf concrete, Surf grass, Lit, Surf corrugated)
+  0.5 m at (1625.8, 698.8), x 1626..1626 z 699..699, by box [1625.3,698.5 0.8x0.6]  (Surf concrete, Surf grass, Surf corrugated, Lit)
+  0.5 m at (1611.8, 708.3), x 1612..1612 z 708..709, by box [1611.4,708.2 0.4x0.4]  (Surf concrete, Surf grass, Lit, Surf corrugated)
+  ground you can't get to although nothing stands on it: 38 pieces over 300 m2
     9363 m2, x -756..-651 z -478..-363, one spot (-754, -477)
     5786 m2, x 522..634 z 968..1140, one spot (540, 968)
+    3402 m2, x 1185..1248 z 2208..2262, one spot (1185, 2208)
     2898 m2, x 296..345 z -901..-764, one spot (296, -900)
     1372 m2, x -642..-514 z -121..-34, one spot (-516, -120)
     1214 m2, x -648..-519 z -27..25, one spot (-646, -26)
@@ -38,8 +54,8 @@ FAIL  home, by car: 9 spots, about 115 m, where nothing you can see stops you
     821 m2, x 276..308 z -355..-311, one spot (287, -354)
     764 m2, x -119..-78 z 429..459, one spot (-87, 429)
     702 m2, x 1362..1398 z 587..606, one spot (1362, 587)
-    673 m2, x 1134..1198 z -431..-421, one spot (1134, -431)
     673 m2, x 1134..1198 z -420..-409, one spot (1134, -419)
+    673 m2, x 1134..1198 z -431..-421, one spot (1134, -431)
     527 m2, x -162..-151 z -33..24, one spot (-161, -33)
     467 m2, x 161..198 z 752..779, one spot (171, 752)
     432 m2, x 1749..1795 z -140..-129, one spot (1749, -139)
@@ -76,14 +92,24 @@ PASS  home, rails and center barriers: 0 stretches you can't see
   picture 2106: foot spot 7
   picture 2107: foot spot 8
   picture 2108: foot spot 9
-  picture 2109: car spot 1
-  picture 2110: car spot 2
-  picture 2111: car spot 3
-  picture 2112: car spot 4
-  picture 2113: car spot 5
-  picture 2114: car spot 6
-  picture 2115: car spot 7
-  picture 2116: car spot 8
-  picture 2117: car spot 9
-18 FAILED
+  picture 2109: foot spot 10
+  picture 2110: foot spot 11
+  picture 2111: foot spot 12
+  picture 2112: foot spot 13
+  picture 2113: foot spot 14
+  picture 2114: foot spot 15
+  picture 2115: foot spot 16
+  picture 2116: car spot 1
+  picture 2117: car spot 2
+  picture 2118: car spot 3
+  picture 2119: car spot 4
+  picture 2120: car spot 5
+  picture 2121: car spot 6
+  picture 2122: car spot 7
+  picture 2123: car spot 8
+  picture 2124: car spot 9
+  picture 2125: car spot 10
+  picture 2126: car spot 11
+  picture 2127: car spot 12
+32 FAILED
 done
