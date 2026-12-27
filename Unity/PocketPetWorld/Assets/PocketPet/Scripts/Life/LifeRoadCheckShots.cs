@@ -41,7 +41,7 @@ namespace PocketPet
                 foreach (int e in new[] { -1, 1 })
                 {
                     float o = r.At + e * Mathf.Min(r.Width / 4, 3);
-                    Lane(r.Name + (e < 0 ? " (low side)" : " (high side)"), r.To - r.From, s => { float x = r.Horizontal ? r.From + s : o, z = r.Horizontal ? o : r.From + s; return new Vector3(x, r.Sky || r.Mountain ? 9 : Town.GroundY(x, z, r.Highway ? 30 : 0), z); });
+                    Lane(r.Name + (e < 0 ? " (low side)" : " (high side)"), r.To - r.From, s => { float x = r.Horizontal ? r.From + s : o, z = r.Horizontal ? o : r.From + s; return new Vector3(x, r.Sky || r.Mountain ? 9 : r.Highway ? Town.I.OwnHeight(r, x, z) : Town.GroundY(x, z, 0), z); });
                 }
             foreach (var w in Town.Ways) Lane("way " + w.Name, w.Len, s => w.At(s));
             return found;
