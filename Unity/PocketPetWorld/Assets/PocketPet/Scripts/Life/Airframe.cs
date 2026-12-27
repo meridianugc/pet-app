@@ -62,6 +62,8 @@ namespace PocketPet
         /// Set while Parked makes a plane you only see from outside: the same shape from far fewer pieces, nothing on it moves,
         /// and all of it goes into one kit (host), so a ramp full of them costs little.
         static bool coarse; static Kit host;
+        /// Set to -1 or 1 while making a plane whose engine on that side is opened up; whoever opens it draws what is under the cowls.
+        public static int Bare;
         static Kit NewKit() => new Kit { Chart = coarse };
 
         // ---------- The body's shape ----------
@@ -471,7 +473,7 @@ namespace PocketPet
             if (S.Power == AirSpec.Drive.Nose) { NoseEngine(k); return; }
             foreach (int s in new[] { -1, 1 })
             {
-                if (S.Power == AirSpec.Drive.Props) { PropEngine(k, s); continue; }
+                if (s == Bare) continue; if (S.Power == AirSpec.Drive.Props) { PropEngine(k, s); continue; }
                 TurboFan(k, s, S.EngineX, S.EngineY, ""); if (S.Engine2X > 0) TurboFan(k, s, S.Engine2X, S.Engine2Y, " 2");
             }
         }

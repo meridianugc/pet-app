@@ -13,6 +13,9 @@ namespace PocketPet
         static readonly Rect SummitYard = Rect.MinMaxRect(1106, 1628, 1236, 1796), SummitShop = Rect.MinMaxRect(1074, 1660, 1106, 1718);
         static readonly Rect[] SummitPaving = { SummitApron, SummitEast, SummitOut, SummitHall, SummitCars, SummitBack, SummitYard, SummitShop };
 
+        /// The people at Summit, for Life to bring out when you're near.
+        public static Transform SummitOn; public static List<AirYard.Person> SummitFolk;
+
         /// Where each one stands: its model, the spot between its wheels, the way it faces.
         public static readonly (string id, Vector3 at, float yaw)[] SummitStands =
         {
@@ -84,6 +87,7 @@ namespace PocketPet
             }
             k.Build(on, "Summit lounge", true, true);
 
+            y.Firm = true; Vector3 Stand(string id) { foreach (var (n, at, _) in SummitStands) if (n == id) return at; return default; } y.SummitHall(x0, z0, x1, z1, Stand("sr22"), Stand("cj4"), Door, navy, gold); SummitOn = on; SummitFolk = y.People;
             // The name: over the open side, over the door, and on a stone by the road.
             Sign(V(x0 - 7.1f, H + 0.76f, cz), 270, "SUMMIT AIRCRAFT", navy, 22, 1.0f, on); Sign(V(x1 + 2.1f, H + 0.76f, cz), 90, "SUMMIT AIRCRAFT", navy, 22, 1.0f, on);
             k = new Kit(); k.Box(stone, V(1560, 0.35f, 1751.5f), V(1.6f, 0.7f, 9)); k.Box(trim, V(1560, 1.9f, 1751.5f), V(0.6f, 2.5f, 8.2f)); k.Box(brass, V(1560, 3.2f, 1751.5f), V(0.7f, 0.12f, 8.4f)); Solids.Add(Rect.MinMaxRect(1559.2f, 1747, 1560.8f, 1756)); foreach (int e in new[] { -1, 1 }) Sign(V(1560 + e * 0.42f, 1.95f, 1751.5f), e * 90, "SUMMIT AIRCRAFT", navy, 7.6f, 1.5f, on);

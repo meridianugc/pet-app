@@ -16,6 +16,7 @@ namespace PocketPet
         }
         readonly List<FieldPart> fieldParts = new List<FieldPart>(); AirYard.Plan fieldPlan; AirHouse fieldHouse, towerHouse; float fieldPartDue; GameObject fieldInside; readonly Dictionary<string, Thing> fieldSpots = new Dictionary<string, Thing>();
         readonly List<Light> fieldLamps = new List<Light>(); readonly List<Vector3> fieldLampAt = new List<Vector3>();
+        static readonly Vector3 JackedAt = new Vector3(1609.6f, AirYard.OnJacks, 1444);
         static readonly Vector3 TowerFoot = new Vector3(1600, 0, 1046); const float TowerHigh = 30, TowerR = 5.4f;
         bool InField => fieldHouse != null && You != null && AirHouse.At(You.transform.position) != null;
 
@@ -34,15 +35,32 @@ namespace PocketPet
             for (int i = 0; i < AirYard.Shops; i++) { int s = i; float z = AirYard.ShopZ(p, i); if (z + 7 < p.PierZ1) Part("Shop " + i, p.PierX0, z - 7, p.PierX0 + 8, z + 7, 46, y => y.InShop(p, s), true); }
             for (int i = 0; i < p.Gates.Length; i++) { int g = i; Part("Gate " + (i + 1), p.PierX1 - 8, p.Gates[i] - 16, p.PierX1, p.Gates[i] + 24, 44, y => y.InGate(p, g), true); }
             Part("Tower", TowerFoot.x - 7, TowerFoot.z - 6, TowerFoot.x + 7, TowerFoot.z + 6, 40, y => y.InTower(TowerFoot, TowerHigh, TowerR, p.Hex));
+            Part("Hangar 1", 1582, 1416, 1632, 1472, 70, y => y.InHangar1(1582, 1416, 1632, 1472, JackedAt, 270, AirSpec.Medium, EastgateAir.Engine, p.Hex)); Part("Hangar 2", 1582, 1484, 1632, 1540, 70, y => y.InHangar2(1582, 1484, 1632, 1540, p.Hex));
             // Where the lamps are: rows in the hall, down below, upstairs, and along the pier.
             for (float x = p.X0 + 8; x < p.X1; x += 11) { fieldLampAt.Add(V3(x, 6.5f, p.Z0 + 5)); fieldLampAt.Add(V3(x, 6.5f, p.Z0 + 13)); foreach (float z in new[] { core + 5, core + 16 }) { fieldLampAt.Add(V3(x, AirYard.Lift0 + 3.6f, z)); if (x < D + 32) fieldLampAt.Add(V3(x, 2.7f, z)); } } for (float z = n + 6; z < p.PierZ1; z += 11) { fieldLampAt.Add(V3(p.PierX0 + 5, AirYard.Lift0 + 2.6f, z)); fieldLampAt.Add(V3(p.PierX0 + 15, AirYard.Lift0 + 4.4f, z)); }
             foreach (float e in new[] { -4.2f, 4.2f }) fieldLampAt.Add(TowerFoot + V3(e, 3.4f, 0)); for (float y = 3; y < TowerHigh - 2; y += 6.77f) fieldLampAt.Add(TowerFoot + V3(1.2f, y, 0)); fieldLampAt.Add(TowerFoot + V3(0, TowerHigh + 3.4f, 0));
             FieldStations(p);
         }
 
+        /// The smaller fields: what's going on in their hangars.
+        void PlanFieldSmall(Transform root, int tier)
+        {
+            fieldInside = new GameObject("Inside"); fieldInside.transform.SetParent(root, false); void Part(string name, float x0, float z0, float x1, float z1, bool old) => fieldParts.Add(new FieldPart { Name = name, Area = Rect.MinMaxRect(x0, z0, x1, z1), Near = 60, Draw = y => y.InStripHangar(x0, z0, x1, z1, tier == 2 ? "#1F4E8C" : "#2D6CDF", old) });
+            if (tier <= 1) Part("Hangar 1", 1598, 696, 1634, 728, tier == 0); else { Part("Hangar 1", 1590, 806, 1638, 836, false); Part("Hangar 3", 1590, 872, 1638, 902, false); }
+        }
+
+        FolkGroup summitFolk;
+        /// Summit's people, somebody walking the row with a clipboard, and Walt's crew next door at Second Wind.
+        void SummitPeople()
+        {
+            var on = PocketPet.Town.SummitOn; summitFolk = AddFolk(on, PocketPet.Town.SummitFolk); AirYard.Person P(float x, float z, float yaw, PocketPet.Gesture.Kind does, string model, int look) => new AirYard.Person { At = V3(x, 0, z), Yaw = yaw, Does = does, Model = model, Look = look };
+            Stroll(summitFolk, V3(1494, 0, 1688), V3(1384, 0, 1690), "Suit_Female", 7); Stroll(summitFolk, V3(1530, 0, 1652), V3(1497, 0, 1653), "Casual_Male", 9); Stroll(summitFolk, V3(1290, 0, 1691), V3(1360, 0, 1687), "Suit_Male", 12);
+            AddFolk(on, new[] { P(1113.4f, 1690.6f, 90, PocketPet.Gesture.Kind.Arms, "OldClassy_Male", 3), P(1104, 1680, 300, PocketPet.Gesture.Kind.Wipe, "Worker_Male", 5), P(1100.6f, 1703, 180, PocketPet.Gesture.Kind.Clipboard, "Worker_Female", 8), P(1455.8f, 1652.4f, 200, PocketPet.Gesture.Kind.Wipe, "Worker_Male", 11), P(1404, 1712.4f, 0, PocketPet.Gesture.Kind.Watch, "Casual2_Male", 14) });
+        }
+
         void DrawPart(FieldPart p)
         {
-            var clock = System.Diagnostics.Stopwatch.StartNew(); p.Root = new GameObject(p.Name); p.Root.transform.SetParent(fieldInside.transform, false); var y = FieldYard(p.Root.transform); if (!p.Known) y.House = p.Name == "Tower" ? towerHouse : fieldHouse; p.Known = true; p.Draw(y); p.Folk = AddFolk(p.Root.transform, y.People); FieldStrollers(p); Reach.Sort(p.Root.transform); p.Took = (float)clock.Elapsed.TotalMilliseconds;
+            var clock = System.Diagnostics.Stopwatch.StartNew(); p.Root = new GameObject(p.Name); p.Root.transform.SetParent(fieldInside.transform, false); var y = FieldYard(p.Root.transform); if (!p.Known) y.House = p.Name == "Tower" ? towerHouse : fieldHouse; y.Firm = !p.Known; p.Known = true; p.Draw(y); p.Folk = AddFolk(p.Root.transform, y.People); FieldStrollers(p); Reach.Sort(p.Root.transform); p.Took = (float)clock.Elapsed.TotalMilliseconds;
         }
 
         void DropPart(FieldPart p) { DropFolk(p.Folk); p.Folk = null; FreePlane(p.Root.transform); p.Root = null; }
@@ -50,14 +68,14 @@ namespace PocketPet
         /// People on their way somewhere.
         void FieldStrollers(FieldPart p)
         {
-            var f = fieldPlan; float y = AirYard.Lift0, w = AirYard.WalkX(f), d = f.Door, c = f.Core; if (p.Name == "Check-in") { Stroll(p.Folk, V3(d + 1.2f, 0, f.Z0 + 2.6f), V3(d + 1.2f, 0, c - 10), "Suit_Male", 3); Stroll(p.Folk, V3(d - 30, 0, c - 6.6f), V3(d - 7, 0, c - 6.6f), "Casual_Female", 5); Stroll(p.Folk, V3(d + 36, 0, c - 6.6f), V3(d + 9, 0, c - 6.6f), "Casual2_Male", 8); }
+            var f = fieldPlan; if (f == null) return; float y = AirYard.Lift0, w = AirYard.WalkX(f), d = f.Door, c = f.Core; if (p.Name == "Check-in") { Stroll(p.Folk, V3(d + 1.2f, 0, f.Z0 + 2.6f), V3(d + 1.2f, 0, c - 10), "Suit_Male", 3); Stroll(p.Folk, V3(d - 30, 0, c - 6.6f), V3(d - 7, 0, c - 6.6f), "Casual_Female", 5); Stroll(p.Folk, V3(d + 36, 0, c - 6.6f), V3(d + 9, 0, c - 6.6f), "Casual2_Male", 8); }
             if (p.Name == "Security") Stroll(p.Folk, V3(d + 1, y, c + 4), V3(d + 1, y, c + 13), "Casual3_Female", 4); if (p.Name == "Market") Stroll(p.Folk, V3(f.X0 + 10.6f, y, c + 9), V3(f.X0 + 10.6f, y, f.Z1 - 2), "Casual_Male", 6);
             if (p.Name.StartsWith("Gate ")) { float z = p.Area.yMin + 4; int i = p.Name[5] - '1'; Stroll(p.Folk, V3(f.PierX0 + 9.4f, y, z), V3(f.PierX0 + 9.4f, y, Mathf.Min(z + 32, f.PierZ1 - 3)), i % 2 == 0 ? "Suit_Female" : "Casual2_Male", 2 + i); if (i % 2 == 1) Stroll(p.Folk, V3(w + 2.4f, y, Mathf.Min(z + 30, f.PierZ1 - 3)), V3(w + 2.4f, y, z + 6), "Casual_Female", 9 + i); }
         }
 
         void FieldInTick()
         {
-            FolkTick(); if (fieldPlan == null || fieldInside == null) return; bool here = Abroad.Here == null && !(Inside && !InField) && !InCabin; var me = InCar && MyCar != null ? MyCar.transform.position : You.gameObject.activeInHierarchy ? You.transform.position : Rig.Cam.transform.position; float feet = ParkingGarage.FootY; bool camera = !You.gameObject.activeInHierarchy && !InCar; if (camera) feet = me.y - 1.6f;
+            if (summitFolk == null && PocketPet.Town.SummitFolk != null) SummitPeople(); FolkTick(); if (fieldInside == null) return; bool here = Abroad.Here == null && !(Inside && !InField) && !InCabin; var me = InCar && MyCar != null ? MyCar.transform.position : You.gameObject.activeInHierarchy ? You.transform.position : Rig.Cam.transform.position; float feet = ParkingGarage.FootY; bool camera = !You.gameObject.activeInHierarchy && !InCar; if (camera) feet = me.y - 1.6f;
             if (Time.time >= fieldPartDue)
             {
                 fieldPartDue = Time.time + 0.12f; FieldPart next = null; float best = 1e9f; bool gone = false; float far = InPlane || InCar && Mathf.Abs(MyCar.Speed) > 22 ? 0.6f : 1;
@@ -68,7 +86,7 @@ namespace PocketPet
                 }
                 if (next != null) DrawPart(next);
             }
-            FieldLights(me, feet, here && (InField || camera)); if (!InField || InCar || !here) return; if (You.Current == null) FieldCarry();
+            if (fieldPlan == null) return; FieldLights(me, feet, here && (InField || camera)); if (!InField || InCar || !here) return; if (You.Current == null) FieldCarry();
         }
 
         /// Four lamps that are always the ones nearest to you; they fade over from one spot to the next.

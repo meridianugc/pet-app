@@ -136,9 +136,9 @@ namespace PocketPet
             }
             // The lost bags desk with its shelves of them, carts, benches, posters of places to go.
             Set(k, "kitchenBar", x1 - 2.2f, z1 - 2.4f, 180, 2.8f, 1.06f, 0.7f); Sign(V(x1 - 2.4f, 2.5f, z1 - 0.08f), 180, "LOST BAGS", "#C4453A", 3, 0.44f); Set(k, "computerScreen", x1 - 2.6f, z1 - 2.3f, 0, 0.46f, 0.38f, 0.18f, false, 1.06f); Somebody(x1 - 2.2f, z1 - 1.5f, 180, Gesture.Kind.Write, "Worker_Male"); for (int r = 0; r < 2; r++) { k.Box(steel, V(x1 - 2.4f, 0.5f + r * 0.85f, z1 - 0.4f), V(3.6f, 0.04f, 0.6f), 0, 0.5f, true, true); for (int i = 0; i < 5; i++) Luggage.Lay(k, (Luggage.Kind)((i + r * 2) % 6), i * 2 + r, V(x1 - 3.8f + i * 0.72f, 0.52f + r * 0.85f, z1 - 0.4f), 90); }
-            for (int i = 0; i < 7; i++) Luggage.Trolley(k, V(x0 + 1.0f, 0, core + 2.2f + i * 0.36f), 0, 0, 3, false); Stop(x0, core + 1.4f, x0 + 1.6f, core + 5.4f); foreach (float x in new[] { x0 + 8, x0 + 14, x0 + 26, x0 + 32 }) Set(k, "bench", x, core + 1.0f, 0, 2.4f, 0.46f, 0.5f); Set(k, "vending", x0 + 3.4f, z1 - 0.5f, 180, 0.95f, 1.85f, 0.8f); Set(k, "vending", x0 + 4.6f, z1 - 0.5f, 180, 0.95f, 1.85f, 0.8f); Set(k, "binStation", x0 + 6, z1 - 0.4f, 180, 1.1f, 1.05f, 0.5f);
+            for (int i = 0; i < 7; i++) Luggage.Trolley(k, V(x0 + 1.0f, 0, core + 2.2f + i * 0.36f), 0, 0, 3, false); Stop(x0, core + 1.4f, x0 + 1.6f, core + 5.4f); foreach (float x in new[] { x0 + 5, x0 + 26, x0 + 32 }) Set(k, "bench", x, core + 1.0f, 0, 2.4f, 0.46f, 0.5f); Set(k, "vending", x0 + 3.4f, z1 - 0.5f, 180, 0.95f, 1.85f, 0.8f); Set(k, "vending", x0 + 4.6f, z1 - 0.5f, 180, 0.95f, 1.85f, 0.8f); Set(k, "binStation", x0 + 6, z1 - 0.4f, 180, 1.1f, 1.05f, 0.5f);
             string[] sky = { "#7EC3E8", "#F2A65A", "#5D8AA8", "#F4C9D6" }, land = { "#2E7D5B", "#8E3A32", "#E9EEF2", "#C65AA0" }; string[] town = { "PALM SHORES", "ROME", "STOCKHOLM", "SILVER BAY" }; for (int i = 0; i < 4; i++) { float x = x0 + 10 + i * 6.6f; Poster(k, V(x, 1.65f, z1 - 0.05f), 180, 3.4f, 1.9f, sky[i], land[i], i); Sign(V(x, 0.95f, z1 - 0.12f), 180, town[i], p.Hex, 2.4f, 0.34f); }
-            Up(k, "Baggage claim");
+            ClaimMore(k, x0, x1, core, z1, Top, p); Up(k, "Baggage claim");
         }
 
         /// A picture of somewhere: a sky, a sun, hills or towers in front of it.
@@ -166,7 +166,7 @@ namespace PocketPet
             Set(k, "loungeSofaLong", x0 + 14.8f, core + 1.1f, 0, 2.6f, 0.85f, 0.95f); Set(k, "loungeChair", x0 + 17.6f, core + 1.5f, 300, 0.9f, 0.85f, 0.9f); Set(k, "tableCoffee", x0 + 15, core + 2.7f, 0, 1.2f, 0.42f, 0.6f); Set(k, "homeRug", x0 + 15.2f, core + 2.6f, 0, 3.6f, 0.02f, 2.4f, false, 0.036f); Set(k, "lampRoundFloor", x0 + 12.9f, core + 1, 0, 0.4f, 1.6f, 0.4f); Set(k, "bookcaseOpen", x0 + 20.4f, core + 0.5f, 0, 1.5f, 2, 0.42f); Set(k, "whiteboard", x0 + 11, core + 0.26f, 0, 1.8f, 1.1f, 0.04f, false, 1.2f); Set(k, "waterCooler", x0 + 9.4f, core + 0.6f, 0, 0.36f, 1.25f, 0.36f); Tree(k, x0 + 22.2f, core + 1, 2.0f); Tree(k, x1 - 1, z1 - 1, 2.2f);
             // The duty board: who flies what today, a colored card for each.
             { float x = x0 + 24.6f; k.Box(dark, V(x, 1.7f, core + 0.24f), V(3.4f, 1.5f, 0.05f), 0, 0.5f, true, true); string[] c = { "#2D6CDF", "#E8742A", "#1F9E8A", "#F2C230", "#C4453A" }; for (int r = 0; r < 6; r++) for (int i = 0; i < 9; i++) if ((r * 5 + i * 3) % 7 > 1) k.Box(M(c[(r + i * 2) % 5], 0.3f), V(x - 1.44f + i * 0.36f, 2.22f - r * 0.21f, core + 0.275f), V(0.3f, 0.15f, 0.012f)); Sign(V(x, 2.62f, core + 0.28f), 0, "WHO'S FLYING", p.Trim, 2.2f, 0.26f); Set(k, "desk", x, core + 1.0f, 180, 1.6f, 0.76f, 0.7f); Set(k, "computerScreen", x + 0.3f, core + 0.95f, 0, 0.5f, 0.4f, 0.18f, false, 0.76f); }
-            Up(k, "Crew room"); if (Clear != null) Up(g, "Briefing glass", false);
+            CrewMore(k, x0, x1, core, z1, Top, p); Up(k, "Crew room"); if (Clear != null) Up(g, "Briefing glass", false);
         }
 
         /// The country round the airport with rain, wind and fronts over it.
@@ -216,7 +216,7 @@ namespace PocketPet
         }
 
         /// A desk model of a jet on a stand: half its length is 'half'.
-        static void Model(Kit k, Vector3 at, float yaw, float half, int paint)
+        public static void Model(Kit k, Vector3 at, float yaw, float half, int paint)
         {
             string[] tail = { "#12315E", "#C8372D", "#E8742A", "#1F9E8A", "#5E3FA8" }; var body = M("#F4F5F7", 0.7f); var t = M(tail[paint % 5], 0.6f); var q = Quaternion.Euler(-6, yaw, 0); Vector3 P(float x, float y, float z) => at + q * (V(x, y, z) * half); float r = 0.095f * half; k.Tube(body, P(0, 0, -0.55f), P(0, 0, 0.72f), r, 14, false); k.Tube(body, P(0, 0, 0.72f), P(0, -0.02f, 0.94f), r, 14, false, r * 0.35f); k.Tube(body, P(0, 0, -0.55f), P(0, 0.05f, -1), r, 14, false, r * 0.2f); k.Tube(t, P(0, 0, 0.4f), P(0, 0, 0.43f), r * 1.02f, 14, false);
             foreach (int e in new[] { -1, 1 }) { Both(k, body, P(e * 0.08f, -0.03f, 0.2f), P(e * 0.95f, 0.06f, -0.28f), P(e * 0.95f, 0.06f, -0.38f), P(e * 0.08f, -0.03f, -0.22f)); Both(k, body, P(e * 0.04f, 0.05f, -0.8f), P(e * 0.36f, 0.08f, -0.98f), P(e * 0.36f, 0.08f, -1.05f), P(e * 0.04f, 0.05f, -0.98f)); k.Tube(t, P(e * 0.34f, -0.09f, 0.22f), P(e * 0.34f, -0.09f, 0), 0.05f * half, 10); } Both(k, t, P(0, 0.08f, -0.68f), P(0, 0.42f, -0.98f), P(0, 0.42f, -1.1f), P(0, 0.08f, -0.96f));
@@ -357,7 +357,7 @@ namespace PocketPet
                 default:
                     Town.Fit.Look = Style("#8A6F52", "#4B5B6B", "#9CC9C2", "#DCD5C8", "#6F8290"); for (int n = 0; n < 4; n++) { float z = zc - 4.8f + n * 3.2f; Set(k, "loungeChairRelax", x0 + 1.4f, z, 90, 0.9f, 0.95f, 0.95f); Set(k, "sideTable", x0 + 0.8f, z + 0.9f, 0, 0.45f, 0.5f, 0.45f, false); Set(k, "lampRoundTable", x0 + 0.8f, z + 0.9f, 0, 0.26f, 0.4f, 0.26f, false, 0.5f); } Set(k, "fishCase", x0 + 4.4f, zc - 4.8f, 0, 2.4f, 1.2f, 0.6f); Set(k, "planterBox", x0 + 4.2f, zc + 4.4f, 0, 2.4f, 1.0f, 0.5f); Tree(k, x1 - 0.8f, zb - 0.8f, 2.4f); Tree(k, x0 + 0.7f, za + 0.7f, 2.4f); Set(k, "homeRug", x0 + 3.2f, zc, 90, 5, 0.02f, 3.4f, false, 0.014f); Somebody(x0 + 1.4f, zc - 1.6f, 90, Gesture.Kind.Rest, "Casual_Female", 0.42f); break;
             }
-            Up(k, "Shop " + (i + 1)); if (Clear != null) Up(g, "Shop glass " + (i + 1), false);
+            ShopMore(k, p, i); Up(k, "Shop " + (i + 1)); if (Clear != null) Up(g, "Shop glass " + (i + 1), false);
         }
 
         /// The gates' half of the pier: a desk and a door for each, a moving walkway between them, what stands between the shops.

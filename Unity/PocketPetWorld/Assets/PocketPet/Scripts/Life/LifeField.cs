@@ -345,7 +345,7 @@ namespace PocketPet
             // The hangar beside it, opening onto a gravel lane out to the strip.
             FieldHangar(k, root, 1598, 696, 1634, 728, old, old ? null : "HANGAR 1", "#2D6CDF");
             k.Ground(PocketPet.Surf.Get("gravel", "#A79D8C", 1), Rect.MinMaxRect(1634, 704, Town.FieldRunX - RunHalf(t), 724), 0.009f);
-            FieldTank(k, root, V3(1668, 0, 690), "AVGAS", old ? "#8A7A5A" : "#2D6CDF");
+            FieldTank(k, root, V3(1668, 0, 690), "AVGAS", old ? "#8A7A5A" : "#2D6CDF"); if (!old) FieldYard(root).FuelShack(1677, 687.4f, 1681.6f, 692.6f, "#2D6CDF"); PlanFieldSmall(root, t);
             // Your plane out front, or a dead one sitting in the weeds.
             fieldPark = V3(1664, 0, 714); fieldParkYaw = 90;
             if (old)
@@ -386,7 +386,7 @@ namespace PocketPet
             FieldTwin(root, V3(1622, 0, 748), 180, false);
             FieldSolid(new Rect(1613, 740, 18, 16));
             Top(1613, 740, 1631, 756, 0, 5);
-            FieldRegionalBits(root);
+            FieldRegionalBits(root); PlanFieldSmall(root, 2);
             // Three hangars down the west side, your Skylark out front of the first.
             for (int i = 0; i < 3; i++) FieldHangar(k, root, 1590, 806 + i * 33, 1638, 836 + i * 33, false, "HANGAR " + (i + 1), "#1F4E8C");
             k.Ground(Look.Concrete(0.35f), Rect.MinMaxRect(1638, 804, 1693, 905), 0.013f);

@@ -37,12 +37,13 @@ namespace PocketPet
             {
                 string id = s.Id, n = (shot++).ToString(); var st = stood.Find(x => x.Lost == null && x.S == s); if (st == null) { Check(false, id + ": not standing"); continue; } var turn = Quaternion.Euler(0, st.Yaw, 0); var foot = DoorAt(st);
                 Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; var from = foot + turn * new Vector3(-5, 0, 0); You.Place(from, st.Yaw + 90); yield return Until(() => readyFor == st && readyStep >= 3, 20); bool ready = readyStep >= 3; Check(st.Up && ready, $"{id}: ready as you walk up"); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Focus = foot; Rig.Yaw = st.Yaw + 60; Rig.Pitch = 14; Rig.Distance = 17; Rig.Snap(); yield return snap(n + "-" + id + "-steps", 0.3f);
-                for (int i = 0; i < 60 && !InCabin; i++) { You.Place(Vector3.MoveTowards(You.transform.position, foot + turn * new Vector3(0.6f, 0, 0), 0.12f), st.Yaw + 90); yield return null; }
+                // The stick, pushed: a door only opens to somebody walking.
+                if (!s.SitOnly) { Rig.Yaw = st.Yaw + 90; Rig.Snap(); float unit = Hud.Canvas.scaleFactor; var thumb = new Vector2(150, 150) * unit; Hud.Stick.ShotThumb = thumb; yield return null; for (float w = Time.realtimeSinceStartup; !InCabin && Time.realtimeSinceStartup - w < 14;) { var go = Flat(foot + turn * new Vector3(0.8f, 0, 0) - You.transform.position); go = Quaternion.Euler(0, -Rig.Cam.transform.eulerAngles.y, 0) * go; Hud.Stick.ShotThumb = thumb + new Vector2(go.x, go.z).normalized * 85 * unit; yield return null; } Hud.Stick.ShotThumb = null; yield return null; }
                 if (s.SitOnly && !InCabin) StepAboard(st); else Check(InCabin, id + ": walked in by the steps"); if (!InCabin) StepAboard(st); if (!InCabin) { Check(false, id + ": can't get in at all"); continue; } var o = inCabin;
                 if (!s.SitOnly)
                 {
                     yield return snap(n + "-" + id + "-cabin", 0.3f); AirCabin.Spot seat = null; foreach (var p in o.C.Spots) if (p.Kind == "seat" && (seat == null || Mathf.Abs(p.At.z - s.Z(s.Length * 0.5f)) < Mathf.Abs(seat.At.z - s.Z(s.Length * 0.5f)))) seat = p;
-                    if (seat != null) { o.Seat = seat; var l = SeatLook(seat); o.Yaw = Mathf.Atan2(l.x, l.z) * Mathf.Rad2Deg + (seat.At.x > 0 ? 34 : -34); o.Pitch = 2; yield return snap(n + "-" + id + "-seat", 0.3f); GetUp(); Check(o.C.Floor(o.Me.x, o.Me.z, o.Me.y, out _), id + ": stands up onto the floor"); }
+                    if (seat != null) { o.Seat = seat; var l = SeatLook(seat); o.Yaw = Mathf.Atan2(l.x, l.z) * Mathf.Rad2Deg + (seat.At.x > 0 ? 58 : -58); o.Pitch = 2; yield return snap(n + "-" + id + "-seat", 0.3f); GetUp(); Check(o.C.Floor(o.Me.x, o.Me.z, o.Me.y, out _), id + ": stands up onto the floor"); }
                     Check(o.C.Spots.Exists(p => p.Kind == "pit"), id + ": has a way to the pilot's seat"); Buckle();
                 }
                 yield return snap(n + "-" + id + "-cockpit", 0.3f); Check(CabinAct().Say == "Start up", id + ": the button starts her up");
