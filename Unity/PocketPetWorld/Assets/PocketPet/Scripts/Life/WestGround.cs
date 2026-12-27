@@ -1,0 +1,180 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// The West's land and roads as shapes: bluffs, beach, canyons and mountains as one surface with no seams, and
+    /// the asphalt, curbs, lines and sidewalks laid over it. All in shore metres (West.cs).
+    public partial class Town
+    {
+        /// A surface over a grid of points, with ground patterns laid in metres and soft edges between the slopes.
+        class LandSkin
+        {
+            readonly Dictionary<Material, List<int>> parts = new Dictionary<Material, List<int>>();
+            readonly List<Vector3> v = new List<Vector3>(), n = new List<Vector3>(); readonly List<Vector2> u = new List<Vector2>();
+
+            /// p[i, j]: i along +x, j along +z. pick gives the ground of each square, null for a hole.
+            public void Add(Vector3[,] p, System.Func<int, int, Vector3, Vector3, Material> pick)
+            {
+                int w = p.GetLength(0), h = p.GetLength(1), at = v.Count;
+                for (int i = 0; i < w; i++)
+                {
+                    float along = 0;
+                    for (int j = 0; j < h; j++)
+                    {
+                        if (j > 0) { var d = p[i, j] - p[i, j - 1]; along += Mathf.Sqrt(d.y * d.y + d.z * d.z); }
+                        var a = p[Mathf.Min(i + 1, w - 1), j] - p[Mathf.Max(i - 1, 0), j]; var b = p[i, Mathf.Min(j + 1, h - 1)] - p[i, Mathf.Max(j - 1, 0)];
+                        var nn = Vector3.Cross(b, a); v.Add(p[i, j]); n.Add(nn.sqrMagnitude > 1e-8f ? nn.normalized : Vector3.up); u.Add(new Vector2(p[i, j].x, along + p[i, 0].z) / 2);
+                    }
+                }
+                for (int i = 0; i + 1 < w; i++)
+                    for (int j = 0; j + 1 < h; j++)
+                    {
+                        Vector3 a = p[i, j], b = p[i, j + 1], c = p[i + 1, j + 1], d = p[i + 1, j]; var m = pick(i, j, (a + b + c + d) / 4, Vector3.Cross(c - a, d - b).normalized); if (m == null) continue;
+                        if (!parts.TryGetValue(m, out var t)) parts[m] = t = new List<int>();
+                        int k = at + i * h + j; bool flip = Mathf.Abs(a.y - c.y) > Mathf.Abs(b.y - d.y);
+                        if (flip) { t.Add(k); t.Add(k + 1); t.Add(k + h); t.Add(k + 1); t.Add(k + h + 1); t.Add(k + h); }
+                        else { t.Add(k); t.Add(k + 1); t.Add(k + h + 1); t.Add(k); t.Add(k + h + 1); t.Add(k + h); }
+                    }
+            }
+
+            public GameObject Build(Transform parent, string name)
+            {
+                var mesh = new Mesh { name = Kit.KitMesh, indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+                mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, u); mesh.subMeshCount = parts.Count; int s = 0; var mats = new List<Material>();
+                foreach (var kv in parts) { mesh.SetTriangles(kv.Value, s++); mats.Add(kv.Key); }
+                mesh.RecalculateTangents(); mesh.RecalculateBounds(); MeshPack.Early(mesh);
+                var go = new GameObject(name); go.transform.SetParent(parent, false); go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var r = go.AddComponent<MeshRenderer>(); r.sharedMaterials = mats.ToArray(); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                return go;
+            }
+        }
+
+        static float[] westRows;
+        /// Metres from the highway at which the land is measured: close together on the bluffs, wide apart far away.
+        static float[] WestRows()
+        {
+            if (westRows != null) return westRows;
+            var l = new List<float> { -620, -420, -300, -240, -200, -175, -160, -150, -143, -136, -129, -122, -110, -95, -80, -65, -52, -40, -28, -18, -14, -6, 6, 14, 16, 17.5f };
+            for (float d = 19; d < 50; d += 1.5f) l.Add(d); for (float d = 50; d < 104; d += 4.5f) l.Add(d); l.Add(104); l.Add(104);
+            for (float d = 108; d < 240; d += 5) l.Add(d); for (float d = 240; d < 480; d += 12) l.Add(d); for (float d = 480; d < 1100; d += 32) l.Add(d); for (float d = 1100; d <= 3400; d += 90) l.Add(d);
+            return westRows = l.ToArray();
+        }
+
+        static Material WestLand(Vector3 c, Vector3 n)
+        {
+            float d = c.z - West.C(c.x), x = c.x; float steep = 1 - n.y;
+            if (d < -14) return d < -132 ? WetSand : WestSand;
+            if (d < 17.4f) return WestShoulder;
+            if (d > 480) return steep > 0.14f ? WestScree : Mathf.PerlinNoise(x * 0.01f + 90, c.z * 0.01f + 90) > 0.56f ? WestSage : WestDry;
+            if (steep > 0.13f) return c.y - West.Top(x) * 0.6f > 3 && steep < 0.2f ? WestDry : WestCliff;
+            if (x > -790 && x < 330)
+            {
+                // Beside the highway's cut the bank ends in dry grass, and nothing is paved at its foot.
+                if (c.y < West.Top(x) - 1.5f) return d < 60 ? WestShoulder : WestDry;
+                return d < 56 && x < 60 ? WestLawn : West.CutSide(x, c.z) < 40 ? WestDry : WestPaved;
+            }
+            return x < -1000 && x > -1640 && d < 140 ? WestLawn : WestDry;
+        }
+
+        static readonly Material WestSand = Surf.Get("sand", "#E6D2A6", 1, true), WestShoulder = Surf.Get("dirt", "#B7A488", 1, true), WestCliff = Surf.Get("dirt", "#C2A06F", 0.7f, true), WestScree = Surf.Get("dirt", "#9C8A64", 0.4f, true),
+            WestDry = Surf.Get("grass", "#A3A062", 1, true), WestSage = Surf.Get("grass", "#73804C", 0.6f, true), WestLawn = Surf.Get("grass", "#7FA24C", 1, true), WestPaved = Surf.Get("paving", "#CFC8BB"), WestWalk = Surf.Get("concrete", "#CDC6B8"),
+            WestRoad = Surf.Get("asphalt", "#55575B"), WestCurb = Surf.Get("concrete", "#B9B3A6"), WestSea = Surf.Water("#1F6F86", 0.05f);
+
+        /// The land from the sea bed to the mountains, a strip of coast at a time.
+        IEnumerator WestLandSteps(Transform holder)
+        {
+            WestStage = "ground"; var rows = WestRows(); int h = rows.Length; float x0 = -2100;
+            // (from, to, step): fine along the mile, coarse beyond it.
+            var strips = new List<(float a, float b, float step)>();
+            for (float x = -5700; x < x0; x += 720) strips.Add((x, Mathf.Min(x + 720, x0), 40)); for (float x = x0; x < 400; x += 100) strips.Add((x, x + 100, 4)); for (float x = 400; x < 3300; x += 725) strips.Add((x, x + 725, 29));
+            foreach (var (a, b, step) in strips)
+            {
+                int w = Mathf.RoundToInt((b - a) / step) + 1; var p = new Vector3[w, h];
+                for (int i = 0; i < w; i++)
+                {
+                    float x = a + (b - a) * i / (w - 1), c = West.C(Mathf.Max(x, -2700)) + (x < -2700 ? (x + 2700) * 0.543f : 0);
+                    for (int j = 0; j < h; j++)
+                    {
+                        float z = c + rows[j], y = West.Ground(x, z, j + 1 < h && rows[j + 1] == rows[j]);
+                        // Under a road the land dips out of the way.
+                        if (rows[j] > -16 && rows[j] < 470) { var r = West.RoadAt(x, z, 0.5f); if (r != null || Mathf.Abs(rows[j]) < 13.8f && x < 120) y -= 0.35f; }
+                        p[i, j] = V(x, y, z);
+                    }
+                    if (i % 3 == 2) yield return null;
+                }
+                var skin = new LandSkin();
+                skin.Add(p, (i, j, c, n) => rows[j] == rows[j + 1] && Mathf.Abs(c.x - West.TubeX) < 27 ? null : rows[j + 1] <= 104 && rows[j + 1] > 99 && Mathf.Abs(c.x - West.TubeX) < 27 && rows[j] == rows[j + 1] ? null : WestLand(c, n));
+                skin.Build(holder, "Coast " + a); yield return null;
+            }
+            WestStage = "sea";
+            var sea = new LandSkin(); var q = new Vector3[41, 21];
+            for (int i = 0; i <= 40; i++) for (int j = 0; j <= 20; j++) q[i, j] = V(-6500 + i * 250, West.SeaY, -4600 + 4490 * (1 - Mathf.Pow(1 - j / 20f, 2)) + West.C(Mathf.Clamp(-6500 + i * 250, -2700, 0)) * j / 20f);
+            sea.Add(q, (i, j, c, n) => WestSea); var go = sea.Build(holder, "Pacific"); go.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        // ---------- Roads ----------
+
+        /// The road from s0 to s1: asphalt, lines, curbs, sidewalks and crosswalks.
+        IEnumerator WestRoadSteps(West.Road r, float s0, float s1)
+        {
+            var k = new Kit { Chart = true }; int rank = West.Roads.IndexOf(r); float up = 0.036f - rank * 0.0016f, H = r.Half; var white = Pt("#F1EFE8", 0.2f); var yellow = Pt("#F2B92E", 0.25f);
+            int n = Mathf.Max(1, Mathf.CeilToInt((s1 - s0) / 4)); var pts = new List<(Vector3 p, Vector3 right, float s)>();
+            for (int i = 0; i <= n; i++) { float s = Mathf.Lerp(s0, s1, i / (float)n); var p = r.At(s, out _); r.At(Mathf.Clamp(s - 2, 0, r.Len), out var d0); r.At(Mathf.Clamp(s + 2, 0, r.Len - 0.01f), out var d1); var d = d0 + d1; d.y = 0; d.Normalize(); pts.Add((p, V(d.z, 0, -d.x), s)); }
+            Vector3 At((Vector3 p, Vector3 right, float s) q, float lat, float y) => q.p + q.right * lat + Vector3.up * y;
+            void Strip(Material m, int i, float l0, float y0, float l1, float y1) { var a = pts[i]; var b = pts[i + 1]; k.Quad(m, At(a, l0, y0), At(b, l0, y0), At(b, l1, y1), At(a, l1, y1), new Vector2(l0, a.s) / 2, new Vector2(l0, b.s) / 2, new Vector2(l1, b.s) / 2, new Vector2(l1, a.s) / 2); }
+            // Another road here? Then no curb, no sidewalk and no lines run through it.
+            bool Met(Vector3 q, float pad) { foreach (var o in West.Roads) { if (o == r) continue; float reach = o.Half + pad; if (q.x < o.Box.xMin - reach || q.x > o.Box.xMax + reach || q.z < o.Box.yMin - reach || q.z > o.Box.yMax + reach) continue; if (o.Off(q.x, q.z, out float y, out _) < reach && Mathf.Abs(y - q.y) < 2) return true; } return false; }
+            for (int i = 0; i < n; i++)
+            {
+                var a = pts[i]; var b = pts[i + 1]; var mid = (a.p + b.p) / 2; bool tube = r == West.Pch && mid.z > West.PortalZ;
+                Strip(WestRoad, i, -H, up, H, up); bool met = Met(mid, 1.5f);
+                foreach (int e in new[] { -1, 1 })
+                {
+                    var side = mid + a.right * e * (H + 1); if (Met(side, 0.2f)) continue; float w = tube ? 0.6f : r.Walk; if (e > 0) { }
+                    void S(Material m, float l0, float y0, float l1, float y1) { if (e > 0) Strip(m, i, l0, y0, l1, y1); else Strip(m, i, -l1, y1, -l0, y0); }
+                    S(WestCurb, H - 0.02f, up, H, 0.14f); S(WestCurb, H, 0.14f, H + 0.3f, 0.14f); S(WestWalk, H + 0.3f, 0.14f, H + w, 0.13f); S(WestCurb, H + w, 0.13f, H + w + 0.7f, -0.6f);
+                    if (!met) S(white, H - 0.45f, up + 0.008f, H - 0.32f, up + 0.008f);
+                }
+                if (met) continue;
+                float y = up + 0.008f;
+                if (r == West.Pch)
+                {
+                    // Two lanes each way with a turning lane between: solid yellow outside, dashes inside.
+                    foreach (int e in new[] { -1, 1 }) { Strip(yellow, i, e * 1.7f - 0.06f, y, e * 1.7f + 0.06f, y); if (i % 3 == 0) { Strip(yellow, i, e * 1.45f - 0.06f, y, e * 1.45f + 0.06f, y); Strip(white, i, e * 5.6f - 0.07f, y, e * 5.6f + 0.07f, y); } }
+                }
+                else
+                {
+                    foreach (int e in new[] { -1, 1 }) Strip(yellow, i, e * 0.13f - 0.055f, y, e * 0.13f + 0.055f, y);
+                    if (r.Lanes == 4 && i % 3 == 0) foreach (int e in new[] { -1, 1 }) Strip(white, i, e * (H * 0.46f) - 0.06f, y, e * (H * 0.46f) + 0.06f, y);
+                }
+                if (i % 12 == 11) yield return null;
+            }
+            // Crosswalks where a street meets it.
+            foreach (var o in West.Roads)
+            {
+                if (o == r || r == West.Pch && o == West.Incline) continue;
+                for (int i = 0; i < n; i++)
+                {
+                    var a = pts[i]; var b = pts[i + 1]; float da = o.Off(a.p.x, a.p.z, out _, out _), db = o.Off(b.p.x, b.p.z, out _, out _), edge = o.Half + 2.2f;
+                    if ((da - edge) * (db - edge) > 0) continue; float t = Mathf.Abs(da - edge) / Mathf.Max(Mathf.Abs(da - db), 0.01f); var c = Vector3.Lerp(a.p, b.p, t); var f = (b.p - a.p).normalized;
+                    for (float l = -H + 0.7f; l < H - 0.4f; l += 1.2f) { var q = c + a.right * l + Vector3.up * (up + 0.012f); var x = a.right * 0.28f; var z = f * 1.4f; k.Quad(white, q - x - z, q - x + z, q + x + z, q + x - z, Vector2.zero, Vector2.up, Vector2.one, Vector2.right); }
+                }
+            }
+            var build = k.BuildSteps(root, r.Name, false, true); while (build.MoveNext()) yield return null;
+        }
+
+        /// A tall street light with its arm over the road.
+        void RoadLamp(Kit k, Vector3 at, Vector3 over, float high = 9)
+        {
+            k.Beside(t => PocketPet.Pole.Stand(t, "coast" + high, at, Quaternion.LookRotation(over), high + 0.3f, Vector3.forward, LampGlows, (post, bulb, glare) =>
+            {
+                var steel = Pt("#A9B0B4", 0.6f); post.Cyl(Sf("concrete", "#B9B3A6"), Vector3.zero, 0.26f, 0.5f, 10); post.Cyl(steel, V(0, 0.5f, 0), 0.1f, high - 1, 10, false, 0.5f, 0.065f);
+                Vector3 a = V(0, high - 0.6f, 0), b = V(0, high, 0.7f), c = V(0, high + 0.12f, 2.6f); post.Tube(steel, a, b, 0.05f, 8, false); post.Tube(steel, b, c, 0.045f, 8, false); post.Box(steel, c + V(0, 0, 0.35f), V(0.3f, 0.12f, 0.8f)); post.Box(Pt("#EDE9DC", 0.7f), c + V(0, -0.07f, 0.35f), V(0.22f, 0.03f, 0.62f), 0, 0.5f, true, true);
+                bulb.Box(Shapes.Glow(Shapes.Hex("#FFE6BA")), c + V(0, -0.075f, 0.35f), V(0.23f, 0.035f, 0.63f), 0, 0.5f, true, true);
+                glare.Quad(LampPool, V(-6.5f, 0.08f, -4), V(-6.5f, 0.08f, 9.5f), V(6.5f, 0.08f, 9.5f), V(6.5f, 0.08f, -4), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
+            }));
+        }
+    }
+}
