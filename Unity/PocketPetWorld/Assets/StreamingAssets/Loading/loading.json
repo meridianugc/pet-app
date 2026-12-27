@@ -1,16 +1,28 @@
 {
  "pictures": [
   {
+   "file": "strip-night.jpg",
+   "place": "Palm Shores"
+  },
+  {
+   "file": "manor.jpg",
+   "place": "Cliffside Manor"
+  },
+  {
    "file": "main-street.jpg",
-   "place": "Main Street, Maple City"
+   "place": "Main Street"
   },
   {
    "file": "pinecrest.jpg",
    "place": "Pinecrest"
   },
   {
-   "file": "downtown.jpg",
-   "place": "Downtown"
+   "file": "santa-monica.jpg",
+   "place": "Santa Monica"
+  },
+  {
+   "file": "strip.jpg",
+   "place": "Palm Shores"
   }
  ],
  "tips": [

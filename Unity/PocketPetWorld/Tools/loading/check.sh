@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")/../.."
 OUT=$1; mkdir -p "$OUT"; W=$(mktemp -d); APP=$W/Loading.app; ID=com.meridianugc.loadingtest
 mkdir -p "$APP/Data/Raw"; cp -R Assets/StreamingAssets/Loading "$APP/Data/Raw/"
-xcrun -sdk iphonesimulator clang++ -arch arm64 -mios-simulator-version-min=17.0 -std=c++17 -fobjc-arc -Wno-undeclared-selector -ObjC \
+xcrun -sdk iphonesimulator clang++ -arch arm64 -mios-simulator-version-min=17.0 -std=c++17 -fobjc-arc -Wno-undeclared-selector \
   -framework UIKit -framework QuartzCore -framework Foundation -framework CoreGraphics Assets/Plugins/iOS/PocketPetLoading.mm Tools/loading/host.mm -o "$APP/Loading"
 cat > "$APP/Info.plist" <<P
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

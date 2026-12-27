@@ -9,7 +9,7 @@ namespace PocketPet
 {
     /// The pictures for the loading screen (OnlyShots "loadart"): the game's own places, at the phone's own size,
     /// with no buttons, a few people about and good cars parked where they look best. Pick the best ones,
-    /// run Tools/loading/pictures.py on them, and they land in Assets/StreamingAssets/Loading.
+    /// save them as .jpg in Assets/StreamingAssets/Loading and name them in loading.json there.
     public partial class Life
     {
         IEnumerator LoadArtShots(Func<string, float, IEnumerator> snap, string folder)
