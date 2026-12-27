@@ -1,0 +1,15 @@
+Italia built in 327 s, 2.14 GB used, 696 MB reserved
+    35 of 35 doors, counters and map spots can be reached
+ok    the country has its railway
+FAIL  both trains stand
+line 4164 m, ride 105.3 s, a round 294.6 s, 2.02 GB with the trains
+FAIL  you can stand at the front of Roma Termini
+FAIL  you can stand at the tracks of Roma Termini
+FAIL  you can stand on platform 1 of Roma Termini
+FAIL  you can stand on platform 2 of Roma Termini
+FAIL  you can stand at the front of Venezia Santa Lucia
+FAIL  you can stand at the tracks of Venezia Santa Lucia
+FAIL  you can stand on platform 1 of Venezia Santa Lucia
+FAIL  you can stand on platform 2 of Venezia Santa Lucia
+ok    a train stands in Rome
+FAIL  its doors open
