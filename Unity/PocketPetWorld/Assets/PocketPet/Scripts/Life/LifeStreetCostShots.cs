@@ -16,6 +16,7 @@ namespace PocketPet
         IEnumerator StreetCostShots(Func<string, float, IEnumerator> snap, string folder)
         {
             var log = new StringBuilder(); void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "streetcost-report.txt"), log.ToString()); }
+            Season.Force = new DateTime(2026, 6, 16);      // a plain summer day, like builds from before the seasons
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Save.day = 8; while (!Careers.IsWorkday(Save.day)) Save.day++; Save.wanted = 0; Weather.Force = 0;
             int n = 0; QualitySettings.vSyncCount = 0; Application.targetFrameRate = 1000;
             using var heap = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Used Memory"); using var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count"); using var tris = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
