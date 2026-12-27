@@ -53,6 +53,3 @@ Gun probe: works
       98, -32  0.2 m deep, no way over
       98, -32  0.2 m deep, no way over
 PASS  never ends up inside something  (0 times)
-PASS  sprinting into thin walls stops you  (0 of 24 went through)
-PASS  got over low things in town  (7 climbed, 21 too tall)
-ALL PASSED
