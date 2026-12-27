@@ -41,6 +41,8 @@ namespace PocketPet
         {
             if (Speed == 0) SetSpeed(1);
             if (gunOut || GunNow < 0 && Save.knife < 0) return;
+            if (OnTug) return;
+            if (You.Bike != null) You.Bike.Dismount();      // off the bike first, then the weapon
             if (GunNow < 0) knifeOut = true;
             You.CancelAll(); if (fistsOn) LowerFists();
             gunOut = true;
