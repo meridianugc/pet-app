@@ -1,26 +1,27 @@
-cost  fog: 1149 ms a frame, 2.21 GB
+cost  fog: 1349 ms a frame, 2.27 GB
       rain 0.00 snow 0.00 hail 0.00 mist 1.00 gust 0.27; "Fog's rolling in off the bay. Low beams, and go easy till it burns off."
-cost  rain: 794 ms a frame, 2.22 GB
+cost  rain: 1024 ms a frame, 2.26 GB
       rain 0.70 snow 0.00 hail 0.00 mist 0.00 gust 0.28; "And it's raining. Wipers on, everybody."
-cost  hail: 846 ms a frame, 2.21 GB
+cost  hail: 1033 ms a frame, 2.30 GB
       rain 0.00 snow 0.00 hail 1.00 mist 0.00 gust 0.40; "Hail this afternoon. If you love your car, put a roof over it."
-cost  heat: 888 ms a frame, 2.21 GB
+cost  heat: 1019 ms a frame, 2.30 GB
       rain 0.00 snow 0.00 hail 0.00 mist 0.00 gust 0.27; "High of 97. It's a scorcher. The road out there looks like a lake, and it isn't one."
-cost  wind: 934 ms a frame, 2.17 GB
+cost  wind: 1083 ms a frame, 2.30 GB
       rain 0.00 snow 0.00 hail 0.00 mist 0.00 gust 1.00; "Hold on to your hat. Wind all day, and the power company is already sweating."
-cost  snowfall: 962 ms a frame, 2.18 GB
+cost  snowfall: 1201 ms a frame, 2.32 GB
       rain 0.00 snow 1.00 hail 0.00 mist 0.00 gust 0.40; "Look out the window, it's snowing. Leave early and brake even earlier."
-cost  blizzard: 968 ms a frame, 2.19 GB
+cost  blizzard: 1175 ms a frame, 2.31 GB
       rain 0.00 snow 1.00 hail 0.00 mist 0.00 gust 1.00; "This is a real one, folks. Blizzard. Pinecrest Pass is closed, and if you don't have to drive, don't."
-WRONG the gate on the pass is down
+WRONG the gate on the pass is down: no gate
 ok    the power's out
 ok    and back on
-WRONG manholes steam on a cold morning: 0 of 6
+ok    manholes steam on a cold morning: 6 of 6
 ok    sprinklers at six: 3
 ok    pigeons on the sidewalk
 ok    and they go up when you come close
-WRONG and come down somewhere else
+ok    and come down somewhere else
 ok    a paper box on the street
       "CITY COUNCIL VOTES TO TALK ABOUT THE BRIDGE AGAIN"
+ok    the neon hangs
 ok    your steps are in snow
-3 things wrong
+1 things wrong

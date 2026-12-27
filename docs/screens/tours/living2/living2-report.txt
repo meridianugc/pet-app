@@ -6,38 +6,38 @@ PASS  is out: Hot dog cart
 PASS  you can: Hot dog · $5  ($49995 to $49990)
 PASS  there's room for: Chess player  ((-39.3, 0.0, -40.1) facing (-1.0, 0.0, 0.0))
 PASS  is out: Chess player
-PASS  you can: Play a game · $20  ($49990 to $50010)
+PASS  you can: Play a game · $20  ($49990 to $49970)
 PASS  there's room for: Man on a crate  ((91.4, 0.0, -68.1) facing (0.0, 0.0, 1.0))
 PASS  is out: Man on a crate
-PASS  you can: Take a flyer · $1  ($50010 to $50009)
-PASS  there's room for: Window washer  ((-8.1, 0.0, -68.0) facing (0.0, 0.0, 1.0))
+PASS  you can: Take a flyer · $1  ($49970 to $49969)
+PASS  there's room for: Window washer  ((-6.6, 0.0, -68.0) facing (0.0, 0.0, 1.0))
 PASS  is out: Window washer
-PASS  you can: Say hi  ($50009 to $50009)
+PASS  you can: Say hi  ($49969 to $49969)
 PASS  there's room for: Ray  ((45.5, 0.0, -79.6) facing (-1.0, 0.0, 0.0))
 PASS  is out: Ray
-PASS  you can: Give $5  ($50009 to $50004)
+PASS  you can: Give $5  ($49969 to $49964)
 PASS  people stop to listen  (1 at once)
 PASS  the guitar plays
 PASS  a gun in your hand turns heads  (0 looking, 0 hurrying off)
 PASS  somebody kneels to pet Mochi
-PASS  people jump clear of your car  (13 jumped)
+PASS  people jump clear of your car  (11 jumped)
 PASS  and the car doesn't go through them  (0 frames touching)
-PASS  people film you and it lands on Glimmer  (5000 to 5093)
-PASS  people run for a door when it pours  (15 running)
+PASS  people film you and it lands on Glimmer  (5000 to 5178)
+PASS  people run for a door when it pours  (14 running)
 PASS  it happens: Snatch
 PASS  the thief gets the bag
-PASS  and runs  (13.6 m in 3 s)
+PASS  and runs  (13.4 m in 3 s)
 PASS  you catch him
-PASS  she thanks you  ($91)
+PASS  she thanks you  ($78)
 PASS  it happens: Proposal
 PASS  they said yes and walk on together
 PASS  it happens: Breakup
 PASS  one of them walks away
 PASS  it happens: Wallet
-FAIL  you pick it up  (wallet (35.0, 0.0, -50.9), you (35.0, 0.0, -50.9), over True)
-FAIL  and give it back  ($0)
+PASS  you pick it up  (wallet (34.9, 0.0, -55.3), you (34.9, 0.0, -55.3), over True)
+PASS  and give it back  ($20)
 PASS  it happens: LostDog
 PASS  the dog comes with you
 PASS  home again
 PASS  no errors  (0 errors)
-2 to look at
+ALL GOOD
