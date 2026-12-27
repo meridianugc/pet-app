@@ -74,7 +74,8 @@ static id Shared(id self, SEL how, NSUInteger length, MTLResourceOptions options
     if (b) { shared++; saved += Pages(length) - length; } else failed++;
     os_unfair_lock_unlock(&lock);
     if (!b) return engines(self, how, length, options);
-    memset([(id<MTLBuffer>)b contents], 0, length);      // a buffer of its own starts empty too
+    // A buffer of its own starts empty too. Asking for its contents makes ARC hold on to it until the pool empties.
+    @autoreleasepool { memset([(id<MTLBuffer>)b contents], 0, length); }
     return b;
 }
 
