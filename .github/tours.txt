@@ -1,9 +1,1 @@
-eyescontrols
-sniper
-armor
-heli
-jets
-navy
-stealth
-eyesfists
-tactics
+eyesmenus
