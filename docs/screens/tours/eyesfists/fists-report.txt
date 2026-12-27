@@ -1,28 +1,36 @@
-PASS  Jab lands  (4.7 damage, 1.07 m apart)
-PASS  Cross lands  (1.4 damage, 1.20 m apart)
-PASS  HookLeft lands  (10.9 damage, 1.03 m apart)
-PASS  HookRight lands  (11.7 damage, 1.03 m apart)
-PASS  Uppercut lands  (14.8 damage, 1.04 m apart)
-PASS  Body lands  (9.4 damage, 1.03 m apart)
-PASS  Shove lands  (1.0 damage, 1.13 m apart)
-PASS  a block takes most of it  (99)
-PASS  an open guard hurts  (84)
+PASS  Jab lands  (4.7 damage, 0.93 m apart)
+PASS  Cross lands  (1.4 damage, 1.01 m apart)
+PASS  HookLeft lands  (10.9 damage, 1.02 m apart)
+PASS  HookRight lands  (11.7 damage, 1.02 m apart)
+PASS  Uppercut lands  (14.8 damage, 0.84 m apart)
+PASS  Body lands  (9.4 damage, 0.92 m apart)
+PASS  Shove lands  (1.0 damage, 1.10 m apart)
+PASS  a block takes most of it  (100)
+PASS  an open guard hurts  (89)
 PASS  you've got them by the shirt  (Held)
 PASS  thrown off their feet  (Floor)
-PASS  and back up again  (Swing, (-21.4, 0.0, -61.3))
+PASS  and back up again  (Swing, (-21.5, 0.0, -61.2))
 PASS  offered to pick up  ()
 PASS  picked up  ()
-PASS  bottle connects  (19)
+PASS  bottle connects  (10)
 PASS  it broke  ()
 PASS  bat connects  (29)
 PASS  it broke  ()
-PASS  they fight back  (6 swings)
-PASS  they end up on the ground  (Floor with 0 after 10.5 s)
+PASS  they fight back  (5 swings)
+PASS  they end up on the ground  (Floor with 0 after 12.4 s)
 PASS  a black eye  ()
 PASS  they get up again later  (run)
 PASS  some give up  (Quit)
 PASS  and leave  ()
 PASS  they can knock you out  ()
-PASS  and you wake up where you fell  (health 34, (-22.3, 0.0, -60.7))
-PASS  no errors  (0)
-ALL GOOD
+PASS  and you wake up where you fell  (health 34, (-22.1, 0.0, -60.6))
+ERROR  Error: [PocketPet] Glitch in CombatTick: InvalidOperationException: Collection was modified; enumeration operation may not execute.
+System.InvalidOperationException: Collection was modified; enumeration operation may not execute.
+  at System.Collections.Generic.List`1+Enumerator[T].MoveNextRare () [0x00013] in <5f09107de5d04cda937f8be8ae65a848>:0 
+  at System.Collections.Generic.List`1+Enumerator[T].MoveNext () [0x0004a] in <5f09107de5d04cda937f8be8ae65a848>:0 
+  at PocketPet.Life.PocketTick (System.Single dt) [0x0023e] in <ecb5c2dd999d433a83fddd09b71c3e8d>:0 
+  at PocketPet.Life.CombatTick () [0x00709] in <ecb5c2dd999d433a83fddd09b71c3e8d>:0 
+  at PocketPet.Life.Update () [0x00482] in <ecb5c2dd999d433a83fddd09b71c3e8d>:0 
+
+FAIL  no errors  (1)
+1 FAILED

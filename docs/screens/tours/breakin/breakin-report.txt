@@ -1,2 +1,0 @@
-FAIL  people live here  (0)
-FAIL  in houses with a front door  (0)
