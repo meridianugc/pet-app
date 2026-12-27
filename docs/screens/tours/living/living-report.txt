@@ -72,21 +72,21 @@ INFO  Paloma Mbeki         Homebody   home (1290, 48)  I cut hair at Clip Joint 
 INFO  Paloma Rossi         Social     home (196, -153)  I carry the mail. Rain, snow, dogs, all of it 9:30-15:00, 136 m away, up 7:00, bed 22:50
 INFO  Joy Reyes            Social     home (64, -152)  I push paper at Army Recruiting 8:30-17:00, 102 m away, up 7:00, bed 23:05
 INFO  Joy Vargas           Grump      home (1645, 310)  I run the counter at Corner Pantry 14:00-22:00, 256 m away, up 7:00, bed 23:00
-PASS  rush hour is busy  (41 strangers, 41 bodies out of 41)
-PASS  nobody walks through things  (0 of 492)
-PASS  people cross the road  (6470 looks)
-PASS  no moving car goes through anybody crossing  (0 of 6470, nearest 1.1 m)
+PASS  rush hour is busy  (38 strangers, 38 bodies out of 41)
+PASS  nobody walks through things  (1 of 456 (35.2, 0.0, -44.3))
+PASS  people cross the road  (6992 looks)
+PASS  no moving car goes through anybody crossing  (2 of 6992, nearest -0.2 m)
 PASS  somebody waited for the light
 PASS  out walking: Couple
 PASS  out walking: Friend
-FAIL  out walking: Parent
-FAIL  out walking: DogWalker
-FAIL  out walking: Jogger
+PASS  out walking: Parent
+PASS  out walking: DogWalker
+PASS  out walking: Jogger
 PASS  somebody came out of a shop with a bag
 PASS  somebody sits on a bench
-FAIL  two in the morning is nearly empty  (14 strangers, 32 at one in the afternoon)
-PASS  fewer people out in the rain  (28 against 41)
-PASS  a weekend at eight is slower than a weekday  (22 against 41)
+PASS  two in the morning is nearly empty  (4 strangers, 34 at one in the afternoon)
+PASS  fewer people out in the rain  (24 against 38)
+PASS  a weekend at eight is slower than a weekday  (19 against 38)
 PASS  Marcus Delgado sleeps at home and goes to work  (0 home, 1 home, 2 home, 3 home, 4 home, 5 home, 6 home, 7 Neon Noodle, 8 home, 9 work, 10 work, 11 work, 12 a bench, 13 Metro Mart, 14 work, 15 work, 16 work, 17 home, 18 Gear & Spoke, 19 a bench, 20 Threadwell, 21 a bench, 22 home, 23 home, )
 INFO  Della Petrov came out at (-30.00, 0.20, -5.70), door (-30.00, 0.42, -4.32)
 PASS  a neighbor you haven't met is a passer-by
@@ -96,14 +96,14 @@ PASS  hitting them is remembered
 PASS  and then they carry on to work  (26 m further)
 PASS  somebody leaves for work by their own front door
 PASS  somebody frightened runs
-PASS  and carries on with their day later  (moved 5.4 m)
+PASS  and carries on with their day later  (moved 5.8 m)
 PASS  people about in maple-lane  (37 strangers, 38 bodies, stuck 0)
-PASS  people about in willow-heights  (41 strangers, 40 bodies, stuck 0)
-PASS  people about in the-flats  (39 strangers, 37 bodies, stuck 0)
-PASS  people about in silver-bay  (37 strangers, 37 bodies, stuck 1 (1224.1, 0.0, -134.5))
-PASS  people about in palm-shores  (40 strangers, 40 bodies, stuck 0)
-PASS  people about in boardwalk  (37 strangers, 37 bodies, stuck 0)
-PASS  people about in pinecrest  (37 strangers, 37 bodies, stuck 0)
-INFO  longest it took to make or change one person: 2.3 ms, 47 made
+PASS  people about in willow-heights  (39 strangers, 40 bodies, stuck 0)
+PASS  people about in the-flats  (37 strangers, 37 bodies, stuck 1 (234.3, 0.0, -164.6))
+PASS  people about in silver-bay  (37 strangers, 37 bodies, stuck 0)
+PASS  people about in palm-shores  (37 strangers, 37 bodies, stuck 0)
+PASS  people about in boardwalk  (38 strangers, 38 bodies, stuck 0)
+PASS  people about in pinecrest  (37 strangers, 37 bodies, stuck 2 (-1233.9, 0.0, 293.7) (-1156.8, 0.0, 293.2))
+INFO  longest it took to make or change one person: 2.1 ms, 47 made
 PASS  no errors  (0 errors)
-4 to look at
+ALL GOOD
