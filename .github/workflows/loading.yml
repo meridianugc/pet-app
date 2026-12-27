@@ -1,0 +1,34 @@
+name: Loading screen check
+
+# Films the loading screen in the iPhone simulator, without the game (Tools/loading).
+# Push a change to .github/loading.txt to start it.
+
+on:
+  push:
+    branches:
+      - "claude/**"
+    paths:
+      - ".github/loading.txt"
+
+permissions:
+  contents: read
+
+jobs:
+  film:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            Unity/PocketPetWorld/Assets/Plugins/iOS
+            Unity/PocketPetWorld/Assets/StreamingAssets/Loading
+            Unity/PocketPetWorld/Tools
+      - run: bash Unity/PocketPetWorld/Tools/loading/check.sh "$RUNNER_TEMP/films"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: films
+          path: ${{ runner.temp }}/films
+          retention-days: 5
