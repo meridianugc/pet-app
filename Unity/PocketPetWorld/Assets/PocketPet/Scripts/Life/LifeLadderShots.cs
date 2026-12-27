@@ -48,8 +48,9 @@ namespace PocketPet
                 if (c.Into != null)
                 {
                     for (float t = 0; t < 20 && !You.Lying; t += Time.deltaTime) yield return null;
-                    yield return Play(3); if (picture) yield return Still(Pic(what.Replace(' ', '-')));
-                    Check(what, You.Lying, At(You.transform.position)); You.ResetAll(); yield break;
+                    bool swam = You.Lying; if (picture) yield return Still(Pic(what.Replace(' ', '-')));
+                    for (float t = 0; t < 12 && You.Current != null; t += Time.deltaTime) yield return null;
+                    Check(what, swam && You.Current == null && (Flat(You.transform.position) - Flat(spot)).magnitude < 0.5f, At(You.transform.position)); You.ResetAll(); yield break;
                 }
                 for (float t = 0; t < 1.5f && !OnLadder; t += Time.deltaTime) yield return null;
                 if (!OnLadder) { Check(what, false, "never got on"); yield break; }
@@ -93,6 +94,7 @@ namespace PocketPet
             Home.SetEstate(1); yield return null;
             yield return Try("your pool", Rooftops.Climbs.Find(c => c.Into != null && !c.Gone));
 
+            Save.realty.apts = true;     // the pool is for residents
             // ----- A tower: the step ladder on a floor being fitted out, and the pool -----
             foreach (var (kind, floor, name) in new[] { (1, 2, "a tower pool"), (2, 0, "a tower step ladder"), (3, 0, "a tower step ladder"), (4, 0, "a tower step ladder") })
             {
@@ -131,7 +133,7 @@ namespace PocketPet
             // ----- Norrhamn -----
             LeaveOffice(); yield return Play(1); Hud.CloseModal();
             var land = Abroad.Lands.Find(l => l.Id == "sweden");
-            yield return BuildLand(land, null); Abroad.Here = land; Save.abroad = land.Id; land.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null;
+            Rig.Cam.enabled = false; yield return BuildLand(land, null); Rig.Cam.enabled = true; Abroad.Here = land; Save.abroad = land.Id; land.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null;
             var wet = Rooftops.Climbs.FindAll(c => c.Dip && c.A.z < -5000); Note("      " + wet.Count + " mooring ladders in Norrhamn");
             int shut = 0; foreach (var c in wet) if (!FeetOk(c.Land, c.Land, out _)) shut++; Check("room to stand by the mooring ladders", wet.Count > 0 && shut <= wet.Count / 5, shut + " of " + wet.Count + " blocked");
             for (int kind = 0; kind < 2; kind++)

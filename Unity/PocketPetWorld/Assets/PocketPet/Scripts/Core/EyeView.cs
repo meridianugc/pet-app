@@ -108,6 +108,24 @@ namespace PocketPet
             if (on) { ApplyEyes(false); Sway(); }
             else if (wasEyes) LeaveEyes();
             if (on && eyeHead != null) HideHead();
+            BackHair(on && EyesBack != Vector3.zero);
+        }
+
+        /// Leaning back on a ladder puts your eyes behind your own shoulders, where long hair hangs: it's left out until you're off.
+        readonly System.Collections.Generic.List<(Renderer r, int slot)> backHair = new System.Collections.Generic.List<(Renderer, int)>();
+        bool backHidden; static Texture2D noHair; static MaterialPropertyBlock noHairBlock;
+        void BackHair(bool hide)
+        {
+            if (hide == backHidden) return;
+            backHidden = hide;
+            if (!hide) { foreach (var (r, slot) in backHair) if (r != null) r.SetPropertyBlock(null, slot); backHair.Clear(); return; }
+            if (noHair == null) { noHair = new Texture2D(1, 1, TextureFormat.RGBA32, false) { name = "No hair" }; noHair.SetPixel(0, 0, Color.clear); noHair.Apply(); }
+            noHairBlock ??= new MaterialPropertyBlock(); noHairBlock.SetTexture("_BaseMap", noHair);
+            foreach (var r in eyeBound.GetComponentsInChildren<Renderer>(true))
+            {
+                var m = r.sharedMaterials;
+                for (int i = 0; i < m.Length; i++) if (m[i] != null && m[i].name.StartsWith("Real hair_")) { r.SetPropertyBlock(noHairBlock, i); backHair.Add((r, i)); }
+            }
         }
 
         void LeaveEyes()
