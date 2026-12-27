@@ -393,8 +393,9 @@ namespace PocketPet
                 v.AddRange(p.V); n.AddRange(p.N); foreach (int i in p.T) t.Add(at + i);
             }
             if (!any) return;
+            MeshThin.Order(t, v);
             var mesh = new Mesh { name = KitMesh, indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
-            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTriangles(t, 0); mesh.RecalculateBounds();
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTriangles(t, 0); mesh.RecalculateBounds(); MeshThin.Mark(mesh, 0, t.Count, true);
             if (release) MeshPack.Finish(mesh); else MeshPack.Early(mesh);
             var go = new GameObject("Shade"); go.transform.SetParent(root, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -498,13 +499,14 @@ namespace PocketPet
                 for (int pass = 0; pass < (split ? 2 : 1); pass++)
                 {
                     var T = !split ? p.T : pass == 0 ? bulk : fine;
+                    bool thin = m.renderQueue <= 2500 && !Shines(m); if (thin) MeshThin.Order(T, p.V);
                     for (int start = 0; start < T.Count;)
                     {
                         // Take whole quads/triangles until the vertex budget is used.
                         if (smap.Length < p.V.Count) { smap = new int[p.V.Count * 2]; smark = new int[p.V.Count * 2]; }
                         var map = smap; var mark = smark; int round = ++sround; var v = sv; var n = sn; var u = su; var t = st;
                         v.Clear(); n.Clear(); u.Clear(); t.Clear();
-                        int k = start;
+                        int k = start, begin = start;
                         while (k < T.Count && v.Count < Max)
                         {
                             for (int q = 0; q < 3; q++)
@@ -520,7 +522,7 @@ namespace PocketPet
                         var mesh = new Mesh { indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
                         mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTangents(Tangents(v, n, u, t)); mesh.SetUVs(0, u); mesh.SetTriangles(t, 0);
                         mesh.RecalculateBounds();
-                        mesh.name = KitMesh;
+                        mesh.name = KitMesh; if (thin) MeshThin.Mark(mesh, begin, t.Count);
                         if (release) MeshPack.Finish(mesh); else MeshPack.Early(mesh);   // the graphics copy is all we need
                         var go = new GameObject(m.name);
                         go.transform.SetParent(root.transform, false);
