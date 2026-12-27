@@ -325,7 +325,7 @@ namespace PocketPet
         IEnumerator WestClosedSteps()
         {
             // Where the slide took the highway: barriers, cones, a sign, and the hillside across the road.
-            var k = new Kit { Chart = true }; float x = West.NorthEnd + 6, c = West.C(x); var wall = Sf("concrete", "#C4BEB0"); string[] tape = { "#F08A2E", "#FBF8F0" };
+            var k = new Kit { Chart = true }; float x = West.NorthEnd + 4, c = West.C(x); var wall = Sf("concrete", "#C4BEB0"); string[] tape = { "#F08A2E", "#FBF8F0" };
             for (int i = -6; i <= 6; i++) { var m = V(x, 0, c + i * 2.3f); Solids.Add(new Rect(x - 0.35f, m.z - 1.2f, 0.7f, 2.4f)); k.Block(wall, m, V(0.62f, 0.5f, 2.2f)); k.Block(wall, m + Vector3.up * 0.5f, V(0.26f, 0.45f, 2.2f)); if (i % 2 == 0) for (int j = 0; j < 8; j++) k.Box(Pt(tape[j % 2], 0.4f), m + V(1.6f, 1.05f, -0.9f + j * 0.25f), V(0.05f, 0.24f, 0.25f), 0, 0.5f, true, true); }
             for (int i = 0; i < 9; i++) { var p = V(x + 6 + i * 2.2f, 0.03f, c - 10 + i * 2.4f); k.Cyl(Pt("#F0702A", 0.35f), p, 0.19f, 0.72f, 12, true, 0.5f, 0.03f); k.Cyl(Pt("#F0702A", 0.35f), p, 0.27f, 0.04f, 4); }
             Sign(V(x + 2.2f, 2.6f, c + 5), 90, "SLIDE AREA  ROAD CLOSED", "#D9641E", 6.4f, 1.2f, root); foreach (float z in new[] { 2.2f, 7.8f }) k.Tube(Pt("#8E959A", 0.5f), V(x + 2.1f, 0, c + z), V(x + 2.1f, 3.2f, c + z), 0.06f, 8);

@@ -96,19 +96,23 @@ namespace PocketPet
         /// Walks everywhere you can walk, from the pier's gate on, and sees whether that ever leads out of the finished mile.
         void WestClosed(Abroad.Land land, Action<string> note)
         {
-            const float Step = 1.5f; var seen = new HashSet<long>(); var todo = new Queue<(int x, int z, float y)>(); long Key(int x, int z) => ((long)x << 32) ^ (uint)z; int outside = 0; string where = ""; float feet = Abroad.Feet;
+            const float Step = 1.5f; var seen = new HashSet<long>(); var todo = new Queue<(int x, int z, float y)>(); long Key(int x, int z) => ((long)x << 32) ^ (uint)z; int outside = 0; string where = ""; var via = new Dictionary<long, long>(); float feet = Abroad.Feet;
             void Begin(float x, float z) { int i = Mathf.RoundToInt(x / Step), j = Mathf.RoundToInt(z / Step); seen.Add(Key(i, j)); todo.Enqueue((i, j, West.Ground(i * Step, j * Step))); }
             Begin(-30, 60); Begin(-400, 0); Begin(-1300, West.TopRoad(-1300)); Begin(-880, 200);
             while (todo.Count > 0 && seen.Count < 1500000)
             {
                 var (i, j, y) = todo.Dequeue(); float x = i * Step, z = j * Step, d = z - West.C(x);
-                if (x < -1842 || x > 337 || d > 420 || x > -780 && x < 180 && z > 212 || x < -960 && x > -1600 && d > 205) { outside++; if (where.Length < 120) where += $" {x:0},{z:0}"; continue; }
+                if (x < -1842 || x > 337 || d > 420 || x > -780 && x < 180 && z > 212 || x < -960 && x > -1600 && d > 205) {
+                    // The first one tells how it got there.
+                    if (outside++ == 0) { long at = Key(i, j); for (int b = 0; b < 10; b++) { where += $" {(at >> 32) * Step:0.0},{(int)(uint)at * Step:0.0}"; if (!via.TryGetValue(at, out at)) break; } }
+                    continue;
+                }
                 var here = West.W(x, y, z);
                 for (int n = 0; n < 4; n++)
                 {
                     int a = i + (n == 0 ? 1 : n == 1 ? -1 : 0), b = j + (n == 2 ? 1 : n == 3 ? -1 : 0); long key = Key(a, b); if (seen.Contains(key)) continue; float ax = a * Step, az = b * Step; if (Mathf.Abs(ax - West.TubeX) < 22 && az > 100) continue;
                     var there = West.W(ax, 0, az); Abroad.Feet = y; bool shut = false; for (int t = 1; t <= 6 && !shut; t++) { var mid = Vector3.Lerp(here, there, t / 6f); shut = land.Hit(new Vector2(mid.x, mid.z), y); } if (shut || land.OnWater(new Vector2(there.x, there.z)) || !Abroad.StepsTo(here, there, y)) continue;
-                    seen.Add(key); todo.Enqueue((a, b, Abroad.Level(there.x, there.z, y)));
+                    seen.Add(key); via[key] = Key(i, j); todo.Enqueue((a, b, Abroad.Level(there.x, there.z, y)));
                 }
             }
             Abroad.Feet = feet; note($"{(outside == 0 ? "PASS" : "FAIL")}  the mile is closed all round: {seen.Count * Step * Step / 1e6f:0.00} sq km to walk on, {outside} ways out{where}");
