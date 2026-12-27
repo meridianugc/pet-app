@@ -143,6 +143,9 @@ namespace PocketPet
             return true;
         }
 
+        /// The black jet is out (LifeHangar.cs).
+        public static bool Hold;
+
         int LaneOf(int jet, int visit) => ((visit * Jets + jet) % 3 + 3) % 3;
 
         /// Seconds until the next wheels touch the west runway.
@@ -172,6 +175,8 @@ namespace PocketPet
             if (near != shown) { shown = near; foreach (Transform c in transform) c.gameObject.SetActive(near); }
             clock += Time.deltaTime;
             if (!near) return;
+            // Something that isn't on any schedule has the west runway: the tower holds everybody else a long way out.
+            if (Hold) { clock = 0; for (int i = 0; i < Jets; i++) { if (jets[i].gameObject.activeSelf) jets[i].gameObject.SetActive(false); was[i] = -1; } radar.Rotate(0, Time.deltaTime * 60, 0); return; }
             // Each jet flies a visit, then comes back four slots later on another lane.
             const float round = Jets * Gap;
             for (int i = 0; i < Jets; i++)
