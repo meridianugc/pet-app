@@ -68,7 +68,7 @@ namespace PocketPet
             void Run(Vector2 a, Vector2 b, Vector2 into, bool edge)
             {
                 a -= into * 0.3f; b -= into * 0.3f; float len = (b - a).magnitude; l.LimitMetres += len; int n = Mathf.Max(1, Mathf.CeilToInt(len / (edge ? 5 : 3))); var up = Vector3.up; var o = new Vector3(into.x, 0, into.y);
-                Vector3 G(float i) { var q = Vector2.Lerp(a, b, i / n); return new Vector3(q.x, Abroad.H(q.x, q.y), q.y); }
+                Vector3 G(float i) { var q = Vector2.Lerp(a, b, i / n); return new Vector3(q.x, l.Height == null ? 0 : l.Height(q.x - l.Origin.x, q.y - l.Origin.y), q.y); }      // not Abroad.H: that says 0 until the country is up
                 for (int i = 0; i < n; i++)
                 {
                     Vector3 p = G(i), q = G(i + 1), m = (p + q) / 2; float w = (q - p).magnitude, u = i * 5 / 3f, v = u + w / 3; var k = K(m.x - l.Origin.x, m.z - l.Origin.y);

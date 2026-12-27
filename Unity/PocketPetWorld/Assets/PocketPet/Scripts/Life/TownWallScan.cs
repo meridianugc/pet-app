@@ -308,7 +308,7 @@ namespace PocketPet
             }
 
             /// Where a rail begins: a deck's edge holds a car a metre in from it.
-            bool RailBy(int at) { int x = at % W, z = at / W; for (int j = Mathf.Max(0, z - 2); j <= Mathf.Min(H - 1, z + 2); j++) for (int i = Mathf.Max(0, x - 2); i <= Mathf.Min(W - 1, x + 2); i++) if ((See[j * W + i] & (Seen | Rail)) != 0) return true; return false; }
+            bool RailBy(int at) { int x = at % W, z = at / W; for (int j = Mathf.Max(0, z - 3); j <= Mathf.Min(H - 1, z + 3); j++) for (int i = Mathf.Max(0, x - 3); i <= Mathf.Min(W - 1, x + 3); i++) if ((See[j * W + i] & (Seen | Rail)) != 0) return true; return false; }
 
             /// The water's edge, or the edge of a drop: you see why you stop, a little before you're in it.
             bool Shore(int from, int at, int reach)

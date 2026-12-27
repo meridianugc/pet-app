@@ -455,13 +455,20 @@ namespace PocketPet
                     k.Quad(ruin || s == 13 ? brick : m, E(a1, f1, g1, yb), E(a1, f1, g1, y), E(a0, f1, g1, y), E(a0, f1, g1, yb), new Vector2(0, 0), new Vector2(0, (y - yb) / 2), new Vector2(3, (y - yb) / 2), new Vector2(3, 0));
                     if (i % 6 == 0) k.Block(pale, E(a0, f1 + 1, g1 + 1, y - 0.8f), new Vector3(1.1f, 0.85f, 1.2f), -a0 * Mathf.Rad2Deg);
                 }
-                // Walls you can't walk through (the floor and the way in stay open).
-                for (float rr = 0; rr <= 1.001f; rr += 0.25f)
+            }
+            // Walls you can't walk through: the stands, in strips half a metre deep that follow the oval, so you stop
+            // where you see stone. The floor and the way in stay open.
+            float in0 = Mathf.Cos(Ang(N * 53 / 72)), in1 = Mathf.Cos(Ang(N * 56 / 72)), si = Mathf.Abs(Mathf.Sin(Ang(N * 53 / 72)));
+            for (float dz = -rz + 0.25f; dz < rz; dz += 0.5f)
+            {
+                float ox = rx * Mathf.Sqrt(1 - dz * dz / (rz * rz)), iz2 = rz - 39, ix2 = Mathf.Abs(dz) < iz2 ? (rx - 39) * Mathf.Sqrt(1 - dz * dz / (iz2 * iz2)) : 0, west = -ix2, east = ix2;
+                if (dz < -iz2 * 0.98f)
                 {
-                    float sx = Mathf.Lerp(rx, rx - 39, rr), sz = Mathf.Lerp(rz, rz - 39, rr);
-                    var mp = E((a0 + a1) / 2, sx, sz, 0) - new Vector3(L.Origin.x, 0, L.Origin.y);
-                    Solid(mp.x - 4, mp.z - 4, mp.x + 4, mp.z + 4);
+                    // Where the ring is broken: from the broken end of one side to the other.
+                    float deep = rx - Mathf.Max(0, rz - Mathf.Abs(dz) / si); west = Mathf.Min(west, in0 * deep); east = Mathf.Max(east, in1 * deep);
                 }
+                if (west > -ox) Solid(cx - ox, cz + dz - 0.25f, cx + west, cz + dz + 0.25f);
+                if (east < ox) Solid(cx + east, cz + dz - 0.25f, cx + ox, cz + dz + 0.25f);
             }
             // The floor: sand on one half, and the walls of the cellars showing on the other.
             float fx = rx - 39, fz = rz - 39;

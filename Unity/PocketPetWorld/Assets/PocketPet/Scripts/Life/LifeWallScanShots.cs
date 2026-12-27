@@ -7,8 +7,9 @@ using UnityEngine;
 
 namespace PocketPet
 {
-    /// Is there anything invisible that stops you? OnlyShots "wallscan" does the whole home map, "wallscanabroad" Italia,
-    /// Sverige and Norrland, "wallscanwest" the West (2100-2139 are pictures of the longest spots). How it looks:
+    /// Is there anything invisible that stops you? OnlyShots "wallscan" does the whole home map, "wallscanitaly",
+    /// "wallscansweden" and "wallscannorrland" one land each (an hour or so; "wallscanabroad" is all three, too long for
+    /// one tour machine), "wallscanwest" the West (2100-2139 are pictures of the longest spots). How it looks:
     /// TownWallScan.cs. wallscan-report.txt says PASS or FAIL and lists every spot; the maps next to it hold every square.
     public partial class Life
     {
@@ -121,7 +122,7 @@ namespace PocketPet
             }
             else
             {
-                foreach (var id in OnlyShots == "wallscanwest" ? new[] { "west" } : new[] { "italy", "sweden", "norrland" })
+                foreach (var id in OnlyShots == "wallscanabroad" ? new[] { "italy", "sweden", "norrland" } : new[] { OnlyShots.Substring(8) })
                 {
                     Save.abroad = id; yield return ResumeAbroad(); var land = Abroad.Here; if (land == null) { Note("FAIL  " + id + " didn't build"); bad++; continue; }
                     var scan = new Town.WallScan(Town, land.Area, land); scan.Decks(); scan.Beat = Beat; Note(id + ": reading the shapes; fences " + land.LimitMetres.ToString("0") + " m, walls cut to their outline: " + land.Fitted); yield return scan.Read(transform, null, Hides);
