@@ -116,6 +116,8 @@ namespace PocketPet
         void PathTo(Vector3 target)
         {
             path.Clear();
+            // Up on a roof: straight across it, or not at all.
+            if (Rooftops.On != null) { if (ClearTo(target)) path.Add(new Vector3(target.x, 0, target.z)); return; }
             var g = Grid;
             var from = HouseGrid.ToCell(transform.position);
             var to = HouseGrid.ToCell(target);
@@ -232,6 +234,8 @@ namespace PocketPet
                             if (path.Count > 0) break;
                         }
                         triedPath = false;
+                        // Down in the street while you're on a roof: out of reach.
+                        if (Rooftops.On != null && (Flat(transform.position) - Flat(job.Thing.Stand)).magnitude > 0.8f) { Queue.RemoveAt(0); return; }
                         var block = job.Act.Blocked?.Invoke(life.Save);
                         if (block == null && !life.CanBuy(life.Save, life.CostOf(job.Act))) block = "Not enough money (needs $" + life.CostOf(job.Act) + ").";
                         if (block != null) { life.Toast(block, true); Queue.RemoveAt(0); return; }
@@ -457,7 +461,7 @@ namespace PocketPet
             var next = transform.position + step;
             var from = HouseGrid.ToCell(transform.position);
             var to = HouseGrid.ToCell(next + dir * 0.25f);
-            bool inGrid = !InTown(next);
+            bool inGrid = !InTown(next) && Rooftops.On == null;
             if (!inGrid && Town.I != null)
             {
                 if (ClearTo(next + dir * 0.25f)) return step;
@@ -542,7 +546,7 @@ namespace PocketPet
                 float want = Mathf.Min(top, Mathf.Max(0.55f, left * 2.0f));
                 pathSpeed = Mathf.MoveTowards(pathSpeed, want, dt * (want > pathSpeed ? 5.5f : 9f));
                 float move = pathSpeed * dt;
-                if (d.magnitude <= move) { transform.position = new Vector3(target.x, 0, target.z); path.RemoveAt(0); step = d; }
+                if (d.magnitude <= move) { transform.position = new Vector3(target.x, Rooftops.On != null ? transform.position.y : 0, target.z); path.RemoveAt(0); step = d; }
                 else { transform.position += d.normalized * move; step = d; }
                 // Start turning into the next leg just before the corner, so turns are curves.
                 var face = d.normalized;

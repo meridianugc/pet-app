@@ -614,7 +614,7 @@ namespace PocketPet
         /// On foot: if a wall stands between you and the camera, bring the camera in to just in front of it.
         static Vector3 WallClip(Vector3 from, Vector3 cam)
         {
-            if (Basement.Here != null) return cam;        // under the ground, the walls up there are out of the way
+            if (Basement.Here != null || Rooftops.On != null) return cam;        // under the ground or up on a roof, the walls out there are out of the way
             cam = Manor.ClipCamera(from, cam);
             var a = new Vector2(from.x, from.z);
             var b = new Vector2(cam.x, cam.z);
