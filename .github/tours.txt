@@ -1,4 +1,2 @@
 ladders
 eyesladders
-climb
-climbup
