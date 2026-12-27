@@ -1,4 +1,8 @@
-nestswest
-nests
-nestsitaly
-nestssweden
+eyesparkour
+parkour
+nestclimb
+nestclimbitaly
+nestclimbsweden
+nestclimbwest
+ladderplan
+ladderplanwest
