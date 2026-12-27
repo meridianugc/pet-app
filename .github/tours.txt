@@ -1,6 +1,2 @@
-memory
-drive
-taps
-eyesfists
-westdrive
-westmem
+eyes1
+phone
