@@ -2,7 +2,7 @@ ok    it's the next one you'd hear about: 7
 ok    the line is built
 ok    you can walk over the crossing
 ok    the gates come down in time: gate 1.0, nose 1100
-info  longest frame without drawing 47 ms
+info  longest frame without drawing 17 ms
 ok    and go back up
 ok    it goes into the hill
 ok    it stops for you: nose 40.5 m away
@@ -16,34 +16,34 @@ ok    jump: they're waiting
 ok    jump: on
 ok    jump: into the bed: delivery-truck
 ok    jump: standing in it: (1516.0, 0.9, 1293.5) floor -1, Truck, Inside
-ok    jump: alongside the flatcar: man-running x 671, (670.9, 0.9, 1294.6) floor -1, Truck, Inside
-ok    jump: on the train: (662.4, 1.2, 1298.3) floor 0, Riding, Inside
+ok    jump: alongside the flatcar: man-running x 671, (671.4, 0.9, 1294.6) floor -1, Truck, Inside
+ok    jump: on the train: (662.9, 1.2, 1298.3) floor 0, Riding, Inside
 ok    jump: carried along: (-0.8, 1.1, 6.4)
-ok    jump: on the coil car: (623.9, 3.1, 1298.4) floor 1, Riding, Inside
-ok    jump: Dutch: detective 92.3[0 ladder] 94.4[1 man-running] 95.9[1] 99.3[1 detective]
+ok    jump: on the coil car: (624.4, 3.1, 1298.4) floor 1, Riding, Inside
+ok    jump: Dutch: detective 92.3[0 ladder] 94.3[1 man-running] 95.9[1] 99.3[1 detective]
 ok    jump: he gives up
-ok    jump: his platform: (491.7, 1.3, 1298.7) floor 2, Riding, Inside
-ok    jump: up on the roof: (468.7, 4.2, 1299.0) floor 3, Riding, Inside
+ok    jump: his platform: (492.6, 1.3, 1298.7) floor 2, Riding, Inside
+ok    jump: up on the roof: (469.5, 4.2, 1299.0) floor 3, Riding, Inside
 ok    jump: along the roof: man-running, no bridge, not a scratch
-ok    jump: the front platform: (324.2, 1.3, 1299.3) floor 4, Riding, Inside
-ok    jump: the pin: (300.9, 1.3, 1299.3) floor 4, Halting, Inside
-ok    jump: stopped: x 230, 171 s left
+ok    jump: the front platform: (325.1, 1.3, 1299.3) floor 4, Riding, Inside
+ok    jump: the pin: (301.7, 1.3, 1299.3) floor 4, Halting, Inside
+ok    jump: stopped: x 231, 171 s left
 ok    jump: a way down: ladder
-ok    jump: on the ground: (223.2, 0.0, 1296.6) floor -1, Standing, Inside
+ok    jump: on the ground: (224.1, 0.0, 1296.6) floor -1, Standing, Inside
 ok    jump: the charge
 ok    jump: climb in: ladder
-ok    jump: inside: (229.6, 1.3, 1298.2) floor 5, Standing, Inside
-ok    jump: can stand by sack 7: (235.35, 1.30, 1298.80)
-ok    jump: can stand by sack 6: (236.15, 1.30, 1298.80)
-ok    jump: can stand by sack 5: (236.95, 1.30, 1298.80)
-ok    jump: can stand by sack 4: (237.75, 1.30, 1298.80)
-ok    jump: can stand by sack 3: (235.35, 1.30, 1298.80)
-ok    jump: can stand by sack 2: (236.15, 1.30, 1298.80)
-ok    jump: can stand by sack 1: (236.95, 1.30, 1298.80)
-ok    jump: can stand by sack 0: (237.75, 1.30, 1298.80)
+ok    jump: inside: (230.5, 1.3, 1298.2) floor 5, Standing, Inside
+ok    jump: can stand by sack 7: (236.21, 1.30, 1298.80)
+ok    jump: can stand by sack 6: (237.01, 1.30, 1298.80)
+ok    jump: can stand by sack 5: (237.81, 1.30, 1298.80)
+ok    jump: can stand by sack 4: (238.61, 1.30, 1298.80)
+ok    jump: can stand by sack 3: (236.21, 1.30, 1298.80)
+ok    jump: can stand by sack 2: (237.01, 1.30, 1298.80)
+ok    jump: can stand by sack 1: (237.81, 1.30, 1298.80)
+ok    jump: can stand by sack 0: (238.61, 1.30, 1298.80)
 ok    jump: the money: 8 sacks, $524,668, 152 s left
-ok    jump: out: (229.6, 0.0, 1296.6) floor -1, Standing, Out, wanted 1, police 0
-ok    jump: in their car: 4723 m
+ok    jump: out: (230.5, 0.0, 1296.6) floor -1, Standing, Out, wanted 1, police 0
+ok    jump: in their car: 4720 m
 ok    jump: got away: bag $524,668, wanted 0
 ok    signal: they're waiting
 ok    signal: on
