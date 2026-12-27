@@ -6,27 +6,28 @@ ok    dinner's for two: fork-and-knife-with-plate
 1978-asleep Bed
 ok    they found it: Cash
 ok    they know now: (9.6, 0.0, 0.5), trust 80
-ERROR [PocketPet] Glitch in CombatTick: InvalidOperationException: Collection was modified; enumeration operation may not execute.
-System.InvalidOperationException: Collection was modified; enumeration operation may not execute.
-  at System.Collections.Generic.List`1+Enumerator[T].MoveNextRare () [0x00013] in <5f09107de5d04cda937f8be8ae65a848>:0 
-  at System.Collections.Generic.List`1+Enumerator[T].MoveNext () [0x0004a] in <5f09107de5d04cda937f8be8ae65a848>:0 
-  at PocketPet.Life.PocketTick (System.Single dt) [0x0023e] in <f0c0790cfe9a4859aaf642750f8b8c1e>:0 
-  at PocketPet.Life.CombatTick () [0x00709] in <f0c0790cfe9a4859aaf642750f8b8c1e>:0 
-  at PocketPet.Life.Update () [0x004a6] in <f0c0790cfe9a4859aaf642750f8b8c1e>:0 
-
 ok    three kids to meet: score 6, step 3
 ok    Ms. Okafor went home
 ok    the kid's here: Ivy
-ERROR NullReferenceException: Object reference not set to an instance of an object
-PocketPet.Life.HandsOf (PocketPet.Avatar a) (at <f0c0790cfe9a4859aaf642750f8b8c1e>:0)
-PocketPet.Life+<Arrives>d__4081.MoveNext () (at <f0c0790cfe9a4859aaf642750f8b8c1e>:0)
-UnityEngine.SetupCoroutine.InvokeMoveNext (System.Collections.IEnumerator enumerator, System.IntPtr returnValueAddress) (at <d47e0e7ff55142a5937853f584f5466d>:0)
-
 ok    a bed of their own: (5.0, 0.4, 9.5)
 ok    a rug to play on: (4.5, 0.0, 2.5)
-WRONG 1986-drawing: gone
-WRONG 1986c-asleep: gone
-ERROR NullReferenceException: Object reference not set to an instance of an object
-PocketPet.Life+<LoveShots>d__4336.MoveNext () (at <f0c0790cfe9a4859aaf642750f8b8c1e>:0)
-UnityEngine.SetupCoroutine.InvokeMoveNext (System.Collections.IEnumerator enumerator, System.IntPtr returnValueAddress) (at <d47e0e7ff55142a5937853f584f5466d>:0)
+1986-drawing Draw
+1986c-asleep Bed
+playing: Sofa
+ok    they ask: (10.5, 0.0, 2.1), trust 87
+ok    and you told them: 0
+ERROR [PocketPet] Glitch in ScoreTick: NullReferenceException: Object reference not set to an instance of an object
+System.NullReferenceException: Object reference not set to an instance of an object
+  at PocketPet.Life.Steps (PocketPet.Life+Housemate m, System.Single dt, UnityEngine.Vector3 me) [0x000cb] in <adc5eaf0ea6d405f8c4d49d4c34da6e8>:0 
+  at PocketPet.Life.MateTick (System.Single dt, UnityEngine.Vector3 me, System.Nullable`1[T] st) [0x0014d] in <adc5eaf0ea6d405f8c4d49d4c34da6e8>:0 
+  at PocketPet.Life.LoveTick () [0x000b8] in <adc5eaf0ea6d405f8c4d49d4c34da6e8>:0 
+  at PocketPet.Life.ScoreTick () [0x0002b] in <adc5eaf0ea6d405f8c4d49d4c34da6e8>:0 
+  at PocketPet.Life.Update () [0x00801] in <adc5eaf0ea6d405f8c4d49d4c34da6e8>:0 
 
+WRONG they need a ride: ride 209, car (16.6, 0.0, -3.5)
+ok    drawing 0
+ok    drawing 1
+ok    drawing 2
+ok    drawing 3
+ok    drawing 4
+2 things wrong

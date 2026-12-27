@@ -1,0 +1,12 @@
+ok    the haunted house stands
+cost  the haunted house from outside: 538 ms a frame, 2.17 GB
+ok    nothing in the way: 0 steps in a wall
+ok    every scare went off: step 6
+ok    and you're out: (-105.9, 0.1, -15.8), times 1
+ok    people in costume: 3
+ok    trick-or-treaters at the door
+ok    no candy: egg on the house
+ok    scrubbed off
+ok    the cookout
+cost  fireworks over the bay: 1022 ms a frame, 2.46 GB
+ALL GOOD
