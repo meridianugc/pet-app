@@ -1,7 +1,7 @@
 ok    in the bank
 ok    the vault is shut
 ok    and opens
-WRONG you notice it yourself
+ok    you notice it yourself
 ok    can photograph The vault door: sees 1
 ok    can photograph The time lock: sees 2
 ok    can photograph The silent button: sees 3
@@ -33,4 +33,4 @@ ok    disguise: out the door: Out, wanted 0
 ok    disguise: in their car: 1410 m
 ok    disguise: got away: bag $152,500, wanted 0
 ok    the shelves stay empty
-1 WRONG
+ALL GOOD
