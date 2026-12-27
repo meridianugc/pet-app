@@ -108,7 +108,8 @@ namespace PocketPet.EditorTools
             if (bump) { importer.textureType = TextureImporterType.NormalMap; importer.alphaIsTransparency = false; }
             importer.maxTextureSize = face ? 2048 : 1024;
             importer.mipmapEnabled = true; importer.filterMode = FilterMode.Trilinear; importer.anisoLevel = 4;
-            importer.wrapMode = path.Contains("/hair_") ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+            importer.wrapMode = path.Contains("/hair_") || path.EndsWith("/camo.png") ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+            if (path.EndsWith("/camo.png")) importer.sRGBTexture = false;     // how much of each print, not a color (Tools/people/camo.py)
             if (strands) { importer.mipMapsPreserveCoverage = path.Contains("/hair_"); importer.alphaTestReferenceValue = 0.4f; }
             var ios = importer.GetPlatformTextureSettings("iPhone");
             ios.overridden = true; ios.maxTextureSize = importer.maxTextureSize;

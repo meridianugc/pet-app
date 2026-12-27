@@ -51,7 +51,7 @@ namespace PocketPet
             OnContract = true; Deployed = true; You.ResetAll();
             karsa = deployMap = Workplace.Build(transform, "karsa", new Vector3(4800, 0, 200));
             WarLight.Begin(); KarsaAir();
-            You.Look.Rebuild(Save.body, Save.skin, Save.hair, Camo, 103, 100, 1, 0); You.Hands?.Restart(); ArmyKit.Hat(You.Look, ArmyKit.Helmet);
+            You.Look.Rebuild(Save.body, Save.skin, Save.hair, 111, 111, 104, 1, 0); You.Hands?.Restart(); ArmyKit.Hat(You.Look, ArmyKit.Helmet);
             issuedGun = IssuedGun(); if (!Save.guns.Contains(issuedGun)) { Save.guns.Add(issuedGun); Save.armyIssued = issuedGun; }
             Save.gun = issuedGun; mag = -1; magGun = -1;
             You.Grid = deployMap.Grid; You.Place(deployMap.FobSpawn, 0);

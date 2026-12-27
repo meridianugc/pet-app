@@ -15,6 +15,11 @@ Shader "PocketPet/Person"
         _FineBump ("Fine strength", Float) = 0.4
         _Ink ("Tattoo sheet, four by two", 2D) = "white" {}
         _InkPick ("Tattoo on the arm, hand, neck (0 none)", Vector) = (0, 0, 0, 0)
+        [NoScaleOffset] _Camo ("Camouflage: light, dark, darkest, dust", 2D) = "black" {}
+        _CamoTile ("Camouflage tiling (0 for plain cloth)", Float) = 0
+        _Camo1 ("Light patches", Color) = (1, 1, 1, 1)
+        _Camo2 ("Dark patches", Color) = (1, 1, 1, 1)
+        _Camo3 ("Flecks", Color) = (1, 1, 1, 1)
         [KeywordEnum(Cloth, Skin, Hair, Eye)] _Kind ("Kind", Float) = 0
         [Toggle(_SMOOTH_EDGES)] _SmoothEdges ("Smooth edges (needs MSAA)", Float) = 0
         [HideInInspector] _AlphaToMask ("", Float) = 0
@@ -35,8 +40,8 @@ Shader "PocketPet/Person"
 
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
-            half4 _BaseColor;
-            float _Gain, _Smoothness, _Bump, _FineTile, _FineBump;
+            half4 _BaseColor, _Camo1, _Camo2, _Camo3;
+            float _Gain, _Smoothness, _Bump, _FineTile, _FineBump, _CamoTile;
             float4 _InkPick;
             float _Kind, _SmoothEdges, _AlphaToMask, _Cull, _Soft, _SrcBlend, _DstBlend, _ZWrite;
         CBUFFER_END
@@ -44,6 +49,7 @@ Shader "PocketPet/Person"
         TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
         TEXTURE2D(_Fine); SAMPLER(sampler_Fine);
         TEXTURE2D(_Ink); SAMPLER(sampler_Ink);
+        TEXTURE2D(_Camo); SAMPLER(sampler_Camo);
         ENDHLSL
 
         Pass
@@ -140,6 +146,16 @@ Shader "PocketPet/Person"
 
                 SurfaceData s = (SurfaceData)0;
                 s.albedo = saturate(t.rgb * _BaseColor.rgb * _Gain);
+                #if defined(_KIND_CLOTH)
+                    // A uniform: printed patches over the same seams and creases, and dust worked into it.
+                    if (_CamoTile > 0)
+                    {
+                        half4 p = SAMPLE_TEXTURE2D(_Camo, sampler_Camo, i.uv * _CamoTile);
+                        half3 print = lerp(lerp(lerp(_BaseColor.rgb, _Camo1.rgb, p.r), _Camo2.rgb, p.g), _Camo3.rgb, p.b);
+                        print = lerp(print, half3(0.275, 0.205, 0.107), p.a * 0.45);
+                        s.albedo = saturate(print * (0.24 + t.g * 0.9) * _Gain);
+                    }
+                #endif
                 s.smoothness = _Smoothness; s.occlusion = 1; s.alpha = 1;
                 half nv = saturate(dot(n, view));
                 #if defined(_KIND_SKIN)
