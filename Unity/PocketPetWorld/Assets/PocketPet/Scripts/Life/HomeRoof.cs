@@ -97,7 +97,7 @@ namespace PocketPet
         void RoofOverTick()
         {
             var me = Avatar.Player; bool inside = me != null && me.gameObject.activeInHierarchy && IsInside(me.position);
-            bool on = !AllWallsDown && (CameraRig.EyeCam != null || !inside && cam.transform.forward.y > -0.45f && !IsInside(cam.transform.position));
+            bool on = !AllWallsDown && (Rooftops.Aloft || CameraRig.EyeCam != null || !inside && cam.transform.forward.y > -0.45f && !IsInside(cam.transform.position));
             if (on == roofed || roof == null) return;
             roofed = on; roof.gameObject.SetActive(on); fixtures.gameObject.SetActive(on);
         }
