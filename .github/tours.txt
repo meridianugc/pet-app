@@ -2,3 +2,7 @@ cargojob
 living3
 season2
 streetcost
+yachtjob
+galajob
+breakoutjob
+trainjob
