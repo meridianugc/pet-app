@@ -44,7 +44,7 @@ namespace PocketPet
     /// A real-size airliner made in code. Its skin is one smooth surface with the windows cut into it, the wings have the
     /// section of a real wing, and what moves on a real one moves here: flaps, ailerons, spoilers, elevators, rudder, fans,
     /// wheels and the legs they fold up on. The origin is on the ground between the main wheels, nose +z.
-    public class Airframe
+    public partial class Airframe
     {
         public readonly AirSpec S; public Transform Root { get; private set; }
         /// Everything that moves, turning about its own hinge.
@@ -245,6 +245,7 @@ namespace PocketPet
         static int Belt => coarse ? 4 : 8;                 // which strip round the body has the windows in it
         float[] ring; float beltLow, beltHigh;
 
+        const float UpperRow = 1.0f;                       // how high the windows upstairs sit
         void Body(Kit k)
         {
             // Round the body, right side: the window strip has two lines of its own, so has the edge of the grey belly.
@@ -265,7 +266,7 @@ namespace PocketPet
             // The upper deck has its own row.
             if (S.Upper > 0) for (float at = S.NoseLen * 1.0f; at < S.UpperTo * 0.80f; at += S.Pitch) foreach (int s in new[] { -1, 1 })
             {
-                Section(at, out float t, out float l, out _); float c = (S.Belly + S.Tall * 1.045f - (t + l) / 2) / ((t - l) / 2), a = Mathf.Acos(Mathf.Clamp(c, -1, 1)) * Mathf.Rad2Deg, w = S.Pitch * 0.2f; Patch(k, glass, new Vector2(at - w, s * (a - 3.0f)), new Vector2(at - w, s * (a + 3.0f)), new Vector2(at + w, s * (a + 3.0f)), new Vector2(at + w, s * (a - 3.0f)), 0.014f, 1, 1);
+                Section(at, out float t, out float l, out _); float c = (S.Belly + S.Tall * UpperRow - (t + l) / 2) / ((t - l) / 2), a = Mathf.Acos(Mathf.Clamp(c, -1, 1)) * Mathf.Rad2Deg, w = S.Pitch * 0.2f; Patch(k, glass, new Vector2(at - w, s * (a - 3.0f)), new Vector2(at - w, s * (a + 3.0f)), new Vector2(at + w, s * (a + 3.0f)), new Vector2(at + w, s * (a - 3.0f)), 0.014f, 1, 1);
             }
             if (coarse)
             {
@@ -365,10 +366,13 @@ namespace PocketPet
                 float u = i / (float)R, d = Mathf.Lerp(front, back, u), f = Mathf.Pow(Mathf.Max(0, Mathf.Sin(u * Mathf.PI)), 0.55f);
                 for (int j = 0; j <= C; j++) { float t = Mathf.PI * (j / (float)C) + Mathf.PI / 2, x = Mathf.Sin(t), y = Mathf.Cos(t); float Sq(float q) => Mathf.Sign(q) * Mathf.Pow(Mathf.Abs(q), 0.7f); g[i, j] = S.HighWing ? V(-Sq(x) * S.Half * (0.5f + 0.42f * f), S.Belly + S.Tall * 0.86f - Sq(y) * S.Tall * (0.03f + (S.Strut ? 0.15f : 0.20f) * f), S.Z(d)) : V(Sq(x) * (S.Half * (0.5f + 0.56f * f)), S.Belly + 0.86f * U + Sq(y) * (0.16f + 0.90f * f) * U, S.Z(d)); }
             }
-            k.Sheet(g, (i, j) => S.HighWing ? skin : belly);
+            k.Sheet(g, (i, j) => Buried(g[i, j], g[i + 1, j + 1]) ? null : S.HighWing ? skin : belly);
             // With the wing on top, the main wheels fold into bulges at the foot of the body.
-            if (S.HighWing && !S.FixedLegs) { var b = new Vector3[R + 1, C + 1]; for (int i = 0; i <= R; i++) { float u = i / (float)R, f = Mathf.Pow(Mathf.Max(0, Mathf.Sin(u * Mathf.PI)), 0.6f); for (int j = 0; j <= C; j++) { float t = Mathf.PI * (j / (float)C) + Mathf.PI / 2, x = Mathf.Sin(t), y = Mathf.Cos(t); float Sq(float q) => Mathf.Sign(q) * Mathf.Pow(Mathf.Abs(q), 0.62f); b[i, j] = V(Sq(x) * S.Half * (0.45f + 0.93f * f), S.Belly + S.Tall * 0.14f + Sq(y) * S.Tall * 0.22f * f, Mathf.Lerp(3.2f, -3.4f, u)); } } k.Sheet(b, (i, j) => belly); }
+            if (S.HighWing && !S.FixedLegs) { var b = new Vector3[R + 1, C + 1]; for (int i = 0; i <= R; i++) { float u = i / (float)R, f = Mathf.Pow(Mathf.Max(0, Mathf.Sin(u * Mathf.PI)), 0.6f); for (int j = 0; j <= C; j++) { float t = Mathf.PI * (j / (float)C) + Mathf.PI / 2, x = Mathf.Sin(t), y = Mathf.Cos(t); float Sq(float q) => Mathf.Sign(q) * Mathf.Pow(Mathf.Abs(q), 0.62f); b[i, j] = V(Sq(x) * S.Half * (0.45f + 0.93f * f), S.Belly + S.Tall * 0.14f + Sq(y) * S.Tall * 0.22f * f, Mathf.Lerp(3.2f, -3.4f, u)); } } k.Sheet(b, (i, j) => Buried(b[i, j], b[i + 1, j + 1]) ? null : belly); }
         }
+
+        /// Well inside the body, where it would only show up in the cabin.
+        bool Buried(Vector3 a, Vector3 b) { bool In(Vector3 p) { Section(S.NoseD - p.z, out float top, out float low, out float half); float x = p.x / (half * 0.955f), y = (p.y - (top + low) / 2) / ((top - low) / 2 * 0.955f); return x * x + y * y < 1; } return In(a) && In(b); }
 
         float WingY(float x) => S.WingY + (x - S.Half) * Mathf.Tan(S.Rise * Mathf.Deg2Rad);
         Foil WingAt(float x)
@@ -380,7 +384,7 @@ namespace PocketPet
 
         void Wings(Kit k)
         {
-            float U = S.U, W = (S.Span - S.KinkX) / 11.3f, s0 = S.Half + 0.3f * U, s1 = S.KinkX - 0.15f * U, s2 = S.KinkX + 0.2f * U, s3 = S.Span * 0.72f, s4 = S.Span * 0.735f, s5 = S.Span * 0.955f; var xs = new[] { 0.2f * U, S.Half, s0, (s0 + s1) / 2, s1, s2, (s2 + s3) / 2, s3, s4, (s4 + s5) / 2, s5, S.Span };
+            float U = S.U, W = (S.Span - S.KinkX) / 11.3f, s0 = S.Half + 0.3f * U, s1 = S.KinkX - 0.15f * U, s2 = S.KinkX + 0.2f * U, s3 = S.Span * 0.72f, s4 = S.Span * 0.735f, s5 = S.Span * 0.955f; var xs = new[] { S.Half * 0.80f, S.Half, s0, (s0 + s1) / 2, s1, s2, (s2 + s3) / 2, s3, s4, (s4 + s5) / 2, s5, S.Span };
             foreach (int s in new[] { -1, 1 })
             {
                 Foil Of(Foil f) => s < 0 ? Left(f) : f; var f = new List<Foil>(); foreach (float x in xs) f.Add(Of(WingAt(x))); int flat = f.Count;
@@ -615,7 +619,8 @@ namespace PocketPet
             }
             { var a = PaneAt(0).low; var b = PaneAt(0).high; k.Tube(shade, Sk(D(a.x, 0, 1), -0.05f), Sk(D(b.x, 0, 1), -0.05f), 0.05f, 8); }
             // The floor, the wall behind with its door.
-            float floor = ey - 1.22f, back = Zl(0.94f) + 0.02f; k.Box(shade, V(0, floor - 0.03f, ez + 0.1f), V(3.2f, 0.06f, 4.4f), 0, 0.5f); k.Box(wall, V(0, ey - 0.1f, back), V(3.6f, 2.6f, 0.05f), 0, 0.5f); k.Box(pale, V(0, floor + 0.95f, back + 0.04f), V(0.66f, 1.86f, 0.03f), 0, 0.5f); k.Box(knob, V(0.24f, floor + 0.95f, back + 0.08f), V(0.12f, 0.03f, 0.05f), 0, 0.5f);
+            float floor = ey - 1.22f, back = (S.Z(BackD) - roomAt.z) / roomBy.z + 0.02f; k.Box(shade, V(0, floor - 0.03f, (back + 2.3f) / 2), V(3.2f, 0.06f, 2.3f - back), 0, 0.5f);
+            if (!light) { foreach (int s in new[] { -1, 1 }) k.Box(wall, V(s * 1.07f, ey - 0.1f, back), V(1.46f, 2.6f, 0.05f), 0, 0.5f); k.Box(wall, V(0, ey + 0.93f, back), V(0.7f, 0.5f, 0.05f), 0, 0.5f); }
             // The shelf under the glass, dark so it doesn't mirror in it, and the row of dials for the autopilot in its edge.
             float sy = ey - 0.30f; { float[] sd = { 0.316f, 0.345f, 0.38f, 0.465f }, sx = { 0.62f, 0.98f, 1.16f, 1.24f }, up = { -0.035f, 0, 0, 0 }; var g = new Vector3[4, 7]; for (int i = 0; i < 4; i++) for (int j = 0; j < 7; j++) { float x = (j / 3f - 1); g[i, j] = V(x * sx[i], sy + up[i] - 0.05f * x * x, Zl(sd[i])); } k.Sheet(g, (i, j) => black); }
             float lip = Zl(0.465f); k.Box(black, V(0, sy - 0.05f, lip), V(2.3f, 0.09f, 0.05f), 0, 0.5f, true, true); k.Box(panel, V(0, sy - 0.055f, lip - 0.035f), V(0.94f, 0.105f, 0.05f), 0, 0.5f, true, true);
