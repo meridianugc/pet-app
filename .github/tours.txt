@@ -1,7 +1,10 @@
-eastgate
-wallscanfield
-wallscan
 memory
 streetcost
-phone
-# speed fixes
+wallscan
+wallscanrooms
+wallscanrooms2
+wallscanitaly
+wallscansweden
+wallscannorrland
+wallscanwest
+ladders
