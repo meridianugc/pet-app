@@ -55,12 +55,18 @@ namespace PocketPet
         /// What stands in your way on foot, in the plane's own space (x across, y along, nose up): low things only. You walk under the wings of the big ones.
         public IEnumerable<Rect> Footprint()
         {
-            float body = Belly > 1.1f ? 0.58f * Half : 0.92f * Half; yield return Rect.MinMaxRect(-body, Z(Length - TailLen * (Belly > 1.1f ? 0.68f : 0.45f)), body, Z(U < 0.5f ? 0.1f : 1.5f));
+            float body = Belly > 1.1f ? 0.58f * Half : 0.92f * Half; if (Belly >= 1.9f) yield return new Rect(-NoseR * 1.6f, NoseGear - NoseR * 1.2f, NoseR * 3.2f, NoseR * 2.4f);      // the biggest ones: you walk right under them, round the wheels
+            else yield return Rect.MinMaxRect(-body, Z(Length - TailLen * (Belly > 1.1f ? 0.68f : 0.45f)), body, Z(U < 0.5f ? 0.1f : 1.5f));
             foreach (int e in new[] { -1, 1 })
             {
-                yield return new Rect(e * GearX - WheelR * 0.9f, -WheelR * 1.1f, WheelR * 1.8f, WheelR * 2.2f);
+                yield return new Rect(e * GearX - WheelR * 0.9f, -WheelR * 1.1f, WheelR * 1.8f, WheelR * 2.2f); if (MoreLegs != null) foreach (var leg in MoreLegs) yield return new Rect(e * leg.x - WheelR * 0.9f, leg.y - WheelR * 1.1f, WheelR * 1.8f, WheelR * 2.2f);
                 if (Power != Drive.Tail && Power != Drive.Nose && EngineY - EngineR < 1.7f) foreach (float x in Engine2X > 0 ? new[] { EngineX, Engine2X } : new[] { EngineX }) { float lead = Z(WingD + (x - Half) * Mathf.Tan(Sweep * Mathf.Deg2Rad)) + EngineAhead; yield return Rect.MinMaxRect(e * x - EngineR, lead - EngineLong, e * x + EngineR, lead + (Props ? 0.3f : 0)); }
-                if (WingY < 1.55f) { float x0 = Half * 0.8f, x1 = Span; yield return e > 0 ? Rect.MinMaxRect(x0, Z(WingD + Root * 0.92f), x1, Z(WingD)) : Rect.MinMaxRect(-x1, Z(WingD + Root * 0.92f), -x0, Z(WingD)); }
+                if (WingY < 1.55f) for (int i = 0; i < 4; i++)
+                {
+                    // In four lengths, each as far back and as deep as the wing is there.
+                    float x0 = Mathf.Lerp(Half * 0.8f, Span, i / 4f), x1 = Mathf.Lerp(Half * 0.8f, Span, (i + 1) / 4f), mid = (x0 + x1) / 2, front = WingD + Mathf.Max(0, mid - Half) * Mathf.Tan(Sweep * Mathf.Deg2Rad), deep = Mathf.Lerp(Root, Tip, Mathf.InverseLerp(Half, Span, mid)) * 0.92f;
+                    yield return e > 0 ? Rect.MinMaxRect(x0, Z(front + deep), x1, Z(front)) : Rect.MinMaxRect(-x1, Z(front + deep), -x0, Z(front));
+                }
                 if (TailY < 1.7f && !HighTail) yield return e > 0 ? Rect.MinMaxRect(0.1f, Z(TailD + TailRoot), TailSpan, Z(TailD)) : Rect.MinMaxRect(-TailSpan, Z(TailD + TailRoot), -0.1f, Z(TailD));
             }
         }
