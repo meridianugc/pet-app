@@ -18,6 +18,7 @@ namespace PocketPet
                 if (airline != null && airline.A == Save.airline) return airline; Save.airline ??= new AirlineSave(); foreach (var p in Save.planes) { p.slots ??= new List<AirSlot>(); p.land ??= ""; if (p.trip != null && (p.trip.route <= 0 || p.trip.mine && !p.trip.there)) p.trip = null; }
                 var a = new Airline { A = Save.airline, Planes = Save.planes }; airline = a;
                 a.Stage = () => Mathf.Max(1, FieldTier); a.Base = BaseOf; a.Busy = AirBusy; a.Month = () => Season.Plain ? 6 : Season.Now.Month; a.Rush = () => !Season.Plain && Season.Dressed != Season.Day.None;
+                a.Tower = p => AtcHelp(p);
                 a.Storm = () => { if (Season.Plain) return 0; var k = Weather.Of(Save.day); return k == Weather.Kind.Blizzard ? 0.85f : k == Weather.Kind.Snowfall ? 0.35f : k == Weather.Kind.Hail || k == Weather.Kind.Wind ? 0.3f : k == Weather.Kind.Fog ? 0.2f : k == Weather.Kind.Shower ? 0.08f : 0; };
                 a.Say = (key, from, text) => { if (!airQuiet) Notify(key, from, text, null, null, 5); }; a.Ask = AirAsks; a.PayOut = n => { Save.fieldEarned += n; airOwed += n; }; a.Left = AirLeft; a.Home = AirHome; return a;
             }

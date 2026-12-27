@@ -65,7 +65,7 @@ namespace PocketPet
             if (OwnField && Save.fieldTier < 1) Save.fieldTier = 1;
             if (fieldBuilt != FieldTier && !fieldFlying) ApplyField();
             // Arrivals and departures while you're around.
-            if (FieldTier >= 2 && !fieldFlying && (airRunBusy & 1) == 0 && fieldTraffic == null && Time.time > fieldNextTraffic && Abroad.Here == null)
+            if (FieldTier >= 2 && !fieldFlying && shift == null && (airRunBusy & 1) == 0 && fieldTraffic == null && Time.time > fieldNextTraffic && Abroad.Here == null)
             {
                 var me = InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
                 if ((new Vector2(me.x, me.z) - new Vector2(1680, 900)).magnitude < 1100) fieldTraffic = StartCoroutine(FieldTraffic());
@@ -75,7 +75,7 @@ namespace PocketPet
         void FieldNewDay()
         {
             if (!OwnField || Save.fieldLeaseDay == Save.day) return;
-            Save.fieldLeaseDay = Save.day;
+            Save.fieldLeaseDay = Save.day; AtcPay();
             int t = FieldTier;
             int rent = t >= 3 ? 7 * 5500 + 8000 : t == 2 ? 2 * 2400 : 0;
             if (rent <= 0) return;

@@ -63,6 +63,7 @@ namespace PocketPet
                 towerCab = Workplace.Build(transform, "towercab", Workplace.CabOrigin);
                 towerCab.CabLift.Add(new Act { Name = "Back down to Concourse C", Door = true, Minutes = 0, OnDone = l => l.LeaveCab() });
                 towerCab.CabGlass.Add(new Act { Name = "Watch the jets", Minutes = 15, Main = Need.Fun, Gain = 200, Line = "Here comes one." });
+                towerCab.CabDesk.Add(new Act { Name = "Work the tower", Minutes = 0, Dial = true, OnDone = l => l.AtcDial(false) });
                 towerCab.CabDesk.Add(new Act { Name = "Ask what's coming in", Minutes = 1, OnDone = l => { int s = Town.Jets != null ? Mathf.CeilToInt(Town.Jets.NextTouchdown()) : 60; l.Toast("\"Next one touches down in " + s + " seconds. Watch the west runway.\""); } });
                 towerCab.CabDesk.Add(new Act { Name = "Say something on the radio", Minutes = 2, Main = Need.Fun, Gain = 300, Also = new[] { (Need.Social, 200f) }, Move = "Call", Line = "Maple Tower, good afternoon. You're looking great up there.", Done = "The pilot laughs and waves a wing." });
             }
@@ -91,7 +92,7 @@ namespace PocketPet
         {
             AirSounds.Tick(flying ? null : Hall.In != null ? Hall.In : ShopIn != null && ShopIn == airIn ? ShopIn : null);
             if (cityTrain != null && Hall.In == cityTrain) cityTrain.City.Night(darkness);
-            if (cabView && Hall.In != towerCab) CabViewOff();
+            if (cabView && Hall.In != towerCab) CabViewOff(); AtcTick();
         }
     }
 }

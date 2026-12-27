@@ -228,13 +228,13 @@ namespace PocketPet
         }
 
         /// The same plane standing at a gate or taxiing by: about a tenth of the triangles, drawn in a handful of calls.
-        public static Transform Parked(Transform on, string name, Vector3 at, float yaw, AirSpec spec, Jet.Livery livery, bool lamps = false)
+        public static Transform Parked(Transform on, string name, Vector3 at, float yaw, AirSpec spec, Jet.Livery livery, bool lamps = false, bool legs = false)
         {
             var a = new Airframe(spec, livery); a.Root = new GameObject(name).transform; a.Root.SetParent(on, false); a.Root.localPosition = at; a.Root.localRotation = Quaternion.Euler(0, yaw, 0);
             coarse = true; host = NewKit(); var k = host;
             try
             {
-                a.Colors(); a.Body(k); a.Doors(k); a.Windscreen(k); a.Fairing(k); a.Wings(k); a.Tail(k); a.Engines(k); a.Scars(k); a.Gear();
+                a.Colors(); a.Body(k); a.Doors(k); a.Windscreen(k); a.Fairing(k); a.Wings(k); a.Tail(k); a.Engines(k); a.Scars(k); if (legs) { host = NewKit(); a.Gear(); host.Build(a.Root, "Legs", true, true); host = k; } else a.Gear();
                 if (lamps) { var red = Shapes.Glow(Shapes.Hex("#FF3B30")); k.Dome(red, a.Skin(spec.Length * 0.37f, 0), 0.16f, 0.2f, 8, 3); k.Box(red, V(0, spec.Belly - 0.06f, 1), V(0.25f, 0.14f, 0.25f), 0, 0.5f, true, true); }
                 k.Build(a.Root, "Airframe", true, true);
             }

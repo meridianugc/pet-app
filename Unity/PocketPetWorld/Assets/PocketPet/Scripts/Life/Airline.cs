@@ -170,6 +170,8 @@ namespace PocketPet
             LivesTick(now - was);
         }
 
+        /// How much good people in the tower help: 0 is nobody, 1 is never late.
+        public Func<OwnedPlane, float> Tower = p => 0;
         void Leave(OwnedPlane p, AirSlot slot)
         {
             var r = Route(slot.route); if (r == null || Busy(p)) return; var s = p.Spec; if (Cannot(s, r) != null || Grounded(p) != null) return; if (p.leased && p.missed >= 2) return; float storm = Storm();
@@ -177,7 +179,7 @@ namespace PocketPet
             int n = Daily(r.id); float luck = 0.82f + 0.34f * (float)R.NextDouble(); var t = new AirTrip { route = r.id, left = A.clock, go = Air(s, r.Km), turn = Turn(s), back = Air(s, r.Km) }; t.paxOut = Mathf.Clamp(Mathf.RoundToInt(Fill(s, r, slot.at, n) * luck), 1, Seats(s)); t.paxBack = Mathf.Clamp(Mathf.RoundToInt(Fill(s, r, Mod(slot.at + t.go + t.turn), n) * (0.82f + 0.34f * (float)R.NextDouble())), 1, Seats(s));
             // Late: tired people, bad weather, not enough hands on the ground.
             float bad = 0.07f + storm * 0.6f; foreach (var c in A.crew) if (c.plane == p.tail) bad += Mathf.Max(0, c.tired - 60) * 0.004f + Mathf.Max(0, 35 - c.mood) * 0.004f; float gates = (Count(3) + 1f) * (0.6f + 0.08f * Skill(3)) / Mathf.Max(1, Planes.Count); bad += Mathf.Clamp01(0.7f - gates) * 0.22f; float hands = (Count(2) + 0.5f) * (0.6f + 0.08f * Skill(2)) / Mathf.Max(1, Planes.Count); bad += Mathf.Clamp01(0.6f - hands) * 0.22f;
-            if (R.NextDouble() < bad) { t.late = 10 + (int)(R.NextDouble() * R.NextDouble() * 90) + (int)(storm * 40); t.left += t.late; }
+            bad *= 1 - Tower(p); if (R.NextDouble() < bad) { t.late = 10 + (int)(R.NextDouble() * R.NextDouble() * 90) + (int)(storm * 40); t.left += t.late; }
             p.trip = t; Board(p, r, t); Left(p, t);
         }
 

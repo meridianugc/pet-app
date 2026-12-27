@@ -13,7 +13,7 @@ namespace PocketPet
 
         void DrawConcourses(Kit k)
         {
-            Gates.Clear();
+            Gates.Clear(); FreeStands.Clear();
             var white = Shapes.Mat(Shapes.Hex("#ECEBE6"), 0.3f); var roof = Shapes.Mat(Shapes.Hex("#E4E3DD"), 0.25f); var sky = Shapes.Mat(Shapes.Hex("#9CC3DA"), 0.95f);
             var panel = Shapes.Mat(Shapes.Hex("#CFD2D6"), 0.35f); var yellow = Shapes.Mat(Shapes.Hex("#F0C531"), 0.3f); var rng = new System.Random(77);
             var liveries = new[] { Jet.MapleAir, Jet.Skyline, Jet.AureliaAir, Jet.MapleAir, Jet.Nordvind };
@@ -58,7 +58,7 @@ namespace PocketPet
                         k.Box(color, door + V(0, floorY + 0.9f, s * -0.4f), V(3.2f, 3.1f, 1.6f), 0, 0.5f, true, true); k.Block(DarkSteel, Vector3.Lerp(from, door, 0.75f), V(0.6f, floorY - 0.4f, 0.6f), 0, 0.5f);
                         k.Box(yellow, V(x, 0.13f, wall + s * 24), V(0.3f, 0.01f, 40), 0, 0.5f); k.Box(yellow, V(x, 0.13f, wall + s * 5), V(5, 0.01f, 0.3f), 0, 0.5f);
                         Sign(V(x + 6, wallY - 1.1f, wall + s * 0.35f), s < 0 ? 180 : 0, letter + n, hex, 2.4f, 1.3f, AirRoot);
-                        if (n % 6 == 4) continue;
+                        if (n % 6 == 4) { FreeStands.Add((at, yaw, letter + n)); continue; }
                         Gates.Add((at, yaw, letter + n));
                         // The nearest ones are the full plane; the rest are a lighter build that looks the same from the road.
                         if (c == 0 && real < 5) { real++; ParkedJets.Add(Jet.Build(AirRoot, liveries[n % liveries.Length], at, yaw)); }
