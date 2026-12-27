@@ -316,7 +316,7 @@ namespace PocketPet
                 Btn("Guns", "crosshair", Hud.Glass, Hud.Gold, 128, new Vector2(258, 270), "Guns", null, d => gunsDown = d, out _);
                 Btn("Torpedo", "crosshair", Shapes.Hex("#E2463A"), Color.white, 182, new Vector2(97, 150), "Torpedo", () => torpFire = true, null, out var torpImg);
                 var tt = Ui.Label("Tubes", torpImg.transform, "", 22, Color.white, true); tt.name = "Tubes";
-                Ui.Place(tt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(140, 40));
+                Ui.Place(tt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -50), new Vector2(120, 30));
                 Btn("Dive", "minus", Hud.Glass, Hud.Mint, 120, new Vector2(300, 97), "Dive", () => SetDepth(subDepth + 1), null, out _);
                 Btn("Surface", "plus", Hud.Glass, Hud.Mint, 128, new Vector2(258, 270), "Surface", () => SetDepth(subDepth - 1), null, out _);
                 Btn("Scope", "find", Hud.Glass, Hud.Gold, 108, new Vector2(436, 110), "Periscope", () => { if (periscope) ScopeOff(); else ScopeOn(); }, null, out _);
@@ -393,7 +393,7 @@ namespace PocketPet
                 var lensImg = new GameObject("Lens", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
                 lensImg.transform.SetParent(scopeUi2, false); lensImg.texture = tex; lensImg.raycastTarget = false;
                 var ar = lensImg.gameObject.AddComponent<AspectRatioFitter>(); ar.aspectMode = AspectRatioFitter.AspectMode.HeightControlsWidth; ar.aspectRatio = 1;
-                Ui.Place(lensImg.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 1), Vector2.zero, Vector2.zero);
+                var lens = lensImg.rectTransform; lens.anchorMin = new Vector2(0.5f, 0); lens.anchorMax = new Vector2(0.5f, 1); lens.pivot = new Vector2(0.5f, 0.5f); lens.anchoredPosition = lens.sizeDelta = Vector2.zero;
                 foreach (int s in new[] { -1, 1 })
                 {
                     var side = Ui.Panel("Side", scopeUi2, Color.black, false, 0);
