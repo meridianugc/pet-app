@@ -90,5 +90,12 @@ PASS  driving with stars and a route: nothing covers anything at the top  (3 the
 PASS  and in reverse: nothing covers anything at the top  (3 there. )
 PASS  driving in trouble: nothing on top of anything  (8 buttons. )
 PASS  Fire in the car leans you out
+PASS  on the bike the gun goes away
+PASS  and the big button hops off  (Hop off)
+PASS  on a bike: no buttons on top of each other
+PASS  crosshair can be pressed
+PASS  tapping the gun gets you off with it out
+PASS  check can be pressed
+PASS  Hop off hops off
 ALL GOOD
 PASS  controls
