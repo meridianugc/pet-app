@@ -14,7 +14,7 @@ namespace PocketPet
             int out_ = 0; foreach (var c in Save.corners) out_ += CornerWorkers(c);
             var tabs = new (string name, string icon, int n, Action open)[]
             {
-                ("Stash", "herb", 0, OpenStreetApp), ("Crew", "busts-in-silhouette", Save.runners + Save.dealerNames.Count, OpenCrewApp),
+                ("Stash", "herb", 0, OpenStreetApp), ("Crew", "smiling-face-with-sunglasses", Save.runners + Save.dealerNames.Count, OpenCrewApp),
                 ("Runners", "man-running", out_, () => OpenRunners()), ("Kingpin", "crown", 0, OpenKingpin),
             };
             const float w = 176, gap = 10;
@@ -38,17 +38,17 @@ namespace PocketPet
         /// Everyone who works for you, by face: runners on top, dealers under them.
         void OpenCrewApp()
         {
-            var body = PhonePage("Crew", "busts-in-silhouette"); StreetTabs(body, 1);
+            var body = PhonePage("Crew", "smiling-face-with-sunglasses"); StreetTabs(body, 1);
             const float cw = 326, gap = 14; const float ch = (PhoneH - gap) / 2;
             void Person(int col, int row, string name, string job, string line, string color, string icon, string button, bool can, Action go)
             {
-                var c = Box(body, col * (cw + gap), row * (ch + gap), cw, ch, Panel1); NameFace(c.transform, new Vector2(20, -20), 128, name, name.Length * 37 + name[0] * 3 + name[1], color);
+                var c = Box(body, col * (cw + gap), row * (ch + gap), cw, ch, Panel1); CrewFace(c.transform, 20, 20, 128, name, color);
                 Words(c.transform, name, 164, 26, cw - 176, 46, 32, Color.white); Words(c.transform, job, 164, 72, cw - 176, 30, 20, row == 0 ? Hud.Mint : Hud.Gold); Words(c.transform, line, 164, 104, cw - 176, 30, 18, Hud.Muted);
-                IconButton(c.transform, 16, ch - 100, cw - 32, 84, icon, button, can ? Panel2 : new Color(1, 1, 1, 0.04f), can ? Color.white : Hud.Muted, go, 22);
+                IconButton(c.transform, 16, ch - 100, cw - 32, 84, icon, button, can ? Panel2 : Dim, can ? Color.white : Hud.Muted, go, 22);
             }
             void Spot(int col, int row, string icon, string name, string line, bool can, Action go)
             {
-                var c = Box(body, col * (cw + gap), row * (ch + gap), cw, ch, can ? new Color(Hud.Mint.r, Hud.Mint.g, Hud.Mint.b, 0.16f) : new Color(1, 1, 1, 0.04f), go);
+                var c = Box(body, col * (cw + gap), row * (ch + gap), cw, ch, can ? new Color(Hud.Mint.r, Hud.Mint.g, Hud.Mint.b, 0.16f) : Dim, go);
                 Pic(c.transform, icon, cw / 2 - 60, 34, 120).color = new Color(1, 1, 1, can ? 1 : 0.4f);
                 Words(c.transform, name, 12, 176, cw - 24, 44, 29, can ? Color.white : Hud.Muted, TextAnchor.MiddleCenter); var t = Words(c.transform, line, 16, 222, cw - 32, 64, 20, can ? Hud.Gold : Hud.Muted, TextAnchor.UpperCenter, false); t.horizontalOverflow = HorizontalWrapMode.Wrap;
             }
@@ -72,7 +72,7 @@ namespace PocketPet
             foreach (int dir in new[] { -1, 1 })
             {
                 int to = StepLoad(RunnerLoads, Save.runnerPacks, dir); bool can = to != Save.runnerPacks;
-                var b = Box(load.transform, dir < 0 ? 24 : w - 124, 60, 100, 92, can ? Panel2 : new Color(1, 1, 1, 0.04f), () => { if (!can) return; Save.runnerPacks = to; if (!Shooting) Save.Write(); OpenCrewApp(); }); b.name = dir < 0 ? "Fewer bags" : "More bags";
+                var b = Box(load.transform, dir < 0 ? 24 : w - 124, 60, 100, 92, can ? Panel2 : Dim, () => { if (!can) return; Save.runnerPacks = to; if (!Shooting) Save.Write(); OpenCrewApp(); }); b.name = dir < 0 ? "Fewer bags" : "More bags";
                 Ui.Stretch(Ui.Label("Sign", b.transform, dir < 0 ? "–" : "+", 52, can ? Color.white : Hud.Muted, true).rectTransform);
             }
             Words(load.transform, Save.runnerPacks.ToString(), 134, 56, w - 268, 70, 60, Hud.Mint, TextAnchor.MiddleCenter); Words(load.transform, "bags a day", 134, 124, w - 268, 28, 19, Hud.Muted, TextAnchor.MiddleCenter);
@@ -102,6 +102,9 @@ namespace PocketPet
             Do(3, "detective", "Cops & planes", Save.cops > 0 ? Save.cops + " on the payroll" : "Nobody paid off", Hud.Muted, () => OpenFrom(OpenCrewApp, () => { hustlePage = 5; OpenHustles(); }));
         }
 
+        /// The same face for somebody on the crew wherever they show up.
+        void CrewFace(Transform p, float x, float y, float size, string name, string color) => NameFace(p, new Vector2(x, -y), size, name, name.Length * 37 + name[0] * 3 + name[1], color);
+
         void HireRunner()
         {
             PayMixed(RunnerPrice); Save.runners++;
@@ -116,14 +119,14 @@ namespace PocketPet
         void OpenKingpin()
         {
             var body = PhonePage("Kingpin", "crown"); StreetTabs(body, 3);
-            var left = Ui.Rect("Territory", body); At(left, 0, -92, 640, PhoneH + 92); EmpireTab(left);
+            var left = Ui.Rect("Territory", body); At(left, 0, -92, 640, PhoneH + 92); EmpireTab(left); Navy(left);
             const float x0 = 660, gap = 14; float cw = (PhoneW - x0 - gap * 2) / 3, ch = (PhoneH - gap) / 2; int slot = 0;
             void Move(string icon, string name, string line, string button, bool can, Color bg, Color ink, Action go)
             {
                 var c = Box(body, x0 + slot % 3 * (cw + gap), slot / 3 * (ch + gap), cw, ch, Panel1); slot++;
                 Pic(c.transform, icon, cw / 2 - 46, 16, 92); Words(c.transform, name, 12, 112, cw - 24, 40, 26, Color.white, TextAnchor.MiddleCenter);
                 var t = Words(c.transform, line, 14, 152, cw - 28, 72, 18, Hud.Muted, TextAnchor.UpperCenter, false); t.horizontalOverflow = HorizontalWrapMode.Wrap;
-                var b = Box(c.transform, 14, ch - 80, cw - 28, 66, can ? bg : new Color(1, 1, 1, 0.06f), () => { if (can) go(); else Toast(line, true); }); Words(b.transform, button, 10, 0, cw - 48, 66, 22, can ? ink : Hud.Muted, TextAnchor.MiddleCenter);
+                var b = Box(c.transform, 14, ch - 80, cw - 28, 66, can ? bg : Dim, () => { if (can) go(); else Toast(line, true); }); Words(b.transform, button, 10, 0, cw - 48, 66, 22, can ? ink : Hud.Muted, TextAnchor.MiddleCenter);
             }
             string needStash = "Run your own stash house first", needPlane = !Save.stash ? needStash : "Meet Los Halcones first";
             if (Save.stash) Move("house", "Stash house", "Vic's shed is yours. Stock is 30% cheaper there", "Take me there", true, Panel2, Color.white, () => { Hud.CloseModal(); SetWaypoint(VicAt, "Stash house"); });

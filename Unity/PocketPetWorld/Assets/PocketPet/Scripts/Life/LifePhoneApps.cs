@@ -340,8 +340,8 @@ namespace PocketPet
             IconButton(body, x0 + k % 5 * (cw + gap), k / 5 * (ch + gap), cw, ch, "package", "Restock", Hud.Gold, Hud.Ink, () => OpenFrom(OpenStreetApp, OrderStock));
             float by = (ch + gap) * 2, bh = PhoneH - by, bw = (w - gap * 4) / 5;
             void Do(int i, string icon, string name, Color bg, Color ink, Action go) => IconButton(body, x0 + i * (bw + gap), by, bw, bh, icon, name, bg, ink, go, 24);
-            Do(0, "handshake", "Sell", Hud.Mint, Hud.Ink, () => OpenFrom(OpenStreetApp, () => OpenMarket(0))); Do(1, "man-running", "Crew", Panel2, Color.white, OpenCrewApp);
-            Do(2, "crown", "Kingpin", Panel2, Color.white, OpenKingpin); Do(3, Save.openShop ? "locked" : "door", Save.openShop ? "Close shop" : "Open shop", Save.openShop ? Hud.Gold : Panel2, Save.openShop ? Hud.Ink : Color.white, () =>
+            Do(0, "handshake", "Sell", Hud.Mint, Hud.Ink, () => OpenFrom(OpenStreetApp, () => OpenMarket(0))); Do(1, "smiling-face-with-sunglasses", "Clients", Panel2, Color.white, () => OpenFrom(OpenStreetApp, () => OpenMarket(1)));
+            Do(2, "label", "Brand", Panel2, Color.white, () => OpenFrom(OpenStreetApp, () => OpenMarket(2))); Do(3, Save.openShop ? "locked" : "door", Save.openShop ? "Close shop" : "Open shop", Save.openShop ? Hud.Gold : Panel2, Save.openShop ? Hud.Ink : Color.white, () =>
             {
                 if (Save.kingpinMode) { Toast("Kingpin mode is on: you only move big packs now. Turn it off in Kingpin.", true); return; }
                 Save.openShop = !Save.openShop; if (Save.openShop) { textClock = textNext; Toast("You put the word out. Your phone's about to blow up."); } OpenStreetApp();

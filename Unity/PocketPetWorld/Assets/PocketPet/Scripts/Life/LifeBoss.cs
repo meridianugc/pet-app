@@ -31,6 +31,30 @@ namespace PocketPet
             return l;
         }
 
+        static readonly Color Dim = Shapes.Hex("#18203A");
+
+        /// The see-through white cards of the older parts in the phone's own blues.
+        static void Navy(Transform area)
+        {
+            foreach (var i in area.GetComponentsInChildren<Image>(true))
+            {
+                var c = i.color; if (c.r < 0.99f || c.g < 0.99f || c.b < 0.99f || c.a < 0.02f || c.a > 0.16f || i.name == "Bar" || i.name == "Progress") continue;
+                i.color = c.a <= 0.045f ? Dim : c.a <= 0.105f ? Panel1 : Panel2;
+            }
+        }
+
+        static readonly (string word, string icon)[] ChoiceArt =
+        {
+            ("promo", "megaphone"), ("staff", "man-cook"), ("enjoy", "party-popper"), ("sit them", "speech-balloon"), ("dinner", "pizza"), ("grow up", "crossed-swords"), ("clean", "soap"),
+            ("slip", "money-with-wings"), ("pay ", "money-with-wings"), ("reply", "speech-balloon"), ("clap back", "megaphone"), ("generator", "high-voltage"),
+        };
+        static string ChoiceIcon(string label)
+        {
+            string low = label.ToLower();
+            foreach (var (word, icon) in ChoiceArt) if (low.Contains(word)) return icon;
+            return ActIcons.Name(label) ?? "thinking-face";
+        }
+
         /// The decision at a business with every choice as a button. `then` runs once you've picked.
         void DecideCard(Transform p, float x, float y, float w, float h, BizState b, bool photo, Action then)
         {
@@ -49,7 +73,7 @@ namespace PocketPet
                 {
                     if (o.Item2 <= 0) continue;
                     var opt = o;
-                    choices.Add((opt.Item1, opt.Item2, ActIcons.Name(opt.Item1) ?? "thinking-face", () => { bool ok = UnityEngine.Random.Range(0, 100) < opt.Item2; b.evt = -1; opt.Item3(this, b, ok); }));
+                    choices.Add((opt.Item1, opt.Item2, ChoiceIcon(opt.Item1), () => { bool ok = UnityEngine.Random.Range(0, 100) < opt.Item2; b.evt = -1; opt.Item3(this, b, ok); }));
                 }
             }
             else
@@ -134,7 +158,7 @@ namespace PocketPet
 
         // ---------- One business ----------
 
-        static readonly string[] CeoPics = { "bar-chart", "busts-in-silhouette", "money-bag", "delivery-truck", "crossed-swords", "chart-increasing" };
+        static readonly string[] CeoPics = { "bar-chart", "man-cook", "money-bag", "delivery-truck", "crossed-swords", "chart-increasing" };
         static readonly string[] CeoTabs = { "Today", "Team", "Prices", "Supply", "Rival", "Grow" };
         string ceoId; int ceoTab; Action ceoBack;
 
@@ -192,6 +216,7 @@ namespace PocketPet
                 case 5: CeoGrowth(area, b, d); break;
                 default: FlagTab(area, b, d); break;
             }
+            Navy(area);
         }
 
         /// Today: how it went, two weeks of profit, the four moves most days need, and what needs you.
@@ -215,7 +240,7 @@ namespace PocketPet
             const float qy = 358; float qh = h - qy; int slot = 0;
             void Quick(string icon, string name, string sub, bool on, string whyNot, Action go)
             {
-                var c = Box(a, slot * (sw + gap), qy, sw, qh, on ? Panel2 : new Color(1, 1, 1, 0.04f), () => { if (!on) { Toast(whyNot); return; } go(); }); slot++;
+                var c = Box(a, slot * (sw + gap), qy, sw, qh, on ? Panel2 : Dim, () => { if (!on) { Toast(whyNot); return; } go(); }); slot++;
                 Pic(c.transform, icon, sw / 2 - 42, 14, 84).color = new Color(1, 1, 1, on ? 1 : 0.4f);
                 Words(c.transform, name, 6, 106, sw - 12, 34, 22, on ? Color.white : Hud.Muted, TextAnchor.MiddleCenter); Words(c.transform, sub, 6, 140, sw - 12, 30, 17, on ? Hud.Gold : Hud.Muted, TextAnchor.MiddleCenter);
             }
@@ -238,7 +263,7 @@ namespace PocketPet
             NameFace(say.transform, new Vector2(20, -20), 104, d.Boss, d.Boss.Length * 31 + d.Boss[0], "#C9962E"); Words(say.transform, d.Boss, 140, 34, rw - 156, 40, 27, Color.white); Words(say.transform, "Runs the floor", 140, 74, rw - 156, 30, 19, Hud.Muted);
             var line = Words(say.transform, "\"" + BossLine(b.id) + "\"", 24, 146, rw - 48, 124, 23, Color.white, TextAnchor.UpperLeft, false); line.horizontalOverflow = HorizontalWrapMode.Wrap;
             if (b.rivalNews != "" && Save.day - b.rivalMove <= 2) { var news = Words(say.transform, b.rivalNews, 24, 280, rw - 48, 84, 19, Hud.Coral, TextAnchor.UpperLeft, false); news.horizontalOverflow = HorizontalWrapMode.Wrap; }
-            var (goTab, goIcon, goText) = b.lastLost > 0 ? (1, "busts-in-silhouette", "Add people") : b.rival > 0.6f ? (4, "crossed-swords", "Hit back") : b.ads == 0 ? (3, "megaphone", "Run some ads") : next >= 0 ? (5, "chart-increasing", "Grow it") : (2, "money-bag", "Check prices");
+            var (goTab, goIcon, goText) = b.lastLost > 0 ? (1, "handshake", "Add people") : b.rival > 0.6f ? (4, "crossed-swords", "Hit back") : b.ads == 0 ? (3, "megaphone", "Run some ads") : next >= 0 ? (5, "chart-increasing", "Grow it") : (2, "money-bag", "Check prices");
             IconButton(say.transform, 20, h - 104, rw - 40, 84, goIcon, goText, Hud.Mint, Hud.Ink, () => ShowCeo(b.id, goTab), 27);
         }
 

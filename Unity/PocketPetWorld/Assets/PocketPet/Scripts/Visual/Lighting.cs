@@ -40,8 +40,10 @@ namespace PocketPet
             var data = cam.gameObject.GetComponent<UniversalAdditionalCameraData>() ?? cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
             data.renderPostProcessing = true;
             data.stopNaN = true;
-            data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
-            // The edges of shapes are already smoothed four times over; this only tidies what that leaves.
+            // Edges smoothed four times over need no second pass: tour "heat" shows the same picture without it, and eyes and
+            // leaves a little sharper. Where they're smoothed less (a 6 GB iPhone), this tidies what that leaves.
+            bool four = GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset pipe && pipe.msaaSampleCount >= 4 && !PerfLog.OlderPhone;
+            data.antialiasing = four ? AntialiasingMode.None : AntialiasingMode.SubpixelMorphologicalAntiAliasing;
             data.antialiasingQuality = AntialiasingQuality.Medium;
             view = data;
             OnePass.Build(cam);
@@ -132,7 +134,7 @@ namespace PocketPet
             return was;
         }
 
-        static float shadowNow = -1; static int tierNow = -1;
+        static float shadowNow = -1; static int tierNow = -1, shadowDots = -1;
 
         /// How far shadows reach (short and sharp in a room, down the whole street outside), and
         /// the lighter settings a slower phone gets.
@@ -142,9 +144,11 @@ namespace PocketPet
             if (asset == null) return;
             if (tier >= 1) meters = Mathf.Min(meters, 60);
             if (Mathf.Abs(meters - shadowNow) > 1) { shadowNow = meters; asset.shadowDistance = meters; }
+            // In a room shadows only reach 24 m, so a quarter of the dots is still finer than the street gets (tour "heat").
+            int dots = tier == 0 && meters > 30 ? 4096 : 2048;
+            if (dots != shadowDots) { shadowDots = dots; asset.mainLightShadowmapResolution = dots; }
             if (tier == tierNow) return;
             tierNow = tier;
-            asset.mainLightShadowmapResolution = tier == 0 ? 4096 : 2048;
             if (PerfLog.OlderPhone && asset.msaaSampleCount > 2) asset.msaaSampleCount = 2;
         }
 

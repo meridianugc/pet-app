@@ -275,10 +275,10 @@ namespace PocketPet
             // The twelve apps.
             const int across = 6; const float x0 = left + 24; float w = (PhoneW - x0 - gap * (across - 1)) / across, h = (PhoneH - gap) / 2;
             int k = 0;
-            void App(string name, string icon, string photo, string color, Action open, int badge = 0)
+            RectTransform App(string name, string icon, string photo, string color, Action open, int badge = 0)
             {
                 var c = PhotoCard(body, x0 + k % across * (w + gap), k / across * (h + gap), w, h, PlacePhoto(photo), null, Shapes.Hex(color), false, open);
-                Pic(c, icon, 16, h - 142, 74); Words(c, name, 18, h - 60, w - 26, 40, 24, Color.white); Badge(c, badge, 12, 12); k++;
+                Pic(c, icon, 16, h - 142, 74); Words(c, name, 18, h - 60, w - 26, 40, 24, Color.white); Badge(c, badge, 12, 12); k++; return c;
             }
             App("Map", "world-map", "app-map", "#3FA8A0", () => OpenMap());
             App("My Places", "key", "app-places", "#D97757", OpenMyPlaces);
@@ -291,8 +291,8 @@ namespace PocketPet
             App("Money", "money-bag", "app-money", "#2E8C5A", OpenMoneyApp, (Save.billsDue > 0 ? 1 : 0) + (R.missed > 0 ? 1 : 0));
             App("Me", "t-shirt", "app-me", "#B05CC8", OpenMeApp);
             if (Save.dealOn) App("Stash", "herb", "app-street", "#5E4B8B", OpenStreetApp, (Stock() <= 3 ? 1 : 0) + (Save.mktEvents.Exists(e => e.start == Save.day) ? 1 : 0));
-            if (Save.dealOn) App("Crew", "man-running", "app-crew", "#6B45C6", OpenCrewApp, Save.turfHit >= 0 ? 1 : 0);
-            else App("Skills", "person-lifting-weights", "", "#4F7CC7", () => OpenFrom(OpenPhone, Hud.ShowSkills));
+            if (Save.dealOn) { var crew = App("Crew", "man-running", "", "#6B45C6", OpenCrewApp, Save.turfHit >= 0 ? 1 : 0); string lead = RunnerName(0); CrewFace(crew, 14, 14, w - 28, lead, "#3D5A80"); }
+            else App("Skills", "person-lifting-weights", "gym", "#4F7CC7", () => OpenFrom(OpenPhone, Hud.ShowSkills));
             if (!Save.dealOn) App("Together", "red-heart", "app-together", "#FF5C8A", () => OpenFrom(OpenPhone, OpenTogether));
         }
 
