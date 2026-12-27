@@ -19,7 +19,7 @@ namespace PocketPet
             {
                 Along("1780-where-the-grass-was", c, c.Len - 26, 2.5f, 60, 13, 2.6f), Along("1781-the-corner-back", b, 62, -2.5f, -60, 13, 2.6f), Along("1782-olas-homes", b, 95, 6, 30), Along("1783-olas-middle", b, 260, -6, 40), Along("1784-olas-end", b, b.Len - 60, 2.5f, 50, 13, 2.6f),
                 Along("1785-canyon-mouth", k, 70, 6, 50), Along("1786-canyon-homes", k, 175, -6, 45), Along("1787-canyon-gate", k, k.Stop - 26, 2.5f, 40, 13, 2.2f), Along("1788-ocean-into-canyon", o, 838, 6, 60), Along("1789-sunset-gate", u, u.Stop - 34, 3, 40, 13, 2.4f),
-                Along("1790-chautauqua-climb", c, 90, 6, 50), ("1791-town-wall", 13, false, new Vector3(-197, 1.7f, 178), new Vector3(-201, 2, 206), 70), ("1792-palisades-above", 13, true, new Vector3(-1040, 105, -60), new Vector3(-1230, 30, 90), 62), ("1793-canyon-above", 13, true, new Vector3(-800, 90, 10), new Vector3(-890, 6, 230), 62),
+                Along("1790-chautauqua-climb", c, 90, 6, 50), ("1791-town-wall", 13, false, new Vector3(-197, 1.7f, 368), new Vector3(-201, 2, West.InlandEnd), 70), ("1792-palisades-above", 13, true, new Vector3(-1040, 105, -60), new Vector3(-1230, 30, 90), 62), ("1793-canyon-above", 13, true, new Vector3(-800, 90, 10), new Vector3(-890, 6, 230), 62),
                 ("1794-garden-close", 13, false, new Vector3(-1236, 1.7f, West.TopRoad(-1236)), new Vector3(-1240, 1.5f, West.TopRoad(-1240) + 14), 70), Along("1795-olas-dusk", b, 180, 6, 40, 19.4f), ("1796-south-fence", 13, false, new Vector3(150, 1.7f, 6), new Vector3(200, 2, 30), 70),
             };
         }
@@ -98,11 +98,11 @@ namespace PocketPet
         {
             const float Step = 1.5f; var seen = new HashSet<long>(); var todo = new Queue<(int x, int z, float y)>(); long Key(int x, int z) => ((long)x << 32) ^ (uint)z; int outside = 0; string where = ""; var via = new Dictionary<long, long>(); float feet = Abroad.Feet;
             void Begin(float x, float z) { int i = Mathf.RoundToInt(x / Step), j = Mathf.RoundToInt(z / Step); seen.Add(Key(i, j)); todo.Enqueue((i, j, West.Ground(i * Step, j * Step))); }
-            Begin(-30, 60); Begin(-400, 0); Begin(-1300, West.TopRoad(-1300)); Begin(-880, 200);
+            Begin(-30, 60); Begin(-400, 0); Begin(-1300, West.TopRoad(-1300)); Begin(-880, 200); Begin(-250, 214);
             while (todo.Count > 0 && seen.Count < 1500000)
             {
                 var (i, j, y) = todo.Dequeue(); float x = i * Step, z = j * Step, d = z - West.C(x);
-                if (x < -1842 || x > 337 || d > 420 || x > -780 && x < 180 && z > 212 || x < -960 && x > -1600 && d > 205) {
+                if (x < -1842 || x > 337 || d > 420 || x > -780 && x < 180 && z > West.InlandEnd + 7 || x < -960 && x > -1600 && d > 205) {
                     // The first one tells how it got there.
                     if (outside++ == 0) { long at = Key(i, j); for (int b = 0; b < 10; b++) { where += $" {(at >> 32) * Step:0.0},{(int)(uint)at * Step:0.0}"; if (!via.TryGetValue(at, out at)) break; } }
                     continue;

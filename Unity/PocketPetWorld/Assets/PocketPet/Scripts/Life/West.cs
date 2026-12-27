@@ -13,7 +13,7 @@ namespace PocketPet
     {
         public static readonly Vector2 O = new Vector2(6500, -9500);
         public const float Yaw = 90, TownY = 18, BluffY = 36, SeaY = -0.9f, SeaEdge = -149;
-        public const float NorthEnd = -1840, SouthEnd = 330, InlandEnd = 205;
+        public const float NorthEnd = -1840, SouthEnd = 330, InlandEnd = 396;
 
         public static Vector3 W(float x, float y, float z) => new Vector3(O.x + z, y, O.y - x);
         public static Vector3 W(Vector3 s) => W(s.x, s.y, s.z);
@@ -25,7 +25,7 @@ namespace PocketPet
 
         public class Road
         {
-            public string Name; public float Half, Walk; public int Lanes; public bool Main, Tube, Bare;
+            public string Name; public float Half, Walk; public int Lanes; public bool Main, Tube, Bare, Flat;    // Flat: a street of the town, whose ground is level anyway
             public readonly List<Vector3> P = new List<Vector3>();     // shore metres, every 4 m or so
             public readonly List<float> L = new List<float>();
             public Rect Box; public float Len => L[L.Count - 1];
@@ -72,7 +72,7 @@ namespace PocketPet
         }
 
         public static readonly List<Road> Roads = new List<Road>();
-        public static Road Pch, Incline, Canyon, Chautauqua, Bluffs, Sunset, Ocean, Second;
+        public static Road Pch, Incline, Canyon, Chautauqua, Bluffs, Sunset, Ocean, Second, Third, ThirdSouth, Fourth, Fifth;
         public const float ArcR = 95, ArcX = 120, PortalZ = 104, TubeEnd = 564, TubeX = ArcX + ArcR;
 
         /// The tunnel dips under the ground and comes up again. Both ends of it (at home and here) are the same for the
@@ -140,7 +140,11 @@ namespace PocketPet
             // Past its last hotels Ocean Avenue drops into the canyon, the way the real one does.
             Ocean = Lay("Ocean Ave", 8, 4, 4, true, new Vector3(100, TownY, 64), new Vector3(-745, TownY, 64), new Vector3(-775, 16.6f, 64), new Vector3(-805, 13, 65.5f), new Vector3(-835, 8.5f, 71), new Vector3(-858, 4.9f, 79.5f), new Vector3(-873, 3, 87), new Vector3(-884, 2.6f, 94), new Vector3(-896, 2.75f, 104));
             Second = Lay("2nd St", 6, 3, 2, false, new Vector3(100, TownY, 138), new Vector3(-790, TownY, 138));
-            for (int i = 0; i < Streets.Length; i++) Lay(Streets[i], i == 4 || i == 2 ? 7 : 6, 3, 2, false, new Vector3(StreetX(i), TownY, 64), new Vector3(StreetX(i), TownY, 205));
+            // 3rd Street stops for the Promenade between Wilshire and Broadway, and for Santa Monica Place below it (WestDowntown.cs).
+            Third = Lay("3rd St", 6, 3, 2, false, new Vector3(-400, TownY, ThirdZ), new Vector3(-790, TownY, ThirdZ)); ThirdSouth = Lay("3rd St", 6, 3, 2, false, new Vector3(100, TownY, ThirdZ), new Vector3(0, TownY, ThirdZ));
+            Fourth = Lay("4th St", 7, 3, 4, false, new Vector3(100, TownY, 292), new Vector3(-790, TownY, 292)); Fifth = Lay("5th St", 6, 3, 2, false, new Vector3(100, TownY, 370), new Vector3(-790, TownY, 370));
+            foreach (var r in new[] { Second, Third, ThirdSouth, Fourth, Fifth }) r.Flat = true;
+            for (int i = 0; i < Streets.Length; i++) Lay(Streets[i], i == 4 || i == 2 ? 7 : 6, 3, 2, false, new Vector3(StreetX(i), TownY, 64), new Vector3(StreetX(i), TownY, InlandEnd));
             foreach (var r in new[] { Incline, Canyon, Chautauqua, Bluffs, Sunset, Ocean }) r.Verge = true;
             Canyon.Onto = Sunset.Onto = new[] { Pch }; Chautauqua.Onto = Ocean.Onto = new[] { Canyon }; Bluffs.Onto = new[] { Sunset };
             Canyon.Off(-850, 385, out _, out Canyon.Stop); Sunset.Off(-1645, C(-1645) + 385, out _, out Sunset.Stop);
@@ -174,7 +178,7 @@ namespace PocketPet
             // Inland: the canyons climb, and behind the Palisades the Santa Monica Mountains begin.
             if (d > 40)
             {
-                float north = 1 - Smooth(-1000, -760, x), rise = Smooth(230, 1500, d) * north; 
+                float north = (1 - Smooth(-1000, -760, x)) * Smooth(-794, -812, x), rise = Smooth(230, 1500, d) * north; 
                 float can = 1 - Mathf.Clamp01(top / 18); h += Mathf.Max(0, d - 40) * 0.032f * can;
                 float hills = 60 + 330 * N(x * 0.0021f, z * 0.0021f) + 90 * (N(x * 0.008f, z * 0.008f) - 0.5f) + 26 * (N(x * 0.026f, z * 0.026f) - 0.5f);
                 h += rise * hills;
@@ -203,7 +207,7 @@ namespace PocketPet
             float h = PchCut(x, z, Wild(x, z), under); bool on = false;
             foreach (var r in Roads)
             {
-                if (r == Pch || r == Second || r.Lanes == 0) continue;
+                if (r == Pch || r.Flat || r.Lanes == 0) continue;
                 float reach = r.Half + r.Walk + 34; if (x < r.Box.xMin - reach || x > r.Box.xMax + reach || z < r.Box.yMin - reach || z > r.Box.yMax + reach) continue;
                 float lat = r.Off(x, z, out float y, out _), edge = lat - r.Half - r.Walk - 0.4f;
                 if (edge <= 0) { h = r.Lie(x, z, y); on = true; continue; } if (on) continue; y = r.Lie(x, z, y);
@@ -291,7 +295,7 @@ namespace PocketPet
         {
             l.Decks.Add(Deck("Pier bridge", 6, 0, PierRamp));
             foreach (var r in PierDecks) l.Decks.Add(Deck("Santa Monica Pier", r.width / 2, 0, new[] { new Vector3(r.center.x, PierY, r.yMax + (r.yMax < -40 ? 0.4f : 0)), new Vector3(r.center.x, PierY, r.yMin) }));
-            l.Decks.Add(Deck("Footbridge", BridgeHalf, 0, FootBridge));
+            l.Decks.Add(Deck("Footbridge", BridgeHalf, 0, FootBridge)); PlanPlace(l);
             Tube = Deck("I-10 tunnel", Town.WestTubeHalf, 8.2f, TubeLine()); l.Decks.Add(Tube);
             foreach (var r in Roads)
             {
@@ -304,7 +308,7 @@ namespace PocketPet
             for (float x = -800; x > -2600; x -= 20) l.Water.Add(W(Rect.MinMaxRect(x - 20, -1000, x, SeaEdge + C(x - 10))));
             void D(string n, float x0, float z0, float x1, float z1) => l.Districts.Add((W(Rect.MinMaxRect(x0, z0, x1, z1)), n));
             D("Santa Monica Pier", -40, -900, 40, 30); D("Santa Monica State Beach", -860, -900, 900, -30); D("Will Rogers State Beach", -2600, -900, -860, 15); D("Palisades Park", -790, 17, 60, 55);
-            D("Santa Monica Canyon", -1000, 15, -800, 900); D("Pacific Palisades", -1700, 15, -1000, 900); D("Santa Monica", -800, 17, 900, 900); D("Pacific Coast Highway", -2600, -900, 900, 17); D("Sunset", -2600, 15, -1700, 900);
+            D("Santa Monica Canyon", -1000, 15, -800, 900); D("Pacific Palisades", -1700, 15, -1000, 900); D("Third Street Promenade", -392, 203, -108, 225); D("Santa Monica Place", -90, 147, -10, 282); D("Santa Monica", -800, 17, 900, 900); D("Pacific Coast Highway", -2600, -900, 900, 17); D("Sunset", -2600, 15, -1700, 900);
             void M(string hex, int layer, float x0, float z0, float x1, float z1) => l.Map.Add((W(Rect.MinMaxRect(x0, z0, x1, z1)), Shapes.Hex(hex), layer));
             M("#C9CFA8", 0, -2300, -160, 900, 900); M("#9BB77C", 1, -2300, 260, -790, 900); M("#D9D3C6", 1, -780, 74, 330, 900); M("#8FB36B", 1, -780, 26, 60, 54);
             for (float x = 900; x > -2300; x -= 40) M("#EFDDB0", 1, x - 40, SeaEdge + C(x - 20), x, C(x - 20) - 13);

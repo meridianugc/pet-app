@@ -18,8 +18,12 @@ namespace PocketPet
             new MainShop { Name = "Montana Blooms", Color = "#C2567E", Kind = "flowers", Frame = "#F7F1E6", Awning = "#E39AB4" }, new MainShop { Name = "Coastline Cyclery", Color = "#E0762B", Kind = "parts", Frame = "#26282B" },
             new MainShop { Name = "Golden Hour Salon", Color = "#C99A3B", Kind = "salon", Frame = "#F6EFDF", Awning = "#E8C36A" }, new MainShop { Name = "Taqueria Marea", Color = "#D9472F", Kind = "diner", Frame = "#1F4E57", Awning = "#F2B23A" },
             new MainShop { Name = "Arcadia Toys", Color = "#5B5FC7", Kind = "toys", Frame = "#F1EADC", Awning = "#8E8FE0" }, new MainShop { Name = "Ocean Ave Drugs", Color = "#2A8C6A", Kind = "pharmacy", Frame = "#E4ECE8" },
+            // 812 and up: the Promenade's own.
+            new MainShop { Name = "Promenade Kicks", Color = "#1D2026", Kind = "clothes", Frame = "#F2F2EE", Awning = "#E5482D" }, new MainShop { Name = "Pier & Pixel", Color = "#2E4FA3", Kind = "tech", Frame = "#D9DEE2" },
+            new MainShop { Name = "Topanga Records", Color = "#6B3A6E", Kind = "books", Frame = "#231A26", Awning = "#B76BA3" }, new MainShop { Name = "Dune Denim", Color = "#2F4E6B", Kind = "clothes", Frame = "#C9A57A", Awning = "#3E6C94" },
+            new MainShop { Name = "Salt & Cedar", Color = "#7A4E2D", Kind = "deli", Frame = "#EFE6D3", Awning = "#C98A4B" }, new MainShop { Name = "Gelato Gaviota", Color = "#E58A9B", Kind = "bakery", Frame = "#FFF6EC", Awning = "#F4B6BF" },
         };
-        static readonly int[] WestPick = { 800, 801, 802, 803, 804, 805, 806, 807, 808, 809, 810, 811 };
+        static readonly int[] WestPick = { 800, 801, 802, 803, 804, 805, 806, 807, 808, 809, 810, 811 }, WestPromenade = { 812, 813, 814, 815, 816, 817, 800, 803, 808, 810 };
         static readonly int[] WestTall = { 8, 7, 9, 4, 8, 5, 1, 7 }, WestLow = { 9, 11, 8, 1, 9, 2 };
 
         public readonly List<Parcel> WestParcels = new List<Parcel>();
@@ -27,26 +31,6 @@ namespace PocketPet
         Transform westRoot;
 
         static Rect ShoreBox(float x0, float z0, float x1, float z1) => West.W(Rect.MinMaxRect(x0, z0, x1, z1));
-
-        /// (shape, height above the town, floors, look) of every building in a block, for the real one and its far twin.
-        static List<(Rect foot, int look, int floors, int streets, int joined, int seed)> WestBlock(int i, bool back)
-        {
-            var l = new List<(Rect, int, int, int, int, int)>(); float x0 = West.StreetX(i + 1) + 11, x1 = West.StreetX(i) - 11, wide = x1 - x0; if (i < 0) i = 8; int k = i * 7 + (back ? 31 : 3);
-            if (!back)
-            {
-                // Hotels and apartments over the park, a row of shops on 2nd Street behind them.
-                int n = 2 + i % 2; float gap = 4, u = (wide - gap * (n - 1)) / n;
-                for (int j = 0; j < n; j++) { int seed = k + j * 5, look = WestTall[(i * 2 + j) % WestTall.Length]; l.Add((new Rect(x0 + j * (u + gap), 78.5f, u, 21), look, 5 + (i * 5 + j * 4) % 9, 1 | (j == 0 ? 4 : 0) | (j == n - 1 ? 8 : 0), 0, seed)); }
-                Row(114.5f, 13, 2);
-            }
-            else { Row(149.5f, 14, 1); int n = 2; float u = (wide - 5) / n; for (int j = 0; j < n; j++) l.Add((new Rect(x0 + j * (u + 5), 180, u, 20), WestTall[(i * 3 + j + 2) % WestTall.Length], 5 + (i * 3 + j * 5) % 8, (j == 0 ? 4 : 0) | (j == n - 1 ? 8 : 0), 0, k + j + 60)); }
-            void Row(float z, float deep, int street)
-            {
-                int n = 6 + i % 2; float u = wide / n;
-                for (int j = 0; j < n; j++) l.Add((new Rect(x0 + j * u, z, u, deep), WestLow[(k + j * 2) % WestLow.Length], 1 + (k * 3 + j * 5) % 4, street | (j == 0 ? 4 : 0) | (j == n - 1 ? 8 : 0), (j == 0 ? 0 : 4) | (j == n - 1 ? 0 : 8), k + j * 3 + 20));
-            }
-            return l;
-        }
 
         Parcel Put(string name, float x0, float z0, float x1, float z1, float up, float y, System.Func<Town, IEnumerator> make, float dx = 0, float dz = 0)
         {
@@ -67,9 +51,10 @@ namespace PocketPet
             for (int i = -1; i < 8; i++)
             {
                 int n = i; float x0 = West.StreetX(i + 1) + 10, x1 = West.StreetX(i) - 10;
-                foreach (bool back in new[] { false, true }) { bool bk = back; string far = "block" + n + (bk ? "b" : "a"); var p = Put("Santa Monica " + n + (bk ? " east" : " west"), x0, bk ? 147 : 76, x1, bk ? 203 : 130, 300, West.TownY, t => t.WestBlockSteps(n, bk)); p.Shown = (q, up) => { if (westFar.TryGetValue(far, out var g) && g != null) g.SetActive(!up); }; }
+                for (int row = 0; row < WestRowZ.Length; row++) { int w = row; string far = "block" + n + "-" + w; var (z0, z1) = WestRowZ[w]; var p = Put("Santa Monica " + n + " row " + w, x0, z0, x1, z1, w < 2 ? 300 : 250, West.TownY, t => t.WestBlockSteps(n, w)); p.Shown = (q, up) => { if (westFar.TryGetValue(far, out var g) && g != null) g.SetActive(!up); }; }
                 Put("Palisades Park " + n, x0 - 10, 26, x1 + 10, 56, 330, West.TownY, t => t.WestParkSteps(n));
             }
+            PlanWestDowntown();
             Put("Pier bridge", -8, PierBridgeEnd, 8, 56, 560, 0, t => t.WestPierBridgeSteps()); Put("Pier deck", -88, West.PierTip, 48, West.PierFoot, 900, 0, t => t.WestPierSteps()).Lo = 5.5f;
             Put("Pier coaster", -86, -262, -11, -104, 1100, West.PierY, t => t.WestCoasterSteps(), -CoasterOffX, -CoasterOffZ).Hi = 60; Put("Pier wheel", 12, -236, 46, -164, 1300, West.PierY, t => t.WestWheelSteps()).Hi = 60;
             Put("Pier stands", -11, West.PierTip, 11, West.PierFoot, 260, West.PierY, t => t.WestStandSteps()).Hi = 60; Put("Pier life", -42, West.PierTip, 42, West.PierFoot, 240, West.PierY, t => t.WestPierLifeSteps()).Hi = 60; Put("Footbridge", -304, -46, -296, 48, 420, 0, t => t.WestFootbridgeSteps());
@@ -94,19 +79,19 @@ namespace PocketPet
         {
             westFar.Clear(); WestStage = "far blocks";
             for (int i = -1; i < 8; i++)
-                foreach (bool back in new[] { false, true })
+                for (int row = 0; row < WestRowZ.Length; row++)
                 {
                     var k = new Kit { Chart = true };
-                    foreach (var (foot, look, floors, streets, joined, seed) in WestBlock(i, back)) FarHouse(k, foot, look, floors, joined, seed);
-                    var steps = k.BuildSteps(holder, "Far block", true, true); while (steps.MoveNext()) yield return null; k.Built.transform.localPosition = V(0, West.TownY, 0); westFar["block" + i + (back ? "b" : "a")] = k.Built;
+                    foreach (var (foot, look, floors, streets, joined, seed) in WestBlock(i, row)) FarHouse(k, foot, look, floors, joined, seed);
+                    var steps = k.BuildSteps(holder, "Far block", true, true); while (steps.MoveNext()) yield return null; k.Built.transform.localPosition = V(0, West.TownY, 0); westFar["block" + i + "-" + row] = k.Built;
                 }
-            // Santa Monica goes on behind 4th Street, then the flat city, then downtown's towers in the haze.
+            // Santa Monica goes on behind 5th Street, then the flat city, then downtown's towers in the haze.
             var rng = new System.Random(26);
             {
                 // South of the pier, on both sides of the highway's cut: low blocks, so the cut runs through a town.
                 var k = new Kit { Chart = true };
                 foreach (var (x0, x1, z0) in new[] { (112f, 176f, 118f), (256f, 420f, 70f) })
-                    for (float z = z0; z < 200; z += 34)
+                    for (float z = z0; z < 390; z += 34)
                         for (float x = x0; x + 24 < x1; x += 27) FarHouse(k, new Rect(x, z, 22 + rng.Next(4), 18 + rng.Next(7)), WestLow[rng.Next(6)], 1 + rng.Next(3), 0, rng.Next(400));
                 var steps = k.BuildSteps(holder, "South side", false, true); while (steps.MoveNext()) yield return null; k.Built.transform.localPosition = V(0, West.TownY, 0);
             }
@@ -115,10 +100,10 @@ namespace PocketPet
                 WestStage = "city behind";
                 var k = new Kit { Chart = true };
                 for (int col = c * 3 - 3; col < c * 3; col++)
-                    for (int row = 0; row < 6; row++)
+                    for (int row = 0; row < 4; row++)
                     {
-                        float x0 = -100 * (col + 1) + 11, z = 216 + row * 78; if (x0 < -790) continue;
-                        for (int j = 0; j < 3; j++) { float w = 22 + rng.Next(6), d = 24 + rng.Next(14); int fl = rng.Next(9) == 0 ? 12 + rng.Next(8) : 1 + rng.Next(row < 3 ? 7 : 4); FarHouse(k, new Rect(x0 + j * 26, z + (j % 2) * 26, w, d), (rng.Next(3) == 0 ? WestTall : WestLow)[rng.Next(6)], fl, 0, rng.Next(400)); }
+                        float x0 = -100 * (col + 1) + 11, z = 406 + row * 78; if (x0 < -790) continue;
+                        for (int j = 0; j < 3; j++) { float w = 22 + rng.Next(6), d = 24 + rng.Next(14); int fl = rng.Next(9) == 0 ? 12 + rng.Next(8) : 1 + rng.Next(row < 2 ? 7 : 4); FarHouse(k, new Rect(x0 + j * 26, z + (j % 2) * 26, w, d), (rng.Next(3) == 0 ? WestTall : WestLow)[rng.Next(6)], fl, 0, rng.Next(400)); }
                     }
                 var steps = k.BuildSteps(holder, "City behind", false, true); while (steps.MoveNext()) yield return null; k.Built.transform.localPosition = V(0, West.TownY, 0); yield return null;
             }
@@ -159,25 +144,6 @@ namespace PocketPet
         }
 
         // ---------- Santa Monica ----------
-
-        IEnumerator WestBlockSteps(int i, bool back)
-        {
-            var list = WestBlock(i, back); float x0 = West.StreetX(i + 1) + 10, x1 = West.StreetX(i) - 10; var kit = new Kit { Chart = true }; var lit = new Kit(); var fronts = OpenFronts(Rect.MinMaxRect(x0, back ? 147 : 76, x1, back ? 203 : 130)); fronts.Pick = WestPick;
-            foreach (var (foot, look, floors, streets, joined, seed) in list)
-            {
-                // The first block has the old deco hotels; everywhere else tall fronts and shop rows.
-                if (!back && i >= 0 && i < 2 && foot.y < 90 && foot.width < 40) DecoHotel(kit, fronts, lit, foot, DecoHouses[(i * 3 + seed) % DecoHouses.Length], Mathf.Min(floors, 7), streets, 0, seed, -1);
-                else CityBuilding(kit, fronts, foot, look, floors, streets, joined, seed);
-                ShadeFoot(kit, foot); yield return null;
-            }
-            // Behind the hotels: their parking and a service lane.
-            PalmLot(kit, lit, fronts, back ? Rect.MinMaxRect(x0 + 2, 165, x1 - 2, 178.5f) : Rect.MinMaxRect(x0 + 2, 101, x1 - 2, 113.5f)); yield return null;
-            // Street trees, lamps, benches and bins on both sides.
-            float zs = back ? 146.2f : 74.2f, zn = back ? 203 : 130.3f;
-            for (float x = x0 + 6; x < x1; x += 15) { Palm(V(x, 0, zs), 10 + (int)Mathf.Abs(x) % 3); if (!back) StreetTree(V(x + 5, 0, zn), (int)x); GlobeLamp(kit, V(x + 7.5f, 0, zs), 4.6f); }
-            fronts.Details.Add(d => { var p = PenAt(d, Vector3.zero); for (float x = x0 + 9; x < x1 - 4; x += 22) { Bench(p, x, zs + 0.6f, 0); d.Cyl(Pt("#2F7F86", 0.4f), V(x + 2, 0, zs + 0.6f), 0.28f, 0.9f, 12); d.Cyl(Pt("#22303A", 0.5f), V(x + 2, 0.9f, zs + 0.6f), 0.3f, 0.06f, 12); } });
-            yield return null; var close = CloseFrontsSteps(fronts, kit, lit, "Block"); while (close.MoveNext()) yield return null;
-        }
 
         /// A grown street tree, its trunk clear of people's heads.
         void StreetTree(Vector3 at, int seed)

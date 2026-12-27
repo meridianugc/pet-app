@@ -43,6 +43,10 @@ namespace PocketPet
             ("1725-tunnel-mouth", 13f, true, V3(West.TubeX - 6, 1.7f, 60), V3(West.TubeX, 6, 110), 70f),
             ("1726-in-the-tunnel", 13f, true, V3(West.TubeX - 5, West.TubeY(330) + 1.7f, West.TubeEnd - 330), V3(West.TubeX - 3, 1, 200), 70f),
             ("1730-pier-cafe", 13, true, V3(-20, 8.7f, -275), V3(-28, 8.6f, -293), 62f), ("1731-swing-ride", 13, true, V3(6, 8.7f, -270), V3(27, 13, -287), 62f),
+            ("1800-promenade", 13f, false, V3(-118, 1.7f, 212), V3(-190, 4, 214), 68f), ("1801-promenade-dino", 13f, false, V3(-240, 1.7f, 208.5f), V3(-250, 2.4f, 214), 66f), ("1802-promenade-cinema", 13f, false, V3(-262, 1.7f, 208), V3(-244, 6, 226), 70f),
+            ("1803-promenade-wilshire", 13f, false, V3(-404, 1.7f, 214), V3(-330, 5, 214), 66f), ("1804-place-way-in", 13f, false, V3(-108, 1.7f, 214), V3(-50, 5, 214), 68f), ("1805-place-court", 13f, false, V3(-34, 1.7f, 199), V3(-56, 5, 226), 74f),
+            ("1806-place-terrace", 13f, true, V3(-36, West.TownY + 4.6f + 1.7f, 228.5f), V3(-62, West.TownY + 4.5f, 222), 74f), ("1807-fourth-street", 13f, false, V3(-240, 1.7f, 284), V3(-340, 6, 292), 66f), ("1808-fifth-street", 13f, false, V3(-460, 1.7f, 363), V3(-360, 5, 372), 66f),
+            ("1809-colorado-place", 13f, false, V3(4, 1.7f, 205), V3(-40, 6, 214), 70f), ("1810-promenade-from-above", 13f, true, V3(-60, 78, 150), V3(-190, 18, 224), 62f), ("1811-night-promenade", 21.5f, false, V3(-118, 1.7f, 212), V3(-190, 4, 214), 68f),
             ("1727-night-ocean-ave", 21.5f, false, V3(-30, 1.7f, 74), V3(-130, 5, 70), 66f),
             ("1728-night-pier", 21.5f, true, V3(0, 8.7f, -60), V3(6, 14, -180), 70f),
             ("1729-night-pch", 21.5f, false, V3(-380, 1.7f, -6), V3(-200, 7, 0), 66f),
@@ -154,6 +158,7 @@ namespace PocketPet
                 note($"{(bad == 0 ? "PASS" : "FAIL")}  walk {what}: {went:0} m, {bad} blocked steps{first}, biggest step up or down {jump:0.00} m, ends at height {at.y:0.0}");
             }
             WestRush(West.W(0, 0, 0)); Walk("down the pier", 1, V3(3, 18, 57), V3(3, 0, -300)); WestRush(West.W(-300, 0, 0)); Walk("the footbridge", 1, V3(-300, 18, 50), V3(-300, 0, -60));
+            WestRush(West.W(-200, 0, 214)); Walk("the Promenade", 1, V3(-110, 18, 212), V3(-392, 0, 212)); Walk("through Santa Monica Place", 1, V3(-6, 18, 208.8f), V3(-108, 0, 208.8f)); Walk("up to the terrace and down", 1, V3(-60, 18, 208), V3(-60, 0, 228), V3(-40, 0, 228), V3(-40, 0, 208)); Walk("4th Street", 1, V3(-10, 18, 284), V3(-780, 0, 284)); Walk("5th Street", 1, V3(-10, 18, 377.6f), V3(-780, 0, 377.6f)); WestRush(West.W(-300, 0, 0));
             Walk("Ocean Avenue", 1, V3(-20, 18, 72.9f), V3(-700, 0, 72.9f)); Walk("the beach under the pier", 1, V3(-120, 0, -60), V3(80, 0, -60)); WestRush(West.W(-1300, 0, 60)); Walk("the Palisades", 1, V3(-1200, 36, West.C(-1200) + 90), V3(-1300, 0, West.C(-1300) + 84), V3(-1400, 0, West.C(-1400) + 84));
             foreach (var line in Town.ShopFloorReport()) note(line);
             foreach (var s in land.Spots) { Abroad.Feet = s.at.y; note($"{(Town.Walkable(s.at) ? "PASS" : "FAIL")}  map spot {s.name}"); }
