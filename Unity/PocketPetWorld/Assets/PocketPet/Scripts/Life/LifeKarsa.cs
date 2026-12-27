@@ -285,7 +285,7 @@ namespace PocketPet
             var model = Skylark.Dress(kite, "bl-kite"); if (model != null) { model.localPosition = new Vector3(0, -1.5f, 0); foreach (var t in model.GetComponentsInChildren<Transform>(true)) if (t.name == "Rotor") kiteRotor = t; else if (t.name == "TailRotor") kiteTail = t; }
             for (int side = -1; side <= 1; side += 2)
             {
-                var body = Avatar.Spawn(kite, SquadModels[side < 0 ? 0 : 1], side < 0 ? 2 : 4, 1, Camo, Camo, "Door gunner"); body.transform.localPosition = new Vector3(side * 0.92f, -0.81f, 1.25f); body.transform.localRotation = Quaternion.Euler(0, side * 24, 0);
+                var body = Avatar.Spawn(kite, SquadModels[side < 0 ? 0 : 1], side < 0 ? 2 : 4, 1, Camo, Camo, "Door gunner", -1, 1, 0); body.transform.localPosition = new Vector3(side * 0.92f, -0.81f, 1.25f); body.transform.localRotation = Quaternion.Euler(0, side * 24, 0);
                 body.Play("idle", false, true); ArmyKit.Hat(body, ArmyKit.Helmet); Vests.Wear(body, 2, CamoHex);
             }
             kiteSound = kite.gameObject.AddComponent<AudioSource>(); kiteSound.clip = CarSound.Clip("rotor"); kiteSound.loop = true; kiteSound.playOnAwake = false; kiteSound.spatialBlend = 1; kiteSound.minDistance = 14; kiteSound.maxDistance = 160; kiteSound.volume = 0.9f;

@@ -268,7 +268,7 @@ namespace PocketPet
             var map = deployMap;
             for (int i = 0; i < SquadNames.Length; i++)
             {
-                var body = Avatar.Spawn(map.transform, SquadModels[i], (i * 2 + 1) % 6, (i * 3) % 8, OnContract ? ContractTop[i % 4] : Camo, OnContract ? ContractPants[i % 4] : Camo, SquadNames[i]);
+                var body = Avatar.Spawn(map.transform, SquadModels[i], (i * 2 + 1) % 6, (i * 3) % 8, OnContract ? ContractTop[i % 4] : Camo, OnContract ? ContractPants[i % 4] : Camo, SquadNames[i], -1, 1, i % 2 == 0 ? 2 : 0);   // boots, not trainers
                 body.transform.position = map.FobSpawn + new Vector3(-2.4f + i * 1.6f, 0, -1.6f - (i % 2));
                 body.transform.rotation = Quaternion.identity;
                 body.Play("idle", false, true);

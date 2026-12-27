@@ -94,7 +94,7 @@ namespace PocketPet
         }
         /// How deep it lies right now, and here: none by the beach, in rooms or abroad.
         public static float Deep { get; private set; }
-        public static float DeepAt(Vector3 p) => p.z > 2350 ? 0 : Deep * Mathf.Clamp01((p.z - Edge) / Fade);
+        public static float DeepAt(Vector3 p) => p.z > Workplace.From ? 0 : Deep * Mathf.Clamp01((p.z - Edge) / Fade);
         const float Edge = -462, Fade = 70;     // Palm Shores stays green
 
         // ---------- What the shaders get ----------

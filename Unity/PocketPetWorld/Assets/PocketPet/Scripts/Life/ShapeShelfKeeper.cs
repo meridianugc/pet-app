@@ -16,7 +16,7 @@ namespace PocketPet
             float z = Rig.Cam.transform.position.z;
             PerfLog.At("ShapeShelf");
             ShapeShelf.Away = Game != null && (Game.Underground || Game.OnContract || Abroad.Here != null && Abroad.Here.Id == "west");
-            ShapeShelf.Tick(Rig.Cam, z > 2400);
+            ShapeShelf.Tick(Rig.Cam, z > Workplace.From);
             PerfLog.At("");
         }
     }

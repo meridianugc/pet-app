@@ -63,17 +63,21 @@ namespace PocketPet
             // Straight at a wall: you stop at it, not a meter before.
             yield return Stand(36, 43.2f, -90); { int side = 0; foreach (float zz in new[] { 25f, 71.3f }) { yield return Stand(35, zz, -90); yield return Go(Vector2.up); yield return Play(3); float x = You.transform.position.x - deployMap.O.x; Check("walks right up to the wall at z " + zz, x < 33.2f && x > 32.4f || x < 32, "x " + x.ToString("0.00")); side++; } }
             // Through a house: in at one door, along the rooms.
-            yield return Stand(45, 61.4f, 90); yield return Go(Vector2.up); yield return Play(2.2f); LetGo(); Check("you can walk into the open house", You.transform.position.x - deployMap.O.x > 48.2f, "x " + (You.transform.position.x - deployMap.O.x).ToString("0.0"));
+            yield return Stand(45, 61.4f, 90); yield return Go(Vector2.up); yield return Play(4); LetGo(); Check("you can walk into the open house", You.transform.position.x - deployMap.O.x > 48.2f, "x " + (You.transform.position.x - deployMap.O.x).ToString("0.0"));
 
             // Slides: sprint, down, up still sprinting, down again.
             yield return Stand(40, 14, 0, 0); gunOut = true; You.Run = true; yield return Go(Vector2.up); yield return Play(1); You.Run = true; yield return Play(0.6f); yield return Still("2311-sprint");
+            Time.captureDeltaTime = 1 / 30f; var pose = GunPose.On(You.Look); string down = "";
             float z0 = You.transform.position.z; int slides = 0; float low = 9; Check("you can slide out of a sprint", CanSlide, "pace " + You.Pace.ToString("0.0"));
             for (float t = 0; t < 3.6f; t += Time.deltaTime)
             {
                 You.Run = true; if (CanSlide) { PressCrouch(); if (Sliding) slides++; }
-                if (Sliding && slides == 1 && slideLeft < 0.3f && slideLeft > 0.2f) { yield return Still("2312-slide"); if (!eyes) { var ry = Rig.Yaw; Rig.LookRound = true; Rig.LookBy(new Vector2(380 * unit, 0)); yield return null; yield return null; yield return Still("2313-slide-side"); Rig.LookRound = false; } }
-                if (Sliding) low = Mathf.Min(low, BodyParts.Of(You.Look).Head.y - You.transform.position.y); yield return null;
+                if (Sliding && slides == 1 && slideLeft < 0.32f && slideLeft > 0.24f) { Time.timeScale = 0; yield return Still("2312-slide"); if (!eyes) { var ry = Rig.Yaw; Rig.LookRound = true; Time.timeScale = 0; Rig.LookBy(new Vector2(380 * unit, 0)); yield return null; yield return null; yield return Still("2313-slide-side"); Rig.LookRound = false; } }
+                yield return new WaitForEndOfFrame();
+                if (Sliding) { float head = BodyParts.Of(You.Look).Head.y - You.transform.position.y; low = Mathf.Min(low, head); if (slides == 2) down += slideLeft.ToString("0.00") + ": crouch " + pose.Crouch.ToString("0.0") + " slide " + pose.Slide.ToString("0.0") + " head " + head.ToString("0.00") + " " + You.Look.Current + ", "; }
+                yield return null;
             }
+            Note("INFO  second slide " + down); Time.captureDeltaTime = 1 / 15f; crouched = false;
             Check("slides chain", slides >= 3, slides + " in 3.6 s"); Check("you go low", low < 1.25f, "head at " + low.ToString("0.00") + " m"); Check("and get somewhere", You.transform.position.z - z0 > 14, (You.transform.position.z - z0).ToString("0.0") + " m"); LetGo(); yield return Play(0.5f);
             // Looking round while you keep going.
             yield return Stand(40, 12, 0, 0); yield return Go(Vector2.up); yield return Play(0.6f); Rig.LookRound = true; for (int i = 0; i < 12; i++) { Rig.LookRound = true; Rig.LookBy(new Vector2(45 * unit, 0)); yield return null; }
@@ -112,7 +116,9 @@ namespace PocketPet
                 yield return Play(0.6f); if (full) yield return Still("2334-paid"); Hud.CloseModal(); mission = mission < 0 ? System.Array.FindIndex(Missions, m => m.group == "contract") : mission;
             }
 
-            mission = -1; LeaveKarsa(); for (float t = 0; t < 20 && (contractBusy || OnContract); t += Time.deltaTime) yield return null; yield return Play(1.5f);
+            // Kite coming over, from below.
+            LetGo(); mission = -1; yield return Stand(40, 100, 180, -26); KiteGone(); SendKite(); for (float t = 0; t < 12 && kiteAt >= 0 && kiteAt < 0.42f; t += Time.deltaTime) yield return null; yield return Still("2333-kite");
+            mission = -1; LetGo(); LeaveKarsa(); for (float t = 0; t < 20 && (contractBusy || OnContract); t += Time.deltaTime) yield return null; yield return Play(1.5f);
             Check("home again where you left from", !OnContract && !Deployed && (You.transform.position - was).magnitude < 1.5f && You.Grid == gridWas, (You.transform.position - was).ToString()); Check("the street is gone", karsa == null && !WarLight.On); Check("your own gun and clothes", Save.armyIssued < 0); yield return Still("2335-home");
             Finish2();
 

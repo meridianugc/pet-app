@@ -1,0 +1,53 @@
+reading the shapes
+fences at the edges: 24920 m, walls cut to their outline: 274
+home: 90824 shapes, 61011k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+
+  rules known after 167 s
+  edges tried: 300012 on foot, 293969 by car
+PASS  home, on foot: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 3 pieces over 300 m2
+    9363 m2, x -756..-651 z -478..-363, one spot (-754, -477)
+    4939 m2, x 522..583 z 968..1140, one spot (540, 968)
+    702 m2, x 1362..1398 z 587..606, one spot (1362, 587)
+PASS  home, by car: 0 spots, about 0 m, where nothing you can see stops you
+  ground you can't get to although nothing stands on it: 37 pieces over 300 m2
+    9363 m2, x -756..-651 z -478..-363, one spot (-754, -477)
+    5786 m2, x 522..634 z 968..1140, one spot (540, 968)
+    2898 m2, x 296..345 z -901..-764, one spot (296, -900)
+    1372 m2, x -642..-514 z -121..-34, one spot (-516, -120)
+    1214 m2, x -648..-519 z -27..25, one spot (-646, -26)
+    855 m2, x -157..-117 z 175..218, one spot (-132, 175)
+    821 m2, x 276..308 z -355..-311, one spot (287, -354)
+    764 m2, x -119..-78 z 429..459, one spot (-87, 429)
+    702 m2, x 1362..1398 z 587..606, one spot (1362, 587)
+    673 m2, x 1134..1198 z -431..-421, one spot (1134, -431)
+    673 m2, x 1134..1198 z -420..-409, one spot (1134, -419)
+    527 m2, x -162..-151 z -33..24, one spot (-161, -33)
+    467 m2, x 161..198 z 752..779, one spot (171, 752)
+    432 m2, x 1749..1795 z -140..-129, one spot (1749, -139)
+    410 m2, x 1767..1807 z 381..391, one spot (1767, 381)
+    410 m2, x 1767..1807 z 369..380, one spot (1767, 369)
+    405 m2, x -162..-151 z -262..-217, one spot (-161, -261)
+    379 m2, x -132..-96 z -345..-335, one spot (-132, -345)
+    379 m2, x -132..-96 z -334..-323, one spot (-132, -333)
+    379 m2, x -291..-243 z -51..-23, one spot (-247, -50)
+    377 m2, x 362..385 z 563..613, one spot (368, 563)
+    372 m2, x 1752..1793 z -152..-141, one spot (1752, -151)
+    371 m2, x 1009..1064 z 2380..2388, one spot (1009, 2380)
+    371 m2, x 1196..1252 z 2412..2420, one spot (1196, 2412)
+    371 m2, x -126..0 z -382..-379, one spot (-126, -382)
+    371 m2, x 366..422 z -428..-420, one spot (366, -428)
+    371 m2, x 179..234 z -460..-452, one spot (179, -460)
+    371 m2, x 1376..1432 z -588..-580, one spot (1376, -588)
+    345 m2, x -390..-335 z -55..-42, one spot (-337, -54)
+    330 m2, x -126..0 z -401..-398, one spot (-108, -401)
+    325 m2, x -480..-472 z 857..905, one spot (-480, 857)
+    314 m2, x 193..240 z -428..-420, one spot (193, -428)
+    314 m2, x 361..408 z -460..-452, one spot (361, -460)
+    314 m2, x 1191..1238 z 2380..2388, one spot (1191, 2380)
+    314 m2, x 1023..1070 z 2412..2420, one spot (1023, 2412)
+    311 m2, x 434..447 z 621..649, one spot (434, 621)
+    305 m2, x 166..194 z 556..569, one spot (166, 556)
+PASS  home, rails and center barriers: 0 stretches you can't see
+ALL PASS
+done

@@ -29,7 +29,8 @@ namespace PocketPet
         /// Interiors are built far away from the drivable world: past anything the town, the beltway
         /// (z 1340) and the hills behind it (z 1560) can reach or see. At z 1400 the airport's bigger
         /// map had trees standing in the clinic.
-        public const float Lift = 2700;
+        /// The town ends at z 2480 and its last ground at about 2620: past 2650 there are only rooms.
+        public const float Lift = 3600, From = 2650;
 
         /// slowly: hand the room back unfinished, to be put together a piece at a time (BuildSome).
         public static Workplace Build(Transform parent, string id, Vector3 origin, bool slowly = false)

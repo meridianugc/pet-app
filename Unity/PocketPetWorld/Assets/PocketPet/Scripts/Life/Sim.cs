@@ -601,7 +601,8 @@ namespace PocketPet
                 float push = Mathf.Clamp01(driveInput.magnitude);
                 var want = stick ? driveInput.normalized * StickSpeed(push) : Vector3.zero;
                 // Speed up quickly, ease to a stop a touch faster; turning sharply sheds a little speed.
-                float rate = want.sqrMagnitude > velocity.sqrMagnitude ? 9f : 13f;
+                // Quick enough that you stop and turn where your thumb says, and quicker still where a step too far matters.
+                float rate = (want.sqrMagnitude > velocity.sqrMagnitude ? 14f : 20f) * (Rooftops.On != null ? 1.4f : 1);
                 velocity = Vector3.Lerp(velocity, want, 1 - Mathf.Exp(-dt * rate));
                 if (!stick && velocity.magnitude < 0.08f) velocity = Vector3.zero;
                 step = Slide(velocity * dt);
@@ -611,7 +612,7 @@ namespace PocketPet
                 moveSpeed = dt > 0 ? step.magnitude / dt : 0;
                 if (stick)
                 {
-                    float turnRate = Mathf.Lerp(18f, 11f, Mathf.InverseLerp(1f, 4f, velocity.magnitude));
+                    float turnRate = Mathf.Lerp(22f, 16f, Mathf.InverseLerp(1f, 4f, velocity.magnitude));
                     Turn(AimYaw ?? Quaternion.LookRotation(driveInput).eulerAngles.y, AimYaw.HasValue ? 16f : turnRate);
                 }
             }
