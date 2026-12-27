@@ -66,6 +66,15 @@ namespace PocketPet
                 case "Indicator": return Shapes.Glow(Shapes.Hex("#FF9A2E"));
                 case "Neon": return Shapes.Glow(Shapes.Hex("#2F7BFF"));
                 case "Titanium": return Lit("titanium", Shapes.Hex("#8F88B0"), 0.85f, 1f);
+                // Motorcycles (Tools/blender/bikes): each keeps the shade it was modeled with.
+                case "Leather": return Lit("leather" + ColorUtility.ToHtmlStringRGB(orig), orig, 0.38f);
+                case "Cast": return Lit("cast" + ColorUtility.ToHtmlStringRGB(orig), orig, 0.55f, 0.75f);
+                case "CastDark": return Lit("castdark" + ColorUtility.ToHtmlStringRGB(orig), orig, 0.45f, 0.5f);
+                case "Gold": return Lit("gold" + ColorUtility.ToHtmlStringRGB(orig), orig, 0.82f, 0.95f);
+                case "Steel": return Lit("steel" + ColorUtility.ToHtmlStringRGB(orig), orig, 0.72f, 0.9f);
+                case "Copper": return Lit("copper" + ColorUtility.ToHtmlStringRGB(orig), orig, 0.7f, 0.9f);
+                case "Spring": return Lit("spring" + ColorUtility.ToHtmlStringRGB(orig), orig, 0.7f, 0.2f);
+                case "Blue": return Lit("blue" + ColorUtility.ToHtmlStringRGB(orig), orig, 0.75f, 0.3f);
                 case "Interior": return Lit("interior", Shapes.Hex("#17171A"), 0.25f);
                 case "Seat": return Lit("seat" + ColorUtility.ToHtmlStringRGB(orig), orig, 0.15f);
                 case "SeatAccent": return Lit("seataccent" + ColorUtility.ToHtmlStringRGB(orig), orig, 0.25f);

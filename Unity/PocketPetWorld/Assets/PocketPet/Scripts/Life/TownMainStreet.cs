@@ -495,7 +495,6 @@ public void MainNight(float dark)
                 foreach (var l in r.Lamps) if (l.enabled != d < 34) l.enabled = d < 34;
             }
             roomNext = next; roomNear = next != null && best < next.Far;
-            MainPeople(cam);
         }
 
         MainRoom roomNext; bool roomNear;      // the nearest shop still to be fitted out, and whether it should show already

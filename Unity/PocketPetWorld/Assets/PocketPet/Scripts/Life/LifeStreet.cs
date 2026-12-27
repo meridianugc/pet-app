@@ -31,22 +31,7 @@ namespace PocketPet
             Traffic.Watcher = You.transform;
             Traffic.Hold = a => (a == pitchWho && Time.time < pitchUntil)
                 || (You.Current != null && You.Current.Thing != null && You.Current.Thing.transform == a.transform && (a.transform.position - You.transform.position).magnitude < 6);
-            foreach (var a in Traffic.People)
-            {
-                var col = a.gameObject.AddComponent<CapsuleCollider>(); col.center = new Vector3(0, 0.8f, 0); col.height = 1.6f; col.radius = 0.4f;
-                var t = a.gameObject.AddComponent<Thing>();
-                t.Id = "passerby"; t.Title = "Passer-by";
-                t.Dynamic = true; t.Follow = a.transform;
-                t.Refresh();
-                var who = a;
-                t.Add(new Act { Name = "Say hi", Minutes = 1, Main = Need.Social, Gain = 8, Line = "Hey, how's it going?", OnDone = l => l.Toast("They smile and nod back.") });
-                t.Add(new Act
-                {
-                    Name = "Offer to sell", Minutes = 1, Line = "Psst. Need anything?",
-                    Blocked = s => !s.dealOn ? "Only with the after-dark side hustle" : s.wanted > 0 ? "Not with the police after you" :  Stock() == 0 ? "Your stash is empty" : null,
-                    OnDone = l => l.StreetPitch(who),
-                });
-            }
+            SetUpLocals();
         }
 
         void StreetPitch(Avatar who, int force = -1)
@@ -118,7 +103,7 @@ namespace PocketPet
             Save.day = 5; Save.minute = 21 * 60 + 30;
             Save.dealOn = true; Save.dealStock = new[] { 4, 2, 1, 0, 0, 0, 0, 0, 0 };
             Avatar who = null;
-            foreach (var a in Traffic.People) { who = a; break; }
+            foreach (var a in Traffic.People) if (a != null && a.isActiveAndEnabled) { who = a; break; }
             if (who == null) yield break;
             pitchWho = who; pitchUntil = Time.time + 60;
             var f = who.transform.forward; f.y = 0; f.Normalize();
