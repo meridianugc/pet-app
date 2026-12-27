@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 
 namespace PocketPet
@@ -15,7 +16,7 @@ namespace PocketPet
     }
 
     /// The townsfolk you can get to know: who they are, what they love, and where they spend the day.
-    public static class People
+    public static partial class People
     {
         public static readonly string[] Topics = { "Cars", "Cooking", "Dogs", "Music", "Sports", "Art", "Business", "Fitness", "Books", "Movies" };
 
@@ -71,7 +72,16 @@ namespace PocketPet
         // Topic indexes, for readability.
         const int Cars = 0, Cooking = 1, Dogs = 2, Music = 3, Sports = 4, Art = 5, Business = 6, Fitness = 7, Books = 8, Movies = 9;
 
-        public static readonly Person[] All =
+        /// A corner in some city: the middle of town there, and which of its doors (counted outward) they hang around.
+        internal static readonly (string city, Vector3 mid, int nth)[] Corners =
+        {
+            ("Maple City", new Vector3(430, 0, -254), 0), ("Maple City", new Vector3(430, 0, -254), 3), ("Maple City", new Vector3(430, 0, -254), 7), ("Maple City", new Vector3(430, 0, -254), 11),
+            ("Silver Bay", new Vector3(1100, 0, -80), 0), ("Silver Bay", new Vector3(1100, 0, -80), 3), ("Silver Bay", new Vector3(1100, 0, -80), 7), ("Silver Bay", new Vector3(1100, 0, -80), 11),
+            ("Palm Shores", new Vector3(200, 0, -470), 0), ("Palm Shores", new Vector3(200, 0, -470), 3), ("Palm Shores", new Vector3(200, 0, -470), 7), ("Palm Shores", new Vector3(200, 0, -470), 11),
+            ("Main Street", new Vector3(60, 0, -62), 2), ("Summit Street", new Vector3(80, 0, -160), 1), ("the Flats", new Vector3(180, 0, -160), 2),
+        };
+
+        static readonly Person[] First9 =
         {
             new Person { Id = "maya", Name = "Maya Chen", Pronoun = "she", Model = "Chef_Female", Skin = 1, Hair = 0, Top = 4, Bottom = 0, Color = "#E8835A", Trait = Trait.Warm,
                 Likes = new[] { Cooking, Music }, Dislike = Cars, Spots = new[] { 0, 4, 1 },
@@ -138,8 +148,11 @@ namespace PocketPet
                     D("June's steps", "June: \"I can't carry my groceries up the steps like I used to.\"", ("Offer to help her every week", 2), ("Suggest grocery delivery", 1), ("Say that's just getting older", -1)) } },
         };
 
+        /// Everybody you can get to know: the nine around Maple, then the ones in the other cities (PeopleMore.cs).
+        public static readonly Person[] All = First9.Concat(More()).ToArray();
+
         /// Places people hang out. Benches are seats; the rest are spots to stand and stroll.
-        public static readonly (Vector3 at, float yaw, bool sit, string place)[] Spots =
+        public static readonly (Vector3 at, float yaw, bool sit, string place)[] Spots = new (Vector3, float, bool, string)[]
         {
             (new Vector3(-33.5f, 0, -56.9f), 0, false, "Bean & Bloom"),               // 0
             (new Vector3(22f, 0, -56.9f), 0, false, "Main Street"),                   // 1
@@ -149,7 +162,7 @@ namespace PocketPet
             (new Vector3(-70.5f, 0, -46.5f), 200, false, "Maple Park"),               // 5 by the coffee cart
             (new Vector3(-6f, 0, -16.6f), 180, false, "Maple Lane"),                  // 6
             (new Vector3(9f, 0, -106.9f), 180, false, "Downtown"),                    // 7
-        };
+        }.Concat(Corners.Select(c => (Vector3.zero, 0f, false, c.city))).ToArray();
 
         public static Person Get(string id) => Array.Find(All, p => p.Id == id);
 

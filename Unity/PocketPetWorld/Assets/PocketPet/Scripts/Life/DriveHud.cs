@@ -90,6 +90,42 @@ namespace PocketPet
             driftImg.transform.Find("Icon").GetComponent<Image>().sprite = Icons.Get(on ? "bolt" : "swap");
         }
 
+        /// On two wheels the drift pedal lifts the front instead, and a small dial shows how far up it is.
+        public void Bike(bool on)
+        {
+            if (!Racing) { driftLabel.text = on ? "WHEELIE" : "DRIFT"; driftImg.transform.Find("Icon").GetComponent<Image>().sprite = Icons.Get(on ? "up" : "swap"); }
+            if (!on) Balance(0, 0, 0);
+        }
+
+        RectTransform tilt, tiltNeedle, tiltMark; Text tiltText;
+        public void Balance(float up, float balance, float meters)
+        {
+            bool show = up > 4 && balance > 0;
+            if (tilt == null)
+            {
+                if (!show) return;
+                tilt = Ui.Rect("Balance", root); Ui.Place(tilt, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 60), new Vector2(220, 170));
+                var back = Ui.Panel("Back", tilt, Glass, false, 1.4f); Ui.Stretch(back.rectTransform); back.raycastTarget = false;
+                RectTransform Hand(string n, Color c, float from, float len, float wide)
+                {
+                    var pin = Ui.Rect(n, tilt); Ui.Place(pin, new Vector2(1, 0), new Vector2(0.5f, 0.5f), new Vector2(-58, 48), Vector2.zero);
+                    var bar = Ui.Panel("Bar", pin, c, false, 1); bar.sprite = null; bar.raycastTarget = false;
+                    Ui.Place(bar.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(1, 0.5f), new Vector2(-from, 0), new Vector2(len, wide));
+                    return pin;
+                }
+                for (int a = 0; a <= 75; a += 15) Hand("Tick", new Color(1, 1, 1, a == 75 ? 0 : 0.35f), 92, 10, 3).localEulerAngles = new Vector3(0, 0, -a);
+                Hand("Over", Hud.Coral, 88, 16, 5).localEulerAngles = new Vector3(0, 0, -Car.TooFar);
+                tiltMark = Hand("Point", Hud.Mint, 86, 20, 14);
+                tiltNeedle = Hand("Needle", Color.white, 0, 96, 6);
+                tiltText = Ui.Label("Feet", tilt, "", 22, Hud.Gold, true, TextAnchor.LowerCenter); tiltText.raycastTarget = false;
+                Ui.Place(tiltText.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 8), new Vector2(200, 30));
+            }
+            if (tilt.gameObject.activeSelf != show) tilt.gameObject.SetActive(show);
+            if (!show) return;
+            tiltMark.localEulerAngles = new Vector3(0, 0, -balance); tiltNeedle.localEulerAngles = new Vector3(0, 0, -up);
+            int feet = Mathf.RoundToInt(meters * 3.28f / 5) * 5; string t = feet + " ft"; if (tiltText.text != t) tiltText.text = t;
+        }
+
         public bool ShotNitro;
         public void ShowNitro(bool on)
         {

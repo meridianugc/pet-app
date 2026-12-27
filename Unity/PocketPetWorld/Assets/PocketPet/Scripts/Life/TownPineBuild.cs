@@ -101,7 +101,17 @@ namespace PocketPet
             else if (style == 2) FireHouse(front, yaw, w, d, name);
             else if (style == 3) BigLodge(front, yaw, w, d, h, wallHex, roofHex, name, signHex);
             else Cabin(front, yaw, w, d, h, wallHex, roofHex, name, signHex);
+            PineDoorIn(front, yaw, name, shop?.Kind, style == 3 ? 3.4f : 2.4f);
             return front + Quaternion.Euler(0, yaw, 0) * V(0, 0, (style == 3 ? 3.4f : 2.4f) + 1.0f);
+        }
+
+        /// Somewhere for people to go in and out: over the porch to the door.
+        void PineDoorIn(Vector3 front, float yaw, string name, string kind, float porch)
+        {
+            var way = Quaternion.Euler(0, yaw, 0) * Vector3.forward; var up = Vector3.up * (PorchTall + 0.02f);
+            var k = name == null || kind == "hotel" || name == "TIMBER LODGE" ? WalkNet.Kind.Home : kind == "brew" || kind == "cafe" || kind == "diner" || kind == "bakery" || name.Contains("Saloon") || name.Contains("BBQ") || name.Contains("Fondue") || name.Contains("Sweets") ? WalkNet.Kind.Food
+                : name.Contains("Bank") || name.Contains("Town Hall") || name.Contains("Realty") || name.Contains("Post Office") || name.Contains("Fire") ? WalkNet.Kind.Office : WalkNet.Kind.Shop;
+            loneDoors.Add(new WalkNet.Place { K = k, Name = name ?? "home", Trade = name == null ? null : k == WalkNet.Kind.Home ? "lobby" : kind ?? "shop", Door = front + way * 0.12f + up, Step = front + way * (porch + 0.45f) + Vector3.up * 0.03f, Top = front + way * (porch - 0.15f) + up, Into = -way });
         }
 
         static PineRoof RoofOf(string hex, bool truss = false, float deep = 0.3f, float bare = 0.5f)

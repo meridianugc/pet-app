@@ -1,0 +1,57 @@
+land and horizon: 3.4 s, 2121 MB held
+1700-pier-arch: draws 1864, triangles 1576236, 1969 MB held, 99 pieces up (1.1 s)
+1701-ocean-ave: draws 2883, triangles 1457597, 2009 MB held, 101 pieces up (0.0 s)
+1702-ocean-shops-close: draws 3183, triangles 1932006, 2014 MB held, 115 pieces up (0.2 s)
+1703-santa-monica-blvd: draws 2733, triangles 1877031, 1984 MB held, 118 pieces up (0.0 s)
+1704-second-street: draws 3100, triangles 1542641, 2019 MB held, 127 pieces up (0.2 s)
+1705-park: draws 2781, triangles 1468749, 1963 MB held, 127 pieces up (0.0 s)
+1706-park-rail-view: draws 2396, triangles 1425086, 1942 MB held, 132 pieces up (0.1 s)
+1707-bridge-down: draws 1681, triangles 1609207, 1966 MB held, 114 pieces up (0.4 s)
+1708-pier-deck: draws 1427, triangles 1776782, 1967 MB held, 113 pieces up (0.0 s)
+1709-pier-park: draws 1911, triangles 1701075, 1970 MB held, 108 pieces up (0.0 s)
+1710-wheel: draws 1725, triangles 1647036, 1963 MB held, 107 pieces up (0.0 s)
+1711-pier-end: draws 653, triangles 837537, 1958 MB held, 100 pieces up (0.0 s)
+1712-under-the-pier: draws 1102, triangles 1334119, 1962 MB held, 104 pieces up (0.1 s)
+1713-beach: draws 1242, triangles 969223, 1969 MB held, 120 pieces up (0.2 s)
+1714-beach-towers: draws 1753, triangles 843239, 1933 MB held, 130 pieces up (0.2 s)
+1715-pch-south: draws 2237, triangles 1104280, 1984 MB held, 131 pieces up (0.0 s)
+1716-beach-houses: draws 1198, triangles 722393, 1929 MB held, 104 pieces up (0.4 s)
+1717-houses-from-sand: draws 1219, triangles 712281, 1931 MB held, 104 pieces up (0.0 s)
+1718-incline: draws 2281, triangles 1211376, 1975 MB held, 128 pieces up (0.5 s)
+1719-canyon: draws 1491, triangles 1223359, 1943 MB held, 128 pieces up (0.1 s)
+1720-chautauqua: draws 2575, triangles 1430533, 1972 MB held, 118 pieces up (0.0 s)
+1721-palisades-street: draws 1902, triangles 1056575, 1926 MB held, 106 pieces up (0.1 s)
+1722-palisades-house: draws 1982, triangles 1221921, 1906 MB held, 104 pieces up (0.0 s)
+1723-sunset: draws 1003, triangles 757824, 1892 MB held, 59 pieces up (0.1 s)
+1724-road-end: draws 366, triangles 342231, 1892 MB held, 52 pieces up (0.0 s)
+1725-tunnel-mouth: draws 1344, triangles 1165791, 1921 MB held, 72 pieces up (0.9 s)
+1726-in-the-tunnel: draws 1437, triangles 1184004, 1921 MB held, 72 pieces up (0.0 s)
+1730-pier-cafe: draws 974, triangles 1133261, 1921 MB held, 91 pieces up (0.1 s)
+1731-swing-ride: draws 426, triangles 522215, 1921 MB held, 91 pieces up (0.0 s)
+1727-night-ocean-ave: draws 3056, triangles 1600691, 2025 MB held, 101 pieces up (0.2 s)
+1728-night-pier: draws 1300, triangles 1711967, 1961 MB held, 101 pieces up (0.0 s)
+1729-night-pch: draws 2819, triangles 1480988, 2041 MB held, 134 pieces up (0.4 s)
+PASS  walk down the pier: 357 m, 0 blocked steps, biggest step up or down 0.26 m, ends at height 7.0
+PASS  walk the footbridge: 110 m, 0 blocked steps, biggest step up or down 0.28 m, ends at height 0.0
+PASS  walk Ocean Avenue: 680 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
+PASS  walk the beach under the pier: 200 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 0.0
+PASS  walk the Palisades: 203 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 36.0
+PASS  Coastline Cyclery: 15.1 square metres to walk in
+PASS  Bluffside Optical: 17.0 square metres to walk in
+PASS  Verde Juice Bar: 13.4 square metres to walk in
+PASS  Taqueria Marea: 5.7 square metres to walk in
+PASS  Golden Hour Salon: 19.1 square metres to walk in
+PASS  Montana Blooms: 16.5 square metres to walk in
+PASS  Pacific Grounds: 13.4 square metres to walk in
+PASS  Third St Books: 12.6 square metres to walk in
+PASS  Lobster Lantern: 5.7 square metres to walk in
+PASS  Sandbar Surf Co.: 15.7 square metres to walk in
+PASS  Ocean Ave Drugs: 14.2 square metres to walk in
+PASS  Arcadia Toys: 15.8 square metres to walk in
+PASS  map spot Santa Monica Pier
+PASS  map spot Pacific Wheel
+PASS  map spot Palisades Park
+PASS  map spot Pacific Palisades
+PASS  map spot Will Rogers Beach
+PASS  0 of 4973 shapes missing 
+no errors

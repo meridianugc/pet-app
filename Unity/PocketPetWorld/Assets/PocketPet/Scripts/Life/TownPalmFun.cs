@@ -189,7 +189,10 @@ namespace PocketPet
         /// Where the front car waits, on the rails beside the platform.
         public static Vector3 CoasterStop => CoasterTrack.At(0);
 
-        void Coaster(Transform g)
+        void Coaster(Transform g) { var steps = CoasterSteps(g, false); while (steps.MoveNext()) { } }
+
+        /// `release` frees the shapes' second copy as they're made, for a coaster that is built while you play.
+        System.Collections.IEnumerator CoasterSteps(Transform g, bool release)
         {
             var c = new GameObject("Pacific Plunge").transform; c.SetParent(g, false);
             var rail = Shapes.Mat(Shapes.Hex("#E2463F"), 0.45f);
@@ -200,8 +203,10 @@ namespace PocketPet
             var k = new Kit();
             var spots = new List<(float s, Vector3 p, Vector3 f, Vector3 u)>(CoasterTrack.Every(1f));
             Vector3 Off((float s, Vector3 p, Vector3 f, Vector3 u) q, float side, float up) => q.p + Vector3.Cross(q.u, q.f) * side + q.u * up;
+            yield return null;
             for (int i = 0; i < spots.Count; i++)
             {
+                if (i % 60 == 59) yield return null;
                 var a = spots[i]; var b = spots[(i + 1) % spots.Count];
                 foreach (int e in new[] { -1, 1 }) k.Tube(rail, Off(a, e * 0.5f, 0), Off(b, e * 0.5f, 0), 0.055f, 6, false);
                 k.Tube(rail, Off(a, 0, -0.42f), Off(b, 0, -0.42f), 0.15f, 8, false);
@@ -213,6 +218,7 @@ namespace PocketPet
             // Columns down to the deck or the sea bed, never through a stretch of track below.
             for (int i = 0; i < spots.Count; i += 9)
             {
+                if (i % 90 == 81) yield return null;
                 var a = spots[i];
                 var top = Off(a, 0, -0.5f);
                 if (CoasterTrack.TrackBelow(a.p, a.s, 1.7f)) continue;
@@ -230,7 +236,7 @@ namespace PocketPet
                     break;
                 }
             }
-            k.Build(c, "Coaster track");
+            if (release) { yield return null; var steps = k.BuildSteps(c, "Coaster track", true, true); while (steps.MoveNext()) yield return null; } else k.Build(c, "Coaster track");
             // The station: a covered platform where the train waits.
             var st = CoasterStop;
             Shapes.Box(c, V(st.x + 1.65f, 0.5f, st.z - 2), V(1.6f, 1.0f, 9), Plank, "Station platform");

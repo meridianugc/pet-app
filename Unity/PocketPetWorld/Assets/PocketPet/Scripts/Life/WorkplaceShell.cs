@@ -10,6 +10,7 @@ namespace PocketPet
         public RoomSkin Skin { get; private set; }
         Rect inside;   // the part of this place that Skin closes in
         readonly List<Rect> rooms = new List<Rect>();   // its separate rooms, when it has any
+        readonly List<float> roomTops = new List<float>();   // and how high each one is, when they differ
         static readonly List<Workplace> eyeLevel = new List<Workplace>();
 
         /// The room this spot is in, when it's one made to be seen from inside at eye level.
@@ -20,7 +21,7 @@ namespace PocketPet
                 if (w != null && w.Skin != null && w.Skin.isActiveAndEnabled && w.inside.Contains(new Vector2(p.x, p.z)))
                 {
                     area = w.inside; ceiling = w.Skin.H;
-                    foreach (var r in w.rooms) if (r.Contains(new Vector2(p.x, p.z))) area = r;
+                    for (int i = 0; i < w.rooms.Count; i++) if (w.rooms[i].Contains(new Vector2(p.x, p.z))) { area = w.rooms[i]; if (i < w.roomTops.Count) ceiling = w.roomTops[i]; }
                     return true;
                 }
             var office = PocketPet.Office.Main;
@@ -42,7 +43,7 @@ namespace PocketPet
                 case "police": return new Town.RoomLook { Floor = "terrazzo", FloorHex = "#B4B8BC", Wall = "plaster", WallHex = "#DCE0E2", Dado = "panel", DadoHex = "#26385A", DadoH = 1.15f, Trim = "#E9ECEE", Frame = "#1B2A4A", Ceil = "grid", CeilHex = "#EDEEEB", Lamp = "panel", Glow = "#F2F6FF", Light = "#E6EFFF", Decor = Furnish("#7A5A40", "#26385A", "#2D5BA8", "#C9C6BE", "#2E3A52", "#25272B", false, 1) };
                 case "pharmacy": return new Town.RoomLook { Floor = "tile", FloorHex = "#DDE3DE", Wall = "plaster", WallHex = "#EEF3EE", Dado = "panel", DadoHex = "#F3F4EF", Trim = "#F4F5F0", Frame = "#1F5A3E", Ceil = "grid", CeilHex = "#F4F5F2", Lamp = "panel", Glow = "#F8FBFF", Light = "#F0F6FF", Decor = Furnish("#B08A62", "#1F6E4A", "#2FA36B", "#EFEDE6", "#3C8060", "#8D949A", false, 2, "#E8574A", "#4FA3FF", "#FFD166", "#3DDC97", "#FFFFFF") };
                 case "guns": return new Town.RoomLook { Floor = "planks", FloorHex = "#6E4C33", Wall = "plaster", WallHex = "#C9B898", Back = "boards", BackHex = "#7A5638", Dado = "boards", DadoHex = "#4A3324", DadoH = 1.15f, Trim = "#3B2A1E", Frame = "#241D18", Ceil = "beams", CeilHex = "#DCCDB0", Lamp = "dome", LampHex = "#33402F", Decor = Furnish("#5C4030", "#4A3324", "#C2622D", "#6B4A33", "#7A3B2A", "#22201E", false, 0, "#5B6B3A", "#C2622D", "#3B4034", "#B89B62") };
-                case "residence": return resLook;
+                case "residence": case "house": return resLook;
                 case "villa": return new Town.RoomLook { Floor = "planks", FloorHex = "#B98F66", Wall = "plaster", WallHex = "#EDE7DB", Dado = null, Trim = "#F6F3EB", Frame = "#1F2226", Ceil = "plaster", CeilHex = "#F7F4EC", H = 3.6f, Lamp = "globe", Shop = false, View = "garden", Glow = "#FFE9C6", FrontAt = new[] { 4.4f, 10.9f, 16f }, RightAt = new[] { 3.6f, 9.2f }, LeftAt = new[] { 4.8f, 10.4f }, BackAt = new float[0], Decor = Furnish("#6B4A33", "#2F3B40", "#2E8C9A", "#EFECE4", "#D9D2C5", "#B8924A", false, 1) };
                 case "cottage": return new Town.RoomLook { Floor = "planks", FloorHex = "#A57A50", Wall = "plaster", WallHex = "#F1E8D8", Dado = "boards", DadoHex = "#E9E4D3", DadoH = 1.05f, Trim = "#F5F1E4", Frame = "#F5F1E4", Ceil = "beams", CeilHex = "#F6EFE0", Lamp = "lantern", LampHex = "#3A332B", Shop = false, View = "garden", Glow = "#FFDFA8", Light = "#FFD59C", FrontAt = new[] { 3.5f, 9.6f, 16f }, RightAt = new[] { 3.6f, 10.4f }, LeftAt = new[] { 4.6f, 10.4f }, BackAt = new[] { 12.4f, 15.2f }, Decor = Furnish("#9C7148", "#8FA88C", "#C9707A", "#EFE6D6", "#9DB59A", "#3A332B", false, 1) };
                 case "bowl": return new Town.RoomLook { Floor = "carpet", FloorHex = "#3A3158", Wall = "plaster", WallHex = "#27495A", Back = "boards", BackHex = "#2A3A44", Dado = "boards", DadoHex = "#6B4730", DadoH = 1.1f, Trim = "#D9A24A", Frame = "#1D2A33", Ceil = "truss", CeilHex = "#3A4048", H = 4.6f, Lamp = "globe", LampHex = "#B8924A", Decor = Furnish("#6B4730", "#1F8A8A", "#FF6F61", "#E8E2D4", "#D95548", "#C9CED2", false, 2) };
@@ -166,6 +167,17 @@ namespace PocketPet
             Skin = Town.Fit.Room(root, P(x, 0, 0), w, D, look, new List<Town.Gap>(gaps), windows, Id.Length * 7);
             inside = new Rect(O.x + x, O.z, w, D); eyeLevel.RemoveAll(q => q == null); eyeLevel.Add(this);
         }
+
+        /// One closed room of a place that has several, each with its own look and height. Gaps are along this room.
+        void Chamber(Town.RoomLook look, float x, float z, float w, float d, params Town.Gap[] gaps)
+        {
+            Town.Fit.Look = look.Decor; if (windows == null) windows = new Material(Shapes.Glow(Shapes.Hex("#BFE3F5"))); const float thin = 0.1f;       // half a wall on this side, half on the next
+            var list = new List<Town.Gap>(); foreach (var g in gaps) { var q = g; q.At -= thin; list.Add(q); }
+            var skin = Town.Fit.Room(root, P(x + thin, 0, z + thin), w - thin * 2, d - thin * 2, look, list, windows, Mathf.RoundToInt(x * 3 + z * 7)); if (Skin == null) { Skin = skin; eyeLevel.RemoveAll(q => q == null); eyeLevel.Add(this); }
+            inside = new Rect(O.x, O.z, W, D); AddRoom(x, z, w, d, look.H);
+        }
+
+        void AddRoom(float x, float z, float w, float d, float high) { rooms.Add(new Rect(O.x + x, O.z + z, w, d)); roomTops.Add(high); }
 
         /// Which way the camera looks when you walk in.
         public float EntryYaw = 50;

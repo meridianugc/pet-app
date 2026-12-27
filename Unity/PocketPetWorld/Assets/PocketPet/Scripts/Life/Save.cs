@@ -6,7 +6,7 @@ using UnityEngine;
 namespace PocketPet
 {
     public enum Need { Hunger, Energy, Hygiene, Bladder, Fun, Social }
-    public enum Skill { Cooking, Charisma, Fitness, Business, Creativity, Mechanic, Driving, Aim }
+    public enum Skill { Cooking, Charisma, Fitness, Business, Creativity, Mechanic, Driving, Aim, Fighting }
 
     /// A car you own that isn't the one you're using right now: its model and every mod on it.
     [Serializable]
@@ -21,6 +21,16 @@ namespace PocketPet
         public CarLook look = new CarLook();   // finish, wrap, wheels, stance, cabin (LifeCustom)
         public int garage, bay;       // parked in a city garage (0 = no), and in which bay
         public int slot;              // where it stands underground: 0 = wherever there's room, 1.. = a spot in the car warehouse
+    }
+
+    /// A motorcycle you own: which one, its color, and what's bolted on (Motorcycles.Slot says which number is what).
+    [Serializable]
+    public class OwnedMoto
+    {
+        public int model;
+        public string paint = "", glow = "";
+        public int[] fit = new int[12];
+        public OwnedMoto Copy() => new OwnedMoto { model = model, paint = paint, glow = glow, fit = (int[])fit.Clone() };
     }
 
     /// What Oakline has built at one of your other homes (LifeHomes). Maple Lane keeps its own fields.
@@ -67,7 +77,7 @@ namespace PocketPet
         public string dream = "mogul";
         public int money = 600;
         public float[] needs = { 80, 85, 75, 70, 70, 65 };
-        public float[] skills = new float[8];
+        public float[] skills = new float[9];
         public int day = 1;
         public float minute = 8 * 60;
         public float dogFood = 70, dogFun = 70, dogLove = 70;
@@ -223,6 +233,9 @@ namespace PocketPet
         public int cottage, cottageUp;            // Cedar Cottage is yours; upgrades bits: 1 lights, 2 swing, 4 greenhouse
         public int[] crop = { -1, -1, -1, -1 }, cropDays = new int[4], cropWater = { -1, -1, -1, -1 };   // garden beds
         public int garage;        // 1 = garage over the driveway, 2 = plus the underground vault
+        public List<OwnedMoto> motos = new List<OwnedMoto>();   // your motorcycles (LifeMoto.cs)
+        public float bestWheelie;                               // meters, and how many times you split two cars in one go
+        public int splits;
         public List<OwnedCar> fleet = new List<OwnedCar>();   // the other cars you own, waiting in your vault
         public OwnedCar phantom = new OwnedCar(), phantomStash = new OwnedCar();   // the vault Phantom's own mods; your car's while you drive it
         public bool phantomSwapped;
@@ -242,6 +255,14 @@ namespace PocketPet
         public int armorKind, medkits, wanted, rangeBest, knockouts, clinicVisits, arrests, shootouts;
         public float armor, hp = 100;
         public bool permit;
+        // Fist fights (LifeFists.cs): combinations the gym has taught you (bits), the record, and how black your eye is.
+        public int stickups, muggings, picks; public List<string> robbed = new List<string>(); public List<int> robbedDay = new List<int>();    // hold-ups (LifeStickUp.cs), pockets (LifePockets.cs): where and when
+        // On the sheet, in a cell, in court or away: LifeRap.cs, LifePrison.cs.
+        public int[] raps = new int[7]; public int rapDay, fineDue, counsel, bailPaid, courtDay, owedDays, sentence, prisonTerms, washLoads, washDay, noodles; public string jail = ""; public long jailUntil, holdTill; public float tunnel = 0.55f; public bool wentLate, spoon, prisonPal, tunnelKnown, cellPhone, inOrange;
+        public int breakins; public List<int> burgled = new List<int>(), burgledDay = new List<int>();
+        public int[] loot = new int[12];                 // what you're carrying to the pawn shop, by Swag.All
+        public int combos, fightsWon, fightsLost, knockedOut;
+        public float eyeBruise;
         // Sniping: the best scope you own (0 none, 1 Scout, 2 Marksman, 3 Phantom), scopes owned
         // (bits), the suppressor, and your record from the rooftops.
         public int scope, scopesOwned, snipeHits, snipeHeads, contractsDone, contractDay = -1;
@@ -313,6 +334,10 @@ namespace PocketPet
         public RealtySave realty = new RealtySave();
         // Silver Bay businesses run from the CEO Desk.
         public EmpireSave empire = new EmpireSave();
+        // Living Town: what the neighbors remember about you.
+        public List<LocalMemo> locals = new List<LocalMemo>();
+        public List<Grudge> grudges = new List<Grudge>();
+        public int mailDay = -99;      // the last time there was something in the mail for you
 
         static string PathOf => System.IO.Path.Combine(Application.persistentDataPath, "life.json");
 
@@ -325,9 +350,11 @@ namespace PocketPet
                     var s = JsonUtility.FromJson<LifeSave>(File.ReadAllText(PathOf));
                     if (s != null && s.needs != null && s.needs.Length == 6)
                     {
-                        if (s.skills == null || s.skills.Length < 8) { var k = new float[8]; if (s.skills != null) Array.Copy(s.skills, k, s.skills.Length); s.skills = k; }
+                        if (s.skills == null || s.skills.Length < 9) { var k = new float[9]; if (s.skills != null) Array.Copy(s.skills, k, s.skills.Length); s.skills = k; }
                         if (s.ammo == null || s.ammo.Length < 4) s.ammo = new int[4];
                         if (s.guns == null) s.guns = new List<int>();
+                        if (s.motos == null) s.motos = new List<OwnedMoto>();
+                        s.motos.RemoveAll(m => m == null); foreach (var m in s.motos) if (m.fit == null || m.fit.Length != 12) m.fit = new int[12];
                         if (s.fleet == null) s.fleet = new List<OwnedCar>();
                         if (s.homeUps == null) s.homeUps = new List<HomeUps>();
                         if (s.underHome == null) s.underHome = "";
@@ -500,7 +527,7 @@ namespace PocketPet
 
     public static class Skills
     {
-        public static readonly string[] Names = { "Cooking", "Charisma", "Fitness", "Business", "Creativity", "Mechanic", "Driving", "Aim" };
+        public static readonly string[] Names = { "Cooking", "Charisma", "Fitness", "Business", "Creativity", "Mechanic", "Driving", "Aim", "Fighting" };
         public const int Max = 10;
 
         /// XP needed to go from level L to L+1 grows a little each level.

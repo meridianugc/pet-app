@@ -349,16 +349,17 @@ namespace PocketPet
     public class SandFeet : MonoBehaviour
     {
         public Dog Pet;
-        bool lifted;
+        bool lifted; float feet; Vector3 was;
 
         public static float Ground(Vector3 p)
         {
             if (Basement.Riding) return ParkingGarage.FootY;
-            if (p.z < -5000) return Basement.GroundY(p.x, p.z, Basement.Feet, out float deep) ? deep : Abroad.H(p.x, p.z);
+            if (p.z < -5000) return Basement.GroundY(p.x, p.z, Basement.Feet, out float deep) ? deep : Abroad.Level(p.x, p.z, Abroad.Feet);
             if (Manor.In(p)) return Manor.H(p.x, p.z);
             if (Basement.GroundY(p.x, p.z, Basement.Feet, out float under)) return under;
             if (ParkingGarage.At(p) != null) return ParkingGarage.FeetAt(p);
             if (Hall.At(p)) return Hall.FootY;
+            if (WestDive.Floor(p.x, p.z, 0, out under)) return under;
             if (Dunes.OnSand(p)) return Dunes.H(p.x, p.z);
             if (Mtn.In(p.x, p.z)) return Mtn.H(p.x, p.z) + Town.PorchY(p.x, p.z);
             return 0;
@@ -371,6 +372,13 @@ namespace PocketPet
             bool on = (Dunes.OnSand(p) || Manor.In(p) || Mtn.In(p.x, p.z) || Abroad.Hilly(p) || ParkingGarage.At(p) != null || Hall.At(p) || Basement.Here != null && Basement.Over(p.x, p.z) != null) && (Pet == null || !Pet.Riding) && p.y < 0.05f;
             if (!on && !lifted) return;
             float h = on ? Ground(p) : 0;
+            if (on && p.z < -5000 && Basement.Here == null)
+            {
+                // Everyone keeps to the level they're on; you say which one that is when you're put somewhere.
+                if (Avatar.Player == transform || (p - was).sqrMagnitude > 16) feet = Abroad.Feet;
+                feet = h = Abroad.Level(p.x, p.z, feet); was = p;
+                if (Avatar.Player == transform) Abroad.Feet = h;
+            }
             for (int i = 0; i < transform.childCount; i++)
             {
                 var c = transform.GetChild(i);
