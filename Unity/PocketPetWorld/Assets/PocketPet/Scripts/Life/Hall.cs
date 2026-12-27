@@ -182,6 +182,9 @@ namespace PocketPet
             return new string(c);
         }
 
+        /// They have somewhere else to be: their own legs from here on.
+        public void Release(Avatar who) => walks.RemoveAll(w => w.Who == who);
+
         public void Walker(Vector3 a, Vector3 b, string model, int look, float at, bool bag)
         {
             var who = Avatar.Spawn(transform, model, 1 + look % 4, look % 6, (look * 3) % 8, look % 5, "Traveler");

@@ -15,7 +15,8 @@ namespace PocketPet
         readonly List<string> found = new List<string>();
         readonly Action<string> write;
         int step, frame, counted;
-        double sum, normal, changed, worked; int round;
+        double sum, normal, lastNormal, worked; int round;
+        readonly double[] change = new double[Rounds];
         bool plain = true, running;
         float calm;
 
@@ -38,11 +39,13 @@ namespace PocketPet
             // The chip's own work where the phone tells it, or else the time from a frame's first work to its last, waiting and all.
             double real = PerfLog.ChipWorked - worked, ms = real > 0 ? real * 1000 / Frames : counted > 0 ? sum / counted : 0;
             // Normal and changed take turns: the chip changes its own speed all the time, and this way both get the same share of it.
-            if (plain) { normal += ms; plain = false; Begin(); return true; }
-            changed += ms;
+            if (plain) { normal += ms; lastNormal = ms; plain = false; Begin(); return true; }
+            change[round] = (ms / Math.Max(lastNormal, 0.01) - 1) * 100;
             if (++round < Rounds) { plain = true; Begin(); return true; }
-            found.Add(Lighting.Trials[step] + " " + ((changed - normal) / Math.Max(normal, 0.01) * 100).ToString("+0;-0;0") + "% of " + (normal / Rounds).ToString("0.0"));
-            round = 0; normal = changed = 0;
+            // The middle one of the three, and how far apart they were: a wide spread means the chip changed speed meanwhile.
+            Array.Sort(change);
+            found.Add(Lighting.Trials[step] + " " + change[Rounds / 2].ToString("+0;-0;0") + "% (" + change[0].ToString("+0;-0;0") + " to " + change[Rounds - 1].ToString("+0;-0;0") + ") of " + (normal / Rounds).ToString("0.0"));
+            round = 0; normal = 0;
             plain = true;
             if (++step < Lighting.Trials.Length) { Begin(); return true; }
             Halt();
@@ -60,7 +63,7 @@ namespace PocketPet
 
         void Halt()
         {
-            running = false; round = 0; normal = changed = 0;
+            running = false; round = 0; normal = 0;
             if (step < Lighting.Trials.Length && found.Count > 0) write("CHIP TEST so far: " + string.Join(", ", found));
             Lighting.Trial(-1);
         }

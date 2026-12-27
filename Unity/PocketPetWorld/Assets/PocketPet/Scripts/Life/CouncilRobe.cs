@@ -7,11 +7,11 @@ namespace PocketPet
     /// cape over the shoulders and a hood. In first person the hood folds away with your head.
     public class Robe : MonoBehaviour
     {
-        Avatar who; Transform bound, hips, chest, head, skirt, coat, cape, hood; readonly List<Transform> sleeves = new List<Transform>(); bool sitting; Vector3 last, lean; float turn;
+        Avatar who; Transform bound, hips, chest, head, skirt, coat, cape, hood; readonly List<Transform> sleeves = new List<Transform>(); bool sitting, hooded = true; string cloth0 = "#5E1D28", fold0 = "#45141D"; Vector3 last, lean; float turn;
 
-        public static Robe On(Avatar a, bool sitting = false)
+        public static Robe On(Avatar a, bool sitting = false, string hex = null, string inside = null, bool hooded = true)
         {
-            if (a == null) return null; var r = a.GetComponent<Robe>() ?? a.gameObject.AddComponent<Robe>(); r.who = a; r.sitting = sitting; r.Bind(); return r;
+            if (a == null) return null; var r = a.GetComponent<Robe>() ?? a.gameObject.AddComponent<Robe>(); r.who = a; r.sitting = sitting; r.hooded = hooded; if (hex != null) { r.cloth0 = hex; r.fold0 = inside ?? hex; } r.Bind(); return r;
         }
 
         public static void Off(Avatar a) { if (a != null && a.TryGetComponent<Robe>(out var r)) { r.Drop(); Destroy(r); } }
@@ -24,7 +24,7 @@ namespace PocketPet
             foreach (var t in bound.GetComponentsInChildren<Transform>()) { if (t.name == "Hips") hips = t; else if (t.name == "Torso") chest = t; else if (t.name == "Head") head = t; }
             if (hips == null || head == null) return;
             if (chest == null) chest = head.parent;
-            var cloth = Surf.Get("weave", "#5E1D28", 1.5f); var fold = Surf.Get("weave", "#45141D", 1.5f); var cord = Shapes.Mat(Shapes.Hex("#C9A65A"), 0.4f);
+            var cloth = Surf.Get("weave", cloth0, 1.5f); var fold = Surf.Get("weave", fold0, 1.5f); var cord = Shapes.Mat(Shapes.Hex("#C9A65A"), 0.4f);
             GameObject Piece(string name, Kit k) { var g = k.Build(transform, name, true); g.transform.localPosition = Vector3.zero; g.transform.localRotation = Quaternion.identity; return g; }
             if (!sitting)
             {
@@ -53,6 +53,7 @@ namespace PocketPet
                 }
                 Sleeve(upper, lower.position, 0.082f, 0.078f, false); Sleeve(lower, Vector3.Lerp(lower.position, fist.position, 0.9f), 0.082f, 0.125f, true);
             }
+            last = transform.position; if (!hooded) { Settle(1); return; }
             // The hood: cloth drawn round the head and over it to a soft point behind, open at the face down from the brow.
             var h = new Kit(); const int round = 24, up = 14; var skin = new Vector3[round + 1, up + 1]; var lining = new Vector3[round + 1, up + 1];
             for (int j = 0; j <= up; j++)

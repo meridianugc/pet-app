@@ -27,7 +27,7 @@ namespace PocketPet
         {
             entryAt = P(8, 0, 33.5f); centerAt = P(52, 0, 24); Motion = root.gameObject.AddComponent<HallMoves>(); Motion.Set(this); Works = root.gameObject.AddComponent<UnderMoves>(); Works.Set(this);
             var picture = Resources.LoadAsync<Texture2D>("PocketPet/UnderPhotos/level7"); HangarPlan(); yield return null;
-            var parts = new[] { HangarShell(), HangarFloor(), HangarRoof(), JetPlateSteps(), Saucer(), HangarSouth(), HangarTank(), ReadyRoom(), ControlRoom(), HangarCrew() };
+            var parts = new[] { HangarShell(), HangarFloor(), HangarRoof(), JetPlateSteps(), Saucer(), HangarSouth(), HangarTank(), HangarCrack(), ReadyRoom(), ControlRoom(), HangarCrew() };
             foreach (var p in parts) { while (p.MoveNext()) yield return null; yield return null; }
             for (int i = 0; i < 40 && !picture.isDone; i++) yield return null;      // read off the disk while the rest went up
             HidePhoto(7, V(49.09f, 1.55f, 66.5f), 90, V(50.5f, 0, 66.5f), 270);
@@ -49,6 +49,7 @@ namespace PocketPet
             CutGap(true, HgZ1, 14.8f, 17.2f, 2.9f);                                       // the elevator
             CutDoor(false, 4, 31, 33, 2.5f); CutCells(2, 31, 4, 33); cutZones.Add((Rect.MinMaxRect(1.9f, 31, 5.9f, 33), 2.5f));   // the Deep Line
             CutGap(true, HgZ0, TruckX - TruckW / 2, TruckX + TruckW / 2, 4.6f); cutZones.Add((Rect.MinMaxRect(TruckX - TruckW / 2, TruckZ0, TruckX + TruckW / 2, HgZ0 + 0.9f), 4.8f));
+            CutGap(false, HgX1, CrackZ - 0.7f, CrackZ + 0.7f, 2.7f); cutZones.Add((Rect.MinMaxRect(HgX1 - 0.1f, CrackZ - 0.7f, HgX1 + 2.4f, CrackZ + 0.7f), 2.6f));      // what's behind the cold tanks
             CutTheRest();
         }
 
@@ -125,6 +126,27 @@ namespace PocketPet
                 foreach (int e in new[] { -1, 1 }) { k.Box(steel, foot + V(s * (hx - 0.12f), m, e * (hz - 0.12f)), V(0.24f, h, 0.24f), 0, 0.5f, true, true); k.Box(steel, foot + V(s * (hx - 0.1f), m, e * 4), V(0.2f, h, 0.3f), 0, 0.5f, true, true); }
                 for (float y = phase; y < h - 0.1f; y += 2) { if (y < 0.05f) continue; bool big = Mathf.RoundToInt((y - phase) / 2) % 3 == 0; k.Box(big ? yellow : glow, foot + V(s * (hx - 0.015f), y, 0), V(0.03f, big ? 0.3f : 0.09f, hz * 2 - 1), 0, 0.5f, true, true); k.Box(big ? yellow : glow, foot + V(0, y, s * (hz - 0.015f)), V(hx * 2 - 1, big ? 0.3f : 0.09f, 0.03f), 0, 0.5f, true, true); }
             }
+        }
+
+        // ---------- The crack ----------
+
+        const float CrackZ = 29.9f;
+        /// Where your head is once you're all the way in.
+        public Vector3 CrackDeep => P(HgX1 + 1.15f, 1.25f, CrackZ);
+
+        /// The wall gave way here, from the other side. It's as wide as you are if you breathe in, and warm air comes out of it.
+        IEnumerator HangarCrack()
+        {
+            var k = new Kit(); var wall = Surf.Get("concrete", "#6D747B", 0.5f); var rock = Surf.Get("stucco", "#6B4C3C", 0.6f, false, 1.2f, 1.2f); var dark = Shapes.Mat(Shapes.Hex("#0C0807"), 0.05f); var claw = Shapes.Mat(Shapes.Hex("#33383C"), 0.1f); var green = Shapes.Mat(Shapes.Hex("#49B36B"), 0.2f); var rng = new System.Random(8); float J() => (float)rng.NextDouble() - 0.5f;
+            // Broken slabs lean in from both sides, wide apart at the hip and touching at the top.
+            foreach (int s in new[] { -1, 1 }) for (int i = 0; i < 9; i++) { float y = i * 0.32f, half = 0.36f * (1 - Mathf.Pow(y / 2.75f, 2.4f)) + J() * 0.13f, wide = 0.86f - half; k.Box(wall, P(HgX1 + 0.17f + J() * 0.06f, y + 0.16f, CrackZ + s * (half + wide / 2)), V(0.36f, 0.4f, wide), Quaternion.Euler(s * (6 + J() * 26), J() * 14, 0), Vector2.one * 0.5f, true, true); k.Box(rock, P(HgX1 + 0.6f + J() * 0.2f, y + 0.16f, CrackZ + s * (half + 0.42f)), V(0.7f, 0.42f, 0.74f), Quaternion.Euler(s * 12 + J() * 30, J() * 30, J() * 20), Vector2.one * 0.5f, true, true); }
+            yield return null;
+            for (int i = 0; i < 14; i++) Rock(k, rock, P(HgX1 + 0.9f + J() * 0.8f + 0.5f, 0.2f + i % 7 * 0.4f, CrackZ + (i < 7 ? -1 : 1) * (0.62f + J() * 0.16f)), 0.32f, i); k.Box(rock, P(HgX1 + 1.1f, -0.04f, CrackZ), V(2.6f, 0.1f, 1.5f), 0, 0.5f); k.Box(dark, P(HgX1 + 2.35f, 1.35f, CrackZ), V(0.1f, 2.9f, 1.8f), 0, 0.5f, true, true); k.Box(dark, P(HgX1 + 1.35f, 2.72f, CrackZ), V(2.0f, 0.1f, 1.8f), 0, 0.5f, true, true); foreach (int s in new[] { -1, 1 }) k.Box(dark, P(HgX1 + 1.35f, 1.33f, CrackZ + s * 0.92f), V(2.0f, 2.76f, 0.1f), 0, 0.5f, true, true);
+            for (int i = 0; i < 11; i++) { float a = i * 2.1f; Rock(k, i % 3 == 0 ? rock : wall, P(HgX1 - 0.25f - (i % 4) * 0.13f, 0.03f, CrackZ + (i % 2 == 0 ? -1 : 1) * (0.42f + i * 0.06f) + Mathf.Sin(a) * 0.05f), 0.07f + i % 3 * 0.035f, i + 30); }
+            // Four claws, twice, and somebody's little arrow: a lizard with its nose down.
+            foreach (var (z, y, lean) in new[] { (CrackZ + 1.05f, 1.75f, 18f), (CrackZ - 1.1f, 1.25f, -14f) }) for (int i = 0; i < 4; i++) k.Box(claw, P(HgX1 - 0.006f, y - i * 0.015f, z + (i - 1.5f) * 0.075f), V(0.008f, 0.46f - Mathf.Abs(i - 1.5f) * 0.07f, 0.016f), Quaternion.Euler(lean, 0, 0), Vector2.one, true, true);
+            Lizard(k, green, P(HgX1 - 0.012f, 1.2f, CrackZ + 1.45f), Quaternion.Euler(0, 90, 0) * Quaternion.Euler(0, 0, 180), 0.4f); var b = Built(k, "The crack"); while (b.MoveNext()) yield return null;
+            UnderLamp(HgX1 + 1.0f, 0.7f, CrackZ, "#FF8A3C", 5.5f, 5); Station(BoxAt("The crack", V(HgX1 + 0.1f, 1.3f, CrackZ), V(0.9f, 2.5f, 1.4f)), "crack", "A crack in the wall", V(HgX1 - 0.9f, 0, CrackZ), 90).Touch = P(HgX1 + 0.1f, 1.2f, CrackZ);
         }
 
         // ---------- The round stone room ----------

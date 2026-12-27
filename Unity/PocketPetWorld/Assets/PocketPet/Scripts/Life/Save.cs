@@ -62,6 +62,9 @@ namespace PocketPet
         public bool deepPass, arkGate, arkSuite; public string arkStyle = "penthouse"; public List<string> arkItems = new List<string>(); public int arkView, deepStops, arkTalks, arkSingDay = -1, arkLocks;
         // Hangar Zero: whether the captain has told you where the line really ends, the jet's return from the shop, and the night runs.
         public bool zeroTold; public int jetBackDay = -1, jetFlights, nightRunDay = -1, nightRuns, nightLoads, zeroChair, zeroTalks;
+        // The Nest: how it stands with the king, his crown (0 lost, 1 on you, 2 on him, 3 off again), the lettuce, the eggs, and the ending you picked with what you owned before it.
+        public int kingState, kingCrown, lettuceDay = -9, nestEggs, eggDay = -1, nestAngryDay = -1, nestGoldDay = -99, nestFindDay = -1, nestTalks, underEnd, underEndDay = -99, underHad, underFavorDay = -99;
+        public bool kingMet, lettuceHeld, goldEgg, favorRun;
         public bool checkedIn, cleared;
         public List<string> stamps = new List<string>();
         public int[] italyHomes = new int[6];       // 0 for sale, 1 yours, 2 rented to vacationers

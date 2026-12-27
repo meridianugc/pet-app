@@ -1,0 +1,56 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// Test tour "whatcosts": what the graphics chip has to work through in six views. For every kind of thing in the
+    /// picture: how many triangles, how far off, and how many dots of the screen each triangle gets. Under a few dots
+    /// a triangle is work nobody can see. Report: whatcosts-report.txt.
+    public partial class Life
+    {
+        class CostRow { public long Tris; public int Things; public double Dots; public float Near = float.MaxValue, Far; }
+
+        IEnumerator WhatCostsShots(Func<string, float, IEnumerator> snap, string folder)
+        {
+            var log = new StringBuilder(); void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "whatcosts-report.txt"), log.ToString()); }
+            Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Weather.Force = 0; int n = 0;
+            using var tris = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count"); using var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count");
+            foreach (var (name, at, yaw) in new[] { ("Home", new Vector3(14, 0, -6), 180f), ("Main Street", new Vector3(-22, 0, -57), 90f), ("Main Street east", new Vector3(123, 0, -25), 90f), ("Maple City", new Vector3(430, 0, -254), 90f), ("Beltway deck", new Vector3(10, 12, -447), 90f), ("Meadow", new Vector3(-190, 0, 460), 180f) })
+            {
+                Save.minute = 14 * 60; You.ResetAll(); You.Place(at, yaw); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.ShoulderFrom(yaw); Rig.Snap();
+                for (int i = 0; i < 90; i++) yield return null;
+                yield return snap("190" + n++ + "-" + name.ToLowerInvariant().Replace(' ', '-'), 1f);
+                yield return null; long all = tris.LastValue, calls = draws.LastValue;
+                var was = PocketPet.Lighting.Sun.shadows; PocketPet.Lighting.Sun.shadows = LightShadows.None; for (int i = 0; i < 6; i++) yield return null; long noShadow = tris.LastValue, fewer = draws.LastValue; PocketPet.Lighting.Sun.shadows = was;
+                Note($"=== {name}: {all / 1000}k triangles in {calls} draws, {noShadow / 1000}k in {fewer} without shadows");
+                var cam = Rig.Cam; var planes = GeometryUtility.CalculateFrustumPlanes(cam); var eye = cam.transform.position; var reach = cam.layerCullDistances; var by = new Dictionary<string, CostRow>(); var rings = new SortedDictionary<int, CostRow>();
+                float dotsPerRad = 2622f * 0.75f / (2 * Mathf.Atan(Mathf.Tan(cam.fieldOfView * Mathf.Deg2Rad / 2) * cam.aspect));
+                foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                {
+                    if (!r.enabled || !r.gameObject.activeInHierarchy || !r.isVisible || r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly || (cam.cullingMask & 1 << r.gameObject.layer) == 0) continue;
+                    var b = r.bounds; float d = Mathf.Sqrt(b.SqrDistance(eye)); float seen = reach[r.gameObject.layer];
+                    if (seen > 0 && (b.center - eye).magnitude > seen || !GeometryUtility.TestPlanesAABB(planes, b)) continue;
+                    var m = r is SkinnedMeshRenderer s ? s.sharedMesh : r.TryGetComponent<MeshFilter>(out var f) ? f.sharedMesh : null; if (m == null) continue;
+                    long t = 0; for (int i = 0; i < m.subMeshCount; i++) t += m.GetIndexCount(i) / 3;
+                    // Flat on the screen a thing covers about its own size: half its triangles face away.
+                    float away = Mathf.Max((b.center - eye).magnitude, 1); double dots = Math.Min(Math.Pow(b.extents.magnitude * 1.2f / away * dotsPerRad, 2), 2.6e6);
+                    var up = r.transform; string path = ""; var chain = new List<string>(); while (up != null) { chain.Add(up.name); up = up.parent; }
+                    chain.Reverse(); path = string.Join("/", chain.Skip(1).Take(3)) + " : " + System.Text.RegularExpressions.Regex.Replace(m.name + " " + (r.sharedMaterial != null ? r.sharedMaterial.name : ""), @"\d+", "#");
+                    path = System.Text.RegularExpressions.Regex.Replace(path, @"\d+", "#");
+                    int ring = d < 30 ? 30 : d < 100 ? 100 : d < 300 ? 300 : d < 800 ? 800 : d < 2000 ? 2000 : 9999;
+                    if (!rings.TryGetValue(ring, out var o)) rings[ring] = o = new CostRow(); if (!by.TryGetValue(path, out var w)) by[path] = w = new CostRow();
+                    foreach (var x in new[] { o, w }) { x.Tris += t; x.Things++; x.Dots += dots; x.Near = Mathf.Min(x.Near, d); x.Far = Mathf.Max(x.Far, d); }
+                }
+                foreach (var o in rings) Note($"  up to {o.Key,5} m: {o.Value.Tris / 1000,6}k triangles, {o.Value.Things,5} things, {o.Value.Dots / Math.Max(o.Value.Tris / 2.0, 1),7:0.0} dots each");
+                foreach (var o in by.OrderByDescending(x => x.Value.Tris).Take(45)) Note($"    {o.Value.Tris / 1000,5}k in {o.Value.Things,4}, {o.Value.Near,5:0}-{o.Value.Far,5:0} m, {o.Value.Dots / Math.Max(o.Value.Tris / 2.0, 1),7:0.0} dots each: {o.Key}");
+                yield return null;
+            }
+            Note("DONE");
+        }
+    }
+}
