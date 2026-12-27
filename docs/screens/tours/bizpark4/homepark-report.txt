@@ -1,0 +1,102 @@
+160 Bayside Yachts  ·  Coastal Air garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+ok    drove in, 0 bumps
+ok    park button: Park in bay 3, garage 160 bay 2, feet -4.4
+ok    walked to the elevator
+ok    buttons come up
+ok    yachts ride Garage to Shop took 8.9 s
+ok    up in biz:yachts
+ok    room to step out in biz:yachts at 2.0, 4.5
+ok    yachts ride Shop to Garage took 12.4 s
+ok    back at the cars
+ok    yachts ride Garage to Shop took 10.1 s
+ok    up in biz:air
+ok    room to step out in biz:air at 2.0, 4.5
+ok    yachts ride Shop to Garage took 12.7 s
+ok    back at the cars
+ok    walked out to the street
+161 Silver Screen garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on False
+ok    drove in, 0 bumps
+ok    park button: Park in bay 3, garage 161 bay 2, feet -4.4
+ok    walked to the elevator
+ok    buttons come up
+ok    cinema ride Garage to Shop took 8.9 s
+ok    up in biz:cinema
+ok    room to step out in biz:cinema at 2.0, 4.5
+ok    cinema ride Shop to Garage took 12.7 s
+ok    back at the cars
+ok    walked out to the street
+162 Glamp Hollow garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+ok    drove in, 0 bumps
+ok    park button: Park in bay 3, garage 162 bay 2, feet -4.4
+ok    walked to the elevator
+ok    buttons come up
+ok    glamp ride Garage to Shop took 8.9 s
+ok    up in biz:glamp
+ok    room to step out in biz:glamp at 2.0, 4.5
+ok    glamp ride Shop to Garage took 12.5 s
+ok    back at the cars
+ok    walked out to the street
+163 Ridgeline Lumber garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+ok    drove in, 0 bumps
+ok    park button: Park in bay 3, garage 163 bay 2, feet -4.4
+ok    walked to the elevator
+ok    buttons come up
+ok    ridgeline ride Garage to Shop took 8.9 s
+ok    up in biz:ridgeline
+ok    room to step out in biz:ridgeline at 2.0, 4.5
+ok    ridgeline ride Shop to Garage took 12.1 s
+ok    back at the cars
+ok    walked out to the street
+164 Black Bear Brewing garage, ground over the hall 0.0 to 0.0
+WRONG room to drive in: ahead False, from the left True, the right True, straight on True
+ok    drove in, 0 bumps
+ok    park button: Park in bay 3, garage 164 bay 2, feet -4.4
+ok    walked to the elevator
+ok    buttons come up
+ok    blackbear ride Garage to Shop took 8.6 s
+ok    up in biz:blackbear
+ok    room to step out in biz:blackbear at 2.0, 4.5
+ok    blackbear ride Shop to Garage took 12.7 s
+ok    back at the cars
+ok    walked out to the street
+165 Summit Ski Resort garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+ok    drove in, 0 bumps
+ok    park button: Park in bay 3, garage 165 bay 2, feet -4.4
+ok    walked to the elevator
+ok    buttons come up
+ok    skiresort ride Garage to Shop took 8.9 s
+ok    up in biz:skiresort
+ok    room to step out in biz:skiresort at 2.0, 4.5
+ok    skiresort ride Shop to Garage took 12.6 s
+ok    back at the cars
+ok    walked out to the street
+166 Pinecrest Outfitters garage, ground over the hall 0.0 to 0.0
+WRONG room to drive in: ahead False, from the left True, the right True, straight on True
+ok    drove in, 0 bumps
+ok    park button: Park in bay 3, garage 166 bay 2, feet -4.4
+ok    walked to the elevator
+ok    buttons come up
+ok    outfit ride Garage to Shop took 8.9 s
+ok    up in biz:outfit
+ok    room to step out in biz:outfit at 2.0, 4.5
+ok    outfit ride Shop to Garage took 12.6 s
+ok    back at the cars
+ok    walked out to the street
+167 Timber Lodge garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on False
+ok    drove in, 0 bumps
+ok    park button: Park in bay 3, garage 167 bay 2, feet -4.4
+ok    walked to the elevator
+ok    buttons come up
+ok    timber ride Garage to Shop took 8.9 s
+ok    up in biz:timber
+ok    room to step out in biz:timber at 2.0, 4.5
+ok    timber ride Shop to Garage took 12.4 s
+ok    back at the cars
+ok    walked out to the street
+2 WRONG
