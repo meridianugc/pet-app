@@ -41,7 +41,7 @@ namespace PocketPet
                 foreach (int e in new[] { -1, 1 })
                 {
                     float o = r.At + e * Mathf.Min(r.Width / 4, 3);
-                    Lane(r.Name + (e < 0 ? " (low side)" : " (high side)"), r.To - r.From, s => { float x = r.Horizontal ? r.From + s : o, z = r.Horizontal ? o : r.From + s; return new Vector3(x, r.Sky || r.Mountain ? 9 : Town.GroundY(x, z, r.Highway ? 30 : 0), z); });
+                    Lane(r.Name + (e < 0 ? " (low side)" : " (high side)"), r.To - r.From, s => { float x = r.Horizontal ? r.From + s : o, z = r.Horizontal ? o : r.From + s; return new Vector3(x, r.Sky || r.Mountain ? 9 : r.Highway ? Town.I.OwnHeight(r, x, z) : Town.GroundY(x, z, 0), z); });
                 }
             foreach (var w in Town.Ways) Lane("way " + w.Name, w.Len, s => w.At(s));
             return found;
@@ -137,7 +137,8 @@ namespace PocketPet
             {
                 Put(way[0] + Vector3.up * 0.05f, Quaternion.LookRotation(way[1] - way[0]).eulerAngles.y);
                 int at = 1, bumps = 0; float clock = 0, still = 0; bool stuck = false;
-                void Bump(float v) { bumps++; if (bumps < 5) Note("  bump " + v.ToString("0.0") + " at " + MyCar.transform.position.ToString("0.0")); }
+                // Traffic running into you is no fault of the road.
+                void Bump(float v) { if (MyCar.BumpedInto != null) { Note("  another car, " + v.ToString("0.0") + " at " + MyCar.transform.position.ToString("0.0")); return; } bumps++; if (bumps < 5) Note("  bump " + v.ToString("0.0") + " at " + MyCar.transform.position.ToString("0.0")); }
                 MyCar.Bumped += Bump;
                 while (at < way.Length)
                 {

@@ -353,6 +353,9 @@ namespace PocketPet
             return false;
         }
 
+        /// For the road check: how high the road itself lies here, whatever crosses over it.
+        public float OwnHeight(Road r, float x, float z) { float s = S(r, new Vector3(x, 0, z)); return GroundY(x, z, r.Sky || r.Mountain || InRoad(r, s) && DeckOn(r, s) > 0.05f ? 30 : 1); }
+
         /// For the road check: which of DeckWall's street-level tests stops a car going from 'from' to 'to'.
         public string DeckWallWhy(Vector3 from, Vector3 to)
         {

@@ -1,9 +1,9 @@
 reading the shapes
-fences at the edges: 19001 m, walls cut to their outline: 275
-home: 89088 shapes, 54062k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+fences at the edges: 24920 m, walls cut to their outline: 274
+home: 90819 shapes, 61010k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 141 s
-  edges tried: 287713 on foot, 281767 by car
+  rules known after 160 s
+  edges tried: 300012 on foot, 293969 by car
 PASS  home, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 3 pieces over 300 m2
     9363 m2, x -756..-651 z -478..-363, one spot (-754, -477)
@@ -33,8 +33,8 @@ PASS  home, by car: 0 spots, about 0 m, where nothing you can see stops you
     379 m2, x -291..-243 z -51..-23, one spot (-247, -50)
     377 m2, x 362..385 z 563..613, one spot (368, 563)
     372 m2, x 1752..1793 z -152..-141, one spot (1752, -151)
-    371 m2, x 879..934 z 1320..1328, one spot (879, 1320)
-    371 m2, x 1066..1122 z 1352..1360, one spot (1066, 1352)
+    371 m2, x 1009..1064 z 2380..2388, one spot (1009, 2380)
+    371 m2, x 1196..1252 z 2412..2420, one spot (1196, 2412)
     371 m2, x -126..0 z -382..-379, one spot (-126, -382)
     371 m2, x 366..422 z -428..-420, one spot (366, -428)
     371 m2, x 179..234 z -460..-452, one spot (179, -460)
@@ -44,8 +44,8 @@ PASS  home, by car: 0 spots, about 0 m, where nothing you can see stops you
     325 m2, x -480..-472 z 857..905, one spot (-480, 857)
     314 m2, x 193..240 z -428..-420, one spot (193, -428)
     314 m2, x 361..408 z -460..-452, one spot (361, -460)
-    314 m2, x 1061..1108 z 1320..1328, one spot (1061, 1320)
-    314 m2, x 893..940 z 1352..1360, one spot (893, 1352)
+    314 m2, x 1191..1238 z 2380..2388, one spot (1191, 2380)
+    314 m2, x 1023..1070 z 2412..2420, one spot (1023, 2412)
     311 m2, x 434..447 z 621..649, one spot (434, 621)
     305 m2, x 166..194 z 556..569, one spot (166, 556)
 PASS  home, rails and center barriers: 0 stretches you can't see
