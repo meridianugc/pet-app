@@ -6,7 +6,7 @@ namespace PocketPet
     /// billboard walk or a parked truck is exactly as high as it's drawn. Asked for again as it moves.
     public class SuitDeck
     {
-        const int N = 192; const float Half = 12, Over = 2.6f, Under = 46, Cell = Half * 2 / N, Deep = -9999;
+        const int N = 192; const float Half = 12, Over = 2.6f, Under = 90, Cell = Half * 2 / N, Deep = -9999;
         float[] high; Vector3 mid; float takenAt = -99, askedAt = -99; int turn;
 
         public bool Knows(Vector3 p, float round = 0.6f, float old = 3) => high != null && Time.time - takenAt < old && Mathf.Abs(p.x - mid.x) < Half - round && Mathf.Abs(p.z - mid.z) < Half - round && p.y - mid.y < 8 && mid.y - p.y < Under - 6;

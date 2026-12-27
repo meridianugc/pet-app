@@ -16,7 +16,7 @@ namespace PocketPet
         class Part { public Transform T; public Quaternion Rest; public Vector3 At, Is; }
         readonly Dictionary<string, Part> parts = new Dictionary<string, Part>(); readonly List<Renderer> headLook = new List<Renderer>();
         Transform body; Material glow, hot; readonly List<LineRenderer> jets = new List<LineRenderer>(); readonly List<Transform> nozzles = new List<Transform>(); readonly List<float> jetSize = new List<float>();
-        readonly TrailRenderer[] tips = new TrailRenderer[2]; float step, open, slamAt = -9, shownHeat = -1, tilt, roll; Light warm; bool worn = true;
+        readonly TrailRenderer[] tips = new TrailRenderer[2]; float step, open, slamAt = -9, shownHeat = -1, tilt, roll; Light warm; LineRenderer halo; Material haloPaint; bool worn = true;
         const float Hip = 0.98f; const int Layer = 2;       // left out of the pictures that measure what's under it
 
         public Vector3 HeadAt => parts.TryGetValue("Head", out var h) ? h.T.position + h.T.up * 0.2f + h.T.forward * 0.13f : transform.position + Vector3.up * 1.8f;
@@ -76,19 +76,22 @@ namespace PocketPet
                 tip.time = 0.55f; tip.minVertexDistance = 0.6f; tip.widthMultiplier = 0.09f; tip.widthCurve = AnimationCurve.Linear(0, 1, 1, 0.3f); tip.sharedMaterial = Soft(); tip.shadowCastingMode = ShadowCastingMode.Off; tip.emitting = false;
                 tip.startColor = new Color(0.9f, 0.95f, 1, 0.34f); tip.endColor = new Color(0.9f, 0.95f, 1, 0); tips[e == "L" ? 0 : 1] = tip;
             }
+            // The glow in the air round the cell: a short soft line, always turned to you.
+            halo = new GameObject("Cell glow") { layer = 1 }.AddComponent<LineRenderer>(); halo.transform.SetParent(parts["Chest"].T, false); halo.useWorldSpace = false; halo.positionCount = 4; halo.sharedMaterial = Soft(); halo.shadowCastingMode = ShadowCastingMode.Off; for (int i = 0; i < 4; i++) halo.SetPosition(i, new Vector3(0, -0.02f + i * 0.17f, -0.27f)); halo.widthMultiplier = 0.62f; var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) }, new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(1, 0.4f), new GradientAlphaKey(1, 0.6f), new GradientAlphaKey(0, 1) }); halo.colorGradient = g;
+            haloPaint = new Material(Soft()); halo.sharedMaterial = haloPaint;
             warm = new GameObject("Cell light").AddComponent<Light>(); warm.transform.SetParent(body, false); warm.transform.localPosition = new Vector3(0, 0.3f, -0.8f); warm.type = LightType.Point; warm.range = 9; warm.color = Shapes.Hex("#FF9A3C"); warm.shadows = LightShadows.None; warm.enabled = false;
         }
 
-        static Material soft;
+        static Material soft, haze;
         /// Light that's thick in the middle and gone at the edges: jets, vapor and the Splinters' tails.
-        public static Material Soft()
+        public static Material Soft(bool adds = true)
         {
-            if (soft != null) return soft;
+            if (adds ? soft != null : haze != null) return adds ? soft : haze;
             const int S = 32; var tex = new Texture2D(4, S, TextureFormat.RGBA32, true) { name = "Soft line", wrapMode = TextureWrapMode.Clamp }; var px = new Color[4 * S];
             for (int y = 0; y < S; y++) for (int x = 0; x < 4; x++) { float v = (y + 0.5f) / S * 2 - 1; px[y * 4 + x] = new Color(1, 1, 1, Mathf.Exp(-v * v * 5) * Mathf.InverseLerp(1, 0.8f, Mathf.Abs(v))); }
             tex.SetPixels(px); tex.Apply(true, true);
-            soft = new Material(Resources.Load<Material>("PocketPet/Particle")) { name = "Soft line", mainTexture = tex }; if (soft.HasProperty("_BaseMap")) soft.SetTexture("_BaseMap", tex);
-            soft.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); soft.SetFloat("_DstBlend", (float)BlendMode.One); soft.SetFloat("_ZWrite", 0); return soft;
+            var m = new Material(Resources.Load<Material>("PocketPet/Particle")) { name = "Soft line", mainTexture = tex }; if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex);
+            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)(adds ? BlendMode.One : BlendMode.OneMinusSrcAlpha)); m.SetFloat("_ZWrite", 0); if (adds) soft = m; else haze = m; return m;
         }
 
         void Jet(Transform on, Vector3 at, float size)
@@ -152,7 +155,7 @@ namespace PocketPet
             float heat = Mathf.Round((Heat + (Heat > 0.8f ? 0.08f * Mathf.Sin(t * 14) : 0)) * 40) / 40; if (!worn) heat = 0.02f;
             if (heat != shownHeat)
             {
-                shownHeat = heat; var c = Color.Lerp(Shapes.Hex("#C8560F"), Shapes.Hex("#FFD9A6"), Mathf.Clamp01(heat * 1.1f)); Shapes.SetColor(glow, c * Mathf.Lerp(0.9f, 3.4f, heat)); Shapes.SetColor(hot, Color.Lerp(Shapes.Hex("#FF9A3C"), Color.white, heat) * Mathf.Lerp(1.4f, 4, Mathf.Max(heat, Thrust)));
+                shownHeat = heat; if (halo != null) { halo.enabled = worn; Shapes.SetColor(haloPaint, new Color(1, Mathf.Lerp(0.5f, 0.72f, heat), Mathf.Lerp(0.14f, 0.42f, heat), Mathf.Lerp(0.22f, 0.95f, heat))); } var c = Color.Lerp(Shapes.Hex("#C8560F"), Shapes.Hex("#FFD9A6"), Mathf.Clamp01(heat * 1.1f)); Shapes.SetColor(glow, c * Mathf.Lerp(0.9f, 3.4f, heat)); Shapes.SetColor(hot, Color.Lerp(Shapes.Hex("#FF9A3C"), Color.white, heat) * Mathf.Lerp(1.4f, 4, Mathf.Max(heat, Thrust)));
             }
             bool lit = worn && Dark > 0.25f; if (warm.enabled != lit) warm.enabled = lit; if (lit) warm.intensity = (1.2f + Thrust * 2.5f + Heat * 2) * Dark;
         }
@@ -164,6 +167,6 @@ namespace PocketPet
             enabled = false;
         }
         public void Wear() { worn = true; enabled = true; }
-        void OnDestroy() { Destroy(glow); Destroy(hot); }
+        void OnDestroy() { Destroy(glow); Destroy(hot); Destroy(haloPaint); }
     }
 }

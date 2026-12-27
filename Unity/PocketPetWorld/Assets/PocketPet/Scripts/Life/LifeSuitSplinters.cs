@@ -65,8 +65,8 @@ namespace PocketPet
         {
             var g = new GameObject("Splinter"); g.transform.SetParent(transform, false); var k = new Kit(); var body = Shapes.Mat(Shapes.Hex("#26282D"), 0.6f); k.Tube(body, new Vector3(0, 0, -0.16f), new Vector3(0, 0, 0.14f), 0.032f, 8); k.Tube(Shapes.Mat(Shapes.Hex("#E9E4D8"), 0.5f), new Vector3(0, 0, 0.14f), new Vector3(0, 0, 0.26f), 0.032f, 8, true, 0.004f);
             for (int i = 0; i < 2; i++) k.Box(body, new Vector3(0, 0, -0.12f), i == 0 ? new Vector3(0.15f, 0.008f, 0.07f) : new Vector3(0.008f, 0.15f, 0.07f)); k.Disc(Shapes.Glow(Shapes.Hex("#FFC27A")), new Vector3(0, 0, -0.165f), 0.03f, 8); k.Build(g.transform, "Body", false); foreach (var r in g.GetComponentsInChildren<Renderer>()) r.gameObject.layer = 2;
-            var t = new GameObject("Tail") { layer = 1 }.AddComponent<TrailRenderer>(); t.transform.SetParent(g.transform, false); t.transform.localPosition = Vector3.back * 0.2f; t.time = 0.75f; t.minVertexDistance = 0.5f; t.sharedMaterial = Suit.Soft(); t.widthMultiplier = 0.34f; t.widthCurve = new AnimationCurve(new Keyframe(0, 0.5f), new Keyframe(0.15f, 0.8f), new Keyframe(1, 1)); t.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            var c = new Gradient(); c.SetKeys(new[] { new GradientColorKey(new Color(1, 0.94f, 0.8f), 0), new GradientColorKey(new Color(1, 0.6f, 0.22f), 0.12f), new GradientColorKey(new Color(0.75f, 0.7f, 0.66f), 0.4f), new GradientColorKey(new Color(0.6f, 0.58f, 0.56f), 1) }, new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(0.8f, 0.12f), new GradientAlphaKey(0.3f, 0.4f), new GradientAlphaKey(0, 1) }); t.colorGradient = c;
+            var t = new GameObject("Tail") { layer = 1 }.AddComponent<TrailRenderer>(); t.transform.SetParent(g.transform, false); t.transform.localPosition = Vector3.back * 0.2f; t.time = 1.3f; t.minVertexDistance = 0.5f; t.sharedMaterial = Suit.Soft(false); t.widthMultiplier = 0.95f; t.widthCurve = new AnimationCurve(new Keyframe(0, 0.3f), new Keyframe(0.12f, 0.45f), new Keyframe(1, 1)); t.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var c = new Gradient(); c.SetKeys(new[] { new GradientColorKey(new Color(1, 0.94f, 0.8f), 0), new GradientColorKey(new Color(1, 0.6f, 0.22f), 0.12f), new GradientColorKey(new Color(0.9f, 0.88f, 0.86f), 0.25f), new GradientColorKey(new Color(0.8f, 0.8f, 0.8f), 1) }, new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(1, 0.12f), new GradientAlphaKey(0.7f, 0.35f), new GradientAlphaKey(0, 1) }); t.colorGradient = c;
             g.SetActive(false); return new Splinter { T = g.transform, Tail = t };
         }
 
@@ -93,7 +93,7 @@ namespace PocketPet
         {
             d.On = false; d.Tail.emitting = false; d.T.gameObject.SetActive(false); float far = (at - Rig.Cam.transform.position).magnitude; if (d.Age >= 7 && !near) { Flames.Blast(at, 0.6f, -60); return; }
             if (near && d.To != null && d.To.Alive) { d.To.Hit?.Invoke(at); return; }
-            var low = at; low.y = 0; if (at.y < floor + 3 && at.y < 3 && FlySurface(low) == 1) { SeaSplash(at, 2.2f, PocketPet.Town.OceanY); PlayClip(CarSound.Any("thud"), Mathf.Clamp01(0.7f - far / 700)); return; }
+            var low = at; low.y = 0; if (at.y < floor + 3 && at.y < 3 && FlySurface(low) == 1) { SuitSplash(at, 2.2f); PlayClip(CarSound.Any("thud"), Mathf.Clamp01(0.7f - far / 700)); return; }
             // In town it's as real as any other explosion; out in the hills there's nobody to hurt.
             if (Town.World.Contains(new Vector2(at.x, at.z)) && at.y < floor + 6 && floor < 1.5f) Blow(at, 7, 150, true, 1.15f);
             else { Flames.Blast(at, 1.3f, at.y < floor + 2 ? floor : -60); Sfx("blast", Mathf.Clamp01(1.1f - far / 600)); }
@@ -136,8 +136,8 @@ namespace PocketPet
                     g = k.Build(raftRoot.transform, up > 0 ? "Balloon" : "Raft"); made = g;
                 }
                 else g = Instantiate(made, raftRoot.transform, false);
-                var home = new Vector3(x, up > 0 ? up : PocketPet.Town.OceanY, z); g.transform.position = home; g.transform.rotation = Quaternion.Euler(0, (x * 7 + z * 3) % 90, 0);
-                var mark = new SuitMark { T = g.transform, Lift = up > 0 ? 0 : 2.6f, Raft = true, Size = 2.6f, Home = home }; mark.Hit = at => RaftHit(mark, at); suitGoals.Add(mark);
+                var home = new Vector3(x, up > 0 ? up : PocketPet.Town.OceanY, z); g.transform.position = home; g.transform.localScale = Vector3.one * 1.8f; g.transform.rotation = Quaternion.Euler(0, (x * 7 + z * 3) % 90, 0);
+                var mark = new SuitMark { T = g.transform, Lift = up > 0 ? 0 : 4.9f, Raft = true, Size = 4, Home = home }; mark.Hit = at => RaftHit(mark, at); suitGoals.Add(mark);
             }
         }
 
@@ -148,7 +148,7 @@ namespace PocketPet
         void RaftHit(SuitMark m, Vector3 at)
         {
             m.Alive = false; m.Back = Time.time + 40; m.T.gameObject.SetActive(false); float far = (at - Rig.Cam.transform.position).magnitude; bool wet = m.Home.y < 2;
-            Flames.Blast(at, wet ? 1.7f : 1.4f, -60); if (wet) SeaSplash(at, 3.2f, PocketPet.Town.OceanY); Sfx("blast", Mathf.Clamp01(1.15f - far / 700)); Sfx("blast_b", Mathf.Clamp01(0.8f - far / 700)); Haptics.Hit(Mathf.Clamp01(1 - far / 500)); Bullets.Burst(at, Vector3.up, Vector3.down, Bullets.Kind.Stone, 4);
+            Flames.Blast(at, wet ? 3.4f : 3, -60); if (wet) SuitSplash(at, 3.6f); Sfx("blast", Mathf.Clamp01(1.15f - far / 700)); Sfx("blast_b", Mathf.Clamp01(0.8f - far / 700)); Haptics.Hit(Mathf.Clamp01(1 - far / 500)); Bullets.Burst(at, Vector3.up, Vector3.down, Bullets.Kind.Stone, 4);
             if (raftFrom < 0) raftFrom = Time.time; int left = suitGoals.FindAll(q => q.Raft && q.Alive).Count; if (left > 0) return;
             float took = Time.time - raftFrom; raftFrom = -1; bool best = Save.suitBest <= 0 || took < Save.suitBest; if (best) Save.suitBest = took; Hud.Say("All nine in " + took.ToString("0.0") + " s" + (best ? ". Your best." : ". Best: " + Save.suitBest.ToString("0.0") + " s."), Hud.Gold, 4); Sfx("jingle_money", 0.4f);
             foreach (var q in suitGoals) if (q.Raft) q.Back = Time.time + 6;

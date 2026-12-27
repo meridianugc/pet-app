@@ -36,7 +36,7 @@ namespace PocketPet
             suitDoor = Hud.RoundButton(suitUi, "door", Hud.Mint, Hud.Ink, 108, LeaveSuit, out var door); AtCorner(door, 410, 250, 54);
 
             // Speed in the middle, height under it, heat around both.
-            var bg = Ui.Panel("Dial", suitUi, new Color(0.07f, 0.075f, 0.09f, 0.82f), true); bg.type = Image.Type.Simple; bg.raycastTarget = false; Ui.Shadow(bg, 0.25f, 5); Ui.OwnSheet(bg); Ui.Place(bg.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 24), new Vector2(196, 196));
+            var bg = Ui.Panel("Dial", suitUi, new Color(0.07f, 0.075f, 0.09f, 0.82f), true); bg.type = Image.Type.Simple; bg.raycastTarget = false; Ui.Shadow(bg, 0.25f, 5); Ui.OwnSheet(bg); Ui.Place(bg.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(26, -20), new Vector2(196, 196));
             suitHeatBack = RingPart("Heat ring", bg.transform, new Color(1, 1, 1, 0.13f), 184, 0.1f); suitHeat = RingPart("Heat", bg.transform, Hud.Gold, 184, 0.1f);
             foreach (var r in new[] { suitHeatBack, suitHeat }) { r.fillOrigin = (int)Image.Origin360.Bottom; r.rectTransform.localRotation = Quaternion.Euler(0, 0, -45); r.fillAmount = 0.75f; }
             Text Line(string name, int size, Color c, float y) { var t = Ui.Label(name, bg.transform, "0", size, c, true); Ui.Place(t.rectTransform, mid, mid, new Vector2(0, y), new Vector2(150, size + 14)); return t; }

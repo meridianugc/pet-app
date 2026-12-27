@@ -110,6 +110,9 @@ namespace PocketPet
             else { if (Now == Way.Cruise) Now = Way.Hover; Touch(ground, water, true); }
         }
 
+        /// Out of a cruise at once, with this much speed left.
+        public void Brake(Vector3 v) { Now = Way.Hover; Vel = v; }
+
         void Touch(float ground, bool water, bool wants)
         {
             if (water) { if (Pos.y < ground + 0.4f) { Pos.y = ground + 0.4f; Vel.y = Mathf.Max(0, Vel.y); } return; }
