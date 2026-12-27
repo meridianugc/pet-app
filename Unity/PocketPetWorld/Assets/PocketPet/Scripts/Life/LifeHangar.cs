@@ -244,7 +244,7 @@ namespace PocketPet
             while (gone < UnderRideLeast || !UnderReady) { float dt = Mathf.Min(Time.deltaTime, 0.1f); gone += Time.deltaTime; underWay.SlideShaft(v * dt); slid += v * dt; jet.transform.position = mid2 + nose; PlateFrame(mid2, 0, 0); AirSounds.Ride("jetlift", 0.8f); yield return null; }
             var w = under; NowIn(w); var mid = w.O + Workplace.PlateMid; py = Workplace.HangarH + 12 - BandShift(slid);
             while (py > 0) { float dt = Mathf.Min(Time.deltaTime, 0.1f); v = Mathf.MoveTowards(v, Mathf.Clamp(py * 1.3f, 0.3f, 4), dt * 5); py = Mathf.Max(0, py - v * dt); w.JetPlate.position = mid + Vector3.up * py; jet.transform.position = w.JetPlate.position + nose; PlateFrame(w.JetPlate.position, 0, 0); AirSounds.Ride("jetlift", v / 4); w.LampTick(jet.transform.position, dt); yield return null; }
-            AirSounds.Ride("jetlift", 0); AirSounds.Under("latch", 0.7f); yield return Over(0.5f, _ => PlateFrame(mid, 0, 0)); Destroy(jet.gameObject); w.StandJet(); TakeDown(ref underWay); You.gameObject.SetActive(true); UnderStand(w, w.St["nightjar"].Stand, 90);
+            AirSounds.Ride("jetlift", 0); AirSounds.Under("latch", 0.7f); yield return Over(0.5f, _ => PlateFrame(mid, 0, 0)); Destroy(jet.gameObject); w.StandJet(); TakeDown(ref underWay); You.gameObject.SetActive(true); UnderStand(w, w.St["nightjar"].Stand, 270);
             Workplace.JetGone = false; AirTraffic.Hold = false; jetRide = garageRide = false; Arrived(7); if (first) Toast("Nobody upstairs saw a thing. The board has your name on it now."); if (!Shooting) Save.Write();
         }
 
