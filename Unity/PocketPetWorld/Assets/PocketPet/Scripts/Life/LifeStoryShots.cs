@@ -71,7 +71,7 @@ namespace PocketPet
                     }
                     else if (m == 1 && step == 0)
                     {
-                        if (d > 60 && tick && stage == 0) { moveAt = Time.time; Walk(goalAt.Value + Vector3.back * 44, goalAt.Value); stage = 1; }
+                        if (goalAt != null && tick && stage == 0) { moveAt = Time.time; Walk(goalAt.Value + Vector3.back * 44, goalAt.Value); stage = 1; }
                         else if (stage == 1 && Time.time - moveAt > 2)
                         {
                             moveAt = Time.time; if (fails == 0) { stage = 9; downed = true; tourDies = true; Hurt(500, MePos + Vector3.forward * 5); }

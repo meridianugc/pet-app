@@ -232,7 +232,7 @@ namespace PocketPet
             if (chip == null || !chip.gameObject.activeSelf) return;
             chip.localScale = Vector3.MoveTowards(chip.localScale, Vector3.one, Time.unscaledDeltaTime * 0.4f);
             if ((chipClock -= Time.unscaledDeltaTime) > 0) return; chipClock = 0.3f;
-            if (goalAt != null && bar < 0) { float d = Flat(goalAt.Value - MePos).magnitude; chipFar.text = d < 12 ? "Right here" : d < 300 ? Mathf.RoundToInt(d * 3.281f / 10) * 10 + " ft" : (d / 1609f).ToString("0.0") + " mi"; } else chipFar.text = "";
+            if (goalAt != null && bar < 0) { float d = Flat(goalAt.Value - MePos).magnitude; chipFar.text = d < 12 ? "Right here" : d < 1000 ? Mathf.RoundToInt(d) + " m" : (d / 1000).ToString("0.0") + " km"; } else chipFar.text = "";
         }
 
         // ---------- Black screens and the end of a mission ----------
