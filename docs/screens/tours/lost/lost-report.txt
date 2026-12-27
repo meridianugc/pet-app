@@ -1,0 +1,82 @@
+  baron: ground 0.0, lies at (-1512.00, 0.00, 940.00), tipped (0.00, 24.00, 1.50), 39 solid squares
+PASS baron: not found from far off
+PASS baron: there's room to stand and look her over
+PASS baron: found by walking up
+PASS baron: hauled for $12,100
+  sr22: ground 2.7, lies at (-1400.00, 2.67, -150.00), tipped (357.93, 300.00, 34.88), 20 solid squares
+PASS sr22: not found from far off
+PASS sr22: there's room to stand and look her over
+PASS sr22: found by walking up
+PASS sr22: hauled for $8,900
+  caravan: ground 0.0, lies at (1230.00, -0.35, -669.00), tipped (356.00, 68.00, 355.00), 15 solid squares
+PASS caravan: not found from far off
+PASS caravan: there's room to stand and look her over
+PASS caravan: found by walking up
+PASS caravan: hauled for $30,300
+  kingair: ground 2.0, lies at (-400.00, 0.67, -250.00), tipped (12.25, 205.00, 357.71), 29 solid squares
+PASS kingair: not found from far off
+PASS kingair: there's room to stand and look her over
+PASS kingair: found by walking up
+PASS kingair: hauled for $48,300
+  dhc6: ground 126.4, lies at (-1666.00, 126.18, 93.00), tipped (7.55, 152.00, 50.12), 20 solid squares
+PASS dhc6: not found from far off
+PASS dhc6: there's room to stand and look her over
+PASS dhc6: found by walking up
+PASS dhc6: hauled for $39,900
+  lear: ground 45.4, lies at (-900.00, 44.76, -540.00), tipped (328.10, 96.00, 347.19), 17 solid squares
+PASS lear: not found from far off
+PASS lear: there's room to stand and look her over
+PASS lear: found by walking up
+PASS lear: hauled for $63,900
+  cv440: ground 0.0, lies at (-1518.00, -0.25, 817.00), tipped (359.00, 118.00, 3.00), 25 solid squares
+PASS cv440: not found from far off
+PASS cv440: there's room to stand and look her over
+PASS cv440: found by walking up
+PASS cv440: hauled for $59,100
+  737: ground 0.0, lies at (1215.00, -1.21, 2235.00), tipped (0.00, 78.00, 2.00), 65 solid squares
+PASS 737: not found from far off
+PASS 737: there's room to stand and look her over
+PASS 737: found by walking up
+PASS 737: hauled for $580,000
+  cj4: ground 0.0, lies at (1620.00, -0.74, 20.00), tipped (359.00, 248.00, 4.00), 23 solid squares
+PASS cj4: not found from far off
+PASS cj4: there's room to stand and look her over
+PASS cj4: found by walking up
+PASS cj4: hauled for $100,000
+  g650: ground 0.0, lies at (1396.00, 0.00, -500.00), tipped (0.00, 14.00, 359.00), 28 solid squares
+PASS g650: not found from far off
+PASS g650: there's room to stand and look her over
+PASS g650: found by walking up
+PASS g650: hauled for $360,000
+PASS baron: room to stand beside her in the yard
+PASS baron: she's yours, N417RB, worth 1.12
+PASS sr22: room to stand beside her in the yard
+PASS sr22: she's yours, N22CP, worth 1.12
+PASS caravan: room to stand beside her in the yard
+PASS caravan: she's yours, N8SNG, worth 1.12
+PASS kingair: room to stand beside her in the yard
+PASS kingair: she's yours, N350DS, worth 1.12
+PASS dhc6: room to stand beside her in the yard
+PASS dhc6: she's yours, N606YT, worth 1.12
+PASS lear: room to stand beside her in the yard
+PASS lear: she's yours, N25JX, worth 1.12
+PASS cv440: room to stand beside her in the yard
+PASS cv440: she's yours, N440MJ, worth 1.12
+PASS 737: room to stand beside her in the yard
+PASS 737: she's yours, N737FT, worth 1.12
+PASS cj4: room to stand beside her in the yard
+PASS cj4: she's yours, N4EVR, worth 1.12
+PASS g650: room to stand beside her in the yard
+PASS g650: she's yours, N650SZ, worth 1.12
+PASS 10 planes, and Summit still sells its own 737
+PASS three medals for finding, the first and the last
+PASS dhc6: aboard
+PASS dhc6: starts
+PASS dhc6: rolls off her spot, 1 m 
+PASS lear: aboard
+PASS lear: starts
+PASS lear: rolls off her spot, 14 m 
+PASS cv440: aboard
+PASS cv440: starts
+PASS cv440: rolls off her spot, 14 m 
+ALL PASS
