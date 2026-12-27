@@ -7,7 +7,7 @@ namespace PocketPet.EditorTools
     /// import animations as looping generic clips, and generate smooth normals.
     public class ModelImport : AssetPostprocessor
     {
-        public override uint GetVersion() => 6;   // bump to reimport the packs after a rule change
+        public override uint GetVersion() => 7;   // bump to reimport the packs after a rule change
 
         bool InPacks => assetPath.Replace('\\', '/').Contains("/Resources/Packs/");
 
@@ -32,6 +32,7 @@ namespace PocketPet.EditorTools
             // Lighter versions for farther off: the engine picks one whose difference stays under a dot of the screen.
             // A car a street away or a sea cliff across town otherwise sends several triangles to every dot. People, animals and guns have their own ways.
             importer.generateMeshLods = p.Contains("/Packs/Cars/") || p.Contains("/Packs/Vehicles/") || p.Contains("/Packs/Malibu/") || p.Contains("/Packs/Nature/");
+            if (p.EndsWith("/bl-tourheli.fbx")) importer.meshCompression = ModelImporterMeshCompression.Medium;
             if (p.Contains("/bl-moto-")) { importer.isReadable = false; importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.meshCompression = ModelImporterMeshCompression.Medium; }
             if (p.Contains("/Packs/Guns/")) { importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.meshCompression = ModelImporterMeshCompression.Medium; }
         }

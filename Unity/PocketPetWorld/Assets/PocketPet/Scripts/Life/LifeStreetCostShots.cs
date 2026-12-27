@@ -13,6 +13,23 @@ namespace PocketPet
     /// are about. Uses nothing new, so it runs the same on older builds (tours-before.txt). Report: streetcost-report.txt.
     public partial class Life
     {
+        [System.Runtime.InteropServices.DllImport("libc")] static extern int malloc_trim(UIntPtr pad);
+        [System.Runtime.InteropServices.DllImport("libc")] static extern int malloc_info(int options, IntPtr file);
+        [System.Runtime.InteropServices.DllImport("libc")] static extern IntPtr fopen(string path, string mode);
+        [System.Runtime.InteropServices.DllImport("libc")] static extern int fclose(IntPtr file);
+
+        /// The C library's memory books in one line (only on the Linux test computers).
+        static string Books(string folder)
+        {
+            try
+            {
+                string path = Path.Combine(folder, "books.xml"); var f = fopen(path, "w"); if (f == IntPtr.Zero) return "?"; malloc_info(0, f); fclose(f);
+                string all = File.ReadAllText(path); File.Delete(path); int heaps = System.Text.RegularExpressions.Regex.Matches(all, "<heap nr").Count; string end = all.Substring(all.LastIndexOf("</heap>") + 7);
+                return heaps + " heaps; " + string.Join(", ", System.Text.RegularExpressions.Regex.Matches(end, "<(\\w+) type=\"(\\w+)\"(?: count=\"(\\d+)\")? size=\"(\\d+)\"").Cast<System.Text.RegularExpressions.Match>().Select(m => $"{m.Groups[1].Value} {m.Groups[2].Value} {(long.Parse(m.Groups[4].Value) >> 20)} MB{(m.Groups[3].Success ? " in " + m.Groups[3].Value : "")}"));
+            }
+            catch (Exception e) { return e.GetType().Name; }
+        }
+
         IEnumerator StreetCostShots(Func<string, float, IEnumerator> snap, string folder, bool city = false, bool lit = false)
         {
             var log = new StringBuilder(); void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, (lit ? "citylit" : city ? "citycost" : "streetcost") + "-report.txt"), log.ToString()); }
@@ -44,6 +61,13 @@ namespace PocketPet
                     Note($"   {pics.Count} pictures, {pics.Sum(x => x.mb):0} MB; canvases {pics.Where(x => x.Item1.EndsWith("RenderTexture")).Sum(x => x.mb):0} MB; {Resources.FindObjectsOfTypeAll<Material>().Length} materials, {Resources.FindObjectsOfTypeAll<Mesh>().Length} shapes; biggest: {string.Join(", ", pics.Take(14).Select(x => $"{x.Item1} {x.mb:0.0}"))}");
                     Note("   kinds of shading: " + string.Join(", ", Resources.FindObjectsOfTypeAll<Material>().Where(m => m.shader != null).GroupBy(m => m.shader.name).OrderByDescending(g => g.Count()).Take(14).Select(g => g.Key + " " + g.Count() + " in " + g.Select(m => string.Join(" ", m.shaderKeywords.OrderBy(k => k))).Distinct().Count() + " ways")));
                     var maps = new Dictionary<string, long>(); string kind = ""; foreach (var l in File.ReadLines("/proc/self/smaps")) { var w = l.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries); if (w[0].Contains("-") && w.Length > 4) kind = w[1] + (w.Length > 5 ? w[5].StartsWith("[") ? " " + w[5] : " file" : " none"); else if (w[0] == "Anonymous:") { maps.TryGetValue(kind, out long had); maps[kind] = had + long.Parse(w[1]); } }
+                    // Shapes by weight, then the C library's own books: what's in use, what it keeps for later, and what's left when it gives that back.
+                    double Weight(Mesh m) { long b = 0; for (int i = 0; i < m.vertexBufferCount; i++) b += (long)m.GetVertexBufferStride(i) * m.vertexCount; long ix = 0; for (int i = 0; i < m.subMeshCount; i++) ix += m.GetIndexCount(i); return (b + ix * (m.indexFormat == UnityEngine.Rendering.IndexFormat.UInt16 ? 2 : 4)) / 1048576.0; }
+                    var shapes = Resources.FindObjectsOfTypeAll<Mesh>().Select(m => (m.name, mb: Weight(m), m.isReadable, small: m.vertexCount < 200)).ToList();
+                    Note($"   shapes weigh {shapes.Sum(m => m.mb):0} MB, {shapes.Where(m => m.isReadable).Sum(m => m.mb):0} of it kept twice, {shapes.Count(m => m.small)} are small; by name: " + string.Join(", ", shapes.GroupBy(m => System.Text.RegularExpressions.Regex.Replace(m.name, "[0-9].*", "")).Select(g => (g.Key, n: g.Count(), mb: g.Sum(m => m.mb))).OrderByDescending(g => g.mb).Take(30).Select(g => $"{g.Key} x{g.n} {g.mb:0.0}")));
+                    Note("   C library: " + Books(folder)); long full = HeldMB(); try { malloc_trim(UIntPtr.Zero); } catch (Exception) { } yield return null; Note($"   after giving back what it kept: {full} to {HeldMB()} MB; " + Books(folder));
+                    var pieces = new List<(string at, long size, long held)>(); string where = ""; long wide = 0; foreach (var l in File.ReadLines("/proc/self/smaps")) { var w = l.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries); if (w[0].Contains("-") && w.Length > 4) where = w[1] + (w.Length > 5 ? " " + Path.GetFileName(w[5]) : ""); else if (w[0] == "Size:") wide = long.Parse(w[1]); else if (w[0] == "Anonymous:") pieces.Add((where, wide, long.Parse(w[1]))); }
+                    foreach (var (say, from, to) in new[] { ("under 64 KB", 0L, 64L), ("to 256 KB", 64, 256), ("to 1 MB", 256, 1024), ("to 4 MB", 1024, 4096), ("to 16 MB", 4096, 16384), ("to 65 MB", 16384, 66000), ("bigger", 66000, long.MaxValue) }) { var some = pieces.Where(x => x.size >= from && x.size < to).ToList(); Note($"   pieces {say}: {some.Count}, {some.Sum(x => x.held) / 1024} MB; most often {string.Join(", ", some.GroupBy(x => x.size).OrderByDescending(g => g.Sum(x => x.held)).Take(5).Select(g => g.Key + " KB x" + g.Count()))}"); }
                     Note("   held as: " + string.Join(", ", maps.OrderByDescending(m => m.Value).Take(6).Select(m => m.Key + " " + m.Value / 1024 + " MB")));
                 }
                 Note("DONE"); yield break;

@@ -56,8 +56,10 @@ namespace PocketPet
 
             // ---- What turns heads.
             hold = 12.5f * 60; yield return Stand(main, 90); yield return Fast(25);
+            // In front of somebody walking your way, so it isn't up to chance who is about.
+            var corner = main; { var toward = crowd.Within(main, 60).Find(p => p.Now == StreetCrowd.Doing.Walk && p.In == null && !p.OnRoad); if (toward != null) { main = toward.P + Quaternion.Euler(0, toward.Yaw, 0) * Vector3.forward * 7; yield return Stand(main, toward.Yaw + 180); } }
             gunOut = true; lastShotAt = Time.time; for (int i = 0; i < 12; i++) { gunOut = true; lastShotAt = Time.time; yield return Play(0.3f); }
-            int looks = crowd.Within(main, 18).Count(p => p.EyeFor > 0), ran = crowd.Within(main, 40).Count(p => p.Rush > 0); Check("a gun in your hand turns heads", looks + ran > 0 || crowd.Within(main, 16).Count == 0, looks + " looking, " + ran + " hurrying off"); yield return Still("1655-gun-out"); gunOut = false; yield return Fast(20);
+            int looks = crowd.Within(main, 18).Count(p => p.EyeFor > 0), ran = crowd.Within(main, 40).Count(p => p.Rush > 0); Check("a gun in your hand turns heads", looks + ran > 0 || crowd.Within(main, 16).Count == 0, looks + " looking, " + ran + " hurrying off"); yield return Still("1655-gun-out"); gunOut = false; yield return Fast(20); main = corner;
 
             { StreetCrowd.Passer p = null; for (int i = 0; i < 40 && p == null; i++) { p = crowd.Find(q => crowd.Free(q) && q.Now == StreetCrowd.Doing.Walk && q.Sort == StreetCrowd.Sort.Shopper && Flat(q.P - main).magnitude < 60 && !q.OnRoad); if (p == null) yield return Fast(2); }
               if (p != null) { var body = crowd.BodyOf(p); Mochi.transform.position = p.P + body.forward * 1.6f; You.Place(p.P + body.forward * 3.4f, body.eulerAngles.y + 180); Check("somebody kneels to pet Mochi", crowd.Stops(p, StreetCrowd.Why.Pet, 6, Mochi.transform, 0.4f)); yield return Play(2.6f); yield return Side(p.P, Mochi.transform.position, "1656-petting-mochi", 2.4f, 1.1f); } else Check("somebody to pet Mochi", false); }
@@ -94,7 +96,7 @@ namespace PocketPet
             yield return Begin(StreetCrowd.Drama.Snatch);
             if (drama != null)
             {
-                var m = drama; float end = Time.time + 12; while (!m.Over && m.Step == 0 && Time.time < end) yield return Play(0.1f); Check("the thief gets the bag", m.Step == 1);
+                var m = drama; float end = Time.time + 18; while (!m.Over && m.Step == 0 && Time.time < end) yield return Play(0.1f); Check("the thief gets the bag", m.Step == 1);
                 if (m.Step == 1)
                 {
                     yield return Play(0.7f); yield return Side(m.A.P, m.B.P, "1660-purse-snatcher", 4); var from = m.A.P; yield return Fast(3); Check("and runs", m.A != null && Flat(m.A.P - from).magnitude > 6, m.A == null ? "gone" : Flat(m.A.P - from).magnitude.ToString("0.0") + " m in 3 s");

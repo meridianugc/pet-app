@@ -188,8 +188,8 @@ namespace PocketPet
                 if (Step == 0)
                 {
                     float d = Flat(B.P - A.P); A.P.y = Mathf.Lerp(A.P.y, B.P.y, dt * 4);
-                    if (d > 0.75f && T < 9) { A.Now = Doing.Stop; C.Move(A, B.P, 3.4f, dt); if (B.Now == Doing.Inside) End(); return; }
-                    if (T >= 9) { End(); return; }
+                    if (d > 0.75f && T < 15) { A.Now = Doing.Stop; C.Move(A, B.P, 3.4f, dt); if (B.Now == Doing.Inside) End(); return; }
+                    if (T >= 15) { End(); return; }
                     Step = 1; T = 0; At = B.P; Prop.SetActive(true); Says(B, Last = "Hey! My purse! Stop him!", 3.4f);
                     B.Body.Hands.Clear(); B.Way.Clear(); B.At = 0; B.Goal = null; B.Here = null; B.Now = Doing.Stop; B.Reason = Why.Stare; B.Timer = 1e6f; B.Body.Clip = null;
                     A.Now = Doing.Walk; A.Way.Clear(); A.At = 0; A.Rush = 4.4f; C.Run(A, B.P);
@@ -335,7 +335,7 @@ namespace PocketPet
                     if (m.A == null) return null;
                     m.A.Body.Hands.Clear(); break;
                 case Drama.Wallet:
-                    m.A = strangers.Find(p => Good(p, 3, 20) && p.With.Count == 0 && p.Pram == null && p.Sort != Sort.Jogger && InView(p.P, 30) && Open(p.P) && Vector3.Dot((p.P - eye).normalized, Quaternion.Euler(0, p.Yaw, 0) * Vector3.forward) > -0.4f);
+                    m.A = strangers.Find(p => Good(p, 3, 26) && p.With.Count == 0 && p.Pram == null && p.Sort != Sort.Jogger && InView(p.P, 45) && Open(p.P) && Vector3.Dot((p.P - eye).normalized, Quaternion.Euler(0, p.Yaw, 0) * Vector3.forward) > -0.4f);
                     if (m.A == null) return null;
                     m.At = m.A.P; m.Prop = StreetThings.Wallet(transform); m.Prop.transform.SetPositionAndRotation(m.At + Vector3.up * 0.012f, Quaternion.Euler(0, Random.value * 360, 0));
                     break;
