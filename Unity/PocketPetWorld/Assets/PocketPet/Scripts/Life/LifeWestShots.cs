@@ -13,7 +13,7 @@ namespace PocketPet
     public partial class Life
     {
         /// Eye and target in shore metres (West.cs), heights above the ground there unless `up` says above zero.
-        static (string name, float hour, bool up, Vector3 eye, Vector3 target, float fov)[] WestViews(string tour) => tour == "westlook" ? new[]
+        static (string name, float hour, bool up, Vector3 eye, Vector3 target, float fov)[] WestViews(string tour) => tour == "westroads" ? WestRoadViews() : tour == "westlook" ? new[]
         {
             ("1700-pier-arch", 13f, false, V3(3, 1.7f, 74), V3(0, 7, 40), 66f),
             ("1701-ocean-ave", 13f, false, V3(-30, 1.7f, 74), V3(-130, 5, 70), 66f),
@@ -84,7 +84,7 @@ namespace PocketPet
             CameraRig.ThirdPerson = true; yield return new WaitForSecondsRealtime(3f);
             if (OnlyShots == "westdrive") yield return WestDriveTour(snap, Note);
             else if (OnlyShots == "westmem") yield return WestMemory(Note);
-            else yield return WestLooks(snap, Note);
+            else { yield return WestLooks(snap, Note); if (OnlyShots == "westroads") yield return WestRoadTour(snap, Note); }
             foreach (var e in errors) Note("ERROR x" + e.Value + "  " + e.Key);
             Note(errors.Count == 0 ? "no errors" : errors.Count + " kinds of error"); Application.logMessageReceived -= Heard;
         }
@@ -110,6 +110,7 @@ namespace PocketPet
                 yield return snap(v.name, 3f);
                 note($"{v.name}: draws {draws.LastValue}, triangles {tris.LastValue}, {HeldMB()} MB held, {WestUp} pieces up ({took:0.0} s){(v.up || Town.Walkable(new Vector3(eye.x, 0, eye.z)) ? "" : ", nobody could stand here")}");
             }
+            if (OnlyShots == "westroads") { Rig.Mode = CameraRig.View.Overview; yield break; }
             // On foot from Ocean Avenue to the end of the pier, down the footbridge, and up and down the streets.
             void Walk(string what, float half, params Vector3[] line)
             {

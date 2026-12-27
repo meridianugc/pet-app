@@ -1,0 +1,113 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// Test tour "westroads" (1780-1799): nothing unseen may stop you anywhere in the West. Every piece is put up and each of its
+    /// walls has to have something you can see at it, every lane and sidewalk of every road has to be free, the land has to be closed
+    /// all round, and your car drives every road both ways. Run it after any change to the land, its roads or what stands there.
+    public partial class Life
+    {
+        static (string name, float hour, bool up, Vector3 eye, Vector3 target, float fov)[] WestRoadViews()
+        {
+            Vector3 On(West.Road r, float s, float lat, float y) { var p = r.At(s, out _); var d = r.Dir(s); d.y = 0; d.Normalize(); return p + new Vector3(d.z, 0, -d.x) * lat + Vector3.up * y; }
+            (string, float, bool, Vector3, Vector3, float) Along(string name, West.Road r, float s, float lat, float ahead, float hour = 13, float y = 1.7f) => (name, hour, true, On(r, s, lat, y), On(r, Mathf.Clamp(s + ahead, 0, r.Len - 1), 0, 1.9f), 68);
+            var c = West.Chautauqua; var b = West.Bluffs; var k = West.Canyon; var u = West.Sunset; var o = West.Ocean;
+            return new[]
+            {
+                Along("1780-where-the-grass-was", c, c.Len - 26, 2.5f, 60, 13, 2.6f), Along("1781-the-corner-back", b, 62, -2.5f, -60, 13, 2.6f), Along("1782-olas-homes", b, 95, 6, 30), Along("1783-olas-middle", b, 260, -6, 40), Along("1784-olas-end", b, b.Len - 60, 2.5f, 50, 13, 2.6f),
+                Along("1785-canyon-mouth", k, 70, 6, 50), Along("1786-canyon-homes", k, 175, -6, 45), Along("1787-canyon-gate", k, k.Stop - 26, 2.5f, 40, 13, 2.2f), Along("1788-ocean-into-canyon", o, 838, 6, 60), Along("1789-sunset-gate", u, u.Stop - 34, 3, 40, 13, 2.4f),
+                Along("1790-chautauqua-climb", c, 90, 6, 50), ("1791-town-wall", 13, false, new Vector3(-238, 1.7f, 186), new Vector3(-203, 2, 206), 70), ("1792-palisades-above", 13, true, new Vector3(-1040, 105, -60), new Vector3(-1230, 30, 90), 62), ("1793-canyon-above", 13, true, new Vector3(-800, 90, 10), new Vector3(-890, 6, 230), 62),
+                ("1794-garden-close", 13, false, new Vector3(-1236, 1.7f, West.TopRoad(-1236)), new Vector3(-1240, 1.5f, West.TopRoad(-1240) + 14), 70), Along("1795-olas-dusk", b, 180, 6, 40, 19.4f), ("1796-south-fence", 13, false, new Vector3(150, 1.7f, 6), new Vector3(200, 2, 30), 70),
+            };
+        }
+
+        IEnumerator WestRoadTour(Func<string, float, IEnumerator> snap, Action<string> note)
+        {
+            var land = Abroad.Coast; note(""); yield return WestWalls(land, note); WestLanes(land, note); yield return null; WestClosed(land, note); yield return null;
+            Save.minute = 13 * 60; if (!InCar) { MyCar.gameObject.SetActive(true); EnterCar(); } Hud.CloseModal(); Rig.Bounds = Town.CamBounds;
+            foreach (var r in West.Roads)
+                foreach (bool back in new[] { false, true })
+                {
+                    float from = 4, to = Mathf.Min(r.Len, r.Stop) - 9; if (r == West.Pch) { from = West.TubeEnd - West.PortalZ + 30; for (int i = 0; i < r.P.Count; i++) if (r.P[i].x < West.NorthEnd + 16) { to = r.L[i]; break; } } if (Mathf.Abs(r.P[r.P.Count - 1].z - West.InlandEnd) < 1) to -= 3;
+                    var line = new List<Vector3>(); float lane = r.Half * 0.5f; for (float s = from; s < to; s += 4) { var p = r.At(s, out _); var d = r.Dir(s); d.y = 0; d.Normalize(); line.Add(West.W(p + new Vector3(d.z, 0, -d.x) * (back ? -lane : lane))); }
+                    if (back) line.Reverse(); if (line.Count < 4) continue; int bumps = 0; string where = ""; void Bump(float v) { bumps++; if (where.Length < 200) { var q = West.S(MyCar.transform.position.x, MyCar.transform.position.z); where += $" {q.x:0},{q.y:0}"; } }
+                    MyCar.Stop(); MyCar.transform.SetPositionAndRotation(line[0] + Vector3.up * 0.05f, Quaternion.LookRotation(Flat(line[2] - line[0]))); Rig.Snap(); WestRush(MePos, 200); yield return null; MyCar.Bumped += Bump;
+                    var run = new WestRun(); yield return WestFollow(line, 14, run, snap, null, _ => { if (_.Contains("stuck")) note(_); }); MyCar.Bumped -= Bump; float left = Flat(MyCar.transform.position - line[line.Count - 1]).magnitude;
+                    note($"{(run.Hops == 0 && bumps == 0 && left < 12 ? "PASS" : "FAIL")}  drive {r.Name}{(back ? " back" : "")}: {run.Moved:0} m in {run.Clock:0} s, stuck {run.Hops}, bumps {bumps}{where}, {left:0} m short of the end");
+                }
+            note(WestWhole());
+        }
+
+        /// Puts up every piece once and looks for something standing at each of its walls.
+        IEnumerator WestWalls(Abroad.Land land, Action<string> note)
+        {
+            bool was = MeshDiet.Off; MeshDiet.Off = true; int all = 0, ghosts = 0, wide = 0, closed = 0; var list = new List<string>();
+            foreach (var p in Town.WestParcels)
+            {
+                if (p.Root != null) Town.ParcelDown(p); while (!Town.ParcelStep(p)) { } Settle(p); if (p.Solids.Count == 0) { Town.ParcelDown(p); continue; }
+                var seen = new HashSet<long>(); long Key(int x, int z) => ((long)x << 32) ^ (uint)z; const float Cell = 0.5f; float Floor(float x, float z) => p.At.y > 1 ? p.At.y : p.Lo > 0 ? West.PierY : Abroad.H(x, z);
+                void Mark(Vector3 lo, Vector3 hi) { float g = Floor((lo.x + hi.x) / 2, (lo.z + hi.z) / 2); if (hi.y < g + 0.3f || lo.y > g + 2.3f) return; int x0 = Mathf.FloorToInt(lo.x / Cell), x1 = Mathf.FloorToInt(hi.x / Cell), z0 = Mathf.FloorToInt(lo.z / Cell), z1 = Mathf.FloorToInt(hi.z / Cell); if ((x1 - x0 + 1) * (z1 - z0 + 1) > 6000) return; for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) seen.Add(Key(x, z)); }
+                foreach (var r in p.Root.GetComponentsInChildren<Renderer>(true))
+                {
+                    var mf = r.GetComponent<MeshFilter>(); var mesh = mf != null ? mf.sharedMesh : null; if (mesh == null || !mesh.isReadable) { closed++; Mark(r.bounds.min, r.bounds.max); continue; }
+                    var m = r.transform.localToWorldMatrix; var v = mesh.vertices; for (int i = 0; i < v.Length; i++) v[i] = m.MultiplyPoint3x4(v[i]);
+                    for (int sub = 0; sub < mesh.subMeshCount; sub++) { if (mesh.GetTopology(sub) != MeshTopology.Triangles) continue; var t = mesh.GetTriangles(sub); for (int i = 0; i + 2 < t.Length; i += 3) { Vector3 a = v[t[i]], b = v[t[i + 1]], c = v[t[i + 2]]; Mark(Vector3.Min(a, Vector3.Min(b, c)), Vector3.Max(a, Vector3.Max(b, c))); } }
+                }
+                foreach (var local in p.Solids)
+                {
+                    if (local.width < 1 && local.height < 1) continue; all++; var r = p.W(local); float x0 = 1e9f, x1 = -1e9f, z0 = 1e9f, z1 = -1e9f;
+                    for (int x = Mathf.FloorToInt((r.xMin - 0.2f) / Cell); x <= Mathf.FloorToInt((r.xMax + 0.2f) / Cell); x++) for (int z = Mathf.FloorToInt((r.yMin - 0.2f) / Cell); z <= Mathf.FloorToInt((r.yMax + 0.2f) / Cell); z++) if (seen.Contains(Key(x, z))) { x0 = Mathf.Min(x0, x * Cell); x1 = Mathf.Max(x1, (x + 1) * Cell); z0 = Mathf.Min(z0, z * Cell); z1 = Mathf.Max(z1, (z + 1) * Cell); }
+                    var at = West.S(r.center.x, r.center.y); string who = $"{p.Name} at shore {at.x:0},{at.y:0}, {r.height:0.0} by {r.width:0.0} m";
+                    if (x1 < x0) { ghosts++; if (list.Count < 40) list.Add("  NOTHING THERE  " + who); continue; }
+                    float over = Mathf.Max(x0 - r.xMin, r.xMax - x1, z0 - r.yMin, r.yMax - z1); if (over > 1.3f) { wide++; if (list.Count < 40) list.Add($"  STICKS OUT {over:0.0} m  " + who); }
+                }
+                Town.ParcelDown(p); yield return null;
+            }
+            MeshDiet.Off = was; note($"{(ghosts == 0 ? "PASS" : "FAIL")}  walls with nothing to see: {ghosts} of {all}"); note($"{(wide == 0 ? "PASS" : "FAIL")}  walls that stick out past what you see: {wide} ({closed} shapes could only be checked by their size)"); foreach (var l in list) note(l);
+        }
+
+        /// Every lane and both sidewalks of every road, a metre at a time.
+        void WestLanes(Abroad.Land land, Action<string> note)
+        {
+            foreach (var r in West.Roads)
+            {
+                float to = Mathf.Min(r.Len, r.Stop) - 3, from = r == West.Pch ? 6 : 0, off = 0; int bad = 0, side = 0; string where = "", offAt = ""; if (r == West.Pch) for (int i = 0; i < r.P.Count; i++) if (r.P[i].x < West.NorthEnd + 9) { to = r.L[i]; break; } if (Mathf.Abs(r.P[r.P.Count - 1].z - West.InlandEnd) < 1) to -= 2;
+                foreach (float lat in new[] { -r.Half - r.Walk * 0.6f, -r.Half + 1.1f, -r.Half * 0.5f, 0, r.Half * 0.5f, r.Half - 1.1f, r.Half + r.Walk * 0.6f })
+                {
+                    Vector3 last = Vector3.zero;
+                    for (float s = from; s < to; s += 1)
+                    {
+                        var p = r.At(s, out _); var d = r.Dir(s); d.y = 0; d.Normalize(); var q = p + new Vector3(d.z, 0, -d.x) * lat; var w = West.W(q); bool walk = Mathf.Abs(lat) > r.Half; bool tube = r == West.Pch && p.z > West.PortalZ; if (walk && tube) continue;
+                        if (!tube && !walk && West.RoadAt(q.x, q.z, 0) is var o && (o == r || o == null)) { float gap = Mathf.Abs(Abroad.H(w.x, w.z) - p.y); if (gap > off) { off = gap; offAt = $"{q.x:0},{q.z:0}"; } }
+                        bool stop = land.Hit(new Vector2(w.x, w.z), w.y) || s > from && !tube && !walk && Abroad.CarBlocked(last, w, false); last = w; if (!stop) continue; if (walk) side++; else bad++; if (where.Length < 160) where += $" {q.x:0},{q.z:0}{(walk ? " (sidewalk)" : "")}";
+                    }
+                }
+                note($"{(bad == 0 && side == 0 && off < 0.3f ? "PASS" : "FAIL")}  {r.Name}: {bad} blocked spots on the road, {side} on the sidewalks{where}, ground {off:0.00} m off the road at most {(off > 0.1f ? "at " + offAt : "")}");
+            }
+        }
+
+        /// Walks everywhere you can walk, from the pier's gate on, and sees whether that ever leads out of the finished mile.
+        void WestClosed(Abroad.Land land, Action<string> note)
+        {
+            const float Step = 1.5f; var seen = new HashSet<long>(); var todo = new Queue<(int x, int z, float y)>(); long Key(int x, int z) => ((long)x << 32) ^ (uint)z; int outside = 0; string where = ""; float feet = Abroad.Feet;
+            void Begin(float x, float z) { int i = Mathf.RoundToInt(x / Step), j = Mathf.RoundToInt(z / Step); seen.Add(Key(i, j)); todo.Enqueue((i, j, West.Ground(i * Step, j * Step))); }
+            Begin(-30, 60); Begin(-400, 0); Begin(-1300, West.TopRoad(-1300)); Begin(-880, 200);
+            while (todo.Count > 0 && seen.Count < 1500000)
+            {
+                var (i, j, y) = todo.Dequeue(); float x = i * Step, z = j * Step, d = z - West.C(x);
+                if (x < -1842 || x > 337 || d > 420 || x > -780 && x < 180 && z > 212 || x < -960 && x > -1600 && d > 205) { outside++; if (where.Length < 120) where += $" {x:0},{z:0}"; continue; }
+                var here = West.W(x, y, z);
+                for (int n = 0; n < 4; n++)
+                {
+                    int a = i + (n == 0 ? 1 : n == 1 ? -1 : 0), b = j + (n == 2 ? 1 : n == 3 ? -1 : 0); long key = Key(a, b); if (seen.Contains(key)) continue; float ax = a * Step, az = b * Step; if (Mathf.Abs(ax - West.TubeX) < 22 && az > 100) continue;
+                    var there = West.W(ax, 0, az); var mid = (here + there) / 2; Abroad.Feet = y; if (land.Hit(new Vector2(there.x, there.z), y) || land.Hit(new Vector2(mid.x, mid.z), y) || land.OnWater(new Vector2(there.x, there.z)) || !Abroad.StepsTo(here, there, y)) continue;
+                    seen.Add(key); todo.Enqueue((a, b, Abroad.Level(there.x, there.z, y)));
+                }
+            }
+            Abroad.Feet = feet; note($"{(outside == 0 ? "PASS" : "FAIL")}  the mile is closed all round: {seen.Count * Step * Step / 1e6f:0.00} sq km to walk on, {outside} ways out{where}");
+        }
+    }
+}
