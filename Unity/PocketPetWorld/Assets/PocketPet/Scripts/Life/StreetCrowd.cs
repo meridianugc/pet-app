@@ -780,6 +780,7 @@ namespace PocketPet
 
         // ---------- For the test tour ----------
 
+        internal IEnumerable<Passer> Out { get { foreach (var p in strangers) yield return p; foreach (var p in locals) if (p.Body != null) yield return p; } }
         public Passer Find(System.Predicate<Passer> what) => strangers.Find(what) ?? locals.Find(p => p.Body != null && what(p));
         public int Company(Passer p) => p.With.Count;
         /// Nobody else close by, apart from whoever they came with.

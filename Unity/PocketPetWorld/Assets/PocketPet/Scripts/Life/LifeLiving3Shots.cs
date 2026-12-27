@@ -64,7 +64,7 @@ namespace PocketPet
             {
                 yield return Stand(main, 90); foreach (var l in Locals.All) { l.Memo.like = friend ? 70 : -80; l.Memo.met = true; } greeted.Clear(); StreetCrowd.Passer p = null;
                 for (int i = 0; i < 300 && p == null; i++) { if (i % 30 == 29) { You.Place(main + Vector3.right * (i / 30 % 4 * 40 - 60), 90); Save.minute = 17 * 60 + 5; } yield return Fast(1); p = crowd.Find(q => q.Who != null && q.In == null && crowd.Free(q) && q.Now == StreetCrowd.Doing.Walk && !q.OnRoad); }
-                if (p == null) { Check(friend ? "a friend to meet" : "an enemy to meet", false); continue; }
+                if (p == null) { Check(friend ? "a friend to meet" : "an enemy to meet", false, crowd.Out.Count() + " out, " + crowd.Out.Count(q => q.Who != null) + " neighbors: " + string.Join(", ", crowd.Out.Where(q => q.Who != null).Take(8).Select(q => q.Now + (q.In != null ? " in" : "") + (q.OnRoad ? " road" : "") + (crowd.Free(q) ? "" : " busy")))); continue; }
                 greeted.Clear(); var body = crowd.BodyOf(p); You.Place(p.P + body.forward * 3.5f, body.eulerAngles.y + 180); for (int i = 0; i < 30 && greeted.Count == 0; i++) yield return Play(0.1f);
                 Check(friend ? "a neighbor who likes you says hello" : "a neighbor who can't stand you gets away", greeted.Count > 0 && (friend || p.Rush > 0 || p.EyeFor > 0), p.Now + ", rush " + p.Rush); yield return Play(0.6f); yield return Side(p.P, You.transform.position, friend ? "1684-hello" : "1685-cold-shoulder", 3.4f);
             }

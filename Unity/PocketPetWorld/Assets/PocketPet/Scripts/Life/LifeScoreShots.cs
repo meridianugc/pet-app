@@ -70,7 +70,7 @@ namespace PocketPet
                     if (way == 0)
                     {
                         MasksOn(); yield return Fast(1.6f); Cam(J(11, 1.7f, 0.9f), J(12, 1.1f, 7), 72); yield return Still("1460b-loud-everybody-down"); { var h = crewPartner.transform; Cam(h.position + h.forward * 1.0f + Vector3.up * 1.62f, h.position + Vector3.up * 1.56f, 40); yield return Still("1460c-loud-mask"); }
-                        int hits = 0; foreach (var c in cases) { if (scoreClock < 22 || c.Empty) continue; var st = c.Kind == 4 ? c.At + new Vector3(0, 0, -1.3f) : Stand(c); At(st, Quaternion.LookRotation(Flat(c.At - st)).eulerAngles.y); yield return Fast(0.6f); while (!c.Empty && hits++ < 60) { scorePress?.Invoke(); yield return Fast(0.6f); if (hits == 3) { Cam(st + new Vector3(0.9f, 1.75f, -0.9f), c.At + Vector3.up, 60); yield return Still("1460d-loud-smash"); } } }
+                        int hits = 0; foreach (var c in cases) { if (scoreClock < 22 || c.Empty) continue; var st = c.Kind == 4 ? c.At + new Vector3(0, 0, -1.3f) : Stand(c); At(st, Quaternion.LookRotation(Flat(c.At - st)).eulerAngles.y); yield return Fast(0.6f); while (!c.Empty && hits++ < 160) { scorePress?.Invoke(); yield return Fast(0.6f); if (hits == 3) { Cam(st + new Vector3(0.9f, 1.75f, -0.9f), c.At + Vector3.up, 60); yield return Still("1460d-loud-smash"); } } }
                         Cam(J(18, 1.7f, 0.9f), J(8, 1, 7), 70); yield return Still("1460e-loud-after"); Note("      loud: " + jobTaken + " cases, $" + jobBag.ToString("N0") + ", star $" + jobStar.ToString("N0") + ", " + scoreClock.ToString("0") + " s left"); Check("loud: got the Halcyon", jobStar > 0);
                     }
                     else

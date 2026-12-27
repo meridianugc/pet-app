@@ -661,11 +661,12 @@ namespace PocketPet
             items.Add(("Flirt", "Romance  ·  better as friends first", true, () => Talk(t, "Flirt", 10, Pick(new[] { "Is it hot out here, or is it you?", "I was hoping I'd run into you.", "You look really nice today." }), () => Flirt(t))));
             items.Add(("Hug", b.friend >= 40 || b.dating ? "Friendship" : "Better as close friends", true, () => Talk(t, "Hug", 5, "Come here, you!", () => Hug(t))));
             items.Add(("Kiss", b.dating || b.partner ? "Romance" : "Date first", b.dating || b.partner, () => Talk(t, "Kiss", 4, "...", () => Kiss(t))));
-            items.Add(("Ask on a date", dateWith != null ? "A date is already planned" : "Coffee or a picnic", dateWith == null && !(guest == t), () => Talk(t, "Ask on a date", 6, "Want to go on a date with me?", () => AskDate(t))));
+            items.Add(("Ask on a date", dateWith != null || L.night >= 0 ? "A date is already planned" : "A concert, a road trip, the stars", dateWith == null && L.night < 0 && !(guest == t), () => Talk(t, "Ask on a date", 6, "Want to go on a date with me?", () => AskDate(t))));
             if (b.dating && !b.partner)
                 items.Add(("Ask to be partners", other != null ? "You're with " + other.P.First : b.dates < 3 || b.romance < 70 ? "After 3 dates and lots of romance" : "Make it official", other == null && b.dates >= 3 && b.romance >= 70, () => Talk(t, "Ask to be partners", 8, "Will you be my partner?", () => AskPartner(t))));
             if (b.dating || b.partner)
-                items.Add(("Break up", "Ends the romance", true, () => Talk(t, "Break up", 10, "We need to talk...", () => { b.dating = b.partner = false; b.romance = Mathf.Min(b.romance, 10); Bump(t, -25, 0, "I... okay. I understand."); })));
+                items.Add(("Break up", "Ends the romance", true, () => Talk(t, "Break up", 10, "We need to talk...", () => { LoveOver(t); b.dating = b.partner = false; b.romance = Mathf.Min(b.romance, 10); Bump(t, -25, 0, "I... okay. I understand."); })));
+            LoveItems(t, items);
             Tiles("Romance with " + p.First, items, 2);
         }
 
@@ -688,9 +689,11 @@ namespace PocketPet
 
         void AskDate(Townie t)
         {
-            var b = t.B;
-            if (b.romance < 20 || b.friend < 25) { Bump(t, 0, -2, b.friend < 25 ? "I don't know you that well yet." : "I like you... as a friend."); return; }
-            Reply(t, "I'd love to! Where should we go?");
+            if (t.B.romance >= 20 && t.B.friend >= 25) { Reply(t, "I'd love to! What did you have in mind?"); BigDates(t); } else Bump(t, 0, -2, t.B.friend < 25 ? "I don't know you that well yet." : "I like you... as a friend.");
+        }
+
+        void SmallDates(Townie t)
+        {
             var items = new List<(string, string, bool, Action)>();
             for (int i = 0; i < DateNames.Length; i++)
             {
@@ -837,6 +840,7 @@ namespace PocketPet
             var partner = townies.Find(t => t.B.partner);
             var intro = townies.FindAll(t => !t.B.met && (t.P.Id == "june" || t.P.Id == "maya"));
             var friends = townies.FindAll(t => t.B.met && t.B.friend >= 15);
+            if (PartnerIn) partner = null; friends.RemoveAll(t => PartnerIn && t.B.partner);      // they live here
             if (partner != null && rng.NextDouble() < 0.7) who = partner;
             else if (Save.day >= 2 && intro.Count > 0 && rng.NextDouble() < 0.6) who = intro[rng.Next(intro.Count)];
             else if (friends.Count > 0 && rng.NextDouble() < 0.45) who = friends[rng.Next(friends.Count)];
