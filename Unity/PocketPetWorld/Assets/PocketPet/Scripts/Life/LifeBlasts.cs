@@ -92,24 +92,33 @@ namespace PocketPet
 
         // ---------- Fire ----------
 
+        void Scald(Foe f, float dmg, Vector3 from)
+        {
+            lastShotFrom = from; lastShotPower = 0.3f; hitSide = 0; f.Hp -= dmg;
+            if (f.Hp <= 0) { f.HitDir = Vector3.up * 0.1f; f.HitAt = f.Pos + Vector3.up; f.HitPower = 0.2f; KnockDown(f); }
+        }
+
         void BurnTick(float dt)
         {
             blazes.RemoveAll(b => b.fire == null || b.fire.Out);
-            if (blazes.Count == 0 || (burnClock -= dt) > 0) return;
+            if (blazes.Count == 0 && !foes.Exists(f => f.Alight != null && !f.Alight.Out) || (burnClock -= dt) > 0) return;
             burnClock = 0.35f;
+            // Whoever caught fire goes on burning after they run out of it.
+            blown.Clear(); blown.AddRange(foes); foreach (var f in blown) if (f.Alive && !f.Held_ && f.Alight != null && !f.Alight.Out) Scald(f, 4, f.Pos);
             foreach (var (fire, mine) in blazes.ToArray())
             {
-                var at = fire.transform.position; float r = fire.Radius + 0.35f;
+                var at = fire.transform.position; float r = fire.Radius + 0.8f;      // as far as the flames reach on screen
                 blown.Clear(); blown.AddRange(foes);
                 foreach (var f in blown)
                 {
                     if (!f.Alive || f.Held_ || Flat(f.Pos - at).magnitude > r) continue;
-                    lastShotFrom = at; lastShotPower = 0.3f; hitSide = 0; f.HasHide = false; f.Think = Mathf.Min(f.Think, Time.time);
-                    f.Hp -= 9; f.HurtAt = f.Engaged = Time.time; f.NextShot = Mathf.Max(f.NextShot, Time.time + 0.7f);
+                    f.HasHide = false; f.Think = Mathf.Min(f.Think, Time.time);
+                    if (f.Alight != null && f.Alight.Out) f.Alight = null;      // caught again
+                    Scald(f, 9, at); f.HurtAt = f.Engaged = Time.time; f.NextShot = Mathf.Max(f.NextShot, Time.time + 0.7f);
                     if (f.Alight == null) { f.Alight = Flames.Burn(f.Pos + Vector3.up * 0.9f, 0.28f, 5, false, f.Body.transform); Cry(f.Body, "scream", 0.7f); }
-                    if (f.Hp <= 0) { f.HitDir = Vector3.up * 0.1f; f.HitAt = f.Pos + Vector3.up; f.HitPower = 0.2f; KnockDown(f); } else if (f.Calm) Rouse(f, 0.1f);
+                    if (f.Alive && f.Calm) Rouse(f, 0.1f);
                 }
-                if (!InCar && !dying && Flat(You.transform.position - at).magnitude < r) { lastShotFrom = at; lastShotPower = 0.2f; BurnYou(5); }
+                if (!InCar && !dying && Flat(You.transform.position - at).magnitude < fire.Radius + 0.35f) { lastShotFrom = at; lastShotPower = 0.2f; BurnYou(5); }
                 foreach (var c in Car.All.ToArray()) if (c != null && c.isActiveAndEnabled && Flat(c.transform.position - at).magnitude < fire.Radius + c.Width * 0.6f) HurtCar(c, 6, mine);
             }
         }
