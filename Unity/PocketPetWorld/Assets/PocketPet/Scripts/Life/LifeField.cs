@@ -346,7 +346,8 @@ namespace PocketPet
                 var wreck = FieldSkylark(root, V3(1660, 0, 716), 74, "#B8B2A4", "#8A5A3A", false);
                 wreck.localRotation = Quaternion.Euler(0, 74, 4);
                 foreach (var r in wreck.GetComponentsInChildren<Renderer>()) if (r.name == "Prop") r.transform.localRotation = Quaternion.Euler(0, 0, 63);
-                FieldSolid(new Rect(1655, 711, 10, 10));
+                // Only what you see of it: these have to go when the airstrip is yours, so they can't come out of TownOutlines.
+                foreach (var (wa, wb, wc, wd) in new[] { (1655f, 714.5f, 1655.5f, 717f), (1655.5f, 713f, 1656.5f, 717f), (1656.5f, 713f, 1657f, 716f), (1657f, 715f, 1658f, 716f), (1658f, 714.5f, 1660f, 721f), (1660f, 714.5f, 1660.5f, 719.5f), (1660.5f, 713.5f, 1661.5f, 717.5f), (1661.5f, 715.5f, 1663.5f, 718f) }) FieldSolid(Rect.MinMaxRect(wa, wb, wc, wd));
             }
             FieldStripBits(k, root, old);
             // Tie-down rings on the grass.
