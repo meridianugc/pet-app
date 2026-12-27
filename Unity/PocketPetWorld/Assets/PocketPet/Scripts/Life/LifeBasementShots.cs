@@ -269,7 +269,7 @@ namespace PocketPet
             string Tag(Basement b) => b.Homes.Length > 0 ? b.Homes[0] : PlaceKey(b.Shops[0]); int nth = -1;
             foreach (var b in Basement.All)
             {
-                if (biz) { if (b.Shops.Length == 0 || b.Tower >= 0) continue; string land0 = PlaceOf(PlaceKey(b.Shops[0])).Land; if (land0 == "") nth++; if (part != (land0 == "italy" ? '5' : land0 == "sweden" ? '6' : (char)('1' + nth / 8))) continue; }
+                if (biz) { if (b.Shops.Length == 0) continue; string land0 = PlaceOf(PlaceKey(b.Shops[0])).Land; if (land0 == "") nth++; if (part != (land0 == "italy" ? '5' : land0 == "sweden" ? '6' : (char)('1' + nth / 10))) continue; }
                 else if (b.Homes.Length == 0 || b.Tower >= 0 || part != (b.Far ? '3' : b.Homes[0].StartsWith("cabin") ? '2' : '1') && !(part == '4' && System.Array.IndexOf(new[] { 116, 118, 122, 123, 124 }, b.Id) >= 0)) continue;
                 if (b.Far)
                 {
@@ -318,6 +318,11 @@ namespace PocketPet
                 }
                 foreach (var key in b.Shops)
                 {
+                    if (b.Tower >= 0)
+                    {
+                        R.office = true; StartCoroutine(RideFromGarage(b, 1)); w = 0; yield return null; while ((garageRide || towerRide) && w < 60) { w += Time.deltaTime; yield return null; } Check("up in the lobby of " + key, InTower && Tower.OnFloor == 1); yield return snap(n + "-g-lobby", 1.2f);
+                        StartCoroutine(RideToGarage(b)); w = 0; yield return null; while ((garageRide || towerRide) && w < 60) { w += Time.deltaTime; yield return null; } Check("back at the cars", Basement.Here == b && !InTower); continue;
+                    }
                     yield return Ride(b, null, HomeStop.Garage, null, HomeStop.Shop, null, key); bool there = ShopIn != null && ShopIn.Elevator != null; Check("up in " + key, there && Basement.Here == null); if (!there) { LeaveShopFor(b.LiftCab); continue; }
                     var q = You.transform.position - ShopIn.O; Check("room to step out in " + key + " at " + q.x.ToString("0.0") + ", " + q.z.ToString("0.0"), ShopIn.Grid.Walkable(HouseGrid.ToCell(You.transform.position)));
                     var o = ShopIn.Elevator.transform.position; Rig.ShoulderFrom(270); You.Place(o + new Vector3(3.6f, 0, -0.6f), 270); Rig.Snap(); yield return snap(n + "-h-doors-" + PlaceKey(key), 1.2f);
