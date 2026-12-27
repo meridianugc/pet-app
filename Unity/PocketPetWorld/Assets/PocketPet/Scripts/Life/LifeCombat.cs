@@ -21,6 +21,7 @@ namespace PocketPet
             public Vests Vest;
             public int Gun;
             public float NextShot, LastShot = -9, DownAt = -1, StrafeFlip, Strafe = 1, ArrestClock, Engaged;   // Engaged: last time they could see or hit you
+            public bool Story;               // here for a story mission: never gives up and never wanders off
             public bool Shop; public int Purse; public Workplace Room;     // somebody defending their own place, and the room it's in (none out in town)
             public bool GaveUp;              // walked off because you got away (not knocked out)
             public bool Down, Leaving, Fight, Frozen, Mission, Raid, Posted;   // Posted: holds near Post (a guard on a deployment)   // Raid: a rival crew you rolled up on (Crew war)    // Fight: part of a turf shootout
@@ -316,7 +317,7 @@ namespace PocketPet
 
         void WearVest()
         {
-            int want = Save.armor > 0.5f && !InCar && deployVest == null ? Save.armorKind : 0;
+            int want = Save.armor > 0.5f && !InCar && !undressed && deployVest == null ? Save.armorKind : 0;
             if (vestLook != null && (vestKind != want || !vestLook.On)) { vestLook.Off(); vestLook = null; vestKind = -1; }
             if (want > 0 && vestLook == null) { vestLook = Vests.Wear(You.Look, want)?.GetComponent<Vests>(); vestKind = want; }
             if (vestLook != null) vestLook.Wear(Save.armor / Arms.Armor[want].max);
@@ -526,7 +527,7 @@ namespace PocketPet
                     if (f.Guard != null && Time.time - f.Engaged > 12) { GuardSettles(f); continue; }
                     bool job = f.Fight || f.Mission;   // a turf shootout or crew job: only over if YOU leave
                     float lost = Time.time - f.Engaged;
-                    if (d > (job ? 45 : 80) || (hidden && lost > 6f) || (!job && lost > 18f))
+                    if (!f.Story && (d > (job ? 45 : 80) || (hidden && lost > 6f) || (!job && lost > 18f)))
                     {
                         GiveUp(f);
                         continue;
@@ -954,7 +955,9 @@ namespace PocketPet
         void KnockedOut()
         {
             if (Deployed) { Medevac(); return; }
+            ScoreLost();
             if (UnderFight) { KnockedOutBelow(); return; }
+            if (StoryCaught("You went down")) return;
             if (InPrison) { Gore.Clean(You.Look); yourLimp = 0; Save.bloodOn = 0; AfterFight(); Save.hp = 60; StepInto(pen, pen.P0(Workplace.MyCell * 3 + 1.5f, 0, 39.4f), 180); Toast("You wake up on your bunk with a bandage on"); return; }
             Gore.Clean(You.Look); yourLimp = 0; Save.bloodOn = 0;
             Save.knockouts++;

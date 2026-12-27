@@ -1,0 +1,20 @@
+cost  plain June, Main Street: 843 ms a frame, 2.29 GB
+cost  spring, Main Street: 869 ms a frame, 2.20 GB
+cost  spring, Maple Park: 758 ms a frame, 2.19 GB
+ok    spring is Spring
+      sun up 6.0, down 19.6, turned 0.0, down 0.1, blossom 1.0, snow 0.0, high 66
+cost  summer, Main Street: 1041 ms a frame, 2.20 GB
+cost  summer, Maple Park: 1213 ms a frame, 2.21 GB
+ok    summer is Summer
+      sun up 5.6, down 20.4, turned 0.0, down 0.0, blossom 0.0, snow 0.0, high 98
+cost  fall, Main Street: 1002 ms a frame, 2.19 GB
+cost  fall, Maple Park: 1109 ms a frame, 2.20 GB
+ok    fall is Fall
+      sun up 7.0, down 17.4, turned 1.0, down 0.5, blossom 0.0, snow 0.0, high 62
+cost  winter, Main Street: 902 ms a frame, 2.19 GB
+cost  winter, Maple Park: 870 ms a frame, 2.18 GB
+ok    winter is Winter
+      sun up 7.2, down 17.1, turned 1.0, down 1.0, blossom 0.0, snow 0.9, high 40
+ok    snow lies
+ok    none at the beach
+ALL GOOD

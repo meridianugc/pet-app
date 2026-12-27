@@ -398,6 +398,8 @@ namespace PocketPet
             mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTriangles(t, 0); mesh.RecalculateBounds(); MeshThin.Mark(mesh, 0, t.Count, true);
             if (release) MeshPack.Finish(mesh); else MeshPack.Early(mesh);
             var go = new GameObject("Shade"); go.transform.SetParent(root, false);
+            // What stands inside a shop throws no shadow you could see through the glass from across the street.
+            if (root.parent != null && root.parent.name == "Inside") go.layer = Reach.RoomShade;
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>(); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly; r.receiveShadows = false;
             r.sharedMaterial = shadeOnly != null ? shadeOnly : shadeOnly = Shapes.Mat(Color.gray, 0.1f);
@@ -481,6 +483,28 @@ namespace PocketPet
         /// What the last build made (from the first step of BuildSteps on).
         public GameObject Built { get; private set; }
 
+        static int spoilt;
+
+        /// One point that isn't a number spoils the size of the whole shape, so pieces with one are left out.
+        /// The graphics chip never drew them anyway. The log says whose they were.
+        void LeaveOutSpoilt(string name, Transform parent)
+        {
+            foreach (var m in order)
+            {
+                var p = parts[m]; bool any = false;
+                for (int i = 0; i < p.V.Count; i++)
+                {
+                    var a = p.V[i]; float all = a.x + a.y + a.z;
+                    if (!float.IsNaN(all) && !float.IsInfinity(all)) continue;
+                    if (!any && spoilt++ < 12) Debug.Log($"SPOILT PIECE in {name} ({(parent ? parent.name : "")}), {m.name}: point {i} of {p.V.Count} is {a}, the last good one {(i > 0 ? p.V[i - 1] : Vector3.zero)}, paint {p.U[i]}");
+                    if (!any) { any = true; for (int k = p.T.Count - 3; k >= 0; k -= 3) if (Bad(p.V[p.T[k]]) || Bad(p.V[p.T[k + 1]]) || Bad(p.V[p.T[k + 2]])) p.T.RemoveRange(k, 3); }
+                    p.V[i] = i > 0 ? p.V[i - 1] : Vector3.zero;
+                }
+            }
+        }
+
+        static bool Bad(Vector3 a) { float all = a.x + a.y + a.z; return float.IsNaN(all) || float.IsInfinity(all); }
+
         /// The same, one shape at a time, for things put up while you're playing.
         public System.Collections.IEnumerator BuildSteps(Transform parent, string name, bool shadows = true, bool release = false)
         {
@@ -488,6 +512,7 @@ namespace PocketPet
             root.transform.SetParent(parent, false);
             long began = Launch.Now;
             if (chartDirty) { chart.Apply(false); chartDirty = false; }
+            LeaveOutSpoilt(name, parent);
             bool one = Chart && shadows && order.Count > 2;
             if (one) { Shade(root.transform, release); yield return null; }
             foreach (var m in order)

@@ -107,11 +107,11 @@ namespace PocketPet
         }
         readonly List<Parcel> westAlways = new List<Parcel>();
 
-        /// The first time a parcel is up, its walls and its place on the map stay known.
+        /// The first time a parcel is up, its walls and its place on the map stay known. Trunks and posts stop nobody.
         public void FileParcel(Parcel p, Abroad.Land l)
         {
             if (p.Filed) return; p.Filed = true;
-            foreach (var r in p.Solids) l.Solid(p.W(r), p.At.y + p.Lo, p.At.y + p.Hi);
+            foreach (var r in p.Solids) if (r.width >= 1 || r.height >= 1) l.Solid(p.W(r), p.At.y + p.Lo, p.At.y + p.Hi);
             foreach (var r in p.Parking) l.Parking.Add(p.W(r));
             foreach (var (r, c, n) in p.Map) l.Map.Add((p.W(r), c, n));
         }

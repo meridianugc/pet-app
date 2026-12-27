@@ -77,10 +77,11 @@ namespace PocketPet
         static readonly List<MeshLodRange> ranges = new List<MeshLodRange>();
 
         /// Tells the engine where to stop, for a shape made of the ordered list from "start" on.
+        /// (The engine must work the size out when SetLods is called: told not to, it leaves the parts without any.)
         public static void Mark(Mesh m, int start, int count, bool shade = false)
         {
             if (Off || pieces.Count == 0 || count < Least) return;
-            float r = m.bounds.extents.magnitude, first = Mathf.Max(50, 1.8f * r), d = first;
+            var box = m.bounds; float r = box.extents.magnitude, first = Mathf.Max(50, 1.8f * r), d = first;
             ranges.Clear(); ranges.Add(new MeshLodRange(0, (uint)count)); int left = count;
             for (int i = 0; i < Levels; i++, d *= Step)
             {
@@ -89,12 +90,27 @@ namespace PocketPet
                 ranges.Add(new MeshLodRange(0, (uint)left));
             }
             if (left > count * 0.85f) return;
-            m.lodCount = ranges.Count; m.SetLods(ranges, 0, MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontRecalculateBounds);
+            var before = m.GetSubMesh(0).bounds.extents; m.lodCount = ranges.Count; var between = m.GetSubMesh(0).bounds.extents; m.SetLods(ranges, 0, MeshUpdateFlags.DontValidateIndices);
             float slope = 1 / Mathf.Log(Step, 2);
             m.lodSelectionCurve = new Mesh.LodSelectionCurve(slope, 1 - slope * Mathf.Log(first * Dot / (2 * r), 2));
+            if (told < 6 && float.IsInfinity(m.GetSubMesh(0).bounds.extents.x)) { told++; Debug.Log("SHAPE SIZE: lost while marking " + m.name + ", before " + before + ", with room for " + ranges.Count + " versions " + between + ", corners " + string.Join(" ", ranges.ConvertAll(x => x.indexCount.ToString()))); }
+            m.bounds = box;      // the engine sometimes works the size out again, and wrongly
+        }
+
+        /// The first so many corners of a shape from "first" meters on, the next count from "step" times as far, and so on.
+        public static void Steps(Mesh m, float first, float step, float r, params int[] counts)
+        {
+            if (Off || r <= 0) return; var box = m.bounds;
+            ranges.Clear(); foreach (int c in counts) ranges.Add(new MeshLodRange(0, (uint)c));
+            m.lodCount = ranges.Count; m.SetLods(ranges, 0, MeshUpdateFlags.DontValidateIndices);
+            float slope = 1 / Mathf.Log(step, 2);
+            m.lodSelectionCurve = new Mesh.LodSelectionCurve(slope, 1 - slope * Mathf.Log(first * Dot / (2 * r), 2));
+            m.bounds = box;
         }
 
         // ---------- Kept through packing and the shapes' file ----------
+
+        static int told;
 
         public class Lods { public MeshLodRange[][] Of; public Mesh.LodSelectionCurve Curve; }
 
@@ -108,7 +124,7 @@ namespace PocketPet
         public static void Put(Mesh m, Lods l)
         {
             if (l == null) return;
-            m.lodCount = l.Of[0].Length; for (int s = 0; s < l.Of.Length; s++) m.SetLods(l.Of[s], s, MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontRecalculateBounds); m.lodSelectionCurve = l.Curve;
+            m.lodCount = l.Of[0].Length; for (int s = 0; s < l.Of.Length; s++) m.SetLods(l.Of[s], s, MeshUpdateFlags.DontValidateIndices); m.lodSelectionCurve = l.Curve;
         }
     }
 }

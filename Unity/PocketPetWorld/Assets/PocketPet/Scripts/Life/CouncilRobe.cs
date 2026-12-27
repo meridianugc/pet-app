@@ -7,7 +7,7 @@ namespace PocketPet
     /// cape over the shoulders and a hood. In first person the hood folds away with your head.
     public class Robe : MonoBehaviour
     {
-        Avatar who; Transform bound, hips, chest, head, skirt, coat, cape, hood; readonly List<Transform> sleeves = new List<Transform>(); bool sitting, hooded = true; string cloth0 = "#5E1D28", fold0 = "#45141D"; Vector3 last, lean; float turn;
+        Avatar who; Transform bound, hips, chest, head, skirt, coat, cape, hood; readonly List<Transform> sleeves = new List<Transform>(); bool sitting, hooded = true; string cloth0 = "#5E1D28", fold0 = "#45141D"; Vector3 last, lean; float turn; Transform thigh, knee;
 
         public static Robe On(Avatar a, bool sitting = false, string hex = null, string inside = null, bool hooded = true)
         {
@@ -20,8 +20,8 @@ namespace PocketPet
 
         void Bind()
         {
-            Drop(); bound = who.Body; if (bound == null) return; hips = chest = head = null;
-            foreach (var t in bound.GetComponentsInChildren<Transform>()) { if (t.name == "Hips") hips = t; else if (t.name == "Torso") chest = t; else if (t.name == "Head") head = t; }
+            Drop(); bound = who.Body; if (bound == null) return; hips = chest = head = thigh = knee = null;
+            foreach (var t in bound.GetComponentsInChildren<Transform>()) { if (t.name == "Hips") hips = t; else if (t.name == "Torso") chest = t; else if (t.name == "Head") head = t; else if (t.name == "UpperLeg.L") thigh = t; else if (t.name == "LowerLeg.L") knee = t; }
             if (hips == null || head == null) return;
             if (chest == null) chest = head.parent;
             var cloth = Surf.Get("weave", cloth0, 1.5f); var fold = Surf.Get("weave", fold0, 1.5f); var cord = Shapes.Mat(Shapes.Hex("#C9A65A"), 0.4f);
@@ -84,8 +84,15 @@ namespace PocketPet
         {
             var v = Time.deltaTime > 0 ? (transform.position - last) / Time.deltaTime : Vector3.zero; last = transform.position; if (v.magnitude > 8) v = Vector3.zero;
             lean = Vector3.Lerp(lean, transform.InverseTransformDirection(v), k); turn += Time.deltaTime * v.magnitude * 3.4f; float sway = Mathf.Min(1, lean.magnitude);
-            if (skirt != null) { skirt.position = hips.position; skirt.rotation = transform.rotation * Quaternion.Euler(lean.z * 3.2f, Mathf.Sin(turn) * 5 * sway, -lean.x * 3 + Mathf.Sin(turn) * 2.2f * sway); float stride = Mathf.InverseLerp(1.6f, 4, lean.magnitude); skirt.localScale = new Vector3(1 + 0.12f * stride, 1, 1 + 0.75f * stride); }   // running lifts it out, front and back
-            if (cape != null) { cape.position = head.position - transform.up * 0.055f - transform.forward * 0.012f; cape.rotation = transform.rotation; }
+            // It hangs straight down from the hips while you're upright, goes along with you when you lie down, and there's
+            // no bell of cloth standing round somebody in a chair.
+            var spine = head.position - hips.position; float upright = Vector3.Dot(spine.normalized, transform.up); var along = upright > 0.8f ? transform.rotation : Quaternion.FromToRotation(transform.up, spine) * transform.rotation;
+            if (skirt != null)
+            {
+                bool lap = thigh != null && knee != null && upright > 0.5f && Vector3.Dot((thigh.position - knee.position).normalized, transform.up) < 0.45f; if (skirt.gameObject.activeSelf == lap) skirt.gameObject.SetActive(!lap);
+                skirt.position = hips.position; skirt.rotation = along * Quaternion.Euler(lean.z * 3.2f, Mathf.Sin(turn) * 5 * sway, -lean.x * 3 + Mathf.Sin(turn) * 2.2f * sway); float stride = Mathf.InverseLerp(1.6f, 4, lean.magnitude); skirt.localScale = new Vector3(1 + 0.12f * stride, 1, 1 + 0.75f * stride);   // running lifts it out, front and back
+            }
+            if (cape != null) { cape.position = head.position - along * new Vector3(0, 0.055f, 0.012f); cape.rotation = along; }
             if (coat != null) { Vector3 a = hips.position + transform.up * 0.06f, b = head.position - transform.up * 0.12f; coat.position = a; coat.rotation = Quaternion.FromToRotation(transform.up, b - a) * transform.rotation; coat.localScale = new Vector3(1.02f, (b - a).magnitude, 0.86f); }
         }
 

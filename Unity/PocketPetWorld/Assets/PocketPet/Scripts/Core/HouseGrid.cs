@@ -10,6 +10,7 @@ namespace PocketPet
         public readonly int MinX, MinZ, Width, Depth;
         readonly bool[,] floor;
         readonly int[,] blocked;
+        readonly HashSet<Vector2Int> open;      // never blocked: see OpenSquares
         readonly HashSet<long> walls = new HashSet<long>();
 
         /// The grid covers cells MinX..MinX+Width-1 by MinZ..MinZ+Depth-1, in world meters.
@@ -21,6 +22,7 @@ namespace PocketPet
             Depth = depth;
             floor = new bool[width, depth];
             blocked = new int[width, depth];
+            foreach (var c in OpenSquares.In(new RectInt(minX, minZ, width, depth))) (open ??= new HashSet<Vector2Int>()).Add(c);
         }
 
         public bool InBounds(Vector2Int c) => c.x >= MinX && c.y >= MinZ && c.x < MinX + Width && c.y < MinZ + Depth;
@@ -28,10 +30,12 @@ namespace PocketPet
         public bool IsFloor(Vector2Int c) => InBounds(c) && floor[c.x - MinX, c.y - MinZ];
         /// Blocking is counted, so two things on one tile both have to go before it frees up.
         public void Block(Vector2Int c, bool on = true) { if (InBounds(c)) blocked[c.x - MinX, c.y - MinZ] = Mathf.Max(0, blocked[c.x - MinX, c.y - MinZ] + (on ? 1 : -1)); }
+        /// Nothing on this tile after all.
+        public void Free(Vector2Int c) { if (InBounds(c)) blocked[c.x - MinX, c.y - MinZ] = 0; }
         /// How many times each tile of a room is blocked, to put it back the way it was before the furniture came.
         public int[] Remember(RectInt r) { var n = new int[r.width * r.height]; for (int i = 0; i < n.Length; i++) { var c = new Vector2Int(r.xMin + i % r.width, r.yMin + i / r.width); if (InBounds(c)) n[i] = blocked[c.x - MinX, c.y - MinZ]; } return n; }
         public void Restore(RectInt r, int[] n) { for (int i = 0; i < n.Length; i++) { var c = new Vector2Int(r.xMin + i % r.width, r.yMin + i / r.width); if (InBounds(c)) blocked[c.x - MinX, c.y - MinZ] = n[i]; } }
-        public bool IsBlocked(Vector2Int c) => !InBounds(c) || blocked[c.x - MinX, c.y - MinZ] > 0;
+        public bool IsBlocked(Vector2Int c) => !InBounds(c) || blocked[c.x - MinX, c.y - MinZ] > 0 && (open == null || !open.Contains(c));
         public void ClearWalls() => walls.Clear();
         public Vector2Int RandomCell() => new Vector2Int(Random.Range(MinX, MinX + Width), Random.Range(MinZ, MinZ + Depth));
         public bool Walkable(Vector2Int c) => IsFloor(c) && !IsBlocked(c);

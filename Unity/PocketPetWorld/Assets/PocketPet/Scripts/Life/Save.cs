@@ -342,7 +342,17 @@ namespace PocketPet
         // Living Town: what the neighbors remember about you.
         public List<LocalMemo> locals = new List<LocalMemo>();
         public List<Grudge> grudges = new List<Grudge>();
+        public int nightBeat, nightWins, nightBusted = -1, nightTold = -9; public int[] nightGone = new int[8], nightRide = new int[8];   // street races (LifeNightRace.cs)
+        public List<LostCar> nightLost = new List<LostCar>();
+        public LoveSave love = new LoveSave();   // who you love, the wedding, living together and the kid (LifeLove.cs)
+        public int scoreNow, heldHand = -1; public List<int> owesYou = new List<int>(); public List<ScoreSave> scores = new List<ScoreSave>(); public int[] evStock = new int[9]; public int evCash; public bool evSeen;  // the big jobs, one entry each (LifeScore.cs)
+        public int radio;                                       // the station your car radio is on, -1 is off (LifeRadio.cs)
+        public bool radioLow;
+        public List<string> radioDid = new List<string>();      // "day|what|where", for the morning news
+        public StorySave story = new StorySave();
         public int mailDay = -99;      // the last time there was something in the mail for you
+        public int birthday;           // month * 100 + day, by the real calendar
+        public int presents;           // wrapped, waiting for somebody (LifeFair.cs)
 
         static string PathOf => System.IO.Path.Combine(Application.persistentDataPath, "life.json");
 
@@ -404,7 +414,7 @@ namespace PocketPet
                         if (s.stamps == null) s.stamps = new List<string>();
                         if (s.beachHomes == null || s.beachHomes.Length < 6) { var bh = new int[6]; if (s.beachHomes != null) Array.Copy(s.beachHomes, bh, s.beachHomes.Length); s.beachHomes = bh; }
                         if (s.empire == null) s.empire = new EmpireSave();
-                        s.empire.Fix();
+                        s.empire.Fix(); s.story ??= new StorySave(); s.story.Fix();
                         s.Restock();
                         return s;
                     }

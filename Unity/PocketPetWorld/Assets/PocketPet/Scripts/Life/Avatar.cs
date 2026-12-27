@@ -56,7 +56,7 @@ namespace PocketPet
         }
 
         /// Bodies rooms ask for that were never made: who comes instead (or a plain pill would stand there).
-        static readonly Dictionary<string, string> NoBody = new Dictionary<string, string> { ["Worker_Male"] = "Casual_Male", ["OldClassy_Male"] = "Suit_Male" };
+        static readonly Dictionary<string, string> NoBody = new Dictionary<string, string> { ["Worker_Male"] = "Casual_Male", ["OldClassy_Male"] = "Suit_Male", ["Casual_Female"] = "Casual2_Female" };
 
         public void Rebuild(string model, int skin, int hair, int top, int bottom, int under = -1, int socks = -1, int shoes = -1)
         {

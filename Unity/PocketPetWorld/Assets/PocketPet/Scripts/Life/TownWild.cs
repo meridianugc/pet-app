@@ -168,7 +168,7 @@ namespace PocketPet
                     int i = r * (Around + 1) + k, o = i + Around + 1;
                     t.Add(i); t.Add(o + 1); t.Add(o); t.Add(i); t.Add(i + 1); t.Add(o + 1);
                 }
-            var mesh = new Mesh { name = "Hill" }; mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0); mesh.RecalculateNormals(); mesh.RecalculateTangents(); mesh.RecalculateBounds(); mesh.UploadMeshData(true);
+            var mesh = new Mesh { name = "Hill" }; mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0); mesh.RecalculateNormals(); mesh.RecalculateTangents(); mesh.RecalculateBounds(); mesh.UploadMeshData(!MeshDiet.Off);
             var go = new GameObject("Far hill"); go.transform.SetParent(root, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh; go.AddComponent<MeshRenderer>().sharedMaterial = Look.Lawn(0.35f);
             if (Trees.Material == null) return;

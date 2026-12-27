@@ -30,6 +30,8 @@ namespace PocketPet
             }
         }
 
+        /// Where steam comes up on a cold morning.
+        public static readonly List<Vector3> Manholes = new List<Vector3>();
         const float MainCurbN = -57.5f, MainCurbS = -66.5f;
 
         void StreetGround(Kit k, float x0, float x1)
@@ -58,6 +60,7 @@ namespace PocketPet
             for (float x = Mathf.Ceil((x0 + 11) / 23) * 23 - 11; x < x1; x += 23)
             {
                 float z = -62 + (Mathf.Abs(x) % 2 < 1 ? 1.9f : -2.1f);
+                Manholes.Add(V(x, 0.02f, z));
                 k.Disc(hole, V(x, 0.0166f, z), 0.4f, 24); k.Disc(iron, V(x, 0.0182f, z), 0.37f, 24);
                 for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) if (i * i + j * j < 7) k.Box(iron, V(x + i * 0.125f, 0.021f, z + j * 0.125f), V(0.07f, 0.007f, 0.07f), 45);
             }
@@ -88,6 +91,12 @@ namespace PocketPet
             foreach (var s in MainShops) if (s.North == north && Mathf.Abs(s.X - x) < pad) return true;
             return false;
         }
+
+        /// The shop doors on Main Street: a spot on the sidewalk right in front of each.
+        public static List<(Vector3 at, bool north)> MainDoorsAt() { var l = new List<(Vector3, bool)>(); foreach (var s in MainShops) l.Add((new Vector3(s.X, 0, s.Front), s.North)); return l; }
+
+        /// Is there a door, a crossing or a corner within reach of here on Main Street? Snow and holiday things keep clear of those.
+        public bool MainDoorNear(float x, bool north, float pad) => AtMainDoor(x, north, pad) || Nodes.Exists(n => Mathf.Abs(n.P.x - x) < pad + 5 && Mathf.Abs(n.P.z + 62) < 3);
 
         void StreetSide(Kit k, Transform g, float x0, float x1)
         {

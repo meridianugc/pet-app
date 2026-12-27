@@ -56,6 +56,12 @@ namespace PocketPet
                 HomeDoorActs(t, "italy" + k);
             }
 
+            // The Palazzo Fontana, open on gala nights.
+            {
+                var t = Make("gala", "Palazzo Fontana", new Aurelia.DoorSpot { Door = land.W(Aurelia.GalaX, 0, Aurelia.GalaZ - 0.4f), Stand = Aurelia.GalaStand(land), Face = 0, Ok = true }, new Vector3(2.4f, 3.4f, 0.8f));
+                t.Add(new Act { Name = "Go inside", Minutes = 0, Blocked = s => !GalaHours ? "The winter gala starts at seven in the evening" : s.wanted > 0 ? "Not with the police after you" : null, OnDone = l => l.EnterGala() });
+            }
+
             // Counters around town.
             foreach (var (kind, d) in Aurelia.Counters)
             {

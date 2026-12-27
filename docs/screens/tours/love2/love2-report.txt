@@ -1,0 +1,27 @@
+ok    you're home: (5.5, 0.0, 1.0), trust 75
+ok    they live here: mode 4, Cook
+ok    cooking: Cook at (9.5, 0.0, 3.9)
+ok    dinner's for two: fork-and-knife-with-plate
+1977-sofa Read
+1978-asleep Bed
+ok    they found it: Cash
+ok    they know now: (9.6, 0.0, 0.5), trust 80
+ok    three kids to meet: score 6, step 3
+ok    Ms. Okafor went home
+ok    the kid's here: Ivy
+ok    a bed of their own: (5.0, 0.4, 9.5)
+ok    a rug to play on: (4.5, 0.0, 2.5)
+1986-drawing Draw
+1986c-asleep Bed
+playing: Sofa
+ok    they ask: (10.5, 0.0, 2.1), trust 87
+ok    and you told them: 0
+ok    they need a ride: ride 209, car (16.6, 0.0, -3.5)
+ok    they get in
+ok    dropped off
+ok    drawing 0
+ok    drawing 1
+ok    drawing 2
+ok    drawing 3
+ok    drawing 4
+ALL GOOD

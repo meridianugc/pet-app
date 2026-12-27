@@ -33,6 +33,7 @@ Shader "PocketPet/Tree"
             float _SmoothEdges;
             float _AlphaToMask;
         CBUFFER_END
+        #include "Season.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
 
@@ -67,6 +68,11 @@ Shader "PocketPet/Tree"
             alpha *= 1 + mip * 0.12;
             return alpha;
         }
+
+        // Oak, linden and birch leaves turn and fall, needles and hedges don't (the cells of the picture, see Trees.cs).
+        bool Turns(float2 uv, float z) { return uv.x > 0.5 && (uv.y > 0.75 || uv.y > 0.5 && uv.x < 0.75) && z > _SeasonSnow.y && z < 2350; }
+        // Whole twigs come down, each at its own time. A few hang on all winter.
+        void Fall(half leaf, half beat, float2 uv, float z) { if (leaf > 0.5 && _SeasonLeaf.y > 0.001 && Turns(uv, z)) clip(beat - _SeasonLeaf.y * 0.84); }
         ENDHLSL
 
         Pass
@@ -114,6 +120,7 @@ Shader "PocketPet/Tree"
             half4 frag(Varyings i, bool front : SV_IsFrontFace) : SV_Target
             {
                 half4 t = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
+                Fall(i.color.a, i.color.g, i.uv, i.positionWS.z);
                 half leaf = i.color.a, alpha = lerp(1, Cut(t.a, i.uv), leaf);
                 #if defined(_SMOOTH_EDGES)
                     alpha = saturate((alpha - 0.42) / max(fwidth(alpha), 0.001) + 0.5);
@@ -132,11 +139,23 @@ Shader "PocketPet/Tree"
                 half3 base = t.rgb; half gray = dot(base, half3(0.3, 0.59, 0.11));
                 base = lerp(base, lerp(gray.xxx, base, 0.8) * _Season.rgb, leaf) * i.tint.rgb;
 
+                // The year goes through the leaves: blossom, then green, then gold and red, and brown for those that stay.
+                if (leaf > 0.5 && _SeasonLeaf.x + _SeasonLeaf.z > 0.001 && Turns(i.uv, i.positionWS.z))
+                {
+                    float grove = SeasonPatches(i.positionWS.xz * 0.07), own = SeasonPatches(i.positionWS.xz * 0.19 + 31);
+                    half turned = saturate(_SeasonLeaf.x * 2.1 - grove * 0.7 - i.color.g * 0.35);
+                    half3 gold = lerp(half3(1.15, 0.72, 0.10), half3(1.10, 0.34, 0.05), smoothstep(0.35, 0.6, own)); gold = lerp(gold, half3(0.72, 0.10, 0.05), smoothstep(0.62, 0.8, own));
+                    gold = lerp(gold, half3(0.40, 0.27, 0.16), saturate(_SeasonLeaf.y * 1.6 - 0.6));
+                    base = lerp(base, gold * (0.25 + 1.9 * gray) * i.tint.rgb, turned);
+                    half bloom = _SeasonLeaf.z * smoothstep(0.55, 0.68, own);
+                    base = lerp(base, lerp(half3(1, 0.93, 0.94), half3(1, 0.70, 0.79), step(0.5, grove)) * (0.62 + 1.1 * gray) * i.tint.rgb, bloom);
+                }
+
                 // In blossom the leaves are petals: pale, with the picture's light and dark kept.
                 base = lerp(base, _Bloom.rgb * (0.62 + 1.1 * gray) * i.tint.rgb, leaf * _Bloom.a);
 
                 // Snow lies on what looks up, thickest on the outside of the crown.
-                half load = _Snow * saturate(n.y * 1.5 + 0.1 + (t.g - 0.3) * 1.2) * lerp(0.25, 1, i.color.b) * lerp(0.35, 1, leaf);
+                half load = max(_Snow, _SeasonSnow.x * SeasonLand(i.positionWS.z) * 0.9) * saturate(n.y * 1.5 + 0.1 + (t.g - 0.3) * 1.2) * lerp(0.25, 1, i.color.b) * lerp(0.35, 1, leaf);
                 base = lerp(base, half3(0.90, 0.94, 0.98), saturate(load));
 
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
@@ -170,7 +189,7 @@ Shader "PocketPet/Tree"
             float3 _LightDirection;
             float3 _LightPosition;
 
-            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; half leaf : TEXCOORD1; };
+            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; half2 leaf : TEXCOORD1; float z : TEXCOORD2; };
 
             Varyings vert(Attributes i)
             {
@@ -182,14 +201,14 @@ Shader "PocketPet/Tree"
                 #else
                     float3 toLight = _LightDirection;
                 #endif
-                o.positionCS = ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(ws, toLight, toLight)));
-                o.uv = i.uv; o.leaf = i.color.a;
+                o.z = ws.z; o.positionCS = ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(ws, toLight, toLight)));
+                o.uv = i.uv; o.leaf = i.color.ag;
                 return o;
             }
 
             half4 frag(Varyings i) : SV_Target
             {
-                clip(lerp(1, SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a, i.leaf) - 0.42);
+                clip(lerp(1, SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a, i.leaf.x) - 0.42); Fall(i.leaf.x, i.leaf.y, i.uv, i.z);
                 return 0;
             }
             ENDHLSL
@@ -204,20 +223,20 @@ Shader "PocketPet/Tree"
             #pragma target 3.5
             #pragma vertex vert
             #pragma fragment frag
-            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; half leaf : TEXCOORD1; };
+            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; half2 leaf : TEXCOORD1; float z : TEXCOORD2; };
 
             Varyings vert(Attributes i)
             {
                 Varyings o;
                 UNITY_SETUP_INSTANCE_ID(i);
-                o.positionCS = TransformWorldToHClip(Blow(TransformObjectToWorld(i.positionOS.xyz), i.color));
-                o.uv = i.uv; o.leaf = i.color.a;
+                float3 ws = Blow(TransformObjectToWorld(i.positionOS.xyz), i.color); o.z = ws.z; o.positionCS = TransformWorldToHClip(ws);
+                o.uv = i.uv; o.leaf = i.color.ag;
                 return o;
             }
 
             half frag(Varyings i) : SV_Target
             {
-                clip(lerp(1, Cut(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a, i.uv), i.leaf) - 0.42);
+                clip(lerp(1, Cut(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a, i.uv), i.leaf.x) - 0.42); Fall(i.leaf.x, i.leaf.y, i.uv, i.z);
                 return i.positionCS.z;
             }
             ENDHLSL

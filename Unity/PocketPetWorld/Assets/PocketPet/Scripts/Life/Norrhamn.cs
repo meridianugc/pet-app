@@ -32,6 +32,8 @@ namespace PocketPet
         static readonly Rect Djuro = Rect.MinMaxRect(450, -200, 1300, 100);
         static readonly Rect South = Rect.MinMaxRect(-3000, -1500, 1400, -260);
         const float NX0 = -1300, NX1 = 1300, NZ0 = 150, NZ1 = 1050;   // Norrmalm's grid
+        const float QuayZ = 141.5f;      // the quay in front of it: Norr's first street runs along the water, all of it on land
+        static readonly Rect Quay = Rect.MinMaxRect(NX0 - 20, QuayZ, NX1 + 20, NZ0);
         const float SX0 = -1250, SX1 = 1250, SZ0 = -1400, SZ1 = -420; // Söder's grid (up on the plateau)
         public const float SoderH = 18;
 
@@ -115,6 +117,7 @@ namespace PocketPet
             yield return Abroad.FlushKits(L, kits, "Norrhamn");
             LifeSpots(); yield return null;
             People(); yield return null;
+            Town.FenceLand(L, K, 1); yield return null;
 
             yield return Abroad.FlushKits(L, kits, "Norrhamn");
             yield return AbroadFar.Build(L, (x, z) =>
@@ -148,7 +151,7 @@ namespace PocketPet
 
             // Water everywhere; land and bridges are dry.
             L.Water.Add(L.R(-3000, -1500, 3000, 1500));
-            foreach (var r in new[] { Norrmalm, StadsTip, Gamla, Riddaro, Skepps, Djuro, South }) L.Dry.Add(L.R(r.xMin, r.yMin, r.xMax, r.yMax));
+            foreach (var r in new[] { Norrmalm, Quay, StadsTip, Gamla, Riddaro, Skepps, Djuro, South }) L.Dry.Add(L.R(r.xMin, r.yMin, r.xMax, r.yMax));
 
             L.Districts.Add((L.R(-2900, -1450, -1600, -800), "Norrhamn Airport"));
             L.Districts.Add((L.R(Gamla.xMin, Gamla.yMin, Gamla.xMax, Gamla.yMax), "Gamla Öya"));
@@ -207,7 +210,8 @@ namespace PocketPet
             Lay(Rect.MinMaxRect(Norrmalm.xMin, NZ1 + 20, Norrmalm.xMax, Norrmalm.yMax), grass, 0, 0.1f);
             Lay(Rect.MinMaxRect(Norrmalm.xMin, NZ0, NX0 - 20, NZ1 + 20), grass, 0, 0.1f);
             Lay(Rect.MinMaxRect(NX1 + 20, NZ0, Norrmalm.xMax, NZ1 + 20), grass, 0, 0.1f);
-            Lay(StadsTip, cobble, 0, 0.5f);
+            Lay(Quay, cobble, 0, 0.5f);
+            Lay(Rect.MinMaxRect(StadsTip.xMin, StadsTip.yMin, StadsTip.xMax, QuayZ), cobble, 0, 0.5f);
             Lay(Gamla, cobble, 0, 0.5f);
             Lay(Riddaro, cobble, 0, 0.5f);
             Lay(Skepps, cobble, 0, 0.5f);
@@ -219,7 +223,7 @@ namespace PocketPet
             TerrainMesh(Rect.MinMaxRect(-1400, -1500, -1250, -400), 8, (x, z, slope) => slope > 0.5f ? granite : grass);
             TerrainMesh(Rect.MinMaxRect(1250, -1500, 1400, -400), 8, (x, z, slope) => slope > 0.5f ? granite : grass);
             // The edge of the world.
-            Solid(-3000, -1500, 3000, -1494); Solid(-3000, 1494, 3000, 1500); Solid(-3000, -1500, -2994, 1500); Solid(2994, -1500, 3000, 1500);
+            L.Edges();
         }
 
         static void TerrainMesh(Rect local, float cell, System.Func<float, float, float, Material> pick)
@@ -270,17 +274,17 @@ namespace PocketPet
                 }
                 foreach (int s in new[] { -1, 1 }) { var c = alongZ ? new Vector2(s < 0 ? x0 + 0.25f : x1 - 0.25f, r.center.y) : new Vector2(r.center.x, s < 0 ? z0 + 0.25f : z1 - 0.25f); if (alongZ) Solid(c.x - 0.25f, z0, c.x + 0.25f, z1); else Solid(x0, c.y - 0.25f, x1, c.y + 0.25f); }
             }
-            B(-157, 90, -143, 150, true, true);
-            B(-8, 90, 8, 150, true, true);
-            B(144, 90, 156, 150, true, false);
+            B(-157, 90, -143, QuayZ, true, true);
+            B(-8, 90, 8, QuayZ, true, true);
+            B(144, 90, 156, QuayZ, true, false);
             B(-108, -260, -92, -170, true, true);
             B(144, -260, 156, -170, true, false);
             B(-300, -45, -260, -35, false, false);
-            B(-365, 40, -355, 150, true, false);
-            B(345, 60, 355, 150, true, false);
+            B(-365, 40, -355, QuayZ, true, false);
+            B(345, 60, 355, QuayZ, true, false);
             B(400, -55, 450, -45, false, false);
-            B(793, 100, 807, 150, true, true);
-            B(-1007, -260, -993, 150, true, true);
+            B(793, 100, 807, QuayZ, true, true);
+            B(-1007, -260, -993, QuayZ, true, true);
             B(994, -260, 1006, -200, true, false);
         }
 
@@ -317,13 +321,14 @@ namespace PocketPet
             foreach (var r in new[] { StadsTip, Gamla, Riddaro, Skepps, Djuro })
             {
                 Edge(new Vector2(r.xMin, r.yMin), new Vector2(r.xMax, r.yMin), 0, -1); if (r != StadsTip) Edge(new Vector2(r.xMin, r.yMax), new Vector2(r.xMax, r.yMax), 0, 1);
-                Edge(new Vector2(r.xMin, r.yMin), new Vector2(r.xMin, r.yMax), -1, 0); Edge(new Vector2(r.xMax, r.yMin), new Vector2(r.xMax, r.yMax), 1, 0);
+                float to = Mathf.Min(r.yMax, QuayZ); Edge(new Vector2(r.xMin, r.yMin), new Vector2(r.xMin, to), -1, 0); Edge(new Vector2(r.xMax, r.yMin), new Vector2(r.xMax, to), 1, 0);
             }
-            Edge(new Vector2(-3000, 150), new Vector2(-800, 150), 0, -1); Edge(new Vector2(-600, 150), new Vector2(3000, 150), 0, -1);
+            Edge(new Vector2(-3000, NZ0), new Vector2(Quay.xMin, NZ0), 0, -1); Edge(new Vector2(Quay.xMin, QuayZ), new Vector2(Quay.xMin, NZ0), -1, 0); Edge(new Vector2(Quay.xMin, QuayZ), new Vector2(-800, QuayZ), 0, -1);
+            Edge(new Vector2(-600, QuayZ), new Vector2(Quay.xMax, QuayZ), 0, -1); Edge(new Vector2(Quay.xMax, QuayZ), new Vector2(Quay.xMax, NZ0), 1, 0); Edge(new Vector2(Quay.xMax, NZ0), new Vector2(3000, NZ0), 0, -1);
             Edge(new Vector2(-3000, -260), new Vector2(1400, -260), 0, 1);
             Edge(new Vector2(1400, -1500), new Vector2(1400, -260), 1, 0);
             // Ferries and boats at the quays.
-            foreach (var (x, z) in new[] { (-60f, 97f), (60f, 97f), (-220f, 143f), (500f, 143f), (650f, 143f), (-230f, -177f), (20f, -177f), (1100f, 107f) }) Ferry(x, z, 90);
+            foreach (var (x, z) in new[] { (-60f, 97f), (60f, 97f), (-220f, 134.5f), (500f, 134.5f), (650f, 134.5f), (-230f, -177f), (20f, -177f), (1100f, 107f) }) Ferry(x, z, 90);
             for (int b = 0; b < 26; b++)
             {
                 float x = R(-2800, 2800), z = R(-1450, 1450);
@@ -336,7 +341,7 @@ namespace PocketPet
 
         static bool OnLand(float x, float z, float pad)
         {
-            foreach (var r in new[] { Norrmalm, StadsTip, Gamla, Riddaro, Skepps, Djuro, South })
+            foreach (var r in new[] { Norrmalm, Quay, StadsTip, Gamla, Riddaro, Skepps, Djuro, South })
                 if (x > r.xMin - pad && x < r.xMax + pad && z > r.yMin - pad && z < r.yMax + pad) return true;
             return false;
         }
@@ -374,6 +379,8 @@ namespace PocketPet
                 for (float x = SX0; x < SX1; x += 200) K(x + 100, z).Ground(asphalt, L.R(x, z - w / 2 + 1.4f, Mathf.Min(SX1, x + 200), z + w / 2 - 1.4f), SoderH + 0.013f, 0.25f);
                 Town.EuroStreet(L, SoderAcross[i % SoderAcross.Length], w - 2.8f, false, V(SX0, z), V(SX1, z), reserved);
             }
+            // The back of a corner house on Söder, seen from the yard behind it.
+            K(-148, -637).Box(EuroTex.Stone("#C9A66B"), P(-147.8f, SoderH + 6, -636.8f), new Vector3(4.6f, 12, 0.24f), 0, 0.5f);
             // The bridges, and the lanes of the old town.
             void Bridge(string name, float x, float z0, float z1, float w) => Town.EuroRoad(L, name, Town.WayStreet, w, true, V(x, z0), V(x, z1)).Lift = 0.07f;
             Bridge("Vasabron", -150, 90, 150, 9.8f); Bridge("Norrbro", 0, 90, 150, 11.8f); Bridge("Slussbron", -100, -262, -170, 11.8f); Bridge("Djuröbron", 800, 100, 150, 9.8f); Bridge("Sjöbron", -1000, -262, 150, 9.8f);

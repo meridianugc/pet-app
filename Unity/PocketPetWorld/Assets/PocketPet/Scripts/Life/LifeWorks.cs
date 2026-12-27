@@ -255,7 +255,7 @@ namespace PocketPet
             if (row == null)
             {
                 bool now = NextBump; if (!now && ((bumpAt -= dt) > 0 || Save.wanted > 0 || InFight || Save.minute < 7 * 60 || Save.minute > 21 * 60)) return;
-                bumpAt = 2.5f; var c = Traffic.StartBump(InCar && MyCar != null ? MyCar.transform.position : You.transform.position, InCar ? 30 : 14, now ? 130 : 85); if (c == null) return;
+                bumpAt = 2.5f; var c = Traffic.StartBump(InCar && MyCar != null ? MyCar.transform.position : You.transform.position, InCar ? 30 : 14, now ? 130 : 85, now ? 60 : 38); if (c == null) return;
                 NextBump = false; row = new Row { C = c, Script = Random.Range(0, Rows.Length) }; return;
             }
             var r = row; r.T += dt;

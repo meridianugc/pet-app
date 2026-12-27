@@ -493,7 +493,7 @@ namespace PocketPet
             Save.clubHype = Mathf.MoveTowards(Save.clubHype, 0, Time.deltaTime * 0.004f);
             Groove.Hype = open ? 0.25f + 0.75f * Save.clubHype : 0;
             if (Club.CrowdRoot.gameObject.activeSelf != open) Club.CrowdRoot.gameObject.SetActive(open);
-            Club.Dj.gameObject.SetActive(open);
+            Club.Dj.gameObject.SetActive(open); Club.GuestsInTheWay();
             int want = open ? Mathf.Clamp(Mathf.RoundToInt(Club.Dancers.Count * Mathf.Clamp(ClubFactor(NightId) / 1.6f, 0.45f, 1f)), 8, Club.Dancers.Count) : 0;
             if (want != clubShown)
             {

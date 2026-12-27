@@ -1,0 +1,50 @@
+ok    it's the next one you'd hear about: 6
+ok    Dolores is in
+ok    you can walk from the yard to her ramp: (540.94, 0.00, 1079.80), 0.0 m short
+ok    can photograph Dolores: sees 0
+ok    the hold is ready before you reach the ramp
+ok    up the ramp, no tapping
+ok    can photograph The manifest: sees 1
+ok    can photograph Gus, the loadmaster: sees 2
+ok    can photograph The ramp handle: sees 3
+ok    can photograph The black pallets: sees 4
+ok    down on the apron
+ok    ramp: they're in the yard
+ok    ramp: on
+ok    ramp: inside: Inside
+ok    ramp: the mask button's there: detective
+ok    ramp: everybody knows
+ok    ramp: the wrap comes off
+ok    ramp: the money: 8, $458,000, 85 s left
+ok    ramp: out: Out, wanted 1, police 0
+ok    ramp: in their car: 4673 m
+ok    ramp: got away: bag $458,000, wanted 0, Ground
+ok    vest: they're in the yard
+ok    vest: on
+ok    vest: inside: Inside
+ok    vest: Gus will talk: speech-balloon
+ok    vest: he signs: 112 s
+ok    vest: the wrap comes off
+ok    vest: the money: 6, $340,500, nobody noticed
+ok    vest: out: Out, wanted 0, police 0
+ok    vest: in their car: 4673 m
+ok    vest: got away: bag $340,500, wanted 0, Ground
+ok    air: they're in the yard
+ok    air: on
+ok    air: inside: Inside
+ok    air: the crate: package
+ok    air: the film starts
+ok    air: up
+ok    air: the guard's buckled in
+ok    air: the latches
+ok    air: the ramp's going down
+ok    air: the money's gone out: strong 3, rolling -1 -1 -1 -1, free True True True True, at -30.0 -26.0 -26.9 -27.7, ramp 1.00
+ok    air: jump: parachute
+ok    air: falling
+ok    air: down: wanted 0, 6 m from the box
+ok    air: the strongbox is down
+ok    air: all of it: $458,000, Out
+ok    air: the car's on Dune Road: (-226.00, 0.00, -197.35)
+ok    air: in their car: 1215 m
+ok    air: got away: bag $458,000, wanted 0, Ground
+ALL GOOD

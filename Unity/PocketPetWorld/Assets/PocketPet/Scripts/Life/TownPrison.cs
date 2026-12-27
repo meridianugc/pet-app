@@ -16,7 +16,8 @@ namespace PocketPet
 
         void PrisonGround()
         {
-            Mtn.AddBasin("Red Mesa Correctional", PrisonBasin, 0, 80); ValleyClear.Add(PrisonBasin);
+            // Steep walls: sloped back 80 m it took the big snowy peak out of the view from Palm Shores.
+            Mtn.AddBasin("Red Mesa Correctional", PrisonBasin, 0, 30); ValleyClear.Add(PrisonBasin);
             Places.Add(new PocketPet.Place { Id = "Red Mesa Correctional", Area = PrisonBasin, Far = PrisonFar, Near = PrisonNear });
         }
 

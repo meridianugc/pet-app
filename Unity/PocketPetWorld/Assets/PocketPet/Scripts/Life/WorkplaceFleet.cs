@@ -54,6 +54,7 @@ namespace PocketPet
             for (int x = 0; x < W; x++) { Grid.Block(Cell(x, 0)); }
             for (int z = 0; z < 46; z++) { Grid.Block(Cell(0, z)); Grid.Block(Cell((int)W - 1, z)); }
 
+            RimFence(0.9f, 0.9f, W - 0.9f, 46, false);
             Sea();
             Quay();
             Piers();
@@ -263,7 +264,7 @@ namespace PocketPet
                 Shapes.Box(root, P((x0 + x1) / 2 + 2, 10.4f, z), V(1.2f, 1, 1.2f), yellowM, "Hoist");
                 Shapes.Box(root, P((x0 + x1) / 2 + 2, 8.4f, z), V(0.04f, 3, 0.04f), rubberM, "Hoist cable");
             }
-            Solid(x0 - 0.5f, z0 - 0.5f, x1 + 0.5f, z0 + 0.5f);
+            Solid(x0 - 0.4f, z0 - 0.2f, x1 + 0.4f, z0 + 0.5f);
             Solid(x0 - 0.5f, z0, x0 + 0.2f, 46); Solid(x1 - 0.2f, z0, x1 + 0.5f, 46);
             noSea.Add(new Rect(x0 - 1, 46, 5, z1 - 46)); noSea.Add(new Rect(x1 - 4, 46, 5, z1 - 46));
             // Torpedoes on cradles on the walkway.
@@ -364,7 +365,7 @@ namespace PocketPet
                 if (i % 3 == 0) Shapes.Box(root, P(x, 3.9f, z), V(6, 2.6f, 2.44f), Surf.Get("corrugated", cc[(i + 2) % cc.Length], 0.8f), "Container");
                 Shapes.Box(c.transform, V(3.01f, 0, 0), V(0.02f, 0.96f, 0.96f), steelGrey, "Doors");
             }
-            Solid(0.8f, 24.6f, 27.4f, 29.4f);
+            Solid(0.8f, 24.6f, 26.3f, 29.4f);
             // The quay crane: a tall gantry on the rails, boom over the water.
             var crane = Group("Quay crane", V(56, 0, 38));
             foreach (var dx in new[] { -5f, 5f }) foreach (var dz in new[] { -4f, 4f })
@@ -386,7 +387,7 @@ namespace PocketPet
                 for (float y = 0.35f; y < 8.2f; y += 0.32f) Shapes.Box(root, P(x + 3.68f, y, 14), V(0.035f, 0.035f, 0.5f), steelGrey, "Tank rung");
                 var deck = Rooftops.Add(new Rect(P(x, 0, 14).x - 2.3f, P(x, 0, 14).z - 2.3f, 4.6f, 4.6f), 8.18f, 0);
                 Rooftops.Add(new Rooftops.Climb { A = P(x + 4.0f, 0, 14), B = P(x + 4.0f, 8.1f, 14), Foot = P(x + 4.3f, 0, 14), Land = P(x + 2.0f, 8.18f, 14), Yaw = 270, High = deck, Owner = root.gameObject });
-                Solid(x - 3.6f, 10.4f, x + 3.6f, 17.6f);
+                for (int cx = -4; cx < 4; cx++) for (int cz = -4; cz < 4; cz++) if (new Vector2(cx + 0.5f, cz + 0.5f).magnitude < 3.7f) Grid.Block(Cell((int)x + cx, 14 + cz));
             }
             Shapes.Box(root, P(99, 1.2f, 22), V(26, 0.4f, 0.4f), yellowM, "Pipe");
             Shapes.Box(root, P(99, 1.7f, 22), V(26, 0.3f, 0.3f), Shapes.Mat(Shapes.Hex("#4E6B3A"), 0.3f), "Pipe");
@@ -422,7 +423,7 @@ namespace PocketPet
             ArmyTruck(V(100, 0, 34), 270);
             foreach (var x in new[] { 10f, 40f, 70f, 100f, 130f }) Lamp(V(x, 0, 30));
             for (int i = 0; i < 10; i++) Crate(V(84 + (i % 5) * 1.3f, 0, 38 + (i / 5) * 0.9f), i % 2 == 0, i);
-            Solid(83.2f, 37.4f, 90.6f, 39.8f);
+            Solid(83.2f, 37.4f, 90, 39.8f);
         }
 
         // ---------- Out at sea ----------

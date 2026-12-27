@@ -43,10 +43,17 @@ namespace PocketPet
             return g;
         }
 
+        /// Blocks the squares something stands on. One it only reaches a hand's width into stays free: you'd stop in thin air.
         void BlockRect(float x0, float z0, float x1, float z1)
         {
-            for (int x = Mathf.FloorToInt(O.x + x0); x < O.x + x1; x++)
-                for (int z = Mathf.FloorToInt(O.z + z0); z < O.z + z1; z++) Grid.Block(new Vector2Int(x, z));
+            Squares(O.x + x0, O.x + x1, out int ax, out int bx); Squares(O.z + z0, O.z + z1, out int az, out int bz);
+            for (int x = ax; x <= bx; x++) for (int z = az; z <= bz; z++) Grid.Block(new Vector2Int(x, z));
+
+            static void Squares(float from, float to, out int a, out int b)
+            {
+                a = Mathf.FloorToInt(from + 0.25f); b = Mathf.CeilToInt(to - 0.25f) - 1;
+                if (a > b) a = b = Mathf.FloorToInt((from + to) / 2);
+            }
         }
 
         IEnumerator BowlingSteps()
@@ -78,7 +85,7 @@ namespace PocketPet
             // ----- The lanes -----
             Look.Ground(root, new Rect(O.x + 6.4f, O.z + 3.4f, 13.2f, 2.8f), 0.01f, Look.Wood("#C99A64", 3), "Approach");
             yield return null;
-            BlockRect(6.4f, FoulZ, 19.6f, BowlD);
+            foreach (float px in LaneXs) BlockRect(px - 0.5f, HeadPinZ - 0.1f, px + 0.5f, BowlD);      // the pins; the lanes themselves are open
             yield return null;
             for (int li = 0; li < 4; li++)
             {
@@ -90,6 +97,9 @@ namespace PocketPet
                 Shapes.Box(root, P(x, 0.046f, FoulZ), V(1.06f, 0.006f, 0.05f), red, "Foul line");
                 foreach (var sx in new[] { -0.65f, 0.65f }) Shapes.Box(root, P(x + sx, 0.0f, (FoulZ + 18.6f) / 2), V(0.24f, 0.05f, 18.6f - FoulZ), gutter, "Gutter");
                 Shapes.Box(root, P(x, 0.0f, 19.3f), V(1.6f, 0.05f, 1.4f), dark, "Pit");
+                // The cushion that catches the ball at the back of the pit, with its padded ribs.
+                Shapes.Box(root, P(x, 0.55f, 19.62f), V(1.6f, 1.1f, 0.16f), dark, "Pit cushion");
+                for (int r = 0; r < 5; r++) Shapes.Box(root, P(x - 0.64f + r * 0.32f, 0.55f, 19.52f), V(0.28f, 1.0f, 0.06f), red, "Pit cushion rib");
                 // Masking unit over the pins.
                 Shapes.Box(root, P(x, 2.0f, 18.6f), V(1.7f, 1.0f, 0.3f), dark, "Masking unit");
                 lane.Screen = new Material(Shapes.Glow(Shapes.Hex(li % 2 == 0 ? "#3FD0C9" : "#FF6F61")));
@@ -180,7 +190,7 @@ namespace PocketPet
             yield return null;
             for (int i = 0; i < 3; i++) Put(new[] { "stoolBar", "stoolBarSquare" }, V(1.8f + i * 1.4f, 0, 14.4f), 0, V(0.45f, 0.75f, 0.45f));
             yield return null;
-            BlockRect(0.8f, 14.8f, 5.6f, 18.4f);
+            BlockRect(0.8f, 14.8f, 5.6f, 15.6f); BlockRect(0.8f, 17.1f, 5.6f, 18.4f);      // the bar and the kitchen; you can walk between them
             yield return null;
             var snack = Group("Snack bar", V(3.2f, 0, 15.2f));
             var nbx = snack.AddComponent<BoxCollider>(); nbx.center = V(0, 0.6f, 0); nbx.size = V(4.8f, 1.2f, 0.9f);
