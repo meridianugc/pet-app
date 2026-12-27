@@ -158,7 +158,7 @@ jobs:
           mkdir -p "$DATA" && echo "$TOUR" > "$DATA/shots.flag"
           GAME=$(find "$RUNNER_TEMP/game/StandaloneLinux64" -maxdepth 1 -type f -name "PocketPet*" ! -name "*.so" | head -1)
           chmod +x "$GAME"
-          W=1311; H=603; [[ "$TOUR" = sharp || "$TOUR" = heat ]] && { W=2622; H=1206; }   # the phone's own size, to judge how sharp it is
+          W=1311; H=603; [[ "$TOUR" = sharp || "$TOUR" = heat || "$TOUR" = loadart ]] && { W=2622; H=1206; }   # the phone's own size, to judge how sharp it is
           MORE=""   # smaller blocks of engine memory: does less stay set aside for nothing?
           B=-memorysetup
           [ "$TOUR" = memsmall ] && MORE="$B-main-allocator-block-size=4194304 $B-gfx-main-allocator-block-size=4194304 $B-cache-allocator-block-size=1048576 $B-thread-allocator-block-size=4194304 $B-gfx-thread-allocator-block-size=4194304 $B-typetree-allocator-block-size=1048576"
