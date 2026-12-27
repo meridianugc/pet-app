@@ -7,7 +7,7 @@ namespace PocketPet.EditorTools
     /// import animations as looping generic clips, and generate smooth normals.
     public class ModelImport : AssetPostprocessor
     {
-        public override uint GetVersion() => 8;   // bump to reimport the packs after a rule change
+        public override uint GetVersion() => 9;   // bump to reimport the packs after a rule change
 
         bool InPacks => assetPath.Replace('\\', '/').Contains("/Resources/Packs/");
 
@@ -31,8 +31,8 @@ namespace PocketPet.EditorTools
             importer.importAnimation = true;
             // Lighter versions for farther off: the engine picks one whose difference stays under a dot of the screen.
             if (p.EndsWith("/bl-tourheli.fbx")) importer.meshCompression = ModelImporterMeshCompression.Medium;
-            // A car a street away or a sea cliff across town otherwise sends several triangles to every dot. Never leaves: the lighter palm had no fronds at all (bluff-beach and bluff-hill are houses). People, animals and guns have their own ways.
-            importer.generateMeshLods = p.Contains("/Packs/Cars/") || p.Contains("/Packs/Vehicles/") || p.Contains("/Packs/Malibu/headland") || (p.Contains("/Packs/Malibu/bluff") && !p.Contains("-"));
+            // A car a street away or a sea cliff across town otherwise sends several triangles to every dot. Never leaves: the lighter palm had no fronds at all (bluff-beach and bluff-hill are houses). People and animals have their own ways.
+            importer.generateMeshLods = p.Contains("/Packs/Cars/") || p.Contains("/Packs/Vehicles/") || p.Contains("/Packs/Guns/") || p.Contains("/Packs/Malibu/headland") || (p.Contains("/Packs/Malibu/bluff") && !p.Contains("-"));
             if (p.Contains("/bl-moto-")) { importer.isReadable = false; importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.meshCompression = ModelImporterMeshCompression.Medium; }
             if (p.Contains("/Packs/Guns/")) { importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.meshCompression = ModelImporterMeshCompression.Medium; }
         }
