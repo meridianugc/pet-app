@@ -174,7 +174,7 @@ namespace PocketPet
             if (combatUi.gameObject.activeSelf != show) combatUi.gameObject.SetActive(show);
             if (!show) firing = false;
             bool slim = Dash.MapShown;      // the map in the corner already shows health and armor
-            bool status = (!slim || Save.wanted > 0) && !(fistsOn && Save.wanted == 0) && (CanFight || Deployed || Save.wanted > 0) && creator == null && !Hud.Busy && (Save.wanted > 0 || !(gunOut && show) && (Save.hp < 99.5f || foes.Exists(f => f.Active) || rangeOn || (Save.armor > 0 && show)));
+            bool status = !InTank && !InHeli && !InShip && !InJet && (!slim || Save.wanted > 0) && !(fistsOn && Save.wanted == 0) && (CanFight || Deployed || Save.wanted > 0) && creator == null && !Hud.Busy && (Save.wanted > 0 || !(gunOut && show) && (Save.hp < 99.5f || foes.Exists(f => f.Active) || rangeOn || (Save.armor > 0 && show)));
             if (statusCard.gameObject.activeSelf != status) statusCard.gameObject.SetActive(status);
             rangeText.gameObject.SetActive(rangeOn && !Hud.Busy);
 
@@ -236,7 +236,7 @@ namespace PocketPet
             if (status)
             {
                 // (In a plane the middle is where the way to the runway is.)
-                statusCard.anchoredPosition = InPlane ? new Vector2(-312, -28) : new Vector2(0, -18);
+                statusCard.anchoredPosition = InPlane ? new Vector2(-312, -28) : InCar ? statusCard.anchoredPosition : new Vector2(0, -18);
                 SlimStatus(slim);
                 Fill(hpBar, Save.hp / 100f);
                 Fill(armorBar, Save.armorKind > 0 ? Save.armor / Arms.Armor[Save.armorKind].max : 0);

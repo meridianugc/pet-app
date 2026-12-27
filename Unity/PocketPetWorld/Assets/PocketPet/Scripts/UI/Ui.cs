@@ -100,6 +100,7 @@ namespace PocketPet
             image.sprite = circleShape ? Circle : Rounded;
             image.type = Image.Type.Sliced;
             image.pixelsPerUnitMultiplier = pixelsPerUnit;
+            if (!circleShape && pixelsPerUnit <= 0) { image.sprite = null; image.type = Image.Type.Simple; }   // 0 = square corners (it used to come out as an oval)
             image.color = color;
             return image;
         }

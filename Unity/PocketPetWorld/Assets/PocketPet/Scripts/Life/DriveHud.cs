@@ -61,6 +61,10 @@ namespace PocketPet
         RectTransform root, gas, brake;
         Image gasImg, brakeImg, speedArc, fuelFill;
         Text speedText, gearText, fuelText, placeText, brakeLabel;
+        public RectTransform PlacePill => placePill;
+        /// The rear camera needs the room: the name of the street waits.
+        public void PlaceAway(bool away) { float k = away ? 0 : 1; if (placeSheet == null) placeSheet = placePill.gameObject.AddComponent<CanvasGroup>(); if (placeSheet.alpha != k) { placeSheet.alpha = k; placeSheet.ignoreParentGroups = false; } }
+        CanvasGroup placeSheet;
         RectTransform mapRotor, mapContent, placePill;
         Button action; Text actionText; Action actionPick;
         const float MapScale = 1.5f;

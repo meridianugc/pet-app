@@ -154,6 +154,16 @@ namespace PocketPet
             var horn = Dash.HornImage; yield return HoldOn(horn); Check("holding the horn: the car's dial", Dialed() == "Your ride", Dialed()); yield return Still("1438-car-dial");
             var lamp = Hud.Dial?.Find("Lights"); bool lit = Dash.LightsOn; Hud.CloseMenu(); lamp?.Pick(); yield return Play(0.3f); Check("lights from the dial", Dash.LightsOn != lit); Dash.ToggleLights();
             yield return HoldOn(Dash.PhoneImage); Check("the phone works in the car", Dialed() == "Phone", Dialed()); Hud.CloseMenu(); yield return Play(0.3f);
+            // Stars, the place name, the rear camera and the highway sign all want the top center.
+            void Stacked(string where, int least)
+            {
+                var up = new List<RectTransform>(); foreach (var r in new[] { rearCard, statusCard, Dash.PlacePill, exitSign }) if (r != null && r.gameObject.activeInHierarchy && !(r == Dash.PlacePill && rearCard != null && rearCard.gameObject.activeInHierarchy)) up.Add(r);
+                string over = ""; Rect Box(RectTransform r) { var c = new Vector3[4]; r.GetWorldCorners(c); return new Rect(c[0].x, c[0].y, c[2].x - c[0].x, c[2].y - c[0].y); }
+                for (int a = 0; a < up.Count; a++) for (int b = a + 1; b < up.Count; b++) if (Box(up[a]).Overlaps(Box(up[b]))) over += up[a].name + " on " + up[b].name + "; ";
+                Check(where + ": nothing covers anything at the top", over == "" && up.Count >= least, up.Count + " there. " + over);
+            }
+            Save.wanted = 2; exitClock = 60; ShowExitSign("I-10 WEST  ·  SANTA MONICA", 530); yield return Play(1); exitSign.localScale = Vector3.one; yield return null; Stacked("driving with stars and a route", 3); yield return Still("1441-top-stack");
+            reverseGear = true; yield return null; yield return null; yield return null; Stacked("and in reverse", 3); yield return Still("1442-top-reverse"); reverseGear = false; exitClock = 0;
             Save.wanted = 2; Save.gun = 0; yield return Play(1); if (windowFireImg.gameObject.activeInHierarchy) { Apart("driving in trouble"); yield return Still("1439-car-trouble"); { var e = Press(windowFireImg); ExecuteEvents.ExecuteHierarchy(windowFireImg.gameObject, e, ExecuteEvents.pointerDownHandler); yield return Play(0.6f); Check("Fire in the car leans you out", windowOut); yield return Still("1440-window-fire"); ExecuteEvents.ExecuteHierarchy(windowFireImg.gameObject, e, ExecuteEvents.pointerUpHandler); } } else Check("Fire shows in the car when there's trouble", false); Save.wanted = 0; windowFire = false; WindowIn(); if (InCar) ExitCar(); yield return Play(1);
             Note(bad == 0 ? "ALL GOOD" : bad + " FAILED");
             Check("controls", bad == 0);
