@@ -32,7 +32,7 @@ namespace PocketPet
             // What a thumb would really hit there, in case something lies on top of the button.
             bool Reaches(Image b) { var hits = new List<RaycastResult>(); EventSystem.current.RaycastAll(Press(b), hits); return hits.Count > 0 && hits[0].gameObject.GetComponentInParent<HudPress>() == b.GetComponent<HudPress>(); }
             IEnumerator TapOn(Image b) { Check(b.name + " can be pressed", b.gameObject.activeInHierarchy && Reaches(b)); var e = Press(b); var p = b.GetComponent<HudPress>(); p.OnPointerDown(e); yield return null; p.OnPointerUp(e); yield return null; }
-            IEnumerator HoldOn(Image b) { var e = Press(b); var p = b.GetComponent<HudPress>(); p.OnPointerDown(e); yield return Real(0.5f); p.OnPointerUp(e); yield return Real(0.5f); }
+            IEnumerator HoldOn(Image b) { var e = Press(b); var p = b.GetComponent<HudPress>(); p.OnPointerDown(e); for (int i = 0; i < 12; i++) yield return null; yield return Real(0.4f); p.OnPointerUp(e); yield return Real(0.5f); }
             string Dialed() => Hud.Dial != null && !Hud.Dial.Closing ? Hud.Dial.Title : "none";
             // No two buttons on top of each other.
             void Room(string where)
@@ -89,7 +89,8 @@ namespace PocketPet
             // ---------- Out on the street ----------
             var street = new Vector3(-26, 0, -60.2f); Save.needs[(int)Need.Energy] = 12; Save.needs[1] = 24;
             yield return Stand(street, 90); yield return Play(0.5f); Room("street"); yield return Still("1407-street-low-needs"); for (int i = 0; i < 6; i++) Save.needs[i] = 80;
-            var shop = new Vector3(-35, 0, -57.5f); yield return Stand(shop, 0); yield return Play(0.6f); Note("INFO  at a shop door: " + offer?.Say + " / " + (reachNow == null ? "nothing" : reachNow.Title)); Check("at a door it says Go in", offer != null && offer.Say == "Go in"); yield return Still("1408-shop-door");
+            var way = doors.FindAll(d => d != null && You.InTown(d.Stand) && d.Acts.Exists(a => IsDoorAct(a) && a.Name == "Go inside" && DoorBlock(d, a) == null)); way.Sort((a, b) => Flat(a.Stand - street).sqrMagnitude.CompareTo(Flat(b.Stand - street).sqrMagnitude));
+            yield return Stand(way.Count > 0 ? way[0].Stand - Quaternion.Euler(0, way[0].Face, 0) * Vector3.forward * 1.0f : new Vector3(-35, 0, -57.5f), way.Count > 0 ? way[0].Face : 0); yield return Play(0.6f); Note("INFO  at a shop door: " + offer?.Say + " / " + (reachNow == null ? "nothing" : reachNow.Title)); Check("at a door it says Go in", offer != null && offer.Say == "Go in"); yield return Still("1408-shop-door");
             yield return TapOn(mainImg); yield return Play(3); Check("and takes you in", ShopIn != null); yield return Still("1409-in-the-shop"); Note("INFO  inside: " + offer?.Say); if (ShopIn != null) { ShopIn = null; You.Grid = null; }
             var who = townies.Find(x => x.Out && x.Spot != null && You.InTown(x.Spot.transform.position));
             if (who != null)
@@ -102,7 +103,7 @@ namespace PocketPet
             // ---------- Running, jumping, sneaking ----------
             yield return Stand(new Vector3(-40, 0, -60.2f), 90); Hud.Stick.ShotThumb = thumb; yield return null; Hud.Stick.ShotThumb = thumb + Vector2.right * 78 * unit; yield return Play(0.8f); Check("a full push walks", !You.Run, You.Pace.ToString("0.0") + " m/s");
             Hud.Stick.ShotThumb = thumb + Vector2.right * 130 * unit; yield return Real(0.5f); yield return Play(0.6f); Check("past the rim runs", You.Run, You.Pace.ToString("0.0") + " m/s"); yield return Still("1412-running"); Hud.Stick.ShotThumb = null; yield return Play(0.6f); Check("and letting go stops", !You.Run);
-            yield return Stand(street, 90); yield return TapOn(jumpImg); yield return Play(0.15f); Check("a tap jumps", Leaping); yield return Play(1.5f);
+            yield return Stand(street, 90); yield return TapOn(jumpImg); bool up = false; for (int i = 0; i < 8; i++) { up |= Leaping; yield return null; } Check("a tap jumps", up); yield return Play(1.5f);
             float eye = Rig.Cam.transform.position.y; yield return HoldOn(jumpImg); yield return Play(1); Check("holding it crouches", crouched && crouchNow > 0.8f, crouchNow.ToString("0.00")); Check("the view comes down", eye - Rig.Cam.transform.position.y > 0.3f, (eye - Rig.Cam.transform.position.y).ToString("0.00")); yield return Still("1413-sneaking");
             Hud.Stick.ShotThumb = thumb; yield return null; Hud.Stick.ShotThumb = thumb + Vector2.up * 78 * unit; yield return Play(1); Check("sneaking is slow", You.Pace > 0.3f && You.Pace < 2.1f && crouched, You.Pace.ToString("0.0") + " m/s"); Hud.Stick.ShotThumb = null; yield return Play(0.3f);
             yield return HoldOn(jumpImg); Check("holding it again: quiet things", Dialed() == "Sneaking", Dialed()); yield return Still("1414-sneak-dial"); Check("still down with the dial up", crouched); Hud.CloseMenu(); yield return Play(0.3f);

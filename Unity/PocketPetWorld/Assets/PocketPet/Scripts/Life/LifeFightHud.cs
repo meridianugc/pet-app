@@ -89,7 +89,7 @@ namespace PocketPet
             Ui.Place(ring.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(44, -26), new Vector2(120, 120));
             RingPart("Back", ring.transform, new Color(1, 1, 1, 0.13f), 104, 0.09f); healthRing = RingPart("Health", ring.transform, Shapes.Hex("#3DDC97"), 104, 0.09f);
             RingPart("Back", ring.transform, new Color(1, 1, 1, 0.13f), 78, 0.09f); armorRing = RingPart("Armor", ring.transform, Shapes.Hex("#6FB6FF"), 78, 0.09f);
-            healthDisc = ring; AtCorner(fireImg, 150, 272, 74);
+            healthDisc = ring; fireImg.type = Image.Type.Simple; AtCorner(fireImg, 150, 272, 74);
             var heart = RoundPart("Heart", ring.transform, Color.white, 36, Vector2.zero); heart.sprite = Icons.Get("heart");
 
             SetUpStealthHud();
@@ -128,7 +128,7 @@ namespace PocketPet
         void BladeCard(bool aimed)
         {
             int k = Save.knife;
-            if (picFor != -100 - k) { picFor = -100 - k; gunPic.sprite = k >= 0 ? GunArt.Icon(Knives.All[k].Key) : null; gunPic.enabled = gunPic.sprite != null; pipsFor = -1; foreach (var p in pips) p.gameObject.SetActive(false); }
+            if (picFor != -100 - k) { picFor = -100 - k; gunPic.sprite = k >= 0 ? GunArt.Shape(Knives.All[k].Key) : null; gunPic.enabled = gunPic.sprite != null; pipsFor = -1; foreach (var p in pips) p.gameObject.SetActive(false); }
             magText.enabled = spareText.enabled = false; aimImg.color = Blocking ? HudOn : HudDark;
             crouchImg.color = crouched && !inCover ? HudOn : HudDark; coverImg.color = inCover ? HudOn : coverNear ? HudDark : new Color(HudDark.r, HudDark.g, HudDark.b, 0.3f);
             healthRing.fillAmount = Save.hp / 100f; armorRing.fillAmount = Save.armorKind > 0 ? Save.armor / Arms.Armor[Save.armorKind].max : 0;
@@ -162,7 +162,7 @@ namespace PocketPet
             int g = GunNow; var gun = Arms.Guns[g];
             int left = rangeOn || Deployed ? 999 : Save.ammo[gun.Ammo], inMag = magGun == g && mag >= 0 ? mag : Mathf.Min(gun.Mag, left);
             magText.enabled = spareText.enabled = true;
-            if (picFor != g) { picFor = g; gunPic.sprite = GunArt.Icon(gun.Key); gunPic.enabled = gunPic.sprite != null; }
+            if (picFor != g) { picFor = g; gunPic.sprite = GunArt.Shape(gun.Key); gunPic.enabled = gunPic.sprite != null; }
             int marks = Mathf.Min(30, gun.Mag);
             if (pipsFor != marks)
             {

@@ -14,12 +14,12 @@ namespace PocketPet
         /// The finger holding it down (-1 is the mouse), so a dial can take the press over and be slid on.
         public int Finger { get; private set; } = -99;
 
-        float downAt; bool down, held;
+        float heldFor; bool down, held;
 
         public void OnPointerDown(PointerEventData e)
         {
             if (down) return;
-            down = true; held = false; downAt = Time.unscaledTime; Finger = e.pointerId;
+            down = true; held = false; heldFor = 0; Finger = e.pointerId;
             transform.localScale = Vector3.one * 0.93f;
         }
 
@@ -35,7 +35,9 @@ namespace PocketPet
 
         void Update()
         {
-            if (!down || held || Hold == null || Time.unscaledTime - downAt < HoldFor) return;
+            if (!down || held || Hold == null) return;
+            heldFor += Mathf.Min(Time.unscaledDeltaTime, 0.08f);      // one slow frame never turns a tap into a hold
+            if (heldFor < HoldFor) return;
             held = true;
             Life.Sfx("ui_click_002", 0.35f);
             Hold();

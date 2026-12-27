@@ -46,12 +46,12 @@ namespace PocketPet
             mainPress = Hud.PressButton(safe, "check", MainIdle, Color.white, MainR * 2, () => offer?.Tap?.Invoke(), HoldMain, out mainImg);
             AtCorner(mainImg, 97, 150, MainR);
             mainPic = mainImg.transform.Find("Icon").GetComponent<Image>(); mainPic.preserveAspect = true;
-            mainPic.rectTransform.sizeDelta = new Vector2(82, 82); mainPic.rectTransform.anchoredPosition = new Vector2(0, 20);
+            mainPic.rectTransform.sizeDelta = new Vector2(76, 76); mainPic.rectTransform.anchoredPosition = new Vector2(0, 29);
             mainText = Ui.Label("Say", mainImg.transform, "", 23, Color.white, true);
             mainText.raycastTarget = false; mainText.resizeTextForBestFit = true; mainText.resizeTextMinSize = 14; mainText.resizeTextMaxSize = 23;
-            Ui.Place(mainText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -44), new Vector2(148, 50));
+            Ui.Place(mainText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -36), new Vector2(124, 52));
 
-            Hud.PressButton(combatUi, "crosshair", Hud.Glass, Color.white, 128, () => { PressFire(true); firing = false; }, () => { CycleGun(); SlideOnDial(gunImg); }, out gunImg);
+            Hud.PressButton(combatUi, "crosshair", Hud.Glass, Color.white, 128, () => { PressFire(true); firing = false; }, () => { if (!rangeOn && Save.guns.Count + Save.knives.Count > 0) OpenWeaponWheel(); else CycleGun(); SlideOnDial(gunImg); }, out gunImg);
             AtCorner(gunImg, 258, 270, 64); Hud.AddCaption(gunImg.transform, "Gun");
             gunIcon = gunImg.transform.Find("Icon").GetComponent<Image>(); gunIcon.preserveAspect = true;
 
@@ -124,9 +124,9 @@ namespace PocketPet
                 if (face != gunShown)
                 {
                     gunShown = face;
-                    var art = g >= 0 ? GunArt.Icon(Arms.Guns[g].Key) : Save.knife >= 0 ? GunArt.Icon(Knives.All[Save.knife].Key) : null;
+                    var art = g >= 0 ? GunArt.Shape(Arms.Guns[g].Key) : Save.knife >= 0 ? GunArt.Shape(Knives.All[Save.knife].Key) : null;
                     gunIcon.sprite = art != null ? art : Icons.Get("crosshair");
-                    gunIcon.rectTransform.sizeDelta = art != null ? new Vector2(100, 60) : new Vector2(60, 60);
+                    gunIcon.rectTransform.sizeDelta = art != null ? new Vector2(96, 62) : new Vector2(60, 60);
                     gunIcon.color = face == -1 ? new Color(1, 1, 1, 0.4f) : Color.white;
                     gunImg.transform.Find("Caption").GetComponent<Text>().text = g < 0 && Save.knife >= 0 ? "Knife" : "Gun";
                 }
@@ -176,6 +176,7 @@ namespace PocketPet
                 float score = d + off / 55;
                 // Its spot is round a corner, or in the next room.
                 if (!t.Dynamic && !You.SeesSpot(t.Stand)) score += 1.3f;
+                if (t == Mochi.Spot) score += 0.6f;      // follows you about, so what you walked up to comes first
                 if (t == reachNow) score -= 0.35f;       // no flickering between two things side by side
                 if (score > 3.1f) continue;
                 reach.Add(new Reachable { T = t, At = new Vector3(box.center.x, Mathf.Clamp(box.max.y, me.y + 0.7f, me.y + 2.0f), box.center.z), Score = score });
