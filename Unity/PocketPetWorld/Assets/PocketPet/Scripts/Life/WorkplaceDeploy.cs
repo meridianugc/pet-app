@@ -206,7 +206,7 @@ namespace PocketPet
             var flag = Shapes.Box(root, P(44.8f, 7.4f, 19), V(1.5f, 0.9f, 0.03f), Shapes.Mat(Shapes.Hex("#3E4A2E"), 0.2f), "Flag");
             Shapes.Box(flag.transform, V(-0.2f, 0.15f, 0), V(0.2f, 0.2f, 1.4f), Shapes.Mat(Shapes.Hex("#C9A227"), 0.6f), "Star");
             Shapes.Cylinder(root, P(78, 7, 5.5f), V(0.12f, 7, 0.12f), steelM, "Comms mast");
-            for (int i = 1; i < 7; i++) Shapes.Box(root, P(78, i * 2, 5.5f), V(0.9f, 0.05f, 0.05f), steelM, "Mast rung");
+            MastLadder(78, 5.5f - 0.14f, 12, 0.42f);
             var blink = Shapes.Ball(root, P(78, 14.2f, 5.5f), 0.3f, Shapes.Glow(Shapes.Hex("#FF3B30")), "Mast light");
             deployBlink = blink.GetComponent<Renderer>();
             var gen = Group("Generator", V(76.5f, 0, 11.5f));
@@ -674,6 +674,16 @@ namespace PocketPet
             CompoundSpots.AddRange(new[] { P(88, 0, 82), P(101, 0, 82), P(86, 0, 92.5f), P(99, 0, 93.5f), P(103, 0, 88), P(94, 0, 84), P(100, 0, 89), P(84, 0, 80), P(92, 6.6f, 90) });
         }
 
+        /// Rungs up the front of a mast, all the way to just under the light.
+        void MastLadder(float x, float z, float h, float w)
+        {
+            var k = new Kit();
+            foreach (int s in new[] { -1, 1 }) k.Box(steelM, P(x + s * w / 2, h / 2, z), V(0.045f, h, 0.045f), 0, 0.5f, true, true);
+            for (float y = 0.35f; y < h; y += 0.32f) k.Box(steelM, P(x, y, z), V(w, 0.035f, 0.035f), 0, 0.5f, true, true);
+            var g = k.Build(root, "Mast ladder");
+            Rooftops.Add(new Rooftops.Climb { A = P(x, 0, z - 0.3f), B = P(x, h - 1.7f, z - 0.3f), Foot = P(x, 0, z - 0.75f), Yaw = 0, End = true, Owner = g });
+        }
+
         void RadioHill()
         {
             var g = Group("Radio station", V(14, 0, 82)).transform;
@@ -687,6 +697,7 @@ namespace PocketPet
                 leg.transform.localRotation = Quaternion.Euler(0, 0, (i - 1) * 2.6f);
             }
             for (int i = 1; i < 9; i++) Shapes.Box(root, P(10.9f, i * 2, 90), V(1.9f - i * 0.12f, 0.06f, 0.06f), steelM, "Mast rung");
+            MastLadder(10.9f, 89.8f, 16, 0.46f);
             Shapes.Ball(root, P(10.9f, 18.3f, 90), 0.35f, Shapes.Glow(Shapes.Hex("#FF3B30")), "Mast light");
             Solid(9.4f, 89.4f, 12.4f, 90.6f);
             RadioMast = P(16, 0, 80);

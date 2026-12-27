@@ -120,8 +120,9 @@ namespace PocketPet
             }
             for (float x = 12; x < W; x += 36)
             {
-                for (int k = 0; k < 4; k++) Shapes.Box(root, P(x, -0.2f - k * 0.45f, 46.05f), V(0.6f, 0.05f, 0.05f), steelGrey, "Ladder rung");
+                for (int k = 0; k < 5; k++) Shapes.Box(root, P(x, -0.2f - k * 0.32f, 46.05f), V(0.6f, 0.05f, 0.05f), steelGrey, "Ladder rung");
                 Shapes.Box(root, P(x - 0.3f, -0.8f, 46.05f), V(0.05f, 1.8f, 0.05f), steelGrey, "Ladder rail");
+                Rooftops.Add(new Rooftops.Climb { A = P(x, SeaY - 0.1f, 46.32f), B = P(x, 0, 46.32f), Foot = P(x, 0, 45.3f), Land = P(x, 0, 45.3f), Yaw = 180, Dip = true, Owner = root.gameObject });
                 Shapes.Box(root, P(x + 0.3f, -0.8f, 46.05f), V(0.05f, 1.8f, 0.05f), steelGrey, "Ladder rail");
             }
             // Life rings on posts along the edge.
@@ -384,7 +385,7 @@ namespace PocketPet
                 foreach (var s in new[] { -0.25f, 0.25f }) Shapes.Box(root, P(x + 3.68f, 4.5f, 14 + s), V(0.05f, 9, 0.05f), steelGrey, "Tank ladder");
                 for (float y = 0.35f; y < 8.2f; y += 0.32f) Shapes.Box(root, P(x + 3.68f, y, 14), V(0.035f, 0.035f, 0.5f), steelGrey, "Tank rung");
                 var deck = Rooftops.Add(new Rect(P(x, 0, 14).x - 2.3f, P(x, 0, 14).z - 2.3f, 4.6f, 4.6f), 8.18f, 0);
-                Rooftops.Climbs.Add(new Rooftops.Climb { A = P(x + 4.0f, 0, 14), B = P(x + 4.0f, 8.1f, 14), Foot = P(x + 4.3f, 0, 14), Land = P(x + 2.0f, 8.18f, 14), Yaw = 270, High = deck });
+                Rooftops.Add(new Rooftops.Climb { A = P(x + 4.0f, 0, 14), B = P(x + 4.0f, 8.1f, 14), Foot = P(x + 4.3f, 0, 14), Land = P(x + 2.0f, 8.18f, 14), Yaw = 270, High = deck, Owner = root.gameObject });
                 Solid(x - 3.6f, 10.4f, x + 3.6f, 17.6f);
             }
             Shapes.Box(root, P(99, 1.2f, 22), V(26, 0.4f, 0.4f), yellowM, "Pipe");

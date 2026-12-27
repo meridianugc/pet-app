@@ -81,7 +81,7 @@ namespace PocketPet
                 GunPose.On(You.Look).Climb = You.transform.position.y > 0.05f ? LeapUp() : SandFeet.Ground(You.transform.position) + LeapUp();
                 return;
             }
-            if (OnLadder) { hurdleOn = false; leapWanted = -1; JumpSays("Let go", "up"); return; }
+            if (OnLadder) { hurdleOn = false; leapWanted = -1; if (ladder.Dip) JumpSays("Climb up", "ladder"); else JumpSays("Let go", "up"); return; }
             if (!show) { hurdleOn = false; leapWanted = -1; return; }
             GunProbe.WarmUp();
             leapScan -= Time.deltaTime;
@@ -89,7 +89,7 @@ namespace PocketPet
             bool waiting = false;
             if (leapScan <= 0 && You.Moving || wanted) { leapScan = 0.15f; hurdleOn = FindHurdle(out hurdle, out waiting); }
             jumpImg.color = crouched ? HudOn : Hud.Glass;
-            if (crouched) JumpSays("Stand up", "crouch"); else if (ladderNear != null) JumpSays(ladderUp ? "Climb" : "Climb down", "ladder"); else if (hurdleOn) JumpSays("Climb over", "vault"); else JumpSays("Jump", "up");
+            if (crouched) JumpSays("Stand up", "crouch"); else if (ladderNear != null) JumpSays(ladderNear.Into != null ? "Get in" : ladderUp ? "Climb" : "Climb down", "ladder"); else if (hurdleOn) JumpSays("Climb over", "vault"); else JumpSays("Jump", "up");
             if (!wanted) return;
             if (ladderNear != null) { leapWanted = -1; GetOn(ladderNear, ladderUp); return; }
             // Right in front of something nobody has looked at yet: give the look a moment to come back, then go by its shape.
@@ -208,7 +208,7 @@ namespace PocketPet
             float thick = far - near;
             var mid = me + dir * (near + thick / 2); var q = new Vector2(mid.x, mid.z);
             if (atHome) return thick < 2.4f && You.Grid == Home.Grid ? 1.1f : -1;
-            foreach (var (foot, top) in Town.Roofs) if (top > LeapHigh && foot.Contains(q)) return -1;
+            foreach (var (foot, top) in Town.Roofs) if (top > LeapHigh && foot.Contains(q) && !foot.Contains(new Vector2(me.x, me.z))) return -1;
             return thick < 0.7f ? 1.6f : thick < 1.6f ? 1.1f : -1;
         }
 

@@ -377,8 +377,8 @@ namespace PocketPet
         {
             using var part = FrameParts.In("standing on hills");
             var p = transform.position;
-            bool on = (Dunes.OnSand(p) || Manor.In(p) || Mtn.In(p.x, p.z) || Abroad.Hilly(p) || ParkingGarage.At(p) != null || Hall.At(p) || Basement.Here != null && Basement.Over(p.x, p.z) != null) && (Pet == null || !Pet.Riding) && p.y < 0.05f;
-            if (!on && Avatar.Player == transform) Feet = 0;
+            bool on = (Dunes.OnSand(p) || Manor.In(p) || Mtn.In(p.x, p.z) || Abroad.Hilly(p) || ParkingGarage.At(p) != null || Hall.At(p) || Basement.Here != null && Basement.Over(p.x, p.z) != null) && (Pet == null || !Pet.Riding) && !(Rooftops.Aloft && Avatar.Player == transform) && p.y < 0.05f;
+            if (!on && Avatar.Player == transform && !Rooftops.Aloft) Feet = 0;
             if (!on && !lifted) return;
             float h = on ? Ground(p) : 0;
             if (on && p.z < -5000 && Basement.Here == null)
