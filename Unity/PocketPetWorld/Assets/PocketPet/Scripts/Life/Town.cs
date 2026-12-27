@@ -74,7 +74,7 @@ namespace PocketPet
             go.transform.SetParent(parent, false);
             var t = go.AddComponent<Town>();
             I = t;
-            ParkingGarage.All.Clear(); ParkingGarage.Keep.Clear(); Rooftops.Clear();
+            ParkingGarage.All.Clear(); AirHouse.All.Clear(); ParkingGarage.Keep.Clear(); Rooftops.Clear();
             t.root = go.transform;
             t.Lay();
             return t;
@@ -741,7 +741,7 @@ namespace PocketPet
             if (!World.Contains(q)) return Abroad.Walkable(q) && !Basement.StopsWalk(p.x, p.z);
             if (Manor.In(p)) return !Manor.Blocked(q);
             if (WestDive.InTube(p.x, p.z, out float off) && WestDive.Floor(p.x, p.z, p.y, out _)) return Mathf.Abs(off) < TubeHalf - 0.6f;
-            if (ParkingGarage.At(p) != null) return false;      // only you go in there (see StepOk)
+            if (ParkingGarage.At(p) != null || AirHouse.At(p) != null) return false;      // only you go in there (see StepOk)
             foreach (var r in Solids) if (r.Contains(q)) return false;
             return !CargoTunnel.StopsWalk(p.x, p.z) && !Basement.StopsWalk(p.x, p.z) && !WayStopsWalk(p);
         }
@@ -759,6 +759,7 @@ namespace PocketPet
                 from.y = Basement.Feet; if (Basement.Stops(from, to, false)) return false;
                 if (Basement.In(from) || Basement.GroundY(to.x, to.z, from.y, out _)) return true;
             }
+            var air = AirHouse.At(to); if (air != null || AirHouse.At(from) != null) return !(air ?? AirHouse.At(from)).Stops(from, to, ParkingGarage.FootY) && (air != null || Walkable(to));
             bool inside = ParkingGarage.At(to) != null;
             if (!inside && ParkingGarage.At(from) == null) return Walkable(to) && (to.z > -5000 || Abroad.StepsTo(from, to, Abroad.Feet));
             from.y = to.y = ParkingGarage.FootY;

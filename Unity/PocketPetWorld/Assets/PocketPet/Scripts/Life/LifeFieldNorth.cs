@@ -175,7 +175,7 @@ namespace PocketPet
             if (near) foreach (var r in fieldRigs)
             {
                 if (r.T == null || (r.T.localPosition - eye).sqrMagnitude > 380 * 380) continue; bool wait = false; float reach = 7 + r.Now * 0.8f;
-                for (float a = 3; a < reach + 4 && !wait; a += 3) { var p = OnLoop(r, r.D + a).at; if ((new Vector2(p.x - me.x, p.z - me.z)).sqrMagnitude < (InCar ? 14 : 4)) wait = true; foreach (var o in fieldRigs) if (o != r && o.T != null && (o.T.localPosition - p).sqrMagnitude < 90) wait = true; if (fieldMover != null && fieldMover.transform.position.y < 3) { var q = fieldMover.transform.InverseTransformPoint(p); if (Mathf.Abs(q.x) < 19 && q.z > -23 && q.z < 34) wait = true; } }
+                for (float a = 3; a < reach + 4 && !wait; a += 3) { var p = OnLoop(r, r.D + a).at; if ((new Vector2(p.x - me.x, p.z - me.z)).sqrMagnitude < (InCar ? 14 : 4)) wait = true; foreach (var o in fieldRigs) if (o != r && o.T != null && Mathf.Abs(o.T.localPosition.x - p.x) < 5 && (o.T.localPosition - p).sqrMagnitude < 90) wait = true; if (fieldMover != null && fieldMover.transform.position.y < 3) { var q = fieldMover.transform.InverseTransformPoint(p); if (Mathf.Abs(q.x) < 19 && q.z > -23 && q.z < 34) wait = true; } }
                 r.Now = Mathf.MoveTowards(r.Now, wait ? 0 : r.Speed, dt * (wait ? 7 : 2)); if (r.Now > 0) { r.D += r.Now * dt; Place(r); }
             }
             if (Time.time >= fieldCrewDue)

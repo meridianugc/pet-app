@@ -252,7 +252,7 @@ namespace PocketPet
             // The front (east) side: the door panels stacked at both ends, a beam across the top.
             foreach (int e in new[] { -1, 1 }) k.Box(trim, V3(x1 - 0.2f, h / 2 - 0.4f, cz + e * (d / 2 - 2.2f)), V3(0.35f, h - 0.8f, 4.0f));
             k.Box(trim, V3(x1 - 0.2f, h - 0.4f, cz), V3(0.4f, 0.8f, d));
-            k.Gable(PocketPet.Surf.Get("corrugated", rusty ? "#7A5A3A" : "#AEB4BA", 1), wall, V3((x0 + x1) / 2, h, cz), w + 0.6f, d + 0.6f, 2.0f, 90, 0.4f);
+            k.Gable(PocketPet.Surf.Get("corrugated", rusty ? "#7A5A3A" : "#AEB4BA", 1), wall, V3((x0 + x1) / 2, h, cz), w + 0.6f, d + 0.6f, 2.0f, 0, 0.4f);
             k.Ground(Look.Concrete(0.4f), Rect.MinMaxRect(x0, z0, x1, z1), 0.02f);
             if (label != null) Town.Sign(V3(x1 + 0.05f, h + 0.6f, cz), 90, label, labelColor, Mathf.Min(d - 4, 14), 1.0f, root);
             FieldHangarInside(k, root, x0, z0, x1, z1, h, rusty);
