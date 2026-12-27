@@ -681,6 +681,9 @@ namespace PocketPet
         public RectTransform OpenStory(string icon, string title, Vector2 size, out RectTransform body)
         {
             const float side = 330; var card = OpenModal(title, new Vector2(size.x + side + 30, size.y), out var all);
+            // Clear of the notch, even when that makes it a little smaller.
+            var safe = Screen.safeArea; float notch = Mathf.Max(50, Mathf.Max(safe.xMin, Screen.width - safe.xMax) / Mathf.Max(0.01f, Canvas.scaleFactor)), fits = (Root.rect.width - notch * 2) / (size.x + side - 30);
+            if (card.localScale.x > fits) card.localScale = new Vector3(fits, fits, 1);
             var frame = Ui.Panel("Picture", all, Shapes.Hex("#26304F"), false, 1.4f); frame.raycastTarget = false; Ui.Place(frame.rectTransform, new Vector2(0, 0), new Vector2(0, 0), Vector2.zero, new Vector2(side, size.y - 120));
             Art(frame.transform, ActIcons.Art(icon), Vector2.zero, Mathf.Min(side - 80, size.y - 170));
             body = Ui.Rect("Story", all); Ui.Stretch(body, side + 30, 0, 0, 0); return card;
