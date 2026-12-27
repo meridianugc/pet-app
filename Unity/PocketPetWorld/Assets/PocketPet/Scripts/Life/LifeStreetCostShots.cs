@@ -13,9 +13,9 @@ namespace PocketPet
     /// are about. Uses nothing new, so it runs the same on older builds (tours-before.txt). Report: streetcost-report.txt.
     public partial class Life
     {
-        IEnumerator StreetCostShots(Func<string, float, IEnumerator> snap, string folder, bool city = false)
+        IEnumerator StreetCostShots(Func<string, float, IEnumerator> snap, string folder, bool city = false, bool lit = false)
         {
-            var log = new StringBuilder(); void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, (city ? "citycost" : "streetcost") + "-report.txt"), log.ToString()); }
+            var log = new StringBuilder(); void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, (lit ? "citylit" : city ? "citycost" : "streetcost") + "-report.txt"), log.ToString()); }
             // A plain summer day, like builds from before the seasons. Asked by name, because this tour also runs in those builds.
             typeof(Life).Assembly.GetType("PocketPet.Season")?.GetField("Force")?.SetValue(null, (DateTime?)new DateTime(2026, 6, 16));
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Save.day = 8; while (!Careers.IsWorkday(Save.day)) Save.day++; Save.wanted = 0; Weather.Force = 0;
@@ -29,10 +29,13 @@ namespace PocketPet
                     for (int m = 0; m < layers; m++) all += UnityEngine.Experimental.Rendering.GraphicsFormatUtility.ComputeMipmapSize(Mathf.Max(1, t.width >> m), Mathf.Max(1, t.height >> m), t.graphicsFormat);
                     return all * faces * (t is RenderTexture rt ? Mathf.Max(1, rt.antiAliasing) : 1) / 1048576.0;
                 }
+                // "citylit" is the same with every surface drawn by the engine's own shader, to tell what ours holds.
+                void Plain() { if (!lit) return; var engine = Shader.Find("Universal Render Pipeline/Lit"); foreach (var m in Resources.FindObjectsOfTypeAll<Material>()) if (m.shader != null && m.shader.name == "PocketPet/Surf") m.shader = engine; }
+                Note($"on {SystemInfo.processorType}, {SystemInfo.processorCount} threads, {SystemInfo.systemMemorySize} MB");
                 // Only Maple City, over and over with Main Street between, and what holds the memory each time.
                 for (int round = 1; round <= 4; round++) foreach (var (name, at) in new[] { ("Main Street", new Vector3(-22, 0, -57)), ("Maple City", new Vector3(430, 0, -254)) })
                 {
-                    Save.minute = 8 * 60; You.ResetAll(); You.Place(at, 90); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.ShoulderFrom(90); Rig.Snap(); Rig.Cam.enabled = false; Time.captureDeltaTime = 1 / 30f; for (int i = 0; i < 1500; i++) { Save.minute = 8 * 60; yield return null; } Time.captureDeltaTime = 0; Rig.Cam.enabled = true;
+                    Save.minute = 8 * 60; You.ResetAll(); You.Place(at, 90); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.ShoulderFrom(90); Rig.Snap(); Rig.Cam.enabled = false; Time.captureDeltaTime = 1 / 30f; for (int i = 0; i < 1500; i++) { if (i % 100 == 99) Plain(); Save.minute = 8 * 60; yield return null; } Time.captureDeltaTime = 0; Rig.Cam.enabled = true;
                     var held = new List<long>(); for (int i = 0; i < 40; i++) { yield return null; held.Add(HeldMB()); } held.Sort();
                     Note($"{round} {name,-12} held {held[0]} to {held[39]} MB, middle {held[20]}; engine {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() >> 20} of {UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() >> 20} MB, scripts {heap.CurrentValue >> 20} MB, draws {draws.LastValue}, triangles {tris.LastValue / 1000}k");
                     if (round != 2) continue;

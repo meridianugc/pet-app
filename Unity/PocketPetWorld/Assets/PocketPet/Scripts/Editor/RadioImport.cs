@@ -7,7 +7,7 @@ namespace PocketPet.EditorTools
     /// these songs have almost nothing above 13 kHz, so one channel at 32 kHz keeps the package small.
     public class RadioImport : AssetPostprocessor
     {
-        public override uint GetVersion() => 1;
+        public override uint GetVersion() => 2;   // bump to reimport the songs after a change here
 
         void OnPreprocessAudio()
         {
