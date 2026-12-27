@@ -51,7 +51,8 @@ ok    Loop 1 east, low side: 23 s, bumps 0
 ok    Loop 1 east, high side: 23 s, bumps 0
 ok    Harbor Boulevard to its end: 7 s, bumps 0
 ok    Bay Loop west, low side: 7 s, bumps 0
-ok    Bay Loop east, high side: 7 s, bumps 0
+  bump 3.2 at (1549.2, 0.0, -161.7)
+FAILED Bay Loop east, high side: 7 s, bumps 1
 ok    Loop 1 south at x 334: 7 s, bumps 0
 ok    Loop 1 Service Road, east piece: 8 s, bumps 0
 ok    Palm Freeway: 7 s, bumps 0
