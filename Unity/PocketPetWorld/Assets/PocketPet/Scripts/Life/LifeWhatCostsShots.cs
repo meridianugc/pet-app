@@ -20,7 +20,7 @@ namespace PocketPet
             var log = new StringBuilder(); void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "whatcosts-report.txt"), log.ToString()); }
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Weather.Force = 0; int n = 0;
             using var tris = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count"); using var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count");
-            foreach (var (name, at, yaw) in new[] { ("Home", new Vector3(14, 0, -6), 180f), ("Main Street", new Vector3(-22, 0, -57), 90f), ("Main Street east", new Vector3(123, 0, -25), 90f), ("Maple City", new Vector3(430, 0, -254), 90f), ("Beltway deck", new Vector3(10, 12, -447), 90f), ("Meadow", new Vector3(-190, 0, 460), 180f) })
+            foreach (var (name, at, yaw) in new[] { ("Home", new Vector3(14, 0, -6), 180f), ("Main Street", new Vector3(-22, 0, -57), 90f), ("Showroom street", new Vector3(-190, 0, 375), 0f), ("Maple City", new Vector3(430, 0, -254), 90f), ("Beltway deck", new Vector3(10, 12, -447), 90f), ("Meadow", new Vector3(-190, 0, 460), 180f) })
             {
                 Save.minute = 14 * 60; You.ResetAll(); You.Place(at, yaw); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.ShoulderFrom(yaw); Rig.Snap();
                 for (int i = 0; i < 90; i++) yield return null;

@@ -58,8 +58,13 @@ namespace PocketPet
             for (int q = 0; q < sorted.Count; q++) t[q] = sorted[q];
         }
 
-        /// How thick: the middle one of its three sides. A bar's length doesn't make it any easier to see.
-        static float Size(Vector3 s) => s.x + s.y + s.z - Mathf.Max(s.x, Mathf.Max(s.y, s.z)) - Mathf.Min(s.x, Mathf.Min(s.y, s.z));
+        /// How thick: the middle one of its three sides. A long bar still shows as a faint line where a knob that thick is
+        /// gone (the red bands of a hotel across town), so it counts as up to two and a half times thicker.
+        static float Size(Vector3 s)
+        {
+            float longest = Mathf.Max(s.x, Mathf.Max(s.y, s.z)), middle = s.x + s.y + s.z - longest - Mathf.Min(s.x, Mathf.Min(s.y, s.z));
+            return middle * Mathf.Clamp(Mathf.Sqrt(longest / Mathf.Max(middle, 0.0001f)) * 0.5f, 1, 2.5f);
+        }
 
         /// The first corners of the ordered list that belong to pieces at least this thick.
         static int Upto(float size)
