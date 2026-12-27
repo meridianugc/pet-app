@@ -41,7 +41,7 @@ namespace PocketPet
         Townie dateWith; int dateSpot = -1; long dateUntil = -1;
         readonly Thing[] dateThings = new Thing[8];
         Townie replyFrom; float replyClock;
-        float scheduleClock;
+        float scheduleClock, placeShare; int placeAt;
         static readonly Color Pink = Shapes.Hex("#FF7FB0");
 
         static readonly Vector3 CafeAt = new Vector3(-73, 0, -41.5f);
@@ -344,12 +344,13 @@ namespace PocketPet
             if (townies.Count == 0) return;
             float dt = Speed == 0 ? 0 : Time.deltaTime;
 
-            scheduleClock -= Time.unscaledDeltaTime;
-            if (scheduleClock <= 0)
+            // Asking a faraway friend's Look would make them a body just to throw it away again, so ask Made first.
+            // Everybody gets looked at about once a second, a few a frame instead of all in the same one.
+            using (FrameParts.In("friends' places"))
             {
-                scheduleClock = 1;
-                foreach (var t in townies)
-                    if ((t.Mode == 0 || t.Mode == 3) && !TalkingTo(t) && !Scared.On(t.Look)) PlaceForNow(t, false);
+                void Place(Townie t) { if ((t.Mode == 0 || t.Mode == 3) && !TalkingTo(t) && !(t.Made && Scared.On(t.Look))) PlaceForNow(t, false); }
+                if (scheduleClock <= 0) { scheduleClock = 1; placeShare = 0; foreach (var t in townies) Place(t); }
+                else for (placeShare += Time.unscaledDeltaTime * townies.Count; placeShare >= 1; placeShare = Mathf.Min(placeShare - 1, 4)) Place(townies[placeAt = (placeAt + 1) % townies.Count]);
             }
 
             foreach (var t in townies)
@@ -407,7 +408,7 @@ namespace PocketPet
                 EndDate();
             }
 
-            UpdatePlates();
+            using (FrameParts.In("name plates")) UpdatePlates();
             if (replyClock > 0) replyClock -= Time.unscaledDeltaTime;
         }
 

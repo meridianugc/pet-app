@@ -30,7 +30,8 @@ namespace PocketPet
         /// Opens the no-go land where the ramp and the yard are, and builds it all.
         void Cargo()
         {
-            foreach (var hole in new[] { CargoTunnel.Yard, CargoTunnel.Mouth, CargoTunnel.CutW, Rect.MinMaxRect(CargoTunnel.CutN.xMin, CargoTunnel.CutN.yMin, CargoTunnel.CutN.xMax, CargoTunnel.RoadZ - 3), FreighterPath, FreighterApron }) OpenGround(hole);
+            foreach (var hole in new[] { CargoTunnel.Yard, CargoTunnel.Mouth, CargoTunnel.CutW, Rect.MinMaxRect(CargoTunnel.CutN.xMin, CargoTunnel.CutN.yMin, CargoTunnel.CutN.xMax, CargoTunnel.RoadZ - 3) }) OpenGround(hole);
+            OpenGround(FreighterPath, 200); OpenGround(FreighterApron, 200);      // what the cuts above left there is small
             var g = new GameObject("Cargo tunnel").transform; g.SetParent(AirRoot, false);
             CargoTube(g); CargoYardWest(g);
             Pins.Add((new Vector2(CargoTunnel.Yard.center.x, CargoTunnel.Yard.center.y), Shapes.Hex("#5E3FA8"), "Sky Cargo"));
@@ -38,12 +39,12 @@ namespace PocketPet
         }
 
         /// Cuts a piece out of the big no-go areas.
-        void OpenGround(Rect h)
+        void OpenGround(Rect h, float least = 2000)
         {
             for (int i = Solids.Count - 1; i >= 0; i--)
             {
                 var s = Solids[i];
-                if (s.width * s.height < 2000 || !s.Overlaps(h)) continue;
+                if (s.width * s.height < least || !s.Overlaps(h)) continue;
                 Solids.RemoveAt(i);
                 float x0 = Mathf.Max(s.xMin, h.xMin), x1 = Mathf.Min(s.xMax, h.xMax);
                 if (h.xMin > s.xMin) Solids.Add(Rect.MinMaxRect(s.xMin, s.yMin, h.xMin, s.yMax));
