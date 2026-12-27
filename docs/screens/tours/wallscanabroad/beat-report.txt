@@ -1,1 +1,1 @@
-shapes read: 4000 259
+rules, line 5800 7203
