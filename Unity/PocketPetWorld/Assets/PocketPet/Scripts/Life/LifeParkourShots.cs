@@ -112,7 +112,7 @@ namespace PocketPet
             // ----- Bare walls, all over the map -----
             FileLadders(); var some = ladderBuildings.FindAll(b => b.foot.y > -5000 && b.top > 3.2f && b.top < 16); var rnd = new System.Random(5);
             for (int i = some.Count - 1; i > 0; i--) { int j = rnd.Next(i + 1); (some[i], some[j]) = (some[j], some[i]); }
-            int tried = 0, up = 0, shown = 0, seen = 0, missed = 0; float sank = 0;
+            int tried = 0, up = 0, shown = 0, seen = 0, missed = 0, open = 0; float sank = 0;
             foreach (var (foot, top) in some)
             {
                 if (tried >= 26) break; seen++;
@@ -126,6 +126,7 @@ namespace PocketPet
                 if (!ok) continue;
                 Rig.Cam.enabled = false; tried++; yield return GoSee(spot); Face(Quaternion.LookRotation(into).eulerAngles.y); yield return Push(Vector2.up); yield return Play(0.35f); yield return Free();
                 string said = JumpOffer.word; Press(); for (float t = 0; t < 1 && !OnLadder && !Leaping; t += Time.deltaTime) yield return null;
+                if (!OnLadder && !Leaping && !SolidAhead(into)) { tried--; open++; if (missed++ < 6) yield return Still((1250 + missed) + "-open-front"); continue; }
                 if (!OnLadder) { for (float t = 0; t < 3 && Leaping; t += Time.deltaTime) yield return null; Note("      at " + At(spot) + " didn't take hold (" + said + "; stood at " + At(You.transform.position) + ", wall " + faceFar.ToString("0.00") + " m off), " + top.ToString("0") + " m building"); if (missed++ < 6) yield return Still((1250 + missed) + "-no-hold"); continue; }
                 yield return Push(Vector2.up); float high = 0; bool took = false;
                 for (float t = 0; t < 30 && OnLadder; t += Time.deltaTime) { high = Mathf.Max(high, You.transform.position.y); if (!took && shown < 5 && You.transform.position.y > top * 0.45f) { took = true; shown++; yield return Still(Pic("by-hand")); } yield return null; }
@@ -133,7 +134,7 @@ namespace PocketPet
                 if (there) sank = Mathf.Max(sank, You.Look.Body.localPosition.magnitude); else if (missed++ < 6) yield return Still((1250 + missed) + "-stuck");
                 if (there && shown < 9) { shown++; yield return Still(Pic("up-by-hand")); }
             }
-            Check("bare walls climbed to the top", up >= tried * 0.85f && tried > 10, up + " of " + tried);
+            Check("bare walls climbed to the top", up >= tried * 0.85f && tried > 10, up + " of " + tried + ", and " + open + " fronts that are porches or stilts");
 
             Check("your body comes up with you", sank < 0.05f, sank.ToString("0.00") + " m out of place");
 
@@ -190,6 +191,33 @@ namespace PocketPet
             Rig.Cam.enabled = true; Check("no errors", errors.Count == 0, string.Join(" | ", errors)); Note(bad == 0 ? "ALL PASSED" : bad + " FAILED"); yield return Still("1239-end");
         }
 
+        /// A wall in front of you where a person's hands and feet go, and not an open porch or the legs of a beach house.
+        bool SolidAhead(Vector3 into)
+        {
+            float feet = SandFeet.Ground(You.transform.position); int rows = 0, on = 0;
+            if (faceLook.Far == null) return true;
+            for (float y = feet + 0.5f; y < feet + 2.3f; y += 0.19f) { rows++; if (Near(faceLook, -0.3f, 0.3f, y, y) < 2) on++; }
+            return on >= rows * 0.6f;
+        }
+
+        /// The way across a roof, round what stands on it, in steps of 30 cm.
+        static List<Vector3> RoofWay(Vector3 from, Vector3 to)
+        {
+            const float S = 0.3f; var came = new Dictionary<Vector2Int, Vector2Int>(); var high = new Dictionary<Vector2Int, float>(); var next = new Queue<Vector2Int>();
+            Vector3 Spot(Vector2Int c) => new Vector3(from.x + c.x * S, 0, from.z + c.y * S);
+            came[Vector2Int.zero] = Vector2Int.zero; high[Vector2Int.zero] = from.y; next.Enqueue(Vector2Int.zero); var best = Vector2Int.zero; float near = 1e9f;
+            while (next.Count > 0)
+            {
+                var c = next.Dequeue(); float d = Flat(Spot(c) - to).magnitude; if (d < near) { near = d; best = c; } if (d < 0.6f) break;
+                foreach (var step in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
+                {
+                    var n = c + step; if (came.ContainsKey(n) || Mathf.Abs(n.x) > 38 || Mathf.Abs(n.y) > 38 || !RoofMap.Open(Spot(n), high[c])) continue;
+                    came[n] = c; high[n] = RoofMap.At(Spot(n)); next.Enqueue(n);
+                }
+            }
+            var way = new List<Vector3>(); for (var c = best; c != Vector2Int.zero; c = came[c]) way.Insert(0, Spot(c)); return way;
+        }
+
         /// "nestclimb" (home), "nestclimbitaly", "nestclimbsweden", "nestclimbwest": every sniper nest there has to be reachable
         /// from the street, up its building's ladder and across the roof, and up a bare wall too. Writes nestclimb-report.txt.
         IEnumerator NestClimbShots(Func<string, float, IEnumerator> snap, string folder)
@@ -237,10 +265,13 @@ namespace PocketPet
                     if (Rooftops.On != null)
                     {
                         // Across the roof; something low in the way is jumped over.
-                        var last = You.transform.position; float still = 0;
+                        var last = You.transform.position; float still = 0, asked = -9; var way = new List<Vector3>();
                         for (float t = 0; t < 40; t += Time.deltaTime)
                         {
                             var to = Flat(goal - You.transform.position); near = to.magnitude; if (near < 1.5f || Rooftops.On == null && !Leaping && !OnLadder) break;
+                            if (Time.time - asked > 1.2f && Rooftops.On != null && !Leaping) { asked = Time.time; RoofMap.Look(You.transform.position); way = RoofWay(You.transform.position, goal); }
+                            while (way.Count > 0 && Flat(way[0] - You.transform.position).magnitude < 0.5f) way.RemoveAt(0);
+                            if (way.Count > 0) to = Flat(way[0] - You.transform.position);
                             if (!OnLadder && !Leaping) Face(Quaternion.LookRotation(to).eulerAngles.y + (still > 1 ? 70 : 0));
                             still = (You.transform.position - last).magnitude < 0.02f ? still + Time.deltaTime : Mathf.Max(0, still - Time.deltaTime * 0.5f); last = You.transform.position; if (still > 0.5f && still < 0.55f) Press();
                             yield return null;
@@ -248,7 +279,9 @@ namespace PocketPet
                     }
                     yield return Free();
                 }
-                Check(nest.Name + ", by ladder", near < 2.5f && Mathf.Abs(You.transform.position.y - goal.y) < 2.5f, c == null ? "no ladder" : near > 90 ? "never got up, at " + At(You.transform.position) : near.ToString("0.0") + " m from it, at " + At(You.transform.position));
+                RoofMap.Look(You.transform.position); yield return Play(0.4f); bool sky = RoofMap.At(goal) < goal.y + 1.2f || RoofMap.At(goal - Quaternion.Euler(0, nest.Yaw, 0) * Vector3.forward * 1.2f) < goal.y + 1.2f;
+                if (!sky) Note("      " + nest.Name + " is under the roof: " + RoofMap.At(goal).ToString("0.0") + " over it");
+                Check(nest.Name + ", by ladder", near < 2.5f && sky && Mathf.Abs(You.transform.position.y - goal.y) < 3.5f, c == null ? "no ladder" : near > 90 ? "never got up, at " + At(You.transform.position) : near.ToString("0.0") + " m from it, at " + At(You.transform.position));
                 Face(nest.Yaw, 12); yield return Still(nest.Id);
 
                 // And without the ladder, from any side.

@@ -77,6 +77,7 @@ namespace PocketPet
         }
 
         /// Room to come down on: about level, wide enough for both feet, nothing sticking up beside you. y is how high.
+        /// The ridge of a steep roof will do: it may fall away more than it may rise.
         public static bool Land(Vector3 p, out float y)
         {
             y = Floor(p);
@@ -85,7 +86,7 @@ namespace PocketPet
             {
                 float a = i * Mathf.PI / 4, c = Mathf.Cos(a), s = Mathf.Sin(a);
                 float near = At(p.x + c * 0.16f, p.z + s * 0.16f), wide = At(p.x + c * 0.3f, p.z + s * 0.3f);
-                if (Mathf.Abs(near - y) > 0.25f || Mathf.Abs(wide - y) > 0.4f) return false;
+                if (near - y > 0.25f || y - near > 0.36f || wide - y > 0.4f || y - wide > 0.62f) return false;
             }
             return true;
         }
