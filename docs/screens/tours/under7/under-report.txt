@@ -1,9 +1,9 @@
 -- elevator to level 6
 PASS  elevator to level 6 started
-PASS  elevator to level 6 finished  (18.9 s, 8.1 s out of sight)
+PASS  elevator to level 6 finished  (19.0 s, 8.2 s out of sight)
 PASS  elevator to level 6: out of sight at least 4 s
 PASS  elevator to level 6: nothing down here borrows a shape from the town  (0 )
-PASS  elevator to level 6: on level 6  (at (20.0, 0.0, 17.5), longest piece 179 ms)
+PASS  elevator to level 6: on level 6  (at (20.0, 0.0, 17.5), longest piece 180 ms at piece 375, Photo)
 PASS  elevator to level 6: feet on the floor  (0.00)
 PASS  elevator to level 6: standing where you can walk
 PASS  the dial's up
@@ -12,9 +12,9 @@ PASS  the captain tells you
 PASS  the dial's up again
 PASS  can pick Zero  (Past the last station on the map. Hangar Zero.)
 PASS  train to Zero started
-PASS  train to Zero finished  (47.5 s)
+PASS  train to Zero finished  (47.2 s)
 PASS  at Zero, still under the town
-PASS  through the steel door: in Hangar Zero, on your feet  (at (5.8, 0.0, 32.5), longest piece 274 ms)
+PASS  through the steel door: in Hangar Zero, on your feet  (at (5.9, 0.0, 32.6), longest piece 256 ms at piece 179, Photo)
 PASS  Hangar Zero found
 PASS  the hangar: nothing borrows a shape from the town  (0 )
 PASS  the-nightjar: lamps  (24 lit)
@@ -45,8 +45,60 @@ PASS  loader is at work
 PASS  control is at work
 PASS  photo 7
 PASS  the saucer started
-PASS  the saucer finished  (38.3 s)
-PASS  out of the chair: in Hangar Zero, on your feet  (at (74.5, 0.0, 39.5), longest piece 274 ms)
-FAIL  got to The Deep Line  (stuck at (19.4, 0.0, 31.1))
-FAIL  back on Zero's platform
-ERROR NullReferenceException: Object reference not set to an instance of an object  @ PocketPet.Life+<UnderShots>d__6365.MoveNext () (at <5cdce0db5d5f465b8ddecdcba13ba73c>:0)
+PASS  the saucer finished  (33.7 s)
+PASS  out of the chair: in Hangar Zero, on your feet  (at (74.5, 0.0, 39.5), longest piece 256 ms at piece 179, Photo)
+PASS  back on Zero's platform
+PASS  and in again: in Hangar Zero, on your feet  (at (6.0, 0.0, 32.6), longest piece 256 ms at piece 179, Photo)
+PASS  not by day
+PASS  but by night  ()
+PASS  something to deal in
+PASS  where to
+PASS  can pick Night cargo  (2400 heroin for $115,200: far more than a plane drop, and no customs.)
+PASS  the jet lift up started
+PASS  the jet lift up finished  (78.1 s)
+PASS  in the jet, on the runway  ((-101.00, 0.00, 933.99) heading 0)
+PASS  the town's back, the hangar's gone
+PASS  the runway's kept clear
+PASS  it's a night run
+PASS  paid up front  ($115200)
+FAIL  the grass is shut again
+off the ground after 215 m of 250
+PASS  she takes off  (crashed False  at (-101.00, 31.05, 1313.09))
+PASS  with runway to spare
+PASS  Over the water: caught  (at (1180.00, 105.00, -1180.00), closest 145 m, ground -1, crashed False )
+FAIL  In the mountains: caught  (at (-1270.00, 150.00, 300.00), closest 999 m, ground 0, crashed True You flew into the mountainside.)
+FAIL  three loads aboard  (1)
+never got back down by jet
+-- elevator to level 7
+PASS  elevator to level 7 started
+PASS  elevator to level 7 finished  (17.2 s, 6.5 s out of sight)
+PASS  elevator to level 7: out of sight at least 4 s
+PASS  elevator to level 7: nothing down here borrows a shape from the town  (0 )
+PASS  elevator to level 7: on level 7  (at (16.0, 0.0, 60.5), longest piece 13 ms at piece 141, waterCooler)
+PASS  elevator to level 7: feet on the floor  (0.00)
+PASS  elevator to level 7: standing where you can walk
+PASS  the panel is up
+-- elevator up
+PASS  elevator up started
+PASS  elevator up finished  (14.3 s, 6.5 s out of sight)
+PASS  elevator up: out of sight at least 4 s
+PASS  elevator up: all of it gone again  (in airhotel)
+PASS  elevator up: feet on the floor  (0.00)
+PASS  elevator up: standing where you can walk
+PASS  the tank's there
+PASS  the tank down started
+PASS  the tank down finished  (16.6 s)
+PASS  down the tank: in Hangar Zero, on your feet  (at (8.4, 0.0, 46.4), longest piece 13 ms at piece 141, waterCooler)
+PASS  the tank up started
+PASS  the tank up finished  (17.0 s)
+PASS  beside the tank  ((-5.0, 0.0, 794.4))
+FAIL  the shutter lets you in  (car at (657.95, -6.70, 1060.22), shutter 0.0)
+driving in by hand didn't take: starting the ride
+PASS  the truck lift down started
+PASS  the truck lift down finished  (112.0 s)
+PASS  by car: in Hangar Zero, on your feet  (at (21.1, 0.0, 24.3), longest piece 14 ms at piece 141, waterCooler)
+PASS  the car's down here
+PASS  the truck lift up started
+PASS  the truck lift up finished  (47.9 s)
+PASS  driving again, in the truck tunnel  ((767.4, -6.7, 1154.0))
+4 FAILED
