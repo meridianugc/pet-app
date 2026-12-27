@@ -77,7 +77,7 @@ namespace PocketPet
             // 2. The mountain bike through each tunnel, mouth to mouth, frame by frame.
             foreach (var c in Mtn.Cuts)
             {
-                if (c.RoofB <= c.RoofA || c.P[0].z < -5000) continue;     // abroad tunnels are walked in their own tours
+                if (c.RoofB <= c.RoofA || c.Name == "West tunnel") continue;     // that one hands you over to the West 60 m in (the west tours ride it)
                 int a = 0; while (a < c.P.Length - 1 && c.S[a] < c.RoofA - 25) a++;
                 int b = a; while (b < c.P.Length - 1 && c.S[b] < c.RoofB + 25) b++;
                 var start = c.P[a]; var dir = c.P[Mathf.Min(a + 3, c.P.Length - 1)] - start; dir.y = 0; dir.Normalize();
