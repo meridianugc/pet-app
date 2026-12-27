@@ -1,0 +1,23 @@
+FAIL  the story wants to begin  (ready False, free True)
+PASS  every picture is there  ()
+PASS  the phone has its ring  ()
+---- 4. Lights Out
+PASS  the phone rings  ()
+FAIL  Lights Out can be played through  (medals 0, 0 sent back, 0 s, 0 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+---- 5. Block by Block
+PASS  the phone rings  ()
+FAIL  Block by Block can be played through  (medals 0, 0 sent back, 0 s, 0 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+---- 6. Hale's Wall
+PASS  the phone rings  ()
+FAIL  Hale's Wall can be played through  (medals 0, 0 sent back, 0 s, 0 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+FAIL  your flag is up at Pine Avenue  ()
+FAIL  your flag is up at Liberty Avenue  ()
+FAIL  your flag is up at Harbor Avenue  ()
+PASS  a finished one can be played again  ()
+PASS  and put down again  ()
+PASS  no leftovers  ()
+PASS  no errors  (0)
+7 FAILED
