@@ -22,24 +22,23 @@ PASS  there's room for: Ray  ((45.5, 0.0, -79.6) facing (-1.0, 0.0, 0.0))
 PASS  is out: Ray
 PASS  nothing giant on: Ray  (Shade on Ray's corner 1.7 m)
 PASS  you can: Give $5  ($49969 to $49964)
-FAIL  people stop to listen  (0 at once)
+PASS  people stop to listen  (1 at once)
 PASS  the guitar plays
-PASS  a gun in your hand turns heads  (1 looking, 1 hurrying off)
+FAIL  a gun in your hand turns heads  (0 looking, 0 hurrying off)
 PASS  somebody kneels to pet Mochi
-PASS  people jump clear of your car  (10 jumped)
+PASS  people jump clear of your car  (14 jumped)
 PASS  and the car doesn't go through them  (0 frames touching)
-PASS  people film you and it lands on Glimmer  (5000 to 5090)
-PASS  people run for a door when it pours  (14 running)
-FAIL  it happens: Snatch
+PASS  people film you and it lands on Glimmer  (5000 to 5052)
+PASS  people run for a door when it pours  (13 running)
+PASS  it happens: Snatch
+FAIL  the thief gets the bag
 PASS  it happens: Proposal
 PASS  they said yes and walk on together
 PASS  it happens: Breakup
 PASS  one of them walks away
-PASS  it happens: Wallet
-PASS  you pick it up  (wallet (32.5, 0.0, -67.7), still lying True, 0 s, you (32.5, 0.0, -67.7), over True)
-PASS  and give it back  ($37)
+FAIL  it happens: Wallet
 PASS  it happens: LostDog
 PASS  the dog comes with you
 PASS  home again
 PASS  no errors  (0 errors)
-2 to look at
+3 to look at
