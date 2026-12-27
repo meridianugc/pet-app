@@ -36,7 +36,7 @@ namespace PocketPet
             if (fistUi == null) return; bool free = FistFree && !Hud.Busy && !gunOut;
             if (fistUi.gameObject.activeSelf != (fistsOn && free)) fistUi.gameObject.SetActive(fistsOn && free);
             // Offered when there's somebody (or a bag) right there and nothing in your hands.
-            if (Time.time > fistLooked + 0.25f || Time.time < fistLooked) { fistLooked = Time.time; fistOffer = free && !fistsOn && (InReach(2.1f, 42, out fistFor_) != null || fistFor_ != null && !townies.Exists(t => t.Look == fistFor_) || NearBag(2.2f) != null || Mine.Held != null); }
+            if (Time.time > fistLooked + 0.25f || Time.time < fistLooked) { fistLooked = Time.time; fistOffer = free && !fistsOn && (InReach(2.1f, 42, out fistFor_) != null || fistFor_ != null && !townies.Exists(t => t.Is(fistFor_)) || NearBag(2.2f) != null || Mine.Held != null); }
             bool gunButton = combatUi != null && combatUi.gameObject.activeSelf; Show(fistImg, free && !fistsOn && fistOffer); if (fistImg.gameObject.activeSelf) AtCorner(fistImg, gunButton ? 312 : 212, gunButton ? 330 : 300, 46);
             Show(pickImg, free && scrapNear != null && Mine.Held == null); if (pickImg.gameObject.activeSelf) { SetIcon(pickImg, ref pickPic, scrapNear.Kind.Icon, "Pick up"); if (!fistsOn) AtCorner(pickImg, 404, 300, 46); else AtCorner(pickImg, 404, 430, 46); }
 

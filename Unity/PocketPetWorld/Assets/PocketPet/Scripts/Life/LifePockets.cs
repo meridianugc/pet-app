@@ -37,7 +37,7 @@ namespace PocketPet
                 {
                     if (a == null) continue; var to = a.transform.position - me; if (Mathf.Abs(to.y) > 0.8f) continue; to.y = 0; float d = to.sqrMagnitude; if (d >= bd || d < 0.04f) continue;
                     // From behind, or somebody out cold.
-                    if (!Fightable(a) || Scared.On(a) || a.GetComponent<Keeper>() != null || townies.Exists(t => t.Look == a) || picked.TryGetValue(a, out float again) && Time.time < again) continue;
+                    if (!Fightable(a) || Scared.On(a) || a.GetComponent<Keeper>() != null || townies.Exists(t => t.Is(a)) || picked.TryGetValue(a, out float again) && Time.time < again) continue;
                     if (Vector3.Dot(a.transform.forward, to.normalized) < 0.35f || Vector3.Dot(way, to.normalized) < 0.5f) continue; best = a; bd = d;
                 }
                 if (best != mark) { mark = best; pickIn = pickFelt = 0; markSpeed = 0; if (mark != null) { markWas = mark.transform.position; markHas = Carries(mark); } }

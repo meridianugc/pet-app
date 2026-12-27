@@ -28,7 +28,7 @@ namespace PocketPet
         void Bump(Avatar a, Vector3 v)
         {
             float now = Time.time; bumps.RemoveAll(x => x.Who == null || now - x.At > 40); var b = bumps.Find(x => x.Who == a); if (b != null && now - b.At < 1.3f) return;
-            if (b == null) bumps.Add(b = new Bumped { Who = a }); b.Times++; b.At = now; var way = v.normalized; bool friend = townies.Exists(t => t.Look == a);
+            if (b == null) bumps.Add(b = new Bumped { Who = a }); b.Times++; b.At = now; var way = v.normalized; bool friend = townies.Exists(t => t.Is(a));
             WoundPose.On(a).Jolt(way, 0.45f); WoundPose.On(You.Look).Jolt(-way, 0.3f); Rig.KickBy(0.3f, Random.Range(-0.5f, 0.5f)); Sfx("impactSoft_medium_000", 0.4f); Remember(a, "bumped", 0.1f);
             if (friend) { NpcLine(a, "Oh! Hey, you.", 2); return; }
             float temper = Nature(a, 1);

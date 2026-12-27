@@ -18,6 +18,8 @@ namespace PocketPet
             /// Their body. The ones in other cities only have one while you're around.
             public Avatar Look => look != null ? look : look = Make();
             public bool Made => look != null; public bool Far;
+            /// Is this their body? Asking Look instead would make one on the spot for somebody in another city.
+            public bool Is(Avatar a) => look != null && look == a;
             public void Drop() { if (look != null) UnityEngine.Object.Destroy(look.gameObject); if (Plate != null) UnityEngine.Object.Destroy(Plate.gameObject); look = null; Spot = null; Sitting = false; Route.Clear(); }
             public Thing Spot;
             public RectTransform Plate; public Text PlateText; public Image PlateHeart;

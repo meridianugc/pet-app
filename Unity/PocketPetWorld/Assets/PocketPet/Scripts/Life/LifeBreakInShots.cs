@@ -22,9 +22,10 @@ namespace PocketPet
             Application.logMessageReceived += hook;
             bool aim = false;
             void Hold() { Save.hp = 100; if (aim) { lastShotAt = Time.time; aimOn = true; } }
+            int drawn = Rig.Cam.cullingMask; Rig.Cam.cullingMask = 0;      // the town is only drawn for the pictures: many times faster on the test machine
             IEnumerator Play(float seconds) { float end = Time.time + seconds; while (Time.time < end) { Hold(); yield return null; } }
             IEnumerator Until(Func<bool> done, float seconds) { float end = Time.time + seconds; while (Time.time < end && !done()) { Hold(); yield return null; } }
-            IEnumerator Still(string name) { Time.timeScale = 0; yield return snap(name, 0); Time.timeScale = 1; }
+            IEnumerator Still(string name) { Time.timeScale = 0; Rig.Cam.cullingMask = drawn; yield return null; yield return null; yield return snap(name, 0); Rig.Cam.cullingMask = 0; Time.timeScale = 1; }
             void Look(Vector3 eye, Vector3 at, float fov) { Rig.Mode = CameraRig.View.Scope; Rig.Cam.fieldOfView = fov; Rig.Cam.nearClipPlane = 0.05f; Rig.Cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(at - eye)); }
             void Back(float yaw) { Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.ShoulderFrom(yaw); Rig.Snap(); }
             void Face(Avatar a) { var to = Flat(a.transform.position - You.transform.position); float yaw = Quaternion.LookRotation(to).eulerAngles.y; You.transform.rotation = Quaternion.Euler(0, yaw, 0); Back(yaw); }
@@ -33,6 +34,7 @@ namespace PocketPet
             Time.captureDeltaTime = 1 / 30f; Hud.CloseModal(); Hud.CloseMenu(); if (InCar) ExitCar(); You.ResetAll(); SetSpeed(1);
             Save.day = 10; Save.minute = 15 * 60; Save.hp = 100; Save.wanted = 0; Save.dealOn = true; Save.guns = new List<int> { 0 }; Save.gun = 0; Save.ammo = new[] { 900, 900, 300, 900 }; Save.robbed.Clear(); Save.robbedDay.Clear();
             for (int i = 0; i < Save.loot.Length; i++) Save.loot[i] = 0; Save.burgled.Clear(); Save.burgledDay.Clear(); houseJobs.Clear(); cased.Clear(); CameraRig.ThirdPerson = !eyes; Rig.Bounds = Town.CamBounds;
+            Stand(new Vector3(-22, 0, -60.6f), 90);
             for (int i = 0; i < 4000 && (Locals.All.Count == 0 || Town.Net == null || !Town.Net.Ready); i++) yield return null; Check("people live here", Locals.All.Count > 10, Locals.All.Count.ToString()); var houses = Locals.All.FindAll(l => l.Home != null && l.Home.Trade != "lobby"); Check("in houses with a front door", houses.Count > 10, houses.Count.ToString());
             void AtDoorOf(Local l, float back = 1.1f) { var way = Flat(-l.Home.Into); if (way.sqrMagnitude < 0.01f) way = Flat(l.Front - l.Home.Door); way.Normalize(); var p = Flat(l.Home.Door) + way * back; Stand(p, Quaternion.LookRotation(-way).eulerAngles.y); }
             // A house just the way this check needs it.
@@ -101,7 +103,7 @@ namespace PocketPet
             // Round again: the first room is gone and nothing is left behind.
             LeaveHouse(); yield return Play(0.5f); if (houseRoom != null) TakeDown(ref houseRoom); houseBuilt = -1; yield return Play(1); int left = Haul.Live.FindAll(h => h != null && h.House is HouseJob).Count; Check("nothing left over", left == 0, left.ToString());
 
-            Application.logMessageReceived -= hook; Time.captureDeltaTime = 0; foreach (var e in errors) Note("ERROR  " + e); Check("no errors", errors.Count == 0, errors.Count.ToString()); Note(bad == 0 ? "ALL GOOD" : bad + " FAILED");
+            Application.logMessageReceived -= hook; Rig.Cam.cullingMask = drawn; Time.captureDeltaTime = 0; foreach (var e in errors) Note("ERROR  " + e); Check("no errors", errors.Count == 0, errors.Count.ToString()); Note(bad == 0 ? "ALL GOOD" : bad + " FAILED");
         }
     }
 }

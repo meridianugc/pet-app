@@ -42,7 +42,7 @@ namespace PocketPet
             {
                 if (a == null) continue; var to = a.transform.position - me; if (Mathf.Abs(to.y) > 1.2f || to.x * to.x + to.z * to.z > reach * reach || !Fightable(a)) continue;
                 // Anywhere from the belt to the face counts, and once they know it's for them it takes a lot more to lose them (they duck and reach for things).
-                float g = 180; for (float y = 0.95f; y < 1.7f; y += 0.3f) g = Mathf.Min(g, Vector3.Angle(cam.forward, a.transform.position + Vector3.up * y - cam.position)); g /= cornered.Exists(x => x.Who == a) ? 30 : 11; if (g >= off || townies.Exists(t => t.Look == a) || BrawlOf(a) != null) continue; best = a; off = g;
+                float g = 180; for (float y = 0.95f; y < 1.7f; y += 0.3f) g = Mathf.Min(g, Vector3.Angle(cam.forward, a.transform.position + Vector3.up * y - cam.position)); g /= cornered.Exists(x => x.Who == a) ? 30 : 11; if (g >= off || townies.Exists(t => t.Is(a)) || BrawlOf(a) != null) continue; best = a; off = g;
             }
             return best;
         }
@@ -82,7 +82,7 @@ namespace PocketPet
             WoundPose.On(who).Jolt(Flat(who.transform.position - You.transform.position).normalized, 0.4f); cryAt = -9; if (kind == Cornered.Kind.Shaky || Random.value < 0.3f) Cry(who, "scream", 0.45f);
             if (again) NpcLine(who, Pick(AgainLines), 2);
             // Everybody else in there puts their hands on their heads.
-            foreach (var a in Avatar.Live) if (a != null && a != who && a != You.Look && Fightable(a) && !Scared.On(a) && Flat(a.transform.position - who.transform.position).sqrMagnitude < (ShopIn != null ? 14 * 14 : 7 * 7) && Mathf.Abs(a.transform.position.y - who.transform.position.y) < 1.5f && (ShopIn != null || !townies.Exists(t => t.Look == a))) { street.Add(a); if (ShopIn != null || Nature(a, 5) < 0.4f) Scared.Start(a, Scared.Doing.Freeze, You.transform.position, Vector3.zero, 14); else { Scared.CanStand = StreetOk; Scared.Start(a, Scared.Doing.Run, You.transform.position, Vector3.zero, 14); } }
+            foreach (var a in Avatar.Live) if (a != null && a != who && a != You.Look && Fightable(a) && !Scared.On(a) && Flat(a.transform.position - who.transform.position).sqrMagnitude < (ShopIn != null ? 14 * 14 : 7 * 7) && Mathf.Abs(a.transform.position.y - who.transform.position.y) < 1.5f && (ShopIn != null || !townies.Exists(t => t.Is(a)))) { street.Add(a); if (ShopIn != null || Nature(a, 5) < 0.4f) Scared.Start(a, Scared.Doing.Freeze, You.transform.position, Vector3.zero, 14); else { Scared.CanStand = StreetOk; Scared.Start(a, Scared.Doing.Run, You.transform.position, Vector3.zero, 14); } }
             if (till == null) Witnessed(who.transform.position, 0, true);
         }
 
