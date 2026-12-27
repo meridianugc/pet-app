@@ -1,19 +1,19 @@
-PASS  Main Street rooftop, by ladder  (1.4 m from it, at 102.3, 8.1, -53.4)
+PASS  Main Street rooftop, by ladder  (1.5 m from it, at 102.0, 8.1, -54.1)
       up the wall by hand too: Main Street rooftop 
-PASS  Maple City tower roof, by ladder  (0.8 m from it, at 459.3, 51.4, -50.6)
+PASS  Maple City tower roof, by ladder  (0.8 m from it, at 459.3, 51.6, -50.5)
       up the wall by hand too: Maple City tower roof 
-PASS  Halden Tower helipad, by ladder  (1.5 m from it, at 430.7, 101.2, 307.3)
-      not by hand: Halden Tower helipad 449.1, 77.8, 305.2; 455.4, 77.8, 323.7; 430.9, 77.8, 328.4; 424.6, 77.8, 310.3; 
-PASS  Silver Bay · Financial District roof, by ladder  (1.5 m from it, at 1356.1, 11.0, 165.2)
+PASS  Halden Tower helipad, by ladder  (1.4 m from it, at 430.6, 101.2, 307.2)
+      not by hand: Halden Tower helipad 449.2, 77.8, 305.2; 455.4, 77.8, 323.7; 430.9, 77.8, 328.4; 424.6, 77.8, 310.3; 
+PASS  Silver Bay · Financial District roof, by ladder  (1.4 m from it, at 1356.5, 11.0, 164.6)
       up the wall by hand too: Silver Bay · Financial District roof 
-FAIL  Silver Bay · Old Town roof, by ladder  (1.5 m from it, at 1000.4, 21.4, 28.7)
+PASS  Silver Bay · Old Town roof, by ladder  (1.4 m from it, at 999.4, 18.7, 30.1)
       up the wall by hand too: Silver Bay · Old Town roof 
-PASS  Palm Shores · The Strip roof, by ladder  (1.5 m from it, at 711.5, 9.7, -623.2)
-      up the wall by hand too: Palm Shores · The Strip roof 708.4, 2.8, -633.0; 714.1, 6.5, -617.6; 
-PASS  Palm Shores · Surf Town roof, by ladder  (1.4 m from it, at 252.9, 9.2, -631.0)
+PASS  Palm Shores · The Strip roof, by ladder  (1.4 m from it, at 711.5, 7.8, -623.0)
+      up the wall by hand too: Palm Shores · The Strip roof 
+PASS  Palm Shores · Surf Town roof, by ladder  (1.5 m from it, at 254.5, 7.6, -630.0)
       up the wall by hand too: Palm Shores · Surf Town roof 257.4, 2.8, -633.0; 
-PASS  Main Street, Pinecrest roof, by ladder  (1.4 m from it, at -1429.8, 7.7, 316.5)
+PASS  Main Street, Pinecrest roof, by ladder  (1.4 m from it, at -1429.8, 7.8, 316.2)
       up the wall by hand too: Main Street, Pinecrest roof -1418.1, 0.0, 308.9; 
-PASS  The Flats roof, by ladder  (1.4 m from it, at 185.4, 7.4, -122.5)
+PASS  The Flats roof, by ladder  (1.5 m from it, at 184.9, 7.1, -121.8)
       up the wall by hand too: The Flats roof 
-1 FAILED
+ALL PASSED
