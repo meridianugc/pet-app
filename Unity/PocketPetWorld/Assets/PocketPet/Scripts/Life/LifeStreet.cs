@@ -81,7 +81,7 @@ namespace PocketPet
             }
             var have = new List<int>();
             for (int g = 0; g < Goods.Length; g++) if (Save.dealStock[g] > 0 && !BulkOnly(g)) have.Add(g);
-            if (have.Count == 0) { Toast("\"Velvet? Halo? That's way out of my league.\" Sell those in bulk (Hustles > Smuggling).", true); return; }
+            if (have.Count == 0) { Toast("\"Velvet? Halo? That's way out of my league.\" Sell those in bulk (Kingpin on your phone).", true); return; }
             int good = have[UnityEngine.Random.Range(0, have.Count)];
             int qty = Mathf.Min(Save.dealStock[good], UnityEngine.Random.Range(1, 3));
             int pay = qty * Mathf.RoundToInt(StreetPrice(good, You.transform.position) * UnityEngine.Random.Range(0.95f, 1.2f));
