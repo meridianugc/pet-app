@@ -1,4 +1,2 @@
-parkour
-eyesparkour
-nestclimbsweden
+nestswest
 nestclimbwest

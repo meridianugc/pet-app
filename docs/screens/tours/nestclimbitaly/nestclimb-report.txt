@@ -1,5 +1,5 @@
-PASS  Centro Storico roof, by ladder  (1.5 m from it, at -387.1, 16.7, -8731.7)
+PASS  Centro Storico roof, by ladder  (1.5 m from it, at -633.3, 18.7, -9413.5)
       up the wall by hand too: Centro Storico roof 
-PASS  Esquilino roof, by ladder  (1.4 m from it, at -1266.4, 16.7, -9591.1)
+PASS  Esquilino roof, by ladder  (1.4 m from it, at -1291.6, 18.7, -9834.7)
       up the wall by hand too: Esquilino roof 
 ALL PASSED
