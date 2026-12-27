@@ -624,7 +624,10 @@ namespace PocketPet
                 var col = Shapes.Cylinder(objBeacon.transform, Vector3.up * 12, new Vector3(0.5f, 12, 0.5f), Shapes.Glow(new Color(1f, 0.82f, 0.35f)), "Beam");
                 col.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 Shapes.Cylinder(objBeacon.transform, Vector3.up * 0.03f, new Vector3(3.2f, 0.02f, 3.2f), Shapes.Glow(new Color(1f, 0.82f, 0.35f)), "Ring");
+                var mark = Shapes.Box(objBeacon.transform, Vector3.up * 2.4f, Vector3.one * 0.2f, Shapes.Glow(new Color(1f, 0.82f, 0.35f)), "Mark"); mark.transform.localRotation = Quaternion.Euler(45, 0, 35.3f); mark.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
+            // On a contract nothing stands in the street that wouldn't: only a small gold mark hangs over the spot (KarsaMark).
+            foreach (Transform t in objBeacon.transform) t.gameObject.SetActive(t.name == "Mark" == OnContract);
             objBeacon.SetActive(true);
             objBeacon.transform.position = at;
             ShowObjective();

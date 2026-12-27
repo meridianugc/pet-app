@@ -50,7 +50,7 @@ namespace PocketPet
             leftAt = You.transform.position; leftFace = You.transform.eulerAngles.y; leftGrid = You.Grid; leftMode = Rig.Mode; leftBounds = Rig.Bounds;
             OnContract = true; Deployed = true; You.ResetAll();
             karsa = deployMap = Workplace.Build(transform, "karsa", new Vector3(4800, 0, 200));
-            WarLight.Begin(); KarsaAir();
+            WarLight.Begin(); KarsaAir(); { var o = karsa.O; Dash.WarMap(new Rect(o.x, o.z, Workplace.KarsaW, Workplace.KarsaD), karsa.War.Solids.ConvertAll(r => new Rect(r.x + o.x, r.y + o.z, r.width, r.height)), new Rect(o.x + 32, o.z + 1, 16, 130)); }
             You.Look.Rebuild(Save.body, Save.skin, Save.hair, 111, 111, 104, 1, 0); You.Hands?.Restart(); ArmyKit.Hat(You.Look, ArmyKit.Helmet);
             issuedGun = IssuedGun(); if (!Save.guns.Contains(issuedGun)) { Save.guns.Add(issuedGun); Save.armyIssued = issuedGun; }
             Save.gun = issuedGun; mag = -1; magGun = -1;
@@ -84,7 +84,7 @@ namespace PocketPet
             if (karsaDust != null) Destroy(karsaDust.gameObject); if (karsaSmoke != null) Destroy(karsaSmoke.gameObject); karsaDust = karsaSmoke = null;
             Deployed = false; OnContract = false; gunOut = false; firing = false; reloadUntil = 0;
             if (deployVest != null) { deployVest.GetComponent<Vests>().Off(); deployVest = null; }
-            ReturnIssuedGun(); WarLight.End(); TakeDown(ref karsa); deployMap = null;
+            ReturnIssuedGun(); WarLight.End(); Dash.NoWarMap(); TakeDown(ref karsa); deployMap = null;
             ArmyKit.Clear(You.Look); You.Restyle(Save); You.Hands?.Restart(); You.ResetAll();
             You.Grid = leftGrid; You.Place(leftAt, leftFace);
             Rig.Mode = leftMode; Rig.Bounds = leftBounds; Rig.FollowTarget = You.transform; Rig.Focus = leftAt; Rig.Yaw = leftFace; Rig.Snap();
@@ -121,6 +121,22 @@ namespace PocketPet
             karsaDust.transform.position = K(40, 14) + Vector3.up * 2; karsaDust.Play(); karsaSmoke.Play();
         }
 
+        readonly List<(Vector3 at, Color color, bool far)> karsaMarks = new List<(Vector3, Color, bool)>();
+        static readonly Color MarkSquad = Shapes.Hex("#3DDC97"), MarkFoe = Shapes.Hex("#FF4A3D"), MarkGoal = Shapes.Hex("#FFD257");
+
+        /// The gold mark over where to go, as big in the picture from far off as from close by, and the dots on the corner map.
+        void KarsaMark()
+        {
+            karsaMarks.Clear(); foreach (var a in squad) if (!a.Down) karsaMarks.Add((a.Body.transform.position, MarkSquad, false));
+            foreach (var f in foes) if (f.Active && f.Team == 2 && Time.time - f.LastShot < 1.6f) karsaMarks.Add((f.Pos, MarkFoe, false));
+            if (objBeacon != null && objBeacon.activeSelf)
+            {
+                karsaMarks.Add((objBeacon.transform.position, MarkGoal, true)); var m = objBeacon.transform.Find("Mark");
+                if (m != null) { float d = (m.position - Rig.Cam.transform.position).magnitude; m.localScale = Vector3.one * Mathf.Clamp(d * 0.016f, 0.07f, 1.1f); m.localPosition = Vector3.up * (2.3f + d * 0.012f + 0.06f * Mathf.Sin(Time.time * 2.4f)); }
+            }
+            Dash.WarMarks(You.transform.position, 1.5f, karsaMarks);
+        }
+
         void StartKarsa()
         {
             karsaTalkAt = Time.time + 7; karsaLine = 0; karsaSign = Random.Range(0, 3); karsaFlank = Random.Range(0, 3); karsaKite = false; karsaRumble = Time.time + 4; karsaQuietUntil = 0;
@@ -140,7 +156,7 @@ namespace PocketPet
         {
             float since = Time.time - stageAt; var me = You.transform.position; float z = me.z - deployMap.O.z; int left = foes.FindAll(f => f.Team == 2 && f.Active).Count;
             if (karsaDust != null) karsaDust.transform.position = me + Flat(Rig.Cam.transform.forward).normalized * 5 + Vector3.up * 2;
-            KiteTick(dt);
+            KiteTick(dt); KarsaMark();
             // A war going on somewhere else.
             if (Time.time > karsaRumble)
             {

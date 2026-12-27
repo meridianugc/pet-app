@@ -8,7 +8,7 @@ namespace PocketPet
     /// The dashboard while you drive: a steering stick, gas and brake pedals you hold,
     /// a speedometer dial, fuel gauge, horn, headlights, get-out button, a heading-up
     /// minimap of the town and a pill that names where you are.
-    public class DriveHud : MonoBehaviour
+    public partial class DriveHud : MonoBehaviour
     {
         public Joystick Wheel { get; private set; }
         public float Gas { get; private set; }

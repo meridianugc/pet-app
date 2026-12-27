@@ -24,7 +24,9 @@ namespace PocketPet
             float unit = Hud.Canvas.scaleFactor; var thumb = new Vector2(150 * unit, 150 * unit); bool eyes = OnlyShots.StartsWith("eyes"); string pre = eyes ? "e" : "";
             IEnumerator Play(float seconds) { for (float t = 0; t < seconds; t += Time.deltaTime) yield return null; }
             IEnumerator Still(string name) { yield return null; Time.timeScale = 0; yield return snap(pre + name, 0.3f); Time.timeScale = 1; }
-            void Push(Vector2 way) => Hud.Stick.ShotThumb = thumb + way * (85 * unit);
+            // The stick stands where the thumb first comes down: a frame there, then the push.
+            void Push(Vector2 way) => Hud.Stick.ShotThumb = Hud.Stick.ShotThumb == null ? thumb : thumb + way * (85 * unit);
+            IEnumerator Go(Vector2 way) { Hud.Stick.ShotThumb = null; yield return null; Push(way); yield return null; yield return null; Push(way); }
             void LetGo() { Hud.Stick.ShotThumb = null; You.Run = false; }
             void Look(float yaw, float pitch) { Rig.Yaw = yaw; Rig.ShoulderPitch = pitch; Rig.Snap(); }
             IEnumerator Stand(float x, float z, float yaw, float pitch = 2) { LetGo(); You.ResetAll(); You.Place(K(x, z), yaw); Rig.FollowTarget = You.transform; yield return Play(0.3f); Look(yaw, pitch); yield return Play(0.4f); }
@@ -46,16 +48,16 @@ namespace PocketPet
                 { yield return Stand(x, z, yaw, pitch); yield return Play(0.5f); yield return Still(n); Note("INFO  " + n + ": " + draws.LastValue + " draw calls, " + tris.LastValue + " triangles"); }
                 missionStage = 99;      // nothing starts while we look round
                 foreach (var (n, x, z, yaw, pitch) in new[] { ("2306-in-the-alley", 27f, 55.3f, 90f, 0f), ("2307-inside-a-house", 51.5f, 61.5f, -40f, 0f), ("2308-rubble", 40f, 58f, 10f, 4f), ("2309-far-end", 40f, 104f, 0f, -6f), ("2310-wall-close", 34.6f, 47.5f, -70f, 0f) })
-                { yield return Stand(x, z, yaw, pitch); foreach (var a in squad) a.Body.transform.position = You.transform.position + Quaternion.Euler(0, yaw + 180, 0) * new Vector3(squad.IndexOf(a) - 1.5f, 0, 2.4f); yield return Play(0.4f); yield return Still(n); Note("INFO  " + n + ": " + draws.LastValue + " draw calls, " + tris.LastValue + " triangles"); }
+                { yield return Stand(x, z, yaw, pitch); foreach (var a in squad) a.Body.transform.position = You.transform.position + Quaternion.Euler(0, yaw + 180, 0) * new Vector3((squad.IndexOf(a) - 1.5f) * 1.7f, 0, squad.IndexOf(a) % 2 == 0 ? -4.4f : -6); yield return Play(0.4f); yield return Still(n); Note("INFO  " + n + ": " + draws.LastValue + " draw calls, " + tris.LastValue + " triangles"); }
             }
 
             // Straight at a wall: you stop at it, not a meter before.
-            yield return Stand(36, 43.2f, -90); { int side = 0; foreach (float zz in new[] { 25f, 71.3f }) { yield return Stand(35, zz, -90); Push(Vector2.up); yield return Play(3); float x = You.transform.position.x - deployMap.O.x; Check("walks right up to the wall at z " + zz, x < 33.2f && x > 32.4f || x < 32, "x " + x.ToString("0.00")); side++; } }
+            yield return Stand(36, 43.2f, -90); { int side = 0; foreach (float zz in new[] { 25f, 71.3f }) { yield return Stand(35, zz, -90); yield return Go(Vector2.up); yield return Play(3); float x = You.transform.position.x - deployMap.O.x; Check("walks right up to the wall at z " + zz, x < 33.2f && x > 32.4f || x < 32, "x " + x.ToString("0.00")); side++; } }
             // Through a house: in at one door, along the rooms.
-            yield return Stand(45, 61.4f, 90); Push(Vector2.up); yield return Play(2.2f); LetGo(); Check("you can walk into the open house", You.transform.position.x - deployMap.O.x > 48.2f, "x " + (You.transform.position.x - deployMap.O.x).ToString("0.0"));
+            yield return Stand(45, 61.4f, 90); yield return Go(Vector2.up); yield return Play(2.2f); LetGo(); Check("you can walk into the open house", You.transform.position.x - deployMap.O.x > 48.2f, "x " + (You.transform.position.x - deployMap.O.x).ToString("0.0"));
 
             // Slides: sprint, down, up still sprinting, down again.
-            yield return Stand(40, 14, 0, 0); gunOut = true; You.Run = true; Push(Vector2.up); yield return Play(1); You.Run = true; yield return Play(0.6f); yield return Still("2311-sprint");
+            yield return Stand(40, 14, 0, 0); gunOut = true; You.Run = true; yield return Go(Vector2.up); yield return Play(1); You.Run = true; yield return Play(0.6f); yield return Still("2311-sprint");
             float z0 = You.transform.position.z; int slides = 0; float low = 9; Check("you can slide out of a sprint", CanSlide, "pace " + You.Pace.ToString("0.0"));
             for (float t = 0; t < 3.6f; t += Time.deltaTime)
             {
@@ -65,7 +67,7 @@ namespace PocketPet
             }
             Check("slides chain", slides >= 3, slides + " in 3.6 s"); Check("you go low", low < 1.25f, "head at " + low.ToString("0.00") + " m"); Check("and get somewhere", You.transform.position.z - z0 > 14, (You.transform.position.z - z0).ToString("0.0") + " m"); LetGo(); yield return Play(0.5f);
             // Looking round while you keep going.
-            yield return Stand(40, 12, 0, 0); Push(Vector2.up); yield return Play(0.6f); Rig.LookRound = true; for (int i = 0; i < 12; i++) { Rig.LookRound = true; Rig.LookBy(new Vector2(45 * unit, 0)); yield return null; }
+            yield return Stand(40, 12, 0, 0); yield return Go(Vector2.up); yield return Play(0.6f); Rig.LookRound = true; for (int i = 0; i < 12; i++) { Rig.LookRound = true; Rig.LookBy(new Vector2(45 * unit, 0)); yield return null; }
             float camYaw = Mathf.Abs(Mathf.DeltaAngle(Rig.Cam.transform.eulerAngles.y, 0)); float bodyYaw = Mathf.Abs(Mathf.DeltaAngle(You.transform.eulerAngles.y, 0)); Check("the view turns", camYaw > 60, camYaw.ToString("0")); Check("you don't", bodyYaw < 20 && Mathf.Abs(Rig.Yaw) < 2, bodyYaw.ToString("0")); yield return Still("2314-look-round");
             Rig.LookRound = false; yield return Play(0.6f); Check("and it comes back", Mathf.Abs(Mathf.DeltaAngle(Rig.Cam.transform.eulerAngles.y, 0)) < 5); LetGo();
 
@@ -73,7 +75,7 @@ namespace PocketPet
             foreach (int seed in new[] { eyes ? 1 : 0 })
             {
                 UnityEngine.Random.InitState(40 + seed); StartMission(mission); karsaFlank = seed; int pics = 0, most = 0, lastStage = 0, shot = 0; float slow = 0, begin = Time.time, stuck = 0, bestZ = 0; string stages = "";
-                bool full = true; Save.hp = 100;
+                bool full = true; Save.hp = 100; Rig.Cam.enabled = false;      // the machine doesn't need to see: only the pictures are drawn
                 for (float t = 0; t < 280 && missionStage < 8 && mission >= 0; t += Time.deltaTime)
                 {
                     if (missionStage != lastStage) { stages += missionStage + " at " + t.ToString("0") + " s, "; lastStage = missionStage; shot = 0; }
@@ -94,10 +96,10 @@ namespace PocketPet
                     }
                     slow = Mathf.Max(slow, Time.unscaledDeltaTime);
                     if (full && pics < 14 && (missionStage == 1 && t > 6 && shot == 0 || (missionStage == 2 || missionStage == 4 || missionStage == 6) && (shot == 0 && Time.time - stageAt > 1.2f || shot == 1 && Time.time - stageAt > 5 || shot == 2 && Time.time - stageAt > 9) || missionStage == 4 && kite != null && kiteAt > 0.47f && shot == 3 || missionStage == 7 && shot == 0))
-                    { shot++; pics++; yield return Still((2315 + pics) + "-stage-" + missionStage + "-" + shot); }
+                    { shot++; pics++; Rig.Cam.enabled = true; yield return null; yield return null; yield return Still((2315 + pics) + "-stage-" + missionStage + "-" + shot); Rig.Cam.enabled = false; }
                     yield return null;
                 }
-                firing = false; Check("fight " + seed + " can be won", missionStage == 8 || mission < 0 && OnContract, "stage " + missionStage + ", " + (Time.time - begin).ToString("0") + " s: " + stages + "most at once " + most + ", still here " + string.Join(" ", foes.Where(f => f.Team == 2 && f.Active).Select(f => (f.Pos - deployMap.O).ToString("0"))));
+                Rig.Cam.enabled = true; firing = false; Check("fight " + seed + " can be won", missionStage == 8 || mission < 0 && OnContract, "stage " + missionStage + ", " + (Time.time - begin).ToString("0") + " s: " + stages + "most at once " + most + ", still here " + string.Join(" ", foes.Where(f => f.Team == 2 && f.Active).Select(f => (f.Pos - deployMap.O).ToString("0"))));
                 yield return Play(0.6f); if (full) yield return Still("2334-paid"); Hud.CloseModal(); mission = mission < 0 ? System.Array.FindIndex(Missions, m => m.group == "contract") : mission;
             }
 
