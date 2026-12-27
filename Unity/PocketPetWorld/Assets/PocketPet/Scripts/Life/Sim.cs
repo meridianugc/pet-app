@@ -684,6 +684,7 @@ namespace PocketPet
         void Footstep()
         {
             string surface = home.IsInside(transform.position) ? (home.RoomName(transform.position) == "Bedroom" ? "carpet" : "wood") : (transform.position.z < -7 || Mathf.Abs(transform.position.x - 5.5f) < 0.6f ? "concrete" : "grass");
+            if (!home.IsInside(transform.position) && Season.DeepAt(transform.position) > 0.22f && !Town.RoomAt(transform.position, out _, out _)) surface = "snow";
             var clip = Resources.Load<AudioClip>("PocketPet/Audio/footstep_" + surface + "_00" + Random.Range(0, 5));
             if (clip != null) feet.PlayOneShot(clip, 0.5f);
         }

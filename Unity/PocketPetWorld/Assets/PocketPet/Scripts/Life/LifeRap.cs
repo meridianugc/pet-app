@@ -16,7 +16,7 @@ namespace PocketPet
         static readonly (string name, string icon, string sub, int fee, float help, float shorter)[] Lawyers = { ("Public defender", "briefcase", "Mr. Pell. Free, tired, and has forty other cases today.", 0, 0.10f, 1.0f), ("Dana Reyes", "necktie", "Good suit, better memory. Takes a third off most sentences.", 1500, 0.32f, 0.7f), ("Saul Vance", "crown", "The shark. Half his clients walk. The rest get out early.", 6000, 0.55f, 0.5f) };
 
         Workplace lockup, pen; bool cuffed, trying; float whiteAt = -9; Image whiteUi; Text bustedText; RectTransform rapCard; RawImage mugUi; Texture2D mugshot; Transform mark2;
-        bool InLockup => lockup != null && ShopIn == lockup; bool InPrison => pen != null && ShopIn == pen; bool Locked => InLockup && Save.jail != "" || InPrison;
+        bool InLockup => lockup != null && ShopIn == lockup; bool InPrison => pen != null && ShopIn == pen && !penGuest; bool Locked => InLockup && Save.jail != "" || InPrison;
         long AbsMinute => (long)Save.day * 1440 + (long)Save.minute;
         readonly List<(Crime what, float at)> unproven = new List<(Crime, float)>();
 
@@ -35,7 +35,7 @@ namespace PocketPet
 
         void Arrested()
         {
-            if (cuffed || InLockup || InPrison || StoryCaught("The police got you")) return;
+            if (cuffed || InLockup || InPrison || StoryCaught("The police got you")) return; ScoreLost();
             int level = Mathf.Max(1, Save.wanted); RapTick(); unproven.Clear(); if (Save.rapDay < Save.day - 3) System.Array.Clear(Save.raps, 0, Save.raps.Length);
             if (Save.trunkBodies > 0) { Save.raps[(int)Crime.Murder] += Save.trunkBodies; Save.trunkBodies = 0; }
             int held = Stock(); if (held > 0) Save.raps[(int)Crime.Drugs] += held > 25 ? 2 : 1; if (level >= 3) Save.raps[(int)Crime.Running]++;

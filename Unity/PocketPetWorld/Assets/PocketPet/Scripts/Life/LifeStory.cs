@@ -62,7 +62,8 @@ namespace PocketPet
 
         /// A good moment for a call: nothing else has hold of you.
         bool StoryFree => !InFight && !Hud.Busy && !AtWork && !InTower && raidStage == 0 && jobKind < 0 && creator == null && !Locked && !InPrison && !Deployed && !InPlane && !InHeli && !InTank && !InShip && !InJet
-            && !Sniping && !dying && !InBootCamp && !armyScript && !testing && !garageRide && !onCoaster && string.IsNullOrEmpty(Save.abroad) && You.transform.position.z > -5000 && !You.Lying && Save.jail == "" && brawls.Count == 0;
+            && !Sniping && !dying && !InBootCamp && !armyScript && !testing && !garageRide && !onCoaster && string.IsNullOrEmpty(Save.abroad) && You.transform.position.z > -5000 && !You.Lying && Save.jail == "" && brawls.Count == 0
+            && !ScoreOn && !wedOn && !kidScene && !nightOn && race == RacePhase.Off;      // nor a big job, a wedding, a night out or a street race
 
         void StoryTick()
         {

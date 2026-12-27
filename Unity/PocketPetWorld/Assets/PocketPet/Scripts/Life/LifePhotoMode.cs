@@ -115,11 +115,14 @@ namespace PocketPet
             }
         }
 
+        /// A picture has to be drawn with the same corner smoothing as the screen, or the drawing stops halfway.
+        static int PictureLooks => UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset a ? Mathf.Max(1, a.msaaSampleCount) : 1;
+
         IEnumerator TakePhoto()
         {
             photoBusy = true; Sfx("ui_click_002", 0.9f);
             float shape = Rig.Cam.aspect; int w = 2400, h = Mathf.RoundToInt(w / shape) / 2 * 2; photoUi.gameObject.SetActive(false); yield return null;
-            var rt = new RenderTexture(w, h, 24) { antiAliasing = 2, name = "Photo" }; var cam = Rig.Cam; var was = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = was; if (photoUi != null) photoUi.gameObject.SetActive(true);
+            var rt = new RenderTexture(w, h, 24) { antiAliasing = PictureLooks, name = "Photo" }; var cam = Rig.Cam; var was = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = was; if (photoUi != null) photoUi.gameObject.SetActive(true);
             var keep = RenderTexture.active; RenderTexture.active = rt; var tex = new Texture2D(w, h, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, w, h), 0, 0); RenderTexture.active = keep; rt.Release(); Destroy(rt);
             string file = null;
             try { Directory.CreateDirectory(GlimDir); file = Path.Combine(GlimDir, "photo-" + Save.day + "-" + Mathf.RoundToInt(Save.minute * 60) + ".jpg"); File.WriteAllBytes(file, tex.EncodeToJPG(95)); PocketPetSavePhoto(file); } catch (Exception e) { Debug.LogWarning("Photo not saved: " + e.Message); file = null; }

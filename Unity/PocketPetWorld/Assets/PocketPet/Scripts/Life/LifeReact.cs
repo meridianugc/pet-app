@@ -30,7 +30,7 @@ namespace PocketPet
         System.Collections.IEnumerator SayLater(Avatar who, float wait, string line) { yield return new WaitForSeconds(wait); if (who != null && who.gameObject.activeInHierarchy) { NpcLine(who, line, 2.8f); sayAt = Time.time + 6; } }
 
         /// You did something people would film.
-        void Wild(string what) { wild = what; wildAt = Time.time; }
+        void Wild(string what) { wild = what; wildAt = Time.time; RadioHears(what); }
 
         void ReactTick()
         {
@@ -158,7 +158,7 @@ namespace PocketPet
                     }
                     break;
                 case StreetCrowd.Drama.Wallet:
-                    if (foot && Flat(m.At - me).magnitude < 0.9f)
+                    if (foot && Flat(m.At - me).magnitude < 1.2f)
                     {
                         inPocket = new Carried { Whose = m.A, Who = m.A.Who, What = "wallet", Cash = Random.Range(40, 190), Until = Time.time + 60 };
                         Sfx("ui_pluck_001", 0.5f); Hud.Say("A wallet with $" + inPocket.Cash + " in it. They can't be far.", Hud.Gold, 4); m.End();

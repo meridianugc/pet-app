@@ -201,7 +201,7 @@ namespace PocketPet
                 case "port": PortBlock(inner, k, near.transform); break;
                 case "hills": HillsBlock(inner, k, near.transform, far.transform); break;
                 case "arena": BayArenaLot(inner, k); break;
-                default: MidBlock(inner, k, near.transform, far.transform); break;
+                default: if (inner.Contains(new Vector2(JewelX + 5, JewelZ + 5))) JewelBlock(inner, k); else MidBlock(inner, k, near.transform, far.transform); break;
             }
             far.SetActive(false);
         }

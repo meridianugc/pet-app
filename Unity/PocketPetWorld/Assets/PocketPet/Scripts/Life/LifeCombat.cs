@@ -955,6 +955,7 @@ namespace PocketPet
         void KnockedOut()
         {
             if (Deployed) { Medevac(); return; }
+            ScoreLost();
             if (UnderFight) { KnockedOutBelow(); return; }
             if (StoryCaught("You went down")) return;
             if (InPrison) { Gore.Clean(You.Look); yourLimp = 0; Save.bloodOn = 0; AfterFight(); Save.hp = 60; StepInto(pen, pen.P0(Workplace.MyCell * 3 + 1.5f, 0, 39.4f), 180); Toast("You wake up on your bunk with a bandage on"); return; }
