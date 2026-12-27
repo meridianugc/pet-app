@@ -500,7 +500,7 @@ namespace PocketPet
             Rig.FollowTarget = You.transform;
             if (CameraRig.ThirdPerson || CameraRig.FirstPerson) { shoulderWas = Rig.ShoulderDistance; Rig.ShoulderDistance = 4.6f; }
             Rig.Yaw = b.transform.eulerAngles.y;
-            if (Save.First("pierbike")) Toast("Push the stick to pedal, Run to go faster. Tap the bike picture to hop off.");
+            if (Save.First("pierbike")) Toast("Push the stick to pedal, all the way past its edge to go faster. The big button hops off.");
         }
 
         void BikesTick(float dt)
