@@ -1,10 +1,7 @@
 height check works
-73 buildings, 0 already planned
+73 buildings, 891 already planned
 308 buildings in the West
-308 looked at, 224 new ladders, 0 had one, 84 without:
-6471, -9060  25 by 17, 9 m tall: 235 spots, 148 walls, 38 near, 4 led nowhere, then 322 spots, 236 walls, 187 near, 4 led nowhere
-6470, -9177  26 by 18, 11 m tall: 330 spots, 249 walls, 113 near, 4 led nowhere, then 330 spots, 259 walls, 139 near, 4 led nowhere
-6471, -9158  25 by 17, 9 m tall: 322 spots, 234 walls, 39 near, 4 led nowhere, then 322 spots, 234 walls, 146 near, 4 led nowhere
+308 looked at, 190 new ladders, 48 had one, 70 without:
 6657, -8717  10 by 7, 26 m tall: 6 spots, 2 walls, 0 near, 0 led nowhere, then 19 spots, 16 walls, 0 near, 0 led nowhere
 6589, -8777  17 by 19, 62 m tall: 13 spots, 5 walls, 0 near, 0 led nowhere, then 41 spots, 23 walls, 0 near, 0 led nowhere
 6621, -8739  9 by 7, 33 m tall: 7 spots, 3 walls, 0 near, 0 led nowhere, then 23 spots, 23 walls, 0 near, 0 led nowhere
@@ -20,21 +17,17 @@ height check works
 6657, -8844  10 by 9, 30 m tall: 7 spots, 3 walls, 0 near, 0 led nowhere, then 7 spots, 0 walls, 0 near, 0 led nowhere
 6657, -8883  6 by 5, 27 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
 6657, -8883  10 by 9, 23 m tall: 7 spots, 3 walls, 0 near, 0 led nowhere, then 7 spots, 0 walls, 0 near, 0 led nowhere
-6657, -8883  14 by 13, 23 m tall: 148 spots, 129 walls, 89 near, 4 led nowhere, then 148 spots, 141 walls, 129 near, 4 led nowhere
 6589, -8977  17 by 19, 59 m tall: 13 spots, 4 walls, 0 near, 0 led nowhere, then 29 spots, 9 walls, 0 near, 0 led nowhere
-6589, -8977  21 by 23, 56 m tall: 338 spots, 266 walls, 156 near, 4 led nowhere, then 338 spots, 38 walls, 38 near, 4 led nowhere
 6621, -8917  9 by 7, 33 m tall: 6 spots, 1 walls, 0 near, 0 led nowhere, then 23 spots, 23 walls, 0 near, 0 led nowhere
 6621, -8950  9 by 7, 29 m tall: 6 spots, 2 walls, 0 near, 0 led nowhere, then 23 spots, 23 walls, 0 near, 0 led nowhere
 6621, -8983  9 by 7, 26 m tall: 6 spots, 2 walls, 0 near, 0 led nowhere, then 23 spots, 23 walls, 0 near, 0 led nowhere
 6657, -8928  10 by 7, 36 m tall: 7 spots, 2 walls, 0 near, 0 led nowhere, then 23 spots, 23 walls, 0 near, 0 led nowhere
 6657, -8961  10 by 7, 33 m tall: 7 spots, 3 walls, 0 near, 0 led nowhere, then 23 spots, 23 walls, 0 near, 0 led nowhere
 6589, -9030  17 by 33, 46 m tall: 20 spots, 5 walls, 0 near, 0 led nowhere, then 104 spots, 51 walls, 0 near, 0 led nowhere
-6589, -9071  21 by 37, 64 m tall: 448 spots, 342 walls, 257 near, 4 led nowhere, then 448 spots, 342 walls, 318 near, 4 led nowhere
 6621, -9044  5 by 5, 38 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
 6621, -9044  9 by 9, 33 m tall: 7 spots, 7 walls, 0 near, 0 led nowhere, then 7 spots, 0 walls, 0 near, 0 led nowhere
 6621, -9083  5 by 5, 38 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
 6621, -9083  9 by 9, 33 m tall: 7 spots, 4 walls, 0 near, 0 led nowhere, then 7 spots, 0 walls, 0 near, 0 led nowhere
-6621, -9083  13 by 13, 30 m tall: 144 spots, 129 walls, 93 near, 4 led nowhere, then 144 spots, 21 walls, 21 near, 4 led nowhere
 6657, -9018  6 by 5, 34 m tall: 12 spots, 12 walls, 12 near, 1 led nowhere, then 12 spots, 12 walls, 12 near, 1 led nowhere
 6657, -9018  10 by 9, 30 m tall: 7 spots, 7 walls, 0 near, 0 led nowhere, then 7 spots, 0 walls, 0 near, 0 led nowhere
 6657, -9057  6 by 5, 27 m tall: 17 spots, 17 walls, 13 near, 2 led nowhere, then 17 spots, 17 walls, 13 near, 2 led nowhere
@@ -44,7 +37,7 @@ height check works
 6621, -9161  9 by 7, 26 m tall: 6 spots, 6 walls, 0 near, 0 led nowhere, then 19 spots, 19 walls, 0 near, 0 led nowhere
 6657, -9139  10 by 7, 33 m tall: 6 spots, 1 walls, 0 near, 0 led nowhere, then 23 spots, 23 walls, 0 near, 0 led nowhere
 6657, -9172  10 by 7, 29 m tall: 6 spots, 2 walls, 0 near, 0 led nowhere, then 23 spots, 23 walls, 0 near, 0 led nowhere
-6589, -9230  17 by 33, 42 m tall: 23 spots, 5 walls, 0 near, 0 led nowhere, then 99 spots, 36 walls, 0 near, 0 led nowhere
+6589, -9230  17 by 33, 42 m tall: 23 spots, 5 walls, 0 near, 0 led nowhere, then 99 spots, 51 walls, 0 near, 0 led nowhere
 6621, -9218  5 by 5, 38 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
 6621, -9218  9 by 9, 33 m tall: 7 spots, 7 walls, 0 near, 0 led nowhere, then 7 spots, 0 walls, 0 near, 0 led nowhere
 6621, -9257  5 by 5, 38 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
@@ -56,7 +49,6 @@ height check works
 6621, -9339  9 by 7, 26 m tall: 7 spots, 3 walls, 0 near, 0 led nowhere, then 11 spots, 11 walls, 0 near, 0 led nowhere
 6657, -9317  10 by 7, 33 m tall: 6 spots, 4 walls, 0 near, 0 led nowhere, then 23 spots, 23 walls, 0 near, 0 led nowhere
 6657, -9350  10 by 7, 29 m tall: 6 spots, 6 walls, 0 near, 0 led nowhere, then 19 spots, 19 walls, 0 near, 0 led nowhere
-6589, -9271  21 by 37, 62 m tall: 448 spots, 332 walls, 283 near, 4 led nowhere, then 448 spots, 332 walls, 307 near, 4 led nowhere
 6621, -9431  5 by 5, 38 m tall: 1 spots, 1 walls, 0 near, 0 led nowhere, then 1 spots, 1 walls, 1 near, 1 led nowhere
 6621, -9431  9 by 9, 33 m tall: 7 spots, 3 walls, 0 near, 0 led nowhere, then 7 spots, 0 walls, 0 near, 0 led nowhere
 6657, -9444  6 by 5, 38 m tall: 0 spots, 0 walls, 0 near, 0 led nowhere, then 0 spots, 0 walls, 0 near, 0 led nowhere
@@ -72,17 +64,11 @@ height check works
 6621, -9470  9 by 9, 30 m tall: 7 spots, 7 walls, 0 near, 0 led nowhere, then 7 spots, 0 walls, 0 near, 0 led nowhere
 6657, -9483  6 by 5, 38 m tall: 13 spots, 13 walls, 3 near, 1 led nowhere, then 13 spots, 13 walls, 6 near, 1 led nowhere
 6657, -9483  10 by 9, 33 m tall: 7 spots, 3 walls, 0 near, 0 led nowhere, then 7 spots, 0 walls, 0 near, 0 led nowhere
-6657, -9483  14 by 13, 30 m tall: 148 spots, 127 walls, 89 near, 4 led nowhere, then 148 spots, 20 walls, 16 near, 4 led nowhere
 6621, -9557  5 by 5, 27 m tall: 8 spots, 8 walls, 4 near, 1 led nowhere, then 8 spots, 8 walls, 4 near, 1 led nowhere
 6621, -9557  9 by 9, 23 m tall: 7 spots, 3 walls, 0 near, 0 led nowhere, then 7 spots, 0 walls, 0 near, 0 led nowhere
 6657, -9570  6 by 5, 34 m tall: 6 spots, 6 walls, 1 near, 1 led nowhere, then 7 spots, 7 walls, 2 near, 1 led nowhere
 6657, -9570  10 by 9, 30 m tall: 7 spots, 2 walls, 0 near, 0 led nowhere, then 7 spots, 0 walls, 0 near, 0 led nowhere
-6690, -9571  20 by 37, 62 m tall: 436 spots, 395 walls, 337 near, 4 led nowhere, then 436 spots, 395 walls, 382 near, 4 led nowhere
-6690, -9471  20 by 37, 62 m tall: 436 spots, 396 walls, 318 near, 4 led nowhere, then 436 spots, 396 walls, 365 near, 4 led nowhere
 6690, -9229  16 by 32, 59 m tall: 7 spots, 2 walls, 0 near, 0 led nowhere, then 24 spots, 24 walls, 0 near, 0 led nowhere
-6690, -9229  20 by 37, 56 m tall: 436 spots, 399 walls, 315 near, 4 led nowhere, then 436 spots, 39 walls, 39 near, 4 led nowhere
 6690, -9171  16 by 32, 59 m tall: 6 spots, 2 walls, 0 near, 0 led nowhere, then 26 spots, 26 walls, 0 near, 0 led nowhere
-6690, -9171  20 by 37, 56 m tall: 436 spots, 397 walls, 332 near, 4 led nowhere, then 436 spots, 42 walls, 42 near, 4 led nowhere
 6690, -8829  16 by 32, 46 m tall: 6 spots, 1 walls, 0 near, 0 led nowhere, then 26 spots, 26 walls, 0 near, 0 led nowhere
-6690, -8871  20 by 37, 69 m tall: 436 spots, 381 walls, 334 near, 4 led nowhere, then 436 spots, 381 walls, 376 near, 4 led nowhere
 6690, -8771  16 by 32, 46 m tall: 4 spots, 1 walls, 0 near, 0 led nowhere, then 18 spots, 18 walls, 0 near, 0 led nowhere
