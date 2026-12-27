@@ -1,46 +1,25 @@
-land and horizon: 6.0 s, 2075 MB held
-1780-where-the-grass-was: draws 2313, triangles 1401505, 1879 MB held, 244 pieces up (4.6 s)
-1781-the-corner-back: draws 3154, triangles 1535345, 1890 MB held, 259 pieces up (0.1 s)
-1782-olas-homes: draws 2592, triangles 1471185, 1836 MB held, 265 pieces up (0.1 s)
-1783-olas-middle: draws 2112, triangles 1021581, 1795 MB held, 265 pieces up (0.5 s)
-1784-olas-end: draws 775, triangles 532681, 1783 MB held, 195 pieces up (0.1 s)
-1785-canyon-mouth: draws 2412, triangles 1711004, 1744 MB held, 257 pieces up (2.4 s)
-1786-canyon-homes: draws 2418, triangles 1880253, 1750 MB held, 254 pieces up (0.0 s)
-1787-canyon-gate: draws 1404, triangles 1446242, 1751 MB held, 237 pieces up (0.0 s)
-1788-ocean-into-canyon: draws 2388, triangles 1203093, 1840 MB held, 249 pieces up (0.5 s)
-1789-sunset-gate: draws 1419, triangles 1348211, 1786 MB held, 156 pieces up (1.6 s)
-1790-chautauqua-climb: draws 1914, triangles 902491, 1778 MB held, 256 pieces up (2.1 s)
-1791-town-wall: draws 1787, triangles 1115449, 1756 MB held, 155 pieces up (1.3 s), nobody could stand here
-1792-palisades-above: draws 1775, triangles 855324, 1775 MB held, 235 pieces up (2.3 s)
-1793-canyon-above: draws 2738, triangles 1785843, 1812 MB held, 251 pieces up (0.5 s)
-1794-garden-close: draws 2578, triangles 1771428, 1781 MB held, 266 pieces up (0.5 s)
-1795-olas-dusk: draws 2830, triangles 1562281, 1792 MB held, 266 pieces up (0.2 s)
-1796-south-fence: draws 541, triangles 476704, 1811 MB held, 109 pieces up (1.7 s)
+land and horizon: 5.7 s, 2084 MB held
+1780-where-the-grass-was: draws 2293, triangles 1393236, 1904 MB held, 244 pieces up (4.1 s)
+1781-the-corner-back: draws 3115, triangles 1526804, 1883 MB held, 259 pieces up (0.0 s)
+1782-olas-homes: draws 2559, triangles 1407605, 1794 MB held, 265 pieces up (0.1 s)
+1783-olas-middle: draws 2148, triangles 1045537, 1827 MB held, 265 pieces up (0.6 s)
+1784-olas-end: draws 773, triangles 528621, 1779 MB held, 196 pieces up (0.1 s)
+1785-canyon-mouth: draws 2412, triangles 1711064, 1778 MB held, 257 pieces up (2.2 s)
+1786-canyon-homes: draws 2418, triangles 1880313, 1773 MB held, 254 pieces up (0.0 s)
+1787-canyon-gate: draws 1404, triangles 1446542, 1774 MB held, 237 pieces up (0.0 s)
+1788-ocean-into-canyon: draws 2294, triangles 1145582, 1854 MB held, 249 pieces up (0.6 s)
+1789-sunset-gate: draws 1419, triangles 1347971, 1813 MB held, 157 pieces up (1.6 s)
+1790-chautauqua-climb: draws 1872, triangles 891436, 1828 MB held, 256 pieces up (2.0 s)
+1791-town-wall: draws 1464, triangles 1550708, 1847 MB held, 146 pieces up (1.2 s)
+1792-palisades-above: draws 1763, triangles 848930, 1834 MB held, 235 pieces up (2.2 s)
+1793-canyon-above: draws 2657, triangles 1764033, 1856 MB held, 251 pieces up (0.5 s)
+1794-garden-close: draws 2578, triangles 1771428, 1808 MB held, 266 pieces up (0.4 s)
+1795-olas-dusk: draws 2821, triangles 1539927, 1778 MB held, 266 pieces up (0.2 s)
+1796-south-fence: draws 541, triangles 476704, 1820 MB held, 109 pieces up (1.6 s)
 
-FAIL  walls with nothing to see: 20 of 3150
-FAIL  walls that stick out past what you see: 1 (2082 shapes could only be checked by their size)
-  STICKS OUT 1.3 m  Edge 52 at shore -1629,287, 2.1 by 0.6 m
-  NOTHING THERE  Edge 52 at shore -1630,287, 2.1 by 0.6 m
-  NOTHING THERE  Edge 52 at shore -1632,287, 2.1 by 0.6 m
-  NOTHING THERE  Edge 52 at shore -1633,287, 2.1 by 0.6 m
-  NOTHING THERE  Edge 52 at shore -1635,287, 2.1 by 0.6 m
-  NOTHING THERE  Edge 52 at shore -1637,287, 2.1 by 0.6 m
-  NOTHING THERE  Edge 52 at shore -1638,287, 2.1 by 0.6 m
-  NOTHING THERE  Edge 52 at shore -1640,287, 2.1 by 0.6 m
-  NOTHING THERE  Edge 52 at shore -1641,287, 2.1 by 0.6 m
-  NOTHING THERE  Edge 52 at shore -1643,287, 2.1 by 0.6 m
-  NOTHING THERE  Edge 52 at shore -1644,287, 2.1 by 0.6 m
-  NOTHING THERE  Edge 52 at shore -1646,287, 2.1 by 0.6 m
-  NOTHING THERE  Edge 52 at shore -1647,288, 2.1 by 0.6 m
-  NOTHING THERE  Edge 52 at shore -1649,288, 2.1 by 0.6 m
-  NOTHING THERE  Edge 52 at shore -1650,288, 2.1 by 0.6 m
-  NOTHING THERE  Edge 52 at shore -1652,288, 2.1 by 0.6 m
-  NOTHING THERE  Edge 52 at shore -1654,288, 2.1 by 0.6 m
-  NOTHING THERE  Edge 52 at shore -1655,288, 2.1 by 0.6 m
-  NOTHING THERE  Edge 52 at shore -1657,288, 2.1 by 0.6 m
-  NOTHING THERE  Edge 52 at shore -1658,288, 2.1 by 0.6 m
-  NOTHING THERE  Edge 52 at shore -1660,288, 2.1 by 0.6 m
-FAIL  Pacific Coast Hwy: 1 blocked spots on the road, 1 on the sidewalks -1834,-142 -1834,-139 (sidewalk), ground 0.01 m off the road at most 
+PASS  walls with nothing to see: 0 of 3149
+PASS  walls that stick out past what you see: 0 (2082 shapes could only be checked by their size)
+PASS  Pacific Coast Hwy: 0 blocked spots on the road, 0 on the sidewalks, ground 0.01 m off the road at most 
 PASS  California Incline: 0 blocked spots on the road, 0 on the sidewalks, ground 0.10 m off the road at most at -497,54
 PASS  West Channel Rd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
 PASS  Chautauqua Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.21 m off the road at most at -1093,98
@@ -57,3 +36,37 @@ PASS  California Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.
 PASS  Washington Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
 PASS  Idaho Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
 FAIL  the mile is closed all round: 0.57 sq km to walk on, 113 ways out -1844,-140 -1844,-138 -1844,-141 -1844,-143 -1844,-144 -1844,-146 -1844,-147 -1844,-149 -1844,-150 -1844,-152 -1844,-153
+PASS  drive Pacific Coast Hwy: 2074 m in 146 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Pacific Coast Hwy back: 2087 m in 146 s, stuck 0, bumps 0, 6 m short of the end
+PASS  drive California Incline: 259 m in 24 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive California Incline back: 262 m in 23 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive West Channel Rd: 357 m in 31 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive West Channel Rd back: 357 m in 31 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Chautauqua Blvd: 232 m in 23 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Chautauqua Blvd back: 224 m in 20 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Via De Las Olas: 613 m in 52 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Via De Las Olas back: 620 m in 54 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Sunset Blvd: 380 m in 34 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Sunset Blvd back: 382 m in 33 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Ocean Ave: 982 m in 82 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Ocean Ave back: 988 m in 82 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive 2nd St: 869 m in 72 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive 2nd St back: 869 m in 72 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Colorado Ave: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Colorado Ave back: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Broadway: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Broadway back: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Santa Monica Blvd: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Santa Monica Blvd back: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Arizona Ave: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Arizona Ave back: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Wilshire Blvd: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Wilshire Blvd back: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive California Ave: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive California Ave back: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Washington Ave: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Washington Ave back: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Idaho Ave: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Idaho Ave back: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  0 of 8110 shapes missing 
+no errors
