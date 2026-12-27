@@ -15,9 +15,8 @@ namespace PocketPet
         {
             Gates.Clear(); FreeStands.Clear();
             var white = Shapes.Mat(Shapes.Hex("#ECEBE6"), 0.3f); var roof = Shapes.Mat(Shapes.Hex("#E4E3DD"), 0.25f); var sky = Shapes.Mat(Shapes.Hex("#9CC3DA"), 0.95f);
-            var panel = Shapes.Mat(Shapes.Hex("#CFD2D6"), 0.35f); var yellow = Shapes.Mat(Shapes.Hex("#F0C531"), 0.3f); var rng = new System.Random(77);
-            var liveries = new[] { Jet.MapleAir, Jet.Skyline, Jet.AureliaAir, Jet.MapleAir, Jet.Nordvind };
-            const float floorY = 4.6f, wallY = 10; int real = 0;
+            var panel = Shapes.Mat(Shapes.Hex("#CFD2D6"), 0.35f); var yellow = Shapes.Mat(Shapes.Hex("#F0C531"), 0.3f);
+            const float floorY = 4.6f, wallY = 10; MapleGates.Stands.Clear();
             for (int c = 0; c < Concourses.Length; c++)
             {
                 var (cz, x0, x1, hex) = Concourses[c]; float mid = (x0 + x1) / 2, len = x1 - x0; var color = Shapes.Mat(Shapes.Hex(hex), 0.4f);
@@ -51,23 +50,22 @@ namespace PocketPet
                     foreach (int s in new[] { -1, 1 })
                     {
                         if (c == 0 && s < 0 || c == 2 && s > 0) continue;
-                        n++; float wall = cz + s * ConHalf, yaw = s < 0 ? 0 : 180;
-                        var at = V(x, 0, wall + s * 24); var turn = Quaternion.Euler(0, yaw, 0);
-                        var door = at + turn * V(-2.3f, 0, 12.6f); var from = V(door.x - s * -4.5f, 0, wall); var d = door - from; float reach = new Vector2(d.x, d.z).magnitude, by = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; var mid2 = (door + from) / 2;
-                        k.Box(white, mid2 + V(0, floorY + 0.9f, 0), V(2.7f, 2.7f, reach), by, 0.5f, true, true); k.Box(AirGlass, mid2 + V(0, floorY + 1.2f, 0), V(2.78f, 0.8f, Mathf.Max(1, reach - 1)), by, 0.05f);
-                        k.Box(color, door + V(0, floorY + 0.9f, s * -0.4f), V(3.2f, 3.1f, 1.6f), 0, 0.5f, true, true); k.Block(DarkSteel, Vector3.Lerp(from, door, 0.75f), V(0.6f, floorY - 0.4f, 0.6f), 0, 0.5f);
+                        n++; float wall = cz + s * ConHalf, yaw = s < 0 ? 0 : 180; int no = c == 2 ? n == 1 ? 1 : n + 1 : n;      // C2 is one of the two long stands at its ends
+                        AddStand(c, no, V(x, 0, wall), yaw, c == 0 && n is 1 or 2 or 3 or 6 or 7 || c == 1 && n is 11 or 13 or 15);
                         k.Box(yellow, V(x, 0.13f, wall + s * 24), V(0.3f, 0.01f, 40), 0, 0.5f); k.Box(yellow, V(x, 0.13f, wall + s * 5), V(5, 0.01f, 0.3f), 0, 0.5f);
-                        Sign(V(x + 6, wallY - 1.1f, wall + s * 0.35f), s < 0 ? 180 : 0, letter + n, hex, 2.4f, 1.3f, AirRoot);
-                        if (n % 6 == 4) { FreeStands.Add((at, yaw, letter + n)); continue; }
-                        Gates.Add((at, yaw, letter + n));
-                        // The nearest ones are the full plane; the rest are a lighter build that looks the same from the road.
-                        if (c == 0 && real < 5) { real++; ParkedJets.Add(Jet.Build(AirRoot, liveries[n % liveries.Length], at, yaw)); }
-                        else FarJet(k, at, yaw, liveries[(n + c) % liveries.Length]);
-                        if (n % 2 == 0) BagCart(k, at + turn * V(6.5f, 0, 8), yaw + 90, rng); if (n % 3 == 0) FuelTruck(k, at + turn * V(-13, 0, -4), yaw);
-                        Cone(k, at + turn * V(3, 0, 20)); Cone(k, at + turn * V(-17, 0, -3)); Cone(k, at + turn * V(17, 0, -3));
                     }
             }
+            // The big ones stand off the ends of C.
+            AddStand(2, 2, V(Concourses[2].x0 - 2, 0, 1138), 90, false); AddStand(2, 8, V(Concourses[2].x1 + 2, 0, 1138), 270, false); foreach (var (xa, xb) in new[] { (64f, 143f), (457f, 530f) }) k.Box(yellow, V((xa + xb) / 2, 0.13f, 1138), V(xb - xa, 0.01f, 0.3f), 0, 0.5f);
             Footbridge(k, white);
+        }
+
+        /// One stand, with whatever stands on it (TownGates.cs). busy: the tower may send that plane away and use the place.
+        void AddStand(int c, int no, Vector3 wall, float yaw, bool lend)
+        {
+            int g = no <= 8 ? c * 8 + no - 1 : -1; var st = new MapleGates.Stand { Gate = g, Label = "ABC"[c].ToString() + no, Hex = Concourses[c].color, Wall = wall, Yaw = yaw, Free = no > 8 && no % 6 == 4 }; if (g < 0 && !st.Free) (st.Model, st.Line) = MapleGates.Extra(no);
+            st.Root = new GameObject("Gate " + st.Label).transform; st.Root.SetParent(AirRoot, false); MapleGates.Stands.Add(st); DressGate(st);
+            var at = (wall + Quaternion.Euler(0, yaw, 0) * V(0, 0, -24), yaw, st.Label); if (st.Wide) return; if (st.S == null) FreeStands.Add(at); else Gates.Add(at); if (lend && st.S != null) ParkedJets.Add(st.Root);
         }
 
         /// The glass footbridge from the terminal to Concourse A, high enough for a jet's tail.

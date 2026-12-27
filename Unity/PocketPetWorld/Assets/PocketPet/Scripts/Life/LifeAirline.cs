@@ -76,7 +76,7 @@ namespace PocketPet
         IEnumerator AirGo(OwnedPlane p, Stood st, bool leaving)
         {
             bool east = BaseOf(p) == "EAS"; int bit = east ? 1 : 2; float wait = 0; while ((airRunBusy & bit) != 0 || east && fieldTraffic != null || InPlane && AirNear(p, 900)) { wait += Time.deltaTime; if (wait > 150) { airMoving.Remove(p.tail); if (leaving && st != null) Unstand(st); yield break; } yield return null; }
-            airRunBusy |= bit; if (east) fieldNextTraffic = Time.time + 90; var s = p.Spec; bool small = Airline.Small(s); float roll = small ? 7 : 8, fast = Mathf.Clamp(Airline.Legs(s.Id).kmh * 0.085f, 34, 74); var at = p.At; var q = Quaternion.Euler(0, p.yaw, 0); var face = q * Vector3.forward;
+            airRunBusy |= bit; if (east) fieldNextTraffic = Time.time + 90; var s = p.Spec; bool small = Airline.Small(s); float roll = small ? 7 : 8, fast = Mathf.Clamp(Airline.Legs(s.Id).kmh * 0.085f, 34, 74); var at = p.At; var q = Quaternion.Euler(0, p.yaw, 0); var face = q * Vector3.forward; var dock = DockOf(p);
             // In the plane's order: her stand, out in front of it, the taxiway, the runway.
             var pts = new List<Vector3>(); var sp = new List<float>(); var back = new HashSet<int>(); void A(float x, float y, float z, float v) { pts.Add(V3(x, y, z)); sp.Add(v); } void Put(Vector3 v, float speed) => A(v.x, v.y, v.z, speed); Transform pl;
             if (leaving)
@@ -88,6 +88,12 @@ namespace PocketPet
                 if (east)
                 {
                     int t = FieldTier; float tx = TaxiX(t), x = PocketPet.Town.FieldRunX, z0 = RunZ0(t), z1 = Mathf.Max(RunOut(t), at.z + 60); A(Mathf.Lerp(at.x, tx, 0.5f), 0, at.z, 4); A(tx - 4, 0, at.z + 8, roll); A(tx, 0, at.z + 30, roll); A(tx, 0, z1 - 20, roll); A(x - 6, 0, z1 - 6, 6); A(x + 3, 0, z1 - 14, 5); A(x, 0, z1 - 34, 6); A(x, 0, z1 - 210, fast * 0.6f); A(x, 0, z1 - 430, fast * 0.95f); A(x, 26, z0 - 10, fast * 1.1f); A(x, 95, 330, fast * 1.2f); A(x + 40, 230, -300, fast * 1.25f);
+                }
+                else if (dock != null)
+                {
+                    // Pushed back onto the lane, west and north round to the long runway, off to the east.
+                    float x = OnTheLane(dock).at.x, z = OnTheLane(dock).at.z, run = PocketPet.Town.LongZ, tx = PocketPet.Town.LongTaxiX; back.Add(0); A(x, 0, z, 2.5f); if (dock.Yaw != 90) { A(x - 14, 0, z, 4); A(LaneWest + 14, 0, z, 14); } A(LaneWest, 0, z + 16, 9); A(LaneWest, 0, PocketPet.Town.TaxiZ - 10, 12); A(LaneWest - 16, 0, PocketPet.Town.RunwayZ, 9); A(tx + 16, 0, PocketPet.Town.RunwayZ, 12); A(tx, 0, PocketPet.Town.RunwayZ + 16, 9); A(tx, 0, run - 16, 15); A(tx + 10, 0, run - 3, 7); A(tx + 34, 0, run, 9);
+                    A(tx + 240, 0, run, fast * 0.6f); A(tx + 470, 0, run, fast * 0.95f); A(tx + 830, 24, run, fast * 1.1f); A(tx + 1310, 95, run, fast * 1.2f); A(tx + 2010, 230, run + 60, fast * 1.25f);
                 }
                 else
                 {
@@ -101,12 +107,16 @@ namespace PocketPet
                 {
                     int t = FieldTier; float tx = TaxiX(t), x = PocketPet.Town.FieldRunX, z0 = RunZ0(t); A(x, 250, z0 - 1500, fast * 1.2f); A(x, 120, z0 - 800, fast * 1.1f); A(x, 42, z0 - 280, fast); A(x, 7, z0 - 20, fast * 0.9f); A(x, 0, z0 + 90, fast * 0.85f); float stop = Mathf.Min(RunZ1(t) - 60, Mathf.Max(z0 + (small ? 260 : 470), Mathf.Min(at.z - 60, RunOut(t) - 30))); if (stop - z0 > 700) A(x, 0, z0 + 480, 30); A(x, 0, stop, 11); A(x - 6, 0, stop + 16, roll); A(tx, 0, stop + 26, roll); float dz = Mathf.Sign(at.z - stop - 26); A(tx, 0, at.z - dz * 14, roll); A(tx - 3, 0, at.z + dz * 5, 4);
                 }
+                else if (dock != null)
+                {
+                    float x = OnTheLane(dock).at.x, z = OnTheLane(dock).at.z, run = PocketPet.Town.LongZ, tx = PocketPet.Town.LongTaxiX; A(3000, 260, run, fast * 1.2f); A(2200, 120, run, fast * 1.1f); A(1680, 38, run, fast); A(1440, 5, run, fast * 0.9f); A(1320, 0, run, fast * 0.85f); A(700, 0, run, 34); A(tx + 60, 0, run, 14); A(tx, 0, run - 18, 9); A(tx, 0, PocketPet.Town.RunwayZ + 16, 15); A(tx + 16, 0, PocketPet.Town.RunwayZ, 9); A(LaneWest - 14, 0, PocketPet.Town.RunwayZ, 12); A(LaneWest, 0, PocketPet.Town.TaxiZ, 9); if (dock.Yaw == 90) A(LaneWest, 0, z + 20, 9); else { A(LaneWest, 0, z + 16, 12); A(LaneWest + 16, 0, z, 9); A(x - 18, 0, z, 12); }
+                }
                 else
                 {
                     const float Lane = 1688, Run = PocketPet.Town.LongZ; float Out = at.x < 1072 ? PocketPet.Town.FleetOutX : 1360; A(-1700, 260, Run, fast * 1.2f); A(-900, 120, Run, fast * 1.1f); A(-380, 38, Run, fast); A(-140, 5, Run, fast * 0.9f); A(-20, 0, Run, fast * 0.85f); A(Mathf.Min(420, Out - 460), 0, Run, 34); A(Out - 120, 0, Run, 16); A(Out - 22, 0, Run + 3, 8); A(Out, 0, Run + 34, roll); A(Out, 0, Lane - 18, roll); bool tall = Mathf.Abs(face.z) > 0.5f; float lead = tall ? at.x : 1490, dir = Mathf.Sign(lead - Out); A(Out + dir * 16, 0, Lane, 6); if (Mathf.Abs(lead - Out) > 40) A(lead - dir * 6, 0, Lane, roll); if (!tall) A(1494, 0, Mathf.Lerp(Lane, at.z, 0.5f), 4);
                 }
-                // Past her stand, then a tug pushes her in tail first.
-                int turn = pts.Count; Put(at + way * 1.5f + (east ? Vector3.zero : Vector3.zero), 2.5f); back.Add(turn); Put(at + way * 0.6f, 2); back.Add(turn + 1); Put(at, 1); pl = Airframe.Parked(transform, s.Name, pts[0], 0, s, p.Paint); pl.rotation = Quaternion.LookRotation(Flat(pts[1] - pts[0]));
+                // Past her stand, then a tug pushes her in tail first. At a gate she noses in.
+                int turn = pts.Count; if (dock != null) { Put(at - face * 14, 4); Put(at, 1.2f); } else { Put(at + way * 1.5f + (east ? Vector3.zero : Vector3.zero), 2.5f); back.Add(turn); Put(at + way * 0.6f, 2); back.Add(turn + 1); Put(at, 1); } pl = Airframe.Parked(transform, s.Name, pts[0], 0, s, p.Paint); pl.rotation = Quaternion.LookRotation(Flat(pts[1] - pts[0]));
             }
             var hum = pl.gameObject.AddComponent<AudioSource>(); hum.clip = s.Power == AirSpec.Drive.Nose || s.Props ? CarSound.Clip("propeller") : AirSounds.Clip("takeoff"); hum.spatialBlend = 1; hum.minDistance = 26; hum.maxDistance = 900; hum.rolloffMode = AudioRolloffMode.Logarithmic; hum.loop = true; hum.volume = 0; if (hum.clip != null) hum.Play(); var last = pl.position;
             yield return FlyAlong(pl, pts, sp, null, back, () => { float v = (pl.position - last).magnitude / Mathf.Max(0.001f, Time.deltaTime); last = pl.position; hum.volume = Mathf.MoveTowards(hum.volume, Mathf.Clamp01(0.12f + v / fast * 0.8f) * 0.8f, Time.deltaTime * 0.5f); hum.pitch = Mathf.Lerp(0.7f, 1.05f, v / fast); });

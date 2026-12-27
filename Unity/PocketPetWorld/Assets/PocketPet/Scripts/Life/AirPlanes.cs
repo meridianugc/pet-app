@@ -11,6 +11,7 @@ namespace PocketPet
         public string id, tail;                                          // the model, and the number on its side
         public string name = "", body = "#F4F5F7", fin = "#12315E", stripe = "#2D6CDF", engine = "#12315E";
         public int stand;                                               // her number on Fleet Row, counted from 1
+        public int gate;                                                // her gate at Maple International, counted from 1, if you rent her one
         public int find;                                                // one of the ten lost planes, counted from 1
         public string nick = ""; public int quirk, quirkAt, nickAt, dents, best = -1; public float fame; public List<string> log = new List<string>();
         public bool leased; public int paid, daily, missed, shopDay, since, flights; public float hours;

@@ -13,6 +13,7 @@ namespace PocketPet
         class CabinVisit
         {
             public Stood St; public Skylark Ship; public AirCabin C; public Vector3 Me; public float Yaw, Pitch, Eye, Steps; public AirCabin.Spot Seat; public bool Pit, Away, Air;
+            public JetWay Way; public bool Aboard, Met;      // came down a jet bridge (LifeMaple.cs)
             public float Far, Near, Fov, Pushing; public int Finger = -99;
         }
         CabinVisit inCabin;
@@ -29,11 +30,11 @@ namespace PocketPet
         void ReadyTick(Stood st)
         {
             if (readyFor != st) { DropReady(); readyFor = st; }
-            if (st == null || readyStep >= 3 || Time.unscaledTime < readyDue) return; readyDue = Time.unscaledTime + 0.12f; Beyond.Prepare(Town);
+            if (st == null || readyStep >= 3 || Time.unscaledTime < readyDue) return; readyDue = Time.unscaledTime + 0.12f; Beyond.Prepare(Town); Airframe.DoorOpen = st.Con != null;
             if (readyStep == 0) { readyShip = Skylark.Build(transform, st.At, st.Yaw, st.Own == null && st.Lost == null ? AirSpec.Fitted(st.S.Id, new AirFit()) : st.S, st.Paint); readyShip.enabled = false; readyShip.gameObject.SetActive(false); }
             else if (readyStep == 1) { readyShip.SetMap(TownPicture()); readyShip.Close(true); }
             else readyCabin = readyShip.Air.Cabin(readyShip.transform);
-            readyStep++;
+            Airframe.DoorOpen = false; readyStep++;
         }
 
         void DropReady() { if (readyShip != null) FreePlane(readyShip.transform); readyShip = null; readyCabin = null; readyFor = null; readyStep = 0; }
@@ -65,8 +66,8 @@ namespace PocketPet
         /// The outside again: your feet on the ground at the bottom of the steps.
         void OffPlane()
         {
-            var o = inCabin; if (o == null || o.Air) return; TripLeft(o.St); DropSeats(); CabinOver(); FreePlane(o.Ship.transform); var st = o.St; if (st.T != null) st.T.gameObject.SetActive(true);
-            var foot = st.At + Quaternion.Euler(0, st.Yaw, 0) * (st.S.Foot + Vector3.left * 0.5f); if (st.S.SitOnly)
+            var o = inCabin; if (o == null || o.Air) return; if (o.Way != null) { BackToTheHall(); return; } TripLeft(o.St); DropSeats(); CabinOver(); FreePlane(o.Ship.transform); var st = o.St; if (st.T != null) st.T.gameObject.SetActive(true);
+            var foot = DockOf(st.Own) is MapleGates.Stand dock ? dock.Steps.at - dock.Steps.up * 0.8f : st.At + Quaternion.Euler(0, st.Yaw, 0) * (st.S.Foot + Vector3.left * 0.5f); if (st.S.SitOnly)
             {
                 // Down off the wing, to the nearest ground clear of her.
                 bool Clear(Vector3 p) => !Town.Solids.Exists(r => p.x > r.xMin - 0.3f && p.x < r.xMax + 0.3f && p.z > r.yMin - 0.3f && p.z < r.yMax + 0.3f); var from = foot; for (int i = 0; i < 96 && !Clear(foot); i++) foot = from + Quaternion.Euler(0, st.Yaw - 90 + (i % 2 == 0 ? 1 : -1) * (i % 12) * 15, 0) * Vector3.forward * (0.5f + i / 12 * 0.6f);
@@ -102,7 +103,7 @@ namespace PocketPet
             else if (o.Seat != null) { head = o.Seat.At + new Vector3(0, 1.17f, 0) + SeatLook(o.Seat) * 0.06f; o.Eye = head.y; }
             else { float up = o.Me.y + o.C.Tall + Mathf.Abs(Mathf.Sin(o.Steps / 0.72f * Mathf.PI)) * 0.022f; o.Eye = Mathf.Lerp(o.Eye, up, 1 - Mathf.Exp(-dt * 11)); head = new Vector3(o.Me.x, o.Eye, o.Me.z); side = Mathf.Sin(o.Steps / 0.72f * Mathf.PI) * 0.25f; }
             var cam = Rig.Cam; cam.transform.SetPositionAndRotation(t.TransformPoint(head), t.rotation * Quaternion.Euler(o.Pitch, o.Yaw, side)); cam.nearClipPlane = 0.05f; cam.fieldOfView = 64; Rig.Focus = t.TransformPoint(head); Rig.Yaw = t.eulerAngles.y + o.Yaw;
-            CabinHint(o);
+            BridgeTick(o); if (o.Way == null || o.Aboard) CabinHint(o);
         }
 
         /// A finger anywhere but on the stick or a button turns your head.
@@ -119,11 +120,11 @@ namespace PocketPet
         /// Walking on through the door you came in by takes you down the steps.
         void WalkedOut(CabinVisit o, Vector3 way)
         {
-            if (o.Air || veil > 0) return; foreach (var s in o.C.Spots)
+            if (o.Air || veil > 0 || veilTo > 0) return; foreach (var s in o.C.Spots)
             {
-                if (s.Kind != "out") continue; var to = s.At - o.Me; if (Mathf.Abs(to.y) > 1) continue; to.y = 0; float far = to.magnitude; if (far > 1.7f) { o.Away = true; continue; }
+                if (s.Kind != "out" && s.Kind != "hall" && s.Kind != "ramp") continue; var to = s.At - o.Me; if (Mathf.Abs(to.y) > 1) continue; to.y = 0; float far = to.magnitude; if (far > 1.7f) { o.Away = true; continue; }
                 var door = Quaternion.Euler(0, s.Yaw, 0) * Vector3.forward; if (Vector3.Dot(way.normalized, door) < 0.75f) { o.Away = o.Away || far > 0.9f; continue; }
-                if (o.Away && far < Mathf.Max(0.62f, s.Near - 0.35f)) { OffPlane(); return; }
+                if (o.Away && far < Mathf.Max(0.62f, s.Near - 0.35f)) { if (s.Kind == "ramp") ToTheRamp(); else OffPlane(); return; }
             }
         }
 
@@ -165,6 +166,8 @@ namespace PocketPet
                 case "seat": case "bed": if (SitterAt(s) is Sitter mate) return new MainAct { Say = "Say hello", Icon = "waving-hand", Tap = () => TalkTo(mate) }; return new MainAct { Say = "Sit", Icon = "chair", Tap = () => { o.Seat = s; o.Pushing = 0; var l = SeatLook(s); o.Yaw = Mathf.Atan2(l.x, l.z) * Mathf.Rad2Deg; o.Pitch = 2; AirSounds.Under("cloth", 0.5f); } };
                 case "pit": if (o.Air) return new MainAct { Say = trip != null && trip.Crew ? "Take over" : "Take the controls", Icon = "pilot", Tap = TakeOver }; return new MainAct { Say = "Pilot's seat", Icon = "airplane", Tap = Buckle };
                 case "out": if (o.Air) return new MainAct { Say = "", Off = true }; return new MainAct { Say = "Get off", Icon = "door", Tap = OffPlane };
+                case "hall": return new MainAct { Say = "To the gate", Icon = "door", Tap = OffPlane };
+                case "ramp": return new MainAct { Say = "To the ramp", Icon = "door", Tap = ToTheRamp };
                 case "galley": return new MainAct { Say = "Coffee", Icon = "hot-beverage", Tap = () => CabinTreat("hot-beverage", Need.Hunger, 22, Need.Energy, 12, "Hot coffee, and a cookie from the drawer.") };
                 case "bar": return new MainAct { Say = "Drink", Icon = "cocktail-glass", Tap = () => CabinTreat("cocktail-glass", Need.Fun, 24, Need.Social, 6, "Ice, lime, and a view over the wing.") };
                 default: return new MainAct { Say = "Restroom", Icon = "toilet", Tap = () => CabinTreat("toilet", Need.Bladder, 100, Need.Hygiene, 8, "Smaller than home, but it works.") };
@@ -182,11 +185,11 @@ namespace PocketPet
         /// The plane you're flying that's yours, leased, or out on a test flight; and its cabin.
         Stood flight; AirCabin flightCabin;
 
-        string FlyBlockMine(Stood st) => st.Own != null && AirAway(st.Own) ? "Your crew has her out on a trip" : fieldFlying ? "Something's already flying" : st.Own != null && st.Own.shopDay > Save.day ? "She's in the shop until day " + st.Own.shopDay : st.Own != null && st.Own.missed >= 2 ? "The bank has her locked until you catch up" : null;
+        string FlyBlockMine(Stood st) => st.Con != null && st.Own == null ? "She belongs to " + st.Paint.Name + ". They'd notice" : st.Own != null && AirAway(st.Own) ? "Your crew has her out on a trip" : fieldFlying ? "Something's already flying" : st.Own != null && st.Own.shopDay > Save.day ? "She's in the shop until day " + st.Own.shopDay : st.Own != null && st.Own.missed >= 2 ? "The bank has her locked until you catch up" : null;
 
         void TakeControls()
         {
-            var o = inCabin; if (o == null || InPlane || fieldFlying) return; var st = o.St; var ship = o.Ship; var cabin = o.C; CabinOver();
+            var o = inCabin; if (o == null || InPlane || fieldFlying) return; var st = o.St; if (st.Con != null) { OutToFly(); return; } if (FromTheGate(st)) return; var ship = o.Ship; var cabin = o.C; CabinOver();
             lentFree = false; TwinGone(); lentPlaneOut = planeOut; lentOut = true; planeOut = false; PlaneSolid(false); keptPlane = fieldPlane; if (keptPlane != null) keptPlane.gameObject.SetActive(false); if (fieldPlaneThing != null) fieldPlaneThing.gameObject.SetActive(false);
             Unstand(st); flight = st; flightCabin = cabin; fieldPlane = ship.transform; Board(true); if (!InPlane) { flight = null; return; }
             OwnWays(); CheckStart(); if (st.S.Power != AirSpec.Drive.Tail && st.S.Power != AirSpec.Drive.Wing) PlayClip(CarSound.Clip("propstart"), 0.6f); flyFuel = st.Own != null ? st.Own.fuel : 1; FlyView1(true); if (st.Own != null) st.Own.land = ""; if (trip != null && trip.St == st) { TripStart(); return; } if (st.Own == null) Hud.Say("Twenty minutes, she says. Bring her back in one piece.", Hud.Mint, 4);
@@ -203,7 +206,7 @@ namespace PocketPet
             // The field's own plane stands where it stood.
             fieldPlane = null; PutKestrelAway(); if (fieldPlane != null) { PlaneSolid(true); if (planeOut) PlaneSpot(planeAt, planeAtYaw); else PlaneSpot(fieldPark, fieldParkYaw); } flySky = fieldPlane != null ? fieldPlane.GetComponent<Skylark>() : null;
             st.At = p; st.Yaw = yaw; if (st.Own != null) { st.Own.At = p; st.Own.yaw = yaw; st.Own.land = Abroad.Here != null ? Abroad.Here.Id : ""; st.Own.landDay = Save.day; st.Own.fuel = flyFuel; st.Own.flights++; st.Own.hours += flySince / 60; WornByFlying(st.Own); PlaneFlown(st.Own); }
-            Stand(st); GoInside(st, ship, cabin); Buckle(); if (crewSeat != null) { inCabin.Pit = false; inCabin.Seat = crewSeat; inCabin.Yaw = crewYaw; crewSeat = null; } TripParked(); if (st.S.SitOnly && trip == null) StartCoroutine(OutWhenStopped(ship));
+            Stand(st); GoInside(st, ship, cabin); Buckle(); if (crewSeat != null) { inCabin.Pit = false; inCabin.Seat = crewSeat; inCabin.Yaw = crewYaw; crewSeat = null; } TripParked(); if (st.S.SitOnly && trip == null) StartCoroutine(OutWhenStopped(ship)); else ToTheGate(st);
         }
 
         /// Back in the pilot's seat with her in the air. If your crew had her, they slide over.

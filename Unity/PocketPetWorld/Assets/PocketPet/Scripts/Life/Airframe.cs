@@ -62,6 +62,8 @@ namespace PocketPet
         /// Set while Parked makes a plane you only see from outside: the same shape from far fewer pieces, nothing on it moves,
         /// and all of it goes into one kit (host), so a ramp full of them costs little.
         static bool coarse; static Kit host;
+        /// Built with the front left door standing open, for a jet bridge or a real way in.
+        public static bool DoorOpen; readonly bool ajar = DoorOpen && !coarse;
         /// Set to -1 or 1 while making a plane whose engine on that side is opened up; whoever opens it draws what is under the cowls.
         public static int Bare;
         static Kit NewKit() => new Kit { Chart = coarse };
@@ -263,6 +265,8 @@ namespace PocketPet
             var rows = new List<float>(); foreach (float u in coarse ? new[] { 0.0005f, 0.03f, 0.1f, 0.22f, 0.36f, 0.5f, 0.7f } : new[] { 0.0005f, 0.004f, 0.012f, 0.026f, 0.046f, 0.075f, 0.11f, 0.15f, 0.2f, 0.25f, 0.3f, 0.34f, 0.38f, 0.42f, 0.46f, 0.51f, 0.57f, 0.65f, 0.74f, 0.85f }) rows.Add(u * S.NoseLen); if (S.WindowsFrom > S.NoseLen * 1.06f) { int more = Mathf.CeilToInt((S.WindowsFrom - S.NoseLen) / (coarse ? 3f : 0.8f)); for (int i = 0; i < more; i++) rows.Add(Mathf.Lerp(S.NoseLen, S.WindowsFrom, i / (float)more)); }
             int first = rows.Count; float d = S.WindowsFrom; rows.Add(d); while (d < S.WindowsTo - 0.01f) { d = coarse ? Mathf.Min(d + S.Pitch * 12, S.WindowsTo) : d + S.Pitch; rows.Add(d); } int last = rows.Count - 1;
             while (d < S.Length - 1.4f * U) { d += (coarse ? 2.2f : 0.8f) * Mathf.Min(L, 1); rows.Add(Mathf.Min(d, S.Length - 1.2f * U)); } foreach (float u in new[] { 0.8f, 0.45f, 0.2f, 0.06f, 0f }) rows.Add(S.Length - u * U);
+            // An open door has its own edges in the skin.
+            float doorA = S.Entry - DoorHalf, doorB = S.Entry + DoorHalf; if (ajar) { rows.RemoveAll(q => q > doorA + 0.001f && q < doorB - 0.001f); first = rows.FindIndex(q => q >= S.WindowsFrom - 0.0001f); foreach (float cut in new[] { doorA, doorB }) { int at = rows.FindIndex(q => q > cut); if (at < 0) at = rows.Count; rows.Insert(at, cut); if (at <= first) first++; } last = rows.FindLastIndex(q => q <= S.WindowsTo + 0.0001f); }
             // The tail's color runs down the body as a slanted band that follows the front of the fin.
             float paintAt = S.FinD - 1.6f * U, lean = S.Tall * 0.38f; int band = 0; if (coarse) { rows.Add(paintAt - 0.02f); rows.Add(paintAt + 0.42f * U); rows.Sort(); } for (int i = 0; i < rows.Count; i++) if (rows[i] < paintAt) band = i;
             float Lean(float at) => lean * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(paintAt - 3.4f * U, paintAt - 0.4f * U, at)) * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(paintAt + 1.2f * U, S.Length - 1.2f * U, at)));
@@ -270,7 +274,12 @@ namespace PocketPet
             var g = new Vector3[rows.Count, ring.Length]; for (int i = 0; i < rows.Count; i++) for (int j = 0; j < ring.Length; j++) g[i, j] = Skin(rows[i] + Lean(rows[i]) * Tip(ring[j]), ring[j]);
             Material Paint(int i, int j) { int q = j >= h - 1 ? j - (h - 1) : h - 2 - j; if (i >= band + 1) return tailM; if (i == band) return stripe; return coarse ? q >= 7 ? belly : q == 6 ? stripe : skin : q >= 13 ? belly : q == 12 ? stripe : skin; }
             bool Door(float at) { foreach (float o in S.Doors) if (Mathf.Abs(at - o) < DoorHalf + S.Pitch * 0.83f) return true; return false; }
-            k.Sheet(g, (i, j) => { int q = j >= h - 1 ? j - (h - 1) : h - 2 - j; return !coarse && q == Belt && i >= first && i < last && !Door((rows[i] + rows[i + 1]) / 2) ? null : Paint(i, j); });
+            float openTop = AngleAt(DoorTop), openLow = AngleAt(DoorFoot); bool Gone(int i, int j) { if (!ajar) return false; float mid = (rows[i] + rows[i + 1]) / 2; return mid > doorA && mid < doorB && ring[j + 1] > -openLow && ring[j] < -openTop; }
+            if (ajar) for (int i = 0; i + 1 < rows.Count; i++) for (int j = 0; j + 1 < ring.Length; j++) if (Gone(i, j))
+            {
+                if (ring[j] < -openLow - 0.01f) Patch(k, Paint(i, j), new Vector2(rows[i], ring[j]), new Vector2(rows[i], -openLow), new Vector2(rows[i + 1], -openLow), new Vector2(rows[i + 1], ring[j]), 0, 1, 1); if (ring[j + 1] > -openTop + 0.01f) Patch(k, Paint(i, j), new Vector2(rows[i], -openTop), new Vector2(rows[i], ring[j + 1]), new Vector2(rows[i + 1], ring[j + 1]), new Vector2(rows[i + 1], -openTop), 0, 1, 1);
+            }
+            k.Sheet(g, (i, j) => { if (Gone(i, j)) return null; int q = j >= h - 1 ? j - (h - 1) : h - 2 - j; return !coarse && q == Belt && i >= first && i < last && !Door((rows[i] + rows[i + 1]) / 2) ? null : Paint(i, j); });
             // The upper deck has its own row.
             if (S.Upper > 0) for (float at = S.NoseLen * 1.0f; at < S.UpperTo * 0.80f; at += S.Pitch) foreach (int s in new[] { -1, 1 })
             {
@@ -327,14 +336,14 @@ namespace PocketPet
             foreach (float z in new[] { -0.6f, -0.2f, 0.2f, 0.6f }) { var p = Skin(d + z * half, -up + 1); k.Box(metal, p + Out(d + z * half, -up) * 0.02f, V(0.10f, 0.08f, 0.22f), 0, 0.5f, true, true); } for (int i = 0; i < 3; i++) Patch(k, stripe, new Vector2(d - half * 0.7f + i * half * 0.5f, -(up + low) / 2 + 3), new Vector2(d - half * 0.7f + i * half * 0.5f, -(up + low) / 2 - 3), new Vector2(d - half * 0.45f + i * half * 0.5f, -(up + low) / 2 - 3), new Vector2(d - half * 0.45f + i * half * 0.5f, -(up + low) / 2 + 3), 0.012f, 1, 1);
         }
 
-        float DoorHalf => S.U < 0.55f ? 0.36f : 0.43f; float DoorTop => S.Mid + Mathf.Min(S.Tall * 0.279f, 1.12f); float DoorFoot => S.Mid - Mathf.Min(S.Tall * (S.U < 0.55f ? 0.3f : 0.18f), 0.9f);
+        float DoorHalf => S.U < 0.55f ? 0.36f : 0.43f; float DoorTop => S.Mid + (ajar ? Mathf.Min(CabinFloor - S.Mid + 1.92f, S.Tall * 0.36f) : Mathf.Min(S.Tall * 0.279f, 1.12f)); float DoorFoot => S.Mid - Mathf.Min(S.Tall * (S.U < 0.55f ? 0.3f : 0.18f), 0.9f);
         void Doors(Kit k)
         {
             foreach (int s in new[] { -1, 1 })
             {
                 Vector2[] Side(Vector2[] p) { for (int i = 0; i < p.Length; i++) p[i].y *= s; return p; }
                 // Passenger doors, with a handle and a little window; the exits over the wing; the holds on the right.
-                if (s < 0 || !S.LeftDoorOnly) foreach (float d in S.Doors) { float a0 = AngleAt(DoorTop), a1 = AngleAt(DoorFoot), dh = DoorHalf; Line(k, seam, 0.028f, true, Side(Rounded(d - dh, d + dh, a0, a1, 0.12f, 4))); if (coarse) continue; Patch(k, glass, new Vector2(d - 0.09f, s * (beltHigh + 1)), new Vector2(d + 0.09f, s * (beltHigh + 1)), new Vector2(d + 0.09f, s * (beltLow - 2)), new Vector2(d - 0.09f, s * (beltLow - 2)), 0.008f, 2, 2); var at = Skin(d + 0.26f, s * 88) + Out(d + 0.26f, s * 88) * 0.02f; k.Box(metal, at, V(0.03f, 0.05f, 0.2f), 0, 0.5f, true, true); }
+                if (s < 0 || !S.LeftDoorOnly) foreach (float d in S.Doors) { float a0 = AngleAt(DoorTop), a1 = AngleAt(DoorFoot), dh = DoorHalf; Line(k, seam, 0.028f, true, Side(Rounded(d - dh, d + dh, a0, a1, 0.12f, 4))); if (coarse) continue; if (ajar && s < 0 && d == S.Entry) { Leaf(k, d, dh, a0, a1); continue; } Patch(k, glass, new Vector2(d - 0.09f, s * (beltHigh + 1)), new Vector2(d + 0.09f, s * (beltHigh + 1)), new Vector2(d + 0.09f, s * (beltLow - 2)), new Vector2(d - 0.09f, s * (beltLow - 2)), 0.008f, 2, 2); var at = Skin(d + 0.26f, s * 88) + Out(d + 0.26f, s * 88) * 0.02f; k.Box(metal, at, V(0.03f, 0.05f, 0.2f), 0, 0.5f, true, true); }
                 foreach (float d in S.SideDoors) Line(k, seam, 0.018f, true, Side(Rounded(d - S.Pitch * 0.62f, d + S.Pitch * 0.62f, AngleAt(S.Mid + S.WinTop + 0.05f), AngleAt(S.Mid - S.Tall * 0.36f), 0.07f, 4)));
                 if (s < 0 && S.Fit != null && S.Fit.Freight && S.U > 0.4f) CargoDoor(k); else if (s < 0 && S.BigDoor > 0) Line(k, seam, 0.022f, true, Side(Rounded(S.BigDoor - 0.62f, S.BigDoor + 0.62f, AngleAt(S.Mid + S.WinTop + 0.06f), AngleAt(S.Mid - S.Tall * 0.33f), 0.07f, 4)));
                 if (coarse) continue;
@@ -345,6 +354,14 @@ namespace PocketPet
             // Where the radome ends.
             if (S.Cowl) return;
             var round = new Vector2[41]; for (int i = 0; i <= 40; i++) round[i] = new Vector2(S.NoseLen * 0.17f, i * 9 - 180); Line(k, seam, 0.014f, false, round);
+        }
+
+        /// The front door swung out and forward, flat along the body: its skin, its padded back's edge, the little window, and the two arms it hangs from.
+        void Leaf(Kit k, float d, float dh, float top, float low)
+        {
+            float m = d - dh * 2 - 0.16f; Patch(k, skin, new Vector2(m - dh, -top), new Vector2(m - dh, -low), new Vector2(m + dh, -low), new Vector2(m + dh, -top), 0.20f, 6, 2); Line(k, metal, 0.03f, true, new[] { new Vector2(m - dh, -top), new Vector2(m + dh, -top), new Vector2(m + dh, -low), new Vector2(m - dh, -low) });
+            Patch(k, glass, new Vector2(m - 0.09f, -(beltHigh + 1)), new Vector2(m - 0.09f, -(beltLow - 2)), new Vector2(m + 0.09f, -(beltLow - 2)), new Vector2(m + 0.09f, -(beltHigh + 1)), 0.21f, 2, 2);
+            foreach (float a in new[] { Mathf.Lerp(top, low, 0.3f), Mathf.Lerp(top, low, 0.7f) }) k.Tube(metal, Skin(d - dh, -a), Skin(m + dh * 0.4f, -a) + Out(m + dh * 0.4f, -a) * 0.17f, 0.035f, 6);
         }
 
         /// On a small body the same panes reach further round, so the pilots see out as well.

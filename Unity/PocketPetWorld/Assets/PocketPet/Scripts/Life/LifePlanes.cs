@@ -13,9 +13,10 @@ namespace PocketPet
         class Stood
         {
             public AirSpec S; public OwnedPlane Own; public Vector3 At, BaseAt; public float Yaw, BaseYaw; public bool Up, Back; public int Look;
+            public Workplace.ConGate Con; public Jet.Livery Wear;      // at a gate, seen from inside the concourse
             public LostPlane Lost; public int Which, Done; public bool Home;      // one that isn't flying yet: out where it was lost, or in the yard
             public Transform T, Bits; public Thing Door, Deal; public readonly List<Rect> Solids = new List<Rect>(); public readonly List<(Rect r, float low, float high)> Tops = new List<(Rect, float, float)>();
-            public Jet.Livery Paint => Own != null ? Own.Paint : SummitPaint[Look % SummitPaint.Length];
+            public Jet.Livery Paint => Wear != null ? Wear : Own != null ? Own.Paint : SummitPaint[Look % SummitPaint.Length];
         }
         readonly List<Stood> stood = new List<Stood>(); string stoodFor; float stoodDue;
 
@@ -54,7 +55,7 @@ namespace PocketPet
         static (Vector3 at, float yaw) SummitSpot(string id) { foreach (var (n, at, yaw) in PocketPet.Town.SummitStands) if (n == id) return (at, yaw); return (V3(1340, 0, 1690), 180); }
 
         /// Her own stand when she isn't at your field: Summit's, or the yard for one you brought back.
-        static (Vector3 at, float yaw) HomeOf(OwnedPlane p) => p.find > 0 ? LostPlane.Yard[p.find - 1] : p.stand > 0 ? PocketPet.Town.FleetSpot(p.stand, p.Spec) : SummitSpot(p.id);
+        static (Vector3 at, float yaw) HomeOf(OwnedPlane p) => p.gate > 0 && MapleGates.Of(p.gate - 1) is MapleGates.Stand dock ? (dock.Spot(p.Spec), dock.Yaw) : p.find > 0 ? LostPlane.Yard[p.find - 1] : p.stand > 0 ? PocketPet.Town.FleetSpot(p.stand, p.Spec) : SummitSpot(p.id);
         /// The smallest free stand on Fleet Row she fits, or 0.
         int FleetFree(AirSpec s) { int best = 0; float low = 999; var all = PocketPet.Town.FleetStands; for (int i = 0; i < all.Length; i++) if (s.Span * 2 <= all[i].wide && s.Length <= (all[i].wide > 60 ? 78 : all[i].wide > 30 ? 50 : 30) && all[i].wide < low && !Save.planes.Exists(p => p.stand == i + 1)) { low = all[i].wide; best = i + 1; } return best; }
         bool OwnedAt(string id, Vector3 at) => Save.planes.Exists(p => p.id == id && p.find == 0 && Flat(p.At - at).magnitude < 12);
@@ -83,7 +84,7 @@ namespace PocketPet
             if (Town == null || InPlane && flight == null && flyCrashed) return; if (inCabin == null || !inCabin.Air) AboardTick(); if (InPlane) FlightCabinTick();
             var me = InPlane && flyer != null ? flyer.Pos : InCar && MyCar != null ? MyCar.transform.position : You.transform.position; if (InCabin && !inCabin.Air || aloft != null) return; bool away = Abroad.Here != null; if (!away && Time.unscaledTime >= stoodDue) LostTick(me); VanTick(me);
             // The one you're walking up to gets its insides ready.
-            Stood near = null; float low = 26; if (!InPlane && !InCar && !fieldFlying) foreach (var st in stood) if (st.Up && st.Lost == null) { float d = Flat(DoorAt(st) - me).magnitude; if (d < low) { low = d; near = st; } }
+            Stood near = GateReady(me); if (near != null) { ReadyTick(near); return; } float low = 26; if (!InPlane && !InCar && !fieldFlying) foreach (var st in stood) if (st.Up && st.Lost == null) { float d = Flat(DoorAt(st) - me).magnitude; if (d < low) { low = d; near = st; } }
             if (near != null && low < 17 || readyFor != null && readyFor != near) ReadyTick(near != null && low < 17 ? near : null);
             if (Time.unscaledTime < stoodDue) return; stoodDue = Time.unscaledTime + 0.3f; PlanStood(); float show = InPlane ? 1300 : 700; Stood next = null; float best = show;
             foreach (var st in stood)
@@ -95,7 +96,7 @@ namespace PocketPet
             if (next != null) Stand(next);
         }
 
-        Vector3 DoorAt(Stood st) => st.At + Quaternion.Euler(0, st.Yaw, 0) * st.S.Foot;
+        Vector3 DoorAt(Stood st) => DockOf(st.Own) is MapleGates.Stand dock && Flat(st.At - st.Own.At).magnitude < 3 ? dock.Steps.at : st.At + Quaternion.Euler(0, st.Yaw, 0) * st.S.Foot;
 
         /// Left where a plane can't stay: on a runway, a road, a beach, or anywhere that isn't an airport. The ones for sale always go back.
         bool NeedsHome(Stood st)
@@ -127,12 +128,12 @@ namespace PocketPet
             if (st.Up) Unstand(st); st.Up = true; if (st.Lost != null) { StandLost(st); return; } var s = st.S; var turn = Quaternion.Euler(0, st.Yaw, 0); var root = transform; st.At.y = PocketPet.Town.GroundY(st.At.x, st.At.z, st.At.y + 1);
             st.T = Airframe.Parked(root, s.Name, st.At, st.Yaw, s, st.Paint); var bits = new GameObject("Steps and board").transform; bits.SetParent(root, false); bits.SetPositionAndRotation(st.At, turn); st.Bits = bits;
             // The steps go up with the plane, so they aren't in its way when it leaves.
-            var k = new Kit { Chart = true }; s.Steps(k, st.Own != null ? st.Own.fin : "#1C2A44"); k.Build(st.T, "Steps", true, true);
+            var dock = DockOf(st.Own); if (dock == null) { var k = new Kit { Chart = true }; s.Steps(k, st.Own != null ? st.Own.fin : "#1C2A44"); k.Build(st.T, "Steps", true, true); }
             var board = new Kit { Chart = true }; bool sale = st.Own == null; var at = new Vector3(s.Half + 1.6f, 0, s.NoseD + 1.2f); if (sale) Board(board, at); board.Build(bits, "Board", true, true);
             if (sale) { var w = st.At + turn * (at + new Vector3(0, 1.62f, 0.07f)); Town.Sign(w + Vector3.up * 0.30f, st.Yaw, s.Name, "#1C2A44", 2.3f, 0.52f, bits); Town.Sign(w - Vector3.up * 0.26f, st.Yaw, "$" + Millions(s.Card.price), "#B3261E", 2.3f, 0.52f, bits); }
             Block(st, true);
             // Two things to do: go up the steps, and the board (or the nose, when she's yours).
-            var foot = DoorAt(st); st.Door = MtnSpot("planedoor" + s.Id + (st.Own != null ? st.Own.tail : ""), s.Name, foot, st.Yaw + 90, V3(1.6f, 2.2f, 1.2f)); st.Door.Add(new Act { Name = s.SitOnly ? "Climb in" : "Step aboard", Minutes = 0, Door = !s.SitOnly, Dial = true, OnDone = l => l.StepAboard(st) });
+            var foot = DoorAt(st); st.Door = MtnSpot("planedoor" + s.Id + (st.Own != null ? st.Own.tail : ""), s.Name, foot, dock != null ? Quaternion.LookRotation(dock.Steps.up).eulerAngles.y : st.Yaw + 90, V3(1.6f, 2.2f, 1.2f)); st.Door.Add(new Act { Name = s.SitOnly ? "Climb in" : "Step aboard", Minutes = 0, Door = !s.SitOnly, Dial = true, OnDone = l => l.StepAboard(st) });
             var by = st.At + turn * (at + new Vector3(0, 0, 1.5f)); st.Deal = MtnSpot("plane" + s.Id + (st.Own != null ? st.Own.tail : ""), s.Name, by, st.Yaw + 180, V3(2.4f, 2.2f, 0.8f)); st.Deal.Add(new Act { Name = sale ? "See the price" : "Your " + s.Name, Minutes = 0, Dial = true, OnDone = l => l.PlaneDial(st) });
         }
 
@@ -153,7 +154,7 @@ namespace PocketPet
         {
             foreach (var r in st.Solids) { Town.Solids.Remove(r); while (Car.Solids.Remove(r)) { } Abroad.Parked.Remove(r); } st.Solids.Clear(); st.Tops.Clear(); if (!on) return;
             if (st.Lost != null) return; var s = st.S; var q = Quaternion.Euler(0, st.Yaw, 0); bool square = Mathf.Abs(Mathf.DeltaAngle(st.Yaw, Mathf.Round(st.Yaw / 90) * 90)) < 2; var list = new List<Rect>(s.Footprint());
-            if (!s.SitOnly) { float x0 = -s.Half * 0.9f, x1 = s.Foot.x + 0.85f; list.Add(Rect.MinMaxRect(x1, s.Z(s.Entry) - (s.RollUp ? 0.85f : 0.4f), x0, s.Z(s.Entry) + (s.RollUp ? 0.85f : 0.4f))); }
+            if (!s.SitOnly && DockOf(st.Own) == null) { float x0 = -s.Half * 0.9f, x1 = s.Foot.x + 0.85f; list.Add(Rect.MinMaxRect(x1, s.Z(s.Entry) - (s.RollUp ? 0.85f : 0.4f), x0, s.Z(s.Entry) + (s.RollUp ? 0.85f : 0.4f))); }
             if (st.Own == null) list.Add(new Rect(s.Half + 0.45f, s.NoseD + 0.95f, 2.3f, 0.5f));
             void Put(Vector2 mid, float w, float h) { var c = st.At + q * new Vector3(mid.x, 0, mid.y); if (square && Mathf.Abs(Mathf.Sin(st.Yaw * Mathf.Deg2Rad)) > 0.7f) (w, h) = (h, w); var r = new Rect(c.x - w / 2, c.z - h / 2, w, h); Town.Solids.Add(r); Car.Solids.Add(r); st.Solids.Add(r); if (st.At.z < -5000) Abroad.Parked.Add(r); }
             foreach (var r in list)

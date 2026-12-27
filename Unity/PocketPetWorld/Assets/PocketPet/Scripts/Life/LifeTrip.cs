@@ -41,7 +41,7 @@ namespace PocketPet
         /// The key's in your hand: just take her up, or fly one of the airline's flights.
         void StartUp()
         {
-            var o = inCabin; if (o == null) return; var st = o.St; var p = st.Own; string here = PortAt(st.At); if (p == null || !AirOn || here == "") { TakeControls(); return; }
+            var o = inCabin; if (o == null) return; var st = o.St; if (st.Con != null) { OutToFly(); return; } var p = st.Own; string here = PortAt(st.At); if (p == null || !AirOn || here == "") { TakeControls(); return; }
             if (trip != null && trip.St == st) { if (trip.Boarding) { trip.Crew = false; ShutDoors(); } else TakeControls(); return; }
             if (p.trip != null && p.trip.mine && p.trip.there) { var r = Air.Route(p.trip.route); if (r != null) { SetTrip(new MyTrip { St = st, P = p, R = r, T = p.trip, Boarding = true, Seed = UnityEngine.Random.Range(1, 9999) }); return; } p.trip = null; }
             var can = new List<AirRoute>(); foreach (var r in Air.A.routes) if (r.from == here && Air.Cannot(st.S, r) == null) can.Add(r); if (can.Count == 0 || checkNext >= 0) { TakeControls(); return; }

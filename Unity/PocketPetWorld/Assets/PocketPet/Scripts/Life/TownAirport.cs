@@ -38,7 +38,7 @@ namespace PocketPet
         }
         /// Gate stands: where each parked jet's root sits, its yaw, and its gate name.
         public static readonly List<(Vector3 at, float yaw, string gate)> Gates = new List<(Vector3, float, string)>();
-        public readonly List<Jet> ParkedJets = new List<Jet>();
+        public readonly List<Transform> ParkedJets = new List<Transform>();
         /// Stands nobody's at, which the tower sends planes to.
         public static readonly List<(Vector3 at, float yaw, string gate)> FreeStands = new List<(Vector3, float, string)>();
         public Transform AirRoot { get; private set; }

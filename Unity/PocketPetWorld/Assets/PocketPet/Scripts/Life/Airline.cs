@@ -36,7 +36,7 @@ namespace PocketPet
     public class AirlineSave
     {
         public string name = "", hex = "#12315E", trim = "#2D6CDF"; public double clock = 6 * 60; public float stars = 3, fame, hands; public int purse, day, nextRoute = 1, trips, people, paid, rivalAt, oddsFlown; public long earned; public bool open;
-        public bool noRings; public List<AirRoute> routes = new List<AirRoute>(); public List<AirHand> crew = new List<AirHand>(), asking = new List<AirHand>(); public List<AirBuzz> buzz = new List<AirBuzz>(); public List<AirGuest> guests = new List<AirGuest>(); public List<string> news = new List<string>(), rights = new List<string>(), odds = new List<string>();     // rights: cities you may land at
+        public bool noRings; public List<int> gates = new List<int>(); public List<AirRoute> routes = new List<AirRoute>(); public List<AirHand> crew = new List<AirHand>(), asking = new List<AirHand>(); public List<AirBuzz> buzz = new List<AirBuzz>(); public List<AirGuest> guests = new List<AirGuest>(); public List<string> news = new List<string>(), rights = new List<string>(), odds = new List<string>();     // rights: cities you may land at
     }
 
     /// How the airline runs: who wants to fly, when planes leave and come back, what it earns, how people feel about it.
@@ -86,7 +86,11 @@ namespace PocketPet
         public int Runway(AirWorld.Port p, out bool grass) { int st = Stage(); grass = p.Code == "EAS" && st <= 1; return p.Code != "EAS" ? p.Run : st >= 3 ? 1500 : st == 2 ? 1100 : 700; }
 
         /// How many routes you may have open: more gates, more routes.
-        public int MostRoutes => Stage() >= 3 ? 30 : Stage() == 2 ? 10 : 4;
+        public int MostRoutes => (Stage() >= 3 ? 30 : Stage() == 2 ? 10 : 4) + A.gates.Count * 2;
+        /// What a gate at Maple costs a day, out of the purse. The two long stands at the ends of C cost more.
+        public static int GateRent(int g) => g == 17 || g == 23 ? 32000 : 18000;
+        /// A plane with her own gate turns round faster, and people would rather walk down a bridge than out in the rain.
+        static float Bridge(OwnedPlane p) => p.gate > 0 ? 1.12f : 1; static int Turn(OwnedPlane p) => p.gate > 0 ? Turn(p.Spec) * 3 / 4 : Turn(p.Spec);
 
         // ---------- Who wants to go ----------
 
@@ -184,7 +188,7 @@ namespace PocketPet
         {
             var r = Route(slot.route); if (r == null || Busy(p)) return; var s = p.Spec; if (Cannot(s, r) != null || Grounded(p) != null) return; if (p.leased && p.missed >= 2) return; float storm = Storm();
             if (R.NextDouble() < storm * 0.55 - 0.1) { News("The " + s.Name + " to " + r.B.Name + " was called off. Nothing's flying in this."); return; }
-            int n = Daily(r.id); float luck = 0.82f + 0.34f * (float)R.NextDouble(); var t = new AirTrip { route = r.id, left = A.clock, go = Air(s, r.Km), turn = Turn(s), back = Air(s, r.Km) }; t.paxOut = Mathf.Clamp(Mathf.RoundToInt(Fill(s, r, slot.at, n) * luck), 1, Seats(s)); t.paxBack = Mathf.Clamp(Mathf.RoundToInt(Fill(s, r, Mod(slot.at + t.go + t.turn), n) * (0.82f + 0.34f * (float)R.NextDouble())), 1, Seats(s));
+            int n = Daily(r.id); float luck = (0.82f + 0.34f * (float)R.NextDouble()) * Bridge(p); var t = new AirTrip { route = r.id, left = A.clock, go = Air(s, r.Km), turn = Turn(p), back = Air(s, r.Km) }; t.paxOut = Mathf.Clamp(Mathf.RoundToInt(Fill(s, r, slot.at, n) * luck), 1, Seats(s)); t.paxBack = Mathf.Clamp(Mathf.RoundToInt(Fill(s, r, Mod(slot.at + t.go + t.turn), n) * (0.82f + 0.34f * (float)R.NextDouble()) * Bridge(p)), 1, Seats(s));
             // Late: tired people, bad weather, not enough hands on the ground.
             float bad = 0.07f + storm * 0.6f; foreach (var c in A.crew) if (c.plane == p.tail) bad += Mathf.Max(0, c.tired - 60) * 0.004f + Mathf.Max(0, 35 - c.mood) * 0.004f; float gates = (Count(3) + 1f) * (0.6f + 0.08f * Skill(3)) / Mathf.Max(1, Planes.Count); bad += Mathf.Clamp01(0.7f - gates) * 0.22f; float hands = (Count(2) + 0.5f) * (0.6f + 0.08f * Skill(2)) / Mathf.Max(1, Planes.Count); bad += Mathf.Clamp01(0.6f - hands) * 0.22f;
             bad += s.Fit?.Risk ?? 0; bad *= 1 - Tower(p); if (R.NextDouble() < bad) { t.late = 10 + (int)(R.NextDouble() * R.NextDouble() * 90) + (int)(storm * 40); t.left += t.late; }
@@ -194,7 +198,7 @@ namespace PocketPet
         /// You're flying this one yourself, or sitting in the back of it: it leaves when you do.
         public AirTrip Mine(OwnedPlane p, AirRoute r)
         {
-            var s = p.Spec; int n = Mathf.Max(1, Daily(r.id)); var t = new AirTrip { route = r.id, left = A.clock, mine = true, go = Air(s, r.Km), turn = Turn(s), back = Air(s, r.Km) }; int Some(int at) => Mathf.Clamp(Mathf.RoundToInt(Fill(s, r, at, n) * (0.82f + 0.34f * (float)R.NextDouble())), 1, Seats(s)); t.paxOut = Some(Minute); t.paxBack = Some(Mod(Minute + t.go + t.turn)); p.trip = t; Board(p, r, t); return t;
+            var s = p.Spec; int n = Mathf.Max(1, Daily(r.id)); var t = new AirTrip { route = r.id, left = A.clock, mine = true, go = Air(s, r.Km), turn = Turn(p), back = Air(s, r.Km) }; int Some(int at) => Mathf.Clamp(Mathf.RoundToInt(Fill(s, r, at, n) * (0.82f + 0.34f * (float)R.NextDouble()) * Bridge(p)), 1, Seats(s)); t.paxOut = Some(Minute); t.paxBack = Some(Mod(Minute + t.go + t.turn)); p.trip = t; Board(p, r, t); return t;
         }
 
         void Landed(OwnedPlane p, AirTrip t) { }
@@ -218,8 +222,19 @@ namespace PocketPet
         void Midnight()
         {
             A.day++; int pay = 0; foreach (var c in A.crew) { pay += c.wage; c.days++; } if (A.purse >= pay) A.purse -= pay; else { bool any = pay > 0; A.purse = 0; if (any) { foreach (var c in A.crew) c.mood = Mathf.Max(0, c.mood - 9); Say("airpay", "Hank", "The airline couldn't cover everybody's pay today. They won't take that many times."); } }
-            float hands = 0; foreach (var c in A.crew) if (c.role == 2 && Ready(c)) hands += 0.03f + 0.055f * c.skill; A.hands = Mathf.Min(hands * 1.5f, A.hands + hands); Mechanics(); int keep = pay * 2 + 4000 + Planes.Count * 1500; if (A.purse > keep * 1.3f) { int over = (A.purse - keep) / 100 * 100; A.purse -= over; A.paid += over; PayOut(over); }
+            float hands = 0; foreach (var c in A.crew) if (c.role == 2 && Ready(c)) hands += 0.03f + 0.055f * c.skill; A.hands = Mathf.Min(hands * 1.5f, A.hands + hands); Mechanics(); int rent = Rents(); int keep = pay * 2 + rent * 2 + 4000 + Planes.Count * 1500; if (A.purse > keep * 1.3f) { int over = (A.purse - keep) / 100 * 100; A.purse -= over; A.paid += over; PayOut(over); }
             A.buzz.RemoveAll(b => b.until <= A.clock); if (A.routes.Count > 0 && R.NextDouble() < 0.16) Buzz(); Applicants();
+        }
+
+        /// A day's rent for every gate at Maple. One the purse can't cover goes back to the airport; it never comes to you for the money.
+        int Rents()
+        {
+            int all = 0; for (int i = 0; i < A.gates.Count; i++)
+            {
+                int g = A.gates[i], rent = GateRent(g); if (A.purse >= rent) { A.purse -= rent; all += rent; continue; }
+                A.gates.RemoveAt(i--); foreach (var p in Planes) if (p.gate == g + 1) p.gate = 0; Say("gate" + g, "Maple International", "The airline couldn't cover the rent on Gate " + "ABC"[g / 8] + (g % 8 + 1) + ", so it's back with the airport. You can have it again whenever you like.");
+            }
+            return all;
         }
 
         /// Overnight, and whenever one comes home, your mechanics take the worst part first, for as long as their hands and the purse last.

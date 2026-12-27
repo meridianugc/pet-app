@@ -120,6 +120,7 @@ namespace PocketPet
             if (Airline.Freight(S)) bins = false; float F = w.F, wl = S.Mid + S.WinLow - F, wh = S.Mid + S.WinTop - F, C = w.Ceil; bool small = S.U < 0.55f; locker = Mathf.Clamp(InsideAt((d0 + d1) / 2, F + C - 0.35f) - 0.66f, 0.20f, locker);
             // Rows at the edges of the window cells, so the holes line up with the ones in the skin.
             var rows = new List<float> { d0 }; for (float d = S.WindowsFrom; d < S.WindowsTo + 0.01f; d += S.Pitch) if (d > d0 + 0.02f && d < d1 - 0.02f) rows.Add(d); if (rows[rows.Count - 1] < d1 - 0.9f || rows.Count == 1) { float last = rows[rows.Count - 1]; int n = Mathf.CeilToInt((d1 - last) / 0.8f); for (int i = 1; i < n; i++) rows.Add(Mathf.Lerp(last, d1, i / (float)n)); } rows.Add(d1); if (rows[1] - rows[0] > 1.0f) { int n = Mathf.CeilToInt((rows[1] - rows[0]) / 0.8f); float a = rows[0], b = rows[1]; for (int i = 1; i < n; i++) rows.Insert(i, Mathf.Lerp(a, b, i / (float)n)); }
+            float doorA = S.Entry - DoorHalf, doorB = S.Entry + DoorHalf, open = 0; if (ajar && S.Entry > d0 && S.Entry < d1) { open = WayTall(w); rows.RemoveAll(q => q > doorA - 0.05f && q < doorB + 0.05f && q > d0 && q < d1); foreach (float cut in new[] { doorA, doorB }) if (cut > d0 && cut < d1) rows.Add(cut); rows.Sort(); }
             // Up the side: height over the floor, and how far in from the wall.
             var ys = new List<(float y, float x)> { (0, 0), (0.10f, 0), (Mathf.Min(0.42f, wl * 0.55f), 0), (wl, 0), (wh, 0) }; int belt = 3;
             if (small) { float top = S.Belly + S.Tall - 0.05f - F; for (int i = 1; i <= 5; i++) ys.Add((Mathf.Lerp(wh, top, Mathf.Sin(i / 5f * Mathf.PI / 2)), 0)); }
@@ -130,7 +131,9 @@ namespace PocketPet
             {
                 var g = new Vector3[rows.Count, m]; for (int i = 0; i < rows.Count; i++) for (int j = 0; j < m; j++) g[i, j] = V(s * X(rows[i], j), F + ys[j].y, S.Z(rows[i]));
                 bool Cell(int i) { if (!windows) return false; float mid = (rows[i] + rows[i + 1]) / 2; if (rows[i + 1] - rows[i] < S.Pitch * 0.97f || mid < S.WindowsFrom || mid > S.WindowsTo) return false; foreach (float o in S.Doors) if (Mathf.Abs(mid - o) < DoorHalf + S.Pitch * 0.83f) return false; return true; }
-                Soft(w.K, g, V(-s, 0.05f, 0), (i, j) => j == belt && Cell(i) ? null : j < 2 ? w.Shade : bins && !small && j >= 6 && j < 13 ? w.Bin : j > belt + 1 ? w.Ceiling : w.Wall);
+                bool Gone(int i, int j) => open > 0 && s < 0 && (rows[i] + rows[i + 1]) / 2 > doorA && (rows[i] + rows[i + 1]) / 2 < doorB && ys[j].y < open - 0.001f;
+                if (open > 0 && s < 0) for (int i = 0; i + 1 < rows.Count; i++) for (int j = 0; j + 1 < m; j++) if (Gone(i, j) && ys[j + 1].y > open) { float t = (open - ys[j].y) / (ys[j + 1].y - ys[j].y); Pane4(w.K, w.Wall, Vector3.Lerp(g[i, j], g[i, j + 1], t), g[i, j + 1], g[i + 1, j + 1], Vector3.Lerp(g[i + 1, j], g[i + 1, j + 1], t), V(1, 0.05f, 0)); }
+                Soft(w.K, g, V(-s, 0.05f, 0), (i, j) => Gone(i, j) ? null : j == belt && Cell(i) ? null : j < 2 ? w.Shade : bins && !small && j >= 6 && j < 13 ? w.Bin : j > belt + 1 ? w.Ceiling : w.Wall);
                 for (int i = 0; i + 1 < rows.Count; i++) if (Cell(i)) Window(w, g[i, belt], g[i, belt + 1], g[i + 1, belt + 1], g[i + 1, belt], (rows[i] + rows[i + 1]) / 2, s);
                 // The rail along the wall in the airline's color; the seams between lockers, with their catches; the lamps and air over each row.
                 if (small) continue; for (int i = 0; i + 1 < rows.Count; i++) { Vector3 a = V(s * (InsideAt(rows[i], F + 0.44f) - 0.012f), F + 0.44f, S.Z(rows[i])), b = V(s * (InsideAt(rows[i + 1], F + 0.44f) - 0.012f), F + 0.44f, S.Z(rows[i + 1])); w.K.Tube(w.Trim, a, b, 0.012f, 5, false); }
@@ -173,13 +176,25 @@ namespace PocketPet
         }
 
         /// The door you came in by, from inside: its padded panel, the big handle, the slide pack, the little window, and an exit sign over it.
+        float WayTall(CabinWork w) => Mathf.Min(DoorTop + 0.02f - w.F, w.Ceil - 0.12f);
         void Way(CabinWork w, float d, int s, bool out1)
         {
+            if (ajar && s < 0 && d == S.Entry) { OpenWay(w, d, out1); return; }
             float F = w.F, tall = Mathf.Min(DoorTop + 0.02f - F, w.Ceil - 0.12f), dh = DoorHalf, x0 = InsideAt(d, F + tall * 0.55f); var k = w.K; int n = 6; var g = new Vector3[2, n + 1]; for (int j = 0; j <= n; j++) for (int i = 0; i < 2; i++) { float dd = d + (i == 0 ? -dh : dh), y = tall * j / n; g[i, j] = V(s * (InsideAt(dd, F + y) - 0.035f), F + y + 0.01f, S.Z(dd)); }
             Soft(k, g, V(-s, 0, 0), (i, j) => j == 0 ? w.Hard : w.Pale); foreach (int e in new[] { -1, 1 }) for (int j = 0; j < n; j++) k.Tube(w.Metal, g[e < 0 ? 0 : 1, j], g[e < 0 ? 0 : 1, j + 1], 0.018f, 6, false); k.Tube(w.Metal, g[0, n], g[1, n], 0.018f, 6, false);
             float xs = InsideAt(d, F + 0.36f) - 0.07f; if (S.U >= 0.55f) k.Box(w.Shade, V(s * xs, F + 0.36f, S.Z(d)), V(0.16f, 0.42f, dh * 1.5f), 0, 0.5f, true, true); k.Tube(w.Hard, V(s * (x0 - 0.04f), F + tall * 0.55f, S.Z(d)), V(s * (x0 - 0.10f), F + tall * 0.55f, S.Z(d)), 0.05f, 12); k.Tube(w.Red, V(s * (x0 - 0.09f), F + tall * 0.55f, S.Z(d)), V(s * (x0 - 0.09f), F + tall * 0.55f + 0.05f, S.Z(d) + 0.24f), 0.018f, 8);
             w.Lit.Box(w.Green, V(s * (InsideAt(d, F + tall + 0.08f) - 0.10f), F + tall + 0.07f, S.Z(d)), V(0.03f, 0.10f, 0.30f), 0, 0.5f, true, true);
             if (out1) { w.C.Spots.Add(new AirCabin.Spot { Kind = "out", Say = "Get off", At = V(s * Mathf.Max(0.1f, x0 - 0.45f), F, S.Z(d)), Near = Mathf.Max(0.8f, x0 - 0.1f), Yaw = s * 90 }); w.C.Start = V(s * Mathf.Max(0, x0 - 0.75f), F, S.Z(d)); w.C.StartYaw = -s * 90; }
+        }
+
+        /// The same door standing open: a metal frame through the wall to the skin, a sill to step over, and the sign.
+        void OpenWay(CabinWork w, float d, bool out1)
+        {
+            float F = w.F, tall = WayTall(w), dh = DoorHalf, x0 = InsideAt(d, F + tall * 0.55f); const int n = 6; Vector3 In(int e, int j) { float dd = d + e * dh, y = tall * j / n; return V(-(InsideAt(dd, F + y) - 0.03f), F + y, S.Z(dd)); } Vector3 Outer(int e, int j) => In(e, j) + V(-(Lining + 0.10f), 0, 0);
+            foreach (int e in new[] { -1, 1 }) for (int j = 0; j < n; j++) { Pane4(w.K, w.Hard, In(e, j), In(e, j + 1), Outer(e, j + 1), Outer(e, j), V(0, 0, e)); w.K.Tube(w.Metal, In(e, j), In(e, j + 1), 0.022f, 6, false); }
+            Pane4(w.K, w.Hard, In(-1, n), In(1, n), Outer(1, n), Outer(-1, n), Vector3.down); w.K.Tube(w.Metal, In(-1, n), In(1, n), 0.022f, 6, false); Pane4(w.K, w.Metal, In(-1, 0) + V(0.05f, 0.012f, 0), In(1, 0) + V(0.05f, 0.012f, 0), Outer(1, 0) + V(0, 0.012f, 0), Outer(-1, 0) + V(0, 0.012f, 0), Vector3.up);
+            w.Lit.Box(w.Green, V(-(InsideAt(d, F + tall + 0.08f) - 0.10f), F + tall + 0.07f, S.Z(d)), V(0.03f, 0.10f, 0.30f), 0, 0.5f, true, true);
+            if (out1) { w.C.Spots.Add(new AirCabin.Spot { Kind = "out", Say = "Get off", At = V(-Mathf.Max(0.1f, x0 - 0.45f), F, S.Z(d)), Near = Mathf.Max(0.8f, x0 - 0.1f), Yaw = -90 }); w.C.Start = V(-Mathf.Max(0, x0 - 0.75f), F, S.Z(d)); w.C.StartYaw = 90; }
         }
 
         void Walk(CabinWork w, float x0, float x1, float d0, float d1, float y = -1, float y1 = -1) { if (y < 0) y = w.F; if (y1 < 0) y1 = y; w.C.Strips.Add(new AirCabin.Strip { X0 = x0, X1 = x1, Z0 = S.Z(d1), Z1 = S.Z(d0), Y0 = y1, Y1 = y }); }

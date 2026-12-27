@@ -96,18 +96,19 @@ namespace PocketPet
 
         /// Everything round a plane that's being got ready: tug, stairs, bags, fuel, food, power. Nose at 'nose', facing west.
         /// bridge: it's at a jet bridge, so no stairs.
-        public void Turnround(float nose, float z, int seed, string color, bool bridge, bool fuel = true, bool food = true)
+        public void Turnround(float nose, float z, int seed, string color, bool bridge, bool fuel = true, bool food = true, AirSpec s = null, bool moving = false)
         {
-            var k = New(true); float wheels = nose + 19.6f;
+            // Another plane than the narrow one everything was measured on: further out beside a wider body, along to its own doors and wheels.
+            var k = New(true); s ??= AirSpec.Medium; float wheels = nose + s.NoseD, wide = Mathf.Max(0, s.Half - 1.98f), hold = s.Holds.Length > 0 ? s.Holds[0] : 9.6f, aft = s.Doors.Length > 1 ? s.Doors[s.Doors.Length - 1] : 0; if (aft < s.WingD + s.Root) food = false;
             void P(float x, float dz, float yaw, float half, float back, float front, float high, Action<Vector3> put) { var at = V(x, 0, z + dz); put(at); Block(at, yaw, half, back, front, high); }
             // Loading bags on its right side.
-            P(nose + 9.6f, 5.7f, 180, 1.0f, -3.4f, 2.8f, 1.8f, at => RampGear.BeltLoader(k, at, 180, 1.75f)); P(nose + 7.4f, 11.6f, 270, 0.75f, -7.9f, 1.4f, 2, at => RampGear.BagTrain(k, at, 270, 2, seed));
-            if (food) P(nose + 31.9f, 5.6f, 180, 1.25f, -4.1f, 3.7f, 4.8f, at => RampGear.Catering(k, at, 180, color, 1.6f));
+            P(nose + hold, 5.7f + wide, 180, 1.0f, -3.4f, 2.8f, 1.8f, at => RampGear.BeltLoader(k, at, 180, s.Belly + 0.45f, !moving)); P(nose + hold - 2.2f, 11.6f + wide, 270, 0.75f, -7.9f, 1.4f, 2, at => RampGear.BagTrain(k, at, 270, 2, seed));
+            if (food) P(nose + aft, 5.6f + wide, 180, 1.25f, -4.1f, 3.7f, 4.8f, at => RampGear.Catering(k, at, 180, color, s.Floor - 1.155f));
             if (!bridge) P(nose + 5.35f, -5.0f, 0, 1.0f, -3.5f, 2.1f, 3.6f, at => RampGear.Stairs(k, at, 0, 2.6f, color));
-            if (fuel) P(nose + 12.6f, -13.2f, 0, 1.3f, -5.2f, 5.0f, 3.3f, at => RampGear.Fuel(k, at, 0, "#C4291F", "JET A", Root));
-            P(nose + 1.6f, 5.2f, 0, 0.8f, -1.4f, 1.4f, 1.7f, at => RampGear.Power(k, at, 0, V(nose + 3.0f, 1.45f, z + 0.5f)));
+            if (fuel) P(nose + s.WingD - 0.5f + (s.Span * 0.74f - 13.2f) * 0.35f, -s.Span * 0.74f, 0, 1.3f, -5.2f, 5.0f, 3.3f, at => RampGear.Fuel(k, at, 0, "#C4291F", "JET A", Root));
+            P(nose + 1.6f, 5.2f + wide, 0, 0.8f, -1.4f, 1.4f, 1.7f, at => RampGear.Power(k, at, 0, V(nose + 3.0f, 1.45f, z + 0.5f)));
             if (!bridge) P(nose - 3.6f, 0, 90, 1.35f, -3.2f, 3.2f, 2.2f, at => RampGear.Pushback(k, at, 90)); 
-            foreach (int e in new[] { -1, 1 }) { RampGear.Chocks(k, V(wheels, 0, z + e * 2.86f), 90, 0.56f); RampGear.Cone(k, V(wheels + 4.2f, 0, z + e * 17.6f)); RampGear.Cone(k, V(wheels - 5.6f, 0, z + e * 6.6f)); } RampGear.Chocks(k, V(nose + 4, 0, z), 90, 0.34f); RampGear.Cone(k, V(nose + 41, 0, z));
+            foreach (int e in new[] { -1, 1 }) { RampGear.Chocks(k, V(wheels, 0, z + e * s.GearX), 90, s.WheelR); RampGear.Cone(k, V(wheels + 4.2f, 0, z + e * (s.Span - 0.3f))); RampGear.Cone(k, V(wheels - 5.6f, 0, z + e * 6.6f)); } RampGear.Chocks(k, V(nose + 4, 0, z), 90, 0.34f); RampGear.Cone(k, V(nose + s.Length + 1.5f, 0, z));
             Up(k, "Turnround");
         }
 
@@ -395,10 +396,21 @@ namespace PocketPet
             else Solid(x0, z0, x1, z1); Top(x0, z0, x1, z1, 0, 10.6f);
         }
 
-        /// A jet bridge from the pier's wall to the plane's front left door. The plane faces west, its nose at 'nose'.
-        public void Bridge(float wall, float z, float nose, string number, string hex, bool docked = true)
+        /// Where a bridge turns on its column, and the door it reaches: a narrow plane's when nobody says which.
+        public static (Vector3 hub, Vector3 door) BridgeEnds(float wall, float z, float nose, bool docked, AirSpec s)
         {
-            var white = M("#E6E9EC", 0.45f); var steel = M("#8E969E", 0.55f); var dark = M("#2A2F35", 0.4f); var glass = M("#33475A", 0.88f); var trim = M(hex, 0.45f); var yellow = M("#E3B01F", 0.4f); var k = New(true); Vector3 hub = V(wall + 3.4f, 4.0f, z - 11), door = docked ? V(nose + 5.35f, 2.75f, z - 3.6f) : V(nose + 1.6f, 3.0f, z - 9.4f);
+            float half = s?.Half ?? 1.88f, wide = Mathf.Max(0, half - 1.98f); return (V(wall + 3.4f, 4.0f, z - 11 - wide), docked ? V(nose + (s?.Entry ?? 5.35f), s != null && s.Floor > 1.9f ? s.Floor : 2.75f, z - half - 1.72f) : V(nose + 1.6f, 3.0f, z - 9.4f - wide));
+        }
+        /// The foot of the steps that go up to it, and the way you face to climb them.
+        public static (Vector3 at, Vector3 up) BridgeFoot(float wall, float z, float nose, AirSpec s)
+        {
+            var (hub, door) = BridgeEnds(wall, z, nose, true, s); Vector3 a = hub + V(0, 1.3f, 0), b = door + V(0, 1.25f, 0), d = b - a; var q = Quaternion.LookRotation(d); var p = Vector3.Lerp(a, b, 0.88f) + q * V(-1.7f, 0, 0); var turn = Quaternion.Euler(0, q.eulerAngles.y, 0); p += turn * V(0, 0, -3.9f); p.y = 0; return (p, turn * Vector3.forward);
+        }
+
+        /// A jet bridge from the pier's wall to the plane's front left door. The plane faces west, its nose at 'nose'.
+        public void Bridge(float wall, float z, float nose, string number, string hex, bool docked = true, AirSpec who = null)
+        {
+            var white = M("#E6E9EC", 0.45f); var steel = M("#8E969E", 0.55f); var dark = M("#2A2F35", 0.4f); var glass = M("#33475A", 0.88f); var trim = M(hex, 0.45f); var yellow = M("#E3B01F", 0.4f); var k = New(true); var (hub, door) = BridgeEnds(wall, z, nose, docked, who);
             k.Box(white, V(wall + 1.0f, 5.2f, hub.z), V(2.4f, 2.6f, 2.4f), 0, 0.5f, true, true); k.Cyl(steel, V(hub.x, 0, hub.z), 0.45f, 3.7f, 14, false); k.Cyl(white, V(hub.x, 3.7f, hub.z), 1.9f, 2.9f, 18); k.Cyl(trim, V(hub.x, 6.4f, hub.z), 1.95f, 0.3f, 18); k.Disc(white, V(hub.x, 3.7f, hub.z), 1.9f, 18);
             // Two tunnels, one sliding in the other, with ribs, windows and a rail on top.
             Vector3 a = hub + V(0, 1.3f, 0), b = door + V(0, 1.25f, 0); var d = b - a; float len = d.magnitude; var q = Quaternion.LookRotation(d); var mid = Vector3.Lerp(a, b, 0.55f); void Tunnel(Vector3 p, Vector3 r, float s) { var c = (p + r) / 2; float l = (r - p).magnitude; k.Box(white, c, V(2.0f * s, 2.5f * s, l), q, Vector2.one, true, true); foreach (int e in new[] { -1, 1 }) { k.Box(trim, c + q * V(e * 1.005f * s, -0.95f * s, 0), V(0.03f, 0.35f, l), q, Vector2.one, true, true); int n = Mathf.Max(1, Mathf.RoundToInt(l / 1.7f)); for (int i = 0; i < n; i++) { k.Box(glass, c + q * V(e * 1.005f * s, 0.25f, (i + 0.5f - n / 2f) * l / n), V(0.03f, 0.85f, 0.9f), q, Vector2.one, true, true); k.Box(steel, c + q * V(e * 1.02f * s, 0, (i - n / 2f) * l / n), V(0.05f, 2.5f * s, 0.08f), q, Vector2.one, true, true); } } }
