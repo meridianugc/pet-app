@@ -68,7 +68,8 @@ namespace PocketPet
             yield return Tap("My Businesses"); Check("and back to My Businesses", On("My Businesses"));
 
             // The crew.
-            OpenPhone(); yield return Tap("Crew"); Check("Crew opens", On("Crew")); Check("Lex and Mo are there", Hud.Root.GetComponentsInChildren<Text>().Any(t => t.text == "Lex") && Hud.Root.GetComponentsInChildren<Text>().Any(t => t.text == "Mo")); yield return snap("1151-crew", 9);
+            Save.heat = 0; Save.runners = 3; Speed = 0;   // nobody gets picked up in the middle of the test
+            OpenPhone(); yield return snap("1151a-phone-crew", 9); yield return Tap("Crew"); Check("Crew opens", On("Crew")); Check("Lex and Mo are there", Hud.Root.GetComponentsInChildren<Text>().Any(t => t.text == "Lex") && Hud.Root.GetComponentsInChildren<Text>().Any(t => t.text == "Mo")); yield return snap("1151-crew", 9);
             yield return Tap("More bags"); Check("one tap and they carry 100", Save.runnerPacks == 100);
             yield return Tap("Runners"); Check("Runners", On("Runners")); yield return snap("1152-runners", 2);
             yield return Tap("Kingpin"); Check("Kingpin", On("Kingpin")); yield return snap("1153-kingpin-early", 2);
