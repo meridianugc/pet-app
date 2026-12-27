@@ -1,5 +1,2 @@
-planes
-planesfly1
-planesfly2
-wallscan
-wallscanfield
+lost
+checkride
