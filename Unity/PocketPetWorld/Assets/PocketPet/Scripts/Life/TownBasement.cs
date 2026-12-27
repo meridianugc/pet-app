@@ -27,18 +27,20 @@ namespace PocketPet
             float X = b.RampX, W = b.Wall, curb = float.NaN, up = b.Far ? 0.1f : 0.045f;      // (the sidewalks abroad are higher)
             for (float z = b.RampA - 1.2f; z > b.Street - 8 && float.IsNaN(curb); z -= 0.05f) if (OnRoad(b.World(X, 0, z))) curb = z;
             var g = new GameObject(b.Name + " driveway").transform; g.SetParent(parent, false); g.SetPositionAndRotation(b.Origin, b.Turn); var k = new Kit();
+            // Down a cobbled street it is cobbled too.
+            var paving = b.Style == "roma" ? EuroTex.Cobble("#857D73") : b.Style == "stan" ? EuroTex.Cobble("#7A746E") : Asphalt0;
             // Where there's no road it just runs out into the yard.
             float top = b.Far ? 0.125f : 0.112f, past = b.Far ? 0.36f : 0.1f;
             var steps = float.IsNaN(curb) ? new[] { (b.Street - 1, b.Street, 0.02f, up), (b.Street, b.RampA - 0.6f, up, up), (b.RampA - 0.6f, b.RampA, up, 0.045f) }
                 : new[] { (curb - 0.6f, curb - 0.08f, 0.026f, top), (curb - 0.08f, curb + past, top, top), (curb + past, curb + 0.7f, top, up), (curb + 0.7f, b.RampA - 0.4f, up, up), (b.RampA - 0.4f, b.RampA, up, 0.045f) };
             foreach (var (z0, z1, y0, y1) in steps)
             {
-                k.Face(Asphalt0, V(X - W, y0, z0), V(X - W, y1, z1), V(X + W, y1, z1), V(X + W, y0, z0), Vector2.one * 0.3f);
+                k.Face(paving, V(X - W, y0, z0), V(X - W, y1, z1), V(X + W, y1, z1), V(X + W, y0, z0), Vector2.one * 0.3f);
                 // Its edges, seen from the sidewalk.
                 foreach (int e in new[] { -1, 1 })
                 {
                     float x = X + e * W; Vector3 p0 = V(x, 0, z0), p1 = V(x, y0, z0), p2 = V(x, y1, z1), p3 = V(x, 0, z1); Vector2 T(Vector3 p) => new Vector2(p.z, p.y) / 2;
-                    if (e > 0) k.Quad(Asphalt0, p0, p1, p2, p3, T(p0), T(p1), T(p2), T(p3)); else k.Quad(Asphalt0, p3, p2, p1, p0, T(p3), T(p2), T(p1), T(p0));
+                    if (e > 0) k.Quad(paving, p0, p1, p2, p3, T(p0), T(p1), T(p2), T(p3)); else k.Quad(paving, p3, p2, p1, p0, T(p3), T(p2), T(p1), T(p0));
                 }
             }
             k.Build(g, "Driveway", false, true);

@@ -234,9 +234,9 @@ namespace PocketPet
         }
 
         /// The way from a ramp to its street, and a car's width to each side.
-        public static bool Driveway(float x, float z)
+        public static bool Driveway(float x, float z, float side = 3.5f)
         {
-            foreach (var b in All) { if (b.Away(x, z, 40)) continue; var q = b.Local(x, z); if (Mathf.Abs(q.x - b.RampX) < b.Wall + 3.5f && q.y > Mathf.Min(b.Street, 0) - 6 && q.y < b.Roof) return true; }
+            foreach (var b in All) { if (b.Away(x, z, 40)) continue; var q = b.Local(x, z); if (Mathf.Abs(q.x - b.RampX) < b.Wall + side && q.y > Mathf.Min(b.Street, 0) - 6 && q.y < b.Roof) return true; }
             return false;
         }
 
@@ -448,7 +448,7 @@ namespace PocketPet
             // Maple City, the Flats, Main Street and Downtown.
             All.Add(Shop(149, "biz:starlite", "Starlite Motel", 296.5f, -174.5f, 90, "desert", "#C9A27A", "#D2553A"));
             All.Add(Shop(150, "biz:pinline", "Pinline Lanes", 422.5f, -167.5f, 180, "city", "#C9CBCA", "#1E8E96"));
-            All.Add(Shop(151, "biz:threadhem", "Thread & Hem", 104.5f, -70.5f, 180, "main", "#9A5A44", "#2F4A66"));
+            All.Add(Shop(151, "biz:threadhem", "Thread & Hem", 103.5f, -84.5f, 270, "main", "#9A5A44", "#2F4A66"));
             All.Add(Shop(152, "biz:nestnook", "Nest & Nook", -38.5f, -82.5f, 90, "main", "#A8705A", "#4E7A5A"));
             All.Add(Shop(153, "shop:carwash shop:laundromat shop:drycleaners shop:diner shop:barber shop:tattoo", "Summit Street Shops", 401.5f, 327.5f, 270, "main", "#8E8A82", "#2E6FBF"));
             var halden = Shop(154, "shop:halden", "Halden Tower", 459.5f, 298.5f, 0, "tower", "#C9CBCA", "#1F5F50"); halden.Tower = 0; halden.LiftSign = "ELEVATOR TO ALL FLOORS"; All.Add(halden);
@@ -479,7 +479,7 @@ namespace PocketPet
             All.Add(Shop(175, "biz:nordstjarna", "Hotell Nordstjärnan", 291.5f, -20715.5f, 270, "stan", "#A8A49C", "#24405E"));
             All.Add(Shop(176, "biz:norrsken", "Norrsken Design", 409.5f, -20783, 90, "stan", "#9A948A", "#2F7F7A"));
             All.Add(Shop(177, "biz:bryggeri", "Bryggeri Söder", 9, -21481, 90, "stan", "#A39E98", "#8A5A1E", 18));
-            All.Add(Shop(178, "biz:krogen", "Gamla Krogen", -82, -21035.5f, 0, "stan", "#9A948A", "#8E2A20"));
+            All.Add(Shop(178, "biz:krogen", "Gamla Krogen", -82, -21034, 0, "stan", "#9A948A", "#8E2A20"));
         }
 
         /// The garage of a business, or of a few that stand together: the same shape, your own bays.
