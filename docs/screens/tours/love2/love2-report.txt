@@ -16,18 +16,12 @@ ok    a rug to play on: (4.5, 0.0, 2.5)
 playing: Sofa
 ok    they ask: (10.5, 0.0, 2.1), trust 87
 ok    and you told them: 0
-ERROR [PocketPet] Glitch in ScoreTick: NullReferenceException: Object reference not set to an instance of an object
-System.NullReferenceException: Object reference not set to an instance of an object
-  at PocketPet.Life.Steps (PocketPet.Life+Housemate m, System.Single dt, UnityEngine.Vector3 me) [0x000cb] in <adc5eaf0ea6d405f8c4d49d4c34da6e8>:0 
-  at PocketPet.Life.MateTick (System.Single dt, UnityEngine.Vector3 me, System.Nullable`1[T] st) [0x0014d] in <adc5eaf0ea6d405f8c4d49d4c34da6e8>:0 
-  at PocketPet.Life.LoveTick () [0x000b8] in <adc5eaf0ea6d405f8c4d49d4c34da6e8>:0 
-  at PocketPet.Life.ScoreTick () [0x0002b] in <adc5eaf0ea6d405f8c4d49d4c34da6e8>:0 
-  at PocketPet.Life.Update () [0x00801] in <adc5eaf0ea6d405f8c4d49d4c34da6e8>:0 
-
-WRONG they need a ride: ride 209, car (16.6, 0.0, -3.5)
+ok    they need a ride: ride 209, car (16.6, 0.0, -3.5)
+ok    they get in
+ok    dropped off
 ok    drawing 0
 ok    drawing 1
 ok    drawing 2
 ok    drawing 3
 ok    drawing 4
-2 things wrong
+ALL GOOD
