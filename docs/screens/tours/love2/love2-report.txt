@@ -1,0 +1,32 @@
+ok    you're home: (5.5, 0.0, 1.0), trust 75
+ok    they live here: mode 4, Cook
+ok    cooking: Cook at (9.5, 0.0, 3.9)
+ok    dinner's for two: fork-and-knife-with-plate
+1977-sofa Read
+1978-asleep Bed
+ok    they found it: Cash
+ok    they know now: (9.6, 0.0, 0.5), trust 80
+ERROR [PocketPet] Glitch in CombatTick: InvalidOperationException: Collection was modified; enumeration operation may not execute.
+System.InvalidOperationException: Collection was modified; enumeration operation may not execute.
+  at System.Collections.Generic.List`1+Enumerator[T].MoveNextRare () [0x00013] in <5f09107de5d04cda937f8be8ae65a848>:0 
+  at System.Collections.Generic.List`1+Enumerator[T].MoveNext () [0x0004a] in <5f09107de5d04cda937f8be8ae65a848>:0 
+  at PocketPet.Life.PocketTick (System.Single dt) [0x0023e] in <f0c0790cfe9a4859aaf642750f8b8c1e>:0 
+  at PocketPet.Life.CombatTick () [0x00709] in <f0c0790cfe9a4859aaf642750f8b8c1e>:0 
+  at PocketPet.Life.Update () [0x004a6] in <f0c0790cfe9a4859aaf642750f8b8c1e>:0 
+
+ok    three kids to meet: score 6, step 3
+ok    Ms. Okafor went home
+ok    the kid's here: Ivy
+ERROR NullReferenceException: Object reference not set to an instance of an object
+PocketPet.Life.HandsOf (PocketPet.Avatar a) (at <f0c0790cfe9a4859aaf642750f8b8c1e>:0)
+PocketPet.Life+<Arrives>d__4081.MoveNext () (at <f0c0790cfe9a4859aaf642750f8b8c1e>:0)
+UnityEngine.SetupCoroutine.InvokeMoveNext (System.Collections.IEnumerator enumerator, System.IntPtr returnValueAddress) (at <d47e0e7ff55142a5937853f584f5466d>:0)
+
+ok    a bed of their own: (5.0, 0.4, 9.5)
+ok    a rug to play on: (4.5, 0.0, 2.5)
+WRONG 1986-drawing: gone
+WRONG 1986c-asleep: gone
+ERROR NullReferenceException: Object reference not set to an instance of an object
+PocketPet.Life+<LoveShots>d__4336.MoveNext () (at <f0c0790cfe9a4859aaf642750f8b8c1e>:0)
+UnityEngine.SetupCoroutine.InvokeMoveNext (System.Collections.IEnumerator enumerator, System.IntPtr returnValueAddress) (at <d47e0e7ff55142a5937853f584f5466d>:0)
+
