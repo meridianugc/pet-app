@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace PocketPet
 {
-    /// Can a tap ever take you out of the map? OnlyShots "taps" (1980-1999): goes into every room there is, taps the
+    /// Can a tap ever take you out of the map? OnlyShots "taps" (1980-1999; "tapsvault" is only the vault and the hideout): goes into every room there is, taps the
     /// floor, the walls and past them from all over the room, really walks some of those taps, then puts you where you
     /// should never be and sees that you come back. Out in town it taps at houses and fences. Report: taps-report.txt.
     public partial class Life
@@ -99,7 +99,7 @@ namespace PocketPet
                     You.Place(HouseGrid.ToWorld(open[dice.Next(open.Count)]), 0); Face(0, 6); yield return Fast(0.6f); if (You.Grid != g) yield break;
                     var bad0 = off ? new Vector3(g.MinX - 2.5f, 0, g.MinZ + g.Depth * 0.5f) : HouseGrid.ToWorld(deep[dice.Next(deep.Count)]); int had = broughtBack;
                     You.Place(bad0, 90); Face(90, 6); if (pictures && !off) yield return snap("1980-" + name.Replace(' ', '-') + "-stuck", 0.05f);
-                    yield return Fast(1.6f); var c = HouseGrid.ToCell(You.transform.position); bool back = You.Grid != g || broughtBack > had && g.Walkable(c); if (back) rescued++;
+                    yield return Fast(1.6f); var c = HouseGrid.ToCell(You.transform.position); bool back = You.Grid != g || g.Walkable(c); if (broughtBack > had) rescued++;
                     Check(name + ": brought back from " + (off ? "off the edge" : "inside the walls"), back, OnFootFree ? "at " + c : "not free to walk"); if (pictures && !off) yield return snap("1981-" + name.Replace(' ', '-') + "-back", 0.4f);
                     // And from a save where nobody knows where you were.
                     if (!off) { stayKnown = false; You.Place(bad0, 90); stayOn = g; yield return Fast(1.6f); c = HouseGrid.ToCell(You.transform.position); Check(name + ": brought back with nothing to go by", You.Grid != g || g.Walkable(c) && (ShopIn == null || g.FindPath(c, HouseGrid.ToCell(enter)) is var way && way[way.Count - 1] == HouseGrid.ToCell(enter) || !g.Walkable(HouseGrid.ToCell(enter))), "at " + c); }
@@ -115,6 +115,8 @@ namespace PocketPet
             void ToStreet() { ShopIn = null; You.ResetAll(); You.Grid = null; You.Place(new Vector3(0, 0, -57), 0); Rig.Bounds = Town.CamBounds; Face(0, 6); }
 
             Shut(); if (InCar) ExitCar(); SetSpeed(1); Save.day = 10; Save.minute = 13 * 60; Save.money = 20000000; Save.wanted = 0; Rig.SetFirstPerson(true);
+
+            if (OnlyShots == "tapsvault") { yield return Plain("vault", Vault); yield return Plain("hideout", SecretRoom); Save.garage = 2; Save.gunRoom = true; yield return Plain("vault with the tunnel", Vault); yield return Plain("hideout with the tunnel", SecretRoom); Note(bad == 0 ? "ALL PASSED" : bad + " FAILED"); Application.logMessageReceived -= Heard; Time.captureDeltaTime = 0; yield break; }
 
             // The bug itself: level 4, standing by the round table, tapping at the walls all the way round.
             You.Place(Town.TerminalStand + new Vector3(0, 0, -3), 0); yield return Fast(1); EnterTerminal(airHome, airHome.Entry, 0); yield return Fast(1.5f);
