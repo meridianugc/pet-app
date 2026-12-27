@@ -1,4 +1,5 @@
-euroflorence
-euromilan
-euronaples
-traincross
+eurogothenburg
+euromalmo
+eurocopenhagen
+swedenrail
+trainnorth
