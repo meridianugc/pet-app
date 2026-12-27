@@ -46,7 +46,7 @@ namespace PocketPet
             if (!show) { pickHeld = false; if (markImg.gameObject.activeSelf) markImg.gameObject.SetActive(false); return; }
             if (down != null)
             {
-                pickRing.fillAmount = feltRing.fillAmount = 0; Show(markImg, false); if (!pickHeld) return; pickHeld = false; picked[down] = Time.time + 9999; liftFrom = Time.time; int n = Mathf.RoundToInt(10 + Nature(down, 41) * 120); Save.dirty += n; Toast("+$" + n + " from their pockets"); Sfx("cash_rustle", 0.55f); Remember(down, "robbed", 0.5f); Witnessed(me, 0, false); return;
+                BigSpot(pocketImg); pickRing.fillAmount = feltRing.fillAmount = 0; Show(markImg, false); if (!pickHeld) return; pickHeld = false; picked[down] = Time.time + 9999; liftFrom = Time.time; int n = Mathf.RoundToInt(10 + Nature(down, 41) * 120); Save.dirty += n; Toast("+$" + n + " from their pockets"); Sfx("cash_rustle", 0.55f); Remember(down, "robbed", 0.5f); Witnessed(me, 0, false); return;
             }
             var p = mark.transform.position; if (dt > 0) markSpeed = Mathf.Lerp(markSpeed, Flat(p - markWas).magnitude / dt, 1 - Mathf.Exp(-dt * 6)); markWas = p; var gap = Flat(p - me); float dist = gap.magnitude;
             bool behind = dist > 0.05f && Vector3.Dot(mark.transform.forward, gap / dist) > 0.2f;
@@ -61,7 +61,7 @@ namespace PocketPet
                 if (pickIn >= 1) { Lift(); return; }
             }
             else { pickIn = Mathf.MoveTowards(pickIn, 0, dt * 1.5f); pickFelt = Mathf.MoveTowards(pickFelt, 0, dt * 0.35f); }
-            pickRing.fillAmount = pickIn; feltRing.fillAmount = pickFelt; pocketImg.color = pickHeld ? HudOn : HudDark;
+            BigSpot(pocketImg); pickRing.fillAmount = pickIn; feltRing.fillAmount = pickFelt; pocketImg.color = pickHeld ? HudOn : HudDark;
             var at3 = Rig.Cam.WorldToScreenPoint(p + mark.transform.right * 0.42f + Vector3.up * 1.05f); if (at3.z > 0 && RectTransformUtility.ScreenPointToLocalPointInRectangle(Hud.Root, at3, null, out var at)) { seen = true; markImg.rectTransform.anchoredPosition = at; SetIcon(markImg, ref markPic, Haul.All[Haul.Index(markHas)].Icon, null); }
             Show(markImg, seen);
         }

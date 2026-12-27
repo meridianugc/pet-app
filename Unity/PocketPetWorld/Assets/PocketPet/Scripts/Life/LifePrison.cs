@@ -114,7 +114,7 @@ namespace PocketPet
         /// What this one does next, at this hour.
         void Assign(Con c, bool now = false)
         {
-            c.Path = null; c.There = false; c.Stool = -1; c.Stuck = 0; float t = Time.time; if (now) { c.Early = 8 + cons.IndexOf(c) * 11 % 27; c.H = TheirHour(c); } var h = c.H; Vector3 P(float x, float z) => pen.P0(x, 0, z);
+            c.Path = null; c.There = false; c.Stool = -1; c.Stuck = 0; float t = Time.time; if (now) { c.Early = 14 + cons.IndexOf(c) * 11 % 27; c.H = TheirHour(c); } var h = c.H; Vector3 P(float x, float z) => pen.P0(x, 0, z);
             if (c.Guard) { c.Leg = (c.Leg + (now ? 0 : 1)) % c.Round.Length; c.Goal = c.Round[c.Leg]; c.What = Con.Do.Stand; c.NextAt = t + Random.Range(3f, 7f); c.Yaw = c.Round.Length == 1 ? 20 : -1; return; }
             void At(float x, float z, float yaw, Con.Do what, float secs) { c.Goal = P(x, z); c.Yaw = yaw; c.What = what; c.NextAt = t + secs; }
             void Seat(float x0, float z0, float x1, float z1, float secs) { int i = StoolIn(c, x0, z0, x1, z1); if (i < 0) { At(Mathf.Lerp(x0, x1, Random.value * 0.6f + 0.2f), Mathf.Lerp(z0, z1, 0.15f), Random.value * 360, Con.Do.Stand, 12); return; } c.Stool = i; c.Goal = pen.Stools[i].at; c.Yaw = pen.Stools[i].yaw; c.What = Con.Do.Sit; c.NextAt = t + secs; }
@@ -216,7 +216,7 @@ namespace PocketPet
             else if (Flat(pen.PileAt - me).sqrMagnitude < 2.2f && Save.minute >= 8 * 60 && Save.minute < 18 * 60) prisonNear = "wash";
             else if (TruckIn(Save.minute) && Flat(pen.CartSpot.Stand - me).sqrMagnitude < 2.4f) prisonNear = "cart";
             else { float best = 2.1f * 2.1f; foreach (var c in cons) { if (c.Look == null || c.Look.Limp || Taken.On(c.Look) || c.What == Con.Do.Lie) continue; var to = Flat(c.Look.transform.position - me); if (to.sqrMagnitude < best && Vector3.Dot(way, to.normalized) > 0.55f) { best = to.sqrMagnitude; nearCon = c; prisonNear = "talk"; } } }
-            Show(prisonUi, prisonNear != null); if (prisonNear == null) return; var (icon, words) = prisonNear switch { "load" => ("roll", "Load"), "drop" => ("drop", "Put down"), "vent" => ("wrench", "Loose vent"), "dig" => (Save.spoon ? "drill" : "lock", Save.spoon ? "Dig" : "Need a tool"), "crawl" => ("run", "Crawl"), "wash" => ("shirt", "Laundry"), "cart" => ("duffel", "Climb in"), _ => ("person", "Talk") }; SetIcon(prisonImg, ref prisonPic, icon, words); prisonImg.color = prisonNear == "drop" ? HudDark : HudOn; digRing.fillAmount = prisonNear == "dig" || prisonNear == "crawl" ? Save.tunnel : prisonNear == "wash" || prisonNear == "load" ? Save.washLoads % LoadsPerShift / (float)LoadsPerShift : 0;
+            Show(prisonUi, prisonNear != null); if (prisonNear == null) return; var (icon, words) = prisonNear switch { "load" => ("roll", "Load"), "drop" => ("drop", "Put down"), "vent" => ("wrench", "Loose vent"), "dig" => (Save.spoon ? "drill" : "lock", Save.spoon ? "Dig" : "Need a tool"), "crawl" => ("run", "Crawl"), "wash" => ("shirt", "Laundry"), "cart" => ("duffel", "Climb in"), _ => ("person", "Talk") }; SetIcon(prisonImg, ref prisonPic, icon, words); BigSpot(prisonImg); prisonImg.color = prisonNear == "drop" ? HudDark : HudOn; digRing.fillAmount = prisonNear == "dig" || prisonNear == "crawl" ? Save.tunnel : prisonNear == "wash" || prisonNear == "load" ? Save.washLoads % LoadsPerShift / (float)LoadsPerShift : 0;
         }
 
         void PrisonPress()

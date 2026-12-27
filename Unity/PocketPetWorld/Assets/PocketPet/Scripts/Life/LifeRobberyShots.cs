@@ -87,7 +87,7 @@ namespace PocketPet
             {
                 Clean(); Stand(street, 90); var a = Man(street + new Vector3(2.6f, 0, 0), 270, 2 + (int)kind); yield return Play(0.4f); Empty(0); Gun(true); yield return Play(0.2f); Corner(a, kind); var c = cornered.Find(x => x.Who == a); yield return Play(1.25f); string tag = (n0 + 8) + "-mug-" + kind.ToString().ToLower(); yield return Still(tag);
                 if (kind == Cornered.Kind.Calm) { yield return Until(() => c.Gave, 6); Check("they give you their wallet", c.Gave); yield return Play(0.3f); if (!eyes) { Look(street + new Vector3(1.3f, 1.4f, -2.2f), street + new Vector3(1.6f, 0.7f, 0), 55); yield return Still(tag + "-wallet"); Back(90); } }
-                if (kind == Cornered.Kind.Runner) Check("this one runs", !cornered.Contains(c) && Scared.On(a)); if (kind == Cornered.Kind.Fighter) Check("this one swings", BrawlOf(a) != null); if (kind == Cornered.Kind.Armed) { yield return Until(() => foes.Count > 0, 3); Check("this one has a gun too", foes.Count > 0); yield return Play(0.4f); yield return Still(tag + "-gun"); }
+                if (kind == Cornered.Kind.Runner) { yield return Until(() => !cornered.Contains(c) && Scared.On(a), 3); Check("this one runs", !cornered.Contains(c) && Scared.On(a)); yield return Play(0.6f); yield return Still(tag + "-gone"); } if (kind == Cornered.Kind.Fighter) Check("this one swings", BrawlOf(a) != null); if (kind == Cornered.Kind.Armed) { yield return Until(() => foes.Count > 0, 3); Check("this one has a gun too", foes.Count > 0); yield return Play(0.4f); yield return Still(tag + "-gun"); }
             }
 
             // Pockets: from behind, walking with them, and done badly.
