@@ -82,8 +82,6 @@ namespace PocketPet
             if (here != "west" && !EuroNet.RailOnly(here))
                 foreach (var land in new[] { "italy", "", "sweden" })
                     if (land != here && (land != "sweden" || SwedenOpen)) goes.Add((land, LandName(land), Mine(land) ?? AirportName(land), land == "italy" ? "travel-italy" : land == "" ? "travel-home" : "travel-sweden", "from $" + Fare(here, land, 0).ToString("N0"), false));
-            if (here == "sweden") goes.Add(("norrland", "Kiruna", "Night train to the northern lights", "travel-north", "$" + TrainFare, true));
-            if (here == "norrland") goes.Add(("sweden", "Stockholm", Mine("sweden") ?? "Night train south, then anywhere", "travel-sweden", "$" + TrainFare, true));
             var rail = Abroad.Here != null && Abroad.Here.Id == here && Abroad.Here.Built && !EuroAboard ? Abroad.Here.Line : null; int cards = goes.Count + (rail != null ? 1 : 0);
             const float gap = 18; float h = PhoneH - 146, w = (PhoneW - gap * (cards - 1)) / cards;
             if (rail != null) RailCard(body, goes.Count * (w + gap), 0, w, h, rail);
@@ -144,7 +142,7 @@ namespace PocketPet
         void Book(string land, bool train)
         {
             if (!train) { if (HasTicket && Save.ticketTo == land && Save.ticketFrom == Save.abroad) { Toast("You have a ticket to " + CityOf(land) + ". Check in at " + AirportName(Save.abroad) + "."); return; } PickFare(land); return; }
-            Hud.CloseModal(); SetWaypoint(GateOf(Save.abroad, true), Save.abroad == "norrland" ? "Kiruna station" : "Stockholm Centralen", () => Toast("Buy a sleeper ticket here."));
+            Hud.CloseModal(); RailTo(CityOf(land));
         }
 
         // ---------- Rides ----------

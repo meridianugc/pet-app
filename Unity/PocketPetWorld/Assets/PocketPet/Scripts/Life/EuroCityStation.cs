@@ -20,7 +20,7 @@ namespace PocketPet
         protected EuroNet.Place Net => EuroNet.On(Id);
 
         /// Track, stop and boards, before anything is built.
-        void PlanStation()
+        void PlanStation(bool city = true)
         {
             Take(SX - 60, SZ - 114, SX + 60, SZ + 176); Paint("#EADFCB", SX - 60, SZ - 114, SX + 60, SZ + Hall0); Paint("#CFD3D9", SX - HallW, SZ + Hall0, SX + HallW, SZ + Hall1); Paint("#CFD3D9", SX - ShedW, SZ + Hall1, SX + ShedW, SZ + PlatLong);
             const float start = -2, end = Mouth + 170; var p = new List<Vector3>(); for (float z = start; z <= end + 0.1f; z += 8) p.Add(P(SX, 0, SZ + z));
@@ -30,7 +30,7 @@ namespace PocketPet
             var stop = r.Stops[0] = new EuroRail.Stop { City = net.City, Name = net.Station, Sign = net.Sign, Middle = first, Front = P(SX, SZ - 53), FrontYaw = 0, Track = P(SX, SZ - 6) }; stop.Side[0] = 1; stop.Side[1] = -1;
             stop.Boards.Add((P(SX, HallHigh - 3.6f, SZ + Hall1 - 1.75f), 180, 0.9f)); stop.Boards.Add((P(SX, 4.4f, SZ + 5.4f), 180, 0.42f)); stop.Places.Add(P(SX - 1.7f, SZ + 34)); stop.Places.Add(P(SX + 1.7f, SZ + 34));
             r.Goes[0].AddRange(EuroNet.From(net.City));
-            L.Arrive = P(SX, SZ - 58); L.ArriveYaw = 180; L.Door = P(SX, SZ + Hall0); L.DoorStand = P(SX, SZ - 50); L.Taxi = P(SX - 26, SZ - 72); L.Rental = P(SX + 24, SZ - 76);
+            if (city) { L.Arrive = P(SX, SZ - 58); L.ArriveYaw = 180; L.Door = P(SX, SZ + Hall0); L.DoorStand = P(SX, SZ - 50); L.Taxi = P(SX - 26, SZ - 72); L.Rental = P(SX + 24, SZ - 76); }
             L.Spots.Add((net.Station, P(SX, SZ - 60), 0)); District(net.Station, SX - 60, SZ - 114, SX + 60, SZ + 176);
         }
 
@@ -68,7 +68,7 @@ namespace PocketPet
             foreach (int e in new[] { -1, 1 })
             {
                 for (int i = 0; i < 4; i++) Trees(StreetTree, 8, SX + e * 52, SZ - 106 + i * 15); Benches(SX + e * 46, SZ - 98, SX + e * 46, SZ - 68, 3, 90); Lamps(SX + e * 34, SZ - 106, SX + e * 34, SZ - 56, 3);
-                Trees(Town.EuroPlant.Olive, 4, SX + e * 40, SZ + 4, SX + e * 47, SZ + 30, SX + e * 38, SZ + 60, SX + e * 50, SZ + 92, SX + e * 41, SZ + 124, SX + e * 48, SZ + 156);
+                Trees(YardTree, YardTree == Town.EuroPlant.Olive ? 4 : 7, SX + e * 40, SZ + 4, SX + e * 47, SZ + 30, SX + e * 38, SZ + 60, SX + e * 50, SZ + 92, SX + e * 41, SZ + 124, SX + e * 48, SZ + 156);
                 K(SX + e * 42, SZ + 80).Ground(lawn, L.R(SX + Mathf.Min(e * 25, e * 60), SZ + Hall1, SX + Mathf.Max(e * 25, e * 60), SZ + 176), 0.012f, 0.1f);
             }
             Cafes(SX - 50, SZ - 54, SX - 30, SZ - 54, 4); for (int i = 0; i < 3; i++) { Town.EuroCar(L, P(SX - 40 + i * 6.5f, SZ - 66), 90, 0); Solid(SX - 41.9f + i * 6.5f, SZ - 66.9f, SX - 38.1f + i * 6.5f, SZ - 65.1f); }
@@ -234,7 +234,7 @@ namespace PocketPet
             // The mouth: a stone front, dark behind it, and grass over the top.
             var km = K(SX, mz); Town.LinePortal(L, r, km, Mouth + 2.6f, 1, wall, cope); float top = HillHigh; B(km, wall, x0, x1, 7.2f, top + 1, mz, mz + 1.2f); B(km, cope, x0 - 0.4f, x1 + 0.4f, top + 1, top + 1.2f, mz - 0.2f, mz + 1.4f); foreach (int e in new[] { -1, 1 }) B(km, wall, SX + Mathf.Min(e * 6, e * 8), SX + Mathf.Max(e * 6, e * 8), 0, 7.2f, mz, mz + 1.2f);
             Solid(x0, mz, x1, mz + 1.2f); var black = M("#0B0B0C", 0); const float deep = 170; for (float z = 1; z < deep; z += 50) { var k = K(SX, mz + z); float zz = Mathf.Min(deep, z + 50); Vector3 V(float x, float y, float at) => P(SX + x, y, mz + at); k.Face(black, V(-6.2f, 0, z), V(-6.2f, 8, z), V(-6.2f, 8, zz), V(-6.2f, 0, zz), Vector2.one); k.Face(black, V(6.2f, 0, zz), V(6.2f, 8, zz), V(6.2f, 8, z), V(6.2f, 0, z), Vector2.one); k.Face(black, V(-6.2f, 8, z), V(6.2f, 8, z), V(6.2f, 8, zz), V(-6.2f, 8, zz), Vector2.one); k.Face(black, V(-6.2f, 0.02f, z), V(-6.2f, 0.02f, zz), V(6.2f, 0.02f, zz), V(6.2f, 0.02f, z), Vector2.one); if (zz >= deep) k.Face(black, V(-6.2f, 0, zz), V(-6.2f, 8, zz), V(6.2f, 8, zz), V(6.2f, 0, zz), Vector2.one); }
-            var plants = new System.Random(5); for (int i = 0; i < 70; i++) { float x = SX + (float)(plants.NextDouble() - 0.5) * 300, z = SZ + 200 + (float)plants.NextDouble() * 370; if (Mathf.Abs(x - SX) < 13 || !Ground.Contains(new Vector2(x, z)) || City.Contains(new Vector2(x, z))) continue; Trees(i % 3 == 0 ? Town.EuroPlant.Cypress : i % 3 == 1 ? Town.EuroPlant.Umbrella : Town.EuroPlant.Olive, i % 3 == 2 ? 4 : 9, x, z); }
+            var plants = new System.Random(5); for (int i = 0; i < 70; i++) { float x = SX + (float)(plants.NextDouble() - 0.5) * 300, z = SZ + 200 + (float)plants.NextDouble() * 370; if (Mathf.Abs(x - SX) < 13 || !Ground.Contains(new Vector2(x, z)) || City.Contains(new Vector2(x, z)) || L.NearWay(new Vector2(x + L.Origin.x, z + L.Origin.y), 3) != null) continue; Trees(i % 3 == 0 ? Bank.a : i % 3 == 1 ? Bank.b : Bank.c, i % 3 == 2 ? (Bank.c == Town.EuroPlant.Bush ? 1.6f : 4) : 9, x, z); }
         }
     }
 }

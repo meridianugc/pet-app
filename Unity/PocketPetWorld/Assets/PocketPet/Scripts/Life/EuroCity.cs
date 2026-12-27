@@ -49,6 +49,8 @@ namespace PocketPet
         /// Trees in the courtyards and down the avenues.
         protected virtual Town.EuroPlant StreetTree => Town.EuroPlant.Plane;
         protected virtual Town.EuroPlant YardTree => Town.EuroPlant.Olive;
+        /// What grows on the banks over the railway: tall, tall, low.
+        protected virtual (Town.EuroPlant a, Town.EuroPlant b, Town.EuroPlant c) Bank => Language == "Italian" ? (Town.EuroPlant.Cypress, Town.EuroPlant.Umbrella, Town.EuroPlant.Olive) : (Town.EuroPlant.Spruce, Town.EuroPlant.Birch, Town.EuroPlant.Bush);
 
         // ---------- What it's built with ----------
 
@@ -107,14 +109,26 @@ namespace PocketPet
 
         // ---------- Building ----------
 
-        public IEnumerator Build(Abroad.Land land)
+        void Begin(Abroad.Land land)
         {
             L = land; kits.Clear(); taken.Clear(); up.Clear(); across.Clear(); wet.Clear(); Doors.Clear(); Counters.Clear(); Strolls.Clear(); dice = new System.Random(1861);
             cobble = EuroTex.Cobble(Paving); slabs = EuroTex.Slabs(); asphalt = Look_Asphalt(); lawn = PocketPet.Look.Lawn(1); grass = Surf.Get("grass", Grass, 1, true);
             stone = EuroTex.Stone(); pale = EuroTex.Stone("#E4DAC4"); brick = EuroTex.Brick(); roof = EuroTex.RoofTile(); water = EuroTex.Water("#4B7F78"); white = M("#F2F0EA", 0.3f); dark = M("#2B2723", 0.3f);
             glass = M("#8FB4C8", 0.92f); steel = M("#C7CCD3", 0.7f); marble = Surf.Get("marble", "#EEEAE2", 1, false); gravel = Surf.Get("gravel", "#B5A585", 1, true) ?? PocketPet.Look.Dirt(1); lead = M("#7F8C93", 0.35f);
             gold = M("#C9A227", 0.75f); shade = M("#33281F", 0.15f); warm = Shapes.Glow(Shapes.Hex("#FFE9C4")); glow = Shapes.Glow(Shapes.Hex("#FFF4DF")); green = M("#1F4E3C", 0.4f); wood = PocketPet.Look.Wood("#6E4428"); iron = M("#2A2C2E", 0.45f);
-            L.Height = Height; L.Hours = 9.7f;
+        }
+
+        /// Only this city's station, in a country that has a city already (Stockholm): first the line and what's on the map...
+        public void PlanInto(Abroad.Land land) { Begin(land); PlanStation(false); }
+        /// ...then, once the streets lie there, its ground, the station and what stands round it.
+        public IEnumerator BuildInto()
+        {
+            Floor(false); yield return null; yield return Station(); yield return Abroad.FlushKits(L, kits, Name); yield return Sights(); yield return Abroad.FlushKits(L, kits, Name);
+        }
+
+        public IEnumerator Build(Abroad.Land land)
+        {
+            Begin(land); L.Height = Height; L.Hours = 9.7f;
             Plan(); PlanStation();
             Paint("#EADFCB", City.xMin - 14, City.yMin - 14, City.xMax + 14, City.yMax + 14, 1);
             L.Districts.Add((L.Area, Name));
@@ -146,12 +160,14 @@ namespace PocketPet
         }
 
         /// The ground in squares of 8 m where it isn't flat, in big sheets where it is. Paved in the city, grass outside, open over the water.
-        void Floor()
+        void Floor(bool edges = true)
         {
-            var a = Ground; var c = City;
-            for (float x = a.xMin; x < a.xMax; x += 200) for (float z = a.yMin; z < a.yMax; z += 200)
+            var a = Ground; var c = City; const float cell = 8;
+            // The next line of squares: they're counted from the station, so its cutting always runs between two of them.
+            float Next(float at, float from, float end) => Mathf.Min(end, from + (Mathf.Floor((at + 0.01f - from) / cell) + 1) * cell);
+            for (float x = Mathf.Floor(a.xMin / 200) * 200; x < a.xMax; x += 200) for (float z = Mathf.Floor(a.yMin / 200) * 200; z < a.yMax; z += 200)
             {
-                var tile = Rect.MinMaxRect(x, z, x + 200, z + 200); var parts = new List<(Rect r, Material m)>();
+                var tile = Rect.MinMaxRect(Mathf.Max(x, a.xMin), Mathf.Max(z, a.yMin), Mathf.Min(x + 200, a.xMax), Mathf.Min(z + 200, a.yMax)); var parts = new List<(Rect r, Material m)>();
                 void Split(Rect r)
                 {
                     float x0 = Mathf.Max(r.xMin, c.xMin), x1 = Mathf.Min(r.xMax, c.xMax), z0 = Mathf.Max(r.yMin, c.yMin), z1 = Mathf.Min(r.yMax, c.yMax);
@@ -165,16 +181,16 @@ namespace PocketPet
                     bool flat = true; for (int i = 0; i <= 8 && flat; i++) for (int j = 0; j <= 8; j++) if (Mathf.Abs(Height(Mathf.Lerp(r.xMin + 0.01f, r.xMax - 0.01f, i / 8f), Mathf.Lerp(r.yMin + 0.01f, r.yMax - 0.01f, j / 8f))) > 0.01f && StationGround(Mathf.Lerp(r.xMin + 0.01f, r.xMax - 0.01f, i / 8f), Mathf.Lerp(r.yMin + 0.01f, r.yMax - 0.01f, j / 8f)) < 0) { flat = false; break; }
                     if (flat) { foreach (var q in Without(r, wet)) K(r.center.x, r.center.y).Ground(m ?? grass, L.R(q.xMin, q.yMin, q.xMax, q.yMax), 0, m == null ? 0.1f : 0.5f); continue; }
                     // Rolling ground: corners are taken just inside each square, so a cutting has straight sides.
-                    const float cell = 8; var k = K(r.center.x, r.center.y);
-                    for (float u = r.xMin; u < r.xMax - 0.01f; u += cell) for (float v = r.yMin; v < r.yMax - 0.01f; v += cell)
+                    var k = K(r.center.x, r.center.y); float u1 = 0, v1 = 0;
+                    for (float u = r.xMin; u < r.xMax - 0.01f; u = u1) for (float v = r.yMin; v < r.yMax - 0.01f; v = v1)
                     {
-                        float u1 = Mathf.Min(u + cell, r.xMax), v1 = Mathf.Min(v + cell, r.yMax); if (IsWet(Rect.MinMaxRect(u + 0.1f, v + 0.1f, u1 - 0.1f, v1 - 0.1f))) continue; const float e = 0.02f; if (StationGround((u + u1) / 2, (v + v1) / 2) >= 0) { K(u, v).Ground(gravel, L.R(u, v, u1, v1), 0, 0.2f); continue; }
+                        u1 = Next(u, SX, r.xMax); v1 = Next(v, SZ, r.yMax); if (IsWet(Rect.MinMaxRect(u + 0.1f, v + 0.1f, u1 - 0.1f, v1 - 0.1f))) continue; const float e = 0.02f; if (StationGround((u + u1) / 2, (v + v1) / 2) >= 0) { K(u, v).Ground(gravel, L.R(u, v, u1, v1), 0, 0.2f); continue; }
                         float h00 = Height(u + e, v + e), h01 = Height(u + e, v1 - e), h11 = Height(u1 - e, v1 - e), h10 = Height(u1 - e, v + e), slope = Mathf.Max(Mathf.Abs(h00 - h11), Mathf.Abs(h01 - h10)) / (cell * 1.41f);
                         var w = m ?? Cover((u + u1) / 2, (v + v1) / 2, slope); float s = m == null ? 0.1f : 0.5f; k.Hill(w, P(u, h00, v), P(u, h01, v1), P(u1, h11, v1), P(u1, h10, v), new Vector2(u, v) * s, new Vector2(u, v1) * s, new Vector2(u1, v1) * s, new Vector2(u1, v) * s);
                     }
                 }
             }
-            L.Edges();
+            if (edges) L.Edges();
         }
 
         /// What grows on a slope outside the city.

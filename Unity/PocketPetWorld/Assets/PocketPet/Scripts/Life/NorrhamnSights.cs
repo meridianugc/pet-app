@@ -221,7 +221,7 @@ namespace PocketPet
 
         // ---------- Norrmalm sights ----------
 
-        static void Centralen()
+        static void Varuhuset()
         {
             var r = Rect.MinMaxRect(10, 262, 190, 340);
             var k = K(r.center.x, r.center.y); var up = Vector3.up;
@@ -242,7 +242,7 @@ namespace PocketPet
                 float x = -10 + i * 4; k.Box(trim, F(x, 2.1f, 1.56f), new Vector3(3.1f, 4.2f, 0.14f), 0, 0.5f); k.Box(pane, F(x, 3.55f, 1.62f), new Vector3(2.6f, 0.7f, 0.1f), 0, 0.5f); foreach (int e in new[] { -1, 1 }) { k.Box(oak, F(x + e * 0.67f, 1.6f, 1.64f), new Vector3(1.28f, 2.9f, 0.1f), 0, 0.5f); k.Box(pane, F(x + e * 0.67f, 1.95f, 1.68f), new Vector3(0.92f, 1.7f, 0.08f), 0, 0.5f); k.Box(brass, F(x + e * 0.67f, 0.42f, 1.7f), new Vector3(1.1f, 0.4f, 0.03f)); k.Tube(brass, F(x + e * 0.13f, 1.1f, 1.8f), F(x + e * 0.13f, 1.75f, 1.8f), 0.025f, 6); }
                 if (i < 5) { k.Box(dark, F(x + 2, 2, 1.58f), new Vector3(0.66f, 1.2f, 0.1f)); k.Box(white, F(x + 2, 2, 1.64f), new Vector3(0.54f, 1.08f, 0.04f)); for (int q = 0; q < 6; q++) k.Box(q == 0 ? Shapes.Mat(Shapes.Hex("#1E3A5F"), 0.4f) : dark, F(x + 2, 2.4f - q * 0.15f, 1.67f), new Vector3(0.44f, q == 0 ? 0.1f : 0.025f, 0.01f)); }
             }
-            Jet.Letters(L.Root, P(r.center.x, 5.4f, r.yMin - 8.5f), 180, "STOCKHOLM CENTRAL", "#F2F0EA", 12, 0.55f);
+            Jet.Letters(L.Root, P(r.center.x, 5.4f, r.yMin - 8.5f), 180, "NORDISKA VARUHUSET", "#F2F0EA", 12, 0.55f);
             K(r.center.x, 256).Ground(slabs, L.R(r.xMin - 10, 254, r.xMax + 10, r.yMin), 0.02f, 0.5f);
             for (int i = 0; i < 6; i++) { Lamp(null, P(16 + i * 34, 255), false); if (i < 5) Bench(null, P(30 + i * 34, 259.4f), 180); }
         }

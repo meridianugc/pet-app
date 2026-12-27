@@ -224,11 +224,11 @@ namespace PocketPet
             if (here == p.Land) steps.Add((InCar ? "automobile" : here == "" ? "automobile" : "taxi", here == "" || InCar ? "Drive" : "Taxi", door ? Far(MapMe, at) : ""));
             while (here != p.Land && guard++ < 3)
             {
-                string hop = NextHop(here, p.Land); bool rail = ByRail(here, hop), train = rail || here == "norrland" || hop == "norrland";
-                var gate = GateOf(here, train);
+                string hop = NextHop(here, p.Land); bool rail = ByRail(here, hop);
+                var gate = GateOf(here, rail);
                 if (steps.Count == 0) steps.Add(("automobile", "Drive", Far(MapMe, gate)));
-                steps.Add(train ? ("luggage", CityOf(here), "Station") : ("passport-control", here == "" ? "Maple" : CityOf(here), "Airport"));
-                steps.Add(rail ? ("locomotive", "Train to " + CityOf(hop), "$" + EuroNet.Between(EuroNet.On(here).City, EuroNet.On(hop).City).Fare) : train ? ("locomotive", "Night train", "$" + TrainFare) : ("airplane", "Fly to " + (hop == "" ? "Maple City" : LandName(hop)), "from $" + Fare(here, hop, 0).ToString("N0")));
+                steps.Add(rail ? ("luggage", CityOf(here), "Station") : ("passport-control", here == "" ? "Maple" : CityOf(here), "Airport"));
+                steps.Add(rail ? ("locomotive", "Train to " + CityOf(hop), "$" + EuroNet.Between(EuroNet.On(here).City, EuroNet.On(hop).City).Fare) : ("airplane", "Fly to " + (hop == "" ? "Maple City" : LandName(hop)), "from $" + Fare(here, hop, 0).ToString("N0")));
                 here = hop;
                 if (here == p.Land && here != "" && here != "norrland") { var land = LandMap.Of(here); if (land != null && door) steps.Add(("taxi", "Taxi", "$" + (12 + Mathf.RoundToInt(Flat(new Vector3(land.airX, 0, land.airZ) - at).magnitude / 1000 * 6)))); }
             }
@@ -354,12 +354,11 @@ namespace PocketPet
 
         static bool ByRail(string a, string b) => a != b && EuroNet.On(a) != null && EuroNet.On(b) != null;
 
-        /// Where you leave a country from: the airport doors, or the night train.
+        /// Where you leave a country from: the airport doors, or the station.
         Vector3 GateOf(string land, bool train)
         {
             if (land == "") return PocketPet.Town.TerminalStand;
             if (train && EuroNet.On(land) != null) { var l = LandOf(land); return l.Built && l.Line != null ? l.Line.Stops[0].Front : l.DoorStand; }
-            if (train) return land == "norrland" ? Norrland.Station : LandOf("sweden").W(100, 0, 261.2f);
             var m = LandMap.Of(land); return m != null ? new Vector3(m.airX, m.airY, m.airZ) : LandOf(land).DoorStand;
         }
 
@@ -374,17 +373,16 @@ namespace PocketPet
                 if (tripAsk && LandHere != null && !InCar && Flat(t.At - MePos).magnitude > 150) { tripAsk = false; TripRideDial(t); return; }
                 tripAsk = false; WayToDoor(t); return;
             }
-            string hop = NextHop(here, t.Land); bool rail = ByRail(here, hop), train = rail || here == "norrland" || hop == "norrland"; string goal = hop == "" ? "home" : LandName(hop);
-            if (!train && !(Save.ticketTo == hop && Save.ticketFrom == here && HasTicket))
+            string hop = NextHop(here, t.Land); bool rail = ByRail(here, hop); string goal = hop == "" ? "home" : LandName(hop);
+            if (!rail && !(Save.ticketTo == hop && Save.ticketFrom == here && HasTicket))
             {
                 if (tripAsk) { tripAsk = false; PickFare(hop); }      // BuyTicket carries on from here
                 return;
             }
             tripAsk = false;
             if (rail) { RailTo(EuroNet.On(hop).City); return; }
-            if (airIn != null && !train) { Toast(Save.checkedIn ? "Your flight to " + CityOf(hop) + " leaves from Gate " + MyGate + "." : "Check in at a desk for your flight to " + CityOf(hop) + "."); return; }
-            string gate = train ? (here == "norrland" ? "Kiruna station" : "Stockholm Centralen") : AirportName(here);
-            SetWaypoint(GateOf(here, train), gate + (train ? ", then the night train" : ", then fly " + (hop == "" ? "home" : "to " + goal)), () => Toast(train ? "Buy a sleeper ticket here. " + t.Name + " is at the other end." : "Go in and check in for your flight to " + CityOf(hop) + "."));
+            if (airIn != null) { Toast(Save.checkedIn ? "Your flight to " + CityOf(hop) + " leaves from Gate " + MyGate + "." : "Check in at a desk for your flight to " + CityOf(hop) + "."); return; }
+            SetWaypoint(GateOf(here, rail), AirportName(here) + ", then fly " + (hop == "" ? "home" : "to " + goal), () => Toast("Go in and check in for your flight to " + CityOf(hop) + "."));
         }
 
         void WayToDoor(TripTo t) => SetWaypoint(t.At, t.Name, () => Save.trip = "");
@@ -409,7 +407,7 @@ namespace PocketPet
             PhotosTick();
             if (bought != null && !InCar && !flying) { var key = bought; bought = null; ShowBought(key); }
             tripClock -= Time.unscaledDeltaTime; if (tripClock > 0) return; tripClock = 0.5f;
-            if (string.IsNullOrEmpty(Save.trip) || flying || onTrain || boarded || Hud.Busy || airIn != null || Inside && Save.abroad != "") return;
+            if (string.IsNullOrEmpty(Save.trip) || flying || boarded || Hud.Busy || airIn != null || Inside && Save.abroad != "") return;
             if (tripLand == Save.abroad || Save.abroad != "" && LandHere == null) return;
             bool resumed = tripLand == null && !tripAsk; tripAsk = !resumed; TripNext();
         }

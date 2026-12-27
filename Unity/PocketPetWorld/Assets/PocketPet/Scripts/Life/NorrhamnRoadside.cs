@@ -37,6 +37,7 @@ namespace PocketPet
             foreach (var r in Lakes) keep.Add(Rect.MinMaxRect(r.center.x - 20, r.yMin - 27, r.center.x + 14, r.yMin));
             keep.Add(Rect.MinMaxRect(-2790, -1300, -1610, -905));                                  // the airport
             keep.Add(Rect.MinMaxRect(NX0 - 24, NZ0, NX1 + 24, NZ1 + 24)); keep.Add(StadsTip);      // the city
+            keep.Add(Rect.MinMaxRect(-70, NZ1 + 20, 270, 1500));      // the hill over the railway
 
             // Ekby: the church on its hill road, the shop on the corner, houses down the street.
             var church = Site(1925, 1400, 3); keep.Add(church.Box(-26, -18, 26, 38)); Town.EuroChurch(church);

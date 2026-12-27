@@ -8,6 +8,7 @@ namespace PocketPet
     /// The test tours of the cities you reach by rail (EuroCity.cs). "euroflorence", "euromilan", "euronaples": pictures of the
     /// station, every sight, the streets and the city from the air, what can be reached, what it costs, and the city's map
     /// file (map.txt). "traincross": from Rome to Florence with every meter of the way, then on to the other cities.
+    /// "trainnorth": the same through Sweden and over the sound to Copenhagen, and the night train to Kiruna and back.
     public partial class Life
     {
         IEnumerator EuroCityShots(Func<string, float, IEnumerator> snap, string folder, EuroCity city)
@@ -43,13 +44,13 @@ namespace PocketPet
 
         static IEnumerator Until2(Func<bool> done, float limit) { float c = 0; while (!done() && c < limit) { c += Time.unscaledDeltaTime; yield return null; } }
 
-        IEnumerator EuroCrossShots(Func<string, float, IEnumerator> snap, string folder)
+        IEnumerator EuroCrossShots(Func<string, float, IEnumerator> snap, string folder, string start, params string[] stops)
         {
             var log = new System.Text.StringBuilder(); int bad = 0, shot = 1450; void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "cross-report.txt"), log.ToString()); } void Check(string what, bool ok) { if (!ok) bad++; Note((ok ? "ok    " : "FAIL  ") + what); }
-            Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Save.day = 8; Save.minute = 11 * 60; Save.money = Mathf.Max(Save.money, 5000); Save.wanted = 0; var land = LandOf("italy"); yield return BuildLand(land, null); Abroad.Here = land; Save.abroad = "italy"; land.Root.gameObject.SetActive(true); Hud.Root.gameObject.SetActive(true);
-            You.Place(land.Line.Stops[0].Front, 180); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Snap(); Abroad.Stream(You.transform.position, true); yield return Until2(() => EuroReady, 120); Check("trains stand", EuroReady); Note($"{PerfLog.UsedGb:0.00} GB used in Rome");
-            string at = "Rome"; bool first = true;
-            foreach (var to in new[] { "Florence", "Milan", "Naples", "Venice", "Naples", "Rome" })
+            Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Save.day = 8; Save.minute = 11 * 60; Save.money = Mathf.Max(Save.money, 5000); Save.wanted = 0; var land = LandOf(EuroNet.Of(start).Land); yield return BuildLand(land, null); Abroad.Here = land; Save.abroad = land.Id; land.Root.gameObject.SetActive(true); Hud.Root.gameObject.SetActive(true);
+            You.Place(land.Line.Stops[0].Front, land.Line.Stops[0].FrontYaw); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Snap(); Abroad.Stream(You.transform.position, true); yield return Until2(() => EuroReady, 120); Check("trains stand", EuroReady); Note($"{PerfLog.UsedGb:0.00} GB used in {start}");
+            string at = start; bool first = true;
+            foreach (var to in stops)
             {
                 var line = Abroad.Here?.Line; int stop = line == null ? -1 : EuroStopOf(line, at); if (stop < 0) { Check("there are rails in " + at, false); yield break; }
                 // Ask for it the way the phone does, then board that train.
@@ -58,7 +59,7 @@ namespace PocketPet
                 int money = Save.money; float day = Save.day * 1440 + Save.minute; EuroOn(track, 1, new Vector3(Town.TrainAisle, EuroRail.FloorY, 2)); yield return null; int seat = EuroFreeSeat(euroCars[track, 1]); if (seat >= 0) EuroSit(seat); yield return null; Check(at + ": aboard", EuroAboard); if (!EuroAboard) yield break;
                 yield return Until2(() => euroDo[euroTrain].V > 3, 20); var hop = EuroNet.Between(at, to); Check("fare to " + to + " taken", Save.money == money - hop.Fare); CameraRig.ThirdPerson = false; var side = euroCars[track, 1].T; Rig.Yaw = side.eulerAngles.y + (euroLocal.x > 0 ? 66 : -66); Rig.Pitch = 3; Rig.Snap();
                 if (first) { float veil = 0; for (int i = 0; i < 4000 && euroTrip == null; i++) { veil += Time.deltaTime; yield return null; } Note($"into the dark after {veil:0} s"); } else { skipFlight = true; yield return null; yield return null; }
-                Check("crossing to " + to, euroTrip != null); if (euroTrip == null) yield break; float worst = 0, time = 0, worstAt = 0, sum = 0; int frames = 0, over = 0; bool skipped = euroTrip.Skip; if (skipped && to != "Venice" && to != "Rome") euroTrip.Skip = false; float next = 7; int pictures = 0;
+                Check("crossing to " + to, euroTrip != null); if (euroTrip == null) yield break; float worst = 0, time = 0, worstAt = 0, sum = 0; int frames = 0, over = 0; bool skipped = euroTrip.Skip; if (skipped && to != "Venice" && to != "Rome" && to != "Stockholm") euroTrip.Skip = false; float next = 7; int pictures = 0;
                 while (euroTrip != null && time < 400)
                 {
                     float dt = Time.unscaledDeltaTime; time += dt; if (dt > worst) { worst = dt; worstAt = time; } if (dt > 0.05f) over++; sum += dt; frames++;

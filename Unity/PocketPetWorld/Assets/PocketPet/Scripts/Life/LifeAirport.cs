@@ -666,7 +666,6 @@ namespace PocketPet
                 var box = go.AddComponent<BoxCollider>(); box.center = new Vector3(0, size.y / 2, 0); box.size = size;
                 return t;
             }
-            WireTrains(land, Make);
             if (!EuroNet.RailOnly(land.Id))
             {
                 var door = Make("abroaddoor" + land.Id, land.Airport, land.Door, land.DoorStand, 180, new Vector3(6, 2.8f, 0.8f));
