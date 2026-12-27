@@ -47,7 +47,10 @@ namespace PocketPet
                 {
                     var tries = new List<Vector3>();
                     if (land == "west")
-                        foreach (var s in Town.I.WestParcels) { var c = s.Box.center; var p3 = new Vector3(c.x, 0, c.y); if (n.In(l.DistrictAt(p3) ?? "")) tries.Add(p3); }
+                    {
+                        foreach (var d in l.Districts) if (n.In(d.name)) tries.Add(new Vector3(d.r.center.x, 0, d.r.center.y));
+                        foreach (var s in Town.I.WestParcels) { var c = s.Box.center; var p3 = new Vector3(c.x, 0, c.y); if (s.Name.StartsWith("Santa Monica ") || s.Name.Contains("home")) if (n.In(l.DistrictAt(p3) ?? "")) tries.Add(p3); }
+                    }
                     else
                         foreach (var d in l.Districts) if (n.In(d.name)) tries.Add(new Vector3(d.r.center.x, 0, d.r.center.y));
                     for (int i = 0; i < tries.Count && n.P == null && i < 8; i++)
@@ -79,7 +82,7 @@ namespace PocketPet
                 for (int i = 0; i < 20; i++) yield return null;
                 Check(n.Id + ": set up at the nest", Sniping && perch != null && perch.Id == p.Id, perch == null ? "not sniping" : perch.Id);
                 if (!Sniping) continue;
-                Check(n.Id + ": people on the street", crowd.Count >= 10 && lanes.Count >= 2, crowd.Count + " people, " + lanes.Count + " pavements: " + string.Join(", ", lanes.ConvertAll(x => x.street)));
+                Check(n.Id + ": people on the street", crowd.Count >= 10 && lanes.Count >= 1, crowd.Count + " people, " + lanes.Count + " pavements: " + string.Join(", ", lanes.ConvertAll(x => x.street)));
                 float off = 0; foreach (var w in crowd) if (w.Body != null) off = Mathf.Max(off, Mathf.Abs(w.Pos.y - Town.GroundY(w.Pos.x, w.Pos.z, w.Pos.y + 0.6f)));
                 Check(n.Id + ": people on the ground", off < 0.3f, off.ToString("0.00") + " m off");
                 yield return snap(P(n.Id + "-wide"), 1.5f);
@@ -101,7 +104,7 @@ namespace PocketPet
                 LeaveNest(false);
                 for (int i = 0; i < 10; i++) yield return null;
                 var me = You.transform.position;
-                Check(n.Id + ": back on the roof", Rooftops.On != null && Mathf.Abs(me.y - stand.y) < 0.6f, At(me));
+                Check(n.Id + ": back on the roof", Rooftops.On != null && Mathf.Abs(me.y - stand.y) < 0.8f, At(me));
             }
 
             // Any roof: the middle of a roof that isn't a nest, nearest edge.

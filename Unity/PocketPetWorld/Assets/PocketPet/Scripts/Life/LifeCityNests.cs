@@ -87,22 +87,26 @@ namespace PocketPet
         {
             var roofs = new List<(Rect foot, float top, Transform under)>(NestRoofsOf(n.Land));
             if (roofs.Count == 0) return;
-            float bestScore = -1e9f; (Rect foot, float top, Transform under) best = default; Vector3 bestAt = default; float bestYaw = 0;
+            float bestScore = -1e9f; (Rect foot, float top, Transform under) best = default; Vector3 bestAt = default; float bestYaw = 0, bestStreet = 10;
+            int[] why = new int[5]; var seen = new HashSet<string>(); float hLo = 1e9f, hHi = -1e9f;
             foreach (var r in roofs)
             {
                 var f = r.foot;
-                if (f.width < 5 || f.height < 5 || f.width > 70 || f.height > 70) continue;
-                float ground = Town.GroundY(f.center.x, f.center.y, 0);
+                if (f.width < 5 || f.height < 5 || f.width > 70 || f.height > 70) { why[0]++; continue; }
+                // Abroad the ground under a roof can be a deck or a bridge: look down from just under the roof.
+                float ground = Town.GroundY(f.center.x, f.center.y, n.Land == null ? 0 : r.top - 1);
                 float high = r.top - ground;
-                if (high < n.Lo || high > n.Hi) continue;
-                if (!n.In(NestDistrict(n.Land, new Vector3(f.center.x, 0, f.center.y)))) continue;
+                hLo = Mathf.Min(hLo, high); hHi = Mathf.Max(hHi, high);
+                if (high < n.Lo || high > n.Hi) { why[1]++; continue; }
+                string dn = NestDistrict(n.Land, new Vector3(f.center.x, 0, f.center.y));
+                if (!n.In(dn)) { why[2]++; if (seen.Count < 4) seen.Add(dn); continue; }
                 // Another nest of ours too close by: spread them out.
                 bool near = false;
                 foreach (var o in cityNests) if (o != n && o.P != null && (new Vector2(o.P.Roof.x, o.P.Roof.z) - f.center).magnitude < 90) near = true;
-                if (near) continue;
+                if (near) { why[3]++; continue; }
                 // The edge with a street closest below it.
                 float yaw; Vector3 edge; float street = StreetBelow(n.Land, f, out yaw, out edge);
-                if (street > 26) continue;
+                if (street > 26) { why[4]++; continue; }
                 // A roof within jumping reach (6 m) at about the same height.
                 bool hop = false;
                 foreach (var o in roofs)
@@ -112,16 +116,20 @@ namespace PocketPet
                     if (dx < 6 && dz < 6 && Mathf.Abs(o.top - r.top) < 2.5f) { hop = true; break; }
                 }
                 float score = -street - Mathf.Abs(high - 18) * 0.4f + (hop ? 12 : 0);
-                if (score > bestScore) { bestScore = score; best = r; bestAt = edge; bestYaw = yaw; }
+                if (score > bestScore) { bestScore = score; best = r; bestAt = edge; bestYaw = yaw; bestStreet = street; }
             }
-            if (bestScore < -1e8f) return;
+            if (bestScore < -1e8f)
+            {
+                if (!string.IsNullOrEmpty(OnlyShots)) Debug.Log("[nests] " + n.Id + " no roof yet: " + roofs.Count + " roofs, size " + why[0] + ", height " + why[1] + " (" + hLo.ToString("0") + "-" + hHi.ToString("0") + " m), district " + why[2] + " (" + string.Join(", ", seen) + "), near " + why[3] + ", street " + why[4]);
+                return;
+            }
             var fwd = Quaternion.Euler(0, bestYaw, 0) * Vector3.forward;
             var roof = new Vector3(bestAt.x, best.top, bestAt.z) - fwd * 1.4f;
             var stand = roof - fwd * 1.6f;
             var p = new Perch
             {
                 Id = n.Id, Name = n.Name, Own = best.foot, Roof = roof, Door = stand, Stand = stand, Face = bestYaw + 180,
-                Yaw = bestYaw, Pitch = Mathf.Clamp(4 + (best.top - Town.GroundY(roof.x, roof.z, 0)) * 0.4f, 6, 26), Far = 280, OnRoof = true,
+                Yaw = bestYaw, Pitch = Mathf.Clamp(Mathf.Atan2(best.top - Town.GroundY(roof.x, roof.z, n.Land == null ? 0 : best.top - 1), bestStreet + 12) * Mathf.Rad2Deg, 10, 35), Far = 280, OnRoof = true,
             };
             var root = new GameObject("Sniper nest " + n.Id).transform;
             root.SetParent(best.under, true);
