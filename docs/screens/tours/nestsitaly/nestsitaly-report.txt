@@ -2,7 +2,7 @@ PASS  aur_centro placed  (-634.4, 18.6, -9413.0)
 PASS  aur_esq placed  (-1286.9, 18.6, -9991.5)
 PASS  aur_centro: Prone shows
 PASS  aur_centro: set up at the nest  (aur_centro)
-PASS  aur_centro: people on the street  (15 people, 2 pavements: Corso Vittoria, Via Baccina)
+PASS  aur_centro: people on the street  (16 people, 2 pavements: Corso Vittoria, Via Baccina)
 PASS  aur_centro: people on the ground  (0.00 m off)
 PASS  aur_centro: contract
 PASS  zoom slider: top = most power  (14.0x of 14)
