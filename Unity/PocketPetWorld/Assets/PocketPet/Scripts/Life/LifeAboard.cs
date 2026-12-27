@@ -184,7 +184,7 @@ namespace PocketPet
             var o = inCabin; if (o == null || InPlane || fieldFlying) return; var st = o.St; var ship = o.Ship; var cabin = o.C; CabinOver();
             TwinGone(); lentPlaneOut = planeOut; lentOut = true; planeOut = false; PlaneSolid(false); keptPlane = fieldPlane; if (keptPlane != null) keptPlane.gameObject.SetActive(false); if (fieldPlaneThing != null) fieldPlaneThing.gameObject.SetActive(false);
             Unstand(st); flight = st; flightCabin = cabin; fieldPlane = ship.transform; Board(true); if (!InPlane) { flight = null; return; }
-            flyFuel = st.Own != null ? st.Own.fuel : 1; FlyView1(true); if (st.Own == null) Hud.Say("Twenty minutes, she says. Bring her back in one piece.", Hud.Mint, 4);
+            OwnWays(); CheckStart(); if (st.S.Power != AirSpec.Drive.Tail && st.S.Power != AirSpec.Drive.Wing) PlayClip(CarSound.Clip("propstart"), 0.6f); flyFuel = st.Own != null ? st.Own.fuel : 1; FlyView1(true); if (st.Own == null) Hud.Say("Twenty minutes, she says. Bring her back in one piece.", Hud.Mint, 4);
             Hud.Say("Pull up at " + Mathf.RoundToInt(flyer.LiftSpeed * FlightModel.ToKnots / 5) * 5 + " knots. She wants " + (st.S.Card.need * 1.094f).ToString("N0") + " yards of runway.", Hud.Mint, 6);
         }
 
@@ -194,10 +194,10 @@ namespace PocketPet
         /// Engines off. You're still in the pilot's seat: walk back through the cabin and off.
         void FlightDone()
         {
-            var st = flight; flight = null; var ship = flySky; var cabin = flightCabin; flightCabin = null; var p = flyer.Pos; float yaw = flyer.Yaw; ship.transform.SetParent(transform, true); ship.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0));
+            CheckEnd(false, null); var st = flight; flight = null; var ship = flySky; var cabin = flightCabin; flightCabin = null; var p = flyer.Pos; float yaw = flyer.Yaw; ship.transform.SetParent(transform, true); ship.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0));
             // The field's own plane stands where it stood.
             fieldPlane = null; PutKestrelAway(); if (fieldPlane != null) { PlaneSolid(true); if (planeOut) PlaneSpot(planeAt, planeAtYaw); else PlaneSpot(fieldPark, fieldParkYaw); } flySky = fieldPlane != null ? fieldPlane.GetComponent<Skylark>() : null;
-            st.At = p; st.Yaw = yaw; if (st.Own != null) { st.Own.At = p; st.Own.yaw = yaw; st.Own.fuel = flyFuel; st.Own.flights++; st.Own.hours += flySince / 60; }
+            st.At = p; st.Yaw = yaw; if (st.Own != null) { st.Own.At = p; st.Own.yaw = yaw; st.Own.fuel = flyFuel; st.Own.flights++; st.Own.hours += flySince / 60; PlaneFlown(st.Own); }
             Stand(st); GoInside(st, ship, cabin); Buckle(); if (st.S.SitOnly) StartCoroutine(OutWhenStopped(ship));
         }
 
@@ -208,7 +208,7 @@ namespace PocketPet
         void Wrecked()
         {
             if (flight == null) { Save.linerBackDay = Save.day + 2; return; }
-            var st = flight; flight = null; flightCabin = null; if (st.Own != null) { st.Own.shopDay = Save.day + 2; st.Own.fuel = 1; } st.Back = true;
+            var st = flight; flight = null; flightCabin = null; if (st.Own != null) { st.Own.shopDay = Save.day + 2; st.Own.fuel = 1; st.Own.dents += 2; Log(st.Own, "Wrecked, and put back together."); } CheckEnd(false, null); st.Back = true;
         }
     }
 }

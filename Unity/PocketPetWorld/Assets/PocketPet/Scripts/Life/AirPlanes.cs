@@ -10,11 +10,13 @@ namespace PocketPet
     {
         public string id, tail;                                          // the model, and the number on its side
         public string name = "", body = "#F4F5F7", fin = "#12315E", stripe = "#2D6CDF", engine = "#12315E";
+        public int find;                                                // one of the ten lost planes, counted from 1
+        public string nick = ""; public int quirk, quirkAt, nickAt, dents, best = -1; public float fame; public List<string> log = new List<string>();
         public bool leased; public int paid, daily, missed, shopDay, since, flights; public float hours;
         public float x, z, yaw, fuel = 1;
         public AirSpec Spec => AirSpec.Of(id);
         public Vector3 At { get => new Vector3(x, 0, z); set { x = value.x; z = value.z; } }
-        public Jet.Livery Paint => new Jet.Livery { Name = name, Body = body, Tail = fin, Stripe = stripe, Engine = engine, Text = fin };
+        public Jet.Livery Paint => new Jet.Livery { Name = name, Body = body, Tail = fin, Stripe = stripe, Engine = engine, Text = fin, Scars = Mathf.Min(dents, 7) };
     }
 
     public partial class AirSpec

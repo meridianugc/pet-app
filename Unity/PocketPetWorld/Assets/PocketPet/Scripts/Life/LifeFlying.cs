@@ -199,7 +199,7 @@ namespace PocketPet
             if (f.OnGround && f.V < 12 || Save.wanted > 0) { var y = f.Pos; You.transform.position = y; }
             flyShake = Mathf.MoveTowards(flyShake, 0, dt * 1.6f);
             if (f.Shake > 0.05f) Haptics.Rumble(f.Shake * 0.5f, f.Stalled ? 14 : 9);
-            if (flyWatch != null) flyWatch(); else FlyCamera(dt); Sky.Dip = Mathf.Clamp(Rig.Cam.transform.position.y / FlyView, 0.004f, 0.4f); FlyEngine(dt); FlyHudTick(dt); PapiTick(); BridgeTick(dt); FlyJobTick(dt); if (InPlane) NightjarTick(dt); if (!InPlane || jetRide) return;
+            if (flyWatch != null) flyWatch(); else FlyCamera(dt); Sky.Dip = Mathf.Clamp(Rig.Cam.transform.position.y / FlyView, 0.004f, 0.4f); FlyEngine(dt); FlyHudTick(dt); PapiTick(); BridgeTick(dt); FlyJobTick(dt); CheckTick(dt); if (InPlane) NightjarTick(dt); if (!InPlane || jetRide) return;
             // Seen from high up, thin paint and paving sink into the grass a few millimetres under them. Lift the
             // whole field a hand's width as the view climbs; it's back on the ground before the wheels are.
             float up = Mathf.Clamp((Rig.Cam.transform.position.y - 14) * 0.0035f, 0, 0.45f); fieldRoot.transform.position = new Vector3(0, up, 0);
@@ -230,7 +230,7 @@ namespace PocketPet
         /// The wheels met something. True if that was the end of it.
         bool TouchDown()
         {
-            var f = flyer; flyWorst = Mathf.Max(flyWorst, f.TouchSink); flyBounces++;
+            var f = flyer; flyWorst = Mathf.Max(flyWorst, f.TouchSink); flyBounces++; FirstTouch();
             int what = FlySurface(f.Pos);
             // Too hard, nose first, a wing first, in the water, or on a hillside.
             if (what == 1) { CrashPlane("You ditched in the water."); return true; }
@@ -273,11 +273,11 @@ namespace PocketPet
             // Slowed down after a landing: how was it?
             if (flyWorst > 0 && f.V < 15)
             {
-                var strip = StripAt(f.Pos, 4); float hard = flyWorst + (flyBounces - 1) * 0.35f; flyLast = hard; flyWorst = 0; flyBounces = 0;
+                var strip = StripAt(f.Pos, 4); float hard = flyWorst + (flyBounces - 1) * 0.35f; int touches = flyBounces; flyLast = hard; flyWorst = 0; flyBounces = 0;
                 string word = hard < 0.8f ? "Butter. You barely felt the wheels." : hard < 1.5f ? "Smooth landing." : hard < 2.6f ? "Firm, but she's down." : "That was a hard one. She'll fly again.";
                 Hud.Say(word, hard < 1.5f ? Hud.Mint : hard < 2.6f ? Hud.Gold : Hud.Coral, 3);
                 FlyStars(hard < 0.8f ? 3 : hard < 1.6f ? 2 : hard < 2.8f ? 1 : 0);
-                if (strip != null) { LandedAt(strip, hard); Save.fieldFlights++; GainXp(Skill.Driving, hard < 0.8f ? 50 : hard < 1.6f ? 35 : 20); }
+                if (strip != null) { LandedAt(strip, hard); Landed(strip, touches); Save.fieldFlights++; GainXp(Skill.Driving, hard < 0.8f ? 50 : hard < 1.6f ? 35 : 20); }
             }
         }
 

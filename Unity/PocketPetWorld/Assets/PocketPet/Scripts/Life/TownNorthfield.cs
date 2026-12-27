@@ -19,15 +19,19 @@ namespace PocketPet
             Rect.MinMaxRect(LongTaxiX - LongTaxiHalf, RunwayZ - LongTaxiHalf, RunwayW0, RunwayZ + LongTaxiHalf),
         };
 
+        /// The old fire school's ground, off North Field Road's far corner: one of the lost planes lies on it.
+        static readonly Rect FireField = Rect.MinMaxRect(1185, 2208, 1248, 2262);
+
         /// Where you can walk and drive out here: the runway and its taxiways, so you can climb out of a plane anywhere on them, and Summit's lot up to the road.
         static readonly Rect[] NorthfieldOpen =
         {
-            Rect.MinMaxRect(LongW0 - 60, LongTaxiZ - 26, LongW1 + 66, LongZ + 46), Rect.MinMaxRect(LongTaxiX - 19, RunwayZ - 19, LongTaxiX + 19, LongTaxiZ), Rect.MinMaxRect(LongTaxiX - 19, RunwayZ - 19, RunwayW0 + 4, RunwayZ + 19), Rect.MinMaxRect(1229, 1600, 1568, 1803),
+            Rect.MinMaxRect(LongW0 - 60, LongTaxiZ - 26, LongW1 + 66, LongZ + 46), Rect.MinMaxRect(LongTaxiX - 19, RunwayZ - 19, LongTaxiX + 19, LongTaxiZ), Rect.MinMaxRect(LongTaxiX - 19, RunwayZ - 19, RunwayW0 + 4, RunwayZ + 19), Rect.MinMaxRect(1069, 1600, 1568, 1803), FireField,
         };
 
         /// On or beside the long runway and its taxiways, or under the way in at either end of it or of Eastgate's.
         static bool NearLongRunway(float x, float z, float pad)
         {
+            if (x > FireField.xMin - pad && x < FireField.xMax + pad && z > FireField.yMin - pad && z < FireField.yMax + pad) return true;
             foreach (var r in LongPaving) if (x > r.xMin - pad && x < r.xMax + pad && z > r.yMin - pad && z < r.yMax + pad) return true;
             foreach (var r in SummitPaving) if (x > r.xMin - pad && x < r.xMax + pad && z > r.yMin - pad && z < r.yMax + pad) return true;
             return Mathf.Abs(z - LongZ) < 60 + pad && x > LongW0 - 260 && x < LongW1 + 330 || Mathf.Abs(x - FieldRunX) < 50 + pad && z > FieldZ1 && z < World0N;

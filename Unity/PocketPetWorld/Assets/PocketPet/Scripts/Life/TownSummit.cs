@@ -9,7 +9,9 @@ namespace PocketPet
     {
         /// The concrete, the way out to the runway, the hall's floor and the cars by the road.
         static readonly Rect SummitApron = Rect.MinMaxRect(1236, 1628, 1503, 1796), SummitEast = Rect.MinMaxRect(1503, 1676, 1550, 1728), SummitOut = Rect.MinMaxRect(1310, 1585, 1410, 1628), SummitHall = Rect.MinMaxRect(1503, 1628, 1550, 1676), SummitCars = Rect.MinMaxRect(1550, 1628, 1568, 1746), SummitBack = Rect.MinMaxRect(1503, 1728, 1526, 1752);
-        static readonly Rect[] SummitPaving = { SummitApron, SummitEast, SummitOut, SummitHall, SummitCars, SummitBack };
+        /// West of it: Second Wind's hangar and the yard where the lost planes are put right (LostPlanes.cs).
+        static readonly Rect SummitYard = Rect.MinMaxRect(1106, 1628, 1236, 1796), SummitShop = Rect.MinMaxRect(1074, 1660, 1106, 1718);
+        static readonly Rect[] SummitPaving = { SummitApron, SummitEast, SummitOut, SummitHall, SummitCars, SummitBack, SummitYard, SummitShop };
 
         /// Where each one stands: its model, the spot between its wheels, the way it faces.
         public static readonly (string id, Vector3 at, float yaw)[] SummitStands =
@@ -27,10 +29,10 @@ namespace PocketPet
             const string navy = "#1C2A44", gold = "#C9A227"; var y = new AirYard { Root = on, Solid = (a, b, c, d) => Solids.Add(Rect.MinMaxRect(a, b, c, d)), Sign = (at, yaw, text, hex, w, h) => Sign(at, yaw, text, hex, w, h, on), Mast = (at, yaw) => { AirYard.Flood(on, at, yaw, LampGlows); Solids.Add(new Rect(at.x - 0.35f, at.z - 0.35f, 0.7f, 0.7f)); } };
             Material M(string hex, float shine = 0.35f) => Shapes.Mat(Shapes.Hex(hex), shine); Material G(string hex) => Shapes.Glow(Shapes.Hex(hex));
             var yellow = M("#F0C531", 0.3f); var white = M("#F2F2EC", 0.3f); var blue = G("#3D7BFF"); var tarmac = Look.Asphalt();
-            y.Ramp(1236, 1628, 1503, 1796, 41); y.Ramp(1503, 1676, 1550, 1728, 42, 0.0132f); y.Ramp(1503, 1728, 1526, 1752, 43, 0.0132f);
+            y.Ramp(1236, 1628, 1503, 1796, 41); y.Ramp(1503, 1676, 1550, 1728, 42, 0.0132f); y.Ramp(1503, 1728, 1526, 1752, 43, 0.0132f); y.Ramp(1106, 1628, 1236, 1796, 44, 0.0134f); y.Ramp(1074, 1660, 1110, 1718, 45, 0.0136f); y.Hangar(1076, 1662, 1110, 1716, "SECOND WIND", "#6E1423", false);
             var k = new Kit(); k.Ground(tarmac, SummitOut, 0.045f, 0.25f); k.Ground(tarmac, SummitCars, 0.014f, 0.25f);
             // The yellow lines: down from every nose to the taxi line, along it, and out to the runway.
-            const float Lane = 1688, Out = 1360; k.Box(yellow, V((1273 + 1500) / 2f, 0.022f, Lane), V(227, 0.012f, 0.3f)); k.Box(yellow, V(Out, 0.056f, (Lane + 1586) / 2), V(0.35f, 0.07f, Lane - 1586));
+            const float Lane = 1688, Out = 1360; k.Box(yellow, V((1112 + 1500) / 2f, 0.022f, Lane), V(388, 0.012f, 0.3f)); foreach (var (at, yaw) in LostPlane.Yard) { float z = yaw > 90 ? 1712 : 1666; k.Box(yellow, V(at.x, 0.021f, (z + Lane) / 2), V(0.25f, 0.012f, Mathf.Abs(z - Lane))); } k.Box(yellow, V(Out, 0.056f, (Lane + 1586) / 2), V(0.35f, 0.07f, Lane - 1586));
             foreach (var (id, at, yaw) in SummitStands)
             {
                 var s = AirSpec.Of(id); var f = Quaternion.Euler(0, yaw, 0) * Vector3.forward; var nose = at + f * s.NoseD; float side = Mathf.Max(2.2f, s.Span * 0.3f); if (Mathf.Abs(f.z) > 0.5f) { k.Box(yellow, V(at.x, 0.021f, (at.z + s.Z(s.NoseGear) * f.z + Lane) / 2), V(0.25f, 0.012f, Mathf.Abs(Lane - at.z) + 1)); k.Box(yellow, V(at.x, 0.022f, nose.z + f.z * 1.2f), V(side, 0.012f, 0.25f)); }
@@ -43,7 +45,7 @@ namespace PocketPet
             // Bays for the cars, nose in to the planter.
             for (float z = 1686; z <= 1742; z += 3.1f) k.Box(white, V(1554.6f, 0.024f, z), V(5.4f, 0.012f, 0.13f)); k.Box(white, V(1551.9f, 0.024f, 1714), V(0.13f, 0.012f, 56));
             k.Build(on, "Summit apron", false, true);
-            foreach (var (x, z, yaw) in new[] { (1238f, 1760f, 90f), (1307.7f, 1797.4f, 180f), (1375f, 1797.4f, 180f), (1417.5f, 1797.4f, 180f), (1456.5f, 1797.4f, 180f), (1238f, 1660f, 90f), (1425f, 1629.4f, 0f), (1492.4f, 1797.4f, 180f) }) y.Mast(V(x, 0, z), yaw);
+            foreach (var (x, z, yaw) in new[] { (1238f, 1760f, 90f), (1307.7f, 1797.4f, 180f), (1375f, 1797.4f, 180f), (1417.5f, 1797.4f, 180f), (1456.5f, 1797.4f, 180f), (1238f, 1660f, 90f), (1132f, 1629.4f, 0f), (1190f, 1629.4f, 0f), (1164f, 1797.4f, 180f), (1107.4f, 1780f, 90f), (1425f, 1629.4f, 0f), (1492.4f, 1797.4f, 180f) }) y.Mast(V(x, 0, z), yaw);
 
             // ---------- The hall ----------
             float x0 = 1503, x1 = 1550, z0 = 1628, z1 = 1676, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = x1 - x0, l = z1 - z0; const float H = 8.2f, Door = 1652;
@@ -91,7 +93,7 @@ namespace PocketPet
             k.Build(on, "Summit sign", true, true);
             foreach (float z in new[] { 1634.5f, 1644.5f }) Hedge(V(1562, 0.2f, z), 0, 3.4f); for (float z = 1693; z < 1740; z += 8.8f) Hedge(V(1562, 0.2f, z), 0, 5.4f); for (float z = 1697.4f; z < 1738; z += 8.8f) Tree(V(1562, 0.2f, z), 1.0f, 1.1f);
             for (float x = 1508; x < 1548; x += 6.4f) { Hedge(V(x + 1.4f, 0, 1625.6f), 90, 5.6f); Solids.Add(Rect.MinMaxRect(x - 1.4f, 1625.2f, x + 4.2f, 1626)); }
-            foreach (var r in SummitPaving) Map.Add((r, Shapes.Hex(r == SummitHall ? "#1C2A44" : "#9A9EA6"), 2)); Pins.Add((new Vector2(1540, 1652), Shapes.Hex(navy), "Summit Aircraft"));
+            foreach (var r in SummitPaving) Map.Add((r, Shapes.Hex(r == SummitHall ? "#1C2A44" : "#9A9EA6"), 2)); Pins.Add((new Vector2(1540, 1652), Shapes.Hex(navy), "Summit Aircraft")); Pins.Add((new Vector2(1100, 1690), Shapes.Hex("#6E1423"), "Second Wind"));
         }
     }
 }

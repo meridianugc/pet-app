@@ -192,7 +192,7 @@ namespace PocketPet
 
         void FuelTick(float dt)
         {
-            float was = flyFuel; flyFuel = Mathf.Max(0, flyFuel - dt * (0.1f + 0.9f * flyer.Power) / (TankMinutes * 60)); flyer.Dry = flyFuel <= 0;
+            float was = flyFuel; flyFuel = Mathf.Max(0, flyFuel - dt * Thirst * (0.1f + 0.9f * flyer.Power) / (TankMinutes * 60)); flyer.Dry = flyFuel <= 0;
             if (was > 0.2f && flyFuel <= 0.2f) Hud.Say(PlaneDark ? "The tanks are getting low. Take her home." : "The tank's getting low. Find a runway with a pump.", Hud.Gold, 4);
             if (was > 0 && flyFuel <= 0) { Hud.Say("Out of fuel. Keep the nose down and glide her in.", Hud.Coral, 5); Haptics.Hit(0.6f); }
         }

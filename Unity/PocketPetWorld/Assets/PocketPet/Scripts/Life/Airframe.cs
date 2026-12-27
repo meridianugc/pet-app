@@ -222,7 +222,7 @@ namespace PocketPet
         public static Airframe Make(Transform on, AirSpec spec, Jet.Livery livery)
         {
             var a = new Airframe(spec, livery); a.Root = new GameObject("Model").transform; a.Root.SetParent(on, false); a.Colors();
-            var k = new Kit(); a.Body(k); a.Doors(k); a.Windscreen(k); a.Fairing(k); a.Wings(k); a.Tail(k); a.Engines(k); a.Bits(k); k.Build(a.Root, "Airframe"); a.Gear(); a.Titles(); return a;
+            var k = new Kit(); a.Body(k); a.Doors(k); a.Windscreen(k); a.Fairing(k); a.Wings(k); a.Tail(k); a.Engines(k); a.Bits(k); a.Scars(k); k.Build(a.Root, "Airframe"); a.Gear(); a.Titles(); return a;
         }
 
         /// The same plane standing at a gate or taxiing by: about a tenth of the triangles, drawn in a handful of calls.
@@ -232,7 +232,7 @@ namespace PocketPet
             coarse = true; host = NewKit(); var k = host;
             try
             {
-                a.Colors(); a.Body(k); a.Doors(k); a.Windscreen(k); a.Fairing(k); a.Wings(k); a.Tail(k); a.Engines(k); a.Gear();
+                a.Colors(); a.Body(k); a.Doors(k); a.Windscreen(k); a.Fairing(k); a.Wings(k); a.Tail(k); a.Engines(k); a.Scars(k); a.Gear();
                 if (lamps) { var red = Shapes.Glow(Shapes.Hex("#FF3B30")); k.Dome(red, a.Skin(spec.Length * 0.37f, 0), 0.16f, 0.2f, 8, 3); k.Box(red, V(0, spec.Belly - 0.06f, 1), V(0.25f, 0.14f, 0.25f), 0, 0.5f, true, true); }
                 k.Build(a.Root, "Airframe", true, true);
             }
@@ -538,7 +538,7 @@ namespace PocketPet
         {
             var k = NewKit(); Lathe(k, i => i > 3 ? dark : chrome, Vector3.zero, new (float, float)[] { (hub * 1.55f, 0.004f), (hub * 1.42f, hub * 0.32f), (hub * 1.05f, hub * 0.66f), (hub * 0.5f, hub * 0.92f), (0, hub), (-0.02f, hub * 0.6f) }, 18); var tip = Shapes.Mat(Shapes.Hex("#F2C230"), 0.5f); float R = S.PropR, wide = R * (S.Blades > 4 ? 0.115f : 0.10f);
             float[] at0 = { 0.10f, 0.28f, 0.55f, 0.82f, 0.93f, 1 }, w0 = { 0.45f, 0.85f, 1, 0.86f, 0.70f, 0.34f }, tw = { 62, 48, 33, 24, 21, 19 };
-            for (int b = 0; b < S.Blades; b++)
+            for (int b = 0; b < (stripped ? 0 : S.Blades); b++)
             {
                 var q = Quaternion.Euler(0, 0, -b * 360f / S.Blades); var g = new Vector3[2, 2];
                 Vector3 P(int i, float e, float lift) { float t = tw[i] * Mathf.Deg2Rad, x = e * w0[i] * wide / 2; return q * V(x * Mathf.Cos(t), at0[i] * R, hub * 0.35f - x * Mathf.Sin(t) + lift); }
