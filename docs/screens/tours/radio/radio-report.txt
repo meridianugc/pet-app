@@ -5,25 +5,24 @@ ok    Low End says hello: Yeah, it's Big Reggie, Low End ninety-seven three.
 ok    The Anvil plays: anvil1 60 s at 4.9, volume 0.15
 ok    The Anvil badge
 ok    The Anvil says hello: You found The Anvil. Everything else is elevator music.
-ok    Neon plays: neon1 96 s at 5.0, volume 0.15
+ok    Neon plays: neon1 96 s at 4.9, volume 0.15
 ok    Neon badge
-ok    Neon says hello: You're gliding with Vance Carter on Neon.
+ok    Neon says hello: Good evening. It's always evening here. Vance Carter, Neon ninety-four one.
 ok    Palm FM plays: palm1 96 s at 4.9, volume 0.15
 ok    Palm FM badge
-ok    Palm FM says hello: Hola, sunshine! Marisol here, Palm FM ninety-nine nine.
+ok    Palm FM says hello: It's Marisol on Palm FM, coming to you with sand in the microphone.
 ok    Dusty plays: dusty1 96 s at 4.9, volume 0.15
 ok    Dusty badge
 ok    Dusty says hello: Hank Dooley with you. Coffee's hot, truck's not running. Same as yesterday.
 ok    Blue Note plays: jazzy 53 s at 4.9, volume 0.15
 ok    Blue Note badge
-ok    Blue Note says hello: You're on Blue Note, and you're in good company. Mine.
-ok    the broadcast ran on: 27 -> 2
+ok    Blue Note says hello: This is Miss Odette. I've been doing this since before your car was born.
+ok    the broadcast ran on: 32 -> 2
 ok    next song: low3
 ok    talk between songs
-      This one's Slow Pour. Drive slow, homie.
-      Yeah, it's Big Reggie, Low End ninety-seven three.
+      Here's Slow Pour. Windows down.
       Big news. Ironworks Gym has a new owner. Be nice, they might be listening.
-ok    talks about your drift: Low End ninety-seven three. If your mirrors aren't shaking, it's not loud enough. / To whoever's sliding around Maple Lane: your tire guy just bought a boat.
+ok    talks about your drift: Big Reggie on your dial. Turn it up, let the neighbors know. / To whoever's sliding around Maple Lane: your tire guy just bought a boat.
       now  drift: Somebody just went sideways through Main Street. I can smell it from here.
       now  drift: To whoever's sliding around Main Street: your tire guy just bought a boat.
       now  drift: Caller on line two says a car went past the window sideways. In Main Street. Beautiful.
@@ -136,7 +135,7 @@ ok    talks about your drift: Low End ninety-seven three. If your mirrors aren't
       news lost a race: Street racers were out last night. Main Street is said to be impossible to be around this morning.
       now  pink slip: They raced for the keys tonight, and somebody's walking home.
       news pink slip: A driver came home without a car last night. Asked where it was, the driver said, quote, ask me tomorrow.
-ok    morning news: It's 7 in the morning. Here's what happened last night. / A police chase tore through Maple Lane last night. Officers describe the driver as, quote, annoyingly good. / Fresh tire marks were found all over Maple Lane. Police are calling it vandalism. Fans are calling it art.
+ok    morning news: You're on Blue Note, and you're in good company. Mine. / It's 7 in the morning. Here's what happened last night. / A police chase tore through Maple Lane last night. Officers describe the driver as, quote, annoyingly good. / Fresh tire marks were found all over Maple Lane. Police are calling it vandalism. Fans are calling it art.
       ad: Gold Coast Pawn. We buy watches, guitars, and wedding rings. No questions. All right, one question. Is it stolen?
       ad: Ironworks Gym. You paid for January. Come back. The treadmill asks about you.
       ad: Mattress Barn. It's a barn. It's full of mattresses. We don't know what else to tell you.
@@ -148,6 +147,6 @@ ok    morning news: It's 7 in the morning. Here's what happened last night. / A 
 ok    off is off
 ok    one song held at a time: ragtime
 ok    memory after 3 rounds of the dial: 466 -> 482 MB
-ok    time a frame: 0.001 ms
+ok    time a frame: 0.002 ms
 ok    silent when you get out
 ALL GOOD
