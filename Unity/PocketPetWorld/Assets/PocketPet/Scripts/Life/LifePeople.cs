@@ -349,7 +349,7 @@ namespace PocketPet
             {
                 scheduleClock = 1;
                 foreach (var t in townies)
-                    if ((t.Mode == 0 || t.Mode == 3) && !TalkingTo(t) && !Scared.On(t.Look)) PlaceForNow(t, false);
+                    if ((t.Mode == 0 || t.Mode == 3) && !TalkingTo(t) && !(t.Made && Scared.On(t.Look))) PlaceForNow(t, false);
             }
 
             foreach (var t in townies)
