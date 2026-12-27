@@ -6,13 +6,23 @@ namespace PocketPet
     /// Water that glows from below: a net of light drifting over it, and the steam that comes off it.
     public static class CaveWater
     {
-        static Texture2D net; static Material water;
+        static Material water, bath;
 
         /// One material for every pool, kept for good: painted once, a strip at a time, and used each time you come back.
         public static IEnumerator Paint()
         {
-            if (water != null) yield break;
-            const int n = 256; var px = new Color32[n * n]; var wide = Dots(7, 4); var fine = Dots(13, 9); Color deep = Shapes.Hex("#084E4E"), mid = Shapes.Hex("#18B0A0"), bright = Shapes.Hex("#AAFFEC");
+            if (water == null) { var r = Net("Glowing pool", "#084E4E", "#18B0A0", "#AAFFEC", m => water = m); while (r.MoveNext()) yield return null; }
+        }
+
+        /// The light on the bottom of a clean blue pool.
+        public static IEnumerator PaintBath()
+        {
+            if (bath == null) { var r = Net("Bath floor", "#1C6F80", "#3A9CAA", "#A9E6E8", m => bath = m); while (r.MoveNext()) yield return null; }
+        }
+
+        static IEnumerator Net(string name, string low, string half, string high, System.Action<Material> done)
+        {
+            const int n = 256; var px = new Color32[n * n]; var wide = Dots(7, 4); var fine = Dots(13, 9); Color deep = Shapes.Hex(low), mid = Shapes.Hex(half), bright = Shapes.Hex(high);
             for (int y = 0; y < n; y++)
             {
                 float v = (float)y / n, b = v * Mathf.PI * 2;
@@ -25,11 +35,12 @@ namespace PocketPet
                 }
                 if (y % 16 == 15) yield return null;
             }
-            net = new Texture2D(n, n, TextureFormat.RGBA32, true) { name = "Cave water", wrapMode = TextureWrapMode.Repeat, anisoLevel = 4 }; net.SetPixels32(px); net.Apply(true, true);
-            water = new Material(Shapes.Glow(Color.white)) { name = "Glowing pool" }; water.mainTexture = net; if (water.HasProperty("_BaseMap")) water.SetTexture("_BaseMap", net);
+            var net = new Texture2D(n, n, TextureFormat.RGBA32, true) { name = name, wrapMode = TextureWrapMode.Repeat, anisoLevel = 4 }; net.SetPixels32(px); net.Apply(true, true);
+            var made = new Material(Shapes.Glow(Color.white)) { name = name }; made.mainTexture = net; if (made.HasProperty("_BaseMap")) made.SetTexture("_BaseMap", net); done(made);
         }
 
         public static Material Water => water;
+        public static Material Bath => bath;
 
         static Vector2[] Dots(int g, int seed) { var rng = new System.Random(seed); var d = new Vector2[g * g]; for (int i = 0; i < d.Length; i++) d[i] = new Vector2((float)rng.NextDouble(), (float)rng.NextDouble()); return d; }
 

@@ -108,7 +108,7 @@ namespace PocketPet
 
         void BeginUnderRide()
         {
-            garageRide = true; Hud.CloseModal(); You.ResetAll(); You.Drive(Vector3.zero); You.Run = false;
+            garageRide = true; letGoSay = null; Hud.CloseModal(); You.ResetAll(); You.Drive(Vector3.zero); You.Run = false;
         }
 
         /// From one place to the same spot in another that looks just like it: the view and your pose carry on.
@@ -121,7 +121,9 @@ namespace PocketPet
 
         IEnumerator Walk(Vector3 to, float most = 4)
         {
-            You.StepTo(to); float t = 0; while (You.OnPath && t < most) { t += Time.deltaTime; yield return null; }
+            // A step or two is straight there (into a train, through a gap). Anything longer with a wall in between goes round by the door.
+            float far = Flat(to - You.transform.position).magnitude; if (ShopIn == null || far < 2.5f || !You.WallTo(to)) You.StepTo(to); else most += You.StepRound(to) / 1.2f;
+            float t = 0; while (You.OnPath && t < most) { t += Time.deltaTime; yield return null; }
             if (You.OnPath) You.Place(Flat(to), You.transform.eulerAngles.y);
         }
 

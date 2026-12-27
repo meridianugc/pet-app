@@ -99,6 +99,7 @@ namespace PocketPet
             RunTick(feet, dt);
 
             bool big = feet && !Hud.Busy && !gunOut && !garageRide && !dying && !Hud.StickAway && grab == null && !OnLadder;
+            LetGoTick(feet, dt);
             if (big)
             {
                 reachScan -= dt; offerScan -= dt;
@@ -115,7 +116,8 @@ namespace PocketPet
                 DrawMain();
             }
             else { reachNow = null; reach.Clear(); offer = null; }
-            Show(mainImg, big && !fistsOn && !BigTaken);
+            bool letGo = feet && LettingGo; if (letGo) { offer = letGoAct; DrawMain(); }
+            Show(mainImg, letGo || big && !fistsOn && !BigTaken);
             NearTick(big && !fistsOn && !BigTaken && You.Current == null && !Hud.OnBike);
 
             bool armed = combatUi.gameObject.activeSelf && !gunOut && !fistsOn;
@@ -179,6 +181,7 @@ namespace PocketPet
                 var t = reachHits[i].GetComponentInParent<Thing>();
                 if (t == null || t == phone || !reachSeen.Add(t) || !InMyReach(t)) continue;
                 var box = reachHits[i].bounds; var close = box.ClosestPoint(me + Vector3.up);
+                if (BehindWall(t, close)) continue;
                 var to = Flat(close - me); float d = to.magnitude;
                 var mid = Flat(box.center - me);
                 float off = mid.magnitude < 0.3f ? 0 : Vector3.Angle(look, mid);

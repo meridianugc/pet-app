@@ -170,15 +170,15 @@ namespace PocketPet
         IEnumerator Soak(Workplace w)
         {
             if (garageRide) yield break;
-            BeginUnderRide(); var edge = Flat(w.St["soak8"].Stand); yield return Walk(edge, 5); var cam = Rig.Cam.transform; Vector3 c0 = cam.position; var r0 = cam.rotation; BeltSeat(true); AirSounds.Under("splash", 0.45f); Vector3 seat = w.O + new Vector3(20.4f, -0.42f, 23.4f), from = edge + new Vector3(-0.4f, 0.1f, 0); float gone = 0; const float In = 1.8f, Stay = 11, Out = 1.6f;
+            BeginUnderRide(); var edge = Flat(w.St["soak8"].Stand); yield return Walk(edge, 5); var cam = Rig.Cam.transform; Vector3 c0 = cam.position; var r0 = cam.rotation; BeltSeat(true); AirSounds.Under("splash", 0.45f); Vector3 seat = w.O + new Vector3(20.4f, -0.42f, 23.4f), from = edge + new Vector3(-0.4f, 0.1f, 0); float gone = 0, gone0 = 0; const float In = 1.8f, Stay = 11, Out = 1.6f; var worn = Undress(); CanLetGo("Get out");
             Hud.Say("Hot. Hot hot hot. ...Oh, that's nice.", Hud.Gold, 3.2f);
             while (gone < In + Stay + Out && ShopIn == w)
             {
-                float dt = Mathf.Min(Time.deltaTime, 0.1f); gone += dt; float k = gone < In ? Mathf.SmoothStep(0, 1, gone / In) : gone > In + Stay ? Mathf.SmoothStep(1, 0, (gone - In - Stay) / Out) : 1; var at = Vector3.Lerp(from, seat, k); at.y = Mathf.Lerp(from.y, seat.y, k) + Mathf.Sin(gone * 1.5f) * 0.018f * k; SitHere(at, Quaternion.Euler(0, Mathf.Lerp(250, 285, k), 0));
+                float dt = Mathf.Min(Time.deltaTime, 0.1f); gone += dt; gone0 += dt; if (LetMeGo && gone < In + Stay) gone = gone < In ? In + Stay + Out * (1 - gone / In) : In + Stay; float k = gone < In ? Mathf.SmoothStep(0, 1, gone / In) : gone > In + Stay ? Mathf.SmoothStep(1, 0, (gone - In - Stay) / Out) : 1; var at = Vector3.Lerp(from, seat, k); at.y = Mathf.Lerp(from.y, seat.y, k) + Mathf.Sin(gone * 1.5f) * 0.018f * k; SitHere(at, Quaternion.Euler(0, Mathf.Lerp(250, 285, k), 0));
                 float turn = Mathf.Lerp(20, 62, Mathf.InverseLerp(0, In + Stay, gone)); var to = at + Quaternion.Euler(0, 285 - turn, 0) * new Vector3(0, 1.25f, 3.1f); float e = Mathf.SmoothStep(0, 1, gone / 1.6f); var look = Quaternion.LookRotation(at + Vector3.up * 0.62f - to); cam.SetPositionAndRotation(Vector3.Lerp(c0, to, e), Quaternion.Slerp(r0, look, e)); Rig.Cam.fieldOfView = Mathf.Lerp(62, 52, e); Rig.Focus = at;
                 Save[Need.Hygiene] += dt * 4; Save[Need.Energy] += dt * 2; Save[Need.Fun] += dt * 2; w.NestTick(You.transform.position, 0); yield return null;
             }
-            Save.minute += 40; if (ShopIn == w) UnderStand(w, edge, 60); garageRide = false; Toast(new[] { "You're the pinkest thing in the cave, and nobody said a word.", "The bather next to you says you're doing it right.", "The duck came over. It stayed a while." }[Save.nestTalks++ % 3]);
+            Dress(worn); Save.minute += gone0 > 6 ? 40 : 5; if (ShopIn == w) UnderStand(w, edge, 60); garageRide = false; if (gone0 < 6) yield break; Toast(new[] { "You're the pinkest thing in the cave, and nobody said a word.", "The bather next to you says you're doing it right.", "The duck came over. It stayed a while." }[Save.nestTalks++ % 3]);
         }
 
         // ---------- The fight ----------

@@ -94,10 +94,10 @@ namespace PocketPet
         {
             if (garageRide || saucerOn > 0) yield break;
             BeginUnderRide(); saucerOn = 0.001f; var cam = Rig.Cam.transform; Vector3 c0 = cam.position; var r0 = cam.rotation; BeltSeat(true); AirSounds.Under("saucer", 0.8f); bool first = Save.zeroChair == 0; Save.zeroChair++;
-            float t = 0; bool said = false, said2 = false; const float Up = 5, Stay = 15, Down = 4;
+            float t = 0; bool said = false, said2 = false; const float Up = 5, Stay = 15, Down = 4; CanLetGo("Get up");
             while (t < Up + Stay + Down && ShopIn == w)
             {
-                float dt = Mathf.Min(Time.deltaTime, 0.1f); t += dt; saucerOn = Mathf.Max(0.001f, t < Up ? Mathf.SmoothStep(0, 1, t / Up) : t < Up + Stay ? 1 : Mathf.SmoothStep(1, 0, (t - Up - Stay) / Down)); w.SaucerWake(saucerOn, Time.time); w.LampTick(You.transform.position, dt); AirSounds.Ride("saucer", saucerOn * 0.9f);
+                float dt = Mathf.Min(Time.deltaTime, 0.1f); t += dt; if (LetMeGo && t < Up + Stay) t = Up + Stay + Down * (1 - Mathf.InverseLerp(0, 1, saucerOn)); saucerOn = Mathf.Max(0.001f, t < Up ? Mathf.SmoothStep(0, 1, t / Up) : t < Up + Stay ? 1 : Mathf.SmoothStep(1, 0, (t - Up - Stay) / Down)); w.SaucerWake(saucerOn, Time.time); w.LampTick(You.transform.position, dt); AirSounds.Ride("saucer", saucerOn * 0.9f);
                 var body = w.SaucerBody.rotation; var seat = w.SaucerSeat; SitHere(seat, body); FlyLooking(dt);
                 // First over your shoulder, then your own eyes, and you can look round.
                 float ease = Mathf.SmoothStep(0, 1, t / 1.4f), leave = Mathf.InverseLerp(Up + Stay + Down - 0.8f, Up + Stay + Down, t); var eye = seat + body * new Vector3(0, 0.98f, 0.12f); var look = body * Quaternion.Euler(-9 * saucerOn + flyLookUp, flyLook + Mathf.Sin(t * 0.35f) * 16 * saucerOn, 0);
@@ -107,7 +107,7 @@ namespace PocketPet
                 yield return null;
             }
             saucerOn = 0; AirSounds.Ride("saucer", 0); You.Look.gameObject.SetActive(true); w.SaucerWake(0, Time.time);
-            if (ShopIn == w) UnderStand(w, w.St["saucer"].Stand, 180); Save[Need.Fun] = Mathf.Min(100, Save[Need.Fun] + 30); garageRide = false; if (first) { Sfx("jingle_skill", 0.6f); Toast("You sat in it for twenty-four seconds. Your watch says four hours, and then it says it doesn't."); }
+            if (ShopIn == w) UnderStand(w, w.St["saucer"].Stand, 180); Save[Need.Fun] = Mathf.Min(100, Save[Need.Fun] + 30); bool whole = !LetMeGo; garageRide = false; if (first && whole) { Sfx("jingle_skill", 0.6f); Toast("You sat in it for twenty-four seconds. Your watch says four hours, and then it says it doesn't."); }
         }
 
         // ---------- Where to tonight ----------

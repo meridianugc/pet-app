@@ -315,7 +315,7 @@ namespace PocketPet
 
         void WearVest()
         {
-            int want = Save.armor > 0.5f && !InCar && deployVest == null ? Save.armorKind : 0;
+            int want = Save.armor > 0.5f && !InCar && !undressed && deployVest == null ? Save.armorKind : 0;
             if (vestLook != null && (vestKind != want || !vestLook.On)) { vestLook.Off(); vestLook = null; vestKind = -1; }
             if (want > 0 && vestLook == null) { vestLook = Vests.Wear(You.Look, want)?.GetComponent<Vests>(); vestKind = want; }
             if (vestLook != null) vestLook.Wear(Save.armor / Arms.Armor[want].max);
