@@ -629,7 +629,7 @@ namespace PocketPet
 
         // ---------- Modal panels ----------
 
-        static readonly Color PageColor = new Color(0.075f, 0.09f, 0.145f, 1);
+        static readonly Color PageColor = new Color(0.07f, 0.095f, 0.17f, 1);
 
         /// Every menu is a page that fills the screen: what's on it is drawn as big as fits, X is always in the same top
         /// right corner and Back in the top left. Nothing outside it can be touched, so a thumb that misses never closes
@@ -673,9 +673,27 @@ namespace PocketPet
                 Ui.Place(back.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(edge, -14), new Vector2(76, 76));
                 var arrow = back.transform.Find("Icon").GetComponent<Image>(); arrow.sprite = ActIcons.Art("left-arrow"); arrow.preserveAspect = true;
             }
-            if (!see) HideWorld(true);
+            tint = dark; if (!see) HideWorld(true);
             return card.rectTransform;
         }
+
+        /// Something happened: a big picture of it on the left, what it means and what you can do on the right.
+        public RectTransform OpenStory(string icon, string title, Vector2 size, out RectTransform body)
+        {
+            const float side = 330; var card = OpenModal(title, new Vector2(size.x + side + 30, size.y), out var all);
+            var frame = Ui.Panel("Picture", all, Shapes.Hex("#26304F"), false, 1.4f); frame.raycastTarget = false; Ui.Place(frame.rectTransform, new Vector2(0, 0), new Vector2(0, 0), Vector2.zero, new Vector2(side, size.y - 120));
+            Art(frame.transform, ActIcons.Art(icon), Vector2.zero, Mathf.Min(side - 80, size.y - 170));
+            body = Ui.Rect("Story", all); Ui.Stretch(body, side + 30, 0, 0, 0); return card;
+        }
+
+        /// See-through white cards turn muddy gray on a dark page: here they're navy instead.
+        void TintPage()
+        {
+            tint = false; if (modal == null) return;
+            foreach (var i in modal.GetComponentsInChildren<Image>(true)) { var c = i.color; if (c.r > 0.99f && c.g > 0.99f && c.b > 0.99f && c.a > 0.015f && c.a < 0.21f && i.type != Image.Type.Filled) i.color = new Color(0.33f, 0.47f, 1f, Mathf.Min(1, c.a * 1.5f)); }
+        }
+        bool tint;
+        void LateUpdate() { if (tint) TintPage(); }
 
         // A page covers everything, so the world behind it costs nothing while it's up.
         int worldMask; bool worldHidden;

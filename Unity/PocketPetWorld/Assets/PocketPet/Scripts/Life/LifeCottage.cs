@@ -332,7 +332,7 @@ namespace PocketPet
                 return;
             }
             Hud.CloseModal();
-            Hud.OpenModal(KindTitle(kind), new Vector2(820, 420), out var body);
+            Hud.OpenStory("red-heart", KindTitle(kind), new Vector2(820, 420), out var body);
             var text = Ui.Label("Text", body, KindTitle(kind) + " is at " + whose + " on Cedar Lane, across Loop 1 north of town.", 27, Color.white, false, TextAnchor.UpperLeft);
             Ui.Stretch(text.rectTransform, 0, 0, 0, 100);
             var drive = Hud.Pill(body, "Drive there", Pink, Color.white, 24, () =>

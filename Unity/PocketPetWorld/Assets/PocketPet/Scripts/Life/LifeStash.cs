@@ -194,10 +194,7 @@ namespace PocketPet
             var gauges = new[] { ("fire", "Heat", Save.heat / 100f), ("police-car-light", "Bust risk", BustRisk()), ("house", "Home heat", Save.homeHeat / 100f) };
             for (int i = 0; i < 3; i++)
             {
-                var (icon, what, much) = gauges[i]; float x = px + i * 140; var color = much >= 0.6f ? Hud.Coral : much >= 0.3f ? Hud.Gold : Hud.Mint;
-                var disc = RoundPart("Gauge", body, new Color(1, 1, 1, 0.08f), 112, Vector2.zero); Ui.Place(disc.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(x + 8, 0), new Vector2(112, 112));
-                RingPart("Fill", disc.transform, color, 112, 0.09f).fillAmount = Mathf.Clamp01(much); Hud.Art(disc.transform, ActIcons.Art(icon), Vector2.zero, 54);
-                var l = Ui.Label("Say", body, what + "\n" + Mathf.RoundToInt(much * 100) + "%", 20, Color.white, true, TextAnchor.UpperCenter); Ui.Place(l.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(x - 6, -118), new Vector2(140, 56));
+                Gauge(body, new Vector2(px + i * 140 + 8, 0), 112, gauges[i].Item1, gauges[i].Item2, gauges[i].Item3);
             }
             if (RunnerTonight != "") PicLine(body, new Vector2(px, -186), pw, "man-running", RunnerTonight + "  ·  " + Save.runners + (Save.runners == 1 ? " runner" : " runners") + " out", 21, Hud.Mint);
             var tip = Ui.Label("Tip", body, Save.openShop ? "Shop's open: buyers text all night, but every deal draws more heat." : Save.homeHeat >= 60 ? "Too many buyers at your door. Maple Police may come knocking." : "Open shop for a busy stretch: way more buyers, more heat.", 20, Save.openShop ? Hud.Gold : Hud.Muted, false, TextAnchor.UpperLeft);
@@ -413,7 +410,7 @@ namespace PocketPet
         {
             Sfx("ui_error_004", 0.7f);
             Buzz();
-            Hud.OpenModal("Maple Police at your door", new Vector2(900, 470), out var body);
+            Hud.OpenStory("police-officer", "Maple Police at your door", new Vector2(900, 470), out var body);
             var text = Ui.Label("Text", body, "Three loud knocks. \"Maple Police. We've had complaints about traffic at this address.\"\n\nYou've got a few seconds to decide.", 25, Color.white, false, TextAnchor.UpperLeft);
             Ui.Stretch(text.rectTransform, 0, 0, 0, 100);
             var flush = Hud.Pill(body, "Flush half the stash", Hud.Gold, Hud.Ink, 23, () =>

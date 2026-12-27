@@ -750,13 +750,19 @@ namespace PocketPet
 
         public void OpenWardrobe()
         {
-            Hud.OpenModal("Wardrobe", new Vector2(1600, 470), out var body, true, true);
-            Creator.Swatches(body, "Top or sweater", Avatar.TopColors, Save.top, 0, v => { Save.top = v; You.Restyle(Save); WashOff(); }, 0);
-            Creator.Swatches(body, "Shirt underneath", Avatar.TopColors, Save.under, -120, v => { Save.under = v; You.Restyle(Save); WashOff(); }, 0);
-            Creator.Swatches(body, "Hair color", Avatar.HairColors, Save.hair, -240, v => { Save.hair = v; You.Restyle(Save); WashOff(); }, 0);
-            Creator.Swatches(body, "Pants", Avatar.BottomColors, Save.bottom, 0, v => { Save.bottom = v; You.Restyle(Save); WashOff(); }, 770);
-            Creator.Swatches(body, "Socks", Avatar.SockColors, Save.socks, -120, v => { Save.socks = v; You.Restyle(Save); WashOff(); }, 770);
-            Creator.Swatches(body, "Shoes", Avatar.ShoeColors, Save.shoes, -240, v => { Save.shoes = v; You.Restyle(Save); WashOff(); }, 770);
+            Hud.OpenModal("Wardrobe", new Vector2(1240, 750), out var body);
+            // You on the left, changing as you pick.
+            var frame = Ui.Panel("You", body, Shapes.Hex("#5A7098"), false, 1.4f); frame.raycastTarget = false; Ui.Place(frame.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(430, 620)); frame.gameObject.AddComponent<UnityEngine.UI.Mask>();
+            Transform shown = null;
+            void Me()
+            {
+                if (shown != null) Destroy(shown.gameObject);
+                shown = Photo.Into(frame.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(430, 620), "me" + Save.body + Save.skin + "." + Save.hair + "." + Save.top + "." + Save.bottom + "." + Save.under + "." + Save.shoes + "." + Save.socks, Shapes.Hex("#5A7098"), r => { var a = Avatar.Spawn(r, Save.body, Save.skin, Save.hair, Save.top, Save.bottom, "You", Save.under, Save.socks, Save.shoes); a.Play("idle", true, true); return a.gameObject; }, 165, 3).transform;
+            }
+            void Row(int i, string say, string[] colors, int now, Action<int> set) => Creator.Swatches(body, say, colors, now, -i * 103, v => { set(v); You.Restyle(Save); WashOff(); Me(); }, 470);
+            Me();
+            Row(0, "Top or sweater", Avatar.TopColors, Save.top, v => Save.top = v); Row(1, "Shirt underneath", Avatar.TopColors, Save.under, v => Save.under = v); Row(2, "Hair color", Avatar.HairColors, Save.hair, v => Save.hair = v);
+            Row(3, "Pants", Avatar.BottomColors, Save.bottom, v => Save.bottom = v); Row(4, "Socks", Avatar.SockColors, Save.socks, v => Save.socks = v); Row(5, "Shoes", Avatar.ShoeColors, Save.shoes, v => Save.shoes = v);
         }
 
         void OpenCreator()

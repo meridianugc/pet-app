@@ -979,7 +979,7 @@ namespace PocketPet
             Save.minute += 240;
             You.Place(new Vector3(-24, 0, -66.6f), 0);
             Sfx("ui_error_004", 0.7f);
-            Hud.OpenModal("Lights out", new Vector2(920, 520), out var body);
+            Hud.OpenStory("hospital", "Lights out", new Vector2(920, 520), out var body);
             var text = Ui.Label("Text", body, "Everything goes dark...\n\nYou wake up at Maple Clinic four hours later. Dr. Shah: \"You're lucky. Try ducking next time.\" The $" + bill.ToString("N0") + " bill went in with your others."
                 + (wanted ? " The police lost track of you while you were out." : "") + lost, 26, Color.white, false, TextAnchor.UpperLeft);
             Ui.Stretch(text.rectTransform, 0, 0, 0, 90);

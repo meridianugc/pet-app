@@ -43,7 +43,7 @@ namespace PocketPet
             StashLook();
             Burst(VicAt + Vector3.up * 3, CrewColor);
             Sfx("jingle_skill", 0.7f);
-            Hud.OpenModal("The stash house is yours", new Vector2(900, 470), out var body);
+            Hud.OpenStory("house", "The stash house is yours", new Vector2(900, 470), out var body);
             var text = Ui.Label("Text", body, "Vic hands you the keys to the old shed. \"You run this town now. I'll still pack the orders, you call the shots.\"\n\nStock costs 30% less, busts only take what you carry, and other crews will text you wholesale orders. The police are paying more attention, though.", 25, Color.white, false, TextAnchor.UpperLeft);
             Ui.Stretch(text.rectTransform, 0, 0, 0, 90);
             var ok = Hud.Pill(body, "Let's go", Hud.Mint, Hud.Ink, 26, Hud.CloseModal);
@@ -91,7 +91,7 @@ namespace PocketPet
             {
                 Save.lawyer = false;
                 Save.probe = 45;
-                Hud.OpenModal("Your lawyer stepped in", new Vector2(900, 440), out var lb);
+                Hud.OpenStory("balance-scale", "Your lawyer stepped in", new Vector2(900, 440), out var lb);
                 var lt = Ui.Label("Text", lb, "Maple Police were about to raid the stash house. Your lawyer found a problem with the warrant and the whole thing fell apart.\n\nThe retainer is used up. The probe has cooled off, but it isn't gone.", 25, Color.white, false, TextAnchor.UpperLeft);
                 Ui.Stretch(lt.rectTransform, 0, 0, 0, 90);
                 var lok = Hud.Pill(lb, "Close one", Hud.Mint, Hud.Ink, 26, Hud.CloseModal);
@@ -112,7 +112,7 @@ namespace PocketPet
             Save.heat = 50; Save.probe = 20;
             Save.wholesaleGood = -1;
             Sfx("ui_error_004", 0.9f);
-            Hud.OpenModal("Raid!", new Vector2(940, 520), out var body);
+            Hud.OpenStory("police-car-light", "Raid!", new Vector2(940, 520), out var body);
             var text = Ui.Label("Text", body, "Sirens everywhere. Maple Police hit the stash house and every corner at once.\n\nThey seized your stock and $" + seized.ToString("N0") + " of dirty cash, your runners scattered, and every block is gone. A $" + fine.ToString("N0") + " fine was added to your bills.\n\nYou're back to square one. Maybe it's time to go legit?", 24, Color.white, false, TextAnchor.UpperLeft);
             Ui.Stretch(text.rectTransform, 0, 0, 0, 90);
             var ok = Hud.Pill(body, "Ouch", Hud.Coral, Color.white, 26, Hud.CloseModal);
@@ -200,7 +200,7 @@ namespace PocketPet
         void ExamResult(int right, int total)
         {
             bool pass = right >= total - 1;
-            Hud.OpenModal(pass ? "You passed!" : "Not this time", new Vector2(900, 460), out var body);
+            Hud.OpenStory(pass ? "graduation-cap" : "open-book", pass ? "You passed!" : "Not this time", new Vector2(900, 460), out var body);
             var text = Ui.Label("Text", body, pass
                 ? "You got " + right + " of " + total + " right. You're a licensed pharmacist!\n\nWillow Pharmacy on Main Street is hiring. Apply in the Jobs app. The pay is the best in town, and nobody needs to know about the back door."
                 : "You got " + right + " of " + total + ". You need " + (total - 1) + " to pass.\n\nStudy in the college library, then retake the exam tomorrow.", 25, Color.white, false, TextAnchor.UpperLeft);
@@ -316,7 +316,7 @@ namespace PocketPet
                     title = "License suspended";
                     line = "The inspector saw right through it. Your license is suspended, you're out at Willow Pharmacy, and a $5,000 fine was added to your bills.\n\nTake 2 refresher classes at the college and pass the exam again to get it back.";
                 }
-                Hud.OpenModal(title, new Vector2(900, 470), out var body);
+                Hud.OpenStory(score >= 2 ? "clipboard" : "warning", title, new Vector2(900, 470), out var body);
                 var text = Ui.Label("Text", body, line, 25, Color.white, false, TextAnchor.UpperLeft);
                 Ui.Stretch(text.rectTransform, 0, 0, 0, 90);
                 var ok = Hud.Pill(body, "Okay", score >= 2 ? Hud.Mint : Hud.Coral, score >= 2 ? Hud.Ink : Color.white, 26, Hud.CloseModal);

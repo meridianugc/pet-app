@@ -332,7 +332,7 @@ namespace PocketPet
                     {
                         float m = DayMult(g, d, Save.day - 6 + i);
                         float h = Mathf.Clamp((m - 0.7f) / 0.6f, 0.12f, 1) * 46;
-                        var bar = Ui.Panel("Day", c.transform, i == 6 ? Hud.Gold : new Color(1, 1, 1, 0.35f), false, 0f);
+                        var bar = Ui.Panel("Day", c.transform, i == 6 ? Hud.Gold : new Color(1, 1, 1, 0.35f), false, 5f);
                         bar.raycastTarget = false;
                         Ui.Place(bar.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(14 + i * 38, 12), new Vector2(28, h));
                     }

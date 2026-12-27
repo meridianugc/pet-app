@@ -108,7 +108,7 @@ namespace PocketPet
             var rv = Rivals[r];
             var crew = CrewRoster();
             int seats = MyCar != null ? CrewSeats(MyCar.Spec) : 1;
-            Hud.OpenModal("Hit the " + rv.Name, new Vector2(980, 600), out var body);
+            Hud.OpenStory("crossed-swords", "Hit the " + rv.Name, new Vector2(980, 600), out var body);
             int muscle = raidMuscle = Mathf.Clamp(raidMuscle, 0, 3);
             string Text() => (crew.Count == 0 ? "You have no runners or dealers yet, so hire some shooters from Vic." : "Your crew: " + string.Join(", ", crew) + ".")
                 + "\nHired shooters: " + muscle + " ($" + MuscleFee + " each, paid now).\n\n"
