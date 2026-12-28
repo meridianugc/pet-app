@@ -33,6 +33,7 @@ namespace PocketPet
             City("Malmö", "Malmö Central", "MALMÖ C", "malmo", "Sweden", 13.00f, 55.61f);
             City("Copenhagen", "København H", "KØBENHAVN H", "copenhagen", "Denmark", 12.57f, 55.67f);
             City("Kiruna", "Kiruna station", "KIRUNA", "norrland", "Sweden", 20.23f, 67.86f);
+            City("Paris", "Paris Gare de Lyon", "PARIS", "paris", "France", 2.35f, 48.86f);
             // The looks are named from A to B.
             Run("Rome", "Venice", 192, 54, "hills", "plain");
             Run("Rome", "Florence", 76, 39, "hills");
@@ -50,6 +51,7 @@ namespace PocketPet
             Run("Gothenburg", "Malmö", 150, 34, "coast", "plain");
             Run("Gothenburg", "Copenhagen", 210, 42, "coast", "sound");
             Run("Malmö", "Copenhagen", 38, 14, "sound");
+            Run("Paris", "Milan", 420, 45, "plain", "peaks", "plain");      // seat61.com: about 7 h over the Alps
             Run("Stockholm", "Kiruna", 910, 118, "woods", "fells");      // the night train
         }
 

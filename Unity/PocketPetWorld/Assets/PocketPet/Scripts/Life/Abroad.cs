@@ -51,6 +51,7 @@ namespace PocketPet
             {
                 var c = (Land)MemberwiseClone(); c.Base = this; c.Origin += new Vector2(dx, dz); var h = Height; c.Height = h == null ? (Func<float, float, float>)null : (x, z) => h(x + dx, z + dz); return c;
             }
+            public bool Under;                  // has rooms and passages under its streets (Decks with a roof)
             public Land Base;                   // the land this is a shifted copy of, else null
             public Vector3 StationTaxi, StationRental;      // the ones outside the station, in a city with an airport too
 
@@ -250,6 +251,7 @@ namespace PocketPet
         public static bool Walkable(Vector2 q)
         {
             var l = At(q);
+            if (l != null && l.Under && Feet < -3) return OnDeck(q, Feet);      // what stands in the street over you isn't in the way
             if (l != null && l.Decks.Count > 0 && Town.I != null) { int shop = Town.I.InShop(q, Feet); if (shop != 0) return shop > 0; }
             if (l != null && l.Decks.Count > 0) return !l.Hit(q, Feet) && (!l.OnWater(q) || OnDeck(q, Feet));
             return l != null && !l.Hit(q) && !l.OnWater(q);

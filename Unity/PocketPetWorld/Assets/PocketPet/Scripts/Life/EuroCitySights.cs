@@ -39,6 +39,13 @@ namespace PocketPet
             k.Tube(frame, s.W(u, y, -0.4f), s.W(u, y, -0.65f), r * 0.18f, 12);
         }
 
+        /// Somebody on a horse, in bronze or stone.
+        protected void Rider(Kit k, Vector3 at, float yaw, Material m)
+        {
+            var q = Quaternion.Euler(0, yaw, 0); Vector3 A(float x, float y, float z) => at + q * new Vector3(x, y, z) * 1.35f; foreach (var (x, z) in new[] { (-0.4f, 1.1f), (0.4f, 1.3f), (-0.4f, -1.2f), (0.4f, -1) }) k.Tube(m, A(x, 0, z), A(x * 0.8f, 1.5f, z * 0.85f), 0.18f, 7, true, 0.27f);
+            k.Tube(m, A(0, 1.75f, -1.3f), A(0, 1.8f, 1.2f), 0.78f, 12); k.Tube(m, A(0, 1.9f, 1.2f), A(0, 3, 2), 0.56f, 9, true, 0.32f); k.Tube(m, A(0, 3, 1.85f), A(0, 2.65f, 2.7f), 0.32f, 8, true, 0.2f); k.Tube(m, A(0, 1.9f, -1.3f), A(0, 0.7f, -1.9f), 0.2f, 6, true, 0.07f); Town.EuroStatue(k, m, A(0, 1.7f, 0), 3.5f, yaw, 0);
+        }
+
         /// A thin spire with a figure or a ball on top.
         protected void Spire(Kit k, Material m, Vector3 foot, float r, float shaft, float high, bool figure)
         {
@@ -100,17 +107,17 @@ namespace PocketPet
         // ---------- Rivers and canals ----------
 
         /// Water between two walls, with a parapet along both (left open where bridges stand).
-        protected void River(float x0, float x1, float z0, float z1, float level, List<Rect> bridges, bool railing)
+        protected void River(float x0, float x1, float z0, float z1, float level, List<Rect> bridges, bool railing, params (float z, float a, float b)[] mouths)
         {
             var wall = EuroTex.Stone("#B5A88E"); var cope = EuroTex.Stone("#D2C7AF");
             for (float x = x0; x < x1 - 0.1f; x += 50)
             {
                 float b = Mathf.Min(x1, x + 50); K(x + 1, (z0 + z1) / 2).Ground(water, L.R(x, z0, b, z1), level, 0.08f);
-                foreach (var (z, e) in new[] { (z0, 1), (z1, -1) }) { var k = K(x + 1, z - e); if (e > 0) k.Face(wall, P(b, level - 0.5f, z), P(b, 0, z), P(x, 0, z), P(x, level - 0.5f, z), Vector2.one * 0.5f); else k.Face(wall, P(x, level - 0.5f, z), P(x, 0, z), P(b, 0, z), P(b, level - 0.5f, z), Vector2.one * 0.5f); B(k, cope, x, b, -0.1f, 0.06f, z - 0.45f, z + 0.45f, false); }
+                foreach (var (z, e) in new[] { (z0, 1), (z1, -1) }) foreach (var (xa, xb) in Cut(x, b, System.Array.ConvertAll(System.Array.FindAll(mouths, m => m.z == z && m.a < b && m.b > x), m => (m.a, m.b)))) { var k = K(xa + 1, z - e); if (e > 0) k.Face(wall, P(xb, level - 0.5f, z), P(xb, 0, z), P(xa, 0, z), P(xa, level - 0.5f, z), Vector2.one * 0.5f); else k.Face(wall, P(xa, level - 0.5f, z), P(xa, 0, z), P(xb, 0, z), P(xb, level - 0.5f, z), Vector2.one * 0.5f); B(k, cope, xa, xb, -0.1f, 0.06f, z - 0.45f, z + 0.45f, false); }
             }
             foreach (float z in new[] { z0, z1 })
             {
-                var cuts = new List<(float a, float b)>(); foreach (var r in bridges) cuts.Add((r.xMin, r.xMax)); cuts.Sort((p, q) => p.a.CompareTo(q.a)); cuts.Add((x1, x1)); float from = x0;
+                var cuts = new List<(float a, float b)>(); foreach (var r in bridges) cuts.Add((r.xMin, r.xMax)); foreach (var m in mouths) if (m.z == z) cuts.Add((m.a, m.b)); cuts.Sort((p, q) => p.a.CompareTo(q.a)); cuts.Add((x1, x1)); float from = x0;
                 foreach (var (a, b) in cuts) { if (a - from > 1) { float at = z == z0 ? z - 0.2f : z + 0.2f; if (railing) Town.EuroRailing(L, cope, P(from, 0, at), P(a, 0, at), 1.05f); else for (float x = from; x < a - 0.1f; x += 40) { float xe = Mathf.Min(a, x + 40); var k = K(x, at); k.Tube(iron, P(x, 0.95f, at), P(xe, 0.95f, at), 0.035f, 6, false); k.Tube(iron, P(x, 0.5f, at), P(xe, 0.5f, at), 0.025f, 5, false); for (float p = x; p < xe; p += 2) k.Cyl(iron, P(p, 0, at), 0.04f, 1, 6); } Solid(from, at - 0.22f, a, at + 0.22f); } from = b; }
             }
         }

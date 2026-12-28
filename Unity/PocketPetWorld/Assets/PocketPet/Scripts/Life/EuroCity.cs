@@ -11,7 +11,7 @@ namespace PocketPet
     /// Every block throws its own dice, so changing one never moves another.
     public abstract partial class EuroCity
     {
-        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples(), new Gothenburg(), new Malmo(), new Copenhagen() };
+        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples(), new Gothenburg(), new Malmo(), new Copenhagen(), new Paris() };
         public static EuroCity Of(string land) => All.Find(c => c.Id == land);
 
         // ---------- What each city says about itself ----------
@@ -97,6 +97,8 @@ namespace PocketPet
         protected bool Taken(Rect r) { foreach (var q in taken) if (q.Overlaps(r)) return true; return false; }
         /// Water the city is cut by. Streets that cross it need a bridge of their own.
         protected void Wet(float x0, float z0, float x1, float z1) { wet.Add(Rect.MinMaxRect(x0, z0, x1, z1)); L.Water.Add(L.R(x0, z0, x1, z1)); }
+        /// A hole in the ground: a stair down, say. Land() gives its floor, the city its walls. Its edges have to lie on the 8 m squares.
+        protected void Dig(float x0, float z0, float x1, float z1) { wet.Add(Rect.MinMaxRect(x0, z0, x1, z1)); }
         protected bool IsWet(Rect r) { foreach (var q in wet) if (q.Overlaps(r)) return true; return false; }
         protected void District(string name, float x0, float z0, float x1, float z1) => L.Districts.Add((L.R(x0, z0, x1, z1), name));
         protected void Sight(string name, float x, float z, float yaw) => L.Spots.Add((name, G(x, z), yaw));
@@ -271,6 +273,18 @@ namespace PocketPet
         /// A row of houses of one look, filed like a block's: a front on the south (1), north (2), west (4), east (8).
         protected void House(float x0, float z0, float x1, float z1, string look, int floors, int seed, int fronts, int paint = -1, bool shops = true, int top = -1)
         { float h = Height((x0 + x1) / 2, (z0 + z1) / 2); Town.EuroAlone(L, Rect.MinMaxRect(x0, z0, x1, z1), h, look, floors, seed, fronts, paint, top, null, 0.6f, shops); }
+
+        /// A roof or platform you can stand on, y above the street, with a wall or rail round it. Building the city again gives the same one.
+        protected Rooftops.Deck High(float x0, float z0, float x1, float z1, float y, float wall)
+        { var r = L.R(x0, z0, x1, z1); foreach (var d in Rooftops.Decks) if (d.Area == r && d.Y == y) { d.Blocks.Clear(); return d; } return Rooftops.Add(r, y, wall); }
+        /// An iron ladder up a wall whose outside looks toward yaw, with hoops round it higher up.
+        protected void Ladder(float x, float z, float yaw, float top, Rooftops.Deck deck, float inward = 1.6f)
+        {
+            var q = Quaternion.Euler(0, yaw, 0); var at = P(x, z); Vector3 A(float u, float y, float o) => at + q * new Vector3(u, y, o); var k = K(x, z);
+            foreach (int e in new[] { -1, 1 }) k.Tube(iron, A(e * 0.24f, 0, 0.18f), A(e * 0.24f, top + 1, 0.18f), 0.03f, 6); for (float y = 0.32f; y < top; y += 0.32f) k.Tube(iron, A(-0.24f, y, 0.18f), A(0.24f, y, 0.18f), 0.016f, 5, false);
+            for (float y = 3; y < top; y += 1.6f) for (int i = 0; i < 6; i++) { float a = i * Mathf.PI / 6, b = (i + 1) * Mathf.PI / 6; k.Tube(iron, A(-Mathf.Cos(a) * 0.42f, y, 0.18f + Mathf.Sin(a) * 0.8f), A(-Mathf.Cos(b) * 0.42f, y, 0.18f + Mathf.Sin(b) * 0.8f), 0.02f, 4, false); }
+            var f = q * Vector3.forward; Rooftops.Add(new Rooftops.Climb { A = A(0, 0, 0.5f), B = A(0, top - 0.05f, 0.5f), Foot = A(0, 0, 0.95f), Land = A(0, top, -inward), Yaw = yaw + 180, High = deck, Owner = L.Tile(at).gameObject });
+        }
 
         /// The front door of the building nearest (x, z) with a sign over it.
         protected Aurelia.DoorSpot FrontDoor(float x, float z, string sign, string ink, string board, bool home = false) => Abroad.FrontDoor(L, K, Height, x, z, sign, ink, board, home);

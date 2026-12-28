@@ -75,12 +75,6 @@ namespace PocketPet
             foreach (float z in new[] { -172f, -40f }) { Lamps(-168, z, -56, z, 6); Benches(-160, z + (z < -100 ? 4 : -4), -70, z + (z < -100 ? 4 : -4), 5, 0); } Cafes(-120, -34, -60, -34, 8); Trees(Town.EuroPlant.Umbrella, 7, -172, -150, -172, -138, -172, -74, -172, -62); Stroll(-170, -60, 70, -60); Stroll(-170, -150, 70, -150); Stroll(-66, -178, -66, -34); Stroll(-100, -34, -100, -178); Someone(-58, 0.02f, -92, 90); Someone(-58.6f, 0.02f, -90, 120);
         }
 
-        void Rider(Kit k, Vector3 at, float yaw, Material m)
-        {
-            var q = Quaternion.Euler(0, yaw, 0); Vector3 A(float x, float y, float z) => at + q * new Vector3(x, y, z) * 1.35f; foreach (var (x, z) in new[] { (-0.4f, 1.1f), (0.4f, 1.3f), (-0.4f, -1.2f), (0.4f, -1) }) k.Tube(m, A(x, 0, z), A(x * 0.8f, 1.5f, z * 0.85f), 0.18f, 7, true, 0.27f);
-            k.Tube(m, A(0, 1.75f, -1.3f), A(0, 1.8f, 1.2f), 0.78f, 12); k.Tube(m, A(0, 1.9f, 1.2f), A(0, 3, 2), 0.56f, 9, true, 0.32f); k.Tube(m, A(0, 3, 1.85f), A(0, 2.65f, 2.7f), 0.32f, 8, true, 0.2f); k.Tube(m, A(0, 1.9f, -1.3f), A(0, 0.7f, -1.9f), 0.2f, 6, true, 0.07f); Town.EuroStatue(k, m, A(0, 1.7f, 0), 3.5f, yaw, 0);
-        }
-
         void Scala()
         {
             Piazza(-88.5f, 70.5f, -7, 144, 11, "#857F77"); var s = At(-48, 104, 0); var k = K(-48, 120); var wall = EuroTex.Stucco("#E8D9B4"); var trim = EuroTex.Stone("#EDE4D0"); s.Box(k, wall, -34, 34, 0, 17, 0, 36); s.Box(k, wall, -20, 20, 17, 23, 4, 34); s.Solid(-34, 34, 0, 36); s.Box(k, trim, -13, 13, 0, 7, -5, 0); s.Solid(-13, -11.6f, -5, 0); s.Solid(11.6f, 13, -5, 0); s.Solid(-13, 13, -1.2f, 0); s.Solid(-5.6f, -3.6f, -5, -3.6f); s.Solid(3.6f, 5.6f, -5, -3.6f);

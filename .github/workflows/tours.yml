@@ -176,7 +176,7 @@ jobs:
           done
           [ -n "${TOUR##mem*}" ] || { sleep 20; grep -nE "memorysetup|ALLOC_|Peak|bytes" "$RUNNER_TEMP/game.log" | tail -150 > "$DATA/shots/engine-report.txt"; }
           mkdir -p "$RUNNER_TEMP/shots"
-          cp "$DATA/shots/"*.png "$DATA/shots/"*-report.txt "$RUNNER_TEMP/shots/" 2>/dev/null || true
+          cp "$DATA/shots/"*.png "$DATA/shots/"*-report.txt "$DATA/shots/"*map.txt "$RUNNER_TEMP/shots/" 2>/dev/null || true
           grep -nE -A6 "PocketPet\]|Exception|Error|Vulkan|GPU|OpenGL|renderer" "$RUNNER_TEMP/game.log" | head -200 > "$RUNNER_TEMP/shots/game-log.txt" || true
           ls -la "$RUNNER_TEMP/shots"
 

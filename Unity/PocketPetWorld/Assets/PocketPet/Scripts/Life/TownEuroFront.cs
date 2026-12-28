@@ -56,12 +56,37 @@ namespace PocketPet
             new MainShop { Name = "Optik Norr", Color = "#2C6E78", Kind = "clinic", Frame = "#E3EAEC" },
             new MainShop { Name = "Vinylhuset", Color = "#33244F", Kind = "books", Frame = "#20182F" },
         };
+        static readonly MainShop[] FranceUnits =
+        {
+            new MainShop { Name = "Boulangerie Julien", Color = "#7A4A22", Kind = "bakery", Frame = "#3A2414", Awning = "#B98544" },
+            new MainShop { Name = "Café de la Paix", Color = "#1F4E3C", Kind = "diner", Frame = "#1A2E24", Awning = "#1F5C45" },
+            new MainShop { Name = "Fromagerie Laurent", Color = "#C9A24A", Kind = "deli", Frame = "#F3ECDA", Awning = "#E0BE68" },
+            new MainShop { Name = "Librairie du Pont", Color = "#1E4A36", Kind = "books", Frame = "#14281E" },
+            new MainShop { Name = "Fleurs Violette", Color = "#6A4A7E", Kind = "flowers", Frame = "#EFE8E4", Awning = "#9A7AB0" },
+            new MainShop { Name = "Pharmacie", Color = "#1F8A4E", Kind = "pharmacy", Frame = "#E4EAE4" },
+            new MainShop { Name = "Maison Delacour", Color = "#1C1C1E", Kind = "clothes", Frame = "#0F0F10" },
+            new MainShop { Name = "Bistrot Lucien", Color = "#8E1F24", Kind = "diner", Frame = "#4A1418", Awning = "#A8262C" },
+            new MainShop { Name = "Pâtisserie Rose", Color = "#C9708A", Kind = "bakery", Frame = "#F6EDE8", Awning = "#E6A3B6" },
+            new MainShop { Name = "Cave à Vins", Color = "#5A1F2C", Kind = "deli", Frame = "#2B1512", Awning = "#6E2A3A" },
+            new MainShop { Name = "Parfums Éloise", Color = "#B08D4A", Kind = "clothes", Frame = "#1E1B18" },
+            new MainShop { Name = "Jouets Pierrot", Color = "#2F6FA8", Kind = "toys", Frame = "#F1EADC", Awning = "#4A8EC8" },
+            new MainShop { Name = "Coiffure Margot", Color = "#3A4250", Kind = "salon", Frame = "#EDE9E0" },
+            new MainShop { Name = "Tabac Presse", Color = "#B8322E", Kind = "books", Frame = "#2A1A18", Awning = "#C8423C" },
+            new MainShop { Name = "Crêperie Bretonne", Color = "#27405A", Kind = "diner", Frame = "#1D2B3A", Awning = "#3A5F82" },
+            new MainShop { Name = "Galerie Vidal", Color = "#E6E2D8", Kind = "desk", Frame = "#2A2A2C" },
+            new MainShop { Name = "Chocolats Armand", Color = "#4A2A1C", Kind = "bakery", Frame = "#C9A86A", Awning = "#5E3826" },
+            new MainShop { Name = "Vélos Rapide", Color = "#D08A1F", Kind = "parts", Frame = "#26282B" },
+            new MainShop { Name = "Banque du Nord", Color = "#1B2F63", Kind = "desk", Frame = "#141E38" },
+            new MainShop { Name = "Blanchisserie", Color = "#3F8FB0", Kind = "laundry", Frame = "#E1E8EC" },
+            new MainShop { Name = "Optique Rivoli", Color = "#2C5E68", Kind = "clinic", Frame = "#E3EAEC" },
+            new MainShop { Name = "Chapeaux Colette", Color = "#7E5A8A", Kind = "clothes", Frame = "#F1ECE6", Awning = "#A886B4" },
+        };
         const int OwnUnit = 42;       // from here up the table holds shops somebody runs; every third one, so the door is in the middle
-        static readonly int[] euroOwn = new int[8];
+        static readonly int[] euroOwn = new int[20];
 
         static void EuroUnits()
         {
-            foreach (var (n, table) in new[] { (6, ItalyUnits), (7, SwedenUnits) })
+            foreach (var (n, table) in new[] { (6, ItalyUnits), (7, SwedenUnits), (9, FranceUnits) })
             {
                 if (MoreUnits.ContainsKey(n)) continue;
                 var all = new MainShop[100]; table.CopyTo(all, 0); MoreUnits[n] = all; euroOwn[n] = 0;
@@ -88,7 +113,7 @@ namespace PocketPet
             var list = new List<(char, float, float, int)>(); var s = l.L; float wide = side < 2 ? l.R.width : l.R.height; int h = l.Seed / 3 + side * 57;
             // Round a corner leave room for the corner shop's own depth.
             float lo = side >= 2 && l.On(side == 2 ? 1 : 0) ? 5 : 0, hi = wide - (side >= 2 && l.On(side == 2 ? 0 : 1) ? 5 : 0);
-            int table = s.Shops * 100, many = s.Shops == 6 ? ItalyUnits.Length : SwedenUnits.Length, likes = l.Closed ? 0 : s.Quiet ? 2 : s.Set == "ashlar" ? 3 : s.Noble ? 5 : 7;
+            int table = s.Shops * 100, many = s.Shops == 6 ? ItalyUnits.Length : s.Shops == 9 ? FranceUnits.Length : SwedenUnits.Length, likes = l.Closed ? 0 : s.Quiet ? 2 : s.Set == "ashlar" ? 3 : s.Noble ? 5 : 7;
             bool gate = l.SignSide == side && l.Home;
             void Fill(float a, float b)
             {

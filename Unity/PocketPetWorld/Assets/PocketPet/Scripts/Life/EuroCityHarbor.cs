@@ -45,7 +45,7 @@ namespace PocketPet
             }
             Curb(r, 1); if (ring) Curb(island, -1);
         }
-        static List<(float a, float b)> Cut(float a, float b, (float a, float b)[] gaps) { var l = new List<(float, float)>(); float from = a; foreach (var g in gaps) { if (g.a > from) l.Add((from, g.a)); from = g.b; } if (b > from) l.Add((from, b)); return l; }
+        protected static List<(float a, float b)> Cut(float a, float b, (float a, float b)[] gaps) { var l = new List<(float, float)>(); float from = a; foreach (var g in gaps) { if (g.a > from) l.Add((from, g.a)); from = g.b; } if (b > from) l.Add((from, b)); return l; }
 
         /// A tall ship at rest with her sails furled: hull, gun stripe, deckhouses, masts, yards and rigging.
         protected void TallShip(float x, float level, float z, float yaw, string hull, string stripe, float len = 46, int masts = 3)
@@ -87,7 +87,7 @@ namespace PocketPet
         {
             var r = new System.Random(seed); for (int i = 0; i < n; i++) { float a = (float)r.NextDouble() * Mathf.PI * 2, d = Mathf.Lerp(from, to, Mathf.Sqrt((float)r.NextDouble())), tx = x + Mathf.Cos(a) * d, tz = z + Mathf.Sin(a) * d; var g = Ground; if (tx < g.xMin + 6 || tx > g.xMax - 6 || tz < g.yMin + 6 || tz > g.yMax - 6 || City.Contains(new Vector2(tx, tz)) || IsWet(Rect.MinMaxRect(tx - 3, tz - 3, tx + 3, tz + 3)) || NearWay(tx, tz, 7)) continue; Trees(kinds[i % kinds.Length], 9, tx, tz); }
         }
-        bool NearWay(float x, float z, float pad)
+        protected bool NearWay(float x, float z, float pad)
         {
             var w = P(x, z); foreach (var way in L.Ways) for (int i = 0; i + 1 < way.P.Count; i++) { Vector2 a = way.P[i], d = way.P[i + 1] - a, q = new Vector2(w.x, w.z) - a; float t = Mathf.Clamp01(Vector2.Dot(q, d) / Mathf.Max(1e-4f, d.sqrMagnitude)); if ((q - d * t).magnitude < pad + way.Width / 2) return true; }
             return false;
