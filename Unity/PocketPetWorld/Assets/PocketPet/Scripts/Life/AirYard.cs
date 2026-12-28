@@ -401,10 +401,12 @@ namespace PocketPet
         {
             float half = s?.Half ?? 1.88f, wide = Mathf.Max(0, half - 1.98f); return (V(wall + 3.4f, 4.0f, z - 11 - wide), docked ? V(nose + (s?.Entry ?? 5.35f), s != null && s.Floor > 1.9f ? s.Floor : 2.75f, z - half - 1.72f) : V(nose + 1.6f, 3.0f, z - 9.4f - wide));
         }
+        /// How far along the bridge its legs and its steps are. The legs stand under the cab, so the way to the steps stays clear.
+        const float LegsAt = 0.94f, StepsAt = 0.8f;
         /// The foot of the steps that go up to it, and the way you face to climb them.
         public static (Vector3 at, Vector3 up) BridgeFoot(float wall, float z, float nose, AirSpec s)
         {
-            var (hub, door) = BridgeEnds(wall, z, nose, true, s); Vector3 a = hub + V(0, 1.3f, 0), b = door + V(0, 1.25f, 0), d = b - a; var q = Quaternion.LookRotation(d); var p = Vector3.Lerp(a, b, 0.88f) + q * V(-1.7f, 0, 0); var turn = Quaternion.Euler(0, q.eulerAngles.y, 0); p += turn * V(0, 0, -3.9f); p.y = 0; return (p, turn * Vector3.forward);
+            var (hub, door) = BridgeEnds(wall, z, nose, true, s); Vector3 a = hub + V(0, 1.3f, 0), b = door + V(0, 1.25f, 0), d = b - a; var q = Quaternion.LookRotation(d); var p = Vector3.Lerp(a, b, StepsAt) + q * V(-1.7f, 0, 0); var turn = Quaternion.Euler(0, q.eulerAngles.y, 0); p += turn * V(0, 0, -3.9f); p.y = 0; return (p, turn * Vector3.forward);
         }
 
         /// A jet bridge from the pier's wall to the plane's front left door. The plane faces west, its nose at 'nose'.
@@ -417,8 +419,8 @@ namespace PocketPet
             Tunnel(a, Vector3.Lerp(a, b, 0.62f), 1.12f); Tunnel(mid, b, 1);
             // The cab turns to meet the door, with a black folding hood; the wheels it drives on; steps down to the ramp.
             var cab = door + V(0, 1.25f, 0.2f); k.Box(white, cab, V(3.0f, 2.8f, 2.4f), 0, 0.5f, true, true); k.Box(glass, cab + V(1.52f, 0.35f, 0), V(0.04f, 1.1f, 1.6f)); if (docked) for (int i = 0; i < 4; i++) k.Box(dark, cab + V(0, 0.05f, 1.2f + i * 0.12f), V(2.9f - i * 0.1f, 2.7f - i * 0.1f, 0.09f), 0, 0.5f, true, true); else k.Box(dark, cab + V(0, 0, 1.25f), V(2.2f, 2.4f, 0.1f));
-            var leg = Vector3.Lerp(a, b, 0.76f); foreach (int e in new[] { -1, 1 }) { var p = leg + q * V(e * 1.25f, 0, 0); p.y = 0; k.Box(steel, p + V(0, 1.9f, 0), V(0.32f, 3.2f, 0.32f), q.eulerAngles.y); k.Tube(dark, p + V(0, 0.42f, 0) - q * V(0.2f, 0, 0), p + V(0, 0.42f, 0) + q * V(0.2f, 0, 0), 0.42f, 14); k.Box(yellow, p + V(0, 0.95f, 0), V(0.5f, 0.25f, 0.9f), q.eulerAngles.y, 0.5f, true, true); } k.Box(steel, V(leg.x, leg.y - 1.55f, leg.z), V(2.9f, 0.3f, 0.4f), q.eulerAngles.y, 0.5f, true, true); float yaw = q.eulerAngles.y;
-            { var s = Vector3.Lerp(a, b, 0.88f) + q * V(-1.7f, 0, 0); float y = s.y - 1.2f; k.Box(steel, V(s.x, y, s.z), V(1.2f, 0.08f, 1.2f), yaw, 0.5f, true, true); for (int i = 0; i < 9; i++) k.Box(steel, V(s.x, y - (i + 1) * y / 10, s.z) + Quaternion.Euler(0, yaw, 0) * V(0, 0, -0.75f - i * 0.28f), V(0.9f, 0.05f, 0.28f), yaw, 0.5f, true, true); foreach (int e in new[] { -1, 1 }) { var o = Quaternion.Euler(0, yaw, 0) * V(e * 0.46f, 0, 0); k.Tube(yellow, V(s.x, y + 1, s.z) + o, V(s.x, 1.1f, s.z) + o + Quaternion.Euler(0, yaw, 0) * V(0, 0, -3.1f), 0.03f, 5); } }
+            var leg = Vector3.Lerp(a, b, LegsAt); foreach (int e in new[] { -1, 1 }) { var p = leg + q * V(e * 1.25f, 0, 0); p.y = 0; k.Box(steel, p + V(0, 1.9f, 0), V(0.32f, 3.2f, 0.32f), q.eulerAngles.y); k.Tube(dark, p + V(0, 0.42f, 0) - q * V(0.2f, 0, 0), p + V(0, 0.42f, 0) + q * V(0.2f, 0, 0), 0.42f, 14); k.Box(yellow, p + V(0, 0.95f, 0), V(0.5f, 0.25f, 0.9f), q.eulerAngles.y, 0.5f, true, true); } k.Box(steel, V(leg.x, leg.y - 1.55f, leg.z), V(2.9f, 0.3f, 0.4f), q.eulerAngles.y, 0.5f, true, true); float yaw = q.eulerAngles.y;
+            { var s = Vector3.Lerp(a, b, StepsAt) + q * V(-1.7f, 0, 0); float y = s.y - 1.2f; k.Box(steel, V(s.x, y, s.z), V(1.2f, 0.08f, 1.2f), yaw, 0.5f, true, true); for (int i = 0; i < 9; i++) k.Box(steel, V(s.x, y - (i + 1) * y / 10, s.z) + Quaternion.Euler(0, yaw, 0) * V(0, 0, -0.75f - i * 0.28f), V(0.9f, 0.05f, 0.28f), yaw, 0.5f, true, true); foreach (int e in new[] { -1, 1 }) { var o = Quaternion.Euler(0, yaw, 0) * V(e * 0.46f, 0, 0); k.Tube(yellow, V(s.x, y + 1, s.z) + o, V(s.x, 1.1f, s.z) + o + Quaternion.Euler(0, yaw, 0) * V(0, 0, -3.1f), 0.03f, 5); } }
             Up(k, "Jet bridge"); Sign(V(wall + 0.12f, 7.8f, z), 90, number, hex, 1.8f, 1.5f); Solid(hub.x - 0.5f, hub.z - 0.5f, hub.x + 0.5f, hub.z + 0.5f); foreach (int e in new[] { -1, 1 }) { var p = leg + q * V(e * 1.25f, 0, 0); Solid(p.x - 0.5f, p.z - 0.5f, p.x + 0.5f, p.z + 0.5f); } Top(wall, Mathf.Min(hub.z, door.z) - 2, Mathf.Max(hub.x, door.x) + 1.5f, Mathf.Max(hub.z, door.z) + 1.5f, 2.4f, 6.8f);
         }
 
