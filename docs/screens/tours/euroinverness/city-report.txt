@@ -1,0 +1,19 @@
+Inverness built in 60.9 s, longest frame 676 ms, 2.03 GB used, 681 MB reserved
+    19 of 19 doors, counters and map spots can be reached
+    spot Inverness Castle: -55,-69
+    spot Cathedral: -160,-69
+    spot River Ness: -262,-9
+    spot High Street: -100,66
+    spot Dunmore Castle: -1360,52
+    spot Urquhart ruin: -900,104
+    spot Loch Ness: -700,46
+    spot Glenfinnan viaduct: -1130,-214
+    spot Standing stones: -620,98
+    spot Glen Morven distillery: 460,-92
+    spot Inverness: 160,212
+ok    the steam train's there
+ok    a picture of her pays: $800
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.03 GB used, 753 MB reserved at the end, worst street step 969 ms
+PASS
