@@ -73,7 +73,7 @@ namespace PocketPet
             at.y = PocketPet.Town.GroundY(at.x, at.z, at.y + 0.5f);
             flyer = flySky.Big ? FlightModel.For(flySky.Air.S) : flySky.Dark ? FlightModel.Dark() : flySky.Twin ? FlightModel.Twin() : new FlightModel(); flyer.Park(at, yaw); flyFuel = flySky.Big || flySky.Dark || flySky.Twin ? 1 : Save.planeFuel; flyLast = 9; flyGo = 0;
             flyHome = at; flyAir = new AirMap(at); StartCoroutine(flyAir.Start(Town.Roofs));
-            InPlane = true; flyAuto = false; landTo = null; woundTurn = 0; wound = default; birdAt = -1; Trouble = null; airRough = 0; later.Clear(); flyCrashed = false; flyCockpit = false; flyLeft = false; flySince = flyAloft = 0; flyWorst = 0; flyBounces = 0; flyBlocked = 0; flyShake = 0; flyLook = flyLookUp = 0; flyOnField = true;
+            InPlane = true; flyAuto = false; landTo = null; woundTurn = 0; wound = default; birdAt = -1; Trouble = null; airRough = 0; later.Clear(); flyCrashed = false; flyCockpit = false; flyLeft = false; flySince = flyAloft = 0; flyWorst = 0; flyBounces = 0; onWater = false; flyBlocked = 0; flyShake = 0; flyLook = flyLookUp = 0; flyOnField = true;
             flyBail = false; flyHurt = 0; heliWait = 0; underKey = 0; flyWas = at; FlyViewOn(at, yaw);
             flySky.SetMap(TownPicture());
             FlySounds(true);
@@ -100,7 +100,7 @@ namespace PocketPet
         /// Back on your feet beside it, or (after a crash) wherever you wake up.
         void LeavePlane(bool wreck = false)
         {
-            if (!InPlane) return; if (skyJump) { CargoOver(); return; } crewSeat = trip != null && trip.Crew && inCabin != null ? inCabin.Seat : null; crewYaw = inCabin != null ? inCabin.Yaw : 0; if (inCabin != null) BackToControls(); if (aloft != null) EndCruise(); flyAuto = false; landTo = null; woundTurn = 0;
+            if (!InPlane) return; if (onWater && !wreck && Floats && flyer != null && flyer.OnGround && !Shooting) { Toast("You're on the water. Taxi up the beach or fly to a runway to get out.", true); return; } if (skyJump) { CargoOver(); return; } crewSeat = trip != null && trip.Crew && inCabin != null ? inCabin.Seat : null; crewYaw = inCabin != null ? inCabin.Yaw : 0; if (inCabin != null) BackToControls(); if (aloft != null) EndCruise(); flyAuto = false; landTo = null; woundTurn = 0;
             InPlane = false; flyCrashed = false; bool dark = PlaneDark, big = PlaneBig, twin = PlaneTwin || dark || big; EndJob(wreck); HurtOver(wreck); flySky?.Beam(false);
             if (!twin) Save.planeFuel = wreck ? 1 : flyFuel;
             HideFlyHud(); PapiLights(false); FlyViewOff(); FlySounds(false);
@@ -232,25 +232,29 @@ namespace PocketPet
 
         bool OnRunway(Vector3 p, float pad = 0) => FieldTier > 0 && Mathf.Abs(p.x - Town.FieldRunX) < RunHalf(FieldTier) + pad && p.z > RunZ0(FieldTier) - pad && p.z < RunZ1(FieldTier) + pad;
 
+        /// A boat hull (the Icon A5) comes down on water as well as on a runway.
+        bool Floats => flySky != null && flySky.Big && flySky.Air.S.Hull;
+        bool onWater;
+
         /// The wheels met something. True if that was the end of it.
         bool TouchDown()
         {
             var f = flyer; flyWorst = Mathf.Max(flyWorst, f.TouchSink); flyBounces++; FirstTouch();
             int what = FlySurface(f.Pos);
             // Too hard, nose first, a wing first, in the water, or on a hillside.
-            if (what == 1) { CrashPlane("You ditched in the water."); return true; }
+            if (what == 1 && !Floats) { CrashPlane("You ditched in the water."); return true; } onWater = what == 1;
             var a = f.Forward; float ahead = FlyFloor(f.Pos + new Vector3(a.x, 0, a.z) * 5), side = Mathf.Abs(FlyFloor(f.Pos + new Vector3(a.z, 0, -a.x) * 4) - flyGround) / 4;
             float slope = Mathf.Max(Mathf.Abs(ahead - flyGround) / 5, side);
             if (f.TouchSink > 5.2f || f.TouchPitch < -9 && f.TouchSink > 2.4f) { CrashPlane("You hit the ground too hard."); return true; }
             if (Mathf.Abs(f.TouchBank) > 24) { CrashPlane("A wing tip caught the ground."); return true; }
             if (slope > 0.3f) { CrashPlane("You flew into the mountainside."); return true; }
-            var on = StripAt(f.Pos, 2); flyPaved = on != null ? on.Paved : what == 2 || PocketPet.Town.Paved(f.Pos.x, f.Pos.z) || FlyPavedField(f.Pos);
+            var on = StripAt(f.Pos, 2); flyPaved = on != null ? on.Paved : what == 2 || onWater || PocketPet.Town.Paved(f.Pos.x, f.Pos.z) || FlyPavedField(f.Pos);
             // Tires chirp, dust or smoke kicks up.
             float k = Mathf.Clamp01(f.TouchSink / 4);
-            PlayClip(CarSound.Clip(flyPaved ? "skid" : "thud_1"), flyPaved ? 0.18f + k * 0.4f : 0.35f + k * 0.5f);
+            if (onWater) AirSounds.Under("splash", 0.4f + k * 0.6f); else PlayClip(CarSound.Clip(flyPaved ? "skid" : "thud_1"), flyPaved ? 0.18f + k * 0.4f : 0.35f + k * 0.5f);
             if (f.TouchSink > 2.2f) PlayClip(CarSound.Any("thud"), k);
             Haptics.Hit(0.25f + k * 0.7f); flyShake = Mathf.Max(flyShake, 0.15f + k * 0.8f);
-            var dust = flyPaved ? Bullets.Kind.Stone : Bullets.Kind.Soft;
+            if (onWater) { Burst(f.Pos + a * 1.5f, Shapes.Hex("#EAF6FB")); return false; } var dust = flyPaved ? Bullets.Kind.Stone : Bullets.Kind.Soft;
             foreach (int e in new[] { -1, 1 }) Bullets.Burst(f.Pos + Quaternion.Euler(0, f.Yaw, 0) * new Vector3(e * (flySky.Big ? flySky.Air.S.GearX : 1.2f), 0.1f, -0.4f), Vector3.up, -a, dust, 1.6f + k);
             return false;
         }
@@ -268,9 +272,9 @@ namespace PocketPet
             if (flyPainted <= 0)
             {
                 flyPainted = 0.2f; int what = FlySurface(f.Pos);
-                if (what == 1) { CrashPlane("You rolled into the water."); return; }
+                onWater = what == 1; if (onWater && !Floats) { CrashPlane("You rolled into the water."); return; } if (onWater && f.V > 6) Burst(f.Pos - f.Forward * 2, Shapes.Hex("#EAF6FB"));
                 bool field = Town.FieldArea.Contains(new Vector2(f.Pos.x, f.Pos.z));
-                var on = StripAt(f.Pos, 2); flyPaved = on != null ? on.Paved : what == 2 && !field || PocketPet.Town.Paved(f.Pos.x, f.Pos.z) || field && FlyPavedField(f.Pos);
+                var on = StripAt(f.Pos, 2); flyPaved = on != null ? on.Paved : onWater || what == 2 && !field || PocketPet.Town.Paved(f.Pos.x, f.Pos.z) || field && FlyPavedField(f.Pos);
                 flyOnField = field;
                 // Standing in traffic: somebody calls it in.
                 if (what == 2 && !field && on == null && !Mtn.In(f.Pos.x, f.Pos.z) && !PocketPet.Town.AirportArea.Contains(new Vector2(f.Pos.x, f.Pos.z)) && f.V < 4) { flyBlocked += 0.2f; if (flyBlocked > 11 && Save.wanted == 0 && !Deployed) { flyBlocked = -60; Save.wanted = 1; lostFor = 0; copClock = 4; Toast("There's a plane blocking the road. Maple Police are on the way.", true); } }

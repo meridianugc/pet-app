@@ -44,7 +44,7 @@ namespace PocketPet
         /// A plane that stands here: you walk under its wings, and bump into its body, engines and wheels.
         public Transform Plane(string name, Vector3 at, float yaw, AirSpec s, Jet.Livery paint)
         {
-            float body = 0.58f * s.Half, nose = s.Z(1.5f), tail = s.Z(s.Length - s.TailLen * 0.68f), lead = s.Z(s.WingD + (s.EngineX - s.Half) * Mathf.Tan(s.Sweep * Mathf.Deg2Rad)) + s.EngineAhead; var q = Quaternion.Euler(0, yaw, 0);
+            float body = 0.58f * s.Half, nose = s.Z(1.5f), tail = s.Z(s.Length - s.TailLen * 0.68f), lead = s.EngineFront(s.EngineX); var q = Quaternion.Euler(0, yaw, 0);
             Block(at, yaw, body, tail, nose, s.Belly + s.Tall); foreach (int e in new[] { -1, 1 }) { Block(at + q * V(e * s.EngineX, 0, 0), yaw, s.EngineR, lead - s.EngineLong, lead, s.EngineY + s.EngineR); Block(at + q * V(e * s.GearX, 0, 0), yaw, 0.55f, -0.55f, 0.55f, 2); }
             void Air(float half, float back, float front, float low, float high) { Vector3 a = at + q * V(-half, 0, back), b = at + q * V(half, 0, front); Top(Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z), Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z), low, high); }
             Air(s.Span, -6, 4, 1.8f, 4); Air(s.TailSpan, s.Z(s.Length), s.Z(s.TailD), 4, 6); Air(0.4f, s.Z(s.Length), s.Z(s.FinD), 4, s.FinTop);

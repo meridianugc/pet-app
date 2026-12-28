@@ -91,7 +91,7 @@ namespace PocketPet
             PlanFieldIn(root, new AirYard.Plan { X0 = 1586, Z0 = door, X1 = 1692, Z1 = door + 40, Door = 1640, PierX0 = 1584, PierX1 = 1606, PierZ1 = 1006, Gates = gates, Hex = navy, Trim = blue, Name = "EASTGATE INTERNATIONAL" }, house, tower);
             // Cargo and its freighter, your plane by the small hangar.
             y.Ramp(1606, 1018, 1684, 1230, 2); y.Cargo(1586, 1074, 1650, 1150, navy, "#E8742A"); y.Mast(V3(1653, 0, 1070), 90); y.Mast(V3(1653, 0, 1156), 90);
-            y.Plane("Freighter", V3(1650, 0, 1192), 90, AirSpec.Medium, new Jet.Livery { Name = "EASTGATE CARGO", Body = "#F4F5F7", Tail = "#E8742A", Stripe = "#12315E", Engine = "#E8742A" });
+            y.Plane("Freighter", V3(1650, 0, 1192), 90, AirSpec.F737, new Jet.Livery { Name = "EASTGATE CARGO", Body = "#F4F5F7", Tail = "#E8742A", Stripe = "#12315E", Engine = "#E8742A" });
             fieldPark = V3(1664, 0, 1040); fieldParkYaw = 90; FieldHangar(k, root, 1612, 1018, 1646, 1066, false, "GA HANGAR", navy);
             y.FireStation(1590, 1230, 1622, 1258);
             // The North Field: past the tunnel along the taxiway, then hangars, stands, fuel and the run-up pad.

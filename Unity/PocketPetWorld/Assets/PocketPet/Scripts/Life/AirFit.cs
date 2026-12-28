@@ -83,11 +83,11 @@ namespace PocketPet
         /// This plane with her own upgrades built in: the shape, the seats and the numbers all follow from it.
         public static AirSpec Fitted(string id, AirFit f)
         {
-            var stock = Of(id); if (f == null) return stock; var s = (AirSpec)stock.MemberwiseClone(); s.Fit = f; bool prop = s.Props;
+            var stock = Of(id); if (stock.Hauler) f ??= new AirFit(); if (f == null) return stock; if (stock.Hauler) f.hold = 1; var s = (AirSpec)stock.MemberwiseClone(); s.Fit = f; bool prop = s.Props;
             if (f.fans > 0 && !prop) { float by = f.fans == 1 ? 1.10f : 1.20f; float more = s.EngineR * (by - 1); s.EngineR *= by; s.EngineLong *= f.fans == 1 ? 1.03f : 0.98f; if (s.Power == Drive.Wing) { s.EngineAhead += more * 1.5f; float low = s.EngineY - s.EngineR * 0.93f, least = 0.42f; if (low < least) s.EngineY += least - low; } else s.EngineX += more * 0.8f; if (f.fans == 2) s.Chevrons = true; }
             if (f.fans > 0 && prop) { s.Blades = stock.Blades + (f.fans == 1 ? 1 : 2); s.PropR = stock.PropR * (f.fans == 1 ? 1 : 1.02f); }
             if (f.tips > 0) s.Winglet = stock.Winglet > 0 ? stock.Winglet * (f.tips == 1 ? 1.22f : 1.30f) : Mathf.Clamp(s.Span * 0.085f, 0.45f, 2.6f) * (f.tips == 1 ? 1 : 1.25f);
-            if (f.Freight) { s.WindowsTo = Mathf.Min(s.WindowsTo, s.WindowsFrom + s.Pitch * 0.5f); if (stock.BigDoor <= 0) s.BigDoor = Mathf.Lerp(stock.WindowsFrom, stock.WingD, stock.HighWing ? 0.35f : 0.42f); }
+            if (f.Freight && !stock.Hauler) { s.WindowsTo = Mathf.Min(s.WindowsTo, s.WindowsFrom + s.Pitch * 0.5f); if (stock.BigDoor <= 0) s.BigDoor = Mathf.Lerp(stock.WindowsFrom, stock.WingD, stock.HighWing ? 0.35f : 0.42f); }
             return s;
         }
     }

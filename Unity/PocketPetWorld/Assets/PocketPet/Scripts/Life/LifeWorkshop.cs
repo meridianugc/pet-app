@@ -19,7 +19,7 @@ namespace PocketPet
         }
         WorksVisit works; bool InWorks => works != null; const float WorksUp = 1500;
 
-        static bool CanFreight(AirSpec s) => s.Stock.seats >= 8 && s.Id is not ("cj4" or "lear" or "g650" or "kingair");
+        static bool CanFreight(AirSpec s) => !s.Hauler && s.Stock.seats >= 8 && s.Id is not ("cj4" or "lear" or "g650" or "kingair" or "pc12" or "lear45" or "cl650" or "f8x" or "conc");
 
         /// Why she can't go in, or null.
         string WorksNo(OwnedPlane p) => AirAway(p) ? "She's out on a trip" : flight != null && flight.Own == p || inCabin != null && inCabin.St.Own == p && InPlane ? "You're flying her" : p.land != "" ? "Bring her home first" : null;
@@ -51,7 +51,7 @@ namespace PocketPet
         void WorksSpots(WorksVisit w)
         {
             foreach (var x in w.Spots) if (x.R != null) Destroy(x.R.gameObject); w.Spots.Clear(); var s = w.P.Spec; var edge = w.Ship.Air.Edges(); float u = Mathf.Clamp(s.U, 0.4f, 1.6f); void Add(string key, string icon, int part, Vector3 at, float yaw, float pitch, float dist, int view = 0) => w.Spots.Add(new WorksSpot { Key = key, Icon = icon, Part = part, At = at, Yaw = yaw, Pitch = pitch, Dist = dist, View = view });
-            bool nose = s.Power == AirSpec.Drive.Nose; var eng = nose ? new Vector3(0, s.Belly + s.Tall * 0.4f, s.NoseD - 0.4f) : new Vector3(s.EngineX, s.EngineY, edge[10].z); Add("Engines", "gear", AirFit.Engines, eng, nose ? 158 : 200, 6, Mathf.Max(4.2f, s.EngineR * 6.5f + 2.5f)); Add("Wheels", "automobile", AirFit.Wheels, new Vector3(-s.GearX, 0.7f * u, 0), 122, 4, 3.4f + 2.6f * u);
+            bool nose = s.Power == AirSpec.Drive.Nose; var eng = nose ? new Vector3(0, s.Belly + s.Tall * 0.4f, s.NoseD - 0.4f) : new Vector3(s.EngineX, s.EngineY, s.EngineX > 0 && !s.Delta ? edge[10].z : s.EngineFront(s.EngineX)); Add("Engines", "gear", AirFit.Engines, eng, nose ? 158 : 200, 6, Mathf.Max(4.2f, s.EngineR * 6.5f + 2.5f)); Add("Wheels", "automobile", AirFit.Wheels, new Vector3(-s.GearX, 0.7f * u, 0), 122, 4, 3.4f + 2.6f * u);
             Add("Wingtips", "airplane", -1, edge[6] + Vector3.up * 0.2f, 214, 10, 4.5f + s.Span * 0.32f); Add("Body", "hammer", AirFit.Body, new Vector3(-s.Half, s.Belly + s.Tall * 0.55f, s.Z(s.Length * 0.68f)), 68, 8, 6 + s.Half * 3.4f); Add("Cockpit", "desktop-computer", AirFit.Deck, new Vector3(0, w.Ship.Eyes.y + 0.3f, w.Ship.Eyes.z + 0.6f), 160, 8, 7, 2);
             if (!s.SitOnly) Add("Cabin", "chair", AirFit.Cabin, new Vector3(-s.Half, s.Mid + s.WinTop, s.Z(s.Length * 0.40f)), 90, 6, 8, 1); else Add("Cabin", "chair", AirFit.Cabin, new Vector3(-s.Half * 0.5f, w.Ship.Eyes.y, w.Ship.Eyes.z - 1.2f), 120, 14, 4.4f);
             if (CanFreight(s)) Add("Freight", "package", -1, new Vector3(-s.Half, s.Belly + s.Tall * 0.62f, s.Z(s.BigDoor > 0 ? s.BigDoor : Mathf.Lerp(s.WindowsFrom, s.WingD, 0.42f))), 78, 7, 7 + s.Half * 2.6f); Add("Paint", "artist-palette", -1, new Vector3(0, s.FinTop - 0.8f * u, s.Z(s.FinD + (s.Length - s.FinD) * 0.5f)), 62, 10, w.Far0 * 0.95f);

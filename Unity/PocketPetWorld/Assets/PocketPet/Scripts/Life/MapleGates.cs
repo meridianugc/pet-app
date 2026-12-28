@@ -13,9 +13,9 @@ namespace PocketPet
         /// The model at each gate, "" for one nobody uses.
         static readonly string[] Planes =
         {
-            "737", "a320", "e175", "", "", "737", "a320", "e175",
-            "a320", "737", "e175", "e175", "737", "a320", "e175", "737",
-            "737", "747", "e175", "", "a320", "", "737", "787",
+            "737", "a320", "e175", "", "", "max8", "a220", "crj7",
+            "a321", "737", "e175", "crj7", "max8", "a320", "e175", "a220",
+            "737", "777", "e175", "", "a321", "", "737", "787",
         };
         static readonly int[] Lines = { 0, 1, 0, 0, 0, 2, 3, 1, 3, 0, 1, 0, 2, 1, 3, 0, 1, 2, 0, 0, 0, 0, 3, 0 };
         public static readonly Jet.Livery[] Wear = { Jet.MapleAir, Jet.Skyline, Jet.AureliaAir, Jet.Nordvind };
@@ -67,7 +67,7 @@ namespace PocketPet
         public static readonly List<Stand> Stands = new List<Stand>();
         public static Stand Of(int g) { foreach (var s in Stands) if (s.Gate == g) return s; return null; }
         /// Every stand past number 8 keeps the same plane.
-        public static (string model, int line) Extra(int n) => (new[] { "737", "e175", "a320", "737" }[n % 4], (n * 3 + 1) % 4);
+        public static (string model, int line) Extra(int n) => (new[] { "737", "crj7", "a320", "max8" }[n % 4], (n * 3 + 1) % 4);
 
         /// A plane for a stand across the field: the right size, shape and colors in a few hundred triangles.
         public static void FarPlane(Kit k, AirSpec s, Jet.Livery l)
@@ -87,7 +87,7 @@ namespace PocketPet
                     float h = s.WingY + (up ? 0.16f : -0.14f) * s.U; Slab(V(e * r * 0.8f, h, Z(s.WingD)), V(e * s.Span, h + lift, Z(s.WingD + back)), V(e * s.Span, h + lift, Z(s.WingD + back + s.Tip)), V(e * r * 0.8f, h, Z(s.WingD + s.Root))); h = s.TailY + (up ? 0.08f : -0.07f) * s.U; Slab(V(e * 0.2f, h, Z(s.TailD)), V(e * s.TailSpan, h + 0.3f, Z(s.TailD + tz)), V(e * s.TailSpan, h + 0.3f, Z(s.TailD + tz + s.TailTip)), V(e * 0.2f, h, Z(s.TailD + s.TailRoot)));
                 }
                 if (s.Winglet > 0) k.Box(tail, V(e * s.Span, s.WingY + lift + s.Winglet / 2, Z(s.WingD + back + s.Tip / 2)), V(0.1f, s.Winglet, s.Tip * 0.9f), 0, 0.5f);
-                foreach (float x in s.Id == "747" ? new[] { s.EngineX, s.EngineX * 1.79f } : new[] { s.EngineX }) { float lead = Z(s.WingD + (x - r) * Mathf.Tan(s.Sweep * Mathf.Deg2Rad)) + s.EngineAhead, ey = s.EngineY + (x - s.EngineX) * 0.1f; k.Tube(engine, V(e * x, ey, lead), V(e * x, ey, lead - s.EngineLong * 0.8f), s.EngineR, 12, false, s.EngineR * 0.72f); k.Tube(dark, V(e * x, ey, lead - 0.12f), V(e * x, ey, lead - 0.2f), s.EngineR * 0.9f, 12); }
+                foreach (float x in s.Engine2X > 0 ? new[] { s.EngineX, s.EngineX * 1.79f } : new[] { s.EngineX }) { float lead = Z(s.WingD + (x - r) * Mathf.Tan(s.Sweep * Mathf.Deg2Rad)) + s.EngineAhead, ey = s.EngineY + (x - s.EngineX) * 0.1f; k.Tube(engine, V(e * x, ey, lead), V(e * x, ey, lead - s.EngineLong * 0.8f), s.EngineR, 12, false, s.EngineR * 0.72f); k.Tube(dark, V(e * x, ey, lead - 0.12f), V(e * x, ey, lead - 0.2f), s.EngineR * 0.9f, 12); }
                 k.Tube(dark, V(e * s.GearX - 0.3f, s.WheelR, -0.2f), V(e * s.GearX + 0.3f, s.WheelR, -0.2f), s.WheelR, 10); k.Box(steel, V(e * s.GearX, s.Belly * 0.8f, -0.2f), V(0.22f, s.Belly * 1.2f, 0.22f), 0, 0.5f);
                 float f = s.Belly + s.Tall * 0.9f, sw = Mathf.Tan(s.FinSweep * Mathf.Deg2Rad) * (s.FinTop - f); Vector3 f0 = V(e * 0.18f * s.U, f, Z(s.FinD)), f1 = V(e * 0.1f, s.FinTop, Z(s.FinD + sw)), f2 = V(e * 0.1f, s.FinTop, Z(s.FinD + sw + s.FinTip)), f3 = V(e * 0.18f * s.U, f, Z(s.FinD + s.FinRoot)); if (e > 0) k.Face(tail, f0, f1, f2, f3, Vector2.one * 0.3f); else k.Face(tail, f0, f3, f2, f1, Vector2.one * 0.3f);
             }

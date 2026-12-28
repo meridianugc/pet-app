@@ -23,7 +23,7 @@ namespace PocketPet
         /// First which plane, then what kind of day.
         void SimDial()
         {
-            var can = new List<AirSpec>(); void Add(AirSpec s) { if (s != null && !can.Contains(s) && can.Count < 8) can.Add(s); } Add(simPlane); foreach (var p in Save.planes) Add(p.Spec); foreach (var s in new[] { AirSpec.Medium, AirSpec.SR22, AirSpec.Citation, AirSpec.ATR, AirSpec.Jumbo, AirSpec.Dreamliner, AirSpec.Lear, AirSpec.KingAir }) Add(s); var items = new List<RadialDial.Item>();
+            var can = new List<AirSpec>(); void Add(AirSpec s) { if (s != null && !can.Contains(s) && can.Count < 8) can.Add(s); } Add(simPlane); foreach (var p in Save.planes) Add(p.Spec); foreach (var s in new[] { AirSpec.Medium, AirSpec.SR22, AirSpec.Citation, AirSpec.ATR, AirSpec.Jumbo, AirSpec.Dreamliner, AirSpec.Concorde, AirSpec.Dakota }) Add(s); var items = new List<RadialDial.Item>();
             foreach (var s in can) { var spec = s; items.Add(new RadialDial.Item { Label = s.Name, Sub = s.Card.say, Icon = s.Power == AirSpec.Drive.Nose ? "airplane-departure" : "airplane", Current = s == simPlane, Pick = () => { simPlane = spec; SimDayDial(); } }); }
             Hud.OpenDial("Which cockpit?", items, new RadialDial.Options { Icon = "pilot", Text = "It pitches, it rolls, it shakes. It can't kill you." });
         }

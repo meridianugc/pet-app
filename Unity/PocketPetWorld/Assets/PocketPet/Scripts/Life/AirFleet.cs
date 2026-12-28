@@ -172,7 +172,7 @@ namespace PocketPet
         static AirSpec[] found;
 
         /// Smallest first.
-        public static AirSpec[] Fleet => fleet ??= new[] { SR22, Baron, Caravan, KingAir, Citation, Gulfstream, ATR, Embraer, Medium, A320, Dreamliner, Jumbo };     // made when asked for: Medium lives in another file
+        public static AirSpec[] Fleet => fleet ??= new[] { Cub, Icon, SR22, Kestrel, Baron, Kodiak, Caravan, Viking, Pilatus, KingAir, Dakota, Vision, Citation, Lear45, Challenger, Falcon, Gulfstream, CRJ, ATR, Dash, Embraer, A220, Medium, Max8, A320, A321, B757, F737, B767, A330, Dreamliner, F767, B777, Jumbo, F747, Concorde };     // made when asked for: Medium lives in another file
         static AirSpec[] fleet;
         public static AirSpec Of(string id) { foreach (var s in Fleet) if (s.Id == id) return s; foreach (var s in Found) if (s.Id == id) return s; return Medium; }
     }

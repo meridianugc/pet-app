@@ -52,27 +52,33 @@ namespace PocketPet
             return null;
         }
 
-        static (Vector3 at, float yaw) SummitSpot(string id) { foreach (var (n, at, yaw) in PocketPet.Town.SummitStands) if (n == id) return (at, yaw); return (V3(1340, 0, 1690), 180); }
+        static (Vector3 at, float yaw) SummitSpot(string id) => PocketPet.Town.SummitSpot(id);
+        /// Which one is out on each of Summit's stands. They swap overnight, or when you ask for another.
+        readonly int[] summitOut = new int[PocketPet.Town.SummitSets.Length]; int summitDay = -1;
+        string SummitNow(int stand) { var set = PocketPet.Town.SummitSets[stand]; return set[summitOut[stand] % set.Length]; }
+        void SummitTurn(Vector3 me) { if (summitDay == Save.day || Shooting || Flat(me - V3(1395, 0, 1700)).magnitude < 330) return; summitDay = Save.day; for (int i = 0; i < summitOut.Length; i++) summitOut[i] = (Save.day + i * 5) % PocketPet.Town.SummitSets[i].Length; stoodFor = null; }
+        void SummitBring(string id) { int i = PocketPet.Town.SummitSet(id); if (i < 0) return; summitOut[i] = System.Array.IndexOf(PocketPet.Town.SummitSets[i], id); summitDay = Save.day; stoodFor = null; stoodDue = 0; }
 
         /// Her own stand when she isn't at your field: Summit's, or the yard for one you brought back.
         static (Vector3 at, float yaw) HomeOf(OwnedPlane p) => p.gate > 0 && MapleGates.Of(p.gate - 1) is MapleGates.Stand dock ? (dock.Spot(p.Spec), dock.Yaw) : p.find > 0 ? LostPlane.Yard[p.find - 1] : p.stand > 0 ? PocketPet.Town.FleetSpot(p.stand, p.Spec) : SummitSpot(p.id);
         /// The smallest free stand on Fleet Row she fits, or 0.
         int FleetFree(AirSpec s) { int best = 0; float low = 999; var all = PocketPet.Town.FleetStands; for (int i = 0; i < all.Length; i++) if (s.Span * 2 <= all[i].wide && s.Length <= (all[i].wide > 60 ? 78 : all[i].wide > 30 ? 50 : 30) && all[i].wide < low && !Save.planes.Exists(p => p.stand == i + 1)) { low = all[i].wide; best = i + 1; } return best; }
-        bool OwnedAt(string id, Vector3 at) => Save.planes.Exists(p => p.id == id && p.find == 0 && Flat(p.At - at).magnitude < 12);
+        bool OwnedAt(Vector3 at) => Save.planes.Exists(p => p.find == 0 && Flat(p.At - at).magnitude < 12);
 
         /// Everything that should be standing somewhere: one of each for sale unless yours is still on its spot, and all of yours.
+        bool SummitOut(AirSpec s) { int i = PocketPet.Town.SummitSet(s.Id); return i >= 0 && SummitNow(i) == s.Id; }
         void PlanStood()
         {
-            string key = FieldTier + ":"; foreach (var p in Save.planes) key += p.id + "," + p.x.ToString("0") + "," + p.z.ToString("0") + ";"; foreach (var f in Save.lost) key += f.i + "/" + f.home + f.done + ";"; if (key == stoodFor) return; stoodFor = key;
+            string key = FieldTier + ":" + string.Join("", summitOut); foreach (var p in Save.planes) key += p.id + "," + p.x.ToString("0") + "," + p.z.ToString("0") + ";"; foreach (var f in Save.lost) key += f.i + "/" + f.home + f.done + ";"; if (key == stoodFor) return; stoodFor = key;
             for (int i = stood.Count - 1; i >= 0; i--)
             {
-                var st = stood[i]; bool keep = st.Lost != null ? LostStays(st) : st.Own != null ? Save.planes.Contains(st.Own) : !OwnedAt(st.S.Id, st.BaseAt); if (keep || st == flight || inCabin != null && inCabin.St == st) continue; Unstand(st); stood.RemoveAt(i);
+                var st = stood[i]; bool keep = st.Lost != null ? LostStays(st) : st.Own != null ? Save.planes.Contains(st.Own) : SummitOut(st.S) && !OwnedAt(st.BaseAt); if (keep || st == flight || inCabin != null && inCabin.St == st) continue; Unstand(st); stood.RemoveAt(i);
             }
             foreach (var p in Save.planes) if (!stood.Exists(s => s.Own == p)) stood.Add(new Stood { S = p.Spec, Own = p, At = p.At, Yaw = p.yaw });
-            for (int i = 0; i < AirSpec.Fleet.Length; i++)
+            for (int i = 0; i < summitOut.Length; i++)
             {
-                var s = AirSpec.Fleet[i]; var (at, yaw) = SummitSpot(s.Id); if (stood.Exists(x => x.Own == null && x.Lost == null && x.S == s) || OwnedAt(s.Id, at)) continue;
-                stood.Add(new Stood { S = s, At = at, BaseAt = at, Yaw = yaw, BaseYaw = yaw, Look = i });
+                var s = AirSpec.Of(SummitNow(i)); var (at, yaw) = SummitSpot(s.Id); if (stood.Exists(x => x.Own == null && x.Lost == null && x.S == s) || OwnedAt(at)) continue;
+                stood.Add(new Stood { S = s, At = at, BaseAt = at, Yaw = yaw, BaseYaw = yaw, Look = i + summitOut[i] });
             }
             PlanLost();
         }
@@ -86,7 +92,7 @@ namespace PocketPet
             // The one you're walking up to gets its insides ready.
             Stood near = GateReady(me); if (near != null) { ReadyTick(near); return; } float low = 26; if (!InPlane && !InCar && !fieldFlying) foreach (var st in stood) if (st.Up && st.Lost == null) { float d = Flat(DoorAt(st) - me).magnitude; if (d < low) { low = d; near = st; } }
             if (near != null && low < 17 || readyFor != null && readyFor != near) ReadyTick(near != null && low < 17 ? near : null);
-            if (Time.unscaledTime < stoodDue) return; stoodDue = Time.unscaledTime + 0.3f; PlanStood(); float show = InPlane ? 1300 : 700; Stood next = null; float best = show;
+            if (Time.unscaledTime < stoodDue) return; stoodDue = Time.unscaledTime + 0.3f; SummitTurn(me); PlanStood(); float show = InPlane ? 1300 : 700; Stood next = null; float best = show;
             foreach (var st in stood)
             {
                 if (st == flight) continue; if (st.Own != null && (st.Own.shopDay > Save.day || AirAway(st.Own))) { if (!airMoving.Contains(st.Own.tail)) Unstand(st); continue; } float d = Flat(st.At - me).magnitude;
@@ -180,6 +186,7 @@ namespace PocketPet
                 items.Add(new RadialDial.Item { Label = "Test flight", Sub = "Take her up, free. If you bend her, you pay for it.", Icon = "airplane-departure", Tag = "Free", Pick = () => { StepAboard(st); if (InCabin) Buckle(); } });
                 items.Add(new RadialDial.Item { Label = "Buy", Sub = one ? had : Funds < c.price ? "You're $" + (c.price - Funds).ToString("N0") + " short." : "She's yours, keys and all. " + runway, Icon = "key", Tag = "$" + Millions(c.price), Enabled = !one && Funds >= c.price, Pick = () => TakePlane(st, false) });
                 items.Add(new RadialDial.Item { Label = "Lease", Sub = one ? had : Funds < s.Down ? "Ten percent down is $" + s.Down.ToString("N0") + "." : "Ten percent now and $" + s.Daily.ToString("N0") + " a day. Miss three days in a row and they come and get her.", Icon = "handshake", Tag = "$" + Millions(s.Down) + " down", Enabled = !one && Funds >= s.Down, Pick = () => TakePlane(st, true) });
+                int set = PocketPet.Town.SummitSet(s.Id); if (set >= 0) items.Add(new RadialDial.Item { Label = "Bring out another", Sub = "Summit has more this size round the back.", Icon = "airplane-arrival", Pick = () => SummitDial(st, set) });
             }
             else
             {
@@ -193,7 +200,18 @@ namespace PocketPet
                 items.Add(new RadialDial.Item { Label = "Logbook", Sub = "Where she's been, what she's been through, and what people call her.", Icon = "open-book", Pick = () => OpenLogbook(st) }); items.Add(new RadialDial.Item { Label = "Your wings", Sub = "Check rides, medals and your best landing at every runway.", Icon = "military-medal", Pick = () => OpenPilotBook(st) });
                 int back = p.leased ? 0 : Mathf.RoundToInt((c.price * 0.65f * Worth(p) * (1 - 0.12f * p.fit.Most) + p.fit.spent * 0.4f) / 1000) * 1000; items.Add(new RadialDial.Item { Label = p.leased ? "End the lease" : "Sell", Sub = p.leased ? "Hand her back. What you've paid stays paid." : p.fame > 1 ? "People know her name, so Summit pays " + Mathf.RoundToInt(65 * Worth(p)) + "% of the sticker." : "Summit takes her for 65% of the sticker" + (p.fit.spent > 0 ? ", and pays for some of what you've put into her." : "."), Icon = p.leased ? "waving-hand" : "money-bag", Tag = back > 0 ? "+$" + Millions(back) : "$" + p.daily.ToString("N0") + " a day", Pick = () => LetGoOf(st, back) });
             }
-            Hud.OpenDial(s.Name, items, new RadialDial.Options { Icon = "airplane", Confirm = true, Text = (st.Own != null ? st.Own.tail + ". " : "") + c.seats + " seats, " + c.knots + " knots. " + runway + (st.Own != null && st.Own.leased ? " Leased: $" + st.Own.daily.ToString("N0") + " a day" + (st.Own.missed > 0 ? ", " + st.Own.missed + " missed." : ".") : "") });
+            Hud.OpenDial(s.Name, items, new RadialDial.Options { Icon = "airplane", Confirm = true, Text = (st.Own != null ? st.Own.tail + ". " : "") + c.seats + (Airline.Freight(s) ? " tons, " : " seats, ") + c.knots + " knots. " + runway + (st.Own != null && st.Own.leased ? " Leased: $" + st.Own.daily.ToString("N0") + " a day" + (st.Own.missed > 0 ? ", " + st.Own.missed + " missed." : ".") : "") });
+        }
+
+        /// The others that fit this stand, each a photo of the real thing. Pick one and it's out here in her place.
+        void SummitDial(Stood st, int set)
+        {
+            var items = new List<RadialDial.Item>(); foreach (var id in PocketPet.Town.SummitSets[set])
+            {
+                var s = AirSpec.Of(id); var c = s.Card; var wear = SummitPaint[(set + System.Array.IndexOf(PocketPet.Town.SummitSets[set], id)) % SummitPaint.Length]; bool here = id == st.S.Id;
+                items.Add(new RadialDial.Item { Label = s.Name, Sub = c.say + " " + c.seats + (Airline.Freight(s) ? " tons, " : " seats, ") + c.knots + " knots.", Tag = "$" + Millions(c.price), Current = here, Model = r => Airframe.Parked(r, s.Name, Vector3.zero, 0, s, wear).gameObject, ModelKey = "summit-" + id, Pick = () => { if (here || inCabin != null || !stood.Contains(st) || st.Own != null) return; SummitBring(id); PlanStood(); var next = stood.Find(x => x.Own == null && x.Lost == null && x.S.Id == id); if (next != null) Stand(next); Sfx("ui_click_002", 0.4f); } });
+            }
+            Hud.OpenDial("Which one?", items, new RadialDial.Options { Icon = "airplane", Confirm = true, Text = "They'll have her out here before you've turned round." });
         }
 
         /// What you can spend right now, the way the shops count it: clean money, topped up with dirty.

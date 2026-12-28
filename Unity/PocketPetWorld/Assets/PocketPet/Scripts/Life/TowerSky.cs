@@ -115,7 +115,7 @@ namespace PocketPet
 
         // ---------- Who comes ----------
 
-        static readonly (string id, bool small)[] Fly = { ("737", false), ("737", false), ("a320", false), ("e175", false), ("atr72", false), ("cj4", true), ("lear", true), ("kingair", true), ("caravan", true), ("sr22", true) };
+        static readonly (string id, bool small)[] Fly = { ("737", false), ("737", false), ("a320", false), ("e175", false), ("atr72", false), ("max8", false), ("a321", false), ("a220", false), ("crj7", false), ("dash8", false), ("cj4", true), ("lear45", true), ("kingair", true), ("caravan", true), ("sr22", true), ("pc12", true), ("sf50", true), ("baron", true) };
         static readonly string[] Lines = { "Maple", "Skyline", "Aurelia", "Nordvind", "Eastgate" }; int made;
 
         string Letters() => "November " + R.Next(1, 10) + R.Next(10) + (char)('A' + R.Next(26));
@@ -123,7 +123,7 @@ namespace PocketPet
         Flight Make(bool arrives, Gate g)
         {
             Flight f; if (Pool.Count > 0) { var free = Pool.FindAll(p => !p.Used); if (free.Count == 0) return null; var p1 = free[R.Next(free.Count)]; p1.Used = true; f = new Flight { Id = p1.Id, Small = p1.Small, Slot = p1.I, Mine = p1.Mine, Tail = p1.Tail, Half = p1.Half, Length = p1.Length, Call = p1.Call ?? (p1.Small ? Letters() : p1.Line + " " + R.Next(11, 990)) }; }
-            else { var pick = Fly[R.Next(Fly.Length)]; if (R.Next(3) == 0) pick = Fly[R.Next(4)]; f = new Flight { Id = pick.id, Small = pick.small, Slot = -1 }; f.Call = pick.small ? Letters() : Lines[R.Next(Lines.Length)] + " " + R.Next(11, 990); f.Half = f.Small ? 8 : f.Id == "atr72" ? 14 : 17; f.Length = f.Small ? 14 : f.Id == "e175" ? 32 : f.Id == "atr72" ? 27 : 38; }
+            else { var pick = Fly[R.Next(Fly.Length)]; if (R.Next(3) == 0) pick = Fly[R.Next(4)]; f = new Flight { Id = pick.id, Small = pick.small, Slot = -1 }; f.Call = pick.small ? Letters() : Lines[R.Next(Lines.Length)] + " " + R.Next(11, 990); f.Half = f.Small ? 8 : f.Id is "atr72" or "dash8" or "crj7" ? 14 : 17; f.Length = f.Small ? 14 : f.Id is "e175" or "crj7" or "dash8" ? 32 : f.Id == "atr72" ? 27 : f.Id == "a321" ? 44 : 38; }
             f.Voice = made++; f.Truth = R.Next(60);
             if (Events && Luck(0.24f)) f.Q = arrives ? (Quirk)new[] { 1, 1, 2, 3, 4, 5, 7, 8, 9 }[R.Next(9)] : (Quirk)new[] { 3, 4, 6, 6, 7, 8, 9 }[R.Next(7)]; if (All.Exists(x => x.Q == f.Q && x.Q != Quirk.None && x.Now != Do.Gone && x.Now != Do.Parked)) f.Q = Quirk.None;
             if (arrives) { Approach(f, true); if (f.Q == Quirk.Fuel) f.Fuel = Rnd(185, 290); if (f.Q == Quirk.Sick) f.Fuel = 9999; } else { f.Gate = g; g.Who = f; f.At = g.At; f.Yaw = g.Yaw; f.Now = Do.Parked; f.Wait = Rnd(2, 25); } All.Add(f); return f;

@@ -48,6 +48,30 @@ namespace PocketPet
                     case "lear": return (5200000, 850, 6, 320, "Loud, fast, and built off a fighter's wing. Every singer had one in 1974.");
                     case "c130": return (34000000, 850, 90, 255, "It has landed on ice, sand, and an aircraft carrier.");
                     case "cv440": return (4800000, 1150, 52, 230, "Two radials, 1956. They don't make a sound like that anymore.");
+                    case "cub": return (62000, 500, 2, 75, "Yellow or not, everybody waves at a Cub. Fly it with the door open.");
+                    case "a5": return (390000, 500, 2, 95, "Half boat, half sports car. It can sit down on the ocean.");
+                    case "kestrel": return (640000, 500, 6, 165, "Two props, six seats, one careful owner. They all say that.");
+                    case "kodiak": return (2300000, 650, 8, 170, "Built by people who fly where there aren't any roads.");
+                    case "dhc6s": return (3600000, 500, 8, 160, "The old bush hero with glass screens and four blades a side.");
+                    case "pc12": return (3950000, 650, 8, 255, "One engine, a cargo door, and a cabin like a jet's.");
+                    case "dc3": return (1400000, 650, 28, 140, "1943. She sits on her tail and smells of oil. Nothing else flies like history.");
+                    case "sf50": return (3100000, 850, 5, 285, "One little engine on the roof and a V for a tail. The smallest jet you can buy.");
+                    case "lear45": return (6400000, 850, 8, 325, "The one that made the name. Rock bands and heart surgeons.");
+                    case "cl650": return (17500000, 850, 10, 325, "You can stand up in it. You can also fall asleep in it.");
+                    case "f8x": return (26500000, 850, 14, 340, "Three engines, because the French thought two looked lonely.");
+                    case "dash8": return (17000000, 1150, 76, 265, "The fastest propellers in the business.");
+                    case "crj7": return (12500000, 1150, 68, 320, "Long, thin, and home before dinner.");
+                    case "a220": return (33000000, 1150, 125, 330, "The one passengers ask for by name. Big windows, only one middle seat.");
+                    case "max8": return (54000000, 1250, 166, 330, "Same plane, new engines, split tips. Burns a seventh less.");
+                    case "a321": return (58000000, 1250, 206, 330, "The long one. Two hundred seats and one aisle.");
+                    case "757": return (36000000, 1250, 200, 335, "Climbs like it's angry. Pilots still talk about it.");
+                    case "767": return (76000000, 1400, 230, 335, "Two aisles, and nobody's ever more than one seat from one.");
+                    case "a330": return (89000000, 1400, 285, 340, "Quiet, roomy, and in the air right now somewhere over water.");
+                    case "777": return (142000000, 1400, 352, 345, "Two engines, each as wide as a 737 is round.");
+                    case "737f": return (39000000, 1250, 210, 330, "No windows, no complaints. Boxes don't recline.");
+                    case "767f": return (84000000, 1400, 420, 335, "Fifty-nine tons of other people's shopping, overnight.");
+                    case "747f": return (165000000, 1400, 800, 345, "A hundred and twelve tons. You could mail a building.");
+                    case "conc": return (150000000, 1400, 100, 620, "New York for breakfast, before you left. There will never be another one.");
                     default: return (156000000, 1400, 349, 345, "Two decks, four engines, a stair in the nose. The Queen.");
                 }
             }
@@ -56,7 +80,11 @@ namespace PocketPet
         public int Down => Card.price / 10;
         public int Daily => Mathf.Max(500, Mathf.RoundToInt(Card.price * 0.002f / 100) * 100);
         /// Fine on grass.
-        public bool Grass => Power != Drive.Tail && U < 0.5f;
+        public bool Grass => Power != Drive.Tail && U < 0.5f || Id == "dc3";
+        /// How high the ground is under a spot this far from the wheels, in the plane's own space: only one that sits on its tail has it anywhere but at nothing.
+        public float Ground(float z) => Sit > 0 ? -z * Mathf.Tan(Sit * Mathf.Deg2Rad) : 0;
+        /// Where the front of an engine is, this far out from the middle.
+        public float EngineFront(float x) => Delta ? Z(39.4f) : TopEngine || Power == Drive.Push || Power == Drive.Tail ? Z(EngineD) : Z(WingD + (x - Half) * Mathf.Tan(Sweep * Mathf.Deg2Rad)) + EngineAhead;
 
         /// What stands in your way on foot, in the plane's own space (x across, y along, nose up): low things only. You walk under the wings of the big ones.
         public IEnumerable<Rect> Footprint()
@@ -66,7 +94,7 @@ namespace PocketPet
             foreach (int e in new[] { -1, 1 })
             {
                 yield return new Rect(e * GearX - WheelR * 0.9f, -WheelR * 1.1f, WheelR * 1.8f, WheelR * 2.2f); if (MoreLegs != null) foreach (var leg in MoreLegs) yield return new Rect(e * leg.x - WheelR * 0.9f, leg.y - WheelR * 1.1f, WheelR * 1.8f, WheelR * 2.2f);
-                if (Power != Drive.Tail && Power != Drive.Nose && EngineY - EngineR < 1.7f) foreach (float x in Engine2X > 0 ? new[] { EngineX, Engine2X } : new[] { EngineX }) { float lead = Z(WingD + (x - Half) * Mathf.Tan(Sweep * Mathf.Deg2Rad)) + EngineAhead; yield return Rect.MinMaxRect(e * x - EngineR, lead - EngineLong, e * x + EngineR, lead + (Props ? 0.3f : 0)); }
+                if (Power != Drive.Tail && Power != Drive.Nose && Power != Drive.Push && EngineY - EngineR < 1.7f) foreach (float x in Engine2X > 0 ? new[] { EngineX, Engine2X } : new[] { EngineX }) { float lead = EngineFront(x); yield return Rect.MinMaxRect(e * x - EngineR, lead - EngineLong, e * x + EngineR, lead + (Props ? 0.3f : 0)); }
                 if (WingY < 1.55f) for (int i = 0; i < 4; i++)
                 {
                     // In four lengths, each as far back and as deep as the wing is there.
@@ -80,9 +108,11 @@ namespace PocketPet
         // ---------- Getting in ----------
 
         /// The stairs are on wheels where the door is high up, and fold out of the plane itself where it isn't.
-        public bool RollUp => Floor > 1.9f;
+        public bool RollUp => Floor - Rung > 1.9f;
+        /// The ground at the bottom of the steps, for one that sits on its tail: the door at the back is close to it.
+        float Rung => Sit > 0 ? Ground(Z(Entry)) : 0;
         /// Where the bottom step is, in the plane's own space.
-        public Vector3 Foot => new Vector3(-(Half + (RollUp ? Floor / 0.62f + 3.05f : Mathf.Max(0.8f, Floor * 0.85f + 0.55f))), 0, Z(Entry));
+        public Vector3 Foot => new Vector3(-(Half + (RollUp ? Floor / 0.62f + 3.05f : Mathf.Max(0.8f, (Floor - Rung) * 0.85f + 0.55f))), 0, Z(Entry));
 
         /// The steps up to the door, and the door standing open.
         public void Steps(Kit k, string color)
@@ -104,9 +134,9 @@ namespace PocketPet
                 RampGear.Stairs(k, new Vector3(-(Half + 0.06f + run / 2 + 1.0f), 0, at.z), 90, Floor - 0.03f, color); return;
             }
             // A door that folds down: its steps, two rails, and the cables it hangs on.
-            int steps = Mathf.Max(2, Mathf.RoundToInt(Floor / 0.27f)); float reach = Floor * 0.85f + 0.1f, x0 = X(Floor); var dark = M("#2A2E34", 0.35f);
-            for (int i = 0; i < steps; i++) { float t = (i + 0.5f) / steps; k.Box(alloy, new Vector3(-(x0 + reach * (1 - t)), Floor * t, at.z), new Vector3(0.26f, 0.04f, wide * 0.86f), 0, 0.5f, true, true); k.Box(dark, new Vector3(-(x0 + reach * (1 - t)), Floor * t + 0.022f, at.z), new Vector3(0.22f, 0.006f, wide * 0.8f)); }
-            foreach (int e in new[] { -1, 1 }) { float z = at.z + e * wide * 0.44f; k.Tube(alloy, new Vector3(-(x0 + reach), 0.04f, z), new Vector3(-x0, Floor - 0.02f, z), 0.035f, 6); k.Tube(alloy, new Vector3(-(x0 + reach * 0.86f), 0.86f, z), new Vector3(-x0 - 0.04f, Floor + 0.80f, z), 0.016f, 6); k.Tube(alloy, new Vector3(-(x0 + reach * 0.86f), 0.12f, z), new Vector3(-(x0 + reach * 0.86f), 0.86f, z), 0.016f, 6); }
+            float low = Rung, tallUp = Floor - low; int steps = Mathf.Max(2, Mathf.RoundToInt(tallUp / 0.27f)); float reach = tallUp * 0.85f + 0.1f, x0 = X(Floor); var dark = M("#2A2E34", 0.35f);
+            for (int i = 0; i < steps; i++) { float t = (i + 0.5f) / steps; k.Box(alloy, new Vector3(-(x0 + reach * (1 - t)), low + tallUp * t, at.z), new Vector3(0.26f, 0.04f, wide * 0.86f), 0, 0.5f, true, true); k.Box(dark, new Vector3(-(x0 + reach * (1 - t)), low + tallUp * t + 0.022f, at.z), new Vector3(0.22f, 0.006f, wide * 0.8f)); }
+            foreach (int e in new[] { -1, 1 }) { float z = at.z + e * wide * 0.44f; k.Tube(alloy, new Vector3(-(x0 + reach), low + 0.04f, z), new Vector3(-x0, Floor - 0.02f, z), 0.035f, 6); k.Tube(alloy, new Vector3(-(x0 + reach * 0.86f), low + 0.86f, z), new Vector3(-x0 - 0.04f, Floor + 0.80f, z), 0.016f, 6); k.Tube(alloy, new Vector3(-(x0 + reach * 0.86f), low + 0.12f, z), new Vector3(-(x0 + reach * 0.86f), low + 0.86f, z), 0.016f, 6); }
         }
     }
 }

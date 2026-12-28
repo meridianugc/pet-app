@@ -52,6 +52,19 @@ namespace PocketPet
             ("cj4", new Vector3(1509 + 8.3f, 0, 1665), 270), ("sr22", new Vector3(1510 + 2.62f, 0, 1641), 270),
         };
 
+        /// Each stand has room for a few that are much the same size, and one of them is out at a time. The first is the one in the list above.
+        public static readonly string[][] SummitSets =
+        {
+            new[] { "747", "777", "747f", "conc" }, new[] { "787", "a330", "767", "767f" }, new[] { "737", "max8", "757", "737f" }, new[] { "a320", "a321", "a220" }, new[] { "g650", "f8x", "cl650" }, new[] { "atr72", "dash8", "dc3" },
+            new[] { "e175", "crj7" }, new[] { "kingair", "pc12", "dhc6s" }, new[] { "caravan", "kodiak" }, new[] { "baron", "kestrel" }, new[] { "cj4", "sf50", "lear45" }, new[] { "sr22", "cub", "a5" },
+        };
+        public static int SummitSet(string id) { for (int i = 0; i < SummitSets.Length; i++) if (System.Array.IndexOf(SummitSets[i], id) >= 0) return i; return -1; }
+        /// Where any of them stands when she's the one that's out: every nose on the same line, a step further forward for the longest.
+        public static (Vector3 at, float yaw) SummitSpot(string id)
+        {
+            int i = SummitSet(id); if (i < 0) return (new Vector3(1340, 0, 1690), 180); var (first, at, yaw) = SummitStands[i]; if (first == id) return (at, yaw); var s = AirSpec.Of(id); return (at + Quaternion.Euler(0, yaw, 0) * Vector3.forward * (AirSpec.Of(first).NoseD - s.NoseD + Mathf.Max(0, s.Length - 71)), yaw);
+        }
+
         /// Asphalt or concrete made for planes: the taxiways of the long runway, and Summit's apron.
         public static bool Paved(float x, float z) { foreach (var r in LongPaving) if (r.Contains(new Vector2(x, z))) return true; foreach (var r in SummitPaving) if (r.Contains(new Vector2(x, z))) return true; return false; }
 

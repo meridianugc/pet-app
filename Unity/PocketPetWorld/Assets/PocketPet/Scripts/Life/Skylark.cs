@@ -92,7 +92,7 @@ namespace PocketPet
         /// An airliner in an airline's colors.
         public static Skylark Build(Transform parent, Vector3 at, float yaw, AirSpec spec, Jet.Livery livery)
         {
-            var go = new GameObject(spec.Name); go.transform.SetParent(parent, false); go.transform.position = at; go.transform.rotation = Quaternion.Euler(0, yaw, 0);
+            var go = new GameObject(spec.Name); go.transform.SetParent(parent, false); go.transform.position = at; go.transform.rotation = Quaternion.Euler(-spec.Sit, yaw, 0);
             var s = go.AddComponent<Skylark>(); s.MakeBig(spec, livery); return s;
         }
 

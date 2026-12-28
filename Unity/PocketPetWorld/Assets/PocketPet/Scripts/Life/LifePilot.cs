@@ -144,7 +144,7 @@ namespace PocketPet
         // ---------- Check rides ----------
 
         static readonly (string name, string icon)[] Ratings = { ("Single engine", "airplane"), ("Twin props", "airplane-departure"), ("Private jets", "star"), ("Regional", "airplane-arrival"), ("Airliners", "world-map"), ("The heavies", "crown") };
-        static int ClassOf(string id) => id switch { "sr22" => 0, "caravan" => 0, "baron" => 1, "kingair" => 1, "dhc6" => 1, "cj4" => 2, "lear" => 2, "g650" => 2, "atr72" => 3, "e175" => 3, "cv440" => 3, "787" => 5, "747" => 5, _ => 4 };
+        static int ClassOf(string id) => id switch { "sr22" or "cub" or "a5" or "caravan" or "kodiak" or "pc12" => 0, "kestrel" or "dhc6s" or "dc3" => 1, "sf50" or "lear45" or "cl650" or "f8x" => 2, "dash8" or "crj7" or "a220" => 3, "767" or "a330" or "777" or "767f" or "747f" or "conc" => 5, "baron" => 1, "kingair" => 1, "dhc6" => 1, "cj4" => 2, "lear" => 2, "g650" => 2, "atr72" => 3, "e175" => 3, "cv440" => 3, "787" => 5, "747" => 5, _ => 4 };
 
         class CheckRide { public int Class, Step = -1; public readonly List<string> Todo = new List<string>(); public float Held, Aim, Fuss; public Image Fill; public Text Say; public RectTransform Ui; public bool Over; }
         CheckRide checkRide; int checkNext = -1;

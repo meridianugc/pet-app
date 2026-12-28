@@ -25,6 +25,8 @@ namespace PocketPet
         /// How hard the brakes hold, how much of the lift is left on the ground once the spoilers are up, how far the nose
         /// comes up on the runway and from what speed, the steepest climb it takes and how far it banks.
         public float Slick = 1, Grip = 0.5f, Spoiled = 1, MaxNose = 11, NoseFrom = 12, Steep = 21, Lean = 54;
+        /// How far the nose points up standing still, for one on a tail wheel.
+        public float Sit;
         float Weight => Mass * G; const float Slope = 5;     // lift per radian
         /// The air it flies in, moving over the ground (metres a second). Close to the ground there's less of it.
         public Vector3 Wind;
@@ -64,6 +66,30 @@ namespace PocketPet
                 case "lear": return M(6000, 21.5f, 27000, 3000000, 1.05f, 5.35f, 170, 0.48f, 0.4f, 10, 34, 20, 48);
                 case "c130": return M(45000, 162, 290000, 13500000, 0.50f, 10.0f, 140, 0.48f, 0.3f, 10, 34, 18, 42);
                 case "cv440": return M(20000, 76, 88000, 4200000, 0.52f, 8.05f, 130, 0.46f, 0.6f, 9, 36, 17, 38);
+                case "cub": { var f = M(520, 16.6f, 2900, 62000, 1.08f, 4.72f, 66, 0.4f, 1, 11, 9, 20, 52); f.Sit = 11.5f; return f; }
+                case "a5": return M(640, 12.9f, 3500, 90000, 1.10f, 2.25f, 68, 0.45f, 1, 11, 12, 20, 52);
+                case "kestrel": return M(2600, 22, 11500, 360000, 0.80f, 2.13f, 100);
+                case "kodiak": return M(3050, 22.3f, 14800, 580000, 0.78f, 2.72f, 96);
+                case "dhc6s": return M(5000, 39, 27000, 1080000, 0.75f, 4.45f, 98);
+                case "pc12": return M(4200, 25.8f, 18500, 950000, 0.76f, 3.54f, 134, 0.5f, 0.6f, 10, 30, 20, 47);
+                case "dc3": { var f = M(11300, 91.7f, 52000, 2100000, 0.50f, 12, 106, 0.42f, 0.8f, 11, 18, 16, 38); f.Sit = 11.5f; return f; }
+                case "sf50": return M(2500, 18.2f, 11500, 1150000, 0.96f, 3.4f, 146, 0.5f, 0.5f, 10, 30, 20, 48);
+                case "lear45": return M(8600, 29, 41000, 4200000, 0.92f, 6.6f, 170, 0.48f, 0.4f, 10, 34, 20, 47);
+                case "cl650": return M(16800, 48.5f, 84000, 8300000, 0.72f, 8.0f, 172, 0.46f, 0.3f, 10, 38, 19, 43);
+                case "f8x": return M(26000, 72, 130000, 12000000, 0.68f, 10.9f, 174, 0.45f, 0.25f, 10, 38, 19, 43);
+                case "dash8": return M(25500, 64, 128000, 7200000, 0.58f, 13.94f, 150, 0.46f, 0.35f, 7.5f, 40, 17, 38);
+                case "crj7": return M(29500, 70.6f, 148000, 12200000, 0.64f, 14.9f, 170, 0.44f, 0.2f, 9, 46, 17, 40);
+                case "a220": return M(52000, 112, 256000, 20500000, 0.59f, 13.6f, 172, 0.43f, 0.16f, 9, 48, 16, 38);
+                case "max8": return M(60000, 127, 290000, 23500000, 0.55f, 15.6f, 172, 0.42f, 0.15f, 8.5f, 52, 15, 36);
+                case "a321": return M(72000, 128, 352000, 28500000, 0.52f, 16.9f, 174, 0.42f, 0.15f, 8, 54, 15, 35);
+                case "757": return M(85000, 185, 470000, 38000000, 0.52f, 18.3f, 174, 0.42f, 0.14f, 8.5f, 50, 17, 35);
+                case "767": return M(135000, 283, 680000, 57000000, 0.47f, 22.8f, 174, 0.42f, 0.13f, 8.5f, 50, 15, 34);
+                case "a330": return M(182000, 361, 885000, 76000000, 0.44f, 25.4f, 174, 0.42f, 0.12f, 8.5f, 50, 14, 33);
+                case "777": return M(245000, 436, 1230000, 104000000, 0.40f, 31.2f, 174, 0.42f, 0.12f, 8, 53, 13.5f, 32);
+                case "737f": return M(64000, 125, 300000, 24000000, 0.53f, 15.6f, 172, 0.42f, 0.15f, 8.5f, 53, 15, 35);
+                case "767f": return M(150000, 283, 750000, 63000000, 0.45f, 22.8f, 174, 0.42f, 0.13f, 8.5f, 52, 14, 33);
+                case "747f": return M(290000, 525, 1410000, 120000000, 0.36f, 24.4f, 174, 0.42f, 0.12f, 9, 52, 13, 30);
+                case "conc": return M(120000, 358, 720000, 82000000, 0.55f, 18.2f, 200, 0.42f, 0.12f, 12, 58, 20, 40);
                 default: return Medium();
             }
         }
@@ -80,7 +106,7 @@ namespace PocketPet
 
         public void Park(Vector3 at, float yaw)
         {
-            Pos = at; Yaw = yaw; V = Gamma = Pitch = Bank = Lever = Power = Climb = Shake = 0; FlapSetting = 0; FlapDeg = 0; OnGround = true; Stalled = Touched = false;
+            Pos = at; Yaw = yaw; Pitch = Sit; V = Gamma = Bank = Lever = Power = Climb = Shake = 0; FlapSetting = 0; FlapDeg = 0; OnGround = true; Stalled = Touched = false;
         }
 
         static float Curve(float v) => Mathf.Sign(v) * Mathf.Pow(Mathf.Abs(v), 1.35f);
@@ -111,6 +137,8 @@ namespace PocketPet
             Yaw += Mathf.Clamp(V * Mathf.Tan(SteerDeg * Mathf.Deg2Rad) / Base, -0.95f, 0.95f) * Mathf.Rad2Deg * dt;
             Bank = Mathf.MoveTowards(Bank, 0, dt * 25);
             float up = stick.y > 0 ? stick.y * MaxNose * Mathf.Clamp01((V - NoseFrom) / 10) : 0;
+            // On a tail wheel the nose is up in the sky until there's enough wind over the tail to lift it.
+            if (Sit > 0) up = Mathf.Max(up, Sit * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(StallSpeed * 0.32f, StallSpeed * 0.62f, V + Mathf.Max(0, -stick.y) * 3))));
             Pitch = Mathf.MoveTowards(Pitch, up, dt * (up > Pitch ? 9 : 6));
             Gamma = 0; Alpha = Pitch; Load = 1; Climb = 0; Stalled = false;
             Shake = Mathf.Clamp01(V / 30) * (rough > 0.5f ? 0.55f : 0.16f);
