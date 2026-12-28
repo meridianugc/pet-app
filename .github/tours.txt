@@ -1,1 +1,1 @@
-fieldmem eastgate
+trips1 atc trade planes planes2 planes3 planesfly3 planesfly4 planesfly5 planesfly6
