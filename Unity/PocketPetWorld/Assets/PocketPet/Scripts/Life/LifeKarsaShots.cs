@@ -63,7 +63,7 @@ namespace PocketPet
             // Straight at a wall: you stop at it, not a meter before.
             yield return Stand(36, 43.2f, -90); { int side = 0; foreach (float zz in new[] { 25f, 71.3f }) { yield return Stand(35, zz, -90); yield return Go(Vector2.up); yield return Play(3); float x = You.transform.position.x - deployMap.O.x; Check("walks right up to the wall at z " + zz, x < 33.2f && x > 32.4f || x < 32, "x " + x.ToString("0.00")); side++; } }
             // Through a house: in at one door, along the rooms.
-            yield return Stand(45, 61.4f, 90); yield return Go(Vector2.up); yield return Play(4); LetGo(); Check("you can walk into the open house", You.transform.position.x - deployMap.O.x > 48.2f, "x " + (You.transform.position.x - deployMap.O.x).ToString("0.0"));
+            yield return Stand(45, 60, 90); yield return Go(Vector2.up); yield return Play(4); LetGo(); Check("you can walk into the open house", You.transform.position.x - deployMap.O.x > 48.2f, "x " + (You.transform.position.x - deployMap.O.x).ToString("0.0"));
 
             // Slides: sprint, down, up still sprinting, down again.
             yield return Stand(40, 14, 0, 0); gunOut = true; You.Run = true; yield return Go(Vector2.up); yield return Play(1); You.Run = true; yield return Play(0.6f); yield return Still("2311-sprint");
@@ -117,7 +117,7 @@ namespace PocketPet
             }
 
             // Kite coming over, from below.
-            LetGo(); mission = -1; yield return Stand(40, 100, 180, -26); KiteGone(); SendKite(); for (float t = 0; t < 12 && kiteAt >= 0 && kiteAt < 0.42f; t += Time.deltaTime) yield return null; yield return Still("2333-kite");
+            LetGo(); mission = System.Array.FindIndex(Missions, m => m.group == "contract"); missionStage = 99; yield return Stand(40, 100, 180, -26); KiteGone(); SendKite(); for (float t = 0; t < 12 && kiteAt >= 0 && kiteAt < 0.42f; t += Time.deltaTime) yield return null; yield return Still("2333-kite");
             mission = -1; LetGo(); LeaveKarsa(); for (float t = 0; t < 20 && (contractBusy || OnContract); t += Time.deltaTime) yield return null; yield return Play(1.5f);
             Check("home again where you left from", !OnContract && !Deployed && (You.transform.position - was).magnitude < 1.5f && You.Grid == gridWas, (You.transform.position - was).ToString()); Check("the street is gone", karsa == null && !WarLight.On); Check("your own gun and clothes", Save.armyIssued < 0); yield return Still("2335-home");
             Finish2();
