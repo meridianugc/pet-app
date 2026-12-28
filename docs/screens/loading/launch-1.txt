@@ -1,5 +1,5 @@
-2026-12-27 23:57:55.804 Loading[6602:24151] HOST engine starts
-2026-12-27 23:58:05.355 Loading[6602:24151] HOST world built
-2026-12-27 23:58:05.697 Loading[6602:24151] HOST done
-2026-12-27 23:58:07.145 Loading[6602:24151] HOST views over the game: 1
-com.meridianugc.loadingtest: 6602
+2026-12-28 00:36:55.429 Loading[3927:16695] HOST engine starts
+2026-12-28 00:37:04.880 Loading[3927:16695] HOST world built
+2026-12-28 00:37:05.222 Loading[3927:16695] HOST done
+2026-12-28 00:37:06.671 Loading[3927:16695] HOST views over the game: 1
+com.meridianugc.loadingtest: 3927
