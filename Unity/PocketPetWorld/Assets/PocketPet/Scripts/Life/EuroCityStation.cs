@@ -103,7 +103,7 @@ namespace PocketPet
             foreach (var (a, b, name) in new[] { (SX - 52f, SX - 28f, TicketSign), (SX + 28f, SX + 52f, CafeSign) })
             {
                 float w = z1 - 1; B(k, oak, a, b, 0, 1.05f, w - 3.6f, w - 3); B(k, marble, a - 0.1f, b + 0.1f, 1.05f, 1.12f, w - 3.8f, w - 2.8f); B(k, oak, a, b, 0, 3.4f, w - 1, w - 0.6f); B(k, red, a, b, 3.4f, 4.2f, w - 1.1f, w - 0.6f); Solid(a - 0.1f, w - 3.8f, b + 0.1f, w); Letters(P((a + b) / 2, 3.8f, w - 1.16f), 180, name, "#F6EBD2", 7, 0.6f);
-                for (int s = 0; s < 3; s++) { B(k, marble, a + 0.4f, b - 0.4f, 1.36f + s * 0.6f, 1.4f + s * 0.6f, w - 1.32f, w - 1); if (a > SX) for (float x = a + 1; x < b - 0.5f; x += 0.62f) k.Cyl(M(new[] { "#3E1420", "#214A2E", "#C9A24A", "#7A1F24", "#E9DFCD" }[((int)(x * 3 + 900) + s) % 5], 0.7f), P(x, 1.4f + s * 0.6f, w - 1.16f), 0.05f, 0.34f, 7, true, 0.5f, 0.025f); }
+                for (int s = 0; s < 3; s++) { B(k, marble, a + 0.4f, b - 0.4f, 1.36f + s * 0.6f, 1.4f + s * 0.6f, w - 1.32f, w - 1); if (a > SX) for (float x = a + 1; x < b - 0.5f; x += 0.62f) k.Cyl(M(new[] { "#3E1420", "#214A2E", "#C9A24A", "#7A1F24", "#E9DFCD" }[((int)((x - a) * 3) + s) % 5], 0.7f), P(x, 1.4f + s * 0.6f, w - 1.16f), 0.05f, 0.34f, 7, true, 0.5f, 0.025f); }
                 Someone((a + b) / 2 - 3, 0.03f, w - 2, 180); Someone((a + b) / 2 + 4, 0.03f, w - 2, 180);
             }
             foreach (float x in new[] { SX - 40, SX - 28, SX + 28, SX + 40 }) { float z = (z0 + z1) / 2 - 3; B(k, oak, x - 3, x + 3, 0.38f, 0.46f, z - 0.5f, z + 0.5f); B(k, oak, x - 3, x + 3, 0.46f, 1.0f, z - 0.06f, z + 0.06f); foreach (int e in new[] { -1, 1 }) B(k, iron, x + e * 2.6f - 0.05f, x + e * 2.6f + 0.05f, 0.03f, 0.38f, z - 0.4f, z + 0.4f); Solid(x - 3, z - 0.5f, x + 3, z + 0.5f); }

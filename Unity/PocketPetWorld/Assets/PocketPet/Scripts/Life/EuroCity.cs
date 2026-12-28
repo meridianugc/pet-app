@@ -36,6 +36,8 @@ namespace PocketPet
         protected abstract void Plan();
         /// The sights, a few milliseconds at a time.
         protected abstract IEnumerator Sights();
+        // Its own stones and metals, ready before the station: the station's front uses them too.
+        protected virtual void Prepare() { }
         /// Doors, counters, walks.
         protected abstract void Spots();
         protected virtual string[] UpNames => new[] { "Via Roma" };
@@ -140,7 +142,7 @@ namespace PocketPet
             up.Sort((a, b) => a.at.CompareTo(b.at)); across.Sort((a, b) => a.at.CompareTo(b.at)); int n = 0;
             for (int i = 0; i + 1 < up.Count; i++) for (int j = 0; j + 1 < across.Count; j++) { Block(i, j); if (++n % 12 == 0) yield return null; }
             yield return Abroad.FlushKits(L, kits, Name);
-            yield return Guarded(Station()); yield return Abroad.FlushKits(L, kits, Name);
+            Prepare(); yield return Guarded(Station()); yield return Abroad.FlushKits(L, kits, Name);
             if (AirAt != null) { yield return Guarded(Airport(AirAt.Value)); yield return Abroad.FlushKits(L, kits, Name); }
             yield return Guarded(Sights()); yield return Abroad.FlushKits(L, kits, Name);
             yield return Town.EuroRoads(L, K, Height, new Town.EuroRoadLook { Asphalt = asphalt, Shoulder = gravel, Line = white, Gravel = gravel, Snow = gravel, Post = white, Glint = M("#B8342B", 0.6f), Pole = PocketPet.Look.Wood("#7A6650"), Wire = dark, Sign = steel, Board = "#1F5FA8", Ink = "#F6F7F9" });

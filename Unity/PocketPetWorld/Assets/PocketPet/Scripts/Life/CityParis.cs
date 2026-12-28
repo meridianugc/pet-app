@@ -59,9 +59,12 @@ namespace PocketPet
             foreach (var g in new[] { (-520f, -546f, -360f, -146f), (-38f, -70f, 48f, 61.5f), (-28.5f, -411.5f, 48f, -334.5f), (-346f, 158f, -134f, 434f), (-235.5f, -411.5f, -134f, -250f) }) Paint("#BFD3A2", g.Item1, g.Item2, g.Item3, g.Item4);
         }
 
-        protected override IEnumerator Sights()
+        protected override void Prepare()
         {
             zinc = Surf.Get("brushed", "#87929A", 0.5f) ?? M("#87929A", 0.35f); roof = zinc; sand = EuroTex.Stone("#E6DCC4"); ash = EuroTex.Stone("#CFC4AC"); bronze = M("#4B6B5C", 0.45f);
+        }
+        protected override IEnumerator Sights()
+        {
             River(); yield return null; yield return Tower(); yield return null; Mars(); yield return null; Arc(); yield return null; Concorde(); yield return null; Tuileries(); yield return null; yield return Louvre(); yield return null; Opera(); yield return null; yield return NotreDame(); yield return null;
             Montmartre(); yield return null; Basilica(); yield return null; Pantheon(); yield return null; Invalides(); yield return null; Luxembourg(); yield return null; Catacombs(); yield return null; Woods(); yield return null;
         }

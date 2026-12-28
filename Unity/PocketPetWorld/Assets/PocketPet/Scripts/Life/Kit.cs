@@ -45,9 +45,10 @@ namespace PocketPet
         static readonly Dictionary<Material, (Material m, Vector2 at)> charted = new Dictionary<Material, (Material, Vector2)>();
 
         /// A shape whose color was never made: it gets plain gray, and the log says who asked, so that one slip can't stop a whole city.
+        static readonly HashSet<string> missingTold = new HashSet<string>();
         static Material Missing()
         {
-            Debug.LogError("[PocketPet] Exception avoided: a shape without a material, drawn gray, from " + StackTraceUtility.ExtractStackTrace().Replace("PocketPet.", "").Replace("\n", " < "));
+            string who = StackTraceUtility.ExtractStackTrace(); if (missingTold.Add(who)) Debug.LogError("[PocketPet] Exception avoided: a shape without a material, drawn gray, from " + who.Replace("PocketPet.", "").Replace("\n", " < "));
             return Shapes.Mat(new Color(0.55f, 0.55f, 0.55f), 0.2f);
         }
 

@@ -52,9 +52,13 @@ namespace PocketPet
             Paint("#BFD3A2", -626, 158, -360, 434); Paint("#BFD3A2", -480, 3, -360, 144); Paint("#BFD3A2", -290, -472, -190, -408); L.Map.Add((L.R(Lake.xMin, Lake.yMin, Lake.xMax, Lake.yMax), Shapes.Hex("#A9CFE4"), 3));
         }
 
+        protected override void Prepare()
+        {
+            honey = EuroTex.Stone("#CDB381"); port = EuroTex.Stone("#DEDBD0"); slate = Surf.Get("shingle", "#565C64", 1) ?? M("#565C64", 0.2f); redB = EuroTex.Brick("#A44A34"); brownB = EuroTex.Brick("#8E6B4C"); lime = EuroTex.Stone("#C9C1AE"); cream = M("#F4F0E4", 0.3f); tar = M("#17191C", 0.45f);
+        }
         protected override IEnumerator Sights()
         {
-            honey = EuroTex.Stone("#CDB381"); port = EuroTex.Stone("#DEDBD0"); slate = Surf.Get("shingle", "#565C64", 1) ?? M("#565C64", 0.2f); redB = EuroTex.Brick("#A44A34"); brownB = EuroTex.Brick("#8E6B4C"); lime = EuroTex.Stone("#C9C1AE"); cream = M("#F4F0E4", 0.3f); tar = M("#17191C", 0.45f); far = new Kit { Chart = true };
+            far = new Kit { Chart = true };
             River(); yield return null; Parliament(); yield return null; BigBen(); yield return null; Abbey(); yield return null; Palace(); yield return null; James(); yield return null; Hyde(); yield return null; Trafalgar(); yield return null; Circus(); yield return null; Museum(); yield return null; Covent(); yield return null;
             Cathedral(); yield return null; Glass(); yield return null; Fortress(); yield return null; TowerBridge(); yield return null; EyeBank(); yield return null; Bankside(); yield return null; Shard(); yield return null; Borough(); yield return null; Battersea(); yield return null; Stadium(); yield return null; Streetlife(); yield return null;
             far.Build(L.Root, "Skyline", true, true); far = null;
