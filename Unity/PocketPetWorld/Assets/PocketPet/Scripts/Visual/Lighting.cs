@@ -152,6 +152,20 @@ namespace PocketPet
             if (PerfLog.OlderPhone && asset.msaaSampleCount > 2) asset.msaaSampleCount = 2;
         }
 
+        static int slicesNow = 4; static float slicesFor = -1;
+
+        /// Shadows are drawn in slices, near ones finer. Up in the air there's nothing in the middle ones but empty sky,
+        /// and every tall building is still drawn into each of them. room: how far off the nearest thing is, the plane or
+        /// the suit itself aside, and own: how far off that reaches. The slice that's near and the one that's far stay exactly as fine as they were.
+        public static void SliceFor(float room, float own)
+        {
+            int n = room > 86 ? 2 : room > 36 ? 3 : 4; if (n == slicesNow && (n == 4 || Mathf.Abs(shadowNow - slicesFor) < 1)) return;
+            if (!(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset asset) || shadowNow < 1) return;
+            slicesNow = n; slicesFor = shadowNow; float near = Mathf.Clamp(own / shadowNow, 0.07f, 0.4f);
+            if (n == 2) asset.cascade2Split = near; else if (n == 3) asset.cascade3Split = new Vector2(near, 0.48f);
+            asset.shadowCascadeCount = n;
+        }
+
         /// How much of the screen's own dots the game is drawn at, look by look. FSR brings it back up to the screen's
         /// dots with the edges kept sharp; words and buttons are always drawn at full size. It starts light: 0.9 had the phone
         /// hot within a minute, and a hot phone ends up at the bottom of this list with half the frames (tours "sharp", "heat").

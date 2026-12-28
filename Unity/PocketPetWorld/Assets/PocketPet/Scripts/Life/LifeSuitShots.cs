@@ -42,10 +42,12 @@ namespace PocketPet
             IEnumerator Over(string name, Vector3 at, float yaw, bool inside, float pitch = 0, float bank = 0)
             {
                 Put(at, yaw, 80, pitch); SuitView(inside); yield return Ready(at); Put(at, yaw, 80, pitch); for (float s = 0; s < 0.8f; s += 0.2f) { hand.Yaw = yaw + bank * s; yield return Go(0.2f); }
-                yield return snap(name, 0); Note($"{name}: {Where()}, {Drawn()}");
+                yield return snap(name, 0); Note($"{name}: {Where()}, {Drawn()}, {flyRoom:0} m clear");
             }
             { Put(new Vector3(560, 150, -430), 330, 80); float until = Time.realtimeSinceStartup + 420; int w = 0; while (!ShapeShelf.FarReady && Time.realtimeSinceStartup < until) { suitFly.Pos = new Vector3(560, 150, -430); if (++w % 60 == 0) yield return snap("2410-joining", 0); else yield return null; } Note("far view ready " + ShapeShelf.FarReady + ", over the city " + Mem()); }
             yield return Over("2410-city", new Vector3(560, 120, -430), 330, false); yield return Over("2411-city-helmet", new Vector3(520, 95, -470), 335, true); yield return Over("2412-turning", new Vector3(700, 100, 60), 270, false, 0, 110); yield return Over("2413-diving", new Vector3(500, 260, -420), 350, false, -45); yield return Over("2414-coast-low", new Vector3(-60, 9, -760), 88, false); yield return Over("2415-mountains-helmet", new Vector3(-700, 230, 100), 280, true);
+            // The same picture with all four slices of shadow, to lay beside it: nothing may look different.
+            FourSlices = true; yield return Over("2418-city-four-slices", new Vector3(560, 120, -430), 330, false); yield return Over("2419-helmet-four-slices", new Vector3(520, 95, -470), 335, true); FourSlices = false;
             float minute = Save.minute; Save.minute = 22 * 60; yield return Over("2416-night", new Vector3(560, 110, -430), 330, false); suitFly.Heat = 0.8f; SuitView(true); yield return Go(0.4f); yield return snap("2417-night-helmet-hot", 0); Save.minute = minute; SuitView(false);
 
             // Down onto a roof.
