@@ -21,7 +21,7 @@ PASS  and get somewhere  (27.0 m)
 PASS  the view turns  (173)
 PASS  you don't  (0)
 PASS  and it comes back
-PASS  fight 0 can be won  (stage 0, 142 s: 1 at 0 s, 2 at 7 s, 3 at 18 s, 4 at 25 s, 5 at 45 s, 6 at 55 s, 7 at 130 s, most at once 6, still here )
+PASS  fight 0 can be won  (stage 0, 83 s: 1 at 0 s, 2 at 7 s, 3 at 18 s, 4 at 26 s, 5 at 40 s, 6 at 50 s, 7 at 72 s, most at once 6, still here )
 PASS  home again where you left from  ((0.00, 0.00, 0.00))
 PASS  the street is gone
 PASS  your own gun and clothes
