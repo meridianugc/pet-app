@@ -919,6 +919,7 @@ namespace PocketPet
             if (OnlyShots == "strip") { yield return StripShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "field") { yield return FieldShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "suit") { yield return SuitShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "suitfight") { yield return SuitFightShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "flying") { yield return FlyingShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "runways") { yield return RunwayShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "eastgate") { yield return EastgateShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

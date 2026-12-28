@@ -37,7 +37,7 @@ namespace PocketPet
         /// Every frame, on foot or not: it's only there when you're about, and flies itself home when you leave it.
         void SuitSpotTick()
         {
-            if (suitOn || Town == null || InPlane) return; if (!suitMade) FindSuitHome();
+            if (!suitOn) HoundTick(Mathf.Min(Time.deltaTime, 0.12f)); if (suitOn || Town == null || InPlane) return; if (!suitMade) FindSuitHome();
             var me = MePos;
             if (suit != null) { float far = Flat(me - suit.transform.position).sqrMagnitude; if (far > 130 * 130 || far > 90 * 90 && Flat(suit.transform.position - suitHome).sqrMagnitude > 4) { SuitAway(); return; } if (far < 45 * 45) Beyond.Prepare(Town); return; }
             if (Flat(me - suitHome).sqrMagnitude < 110 * 110 && me.z > -5000) PutSuit(suitHome, suitHomeYaw);
@@ -47,7 +47,7 @@ namespace PocketPet
 
         void PutSuit(Vector3 at, float yaw)
         {
-            if (suit == null) suit = Suit.Build(transform, at, yaw); suit.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); suit.Inside(false); suit.Rest();
+            if (suit == null) suit = Suit.Build(transform, at, yaw); suit.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); suit.Inside(false); suit.Damage = SuitStage; suit.Rest();
             if (suitThing != null) Destroy(suitThing.gameObject);
             suitThing = MtnSpot("saltfire", "The Saltfire", at + Quaternion.Euler(0, yaw, 0) * Vector3.forward * 1.6f, yaw + 180, V3(1.3f, 2.2f, 1.2f));
             suitThing.Add(new Act { Name = "Suit up", Minutes = 0, Blocked = s => InPlane || Deployed || InPrison ? "Not now" : null, OnDone = l => l.WearSuit() });
@@ -61,7 +61,7 @@ namespace PocketPet
             suitOn = InPlane = true; flyer = null; flyCrashed = flyBail = false; flyShake = 0; suitFly.Heat = 0.12f; suitFly.Stand(at, yaw); suitDeck = new SuitDeck(); suitCrack = 0; suitWet = suitOnDeck = suitUpHeld = suitDownHeld = false; suitFinger = -99;
             flyAir = new AirMap(at); StartCoroutine(flyAir.Start(Town.Roofs));
             FlyViewOn(at, yaw); suitYaw = suitCamYaw = yaw; suitTilt = 0; suitCamBack = 2.2f; suitCamHigh = at.y; suitLitAt = Time.time; flyGround = at.y;
-            suit.Wear(); BuildSuitHud(); SuitView(suitInside); SetUpRafts();
+            suit.Wear(); BuildSuitHud(); SuitView(suitInside); SetUpRafts(); suitWay = Save.hounds == 0 ? 2 : 1; lanceAt = flareAt = -99;
             AudioSource Loop(string name, string clip) { var a = new GameObject(name).AddComponent<AudioSource>(); a.transform.SetParent(transform, false); a.clip = AirSounds.Clip(clip); a.loop = true; a.spatialBlend = 0; a.volume = 0; a.playOnAwake = false; if (a.clip != null) a.Play(); return a; }
             suitBurn = Loop("Suit jets", "suit_burn"); suitWind = Loop("Wind", "cabin"); suitBreath = Loop("Breathing", "suit_breath");
             PlayClip(AirSounds.Clip("suit_light"), 0.55f); Haptics.Hit(0.7f);
@@ -72,7 +72,7 @@ namespace PocketPet
         void LeaveSuit()
         {
             if (!suitOn) return; var at = suitFly.Pos; float yaw = suitFly.Yaw; bool here = suitFly.Now == SuitFlight.Way.Stand && SuitDoorOk();
-            suitOn = InPlane = false; suitAiming = false; HideSuitHud(); FlyViewOff(); flyAir?.Close(); flyAir = null; suitDeck = null; GunProbe.Rest(); RaftsAway(); SplintersAway();
+            SuitFightAway(); suitOn = InPlane = false; suitAiming = false; HideSuitHud(); FlyViewOff(); flyAir?.Close(); flyAir = null; suitDeck = null; GunProbe.Rest(); RaftsAway(); SplintersAway();
             foreach (var a in new[] { suitBurn, suitWind, suitBreath }) if (a != null) Destroy(a.gameObject); suitBurn = suitWind = suitBreath = null;
             var turn = Quaternion.Euler(0, yaw, 0); var spot = here ? at + turn * Vector3.forward * 1.6f : Landing(at, suitAfloat); if (here && !Town.Walkable(spot)) spot = Landing(spot, false);
             if (here) PutSuit(at, yaw); else { SuitAway(); if (Flat(spot - suitHome).sqrMagnitude < 90 * 90) PutSuit(suitHome, suitHomeYaw); }
@@ -131,6 +131,7 @@ namespace PocketPet
             if (Hud.Stick.Locked && stick.y < 0.5f) stick = new Vector2(stick.x, 1);
             var h = suitHands != null ? suitHands() : new SuitFlight.Hands { Stick = stick, Rim = rim, Up = suitUpHeld, Down = suitDownHeld };
             if (suitHands != null) { suitYaw = h.Yaw; suitTilt = h.Pitch; }
+            if (hefted != null || torchOn || guardHeld && !f.Aloft) h.Rim = false;      // both hands full
             // Flat out, the stick leans you into a turn as well.
             if (f.Now == SuitFlight.Way.Cruise) suitYaw += h.Stick.x * (Mathf.Abs(h.Stick.x) > 0.15f ? 62 : 0) * dt;
             SuitEdge(dt); h.Yaw = suitYaw; h.Pitch = suitTilt;
@@ -167,6 +168,7 @@ namespace PocketPet
             suit.Lean = Mathf.Clamp(along * 1.7f, -22, 40) + (f.Stagger > 0 ? Mathf.Sin(Time.time * 19) * 30 * f.Stagger : 0); suit.Open = f.Now == SuitFlight.Way.Cruise || f.Locked && f.Aloft ? 1 : f.Now == SuitFlight.Way.Hover ? 0.5f : 0; suit.Aim = Mathf.MoveTowards(suit.Aim, suitAiming || Time.time - splinterAt < 0.4f ? 1 : 0, dt * 5);
             suit.Look = Mathf.DeltaAngle(f.Yaw, suitYaw); suit.LookUp = -suitTilt; suit.Dark = FlyDark; suit.Tick(dt);
             if (f.Now == SuitFlight.Way.Stand && f.Speed > 1) { suitStep += f.Speed * dt * 0.67f; if (suitStep > 1) { suitStep = 0; Sfx("impactPlate_light_000", 0.12f + f.Speed * 0.02f); } }
+            suit.TorchWay = SuitAhead; SuitFightTick(dt); if (!suitOn || suit == null) return; HoundTick(dt);
             // Low and slow you're somebody people see; high up the town doesn't have to keep up with you.
             if (Save.wanted > 0 || f.Pos.y - ground < 70 && f.Speed < 32) { var y = f.Pos; if (y.z > -5000) You.transform.position = y; }
             suitCrack = Mathf.MoveTowards(suitCrack, 0, dt * 0.055f); flyShake = Mathf.MoveTowards(flyShake, 0, dt * 1.6f);
@@ -197,7 +199,7 @@ namespace PocketPet
 
         void SuitKnock(float hard, Vector3 at)
         {
-            if (hard < 7) return; float k = Mathf.InverseLerp(7, 60, hard); suitCrack = Mathf.Min(1, suitCrack + (hard > 14 ? 0.3f + k : 0)); flyShake = Mathf.Max(flyShake, 0.3f + k * 1.2f); Haptics.Hit(0.4f + k);
+            if (hard < 7) return; if (hard > 22) SuitBreak(Mathf.Min((hard - 22) * 0.12f, Mathf.Max(0, suitHull - 16))); float k = Mathf.InverseLerp(7, 60, hard); suitCrack = Mathf.Min(1, suitCrack + (hard > 14 ? 0.3f + k : 0)); flyShake = Mathf.Max(flyShake, 0.3f + k * 1.2f); Haptics.Hit(0.4f + k);
             PlayClip(CarSound.Any(hard > 20 ? "crash" : "thud"), 0.35f + k * 0.6f); Bullets.Burst(at, -suitFly.Vel.normalized + Vector3.up * 0.3f, suitFly.Vel, Bullets.Kind.Stone, 1.5f + k * 2);
         }
 
@@ -243,6 +245,9 @@ namespace PocketPet
             at.y = PocketPet.Town.OceanY; SuitPuffs(at, true, 14, 1.2f + size * 0.7f, 3 + size * 3);
             for (int i = 0; i < 18; i++) { var o = UnityEngine.Random.insideUnitCircle * size * 0.6f; suitDust.Emit(new ParticleSystem.EmitParams { position = at + new Vector3(o.x, 0.3f, o.y), velocity = new Vector3(o.x, 0, o.y) + Vector3.up * size * UnityEngine.Random.Range(3f, 11f), startSize = (0.9f + size * 0.6f) * UnityEngine.Random.Range(0.6f, 1.3f), startColor = new Color(0.95f, 0.98f, 1, 0.75f), startLifetime = 1.1f + size * 0.35f }, 1); }
         }
+
+        /// A dark thread of smoke from what's broken.
+        void SuitSmoke(Vector3 at) { if (suitDust == null) SuitPuffs(at, false, 1, 0.3f, 0.2f); suitDust.Emit(new ParticleSystem.EmitParams { position = at + UnityEngine.Random.insideUnitSphere * 0.08f, velocity = suitFly.Vel * 0.35f + Vector3.up * 0.9f, startSize = UnityEngine.Random.Range(0.25f, 0.45f), startColor = new Color(0.1f, 0.095f, 0.09f, 0.5f) }, 1); }
 
         void SuitDust(float ground, bool wet, float much) => SuitPuffs(new Vector3(suitFly.Pos.x, ground, suitFly.Pos.z), wet, Mathf.RoundToInt(10 + much * 9), 0.8f + much * 0.4f, 4 + much * 3);
 
@@ -320,7 +325,7 @@ namespace PocketPet
         /// Bullets ring off the plates and warm the cell.
         void SuitHurt(float dmg, Vector3 at)
         {
-            suitFly.Add(Mathf.Clamp(dmg * 0.0012f, 0.004f, 0.08f)); Spark(at, true); if (Time.time - suitHurtAt < 0.12f) return;
+            if (SuitWound(dmg * 0.11f, at, lastShotFrom)) return; Spark(at, true); if (Time.time - suitHurtAt < 0.12f) return;
             suitHurtAt = Time.time; Sfx("impactPlate_heavy_001", 0.3f); Haptics.Hit(0.25f); suitCrack = Mathf.Min(1, suitCrack + dmg * 0.002f); flyShake = Mathf.Max(flyShake, 0.12f);
         }
     }

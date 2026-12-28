@@ -33,6 +33,8 @@ namespace PocketPet
         Vector3 SuitAimAt()
         {
             var c = Rig.Cam.transform; var p = c.position; var d = c.forward; float step = 1.5f;
+            // The Hound isn't in the map of solid things: anywhere on it counts as it.
+            if (HoundUp) { var to = hound.Middle - p; float along = Vector3.Dot(to, d); if (along > 3 && (to - d * along).magnitude < 1.5f && SuitSees(hound.Middle)) return p + d * along; }
             for (float s = suitInside ? 4 : suitCamBack + 3; s < SplinterFar; s += step) { var q = p + d * s; if (flyAir.Hit(q) || q.y < FlyFloor(q)) return q; step = Mathf.Min(6, step * 1.02f); }
             return p + d * SplinterFar;
         }
@@ -83,7 +85,7 @@ namespace PocketPet
             for (int i = 1; i <= n; i++)
             {
                 var p = Vector3.Lerp(was, was + d.V * dt, i / (float)n); float floor = FlyFloor(p); bool near = (p - d.Goal).sqrMagnitude < reach * reach;
-                if (!near && p.y > floor && (d.Age < 0.3f || !flyAir.Hit(p)) && d.Age < 7) continue;
+                if (!near && p.y > floor && !(HoundUp && d.Age > 0.3f && hound.Away(p) < 0.2f) && (d.Age < 0.3f || !flyAir.Hit(p)) && d.Age < 7) continue;
                 d.T.position = p; Boom(d, p, floor, near); return;
             }
             d.T.SetPositionAndRotation(was + d.V * dt, Quaternion.LookRotation(d.V));
@@ -94,6 +96,7 @@ namespace PocketPet
             d.On = false; d.Tail.emitting = false; d.T.gameObject.SetActive(false); float far = (at - Rig.Cam.transform.position).magnitude; if (d.Age >= 7 && !near) { Flames.Blast(at, 0.6f, -60); return; }
             if (near && d.To != null && d.To.Alive) { d.To.Hit?.Invoke(at); return; }
             var low = at; low.y = 0; if (at.y < floor + 3 && at.y < 3 && FlySurface(low) == 1) { SuitSplash(at, 2.2f); PlayClip(CarSound.Any("thud"), Mathf.Clamp01(0.7f - far / 700)); return; }
+            if (HoundUp && hound.Away(at) < 2.5f) HoundHit(at, 26, HurtBy.Splinter);
             // In town it's as real as any other explosion; out in the hills there's nobody to hurt.
             if (Town.World.Contains(new Vector2(at.x, at.z)) && at.y < floor + 6 && floor < 1.5f) Blow(at, 7, 150, true, 1.15f);
             else { Flames.Blast(at, 1.3f, at.y < floor + 2 ? floor : -60); Sfx("blast", Mathf.Clamp01(1.1f - far / 600)); }
