@@ -27,8 +27,10 @@ namespace PocketPet
             float X = b.RampX, W = b.Wall, curb = float.NaN, up = b.Far ? 0.1f : 0.045f;      // (the sidewalks abroad are higher)
             for (float z = b.RampA - 1.2f; z > b.Street - 8 && float.IsNaN(curb); z -= 0.05f) if (OnRoad(b.World(X, 0, z))) curb = z;
             var g = new GameObject(b.Name + " driveway").transform; g.SetParent(parent, false); g.SetPositionAndRotation(b.Origin, b.Turn); var k = new Kit { OverRamps = true };
-            // Down a cobbled street it is cobbled too.
-            var paving = b.Style == "roma" ? EuroTex.Cobble("#857D73") : b.Style == "stan" ? EuroTex.Cobble("#7A746E") : Asphalt0;
+            // Down a cobbled street (and on Montecielo's square) it is cobbled too.
+            var paving = b.Style == "roma" ? EuroTex.Cobble("#857D73") : b.Style == "stan" ? EuroTex.Cobble("#7A746E")
+                : b.Name.StartsWith("Torre") || b.Name.StartsWith("Casa Oltre") ? EuroTex.Cobble("#8F7E66")
+                : b.Style == "toscana" ? Surf.Get("gravel", "#C2AE8A") : b.Style == "stuga" ? Surf.Get("gravel", "#A39C90") : Asphalt0;      // out in the country, a gravel drive
             // Where there's no road it just runs out into the yard.
             float top = b.Far ? 0.125f : 0.112f, past = b.Far ? 0.36f : 0.1f;
             var steps = float.IsNaN(curb) ? new[] { (b.Street - 1, b.Street, 0.02f, up), (b.Street, b.RampA - 0.6f, up, up), (b.RampA - 0.6f, b.RampA, up, 0.045f) }
