@@ -43,7 +43,7 @@ namespace PocketPet
             var ops = fieldSpots.ContainsKey("ops") ? fieldSpots["ops"] : null; if (ops != null) { ParkingGarage.FootY = AirYard.Lift0; You.Place(new Vector3(ops.Stand.x, 0, ops.Stand.z), 0); ParkingGarage.FootY = AirYard.Lift0; yield return Until(() => AirYard.Wall != null, 30); yield return Frames(60); Check(AirYard.Wall != null && AirYard.Wall.childCount > 1, "the wall shows the map"); if (AirYard.Wall != null) { var w = AirYard.Wall; yield return From("2040-the-wall", w.position + w.forward * 8, () => w.position, 70); yield return From("2041-the-wall-close", w.position + w.forward * 3 + w.right * 2.5f, () => w.position + w.right * 2.5f, 60); } ParkingGarage.FootY = 0; }
 
             // Out the window: one leaves Eastgate, one leaves Maple on a snow day, and both come home.
-            foreach (var (p, spot, title, snow) in new[] { (little, new Vector3(1600, 0, 1765), "eastgate", false), (Save.planes[1], new Vector3(930, 0, 1640), "maple", true) })
+            Save.airline.open = false; foreach (var (p, spot, title, snow) in new[] { (little, new Vector3(1600, 0, 1765), "eastgate", false), (Save.planes[1], new Vector3(930, 0, 1640), "maple", true) })
             {
                 if (p == null) continue; You.Place(spot, 0); Rig.Snap(); airRunBusy = 0; stoodFor = null; stoodDue = 0; p.trip = null; airMoving.Clear(); yield return Until(() => stood.Exists(x => x.Own == p && x.Up), 40); var st = stood.Find(x => x.Own == p); if (st == null || !st.Up) { Check(false, title + ": she's not on her stand"); continue; }
                 if (fieldTraffic != null) { StopCoroutine(fieldTraffic); fieldTraffic = null; } fieldNextTraffic = Time.time + 9999; if (snow) { var ice = StartCoroutine(AirIce(p, st)); yield return new WaitForSeconds(4); yield return From("2045-de-icing", st.At + Quaternion.Euler(0, st.Yaw, 0) * new Vector3(st.S.Span + 16, 3, 16), () => st.At + Vector3.up * 4, 62); yield return ice; }
@@ -53,7 +53,7 @@ namespace PocketPet
                 if (fieldTraffic != null) { StopCoroutine(fieldTraffic); fieldTraffic = null; } fieldNextTraffic = Time.time + 9999; p.trip = null; t0 = Time.time; AirHome(p, trip); shot = 0; yield return Until(() => T() != null, 20); Check(T() != null, title + ": she's on her way in"); foreach (float wait in new[] { 12f, 22f, 45f }) { yield return Until(() => Time.time - t0 > wait || T() == null, 200); var t = T(); if (t == null) break; var at = t.position; Note($"  {title} home {Time.time - t0:0} s: {at}, heading {t.eulerAngles.y:0}"); yield return From($"{(snow ? 2060 : 2056) + shot}-{title}-home", at + t.right * -34 + t.forward * 26 + Vector3.up * (3 + Mathf.Max(0, at.y)), () => t != null ? t.position + Vector3.up * 2 : at, 60); shot++; }
                 yield return Until(() => T() == null, 300); yield return Until(() => stood.Exists(x => x.Own == p && x.Up), 30); Check(stood.Exists(x => x.Own == p && x.Up), $"{title}: back on her stand after {Time.time - t0:0} s");
             }
-            Note(bad == 0 ? "ALL PASS" : bad + " FAILED");
+            Save.airline.open = true; Note(bad == 0 ? "ALL PASS" : bad + " FAILED");
         }
     }
 }
