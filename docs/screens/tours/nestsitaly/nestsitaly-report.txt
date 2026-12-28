@@ -1,7 +1,7 @@
 PASS  aur_centro placed on a real roof  (-634.4, 18.7, -9413.0)
 PASS  aur_centro: Prone shows
 PASS  aur_centro: set up at the nest  (aur_centro)
-PASS  aur_centro: people on the street  (17 people, 2 pavements: Corso Vittoria, Via Baccina)
+PASS  aur_centro: people on the street  (13 people, 2 pavements: Corso Vittoria, Via Baccina)
 PASS  aur_centro: people on the ground  (0.00 m off)
 PASS  aur_centro: contract
 PASS  zoom slider: top = most power  (14.0x of 14)
