@@ -2,40 +2,40 @@ PASS the simulator can be used
 PASS she's on the way in
 PASS a crash puts you back at the start
 PASS and costs nothing
-FAIL simulator: down on Maple International at (-570.99, 46.62, 1560.00), 81.7 m/s
-FAIL scored, and asks if you want another go
-FAIL simulator Engine out: it quits after you leave the ground
+PASS simulator: down on Maple International at (846.52, 0.00, 1560.00), 0.1 m/s
+PASS scored, and asks if you want another go
+PASS simulator Engine out: it quits after you leave the ground
 PASS simulator Engine out: flying
 PASS simulator Both engines: flying
 PASS simulator Storm: flying
-FAIL simulator Storm: down on Maple International at (96.38, 2.30, 1644.57), 85.1 m/s
+FAIL simulator Storm: down on Maple International at (-792.08, 105.88, 1479.96), 90.0 m/s
 PASS simulator Fog: flying
-FAIL simulator Fog: down on Maple International at (-295.71, 26.37, 1560.00), 87.2 m/s
+PASS simulator Fog: down on Maple International at (976.87, 0.00, 1560.00), 0.0 m/s
 PASS simulator Mesa Airstrip: flying
 PASS climbed out in the hangar, at (1618.60, 0.00, 1464.20)
 PASS and the weather stayed in the box
 PASS New York: aboard the 737
-PASS New York: 162 of 162 aboard
+PASS New York: 159 of 159 aboard
 PASS New York: doors shut, engines on
 PASS New York: through the ring and over the clouds
 PASS New York: out of the seat
 PASS New York: turned round there
 PASS New York: home's dead ahead
-FAIL New York: down on Maple International at (-219.92, 20.84, 1560.00), 79.5 m/s
+PASS New York: down on Maple International at (860.48, 0.00, 1560.00), 0.5 m/s
 PASS New York: that was the flight
-PASS New York: it paid 56172
+PASS New York: it paid 59414
 PASS Rome: aboard the 787
 PASS Rome: in italy
-PASS Rome: down on Aurelia International at (-1779.91, 0.00, -10250.00), 0.4 m/s
+PASS Rome: down on Aurelia International at (-1779.88, 0.00, -10250.00), 0.4 m/s
 PASS Rome: they get off, the others get on
-PASS Rome: standing in Italy at (-1757.61, 0.00, -10236.02)
+PASS Rome: standing in Italy at (-1757.58, 0.00, -10236.02)
 PASS Rome: she's beside you
 PASS Rome: a van to the terminal
 PASS Rome: going home
 PASS Rome: back in your own valley
-FAIL Rome: down on Maple International at (-109.76, 13.63, 1560.00), 83.1 m/s
+PASS Rome: down on Maple International at (947.22, 0.00, 1560.00), 0.5 m/s
 PASS Rome: finished
 PASS first class: aboard the 737
-FAIL first class: your crew took her up
-FAIL first class: and brought her home
-9 FAILED
+PASS first class: your crew took her up
+PASS first class: and brought her home
+1 FAILED
