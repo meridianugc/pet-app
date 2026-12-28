@@ -35,6 +35,7 @@ namespace PocketPet
             City("Kiruna", "Kiruna station", "KIRUNA", "norrland", "Sweden", 20.23f, 67.86f);
             City("Paris", "Paris Gare de Lyon", "PARIS", "paris", "France", 2.35f, 48.86f);
             City("Nice", "Nice-Ville", "NICE VILLE", "riviera", "France", 7.26f, 43.70f);
+            City("Chamonix", "Chamonix-Mont-Blanc", "CHAMONIX", "chamonix", "France", 6.87f, 45.92f);
             // The looks are named from A to B.
             Run("Rome", "Venice", 192, 54, "hills", "plain");
             Run("Rome", "Florence", 76, 39, "hills");
@@ -54,6 +55,8 @@ namespace PocketPet
             Run("Malmö", "Copenhagen", 38, 14, "sound");
             Run("Paris", "Milan", 420, 45, "plain", "peaks", "plain");      // seat61.com: about 7 h over the Alps
             Run("Paris", "Nice", 340, 62, "plain", "hills", "coast");       // seat61.com: 5 h 40
+            Run("Paris", "Chamonix", 332, 88, "plain", "peaks");            // raileurope.com: 5 h 32 with a change
+            Run("Nice", "Chamonix", 520, 74, "coast", "hills", "peaks");
             Run("Nice", "Milan", 290, 38, "coast", "hills", "plain");
             Run("Stockholm", "Kiruna", 910, 118, "woods", "fells");      // the night train
         }

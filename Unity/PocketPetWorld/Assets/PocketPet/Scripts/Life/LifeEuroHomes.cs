@@ -24,15 +24,18 @@ namespace PocketPet
             new EuroHome { Key = "parisboat", Name = "Péniche Joséphine", Land = "paris", Where = "Paris, on the Seine", What = "Houseboat on the Seine", Price = 460000, Style = "paris", No = 2,
                 About = "A long river barge made into a home, moored below the quays of the Seine with the tower at the end of the view.",
                 Buy = "On le prend ! We'll take it.", Night = "The river rocks you to sleep...", Morning = "Bonjour ! Ducks at the window.", Dish = "Cook mussels on deck", DishLine = "White wine, garlic, lid on.", Party = "Have friends aboard for the evening · $60", PartyLine = "The bridges light up one by one." },
-            new EuroHome { Key = "nicevilla", Name = "Villa Azur", Land = "riviera", Where = "Nice, on the promenade", What = "Belle époque villa by the sea", Price = 2400000, Style = "paris", No = 3,
+            new EuroHome { Key = "nicevilla", Name = "Villa Azur", Land = "riviera", Where = "Nice, on the promenade", What = "Belle époque villa by the sea", Price = 2400000, Style = "beach", No = 9,
                 About = "White balconies over the Promenade des Anglais: cross the road and you're on the beach.",
                 Buy = "On la prend ! We'll take it.", Night = "Waves on the pebbles...", Morning = "Bonjour ! The sea's already warm.", Dish = "Cook ratatouille", DishLine = "Every vegetable from the Cours Saleya.", Party = "Have friends up for rosé · $60", PartyLine = "The sun takes an hour to go down." },
-            new EuroHome { Key = "monacopent", Name = "Résidence Mirabeau", Land = "riviera", Where = "Monaco, Monte-Carlo", What = "Penthouse over the race track", Price = 7800000, Style = "paris", No = 4,
+            new EuroHome { Key = "monacopent", Name = "Résidence Mirabeau", Land = "riviera", Where = "Monaco, Monte-Carlo", What = "Penthouse over the race track", Price = 7800000, Style = "beach", No = 8,
                 About = "The top of Monte-Carlo, over the hairpin and the harbor. On race nights the noise comes up to the terrace.",
                 Buy = "We'll take it. All of it.", Night = "The harbor lights go out one by one...", Morning = "Bonjour ! Somebody's yacht is leaving.", Dish = "Cook lobster", DishLine = "Butter. A lot of butter.", Party = "Champagne on the terrace · $60", PartyLine = "Half the guest list came by boat." },
             new EuroHome { Key = "vineyard", Name = "Château de Bellet", Land = "riviera", Where = "In the hills behind Nice", What = "Wine château with its own vines", Price = 5600000, Style = "paris", No = 5,
                 About = "Two round towers, a cellar full of barrels and rows of vines over the hills, with lavender down to the road.",
                 Buy = "To the harvest!", Night = "Crickets, and nothing else...", Morning = "Bonjour ! There's mist in the vines.", Dish = "Cook lamb with rosemary", DishLine = "The rosemary grows by the door.", Party = "Open a barrel with the neighbors · $60", PartyLine = "That was the good barrel." },
+            new EuroHome { Key = "alpschalet", Name = "Chalet Blanc", Land = "chamonix", Where = "Chamonix, Les Praz", What = "Timber chalet under Mont Blanc", Price = 1600000, Style = "cabin", No = 8,
+                About = "Thick beams, a stove that never goes out, and the white mountain in every window. The cable car is five minutes down the road.",
+                Buy = "Where do I hang my skis?", Night = "Snow, falling on snow...", Morning = "Salut ! Fresh powder up there.", Dish = "Melt a raclette", DishLine = "Half a wheel of cheese ought to do it.", Party = "Fondue for everyone · $60", PartyLine = "Whoever drops their bread does the dishes." },
         };
         /// The style a home is furnished in, and its number within it.
         public static (string, int) StyleOf(HomePlace h) => h.Kind == "euro" ? (All[h.K].Style, All[h.K].No) : (h.Kind, h.K);
