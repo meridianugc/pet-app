@@ -1,21 +1,7 @@
-story4
-story5
-story6
-story7
-story8
-story9
-story10
-story11
-story12
-story13
-story14
-story15
-story16
-story17
-story18
-story19
-story20
-story21
-story22
-wallscanrooms2
-# The whole story so far played through, acts 2 to 5, and the coliseum
+westlook
+westroads
+westvillage
+westmalibu
+westla
+westla2
+# Soft hills, dressed house sides and lighter trees out west
