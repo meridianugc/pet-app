@@ -1,7 +1,18 @@
-westlook
 westroads
-westvillage
-westmalibu
-westla
-westla2
-# Soft hills, dressed house sides and lighter trees out west
+westlook
+westvenice
+wallscanwest
+westlaroads
+westmountains
+westmountains2
+westmountains3
+westmountainroads
+story22
+story23
+story24
+story25
+story26
+story27
+wallscanrooms2
+grass
+# Santa Monica's roads and walls again, the mountains and the whole last act
