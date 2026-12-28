@@ -38,3 +38,8 @@ Creative Commons Attribution 3.0 (creativecommons.org/licenses/by/3.0), cut, fil
   "Steam release sounds" by bart, OpenGameArt, CC0 (hiss)
   "7 Eating Crunches" by StarNinjas, OpenGameArt, CC0 (hatch)
   Also from the recordings above: ride_slide
+
+The Saltfire suit (Tools/audio/suit_audio.py), all from Freesound, CC0:
+  "Rocket Launch" by qubodup, 182794, from US government footage (suit_burn, suit_light)
+  "bgm-71 tow missile launch 1" by qubodup, 67541, from US military footage (suit_launch)
+  "Mask Breathing Sound" by Kodack, 256519 (suit_breath)
