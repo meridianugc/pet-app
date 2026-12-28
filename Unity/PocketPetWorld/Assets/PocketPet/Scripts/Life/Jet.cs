@@ -23,6 +23,7 @@ namespace PocketPet
         public static readonly Livery Nordvind = new Livery { Name = "NORDVIND", Tail = "#1D3F8A", Stripe = "#F2C230", Engine = "#1D3F8A", Text = "#1D3F8A" };
         public static readonly Livery Hexagone = new Livery { Name = "HEXAGONE", Tail = "#1B2F63", Stripe = "#E1343F", Engine = "#F0F1F3", Text = "#1B2F63" };
         public static readonly Livery Albion = new Livery { Name = "ALBION", Tail = "#1B2F63", Stripe = "#C8102E", Engine = "#1B2F63", Text = "#1B2F63" };
+        public static readonly Livery Shamrock = new Livery { Name = "EMERALD", Tail = "#1F7A52", Stripe = "#7FC24A", Engine = "#F0F1F3", Text = "#1F5A40" };
         public static readonly Livery Skyline = new Livery { Name = "SKYLINE", Tail = "#5E3FA8", Stripe = "#29B6C9", Engine = "#F0F1F3", Text = "#5E3FA8" };
 
         public const float Length = 38, GearHeight = 2.15f;

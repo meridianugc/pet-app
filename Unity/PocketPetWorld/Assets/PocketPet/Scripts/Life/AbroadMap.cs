@@ -161,6 +161,7 @@ namespace PocketPet
             var names = italian ? Aurelia.HomeNames : Norrhamn.HomeNames; var owned = italian ? Save.italyHomes : Save.swedenHomes;
             for (int i = 0; i < names.Length; i++)
                 if (doors.TryGetValue("home" + i, out var d)) { bool mine = owned != null && i < owned.Length && owned[i] > 0; Spot(names[i], "Home", d, mine, mine ? "house-with-garden" : "house"); }
+            foreach (var e in EuroBiz.All) if (e.Land == l.Id && doors.TryGetValue(e.Key, out var shop)) Spot(e.Name, FarHome(e.Key) > 0 ? "Home" : "Shops", shop, FarHome(e.Key) > 0);
             foreach (var e in EuroHome.All) if (e.Land == l.Id && doors.TryGetValue(e.Key, out var far)) { bool mine = FarHome(e.Key) > 0; Spot(e.Name, "Home", far, mine, mine ? "house-with-garden" : "house"); }
             foreach (var (name, at, yaw) in l.Spots) Add(name, "Fun", at, at, yaw);
             var counters = italy ? Aurelia.Counters : sweden ? Norrhamn.Counters : null; var titles = italy ? ItalyCounters : SwedenCounters;

@@ -37,6 +37,9 @@ namespace PocketPet
             City("Nice", "Nice-Ville", "NICE VILLE", "riviera", "France", 7.26f, 43.70f);
             City("Chamonix", "Chamonix-Mont-Blanc", "CHAMONIX", "chamonix", "France", 6.87f, 45.92f);
             City("London", "London St Pancras", "ST PANCRAS", "london", "UK", -0.13f, 51.51f);
+            City("Edinburgh", "Edinburgh Waverley", "EDINBURGH", "edinburgh", "UK", -3.19f, 55.95f);
+            City("Inverness", "Inverness", "INVERNESS", "inverness", "UK", -4.22f, 57.48f);
+            City("Dublin", "Dublin Connolly", "DUBLIN", "dublin", "Ireland", -6.25f, 53.35f);
             // The looks are named from A to B.
             Run("Rome", "Venice", 192, 54, "hills", "plain");
             Run("Rome", "Florence", 76, 39, "hills");
@@ -60,6 +63,10 @@ namespace PocketPet
             Run("Nice", "Chamonix", 520, 74, "coast", "hills", "peaks");
             Run("Nice", "Milan", 290, 38, "coast", "hills", "plain");
             Run("London", "Paris", 135, 78, "hills", "undersea", "plain", "plain");       // 2 h 15, a good 20 minutes of it under the sea
+            Run("London", "Edinburgh", 260, 72, "plain", "hills", "coast");     // seat61.com: about 4 h 20 up the east coast
+            Run("London", "Inverness", 485, 96, "plain", "hills", "peaks");     // the long way up
+            Run("Edinburgh", "Inverness", 212, 34, "hills", "peaks");           // lner.co.uk: 3 h 32
+            Run("London", "Dublin", 480, 58, "plain", "peaks", "ferry");        // train to Holyhead, then the boat
             Run("Stockholm", "Kiruna", 910, 118, "woods", "fells");      // the night train
         }
 

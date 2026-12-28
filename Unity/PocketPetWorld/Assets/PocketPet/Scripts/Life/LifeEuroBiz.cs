@@ -1,0 +1,100 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// A business you can own in one of Europe's rail cities, with a job in it anybody can do. A new one is a line here and a
+    /// door of the same key in its city's Spots(). It pays every morning, more the further you've built it up.
+    public class EuroBiz
+    {
+        public string Key, Name, Land, What, About, Job, Go, Grow;
+        public int Price, Daily, Pay; public Skill Learn = Skill.Charisma;
+        public (float x, float z, string say)[] Round;      // the stops of the job, from the middle of the city, and what's said there
+        public const int Top = 5;
+        public int Morning(int level) => Mathf.RoundToInt(Daily * (0.6f + 0.4f * level));
+        public int GrowPrice(int level) => Price * 2 / 5 * level;
+
+        public static readonly List<EuroBiz> All = new List<EuroBiz>
+        {
+            new EuroBiz { Key = "biz-ghosts", Name = "Auld Reekie Ghost Tours", Land = "edinburgh", What = "Ghost tours", Price = 420000, Daily = 3400, Pay = 260, Job = "Lead a ghost tour", Go = "Stay close. Closer than that.", Grow = "Hire more ghosts",
+                About = "A black door on the Royal Mile, a rack of lanterns and forty people a night who want to be frightened.",
+                Round = new[] { (-103f, -180f, "\"On this very step, in 1637, a woman threw a stool at the bishop.\""), (-166f, -232f, "\"The little dog still sits here at night. Listen.\""), (40f, -228f, "\"They sold bodies to the college. Fresh ones. No questions.\""), (60f, -150f, "\"The street under this street was walled up. With people in it.\"") } },
+            new EuroBiz { Key = "biz-distillery", Name = "Glen Morven Distillery", Land = "inverness", What = "Whisky distillery", Price = 3600000, Daily = 21000, Pay = 340, Learn = Skill.Cooking, Job = "Do the stillman's round", Go = "Check everything. Taste nothing. Well.", Grow = "Lay down more barrels",
+                About = "Four copper stills, three warehouses and barrels older than the stillman. Every one you fill is worth more next year.",
+                Round = new[] { (486f, -116f, "The malt's dry. The peat smoke stays in your coat."), (520f, -119f, "Still number three is running a bit hot. You turn it down a hair."), (498f, -162f, "Barrel 1184: another two years, the nose says."), (426f, -162f, "You roll six new barrels in and chalk the date on them.") } },
+            new EuroBiz { Key = "biz-fiddler", Name = "The Fiddler's Elbow", Land = "dublin", What = "Pub in Temple Bar", Price = 1250000, Daily = 8600, Pay = 220, Job = "Collect glasses on a busy night", Go = "Mind your backs!", Grow = "Book a better band",
+                About = "Red paint, low beams, a session every night and a line out the door by eight.",
+                Round = new[] { (-110f, -87f, "\"Same again there when you're ready.\""), (-52f, -87f, "Eleven glasses in one hand. A new record."), (-96f, -100f, "\"D'you know any songs yourself?\" You do now."), (-84f, -87f, "The fiddler nods at you. That's as good as a wage.") } },
+        };
+        public static EuroBiz Of(string key) => All.Find(b => b.Key == key);
+    }
+
+    public partial class Life
+    {
+        EuroBiz roundOf; int roundAt, roundDay; float roundWait;
+        bool RoundOn => roundOf != null;
+
+        /// The doors of the businesses in a city.
+        void WireEuroBiz(Abroad.Land land, EuroCity city)
+        {
+            foreach (var biz in EuroBiz.All)
+            {
+                if (biz.Land != land.Id || !city.Doors.TryGetValue(biz.Key, out var d) || !d.Ok) continue; var b = biz; var t = SpotThing(land.Root, "door" + b.Key, b.Name, d, new Vector3(2.2f, 2.6f, 1.2f));
+                t.Add(new Act { Name = "About this place", Minutes = 0, OnDone = l => l.Toast(l.EuroBizAbout(b)) });
+                t.Add(new Act { Name = "Buy it · $" + b.Price.ToString("N0"), Minutes = 5, Line = "I'll take it, and everyone in it.", Blocked = s => FarHome(b.Key) > 0 ? "It's yours" : !CanBuy(s, b.Price) ? ShortBy(s, b.Price) : null, OnDone = l => l.BuyEuroBiz(b) });
+                t.Add(new Act { Name = b.Grow, Minutes = 10, Blocked = s => { int n = FarHome(b.Key); return n == 0 ? "You don't own it" : n >= EuroBiz.Top ? "It can't get any better" : !CanBuy(s, b.GrowPrice(n)) ? ShortBy(s, b.GrowPrice(n)) : null; }, OnDone = l => l.GrowEuroBiz(b) });
+                t.Add(new Act { Name = b.Job + " · $" + b.Pay, Minutes = 1, Line = b.Go, Blocked = s => RoundOn ? "You're on a round already" : null, OnDone = l => l.RoundGo(b) });
+            }
+        }
+
+        string EuroBizAbout(EuroBiz b)
+        {
+            int n = FarHome(b.Key); if (n == 0) return b.Name + ": " + b.About + " $" + b.Price.ToString("N0") + ", and about $" + b.Morning(1).ToString("N0") + " every morning.";
+            return b.Name + " is yours, level " + n + " of " + EuroBiz.Top + ": about $" + b.Morning(n).ToString("N0") + " every morning." + (n < EuroBiz.Top ? " " + b.Grow + " for $" + b.GrowPrice(n).ToString("N0") + "." : "");
+        }
+
+        void BuyEuroBiz(EuroBiz b)
+        {
+            if (FarHome(b.Key) > 0 || !CanBuy(Save, b.Price)) return; PayBusiness(b.Price, b.Name); SetFarHome(b.Key, 1); Dash.PinsChanged(); Sfx("jingle_skill", 0.7f); if (You != null) Burst(You.Head, Shapes.Hex("#E0B330")); Toast(b.Name + " is yours! It pays about $" + b.Morning(1).ToString("N0") + " every morning."); RadioHears("bought a business abroad", b.Name); if (!Shooting) Save.Write();
+        }
+
+        void GrowEuroBiz(EuroBiz b)
+        {
+            int n = FarHome(b.Key), price = b.GrowPrice(n); if (n < 1 || n >= EuroBiz.Top || !CanBuy(Save, price)) return; PayBusiness(price, b.Name); SetFarHome(b.Key, n + 1); Sfx("jingle_skill", 0.6f); Toast(b.Name + " is level " + (n + 1) + " now: about $" + b.Morning(n + 1).ToString("N0") + " every morning."); if (!Shooting) Save.Write();
+        }
+
+        void EuroBizTick()
+        {
+            if (RoundOn) RoundTick(); if (Save.minute < 9 * 60 + 6 || Save.bizDay == Save.day) return; Save.bizDay = Save.day; int total = 0, count = 0; bool weekend = Save.day % 7 >= 5;
+            foreach (var b in EuroBiz.All) { int n = FarHome(b.Key); if (n < 1) continue; total += Mathf.RoundToInt(b.Morning(n) * UnityEngine.Random.Range(0.8f, 1.2f) * (weekend ? 1.25f : 1)); count++; }
+            if (total <= 0) return; Save.money += total; Toast("Your " + (count == 1 ? "business" : count + " businesses") + " in Europe made $" + total.ToString("N0") + " yesterday.");
+        }
+
+        // ---------- The job: a round on foot ----------
+
+        Vector3 RoundStop(int i) { var o = Abroad.Here.Origin; var r = roundOf.Round[i]; float x = o.x + r.x, z = o.y + r.z; return new Vector3(x, Abroad.H(x, z), z); }
+
+        void RoundGo(EuroBiz b) { if (RoundOn || Abroad.Here?.Id != b.Land) return; roundOf = b; roundAt = 0; roundWait = 0; wayQuiet = true; SetWaypoint(RoundStop(0), b.Name); Toast("First stop's on your map."); }
+
+        void RoundTick()
+        {
+            if (Abroad.Here == null || Abroad.Here.Id != roundOf.Land) { roundOf = null; if (waypoint != null) ClearWaypoint(false, true); return; }
+            if (roundWait > 0) { roundWait -= Time.deltaTime; if (roundWait <= 0) { wayQuiet = true; SetWaypoint(RoundStop(roundAt), roundOf.Name); } return; }
+            if (InCar || Flat(You.transform.position - RoundStop(roundAt)).magnitude > 4.5f) return;
+            var b = roundOf; ClearWaypoint(false, true); Toast(b.Round[roundAt].say); Sfx("ui_confirmation_002", 0.4f); GainXp(b.Learn, 8); if (++roundAt < b.Round.Length) { roundWait = 3.2f; return; }
+            roundOf = null; int pay = b.Pay + UnityEngine.Random.Range(20, 90) + (FarHome(b.Key) > 0 ? b.Pay : 0); Earn(pay, b.Name); Save[Need.Fun] += 8; Toast("That's the round done. +$" + pay.ToString("N0") + "."); if (!Shooting) Save.Write();
+        }
+
+        // ---------- The one o'clock gun ----------
+
+        void ScotlandTick()
+        {
+            EuroBizTick(); var land = Abroad.Here; if (land == null || land.Id != "edinburgh" || !land.Built) return; if (Save.minute < 13 * 60 || Save.minute > 13 * 60 + 8 || Save.gunDay == Save.day) return; Save.gunDay = Save.day;
+            float d = Flat(Edinburgh.Gun - You.transform.position).magnitude; PlayClip(Resources.Load<AudioClip>(d > 140 ? "PocketPet/Places/thunder_far" : "PocketPet/Places/thunder_near"), Mathf.Clamp01(1.2f - d / 1100f) * 0.8f); if (d < 260) SmokeAt(Edinburgh.Gun + Vector3.forward * 2.4f); if (Save.First("oneoclock")) Toast("That's the one o'clock gun, up at the castle. Every day, to the second.");
+        }
+
+        void SmokeAt(Vector3 at) { var white = Shapes.Mat(Shapes.Hex("#E6E7E6"), 0.02f); for (int i = 0; i < 5; i++) { var g = new GameObject("Gun smoke"); g.transform.position = at + new Vector3(UnityEngine.Random.Range(-0.4f, 0.4f), 0, i * 0.7f); var k = new Kit(); k.Dome(white, Vector3.down * 0.3f, 0.6f, 0.8f, 10, 4); k.Build(g.transform, "Smoke", false, true); StartCoroutine(SmokeRise(g.transform)); } }
+        System.Collections.IEnumerator SmokeRise(Transform t) { for (float s = 0; s < 2.6f && t != null; s += Time.deltaTime) { t.localScale = Vector3.one * (0.5f + Mathf.Sqrt(s) * 1.6f) * Mathf.Clamp01((2.6f - s) * 1.4f); t.position += new Vector3(0.4f, 0.5f, 1.8f / (1 + s * 2)) * Time.deltaTime; yield return null; } if (t != null) { foreach (var f in t.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null && f.sharedMesh.name == Kit.KitMesh) Destroy(f.sharedMesh); Destroy(t.gameObject); } }
+    }
+}

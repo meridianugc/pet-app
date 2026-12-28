@@ -18,7 +18,7 @@ namespace PocketPet
         readonly Transform root; readonly List<Transform> far = new List<Transform>(); readonly string[] looks;
         readonly Dictionary<string, List<Transform>> made = new Dictionary<string, List<Transform>>(); readonly Dictionary<string, List<Transform>> spare = new Dictionary<string, List<Transform>>();
         readonly Transform[] ring = new Transform[Ring]; readonly string[] ringKind = new string[Ring]; readonly int[] ringAt = new int[Ring];
-        readonly List<Mesh> meshes = new List<Mesh>(); IEnumerator steps; Transform shelf; System.Random dice;
+        readonly List<Mesh> meshes = new List<Mesh>(); IEnumerator steps; Transform shelf, ferry; System.Random dice;
 
         /// From which piece on each look begins; the pieces around a border are tunnel. End: the first piece of the last tunnel.
         int[] borders; public int End = int.MaxValue;
@@ -45,12 +45,13 @@ namespace PocketPet
                 for (int i = 0; i < (look == "tunnel" || look == "undersea" ? 1 : Kinds); i++)
                 {
                     dice = new System.Random(look.GetHashCode() % 1000 * 31 + i * 7 + 5); var holder = new GameObject(look + " " + i).transform; holder.SetParent(shelf, false); var k = new Kit { Chart = true };
-                    var s = look == "tunnel" ? Tunnel(k) : look == "undersea" ? Undersea(k) : look == "sound" ? Sound(k, i) : Piece(k, holder, look, i); while (s.MoveNext()) yield return null;
+                    var s = look == "tunnel" ? Tunnel(k) : look == "undersea" ? Undersea(k) : look == "sound" ? Sound(k, i) : look == "ferry" ? Swell(k, i) : Piece(k, holder, look, i); while (s.MoveNext()) yield return null;
                     k.Build(holder, look, true, true); yield return null; foreach (var f in holder.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null && f.sharedMesh.name == Kit.KitMesh) meshes.Add(f.sharedMesh);
                     list.Add(holder); yield return null;
                 }
             }
             foreach (var look in looks) { var t = new GameObject("Far " + look).transform; t.SetParent(root, false); t.gameObject.SetActive(false); var k = new Kit { Chart = true }; if (look != "undersea") Distance(k, look); yield return null; k.Build(t, look, false, true); foreach (var f in t.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null) meshes.Add(f.sharedMesh); far.Add(t); yield return null; }
+            if (Array.IndexOf(looks, "ferry") >= 0) { ferry = new GameObject("Ferry").transform; ferry.SetParent(root, false); ferry.gameObject.SetActive(false); var k = new Kit { Chart = true }; FerryDeck(k); yield return null; k.Build(ferry, "Ferry", true, true); foreach (var f in ferry.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null) meshes.Add(f.sharedMesh); yield return null; }
         }
 
         /// You're in: from here on it moves. whole: how far it goes, in meters.
@@ -79,7 +80,7 @@ namespace PocketPet
                 }
                 ring[slot].localPosition = new Vector3(n * Long - gone, 0, 0);
             }
-            int on = Look(Mathf.RoundToInt(gone / Long)); for (int i = 0; i < far.Count; i++) { bool show = i == on; if (far[i].gameObject.activeSelf != show) far[i].gameObject.SetActive(show); if (show) far[i].localPosition = new Vector3(Mathf.Clamp((borders[i] * Long - gone) * 0.09f + 300, -900, 900), 0, 0); }
+            int on = Look(Mathf.RoundToInt(gone / Long)); if (ferry != null) { bool aboard = looks[on] == "ferry" && Mathf.RoundToInt(gone / Long) <= End + 1; if (ferry.gameObject.activeSelf != aboard) ferry.gameObject.SetActive(aboard); } for (int i = 0; i < far.Count; i++) { bool show = i == on; if (far[i].gameObject.activeSelf != show) far[i].gameObject.SetActive(show); if (show) far[i].localPosition = new Vector3(Mathf.Clamp((borders[i] * Long - gone) * 0.09f + 300, -900, 900), 0, 0); }
         }
 
         /// Is the middle of the train in a tunnel now?
@@ -103,7 +104,7 @@ namespace PocketPet
                 case "coast": return z < 0 ? -16 * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(14, 60, a)) : 70 * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(16, 330, a));
                 case "tunnel": case "undersea": return 0;
                 case "woods": case "fells": return 1.2f * Mathf.InverseLerp(9, 24, a) + (look == "fells" ? 60 : 16) * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(170, Deep, a));
-                case "sound": return a < 8 ? 0 : -22;
+                case "sound": case "ferry": return a < 8 ? 0 : -22;
                 default: return 34 * Mathf.SmoothStep(0, 1, t) + 2 * Mathf.InverseLerp(9, 24, a);
             }
         }
@@ -289,6 +290,24 @@ namespace PocketPet
             if (which == 2) foreach (int e in new[] { -1, 1 }) { k.Cyl(con, new Vector3(0, -24, e * 16), 3.8f, 70, 6, false, 0.3f, 2.6f); for (int i = 1; i <= 7; i++) foreach (int d in new[] { -1, 1 }) k.Tube(steel, new Vector3(0, 14 + i * 4.4f, e * 15), new Vector3(d * i * 11, 11, e * 12), 0.13f, 4, false); }
         }
 
+        /// 160 m of open sea, for the boat: waves, a sail or a freighter, gulls.
+        IEnumerator Swell(Kit k, int which)
+        {
+            const float h = Long / 2; k.Ground(EuroTex.Water("#3F6F86"), Rect.MinMaxRect(-h, -Deep, h, Deep), -22, 0.05f); var foam = M("#E6EEF0", 0.3f); var white = M("#F2F0EA", 0.4f); for (int i = 0; i < 46; i++) { float x = R(-74, 74), z = R(-300, 300), w = R(3, 9); if (Mathf.Abs(z) < 24) continue; k.Box(foam, new Vector3(x, -21.9f, z), new Vector3(w, 0.1f, 0.5f), Quaternion.Euler(0, R(-20, 20), 0), Vector2.one, false, true); } yield return null;
+            // Our own wake.
+            foreach (int e in new[] { -1, 1 }) for (float x = -h; x < h; x += 5) k.Box(foam, new Vector3(x + 2.5f, -21.86f, e * (17 + Mathf.Sin(x * Mathf.PI / 40) * 1.2f)), new Vector3(5.2f, 0.1f, 1.8f), 0, 1, false, true);
+            foreach (int e in new[] { -1, 1 }) { float x = R(-50, 50), z = e * R(90, 360); if (which == 0) { k.Box(M(e > 0 ? "#1F4E8C" : "#8E2F22", 0.3f), new Vector3(x, -19.4f, z), new Vector3(50, 5, 9)); k.Box(white, new Vector3(x - 17, -14, z), new Vector3(8, 6, 8)); for (int c = 0; c < 6; c++) k.Box(M(c % 3 == 0 ? "#C8322E" : c % 3 == 1 ? "#E8B93A" : "#2F7A55"), new Vector3(x - 8 + c * 4.8f, -15.6f, z), new Vector3(4.4f, 2.6f, 7)); } else if (which == 1) { k.Box(white, new Vector3(x, -21.4f, z), new Vector3(7, 1.2f, 2.2f)); foreach (int s in new[] { 0, 1 }) { Vector3 a = new Vector3(x, -20.4f, z), b = new Vector3(x, -10, z), c = new Vector3(x + 3.4f, -20.4f, z); if (s == 0) k.Tri(white, a, b, c, Vector2.zero, Vector2.up, Vector2.right); else k.Tri(white, c, b, a, Vector2.right, Vector2.up, Vector2.zero); } } for (int g = 0; g < 4; g++) { var p = new Vector3(R(-70, 70), R(1, 12), e * R(16, 60)); k.Tube(white, p, p + new Vector3(0.5f, 0, 0), 0.08f, 6); foreach (int w in new[] { -1, 1 }) k.Tube(white, p + new Vector3(0.25f, 0.03f, 0), p + new Vector3(0.1f, 0.26f, w * 0.75f), 0.05f, 4, true, 0.015f); } }
+        }
+
+        /// The ferry's train deck: it stays where the train stands, open at both sides, with rails, lifeboats and the funnel behind.
+        void FerryDeck(Kit k)
+        {
+            const float a = -120, b = 120; var steelA = M("#8E979C", 0.4f); var whiteA = M("#F2F4F3", 0.4f); var hull = M("#1F4A36", 0.4f); var orange = M("#E0702A", 0.4f); var wood = Surf.Get("timber", "#A98A62") ?? M("#A98A62"); void Bx(Material m, float x0, float x1, float y0, float y1, float z0, float z1) => k.Box(m, new Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), new Vector3(x1 - x0, y1 - y0, z1 - z0), 0, 0.3f, true, true);
+            Bx(wood, a, b, -0.6f, 0.02f, -14, 14); foreach (int e in new[] { -1, 1 }) { foreach (int s in new[] { -1, 1 }) Bx(M("#A9AEB3", 0.8f), a, b, 0.02f, 0.2f, e * 2.3f + s * 0.75f - 0.05f, e * 2.3f + s * 0.75f + 0.05f); Bx(hull, a, b, -23, -0.6f, e > 0 ? 13.4f : -14, e > 0 ? 14 : -13.4f); Bx(whiteA, a, b, -1.6f, -0.8f, e > 0 ? 14 : -14.1f, e > 0 ? 14.1f : -14); foreach (float y in new[] { 0.45f, 0.8f, 1.15f }) k.Tube(whiteA, new Vector3(a, y, e * 13.7f), new Vector3(b, y, e * 13.7f), 0.035f, 5, false); for (float x = a; x <= b; x += 3) k.Tube(whiteA, new Vector3(x, 0, e * 13.7f), new Vector3(x, 1.15f, e * 13.7f), 0.04f, 5, false);
+                for (float x = a + 12; x < b; x += 24) { Bx(steelA, x - 0.25f, x + 0.25f, 0, 8.2f, e * 11.2f - 0.25f, e * 11.2f + 0.25f); k.Tube(orange, new Vector3(x + 7, 6.2f, e * 12.4f), new Vector3(x + 12, 6.2f, e * 12.4f), 1, 12); k.Dome(whiteA, new Vector3(x + 9.5f, 6.8f, e * 12.4f), 1.2f, 0.8f, 12, 4); foreach (float u in new[] { 7.6f, 11.4f }) k.Tube(steelA, new Vector3(x + u, 8.2f, e * 12.4f), new Vector3(x + u, 7, e * 12.4f), 0.05f, 5); k.Ring(orange, new Vector3(x + 4, 0.95f, e * 13.5f), 0.36f, 0.09f, 16); Bx(wood, x + 2, x + 5, 0.4f, 0.5f, e * 10.4f - 0.3f, e * 10.4f + 0.3f); } }
+            Bx(whiteA, a, b, 8.2f, 8.8f, -14, 14); for (float x = a + 6; x < b; x += 12) foreach (int e in new[] { -1, 1 }) Bx(Shapes.Glow(Shapes.Hex("#FFF1D8")), x - 0.6f, x + 0.6f, 8.08f, 8.2f, e * 6 - 0.15f, e * 6 + 0.15f); Bx(whiteA, 40, 100, 8.8f, 15, -10, 10); Bx(Town.Fit.HouseGlass, 39.8f, 100.2f, 11.4f, 13.4f, -10.1f, 10.1f); k.Cyl(hull, new Vector3(20, 8.8f, 0), 3.4f, 9, 18, true, 0.5f, 3); k.Cyl(whiteA, new Vector3(20, 14, 0), 3.4f, 1.4f, 18);
+        }
+
         /// A farm: the house, a barn at a corner to it, a shed. brick: the way they build in the north.
         void Farm(Kit k, Func<float, float, float> H, float x, float z, bool north)
         {
@@ -317,12 +336,12 @@ namespace PocketPet
         void Distance(Kit k, string look)
         {
             float Ridge(float x, float s, float high) => high * (0.55f + 0.25f * Mathf.Sin(x * 0.0021f + s) + 0.14f * Mathf.Sin(x * 0.0057f + s * 2.1f) + 0.07f * Mathf.Sin(x * 0.0143f + s * 3.7f) + (look == "peaks" ? 0.10f * Mathf.Abs(Mathf.Sin(x * 0.0091f + s)) + 0.06f * Mathf.Abs(Mathf.Sin(x * 0.023f + s * 5)) : 0));
-            (float z, float high, string hex)[] lines = look == "peaks" ? new[] { (640f, 210f, "#5C7050"), (980f, 400f, "#6F7F7C"), (1450f, 660f, "#93A0AC") } : look == "plain" ? new[] { (620f, 9f, "#5F7846"), (1000f, 14f, "#738A66"), (1700f, 190f, "#A3B2BE") } : look == "woods" ? new[] { (620f, 40f, "#4C6440"), (980f, 70f, "#647A66"), (1600f, 120f, "#94A5AC") } : look == "fells" ? new[] { (640f, 60f, "#C9D3DC"), (1000f, 190f, "#C3CED8"), (1500f, 420f, "#B4C1CE") } : look == "sound" ? new[] { (1500f, 14f, "#8FA3AC") } : look == "coast" ? new[] { (640f, 170f, "#7A8456"), (1050f, 330f, "#7F8F84"), (1600f, 520f, "#9DABB4") } : new[] { (640f, 95f, "#7B8650"), (960f, 170f, "#7F8F70"), (1500f, 300f, "#9AA9AC") };
+            (float z, float high, string hex)[] lines = look == "peaks" ? new[] { (640f, 210f, "#5C7050"), (980f, 400f, "#6F7F7C"), (1450f, 660f, "#93A0AC") } : look == "plain" ? new[] { (620f, 9f, "#5F7846"), (1000f, 14f, "#738A66"), (1700f, 190f, "#A3B2BE") } : look == "woods" ? new[] { (620f, 40f, "#4C6440"), (980f, 70f, "#647A66"), (1600f, 120f, "#94A5AC") } : look == "fells" ? new[] { (640f, 60f, "#C9D3DC"), (1000f, 190f, "#C3CED8"), (1500f, 420f, "#B4C1CE") } : look == "sound" || look == "ferry" ? new[] { (1500f, 14f, "#8FA3AC") } : look == "coast" ? new[] { (640f, 170f, "#7A8456"), (1050f, 330f, "#7F8F84"), (1600f, 520f, "#9DABB4") } : new[] { (640f, 95f, "#7B8650"), (960f, 170f, "#7F8F70"), (1500f, 300f, "#9AA9AC") };
             foreach (int e in new[] { -1, 1 })
             {
-                if (look == "sound") { k.Ground(EuroTex.Water("#3F6F86"), Rect.MinMaxRect(-3200, e > 0 ? Deep - 6 : -2300, 3200, e > 0 ? 2300 : -Deep + 6), -22.1f, 0.02f); var w = M("#F2F4F5", 0.3f); if (e < 0) for (int i = 0; i < 14; i++) { float x = -900 + i * 130, z = -900 - Mathf.Sin(i * 0.24f) * 160; k.Tube(w, new Vector3(x, -22, z), new Vector3(x, 46, z), 1.7f, 7, false, 1); for (int b = 0; b < 3; b++) { float a = i * 0.8f + b * 2.094f; k.Tube(w, new Vector3(x, 46, z + 3), new Vector3(x + Mathf.Cos(a) * 34, 46 + Mathf.Sin(a) * 34, z + 3), 1, 4, false, 0.2f); } } }
+                if (look == "sound" || look == "ferry") { k.Ground(EuroTex.Water("#3F6F86"), Rect.MinMaxRect(-3200, e > 0 ? Deep - 6 : -2300, 3200, e > 0 ? 2300 : -Deep + 6), -22.1f, 0.02f); var w = M("#F2F4F5", 0.3f); if (e < 0 && look == "sound") for (int i = 0; i < 14; i++) { float x = -900 + i * 130, z = -900 - Mathf.Sin(i * 0.24f) * 160; k.Tube(w, new Vector3(x, -22, z), new Vector3(x, 46, z), 1.7f, 7, false, 1); for (int b = 0; b < 3; b++) { float a = i * 0.8f + b * 2.094f; k.Tube(w, new Vector3(x, 46, z + 3), new Vector3(x + Mathf.Cos(a) * 34, 46 + Mathf.Sin(a) * 34, z + 3), 1, 4, false, 0.2f); } } }
                 if (look == "coast" && e < 0) { k.Ground(EuroTex.Water("#3C7F92"), Rect.MinMaxRect(-3200, -2300, 3200, -Deep + 6), -15.9f, 0.02f); continue; }
-                float foot = Rise(look, Deep) - 9; if (look != "sound") k.Ground(M(lines[0].hex, 0.05f), Rect.MinMaxRect(-3200, e > 0 ? Deep - 12 : -2000, 3200, e > 0 ? 2000 : -Deep + 12), foot, 0.02f);
+                float foot = Rise(look, Deep) - 9; if (look != "sound" && look != "ferry") k.Ground(M(lines[0].hex, 0.05f), Rect.MinMaxRect(-3200, e > 0 ? Deep - 12 : -2000, 3200, e > 0 ? 2000 : -Deep + 12), foot, 0.02f);
                 for (int l = 0; l < lines.Length; l++)
                 {
                     var (z, high, hex) = lines[l]; var m = M(hex, 0.03f); var snow = M("#EEF2F6", 0.1f); float s = l * 1.9f + (e > 0 ? 0 : 2.6f); const float step = 60;

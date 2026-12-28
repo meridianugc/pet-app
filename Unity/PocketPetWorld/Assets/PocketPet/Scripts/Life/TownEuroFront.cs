@@ -106,12 +106,24 @@ namespace PocketPet
             new MainShop { Name = "Estate Agents Hobb & Lane", Color = "#E6E2D8", Kind = "desk", Frame = "#22423A" },
             new MainShop { Name = "Highgrove Hats", Color = "#3E5A4A", Kind = "clothes", Frame = "#F1ECE6", Awning = "#5E7E6A" },
         };
+        static readonly MainShop[] ScotUnits =
+        {
+            new MainShop { Name = "MacLeod Kiltmakers", Color = "#1F4E3A", Kind = "clothes", Frame = "#12281E" }, new MainShop { Name = "The Whisky Room", Color = "#4A2A16", Kind = "deli", Frame = "#26150C", Awning = "#6E4424" }, new MainShop { Name = "Highland Woollens", Color = "#8E1F2A", Kind = "clothes", Frame = "#F1EADC", Awning = "#8E1F2A" }, new MainShop { Name = "Auld Alliance Bistro", Color = "#1B2F63", Kind = "diner", Frame = "#101C3A" }, new MainShop { Name = "Armchair Books", Color = "#5E3A22", Kind = "books", Frame = "#2B1A10" }, new MainShop { Name = "Shortbread House", Color = "#A32A34", Kind = "bakery", Frame = "#F6EDE0", Awning = "#A32A34" },
+            new MainShop { Name = "The Stag & Thistle", Color = "#3F2A5E", Kind = "diner", Frame = "#1F1430" }, new MainShop { Name = "Fraser Fishmongers", Color = "#1F6A8A", Kind = "deli", Frame = "#E3EAEC", Awning = "#2F7FA8" }, new MainShop { Name = "Royal Mile Armoury", Color = "#23262B", Kind = "parts", Frame = "#101214" }, new MainShop { Name = "Fudge Kitchen", Color = "#C9708A", Kind = "bakery", Frame = "#F6EDE8", Awning = "#E6A3B6" }, new MainShop { Name = "Campbell Chemist", Color = "#1B5F8A", Kind = "pharmacy", Frame = "#E4EAEE" }, new MainShop { Name = "Munro Outdoor", Color = "#D0701F", Kind = "clothes", Frame = "#26282B" },
+            new MainShop { Name = "Bagpipe Galore", Color = "#8E1F2A", Kind = "books", Frame = "#3A0E14" }, new MainShop { Name = "Clyde & Forth Bank", Color = "#1B2F4A", Kind = "desk", Frame = "#141E2E" }, new MainShop { Name = "Thistle Flowers", Color = "#6E4E8E", Kind = "flowers", Frame = "#EFE8E4", Awning = "#9A7EB8" }, new MainShop { Name = "Baird Barbers", Color = "#24343F", Kind = "salon", Frame = "#EDE9E0" }, new MainShop { Name = "Cairngorm Coffee", Color = "#3E5A4A", Kind = "bakery", Frame = "#E9E4DA", Awning = "#3E5A4A" }, new MainShop { Name = "Nessie's Toy Shop", Color = "#2F8F7A", Kind = "toys", Frame = "#F3ECDD", Awning = "#4FB09A" },
+        };
+        static readonly MainShop[] IrishUnits =
+        {
+            new MainShop { Name = "O'Malley's", Color = "#7A1F22", Kind = "diner", Frame = "#2B0E10" }, new MainShop { Name = "Brennan Bakery", Color = "#C9862E", Kind = "bakery", Frame = "#F6EDE0", Awning = "#C9862E" }, new MainShop { Name = "Liberty Books", Color = "#1F4E3A", Kind = "books", Frame = "#12281E" }, new MainShop { Name = "Aran Sweaters", Color = "#EDE6D2", Kind = "clothes", Frame = "#2F4A3E" }, new MainShop { Name = "The Gilded Harp", Color = "#1C1C1E", Kind = "diner", Frame = "#C9A227" }, new MainShop { Name = "Sweeney's Chemist", Color = "#2F6E8C", Kind = "pharmacy", Frame = "#E4EAEE" },
+            new MainShop { Name = "Molly's Flowers", Color = "#B8658A", Kind = "flowers", Frame = "#EFE8E4", Awning = "#D98AAE" }, new MainShop { Name = "Celtic Silver", Color = "#24343F", Kind = "desk", Frame = "#12202A" }, new MainShop { Name = "Kavanagh Records", Color = "#5E2F6A", Kind = "books", Frame = "#20182F" }, new MainShop { Name = "The Chowder Pot", Color = "#1F6A8A", Kind = "diner", Frame = "#E3EAEC", Awning = "#2F7FA8" }, new MainShop { Name = "Byrne & Daughters Grocers", Color = "#2F7A46", Kind = "deli", Frame = "#EFE9DA", Awning = "#2F7A46" }, new MainShop { Name = "Fitzgerald Tailors", Color = "#1F2A38", Kind = "clothes", Frame = "#141A24" },
+            new MainShop { Name = "Shamrock Sports", Color = "#1E8A4A", Kind = "clothes", Frame = "#F2F0EA", Awning = "#1E8A4A" }, new MainShop { Name = "Dolan's Barber", Color = "#8E3A2C", Kind = "salon", Frame = "#EDE9E0" }, new MainShop { Name = "Bank of the Liffey", Color = "#1B2F4A", Kind = "desk", Frame = "#141E2E" }, new MainShop { Name = "Fiddle & Bow", Color = "#7A4A22", Kind = "parts", Frame = "#2E1A0C" }, new MainShop { Name = "Buttermilk Café", Color = "#E2B23E", Kind = "bakery", Frame = "#F6EDE0", Awning = "#E2B23E" }, new MainShop { Name = "The Pink Door Sweets", Color = "#D9708E", Kind = "toys", Frame = "#F6EDE8", Awning = "#E6A3B6" },
+        };
         const int OwnUnit = 42;       // from here up the table holds shops somebody runs; every third one, so the door is in the middle
         static readonly int[] euroOwn = new int[20];
 
         static void EuroUnits()
         {
-            foreach (var (n, table) in new[] { (6, ItalyUnits), (7, SwedenUnits), (9, FranceUnits), (10, UkUnits) })
+            foreach (var (n, table) in new[] { (6, ItalyUnits), (7, SwedenUnits), (9, FranceUnits), (10, UkUnits), (12, ScotUnits), (13, IrishUnits) })
             {
                 if (MoreUnits.ContainsKey(n)) continue;
                 var all = new MainShop[100]; table.CopyTo(all, 0); MoreUnits[n] = all; euroOwn[n] = 0;
@@ -138,7 +150,7 @@ namespace PocketPet
             var list = new List<(char, float, float, int)>(); var s = l.L; float wide = side < 2 ? l.R.width : l.R.height; int h = l.Seed / 3 + side * 57;
             // Round a corner leave room for the corner shop's own depth.
             float lo = side >= 2 && l.On(side == 2 ? 1 : 0) ? 5 : 0, hi = wide - (side >= 2 && l.On(side == 2 ? 0 : 1) ? 5 : 0);
-            int table = s.Shops * 100, many = s.Shops == 6 ? ItalyUnits.Length : s.Shops == 9 ? FranceUnits.Length : s.Shops == 10 ? UkUnits.Length : SwedenUnits.Length, likes = l.Closed ? 0 : s.Quiet ? 2 : s.Set == "ashlar" ? 3 : s.Noble ? 5 : 7;
+            int table = s.Shops * 100, many = s.Shops == 6 ? ItalyUnits.Length : s.Shops == 9 ? FranceUnits.Length : s.Shops == 10 ? UkUnits.Length : s.Shops == 12 ? ScotUnits.Length : s.Shops == 13 ? IrishUnits.Length : SwedenUnits.Length, likes = l.Closed ? 0 : s.Quiet ? 2 : s.Set == "ashlar" ? 3 : s.Noble ? 5 : 7;
             bool gate = l.SignSide == side && l.Home;
             void Fill(float a, float b)
             {

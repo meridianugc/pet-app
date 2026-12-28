@@ -26,6 +26,7 @@ namespace PocketPet
             new Nation { Id = "denmark", Name = "Denmark", Own = "Danmark", Main = "copenhagen", Air = "sweden", Flag = "x:#C8102E,#FFFFFF", Fly = "NV", Hello = "Velkommen!", Paint = Jet.Nordvind },
             new Nation { Id = "france", Name = "France", Own = "France", Main = "paris", Air = "paris", Flag = "v:#1F3F8F,#FFFFFF,#E1343F", Fly = "HX", Hello = "Bienvenue !", Paint = Jet.Hexagone },
             new Nation { Id = "uk", Name = "United Kingdom", Own = "United Kingdom", Main = "london", Air = "london", Flag = "u:#1B2F6B,#FFFFFF,#C8102E", Fly = "AL", Hello = "Welcome!", Paint = Jet.Albion },
+            new Nation { Id = "ireland", Name = "Ireland", Own = "Éire", Main = "dublin", Air = "dublin", Flag = "v:#169B62,#FFFFFF,#FF883E", Fly = "EM", Hello = "Fáilte!", Paint = Jet.Shamrock },
         };
 
         public static readonly List<Port> Ports = new List<Port>
@@ -64,6 +65,20 @@ namespace PocketPet
                 Departures = "DEPARTURES", Arrivals = "ARRIVALS", Gates = "GATES", Security = "SECURITY", Passport = "UK BORDER", Baggage = "BAGGAGE RECLAIM", Exit = "WAY OUT",
                 Coffee = "Brew & Bean", Food = "The Flying Ploughman", Bar = "The Departure Arms", Duty = "Duty Free", Lounge = "Mayfair Lounge",
                 OutsideA = Jet.Albion, OutsideB = Jet.Hexagone,
+            } },
+            new Port { Land = "edinburgh", Name = "Edinburgh Airport", Code = "EDI", Style = new Workplace.AirStyle
+            {
+                Name = "EDINBURGH AIRPORT", Code = "EDI", Floor = "#CFCFCB", Accent = "#1F4E8C", Accent2 = "#8E6EA0", Wall = "#ECEBE6",
+                Departures = "DEPARTURES", Arrivals = "ARRIVALS", Gates = "GATES", Security = "SECURITY", Passport = "UK BORDER", Baggage = "BAGGAGE RECLAIM", Exit = "WAY OUT",
+                Coffee = "Thistle Coffee", Food = "The Flying Haggis", Bar = "The Wee Dram", Duty = "Duty Free", Lounge = "Castle Lounge",
+                OutsideA = Jet.Albion, OutsideB = Jet.Shamrock,
+            } },
+            new Port { Land = "dublin", Name = "Dublin Airport", Code = "DUB", Style = new Workplace.AirStyle
+            {
+                Name = "DUBLIN · BAILE ÁTHA CLIATH", Code = "DUB", Floor = "#D6D8D2", Accent = "#1F7A52", Accent2 = "#E08A2E", Wall = "#F0F1EC",
+                Departures = "IMEACHTAÍ", Arrivals = "TEACHTAÍ", Gates = "GEATAÍ", Security = "SLÁNDÁIL", Passport = "PASPHOIST", Baggage = "BAGÁISTE", Exit = "BEALACH AMACH",
+                Coffee = "Soda & Bean", Food = "The Travelling Stew", Bar = "The Last Round", Duty = "Duty Free", Lounge = "Emerald Lounge",
+                OutsideA = Jet.Shamrock, OutsideB = Jet.Albion,
             } },
         };
 

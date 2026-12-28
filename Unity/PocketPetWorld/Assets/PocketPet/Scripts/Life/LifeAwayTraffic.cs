@@ -15,7 +15,7 @@ namespace PocketPet
         }
 
         /// Which side they drive on: 1 the right, -1 the left.
-        static int AwaySide => Abroad.Here != null && Nations.Id(Abroad.Here.Id) == "uk" ? -1 : 1;
+        static int AwaySide => Abroad.Here != null && Nations.Id(Abroad.Here.Id) is "uk" or "ireland" ? -1 : 1;
         /// Towards the curb of your own lane when you drive this way.
         static Vector3 Keep(Vector3 d) => Right(d) * AwaySide;
 

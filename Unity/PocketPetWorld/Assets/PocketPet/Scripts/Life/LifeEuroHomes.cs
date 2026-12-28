@@ -45,6 +45,24 @@ namespace PocketPet
             new EuroHome { Key = "londonhouse", Name = "Cheyne House", Land = "london", Where = "London, Chelsea", What = "White townhouse by the river", Price = 5200000, Style = "london", No = 2,
                 About = "A white Chelsea terrace with a black door, a brass knocker and four floors of creaking stairs.",
                 Buy = "The door knocker sold me.", Night = "A black cab goes by, then nothing...", Morning = "Good morning! The milk's on the step.", Dish = "Cook a shepherd's pie", DishLine = "Fork the top so it goes crisp.", Party = "Host a dinner party · $60", PartyLine = "They stayed for the cheese. And the port." },
+            new EuroHome { Key = "edinburghtown", Name = "Heriot House", Land = "edinburgh", Where = "Edinburgh, New Town", What = "Georgian townhouse", Price = 2700000, Style = "london", No = 3,
+                About = "Grey stone, tall sash windows and a sweep of stairs under a glass dome. The castle's at the end of the street.",
+                Buy = "Aye, go on then.", Night = "Bagpipes, a long way off...", Morning = "Morning! It's dreich out. Stay in bed.", Dish = "Cook mince and tatties", DishLine = "Your granny would approve.", Party = "Host a ceilidh in the drawing room · $60", PartyLine = "Nobody knew the steps. Nobody cared." },
+            new EuroHome { Key = "edinburghclose", Name = "Mary's Close", Land = "edinburgh", Where = "Edinburgh, Royal Mile", What = "Flat up a turnpike stair", Price = 740000, Style = "london", No = 4,
+                About = "Up a spiral stair older than most countries, with the whole Royal Mile under the window. The cellars go down further than anyone has checked.",
+                Buy = "Sold. Is it haunted?", Night = "Was that a footstep?", Morning = "Morning! The kettle was already on. Odd.", Dish = "Cook porridge with salt", DishLine = "Sugar is for tourists.", Party = "Tell ghost stories with friends · $60", PartyLine = "Everybody walked home together." },
+            new EuroHome { Key = "lochcastle", Name = "Dunmore Castle", Land = "inverness", Where = "On an island in Loch Ness", What = "Your own castle", Price = 12500000, Style = "london", No = 5,
+                About = "Four towers, a wall all round and one bridge to the shore. A cannon in the yard, the loch on every side, and whatever lives in it.",
+                Buy = "I'll take the castle.", Night = "The wind goes round the towers...", Morning = "Good morning, my laird.", Dish = "Cook venison and neeps", DishLine = "The kitchen's the size of a flat.", Party = "Give a banquet in the great hall · $60", PartyLine = "The candles burned down to nothing." },
+            new EuroHome { Key = "lochcroft", Name = "Taigh na Mara", Land = "inverness", Where = "Loch Ness, on the north shore", What = "Croft cottage on the loch", Price = 380000, Style = "cabin", No = 10,
+                About = "Thick white walls, a peat fire and a window right on the water. Keep your camera by the door.",
+                Buy = "It's perfect. What's that in the water?", Night = "Rain on the slates...", Morning = "Madainn mhath! There are sheep in the garden.", Dish = "Cook cullen skink", DishLine = "It's soup. It's a very good soup.", Party = "Have the neighbors round the fire · $60", PartyLine = "Three of them have seen her. So they say." },
+            new EuroHome { Key = "dublingeorgian", Name = "No. 14 Merrion Square", Land = "dublin", Where = "Dublin, Merrion Square", What = "Brick townhouse with a painted door", Price = 3100000, Style = "london", No = 6,
+                About = "Four floors of red brick behind a bright door with a fanlight, on the square where all the poets lived.",
+                Buy = "Ah go on, we'll take it.", Night = "Somebody's singing, three streets over...", Morning = "Good morning! It'll clear up later. It won't.", Dish = "Cook a coddle", DishLine = "Sausages, rashers, spuds. Trust it.", Party = "Have the whole street in · $60", PartyLine = "Somebody read a poem. Somebody cried." },
+            new EuroHome { Key = "dublinlight", Name = "The Baily Light", Land = "dublin", Where = "Howth, on Dublin Bay", What = "Lighthouse and keeper's cottage", Price = 1450000, Style = "beach", No = 10,
+                About = "A white and red lighthouse with the keeper's cottage at its foot, the fishing boats next door and the bay out front.",
+                Buy = "Does the light come with it? Grand.", Night = "The light goes round, and round...", Morning = "Morning! Seals on the rocks.", Dish = "Cook fresh crab claws", DishLine = "Garlic butter and a lot of napkins.", Party = "Watch the ships come in with friends · $60", PartyLine = "The ferry blew its horn at you." },
         };
         /// The style a home is furnished in, and its number within it.
         public static (string, int) StyleOf(HomePlace h) => h.Kind == "euro" ? (All[h.K].Style, All[h.K].No) : (h.Kind, h.K);
@@ -137,6 +155,17 @@ namespace PocketPet
                     new Dish { Name = "Cream tea with two scones", Cost = 13, Minutes = 25, Gain = 32, Too = 18, Line = "Jam, then cream. Don't tell Devon." },
                     new Dish { Name = "Full afternoon tea", Cost = 45, Minutes = 60, Gain = 58, Too = 30, Line = "Little sandwiches with the crusts off.", Done = "You held your little finger out the whole time." },
                 },
+                ["haggis"] = new[]
+                {
+                    new Dish { Name = "Haggis, neeps and tatties", Cost = 17, Minutes = 30, Gain = 62, Too = 16, Line = "Don't ask. Just eat.", Done = "All right, that was wonderful." },
+                    new Dish { Name = "Cullen skink", Cost = 12, Minutes = 20, Gain = 42, Line = "Smoked fish, cream, potatoes." },
+                    new Dish { Name = "Cranachan", Cost = 9, Minutes = 15, Main = Need.Fun, Gain = 20, Also = Need.Hunger, Too = 18, Line = "Raspberries, oats, cream and a drop of the good stuff." },
+                },
+                ["whisky"] = new[]
+                {
+                    new Dish { Name = "A dram of ten year old", Cost = 11, Minutes = 20, Main = Need.Fun, Gain = 22, Also = Need.Social, Too = 14, Line = "Slàinte!", Done = "Peat, smoke, and something like a wet dog. Lovely." },
+                    new Dish { Name = "Tasting flight of five", Cost = 38, Minutes = 45, Main = Need.Fun, Gain = 42, Also = Need.Social, Too = 26, Line = "Start on the left.", Done = "By the fifth you could taste the glen." },
+                },
                 ["chips"] = new[]
                 {
                     new Dish { Name = "Fish and chips", Cost = 13, Minutes = 15, Gain = 52, Too = 12, Sit = false, Line = "Salt and vinegar? Yes please.", Done = "The paper's gone see-through." },
@@ -152,6 +181,39 @@ namespace PocketPet
                     new Dish { Name = "Steak and ale pie", Cost = 9, Minutes = 10, Gain = 44, Sit = false, Line = "Straight out of the oven." },
                     new Dish { Name = "Sausage roll", Cost = 4, Minutes = 5, Gain = 20, Sit = false, Line = "Still warm." },
                     new Dish { Name = "Scotch egg", Cost = 6, Minutes = 5, Gain = 24, Sit = false, Line = "An egg in a coat." },
+                },
+            },
+            ["ireland"] = new Dictionary<string, Dish[]>
+            {
+                ["pub"] = new[]
+                {
+                    new Dish { Name = "Pint of stout", Cost = 7, Minutes = 25, Main = Need.Fun, Gain = 22, Also = Need.Social, Too = 20, Line = "Let it settle first.", Done = "Good things take two minutes." },
+                    new Dish { Name = "Toasted special", Cost = 9, Minutes = 15, Gain = 34, Line = "Ham, cheese, onion, tomato. That's the law." },
+                },
+                ["stew"] = new[]
+                {
+                    new Dish { Name = "Irish stew", Cost = 16, Minutes = 30, Gain = 62, Too = 14, Line = "Lamb, spuds, carrots and time.", Done = "You wiped the bowl with the bread." },
+                    new Dish { Name = "Boxty with bacon", Cost = 13, Minutes = 25, Gain = 48, Line = "A potato pancake with opinions." },
+                },
+                ["tea"] = new[]
+                {
+                    new Dish { Name = "Strong tea and a scone", Cost = 7, Minutes = 20, Main = Need.Energy, Gain = 18, Also = Need.Hunger, Too = 20, Line = "You could stand a spoon in it." },
+                    new Dish { Name = "Full Irish breakfast", Cost = 15, Minutes = 35, Gain = 66, Also = Need.Energy, Too = 14, Line = "Both puddings, please.", Done = "No need for lunch. Or dinner." },
+                },
+                ["chips"] = new[]
+                {
+                    new Dish { Name = "One and one", Cost = 12, Minutes = 15, Gain = 52, Too = 12, Sit = false, Line = "That's a cod and a chips." },
+                    new Dish { Name = "Garlic cheese chips", Cost = 7, Minutes = 10, Gain = 34, Too = 14, Sit = false, Line = "No kissing after." },
+                },
+                ["oysters"] = new[]
+                {
+                    new Dish { Name = "Half a dozen oysters", Cost = 18, Minutes = 20, Gain = 28, Too = 20, Line = "Out of the bay this morning." },
+                    new Dish { Name = "Seafood chowder", Cost = 13, Minutes = 25, Gain = 50, Line = "With brown bread. Always with brown bread." },
+                },
+                ["bakery"] = new[]
+                {
+                    new Dish { Name = "Soda bread and butter", Cost = 4, Minutes = 5, Gain = 22, Sit = false, Line = "Still warm in the middle." },
+                    new Dish { Name = "Apple tart with cream", Cost = 6, Minutes = 10, Gain = 26, Too = 14, Line = "Just a small slice. No, bigger." },
                 },
             },
             ["france"] = new Dictionary<string, Dish[]>

@@ -11,7 +11,7 @@ namespace PocketPet
     /// Every block throws its own dice, so changing one never moves another.
     public abstract partial class EuroCity
     {
-        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples(), new Gothenburg(), new Malmo(), new Copenhagen(), new Paris(), new Riviera(), new Chamonix(), new London() };
+        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples(), new Gothenburg(), new Malmo(), new Copenhagen(), new Paris(), new Riviera(), new Chamonix(), new London(), new Edinburgh(), new Inverness(), new Dublin() };
         public static EuroCity Of(string land) => All.Find(c => c.Id == land);
 
         // ---------- What each city says about itself ----------
@@ -189,13 +189,15 @@ namespace PocketPet
                     {
                         u1 = Next(u, SX, r.xMax); v1 = Next(v, SZ, r.yMax); if (IsWet(Rect.MinMaxRect(u + 0.1f, v + 0.1f, u1 - 0.1f, v1 - 0.1f))) continue; const float e = 0.02f; if (StationGround((u + u1) / 2, (v + v1) / 2) >= 0) { K(u, v).Ground(gravel, L.R(u, v, u1, v1), 0, 0.2f); continue; }
                         float h00 = Height(u + e, v + e), h01 = Height(u + e, v1 - e), h11 = Height(u1 - e, v1 - e), h10 = Height(u1 - e, v + e), slope = Mathf.Max(Mathf.Abs(h00 - h11), Mathf.Abs(h01 - h10)) / (cell * 1.41f);
-                        var w = m ?? Cover((u + u1) / 2, (v + v1) / 2, slope); float s = m == null ? 0.1f : 0.5f; k.Hill(w, P(u, h00, v), P(u, h01, v1), P(u1, h11, v1), P(u1, h10, v), new Vector2(u, v) * s, new Vector2(u, v1) * s, new Vector2(u1, v1) * s, new Vector2(u1, v) * s);
+                        var w = m == null ? Cover((u + u1) / 2, (v + v1) / 2, slope) : CityCover((u + u1) / 2, (v + v1) / 2, slope) ?? m; float s = m == null ? 0.1f : 0.5f; k.Hill(w, P(u, h00, v), P(u, h01, v1), P(u1, h11, v1), P(u1, h10, v), new Vector2(u, v) * s, new Vector2(u, v1) * s, new Vector2(u1, v1) * s, new Vector2(u1, v) * s);
                     }
                 }
             }
             if (edges) L.Edges();
         }
 
+        /// What a slope inside the city is made of, null for paving.
+        protected virtual Material CityCover(float x, float z, float slope) => null;
         /// What grows on a slope outside the city.
         protected virtual Material Cover(float x, float z, float slope) => slope > 0.8f ? stone : grass;
 
@@ -278,9 +280,9 @@ namespace PocketPet
         protected Rooftops.Deck High(float x0, float z0, float x1, float z1, float y, float wall)
         { var r = L.R(x0, z0, x1, z1); foreach (var d in Rooftops.Decks) if (d.Area == r && d.Y == y) { d.Blocks.Clear(); return d; } return Rooftops.Add(r, y, wall); }
         /// An iron ladder up a wall whose outside looks toward yaw, with hoops round it higher up.
-        protected void Ladder(float x, float z, float yaw, float top, Rooftops.Deck deck, float inward = 1.6f)
+        protected void Ladder(float x, float z, float yaw, float top, Rooftops.Deck deck, float inward = 1.6f, float foot = 0)
         {
-            var q = Quaternion.Euler(0, yaw, 0); var at = P(x, z); Vector3 A(float u, float y, float o) => at + q * new Vector3(u, y, o); var k = K(x, z);
+            var q = Quaternion.Euler(0, yaw, 0); var at = P(x, foot, z); Vector3 A(float u, float y, float o) => at + q * new Vector3(u, y, o); var k = K(x, z);
             foreach (int e in new[] { -1, 1 }) k.Tube(iron, A(e * 0.24f, 0, 0.18f), A(e * 0.24f, top + 1, 0.18f), 0.03f, 6); for (float y = 0.32f; y < top; y += 0.32f) k.Tube(iron, A(-0.24f, y, 0.18f), A(0.24f, y, 0.18f), 0.016f, 5, false);
             for (float y = 3; y < top; y += 1.6f) for (int i = 0; i < 6; i++) { float a = i * Mathf.PI / 6, b = (i + 1) * Mathf.PI / 6; k.Tube(iron, A(-Mathf.Cos(a) * 0.42f, y, 0.18f + Mathf.Sin(a) * 0.8f), A(-Mathf.Cos(b) * 0.42f, y, 0.18f + Mathf.Sin(b) * 0.8f), 0.02f, 4, false); }
             var f = q * Vector3.forward; Rooftops.Add(new Rooftops.Climb { A = A(0, 0, 0.5f), B = A(0, top - 0.05f, 0.5f), Foot = A(0, 0, 0.95f), Land = A(0, top, -inward), Yaw = yaw + 180, High = deck, Owner = L.Tile(at).gameObject });
