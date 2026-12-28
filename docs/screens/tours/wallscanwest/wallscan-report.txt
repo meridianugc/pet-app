@@ -1,12 +1,31 @@
 west: reading the shapes; fences 0 m, walls cut to their outline: 0
-west: 73028 shapes, 38335k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+west: 207983 shapes, 117239k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 23 s
-  edges tried: 53241 on foot, 53241 by car
-PASS  west, on foot: 0 spots, about 0 m, where nothing you can see stops you
+  rules known after 28 s
+  edges tried: 103656 on foot, 103656 by car
+FAIL  west, on foot: 5 spots, about 456 m, where nothing you can see stops you
+  449.5 m at (6084.8, -10689.8), x 5860..6310 z -10690..-10690, by water that isn't drawn
+  1.5 m at (6720.8, -9461.3), x 6720..6722 z -9462..-9461, by box [6711.6,-9461.4 12.4x0.3]
+  1.5 m at (6720.8, -9458.8), x 6720..6722 z -9459..-9459, by box [6711.6,-9458.9 12.4x0.3]
+  1.5 m at (6720.8, -9441.3), x 6720..6722 z -9442..-9441, by box [6711.6,-9441.4 12.4x0.3]
+  1.5 m at (6720.8, -9438.8), x 6720..6722 z -9439..-9439, by box [6711.6,-9438.9 12.4x0.3]
   ground you can't get to although nothing stands on it: 0 pieces over 300 m2
-PASS  west, by car: 0 spots, about 0 m, where nothing you can see stops you
+FAIL  west, by car: 5 spots, about 455 m, where nothing you can see stops you
+  448.5 m at (6084.3, -10689.8), x 5860..6309 z -10690..-10690, by water that isn't drawn
+  1.5 m at (6720.8, -9461.3), x 6720..6722 z -9462..-9461, by box [6711.6,-9461.4 12.4x0.3]
+  1.5 m at (6720.8, -9458.8), x 6720..6722 z -9459..-9459, by box [6711.6,-9458.9 12.4x0.3]
+  1.5 m at (6720.8, -9441.3), x 6720..6722 z -9442..-9441, by box [6711.6,-9441.4 12.4x0.3]
+  1.5 m at (6720.8, -9438.8), x 6720..6722 z -9439..-9439, by box [6711.6,-9438.9 12.4x0.3]
   ground you can't get to although nothing stands on it: 0 pieces over 300 m2
 PASS  west, rails and center barriers: 0 stretches you can't see
-ALL PASS
+  picture 2100: foot spot 1
+  picture 2101: foot spot 2
+  picture 2102: foot spot 3
+  picture 2103: foot spot 4
+  picture 2104: foot spot 5
+  picture 2105: car spot 1
+  picture 2106: car spot 2
+  picture 2107: car spot 3
+  picture 2108: car spot 4
+10 FAILED
 done
