@@ -333,7 +333,7 @@ namespace PocketPet
             if (euroRootOf == l) { euroRoot = null; euroRootOf = null; }
             // Its shops go with it.
             if (euroTown == null) return;
-            var ids = new List<int>(); foreach (var id in euroTown.unitMade.Keys) if (id >= 600 && id < 800) ids.Add(id);
+            var ids = new List<int>(); foreach (var id in euroTown.unitMade.Keys) if (id >= 600 && id < 800 || id >= 900) ids.Add(id);     // 800 to 899 are the West's
             foreach (var id in ids)
             {
                 var go = euroTown.unitMade[id]; if (go == null) continue;

@@ -44,8 +44,16 @@ namespace PocketPet
         static readonly Dictionary<string, Material> chartMats = new Dictionary<string, Material>();
         static readonly Dictionary<Material, (Material m, Vector2 at)> charted = new Dictionary<Material, (Material, Vector2)>();
 
+        /// A shape whose color was never made: it gets plain gray, and the log says who asked, so that one slip can't stop a whole city.
+        static Material Missing()
+        {
+            Debug.LogError("[PocketPet] Exception avoided: a shape without a material, drawn gray, from " + StackTraceUtility.ExtractStackTrace().Replace("PocketPet.", "").Replace("\n", " < "));
+            return Shapes.Mat(new Color(0.55f, 0.55f, 0.55f), 0.2f);
+        }
+
         static bool OnChart(Material m, out Material shared, out Vector2 at)
         {
+            if (m is null) { shared = null; at = default; return false; }
             if (charted.TryGetValue(m, out var hit)) { shared = hit.m; at = hit.at; return shared != null; }
             shared = null; at = default;
             bool glow = Shapes.IsGlow(m, out var color); float smooth = 0;
@@ -69,6 +77,7 @@ namespace PocketPet
 
         Part Of(Material m)
         {
+            if (m is null) m = Missing();
             if (!parts.TryGetValue(m, out var p)) { p = spare.Count > 0 ? spare.Pop() : new Part(); parts[m] = p; order.Add(m); }
             return p;
         }

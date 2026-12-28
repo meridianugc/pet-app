@@ -140,15 +140,27 @@ namespace PocketPet
             up.Sort((a, b) => a.at.CompareTo(b.at)); across.Sort((a, b) => a.at.CompareTo(b.at)); int n = 0;
             for (int i = 0; i + 1 < up.Count; i++) for (int j = 0; j + 1 < across.Count; j++) { Block(i, j); if (++n % 12 == 0) yield return null; }
             yield return Abroad.FlushKits(L, kits, Name);
-            yield return Station(); yield return Abroad.FlushKits(L, kits, Name);
-            if (AirAt != null) { yield return Airport(AirAt.Value); yield return Abroad.FlushKits(L, kits, Name); }
-            yield return Sights(); yield return Abroad.FlushKits(L, kits, Name);
+            yield return Guarded(Station()); yield return Abroad.FlushKits(L, kits, Name);
+            if (AirAt != null) { yield return Guarded(Airport(AirAt.Value)); yield return Abroad.FlushKits(L, kits, Name); }
+            yield return Guarded(Sights()); yield return Abroad.FlushKits(L, kits, Name);
             yield return Town.EuroRoads(L, K, Height, new Town.EuroRoadLook { Asphalt = asphalt, Shoulder = gravel, Line = white, Gravel = gravel, Snow = gravel, Post = white, Glint = M("#B8342B", 0.6f), Pole = PocketPet.Look.Wood("#7A6650"), Wire = dark, Sign = steel, Board = "#1F5FA8", Ink = "#F6F7F9" });
             Spots(); yield return null; People(); yield return null;
             Town.FenceLand(L, K, 0); yield return null;
             yield return Abroad.FlushKits(L, kits, Name);
             yield return AbroadFar.Build(L, (x, z) => { if (L.OnWater(new Vector2(L.Origin.x + x, L.Origin.y + z))) return (water, WaterY(x, z)); return (City.Contains(new Vector2(x, z)) ? cobble : FarGround(x, z), Height(x, z)); });
             foreach (var t in L.Tiles.Values) t.gameObject.SetActive(false);
+        }
+
+        /// Runs one part of the city; if something in it breaks, the rest of the city still gets built and the log says what broke.
+        IEnumerator Guarded(IEnumerator part)
+        {
+            var stack = new Stack<IEnumerator>(); stack.Push(part);
+            while (stack.Count > 0)
+            {
+                object next; try { if (!stack.Peek().MoveNext()) { stack.Pop(); continue; } next = stack.Peek().Current; }
+                catch (System.Exception e) { Debug.LogError("[PocketPet] " + Name + " BROKE: " + e); stack.Pop(); continue; }
+                if (next is IEnumerator inner) stack.Push(inner); else yield return next;
+            }
         }
 
         static Material Look_Asphalt() => PocketPet.Look.Asphalt();
