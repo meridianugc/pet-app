@@ -1,6 +1,5 @@
 PASS  lockup: 389 squares to walk on, 288 edges, 0 blocked with nothing there
-FAIL  prison: 1998 squares to walk on, 668 edges, 1 blocked with nothing there (797, 3692)
-    all of prison: 797,3692/0.0
+PASS  prison: 1999 squares to walk on, 668 edges, 0 blocked with nothing there
 PASS  somebody's house 0: 171 squares to walk on, 154 edges, 0 blocked with nothing there
 PASS  somebody's house 1: 171 squares to walk on, 154 edges, 0 blocked with nothing there
 PASS  somebody's house 2: 171 squares to walk on, 154 edges, 0 blocked with nothing there
@@ -18,8 +17,7 @@ PASS  evidence: 74 squares to walk on, 42 edges, 0 blocked with nothing there
 PASS  hold 2: 86 squares to walk on, 108 edges, 0 blocked with nothing there
 PASS  hold 3: 86 squares to walk on, 108 edges, 0 blocked with nothing there
 PASS  chop shop: 188 squares to walk on, 86 edges, 0 blocked with nothing there
-FAIL  spark lab: 182 squares to walk on, 130 edges, 5 blocked with nothing there (4901, 3636) (4901, 3638) (4914, 3640) (4915, 3640) (4916, 3640)
-    all of spark lab: 4901,3636/0.0 4901,3638/0.0 4914,3640/0.0 4915,3640/0.0 4916,3640/0.0
+PASS  spark lab: 188 squares to walk on, 126 edges, 0 blocked with nothing there
 PASS  yacht cabin: 198 squares to walk on, 88 edges, 0 blocked with nothing there
 PASS  car warehouse: 955 squares to walk on, 366 edges, 0 blocked with nothing there
 PASS  tunnel station: 187 squares to walk on, 84 edges, 0 blocked with nothing there
@@ -33,8 +31,7 @@ PASS  airbridge: 912 squares to walk on, 688 edges, 0 blocked with nothing there
 PASS  airtrain: 273 squares to walk on, 146 edges, 0 blocked with nothing there
 PASS  citytrain: 299 squares to walk on, 184 edges, 0 blocked with nothing there
 PASS  cabin: 84 squares to walk on, 92 edges, 0 blocked with nothing there
-FAIL  understop: 358 squares to walk on, 112 edges, 2 blocked with nothing there (7662, 3637) (7661, 3637)
-    all of understop: 7662,3637/0.0 7661,3637/0.0
+PASS  understop: 360 squares to walk on, 114 edges, 0 blocked with nothing there
 PASS  undervault: 187 squares to walk on, 76 edges, 0 blocked with nothing there
 PASS  tower cab: 74 squares to walk on, 58 edges, 0 blocked with nothing there
 PASS  deploy: 10721 squares to walk on, 1856 edges, 0 blocked with nothing there
@@ -42,4 +39,4 @@ PASS  deploysnow: 10721 squares to walk on, 1856 edges, 0 blocked with nothing t
 PASS  deployjungle: 10721 squares to walk on, 1856 edges, 0 blocked with nothing there
 PASS  fleet: 6815 squares to walk on, 1270 edges, 0 blocked with nothing there
 40 rooms
-8 FAILED
+ALL PASS
