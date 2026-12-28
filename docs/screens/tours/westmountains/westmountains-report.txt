@@ -1,0 +1,4 @@
+land and horizon: 20.9 s, 2086 MB held
+2500-us40-climb: draws 663, triangles 476752, 2079 MB held, 359 pieces up (3.7 s)
+2501-chain-law: draws 791, triangles 986691, 1972 MB held, 367 pieces up (1.0 s)
+ERROR IndexOutOfRangeException: Index was outside the bounds of the array.  @ PocketPet.Town.Fir (PocketPet.Kit green, PocketPet.Kit white, UnityEngine.Vector3 at, System.Single tall, System.Single wide, System.Int32 seed, System.Int32 whorls, System.Single snow, System.Boolean plain) (at <f3ee692259d04a1da9679cc622a61010>:0)
