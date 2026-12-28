@@ -1,0 +1,133 @@
+PASS stands outside: 36
+PASS the gates know your airline
+FAIL the foot of the steps at A1 is inside something
+FAIL the foot of the steps at A2 is inside something
+FAIL the foot of the steps at A3 is inside something
+FAIL the foot of the steps at A6 is inside something
+FAIL the foot of the steps at A7 is inside something
+FAIL the foot of the steps at A8 is inside something
+FAIL the foot of the steps at B1 is inside something
+FAIL the foot of the steps at B2 is inside something
+FAIL the foot of the steps at B3 is inside something
+FAIL the foot of the steps at B4 is inside something
+FAIL the foot of the steps at B5 is inside something
+FAIL the foot of the steps at B6 is inside something
+FAIL the foot of the steps at B7 is inside something
+FAIL the foot of the steps at B8 is inside something
+FAIL the foot of the steps at B9 is inside something
+FAIL the foot of the steps at B11 is inside something
+FAIL the foot of the steps at B12 is inside something
+FAIL the foot of the steps at B13 is inside something
+FAIL the foot of the steps at B14 is inside something
+FAIL the foot of the steps at B15 is inside something
+FAIL the foot of the steps at B17 is inside something
+FAIL the foot of the steps at B18 is inside something
+FAIL the foot of the steps at B19 is inside something
+FAIL the foot of the steps at B20 is inside something
+FAIL the foot of the steps at C1 is inside something
+FAIL the foot of the steps at C3 is inside something
+FAIL the foot of the steps at C5 is inside something
+FAIL the foot of the steps at C7 is inside something
+FAIL the foot of the steps at C2 is inside something
+FAIL the foot of the steps at C8 is inside something
+PASS Concourse A with eight gates
+  A1: 737-800, up close
+  A2: Airbus A320, up close
+  A3: Embraer E175, up close
+  A4: shut
+  A5: shut
+  A6: 737-800
+  A7: Airbus A320
+  A8: Embraer E175
+PASS real planes behind the nearest gates
+PASS the plane's insides are ready before you get there
+PASS walked into the bridge at A1
+PASS down the tunnel (17 s, at (-5.28, 2.82, 15.86))
+PASS into the cab (2 s, at (-5.28, 2.76, 14.34))
+PASS through her door (7 s, at (-0.15, 2.76, 14.25))
+PASS you're aboard
+PASS she isn't yours to fly: She belongs to MAPLE AIR. They'd notice
+PASS back to the cab (6 s, at (-5.28, 2.76, 14.25))
+PASS out of the side door (2 s, at (-7.18, 2.76, 14.15))
+PASS down the steps to the ramp (7 s, at (-7.14, 0.00, 19.47))
+PASS standing on the ramp at (143.55, 0.00, 879.99)
+PASS the real stand is there
+FAIL walking to the steps takes you up
+FAIL at the bottom of the bridge's steps
+PASS A2: into the bridge
+PASS   down it (18 s, at (-8.87, 3.22, 12.59))
+PASS   aboard the Airbus A320 (11 s, at (-0.14, 3.22, 12.50))
+PASS   and off again
+PASS A3: into the bridge
+PASS   down it (18 s, at (-8.40, 2.44, 9.51))
+PASS   aboard the Embraer E175 (11 s, at (-0.23, 2.44, 9.55))
+PASS   and off again
+PASS A4 is shut
+PASS A5 is shut
+PASS A6: into the bridge
+PASS   down it (18 s, at (-8.78, 2.76, 14.27))
+PASS   aboard the 737-800 (12 s, at (-0.23, 2.76, 14.25))
+PASS   and off again
+PASS A7: into the bridge
+PASS   down it (18 s, at (-8.88, 3.22, 12.52))
+PASS   aboard the Airbus A320 (10 s, at (-0.14, 3.22, 12.50))
+PASS   and off again
+PASS A8: into the bridge
+PASS   down it (17 s, at (-4.90, 2.44, 9.63))
+PASS   aboard the Embraer E175 (7 s, at (-0.15, 2.44, 9.55))
+PASS   and off again
+PASS B1: into the bridge
+PASS   down it (18 s, at (-5.28, 2.76, 14.30))
+PASS   aboard the 737-800 (7 s, at (-0.15, 2.76, 14.25))
+PASS   and off again
+PASS B2: into the bridge
+PASS   down it (18 s, at (-8.87, 3.22, 12.59))
+PASS   aboard the Airbus A320 (11 s, at (-0.14, 3.22, 12.50))
+PASS   and off again
+PASS B3: into the bridge
+PASS   down it (18 s, at (-8.40, 2.44, 9.51))
+PASS   aboard the Embraer E175 (11 s, at (-0.23, 2.44, 9.55))
+PASS   and off again
+PASS B4 is shut
+PASS B5 is shut
+PASS B6: into the bridge
+PASS   down it (19 s, at (-8.78, 2.76, 14.25))
+PASS   aboard the 737-800 (13 s, at (-0.23, 2.76, 14.25))
+PASS   and off again
+PASS B7: into the bridge
+PASS   down it (18 s, at (-8.88, 3.22, 12.59))
+PASS   aboard the Airbus A320 (10 s, at (-0.14, 3.22, 12.50))
+PASS   and off again
+PASS B8: into the bridge
+PASS   down it (18 s, at (-4.90, 2.44, 9.55))
+PASS   aboard the Embraer E175 (7 s, at (-0.15, 2.44, 9.55))
+PASS   and off again
+PASS C1: into the bridge
+PASS   down it (18 s, at (-5.28, 2.76, 14.30))
+PASS   aboard the 737-800 (7 s, at (-0.15, 2.76, 14.25))
+PASS   and off again
+PASS C2: into the bridge
+PASS   down it (18 s, at (-8.87, 3.22, 12.59))
+PASS   aboard the Airbus A320 (11 s, at (-0.14, 3.22, 12.50))
+PASS   and off again
+PASS C3: into the bridge
+PASS   down it (18 s, at (-8.40, 2.44, 9.51))
+PASS   aboard the Embraer E175 (11 s, at (-0.23, 2.44, 9.55))
+PASS   and off again
+PASS C4 is shut
+PASS C5 is shut
+PASS C6: into the bridge
+PASS   down it (19 s, at (-8.78, 2.76, 14.21))
+PASS   aboard the 737-800 (12 s, at (-0.23, 2.76, 14.25))
+PASS   and off again
+PASS C7: into the bridge
+PASS   down it (18 s, at (-8.88, 3.22, 12.59))
+PASS   aboard the Airbus A320 (10 s, at (-0.14, 3.22, 12.50))
+PASS   and off again
+PASS C8: into the bridge
+PASS   down it (17 s, at (-4.90, 2.44, 9.51))
+PASS   aboard the Embraer E175 (7 s, at (-0.15, 2.44, 9.55))
+PASS   and off again
+PASS the maintenance hangar has its insides
+FAIL you walk straight in
+33 FAILED
