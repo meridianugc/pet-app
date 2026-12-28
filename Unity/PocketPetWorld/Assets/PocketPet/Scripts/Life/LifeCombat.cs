@@ -783,6 +783,7 @@ namespace PocketPet
 
         void Hurt(float dmg, Vector3 at)
         {
+            if (suitOn) { SuitHurt(dmg, at); return; }
             if (InTank) { HurtRig(myTank, dmg * 1.5f, at); return; }
             if (InHeli) { HurtRig(myHeli, dmg * 1.2f, at); return; }
             if (InShip) { HurtRig(myShip, dmg, at); return; }

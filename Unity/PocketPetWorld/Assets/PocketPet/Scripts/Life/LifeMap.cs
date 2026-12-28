@@ -272,6 +272,8 @@ namespace PocketPet
         public void OpenMap(string view = null, string pick = null, string filter = null)
         {
             view = view ?? Save.abroad;
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            void Took(string part) { if (clock.ElapsedMilliseconds >= 40) PerfLog.Did("map " + part + " " + clock.ElapsedMilliseconds + " ms"); clock.Restart(); }
             var file = LandMap.Of(view); var built = LandHere != null && LandHere.Id == view ? LandHere : null;
             if (view != "" && file == null && built == null) { Toast("There's no map of " + LandName(view) + " yet."); return; }
             mapView = view; if (filter != null) mapFilter = filter; else if (pick != null) mapFilter = "All";
@@ -283,8 +285,9 @@ namespace PocketPet
             mapWorld = !away ? Town.World : built != null ? built.Area : file.area.R;
             mapSel = null; mapDrop = null;
             mapRoads.Clear(); mapDistricts.Clear(); mapRouteSegs.Clear(); mapChips.Clear();
-            mapPlaces = MapPlaces(out var districts);
-            MapHeader(card);
+            Took("window");
+            mapPlaces = MapPlaces(out var districts); Took("places");
+            MapHeader(card); Took("header");
 
             // The map viewport.
             float vw = 1180, vh = body.rect.height > 10 ? body.rect.height : 676;
@@ -298,6 +301,7 @@ namespace PocketPet
             var content = Ui.Rect("Content", pane);
             Ui.Place(content, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, mapWorld.size * mapBase);
             if (built != null) MapArt.Lay(built, content, mapWorld.center, mapBase); else if (away) LayBits(file.Bits, content, mapWorld.center, mapBase, mapWorld.size * mapBase); else DrawMapBase(content);
+            Took("ground");
 
             mapOverlay = Ui.Rect("Overlay", pane);
             Ui.Place(mapOverlay, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(vw, vh));
@@ -309,10 +313,11 @@ namespace PocketPet
                 var sh = t.gameObject.AddComponent<Outline>(); sh.effectColor = new Color(0.05f, 0.08f, 0.12f, 0.55f); sh.effectDistance = new Vector2(1.5f, -1.5f);
                 mapDistricts.Add((t, at));
             }
-            BuildRoadLabels();
+            BuildRoadLabels(); Took("street names");
             mapRouteLayer = Ui.Rect("Route", mapOverlay);
             Ui.Stretch(mapRouteLayer);
             foreach (var p in mapPlaces) MakeMark(p);
+            Took("pins");
 
             mapSelRing = Ring(mapOverlay, Color.white, 40);
             mapSelRing.gameObject.SetActive(false);
@@ -388,9 +393,9 @@ namespace PocketPet
 
             bool here = MeOnMap(view); bool way = waypoint != null && mapWorld.Contains(Flat2(waypoint.Value));
             mapRoute = way && here && !OffMap ? RoadRoute(MePos, waypoint.Value) : null;
-            BuildRouteSegs();
+            BuildRouteSegs(); Took("route");
             PaintChips();
-            FillMapList();
+            FillMapList(); Took("list");
             var want = pick != null ? mapPlaces.Find(p => p.Own != null && p.Own.Key == pick) : way ? mapPlaces.Find(p => p.Name == waypointName) : null;
             ShowPicked(want);
 

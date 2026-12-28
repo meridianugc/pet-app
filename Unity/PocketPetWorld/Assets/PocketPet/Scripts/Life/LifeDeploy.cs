@@ -880,7 +880,7 @@ namespace PocketPet
             {
                 t += Time.deltaTime;
                 float k = t / secs;
-                if (go.GetComponent<ParticleSystem>() == null) go.transform.localScale = Vector3.one * Mathf.Lerp(2, size, Mathf.Sqrt(k));
+                if (go.GetComponent<ParticleSystem>() == null) { float s = Mathf.Lerp(2, size, Mathf.Sqrt(k)); go.transform.localScale = go.name == "Foam ring" ? new Vector3(s, 0.02f, s) : Vector3.one * s; }
                 if (l != null) l.intensity = Mathf.Lerp(8, 0, k);
                 yield return null;
             }

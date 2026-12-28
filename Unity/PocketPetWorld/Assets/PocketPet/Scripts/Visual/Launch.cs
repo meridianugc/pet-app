@@ -13,7 +13,12 @@ namespace PocketPet
     {
 #if UNITY_IOS && !UNITY_EDITOR
         [DllImport("__Internal")] static extern double PocketPetSinceStart();
+        // The loading screen over it all (PocketPetLoading.mm): a step is done, and the game is there.
+        [DllImport("__Internal")] static extern void PocketPetLoadingStep();
+        [DllImport("__Internal")] static extern void PocketPetLoadingDone();
 #else
+        static void PocketPetLoadingStep() { }
+        static void PocketPetLoadingDone() { }
         static double PocketPetSinceStart() { try { return (DateTime.Now - Process.GetCurrentProcess().StartTime).TotalSeconds; } catch (Exception) { return 0; } }
 #endif
         static readonly List<(string what, double ms)> steps = new List<(string, double)>();
@@ -32,7 +37,7 @@ namespace PocketPet
         }
 
         /// Everything since the last call was this step.
-        public static void Did(string what) { if (!on) return; steps.Add((what, Since(from))); from = Now; }
+        public static void Did(string what) { if (!on) return; steps.Add((what, Since(from))); PocketPetLoadingStep(); from = Now; }
 
         /// Runs the steps one after the other and times each.
         public static void Run(params Action[] all) { foreach (var a in all) { a(); Did(a.Method.Name); } }
@@ -47,7 +52,7 @@ namespace PocketPet
         public static string End(int most)
         {
             if (!on) return "";
-            on = false;
+            on = false; PocketPetLoadingDone();
             double world = steps.Sum(s => s.ms);
             return $"LAUNCH {PocketPetSinceStart():0.0} s: {before:0.0} s before the game's code ran (engine {engine:0.0}), {world / 1000:0.0} s building the world, script memory cleaned {GC.CollectionCount(0) - cleaned} times. Shared jobs: "
                 + string.Join(", ", jobs.OrderByDescending(j => j.Value.ms).Select(j => $"{j.Key} {j.Value.ms / 1000:0.0} s ({j.Value.n})"))

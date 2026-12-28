@@ -35,6 +35,7 @@ namespace PocketPet.EditorTools
             importer.generateMeshLods = p.Contains("/Packs/Cars/") || p.Contains("/Packs/Vehicles/") || p.Contains("/Packs/Guns/") || p.Contains("/Packs/Malibu/headland") || (p.Contains("/Packs/Malibu/bluff") && !p.Contains("-"));
             if (p.Contains("/bl-moto-")) { importer.isReadable = false; importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.meshCompression = ModelImporterMeshCompression.Medium; }
             if (p.Contains("/Packs/Guns/")) { importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.meshCompression = ModelImporterMeshCompression.Medium; }
+            if (p.Contains("/Packs/Suit/")) { importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.meshCompression = ModelImporterMeshCompression.Low; }
         }
 
         // Recorded engine loops: ADPCM keeps the loop points sample-exact (no Vorbis gap at the seam).

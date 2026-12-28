@@ -58,7 +58,7 @@ namespace PocketPet
                 own.Add(m); return mats[i] = m;
             }
 
-            var data = file.GetData<byte>(); int o = 4;
+            using var data = new Unity.Collections.NativeArray<byte>(WarPack.Open(file.bytes), Unity.Collections.Allocator.Persistent); int o = 4;
             int Int() { int v = data.GetSubArray(o, 4).Reinterpret<int>(1)[0]; o += 4; return v; }
             float Num() { float v = data.GetSubArray(o, 4).Reinterpret<float>(1)[0]; o += 4; return v; }
             int pieces = Int(), squares = Int(); Int();
