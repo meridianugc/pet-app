@@ -70,7 +70,9 @@ namespace PocketPet
         /// The country you're out and about in, or null at home (and inside, up in the air or on a train).
         Abroad.Land LandHere { get { var l = Abroad.Here; return l != null && l.Built && !Inside && l.Area.Contains(Flat2(MePos)) ? l : null; } }
 
-        Vector3 MePos => InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
+        Vector3 MePos => InCar && MyCar != null ? MyCar.transform.position : YouAt;
+        /// Where you stand, with your feet on the ground there: abroad your place on the map is kept flat and only your body is lifted.
+        Vector3 YouAt { get { var p = You.transform.position; if (p.z < -5000 && p.y < 0.05f && p.y > -0.05f && !Inside && Basement.Here == null) p.y = Abroad.Feet; return p; } }
 
         Action wayArrive; bool wayQuiet;      // the story's own waypoints come and go without a word
 

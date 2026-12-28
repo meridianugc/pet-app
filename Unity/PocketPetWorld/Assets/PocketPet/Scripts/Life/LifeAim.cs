@@ -67,8 +67,8 @@ namespace PocketPet
             bool fight = on || windowOut || !tossGone || foes.Exists(f => f.Active ? f.Team != 1 || Save.wanted >= 2 : f.Down ? Time.time - f.DownAt < 5 : f.Last != Ending.None);
             if (fight && !rangeOn && !Sniping && !InTank && !InHeli && !InShip && !InJet && !InPlane)
             {
-                var c = InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
-                FightMap.Tick(c, c.y < 0.05f && c.y > -0.05f ? SandFeet.Ground(c) : InCar ? 0 : c.y, !Deployed && !InTower && ShopIn == null && You.InTown(c), WalkableHere);
+                var c = InCar && MyCar != null ? MyCar.transform.position : YouAt;
+                FightMap.Tick(c, c.y < 0.05f && c.y > -0.05f ? SandFeet.Ground(c) : InCar && c.z > -5000 ? 0 : c.y, !Deployed && !InTower && ShopIn == null && You.InTown(c), WalkableHere);
                 Bullets.Floor(FightMap.Ground);
             }
             else FightMap.Stop();
@@ -89,7 +89,7 @@ namespace PocketPet
             var cam = Rig.Cam.transform;
             var from = cam.position; var dir = cam.forward;
             // Start past yourself, so you're never in your own way.
-            float past = Mathf.Max(0.3f, Vector3.Dot(You.transform.position + Vector3.up * 1.2f - from, dir) + 0.35f);
+            float past = Mathf.Max(0.3f, Vector3.Dot(YouAt + Vector3.up * 1.2f - from, dir) + 0.35f);
             from += dir * past;
             aimPoint = from + dir * 90;
             float far = 90;
@@ -106,7 +106,7 @@ namespace PocketPet
                 aimPoint = from + dir * far;
             }
             Help(cam, dt);
-            if (Shooty && !(inCover && !Aiming)) You.AimYaw = Quaternion.LookRotation(Flat(aimPoint - You.transform.position) + dir * 1e-3f).eulerAngles.y;
+            if (Shooty && !(inCover && !Aiming)) You.AimYaw = Quaternion.LookRotation(Flat(aimPoint - YouAt) + dir * 1e-3f).eulerAngles.y;
 
             if (heldGun != null)
             {
@@ -115,7 +115,7 @@ namespace PocketPet
                 hold.Raise = Shooty && rollLeft <= 0 && vaultAt < 0 ? 1 : 0;
                 hold.Blind = blind;
                 hold.Reload = reloadUntil > 0 ? Mathf.Clamp(1 - (reloadUntil - Time.time) / Arms.ReloadTime(GunNow), 0.01f, 1) : 0;
-                var g = You.transform.position + Vector3.up * GunHeight;
+                var g = YouAt + Vector3.up * GunHeight;
                 var to = aimPoint - g;
                 hold.Pitch = Shooty ? Mathf.Clamp(-Mathf.Atan2(to.y, Mathf.Max(0.5f, Flat(to).magnitude)) * Mathf.Rad2Deg, -45, 40) : 0;
                 if (hold.Reload > 0.2f && !magOut) { magOut = true; DropMagazine(hold); }
@@ -128,7 +128,7 @@ namespace PocketPet
         void DropMagazine(GunHold hold)
         {
             var gun = Arms.Guns[GunNow];
-            float floor = FightMap.On ? FightMap.Ground : You.transform.position.y;
+            float floor = FightMap.On ? FightMap.Ground : YouAt.y;
             if (gun.Type == Arms.Revolver) { for (int i = 0; i < Mathf.Min(6, gun.Mag); i++) Bullets.Case(hold.Port, hold.transform.right * 0.3f - Vector3.up * 0.4f, false); return; }
             if (gun.Type == Arms.Shotgun && gun.Key != "saiga12") return;
             if (gun.Key == "garand" || gun.Key == "win94" || gun.Key == "mosin") return;
@@ -136,7 +136,7 @@ namespace PocketPet
         }
 
         /// How high the gun is, for where a bullet starts.
-        float GunHeight => Mathf.Max(0.45f, (Rig.Eyes ? 1.54f : 1.42f) - crouchNow * 0.52f) + (inCover && firing && !Aiming && cover.Low ? 0.55f : 0) + (FightMap.On ? FightMap.Ground - You.transform.position.y : 0);
+        float GunHeight => Mathf.Max(0.45f, (Rig.Eyes ? 1.54f : 1.42f) - crouchNow * 0.52f) + (inCover && firing && !Aiming && cover.Low ? 0.55f : 0) + (FightMap.On ? FightMap.Ground - YouAt.y : 0);
 
         // ---------- The help ----------
 
@@ -153,14 +153,14 @@ namespace PocketPet
             {
                 float a = Vector3.Angle(cam.forward, p - cam.position);
                 if (a >= best) return;
-                if (f != null && FightMap.On && !FightMap.Clear(You.transform.position + Vector3.up * GunHeight, p)) return;
+                if (f != null && FightMap.On && !FightMap.Clear(YouAt + Vector3.up * GunHeight, p)) return;
                 best = a; at = p; helpFoe = f; vel = v;
             }
             float range = Arms.Guns[Mathf.Max(0, GunNow)].Range * 1.8f;
             if (rangeOn) { for (int i = 0; i < ShopIn.Targets.Count; i++) if (targetUp[i] > 0.8f && targetLeft[i] > 0) Look(ShopIn.Targets[i].TransformPoint(new Vector3(0, 1.15f, 0)), null, Vector3.zero); }
             else foreach (var f in foes)
             {
-                if (!f.Active || Flat(f.Pos - You.transform.position).sqrMagnitude > range * range) continue;
+                if (!f.Active || Flat(f.Pos - YouAt).sqrMagnitude > range * range) continue;
                 var b = BodyParts.Of(f.Body);
                 Look(b.Chest, f, Vector3.zero);
                 if (Aiming) Look(b.Head, f, Vector3.zero);      // aim high and it helps you high
@@ -219,7 +219,7 @@ namespace PocketPet
         void FireShot(Arms.Gun gun, int g)
         {
             var hold = heldGun != null ? heldGun.GetComponent<GunHold>() : null;
-            var start = You.transform.position + Vector3.up * GunHeight;
+            var start = YouAt + Vector3.up * GunHeight;
             var muzzle = Muzzle(heldGun, start + You.transform.forward * 0.4f);
             var line = aimPoint - start;
             if (Vector3.Dot(Flat(line), Quaternion.Euler(0, Rig.Yaw, 0) * Vector3.forward) < 0.2f) line = Rig.Cam.transform.forward;    // something right against the barrel
@@ -326,7 +326,7 @@ namespace PocketPet
                 else
                 {
                     if (!InCar && !dying && BodyParts.Of(You.Look).Ray(from, d, far, out float at, out var p)) { far = at; me = true; part = p; }
-                    else if (!InCar && Near(from, d, far, You.transform.position + Vector3.up) < 1.3f) suppressedAt = Time.time;
+                    else if (!InCar && Near(from, d, far, YouAt + Vector3.up) < 1.3f) suppressedAt = Time.time;
                     foreach (var a in allies) if (a.Active && BodyParts.Of(a.Body).Ray(from, d, far, out float at2, out var p2)) { far = at2; ally = a; me = false; part = p2; }
                 }
                 var end = from + d * far; gone += far;
@@ -375,7 +375,7 @@ namespace PocketPet
             if (Time.time - landSoundAt > 0.05f)
             {
                 landSoundAt = Time.time;
-                float loud = Mathf.Clamp01(1 - (h.Point - You.transform.position).magnitude / 32) * 0.5f;
+                float loud = Mathf.Clamp01(1 - (h.Point - YouAt).magnitude / 32) * 0.5f;
                 Sfx(kind == Bullets.Kind.Glass ? "impactGlass_light_001" : kind == Bullets.Kind.Metal ? (Random.value < 0.5f ? "impactPlate_light_000" : "impactTin_medium_001") : "impactGeneric_light_002", loud);
             }
             var at = h.Point; var n = h.Normal;
@@ -384,7 +384,7 @@ namespace PocketPet
             void Crack()
             {
                 Bullets.Burst(at, n, d, Bullets.Kind.Glass, power); Bullets.Mark(at + n * 0.004f, n, Bullets.Kind.Glass, power);
-                if ((at - You.transform.position).sqrMagnitude < 30 * 30) Sfx("impactGlass_light_001", 0.35f);
+                if ((at - YouAt).sqrMagnitude < 30 * 30) Sfx("impactGlass_light_001", 0.35f);
             }
             bool asked = GunProbe.Ask(from, d, h.Distance, 0.12f, car != null ? 1.3f : 0.45f, look =>
             {

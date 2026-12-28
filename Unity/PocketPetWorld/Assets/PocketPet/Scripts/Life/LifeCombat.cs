@@ -171,7 +171,7 @@ namespace PocketPet
             OutfittersTick();
 
             bool onFoot = !InCar && !InTank && !InHeli && !InShip && !InJet && !InPlane && Hud.Walking && creator == null && !Sniping;
-            bool show = !fistsOn && !InLockup && !InPrison && (CanFight || Deployed || Save.dealOn || Fought) && onFoot && !Hud.Busy && (Deployed || !AtWork && (rangeOn || UnderFight && !garageRide || RaidHere || InTower || ShopFight || (ShopIn == null && You.InTown(You.transform.position))));
+            bool show = !fistsOn && !InLockup && !InPrison && (CanFight || Deployed || Save.dealOn || Fought) && onFoot && !Hud.Busy && (Deployed || !AtWork && (rangeOn || UnderFight && !garageRide || RaidHere || InTower || ShopFight || (ShopIn == null && You.InTown(YouAt))));
             if (combatUi.gameObject.activeSelf != show) combatUi.gameObject.SetActive(show);
             if (!show) firing = false;
             bool slim = Dash.MapShown;      // the map in the corner already shows health and armor
@@ -192,7 +192,7 @@ namespace PocketPet
 
             // Step back outside while the police are shooting (or Vipers are on you) and the gun
             // comes straight back out, so you're not caught empty-handed at the door.
-            bool outside = onFoot && !AtWork && ((ShopIn == null && You.InTown(You.transform.position)) || RaidHere || UnderFight);
+            bool outside = onFoot && !AtWork && ((ShopIn == null && You.InTown(YouAt)) || RaidHere || UnderFight);
             if (outside && !wasOutside && !gunOut && !fistsOn && !rangeOn && (Save.gun >= 0 || Save.knife >= 0) && CanFight
                 && (Save.wanted >= 2 || foes.Exists(f => f.Active && f.Team == 0 && !f.Calm)))
             {
@@ -370,13 +370,13 @@ namespace PocketPet
 
             FireShot(gun, g);
             if (rangeOn) rangeShots++;
-            else if (UnderFight) { if (Silenced(g)) Noise(You.transform.position, QuietReach(gun), 0, true); }
-            else if (You.InTown(You.transform.position))
+            else if (UnderFight) { if (Silenced(g)) Noise(YouAt, QuietReach(gun), 0, true); }
+            else if (You.InTown(YouAt))
             {
                 bool quiet = Silenced(g);
-                if (quiet) Noise(You.transform.position, QuietReach(gun), 0, true);
-                if (quiet) Witnessed(You.transform.position, QuietReach(gun) * 0.8f, true);
-                else if (Save.wanted > 0 || AnybodyHears(You.transform.position)) ShotsFired();
+                if (quiet) Noise(YouAt, QuietReach(gun), 0, true);
+                if (quiet) Witnessed(YouAt, QuietReach(gun) * 0.8f, true);
+                else if (Save.wanted > 0 || AnybodyHears(YouAt)) ShotsFired();
             }
         }
 
@@ -416,7 +416,7 @@ namespace PocketPet
             bool quiet = mine && quietShot;
             if (mine) firedAt = Time.time;
             if (!quiet) { Alarm(from); LoudShot(from, mine); }
-            float dist = (from - You.transform.position).magnitude;
+            float dist = (from - YouAt).magnitude;
             PlayClip(Arms.Sound(quiet ? "suppressed" : Arms.ShotSound(g)), Mathf.Clamp01(1.1f - dist / 45f) * (mine ? 0.55f : 0.42f));
             Bullets.Fired(from, to, FlashSize(gun) * (quiet ? 0.28f : 1), false, gun.Type == Arms.Shotgun ? 4 : 1, 0.05f);
         }
@@ -436,8 +436,9 @@ namespace PocketPet
             string model = like != null ? like.Model : team == 1 ? (Random.value < 0.5f ? "Casual3_Male" : "Casual3_Female") : Avatar.Bodies[Random.Range(0, 5)].model;
             var body = Avatar.Spawn(Town.transform, model, like != null ? like.Skin : Random.Range(0, 6), like != null ? like.Hair : Random.Range(0, 8), top >= 0 ? top : team == 1 ? (Save.wanted >= 4 ? 106 : 102) : 4, bottom >= 0 ? bottom : team == 1 ? (Save.wanted >= 4 ? 106 : 102) : 1, name ?? (team == 1 ? "Officer" : "Viper"));
             body.Mirror = true;
+            if (at.z < -5000) at.y = PocketPet.Town.GroundY(at.x, at.z, at.y > 0.05f || at.y < -0.05f ? at.y : YouAt.y);
             body.transform.position = at;
-            body.transform.rotation = Quaternion.LookRotation(Flat(You.transform.position - at) + Vector3.forward * 1e-4f);
+            body.transform.rotation = Quaternion.LookRotation(Flat(YouAt - at) + Vector3.forward * 1e-4f);
             body.Play("idle", false, true);
             var f = new Foe { Body = body, Team = team, Hp = hp, Gun = gun, Fight = fight, Engaged = Time.time, NextShot = Time.time + Random.Range(0.8f, 1.8f), Strafe = Random.value < 0.5f ? -1 : 1, StrafeFlip = Time.time + Random.Range(1.5f, 3f) };
             if (team == 1)
@@ -460,7 +461,7 @@ namespace PocketPet
 
         void FoesTick(float dt)
         {
-            var me0 = You.transform.position;
+            var me0 = YouAt;
             bool hidden0 = InCar || HiddenAt(me0) && !ShopFight || Sniping;   // up on a roof, nobody down here can see you
             for (int i = foes.Count - 1; i >= 0; i--)
             {
@@ -628,7 +629,7 @@ namespace PocketPet
             {
                 var spot = me + Quaternion.Euler(0, Random.Range(0, 360f), 0) * Vector3.forward * Random.Range(9f, 14f);
                 if (!WalkableHere(spot) || !Clear(spot, me)) continue;
-                f.Body.transform.position = spot;
+                f.Body.transform.position = spot; OnGround(f);
                 f.Engaged = Time.time;
                 return;
             }
@@ -644,6 +645,9 @@ namespace PocketPet
             EndHit(false, "You left the shootout, so the Vipers took " + BlockName(b) + ". Win it back later.");
         }
 
+        /// Abroad the ground isn't flat: their feet stay on it.
+        static void OnGround(Foe f) { var p = f.Pos; if (p.z >= -5000) return; p.y = PocketPet.Town.GroundY(p.x, p.z, p.y); f.Body.transform.position = p; }
+
         void Step(Foe f, Vector3 dir, float speed, float dt, bool loose)
         {
             var p = f.Pos;
@@ -656,6 +660,7 @@ namespace PocketPet
                 if (ok(p + side * speed * dt + side * 0.3f)) f.Body.transform.position = p + side * speed * dt;
                 else f.Strafe = -f.Strafe;
             }
+            OnGround(f);
         }
 
         /// Is the line between two people clear of buildings, trees and walls? (Cover works both ways.)
@@ -679,7 +684,7 @@ namespace PocketPet
         Vector3 EyeOf(Vector3 p)
         {
             float h = 1.55f;
-            if ((p - You.transform.position).sqrMagnitude < 0.02f) h -= crouchNow * 0.55f;
+            if (Flat(p - YouAt).sqrMagnitude < 0.02f) h -= crouchNow * 0.55f;
             return new Vector3(p.x, FightMap.Ground + h, p.z);
         }
 
@@ -691,7 +696,7 @@ namespace PocketPet
             if (f.Body == null || f.Down) return;
             var dir = ShotDir(at);
             f.HitAt = at; f.HitDir = dir; f.HitPower = lastShotPower;
-            f.Place = You.transform.position;
+            f.Place = YouAt;
             if (part == BodyParts.Part.Head && KnocksOffHelmet(f, at, dir)) return;
             bool body = part == BodyParts.Part.Chest, vest = body && f.Armor > dmg * 0.5f;
             Sfx("impactSoft_medium_00" + Random.Range(0, 2), 0.5f);
@@ -770,7 +775,7 @@ namespace PocketPet
             foreach (var f in foes)
             {
                 if (f.Down && f.Body != null) { if (!f.Body.Limp) LetGo(f, 0.4f); if (f.Held != null) Destroy(f.Held); continue; }
-                if (f.Last != Ending.None && f.Body != null && !Deployed && !InTower && (f.Pos - You.transform.position).sqrMagnitude < 70 * 70) { keep.Add(f); continue; }
+                if (f.Last != Ending.None && f.Body != null && !Deployed && !InTower && (f.Pos - YouAt).sqrMagnitude < 70 * 70) { keep.Add(f); continue; }
                 Remove(f);
             }
             foes.Clear(); foes.AddRange(keep);
@@ -792,10 +797,10 @@ namespace PocketPet
             if (Shooting && !tourDies) Save.hp = Mathf.Max(Save.hp, 35);
             var c = hurt.color; c.a = Mathf.Min(0.42f, c.a + 0.22f); hurt.color = c;
             var dir = ShotDir(at);
-            if (vestHit) { Spark(at, true); Gore.Hit(at, dir, You.transform.position.y, lastShotPower * 0.4f); }
+            if (vestHit) { Spark(at, true); Gore.Hit(at, dir, YouAt.y, lastShotPower * 0.4f); }
             else
             {
-                Gore.Hit(at, dir, You.transform.position.y, lastShotPower * 0.8f);
+                Gore.Hit(at, dir, YouAt.y, lastShotPower * 0.8f);
                 if (!InCar) { Gore.Wound(You.Look, at); YouHit(dir, dmg, at); }
                 Gore.ScreenHit(Hud.Root, Mathf.Clamp01(dmg / 25f));
             }
@@ -871,7 +876,7 @@ namespace PocketPet
                 Save.wanted = 1;
                 lostFor = 0;
                 copClock = 2.5f;
-                Toast(why ?? "Shots fired! Maple Police are on the way. Get out of sight to lose them.", true);
+                Toast(why ?? "Shots fired! " + (Abroad.Here == null ? "Maple Police" : "The police") + " are on the way. Get out of sight to lose them.", true);
             }
             else lostFor = Mathf.Min(lostFor, LoseTime * 0.4f);
         }
@@ -886,7 +891,7 @@ namespace PocketPet
                 foreach (var f in foes) if (f.Team == 1 && f.Active) { f.Leaving = true; f.DownAt = Time.time; }
                 return;
             }
-            var me = You.transform.position;
+            var me = YouAt;
             bool hidden = HiddenAt(me);
             int cops = foes.FindAll(f => f.Team == 1 && f.Active).Count;
             copClock -= dt;
@@ -896,7 +901,7 @@ namespace PocketPet
                 for (int tries = 0; tries < 14; tries++)
                 {
                     var spot = me + Quaternion.Euler(0, Random.Range(0, 360f), 0) * Vector3.forward * Random.Range(22f, 30f);
-                    if (!Town.Walkable(spot) || !Town.World.Contains(new Vector2(spot.x, spot.z))) continue;
+                    if (!Town.Walkable(spot) || !Town.World.Contains(new Vector2(spot.x, spot.z)) && Abroad.Here != Abroad.Coast) continue; spot.y = me.z < -5000 ? me.y : 0;
                     SpawnFoe(1, spot, Save.wanted >= 4 ? 4 : Save.wanted >= 3 ? 2 : 0, 55 + Save.wanted * 10, false);
                     break;
                 }
@@ -938,7 +943,7 @@ namespace PocketPet
         void NoteWeapons(bool show, bool onFoot)
         {
             string line = "WEAPONS: Fire button " + (show ? "shown" : "hidden") + ", guns " + Save.guns.Count + ", in hand " + Save.gun + ", knives " + Save.knives.Count + ", Vic " + Save.dealOn + ", on foot " + onFoot
-                + ", at work " + AtWork + ", inside " + (ShopIn != null ? ShopIn.name : "no") + ", in town " + You.InTown(You.transform.position) + ", screen open " + Hud.Busy + ", arrests " + Save.arrests + ", errors " + GlitchesIn("CombatTick");
+                + ", at work " + AtWork + ", inside " + (ShopIn != null ? ShopIn.name : "no") + ", in town " + You.InTown(YouAt) + ", screen open " + Hud.Busy + ", arrests " + Save.arrests + ", errors " + GlitchesIn("CombatTick");
             if (line == weaponsNoted) return;
             weaponsNoted = line; if (Perf != null) Perf.Write(line);
         }
