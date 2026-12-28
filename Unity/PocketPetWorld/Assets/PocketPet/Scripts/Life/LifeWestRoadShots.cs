@@ -26,7 +26,7 @@ namespace PocketPet
 
         IEnumerator WestRoadTour(Func<string, float, IEnumerator> snap, Action<string> note)
         {
-            var land = Abroad.Coast; note(""); yield return WestWalls(land, note, snap); yield return snap("1797-walls-checked", 1); WestLanes(land, note); yield return null; WestClosed(land, note); yield return null;
+            var land = Abroad.Coast; note(""); yield return WestWalls(land, note, snap); yield return snap("1797-walls-checked", 1); WestLanes(land, note); yield return null; WestClosed(land, note); yield return null; yield return WestDoorCheck(snap, note);
             Save.minute = 13 * 60; if (!InCar) { MyCar.gameObject.SetActive(true); EnterCar(); } Hud.CloseModal(); Rig.Bounds = Town.CamBounds;
             yield return WestDrives(snap, note, r => !r.City); note(WestWhole());
         }

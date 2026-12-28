@@ -33,6 +33,8 @@ namespace PocketPet
         public LocalMemo Memo;
         public readonly List<WalkNet.Place> ByHome = new List<WalkNet.Place>(), ByWork = new List<WalkNet.Place>();
         internal StreetCrowd.Passer Walk;
+        /// Somebody nobody follows about the streets (out west): they're home whenever they aren't at work.
+        internal Func<float> Clock;
 
         /// Somebody whose job is the street itself: the mail, or the beat.
         public enum Duty { None, Mail, ByTheBook, OnTheTake, KindCop }
@@ -46,7 +48,7 @@ namespace PocketPet
         public string Name => First + " " + Last;
         public bool Female => Model.Contains("Female");
         /// Behind their own front door right now.
-        public bool AtHome => Walk != null && Walk.Now == StreetCrowd.Doing.Inside && Walk.Here == Home;
+        public bool AtHome => Clock != null ? Clock() is var m && (Resting(m) || m < Starts || m >= Ends) : Walk != null && Walk.Now == StreetCrowd.Doing.Inside && Walk.Here == Home;
         public bool AtWork => Walk != null && Walk.Now == StreetCrowd.Doing.Inside && Walk.Here == Work;
         /// Home with the lights off.
         public bool Asleep(float minute) => AtHome && Resting(minute);
@@ -216,6 +218,14 @@ namespace PocketPet
             bool Homes(WalkNet.Place p) => p.K == WalkNet.Kind.Home; bool Shops(WalkNet.Place p) => p.K == WalkNet.Kind.Shop || p.K == WalkNet.Kind.Food;
             Give(Local.Duty.Mail, new Vector3(-20, 0, -10), Homes, 60, 9.5f, 15, 1.4f); Give(Local.Duty.Mail, new Vector3(80, 0, -185), Homes, 60, 9.5f, 15, 1.4f);
             Give(Local.Duty.KindCop, new Vector3(20, 0, -62), Shops, 24, 7, 15, 2.2f); Give(Local.Duty.OnTheTake, new Vector3(60, 0, -112), Shops, 24, 15, 23, 2.2f); Give(Local.Duty.ByTheBook, new Vector3(430, 0, -254), Shops, 24, 8, 18, 2.2f);
+        }
+
+        /// Somebody who lives behind a door out west. They aren't one of the neighbors, and nobody gossips about them.
+        public static Local Stranger(int i, WalkNet.Place home, System.Func<float> clock)
+        {
+            var rng = new System.Random(i * 7919 + 17); var body = Avatar.Bodies[(i * 5 + 3) % Avatar.Bodies.Length].model; bool her = body.Contains("Female"); if (body == "Chef_Female" || body == "Doctor_Female_Young") body = "Casual2_Female";
+            var l = new Local { Index = i, First = (her ? Women : Men)[i / 2 % 30], Last = Lasts[i * 7 % Lasts.Length], Model = body, Trait = (Local.Habit)rng.Next(8), Skin = rng.Next(6), Hair = rng.Next(8), Top = rng.Next(12), Bottom = rng.Next(8), Home = home, Work = home, Clock = clock };
+            l.Id = "west" + i; l.Starts = 8 * 60 + rng.Next(8) * 15; l.Ends = l.Starts + 8 * 60 + 30; l.Up = l.Starts - 60; l.Bed = 22 * 60 + rng.Next(6) * 15; l.Memo = new LocalMemo { id = l.Id }; return l;
         }
 
         static void Add(WalkNet net, WalkNet.Place home, WalkNet.Place work)
