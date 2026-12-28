@@ -36,7 +36,7 @@ namespace PocketPet
     public class AirlineSave
     {
         public string name = "", hex = "#12315E", trim = "#2D6CDF"; public double clock = 6 * 60; public float stars = 3, fame, hands; public int purse, day, nextRoute = 1, trips, people, paid, rivalAt, oddsFlown; public long earned; public bool open;
-        public bool noRings; public List<int> gates = new List<int>(); public List<AirRoute> routes = new List<AirRoute>(); public List<AirHand> crew = new List<AirHand>(), asking = new List<AirHand>(); public List<AirBuzz> buzz = new List<AirBuzz>(); public List<AirGuest> guests = new List<AirGuest>(); public List<string> news = new List<string>(), rights = new List<string>(), odds = new List<string>(); public List<AirFoe> foes = new List<AirFoe>(); public List<AirLoad> loads = new List<AirLoad>(); public int nextLoad, nights; public double nextSpecial, agent; public float eye; public List<int> hidLately = new List<int>(); public AirTerm term = new AirTerm(); public AirWar war = new AirWar();     // rights: cities you may land at
+        public AirShowSave show = new AirShowSave(); public bool noRings; public List<int> gates = new List<int>(); public List<AirRoute> routes = new List<AirRoute>(); public List<AirHand> crew = new List<AirHand>(), asking = new List<AirHand>(); public List<AirBuzz> buzz = new List<AirBuzz>(); public List<AirGuest> guests = new List<AirGuest>(); public List<string> news = new List<string>(), rights = new List<string>(), odds = new List<string>(); public List<AirFoe> foes = new List<AirFoe>(); public List<AirLoad> loads = new List<AirLoad>(); public int nextLoad, nights; public double nextSpecial, agent; public float eye; public List<int> hidLately = new List<int>(); public AirTerm term = new AirTerm(); public AirWar war = new AirWar();     // rights: cities you may land at
     }
 
     /// How the airline runs: who wants to fly, when planes leave and come back, what it earns, how people feel about it.
@@ -61,6 +61,7 @@ namespace PocketPet
         {
             "sr22" => (1500, 330, 3.0f), "baron" => (2300, 370, 3.0f), "caravan" => (1700, 310, 2.7f), "dhc6" => (1400, 300, 2.9f), "kingair" => (3300, 540, 4.2f), "cj4" => (3900, 800, 5.6f), "lear" => (3300, 830, 5.2f), "g650" => (13500, 920, 8.2f),
             "cv440" => (1900, 460, 1.7f), "atr72" => (1500, 510, 1.35f), "e175" => (4000, 830, 1.35f), "737" => (5600, 830, 1.12f), "a320" => (6100, 830, 1.12f), "787" => (14100, 905, 1.35f), 
+            "p51" or "pitts" or "extra" or "geebee" => (1, 300, 0),      // one seat: nobody books it
             "cub" => (420, 125, 3.4f), "a5" => (680, 165, 3.8f), "kestrel" => (1800, 340, 3.0f), "kodiak" => (2000, 320, 2.75f), "dhc6s" => (1500, 315, 2.95f), "pc12" => (3300, 520, 4.0f), "dc3" => (2400, 300, 1.8f), "sf50" => (2200, 560, 5.2f), "lear45" => (3700, 835, 5.4f), "cl650" => (7400, 870, 6.8f), "f8x" => (11900, 910, 8.0f),
             "dash8" => (2000, 640, 1.35f), "crj7" => (2700, 830, 1.35f), "a220" => (6300, 830, 1.24f), "max8" => (6500, 838, 1.17f), "a321" => (7400, 833, 1.12f), "757" => (7200, 850, 1.13f), "767" => (11000, 850, 1.28f), "a330" => (13400, 870, 1.33f), "777" => (13600, 905, 1.42f),
             "737f" => (5400, 830, 1.12f), "767f" => (8200, 850, 1.28f), "747f" => (9200, 910, 1.45f), "conc" => (7200, 2150, 3.9f), _ => (14300, 910, 1.55f),

@@ -34,9 +34,11 @@ namespace PocketPet
                     edges++; float x0 = q.x, z0 = q.y, x1 = q.x + 1, z1 = q.y + 1;
                     if (s.x > 0) x0 -= 0.5f; else if (s.x < 0) x1 += 0.5f; else if (s.y > 0) z0 -= 0.5f; else z1 += 0.5f;
                     if (wall) { if (s.x > 0) x1 = x0 + 1.2f; else if (s.x < 0) x0 = x1 - 1.2f; else if (s.y > 0) z1 = z0 + 1.2f; else z0 = z1 - 1.2f; }
-                    if (!scan.Stands(x0, z0, x1, z1) && !(scan.FloorAt(q.x + 0.5f, q.y + 0.5f) < scan.FloorAt(c.x + 0.5f, c.y + 0.5f) - 0.4f) && !HoleOrWater(q, c) && !bad.Contains(q)) bad.Add(q);      // the edge of a pool is something you see
+                    if (!scan.Stands(x0, z0, x1, z1) && !(scan.FloorAt(q.x + 0.5f, q.y + 0.5f) < scan.FloorAt(c.x + 0.5f, c.y + 0.5f) - 0.4f) && !HoleOrWater(q, c) && !GateDoor(q) && !bad.Contains(q)) bad.Add(q);      // the edge of a pool is something you see
                 }
             }
+            // An open gate at Maple isn't a wall: step into it and you're on the jet bridge (GateDoorTick).
+            bool GateDoor(Vector2Int q) => pier != null && pier.Grid == g && pier.ConGatesOf.Exists(d => !d.Shut && Mathf.Abs(d.Door.x - q.x - 0.5f) < 1.1f && Mathf.Abs(d.Door.z - q.y - 0.5f) < 1.1f);
             // An open shaft, or the glowing pools of the Nest (their beds slope down gently): you see why you stop.
             bool HoleOrWater(Vector2Int q, Vector2Int c)
             {
@@ -105,8 +107,8 @@ namespace PocketPet
 
             if (OnlyShots == "wallscan" || OnlyShots.StartsWith("wallscanfield"))
             {
-                // "wallscanfield": the same, with Eastgate built all the way up to an international airport and the lost planes home in the yard. "wallscanfield2": with the shops, gates and lanes you can put in yourself.
-                if (OnlyShots.StartsWith("wallscanfield")) { for (int i = 0; i < LostPlane.All.Length; i++) Save.lost.Add(new LostFound { i = i, home = true }); Save.money = 90000000; You.Place(Town.FieldStand, 0); BuyBiz("eastgate"); Hud.CloseModal(); Save.fieldTier = 3; if (OnlyShots == "wallscanfield2") { var t = Save.airline.term; t.rooms = new[] { 0, 12, 13, 14, 4, 15, 16, 17, 6, 1, 4, 3 }; t.gates = new[] { 0, 2, 5, 3, 0, 4, 1 }; t.lanes = new[] { 2, 1, 0 }; t.halls = new[] { 1, 2 }; } ApplyField(); fieldNextTraffic = float.MaxValue; yield return null; }
+                // "wallscanfield": the same, with Eastgate built all the way up to an international airport and the lost planes home in the yard. "wallscanfield2": with the shops, gates and lanes you can put in yourself, and an air show on the grass.
+                if (OnlyShots.StartsWith("wallscanfield")) { for (int i = 0; i < LostPlane.All.Length; i++) Save.lost.Add(new LostFound { i = i, home = true }); Save.money = 90000000; You.Place(Town.FieldStand, 0); BuyBiz("eastgate"); Hud.CloseModal(); Save.fieldTier = 3; if (OnlyShots == "wallscanfield2") { var t = Save.airline.term; t.rooms = new[] { 0, 12, 13, 14, 4, 15, 16, 17, 6, 1, 4, 3 }; t.gates = new[] { 0, 2, 5, 3, 0, 4, 1 }; t.lanes = new[] { 2, 1, 0 }; t.halls = new[] { 1, 2 }; } ApplyField(); fieldNextTraffic = float.MaxValue; if (OnlyShots == "wallscanfield2") { AirDay.on = true; AirDay.size = 2; AirDay.until = 1e9; ShowUp(); } yield return null; }
                 // Every plane on Summit's lot, however far off you are.
                 if (OnlyShots.StartsWith("wallscanfield") && FieldTier != 3) { Note("FAIL  Eastgate isn't an international airport"); bad++; } AllFieldParts(); yield return null;
                 PlanStood(); stoodDue = float.MaxValue; foreach (var st in stood) { if (!st.Up) Stand(st); yield return null; }

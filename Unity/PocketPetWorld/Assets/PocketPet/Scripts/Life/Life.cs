@@ -926,6 +926,7 @@ namespace PocketPet
             if (OnlyShots == "atc") { yield return AtcShots(Blind((n, w) => Snap(n, w)), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "fieldmem") { yield return FieldMemShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "terminal" || OnlyShots == "war") { yield return TermShots(Blind((n, w) => Snap(n, w)), folder, OnlyShots == "war"); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "airshow") { yield return AirShowShots(Blind((n, w) => Snap(n, w)), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "trade") { yield return TradeShots(Blind((n, w) => Snap(n, w)), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "workshop") { yield return WorkShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots.StartsWith("trips") && OnlyShots.Length == 6) { yield return TripShots(Blind((n, w) => Snap(n, w)), folder, OnlyShots[5] - '0'); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

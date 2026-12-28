@@ -49,6 +49,10 @@ namespace PocketPet
                     case "lear": return (5200000, 850, 6, 320, "Loud, fast, and built off a fighter's wing. Every singer had one in 1974.");
                     case "c130": return (34000000, 850, 90, 255, "It has landed on ice, sand, and an aircraft carrier.");
                     case "cv440": return (4800000, 1150, 52, 230, "Two radials, 1956. They don't make a sound like that anymore.");
+                    case "p51": return (2600000, 900, 1, 365, "1944. Fifteen hundred horses and a noise you feel in your teeth. They only race them now.");
+                    case "pitts": return (190000, 350, 1, 180, "A biplane the size of a car. Points wherever you look.");
+                    case "extra": return (520000, 350, 1, 215, "Carbon, three hundred horses, and it doesn't care which way is up.");
+                    case "geebee": return (1900000, 850, 1, 255, "An engine with a pilot sitting on its tail. The fastest thing in the sky in 1932, and the rudest.");
                     case "cub": return (62000, 500, 2, 75, "Yellow or not, everybody waves at a Cub. Fly it with the door open.");
                     case "a5": return (390000, 500, 2, 95, "Half boat, half sports car. It can sit down on the ocean.");
                     case "kestrel": return (640000, 500, 6, 165, "Two props, six seats, one careful owner. They all say that.");

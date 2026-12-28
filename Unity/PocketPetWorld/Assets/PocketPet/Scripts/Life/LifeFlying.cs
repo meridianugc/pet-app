@@ -162,7 +162,7 @@ namespace PocketPet
 
         void FlyTick()
         {
-            PlanesTick(); TradeTick(); MapleTick(); WorksTick(); VeilTick(); LaterTick(); OddCall(Time.deltaTime); if (!InPlane) { if (trip != null && inCabin != null && inCabin.St == trip.St) TripSeatTick(Mathf.Min(Time.deltaTime, 0.12f)); return; }
+            PlanesTick(); TradeTick(); MapleTick(); WorksTick(); VeilTick(); LaterTick(); OddCall(Time.deltaTime); ShowTick(Time.deltaTime); if (!InPlane) { if (trip != null && inCabin != null && inCabin.St == trip.St) TripSeatTick(Mathf.Min(Time.deltaTime, 0.12f)); return; }
             if (skyJump) { float q = Mathf.Min(Time.deltaTime, 0.12f); RenderSettings.fogStartDistance = 420; RenderSettings.fogEndDistance = FlyView - 150; Rig.Cam.farClipPlane = FlyView; if (q > 0) { SkyTick(q); ChuteTick(q); } return; }
             if (fieldPlane == null || flyer == null) { LeavePlane(true); return; }
             float dt = Mathf.Min(Time.deltaTime, 0.12f);
@@ -203,7 +203,7 @@ namespace PocketPet
             if (f.OnGround && f.V < 12 || Save.wanted > 0) { var y = f.Pos; You.transform.position = y; }
             flyShake = Mathf.MoveTowards(flyShake, 0, dt * 1.6f);
             if (f.Shake > 0.05f) Haptics.Rumble(f.Shake * 0.5f, f.Stalled ? 14 : 9);
-            if (inCabin != null) AboardTick(); else if (flyWatch != null) flyWatch(); else FlyCamera(dt); Sky.Dip = Mathf.Clamp(Rig.Cam.transform.position.y / FlyView, 0.004f, 0.4f); FlyEngine(dt); FlyHudTick(dt); PapiTick(); BridgeTick(dt); FlyJobTick(dt); CheckTick(dt); if (InPlane) { if (trip != null) TripTick(dt); else TroubleTick(dt); if (InPlane) AutoTick(); FlyAbroadTick(); } if (InPlane) NightjarTick(dt); if (!InPlane || jetRide) return;
+            if (inCabin != null) AboardTick(); else if (flyWatch != null) flyWatch(); else FlyCamera(dt); Sky.Dip = Mathf.Clamp(Rig.Cam.transform.position.y / FlyView, 0.004f, 0.4f); FlyEngine(dt); FlyHudTick(dt); PapiTick(); BridgeTick(dt); FlyJobTick(dt); if (!InPlane || flyer == null) return; StuntTick(dt); LooseTick(dt); CheckTick(dt); if (InPlane) { if (trip != null) TripTick(dt); else TroubleTick(dt); if (InPlane) AutoTick(); FlyAbroadTick(); } if (InPlane) NightjarTick(dt); if (!InPlane || jetRide) return;
             // Seen from high up, thin paint and paving sink into the grass a few millimetres under them. Lift the
             // whole field a hand's width as the view climbs; it's back on the ground before the wheels are.
             float up = Mathf.Clamp((Rig.Cam.transform.position.y - 14) * 0.0035f, 0, 0.45f); fieldRoot.transform.position = new Vector3(0, up, 0);
@@ -489,6 +489,7 @@ namespace PocketPet
 
         void FlyCamera(float dt)
         {
+            if (Stunting && inCabin == null) { StuntCamera(dt); return; }
             FlyLooking(dt);
             var f = flyer; var cam = Rig.Cam; var c = cam.transform; var t = fieldPlane; float speed = Mathf.InverseLerp(20, flySky.Big ? 140 : flySky.Dark ? 105 : 65, f.V);
             float buzz = f.Shake * (f.Stalled ? 0.05f : 0.022f) + flyShake * 0.12f, tt = Time.time;

@@ -97,7 +97,7 @@ namespace PocketPet
 
         void OddClear()
         {
-            var o = odd; odd = null; oddWind = Vector3.zero; oddFog = 0; if (o == null) return; foreach (var g in o.Things) if (g != null) Destroy(g); if (o.Stage != null) { FreePlane(o.Stage); } SkyOn(false);
+            var o = odd; odd = null; oddWind = Vector3.zero; oddFog = 0; if (o == null) return; if (o.Key is "race" or "stunt") ShowFlightGone(); foreach (var g in o.Things) if (g != null) Destroy(g); if (o.Stage != null) { FreePlane(o.Stage); } SkyOn(false);
         }
 
         /// Down and stopped where it ends: what it was worth to them.
