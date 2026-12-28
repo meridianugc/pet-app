@@ -73,7 +73,7 @@ namespace PocketPet
             void Mall(bool near)
             {
                 float a = near ? 149.5f : 222, b = near ? 206 : 279.5f, m = West.CourtHalf, c = West.CourtX, z0 = near ? a : West.TerraceZ1, z1 = near ? 196 : b;
-                l.Add((Rect.MinMaxRect(-89, a, c - m, b), 7, 2, 7, 8, near ? 401 : 404)); l.Add((Rect.MinMaxRect(c - m, z0, c + m, z1), 4, 2, 3, 12, near ? 402 : 405)); l.Add((Rect.MinMaxRect(c + m, a, -11, b), 7, 2, 11, 4, near ? 403 : 406));
+                l.Add((Rect.MinMaxRect(-89, a, c - m, b), 8, 2, 7, 8, near ? 401 : 404)); l.Add((Rect.MinMaxRect(c - m, z0, c + m, z1), 4, 2, 3, 12, near ? 402 : 405)); l.Add((Rect.MinMaxRect(c + m, a, -11, b), 8, 2, 11, 4, near ? 403 : 406));
             }
         }
 
@@ -280,6 +280,18 @@ namespace PocketPet
             // White steel ribs over the court, and the name over both ways in.
             for (int j = 0; j < 5; j++) { float z = 198 + j * 7.5f; Vector3 P(int i) { float a = i * Mathf.PI / 12; return V(West.CourtX - Mathf.Cos(a) * West.CourtHalf, 12.6f + Mathf.Sin(a) * 4.6f, z); } for (int i = 0; i < 12; i++) k.Tube(white, P(i), P(i + 1), 0.13f, 8, false); if (j < 4) for (int i = 2; i <= 10; i += 2) k.Tube(white, P(i), P(i) + V(0, 0, 7.5f), 0.07f, 6, false); }
             foreach (int e in new[] { -1, 1 }) { float x = e < 0 ? -89.6f : -10.4f; k.Box(white, V(x, 6.2f, West.ThirdZ), V(0.7f, 1.5f, 16), 0, 0.5f, true, true); k.Box(steel, V(x, 5.4f, West.ThirdZ), V(0.9f, 0.12f, 16), 0, 0.5f, true, true); Sign(V(x + e * 0.38f, 6.22f, West.ThirdZ), e > 0 ? 90 : 270, "SANTA MONICA PLACE", "#C4562F", 10.4f, 1.1f, root); }
+            // The four walls that look onto the court: slats of warm wood, a hanging garden and a tall lit picture on each.
+            for (int n = 0; n < 4; n++)
+            {
+                int e = n % 2 == 0 ? -1 : 1; float wx = e < 0 ? x0 : x1, za = n < 2 ? 196.4f : 222.4f, zb = za + 9.2f, inward = -e, zm = (za + zb) / 2; var slat = Sf("timber", "#A8794C"); var back = Pt("#3B3129", 0.25f);
+                void On(Material m, float z, float y, float o, float wide, float high, float thick) => k.Box(m, V(wx + inward * o, y, z), V(thick, high, wide), 0, 0.5f, true, true);
+                On(back, zm, 5.6f, 0.03f, zb - za, 10, 0.06f); for (float z = za + 0.12f; z < zb; z += 0.3f) On(slat, z, 5.6f, 0.1f, 0.15f, 10, 0.1f); foreach (float y in new[] { 0.55f, 10.65f }) On(white, zm, y, 0.12f, zb - za + 0.2f, 0.14f, 0.2f);
+                float g0 = n % 3 == 0 ? za + 0.7f : zb - 4.1f, p0 = n % 3 == 0 ? zb - 2.4f : za + 2.4f; On(Pt("#2F3A2A", 0.1f), g0 + 1.7f, 5.4f, 0.18f, 3.4f, 7.4f, 0.1f); string[] greens = { "4C7D3A", "5B8B45", "7E9A56" }, blooms = { "#E07FA0", "#F0B03C", "#F4F1E8" };
+                for (int i = 0; i < 6; i++) for (int j = 0; j < 12; j++) { float z = g0 + 0.3f + i * 0.56f + j % 2 * 0.2f, y = 2.0f + j * 0.6f, r = 0.3f + (i * 7 + j * 3 + n) % 5 * 0.03f; k.Dome(LeafMat(greens[(i + j * 2 + n) % 3]), V(wx + inward * 0.2f, y, Mathf.Min(z, g0 + 3.2f)), r, r * 1.1f, 8, 3); if ((i * 5 + j * 3 + n) % 7 == 0) k.Dome(Pt(blooms[(i + j) % 3], 0.2f), V(wx + inward * (0.2f + r * 0.8f), y + 0.12f, Mathf.Min(z, g0 + 3.2f)), 0.09f, 0.1f, 6, 2); }
+                On(Pt("#22272C", 0.5f), p0, 5.6f, 0.2f, 3.1f, 6.3f, 0.12f); lit.Box(Shapes.Glow(Shapes.Hex(new[] { "#F2C46B", "#6FC1C9", "#F09A7A", "#9BC58A" }[n])), V(wx + inward * 0.27f, 5.6f, p0), V(0.03f, 6, 2.8f), 0, 0.5f, true, true);
+                Sign(V(wx + inward * 0.3f, 7.4f, p0), inward > 0 ? 90 : 270, new[] { "SUMMER", "OCEAN", "SUNSET", "GOOD" }[n], new[] { "#C4562F", "#1F6E78", "#A8432F", "#3F7040" }[n], 2.5f, 0.75f, root); Sign(V(wx + inward * 0.3f, 6.4f, p0), inward > 0 ? 90 : 270, new[] { "STARTS HERE", "AIR SALE", "ON THE ROOF", "MORNING" }[n], new[] { "#C4562F", "#1F6E78", "#A8432F", "#3F7040" }[n], 2.5f, 0.5f, root);
+                yield return null;
+            }
             // Palms and planters down the ways in.
             foreach (float x in new[] { -80f, -72, -28, -20 }) { var at = V(x, 0, 217.5f); k.Block(Sf("concrete", "#D8D0C0"), at, V(1.9f, 0.5f, 1.9f)); k.Block(Sf("dirt", "#5A4634"), at + Vector3.up * 0.48f, V(1.7f, 0.04f, 1.7f)); Solids.Add(new Rect(at.x - 0.95f, at.z - 0.95f, 1.9f, 1.9f)); Palm(at + Vector3.up * 0.4f, 8 + (int)-x % 3); }
             foreach (float x in new[] { -84f, -76, -24, -16 }) GlobeLamp(k, V(x, 0, 217.5f), 4.2f);

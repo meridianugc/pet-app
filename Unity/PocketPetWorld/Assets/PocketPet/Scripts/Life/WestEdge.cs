@@ -171,7 +171,8 @@ namespace PocketPet
             int n = h.N; float gap = h.Gap; var k = new Kit { Chart = true }; var lit = new Kit(); var fronts = OpenFronts(Rect.MinMaxRect(-11.4f, -2, 11.4f, gap)); fronts.Pick = WestPick;
             var s = PenAt(k, Vector3.zero); string[] paves = { "#D8D2C6", "#C9B79C", "#BFB6A8", "#DDD0BC" }; var pave = Sf("slabs", paves[n % 4]); var edge = Sf("concrete", "#E6E0D2"); int style = n % 4;
             // The forecourt up to the garage and the door, with a border, and a strip of lawn or gravel either side.
-            for (int i = 0; i < 4; i++) { float a = -6.4f + i * 3.2f, b = a + 3.2f, za = h.GapAt(a), zb = h.GapAt(b); k.Quad(pave, V(a, 0.125f, 0), V(a, 0.125f, za), V(b, 0.125f, zb), V(b, 0.125f, 0), V2(a, 0), V2(a, za), V2(b, zb), V2(b, 0)); } static Vector2 V2(float x, float z) => new Vector2(x, z) / 2;
+            // Tucked a hand under the sidewalk, so no grass shows between the two.
+            for (int i = 0; i < 4; i++) { float a = -6.4f + i * 3.2f, b = a + 3.2f, za = h.GapAt(a) + 0.35f, zb = h.GapAt(b) + 0.35f; k.Quad(pave, V(a, 0.125f, 0), V(a, 0.125f, za), V(b, 0.125f, zb), V(b, 0.125f, 0), V2(a, 0), V2(a, za), V2(b, zb), V2(b, 0)); } static Vector2 V2(float x, float z) => new Vector2(x, z) / 2;
             foreach (int e in new[] { -1, 1 }) Bit(s, edge, e * 6.5f - 0.1f, e * 6.5f + 0.1f, -0.4f, 0.18f, 0, h.GapAt(e * 6.5f) - 0.1f);
             foreach (int e in new[] { -1, 1 })
             {

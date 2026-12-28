@@ -270,7 +270,7 @@ namespace PocketPet
         static void PlanLaEdges(EdgeAdd add)
         {
             Vector2 V(float x, float z) => new Vector2(x, z); const float End = InlandEnd + 1;
-            add(Rim.Wall, null, V(106, End), V(106, 480), V(LaSouth - 140, 480), V(LaSouth - 140, LaZ0 - 12.5f), V(LaSouth, LaZ0 - 12.5f), V(LaSouth, LaRiver)); add(Rim.Fence, null, V(LaSouth, LaRiver), V(BridgeSide, LaRiver)); add(Rim.Fence, null, V(-BridgeSide, LaRiver), V(-706, LaRiver));
+            add(Rim.Wall, null, V(106, End), V(106, 478), V(LaSouth - 140, 478), V(LaSouth - 140, LaZ0 - 12.5f), V(LaSouth, LaZ0 - 12.5f), V(LaSouth, LaRiver)); add(Rim.Fence, null, V(LaSouth, LaRiver), V(BridgeSide, LaRiver)); add(Rim.Fence, null, V(-BridgeSide, LaRiver), V(-706, LaRiver));
             add(Rim.Wall, null, V(-792, 381), V(-792, End), V(LaBack, End), V(LaBack, LaZ0 - 12.5f), V(LaHills, LaZ0 - 12.5f)); add(Rim.Fence, null, V(LaHills, LaZ0 - 12.5f), V(LaHills, FourOhFiveZ - PassHalf - 4)); add(Rim.Fence, null, V(LaHills, FourOhFiveZ + PassHalf + 4), V(LaHills, 2067), V(LaTop, 2067), V(LaTop, 2934));
             // Down behind Sunset where it leaves the grid, then along the north side of Chavez.
             var l = new List<Vector2> { V(LaTop, 2934), V(-1070, 2934) }; for (float s = 60; s < SunsetSlant.Len - 24; s += 24) { var p = SunsetSlant.At(s, out var d); var side = new Vector3(d.z, 0, -d.x); if (side.x > 0) side = -side; p += side * 14; l.Add(V(p.x, p.z)); } l.Add(V(-706, 3224)); l.Add(V(-706, LaRiver)); add(Rim.Wall, null, l.ToArray());

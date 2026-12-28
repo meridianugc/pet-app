@@ -273,7 +273,7 @@ namespace PocketPet
                         foreach (float t in new[] { 2.5f, ShopWide - 2.5f }) k.Tube(metal, e.P(x + t, 3.6f, 1.7f), e.P(x + t, 4.7f, 0.05f), 0.025f, 5, false);
                         string name = lobby ?? TowerNames[(seed * 3 + i) % TowerNames.Length]; bool light = s.Top != Crown.Glass;
                         var signAt = e.P(x + ShopWide / 2, 3.31f, 1.915f); var turn = e.Turn;
-                        fronts.Details.Add(d => { var t = new GameObject("Tower name").transform; t.SetParent(fronts.Near.transform, false); t.SetPositionAndRotation(signAt, turn); Letters(t, Vector3.zero, name.ToUpperInvariant(), Shapes.Hex(light ? "#2B2620" : "#E9EDF0"), 6.8f, 0.5f); });
+                        fronts.Details.Add(d => { var t = new GameObject("Tower name").transform; t.SetParent(fronts.Near.transform, false); t.SetPositionAndRotation(signAt, turn); Letters(t, Vector3.zero, name.ToUpperInvariant(), Shapes.Hex(light ? "#F6E3B4" : "#E9EDF0"), 6.8f, 0.5f); });
                         unit = LobbyUnit + seed % LobbyLooks.Length;
                     }
                     fronts.Shops.Add((unit, e.P(x + ShopWide / 2, 0), e.Turn));

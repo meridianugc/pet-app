@@ -16,6 +16,8 @@ namespace PocketPet
         }
 
         const int AwayCars = 12;
+        /// How far round you they drive: closer in among the streets of a city out west, so there's always somebody on yours.
+        float AwayRound(Vector3 me) { if (Abroad.Here != Abroad.Coast) return 320; var s = West.S(me.x, me.z); return West.InLA(s.x, s.y, 20) || s.x > -800 && s.y > 40 && s.y < 420 && s.x < 1062 ? 210 : 320; }
         readonly List<AwayDriver> awayDrivers = new List<AwayDriver>();
         readonly List<int> awayNear = new List<int>(); Vector3 awayNearFor; List<RNode> awayGraph; float awayNext;
 
@@ -31,13 +33,13 @@ namespace PocketPet
             if ((Flat(me) - awayNearFor).sqrMagnitude > 60 * 60)
             {
                 awayNearFor = Flat(me); awayNear.Clear();
-                for (int i = 0; i < rEdges.Count; i++) { var e = rEdges[i]; if (e.Len > 9 && ((rNodes[e.A].P + rNodes[e.B].P) / 2 - awayNearFor).magnitude < 320) awayNear.Add(i); }
+                for (int i = 0; i < rEdges.Count; i++) { var e = rEdges[i]; if (e.Len > 9 && ((rNodes[e.A].P + rNodes[e.B].P) / 2 - awayNearFor).magnitude < AwayRound(me)) awayNear.Add(i); }
             }
             awayNext -= dt;
             bool night = Save.minute < 6 * 60 || Save.minute > 19.5f * 60;
             foreach (var d in awayDrivers)
             {
-                if (d.Line.Count < 2 || (Flat(d.At) - Flat(me)).magnitude > 360) { if (awayNext <= 0 && PutOnRoad(d, me)) awayNext = 0.25f; continue; }
+                if (d.Line.Count < 2 || (Flat(d.At) - Flat(me)).magnitude > AwayRound(me) + 40) { if (awayNext <= 0 && PutOnRoad(d, me)) awayNext = 0.25f; continue; }
                 DriveAway(d, dt, me, night);
             }
             if (awayDrivers.Count < Mathf.Min(AwayCars, awayNear.Count) && awayNext <= 0)

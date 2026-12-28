@@ -203,7 +203,7 @@ namespace PocketPet
         {
             int k = 1, mask = Rig.Cam.cullingMask; float still = 0, best = 1e9f; var was = MyCar.transform.position; var camWas = Rig.Cam.transform.position; bool land = Abroad.Here != null; float next = 0, done = 0;
             Time.captureDeltaTime = 1 / 30f;
-            while (k < line.Count && r.Clock < 400)
+            while (k < line.Count && r.Clock < Mathf.Max(400, line.Count * 0.4f))
             {
                 // The line is written in the West's own metres; at home the same road lies one tunnel over.
                 Vector3 off = Abroad.Here == null ? -WestDive.By : Vector3.zero, p = MyCar.transform.position; var to = line[k] + off; var from = line[k - 1] + off; float dt = Time.deltaTime; r.Clock += dt; r.Frames++;
