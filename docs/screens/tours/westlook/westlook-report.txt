@@ -1,38 +1,55 @@
-land and horizon: 3.1 s, 2057 MB held
-1700-pier-arch: draws 1863, triangles 1811269, 1855 MB held, 123 pieces up (1.7 s)
-1701-ocean-ave: draws 2885, triangles 1548411, 1930 MB held, 125 pieces up (0.1 s)
-1702-ocean-shops-close: draws 3248, triangles 2185865, 1916 MB held, 144 pieces up (0.9 s)
-1703-santa-monica-blvd: draws 2813, triangles 2131561, 1880 MB held, 145 pieces up (0.0 s)
-1704-second-street: draws 3123, triangles 1641779, 1924 MB held, 153 pieces up (0.1 s)
-1705-park: draws 2798, triangles 1558301, 1929 MB held, 153 pieces up (0.0 s)
-1706-park-rail-view: draws 2429, triangles 1553683, 1877 MB held, 161 pieces up (0.2 s)
-1707-bridge-down: draws 1628, triangles 1776339, 1880 MB held, 142 pieces up (0.5 s)
-1708-pier-deck: draws 1426, triangles 1869240, 1877 MB held, 140 pieces up (0.0 s)
-1709-pier-park: draws 1940, triangles 1892810, 1926 MB held, 133 pieces up (0.0 s)
-1710-wheel: draws 1789, triangles 1783232, 1916 MB held, 130 pieces up (0.0 s)
-1711-pier-end: draws 659, triangles 938036, 1876 MB held, 121 pieces up (0.0 s)
-1712-under-the-pier: draws 1127, triangles 1437239, 1883 MB held, 128 pieces up (0.0 s)
-1713-beach: draws 1336, triangles 1097553, 1867 MB held, 147 pieces up (0.5 s)
-1714-beach-towers: draws 1728, triangles 897890, 1845 MB held, 153 pieces up (0.2 s)
-1715-pch-south: draws 2359, triangles 1232179, 1876 MB held, 155 pieces up (0.0 s)
-1716-beach-houses: draws 1567, triangles 929301, 1817 MB held, 240 pieces up (1.2 s)
-1717-houses-from-sand: draws 1989, triangles 931732, 1817 MB held, 240 pieces up (0.0 s)
-1718-incline: draws 2243, triangles 1275136, 1839 MB held, 231 pieces up (0.7 s)
-1719-canyon: draws 2666, triangles 1819760, 1839 MB held, 252 pieces up (1.0 s)
-1720-chautauqua: draws 3049, triangles 1839039, 1867 MB held, 261 pieces up (0.1 s)
-1721-palisades-street: draws 2465, triangles 1321081, 1871 MB held, 269 pieces up (0.2 s)
-1722-palisades-house: draws 1991, triangles 1440532, 1787 MB held, 268 pieces up (0.0 s)
-1723-sunset: draws 1043, triangles 906896, 1780 MB held, 176 pieces up (0.3 s)
-1724-road-end: draws 386, triangles 427628, 1780 MB held, 152 pieces up (0.0 s)
-1725-tunnel-mouth: draws 1379, triangles 1390850, 1836 MB held, 92 pieces up (1.4 s)
-1726-in-the-tunnel: draws 1483, triangles 1367443, 1835 MB held, 92 pieces up (0.0 s)
-1730-pier-cafe: draws 987, triangles 1302310, 1835 MB held, 110 pieces up (0.3 s)
-1731-swing-ride: draws 432, triangles 577714, 1835 MB held, 110 pieces up (0.0 s)
-1727-night-ocean-ave: draws 3306, triangles 1737870, 1916 MB held, 125 pieces up (0.2 s)
-1728-night-pier: draws 1330, triangles 1852541, 1833 MB held, 125 pieces up (0.0 s)
-1729-night-pch: draws 2804, triangles 1523243, 1922 MB held, 163 pieces up (1.1 s)
+land and horizon: 2.9 s, 2123 MB held
+1700-pier-arch: draws 2041, triangles 1847598, 1997 MB held, 198 pieces up (4.3 s)
+1701-ocean-ave: draws 3134, triangles 1610089, 1980 MB held, 203 pieces up (0.1 s)
+1702-ocean-shops-close: draws 4189, triangles 2744369, 1983 MB held, 219 pieces up (1.0 s)
+1703-santa-monica-blvd: draws 4388, triangles 2877125, 1992 MB held, 218 pieces up (0.0 s)
+1704-second-street: draws 3485, triangles 1863453, 2029 MB held, 219 pieces up (0.4 s)
+1705-park: draws 3211, triangles 1653520, 2005 MB held, 219 pieces up (0.0 s)
+1706-park-rail-view: draws 2903, triangles 1860746, 1997 MB held, 207 pieces up (0.2 s)
+1707-bridge-down: draws 1776, triangles 1815217, 1975 MB held, 220 pieces up (0.9 s)
+1708-pier-deck: draws 1471, triangles 1951445, 1941 MB held, 214 pieces up (0.0 s)
+1709-pier-park: draws 2105, triangles 1828410, 1984 MB held, 194 pieces up (0.0 s)
+1710-wheel: draws 2431, triangles 1857050, 1959 MB held, 191 pieces up (0.0 s)
+1711-pier-end: draws 681, triangles 957466, 1921 MB held, 179 pieces up (0.0 s)
+1712-under-the-pier: draws 1287, triangles 1612279, 1927 MB held, 187 pieces up (0.1 s)
+1713-beach: draws 1901, triangles 1346184, 1911 MB held, 193 pieces up (0.6 s)
+1714-beach-towers: draws 1816, triangles 896270, 1895 MB held, 179 pieces up (0.2 s)
+1715-pch-south: draws 2900, triangles 1346853, 1928 MB held, 183 pieces up (0.1 s)
+1716-beach-houses: draws 1473, triangles 879753, 1858 MB held, 257 pieces up (1.3 s)
+1717-houses-from-sand: draws 1965, triangles 924561, 1890 MB held, 255 pieces up (0.0 s)
+1718-incline: draws 2949, triangles 1393384, 1954 MB held, 267 pieces up (1.7 s)
+1719-canyon: draws 3055, triangles 1990541, 1911 MB held, 285 pieces up (1.0 s)
+1720-chautauqua: draws 3634, triangles 1994253, 1918 MB held, 293 pieces up (0.1 s)
+1721-palisades-street: draws 2395, triangles 1284487, 1877 MB held, 291 pieces up (0.2 s)
+1722-palisades-house: draws 1950, triangles 1403439, 1889 MB held, 289 pieces up (0.0 s)
+1723-sunset: draws 1024, triangles 901823, 1882 MB held, 177 pieces up (0.3 s)
+1724-road-end: draws 377, triangles 434034, 1882 MB held, 153 pieces up (0.0 s)
+1725-tunnel-mouth: draws 1827, triangles 1817108, 1929 MB held, 177 pieces up (3.6 s)
+1726-in-the-tunnel: draws 1985, triangles 1617455, 1950 MB held, 186 pieces up (0.2 s)
+1730-pier-cafe: draws 974, triangles 1301770, 1928 MB held, 166 pieces up (0.5 s)
+1731-swing-ride: draws 596, triangles 874958, 1928 MB held, 166 pieces up (0.0 s)
+1800-promenade: draws 3666, triangles 2011153, 2010 MB held, 222 pieces up (1.6 s)
+1801-promenade-dino: draws 2983, triangles 1930403, 1961 MB held, 226 pieces up (0.4 s)
+1802-promenade-cinema: draws 4155, triangles 2628699, 2073 MB held, 224 pieces up (0.0 s)
+1803-promenade-wilshire: draws 4199, triangles 2118027, 2069 MB held, 219 pieces up (0.3 s)
+1804-place-way-in: draws 2549, triangles 1314138, 2023 MB held, 223 pieces up (0.4 s)
+1805-place-court: draws 4507, triangles 2855334, 2099 MB held, 224 pieces up (0.5 s)
+1806-place-terrace: draws 5052, triangles 2578573, 2105 MB held, 222 pieces up (0.0 s)
+1807-fourth-street: draws 2710, triangles 1683828, 2042 MB held, 215 pieces up (0.2 s)
+1808-fifth-street: draws 3296, triangles 1698940, 2014 MB held, 226 pieces up (0.5 s)
+1809-colorado-place: draws 4267, triangles 2018974, 2065 MB held, 223 pieces up (1.1 s)
+1810-promenade-from-above: draws 4240, triangles 2136093, 2058 MB held, 223 pieces up (0.0 s)
+1811-night-promenade: draws 4018, triangles 2193850, 2086 MB held, 223 pieces up (0.0 s)
+1727-night-ocean-ave: draws 4403, triangles 1973833, 2084 MB held, 224 pieces up (0.0 s)
+1728-night-pier: draws 1587, triangles 2040189, 2006 MB held, 213 pieces up (0.0 s)
+1729-night-pch: draws 3553, triangles 1605303, 2044 MB held, 202 pieces up (0.6 s)
 PASS  walk down the pier: 357 m, 0 blocked steps, biggest step up or down 0.26 m, ends at height 7.0
 PASS  walk the footbridge: 110 m, 0 blocked steps, biggest step up or down 0.28 m, ends at height 0.0
+FAIL  walk the Promenade: 282 m, 21 blocked steps first at -149.3,212.0 height 18.0, ground 18.0, biggest step up or down 0.00 m, ends at height 18.0
+PASS  walk through Santa Monica Place: 102 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
+PASS  walk up to the terrace and down: 61 m, 0 blocked steps, biggest step up or down 0.20 m, ends at height 18.0
+PASS  walk 4th Street: 770 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
+PASS  walk 5th Street: 770 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
 PASS  walk Ocean Avenue: 680 m, 0 blocked steps, biggest step up or down 0.10 m, ends at height 18.0
 PASS  walk the beach under the pier: 200 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 0.0
 PASS  walk the Palisades: 203 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 36.0
@@ -47,11 +64,21 @@ PASS  Third St Books: 12.6 square metres to walk in
 PASS  Lobster Lantern: 5.7 square metres to walk in
 PASS  Sandbar Surf Co.: 15.7 square metres to walk in
 PASS  Ocean Ave Drugs: 14.2 square metres to walk in
+PASS  Gelato Gaviota: 13.4 square metres to walk in
+PASS  Topanga Records: 12.6 square metres to walk in
+PASS  Dune Denim: 15.7 square metres to walk in
 PASS  Arcadia Toys: 15.8 square metres to walk in
+PASS  Promenade Kicks: 15.7 square metres to walk in
+PASS  Pier & Pixel: 15.5 square metres to walk in
+PASS  Salt & Cedar: 13.4 square metres to walk in
 PASS  map spot Santa Monica Pier
 PASS  map spot Pacific Wheel
+PASS  map spot Venice Boardwalk
+PASS  map spot Venice Canals
+PASS  map spot Third Street Promenade
+PASS  map spot Santa Monica Place
 PASS  map spot Palisades Park
 PASS  map spot Pacific Palisades
 PASS  map spot Will Rogers Beach
-PASS  0 of 9860 shapes missing 
+PASS  0 of 12734 shapes missing 
 no errors
