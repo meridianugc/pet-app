@@ -1,0 +1,12 @@
+Florence built in 35.4 s, longest frame 578 ms, 2.04 GB used, 665 MB reserved
+    13 of 13 doors, counters and map spots can be reached
+    spot Duomo: -44,58
+    spot Piazza della Signoria: 10,-100
+    spot Ponte Vecchio: -68,-180
+    spot Palazzo Pitti: -320,-372
+    spot Piazzale Michelangelo: 300,-662
+    spot Firenze Santa Maria Novella: -320,212
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.10 GB used, 713 MB reserved at the end, worst street step 933 ms
+PASS
