@@ -56,7 +56,7 @@ namespace PocketPet
             Shooting = File.Exists(Path.Combine(Application.persistentDataPath, "shots.flag"));
             // The flag file can name one tour, so a test build never has to be changed back before TestFlight.
             if (Shooting) { var tour = File.ReadAllText(Path.Combine(Application.persistentDataPath, "shots.flag")).Trim(); if (tour != "") OnlyShots = tour; }
-            CameraRig.Touring = Shooting && !(OnlyShots ?? "").StartsWith("eyes");
+            CameraRig.Touring = Shooting && !(OnlyShots ?? "").StartsWith("eyes") && !(OnlyShots ?? "").StartsWith("train");
             if (OnlyShots == "walls" || (OnlyShots ?? "").StartsWith("wallscan")) MeshDiet.Off = true;   // the wall audit reads meshes back
             sfx = gameObject.AddComponent<AudioSource>();
             sfx.playOnAwake = false;
@@ -1029,6 +1029,7 @@ namespace PocketPet
             if (OnlyShots == "awaysweden" || OnlyShots == "awayitaly") { yield return AwayTripShots((n, w) => Snap(n, w), folder, OnlyShots.Substring(4)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "train") { yield return EuroTrainShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots.StartsWith("euro") && EuroCity.Of(OnlyShots.Substring(4)) is EuroCity city) { yield return EuroCityShots((n, w) => Snap(n, w), folder, city); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "trainwest") { yield return EuroCrossShots((n, w) => Snap(n, w), folder, "London", "Paris", "Nice", "Chamonix", "Paris", "London"); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "traincross" || OnlyShots == "trainnorth") { yield return OnlyShots == "traincross" ? EuroCrossShots((n, w) => Snap(n, w), folder, "Rome", "Florence", "Milan", "Naples", "Venice", "Naples", "Rome") : EuroCrossShots((n, w) => Snap(n, w), folder, "Stockholm", "Copenhagen", "Malmö", "Gothenburg", "Stockholm", "Kiruna", "Stockholm"); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots.StartsWith("italy") || OnlyShots.StartsWith("sweden")) { yield return AbroadShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "guns") { yield return GunShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
