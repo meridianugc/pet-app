@@ -26,7 +26,7 @@ namespace PocketPet
         /// Your part of the people on a route. Alone it's all of them; two airlines on it bring more people out, and split them.
         public float Share(AirRoute r)
         {
-            var f = Foe(r.id); if (f == null) return 1; float me = Mathf.Exp(-1.9f * (r.price - 1)) * (0.4f + 0.2f * A.stars), them = Mathf.Exp(-1.9f * (f.price - 1)) * FoeWays[f.who].good; return Mathf.Min(1, 1.25f * me / (me + them));
+            var f = Foe(r.id); if (f == null) return 1; float me = Mathf.Exp(-1.9f * (r.price - 1)) * (0.4f + 0.2f * A.stars), them = Mathf.Exp(-1.9f * (f.price - 1)) * FoeWays[f.who].good * (Array.IndexOf(A.term.gates, 2 + f.who) >= 0 && Stage() >= 3 ? 1.12f : 1); return Mathf.Min(1, 1.25f * me / (me + them));
         }
         public int FoeTicket(AirSpec s, AirRoute r) { var f = Foe(r.id); return f == null ? 0 : Mathf.Max(5, Mathf.RoundToInt(Plain(s, r.Km) * f.price / 5) * 5); }
 

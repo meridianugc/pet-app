@@ -36,7 +36,7 @@ namespace PocketPet
     public class AirlineSave
     {
         public string name = "", hex = "#12315E", trim = "#2D6CDF"; public double clock = 6 * 60; public float stars = 3, fame, hands; public int purse, day, nextRoute = 1, trips, people, paid, rivalAt, oddsFlown; public long earned; public bool open;
-        public bool noRings; public List<int> gates = new List<int>(); public List<AirRoute> routes = new List<AirRoute>(); public List<AirHand> crew = new List<AirHand>(), asking = new List<AirHand>(); public List<AirBuzz> buzz = new List<AirBuzz>(); public List<AirGuest> guests = new List<AirGuest>(); public List<string> news = new List<string>(), rights = new List<string>(), odds = new List<string>(); public List<AirFoe> foes = new List<AirFoe>(); public List<AirLoad> loads = new List<AirLoad>(); public int nextLoad, nights; public double nextSpecial, agent; public float eye; public List<int> hidLately = new List<int>();     // rights: cities you may land at
+        public bool noRings; public List<int> gates = new List<int>(); public List<AirRoute> routes = new List<AirRoute>(); public List<AirHand> crew = new List<AirHand>(), asking = new List<AirHand>(); public List<AirBuzz> buzz = new List<AirBuzz>(); public List<AirGuest> guests = new List<AirGuest>(); public List<string> news = new List<string>(), rights = new List<string>(), odds = new List<string>(); public List<AirFoe> foes = new List<AirFoe>(); public List<AirLoad> loads = new List<AirLoad>(); public int nextLoad, nights; public double nextSpecial, agent; public float eye; public List<int> hidLately = new List<int>(); public AirTerm term = new AirTerm();     // rights: cities you may land at
     }
 
     /// How the airline runs: who wants to fly, when planes leave and come back, what it earns, how people feel about it.
@@ -112,7 +112,7 @@ namespace PocketPet
         /// People a day who'd fly it at the plain price.
         public float Want(AirRoute r)
         {
-            float home = (r.A.Home ? r.A.Size : 0.5f) * (0.45f + 0.19f * A.stars + Mathf.Min(0.5f, A.fame * 0.05f)), far = r.B.Size; return 1050 * home * Mathf.Pow(far, 0.85f) * Season(r.B) * (r.B.Near ? 0.5f : 1) * Share(r);
+            float home = (r.A.Home ? r.A.Size : 0.5f) * (0.45f + 0.19f * A.stars + Mathf.Min(0.5f, A.fame * 0.05f)), far = r.B.Size; return 1050 * home * Mathf.Pow(far, 0.85f) * Season(r.B) * (r.B.Near ? 0.5f : 1) * Share(r) * Hall2(r);
         }
         public static float Mood(float price) => Mathf.Exp(-1.25f * (price - 1));
         /// Mornings and early evenings fill up. Nobody loves a flight at three.
@@ -228,7 +228,7 @@ namespace PocketPet
         {
             A.day++; int pay = 0; foreach (var c in A.crew) { pay += c.wage; c.days++; } if (A.purse >= pay) A.purse -= pay; else { bool any = pay > 0; A.purse = 0; if (any) { foreach (var c in A.crew) c.mood = Mathf.Max(0, c.mood - 9); Say("airpay", "Hank", "The airline couldn't cover everybody's pay today. They won't take that many times."); } }
             float hands = 0; foreach (var c in A.crew) if (c.role == 2 && Ready(c)) hands += 0.03f + 0.055f * c.skill; A.hands = Mathf.Min(hands * 1.5f, A.hands + hands); Mechanics(); int rent = Rents(); int keep = pay * 2 + rent * 2 + 4000 + Planes.Count * 1500; if (A.purse > keep * 1.3f) { int over = (A.purse - keep) / 100 * 100; A.purse -= over; A.paid += over; PayOut(over); }
-            A.buzz.RemoveAll(b => b.until <= A.clock); if (A.routes.Count > 0 && R.NextDouble() < 0.16) Buzz(); Applicants(); Rivalry(); Shippers(); Watching();
+            A.buzz.RemoveAll(b => b.until <= A.clock); if (A.routes.Count > 0 && R.NextDouble() < 0.16) Buzz(); Applicants(); Rivalry(); Shippers(); Watching(); TermNight();
         }
 
         /// A day's rent for every gate at Maple. One the purse can't cover goes back to the airport; it never comes to you for the money.
