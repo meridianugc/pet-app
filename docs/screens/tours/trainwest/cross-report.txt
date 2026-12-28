@@ -1,0 +1,60 @@
+ok    trains stand
+2.34 GB used in London
+ok    London: the phone finds a train to Paris
+ok    London: it comes in
+ok    London: aboard
+ok    fare to Paris taken
+into the dark after 20 s
+ok    crossing to Paris
+London to Paris: 92 s outside, longest frame 549 ms at 82 s, 256 over 50 ms, 3 frames a second, 2.15 GB
+ok    came out near Paris
+ok    still in your seat
+ok    stands in Paris
+ok    the clock moved 135 minutes, really 135
+ok    stepped off in Paris
+ok    Paris: the phone finds a train to Nice
+ok    Paris: it comes in
+ok    Paris: aboard
+ok    fare to Nice taken
+ok    crossing to Nice
+Paris to Nice: 208 s outside, longest frame 726 ms at 173 s, 451 over 50 ms, 2 frames a second, 2.29 GB
+ok    came out near Nice
+ok    still in your seat
+ok    stands in Nice
+ok    the clock moved 340 minutes, really 340
+ok    stepped off in Nice
+ok    Nice: the phone finds a train to Chamonix
+ok    Nice: it comes in
+ok    Nice: aboard
+ok    fare to Chamonix taken
+ok    crossing to Chamonix
+Nice to Chamonix: 214 s outside, longest frame 1374 ms at 24 s, 366 over 50 ms, 2 frames a second, 1.96 GB
+ok    came out near Chamonix
+ok    still in your seat
+ok    stands in Chamonix
+ok    the clock moved 520 minutes, really 520
+ok    stepped off in Chamonix
+ok    Chamonix: the phone finds a train to Paris
+ok    Chamonix: it comes in
+ok    Chamonix: aboard
+ok    fare to Paris taken
+ok    crossing to Paris
+Chamonix to Paris: 237 s outside, longest frame 2799 ms at 149 s, 261 over 50 ms, 1 frames a second, 2.12 GB
+ok    came out near Paris
+ok    still in your seat
+ok    stands in Paris
+ok    the clock moved 332 minutes, really 332
+ok    stepped off in Paris
+ok    Paris: the phone finds a train to London
+ok    Paris: it comes in
+ok    Paris: aboard
+ok    fare to London taken
+ok    crossing to London
+Paris to London: 79 s outside, longest frame 593 ms at 36 s, 218 over 50 ms, 3 frames a second, 2.11 GB
+ok    came out near London
+ok    still in your seat
+ok    stands in London
+ok    the clock moved 135 minutes, really 135
+ok    stepped off in London
+2.04 GB used, 782 MB reserved at the end
+PASS
