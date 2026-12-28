@@ -31,12 +31,12 @@ namespace PocketPet
             void Car_(Vector3 p, float yaw) { Rush(p); if (!InCar) EnterCar(); if (!InCar) return; MyCar.Stop(); MyCar.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0)); }
             void Park(Vector3 near) { Rush(near); var c = Curb(near); Car_(c.at, c.yaw); Rig.Snap(); }
             void Behind(Wheel w, float by) { var p = OnPath(w, Mathf.Max(0, w.S - by)); var q = OnPath(w, Mathf.Max(0, w.S - by) + 1); p.y = w.Pos.y; if (w.S < by) p = Flat(w.Pos) - Flat(w.Car.transform.forward) * by + Vector3.up * w.Pos.y; p = Footing(p); Car_(p, Yaw(p, w.S < by ? w.Pos : q)); }
-            void Use(string id) { foreach (var t in UnityEngine.Object.FindObjectsByType<Thing>(FindObjectsSortMode.None)) if (t.Id == "story-" + id) { if (t.Acts[0].Blocked != null && t.Acts[0].Blocked(Save) != null) return; Check("you can stand at the " + id, Town.Walkable(t.Stand), t.Stand.ToString("0.0")); t.Acts[0].OnDone(this); return; } }
+            void Use(string id) { foreach (var t in UnityEngine.Object.FindObjectsByType<Thing>(FindObjectsSortMode.None)) if (t.Id == "story-" + id && t.Acts.Count > 0) { if (t.Acts[0].Blocked != null && t.Acts[0].Blocked(Save) != null) return; Check("you can stand at the " + id, WalkableHere(t.Stand), t.Stand.ToString("0.0")); t.Acts[0].OnDone(this); return; } }
             void Shoot() { var f = foes.Find(x => x.Story && x.Active); if (f != null) { lastShotFrom = MePos + Vector3.up * 1.4f; lastShotPower = 1; HitFoe(f, 500, f.Pos + Vector3.up * 1.2f); } }
 
             Time.captureDeltaTime = 1 / 30f; Hud.CloseModal(); Hud.CloseMenu(); if (InCar) ExitCar(); You.ResetAll(); You.Grid = null; SetSpeed(1); storyTest = true;
             Save.day = 14; Save.minute = 13 * 60; Save.hp = 100; Save.wanted = 0; Save.dirty = 48000; Save.guns = new List<int> { 0 }; Save.gun = 0; Save.ammo = new[] { 900, 900, 300, 900 }; Save.story = new StorySave { next = first }; if (!Save.carClaimed) { ClaimCar(); Hud.CloseModal(); } CameraRig.ThirdPerson = true; ClearFoes(); ClearBrawls(); ClearCruisers();
-            Tale.picks.AddRange(new[] { "sent tape", "vic close", "told truth" }); if (first > 8) Tale.picks.AddRange(new[] { "kai friend", "met kai" }); if (first > 10) Tale.picks.AddRange(new[] { "crates kai", "crew kai", "fear loss" }); if (first > 14) Tale.picks.AddRange(new[] { "port cleared", "dash crew", "josie crew", "dray spared", "cliff house" });
+            Tale.picks.AddRange(new[] { "sent tape", "vic close", "told truth" }); if (first > 8) Tale.picks.AddRange(new[] { "kai friend", "met kai" }); if (first > 10) Tale.picks.AddRange(new[] { "crates kai", "crew kai", "fear loss" }); if (first > 14) Tale.picks.AddRange(new[] { "port cleared", "dash crew", "josie crew", "dray spared", "cliff house" }); if (first > 17) Tale.picks.AddRange(new[] { part % 2 == 0 ? "pell movie" : "pell scared", "roxy crew", "theo ours", "plan quiet", "drive roxy", "reel takes" });
             Walk(Known("Santa Monica Pier"), Known("Pacific Wheel")); float money = Save.money, dirty = Save.dirty; bool downed = false; int dials = part;
             yield return Wait(0.5f); Check("the story wants to go on", StoryReady && StoryFree, "ready " + StoryReady + ", free " + StoryFree);
 
@@ -72,6 +72,7 @@ namespace PocketPet
                         if (pilot == Pilot.Fight && !downed && on > 5) { downed = tourDies = true; Hurt(500, MePos + Vector3.forward * 5); }
                         else if (!tourDies && on > 4 && Time.time - shootAt > 1.1f) { shootAt = Time.time; gunOut = true; Shoot(); }
                     }
+                    if (SkyFight && pilot == Pilot.Fight && pilotSpot != null && tick && FarFrom(pilotSpot.Value) > 6) { moveAt = Time.time; You.ResetAll(); You.Place(pilotSpot.Value, 0); }
                     switch (pilot)
                     {
                         case Pilot.None:
@@ -80,6 +81,7 @@ namespace PocketPet
                             if (goalAt == null || !tick || d <= 2.5f && Time.time - stuckAt < 12) break;
                             moveAt = Time.time; Walk(goalAt.Value + Quaternion.Euler(0, 180 + 50 * (d > 70 ? 0 : tries++), 0) * Vector3.forward * (d > 70 ? 40 : 1.9f), goalAt.Value); break;
                         case Pilot.Use: if (on > 3 && tick) { moveAt = Time.time + 1; Use(pilotUse); } break;
+                        case Pilot.Room: if (on > 2 && tick && !(foes.Exists(f => f.Story && f.Active && !f.Calm)) && pilotSpot != null) { moveAt = Time.time + 1; You.ResetAll(); You.Place(pilotSpot.Value, 0); Rig.Snap(); if (on > 5) Use(pilotUse); } break;
                         case Pilot.Away: if (tick) { moveAt = Time.time + 1; Vector3 best = MePos; for (int i = 0; i < 12; i++) { best = backAt + Quaternion.Euler(0, 30 * (i + tries), 0) * Vector3.forward * (pilotFar + 8); if (Town.Walkable(Flat(best))) break; } tries++; Walk(best, backAt); } break;
                         case Pilot.Wheel: if (tw != null) Behind(tw, pilotFar); break;
                         case Pilot.Chase:

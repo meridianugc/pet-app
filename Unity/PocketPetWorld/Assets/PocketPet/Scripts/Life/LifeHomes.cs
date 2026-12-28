@@ -170,7 +170,7 @@ namespace PocketPet
         {
             // Outside again, by whatever way: the next trip down starts from wherever you go in.
             if (ShopIn == null && !AtWork && Save.underHome != "" && !liftBusy && !inRide && !garageRide && !(curtain != null && curtain.gameObject.activeSelf)) Save.underHome = "";
-            HomeRoomTick();
+            HomeRoomTick(); SkyRoomTick();
             UndergroundTick();
             HomeGaragesTick();
             TunnelTick();

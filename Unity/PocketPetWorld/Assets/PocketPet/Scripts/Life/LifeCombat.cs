@@ -160,7 +160,7 @@ namespace PocketPet
 
         /// Out of police sight: inside your house, a shop, work or another interior, or out past the edge of town.
         /// The street and yard in front of your house are NOT hidden.
-        bool HiddenAt(Vector3 me) => !Deployed && !RaidHere && !UnderFight && (Inside || Home.IsInside(me) || (!You.InTown(me) && !Home.Grid.InBounds(HouseGrid.ToCell(me))));
+        bool HiddenAt(Vector3 me) => !Deployed && !RaidHere && !UnderFight && !SkyFight && (Inside || Home.IsInside(me) || (!You.InTown(me) && !Home.Grid.InBounds(HouseGrid.ToCell(me))));
 
         float ffToldAt = -99;
 
@@ -171,7 +171,7 @@ namespace PocketPet
             OutfittersTick();
 
             bool onFoot = !InCar && !InTank && !InHeli && !InShip && !InJet && !InPlane && Hud.Walking && creator == null && !Sniping;
-            bool show = !fistsOn && !InLockup && !InPrison && (CanFight || Deployed || Save.dealOn || Fought) && onFoot && !Hud.Busy && (Deployed || !AtWork && (rangeOn || UnderFight && !garageRide || RaidHere || InTower || ShopFight || (ShopIn == null && You.InTown(YouAt))));
+            bool show = !fistsOn && !InLockup && !InPrison && (CanFight || Deployed || Save.dealOn || Fought) && onFoot && !Hud.Busy && (Deployed || !AtWork && (rangeOn || UnderFight && !garageRide || RaidHere || InTower || ShopFight || SkyFight || (ShopIn == null && You.InTown(YouAt))));
             if (combatUi.gameObject.activeSelf != show) combatUi.gameObject.SetActive(show);
             if (!show) firing = false;
             bool slim = Dash.MapShown;      // the map in the corner already shows health and armor
@@ -192,7 +192,7 @@ namespace PocketPet
 
             // Step back outside while the police are shooting (or Vipers are on you) and the gun
             // comes straight back out, so you're not caught empty-handed at the door.
-            bool outside = onFoot && !AtWork && ((ShopIn == null && You.InTown(YouAt)) || RaidHere || UnderFight);
+            bool outside = onFoot && !AtWork && ((ShopIn == null && You.InTown(YouAt)) || RaidHere || UnderFight || SkyFight);
             if (outside && !wasOutside && !gunOut && !fistsOn && !rangeOn && (Save.gun >= 0 || Save.knife >= 0) && CanFight
                 && (Save.wanted >= 2 || foes.Exists(f => f.Active && f.Team == 0 && !f.Calm)))
             {
@@ -892,7 +892,7 @@ namespace PocketPet
                 return;
             }
             var me = YouAt;
-            bool hidden = HiddenAt(me);
+            bool hidden = HiddenAt(me) || SkyFight;
             int cops = foes.FindAll(f => f.Team == 1 && f.Active).Count;
             copClock -= dt;
             if (!hidden && !InCar && !PlaneUp && cops < Mathf.Min(Save.wanted + 1, 5) && copClock <= 0 && !cruisers.Exists(x => x.Leave < 0 && !x.Deployed && !x.Swat))
