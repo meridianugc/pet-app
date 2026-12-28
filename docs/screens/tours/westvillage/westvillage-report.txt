@@ -1,0 +1,40 @@
+land and horizon: 15.1 s, 2190 MB held
+1850-sunset-climb: draws 2132, triangles 1669541, 1956 MB held, 226 pieces up (13.2 s)
+1851-sunset-village: draws 3820, triangles 1590536, 2011 MB held, 310 pieces up (2.3 s)
+1852-antioch-street: draws 2852, triangles 1399924, 1953 MB held, 398 pieces up (3.6 s)
+1853-swarthmore: draws 3594, triangles 2559885, 1926 MB held, 406 pieces up (0.0 s)
+1854-village-gate: draws 3087, triangles 2518093, 1865 MB held, 406 pieces up (0.0 s)
+1855-village-green: draws 3662, triangles 2303396, 1960 MB held, 406 pieces up (0.0 s)
+1856-green-arbor: draws 3209, triangles 2564927, 1932 MB held, 406 pieces up (0.0 s)
+1857-picture-house: draws 3236, triangles 2358832, 1874 MB held, 408 pieces up (0.0 s)
+1858-recreation-center: draws 2870, triangles 1824059, 1921 MB held, 415 pieces up (1.2 s)
+1859-playground: draws 3036, triangles 1760627, 1853 MB held, 414 pieces up (0.0 s)
+1860-temescal-park: draws 2921, triangles 1695450, 1914 MB held, 352 pieces up (2.2 s)
+1861-albright-homes: draws 3249, triangles 1594515, 1888 MB held, 402 pieces up (1.7 s)
+1862-sunset-homes: draws 2448, triangles 1365223, 1897 MB held, 399 pieces up (0.0 s)
+1863-market-lot: draws 4695, triangles 2315698, 1949 MB held, 386 pieces up (0.0 s)
+1864-via-paz-to-sea: draws 2523, triangles 1591996, 1925 MB held, 391 pieces up (0.0 s)
+1865-sunset-gate: draws 2629, triangles 1126329, 1924 MB held, 393 pieces up (1.7 s)
+1866-village-from-above: draws 3107, triangles 1613435, 1910 MB held, 405 pieces up (0.1 s)
+1867-mesa-from-the-sea: draws 3104, triangles 1786683, 1893 MB held, 256 pieces up (1.6 s)
+1868-village-dusk: draws 3655, triangles 1781717, 1855 MB held, 386 pieces up (2.2 s)
+1869-green-night: draws 4340, triangles 2685313, 1840 MB held, 403 pieces up (0.4 s)
+PASS  walk Antioch Street: 310 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 36.0
+PASS  walk onto the green and round the fountain: 66 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 36.0
+PASS  walk through to Sunset: 84 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 36.0
+PASS  walk Swarthmore to the bluffs: 252 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 36.0
+PASS  walk recreation center: 37 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 36.0
+PASS  walk onto the tennis courts: 17 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 36.0
+PASS  walk Temescal park: 3 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 36.0
+PASS  walk Sunset sidewalk: 410 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 36.0
+PASS  Swarthmore Books: 12.6 square metres to walk in
+PASS  Golden Hour Salon: 19.1 square metres to walk in
+PASS  Highlands Linen: 15.7 square metres to walk in
+PASS  Via Paz Flowers: 16.5 square metres to walk in
+PASS  Palisades Provisions: 13.4 square metres to walk in
+PASS  Ocean Ave Drugs: 14.2 square metres to walk in
+PASS  Alphabet Toys: 15.8 square metres to walk in
+PASS  Bluffside Optical: 17.0 square metres to walk in
+PASS  Mesa Bakehouse: 13.4 square metres to walk in
+PASS  0 of 10941 shapes missing 
+no errors
