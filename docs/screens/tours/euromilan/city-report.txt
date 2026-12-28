@@ -1,0 +1,14 @@
+Milan built in 52.8 s, longest frame 837 ms, 2.01 GB used, 664 MB reserved
+    can't stand at spot Bosco Verticale 320.0,262.0
+    14 of 15 doors, counters and map spots can be reached
+    spot Duomo di Milano: -120,-106
+    spot Galleria Vittorio Emanuele II: -48,-20
+    spot Teatro alla Scala: -48,80
+    spot Castello Sforzesco: -461,246
+    spot Bosco Verticale: 320,262
+    spot Navigli: -185,-446
+    spot Milano Centrale: 160,212
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.27 GB used, 768 MB reserved at the end, worst street step 968 ms
+PASS
