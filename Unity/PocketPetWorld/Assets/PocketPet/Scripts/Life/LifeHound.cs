@@ -41,16 +41,16 @@ namespace PocketPet
             foreach (string path in new[] { "Packs/Suit/bl-hound", "PocketPet/Suit/hound", "PocketPet/Suit/saltfire-worn" }) { var load = path.StartsWith("Packs") ? Resources.LoadAsync<GameObject>(path) : (ResourceRequest)Resources.LoadAsync<Texture2D>(path); while (!load.isDone) yield return null; }
             houndComing = false; if (hound != null) yield break;
             var here = houndSite = new GameObject("The Hound's sand"); houndSite.transform.SetParent(transform, false); houndAt = HoundSpot; houndAt.y = SandAt(houndAt); houndYaw = 118; houndVel = Vector3.zero;
-            hound = DrayHound.Build(houndSite.transform, houndAt, houndYaw, SandAt); if (!hound.Ready) { HoundAway(); houndGone = Time.time; yield break; } hound.Step = HoundStep; houndHp = HoundWhole; plate[0] = plate[1] = PlateWhole; HoundLiesDown(); hound.Low = 1;
+            hound = DrayHound.Build(houndSite.transform, houndAt, houndYaw, SandAt); if (!hound.Ready) { HoundAway(); houndGone = Time.time; yield break; } hound.Step = HoundStep; houndHp = HoundWhole; plate[0] = plate[1] = PlateWhole; HoundLiesDown(); hound.Low = hound.Rest = 1;
             for (int i = 0; i < 4; i++) { int n = i; var m = new SuitMark { Where = () => hound == null ? Vector3.zero : n == 0 ? hound.HeadAt : n == 1 ? hound.Side(-1) : n == 2 ? hound.Side(1) : hound.Middle + Vector3.up * 0.9f, Size = 1.7f }; m.Hit = at => { HoundHit(at, 26, HurtBy.Splinter); Flames.Blast(at, 0.8f, -60); Sfx("blast", 0.5f); }; houndMarks.Add(m); suitGoals.Add(m); }
             AudioSource Src(string name, float reach) { var a = new GameObject(name).AddComponent<AudioSource>(); a.transform.SetParent(houndSite.transform, false); a.spatialBlend = 1; a.minDistance = 14; a.maxDistance = reach; a.rolloffMode = AudioRolloffMode.Linear; a.playOnAwake = false; return a; }
             houndVoice = Src("Voice", 320); houndMotor = Src("Motor", 160); houndMotor.clip = AirSounds.Clip("under_works"); houndMotor.loop = true; houndMotor.volume = 0; if (houndMotor.clip != null) houndMotor.Play();
             // What it has brought home: five cars, black and half sunk.
             burnt ??= Shapes.Mat(Shapes.Hex("#17140F"), 0.08f); gone ??= new Material(Resources.Load<Shader>("PocketPet/BloodPool")) { name = "Blown out" };
-            var kinds = new[] { "bl-taxi", "bl-van", "bl-delivery", "bl-taxi", "bl-police" }; var spots = new[] { (13f, 6f, 40f), (-9f, 15f, 205f), (17f, -13f, 300f), (-15f, -9f, 110f), (3f, -20f, 10f) };
+            var rusts = new[] { Shapes.Mat(Shapes.Hex("#6A4229"), 0.12f), Shapes.Mat(Shapes.Hex("#4B3A31"), 0.1f), Shapes.Mat(Shapes.Hex("#7A5030"), 0.1f) }; var kinds = new[] { "bl-taxi", "bl-van", "bl-delivery", "bl-taxi", "bl-police" }; var spots = new[] { (13f, 6f, 40f), (-9f, 15f, 205f), (17f, -13f, 300f), (-15f, -9f, 110f), (3f, -20f, 10f) };
             for (int i = 0; i < spots.Length; i++)
             {
-                yield return null; if (houndSite != here) yield break; var model = Catalog.Find(kinds[i]); if (model == null) continue; var g = new GameObject("Old wreck"); g.transform.SetParent(houndSite.transform, false); var body = Instantiate(model, g.transform, false); foreach (var c in body.GetComponentsInChildren<Collider>()) Destroy(c); foreach (var a in body.GetComponentsInChildren<Animator>()) Destroy(a); Blacken(g.transform);
+                yield return null; if (houndSite != here) yield break; var model = Catalog.Find(kinds[i]); if (model == null) continue; var g = new GameObject("Old wreck"); g.transform.SetParent(houndSite.transform, false); var body = Instantiate(model, g.transform, false); foreach (var c in body.GetComponentsInChildren<Collider>()) Destroy(c); foreach (var a in body.GetComponentsInChildren<Animator>()) Destroy(a); Blacken(g.transform, rusts[i % 3]);
                 bool any = false; var box = new Bounds(); foreach (var r in body.GetComponentsInChildren<MeshRenderer>()) { if (!any) box = r.bounds; else box.Encapsulate(r.bounds); any = true; } if (!any) { Destroy(g); continue; } body.transform.localPosition -= new Vector3(box.center.x - g.transform.position.x, box.min.y - g.transform.position.y, box.center.z - g.transform.position.z);
                 bool side = box.size.x > box.size.z; if (side) body.transform.localRotation = Quaternion.Euler(0, 90, 0) * body.transform.localRotation; var h = new Heavy { T = g.transform, Old = true, Long = Mathf.Max(box.size.x, box.size.z), Wide = Mathf.Min(box.size.x, box.size.z), High = box.size.y }; g.transform.rotation = Quaternion.Euler(0, spots[i].Item3, 0); RestWreck(h, HoundSpot + new Vector3(spots[i].Item1, 0, spots[i].Item2));
             }
@@ -81,7 +81,7 @@ namespace PocketPet
             switch (houndNow)
             {
                 case HoundIs.Sleep:
-                    low = 1; if (suitOn && (me - houndAt).magnitude < HoundWakes && SuitStage < 4 && Dunes.OnSand(houndAt)) HoundWakesUp(); break;
+                    low = 1; hound.Rest = Mathf.MoveTowards(hound.Rest, 1, dt * 0.8f); if (suitOn && (me - houndAt).magnitude < HoundWakes && SuitStage < 4 && Dunes.OnSand(houndAt)) HoundWakesUp(); break;
                 case HoundIs.Wake:
                     low = 1 - Mathf.SmoothStep(0, 1, (houndFor - 0.7f) / 0.8f); jaw = Mathf.Clamp01(Mathf.Sin((houndFor - 1.3f) / 1.1f * Mathf.PI)); hound.Eye = hound.Gun = chest; turnTo = Yaw(to); turn = houndFor > 1 ? 80 : 0; if (houndFor > 2.6f) { HoundGo(HoundIs.Stalk); houndNext = 0.8f; } break;
                 case HoundIs.Dead: hound.Dead = Mathf.Clamp01(houndFor / 1.1f); hound.Heat = Mathf.Lerp(1, 0, houndFor / 6); if (houndFor > 6) hound.Dark = true; houndVel = Vector3.zero; return;
@@ -97,7 +97,7 @@ namespace PocketPet
                 case HoundIs.Leap: HoundLeaps(dt, me, to, ref want, ref turnTo, ref turn, ref low, ref jaw); break;
                 case HoundIs.Fling: HoundFlings(dt, me, ref want, ref turnTo, ref turn, ref jaw); break;
             }
-            hound.Low = Mathf.MoveTowards(hound.Low, low, dt * 3.4f); hound.Jaw = Mathf.MoveTowards(hound.Jaw, jaw, dt * 6);
+            if (houndNow != HoundIs.Sleep) hound.Rest = Mathf.MoveTowards(hound.Rest, 0, dt * (houndNow == HoundIs.Wake && houndFor < 0.6f ? 0 : 1.8f)); hound.Low = Mathf.MoveTowards(hound.Low, low, dt * 3.4f); hound.Jaw = Mathf.MoveTowards(hound.Jaw, jaw, dt * 6);
             if (!hound.Air)
             {
                 // It goes where its nose points, like anything on four legs.
@@ -161,6 +161,8 @@ namespace PocketPet
             {
                 // In the air.
                 const float G = 22; houndLeap.y -= G * dt; houndAt += houndLeap * dt; houndVel = Flat(houndLeap); var in_ = HoundKeepsIn(houndAt); houndAt.x = in_.x; houndAt.z = in_.z;
+                // A fist already on its way out meets it: that's the counter, and the window is a wide one.
+                if (suitOn && !houndTouched && Time.time - punchAt < 0.45f && hound.Away(SuitChest) < 2.4f && Vector3.Dot(Flat(houndAt - suitFly.Pos), Flat(SuitAhead)) > 0) { houndTouched = true; punchDue = false; HoundReels("counter"); HoundHit(hound.HeadAt, 45, HurtBy.Fist); PlayClip(CarSound.Any("crash"), 0.9f); Sfx("punch_big", 0.9f); Haptics.Hit(1); flyShake = Mathf.Max(flyShake, 0.7f); return; }
                 if (suitOn && !houndTouched && hound.Away(SuitChest) < 0.9f)
                 {
                     houndTouched = true; var push = Flat(houndLeap).normalized; hound.Jolt(1.2f); PlayClip(CarSound.Any("crash"), 1);

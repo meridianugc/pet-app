@@ -13,7 +13,7 @@ namespace PocketPet
         // What to show. Whoever runs it sets these.
         public Func<Vector3, float> Floor = p => 0;
         public Vector3 Vel, Eye, Gun;       // how it's moving; what it looks at and what the turret points at
-        public float Heat, Low, Jaw, Dead;  // the furnace; crouching 0 to 1; mouth open 0 to 1; 1 = lying on its side
+        public float Heat, Low, Rest, Jaw, Dead;  // the furnace; crouching 0 to 1; lying on its belly 0 to 1; mouth open 0 to 1; 1 = lying on its side
         public bool Air, Dark;              // off the ground in a leap; switched off, lamps out
 
         class Leg { public Transform Up, Lo, Ft; public Vector3 Hip, Ankle, UpDir, LoDir, Foot, From, To; public float L1, L2, Swing = -1; public bool Front; public int Pair; }
@@ -118,8 +118,8 @@ namespace PocketPet
             if (Air) { mid = transform.position.y; front = left = 0; }
             high = Air ? mid : Mathf.Lerp(high, mid, ease); slope = Vector2.Lerp(slope, new Vector2(-Mathf.Atan2(front, 2.8f), -Mathf.Atan2(left, 2.1f)) * Mathf.Rad2Deg, ease);
             float idle = Dark ? 0 : Mathf.Sin(t * 1.3f) * 0.025f, bob = Mathf.Sin(phase * Mathf.PI * 4) * Mathf.Lerp(0.02f, 0.13f, v / 14) * Mathf.Clamp01(v), buzz = Dark ? 0 : Mathf.Sin(t * 47) * 0.004f, fall = Dead * Dead * (3 - 2 * Dead);
-            frame.position = new Vector3(transform.position.x, high + idle + bob + buzz - Low * 0.72f - fall * 1.12f, transform.position.z) + transform.rotation * new Vector3(Mathf.Sin(t * 53) * shake * 0.12f, Mathf.Sin(t * 41) * shake * 0.08f, 0);
-            float gallop = Mathf.InverseLerp(7, 14, v) * Mathf.Sin(phase * Mathf.PI * 2) * 5; frame.rotation = transform.rotation * Quaternion.Euler(slope.x + gallop + Low * 5 + Mathf.Sin(t * 37) * shake * 3, 0, slope.y + Mathf.Sin(t * 31) * shake * 5 + fall * 74);
+            frame.position = new Vector3(transform.position.x, high + idle + bob + buzz - Low * 0.72f - Rest * 0.72f - fall * 1.12f, transform.position.z) + transform.rotation * new Vector3(Mathf.Sin(t * 53) * shake * 0.12f, Mathf.Sin(t * 41) * shake * 0.08f, 0);
+            float gallop = Mathf.InverseLerp(7, 14, v) * Mathf.Sin(phase * Mathf.PI * 2) * 5; frame.rotation = transform.rotation * Quaternion.Euler(slope.x + gallop + Low * 5 - Rest * 3 + Mathf.Sin(t * 37) * shake * 3, 0, slope.y + Mathf.Sin(t * 31) * shake * 5 + fall * 74);
             // Neck and head after what it looks at, then the turret.
             float Turn(Vector3 at, Vector3 from, out float rise) { var d = frame.InverseTransformPoint(at) - from; rise = Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg; return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
             float yaw = Turn(Eye, spots["Head"], out float rise); if (Dark || Dead > 0) { yaw = 0; rise = Dark ? -34 : -20; } neckYaw = Mathf.Lerp(neckYaw, Mathf.Clamp(yaw, -84, 84), ease * 0.6f); neckUp = Mathf.Lerp(neckUp, Mathf.Clamp(rise, -36, 46), ease * 0.6f);

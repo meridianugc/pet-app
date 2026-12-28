@@ -36,7 +36,7 @@ namespace PocketPet
             // Hands, shield and flares, and the Lance, with a ring that fills while they come back.
             Hold("fist", 440, 97, 62, PressStrike, out strikeImg); strikeArt = strikeImg.transform.Find("Icon").GetComponent<Image>(); Hold("shield", 97, 345, 58, PressGuard, out guardImg); Hold("lance", 237, 415, 56, d => { if (d) FireLance(); }, out lanceImg);
             Image Fill(Image on, float size) { var r = RingPart("Ready ring", on.transform, Hud.Gold, size, 0.07f); r.type = Image.Type.Filled; r.fillMethod = Image.FillMethod.Radial360; r.fillOrigin = (int)Image.Origin360.Top; return r; } lanceFill = Fill(lanceImg, 108); flareFill = Fill(guardImg, 112);
-            houndRingBack = RingPart("Hound back", suitUi, new Color(0, 0, 0, 0.35f), 150, 0.06f); houndRing = Fill(houndRingBack, 150); houndRing.color = Hud.Coral; houndRingBack.transform.SetAsFirstSibling(); houndRingBack.gameObject.SetActive(false);
+            houndRingBack = RingPart("Hound back", suitUi, new Color(0, 0, 0, 0.3f), 104, 0.05f); houndRing = Fill(houndRingBack, 104); houndRing.color = Hud.Coral; houndRingBack.transform.SetAsFirstSibling(); houndRingBack.gameObject.SetActive(false);
             suitDoor = Hud.RoundButton(suitUi, "door", Hud.Mint, Hud.Ink, 108, LeaveSuit, out var door); AtCorner(door, 420, 255, 54);
 
             // Speed in the middle, height under it, heat around both.
@@ -99,7 +99,7 @@ namespace PocketPet
                 var sp = Rig.Cam.WorldToScreenPoint(at); if (sp.z < 0) { if (!edge) return false; sp = new Vector3(Screen.width - sp.x, -Screen.height, 1); } if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(suitUi, sp, null, out var p)) return false;
                 if (edge) { var r = suitUi.rect; p.x = Mathf.Clamp(p.x, r.xMin + 60, r.xMax - 60); p.y = Mathf.Clamp(p.y, r.yMin + 60, r.yMax - 60); } m.rectTransform.anchoredPosition = p; return true;
             }
-            bool show = HoundUp && houndNow != HoundIs.Wake && Place(houndRingBack, hound.Middle, false); On(houndRingBack.gameObject, show); if (show) { float far = (hound.Middle - Rig.Cam.transform.position).magnitude; houndRingBack.rectTransform.localScale = Vector3.one * Mathf.Clamp(38 / Mathf.Max(far, 1), 0.7f, 2.4f); Fill(houndRing, houndHp / HoundWhole); }
+            bool show = HoundUp && houndNow != HoundIs.Wake && Place(houndRingBack, hound.Middle, false); On(houndRingBack.gameObject, show); if (show) { float far = (hound.Middle - Rig.Cam.transform.position).magnitude; houndRingBack.rectTransform.localScale = Vector3.one * Mathf.Clamp(34 / Mathf.Max(far, 1), 0.6f, 2.2f); Fill(houndRing, houndHp / HoundWhole); }
             // Missiles on their way to you, at the edge of the screen if they're behind.
             while (shotMarks.Count < houndShots.Count) { var m = RingPart("Incoming", suitUi, Hud.Coral, 58, 0.14f); RoundPart("Dot", m.transform, Hud.Coral, 14, Vector2.zero); m.transform.SetAsFirstSibling(); shotMarks.Add(m); }
             for (int i = 0; i < shotMarks.Count; i++) { bool live = i < houndShots.Count && houndShots[i].On && houndShots[i].After == null && Place(shotMarks[i], houndShots[i].T.position, true); On(shotMarks[i].gameObject, live); if (live) shotMarks[i].rectTransform.localScale = Vector3.one * (blink ? 1.25f : 1); }

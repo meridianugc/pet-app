@@ -158,7 +158,7 @@ namespace PocketPet
             var solid = new Rect(at.x - w / 2, at.z - l / 2, w, l); Car.Solids.Add(solid); wrecks.Add((h.T.gameObject, solid, Time.time + 60)); Flames.Burn(at + Vector3.up * 0.7f, 1.2f, 22, false, h.T);
         }
 
-        static void Blacken(Transform t) { foreach (var r in t.GetComponentsInChildren<Renderer>()) { var m = r.sharedMaterials; for (int i = 0; i < m.Length; i++) m[i] = m[i] != null && m[i].name.ToLowerInvariant().Contains("glass") ? gone : burnt; r.sharedMaterials = m; } }
+        static void Blacken(Transform t, Material with = null) { foreach (var r in t.GetComponentsInChildren<Renderer>()) { var m = r.sharedMaterials; for (int i = 0; i < m.Length; i++) m[i] = m[i] != null && m[i].name.ToLowerInvariant().Contains("glass") ? gone : with ?? burnt; r.sharedMaterials = m; } }
 
         void Unsolid(Heavy h) { foreach (var r in h.Solid) { Car.Solids.Remove(r); Town.Solids.Remove(r); } h.Solid.Clear(); }
 
@@ -173,7 +173,7 @@ namespace PocketPet
         void RestWreck(Heavy h, Vector3 at)
         {
             at.y = Dunes.H(at.x, at.z); var up = new Vector3(Dunes.H(at.x - 1.5f, at.z) - Dunes.H(at.x + 1.5f, at.z), 3, Dunes.H(at.x, at.z - 1.5f) - Dunes.H(at.x, at.z + 1.5f)).normalized; float yaw = h.T.eulerAngles.y;
-            h.T.SetPositionAndRotation(at + Vector3.down * 0.28f, Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(3, yaw, 6)); h.V = Vector3.zero; h.Flung = false; SolidAlong(h.Solid, at, yaw, h.Long, h.Wide); oldWrecks.Add(h);
+            h.T.SetPositionAndRotation(at + Vector3.down * 0.16f, Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(3, yaw, 6)); h.V = Vector3.zero; h.Flung = false; SolidAlong(h.Solid, at, yaw, h.Long, h.Wide); oldWrecks.Add(h);
         }
 
         // ---------- The Lance ----------

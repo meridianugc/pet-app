@@ -297,7 +297,7 @@ namespace PocketPet
             if (suitInside)
             {
                 var look = Quaternion.Euler(-suitTilt + jig.y * 50, suitYaw + jig.x * 40, -flyRoll); c.position = suit.HeadAt + look * new Vector3(0, 0, 0.05f) + jig * 0.4f; c.rotation = look;
-                cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, Mathf.Lerp(66, 82, quick) * zoom, 1 - Mathf.Exp(-dt * 6)); cam.nearClipPlane = 0.08f;
+                cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, Mathf.Lerp(66, 74, quick) * zoom, 1 - Mathf.Exp(-dt * 6)); cam.nearClipPlane = 0.08f;
             }
             else
             {
@@ -308,7 +308,7 @@ namespace PocketPet
                 float d = suitCamBack; bool start = flyAir.Hit(mid); for (float q = 0.6f; q < d; q += 0.6f) { var at = mid - aim * Vector3.forward * q; bool hit = flyAir.Hit(at) && !(suitOnDeck && at.y < flyGround + 2.02f); if (!hit) start = false; else if (!start) { d = Mathf.Max(1, q - 0.5f); break; } }
                 var want = mid - aim * Vector3.forward * d; want.y = Mathf.Max(want.y, (suitOnDeck ? flyGround : FlyFloor(want)) + 0.35f); if (d < suitCamBack - 0.6f) suitCamBack = Mathf.Lerp(suitCamBack, d, 1 - Mathf.Exp(-dt * 12));
                 c.position = want + aim * jig * 3; c.rotation = Quaternion.Euler(-suitTilt + (cruise ? 5 : 2), suitCamYaw, -flyRoll);
-                cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, Mathf.Lerp(56, 72, quick) * zoom, 1 - Mathf.Exp(-dt * 6)); cam.nearClipPlane = 0.25f;
+                cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, Mathf.Lerp(56, 66, quick) * zoom, 1 - Mathf.Exp(-dt * 6)); cam.nearClipPlane = 0.25f;
             }
             Rig.Focus = f.Pos; Rig.Yaw = suitYaw;
         }
