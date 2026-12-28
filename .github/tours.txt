@@ -1,6 +1,8 @@
-westvillage
-westmalibu
-westvenice
-westtexas3
-wallscanwest
-# Parked cars out west, the State Fair and Malibu again
+story8
+story9
+story10
+story11
+story12
+story13
+wallscanrooms2
+# Act 3 played through, and Crane's vault room
