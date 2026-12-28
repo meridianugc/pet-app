@@ -1,3 +1,18 @@
-FAIL  sm_city placed on a real roof  (22 places tried)
-FAIL  sm_canyon placed on a real roof  (0 places tried)
-2 FAILED
+FAIL  sm_city placed on a real roof  (6650.9, 36.7, -9543.5 (not checked))
+PASS  sm_city: Prone shows
+FAIL  sm_city: set up at the nest  (prone_6652_-9544)
+PASS  sm_city: people on the street  (18 people, 1 pavements: the street)
+PASS  sm_city: people on the ground  (0.00 m off)
+PASS  sm_city: contract
+PASS  zoom slider: top = most power  (14.0x of 14)
+PASS  zoom slider: middle is between steps  (5.8x)
+PASS  zoom slider: bottom = wide view
+FAIL  sm_city: back on the roof  (6653.0, 36.7, -9543.5)
+FAIL  sm_canyon placed on a real roof  (6546.2, 48.6, -8264.0 (not checked))
+PASS  sm_canyon: Prone shows
+FAIL  sm_canyon: set up at the nest  (prone_6545_-8264)
+PASS  sm_canyon: people on the street  (17 people, 1 pavements: the street)
+PASS  sm_canyon: people on the ground  (0.00 m off)
+PASS  sm_canyon: contract
+FAIL  sm_canyon: back on the roof  (6544.1, 48.6, -8264.0)
+6 FAILED
