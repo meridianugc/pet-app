@@ -1,11 +1,9 @@
 sweden: reading the shapes; fences 14304 m, walls cut to their outline: 15
-sweden: 1520933 shapes, 5163789k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+sweden: 1524682 shapes, 5165733k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 73 s
+  rules known after 54 s
   edges tried: 588517 on foot, 587716 by car
-FAIL  sweden, on foot: 2 spots, about 3 m, where nothing you can see stops you
-  2.0 m at (25.3, -21498.3), x 24..26 z -21499..-21498, by box [9.4,-21511.1 18.0x13.2]
-  0.5 m at (877.8, -20826.8), x 878..878 z -20827..-20827, by box [876.4,-20839.6 16.2x13.3]
+PASS  sweden, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 488 pieces over 300 m2
     12021 m2, x 2362..2483 z -21883..-21784, one spot (2362, -21883)
     11155 m2, x 2672..2783 z -21724..-21610, one spot (2727, -21723)
@@ -67,9 +65,7 @@ FAIL  sweden, on foot: 2 spots, about 3 m, where nothing you can see stops you
     5070 m2, x 22..106 z -21891..-21831, one spot (22, -21891)
     5070 m2, x 647..731 z -22087..-22027, one spot (647, -22087)
     4936 m2, x 2625..2728 z -21249..-21189, one spot (2676, -21248)
-FAIL  sweden, by car: 2 spots, about 3 m, where nothing you can see stops you
-  2.0 m at (25.3, -21498.3), x 24..26 z -21499..-21498, by box [9.4,-21511.1 18.0x13.2]
-  0.5 m at (877.8, -20826.8), x 878..878 z -20827..-20827, by box [876.4,-20839.6 16.2x13.3]
+PASS  sweden, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 488 pieces over 300 m2
     12021 m2, x 2362..2483 z -21883..-21784, one spot (2362, -21883)
     11257 m2, x 2672..2783 z -21724..-21610, one spot (2727, -21723)
@@ -132,9 +128,5 @@ FAIL  sweden, by car: 2 spots, about 3 m, where nothing you can see stops you
     5070 m2, x 647..731 z -22087..-22027, one spot (647, -22087)
     4936 m2, x 2625..2728 z -21249..-21189, one spot (2676, -21248)
 PASS  sweden, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: foot spot 2
-  picture 2102: car spot 1
-  picture 2103: car spot 2
-4 FAILED
+ALL PASS
 done
