@@ -1,0 +1,16 @@
+PASS it's there with its wrecks: 5 wrecks
+PASS asleep for somebody on foot
+PASS you can't walk through it
+PASS and you can walk right beside it
+PASS wearing it
+ready after 5 s
+PASS still asleep from 100 m
+PASS wakes for the suit
+  draws 3290, triangles 2444k
+PASS it walks: 9.6 m in 2 s
+PASS standing still gets you hit: 64 left
+PASS the jump lands on you: 78 left, Hover
+PASS the shield stops the jump: Reel, 98 left
+FAIL a punch in the nose stops it: Stalk, 100 left
+PASS its missiles find you: 3 up, 76 left
+PASS flares draw them off: 100 left
