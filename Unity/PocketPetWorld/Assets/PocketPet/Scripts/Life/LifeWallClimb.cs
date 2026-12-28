@@ -127,9 +127,10 @@ namespace PocketPet
                 if (TopEdge(w, off, feet, body, out float edge))
                 {
                     var over = p; over.y = edge; RoofMap.Look(over + wallInto * 1.5f);
-                    if (feet > edge - 1.75f && OverTheEdge(p, wallInto, edge, out var land)) { StartMantle(new Vector3(p.x, edge, p.z) + wallInto * (WallGap - 0.05f), wallInto, land); return; }
-                    // A ledge too narrow to stand on: past it, if the wall goes on above.
+                    // The top of a dumpster or a pile of bags, and the wall goes on behind it: not over it and down into the gap.
                     bool more = N(-0.25f, 0.25f, edge - feet + 0.3f, edge - feet + 1.2f) < body + 2.2f;
+                    if (feet > edge - 1.75f && OverTheEdge(p, wallInto, edge, out var land) && !(more && land.y < SandFeet.Ground(land) + 0.5f)) { StartMantle(new Vector3(p.x, edge, p.z) + wallInto * (WallGap - 0.05f), wallInto, land); return; }
+                    // A ledge too narrow to stand on: past it, if the wall goes on above.
                     if (!(more && RoofMap.Knows(over)) && feet + y * dt > edge - 1.2f) y = Mathf.Max(0, (edge - 1.2f - feet) / Mathf.Max(dt, 1e-3f));
                 }
             }
