@@ -1,0 +1,76 @@
+land and horizon: 18.5 s, 2066 MB held
+1924-coliseum: draws 5766, triangles 3226811, 2283 MB held, 683 pieces up (63.1 s), nobody could stand here
+1925-arena: draws 3605, triangles 2237210, 2155 MB held, 753 pieces up (16.6 s)
+1926-figueroa-north: draws 3635, triangles 1793082, 2093 MB held, 757 pieces up (0.5 s)
+1927-pershing-square: draws 4145, triangles 2857648, 2085 MB held, 746 pieces up (1.8 s)
+1928-library-tower: draws 881, triangles 1098143, 2074 MB held, 729 pieces up (1.5 s)
+1929-broadway-theaters: draws 4712, triangles 2571530, 2218 MB held, 730 pieces up (0.2 s)
+1930-city-hall: draws 2316, triangles 1394337, 2169 MB held, 710 pieces up (3.7 s)
+1931-concert-hall: draws 2032, triangles 1062904, 2190 MB held, 747 pieces up (8.3 s)
+1932-union-station: draws 2057, triangles 1764708, 2132 MB held, 648 pieces up (0.5 s)
+1933-little-tokyo: draws 3174, triangles 2532337, 2172 MB held, 667 pieces up (4.7 s)
+1934-arts-district: draws 3081, triangles 1696951, 2202 MB held, 644 pieces up (4.3 s)
+1935-under-the-ten: draws 4968, triangles 3230656, 2147 MB held, 820 pieces up (51.1 s)
+1940-downtown-from-above: draws 3615, triangles 2388389, 2136 MB held, 790 pieces up (57.6 s)
+1941-hollywood-sign: draws 2144, triangles 1432096, 2154 MB held, 623 pieces up (27.5 s)
+1942-observatory: draws 1214, triangles 985914, 2089 MB held, 428 pieces up (0.3 s)
+1943-basin-from-hills: draws 3390, triangles 1601123, 2127 MB held, 381 pieces up (0.1 s)
+1944-west-side-from-above: draws 5862, triangles 3363401, 2181 MB held, 554 pieces up (57.2 s)
+1945-whole-city: draws 3194, triangles 1474806, 2131 MB held, 346 pieces up (20.1 s)
+1946-hollywood-from-above: draws 3440, triangles 2244643, 2195 MB held, 617 pieces up (38.7 s)
+1947-beverly-hills-from-above: draws 3781, triangles 2358075, 2161 MB held, 719 pieces up (58.7 s)
+1948-night-downtown: draws 3977, triangles 2516652, 2128 MB held, 781 pieces up (78.5 s)
+1949-dusk-basin: draws 3293, triangles 1613616, 2162 MB held, 345 pieces up (14.2 s)
+PASS  walk Figueroa Street: 760 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
+PASS  walk into the Coliseum: 59 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
+PASS  walk Alameda Street: 220 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
+PASS  map spot Hollywood Boulevard
+PASS  map spot Chinese Theatre
+PASS  map spot Vine Records
+PASS  map spot The Dome Cinema
+PASS  map spot Summit Pictures
+PASS  map spot Sunset Strip
+PASS  map spot Rodeo Drive
+PASS  map spot Century City
+FAIL  map spot Westwood University
+PASS  map spot Museum Row
+PASS  map spot Koreatown
+PASS  map spot MacArthur Park
+PASS  map spot Memorial Coliseum
+PASS  map spot Figueroa Arena
+PASS  map spot Pershing Square
+PASS  map spot Library Tower
+PASS  map spot City Hall
+PASS  map spot Grand Avenue Concert Hall
+PASS  map spot Union Station
+PASS  map spot Arts District
+PASS  Westside Drugs: 14.3 square metres to walk in
+PASS  Canyon Coffee: 13.4 square metres to walk in
+PASS  Pico Auto Parts: 15.1 square metres to walk in
+PASS  Olympic Donuts: 13.4 square metres to walk in
+PASS  El Farolito Grill: 5.7 square metres to walk in
+PASS  Sunbeam Laundry: 16.9 square metres to walk in
+PASS  La Brea Bagels: 13.4 square metres to walk in
+PASS  Silver Screen Video: 15.5 square metres to walk in
+PASS  Vermont Florist: 16.5 square metres to walk in
+PASS  Bunker Hill Books: 12.6 square metres to walk in
+PASS  Hill St Tailors: 15.7 square metres to walk in
+PASS  Grand Avenue Deli: 13.4 square metres to walk in
+PASS  Spring St Coffee: 13.4 square metres to walk in
+PASS  Sakura Sweets: 13.4 square metres to walk in
+PASS  Hanbit Bakery: 13.4 square metres to walk in
+PASS  Little Tokyo Toys: 15.8 square metres to walk in
+PASS  Fairfax Vintage: 15.7 square metres to walk in
+PASS  Neon Wig & Costume: 19.2 square metres to walk in
+PASS  Boulevard Boots: 15.7 square metres to walk in
+PASS  Star Souvenirs: 15.8 square metres to walk in
+PASS  Vine Street Vinyl: 12.6 square metres to walk in
+PASS  Cahuenga Books: 12.6 square metres to walk in
+PASS  Midnight Slice: 5.7 square metres to walk in
+PASS  Canon Drive Salon: 19.2 square metres to walk in
+PASS  Petit Palmier: 13.4 square metres to walk in
+PASS  Bellucci: 15.7 square metres to walk in
+PASS  Maison Doree: 15.7 square metres to walk in
+PASS  Aurum Jewelers: 15.5 square metres to walk in
+PASS  0 of 53897 shapes missing 
+no errors
