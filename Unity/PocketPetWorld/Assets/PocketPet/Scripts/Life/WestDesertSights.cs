@@ -35,7 +35,7 @@ namespace PocketPet
         IEnumerator DesertFar(Transform holder)
         {
             // Both lie flat on the sand with a ragged edge.
-            foreach (var (name, mat, y) in new[] { ("Dry lake", LakeBed, -0.045f), ("Poppy reserve", Surf.Get("grass", "#E58A34", 0.7f, true), -0.045f) })
+            foreach (var (name, mat, y) in new[] { ("Dry lake", LakeBed, -0.045f), ("Poppy reserve", PoppyGround, -0.045f) })
             {
                 var r = West.DzPlace(name); var k = new Kit(); const int N = 72; Vector3 P(int i) { float a = i * Mathf.PI * 2 / N, c = Mathf.Cos(a), s = Mathf.Sin(a), q = 1 / Mathf.Pow(Mathf.Pow(Mathf.Abs(c), 5) + Mathf.Pow(Mathf.Abs(s), 5), 0.2f), w = 0.93f + 0.07f * Mathf.Sin(a * 9 + 1) * Mathf.Sin(a * 4); return V(r.center.x + c * q * w * r.width / 2, y, r.center.y + s * q * w * r.height / 2); }
                 var m = V(r.center.x, y, r.center.y); Vector2 U(Vector3 p) => new Vector2(p.x, p.z) / 2; for (int i = 0; i < N; i++) { Vector3 a = P(i % N), b = P((i + 1) % N); k.Tri(mat, m, b, a, U(m), U(b), U(a)); } var steps = k.BuildSteps(holder, name, false, true); while (steps.MoveNext()) yield return null; k.Built.transform.localPosition = V(0, West.TownY, 0);
@@ -219,6 +219,7 @@ namespace PocketPet
             float phase = n * 47; parcel.Ticks.Add(t => { if (hub != null) hub.localRotation = Quaternion.Euler(0, 0, phase - t * 62 % 360); });
         }
 
+        static readonly Material PoppyGround = Surf.Get("grass", "#E58A34", 0.7f, true);
         IEnumerator WaterTowerSteps(Vector3 at, string town = "PALMDALE")
         {
             var k = new Kit { Chart = true }; var white = Pt("#EDE9DE", 0.4f); var steel = Pt("#C9CDD0", 0.5f); for (int i = 0; i < 6; i++) { float a = i * Mathf.PI / 3; var o = V(Mathf.Cos(a), 0, Mathf.Sin(a)); k.Tube(steel, at + o * 7.4f, at + o * 6 + Vector3.up * 24, 0.3f, 9); float e = (i + 1) * Mathf.PI / 3; var p = V(Mathf.Cos(e), 0, Mathf.Sin(e)); foreach (float y in new[] { 8f, 16 }) k.Tube(steel, at + o * (7.4f - y * 0.058f) + Vector3.up * y, at + p * (7.4f - y * 0.058f) + Vector3.up * y, 0.1f, 6); } k.Tube(steel, at, at + Vector3.up * 24, 0.7f, 12); k.Cyl(white, at + Vector3.up * 23, 7.4f, 7, 32); k.Dome(white, at + Vector3.up * 30, 7.4f, 3.4f, 32, 6); k.Ring(steel, at + Vector3.up * 23, 8.3f, 0.2f, 32);

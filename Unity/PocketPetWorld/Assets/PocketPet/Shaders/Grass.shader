@@ -99,6 +99,12 @@ Shader "PocketPet/Grass"
                     float which = frac(mine * 7.3 + r.z);
                     if (i.uv.y > 0.4) { col = which < 0.4 ? half3(0.95, 0.93, 0.86) : which < 0.7 ? half3(0.98, 0.70, 0.08) : half3(0.42, 0.20, 0.72); wide = 0.013; }
                 }
+                // Texas in April: bluebonnets in long drifts, a paintbrush here and there. (Its fields lie by themselves at this end of the world.)
+                if (_Kind < 1.5 && wild && root.x > 11200 && root.z < -8000 && r.w * 0.5 + mine * 0.5 < 0.42 * smoothstep(0.56, 0.7, Patches(root.xz * float2(0.017, 0.034))))
+                {
+                    flower = _Kind < 0.5; tall = lerp(0.2, 0.36, r.x);
+                    if (i.uv.y > 0.4) { col = mine < 0.05 ? half3(0.80, 0.13, 0.05) : lerp(half3(0.06, 0.08, 0.46), half3(0.22, 0.26, 0.74), r.z); wide = _Kind < 0.5 ? 0.017 : 0.034; }
+                }
                 tall *= 1 - 0.72 * saturate(white * 1.2); if (_Kind > 1.5) tall *= 1 - 0.35 * _SeasonGrass.w;
                 col = lerp(col, half3(0.80, 0.84, 0.90), saturate(white * 1.3 - 0.35 * i.uv.y));
                 tall *= show; wide *= show > 0.001 ? (_Kind < 0.5 ? 1 + away * 0.13 : 1) : 0;

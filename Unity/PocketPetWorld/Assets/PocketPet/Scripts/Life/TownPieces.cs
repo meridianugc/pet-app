@@ -68,7 +68,7 @@ namespace PocketPet
             s.Steps = null; Reach.Sort(s.Root, false);
             s.Root.SetPositionAndRotation(s.At, s.Turn);
             foreach (CityFronts f in s.Fronts) { f.Area = s.W(f.Area); cityFronts.Add(f); }
-            s.Ready = true; s.Root.gameObject.SetActive(true); s.Shown?.Invoke(s, true);
+            s.Ready = true; s.Root.gameObject.SetActive(true); Meadow.Learn(s.Root, true); s.Shown?.Invoke(s, true);
             return true;
         }
 
