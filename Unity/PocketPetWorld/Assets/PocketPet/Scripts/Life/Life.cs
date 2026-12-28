@@ -62,6 +62,7 @@ namespace PocketPet
             sfx.playOnAwake = false;
 
             Save = Shooting ? new LifeSave() : LifeSave.Load();
+            if (OnlyShots == "fieldmem") { var own = new BizState { id = "eastgate", bought = Save.day, visit = Save.day, week = Save.day, prices = new int[Ceo.Def("eastgate").Items.Length], stars = 3.2f }; for (int i = 0; i < own.prices.Length; i++) own.prices[i] = 100; Save.empire.owned.Add(own); Save.fieldTier = 3; }
             awayFrom = Save.lastSeen;
             if (!Shooting) StartCoroutine(AwayCheck(4f));
             ShapeShelf.Off = MeshDiet.Off; ShapeShelf.Taking = true;
@@ -923,6 +924,7 @@ namespace PocketPet
             if (OnlyShots == "eastgate") { yield return EastgateShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "airline") { yield return AirlineShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "atc") { yield return AtcShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "fieldmem") { yield return FieldMemShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "trade") { yield return TradeShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "workshop") { yield return WorkShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots.StartsWith("trips") && OnlyShots.Length == 6) { yield return TripShots((n, w) => Snap(n, w), folder, OnlyShots[5] - '0'); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
