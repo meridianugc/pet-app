@@ -8,8 +8,8 @@ namespace PocketPet
     /// (a quarter of about 280 metres at a time), the trees and lamps on its sidewalks and the signals at its corners.
     public partial class Town
     {
-        static readonly int[] LaPick = { 824, 825, 826, 827, 828, 829, 830, 831, 832, 833 }, HollywoodPick = { 834, 835, 836, 837, 838, 839, 830, 825 }, BeverlyPick = { 840, 841, 842, 843, 844, 840, 842 }, KoreaPick = { 845, 846, 847, 848, 849, 831, 827 }, DowntownPick = { 850, 851, 852, 853, 832, 829, 827 }, TokyoPick = { 854, 855, 846, 850, 853 };
-        static int[] LaShops(Vector2 at) => at.y > 3550 ? at.y < 3670 && at.x < 0 ? TokyoPick : DowntownPick : at.y > 3210 ? DowntownPick : at.y > 2570 && at.y < 2920 && at.x > -660 && at.x < 0 ? KoreaPick : at.y > 2080 && at.y < 2640 && at.x < -920 ? HollywoodPick : at.y > 1430 && at.y < 1870 && at.x > -660 && at.x < -265 ? BeverlyPick : at.y < 760 ? WestPick : LaPick;
+        static readonly int[] LaPick = { 824, 825, 826, 827, 828, 829, 830, 831, 832, 833 }, HollywoodPick = { 834, 835, 836, 837, 838, 839, 830, 825 }, BeverlyPick = { 840, 841, 842, 843, 844, 840, 842 }, KoreaPick = { 845, 846, 847, 848, 849, 831, 827 }, DowntownPick = { 850, 851, 852, 853, 832, 829, 827 }, DesertPick = { 856, 857, 858, 859, 860, 861, 862, 824, 826, 827 }, TokyoPick = { 854, 855, 846, 850, 853 };
+        static int[] LaShops(Vector2 at) => at.x < West.DzFrom ? DesertPick : at.y > 3550 ? at.y < 3670 && at.x < 0 ? TokyoPick : DowntownPick : at.y > 3210 ? DowntownPick : at.y > 2570 && at.y < 2920 && at.x > -660 && at.x < 0 ? KoreaPick : at.y > 2080 && at.y < 2640 && at.x < -920 ? HollywoodPick : at.y > 1430 && at.y < 1870 && at.x > -660 && at.x < -265 ? BeverlyPick : at.y < 760 ? WestPick : LaPick;
 
         const float LaQuarter = 280;
         static Vector2Int LaKey(float x, float z) => new Vector2Int(Mathf.FloorToInt(x / LaQuarter), Mathf.FloorToInt(z / LaQuarter));
@@ -27,19 +27,20 @@ namespace PocketPet
             laAll.Clear(); laUp.Clear(); laFar.Clear(); float T = West.TownY; var quarters = new HashSet<Vector2Int>();
             foreach (var c in West.Cells)
             {
+                if (c.Kind == West.Lot.Desert) { var open = c; quarters.Add(LaKey(c.R.center.x, c.R.center.y)); LaTwin(Put("Desert " + c.N, c.R.xMin, c.R.yMin, c.R.xMax, c.R.yMax, 330, T, t => t.DesertSquareSteps(open)), c.R.center.x, c.R.center.y); continue; }
                 var cell = c; var r = c.R; quarters.Add(LaKey(r.center.x, r.center.y)); if (c.Kind == West.Lot.Keep) PlanLaKeep(c);
                 bool tall = c.Kind == West.Lot.Tall; LaTwin(Put("LA block " + c.N, r.xMin - c.X0, r.yMin - c.Z0, r.xMax + c.X1, r.yMax + c.Z1, tall ? 300 : 230, T, t => t.LaBlockSteps(cell)), r.center.x, r.center.y);
             }
             foreach (var h in West.Homes) if (h.City) quarters.Add(LaKey(h.At.x, h.At.z));
             foreach (var key in quarters) { var k = key; var p = Put("LA far " + k.x + " " + k.y, k.x * LaQuarter, k.y * LaQuarter, (k.x + 1) * LaQuarter, (k.y + 1) * LaQuarter, 3400, T, t => t.LaFarSteps(k)); p.First = -140; p.Shown = (q, up) => { if (!up) laFar.Remove(k); }; }
-            PlanLaSights(); PlanWestFreeways();
+            PlanLaSights(); PlanWestFreeways(); PlanDesertSights();
             // The corners where two streets cross and both go on.
             foreach (var a in West.LaRoads)
             {
                 if (a == West.SunsetSlant || a == West.MonicaSlant || !LaInland(a)) continue;
                 foreach (var b in West.LaRoads)
                 {
-                    if (b == West.SunsetSlant || b == West.MonicaSlant || LaInland(b) || a.Half + b.Half < 14) continue; float x = a.P[0].x, z = b.P[0].z; if (z < a.Box.yMin + 1 || z > a.Box.yMax - 1 || x < b.Box.xMin + 1 || x > b.Box.xMax - 1) continue;
+                    if (b == West.SunsetSlant || b == West.MonicaSlant || LaInland(b) || a.Half + b.Half < 14 || a.Country && b.Country) continue; float x = a.P[0].x, z = b.P[0].z; if (z < a.Box.yMin + 1 || z > a.Box.yMax - 1 || x < b.Box.xMin + 1 || x > b.Box.xMax - 1) continue;
                     var one = a; var two = b; Put("LA corner", x - 16, z - 16, x + 16, z + 16, 230, T, t => t.LaCornerSteps(one, two));
                 }
             }
@@ -50,10 +51,10 @@ namespace PocketPet
 
         IEnumerator LaFarSteps(Vector2Int key)
         {
-            var houses = new Kit { Chart = true }; var ground = new Kit { Chart = true }; string[] wall = { "#EFE9DD", "#D9CDB9", "#C9D3D6", "#E9D3B4", "#D9B79A" }, tile = { "#8A4F3A", "#5E6468", "#6B5F52", "#A8603F" }; var lawn = Sf("grass", "#7F9B4F"); var pave = Sf("concrete", "#C9C2B4"); const float Low = -0.12f;
+            var houses = new Kit { Chart = true }; var ground = new Kit { Chart = true }; string[] wall = { "#EFE9DD", "#D9CDB9", "#C9D3D6", "#E9D3B4", "#D9B79A" }, tile = { "#8A4F3A", "#5E6468", "#6B5F52", "#A8603F" }; var lawn = Sf("grass", "#7F9B4F"); var pave = Sf("concrete", "#C9C2B4"); float Low = West.InDesert(key.x * LaQuarter + 140, key.y * LaQuarter + 140, 200) ? -0.03f : -0.12f;
             foreach (var c in West.Cells)
             {
-                if (LaKey(c.R.center.x, c.R.center.y) != key) continue; bool green = c.Green; var all = Rect.MinMaxRect(c.R.xMin - c.X0, c.R.yMin - c.Z0, c.R.xMax + c.X1, c.R.yMax + c.Z1);
+                if (LaKey(c.R.center.x, c.R.center.y) != key) continue; if (c.Kind == West.Lot.Desert) { foreach (var j in West.JoshuasOf(c)) FarJoshua(houses, j); yield return null; continue; } bool green = c.Green; var all = Rect.MinMaxRect(c.R.xMin - c.X0, c.R.yMin - c.Z0, c.R.xMax + c.X1, c.R.yMax + c.Z1);
                 // Where a street cuts through at a slant the ground is laid in squares that keep out of its way.
                 if (LaCut(all)) { for (float x = all.xMin; x < all.xMax - 0.5f; x += 8) for (float z = all.yMin; z < all.yMax - 0.5f; z += 8) { var q = Rect.MinMaxRect(x, z, Mathf.Min(x + 8, all.xMax), Mathf.Min(z + 8, all.yMax)); if (!LaOnSlant(q.center, 4)) ground.Ground(green ? lawn : pave, q, Low); } } else ground.Ground(green ? lawn : pave, all, Low);
                 int n = 0; foreach (var s in West.PlotOf(c).Shells) { FarHouse(houses, Rect.MinMaxRect(s.Foot.xMin + 0.4f, s.Foot.yMin + 0.4f, s.Foot.xMax - 0.4f, s.Foot.yMax - 0.4f), s.Look, s.Floors, s.Joined, s.Seed, -0.3f); if (++n % 6 == 0) yield return null; }
@@ -88,10 +89,10 @@ namespace PocketPet
             // A lot between the shops: a few cars' room, open to the sidewalk.
             foreach (var (q, green) in plot.Open)
             {
-                if (green && c.Kind == West.Lot.Flats) { int i = 0; for (float x = q.xMin + 2; x < q.xMax - 1; x += 13.5f) { bool low = q.center.y < r.center.y; var at = V(x, 0, low ? q.yMin + 1.8f : q.yMax - 1.8f); if (West.Cells.Count > 0 && !LaOnSlant(new Vector2(at.x, at.z), 6) && !West.Roofed(at.x, at.z, 3)) { if ((c.N + i++) % 3 == 0) Palm(at, 9 + (c.N + i) % 4); else StreetTree(at, c.N * 3 + i); } } }
+                if (green && c.Kind == West.Lot.Flats && r.xMax > West.DzFrom) { int i = 0; for (float x = q.xMin + 2; x < q.xMax - 1; x += 13.5f) { bool low = q.center.y < r.center.y; var at = V(x, 0, low ? q.yMin + 1.8f : q.yMax - 1.8f); if (West.Cells.Count > 0 && !LaOnSlant(new Vector2(at.x, at.z), 6) && !West.Roofed(at.x, at.z, 3)) { if ((c.N + i++) % 3 == 0) Palm(at, 9 + (c.N + i) % 4); else StreetTree(at, c.N * 3 + i); } } }
                 if (c.Kind == West.Lot.Tall) LaPlaza(kit, lit, fronts, q, plot, c.N);
             }
-            yield return null; LaSidewalks(kit, lit, fronts, c); yield return null;
+            yield return null; if (r.xMax < West.DzFrom) DesertSidewalks(kit, fronts, c); else LaSidewalks(kit, lit, fronts, c); yield return null;
             var close = CloseFrontsSteps(fronts, kit, lit, "LA block"); while (close.MoveNext()) yield return null;
         }
 

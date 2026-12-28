@@ -64,7 +64,7 @@ namespace PocketPet
 
         static Material WestLand(Vector3 c, Vector3 n)
         {
-            float d = c.z - West.C(c.x), x = c.x; float steep = 1 - n.y;
+            float d = c.z - West.C(c.x), x = c.x; float steep = 1 - n.y; if (West.InDesert(x, c.z)) return Mathf.PerlinNoise(x * 0.006f + 40, c.z * 0.006f + 12) > 0.6f ? WestDesertPale : WestDesertSand;
             if (x > 470 && d > -14 && d < 480) return WestPaved;
             if (d < -14) return d < -132 ? WetSand : WestSand;
             if (d < 17.4f) return WestShoulder;
@@ -84,7 +84,7 @@ namespace PocketPet
 
         static readonly Material WestSand = Surf.Get("sand", "#E6D2A6", 1, true), WestShoulder = Surf.Get("dirt", "#B7A488", 1, true), WestCliff = Surf.Get("dirt", "#C2A06F", 0.7f, true), WestScree = Surf.Get("dirt", "#9C8A64", 0.4f, true),
             WestDry = Surf.Get("grass", "#A3A062", 1, true), WestSage = Surf.Get("grass", "#73804C", 0.6f, true), WestLawn = Surf.Get("grass", "#7FA24C", 1, true), WestPaved = Surf.Get("paving", "#CFC8BB"), WestWalk = Surf.Get("concrete", "#CDC6B8"),
-            WestRoad = Surf.Get("asphalt", "#55575B"), WestCurb = Surf.Get("concrete", "#B9B3A6"), WestSea = Surf.Water("#1F6F86", 0.05f);
+            WestRoad = Surf.Get("asphalt", "#55575B"), WestDesertSand = Surf.Get("dirt", "#D2B78A", 0.5f, true), WestDesertPale = Surf.Get("dirt", "#DCC69C", 0.4f, true), WestCurb = Surf.Get("concrete", "#B9B3A6"), WestSea = Surf.Water("#1F6F86", 0.05f);
 
         /// The land from the sea bed to the mountains, a strip of coast at a time.
         IEnumerator WestLandSteps(Transform holder)
@@ -97,6 +97,7 @@ namespace PocketPet
             {
                 var made = new GameObject[1]; var one = WestStrip(holder, a, b, step, made); while (one.MoveNext()) yield return null; if (b <= x0 + 1 && a >= West.GroundX0 - 1) westFar["ground" + Mathf.RoundToInt(a)] = made[0]; yield return null;
             }
+            WestStage = "pass"; { var pass = PassGroundSteps(holder); while (pass.MoveNext()) yield return null; }
             WestStage = "sea";
             var sea = new LandSkin(); var q = new Vector3[53, 21];
             for (int i = 0; i <= 52; i++) for (int j = 0; j <= 20; j++) q[i, j] = V(-9500 + i * 250, West.SeaY, -4600 + 4490 * (1 - Mathf.Pow(1 - j / 20f, 2)) + West.C(Mathf.Min(-9500 + i * 250, 0)) * j / 20f);
@@ -116,13 +117,13 @@ namespace PocketPet
                     {
                         float z = c + rows[j], y = West.Ground(x, z, j + 1 < h && rows[j + 1] == rows[j]);
                         // Under a road the land dips out of the way.
-                        if (rows[j] > -16 && rows[j] < 480 && (Mathf.Abs(rows[j]) < 13.8f && x < 120 || West.Bedded(x, z)) || z > West.InlandEnd + 4 && West.InLA(x, z) && z < 3800) y -= 0.35f;
+                        if (rows[j] > -16 && rows[j] < 480 && (Mathf.Abs(rows[j]) < 13.8f && x < 120 || West.Bedded(x, z)) || z > West.InlandEnd + 4 && West.InLA(x, z) && z < 3800) y -= 0.35f; else if (West.InDesert(x, z)) y -= 0.06f;
                         p[i, j] = V(x, y, z);
                     }
                     if (i % 3 == 2) yield return null;
                 }
                 var skin = new LandSkin();
-                skin.Add(p, (i, j, c, n) => c.x > 900 && West.InCanal(c.x, c.z) || step < 5 && c.x < -4100 && West.InLagoon(c.x, c.z - West.C(c.x)) ? null : rows[j] == rows[j + 1] && Mathf.Abs(c.x - West.TubeX) < 27 ? null : rows[j + 1] <= 104 && rows[j + 1] > 99 && Mathf.Abs(c.x - West.TubeX) < 27 && rows[j] == rows[j + 1] ? null : WestLand(c, n));
+                skin.Add(p, (i, j, c, n) => c.x > 900 && West.InCanal(c.x, c.z) || step < 5 && c.x < -4100 && West.InLagoon(c.x, c.z - West.C(c.x)) ? null : rows[j] == rows[j + 1] && Mathf.Abs(c.x - West.TubeX) < 27 ? null : West.PassSide(c.x, c.z) < 70 ? null : rows[j + 1] <= 104 && rows[j + 1] > 99 && Mathf.Abs(c.x - West.TubeX) < 27 && rows[j] == rows[j + 1] ? null : WestLand(c, n));
                 made[0] = skin.Build(holder, "Coast " + a);
             }
         }
@@ -160,6 +161,8 @@ namespace PocketPet
                 {
                     var side = mid + a.right * e * (H + 1); if (Met(side, 0.2f)) continue; float w = tube ? 0.6f : r.Walk;
                     void S(Material m, float l0, float y0, float l1, float y1) { if (e > 0) Strip(m, i, l0, y0, l1, y1); else Strip(m, i, -l1, y1, -l0, y0); }
+                    // Out in the country there is no curb: gravel, and the desert.
+                    if (r.Country) { S(WestShoulder, H - 0.02f, up, H + w, 0.01f); S(WestShoulder, H + w, 0.01f, H + w + 1.2f, -0.25f); if (!met) S(white, H - 0.45f, up + 0.008f, H - 0.32f, up + 0.008f); continue; }
                     S(WestCurb, H - 0.02f, up, H, 0.14f); S(WestCurb, H, 0.14f, H + 0.3f, 0.14f); S(WestWalk, H + 0.3f, 0.14f, H + w, 0.13f); S(WestCurb, H + w, 0.13f, H + w + 0.7f, -0.6f);
                     // Grass right up to the sidewalk, laid along it, over the edge of the land behind.
                     if (r.Verge && !r.Townlike(mid.x) && Open(mid + a.right * e * (H + w)) && Open(mid + a.right * e * (H + w + 3.4f)))

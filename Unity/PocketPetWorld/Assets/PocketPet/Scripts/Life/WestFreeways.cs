@@ -139,7 +139,7 @@ namespace PocketPet
             {
                 (0, true, 660f, "10 EAST", "LOS ANGELES"), (0, true, 850f, "405", "LAX  ·  BEL AIR"), (0, true, 1700f, "LA CIENEGA BLVD", "EXIT ONLY"), (0, true, 2400f, "WESTERN AVE", "EXIT ONLY"), (0, true, 2890f, "110", "DOWNTOWN  ·  SAN PEDRO"), (0, true, 3500f, "FREEWAY ENDS", "ARTS DISTRICT"),
                 (0, false, 3600f, "10 WEST", "SANTA MONICA"), (0, false, 3370f, "110", "HOLLYWOOD  ·  SAN PEDRO"), (0, false, 2880f, "WESTERN AVE", "EXIT ONLY"), (0, false, 2180f, "LA CIENEGA BLVD", "EXIT ONLY"), (0, false, 1320f, "405", "LAX  ·  BEL AIR"), (0, false, 720f, "FREEWAY ENDS", "LINCOLN BLVD"),
-                (1, true, -140f, "WILSHIRE BLVD", "WESTWOOD"), (1, true, -760f, "FREEWAY ENDS", "SUNSET BLVD"), (1, false, -860f, "405 SOUTH", "LAX  ·  LONG BEACH"), (1, false, -660f, "WILSHIRE BLVD", "WESTWOOD"), (1, false, 10f, "10", "LOS ANGELES  ·  SANTA MONICA"),
+                (1, true, -140f, "WILSHIRE BLVD", "WESTWOOD"), (1, true, -760f, "14 NORTH", "PALMDALE  ·  LANCASTER"), (1, false, -860f, "405 SOUTH", "LAX  ·  LONG BEACH"), (1, false, -660f, "WILSHIRE BLVD", "WESTWOOD"), (1, false, 10f, "10", "LOS ANGELES  ·  SANTA MONICA"),
                 (2, true, -140f, "WILSHIRE BLVD", "DOWNTOWN"), (2, true, -590f, "101 NORTH", "HOLLYWOOD"), (2, false, -660f, "WILSHIRE BLVD", "DOWNTOWN"), (2, false, 10f, "10", "SANTA MONICA  ·  ARTS DISTRICT"),
             })
             {
