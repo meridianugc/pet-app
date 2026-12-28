@@ -232,6 +232,7 @@ namespace PocketPet
         public List<string> trucks = new List<string>();
         public int casinoWashDay = -1, casinoWashed, casinoWon, casinoLost, casinoHands, whaleDay = -1;
         public TowerJob tower = new TowerJob(); public int fieldTier, fieldFlights, fieldEarned, fieldJumps, fieldRuns, fieldLeaseDay = -1, planeBackDay, kestrelBackDay, linerBackDay, stripsSeen, bridgeDay = -1, bridgeCount; public List<int> bridges = new List<int>(); public float planeFuel = 1; public List<OwnedPlane> planes = new List<OwnedPlane>(); public AirlineSave airline = new AirlineSave(); public List<string> planesSeen = new List<string>(); public List<LostFound> lost = new List<LostFound>(); public List<LandBest> landBest = new List<LandBest>(); public int planeRatings, pilotMedals, rumorDay, landings, butters;   // planeBackDay: wrecked, and back from the shop on this day
+        public float suitBest;    // the quickest you have hit all nine practice targets in the suit, in seconds
         public int motelTier, motelNight = -1, repairJobs, repairEarned, chopCar = -1, chopPay, chopParts, boosts, chopEarned;   // "spot,menu,wrap" per food truck you own
         public int cottage, cottageUp;            // Cedar Cottage is yours; upgrades bits: 1 lights, 2 swing, 4 greenhouse
         public int[] crop = { -1, -1, -1, -1 }, cropDays = new int[4], cropWater = { -1, -1, -1, -1 };   // garden beds

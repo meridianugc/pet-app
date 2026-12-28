@@ -100,7 +100,7 @@ namespace PocketPet
         /// Back on your feet beside it, or (after a crash) wherever you wake up.
         void LeavePlane(bool wreck = false)
         {
-            if (!InPlane) return; if (onWater && !wreck && Floats && flyer != null && flyer.OnGround && !Shooting) { Toast("You're on the water. Taxi up the beach or fly to a runway to get out.", true); return; } if (skyJump) { CargoOver(); return; } crewSeat = trip != null && trip.Crew && inCabin != null ? inCabin.Seat : null; crewYaw = inCabin != null ? inCabin.Yaw : 0; if (inCabin != null) BackToControls(); if (aloft != null) EndCruise(); flyAuto = false; landTo = null; woundTurn = 0;
+            if (!InPlane) return; if (suitOn) { LeaveSuit(); return; } if (onWater && !wreck && Floats && flyer != null && flyer.OnGround && !Shooting) { Toast("You're on the water. Taxi up the beach or fly to a runway to get out.", true); return; } if (skyJump) { CargoOver(); return; } crewSeat = trip != null && trip.Crew && inCabin != null ? inCabin.Seat : null; crewYaw = inCabin != null ? inCabin.Yaw : 0; if (inCabin != null) BackToControls(); if (aloft != null) EndCruise(); flyAuto = false; landTo = null; woundTurn = 0;
             InPlane = false; flyCrashed = false; bool dark = PlaneDark, big = PlaneBig, twin = PlaneTwin || dark || big; EndJob(wreck); HurtOver(wreck); flySky?.Beam(false);
             if (!twin) Save.planeFuel = wreck ? 1 : flyFuel;
             HideFlyHud(); PapiLights(false); FlyViewOff(); FlySounds(false);
@@ -142,7 +142,7 @@ namespace PocketPet
             SockTick(); if (twinLeft != null) { if (!fieldFlying && Flat(MePos - twinLeft.position).sqrMagnitude > 90 * 90) TwinGone(); return; }
             if (fieldPlane != null && !fieldFlying && fieldPlane.gameObject.activeSelf != Save.planeBackDay <= Save.day) { bool here = Save.planeBackDay <= Save.day; fieldPlane.gameObject.SetActive(here); PlaneSolid(here); }
             if (OwnField && !fieldFlying && fieldPlane != null && Flat(MePos - fieldPlane.position).sqrMagnitude < 60 * 60) { Beyond.Prepare(Town); PlaneReady(); }
-            else if (!InPlane && !flyRide && !InCabin && readyFor == null && cargoPhase == CargoStage.Ground && (fieldPlane == null || Flat(MePos - fieldPlane.position).sqrMagnitude > 130 * 130)) Beyond.Drop(Town);
+            else if (!InPlane && !SuitNear && !flyRide && !InCabin && readyFor == null && cargoPhase == CargoStage.Ground && (fieldPlane == null || Flat(MePos - fieldPlane.position).sqrMagnitude > 130 * 130)) Beyond.Drop(Town);
             if (!planeOut || fieldFlying || fieldPlane == null) return;
             float away = Flat(MePos - fieldPlane.position).magnitude;
             bool atField = Town.FieldArea.Contains(new Vector2(planeAt.x, planeAt.z));
@@ -162,7 +162,7 @@ namespace PocketPet
 
         void FlyTick()
         {
-            PlanesTick(); TradeTick(); MapleTick(); WorksTick(); VeilTick(); LaterTick(); OddCall(Time.deltaTime); ShowTick(Time.deltaTime); if (!InPlane) { if (trip != null && inCabin != null && inCabin.St == trip.St) TripSeatTick(Mathf.Min(Time.deltaTime, 0.12f)); return; }
+            PlanesTick(); TradeTick(); MapleTick(); WorksTick(); VeilTick(); LaterTick(); OddCall(Time.deltaTime); ShowTick(Time.deltaTime); if (!InPlane) { if (trip != null && inCabin != null && inCabin.St == trip.St) TripSeatTick(Mathf.Min(Time.deltaTime, 0.12f)); return; } if (suitOn) { SuitTick(); return; }
             if (skyJump) { float q = Mathf.Min(Time.deltaTime, 0.12f); RenderSettings.fogStartDistance = 420; RenderSettings.fogEndDistance = FlyView - 150; Rig.Cam.farClipPlane = FlyView; if (q > 0) { SkyTick(q); ChuteTick(q); } return; }
             if (fieldPlane == null || flyer == null) { LeavePlane(true); return; }
             float dt = Mathf.Min(Time.deltaTime, 0.12f);

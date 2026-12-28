@@ -1,0 +1,76 @@
+name: Loading screen check
+
+# Films the loading screen in the iPhone simulator, without the game (Tools/loading).
+# Push a change to .github/loading.txt to start it. "from <run id>" in there only saves an earlier run's films.
+# They land in docs/screens/loading on the branch.
+
+on:
+  push:
+    branches:
+      - "claude/**"
+    paths:
+      - ".github/loading.txt"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  which:
+    runs-on: ubuntu-latest
+    outputs:
+      from: ${{ steps.w.outputs.from }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: .github
+      - id: w
+        run: echo "from=$(grep -oE '^from [0-9]+' .github/loading.txt | grep -oE '[0-9]+')" >> "$GITHUB_OUTPUT"
+
+  film:
+    needs: which
+    if: needs.which.outputs.from == ''
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            Unity/PocketPetWorld/Assets/Plugins/iOS
+            Unity/PocketPetWorld/Assets/StreamingAssets/Loading
+            Unity/PocketPetWorld/Tools
+      - run: bash Unity/PocketPetWorld/Tools/loading/check.sh "$RUNNER_TEMP/films"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: films
+          path: ${{ runner.temp }}/films
+          retention-days: 5
+
+  save:
+    needs: [which, film]
+    if: ${{ !cancelled() && (needs.which.outputs.from != '' || needs.film.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          filter: blob:none
+          sparse-checkout: .github
+      - uses: actions/download-artifact@v4
+        with:
+          name: films
+          path: ${{ runner.temp }}/films
+          run-id: ${{ needs.which.outputs.from || github.run_id }}
+          github-token: ${{ github.token }}
+      - run: |
+          command -v ffmpeg > /dev/null || { sudo apt-get update -q; sudo apt-get install -y -q ffmpeg; }
+          D=docs/screens/loading; mkdir -p "$D"; ls -la "$RUNNER_TEMP/films"
+          for f in "$RUNNER_TEMP"/films/*.mov; do ffmpeg -v error -y -i "$f" -r 30 -c:v libx264 -crf 22 -pix_fmt yuv420p "$D/$(basename "${f%.mov}").mp4"; done
+          cp "$RUNNER_TEMP"/films/*.txt "$D/"
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A --sparse "$D"; git commit -q -m "Films of the loading screen [skip ci]"
+          git pull -q --rebase origin "$GITHUB_REF_NAME"; git push origin "HEAD:$GITHUB_REF_NAME"
