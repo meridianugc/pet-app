@@ -1,176 +1,176 @@
-ok    The Vantage garage: down the ramp on foot and into the elevator, 21 s, started above True, 5.0 m down in the hall, at (560.6, 0.0, 323.3)
-ok    Maple Lane garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (10.0, 0.0, -30.5)
-ok    Willow Circle garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (72.4, 0.0, -251.0)
-ok    Cedar Cottage garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-10.6, 0.0, 165.0)
-ok    Bluff House garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-490.4, 0.0, -625.6)
-ok    Sea Glass  ·  Sunset Point garage: down the ramp on foot and into the elevator, 10 s, started above True, 4.4 m down in the hall, at (-378.1, 0.0, -680.0)
-ok    The Overlook  ·  Casa Marea garage: down the ramp on foot and into the elevator, 10 s, started above True, 4.4 m down in the hall, at (-279.0, 0.0, -678.5)
-ok    Cliffside Manor garage: down the ramp on foot and into the elevator, 10 s, started above True, 4.4 m down in the hall, at (-210.1, 0.0, -667.3)
-ok    Snowberry garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1432.5, 0.0, 468.9)
-ok    Fir Hollow garage: down the ramp on foot and into the elevator, 12 s, started above True, 4.4 m down in the hall, at (-1382.5, 0.0, 468.9)
-ok    Aspen Ridge garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1338.5, 0.0, 468.9)
-ok    The Lookout garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1294.5, 0.0, 468.9)
-ok    Bear Creek Lodge garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1389.5, 0.0, 408.9)
-ok    Elk Ridge Lodge garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1314.5, 0.0, 408.9)
-ok    Thunder Alley  ·  Hawks garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1500.5, 0.0, -260.6)
-ok    Golden Ace garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1323.4, 0.0, -329.4)
-ok    Fairway Club garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1196.6, 0.0, 351.5)
-ok    Daily Grind garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1140.5, 0.0, 73.4)
-ok    Paws & Claws garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1478.5, 0.0, 73.4)
-ok    Bloom & Co.  ·  Serenity Spa garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1477.5, 0.0, -17.6)
-ok    Lockbox  ·  Brightline garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (974.5, 0.0, -260.6)
-ok    Channel 9 garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1398.5, 0.0, 182.4)
-ok    Lumen Labs garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1225.5, 0.0, 182.4)
-ok    Maple Trust garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1310.5, 0.0, 182.4)
-ok    Slice Society garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1310.5, 0.0, -192.6)
-ok    Ironworks Gym garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1281.6, 0.0, -107.5)
-ok    Two Barrels garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1138.6, 0.0, -192.6)
-ok    Bolt Burger garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1215.6, 0.0, -192.6)
-ok    Greenleaf garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1140.5, 0.0, -17.6)
-ok    Neon Records garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1055.5, 0.0, -17.6)
-ok    Gold Coast Pawn garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1055.5, 0.0, -106.6)
-ok    Ironside  ·  Keystone garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1086.5, 0.0, -330.4)
-ok    Eastgate Field garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1666.5, 0.0, 683.4)
-ok    Starlite Motel garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (321.4, 0.0, -182.5)
-ok    Pinline Lanes garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (414.4, 0.0, -192.4)
-ok    Thread & Hem garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (78.6, 0.0, -76.5)
-ok    Nest & Nook garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-13.6, 0.0, -90.6)
-ok    Summit Street Shops garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (376.6, 0.0, 335.5)
-ok    Halden Tower garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (467.5, 0.0, 323.4)
-ok    Shoreline Resort garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (212.5, 0.0, -503.4)
-ok    Sunset Pier  ·  Tiki Tide garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (287.6, 0.0, -598.4)
-ok    Swell Surf garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (27.6, 0.0, -597.5)
-ok    Ride and Roll garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (167.6, 0.0, -605.5)
-ok    Harbor Fish  ·  Reel Deal garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (612.4, 0.0, -613.6)
-ok    Bayside Yachts  ·  Coastal Air garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (687.6, 0.0, -597.4)
-ok    Silver Screen garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1133.4, 0.0, 349.5)
-ok    Glamp Hollow garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1218.6, 0.0, 64.5)
-ok    Ridgeline Lumber garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1282.4, 0.0, -47.5)
-ok    Black Bear Brewing garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1407.6, 0.0, 264.5)
-ok    Summit Ski Resort garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1407.6, 0.0, 326.5)
-ok    Pinecrest Outfitters garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1236.6, 0.0, 333.5)
-ok    Timber Lodge garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1216.6, 0.0, 116.6)
+ok    The Vantage garage: down the ramp on foot and into the elevator, 21 s, started above True, 5.0 m down in the hall, at (560.5, 0.0, 323.2)
+ok    Maple Lane garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (10.1, 0.0, -30.6)
+ok    Willow Circle garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (72.3, 0.0, -250.9)
+ok    Cedar Cottage garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-10.7, 0.0, 165.2)
+ok    Bluff House garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-490.3, 0.0, -625.7)
+ok    Sea Glass  ·  Sunset Point garage: down the ramp on foot and into the elevator, 10 s, started above True, 4.4 m down in the hall, at (-377.9, 0.0, -679.9)
+ok    The Overlook  ·  Casa Marea garage: down the ramp on foot and into the elevator, 10 s, started above True, 4.4 m down in the hall, at (-278.9, 0.0, -678.4)
+ok    Cliffside Manor garage: down the ramp on foot and into the elevator, 10 s, started above True, 4.4 m down in the hall, at (-209.9, 0.0, -667.2)
+ok    Snowberry garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1432.6, 0.0, 468.8)
+ok    Fir Hollow garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1382.6, 0.0, 468.9)
+ok    Aspen Ridge garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1338.6, 0.0, 468.8)
+ok    The Lookout garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1294.6, 0.0, 468.9)
+ok    Bear Creek Lodge garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1389.4, 0.0, 408.9)
+ok    Elk Ridge Lodge garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1314.4, 0.0, 408.9)
+ok    Thunder Alley  ·  Hawks garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1500.4, 0.0, -260.6)
+ok    Golden Ace garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1323.6, 0.0, -329.4)
+ok    Fairway Club garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1196.7, 0.0, 351.4)
+ok    Daily Grind garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1140.4, 0.0, 73.3)
+ok    Paws & Claws garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1478.4, 0.0, 73.4)
+ok    Bloom & Co.  ·  Serenity Spa garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1477.4, 0.0, -17.7)
+ok    Lockbox  ·  Brightline garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (974.4, 0.0, -260.7)
+ok    Channel 9 garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1398.4, 0.0, 182.3)
+ok    Lumen Labs garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1225.4, 0.0, 182.3)
+ok    Maple Trust garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1310.4, 0.0, 182.3)
+ok    Slice Society garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1310.4, 0.0, -192.7)
+ok    Ironworks Gym garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1281.6, 0.0, -107.6)
+ok    Two Barrels garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1138.4, 0.0, -192.7)
+ok    Bolt Burger garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1215.4, 0.0, -192.7)
+ok    Greenleaf garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1140.4, 0.0, -17.7)
+ok    Neon Records garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1055.4, 0.0, -17.7)
+ok    Gold Coast Pawn garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1055.4, 0.0, -106.6)
+ok    Ironside  ·  Keystone garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1086.6, 0.0, -330.4)
+ok    Eastgate Field garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1666.4, 0.0, 683.3)
+ok    Starlite Motel garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (321.4, 0.0, -182.4)
+ok    Pinline Lanes garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (414.6, 0.0, -192.4)
+ok    Thread & Hem garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (78.7, 0.0, -76.6)
+ok    Nest & Nook garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-13.6, 0.0, -90.4)
+ok    Summit Street Shops garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (376.6, 0.0, 335.4)
+ok    Halden Tower garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (467.4, 0.0, 323.3)
+ok    Shoreline Resort garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (212.6, 0.0, -503.4)
+ok    Sunset Pier  ·  Tiki Tide garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (287.7, 0.0, -598.6)
+ok    Swell Surf garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (27.6, 0.0, -597.6)
+ok    Ride and Roll garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (167.6, 0.0, -605.6)
+ok    Harbor Fish  ·  Reel Deal garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (612.3, 0.0, -613.4)
+ok    Bayside Yachts  ·  Coastal Air garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (687.7, 0.0, -597.6)
+ok    Silver Screen garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1133.3, 0.0, 349.4)
+ok    Glamp Hollow garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1218.7, 0.0, 64.6)
+ok    Ridgeline Lumber garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1282.3, 0.0, -47.6)
+ok    Black Bear Brewing garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1407.7, 0.0, 264.6)
+ok    Summit Ski Resort garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1407.6, 0.0, 326.6)
+ok    Pinecrest Outfitters garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1236.7, 0.0, 333.6)
+ok    Timber Lodge garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1216.4, 0.0, 116.7)
 ok    Airport Station (319, 595): in, and still in with the stick held
 ok    Airport Station (319, 595): out by the same door, and still out with the stick held
 closed Aspen Ridge A-frame (-1336, 447): You don't own it
 ok    Aurora Financial Center (440, 234): in, and still in with the stick held
 ok    Aurora Financial Center (440, 234): out by the same door, and still out with the stick held
 ok    Bayside Yachts (700, -634): in, and still in with the stick held
-FAILED Bayside Yachts (700, -634): walk back out, stopped at (5081.4, 0.0, 3632.9), door at (5081.1, 0.0, 3632.2)
+ok    Bayside Yachts (700, -634): out by the same door, and still out with the stick held
 closed Bear Creek Lodge (-1395, 434): You don't own it
 ok    Black Bear Brewing Co. (-1423, 292): in, and still in with the stick held
 ok    Black Bear Brewing Co. (-1423, 292): out by the same door, and still out with the stick held
 ok    Bloom & Co. (1440, -42): in, and still in with the stick held
-FAILED Bloom & Co. (1440, -42): walk back out, stopped at (3561.4, 0.0, 3632.9), door at (3561.1, 0.0, 3632.2)
+ok    Bloom & Co. (1440, -42): out by the same door, and still out with the stick held
 closed Bluff House (-436, -650): You don't own it
 ok    Bolt Burger (1177, -211): in, and still in with the stick held
-FAILED Bolt Burger (1177, -211): walk back out, stopped at (3161.4, 0.0, 3632.9), door at (3161.1, 0.0, 3632.2)
+ok    Bolt Burger (1177, -211): out by the same door, and still out with the stick held
 ok    Brightline Logistics (991, -272): in, and still in with the stick held
-FAILED Brightline Logistics (991, -272): walk back out, stopped at (3041.4, 0.0, 3632.9), door at (3041.1, 0.0, 3632.2)
+ok    Brightline Logistics (991, -272): out by the same door, and still out with the stick held
 closed Brightside Co. (2, -107): You don't work here yet
 closed Casa Marea (-241, -650): You don't own it
 ok    Cedar Cottage (-40, 190): in, and still in with the stick held
 ok    Cedar Cottage (-40, 190): out by the same door, and still out with the stick held
 ok    Channel 9 News (1364, 162): in, and still in with the stick held
-FAILED Channel 9 News (1364, 162): walk back out, stopped at (3481.4, 0.0, 3632.9), door at (3481.1, 0.0, 3632.2)
+ok    Channel 9 News (1364, 162): out by the same door, and still out with the stick held
 ok    Club Nova (500, -166): in, and still in with the stick held
 ok    Club Nova (500, -166): out by the same door, and still out with the stick held
 ok    Coastal Air Tours (727, -658): in, and still in with the stick held
-FAILED Coastal Air Tours (727, -658): walk back out, stopped at (3961.4, 0.0, 3632.9), door at (3961.1, 0.0, 3632.2)
+ok    Coastal Air Tours (727, -658): out by the same door, and still out with the stick held
 ok    Daily Grind Coffee (1103, 49): in, and still in with the stick held
-FAILED Daily Grind Coffee (1103, 49): walk back out, stopped at (3681.4, 0.0, 3632.9), door at (3681.1, 0.0, 3632.2)
+ok    Daily Grind Coffee (1103, 49): out by the same door, and still out with the stick held
 ok    Downtown Station (-53, -83): in, and still in with the stick held
 ok    Downtown Station (-53, -83): out by the same door, and still out with the stick held
 ok    Eastgate Field (1640, 671): in, and still in with the stick held
-FAILED Eastgate Field (1640, 671): walk back out, stopped at (4881.4, 0.0, 3632.9), door at (4881.1, 0.0, 3632.2)
+ok    Eastgate Field (1640, 671): out by the same door, and still out with the stick held
 closed Elk Ridge Lodge (-1320, 434): You don't own it
 ok    Fairway Country Club (1243, 346): in, and still in with the stick held
-FAILED Fairway Country Club (1243, 346): walk back out, stopped at (3721.4, 0.0, 3632.9), door at (3721.1, 0.0, 3632.2)
+ok    Fairway Country Club (1243, 346): out by the same door, and still out with the stick held
 closed Fir Hollow A-frame (-1380, 447): You don't own it
 ok    Glamp Hollow (-1240, 64): in, and still in with the stick held
-FAILED Glamp Hollow (-1240, 64): walk back out, stopped at (4721.4, 0.0, 3632.9), door at (4721.1, 0.0, 3632.2)
+ok    Glamp Hollow (-1240, 64): out by the same door, and still out with the stick held
 ok    Gold Coast Pawn (1018, -132): in, and still in with the stick held
-FAILED Gold Coast Pawn (1018, -132): walk back out, stopped at (3361.4, 0.0, 3632.9), door at (3361.1, 0.0, 3632.2)
+ok    Gold Coast Pawn (1018, -132): out by the same door, and still out with the stick held
 ok    Golden Ace Casino (1358, -318): in, and still in with the stick held
-FAILED Golden Ace Casino (1358, -318): walk back out, stopped at (4841.4, 0.0, 3632.9), door at (4841.1, 0.0, 3632.2)
+ok    Golden Ace Casino (1358, -318): out by the same door, and still out with the stick held
 ok    Greenleaf Dispensary (1103, -42): in, and still in with the stick held
-FAILED Greenleaf Dispensary (1103, -42): walk back out, stopped at (3281.4, 0.0, 3632.9), door at (3281.1, 0.0, 3632.2)
+ok    Greenleaf Dispensary (1103, -42): out by the same door, and still out with the stick held
 closed Halden Tower helipad (424, 320): You need a sniper rifle (Maple Outfitters, or Vic)
 ok    Halden Tower (440, 304): in, and still in with the stick held
 ok    Halden Tower (440, 304): out by the same door, and still out with the stick held
 ok    Harbor Fish Co. (600, -634): in, and still in with the stick held
-FAILED Harbor Fish Co. (600, -634): walk back out, stopped at (5121.4, 0.0, 3632.9), door at (5121.1, 0.0, 3632.2)
+ok    Harbor Fish Co. (600, -634): out by the same door, and still out with the stick held
 ok    Iron & Ink Tattoo (401, 297): in, and still in with the stick held
-FAILED Iron & Ink Tattoo (401, 297): walk back out, stopped at (3201.4, 0.0, 3732.9), door at (3201.1, 0.0, 3732.2)
+ok    Iron & Ink Tattoo (401, 297): out by the same door, and still out with the stick held
 ok    Ironside Auto & Body (1091, -277): in, and still in with the stick held
-FAILED Ironside Auto & Body (1091, -277): walk back out, stopped at (4921.4, 0.0, 3632.9), door at (4921.1, 0.0, 3632.2)
+ok    Ironside Auto & Body (1091, -277): out by the same door, and still out with the stick held
 ok    Ironworks Gym (1358, -131): in, and still in with the stick held
-FAILED Ironworks Gym (1358, -131): walk back out, stopped at (3401.4, 0.0, 3632.9), door at (3401.1, 0.0, 3632.2)
+ok    Ironworks Gym (1358, -131): out by the same door, and still out with the stick held
 ok    Kestrel Building (440, 374): in, and still in with the stick held
 ok    Kestrel Building (440, 374): out by the same door, and still out with the stick held
 ok    Keystone Construction (1121, -308): in, and still in with the stick held
-FAILED Keystone Construction (1121, -308): walk back out, stopped at (3201.4, 0.0, 3632.9), door at (3201.1, 0.0, 3632.2)
+ok    Keystone Construction (1121, -308): out by the same door, and still out with the stick held
 ok    Lockbox Self-Storage (922, -284): in, and still in with the stick held
-FAILED Lockbox Self-Storage (922, -284): walk back out, stopped at (3521.4, 0.0, 3632.9), door at (3521.1, 0.0, 3632.2)
+ok    Lockbox Self-Storage (922, -284): out by the same door, and still out with the stick held
 closed Lookout A-frame (-1292, 447): You don't own it
 ok    Lumen Labs (1188, 163): in, and still in with the stick held
-FAILED Lumen Labs (1188, 163): walk back out, stopped at (3081.4, 0.0, 3632.9), door at (3081.1, 0.0, 3632.2)
+ok    Lumen Labs (1188, 163): out by the same door, and still out with the stick held
 ok    Maple City Hawks (1440, -280): in, and still in with the stick held
-FAILED Maple City Hawks (1440, -280): walk back out, stopped at (3121.4, 0.0, 3632.9), door at (3121.1, 0.0, 3632.2)
+ok    Maple City Hawks (1440, -280): out by the same door, and still out with the stick held
 ok    Maple Outfitters (84, -67): in, and still in with the stick held
 ok    Maple Outfitters (84, -67): out by the same door, and still out with the stick held
 ok    Maple Trust Bank (1273, 158): in, and still in with the stick held
-FAILED Maple Trust Bank (1273, 158): walk back out, stopped at (3001.4, 0.0, 3632.9), door at (3001.1, 0.0, 3632.2)
+ok    Maple Trust Bank (1273, 158): out by the same door, and still out with the stick held
 ok    Neon Records (1018, -42): in, and still in with the stick held
-FAILED Neon Records (1018, -42): walk back out, stopped at (3241.4, 0.0, 3632.9), door at (3241.1, 0.0, 3632.2)
+ok    Neon Records (1018, -42): out by the same door, and still out with the stick held
 ok    Nest & Nook Interiors (-13, -57): in, and still in with the stick held
-FAILED Nest & Nook Interiors (-13, -57): walk back out, stopped at (4761.4, 0.0, 3632.9), door at (4761.1, 0.0, 3632.2)
+ok    Nest & Nook Interiors (-13, -57): out by the same door, and still out with the stick held
 ok    Northgate Tower (560, 374): in, and still in with the stick held
 ok    Northgate Tower (560, 374): out by the same door, and still out with the stick held
 ok    Paws & Claws (1440, 49): in, and still in with the stick held
-FAILED Paws & Claws (1440, 49): walk back out, stopped at (3641.4, 0.0, 3632.9), door at (3641.1, 0.0, 3632.2)
+ok    Paws & Claws (1440, 49): out by the same door, and still out with the stick held
 ok    Pinecrest Outfitters (-1232, 308): in, and still in with the stick held
-FAILED Pinecrest Outfitters (-1232, 308): walk back out, stopped at (4601.4, 0.0, 3632.9), door at (4601.1, 0.0, 3632.2)
+ok    Pinecrest Outfitters (-1232, 308): out by the same door, and still out with the stick held
 ok    Pinline Lanes (440, -166): in, and still in with the stick held
-FAILED Pinline Lanes (440, -166): walk back out, stopped at (861.4, 0.0, 3632.9), door at (861.1, 0.0, 3632.2)
+ok    Pinline Lanes (440, -166): out by the same door, and still out with the stick held
 ok    Pressed Dry Cleaners (373, 297): in, and still in with the stick held
-FAILED Pressed Dry Cleaners (373, 297): walk back out, stopped at (3081.4, 0.0, 3732.9), door at (3081.1, 0.0, 3732.2)
+ok    Pressed Dry Cleaners (373, 297): out by the same door, and still out with the stick held
 ok    Reel Deal Charters (633, -634): in, and still in with the stick held
-FAILED Reel Deal Charters (633, -634): walk back out, stopped at (5161.4, 0.0, 3632.9), door at (5161.1, 0.0, 3632.2)
+ok    Reel Deal Charters (633, -634): out by the same door, and still out with the stick held
 ok    Ride and Roll (140, -657): in, and still in with the stick held
-FAILED Ride and Roll (140, -657): walk back out, stopped at (4001.4, 0.0, 3632.9), door at (4001.1, 0.0, 3632.2)
+ok    Ride and Roll (140, -657): out by the same door, and still out with the stick held
 ok    Ridgeline Lumber Co. (-1265, -46): in, and still in with the stick held
-FAILED Ridgeline Lumber Co. (-1265, -46): walk back out, stopped at (4681.4, 0.0, 3632.9), door at (4681.1, 0.0, 3632.2)
+ok    Ridgeline Lumber Co. (-1265, -46): out by the same door, and still out with the stick held
 ok    Ruby Diner (378, 297): in, and still in with the stick held
-FAILED Ruby Diner (378, 297): walk back out, stopped at (3121.4, 0.0, 3732.9), door at (3121.1, 0.0, 3732.2)
+ok    Ruby Diner (378, 297): out by the same door, and still out with the stick held
 closed Sea Glass Villa (-397, -650): You don't own it
 ok    Serenity Spa & Salon (1512, -42): in, and still in with the stick held
-FAILED Serenity Spa & Salon (1512, -42): walk back out, stopped at (3601.3, 0.0, 3632.9), door at (3601.1, 0.0, 3632.2)
+ok    Serenity Spa & Salon (1512, -42): out by the same door, and still out with the stick held
 ok    Sharp Edge Barbers (389, 297): in, and still in with the stick held
-FAILED Sharp Edge Barbers (389, 297): walk back out, stopped at (3161.4, 0.0, 3732.9), door at (3161.1, 0.0, 3732.2)
+ok    Sharp Edge Barbers (389, 297): out by the same door, and still out with the stick held
 ok    Shoreline Resort (260, -518): in, and still in with the stick held
-FAILED Shoreline Resort (260, -518): walk back out, stopped at (3841.4, 0.0, 3632.9), door at (3841.1, 0.0, 3632.2)
+ok    Shoreline Resort (260, -518): out by the same door, and still out with the stick held
 ok    Silver Screen Cinema (-1149, 308): in, and still in with the stick held
-FAILED Silver Screen Cinema (-1149, 308): walk back out, stopped at (5041.4, 0.0, 3632.9), door at (5041.1, 0.0, 3632.2)
+ok    Silver Screen Cinema (-1149, 308): out by the same door, and still out with the stick held
 ok    Slice Society Pizza (1273, -217): in, and still in with the stick held
-FAILED Slice Society Pizza (1273, -217): walk back out, stopped at (3441.4, 0.0, 3632.9), door at (3441.1, 0.0, 3632.2)
+ok    Slice Society Pizza (1273, -217): out by the same door, and still out with the stick held
 closed Snowberry A-frame (-1424, 447): You don't own it
 ok    Spark Lab (31, -67): in, and still in with the stick held
 ok    Spark Lab (31, -67): out by the same door, and still out with the stick held
 ok    Spin City Laundromat (362, 297): in, and still in with the stick held
-FAILED Spin City Laundromat (362, 297): walk back out, stopped at (3041.4, 0.0, 3732.9), door at (3041.1, 0.0, 3732.2)
+ok    Spin City Laundromat (362, 297): out by the same door, and still out with the stick held
 closed Stairs to the garage and vault (-166, -721): You don't own it
 ok    Starlite Motel (266, -175): in, and still in with the stick held
-FAILED Starlite Motel (266, -175): walk back out, stopped at (4961.4, 0.0, 3632.9), door at (4961.1, 0.0, 3632.2)
+ok    Starlite Motel (266, -175): out by the same door, and still out with the stick held
 ok    Sudsy Car Wash (373, 353): in, and still in with the stick held
 ok    Sudsy Car Wash (373, 353): out by the same door, and still out with the stick held
 ok    Summit Ski Resort (-1451, 335): in, and still in with the stick held
-FAILED Summit Ski Resort (-1451, 335): walk back out, stopped at (4521.4, 0.0, 3632.9), door at (4521.1, 0.0, 3632.2)
+ok    Summit Ski Resort (-1451, 335): out by the same door, and still out with the stick held
 ok    Sunset Pier (318, -708): in, and still in with the stick held
-FAILED Sunset Pier (318, -708): walk back out, stopped at (3801.4, 0.0, 3632.9), door at (3801.1, 0.0, 3632.2)
+ok    Sunset Pier (318, -708): out by the same door, and still out with the stick held
 closed Sunset Point (-338, -650): You don't own it
 ok    Swell Surf (-5, -663): in, and still in with the stick held
-FAILED Swell Surf (-5, -663): walk back out, stopped at (3881.4, 0.0, 3632.9), door at (3881.1, 0.0, 3632.2)
+ok    Swell Surf (-5, -663): out by the same door, and still out with the stick held
 closed Tank 0 (-5, 795): It says EMPTY. It hums like it isn't.
 closed The Blue Capybara (115, 540): Something hums behind the stone. It sounds asleep.
 ok    The Gilded Lounge (560, -166): in, and still in with the stick held
@@ -181,15 +181,15 @@ ok    The Summit Hotel (274, 595): out by the same door, and still out with the 
 ok    The Vantage (560, 304): in, and still in with the stick held
 ok    The Vantage (560, 304): out by the same door, and still out with the stick held
 ok    Thread & Hem (95, -67): in, and still in with the stick held
-FAILED Thread & Hem (95, -67): walk back out, stopped at (4801.4, 0.0, 3632.9), door at (4801.1, 0.0, 3632.2)
+ok    Thread & Hem (95, -67): out by the same door, and still out with the stick held
 ok    Thunder Alley (1512, -286): in, and still in with the stick held
-FAILED Thunder Alley (1512, -286): walk back out, stopped at (3761.4, 0.0, 3632.9), door at (3761.1, 0.0, 3632.2)
+ok    Thunder Alley (1512, -286): out by the same door, and still out with the stick held
 ok    Tiki Tide (255, -659): in, and still in with the stick held
 ok    Tiki Tide (255, -659): out by the same door, and still out with the stick held
 ok    Timber Lodge (-1172, 142): in, and still in with the stick held
-FAILED Timber Lodge (-1172, 142): walk back out, stopped at (4561.4, 0.0, 3632.9), door at (4561.1, 0.0, 3632.2)
+ok    Timber Lodge (-1172, 142): out by the same door, and still out with the stick held
 ok    Two Barrels Brewery (1085, -207): in, and still in with the stick held
 ok    Two Barrels Brewery (1085, -207): out by the same door, and still out with the stick held
 ok    Willow Circle villa (77, -212): in, and still in with the stick held
 ok    Willow Circle villa (77, -212): out by the same door, and still out with the stick held
-FAILED 63 doors in town walked through, 16 closed, 45 failed
+ok    63 doors in town walked through, 16 closed, 0 failed
