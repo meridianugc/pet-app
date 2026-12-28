@@ -40,6 +40,7 @@ namespace PocketPet
             City("Edinburgh", "Edinburgh Waverley", "EDINBURGH", "edinburgh", "UK", -3.19f, 55.95f);
             City("Inverness", "Inverness", "INVERNESS", "inverness", "UK", -4.22f, 57.48f);
             City("Dublin", "Dublin Connolly", "DUBLIN", "dublin", "Ireland", -6.25f, 53.35f);
+            City("Tokyo", "東京 Tokyo Station", "東京 TOKYO", "tokyo", "Japan", 139.77f, 35.68f);
             // The looks are named from A to B.
             Run("Rome", "Venice", 192, 54, "hills", "plain");
             Run("Rome", "Florence", 76, 39, "hills");
@@ -69,6 +70,9 @@ namespace PocketPet
             Run("London", "Dublin", 480, 58, "plain", "peaks", "ferry");        // train to Holyhead, then the boat
             Run("Stockholm", "Kiruna", 910, 118, "woods", "fells");      // the night train
         }
+
+        /// Europe's rail map has no room for Japan: it gets a card of its own.
+        public static bool InEurope(Place p) => p.LonLat.x < 45;
 
         public static Place Of(string city) => Places.Find(p => p.City == city);
         /// The first city on a land, null if no trains run there.

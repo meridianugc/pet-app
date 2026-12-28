@@ -248,9 +248,10 @@ namespace PocketPet
         static readonly (string back, string ink, string big, string small, string shape)[] Shown = { ("#D7141A", "#FFFFFF", "FIZZ!", "ice cold", "bottle"), ("#0E1A3A", "#8FD0FF", "PICO 9", "see it all", "phone"), ("#F2C230", "#1B1C20", "THE KNIGHT", "now on stage", "mask"), ("#123A2A", "#F2E3B0", "ALBION v. ROVERS", "Saturday, three o'clock", "ball"), ("#5E2F8A", "#FFFFFF", "NIGHT BUS", "home by dawn", "bus") };
 
         /// One panel's pictures; Life.LondonTick shows them in turn.
-        public static GameObject[] Ads(Transform root, int which)
+        public static GameObject[] Ads(Transform root, int which) => Ads(root, Screens[which], Shown);
+        public static GameObject[] Ads(Transform root, (Vector3 at, float yaw, float wide, float high) screen, (string back, string ink, string big, string small, string shape)[] Shown)
         {
-            var (at, yaw, wide, high) = Screens[which]; var list = new GameObject[Shown.Length]; var q = Quaternion.Euler(0, yaw, 0);
+            var (at, yaw, wide, high) = screen; var list = new GameObject[Shown.Length]; var q = Quaternion.Euler(0, yaw, 0);
             for (int i = 0; i < Shown.Length; i++)
             {
                 var ad = Shown[i]; var g = list[i] = new GameObject("Ad " + ad.big); g.transform.SetParent(root, false); g.transform.position = at + q * new Vector3(0, 0, 0.02f); g.transform.rotation = q; var k = new Kit(); Material Lit(string hex) => Shapes.Glow(Shapes.Hex(hex)); var ink = Lit(ad.ink); k.Box(Lit(ad.back), new Vector3(0, 0, 0.05f), new Vector3(wide, high, 0.08f)); float x = wide * 0.31f, s = high * 0.11f; Vector3 V(float a, float b) => new Vector3(x + a * s, b * s, 0.12f);

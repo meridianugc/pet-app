@@ -14,4 +14,4 @@ if [ "$1" = build ] || [ ! -f $P/bin/run.exe ] || [ -n "$(find $S/PocketPet/Scri
   $MONO $P/patch.exe $P/E/ue $P/Shim.dll $P/game.dll $P/bin $P $P/UnityEngine.UI.dll $P/E/mono/lib/mono; cp $P/Shim.dll $P/bin/; [ -d $P/bin/surf ] || python3 $here/bake.py $S $P/bin; cp $P/run0.exe $P/bin/run.exe
 fi
 [ "$1" = build ] && exit 0
-out=$P/out/$1; rm -rf $out; mkdir -p $out /tmp/preview; cd $P/bin; $MONO --optimize=all run.exe $1 $out ${2:--} ${3:-960} | tee $out/log.txt; python3 $here/sheet.py $out
+out=$P/out/$1; rm -rf $out; mkdir -p $out /tmp/preview; cd $P/bin; J=${JOBS:-3}; for i in $(seq 0 $((J-1))); do PART=$i/$J $MONO --optimize=all run.exe $1 $out ${2:--} ${3:-960} > $out/log$i.txt 2>&1 & done; wait; cat $out/log?.txt | tee $out/log.txt; rm $out/log?.txt; python3 $here/sheet.py $out

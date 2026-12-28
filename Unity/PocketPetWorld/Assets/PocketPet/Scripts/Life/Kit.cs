@@ -412,7 +412,7 @@ namespace PocketPet
                 v.AddRange(p.V); n.AddRange(p.N); foreach (int i in p.T) t.Add(at + i);
             }
             if (!any) return;
-            MeshThin.Order(t, v);
+            MeshThin.Order(t, v); Weld(v, n, t);
             var mesh = new Mesh { name = KitMesh, indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
             mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTriangles(t, 0); mesh.RecalculateBounds(); MeshThin.Mark(mesh, 0, t.Count, true);
             if (release) MeshPack.Finish(mesh); else MeshPack.Early(mesh);
@@ -424,6 +424,29 @@ namespace PocketPet
             r.sharedMaterial = shadeOnly != null ? shadeOnly : shadeOnly = Shapes.Mat(Color.gray, 0.1f);
         }
         static Material shadeOnly;
+
+        /// A shadow doesn't care which way each face of a corner looks, so the faces of a piece share their corners: a box is 8
+        /// points instead of 24, and the shadow copy takes a third of the memory. The triangles and their order stay as they are.
+        static void Weld(List<Vector3> v, List<Vector3> n, List<int> t)
+        {
+            const int Back = 24;        // a piece's faces come one after another, so a corner's twin is never far behind
+            if (smap.Length < v.Count) { System.Array.Resize(ref smap, v.Count * 5 / 4); System.Array.Resize(ref smark, smap.Length); }
+            sround++; wv.Clear(); wn.Clear();
+            for (int i = 0; i < t.Count; i++)
+            {
+                int c = t[i];
+                if (smark[c] != sround)
+                {
+                    var at = v[c]; int same = -1;
+                    for (int k = wv.Count - 1, end = Mathf.Max(0, wv.Count - Back); k >= end; k--) { var o = wv[k]; float x = o.x - at.x, y = o.y - at.y, z = o.z - at.z; if (x * x + y * y + z * z < 1e-8f) { same = k; break; } }
+                    if (same < 0) { same = wv.Count; wv.Add(at); wn.Add(n[c]); } else wn[same] += n[c];
+                    smark[c] = sround; smap[c] = same;
+                }
+                t[i] = smap[c];
+            }
+            v.Clear(); n.Clear(); v.AddRange(wv); for (int i = 0; i < wn.Count; i++) n.Add(wn[i].normalized);
+        }
+        static readonly List<Vector3> wv = new List<Vector3>(30000), wn = new List<Vector3>(30000);
 
         // Work lists that are used again for every shape. Thousands of new ones while the world is built would
         // make the scripts' memory grow far past what the game needs, and it never shrinks again.

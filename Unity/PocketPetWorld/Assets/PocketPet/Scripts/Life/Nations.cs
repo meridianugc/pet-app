@@ -27,6 +27,7 @@ namespace PocketPet
             new Nation { Id = "france", Name = "France", Own = "France", Main = "paris", Air = "paris", Flag = "v:#1F3F8F,#FFFFFF,#E1343F", Fly = "HX", Hello = "Bienvenue !", Paint = Jet.Hexagone },
             new Nation { Id = "uk", Name = "United Kingdom", Own = "United Kingdom", Main = "london", Air = "london", Flag = "u:#1B2F6B,#FFFFFF,#C8102E", Fly = "AL", Hello = "Welcome!", Paint = Jet.Albion },
             new Nation { Id = "ireland", Name = "Ireland", Own = "Éire", Main = "dublin", Air = "dublin", Flag = "v:#169B62,#FFFFFF,#FF883E", Fly = "EM", Hello = "Fáilte!", Paint = Jet.Shamrock },
+            new Nation { Id = "japan", Name = "Japan", Own = "日本", Main = "tokyo", Air = "tokyo", Flag = "o:#FFFFFF,#BC002D", Fly = "HN", Hello = "ようこそ! Welcome to Japan!", Paint = Jet.Hinode },
         };
 
         public static readonly List<Port> Ports = new List<Port>
@@ -80,6 +81,13 @@ namespace PocketPet
                 Coffee = "Soda & Bean", Food = "The Travelling Stew", Bar = "The Last Round", Duty = "Duty Free", Lounge = "Emerald Lounge",
                 OutsideA = Jet.Shamrock, OutsideB = Jet.Albion,
             } },
+            new Port { Land = "tokyo", Name = "Tokyo Haneda", Code = "HND", Style = new Workplace.AirStyle
+            {
+                Name = "東京羽田 TOKYO HANEDA", Code = "HND", Floor = "#D9D6CE", Accent = "#1E3F8A", Accent2 = "#D3171E", Wall = "#F3F0E8",
+                Departures = "出発 DEPARTURES", Arrivals = "到着 ARRIVALS", Gates = "搭乗口 GATES", Security = "保安検査 SECURITY", Passport = "入国審査 IMMIGRATION", Baggage = "手荷物 BAGGAGE", Exit = "出口 EXIT",
+                Coffee = "Kissa Sora", Food = "Runway Ramen", Bar = "Highball Bar", Duty = "Duty Free 免税", Lounge = "Sakura Lounge",
+                OutsideA = Jet.Hinode, OutsideB = Jet.MapleAir,
+            } },
         };
 
         public static Nation Of(string id) => All.Find(n => n.Id == id);
@@ -123,6 +131,7 @@ namespace PocketPet
             {
                 case "v": return (x, y) => c[Mathf.Min(c.Count - 1, (int)(x * c.Count))];
                 case "h": return (x, y) => c[Mathf.Min(c.Count - 1, (int)(y * c.Count))];
+                case "o": return (x, y) => { float u = (x - 0.5f) * 1.5f, v = y - 0.5f; return u * u + v * v < 0.09f ? c[1] : c[0]; };
                 case "u": return (x, y) =>          // two crosses over each other: straight in the middle, slanted behind it
                 {
                     float u = (x - 0.5f) * 1.5f, v = y - 0.5f, up = Mathf.Min(Mathf.Abs(u), Mathf.Abs(v)); if (up < 0.1f) return c[2]; if (up < 0.165f) return c[1];

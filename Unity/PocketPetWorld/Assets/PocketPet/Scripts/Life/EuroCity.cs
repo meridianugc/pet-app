@@ -11,7 +11,7 @@ namespace PocketPet
     /// Every block throws its own dice, so changing one never moves another.
     public abstract partial class EuroCity
     {
-        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples(), new Gothenburg(), new Malmo(), new Copenhagen(), new Paris(), new Riviera(), new Chamonix(), new London(), new Edinburgh(), new Inverness(), new Dublin() };
+        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples(), new Gothenburg(), new Malmo(), new Copenhagen(), new Paris(), new Riviera(), new Chamonix(), new London(), new Edinburgh(), new Inverness(), new Dublin(), new Tokyo() };
         public static EuroCity Of(string land) => All.Find(c => c.Id == land);
 
         // ---------- What each city says about itself ----------
@@ -40,6 +40,11 @@ namespace PocketPet
         protected virtual void Prepare() { }
         /// Doors, counters, walks.
         protected abstract void Spots();
+        /// Every street name of a rail city, for the plates on its corners. Null for the older countries, which bring their own.
+        public static string[] StreetsOf(string land) { if (land == null) return null; if (!streetsOf.TryGetValue(land, out var list)) { var c = All.Find(o => o.Id == land); if (c != null) { var l = new List<string>(c.UpNames); l.AddRange(c.AcrossNames); list = l.ToArray(); } streetsOf[land] = list; } return list; }
+        static readonly Dictionary<string, string[]> streetsOf = new Dictionary<string, string[]>();
+        /// What the side streets are paved with.
+        protected virtual Material Street => EuroTex.Cobble(Paving);
         protected virtual string[] UpNames => new[] { "Via Roma" };
         protected virtual string[] AcrossNames => new[] { "Via Nazionale" };
         /// The ground's height, without the hill the railway goes under.
@@ -116,7 +121,7 @@ namespace PocketPet
         void Begin(Abroad.Land land)
         {
             L = land; kits.Clear(); taken.Clear(); up.Clear(); across.Clear(); wet.Clear(); Doors.Clear(); Counters.Clear(); Strolls.Clear(); dice = new System.Random(1861);
-            cobble = EuroTex.Cobble(Paving); slabs = EuroTex.Slabs(); asphalt = Look_Asphalt(); lawn = PocketPet.Look.Lawn(1); grass = Surf.Get("grass", Grass, 1, true);
+            cobble = Street; slabs = EuroTex.Slabs(); asphalt = Look_Asphalt(); lawn = PocketPet.Look.Lawn(1); grass = Surf.Get("grass", Grass, 1, true);
             stone = EuroTex.Stone(); pale = EuroTex.Stone("#E4DAC4"); brick = EuroTex.Brick(); roof = EuroTex.RoofTile(); water = EuroTex.Water("#4B7F78"); white = M("#F2F0EA", 0.3f); dark = M("#2B2723", 0.3f);
             glass = M("#8FB4C8", 0.92f); steel = M("#C7CCD3", 0.7f); marble = Surf.Get("marble", "#EEEAE2", 1, false); gravel = Surf.Get("gravel", "#B5A585", 1, true) ?? PocketPet.Look.Dirt(1); lead = M("#7F8C93", 0.35f);
             gold = M("#C9A227", 0.75f); shade = M("#33281F", 0.15f); warm = Shapes.Glow(Shapes.Hex("#FFE9C4")); glow = Shapes.Glow(Shapes.Hex("#FFF4DF")); green = M("#1F4E3C", 0.4f); wood = PocketPet.Look.Wood("#6E4428"); iron = M("#2A2C2E", 0.45f);

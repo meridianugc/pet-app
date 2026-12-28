@@ -63,6 +63,12 @@ namespace PocketPet
             new EuroHome { Key = "dublinlight", Name = "The Baily Light", Land = "dublin", Where = "Howth, on Dublin Bay", What = "Lighthouse and keeper's cottage", Price = 1450000, Style = "beach", No = 10,
                 About = "A white and red lighthouse with the keeper's cottage at its foot, the fishing boats next door and the bay out front.",
                 Buy = "Does the light come with it? Grand.", Night = "The light goes round, and round...", Morning = "Morning! Seals on the rocks.", Dish = "Cook fresh crab claws", DishLine = "Garlic butter and a lot of napkins.", Party = "Watch the ships come in with friends · $60", PartyLine = "The ferry blew its horn at you." },
+            new EuroHome { Key = "tokyopent", Name = "Sky Mansion", Land = "tokyo", Where = "Tokyo, Shinjuku", What = "Penthouse over the neon", Price = 6800000, Style = "japan", No = 0,
+                About = "Dark wood, gray stone and a wall of glass over Shinjuku. At night the whole city blinks at you.",
+                Buy = "Kore ni shimasu. We'll take it.", Night = "A million windows go dark, one by one...", Morning = "Ohayō! You can see Mount Fuji today.", Dish = "Cook sukiyaki", DishLine = "Thin beef, sweet broth, a raw egg to dip it in.", Party = "Karaoke with friends · $60", PartyLine = "Nobody can sing. Nobody stopped." },
+            new EuroHome { Key = "tokyomachiya", Name = "Yanaka Machiya", Land = "tokyo", Where = "Tokyo, Yanaka", What = "Old wooden townhouse", Price = 980000, Style = "japan", No = 1,
+                About = "Paper screens, straw mats and a tiny garden behind, in the one quarter where old Tokyo is still standing.",
+                Buy = "Shoes off, we're home.", Night = "Rain on the roof tiles...", Morning = "Ohayō! The neighbor's cat is in the garden again.", Dish = "Cook a hot pot", DishLine = "Everybody eats out of the same pot.", Party = "Have the neighbors in for sake · $60", PartyLine = "Somebody's grandmother won at cards. Every hand." },
         };
         /// The style a home is furnished in, and its number within it.
         public static (string, int) StyleOf(HomePlace h) => h.Kind == "euro" ? (All[h.K].Style, All[h.K].No) : (h.Kind, h.K);
@@ -181,6 +187,40 @@ namespace PocketPet
                     new Dish { Name = "Steak and ale pie", Cost = 9, Minutes = 10, Gain = 44, Sit = false, Line = "Straight out of the oven." },
                     new Dish { Name = "Sausage roll", Cost = 4, Minutes = 5, Gain = 20, Sit = false, Line = "Still warm." },
                     new Dish { Name = "Scotch egg", Cost = 6, Minutes = 5, Gain = 24, Sit = false, Line = "An egg in a coat." },
+                },
+            },
+            ["japan"] = new Dictionary<string, Dish[]>
+            {
+                ["ramen"] = new[]
+                {
+                    new Dish { Name = "Tonkotsu ramen", Cost = 9, Minutes = 20, Gain = 60, Too = 14, Line = "Slurp. It's polite.", Done = "You drank the bowl dry. The cook bowed." },
+                    new Dish { Name = "Gyoza, six of them", Cost = 5, Minutes = 10, Gain = 28, Too = 10, Line = "Crisp on one side only. That's the trick." },
+                },
+                ["sushi"] = new[]
+                {
+                    new Dish { Name = "Ten pieces, the chef's choice", Cost = 42, Minutes = 35, Gain = 52, Too = 34, Line = "He puts them down one at a time.", Done = "You'll never eat supermarket sushi again." },
+                    new Dish { Name = "Tuna bowl", Cost = 14, Minutes = 15, Gain = 48, Too = 14, Line = "It was swimming this week." },
+                },
+                ["izakaya"] = new[]
+                {
+                    new Dish { Name = "Highball and small plates", Cost = 18, Minutes = 45, Main = Need.Fun, Gain = 30, Also = Need.Social, Too = 28, Line = "Kanpai!", Done = "The whole counter knows your name now." },
+                    new Dish { Name = "Karaage chicken", Cost = 8, Minutes = 15, Gain = 36, Too = 10, Line = "Squeeze the lemon first." },
+                },
+                ["matcha"] = new[]
+                {
+                    new Dish { Name = "A bowl of matcha and a sweet", Cost = 9, Minutes = 20, Main = Need.Energy, Gain = 24, Also = Need.Fun, Too = 14, Line = "Turn the bowl twice, then drink." },
+                    new Dish { Name = "Matcha soft ice cream", Cost = 4, Minutes = 10, Gain = 16, Too = 20, Sit = false, Line = "Very, very green." },
+                },
+                ["konbini"] = new[]
+                {
+                    new Dish { Name = "Salmon rice ball", Cost = 2, Minutes = 5, Gain = 18, Sit = false, Line = "Pull tab one, then two, then three." },
+                    new Dish { Name = "Egg sandwich", Cost = 3, Minutes = 5, Gain = 22, Sit = false, Line = "Why is it this good?" },
+                    new Dish { Name = "Hot can of coffee", Cost = 2, Minutes = 3, Main = Need.Energy, Gain = 16, Sit = false, Line = "It warms both hands." },
+                },
+                ["yakitori"] = new[]
+                {
+                    new Dish { Name = "Five skewers off the coals", Cost = 11, Minutes = 20, Gain = 44, Too = 14, Line = "Salt or sauce? Salt.", Done = "You stood in the smoke and didn't mind a bit." },
+                    new Dish { Name = "Cold draft beer", Cost = 5, Minutes = 15, Main = Need.Fun, Gain = 22, Also = Need.Social, Too = 14, Line = "The glass comes out of the freezer." },
                 },
             },
             ["ireland"] = new Dictionary<string, Dish[]>

@@ -283,20 +283,20 @@ namespace PocketPet
         /// what's yours. Tap a city to open its map.
         void RailMap(Transform on, float x, float y, float w, float h, string trip)
         {
-            var c = PhotoCard(on, x, y, w, h, null, null, Shapes.Hex("#101A2E"), Save.abroad != "" && Save.abroad != "west", null); Words(c, "Europe", 24, 14, 300, 50, 32, Color.white);
-            Vector2 lo = Vector2.one * 1e6f, hi = -lo; foreach (var p in EuroNet.Places) { lo = Vector2.Min(lo, p.Map); hi = Vector2.Max(hi, p.Map); }
-            float per = Mathf.Max((hi.x - lo.x) / (w - 260), (hi.y - lo.y) / (h - 150)); var middle = (lo + hi) / 2; var at = new Vector2(w / 2 - 40, -h / 2 - 14); var bits = new List<MapArt.Bit>(); Vector2 Spot(Vector2 km) => at + (km - middle) / per;
+            var c = PhotoCard(on, x, y, w, h, null, null, Shapes.Hex("#101A2E"), Save.abroad != "" && Save.abroad != "west", null); var home = EuroNet.On(Save.abroad); bool europe = home == null || EuroNet.InEurope(home); var near = EuroNet.Places.FindAll(p => EuroNet.InEurope(p) == europe); Words(c, europe ? "Europe" : Nations.In(Save.abroad).Name, 24, 14, 300, 50, 32, Color.white);
+            Vector2 lo = Vector2.one * 1e6f, hi = -lo; foreach (var p in near) { lo = Vector2.Min(lo, p.Map); hi = Vector2.Max(hi, p.Map); }
+            float per = Mathf.Max(0.3f, (hi.x - lo.x) / (w - 260), (hi.y - lo.y) / (h - 150)); var middle = (lo + hi) / 2; var at = new Vector2(w / 2 - 40, -h / 2 - 14); var bits = new List<MapArt.Bit>(); Vector2 Spot(Vector2 km) => at + (km - middle) / per;
             // The way there by rail, if you're on a trip.
             var way = trip != null ? EuroNet.Way(Save.abroad, trip, out _) : null; if (way != null) way.Insert(0, Save.abroad);
             foreach (var hop in EuroNet.Runs)
             {
-                var from = EuroNet.Of(hop.A); var to = EuroNet.Of(hop.B); bool mine = false; if (way != null) for (int i = 0; i + 1 < way.Count; i++) mine |= way[i] == from.Land && way[i + 1] == to.Land || way[i] == to.Land && way[i + 1] == from.Land;
+                var from = EuroNet.Of(hop.A); var to = EuroNet.Of(hop.B); if (EuroNet.InEurope(from) != europe) continue; bool mine = false; if (way != null) for (int i = 0; i + 1 < way.Count; i++) mine |= way[i] == from.Land && way[i + 1] == to.Land || way[i] == to.Land && way[i + 1] == from.Land;
                 Vector2 a = from.Map, b = to.Map, side = new Vector2(b.y - a.y, a.x - b.x) * 0.07f; Vector2 On(float t) => Vector2.Lerp(a, b, t) + side * (4 * t * (1 - t));
                 foreach (var (half, tint) in mine ? new[] { (8f, new Color(0.3f, 0.95f, 0.65f, 0.22f)), (3f, new Color(0.6f, 1, 0.8f, 1)) } : new[] { (5f, new Color(0.35f, 0.75f, 1, 0.14f)), (1.8f, new Color(0.6f, 0.85f, 1, 0.85f)) }) for (int i = 0; i < 12; i++) bits.Add(new MapArt.Bit { A = On(i / 12f), B = On((i + 1.05f) / 12f), Half = half * per, C = tint });
             }
             var art = new GameObject("Lines", typeof(RectTransform)).AddComponent<MapArt>(); art.transform.SetParent(c, false); art.raycastTarget = false; Ui.Place(art.rectTransform, new Vector2(0, 1), Center, at, new Vector2(w, h)); art.Show(bits, 0, bits.Count, middle, 1 / per);
             // Names go where there's room: the big cities first, small towns only as dots when it's crowded.
-            var named = new List<Rect>(); var places = new List<EuroNet.Place>(EuroNet.Places); places.Sort((a, b) => Weight(b).CompareTo(Weight(a)));
+            var named = new List<Rect>(); var places = new List<EuroNet.Place>(near); places.Sort((a, b) => Weight(b).CompareTo(Weight(a)));
             int Weight(EuroNet.Place p) => (p.Land == Save.abroad ? 8 : 0) + (p.Land == trip ? 8 : 0) + (Nations.In(p.Land)?.Main == p.Land ? 4 : 0) + (Nations.PortOf(p.Land) != null ? 2 : 0);
             foreach (var p in places)
             {

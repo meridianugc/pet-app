@@ -24,6 +24,11 @@ namespace PocketPet
         /// And once more for the biggest lettering and the exit sign, which come in many sizes: they would fill the signs' texture and spoil their letters.
         public static Font BoardFont => boardFont ??= Pick(new[] { "AvenirNext-Bold", "Avenir Next Bold", "AvenirNext-DemiBold", "Helvetica Neue Bold", "Arial Bold" });
 
+        /// Japanese letters from a small font of their own (Tools/signs/tokyo.py), so a sign never depends on what the phone has.
+        public static Font KanaFont { get { if (kanaFont == null) kanaFont = Resources.Load<Font>("PocketPet/Fonts/Kana"); return kanaFont ?? BoardFont; } }
+        static Font kanaFont;
+        static bool Kana(string s) { foreach (char c in s) if (c >= 0x2e80) return true; return false; }
+
         /// The two sizes Town.Sign draws at.
         public const int SignSmall = 40, SignBig = 88;
         const string SignLetters = " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789ÀÈÉÌÒÙàèéìòùÄÅÖäåö.,:;!?&'’\"+-–/()#$%·";
@@ -42,7 +47,7 @@ namespace PocketPet
         public static void Paint(Text l, string text, float w, float h, float cap, bool shrink = true)
         {
             int px = cap < 56 ? SignSmall : SignBig;
-            l.resizeTextForBestFit = false; l.font = SignFont; l.fontSize = px;
+            bool kana = Kana(text); l.resizeTextForBestFit = false; l.font = kana ? KanaFont : SignFont; l.fontSize = px;
             l.horizontalOverflow = HorizontalWrapMode.Overflow; l.verticalOverflow = VerticalWrapMode.Overflow;
             float best = 0; string shown = text;
             void Try(string lines)
@@ -54,7 +59,7 @@ namespace PocketPet
             Try(text);
             if (shrink && text.IndexOf('\n') < 0) for (int i = text.IndexOf(' '); i > 0; i = text.IndexOf(' ', i + 1)) Try(text.Substring(0, i) + "\n" + text.Substring(i + 1));
             best = Mathf.Max(best, 0.02f); l.text = shown;
-            if (best * px > 176) { l.font = BoardFont; l.fontSize = Mathf.RoundToInt(best * px); best = 1; }
+            if (best * px > 176) { l.font = kana ? KanaFont : BoardFont; l.fontSize = Mathf.RoundToInt(best * px); best = 1; }
             l.rectTransform.localScale = Vector3.one * best;
         }
 

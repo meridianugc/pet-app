@@ -194,13 +194,19 @@ namespace PocketPet
         // ---------- Lamps ----------
 
         /// kind 0: an iron post with one lantern. 1: a tall one with two arms, for the avenues. 2: the north's, with milk-glass globes.
-        public static void EuroLamp(Abroad.Land l, Vector3 at, int kind, float yaw = 0) { if (Basement.Driveway(at.x, at.z)) return; var b = Nearby(l, at); b.Posts.Add((at - b.At, kind, yaw)); Grow(b, at); }
+        public static void EuroLamp(Abroad.Land l, Vector3 at, int kind, float yaw = 0) { if (Basement.Driveway(at.x, at.z)) return; if (Nations.Id(l.Id) == "japan") kind = 3; var b = Nearby(l, at); b.Posts.Add((at - b.At, kind, yaw)); Grow(b, at); }
 
         static void LampPost(Kit k, List<Renderer> glows, Vector3 at, int kind, float yaw) =>
-            k.Beside(t => PocketPet.Pole.Stand(t, "euro" + kind, at, Quaternion.Euler(0, yaw, 0), kind == 1 ? 5.9f : 4.4f, kind == 0 ? Vector3.zero : Vector3.right, glows, (post, bulb, glare) => LampPost(post, bulb, glare, kind)));
+            k.Beside(t => PocketPet.Pole.Stand(t, "euro" + kind, at, Quaternion.Euler(0, yaw, 0), kind == 3 ? 6.6f : kind == 1 ? 5.9f : 4.4f, kind == 0 ? Vector3.zero : Vector3.right, glows, (post, bulb, glare) => LampPost(post, bulb, glare, kind)));
 
         static void LampPost(Kit k, Kit lit, Kit glare, int kind)
         {
+            if (kind == 3)
+            {
+                // A plain steel mast with one flat lamp on an arm.
+                var mast = Pt("#8E969C", 0.55f); var led = Shapes.Glow(Shapes.Hex("#F4F6FF")); k.Cyl(mast, Vector3.zero, 0.16f, 0.5f, 10, true, 0.5f, 0.12f); k.Cyl(mast, V(0, 0.5f, 0), 0.085f, 5.9f, 10, false, 0.5f, 0.055f); k.Tube(mast, V(0, 6.3f, 0), V(0.5f, 6.52f, 0), 0.045f, 7); k.Box(mast, V(0.95f, 6.55f, 0), V(1, 0.09f, 0.3f), 0, 1, true, true); k.Box(Pt("#EDEFF2", 0.6f), V(1, 6.5f, 0), V(0.74f, 0.03f, 0.24f), 0, 1, true, true); lit.Box(led, V(1, 6.49f, 0), V(0.75f, 0.035f, 0.25f), 0, 1, true, true); k.Box(Pt("#2E5E3E", 0.4f), V(0, 1.6f, 0.1f), V(0.16f, 0.3f, 0.02f));
+                const float r = 6; var m = V(0.9f, 0.09f, 0); glare.Quad(LampPool, m + V(-r, 0, -r), m + V(-r, 0, r), m + V(r, 0, r), m + V(r, 0, -r), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); return;
+            }
             var iron = Pt(kind == 2 ? "#1E2A26" : "#23262A", 0.5f); var up = Vector3.up; var glass = Shapes.Glow(Shapes.Hex(kind == 2 ? "#FFEBC4" : "#FFDCA0")); var dim = Pt("#EDE4CC", 0.6f); var c = Vector3.zero; float high = kind == 1 ? 5.6f : 3.9f;
             k.Cyl(iron, c, 0.21f, 0.14f, 8); k.Cyl(iron, c + up * 0.14f, 0.15f, 0.55f, 8, true, 0.5f, 0.1f); k.Cyl(iron, c + up * 0.69f, 0.125f, 0.07f, 8); k.Cyl(iron, c + up * 0.76f, 0.075f, high - 0.76f, 7, false, 0.5f, 0.05f); k.Cyl(iron, c + up * high * 0.62f, 0.09f, 0.06f, 8);
             void Lantern(Vector3 at)
@@ -304,7 +310,7 @@ namespace PocketPet
         {
             var b = euroOpen; if (b == null) return;
             var world = l.R(outer.xMin, outer.yMin, outer.xMax, outer.yMax); var r = new Rect(world.x - b.At.x, world.y - b.At.z, world.width, world.height); float y0 = y - b.At.y;
-            var slab = Surf.Get("slabs", north ? "#B9B4AA" : "#C4B79E", 1); var curb = Surf.Get("concrete", north ? "#A39E98" : "#CFC6B4", 1.4f); var gutter = Surf.Get("cobble", north ? "#6E6A66" : "#6B625A", 1.3f);
+            var slab = Surf.Get("slabs", north ? "#B9B4AA" : "#C4B79E", 1); var curb = Surf.Get("concrete", north ? "#A39E98" : "#CFC6B4", 1.4f); bool japan = Nations.Id(l.Id) == "japan"; if (japan) { slab = Surf.Get("paving", "#B4B2AC", 1) ?? slab; curb = Surf.Get("concrete", "#A9ABAA", 1.4f); } var gutter = japan ? Surf.Get("concrete", "#8E9090", 1.4f) : Surf.Get("cobble", north ? "#6E6A66" : "#6B625A", 1.3f);
             b.Body.Add(k =>
             {
                 const float up = 0.09f;

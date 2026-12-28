@@ -118,12 +118,18 @@ namespace PocketPet
             new MainShop { Name = "Molly's Flowers", Color = "#B8658A", Kind = "flowers", Frame = "#EFE8E4", Awning = "#D98AAE" }, new MainShop { Name = "Celtic Silver", Color = "#24343F", Kind = "desk", Frame = "#12202A" }, new MainShop { Name = "Kavanagh Records", Color = "#5E2F6A", Kind = "books", Frame = "#20182F" }, new MainShop { Name = "The Chowder Pot", Color = "#1F6A8A", Kind = "diner", Frame = "#E3EAEC", Awning = "#2F7FA8" }, new MainShop { Name = "Byrne & Daughters Grocers", Color = "#2F7A46", Kind = "deli", Frame = "#EFE9DA", Awning = "#2F7A46" }, new MainShop { Name = "Fitzgerald Tailors", Color = "#1F2A38", Kind = "clothes", Frame = "#141A24" },
             new MainShop { Name = "Shamrock Sports", Color = "#1E8A4A", Kind = "clothes", Frame = "#F2F0EA", Awning = "#1E8A4A" }, new MainShop { Name = "Dolan's Barber", Color = "#8E3A2C", Kind = "salon", Frame = "#EDE9E0" }, new MainShop { Name = "Bank of the Liffey", Color = "#1B2F4A", Kind = "desk", Frame = "#141E2E" }, new MainShop { Name = "Fiddle & Bow", Color = "#7A4A22", Kind = "parts", Frame = "#2E1A0C" }, new MainShop { Name = "Buttermilk Café", Color = "#E2B23E", Kind = "bakery", Frame = "#F6EDE0", Awning = "#E2B23E" }, new MainShop { Name = "The Pink Door Sweets", Color = "#D9708E", Kind = "toys", Frame = "#F6EDE8", Awning = "#E6A3B6" },
         };
+        static readonly MainShop[] JapanUnits =
+        {
+            new MainShop { Name = "らーめん 一番", Color = "#B3140F", Kind = "diner", Frame = "#2A1A16", Awning = "#B3140F" }, new MainShop { Name = "KONBINI 24", Color = "#0E8A5A", Kind = "deli", Frame = "#E9EDEC" }, new MainShop { Name = "本 BOOKS", Color = "#1C5A3C", Kind = "books", Frame = "#22282C" }, new MainShop { Name = "寿司 川", Color = "#0F3D66", Kind = "diner", Frame = "#3A2A1E", Awning = "#1E3A6E" }, new MainShop { Name = "ゲーム GAME CITY", Color = "#17104A", Kind = "tech", Frame = "#15171B" }, new MainShop { Name = "薬 HIMAWARI", Color = "#F2C230", Kind = "pharmacy", Frame = "#E9EDEC" },
+            new MainShop { Name = "喫茶 HOSHI", Color = "#5B3A22", Kind = "bakery", Frame = "#2A1A16", Awning = "#7A5236" }, new MainShop { Name = "古着 DENIM ROOM", Color = "#2F4A6E", Kind = "clothes", Frame = "#22282C" }, new MainShop { Name = "花 HANA", Color = "#C94F7A", Kind = "flowers", Frame = "#F3EEE8", Awning = "#E8A0B8" }, new MainShop { Name = "電気 DENKI", Color = "#E8101C", Kind = "tech", Frame = "#22282C" }, new MainShop { Name = "床屋 BARBER", Color = "#F2F0EA", Kind = "salon", Frame = "#1E4FA3" }, new MainShop { Name = "牛丼 GYUDON", Color = "#F47A1A", Kind = "diner", Frame = "#2A1A16" },
+            new MainShop { Name = "着物 KIMONO", Color = "#6A3F7A", Kind = "clothes", Frame = "#3A2A1E", Awning = "#6A3F7A" }, new MainShop { Name = "銀行 BANK", Color = "#1E3F8A", Kind = "desk", Frame = "#22282C" }, new MainShop { Name = "レコード RECORDS", Color = "#17191C", Kind = "books", Frame = "#C9862E" }, new MainShop { Name = "お茶 TEA", Color = "#3E6A3A", Kind = "bakery", Frame = "#3A2A1E", Awning = "#3E6A3A" }, new MainShop { Name = "自転車 CYCLES", Color = "#C8372D", Kind = "parts", Frame = "#22282C" }, new MainShop { Name = "クリーニング", Color = "#3F8FB0", Kind = "laundry", Frame = "#E9EDEC" },
+        };
         const int OwnUnit = 42;       // from here up the table holds shops somebody runs; every third one, so the door is in the middle
         static readonly int[] euroOwn = new int[20];
 
         static void EuroUnits()
         {
-            foreach (var (n, table) in new[] { (6, ItalyUnits), (7, SwedenUnits), (9, FranceUnits), (10, UkUnits), (12, ScotUnits), (13, IrishUnits) })
+            foreach (var (n, table) in new[] { (6, ItalyUnits), (7, SwedenUnits), (9, FranceUnits), (10, UkUnits), (12, ScotUnits), (13, IrishUnits), (14, JapanUnits) })
             {
                 if (MoreUnits.ContainsKey(n)) continue;
                 var all = new MainShop[100]; table.CopyTo(all, 0); MoreUnits[n] = all; euroOwn[n] = 0;
@@ -150,7 +156,7 @@ namespace PocketPet
             var list = new List<(char, float, float, int)>(); var s = l.L; float wide = side < 2 ? l.R.width : l.R.height; int h = l.Seed / 3 + side * 57;
             // Round a corner leave room for the corner shop's own depth.
             float lo = side >= 2 && l.On(side == 2 ? 1 : 0) ? 5 : 0, hi = wide - (side >= 2 && l.On(side == 2 ? 0 : 1) ? 5 : 0);
-            int table = s.Shops * 100, many = s.Shops == 6 ? ItalyUnits.Length : s.Shops == 9 ? FranceUnits.Length : s.Shops == 10 ? UkUnits.Length : s.Shops == 12 ? ScotUnits.Length : s.Shops == 13 ? IrishUnits.Length : SwedenUnits.Length, likes = l.Closed ? 0 : s.Quiet ? 2 : s.Set == "ashlar" ? 3 : s.Noble ? 5 : 7;
+            int table = s.Shops * 100, many = s.Shops == 6 ? ItalyUnits.Length : s.Shops == 9 ? FranceUnits.Length : s.Shops == 10 ? UkUnits.Length : s.Shops == 12 ? ScotUnits.Length : s.Shops == 13 ? IrishUnits.Length : s.Shops == 14 ? JapanUnits.Length : SwedenUnits.Length, likes = l.Closed ? 0 : s.Quiet ? 2 : s.Set == "ashlar" ? 3 : s.Noble ? 5 : 7;
             bool gate = l.SignSide == side && l.Home;
             void Fill(float a, float b)
             {
@@ -400,8 +406,22 @@ namespace PocketPet
             for (int i = 0; i < 6; i++) { var c = at + V(0, 2.0f, 0) + turn * V(-0.55f + i * 0.22f, 0, 0); k.Box(m, c, V(0.012f, 0.012f, 0.62f - i * 0.05f), turn, Vector2.one * 0.5f); }
         }
 
+        /// Two doors in three stand in a stone arch; in Japan none do.
+        static bool Arched(EuroLot l) => l.Seed % 3 != 0 && Local != "japan";
+
+        /// The nation whose streets are being dressed.
+        static string Local => Abroad.Here == null ? "" : Nations.Id(Abroad.Here.Id);
+
+        /// A little pine in a glazed square pot, clipped into three clouds.
+        static void PinePot(Kit k, Vector3 at)
+        {
+            int turn = Mathf.Abs((int)(at.x * 7 + at.z * 13)); var glaze = Pt(new[] { "#2F4A6E", "#3A3D42", "#5E3A2C" }[turn % 3], 0.6f); k.Cyl(glaze, at, 0.2f, 0.3f, 4, true, 0.5f, 0.27f); var bark = Pt("#4E3A2C"); float a = turn % 360 * Mathf.Deg2Rad; Vector3 o = V(Mathf.Cos(a), 0, Mathf.Sin(a)); Vector3 p0 = at + V(0, 0.28f, 0), p1 = p0 + o * 0.12f + V(0, 0.3f, 0), p2 = p1 - o * 0.2f + V(0, 0.28f, 0); k.Tube(bark, p0, p1, 0.035f, 6, false, 0.028f); k.Tube(bark, p1, p2, 0.028f, 6, false, 0.018f);
+            foreach (var (c, r) in new[] { (p1 + o * 0.16f, 0.24f), (p1 - o * 0.14f + V(0, 0.12f, 0), 0.2f), (p2 + V(0, 0.04f, 0), 0.26f) }) { k.Dome(Pt("#2F4B34", 0.1f), c, r, r * 0.55f, 9, 3); k.Dome(Pt("#26402C", 0.1f), c, r, -r * 0.16f, 9, 1); for (int i = 0; i < 26; i++) { float y = 1 - (i + 0.5f) / 26, g = i * 2.39996f, w = Mathf.Sqrt(1 - y * y); var q = c + V(Mathf.Cos(g) * w * r, y * r * 0.55f, Mathf.Sin(g) * w * r); var n = (q - c).normalized * 0.07f; var s = Vector3.Cross(n, Vector3.up).normalized * 0.03f; var m = Pt(i % 2 == 0 ? "#3F6244" : "#4E7450", 0.1f); k.Tri(m, q - s, q + n + V(0, 0.03f, 0), q + s, Vector2.zero, Vector2.up, Vector2.right); k.Tri(m, q + s, q + n + V(0, 0.03f, 0), q - s, Vector2.zero, Vector2.up, Vector2.right); } }
+        }
+
         static void LemonPot(Kit k, Vector3 at, bool lemons)
         {
+            lemons &= Local == "italy" || Abroad.Here?.Id == "riviera"; if (Local == "japan") { PinePot(k, at); return; }
             k.Cyl(Pt("#B4623F", 0.15f), at, 0.19f, 0.4f, 9, true, 0.5f, 0.27f); k.Cyl(Pt("#6B4A33"), at + V(0, 0.38f, 0), 0.03f, 0.6f, 5, false);
             var g = Pt(lemons ? "#3F6E34" : "#55713F", 0.12f); var g2 = Pt(lemons ? "#538545" : "#6B8A4C", 0.12f); var g3 = Pt(lemons ? "#2F5528" : "#41592F", 0.1f); var mid = at + V(0, 1.02f, 0);
             k.Dome(g3, mid, 0.36f, 0.36f, 10, 4); k.Dome(g3, mid, 0.36f, -0.34f, 10, 3);
@@ -442,7 +462,7 @@ namespace PocketPet
                 else if (what == 'G' || what == 'H')
                 {
                     // The gate: tall double doors in a stone arch, the light over them.
-                    float w = 0.86f, tall = 2.75f; bool round = l.Seed % 3 != 0; Skin(x0, mid - w, y0 - l.Deep, foot); Skin(mid + w, x1, y0 - l.Deep, foot); Skin(mid - w, mid + w, y0 + tall + (round ? w : 0.5f), foot);
+                    float w = 0.86f, tall = 2.75f; bool round = Arched(l); Skin(x0, mid - w, y0 - l.Deep, foot); Skin(mid + w, x1, y0 - l.Deep, foot); Skin(mid - w, mid + w, y0 + tall + (round ? w : 0.5f), foot);
                     string[] doors = { "#5A3A24", "#2F4A3A", "#3A2A20", "#6B2F28", "#2B3F54" }; var leaf = Pt(what == 'H' ? l.SignBoard == "#F6F2EA" ? "#2E5E7E" : l.SignBoard : doors[l.Seed / 13 % 5], 0.45f);
                     foreach (int q in new[] { -1, 1 })
                     {
@@ -518,7 +538,7 @@ namespace PocketPet
                     if (s.Tops[0] == EuroTop.GableOut && c < n && r % 2 == 0 && c % 2 == 0) { float ax = x, ay = y - 0.05f; k.Tube(iron, e.P(ax - 0.14f, ay - 0.28f, 0.04f), e.P(ax + 0.14f, ay + 0.28f, 0.04f), 0.025f, 4); k.Tube(iron, e.P(ax + 0.14f, ay - 0.28f, 0.04f), e.P(ax - 0.14f, ay + 0.28f, 0.04f), 0.025f, 4); }
                 }
             // Brackets under the cornice.
-            float yTop = y0 + l.Tall; if (l.Top != EuroTop.GableOut) { int many = Mathf.RoundToInt(e.Wide / (north ? 0.6f : 0.75f)); for (int i = 0; i <= many; i++) { float x = Mathf.Lerp(0.12f, e.Wide - 0.12f, i / (float)many); e.Box(k, s.Stone, x - 0.07f, x + 0.07f, yTop - 0.32f, yTop - 0.1f, 0.34f, 0); } }
+            float yTop = y0 + l.Tall; if (l.Top != EuroTop.GableOut && Local != "japan") { int many = Mathf.RoundToInt(e.Wide / (north ? 0.6f : 0.75f)); for (int i = 0; i <= many; i++) { float x = Mathf.Lerp(0.12f, e.Wide - 0.12f, i / (float)many); e.Box(k, s.Stone, x - 0.07f, x + 0.07f, yTop - 0.32f, yTop - 0.1f, 0.34f, 0); } }
             // Rain pipes at the ends, green or copper, with their collars.
             foreach (float x in e.Wide > 14 ? new[] { 0.16f, e.Wide - 0.16f } : new[] { 0.16f })
             {
@@ -558,7 +578,7 @@ namespace PocketPet
             {
                 var at = e.P(e.Wide > 4 ? 0.9f : e.Wide / 2, foot - 0.62f, 0.05f); e.Box(k, north ? Pt("#1E3F6E", 0.5f) : Sf("marble", "#EDE8DC"), 0.25f, 1.65f, foot - 0.86f, foot - 0.38f, 0.045f);
                 var t = new GameObject("Street name").transform; t.SetParent(f.Near.transform, false); t.localPosition = e.P(0.95f, foot - 0.62f, 0.052f); t.localRotation = e.Turn;
-                Letters(t, Vector3.zero, north ? GataNames[(b.Lots[0].Seed + side * 3) % 10] : ViaNames[(b.Lots[0].Seed + side * 3) % 10].ToUpperInvariant(), Shapes.Hex(north ? "#F4F1EA" : "#2E2A26"), 1.3f, 0.3f);
+                var own = EuroCity.StreetsOf(Abroad.Here?.Id); int pick = Mathf.Abs(b.Lots[0].Seed + side * 3); Letters(t, Vector3.zero, own != null ? own[pick % own.Length].ToUpperInvariant() : north ? GataNames[pick % 10] : ViaNames[pick % 10].ToUpperInvariant(), Shapes.Hex(north ? "#F4F1EA" : "#2E2A26"), 1.3f, 0.3f);
             }
         }
 
@@ -576,6 +596,13 @@ namespace PocketPet
         static void Balcony(Kit k, EuroLook s, Material iron, Side e, float a, float z, float y, int dice)
         {
             const float deep = 0.95f, rail = 1.0f; float mid = (a + z) / 2;
+            if (Local == "japan")
+            {
+                // A plain slab with a closed front, a pole for the washing, an air conditioner on the floor and now and then the bedding out to air.
+                var front = Pt(new[] { "#D9D6CC", "#B9C4C6", "#C9BBA6" }[dice % 3], 0.3f); k.Box(s.Stone, e.P(mid, y - 0.09f, deep / 2), V(z - a, 0.18f, deep), e.Turn, Vector2.one * 0.5f, true, true); k.Box(front, e.P(mid, y + 0.52f, deep - 0.03f), V(z - a, 1.04f, 0.06f), e.Turn, Vector2.one * 0.5f, true, true); foreach (float x in new[] { a + 0.03f, z - 0.03f }) k.Box(front, e.P(x, y + 0.52f, deep / 2), V(0.06f, 1.04f, deep - 0.06f), e.Turn, Vector2.one * 0.5f); k.Box(iron, e.P(mid, y + 1.1f, deep - 0.03f), V(z - a, 0.05f, 0.07f), e.Turn, Vector2.one * 0.5f, true, true);
+                k.Tube(iron, e.P(a + 0.1f, y + 1.95f, 0.55f), e.P(z - 0.1f, y + 1.95f, 0.55f), 0.015f, 4, false); if (dice % 3 == 0) k.Box(Pt("#E6E6E0", 0.3f), e.P(z - 0.55f, y + 0.3f, 0.35f), V(0.8f, 0.6f, 0.32f), e.Turn, Vector2.one * 0.5f); if (dice % 4 == 1) { var m = Sf("weave", dice % 8 == 1 ? "#F1EDE4" : "#A9C0D6"); k.Box(m, e.P(mid - 0.3f, y + 0.75f, deep + 0.05f), V(1.1f, 0.9f, 0.08f), e.Turn, Vector2.one * 0.5f, true, true); }
+                if (dice % 5 < 2) for (int i = 0; i < 4; i++) k.Box(Sf("weave", new[] { "#F1EDE4", "#C94A3C", "#4A78A8", "#E3C25A", "#6E9A74" }[(dice + i) % 5]), e.P(a + 0.5f + i * 0.5f, y + 1.6f, 0.55f), V(0.4f, 0.66f, 0.02f), e.Turn, Vector2.one * 0.5f); return;
+            }
             k.Box(s.Stone, e.P(mid, y - 0.07f, deep / 2), V(z - a, 0.14f, deep), e.Turn, Vector2.one * 0.5f, true, true); k.Box(s.Stone, e.P(mid, y - 0.17f, deep / 2 - 0.05f), V(z - a - 0.14f, 0.08f, deep - 0.1f), e.Turn, Vector2.one * 0.5f, false, true);
             foreach (float x in new[] { a + 0.25f, z - 0.25f }) { k.Box(s.Stone, e.P(x, y - 0.32f, 0.27f), V(0.16f, 0.24f, 0.54f), e.Turn, Vector2.one * 0.5f, false, true); k.Box(s.Stone, e.P(x, y - 0.5f, 0.13f), V(0.14f, 0.2f, 0.26f), e.Turn, Vector2.one * 0.5f, false, true); }
             void Bar(float x, float o) => k.Tube(iron, e.P(x, y, o), e.P(x, y + rail, o), 0.011f, 3, false);
@@ -617,7 +644,7 @@ namespace PocketPet
                 float c = mid + q * w / 2; foreach (var (a, z) in new[] { (0.22f, 0.8f), (0.95f, 1.85f), (2.0f, 2.55f) }) { B(leaf, c - 0.33f, c + 0.33f, a, z, 0.03f); B(deep, c - 0.25f, c + 0.25f, a + 0.08f, z - 0.08f, 0.045f); }
                 k.Dome(brass, e.P(mid + q * 0.13f, y0 + 1.12f, o + 0.03f), 0.045f, 0.05f, 7, 2); k.Tube(brass, e.P(mid + q * 0.13f - 0.05f, y0 + 1.42f, o + 0.05f), e.P(mid + q * 0.13f + 0.05f, y0 + 1.42f, o + 0.05f), 0.055f, 9);
             }
-            B(leaf, mid - 0.035f, mid + 0.035f, 0.05f, tall, 0.05f); if (l.Seed % 3 != 0) for (int j = 1; j < 5; j++) { float a = Mathf.PI * j / 5; k.Tube(iron, e.P(mid, y0 + tall, -0.19f), e.P(mid - Mathf.Cos(a) * w, y0 + tall + Mathf.Sin(a) * w, -0.19f), 0.014f, 4, false); }
+            B(leaf, mid - 0.035f, mid + 0.035f, 0.05f, tall, 0.05f); if (Arched(l)) for (int j = 1; j < 5; j++) { float a = Mathf.PI * j / 5; k.Tube(iron, e.P(mid, y0 + tall, -0.19f), e.P(mid - Mathf.Cos(a) * w, y0 + tall + Mathf.Sin(a) * w, -0.19f), 0.014f, 4, false); }
             // Bells, the lantern, the number.
             e.Box(k, brass, mid - w - 0.62f, mid - w - 0.42f, y0 + 1.15f, y0 + 1.6f, 0.02f); for (int j = 0; j < 4; j++) k.Dome(iron, e.P(mid - w - 0.56f, y0 + 1.24f + j * 0.09f, 0.02f), 0.012f, 0.012f, 5, 1);
             var lamp = e.P(mid + w + 0.55f, y0 + 2.5f, 0.24f); k.Tube(iron, e.P(mid + w + 0.55f, y0 + 2.85f, 0), lamp + V(0, 0.32f, 0), 0.02f, 5, false); k.Cyl(iron, lamp + V(0, 0.15f, 0), 0.15f, 0.13f, 6, true, 0.5f, 0.03f); k.Box(Pt("#EADDBE", 0.7f), lamp, V(0.15f, 0.25f, 0.15f), e.Turn, Vector2.one * 0.5f, false); k.Cyl(iron, lamp - V(0, 0.17f, 0), 0.08f, 0.04f, 6, true, 0.5f, 0.11f);

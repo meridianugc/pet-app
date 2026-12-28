@@ -26,6 +26,12 @@ namespace PocketPet
             new EuroBiz { Key = "biz-fiddler", Name = "The Fiddler's Elbow", Land = "dublin", What = "Pub in Temple Bar", Price = 1250000, Daily = 8600, Pay = 220, Job = "Collect glasses on a busy night", Go = "Mind your backs!", Grow = "Book a better band",
                 About = "Red paint, low beams, a session every night and a line out the door by eight.",
                 Round = new[] { (-110f, -87f, "\"Same again there when you're ready.\""), (-52f, -87f, "Eleven glasses in one hand. A new record."), (-96f, -100f, "\"D'you know any songs yourself?\" You do now."), (-84f, -87f, "The fiddler nods at you. That's as good as a wage.") } },
+            new EuroBiz { Key = "biz-capsule", Name = "Hotel Cocoon", Land = "tokyo", What = "Capsule hotel", Price = 2900000, Daily = 17500, Pay = 260, Job = "Work the night desk", Go = "Slippers on. Voices down.", Grow = "Stack another floor of capsules",
+                About = "Sixty beds the size of a car, each with its own light and its own little screen. Full every night the last train is missed.",
+                Round = new[] { (-148f, 57f, "You hand out six pairs of slippers and six keys."), (-176f, 57f, "Capsule 41 is snoring. You slide its shutter down, very gently."), (-200f, 57f, "Fresh towels, folded in three. Always in three."), (-164f, 57f, "Five in the morning. Everybody bows, everybody's late.") } },
+            new EuroBiz { Key = "biz-ramen", Name = "Ramen Yokai", Land = "tokyo", What = "Ramen bar in Kabukicho", Price = 860000, Daily = 6400, Pay = 230, Learn = Skill.Cooking, Job = "Run the noodle counter", Go = "Irasshaimase!", Grow = "Open longer, add more stools",
+                About = "Nine stools, one pot that hasn't been off the fire since 1978, and a line round the corner at two in the morning.",
+                Round = new[] { (-68f, 150f, "Noodles out at forty seconds. Not forty-one."), (-92f, 150f, "Two bowls for the taxi rank. They're waiting by the curb."), (-116f, 150f, "\"Extra garlic!\" You both regret it, happily."), (-76f, 150f, "The pot needs stirring. It always needs stirring.") } },
         };
         public static EuroBiz Of(string key) => All.Find(b => b.Key == key);
     }
