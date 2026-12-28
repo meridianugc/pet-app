@@ -1,0 +1,5 @@
+2026-12-27 23:58:40.316 Loading[8026:28306] HOST engine starts
+2026-12-27 23:58:49.824 Loading[8026:28306] HOST world built
+2026-12-27 23:58:50.164 Loading[8026:28306] HOST done
+2026-12-27 23:58:51.612 Loading[8026:28306] HOST views over the game: 1
+com.meridianugc.loadingtest: 8026
