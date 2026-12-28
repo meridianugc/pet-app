@@ -1,37 +1,52 @@
-land and horizon: 11.6 s, 2063 MB held
-1870-topanga-shack: draws 1464, triangles 801925, 1962 MB held, 108 pieces up (6.6 s)
-1871-topanga-canyon: draws 2284, triangles 1788146, 1837 MB held, 115 pieces up (0.1 s)
-1872-coast-to-big-rock: draws 1389, triangles 854785, 1794 MB held, 123 pieces up (0.1 s)
-1873-big-rock: draws 1398, triangles 1007599, 1782 MB held, 107 pieces up (2.1 s)
-1874-carbon-homes-sand: draws 2069, triangles 1135743, 1803 MB held, 114 pieces up (2.4 s)
-1875-carbon-shops: draws 1988, triangles 1006165, 1818 MB held, 126 pieces up (0.2 s)
-1876-pier-way-on: draws 935, triangles 1152802, 1831 MB held, 146 pieces up (4.2 s)
-1877-pier-deck: draws 639, triangles 1025407, 1829 MB held, 142 pieces up (0.0 s)
-1878-pier-end: draws 422, triangles 836668, 1826 MB held, 123 pieces up (0.0 s)
-1879-pier-from-beach: draws 2357, triangles 1546473, 1832 MB held, 134 pieces up (1.7 s)
-1880-adamson-house: draws 1146, triangles 1075062, 1804 MB held, 149 pieces up (0.4 s)
-1881-lagoon-bridge: draws 832, triangles 1194917, 1795 MB held, 159 pieces up (1.0 s)
-1882-mart-front: draws 2266, triangles 1472920, 1861 MB held, 164 pieces up (1.1 s)
-1883-mart-court: draws 2729, triangles 1666297, 1898 MB held, 167 pieces up (0.1 s)
-1884-legacy-park: draws 1272, triangles 1266012, 1871 MB held, 172 pieces up (1.6 s)
-1885-colony-gate: draws 1153, triangles 1027702, 1870 MB held, 167 pieces up (0.8 s)
-1886-pepperdine-lawn: draws 2058, triangles 1765526, 1880 MB held, 154 pieces up (3.0 s)
-1887-campus: draws 1875, triangles 1271913, 1864 MB held, 157 pieces up (0.0 s)
-1888-paradise-cove: draws 2806, triangles 1682646, 1853 MB held, 164 pieces up (1.1 s)
-1889-dume-homes: draws 2764, triangles 1727673, 1864 MB held, 140 pieces up (1.1 s)
-1890-dume-lookout: draws 1908, triangles 1354412, 1834 MB held, 142 pieces up (0.2 s)
-1891-zuma: draws 1111, triangles 895953, 1794 MB held, 121 pieces up (0.6 s)
-1892-malibu-from-above: draws 1252, triangles 954135, 1813 MB held, 67 pieces up (6.9 s)
-1893-dume-from-above: draws 697, triangles 719977, 1810 MB held, 64 pieces up (7.2 s)
-1894-pier-dusk: draws 2345, triangles 1691708, 1854 MB held, 126 pieces up (3.1 s)
-1895-court-night: draws 2853, triangles 1785951, 1910 MB held, 167 pieces up (2.0 s)
-1896-campus-night: draws 2309, triangles 1827333, 1923 MB held, 151 pieces up (3.2 s)
-1897-santa-monica-far-off: draws 1074, triangles 817091, 1905 MB held, 93 pieces up (2.8 s)
+land and horizon: 20.7 s, 2079 MB held
+1870-topanga-shack: draws 2240, triangles 1313159, 2116 MB held, 231 pieces up (13.8 s)
+1871-topanga-canyon: draws 4396, triangles 2937894, 2012 MB held, 239 pieces up (0.3 s)
+     LA far - / LA far: 1048 shapes, 1048 draws, 179k triangles
+      / The West's land: 67 shapes, 1696 draws, 1419k triangles
+      / Scrub: 494 shapes, 503 draws, 65k triangles
+      / Grown: 229 shapes, 242 draws, 87k triangles
+     LA far / LA far: 149 shapes, 149 draws, 17k triangles
+      / Far village: 99 shapes, 99 draws, 2k triangles
+      / Malibu ground: 6 shapes, 276 draws, 796k triangles
+     LA far - / LA ground: 85 shapes, 85 draws, 29k triangles
+      / Near grass: 37 shapes, 37 draws, 99k triangles
+      / Topanga Canyon Blvd: 24 shapes, 24 draws, 4k triangles
+     LA far / LA ground: 14 shapes, 14 draws, 0k triangles
+      / Far village homes: 14 shapes, 14 draws, 0k triangles
+      / Edge Fence: 13 shapes, 19 draws, 36k triangles
+      / Via De Las Olas: 12 shapes, 12 draws, 1k triangles
+     every tree by itself: 32 more draws, -13k more triangles
+1872-coast-to-big-rock: draws 1921, triangles 1343198, 1941 MB held, 246 pieces up (0.3 s)
+1873-big-rock: draws 1780, triangles 1431682, 1923 MB held, 223 pieces up (3.5 s)
+1874-carbon-homes-sand: draws 2800, triangles 1745686, 1968 MB held, 220 pieces up (4.1 s)
+1875-carbon-shops: draws 2541, triangles 1552371, 1994 MB held, 237 pieces up (0.4 s)
+1876-pier-way-on: draws 1304, triangles 1647179, 1992 MB held, 251 pieces up (7.3 s)
+1877-pier-deck: draws 940, triangles 1612240, 1993 MB held, 246 pieces up (0.0 s)
+1878-pier-end: draws 604, triangles 1255634, 1963 MB held, 223 pieces up (0.0 s)
+1879-pier-from-beach: draws 2764, triangles 2249486, 2002 MB held, 236 pieces up (2.6 s)
+1880-adamson-house: draws 1416, triangles 1602784, 1998 MB held, 254 pieces up (0.8 s)
+1881-lagoon-bridge: draws 1274, triangles 2027304, 1995 MB held, 265 pieces up (1.8 s)
+1882-mart-front: draws 2443, triangles 2196929, 1993 MB held, 270 pieces up (1.8 s)
+1883-mart-court: draws 2920, triangles 2901158, 2000 MB held, 274 pieces up (0.4 s)
+1884-legacy-park: draws 1743, triangles 2178209, 1991 MB held, 285 pieces up (2.7 s)
+1885-colony-gate: draws 1663, triangles 1778149, 1994 MB held, 277 pieces up (1.3 s)
+1886-pepperdine-lawn: draws 3210, triangles 2933286, 2044 MB held, 260 pieces up (5.0 s)
+1887-campus: draws 2374, triangles 1853668, 2015 MB held, 272 pieces up (0.1 s)
+1888-paradise-cove: draws 3965, triangles 2747334, 2026 MB held, 268 pieces up (1.6 s)
+1889-dume-homes: draws 3338, triangles 2463684, 2047 MB held, 240 pieces up (1.9 s)
+1890-dume-lookout: draws 2607, triangles 2058074, 2006 MB held, 242 pieces up (0.4 s)
+1891-zuma: draws 1286, triangles 1618775, 1983 MB held, 219 pieces up (1.3 s)
+1892-malibu-from-above: draws 2043, triangles 1617752, 2026 MB held, 158 pieces up (11.7 s)
+1893-dume-from-above: draws 1082, triangles 1211009, 1980 MB held, 153 pieces up (11.8 s)
+1894-pier-dusk: draws 3009, triangles 2556283, 2045 MB held, 228 pieces up (5.3 s)
+1895-court-night: draws 3262, triangles 3163508, 2113 MB held, 274 pieces up (3.7 s)
+1896-campus-night: draws 3470, triangles 2992902, 2062 MB held, 256 pieces up (5.5 s)
+1897-santa-monica-far-off: draws 1429, triangles 1169761, 2037 MB held, 191 pieces up (4.4 s)
 PASS  walk to the fish shack: 16 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 0.0
 PASS  walk up the pier and to its end: 268 m, 0 blocked steps, biggest step up or down 0.06 m, ends at height 3.6
 PASS  walk under the pier: 120 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 0.0
 PASS  walk over the creek: 82 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 0.0
-PASS  walk into the Country Mart: 130 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 0.0
+FAIL  walk into the Country Mart: 130 m, 17 blocked steps first at -4356.0,-644.9 height 0.0, ground 0.0, biggest step up or down 0.00 m, ends at height 0.0
 PASS  walk Cross Creek Road: 188 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 0.0
 PASS  walk Civic Center Way: 356 m, 0 blocked steps, biggest step up or down 0.19 m, ends at height -0.3
 PASS  walk up to the campus: 26 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 28.0
@@ -49,11 +64,8 @@ PASS  Montana Blooms: 16.5 square metres to walk in
 PASS  Palisades Provisions: 13.4 square metres to walk in
 PASS  Mesa Bakehouse: 13.4 square metres to walk in
 PASS  Highlands Linen: 15.7 square metres to walk in
-PASS  Alphabet Toys: 15.8 square metres to walk in
 PASS  Ocean Ave Drugs: 14.2 square metres to walk in
 PASS  Sandbar Surf Co.: 15.7 square metres to walk in
-PASS  Pacific Grounds: 13.4 square metres to walk in
-PASS  Coastline Cyclery: 15.1 square metres to walk in
-PASS  Arcadia Toys: 15.8 square metres to walk in
-PASS  0 of 20318 shapes missing 
+PASS  Alphabet Toys: 15.8 square metres to walk in
+PASS  0 of 22513 shapes missing 
 no errors
