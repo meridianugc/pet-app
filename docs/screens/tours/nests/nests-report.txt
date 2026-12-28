@@ -11,17 +11,17 @@ PASS  bay_fin: back on the roof  (1357.5, 11.0, 166.4)
 PASS  bay_old placed on a real roof  (1000.5, 18.7, 30.1)
 PASS  bay_old: Prone shows
 PASS  bay_old: set up at the nest  (bay_old)
-PASS  bay_old: people on the street  (18 people, 3 pavements: Tunnel Road, Wharf Avenue, Copper Avenue)
+PASS  bay_old: people on the street  (16 people, 3 pavements: Tunnel Road, Wharf Avenue, Copper Avenue)
 PASS  bay_old: people on the ground  (0.00 m off)
 PASS  bay_old: contract
 PASS  bay_old: back on the roof  (1000.5, 18.8, 28.6)
-FAIL  palm_strip placed on a real roof  (712.6, 18.7, -519.7 (not checked))
+FAIL  palm_strip placed on a real roof  (572.6, 18.7, -619.2 (not checked))
 PASS  palm_strip: Prone shows
-FAIL  palm_strip: set up at the nest  (roof_712_-519)
-PASS  palm_strip: people on the street  (16 people, 11 pavements: Coast Highway, Coast Highway, Harbor Boulevard, Harbor Boulevard, Bay Bridge, 4th Street, Bay Bridge, Bay Avenue, Bay Avenue, 4th Street, Wharf Avenue)
+FAIL  palm_strip: set up at the nest  (roof_572_-619)
+PASS  palm_strip: people on the street  (17 people, 11 pavements: Shore Boulevard, Harbor Avenue, Harbor Avenue, Coast Highway, Coast Highway, Loop 1 Service Road, Loop 1 Service Road, Union Avenue, Union Avenue, Harbor Boulevard, Harbor Boulevard)
 PASS  palm_strip: people on the ground  (0.00 m off)
 PASS  palm_strip: contract
-FAIL  palm_strip: back on the roof  (711.1, 17.9, -519.7)
+FAIL  palm_strip: back on the roof  (571.1, 17.9, -619.2)
 FAIL  palm_surf placed on a real roof  (-91.9, 5.4, -557.4 (not checked))
 PASS  palm_surf: Prone shows
 FAIL  palm_surf: set up at the nest  (roof_-91_-557)
@@ -32,7 +32,7 @@ PASS  palm_surf: back on the roof  (-90.4, 4.7, -557.4)
 PASS  pine_main placed on a real roof  (-1430.9, 7.7, 316.4)
 PASS  pine_main: Prone shows
 PASS  pine_main: set up at the nest  (pine_main)
-PASS  pine_main: people on the street  (15 people, 2 pavements: Lodge Road, Lodge Road)
+PASS  pine_main: people on the street  (16 people, 2 pavements: Lodge Road, Lodge Road)
 PASS  pine_main: people on the ground  (0.00 m off)
 PASS  pine_main: contract
 PASS  pine_main: back on the roof  (-1429.4, 7.8, 316.4)
@@ -53,7 +53,7 @@ PASS  mainst: back on the roof  (104.1, 8.1, -53.0)
 PASS  city placed on a real roof  (460.1, 51.4, -50.6)
 PASS  city: Prone shows
 PASS  city: set up at the nest  (city)
-PASS  city: people on the street  (16 people, 12 pavements: Downtown Avenue, 1st Street, Downtown Avenue, Liberty Avenue, Hillcrest Road, Hillcrest Road, 1st Street, Market Avenue, Market Avenue, Willow Circle, Willow Circle, 4th Street)
+PASS  city: people on the street  (18 people, 12 pavements: Downtown Avenue, 1st Street, Downtown Avenue, Liberty Avenue, Hillcrest Road, Hillcrest Road, 1st Street, Market Avenue, Market Avenue, Willow Circle, Willow Circle, 4th Street)
 PASS  city: people on the ground  (0.00 m off)
 PASS  city: contract
 PASS  city: back on the roof  (459.0, 51.6, -49.6)
