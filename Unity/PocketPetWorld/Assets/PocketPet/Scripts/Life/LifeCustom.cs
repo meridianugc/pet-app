@@ -51,11 +51,11 @@ namespace PocketPet
         };
         static readonly (string name, string hex)[] SmokeTones = { ("Plain", ""), ("Red", "#E8322B"), ("Blue", "#3A7BFF"), ("Pink", "#FF6FB5"), ("Purple", "#9B5CFF"), ("Green", "#4DDB6A"), ("Orange", "#FF8A2B"), ("Gold", "#F2C14E"), ("Black", "#1A1A1E") };
         static readonly (string name, string sub, int cost)[] Horns = { ("Factory", "Stock", 0), ("Euro twin tone", "Hella Supertone", 180), ("Air horn", "Truck pair", 350), ("Train horn", "Nathan K5", 900), ("La Cucaracha", "Five trumpets", 450), ("Old-time ahooga", "Klaxon", 300) };
-        static readonly (string name, string sub, string id, float accel, float top, int cost)[] Engines =
+        static readonly (string name, string sub, string id, float accel, float top, int cost, int hp, int torque)[] Engines =
         {
-            ("Factory engine", "Stock", "", 0, 0, 0), ("Toyota 2JZ-GTE", "Twin-turbo six", "i6", 14.2f, 40.5f, 18000), ("Nissan RB26DETT", "Twin-turbo six", "i6", 14.4f, 40, 21000), ("Mazda 13B-REW", "Twin-turbo rotary", "rotary", 13.4f, 39, 12000),
-            ("Nissan SR20DET", "Turbo four", "sr20", 12.6f, 37, 8000), ("Honda F20C", "9,000 rpm four", "f20", 12.0f, 36, 7000), ("Ford Coyote 5.0", "Quad-cam V8", "coyote", 14.0f, 40, 15000), ("Chevrolet LS7", "7.0 liter V8", "v8", 14.8f, 41, 19000),
-            ("Dodge Hellcat HEMI", "Supercharged V8", "hellcat", 16.6f, 42, 32000), ("Dodge Viper V10", "8.4 liter V10", "v10", 15.6f, 42.5f, 36000), ("Ferrari F140 V12", "6.5 liter V12", "v12", 16.4f, 45, 90000), ("Bugatti W16", "Quad-turbo W16", "w16", 18.2f, 48, 240000),
+            ("Factory engine", "Stock", "", 0, 0, 0, 0, 0), ("Toyota 2JZ-GTE", "Twin-turbo six", "i6", 14.2f, 40.5f, 18000, 320, 315), ("Nissan RB26DETT", "Twin-turbo six", "i6", 14.4f, 40, 21000, 320, 289), ("Mazda 13B-REW", "Twin-turbo rotary", "rotary", 13.4f, 39, 12000, 276, 231),
+            ("Nissan SR20DET", "Turbo four", "sr20", 12.6f, 37, 8000, 247, 203), ("Honda F20C", "9,000 rpm four", "f20", 12.0f, 36, 7000, 240, 153), ("Ford Coyote 5.0", "Quad-cam V8", "coyote", 14.0f, 40, 15000, 460, 420), ("Chevrolet LS7", "7.0 liter V8", "v8", 14.8f, 41, 19000, 505, 470),
+            ("Dodge Hellcat HEMI", "Supercharged V8", "hellcat", 16.6f, 42, 32000, 717, 656), ("Dodge Viper V10", "8.4 liter V10", "v10", 15.6f, 42.5f, 36000, 645, 600), ("Ferrari F140 V12", "6.5 liter V12", "v12", 16.4f, 45, 90000, 789, 530), ("Bugatti W16", "Quad-turbo W16", "w16", 18.2f, 48, 240000, 1479, 1180),
         };
 
         static T Pick<T>(T[] list, int i) => list[Mathf.Clamp(i, 0, list.Length - 1)];

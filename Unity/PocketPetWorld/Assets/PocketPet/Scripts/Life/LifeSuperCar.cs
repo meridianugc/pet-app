@@ -14,6 +14,7 @@ namespace PocketPet
         {
             Brand = "Solis", Name = "Phantom", Kit = "bl-phantom", Price = 0,
             TopSpeed = 44, Accel = 16f, Grip = 1.25f, BrakePower = 1.4f, Loud = 1.3f, Paint = "#14161C",
+            Hp = 1160, Torque = 940, Weight = 3130, TopMph = 249, Sixty = 2.5f, Drive = "rwd", CdA = 0.72f,
         };
 
         Car superCar, superOld;

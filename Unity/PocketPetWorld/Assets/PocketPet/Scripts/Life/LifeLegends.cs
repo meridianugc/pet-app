@@ -204,10 +204,10 @@ namespace PocketPet
             var spec = Car.Lineup[LegendFirst + i];
             var (aisle, hex, _) = AisleOf(i);
             legendTag.color = Shapes.Hex(hex); legendTagText.text = aisle;
-            legendName.text = spec.Full; legendPrice.text = "$" + spec.Price.ToString("N0") + "   ·   " + Horsepower(spec) + " hp";
+            legendName.text = spec.Full; legendPrice.text = "$" + spec.Price.ToString("N0") + "   ·   " + PowerLine(spec);
             foreach (Transform t in legendBars) Destroy(t.gameObject);
-            MiniBar(legendBars, 0, 0, 268, "Top speed  ·  " + Mathf.RoundToInt(spec.TopSpeed * 2.237f) + " mph", Mathf.InverseLerp(24, 47, spec.TopSpeed));
-            MiniBar(legendBars, 300, 0, 268, "Acceleration  ·  " + Sixty(spec), Mathf.InverseLerp(6, 17.6f, spec.Accel));
+            MiniBar(legendBars, 0, 0, 268, "Top speed  ·  " + Mathf.RoundToInt(spec.TopSpeed * 2.237f) + " mph", Mathf.InverseLerp(38, 118, spec.TopSpeed));
+            MiniBar(legendBars, 300, 0, 268, "Acceleration  ·  " + Sixty(spec), Mathf.InverseLerp(10.5f, 1.8f, ZeroToSixty(spec)));
             MiniBar(legendBars, 0, 66, 268, "Grip in corners", Mathf.InverseLerp(0.8f, 1.34f, spec.Grip));
             MiniBar(legendBars, 300, 66, 268, "Drag strip launch", Mathf.InverseLerp(0.7f, 1.26f, spec.Drag));
             MiniBar(legendBars, 0, 132, 268, "Drifting", Mathf.InverseLerp(0.7f, 1.42f, spec.Drift));
