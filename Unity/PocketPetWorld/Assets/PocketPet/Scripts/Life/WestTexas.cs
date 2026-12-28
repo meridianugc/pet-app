@@ -34,12 +34,12 @@ namespace PocketPet
         }
         static float EastWild(float x, float z)
         {
-            float outX = Mathf.Max(TxX0 - x, x - TxX1, 0), outZ = Mathf.Max(TxZ0 - z, z - TxZ1, 0), away = Mathf.Sqrt(outX * outX + outZ * outZ), roll = 11 * N(x * 0.0052f, z * 0.0052f) + 5 * N(x * 0.014f + 9, z * 0.014f) - 5;
+            float outX = Mathf.Max(TxX0 - x, x - TxX1, 0), outZ = Mathf.Max(TxZ0 - z, z - TxZ1, 0), away = Mathf.Min(Mathf.Sqrt(outX * outX + outZ * outZ), RectAway(SteamboatBox, x, z), RectAway(BreckBox, x, z)), roll = 11 * N(x * 0.0052f, z * 0.0052f) + 5 * N(x * 0.014f + 9, z * 0.014f) - 5;
             // Low hills all round, real mountains to the north.
             float hills = 10 + 60 * N(x * 0.0018f + 3, z * 0.0018f) + 12 * N(x * 0.009f, z * 0.009f), high = Smooth(-2500, -4200, x) * (120 + 420 * N(x * 0.0015f, z * 0.0015f + 5)); float h = TownY + roll + Smooth(0, 700, away) * (hills + high); if (z < 4560) h = Mathf.Lerp(Wild(x, z), h, Smooth(TxFrom, 4560, z));
-            float level = TxLevel(x, z); h = Mathf.Lerp(TownY, h, Smooth(66, 210, level));
+            float level = TxLevel(x, z); h = MtWild(x, z, Mathf.Lerp(TownY, h, Smooth(66, 210, level)));
             // The Trinity between its levees, and the lake.
-            if (z > 7600 && z < 7800) h = Mathf.Lerp(h, z > 7660 && z < 7740 ? TownY - 7.5f : TownY - 4.6f, x > TxX0 - 400 && x < TxX1 + 400 ? 1 : 0); var lake = TxPlace("Lake Worth"); float lx = (x - lake.center.x) / (lake.width / 2 - 24), lz = (z - lake.center.y) / (lake.height / 2 - 30), q = lx * lx * lx * lx + lz * lz * lz * lz; if (q < 1) h = TownY - 4 * (1 - Smooth(0.55f, 1, q)); return h;
+            if (z > 7600 && z < 7800) h = Mathf.Lerp(h, z > 7660 && z < 7740 ? TownY - 7.5f : TownY - 4.6f, x > TxX0 - 120 && x < TxX1 + 400 ? 1 : 0); var lake = TxPlace("Lake Worth"); float lx = (x - lake.center.x) / (lake.width / 2 - 24), lz = (z - lake.center.y) / (lake.height / 2 - 30), q = lx * lx * lx * lx + lz * lz * lz * lz; if (q < 1) h = TownY - 4 * (1 - Smooth(0.55f, 1, q)); return h;
         }
         /// The height of one point of the net.
         public static float NetY(int i, int j)
@@ -127,7 +127,7 @@ namespace PocketPet
 
         static void PlanTexasEdges(EdgeAdd add)
         {
-            Vector2 V(float x, float z) => new Vector2(x, z); const float Off = PassHalf + 4; foreach (int e in new[] { -1, 1 }) add(Rim.Fence, null, V(e * BridgeSide, BridgeZ1 - 2), V(e * Off, BridgeZ1 + 8), V(e * Off, TxZ0), V(e < 0 ? TxX0 : TxX1, TxZ0), V(e < 0 ? TxX0 : TxX1, TxZ1)); add(Rim.Fence, null, V(TxX0, TxZ1), V(TxX1, TxZ1));
+            Vector2 V(float x, float z) => new Vector2(x, z); const float Off = PassHalf + 4; foreach (int e in new[] { -1, 1 }) { add(Rim.Fence, null, V(e * BridgeSide, BridgeZ1 - 2), V(e * Off, BridgeZ1 + 8), V(e * Off, TxZ0), V(e < 0 ? TxX0 : TxX1, TxZ0), V(e < 0 ? TxX0 : TxX1, e < 0 ? 7300 - MtRim : TxZ1)); } add(Rim.Fence, null, V(TxX0, 7300 + MtRim), V(TxX0, TxZ1)); add(Rim.Fence, null, V(TxX0, TxZ1), V(TxX1, TxZ1));
         }
         /// The bridges, and the water you can't walk into.
         static void PlanTexas(Abroad.Land l)

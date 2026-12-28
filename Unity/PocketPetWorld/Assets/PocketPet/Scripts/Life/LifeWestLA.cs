@@ -21,7 +21,7 @@ namespace PocketPet
         {
             const float T = West.TownY; foreach (var c in West.Cells)
             {
-                if (c.R.yMin > West.TxFrom) { TexasWalks(c, walk); continue; } if (c.R.xMax < West.DzFrom) { DesertWalks(c, walk); continue; } var r = c.R; bool quiet = c.Kind == West.Lot.Homes || c.Kind == West.Lot.Under || c.Name == "Beverly Hills golf course"; float busy = c.Kind == West.Lot.Tall ? 2 : quiet ? 0.4f : 1.4f; if (c.Name == "Chinese Theatre") busy = 5;
+                if (West.InMountains(c.R.center.x, c.R.yMin)) { MountainWalks(c, walk); continue; } if (c.R.yMin > West.TxFrom) { TexasWalks(c, walk); continue; } if (c.R.xMax < West.DzFrom) { DesertWalks(c, walk); continue; } var r = c.R; bool quiet = c.Kind == West.Lot.Homes || c.Kind == West.Lot.Under || c.Name == "Beverly Hills golf course"; float busy = c.Kind == West.Lot.Tall ? 2 : quiet ? 0.4f : 1.4f; if (c.Name == "Chinese Theatre") busy = 5;
                 if (c.X0 > 0) walk(0.5f, busy, new[] { new Vector3(r.xMin - 1.3f, T, r.yMin), new Vector3(r.xMin - 1.3f, T, r.yMax) }); if (c.X1 > 0) walk(0.5f, busy, new[] { new Vector3(r.xMax + 1.3f, T, r.yMin), new Vector3(r.xMax + 1.3f, T, r.yMax) });
                 if (c.Z0 > 0) walk(0.4f, busy * 0.5f, new[] { new Vector3(r.xMin, T, r.yMin - 1.2f), new Vector3(r.xMax, T, r.yMin - 1.2f) }); if (c.Z1 > 0) walk(0.4f, busy * 0.5f, new[] { new Vector3(r.xMin, T, r.yMax + 1.2f), new Vector3(r.xMax, T, r.yMax + 1.2f) });
             }
@@ -77,8 +77,8 @@ namespace PocketPet
             }
         }
 
-        /// Whose tour checks the walls of a piece: 0 the coast's, 1 Los Angeles', 2 the desert's.
-        static int ParcelRegion(Town.Parcel p) { var at = West.S(p.Box.center.x, p.Box.center.y); return at.y < West.InlandEnd - 2 || p.Name.StartsWith("Tunnel") ? 0 : at.y > West.TxFrom || p.Name == "River bridge" ? 3 : at.x < West.DzFrom || West.PassSide(at.x, at.y) < 60 ? 2 : 1; }
+        /// Whose tour checks the walls of a piece: 0 the coast's, 1 Los Angeles', 2 the desert's, 3 Texas', 4 the mountains'.
+        static int ParcelRegion(Town.Parcel p) { var at = West.S(p.Box.center.x, p.Box.center.y); return at.y < West.InlandEnd - 2 || p.Name.StartsWith("Tunnel") ? 0 : West.InMountains(at.x, at.y) ? 4 : at.y > West.TxFrom || p.Name == "River bridge" ? 3 : at.x < West.DzFrom || West.PassSide(at.x, at.y) < 60 ? 2 : 1; }
 
         IEnumerator LaRoadTour(Func<string, float, IEnumerator> snap, Action<string> note)
         {

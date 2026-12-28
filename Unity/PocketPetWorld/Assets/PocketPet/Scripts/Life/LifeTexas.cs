@@ -51,7 +51,7 @@ namespace PocketPet
             if (OnlyShots == "westtexas") { Go("over the river bridge", V3(11.5f, T, 3780), V3(11.5f, T, 3930)); Go("in at the ranch gate", V3(-1296, T, 4770), V3(-1200, T, 4770)); Go("out on the dock", V3(-1950, T, 5600), V3(-1990, T, 5600)); }
             else if (OnlyShots == "westtexas2") { Go("under the Stockyards sign", V3(-642, T, 6700), V3(-642, T, 6800)); Go("Sundance Square", V3(-131, T, 6612), V3(-190, T, 6612)); Go("over the arch bridge", V3(11.5f, T, 7580), V3(11.5f, T, 7820)); }
             else { Go("Main Street", V3(-129, T, 8145), V3(-129, T, 8255)); Go("through the fair", V3(0, T, 9262), V3(0, T, 9350)); Go("Deep Ellum", V3(-248.5f, T, 8985), V3(-248.5f, T, 9095)); }
-            foreach (var s in Abroad.Coast.Spots) { float z = West.S(s.at.x, s.at.z).y; if (z < West.TxFrom || (OnlyShots == "westtexas" ? z > 6200 : OnlyShots == "westtexas2" ? z < 6200 || z > 7850 : z < 7850)) continue; WestRush(s.at); Abroad.Feet = s.at.y; note($"{(Town.Walkable(s.at) ? "PASS" : "FAIL")}  map spot {s.name}"); }
+            foreach (var s in Abroad.Coast.Spots) { float z = West.S(s.at.x, s.at.z).y; if (z < West.TxFrom || West.InMountains(West.S(s.at.x, s.at.z).x, z) || (OnlyShots == "westtexas" ? z > 6200 : OnlyShots == "westtexas2" ? z < 6200 || z > 7850 : z < 7850)) continue; WestRush(s.at); Abroad.Feet = s.at.y; note($"{(Town.Walkable(s.at) ? "PASS" : "FAIL")}  map spot {s.name}"); }
         }
 
         IEnumerator TexasRoadTour(Func<string, float, IEnumerator> snap, Action<string> note)

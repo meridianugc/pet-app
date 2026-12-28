@@ -13,7 +13,7 @@ namespace PocketPet
 
         static Material TxLand(Vector3 c, Vector3 n)
         {
-            if (c.z > 7630 && c.z < 7770 && c.y < West.TownY - 5) return TxEarth; if (n.y < 0.8f) return TxRock; if (n.y < 0.9f) return TxEarth; if (c.y > 330) return TxRock;
+            var high = c.x < -2250 ? MtLand(c, n) : null; if (high != null) return high; if (c.z > 7630 && c.z < 7770 && c.y < West.TownY - 5 && c.x > -2600) return TxEarth; if (n.y < 0.8f) return TxRock; if (n.y < 0.9f) return TxEarth; if (c.y > 330) return TxRock;
             float a = Mathf.PerlinNoise(c.x * 0.0035f + 60, c.z * 0.0035f + 20); return a > 0.6f ? TxGreen : a < 0.36f ? TxStraw : TxGrass;
         }
 
@@ -33,7 +33,7 @@ namespace PocketPet
                 var p = new Vector3[nx + 1, nz + 1]; for (int i = 0; i <= nx; i++) { for (int j = 0; j <= nz; j++) { float x = Mathf.Lerp(x0, x1, i / (float)nx), z = Mathf.Lerp(z0, z1, j / (float)nz); p[i, j] = V(x, West.East(x, z) - (x > West.NetX0 - 1 && x < West.NetX1 + 1 && z < West.NetZ1 + 1 ? 14 : 0.06f), z); } yield return null; }
                 var skin = new LandSkin(); skin.Add(p, (i, j, c, n) => TxLand(c, n)); skin.Build(holder, "Far hills").GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
-            var k = new Kit(); k.Ground(TxWater, Rect.MinMaxRect(West.TxX0 - 420, 7640, West.TxX1 + 420, 7760), West.TrinityY, 0.1f); var lake = West.TxPlace("Lake Worth"); k.Ground(TxWater, lake, West.LakeY, 0.1f); var steps = k.BuildSteps(holder, "Trinity and lake", false, true); while (steps.MoveNext()) yield return null;
+            var k = new Kit(); k.Ground(TxWater, Rect.MinMaxRect(West.TxX0 - 130, 7640, West.TxX1 + 420, 7760), West.TrinityY, 0.1f); var lake = West.TxPlace("Lake Worth"); k.Ground(TxWater, lake, West.LakeY, 0.1f); MtWaterOn(k); var steps = k.BuildSteps(holder, "Trinity and lake", false, true); while (steps.MoveNext()) yield return null;
         }
 
         // ---------- Oaks ----------

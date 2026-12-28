@@ -13,7 +13,7 @@ namespace PocketPet
         static Material Hewn => Surf.Get("timber", "#7A5236", 0.7f);
 
         /// Builds one place from three kits: shapes, snow, and lights that are on at night.
-        PineBlock Place(Vector3 at, float reach, string name, Action<Kit, SnowPile, Kit> shell, Action<Kit> near = null) { var b = StreetPart(at, reach, name, shell); if (near != null) b.Parts.Add(near); Sightline.Add(b.G.gameObject); return b; }
+        PineBlock Place(Vector3 at, float reach, string name, Action<Kit, SnowPile, Kit> shell, Action<Kit> near = null) { var b = StreetPart(at, reach, name, shell); if (near != null) b.Parts.Add(near); if (parcel == null) Sightline.Add(b.G.gameObject); return b; }
 
         /// A lump of rock: smooth-lit, uneven, sunk a little in the ground.
         static void Crag(SnowPile s, Vector3 at, float r, float h, int seed, int sides = 11, int rings = 6)

@@ -61,7 +61,7 @@ namespace PocketPet
             // The town: garden walls, and hoardings where its streets are still being built.
             const float End = InlandEnd + 1;
             Add(Rim.Wall, null, V(106, 17), V(106, 50)); Add(Rim.Wall, null, V(106, 50), V(112, 50.4f)); Add(Rim.Wall, null, V(140, 50.4f), V(164, 50.4f)); Add(Rim.Wall, null, V(106, 78), V(106, 127)); Add(Rim.Wall, null, V(106, 78), V(112, 77.6f)); PlanVeniceEdges(Add); Add(Rim.Works, "2ND ST CLOSED", V(106, 127), V(106, 149)); Add(Rim.Wall, null, V(106, 149), V(106, 203)); Add(Rim.Works, "3RD ST CLOSED", V(106, 203), V(106, 225)); Add(Rim.Wall, null, V(106, 225), V(106, 280)); Add(Rim.Works, "4TH ST CLOSED", V(106, 280), V(106, 304)); Add(Rim.Wall, null, V(106, 304), V(106, 359)); Add(Rim.Works, "5TH ST CLOSED", V(106, 359), V(106, 381)); Add(Rim.Wall, null, V(106, 381), V(106, End));
-            PlanLaEdges(Add); PlanDesertEdges(Add); PlanTexasEdges(Add); Add(Rim.Works, "5TH ST CLOSED", V(-792, 381), V(-792, 359)); Add(Rim.Wall, null, V(-792, 359), V(-792, 304)); Add(Rim.Works, "4TH ST CLOSED", V(-792, 304), V(-792, 280)); Add(Rim.Wall, null, V(-792, 280), V(-792, 225)); Add(Rim.Works, "3RD ST CLOSED", V(-792, 225), V(-792, 203)); Add(Rim.Works, "2ND ST CLOSED", V(-792, 127), V(-792, 149));
+            PlanLaEdges(Add); PlanDesertEdges(Add); PlanTexasEdges(Add); PlanMountainEdges(Add); Add(Rim.Works, "5TH ST CLOSED", V(-792, 381), V(-792, 359)); Add(Rim.Wall, null, V(-792, 359), V(-792, 304)); Add(Rim.Works, "4TH ST CLOSED", V(-792, 304), V(-792, 280)); Add(Rim.Wall, null, V(-792, 280), V(-792, 225)); Add(Rim.Works, "3RD ST CLOSED", V(-792, 225), V(-792, 203)); Add(Rim.Works, "2ND ST CLOSED", V(-792, 127), V(-792, 149));
             // The canyon and the Palisades: ranch fence behind the last gardens, a gate where a road goes on into the hills.
             Add(Rim.Fence, null, V(-792, 206), V(-806, 250), V(-806, 362), can0); Add(Rim.Gate, "FIRE ROAD  NO ENTRY", can0, can1);
             var back = new List<Vector2> { can1, V(-898, 366), V(-901, 330), V(-919, 260), V(-942, 215), V(-957, 186), V(-1000, 186), V(-1040, 184), V(-1085, 180), V(-1121, 180), sun0 }; Add(Rim.Fence, null, back.ToArray());
@@ -161,11 +161,12 @@ namespace PocketPet
             string kind = HillKinds[n % 9]; var all = new List<HomeLot>(); foreach (var set in HillLots) foreach (var l in set) if (l.Model == kind) all.Add(l); return all[n / 9 % all.Count];
         }
 
-        IEnumerator WestHillHouse(West.Home h) { WestHouse(HillLot(h.N), "hill", Vector3.zero, 0); yield return null; }
+        IEnumerator WestHillHouse(West.Home h) { if (West.InMountains(h.At.x, h.At.z)) { var cabin = MountainHouseSteps(h); while (cabin.MoveNext()) yield return null; yield break; } WestHouse(HillLot(h.N), "hill", Vector3.zero, 0); yield return null; }
 
         /// A home's front garden. Zero is the middle of its front, +z the street.
         IEnumerator WestHillHomeSteps(West.Home h)
         {
+            if (West.InMountains(h.At.x, h.At.z)) { var yard = MountainYardSteps(h); while (yard.MoveNext()) yield return null; yield break; }
             int n = h.N; float gap = h.Gap; var k = new Kit { Chart = true }; var lit = new Kit(); var fronts = OpenFronts(Rect.MinMaxRect(-11.4f, -2, 11.4f, gap)); fronts.Pick = WestPick;
             var s = PenAt(k, Vector3.zero); string[] paves = { "#D8D2C6", "#C9B79C", "#BFB6A8", "#DDD0BC" }; var pave = Sf("slabs", paves[n % 4]); var edge = Sf("concrete", "#E6E0D2"); int style = n % 4;
             // The forecourt up to the garage and the door, with a border, and a strip of lawn or gravel either side.

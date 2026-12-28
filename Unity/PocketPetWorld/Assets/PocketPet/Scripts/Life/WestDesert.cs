@@ -27,7 +27,7 @@ namespace PocketPet
         public static Road Pass, Highway;
         public static bool InDesert(float x, float z, float pad = 0) => x > dzFlat.xMin - pad && x < dzFlat.xMax + pad && z > dzFlat.yMin - pad && z < dzFlat.yMax + pad;
         /// Which part of the land a road belongs to: 0 the coast, 1 Los Angeles, 2 the desert with its pass.
-        public static int Region(Road r) => !r.City ? 0 : r.P[r.P.Count - 1].z > TxFrom ? 3 : r == Pass || r.P[0].x < DzFrom ? 2 : 1;
+        public static int Region(Road r) => !r.City ? 0 : InMountains(r.P[0].x, r.P[r.P.Count - 1].z) ? 4 : r.P[r.P.Count - 1].z > TxFrom ? 3 : r == Pass || r.P[0].x < DzFrom ? 2 : 1;
 
         /// The desert lies level, and the pass is a valley through the mountains with the road at its bottom.
         static float DzGround(float x, float z, float h)
@@ -36,7 +36,7 @@ namespace PocketPet
             if (x < -2400)
             {
                 float dx = Mathf.Max(dzFlat.xMin - x, x - dzFlat.xMax, 0), dz = Mathf.Max(dzFlat.yMin - z, z - dzFlat.yMax, 0); if (dx <= 0 && dz <= 0) return TownY;
-                h = Mathf.Lerp(h, TownY, 1 - Smooth(0, 460, Mathf.Sqrt(dx * dx + dz * dz)));
+                h = Mathf.Lerp(h, TownY, 1 - Smooth(0, 460, Mathf.Sqrt(dx * dx + dz * dz))); if (z > dzFlat.yMax) h = Mathf.Lerp(TownY, h, Smooth(20, 300, Mathf.Abs(x + 4150)));     // where US 40 leaves for the mountains
             }
             if (Pass != null && x > -3100 && z > Pass.Box.yMin - 430 && z < Pass.Box.yMax + 430) { float lat = Pass.Off(x, z, out float y, out _); if (lat < 420) h = Mathf.Lerp(y, h, Smooth(15, 420, lat)); }
             return h;
@@ -114,7 +114,7 @@ namespace PocketPet
         {
             Vector2 V(float x, float z) => new Vector2(x, z); const float Off = PassHalf + 1.4f + 2.6f;
             Vector2[] Side(int e) { var l = new List<Vector2> { V(LaHills, FourOhFiveZ + e * Off) }; for (float s = 72; s < Pass.Len - 10; s += 24) { var p = Pass.At(s, out var d); d.y = 0; d.Normalize(); l.Add(V(p.x + d.z * e * Off, p.z - d.x * e * Off)); } l.Add(V(DzX1, HighwayZ + e * Off)); l.Add(V(DzX1, e > 0 ? DzZ1 : DzZ0)); return l.ToArray(); }
-            add(Rim.Fence, null, Side(1)); add(Rim.Fence, null, Side(-1)); add(Rim.Fence, null, V(DzX1, DzZ1), V(DzX0, DzZ1), V(DzX0, DzZ0), V(DzX1, DzZ0));
+            add(Rim.Fence, null, Side(1)); add(Rim.Fence, null, Side(-1)); add(Rim.Fence, null, V(DzX1, DzZ1), V(-4150 + MtRim, DzZ1)); add(Rim.Fence, null, V(-4150 - MtRim, DzZ1), V(DzX0, DzZ1), V(DzX0, DzZ0), V(DzX1, DzZ0));
         }
 
         static void DesertDistricts(System.Action<string, float, float, float, float> D)

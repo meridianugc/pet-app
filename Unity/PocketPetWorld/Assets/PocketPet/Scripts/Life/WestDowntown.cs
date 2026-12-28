@@ -270,7 +270,8 @@ namespace PocketPet
                     float sx = x + e * 1.27f; k.Box(steel, V(sx, Up / 2 - 0.12f, (s0 + s1) / 2), V(0.24f, 0.62f, len), turn, Vector2.one * 0.5f, true, true); k.Box(rail, V(sx, Up / 2 + 0.55f, (s0 + s1) / 2), V(0.03f, 0.75f, len), turn, Vector2.one * 0.5f, true, true);
                     k.Tube(Pt("#17181A", 0.5f), V(sx, 0.96f, s0), V(sx, Up + 0.96f, s1), 0.05f, 8); k.Tube(Pt("#17181A", 0.5f), V(sx, 0.96f, s0), V(sx, 0.2f, s0 - 0.12f), 0.05f, 8);
                 }
-                // Closed in underneath, so nobody walks in where it's too low to stand.
+                // Closed in at the sides and underneath, so nobody walks in where it's too low to stand.
+                foreach (int e in new[] { -1, 1 }) Sheet(k, steel, V(x + e * 1.27f, 0, s0 + 0.1f), V(x + e * 1.27f, 0, z0), V(x + e * 1.27f, Up - 0.3f, z0), V(x + e * 1.27f, 0.05f, s0 + 0.1f));
                 k.Box(steel, V(x, (Up - 0.6f) / 2, z0 - 1.1f), V(2.8f, Up - 0.6f, 0.4f), 0, 0.5f, true, true);
             }
             yield return null;

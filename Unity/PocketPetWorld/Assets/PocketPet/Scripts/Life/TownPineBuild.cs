@@ -76,6 +76,7 @@ namespace PocketPet
         /// solid: how high the building blocks the view all the way across its footprint.
         void ClosePine(PineJob j, float solid)
         {
+            if (parcel != null) { HoldPine(j, solid); return; }
             j.K.Build(j.G, "Building", true, true); j.Glass.Build(j.G, "Glass", false, true); j.Snow.Build(j.G, PineSnow, "Snow");
             if (j.B.Fit != null)
             {

@@ -258,7 +258,7 @@ namespace PocketPet
             // VENICE, in lamps on a cable over the street.
             const float Z = 34; foreach (int e in new[] { -1, 1 }) { k.Cyl(iron, V(X + e * 9, 0, Z), 0.16f, 9.4f, 10, true, 0.5f, 0.12f); k.Dome(iron, V(X + e * 9, 9.4f, Z), 0.2f, 0.25f, 10, 3); }
             foreach (var (h, sag) in new[] { (9.1f, 0.5f), (6.9f, 0.3f) }) for (int i = 0; i < 12; i++) { Vector3 C(float t) => V(X - 9 + 18 * t, h - sag * 4 * t * (1 - t), Z); k.Tube(iron, C(i / 12f), C((i + 1) / 12f), 0.025f, 5, false); }
-            Letters(root, V(X, 7.65f, Z - 0.06f), "VENICE", Shapes.Hex("#FFFDF4"), 11, 2.1f); Letters(root, V(X, 7.65f, Z + 0.06f), "VENICE", Shapes.Hex("#FFFDF4"), 11, 2.1f, 180);
+            foreach (int e in new[] { -1, 1 }) PocketPet.Jet.Letters(root, V(X, 7.65f, Z + e * 0.06f), e > 0 ? 0 : 180, "VENICE", "#FFFDF4", 11, 2.1f);     // each side shows from its own side only
             var bulb = Shapes.Glow(Shapes.Hex("#FFE9B8")); for (int i = 0; i <= 24; i++) { float t = i / 24f; foreach (var (h, sag) in new[] { (9.1f, 0.5f), (6.9f, 0.3f) }) lit.Dome(bulb, V(X - 9 + 18 * t, h - sag * 4 * t * (1 - t) - 0.05f, Z), 0.07f, 0.09f, 6, 2); }
             // The V: steel beams leaning on each other, sixty feet up.
             var rust = Pt("#8E4A32", 0.4f); foreach (int e in new[] { -1, 1 }) { foreach (int q in new[] { -1, 1 }) { k.Tube(rust, V(X + q * 0.55f, 0, -31 + e * 1.2f), V(X + e * 5.2f + q * 0.4f, 15.5f + e * 1.2f, -31), 0.42f, 4); } k.Tube(rust, V(X + e * 2.6f, 7.4f, -32.4f), V(X - e * 3.6f, 10.4f, -29.8f), 0.36f, 4); } k.Cyl(Sf("concrete", "#C6BFB1"), V(X, 0, -31), 2.6f, 0.35f, 24); Solids.Add(new Rect(X - 2, -33, 4, 4));
