@@ -1,12 +1,7 @@
-westla
-westla2
-westfreeways
-westlaroads
-westdesert
-westdesert2
-westdesertroads
-westtexas
-westtexas2
-westtexas3
-westtexasroads
-# Los Angeles, the desert and Texas
+westmountains
+westmountains2
+westmountains3
+westmountainroads
+wallscanwest
+westlook
+# The mountains, and the coast's failed checks again
