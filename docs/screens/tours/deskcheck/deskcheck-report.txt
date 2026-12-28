@@ -26,7 +26,7 @@ ok    Build Eastgate International after 13 s
 ok      the upgrade opens from ceo
 ok    eastgate stage 2: tap Check-in -> Check-in
 ok    the wheel has Build Eastgate International
-ok    Build Eastgate International after 5 s
+ok    Build Eastgate International after 4 s
 ok      the upgrade opens from buy
 ok    eastgate stage 2: tap Hank Delaney -> Hank Delaney
 ok    the wheel has Build Eastgate International
