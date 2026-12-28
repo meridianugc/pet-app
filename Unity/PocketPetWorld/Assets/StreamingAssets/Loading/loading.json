@@ -1,0 +1,35 @@
+{
+ "pictures": [
+  {
+   "file": "strip-night.jpg",
+   "place": "Palm Shores"
+  },
+  {
+   "file": "manor.jpg",
+   "place": "Cliffside Manor"
+  },
+  {
+   "file": "main-street.jpg",
+   "place": "Main Street"
+  },
+  {
+   "file": "pinecrest.jpg",
+   "place": "Pinecrest"
+  },
+  {
+   "file": "santa-monica.jpg",
+   "place": "Santa Monica"
+  },
+  {
+   "file": "strip.jpg",
+   "place": "Palm Shores"
+  }
+ ],
+ "tips": [
+  "Push your thumb past the edge of the stick to run.",
+  "Slide the stick up onto the padlock and hold it there to keep running hands-free.",
+  "The Rides app brings any of your cars to you.",
+  "Doors open by themselves. Just walk in.",
+  "Hold Jump to crouch and sneak."
+ ]
+}
