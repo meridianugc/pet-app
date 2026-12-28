@@ -1,30 +1,30 @@
-land and horizon: 6.2 s, 2187 MB held
-1780-where-the-grass-was: draws 2436, triangles 1453957, 2000 MB held, 266 pieces up (7.4 s)
-1781-the-corner-back: draws 3874, triangles 1663701, 1980 MB held, 281 pieces up (0.1 s)
-1782-olas-homes: draws 2545, triangles 1415716, 1917 MB held, 287 pieces up (0.1 s)
-1783-olas-middle: draws 2152, triangles 1037226, 1918 MB held, 279 pieces up (0.6 s)
-1784-olas-end: draws 759, triangles 528217, 1870 MB held, 199 pieces up (0.2 s)
-1785-canyon-mouth: draws 2866, triangles 1975776, 1885 MB held, 287 pieces up (5.4 s)
-1786-canyon-homes: draws 3190, triangles 2293952, 1910 MB held, 289 pieces up (0.3 s)
-1787-canyon-gate: draws 1526, triangles 1685774, 1885 MB held, 275 pieces up (0.0 s)
-1788-ocean-into-canyon: draws 2242, triangles 1114690, 1936 MB held, 289 pieces up (1.2 s)
-1789-sunset-gate: draws 1444, triangles 1409939, 1886 MB held, 160 pieces up (1.8 s)
-1790-chautauqua-climb: draws 1858, triangles 879614, 1902 MB held, 284 pieces up (4.9 s)
-1791-town-wall: draws 1592, triangles 1766948, 1912 MB held, 186 pieces up (3.0 s)
-1792-palisades-above: draws 1750, triangles 839697, 1892 MB held, 251 pieces up (2.7 s)
-1793-canyon-above: draws 3199, triangles 2134104, 1931 MB held, 277 pieces up (1.5 s)
-1794-garden-close: draws 2622, triangles 1852642, 1901 MB held, 287 pieces up (0.5 s)
-1795-olas-dusk: draws 2933, triangles 1522903, 1925 MB held, 283 pieces up (0.3 s)
-1796-south-fence: draws 1405, triangles 808923, 1967 MB held, 193 pieces up (4.7 s)
+land and horizon: 11.6 s, 2137 MB held
+1780-where-the-grass-was: draws 2919, triangles 1516880, 2045 MB held, 350 pieces up (12.0 s)
+1781-the-corner-back: draws 4169, triangles 1808855, 1993 MB held, 378 pieces up (0.3 s)
+1782-olas-homes: draws 2955, triangles 1420664, 1968 MB held, 393 pieces up (0.1 s)
+1783-olas-middle: draws 2510, triangles 1075753, 1948 MB held, 397 pieces up (1.3 s)
+1784-olas-end: draws 1520, triangles 819710, 1917 MB held, 298 pieces up (2.2 s)
+1785-canyon-mouth: draws 3105, triangles 2083390, 1934 MB held, 339 pieces up (5.8 s)
+1786-canyon-homes: draws 3377, triangles 2389408, 1946 MB held, 345 pieces up (0.4 s)
+1787-canyon-gate: draws 1727, triangles 1774964, 1917 MB held, 321 pieces up (0.0 s)
+1788-ocean-into-canyon: draws 2492, triangles 1163617, 1946 MB held, 319 pieces up (1.1 s)
+1789-sunset-gate: draws 3326, triangles 1377044, 1951 MB held, 366 pieces up (1.7 s)
+1790-chautauqua-climb: draws 2507, triangles 1028420, 1903 MB held, 373 pieces up (1.2 s)
+1791-town-wall: draws 1896, triangles 1925022, 1930 MB held, 189 pieces up (2.8 s)
+1792-palisades-above: draws 2216, triangles 916724, 1936 MB held, 292 pieces up (6.5 s)
+1793-canyon-above: draws 3538, triangles 2230930, 1979 MB held, 313 pieces up (1.4 s)
+1794-garden-close: draws 4447, triangles 2613064, 1986 MB held, 395 pieces up (0.8 s)
+1795-olas-dusk: draws 3949, triangles 2039929, 1896 MB held, 397 pieces up (1.1 s)
+1796-south-fence: draws 1438, triangles 832832, 1954 MB held, 193 pieces up (4.6 s)
 
-PASS  walls with nothing to see: 0 of 5199
-PASS  walls that stick out past what you see: 0 (4642 shapes could only be checked by their size)
+PASS  walls with nothing to see: 0 of 9224
+PASS  walls that stick out past what you see: 0 (7598 shapes could only be checked by their size)
 PASS  Pacific Coast Hwy: 0 blocked spots on the road, 0 on the sidewalks, ground 0.01 m off the road at most 
 PASS  California Incline: 0 blocked spots on the road, 0 on the sidewalks, ground 0.10 m off the road at most at -497,54
 PASS  West Channel Rd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
 PASS  Chautauqua Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.21 m off the road at most at -1093,98
 PASS  Via De Las Olas: 0 blocked spots on the road, 0 on the sidewalks, ground 0.03 m off the road at most 
-PASS  Sunset Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Sunset Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.04 m off the road at most 
 PASS  Ocean Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.10 m off the road at most at -494,57
 PASS  2nd St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
 PASS  3rd St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
@@ -49,19 +49,33 @@ PASS  Westminster Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0
 PASS  Windward Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
 PASS  Venice Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
 PASS  Dell Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.06 m off the road at most 
-FAIL  the mile is closed all round: 1.04 sq km to walk on, 1628 ways out 190.5,249.0 190.5,247.5 190.5,246.0 190.5,244.5 190.5,243.0 190.5,241.5 190.5,240.0 190.5,238.5 190.5,237.0 190.5,235.5
-PASS  drive Pacific Coast Hwy: 2074 m in 146 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive Pacific Coast Hwy back: 2087 m in 146 s, stuck 0, bumps 0, 6 m short of the end
-PASS  drive California Incline: 259 m in 24 s, stuck 0, bumps 0, 7 m short of the end
+PASS  Monument St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Swarthmore Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Via De La Paz: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Haverford Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.07 m off the road at most 
+PASS  Temescal Canyon Rd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.10 m off the road at most 
+PASS  Antioch St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Albright St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Topanga Canyon Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.01 m off the road at most 
+PASS  Cross Creek Rd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Webb Way: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Civic Center Way: 0 blocked spots on the road, 0 on the sidewalks, ground 0.23 m off the road at most at -4636,-496
+PASS  Malibu Canyon Rd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  John Tyler Dr: 0 blocked spots on the road, 0 on the sidewalks, ground 0.03 m off the road at most 
+PASS  Birdview Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.08 m off the road at most 
+FAIL  the mile is closed all round: 1.04 sq km to walk on, 1707 ways out -1296.0,171.0 -1296.0,169.5 -1296.0,168.0 -1296.0,166.5 -1296.0,165.0 -1296.0,163.5 -1296.0,162.0 -1296.0,160.5 -1296.0,159.0 -1296.0,157.5
+FAIL  drive Pacific Coast Hwy: 5729 m in 400 s, stuck 0, bumps 0, 859 m short of the end
+FAIL  drive Pacific Coast Hwy back: 5792 m in 400 s, stuck 0, bumps 0, 777 m short of the end
+PASS  drive California Incline: 259 m in 23 s, stuck 0, bumps 0, 7 m short of the end
 PASS  drive California Incline back: 262 m in 23 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive West Channel Rd: 357 m in 32 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive West Channel Rd: 357 m in 31 s, stuck 0, bumps 0, 7 m short of the end
 PASS  drive West Channel Rd back: 357 m in 31 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive Chautauqua Blvd: 233 m in 24 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Chautauqua Blvd: 232 m in 23 s, stuck 0, bumps 0, 7 m short of the end
 PASS  drive Chautauqua Blvd back: 224 m in 20 s, stuck 0, bumps 0, 7 m short of the end
 PASS  drive Via De Las Olas: 613 m in 52 s, stuck 0, bumps 0, 7 m short of the end
 PASS  drive Via De Las Olas back: 619 m in 54 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive Sunset Blvd: 380 m in 34 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive Sunset Blvd back: 382 m in 33 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Sunset Blvd: 919 m in 77 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Sunset Blvd back: 930 m in 77 s, stuck 0, bumps 0, 7 m short of the end
 PASS  drive Ocean Ave: 982 m in 82 s, stuck 0, bumps 0, 7 m short of the end
 PASS  drive Ocean Ave back: 988 m in 82 s, stuck 0, bumps 0, 7 m short of the end
 PASS  drive 2nd St: 869 m in 72 s, stuck 0, bumps 0, 7 m short of the end
@@ -84,7 +98,7 @@ PASS  drive Arizona Ave: 305 m in 27 s, stuck 0, bumps 0, 7 m short of the end
 PASS  drive Arizona Ave back: 305 m in 27 s, stuck 0, bumps 0, 7 m short of the end
 PASS  drive Wilshire Blvd: 305 m in 27 s, stuck 0, bumps 0, 7 m short of the end
 PASS  drive Wilshire Blvd back: 305 m in 27 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive California Ave: 305 m in 27 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive California Ave: 305 m in 30 s, stuck 0, bumps 0, 7 m short of the end
 PASS  drive California Ave back: 305 m in 27 s, stuck 0, bumps 0, 7 m short of the end
 PASS  drive Washington Ave: 305 m in 27 s, stuck 0, bumps 0, 7 m short of the end
 PASS  drive Washington Ave back: 305 m in 27 s, stuck 0, bumps 0, 7 m short of the end
@@ -96,7 +110,7 @@ PASS  drive Pacific Ave: 557 m in 48 s, stuck 0, bumps 0, 7 m short of the end
 PASS  drive Pacific Ave back: 557 m in 47 s, stuck 0, bumps 0, 7 m short of the end
 PASS  drive Speedway: 553 m in 47 s, stuck 0, bumps 0, 7 m short of the end
 PASS  drive Speedway back: 553 m in 47 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive Abbot Kinney Blvd: 397 m in 34 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Abbot Kinney Blvd: 397 m in 35 s, stuck 0, bumps 0, 7 m short of the end
 PASS  drive Abbot Kinney Blvd back: 397 m in 34 s, stuck 0, bumps 0, 7 m short of the end
 PASS  drive Rose Ave: 125 m in 13 s, stuck 0, bumps 0, 7 m short of the end
 PASS  drive Rose Ave back: 125 m in 13 s, stuck 0, bumps 0, 7 m short of the end
@@ -110,5 +124,33 @@ PASS  drive Venice Blvd: 125 m in 13 s, stuck 0, bumps 0, 7 m short of the end
 PASS  drive Venice Blvd back: 125 m in 13 s, stuck 0, bumps 0, 7 m short of the end
 PASS  drive Dell Ave: 153 m in 15 s, stuck 0, bumps 0, 7 m short of the end
 PASS  drive Dell Ave back: 153 m in 15 s, stuck 0, bumps 0, 7 m short of the end
-PASS  0 of 6921 shapes missing 
+PASS  drive Monument St: 165 m in 16 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Monument St back: 165 m in 16 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Swarthmore Ave: 257 m in 23 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Swarthmore Ave back: 257 m in 23 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Via De La Paz: 277 m in 25 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Via De La Paz back: 277 m in 25 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Haverford Ave: 297 m in 26 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Haverford Ave back: 297 m in 26 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Temescal Canyon Rd: 165 m in 16 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Temescal Canyon Rd back: 165 m in 16 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Antioch St: 309 m in 28 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Antioch St back: 309 m in 27 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Albright St: 413 m in 36 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Albright St back: 413 m in 36 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Topanga Canyon Blvd: 353 m in 31 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Topanga Canyon Blvd back: 352 m in 30 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Cross Creek Rd: 193 m in 19 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Cross Creek Rd back: 193 m in 18 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Webb Way: 193 m in 18 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Webb Way back: 193 m in 18 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Civic Center Way: 357 m in 31 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Civic Center Way back: 357 m in 31 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Malibu Canyon Rd: 352 m in 31 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Malibu Canyon Rd back: 354 m in 30 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive John Tyler Dr: 387 m in 35 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive John Tyler Dr back: 387 m in 33 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Birdview Ave: 541 m in 47 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Birdview Ave back: 532 m in 46 s, stuck 0, bumps 0, 7 m short of the end
+PASS  0 of 6684 shapes missing 
 no errors
