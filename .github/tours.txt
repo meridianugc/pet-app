@@ -1,1 +1,11 @@
 suit
+memory
+streetcost
+wallscan
+wallscanrooms
+wallscanrooms2
+wallscanitaly
+wallscansweden
+wallscannorrland
+wallscanwest
+ladders
