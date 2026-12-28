@@ -24,10 +24,10 @@ namespace PocketPet
         {
             float r = wide / 2, rise = pointed ? r * 1.7f : r, spring = high - rise; s.Box(k, frame, u - r - 0.35f, u - r, y, y + spring, -deep, 0); s.Box(k, frame, u + r, u + r + 0.35f, y, y + spring, -deep, 0); s.Box(k, frame, u - r - 0.5f, u + r + 0.5f, y - 0.35f, y, -deep - 0.1f, 0);
             Vector3 E(float t, float more, float v) { float c = Mathf.Cos(t), h = pointed ? Mathf.Sqrt(Mathf.Max(0, 1 - Mathf.Pow(Mathf.Abs(c), 1.7f))) : Mathf.Sin(t); return s.W(u - c * (r + more), y + spring + h * (rise + more), v); }
-            var mid = s.W(u, y, -0.06f); k.Face(fill, s.W(u - r, y, -0.06f), s.W(u - r, y + spring, -0.06f), s.W(u + r, y + spring, -0.06f), s.W(u + r, y, -0.06f), Vector2.one * 0.5f); const int n = 8;
+            var mid = s.W(u, y, -0.12f); k.Face(fill, s.W(u - r, y, -0.12f), s.W(u - r, y + spring, -0.12f), s.W(u + r, y + spring, -0.12f), s.W(u + r, y, -0.12f), Vector2.one * 0.5f); const int n = 8;
             for (int i = 0; i < n; i++)
             {
-                float a = Mathf.PI * i / n, b = Mathf.PI * (i + 1) / n; k.Tri(fill, s.W(u, y + spring, -0.06f), E(a, 0, -0.06f), E(b, 0, -0.06f), Vector2.zero, Vector2.up, Vector2.right);
+                float a = Mathf.PI * i / n, b = Mathf.PI * (i + 1) / n; k.Tri(fill, s.W(u, y + spring, -0.12f), E(a, 0, -0.12f), E(b, 0, -0.12f), Vector2.zero, Vector2.up, Vector2.right);
                 k.Face(frame, E(a, 0, -deep), E(a, 0.35f, -deep), E(b, 0.35f, -deep), E(b, 0, -deep), Vector2.one * 0.5f); k.Face(frame, E(a, 0.35f, -deep), E(a, 0.35f, 0), E(b, 0.35f, 0), E(b, 0.35f, -deep), Vector2.one * 0.5f); k.Face(frame, E(b, 0, -deep), E(b, 0, 0), E(a, 0, 0), E(a, 0, -deep), Vector2.one * 0.5f);
             }
         }

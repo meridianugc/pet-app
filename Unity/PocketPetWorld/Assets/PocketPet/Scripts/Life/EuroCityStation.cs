@@ -131,7 +131,7 @@ namespace PocketPet
         protected void Windows(Kit k, float x0, float x1, float z, int n, float lo, float hi, float wide)
         {
             var pane = Town.Fit.HouseGlass; float bay = (x1 - x0) / n;
-            for (int i = 0; i < n; i++) { float x = x0 + (i + 0.5f) * bay; B(k, HallTrim, x - wide / 2 - 0.3f, x + wide / 2 + 0.3f, lo - 0.3f, hi + 0.3f, z - 0.12f, z); B(k, dark, x - wide / 2, x + wide / 2, lo, hi, z - 0.14f, z - 0.1f); B(k, pane, x - wide / 2, x + wide / 2, lo, hi, z - 0.17f, z - 0.15f); B(k, HallTrim, x - 0.06f, x + 0.06f, lo, hi, z - 0.2f, z - 0.12f); B(k, HallTrim, x - wide / 2, x + wide / 2, (lo + hi) / 2 - 0.05f, (lo + hi) / 2 + 0.05f, z - 0.2f, z - 0.12f); }
+            for (int i = 0; i < n; i++) { float x = x0 + (i + 0.5f) * bay; B(k, HallTrim, x - wide / 2 - 0.3f, x + wide / 2 + 0.3f, lo - 0.3f, hi + 0.3f, z - 0.12f, z); B(k, dark, x - wide / 2, x + wide / 2, lo, hi, z - 0.2f, z - 0.1f); B(k, pane, x - wide / 2, x + wide / 2, lo, hi, z - 0.27f, z - 0.26f); B(k, HallTrim, x - 0.06f, x + 0.06f, lo, hi, z - 0.34f, z - 0.12f); B(k, HallTrim, x - wide / 2, x + wide / 2, (lo + hi) / 2 - 0.05f, (lo + hi) / 2 + 0.05f, z - 0.34f, z - 0.12f); }
         }
 
         void Platforms()

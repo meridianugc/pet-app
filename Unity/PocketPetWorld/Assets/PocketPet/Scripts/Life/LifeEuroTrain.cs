@@ -309,6 +309,9 @@ namespace PocketPet
 
         static string EuroSignOf(string city) => EuroNet.Of(city)?.Sign ?? city.ToUpper();
 
+        /// What a platform is called on the departures boards of the country you are standing in.
+        static string EuroTrackWord() => Nations.Id(Abroad.Here?.Id ?? "") switch { "italy" => " BIN ", "france" => " VOIE ", "sweden" => " SPÅR ", "denmark" => " SPOR ", _ => " PLAT " };
+
         void EuroBoardTick(EuroRail line)
         {
             bool turn = (euroBoardAt -= Time.deltaTime) <= 0; if (turn) euroBoardAt = 0.25f; var me = InCar ? MePos : You.transform.position;
@@ -320,7 +323,7 @@ namespace PocketPet
                     float a = line.LeavesIn(0, b.Stop, euroTime), c = line.LeavesIn(1, b.Stop, euroTime); int first = a < c ? 0 : 1;
                     for (int i = 0; i < 4; i++)
                     {
-                        int t = (first + i) % 2; float left = (t == 0 ? a : c) + i / 2 * line.Round; int m = Mathf.FloorToInt(Mathf.Repeat(Save.minute + left / 30, 1440)), s = Mathf.CeilToInt(left); bool here = euroDo[t].Stop == b.Stop && i == 0; string text = (m / 60).ToString("00") + ":" + (m % 60).ToString("00") + "  " + EuroSignOf(EuroCityFor(line, b.Stop, EuroTurn(line, t, b.Stop) + i / 2 * 2)).PadRight(17) + " BIN " + (t + 1) + (i == 0 ? "  " + s / 60 + ":" + (s % 60).ToString("00") : "");
+                        int t = (first + i) % 2; float left = (t == 0 ? a : c) + i / 2 * line.Round; int m = Mathf.FloorToInt(Mathf.Repeat(Save.minute + left / 30, 1440)), s = Mathf.CeilToInt(left); bool here = euroDo[t].Stop == b.Stop && i == 0; string text = (m / 60).ToString("00") + ":" + (m % 60).ToString("00") + "  " + EuroSignOf(EuroCityFor(line, b.Stop, EuroTurn(line, t, b.Stop) + i / 2 * 2)).PadRight(17) + EuroTrackWord() + (t + 1) + (i == 0 ? "  " + s / 60 + ":" + (s % 60).ToString("00") : "");
                         if (text == b.Is[i]) continue; bool small = b.Is[i].Length == text.Length && string.CompareOrdinal(b.Is[i], 0, text, 0, 26) == 0; b.Was[i] = small ? text : b.Is[i]; b.Is[i] = text; b.At[i] = small ? -9 : Time.time; if (small) b.Rows[i].text = text; b.Rows[i].color = here && s < 12 ? Shapes.Hex("#FF6B4A") : Shapes.Hex("#FFB347");
                     }
                 }

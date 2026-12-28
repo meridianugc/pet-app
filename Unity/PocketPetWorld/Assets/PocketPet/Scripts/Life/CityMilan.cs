@@ -31,7 +31,7 @@ namespace PocketPet
             Wet(-800, CanS, 800, CanN);
             Take(-178, -185, 85, -27); Take(-88.5f, -13, -7, 61.5f); Take(-88.5f, 70.5f, -7, 144); Take(-546, 252.5f, -376, 434); Take(235, 252.5f, 405, 434);
             District("Piazza del Duomo", -178, -185, 85, -27); District("Galleria Vittorio Emanuele II", -89, -13, -7, 62); District("Teatro alla Scala", -89, 62, -7, 144); District("Castello Sforzesco", -546, 252, -376, 434); District("Porta Nuova", 228, 248, 412, 441); District("Navigli", -800, -560, 800, -434); District("Quadrilatero della Moda", 0, -20, 228, 151); District("Brera", -369, 151, 0, 441);
-            Sight("Duomo di Milano", -120, -106, 90); Sight("Galleria Vittorio Emanuele II", -48, -20, 0); Sight("Teatro alla Scala", -48, 80, 0); Sight("Castello Sforzesco", -461, 246, 0); Sight("Bosco Verticale", 320, 262, 0); Sight("Navigli", -185, -446, 90);
+            Sight("Duomo di Milano", -120, -106, 90); Sight("Galleria Vittorio Emanuele II", -48, -20, 0); Sight("Teatro alla Scala", -48, 80, 0); Sight("Castello Sforzesco", -461, 246, 0); Sight("Bosco Verticale", 338, 262, -30); Sight("Navigli", -185, -446, 90);
             Road("Via Emilia", Town.WayCountry, 7, true, 553, -556, 553, -640, 640, -720, 794, -720); Road("Viale Fulvio Testi", Town.WayCountry, 7, true, 412, 446, 412, 600, 470, 740, 470, 866); Road("Via Vigevano", Town.WayCountry, 7, true, -556, -553, -680, -553, -720, -640, -794, -640);
             Paint("#BFD3A2", -546, 380, -376, 434); Paint("#BFD3A2", 240, 340, 400, 430);
         }
