@@ -1,0 +1,39 @@
+PASS the show's on
+PASS standing at the arch: (1623.00, 0.00, 1967.00)
+the grounds: 108251 triangles in 135 pieces, 97 things in the way
+PASS act 0 came and went
+PASS act 1 came and went
+PASS act 2 came and went
+PASS act 3 came and went
+PASS act 4 came and went
+PASS act 5 came and went
+PASS four of yours over the field
+PASS and home again
+PASS lined up
+FAIL finished: 1st in 109.3 s, 0 cuts, best lap 34.0
+  You 9521 m
+  Rex Sterling 9249 m
+  Astrid Holm 9323 m
+  Buddy Tuttle 8624 m
+  June Kettle 8918 m
+PASS standing at the podium: (1656.80, 0.00, 1962.00)
+PASS the Mustang is yours
+PASS the crowd saw it
+PASS in the Pitts, smoke on
+  4.3 s Roll +75
+  19.0 s Four-point roll +180
+  22.7 s Inverted pass +120
+  30.3 s Immelmann +90
+  40.3 s Hammerhead +110
+PASS 5 kinds of trick, 575 points, 6.4
+FAIL best so far 0
+PASS p51 stands at (1640.00, 0.00, 1781.00)
+PASS pitts stands at (1640.00, 0.00, 1800.00)
+PASS extra stands at (1640.00, 0.00, 1819.00)
+PASS geebee stands at (980.00, 0.00, 1658.30)
+PASS packed up, $275,260 at the gate
+FAIL nothing left in the way: 9327 before, 9510 after
+PASS just the two of you
+FAIL the money changed hands: 0
+FAIL and the pylons are gone
+5 FAILED
