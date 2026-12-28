@@ -27,8 +27,8 @@ namespace PocketPet
             laAll.Clear(); laUp.Clear(); laFar.Clear(); float T = West.TownY; var quarters = new HashSet<Vector2Int>();
             foreach (var c in West.Cells)
             {
-                if (c.Kind == West.Lot.Range) { var open = c; quarters.Add(LaKey(c.R.center.x, c.R.center.y)); var p = Put("Range " + c.N, c.R.xMin, c.R.yMin, c.R.xMax, c.R.yMax, 330, T, t => t.RangeSteps(open)); p.Lo = -30; p.Hi = 40; LaTwin(p, c.R.center.x, c.R.center.y); continue; }
-                if (c.Kind == West.Lot.Alpine) { var open = c; quarters.Add(LaKey(c.R.center.x, c.R.center.y)); var p = Put("Valley " + c.N, c.R.xMin, c.R.yMin, c.R.xMax, c.R.yMax, 260, T, t => t.AlpineSteps(open)); p.Lo = -30; LaTwin(p, c.R.center.x, c.R.center.y); continue; }
+                if (c.Kind == West.Lot.Range) { var open = c; quarters.Add(LaKey(c.R.center.x, c.R.center.y)); var p = Put("Range " + c.N, c.R.xMin, c.R.yMin, c.R.xMax, c.R.yMax, 330, T, t => t.RangeSteps(open)); p.Lo = -30; p.Hi = 1e5f; LaTwin(p, c.R.center.x, c.R.center.y); continue; }
+                if (c.Kind == West.Lot.Alpine) { var open = c; quarters.Add(LaKey(c.R.center.x, c.R.center.y)); var p = Put("Valley " + c.N, c.R.xMin, c.R.yMin, c.R.xMax, c.R.yMax, 260, T, t => t.AlpineSteps(open)); p.Lo = -30; p.Hi = 1e5f; LaTwin(p, c.R.center.x, c.R.center.y); continue; }
                 if (c.Kind == West.Lot.Desert) { var open = c; quarters.Add(LaKey(c.R.center.x, c.R.center.y)); LaTwin(Put("Desert " + c.N, c.R.xMin, c.R.yMin, c.R.xMax, c.R.yMax, 330, T, t => t.DesertSquareSteps(open)), c.R.center.x, c.R.center.y); continue; }
                 var cell = c; var r = c.R; quarters.Add(LaKey(r.center.x, r.center.y)); if (c.Kind == West.Lot.Keep) { if (West.InMountains(r.center.x, r.center.y)) PlanMtKeep(c); else if (r.yMin > West.TxFrom) PlanTxKeep(c); else PlanLaKeep(c); }
                 bool tall = c.Kind == West.Lot.Tall; LaTwin(Put("LA block " + c.N, r.xMin - c.X0, r.yMin - c.Z0, r.xMax + c.X1, r.yMax + c.Z1, tall ? 300 : 230, T, t => t.LaBlockSteps(cell)), r.center.x, r.center.y);
