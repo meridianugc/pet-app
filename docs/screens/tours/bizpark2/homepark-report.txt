@@ -16,10 +16,10 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 141 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    gym ride Garage to Shop took 8.7 s
+ok    gym ride Garage to Shop took 9.0 s
 ok    up in biz:gym
 ok    room to step out in biz:gym at 2.0, 4.5
-ok    gym ride Shop to Garage took 12.7 s
+ok    gym ride Shop to Garage took 12.5 s
 ok    back at the cars
 ok    walked out to the street
 142 Two Barrels garage, ground over the hall 0.0 to 0.0
@@ -28,10 +28,10 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 142 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    brewery ride Garage to Shop took 8.8 s
+ok    brewery ride Garage to Shop took 9.1 s
 ok    up in biz:brewery
 ok    room to step out in biz:brewery at 2.0, 4.5
-ok    brewery ride Shop to Garage took 12.7 s
+ok    brewery ride Shop to Garage took 12.3 s
 ok    back at the cars
 ok    walked out to the street
 143 Bolt Burger garage, ground over the hall 0.0 to 0.0
@@ -40,10 +40,10 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 143 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    bolt ride Garage to Shop took 8.8 s
+ok    bolt ride Garage to Shop took 9.0 s
 ok    up in biz:bolt
 ok    room to step out in biz:bolt at 2.0, 4.5
-ok    bolt ride Shop to Garage took 12.7 s
+ok    bolt ride Shop to Garage took 12.4 s
 ok    back at the cars
 ok    walked out to the street
 144 Greenleaf garage, ground over the hall 0.0 to 0.0
@@ -52,22 +52,22 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 144 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    greenleaf ride Garage to Shop took 8.7 s
+ok    greenleaf ride Garage to Shop took 8.8 s
 ok    up in biz:greenleaf
 ok    room to step out in biz:greenleaf at 2.0, 4.5
-ok    greenleaf ride Shop to Garage took 12.7 s
+ok    greenleaf ride Shop to Garage took 12.1 s
 ok    back at the cars
 ok    walked out to the street
 145 Neon Records garage, ground over the hall 0.0 to 0.0
 ok    room to drive in: ahead True, from the left True, the right True, straight on True
-WRONG drove in, 1 bumps (0.00, -2.99)
+ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 145 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    records ride Garage to Shop took 8.7 s
+ok    records ride Garage to Shop took 8.8 s
 ok    up in biz:records
 ok    room to step out in biz:records at 2.0, 4.5
-ok    records ride Shop to Garage took 12.7 s
+ok    records ride Shop to Garage took 12.5 s
 ok    back at the cars
 ok    walked out to the street
 146 Gold Coast Pawn garage, ground over the hall 0.0 to 0.0
@@ -76,10 +76,10 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 146 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    pawn ride Garage to Shop took 8.8 s
+ok    pawn ride Garage to Shop took 8.9 s
 ok    up in biz:pawn
 ok    room to step out in biz:pawn at 2.0, 4.5
-ok    pawn ride Shop to Garage took 12.7 s
+ok    pawn ride Shop to Garage took 12.2 s
 ok    back at the cars
 ok    walked out to the street
 147 Ironside  ·  Keystone garage, ground over the hall 0.0 to 0.0
@@ -91,12 +91,12 @@ ok    buttons come up
 ok    autobody ride Garage to Shop took 8.8 s
 ok    up in biz:autobody
 ok    room to step out in biz:autobody at 2.0, 4.5
-ok    autobody ride Shop to Garage took 12.7 s
+ok    autobody ride Shop to Garage took 12.5 s
 ok    back at the cars
-ok    autobody ride Garage to Shop took 9.9 s
+ok    autobody ride Garage to Shop took 10.1 s
 ok    up in biz:keystone
 ok    room to step out in biz:keystone at 2.0, 4.5
-ok    autobody ride Shop to Garage took 12.7 s
+ok    autobody ride Shop to Garage took 12.2 s
 ok    back at the cars
 ok    walked out to the street
 148 Eastgate Field garage, ground over the hall 0.0 to 0.0
@@ -105,10 +105,10 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 148 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    eastgate ride Garage to Shop took 8.7 s
+ok    eastgate ride Garage to Shop took 9.0 s
 ok    up in biz:eastgate
 ok    room to step out in biz:eastgate at 2.0, 4.5
-ok    eastgate ride Shop to Garage took 12.7 s
+ok    eastgate ride Shop to Garage took 12.4 s
 ok    back at the cars
 ok    walked out to the street
 149 Starlite Motel garage, ground over the hall 0.0 to 0.0
@@ -117,10 +117,10 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 149 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    starlite ride Garage to Shop took 8.7 s
+ok    starlite ride Garage to Shop took 8.8 s
 ok    up in biz:starlite
 ok    room to step out in biz:starlite at 2.0, 4.5
-ok    starlite ride Shop to Garage took 12.7 s
+ok    starlite ride Shop to Garage took 12.3 s
 ok    back at the cars
 ok    walked out to the street
-1 WRONG
+ALL OK
