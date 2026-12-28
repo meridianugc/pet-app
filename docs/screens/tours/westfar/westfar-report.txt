@@ -1,22 +1,22 @@
-land and horizon: 3.3 s, 2181 MB held
-1740-pier-from-above: draws 1625, triangles 1432685, 1989 MB held, 185 pieces up (5.4 s)
-1741-bay-from-pier: draws 1832, triangles 1059679, 1886 MB held, 154 pieces up (0.2 s)
-1742-city-from-pier: draws 4055, triangles 2734490, 1959 MB held, 156 pieces up (0.1 s)
-1743-downtown-from-bluffs: draws 3855, triangles 1575759, 1911 MB held, 262 pieces up (2.3 s)
-1744-coast-north: draws 1963, triangles 972590, 1948 MB held, 280 pieces up (1.5 s)
-1745-palisades-from-beach: draws 2040, triangles 1092500, 1911 MB held, 262 pieces up (0.5 s)
-1746-mountains: draws 1845, triangles 1204459, 1903 MB held, 127 pieces up (0.4 s)
-1747-blocks-from-above: draws 2793, triangles 1351308, 1948 MB held, 190 pieces up (2.3 s)
-1748-canyon-from-above: draws 2511, triangles 1520239, 1919 MB held, 227 pieces up (0.9 s)
-1749-palisades-from-above: draws 1713, triangles 854061, 1913 MB held, 244 pieces up (1.1 s)
-1750-sunset-blvd-from-above: draws 1620, triangles 1045099, 1889 MB held, 183 pieces up (0.6 s)
-1751-tunnel-from-above: draws 2403, triangles 1777088, 1954 MB held, 184 pieces up (3.9 s)
-1752-whole-mile: draws 1419, triangles 543498, 1910 MB held, 17 pieces up (0.0 s)
-1753-sundown-pier: draws 2548, triangles 2082409, 1895 MB held, 179 pieces up (4.9 s)
-1754-sundown-bluffs: draws 4530, triangles 2911239, 1916 MB held, 194 pieces up (0.7 s)
-1755-sundown-pch: draws 1776, triangles 934328, 1935 MB held, 270 pieces up (1.4 s)
-1756-night-from-bluffs: draws 3429, triangles 1436944, 1933 MB held, 270 pieces up (0.0 s), nobody could stand here
-1757-night-whole-pier: draws 1854, triangles 1600884, 1982 MB held, 193 pieces up (2.3 s)
+land and horizon: 11.6 s, 2064 MB held
+1740-pier-from-above: draws 1620, triangles 1453499, 2011 MB held, 185 pieces up (9.1 s)
+1741-bay-from-pier: draws 2105, triangles 1106139, 1950 MB held, 154 pieces up (0.3 s)
+1742-city-from-pier: draws 4118, triangles 2782178, 1968 MB held, 156 pieces up (0.2 s)
+1743-downtown-from-bluffs: draws 4187, triangles 1777215, 1922 MB held, 363 pieces up (8.4 s)
+1744-coast-north: draws 2337, triangles 1054762, 1942 MB held, 313 pieces up (2.6 s)
+1745-palisades-from-beach: draws 2510, triangles 1184462, 1907 MB held, 304 pieces up (0.9 s)
+1746-mountains: draws 2186, triangles 1285966, 1926 MB held, 138 pieces up (0.8 s)
+1747-blocks-from-above: draws 3287, triangles 1445329, 1944 MB held, 190 pieces up (3.6 s)
+1748-canyon-from-above: draws 2973, triangles 1677008, 1911 MB held, 246 pieces up (4.5 s)
+1749-palisades-from-above: draws 1984, triangles 868816, 1886 MB held, 272 pieces up (2.8 s)
+1750-sunset-blvd-from-above: draws 1957, triangles 1261990, 1872 MB held, 210 pieces up (3.2 s)
+1751-tunnel-from-above: draws 2395, triangles 1785848, 1937 MB held, 184 pieces up (6.7 s)
+1752-whole-mile: draws 1715, triangles 619636, 1885 MB held, 17 pieces up (0.0 s)
+1753-sundown-pier: draws 2569, triangles 2110926, 1878 MB held, 179 pieces up (8.3 s)
+1754-sundown-bluffs: draws 4475, triangles 2871392, 1863 MB held, 201 pieces up (1.8 s)
+1755-sundown-pch: draws 2474, triangles 1107907, 1868 MB held, 326 pieces up (5.5 s)
+1756-night-from-bluffs: draws 3407, triangles 1463348, 1887 MB held, 352 pieces up (0.4 s), nobody could stand here
+1757-night-whole-pier: draws 1842, triangles 1619333, 1945 MB held, 195 pieces up (3.5 s)
 PASS  walk down the pier: 357 m, 0 blocked steps, biggest step up or down 0.26 m, ends at height 7.0
 PASS  walk the footbridge: 110 m, 0 blocked steps, biggest step up or down 0.28 m, ends at height 0.0
 FAIL  walk the Promenade: 282 m, 21 blocked steps first at -149.3,212.0 height 18.0, ground 18.0, biggest step up or down 0.00 m, ends at height 18.0
@@ -34,19 +34,26 @@ PASS  Third St Books: 12.6 square metres to walk in
 PASS  Coastline Cyclery: 15.1 square metres to walk in
 PASS  Arcadia Toys: 15.8 square metres to walk in
 PASS  Ocean Ave Drugs: 14.2 square metres to walk in
-PASS  Pacific Grounds: 13.4 square metres to walk in
 PASS  Golden Hour Salon: 19.1 square metres to walk in
 PASS  Taqueria Marea: 5.7 square metres to walk in
 PASS  Montana Blooms: 16.5 square metres to walk in
 PASS  Bluffside Optical: 17.0 square metres to walk in
+PASS  Pacific Grounds: 13.4 square metres to walk in
 PASS  map spot Santa Monica Pier
 PASS  map spot Pacific Wheel
 PASS  map spot Venice Boardwalk
 PASS  map spot Venice Canals
 PASS  map spot Third Street Promenade
 PASS  map spot Santa Monica Place
+PASS  map spot Malibu Pier
+PASS  map spot Malibu Country Mart
+PASS  map spot Topanga Canyon
+PASS  map spot Paradise Cove
+PASS  map spot Point Dume
+PASS  map spot Zuma Beach
+PASS  map spot Palisades Village
 PASS  map spot Palisades Park
 PASS  map spot Pacific Palisades
 PASS  map spot Will Rogers Beach
-PASS  0 of 12000 shapes missing 
+PASS  0 of 12226 shapes missing 
 no errors
