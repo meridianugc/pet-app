@@ -27,12 +27,12 @@ namespace PocketPet
         public static Road Pass, Highway;
         public static bool InDesert(float x, float z, float pad = 0) => x > dzFlat.xMin - pad && x < dzFlat.xMax + pad && z > dzFlat.yMin - pad && z < dzFlat.yMax + pad;
         /// Which part of the land a road belongs to: 0 the coast, 1 Los Angeles, 2 the desert with its pass.
-        public static int Region(Road r) => !r.City ? 0 : r == Pass || r.P[0].x < DzFrom ? 2 : 1;
+        public static int Region(Road r) => !r.City ? 0 : r.P[r.P.Count - 1].z > TxFrom ? 3 : r == Pass || r.P[0].x < DzFrom ? 2 : 1;
 
         /// The desert lies level, and the pass is a valley through the mountains with the road at its bottom.
         static float DzGround(float x, float z, float h)
         {
-            if (x > -1050) return h;
+            if (x > -1050 || z > 4700) return h;
             if (x < -2400)
             {
                 float dx = Mathf.Max(dzFlat.xMin - x, x - dzFlat.xMax, 0), dz = Mathf.Max(dzFlat.yMin - z, z - dzFlat.yMax, 0); if (dx <= 0 && dz <= 0) return TownY;

@@ -13,7 +13,7 @@ namespace PocketPet
     public partial class Life
     {
         /// Eye and target in shore metres (West.cs), heights above the ground there unless `up` says above zero.
-        static (string name, float hour, bool up, Vector3 eye, Vector3 target, float fov)[] WestViews(string tour) => tour == "westroads" ? WestRoadViews() : tour == "westvenice" ? VeniceViews() : tour == "westvillage" ? VillageViews() : tour == "westmalibu" ? MalibuViews() : tour == "westla" || tour == "westla2" ? LaViews(tour) : tour == "westdesert" || tour == "westdesert2" ? DesertViews(tour) : tour == "westfreeways" ? FreewayViews() : tour == "westlook" ? new[]
+        static (string name, float hour, bool up, Vector3 eye, Vector3 target, float fov)[] WestViews(string tour) => tour == "westroads" ? WestRoadViews() : tour == "westvenice" ? VeniceViews() : tour == "westvillage" ? VillageViews() : tour == "westmalibu" ? MalibuViews() : tour == "westla" || tour == "westla2" ? LaViews(tour) : tour.StartsWith("westtexas") ? TexasViews(tour) : tour == "westdesert" || tour == "westdesert2" ? DesertViews(tour) : tour == "westfreeways" ? FreewayViews() : tour == "westlook" ? new[]
         {
             ("1700-pier-arch", 13f, false, V3(3, 1.7f, 74), V3(0, 7, 40), 66f),
             ("1701-ocean-ave", 13f, false, V3(-30, 1.7f, 74), V3(-130, 5, 70), 66f),
@@ -91,6 +91,7 @@ namespace PocketPet
             else if (OnlyShots == "westfreeways") { yield return WestLooks(snap, Note); yield return FreewayTour(snap, Note); }
             else if (OnlyShots == "westlaroads") yield return LaRoadTour(snap, Note);
             else if (OnlyShots == "westdesertroads") yield return DesertRoadTour(snap, Note);
+            else if (OnlyShots == "westtexasroads") yield return TexasRoadTour(snap, Note);
             else if (OnlyShots == "westprone") yield return WestProne(snap, Note);
             else { yield return WestLooks(snap, Note); if (OnlyShots == "westroads") yield return WestRoadTour(snap, Note); }
             foreach (var e in errors) Note("ERROR x" + e.Value + "  " + e.Key);
@@ -145,7 +146,7 @@ namespace PocketPet
             }
             if (OnlyShots == "westroads") { Rig.Mode = CameraRig.View.Overview; yield break; }
             if (OnlyShots == "westfreeways") { Rig.Mode = CameraRig.View.Overview; yield break; }
-            if (OnlyShots.StartsWith("westdesert")) { DesertChecks(Walk, note); foreach (var line in Town.ShopFloorReport()) note(line); note(WestWhole()); Rig.Mode = CameraRig.View.Overview; yield break; }
+            if (OnlyShots.StartsWith("westdesert") || OnlyShots.StartsWith("westtexas")) { if (OnlyShots.StartsWith("westtexas")) TexasChecks(Walk, note); else DesertChecks(Walk, note); foreach (var line in Town.ShopFloorReport()) note(line); note(WestWhole()); Rig.Mode = CameraRig.View.Overview; yield break; }
             if (OnlyShots.StartsWith("westla")) { LaChecks(Walk, note); foreach (var line in Town.ShopFloorReport()) note(line); note(WestWhole()); Rig.Mode = CameraRig.View.Overview; yield break; }
             if (OnlyShots == "westvenice" || OnlyShots == "westvillage" || OnlyShots == "westmalibu") { if (OnlyShots == "westvenice") VeniceChecks(Walk); else if (OnlyShots == "westmalibu") MalibuChecks(Walk); else VillageChecks(Walk); foreach (var line in Town.ShopFloorReport()) note(line); note(WestWhole()); Rig.Mode = CameraRig.View.Overview; yield break; }
             // On foot from Ocean Avenue to the end of the pier, down the footbridge, and up and down the streets.
@@ -165,7 +166,7 @@ namespace PocketPet
                 note($"{(bad == 0 ? "PASS" : "FAIL")}  walk {what}: {went:0} m, {bad} blocked steps{first}, biggest step up or down {jump:0.00} m, ends at height {at.y:0.0}");
             }
             WestRush(West.W(0, 0, 0)); Walk("down the pier", 1, V3(3, 18, 57), V3(3, 0, -300)); WestRush(West.W(-300, 0, 0)); Walk("the footbridge", 1, V3(-300, 18, 50), V3(-300, 0, -60));
-            WestRush(West.W(-200, 0, 214)); Walk("the Promenade", 1, V3(-110, 18, 212), V3(-392, 0, 212)); Walk("through Santa Monica Place", 1, V3(-6, 18, 208.8f), V3(-108, 0, 208.8f)); Walk("up to the terrace and down", 1, V3(-60, 18, 208), V3(-60, 0, 228), V3(-40, 0, 228), V3(-40, 0, 208)); Walk("4th Street", 1, V3(-10, 18, 284), V3(-780, 0, 284)); Walk("5th Street", 1, V3(-10, 18, 377.6f), V3(-780, 0, 377.6f)); WestRush(West.W(-300, 0, 0));
+            WestRush(West.W(-200, 0, 214)); Walk("the Promenade", 1, V3(-110, 18, 209.4f), V3(-392, 0, 209.4f)); Walk("through Santa Monica Place", 1, V3(-6, 18, 208.8f), V3(-108, 0, 208.8f)); Walk("up to the terrace and down", 1, V3(-60, 18, 208), V3(-60, 0, 228), V3(-40, 0, 228), V3(-40, 0, 208)); Walk("4th Street", 1, V3(-10, 18, 284), V3(-780, 0, 284)); Walk("5th Street", 1, V3(-10, 18, 377.6f), V3(-780, 0, 377.6f)); WestRush(West.W(-300, 0, 0));
             Walk("Ocean Avenue", 1, V3(-20, 18, 72.9f), V3(-700, 0, 72.9f)); Walk("the beach under the pier", 1, V3(-120, 0, -60), V3(80, 0, -60)); WestRush(West.W(-1300, 0, 60)); Walk("the Palisades", 1, V3(-1200, 36, West.C(-1200) + 90), V3(-1300, 0, West.C(-1300) + 84), V3(-1400, 0, West.C(-1400) + 84));
             foreach (var line in Town.ShopFloorReport()) note(line);
             foreach (var s in land.Spots) { Abroad.Feet = s.at.y; note($"{(Town.Walkable(s.at) ? "PASS" : "FAIL")}  map spot {s.name}"); }

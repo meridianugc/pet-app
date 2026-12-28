@@ -21,7 +21,7 @@ namespace PocketPet
             land.Root.gameObject.SetActive(Abroad.Here == land); land.Built = true; westWhole = false;
             West.Plan(land); land.Arrive = West.W(14, West.TownY, 57); land.ArriveYaw = 270; Town.PlanWest();
             void Spot(string n, float x, float y, float z, float yaw) => land.Spots.Add((n, West.W(x, y, z), yaw));
-            Spot("Santa Monica Pier", 0, West.PierY, -60, 270); Spot("Pacific Wheel", 14, West.PierY, -200, 90); Spot("Venice Boardwalk", 790, 0, -7, 270); Spot("Venice Canals", 950, 0, 107, 270); Spot("Third Street Promenade", -120, West.TownY, 214, 0); Spot("Santa Monica Place", -28, West.TownY, 208.8f, 0); MalibuSpots(Spot); LaSpots(Spot); DesertSpots(Spot); Spot("Palisades Village", -1295, West.BluffY, 250, 0); Spot("Palisades Park", -350, West.TownY, 50, 270); Spot("Pacific Palisades", -1300, West.BluffY, West.C(-1300) + 78, 270); Spot("Will Rogers Beach", -1100, 0, West.C(-1100) - 60, 270);
+            Spot("Santa Monica Pier", 0, West.PierY, -60, 270); Spot("Pacific Wheel", 14, West.PierY, -200, 90); Spot("Venice Boardwalk", 790, 0, -7, 270); Spot("Venice Canals", 950, 0, 107, 270); Spot("Third Street Promenade", -120, West.TownY, 214, 0); Spot("Santa Monica Place", -28, West.TownY, 208.8f, 0); MalibuSpots(Spot); LaSpots(Spot); DesertSpots(Spot); TexasSpots(Spot); Spot("Palisades Village", -1295, West.BluffY, 250, 0); Spot("Palisades Park", -350, West.TownY, 50, 270); Spot("Pacific Palisades", -1300, West.BluffY, West.C(-1300) + 78, 270); Spot("Will Rogers Beach", -1100, 0, West.C(-1100) - 60, 270);
             yield return Town.WestGround(land.Root); westWhole = true;
         }
 
@@ -98,7 +98,7 @@ namespace PocketPet
         /// The ground and the horizon, in the parcels' way of building (their own root, moved into place).
         public IEnumerator WestGround(Transform land)
         {
-            foreach (var make in new System.Func<Town, IEnumerator>[] { t => t.WestLandSteps(t.root), t => t.WestFarSteps(t.root) })
+            foreach (var make in new System.Func<Town, IEnumerator>[] { t => t.WestLandSteps(t.root), t => t.EastLandSteps(t.root), t => t.WestFarSteps(t.root) })
             {
                 var p = new Parcel { Name = "The West's land", Make = make, At = West.W(0, 0, 0), Yaw = West.Yaw }; westAlways.Add(p);
                 while (!ParcelStep(p)) yield return null; p.Root.SetParent(land, true);

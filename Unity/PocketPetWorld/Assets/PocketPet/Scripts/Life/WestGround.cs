@@ -58,7 +58,7 @@ namespace PocketPet
             if (westRows != null) return westRows;
             var l = new List<float> { -620, -420, -300, -270, -255, -240, -228, -214, -200, -175, -160, -150, -143, -136, -129, -122, -110, -95, -80, -65, -52, -40, -28, -18, -14, -6, 6, 14, 16, 17.5f };
             for (float d = 19; d < 50; d += 1.5f) l.Add(d); for (float d = 50; d < 104; d += 4.5f) l.Add(d); l.Add(104); l.Add(104);
-            for (float d = 108; d < 240; d += 5) l.Add(d); for (float d = 240; d < 480; d += 6) l.Add(d); for (float d = 480; d < 800; d += 16) l.Add(d); for (float d = 800; d < 1100; d += 32) l.Add(d); for (float d = 1100; d < 3800; d += 36) l.Add(d); foreach (float d in new[] { 3800f, 3806, 3811, 3816, 3844, 3872, 3877, 3882, 3890 }) l.Add(d); for (float d = 3950; d < 4800; d += 85) l.Add(d); for (float d = 4800; d <= 7600; d += 280) l.Add(d);
+            for (float d = 108; d < 240; d += 5) l.Add(d); for (float d = 240; d < 480; d += 6) l.Add(d); for (float d = 480; d < 800; d += 16) l.Add(d); for (float d = 800; d < 1100; d += 32) l.Add(d); for (float d = 1100; d < 3800; d += 36) l.Add(d); foreach (float d in new[] { 3800f, 3806, 3811, 3816, 3844, 3872, 3877, 3882, 3890 }) l.Add(d); foreach (float d in new[] { 3950f, 4020, 4090, 4160, 4170 }) l.Add(d);
             return westRows = l.ToArray();
         }
 
@@ -115,7 +115,8 @@ namespace PocketPet
                     float x = a + (b - a) * i / (w - 1), c = West.C(x);
                     for (int j = 0; j < h; j++)
                     {
-                        float z = c + rows[j], y = West.Ground(x, z, j + 1 < h && rows[j + 1] == rows[j]);
+                        // The last rows straighten out and end where the net of the east begins (WestTexasBuild.cs), the very last one under its edge.
+                        float z = rows[j] < 3000 ? c + rows[j] : rows[j] + c * Mathf.Clamp01((West.TxFrom - rows[j]) / (West.TxFrom - 3000)), y = j == h - 1 ? West.NetX0 < x && x < West.NetX1 ? West.East(x, West.TxFrom) - 6 : West.East(x, West.TxFrom) - 0.06f : West.Ground(x, z, j + 1 < h && rows[j + 1] == rows[j]);
                         // Under a road the land dips out of the way.
                         if (rows[j] > -16 && rows[j] < 480 && (Mathf.Abs(rows[j]) < 13.8f && x < 120 || West.Bedded(x, z)) || z > West.InlandEnd + 4 && West.InLA(x, z) && z < 3800) y -= 0.35f; else if (West.InDesert(x, z)) y -= 0.06f;
                         p[i, j] = V(x, y, z);

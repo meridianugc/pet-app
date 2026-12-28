@@ -21,7 +21,7 @@ namespace PocketPet
         {
             const float T = West.TownY; foreach (var c in West.Cells)
             {
-                if (c.R.xMax < West.DzFrom) { DesertWalks(c, walk); continue; } var r = c.R; bool quiet = c.Kind == West.Lot.Homes || c.Kind == West.Lot.Under || c.Name == "Beverly Hills golf course"; float busy = c.Kind == West.Lot.Tall ? 2 : quiet ? 0.4f : 1.4f; if (c.Name == "Chinese Theatre") busy = 5;
+                if (c.R.yMin > West.TxFrom) { TexasWalks(c, walk); continue; } if (c.R.xMax < West.DzFrom) { DesertWalks(c, walk); continue; } var r = c.R; bool quiet = c.Kind == West.Lot.Homes || c.Kind == West.Lot.Under || c.Name == "Beverly Hills golf course"; float busy = c.Kind == West.Lot.Tall ? 2 : quiet ? 0.4f : 1.4f; if (c.Name == "Chinese Theatre") busy = 5;
                 if (c.X0 > 0) walk(0.5f, busy, new[] { new Vector3(r.xMin - 1.3f, T, r.yMin), new Vector3(r.xMin - 1.3f, T, r.yMax) }); if (c.X1 > 0) walk(0.5f, busy, new[] { new Vector3(r.xMax + 1.3f, T, r.yMin), new Vector3(r.xMax + 1.3f, T, r.yMax) });
                 if (c.Z0 > 0) walk(0.4f, busy * 0.5f, new[] { new Vector3(r.xMin, T, r.yMin - 1.2f), new Vector3(r.xMax, T, r.yMin - 1.2f) }); if (c.Z1 > 0) walk(0.4f, busy * 0.5f, new[] { new Vector3(r.xMin, T, r.yMax + 1.2f), new Vector3(r.xMax, T, r.yMax + 1.2f) });
             }
@@ -51,7 +51,7 @@ namespace PocketPet
             const float T = West.TownY; void Go(string what, params Vector3[] line) { WestRush(West.W(line[0])); walk(what, 1, line); }
             if (OnlyShots == "westla") { Go("Wilshire out of Santa Monica", V3(-388.6f, T, 376), V3(-388.6f, T, 520)); Go("Hollywood Boulevard", V3(-1189.5f, T, 2100), V3(-1189.5f, T, 2350)); Go("the Chinese Theatre's forecourt", V3(-1192, T, 2290), V3(-1214, T, 2290)); Go("Rodeo Drive", V3(-430, T, 1561), V3(-640, T, 1561)); }
             else { Go("Figueroa Street", V3(120, T, 3200), V3(-640, T, 3200)); Go("into the Coliseum", V3(361, T, 3049), V3(361, T, 2990)); Go("Alameda Street", V3(-420, T, 3660.4f), V3(-640, T, 3660.4f)); }
-            foreach (var s in Abroad.Coast.Spots) { if (West.S(s.at.x, s.at.z).y < West.InlandEnd || West.S(s.at.x, s.at.z).x < West.DzFrom) continue; WestRush(s.at); Abroad.Feet = s.at.y; note($"{(Town.Walkable(s.at) ? "PASS" : "FAIL")}  map spot {s.name}"); }
+            foreach (var s in Abroad.Coast.Spots) { if (West.S(s.at.x, s.at.z).y < West.InlandEnd || West.S(s.at.x, s.at.z).y > West.TxFrom || West.S(s.at.x, s.at.z).x < West.DzFrom) continue; WestRush(s.at); Abroad.Feet = s.at.y; note($"{(Town.Walkable(s.at) ? "PASS" : "FAIL")}  map spot {s.name}"); }
         }
 
         static (string, float, bool, Vector3, Vector3, float)[] FreewayViews()
@@ -78,7 +78,7 @@ namespace PocketPet
         }
 
         /// Whose tour checks the walls of a piece: 0 the coast's, 1 Los Angeles', 2 the desert's.
-        static int ParcelRegion(Town.Parcel p) { var at = West.S(p.Box.center.x, p.Box.center.y); return at.y < West.InlandEnd - 2 || p.Name.StartsWith("Tunnel") ? 0 : at.x < West.DzFrom || West.PassSide(at.x, at.y) < 60 ? 2 : 1; }
+        static int ParcelRegion(Town.Parcel p) { var at = West.S(p.Box.center.x, p.Box.center.y); return at.y < West.InlandEnd - 2 || p.Name.StartsWith("Tunnel") ? 0 : at.y > West.TxFrom || p.Name == "River bridge" ? 3 : at.x < West.DzFrom || West.PassSide(at.x, at.y) < 60 ? 2 : 1; }
 
         IEnumerator LaRoadTour(Func<string, float, IEnumerator> snap, Action<string> note)
         {

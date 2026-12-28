@@ -219,10 +219,10 @@ namespace PocketPet
             float phase = n * 47; parcel.Ticks.Add(t => { if (hub != null) hub.localRotation = Quaternion.Euler(0, 0, phase - t * 62 % 360); });
         }
 
-        IEnumerator WaterTowerSteps(Vector3 at)
+        IEnumerator WaterTowerSteps(Vector3 at, string town = "PALMDALE")
         {
             var k = new Kit { Chart = true }; var white = Pt("#EDE9DE", 0.4f); var steel = Pt("#C9CDD0", 0.5f); for (int i = 0; i < 6; i++) { float a = i * Mathf.PI / 3; var o = V(Mathf.Cos(a), 0, Mathf.Sin(a)); k.Tube(steel, at + o * 7.4f, at + o * 6 + Vector3.up * 24, 0.3f, 9); float e = (i + 1) * Mathf.PI / 3; var p = V(Mathf.Cos(e), 0, Mathf.Sin(e)); foreach (float y in new[] { 8f, 16 }) k.Tube(steel, at + o * (7.4f - y * 0.058f) + Vector3.up * y, at + p * (7.4f - y * 0.058f) + Vector3.up * y, 0.1f, 6); } k.Tube(steel, at, at + Vector3.up * 24, 0.7f, 12); k.Cyl(white, at + Vector3.up * 23, 7.4f, 7, 32); k.Dome(white, at + Vector3.up * 30, 7.4f, 3.4f, 32, 6); k.Ring(steel, at + Vector3.up * 23, 8.3f, 0.2f, 32);
-            foreach (int e in new[] { 1, -1 }) Sign(at + V(e * 7.5f, 26.6f, 0), e > 0 ? 90 : 270, "PALMDALE", "#1F4E79", 9, 2.4f, root); var steps = k.BuildSteps(root, "Water tower", true, true); while (steps.MoveNext()) yield return null;
+            foreach (int e in new[] { 1, -1 }) Sign(at + V(e * 7.5f, 26.6f, 0), e > 0 ? 90 : 270, town, "#1F4E79", 9, 2.4f, root); var steps = k.BuildSteps(root, "Water tower", true, true); while (steps.MoveNext()) yield return null;
         }
 
         /// A green board on two posts beside the freeway. back: for those who drive the other way.

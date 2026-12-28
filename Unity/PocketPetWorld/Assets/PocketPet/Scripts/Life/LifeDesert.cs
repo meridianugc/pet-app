@@ -61,7 +61,7 @@ namespace PocketPet
             const float T = West.TownY; void Go(string what, params Vector3[] line) { WestRush(West.W(line[0])); walk(what, 1, line); }
             if (OnlyShots == "westdesert") { Go("Palmdale Boulevard", V3(-3500.6f, T, 1320), V3(-3500.6f, T, 1440)); Go("to the Blackbirds", V3(-4166, T, 1920), V3(-4170, T, 1920), V3(-4170, T, 1870)); Go("the BLVD", V3(-5471.6f, T, 1480), V3(-5471.6f, T, 1600)); }
             else { Go("into the graveyard", V3(-5740, T, 2320), V3(-5868, T, 2320), V3(-5868, T, 2500)); Go("the poppy trail", V3(-5200, T, 1250), V3(-5200, T, 1105)); Go("into the Punchbowl", V3(-3275, T, 3320), V3(-3275, T, 3700)); }
-            foreach (var s in Abroad.Coast.Spots) { if (West.S(s.at.x, s.at.z).x > West.DzFrom || West.S(s.at.x, s.at.z).y < 800) continue; WestRush(s.at); Abroad.Feet = s.at.y; note($"{(Town.Walkable(s.at) ? "PASS" : "FAIL")}  map spot {s.name}"); }
+            foreach (var s in Abroad.Coast.Spots) { if (West.S(s.at.x, s.at.z).x > West.DzFrom || West.S(s.at.x, s.at.z).y < 800 || West.S(s.at.x, s.at.z).y > West.TxFrom) continue; WestRush(s.at); Abroad.Feet = s.at.y; note($"{(Town.Walkable(s.at) ? "PASS" : "FAIL")}  map spot {s.name}"); }
         }
 
         IEnumerator DesertRoadTour(Func<string, float, IEnumerator> snap, Action<string> note)

@@ -104,15 +104,15 @@ namespace PocketPet
         /// Walks everywhere you can walk, from the pier's gate on, and sees whether that ever leads out of the finished mile.
         void WestClosed(Abroad.Land land, Action<string> note, int region = 0)
         {
-            const float Step = 1.5f; var seen = new HashSet<long>(); var todo = new Queue<(int x, int z, float y)>(); long Key(int x, int z) => ((long)x << 32) ^ (uint)z; int outside = 0; string where = ""; var via = new Dictionary<long, long>(); float feet = Abroad.Feet;
+            int fine = region == 3 ? 2 : 1; float Step = 1.5f * fine; var seen = new HashSet<long>(); var todo = new Queue<(int x, int z, float y)>(); long Key(int x, int z) => ((long)x << 32) ^ (uint)z; int outside = 0; string where = ""; var via = new Dictionary<long, long>(); float feet = Abroad.Feet;
             void Begin(float x, float z) { int i = Mathf.RoundToInt(x / Step), j = Mathf.RoundToInt(z / Step); seen.Add(Key(i, j)); todo.Enqueue((i, j, West.Ground(i * Step, j * Step))); }
-            bool city = region == 1; if (region == 2) { Begin(-3500, 1700); Begin(-2000, West.Pass.At(West.Pass.Len * 0.5f, out _).z); Begin(-5000, 2600); } else if (city) { Begin(-394, 700); Begin(-1171, 2150); Begin(-120, 3440); } else { Begin(-30, 60); Begin(-400, 0); Begin(-1300, West.TopRoad(-1300)); Begin(-880, 200); Begin(-250, 214); Begin(700, -6); }
+            bool city = region == 1; if (region == 3) { Begin(3, 4200); Begin(-1299, 5451); Begin(-129, 8199); Begin(-600, 5100); Begin(3, 6600); } else if (region == 2) { Begin(-3500, 1700); Begin(-2000, West.Pass.At(West.Pass.Len * 0.5f, out _).z); Begin(-5000, 2600); } else if (city) { Begin(-394, 700); Begin(-1171, 2150); Begin(-120, 3440); } else { Begin(-30, 60); Begin(-400, 0); Begin(-1300, West.TopRoad(-1300)); Begin(-880, 200); Begin(-250, 214); Begin(700, -6); }
             while (todo.Count > 0 && seen.Count < (region > 0 ? 5000000 : 1500000))
             {
                 var (i, j, y) = todo.Dequeue(); float x = i * Step, z = j * Step, d = z - West.C(x);
                 // Los Angeles is walked by its own tour.
-                if (!city && z > West.InlandEnd + 7 && West.InLA(x, z, 2)) continue; if (city && (z < West.InlandEnd - 2 || x < West.LaHills - 2 && Mathf.Abs(z - West.FourOhFiveZ) < 16)) continue; if (region == 2 && x > West.LaHills) continue;
-                if (region == 2 ? !(x > West.DzX0 - 2 && x < West.DzX1 + 2 && z > West.DzZ0 - 2 && z < West.DzZ1 + 2) && West.PassSide(Mathf.Clamp(x, -2999, -1113), z) > 18 && !(x > -1116 && Mathf.Abs(z - West.FourOhFiveZ) < 16) && !(x < -2990 && Mathf.Abs(z - West.HighwayZ) < 16) : city ? !West.InLA(x, z, 2) || z > West.LaRiver + 2 : x < -1842 || x > West.SouthEnd + 6 || x > 190 && z > 248 || d > 420 || x > -780 && x < 180 && z > West.InlandEnd + 7 || x < -960 && x > -1600 && d > 205) {
+                if (!city && z > West.InlandEnd + 7 && West.InLA(x, z, 2)) continue; if (city && (z < West.InlandEnd - 2 || x < West.LaHills - 2 && Mathf.Abs(z - West.FourOhFiveZ) < 16)) continue; if (region == 2 && x > West.LaHills) continue; if (city && z > West.LaRiver - 1 && Mathf.Abs(x) < 15 || region == 3 && z < West.BridgeZ0) continue;
+                if (region == 3 ? !West.InTexas(x, z, 2) && !(z < West.TxZ0 + 2 && Mathf.Abs(x) < 17) : region == 2 ? !(x > West.DzX0 - 2 && x < West.DzX1 + 2 && z > West.DzZ0 - 2 && z < West.DzZ1 + 2) && West.PassSide(Mathf.Clamp(x, -2999, -1113), z) > 18 && !(x > -1116 && Mathf.Abs(z - West.FourOhFiveZ) < 16) && !(x < -2990 && Mathf.Abs(z - West.HighwayZ) < 16) : city ? !West.InLA(x, z, 2) || z > West.LaRiver + 2 : x < -1842 || x > West.SouthEnd + 6 || x > 190 && z > 248 || d > 420 || x > -780 && x < 180 && z > West.InlandEnd + 7 || x < -960 && x > -1600 && d > 205) {
                     // The first one tells how it got there.
                     if (outside++ == 0) { long at = Key(i, j); for (int b = 0; b < 10; b++) { where += $" {(at >> 32) * Step:0.0},{(int)(uint)at * Step:0.0}"; if (!via.TryGetValue(at, out at)) break; } }
                     continue;
@@ -121,7 +121,7 @@ namespace PocketPet
                 for (int n = 0; n < 4; n++)
                 {
                     int a = i + (n == 0 ? 1 : n == 1 ? -1 : 0), b = j + (n == 2 ? 1 : n == 3 ? -1 : 0); long key = Key(a, b); if (seen.Contains(key)) continue; float ax = a * Step, az = b * Step; if (Mathf.Abs(ax - West.TubeX) < 22 && az > 100) continue;
-                    var there = West.W(ax, 0, az); Abroad.Feet = y; bool shut = false; for (int t = 1; t <= 6 && !shut; t++) { var mid = Vector3.Lerp(here, there, t / 6f); shut = land.Hit(new Vector2(mid.x, mid.z), y); } if (shut || land.OnWater(new Vector2(there.x, there.z)) || !Abroad.StepsTo(here, there, y)) continue;
+                    var there = West.W(ax, 0, az); Abroad.Feet = y; bool shut = false; for (int t = 1; t <= 6 * fine && !shut; t++) { var mid = Vector3.Lerp(here, there, t / (6f * fine)); shut = land.Hit(new Vector2(mid.x, mid.z), y); } if (shut || land.OnWater(new Vector2(there.x, there.z)) || (fine > 1 ? !Abroad.StepsTo(here, Vector3.Lerp(here, there, 0.5f), y) || !Abroad.StepsTo(Vector3.Lerp(here, there, 0.5f), there, Abroad.Level((here.x + there.x) / 2, (here.z + there.z) / 2, y)) : !Abroad.StepsTo(here, there, y))) continue;
                     seen.Add(key); via[key] = Key(i, j); todo.Enqueue((a, b, Abroad.Level(there.x, there.z, y)));
                 }
             }
