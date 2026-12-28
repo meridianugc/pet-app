@@ -933,9 +933,9 @@ namespace PocketPet
             if (OnlyShots == "terminal" || OnlyShots == "war") { yield return TermShots(Blind((n, w) => Snap(n, w)), folder, OnlyShots == "war"); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "airshow") { yield return AirShowShots(Blind((n, w) => Snap(n, w)), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "trade") { yield return TradeShots(Blind((n, w) => Snap(n, w)), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
-            if (OnlyShots == "workshop") { yield return WorkShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "workshop") { yield return WorkShots(Blind((n, w) => Snap(n, w)), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots.StartsWith("trips") && OnlyShots.Length == 6) { yield return TripShots(Blind((n, w) => Snap(n, w)), folder, OnlyShots[5] - '0'); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
-            if (OnlyShots == "maple1" || OnlyShots == "maple2") { yield return MapleShots((n, w) => Snap(n, w), folder, OnlyShots[5] - '0'); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "maple1" || OnlyShots == "maple2") { yield return MapleShots(Blind((n, w) => Snap(n, w)), folder, OnlyShots[5] - '0'); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "fieldin") { yield return FieldInShots(Blind((n, w) => Snap(n, w)), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "planes" || OnlyShots == "planes2" || OnlyShots == "planes3") { yield return PlaneShots((n, w) => Snap(n, w), folder, OnlyShots.Length > 6 ? OnlyShots[6] - '0' : 1); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots.StartsWith("planesfly") && OnlyShots.Length == 11) { yield return PlaneFlyShots(Blind((n, w) => Snap(n, w)), folder, OnlyShots[9] - '0'); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
