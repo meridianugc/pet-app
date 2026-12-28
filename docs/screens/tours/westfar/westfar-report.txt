@@ -1,25 +1,30 @@
-land and horizon: 3.4 s, 2118 MB held
-1740-pier-from-above: draws 1259, triangles 1457840, 2058 MB held, 116 pieces up (1.3 s)
-1741-bay-from-pier: draws 1450, triangles 952215, 1945 MB held, 98 pieces up (0.0 s)
-1742-city-from-pier: draws 3145, triangles 2687849, 2004 MB held, 96 pieces up (0.0 s)
-1743-downtown-from-bluffs: draws 2022, triangles 952887, 1953 MB held, 99 pieces up (0.6 s)
-1744-coast-north: draws 1301, triangles 750851, 1922 MB held, 128 pieces up (0.5 s)
-1745-palisades-from-beach: draws 1434, triangles 884420, 1906 MB held, 107 pieces up (0.1 s)
-1746-mountains: draws 1589, triangles 979774, 1905 MB held, 80 pieces up (0.1 s)
-1747-blocks-from-above: draws 2214, triangles 1203891, 2008 MB held, 110 pieces up (0.9 s)
-1748-canyon-from-above: draws 1998, triangles 1286505, 1946 MB held, 124 pieces up (0.6 s)
-1749-palisades-from-above: draws 1094, triangles 639495, 1942 MB held, 116 pieces up (0.2 s)
-1750-sunset-blvd-from-above: draws 996, triangles 750660, 1932 MB held, 76 pieces up (0.1 s)
-1751-tunnel-from-above: draws 1541, triangles 1225326, 1968 MB held, 95 pieces up (1.0 s)
-1752-whole-mile: draws 911, triangles 444612, 1939 MB held, 17 pieces up (0.0 s)
-1753-sundown-pier: draws 2197, triangles 1901823, 1959 MB held, 113 pieces up (1.0 s)
-1754-sundown-bluffs: draws 3765, triangles 2449393, 1954 MB held, 132 pieces up (0.2 s)
-1755-sundown-pch: draws 1347, triangles 759636, 1903 MB held, 115 pieces up (0.4 s)
-1756-night-from-bluffs: draws 1757, triangles 796909, 1933 MB held, 109 pieces up (0.0 s)
-1757-night-whole-pier: draws 1474, triangles 1608023, 1938 MB held, 123 pieces up (0.8 s)
-FAIL  walk down the pier: 357 m, 63 blocked steps first at 0.0,-69.3 height 7.0, ground 7.0, biggest step up or down 0.28 m, ends at height 7.0
+land and horizon: 3.3 s, 2181 MB held
+1740-pier-from-above: draws 1625, triangles 1432685, 1989 MB held, 185 pieces up (5.4 s)
+1741-bay-from-pier: draws 1832, triangles 1059679, 1886 MB held, 154 pieces up (0.2 s)
+1742-city-from-pier: draws 4055, triangles 2734490, 1959 MB held, 156 pieces up (0.1 s)
+1743-downtown-from-bluffs: draws 3855, triangles 1575759, 1911 MB held, 262 pieces up (2.3 s)
+1744-coast-north: draws 1963, triangles 972590, 1948 MB held, 280 pieces up (1.5 s)
+1745-palisades-from-beach: draws 2040, triangles 1092500, 1911 MB held, 262 pieces up (0.5 s)
+1746-mountains: draws 1845, triangles 1204459, 1903 MB held, 127 pieces up (0.4 s)
+1747-blocks-from-above: draws 2793, triangles 1351308, 1948 MB held, 190 pieces up (2.3 s)
+1748-canyon-from-above: draws 2511, triangles 1520239, 1919 MB held, 227 pieces up (0.9 s)
+1749-palisades-from-above: draws 1713, triangles 854061, 1913 MB held, 244 pieces up (1.1 s)
+1750-sunset-blvd-from-above: draws 1620, triangles 1045099, 1889 MB held, 183 pieces up (0.6 s)
+1751-tunnel-from-above: draws 2403, triangles 1777088, 1954 MB held, 184 pieces up (3.9 s)
+1752-whole-mile: draws 1419, triangles 543498, 1910 MB held, 17 pieces up (0.0 s)
+1753-sundown-pier: draws 2548, triangles 2082409, 1895 MB held, 179 pieces up (4.9 s)
+1754-sundown-bluffs: draws 4530, triangles 2911239, 1916 MB held, 194 pieces up (0.7 s)
+1755-sundown-pch: draws 1776, triangles 934328, 1935 MB held, 270 pieces up (1.4 s)
+1756-night-from-bluffs: draws 3429, triangles 1436944, 1933 MB held, 270 pieces up (0.0 s), nobody could stand here
+1757-night-whole-pier: draws 1854, triangles 1600884, 1982 MB held, 193 pieces up (2.3 s)
+PASS  walk down the pier: 357 m, 0 blocked steps, biggest step up or down 0.26 m, ends at height 7.0
 PASS  walk the footbridge: 110 m, 0 blocked steps, biggest step up or down 0.28 m, ends at height 0.0
-PASS  walk Ocean Avenue: 680 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
+FAIL  walk the Promenade: 282 m, 21 blocked steps first at -149.3,212.0 height 18.0, ground 18.0, biggest step up or down 0.00 m, ends at height 18.0
+PASS  walk through Santa Monica Place: 102 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
+PASS  walk up to the terrace and down: 61 m, 0 blocked steps, biggest step up or down 0.20 m, ends at height 18.0
+PASS  walk 4th Street: 770 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
+PASS  walk 5th Street: 770 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
+PASS  walk Ocean Avenue: 680 m, 0 blocked steps, biggest step up or down 0.10 m, ends at height 18.0
 PASS  walk the beach under the pier: 200 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 0.0
 PASS  walk the Palisades: 203 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 36.0
 PASS  Lobster Lantern: 5.7 square metres to walk in
@@ -30,13 +35,18 @@ PASS  Coastline Cyclery: 15.1 square metres to walk in
 PASS  Arcadia Toys: 15.8 square metres to walk in
 PASS  Ocean Ave Drugs: 14.2 square metres to walk in
 PASS  Pacific Grounds: 13.4 square metres to walk in
-PASS  Montana Blooms: 16.5 square metres to walk in
-PASS  Taqueria Marea: 5.7 square metres to walk in
 PASS  Golden Hour Salon: 19.1 square metres to walk in
+PASS  Taqueria Marea: 5.7 square metres to walk in
+PASS  Montana Blooms: 16.5 square metres to walk in
 PASS  Bluffside Optical: 17.0 square metres to walk in
 PASS  map spot Santa Monica Pier
-FAIL  map spot Pacific Wheel
+PASS  map spot Pacific Wheel
+PASS  map spot Venice Boardwalk
+PASS  map spot Venice Canals
+PASS  map spot Third Street Promenade
+PASS  map spot Santa Monica Place
 PASS  map spot Palisades Park
 PASS  map spot Pacific Palisades
 PASS  map spot Will Rogers Beach
+PASS  0 of 12000 shapes missing 
 no errors
