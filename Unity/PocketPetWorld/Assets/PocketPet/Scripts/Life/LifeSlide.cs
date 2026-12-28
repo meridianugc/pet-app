@@ -54,13 +54,13 @@ namespace PocketPet
 
         // ---------- Looking round ----------
 
-        /// The eye, over the big buttons: there while you're running or a gun is out.
+        /// The eye, over the big buttons and clear of the phone: there while you're running or a gun is out.
         void LookRoundTick(bool on)
         {
             if (lookImg == null)
             {
                 if (!on) return;
-                Hud.RoundButton(Hud.Safe, "eye", HudDark, Color.white, 76, null, out lookImg); AtCorner(lookImg, 60, 480, 38);
+                Hud.RoundButton(Hud.Safe, "eye", HudDark, Color.white, 76, null, out lookImg); AtCorner(lookImg, 300, 520, 38);
                 var hold = lookImg.gameObject.AddComponent<HoldButton>(); hold.Changed = v => Rig.LookRound = v; hold.Dragged = d => Rig.LookBy(d);
             }
             if (lookImg.gameObject.activeSelf != on) lookImg.gameObject.SetActive(on);
