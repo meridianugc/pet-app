@@ -1,8 +1,6 @@
-westlook
-westvillage
-westmalibu
-westvenice
-westtexas
-westtexas3
-wallscanwest
-# Real grass out west, ranch land, the State Fair and Malibu again
+story14
+story15
+story16
+story17
+wallscanrooms2
+# Act 4 played through, and Site Ten
