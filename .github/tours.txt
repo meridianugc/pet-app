@@ -2,4 +2,7 @@ westla
 westla2
 westfreeways
 westlaroads
-# All of Los Angeles with freeways
+westdesert
+westdesert2
+westdesertroads
+# Los Angeles and the desert
