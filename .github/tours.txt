@@ -1,2 +1,4 @@
-nestswest
-nestclimbwest
+nests
+nestssweden
+nestsitaly
+nestclimb
