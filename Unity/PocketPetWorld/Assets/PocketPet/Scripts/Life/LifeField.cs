@@ -25,7 +25,8 @@ namespace PocketPet
             ("Eastgate Regional", "EASTGATE REGIONAL", "#1F4E8C", 1800000, "A paved, lit runway and taxiway, a small terminal with two turboprop stands, three hangars and a control tower"),
             ("Eastgate International", "EASTGATE INTERNATIONAL", "#12315E", 6500000, "A long runway for jets, a glass terminal with seven jet gates, a tall tower, a cargo hub, and airlines paying rent"),
         };
-        static readonly Jet.Livery EastgateAir = new Jet.Livery { Name = "EASTGATE AIR", Tail = "#12315E", Stripe = "#2D6CDF", Engine = "#12315E", Text = "#12315E" };
+        /// Your planes at the gates wear the airline's colors.
+        Jet.Livery EastgateAir => new Jet.Livery { Name = Save.airline.name.Length > 0 ? Save.airline.name.ToUpperInvariant() : "EASTGATE AIR", Tail = Save.airline.hex, Stripe = Save.airline.trim, Engine = Save.airline.hex, Text = SignSafe(Save.airline.hex) };
         const int AirPage = 16;
 
         bool OwnField => E.Get("eastgate") != null;
@@ -61,7 +62,7 @@ namespace PocketPet
         void FieldTick()
         {
             if (Town == null) return;
-            PlaneHomeTick(); FieldLifeTick(); FieldInTick();
+            PlaneHomeTick(); FieldLifeTick(); FieldInTick(); TermTick();
             if (OwnField && Save.fieldTier < 1) Save.fieldTier = 1;
             if (fieldBuilt != FieldTier && !fieldFlying) ApplyField();
             // Arrivals and departures while you're around.
@@ -652,7 +653,7 @@ namespace PocketPet
             // Growing it: from flight ops, from your own desk, at the counter, or by asking Hank.
             Act Grow(string name) => new Act { Name = name, Minutes = 0, Blocked = s => !OwnField ? "It's not your airfield" : FieldTier >= 3 ? "It's an international airport now" : null, OnDone = l => l.FieldGrowDial() };
             string grow = t >= 2 ? "Build Eastgate International" : "Build Eastgate Regional";
-            if (st.TryGetValue("ceo", out var mine)) { mine.Add(new Act { Name = "Run your airline", Minutes = 0, Blocked = s => !OwnField ? "It's not your airline" : null, OnDone = l => l.OpenAirline() }); mine.Add(Grow(grow)); }
+            if (st.TryGetValue("ceo", out var mine)) { mine.Add(new Act { Name = "Run your airline", Minutes = 0, Blocked = s => !OwnField ? "It's not your airline" : null, OnDone = l => l.OpenAirline() }); mine.Add(new Act { Name = "Design your terminal", Minutes = 0, Blocked = s => FieldTier < 3 ? "Eastgate has to be international first" : null, OnDone = l => l.OpenTerminal() }); mine.Add(Grow(grow)); }
             if (boss != null) boss.Add(Grow(grow));
             if (st.TryGetValue("ops", out var ops))
             {

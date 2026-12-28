@@ -223,7 +223,7 @@ namespace PocketPet
         void TakePlane(Stood st, bool lease)
         {
             var s = st.S; int now = lease ? s.Down : s.Card.price; int stand = FleetFree(s); if (Funds < now || stand == 0 && Owned(s.Id) != null) return; Spend(now, s.Name);
-            var paint = st.Paint; var p = new OwnedPlane { id = s.Id, tail = TailNumber(s), body = paint.Body, fin = paint.Tail, stripe = paint.Stripe, engine = paint.Engine, name = "", leased = lease, daily = lease ? s.Daily : 0, paid = now, since = Save.day, stand = stand, At = st.At, yaw = st.Yaw };
+            var paint = st.Paint; bool ours = OwnField && FieldTier >= 3 && Save.airline.term.dress && Save.airline.open; var p = new OwnedPlane { id = s.Id, tail = TailNumber(s), body = paint.Body, fin = ours ? Save.airline.hex : paint.Tail, stripe = ours ? Save.airline.trim : paint.Stripe, engine = ours ? Save.airline.hex : paint.Engine, name = "", leased = lease, daily = lease ? s.Daily : 0, paid = now, since = Save.day, stand = stand, At = st.At, yaw = st.Yaw };
             Save.planes.Add(p); Unstand(st); stood.Remove(st); stoodFor = null; stoodDue = 0; Burst(You.Head, Hud.Gold); Sfx("jingle_money", 0.6f); Toast(s.Name + " " + p.tail + (lease ? " is leased to you." : " is yours.")); Hud.Say(lease ? "Sign here, and here. First payment's tomorrow." : "Congratulations. She's fueled and pointed at the runway.", Hud.Mint, 4.5f); GainXp(Skill.Business, 60); if (!Shooting) Save.Write();
         }
 

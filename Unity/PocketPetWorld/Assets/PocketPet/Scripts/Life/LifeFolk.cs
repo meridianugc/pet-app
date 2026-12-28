@@ -43,7 +43,7 @@ namespace PocketPet
 
         void Bring(Somebody f, Transform on)
         {
-            var p = f.P; int n = p.Look * 7 + (int)(p.At.x * 3 + p.At.z); n = Mathf.Abs(n); var a = f.Who = Avatar.Spawn(on, p.Model ?? "Casual_Male", 1 + n % 5, n / 2 % 6, 100 + n / 3 % 8, 1 + n / 5 % 5, f.Name ?? "Somebody"); folkUp++; bool sits = p.Seat > 0; a.transform.SetPositionAndRotation(p.At + (sits ? Vector3.up * (p.Seat + Sim.SitLift) : Vector3.zero), Quaternion.Euler(0, f.To != null ? Quaternion.LookRotation(f.To.Value - p.At).eulerAngles.y : p.Yaw, 0));
+            var p = f.P; int n = p.Look * 7 + (int)(p.At.x * 3 + p.At.z); n = Mathf.Abs(n); var a = f.Who = Avatar.Spawn(on, p.Model ?? "Casual_Male", 1 + n % 5, n / 2 % 6, FolkTop(p, n), 1 + n / 5 % 5, f.Name ?? "Somebody"); folkUp++; bool sits = p.Seat > 0; a.transform.SetPositionAndRotation(p.At + (sits ? Vector3.up * (p.Seat + Sim.SitLift) : Vector3.zero), Quaternion.Euler(0, f.To != null ? Quaternion.LookRotation(f.To.Value - p.At).eulerAngles.y : p.Yaw, 0));
             if (f.To != null) { f.Back = false; f.Wait = 0; a.Play("walk", false, true); return; } if (sits) a.Freeze("sitdown"); else a.Play("idle", false, true); if (p.Does is PocketPet.Gesture.Kind does) HandsOf(a).Set(does);
         }
     }

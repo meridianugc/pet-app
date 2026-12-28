@@ -36,7 +36,9 @@ namespace PocketPet
         /// Uniform colors, picked with indexes of 100 and up so the creator's swatches stay as they are:
         /// 100 olive drab, 101 desert tan, 102 navy blue, 103 dress green, 104 drill sergeant khaki.
         public static readonly string[] Uniforms = { "#56663F", "#B49A6C", "#22304A", "#3E4A33", "#8A7A55", "#D6D9D4", "#1C1E22", "#C9D42E", "#4A1620", "#8CA6C2", "#D0601E" };   // ...105 winter white, 106 SWAT black, 107 the airport crew's vest, 108 a council robe, 109 the mail, 110 prison orange
-        static string TopHex(int i) => i >= 100 ? Uniforms[(i - 100) % Uniforms.Length] : TopColors[Mathf.Abs(i) % TopColors.Length];
+        /// A top in any color at all: uniforms in your airline's.
+        public static int Dyed(string hex) => Any + (System.Convert.ToInt32(hex.Substring(1, 6), 16)); const int Any = 1 << 25;
+        static string TopHex(int i) => i >= Any ? "#" + (i - Any).ToString("X6") : i >= 100 ? Uniforms[(i - 100) % Uniforms.Length] : TopColors[Mathf.Abs(i) % TopColors.Length];
         static string BottomHex(int i) => i >= 100 ? Uniforms[(i - 100) % Uniforms.Length] : BottomColors[Mathf.Abs(i) % BottomColors.Length];
 
         public static readonly (string model, string label)[] Bodies =

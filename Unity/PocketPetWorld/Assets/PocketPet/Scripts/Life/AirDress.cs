@@ -18,9 +18,9 @@ namespace PocketPet
         static void Folded(Kit k, Vector3 mid, int across, int along, string[] hex) { for (int a = 0; a < across; a++) for (int b = 0; b < along; b++) for (int s = 0; s < 3; s++) k.Box(M(hex[(a * 3 + b + s * 2) % hex.Length], 0.1f), mid + V((a - (across - 1) / 2f) * 0.42f, 0.04f + s * 0.07f, (b - (along - 1) / 2f) * 0.42f), V(0.32f, 0.06f, 0.3f), a * 4 - b * 3); }
 
         /// Shop i again, on top of what InShop stands in it: painted end walls, a mat in the way in, lamps, and the middle of the floor.
-        void ShopMore(Kit k, Plan p, int i)
+        void ShopMore(Kit k, Plan p, int slot, int i)
         {
-            if (i == 4) return; float y = ground, x0 = p.PierX0 + 0.3f, x1 = p.PierX0 + 7.5f, zc = ShopZ(p, i), za = zc - ShopLong / 2, zb = zc + ShopLong / 2; const float Top = 3.0f; string hex = Fronts[i].hex; var oak = T("timber", "#B98A5A"); var paint = M(hex, 0.3f); var dark = M("#22272D", 0.4f); var gold = M("#C9A227", 0.7f);
+            if (i == 4 || i >= 17) return; float y = ground, x0 = p.PierX0 + 0.3f, x1 = p.PierX0 + 7.5f, zc = ShopZ(p, slot), za = zc - ShopLong / 2, zb = zc + ShopLong / 2; const float Top = 3.0f; string hex = Fronts[i].hex; var oak = T("timber", "#B98A5A"); var paint = M(hex, 0.3f); var dark = M("#22272D", 0.4f); var gold = M("#C9A227", 0.7f);
             // The end walls: color to shoulder height, a rail, and a row of slats or shelves over it; a black mat with a border where you walk in.
             foreach (int e in new[] { -1, 1 }) { float z = (e < 0 ? za : zb) - e * 0.09f; k.Box(paint, V((x0 + x1) / 2, y + 0.7f, z), V(x1 - x0, 1.4f, 0.03f)); k.Box(oak, V((x0 + x1) / 2, y + 1.43f, z - e * 0.02f), V(x1 - x0, 0.07f, 0.07f), 0, 0.5f, true, true); k.Box(dark, V((x0 + x1) / 2, y + 0.05f, z - e * 0.01f), V(x1 - x0, 0.1f, 0.03f)); }
             k.Box(oak, V(x0 + 0.05f, y + 2.86f, zc), V(0.08f, 0.1f, ShopLong - 0.2f), 0, 0.5f, true, true); Mat(k, x1 - 1.5f, zc - 2.6f, x1 - 0.25f, zc + 2.6f, "#2B3036", hex);
