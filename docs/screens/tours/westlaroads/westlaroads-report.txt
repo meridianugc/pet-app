@@ -1,0 +1,143 @@
+FAIL  walls with nothing to see: 113 of 12051
+FAIL  walls that stick out past what you see: 80 (22545 shapes could only be checked by their size)
+  STICKS OUT 1.3 m  LA block 103 at shore -204,1987, 2.1 by 4.9 m
+  STICKS OUT 1.4 m  LA block 113 at shore -75,2126, 2.1 by 4.9 m
+  STICKS OUT 1.3 m  LA block 113 at shore -75,2153, 2.1 by 4.9 m
+  STICKS OUT 1.4 m  LA block 138 at shore -204,2407, 2.1 by 4.9 m
+  STICKS OUT 1.3 m  LA block 138 at shore -204,2434, 2.1 by 4.9 m
+  STICKS OUT 1.3 m  LA block 153 at shore -706,2531, 2.1 by 4.9 m
+  STICKS OUT 1.3 m  LA block 178 at shore -706,2810, 2.1 by 4.9 m
+  STICKS OUT 1.3 m  LA block 197 at shore 374,3225, 2.1 by 4.9 m
+  STICKS OUT 1.5 m  LA block 197 at shore 374,3264, 2.1 by 4.9 m
+  STICKS OUT 1.4 m  LA block 197 at shore 374,3277, 2.1 by 4.9 m
+  STICKS OUT 1.3 m  LA block 203 at shore 374,3366, 2.1 by 4.9 m
+  STICKS OUT 1.3 m  LA block 203 at shore 374,3388, 2.1 by 4.9 m
+  STICKS OUT 1.3 m  LA block 203 at shore 374,3410, 2.1 by 4.9 m
+  STICKS OUT 2.0 m  MacArthur Park close at shore -325,2993, 65.5 by 2.0 m
+  NOTHING THERE  MacArthur Park close at shore -325,2995, 65.5 by 2.0 m
+  STICKS OUT 2.0 m  MacArthur Park close at shore -325,3021, 24.5 by 2.0 m
+  STICKS OUT 5.3 m  Exposition Park at shore 342,3016, 5.7 by 4.7 m
+  NOTHING THERE  Exposition Park at shore 338,3020, 6.4 by 5.0 m
+  NOTHING THERE  Exposition Park at shore 335,3023, 7.1 by 5.3 m
+  STICKS OUT 2.3 m  Exposition Park at shore 331,3027, 7.8 by 5.6 m
+  NOTHING THERE  Exposition Park at shore 339,3013, 5.9 by 4.9 m
+  NOTHING THERE  Exposition Park at shore 334,3016, 6.6 by 5.2 m
+  STICKS OUT 6.7 m  Exposition Park at shore 330,3020, 7.2 by 5.6 m
+  STICKS OUT 2.8 m  Exposition Park at shore 326,3023, 7.8 by 6.0 m
+  NOTHING THERE  Exposition Park at shore 335,3010, 6.0 by 5.0 m
+  NOTHING THERE  Exposition Park at shore 331,3013, 6.6 by 5.4 m
+  NOTHING THERE  Exposition Park at shore 326,3015, 7.2 by 5.8 m
+  NOTHING THERE  Exposition Park at shore 333,3006, 6.0 by 4.9 m
+  NOTHING THERE  Exposition Park at shore 327,3008, 6.5 by 5.4 m
+  NOTHING THERE  Exposition Park at shore 322,3011, 7.0 by 5.9 m
+  STICKS OUT 3.5 m  Exposition Park at shore 317,3013, 7.4 by 6.3 m
+  STICKS OUT 1.5 m  Exposition Park at shore 336,3000, 5.5 by 4.3 m
+  NOTHING THERE  Exposition Park at shore 331,3002, 5.9 by 4.8 m
+  NOTHING THERE  Exposition Park at shore 325,3004, 6.3 by 5.3 m
+  NOTHING THERE  Exposition Park at shore 319,3006, 6.7 by 5.8 m
+  STICKS OUT 3.9 m  Exposition Park at shore 313,3007, 7.0 by 6.3 m
+  STICKS OUT 2.3 m  Exposition Park at shore 335,2996, 5.4 by 4.0 m
+  NOTHING THERE  Exposition Park at shore 329,2997, 5.7 by 4.6 m
+  NOTHING THERE  Exposition Park at shore 323,2999, 5.9 by 5.1 m
+  NOTHING THERE  Exposition Park at shore 317,3000, 6.2 by 5.6 m
+PASS  Adams Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Washington Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Pico Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Olympic Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  8th St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  7th St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Broadway: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Santa Monica Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Arizona Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Wilshire Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  California Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Washington Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Idaho Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  3rd St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Beverly Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Cesar E Chavez Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Melrose Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Santa Monica Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Sunset Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.03 m off the road at most 
+PASS  Hollywood Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Franklin Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Sunset Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Santa Monica Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+FAIL  Lincoln Blvd: 0 blocked spots on the road, 185 on the sidewalks 290,480 (sidewalk) 289,480 (sidewalk) 288,480 (sidewalk) 287,480 (sidewalk) 286,480 (sidewalk) 285,480 (sidewalk) 284,480 (sidewalk) 283,480 (sidewalk) 282,480 (sidewalk), ground 0.00 m off the road at most 
+PASS  14th St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  20th St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Bundy Dr: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Sepulveda Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Westwood Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Beverly Glen Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Avenue of the Stars: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Rodeo Dr: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Beverly Dr: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Robertson Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  La Cienega Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Fairfax Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  La Brea Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Highland Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Vine St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Western Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Normandie Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Vermont Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Alvarado St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Figueroa St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Grand Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Broadway: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Main St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Alameda St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Santa Fe Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+FAIL  I-10: 3232 blocked spots on the road, 0 on the sidewalks 215,526 215,527 215,528 215,529 215,530 215,531 215,532 215,533 215,534 215,535 215,536 215,537 215,538 215,539 215,540 215,541 215,542 215,543 215,544 215,545, ground 7.50 m off the road at most at 215,632
+FAIL  I-10: 3232 blocked spots on the road, 0 on the sidewalks 216,526 216,527 216,528 216,529 216,530 216,531 216,532 216,533 216,534 216,535 216,536 216,537 216,538 216,539 216,540 216,541 216,542 216,543 216,544 216,545, ground 0.03 m off the road at most 
+FAIL  I-10: 3232 blocked spots on the road, 0 on the sidewalks 214,3755 214,3754 214,3753 214,3752 214,3751 214,3750 214,3749 214,3748 214,3747 214,3746 214,3745 214,3744 214,3743 214,3742 214,3741 214,3740 214,3739 214,3738, ground 0.03 m off the road at most 
+FAIL  I-405: 3914 blocked spots on the road, 0 on the sidewalks 405,1071 404,1071 403,1071 402,1071 401,1071 400,1071 399,1071 398,1071 397,1071 396,1071 395,1071 394,1071 393,1071 392,1071 391,1071 390,1071 389,1071 388,1071, ground 13.92 m off the road at most at 230,1085
+FAIL  I-405: 2672 blocked spots on the road, 0 on the sidewalks 405,1086 404,1086 403,1086 402,1086 401,1086 400,1086 399,1086 398,1086 397,1086 396,1086 395,1086 394,1086 393,1086 392,1086 391,1086 390,1086 389,1086 388,1086, ground 13.92 m off the road at most at 230,1099
+FAIL  I-405: 2672 blocked spots on the road, 0 on the sidewalks -1022,1084 -1021,1084 -1020,1084 -1019,1084 -1018,1084 -1017,1084 -1016,1084 -1015,1084 -1014,1084 -1013,1084 -1012,1084 -1011,1084 -1010,1084 -1009,1084 -1008,1084, ground 13.92 m off the road at most at 230,1071
+FAIL  US-101: 3662 blocked spots on the road, 0 on the sidewalks 107,3116 106,3116 105,3116 104,3116 103,3116 102,3116 101,3116 100,3116 99,3116 98,3116 97,3116 96,3116 95,3116 94,3116 93,3116 92,3116 91,3116 90,3116 51,3116, ground 14.00 m off the road at most at 200,3130
+FAIL  US-101: 1820 blocked spots on the road, 0 on the sidewalks 406,3131 405,3131 404,3131 403,3131 402,3131 401,3131 400,3131 399,3131 398,3131 397,3131 396,3131 395,3131 394,3131 393,3131 392,3131 391,3131 390,3131 389,3131, ground 7.50 m off the road at most at -47,3144
+FAIL  US-101: 1698 blocked spots on the road, 0 on the sidewalks -984,2528 -984,2529 -984,2530 -984,2531 -984,2532 -984,2533 -984,2534 -984,2535 -984,2536 -984,2537 -984,2538 -984,2539 -984,2540 -984,2541 -984,2542 -984,2543, ground 7.89 m off the road at most at 108,3116
+FAIL  Ramp: 186 blocked spots on the road, 0 on the sidewalks 92,1070 93,1070 94,1069 95,1069 96,1069 97,1068 98,1068 99,1068 106,1065 108,1064 108,1064 109,1064 111,1063 122,1057 123,1056 124,1055 125,1055 129,1051 130,1051, ground 7.52 m off the road at most at 92,1070
+FAIL  Ramp: 111 blocked spots on the road, 0 on the sidewalks 200,1029 198,1027 197,1026 194,1024 193,1023 192,1022 190,1021 184,1020 183,1020 182,1019 181,1019 180,1019 179,1019 177,1019 176,1019 175,1019 171,1020 170,1020, ground 12.81 m off the road at most at 178,1071
+FAIL  Ramp: 180 blocked spots on the road, 0 on the sidewalks 200,1208 200,1207 199,1206 199,1205 199,1204 198,1203 198,1202 198,1201 197,1199 197,1198 196,1197 193,1190 193,1189 192,1188 192,1187 190,1183 188,1180 187,1178, ground 7.52 m off the road at most at 92,1100
+FAIL  Ramp: 124 blocked spots on the road, 0 on the sidewalks 159,1100 158,1101 154,1105 153,1107 152,1108 152,1109 151,1110 149,1120 149,1121 149,1124 149,1127 150,1128 150,1129 150,1130 152,1134 152,1135 153,1136 153,1137, ground 12.81 m off the road at most at 178,1099
+FAIL  Ramp: 190 blocked spots on the road, 0 on the sidewalks 230,962 230,963 231,964 231,965 231,966 232,967 232,968 232,969 233,971 233,972 234,973 235,976 237,980 237,981 238,982 238,983 242,989 242,990 245,994 245,995, ground 7.50 m off the road at most at 229,922
+FAIL  Ramp: 118 blocked spots on the road, 0 on the sidewalks 271,1070 272,1069 276,1065 277,1063 278,1062 278,1061 279,1060 281,1050 281,1049 281,1043 280,1042 280,1041 280,1040 279,1037 278,1036 278,1035 277,1034 277,1033, ground 12.82 m off the road at most at 252,1071
+FAIL  Ramp: 185 blocked spots on the road, 0 on the sidewalks 338,1100 337,1100 336,1101 335,1101 334,1101 333,1102 332,1102 331,1102 324,1105 322,1106 322,1106 321,1106 319,1107 309,1113 308,1113 307,1114 306,1115 305,1115, ground 7.50 m off the road at most at 229,1210
+FAIL  Ramp: 114 blocked spots on the road, 0 on the sidewalks 230,1141 232,1143 233,1144 237,1147 238,1148 240,1149 246,1150 247,1150 248,1151 249,1151 250,1151 251,1151 253,1151 254,1151 259,1150 260,1150 264,1148 265,1148, ground 12.82 m off the road at most at 252,1099
+FAIL  Ramp: 180 blocked spots on the road, 0 on the sidewalks 91,3115 92,3115 93,3115 94,3114 95,3114 96,3114 97,3113 98,3113 99,3113 101,3112 106,3110 107,3110 108,3109 108,3109 109,3109 111,3108 113,3107 117,3105 120,3103, ground 7.52 m off the road at most at 92,3115
+FAIL  Ramp: 102 blocked spots on the road, 0 on the sidewalks 200,3074 200,3074 199,3073 197,3071 197,3071 195,3069 193,3068 190,3066 184,3065 183,3065 182,3064 181,3064 180,3064 179,3064 178,3064 173,3064 171,3065 170,3065, ground 12.81 m off the road at most at 178,3116
+FAIL  Ramp: 201 blocked spots on the road, 0 on the sidewalks 200,3254 200,3253 200,3252 199,3251 199,3250 199,3249 198,3248 198,3247 198,3246 197,3244 197,3243 196,3242 196,3241 195,3239 194,3236 193,3234 192,3232 190,3228, ground 7.52 m off the road at most at 92,3145
+FAIL  Ramp: 109 blocked spots on the road, 0 on the sidewalks 159,3145 156,3148 155,3150 154,3150 153,3152 152,3153 152,3154 151,3155 149,3165 149,3166 149,3167 149,3169 149,3172 150,3173 150,3174 150,3175 151,3177 151,3178, ground 12.82 m off the road at most at 178,3144
+FAIL  Ramp: 196 blocked spots on the road, 0 on the sidewalks 230,3006 230,3007 230,3008 231,3009 231,3010 231,3011 232,3012 232,3013 232,3014 233,3016 233,3017 234,3018 234,3019 235,3021 236,3024 237,3026 238,3028 240,3032, ground 7.50 m off the road at most at 230,3006
+FAIL  Ramp: 110 blocked spots on the road, 0 on the sidewalks 271,3115 274,3112 275,3110 276,3110 277,3108 278,3107 278,3106 279,3105 281,3095 281,3094 281,3093 281,3088 280,3087 280,3086 280,3085 279,3083 279,3082 278,3081, ground 12.79 m off the road at most at 252,3116
+FAIL  Ramp: 188 blocked spots on the road, 0 on the sidewalks 339,3145 338,3145 337,3145 336,3146 335,3146 334,3146 333,3147 332,3147 331,3147 329,3148 324,3150 323,3150 322,3151 322,3151 321,3151 319,3152 317,3153 313,3155, ground 7.50 m off the road at most at 229,3255
+FAIL  Ramp: 103 blocked spots on the road, 0 on the sidewalks 230,3186 230,3186 231,3187 233,3189 233,3189 235,3191 237,3192 240,3194 246,3195 247,3195 248,3196 249,3196 250,3196 251,3196 252,3196 257,3196 258,3195 259,3195, ground 12.78 m off the road at most at 252,3144
+FAIL  Exit: 142 blocked spots on the road, 0 on the sidewalks 201,2080 200,2079 200,2078 200,2077 200,2076 200,2075 200,2074 200,2074 200,2073 200,2072 200,2069 200,2068 200,2060 200,2059 200,2058 200,2034 200,2030 200,2029, ground 7.50 m off the road at most at 201,2120
+FAIL  Entrance: 110 blocked spots on the road, 0 on the sidewalks 200,1883 200,1882 200,1881 200,1880 200,1879 200,1878 200,1877 200,1876 200,1875 200,1828 200,1827 200,1822 200,1821 200,1820 200,1812 200,1807 200,1806 200,1805, ground 7.50 m off the road at most at 195,1794
+FAIL  Exit: 142 blocked spots on the road, 0 on the sidewalks 229,1800 230,1801 230,1802 230,1803 230,1804 230,1805 230,1806 230,1806 230,1807 230,1808 230,1811 230,1812 230,1820 230,1821 230,1822 230,1846 230,1850 230,1851, ground 7.50 m off the road at most at 229,1760
+FAIL  Entrance: 113 blocked spots on the road, 0 on the sidewalks 230,1997 230,1998 230,1999 230,2000 230,2001 230,2002 230,2003 230,2004 230,2005 230,2052 230,2053 230,2058 230,2059 230,2060 230,2068 230,2073 230,2074 230,2075, ground 7.50 m off the road at most at 235,2087
+FAIL  Exit: 143 blocked spots on the road, 0 on the sidewalks 201,2780 200,2779 200,2778 200,2777 200,2776 200,2775 200,2774 200,2774 200,2773 200,2772 200,2769 200,2768 200,2760 200,2759 200,2758 200,2734 200,2730 200,2729, ground 7.50 m off the road at most at 201,2820
+FAIL  Entrance: 114 blocked spots on the road, 0 on the sidewalks 200,2583 200,2582 200,2581 200,2580 200,2579 200,2578 200,2577 200,2576 200,2575 200,2528 200,2527 200,2522 200,2521 200,2520 200,2512 200,2507 200,2506 200,2505, ground 7.50 m off the road at most at 195,2493
+FAIL  Exit: 143 blocked spots on the road, 0 on the sidewalks 229,2500 230,2501 230,2502 230,2503 230,2504 230,2505 230,2506 230,2506 230,2507 230,2508 230,2511 230,2512 230,2520 230,2521 230,2522 230,2546 230,2550 230,2551, ground 7.50 m off the road at most at 229,2460
+FAIL  Entrance: 113 blocked spots on the road, 0 on the sidewalks 230,2697 230,2698 230,2699 230,2700 230,2701 230,2702 230,2703 230,2704 230,2705 230,2752 230,2753 230,2758 230,2759 230,2760 230,2768 230,2773 230,2774 230,2775, ground 7.50 m off the road at most at 235,2786
+FAIL  Exit: 135 blocked spots on the road, 0 on the sidewalks -539,1070 -538,1070 -535,1070 -533,1070 -520,1070 -519,1070 -518,1070 -517,1070 -513,1070 -491,1070 -490,1070 -489,1070 -488,1070 -487,1070 -486,1070 -485,1070, ground 7.50 m off the road at most at -594,1071
+FAIL  Entrance: 129 blocked spots on the road, 0 on the sidewalks -372,1070 -371,1070 -370,1070 -369,1070 -368,1070 -367,1070 -366,1070 -365,1070 -364,1070 -363,1070 -362,1070 -361,1070 -360,1070 -359,1070 -358,1070 -357,1070, ground 7.50 m off the road at most at -257,1065
+FAIL  Exit: 135 blocked spots on the road, 0 on the sidewalks -261,1100 -262,1100 -265,1100 -267,1100 -269,1100 -270,1100 -280,1100 -281,1100 -282,1100 -283,1100 -287,1100 -309,1100 -310,1100 -311,1100 -312,1100 -313,1100, ground 7.50 m off the road at most at -207,1099
+FAIL  Entrance: 136 blocked spots on the road, 0 on the sidewalks -428,1100 -429,1100 -430,1100 -431,1100 -432,1100 -433,1100 -434,1100 -435,1100 -436,1100 -437,1100 -438,1100 -439,1100 -440,1100 -441,1100 -442,1100 -443,1100, ground 7.50 m off the road at most at -542,1106
+FAIL  Exit: 141 blocked spots on the road, 0 on the sidewalks -541,3116 -540,3116 -539,3115 -538,3115 -537,3115 -536,3115 -534,3115 -532,3115 -531,3115 -530,3115 -529,3115 -528,3115 -520,3115 -519,3115 -494,3115 -493,3115, ground 7.50 m off the road at most at -541,3116
+FAIL  Entrance: 121 blocked spots on the road, 0 on the sidewalks -343,3115 -342,3115 -341,3115 -340,3115 -339,3115 -338,3115 -337,3115 -336,3115 -335,3115 -288,3115 -285,3115 -282,3115 -281,3115 -280,3115 -272,3115 -271,3115, ground 7.50 m off the road at most at -256,3110
+FAIL  Exit: 142 blocked spots on the road, 0 on the sidewalks -259,3144 -260,3144 -261,3145 -262,3145 -263,3145 -264,3145 -266,3145 -269,3145 -271,3145 -272,3145 -280,3145 -281,3145 -282,3145 -283,3145 -284,3145 -306,3145, ground 7.50 m off the road at most at -205,3144
+FAIL  Entrance: 116 blocked spots on the road, 0 on the sidewalks -457,3145 -458,3145 -459,3145 -460,3145 -461,3145 -462,3145 -463,3145 -464,3145 -465,3145 -512,3145 -516,3145 -517,3145 -518,3145 -519,3145 -520,3145 -528,3145, ground 7.50 m off the road at most at -541,3144
+FAIL  the mile is closed all round: 3.49 sq km to walk on, 3532 ways out -750.0,396.0 -748.5,396.0 -747.0,396.0 -747.0,397.5 -747.0,399.0 -747.0,400.5 -747.0,402.0 -747.0,403.5 -747.0,405.0 -747.0,406.5
+PASS  drive Sunset Blvd: 485 m in 42 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Sunset Blvd back: 492 m in 42 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Santa Monica Blvd: 1038 m in 86 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Santa Monica Blvd back: 1035 m in 85 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Lincoln Blvd: 969 m in 81 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Lincoln Blvd back: 969 m in 80 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Figueroa St: 1069 m in 89 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Figueroa St back: 1069 m in 88 s, stuck 0, bumps 0, 7 m short of the end
+PASS  0 of 10373 shapes missing 
+no errors
