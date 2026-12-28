@@ -90,6 +90,7 @@ namespace PocketPet
             Ui.Place(medImg.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(306, -118), new Vector2(62, 62));
             var heart = RoundPart("Heart", ring.transform, Color.white, 36, Vector2.zero); heart.sprite = Icons.Get("heart");
 
+            SetUpGlassHud();
             SetUpStealthHud();
             SetUpBlastHud();
 
@@ -149,6 +150,7 @@ namespace PocketPet
             bool aimed = on && rollLeft <= 0 && vaultAt < 0 && Rig.Mode == CameraRig.View.Overview;
             if (!windowOut && cross.gameObject.activeSelf != aimed) cross.gameObject.SetActive(aimed);
             if (!on) fireLeft = fireRight = false;
+            GlassHudTick(on);
             // Put away, the Gun button (LifeControls.cs) stands in for Fire.
             if (gunChip.activeSelf) gunChip.SetActive(false);
             Show(fireImg, on); Show(healthDisc, !Dash.MapShown);
@@ -191,12 +193,14 @@ namespace PocketPet
             for (int i = 0; i < 4; i++)
             {
                 arms[i].rectTransform.anchoredPosition = Quaternion.Euler(0, 0, i * 90) * new Vector3(0, gap);
-                arms[i].color = tint;
+                arms[i].color = Clear(tint);
                 float age = Time.unscaledTime - hitShownAt, a = Mathf.Clamp01(1 - (age - 0.12f) / 0.16f);
                 ticks[i].rectTransform.anchoredPosition = Quaternion.Euler(0, 0, 45 + i * 90) * new Vector3(0, hitKill ? 19 : 15);
                 ticks[i].color = hitKill ? new Color(1, 0.22f, 0.16f, a) : new Color(1, 1, 1, a);
             }
-            crossDot.color = tint;
+            crossDot.color = Clear(tint);
         }
+        /// Through a scope the glass has its own mark.
+        static Color Clear(Color c) { c.a *= 1 - CameraRig.Through; return c; }
     }
 }

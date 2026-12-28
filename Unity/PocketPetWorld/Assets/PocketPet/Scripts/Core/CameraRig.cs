@@ -158,7 +158,7 @@ namespace PocketPet
         /// Turns the view by a finger's move, in pixels.
         public void LookBy(Vector2 d)
         {
-            float scale = 1080f / Mathf.Max(Screen.height, 1) * Mathf.Lerp(1, 0.55f, aimNow) * LookScale;
+            float scale = 1080f / Mathf.Max(Screen.height, 1) * Mathf.Lerp(1, 0.55f / Mathf.Pow(Zoom, 0.85f), aimNow) * LookScale;
             Yaw += d.x * 0.25f * scale;
             TiltBy(-d.y * 0.16f * scale);
             if (d.sqrMagnitude > 0.5f) lookedAt = Clock;
@@ -374,6 +374,8 @@ namespace PocketPet
         /// for the old high view; pinch back in to return. Remembered between sessions.
         /// How far into aiming the view is, 0 to 1.
         public static float EyeAim { get; private set; }
+        /// How much of the picture is the scope's, 0 to 1.
+        public static float Through { get; private set; }
         public static bool ThirdPerson
         {
             get => PlayerPrefs.GetInt("cam3p", 1) == 1;
