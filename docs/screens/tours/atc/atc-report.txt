@@ -1,0 +1,30 @@
+PASS there's an empty desk in the tower
+PASS standing up in the glass, feet at 30.5
+PASS the runway isn't yours on the first day
+PASS in the chair as Ground
+PASS 8 planes that only stood there made room
+  8 planes, 109712 triangles; most at once 5
+PASS somebody at a gate wants to go
+PASS the dial has only what makes sense: 1
+PASS she's being pushed
+FAIL no choice "Stop" on a dial that isn't there
+FAIL she stops when told
+FAIL no choice "Carry on" on a dial that isn't there
+PASS and goes on when told
+FAIL somebody landed and wants a gate
+FAIL the shift ended by itself
+PASS nobody was hurt; moved 2, score 102
+FAIL the shift went in the book
+FAIL no choice "Hand over" on a dial that isn't there
+FAIL on your feet again, up in the tower at 30.5
+FAIL the planes at the gates are back
+PASS and the traffic's gone
+PASS in the chair as Chief
+  8 planes, 109712 triangles
+PASS the deer left
+PASS the shift ended by itself
+PASS chief's rush, nobody hurt; moved 3, score 102, close calls 0
+FAIL no landing and departure to set against each other
+PASS in the chair as Chief
+  Maple: 10 gates, 9 planes, 117128 triangles
+PASS enough gates at Maple
