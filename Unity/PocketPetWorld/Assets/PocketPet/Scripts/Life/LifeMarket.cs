@@ -276,27 +276,28 @@ namespace PocketPet
         void OpenMarket(int tab)
         {
             marketTab = tab;
-            var card = Hud.OpenModal("Market", new Vector2(700, 812), out var body);
-            card.GetComponent<Image>().color = PhoneBg;
+            if (tab == 4) { OpenKingpin(); return; }
+            Hud.OpenModal("Market", new Vector2(1400, 750), out var all);
             string[] tabs = { "Prices", "Clients", "Brand", "Case", "Kingpin" };
             string[] icons = { "chart-increasing", "busts-in-silhouette", "label", "detective", "crown" };
             for (int i = 0; i < 5; i++)
             {
                 int k = i;
                 bool cur = tab == i;
-                var c = Hud.Card(tabs[i], body, cur ? new Color(Hud.Gold.r, Hud.Gold.g, Hud.Gold.b, 0.3f) : new Color(1, 1, 1, 0.07f));
-                Ui.Place(c.rectTransform, TopLeft, TopLeft, new Vector2(i * 130, 0), new Vector2(122, 84));
-                Hud.Art(c.transform, ActIcons.Art(icons[i]), new Vector2(0, 12), 46);
-                var t = Ui.Label("Tab", c.transform, tabs[i], 17, cur ? Color.white : Hud.Muted, true);
+                var c = Hud.Card(tabs[i], all, cur ? new Color(Hud.Gold.r, Hud.Gold.g, Hud.Gold.b, 0.3f) : new Color(1, 1, 1, 0.07f));
+                Ui.Place(c.rectTransform, TopLeft, TopLeft, new Vector2(0, -i * 127), new Vector2(150, 118));
+                Hud.Art(c.transform, ActIcons.Art(icons[i]), new Vector2(0, 14), 64);
+                var t = Ui.Label("Tab", c.transform, tabs[i], 21, cur ? Color.white : Hud.Muted, true);
                 Hud.Fit(t, 12);
-                Ui.Place(t.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 4), new Vector2(116, 22));
+                Ui.Place(t.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 8), new Vector2(142, 28));
                 if (!cur) c.gameObject.AddComponent<Button>().onClick.AddListener(() => { Sfx("ui_click_002", 0.5f); Hud.CloseModal(); OpenMarket(k); });
             }
+            // What you picked, to the right of the tabs. Brand and Case are drawn for a narrower page, so they sit in the middle.
+            float wide = tab < 2 ? 1162 : 652; var body = Ui.Rect("Page", all); Ui.Place(body, TopLeft, TopLeft, new Vector2(170 + (1162 - wide) / 2, 94), new Vector2(wide, 724));
             if (tab == 0) PricesTab(body);
             else if (tab == 1) ClientsTab(body);
             else if (tab == 2) BrandTab(body);
-            else if (tab == 3) CaseTab(body);
-            else EmpireTab(body);
+            else CaseTab(body);
         }
 
         void PricesTab(RectTransform body)
@@ -305,7 +306,7 @@ namespace PocketPet
             int d = District(me);
             var head = Ui.Label("Here", body, "Prices near " + Markets[d].Place + (Crackdown(me) ? "  ·  crackdown!" : ""), 20, Crackdown(me) ? Hud.Coral : Hud.Gold, true, TextAnchor.UpperLeft);
             Ui.Place(head.rectTransform, TopLeft, TopLeft, new Vector2(0, -94), new Vector2(640, 28));
-            const float cw = 205, ch = 150;
+            const float cw = 379, ch = 150;
             for (int g = 0; g < Goods.Length; g++)
             {
                 int k = g;
@@ -331,9 +332,9 @@ namespace PocketPet
                     {
                         float m = DayMult(g, d, Save.day - 6 + i);
                         float h = Mathf.Clamp((m - 0.7f) / 0.6f, 0.12f, 1) * 46;
-                        var bar = Ui.Panel("Day", c.transform, i == 6 ? Hud.Gold : new Color(1, 1, 1, 0.35f), false, 0f);
+                        var bar = Ui.Panel("Day", c.transform, i == 6 ? Hud.Gold : new Color(1, 1, 1, 0.35f), false, 5f);
                         bar.raycastTarget = false;
-                        Ui.Place(bar.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(14 + i * 26, 12), new Vector2(18, h));
+                        Ui.Place(bar.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(14 + i * 38, 12), new Vector2(28, h));
                     }
                     var stars = Ui.Label("Stars", c.transform, new string('★', Mathf.RoundToInt(Stars(g))), 15, Hud.Gold, true, TextAnchor.UpperRight);
                     Ui.Place(stars.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-10, 10), new Vector2(80, 20));
@@ -384,23 +385,23 @@ namespace PocketPet
                 if (DealRank < 2) PicLine(body, new Vector2(0, -150), 640, "crown", "VIPs find you once you own a block.", 18, Hud.Muted);
                 return;
             }
-            const float cw = 316, ch = 104;
+            const float cw = 379, ch = 136;
             for (int i = 0; i < list.Count && i < 12; i++)
             {
                 var c = list[i];
-                float x = i % 2 * (cw + 12), y = 100 + i / 2 * (ch + 8);
+                float x = i % 3 * (cw + 12), y = 100 + i / 3 * (ch + 12);
                 var card = Hud.Card(c.name, body, c.vip >= 0 ? new Color(Hud.Gold.r, Hud.Gold.g, Hud.Gold.b, 0.18f) : new Color(1, 1, 1, 0.08f));
                 Ui.Place(card.rectTransform, TopLeft, TopLeft, new Vector2(x, -y), new Vector2(cw, ch));
                 var dot = Ui.Panel("Face", card.transform, Shapes.Hex(c.vip >= 0 ? "#C9962E" : "#3D5A80"), true);
                 dot.raycastTarget = false;
-                Ui.Place(dot.rectTransform, TopLeft, TopLeft, new Vector2(10, -12), new Vector2(80, 80));
-                FacePhoto(dot, ClientPerson(c), 80);
-                var n = Ui.Label("Name", card.transform, c.name, 19, Color.white, true, TextAnchor.UpperLeft);
+                Ui.Place(dot.rectTransform, TopLeft, TopLeft, new Vector2(12, -18), new Vector2(100, 100));
+                FacePhoto(dot, ClientPerson(c), 100);
+                var n = Ui.Label("Name", card.transform, c.name, 23, Color.white, true, TextAnchor.UpperLeft);
                 Hud.Fit(n, 12);
-                Ui.Place(n.rectTransform, TopLeft, TopLeft, new Vector2(100, -10), new Vector2(150, 24));
+                Ui.Place(n.rectTransform, TopLeft, TopLeft, new Vector2(126, -14), new Vector2(172, 30));
                 var t = Ui.Label("Title", card.transform, c.vip >= 0 ? Vips[c.vip].title : c.deals + " deals", 15, c.vip >= 0 ? Hud.Gold : Hud.Muted, true, TextAnchor.UpperLeft);
-                Ui.Place(t.rectTransform, TopLeft, TopLeft, new Vector2(100, -34), new Vector2(150, 20));
-                MiniBar(card.transform, 100, 58, 150, c.loyalty >= 60 && c.vip >= 0 ? "Trusts you" : "Loyalty", c.loyalty / 100f);
+                Ui.Place(t.rectTransform, TopLeft, TopLeft, new Vector2(126, -46), new Vector2(172, 24));
+                MiniBar(card.transform, 126, 82, 172, c.loyalty >= 60 && c.vip >= 0 ? "Trusts you" : "Loyalty", c.loyalty / 100f);
                 Hud.Art(card.transform, ActIcons.Card(Goods[c.fav].name, "stash"), new Vector2(cw / 2 - 34, 10), 50);
                 var cc = c;
                 card.gameObject.AddComponent<Button>().onClick.AddListener(() => { Sfx("ui_select_003", 0.5f); ClientDial(cc); });

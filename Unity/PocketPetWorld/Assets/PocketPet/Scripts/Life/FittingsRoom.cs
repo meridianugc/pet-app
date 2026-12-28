@@ -162,6 +162,7 @@ namespace PocketPet
                         float x = w * (i + 0.5f) / nx, z = d * (j + 0.5f) / nz;
                         switch (s.Lamp)
                         {
+                            case "none": break;
                             case "panel":
                                 x = Mathf.Round(x / 0.6f) * 0.6f; z = (Mathf.Floor(z / 0.6f) + 0.5f) * 0.6f; k.Box(Pt("#E9EBEA", 0.4f), V(x, H - 0.012f, z), V(1.2f, 0.03f, 0.6f), 0, 0.5f, false, true); k.Box(glow, V(x, H - 0.03f, z), V(1.12f, 0.006f, 0.52f), 0, 0.5f, false, true); foreach (int e in new[] { -1, 0, 1 }) k.Box(Pt("#E9EBEA", 0.4f), V(x + e * 0.28f, H - 0.034f, z), V(0.012f, 0.008f, 0.52f), 0, 0.5f, false, true); break;
                             case "bay":
@@ -358,6 +359,8 @@ namespace PocketPet
         public float W, D, H;
         public readonly GameObject[] Walls = new GameObject[4];
         public GameObject Ceiling;
+        public GameObject Outer;           // a building that stands out in the open: what you see of it from outside
+        public static Transform Player;    // for Outer
         public readonly List<GameObject> Outside = new List<GameObject>();   // only seen through the windows
         public readonly List<GameObject> Tall = new List<GameObject>();      // full-height walls between rooms
         public readonly List<GameObject> Low = new List<GameObject>();       // the knee-high ones that stand in for them
@@ -378,6 +381,12 @@ namespace PocketPet
             if (Lift && p.x > W && p.x < W + 2.3f) p.x = W;      // in its cab you still see out into the room
             bool under = p.y < H, inside = under && p.x > -0.3f && p.x < W + 0.3f && p.z > -0.3f && p.z < D + 0.3f;
             Show(Ceiling, under);
+            if (Outer != null)
+            {
+                // From outside, on foot, the building is whole. Once you're in, or from high up, you look into it.
+                var who = Player; bool isIn = inside; if (who != null) { var q = transform.InverseTransformPoint(who.position); isIn = q.x > -0.05f && q.x < W + 0.05f && q.z > -0.05f && q.z < D + 0.05f; }
+                Show(Outer, p.y < H + 2 && !isIn);
+            }
             Show(Walls[0], p.z < D + 0.05f); Show(Walls[1], under && p.z > -0.05f); Show(Walls[2], p.x > -0.05f); Show(Walls[3], p.x < W + 0.05f);
             if (inside && Later.Count > 0) { foreach (var make in Later) make(); Later.Clear(); }
             foreach (var g in Outside) Show(g, inside);

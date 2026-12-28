@@ -489,7 +489,7 @@ namespace PocketPet
                 if (over > 0) { grip = Vector3.Lerp(grip, (upper.position + other.position) / 2 + level * new Vector3(0.05f, 0.5f, 0.28f), over); turn = Quaternion.Slerp(turn, yaw, over); }
                 // Working on it: the gun comes in and tips over so you can see what you're doing.
                 grip += level * new Vector3(-0.03f, -0.05f, -0.07f) * work; turn *= Quaternion.Euler(-14 * work, 0, 32 * work);
-                grip -= turn * Vector3.forward * 0.045f * jump; turn *= Quaternion.Euler((longGun ? -2.6f : -9) * jump, 0, 0);
+            grip -= turn * Vector3.forward * 0.045f * jump; turn *= Quaternion.Euler((longGun ? -2.6f : -9) * jump, 0, 0);
                 transform.SetPositionAndRotation(grip, turn);
                 Reach(upper, Hand.parent, Hand, grip + turn * (longGun ? new Vector3(0.028f, -0.012f, -0.08f) : new Vector3(0.028f * side, -0.004f, -0.075f)), yaw * new Vector3(0.7f * side, -1, -0.2f));
                 body.TurnHand(Hand, turn * new Vector3(-side, 0.1f, 0), turn * new Vector3(0, -0.35f, 1), Mathf.Max(longGun ? 1 : r, work)); body.Grip(side > 0 ? 1 : 0, 1);
@@ -542,6 +542,8 @@ namespace PocketPet
         }
 
         /// Your own gun while you look through your own eyes: held in front of the view, and up to the eye to aim.
+        /// 1 right after the first person you ever shot, down to 0 over forty seconds. Only the hands show it; the shot goes where you aim.
+        public static float Shakes;
         bool InView(Quaternion level, float dt)
         {
             var eye = CameraRig.EyeCam;
@@ -564,6 +566,8 @@ namespace PocketPet
             var ahead = Quaternion.LookRotation(eye.position + look * Vector3.forward * 30 - grip, look * Vector3.up);
             var turn = Quaternion.Slerp(look * Quaternion.Euler(24, longGun ? -26 : 0, 0), ahead, Mathf.Max(r, work * 0.8f)) * Quaternion.Euler(swing * (1 - a * 0.7f));
             grip += look * new Vector3(-0.03f * s, 0.02f, -0.02f) * work; turn *= Quaternion.Euler(-14 * work, 0, 32 * work);
+                // The first time somebody goes down, your hands take a while to believe it.
+            if (Shakes > 0) { Shakes = Mathf.Max(0, Shakes - dt / 40); float n = Time.time * 7, k = Mathf.Sqrt(Shakes) * (1 - work); turn *= Quaternion.Euler((Mathf.PerlinNoise(n, 0.3f) - 0.5f) * 4.5f * k, (Mathf.PerlinNoise(1.7f, n) - 0.5f) * 4.5f * k, (Mathf.PerlinNoise(n, n) - 0.5f) * 5 * k); grip += look * new Vector3(Mathf.PerlinNoise(n * 1.3f, 5) - 0.5f, Mathf.PerlinNoise(9, n * 1.3f) - 0.5f, 0) * 0.012f * k; }
             grip -= turn * Vector3.forward * 0.045f * jump; turn *= Quaternion.Euler((longGun ? -2.6f : -9) * jump * (1 - a * 0.5f), 0, 0);
             transform.SetPositionAndRotation(grip, turn);
 

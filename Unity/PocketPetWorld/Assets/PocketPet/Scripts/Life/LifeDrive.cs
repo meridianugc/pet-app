@@ -35,12 +35,13 @@ namespace PocketPet
             Car.Solids.Add(new Rect(21f, 0.5f, 7f, 7f));
             foreach (var x in new[] { 1.5f, 11.0f, 20.5f }) Car.Solids.Add(new Rect(x - 0.4f, -8f, 0.8f, 0.8f));
             Launch.Did("town, the rest");
-            Traffic = Traffic.Build(transform, Town, 52, 58);
+            Traffic = Traffic.Build(transform, Town, 52);
             Launch.Did("traffic");
             Dash = DriveHud.Build(Hud, Town);
             Dash.PinsAbroad = l => AwayPlaces(l).ConvertAll(p => (Flat2(p.At), p.Color, p.Mine));
             Dash.Honk += () => { if (MyCar != null) MyCar.Honk(); };
             Dash.GetOut += ExitCar;
+            Dash.RadioTap += RadioNext; Dash.RadioHold += RadioDial;
             Rig.Bounds = Town.CamBounds;
             Rig.Cam.farClipPlane = Reach.Far;
             RenderSettings.fogStartDistance = Reach.FogNear; RenderSettings.fogEndDistance = Reach.FogFar;
@@ -110,7 +111,7 @@ namespace PocketPet
             else if (car.GripUse > 1 && car.Speed > 10) Haptics.Rumble(0.14f, 7);
         }
 
-        static void Buzz()
+        public static void Buzz()
         {
 #if UNITY_IOS || UNITY_ANDROID
             Handheld.Vibrate();
@@ -185,7 +186,7 @@ namespace PocketPet
             float top = b.max.y;
             var red = Shapes.Mat(Shapes.Hex("#E0303E"), 0.6f);
             Shapes.RoundedBox(g, new Vector3(0, top / 2 + 0.02f, 0), new Vector3(b.size.x + 0.05f, top + 0.04f, 0.18f), red, "Ribbon", false, 0.03f);
-            Shapes.RoundedBox(g, new Vector3(0, top / 2 + 0.02f, 0), new Vector3(0.18f, top + 0.04f, b.size.z + 0.05f), red, "Ribbon", false, 0.03f);
+            Shapes.RoundedBox(g, new Vector3(0, top + 0.02f, 0), new Vector3(0.18f, 0.03f, Mathf.Min(1.5f, b.size.z * 0.3f)), red, "Ribbon", false, 0.03f);
             var l = Shapes.Pill(g, new Vector3(-0.32f, top + 0.25f, 0), new Vector3(0.36f, 0.5f, 0.2f), red, "Loop");
             l.transform.localRotation = Quaternion.Euler(0, 0, 55);
             var r = Shapes.Pill(g, new Vector3(0.32f, top + 0.25f, 0), new Vector3(0.36f, 0.5f, 0.2f), red, "Loop");
@@ -202,13 +203,9 @@ namespace PocketPet
             Burst(MyCar.transform.position + Vector3.up * 2, Hud.Gold);
             RefreshCarActs();
             Save.First("car");
-            Hud.OpenModal("Your first car!", new Vector2(900, 520), out var body);
-            var icon = new GameObject("Car", typeof(RectTransform)).AddComponent<UnityEngine.UI.Image>();
-            icon.transform.SetParent(body, false);
-            icon.sprite = Icons.Get("car"); icon.color = Hud.Gold;
-            Ui.Place(icon.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -6), new Vector2(150, 150));
+            Hud.OpenStory("automobile", "Your first car!", new Vector2(900, 520), out var body);
             var text = Ui.Label("Note", body, "Aunt June finally retired her trusty " + MyCar.Spec.Full + " and left it in your driveway with a big red bow.\n\nTank's about two-thirds full. Main Street, Downtown and Auto Row are waiting.", 26, Color.white, false, TextAnchor.UpperLeft);
-            Ui.Stretch(text.rectTransform, 180, 0, 0, 96);
+            Ui.Stretch(text.rectTransform, 0, 0, 0, 96);
             var go = Hud.Pill(body, "Let's drive", Hud.Mint, Hud.Ink, 28, () => { Hud.CloseModal(); You.Enqueue(carThing, carThing.Get("Drive")); });
             Ui.Place((RectTransform)go.transform, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, new Vector2(280, 74));
         }
@@ -231,6 +228,7 @@ namespace PocketPet
             Rig.Walker = MyCar.transform;
             Rig.Mode = CameraRig.View.Chase;
             Rig.CloseChase = MyCar.Spec.Bike;
+            Dash.Bike(MyCar.Spec.Bike);
             Mochi.Ride(MyCar.transform, OnMoto ? moto.GetComponent<DirtBike>().Perch : null);   // Mochi hops in the passenger side and rides along
             CrewBoardOnEnter();            // and the crew, on a hit
             Rig.Yaw = 0; Rig.LookPitch = 14;
@@ -263,6 +261,7 @@ namespace PocketPet
             if (!Town.Walkable(door)) door = t.position + t.right * 1.25f;
             if (CarBays.At(t.position) != null) door = GarageDoorStep(MyCar.DriverDoor);
             if (boating) door = BoatLanding();
+            Abroad.Feet = t.position.y;
             You.gameObject.SetActive(true);
             // Step out from beside the seat instead of popping up on the sidewalk.
             var outDir = door - t.position; outDir.y = 0; outDir = outDir.sqrMagnitude > 0.01f ? outDir.normalized : t.right;
@@ -290,6 +289,7 @@ namespace PocketPet
             PlaceCarThing();
             Sfx("car_door", 0.7f);
             if (testing) { AfterExitCar(); return; }
+            if (crewRide) { GetawayOver(); return; }
             if (OwnCar && ParkedInGarage()) return;
             var p = t.position;
             if (Town.OnRoad(p) && !Town.Parked(p) && raidStage == 0)
@@ -301,7 +301,7 @@ namespace PocketPet
 
         void SaveCar()
         {
-            if (MyCar == null || riding || superOut || boating || renting || boosting) return;
+            if (MyCar == null || riding || superOut || boating || renting || boosting || crewRide) return;
             var t = MyCar.transform;
             Save.carX = t.position.x; Save.carZ = t.position.z; Save.carYaw = t.eulerAngles.y;
             Save.carFuel = MyCar.Fuel;
@@ -344,13 +344,15 @@ namespace PocketPet
             MyCar.Handbrake = Dash.Drift;
             MyCar.NitroCap = Save.nitrous == 2 ? 7f : Save.nitrous == 1 ? 4f : 0;
             if (MyCar.NitroLeft > MyCar.NitroCap) MyCar.NitroLeft = MyCar.NitroCap;
-            if (OnMoto) { MyCar.NitroCap = MyCar.NitroLeft = 0; MyCar.Fuel = 100; }      // no bottle on a dirt bike, and it never runs dry
+            if (OnMoto) { MyCar.NitroCap = motoOf != null && Motorcycles.Has(motoOf, Motorcycles.Slot.Nitro) > 0 ? 5 : 0; MyCar.NitroLeft = Mathf.Min(MyCar.NitroLeft, MyCar.NitroCap); MyCar.Fuel = 100; }      // a bike's bottle is its own, and it never runs dry
             Dash.ShowNitro(MyCar.NitroCap > 0);
             MyCar.Nitro = Dash.Nitro;
             Dash.NitroFill = MyCar.NitroCap > 0 ? MyCar.NitroLeft / MyCar.NitroCap : 0;
             MyCar.Steer = Dash.ShotGas >= 0 ? Dash.ShotSteer : TipsySteer(Dash.Steer);
             HurtDriving();
             if (StripOn) StripControls(g, b);
+            if (crewRide) { MyCar.Throttle = MyCar.Steer = MyCar.Brake = 0; MyCar.Handbrake = MyCar.Nitro = MyCar.Reverse = false; }
+            if (NightHeld || raceBot != null) { MyCar.Throttle = MyCar.Steer = 0; MyCar.Brake = raceBot != null ? 0 : 1; MyCar.Handbrake = MyCar.Nitro = MyCar.Reverse = false; }
             if (SlideOn) SlideControls();
             WashDrive();
             MyCar.SetLights(Dash.LightsOn || darkness > 0.5f);
@@ -365,8 +367,9 @@ namespace PocketPet
 
             var q = new Vector2(p.x, p.z);
             if (filling) { }
-            else if (StripOn || SlideOn) Dash.SetAction(null, null);
-            else if (OnMoto) Dash.SetAction(FavorAction(out var text, out var act) || HeistAction(out text, out act) || RaidAction(out text, out act) ? text : null, act);
+            else if (StripOn || SlideOn || NightRacing || crewRide) Dash.SetAction(null, null);
+            else if (NightAction(out var nightText, out var nightAct)) Dash.SetAction(nightText, nightAct);
+            else if (OnMoto) Dash.SetAction(MotoShopAction(out var text, out var act) || FavorAction(out text, out act) || HeistAction(out text, out act) || RaidAction(out text, out act) ? text : null, act);
             else if (MyCar.Fuel <= 0.01f) Dash.SetAction("Out of gas  ·  Call a tow $60", Tow);
             else if (Save.garage >= 2 && OnHatch(p) && Mathf.Abs(MyCar.Speed) < 0.6f && superOut) Dash.SetAction("Park the Phantom in the vault", () => StartCoroutine(SuperDown()));
             else if (Save.garage >= 2 && OnHatch(p) && Mathf.Abs(MyCar.Speed) < 0.6f) Dash.SetAction("Elevator down to the vault", () => StartCoroutine(HatchDown()));
@@ -430,10 +433,10 @@ namespace PocketPet
 
         void TownLights(float lamps)
         {
-            darkness = lamps;
+            darkness = lamps; float power = dimTown ? 0 : lamps;
             if (Town == null) return;
-            bool on = lamps > 0.3f;
-            Town.MainNight(lamps);
+            bool on = power > 0.3f;
+            Town.MainNight(power);
             Traffic.Night = lamps > 0.5f;
             // Every glowing lamp in every city: only when they go on or off, or some were added, and once a second to be sure.
             if (Town.LampGlows.Count != glowsSet || on != glowsOn || Time.unscaledTime >= glowsDue)
@@ -450,7 +453,7 @@ namespace PocketPet
             {
                 var l = Town.StreetLights[i];
                 if (l == null) { Town.StreetLights.RemoveAt(i); continue; }
-                l.enabled = lamps > 0.05f; l.intensity = Mathf.Lerp(0, 2.2f, lamps);
+                l.enabled = power > 0.05f; l.intensity = Mathf.Lerp(0, 2.2f, power);
             }
         }
 

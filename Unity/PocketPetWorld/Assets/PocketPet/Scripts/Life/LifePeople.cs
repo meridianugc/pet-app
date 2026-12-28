@@ -14,7 +14,13 @@ namespace PocketPet
         {
             public People.Person P;
             public Bond B;
-            public Avatar Look;
+            Avatar look; public Func<Avatar> Make;
+            /// Their body. The ones in other cities only have one while you're around.
+            public Avatar Look => look != null ? look : look = Make();
+            public bool Made => look != null; public bool Far;
+            /// Is this their body? Asking Look instead would make one on the spot for somebody in another city.
+            public bool Is(Avatar a) => look != null && look == a;
+            public void Drop() { if (look != null) UnityEngine.Object.Destroy(look.gameObject); if (Plate != null) UnityEngine.Object.Destroy(Plate.gameObject); look = null; Spot = null; Sitting = false; Route.Clear(); }
             public Thing Spot;
             public RectTransform Plate; public Text PlateText; public Image PlateHeart;
             public int Mode;                 // 0 out and about, 1 visiting you, 2 on a date, 3 home for the night
@@ -26,7 +32,7 @@ namespace PocketPet
             public Action Arrived;
             public float Wander;
             public Vector3 Head => Look.transform.position + Vector3.up * (Sitting ? 1.5f : 2.05f);
-            public bool Out => Look.gameObject.activeSelf;
+            public bool Out => look != null && look.gameObject.activeSelf;
         }
 
         readonly List<Townie> townies = new List<Townie>();
@@ -35,7 +41,7 @@ namespace PocketPet
         Townie dateWith; int dateSpot = -1; long dateUntil = -1;
         readonly Thing[] dateThings = new Thing[8];
         Townie replyFrom; float replyClock;
-        float scheduleClock;
+        float scheduleClock, placeShare; int placeAt;
         static readonly Color Pink = Shapes.Hex("#FF7FB0");
 
         static readonly Vector3 CafeAt = new Vector3(-73, 0, -41.5f);
@@ -72,17 +78,21 @@ namespace PocketPet
                 var p = People.All[i];
                 var b = Save.bonds.Find(x => x.id == p.Id);
                 if (b == null) { b = new Bond { id = p.Id }; Save.bonds.Add(b); }
-                var look = Avatar.Spawn(peopleRoot, p.Model, p.Skin, p.Hair, p.Top, p.Bottom, p.Name);
-                var col = look.gameObject.AddComponent<CapsuleCollider>();
-                col.center = new Vector3(0, 0.85f, 0); col.height = 1.7f; col.radius = 0.4f;
-                var thing = look.gameObject.AddComponent<Thing>();
-                thing.Id = "person:" + p.Id;
-                thing.Dynamic = true;
-                thing.Follow = look.transform;
-                var t = new Townie { P = p, B = b, Look = look, Spot = thing, Index = i };
-                thing.Menu = () => PersonMenu(t);
-                MakePlate(t);
-                townies.Add(t);
+                var t = new Townie { P = p, B = b, Index = i }; townies.Add(t);
+                t.Make = () =>
+                {
+                    var look = Avatar.Spawn(peopleRoot, p.Model, p.Skin, p.Hair, p.Top, p.Bottom, p.Name);
+                    var col = look.gameObject.AddComponent<CapsuleCollider>();
+                    col.center = new Vector3(0, 0.85f, 0); col.height = 1.7f; col.radius = 0.4f;
+                    var thing = look.gameObject.AddComponent<Thing>();
+                    thing.Id = "person:" + p.Id;
+                    thing.Dynamic = true;
+                    thing.Follow = look.transform;
+                    t.Spot = thing;
+                    thing.Menu = () => PersonMenu(t);
+                    MakePlate(t);
+                    return look;
+                };
                 PlaceForNow(t, true);
             }
 
@@ -96,7 +106,7 @@ namespace PocketPet
                 }
 
             phone.Acts.RemoveAll(a => a.Name == "Call a friend" || a.Name == "Text a friend");
-            phone.Acts.Insert(0, new Act { Name = "People", Minutes = 0, Prop = "phone", OnDone = l => l.OpenPeople() });
+            phone.Acts.Insert(0, new Act { Name = "People", Minutes = 0, Prop = "phone", OnDone = l => l.OpenPeopleApp() });
             You.Started += j => { var t = TownieOf(j.Thing); if (t != null) StopFor(t); };
         }
 
@@ -223,8 +233,10 @@ namespace PocketPet
         void PlaceForNow(Townie t, bool force)
         {
             int slot = Slot(Save.minute);
+            if (t.Index >= HomeFolk && !NearFolk(t, slot)) return;
             if (slot < 0)
             {
+                if (!t.Made) { t.Mode = 3; t.SpotIndex = -1; return; }
                 if (force || !Seen(t.Look.transform.position)) { t.Look.gameObject.SetActive(false); t.Mode = 3; t.SpotIndex = -1; }
                 return;
             }
@@ -242,6 +254,40 @@ namespace PocketPet
                 return;
             }
             Arrive(t, at, yaw, sit);
+        }
+
+        const int HomeFolk = 9; bool cornersFound; int cornerAt;
+
+        /// The people in other cities are only a name and a place until you're in the neighborhood. True when they should be there in person.
+        bool NearFolk(Townie t, int slot)
+        {
+            if (!cornersFound) { if (Town.Net != null && Town.Net.Ready) FindCorner(); if (!cornersFound) return false; }
+            if (t.Mode != 0 && t.Mode != 3) return true;
+            t.Far = false; if (slot < 0) return true;
+            int spot = t.P.Spots[slot]; var s = People.Spots[spot]; float d = Flat(s.at - You.transform.position).magnitude;
+            if (d < 150 && s.at != Vector3.zero) return true;
+            if (t.Made && t.Out && Seen(t.Look.transform.position)) return false;
+            if (t.Out) t.Look.gameObject.SetActive(false); if (t.Made && d > 320) t.Drop();
+            t.Route.Clear(); t.Mode = 0; t.SpotIndex = spot; t.Far = s.at != Vector3.zero; return false;
+        }
+
+        /// Turns "the third door in Silver Bay" into a place to stand: beside a shop's door, back to the wall. One a call.
+        void FindCorner()
+        {
+            if (cornerAt >= People.Corners.Length) { cornersFound = true; return; }
+            var (city, mid, nth) = People.Corners[cornerAt]; var doors = Town.Net.Places.FindAll(p => p.Ok && (p.K == WalkNet.Kind.Food || p.K == WalkNet.Kind.Shop) && Mathf.Abs(p.Door.y) < 0.4f && (p.Door - mid).sqrMagnitude < 420 * 420);
+            doors.Sort((a, b) => (a.Door - mid).sqrMagnitude.CompareTo((b.Door - mid).sqrMagnitude));
+            for (int i = nth; i < doors.Count; i++)
+            {
+                var p = doors[i]; var along = new Vector3(p.Into.z, 0, -p.Into.x); bool taken = false;
+                foreach (int s in new[] { 1, -1 })
+                {
+                    var at = p.Walk + along * (2.4f * s) + p.Into * 0.55f; at.y = p.Walk.y; taken = false; foreach (var o in People.Spots) if ((o.at - at).sqrMagnitude < 36) taken = true; foreach (var o in folkSpots) if ((o - at).sqrMagnitude < 16) taken = true;
+                    if (taken || !Town.Walkable(at) || !Town.Walkable(at + along * 0.8f) || !Town.Walkable(at - along * 0.8f)) continue;
+                    People.Spots[People.FirstCorner + cornerAt++] = (at, Quaternion.LookRotation(-p.Into).eulerAngles.y, false, city); return;
+                }
+            }
+            cornerAt++;
         }
 
         void SendTo(Townie t, Vector3 at, float yaw, bool sit, Vector3[] route, Action arrived = null)
@@ -298,12 +344,13 @@ namespace PocketPet
             if (townies.Count == 0) return;
             float dt = Speed == 0 ? 0 : Time.deltaTime;
 
-            scheduleClock -= Time.unscaledDeltaTime;
-            if (scheduleClock <= 0)
+            // Asking a faraway friend's Look would make them a body just to throw it away again, so ask Made first.
+            // Everybody gets looked at about once a second, a few a frame instead of all in the same one.
+            using (FrameParts.In("friends' places"))
             {
-                scheduleClock = 1;
-                foreach (var t in townies)
-                    if ((t.Mode == 0 || t.Mode == 3) && !TalkingTo(t) && !Scared.On(t.Look)) PlaceForNow(t, false);
+                void Place(Townie t) { if ((t.Mode == 0 || t.Mode == 3) && !TalkingTo(t) && !(t.Made && Scared.On(t.Look))) PlaceForNow(t, false); }
+                if (scheduleClock <= 0) { scheduleClock = 1; placeShare = 0; foreach (var t in townies) Place(t); }
+                else for (placeShare += Time.unscaledDeltaTime * townies.Count; placeShare >= 1; placeShare = Mathf.Min(placeShare - 1, 4)) Place(townies[placeAt = (placeAt + 1) % townies.Count]);
             }
 
             foreach (var t in townies)
@@ -361,7 +408,7 @@ namespace PocketPet
                 EndDate();
             }
 
-            UpdatePlates();
+            using (FrameParts.In("name plates")) UpdatePlates();
             if (replyClock > 0) replyClock -= Time.unscaledDeltaTime;
         }
 
@@ -390,6 +437,7 @@ namespace PocketPet
             bool hide = Hud.Busy || InCar || Inside || gunOut;
             foreach (var t in townies)
             {
+                if (!t.Made) continue;
                 bool show = !hide && t.Out && !(replyFrom == t && replyClock > 0);
                 Vector3 sp = Vector3.zero;
                 if (show)
@@ -616,11 +664,12 @@ namespace PocketPet
             items.Add(("Flirt", "Romance  ·  better as friends first", true, () => Talk(t, "Flirt", 10, Pick(new[] { "Is it hot out here, or is it you?", "I was hoping I'd run into you.", "You look really nice today." }), () => Flirt(t))));
             items.Add(("Hug", b.friend >= 40 || b.dating ? "Friendship" : "Better as close friends", true, () => Talk(t, "Hug", 5, "Come here, you!", () => Hug(t))));
             items.Add(("Kiss", b.dating || b.partner ? "Romance" : "Date first", b.dating || b.partner, () => Talk(t, "Kiss", 4, "...", () => Kiss(t))));
-            items.Add(("Ask on a date", dateWith != null ? "A date is already planned" : "Coffee or a picnic", dateWith == null && !(guest == t), () => Talk(t, "Ask on a date", 6, "Want to go on a date with me?", () => AskDate(t))));
+            items.Add(("Ask on a date", dateWith != null || L.night >= 0 ? "A date is already planned" : "A concert, a road trip, the stars", dateWith == null && L.night < 0 && !(guest == t), () => Talk(t, "Ask on a date", 6, "Want to go on a date with me?", () => AskDate(t))));
             if (b.dating && !b.partner)
                 items.Add(("Ask to be partners", other != null ? "You're with " + other.P.First : b.dates < 3 || b.romance < 70 ? "After 3 dates and lots of romance" : "Make it official", other == null && b.dates >= 3 && b.romance >= 70, () => Talk(t, "Ask to be partners", 8, "Will you be my partner?", () => AskPartner(t))));
             if (b.dating || b.partner)
-                items.Add(("Break up", "Ends the romance", true, () => Talk(t, "Break up", 10, "We need to talk...", () => { b.dating = b.partner = false; b.romance = Mathf.Min(b.romance, 10); Bump(t, -25, 0, "I... okay. I understand."); })));
+                items.Add(("Break up", "Ends the romance", true, () => Talk(t, "Break up", 10, "We need to talk...", () => { LoveOver(t); b.dating = b.partner = false; b.romance = Mathf.Min(b.romance, 10); Bump(t, -25, 0, "I... okay. I understand."); })));
+            LoveItems(t, items);
             Tiles("Romance with " + p.First, items, 2);
         }
 
@@ -643,9 +692,11 @@ namespace PocketPet
 
         void AskDate(Townie t)
         {
-            var b = t.B;
-            if (b.romance < 20 || b.friend < 25) { Bump(t, 0, -2, b.friend < 25 ? "I don't know you that well yet." : "I like you... as a friend."); return; }
-            Reply(t, "I'd love to! Where should we go?");
+            if (t.B.romance >= 20 && t.B.friend >= 25) { Reply(t, "I'd love to! What did you have in mind?"); BigDates(t); } else Bump(t, 0, -2, t.B.friend < 25 ? "I don't know you that well yet." : "I like you... as a friend.");
+        }
+
+        void SmallDates(Townie t)
+        {
             var items = new List<(string, string, bool, Action)>();
             for (int i = 0; i < DateNames.Length; i++)
             {
@@ -754,6 +805,7 @@ namespace PocketPet
             var items = new List<(string, string, bool, Action)>();
             items.Add(("Compliment", "A kind word", true, () => Talk(t, "Compliment", 6, Pick(Compliments), () => Compliment(t))));
             items.Add(("Give flowers", "$15  ·  Friendship", CanBuy(Save, 15), () => Talk(t, "Give flowers", 6, "These made me think of you.", () => { Bump(t, 8 * Mult(t), b.romance >= 10 ? 5 : 0, "For me? They're beautiful!"); }, 15)));
+            if (PresentFor(t) is var gift && gift.HasValue) items.Insert(0, gift.Value);
             if (guest == t)
             {
                 items.Add(("Show off Mochi", Array.IndexOf(p.Likes, 2) >= 0 ? p.First + " loves dogs" : "Fun", true, () => Talk(t, "Show off Mochi", 15, "Mochi, show them your trick!", () => { Mochi.Trick(); Save[Need.Fun] += 15; Bump(t, (Array.IndexOf(p.Likes, 2) >= 0 ? 9 : 3) * Mult(t), 0, Array.IndexOf(p.Likes, 2) >= 0 ? "Oh my gosh, I love this dog!" : "Ha, cute."); })));
@@ -792,6 +844,7 @@ namespace PocketPet
             var partner = townies.Find(t => t.B.partner);
             var intro = townies.FindAll(t => !t.B.met && (t.P.Id == "june" || t.P.Id == "maya"));
             var friends = townies.FindAll(t => t.B.met && t.B.friend >= 15);
+            if (PartnerIn) partner = null; friends.RemoveAll(t => PartnerIn && t.B.partner);      // they live here
             if (partner != null && rng.NextDouble() < 0.7) who = partner;
             else if (Save.day >= 2 && intro.Count > 0 && rng.NextDouble() < 0.6) who = intro[rng.Next(intro.Count)];
             else if (friends.Count > 0 && rng.NextDouble() < 0.45) who = friends[rng.Next(friends.Count)];
@@ -852,7 +905,8 @@ namespace PocketPet
             var partner = townies.Find(t => t.B.partner) ?? townies.Find(t => t.B.dating);
             var sum = Ui.Label("Sum", body, friends + (friends == 1 ? " friend" : " friends") + "  ·  " + townies.FindAll(t => t.B.met).Count + " of " + townies.Count + " met" + (partner != null ? "  ·  " + (partner.B.partner ? "Partner: " : "Dating: ") + partner.P.First : ""), 22, Hud.Gold, true, TextAnchor.UpperLeft);
             Ui.Place(sum.rectTransform, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(900, 30));
-            for (int i = 0; i < townies.Count; i++) PersonCard(body, townies[i], i % 3, i / 3);
+            var top = new List<Townie>(townies); top.Sort((a, b) => a.B.met != b.B.met ? b.B.met.CompareTo(a.B.met) : a.B.friend != b.B.friend ? b.B.friend.CompareTo(a.B.friend) : a.Index.CompareTo(b.Index));
+            for (int i = 0; i < top.Count && i < 9; i++) PersonCard(body, top[i], i % 3, i / 3);
         }
 
         void PersonCard(RectTransform body, Townie t, int col, int row)
@@ -887,7 +941,7 @@ namespace PocketPet
             if (b.romance > 0) Meter(card.transform, new Vector2(94, -92), 160, b.romance / 100f, Pink);
             var likes = new List<string>();
             for (int i = 0; i < People.Topics.Length; i++) if ((b.likes & (1 << i)) != 0) likes.Add(People.Topics[i].ToLower());
-            string where = t.Mode == 1 ? "At your place" : t.Mode == 2 ? "On a date with you" : !t.Out ? "At home" : t.SpotIndex >= 0 ? People.Spots[t.SpotIndex].place : "Out and about";
+            string where = t.Mode == 1 ? "At your place" : t.Mode == 2 ? "On a date with you" : !t.Out && !t.Far ? "At home" : t.SpotIndex >= 0 ? People.Spots[t.SpotIndex].place : "Out and about";
             var info = Ui.Label("Info", card.transform, (likes.Count > 0 ? "Loves " + string.Join(", ", likes) : "Likes: talk to find out") + "\n" + where, 17, Hud.Muted, false, TextAnchor.UpperLeft);
             Ui.Place(info.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -108), new Vector2(w - 150, 64));
             var call = Hud.Pill(card.transform, "Call", new Color(1, 1, 1, 0.14f), Color.white, 18, () => { Hud.CloseModal(); CallPerson(t); });

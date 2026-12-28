@@ -17,21 +17,35 @@ namespace PocketPet
 
         /// The Kestrel: the same cockpit in a longer body, with six seats behind it and an engine on each wing.
         public bool Twin { get; private set; }
+        /// The Nightjar out of Hangar Zero (BlackJet.cs): black plates, two jets, a glass sight, and no lamps that blink.
+        public bool Dark { get; private set; }
+        Transform sight; Material mapLook; readonly Dictionary<string, Transform> darkParts = new Dictionary<string, Transform>(); float legs = 1;
+        /// Wheels up once you're away, down again when you come in low.
+        public bool Legs = true;
         static readonly Vector3[] TwinEdges =
         {
             new Vector3(0, 1.27f, 3.7f), new Vector3(0, 0.95f, 1.8f), new Vector3(0, 1.1f, -3.6f), new Vector3(0, 1.6f, -7.0f), new Vector3(0, 3.0f, -6.6f), new Vector3(-6.8f, 1.42f, 0.3f), new Vector3(6.8f, 1.42f, 0.3f),
             new Vector3(-4.4f, 1.24f, 0.4f), new Vector3(4.4f, 1.24f, 0.4f), new Vector3(-2.2f, 1.24f, 2.4f), new Vector3(2.2f, 1.24f, 2.4f), new Vector3(-1.7f, 3.05f, -6.8f), new Vector3(1.7f, 3.05f, -6.8f),
         };
+        /// An airliner (Airframe.cs), real size.
+        public Airframe Air { get; private set; }
+        public bool Big => Air != null;
+        /// Wheels on the ground: the spoilers stand up when you brake.
+        public bool Down = true; Vector3[] bigEdges; Texture2D townMap;
         /// What touches the world on this one.
-        public Vector3[] Reach => Twin ? TwinEdges : Edges;
+        public Vector3[] Reach => Big ? bigEdges : Dark ? BlackJet.Edges : Twin ? TwinEdges : Edges;
+        /// Where the pilot looks from, and how much farther back the camera stands than behind the little one.
+        public Vector3 Eyes => Big ? Air.Eye : Dark ? BlackJet.Eye : Eye;
+        public float Size => Big ? 3.3f : Dark ? 1.75f : Twin ? 1.42f : 1;
+        public float Middle => Big ? 4.6f : Twin || Dark ? 2.4f : 1.9f;
         /// The lamp in the nose, for night landings.
         public void Beam(bool on)
         {
             if (beam == null)
             {
                 if (!on) return;
-                beam = new GameObject("Landing light").AddComponent<Light>(); beam.transform.SetParent(transform, false); beam.transform.localPosition = Twin ? new Vector3(0, 0.9f, 2.8f) : new Vector3(0, 1.1f, 3.0f); beam.transform.localRotation = Quaternion.Euler(7, 0, 0);
-                beam.type = LightType.Spot; beam.spotAngle = 34; beam.innerSpotAngle = 12; beam.range = 170; beam.intensity = 26; beam.color = Shapes.Hex("#FFF3DC"); beam.shadows = LightShadows.None;
+                beam = new GameObject("Landing light").AddComponent<Light>(); beam.transform.SetParent(transform, false); beam.transform.localPosition = Big ? new Vector3(0, 1.1f, 16) : Dark ? new Vector3(0, 1.0f, 5.5f) : Twin ? new Vector3(0, 0.9f, 2.8f) : new Vector3(0, 1.1f, 3.0f); beam.transform.localRotation = Quaternion.Euler(7, 0, 0);
+                beam.type = LightType.Spot; beam.spotAngle = 34; beam.innerSpotAngle = 12; beam.range = Big ? 260 : 170; beam.intensity = 26; beam.color = Shapes.Hex("#FFF3DC"); beam.shadows = LightShadows.None;
                 lamp = Shapes.Ball(transform, beam.transform.localPosition + Vector3.forward * (Twin ? -0.1f : -0.12f), Twin ? 0.16f : 0.13f, Shapes.Glow(new Color(3, 2.9f, 2.6f)), "Landing lamp");
             }
             if (beam.enabled != on) { beam.enabled = on; lamp.SetActive(on); }
@@ -67,12 +81,38 @@ namespace PocketPet
         // ---------- Building one ----------
 
         /// livery: "" is the white and blue it comes with; a hex tints the white.
-        public static Skylark Build(Transform parent, Vector3 at, float yaw, string tint = null, bool twin = false)
+        public static Skylark Build(Transform parent, Vector3 at, float yaw, string tint = null, bool twin = false, bool dark = false)
         {
-            var go = new GameObject(twin ? "Kestrel" : "Skylark");
+            var go = new GameObject(dark ? "Nightjar" : twin ? "Kestrel" : "Skylark");
             go.transform.SetParent(parent, false); go.transform.position = at; go.transform.rotation = Quaternion.Euler(0, yaw, 0);
-            var s = go.AddComponent<Skylark>(); s.Twin = twin; s.Make(tint);
+            var s = go.AddComponent<Skylark>(); s.Twin = twin; s.Dark = dark; if (dark) s.MakeDark(); else s.Make(tint);
             return s;
+        }
+
+        /// An airliner in an airline's colors.
+        public static Skylark Build(Transform parent, Vector3 at, float yaw, AirSpec spec, Jet.Livery livery)
+        {
+            var go = new GameObject(spec.Name); go.transform.SetParent(parent, false); go.transform.position = at; go.transform.rotation = Quaternion.Euler(0, yaw, 0);
+            var s = go.AddComponent<Skylark>(); s.MakeBig(spec, livery); return s;
+        }
+
+        void MakeBig(AirSpec spec, Jet.Livery livery)
+        {
+            Air = Airframe.Make(transform, spec, livery); Model = Air.Root; bigEdges = Air.Edges(); foreach (var (n, t) in Air.Pieces()) parts[n] = new Part { T = t, At = t.localPosition, Rest = t.localRotation };
+            strobe = new GameObject("Strobes"); strobe.transform.SetParent(transform, false); foreach (int e in new[] { -1, 1 }) Shapes.Ball(strobe.transform, Vector3.Scale(bigEdges[6], new Vector3(e, 1, 1)) + new Vector3(0, -0.35f, 0.1f), 0.2f, Shapes.Glow(new Color(2.2f, 2.2f, 2.4f)), "Strobe");
+            beacon = new GameObject("Beacons"); beacon.transform.SetParent(transform, false); foreach (float y in new[] { spec.Belly + spec.Tall + 0.05f, spec.Belly - 0.16f }) Shapes.Ball(beacon.transform, new Vector3(0, y, 2.5f), 0.22f, Shapes.Glow(new Color(2.4f, 0.25f, 0.18f)), "Beacon"); strobe.SetActive(false); beacon.SetActive(false);
+        }
+
+        void BigTick(float dt)
+        {
+            float power = Rpm < 300 ? 0 : 0.18f + 0.82f * Mathf.InverseLerp(720, 2520, Rpm); Air.Tick(dt, FlapDegrees, Aileron, Elevator, Rudder, power, RollSpeed, NoseTurn, Legs, Down && RollSpeed > 6 && Throttle < 0.03f);
+            blink += dt; bool run = Rpm > 300 && Lamps, a = run && (Mathf.Repeat(blink, 1.2f) < 0.07f || Mathf.Repeat(blink - 0.16f, 1.2f) < 0.07f), b = run && Mathf.Repeat(blink, 1.0f) < 0.16f; if (strobe.activeSelf != a) strobe.SetActive(a); if (beacon.activeSelf != b) beacon.SetActive(b);
+            if (close) Air.CockpitTick(dt, Aileron, Elevator, Throttle, FlapDegrees, Pitch, Bank, Knots, Feet, Mathf.InverseLerp(720, 2520, Rpm));
+        }
+
+        void BigCabin()
+        {
+            var (cabin, map) = Air.Cockpit(transform, Surface("Horizon", null)); Cabin = cabin.gameObject; screen = new Material(map.sharedMaterial); map.sharedMaterial = screen; SetMap(townMap); foreach (var r in cabin.GetComponentsInChildren<MeshRenderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
         }
 
         static readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
@@ -138,6 +178,33 @@ namespace PocketPet
                 r.sharedMaterials = list; r.shadowCastingMode = disc || r.name == "Glass" ? ShadowCastingMode.Off : ShadowCastingMode.On;
             }
             return go.transform;
+        }
+
+        void MakeDark()
+        {
+            Model = BlackJet.Make(transform, darkParts); foreach (var p in darkParts) parts[p.Key] = new Part { T = p.Value, At = p.Value.localPosition, Rest = p.Value.localRotation };
+            Burn(0);
+        }
+
+        /// The cockpit is only there for whoever sits in it.
+        void DarkCabin()
+        {
+            var (cabin, map, glass) = BlackJet.Cockpit(transform); Cabin = cabin.gameObject; sight = glass; mapLook = new Material(map.sharedMaterial); map.sharedMaterial = mapLook; screen = mapLook; SetMap(townMap);
+            foreach (var r in cabin.GetComponentsInChildren<MeshRenderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+        void Burn(float power) { foreach (var n in new[] { "BurnL", "BurnR" }) if (parts.TryGetValue(n, out var p)) { bool on = power > 0.04f; if (p.T.gameObject.activeSelf != on) p.T.gameObject.SetActive(on); p.T.localScale = new Vector3(1, 0.35f + 0.65f * power, 1 + power * 5); } }
+
+        void DarkTick(float dt)
+        {
+            Turn("AileronL", Vector3.right, Aileron * -16 + Elevator * -9); Turn("AileronR", Vector3.right, Aileron * 16 + Elevator * -9); Turn("FinL", Vector3.up, -Rudder * 16); Turn("FinR", Vector3.up, -Rudder * 16);
+            wheel = Mathf.Repeat(wheel + RollSpeed / 0.34f * Mathf.Rad2Deg * dt, 360); Turn("WheelL", Vector3.right, wheel); Turn("WheelR", Vector3.right, wheel);
+            if (parts.TryGetValue("WheelN", out var wn)) wn.T.localRotation = Quaternion.Euler(0, NoseTurn, 0) * Quaternion.AngleAxis(wheel, Vector3.right) * wn.Rest;
+            Burn(Rpm < 300 ? 0 : Mathf.InverseLerp(720, 2520, Rpm) * (0.9f + 0.1f * Mathf.Sin(Time.time * 53)));
+            legs = Mathf.MoveTowards(legs, Legs ? 1 : 0, dt * 0.7f); float up = (1 - Mathf.SmoothStep(0, 1, legs)) * 1.15f;
+            foreach (var n in new[] { "Legs", "WheelL", "WheelR", "WheelN" }) if (parts.TryGetValue(n, out var p)) { bool on = legs > 0.02f; if (p.T.gameObject.activeSelf != on) p.T.gameObject.SetActive(on); p.T.localPosition = p.At + Vector3.up * up; }
+            // The sight keeps to the horizon while the jet rolls round it.
+            if (close && sight != null) sight.localRotation = Quaternion.Euler(0, 0, Bank);
         }
 
         void Make(string tint)
@@ -232,15 +299,15 @@ namespace PocketPet
         /// Flying from the seat: the propeller nearly vanishes and small parts are worth drawing.
         public void Close(bool on)
         {
-            close = on;
+            close = on; if (Big) { if (on && Cabin == null) BigCabin(); if (Cabin != null) Cabin.SetActive(on); return; } if (Dark) { if (on && Cabin == null) DarkCabin(); if (Cabin != null) Cabin.SetActive(on); foreach (var n in new[] { "Glass" }) if (parts.TryGetValue(n, out var g)) g.T.gameObject.SetActive(!on); return; }
             if (Cabin != null) Cabin.SetActive(on);
             foreach (var n in new[] { "Panel", "Cabin", "YokeL", "YokeR", "Throttle", "FlapLever", "Card", "Screen" }) if (parts.TryGetValue(n, out var p)) p.T.GetComponent<Renderer>().enabled = true;
         }
 
         /// Takes a piece off (it broke).
-        public Transform Take(string name) { if (!parts.TryGetValue(name, out var p) || p.T == null) return null; parts.Remove(name); foreach (var q in props) q.disc.enabled = false; p.T.GetComponent<Renderer>().enabled = true; return p.T; }
+        public Transform Take(string name) { if (!parts.TryGetValue(name, out var p) || p.T == null) return null; parts.Remove(name); foreach (var q in props) q.disc.enabled = false; p.T.gameObject.SetActive(true); if (p.T.TryGetComponent<Renderer>(out var look)) look.enabled = true; return p.T; }
 
-        public void SetMap(Texture2D town) { if (screen != null && town != null) { if (screen.HasProperty("_BaseMap")) screen.SetTexture("_BaseMap", town); screen.mainTexture = town; } }
+        public void SetMap(Texture2D town) { townMap = town; if (screen != null && town != null) { if (screen.HasProperty("_BaseMap")) screen.SetTexture("_BaseMap", town); screen.mainTexture = town; } }
         /// Which piece of the town picture the screen shows.
         public void MapWindow(Vector2 mid, Vector2 size)
         {
@@ -259,7 +326,7 @@ namespace PocketPet
         void Update()
         {
             if (Model == null) return;
-            float dt = Time.deltaTime;
+            float dt = Time.deltaTime; if (Big) { BigTick(dt); return; } if (Dark) { DarkTick(dt); return; }
             // The propeller: blades you can count at idle, a shimmer above that.
             spin = Mathf.Repeat(spin + Rpm * 6 * dt, 360); bool fast = Rpm > 560;
             if (fast && props.Count > 0) { blurTurn = Mathf.Repeat(blurTurn + Rpm * 0.22f * dt, 360); var l = RenderSettings.ambientSkyColor; float g = Mathf.Clamp(0.12f + l.grayscale * 1.3f, 0.12f, 1); Shapes.SetColor(blurLook, new Color(g, g, g, 1)); }
@@ -304,6 +371,6 @@ namespace PocketPet
 
         void Point(int i, float degrees) { if (needles[i] != null) needles[i].localRotation = Lean * Quaternion.Euler(0, 0, -degrees); }
 
-        void OnDestroy() { if (horizon != null) Destroy(horizon); if (screen != null) Destroy(screen); }
+        void OnDestroy() { Air?.Drop(); if (horizon != null) Destroy(horizon); if (screen != null) Destroy(screen); }
     }
 }

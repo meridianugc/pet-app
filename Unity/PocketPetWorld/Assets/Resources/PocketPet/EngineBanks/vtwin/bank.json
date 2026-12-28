@@ -1,0 +1,95 @@
+{
+ "schemaVersion": 1,
+ "moduleId": "vtwin",
+ "sampleRate": 44100,
+ "minRpm": 780,
+ "maxRpm": 5800,
+ "globalGain": 1,
+ "startClip": "",
+ "states": [
+  {
+   "rpm": 780,
+   "load": 0.0,
+   "clip": "rpm_0780/load_000.wav",
+   "measuredRpm": 780,
+   "loopScore": 0.836
+  },
+  {
+   "rpm": 780,
+   "load": 1.0,
+   "clip": "rpm_0780/load_100.wav",
+   "measuredRpm": 780,
+   "loopScore": 0.836
+  },
+  {
+   "rpm": 2600,
+   "load": 0.0,
+   "clip": "rpm_2600/load_000.wav",
+   "measuredRpm": 2600,
+   "loopScore": 0.61
+  },
+  {
+   "rpm": 2600,
+   "load": 1.0,
+   "clip": "rpm_2600/load_100.wav",
+   "measuredRpm": 2600,
+   "loopScore": 0.61
+  },
+  {
+   "rpm": 3200,
+   "load": 0.0,
+   "clip": "rpm_3200/load_000.wav",
+   "measuredRpm": 3200,
+   "loopScore": 0.619
+  },
+  {
+   "rpm": 3200,
+   "load": 1.0,
+   "clip": "rpm_3200/load_100.wav",
+   "measuredRpm": 3200,
+   "loopScore": 0.619
+  },
+  {
+   "rpm": 3900,
+   "load": 0.0,
+   "clip": "rpm_3900/load_000.wav",
+   "measuredRpm": 3900,
+   "loopScore": 0.61
+  },
+  {
+   "rpm": 3900,
+   "load": 1.0,
+   "clip": "rpm_3900/load_100.wav",
+   "measuredRpm": 3900,
+   "loopScore": 0.61
+  },
+  {
+   "rpm": 4600,
+   "load": 0.0,
+   "clip": "rpm_4600/load_000.wav",
+   "measuredRpm": 4600,
+   "loopScore": 0.61
+  },
+  {
+   "rpm": 4600,
+   "load": 1.0,
+   "clip": "rpm_4600/load_100.wav",
+   "measuredRpm": 4600,
+   "loopScore": 0.61
+  },
+  {
+   "rpm": 5200,
+   "load": 0.0,
+   "clip": "rpm_5200/load_000.wav",
+   "measuredRpm": 5200,
+   "loopScore": 0.61
+  },
+  {
+   "rpm": 5200,
+   "load": 1.0,
+   "clip": "rpm_5200/load_100.wav",
+   "measuredRpm": 5200,
+   "loopScore": 0.61
+  }
+ ]
+}

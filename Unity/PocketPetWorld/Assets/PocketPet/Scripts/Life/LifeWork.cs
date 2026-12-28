@@ -284,7 +284,7 @@ namespace PocketPet
 
         void DaySummary(float hours, int pay, int done, int total, float delta, bool promoted, string oldTitle, bool early, int bonus, bool newTier)
         {
-            Hud.OpenModal(promoted ? "You got promoted!" : early ? "You left early" : "Workday done", new Vector2(900, promoted ? (newTier ? 640 : 560) : bonus > 0 ? 520 : 470), out var body);
+            Hud.OpenStory(promoted ? "trophy" : "briefcase", promoted ? "You got promoted!" : early ? "You left early" : "Workday done", new Vector2(900, promoted ? (newTier ? 640 : 560) : bonus > 0 ? 520 : 470), out var body);
             var lines = new List<string>
             {
                 hours.ToString("0.#") + " hours  ·  $" + pay + " pay",
@@ -336,7 +336,7 @@ namespace PocketPet
         {
             var card = Hud.Card("Work", Hud.Safe, Hud.Glass);
             workCard = card.rectTransform;
-            Ui.Place(workCard, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -150), new Vector2(430, 120));
+            Ui.Place(workCard, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -236), new Vector2(430, 120));
             workTitle = Ui.Label("Title", card.transform, "", 24, Color.white, true, TextAnchor.UpperLeft);
             workTitle.resizeTextForBestFit = true; workTitle.resizeTextMinSize = 16; workTitle.resizeTextMaxSize = 24;
             Ui.Place(workTitle.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -14), new Vector2(390, 32));
@@ -484,7 +484,7 @@ namespace PocketPet
             Hud.CloseModal();
             Sfx("jingle_skill", 0.7f);
             Burst(You.Head, Hud.Mint);
-            Hud.OpenModal("You're hired!", new Vector2(900, 470), out var body);
+            Hud.OpenStory("briefcase", "You're hired!", new Vector2(900, 470), out var body);
             string when = Careers.IsWorkday(Save.day) && Save.minute < Careers.Start ? "today" : "on the next weekday";
             var text = Ui.Label("Text", body, "Welcome to " + c.Short + ", " + Save.name + ". You start as " + (("AEIOU".IndexOf(c.Titles[0][0]) >= 0) ? "an " : "a ") + c.Titles[0] + " at $" + c.Pay[0] + " an hour. " + c.BossFirst + " will show you around.\n\nBe at " + (c.Id == "business" ? "the tower on Downtown Avenue" : c.Short + " on Main Street") + " by 9 AM " + when + ". Drive there, or get a ride from the Jobs app on your phone.", 27, Color.white, false, TextAnchor.UpperLeft);
             Ui.Stretch(text.rectTransform, 0, 0, 0, 90);

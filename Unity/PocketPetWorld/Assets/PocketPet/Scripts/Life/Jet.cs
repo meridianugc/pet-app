@@ -15,10 +15,10 @@ namespace PocketPet
 
         public class Livery
         {
-            public string Name, Body = "#F4F5F7", Belly = "#D9DDE3", Tail, Stripe, Engine = "#E8EAEE", Text = "#1C2A44";
+            public string Name, Body = "#F4F5F7", Belly = "#D9DDE3", Tail, Stripe, Engine = "#E8EAEE", Text = "#1C2A44"; public bool Leaf;
         }
 
-        public static readonly Livery MapleAir = new Livery { Name = "MAPLE AIR", Tail = "#C8372D", Stripe = "#C8372D", Engine = "#C8372D", Text = "#1C2A44" };
+        public static readonly Livery MapleAir = new Livery { Leaf = true, Name = "MAPLE AIR", Tail = "#C8372D", Stripe = "#C8372D", Engine = "#C8372D", Text = "#1C2A44" };
         public static readonly Livery AureliaAir = new Livery { Name = "AURELIA", Tail = "#0F6E66", Stripe = "#C9A227", Engine = "#F0F1F3", Text = "#0F6E66" };
         public static readonly Livery Nordvind = new Livery { Name = "NORDVIND", Tail = "#1D3F8A", Stripe = "#F2C230", Engine = "#1D3F8A", Text = "#1D3F8A" };
         public static readonly Livery Skyline = new Livery { Name = "SKYLINE", Tail = "#5E3FA8", Stripe = "#29B6C9", Engine = "#F0F1F3", Text = "#5E3FA8" };
@@ -221,7 +221,7 @@ namespace PocketPet
         }
 
         /// Painted lettering (no board): text on a world-space canvas.
-        public static void Letters(Transform parent, Vector3 local, float yaw, string text, string hex, float width, float height)
+        public static RectTransform Letters(Transform parent, Vector3 local, float yaw, string text, string hex, float width, float height)
         {
             var cgo = new GameObject("Letters " + text, typeof(RectTransform));
             cgo.transform.SetParent(parent, false);
@@ -234,8 +234,8 @@ namespace PocketPet
             rt.localRotation = Quaternion.Euler(0, yaw + 180, 0);
             var label = Ui.Label("Name", rt, text, Mathf.RoundToInt(height * 80), Shapes.Hex(hex), true);
             Ui.Stretch(label.rectTransform);
-            label.horizontalOverflow = HorizontalWrapMode.Overflow;
-            cgo.AddComponent<OneSided>().Face = canvas;
+            Ui.Paint(label, text, 0, 0, height * 80, false);
+            cgo.AddComponent<OneSided>().Face = canvas; return rt;
         }
 
         /// Letters are flat pictures: seen from behind they'd read backwards, so there they don't show.

@@ -29,7 +29,8 @@ namespace PocketPet
         /// Interiors are built far away from the drivable world: past anything the town, the beltway
         /// (z 1340) and the hills behind it (z 1560) can reach or see. At z 1400 the airport's bigger
         /// map had trees standing in the clinic.
-        public const float Lift = 2700;
+        /// The town ends at z 2480 and its last ground at about 2620: past 2650 there are only rooms.
+        public const float Lift = 3600, From = 2650;
 
         /// slowly: hand the room back unfinished, to be put together a piece at a time (BuildSome).
         public static Workplace Build(Transform parent, string id, Vector3 origin, bool slowly = false)
@@ -43,13 +44,20 @@ namespace PocketPet
             if (id == "club") { w.W = ClubW; w.D = ClubD; }
             if (id == "lounge") { w.W = LoungeW; w.D = LoungeD; }
             if (id == "bowl") { w.W = BowlW; w.D = BowlD; }
-            if (id == "biz" && NextBizRoom == "casino") { w.W = CasinoW; w.D = CasinoD; }
+            if (id == "biz" && NextBizRoom == "casino") { w.W = CasinoW; w.D = AceD; }
+            if (id == "biz" && NextBizRoom == "bank") w.D = BankD;
             if (id == "biz" && NextBizRoom == "field") { w.W = FieldRoomSize.x; w.D = FieldRoomSize.y; }
             if (id == "gunroom") { w.W = HideTunnel + HideW; w.D = HideD; }
             if (id == "tower") { w.W = TowerW; w.D = TowerD; }
             if (id == "warehouse") { w.W = WareW; w.D = WareD; }
             if (id == "station") { w.W = StationW; w.D = StationD; }
             if (id == "residence") { w.W = ResW; w.D = ResD; }
+            if (id == "gala") { w.W = GalaW; w.D = GalaD; }
+            if (id == "evidence") { w.W = EvW; w.D = EvD; }
+            if (id == "hold") { w.W = HoldW; w.D = HoldD; }
+            if (id == "house") { w.W = HouseW; w.D = HouseD; }
+            if (id == "lockup") { w.W = LockW; w.D = LockD; }
+            if (id == "prison") { w.W = PenW; w.D = PenD; }
             if (id == "army") { w.W = CampW; w.D = CampD; }
             if (id.StartsWith("deploy")) { w.W = DeployW; w.D = DeployD; }
             if (id == "fleet") { w.W = FleetW; w.D = FleetD; }
@@ -62,6 +70,7 @@ namespace PocketPet
             if (id == "citytrain") { w.W = CityW; w.D = CityD; }
             if (id == "towercab") { w.W = CabW; w.D = CabW; }
             if (id == "cabin") { w.W = CabinW; w.D = CabinD; }
+            if (id.StartsWith("under")) { var size = UnderSize(id); w.W = size.x; w.D = size.y; }
             w.Grid = new HouseGrid((int)origin.x, (int)origin.z, (int)w.W, (int)w.D);
             for (int x = 0; x < w.W; x++) for (int z = 0; z < w.D; z++) w.Grid.SetFloor(new Vector2Int((int)origin.x + x, (int)origin.z + z), true);
             switch (id)
@@ -77,6 +86,12 @@ namespace PocketPet
                 case "warehouse": w.steps = w.WarehouseSteps(); break;
                 case "station": w.steps = w.TunnelStationSteps(); break;
                 case "residence": w.steps = w.ResidenceSteps(); break;
+                case "gala": w.steps = w.GalaSteps(); break;
+                case "evidence": w.steps = w.EvidenceSteps(); break;
+                case "hold": w.steps = w.HoldSteps(); break;
+                case "house": w.steps = w.HouseSteps(); break;
+                case "lockup": w.steps = w.LockupSteps(); break;
+                case "prison": w.steps = w.PrisonSteps(); break;
                 case "gunroom": w.GunRoom(); break;
                 case "club": w.steps = w.ClubSteps(); break;
                 case "lounge": w.steps = w.LoungeSteps(); break;
@@ -96,9 +111,10 @@ namespace PocketPet
                 case "citytrain": w.steps = w.CitySteps(); break;
                 case "towercab": w.TowerCab(); break;
                 case "cabin": w.Cabin(); break;
+                case var u when u.StartsWith("under"): w.steps = w.UnderSteps(); break;
             }
             // The airport's own places are always built a piece at a time by whoever asks for them.
-            if (!slowly && !id.StartsWith("air") && !id.StartsWith("concourse") && id != "citytrain" && id != "greathall" || !slowly && id == "airhotel") w.FinishBuilding();
+            if (!slowly && !id.StartsWith("air") && !id.StartsWith("concourse") && id != "citytrain" && id != "greathall" && !id.StartsWith("under") || !slowly && id == "airhotel") w.FinishBuilding();
             return w;
         }
 
@@ -112,6 +128,7 @@ namespace PocketPet
         GameObject Put(string[] names, Vector3 local, float facing, Vector3 size, bool block = true)
         {
             var go = Fitted(names, local, facing, size) ?? Loose(names, local, facing + 180, size);
+            if (names[0] == "punchBag") go.AddComponent<BagSway>();
             if (block) Block(local, facing, size);
             return go;
         }
@@ -238,7 +255,7 @@ namespace PocketPet
 
         Avatar Person(string id, string name, string model, int skin, int hair, int top, int bottom, Vector3 local, float yaw, bool sitting, float seat = 0.48f)
         {
-            var a = Avatar.Spawn(root, model, skin, hair, top, bottom, name);
+            var a = Avatar.Spawn(root, model, skin, hair, top, bottom, name); if (id.StartsWith("clerk") || id.StartsWith("cashier") || id.StartsWith("barista") || id.StartsWith("teller")) Keeper.On(a, id.StartsWith("teller"));
             var at = O + local;
             a.transform.position = sitting ? at + Vector3.up * (seat + Sim.SitLift) : at;
             a.transform.rotation = Quaternion.Euler(0, yaw, 0);
@@ -269,7 +286,7 @@ namespace PocketPet
             for (int z = z0; z < z1; z++) if (System.Array.IndexOf(gaps, z) < 0) Grid.SetWall(new Vector2Int((int)O.x + x - 1, (int)O.z + z), new Vector2Int((int)O.x + x, (int)O.z + z), true);
         }
 
-        public void Daylight(float dark) { if (Id == "army") CampDaylight(dark); if (Id.StartsWith("deploy")) DeployDaylight(dark); if (Id == "fleet") FleetDaylight(dark); if (TowerKind >= 0 || Id == "tower") TowerDaylight(dark); if (windows != null) Shapes.SetColor(windows, Color.Lerp(Shapes.Hex("#CBE8F7"), Shapes.Hex("#1E2A50"), dark)); }
+        public void Daylight(float dark) { if (Id == "prison") PrisonDaylight(dark); if (Id == "army") CampDaylight(dark); if (Id.StartsWith("deploy")) DeployDaylight(dark); if (Id == "fleet") FleetDaylight(dark); if (TowerKind >= 0 || Id == "tower") TowerDaylight(dark); if (windows != null) Shapes.SetColor(windows, Color.Lerp(Shapes.Hex("#CBE8F7"), Shapes.Hex("#1E2A50"), dark)); }
 
         // ---------- Hearth Kitchen ----------
 
@@ -627,6 +644,7 @@ namespace PocketPet
             Station(board, "board", "Case board", V(8.0f, 0, 10.6f), 0);
 
             yield return null;
+            EvidenceDoorway(); yield return null;
             // The garage at the right with the cruiser.
             Look.Ground(root, new Rect(O.x + 12.5f, O.z + 3.2f, 5.5f, 6.4f), 0.005f, Look.Tile("#8D9299", "#7E848C", 1f), "Garage floor");
             yield return null;

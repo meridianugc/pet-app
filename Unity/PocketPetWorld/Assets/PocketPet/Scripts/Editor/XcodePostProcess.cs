@@ -26,6 +26,21 @@ namespace PocketPet.EditorTools
             Debug.Log("[PocketPet] The game picks its own pace on a hot phone.");
         }
 
+        /// The picture iOS shows by itself while it opens the app: the same dark as the loading screen that follows
+        /// it (PocketPetLoading.mm), so one runs into the other without a flash.
+        static void DarkLaunch(string path)
+        {
+            int n = 0;
+            foreach (var file in Directory.GetFiles(path, "LaunchScreen*.storyboard"))
+            {
+                string text = File.ReadAllText(file), was = text;
+                text = Regex.Replace(text, "<color key=\"backgroundColor\"[^>]*/>", "<color key=\"backgroundColor\" red=\"0.043\" green=\"0.055\" blue=\"0.078\" alpha=\"1\" colorSpace=\"custom\" customColorSpace=\"sRGB\"/>");
+                text = Regex.Replace(text, "<imageView (?!hidden)", "<imageView hidden=\"YES\" ");
+                if (text != was) { File.WriteAllText(file, text); n++; }
+            }
+            if (n == 0) Debug.LogWarning("[PocketPet] No launch screen found to darken."); else Debug.Log("[PocketPet] " + n + " launch screens darkened.");
+        }
+
         [PostProcessBuild(100)]
         public static void OnPostprocessBuild(BuildTarget target, string path)
         {
@@ -60,9 +75,11 @@ namespace PocketPet.EditorTools
                     File.WriteAllText(umbrella, text + "\n#import <UnityFramework/PocketPetBridge.h>\n");
             }
             OwnPace(path);
+            DarkLaunch(path);
             string plistPath = Path.Combine(path, "Info.plist");
             var plist = new PlistDocument();
             plist.ReadFromFile(plistPath);
+            plist.root.SetString("NSPhotoLibraryAddUsageDescription", "Photo mode saves the pictures you take in the game to your Photos.");
             plist.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
             plist.root.SetString("CFBundleDisplayName", "Pocket Pet");
             // Lets the game pick any beat the screen can show, so it can hold an even 40 frames a second

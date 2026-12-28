@@ -102,7 +102,7 @@ namespace PocketPet
             EnterBiz("golf");
             yield return snap("525-club-inside", 3f);
             LeaveBiz();
-            OpenEmpire();
+            OpenBusinesses();
             yield return snap("526-empire-app", 1.4f);
             Hud.CloseModal();
         }

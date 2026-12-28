@@ -11,6 +11,8 @@ namespace PocketPet
     {
         public string DogName;
         public Transform Owner;
+        /// Loose and on its own: trots here.
+        public Vector3? Roam;
         public float Side = 1;            // which side of you it walks on
         PlayableGraph graph;
         AnimationMixerPlayable mixer;
@@ -83,7 +85,7 @@ namespace PocketPet
 
         void OnDestroy() { if (graph.IsValid()) graph.Destroy(); }
 
-        void Play(string clip) { if (slots.ContainsKey(clip)) current = clip; }
+        public void Play(string clip) { if (slots.ContainsKey(clip)) current = clip; }
 
         void Update()
         {
@@ -111,7 +113,20 @@ namespace PocketPet
                 leash.SetPosition(0, transform.position + transform.forward * 0.35f + Vector3.up * 0.5f);
                 leash.SetPosition(1, o + Vector3.up * 0.95f + Owner.right * 0.25f * Side);
             }
-            else if (leash != null) leash.enabled = false;
+            else
+            {
+                if (leash != null) leash.enabled = false;
+                if (Roam != null)
+                {
+                    var d = Roam.Value - transform.position; float dist = new Vector2(d.x, d.z).magnitude;
+                    if (dist > 0.25f)
+                    {
+                        transform.position = Vector3.MoveTowards(transform.position, Roam.Value, 2.1f * Time.deltaTime); d.y = 0;
+                        transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(d), Time.deltaTime * 6); Play("walk"); sniff = 0;
+                    }
+                    else Play((sniff += Time.deltaTime) > 0.8f ? "idle_2_headlow" : "idle");
+                }
+            }
 
             if (graph.IsValid())
                 foreach (var kv in slots)

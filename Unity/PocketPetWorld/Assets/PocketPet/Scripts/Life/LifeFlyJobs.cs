@@ -24,6 +24,12 @@ namespace PocketPet
         const float JumpFrom = 610;          // 2,000 feet
 
         bool PlaneTwin => flySky != null && flySky.Twin;
+        /// The Nightjar out of Hangar Zero.
+        bool PlaneDark => flySky != null && flySky.Dark;
+        /// An airliner (Airframe.cs), lent to you by the airline.
+        bool PlaneBig => flySky != null && flySky.Big;
+        /// She's out, and your own plane (if you have one) is put aside; it was standing out somewhere itself.
+        bool lentOut, lentPlaneOut;
 
         Vector3? SightAt(string name) { foreach (var (at, _, n) in Town.Pins) if (n == name) return new Vector3(at.x, 0, at.y); return null; }
 
@@ -72,21 +78,21 @@ namespace PocketPet
 
         void FlyJobTick(float dt)
         {
-            var j = flyJob; if (j == null || flyer == null) return; var f = flyer; j.Flown += dt; if (j.Kind == 3) RunTick(dt, j);
+            var j = flyJob; if (j == null || flyer == null) return; var f = flyer; j.Flown += dt; if (j.Kind == 3) RunTick(dt, j); else if (j.Kind == 5) { NightTick(dt, j); if (flyJob != j) return; }
             // What they feel: steep banks, being pressed into the seat or lifted out of it, the shaking before a stall.
             float rough = Mathf.InverseLerp(38, 54, Mathf.Abs(f.Bank)) * 0.05f + Mathf.InverseLerp(1.5f, 2.3f, f.Load) * 0.12f + Mathf.InverseLerp(0.55f, 0, f.Load) * (f.OnGround ? 0 : 0.12f) + (f.Stalled ? 0.22f : 0);
             j.Mood = Mathf.Clamp01(j.Mood - rough * dt * (j.Kind == 1 ? 0.3f : 1) + (rough <= 0 && !f.OnGround ? 0.006f * dt : 0));
-            if (rough > 0.09f && Time.time > jobSaid && j.Kind != 1 && j.Kind != 3) { jobSaid = Time.time + 14; Hud.Say(f.Stalled ? "\"Is it supposed to shake like that?!\"" : "\"Whoa, easy up there!\"", Hud.Coral, 2.2f); }
+            if (rough > 0.09f && Time.time > jobSaid && j.Kind != 1 && j.Kind != 3 && j.Kind != 5) { jobSaid = Time.time + 14; Hud.Say(f.Stalled ? "\"Is it supposed to shake like that?!\"" : "\"Whoa, easy up there!\"", Hud.Coral, 2.2f); }
             var s = j.Next;
             if (s != null && !f.OnGround)
             {
                 var to = s.At - f.Pos; float high = f.Pos.y - s.At.y; to.y = 0; bool over = to.magnitude < s.Near && high < s.High && high > s.Low;
-                if (j.Kind == 1) On(jumpButton.gameObject, over); else if (over) { if (j.Kind == 3) HookLoad(s); else Saw(s); }
+                if (j.Kind == 1) On(jumpButton.gameObject, over); else if (over) { if (j.Kind == 3) HookLoad(s); else if (j.Kind == 5) CatchLoad(s); else Saw(s); }
             }
             else if (jumpButton != null) On(jumpButton.gameObject, false);
             JobHudTick(j);
             // Down where they wanted to go and standing still: that's the job.
-            if (!j.Down && s == null && f.OnGround && f.V < 0.7f && f.Lever < 0.05f && StripAt(f.Pos, j.Land == Strips()[0] ? 70 : 14) == j.Land) JobDone(j);
+            if (!j.Down && j.Kind != 5 && s == null && f.OnGround && f.V < 0.7f && f.Lever < 0.05f && StripAt(f.Pos, j.Land == Strips()[0] ? 70 : 14) == j.Land) JobDone(j);
         }
 
         /// Close enough for pictures: they lean to the window and shoot.
@@ -202,7 +208,7 @@ namespace PocketPet
         /// The flight's over, one way or another.
         void EndJob(bool wreck)
         {
-            var j = flyJob; flyJob = null; JobHud(false); if (j != null && j.Kind == 3) { RunOver(); if (!j.Down && !wreck) Toast(j.Next == null ? "You left the load in the plane. Los Halcones came and took it back." : "You never made it to the boat.", true); return; }
+            var j = flyJob; flyJob = null; JobHud(false); if (j != null && j.Kind == 5) { NightOver(j, wreck); return; } if (j != null && j.Kind == 3) { RunOver(); if (!j.Down && !wreck) Toast(j.Next == null ? "You left the load in the plane. Los Halcones came and took it back." : "You never made it to the boat.", true); return; }
             if (j != null)
             {
                 if (!j.Down) { foreach (var a in j.Aboard) if (a != null) Destroy(a.gameObject); j.Aboard.Clear(); if (!wreck) Toast("You left before the job was done. Nobody pays for that.", true); }
@@ -211,21 +217,32 @@ namespace PocketPet
 
         string KestrelBlock() => FieldTier < 2 ? "Needs a paved runway" : Save.kestrelBackDay > Save.day ? "In the shop" : null;
 
+        string LinerBlock() => FieldTier < 3 ? "Needs the long runway" : Save.linerBackDay > Save.day ? "In the shop" : null;
+
+        /// Maple Air's 737, standing at the start of the runway with the engines ready. It's the airline's, like the Kestrel is the field's.
+        void FlyLiner()
+        {
+            if (InPlane || fieldFlying || fieldPlane == null || planeOut || FlyBlock(Save) != null || LinerBlock() != null) return;
+            TwinGone(); keptPlane = fieldPlane; keptPlane.gameObject.SetActive(false); fieldPlane = Skylark.Build(fieldRoot.transform, new Vector3(Town.FieldRunX, 0, RunZ0(3) + 34), 0, AirSpec.Medium, Jet.MapleAir).transform;
+            BoardPlane(); if (!InPlane) { PutKestrelAway(); return; }
+            flyer.FlapSetting = 1; Hud.Say("One notch of flaps, full power, and pull up at " + Mathf.RoundToInt(flyer.LiftSpeed * FlightModel.ToKnots / 5) * 5 + " knots. Come in slow with all three.", Hud.Mint, 6);
+        }
+
         /// The Kestrel, standing where you left it. Your own plane comes back once you've walked away from it.
         Transform twinLeft;
-        void LeaveTwin() { if (keptPlane == null) return; twinLeft = fieldPlane; }
+        void LeaveTwin() { if (keptPlane == null && !lentOut) return; twinLeft = fieldPlane; }
         void TwinGone()
         {
             if (twinLeft == null) return; twinLeft = null; PlaneSolid(false); PutKestrelAway();
-            if (fieldPlane != null) { PlaneSolid(true); PlaneSpot(fieldPark, fieldParkYaw); }
+            if (fieldPlane != null) { PlaneSolid(true); if (planeOut) { planeAt = fieldPlane.position; planeAtYaw = fieldPlane.eulerAngles.y; PlaneSpot(planeAt, planeAtYaw); } else PlaneSpot(fieldPark, fieldParkYaw); }
         }
 
         /// The Kestrel belongs to the field: the crew takes her, and your own plane stands where it stood.
         void PutKestrelAway()
         {
-            if (keptPlane == null) return;
+            if (keptPlane == null && !lentOut) return;
             if (fieldPlane != null && fieldPlane != keptPlane) Destroy(fieldPlane.gameObject);
-            fieldPlane = keptPlane; keptPlane = null; fieldPlane.gameObject.SetActive(true);
+            fieldPlane = keptPlane; keptPlane = null; if (fieldPlane != null) fieldPlane.gameObject.SetActive(true); if (lentOut) { lentOut = false; planeOut = lentPlaneOut; }
         }
 
         // ---------- On the screen ----------
@@ -238,7 +255,7 @@ namespace PocketPet
             if (!on || flyUi == null || flyJob == null) return; var mid = new Vector2(0.5f, 0.5f); var top = new Vector2(0.5f, 1);
             // The sights in a row, ticked off as you pass them, with how your passengers feel in front.
             int n = flyJob.Stops.Count; var pill = Ui.Panel("Job", flyUi, Hud.Glass, true); pill.raycastTarget = false; Ui.Shadow(pill, 0.25f, 5); jobUi = pill.rectTransform; Ui.Place(jobUi, top, new Vector2(0, 1), new Vector2(72, -36), new Vector2(82 + n * 74, 76));
-            if (flyJob.Kind == 3)
+            if (flyJob.Kind == 3 || flyJob.Kind == 5)
             {
                 // The coast guard's radar: the ring fills red while they can see you.
                 var bg = Ui.Rect("Radar", jobUi).gameObject.AddComponent<Image>(); bg.sprite = Icons.Ring(0.13f); bg.color = new Color(1, 1, 1, 0.2f); bg.raycastTarget = false; Ui.Place(bg.rectTransform, new Vector2(0, 0.5f), mid, new Vector2(42, 0), new Vector2(60, 60));
@@ -267,10 +284,10 @@ namespace PocketPet
         void JobHudTick(FlyJob j)
         {
             if (jobUi == null) return;
-            if (j.Kind == 3 && jobHeart != null) { jobHeart.fillAmount = flyRadar; jobHeart.color = flyRadar > 0.6f && Mathf.Repeat(Time.time, 0.4f) < 0.2f ? Color.white : Shapes.Hex("#FF3B30"); }
+            if ((j.Kind == 3 || j.Kind == 5) && jobHeart != null) { jobHeart.fillAmount = flyRadar; jobHeart.color = flyRadar > 0.6f && Mathf.Repeat(Time.time, 0.4f) < 0.2f ? Color.white : Shapes.Hex("#FF3B30"); }
             else if (jobHeart != null) { jobHeart.fillAmount = 0.08f + 0.92f * j.Mood; jobHeart.color = j.Mood > 0.7f ? Shapes.Hex("#FF5C7A") : j.Mood > 0.35f ? Hud.Gold : Hud.Coral; }
             var next = j.Next; for (int i = 0; i < jobPics.Count; i++) { var s = j.Stops[i]; var (back, art, tick) = jobPics[i]; back.color = s.Done ? new Color(1, 1, 1, 0.35f) : s == next ? Color.white : new Color(1, 1, 1, 0.65f); On(tick.gameObject, s.Done); }
-            Vector3 at = next != null ? next.At + Vector3.up * (j.Kind == 1 ? 0 : j.Kind == 3 ? 9 : 60) : j.Land.Mid + Vector3.up * 12; var cam = Rig.Cam; var v = cam.WorldToViewportPoint(at); float w = flyUi.rect.width, h = flyUi.rect.height;
+            Vector3 at = next != null ? next.At + Vector3.up * (j.Kind == 1 || j.Kind == 5 ? 0 : j.Kind == 3 ? 9 : 60) : (j.Kind == 5 ? HatchAt : j.Land.Mid) + Vector3.up * 12; var cam = Rig.Cam; var v = cam.WorldToViewportPoint(at); float w = flyUi.rect.width, h = flyUi.rect.height;
             var p = new Vector2((v.x - 0.5f) * w, (v.y - 0.5f) * h); if (v.z < 0) p = -p * 9; bool off = v.z < 0 || Mathf.Abs(p.x) > w * 0.5f - 60 || p.y > h * 0.5f - 60 || p.y < -h * 0.5f + 60;
             if (off) { float k = Mathf.Max(Mathf.Abs(p.x) / (w * 0.5f - 70), Mathf.Abs(p.y) / (h * 0.5f - 150), 1); p /= k; }
             // Clear of the row of pictures at the top.
@@ -278,7 +295,7 @@ namespace PocketPet
             var pic = ActIcons.Art(next != null ? next.Icon : j.Land.Icon); if (pic != null) { jobPinArt.sprite = pic; jobPinArt.color = Color.white; }
             float far = new Vector2(at.x - flyer.Pos.x, at.z - flyer.Pos.z).magnitude; bool jump = j.Kind == 1 && next != null && flyer.Pos.y < next.Low;
             jobFar.text = jump ? Mathf.RoundToInt(flyer.Pos.y * 3.28f / 50) * 50 + " / 2,000 ft" : far > 950 ? (far / 1609).ToString("0.0") + " mi" : Mathf.RoundToInt(far * 1.0936f / 10) * 10 + " yd";
-            On(jobPin.gameObject, !(next == null && flyer.OnGround && StripAt(flyer.Pos, 40) == j.Land));
+            On(jobPin.gameObject, j.Kind == 5 || !(next == null && flyer.OnGround && StripAt(flyer.Pos, 40) == j.Land));
             jumpButton.transform.localScale = Vector3.one * (1 + 0.05f * Mathf.Sin(Time.time * 8));
         }
     }

@@ -17,7 +17,7 @@ namespace PocketPet
     public partial class Town
     {
         public const float I10WZ = -30, Exit7X = -440, I10WEndX = -1236, I10WEndZ = -110.1f, TunnelEastX = -670, TunnelWestX = -1045;
-        const float TubeHalf = 12.6f;
+        const float TubeHalf = 12.6f; public const float WestTubeHalf = TubeHalf;
         public Way I10W4a, I10W4b, I10E0a, I10E0b;
         public readonly List<Way> I10WRamps = new List<Way>();
         Way i10Mid;
@@ -111,6 +111,7 @@ namespace PocketPet
                 Mtn.AddCut("Exit 76 south", c.P, 5);
             }
             i10wLast = Ways.Count;
+            WestDive.Plan();
             for (int i = i10wFirst; i < i10wLast; i++) Ways[i].OwnPiers = true;
             // Nothing stands in the way of the decks.
             PierKeepOut.Add(Rect.MinMaxRect(-505, I10WZ - 12, -489, I10WZ + 12));
@@ -176,6 +177,7 @@ namespace PocketPet
             Launch.Did("I-10 West piers");
             Tunnel(holder, i10Mid, tubeA, tubeB, "GRANITE PASS TUNNEL");
             Launch.Did("I-10 West tunnel");
+            WestLink(holder);
 
             const string Green = "#1F6B45";
             WayPanel Pn(string text, float lat = 0, float? arrow = 0, float width = 9) => new WayPanel { Lat = lat, Width = width, Text = text, Color = Green, Arrow = arrow };

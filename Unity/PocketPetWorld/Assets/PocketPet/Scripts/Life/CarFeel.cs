@@ -53,6 +53,8 @@ namespace PocketPet
         float RoadGrip()
         {
             if (Mtn.Snowy(transform.position)) return Spec.OffRoad ? 0.8f : 0.55f;
+            float deep = Season.DeepAt(transform.position);
+            if (deep > 0.12f) return Mathf.Lerp(0.86f, Spec.OffRoad ? 0.82f : 0.62f, deep);
             return 1 - Surf.Wet * (Spec.OffRoad ? 0.2f : 0.3f);
         }
 

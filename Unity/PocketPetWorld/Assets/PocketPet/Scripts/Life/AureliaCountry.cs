@@ -107,6 +107,8 @@ namespace PocketPet
             var sea = EuroTex.Water("#2E8FA0");
             for (float z = -400; z < 1500; z += 200) K(-2900, z + 100).Ground(sea, L.R(-3000, z, -2560, Mathf.Min(z + 200, 1500)), Town.OceanY, 0.25f);
             L.Water.Add(L.R(-3000, -400, SeaEdge - 6, 1500));
+            // At its south end the sea bed comes up out of the water: dry as far as you see sand.
+            for (float z = -400; z < -200; z += 2) { float x = -3000; while (x < SeaEdge - 6 && Height(x, z + 1) < Town.OceanY + 0.02f) x += 0.5f; if (x < SeaEdge - 6) L.Dry.Add(L.R(x, z, SeaEdge - 5, z + 2)); }
             // Striped umbrellas in rows with their sunbeds, and fishing boats pulled up on the sand.
             string[] stripes = { "#E9762B", "#2F8F6B", "#E8D44D", "#3A6FB5", "#D94F5C" };
             for (float z = 380; z < 860; z += 7)
@@ -328,7 +330,7 @@ namespace PocketPet
             L.Water.Add(L.R(1400, -1500, 3000, 400));
             var shore = Shapes.Mat(Shapes.Hex("#A99D84"), 0.1f);
             // The mainland shore along the city's edge.
-            K(1350, -500).Box(stone, P(1402, -0.6f, -550), new Vector3(4, 1.4f, 1900), 0, 0.5f);
+            K(1350, -500).Box(stone, P(1402, -0.6f, -550), new Vector3(4, 1.4f, 1900), 0, 0.5f); L.Dry.Add(L.R(1399, -1500, 1403.8f, 400));
             // The causeway from the city to the island.
             L.Dry.Add(L.R(1390, -308, IsW + 2, -292));
             for (float x = 1400; x < IsW; x += 100)
@@ -342,7 +344,9 @@ namespace PocketPet
                 Lamp(k, P(x + 25, -307.2f)); Lamp(k, P(x + 75, -292.8f));
             }
             L.Roads.Add(L.R(1300, -306, IsW, -294));
-            Solid(1390, -308.2f, IsW, -307.4f); Solid(1390, -292.6f, IsW, -291.8f);
+            // The back of a corner house in Oltrefiume, between its two neighbours: the yard stops at a wall there.
+            K(623, -222).Box(EuroTex.Stone("#CDBFA2"), P(623.3f, 6, -221.35f), new Vector3(3.9f, 12, 0.24f), 0, 0.5f);
+            Solid(1399.6f, -308.2f, IsW, -307.4f); Solid(1399.6f, -292.6f, IsW, -291.8f);
             yield return null;
 
             // The island: blocks of palazzi between little canals (rii) and lanes (calli).

@@ -105,6 +105,12 @@ namespace PocketPet
             w.Grid.Block(HouseGrid.ToCell(P(5.4f, 0, 1.2f))); w.Grid.Block(HouseGrid.ToCell(P(5.4f, 0, 4.8f)));
             // The stairs up to the street, behind an arch.
             k.Box(dark, Q(0.05f, 1.5f, 3), V(0.1f, 3, 3.4f), 0, 0.5f); for (int i = 0; i < 9; i++) k.Box(conc, Q(0.12f, 0.12f + i * 0.27f, 3), V(0.12f - i * 0.008f, 0.2f, 3.2f), 0, 0.5f); foreach (var z in new[] { 1.2f, 4.8f }) k.Box(trim, Q(0.15f, 1.6f, z), V(0.35f, 3.2f, 0.25f), 0, 0.5f); k.Box(trim, Q(0.15f, 3.25f, 3), V(0.35f, 0.3f, 3.85f), 0, 0.5f); k.Box(glow, Q(0.2f, 2.95f, 3), V(0.12f, 0.1f, 3.2f), 0, 0.5f);
+            // A glass rail along the edge, open where the doors stop, with a lit post each side.
+            foreach (var (a, b) in new[] { (0.1f, DoorX[0] - 1.15f), (DoorX[0] + 1.15f, DoorX[1] - 1.15f), (DoorX[1] + 1.15f, 39.9f) })
+            {
+                float l = b - a; k.Box(Town.Fit.HouseGlass, Q((a + b) / 2, 0.6f, 6.1f), V(l, 0.94f, 0.014f)); k.Tube(steel, Q(a, 1.1f, 6.1f), Q(b, 1.1f, 6.1f), 0.03f, 8); int posts = Mathf.Max(2, Mathf.RoundToInt(l / 2)); for (int i = 0; i <= posts; i++) k.Box(steel, Q(Mathf.Lerp(a, b, i / (float)posts), 0.55f, 6.1f), V(0.05f, 1.1f, 0.05f), 0, 0.5f, true, true);
+            }
+            foreach (var d in DoorX) foreach (var e in new[] { -1.12f, 1.12f }) { k.Box(steel, Q(d + e, 0.62f, 6.1f), V(0.16f, 1.24f, 0.2f), 0, 0.5f, true, true); k.Box(accent, Q(d + e, 0.7f, 5.99f), V(0.08f, 0.8f, 0.02f), 0, 0.5f, true, true); }
             // The rails.
             k.Ground(dark, new Rect(w.O.x + o - 12, w.O.z + 7, 64, 6), -1.1f, 0.5f); foreach (var z in new[] { 8.3f, 9.9f }) k.Box(steel, Q(20, -1.0f, z), V(64, 0.16f, 0.1f), 0, 0.5f);
             k.Build(home, "Platform parts", false, true);

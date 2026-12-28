@@ -152,7 +152,8 @@ namespace PocketPet
             if (mb.V.Count == 0) return null;
             var mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32 };
             if (live) MeshPack.Live.Add(mesh);
-            mesh.SetVertices(mb.V); mesh.SetUVs(0, mb.U); mesh.SetNormals(mb.N); mesh.SetTriangles(mb.T, 0);
+            if (live) MeshPack.Plain(mesh, mb.V, mb.N, mb.U, mb.T);
+            else { mesh.SetVertices(mb.V); mesh.SetUVs(0, mb.U); mesh.SetNormals(mb.N); mesh.SetTriangles(mb.T, 0); }
             mesh.RecalculateBounds(); MeshPack.Early(mesh);
             var go = new GameObject(name);
             go.transform.SetParent(parent != null ? parent : pineRoot, false);
@@ -176,8 +177,8 @@ namespace PocketPet
             Launch.Did("mountain roads");
             Launch.Run(SnowShed, Lookouts, PassSigns, CrystalLake, PineTown, PinecrestMountain, PinecrestBiz, Forest);
             // The map: snow country, the valley and the lake.
-            Map.Add((Rect.MinMaxRect(World.xMin, Mtn.South, Mtn.East, World.yMax), Shapes.Hex("#DCE3EA"), 1));
-            Map.Add((Rect.MinMaxRect(Mtn.Valley.xMin + 10, Mtn.Valley.yMin + 10, Mtn.Valley.xMax, Mtn.Valley.yMax - 10), Shapes.Hex("#EEF2F5"), 1));
+            Map.Add((Rect.MinMaxRect(World.xMin, Mtn.South, Mtn.East, Mtn.NorthEnd), Shapes.Hex("#A9BACA"), 1));
+            Map.Add((Rect.MinMaxRect(Mtn.Valley.xMin + 10, Mtn.Valley.yMin + 10, Mtn.Valley.xMax, Mtn.Valley.yMax - 10), Shapes.Hex("#BCCAD8"), 1));
             Map.Add((Rect.MinMaxRect(Mtn.LakeC.x - Mtn.LakeR.x * 0.85f, Mtn.LakeC.y - Mtn.LakeR.y * 0.85f, Mtn.LakeC.x + Mtn.LakeR.x * 0.85f, Mtn.LakeC.y + Mtn.LakeR.y * 0.85f), MapWater, 4));
             Pins.Add((new Vector2(-1270, PineMainZ), Shapes.Hex("#3E7A5A"), "Pinecrest"));
             Pins.Add((new Vector2(-850, 430), Shapes.Hex("#6B7B8C"), "Pinecrest Pass summit"));
@@ -269,10 +270,10 @@ namespace PocketPet
         {
             var mat = MountainMat();
             // A fine mesh inside the world, a coarse one for the backdrop peaks past its edge.
-            Chunks(Rect.MinMaxRect(World.xMin, Mtn.Field.yMin, Mtn.East, World.yMax), 5, 121, mat, true);
+            Chunks(Rect.MinMaxRect(World.xMin, Mtn.Field.yMin, Mtn.East, Mtn.NearN), 5, 121, mat, true);
             Chunks(Rect.MinMaxRect(Mtn.Field.xMin, Mtn.Field.yMin, World.xMin + 5, Mtn.Field.yMax), 12, 180, mat, false);
-            RockOverMouths(mat);
-            if (World.yMax < Mtn.Field.yMax) Chunks(Rect.MinMaxRect(World.xMin, World.yMax - 5, Mtn.East, Mtn.Field.yMax), 12, 180, mat, false);
+            RockOverMouths(mat); RockFace(PrisonBasin, 46);
+            if (Mtn.NearN < Mtn.Field.yMax) Chunks(Rect.MinMaxRect(World.xMin, Mtn.NearN - 5, Mtn.East, Mtn.Field.yMax), 12, 180, mat, false);
         }
 
         void Chunks(Rect area, float step, float size, Material mat, bool roads)
@@ -386,6 +387,7 @@ namespace PocketPet
                         if (p.Name == "Pinecrest Pass" && Mathf.Abs(c0.y - 430) < 1 && c0.x < -795 && c0.x > -905) continue;   // in the snow shed
                         if (p.Name == "Pinecrest Pass" && side > 0 == (right.y > 0) && Mathf.Abs(c0.y - 400) < 1 && Mathf.Abs(c0.x - StripRoadX) < 9) continue;   // the dragway gate
                         if (p.Name == "Pinecrest Pass" && side > 0 != (right.y > 0) && Mathf.Abs(c0.y - 400) < 1 && Mathf.Abs(c0.x - DriftGateX) < 9) continue;   // the drift park gate
+                        if (p.Name == "Pinecrest Pass" && Mathf.Abs(c0.y - 400) < 1 && (side > 0 == (right.y > 0) ? Mathf.Abs(c0.x - LegendsDoorX) < 6 : Mathf.Abs(c0.x - IronDoorX) < 5.5f)) continue;   // the drives into Legends and Iron Horse
                         float n0 = Mathf.PerlinNoise(c0.x * 0.2f, c0.y * 0.2f) * 0.35f, n1 = Mathf.PerlinNoise(c1.x * 0.2f, c1.y * 0.2f) * 0.35f;
                         var in0 = OnRoad(c0 + right * side * (half + 0.1f), 0.05f); var in1 = OnRoad(c1 + right * side * (half + 0.1f), 0.05f);
                         var top0 = OnRoad(c0 + right * side * (half + 0.9f), 0.35f + n0); var top1 = OnRoad(c1 + right * side * (half + 0.9f), 0.35f + n1);
@@ -721,7 +723,7 @@ namespace PocketPet
                         if (at.x < cx || at.x >= cx + Chunk || at.z < cz || at.z >= cz + Chunk) continue;
                         float tw = at.x * 1.7f + at.z, r = tall * 0.29f; trunk.Cone(at, 0.35f, 0, tall * 0.35f, 5, tw); PlantFir(At(at), at, tall, r, tw);
                     }
-                    for (int k = 0; k < 9; k++) if (patch[k] != null) { patch[k].Green = Emit(patch[k].G, k % 2 == 0 ? green : dark, "Pines", true, null, true)?.GetComponent<MeshFilter>().sharedMesh; patch[k].Snow = Emit(patch[k].S, PineSnow, "Snow on the pines", false, null, true)?.GetComponent<MeshFilter>().sharedMesh; }
+                    for (int k = 0; k < 9; k++) if (patch[k] != null) { patch[k].Green = Emit(patch[k].G, k % 2 == 0 ? green : dark, "Pines", true, null, true)?.GetComponent<MeshFilter>().sharedMesh; patch[k].Snow = Emit(patch[k].S, PineSnow, "Snow on the pines", false, null, true)?.GetComponent<MeshFilter>().sharedMesh; patch[k].G = patch[k].S = null; }
                     Emit(a, green, "Pines", inside);
                     Emit(b, dark, "Pines", inside);
                     Emit(snow, PineSnow, "Snow on the pines");

@@ -22,6 +22,9 @@ namespace PocketPet
 
         public const float G = 9.81f, Air = 1.225f, ToKnots = 1.944f, Ceiling = 1200;
         public float Mass = 1080, Wing = 16.2f, Pull = 3500, Watts = 95000, Quick = 1, Base = 1.95f, TooFast = 78;
+        /// How hard the brakes hold, how much of the lift is left on the ground once the spoilers are up, how far the nose
+        /// comes up on the runway and from what speed, the steepest climb it takes and how far it banks.
+        public float Grip = 0.5f, Spoiled = 1, MaxNose = 11, NoseFrom = 12, Steep = 21, Lean = 54;
         float Weight => Mass * G; const float Slope = 5;     // lift per radian
         /// The air it flies in, moving over the ground (metres a second). Close to the ground there's less of it.
         public Vector3 Wind;
@@ -31,6 +34,11 @@ namespace PocketPet
         public Vector3 Drift => OnGround ? Vector3.zero : Wind * Mathf.Lerp(0.35f, 1, Mathf.Clamp01((Pos.y - over) / 40)); float over;
 
         public static FlightModel Twin() => new FlightModel { Mass = 2900, Wing = 24, Pull = 12000, Watts = 340000, Quick = 0.72f, Base = 2.47f, TooFast = 92 };
+        /// The black jet: heavy, very strong, and happiest going fast. It still turns like something with a small wing.
+        public static FlightModel Dark() => new FlightModel { Mass = 5200, Wing = 44, Pull = 44000, Watts = 1700000, Quick = 1.05f, Base = 6.8f, TooFast = 130 };
+
+        /// A 737 half full: 58 tonnes. Its engines push harder than the real ones and it brakes harder, so 1,500 m is plenty.
+        public static FlightModel Medium() => new FlightModel { Mass = 58000, Wing = 125, Pull = 275000, Watts = 22000000, Quick = 0.55f, Base = 15.6f, TooFast = 172, Grip = 0.42f, Spoiled = 0.15f, MaxNose = 8.5f, NoseFrom = 52, Steep = 15, Lean = 36 };
 
         float F => FlapDeg / 30;
         float MaxLift => 1.62f + 0.75f * F;
@@ -63,18 +71,18 @@ namespace PocketPet
 
         void Roll(float dt, Vector2 stick, float ground, float rough, float q, float thrust)
         {
-            float lift = q * Wing * (ZeroLift + Slope * Pitch * Mathf.Deg2Rad), press = Mathf.Max(Weight - lift, 0);
+            float lift = q * Wing * (ZeroLift + Slope * Pitch * Mathf.Deg2Rad) * (Lever < 0.03f ? Spoiled : 1), press = Mathf.Max(Weight - lift, 0);
             float drag = q * Wing * (0.030f + 0.05f * F + 0.012f * (1 - Power));
             float slow = (rough > 0.5f ? 0.055f : 0.022f) * press + drag;
-            if (Lever < 0.03f) slow += 0.5f * press;                  // throttle all the way back holds the brakes
+            if (Lever < 0.03f) slow += Grip * press;                  // throttle all the way back holds the brakes
             float push = (thrust - (V > 0.02f ? slow : 0)) / Mass;
-            if (V <= 0.02f) push = thrust > (0.02f + (Lever < 0.03f ? 0.5f : 0)) * Weight ? thrust / Mass : 0;
+            if (V <= 0.02f) push = thrust > (0.02f + (Lever < 0.03f ? Grip : 0)) * Weight ? thrust / Mass : 0;
             V = Mathf.Max(0, V + push * dt);
             // The nose wheel turns a lot when you taxi and hardly at all at speed.
             SteerDeg = Mathf.MoveTowards(SteerDeg, stick.x * Mathf.Lerp(34, 2.2f, Mathf.Clamp01(V / 26)), dt * 60);
             Yaw += Mathf.Clamp(V * Mathf.Tan(SteerDeg * Mathf.Deg2Rad) / Base, -0.95f, 0.95f) * Mathf.Rad2Deg * dt;
             Bank = Mathf.MoveTowards(Bank, 0, dt * 25);
-            float up = stick.y > 0 ? stick.y * 11 * Mathf.Clamp01((V - 12) / 10) : 0;
+            float up = stick.y > 0 ? stick.y * MaxNose * Mathf.Clamp01((V - NoseFrom) / 10) : 0;
             Pitch = Mathf.MoveTowards(Pitch, up, dt * (up > Pitch ? 9 : 6));
             Gamma = 0; Alpha = Pitch; Load = 1; Climb = 0; Stalled = false;
             Shake = Mathf.Clamp01(V / 30) * (rough > 0.5f ? 0.55f : 0.16f);
@@ -88,13 +96,13 @@ namespace PocketPet
         {
             float high = Pos.y - ground, vs = StallSpeed, most = MaxLift;
             // How far it can bank and still hold itself up at this speed.
-            float spare = Mathf.Clamp(Weight / (0.90f * most * Mathf.Max(q, 1) * Wing), 0, 1), limit = Mathf.Clamp(Mathf.Acos(spare) * Mathf.Rad2Deg, 14, 54);
+            float spare = Mathf.Clamp(Weight / (0.90f * most * Mathf.Max(q, 1) * Wing), 0, 1), limit = Mathf.Clamp(Mathf.Acos(spare) * Mathf.Rad2Deg, 14, Lean);
             float bank = stick.x * limit;
             if (Stalled) bank += Mathf.Sin(Pos.x * 0.13f + Pos.z * 0.11f) * 16;
             Bank = Mathf.MoveTowards(Bank, bank, dt * Mathf.Min(78, 12 + Mathf.Abs(bank - Bank) * 2.6f) * Quick);
 
             // What the stick asks for: a climb or a dive. Hands off holds the height, or glides if there's no speed for that.
-            float want = stick.y > 0 ? stick.y * Mathf.Lerp(7, 21, Mathf.InverseLerp(28, 60, V)) : stick.y * 21;
+            float want = stick.y > 0 ? stick.y * Mathf.Lerp(7, Steep, Mathf.InverseLerp(28, 60, V)) : stick.y * Steep;
             if (stick.y < 0.12f) want = Mathf.Min(want, Mathf.Lerp(0, -9, (vs * 1.24f - V) / 2.6f));
             // Low, slow and the power off: it wants to land, and settles gently unless you hold it off.
             if (high < 16 && Power < 0.25f && V < vs * 1.75f && stick.y > -0.05f) want = Mathf.Min(want, want - Mathf.Asin(1.25f / Mathf.Max(V, 5)) * Mathf.Rad2Deg);

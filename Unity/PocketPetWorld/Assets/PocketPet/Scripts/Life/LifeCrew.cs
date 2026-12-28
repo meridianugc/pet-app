@@ -27,7 +27,7 @@ namespace PocketPet
 
         int TurfCount { get { int n = 0; foreach (var t in Save.turf) if (t > 0) n++; return n; } }
         int DealRank => TurfCount >= Blocks.Length ? 3 : TurfCount > 0 ? 2 : Save.dealSales >= CrewAt ? 1 : 0;
-        int CleanPerNight => (Save.lotOwned ? 600 : 0) + (Save.salonOwned ? 400 : 0) + (Save.standLevel >= 1 ? 150 : 0) + (Save.standLevel >= 3 ? 150 : 0) + (Save.shopLevel > 0 ? 250 : 0) + ClubCleanPerNight + (Save.dunesOwned ? DunesClean : 0) + RealtyCleanPerNight;
+        int CleanPerNight => (OwnsBlock(4) ? BankCleans : 0) + (Save.lotOwned ? 600 : 0) + (Save.salonOwned ? 400 : 0) + (Save.standLevel >= 1 ? 150 : 0) + (Save.standLevel >= 3 ? 150 : 0) + (Save.shopLevel > 0 ? 250 : 0) + ClubCleanPerNight + (Save.dunesOwned ? DunesClean : 0) + RealtyCleanPerNight;
 
         readonly List<Avatar> runnerBodies = new List<Avatar>();
         readonly GameObject[] flags = new GameObject[6];
@@ -114,7 +114,7 @@ namespace PocketPet
             t.Add(new Act
             {
                 Name = "Spray your tag · claim it · $" + ClaimPrice, Minutes = 10, Anim = "pickup", Loop = true, Line = "This corner's ours now.", Sound = "impactTin_medium_001",
-                Blocked = s => s.turf[k] > 0 ? "Already yours" : !s.dealOn ? "You're not in that game" : s.runners == 0 ? "Hire a runner first (Hustles > Crew)" : s.money + s.dirty < ClaimPrice ? "Not enough cash" : null,
+                Blocked = s => s.turf[k] > 0 ? "Already yours" : !s.dealOn ? "You're not in that game" : s.runners == 0 ? "Hire a runner first (Crew on your phone)" : s.money + s.dirty < ClaimPrice ? "Not enough cash" : null,
                 OnDone = l => l.ClaimBlock(k)
             });
             t.Add(new Act { Name = "Check on the corner", Minutes = 10, Main = Need.Social, Gain = 30, Line = "Everything good out here?", Blocked = s => s.turf[k] > 0 ? null : "Not your turf" });
@@ -254,7 +254,7 @@ namespace PocketPet
             if (report.Count == 0) return;
             lastCrewReport = string.Join("\n", report);
             // Into your Messages too, so you never miss it.
-            Notify("crew" + Save.day, "Crew report", string.Join(" ", report), "Crew", () => { hustlePage = 2; OpenHustles(); }, 6);
+            Notify("crew" + Save.day, "Crew report", string.Join(" ", report), "Crew", OpenCrewApp, 6);
         }
 
         // ---------- Phone cards ----------
@@ -275,11 +275,7 @@ namespace PocketPet
                     bool ok = Save.money + Save.dirty >= RunnerPrice;
                     buttons.Add(("Hire " + RunnerName(Save.runners) + " · $" + RunnerPrice, ok, () =>
                     {
-                        PayMixed(RunnerPrice);
-                        Save.runners++;
-                        Hud.CloseModal(); OpenHustles();
-                        Toast(RunnerName(Save.runners - 1) + " is on your crew. Keep them stocked.");
-                        foreach (var f in flags) if (f != null) f.SetActive(true);
+                        HireRunner();
                     }));
                 }
             }
@@ -366,7 +362,7 @@ namespace PocketPet
                 {
                     Save.runners--;
                     Save.runLost++;
-                    Notify("runpick" + Save.day + Save.runners, "Crew", RunnerName(Save.runners) + " got picked up by Maple Police. They're out of the crew. Hire someone new in Hustles > Crew.", "Crew", () => { hustlePage = 2; OpenHustles(); }, 6);
+                    Notify("runpick" + Save.day + Save.runners, "Crew", RunnerName(Save.runners) + " got picked up by Maple Police. They're out of the crew. Hire someone new in Crew on your phone.", "Crew", OpenCrewApp, 6);
                 }
             }
         }
@@ -379,7 +375,7 @@ namespace PocketPet
                 + (Save.dlrBags > 0 || Save.dlrLost > 0 ? " Your dealers bought " + Save.dlrBags + " bags wholesale for +$" + Save.dlrCash.ToString("N0") + "." + (Save.dlrLost > 0 ? " " + Save.dlrLost + " got raided." : "") : "")
                 + " Stash left: " + Stock() + ".";
             lastCrewReport = text;
-            Notify("runrep" + Save.runNight, "Crew report", text, "Crew", () => { hustlePage = 2; OpenHustles(); }, 6);
+            Notify("runrep" + Save.runNight, "Crew report", text, "Crew", OpenCrewApp, 6);
         }
 
         string RunnerList() { var l = new List<string>(); for (int i = 0; i < Save.runners; i++) l.Add(RunnerName(i)); return string.Join(", ", l); }
@@ -434,7 +430,7 @@ namespace PocketPet
                     Save.runnerPacks = p;
                     Hud.CloseModal();
                     Toast("Runners will carry " + p + (p == 1 ? " bag" : " bags") + " each a day. " + (risk >= 25 ? "That's risky with the heat this high." : risk <= 8 ? "Nice and quiet." : "Fair risk."), risk >= 25);
-                    hustlePage = 2; OpenHustles();
+                    OpenCrewApp();
                 }));
             }
             Tiles("How many bags does each runner sell a day?  ·  heat " + Mathf.RoundToInt(Save.heat), items, 3);
@@ -450,7 +446,7 @@ namespace PocketPet
             if (t == null) return;
             var act = t.Acts[0];
             string why = act.Blocked?.Invoke(Save);
-            Hud.OpenModal("Tag " + BlockName(b), new Vector2(820, 420), out var body);
+            Hud.OpenStory("triangular-flag", "Tag " + BlockName(b), new Vector2(820, 420), out var body);
             var text = Ui.Label("Text", body, "See the gray flag? Spray your crew's tag here and the block is yours. It pays $" + BlockCut + " a night, and your runners work it.\n\n" + (why != null ? "Can't yet: " + why + "." : "Costs $" + ClaimPrice + " (dirty cash first)."), 25, Color.white, false, TextAnchor.UpperLeft);
             Ui.Stretch(text.rectTransform, 0, 0, 0, 100);
             var go = Hud.Pill(body, why == null ? "Spray the tag" : "OK", why == null ? CrewColor : new Color(1, 1, 1, 0.14f), Color.white, 24, () =>

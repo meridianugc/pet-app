@@ -51,6 +51,41 @@ namespace PocketPet
             var t = Main(key);
             return sprites[key] = t != null ? Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0.5f, 0.5f), 100) : null;
         }
+
+        static readonly Dictionary<string, Sprite> shapes = new Dictionary<string, Sprite>();
+
+        /// The weapon alone, light on nothing, for buttons and the wheel: its picture with the backdrop taken away.
+        public static Sprite Shape(string key)
+        {
+            if (shapes.TryGetValue(key, out var s) && s != null) return s;
+            var t = Main(key); if (t == null) return null;
+            const int W = 256; int H = Mathf.Max(8, Mathf.RoundToInt(W * (float)t.height / t.width));
+            var rt = RenderTexture.GetTemporary(W, H, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); var was = RenderTexture.active;
+            Graphics.Blit(t, rt); RenderTexture.active = rt;
+            var cut = new Texture2D(W, H, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp }; cut.ReadPixels(new Rect(0, 0, W, H), 0, 0);
+            RenderTexture.active = was; RenderTexture.ReleaseTemporary(rt);
+            // The pale backdrop, from the edges in, for as long as it changes only a little at a time.
+            var px = cut.GetPixels32(); var back = new bool[px.Length]; var todo = new Stack<int>();
+            void Seed(int i) { if (!back[i]) { back[i] = true; todo.Push(i); } }
+            for (int x = 0; x < W; x++) { Seed(x); Seed((H - 1) * W + x); }
+            for (int y = 0; y < H; y++) { Seed(y * W); Seed(y * W + W - 1); }
+            while (todo.Count > 0)
+            {
+                int i = todo.Pop(), x = i % W, y = i / W; var a = px[i];
+                void Next(int j) { var b = px[j]; if (!back[j] && b.r > 150 && b.g > 150 && b.b > 150 && Mathf.Abs(a.r - b.r) <= 5 && Mathf.Abs(a.g - b.g) <= 5 && Mathf.Abs(a.b - b.b) <= 5) { back[j] = true; todo.Push(j); } }
+                if (x > 0) Next(i - 1); if (x < W - 1) Next(i + 1); if (y > 0) Next(i - W); if (y < H - 1) Next(i + W);
+            }
+            int x0 = W, x1 = 0, y0 = H, y1 = 0;
+            for (int i = 0; i < px.Length; i++)
+            {
+                if (back[i]) { px[i] = new Color32(255, 255, 255, 0); continue; }
+                int x = i % W, y = i / W; x0 = Mathf.Min(x0, x); x1 = Mathf.Max(x1, x); y0 = Mathf.Min(y0, y); y1 = Mathf.Max(y1, y);
+                byte g = (byte)(165 + Mathf.Min(150, (px[i].r + px[i].g + px[i].b) / 3) * 0.6f); px[i] = new Color32(g, g, g, 255);
+            }
+            if (x1 <= x0 || y1 <= y0) { UnityEngine.Object.Destroy(cut); return shapes[key] = Icon(key); }
+            cut.SetPixels32(px); cut.Apply(false, true);
+            return shapes[key] = Sprite.Create(cut, new Rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1), new Vector2(0.5f, 0.5f), 100, 0, SpriteMeshType.FullRect);
+        }
     }
 
     /// The gun counter: pick a type by its picture, browse the photos, open one for its gallery and stats.
@@ -239,7 +274,7 @@ namespace PocketPet
                     int face = own.Contains(Save.gun) ? Save.gun : own[own.Count - 1];
                     items.Add(new RadialDial.Item
                     {
-                        Label = Arms.Types[t].name, Sub = own.Count == 1 ? Arms.Guns[face].Name : own.Count + " guns", Art = GunArt.Icon(Arms.Guns[face].Key), Current = own.Contains(Save.gun),
+                        Label = Arms.Types[t].name, Sub = own.Count == 1 ? Arms.Guns[face].Name : own.Count + " guns", Art = GunArt.Shape(Arms.Guns[face].Key), Current = own.Contains(Save.gun),
                         Pick = () => { if (own.Count == 1) CarryGun(own[0]); else OpenWeaponWheel(k); },
                     });
                 }
@@ -251,15 +286,16 @@ namespace PocketPet
                     if (type >= 0 && Arms.Guns[g].Type != type) continue;
                     items.Add(new RadialDial.Item
                     {
-                        Label = Arms.Guns[g].Name, Sub = Save.ammo[Arms.Guns[g].Ammo] + " rounds", Art = GunArt.Icon(Arms.Guns[g].Key), Current = Save.gun == g,
+                        Label = Arms.Guns[g].Name, Sub = Save.ammo[Arms.Guns[g].Ammo] + " rounds", Art = GunArt.Shape(Arms.Guns[g].Key), Current = Save.gun == g,
                         Pick = () => CarryGun(k),
                     });
                 }
             if (type < 0) foreach (var i in Save.knives)
             {
                 int k = i;
-                items.Add(new RadialDial.Item { Label = Knives.All[k].Name, Sub = "Quiet", Art = GunArt.Icon(Knives.All[k].Key), Current = knifeOut && Save.knife == k, Pick = () => { Save.knife = k; knifeOut = true; Sfx("knife_block_b", 0.3f); } });
+                items.Add(new RadialDial.Item { Label = Knives.All[k].Name, Sub = "Quiet", Art = GunArt.Shape(Knives.All[k].Key), Current = knifeOut && Save.knife == k, Pick = () => { Save.knife = k; knifeOut = true; Sfx("knife_block_b", 0.3f); } });
             }
+            if (type < 0 && gunOut) items.Add(new RadialDial.Item { Label = "Put away", Sub = "Hands free", Art = Icons.Get("drop"), Pick = () => { gunOut = aimOn = aimHeld = firing = false; } });
             Hud.OpenDial(type < 0 ? "Your guns" : Arms.Types[type].name, items, new RadialDial.Options { Icon = "crosshair" });
         }
 

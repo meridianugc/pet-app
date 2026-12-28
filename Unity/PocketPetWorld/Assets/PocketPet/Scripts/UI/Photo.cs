@@ -55,8 +55,11 @@ namespace PocketPet
             else if (frames == 7)
             {
                 cam.enabled = false;
-                var rt = cam.targetTexture;
-                cam.targetTexture = null;
+                // Only the finished picture is kept: the four looks a dot and the depth it was shot with take ten times as much.
+                var shot = cam.targetTexture;
+                var rt = new RenderTexture(shot.width, shot.height, 0) { name = now.Key };
+                Graphics.Blit(shot, rt);
+                cam.targetTexture = null; shot.Release(); Destroy(shot);
                 album[now.Key] = rt;
                 foreach (var img in now.For) if (img != null) { img.texture = rt; img.enabled = true; }
                 Destroy(studio);

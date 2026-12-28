@@ -1,0 +1,258 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// Test tours of the West. "westlook" and "westfar": pictures at eye level and from afar, with draw counts, memory and
+    /// a walk down the pier (1700-1779). "westdrive": from Pinecrest through the tunnel, up the coast highway and home again,
+    /// watching for jolts, pieces that come too late and slow steps. "westmem": eight round trips, memory after each.
+    public partial class Life
+    {
+        /// Eye and target in shore metres (West.cs), heights above the ground there unless `up` says above zero.
+        static (string name, float hour, bool up, Vector3 eye, Vector3 target, float fov)[] WestViews(string tour) => tour == "westroads" ? WestRoadViews() : tour == "westlook" ? new[]
+        {
+            ("1700-pier-arch", 13f, false, V3(3, 1.7f, 74), V3(0, 7, 40), 66f),
+            ("1701-ocean-ave", 13f, false, V3(-30, 1.7f, 74), V3(-130, 5, 70), 66f),
+            ("1702-ocean-shops-close", 13f, false, V3(-150, 1.7f, 71), V3(-156, 2.8f, 82), 70f),
+            ("1703-santa-monica-blvd", 13f, false, V3(-196, 1.7f, 90), V3(-203, 6, 200), 66f),
+            ("1704-second-street", 13f, false, V3(-320, 1.7f, 130), V3(-420, 5, 141), 66f),
+            ("1705-park", 13f, false, V3(-260, 1.7f, 44), V3(-340, 3, 38), 70f),
+            ("1706-park-rail-view", 13f, false, V3(-420, 1.7f, 30), V3(-200, -14, -160), 70f),
+            ("1707-bridge-down", 13f, true, V3(0, 19.4f, 42), V3(0, 8, -60), 66f),
+            ("1708-pier-deck", 13f, true, V3(0, 8.7f, -50), V3(-4, 11, -150), 70f),
+            ("1709-pier-park", 13f, true, V3(8, 8.7f, -170), V3(-50, 16, -190), 74f),
+            ("1710-wheel", 13f, true, V3(-6, 8.7f, -224), V3(28, 22, -200), 78f),
+            ("1711-pier-end", 13f, true, V3(0, 8.7f, -285), V3(0, 8, -330), 70f),
+            ("1712-under-the-pier", 13f, false, V3(-30, 1.7f, -60), V3(10, 4, -120), 72f),
+            ("1713-beach", 13f, false, V3(-240, 1.7f, -70), V3(-60, 7, -160), 66f),
+            ("1714-beach-towers", 13f, false, V3(-420, 1.7f, -100), V3(-520, 3, -80), 66f),
+            ("1715-pch-south", 13f, false, V3(-380, 1.7f, -6), V3(-200, 7, 0), 66f),
+            ("1716-beach-houses", 13f, false, V3(-1216, 1.7f, West.C(-1216) - 4), V3(-1260, 4, West.C(-1260) - 22), 72f),
+            ("1717-houses-from-sand", 13f, false, V3(-1216, 1.7f, West.C(-1216) - 74), V3(-1270, 5, West.C(-1270) - 32), 72f),
+            ("1718-incline", 13f, false, V3(-660, 1.7f, 25), V3(-540, 6, 38), 66f),
+            ("1719-canyon", 13f, false, V3(-905, 1.7f, 30), V3(-890, 8, 200), 70f),
+            ("1720-chautauqua", 13f, false, V3(-1000, 1.7f, 138), V3(-940, -4, 90), 70f),
+            ("1721-palisades-street", 13f, false, V3(-1200, 1.7f, West.C(-1200) + 84), V3(-1300, 4, West.C(-1300) + 78), 66f),
+            ("1722-palisades-house", 13f, false, V3(-1226, 1.7f, West.C(-1226) + 84), V3(-1232, 4, West.C(-1232) + 60), 74f),
+            ("1723-sunset", 13f, false, V3(-1716, 1.7f, West.C(-1716) + 60), V3(-1722, 6, West.C(-1720) - 40), 70f),
+            ("1724-road-end", 13f, false, V3(-1800, 1.7f, West.C(-1800)), V3(-1850, 3, West.C(-1850)), 66f),
+            ("1725-tunnel-mouth", 13f, true, V3(West.TubeX - 6, 1.7f, 60), V3(West.TubeX, 6, 110), 70f),
+            ("1726-in-the-tunnel", 13f, true, V3(West.TubeX - 5, West.TubeY(330) + 1.7f, West.TubeEnd - 330), V3(West.TubeX - 3, 1, 200), 70f),
+            ("1730-pier-cafe", 13, true, V3(-20, 8.7f, -275), V3(-28, 8.6f, -293), 62f), ("1731-swing-ride", 13, true, V3(6, 8.7f, -270), V3(27, 13, -287), 62f),
+            ("1727-night-ocean-ave", 21.5f, false, V3(-30, 1.7f, 74), V3(-130, 5, 70), 66f),
+            ("1728-night-pier", 21.5f, true, V3(0, 8.7f, -60), V3(6, 14, -180), 70f),
+            ("1729-night-pch", 21.5f, false, V3(-380, 1.7f, -6), V3(-200, 7, 0), 66f),
+        } : new[]
+        {
+            ("1740-pier-from-above", 13f, true, V3(-190, 60, 30), V3(0, 6, -190), 62f),
+            ("1741-bay-from-pier", 13f, true, V3(-10, 9, -308), V3(-900, 40, 60), 62f),
+            ("1742-city-from-pier", 13f, true, V3(6, 9, -308), V3(10, 40, 100), 74f),
+            ("1743-downtown-from-bluffs", 13f, false, V3(-1215, 9, West.C(-1215) + 78), V3(0, 30, 420), 60f),
+            ("1744-coast-north", 13f, false, V3(-760, 1.7f, 34), V3(-1500, 20, -60), 60f),
+            ("1745-palisades-from-beach", 13f, false, V3(-1150, 1.7f, West.C(-1150) - 100), V3(-1350, 34, 60), 66f),
+            ("1746-mountains", 13f, true, V3(-700, 90, -500), V3(-1500, 90, 700), 62f),
+            ("1747-blocks-from-above", 13f, true, V3(-60, 95, -30), V3(-330, 18, 130), 62f),
+            ("1748-canyon-from-above", 13f, true, V3(-760, 95, -120), V3(-960, 6, 120), 62f),
+            ("1749-palisades-from-above", 13f, true, V3(-1060, 110, West.C(-1060) - 110), V3(-1300, 26, 30), 62f),
+            ("1750-sunset-blvd-from-above", 13f, true, V3(-1560, 105, West.C(-1560) - 120), V3(-1730, 6, 0), 62f),
+            ("1751-tunnel-from-above", 13f, true, V3(60, 60, -60), V3(West.TubeX, 6, 100), 62f),
+            ("1752-whole-mile", 13f, true, V3(-700, 420, -900), V3(-800, 0, 60), 74f),
+            ("1753-sundown-pier", 19.2f, false, V3(-150, 1.7f, -40), V3(0, 14, -220), 66f),
+            ("1754-sundown-bluffs", 19.2f, false, V3(-420, 1.7f, 30), V3(-60, 4, -260), 66f),
+            ("1755-sundown-pch", 19.2f, false, V3(-1080, 1.7f, West.C(-1080) - 5), V3(-1240, 14, West.C(-1240)), 62f),
+            ("1756-night-from-bluffs", 21.5f, false, V3(-1130, 2, West.C(-1130) + 62), V3(0, 20, 0), 60f),
+            ("1757-night-whole-pier", 21.5f, true, V3(-190, 60, 30), V3(0, 6, -190), 62f),
+        };
+
+        IEnumerator WestShots(Func<string, float, IEnumerator> snap, string folder)
+        {
+            var log = new StringBuilder(); var errors = new Dictionary<string, int>();
+            void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, OnlyShots + "-report.txt"), log.ToString()); }
+            void Heard(string text, string stack, LogType type)
+            {
+                if (type != LogType.Exception && type != LogType.Error && type != LogType.Assert) return;
+                string key = text.Split('\n')[0] + "  @ " + (stack ?? "").Split('\n')[0]; errors.TryGetValue(key, out int n); errors[key] = n + 1; if (n == 0) Note("ERROR " + key);
+            }
+            Application.logMessageReceived += Heard;
+            Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar();
+            SetSpeed(1); Save.day = 8; Save.minute = 13 * 60; Save.money = 50000; Save.wanted = 0;
+            if (!Save.carClaimed) { ClaimCar(); Hud.CloseModal(); }
+            CameraRig.ThirdPerson = true; yield return new WaitForSecondsRealtime(3f);
+            if (OnlyShots == "westdrive") yield return WestDriveTour(snap, Note);
+            else if (OnlyShots == "westmem") yield return WestMemory(Note);
+            else if (OnlyShots == "westprone") yield return WestProne(snap, Note);
+            else { yield return WestLooks(snap, Note); if (OnlyShots == "westroads") yield return WestRoadTour(snap, Note); }
+            foreach (var e in errors) Note("ERROR x" + e.Value + "  " + e.Key);
+            Note(errors.Count == 0 ? "no errors" : errors.Count + " kinds of error"); Application.logMessageReceived -= Heard;
+        }
+
+        /// Lying prone on Santa Monica's streets and up on the Palisades bluff: the scope eye must sit just
+        /// above the ground there, not under it (Trenton saw the palms from underneath).
+        IEnumerator WestProne(Func<string, float, IEnumerator> snap, Action<string> note)
+        {
+            var land = Abroad.Coast;
+            westSteps.Clear(); westSteps.Push(BuildWest(land)); while (!westWhole && Advance(westSteps)) { }
+            Abroad.Here = land; Save.abroad = "west"; land.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null;
+            Save.guns = new List<int> { 0, Arms.Hawkeye }; Save.gun = 0; Save.ammo = new[] { 48, 0, 0, 80 };
+            int k = 0;
+            foreach (var (name, s, yaw) in new[] { ("ocean-avenue", V3(-300, 0, 72.9f), 270f), ("palisades", V3(-1200, 0, West.C(-1200) + 90), 270f), ("beach", V3(-120, 0, -60), 0f) })
+            {
+                var at = West.W(s); at.y = Abroad.Level(at.x, at.z, 60); Abroad.Feet = at.y;
+                WestRush(at);
+                You.ResetAll(); You.Place(at, yaw); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Yaw = yaw; Rig.Snap();
+                for (int i = 0; i < 20; i++) yield return null;
+                GoProne();
+                for (int i = 0; i < 20; i++) yield return null;
+                var eye = Rig.Cam.transform.position; float ground = Abroad.Level(eye.x, eye.z, at.y + 1);
+                note($"{(eye.y > ground + 0.1f && eye.y < ground + 1.2f ? "PASS" : "FAIL")}  prone on {name}: standing at height {at.y:0.00}, eye {eye.y:0.00}, ground under the eye {ground:0.00}, in the nest {perch != null}");
+                yield return snap((1617 + k++) + "-prone-" + name, 2f);
+                if (perch != null) LeaveNest(false);
+                yield return null;
+            }
+        }
+
+        IEnumerator WestLooks(Func<string, float, IEnumerator> snap, Action<string> note)
+        {
+            using var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count");
+            using var tris = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
+            var land = Abroad.Coast; float began = Time.realtimeSinceStartup;
+            westSteps.Clear(); westSteps.Push(BuildWest(land)); while (!westWhole && Advance(westSteps)) { }
+            note($"land and horizon: {Time.realtimeSinceStartup - began:0.0} s, {HeldMB()} MB held");
+            Abroad.Here = land; Save.abroad = "west"; land.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null;
+            foreach (var v in WestViews(OnlyShots))
+            {
+                Vector3 S(Vector3 p) => West.W(p.x, (v.up ? 0 : West.Ground(p.x, p.z)) + p.y, p.z);
+                Vector3 eye = S(v.eye), target = S(v.target); Save.minute = v.hour * 60;
+                var back = eye - (target - eye).normalized * 3; back.y = Abroad.Level(back.x, back.z, eye.y); Abroad.Feet = back.y; You.Place(back, 0);
+                Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Rig.Focus = target; Rig.Cam.fieldOfView = v.fov; Rig.Cam.nearClipPlane = 0.5f;
+                Rig.Cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(target - eye));
+                yield return null; began = Time.realtimeSinceStartup; WestRush(eye); float took = Time.realtimeSinceStartup - began;
+                // The shops' own windows and rooms come a bit at a time.
+                for (int i = 0; i < 40; i++) yield return null;
+                yield return snap(v.name, 3f);
+                note($"{v.name}: draws {draws.LastValue}, triangles {tris.LastValue}, {HeldMB()} MB held, {WestUp} pieces up ({took:0.0} s){(v.up || Town.Walkable(new Vector3(eye.x, 0, eye.z)) ? "" : ", nobody could stand here")}");
+            }
+            if (OnlyShots == "westroads") { Rig.Mode = CameraRig.View.Overview; yield break; }
+            // On foot from Ocean Avenue to the end of the pier, down the footbridge, and up and down the streets.
+            void Walk(string what, float half, params Vector3[] line)
+            {
+                var at = West.W(line[0]); Abroad.Feet = at.y = Abroad.Level(at.x, at.z, line[0].y); int bad = 0; string first = ""; float jump = 0, went = 0;
+                for (int i = 0; i + 1 < line.Length; i++)
+                {
+                    Vector3 a = West.W(line[i]), b = West.W(line[i + 1]); a.y = b.y = 0; float len = (b - a).magnitude;
+                    for (float s = 0; s <= len; s += 0.25f)
+                    {
+                        var p = Vector3.Lerp(a, b, s / len); p.y = at.y; bool ok = Town.StepOk(at, p); float y = Abroad.Level(p.x, p.z, at.y);
+                        if (!ok) { bad++; if (first == "") { var q = West.S(p.x, p.z); first = $" first at {q.x:0.0},{q.y:0.0} height {at.y:0.0}, ground {y:0.0}"; } }
+                        jump = Mathf.Max(jump, Mathf.Abs(y - at.y)); p.y = y; Abroad.Feet = y; at = p; went += 0.25f;
+                    }
+                }
+                note($"{(bad == 0 ? "PASS" : "FAIL")}  walk {what}: {went:0} m, {bad} blocked steps{first}, biggest step up or down {jump:0.00} m, ends at height {at.y:0.0}");
+            }
+            WestRush(West.W(0, 0, 0)); Walk("down the pier", 1, V3(3, 18, 57), V3(3, 0, -300)); WestRush(West.W(-300, 0, 0)); Walk("the footbridge", 1, V3(-300, 18, 50), V3(-300, 0, -60));
+            Walk("Ocean Avenue", 1, V3(-20, 18, 72.9f), V3(-700, 0, 72.9f)); Walk("the beach under the pier", 1, V3(-120, 0, -60), V3(80, 0, -60)); WestRush(West.W(-1300, 0, 60)); Walk("the Palisades", 1, V3(-1200, 36, West.C(-1200) + 90), V3(-1300, 0, West.C(-1300) + 84), V3(-1400, 0, West.C(-1400) + 84));
+            foreach (var line in Town.ShopFloorReport()) note(line);
+            foreach (var s in land.Spots) { Abroad.Feet = s.at.y; note($"{(Town.Walkable(s.at) ? "PASS" : "FAIL")}  map spot {s.name}"); }
+            note(WestWhole());
+            Rig.Mode = CameraRig.View.Overview;
+        }
+
+        /// Puts you in your car on the road to the tunnel.
+        IEnumerator WestSetOff()
+        {
+            Abroad.Here = null; Save.abroad = ""; MyCar.gameObject.SetActive(true); MyCar.Stop(); MyCar.transform.SetPositionAndRotation(new Vector3(-1100, 0.05f, Town.I10WEndZ + Town.DiagOff), Quaternion.Euler(0, 270, 0));
+            You.Place(MyCar.DriverDoor, 0); yield return null; if (!InCar) EnterCar(); Hud.CloseModal(); Rig.Snap(); yield return new WaitForSecondsRealtime(1);
+        }
+
+        class WestRun { public float Clock, Jolt, CamJolt, Drop, Moved; public int Hops, Late, Frames; public string JoltAt = "", LateAt = ""; public readonly List<float> Slow = new List<float>(); }
+
+        /// Follows a line of points at up to `top`, the way a careful person would.
+        IEnumerator WestFollow(List<Vector3> line, float top, WestRun r, Func<string, float, IEnumerator> snap, List<(float at, string name)> shots, Action<string> note)
+        {
+            int k = 1, mask = Rig.Cam.cullingMask; float still = 0, best = 1e9f; var was = MyCar.transform.position; var camWas = Rig.Cam.transform.position; bool land = Abroad.Here != null; float next = 0, done = 0;
+            Time.captureDeltaTime = 1 / 30f;
+            while (k < line.Count && r.Clock < 400)
+            {
+                // The line is written in the West's own metres; at home the same road lies one tunnel over.
+                Vector3 off = Abroad.Here == null ? -WestDive.By : Vector3.zero, p = MyCar.transform.position; var to = line[k] + off; var from = line[k - 1] + off; float dt = Time.deltaTime; r.Clock += dt; r.Frames++;
+                var flat = new Vector2(to.x - p.x, to.z - p.z); if (flat.magnitude < 7) { k++; still = 0; best = 1e9f; continue; }
+                var dir = to - from; dir.y = 0; float len = dir.magnitude; dir /= Mathf.Max(len, 0.01f); float along = Mathf.Clamp(Vector3.Dot(p - from, dir), 0, len);
+                float ahead = 9 + Mathf.Abs(MyCar.Speed) * 0.45f; int j = k; var aim = to; float left = ahead - (len - along); while (left > 0 && j + 1 < line.Count) { var seg = line[j + 1] - line[j]; seg.y = 0; if (left < seg.magnitude) { aim = line[j] + off + seg.normalized * left; break; } left -= seg.magnitude; aim = line[++j] + off; }
+                if (left <= 0) aim = from + dir * Mathf.Min(along + ahead, len); aim.y = p.y;
+                Dash.ShotSteer = GarageTour.Steer(p, MyCar.transform.eulerAngles.y, aim); float max = Mathf.Abs(Dash.ShotSteer) > 0.5f ? 11 : top;
+                // Behind someone slower: follow them.
+                foreach (var o in Car.All) { if (o == MyCar || o == null || !o.isActiveAndEnabled) continue; var rel = MyCar.transform.InverseTransformPoint(o.transform.position); if (rel.z > 0 && rel.z < 26 && Mathf.Abs(rel.x) < 2 && Mathf.Abs(rel.y) < 3) max = Mathf.Min(max, Mathf.Max(0, rel.z - 8) * 0.9f); } Dash.ShotGas = MyCar.Speed < max ? 1 : 0; Dash.ShotBrake = MyCar.Speed > max + 2; MyCar.Fuel = 100; Save.wanted = 0;
+                if (flat.magnitude < best - 1.5f) { best = flat.magnitude; still = 0; } else still += dt;
+                if (still > 3) { r.Hops++; still = 0; best = 1e9f; var s0 = West.S(p.x - off.x, p.z - off.z); note($"  stuck at shore {s0.x:0},{s0.y:0} height {p.y:0.0}: moved on"); int f = Mathf.Min(k + 4, line.Count - 1); MyCar.Stop(); var d2 = line[f] - line[f - 1]; d2.y = 0; MyCar.transform.SetPositionAndRotation(line[f] + off + Vector3.up * 0.05f, Quaternion.LookRotation(d2)); k = f; Rig.Snap(); was = MyCar.transform.position; camWas = Rig.Cam.transform.position; }
+                Rig.Cam.cullingMask = r.Frames % 30 == 0 ? mask : 0;
+                float speed = Mathf.Abs(MyCar.Speed); yield return null;
+                var now = MyCar.transform.position; bool there = Abroad.Here != null; Vector3 hop = there == land ? Vector3.zero : there ? WestDive.By : -WestDive.By; var stepped = now - was - hop; float flatStep = new Vector2(stepped.x, stepped.z).magnitude;
+                if (there != land) { note($"  {(there ? "went over to the West" : "came home")} at {speed:0.0} m/s: car {(flatStep - speed / 30):0.000} m off, height {stepped.y:0.000}, camera {(Rig.Cam.transform.position - camWas - hop).magnitude:0.00} m (one frame's drive is {speed / 30:0.00})"); }
+                float jolt = Mathf.Abs(flatStep - Mathf.Abs(MyCar.Speed) / 30); if (jolt > r.Jolt && r.Frames > 5) { r.Jolt = jolt; var s1 = West.S(now.x, now.z); r.JoltAt = $"{s1.x:0},{s1.y:0}"; }
+                r.Drop = Mathf.Max(r.Drop, Mathf.Abs(stepped.y)); r.CamJolt = Mathf.Max(r.CamJolt, (Rig.Cam.transform.position - camWas - hop).magnitude - speed / 30); done += flatStep; r.Moved += flatStep;
+                was = now; camWas = Rig.Cam.transform.position; land = there;
+                if (there) foreach (var q in Town.WestParcels) if (!q.Ready && q.Up > 200 && q.Far(now) < Mathf.Min(q.Up * 0.5f, 200)) { r.Late++; if (r.LateAt.Length < 300 && !r.LateAt.Contains(q.Name)) r.LateAt += q.Name + " at " + q.Far(now).ToString("0") + " m; "; }
+                if (done > next) { next += 200; var s2 = West.S(now.x, now.z); note($"  {done,5:0} m  {(there ? "shore " + s2.x.ToString("0") + "," + s2.y.ToString("0") : "home " + now.x.ToString("0") + "," + now.z.ToString("0"))}  height {now.y:0.0}  {speed:0} m/s  {HeldMB()} MB  pieces up {WestUp}  slowest step {WestWorst:0.0} ms"); WestWorst = 0; }
+                while (shots != null && shots.Count > 0 && done > shots[0].at) { Rig.Cam.cullingMask = mask; Time.captureDeltaTime = 0; MyCar.Stop(); Dash.ShotGas = 0; Dash.ShotSteer = 0; Vector3 heldAt = MyCar.transform.position; var heldTurn = MyCar.transform.rotation; yield return snap(shots[0].name, 1f); MyCar.Stop(); MyCar.transform.SetPositionAndRotation(heldAt, heldTurn); shots.RemoveAt(0); Time.captureDeltaTime = 1 / 30f; was = MyCar.transform.position; camWas = Rig.Cam.transform.position; land = Abroad.Here != null; }
+            }
+            Rig.Cam.cullingMask = mask; Dash.ShotGas = 0; Dash.ShotSteer = 0; Dash.ShotBrake = false; MyCar.Stop(); Time.captureDeltaTime = 0;
+        }
+
+        /// The lane line from the end of I-10 to a spot on the coast highway, in the West's metres.
+        static List<Vector3> WestLane(float toX, bool home)
+        {
+            var mid = new List<Vector3>(); mid.Add(new Vector3(-1150, 0, Town.I10WEndZ) + WestDive.By);
+            foreach (var p in WestDive.Line) if (WestDive.In(p) < 0) mid.Add(p + WestDive.By);
+            foreach (var p in West.Pch.P) { if (p.x < toX) break; mid.Add(West.W(p)); }
+            var line = new List<Vector3>();
+            for (int i = 0; i < mid.Count; i++) { var d = mid[Mathf.Min(i + 1, mid.Count - 1)] - mid[Mathf.Max(i - 1, 0)]; d.y = 0; line.Add(mid[i] + Vector3.Cross(Vector3.up, d.normalized) * (home ? -8.1f : 8.1f)); }
+            if (home) line.Reverse(); return line;
+        }
+
+        IEnumerator WestDriveTour(Func<string, float, IEnumerator> snap, Action<string> note)
+        {
+            Save.minute = 16 * 60; yield return WestSetOff(); note($"at the end of I-10: {HeldMB()} MB");
+            var there = new List<(float, string)> { (140, "1760-new-end-of-i10"), (215, "1761-home-mouth"), (262, "1762-inside-home-side"), (300, "1763-inside-west-side"), (560, "1764-climbing-out"), (690, "1765-out-at-the-coast"), (860, "1766-past-the-pier"), (1300, "1767-under-the-park"), (1900, "1768-canyon"), (2350, "1769-palisades") };
+            var r = new WestRun(); yield return WestFollow(WestLane(-1780, false), 27, r, snap, there, note); Sum("west", r);
+            MyCar.transform.SetPositionAndRotation(WestLane(-1780, true)[0] + Vector3.up * 0.05f, Quaternion.LookRotation(Flat(WestLane(-1780, true)[3] - WestLane(-1780, true)[0]))); Rig.Snap(); yield return null;
+            r = new WestRun(); yield return WestFollow(WestLane(-1780, true), 38, r, snap, new List<(float, string)> { (700, "1770-heading-back"), (1750, "1771-pier-ahead"), (2200, "1772-into-the-tunnel"), (2700, "1773-home-again") }, note); Sum("home, fast", r);
+            for (int i = 0; i < 90; i++) yield return null; note($"back at Pinecrest: {(Abroad.Here == null ? "PASS home" : "FAIL still over there")}, {HeldMB()} MB");
+            var slow = new List<string>(); foreach (var kv in WestSlow) slow.Add($"{kv.Value,6:0.0} ms  {kv.Key}"); slow.Sort(); slow.Reverse(); note("longest single steps:"); foreach (var l in slow) note("  " + l);
+            void Sum(string what, WestRun q) => note($"{(q.Hops == 0 && q.Late == 0 && q.Jolt < 0.6f ? "PASS" : "FAIL")}  {what}: {q.Moved:0} m in {q.Clock:0} s, stuck {q.Hops}, biggest jolt {q.Jolt:0.00} m at {q.JoltAt}, camera {q.CamJolt:0.00} m, biggest drop in a frame {q.Drop:0.00} m, late pieces {q.Late} {q.LateAt}");
+        }
+
+        /// Is any shape over there missing? Shapes shared by many copies must never be freed with one piece.
+        string WestWhole()
+        {
+            int all = 0, gone = 0; var names = new List<string>();
+            foreach (var f in Abroad.Coast.Root.GetComponentsInChildren<MeshFilter>(true)) { all++; if (f.sharedMesh != null) continue; gone++; var t = f.transform; string n = t.name; for (int i = 0; i < 3 && t.parent != null; i++) { t = t.parent; n = t.name + "/" + n; } if (names.Count < 6 && !names.Contains(n)) names.Add(n); }
+            return $"{(gone == 0 ? "PASS" : "FAIL")}  {gone} of {all} shapes missing {string.Join("; ", names)}";
+        }
+
+        /// Eight times there and back. What's left over after each must not grow.
+        IEnumerator WestMemory(Action<string> note)
+        {
+            IEnumerator Clean() { var op = Resources.UnloadUnusedAssets(); while (!op.isDone) yield return null; GC.Collect(); yield return null; }
+            yield return WestSetOff(); yield return Clean(); long first = 0, last = 0, most = 0; string lastWhole = ""; note($"before: {HeldMB()} MB");
+            for (int trip = 1; trip <= 8; trip++)
+            {
+                for (int i = 0; i < 4; i++) yield return null;
+                MyCar.Stop(); MyCar.transform.position = new Vector3(WestDive.Mouth.x - WestDive.Out - 3, West.TubeY(WestDive.Out + 3), WestDive.Mouth.z + 8.1f); for (int i = 0; i < 20 && Abroad.Here == null; i++) yield return null;
+                if (Abroad.Here == null) { note("FAIL  never got over there"); yield break; }
+                foreach (float x in new[] { 120f, -100, -500, -900, -1300, -1700 })
+                {
+                    MyCar.Stop(); MyCar.transform.position = West.W(x, 0.05f, West.C(x) + 8.1f); Rig.Snap(); yield return null; WestRush(MePos); for (int i = 0; i < 25; i++) yield return null; most = Math.Max(most, HeldMB());
+                    if (x == -100) { for (int i = 0; i < 90; i++) yield return null; lastWhole = WestWhole(); if (!lastWhole.StartsWith("PASS")) note($"  trip {trip}: " + lastWhole); } if (trip == 1 || trip == 8) note($"  trip {trip} at {x:0}: {HeldMB()} MB, {WestUp} pieces up");
+                }
+                MyCar.Stop(); MyCar.transform.position = West.W(West.TubeX, West.TubeY(WestDive.Back - 4), West.TubeEnd - WestDive.Back + 4); for (int i = 0; i < 20 && Abroad.Here != null; i++) yield return null;
+                MyCar.transform.position = new Vector3(-300, 6, Town.I10WZ); Rig.Snap(); for (int i = 0; i < 30; i++) yield return null; yield return Clean(); last = HeldMB(); if (trip == 2) first = last;
+                if (trip == 8) note(lastWhole); note($"trip {trip}: home with {last} MB, the West is {(Abroad.Coast.Built ? "still up" : "put away")}");
+            }
+            note($"{(last - first < 50 ? "PASS" : "FAIL")}  from trip 2 to 8 it grew {last - first} MB, most held {most} MB");
+        }
+    }
+}

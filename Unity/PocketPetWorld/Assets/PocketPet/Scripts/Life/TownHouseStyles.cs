@@ -16,7 +16,15 @@ namespace PocketPet
         void PutHouse(Kit shell, CityFronts fronts, Vector3 at, Vector3 front, HouseKind kind, HousePaint paint, float w, float d, int seed, System.Action<Plot> extra = null)
         {
             var p = new Plot { K = shell, Glow = fronts.Glow, O = at, R = Quaternion.LookRotation(-front), M = seed % 2 == 0 ? 1 : -1, C = paint, Seed = seed };
+            Plot.Doors = new List<(Vector3, float)>();
             float porch = p.House(kind, w, d, out float eave);
+            foreach (var (door, deck) in Plot.Doors)
+            {
+                float out0 = Vector3.Dot(door - at, front), edge = Mathf.Max(porch, out0 + 0.1f), steps = Mathf.Max(0, Mathf.RoundToInt(deck / 0.17f) - 1) * 0.29f;
+                var level = door - Vector3.up * deck; float ahead = edge - out0;
+                homeDoors.Add((door, level + front * (ahead + steps + 0.45f), door + front * ahead, -front));
+            }
+            Plot.Doors = null;
             extra?.Invoke(p);
             fronts.Details.Add(k =>
             {
@@ -429,7 +437,7 @@ namespace PocketPet
                 var at = On(side, c, u, y, 0.02f); var look = Quaternion.LookRotation(-D(OutOf(side).x, 0, OutOf(side).z)); string t = Tags[Pick(Tags.Length, 3)]; float turn = Pick(9, 4) - 4;
                 var g = new GameObject("Spray paint").transform; g.SetParent(Holder, false); g.SetPositionAndRotation(P(at.x, at.y, at.z), look * Quaternion.Euler(0, 0, turn));
                 var edge = Letters(g, Vector3.zero, t, Shapes.Hex(TagColors[Pick(TagColors.Length, 8)]), 2.5f, 0.95f).gameObject.AddComponent<UnityEngine.UI.Outline>();
-                edge.effectColor = Shapes.Hex("#1B1A1E"); edge.effectDistance = Vector2.one * 8; edge.useGraphicAlpha = false;
+                edge.effectColor = Shapes.Hex("#1B1A1E"); edge.effectDistance = Vector2.one * 8 / edge.transform.localScale.x; edge.useGraphicAlpha = false;
             }
 
             void Dish(float x, float y, float z)

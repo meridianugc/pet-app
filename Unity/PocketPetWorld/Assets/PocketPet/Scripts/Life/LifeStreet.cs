@@ -31,22 +31,7 @@ namespace PocketPet
             Traffic.Watcher = You.transform;
             Traffic.Hold = a => (a == pitchWho && Time.time < pitchUntil)
                 || (You.Current != null && You.Current.Thing != null && You.Current.Thing.transform == a.transform && (a.transform.position - You.transform.position).magnitude < 6);
-            foreach (var a in Traffic.People)
-            {
-                var col = a.gameObject.AddComponent<CapsuleCollider>(); col.center = new Vector3(0, 0.8f, 0); col.height = 1.6f; col.radius = 0.4f;
-                var t = a.gameObject.AddComponent<Thing>();
-                t.Id = "passerby"; t.Title = "Passer-by";
-                t.Dynamic = true; t.Follow = a.transform;
-                t.Refresh();
-                var who = a;
-                t.Add(new Act { Name = "Say hi", Minutes = 1, Main = Need.Social, Gain = 8, Line = "Hey, how's it going?", OnDone = l => l.Toast("They smile and nod back.") });
-                t.Add(new Act
-                {
-                    Name = "Offer to sell", Minutes = 1, Line = "Psst. Need anything?",
-                    Blocked = s => !s.dealOn ? "Only with the after-dark side hustle" : s.wanted > 0 ? "Not with the police after you" :  Stock() == 0 ? "Your stash is empty" : null,
-                    OnDone = l => l.StreetPitch(who),
-                });
-            }
+            SetUpLocals();
         }
 
         void StreetPitch(Avatar who, int force = -1)
@@ -81,12 +66,12 @@ namespace PocketPet
             }
             var have = new List<int>();
             for (int g = 0; g < Goods.Length; g++) if (Save.dealStock[g] > 0 && !BulkOnly(g)) have.Add(g);
-            if (have.Count == 0) { Toast("\"Velvet? Halo? That's way out of my league.\" Sell those in bulk (Hustles > Smuggling).", true); return; }
+            if (have.Count == 0) { Toast("\"Velvet? Halo? That's way out of my league.\" Sell those in bulk (Kingpin on your phone).", true); return; }
             int good = have[UnityEngine.Random.Range(0, have.Count)];
             int qty = Mathf.Min(Save.dealStock[good], UnityEngine.Random.Range(1, 3));
             int pay = qty * Mathf.RoundToInt(StreetPrice(good, You.transform.position) * UnityEngine.Random.Range(0.95f, 1.2f));
             pitchUntil = Time.time + 30;
-            Hud.OpenModal("Passer-by", new Vector2(820, 400), out var body);
+            Hud.OpenStory("man-standing", "Passer-by", new Vector2(820, 400), out var body);
             string yesLine = Lines.StreetYes();
             NpcLine(who, yesLine);
             var text = Ui.Label("Text", body, "\"" + yesLine + "\"\n\nThey want " + qty + " " + Goods[good].name.ToLower() + " for $" + pay + "." + (night ? "" : "\nIt's broad daylight, so this draws extra heat."), 25, Color.white, false, TextAnchor.UpperLeft);
@@ -118,7 +103,7 @@ namespace PocketPet
             Save.day = 5; Save.minute = 21 * 60 + 30;
             Save.dealOn = true; Save.dealStock = new[] { 4, 2, 1, 0, 0, 0, 0, 0, 0 };
             Avatar who = null;
-            foreach (var a in Traffic.People) { who = a; break; }
+            foreach (var a in Traffic.People) if (a != null && a.isActiveAndEnabled) { who = a; break; }
             if (who == null) yield break;
             pitchWho = who; pitchUntil = Time.time + 60;
             var f = who.transform.forward; f.y = 0; f.Normalize();

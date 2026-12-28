@@ -610,14 +610,20 @@ namespace PocketPet
             FenceWalls();
         }
 
+        /// The garden fence: a wall for your feet, but low enough to climb.
+        readonly HashSet<(Vector2Int, Vector2Int)> fences = new HashSet<(Vector2Int, Vector2Int)>();
+        public bool IsFence(Vector2Int a, Vector2Int b) => fences.Contains((a, b)) || fences.Contains((b, a));
+
         void FenceWalls()
         {
+            fences.Clear();
+            void Line(int ax, int az, int bx, int bz) { var a = new Vector2Int(ax, az); var b = new Vector2Int(bx, bz); Grid.SetWall(a, b, true); fences.Add((a, b)); }
             // The backyard grows when you buy the lots next door (see HomeEstate).
             int west = Estate >= 2 ? -10 : -1, east = Estate >= 1 ? 24 : 14;   // last cell outside / inside the fence
-            for (int z = 10; z < 18; z++) { Grid.SetWall(new Vector2Int(west, z), new Vector2Int(west + 1, z), true); Grid.SetWall(new Vector2Int(east, z), new Vector2Int(east + 1, z), true); }
-            for (int x = west + 1; x <= east; x++) Grid.SetWall(new Vector2Int(x, 17), new Vector2Int(x, 18), true);
-            if (Estate >= 1) for (int x = 14; x < 25; x++) Grid.SetWall(new Vector2Int(x, 9), new Vector2Int(x, 10), true);
-            if (Estate >= 2) for (int x = -9; x < 0; x++) Grid.SetWall(new Vector2Int(x, 9), new Vector2Int(x, 10), true);
+            for (int z = 10; z < 18; z++) { Line(west, z, west + 1, z); Line(east, z, east + 1, z); }
+            for (int x = west + 1; x <= east; x++) Line(x, 17, x, 18);
+            if (Estate >= 1) for (int x = 14; x < 25; x++) Line(x, 9, x, 10);
+            if (Estate >= 2) for (int x = -9; x < 0; x++) Line(x, 9, x, 10);
             EstateWalls();
             GarageWalls();
         }

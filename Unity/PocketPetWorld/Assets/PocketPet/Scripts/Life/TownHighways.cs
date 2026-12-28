@@ -14,7 +14,7 @@ namespace PocketPet
         /// Set by the game: a police alert for the message signs (or null when all is calm).
         public static System.Func<string> AlertText;
 
-        class LedBoard { public Text Text; public Image Back; public int Seed; }
+        class LedBoard { public Text Text; public Image Back; public int Seed; public float W, H, Cap; string said; public void Say(string s) { if (s != said) Ui.Paint(Text, said = s, W, H, Cap); } }
         readonly List<LedBoard> boards = new List<LedBoard>();
         float boardClock;
         string lastAlert;
@@ -134,13 +134,10 @@ namespace PocketPet
             Ui.Stretch(back.rectTransform, 0, 0, 0, 0);
             var label = Ui.Label("Message", rt, "", Mathf.RoundToInt(h * 34), Shapes.Hex("#FFB12E"), true);
             Ui.Stretch(label.rectTransform, 12, 12, 6, 6);
-            label.font = Ui.BoardFont;
             label.lineSpacing = 0.95f;
-            label.horizontalOverflow = HorizontalWrapMode.Wrap; label.verticalOverflow = VerticalWrapMode.Truncate;
-            label.resizeTextForBestFit = true; label.resizeTextMinSize = 18; label.resizeTextMaxSize = Mathf.RoundToInt(h * 34);
-            var b = new LedBoard { Text = label, Back = back, Seed = boards.Count * 5 };
+            var b = new LedBoard { Text = label, Back = back, Seed = boards.Count * 5, W = w * 100 - 24, H = h * 100 - 12, Cap = h * 34 };
             boards.Add(b);
-            label.text = BoardLines[b.Seed % BoardLines.Length];
+            b.Say(BoardLines[b.Seed % BoardLines.Length]);
         }
 
         /// Called from Update: messages change every few seconds; police alerts flash while wanted.
@@ -156,7 +153,7 @@ namespace PocketPet
                 bool on = Mathf.Repeat(Time.time, 1.2f) < 0.85f;
                 foreach (var b in boards)
                 {
-                    b.Text.text = alert;
+                    b.Say(alert);
                     b.Text.color = on ? Shapes.Hex("#FF4B3A") : Shapes.Hex("#5A1A14");
                 }
                 lastAlert = alert;
@@ -167,7 +164,7 @@ namespace PocketPet
             foreach (var b in boards)
             {
                 b.Seed++;
-                b.Text.text = BoardLines[b.Seed % BoardLines.Length];
+                b.Say(BoardLines[b.Seed % BoardLines.Length]);
                 b.Text.color = Shapes.Hex("#FFB12E");
             }
         }
@@ -262,14 +259,14 @@ namespace PocketPet
             Side(V(GolfAve + 10.5f, 0, z1), V(EastgateX - 7, 0, z1));
             Side(V(EastgateX + 7, 0, z1), V(x1, 0, z1));
             Side(V(x1, 0, z0), V(x1, 0, z1));
-            Solids.Add(Rect.MinMaxRect(World.xMin - 2, z0, World.xMin + 0.6f, NorthZ + 2));
-            Solids.Add(Rect.MinMaxRect(World.xMin - 2, NorthZ - 0.6f, StripArea.xMin, World.yMax + 2));
-            Solids.Add(Rect.MinMaxRect(StripArea.xMax, NorthZ - 0.6f, AirW, World.yMax + 2));
-            Solids.Add(Rect.MinMaxRect(StripArea.xMin, StripArea.yMax, StripArea.xMax, World.yMax + 2));
-            Solids.Add(Rect.MinMaxRect(AirE, NorthZ - 0.6f, 1086, World.yMax + 2));
+            Limit(Rect.MinMaxRect(World.xMin - 2, z0, World.xMin + 0.6f, NorthZ + 2));
+            Limit(Rect.MinMaxRect(World.xMin - 2, NorthZ - 0.6f, StripArea.xMin, World.yMax + 2));
+            Limit(Rect.MinMaxRect(StripArea.xMax, NorthZ - 0.6f, AirW, World.yMax + 2));
+            Limit(Rect.MinMaxRect(StripArea.xMin, StripArea.yMax, StripArea.xMax, World.yMax + 2));
+            Limit(Rect.MinMaxRect(AirE, NorthZ - 0.6f, 1086, World.yMax + 2));
             FieldSolids(NorthZ - 0.6f, World.xMax + 2, World.yMax + 2);
-            Solids.Add(Rect.MinMaxRect(1086, Circuit.PaddockN, 1398, World.yMax + 2));
-            Solids.Add(Rect.MinMaxRect(AirW, AirN, AirE, World.yMax + 2));   // the strip north of the airport fence
+            Limit(Rect.MinMaxRect(1086, Circuit.PaddockN, 1398, World.yMax + 2));
+            Limit(Rect.MinMaxRect(AirW, AirN, AirE, World.yMax + 2));   // the strip north of the airport fence
 
             // Grass beyond the wall (kept short on the east, where the inside places are built).
             var lawn = Look.Lawn(0.35f);
@@ -284,7 +281,7 @@ namespace PocketPet
             void Hump(float x, float z)
             {
                 float rx = 22 + (float)rng.NextDouble() * 26, ry = 9 + (float)rng.NextDouble() * 14, rz = 18 + (float)rng.NextDouble() * 22;
-                if (NearStrip(x, z, 52) || NearCircuit(x, z, 52) || NearBelt(x, z, rx * 1.25f + 6) || NearBeltRoad(x, z, rx * 1.25f + 4) || NearField(x, z, rx * 1.25f + 8) || NearCargoCut(x, z, rx * 1.25f + 4)) return;
+                if (NearStrip(x, z, 52) || NearCircuit(x, z, 52) || NearBelt(x, z, rx * 1.25f + 6) || NearBeltRoad(x, z, rx * 1.25f + 4) || NearField(x, z, rx * 1.25f + 8) || NearCargoCut(x, z, rx * 1.25f + 4) || NearLongRunway(x, z, rx * 1.25f + 6) || z > AirN + 20 && z < World.yMax) return;
                 Hill(x, z, rx * 1.25f, ry * 0.75f, rz * 1.25f, rng.Next(1000));
             }
             for (float x = Mtn.East + 20; x < World.xMax + 20; x += 38)
@@ -305,7 +302,7 @@ namespace PocketPet
                 var at = V(x + (float)rng.NextDouble() * 6, 0, (gap ? World.yMax : NorthZ) + 9 + (float)rng.NextDouble() * 8);
                 if (!NearStrip(at.x, at.z, 3) && !NearCircuit(at.x, at.z, 4) && !NearBelt(at.x, at.z, 2) && !NearBeltRoad(at.x, at.z, 3) && !NearField(at.x, at.z, 3)) Tree(at, 3.2f, 7f);
             }
-            for (float z = NorthZ + 10; z < World.yMax - 10; z += 17)
+            for (float z = NorthZ + 10; z < AirN + 160; z += 17)
             {
                 var t0 = V(AirW - 10 - (float)rng.NextDouble() * 6, 0, z); if (!NearBelt(t0.x, t0.z, 2) && !NearBeltRoad(t0.x, t0.z, 3)) Tree(t0, 3.2f, 7f);
                 var t1 = V(AirE + 10 + (float)rng.NextDouble() * 6, 0, z); if (!NearBelt(t1.x, t1.z, 2) && !NearBeltRoad(t1.x, t1.z, 3) && !NearCargoCut(t1.x, t1.z, 4)) Tree(t1, 3.2f, 7f);

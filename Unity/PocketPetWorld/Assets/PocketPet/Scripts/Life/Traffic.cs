@@ -4,10 +4,10 @@ using UnityEngine;
 namespace PocketPet
 {
     /// Town life: cars that keep to their lane, stop at red lights, queue behind each
-    /// other and pick a way at every crossing; and people strolling the sidewalks.
-    public class Traffic : MonoBehaviour
+    /// other, let people cross and pick a way at every crossing. The people are in StreetCrowd.
+    public partial class Traffic : MonoBehaviour
     {
-        class Driver
+        internal class Driver
         {
             public Car Car;
             public int From, To, Next;
@@ -15,27 +15,21 @@ namespace PocketPet
             public float S, Len, T, Speed, Cruise, Stuck, Ghost;
             public Vector3 A, B, P0, P1, P2, Dir, Shift;
             public float Horn;
+            public bool Asleep, Bumped; public float Hold;
         }
 
-        class Walker
-        {
-            public Avatar Look;
-            public List<Vector3> Loop;
-            public int Index;
-            public float Speed, Pause;
-            public bool Held;
-        }
         /// Stops a passer-by (you walked up to talk or deal). Set by Life.
         public static System.Func<Avatar, bool> Hold;
         public static Transform Watcher;
-        public IEnumerable<Avatar> People { get { foreach (var w in walkers) yield return w.Look; } }
+        /// Everybody out on the sidewalks (some of the bodies may be put away right now).
+        public StreetCrowd Crowd { get; private set; }
+        public IEnumerable<Avatar> People => Crowd.People;
 
-        /// Every car and passer-by, with how far off it stops being drawn.
-        public IEnumerable<(Transform, float)> Everyone() { foreach (var d in drivers) yield return (d.Car.transform, 260); foreach (var w in walkers) yield return (w.Look.transform, 120); }
+        /// Every car, with how far off it stops being drawn. (People are only there when you're near.)
+        public IEnumerable<(Transform, float)> Everyone() { foreach (var d in drivers) yield return (d.Car.transform, 260); }
 
         Town town;
         readonly List<Driver> drivers = new List<Driver>();
-        readonly List<Walker> walkers = new List<Walker>();
         public bool Night;
         public bool Paused;
         public int Count => drivers.Count;
@@ -43,7 +37,7 @@ namespace PocketPet
         public static readonly string[] Kits = { "bl-wagon", "taxi", "bl-suv", "van", "bl-hatch", "bl-sprint", "bl-luxe", "police", "delivery", "bl-hauler", "bl-wagon", "bl-suv", "taxi", "bl-hatch", "bl-v8", "bl-trail" };
         public static readonly string[] TrafficPaints = { "#8A9BB0", "#B8A88E", "#2F4F6F", "#D9443A", "#E8E4DC", "#1E1E24", "#3E6E4C", "#C8CBD0", "#6B3A5A", "#D98A3A" };
 
-        public static Traffic Build(Transform parent, Town town, int cars = 14, int people = 14)
+        public static Traffic Build(Transform parent, Town town, int cars = 14)
         {
             var go = new GameObject("Traffic");
             go.transform.SetParent(parent, false);
@@ -51,7 +45,7 @@ namespace PocketPet
             t.town = town;
             var rng = new System.Random(3);
             for (int i = 0; i < cars; i++) t.SpawnCar(rng, i);
-            t.SpawnPeople(rng, people);
+            t.Crowd = StreetCrowd.Build(t, town);
             return t;
         }
 
@@ -139,39 +133,6 @@ namespace PocketPet
             }
         }
 
-        void SpawnPeople(System.Random rng, int count)
-        {
-            var loops = new List<List<Vector3>>();
-            var hs = town.Roads.FindAll(r => r.Horizontal && !r.Highway); hs.Sort((a, b) => b.At.CompareTo(a.At));
-            var vs = town.Roads.FindAll(r => !r.Horizontal && !r.Highway); vs.Sort((a, b) => a.At.CompareTo(b.At));
-            for (int i = 0; i + 1 < hs.Count; i++)
-                for (int j = 0; j + 1 < vs.Count; j++)
-                {
-                    // Only real blocks: both streets run the whole width and both avenues the whole height.
-                    bool real = hs[i].From <= vs[j].At + 0.1f && hs[i].To >= vs[j + 1].At - 0.1f && hs[i + 1].From <= vs[j].At + 0.1f && hs[i + 1].To >= vs[j + 1].At - 0.1f
-                        && vs[j].From <= hs[i + 1].At + 0.1f && vs[j].To >= hs[i].At - 0.1f && vs[j + 1].From <= hs[i + 1].At + 0.1f && vs[j + 1].To >= hs[i].At - 0.1f;
-                    if (!real) continue;
-                    float x0 = vs[j].At + vs[j].Width / 2 + 0.8f, x1 = vs[j + 1].At - vs[j + 1].Width / 2 - 0.8f;
-                    float z0 = hs[i].At - hs[i].Width / 2 - 0.8f, z1 = hs[i + 1].At + hs[i + 1].Width / 2 + 0.8f;
-                    loops.Add(new List<Vector3> { new Vector3(x0, 0, z0), new Vector3(x1, 0, z0), new Vector3(x1, 0, z1), new Vector3(x0, 0, z1) });
-                }
-            var maple = hs.Find(r => r.Name == "Maple Lane") ?? hs[0];
-            loops.Add(new List<Vector3> { new Vector3(-44, 0, maple.At + maple.Width / 2 + 0.8f), new Vector3(-10, 0, maple.At + maple.Width / 2 + 0.8f), new Vector3(110, 0, maple.At + maple.Width / 2 + 0.8f) });
-            loops.AddRange(town.ExtraWalks);     // Silver Bay's blocks
-            for (int i = 0; i < count; i++)
-            {
-                var loop = i < loops.Count / 2 ? loops[i % loops.Count] : loops[rng.Next(loops.Count)];
-                if (i >= loops.Count && rng.Next(2) == 0) { loop = new List<Vector3>(loop); loop.Reverse(); }
-                var body = Avatar.Bodies[rng.Next(Avatar.Bodies.Length)].model;
-                var a = Avatar.Spawn(transform, body, rng.Next(6), rng.Next(8), rng.Next(12), rng.Next(8), "Passer-by");
-                int k = rng.Next(loop.Count);
-                float t = (float)rng.NextDouble();
-                a.transform.position = Vector3.Lerp(loop[k], loop[(k + 1) % loop.Count], t);
-                a.Play("walk", false, true);
-                walkers.Add(new Walker { Look = a, Loop = loop, Index = (k + 1) % loop.Count, Speed = 1.15f + (float)rng.NextDouble() * 0.4f });
-            }
-        }
-
         // ---------- Every frame ----------
 
         void Update()
@@ -179,14 +140,17 @@ namespace PocketPet
             using var part = FrameParts.In("traffic");
             float dt = Time.deltaTime;
             if (dt <= 0 || Paused) return;
+            if (Blocks.Count > 0) BlocksTick(dt);
             foreach (var d in drivers) Step(d, dt);
-            foreach (var w in walkers) Stroll(w, dt);
+            Quieten();
+            Gather(dt);
         }
 
         void Step(Driver d, float dt)
         {
             var car = d.Car;
-            if (car.Upset) { Recover(d, dt); return; }
+            if (d.Asleep) return;
+            if (car.Upset) { if (d.Bumped) EndBump(); Recover(d, dt); return; }
             var pos = car.transform.position;
             var fwd = car.transform.forward;
             float target = d.Fast ? d.Cruise * 2.1f : d.Cruise;   // highway speed on Loop 1, Route 9 and the I-5
@@ -208,6 +172,19 @@ namespace PocketPet
             }
             else target = Mathf.Min(target, 5f);
 
+            // The gates are down at the railroad.
+            if (Town.CrossingShut && Mathf.Abs(pos.x - Town.RailCrossX) < 6) { float room = (Town.RailZ - pos.z) * Mathf.Sign(fwd.z) - 5.6f - car.Length / 2; if (room > -2 && room < 40 && Mathf.Abs(fwd.z) > 0.7f) target = Mathf.Min(target, Mathf.Sqrt(2 * 4.5f * Mathf.Max(room, 0))); }
+            // Cones, a truck or a crash in the lane up ahead.
+            Block block = null; int way = 0; float into = 0;
+            if (Blocks.Count > 0 && !d.Turning && !d.Bumped && (block = BlockFor(d, pos, out way, out into)) != null) target = MindBlock(d, block, way, into, target);
+            // People on the crosswalk go first.
+            bool letting = false;
+            foreach (var w in Crowd.OnRoad)
+            {
+                var rel = w - pos; float ahead = Vector3.Dot(rel, fwd); if (ahead < 0 || ahead > 18 || Mathf.Abs(rel.y) > 2) continue;
+                if (Mathf.Abs(Vector3.Dot(rel, car.transform.right)) > (ahead < 7 ? 2.3f : 1.9f)) continue;
+                target = Mathf.Min(target, Mathf.Sqrt(2 * 6f * Mathf.Max(ahead - car.Length / 2 - 1.8f, 0))); letting = true;
+            }
             // Keep a gap to whoever is ahead, the player included.
             if (d.Ghost > 0) d.Ghost -= dt;
             else
@@ -215,7 +192,7 @@ namespace PocketPet
                 float gap = float.MaxValue; bool behindYou = false;
                 foreach (var o in Car.All)
                 {
-                    if (o == car) continue;
+                    if (o == car || !o.isActiveAndEnabled || o.InTheWay && block != null) continue;
                     var rel = o.transform.position - pos;
                     float ahead = Vector3.Dot(rel, fwd);
                     // You're about to hit them: they stand on the brakes and lean on the horn.
@@ -241,10 +218,13 @@ namespace PocketPet
                 if (gap < float.MaxValue) target = Mathf.Min(target, Mathf.Sqrt(2 * 6f * Mathf.Max(gap - 1.2f, 0)));
                 if (behindYou && d.Stuck > 2.2f) Honk(d, car, 4.5f);       // you're holding them up
             }
+            if (d.Bumped) target = MindBump(d, dt, target);
+            if (d.Hold > 0) { d.Hold -= dt; target = 0; d.Stuck = 0; }
             bool braking = target < d.Speed - 0.3f;
             d.Speed = Mathf.MoveTowards(d.Speed, target, (target > d.Speed ? 2.6f : 8f) * dt);
+            if (d.Bumped) { d.Stuck = 0; if (Crash != null && Crash.Hit) d.Speed = 0; }
             // Never stay jammed forever: after a long wait, ease through.
-            if (d.Speed < 0.1f && target < 0.1f) { d.Stuck += dt; if (d.Stuck > 6) { d.Ghost = 2.5f; d.Stuck = 0; } } else d.Stuck = 0;
+            if (d.Speed < 0.1f && target < 0.1f) { d.Stuck += letting ? dt * 0.3f : dt; if (d.Stuck > 6) { d.Ghost = 2.5f; d.Stuck = 0; } } else d.Stuck = 0;
 
             Vector3 p, dir;
             if (!d.Turning)
@@ -301,6 +281,11 @@ namespace PocketPet
                     dir = new Vector3(flat.x, Mtn.H(p.x + flat.x, p.z + flat.z) - g, flat.z).normalized;
                 }
             }
+            // Out round it and back in, nose first.
+            if (block != null && way == 0 && !d.Turning)
+            {
+                float over = Swing(block, into); if (over > 0.001f) { var left = new Vector3(-d.Dir.z, 0, d.Dir.x); p += left * over; dir = (dir + left * (Swing(block, into + 0.5f) - Swing(block, into - 0.5f))).normalized; }
+            }
             if (d.Shift.sqrMagnitude > 0) { p += d.Shift; d.Shift = Vector3.MoveTowards(d.Shift, Vector3.zero, dt * Mathf.Min(1, d.Speed * 0.3f)); }
             car.Drive(p, Quaternion.Slerp(car.transform.rotation, Quaternion.LookRotation(dir), Mathf.Min(1, dt * 12)), d.Speed, braking || d.Speed < 0.2f);
             car.SetLights(Night);
@@ -331,50 +316,61 @@ namespace PocketPet
         public Car TestCar(bool highway) { var d = drivers.Find(o => !o.Turning && !o.Car.Upset && o.Fast == highway && o.S > 40 && o.Len - o.S > 40 && o.Speed > 6 && o.Car.transform.position.y < (highway ? 99 : 0.1f)); return d?.Car; }
         public float OffLane(Car c) { var d = drivers.Find(o => o.Car == c); if (d == null) return -1; var q = c.transform.position - d.A; q.y = 0; return (q - d.Dir * Vector3.Dot(q, d.Dir)).magnitude; }
 
-        /// People step round you instead of walking through you.
-        static void RoomForYou(Walker w, float dt)
+        // ---------- The small hours ----------
+
+        // ---------- Cars where you are ----------
+
+        public int NearNow { get; private set; }
+        float gatherIn = 2; const int Near = 9;
+
+        /// The same cars for the whole map, but the street you're on is never empty: one far away that nobody can see turns up round the corner.
+        void Gather(float dt)
         {
-            var you = Avatar.Player;
-            if (you == null || !you.gameObject.activeInHierarchy) return;
-            var t = w.Look.transform; var away = t.position - you.position; if (Mathf.Abs(away.y) > 1.5f) return;
-            away.y = 0; float d = away.magnitude; const float room = 0.95f;
-            if (d >= room) return;
-            var aside = t.right * (Vector3.Dot(away, t.right) >= 0 ? 1 : -1);
-            var way = ((d > 0.05f ? away / d : aside) + aside * 0.9f).normalized;
-            t.position += way * Mathf.Min(room - d + 0.02f, 2.4f * dt);
+            if ((gatherIn -= dt) > 0 || Watcher == null || drivers.Count == 0) return;
+            gatherIn = 0.7f; var me = Watcher.position; if (me.y > 25 || me.y < -3 || me.z > Workplace.From) return;      // up a tower, underground, or in a room
+            int near = 0; Driver spare = null; float far = 330 * 330;
+            foreach (var d in drivers)
+            {
+                if (d.Car == null || d.Asleep) continue; var q = d.Car.transform.position - me; q.y = 0; float m = q.sqrMagnitude;
+                if (m < 210 * 210 && !d.Fast) near++;
+                if (m > far && !d.Bumped && !d.Car.Upset && !d.Fast) { far = m; spare = d; }
+            }
+            NearNow = near; float busy = StreetCrowd.Clock == null ? 1 : StreetCrowd.Busy(StreetCrowd.Clock().day, StreetCrowd.Clock().minute, 0);
+            if (spare == null || near >= Mathf.Lerp(2, Near, busy * 1.6f)) return;
+            var cam = Camera.main; int nodes = town.Nodes.Count, from = Random.Range(0, nodes);
+            for (int k = 0; k < nodes; k++)
+            {
+                var n = town.Nodes[(from + k) % nodes]; var off = n.P - me; off.y = 0; float away = off.magnitude;
+                if (away < 90 || away > 260 || n.Links.Count == 0 || n.P.y > 0.3f || town.IsOverpass(n)) continue;
+                int to = -1; float best = 20;                                     // the way that brings it closest to you
+                foreach (int l in n.Links)
+                {
+                    var o = town.Nodes[l]; var way = (o.P - n.P).normalized; var road = Mathf.Abs(way.x) > 0.5f ? n.H : n.V; if (road == null || road.Highway || road.Wide || road.Sky) continue;
+                    float closer = away - PastYou(n.P, o.P, me) + Random.value * 30; if (closer > best) { best = closer; to = l; }
+                }
+                if (to < 0) continue;
+                var d0 = DirOf(n.Index, to); var at = Exit(n, d0) + d0 * 2;
+                if (drivers.Exists(o => o != spare && !o.Asleep && (o.Car.transform.position - at).sqrMagnitude < 14 * 14)) continue;
+                if (cam != null && away < 200) { var v = cam.WorldToViewportPoint(at + Vector3.up); if (v.z > 0 && v.x > -0.1f && v.x < 1.1f) continue; }      // never out of thin air
+                spare.From = n.Index; spare.To = to; spare.Turning = false; spare.Shift = Vector3.zero; spare.Stuck = spare.Ghost = spare.Hold = 0; StartRoad(spare, 2); spare.Speed = spare.Cruise * 0.6f;
+                spare.Car.transform.SetPositionAndRotation(at, Quaternion.LookRotation(d0)); return;
+            }
         }
 
-        void Stroll(Walker w, float dt)
+        /// How near a street from a to b comes to you.
+        static float PastYou(Vector3 a, Vector3 b, Vector3 me) { a.y = b.y = me.y = 0; var ab = b - a; float t = Mathf.Clamp01(Vector3.Dot(me - a, ab) / Mathf.Max(ab.sqrMagnitude, 1)); return (a + ab * t - me).magnitude; }
+
+        int napAt;
+
+        /// Fewer cars out at night: one far off that nobody can see goes home, and comes back out in the morning.
+        void Quieten()
         {
-            if (!w.Look.gameObject.activeSelf || Scared.On(w.Look)) return;
-            if (Hold != null && Hold(w.Look))
-            {
-                // Stop, turn to face you, and wait.
-                if (!w.Held) { w.Held = true; w.Look.Play("idle"); }
-                if (Watcher != null)
-                {
-                    var f = Watcher.position - w.Look.transform.position; f.y = 0;
-                    if (f.sqrMagnitude > 0.01f) w.Look.transform.rotation = Quaternion.Slerp(w.Look.transform.rotation, Quaternion.LookRotation(f), dt * 5);
-                }
-                return;
-            }
-            if (w.Held) { w.Held = false; w.Pause = 0.6f; }
-            RoomForYou(w, dt);
-            if (w.Pause > 0) { w.Pause -= dt; if (w.Pause <= 0) w.Look.Play("walk", false, true); return; }
-            var target = w.Loop[w.Index];
-            var p = w.Look.transform.position;
-            var to = target - p; to.y = 0;
-            float step = w.Speed * dt;
-            if (to.magnitude <= step)
-            {
-                w.Look.transform.position = target;
-                w.Index = (w.Index + 1) % w.Loop.Count;
-                if (Random.value < 0.25f) { w.Pause = 2 + Random.value * 4; w.Look.Play("idle"); }
-                return;
-            }
-            w.Look.transform.position = p + to.normalized * step;
-            var look = Quaternion.LookRotation(to);
-            w.Look.transform.rotation = Quaternion.Slerp(w.Look.transform.rotation, look, dt * 6);
+            if (Watcher == null || drivers.Count == 0) return;
+            var d = drivers[napAt = (napAt + 1) % drivers.Count]; if (d.Car == null || d.Car.Upset) return;
+            float busy = StreetCrowd.Clock == null ? 1 : StreetCrowd.Busy(StreetCrowd.Clock().day, StreetCrowd.Clock().minute, 0);
+            bool sleep = napAt >= Mathf.Lerp(0.36f, 1, busy * 1.6f) * drivers.Count;
+            if (sleep == d.Asleep || d.Bumped || (d.Car.transform.position - Watcher.position).sqrMagnitude < 290 * 290) return;
+            d.Asleep = sleep; d.Speed = 0; d.Car.gameObject.SetActive(!sleep);
         }
     }
 }

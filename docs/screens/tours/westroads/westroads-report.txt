@@ -1,0 +1,72 @@
+land and horizon: 3.1 s, 2032 MB held
+1780-where-the-grass-was: draws 2302, triangles 1382062, 1855 MB held, 244 pieces up (2.8 s)
+1781-the-corner-back: draws 3101, triangles 1470195, 1830 MB held, 259 pieces up (0.0 s)
+1782-olas-homes: draws 2551, triangles 1384815, 1825 MB held, 265 pieces up (0.1 s)
+1783-olas-middle: draws 2214, triangles 1070143, 1793 MB held, 265 pieces up (0.4 s)
+1784-olas-end: draws 759, triangles 528245, 1745 MB held, 196 pieces up (0.1 s)
+1785-canyon-mouth: draws 2398, triangles 1706771, 1763 MB held, 257 pieces up (1.5 s)
+1786-canyon-homes: draws 2404, triangles 1875962, 1745 MB held, 254 pieces up (0.0 s)
+1787-canyon-gate: draws 1390, triangles 1446036, 1734 MB held, 237 pieces up (0.0 s)
+1788-ocean-into-canyon: draws 2270, triangles 1127815, 1808 MB held, 249 pieces up (0.3 s)
+1789-sunset-gate: draws 1405, triangles 1347305, 1732 MB held, 157 pieces up (0.9 s)
+1790-chautauqua-climb: draws 1858, triangles 879642, 1763 MB held, 256 pieces up (1.4 s)
+1791-town-wall: draws 1450, triangles 1549432, 1745 MB held, 146 pieces up (0.9 s)
+1792-palisades-above: draws 1762, triangles 847029, 1749 MB held, 235 pieces up (1.4 s)
+1793-canyon-above: draws 2683, triangles 1771251, 1776 MB held, 251 pieces up (0.5 s)
+1794-garden-close: draws 2565, triangles 1770896, 1750 MB held, 266 pieces up (0.2 s)
+1795-olas-dusk: draws 2847, triangles 1538891, 1693 MB held, 266 pieces up (0.1 s)
+1796-south-fence: draws 527, triangles 475692, 1736 MB held, 109 pieces up (1.2 s)
+
+PASS  walls with nothing to see: 0 of 3149
+PASS  walls that stick out past what you see: 0 (2082 shapes could only be checked by their size)
+PASS  Pacific Coast Hwy: 0 blocked spots on the road, 0 on the sidewalks, ground 0.01 m off the road at most 
+PASS  California Incline: 0 blocked spots on the road, 0 on the sidewalks, ground 0.10 m off the road at most at -497,54
+PASS  West Channel Rd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Chautauqua Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.21 m off the road at most at -1093,98
+PASS  Via De Las Olas: 0 blocked spots on the road, 0 on the sidewalks, ground 0.03 m off the road at most 
+PASS  Sunset Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Ocean Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.10 m off the road at most at -494,57
+PASS  2nd St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Colorado Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Broadway: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Santa Monica Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Arizona Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Wilshire Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  California Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Washington Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Idaho Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  the mile is closed all round: 0.57 sq km to walk on, 0 ways out
+PASS  drive Pacific Coast Hwy: 2075 m in 152 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Pacific Coast Hwy back: 2087 m in 147 s, stuck 0, bumps 0, 6 m short of the end
+PASS  drive California Incline: 259 m in 24 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive California Incline back: 262 m in 23 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive West Channel Rd: 357 m in 31 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive West Channel Rd back: 357 m in 31 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Chautauqua Blvd: 232 m in 23 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Chautauqua Blvd back: 224 m in 20 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Via De Las Olas: 613 m in 52 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Via De Las Olas back: 620 m in 54 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Sunset Blvd: 380 m in 33 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Sunset Blvd back: 382 m in 33 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Ocean Ave: 982 m in 82 s, stuck 0, bumps 0, 7 m short of the end
+FAIL  drive Ocean Ave back: 988 m in 81 s, stuck 0, bumps 1 -891,95, 7 m short of the end
+PASS  drive 2nd St: 869 m in 73 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive 2nd St back: 869 m in 72 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Colorado Ave: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Colorado Ave back: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Broadway: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Broadway back: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Santa Monica Blvd: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Santa Monica Blvd back: 117 m in 13 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Arizona Ave: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Arizona Ave back: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Wilshire Blvd: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Wilshire Blvd back: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive California Ave: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive California Ave back: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Washington Ave: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Washington Ave back: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Idaho Ave: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Idaho Ave back: 117 m in 12 s, stuck 0, bumps 0, 7 m short of the end
+PASS  0 of 8110 shapes missing 
+no errors

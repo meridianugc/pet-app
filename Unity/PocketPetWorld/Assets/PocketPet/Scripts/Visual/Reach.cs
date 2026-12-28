@@ -18,8 +18,12 @@ namespace PocketPet
         /// of a pixel or less, half gone in the haze.
         public const int Fine = First + 4;
         const float FineSeen = 420;
+        /// Everything smaller than Big, for the on-phone cost test.
+        public const int SmallLayers = 1 << First | 1 << First + 1 | 1 << First + 2 | 1 << First + 3 | 1 << Fine;
         /// Street lamps are thin but tall: seen as far as something twice their size.
         public const int Lamp = First + 3;
+        /// The shadows of a shop's furniture: only near by.
+        public const int RoomShade = First + 1;
         /// Tests: show the fine parts from any distance, to see what leaving them out changes.
         public static bool FineAlways;
         static bool fineShown;

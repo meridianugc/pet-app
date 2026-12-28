@@ -26,6 +26,8 @@ namespace PocketPet
         public float CeilingAt(Vector3 p, float feet)
         {
             float x = p.x - O.x, z = p.z - O.z;
+            if (IsUnder) return UnderCeiling(p, feet);
+            if (InStone(p, feet)) return feet + 2.9f;
             if (feet < -0.3f) return 3;            // on the escalator down to the train
             if (IsConcourse) return z < 7.4f && x > 20 && x < 34 || z < 7.4f && x > 52 && x < 80 || z < 7.4f && x > 98 && x < 112 || z > 22.6f && (x > 20 && x < 34 || x > 52 && x < 80 || x > 98 && x < 112) ? 3.3f : VaultY(z) - 0.6f;
             if (Id == "airport") return 5.05f;
@@ -41,6 +43,8 @@ namespace PocketPet
         /// The room (x, z) is in: the camera stays inside it.
         public Rect RoomAt(Vector3 p)
         {
+            if (IsUnder) return UnderRoom(p);
+            if (InStone(p, Hall.FootY)) return SpiralRoom(p, Hall.FootY);
             if (Stairs != null && Hall.FootY < -0.3f) { var h = WellHole(Stairs.Top - Stairs.Dir * 3, Stairs.Dir); var e = Stairs.Dir * 3; return Rect.MinMaxRect(h.xMin + Mathf.Min(0, e.x), h.yMin + Mathf.Min(0, e.z), h.xMax + Mathf.Max(0, e.x), h.yMax + Mathf.Max(0, e.z)); }
             if (Id == "citytrain") return p.z - O.z > 7.3f ? new Rect(O.x + 4, O.z + 7.2f, 32, 3.7f) : new Rect(O.x, O.z, W, 7);
             if (Id == "airtrain") return p.z - O.z > 6.9f ? new Rect(O.x + 3, O.z + 6.8f, 28, 3.6f) : new Rect(O.x, O.z, p.x - O.x > 33 ? W : 34, 6.6f);
@@ -64,6 +68,8 @@ namespace PocketPet
         Town.Decor decor; string[] shop;
         /// The longest single piece so far, in milliseconds: how long a room can hold up a frame.
         public double LongestPiece { get; private set; }
+        /// Which piece that was, counted from the first, and what it put in the room.
+        public string LongestAt { get; private set; } = ""; int pieceNo;
 
         public void BuildSome()
         {
@@ -78,7 +84,7 @@ namespace PocketPet
             catch { steps = null; throw; }
             finally
             {
-                LongestPiece = System.Math.Max(LongestPiece, clock.Elapsed.TotalMilliseconds);
+                pieceNo++; double took = clock.Elapsed.TotalMilliseconds; if (took > LongestPiece) { LongestPiece = took; LongestAt = "piece " + pieceNo + ", " + (root != null && root.childCount > 0 ? root.GetChild(root.childCount - 1).name : "nothing yet"); }
                 decor = Town.Fit.Look; Town.Fit.Look = keep;
                 (NextBizId, NextBizRoom, NextBizName, NextBizColor) = (keepShop[0], keepShop[1], keepShop[2], keepShop[3]);
             }
@@ -106,7 +112,10 @@ namespace PocketPet
             float mid = W / 2;
 
             // ----- Floor: pale terrazzo, a dark border, and a mountain range inlaid down the middle.
-            FloorWithHole(new Rect(O.x, O.z, W, D), WellHole(P(38, 0, 74), Vector3.forward), Look.Tile("#DDD8CD", "#C9C3B6", 0.35f), dark);
+            var floorTile = Look.Tile("#DDD8CD", "#C9C3B6", 0.35f);
+            // Two holes in it: the escalators to the train, and one nobody knows about under the old stone.
+            FloorWithHole(new Rect(O.x, O.z, W, 66), StoneHole, floorTile, dark);
+            FloorWithHole(new Rect(O.x, O.z + 66, W, D - 66), WellHole(P(38, 0, 74), Vector3.forward), floorTile, dark);
             var inlay = Shapes.Mat(Shapes.Hex("#4C6A85"), 0.6f); var inlay2 = Shapes.Mat(Shapes.Hex("#8FA9BA"), 0.6f); var snow = Shapes.Mat(Shapes.Hex("#F6F6F2"), 0.6f);
             void Peak(Material m, float x, float z, float w, float h, float y) => k.Tri(m, P(x - w / 2, y, z), P(x, y, z + h), P(x + w / 2, y, z), Vector2.zero, Vector2.up, Vector2.right);
             for (int i = 0; i < 7; i++) { Peak(inlay2, 24.5f + i * 4.5f, 11.2f, 8, 4.5f, 0.012f); }
@@ -129,7 +138,7 @@ namespace PocketPet
             k.Box(sky, P(mid, 12.1f, D + 0.2f), V(W, 14, 0.2f), 0, 0.05f);
             for (float x = 0; x <= W; x += 3.8f) k.Box(white, P(x, 12.1f, D + 0.05f), V(0.16f, 14, 0.2f), 0, 0.5f);
             foreach (var x in new[] { 1f, W - 1f }) { k.Box(white, P(x, 2.6f, D), V(2, 5.2f, 0.3f), 0, 0.5f); k.Box(white, P(x, 1.2f, 66), V(2, 2.4f, 0.2f), 0, 0.5f); }
-            WallX(67, 0, 2); WallX(67, 74, 76);
+            WallX(66, 0, 2); WallX(66, 74, 76);
 
             // ----- The tent, and the masts that hold it: white steel, forked near the top.
             var field = new Rect(O.x - 0.5f, O.z - 0.5f, W + 1, D + 1);
@@ -167,6 +176,9 @@ namespace PocketPet
             O = o; S = back;
             Motion.Trays(this);
             yield return null;
+            HallStone(k, floorTile); yield return null;
+            BagMouth(k, steel, dark); yield return null;
+            Gargoyle(V(63.6f, 0, 46.4f), 205); yield return null;
             // People crossing the hall, upstairs and down, most of them with a bag rolling behind.
             string[] folk = { "Casual2_Female", "Suit_Male", "Casual_Male", "Casual3_Female", "Suit_Female", "Casual2_Male", "OldClassy_Female", "Casual_Bald" };
             var lanes = new[] { (V(26.4f, 0, 5), V(26.4f, 0, 42)), (V(49.6f, 0, 42), V(49.6f, 0, 6)), (V(38, 0, 32), V(38, 0, 60)), (V(36.6f, 0, 58), V(36.6f, 0, 33)), (V(16, 0, 8), V(16, 0, 55)), (V(60, 0, 54), V(60, 0, 8)), (V(12, UpY, 12), V(12, UpY, 56)), (V(64, UpY, 55), V(64, UpY, 12)), (V(22, UpY, 5.5f), V(54, UpY, 5.5f)), (V(30, 0, 52), V(47, 0, 55)) };
@@ -256,7 +268,8 @@ namespace PocketPet
                 t.Add(new Act { Name = up ? "Ride up to Departures" : "Ride down to the main hall", Minutes = 0 });
             }
             int c0 = Mathf.FloorToInt(Mathf.Min(X(BalW), X(24))), c1 = Mathf.CeilToInt(Mathf.Max(X(BalW), X(24)));
-            for (int x = c0; x < c1; x++) for (int z = (int)EscZ0; z < (int)EscZ1; z++) Grid.Block(new Vector2Int((int)O.x + x, (int)O.z + z));
+            float clear = EscZ0 + (2.1f + 1.05f) / UpY * run;      // from here on there's headroom under it
+            for (int x = c0; x < c1; x++) for (int z = (int)EscZ0; z < clear; z++) Grid.Block(new Vector2Int((int)O.x + x, (int)O.z + z));
             Sign(P(X(22), 4.6f, EscZ0 - 0.2f), 180, "DEPARTURES  ·  CHECK-IN", "#1F6B45", 4.2f, 0.6f);
         }
 

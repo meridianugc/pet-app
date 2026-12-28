@@ -1,0 +1,60 @@
+as it is (0): ALL 2040 MB (+2040), engine 480 (+480.6) of 664 set aside, scripts 95 (+96.0) of 153
+IN MEMORY, 2.00 GB, engine 480 of 664 MB, scripts 95 of 153 MB, graphics 0 MB, town shapes 345 of 531 MB
+  canvases 27 = 65 MB: _MainLightShadowmapTexture_#x#_Shado 4096x4096 depth 32.0, _CameraDepthAttachment_#x#_D#_SFloat 1311x603 depth 3.8, Picture with corners_#x#_B#G#R#_UFlo 1311x603 3.0, Corners softened_#x#_R#G#B#A#_UNorm_ 1311x603 3.0, Corners_#x#_R#G#B#A#_UNorm_Tex#D 1311x603 3.0, Last depth_#x#_R#_SFloat_Tex#D 1311x603 3.0, _CameraTargetAttachment_#x#_B#G#R#_U 1311x603 3.0, _SSAO_OcclusionTexture#_#x#_R#G#B#A# 1311x603 3.0, _StopNaNsTarget_#x#_B#G#R#_UFloatPac 1311x603 3.0, _EdgeTexture_#x#_D#_UNorm_S#_UInt_Te 1311x603 depth 3.0, _BlendTexture_#x#_R#G#B#A#_UNorm_Tex 1311x603 3.0, _BloomMipDown#_#x#_B#G#R#_UFloatPack 655x301 0.8, _BloomMipUp#_#x#_B#G#R#_UFloatPack#_ 655x301 0.8
+  pictures 367 = 211 MB: AvenirNext-Bold (kept twice) x3 21.0, no name (kept twice) x69 19.5, no name x9 14.7, male_casualsuit#_n x5 6.7, hair_short# x4 5.3, tree_c 5.3, male_casualsuit# x5 3.3, Splash Screen Unity Logo 2.7, paint 2.7, skin_female 2.7, skin_male_dark 2.7, skin_male 2.7, skin_female_dark 2.7, tile_n x2 1.7, shingle_n x2 1.7, marble_n x2 1.7, stucco_n x2 1.7, sand_n x2 1.7, siding_n x2 1.7, Medium# x6 1.5, female_elegantsuit#_n 1.3, female_casualsuit#_n 1.3, boards_n 1.3, hair_braid# 1.3
+  shapes 21132 = 672 MB: kit mesh x15183 379.9, Body (kept twice) x30 52.0, Person_LOD# x36 33.1, fitting mesh x1037 32.3, no name x1792 25.0, Near x29 24.2, Snow on the pines (kept twice) x271 18.0, Pines (kept twice) x271 18.0, Street paint x647 17.5, Glass (kept twice) x30 7.6, RoundedBox x817 7.0, Grove # # x21 6.7, ShibaInu (coat) 5.7, Rocks 4.4, Wheel_FR (kept twice) x29 3.3, Wheel_RR (kept twice) x29 3.3, Wheel_RL (kept twice) x29 3.3, Wheel_FL (kept twice) x29 3.3, Interior (kept twice) x29 3.1, RoundedBox (kept twice) x47 1.9, Cabin (kept twice) 1.9, HeadLamps (kept twice) x29 1.8, ShibaInu (rounded) 1.7, Pine trunks x50 1.2; 21132 hold something, 1136 MB if each takes whole 16 KB pages
+  sounds held open 103 = 11 MB: load_# x83 6.8, takeoff 2.8, start x3 0.7, skid 0.6
+  things 87222, drawn 49635, solid 695, surfaces 5749, scripts 21276; counted in 97 ms
+SCRIPTS HOLD 58 MB in 470505 things
+  10.8 MB in 13528 things: Text.m_TextCache
+  4.2 MB in 116368 things: Image.m_OnCullStateChanged
+  3.8 MB in 79870 things: Town.solidGrid
+  3.5 MB in 55200 things: ShapeShelf.stands
+  3.2 MB in 36770 things: ShapeShelf.shapes
+  2.5 MB in 43395 things: Meadow.near
+  2.2 MB in 1 things: Mtn.grid
+  1.9 MB in 22610 things: Town.wayGrid
+  1.9 MB in 14112 things: Text.m_TextCacheForLayout
+  1.8 MB in 11480 things: Town.pineBlocks
+  1.5 MB in 18687 things: Town.cityFronts
+  1.4 MB in 75435 things: Meadow.known
+  1.3 MB in 16624 things: Image.m_Corners
+  1.1 MB in 259 things: Town.mainRooms
+  1.0 MB in 2 things: Kit.stan
+  0.8 MB in 10648 things: ShapeShelf.users
+  0.8 MB in 1691 things: Text.m_TempVerts
+  0.7 MB in 2 things: Kit.sn
+  0.7 MB in 2 things: Kit.sv
+  0.7 MB in 10620 things: StreetCrowd.net
+  0.6 MB in 3 things: ShapeShelf.places
+  0.6 MB in 2 things: Town.Map
+  0.5 MB in 16624 things: Image.m_ColorTweenRunner
+  0.5 MB in 13505 things: GraphicRegistry.s_Instance
+  0.5 MB in 2 things: Kit.su
+  0.5 MB in 2 things: Kit.st
+  0.5 MB in 5894 things: Thing.Acts
+  0.4 MB in 11839 things: Text.m_OnCullStateChanged
+  0.4 MB in 4 things: Town.farShade
+  0.4 MB in 7 things: Sky.faces
+  0.4 MB in 16386 things: DriveHud.mapBits
+  0.3 MB in 1 things: Kit.smark
+  0.3 MB in 1 things: Kit.smap
+  0.3 MB in 17522 things: ShapeShelf.shelved
+  0.3 MB in 4660 things: Meadow.wide
+  0.3 MB in 2 things: Town.Solids
+  0.3 MB in 2 things: Car.Solids
+  0.2 MB in 7098 things: Shapes.cache
+
+scripts stopped (0): ALL 2041 MB (+1), engine 472 (-8.3) of 664 set aside, scripts 112 (+16.8) of 166
+renderers farther than 500 m (19820): ALL 2040 MB (-1), engine 461 (-11.2) of 664 set aside, scripts 112 (+0.2) of 155
+their mesh holders, and shapes nobody else uses (19820): ALL 2031 MB (-9), engine 455 (-6.1) of 664 set aside, scripts 112 (0) of 114
+the empty things themselves (19851): ALL 1962 MB (-69), engine 446 (-8.1) of 664 set aside, scripts 112 (0) of 113
+second copies of pictures (90): ALL 1995 MB (+33), engine 426 (-20.6) of 664 set aside, scripts 112 (0) of 113
+second copies of shapes (1024): ALL 1998 MB (+3), engine 367 (-58.9) of 664 set aside, scripts 112 (0) of 113
+sounds (239): ALL 1996 MB (-2), engine 352 (-14.6) of 664 set aside, scripts 112 (0) of 113
+people's moves (158): ALL 1996 MB (0), engine 345 (-6.9) of 664 set aside, scripts 112 (0) of 113
+people (440): ALL 1925 MB (-71), engine 305 (-40.1) of 664 set aside, scripts 112 (0) of 113
+signs out in the world (1533): ALL 1892 MB (-33), engine 267 (-37.9) of 664 set aside, scripts 86 (-26.9) of 113
+screens (1): ALL 1892 MB (0), engine 266 (-1.1) of 664 set aside, scripts 85 (-0.3) of 113
+everything else drawn (29306): ALL 1719 MB (-173), engine 224 (-42.0) of 640 set aside, scripts 85 (-0.2) of 87
+every other thing (3): ALL 1704 MB (-15), engine 223 (-0.9) of 640 set aside, scripts 85 (0) of 87

@@ -111,9 +111,10 @@ namespace PocketPet
         {
             var at = chutePos; float yaw = chuteYaw; bool wet = FlySurface(at) == 1; if (wet) SeaSplash(at, 1.2f, PocketPet.Town.OceanY); PlayClip(CarSound.Any("thud"), hard ? 0.8f : 0.35f); Haptics.Hit(hard ? 1 : 0.4f);
             if (chuteMan != null) { if (chuteWing != null) { chuteWing.SetParent(transform, true); StartCoroutine(ClothDown(chuteWing, wet)); } Destroy(chuteMan.gameObject); } chuteMan = null; chuteWing = null; if (chuteUi != null) Destroy(chuteUi.gameObject); chuteUi = null; flyBail = false;
-            bool twin = PlaneTwin; int bill = twin ? 24000 : 9500; Save.billsDue += bill; if (twin) Save.kestrelBackDay = Save.day + 2; else Save.planeBackDay = Save.day + 1; LeavePlane(true); if (hard) Save.hp = Mathf.Max(20, Save.hp - 30);
+            if (skyJump) { SkyLanded(at, yaw, hard); return; }
+            bool twin = PlaneTwin, dark = PlaneDark; bool big = PlaneBig; int bill = big ? 65000 : dark ? 40000 : twin ? 24000 : 9500; Save.billsDue += bill; if (big) Save.linerBackDay = Save.day + 2; else if (dark) Save.jetBackDay = Save.day + 2; else if (twin) Save.kestrelBackDay = Save.day + 2; else Save.planeBackDay = Save.day + 1; LeavePlane(true); if (hard) Save.hp = Mathf.Max(20, Save.hp - 30);
             var spot = Landing(at, wet); You.ResetAll(); You.Place(spot, yaw); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Focus = spot; Rig.Yaw = yaw; Rig.Pitch = 22; Rig.Distance = 12; Rig.Snap();
-            Toast((hard ? "You came in hot, but you're walking. " : "Down in one piece. ") + "The plane is gone: $" + bill.ToString("N0") + ", and the shop has another ready " + (twin ? "in two days." : "tomorrow."));
+            Toast((hard ? "You came in hot, but you're walking. " : "Down in one piece. ") + "The plane is gone: $" + bill.ToString("N0") + ", and the shop has another ready " + (twin || dark || big ? "in two days." : "tomorrow."));
             GainXp(Skill.Fitness, 25); if (!Shooting) Save.Write();
         }
 

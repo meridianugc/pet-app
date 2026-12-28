@@ -44,6 +44,7 @@ namespace PocketPet
                 foreach (var s in new[] { -1.15f, 1.15f }) k.Box(steel, P(x + s, 1.3f, 16.2f), V(0.1f, 2.6f, 2.0f), 0, 0.5f);
                 k.Box(warm, P(x, 2.62f, 16.2f), V(2.0f, 0.05f, 1.8f), 0, 0.5f, false, true);
                 k.Box(brass, P(x, 2.45f, 14.93f), V(2.3f, 0.1f, 0.08f), 0, 0.5f); k.Box(Shapes.Glow(Shapes.Hex("#FFB347")), P(x, 2.62f, 14.93f), V(0.5f, 0.18f, 0.04f), 0, 0.5f);
+                CabPlate(k, x, 15);
                 for (int s = 0; s < 2; s++) liftDoors[i, s] = Shapes.Box(root, Vector3.zero, V(1.0f, 2.4f, 0.08f), brass, "Lift door").transform;
                 LiftDoors(i, 0);
                 var g = Group("Elevator", V(x, 0, 15)); var b = g.AddComponent<BoxCollider>(); b.center = V(0, 1.3f, 0); b.size = V(2.4f, 2.6f, 0.4f);
@@ -85,7 +86,7 @@ namespace PocketPet
             k.Block(stone, P(5, 0, 13), V(6, 1.1f, 0.8f), 0, 0.5f); k.Box(walnut, P(5, 1.14f, 12.95f), V(6.3f, 0.08f, 1.1f), 0, 0.5f);
             for (int r = 0; r < 4; r++) for (int c = 0; c < 9; c++) { k.Box(dark, P(3 + c * 0.5f, 1.7f + r * 0.42f, 15.02f), V(0.4f, 0.34f, 0.06f), 0, 0.5f); if ((r * 5 + c * 3) % 4 != 0) k.Box(brass, P(3 + c * 0.5f, 1.68f + r * 0.42f, 14.98f), V(0.07f, 0.2f, 0.03f), 0, 0.5f); }
             Sign(P(5, 3.9f, 15.0f), 180, "THE SUMMIT", "#26394F", 5, 0.8f);
-            block(2, 8, 12, 14);
+            block(2, 8, 12, 14); block(0, 18, 15, 18);      // behind the desk wall there's no room, only the back of it
             var desk = Group("Front desk", V(5, 0, 13)); var fb = desk.AddComponent<BoxCollider>(); fb.center = V(0, 0.9f, 0); fb.size = V(6, 1.8f, 1.0f);
             Station(desk, "desk", "Front desk", V(5, 0, 11.6f), 0);
             Person("clerk", "Front desk", "Suit_Female", 3, 1, 1, 1, V(5.4f, 0, 14.1f), 180, false);

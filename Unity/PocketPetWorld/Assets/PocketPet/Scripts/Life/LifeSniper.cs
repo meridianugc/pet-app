@@ -21,6 +21,9 @@ namespace PocketPet
             public float Yaw, Pitch, Face;        // the way the nest looks, a little down, and the way you face the ladder
             public Rect Own;                      // the roof you're lying on (your bullets clear its edge)
             public float Far = 260;
+            public bool OnRoof;                   // set up on a roof you climbed onto: you come back to that roof
+            public Rooftops.Deck Deck;
+            public Perch Copy() => (Perch)MemberwiseClone();
             public bool Window;                   // a window (or roof edge) inside a tower: you stay inside the building
             public Vector3 WindowStand; public float WindowFace;
         }
@@ -62,13 +65,20 @@ namespace PocketPet
         public bool Sniping => perch != null;
 
         float aimYaw, aimPitch, recoil, swayT, breath = 1, breathOutUntil, boltAt, reloadAt = -1, flashA, hitShowUntil;
-        int zoomIx, inMag;
+        int inMag;
+        float zoomF = 3;                      // the scope's power, anywhere between its lowest and highest (the slider)
+        /// The nearest of the scope's printed steps; setting it jumps the slider there.
+        int zoomIx
+        {
+            get { var z = Glass.Zooms; int best = 0; for (int i = 1; i < z.Length; i++) if (Mathf.Abs(z[i] - zoomF) < Mathf.Abs(z[best] - zoomF)) best = i; return best; }
+            set { var z = Glass.Zooms; zoomF = z[Mathf.Clamp(value, 0, z.Length - 1)]; }
+        }
         bool scoped;                          // false: the wide look-around view, true: through the glass
         const float WideFov = 52;
         Vector2 tapFrom; float tapAt = -1; bool tapMoved;
         readonly List<Image> markers = new List<Image>();
         readonly List<Image> brackets = new List<Image>();
-        Image wideDot; Text scopeBtnText, tagText;
+        Image wideDot; Text tagText; Image scopeBtn, nvBtn, camBtn, breathRing;
         float CamFov => scoped ? Fov : WideFov;
         bool holding, nightVision, firedOnce;
         Vector3 wind;
@@ -83,19 +93,20 @@ namespace PocketPet
         // Interface.
         RectTransform scopeUi, scopeSafe, scopeReticle;
         RawImage lens;
-        Image blackL, blackR, flash, nvTint, centerDot, dropDot, breathBar, breathBg;
+        Image blackL, blackR, flash, nvTint, centerDot, dropDot;
         readonly List<Image> milDots = new List<Image>();
         readonly List<Image> posts = new List<Image>();
         Image lineH, lineV;
         Text zoomText, rangeText2, windText, ammoText, hitText, topText, recordText;
         GameObject nvButton, contractButton, camButton;
-        Text camButtonText;
         Texture2D lensClean, lensDirty;
         static Material trailMat, bulletMat;
 
         int Scope => Mathf.Clamp(Save.scope, 0, Arms.Scopes.Length - 1);
         Arms.Scope Glass => Arms.Scopes[Mathf.Max(1, Scope)];
-        float Zoom => Glass.Zooms[Mathf.Clamp(zoomIx, 0, Glass.Zooms.Length - 1)];
+        float ZoomLo => Glass.Zooms[0];
+        float ZoomHi => Glass.Zooms[Glass.Zooms.Length - 1];
+        float Zoom => Mathf.Clamp(zoomF, ZoomLo, ZoomHi);
         float Fov => 36f / Zoom;
         /// The sniper rifle in his hand, or else the best one he owns.
         int SniperGun
@@ -171,6 +182,7 @@ namespace PocketPet
                 AddPerch(new Perch { Id = "halden", Name = "Halden Tower helipad", Own = own, Roof = h.roof, Door = h.door, Stand = stand, Face = 90, Yaw = 180, Pitch = 28, Far = 300 });
             }
             BuildScopeUi();
+            SetUpCityNests();
         }
 
         (Rect foot, float top) RoofAt(Vector2 p)
@@ -222,7 +234,40 @@ namespace PocketPet
                 Town.Sign(p.Door + outward * 0.06f + Vector3.up * 2.6f, Quaternion.LookRotation(outward).eulerAngles.y, "ROOF ACCESS", "#2E3442", 1.5f, 0.3f, root);
             }
 
-            // The nest: sandbags along the edge, a tarp to lie on, the rifle on its bipod, an ammo can.
+            if (!stairs)
+            {
+                // Anybody can climb it, rifle or not.
+                var land = p.Door - outward * 1.3f; land.y = top;
+                var deck = Rooftops.At(land, top) ?? Rooftops.Add(Rect.MinMaxRect(p.Own.xMin + 0.6f, p.Own.yMin + 0.6f, p.Own.xMax - 0.6f, p.Own.yMax - 0.6f), top, 0.3f);
+                land.y = deck.Y;
+                Rooftops.Add(new Rooftops.Climb { A = foot + outward * 0.32f, B = foot + outward * 0.32f + Vector3.up * (top - 0.05f), Foot = p.Door + outward * 1.1f, Land = land, Yaw = Quaternion.LookRotation(-outward).eulerAngles.y, High = deck });
+            }
+
+            NestProps(root, p);
+            if (!stairs)
+                foreach (var s in new[] { -0.28f, 0.28f })
+                    Shapes.Box(root, foot + side * s + Vector3.up * (top + 0.9f), new Vector3(0.06f, 0.06f, 0.5f), dark, "Grab bar").transform.rotation = Quaternion.LookRotation(outward);
+
+            // What you tap on the street.
+            var tap = new GameObject("Nest access");
+            tap.transform.SetParent(root, false);
+            tap.transform.position = p.Door;
+            var box = tap.AddComponent<BoxCollider>();
+            box.center = new Vector3(0, 1.3f, 0) + outward * 0.4f; box.size = new Vector3(1.6f, 2.6f, 1.6f);
+            var t = tap.AddComponent<Thing>();
+            t.Id = "nest_" + p.Id; t.Title = p.Name;
+            t.Stand = p.Stand; t.Face = p.Face;
+            var me = p;
+            t.Add(new Act { Name = stairs ? "Take the stairs to the roof" : "Climb to the sniper nest", Minutes = 1, Door = stairs, Line = "Let's get up there.", Blocked = s => NestBlocked(s), OnDone = l => l.EnterNest(me) });
+            t.Add(new Act { Name = "Look up at the roof", Minutes = 1, Line = "Nice view from up there, I bet.", Blocked = s => HasSniper ? "You've got the rifle. Climb up" : null, OnDone = l => l.Toast("A good spot for a sniper. Maple Outfitters sells sniper rifles, and Vic has one without paperwork.") });
+        }
+
+        /// The nest itself: sandbags along the edge, a tarp to lie on, the rifle on its bipod, an ammo can.
+        void NestProps(Transform root, Perch p)
+        {
+            var sand = Shapes.Mat(Shapes.Hex("#B9A27A"), 0.15f);
+            var tarp = Shapes.Mat(Shapes.Hex("#4D5A3E"), 0.2f);
+            var rust = Shapes.Mat(Shapes.Hex("#5B4A3E"), 0.3f);
             var fwd = Quaternion.Euler(0, p.Yaw, 0) * Vector3.forward;
             var right = Vector3.Cross(Vector3.up, fwd);
             var nest = p.Roof;
@@ -243,22 +288,6 @@ namespace PocketPet
             rifle.transform.rotation = Quaternion.LookRotation(fwd);
             var can = Shapes.RoundedBox(root, nest - fwd * 1.1f + right * 0.8f + Vector3.up * 0.13f, new Vector3(0.3f, 0.26f, 0.16f), rust, "Ammo can", false, 0.03f);
             can.transform.rotation = Quaternion.LookRotation(fwd);
-            if (!stairs)
-                foreach (var s in new[] { -0.28f, 0.28f })
-                    Shapes.Box(root, foot + side * s + Vector3.up * (top + 0.9f), new Vector3(0.06f, 0.06f, 0.5f), dark, "Grab bar").transform.rotation = Quaternion.LookRotation(outward);
-
-            // What you tap on the street.
-            var tap = new GameObject("Nest access");
-            tap.transform.SetParent(root, false);
-            tap.transform.position = p.Door;
-            var box = tap.AddComponent<BoxCollider>();
-            box.center = new Vector3(0, 1.3f, 0) + outward * 0.4f; box.size = new Vector3(1.6f, 2.6f, 1.6f);
-            var t = tap.AddComponent<Thing>();
-            t.Id = "nest_" + p.Id; t.Title = p.Name;
-            t.Stand = p.Stand; t.Face = p.Face;
-            var me = p;
-            t.Add(new Act { Name = stairs ? "Take the stairs to the roof" : "Climb to the sniper nest", Minutes = 1, Door = stairs, Line = "Let's get up there.", Blocked = s => NestBlocked(s), OnDone = l => l.EnterNest(me) });
-            t.Add(new Act { Name = "Look up at the roof", Minutes = 1, Line = "Nice view from up there, I bet.", Blocked = s => HasSniper ? "You've got the rifle. Climb up" : null, OnDone = l => l.Toast("A good spot for a sniper. Maple Outfitters sells sniper rifles, and Vic has one without paperwork.") });
         }
 
         string NestBlocked(LifeSave s)
@@ -300,13 +329,14 @@ namespace PocketPet
             scopeUi.gameObject.SetActive(true);
             scopeUi.SetSiblingIndex(Hud.Safe.GetSiblingIndex() + 1);
             lens.texture = Scope <= 1 ? lensDirty : lensClean;
+            GatherNestRoofs();
             BuildLanes();
             HideStreetPeople(true);
             for (int i = 0; i < 18; i++) SpawnWalker(true);
             Life.PlayClip(Arms.Sound("reload"), 0.5f);
             Sfx("ui_open_002", 0.4f);
             if (Save.First("sniper"))
-                Toast("Look around, then tap someone (or +) to bring the scope up. Zoom out all the way to lower it. Hold your breath to steady the shot, and lead people who are walking.");
+                Toast("Look around, then tap someone (or slide the zoom up) to bring the scope up. Slide it to the bottom to lower it. Hold your breath to steady the shot, and lead people who are walking.");
             else if (!hitQueued) Toast(p.Name + ". " + (wind.magnitude > 2.5f ? "Windy today." : "Calm air.") + (Save.suppressor ? " Suppressor on." : ""));
             if (hitQueued) { hitQueued = false; contractCool = 0; TakeContract(); }
         }
@@ -349,7 +379,13 @@ namespace PocketPet
             MochiAway = false;
             You.ResetAll();
             You.Place(p.Stand, p.Face + 180);
-            if (sessionHits > 0) Toast((forced ? "They're on the stairs! You're back on the street. " : "Back on the street. ") + sessionHits + " hit" + (sessionHits == 1 ? "" : "s") + " this time.", forced);
+            if (p.OnRoof && p.Deck != null)
+            {
+                // Back on the roof you set up on, standing at its real height.
+                if (p.Deck.Mapped) p.Deck.Y = p.Stand.y;
+                Rooftops.On = p.Deck; Rooftops.Aloft = true;
+            }
+            if (sessionHits > 0) Toast((forced ? (p.OnRoof ? "Police below! Get off this roof. " : "They're on the stairs! You're back on the street. ") : (p.OnRoof ? "Rifle packed away. " : "Back on the street. ")) + sessionHits + " hit" + (sessionHits == 1 ? "" : "s") + " this time.", forced);
             if (forced || Save.wanted > 0) { gunOut = Save.gun >= 0; Rig.Distance = 14; }
             if (!Shooting) Save.Write();
         }
@@ -363,49 +399,12 @@ namespace PocketPet
                 return;
             }
             if (Traffic == null) return;
-            // The town's own strollers don't take part, so they step aside while you're up here.
+            // The town's own strollers don't take part, so they step aside while you're up here (no new ones come: SetUpLocals).
             foreach (var a in Traffic.People)
                 if (a != null && a.gameObject.activeSelf && (a.transform.position - perch.Roof).magnitude < perch.Far + 80) { a.gameObject.SetActive(false); hiddenPeople.Add(a.gameObject); }
         }
 
         // ---------- People on the street below ----------
-
-        void BuildLanes()
-        {
-            lanes.Clear();
-            var eye = Eye;
-            var fwd = Quaternion.Euler(0, perch.Yaw, 0) * Vector3.forward;
-            foreach (var r in Town.Roads)
-            {
-                if (r.Highway) continue;
-                foreach (int side in new[] { -1, 1 })
-                {
-                    float off = r.Width / 2 + 1.3f;
-                    Vector3 runA = Vector3.zero; int run = 0; Vector3 last = Vector3.zero;
-                    for (float u = r.From; u <= r.To + 0.01f; u += 3)
-                    {
-                        var p = r.Horizontal ? new Vector3(u, 0, r.At + side * off) : new Vector3(r.At + side * off, 0, u);
-                        var flat = new Vector3(p.x - eye.x, 0, p.z - eye.z);
-                        bool ok = flat.magnitude > 14 && flat.magnitude < perch.Far && Vector3.Angle(fwd, flat) < 70 && Town.Walkable(p) && !Blocked(eye, p + Vector3.up * 1.2f);
-                        if (ok) { if (run == 0) runA = p; last = p; run++; }
-                        if (!ok || u + 3 > r.To + 0.01f)
-                        {
-                            if (run >= 6) lanes.Add((runA, last, r.Name));
-                            run = 0;
-                        }
-                    }
-                }
-            }
-            // Busy lanes first: close and long ones get more people.
-            lanes.Sort((a, b) => ((a.a + a.b) / 2 - eye).magnitude.CompareTo(((b.a + b.b) / 2 - eye).magnitude));
-            if (lanes.Count > 14) lanes.RemoveRange(14, lanes.Count - 14);
-            if (lanes.Count == 0)
-            {
-                // Nothing in view (shouldn't happen): a stretch of pavement straight ahead.
-                var a = new Vector3(eye.x, 0, eye.z) + fwd * 40;
-                lanes.Add((a, a + fwd * 60, "the street"));
-            }
-        }
 
         Walker SpawnWalker(bool anywhere)
         {
@@ -417,7 +416,7 @@ namespace PocketPet
             w.S = anywhere ? Random.Range(0, w.Len) : (w.Dir > 0 ? 0 : w.Len);
             if (Random.value < 0.22f) { w.State = 1; w.Pause = Random.Range(3f, 12f); a.Play("idle", false, true); }
             else a.Play("walk", false, true);
-            a.transform.position = w.A + w.Along * w.S;
+            a.transform.position = WalkerAt(w);
             a.transform.rotation = Quaternion.LookRotation(w.Along * w.Dir + Vector3.forward * 1e-4f);
             crowd.Add(w);
             return w;
@@ -482,7 +481,7 @@ namespace PocketPet
                             }
                             else if (w.State == 0 && Random.value < dt * 0.025f) { w.State = 1; w.Pause = Random.Range(2.5f, 9f); w.Body.Play("idle", false, true); }
                             var dir = w.Along * w.Dir;
-                            w.Body.transform.position = w.A + w.Along * w.S;
+                            w.Body.transform.position = WalkerAt(w);
                             w.Body.transform.rotation = Quaternion.Slerp(w.Body.transform.rotation, Quaternion.LookRotation(dir + Vector3.forward * 1e-4f), dt * 6);
                             break;
                         }
@@ -527,7 +526,7 @@ namespace PocketPet
                 if (nestsPinned) foreach (var p in perches) Town.Pins.Add((new Vector2(p.Stand.x, p.Stand.z), Shapes.Hex("#3B4034"), "Sniper nest"));
                 else Town.Pins.RemoveAll(x => x.label == "Sniper nest");
             }
-            if (perch == null) return;
+            if (perch == null) { CityNestTick(); NestHintTick(); return; }
             float dt = Time.deltaTime, udt = Time.unscaledDeltaTime;
             if (Speed != 1 && camBullet == null && camHoldUntil < 0) SetSpeed(1);
 
@@ -624,7 +623,8 @@ namespace PocketPet
             if (fingers >= 2)
             {
                 float d = (a - b).magnitude;
-                if (pinchLast > 0 && Mathf.Abs(d - pinchLast) > Screen.height * 0.07f) { ZoomStep(d > pinchLast ? 1 : -1); pinchLast = d; }
+                if (pinchLast > 0 && scoped && d > 1) { PinchZoom(d / pinchLast); pinchLast = d; }
+                else if (pinchLast > 0 && Mathf.Abs(d - pinchLast) > Screen.height * 0.07f) { ZoomStep(d > pinchLast ? 1 : -1); pinchLast = d; }
                 else if (pinchLast <= 0) pinchLast = d;
                 aimFinger = -1;
             }
@@ -658,6 +658,63 @@ namespace PocketPet
             int was = zoomIx;
             zoomIx = Mathf.Clamp(zoomIx + d, 0, Glass.Zooms.Length - 1);
             if (zoomIx != was) Sfx("ui_click_002", 0.35f);
+        }
+
+        /// Pinching through the glass changes the power smoothly; squeezing on past the lowest lowers the scope.
+        float pinchLow = 1;
+        void PinchZoom(float k)
+        {
+            float was = zoomF;
+            zoomF = Mathf.Clamp(Zoom * k, ZoomLo, ZoomHi);
+            if (zoomF <= ZoomLo + 0.01f && k < 1) { pinchLow *= k; if (pinchLow < 0.8f) { pinchLow = 1; ScopeUp(false); } } else pinchLow = 1;
+            if (Mathf.FloorToInt(was) != Mathf.FloorToInt(zoomF)) Sfx("ui_click_002", 0.15f);
+        }
+
+        // ---------- The zoom slider: bottom notch = the wide view, then the scope's lowest power up to its highest ----------
+        const float SlideTall = 300, SlideWide = 0.12f;
+        RectTransform zoomKnob, zoomFill; Text zoomKnobText, zoomTopText;
+
+        /// The slider's spot for the current view, 0 (wide, at the bottom) to 1 (highest power, at the top).
+        float ZoomSlideV => !scoped ? 0 : SlideWide + (1 - SlideWide) * Mathf.InverseLerp(Mathf.Log(ZoomLo), Mathf.Log(ZoomHi), Mathf.Log(Zoom));
+
+        void ZoomSlideTo(float v)
+        {
+            if (v < SlideWide * 0.6f) { ScopeUp(false); return; }
+            float was = Zoom;
+            if (!scoped) ScopeUp(true);
+            float t = Mathf.Clamp01((v - SlideWide) / (1 - SlideWide));
+            zoomF = Mathf.Exp(Mathf.Lerp(Mathf.Log(ZoomLo), Mathf.Log(ZoomHi), t));
+            if (Mathf.FloorToInt(was) != Mathf.FloorToInt(zoomF)) Sfx("ui_click_002", 0.15f);
+        }
+
+        void BuildZoomSlider(RectTransform parent)
+        {
+            var track = Ui.Panel("Zoom slider", parent, new Color(0.05f, 0.06f, 0.08f, 0.55f), true);
+            track.type = Image.Type.Sliced;
+            Thumbs.Put(track.rectTransform, new Vector2(97, 290 + SlideTall / 2), new Vector2(64, SlideTall));
+            var fill = Ui.Panel("Fill", track.transform, new Color(1, 1, 1, 0.22f), true); fill.raycastTarget = false;
+            zoomFill = fill.rectTransform; zoomFill.anchorMin = new Vector2(0.5f, 0); zoomFill.anchorMax = new Vector2(0.5f, 0); zoomFill.pivot = new Vector2(0.5f, 0);
+            // The wide notch at the bottom, a line where the glass starts.
+            var notch = Ui.Panel("Notch", track.transform, new Color(1, 1, 1, 0.5f)); notch.sprite = null; notch.raycastTarget = false;
+            Ui.Place(notch.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(0, 32 + (SlideTall - 64) * SlideWide * 0.8f), new Vector2(40, 3));
+            Hud.Art(track.transform, ActIcons.Art("eyes"), new Vector2(0, -SlideTall / 2 - 26), 36);
+            var knob = Ui.Panel("Knob", track.transform, Color.white, true); knob.raycastTarget = false;
+            zoomKnob = knob.rectTransform; zoomKnob.anchorMin = zoomKnob.anchorMax = new Vector2(0.5f, 0); zoomKnob.sizeDelta = new Vector2(70, 70);
+            zoomKnobText = Ui.Label("Power", zoomKnob, "", 20, Shapes.Hex("#15181F"), true); zoomKnobText.raycastTarget = false; Ui.Stretch(zoomKnobText.rectTransform);
+            zoomTopText = Ui.Label("Most", track.transform, "", 18, Color.white, true); zoomTopText.raycastTarget = false; Ui.Shadow(zoomTopText, 0.7f, 2);
+            Ui.Place(zoomTopText.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 0), new Vector2(0, 8), new Vector2(90, 26));
+            var drag = track.gameObject.AddComponent<SlideBar>();
+            drag.Moved = local => ZoomSlideTo(Mathf.InverseLerp(32, SlideTall - 32, local.y));
+        }
+
+        void ZoomSliderTick()
+        {
+            if (zoomKnob == null) return;
+            float y = Mathf.Lerp(32, SlideTall - 32, ZoomSlideV);
+            zoomKnob.anchoredPosition = new Vector2(0, y);
+            zoomFill.anchoredPosition = Vector2.zero; zoomFill.sizeDelta = new Vector2(64, y + 32);
+            zoomKnobText.text = scoped ? Zoom.ToString(Zoom < 10 ? "0.0" : "0") + "x" : "wide";
+            zoomTopText.text = ZoomHi.ToString("0") + "x";
         }
 
         void ScopeUp(bool up)
@@ -830,7 +887,7 @@ namespace PocketPet
                 if (SegBox(a, z, new Vector3(-c.Width / 2, 0, -c.Length / 2), new Vector3(c.Width / 2, 1.5f, c.Length / 2), out float t) && t < bestT) { bestT = t; kind = 2; }
             }
             // Buildings.
-            foreach (var r in Town.Roofs)
+            foreach (var r in nestRoofs)
             {
                 if (perch != null && r.foot == perch.Own)
                 {
@@ -842,9 +899,10 @@ namespace PocketPet
                 if (SegBox(p0, p1, new Vector3(r.foot.xMin, 0, r.foot.yMin), new Vector3(r.foot.xMax, r.top, r.foot.yMax), out float t) && t < bestT) { bestT = t; kind = 3; }
             }
             // The ground.
-            if (p1.y <= 0.02f && p0.y > 0.02f)
+            float g1 = Town.GroundY(p1.x, p1.z, p1.y + 1) + 0.02f;
+            if (p1.y <= g1 && p0.y > g1)
             {
-                float t = (p0.y - 0.02f) / (p0.y - p1.y);
+                float t = (p0.y - g1) / (p0.y - p1.y);
                 if (t < bestT) { bestT = t; kind = 4; }
             }
             if (kind < 0) return false;
@@ -955,7 +1013,7 @@ namespace PocketPet
         /// True if a building stands between the two points.
         bool Blocked(Vector3 a, Vector3 b)
         {
-            foreach (var r in Town.Roofs)
+            foreach (var r in nestRoofs)
             {
                 if (perch != null && r.foot == perch.Own)
                 {
@@ -1125,7 +1183,7 @@ namespace PocketPet
             var w = new Walker { Body = a, A = lane.a, B = lane.b, Street = lane.street, Speed = Random.Range(1.0f, 1.4f), Dir = Random.value < 0.5f ? 1 : -1 };
             w.S = Random.Range(0, w.Len);
             a.Play("walk", false, true);
-            a.transform.position = w.A + w.Along * w.S;
+            a.transform.position = WalkerAt(w);
             a.transform.rotation = Quaternion.LookRotation(w.Along * w.Dir + Vector3.forward * 1e-4f);
             if (cap >= 0) w.Cap = MakeCap(a, CapColors[cap].hex);
             if (bag) MakeBag(a);
@@ -1286,46 +1344,29 @@ namespace PocketPet
             windText = Ui.Label("Wind", scopeSafe, "", 22, Hud.Muted, true, TextAnchor.LowerLeft);
             Ui.Place(windText.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(28, 24), new Vector2(380, 34));
             recordText = Ui.Label("Record", scopeSafe, "", 18, Hud.Muted, true, TextAnchor.UpperLeft);
-            Ui.Place(recordText.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(28, -96), new Vector2(320, 80));
+            Ui.Place(recordText.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(28, -140), new Vector2(320, 80));
 
-            var down = Hud.Pill(scopeSafe, "Leave the nest", Hud.Glass, Color.white, 22, () => LeaveNest(false));
-            Ui.Place((RectTransform)down.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(24, -24), new Vector2(230, 60));
-            var sc = Hud.Pill(scopeSafe, "Raise scope", Shapes.Hex("#3B4034"), Color.white, 22, () => ScopeUp(!scoped));
-            Ui.Place((RectTransform)sc.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-196, 136), new Vector2(190, 64));
-            scopeBtnText = sc.GetComponentInChildren<Text>();
+            Hud.RoundButton(scopeSafe, "door", Hud.Glass, Color.white, 92, () => LeaveNest(false), out var down);
+            down.type = Image.Type.Simple; Ui.Place(down.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(28, -18), new Vector2(92, 92)); Hud.AddCaption(down.transform, "Leave");
 
-            var fire = Hud.RoundButton(scopeSafe, "crosshair", Shapes.Hex("#E2463A"), Color.white, 132, null, out var fireImg);
-            Ui.Place(fireImg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-40, 40), new Vector2(132, 132));
-            Hud.AddCaption(fireImg.transform, "Fire");
+            // The same spots as in a gunfight: Fire big in the corner, the scope where Aim is, breath where Crouch is.
+            var fire = Hud.RoundButton(scopeSafe, "crosshair", Shapes.Hex("#E2463A"), Color.white, 182, null, out var fireImg);
+            AtCorner(fireImg, 97, 150, MainR); Hud.AddCaption(fireImg.transform, "Fire");
             fire.gameObject.AddComponent<HoldButton>().Changed = d => { if (d) SniperFire(); };
-            ammoText = Ui.Label("Ammo", scopeSafe, "", 22, Color.white, true, TextAnchor.MiddleRight);
-            Ui.Place(ammoText.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-40, 200), new Vector2(300, 30));
-
-            var hold = Hud.Pill(scopeSafe, "Hold breath", Shapes.Hex("#2F6BD8"), Color.white, 21, null);
-            Ui.Place((RectTransform)hold.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-196, 56), new Vector2(190, 64));
+            Hud.RoundButton(scopeSafe, "aim", HudDark, Color.white, 128, () => ScopeUp(!scoped), out scopeBtn);
+            AtCorner(scopeBtn, 258, 270, 64); Hud.AddCaption(scopeBtn.transform, "Scope");
+            var hold = Hud.RoundButton(scopeSafe, "lungs", Shapes.Hex("#2F6BD8"), Color.white, 120, null, out var holdImg);
+            AtCorner(holdImg, 300, 97, 60); Hud.AddCaption(holdImg.transform, "Hold breath");
             hold.gameObject.AddComponent<HoldButton>().Changed = d => { holding = d && Time.unscaledTime > breathOutUntil; };
-            breathBg = Ui.Panel("Breath bg", scopeSafe, new Color(1, 1, 1, 0.15f), false, 4f);
-            breathBg.raycastTarget = false;
-            Ui.Place(breathBg.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-206, 40), new Vector2(170, 9));
-            breathBar = Ui.Panel("Breath", breathBg.transform, Shapes.Hex("#9FD4FF"), false, 4f);
-            breathBar.raycastTarget = false;
-            breathBar.rectTransform.anchorMin = Vector2.zero; breathBar.rectTransform.anchorMax = Vector2.one; breathBar.rectTransform.pivot = new Vector2(0, 0.5f);
-            breathBar.rectTransform.offsetMin = breathBar.rectTransform.offsetMax = Vector2.zero;
-
-            var plus = Hud.Pill(scopeSafe, "+", Hud.Glass, Color.white, 34, () => ZoomStep(1));
-            Ui.Place((RectTransform)plus.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-60, 300), new Vector2(84, 76));
-            var minus = Hud.Pill(scopeSafe, "-", Hud.Glass, Color.white, 34, () => ZoomStep(-1));
-            Ui.Place((RectTransform)minus.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-152, 300), new Vector2(84, 76));
-            var nv = Hud.Pill(scopeSafe, "Night vision", Hud.Glass, Shapes.Hex("#7CFF8A"), 20, () => { nightVision = !nightVision; Sfx("ui_click_002", 0.4f); });
-            nvButton = nv.gameObject;
-            Ui.Place((RectTransform)nv.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-60, 392), new Vector2(176, 56));
-            var con = Hud.Pill(scopeSafe, "Take a hit (Vic)", Shapes.Hex("#6B5444"), Color.white, 20, TakeContract);
-            contractButton = con.gameObject;
-            Ui.Place((RectTransform)con.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-24, -24), new Vector2(250, 56));
-            var bc = Hud.Pill(scopeSafe, "Bullet cam: on", Hud.Glass, Color.white, 18, () => { Save.bulletCamOff = !Save.bulletCamOff; Sfx("ui_click_002", 0.4f); });
-            camButton = bc.gameObject;
-            camButtonText = bc.GetComponentInChildren<Text>();
-            Ui.Place((RectTransform)bc.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-24, -90), new Vector2(200, 46));
+            RingPart("Breath back", holdImg.transform, new Color(1, 1, 1, 0.2f), 132, 0.07f); breathRing = RingPart("Breath", holdImg.transform, Shapes.Hex("#9FD4FF"), 132, 0.07f);
+            BuildZoomSlider(scopeSafe);
+            Hud.RoundButton(scopeSafe, "eye", HudDark, Shapes.Hex("#7CFF8A"), 108, () => { nightVision = !nightVision; }, out nvBtn); AtCorner(nvBtn, 410, 250, 54); Hud.AddCaption(nvBtn.transform, "Night"); nvButton = nvBtn.gameObject;
+            ammoText = Ui.Label("Ammo", scopeSafe, "", 24, Color.white, true, TextAnchor.MiddleRight); Ui.Shadow(ammoText, 0.7f, 2);
+            Ui.Place(ammoText.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30, -140), new Vector2(300, 34));
+            Hud.RoundButton(scopeSafe, "person", Shapes.Hex("#6B5444"), Color.white, 92, TakeContract, out var con); con.type = Image.Type.Simple; contractButton = con.gameObject;
+            Ui.Place(con.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-28, -18), new Vector2(92, 92)); Hud.AddCaption(con.transform, "Vic's hit");
+            Hud.RoundButton(scopeSafe, "camera", HudDark, Color.white, 92, () => { Save.bulletCamOff = !Save.bulletCamOff; }, out camBtn); camBtn.type = Image.Type.Simple; camButton = camBtn.gameObject;
+            Ui.Place(camBtn.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-148, -18), new Vector2(92, 92)); Hud.AddCaption(camBtn.transform, "Bullet cam");
             // The hit card: the target's photo and what Vic told you.
             var card = Ui.Panel("Hit card", scopeSafe, new Color(0.07f, 0.08f, 0.11f, 0.86f), false, 1.2f);
             card.raycastTarget = false;
@@ -1373,7 +1414,7 @@ namespace PocketPet
             scopeReticle.gameObject.SetActive(glass);
             nvTint.gameObject.SetActive(nightVision && !riding);
             wideDot.gameObject.SetActive(!scoped && !riding);
-            scopeBtnText.text = scoped ? "Lower scope" : "Raise scope";
+            scopeBtn.color = scoped ? HudOn : HudDark; nvBtn.color = nightVision ? Shapes.Hex("#24563A") : HudDark;
             MarkPeople(!scoped && !riding, glass, H / Mathf.Max(1, Screen.height), D * 0.47f);
             var fc = flash.color; fc.a = flashA; flash.color = fc;
 
@@ -1420,14 +1461,15 @@ namespace PocketPet
             rangeText2.text = g.Rangefinder ? (range > 0 ? "Range " + Mathf.RoundToInt(range) + " m" : "Range ---") : "";
             float cross = Vector3.Dot(wind, Rig.Cam.transform.right);
             windText.text = g.Wind ? "Wind " + Mathf.Abs(cross).ToString("0.0") + " m/s " + (cross > 0.2f ? "→" : cross < -0.2f ? "←" : "·") : "";
-            zoomText.text = scoped ? g.Name + "   " + Zoom + "x" + (Save.suppressor ? "   ·   suppressed" : "") : g.Name + "   ·   wide view";
+            ZoomSliderTick();
+            zoomText.text = scoped ? g.Name + "   " + Zoom.ToString("0.#") + "x" + (Save.suppressor ? "   ·   suppressed" : "") : g.Name + "   ·   wide view";
             int left = Mathf.Max(0, Save.ammo[3] - inMag);
             ammoText.text = reloadAt > 0 ? "Reloading..." : Time.time < boltAt ? "Working the bolt..." : inMag + " / " + left;
-            Fill(breathBar, breath);
-            breathBar.color = Time.unscaledTime < breathOutUntil ? Hud.Coral : holding ? Hud.Mint : Shapes.Hex("#9FD4FF");
+            breathRing.fillAmount = breath;
+            breathRing.color = Time.unscaledTime < breathOutUntil ? Hud.Coral : holding ? Hud.Mint : Shapes.Hex("#9FD4FF");
             nvButton.SetActive(g.NightVision && night && !riding);
             contractButton.SetActive(Save.dealOn && contract == null && !riding);
-            camButtonText.text = "Bullet cam: " + (Save.bulletCamOff ? "off" : "on");
+            camBtn.color = Save.bulletCamOff ? HudDark : HudOn;
             camButton.SetActive(!riding);
             recordText.text = "Hits " + Save.snipeHits + "  ·  Headshots " + Save.snipeHeads + "\nLongest " + Mathf.RoundToInt(Save.snipeLongest) + " m" + (Save.contractsDone > 0 ? "  ·  Contracts " + Save.contractsDone : "");
 
@@ -1520,7 +1562,7 @@ namespace PocketPet
                 if (w.Body == null || w.State == 5) continue;
                 if (PersonHit(w.Body, a, b, out float t, out _)) { float d = t * 700; if (best < 0 || d < best) best = d; }
             }
-            foreach (var r in Town.Roofs)
+            foreach (var r in nestRoofs)
             {
                 if (perch != null && r.foot == perch.Own)
                 {
@@ -1531,7 +1573,7 @@ namespace PocketPet
             }
             if (cam.forward.y < -0.001f)
             {
-                float d = a.y / -cam.forward.y;
+                float d = (a.y - nestGround) / -cam.forward.y;
                 if (best < 0 || d < best) best = d;
             }
             return best;
@@ -1579,6 +1621,20 @@ namespace PocketPet
             tex.SetPixels32(px);
             tex.Apply();
             return tex;
+        }
+    }
+
+    /// A bar you press and slide along: reports where the finger is, in the bar's own points from its bottom left.
+    public class SlideBar : MonoBehaviour, IPointerDownHandler, IDragHandler, IInitializePotentialDragHandler
+    {
+        public System.Action<Vector2> Moved;
+        public void OnInitializePotentialDrag(PointerEventData e) => e.useDragThreshold = false;
+        public void OnPointerDown(PointerEventData e) => Report(e);
+        public void OnDrag(PointerEventData e) => Report(e);
+        void Report(PointerEventData e)
+        {
+            var r = (RectTransform)transform;
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(r, e.position, e.pressEventCamera, out var p)) Moved?.Invoke(p - r.rect.min);
         }
     }
 }

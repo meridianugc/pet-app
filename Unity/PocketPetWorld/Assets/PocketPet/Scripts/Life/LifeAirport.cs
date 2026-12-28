@@ -30,8 +30,8 @@ namespace PocketPet
 
         Abroad.Land LandOf(string id) => string.IsNullOrEmpty(id) ? null : Abroad.Lands.Find(l => l.Id == id);
         string AirportName(string id) => string.IsNullOrEmpty(id) ? "Maple International" : LandOf(id).Airport;
-        static string CityOf(string id) => id == "italy" ? "Aurelia" : id == "sweden" ? "Norrhamn" : id == "norrland" ? "Kiruvik" : "Maple City";
-        static string CountryOf(string id) => id == "italy" ? "Italia" : id == "sweden" || id == "norrland" ? "Sverige" : "home";
+        static string CityOf(string id) => id == "italy" ? "Aurelia" : id == "sweden" ? "Norrhamn" : id == "norrland" ? "Kiruvik" : id == "west" ? "Santa Monica" : "Maple City";
+        static string CountryOf(string id) => id == "italy" ? "Italia" : id == "sweden" || id == "norrland" ? "Sverige" : id == "west" ? "California" : "home";
 
         static float FlightHours(string a, string b)
         {
@@ -65,7 +65,7 @@ namespace PocketPet
             cabin = Workplace.Build(transform, "cabin", new Vector3(5700, 0, 30));
             WireCabin();
 
-            SetUpSummit();
+            SetUpSummit(); SetUpUnder();
             SetUpCityTrain();
             // Every door you can see from the street is a door: the three on the plaza, and the
             // numbered ones along both Arrivals curbs (0 west, 1 east). You walk in through the doors
@@ -280,6 +280,7 @@ namespace PocketPet
         void TicketMenu()
         {
             Hud.CloseModal();
+            if (Save.abroad == "west") { Toast("Fly from Maple International: the I-10 tunnel takes you back."); return; }
             if (Save.abroad == "norrland") { Toast("There's no airport up here. Take the night train back to Norrhamn and fly from there."); return; }
             OpenFlightBoard();
         }
@@ -414,7 +415,8 @@ namespace PocketPet
         void Runway(string id, out Vector3 a, out Vector3 b)
         {
             var land = LandOf(id);
-            if (land == null) { a = new Vector3(Town.RunwayW0 + 40, 0, Town.RunwayZ); b = new Vector3(Town.RunwayW1 - 20, 0, Town.RunwayZ); return; }
+            // Home is the long runway: you land to the west and take off to the east, over the fields, never at the mountains.
+            if (land == null) { a = new Vector3(PocketPet.Town.LongW1 - 40, 0, PocketPet.Town.LongZ); b = new Vector3(PocketPet.Town.LongW0 + 60, 0, PocketPet.Town.LongZ); return; }
             a = land.RunwayA; b = land.RunwayB;
         }
 
@@ -641,6 +643,7 @@ namespace PocketPet
             if (land.Id == "italy") yield return Aurelia.Build(land);
             else if (land.Id == "sweden") yield return Norrhamn.Build(land);
             else if (land.Id == "norrland") yield return Norrland.Build(land);
+            else if (land.Id == "west") { yield return BuildWest(land); done?.Invoke(); yield break; }
             WireLand(land);
             Town.LandBasements(land); WireBasements(true);
             land.Built = true;
@@ -759,6 +762,7 @@ namespace PocketPet
             You.Place(land.Arrive, land.ArriveYaw);
             Rig.Mode = CameraRig.View.Overview; Rig.Bounds = Town.CamBounds; Rig.FollowTarget = You.transform; Rig.Focus = land.Arrive; Rig.Snap();
             Abroad.Stream(land.Arrive, true);
+            if (land.Id == "west") ParkInWest();
             Toast("You're in " + CityOf(land.Id) + ". " + land.Hello);
         }
 
@@ -766,11 +770,12 @@ namespace PocketPet
 
         void AirportTick()
         {
-            HallTick();
+            HallTick(); UnderTick();
             if (airIn != null && ShopIn == airIn && airIn.Boards.Count > 0 && boardSlot != Mathf.FloorToInt(Save.minute / 5)) FillBoards(airIn, Save.abroad);
             AwayTrafficTick();
             if (flying) return;
             var mePos = InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
+            if (WestDrive(mePos)) mePos = InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
             // Came home another way (the vault's car lift or tunnels from a home abroad).
             if (Abroad.Here != null && !Inside && mePos.z > -5000)
             {
@@ -804,7 +809,7 @@ namespace PocketPet
         {
             if (Abroad.Here != null || Inside) { if (showJet != null) { Destroy(showJet.gameObject); showJet = null; } return; }
             var me = You.transform.position;
-            bool near = Mathf.Abs(me.x - 300) < 700 && me.z > 300 && me.z < 1500;
+            bool near = Mathf.Abs(me.x - 300) < 700 && me.z > 300 && me.z < 2000;
             if (showJet == null)
             {
                 if (!near) return;
@@ -813,7 +818,7 @@ namespace PocketPet
                 showJetClock = 50;
                 showJetT = 0;
                 var lv = new[] { Jet.MapleAir, Jet.AureliaAir, Jet.Nordvind, Jet.Skyline }[UnityEngine.Random.Range(0, 4)];
-                showJet = Jet.Build(transform, lv, new Vector3(Town.RunwayW1 - 30, 0, Town.RunwayZ), 270);
+                showJet = Jet.Build(transform, lv, new Vector3(PocketPet.Town.LongW0 + 40, 0, PocketPet.Town.LongZ), 90);
                 showJet.GearDown(true); showJet.LandingLight(true);
                 return;
             }
@@ -821,11 +826,11 @@ namespace PocketPet
             float t = showJetT;
             float v = Mathf.Min(4.2f * t, 80);
             float s = t < 19 ? 2.1f * t * t : 2.1f * 19 * 19 + 80 * (t - 19);
-            float lift = Mathf.Max(0, s - 520);
+            float lift = Mathf.Max(0, s - 900);
             float y = lift * 0.2f;
             float pitch = Mathf.Clamp(lift * 0.05f, 0, 11);
             if (y > 20) showJet.GearDown(false);
-            showJet.transform.SetPositionAndRotation(new Vector3(Town.RunwayW1 - 30 - s, y, Town.RunwayZ), Quaternion.Euler(-pitch, 270, 0));
+            showJet.transform.SetPositionAndRotation(new Vector3(PocketPet.Town.LongW0 + 40 + s, y, PocketPet.Town.LongZ), Quaternion.Euler(-pitch, 90, 0));
             if (t > 45) { Destroy(showJet.gameObject); showJet = null; }
         }
     }

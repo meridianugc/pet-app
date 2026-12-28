@@ -96,12 +96,25 @@ namespace PocketPet
                         cu.Add(new Vector4(round.P[i].x / whole, round.P[i].y / whole, round.P[i].z / whole, h));
                         cw[k * count + i] = weights[i];
                     }
-                    for (int t = 0; t < round.Zone.Count; t++)
-                        if (!Bare(round.Zone[t])) for (int j = 0; j < 3; j++) ct.Add(round.T[t * 3 + j] + k * count);
+                }
+                // Every fourth skin first, then every second, then the rest: from a few steps away the skins sit closer together
+                // than the dots of the screen, and the engine stops after the first seven or the first four of them.
+                int quarter = 0, half = 0;
+                for (int pass = 0; pass < 3; pass++)
+                {
+                    for (int k = Skins - 1; k >= 0; k--)
+                    {
+                        int turn = (Skins - 1 - k) % 4; if ((turn == 0 ? 0 : turn == 2 ? 1 : 2) != pass) continue;
+                        for (int t = 0; t < round.Zone.Count; t++)
+                            if (!Bare(round.Zone[t])) for (int j = 0; j < 3; j++) ct.Add(round.T[t * 3 + j] + k * count);
+                    }
+                    if (pass == 0) quarter = ct.Count; else if (pass == 1) half = ct.Count;
                 }
                 var coat = new Mesh { name = model.name + " (coat)", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
                 coat.SetVertices(cp); coat.SetNormals(cn); coat.SetColors(cc); coat.SetUVs(0, cu); coat.boneWeights = cw; coat.bindposes = binds;
-                coat.SetTriangles(ct, 0); coat.RecalculateBounds(); coat.UploadMeshData(true);
+                coat.SetTriangles(ct, 0); coat.RecalculateBounds();
+                float r = coat.bounds.extents.magnitude; MeshThin.Steps(coat, 9 * r, 2.2f, r, ct.Count, half, quarter);   // Mochi: about 4 and 9 meters
+                coat.UploadMeshData(true);
                 made[model.name] = cut = (body, coat, null);
             }
 

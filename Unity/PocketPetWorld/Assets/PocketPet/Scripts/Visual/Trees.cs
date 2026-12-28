@@ -142,7 +142,7 @@ namespace PocketPet
             var c = new Color32[mix.C.Count]; for (int i = 0; i < c.Length; i++) c[i] = mix.C[i];
             var m = new Mesh { name = name, indexFormat = mix.V.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
             m.SetVertices(mix.V); m.SetNormals(mix.N); m.SetUVs(0, mix.U); m.SetColors(c); m.SetTriangles(mix.T, 0); m.RecalculateBounds();
-            MeshPack.Pack(m); m.UploadMeshData(true); return m;
+            MeshPack.Pack(m); m.UploadMeshData(!MeshDiet.Off); return m;
         }
 
         /// Several plants grown into one thing to draw, in the usual three versions.
@@ -181,7 +181,7 @@ namespace PocketPet
         {
             var m = new Mesh { name = name, indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
             m.SetVertices(v); m.SetNormals(n); m.SetUVs(0, uv); m.SetColors(c); m.SetTriangles(t, 0); m.RecalculateBounds();
-            m.UploadMeshData(true);
+            m.UploadMeshData(!MeshDiet.Off);
             return m;
         }
 

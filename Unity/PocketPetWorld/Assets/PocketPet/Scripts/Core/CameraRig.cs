@@ -164,6 +164,13 @@ namespace PocketPet
             if (d.sqrMagnitude > 0.5f) lookedAt = Clock;
         }
 
+        /// Moves everything the camera remembers along with you, so a road can go on somewhere else without a blink.
+        public void Carry(Vector3 by)
+        {
+            Focus += by; focusSmooth += by; shoulderPos += by; shoulderPivot += by; shoulderPivotLast += by; carLast += by;
+            Cam.transform.position += by;
+        }
+
         /// The gun jumps: most of it settles back by itself, the rest you pull down again.
         public void KickBy(float up, float side) { kick += new Vector2(up, side) * 0.65f; ShoulderPitch = Mathf.Max(Eyes ? -78 : -35, ShoulderPitch - up * 0.35f); Yaw += side * 0.35f; }
 
@@ -321,12 +328,15 @@ namespace PocketPet
             Cam.transform.rotation = rotation;
         }
 
+        /// How much higher to look while you go over something tall.
+        public float Raise;
+
         /// Where a walker really is: out on the dunes and up in the mountains the walker stays at
         /// y 0 and only its body is lifted onto the ground, so the camera lifts with it.
         static Vector3 Lifted(Transform t)
         {
             var p = t.position;
-            if (p.y < 0.05f && (p.x < Mtn.East || Dunes.OnSand(p) || Manor.In(p) || p.z < -5000 || ParkingGarage.At(p) != null || Hall.At(p) || Basement.Here != null) && t.GetComponent<SandFeet>() != null) p.y += SandFeet.Ground(p);
+            if (!Rooftops.Aloft && p.y < 0.05f && (p.x < Mtn.East || Dunes.OnSand(p) || Manor.In(p) || p.z < -5000 || ParkingGarage.At(p) != null || Hall.At(p) || Basement.Here != null) && t.GetComponent<SandFeet>() != null) p.y += SandFeet.Ground(p);
             return p;
         }
 
@@ -334,7 +344,7 @@ namespace PocketPet
         static Vector3 AboveMountain(Vector3 p)
         {
             if (Basement.Here != null) return p;        // down there the hillside is overhead
-            if (p.z < -5000) { float g = Abroad.H(p.x, p.z) + 1.2f; if (p.y < g) p.y = g; return p; }
+            if (p.z < -5000) { if (Abroad.TunnelAt(p, 2) != null) return p; float g = Abroad.H(p.x, p.z) + 1.2f; if (p.y < g) p.y = g; return p; }
             if (p.x >= Mtn.East || !Mtn.In(p.x, p.z) || Mtn.InTube(p)) return p;
             float floor = Mtn.Grid(p.x, p.z) + 1.2f;
             if (p.y < floor) p.y = floor;
@@ -461,7 +471,7 @@ namespace PocketPet
             pitchSmooth = Mathf.Lerp(pitchSmooth, ShoulderPitch, k);
             distanceSmooth = Mathf.Lerp(distanceSmooth, Mathf.Lerp(Mathf.Lerp(ShoulderDistance, Mathf.Min(ShoulderDistance, 2.6f), gunNow), 1.35f, aim), k);
             float h = Avatar.RealHeight;
-            var pivot = Lifted(me) + Vector3.up * (h * 0.9f - dropNow);
+            var pivot = Lifted(me) + Vector3.up * (h * 0.9f - dropNow + Raise);
             if (StepBack && Lying) pivot = Lifted(me) + Vector3.up * 0.75f - me.forward * 0.9f;
             shoulderPivot = snap ? pivot : Vector3.Lerp(shoulderPivot, pivot, 1 - Mathf.Exp(-dt * 18));
             var rotation = Quaternion.Euler(pitchSmooth - kick.x, yawSmooth + kick.y, 0);
@@ -556,7 +566,7 @@ namespace PocketPet
             pulledBy = ideal - clear;
             SqueezedBy = pull < 0.98f ? "building " : "";
             var position = under ? Basement.CameraFit(car, ideal) : below ? CargoTunnel.CameraFit(car, ideal) : ideal;
-            float floor = Dunes.H(position.x, position.z) + 0.6f; if (position.y < floor && !below) { position.y = floor; SqueezedBy += "ground "; }
+            float floor = Dunes.H(position.x, position.z) + 0.6f; if (position.y < floor && !below && car.y > -0.6f) { position.y = floor; SqueezedBy += "ground "; }
             // Driving under an overpass: keep the camera below the deck.
             if (Town.I != null && Town.I.Spans.Count > 0)
             {
@@ -567,7 +577,7 @@ namespace PocketPet
             if (!below) position = HomeGarage.CameraFit(car, position);
             if (position != open) SqueezedBy += "garage ";
             position = DriveWash.CameraFit(car, position);
-            if (Mtn.InTube(car)) position = Mtn.TubeFit(car, position);
+            if (Mtn.InTube(car)) position = Mtn.TubeFit(car, position); else if (car.z < -5000) position = Abroad.TubeFit(car, position);
             // Squeezed in by a wall or a deck: move in quickly, ease back out.
             var want = AboveMountain(position) - ideal;
             push = snap ? want : Vector3.SmoothDamp(push, want, ref pushV, want.sqrMagnitude > push.sqrMagnitude ? 0.2f : 0.4f, 13, dt);
@@ -614,7 +624,7 @@ namespace PocketPet
         /// On foot: if a wall stands between you and the camera, bring the camera in to just in front of it.
         static Vector3 WallClip(Vector3 from, Vector3 cam)
         {
-            if (Basement.Here != null) return cam;        // under the ground, the walls up there are out of the way
+            if (Basement.Here != null || Rooftops.On != null) return cam;        // under the ground or up on a roof, the walls out there are out of the way
             cam = Manor.ClipCamera(from, cam);
             var a = new Vector2(from.x, from.z);
             var b = new Vector2(cam.x, cam.z);

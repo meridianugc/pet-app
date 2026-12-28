@@ -41,8 +41,10 @@ namespace PocketPet
         {
             if (Speed == 0) SetSpeed(1);
             if (gunOut || GunNow < 0 && Save.knife < 0) return;
+            if (OnTug) return;
+            if (You.Bike != null) You.Bike.Dismount();      // off the bike first, then the weapon
             if (GunNow < 0) knifeOut = true;
-            You.CancelAll();
+            You.CancelAll(); if (fistsOn) LowerFists();
             gunOut = true;
             nextShot = Mathf.Max(nextShot, Time.time + 0.3f);
             lastShotAt = Mathf.Max(lastShotAt, Time.time - 4);     // out for a few seconds at least
@@ -75,7 +77,7 @@ namespace PocketPet
             bloom = Mathf.MoveTowards(bloom, 0, dt * (Aiming ? 5.5f : 4));
             lockFoe = helpFoe = null; lockTarget = -1; aimOnFoe = false;
             You.AimYaw = null;
-            You.Cap = !on ? 99 : Aiming ? (crouched ? 1.2f : 1.7f) : crouched ? 1.9f : 99;
+            You.Cap = !on ? crouched ? 1.9f : 99 : Aiming ? (crouched ? 1.2f : 1.7f) : crouched ? 1.9f : 99;
             if (dragging != null) You.Cap = Mathf.Min(You.Cap, 1.15f);
             if (yourLimp > 0) You.Cap = Mathf.Min(You.Cap, Mathf.Lerp(3.6f, 1.5f, Mathf.Clamp01(yourLimp / 5)));
             var pose = GunPose.On(You.Look);

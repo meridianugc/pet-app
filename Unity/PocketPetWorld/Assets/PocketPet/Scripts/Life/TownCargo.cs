@@ -31,25 +31,26 @@ namespace PocketPet
         void Cargo()
         {
             foreach (var hole in new[] { CargoTunnel.Yard, CargoTunnel.Mouth, CargoTunnel.CutW, Rect.MinMaxRect(CargoTunnel.CutN.xMin, CargoTunnel.CutN.yMin, CargoTunnel.CutN.xMax, CargoTunnel.RoadZ - 3) }) OpenGround(hole);
+            OpenGround(FreighterPath, 20); OpenGround(FreighterApron, 20);      // the cuts above leave strips here, one only a meter wide
             var g = new GameObject("Cargo tunnel").transform; g.SetParent(AirRoot, false);
-            CargoTube(g); CargoYardWest(g);
+            CargoTube(g); CargoYardWest(g); TruckBay(g); Hatches();
             Pins.Add((new Vector2(CargoTunnel.Yard.center.x, CargoTunnel.Yard.center.y), Shapes.Hex("#5E3FA8"), "Sky Cargo"));
-            var t = AirRoot.gameObject.AddComponent<WayTraffic>(); t.Cargo = true; t.Begin(this);
+            var t = AirRoot.gameObject.AddComponent<WayTraffic>(); t.Cargo = true; t.Begin(this); g.gameObject.AddComponent<TunnelGate>().Begin(t);
         }
 
         /// Cuts a piece out of the big no-go areas.
-        void OpenGround(Rect h)
+        void OpenGround(Rect h, float least = 2000)
         {
             for (int i = Solids.Count - 1; i >= 0; i--)
             {
                 var s = Solids[i];
-                if (s.width * s.height < 2000 || !s.Overlaps(h)) continue;
-                Solids.RemoveAt(i);
+                if (s.width * s.height < least || !s.Overlaps(h)) continue;
+                Solids.RemoveAt(i); bool edge = limits.Remove(s); void Keep(Rect r) { if (edge) Limit(r); else Solids.Add(r); }
                 float x0 = Mathf.Max(s.xMin, h.xMin), x1 = Mathf.Min(s.xMax, h.xMax);
-                if (h.xMin > s.xMin) Solids.Add(Rect.MinMaxRect(s.xMin, s.yMin, h.xMin, s.yMax));
-                if (h.xMax < s.xMax) Solids.Add(Rect.MinMaxRect(h.xMax, s.yMin, s.xMax, s.yMax));
-                if (h.yMin > s.yMin) Solids.Add(Rect.MinMaxRect(x0, s.yMin, x1, h.yMin));
-                if (h.yMax < s.yMax) Solids.Add(Rect.MinMaxRect(x0, h.yMax, x1, s.yMax));
+                if (h.xMin > s.xMin) Keep(Rect.MinMaxRect(s.xMin, s.yMin, h.xMin, s.yMax));
+                if (h.xMax < s.xMax) Keep(Rect.MinMaxRect(h.xMax, s.yMin, s.xMax, s.yMax));
+                if (h.yMin > s.yMin) Keep(Rect.MinMaxRect(x0, s.yMin, x1, h.yMin));
+                if (h.yMax < s.yMax) Keep(Rect.MinMaxRect(x0, h.yMax, x1, s.yMax));
             }
         }
 
@@ -81,6 +82,8 @@ namespace PocketPet
             var cuts = new List<float>();
             foreach (var (a, b) in new[] { (0f, CargoTunnel.RoofA), (CargoTunnel.RoofA, CargoTunnel.RoofB), (CargoTunnel.RoofB, CargoTunnel.End) }) { int n = Mathf.CeilToInt((b - a) / 3); for (int i = 0; i < n; i++) cuts.Add(Mathf.Lerp(a, b, i / (float)n)); }
             cuts.Add(CargoTunnel.End);
+            // The truck lift's shutter is in the west wall here: the wall stops at both sides of it.
+            const float d0 = ShutterS - 3.1f, d1 = ShutterS + 3.1f; cuts.RemoveAll(s => s > d0 - 1.7f && s < d1 + 1.7f); cuts.AddRange(new[] { d0, ShutterS, d1 }); cuts.Sort();
             for (int i = 0; i + 1 < cuts.Count; i++)
             {
                 float a = cuts[i], b = cuts[i + 1], ha = CargoTunnel.Floor(a), hb = CargoTunnel.Floor(b); bool roof = CargoTunnel.Roofed((a + b) / 2);
@@ -91,6 +94,7 @@ namespace PocketPet
                     foreach (int s in new[] { -1, 1 })
                     {
                         // A raised walkway along each wall.
+                        if (s > 0 && a > d0 - 0.1f && b < d1 + 0.1f) { Flat(tar, a, b, W - 0.1f, W + 0.2f, 0.02f); Side(tile, a, b, W, ha + 4.6f, ha + C, hb + 4.6f, hb + C, -1); continue; }
                         float e = s * 5.15f; Flat(curb, a, b, Mathf.Min(e, s * W), Mathf.Max(e, s * W), 0.2f); Side(curb, a, b, e, ha, ha + 0.2f, hb, hb + 0.2f, -s);
                         if (roof)
                         {
@@ -132,7 +136,7 @@ namespace PocketPet
                     Bit(dark, 0, 2.62f, 0.14f, 0.3f, 0.78f); Bit(green, 0, 2.62f, 0.15f, 0.22f, 0.7f); Bit(lamp, -0.2f, 2.62f, 0.155f, 0.14f, 0.12f); Bit(lamp, 0.1f, 2.62f, 0.155f, 0.04f, 0.3f);
                 }
             }
-            for (float s = 20; s < CargoTunnel.End - 8; s += 8) foreach (int e in new[] { -1, 1 }) k.Box(e > 0 ? lamp : red, P(s, e * (W - 0.06f), 0.95f), V(0.1f, 0.16f, 0.22f), YawOf(CargoTunnel.Dir(s)), 0.5f, true, true);
+            for (float s = 20; s < CargoTunnel.End - 8; s += 8) foreach (int e in new[] { -1, 1 }) if (e < 0 || Mathf.Abs(s - ShutterS) > 3.6f) k.Box(e > 0 ? lamp : red, P(s, e * (W - 0.06f), 0.95f), V(0.1f, 0.16f, 0.22f), YawOf(CargoTunnel.Dir(s)), 0.5f, true, true);
             // The two mouths: a deep stone beam with the name on it, lamps, and flashing-amber clearance bars.
             foreach (var (s, way) in new[] { (CargoTunnel.RoofA, -1f), (CargoTunnel.RoofB, 1f) })
             {
@@ -185,7 +189,7 @@ namespace PocketPet
                 float len = Mathf.Abs(x1 - x0) + Mathf.Abs(z1 - z0); bool ew = Mathf.Abs(x1 - x0) > Mathf.Abs(z1 - z0); var c = V((x0 + x1) / 2, 0, (z0 + z1) / 2); Vector3 L(float t) => ew ? V(t, 0, 0) : V(0, 0, t); Vector3 Z(float l, float h, float w) => ew ? V(l, h, w) : V(w, h, l);
                 foreach (float h in new[] { 0.35f, 0.75f, 1.15f, 1.55f, 1.95f, 2.35f }) k.Box(wire, c + V(0, h, 0), Z(len, 0.025f, 0.025f), 0, 0.5f); for (float t = -len / 2; t <= len / 2 + 0.01f; t += 3) k.Box(DarkSteel, c + L(t) + V(0, 1.4f, 0), Z(0.09f, 2.8f, 0.09f), 0, 0.5f); for (float t = -len / 2; t < len / 2; t += 0.5f) k.Box(wire, c + L(t) + V(0, 1.35f, 0), Z(0.02f, 2.2f, 0.02f), 0, 0.5f, false); k.Box(DarkSteel, c + V(0, 2.65f, 0), Z(len, 0.06f, 0.06f), 0, 0.5f);
             }
-            Fence(y.xMin + 0.2f, y.yMin, y.xMin + 0.2f, m.yMax); Fence(y.xMin, y.yMin + 0.2f, y.xMax, y.yMin + 0.2f); Fence(m.xMin, m.yMax - 0.2f, m.xMax, m.yMax - 0.2f);
+            Fence(y.xMin + 0.2f, y.yMin, y.xMin + 0.2f, m.yMax); Fence(y.xMin, y.yMin + 0.2f, y.xMax, y.yMin + 0.2f); Fence(m.xMin, m.yMax - 0.2f, FreighterGateX - 2, m.yMax - 0.2f); Fence(FreighterGateX + 2, m.yMax - 0.2f, m.xMax, m.yMax - 0.2f);
             var hut = V(560.5f, 0, 1046.6f); k.Block(slab, hut, V(4.4f, 0.18f, 3.2f), 0, 0.5f); k.Block(white, hut + V(0, 0.18f, 0), V(3.4f, 1.0f, 2.3f), 0, 0.5f); k.Box(AirGlass, hut + V(0, 1.85f, 0), V(3.3f, 1.35f, 2.2f), 0, 0.1f); foreach (float dx in new[] { -1.65f, 1.65f }) foreach (float dz in new[] { -1.1f, 1.1f }) k.Box(DarkSteel, hut + V(dx, 1.85f, dz), V(0.12f, 1.4f, 0.12f), 0, 0.5f);
             k.Box(purple, hut + V(0, 2.7f, 0), V(4.2f, 0.34f, 3.1f), 0, 0.5f, true, true); k.Box(Shapes.Glow(Shapes.Hex("#FFE9C4")), hut + V(0, 2.5f, 0), V(1.8f, 0.06f, 0.3f), 0, 0.5f, false, true); Solids.Add(new Rect(hut.x - 2.2f, hut.z - 1.6f, 4.4f, 3.2f));
             var arm = V(556.8f, 0, 1048.4f); k.Block(yellow, arm, V(0.5f, 1.1f, 0.5f), 0, 0.5f); for (int i = 0; i < 6; i++) k.Box(i % 2 == 0 ? Shapes.Mat(Shapes.Hex("#D8362C"), 0.3f) : white, arm + V(0, 1.4f + i * 0.9f, 0.1f + i * 0.16f), V(0.12f, 0.92f, 0.12f), Quaternion.Euler(10, 0, 0), Vector2.one, true, true); Solids.Add(new Rect(arm.x - 0.25f, arm.z - 0.25f, 0.5f, 0.5f));

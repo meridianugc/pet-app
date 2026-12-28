@@ -84,7 +84,7 @@ namespace PocketPet
             // Out on the road: sliding, standing on the brakes, or knocked sideways. Not on sand, snow or soaked roads.
             if (!on && (Weighty || Loose))
                 on = (Loose ? Mathf.Abs(Vector3.Dot(knock, transform.right)) > 2 : HardBraking || Mathf.Abs(Slip) > 10 && Mathf.Abs(Speed) > 5)
-                    && !Airborne && Surf.Wet < 0.5f && !Dunes.OnSand(transform.position) && !Mtn.Snowy(transform.position);
+                    && !Airborne && Surf.Wet < 0.5f && !Dunes.OnSand(transform.position) && !Mtn.Snowy(transform.position) && Season.DeepAt(transform.position) < 0.15f;
             if (rubberL == null)
             {
                 if (!on) return;

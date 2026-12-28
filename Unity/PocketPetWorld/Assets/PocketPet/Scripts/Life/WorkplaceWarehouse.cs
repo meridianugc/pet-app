@@ -22,6 +22,7 @@ namespace PocketPet
             public Transform Holder;                        // what the car stands on: a turntable, a lift deck, or nothing
             public Vector3[] Way;                           // the way out to the elevator
             public GameObject Mark; public Thing Thing;
+            public readonly List<Vector2Int> Floor = new List<Vector2Int>();   // the squares a car takes up on the open floor: only in the way while it stands there
         }
         public static readonly List<WareSpot> WareLayout = MakeWareLayout();
         public readonly List<WareSpot> WareSpots = new List<WareSpot>();
@@ -32,6 +33,20 @@ namespace PocketPet
         readonly GameObject[] warePart = new GameObject[3], wareLess = new GameObject[3];
         readonly List<Transform> turning = new List<Transform>();
         Material hexGlow, hexSoft; readonly List<Light> hexLamps = new List<Light>();
+
+        void SquaresUnder(WareSpot d, List<Vector2Int> into)
+        {
+            var at = O + d.At; var back = Quaternion.Inverse(Quaternion.Euler(0, d.Yaw, 0));
+            for (int x = Mathf.FloorToInt(at.x - 3); x <= at.x + 3; x++) for (int z = Mathf.FloorToInt(at.z - 3); z <= at.z + 3; z++) { var c = new Vector2Int(x, z); var l = back * (HouseGrid.ToWorld(c) - new Vector3(at.x, 0, at.z)); if (Mathf.Abs(l.x) < 1.1f && Mathf.Abs(l.z) < 2.3f) into.Add(c); }
+        }
+
+        bool[] wareFull;
+        /// A car stands on this spot, or has just left it.
+        public void WareStands(int spot, bool on)
+        {
+            wareFull ??= new bool[WareSpots.Count]; if (wareFull[spot] == on) return; wareFull[spot] = on;
+            foreach (var c in WareSpots[spot].Floor) Grid.Block(c, on);
+        }
 
         static List<WareSpot> MakeWareLayout()
         {
@@ -147,7 +162,6 @@ namespace PocketPet
             lk.Build(root, "Elevator frame", true, true).transform.position = O;
             WareLift = Group("Warehouse elevator", lc).transform;
             var pk = new Kit(); pk.Box(steel, V(0, -0.02f, 0), V(2.9f, 0.08f, 5.3f)); for (int i = -6; i <= 6; i++) pk.Box(graphite, V(0, 0.022f, i * 0.4f), V(2.7f, 0.006f, 0.05f)); pk.Build(WareLift, "Plate", false, true);
-            for (int x = 38; x <= 40; x++) for (int z = 4; z <= 7; z++) Grid.Block(new Vector2Int((int)O.x + x, (int)O.z + z));
             yield return null;
 
             // ----- The lounge, back right -----
@@ -197,7 +211,7 @@ namespace PocketPet
                 var box = s.Mark.AddComponent<BoxCollider>(); box.center = V(0, 0.5f, 0); box.size = V(2, 1.0f, 4.2f);
                 var fwd = Quaternion.Euler(0, d.Yaw, 0) * Vector3.forward; var stand = d.At + fwd * (d.Section == 2 ? 3.8f : 3.2f); stand.y = 0;
                 s.Thing = MakeThing(s.Mark, "ware" + (i + 1), d.Name, stand, d.Yaw + 180);
-                if (d.Level == 0) { if (d.Section == 2) Block(d.At, 0, V(5.4f, 1, 5.4f)); else Block(d.At, d.Yaw, V(2.0f, 1, 4.4f)); }
+                if (d.Level == 0) { if (d.Section == 2) Block(d.At, 0, V(5.4f, 1, 5.4f)); else if (d.Section == 1 && d.At.y < 0.1f) SquaresUnder(d, s.Floor); else Block(d.At, d.Yaw, V(2.0f, 1, 4.4f)); }
                 WareSpots.Add(s);
                 if (i % 6 == 5) yield return null;
             }

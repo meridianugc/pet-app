@@ -1,0 +1,140 @@
+PASS  the great hall: 6503 squares to walk on, 1000 edges, 0 blocked with nothing there
+PASS  the hotel: 209 squares to walk on, 120 edges, 0 blocked with nothing there
+PASS  16 taps at the walls round the round table all stay in the room  (0 went through)
+PASS  level 4: 1229 squares to walk on, 810 edges, 0 blocked with nothing there
+PASS  got to level 1
+PASS  level 1: 2502 squares to walk on, 792 edges, 0 blocked with nothing there
+PASS  got to level 2
+PASS  level 2: 3734 squares to walk on, 898 edges, 0 blocked with nothing there
+PASS  got to level 3
+PASS  level 3: 2146 squares to walk on, 944 edges, 0 blocked with nothing there
+PASS  got to level 5
+PASS  level 5: 1410 squares to walk on, 518 edges, 0 blocked with nothing there
+PASS  got to level 6
+PASS  level 6: 640 squares to walk on, 184 edges, 0 blocked with nothing there
+PASS  got to level 7
+PASS  level 7: 4363 squares to walk on, 812 edges, 0 blocked with nothing there
+PASS  got to level 8
+PASS  level 8: 2142 squares to walk on, 1018 edges, 0 blocked with nothing there
+PASS  job chef: 189 squares to walk on, 114 edges, 0 blocked with nothing there
+PASS  job mechanic: 173 squares to walk on, 118 edges, 0 blocked with nothing there
+PASS  job medical: 192 squares to walk on, 122 edges, 0 blocked with nothing there
+PASS  job police: 180 squares to walk on, 118 edges, 0 blocked with nothing there
+PASS  job pharmacy: 185 squares to walk on, 112 edges, 0 blocked with nothing there
+PASS  job army: 1665 squares to walk on, 672 edges, 0 blocked with nothing there
+PASS  gun shop: 138 squares to walk on, 104 edges, 0 blocked with nothing there
+PASS  club: 424 squares to walk on, 178 edges, 0 blocked with nothing there
+PASS  bowling: 424 squares to walk on, 224 edges, 0 blocked with nothing there
+PASS  lounge: 273 squares to walk on, 176 edges, 0 blocked with nothing there
+PASS  cottage: 166 squares to walk on, 130 edges, 0 blocked with nothing there
+PASS  vault: 194 squares to walk on, 82 edges, 0 blocked with nothing there
+PASS  hideout: 226 squares to walk on, 106 edges, 0 blocked with nothing there
+PASS  home villa: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home beach0: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home beach1: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home beach2: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home beach3: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home beach4: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home beach5: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home cabin0: 235 squares to walk on, 200 edges, 0 blocked with nothing there
+PASS  home cabin1: 235 squares to walk on, 200 edges, 0 blocked with nothing there
+PASS  home cabin2: 235 squares to walk on, 200 edges, 0 blocked with nothing there
+PASS  home cabin3: 235 squares to walk on, 200 edges, 0 blocked with nothing there
+PASS  home cabin4: 235 squares to walk on, 200 edges, 0 blocked with nothing there
+PASS  home cabin5: 235 squares to walk on, 200 edges, 0 blocked with nothing there
+PASS  home italy0: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home italy1: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home italy2: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home italy3: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home italy4: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home italy5: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home sweden0: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home sweden1: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home sweden2: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home sweden3: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home sweden4: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home sweden5: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  business bank: 191 squares to walk on, 116 edges, 0 blocked with nothing there
+PASS  business logistics: 188 squares to walk on, 132 edges, 0 blocked with nothing there
+PASS  business lumen: 188 squares to walk on, 132 edges, 0 blocked with nothing there
+PASS  business hawks: 200 squares to walk on, 104 edges, 0 blocked with nothing there
+PASS  business bolt: 183 squares to walk on, 130 edges, 0 blocked with nothing there
+PASS  business keystone: 188 squares to walk on, 132 edges, 0 blocked with nothing there
+PASS  business records: 201 squares to walk on, 106 edges, 0 blocked with nothing there
+PASS  business greenleaf: 189 squares to walk on, 104 edges, 0 blocked with nothing there
+PASS  business brewery: 199 squares to walk on, 104 edges, 0 blocked with nothing there
+PASS  business pawn: 189 squares to walk on, 104 edges, 0 blocked with nothing there
+PASS  business gym: 194 squares to walk on, 102 edges, 0 blocked with nothing there
+PASS  business pizza: 184 squares to walk on, 132 edges, 0 blocked with nothing there
+PASS  business news: 199 squares to walk on, 110 edges, 0 blocked with nothing there
+PASS  business storage: 209 squares to walk on, 84 edges, 0 blocked with nothing there
+PASS  business flowers: 189 squares to walk on, 104 edges, 0 blocked with nothing there
+PASS  business spa: 194 squares to walk on, 102 edges, 0 blocked with nothing there
+PASS  business pets: 187 squares to walk on, 110 edges, 0 blocked with nothing there
+PASS  business coffee: 184 squares to walk on, 132 edges, 0 blocked with nothing there
+PASS  business golf: 188 squares to walk on, 122 edges, 0 blocked with nothing there
+PASS  business karts: 198 squares to walk on, 102 edges, 0 blocked with nothing there
+PASS  business pier: 188 squares to walk on, 132 edges, 0 blocked with nothing there
+PASS  business resort: 188 squares to walk on, 122 edges, 0 blocked with nothing there
+PASS  business surf: 189 squares to walk on, 104 edges, 0 blocked with nothing there
+PASS  business tiki: 199 squares to walk on, 104 edges, 0 blocked with nothing there
+PASS  business air: 188 squares to walk on, 132 edges, 0 blocked with nothing there
+PASS  business rideroll: 189 squares to walk on, 104 edges, 0 blocked with nothing there
+PASS  business trattoria: 183 squares to walk on, 130 edges, 0 blocked with nothing there
+PASS  business gelato: 183 squares to walk on, 130 edges, 0 blocked with nothing there
+PASS  business cantina: 199 squares to walk on, 104 edges, 0 blocked with nothing there
+PASS  business gondole: 188 squares to walk on, 132 edges, 0 blocked with nothing there
+PASS  business hotelf: 188 squares to walk on, 122 edges, 0 blocked with nothing there
+PASS  business moda: 201 squares to walk on, 106 edges, 0 blocked with nothing there
+PASS  business fika: 183 squares to walk on, 130 edges, 0 blocked with nothing there
+PASS  business krogen: 183 squares to walk on, 130 edges, 0 blocked with nothing there
+PASS  business skargard: 188 squares to walk on, 132 edges, 0 blocked with nothing there
+PASS  business nordstjarna: 188 squares to walk on, 122 edges, 0 blocked with nothing there
+PASS  business norrsken: 201 squares to walk on, 106 edges, 0 blocked with nothing there
+PASS  business bryggeri: 199 squares to walk on, 104 edges, 0 blocked with nothing there
+PASS  business skiresort: 188 squares to walk on, 122 edges, 0 blocked with nothing there
+PASS  business timber: 188 squares to walk on, 122 edges, 0 blocked with nothing there
+PASS  business outfit: 189 squares to walk on, 104 edges, 0 blocked with nothing there
+PASS  business blackbear: 199 squares to walk on, 104 edges, 0 blocked with nothing there
+PASS  business ridgeline: 188 squares to walk on, 132 edges, 0 blocked with nothing there
+PASS  business glamp: 188 squares to walk on, 132 edges, 0 blocked with nothing there
+PASS  business nestnook: 192 squares to walk on, 114 edges, 0 blocked with nothing there
+PASS  business threadhem: 186 squares to walk on, 126 edges, 0 blocked with nothing there
+PASS  business casino: 480 squares to walk on, 198 edges, 0 blocked with nothing there
+PASS  business eastgate: 158 squares to walk on, 96 edges, 0 blocked with nothing there
+PASS  business autobody: 140 squares to walk on, 112 edges, 0 blocked with nothing there
+PASS  business starlite: 186 squares to walk on, 124 edges, 0 blocked with nothing there
+PASS  business pinline: 189 squares to walk on, 104 edges, 0 blocked with nothing there
+PASS  business cinema: 129 squares to walk on, 98 edges, 0 blocked with nothing there
+PASS  business yachts: 198 squares to walk on, 104 edges, 0 blocked with nothing there
+PASS  business harborfish: 187 squares to walk on, 120 edges, 0 blocked with nothing there
+PASS  business reeldeal: 205 squares to walk on, 88 edges, 0 blocked with nothing there
+PASS  shop carwash: 86 squares to walk on, 92 edges, 0 blocked with nothing there
+PASS  shop laundromat: 173 squares to walk on, 126 edges, 0 blocked with nothing there
+PASS  shop drycleaners: 170 squares to walk on, 138 edges, 0 blocked with nothing there
+PASS  shop diner: 171 squares to walk on, 116 edges, 0 blocked with nothing there
+PASS  shop barber: 192 squares to walk on, 114 edges, 0 blocked with nothing there
+PASS  shop tattoo: 198 squares to walk on, 112 edges, 0 blocked with nothing there
+PASS  tower 0 floor 1: 410 squares to walk on, 334 edges, 0 blocked with nothing there
+PASS  tower 0 floor 2: 434 squares to walk on, 224 edges, 0 blocked with nothing there
+PASS  tower 0 floor 5: 438 squares to walk on, 272 edges, 0 blocked with nothing there
+PASS  tower 0 floor 9: 485 squares to walk on, 166 edges, 0 blocked with nothing there
+PASS  tower 0 floor 14: 403 squares to walk on, 320 edges, 0 blocked with nothing there
+PASS  tower 0 floor 20: 438 squares to walk on, 272 edges, 0 blocked with nothing there
+PASS  tower 0 floor 25: 450 squares to walk on, 180 edges, 0 blocked with nothing there
+PASS  tower 1 floor 1: 413 squares to walk on, 304 edges, 0 blocked with nothing there
+PASS  tower 1 floor 2: 307 squares to walk on, 312 edges, 0 blocked with nothing there
+PASS  tower 1 floor 5: 388 squares to walk on, 364 edges, 0 blocked with nothing there
+PASS  tower 1 floor 9: 406 squares to walk on, 334 edges, 0 blocked with nothing there
+PASS  tower 1 floor 14: 398 squares to walk on, 352 edges, 0 blocked with nothing there
+PASS  tower 1 floor 20: 395 squares to walk on, 356 edges, 0 blocked with nothing there
+PASS  tower 1 floor 25: 360 squares to walk on, 256 edges, 0 blocked with nothing there
+PASS  tower 2 floor 1: 410 squares to walk on, 324 edges, 0 blocked with nothing there
+PASS  tower 2 floor 2: 389 squares to walk on, 320 edges, 0 blocked with nothing there
+PASS  tower 2 floor 5: 412 squares to walk on, 298 edges, 0 blocked with nothing there
+PASS  tower 2 floor 9: 389 squares to walk on, 320 edges, 0 blocked with nothing there
+PASS  tower 2 floor 14: 384 squares to walk on, 320 edges, 0 blocked with nothing there
+PASS  tower 2 floor 20: 356 squares to walk on, 362 edges, 0 blocked with nothing there
+PASS  tower 2 floor 25: 430 squares to walk on, 184 edges, 0 blocked with nothing there
+130 rooms
+ALL PASS
