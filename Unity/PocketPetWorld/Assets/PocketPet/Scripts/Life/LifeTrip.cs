@@ -258,7 +258,7 @@ namespace PocketPet
             string here = PortAt(t.St.At); t.Up = false; bool right = here == t.Goal.Code;
             if (right && !t.Back)
             {
-                t.T.there = true; if (Abroad.Here != null) { t.P.land = Abroad.Here.Id; t.P.landDay = Save.day; } t.Boarding = true; t.On = 0; t.Clock = -2.5f; t.Mood = 1; t.Seed++; FolkSeats(); TripHud(true); Sfx("ui_confirmation_002", 0.5f);
+                t.T.there = true; if (t.P.hid > 0) StampCome(t.St); Air.There(t.P, t.T); if (Abroad.Here != null) { t.P.land = Abroad.Here.Id; t.P.landDay = Save.day; } t.Boarding = true; t.On = 0; t.Clock = -2.5f; t.Mood = 1; t.Seed++; FolkSeats(); TripHud(true); Sfx("ui_confirmation_002", 0.5f);
                 Hud.Say(Pick(t.Goal.Name + ". They're getting off. The ones going home are at the gate.", "\"Thank you, captain.\" \"Thank you.\" \"Thank you, captain.\"") + (Abroad.Here != null ? " Stay as long as you like, she'll wait." : ""), Hud.Mint, 5); if (!Shooting) Save.Write(); return;
             }
             FinishTrip(right ? null : here);

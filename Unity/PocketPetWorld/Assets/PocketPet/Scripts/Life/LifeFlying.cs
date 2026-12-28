@@ -162,7 +162,7 @@ namespace PocketPet
 
         void FlyTick()
         {
-            PlanesTick(); MapleTick(); WorksTick(); VeilTick(); LaterTick(); OddCall(Time.deltaTime); if (!InPlane) { if (trip != null && inCabin != null && inCabin.St == trip.St) TripSeatTick(Mathf.Min(Time.deltaTime, 0.12f)); return; }
+            PlanesTick(); TradeTick(); MapleTick(); WorksTick(); VeilTick(); LaterTick(); OddCall(Time.deltaTime); if (!InPlane) { if (trip != null && inCabin != null && inCabin.St == trip.St) TripSeatTick(Mathf.Min(Time.deltaTime, 0.12f)); return; }
             if (skyJump) { float q = Mathf.Min(Time.deltaTime, 0.12f); RenderSettings.fogStartDistance = 420; RenderSettings.fogEndDistance = FlyView - 150; Rig.Cam.farClipPlane = FlyView; if (q > 0) { SkyTick(q); ChuteTick(q); } return; }
             if (fieldPlane == null || flyer == null) { LeavePlane(true); return; }
             float dt = Mathf.Min(Time.deltaTime, 0.12f);

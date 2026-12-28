@@ -7,7 +7,8 @@ namespace PocketPet
     /// Something somebody at the airline wants to know from you. Pick answers with what came of it.
     public class AirAsk
     {
-        public string Key, From, Text, Icon = "airplane"; public class Way { public string Label, Sub, Icon; public int Cost; public Func<string> Pick; } public readonly List<Way> Ways = new List<Way>();
+        public string Key, From, Text, Icon = "airplane"; public class Way { public string Label, Sub, Icon; public int Cost; public Func<string> Pick; } public readonly List<Way> Ways = new List<Way>(); public Action Lapse;     // lapse: what happens if nobody answers
+        public AirAsk Keyed(string key) { Key = key; return this; }
         public AirAsk Or(string label, string sub, string icon, int cost, Func<string> pick) { Ways.Add(new Way { Label = label, Sub = sub, Icon = icon, Cost = cost, Pick = pick }); return this; }
     }
 
@@ -182,14 +183,14 @@ namespace PocketPet
         /// Who's on board, decided as the door closes. Usually nobody you'd know.
         void Board(OwnedPlane p, AirRoute r, AirTrip t)
         {
-            t.who = ""; if (Freight(p.Spec) || A.trips < 3 || R.NextDouble() > 0.11) return; var can = new List<string>(); foreach (var g in Guests) { var s = A.guests.Find(x => x.id == g.Id); int step = s?.step ?? 0; if (step >= g.Steps.Length || s != null && s.next > A.clock) continue; if (s == null && A.guests.FindAll(x => { var o = Array.Find(Guests, y => y.Id == x.id); return o != null && x.step < o.Steps.Length; }).Count >= 3) continue; var w = g.Steps[step].When; if (w != null && !w(r)) continue; can.Add(g.Id); }
+            t.who = ""; SomebodyMatters(p, r, t); if (t.who != "" || Freight(p.Spec) || A.trips < 3 || R.NextDouble() > 0.11) return; var can = new List<string>(); foreach (var g in Guests) { var s = A.guests.Find(x => x.id == g.Id); int step = s?.step ?? 0; if (step >= g.Steps.Length || s != null && s.next > A.clock) continue; if (s == null && A.guests.FindAll(x => { var o = Array.Find(Guests, y => y.Id == x.id); return o != null && x.step < o.Steps.Length; }).Count >= 3) continue; var w = g.Steps[step].When; if (w != null && !w(r)) continue; can.Add(g.Id); }
             if (can.Count > 0) t.who = can[R.Next(can.Count)];
         }
-        public static (string name, string model, int look) Who(string id) { var g = Array.Find(Guests, x => x.Id == id); return g == null ? ("", "Casual_Male", 0) : (g.Name, g.Model, g.Look); }
+        public static (string name, string model, int look) Who(string id, int day = 0) { var o = SpecialWho(id, day); if (o.name != null) return o; var g = Array.Find(Guests, x => x.Id == id); return g == null ? ("", "Casual_Male", 0) : (g.Name, g.Model, g.Look); }
 
         void Stories(OwnedPlane p, AirRoute r, AirTrip t, int take)
         {
-            if (string.IsNullOrEmpty(t.who)) return; var g = Array.Find(Guests, x => x.Id == t.who); if (g == null) return; var s = A.guests.Find(x => x.id == g.Id); if (s == null) A.guests.Add(s = new AirGuest { id = g.Id }); if (s.step >= g.Steps.Length) return; s.trips++; var now = g.Steps[s.step]; s.step++; s.next = A.clock + Day * now.Gap * (0.8 + R.NextDouble() * 2.6);
+            if (string.IsNullOrEmpty(t.who)) return; if (Array.IndexOf(Special, t.who) >= 0) { HowItWent(p, r, t); return; } var g = Array.Find(Guests, x => x.Id == t.who); if (g == null) return; var s = A.guests.Find(x => x.id == g.Id); if (s == null) A.guests.Add(s = new AirGuest { id = g.Id }); if (s.step >= g.Steps.Length) return; s.trips++; var now = g.Steps[s.step]; s.step++; s.next = A.clock + Day * now.Gap * (0.8 + R.NextDouble() * 2.6);
             var a = now.Do(this, s, p, r); if (a == null) return; a.Key = "air" + g.Id + s.step + A.day; if (a.Ways.Count == 0) { Say(a.Key, a.From, a.Text); News(a.Text); } else Ask(a);
         }
     }

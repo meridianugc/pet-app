@@ -116,7 +116,7 @@ namespace PocketPet
         void FolkSeats()
         {
             DropSeats(); var t = trip; var c = inCabin != null ? inCabin.C : flightCabin; if (t == null || c == null) return; sittersIn = c; var seats = c.Spots.FindAll(s => s.Kind == "seat" || s.Kind == "bed"); if (seats.Count == 0) return; var rng = new System.Random(t.Seed * 31 + (t.Back ? 7 : 0)); for (int i = seats.Count - 1; i > 0; i--) { int j = rng.Next(i + 1); (seats[i], seats[j]) = (seats[j], seats[i]); }
-            int all = Airline.Seats(t.St.S), n = Mathf.Clamp(Mathf.RoundToInt(seats.Count * (t.Boarding ? t.On : t.People) / (float)Mathf.Max(1, all)), t.People > 0 && !t.Boarding ? 1 : 0, seats.Count); if (t.Crew && n >= seats.Count) n = seats.Count - 1; for (int i = 0; i < n; i++) sitters.Add(new Sitter { At = seats[i], Look = rng.Next(1, 9000), Guest = i == 0 && !string.IsNullOrEmpty(t.T.who) ? t.T.who : null });
+            int all = Airline.Seats(t.St.S), n = Mathf.Clamp(Mathf.RoundToInt(seats.Count * (t.Boarding ? t.On : t.People) / (float)Mathf.Max(1, all)), t.People > 0 && !t.Boarding ? 1 : 0, seats.Count); if (t.Crew && n >= seats.Count) n = seats.Count - 1; for (int i = 0; i < n; i++) sitters.Add(new Sitter { At = seats[i], Look = rng.Next(1, 9000), Guest = (i == 0 || t.T.who == "team" && i < 14) && !string.IsNullOrEmpty(t.T.who) ? t.T.who : null });
         }
 
         Avatar SomeBody(Transform on, int look, string model = null) { var b = Avatar.Bodies[look % Avatar.Bodies.Length].model; return Avatar.Spawn(on, model ?? b, 1 + look % 5, look / 2 % 6, 100 + look / 3 % 8, 1 + look / 5 % 5, "Passenger"); }
@@ -128,7 +128,7 @@ namespace PocketPet
             if (Time.unscaledTime < seatDue) return; seatDue = Time.unscaledTime + 0.09f; bool see = c.T.gameObject.activeInHierarchy; var me = inCabin != null ? inCabin.Seat != null ? inCabin.Seat.At : inCabin.Pit ? new Vector3(0, c.Start.y, c.Start.z) : inCabin.Me : c.Start; Sitter best = null, last = null; float low = 13, far = 0;
             foreach (var s in sitters) { float d = (s.At.At - me).magnitude + (Mathf.Abs(s.At.At.y - me.y) > 1.6f ? 30 : 0); if (s.Who != null) { if (!see || d > 16) { Destroy(s.Who.gameObject); s.Who = null; sitUp--; } else if (d > far) { far = d; last = s; } } else if (see && !s.Hidden && d < low && (inCabin == null || inCabin.Seat != s.At)) { low = d; best = s; } }
             if (best == null) return; if (sitUp >= MostSitters) { if (last != null && far > low + 3) { Destroy(last.Who.gameObject); last.Who = null; sitUp--; } return; }
-            var who = best.Guest != null ? Airline.Who(best.Guest) : (null, null, best.Look); var a = best.Who = SomeBody(c.T, who.Item3 + best.Look % 7 * (best.Guest != null ? 0 : 1), who.Item2); sitUp++; SitDown(a, best.At, best.Look);
+            var who = best.Guest != null ? Airline.Who(best.Guest, t.T.seen) : (null, null, best.Look); var a = best.Who = SomeBody(c.T, who.Item3 + best.Look % 7 * (best.Guest != null ? 0 : 1), who.Item2); sitUp++; SitDown(a, best.At, best.Look);
         }
 
         static void SitDown(Avatar a, AirCabin.Spot at, int look) { var l = SeatLook(at); a.transform.localPosition = at.At + Vector3.up * (0.45f + Sim.SitLift) + l * 0.05f; a.transform.localRotation = Quaternion.LookRotation(l) * Quaternion.Euler(0, look % 9 - 4, 0); a.Freeze("sitdown"); }
@@ -142,7 +142,7 @@ namespace PocketPet
         };
         void TalkTo(Sitter s)
         {
-            Haptics.Hit(0.1f); if (s.Who != null) s.Who.transform.localRotation *= Quaternion.Euler(0, UnityEngine.Random.Range(-10, 10), 0); if (s.Guest != null) { var g = Airline.Who(s.Guest); Hud.Say(g.name + ": " + Pick("\"Captain! I didn't know it was you today.\"", "\"I asked for this seat. I always ask for this seat.\"", "\"Long story. I'll tell you when I get home.\""), Hud.Gold, 4); } else Hud.Say(SeatTalk[(s.Look + trip.Said++ * 5) % SeatTalk.Length], Hud.Mint, 3.6f);
+            Haptics.Hit(0.1f); if (s.Who != null) s.Who.transform.localRotation *= Quaternion.Euler(0, UnityEngine.Random.Range(-10, 10), 0); if (s.Guest != null) { var g = Airline.Who(s.Guest, trip.T.seen); Hud.Say(g.name + ": " + (SpecialSays(s.Guest) ?? Pick("\"Captain! I didn't know it was you today.\"", "\"I asked for this seat. I always ask for this seat.\"", "\"Long story. I'll tell you when I get home.\"")), Hud.Gold, 4); } else Hud.Say(SeatTalk[(s.Look + trip.Said++ * 5) % SeatTalk.Length], Hud.Mint, 3.6f);
             if (!s.Met) { s.Met = true; trip.Mood = Mathf.Min(1, trip.Mood + 0.05f); trip.T.rate += 0.03f; Save.needs[(int)Need.Social] = Mathf.Min(100, Save.needs[(int)Need.Social] + 5); }
         }
     }

@@ -20,7 +20,7 @@ namespace PocketPet
                 a.Stage = () => Mathf.Max(1, FieldTier); a.Base = BaseOf; a.Busy = AirBusy; a.Month = () => Season.Plain ? 6 : Season.Now.Month; a.Rush = () => !Season.Plain && Season.Dressed != Season.Day.None;
                 a.Tower = p => AtcHelp(p);
                 a.Storm = () => { if (Season.Plain) return 0; var k = Weather.Of(Save.day); return k == Weather.Kind.Blizzard ? 0.85f : k == Weather.Kind.Snowfall ? 0.35f : k == Weather.Kind.Hail || k == Weather.Kind.Wind ? 0.3f : k == Weather.Kind.Fog ? 0.2f : k == Weather.Kind.Shower ? 0.08f : 0; };
-                a.Say = (key, from, text) => { if (!airQuiet) Notify(key, from, text, null, null, 5); }; a.Ask = AirAsks; a.PayOut = n => { Save.fieldEarned += n; airOwed += n; }; a.Left = AirLeft; a.Home = AirHome; return a;
+                a.Say = (key, from, text) => { if (!airQuiet) Notify(key, from, text, null, null, 5); }; a.Ask = AirAsks; a.PayOut = n => { Save.fieldEarned += n; airOwed += n; }; a.Left = AirLeft; a.Home = AirHome; a.Night = NightSold; a.Busted = NightBusted; return a;
             }
         }
         string AirName => string.IsNullOrEmpty(Save.airline.name) ? "EASTGATE AIR" : Save.airline.name;
@@ -57,7 +57,7 @@ namespace PocketPet
         readonly Dictionary<string, AirAsk> airAsks = new Dictionary<string, AirAsk>();
         void AirAsks(AirAsk a)
         {
-            if (airAsks.Count > 5) { string old = null; foreach (var k in airAsks.Keys) { old = k; break; } airAsks.Remove(old); } string key = a.Key; airAsks[key] = a; Notify(key, a.From, a.Text, "Answer", () => AirAnswer(key), 8, () => airAsks.ContainsKey(key));
+            if (airAsks.Count > 5) { string old = null; foreach (var k in airAsks.Keys) { old = k; break; } var gone = airAsks[old]; airAsks.Remove(old); gone.Lapse?.Invoke(); } string key = a.Key; airAsks[key] = a; Notify(key, a.From, a.Text, "Answer", () => AirAnswer(key), 8, () => airAsks.ContainsKey(key));
         }
         void AirAnswer(string key)
         {
