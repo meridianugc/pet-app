@@ -13,7 +13,7 @@
 #import <sys/sysctl.h>
 #import <unistd.h>
 
-static const int kShown = 3;              // pictures each launch; the next launch goes on with the ones after
+static const int kShown = 3;              // pictures at hand each launch: the last one is only for a launch that takes long
 static const double kEach = 4.6, kFade = 0.9;
 static NSString* const kTimes = @"PocketPetLoadingTimes";   // when each step was done last time, in seconds since the start
 static NSString* const kNext = @"PocketPetLoadingNext";
@@ -43,6 +43,7 @@ static BOOL gOver;                        // this launch has had its loading scr
     NSArray<NSNumber*>* before;           // last launch's times
     NSMutableArray<NSNumber*>* now;
     double end;                           // how long the whole launch took last time
+    double each;                          // how long a picture stays
     CGFloat reached;                      // how far the bar has been sent
     CGSize laid;
     NSTimer* watch; int quiet;
@@ -81,7 +82,13 @@ static UILabel* Words(NSString* text, UIFont* font, CGFloat alpha)
     NSUserDefaults* kept = [NSUserDefaults standardUserDefaults];
     NSInteger first = MAX(0, [kept integerForKey:kNext]);
     int n = (int)MIN((NSUInteger)kShown, pictures.count);
-    if (pictures.count) [kept setInteger:(first + n) % (NSInteger)(pictures.count * MAX(1, tips.count)) forKey:kNext];
+    before = [kept arrayForKey:kTimes]; now = [NSMutableArray array];
+    end = before.count > 1 ? MAX(2, before.lastObject.doubleValue) : 9;
+    // The launch is shared out evenly, with a second to spare, so no new picture comes up just before the game does.
+    int seen = (int)MAX(1, MIN(n, lround(end / kEach)));
+    each = MAX(kEach, (end + 1) / seen);
+    // The next launch goes on with the first picture that wasn't seen.
+    if (pictures.count) [kept setInteger:(first + seen) % (NSInteger)(pictures.count * MAX(1, tips.count)) forKey:kNext];
 
     // Unpacked side by side, so three take no longer than one.
     NSMutableArray* images = [NSMutableArray array];
@@ -116,8 +123,6 @@ static UILabel* Words(NSString* text, UIFont* font, CGFloat alpha)
     fill = [CALayer layer]; fill.backgroundColor = [UIColor colorWithRed:0.243 green:0.878 blue:0.612 alpha:1].CGColor; fill.anchorPoint = CGPointMake(0, 0);
     [track addSublayer:fill]; [self.layer addSublayer:track];
 
-    before = [kept arrayForKey:kTimes]; now = [NSMutableArray array];
-    end = before.count > 1 ? MAX(2, before.lastObject.doubleValue) : 9;
     return self;
 }
 
@@ -159,9 +164,9 @@ static UILabel* Words(NSString* text, UIFont* font, CGFloat alpha)
 /// Each picture shows for a few seconds, drifting closer, then fades into the next, round and round.
 - (void)move:(UIView*)page number:(int)i of:(int)n
 {
-    [page.layer removeAllAnimations]; [page.subviews[0].layer removeAllAnimations];
+    [page.layer removeAllAnimations]; for (UIView* v in page.subviews) [v.layer removeAllAnimations];
     if (n < 2) return;
-    double round = kEach * n, in0 = kEach * i / round, fade = kFade / round, out0 = kEach * (i + 1) / round;
+    double round = each * n, in0 = each * i / round, fade = kFade / round, out0 = each * (i + 1) / round;
     CAKeyframeAnimation* seen = [CAKeyframeAnimation animationWithKeyPath:@"opacity"];
     // The one below stays whole while the next comes up over it, so it never dips to dark in between.
     // The first lies at the bottom: at the end of the round it is back in place while the last one fades off it.
@@ -171,6 +176,13 @@ static UILabel* Words(NSString* text, UIFont* font, CGFloat alpha)
     else { double gone = out0 + fade; seen.values = @[@0, @0, @1, @1, @0, @0]; seen.keyTimes = @[@0, @(in0), @(in0 + fade), @(gone), @(gone), @1]; }
     seen.duration = round; seen.repeatCount = HUGE_VALF; seen.removedOnCompletion = NO;
     [page.layer addAnimation:seen forKey:@"seen"];
+    // One picture's words are gone before the next one's come up, so they never stand in each other.
+    CAKeyframeAnimation* read = [CAKeyframeAnimation animationWithKeyPath:@"opacity"];
+    double off = last ? 1 - fade : out0, half = fade / 2;
+    if (i == 0) { read.values = @[@1, @1, @0, @0, @1]; read.keyTimes = @[@0, @(off), @(off + half), @(1 - half), @1]; }
+    else { read.values = @[@0, @0, @1, @1, @0, @0]; read.keyTimes = @[@0, @(in0 + half), @(in0 + fade), @(off), @(off + half), @1]; }
+    read.duration = round; read.repeatCount = HUGE_VALF; read.removedOnCompletion = NO;
+    [page.subviews[1].layer addAnimation:read forKey:@"read"]; [page.subviews[2].layer addAnimation:read forKey:@"read"];
     if (UIAccessibilityIsReduceMotionEnabled()) return;
     CGFloat w = self.bounds.size.width, side = i % 2 ? -1 : 1;
     CAKeyframeAnimation* drift = [CAKeyframeAnimation animationWithKeyPath:@"transform"];
