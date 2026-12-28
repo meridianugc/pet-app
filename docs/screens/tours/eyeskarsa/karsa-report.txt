@@ -1,7 +1,7 @@
 PASS  landed in Karsa
 INFO  street 336578 triangles, memory -1 MB more than at home
 PASS  the street has its walls  (333)
-INFO  2302-from-the-gate: 210 draw calls, 513250 triangles
+INFO  2302-from-the-gate: 209 draw calls, 510502 triangles
 INFO  2303-left-side: 211 draw calls, 515910 triangles
 INFO  2304-right-side: 216 draw calls, 546874 triangles
 INFO  2305-back-down: 402 draw calls, 651766 triangles
@@ -21,7 +21,7 @@ PASS  and get somewhere  (27.0 m)
 PASS  the view turns  (115)
 PASS  you don't  (0)
 PASS  and it comes back
-PASS  fight 1 can be won  (stage 0, 142 s: 1 at 0 s, 2 at 8 s, 3 at 23 s, 4 at 30 s, 5 at 105 s, 6 at 115 s, 7 at 130 s, most at once 6, still here )
+PASS  fight 1 can be won  (stage 0, 84 s: 1 at 0 s, 2 at 8 s, 3 at 19 s, 4 at 26 s, 5 at 46 s, 6 at 56 s, 7 at 72 s, most at once 6, still here )
 PASS  home again where you left from  ((0.00, 0.00, 0.00))
 PASS  the street is gone
 PASS  your own gun and clothes
