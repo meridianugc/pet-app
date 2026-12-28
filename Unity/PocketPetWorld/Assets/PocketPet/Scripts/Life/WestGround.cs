@@ -8,9 +8,26 @@ namespace PocketPet
     /// the asphalt, curbs, lines and sidewalks laid over it. All in shore metres (West.cs).
     public partial class Town
     {
-        /// A surface over a grid of points, with ground patterns laid in metres and soft edges between the slopes.
+        /// A surface over a grid of points, with ground patterns laid in metres. Where grass, dirt and sand meet they run into each other
+        /// across a square: the neighbour's ground is laid over it once more, fading out (Soil.shader).
         class LandSkin
         {
+            static readonly Dictionary<Material, (int rank, Material over)> soils = new Dictionary<Material, (int rank, Material over)>(); static Material soil; static bool looked;
+
+            /// The fading twin of a natural ground, null for roads, paving and water, which end in a clean line.
+            static Material Over(Material m, out int rank)
+            {
+                rank = -1; if (m == null) return null; if (!looked) { looked = true; soil = Resources.Load<Material>("PocketPet/Soil"); } if (soil == null) return null;
+                if (!soils.TryGetValue(m, out var s) || s.rank >= 0 && s.over == null)
+                {
+                    bool soft = m.name == "Surf grass" || m.name == "Surf dirt" || m.name == "Surf sand" || m.name == "Surf snow" || m.name == "Surf rock" || m.name == "Surf gravel";
+                    s = (soft ? s.rank > 0 ? s.rank : soils.Count + 1 : -1, null); if (soft) s.over = new Material(m) { name = "Soil " + m.name, shader = soil.shader, renderQueue = 2005 + Mathf.Min(s.rank, 90) }; soils[m] = s;
+                }
+                rank = s.rank; return s.over;
+            }
+
+            readonly List<Color32> tint = new List<Color32>(); bool blended;
+
             readonly Dictionary<Material, List<int>> parts = new Dictionary<Material, List<int>>();
             readonly List<Vector3> v = new List<Vector3>(), n = new List<Vector3>(); readonly List<Vector2> u = new List<Vector2>();
 
@@ -28,21 +45,55 @@ namespace PocketPet
                         var nn = Vector3.Cross(b, a); v.Add(p[i, j]); n.Add(nn.sqrMagnitude > 1e-8f ? nn.normalized : Vector3.up); u.Add(new Vector2(p[i, j].x, along + p[i, 0].z) / 2);
                     }
                 }
+                // What lies on every square, and what lies just past the edge, so that the next piece agrees about the seam.
+                var on = new Material[w + 1, h + 1];
+                for (int i = -1; i < w; i++)
+                    for (int j = -1; j < h; j++)
+                    {
+                        int I = Mathf.Clamp(i, 0, w - 2), J = Mathf.Clamp(j, 0, h - 2); Vector3 a = p[I, J], b = p[I, J + 1], c = p[I + 1, J + 1], d = p[I + 1, J], mid = (a + b + c + d) / 4;
+                        if (i != I) mid += (d - a) * (i - I); if (j != J) mid += (b - a) * (j - J); on[i + 1, j + 1] = pick(I, J, mid, Vector3.Cross(c - a, d - b).normalized);
+                    }
                 for (int i = 0; i + 1 < w; i++)
                     for (int j = 0; j + 1 < h; j++)
                     {
-                        Vector3 a = p[i, j], b = p[i, j + 1], c = p[i + 1, j + 1], d = p[i + 1, j]; var m = pick(i, j, (a + b + c + d) / 4, Vector3.Cross(c - a, d - b).normalized); if (m == null) continue;
+                        Vector3 a = p[i, j], b = p[i, j + 1], c = p[i + 1, j + 1], d = p[i + 1, j]; var m = on[i + 1, j + 1]; if (m == null) continue;
                         if (!parts.TryGetValue(m, out var t)) parts[m] = t = new List<int>();
                         int k = at + i * h + j; bool flip = Mathf.Abs(a.y - c.y) > Mathf.Abs(b.y - d.y);
                         if (flip) { t.Add(k); t.Add(k + 1); t.Add(k + h); t.Add(k + 1); t.Add(k + h + 1); t.Add(k + h); }
                         else { t.Add(k); t.Add(k + 1); t.Add(k + h + 1); t.Add(k); t.Add(k + h + 1); t.Add(k + h); }
+                        Blend(on, i, j, m, at, h, flip);
                     }
+            }
+
+            readonly List<(int rank, Material m, Material over)> near = new List<(int rank, Material m, Material over)>();
+
+            /// Lays the grounds of the squares around square i, j over it, each as strong at a corner as its share of the squares that meet there.
+            void Blend(Material[,] on, int i, int j, Material mine, int at, int h, bool flip)
+            {
+                if (Over(mine, out int own) == null) return; near.Clear();
+                for (int x = i; x <= i + 2; x++) for (int z = j; z <= j + 2; z++) { var o = on[x, z]; if (o == mine || o == null) continue; var over = Over(o, out int rank); if (over != null && !near.Exists(q => q.m == o)) near.Add((rank, o, over)); }
+                if (near.Count == 0) return; near.Sort((a, b) => a.rank.CompareTo(b.rank)); while (tint.Count < v.Count) tint.Add(new Color32(255, 0, 0, 255)); blended = true;
+                float Share(int cx, int cz, Material m) { int n = 0; for (int x = 0; x < 2; x++) for (int z = 0; z < 2; z++) if (on[i + cx + x, j + cz + z] == m) n++; return n; }
+                for (int q = 0; q < near.Count; q++)
+                {
+                    var (rank, m, over) = near[q]; int k = v.Count;
+                    for (int cx = 0; cx < 2; cx++)
+                        for (int cz = 0; cz < 2; cz++)
+                        {
+                            // Later grounds are laid over earlier ones, so each only needs its share of what is there so far.
+                            float s = Share(cx, cz, m), under = Share(cx, cz, mine); for (int e = 0; e < q; e++) under += Share(cx, cz, near[e].m);
+                            int from = at + (i + cx) * h + j + cz; v.Add(v[from]); n.Add(n[from]); u.Add(u[from]); tint.Add(new Color32((byte)Mathf.RoundToInt(255 * s / (s + under)), (byte)(rank > own ? 255 : 0), 0, 255));
+                        }
+                    if (!parts.TryGetValue(over, out var t)) parts[over] = t = new List<int>();
+                    if (flip) { t.Add(k); t.Add(k + 1); t.Add(k + 2); t.Add(k + 1); t.Add(k + 3); t.Add(k + 2); }
+                    else { t.Add(k); t.Add(k + 1); t.Add(k + 3); t.Add(k); t.Add(k + 3); t.Add(k + 2); }
+                }
             }
 
             public GameObject Build(Transform parent, string name)
             {
                 var mesh = new Mesh { name = Kit.KitMesh, indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
-                mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, u); mesh.subMeshCount = parts.Count; int s = 0; var mats = new List<Material>();
+                mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, u); if (blended) { while (tint.Count < v.Count) tint.Add(new Color32(255, 0, 0, 255)); mesh.SetColors(tint); } mesh.subMeshCount = parts.Count; int s = 0; var mats = new List<Material>();
                 foreach (var kv in parts) { mesh.SetTriangles(kv.Value, s++); mats.Add(kv.Key); }
                 mesh.RecalculateTangents(); mesh.RecalculateBounds(); MeshPack.Early(mesh);
                 var go = new GameObject(name); go.transform.SetParent(parent, false); go.AddComponent<MeshFilter>().sharedMesh = mesh;

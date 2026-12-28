@@ -128,6 +128,16 @@ namespace PocketPet
             }
         }
 
+        /// What a heavy view is made of: what's in the picture by name, and what's left when each kind is put out.
+        IEnumerator WestWeigh(Action<string> note, Unity.Profiling.ProfilerRecorder draws, Unity.Profiling.ProfilerRecorder tris)
+        {
+            string Plain(string s) => System.Text.RegularExpressions.Regex.Replace(s, "[0-9(].*", "").Trim(); var kinds = new Dictionary<string, (int n, int parts, List<Renderer> all)>();
+            foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None)) { if (!r.isVisible || r.forceRenderingOff) continue; var t = r.transform; string top = "", mine = Plain(t.parent != null ? t.parent.name : t.name); while (t != null) { if (t.name.StartsWith("LA ") || t.name.StartsWith("City") || t.name.StartsWith("Texas") || t.name.StartsWith("West")) top = Plain(t.name); t = t.parent; } string key = top + " / " + mine; kinds.TryGetValue(key, out var k); k.all ??= new List<Renderer>(); k.all.Add(r); kinds[key] = (k.n + 1, k.parts + r.sharedMaterials.Length, k.all); }
+            var big = new List<KeyValuePair<string, (int n, int parts, List<Renderer> all)>>(kinds); big.Sort((a, b) => b.Value.parts.CompareTo(a.Value.parts)); long all = draws.LastValue, whole = tris.LastValue; int i = 0;
+            foreach (var k in big) { if (i++ >= 14) break; foreach (var r in k.Value.all) if (r != null) r.forceRenderingOff = true; for (int f = 0; f < 3; f++) yield return null; note($"     {k.Key}: {k.Value.n} shapes, {all - draws.LastValue} draws, {(whole - tris.LastValue) / 1000}k triangles"); foreach (var r in k.Value.all) if (r != null) r.forceRenderingOff = false; } for (int f = 0; f < 3; f++) yield return null;
+            Grove.Off = true; for (int f = 0; f < 3; f++) yield return null; note($"     every tree by itself: {draws.LastValue - all} more draws, {(tris.LastValue - whole) / 1000}k more triangles"); Grove.Off = false; for (int f = 0; f < 3; f++) yield return null;
+        }
+
         IEnumerator WestLooks(Func<string, float, IEnumerator> snap, Action<string> note)
         {
             using var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count");
@@ -147,7 +157,7 @@ namespace PocketPet
                 // The shops' own windows and rooms come a bit at a time.
                 for (int i = 0; i < 40; i++) yield return null;
                 yield return snap(v.name, 3f);
-                note($"{v.name}: draws {draws.LastValue}, triangles {tris.LastValue}, {HeldMB()} MB held, {WestUp} pieces up ({took:0.0} s){(v.up || Town.Walkable(new Vector3(eye.x, 0, eye.z)) ? "" : ", nobody could stand here")}");
+                note($"{v.name}: draws {draws.LastValue}, triangles {tris.LastValue}, {HeldMB()} MB held, {WestUp} pieces up ({took:0.0} s){(v.up || Town.Walkable(new Vector3(eye.x, 0, eye.z)) ? "" : ", nobody could stand here")}"); if (draws.LastValue > 4200) yield return WestWeigh(note, draws, tris);
             }
             if (OnlyShots == "westroads") { Rig.Mode = CameraRig.View.Overview; yield break; }
             if (OnlyShots == "westfreeways") { Rig.Mode = CameraRig.View.Overview; yield break; }

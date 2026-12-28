@@ -157,7 +157,7 @@ namespace PocketPet
         void StreetTree(Vector3 at, int seed)
         {
             var go = new GameObject("Street tree").transform; go.SetParent(root, false); go.localPosition = at; go.localRotation = Quaternion.Euler(0, seed * 47 % 360, 0);
-            Trees.Grow(go, Trees.Kind.Linden, V(4.4f, 6.4f + Mathf.Abs(seed) % 3 * 0.5f, 4.4f), seed);
+            Trees.Grow(go, Trees.Kind.Linden, V(4.4f, 6.4f + Mathf.Abs(seed) % 3 * 0.5f, 4.4f), seed); if (parcel != null) Grove.Take(go.gameObject);
         }
 
         // ---------- Palisades Park ----------

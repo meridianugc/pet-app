@@ -161,6 +161,7 @@ namespace PocketPet
             {
                 g.transform.localScale = Vector3.one * (h / (7.5f + kind));
                 foreach (var r in g.GetComponentsInChildren<Renderer>(true)) r.gameObject.layer = 23;      // left out past 420 m: hundreds of them stood in every far view
+                if (parcel != null) Grove.Take(g, 420);
             }
             Solids.Add(new Rect(at.x - 0.3f, at.z - 0.3f, 0.6f, 0.6f));
         }
