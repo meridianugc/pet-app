@@ -1,8 +1,8 @@
-story8
-story9
-story10
-story11
-story12
-story13
-wallscanrooms2
-# Act 3 played through, and Crane's vault room
+westlook
+westvillage
+westmalibu
+westvenice
+westtexas
+westtexas3
+wallscanwest
+# Real grass out west, ranch land, the State Fair and Malibu again
