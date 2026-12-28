@@ -89,6 +89,10 @@ namespace PocketPet
                 case "737f": return M(64000, 125, 300000, 24000000, 0.53f, 15.6f, 172, 0.42f, 0.15f, 8.5f, 53, 15, 35);
                 case "767f": return M(150000, 283, 750000, 63000000, 0.45f, 22.8f, 174, 0.42f, 0.13f, 8.5f, 52, 14, 33);
                 case "747f": return M(290000, 525, 1410000, 120000000, 0.36f, 24.4f, 174, 0.42f, 0.12f, 9, 52, 13, 30);
+                case "p51": { var f = M(4100, 21.8f, 25000, 590000, 0.95f, 5.75f, 126, 0.45f, 1, 11, 20, 21, 78); f.Sit = 11.5f; f.Slick = 0.62f; f.RollRate = 115; f.Pulls = 7; return f; }
+                case "pitts": { var f = M(720, 11.6f, 5200, 170000, 1.15f, 3.72f, 104, 0.45f, 1, 11, 12, 21, 72); f.Sit = 12; f.Slick = 0.8f; f.RollRate = 175; f.Pulls = 7; return f; }
+                case "extra": { var f = M(860, 9.8f, 7000, 265000, 1.25f, 4.45f, 118, 0.45f, 1, 11, 14, 21, 74); f.Sit = 10.5f; f.Slick = 0.7f; f.RollRate = 235; f.Pulls = 9; return f; }
+                case "geebee": { var f = M(1390, 7.6f, 9500, 215000, 1.0f, 3.45f, 132, 0.45f, 1, 11, 18, 21, 78); f.Sit = 12; f.Slick = 0.6f; f.RollRate = 100; f.Pulls = 6; return f; }
                 case "conc": return M(120000, 358, 720000, 82000000, 0.55f, 18.2f, 200, 0.42f, 0.12f, 12, 58, 20, 40);
                 default: return Medium();
             }
@@ -101,7 +105,7 @@ namespace PocketPet
         public float StallSpeed => Mathf.Sqrt(2 * Weight / (Air * Wing * MaxLift));
         /// The speed to pull up at.
         public float LiftSpeed => Mathf.Sqrt(2 * Weight / (Air * Wing * (ZeroLift + Slope * 9 * Mathf.Deg2Rad)));
-        public Vector3 Forward { get { float g = Gamma * Mathf.Deg2Rad, y = Yaw * Mathf.Deg2Rad, c = Mathf.Cos(g); return new Vector3(Mathf.Sin(y) * c, Mathf.Sin(g), Mathf.Cos(y) * c); } }
+        public Vector3 Forward { get { if (Wild && !OnGround) return way; float g = Gamma * Mathf.Deg2Rad, y = Yaw * Mathf.Deg2Rad, c = Mathf.Cos(g); return new Vector3(Mathf.Sin(y) * c, Mathf.Sin(g), Mathf.Cos(y) * c); } }
         public Vector3 Velocity => Forward * V;
 
         public void Park(Vector3 at, float yaw)
@@ -120,7 +124,7 @@ namespace PocketPet
             stick = new Vector2(Curve(stick.x), Curve(stick.y));
             Aileron = Mathf.MoveTowards(Aileron, stick.x, dt * 5); Elevator = Mathf.MoveTowards(Elevator, stick.y, dt * 5);
             float q = 0.5f * Air * V * V, thrust = Power * Mathf.Min(Pull, Watts / Mathf.Max(V, 1));
-            if (OnGround) Roll(dt, stick, ground, rough, q, thrust); else Fly(dt, stick, ground, q, thrust);
+            if (OnGround) Roll(dt, stick, ground, rough, q, thrust); else if (Wild) Loose(dt, stick, ground, q, thrust); else Fly(dt, stick, ground, q, thrust);
         }
 
         void Roll(float dt, Vector2 stick, float ground, float rough, float q, float thrust)
@@ -168,7 +172,7 @@ namespace PocketPet
             if (Pos.y > Ceiling - 60) want = Mathf.Min(want, (Ceiling - Pos.y) * 0.2f);
             // Close to the ground the air under the wing cushions it.
             if (high < 14 && stick.y > -0.75f) want = Mathf.Max(want, -Mathf.Asin(Mathf.Clamp01((2.3f + high * 0.5f) / Mathf.Max(V, 5))) * Mathf.Rad2Deg);
-            float g = Gamma * Mathf.Deg2Rad, cb = Mathf.Max(Mathf.Cos(Bank * Mathf.Deg2Rad), 0.3f);
+            float g = Gamma * Mathf.Deg2Rad, cb = Mathf.Max(Mathf.Cos(Bank * Mathf.Deg2Rad), Lean > 70 ? 0.2f : 0.3f);
             float pull = Mathf.Clamp(V * (want - Gamma) * Mathf.Deg2Rad * 1.7f, -0.85f * G, 1.5f * G);
             float asked = Mass * (G * Mathf.Cos(g) + pull) / cb / Mathf.Max(q * Wing, 1);
             if (!Stalled && asked > most * 1.02f && V < vs * 1.04f / Mathf.Sqrt(cb)) Stalled = true;
@@ -194,6 +198,51 @@ namespace PocketPet
                 if (TouchSink > 2.2f && V > vs * 0.75f) { OnGround = false; Gamma = Mathf.Asin(Mathf.Clamp01(TouchSink * 0.28f / V)) * Mathf.Rad2Deg; Pos.y += 0.03f; }
                 else { Gamma = 0; Climb = 0; Pitch = Mathf.Max(Pitch, 0); }
             }
+        }
+
+        // ---------- Upside down ----------
+
+        /// How fast she rolls and how many times her own weight she can pull, for the ones that can.
+        public float RollRate, Pulls = 6;
+        /// The stick turns the plane itself now, not the bank it holds: across rolls her, up pulls, down pushes, as far round as you like.
+        /// Let go of the roll and she stops at the nearest quarter: level, on a wing tip, or on her back. Let go of the pull and she holds her height.
+        public bool Wild { get; private set; }
+        /// Turned this far since you started: rolls to the right and pulls count up (degrees).
+        public float Rolled, Pulled; public bool Pivot;
+        Quaternion att; Vector3 way;
+
+        public void Loosen(bool on)
+        {
+            if (on == Wild || RollRate <= 0) return; if (on) { way = Forward; att = Quaternion.Euler(-Pitch, Yaw, -Bank); Rolled = Pulled = 0; Pivot = false; Stalled = false; FlapSetting = 0; Wild = true; }
+            else { Wild = false; Gamma = Mathf.Clamp(Mathf.Asin(Mathf.Clamp(way.y, -1, 1)) * Mathf.Rad2Deg, -70, 40); if (new Vector2(way.x, way.z).sqrMagnitude > 0.01f) Yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg; }
+        }
+
+        void Loose(float dt, Vector2 stick, float ground, float q, float thrust)
+        {
+            float vs = StallSpeed, bite = Mathf.Clamp01((V - vs * 0.35f) / (vs * 0.65f)); Vector3 nose = att * Vector3.forward, roof = att * Vector3.up; float up = Mathf.Asin(Mathf.Clamp(nose.y, -1, 1)) * Mathf.Rad2Deg;
+            float bank = 0; { var right = Vector3.Cross(Vector3.up, nose); if (right.sqrMagnitude > 0.0004f) { right.Normalize(); bank = Mathf.Atan2(-Vector3.Dot(att * Vector3.right, Vector3.up), Vector3.Dot(roof, Vector3.up)) * Mathf.Rad2Deg; } }
+            // Roll: as asked, or on to the nearest quarter once the stick is let go.
+            float roll = stick.x * RollRate; if (Mathf.Abs(stick.x) < 0.06f && Mathf.Abs(up) < 62) { float to = Mathf.Round(bank / 90) * 90; roll = Mathf.Clamp((to - bank) * 4, -RollRate * 0.6f, RollRate * 0.6f); }
+            Aileron = Mathf.MoveTowards(Aileron, Mathf.Clamp(roll / RollRate, -1, 1), dt * 5); roll *= bite;
+            // Pull: as many times her weight as she'll stand and the wing can lift at this speed.
+            float most = Mathf.Min(Pulls, q * Wing * MaxLift * 1.15f / Weight), rate = Mathf.Min((most * G) / Mathf.Max(V, 8) * Mathf.Rad2Deg, 95), pull = stick.y * rate * (stick.y < 0 ? 0.6f : 1); bool idle = Mathf.Abs(stick.y) < 0.06f;
+            if (!Pivot && nose.y > 0.72f && V < vs * 0.62f) Pivot = true; if (Pivot && (nose.y < -0.80f || V > vs * 1.25f)) Pivot = false;
+            var turn = Quaternion.identity; if (Pivot) { turn = Quaternion.AngleAxis(150 * dt, roof); roll = pull = 0; att = turn * att; }     // out of speed on the way up: she turns on a wing tip and comes back down
+            else
+            {
+                if (V < vs * 0.8f && nose.y > -0.7f) { var over = Vector3.Cross(nose, Vector3.down); if (over.sqrMagnitude > 0.001f) att = Quaternion.AngleAxis(Mathf.Lerp(55, 0, Mathf.InverseLerp(vs * 0.5f, vs * 0.8f, V)) * dt, over.normalized) * att; }
+                att = att * Quaternion.Euler(-pull * dt, 0, -roll * dt);
+                if (idle && Mathf.Abs(up) < 32 && V > vs * 0.9f) { var side = Vector3.Cross(Vector3.up, nose).normalized; float climb = Mathf.Asin(Mathf.Clamp(way.y, -1, 1)) * Mathf.Rad2Deg; att = Quaternion.AngleAxis(Mathf.Clamp(climb * 2.2f, -34, 34) * dt, side) * att; }
+            }
+            att = att.normalized; Rolled += roll * dt; Pulled += pull * dt; Elevator = Mathf.MoveTowards(Elevator, stick.y, dt * 5); nose = att * Vector3.forward;
+            // She goes where she points, a little late; slower, she slides more. Weight pulls all the time, the wing holds it while there's speed.
+            way = Vector3.Slerp(way, nose, 1 - Mathf.Exp(-dt * Mathf.Lerp(0.7f, 5.5f, bite))); float held = Mathf.Clamp01((V - vs * 0.55f) / (vs * 0.5f)); if (held < 1) way = (way * V + Vector3.down * G * (1 - held) * dt).normalized;
+            float g = Mathf.Abs(pull) * Mathf.Deg2Rad * V / G + Mathf.Abs(roof.y) * 0.5f, cl = Mathf.Min(g * Weight / Mathf.Max(q * Wing, 1), MaxLift), drag = q * Wing * (0.030f + 0.012f * (1 - Power) + 0.030f * Slick * cl * cl);
+            V = Mathf.Clamp(V + ((thrust * (1.25f - 0.6f * Mathf.Max(0, way.y)) - drag) / Mass - G * way.y) * dt, 7, TooFast * 1.12f); Load = pull * Mathf.Deg2Rad * V / G + roof.y; Climb = V * way.y; Alpha = Vector3.Angle(nose, way); Stalled = false;
+            if (Pos.y > Ceiling - 40 && way.y > 0) { way.y = Mathf.Min(way.y, (Ceiling - Pos.y) * 0.01f); way.Normalize(); }
+            Pitch = Mathf.Asin(Mathf.Clamp(nose.y, -1, 1)) * Mathf.Rad2Deg; if (new Vector2(nose.x, nose.z).sqrMagnitude > 1e-6f) Yaw = Mathf.Atan2(nose.x, nose.z) * Mathf.Rad2Deg; { var level = Quaternion.Euler(-Pitch, Yaw, 0); var r = Quaternion.Inverse(level) * (att * Vector3.right); Bank = Mathf.Atan2(-r.y, r.x) * Mathf.Rad2Deg; } Gamma = Mathf.Asin(Mathf.Clamp(way.y, -1, 1)) * Mathf.Rad2Deg;
+            Shake = Mathf.Max(Mathf.InverseLerp(Pulls * 0.8f, Pulls, Mathf.Abs(Load)) * 0.4f, Mathf.InverseLerp(TooFast, TooFast * 1.1f, V)); Pos += (way * V + Drift) * dt; SteerDeg = 0;
+            if (Pos.y <= ground) { Touched = true; TouchSink = -Climb; TouchBank = Bank; TouchPitch = Pitch; Pos.y = ground; Wild = false; OnGround = true; Climb = 0; if (Mathf.Abs(Bank) < 20) { Gamma = 0; Pitch = Mathf.Max(Pitch, 0); } }
         }
     }
 }

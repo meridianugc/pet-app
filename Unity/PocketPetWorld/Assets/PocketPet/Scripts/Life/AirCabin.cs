@@ -63,7 +63,7 @@ namespace PocketPet
 
         public float CabinFloor => S.Floor;
         /// Where the wall behind the pilots stands.
-        public float BackD { get { float d = GlassD(0.94f); if (S.Upper <= 0) foreach (float o in S.Doors) if (o > d * 0.7f && o - DoorHalf - 0.10f < d) d = Mathf.Max(o - DoorHalf - 0.10f, GlassD(0.78f)); return d; } }
+        public float BackD { get { if (S.Bubble) return S.EyeD + 0.36f; float d = GlassD(0.94f); if (S.Upper <= 0) foreach (float o in S.Doors) if (o > d * 0.7f && o - DoorHalf - 0.10f < d) d = Mathf.Max(o - DoorHalf - 0.10f, GlassD(0.78f)); return d; } }
         /// The upper deck's floor on the one that has it.
         float DeckTwo => Eye.y - 1.22f * Room.y;
         const float Lining = 0.085f;
@@ -92,7 +92,7 @@ namespace PocketPet
             w.Seat = fancy || S.U < 0.55f ? S.U < 0.36f ? M("#4A4038", 0.4f) : w.Leather : Tint(brand, -0.18f, 0.18f); w.Seat2 = Tint(brand, -0.42f, 0.4f); w.Head = fancy ? M("#EFE4CC", 0.4f) : M("#ECE7DC", 0.2f); w.Trim = Tint(second, 0, 0.45f); w.Floor = Look.Carpet(fancy ? "#7A6A55" : S.U < 0.36f ? "#3A3A3C" : "#" + ColorUtility.ToHtmlStringRGB(Color.Lerp(Color.Lerp(brand, Color.gray, 0.45f), Color.black, 0.35f)));
             w.Ceil = Mathf.Min(S.U < 0.55f ? 9 : S.Half > 2.5f ? 2.36f : 2.14f, S.Belly + S.Tall - Lining - w.F - 0.03f);
             w.C.Tall = Mathf.Min(1.64f, w.Ceil - 0.17f); if (S.U < 0.55f) w.C.Tall = Mathf.Min(1.64f, S.Belly + S.Tall - 0.05f - w.F - 0.14f);
-            if (S.Upper > 0) Jumbo(w); else if (S.U >= 0.55f && !living) Liner(w); else if (living) LongJet(w); else if (S.U >= 0.36f) SmallCabin(w); else BackSeats(w);
+            if (S.Upper > 0) Jumbo(w); else if (S.U >= 0.55f && !living) Liner(w); else if (living) LongJet(w); else if (S.U >= 0.36f && !S.Bubble) SmallCabin(w); else BackSeats(w);
             w.K.Build(w.T, "Cabin", true); w.Lit.Build(w.T, "Cabin lights", false);
             foreach (var r in w.T.GetComponentsInChildren<MeshRenderer>(true)) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; return w.C;
         }
@@ -526,7 +526,7 @@ namespace PocketPet
         /// The two little ones: nobody walks in them. You climb over the wing into a seat; the others are behind you.
         void BackSeats(CabinWork w)
         {
-            float F = w.F, back = BackD; bool six = S.Id is "baron" or "kestrel", none = S.Id == "a5"; float a = back + (six ? 0.42f : 0.50f), end = none ? back + 0.55f : a + (six ? 1.42f : 0.48f); Shell(w, back - 0.03f, end, false); Collar(w, back - 0.01f); Across(w, w.Shade, end, -S.Half, S.Half); w.C.Tall = 0.95f; float X(float d) => InsideAt(d, F + 0.4f) - 0.215f - 0.05f;
+            if (S.Bubble) { w.C.Start = V(0, w.F, S.Z(S.EyeD + 0.2f)); w.C.Tall = 0.9f; w.C.Spots.Add(new AirCabin.Spot { Kind = "seat", Say = "Sit down", At = w.C.Start, Look = V(0, 0, 1), Near = 9 }); w.K.Box(w.Hard, V(0, w.F - 0.2f, S.Z(S.EyeD)), V(0.02f, 0.01f, 0.02f)); w.Lit.Box(w.Warm, V(0, w.F - 0.2f, S.Z(S.EyeD)), V(0.01f, 0.01f, 0.01f)); return; } float F = w.F, back = BackD; bool six = S.Id is "baron" or "kestrel", none = S.Id == "a5"; float a = back + (six ? 0.42f : 0.50f), end = none ? back + 0.55f : a + (six ? 1.42f : 0.48f); Shell(w, back - 0.03f, end, false); Collar(w, back - 0.01f); Across(w, w.Shade, end, -S.Half, S.Half); w.C.Tall = 0.95f; float X(float d) => InsideAt(d, F + 0.4f) - 0.215f - 0.05f;
             if (S.Tandem) Pads(w, V(0, F, S.Z(a)), 0.42f, 0.78f, "the back", 0); else if (!none) foreach (int s in new[] { -1, 1 }) { Pads(w, V(s * X(a), F, S.Z(a)), 0.42f, 0.78f, s < 0 ? "the back left" : "the back right", s); if (six) Pads(w, V(s * X(a + 0.95f), F, S.Z(a + 0.95f)), 0.40f, 0.76f, s < 0 ? "the last row" : "the last row", s); } foreach (var s in w.C.Spots) s.Near = 9; w.C.Start = V(0, F, S.Z(a));
             for (int i = 0; i < 2; i++) w.K.Box(i == 0 ? w.Trim : w.Hard, V(-0.16f + i * 0.30f, F + 0.13f, S.Z(end - 0.16f)), V(0.26f, 0.26f, 0.20f), i * 14 - 8, 0.5f);
         }

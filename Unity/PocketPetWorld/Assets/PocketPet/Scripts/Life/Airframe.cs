@@ -42,7 +42,7 @@ namespace PocketPet
         /// The door you go in by, from the nose, always on the left.
         public float Entry => Doors.Length > 0 ? Doors[0] : SideDoors[0];
         /// Too small to walk about in: you climb straight into the front seat.
-        public bool SitOnly => U < 0.36f;
+        public bool SitOnly => U < 0.36f || Bubble;
         public float U => Tall / 4.01f; public float L => Length / 39.47f;
         public bool Props => Power == Drive.Props || Power == Drive.Nose || Power == Drive.Push;
     }
@@ -92,7 +92,7 @@ namespace PocketPet
         void Section(float d, out float top, out float low, out float half)
         {
             float tail = S.Length - S.TailLen; var t = d < S.NoseLen ? NoseShape : TailShape; float u = d < S.NoseLen ? d / S.NoseLen : Mathf.Max(0, (d - tail) / S.TailLen);
-            if (t == NoseShape) { if (S.Cowl) t = CowlShape; else if (S.Delta) t = NeedleShape; if (!S.Cowl) u = u < S.GlassFrom ? u / S.GlassFrom * 0.318f : u < S.GlassTo ? Mathf.Lerp(0.318f, 0.622f, (u - S.GlassFrom) / (S.GlassTo - S.GlassFrom)) : Mathf.Lerp(0.622f, 1, (u - S.GlassTo) / (1 - S.GlassTo)); } else if (S.SlimTail) t = SlimShape;
+            if (t == NoseShape) { if (S.Bubble) t = S.Radial ? BarrelShape : SportShape; else if (S.Cowl) t = CowlShape; else if (S.Delta) t = NeedleShape; if (!S.Cowl) u = u < S.GlassFrom ? u / S.GlassFrom * 0.318f : u < S.GlassTo ? Mathf.Lerp(0.318f, 0.622f, (u - S.GlassFrom) / (S.GlassTo - S.GlassFrom)) : Mathf.Lerp(0.622f, 1, (u - S.GlassTo) / (1 - S.GlassTo)); } else if (S.SlimTail) t = SlimShape;
             float a = Along(t, u, 1); if (S.Upper > 0) a += S.Upper * (d < S.NoseLen ? Mathf.SmoothStep(0, 1, u / 0.62f) : 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(S.UpperTo * 0.72f, S.UpperTo * 1.12f, d)));
             top = S.Belly + S.Tall * a; low = S.Belly + S.Tall * Along(t, u, 2); half = S.Half * Along(t, u, 3);
         }
@@ -254,7 +254,7 @@ namespace PocketPet
         void Colors()
         {
             var livery = paint; Material M(string hex, float smooth) => Shapes.Mat(Shapes.Hex(hex), smooth);
-            skin = M(livery.Body, 0.78f); belly = M(livery.Belly, 0.62f); tailM = M(livery.Tail, 0.78f); stripe = M(livery.Stripe, 0.78f); engine = M(livery.Engine, 0.78f); wing = M(S.Id == "c130" ? livery.Body : "#C3C8CE", 0.5f); under = M(S.Id == "c130" ? livery.Belly : "#AEB4BB", 0.5f); metal = M("#A9AFB6", 0.72f); chrome = M("#DDE1E6", 0.94f); seam = M("#7E858E", 0.35f);
+            skin = M(livery.Body, 0.78f); belly = M(livery.Belly, 0.62f); tailM = M(livery.Tail, 0.78f); stripe = M(livery.Stripe, 0.78f); engine = M(livery.Engine, 0.78f); wing = M(S.Id == "c130" || S.Bubble ? livery.Body : "#C3C8CE", S.Bubble ? 0.75f : 0.5f); under = M(S.Id == "c130" || S.Bubble ? livery.Belly : "#AEB4BB", 0.5f); metal = M("#A9AFB6", 0.72f); chrome = M("#DDE1E6", 0.94f); seam = M("#7E858E", 0.35f);
             glass = M("#141C26", 0.95f); dark = M("#1C1F24", 0.4f); tire = M("#17181A", 0.2f); rim = M("#D3D7DC", 0.7f); red = M("#B3261E", 0.6f); white = M("#F4F5F7", 0.7f);
             if (coarse) { glass = M("#141C26", 0.8f); chrome = M("#DDE1E6", 0.8f); }     // on the chart with the rest
         }
@@ -275,11 +275,11 @@ namespace PocketPet
             // An open door has its own edges in the skin.
             float doorA = S.Entry - DoorHalf, doorB = S.Entry + DoorHalf; if (ajar) { rows.RemoveAll(q => q > doorA + 0.001f && q < doorB - 0.001f); first = rows.FindIndex(q => q >= S.WindowsFrom - 0.0001f); foreach (float cut in new[] { doorA, doorB }) { int at = rows.FindIndex(q => q > cut); if (at < 0) at = rows.Count; rows.Insert(at, cut); if (at <= first) first++; } last = rows.FindLastIndex(q => q <= S.WindowsTo + 0.0001f); }
             // The tail's color runs down the body as a slanted band that follows the front of the fin.
-            float paintAt = S.FinD - 1.6f * U, lean = S.Tall * 0.38f; int band = 0; if (coarse) { rows.Add(paintAt - 0.02f); rows.Add(paintAt + 0.42f * U); rows.Sort(); } for (int i = 0; i < rows.Count; i++) if (rows[i] < paintAt) band = i;
+            float paintAt = S.FinD - 1.6f * U, lean = S.Tall * 0.38f; int band = 0; if (S.Bubble) { rows.RemoveAll(q => Mathf.Abs(q - S.GlassD0) < 0.08f || Mathf.Abs(q - S.GlassD1) < 0.08f); rows.Add(S.GlassD0); rows.Add(S.GlassD1); rows.Sort(); first = last = 0; } if (coarse) { rows.Add(paintAt - 0.02f); rows.Add(paintAt + 0.42f * U); rows.Sort(); } for (int i = 0; i < rows.Count; i++) if (rows[i] < paintAt) band = i;
             float Lean(float at) => lean * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(paintAt - 3.4f * U, paintAt - 0.4f * U, at)) * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(paintAt + 1.2f * U, S.Length - 1.2f * U, at)));
             float Tip(float a) { float b = Mathf.Abs(a); if (b > beltHigh && b < beltLow + 0.01f) b = beltHigh; return Mathf.Cos(b * Mathf.Deg2Rad); }
             var g = new Vector3[rows.Count, ring.Length]; for (int i = 0; i < rows.Count; i++) for (int j = 0; j < ring.Length; j++) g[i, j] = Skin(rows[i] + Lean(rows[i]) * Tip(ring[j]), ring[j]);
-            Material Paint(int i, int j) { int q = j >= h - 1 ? j - (h - 1) : h - 2 - j; if (i >= band + 1) return tailM; if (i == band) return stripe; return coarse ? q >= 7 ? belly : q == 6 ? stripe : skin : q >= 13 ? belly : q == 12 ? stripe : skin; }
+            Material Paint(int i, int j) { if (S.Checks && rows[i] < S.NoseLen * 0.36f) return ((coarse ? i : i / 2) + (coarse ? j : j / 2)) % 2 == 0 ? tailM : skin; int q = j >= h - 1 ? j - (h - 1) : h - 2 - j; if (i >= band + 1) return tailM; if (i == band) return stripe; return coarse ? q >= 7 ? belly : q == 6 ? stripe : skin : q >= 13 ? belly : q == 12 ? stripe : skin; }
             bool Door(float at) { foreach (float o in S.Doors) if (Mathf.Abs(at - o) < DoorHalf + S.Pitch * 0.83f) return true; return false; }
             float openTop = AngleAt(DoorTop), openLow = AngleAt(DoorFoot); bool Gone(int i, int j) { if (!ajar) return false; float mid = (rows[i] + rows[i + 1]) / 2; return mid > doorA && mid < doorB && ring[j + 1] > -openLow && ring[j] < -openTop; }
             if (ajar) for (int i = 0; i + 1 < rows.Count; i++) for (int j = 0; j + 1 < ring.Length; j++) if (Gone(i, j))
@@ -287,7 +287,7 @@ namespace PocketPet
                 if (ring[j] < -openLow - 0.01f) Patch(k, Paint(i, j), new Vector2(rows[i], ring[j]), new Vector2(rows[i], -openLow), new Vector2(rows[i + 1], -openLow), new Vector2(rows[i + 1], ring[j]), 0, 1, 1); if (ring[j + 1] > -openTop + 0.01f) Patch(k, Paint(i, j), new Vector2(rows[i], -openTop), new Vector2(rows[i], ring[j + 1]), new Vector2(rows[i + 1], ring[j + 1]), new Vector2(rows[i + 1], -openTop), 0, 1, 1);
             }
             int bow = 0; if (S.Delta && !coarse) while (rows[bow + 1] < S.NoseLen * S.GlassFrom * 0.90f) bow++; if (bow > 0) Bow(g, bow);
-            k.Sheet(g, (i, j) => { if (Gone(i, j) || i < bow) return null; int q = j >= h - 1 ? j - (h - 1) : h - 2 - j; return !coarse && q == Belt && i >= first && i < last && !Door((rows[i] + rows[i + 1]) / 2) ? null : Paint(i, j); });
+            k.Sheet(g, (i, j) => { if (Gone(i, j) || i < bow || Open((rows[i] + rows[i + 1]) / 2, ring[j], ring[j + 1])) return null; int q = j >= h - 1 ? j - (h - 1) : h - 2 - j; return !coarse && q == Belt && i >= first && i < last && !Door((rows[i] + rows[i + 1]) / 2) ? null : Paint(i, j); });
             // The upper deck has its own row.
             if (S.Upper > 0) for (float at = S.NoseLen * 1.0f; at < S.UpperTo * 0.80f; at += S.Pitch) foreach (int s in new[] { -1, 1 })
             {
@@ -359,7 +359,7 @@ namespace PocketPet
                 Vector2[] Side(Vector2[] p) { for (int i = 0; i < p.Length; i++) p[i].y *= s; return p; }
                 // Passenger doors, with a handle and a little window; the exits over the wing; the holds on the right.
                 if (s < 0 || !S.LeftDoorOnly) foreach (float d in S.Doors) { float a0 = AngleAt(DoorTop), a1 = AngleAt(DoorFoot), dh = DoorHalf; Line(k, seam, 0.028f, true, Side(Rounded(d - dh, d + dh, a0, a1, 0.12f, 4))); if (coarse) continue; if (ajar && s < 0 && d == S.Entry) { Leaf(k, d, dh, a0, a1); continue; } Patch(k, glass, new Vector2(d - 0.09f, s * (beltHigh + 1)), new Vector2(d + 0.09f, s * (beltHigh + 1)), new Vector2(d + 0.09f, s * (beltLow - 2)), new Vector2(d - 0.09f, s * (beltLow - 2)), 0.008f, 2, 2); var at = Skin(d + 0.26f, s * 88) + Out(d + 0.26f, s * 88) * 0.02f; k.Box(metal, at, V(0.03f, 0.05f, 0.2f), 0, 0.5f, true, true); }
-                foreach (float d in S.SideDoors) Line(k, seam, 0.018f, true, Side(Rounded(d - S.Pitch * 0.62f, d + S.Pitch * 0.62f, AngleAt(S.Mid + S.WinTop + 0.05f), AngleAt(S.Mid - S.Tall * 0.36f), 0.07f, 4)));
+                if (!S.Bubble) foreach (float d in S.SideDoors) Line(k, seam, 0.018f, true, Side(Rounded(d - S.Pitch * 0.62f, d + S.Pitch * 0.62f, AngleAt(S.Mid + S.WinTop + 0.05f), AngleAt(S.Mid - S.Tall * 0.36f), 0.07f, 4)));
                 if (s < 0 && S.Fit != null && S.Fit.Freight && S.U > 0.4f) CargoDoor(k); else if (s < 0 && S.BigDoor > 0) Line(k, seam, 0.022f, true, Side(Rounded(S.BigDoor - 0.62f, S.BigDoor + 0.62f, AngleAt(S.Mid + S.WinTop + 0.06f), AngleAt(S.Mid - S.Tall * 0.33f), 0.07f, 4)));
                 if (coarse) continue;
                 foreach (float d in S.Exits) Line(k, seam, 0.022f, true, Side(Rounded(d - 0.25f, d + 0.25f, AngleAt(S.Mid + S.WinTop + 0.12f * S.U), AngleAt(S.Mid - 0.2f * S.U), 0.08f, 3)));
@@ -395,7 +395,7 @@ namespace PocketPet
 
         void Windscreen(Kit k)
         {
-            float n = S.NoseLen; Vector2 D(Vector2 p, int s) => new Vector2(GlassD(p.x), p.y * s);
+            if (S.Bubble) { Canopy(k); return; } float n = S.NoseLen; Vector2 D(Vector2 p, int s) => new Vector2(GlassD(p.x), p.y * s);
             foreach (int s in new[] { -1, 1 }) for (int i = 0; i < 6; i += 2)
             {
                 var (l0, h0) = PaneAt(i); var (l1, h1) = PaneAt(i + 1); Patch(k, glass, D(l0, s), D(l1, s), D(h1, s), D(h0, s), coarse ? 0.035f : 0.014f, coarse ? 4 : 6, coarse ? 3 : 4); Line(k, rim, 0.035f, true, D(l0, s), D(l1, s), D(h1, s), D(h0, s));
@@ -408,7 +408,7 @@ namespace PocketPet
         /// The smooth bulge under the body where the wings meet.
         void Fairing(Kit k)
         {
-            if (S.Delta) return; if (S.Hull) Keel(k);
+            if (S.Bubble) { if (S.Under.z > 0) Biplane(k); if (S.Radial) Rigging(k); return; } if (S.Delta) return; if (S.Hull) Keel(k);
             float U = S.U, front = S.WingD - (S.Strut ? 0.5f : 2.0f) * U, back = S.WingD + S.Root + (S.Strut ? 0.6f : 2.6f) * U; if (S.Power == AirSpec.Drive.Nose && !S.HighWing) { front += U; back -= U; } int R = coarse ? 8 : 18, C = coarse ? 10 : 20; var g = new Vector3[R + 1, C + 1];
             for (int i = 0; i <= R; i++)
             {
@@ -457,7 +457,7 @@ namespace PocketPet
                 // The second set splits at the tip: a smaller blade points down and out under the big one.
                 if (S.Split || S.Fit != null && S.Fit.tips > 1) { var tip = WingAt(S.Span); float w = S.Winglet * 0.42f; Wing(k, new[] { Of(new Foil { Le = tip.Le + V(-0.05f, 0, -tip.C * 0.22f), Up = V(0.55f, 0.83f, 0), C = tip.C * 0.70f, T = 0.1f }), Of(new Foil { Le = tip.Le + V(w * 0.45f, -w * 0.34f, -tip.C * 0.22f - w * 0.42f), Up = V(0.72f, 0.69f, 0), C = tip.C * 0.46f, T = 0.09f }), Of(new Foil { Le = tip.Le + V(w * 0.80f, -w * 0.82f, -tip.C * 0.22f - w * 1.05f), Up = V(0.80f, 0.6f, 0), C = tip.C * 0.16f, T = 0.08f }) }, i => tailM, tailM, chrome, null); }
                 var cuts = f.ToArray(); string tag = s < 0 ? "L" : "R";
-                Wing(k, cuts, i => i >= flat ? tailM : wing, under, chrome, i => i >= 2 && i < 4 || i >= 5 && i < 7 || i >= 8 && i < 10, 0.018f, S.Delta ? 0.90f : 0.72f);
+                Wing(k, cuts, i => i >= flat || S.Bubble && i >= 7 ? tailM : wing, under, chrome, i => i >= 2 && i < 4 || i >= 5 && i < 7 || i >= 8 && i < 10, 0.018f, S.Delta ? 0.90f : 0.72f);
                 if (S.Delta) { Flap("Elevon in " + tag, "elevon", s, cuts[2], cuts[4], wing, under, 0.018f, 0.90f, 0.004f); Flap("Elevon out " + tag, "elevon", s, cuts[5], cuts[7], wing, under, 0.018f, 0.90f, 0.004f); Flap("Aileron " + tag, "elevon", s, cuts[8], cuts[10], wing, under, 0.018f, 0.90f, 0.004f); BoxEngine(k, s); } else Flap("Flap in " + tag, "flap", 1, cuts[2], cuts[4], wing, under); Flap("Flap out " + tag, "flap", 1, cuts[5], cuts[7], wing, under); Flap("Aileron " + tag, "aileron", s, cuts[8], cuts[10], wing, under);
                 // Spoilers lie flat on top until the wheels are down.
                 if (S.U > 0.42f && !S.Strut && !S.Delta) foreach (var (x0, x1) in new[] { (s2 + 0.3f * W, s2 + 1.9f * W), (s2 + 2.0f * W, s2 + 3.6f * W), (s2 + 3.7f * W, s2 + 5.3f * W) }) Spoiler(tag, Of(WingAt(x0)), Of(WingAt(x1)));
@@ -471,7 +471,7 @@ namespace PocketPet
                 var last = cuts[flat - 1]; k.Box(s < 0 ? Shapes.Glow(Shapes.Hex("#FF3B30")) : Shapes.Glow(Shapes.Hex("#35E07C")), last.Le + V(0, 0.02f, -0.02f), V(0.22f, 0.07f, 0.1f) * Mathf.Clamp(U, 0.5f, 1.3f), -s * S.Sweep, 0.5f, true, true);
                 // The strut from the foot of the body out to the wing.
                 if (S.Strut) { var o = Of(WingAt(S.Span * 0.42f)); Vector3 a = V(s * S.Half * 0.86f, S.Belly + S.Tall * 0.14f, o.Le.z - o.C * 0.34f), b = On(o, 0.34f, -1); foreach (float z in new[] { -0.07f, 0, 0.07f }) k.Tube(skin, a + V(0, 0, z), b + V(0, 0, z), 0.045f, 8, false); }
-                if (coarse) continue;
+                if (coarse || S.Bubble) continue;
                 // Wicks that bleed static off the back edge.
                 foreach (float x in new[] { S.Span * 0.8f, S.Span * 0.87f, S.Span * 0.94f, S.Span * 0.99f }) { var a = On(Of(WingAt(x)), 1, 1); k.Tube(dark, a, a + V(0, 0, -0.2f), 0.006f, 3, false); }
             }
@@ -623,7 +623,7 @@ namespace PocketPet
         /// The engine in the nose: its propeller, two air inlets either side of the spinner, and the exhausts.
         void NoseEngine(Kit k)
         {
-            Section(0.02f, out float top, out float low, out float half); var c = V(0, (top + low) / 2, S.Z(0)); float r = (top - low) / 2;
+            if (S.Bubble) { SportNose(k); return; } Section(0.02f, out float top, out float low, out float half); var c = V(0, (top + low) / 2, S.Z(0)); float r = (top - low) / 2;
             foreach (int s in new[] { -1, 1 }) Lathe(k, i => i < 1 ? dark : i < 3 ? metal : skin, c + V(s * half * 1.02f, -r * 0.05f, 0.0f), new (float, float)[] { (-0.05f, 0.004f), (-0.05f, r * 0.30f), (0.012f, r * 0.33f), (0.0f, r * 0.38f), (-0.12f, r * 0.42f), (-0.4f, r * 0.30f) }, 14, z => 0.8f);
             Section(S.NoseLen * 0.2f, out float t2, out float l2, out float h2);
             if (S.Piston) foreach (int s in new[] { -1, 1 }) k.Tube(metal, V(s * h2 * 0.35f, l2 + 0.05f, S.Z(S.NoseLen * 0.30f)), V(s * h2 * 0.35f, l2 - 0.07f, S.Z(S.NoseLen * 0.37f)), 0.032f, 8, false);
@@ -654,7 +654,7 @@ namespace PocketPet
         void Bits(Kit k)
         {
             void Blade(float d, float a, float tall, float len) { var p = Skin(d, a); var n = Out(d, a); Both(k, white, p, p + n * tall + V(0, 0, -len * 0.5f), p + n * tall + V(0, 0, -len * 0.9f), p + V(0, 0, -len)); var x = V(0.02f, 0, 0); Both(k, white, p + x, p + n * tall + V(0, 0, -len * 0.5f) + x, p + n * tall + V(0, 0, -len * 0.9f) + x, p + V(0, 0, -len) + x); }
-            float N = S.Length, b = Mathf.Clamp(S.U, 0.55f, 1.2f); Blade(0.2154f * N, 0, 0.36f * b, 0.5f * b); Blade(0.5447f * N, 0, 0.36f * b, 0.5f * b); Blade(0.304f * N, 180, 0.3f * b, 0.45f * b); if (S.U > 0.5f) Blade(0.669f * N, 180, 0.3f, 0.45f);
+            float N = S.Length, b = Mathf.Clamp(S.U, 0.55f, 1.2f); if (S.Bubble) return; Blade(0.2154f * N, 0, 0.36f * b, 0.5f * b); Blade(0.5447f * N, 0, 0.36f * b, 0.5f * b); Blade(0.304f * N, 180, 0.3f * b, 0.45f * b); if (S.U > 0.5f) Blade(0.669f * N, 180, 0.3f, 0.45f);
             // The dome for the wifi.
             if (S.Fit != null ? S.Fit.Has(AirFit.Wifi) : S.Length > 25 && S.Upper == 0) { float w = Mathf.Clamp(S.U, 0.45f, 1); var c = Skin(0.6334f * N, 0); var g = new (float, float)[7]; for (int i = 0; i < 7; i++) { float u = i / 6f; g[i] = ((1.5f - u * 3.0f) * w, 0.42f * w * Mathf.Pow(Mathf.Sin(Mathf.Clamp(u, 0.01f, 0.99f) * Mathf.PI), 0.6f)); } Lathe(k, i => white, c + V(0, -0.12f * w, 0), g, 14); }
             if (!S.Cowl) foreach (int s in new[] { -1, 1 }) foreach (float a in new[] { 100f, 107f }) { float pd = S.NoseLen * 0.29f; var p = Skin(pd, s * a); var n = Out(pd, s * a); k.Tube(metal, p, p + n * 0.09f, 0.014f, 6); k.Tube(metal, p + n * 0.09f + V(0, 0, 0.12f), p + n * 0.09f + V(0, 0, -0.03f), 0.014f, 6); }
@@ -705,7 +705,7 @@ namespace PocketPet
         // ---------- The cockpit ----------
 
         /// Where the captain looks from.
-        public Vector3 Eye { get { float d = GlassD(0.575f); Section(d, out float top, out _, out _); return V((S.Tandem ? 0 : S.U < 0.55f ? -0.42f : -0.5f) * Room.x, Mathf.Min(S.Belly + S.Tall * (S.Upper > 0 ? 0.985f : S.U < 0.55f ? 0.765f : 0.752f), top - 0.17f), S.Z(d)); } }
+        public Vector3 Eye { get { if (S.Bubble) return V(0, Sill(S.EyeD, 1).y + (S.Radial ? 0.40f : 0.235f), S.Z(S.EyeD)); float d = GlassD(0.575f); Section(d, out float top, out _, out _); return V((S.Tandem ? 0 : S.U < 0.55f ? -0.42f : -0.5f) * Room.x, Mathf.Min(S.Belly + S.Tall * (S.Upper > 0 ? 0.985f : S.U < 0.55f ? 0.765f : 0.752f), top - 0.17f), S.Z(d)); } }
         /// How much narrower, lower and shorter than an airliner's the cockpit is.
         Vector3 Room { get { float w = S.Tandem ? 0.40f : Mathf.Clamp(S.Half / 1.88f, 0.56f, 1); return V(w, Mathf.Clamp(S.U, 0.78f, 1), Mathf.Clamp(S.U, 0.72f, 1)); } }
         Transform wheelL, wheelR, column, levers, flapLever, attitude; Vector3 wheelAt; UnityEngine.UI.Text speedText, heightText, powerText; Mesh horizon; float textWait;
@@ -713,7 +713,7 @@ namespace PocketPet
         /// What's round you in the left seat. Made when somebody sits down, drawn only for them.
         public (Transform cabin, Renderer map) Cockpit(Transform on, Material sky)
         {
-            var cab = new GameObject("Cockpit").transform; cab.SetParent(on, false); roomAt = V(0, Eye.y, Eye.z); roomBy = Room; cab.localPosition = roomAt; cab.localScale = roomBy; bool light = S.U < 0.55f; var k = new Kit(); Material M(string hex, float smooth) => Shapes.Mat(Shapes.Hex(hex), smooth); Material G(string hex) => Shapes.Glow(Shapes.Hex(hex));
+            if (S.Bubble) return BubbleDeck(on, sky); var cab = new GameObject("Cockpit").transform; cab.SetParent(on, false); roomAt = V(0, Eye.y, Eye.z); roomBy = Room; cab.localPosition = roomAt; cab.localScale = roomBy; bool light = S.U < 0.55f; var k = new Kit(); Material M(string hex, float smooth) => Shapes.Mat(Shapes.Hex(hex), smooth); Material G(string hex) => Shapes.Glow(Shapes.Hex(hex));
             Material wall = M("#8B8F93", 0.12f), shade = M("#5A5E63", 0.15f), panel = M("#6F757B", 0.2f), black = M("#15171A", 0.2f), knob = M("#26292D", 0.4f), pale = M("#C9CCCF", 0.35f), sheep = M("#B9A98C", 0.05f), blue = M("#3A4A63", 0.08f), scr = M("#07090C", 0.85f), green = G("#3DE08A"), amber = G("#FFB02E"), cyan = G("#4FD2FF"), redG = G("#FF4A3D"), whiteG = G("#D8DDE2"), magenta = G("#E05CFF");
             const float ey = 0, ez = 0; float Zl(float u) => (S.Z(GlassD(u)) - roomAt.z) / roomBy.z; Vector2 D(float u, float a, int s) => new Vector2(GlassD(u), a * s); Vector3 Sk(Vector2 p, float lift) => Local(Skin(p.x, p.y) + Out(p.x, p.y) * lift);
             // The shell: the same nose seen from inside, open where the panes are.
@@ -794,7 +794,7 @@ namespace PocketPet
         /// The hands and screens in front of you.
         public void CockpitTick(float dt, float aileron, float elevator, float throttle, float flaps, float pitch, float bank, float knots, float feet, float power)
         {
-            if (column == null) return; column.localRotation = Quaternion.Euler(elevator * -7, 0, 0); wheelL.localRotation = wheelR.localRotation = Quaternion.Euler(0, 0, -aileron * 62); levers.localRotation = Quaternion.Euler(Mathf.Lerp(-34, 30, throttle), 0, 0); flapLever.localRotation = Quaternion.Euler(Mathf.Lerp(32, -34, flaps / 30), 0, 0);
+            if (column == null) return; column.localRotation = Quaternion.Euler(elevator * -7, 0, 0); wheelL.localRotation = wheelR.localRotation = Quaternion.Euler(0, 0, -aileron * (S.Bubble ? 13 : 62)); levers.localRotation = Quaternion.Euler(Mathf.Lerp(-34, 30, throttle), 0, 0); flapLever.localRotation = Quaternion.Euler(Mathf.Lerp(32, -34, flaps / 30), 0, 0);
             float sn = Mathf.Sin(bank * Mathf.Deg2Rad), cs = Mathf.Cos(bank * Mathf.Deg2Rad), mid = 0.5f + Mathf.Clamp(pitch, -60, 60) / 180; for (int i = 0; i < 4; i++) { float x = i < 2 ? -1 : 1, y = i == 0 || i == 3 ? -1.2f : 1.2f; leaning[i] = new Vector2(0.5f + (x * cs + y * sn) * 0.3f, mid + (-x * sn + y * cs) * 21 / 180); } horizon.uv = leaning;
             if ((textWait -= dt) > 0) return; textWait = 0.12f; if (speedText != null) speedText.text = Mathf.RoundToInt(knots).ToString(); if (heightText != null) heightText.text = (Mathf.RoundToInt(feet / 20) * 20).ToString(); if (powerText != null) powerText.text = Mathf.RoundToInt(21 + power * 77).ToString();
         }
