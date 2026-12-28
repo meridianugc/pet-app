@@ -1,11 +1,9 @@
 italy: reading the shapes; fences 13393 m, walls cut to their outline: 52
-italy: 1602598 shapes, 1930252k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+italy: 1601286 shapes, 1928803k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 169 s
+  rules known after 207 s
   edges tried: 666273 on foot, 665392 by car
-FAIL  italy, on foot: 2 spots, about 5 m, where nothing you can see stops you
-  3.0 m at (-223.8, -8420.8), x -226..-223 z -8421..-8421, by box [-226.9,-8421.2 19.8x14.1]
-  1.5 m at (323.3, -8879.3), x 323..324 z -8880..-8879, by box [307.1,-8892.9 18.0x14.1]
+PASS  italy, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 689 pieces over 300 m2
     28766 m2, x 2720..2900 z -9700..-9540, one spot (2720, -9700)
     4412 m2, x 2511..2606 z -9081..-9035, one spot (2511, -9081)
@@ -67,9 +65,7 @@ FAIL  italy, on foot: 2 spots, about 5 m, where nothing you can see stops you
     3249 m2, x 1022..1079 z -8079..-8022, one spot (1022, -8078)
     3249 m2, x 522..579 z -8479..-8422, one spot (522, -8478)
     3249 m2, x 1022..1079 z -8379..-8322, one spot (1022, -8378)
-FAIL  italy, by car: 2 spots, about 5 m, where nothing you can see stops you
-  3.0 m at (-223.8, -8420.8), x -226..-223 z -8421..-8421, by box [-226.9,-8421.2 19.8x14.1]
-  1.5 m at (323.3, -8879.3), x 323..324 z -8880..-8879, by box [307.1,-8892.9 18.0x14.1]
+PASS  italy, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 689 pieces over 300 m2
     28766 m2, x 2720..2900 z -9700..-9540, one spot (2720, -9700)
     4412 m2, x 2511..2606 z -9081..-9035, one spot (2511, -9081)
@@ -132,9 +128,5 @@ FAIL  italy, by car: 2 spots, about 5 m, where nothing you can see stops you
     3249 m2, x 522..579 z -8479..-8422, one spot (522, -8478)
     3249 m2, x 1022..1079 z -8379..-8322, one spot (1022, -8378)
 PASS  italy, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: foot spot 2
-  picture 2102: car spot 1
-  picture 2103: car spot 2
-4 FAILED
+ALL PASS
 done
