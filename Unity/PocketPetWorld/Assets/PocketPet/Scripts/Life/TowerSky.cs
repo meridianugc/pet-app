@@ -224,7 +224,8 @@ namespace PocketPet
         public bool Turn() { if (F.Flows < 2 || All.Exists(f => f.Now is Do.Push or Do.TaxiOut or Do.Short or Do.LineUp or Do.Lined || f.Now == Do.Takeoff && f.At.y < 60 || f.Now == Do.Rolling)) return false; F.Flow = 1 - F.Flow; foreach (var f in All) if (f.Now == Do.Coming) Approach2(f); return true; }
         void Approach2(Flight f) { var r = F.Land; f.On = r; f.Cleared = f.Orbiting = f.Told = false; var w = r.Way; var out1 = new Vector3(F.Side, 0, 0); var p = new List<Vector3> { f.At, f.At + Spin(f.Yaw, Vector3.forward) * 260 + Vector3.up * Mathf.Max(20, 230 - f.At.y), (r.Start + r.End) / 2 + out1 * 1200 + Vector3.up * 270, r.Start - w * 1300 + out1 * 1000 + Vector3.up * 240 }; p.AddRange(Final(r, 1500)); Lay(f, p, 380); }
 
-        bool Taken(Run r, Flight but) => All.Exists(f => f != but && f.OnStrip && f.On != null && f.On.Strip == r.Strip); public bool Blocked(Run r) => AnimalFor > 0 && r.Strip == F.Land.Strip;
+        bool Taken(Run r, Flight but) => All.Exists(f => f != but && f.OnStrip && f.On != null && f.On.Strip == r.Strip) || Guest != null && Guest(r); /// Somebody real, flying their own plane, has the runway.
+        public Func<Run, bool> Guest; public bool Blocked(Run r) => AnimalFor > 0 && r.Strip == F.Land.Strip;
 
         void Fly1(Flight f, float dt)
         {

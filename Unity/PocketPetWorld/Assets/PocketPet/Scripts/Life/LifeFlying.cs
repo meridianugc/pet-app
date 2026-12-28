@@ -93,7 +93,7 @@ namespace PocketPet
 
         void FlyViewOff()
         {
-            Beyond.Show(Town, false); HideRooms(false); ShapeShelf.FarView(false); Sky.Dip = 0;
+            TalkClearUp(); talkClear = false; Beyond.Show(Town, false); HideRooms(false); ShapeShelf.FarView(false); Sky.Dip = 0;
             Rig.Cam.farClipPlane = flyFar; RenderSettings.fogStartDistance = flyFog0; RenderSettings.fogEndDistance = flyFog1; Rig.Cam.nearClipPlane = flyNear; Rig.Cam.fieldOfView = flyFov; pineViewLock = flyPine; pineView = true;
         }
 

@@ -413,6 +413,7 @@ namespace PocketPet
                 case "B": if (p.Length >= 2) MateBowl(p); break;
                 case "K": if (p.Length >= 2) MateCook(p); break;
                 case "R": PrankHeard(p); break;
+                case "W": TalkHeard(p); break;
                 case "C": MateParkedHeard(p); break;
                 case "M": if (p.Length >= 2) { var txt = string.Join("|", p, 1, p.Length - 1); ChatHeard(txt); } break;
             }

@@ -22,7 +22,7 @@ namespace PocketPet
         class AtcShip { public TowerSky.Slot S; public Transform T, Legs, Tug; public AudioSource Hum; public float Low, Roll; public bool Up; }
         class AtcShift
         {
-            public TowerSky Sky; public bool East, Ready, Over, Left; public int Role; public readonly List<AtcShip> Ships = new List<AtcShip>(); public Vector3 Eye; public float Yaw, Pitch, Fov = 62, FovTo = 62, T, End, Shake, Far, Near, FovWas, Fog0, Fog1; public Flight Pick; public Transform Deer, Truck; public float TruckZ; public readonly List<GameObject> Hidden = new List<GameObject>(), Things = new List<GameObject>(); public AudioSource Hiss;
+            public TowerSky Sky; public bool East, Ready, Over, Left; public int Role, Most; public readonly List<AtcShip> Ships = new List<AtcShip>(); public Vector3 Eye; public float Yaw, Pitch, Fov = 62, FovTo = 62, T, End, Shake, Far, Near, FovWas, Fog0, Fog1; public Flight Pick; public Transform Deer, Truck; public float TruckZ; public readonly List<GameObject> Hidden = new List<GameObject>(), Things = new List<GameObject>(); public AudioSource Hiss;
             public readonly List<(string who, string text, int voice, bool hot, float at)> Air = new List<(string, string, int, bool, float)>(); public float SpeakFree; public bool Pine, Dragging;
         }
         AtcShift shift; public bool InShift => shift != null;
@@ -69,7 +69,7 @@ namespace PocketPet
         void AtcOpen(bool east, int role)
         {
             TowerSky.Field field; if (east) field = new TowerSky.Eastgate { Flow = Luck() < 0.6f ? 0 : 1 }; else { var free = new List<(Vector3, float, string)>(PocketPet.Town.FreeStands); foreach (var jet in Town.ParkedJets) if (jet != null) free.Add((jet.transform.position, jet.transform.eulerAngles.y, PocketPet.Town.Gates.Find(g => (g.at - jet.transform.position).sqrMagnitude < 4).gate ?? "A")); field = new TowerSky.Maple(free); }
-            var s = shift = new AtcShift { East = east, Role = role }; int most = Mathf.Clamp(AtcLoad(), 3, new[] { 5, 7, 9, 12 }[role]); s.Sky = new TowerSky(field, UnityEngine.Random.Range(1, 1 << 29)) { Most = most, Ground = role is 1 or 2, Runway = role == 0, Sky = role >= 2, Night = darkness > 0.5f, Until = 330 + role * 50 }; s.Sky.Wind = s.Sky.WindTo = field.Flow == 0 ? -UnityEngine.Random.Range(3f, 9f) : UnityEngine.Random.Range(3f, 9f); s.Sky.Say = AtcHeard;
+            var s = shift = new AtcShift { East = east, Role = role }; int most = s.Most = Mathf.Clamp(AtcLoad(), 3, new[] { 5, 7, 9, 12 }[role]); s.Sky = new TowerSky(field, UnityEngine.Random.Range(1, 1 << 29)) { Most = most, Ground = role is 1 or 2, Runway = role == 0, Sky = role >= 2, Night = darkness > 0.5f, Until = 330 + role * 50 }; s.Sky.Wind = s.Sky.WindTo = field.Flow == 0 ? -UnityEngine.Random.Range(3f, 9f) : UnityEngine.Random.Range(3f, 9f); s.Sky.Say = AtcHeard; s.Sky.Guest = TalkHolds; talkOnDue = 0; mateClear = mateBlind = false;
             s.Far = Rig.Cam.farClipPlane; s.Near = Rig.Cam.nearClipPlane; s.FovWas = Rig.Cam.fieldOfView; s.Fog0 = RenderSettings.fogStartDistance; s.Fog1 = RenderSettings.fogEndDistance; s.Pine = pineViewLock; pineViewLock = true;
             s.Eye = east ? AtcSit + Vector3.up * (TowerHigh + 0.45f + 1.66f) : new Vector3(560, Workplace.CabY + 1.6f, 1160 - 4.0f); s.Yaw = east ? 78 : 196; s.Pitch = 7; garageRide = true; You.gameObject.SetActive(false); Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Hud.SetFight(true); Hud.Stick.Unlock(); if (!east) cabView = false;
             PocketPet.Beyond.Show(Town, true); HideRooms(true); ShapeShelf.FarView(true);
@@ -105,7 +105,7 @@ namespace PocketPet
         Action<AtcShift, float> atcHands;      // the test tours work the tower with this
         void AtcTick()
         {
-            var s = shift; if (s == null) return; float dt = Mathf.Min(Time.deltaTime, 0.1f); Hud.SetFight(true); AtcCamera(s, dt); if (!s.Ready || dt <= 0) return;
+            var s = shift; if (s == null) return; float dt = Mathf.Min(Time.deltaTime, 0.1f); Hud.SetFight(true); AtcCamera(s, dt); if (!s.Ready || dt <= 0) return; s.Sky.Most = MateHigh ? Mathf.Min(s.Most, 4) : s.Most;
             if (!s.Over) { s.T += dt; atcHands?.Invoke(s, dt); if (shift != s) return; } s.Sky.Tick(dt); AtcShow(s, dt); AtcRadio(s); AtcHudTick(s, dt); if (shift != s) return;
             if (!s.Over && (s.Sky.Crashes > 0 && s.Sky.Closed)) { s.Over = true; s.End = 7; } if (!s.Over && s.Sky.Clock > s.Sky.Until && (s.Sky.Busy == 0 || s.Sky.Clock > s.Sky.Until + 100)) { s.Over = true; s.End = 1.5f; }
             if (s.Over && !s.Left && (s.End -= dt) <= 0) { s.Left = true; AtcDone(s); }
@@ -224,7 +224,7 @@ namespace PocketPet
 
         void AtcClose(bool stand)
         {
-            var s = shift; if (s == null) return; shift = null; AtcHud(false); foreach (var x in s.Ships) if (x.T != null) FreePlane(x.T); foreach (var g in s.Things) if (g != null) FreePlane(g.transform); foreach (var g in s.Hidden) if (g != null) g.SetActive(true); if (s.Hiss != null) Destroy(s.Hiss); airRunBusy &= s.East ? ~1 : ~2; if (!s.East) AirTraffic.Hold = false; else fieldNextTraffic = Time.time + 20; PocketPet.Beyond.Show(Town, false); HideRooms(false); ShapeShelf.FarView(false); pineViewLock = s.Pine;
+            var s = shift; if (s == null) return; TalkSend("W|off"); shift = null; AtcHud(false); foreach (var x in s.Ships) if (x.T != null) FreePlane(x.T); foreach (var g in s.Things) if (g != null) FreePlane(g.transform); foreach (var g in s.Hidden) if (g != null) g.SetActive(true); if (s.Hiss != null) Destroy(s.Hiss); airRunBusy &= s.East ? ~1 : ~2; if (!s.East) AirTraffic.Hold = false; else fieldNextTraffic = Time.time + 20; PocketPet.Beyond.Show(Town, false); HideRooms(false); ShapeShelf.FarView(false); pineViewLock = s.Pine;
             Rig.Cam.farClipPlane = s.Far; Rig.Cam.nearClipPlane = s.Near; Rig.Cam.fieldOfView = s.FovWas; RenderSettings.fogStartDistance = s.Fog0; RenderSettings.fogEndDistance = s.Fog1; if (!stand) return; garageRide = false; Hud.SetFight(false); You.gameObject.SetActive(true); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform;
             if (!s.East) { EnterCab(); return; } var foot = AtcSit; You.Place(foot, 100); ParkingGarage.FootY = TowerHigh + 0.45f; Rig.Focus = You.transform.position; Rig.Yaw = 100; Rig.Pitch = 8; Rig.Distance = 4; Rig.ShoulderFrom(100); Rig.Snap();
         }

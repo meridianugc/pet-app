@@ -115,7 +115,7 @@ namespace PocketPet
             if (score > was) { if (best == null) Save.landBest.Add(best = new LandBest { strip = s.Name }); best.score = score; best.plane = plane; }
             if (flight != null && flight.Own is OwnedPlane p) { if (!p.log.Exists(e => e.EndsWith("Landed at " + s.Name + " for the first time."))) { Log(p, "Landed at " + s.Name + " for the first time."); p.fame += 1; } if (score > p.best) { if (score >= 90) { p.fame += 1; Log(p, "A " + score + " at " + s.Name + ". Her best yet."); } p.best = score; } if (flyer.Dry) { p.fame += 5; Log(p, "Glided in to " + s.Name + " with the tanks empty."); } }
             ShowScore(score, s.Name, was); if (score >= 97) { Save.butters++; Medal(0); } if (Save.landings >= 100) Medal(6); if (flyer.Dry) Medal(7); bool all = Abroad.Here == null; foreach (var x in Strips()) if (FieldTier > 0 || x != Strips()[0]) all &= Save.landBest.Exists(b => b.strip == x.Name && b.score >= 90); if (all) Medal(1);
-            CheckLanded(score);
+            CheckLanded(score); TalkLanded(s, score);
         }
 
         RectTransform landUi;
