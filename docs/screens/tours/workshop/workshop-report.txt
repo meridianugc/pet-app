@@ -1,0 +1,120 @@
+PASS 737: standing at home
+PASS 737: in the hall
+  hall and plane: 85622 triangles, the plane alone 27860
+PASS 8 parts to tap
+PASS 8 of them in view from where you come in
+PASS 737 Engines: 2 things to do
+PASS 737 Wheels: 2 things to do
+PASS 737 Wingtips: 2 things to do
+PASS 737 Body: 1 things to do
+PASS 737 Cockpit: 3 things to do
+PASS 737 Cabin: 5 things to do
+PASS 737 Freight: 2 things to do
+PASS 737 Engines: 2 things to do
+PASS Bigger fans: the crew's on it
+PASS 737 Bigger fans: on her, for $1,680,000
+PASS 737 Bigger fans: shows on the plane
+PASS 737 Engines: 2 things to do
+PASS Newest engines: the crew's on it
+PASS 737 Newest engines: on her, for $2,880,000
+PASS 737 Wheels: 2 things to do
+PASS Carbon brakes: the crew's on it
+PASS 737 Carbon brakes: on her, for $290,000
+PASS 737 Wheels: 2 things to do
+PASS Brakes and reversers: the crew's on it
+PASS 737 Brakes and reversers: on her, for $670,000
+PASS 737 Wingtips: 2 things to do
+PASS Winglets: the crew's on it
+PASS 737 Winglets: on her, for $480,000
+PASS 737 Wingtips: 2 things to do
+PASS Split tips: the crew's on it
+PASS 737 Split tips: on her, for $860,000
+PASS 737 Cockpit: 3 things to do
+PASS Glass screens: the crew's on it
+PASS 737 Glass screens: on her, for $580,000
+PASS 737 Cockpit: 3 things to do
+PASS Lands herself: the crew's on it
+PASS 737 Lands herself: on her, for $960,000
+PASS 737 Cockpit: 3 things to do
+PASS Runway on the glass: the crew's on it
+PASS 737 Runway on the glass: on her, for $1,440,000
+PASS 737 Cabin: 5 things to do
+PASS Mood lights: the crew's on it
+PASS 737 Mood lights: on her, for $144,000
+PASS 737 Cabin: 5 things to do
+PASS Screens: the crew's on it
+PASS 737 Screens: on her, for $380,000
+PASS 737 Cabin: 5 things to do
+PASS Wifi: the crew's on it
+PASS 737 Wifi: on her, for $240,000
+PASS 737 Cabin: 5 things to do
+PASS A bar: the crew's on it
+PASS 737 A bar: on her, for $290,000
+PASS 737 Cabin: 5 things to do
+PASS 737 Pack them in: 181 seats, she came with 162
+PASS 737 Cabin: 5 things to do
+PASS 737 Business up front: 138 seats, she came with 162
+PASS 737 Cabin: 5 things to do
+PASS 737 First class: 113 seats, she came with 162
+PASS 737 Freight: 2 things to do
+PASS Fly boxes: the crew's on it
+PASS 737 Fly boxes: on her, for $2,160,000
+PASS 737 Fly boxes: shows on the plane
+PASS 737 Freight: 2 things to do
+PASS Fly people: the crew's on it
+PASS 737 Fly people: on her, for $380,000
+  737 with everything on: 31940 triangles
+  spent $16,794,000 on a $48,000,000 plane
+PASS 737 Body: 2 things to do
+PASS the crew put the body right for $36,000
+PASS 737 Engines: 4 things to do
+PASS Engines: your hands on it
+PASS Engines by hand: 0% worn after
+PASS 737 Wheels: 4 things to do
+PASS Wheels: your hands on it
+PASS Wheels by hand: 0% worn after
+PASS 737 Cockpit: 5 things to do
+PASS Cockpit: your hands on it
+PASS Cockpit by hand: 0% worn after
+PASS 737 Cabin: 7 things to do
+PASS Cabin: your hands on it
+PASS Cabin by hand: 16% worn after
+PASS 737 Body: 2 things to do
+PASS Body: your hands on it
+PASS Body by hand: 0% worn after
+PASS the amber light's out
+PASS 737 Engines: 4 things to do
+PASS a bad job leaves her 50% worn
+PASS back out beside her
+PASS where you were
+PASS sr22: standing at home
+PASS sr22: in the hall
+  sr22 in the hall: 39814 triangles
+PASS sr22 Engines: 2 things to do
+PASS sr22 Wheels: 2 things to do
+PASS sr22 Wingtips: 2 things to do
+PASS sr22 Body: 1 things to do
+PASS sr22 Cockpit: 3 things to do
+FAIL sr22 Cabin: 0 things to do
+PASS sr22 Engines: 2 things to do
+PASS Curved blades: the crew's on it
+PASS sr22 Curved blades: on her, for $37,000
+PASS 787: standing at home
+PASS 787: in the hall
+  787 in the hall: 113316 triangles
+PASS 787 Engines: 2 things to do
+PASS 787 Wheels: 2 things to do
+PASS 787 Wingtips: 2 things to do
+PASS 787 Body: 1 things to do
+PASS 787 Cockpit: 3 things to do
+PASS 787 Cabin: 5 things to do
+PASS 787 Freight: 2 things to do
+PASS 787 Engines: 2 things to do
+PASS Newest engines: the crew's on it
+PASS 787 Newest engines: on her, for $5,880,000
+PASS 737: standing at home
+PASS up front, engines running
+PASS Maple: autopilot's on
+PASS Maple: found the runway
+FAIL Maple: landed herself, CRASHED You flew into the mountain. at (-1967.12, 247.22, 542.88), 103.5 m/s, hardest 0.0
+2 FAILED
