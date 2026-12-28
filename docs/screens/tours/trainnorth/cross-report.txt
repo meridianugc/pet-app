@@ -1,0 +1,24 @@
+ok    trains stand
+2.25 GB used in Stockholm
+ok    Stockholm: the phone finds a train to Copenhagen
+ok    Stockholm: it comes in
+ok    Stockholm: aboard
+ok    fare to Copenhagen taken
+into the dark after 20 s
+ok    crossing to Copenhagen
+Stockholm to Copenhagen: 83 s outside, longest frame 722 ms at 15 s, 278 over 50 ms, 3 frames a second, 1.93 GB
+ok    came out near Copenhagen
+ok    still in your seat
+ok    stands in Copenhagen
+ok    the clock moved 315 minutes, really 315
+ok    stepped off in Copenhagen
+ok    Copenhagen: the phone finds a train to Malmö
+ok    Copenhagen: it comes in
+ok    Copenhagen: aboard
+ok    fare to Malmö taken
+ok    crossing to Malmö
+Copenhagen to Malmö: 400 s outside, longest frame 372 ms at 4 s, 1690 over 50 ms, 4 frames a second, 1.80 GB
+FAIL  came out near Malmö
+ok    still in your seat
+ok    stands in Malmö
+ok    the clock moved 50 minutes, really 38
