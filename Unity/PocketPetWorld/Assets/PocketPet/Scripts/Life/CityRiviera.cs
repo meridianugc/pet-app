@@ -39,7 +39,7 @@ namespace PocketPet
         protected override float Land(float x, float z)
         {
             // The pebbles slope into the water.
-            if (z < -400) return x > AirEast && x < 40 ? -Mathf.InverseLerp(-400, Shore, z) * 2 : x > 440 && x < 640 ? Monaco(x, z) : 0;
+            if (z < -400) return x > AirEast && x < 40 ? -Mathf.InverseLerp(-408, Shore, z) * 1.7f : x > 440 && x < 640 ? Monaco(x, z) : 0;
             if (x < -1000)      // the hills with the vines, behind the airport
             {
                 float edge = Up01(-160, 120, z) * (1 - Up01(-1160, -1020, x)); return edge * (26 + 16 * Mathf.Sin(x * 0.0061f + 0.8f) * Mathf.Cos(z * 0.0072f) + 30 * Up01(260, 860, z));
@@ -58,7 +58,7 @@ namespace PocketPet
             Wet(-2800, -800, AirEast, AirShore); Wet(AirEast, -800, 1400, Shore); Wet(HarW, Shore, HarE, HarN);
             Take(-325.5f, -145.5f, -257, -74.5f); Take(-325.5f, -225.5f, -257, -154.5f); Take(-166.5f, -295.5f, -53.5f, -234.5f); Take(-803, -376, -720.5f, -304.5f); Take(-803, 88.5f, -720.5f, 144);
             District("Vieux-Nice", -243, -376, 26, 3); District("Promenade des Anglais", -1000, -440, 26, -376); District("Place Masséna", -326, -146, -257, -74); District("Promenade du Paillon", -326, -226, -257, -154); District("Cours Saleya", -167, -296, -53, -234); District("Colline du Château", 46, -400, 240, -160); District("Cimiez", -700, 460, 240, 872); District("Bellet", -2700, 0, -1040, 872); District("Villefranche-sur-Mer", 244, -424, 440, 60); PlanMonaco();
-            Sight("Promenade des Anglais", -560, -398, -65); Sight("Hôtel Negresco", -762, -392, 0); Sight("Place Masséna", -291, -140, 0); Sight("Cours Saleya", -160, -265, 90); Sight("Colline du Château", 118, -290, -110); Sight("Cathédrale russe", -762, 86, 0); Sight("Château de Bellet", ChatX - 6, ChatZ - 52, 0);
+            Sight("Promenade des Anglais", -560, -398, -65); Sight("Hôtel Negresco", -762, -392, 0); Sight("Place Masséna", -291, -96, 180); Sight("Cours Saleya", -160, -265, 90); Sight("Colline du Château", 118, -290, -110); Sight("Cathédrale russe", -762, 86, 0); Sight("Château de Bellet", ChatX - 6, ChatZ - 52, 0);
             Road("Quai des États-Unis", Town.WayCountry, 9, true, 38, -386, 60, -404, 240, -408, 400, -404, 434, -340, 446, -236, 480, -186); Road("Montée du Château", Town.WayCountry, 6, true, 38, -230, 70, -200, 130, -176, 196, -196, 214, -262, 186, -318, 140, -316, 112, -286); Road("Route de l'Aéroport", Town.WayCountry, 9, true, -1484, -300, -1240, -300, -1080, -340, -1000, -386);
             Road("Chemin de Bellet", Town.WayCountry, 6, true, -1240, -300, -1256, -150, -1370, -20, -1500, 40, ChatX + 60, ChatZ - 40, ChatX, ChatZ - 44); Road("Route de Saint-Paul", Town.WayCountry, 7, true, -1500, 40, -1420, 220, -1300, 430, -1240, 640, -1250, 866); Road("Avenue de Cimiez", Town.WayCountry, 8, true, -810, 446, -810, 560, -860, 700, -850, 866);
             Paint("#BFD3A2", -325.5f, -225.5f, -257, -154.5f); Paint("#C9D7A0", 60, -370, 226, -180); Paint("#EFE2C2", -1000, -424, 40, -400); Paint("#CBBFA0", ChatX - 260, ChatZ - 40, ChatX + 260, ChatZ + 260);

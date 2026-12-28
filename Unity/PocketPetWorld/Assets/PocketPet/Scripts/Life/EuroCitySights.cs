@@ -19,10 +19,33 @@ namespace PocketPet
         }
         protected Site At(float x, float z, float yaw) => new Site(L, G(x, z), yaw);
 
+        bool unglazed; Material leaded, paned; protected Material Leaded => leaded ??= M("#43596B", 0.85f); protected Material Paned => paned ??= M("#6F8796", 0.9f);
+
+        /// The plain sides of a big building: a plinth, rows of framed windows between flat pillars, a ledge under the eaves. v = 0 is the wall.
+        protected void Rows(Kit k, Site s, float u0, float u1, float high, Material wall, Material trim, int floors, float step = 4.6f, bool pointed = false)
+        {
+            int n = Mathf.Max(1, Mathf.RoundToInt((u1 - u0) / step)); float w = (u1 - u0) / n, f = (high - 2.4f) / floors; s.Box(k, trim, u0, u1, 0, 1.1f, -0.3f, 0); Town.EuroLedge(k, trim, s.W(u0, high - 1.2f, 0), s.W(u1, high - 1.2f, 0), 0.8f, 0.7f);
+            for (int i = 0; i <= n; i++) { float u = u0 + i * w; s.Box(k, wall, Mathf.Max(u0, u - 0.4f), Mathf.Min(u1, u + 0.4f), 1.1f, high - 1.2f, -0.26f, 0); if (i < n) for (int j = 0; j < floors; j++) Opening(k, s, u + w / 2, 1.5f + j * f, Mathf.Min(w * 0.42f, f * 0.5f), f * 0.7f, pointed, trim, dark, 0.2f); }
+            for (int j = 1; j < floors; j++) s.Box(k, trim, u0, u1, 1.1f + j * f - 0.12f, 1.1f + j * f + 0.12f, -0.32f, 0);
+        }
+
+        /// The same round a box on the ground: sides 1 south, 2 north, 4 west, 8 east.
+        protected void Rows(float x0, float z0, float x1, float z1, float high, Material wall, Material trim, int floors, int sides, float step = 4.6f, bool pointed = false)
+        {
+            foreach (var (bit, x, z, yaw, len) in new[] { (1, x0, z0, 0f, x1 - x0), (2, x1, z1, 180f, x1 - x0), (4, x0, z1, 90f, z1 - z0), (8, x1, z0, -90f, z1 - z0) })
+                if ((sides & bit) != 0) for (float u = 0; u < len - 0.1f; u += 48) { var s = At(x, z, yaw); var c = s.W(Mathf.Min(u + 24, len / 2 + u / 2), 0, 2); Rows(K(c.x - L.Origin.x, c.z - L.Origin.y), s, u, Mathf.Min(len, u + 48), high, wall, trim, floors, step, pointed); }
+        }
+
         /// A pointed or round window (or door) with its frame, standing a little out of a wall at v = 0.
         protected void Opening(Kit k, Site s, float u, float y, float wide, float high, bool pointed, Material frame, Material fill, float deep = 0.35f)
         {
-            float r = wide / 2, rise = pointed ? r * 1.7f : r, spring = high - rise; s.Box(k, frame, u - r - 0.35f, u - r, y, y + spring, -deep, 0); s.Box(k, frame, u + r, u + r + 0.35f, y, y + spring, -deep, 0); s.Box(k, frame, u - r - 0.5f, u + r + 0.5f, y - 0.35f, y, -deep - 0.1f, 0);
+            // A window has panes and glazing bars; only bell openings and doorways are dark behind.
+            float r = wide / 2, rise = pointed ? r * 1.7f : r, spring = high - rise; bool panes = !unglazed && y > 0.7f && wide >= 0.9f && (fill == dark || fill == shade || fill == glass); if (panes)
+            {
+                fill = pointed ? Leaded : Paned; float t = wide > 4 ? 0.11f : 0.05f; int up = wide > 4 ? 5 : wide > 2.6f ? 3 : 1; for (int i = 1; i <= up; i++) { float x = u - r + i * wide / (up + 1), c = (x - u) / r; s.Box(k, frame, x - t, x + t, y, y + spring + rise * (pointed ? Mathf.Sqrt(Mathf.Max(0, 1 - Mathf.Pow(Mathf.Abs(c), 1.7f))) : Mathf.Sqrt(Mathf.Max(0, 1 - c * c))), -0.24f, -0.1f); }
+                int rows = Mathf.Clamp(Mathf.RoundToInt(spring / (wide > 4 ? 2.4f : 1.25f)), 1, 7); for (int i = 1; i <= rows; i++) s.Box(k, frame, u - r, u + r, y + i * spring / rows - t, y + i * spring / rows + t, -0.22f, -0.1f);
+            }
+            s.Box(k, frame, u - r - 0.35f, u - r, y, y + spring, -deep, 0); s.Box(k, frame, u + r, u + r + 0.35f, y, y + spring, -deep, 0); s.Box(k, frame, u - r - 0.5f, u + r + 0.5f, y - 0.35f, y, -deep - 0.1f, 0);
             Vector3 E(float t, float more, float v) { float c = Mathf.Cos(t), h = pointed ? Mathf.Sqrt(Mathf.Max(0, 1 - Mathf.Pow(Mathf.Abs(c), 1.7f))) : Mathf.Sin(t); return s.W(u - c * (r + more), y + spring + h * (rise + more), v); }
             var mid = s.W(u, y, -0.12f); k.Face(fill, s.W(u - r, y, -0.12f), s.W(u - r, y + spring, -0.12f), s.W(u + r, y + spring, -0.12f), s.W(u + r, y, -0.12f), Vector2.one * 0.5f); const int n = 8;
             for (int i = 0; i < n; i++)
@@ -35,6 +58,7 @@ namespace PocketPet
         /// A wheel window: a ring, spokes and dark glass.
         protected void Rose(Kit k, Site s, float u, float y, float r, Material frame, Material fill)
         {
+            if (fill == dark || fill == shade) fill = Leaded;
             k.Tube(frame, s.W(u, y, 0), s.W(u, y, -0.45f), r, 28); k.Tube(fill, s.W(u, y, -0.4f), s.W(u, y, -0.5f), r * 0.82f, 28); for (int i = 0; i < 12; i++) { float a = i * Mathf.PI / 6; k.Tube(frame, s.W(u, y, -0.55f), s.W(u + Mathf.Cos(a) * r * 0.82f, y + Mathf.Sin(a) * r * 0.82f, -0.55f), r * 0.03f, 4, false); }
             k.Tube(frame, s.W(u, y, -0.4f), s.W(u, y, -0.65f), r * 0.18f, 12);
         }
@@ -66,16 +90,18 @@ namespace PocketPet
                 s.Box(k, trim, Mathf.Min(e * half, e * (half + 0.6f)), Mathf.Max(e * half, e * (half + 0.6f)), low - 0.7f, low, from, to); s.Box(k, trim, Mathf.Min(e * inner, e * (inner + 0.5f)), Mathf.Max(e * inner, e * (inner + 0.5f)), high - 0.7f, high, from, to);
                 for (int i = 0; i <= bays; i++) { float v = from + i * bay; s.Box(k, trim, Mathf.Min(e * half, e * (half + 0.7f)), Mathf.Max(e * half, e * (half + 0.7f)), 0, low - 0.7f, Mathf.Max(from, v - 0.55f), Mathf.Min(to, v + 0.55f)); if (i == bays) break; float u = (i + 0.5f) * bay; Opening(k, side, u, low * 0.3f, Mathf.Min(bay * 0.32f, 3), low * 0.5f, pointed, trim, dark); float at = low + (half - inner) * 0.42f; if (high - at > 3.5f) Opening(k, up, u, at + 0.8f, Mathf.Min(bay * 0.28f, 2.4f), high - at - 2, pointed, trim, dark); }
             }
+            // The far end: one great window over the altar and a smaller one in each aisle, buttresses between.
+            { var end = s.In(0, 0, to, 180); Opening(k, end, 0, low * 0.42f, Mathf.Min(inner * 1.05f, 8), high * 0.52f + 0.5f, pointed, trim, dark, 0.45f); foreach (int e in new[] { -1, 1 }) { end.Box(k, trim, e * inner - 0.6f, e * inner + 0.6f, 0, low, -0.7f, 0); if (half - inner > 3) Opening(k, end, e * (half + inner) / 2, low * 0.3f, Mathf.Min((half - inner) * 0.4f, 2.6f), low * 0.5f, pointed, trim, dark); } }
             k.Gable(roof, wall, s.W(0, high, (from + to) / 2), len, inner * 2, inner * 0.55f, s.Yaw + 90, 0.4f, 0.5f); s.Solid(-half - 0.7f, half + 0.7f, from, to);
         }
 
         /// A square bell tower in stages, with openings at the top.
         protected void Belfry(Kit k, Site s, Material wall, Material trim, float half, float high, int stages, bool pointed, bool spire)
         {
-            s.Box(k, wall, -half, half, 0, high, -half, half); float step = high / stages; s.Solid(-half, half, -half, half);
+            unglazed = true; s.Box(k, wall, -half, half, 0, high, -half, half); float step = high / stages; s.Solid(-half, half, -half, half);
             for (int i = 0; i <= stages; i++) s.Box(k, trim, -half - 0.35f, half + 0.35f, i * step - (i == 0 ? 0 : 0.6f), i * step + (i == 0 ? 1 : 0.2f), -half - 0.35f, half + 0.35f);
             for (int f = 0; f < 4; f++) { var side = new Site(L, s.W(0, 0, 0) + Quaternion.Euler(0, s.Yaw + f * 90, 0) * new Vector3(0, 0, -half), s.Yaw + f * 90); foreach (int e in new[] { -1, 1 }) side.Box(k, trim, e * half - 0.6f, e * half + 0.6f, 0, high, -0.25f, 0.2f); for (int i = 1; i < stages; i++) { int n = i == stages - 1 ? 1 : 2; for (int j = 0; j < n; j++) Opening(k, side, n == 1 ? 0 : (j - 0.5f) * half * 0.9f, i * step + step * 0.18f, n == 1 ? half * 0.9f : half * 0.42f, step * 0.62f, pointed, trim, dark); } }
-            if (spire) { Pyr(k, roof, s.W(0, high + 0.2f, 0), half + 0.35f, half * 2.2f, 0.08f, s.Yaw); k.Dome(gold, s.W(0, high + 0.2f + half * 2.2f, 0), 0.35f, 0.6f, 8, 3); }
+            unglazed = false; if (spire) { Pyr(k, roof, s.W(0, high + 0.2f, 0), half + 0.35f, half * 2.2f, 0.08f, s.Yaw); k.Dome(gold, s.W(0, high + 0.2f + half * 2.2f, 0), 0.35f, 0.6f, 8, 3); }
             else { s.Box(k, trim, -half - 0.9f, half + 0.9f, high, high + 0.9f, -half - 0.9f, half + 0.9f); Town.EuroBalusters(k, trim, s.W(-half - 0.7f, high + 0.9f, -half - 0.7f), s.W(half + 0.7f, high + 0.9f, -half - 0.7f), 1.1f, true); Town.EuroBalusters(k, trim, s.W(-half - 0.7f, high + 0.9f, half + 0.7f), s.W(half + 0.7f, high + 0.9f, half + 0.7f), 1.1f, true); k.Hip(roof, s.W(0, high + 0.9f, 0), half * 1.7f, half * 1.7f, half * 0.5f, s.Yaw); }
         }
 

@@ -173,7 +173,7 @@ namespace PocketPet
         public float Height(float x, float z)
         {
             float s = StationGround(x, z); if (s >= 0) return s;
-            float h = Mathf.Max(Land(x, z), Hill(x, z)); return h;
+            float hill = Hill(x, z), land = Land(x, z); return hill > 0 ? Mathf.Max(land, hill) : land;
         }
 
         /// The ground in squares of 8 m where it isn't flat, in big sheets where it is. Paved in the city, grass outside, open over the water.
