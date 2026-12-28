@@ -1,0 +1,53 @@
+land and horizon: 4.6 s, 2201 MB held
+1820-ocean-ave-south: draws 1493, triangles 949615, 2008 MB held, 191 pieces up (5.0 s)
+1821-neilson-bridge: draws 1718, triangles 1193421, 1867 MB held, 192 pieces up (0.0 s)
+1822-down-the-hill: draws 1148, triangles 568605, 1845 MB held, 202 pieces up (0.2 s)
+1823-ocean-front-walk: draws 1870, triangles 1020080, 1892 MB held, 171 pieces up (0.5 s)
+1824-boardwalk-shops: draws 2614, triangles 2112326, 1919 MB held, 158 pieces up (0.2 s)
+1825-sellers: draws 1892, triangles 1388038, 1886 MB held, 158 pieces up (0.0 s)
+1826-muscle-beach: draws 1771, triangles 1552922, 1865 MB held, 161 pieces up (0.2 s)
+1827-courts: draws 1846, triangles 1527221, 1867 MB held, 161 pieces up (0.0 s)
+1828-skate-park: draws 1153, triangles 1269417, 1869 MB held, 147 pieces up (0.0 s)
+1829-windward: draws 1995, triangles 1579883, 1866 MB held, 151 pieces up (0.1 s)
+1830-arcade: draws 1948, triangles 1694582, 1864 MB held, 151 pieces up (0.0 s)
+1831-the-v: draws 1185, triangles 1209016, 1868 MB held, 151 pieces up (0.0 s)
+1832-pacific-ave: draws 3124, triangles 1709917, 1981 MB held, 153 pieces up (0.1 s)
+1833-binoculars: draws 2754, triangles 2116144, 1971 MB held, 167 pieces up (0.6 s)
+1834-abbot-kinney: draws 2988, triangles 1594479, 1961 MB held, 167 pieces up (0.0 s)
+1835-cottages: draws 3367, triangles 2139434, 1950 MB held, 167 pieces up (0.0 s)
+1836-canal: draws 1313, triangles 1517224, 1919 MB held, 132 pieces up (0.2 s)
+1837-canal-bridge: draws 1439, triangles 1429783, 1924 MB held, 128 pieces up (0.0 s)
+1838-canal-homes: draws 985, triangles 1471071, 1927 MB held, 107 pieces up (0.0 s)
+1839-dell-ave: draws 2496, triangles 2684060, 2005 MB held, 107 pieces up (0.0 s)
+1840-venice-from-above: draws 2522, triangles 1797441, 1929 MB held, 144 pieces up (1.4 s)
+1841-canals-from-above: draws 1960, triangles 1812403, 1923 MB held, 138 pieces up (0.3 s)
+1842-from-the-hill: draws 1686, triangles 873760, 1917 MB held, 173 pieces up (2.1 s)
+1843-evening-walk: draws 2884, triangles 1644423, 1918 MB held, 171 pieces up (0.5 s)
+1844-night-windward: draws 1752, triangles 1573608, 1881 MB held, 156 pieces up (0.5 s)
+1845-night-canal: draws 1334, triangles 1427539, 1903 MB held, 132 pieces up (0.0 s)
+PASS  walk over the bridge and down to Venice: 411 m, 0 blocked steps, biggest step up or down 0.07 m, ends at height 0.0
+PASS  walk Ocean Front Walk: 806 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 0.0
+PASS  walk Windward to the sand: 120 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 0.0
+PASS  walk into Muscle Beach: 18 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 0.0
+PASS  walk Abbot Kinney: 404 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 0.0
+PASS  walk along the first canal: 50 m, 0 blocked steps, biggest step up or down 0.10 m, ends at height 0.1
+PASS  walk over all three canals: 241 m, 0 blocked steps, biggest step up or down 0.10 m, ends at height 0.1
+PASS  walk over the Grand Canal: 14 m, 0 blocked steps, biggest step up or down 0.11 m, ends at height 0.1
+PASS  walk up Dell Avenue: 156 m, 0 blocked steps, biggest step up or down 0.07 m, ends at height 0.0
+PASS  Sandbar Surf Co.: 15.7 square metres to walk in
+PASS  Lobster Lantern: 5.7 square metres to walk in
+PASS  Pacific Grounds: 13.4 square metres to walk in
+PASS  Verde Juice Bar: 13.4 square metres to walk in
+PASS  Third St Books: 12.6 square metres to walk in
+PASS  Coastline Cyclery: 15.1 square metres to walk in
+PASS  Bluffside Optical: 17.0 square metres to walk in
+PASS  Taqueria Marea: 5.7 square metres to walk in
+PASS  Golden Hour Salon: 19.1 square metres to walk in
+PASS  Montana Blooms: 16.5 square metres to walk in
+PASS  Ocean Ave Drugs: 14.2 square metres to walk in
+PASS  Arcadia Toys: 15.8 square metres to walk in
+PASS  Promenade Kicks: 15.7 square metres to walk in
+PASS  Gelato Gaviota: 13.4 square metres to walk in
+PASS  Topanga Records: 12.6 square metres to walk in
+PASS  0 of 6296 shapes missing 
+no errors
