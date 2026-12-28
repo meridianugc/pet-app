@@ -100,7 +100,7 @@ namespace PocketPet
         /// Back on your feet beside it, or (after a crash) wherever you wake up.
         void LeavePlane(bool wreck = false)
         {
-            if (!InPlane) return; if (skyJump) { CargoOver(); return; }
+            if (!InPlane) return; if (jetOut) { JetOver(); return; } if (skyJump) { CargoOver(); return; }
             InPlane = false; flyCrashed = false; bool dark = PlaneDark, big = PlaneBig, twin = PlaneTwin || dark || big; EndJob(wreck); HurtOver(wreck); flySky?.Beam(false);
             if (!twin) Save.planeFuel = wreck ? 1 : flyFuel;
             HideFlyHud(); PapiLights(false); FlyViewOff(); FlySounds(false);
@@ -168,6 +168,7 @@ namespace PocketPet
             flySince += dt;
             RenderSettings.fogStartDistance = 420; RenderSettings.fogEndDistance = FlyView - 150; Rig.Cam.farClipPlane = FlyView;
             if (jetRide) return;                 // the lift has her
+            if (jetOut) { JetFlight(dt); return; }
             if (flyCrashed) { CrashCamera(dt); return; }
             if (flyBail) { ChuteTick(dt); return; }
             var f = flyer; var stick = flyStick != null ? flyStick() : Hud.Busy ? Vector2.zero : Hud.Stick.Value;
@@ -188,11 +189,7 @@ namespace PocketPet
             flyAir.Follow(f.Pos, f.Velocity);
 
             // The plane itself.
-            var t = fieldPlane; float lift = fieldRoot.transform.position.y;
-            t.SetPositionAndRotation(f.Pos + Vector3.up * (f.Pos.y < 0.5f ? lift : 0), Quaternion.Euler(-f.Pitch, f.Yaw, -f.Bank));
-            var s = flySky; float idle = 720, rpm = Mathf.Lerp(idle, 2520, Mathf.Pow(f.Power, 0.7f)) + Mathf.Clamp(f.V - 45, -20, 40) * 6 * f.Power;
-            s.Rpm = rpm; s.Knots = f.V * FlightModel.ToKnots; s.Feet = f.Pos.y * 3.28f; s.Heading = f.Yaw; s.Pitch = f.Pitch; s.Bank = f.Bank; s.Oil = 0.55f; s.Fuel = flyFuel; s.Beam(FlyDark > 0.35f && !(s.Dark && !f.OnGround && f.Pos.y - flyGround > 90)); s.Legs = f.OnGround || f.FlapSetting > 0 || f.Pos.y - flyGround < (s.Big ? 120 : 45) && f.V < (s.Big ? 95 : 60);
-            s.FlapDegrees = f.FlapDeg; s.Aileron = f.Aileron; s.Elevator = f.Elevator; s.Rudder = f.OnGround ? -f.SteerDeg / 34 : f.Aileron * 0.3f; s.NoseTurn = f.SteerDeg; s.Throttle = f.Lever; s.Down = f.OnGround; s.RollSpeed = f.OnGround ? f.V : Mathf.MoveTowards(s.RollSpeed, 0, dt * 12);
+            PosePlane(fieldRoot.transform.position.y, dt); var s = flySky;
             var w = Town.World; float wide = 620; s.MapWindow(new Vector2((f.Pos.x - w.xMin) / w.width, (f.Pos.z - w.yMin) / w.height), new Vector2(wide / w.width, wide * 0.72f / w.height));
             // You go where the plane goes only when somebody could see you in it.
             if (f.OnGround && f.V < 12 || Save.wanted > 0) { var y = f.Pos; You.transform.position = y; }
@@ -204,9 +201,20 @@ namespace PocketPet
             float up = Mathf.Clamp((Rig.Cam.transform.position.y - 14) * 0.0035f, 0, 0.45f); fieldRoot.transform.position = new Vector3(0, up, 0);
         }
 
+        /// Her body, her gauges and everything on her that moves, the way the sums say.
+        void PosePlane(float lift, float dt)
+        {
+            var f = flyer; var t = fieldPlane;
+            t.SetPositionAndRotation(f.Pos + Vector3.up * (f.Pos.y < 0.5f ? lift : 0), Quaternion.Euler(-f.Pitch, f.Yaw, -f.Bank));
+            var s = flySky; float idle = 720, rpm = Mathf.Lerp(idle, 2520, Mathf.Pow(f.Power, 0.7f)) + Mathf.Clamp(f.V - 45, -20, 40) * 6 * f.Power;
+            s.Rpm = rpm; s.Knots = f.V * FlightModel.ToKnots; s.Feet = f.Pos.y * 3.28f; s.Heading = f.Yaw; s.Pitch = f.Pitch; s.Bank = f.Bank; s.Oil = 0.55f; s.Fuel = flyFuel; s.Beam(FlyDark > 0.35f && !(s.Dark && !f.OnGround && f.Pos.y - flyGround > 90)); s.Legs = f.OnGround || f.FlapSetting > 0 || f.Pos.y - flyGround < (s.Big ? 120 : 45) && f.V < (s.Big ? 95 : 60);
+            s.FlapDegrees = f.FlapDeg; s.Aileron = f.Aileron; s.Elevator = f.Elevator; s.Rudder = f.OnGround ? -f.SteerDeg / 34 : f.Aileron * 0.3f; s.NoseTurn = f.SteerDeg; s.Throttle = f.Lever; s.Down = f.OnGround; s.RollSpeed = f.OnGround ? f.V : Mathf.MoveTowards(s.RollSpeed, 0, dt * 12);
+        }
+
         /// The ground under the plane, in the town and past its edges.
         float FlyFloor(Vector3 p)
         {
+            if (jetOut) return Abroad.H(p.x, p.z);
             if (!Town.World.Contains(new Vector2(p.x, p.z)) && !Mtn.In(p.x, p.z)) return Beyond.H(p.x, p.z);
             // In the air a road deck counts only once you're over it: flying under one, it's a ceiling.
             return PocketPet.Town.GroundY(p.x, p.z, flyer == null || flyer.OnGround ? p.y : p.y - 1);

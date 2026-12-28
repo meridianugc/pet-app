@@ -54,7 +54,7 @@ namespace PocketPet
             if (id == "residence") { w.W = ResW; w.D = ResD; }
             if (id == "gala") { w.W = GalaW; w.D = GalaD; }
             if (id == "evidence") { w.W = EvW; w.D = EvD; }
-            if (id == "skyvault") { w.W = SkyW; w.D = BankD; }
+            if (id == "skyvault") { w.W = SkyW; w.D = BankD; } if (id == "siteten") { w.W = TenW; w.D = TenD; }
             if (id == "hold") { w.W = HoldW; w.D = HoldD; }
             if (id == "house") { w.W = HouseW; w.D = HouseD; }
             if (id == "lockup") { w.W = LockW; w.D = LockD; }
@@ -90,6 +90,7 @@ namespace PocketPet
                 case "gala": w.steps = w.GalaSteps(); break;
                 case "evidence": w.steps = w.EvidenceSteps(); break;
                 case "skyvault": w.steps = w.SkyVaultSteps(); break;
+                case "siteten": w.steps = w.SiteTenSteps(); break;
                 case "hold": w.steps = w.HoldSteps(); break;
                 case "house": w.steps = w.HouseSteps(); break;
                 case "lockup": w.steps = w.LockupSteps(); break;

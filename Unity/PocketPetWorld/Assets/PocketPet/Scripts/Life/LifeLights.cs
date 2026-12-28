@@ -256,7 +256,7 @@ namespace PocketPet
             bool loud = Picked("plan loud"), quiet = Picked("plan quiet"); var foot = Spot(Known("Library Tower") + new Vector3(2, 0, 3), 0.9f, false); skyFoot = foot;
             var lift = Prop("Service lift", foot + Toward(foot) * -1.2f, Yaw(foot + Toward(foot) * -1.2f, MePos)); { var t = lift.transform; var steel = Shapes.Mat(Shapes.Hex("#8A939C"), 0.6f); var dark = Shapes.Mat(Shapes.Hex("#23272C"), 0.5f); Shapes.RoundedBox(t, new Vector3(0, 0.62f, 0), new Vector3(0.42f, 1.24f, 0.24f), steel, "Post", false, 0.03f); Shapes.Box(t, new Vector3(0, 1.0f, 0.125f), new Vector3(0.28f, 0.34f, 0.01f), dark, "Panel"); Shapes.Box(t, new Vector3(0, 1.08f, 0.133f), new Vector3(0.18f, 0.1f, 0.006f), Shapes.Glow(Shapes.Hex("#FFB84A")), "Floor"); Shapes.Cylinder(t, new Vector3(0, 0.92f, 0.13f), new Vector3(0.05f, 0.012f, 0.05f), Shapes.Glow(Shapes.Hex("#6CFF9A")), "Button").transform.localRotation = Quaternion.Euler(90, 0, 0); }
             bool up = false; Goal("cityscape", "Take the lift to the fortieth floor", foot, "Library Tower"); StoryReachable(lift, "lift", "The lift", foot, Yaw(foot, lift.transform.position)).Add(new Act { Name = "Ride up", Minutes = 1, Anim = "pickup", Loop = false, Blocked = s => InFight ? "Not while they're shooting" : null, OnDone = l => up = true }); pilot = Pilot.Use; pilotUse = "lift";
-            if (sky == null) sky = Workplace.Build(transform, "skyvault", SkyAt, true);
+            OnlySky("skyvault");
             while (!up || sky.Unfinished) { if (sky.Unfinished) { var clock = System.Diagnostics.Stopwatch.StartNew(); do sky.BuildSome(); while (sky.Unfinished && clock.Elapsed.TotalMilliseconds < (up ? 30 : 3)); } yield return null; }
             var w = sky; while (Hud.Busy) yield return null; w.SetVault(0); w.Exit.Acts.Clear(); w.SkyDoor.Acts.Clear(); w.SkyFiles.Acts.Clear(); bool drilling = false, took = false, down = false; w.SkyFiles.gameObject.SetActive(true); w.TimeLock.sharedMaterial = Shapes.Glow(Shapes.Hex("#FF5A3C"));
             w.Exit.Add(new Act { Name = "Ride down", Door = true, Minutes = 0, Blocked = s => !took ? "Not without his files" : null, OnDone = l => down = true });
@@ -291,9 +291,9 @@ namespace PocketPet
         }
 
         /// One of his people, up there.
-        void Upstairs(Vector3 at, int gun, bool calm)
+        void Upstairs(Vector3 at, int gun, bool calm, Vector3? watch = null, string who = "Tower guard")
         {
-            var f = SpawnFoe(0, at, gun, 62, true, 1, 1, "Tower guard"); f.Mission = f.Story = true; f.Body.transform.rotation = Quaternion.Euler(0, 180, 0); if (calm) MakeCalm(f, sky.P0(14, 0, 6));
+            var f = SpawnFoe(0, at, gun, 62, true, 1, 1, who); f.Mission = f.Story = true; f.Body.transform.rotation = Quaternion.Euler(0, 180, 0); if (calm) MakeCalm(f, watch ?? sky.P0(14, 0, 6));
         }
 
         void SkyRoomTick() => Stale(ref sky, ref skyLeft);
