@@ -149,7 +149,7 @@ namespace PocketPet
             Second = Lay("2nd St", 6, 3, 2, false, new Vector3(100, TownY, 138), new Vector3(-790, TownY, 138));
             // 3rd Street stops for the Promenade between Wilshire and Broadway, and for Santa Monica Place below it (WestDowntown.cs).
             Third = Lay("3rd St", 6, 3, 2, false, new Vector3(-400, TownY, ThirdZ), new Vector3(-790, TownY, ThirdZ)); ThirdSouth = Lay("3rd St", 6, 3, 2, false, new Vector3(100, TownY, ThirdZ), new Vector3(0, TownY, ThirdZ));
-            Fourth = Lay("4th St", 7, 3, 4, false, new Vector3(100, TownY, 292), new Vector3(-790, TownY, 292)); Fifth = Lay("5th St", 6, 3, 2, false, new Vector3(100, TownY, 370), new Vector3(-790, TownY, 370));
+            Fourth = Lay("4th St", 7, 3, 2, false, new Vector3(100, TownY, 292), new Vector3(-790, TownY, 292)); Fifth = Lay("5th St", 6, 3, 2, false, new Vector3(100, TownY, 370), new Vector3(-790, TownY, 370));
             foreach (var r in new[] { Second, Third, ThirdSouth, Fourth, Fifth }) r.Flat = true;
             for (int i = 0; i < Streets.Length; i++) Lay(Streets[i], i == 4 || i == 2 ? 7 : 6, 3, 2, false, new Vector3(StreetX(i), TownY, 64), new Vector3(StreetX(i), TownY, LincolnZ));
             PlanVeniceRoads(); PlanVillageRoads(); PlanMalibuRoads(); PlanLaRoads(); PlanDesertRoads(); PlanTexasRoads(); PlanMountainRoads(); PlanLaCells();
@@ -267,7 +267,7 @@ namespace PocketPet
         /// The walk from Ocean Avenue over the highway, down to the pier.
         public static readonly Vector3[] PierRamp = { new Vector3(0, TownY, 54), new Vector3(0, TownY - 0.6f, 44), new Vector3(0, 13.2f, 14), new Vector3(0, 12.2f, 4), new Vector3(0, 10.9f, -12), new Vector3(0, PierY, PierFoot) };
         /// The pier itself: the long deck, the amusement park on the north side, the big wheel's own deck, the head.
-        public static readonly Rect[] PierDecks = { Rect.MinMaxRect(-PierHalf, PierTip, PierHalf, PierFoot), Rect.MinMaxRect(-86, -262, -PierHalf, -104), Rect.MinMaxRect(PierHalf, -236, 46, -164), Rect.MinMaxRect(-42, PierTip, 42, -262) };
+        public static readonly Rect[] PierDecks = { Rect.MinMaxRect(-PierHalf, PierTip, PierHalf, PierFoot), Rect.MinMaxRect(-86, -262, -PierHalf, -104), Rect.MinMaxRect(PierHalf, -236, 46, -164), Rect.MinMaxRect(-42, PierTip, 42, -262), Rect.MinMaxRect(PierHalf, -96, 37, -44), Rect.MinMaxRect(-37, -96, -PierHalf, -44) };
         static bool OnDecks(float x, float z) { foreach (var r in PierDecks) if (r.Contains(new Vector2(x, z))) return true; return false; }
 
         /// Where the pier needs a rail: every edge with no deck on the other side, as straight runs (from, to).

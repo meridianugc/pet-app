@@ -244,7 +244,8 @@ namespace PocketPet
                     {
                         float w = to - at - 1.0f; int panes = Mathf.Max(1, Mathf.RoundToInt(w / 3));
                         e.Box(k, s.Stone, at, at + 0.5f, 0, 4.2f, 0.08f); e.Box(k, s.Stone, to - 0.5f, to, 0, 4.2f, 0.08f);
-                        k.Quad(ShopWall, e.P(at + 0.5f, 0, -0.05f), e.P(at + 0.5f, 3.2f, -0.05f), e.P(to - 0.5f, 3.2f, -0.05f), e.P(to - 0.5f, 0, -0.05f), new Vector2(seed % 9 * 9, 0) / 2, new Vector2(seed % 9 * 9, 3.2f) / 2, new Vector2(seed % 9 * 9 + panes * 3, 3.2f) / 2, new Vector2(seed % 9 * 9 + panes * 3, 0) / 2);
+                        bool west = fronts.Frame != null; float gap0 = at + 0.5f, gap1 = to - 0.5f; var far = west ? fronts.FarKit : k; if (west) SlimFronts(fronts, e, gap0, gap1, s.Stone, seed + i * 5 + j);
+                        far.Quad(ShopWall, e.P(at + 0.5f, 0, -0.05f), e.P(at + 0.5f, 3.2f, -0.05f), e.P(to - 0.5f, 3.2f, -0.05f), e.P(to - 0.5f, 0, -0.05f), new Vector2(seed % 9 * 9, 0) / 2, new Vector2(seed % 9 * 9, 3.2f) / 2, new Vector2(seed % 9 * 9 + panes * 3, 3.2f) / 2, new Vector2(seed % 9 * 9 + panes * 3, 0) / 2);
                         e.Box(k, s.Stone, at, to, 3.2f, 4.2f, 0.05f);
                     }
                     else if (to - at > 0.02f)
@@ -280,7 +281,7 @@ namespace PocketPet
                     var c0 = e.P(x + 0.2f, 0.145f, 0.05f); var c1 = e.P(x + ShopWide - 0.2f, 0.145f, 0.05f); var o = e.Out * 4.2f;
                     fronts.Glow.Quad(PoolSoft, c0 + o, c0 - e.Out * 1.2f, c1 - e.Out * 1.2f, c1 + o, Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
                 }
-                if (s.Masonry) { int f = floors; var kept = e; int sd = seed + kept.Wide.GetHashCode() % 7; bool up = roofed && f <= 7; float roofAt = up ? roof.Y + roof.Wall : 0; if (ladders) FileEscape(s, kept, Mathf.Min(f, 7), sd, up ? roof : null); fronts.Details.Add(d => WallParts(d, s, kept, Mathf.Min(f, 7), sd, kept.Out, roofAt)); }
+                if (s.Masonry) { int f = floors; var kept = e; int sd = seed + kept.Wide.GetHashCode() % 7; bool up = roofed && f <= 7; float roofAt = up ? roof.Y + roof.Wall : 0; if (ladders) FileEscape(s, kept, Mathf.Min(f, 7), sd, up ? roof : null); fronts.Details.Add(d => WallParts(d, s, kept, Mathf.Min(f, 7), sd, kept.Out, roofAt)); if (fronts.Frame != null) fronts.Details.Add(d => CoastWall(d, s, kept, f, sd)); }
             }
         }
 

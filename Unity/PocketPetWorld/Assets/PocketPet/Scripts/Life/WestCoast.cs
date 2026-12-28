@@ -78,10 +78,10 @@ namespace PocketPet
                 for (int row = 0; row < WestRowZ.Length; row++) { int w = row; string far = "block" + n + "-" + w; var (z0, z1) = WestRowZ[w]; var p = Put("Santa Monica " + n + " row " + w, x0, z0, x1, z1, w < 2 ? 300 : 250, West.TownY, t => t.WestBlockSteps(n, w)); p.Shown = (q, up) => { if (westFar.TryGetValue(far, out var g) && g != null) g.SetActive(!up); }; }
                 Put("Palisades Park " + n, x0 - 10, 26, x1 + 10, 56, 330, West.TownY, t => t.WestParkSteps(n));
             }
-            PlanWestDowntown(); PlanWestVenice(); PlanWestVillage(); PlanWestMalibu(); PlanWestLA();
+            PlanWestDowntown(); PlanWestStreetLife(); PlanWestVenice(); PlanWestVillage(); PlanWestMalibu(); PlanWestLA();
             Put("Pier bridge", -8, PierBridgeEnd, 8, 56, 560, 0, t => t.WestPierBridgeSteps()); Put("Pier deck", -88, West.PierTip, 48, West.PierFoot, 900, 0, t => t.WestPierSteps()).Lo = 5.5f;
             Put("Pier coaster", -86, -262, -11, -104, 1100, West.PierY, t => t.WestCoasterSteps(), -CoasterOffX, -CoasterOffZ).Hi = 60; Put("Pier wheel", 12, -236, 46, -164, 1300, West.PierY, t => t.WestWheelSteps()).Hi = 60;
-            Put("Pier stands", -11, West.PierTip, 11, West.PierFoot, 260, West.PierY, t => t.WestStandSteps()).Hi = 60; Put("Pier life", -42, West.PierTip, 42, West.PierFoot, 240, West.PierY, t => t.WestPierLifeSteps()).Hi = 60; Put("Footbridge", -304, -46, -296, 48, 420, 0, t => t.WestFootbridgeSteps());
+            Put("Pier stands", -11, West.PierTip, 11, West.PierFoot, 260, West.PierY, t => t.WestStandSteps()).Hi = 60; Put("Pier life", -42, West.PierTip, 42, West.PierFoot, 240, West.PierY, t => t.WestPierLifeSteps()).Hi = 60; PlanPierFun(); PlanWestShore(); Put("Footbridge", -304, -46, -296, 48, 420, 0, t => t.WestFootbridgeSteps());
             // Houses on the sand, four to a piece.
             for (int i = 0; i < WestHomes; i += 4) { int n = i; float a = HomeX(Mathf.Min(i + 3, WestHomes - 1)), b = HomeX(i), hz = HomeZ(i); Put("Beach houses " + n, a - 10, hz - 45, b + 10, hz - 16, 820, 0, t => t.WestHomeSteps(n)).Hi = 1e5f; }
             PlanWestEdge();
@@ -267,9 +267,9 @@ namespace PocketPet
             {
                 // Coyote brush and sage in bands along the slope: each stand follows the hill, so nothing hangs in the air.
                 while (scrub.Count < 4) { scrub.Add(Trees.Clump("Scrub " + scrub.Count, ScrubSpots(scrub.Count))); yield return null; }
-                for (int n = 0; n < 34; n++)
+                for (int n = 0; n < 58; n++)
                 {
-                    float x = x0 + (float)rng.NextDouble() * 100, d = 17.4f + (float)rng.NextDouble() * 32, z = West.C(x) + d; if (x > 108 && x < 246 || x < -2100 && West.PadAt(x, d) > 0.15f || West.RoadAt(x, z, 5.5f) != null || Mathf.Abs(x + 300) < 5) continue;
+                    float x = x0 + (float)rng.NextDouble() * 100, d = 17.4f + (float)rng.NextDouble() * 32, z = West.C(x) + d; if (x > 108 && x < 246 || x < -2100 && West.PadAt(x, d) > 0.15f || West.RoadAt(x, z, 5.5f) != null || West.AtMouth(x, z, 3) || Mathf.Abs(x + 300) < 5) continue;
                     float y = West.Ground(x, z), e0 = West.Ground(x - 2, z), e1 = West.Ground(x + 2, z), slope = Mathf.Abs(West.Ground(x, z + 1) - y); if (y > West.Top(x) - 0.4f || slope > 1.7f || Mathf.Abs(e0 - e1) > 1.8f) continue;
                     var go = Trees.Stand(root, scrub[n % 4], V(x, Mathf.Min(y, (e0 + e1) / 2) - 0.12f, z), 0, 0.75f + (float)rng.NextDouble() * 0.5f, "Scrub", 0.3f, 0.1f); go.transform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(e1 - e0, 4) * Mathf.Rad2Deg);
                     if (n % 8 == 7) yield return null;

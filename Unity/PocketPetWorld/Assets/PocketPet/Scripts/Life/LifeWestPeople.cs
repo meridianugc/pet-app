@@ -11,7 +11,7 @@ namespace PocketPet
 
         class Promenade { public readonly List<Vector3> P = new List<Vector3>(); public readonly List<float> L = new List<float>(); public float Room, Share, Clear = 0.15f; }
 
-        const int WestCrowd = 22;
+        const int WestCrowd = 28;
         readonly List<Passer> passers = new List<Passer>(); List<Promenade> promenades; float passerNext; readonly List<float> walksNear = new List<float>();
 
         /// Where people walk, in shore metres: a line, how far they spread to the sides, and how busy it is.

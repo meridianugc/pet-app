@@ -97,6 +97,7 @@ namespace PocketPet
                 else CityBuilding(kit, fronts, foot, look, floors, streets, joined, seed);
                 ShadeFoot(kit, foot); at++; yield return null;
             }
+            ShopsPutOut(fronts); BlockMural(kit, list, i + row);
             // Behind the fronts: their parking and a service lane.
             (float a, float b) lot = row == 0 ? (101, 113.5f) : row == 1 ? (166, 186) : row == 2 ? i % 2 == 0 ? (241.5f, 257.5f) : (242, 263) : i % 2 == 1 ? (326.5f, 342.5f) : (321, 342);
             if (!mall && row < 4) { PalmLot(kit, lit, fronts, Rect.MinMaxRect(x0 + 2, lot.a, x1 - 2, lot.b)); yield return null; }
@@ -111,6 +112,7 @@ namespace PocketPet
                     if (south) { Bench(p, x, zs + 0.6f, 0); Bin(d, V(x + 2, 0, zs + 0.6f)); }
                     if (north && row > 0) { Bench(p, x + 6, zn - 0.6f, 180); Bin(d, V(x + 8, 0, zn - 0.6f)); }
                 }
+                float south0 = new[] { 72f, 144, 220, 299, 376 }[row], north0 = new[] { 132f, 208, 285, 364, 0 }[row]; if (south) CurbKit(d, fronts, x0, x1, south0, 1, i + row + 4, row == 0 || row == 3); if (north) CurbKit(d, fronts, x0, x1, north0, -1, i + row * 2 + 7, false);
                 if (north && row > 0) { Hydrant(d, V(x0 + 3, 0.13f, zn + 0.4f), 1); Bike(d, V(x1 - 5, 0.13f, zn - 0.4f), 90, i % 2 == 0 ? "#2F7F86" : "#C8452F"); Bike(d, V(x1 - 7.2f, 0.13f, zn - 0.4f), 90, "#E8C36A"); }
             });
             yield return null; var close = CloseFrontsSteps(fronts, kit, lit, "Block"); while (close.MoveNext()) yield return null;
