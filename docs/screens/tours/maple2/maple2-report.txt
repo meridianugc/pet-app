@@ -1,0 +1,26 @@
+PASS stands outside: 36
+PASS the gates know your airline
+PASS the desk at B3 rents you the gate
+PASS B3 is yours, and there's room for two more routes
+PASS nothing stands there yet
+PASS the 737 lives at B3
+PASS and stands behind the glass
+PASS the 787 only fits the long stands
+PASS aboard your own plane
+PASS down your bridge (27 s, at (-8.78, 2.76, 14.21))
+PASS aboard (16 s, at (-0.24, 2.76, 14.25))
+PASS the button starts her up
+PASS now it's the real one outside
+PASS pushed back, engines running
+  on the lane at (142.00, 0.00, 937.00), heading 270
+PASS clear of everything
+FAIL shut down by the gate: the tug puts her back at it
+PASS on the ramp beside her at (165.00, 0.00, 937.00)
+FAIL gone after 11 s
+PASS her gate is empty
+FAIL on her way in
+FAIL back at B3 after 12 s
+PASS all of Concourse B
+FAIL the hall wears your colors
+PASS short of money, the airport takes gates back: 2 left, purse 6000
+5 FAILED
