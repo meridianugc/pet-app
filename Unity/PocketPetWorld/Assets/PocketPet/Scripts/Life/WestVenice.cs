@@ -165,14 +165,15 @@ namespace PocketPet
         {
             var (x0, x1) = VeniceX[b]; var (z0, z1) = VeniceZ[row]; if (b == 5 && row == 2) z1 = 88; var kit = new Kit { Chart = true }; var lit = new Kit(); var fronts = OpenFronts(Rect.MinMaxRect(x0, z0, x1, z1)); fronts.Pick = b % 2 == 0 ? WestPromenade : WestPick;
             foreach (var (foot, look, floors, streets, joined, seed) in VeniceBlock(b, row)) { CityBuilding(kit, fronts, foot, look, floors, streets, joined, seed); ShadeFoot(kit, foot); yield return null; }
+            if (row > 0) ShopsPutOut(fronts);
             if (row == 0 && WalkRow(b))
             {
                 int n = Mathf.FloorToInt((x1 - x0 + 0.35f) / 10.75f);
                 for (int j = 0; j < n; j++) { WalkShop(kit, fronts, lit, new Rect(x0 + j * 10.75f, 0, 10.4f, 11), j == 0 ? 0 : j == n - 1 ? 7 : 1 + (j - 1 + b) % 6, false); yield return null; }
             }
             if (row == 1 && Cottages(b)) { CottageRow(kit, fronts, Rect.MinMaxRect(x0, 27, x1, 50.6f), true, b + 3); yield return null; kit.Ground(Sf("gravel", "#B8AD98"), Rect.MinMaxRect(x0, 26, x1, 33), 0.03f); fronts.Details.Add(d => BackLane(PenAt(d, V((x0 + x1) / 2, 0, 29.5f)), x1 - x0, 7, b)); }
-            if (row == 1 && !Cottages(b)) { PalmLot(kit, lit, fronts, Rect.MinMaxRect(x0 + 1, 26.4f, x1 - 1, 35.2f)); yield return null; }
-            if (row == 2 && b < 5) { PalmLot(kit, lit, fronts, Rect.MinMaxRect(x0 + 2, 96, x1 - 2, 114.5f)); yield return null; }
+            if (row == 1 && !Cottages(b)) { CoastLot(kit, lit, fronts, Rect.MinMaxRect(x0 + 1, 26.4f, x1 - 1, 35.2f)); yield return null; }
+            if (row == 2 && b < 5) { CoastLot(kit, lit, fronts, Rect.MinMaxRect(x0 + 2, 96, x1 - 2, 114.5f)); yield return null; }
             // Murals on the ends of the old brick buildings, trees, lamps and benches along the streets.
             if (row == 2 && b < 5) { Mural(kit, new Side(Rect.MinMaxRect(x0 - 0.03f, 77.8f, x1 + 0.03f, 91.8f), b % 2 == 0 ? 3 : 2), 4.2f, b % 2); yield return null; }
             float street = row == 1 ? 52.7f : row == 2 ? 75.3f : row == 3 ? 153.9f : -99; if (street > 0) for (float x = x0 + 5; x < x1 - 2; x += 15) { if (b == 5 && Mathf.Abs(x - West.DellX) < 7) continue; Palm(V(x, 0, street), 12 + (int)x % 4); GlobeLamp(kit, V(x + 7.5f, 0, street), 4.6f); }

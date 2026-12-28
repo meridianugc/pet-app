@@ -78,7 +78,7 @@ namespace PocketPet
                 for (int row = 0; row < WestRowZ.Length; row++) { int w = row; string far = "block" + n + "-" + w; var (z0, z1) = WestRowZ[w]; var p = Put("Santa Monica " + n + " row " + w, x0, z0, x1, z1, w < 2 ? 300 : 250, West.TownY, t => t.WestBlockSteps(n, w)); p.Shown = (q, up) => { if (westFar.TryGetValue(far, out var g) && g != null) g.SetActive(!up); }; }
                 Put("Palisades Park " + n, x0 - 10, 26, x1 + 10, 56, 330, West.TownY, t => t.WestParkSteps(n));
             }
-            PlanWestDowntown(); PlanWestStreetLife(); PlanWestVenice(); PlanWestVillage(); PlanWestMalibu(); PlanWestLA();
+            PlanWestDowntown(); PlanWestStreetLife(); PlanWestVenice(); PlanWestVillage(); PlanWestMalibu(); PlanWestLA(); PlanWestCurbs();
             Put("Pier bridge", -8, PierBridgeEnd, 8, 56, 560, 0, t => t.WestPierBridgeSteps()); Put("Pier deck", -88, West.PierTip, 48, West.PierFoot, 900, 0, t => t.WestPierSteps()).Lo = 5.5f;
             Put("Pier coaster", -86, -262, -11, -104, 1100, West.PierY, t => t.WestCoasterSteps(), -CoasterOffX, -CoasterOffZ).Hi = 60; Put("Pier wheel", 12, -236, 46, -164, 1300, West.PierY, t => t.WestWheelSteps()).Hi = 60;
             Put("Pier stands", -11, West.PierTip, 11, West.PierFoot, 260, West.PierY, t => t.WestStandSteps()).Hi = 60; Put("Pier life", -42, West.PierTip, 42, West.PierFoot, 240, West.PierY, t => t.WestPierLifeSteps()).Hi = 60; PlanPierFun(); PlanWestShore(); Put("Footbridge", -304, -46, -296, 48, 420, 0, t => t.WestFootbridgeSteps());
@@ -304,7 +304,7 @@ namespace PocketPet
 
         IEnumerator WestLotSteps(Rect r, float dx, float dz)
         {
-            var k = new Kit { Chart = true }; var lit = new Kit(); r = new Rect(r.x + dx, r.y + dz, r.width, r.height); var fronts = OpenFronts(r); fronts.Pick = WestPick; PalmLot(k, lit, fronts, r); yield return null; Sign(V(r.xMax - 4, 2.6f, r.yMax + 0.6f), 180, "BEACH PARKING", "#1F6FB2", 2.6f, 0.6f, root); k.Tube(Pt("#A9B0B4", 0.6f), V(r.xMax - 4, 0, r.yMax + 0.5f), V(r.xMax - 4, 2.9f, r.yMax + 0.5f), 0.05f, 8);
+            var k = new Kit { Chart = true }; var lit = new Kit(); r = new Rect(r.x + dx, r.y + dz, r.width, r.height); var fronts = OpenFronts(r); fronts.Pick = WestPick; CoastLot(k, lit, fronts, r); yield return null; Sign(V(r.xMax - 4, 2.6f, r.yMax + 0.6f), 180, "BEACH PARKING", "#1F6FB2", 2.6f, 0.6f, root); k.Tube(Pt("#A9B0B4", 0.6f), V(r.xMax - 4, 0, r.yMax + 0.5f), V(r.xMax - 4, 2.9f, r.yMax + 0.5f), 0.05f, 8);
             var close = CloseFrontsSteps(fronts, k, lit, "Lot"); while (close.MoveNext()) yield return null;
         }
 

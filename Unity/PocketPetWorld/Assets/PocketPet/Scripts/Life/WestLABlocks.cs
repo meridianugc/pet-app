@@ -87,13 +87,15 @@ namespace PocketPet
             LaFloor(kit, snowy ? PineSnow : c.Kind == West.Lot.Under ? gravel : c.Green ? lawn : Sf("concrete", "#C9C2B4"), Rect.MinMaxRect(r.xMin - 0.05f, r.yMin - 0.05f, r.xMax + 0.05f, r.yMax + 0.05f), 0.004f);
             foreach (var (q, green) in plot.Open) { if (snowy) { if (c.Kind != West.Lot.Homes) SnowGap(kit, snow, fronts, q, c.N); continue; } if (c.Kind == West.Lot.Homes || c.Kind == West.Lot.Under) continue; LaFloor(kit, green ? lawn : slabs, q, green ? 0.03f : 0.025f); } yield return null;
             foreach (var s in plot.Shells) { CityBuilding(kit, fronts, s.Foot, s.Look, s.Floors, s.Streets, s.Joined, s.Seed); ShadeFoot(kit, s.Foot); yield return null; }
-            foreach (var q in plot.Cars) { if (snowy) SnowLot(kit, snow, q); else PalmLot(kit, lit, fronts, q); yield return null; }
+            if (!snowy) ShopsPutOut(fronts);
+            foreach (var q in plot.Cars) { if (snowy) SnowLot(kit, snow, q); else CoastLot(kit, lit, fronts, q); yield return null; }
             // A lot between the shops: a few cars' room, open to the sidewalk.
             foreach (var (q, green) in plot.Open)
             {
                 if (green && c.Kind == West.Lot.Flats && r.xMax > West.DzFrom) { int i = 0; for (float x = q.xMin + 2; x < q.xMax - 1; x += 13.5f) { bool low = q.center.y < r.center.y; var at = V(x, 0, low ? q.yMin + 1.8f : q.yMax - 1.8f); if (West.Cells.Count > 0 && !LaOnSlant(new Vector2(at.x, at.z), 6) && !West.Roofed(at.x, at.z, 3)) { if (r.yMin < West.TxFrom && (c.N + i++) % 3 == 0) Palm(at, 9 + (c.N + i) % 4); else StreetTree(at, c.N * 3 + i); } } }
                 if (c.Kind == West.Lot.Tall && !snowy) LaPlaza(kit, lit, fronts, q, plot, c.N);
             }
+            if (c.Kind == West.Lot.Tall && !snowy) TowerYards(kit, fronts, c, plot);
             yield return null; if (snowy) { MountainSidewalks(kit, snow, fronts, c); snow.Build(root, PineSnow, "Street snow"); } else if (r.yMin > West.TxFrom) TexasSidewalks(kit, fronts, c); else if (r.xMax < West.DzFrom) DesertSidewalks(kit, fronts, c); else LaSidewalks(kit, lit, fronts, c); yield return null;
             var close = CloseFrontsSteps(fronts, kit, lit, "LA block"); while (close.MoveNext()) yield return null;
         }
