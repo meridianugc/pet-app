@@ -25,21 +25,21 @@ namespace PocketPet
 
         IEnumerator MountUp(string text)
         {
-            bool up = false; if (stirrup == null) { stirrup = Prop("Stirrup", steed.transform.position, 0); stirrupThing = StoryReachable(stirrup, "horse", "Your horse", steed.transform.position, 0); }
-            stirrupThing.Acts.Clear(); stirrupThing.Add(new Act { Name = "Swing up", Minutes = 0, Blocked = s => InFight ? "Not while they're shooting" : null, OnDone = l => up = true });
+            bool up = false; if (stirrup == null) { stirrup = Prop("Stirrup", steed.transform.position, 0); stirrupThing = StoryReachable(stirrup, "horse", "Your horse", steed.transform.position, 0); } bool sled = steed.GetComponent<Beast>() == null; stirrupThing.Title = sled ? "The snowmobile" : "Your horse";
+            stirrupThing.Acts.Clear(); stirrupThing.Add(new Act { Name = sled ? "Get on" : "Swing up", Minutes = 0, Blocked = s => InFight ? "Not while they're shooting" : null, OnDone = l => up = true });
             { var side = SteedSide(); stirrup.transform.SetPositionAndRotation(steed.transform.position, steed.transform.rotation); stirrupThing.Stand = side; stirrupThing.Face = Yaw(side, steed.transform.position); stirrupThing.Touch = steed.transform.position + Vector3.up * 1.4f; stirrup.SetActive(true); }
             GoalText(text); goalAt = steed.transform.position; pilot = Pilot.Use; pilotUse = "horse"; while (!up) { if (InCar) { yield return null; continue; } yield return null; } pilot = Pilot.None; BoardHorse();
         }
 
         void BoardHorse()
         {
-            if (InCar || boating || steed == null) return; stirrup.SetActive(false); boatOld = MyCar; MyCar = steed; boating = true; steed.Fuel = 100; EnterCar(); if (!OnHorse) return; var b = steed.GetComponent<Beast>(); var l = You.Look;
+            if (InCar || boating || steed == null) return; stirrup.SetActive(false); boatOld = MyCar; MyCar = steed; boating = true; steed.Fuel = 100; EnterCar(); if (!OnHorse) return; var b = steed.GetComponent<Beast>(); if (b == null) { BoardSled(); return; } var l = You.Look;
             b.Seat(l.Model, l.Skin, l.Hair, l.Top, l.Bottom, l.Under, l.Socks, l.Shoes, "#C9AE82"); b.Loud = 0.75f; Mochi.Ride(steed.transform, b.Perch); Dash.Bike(true, "REAR UP");
         }
 
         void OffHorse() { if (OnHorse) { MyCar.Stop(); ExitCar(); } }
 
-        void SteedTick() { if (steed == null) return; var b = steed.GetComponent<Beast>(); if (OnHorse) steed.Fuel = 100; else if (b != null && b.Rider != null) { b.Empty(); b.Loud = 0; b.Graze = true; } if (OnHorse) b.Graze = false; }
+        void SteedTick() { if (steed == null) return; var b = steed.GetComponent<Beast>(); if (OnHorse) steed.Fuel = 100; else if (b != null && b.Rider != null) { b.Empty(); b.Loud = 0; b.Graze = true; } if (b == null) { if (!OnHorse && steed.TryGetComponent<SledSeat>(out var s)) s.Empty(); return; } if (OnHorse) b.Graze = false; }
 
         // ---------- Others on horseback ----------
 

@@ -21,7 +21,12 @@ namespace PocketPet
             ("Howelsen Hill", Rect.MinMaxRect(-4844, 5470, -4786, 5670), TownY), ("Gondola Square", Rect.MinMaxRect(-4846, 6396, -4782, 6564), TownY), ("The old barn", Rect.MinMaxRect(-5130, 6590, -5040, 6680), TownY),
             ("Strawberry Park Hot Springs", Rect.MinMaxRect(-5800, 5530, -5730, 5610), TownY + 36), ("Fish Creek Falls", Rect.MinMaxRect(-5640, 6440, -5548, 6540), TownY + 26),
             ("Peak 8", Rect.MinMaxRect(-4610, 7702, -4430, 7796), TownY), ("Peak 9", Rect.MinMaxRect(-3820, 7702, -3640, 7796), TownY), ("Maggie Pond", Rect.MinMaxRect(-3600, 7706, -3480, 7796), TownY), ("Boreas Pass", Rect.MinMaxRect(-3500, 8790, -3420, 8880), TownY + 65),
+            ("High Lonesome", LonesomeAt, TownY + LonesomeUp),
         };
+        /// Crane's lodge, on a shelf cut out of the slope between Peaks 8 and 9, at the top of a ski run and higher than any tree grows.
+        public static Rect LonesomeAt => Rect.MinMaxRect(-4124, 7026, -4020, 7086); public const float LonesomeUp = 205;
+        /// Deep snow underfoot? Off the plowed roads and streets of the mountains.
+        public static bool SnowAt(Vector3 p) { if (p.z > -5000 || Abroad.Here != Abroad.Coast) return false; var s = S(p.x, p.z); return InMountains(s.x, s.y); }
         public static Rect MtPlace(string name) { foreach (var (n, r, _) in MtPlaces) if (n == name) return r; return default; }
         /// Its level roads, and those that climb.
         public static readonly List<Road> MtRoads = new List<Road>(), MtPass = new List<Road>();
@@ -161,7 +166,7 @@ namespace PocketPet
         public static List<Joshua> FirsOf(Cell c)
         {
             var l = new List<Joshua>(); var rng = new System.Random(c.N * 37 + 5); float R() => (float)rng.NextDouble(); bool slope = c.R.center.y > 6960 && c.R.center.y < 7700 || c.R.center.x > -4740 && c.R.center.y < 6860; int groves = slope ? 7 : 3 + rng.Next(2);
-            for (int k = 0; k < groves; k++) { float cx = c.R.xMin + R() * c.R.width, cz = c.R.yMin + R() * c.R.height; bool aspen = rng.Next(4) == 0; int n = 4 + rng.Next(6); for (int i = 0; i < n; i++) { float x = cx + (R() - 0.5f) * 30, z = cz + (R() - 0.5f) * 30, h = aspen ? 7 + R() * 4 : 7 + R() * 9; int seed = rng.Next(500) * 2 + (aspen ? 1 : 0); if (x > c.R.xMin && x < c.R.xMax && z > c.R.yMin && z < c.R.yMax && MtOpen(x, z, 2.2f)) l.Add(new Joshua { At = new Vector3(x, East(x, z) - TownY, z), High = h, Seed = seed }); } }
+            for (int k = 0; k < groves; k++) { float cx = c.R.xMin + R() * c.R.width, cz = c.R.yMin + R() * c.R.height; bool aspen = rng.Next(4) == 0; int n = 4 + rng.Next(6); for (int i = 0; i < n; i++) { float x = cx + (R() - 0.5f) * 30, z = cz + (R() - 0.5f) * 30, h = aspen ? 7 + R() * 4 : 7 + R() * 9; int seed = rng.Next(500) * 2 + (aspen ? 1 : 0); if (x > c.R.xMin && x < c.R.xMax && z > c.R.yMin && z < c.R.yMax && MtOpen(x, z, 2.2f) && East(x, z) - TownY < 150 + seed % 45) l.Add(new Joshua { At = new Vector3(x, East(x, z) - TownY, z), High = h, Seed = seed }); } }
             return l;
         }
 

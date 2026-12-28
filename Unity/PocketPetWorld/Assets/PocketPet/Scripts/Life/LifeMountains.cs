@@ -13,7 +13,7 @@ namespace PocketPet
         {
             const float T = West.TownY; void S(string n, float x, float z, float yaw, float up = 0) => spot(n, x, T + up, z, yaw);
             S("Steamboat Springs", -5009.5f, 5700, 0); S("Routt County Courthouse", -5009.5f, 5875, 270); S("Howelsen Hill", -4816, 5580, 90); S("Gondola Square", -4818, 6480, 90); S("The Old Barn", -5046, 6640, 270); S("Hot Springs", -5752, 5574, 270, 36); S("Fish Creek Falls", -5584, 6494, 270, 26);
-            S("Breckenridge", -4170, 8009.5f, 90); S("Blue River Plaza", -4270, 7990, 180); S("Peak 8", -4520, 7762, 180); S("Peak 9", -3720, 7762, 180); S("Maggie Pond", -3588, 7784, 135); S("Boreas Pass", -3458, 8822, 180, 65);
+            S("Breckenridge", -4170, 8009.5f, 90); S("Blue River Plaza", -4270, 7990, 180); S("Peak 8", -4520, 7762, 180); S("Peak 9", -3720, 7762, 180); S("Maggie Pond", -3588, 7784, 135); S("Boreas Pass", -3458, 8822, 180, 65); S("High Lonesome", -4072, 7074, 180, West.LonesomeUp);
         }
 
         /// The sidewalks of the two towns; nobody walks out in the deep snow.

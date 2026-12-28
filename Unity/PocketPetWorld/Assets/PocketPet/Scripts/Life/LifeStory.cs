@@ -50,7 +50,7 @@ namespace PocketPet
             get
             {
                 if (tales != null) return tales; var all = new List<Mission>(); int act = 0;
-                foreach (var set in new[] { FallMissions(), TideMissions(), LightsMissions(), DryMissions(), HornMissions() }) { foreach (var m in set) { m.Act = act; all.Add(m); } act++; }
+                foreach (var set in new[] { FallMissions(), TideMissions(), LightsMissions(), DryMissions(), HornMissions(), WhiteMissions() }) { foreach (var m in set) { m.Act = act; all.Add(m); } act++; }
                 return tales = all.ToArray();
             }
         }
@@ -227,7 +227,7 @@ namespace PocketPet
         void TidyPart()
         {
             NoClock(); pilot = Pilot.None; seaHounds.Clear(); if (boating && InCar && MyCar == storyBoat) { MyCar.Stop(); ExitCar(); }
-            if (jetOut) JetOver(); if (InCar && steed != null && MyCar == steed) { MyCar.Stop(); ExitCar(); } if (bullOn) BullOver(); herd.Clear(); steed = null; LeaveSky(); storyWalk.Clear(); foreach (var g in storyThings) Drop(g); storyThings.Clear(); foreach (var g in storyOld) Drop(g); storyOld.Clear(); wheels.Clear(); hounds.Clear();
+            if (jetOut) JetOver(); if (InCar && steed != null && MyCar == steed) { MyCar.Stop(); ExitCar(); } if (bullOn) BullOver(); herd.Clear(); sledders.Clear(); Storm(0); steed = null; LeaveSky(); storyWalk.Clear(); foreach (var g in storyThings) Drop(g); storyThings.Clear(); foreach (var g in storyOld) Drop(g); storyOld.Clear(); wheels.Clear(); hounds.Clear();
             for (int i = foes.Count - 1; i >= 0; i--) if (foes[i].Story) { Remove(foes[i]); foes.RemoveAt(i); }
             GoalBar(-1, default); if (Town != null && waypoint != null && wayQuiet) ClearWaypoint(false, true);
         }

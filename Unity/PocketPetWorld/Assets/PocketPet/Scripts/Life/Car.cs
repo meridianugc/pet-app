@@ -410,7 +410,7 @@ namespace PocketPet
             float top = Spec.TopSpeed * (Player ? 1 : 0.55f);
             bool sand = !Spec.Boat && Dunes.OnSand(transform.position);
             if (sand && !Spec.OffRoad) top *= 0.4f;     // street cars bog down in the sand
-            if (Spec.Sled && !Mtn.Snowy(transform.position)) top *= 0.3f;   // skis and a track on bare pavement
+            if (Spec.Sled && !Mtn.Snowy(transform.position) && !West.SnowAt(transform.position)) top *= 0.3f;   // skis and a track on bare pavement
             OpenRoad = Player && (StripRun || (Town.I != null && Town.I.OnHighway(transform.position)));
             if (OpenRoad) top *= 1.25f;                 // the highways let you open it up
             if (Park) top = Mathf.Max(top, 26);
