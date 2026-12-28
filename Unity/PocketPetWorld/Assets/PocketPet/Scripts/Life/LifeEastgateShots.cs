@@ -62,6 +62,13 @@ namespace PocketPet
 
         /// Test tour "fieldmem": Eastgate is an international airport from the start, as on a phone that resumes one. How much of it
         /// is held while you stand beside it, and that it lets go once you're elsewhere.
+        /// <summary>The town is only drawn for the pictures: a machine without a graphics chip then plays a flight forty times faster.</summary>
+        Func<string, float, IEnumerator> Blind(Func<string, float, IEnumerator> snap)
+        {
+            int seen = Rig.Cam.cullingMask; Rig.Cam.cullingMask = 0; return Look;
+            IEnumerator Look(string name, float wait) { Rig.Cam.cullingMask = seen; yield return null; yield return null; yield return snap(name, wait); Rig.Cam.cullingMask = 0; }
+        }
+
         IEnumerator FieldMemShots(Func<string, float, IEnumerator> snap, string folder)
         {
             var log = new System.Text.StringBuilder(); void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "fieldmem-report.txt"), log.ToString()); Debug.Log("[PocketPet] fieldmem: " + s); }
