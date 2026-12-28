@@ -291,11 +291,11 @@ namespace PocketPet
 
         IEnumerator SpinRoulette(int kind, int amount)
         {
-            if (casinoRoom == null || !CanBuy(Save, amount)) yield break;
+            bool monaco = Abroad.Here?.Id == "riviera" && monacoWheel != null; if (casinoRoom == null && !monaco || !CanBuy(Save, amount)) yield break;
             rouletteSpinning = true;
             Lost(amount, "Roulette");
             Save.casinoHands++;
-            var wheel = casinoRoom.RouletteWheel; var ball = casinoRoom.RouletteBall;
+            var wheel = monaco ? monacoWheel : casinoRoom.RouletteWheel; var ball = monaco ? monacoBall : casinoRoom.RouletteBall; float wide = monaco ? 1.35f : 1;
             Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = wheel.position; Rig.Yaw = 200; Rig.Pitch = 48; Rig.Distance = 3.2f;
             Hud.Say("No more bets!", Hud.Gold, 1.6f);
             int n = UnityEngine.Random.Range(0, 37);
@@ -307,7 +307,7 @@ namespace PocketPet
                 float slow = Mathf.Clamp01(1 - t / 4.2f);
                 spin += dt * 420 * slow; around -= dt * 720 * slow * slow;
                 wheel.localRotation = Quaternion.Euler(0, spin, 0);
-                float r = Mathf.Lerp(0.3f, 0.44f, slow);
+                float r = Mathf.Lerp(0.3f, 0.44f, slow) * wide;
                 ball.position = wheel.position + Quaternion.Euler(0, around, 0) * new Vector3(0, 0.05f, r);
                 yield return null;
             }
@@ -318,6 +318,7 @@ namespace PocketPet
             else Hud.Say(n + " " + col + ". The house takes it.", Hud.Coral, 2.6f);
             Save.needs[(int)Need.Fun] = Mathf.Min(100, Save.needs[(int)Need.Fun] + 4);
             yield return new WaitForSecondsRealtime(1.2f);
+            if (monaco) { rouletteSpinning = false; Rig.FollowTarget = You.transform; Rig.Yaw = 0; Rig.Snap(); yield break; }
             Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = casinoRoom.Center; Rig.Yaw = 0; Rig.Pitch = 46; Rig.Distance = 22;
             Rig.EnterRoom(30);
             rouletteSpinning = false;

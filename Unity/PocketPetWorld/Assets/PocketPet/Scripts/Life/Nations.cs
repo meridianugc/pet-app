@@ -50,6 +50,13 @@ namespace PocketPet
                 Coffee = "Café Marcel", Food = "Brasserie du Vol", Bar = "Bar à Champagne", Duty = "Duty Free", Lounge = "Salon Étoile",
                 OutsideA = Jet.Hexagone, OutsideB = Jet.AureliaAir,
             } },
+            new Port { Land = "riviera", Name = "Nice Airport", Code = "NCE", Style = new Workplace.AirStyle
+            {
+                Name = "NICE CÔTE D'AZUR", Code = "NCE", Floor = "#E3DCCB", Accent = "#1F6FA8", Accent2 = "#E8B93A", Wall = "#F4EFE2",
+                Departures = "DÉPARTS", Arrivals = "ARRIVÉES", Gates = "PORTES", Security = "CONTRÔLES", Passport = "CONTRÔLE DES PASSEPORTS", Baggage = "BAGAGES", Exit = "SORTIE",
+                Coffee = "Café Azur", Food = "La Socca", Bar = "Bar Rosé", Duty = "Duty Free", Lounge = "Salon Riviera",
+                OutsideA = Jet.Hexagone, OutsideB = Jet.AureliaAir,
+            } },
         };
 
         public static Nation Of(string id) => All.Find(n => n.Id == id);
