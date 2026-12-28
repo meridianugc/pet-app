@@ -75,8 +75,24 @@ namespace PocketPet
             s.Box(k, wall, -half, half, 0, high, -half, half); float step = high / stages; s.Solid(-half, half, -half, half);
             for (int i = 0; i <= stages; i++) s.Box(k, trim, -half - 0.35f, half + 0.35f, i * step - (i == 0 ? 0 : 0.6f), i * step + (i == 0 ? 1 : 0.2f), -half - 0.35f, half + 0.35f);
             for (int f = 0; f < 4; f++) { var side = new Site(L, s.W(0, 0, 0) + Quaternion.Euler(0, s.Yaw + f * 90, 0) * new Vector3(0, 0, -half), s.Yaw + f * 90); foreach (int e in new[] { -1, 1 }) side.Box(k, trim, e * half - 0.6f, e * half + 0.6f, 0, high, -0.25f, 0.2f); for (int i = 1; i < stages; i++) { int n = i == stages - 1 ? 1 : 2; for (int j = 0; j < n; j++) Opening(k, side, n == 1 ? 0 : (j - 0.5f) * half * 0.9f, i * step + step * 0.18f, n == 1 ? half * 0.9f : half * 0.42f, step * 0.62f, pointed, trim, dark); } }
-            if (spire) { k.Cyl(roof, s.W(0, high + 0.2f, 0), half * 1.36f, half * 2.2f, 4, false, 0.5f, 0.1f); k.Dome(gold, s.W(0, high + 0.2f + half * 2.2f, 0), 0.35f, 0.6f, 8, 3); }
+            if (spire) { Pyr(k, roof, s.W(0, high + 0.2f, 0), half + 0.35f, half * 2.2f, 0.08f, s.Yaw); k.Dome(gold, s.W(0, high + 0.2f + half * 2.2f, 0), 0.35f, 0.6f, 8, 3); }
             else { s.Box(k, trim, -half - 0.9f, half + 0.9f, high, high + 0.9f, -half - 0.9f, half + 0.9f); Town.EuroBalusters(k, trim, s.W(-half - 0.7f, high + 0.9f, -half - 0.7f), s.W(half + 0.7f, high + 0.9f, -half - 0.7f), 1.1f, true); Town.EuroBalusters(k, trim, s.W(-half - 0.7f, high + 0.9f, half + 0.7f), s.W(half + 0.7f, high + 0.9f, half + 0.7f), 1.1f, true); k.Hip(roof, s.W(0, high + 0.9f, 0), half * 1.7f, half * 1.7f, half * 0.5f, s.Yaw); }
+        }
+
+        /// A great dome on a ring of columns, ribbed (gold leaf between the ribs, or plain), with a lantern on it.
+        protected void Rotunda(Kit k, Vector3 at, float r, float drum, Material skin, Material m, int columns, bool gilt)
+        {
+            k.Cyl(m, at, r * 1.32f, 3, 32); at += Vector3.up * 3; k.Cyl(m, at, r * 0.96f, drum + 3, 28, false); for (int i = 0; i < columns; i++) { float a = i * 2 * Mathf.PI / columns; var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); Town.EuroColumn(k, m, at + d * r * 1.2f, r * 0.055f, drum * 0.8f, true, 10); if (i % 2 == 0) { var q = new Site(L, at + d * r * 0.96f, -a * Mathf.Rad2Deg - 90); Opening(k, q, 0, drum * 0.1f, r * 0.22f, drum * 0.56f, false, m, dark, 0.2f); } }
+            k.Cyl(m, at + Vector3.up * drum * 0.8f, r * 1.3f, drum * 0.1f, 32); at += Vector3.up * drum; for (int i = 0; i < 16; i++) { float a = i * Mathf.PI / 8; var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); var q = new Site(L, at + d * r * 0.96f, -a * Mathf.Rad2Deg - 90); Opening(k, q, 0, 0.3f, r * 0.14f, 2.2f, false, m, dark, 0.14f); } k.Cyl(m, at + Vector3.up * 2.8f, r * 1.04f, 0.6f, 32); at += Vector3.up * 3.4f; k.Dome(skin, at, r, r * 1.12f, 32, 9);
+            for (int i = 0; i < 12; i++) { float a = i * Mathf.PI / 6; var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); for (int j = 0; j < 7; j++) { Vector3 F(float t) => at + d * Mathf.Cos(t) * r * 1.015f + Vector3.up * Mathf.Sin(t) * r * 1.135f; k.Tube(gilt ? gold : skin, F(j * 0.21f), F((j + 1) * 0.21f), r * 0.035f, 5, false); } if (gilt) for (int j = 0; j < 3; j++) { float t = 0.25f + j * 0.36f, b = a + Mathf.PI / 12; var e = new Vector3(Mathf.Cos(b), 0, Mathf.Sin(b)); k.Dome(gold, at + e * Mathf.Cos(t) * r * 0.99f + Vector3.up * Mathf.Sin(t) * r * 1.11f, r * 0.12f, r * 0.14f, 8, 3); } }
+            at += Vector3.up * r * 1.1f; k.Cyl(m, at, r * 0.26f, r * 0.12f, 14); for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4; k.Cyl(gilt ? gold : m, at + new Vector3(Mathf.Cos(a) * r * 0.2f, r * 0.12f, Mathf.Sin(a) * r * 0.2f), r * 0.03f, r * 0.42f, 6); } k.Cyl(gilt ? gold : m, at + Vector3.up * r * 0.54f, r * 0.27f, r * 0.08f, 14); k.Dome(skin, at + Vector3.up * r * 0.62f, r * 0.23f, r * 0.24f, 12, 5); k.Cyl(gilt ? gold : skin, at + Vector3.up * r * 0.84f, r * 0.07f, gilt ? r * 0.9f : r * 0.35f, 8, false, 0.5f, 0.02f);
+        }
+
+        /// A square cap or spire that lines up with the walls under it: half its width at the foot and at the top.
+        protected static void Pyr(Kit k, Material m, Vector3 foot, float half, float high, float top, float yaw = 0)
+        {
+            var q = Quaternion.Euler(0, yaw, 0); Vector3 A(int c, bool up) { float x = c == 0 || c == 3 ? -1 : 1, z = c < 2 ? -1 : 1, w = up ? top : half; return foot + q * new Vector3(x * w, up ? high : 0, z * w); }
+            for (int c = 0; c < 4; c++) { int d = (c + 1) % 4; k.Face(m, A(c, false), A(c, true), A(d, true), A(d, false), Vector2.one * 0.5f); } if (top > 0.1f) k.Face(m, A(0, true), A(3, true), A(2, true), A(1, true), Vector2.one * 0.5f);
         }
 
         /// Swallow-tailed or plain battlements along a wall top from a to b.

@@ -71,7 +71,7 @@ namespace PocketPet
         public int italyPaidDay = -1, italyTotal, gondolaTips, harvestDay = -1, guideDay = -1;
         public int[] swedenHomes = new int[9];      // 0 for sale, 1 yours, 2 rented to vacationers
         public int swedenPaidDay = -1, swedenTotal, northDay = -1, auroraDay = -1, auroraPhotos;
-        public List<HomeUps> farHomes = new List<HomeUps>(); public int farPaidDay = -1; public List<string> artGone = new List<string>(); public int artDay = -1, artTaken, lapDay = -1, lapWins;      // homes around Europe (EuroHome): 0 for sale, 1 yours, 2 rented out
+        public List<HomeUps> farHomes = new List<HomeUps>(); public int farPaidDay = -1; public List<string> artGone = new List<string>(); public int artDay = -1, artTaken, lapDay = -1, lapWins; public List<string> cabKnown = new List<string>(); public int cabFares, albion, albionDay = -1, albionWon, albionPlayed;      // homes around Europe (EuroHome): 0 for sale, 1 yours, 2 rented out
         public bool created;
         public string name = "Alex";
         public string body = "Casual2_Female";

@@ -42,15 +42,15 @@ namespace PocketPet
             foreach (var look in all)
             {
                 var list = made[look] = new List<Transform>(); spare[look] = new List<Transform>();
-                for (int i = 0; i < (look == "tunnel" ? 1 : Kinds); i++)
+                for (int i = 0; i < (look == "tunnel" || look == "undersea" ? 1 : Kinds); i++)
                 {
                     dice = new System.Random(look.GetHashCode() % 1000 * 31 + i * 7 + 5); var holder = new GameObject(look + " " + i).transform; holder.SetParent(shelf, false); var k = new Kit { Chart = true };
-                    var s = look == "tunnel" ? Tunnel(k) : look == "sound" ? Sound(k, i) : Piece(k, holder, look, i); while (s.MoveNext()) yield return null;
+                    var s = look == "tunnel" ? Tunnel(k) : look == "undersea" ? Undersea(k) : look == "sound" ? Sound(k, i) : Piece(k, holder, look, i); while (s.MoveNext()) yield return null;
                     k.Build(holder, look, true, true); yield return null; foreach (var f in holder.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null && f.sharedMesh.name == Kit.KitMesh) meshes.Add(f.sharedMesh);
                     list.Add(holder); yield return null;
                 }
             }
-            foreach (var look in looks) { var t = new GameObject("Far " + look).transform; t.SetParent(root, false); t.gameObject.SetActive(false); var k = new Kit { Chart = true }; Distance(k, look); yield return null; k.Build(t, look, false, true); foreach (var f in t.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null) meshes.Add(f.sharedMesh); far.Add(t); yield return null; }
+            foreach (var look in looks) { var t = new GameObject("Far " + look).transform; t.SetParent(root, false); t.gameObject.SetActive(false); var k = new Kit { Chart = true }; if (look != "undersea") Distance(k, look); yield return null; k.Build(t, look, false, true); foreach (var f in t.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null) meshes.Add(f.sharedMesh); far.Add(t); yield return null; }
         }
 
         /// You're in: from here on it moves. whole: how far it goes, in meters.
@@ -101,7 +101,7 @@ namespace PocketPet
                 case "plain": return -0.5f * Mathf.InverseLerp(8, 20, a);
                 case "peaks": return Mathf.SmoothStep(0, 1, t) * 120 + 6 * Mathf.InverseLerp(10, 40, a);
                 case "coast": return z < 0 ? -16 * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(14, 60, a)) : 70 * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(16, 330, a));
-                case "tunnel": return 0;
+                case "tunnel": case "undersea": return 0;
                 case "woods": case "fells": return 1.2f * Mathf.InverseLerp(9, 24, a) + (look == "fells" ? 60 : 16) * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(170, Deep, a));
                 case "sound": return a < 8 ? 0 : -22;
                 default: return 34 * Mathf.SmoothStep(0, 1, t) + 2 * Mathf.InverseLerp(9, 24, a);
@@ -144,6 +144,14 @@ namespace PocketPet
                 k.Box(stone, new Vector3(x, 8.2f, 0), new Vector3(1, 3.2f, 13.8f), 0, 0.5f, true, true); k.Box(trim, new Vector3(x, 9.9f, 0), new Vector3(1.3f, 0.36f, 14.4f), 0, 0.5f, true, true);
             }
             yield return null;
+        }
+
+        /// The tunnel under the sea: rings of pale concrete, a lit walkway on both sides, a green cross-passage door now and then.
+        IEnumerator Undersea(Kit k)
+        {
+            var s = Tunnel(k); while (s.MoveNext()) yield return null; const float h = Long / 2; var con = M("#B9BDC2", 0.2f); var walk = M("#8E949A", 0.2f); var rail = M("#E8B93A", 0.4f); var lamp = Shapes.Glow(Shapes.Hex("#DCEBFF")); var door = M("#1F8A4E", 0.4f); var pipe = M("#3E6E9C", 0.4f);
+            for (float x = -h + 2; x < h; x += 4) { foreach (int e in new[] { -1, 1 }) { k.Box(con, new Vector3(x, 3.2f, e * 4.98f), new Vector3(0.5f, 6.4f, 0.2f)); k.Box(con, new Vector3(x, 6.1f, e * 4.4f), new Vector3(0.5f, 0.8f, 1.2f), Quaternion.Euler(e * 45, 0, 0), Vector2.one, true, true); } k.Box(con, new Vector3(x, 6.44f, 0), new Vector3(0.5f, 0.2f, 10), 0, 0.5f, true, true); }
+            foreach (int e in new[] { -1, 1 }) { k.Box(walk, new Vector3(0, 0.5f, e * 4.6f), new Vector3(Long, 1, 0.8f)); k.Tube(rail, new Vector3(-h, 1.9f, e * 4.85f), new Vector3(h, 1.9f, e * 4.85f), 0.03f, 5, false); foreach (float y in new[] { 4.3f, 4.7f }) k.Tube(pipe, new Vector3(-h, y, e * 4.8f), new Vector3(h, y, e * 4.8f), 0.13f, 7, false); for (float x = -h + 4; x < h; x += 8) k.Box(lamp, new Vector3(x, 3.1f, e * 4.84f), new Vector3(1.5f, 0.12f, 0.08f), 0, 1, true, true); for (float x = -40; x <= 40; x += 80) { k.Box(door, new Vector3(x, 2, e * 4.86f), new Vector3(1.5f, 2.1f, 0.08f)); k.Box(lamp, new Vector3(x, 3.4f, e * 4.84f), new Vector3(0.8f, 0.25f, 0.06f), 0, 1, true, true); } }
         }
 
         /// 160 m of country: the ground in fields, what grows there, a farm or a village, and the line through the middle.

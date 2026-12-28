@@ -498,7 +498,7 @@ namespace PocketPet
             {
                 var d = pts[i + 1] - pts[i]; d.y = 0;
                 dir[i] = d.sqrMagnitude > 1e-4f ? d.normalized : Vector3.forward;
-                off[i] = d.magnitude > 2 ? LaneOffset(pts[i], pts[i + 1]) : 0;
+                off[i] = d.magnitude > 2 ? LaneOffset(pts[i], pts[i + 1]) * AwaySide : 0;
             }
             // From where you are across to the middle of the road isn't a leg to drive in a lane.
             if (n > 2 && Mathf.Abs(Vector3.Dot(dir[0], dir[1])) < 0.2f && (pts[1] - pts[0]).magnitude < 14) off[0] = 0;

@@ -383,6 +383,7 @@ namespace PocketPet
             else if (SlideAction(out var slideText, out var slideAct)) Dash.SetAction(slideText, slideAct);
             else if (CircuitAction(out var gpText, out var gpAct)) Dash.SetAction(gpText, gpAct);
             else if (LapAction(out var lapText, out var lapAct)) Dash.SetAction(lapText, lapAct);
+            else if (CabAction(out var cabText, out var cabAct)) Dash.SetAction(cabText, cabAct);
             else if (FavorAction(out var favText, out var favAct)) Dash.SetAction(favText, favAct);
             else if (HeistAction(out var heistText, out var heistAct)) Dash.SetAction(heistText, heistAct);
             else if (RaidAction(out var raidText, out var raidAct)) Dash.SetAction(raidText, raidAct);

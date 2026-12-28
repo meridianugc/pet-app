@@ -36,6 +36,15 @@ namespace PocketPet
             new EuroHome { Key = "alpschalet", Name = "Chalet Blanc", Land = "chamonix", Where = "Chamonix, Les Praz", What = "Timber chalet under Mont Blanc", Price = 1600000, Style = "cabin", No = 8,
                 About = "Thick beams, a stove that never goes out, and the white mountain in every window. The cable car is five minutes down the road.",
                 Buy = "Where do I hang my skis?", Night = "Snow, falling on snow...", Morning = "Salut ! Fresh powder up there.", Dish = "Melt a raclette", DishLine = "Half a wheel of cheese ought to do it.", Party = "Fondue for everyone · $60", PartyLine = "Whoever drops their bread does the dishes." },
+            new EuroHome { Key = "londonmews", Name = "Grosvenor Mews", Land = "london", Where = "London, Mayfair", What = "Mews house on a cobbled lane", Price = 3200000, Style = "london",
+                About = "Once it was stables; now it's the quietest front door in Mayfair, with leather chairs, a fire and a garage nobody would guess at.",
+                Buy = "We'll take it. Shall we put the kettle on?", Night = "Rain on the skylight...", Morning = "Morning! Tea's on.", Dish = "Cook a Sunday roast", DishLine = "The potatoes are the important bit.", Party = "Have friends round for drinks · $60", PartyLine = "One for the road turned into four." },
+            new EuroHome { Key = "londonpent", Name = "The Boiler House", Land = "london", Where = "London, Battersea Power Station", What = "Penthouse in the old power station", Price = 9400000, Style = "london", No = 1,
+                About = "Brick walls, steel beams and four white chimneys over your head. The river's across the road.",
+                Buy = "The whole top floor? Done.", Night = "The river goes by in the dark...", Morning = "Morning! There's fog round the chimneys.", Dish = "Cook beef Wellington", DishLine = "Pastry on, fingers crossed.", Party = "Champagne under the chimneys · $60", PartyLine = "Someone famous was here. Nobody's sure who." },
+            new EuroHome { Key = "londonhouse", Name = "Cheyne House", Land = "london", Where = "London, Chelsea", What = "White townhouse by the river", Price = 5200000, Style = "london", No = 2,
+                About = "A white Chelsea terrace with a black door, a brass knocker and four floors of creaking stairs.",
+                Buy = "The door knocker sold me.", Night = "A black cab goes by, then nothing...", Morning = "Good morning! The milk's on the step.", Dish = "Cook a shepherd's pie", DishLine = "Fork the top so it goes crisp.", Party = "Host a dinner party · $60", PartyLine = "They stayed for the cheese. And the port." },
         };
         /// The style a home is furnished in, and its number within it.
         public static (string, int) StyleOf(HomePlace h) => h.Kind == "euro" ? (All[h.K].Style, All[h.K].No) : (h.Kind, h.K);
@@ -114,6 +123,37 @@ namespace PocketPet
         /// Country, then the kind of counter (EuroCity.Counter).
         static readonly Dictionary<string, Dictionary<string, Dish[]>> EuroFood = new Dictionary<string, Dictionary<string, Dish[]>>
         {
+            ["uk"] = new Dictionary<string, Dish[]>
+            {
+                ["pub"] = new[]
+                {
+                    new Dish { Name = "Pint of bitter", Cost = 7, Minutes = 25, Main = Need.Fun, Gain = 20, Also = Need.Social, Too = 18, Line = "Cheers!", Done = "Somebody explained cricket. It didn't help." },
+                    new Dish { Name = "Sunday roast", Cost = 22, Minutes = 40, Gain = 66, Too = 14, Line = "Gravy on everything, please.", Done = "You could sleep right here." },
+                    new Dish { Name = "Ploughman's lunch", Cost = 14, Minutes = 20, Gain = 42, Line = "A lot of cheese for one ploughman." },
+                },
+                ["tea"] = new[]
+                {
+                    new Dish { Name = "Pot of tea", Cost = 5, Minutes = 15, Main = Need.Energy, Gain = 16, Also = Need.Fun, Line = "Milk in last. Or first. Never mind." },
+                    new Dish { Name = "Cream tea with two scones", Cost = 13, Minutes = 25, Gain = 32, Too = 18, Line = "Jam, then cream. Don't tell Devon." },
+                    new Dish { Name = "Full afternoon tea", Cost = 45, Minutes = 60, Gain = 58, Too = 30, Line = "Little sandwiches with the crusts off.", Done = "You held your little finger out the whole time." },
+                },
+                ["chips"] = new[]
+                {
+                    new Dish { Name = "Fish and chips", Cost = 13, Minutes = 15, Gain = 52, Too = 12, Sit = false, Line = "Salt and vinegar? Yes please.", Done = "The paper's gone see-through." },
+                    new Dish { Name = "Chips with curry sauce", Cost = 6, Minutes = 10, Gain = 28, Sit = false, Line = "Extra sauce." },
+                },
+                ["curry"] = new[]
+                {
+                    new Dish { Name = "Chicken tikka masala", Cost = 16, Minutes = 35, Gain = 60, Too = 16, Line = "And a garlic naan. Make it two." },
+                    new Dish { Name = "Vindaloo", Cost = 17, Minutes = 35, Gain = 58, Too = 22, Line = "How hot can it be?", Done = "That hot." },
+                },
+                ["pie"] = new[]
+                {
+                    new Dish { Name = "Steak and ale pie", Cost = 9, Minutes = 10, Gain = 44, Sit = false, Line = "Straight out of the oven." },
+                    new Dish { Name = "Sausage roll", Cost = 4, Minutes = 5, Gain = 20, Sit = false, Line = "Still warm." },
+                    new Dish { Name = "Scotch egg", Cost = 6, Minutes = 5, Gain = 24, Sit = false, Line = "An egg in a coat." },
+                },
+            },
             ["france"] = new Dictionary<string, Dish[]>
             {
                 ["cafe"] = new[]

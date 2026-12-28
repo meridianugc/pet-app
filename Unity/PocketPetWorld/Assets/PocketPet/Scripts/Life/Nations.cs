@@ -25,6 +25,7 @@ namespace PocketPet
             new Nation { Id = "sweden", Name = "Sweden", Own = "Sverige", Main = "sweden", Air = "sweden", Flag = "x:#1F62A8,#FFCD1F", Fly = "NV", Hello = "Välkommen!", Paint = Jet.Nordvind },
             new Nation { Id = "denmark", Name = "Denmark", Own = "Danmark", Main = "copenhagen", Air = "sweden", Flag = "x:#C8102E,#FFFFFF", Fly = "NV", Hello = "Velkommen!", Paint = Jet.Nordvind },
             new Nation { Id = "france", Name = "France", Own = "France", Main = "paris", Air = "paris", Flag = "v:#1F3F8F,#FFFFFF,#E1343F", Fly = "HX", Hello = "Bienvenue !", Paint = Jet.Hexagone },
+            new Nation { Id = "uk", Name = "United Kingdom", Own = "United Kingdom", Main = "london", Air = "london", Flag = "u:#1B2F6B,#FFFFFF,#C8102E", Fly = "AL", Hello = "Welcome!", Paint = Jet.Albion },
         };
 
         public static readonly List<Port> Ports = new List<Port>
@@ -56,6 +57,13 @@ namespace PocketPet
                 Departures = "DÉPARTS", Arrivals = "ARRIVÉES", Gates = "PORTES", Security = "CONTRÔLES", Passport = "CONTRÔLE DES PASSEPORTS", Baggage = "BAGAGES", Exit = "SORTIE",
                 Coffee = "Café Azur", Food = "La Socca", Bar = "Bar Rosé", Duty = "Duty Free", Lounge = "Salon Riviera",
                 OutsideA = Jet.Hexagone, OutsideB = Jet.AureliaAir,
+            } },
+            new Port { Land = "london", Name = "London Heathrow", Code = "LHR", Style = new Workplace.AirStyle
+            {
+                Name = "LONDON HEATHROW", Code = "LHR", Floor = "#D3D5D8", Accent = "#4B2F7E", Accent2 = "#F2C230", Wall = "#EEF0F2",
+                Departures = "DEPARTURES", Arrivals = "ARRIVALS", Gates = "GATES", Security = "SECURITY", Passport = "UK BORDER", Baggage = "BAGGAGE RECLAIM", Exit = "WAY OUT",
+                Coffee = "Brew & Bean", Food = "The Flying Ploughman", Bar = "The Departure Arms", Duty = "Duty Free", Lounge = "Mayfair Lounge",
+                OutsideA = Jet.Albion, OutsideB = Jet.Hexagone,
             } },
         };
 
@@ -100,6 +108,12 @@ namespace PocketPet
             {
                 case "v": return (x, y) => c[Mathf.Min(c.Count - 1, (int)(x * c.Count))];
                 case "h": return (x, y) => c[Mathf.Min(c.Count - 1, (int)(y * c.Count))];
+                case "u": return (x, y) =>          // two crosses over each other: straight in the middle, slanted behind it
+                {
+                    float u = (x - 0.5f) * 1.5f, v = y - 0.5f, up = Mathf.Min(Mathf.Abs(u), Mathf.Abs(v)); if (up < 0.1f) return c[2]; if (up < 0.165f) return c[1];
+                    float a = v * 0.832f - u * 0.555f, b = v * 0.832f + u * 0.555f; if (Mathf.Min(Mathf.Abs(a), Mathf.Abs(b)) > 0.1f) return c[0];
+                    bool left = u < 0; return a * (left ? 1 : -1) > 0 && Mathf.Abs(a) < 0.066f || b * (left ? 1 : -1) > 0 && Mathf.Abs(b) < 0.066f ? c[2] : c[1];
+                };
                 default: return (x, y) =>          // the Nordic cross; a third color runs down its middle
                 {
                     float d = Mathf.Min(Mathf.Abs(x - 0.36f) * 1.5f, Mathf.Abs(y - 0.5f));
