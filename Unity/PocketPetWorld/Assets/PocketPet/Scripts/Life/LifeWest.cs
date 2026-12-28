@@ -22,6 +22,7 @@ namespace PocketPet
             West.Plan(land); land.Arrive = West.W(14, West.TownY, 57); land.ArriveYaw = 270; Town.PlanWest();
             void Spot(string n, float x, float y, float z, float yaw) => land.Spots.Add((n, West.W(x, y, z), yaw));
             Spot("Santa Monica Pier", 0, West.PierY, -60, 270); Spot("Pacific Wheel", 14, West.PierY, -200, 90); Spot("Venice Boardwalk", 790, 0, -7, 270); Spot("Venice Canals", 950, 0, 107, 270); Spot("Third Street Promenade", -120, West.TownY, 214, 0); Spot("Santa Monica Place", -28, West.TownY, 208.8f, 0); MalibuSpots(Spot); LaSpots(Spot); DesertSpots(Spot); TexasSpots(Spot); MountainSpots(Spot); Spot("Palisades Village", -1295, West.BluffY, 250, 0); Spot("Palisades Park", -350, West.TownY, 50, 270); Spot("Pacific Palisades", -1300, West.BluffY, West.C(-1300) + 78, 270); Spot("Will Rogers Beach", -1100, 0, West.C(-1100) - 60, 270);
+            WireCliffHouse(land);
             yield return Town.WestGround(land.Root); westWhole = true;
         }
 

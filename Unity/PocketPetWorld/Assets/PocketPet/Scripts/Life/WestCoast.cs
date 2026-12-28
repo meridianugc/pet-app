@@ -136,9 +136,9 @@ namespace PocketPet
                 var k = new Kit { Chart = true }; var leaf = new[] { Pt("#58713F", 0.1f), Pt("#667F49", 0.1f), Pt("#4A6238", 0.1f) };
                 for (int i = 0; i < 700; i++)
                 {
-                    float x = -1020 - (float)rng.NextDouble() * 5400, z = West.C(x) + 360 + (float)rng.NextDouble() * 900, y = West.Ground(x, z); if (West.RoadAt(x, z, 14) != null || West.InVillage(x, z, 30) || West.InLA(x, z, 30)) continue;
+                    float x = -1020 - (float)rng.NextDouble() * 5400, z = West.C(x) + 360 + (float)rng.NextDouble() * 900, y = West.Ground(x, z); if (West.RoadAt(x, z, i % 3 == 0 ? 85 : 60) != null || West.InVillage(x, z, 30) || West.InLA(x, z, 30)) continue;
                     if (i % 3 == 0) { float w = 14 + rng.Next(10); k.Block(Pt(i % 2 == 0 ? "#EFE9DD" : "#D8CDB9", 0.2f), V(x, y - 3, z), V(w, 9 + rng.Next(4), 12), 0, 0.5f, false); k.Block(Pt(i % 4 == 0 ? "#A8603F" : "#7C776E", 0.15f), V(x, y + 6 + i % 4, z), V(w + 1.4f, 0.6f, 13.4f)); k.Box(FarPane, V(x, y + 3, z - 6.05f), V(w * 0.8f, 2.6f, 0.05f)); }
-                    for (int j = 0; j < 3; j++) { float tx = x + rng.Next(-24, 24), tz = z + rng.Next(-24, 24); k.Dome(leaf[(i + j) % 3], V(tx, West.Ground(tx, tz) - 0.5f, tz), 3 + rng.Next(3), 4 + rng.Next(5), 6, 2); }
+                    for (int j = 0; j < 3; j++) { float tx = x + rng.Next(-24, 24), tz = z + rng.Next(-24, 24); if (West.RoadAt(tx, tz, 55) == null) k.Dome(leaf[(i + j) % 3], V(tx, West.Ground(tx, tz) - 0.5f, tz), 3 + rng.Next(3), 4 + rng.Next(5), 6, 2); }
                     if (i % 40 == 39) yield return null;
                 }
                 var steps = k.BuildSteps(holder, "Hills", false, true); while (steps.MoveNext()) yield return null;
@@ -147,7 +147,7 @@ namespace PocketPet
 
         static void FarHouse(Kit k, Rect foot, int look, int floors, int joined, int seed, float y = 0)
         {
-            var s = LookOf(look); Shaft(k, s, foot, y, 1, seed + 1, 0, false); Shaft(k, s, foot, y + ShopTall, floors, seed, joined, false); float top = y + ShopTall + floors * s.Cell.y; if (s.Top >= Crown.Front) { FarSnowRoof(k, s, foot, top, s.Top == Crown.Gable); return; }
+            var s = LookOf(look); Shaft(k, s, foot, y, 1, seed + 1, 0, false); if (s.Cell.y < ShopTall) k.Block(s.Stone, V(foot.center.x, y + s.Cell.y - 0.05f, foot.center.y), V(foot.width, ShopTall - s.Cell.y + 0.08f, foot.height), 0, 0.5f, false); Shaft(k, s, foot, y + ShopTall, floors, seed, joined, false); float top = y + ShopTall + floors * s.Cell.y; if (s.Top >= Crown.Front) { FarSnowRoof(k, s, foot, top, s.Top == Crown.Gable); return; }
             k.Block(s.Stone, V(foot.center.x, top, foot.center.y), V(foot.width + 0.3f, 0.7f, foot.height + 0.3f)); if (floors > 3) k.Block(Pt("#8D959B", 0.3f), V(foot.center.x, top + 0.7f, foot.center.y), V(foot.width * 0.4f, 2.6f, foot.height * 0.4f));
         }
 

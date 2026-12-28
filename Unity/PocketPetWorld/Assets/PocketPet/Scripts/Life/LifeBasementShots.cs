@@ -203,7 +203,7 @@ namespace PocketPet
             void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "homepark-report.txt"), log.ToString()); }
             void Check(string what, bool ok) { if (!ok) bad++; Note((ok ? "ok    " : "WRONG ") + what); }
             Hud.CloseModal(); You.ResetAll(); Save.minute = 13 * 60; Save.money = 900000; Save.day = 9; Save.villa = 1; Save.cottage = Mathf.Max(1, Save.cottage); if (!Save.carClaimed) { ClaimCar(); Hud.CloseModal(); }
-            foreach (var h in Homes) { if (h.Kind == "beach") Save.beachHomes[h.K] = 1; if (h.Kind == "cabin") Save.pineCabins[h.K] = 1; if (h.Kind == "italy") Save.italyHomes[h.K] = 1; if (h.Kind == "sweden") Save.swedenHomes[h.K] = 1; }
+            foreach (var h in Homes) { if (h.Kind == "beach") Save.beachHomes[h.K] = 1; if (h.Kind == "cabin") Save.pineCabins[h.K] = 1; if (h.Kind == "italy") Save.italyHomes[h.K] = 1; if (h.Kind == "west") Save.westHomes[h.K] = 1; if (h.Kind == "sweden") Save.swedenHomes[h.K] = 1; }
             Save.garage = 2; ApplyGarage(); Save.tunnelLine = true; Save.warehouse |= WareHall; foreach (var h in Homes) if (h.Kind != "maple") { GiveUp(h, UpGarage); GiveUp(h, UpVault); GiveUp(h, UpTunnel); }
             IEnumerator Ride(Basement b, HomePlace from, HomeStop at, HomePlace to, HomeStop stop, System.Action mid = null)
             {

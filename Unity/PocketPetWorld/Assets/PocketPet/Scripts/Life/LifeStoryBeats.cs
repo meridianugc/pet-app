@@ -253,7 +253,7 @@ namespace PocketPet
 
         // ---------- By boat ----------
 
-        Car storyBoat; class SeaHound { public Car Car; public float V, On, ShotAt; } readonly List<SeaHound> seaHounds = new List<SeaHound>();
+        Car storyBoat; class SeaHound { public Car Car; public float V, On, ShotAt, Top; public Vector3[] Run; public int Leg; } readonly List<SeaHound> seaHounds = new List<SeaHound>();
         static readonly Car.Model StoryBoatModel = new Car.Model { Brand = "Nakoa", Name = "Night boat", Kit = "built", TopSpeed = 21, Accel = 6f, Grip = 1f, Paint = "#1D2B3A", Boat = true, Build = c => BuildSpeedboat(c) };
         static readonly Car.Model PatrolModel = new Car.Model { Brand = "Coast Guard", Name = "Patrol boat", Kit = "built", TopSpeed = 21, Accel = 6f, Grip = 1f, Paint = "#D9561E", Boat = true, Build = c => BuildSpeedboat(c) };
 
@@ -299,7 +299,8 @@ namespace PocketPet
             if (dt <= 0) return; for (int i = seaHounds.Count - 1; i >= 0; i--)
             {
                 var h = seaHounds[i]; if (h.Car == null) { seaHounds.RemoveAt(i); continue; } var p = h.Car.transform.position; var to = Flat(MePos - p); float d = to.magnitude, mine = InCar ? Mathf.Abs(MyCar.Speed) : 0; if (h.On < 0) to = Flat(p - MePos);
-                float top = h.On < 0 ? 12 : Mathf.Min(24, d > 40 ? mine + 5 : d < 7 ? mine : mine + 1.4f); h.V = Mathf.MoveTowards(h.V, top, 6 * dt); float yaw = Mathf.MoveTowardsAngle(h.Car.transform.eulerAngles.y, Quaternion.LookRotation(to + Vector3.forward * 1e-4f).eulerAngles.y, 62 * dt); var f = Quaternion.Euler(0, yaw, 0) * Vector3.forward; var q = p + f * h.V * dt;
+                if (h.Run != null) { if (Flat(h.Run[h.Leg] - p).magnitude < 22) h.Leg = (h.Leg + 1) % h.Run.Length; to = Flat(h.Run[h.Leg] - p); }      // runs its own way
+                float top = h.Run != null ? h.Top : h.On < 0 ? 12 : Mathf.Min(24, d > 40 ? mine + 5 : d < 7 ? mine : mine + 1.4f); h.V = Mathf.MoveTowards(h.V, top, 6 * dt); float yaw = Mathf.MoveTowardsAngle(h.Car.transform.eulerAngles.y, Quaternion.LookRotation(to + Vector3.forward * 1e-4f).eulerAngles.y, 62 * dt); var f = Quaternion.Euler(0, yaw, 0) * Vector3.forward; var q = p + f * h.V * dt;
                 if (!SeaAt(q + f * 4)) { h.V *= 0.9f; q = SeaAt(q) ? q : p; } q.y = PocketPet.Town.OceanY + 0.05f + Mathf.Sin(Time.time * 1.7f + i) * 0.08f; h.Car.AiGas = 0.6f; h.Car.Heard = Mathf.Clamp01(1.1f - d / 80) * 0.7f; h.Car.Drive(q, Quaternion.Euler(-Mathf.Clamp01(h.V / 20) * 4, yaw, 0), h.V, false);
             }
         }

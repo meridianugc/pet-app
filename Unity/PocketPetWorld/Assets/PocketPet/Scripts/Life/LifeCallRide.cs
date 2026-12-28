@@ -75,7 +75,8 @@ namespace PocketPet
 
         // ---------- Where you can call from ----------
 
-        bool Away => You.transform.position.z < -5000;
+        /// Over an ocean from your cars. California isn't: they drive over.
+        bool Away => You.transform.position.z < -5000 && Abroad.Here != Abroad.Coast;
 
         string IndoorsBlocked()
         {
@@ -187,7 +188,7 @@ namespace PocketPet
         /// none within 250 m): no highways, ramps or bridges.
         int CurbNear(Vector3 me, out Vector3 spot, out float away)
         {
-            if (rNodes == null) BuildRoadGraph();
+            EnsureRoadGraph();
             int best = -1; away = 250; spot = me;
             for (int i = 0; i < rEdges.Count; i++)
             {
@@ -307,12 +308,12 @@ namespace PocketPet
             if (path == null || path.Count < 4) { Toast("No way for a car to get here.", true); return; }
             CutArrival(coming?.Car);
             float yaw = Quaternion.LookRotation(path[2] - path[0]).eulerAngles.y;
-            if (i >= 0) SwapTo(i, false, path[0], yaw);
+            if (i >= 0) SwapTo(i, false, OnRoad(path[0]), yaw);
             else
             {
                 UnblockCar();
                 Save.carBelow = false; Save.carGarage = 0; Save.parkedOnStreetAt = -1;
-                MyCar.transform.SetPositionAndRotation(path[0], Quaternion.Euler(0, yaw, 0));
+                MyCar.transform.SetPositionAndRotation(OnRoad(path[0]), Quaternion.Euler(0, yaw, 0));
                 MyCar.Stop();
             }
             UnblockCar();
@@ -329,8 +330,12 @@ namespace PocketPet
             SendCar(superCar, superThing, path);
         }
 
+        /// The road's own height there, for the land with hills.
+        static Vector3 OnRoad(Vector3 p) { if (p.z < -5000) p.y = Abroad.H(p.x, p.z); return p; }
+
         void SendCar(Car car, Thing spot, List<Vector3> path)
         {
+            if (path[0].z < -5000) car.transform.position = OnRoad(path[0]);
             // How fast it can go at every spot: easy round the corners, and braking in time for the next slow one.
             int n = path.Count;
             var limit = new float[n];
@@ -373,7 +378,7 @@ namespace PocketPet
             var p = On(at);
             var dir = On(at + 2.4f) - On(at - 2.8f);
             var was = c.Car.transform.position;
-            p.y = Town.GroundY(p.x, p.z, dt > 0.002f ? was.y : 0);
+            p.y = Town.GroundY(p.x, p.z, dt > 0.002f || p.z < -5000 ? was.y : 0);
             c.Car.AiGas = c.Gas;
             c.Car.Heard = Mathf.Clamp01(1.15f - (p - Rig.Cam.transform.position).magnitude / 55) * 0.8f;
             c.Car.Drive(p, dir.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(Flat(dir)) : c.Car.transform.rotation, c.V, braking);

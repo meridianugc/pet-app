@@ -50,7 +50,7 @@ namespace PocketPet
             get
             {
                 if (tales != null) return tales; var all = new List<Mission>(); int act = 0;
-                foreach (var set in new[] { FallMissions() }) { foreach (var m in set) { m.Act = act; all.Add(m); } act++; }
+                foreach (var set in new[] { FallMissions(), TideMissions() }) { foreach (var m in set) { m.Act = act; all.Add(m); } act++; }
                 return tales = all.ToArray();
             }
         }
