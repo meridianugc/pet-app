@@ -5,4 +5,8 @@ westlaroads
 westdesert
 westdesert2
 westdesertroads
-# Los Angeles and the desert
+westtexas
+westtexas2
+westtexas3
+westtexasroads
+# Los Angeles, the desert and Texas
