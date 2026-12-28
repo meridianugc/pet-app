@@ -1,0 +1,17 @@
+Copenhagen built in 52.5 s, longest frame 848 ms, 2.03 GB used, 664 MB reserved
+    18 of 18 doors, counters and map spots can be reached
+    spot Nyhavn: 262,-46
+    spot Tivoli: -160,162
+    spot Rådhuspladsen: -160,128
+    spot Amalienborg: 319,-170
+    spot Marmorkirken: 163,-90
+    spot Christiansborg: 24,-276
+    spot Rundetårn: 68,23
+    spot Vor Frelsers Kirke: 163,-360
+    spot Den lille havfrue: 432,566
+    spot Kastellet: 330,500
+    spot København H: -320,212
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.14 GB used, 784 MB reserved at the end, worst street step 939 ms
+PASS
