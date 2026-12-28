@@ -1,7 +1,8 @@
+westlook
+wallscanwest
+westroads
 westmountains
 westmountains2
 westmountains3
 westmountainroads
-wallscanwest
-westlook
-# The mountains, and the coast's failed checks again
+# Santa Monica again, and the mountains
