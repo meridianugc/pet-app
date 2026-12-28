@@ -170,7 +170,7 @@ namespace PocketPet
             if (ShopIn != null) ShopIn.Daylight(darkness);
             OutfittersTick();
 
-            bool onFoot = !InCar && !InTank && !InHeli && !InShip && !InJet && !InPlane && Hud.Walking && creator == null && !Sniping;
+            bool onFoot = !InCar && !InTank && !InHeli && !InShip && !InJet && !InPlane && !bullOn && Hud.Walking && creator == null && !Sniping;
             bool show = !fistsOn && !InLockup && !InPrison && (CanFight || Deployed || Save.dealOn || Fought) && onFoot && !Hud.Busy && (Deployed || !AtWork && (rangeOn || UnderFight && !garageRide || RaidHere || InTower || ShopFight || SkyFight || (ShopIn == null && You.InTown(YouAt))));
             if (combatUi.gameObject.activeSelf != show) combatUi.gameObject.SetActive(show);
             if (!show) firing = false;

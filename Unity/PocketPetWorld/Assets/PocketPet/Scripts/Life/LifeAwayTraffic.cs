@@ -127,6 +127,7 @@ namespace PocketPet
                     gap = Mathf.Min(gap, ahead - (car.Length + o.Length) / 2);
                 }
                 if (!InCar) { var rel = me - pos; float ahead = Vector3.Dot(rel, fwd); if (ahead > 0 && ahead < 22 && Mathf.Abs(Vector3.Dot(rel, side)) < 1.9f) gap = Mathf.Min(gap, ahead - car.Length / 2 - 1.2f); }
+                foreach (var c in herd) { if (c.B == null) continue; var rel = c.B.transform.position - pos; float ahead = Vector3.Dot(rel, fwd); if (ahead > -1 && ahead < 34 && Mathf.Abs(Vector3.Dot(rel, side)) < 3.4f) gap = Mathf.Min(gap, ahead - car.Length / 2 - 4); }      // cattle on the road: everybody waits
                 target = Mathf.Min(target, Mathf.Sqrt(10 * Mathf.Max(0, gap - 1.6f)));
             }
             bool braking = target < d.Speed - 0.3f; d.Speed = Mathf.MoveTowards(d.Speed, target, (braking ? 8 : 2.6f) * dt);

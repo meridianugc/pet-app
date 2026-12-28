@@ -36,7 +36,7 @@ namespace PocketPet
         float reachScan, offerScan, rimFor; bool ranByStick;
 
         /// On your own feet with the stick live, whether or not a dial is up.
-        bool OnFeet => Hud.Walking && !InCar && !Sniping && creator == null && !InBootCamp && !armyScript && !palmBusy && !InTank && !InHeli && !InShip && !InJet && !InPlane;
+        bool OnFeet => Hud.Walking && !InCar && !Sniping && creator == null && !InBootCamp && !armyScript && !palmBusy && !InTank && !InHeli && !InShip && !InJet && !InPlane && !bullOn;
         /// Crouching works anywhere on foot, with or without a weapon out.
         bool CanSneak => OnFeet && !OnLadder && !garageRide && !flyRide && !dying && You.Bike == null && You.Current == null && !You.Sitting && !You.Lying && !(You.Swim != null && You.Swim.Swimming);
 

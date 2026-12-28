@@ -290,7 +290,7 @@ namespace PocketPet
             try { PerfLog.At("RunLockTick"); RunLockTick(); } catch (Exception e) { Broke("RunLockTick", e); }
             try
             {
-                if (Hud.Walking && !InCar && !InTank && !InHeli && !InShip && !InJet && !InPlane && !Sniping && !garageRide && !onCoaster)
+                if (Hud.Walking && !InCar && !InTank && !InHeli && !InShip && !InJet && !InPlane && !bullOn && !Sniping && !garageRide && !onCoaster)
                 {
                     var v = Hud.Stick.Value;
                     if (v.sqrMagnitude > 0.0004f) Rig.FollowTarget = You.transform;   // the camera keeps up with you

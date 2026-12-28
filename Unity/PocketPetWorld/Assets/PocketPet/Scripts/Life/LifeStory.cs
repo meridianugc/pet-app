@@ -50,7 +50,7 @@ namespace PocketPet
             get
             {
                 if (tales != null) return tales; var all = new List<Mission>(); int act = 0;
-                foreach (var set in new[] { FallMissions(), TideMissions(), LightsMissions(), DryMissions() }) { foreach (var m in set) { m.Act = act; all.Add(m); } act++; }
+                foreach (var set in new[] { FallMissions(), TideMissions(), LightsMissions(), DryMissions(), HornMissions() }) { foreach (var m in set) { m.Act = act; all.Add(m); } act++; }
                 return tales = all.ToArray();
             }
         }
@@ -81,7 +81,7 @@ namespace PocketPet
         void StoryTick()
         {
             if (Town == null || (Shooting && !storyTest)) return;
-            StageTick(); StoryCarsTick(Time.deltaTime); SeaTick(Time.deltaTime); if (clockEnd > 0 && Time.time > clockEnd) { clockEnd = 0; StoryFail(clockWhy); } WalkersTick(); LeftoversTick();
+            StageTick(); StoryCarsTick(Time.deltaTime); SeaTick(Time.deltaTime); SteedTick(); if (clockEnd > 0 && Time.time > clockEnd) { clockEnd = 0; StoryFail(clockWhy); } WalkersTick(); LeftoversTick();
             // Out of the West in the middle of a part there: it waits for you at its last checkpoint, and shows you the way back.
             if (StoryOn && partWest && Abroad.Here != Abroad.Coast && storyFail == null && !sceneOn) { partWest = false; storyRun.Clear(); HangUp(); TidyPart(); storyRun.Push(Play(Tale.playing)); }
             if (storyRun.Count > 0 || storyFail != null) { if (StoryOn) Tale.time += Time.deltaTime; StepStory(); return; }
@@ -227,7 +227,7 @@ namespace PocketPet
         void TidyPart()
         {
             NoClock(); pilot = Pilot.None; seaHounds.Clear(); if (boating && InCar && MyCar == storyBoat) { MyCar.Stop(); ExitCar(); }
-            if (jetOut) JetOver(); LeaveSky(); storyWalk.Clear(); foreach (var g in storyThings) Drop(g); storyThings.Clear(); foreach (var g in storyOld) Drop(g); storyOld.Clear(); wheels.Clear(); hounds.Clear();
+            if (jetOut) JetOver(); if (InCar && steed != null && MyCar == steed) { MyCar.Stop(); ExitCar(); } if (bullOn) BullOver(); herd.Clear(); steed = null; LeaveSky(); storyWalk.Clear(); foreach (var g in storyThings) Drop(g); storyThings.Clear(); foreach (var g in storyOld) Drop(g); storyOld.Clear(); wheels.Clear(); hounds.Clear();
             for (int i = foes.Count - 1; i >= 0; i--) if (foes[i].Story) { Remove(foes[i]); foes.RemoveAt(i); }
             GoalBar(-1, default); if (Town != null && waypoint != null && wayQuiet) ClearWaypoint(false, true);
         }

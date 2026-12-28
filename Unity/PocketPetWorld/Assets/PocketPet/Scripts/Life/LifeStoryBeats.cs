@@ -10,7 +10,7 @@ namespace PocketPet
     /// what it wants from you, so the test tours can play any mission without knowing it.
     public partial class Life
     {
-        enum Pilot { None, Use, Away, Wheel, Chase, Fight, Brawl, Listen, Race, Escort, Boat, Room, Fly }
+        enum Pilot { None, Use, Away, Wheel, Chase, Fight, Brawl, Listen, Race, Escort, Boat, Room, Fly, Horse, Bull }
         Pilot pilot; string pilotUse; float pilotFar;
 
         // ---------- Places in the West ----------

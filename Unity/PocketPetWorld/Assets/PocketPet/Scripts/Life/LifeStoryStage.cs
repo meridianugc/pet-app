@@ -11,7 +11,7 @@ namespace PocketPet
     public partial class Life
     {
         /// Somebody in the story: how they look, and how they sound.
-        class Who { public string Id, Name, Model, Color; public int Skin, Hair, Top, Bottom, Voice; public float Pitch = 1, Rate = 1; public bool Her => Model.Contains("Female"); }
+        class Who { public string Id, Name, Model, Color, Hat; public int Skin, Hair, Top, Bottom, Voice; public float Pitch = 1, Rate = 1; public bool Her => Model.Contains("Female"); }
 
         static readonly Who
             Crane = new Who { Id = "crane", Name = "Silas Crane", Model = "Suit_Male", Skin = 1, Hair = 5, Top = 1, Bottom = 1, Color = "#7A1F2B", Voice = 3, Pitch = 0.84f, Rate = 0.9f },
@@ -26,7 +26,7 @@ namespace PocketPet
 
         Avatar Cast(Who w, Vector3 at, float yaw)
         {
-            var a = Mine_(Avatar.Spawn(Town.transform, w.Model, w.Skin, w.Hair, w.Top, w.Bottom, w.Name)); a.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); a.Play("idle", true, true); acting[w.Id] = a; return a;
+            var a = Mine_(Avatar.Spawn(Town.transform, w.Model, w.Skin, w.Hair, w.Top, w.Bottom, w.Name)); a.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); a.Play("idle", true, true); if (w.Hat != null) HatOn.Put(a, w.Hat); acting[w.Id] = a; return a;
         }
 
         Avatar Thug(Vector3 at, float yaw, int look) { var a = Mine_(Avatar.Spawn(Town.transform, look % 2 == 0 ? "Suit_Male" : "Casual3_Male", look % 5, look % 3, 1, 1, "Crane's man")); a.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); a.Play("idle", true, true); return a; }

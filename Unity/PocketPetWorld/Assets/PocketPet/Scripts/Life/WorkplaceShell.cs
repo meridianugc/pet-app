@@ -44,6 +44,7 @@ namespace PocketPet
                 case "gala": return new Town.RoomLook { Floor = "marble", FloorHex = "#E6DECE", Wall = "weave", WallHex = "#B9995E", Dado = "panel", DadoHex = "#E9E0CC", DadoH = 1.05f, Trim = "#D8B866", Frame = "#3A2A1A", Ceil = "plaster", CeilHex = "#F4ECDA", H = 5.4f, Lamp = "none", Glow = "#FFE6BE", Light = "#FFE0B0", View = null, Shop = false, Decor = Furnish("#5C3E2A", "#7E1C26", "#7E1C26", "#EADFC8", "#5B2430", "#C99B3F", false, 1) };
                 case "skyvault": return SkyLook.Look;
                 case "siteten": return TenLook;
+                case "rodeo": return RodeoLook;
                 case "evidence": return new Town.RoomLook { Floor = "concrete", FloorHex = "#9EA2A4", Wall = "brick", WallHex = "#C2C6C7", Dado = "paint", DadoHex = "#2C4470", DadoH = 1.1f, Trim = "#5A6068", Frame = "#2B3036", Ceil = "grid", CeilHex = "#E4E6E4", H = 3.3f, Lamp = "panel", Glow = "#F2F6FF", Light = "#E6EFFF", View = null, Shop = false, Decor = Furnish("#7A5A40", "#26385A", "#2D5BA8", "#C9C6BE", "#2E3A52", "#25272B", false, 1) };
                 case "pharmacy": return new Town.RoomLook { Floor = "tile", FloorHex = "#DDE3DE", Wall = "plaster", WallHex = "#EEF3EE", Dado = "panel", DadoHex = "#F3F4EF", Trim = "#F4F5F0", Frame = "#1F5A3E", Ceil = "grid", CeilHex = "#F4F5F2", Lamp = "panel", Glow = "#F8FBFF", Light = "#F0F6FF", Decor = Furnish("#B08A62", "#1F6E4A", "#2FA36B", "#EFEDE6", "#3C8060", "#8D949A", false, 2, "#E8574A", "#4FA3FF", "#FFD166", "#3DDC97", "#FFFFFF") };
                 case "guns": return new Town.RoomLook { Floor = "planks", FloorHex = "#6E4C33", Wall = "plaster", WallHex = "#C9B898", Back = "boards", BackHex = "#7A5638", Dado = "boards", DadoHex = "#4A3324", DadoH = 1.15f, Trim = "#3B2A1E", Frame = "#241D18", Ceil = "beams", CeilHex = "#DCCDB0", Lamp = "dome", LampHex = "#33402F", Decor = Furnish("#5C4030", "#4A3324", "#C2622D", "#6B4A33", "#7A3B2A", "#22201E", false, 0, "#5B6B3A", "#C2622D", "#3B4034", "#B89B62") };
@@ -207,7 +208,7 @@ namespace PocketPet
         void WallThings(Town.RoomLook look, bool staff)
         {
             // Rooms with something of their own on a side wall don't get prints there too.
-            if (Id == "evidence" || Id == "gala" || Id == "hold" || Id == "skyvault" || Id == "siteten") return;
+            if (Id == "evidence" || Id == "gala" || Id == "hold" || Id == "skyvault" || Id == "siteten" || Id == "rodeo") return;
             string r = Id == "biz" ? NextBizRoom : null;
             look.BareRight = r == "office" || r == "studio" || r == "gym" || r == "arena" || r == "track" || r == "spa" || r != null && r.StartsWith("row"); look.BareLeft = r == "arena" || r == "taproom" || r != null && r.StartsWith("row") && r != "rowdrycleaners";
             Town.Fit.Wares(root, O, W, D, look, staff, Mathf.Abs((Id + BizId).GetHashCode()) % 50);
