@@ -62,7 +62,7 @@ namespace PocketPet
         void FieldTick()
         {
             if (Town == null) return;
-            PlaneHomeTick(); FieldLifeTick(); FieldInTick(); TermTick();
+            PlaneHomeTick(); FieldLifeTick(); FieldInTick(); TermTick(); BossTick();
             if (OwnField && Save.fieldTier < 1) Save.fieldTier = 1;
             if (fieldBuilt != FieldTier && !fieldFlying) ApplyField();
             // Arrivals and departures while you're around.
@@ -653,7 +653,7 @@ namespace PocketPet
             // Growing it: from flight ops, from your own desk, at the counter, or by asking Hank.
             Act Grow(string name) => new Act { Name = name, Minutes = 0, Blocked = s => !OwnField ? "It's not your airfield" : FieldTier >= 3 ? "It's an international airport now" : null, OnDone = l => l.FieldGrowDial() };
             string grow = t >= 2 ? "Build Eastgate International" : "Build Eastgate Regional";
-            if (st.TryGetValue("ceo", out var mine)) { mine.Add(new Act { Name = "Run your airline", Minutes = 0, Blocked = s => !OwnField ? "It's not your airline" : null, OnDone = l => l.OpenAirline() }); mine.Add(new Act { Name = "Design your terminal", Minutes = 0, Blocked = s => FieldTier < 3 ? "Eastgate has to be international first" : null, OnDone = l => l.OpenTerminal() }); mine.Add(Grow(grow)); }
+            if (st.TryGetValue("ceo", out var mine)) { mine.Add(new Act { Name = "Run your airline", Minutes = 0, Blocked = s => !OwnField ? "It's not your airline" : null, OnDone = l => l.OpenAirline() }); mine.Add(new Act { Name = "Design your terminal", Minutes = 0, Blocked = s => FieldTier < 3 ? "Eastgate has to be international first" : null, OnDone = l => l.OpenTerminal() }); mine.Add(new Act { Name = "The other three", Minutes = 0, Blocked = s => FieldTier < 3 ? "Eastgate has to be international first" : null, OnDone = l => l.OpenWar() }); mine.Add(Grow(grow)); }
             if (boss != null) boss.Add(Grow(grow));
             if (st.TryGetValue("ops", out var ops))
             {

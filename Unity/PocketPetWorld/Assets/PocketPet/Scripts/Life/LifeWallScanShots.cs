@@ -103,12 +103,12 @@ namespace PocketPet
                 var rails = scan.Rails(); Note((rails.Count == 0 ? "PASS  " : "FAIL  ") + name + ", rails and center barriers: " + rails.Count + " stretches you can't see"); foreach (var r in rails) Note("  " + r); bad += rails.Count;
             }
 
-            if (OnlyShots == "wallscan" || OnlyShots == "wallscanfield")
+            if (OnlyShots == "wallscan" || OnlyShots.StartsWith("wallscanfield"))
             {
-                // "wallscanfield": the same, with Eastgate built all the way up to an international airport and the lost planes home in the yard.
-                if (OnlyShots == "wallscanfield") { for (int i = 0; i < LostPlane.All.Length; i++) Save.lost.Add(new LostFound { i = i, home = true }); Save.money = 90000000; You.Place(Town.FieldStand, 0); BuyBiz("eastgate"); Hud.CloseModal(); Save.fieldTier = 3; ApplyField(); fieldNextTraffic = float.MaxValue; yield return null; }
+                // "wallscanfield": the same, with Eastgate built all the way up to an international airport and the lost planes home in the yard. "wallscanfield2": with the shops, gates and lanes you can put in yourself.
+                if (OnlyShots.StartsWith("wallscanfield")) { for (int i = 0; i < LostPlane.All.Length; i++) Save.lost.Add(new LostFound { i = i, home = true }); Save.money = 90000000; You.Place(Town.FieldStand, 0); BuyBiz("eastgate"); Hud.CloseModal(); Save.fieldTier = 3; if (OnlyShots == "wallscanfield2") { var t = Save.airline.term; t.rooms = new[] { 0, 12, 13, 14, 4, 15, 16, 17, 6, 1, 4, 3 }; t.gates = new[] { 0, 2, 5, 3, 0, 4, 1 }; t.lanes = new[] { 2, 1, 0 }; t.halls = new[] { 1, 2 }; } ApplyField(); fieldNextTraffic = float.MaxValue; yield return null; }
                 // Every plane on Summit's lot, however far off you are.
-                if (OnlyShots == "wallscanfield" && FieldTier != 3) { Note("FAIL  Eastgate isn't an international airport"); bad++; } AllFieldParts(); yield return null;
+                if (OnlyShots.StartsWith("wallscanfield") && FieldTier != 3) { Note("FAIL  Eastgate isn't an international airport"); bad++; } AllFieldParts(); yield return null;
                 PlanStood(); stoodDue = float.MaxValue; foreach (var st in stood) { if (!st.Up) Stand(st); yield return null; }
                 var scan = new Town.WallScan(Town, Town.World, null); scan.Decks(); scan.Beat = Beat; Note("reading the shapes"); Note("fences at the edges: " + Town.LimitMetres.ToString("0") + " m, walls cut to their outline: " + Town.Fitted);
                 // The two showrooms put their stock out when you walk up.

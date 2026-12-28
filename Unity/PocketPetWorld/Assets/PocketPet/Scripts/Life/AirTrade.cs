@@ -20,7 +20,7 @@ namespace PocketPet
 
         /// How they fly: Skyline is slick and fights on price, Nordvind is good and dear, Maple Air is cheap and late.
         static readonly (float good, float bite, float grit)[] FoeWays = { (1.0f, 0.55f, 1.0f), (1.25f, 0.2f, 1.4f), (0.8f, 0.75f, 0.7f) };
-        public static readonly string[] FoeHex = { "#E84C5B", "#4FC3F7", "#F2B544" };
+        public static readonly string[] FoeHex = { "#9B7BE8", "#5B8DEF", "#F0605A" };
         public AirFoe Foe(int route) { foreach (var f in A.foes) if (f.route == route) return f; return null; }
 
         /// Your part of the people on a route. Alone it's all of them; two airlines on it bring more people out, and split them.
@@ -37,12 +37,12 @@ namespace PocketPet
             {
                 var f = A.foes[i]; var r = Route(f.route); if (r == null) { A.foes.RemoveAt(i); continue; } string who = Rivals[f.who]; float mine = Share(r) / 1.25f; bool flown = Daily(r.id) > 0;
                 f.grit += flown ? (0.52f - mine) * 1.6f : 0.05f; f.grit = Mathf.Min(f.grit, 1.6f); if (f.price < 0.72f) f.grit -= 0.12f;
-                if (f.grit <= 0 && Dice < 0.7) { A.foes.RemoveAt(i); Fame(0.15f); Say("foeout" + r.id + A.day, "Hank", One(who + " took their name off the " + r.B.Name + " desk this morning. It's all ours again.", who + " is done with " + r.B.Name + ". Somebody left their sign in our trash.", "Guess who isn't flying to " + r.B.Name + " anymore. " + who + ". Guess who still is.")); News(who + " gave up on " + r.B.Name + "."); continue; }
-                if (Dice > 0.45) continue; float was = f.price; if (R.NextDouble() < FoeWays[f.who].bite && f.price > r.price - 0.04f) f.price = Mathf.Max(0.62f, r.price * Rnd(0.82f, 0.96f)); else f.price = Mathf.Clamp(Mathf.Lerp(f.price, FoeWays[f.who].good * Rnd(0.95f, 1.1f), 0.5f), 0.62f, 1.6f);
+                if (AtWar(f.who)) { f.price = Mathf.Max(0.55f, Mathf.Min(f.price, r.price * 0.8f)); f.grit = Mathf.Max(f.grit, 0.2f); continue; } if (f.grit <= 0 && Dice < 0.7) { A.foes.RemoveAt(i); Fame(0.15f); Say("foeout" + r.id + A.day, "Hank", One(who + " took their name off the " + r.B.Name + " desk this morning. It's all ours again.", who + " is done with " + r.B.Name + ". Somebody left their sign in our trash.", "Guess who isn't flying to " + r.B.Name + " anymore. " + who + ". Guess who still is.")); News(who + " gave up on " + r.B.Name + "."); continue; }
+                if (Dice > 0.45 || Quiet(f.who)) continue; float was = f.price; if (R.NextDouble() < FoeWays[f.who].bite && f.price > r.price - 0.04f) f.price = Mathf.Max(0.62f, r.price * Rnd(0.82f, 0.96f)); else f.price = Mathf.Clamp(Mathf.Lerp(f.price, FoeWays[f.who].good * Rnd(0.95f, 1.1f), 0.5f), 0.62f, 1.6f);
                 if (was - f.price > 0.09f && flown && Dice < 0.6) Say("foecut" + r.id + A.day, "Hank", One(who + " cut their price to " + r.B.Name + ". " + Percent(r.price, f.price), "There's a man outside our desk with a " + who + " sandwich board. " + r.B.Name + ", cheap. " + Percent(r.price, f.price)));
             }
             if (A.foes.Count >= Mathf.Min(4, 1 + A.trips / 90) || Dice > 0.13 + A.fame * 0.012) return; AirRoute best = null; float most = 0; foreach (var r in A.routes) { if (Foe(r.id) != null || r.flown < 14 || r.B.Near || r.earned <= 0 || Daily(r.id) == 0) continue; float k = r.full * Mathf.Sqrt(r.earned) * Rnd(0.4f, 1); if (k > most) { most = k; best = r; } } if (best == null) return;
-            int w = R.Next(3); for (int i = 0; i < 3 && A.foes.FindAll(x => x.who == w).Count > 1; i++) w = (w + 1) % 3; var foe = new AirFoe { route = best.id, who = w, since = A.day, grit = FoeWays[w].grit * Rnd(0.8f, 1.2f), price = Mathf.Clamp(best.price * Rnd(0.85f, 1.02f) * (w == 1 ? 1.15f : 1), 0.65f, 1.6f) }; A.foes.Add(foe);
+            int w = Loud(); if (w < 0) return; for (int i = 0; i < 3 && (Quiet(w) || A.foes.FindAll(x => x.who == w).Count > 1); i++) w = (w + 1) % 3; if (Quiet(w)) return; var foe = new AirFoe { route = best.id, who = w, since = A.day, grit = FoeWays[w].grit * Rnd(0.8f, 1.2f), price = Mathf.Clamp(best.price * Rnd(0.85f, 1.02f) * (w == 1 ? 1.15f : 1), 0.65f, 1.6f) }; A.foes.Add(foe);
             Say("foein" + best.id + A.day, "Hank", One(Rivals[w] + " just put a plane on " + best.B.Name + ". Our route. " + Percent(best.price, foe.price), "You'll want to see this. " + Rivals[w] + " is flying to " + best.B.Name + " now, same hour as us. " + Percent(best.price, foe.price), Rivals[w] + " bought every billboard on the way to the airport. \"" + best.B.Name + ", but better.\"")); News(Rivals[w] + " started flying to " + best.B.Name + ".");
         }
         static string Percent(float mine, float theirs) { int d = Mathf.RoundToInt((theirs / mine - 1) * 100); return d < -2 ? "They're " + -d + "% cheaper than us." : d > 2 ? "They're " + d + "% dearer than us." : "Same price as us."; }

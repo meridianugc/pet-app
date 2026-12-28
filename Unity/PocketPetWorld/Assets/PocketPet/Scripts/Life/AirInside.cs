@@ -305,7 +305,7 @@ namespace PocketPet
 
         // ---------- The pier ----------
 
-        public const int Shops = 12; const float ShopLong = 14, ShopStep = 24;
+        public const int Shops = 12; const float ShopLong = 14; public const float ShopStep = 24;
         static readonly (string name, string hex, string floor, string floorHex)[] Fronts = { ("RUNWAY COFFEE", "#3E2A20", "planks", "#8A6340"), ("CLOUD NINE BOOKS", "#2A4A52", "planks", "#6E4A30"), ("LITTLE WINGS TOYS", "#8E5CC4", "planks", "#C49A66"), ("NOODLE HANGAR", "#A8322A", "tile", "#D9D2C8"), ("RESTROOMS", "#2D5F8A", "tile", "#D3D6D2"), ("SHADES", "#1E2430", "terrazzo", "#D3D6D2"), ("KIDS' FIELD", "#1F9E8A", "carpet", "#7FBF6A"), ("CHARGE UP", "#E8742A", "carpet", "#4A5566"), ("THE HOLDING PATTERN", "#4A2E1E", "planks", "#5A3A26"), ("PINECREST OUTFITTERS", "#3F5E3A", "planks", "#8A6340"), ("BEFORE THE JETS", "#12315E", "carpet", "#3B4452"), ("QUIET ROOM", "#4B5B6B", "carpet", "#5D6B7A"), ("SLICE OF SKY", "#C8452F", "tile", "#E6DFD0"), ("GOLDEN HOUR", "#3A2A18", "carpet", "#4A3428"), ("SKY SPA", "#3F7F7A", "planks", "#B99A72"), ("PETALS & STEM", "#4C7F55", "planks", "#A88458"), ("FREE PLAY", "#3A2A6B", "carpet", "#231E38"), ("YOUR NAME HERE", "#5B6470", "tile", "#A9A59C") };
         public static float ShopZ(Plan p, int i) => p.Z1 + 11 + i * ShopStep;
 

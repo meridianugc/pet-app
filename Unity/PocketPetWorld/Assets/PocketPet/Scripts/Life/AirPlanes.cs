@@ -8,7 +8,7 @@ namespace PocketPet
     [Serializable]
     public class OwnedPlane
     {
-        public string id, tail;                                          // the model, and the number on its side
+        public string id, tail; public bool prize;                                          // the model, and the number on its side
         public string name = "", body = "#F4F5F7", fin = "#12315E", stripe = "#2D6CDF", engine = "#12315E";
         public int stand;                                               // her number on Fleet Row, counted from 1
         public int gate;                                                // her gate at Maple International, counted from 1, if you rent her one

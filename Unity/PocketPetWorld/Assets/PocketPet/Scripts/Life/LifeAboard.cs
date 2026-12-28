@@ -60,7 +60,14 @@ namespace PocketPet
         {
             var o = inCabin = new CabinVisit { St = st, Ship = ship, C = c, Me = c.Start, Yaw = c.StartYaw, Eye = c.Start.y + c.Tall, Far = Rig.Cam.farClipPlane, Near = Rig.Cam.nearClipPlane, Fov = Rig.Cam.fieldOfView };
             if (st.T != null) st.T.gameObject.SetActive(false); ship.gameObject.SetActive(true); ship.enabled = true; ship.Close(true); c.T.gameObject.SetActive(true);
-            AirSounds.Cabin(true); garageRide = true; You.gameObject.SetActive(false); Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Hud.SetFight(true); Hud.Stick.Unlock(); offerShown = null;
+            AirSounds.Cabin(true); garageRide = true; You.gameObject.SetActive(false); Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Hud.SetFight(true); Hud.Stick.Unlock(); offerShown = null; Greeter(st, c);
+        }
+
+        /// Somebody from your own cabin crew, across from the door, in your colors.
+        void Greeter(Stood st, AirCabin c)
+        {
+            if (st.Own == null || !AirOn || st.S.SitOnly || Airline.Small(st.S)) return; var hands = Air.Crew(st.Own, 1); if (hands.Count == 0) return; float x = c.Start.x, side = c.Start.x <= 0 ? 1 : -1; foreach (var s in c.Strips) if (c.Start.z > s.Z0 - 0.05f && c.Start.z < s.Z1 + 0.05f && Mathf.Abs(s.Y1 - c.Start.y) < 0.3f) { float to = side > 0 ? s.X1 - 0.12f : s.X0 + 0.12f; if (Mathf.Abs(to - c.Start.x) > Mathf.Abs(x - c.Start.x)) x = to; }
+            if (Mathf.Abs(x - c.Start.x) < 1.1f) return; var h = hands[UnityEngine.Random.Range(0, hands.Count)]; var who = Avatar.Spawn(c.T, h.look % 2 == 0 ? "Suit_Male" : "Suit_Female", h.look % 5, h.look / 7 % 6, Avatar.Dyed(Save.airline.hex), 1, h.name); who.transform.localPosition = new Vector3(x, c.Start.y, c.Start.z); who.transform.localRotation = Quaternion.Euler(0, -90 * side, 0); who.Play("idle"); if (UnityEngine.Random.value < 0.6f) NpcLine(who, h.mood < 40 ? Pick("Oh. It's you.", "Welcome aboard. I guess.") : Pick("Welcome aboard. Watch your head.", "She's all ready for you.", "Coffee's fresh. Don't ask how fresh.", "Morning, boss. Or evening. I've lost track.", "I saved you a window."), 3.5f);
         }
 
         /// The outside again: your feet on the ground at the bottom of the steps.
