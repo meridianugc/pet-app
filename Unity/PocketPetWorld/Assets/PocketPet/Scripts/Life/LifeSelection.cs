@@ -25,7 +25,7 @@ namespace PocketPet
         const int LakeRole = 7, LakeRaid = 8;
         static readonly int[] LakeScored = { 0, 1, 2, 3, 4, 5, 6, 8 };
 
-        bool lakeOn, lakeRide, lakeNoGun, lakeBusy; int lakeDay, lakeStep; float lakeAt, lakeCap = 99, lakeClock, lakePenalty; int lakeShots, lakeHits, lakeHosts, lakeTook;
+        bool lakeOn, lakeRide, lakeNoGun, lakeBusy; int lakeDay, lakeStep; float lakeAt, lakeCap = 99, lakeClock, lakePenalty, lakeFar = 900; int lakeShots, lakeHits, lakeHosts, lakeTook;
         Transform lakeLoose;
         // Where each of the four stands (nobody: they follow you as on a contract), and how quickly they get there.
         readonly (Vector3 at, float yaw)?[] lakePosts = new (Vector3, float)?[4]; float lakePace = 1.9f;
@@ -58,6 +58,7 @@ namespace PocketPet
             You.Look.Rebuild(Save.body, Save.skin, Save.hair, 111, 111, 104, 1, 0); You.Hands?.Restart(); ArmyKit.Hat(You.Look, ArmyKit.Helmet);
             issuedGun = IssuedGun(); if (!Save.guns.Contains(issuedGun)) { Save.guns.Add(issuedGun); Save.armyIssued = issuedGun; }
             Save.gun = issuedGun; You.Grid = deployMap.Grid; You.Place(deployMap.FobSpawn, 0); DressDeployVest();
+            lakeFar = Rig.Cam.farClipPlane; Rig.Cam.farClipPlane = 1700;      // the hills are a long way out
             LakeSetUp(day);
             for (int i = 0; i < 4; i++) yield return null;
             Resources.UnloadUnusedAssets();
@@ -82,7 +83,7 @@ namespace PocketPet
         }
 
         /// Everything the camp put up, before you go home.
-        void LakeGone() { if (!lakeOn) return; LakeClear(); lakeOn = false; WarProps.Free(); }
+        void LakeGone() { if (!lakeOn) return; LakeClear(); lakeOn = false; Rig.Cam.farClipPlane = lakeFar; WarProps.Free(); }
 
         void LakeSetUp(int day)
         {
@@ -268,7 +269,7 @@ namespace PocketPet
         void RangeDay()
         {
             LakeStand(24.5f, 33.6f, 0); foreach (var (x, z, host, slide) in RangePops) AddPop(x, z, host, 0, slide); rangeWave = -1; rangeNext = 0;
-            Post(0, 26.6f, 32.4f, -20); Post(1, 20.6f, 31.6f, 0); Post(2, 17.4f, 31.4f, 15); Post(3, 30.4f, 31.8f, -10); objectiveText = "Shooting test"; ShowObjective();
+            Post(0, 29.2f, 32.6f, -25); Post(1, 20.6f, 31.6f, 0); Post(2, 17.4f, 31.4f, 15); Post(3, 31.6f, 31.2f, -10); objectiveText = "Shooting test"; ShowObjective();
             Radio("Dalton", "Black boards shoot back. Blue ones don't. Breathe out, then press.", 4.4f);
         }
 
@@ -366,7 +367,7 @@ namespace PocketPet
 
         void RaidDay()
         {
-            paintOn = true; LakeStand(56, 100, 0); for (int i = 0; i < 4; i++) { squad[i].Body.transform.position = K(52 + i * 2.6f, 97.4f); }
+            paintOn = true; LakeStand(56, 100, 0); for (int i = 0; i < 4; i++) { squad[i].Body.transform.position = K(new[] { 52.6f, 59.6f, 50.4f, 61.8f }[i], 100.6f); }
             var spots = new List<Vector2>(RaidSpots); for (int i = 0; i < 8; i++) { int k = Random.Range(0, spots.Count); var s = spots[k]; spots.RemoveAt(k); var f = Talon(K(s.x, s.y), true, 60); f.Body.transform.rotation = Quaternion.Euler(0, Random.Range(120, 240), 0); f.NextShot = Time.time + 3; }
             raidMan = Avatar.Spawn(lakeLoose, "Casual_Male", 3, 5, 0, 2, "The man in the back room"); raidMan.transform.SetPositionAndRotation(K(63.6f, 143.4f), Quaternion.Euler(0, 215, 0)); raidMan.Play("idle", true, true); var pose = WoundPose.On(raidMan); pose.Now = WoundPose.Shape.Kneel; pose.Arms = WoundPose.Hands.Head;
             SetObjective(K(56.5f, 111), "In through the gate"); Radio("Dalton", "Paint in the magazines, so nobody dies of it. One man in the big house, back room. Bring him out.", 4.8f);
@@ -378,8 +379,8 @@ namespace PocketPet
             if (paintHits >= 5) { lakeBusy = true; Radio("Dalton", "You're more paint than man. Everybody back to the start.", 3); StartCoroutine(LakeOver(LakeRaid)); return; }
             switch (lakeStep)
             {
-                case 0: if (z > 112) { LakeStepTo(1); SetObjective(K(56.5f, 131), "Get to the big house"); Radio("Boone", "They heard that. Everybody heard that.", 2.4f); } break;
-                case 1: if (z > 131) { LakeStepTo(2); SetObjective(raidMan.transform.position, "Find the man in the back room"); } break;
+                case 0: if (z > 109.5f) { LakeStepTo(1); SetObjective(K(56.5f, 131), "Get to the big house"); Radio("Boone", "They heard that. Everybody heard that.", 2.4f); } break;
+                case 1: if (z > 129.5f) { LakeStepTo(2); SetObjective(raidMan.transform.position, "Find the man in the back room"); } break;
                 case 2: if (Near(raidMan.transform.position, 1.9f)) { jobButtonUp = false; if (HoldFor(dt, 1.4f, "scissors", null)) { WoundPose.Off(raidMan); ShowScoreButton(null); LakeStepTo(3); SetObjective(K(56.5f, 107), "Bring him out"); NpcLine(raidMan, "I was only paid for two hours of this.", 2.8f); RaidBack(); } else jobButtonUp = false; } else { jobButtonUp = false; ShowScoreButton(null); } break;
                 case 3:
                     var to = Flat(me - raidMan.transform.position); float d = to.magnitude; if (d > 1.7f) { var step = to / d * Mathf.Min(d > 5 ? 4.6f : 3, (d - 1.5f) / Mathf.Max(dt, 1e-3f)) * dt; if (WalkableHere(raidMan.transform.position + step)) raidMan.transform.position += step; else { var side = Quaternion.Euler(0, 70, 0) * step; if (WalkableHere(raidMan.transform.position + side)) raidMan.transform.position += side; else if (d > 9) raidMan.transform.position = me - You.transform.forward; } raidMan.transform.rotation = Quaternion.Slerp(raidMan.transform.rotation, Quaternion.LookRotation(to), dt * 8); raidMan.Play(d > 4 ? "run" : "walk", false, true); } else raidMan.Play("idle", false, true);

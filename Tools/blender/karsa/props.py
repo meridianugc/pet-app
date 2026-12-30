@@ -102,40 +102,107 @@ def popfoot():
 
 def roadcar():      # a dead car to push out of the way, along y
     import camp; camp.wreck(68, 24, math.pi / 2, '#5E4636', 3, block=False); G.solid.clear()
-def sparetire():
-    a = np.linspace(0, 2 * math.pi, 25); b = np.linspace(0, 2 * math.pi, 11); u, v = np.meshgrid(a, b, indexing='ij'); w = np.sign(np.cos(v)) * np.abs(np.cos(v)) ** .6; h = np.sign(np.sin(v)) * np.abs(np.sin(v)) ** .6
-    G.grid(np.stack([.17 * h, (.40 + .13 * w) * np.cos(u), (.40 + .13 * w) * np.sin(u)], 2), 'metal', rgb('#1E1D1B')); tube([(-.08, 0, 0), (0, 0, 0), (.08, 0, 0)], .28, 'metal', rgb('#6E7258'), 20, caps=True); [tube([(-.1, .15 * math.cos(q), .15 * math.sin(q)), (0, .15 * math.cos(q), .15 * math.sin(q)), (.1, .15 * math.cos(q), .15 * math.sin(q))], .016, 'metal', rgb('#3A372F'), 6, caps=True) for q in np.arange(0, 6.2, 1.047)]
-    for q in np.arange(0, 6.28, .21): cbox((0, .535 * math.cos(q), .535 * math.sin(q)), (.30, .05, .03), 'metal', rgb('#191817'), (q - math.pi / 2, 0, 0), ch=.004, small=True)
+def sparetire(): truckwheel()
+def guntruck():      # Harrow's armored truck, nose toward +y, ground at 0. Smooth paint is 'cloth' (no picture), the wheels are their own thing
+    sand = rgb('#A08A64'); dk = rgb('#8C7856'); blk = rgb('#1D1C1A'); glass = rgb('#22303A'); steel = rgb('#4A4740'); M = 'cloth'; r = random.Random(12)
+    def block(rows, col):      # y stations: each (y, half width low, z low, half width mid, z mid, half width top, z top)
+        P = [np.array([(-a, y, z0), (-b, y, zm), (-c, y, z1), (c, y, z1), (b, y, zm), (a, y, z0)]) for y, a, z0, b, zm, c, z1 in rows]
+        for p, q in zip(P, P[1:]):
+            for i in range(6): j = (i + 1) % 6; put(M, [[p[i], p[j], q[j]], [p[i], q[j], q[i]]], col)
+        for p, f in ((P[0], 1), (P[-1], -1)): put(M, [[p[0], p[i + 1], p[i]][::f] for i in range(1, 5)], col)
+    # the V under it, the crew box, the hood
+    hull([(x, y, z) for y in (-2.85, 2.7) for x, z in ((-.35, .62), (.35, .62), (-1.05, 1.12), (1.05, 1.12))], M, dk, small=False)
+    block([(-3.0, 1.12, 1.05, 1.24, 1.62, 1.05, 2.62), (-2.9, 1.18, 1.0, 1.28, 1.62, 1.10, 2.72), (.55, 1.18, 1.0, 1.28, 1.62, 1.10, 2.72), (1.16, 1.16, 1.0, 1.25, 1.60, 1.12, 1.95)], sand)
+    block([(1.10, 1.10, 1.0, 1.14, 1.50, 1.02, 1.90), (2.72, 1.02, 1.0, 1.04, 1.44, .92, 1.70), (3.02, .92, 1.02, .94, 1.36, .82, 1.52)], sand)
+    F = lambda pts, col, o: put(M, [[np.array(pts[0]) + o, np.array(pts[i]) + o, np.array(pts[i + 1]) + o] for i in range(1, len(pts) - 1)], col, small=True)
+    def quad(a, b, c, d, col, fr=.035, lift=.012):      # a pane in a raised frame, seen from the side a b c d runs round
+        a, b, c, d = (np.array(q, float) for q in (a, b, c, d)); n = np.cross(b - a, d - a); n /= np.linalg.norm(n); F([a, b, c, d], col, n * lift)
+        for p, q in ((a, b), (b, c), (c, d), (d, a)): tube([p + n * lift, q + n * lift], fr, M, blk, 5)
+    # windshield in two, side windows, doors
+    for s in (-1, 1):
+        xs = (.05, .98) if s > 0 else (-.98, -.05); lo, hi = (1.16 - .061 * 1.1, 1.95 + .077 * 1.1), (1.16 - .061 * 8.9, 1.95 + .077 * 8.9)
+        quad((xs[1], *lo), (xs[0], *lo), (xs[0], *hi), (xs[1], *hi), glass)
+        side = lambda y, z: (s * (np.interp(z, [1.0, 1.62, 2.72], [1.18, 1.28, 1.10]) + .004), y, z)
+        def pane(ya, yb, za, zb): q = [side(ya, za), side(yb, za), side(yb, zb), side(ya, zb)]; quad(*(q if s > 0 else q[::-1]), glass)
+        pane(-.04, .52, 1.92, 2.38); pane(-1.25, -.62, 1.98, 2.40); pane(-2.35, -1.72, 1.98, 2.40)
+        for y in (-.18, .70): tube([side(y, 1.10), side(y, 1.62), side(y, 2.46)], .011, M, steel, 5)
+        tube([side(-.18, 2.46), side(.70, 2.46)], .011, M, steel, 5); tube([side(-.18, 1.10), side(.70, 1.10)], .011, M, steel, 5)
+        for z in (1.3, 1.62, 2.2): cbox(side(.72, z), (.05, .10, .12), M, steel, ch=.012, small=True)
+        cbox(np.array(side(-.06, 1.72)) + (s * .035, 0, 0), (.03, .20, .035), M, blk, ch=.006, small=True)
+        # step, bins, mudguards, mirror, tow eyes
+        cbox((s * 1.20, .28, .72), (.26, .86, .05), M, steel, ch=.01); [cbox((s * 1.18, .28 + e * .36, .86), (.05, .05, .28), M, steel, ch=.006) for e in (-1, 1)]
+        for y, l in ((-.62, .62),): cbox((s * 1.30, y, 1.24), (.24, l, .42), M, dk, ch=.02); cbox((s * 1.425, y, 1.30), (.02, .12, .06), M, blk, ch=.004)
+        for y in (1.9, -1.85):
+            a = np.linspace(-.15, math.pi + .15, 12); o = [(y + math.cos(q) * .70, .60 + math.sin(q) * .66) for q in a]
+            G.grid(np.array([[(s * .92, u, v) for u, v in o], [(s * 1.42, u, v) for u, v in o]]), M, dk, both=True); tube([(s * 1.42, u, v) for u, v in o], .02, M, blk, 5)
+            cbox((s * 1.18, y - .80, .52), (.44, .02, .40), M, blk, ch=.004)
+        tube([(s * 1.10, 1.0, 2.05), (s * 1.42, 1.18, 2.12), (s * 1.46, 1.18, 2.02)], .018, M, blk, 6); cbox((s * 1.47, 1.17, 1.90), (.20, .06, .34), M, blk, ch=.02); cbox((s * 1.47, 1.136, 1.90), (.16, .006, .29), M, rgb('#8FA3AD'), ch=0)
+        tube([(s * .62, 3.02, .98), (s * .62, 3.18, .98), (s * .62, 3.18, 1.10), (s * .62, 3.04, 1.12)], .024, M, steel, 7)
+        # lamps in cages
+        tube([(s * .74, 3.0, 1.26), (s * .74, 3.05, 1.26)], .105, M, blk, 14, caps=True); tube([(s * .74, 3.05, 1.26), (s * .74, 3.066, 1.26)], .085, M, rgb('#E9E2C8'), 14, caps=True); [cbox((s * .74 + e, 3.09, 1.26), (.012, .012, .24), M, blk, ch=0) for e in (-.05, .05)]; cbox((s * .74, 3.09, 1.26), (.24, .012, .012), M, blk, ch=0)
+        cbox((s * 1.0, -3.02, 1.22), (.10, .05, .20), M, blk, ch=.008); cbox((s * 1.0, -3.05, 1.27), (.075, .02, .075), M, rgb('#B3271C'), ch=.006); cbox((s * 1.0, -3.05, 1.18), (.075, .02, .06), M, rgb('#D88A2A'), ch=.006)
+    for i in range(9): cbox((-.48 + i * .12, 3.03, 1.27), (.045, .05, .30), M, blk, ch=.004)
+    cbox((0, 3.10, .92), (2.2, .16, .22), M, steel, ch=.03); tube([(-.22, 3.2, .92), (.22, 3.2, .92)], .07, M, rgb('#6A655A'), 12, caps=True); [tube([(x, 3.14, .8), (x, 3.24, 1.35), (x, 3.12, 1.62)], .03, M, blk, 7) for x in (-.5, .5)]; tube([(-.5, 3.24, 1.35), (.5, 3.24, 1.35)], .03, M, blk, 7)
+    for x in (-.5, 0, .5): cbox((x, 1.9, 1.83), (.30, .5, .02), M, dk, (-.115, 0, 0), ch=.004); [cbox((x, 1.74 + k * .08, 1.86 - k * .010), (.26, .02, .012), M, blk, (-.115, 0, 0), ch=0) for k in range(5)]
+    # the back: one big door with its hinges and bars, a window, spare wheel, ladder, cans, step
+    B = lambda x, z, d=0: (x, -3.0 - d + np.interp(z, [1.05, 1.62, 2.62], [0, 0, 0]), z)
+    cbox(B(-.10, 1.80, .03), (1.02, .06, 1.36), M, dk, ch=.02); quad((-.36, -3.07, 2.02), (.16, -3.07, 2.02), (.16, -3.07, 2.34), (-.36, -3.07, 2.34), glass, lift=.004)
+    for z in (1.30, 1.72, 2.26): tube([(.46, -3.09, z - .08), (.46, -3.09, z + .08)], .032, M, steel, 9, caps=True); cbox((.30, -3.075, z), (.34, .025, .07), M, steel, ch=.006)
+    tube([(-.52, -3.08, 1.45), (-.52, -3.13, 1.47), (-.52, -3.13, 1.85), (-.52, -3.08, 1.87)], .016, M, blk, 6); cbox((-.40, -3.08, 1.66), (.22, .03, .06), M, blk, ch=.006)
+    for x in (-.98, -.74): tube([(x, -3.08, 1.1), (x, -3.10, 2.62), (x, -2.96, 2.80), (x, -2.7, 2.80)], .017, M, blk, 6)
+    for z in np.arange(1.25, 2.6, .27): tube([(-.98, -3.10, z), (-.74, -3.10, z)], .014, M, blk, 5)
+    cbox((0, -3.12, .80), (1.5, .30, .05), M, steel, ch=.01); [cbox((e * .6, -3.05, .92), (.05, .14, .24), M, steel, ch=.006) for e in (-1, 1)]; cbox((0, -3.0, .98), (2.1, .10, .16), M, steel, ch=.02)
+    for k in range(2): cbox((.80, -3.10, 1.46 + k * .40), (.30, .16, .36), M, rgb('#5D6247'), ch=.03); cbox((.80, -3.185, 1.46 + k * .40), (.18, .008, .22), M, rgb('#4C5139'), ch=0); tube([(.72, -3.10, 1.66 + k * .40), (.88, -3.10, 1.66 + k * .40)], .014, M, blk, 5)
+    cbox((.80, -3.20, 1.66), (.34, .02, .05), M, blk, ch=.003)
+    # the roof: rack with rolls, hatch ring, shield and gun, whips
+    for x in (-.95, .95): tube([(x, -2.8, 2.92), (x, -.9, 2.92)], .018, M, blk, 6); [tube([(x, y, 2.70), (x, y, 2.92)], .014, M, blk, 5) for y in (-2.8, -1.85, -.9)]
+    for y in (-2.8, -2.32, -1.85, -1.38, -.9): tube([(-.95, y, 2.92), (.95, y, 2.92)], .014, M, blk, 5)
+    for i, (x, y, w, l, h, c) in enumerate([(-.5, -2.3, .75, .85, .34, '#6E6448'), (.42, -2.45, .85, .55, .28, '#5D6247'), (.45, -1.75, .7, .62, .24, '#7A7052'), (-.45, -1.45, .8, .5, .30, '#645A40')]): cbox((x, y, 2.93 + h / 2), (w, l, h), M, rgb(c), (0, 0, r.gauss(0, .08)), ch=.07); [cbox((x + e * w * .27, y, 2.94 + h / 2), (.04, l + .02, h + .02), M, rgb('#2E2C24'), ch=.03) for e in (-1, 1)]
+    a = np.linspace(0, 2 * math.pi, 25); tube(np.stack([.48 * np.cos(a), -.18 + .48 * np.sin(a), np.full(25, 2.77)], 1), .045, M, steel, 7)
+    for s in (-1, 1): cbox((s * .42, .20, 3.06), (.42, .03, .56), M, sand, (0, 0, -s * .5), ch=.01); cbox((s * .55, -.22, 3.02), (.03, .62, .48), M, sand, ch=.01)
+    cbox((0, .42, 3.06), (.09, .60, .12), M, blk, ch=.015); tube([(0, .7, 3.07), (0, 1.55, 3.07)], .026, M, blk, 9, caps=True); tube([(0, .7, 3.07), (0, 1.1, 3.07)], .042, M, steel, 9); cbox((-.16, .38, 3.02), (.20, .26, .18), M, rgb('#5D6247'), ch=.012); tube([(0, .30, 2.78), (0, .30, 3.02)], .035, M, steel, 8)
+    for x, h in ((-1.0, 2.1), (1.0, 1.5)): tube([(x, -2.75, 2.7), (x, -2.78, 2.7 + h * .5), (x, -2.95, 2.7 + h)], [.022, .008, .005], M, blk, 5)
+    tube([(1.22, .95, 1.62), (1.30, .95, 1.85), (1.30, .95, 2.75), (1.30, .85, 2.90)], .055, M, steel, 10); tube([(1.30, .95, 1.95), (1.30, .95, 2.6)], .075, M, rgb('#6A655A'), 10)
+    for s in (-1, 1):
+        for y in np.arange(-2.75, .7, .23): cbox((s * 1.115, y, 2.66), (.02, .028, .028), M, dk, ch=.006, small=True)
+def truckwheel():      # outside toward +x, turning round x
+    a = np.linspace(0, 2 * math.pi, 33); b = np.linspace(0, 2 * math.pi, 13); u, v = np.meshgrid(a, b, indexing='ij'); w = np.sign(np.cos(v)) * np.abs(np.cos(v)) ** .6; h = np.sign(np.sin(v)) * np.abs(np.sin(v)) ** .6
+    P = np.stack([.18 * h, (.43 + .13 * w) * np.cos(u), (.43 + .13 * w) * np.sin(u)], 2); c = np.stack([0 * u, .43 * np.cos(u), .43 * np.sin(u)], 2); G.grid(P, 'cloth', rgb('#23211E'), P - c)
+    for q in np.arange(0, 6.28, .157):
+        for s in (-1, 1): cbox((s * .085, .565 * math.cos(q + s * .04), .565 * math.sin(q + s * .04)), (.17, .06, .03), 'cloth', rgb('#1B1A18'), (q - math.pi / 2, 0, 0), ch=.006, small=True)
+    tube([(-.12, 0, 0), (.06, 0, 0)], .305, 'cloth', rgb('#7C6B4C'), 24, caps=True); tube([(.05, 0, 0), (.13, 0, 0)], [.30, .315], 'cloth', rgb('#8C7856'), 24); tube([(.06, 0, 0), (.15, 0, 0), (.17, 0, 0)], [.11, .10, .07], 'cloth', rgb('#5E5340'), 14, caps=True)
+    for q in np.arange(0, 6.2, .785): tube([(.05, .19 * math.cos(q), .19 * math.sin(q)), (.085, .19 * math.cos(q), .19 * math.sin(q))], .020, 'cloth', rgb('#34302A'), 6, caps=True)
+    for q in np.arange(.39, 6.6, .785): tube([(.055, .25 * math.cos(q), .25 * math.sin(q)), (.064, .25 * math.cos(q), .25 * math.sin(q))], .030, 'cloth', rgb('#1D1C1A'), 9, caps=True)
 def ruck():      # the pack on your back
     r = random.Random(3); cbox((0, 0, 0), (.40, .24, .60), 'cloth', rgb('#6E6448'), ch=.07, jit=.01, rnd=r); cbox((0, -.01, .33), (.42, .27, .12), 'cloth', rgb('#7A7052'), ch=.05); cbox((0, .15, -.10), (.28, .09, .28), 'cloth', rgb('#645A40'), ch=.03); [cbox((e * .23, 0, -.08), (.09, .17, .30), 'cloth', rgb('#645A40'), ch=.03) for e in (-1, 1)]; tube([(-.28, 0, .45), (0, 0, .46), (.28, 0, .45)], .085, 'cloth', rgb('#8A7E5C'), 12, caps=True); [cbox((e * .12, .135, .1), (.035, .02, .50), 'cloth', rgb('#3E3A2C'), ch=.004) for e in (-1, 1)]
 
 def jumpplane():
     """the company's freighter, hollow, with its ramp down: floor at 0, the ramp's hinge at y 0, her nose toward +y"""
     r = random.Random(5); R = 1.75; L = 11.5; olive = rgb('#5F6454'); a = np.linspace(-.42, math.pi + .42, 19); prof = [(R * math.cos(q), 1.05 + R * .98 * math.sin(q)) for q in a]
-    ys = np.linspace(0, L, 13); P = np.array([[(x, y, z) for x, z in prof] for y in ys]); G.grid(P, 'metal', rgb('#8D9184'), -np.stack([P[..., 0], 0 * P[..., 0], P[..., 2] - 1.05], 2) / R); Q = P * (1.07, 1, 1) + (0, 0, .05); G.grid(Q, 'metal', olive, np.stack([P[..., 0], 0 * P[..., 0], P[..., 2] - 1.05], 2) / R)
+    ys = np.linspace(0, L, 13); P = np.array([[(x, y, z) for x, z in prof] for y in ys]); G.grid(P, 'cloth', rgb('#8D9184'), -np.stack([P[..., 0], 0 * P[..., 0], P[..., 2] - 1.05], 2) / R); Q = P * (1.07, 1, 1) + (0, 0, .05); G.grid(Q, 'cloth', olive, np.stack([P[..., 0], 0 * P[..., 0], P[..., 2] - 1.05], 2) / R)
     for y in np.arange(.3, L, 1.1):      # ribs, and webbing seats between them
-        tube(np.array([(x * .965, y, 1.05 + (z - 1.05) * .965) for x, z in prof]), .035, 'metal', rgb('#6E7266'), 5)
-        for s in (-1, 1): cbox((s * 1.33, y + .5, .46), (.42, .95, .03), 'cloth', rgb('#8E3A2C'), ch=.01); cbox((s * 1.56, y + .5, .86), (.03, .95, .62), 'cloth', rgb('#8E3A2C'), ch=.01); cbox((s * 1.14, y + .5, .24), (.03, .03, .46), 'metal', rgb('#55524A'), ch=0)
-    cbox((0, L / 2, -.05), (3.25, L, .09), 'metal', rgb('#6A6C64'), ch=0); cbox((0, L / 2, -.42), (3.0, L, .6), 'metal', olive, ch=.25)
-    for y in np.arange(.4, L, .55): cbox((0, y, .003), (2.0, .05, .015), 'metal', rgb('#4E5048'), ch=0)
-    for s in (-1, 1): tube([(s * .55, .2, 2.62), (s * .55, L / 2, 2.62), (s * .55, L - .3, 2.62)], .012, 'metal', rgb('#B8B4A6'), 5); cbox((s * 1.0, L / 2, .012), (.05, L, .012), 'metal', rgb('#D8C23A'), ch=0)
-    c = [(x, L, z) for x, z in prof]; put('metal', [[(0, L, 1.05), c[i], c[i + 1]] for i in range(len(c) - 1)] + [[(0, L, 1.05), c[i + 1], c[i]] for i in range(len(c) - 1)], rgb('#7C8074')); cbox((0, L - .06, 1.0), (.8, .06, 1.9), 'metal', rgb('#6A6C64'), ch=.03)
+        tube(np.array([(x * .965, y, 1.05 + (z - 1.05) * .965) for x, z in prof]), .035, 'cloth', rgb('#6E7266'), 5)
+        for s in (-1, 1): cbox((s * 1.33, y + .5, .46), (.42, .95, .03), 'cloth', rgb('#8E3A2C'), ch=.01); cbox((s * 1.56, y + .5, .86), (.03, .95, .62), 'cloth', rgb('#8E3A2C'), ch=.01); cbox((s * 1.14, y + .5, .24), (.03, .03, .46), 'cloth', rgb('#55524A'), ch=0)
+    cbox((0, L / 2, -.05), (3.25, L, .09), 'cloth', rgb('#6A6C64'), ch=0); cbox((0, L / 2, -.42), (3.0, L, .6), 'cloth', olive, ch=.25)
+    for y in np.arange(.4, L, .55): cbox((0, y, .003), (2.0, .05, .015), 'cloth', rgb('#4E5048'), ch=0)
+    for s in (-1, 1): tube([(s * .55, .2, 2.62), (s * .55, L / 2, 2.62), (s * .55, L - .3, 2.62)], .012, 'cloth', rgb('#B8B4A6'), 5); cbox((s * 1.0, L / 2, .012), (.05, L, .012), 'cloth', rgb('#D8C23A'), ch=0)
+    c = [(x, L, z) for x, z in prof]; put('cloth', [[(0, L, 1.05), c[i], c[i + 1]] for i in range(len(c) - 1)] + [[(0, L, 1.05), c[i + 1], c[i]] for i in range(len(c) - 1)], rgb('#7C8074')); cbox((0, L - .06, 1.0), (.8, .06, 1.9), 'cloth', rgb('#6A6C64'), ch=.03)
     # the ramp, its rams, the light box beside it (the game lights it) and the frame of the hole
-    al = math.atan2(1.0, 3.3); G.cbox((0, -1.65, -.52), (2.7, 3.45, .10), 'metal', rgb('#6A6C64'), (al, 0, 0), ch=.02); [G.cbox((0, -y * math.cos(al), -y * math.sin(al) + .008), (2.3, .06, .03), 'metal', rgb('#C8B43A' if y > 3.0 else '#4E5048'), (al, 0, 0), ch=0) for y in np.arange(.3, 3.4, .42)]
-    for s in (-1, 1): tube([(s * 1.42, .3, 1.9), (s * 1.38, -.8, .8), (s * 1.34, -1.8, -.45)], .04, 'metal', rgb('#B8B4A6'), 8); cbox((s * 1.45, .16, 1.55), (.12, .16, .5), 'metal', rgb('#2A2926'), ch=.02)
+    al = math.atan2(1.0, 3.3); G.cbox((0, -1.65, -.52), (2.7, 3.45, .10), 'cloth', rgb('#6A6C64'), (al, 0, 0), ch=.02); [G.cbox((0, -y * math.cos(al), -y * math.sin(al) + .008), (2.3, .06, .03), 'cloth', rgb('#C8B43A' if y > 3.0 else '#4E5048'), (al, 0, 0), ch=0) for y in np.arange(.3, 3.4, .42)]
+    for s in (-1, 1): tube([(s * 1.42, .3, 1.9), (s * 1.38, -.8, .8), (s * 1.34, -1.8, -.45)], .04, 'cloth', rgb('#B8B4A6'), 8); cbox((s * 1.45, .16, 1.55), (.12, .16, .5), 'cloth', rgb('#2A2926'), ch=.02)
     # outside: nose, tail boom, fin, wings and four engines
-    t = np.linspace(0, 1, 9); b = np.linspace(0, 2 * math.pi, 21); T_, B_ = np.meshgrid(t, b, indexing='ij'); q = np.sqrt(np.clip(1 - T_ ** 2.2, 0, 1)); G.grid(np.stack([np.cos(B_) * q * R * 1.07, L + T_ * 3.4, .95 - .35 * T_ + np.sin(B_) * q * R * 1.02], 2), 'metal', olive)
-    q = 1 - T_ * .8; G.grid(np.stack([np.cos(B_) * q * R * 1.07, -T_ * 7.5 + .02, 1.05 + T_ * 1.5 + np.where(np.sin(B_) > 0, np.sin(B_) * q * R * 1.03, np.sin(B_) * R * .1 * q + (1 - T_) * 1.0)], 2), 'metal', olive, both=True)
+    t = np.linspace(0, 1, 9); b = np.linspace(0, 2 * math.pi, 21); T_, B_ = np.meshgrid(t, b, indexing='ij'); q = np.sqrt(np.clip(1 - T_ ** 2.2, 0, 1)); G.grid(np.stack([np.cos(B_) * q * R * 1.07, L + T_ * 3.4, .95 - .35 * T_ + np.sin(B_) * q * R * 1.02], 2), 'cloth', olive)
+    q = 1 - T_ * .8; G.grid(np.stack([np.cos(B_) * q * R * 1.07, -T_ * 7.5 + .02, 1.05 + T_ * 1.5 + np.where(np.sin(B_) > 0, np.sin(B_) * q * R * 1.03, np.sin(B_) * R * .1 * q + (1 - T_) * 1.0)], 2), 'cloth', olive, both=True)
     def foil(p0, p1, c0, c1, th):
-        e = np.array([(0, 0), (.08, .5), (.3, 1), (.6, .7), (1, 0), (.6, -.25), (.3, -.4), (.08, -.3), (0, 0)]); p0, p1 = np.array(p0, float), np.array(p1, float); up = np.cross([0, 1., 0], (p1 - p0) / np.linalg.norm(p1 - p0)); up *= np.sign(up[2]) if abs(up[2]) > .1 else 1; k = np.linspace(0, 1, 6); G.grid(np.array([[p0 + (p1 - p0) * w - np.array([0, 1., 0]) * x * (c0 + (c1 - c0) * w) + up * y * th * (1 - .5 * w) for x, y in e] for w in k]), 'metal', olive, both=False)
+        e = np.array([(0, 0), (.08, .5), (.3, 1), (.6, .7), (1, 0), (.6, -.25), (.3, -.4), (.08, -.3), (0, 0)]); p0, p1 = np.array(p0, float), np.array(p1, float); up = np.cross([0, 1., 0], (p1 - p0) / np.linalg.norm(p1 - p0)); up *= np.sign(up[2]) if abs(up[2]) > .1 else 1; k = np.linspace(0, 1, 6); G.grid(np.array([[p0 + (p1 - p0) * w - np.array([0, 1., 0]) * x * (c0 + (c1 - c0) * w) + up * y * th * (1 - .5 * w) for x, y in e] for w in k]), 'cloth', olive, both=False)
     for s in (-1, 1):
         foil((s * .8, 8.6, 2.85), (s * 16, 7.8, 3.3), 3.2, 1.7, .22); foil((s * .1, -6.3, 5.9), (s * 5.2, -7.0, 6.0), 1.9, 1.1, .12)
-        for x in (4.6, 9.2): y = 9.4 - x * .03; tube([(s * x, y - 2.8, 2.75), (s * x, y - 1.0, 2.72), (s * x, y + .5, 2.72), (s * x, y + 1.0, 2.72)], [.18, .42, .42, .2], 'metal', rgb('#565B4C'), 14, small=False, caps=True); tube([(s * x, y + 1.0, 2.72), (s * x, y + 1.15, 2.72), (s * x, y + 1.3, 2.72)], [.2, .14, .03], 'metal', rgb('#2A2926'), 10)
+        for x in (4.6, 9.2): y = 9.4 - x * .03; tube([(s * x, y - 2.8, 2.75), (s * x, y - 1.0, 2.72), (s * x, y + .5, 2.72), (s * x, y + 1.0, 2.72)], [.18, .42, .42, .2], 'cloth', rgb('#565B4C'), 14, small=False, caps=True); tube([(s * x, y + 1.0, 2.72), (s * x, y + 1.15, 2.72), (s * x, y + 1.3, 2.72)], [.2, .14, .03], 'cloth', rgb('#2A2926'), 10)
     foil((0, -4.9, 2.9), (0, -7.0, 6.0), 3.0, 1.9, .14)
 def jumpprop():      # one propeller, turning round y
-    for i in range(4): a = i * math.pi / 2; put('metal', [[(.0, 0, 0), (math.cos(a - .05) * 1.75, .06, math.sin(a - .05) * 1.75), (math.cos(a + .07) * 1.75, -.06, math.sin(a + .07) * 1.75)], [(.0, 0, 0), (math.cos(a + .07) * 1.75, -.06, math.sin(a + .07) * 1.75), (math.cos(a - .05) * 1.75, .06, math.sin(a - .05) * 1.75)]], rgb('#2E2C28'))
+    for i in range(4): a = i * math.pi / 2; put('cloth', [[(.0, 0, 0), (math.cos(a - .05) * 1.75, .06, math.sin(a - .05) * 1.75), (math.cos(a + .07) * 1.75, -.06, math.sin(a + .07) * 1.75)], [(.0, 0, 0), (math.cos(a + .07) * 1.75, -.06, math.sin(a + .07) * 1.75), (math.cos(a - .05) * 1.75, .06, math.sin(a - .05) * 1.75)]], rgb('#2E2C28'))
 
-ALL = dict(doorwood=doorwood, doorsheet=doorsheet, sill=sill, charge=charge, crate=crate, chute=chute, drone=drone, blade=prop_, firedrum=firedrum, smokecan=smokecan, popfoe=popfoe, pophost=pophost, popfoot=popfoot, roadcar=roadcar, sparetire=sparetire, ruck=ruck, jumpplane=jumpplane, jumpprop=jumpprop)
+ALL = dict(doorwood=doorwood, doorsheet=doorsheet, sill=sill, charge=charge, crate=crate, chute=chute, drone=drone, blade=prop_, firedrum=firedrum, smokecan=smokecan, popfoe=popfoe, pophost=pophost, popfoot=popfoot, roadcar=roadcar, sparetire=sparetire, ruck=ruck, jumpplane=jumpplane, jumpprop=jumpprop, guntruck=guntruck, truckwheel=truckwheel)
 
 def make(f):
     G.parts.clear(); f(); d = {}
@@ -148,7 +215,7 @@ if __name__ == '__main__':
         d = make(f); soups[name] = d; out.write(struct.pack('<B', len(name)) + name.encode() + struct.pack('<B', len(d))); tot = 0
         for m, (T, N, ax, C) in d.items():
             n = len(T); p = T.reshape(-1, 3); q = N.reshape(-1, 3); w = np.repeat(np.array([0, 57, 127])[ax], 3); c = C.reshape(-1, 3)
-            v = np.c_[np.round(p, 4), np.round(q * 127), w, np.round(np.clip(c, 0, 1) * 255)]; u, ix = np.unique(v, axis=0, return_inverse=True); ix = ix.ravel(); assert len(u) < 65536
+            v = np.c_[np.round(p, 4), np.round(q * 127), w, np.round(np.clip(c, 0, 1) * 255)]; u, ix = np.unique(v, axis=0, return_inverse=True); ix = ix.ravel().reshape(-1, 3)[:, ::-1].ravel(); assert len(u) < 65536      # y and z change places below, which turns every triangle over: turn them back
             out.write(struct.pack('<BII', G.MATS.index(m), len(u), len(ix)))
             rec = np.zeros(len(u), dtype=[('p', '<f4', 3), ('n', 'i1', 4), ('t', 'u1', 4)]); rec['p'] = u[:, [0, 2, 1]]; rec['n'] = u[:, [3, 5, 4, 6]]; rec['t'][:, :3] = u[:, 7:]; rec['t'][:, 3] = 255
             out.write(rec.tobytes() + ix.astype('<u2').tobytes()); tot += n
@@ -159,7 +226,7 @@ if __name__ == '__main__':
         from mathutils import Vector as V
         bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = 24; s.cycles.use_denoising = True; W = bpy.data.worlds.new('w'); s.world = W; W.use_nodes = True; W.node_tree.nodes['Background'].inputs[0].default_value = (.6, .65, .75, 1)
         mt = bpy.data.materials.new('v'); mt.use_nodes = True; c = mt.node_tree.nodes.new('ShaderNodeVertexColor'); c.layer_name = 'c'; mt.node_tree.links.new(c.outputs[0], mt.node_tree.nodes['Principled BSDF'].inputs[0])
-        at = dict(doorwood=(-4.2, 0, 0), doorsheet=(-2.8, 0, 0), sill=(0, 0, 0), charge=(1.7, 0, 1), crate=(3, 0, 0), chute=(3, 0, 0), drone=(1.9, 0, 2), blade=(2.4, 0, 1.6), firedrum=(4.6, 0, 0), smokecan=(1.5, 0, .1), popfoe=(-3, -3, 0), pophost=(-2, -3, 0), popfoot=(-3, -3, 0), roadcar=(2, -2, 0), sparetire=(4.2, -3, .5), ruck=(-1, -3, .4), jumpplane=(0, 30, 6), jumpprop=(3.2, -3, 1.5))
+        at = dict(doorwood=(-4.2, 0, 0), doorsheet=(-2.8, 0, 0), sill=(0, 0, 0), charge=(1.7, 0, 1), crate=(3, 0, 0), chute=(3, 0, 0), drone=(1.9, 0, 2), blade=(2.4, 0, 1.6), firedrum=(4.6, 0, 0), smokecan=(1.5, 0, .1), popfoe=(-3, -3, 0), pophost=(-2, -3, 0), popfoot=(-3, -3, 0), roadcar=(2, -2, 0), sparetire=(4.2, -3, .5), ruck=(-1, -3, .4), jumpplane=(0, 30, 6), jumpprop=(3.2, -3, 1.5), guntruck=(0, -60, 0), truckwheel=(3, -60, 0))
         for name, d in soups.items():
             for T, N, ax, C in d.values():
                 me = bpy.data.meshes.new(name); me.from_pydata((T.reshape(-1, 3) + at[name]).tolist(), [], np.arange(len(T) * 3).reshape(-1, 3).tolist()); l = me.color_attributes.new('c', 'FLOAT_COLOR', 'CORNER'); C = np.asarray(C, float); C = np.where(C > .04, ((C + .055) / 1.055) ** 2.4, C / 12.92)

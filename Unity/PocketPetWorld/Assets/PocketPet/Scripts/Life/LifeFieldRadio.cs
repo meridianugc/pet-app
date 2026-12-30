@@ -142,7 +142,7 @@ namespace PocketPet
 
         void RadioTick(float dt, bool show)
         {
-            smokes.RemoveAll(s => s.until < Time.time); bool on = show && OnContract && mission >= 0 && squad.Exists(a => a.Active); CrateTick(dt); ScoutTick(dt);
+            smokes.RemoveAll(s => s.until < Time.time); bool on = show && OnContract && !lakeOn && mission >= 0 && squad.Exists(a => a.Active); CrateTick(dt); ScoutTick(dt);
             if (radioImg == null) { if (!on) return; Hud.RoundButton(combatUi, "radio", HudDark, Color.white, 88, PressRadio, out radioImg); AtLeft(radioImg, 350, 330, 44); Hud.AddCaption(radioImg.transform, "Radio"); }
             Show(radioImg, on); if (!on || Time.time > markUntil || dying) marking = -1; SetIcon(radioImg, ref radioPic, marking >= 0 ? FieldCalls[marking].icon : "radio", marking >= 0 ? "Send it" : "Radio"); radioImg.color = marking >= 0 ? HudReady : HudDark;
             if (marking < 0) { if (markRing != null && markRing.gameObject.activeSelf) markRing.gameObject.SetActive(false); return; }

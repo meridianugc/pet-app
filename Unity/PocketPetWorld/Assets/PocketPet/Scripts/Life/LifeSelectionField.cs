@@ -17,11 +17,27 @@ namespace PocketPet
 
         void DriveDay()
         {
-            lakeNoGun = true; truck = SpawnRig("ram", 0, K(96, 36), 0); armor.Remove(truck); truckKill = truckSaid = truckJolt = 0; truckScrapes = 0; truckFlat = truckRound = false; looseCars.Clear();
+            lakeNoGun = true; truck = SpawnRig("ram", 0, K(96, 36), 0); armor.Remove(truck); DressTruck(); truckKill = truckSaid = truckJolt = 0; truckScrapes = 0; truckFlat = truckRound = false; looseCars.Clear();
             foreach (var (x, z, yaw) in new[] { (93.9f, 74.2f, 84f), (98.3f, 75f, 98f) }) { var c = new LooseCar { T = WarProps.Put("roadcar", lakeLoose) }; c.T.SetPositionAndRotation(K(x, z), Quaternion.Euler(0, yaw, 0)); looseCars.Add(c); }
             truckSound = new GameObject("Truck engine").AddComponent<AudioSource>(); truckSound.transform.SetParent(truck.Root, false); truckSound.clip = CarSound.Clip("propidle"); truckSound.loop = true; truckSound.volume = 0.3f; truckSound.spatialBlend = 0; if (truckSound.clip != null) truckSound.Play();
             Post(1, 101, 30, 250); Post(2, 90.5f, 31, 90); Post(3, 104, 33, 240); squad[0].Body.gameObject.SetActive(false); if (squad[0].Held != null) squad[0].Held.SetActive(false); lakePosts[0] = (K(88, 28), 0); squad[0].Body.transform.position = K(88, 28);
             GetInTruck(); SetObjective(K(96, 76), "Through the roadblock"); Radio("Dalton", "I'm beside you. There's a roadblock ahead. We don't stop for roadblocks. Aim for the gap and hold it down.", 4.6f);
+        }
+
+        readonly Transform[] truckWheels = new Transform[4]; float truckRoll, truckSteer;
+        /// Harrow's own truck instead of the army's: a V under it, a gun on the roof, everything they own strapped on top.
+        void DressTruck()
+        {
+            foreach (Transform t in truck.Root) Destroy(t.gameObject); truck.Turret = truck.Gun = null; truck.Model = WarProps.Put("guntruck", truck.Root); truckRoll = truckSteer = 0;
+            for (int i = 0; i < 4; i++) { truckWheels[i] = WarProps.Put("truckwheel", truck.Root); truckWheels[i].localPosition = new Vector3(i % 2 == 0 ? 1.12f : -1.12f, 0.57f, i < 2 ? 1.9f : -1.85f); } TruckWheels(0, 0);
+        }
+
+        /// They roll and steer, and the one that's gone sits on its rim with the truck leaning over it.
+        void TruckWheels(float turn, float dt)
+        {
+            truckRoll += truck.Speed * dt / 0.57f * Mathf.Rad2Deg; truckSteer = Mathf.Lerp(truckSteer, turn * 26, 1 - Mathf.Exp(-dt * 7));
+            for (int i = 0; i < 4; i++) { var w = truckWheels[i]; if (w == null) continue; bool left = i % 2 == 1, gone = truckFlat && i == 0; w.localRotation = Quaternion.Euler(0, i < 2 ? truckSteer : 0, 0) * Quaternion.Euler(truckRoll, 0, 0) * Quaternion.Euler(0, left ? 180 : 0, 0); w.localPosition = new Vector3(left ? -1.12f : 1.12f, gone ? 0.42f : 0.57f, i < 2 ? 1.9f : -1.85f); }
+            if (truck.Model != null) { truck.Model.localRotation = Quaternion.Slerp(truck.Model.localRotation, Quaternion.Euler(truckFlat ? 1.6f : 0, 0, truckFlat ? -2.6f : truckSteer * Mathf.Abs(truck.Speed) * 0.008f), dt * 4); }
         }
 
         void GetInTruck()
@@ -50,7 +66,7 @@ namespace PocketPet
             if (lakeRide)
             {
                 var v = Hud.Busy ? Vector2.zero : Hud.Stick.Value; float was = truck.Speed, go = Mathf.Clamp(v.y * 1.4f, -1, 1), turn = Mathf.Clamp(v.x * 1.4f, -1, 1); if (truckFlat) { go *= 0.45f; turn = Mathf.Clamp(turn + 0.22f, -1, 1); truckJolt = Mathf.Max(truckJolt, Mathf.Abs(truck.Speed) * 0.05f); }
-                MoveRig(truck, go, turn, dt); if (Mathf.Abs(was) > 3.4f && Mathf.Abs(truck.Speed) < Mathf.Abs(was) * 0.5f) { truckScrapes++; truckJolt = 0.7f; PlayClip(CarSound.Any("crash"), 0.4f); Haptics.Hit(0.7f); }
+                MoveRig(truck, go, turn, dt); TruckWheels(turn, dt); if (Mathf.Abs(was) > 3.4f && Mathf.Abs(truck.Speed) < Mathf.Abs(was) * 0.5f) { truckScrapes++; truckJolt = 0.7f; PlayClip(CarSound.Any("crash"), 0.4f); Haptics.Hit(0.7f); }
                 You.transform.position = truck.Pos + Vector3.up * 0.1f; if (truckSound != null) { float q = Mathf.Abs(truck.Speed) / 11; truckSound.pitch = Mathf.Lerp(truckSound.pitch, 0.62f + q * 0.75f + Mathf.Abs(go) * 0.12f, dt * 4); truckSound.volume = 0.22f + q * 0.2f; }
                 Ram(); TruckView(1 - Mathf.Exp(-dt * 4.2f));
             }
@@ -126,7 +142,7 @@ namespace PocketPet
             foreach (var (x, z, name, rate, model) in new[] { (50.6f, 83.4f, "Ortiz", 0.0078f, "Casual2_Male"), (63.4f, 86.6f, "Marsh", 0.0125f, "Casual3_Male"), (57.6f, 95.4f, "Lind", 0.0098f, "Casual2_Female") })
             {
                 var b = Avatar.Spawn(lakeLoose, model, n * 2 + 1, n * 3 + 1, 111, 111, name, -1, 1, 2); b.transform.SetPositionAndRotation(K(x, z), Quaternion.Euler(0, 70 + n * 130, 0)); ArmyKit.Hat(b, ArmyKit.Helmet); Vests.Wear(b, 2, CamoHex); b.Play("idle", true, true);
-                var h = new Bleeder { Body = b, Name = name, At = K(x, z), Rate = rate }; var back = RoundPart(name, heartUi, HudDark, 84, Vector2.zero); back.rectTransform.anchorMin = back.rectTransform.anchorMax = new Vector2(0.5f, 1); back.rectTransform.anchoredPosition = new Vector2((n - 1) * 104, -262); h.Heart = Hud.Art(back.transform, ActIcons.Art("red-heart"), Vector2.zero, 44).GetComponent<Image>(); h.Ring = RingPart("Blood", back.transform, Hud.Coral, 90, 0.1f); Hud.AddCaption(back.transform, name); hurting.Add(h); n++;
+                var h = new Bleeder { Body = b, Name = name, At = K(x, z), Rate = rate }; var back = RoundPart(name, heartUi, HudDark, 84, Vector2.zero); back.rectTransform.anchorMin = back.rectTransform.anchorMax = new Vector2(0.5f, 1); back.rectTransform.anchoredPosition = new Vector2((n - 1) * 104, -326); h.Heart = Hud.Art(back.transform, ActIcons.Art("red-heart"), Vector2.zero, 44).GetComponent<Image>(); h.Ring = RingPart("Blood", back.transform, Hud.Coral, 90, 0.1f); Hud.AddCaption(back.transform, name); hurting.Add(h); n++;
             }
             StartCoroutine(TheyFall()); Post(0, 57, 71, 20); Post(1, 62.6f, 73.4f, 0); Post(2, 74, 88, 20); Post(3, 71, 97, 0);
             SetObjective(hurting[1].At, "Three down. Stop the bleeding"); Radio("Vance", "Three down, all of them bleeding. Pressure first, then the needle. Worst one first, and don't guess: look.", 5);

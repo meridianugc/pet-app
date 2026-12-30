@@ -44,7 +44,7 @@ namespace PocketPet
                 for (int y = 0; y < M; y++) for (int x = 0; x < M; x++) { float u = (x + 0.5f) / M * 2 - 1, v = (y + 0.5f) / M * 2 - 1, d = Mathf.Pow(Mathf.Pow(Mathf.Abs(u), 3.2f) + Mathf.Pow(Mathf.Abs(v), 3.2f), 1 / 3.2f); c[y * M + x] = new Color32(0, 0, 0, (byte)(255 * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.80f, 1.06f, d)))); }
                 t.SetPixels32(c); t.Apply(false, true); rimArt = Sprite.Create(t, new Rect(0, 0, M, M), Vector2.one / 2);
             }
-            grain = Ui.Rect("Grain", Hud.Root).gameObject.AddComponent<RawImage>(); grain.texture = grainTex; grain.color = new Color(0.75f, 1, 0.75f, 0.09f); grain.raycastTarget = false; Ui.Stretch(grain.rectTransform); grain.transform.SetAsFirstSibling();
+            grain = Ui.Rect("Grain", Hud.Root).gameObject.AddComponent<RawImage>(); grain.texture = grainTex; grain.color = new Color(0.75f, 1, 0.75f, 0.022f); grain.raycastTarget = false; Ui.Stretch(grain.rectTransform); grain.transform.SetAsFirstSibling();
             rim = Ui.Panel("Goggle rim", Hud.Root, Color.white); rim.sprite = rimArt; rim.type = Image.Type.Simple; rim.raycastTarget = false; Ui.Stretch(rim.rectTransform); rim.transform.SetSiblingIndex(1);
         }
 
