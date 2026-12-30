@@ -1,12 +1,13 @@
+westgas
 westmap
 westlook
-westla
-westski
+westgas2
+westgas3
 westroads
-westlaroads
-westmalibu
 westvenice
 westvillage
+westla
+westroadside
 wallscanwest
 wallscanwest1
 wallscanwest2
@@ -15,20 +16,4 @@ wallscanwest4
 wallscanwest5
 wallscanwest6
 wallscanwest7
-westfreeways
-westfive
-story22
-story24
-story27
-westrace
-weststudio
-storyjob1
-storyjob2
-storyjob3
-storyjob4
-westmountains
-westmountains2
-westmountains3
-westtexas
-westmem
-# the new map, Santa Monica and the rest of the West with lighter far cities
+# Santa Monica with gas stations, the new map, street weights and walls
