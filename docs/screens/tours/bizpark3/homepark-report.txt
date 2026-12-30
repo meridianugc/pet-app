@@ -4,10 +4,10 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 150 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    pinline ride Garage to Shop took 8.6 s
+ok    pinline ride Garage to Shop took 8.7 s
 ok    up in biz:pinline
 ok    room to step out in biz:pinline at 2.0, 4.5
-ok    pinline ride Shop to Garage took 12.6 s
+ok    pinline ride Shop to Garage took 12.3 s
 ok    back at the cars
 ok    walked out to the street
 151 Thread & Hem garage, ground over the hall 0.0 to 0.0
@@ -16,10 +16,10 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 151 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    threadhem ride Garage to Shop took 8.8 s
+ok    threadhem ride Garage to Shop took 8.9 s
 ok    up in biz:threadhem
 ok    room to step out in biz:threadhem at 2.0, 4.5
-ok    threadhem ride Shop to Garage took 12.5 s
+ok    threadhem ride Shop to Garage took 12.3 s
 ok    back at the cars
 ok    walked out to the street
 152 Nest & Nook garage, ground over the hall 0.0 to 0.0
@@ -28,10 +28,10 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 152 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    nestnook ride Garage to Shop took 8.8 s
+ok    nestnook ride Garage to Shop took 8.9 s
 ok    up in biz:nestnook
 ok    room to step out in biz:nestnook at 2.0, 4.5
-ok    nestnook ride Shop to Garage took 12.3 s
+ok    nestnook ride Shop to Garage took 12.4 s
 ok    back at the cars
 ok    walked out to the street
 153 Summit Street Shops garage, ground over the hall 0.0 to 0.0
@@ -40,35 +40,35 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 153 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    carwash ride Garage to Shop took 8.6 s
+ok    carwash ride Garage to Shop took 8.7 s
 ok    up in shop:carwash
 ok    room to step out in shop:carwash at 2.0, 4.5
 ok    carwash ride Shop to Garage took 12.6 s
 ok    back at the cars
-ok    carwash ride Garage to Shop took 9.8 s
+ok    carwash ride Garage to Shop took 9.9 s
 ok    up in shop:laundromat
 ok    room to step out in shop:laundromat at 2.0, 4.5
-ok    carwash ride Shop to Garage took 12.4 s
-ok    back at the cars
-ok    carwash ride Garage to Shop took 10.1 s
-ok    up in shop:drycleaners
-ok    room to step out in shop:drycleaners at 2.0, 4.5
-ok    carwash ride Shop to Garage took 12.7 s
-ok    back at the cars
-ok    carwash ride Garage to Shop took 10.1 s
-ok    up in shop:diner
-ok    room to step out in shop:diner at 2.0, 4.5
-ok    carwash ride Shop to Garage took 12.5 s
-ok    back at the cars
-ok    carwash ride Garage to Shop took 10.1 s
-ok    up in shop:barber
-ok    room to step out in shop:barber at 2.0, 4.5
-ok    carwash ride Shop to Garage took 12.2 s
+ok    carwash ride Shop to Garage took 12.6 s
 ok    back at the cars
 ok    carwash ride Garage to Shop took 10.2 s
+ok    up in shop:drycleaners
+ok    room to step out in shop:drycleaners at 2.0, 4.5
+ok    carwash ride Shop to Garage took 12.4 s
+ok    back at the cars
+ok    carwash ride Garage to Shop took 9.9 s
+ok    up in shop:diner
+ok    room to step out in shop:diner at 2.0, 4.5
+ok    carwash ride Shop to Garage took 12.6 s
+ok    back at the cars
+ok    carwash ride Garage to Shop took 9.9 s
+ok    up in shop:barber
+ok    room to step out in shop:barber at 2.0, 4.5
+ok    carwash ride Shop to Garage took 12.5 s
+ok    back at the cars
+ok    carwash ride Garage to Shop took 9.9 s
 ok    up in shop:tattoo
 ok    room to step out in shop:tattoo at 2.0, 4.5
-ok    carwash ride Shop to Garage took 12.5 s
+ok    carwash ride Shop to Garage took 12.6 s
 ok    back at the cars
 ok    walked out to the street
 154 Halden Tower garage, ground over the hall 0.0 to 0.0
@@ -89,7 +89,7 @@ ok    buttons come up
 ok    resort ride Garage to Shop took 8.9 s
 ok    up in biz:resort
 ok    room to step out in biz:resort at 2.0, 4.5
-ok    resort ride Shop to Garage took 12.5 s
+ok    resort ride Shop to Garage took 12.4 s
 ok    back at the cars
 ok    walked out to the street
 156 Sunset Pier  ·  Tiki Tide garage, ground over the hall 0.0 to 0.0
@@ -98,12 +98,12 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 156 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    pier ride Garage to Shop took 8.8 s
+ok    pier ride Garage to Shop took 8.9 s
 ok    up in biz:pier
 ok    room to step out in biz:pier at 2.0, 4.5
 ok    pier ride Shop to Garage took 12.4 s
 ok    back at the cars
-ok    pier ride Garage to Shop took 10.4 s
+ok    pier ride Garage to Shop took 10.2 s
 ok    up in biz:tiki
 ok    room to step out in biz:tiki at 2.0, 4.5
 ok    pier ride Shop to Garage took 12.3 s
@@ -115,10 +115,10 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 157 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    surf ride Garage to Shop took 8.7 s
+ok    surf ride Garage to Shop took 8.8 s
 ok    up in biz:surf
 ok    room to step out in biz:surf at 2.0, 4.5
-ok    surf ride Shop to Garage took 12.6 s
+ok    surf ride Shop to Garage took 12.5 s
 ok    back at the cars
 ok    walked out to the street
 158 Ride and Roll garage, ground over the hall 0.0 to 0.0
@@ -127,10 +127,10 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 158 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    rideroll ride Garage to Shop took 9.0 s
+ok    rideroll ride Garage to Shop took 8.5 s
 ok    up in biz:rideroll
 ok    room to step out in biz:rideroll at 2.0, 4.5
-ok    rideroll ride Shop to Garage took 12.4 s
+ok    rideroll ride Shop to Garage took 12.6 s
 ok    back at the cars
 ok    walked out to the street
 159 Harbor Fish  ·  Reel Deal garage, ground over the hall 0.0 to 0.0
@@ -139,12 +139,12 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 159 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    harborfish ride Garage to Shop took 9.1 s
+ok    harborfish ride Garage to Shop took 8.9 s
 ok    up in biz:harborfish
 ok    room to step out in biz:harborfish at 2.0, 4.5
-ok    harborfish ride Shop to Garage took 12.5 s
+ok    harborfish ride Shop to Garage took 12.7 s
 ok    back at the cars
-ok    harborfish ride Garage to Shop took 10.2 s
+ok    harborfish ride Garage to Shop took 10.1 s
 ok    up in biz:reeldeal
 ok    room to step out in biz:reeldeal at 2.0, 4.5
 ok    harborfish ride Shop to Garage took 12.3 s
