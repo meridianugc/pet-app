@@ -90,12 +90,8 @@ namespace PocketPet
 
             Rig.Aim = Aiming ? 1 : 0;
             var cam = Rig.Cam.transform;
-<<<<<<< HEAD
-            var from = cam.position; var dir = cam.forward;
-            GlassTick();
-=======
             var from = cam.position; var dir = Rig.LookRound ? Quaternion.Euler(Rig.ShoulderPitch, Rig.Yaw, 0) * Vector3.forward : cam.forward;
->>>>>>> ca3576a00fc167d633a84e5c26d18aed80ac3cc7
+            GlassTick();
             // Start past yourself, so you're never in your own way.
             float past = Mathf.Max(0.3f, Vector3.Dot(You.transform.position + Vector3.up * 1.2f - from, dir) + 0.35f);
             from += dir * past;
