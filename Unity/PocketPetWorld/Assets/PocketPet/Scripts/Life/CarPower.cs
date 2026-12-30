@@ -183,7 +183,8 @@ namespace PocketPet
             public int TorqueNow => Mathf.RoundToInt(Torque * TorqueX * Pace * Pace);
 
             /// How hard it stops, m/s2: sticky tires help, weight doesn't.
-            public float Stopping => 14 * BrakePower * (Real ? Mathf.Clamp(Mathf.Sqrt(Grip) * Mathf.Pow(3400 / Mathf.Max(Weight * WeightX, 1500), 0.22f), 0.78f, 1.25f) : 1);
+            /// Big brakes only help as far as the tires hold, so on a real car they add less than their number says.
+            public float Stopping => 14 * (Real ? Mathf.Pow(BrakePower, 0.4f) : BrakePower) * (Real ? Mathf.Clamp(Mathf.Sqrt(Grip) * Mathf.Pow(3400 / Mathf.Max(Weight * WeightX, 1500), 0.22f), 0.78f, 1.25f) : 1);
         }
     }
 }

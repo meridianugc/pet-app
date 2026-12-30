@@ -126,7 +126,7 @@ namespace PocketPet
                 IEnumerator Once(string name, Func<Workplace> make) { var w = make(); yield return Plain(name, w); if (w != null) Destroy(w.gameObject); yield return null; }
                 Workplace Made(string id, float x, float z) => Workplace.Build(transform, id, new Vector3(x, 0, z));
                 Workplace Shop(string id, float x) { string keep = Workplace.NextBizRoom; Workplace.NextBizId = Workplace.NextBizRoom = id; Workplace.NextBizName = "Back room"; Workplace.NextBizColor = "#B3261E"; var w = Made("biz", x, 30); Workplace.NextBizRoom = keep; return w; }
-                yield return Once("lockup", () => Start("lockup", false)); yield return Once("prison", () => Start("prison", false));
+                yield return Once("lockup", () => StartRoom("lockup", false)); yield return Once("prison", () => StartRoom("prison", false));
                 for (int i = 0; i < 12; i++) { int k = i; yield return Once("somebody's house " + k, () => { Workplace.NextHouse = k; Workplace.NextWealth = k / 11f; Workplace.NextDark = false; return Workplace.Build(transform, "house", HouseAt); }); }
                 yield return Once("gala", () => NewGala(false)); yield return Once("evidence", () => Made("evidence", 820, 150)); foreach (int s in new[] { 2, 3 }) yield return Once("hold " + s, () => { Workplace.HoldStrong = s; return Made("hold", 1160, 180); });
                 yield return Once("chop shop", () => Shop("chop", 5440)); yield return Once("spark lab", () => Shop("sparklab", 4900)); yield return Once("yacht cabin", () => Shop("yachtcabin", 5200));
