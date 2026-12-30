@@ -15,6 +15,10 @@ namespace PocketPet
             public float Rate, Range, Accuracy;       // seconds between shots, meters, 0..1
             public bool Auto, Street, Sniper;
             public bool Long => Type >= Smg;          // held in two hands
+            // What the parts on it do (GunKit.cs): 1 is as it came.
+            public float KickBy = 1, Hip = 1, Aimed = 1, Hands = 1;
+            public bool Legs;                         // hardly kicks rested on its legs
+            public Gun Copy() => (Gun)MemberwiseClone();
         }
 
         public const int Pistol = 0, Revolver = 1, Smg = 2, Shotgun = 3, Rifle = 4, SniperRifle = 5, Lmg = 6;
@@ -424,6 +428,9 @@ namespace PocketPet
         public bool Blind;                    // held up over the top of cover, without looking
         public float Reload;                  // 0..1 through a reload, 0 when not
         public bool Solo;                     // one hand only: the other one is hurt or busy
+        public float SightLine = -1;          // the middle of a sight fitted on top, over the grip
+        public Vector3? Front;                // where the other hand holds it, with a grip fitted there
+        Vector3 Fore => Front ?? new Vector3(-0.02f, 0.01f, fore);
         float side = 1;                       // -1: in the left hand
         float up = -1, over, jump;
 
@@ -499,14 +506,14 @@ namespace PocketPet
                 body.TurnHand(Hand, turn * new Vector3(-side, 0.1f, 0), turn * new Vector3(0, -0.35f, 1), Mathf.Max(longGun ? 1 : r, work)); body.Grip(side > 0 ? 1 : 0, 1);
                 if (Solo) return;
                 // The other hand: on the gun, or down to the belt for a fresh magazine and back up into the well.
-                var rest = grip + turn * (longGun ? new Vector3(-0.02f, 0.01f, fore) : new Vector3(-0.034f, -0.018f, -0.022f));
+                var rest = grip + turn * (longGun ? Fore : new Vector3(-0.034f, -0.018f, -0.022f));
                 float free = longGun ? 1 : Mathf.Max(r, work);
                 if (work > 0)
                 {
                     var well = grip + turn * (longGun ? new Vector3(-0.02f, -0.09f, 0.13f) : new Vector3(-0.01f, -0.12f, -0.02f));
                     var belt = other.position + level * new Vector3(-0.04f, -0.55f, 0.12f);
                     rest = Vector3.Lerp(rest, well, Ease(0.05f, 0.2f, Reload)); rest = Vector3.Lerp(rest, belt, Ease(0.22f, 0.42f, Reload));
-                    rest = Vector3.Lerp(rest, well, Ease(0.46f, 0.7f, Reload)); rest = Vector3.Lerp(rest, grip + turn * (longGun ? new Vector3(-0.02f, 0.01f, fore) : new Vector3(-0.034f, -0.018f, -0.022f)), Ease(0.8f, 0.96f, Reload));
+                    rest = Vector3.Lerp(rest, well, Ease(0.46f, 0.7f, Reload)); rest = Vector3.Lerp(rest, grip + turn * (longGun ? Fore : new Vector3(-0.034f, -0.018f, -0.022f)), Ease(0.8f, 0.96f, Reload));
                 }
                 Reach(other, leftHand.parent, leftHand, Vector3.Lerp(leftHand.position, rest, free), yaw * new Vector3(-0.5f, -1, 0));
                 // Under the fore-end with the fingers up round it, or wrapped over the other hand on a pistol.
@@ -531,6 +538,7 @@ namespace PocketPet
         float Sights()
         {
             if (sights >= 0) return sights;
+            if (SightLine > 0) return sights = SightLine - 0.014f;      // straight through the window
             float top = 0.05f;
             foreach (var r in GetComponentsInChildren<Renderer>())
             {
@@ -579,7 +587,7 @@ namespace PocketPet
             Reach2(upper, Hand.parent, Hand, grip + turn * (longGun ? new Vector3(0.028f, -0.012f, -0.08f) : new Vector3(0.028f * side, -0.004f, -0.075f)), look * new Vector3(0.7f * side, -1, -0.2f));
             body.TurnHand(Hand, turn * new Vector3(-side, 0.1f, 0), turn * new Vector3(0, -0.35f, 1), Mathf.Max(longGun ? 1 : r, work)); body.Grip(side > 0 ? 1 : 0, 1);
             if (Solo) return true;
-            var hold = longGun ? new Vector3(-0.02f, 0.01f, fore) : new Vector3(-0.034f, -0.018f, -0.022f);
+            var hold = longGun ? Fore : new Vector3(-0.034f, -0.018f, -0.022f);
             var rest = grip + turn * hold; float free = longGun ? 1 : Mathf.Max(r, work);
             if (work > 0)
             {
