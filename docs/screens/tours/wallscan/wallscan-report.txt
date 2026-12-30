@@ -1,19 +1,22 @@
 reading the shapes
 fences at the edges: 24920 m, walls cut to their outline: 274
-home: 93370 shapes, 62123k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+  Auto World 1: not everything came out
+home: 95439 shapes, 65125k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 94 s
-  edges tried: 303070 on foot, 293993 by car
-FAIL  home, on foot: 4 spots, about 2 m, where nothing you can see stops you
-  0.5 m at (328.8, -883.3), x 329..329 z -884..-883, by box [327.5,-883.5 8.0x3.0]  (Ocean, Rim, Pier end beam, Piling)
-  0.5 m at (335.3, -883.3), x 335..336 z -884..-883, by box [327.5,-883.5 8.0x3.0]  (Ocean, Wheel leg, Rim, Pier end beam)
-  0.5 m at (328.8, -880.8), x 329..329 z -881..-881, by box [327.5,-883.5 8.0x3.0]  (Ocean, Pier end beam, Wheel leg, Rim)
-  0.5 m at (335.3, -880.8), x 335..336 z -881..-881, by box [327.5,-883.5 8.0x3.0]  (Ocean, Pier end beam, Wheel leg, Rim)
+  rules known after 86 s
+  edges tried: 306788 on foot, 297704 by car
+FAIL  home, on foot: 3 spots, about 2 m, where nothing you can see stops you
+  0.5 m at (-305.8, 9.8), x -306..-306 z 10..10, by box [-306.1,9.4 8.2x6.2]  (Surf concrete, Surf marks, Surf dirt, Surf rock)
+  0.5 m at (-225.8, 9.8), x -226..-226 z 10..10, by box [-226.1,9.4 8.2x6.2]  (Surf concrete, Surf marks, Surf dirt, Surf rock)
+  0.5 m at (-258.3, 15.3), x -259..-258 z 15..16, by box [-266.1,9.4 8.2x6.2]  (Surf concrete, Surf marks, Chart 0.66, Surf dirt)
   ground you can't get to although nothing stands on it: 3 pieces over 300 m2
     9363 m2, x -756..-651 z -478..-363, one spot (-754, -477)
     4939 m2, x 522..583 z 968..1140, one spot (540, 968)
     702 m2, x 1362..1398 z 587..606, one spot (1362, 587)
-PASS  home, by car: 0 spots, about 0 m, where nothing you can see stops you
+FAIL  home, by car: 3 spots, about 2 m, where nothing you can see stops you
+  0.5 m at (-305.8, 9.8), x -306..-306 z 10..10, by box [-306.1,9.4 8.2x6.2]  (Surf concrete, Surf marks, Surf dirt, Surf rock)
+  0.5 m at (-225.8, 9.8), x -226..-226 z 10..10, by box [-226.1,9.4 8.2x6.2]  (Surf concrete, Surf marks, Surf dirt, Surf rock)
+  0.5 m at (-258.3, 15.3), x -259..-258 z 15..16, by box [-266.1,9.4 8.2x6.2]  (Surf concrete, Surf marks, Chart 0.66, Surf dirt)
   ground you can't get to although nothing stands on it: 37 pieces over 300 m2
     9363 m2, x -756..-651 z -478..-363, one spot (-754, -477)
     5786 m2, x 522..634 z 968..1140, one spot (540, 968)
@@ -26,7 +29,7 @@ PASS  home, by car: 0 spots, about 0 m, where nothing you can see stops you
     702 m2, x 1362..1398 z 587..606, one spot (1362, 587)
     673 m2, x 1134..1198 z -431..-421, one spot (1134, -431)
     673 m2, x 1134..1198 z -420..-409, one spot (1134, -419)
-    527 m2, x -162..-151 z -33..24, one spot (-161, -33)
+    526 m2, x -162..-151 z -33..24, one spot (-161, -33)
     467 m2, x 161..198 z 752..779, one spot (171, 752)
     432 m2, x 1749..1795 z -140..-129, one spot (1749, -139)
     410 m2, x 1767..1807 z 381..391, one spot (1767, 381)
@@ -56,6 +59,8 @@ PASS  home, rails and center barriers: 0 stretches you can't see
   picture 2100: foot spot 1
   picture 2101: foot spot 2
   picture 2102: foot spot 3
-  picture 2103: foot spot 4
-4 FAILED
+  picture 2103: car spot 1
+  picture 2104: car spot 2
+  picture 2105: car spot 3
+6 FAILED
 done
