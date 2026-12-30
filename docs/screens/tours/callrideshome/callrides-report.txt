@@ -1,35 +1,42 @@
-51 fine, 1 wrong
+50 fine, 2 wrong
+  far   at (-1640.00, 0.00, 484.00) (The Woods): it stops 216 m away
+  far   at (-1470.00, 0.00, -536.00) (The Woods): it stops 252 m away
+  far   at (-960.00, 0.00, -536.00) (The Woods): it stops 113 m away
+  far   at (-790.00, 0.00, -536.00) (The Woods): it stops 113 m away
+  far   at (-790.00, 0.00, -26.00) (The Woods): it stops 132 m away
+  far   at (-620.00, 0.00, -536.00) (The Woods): it stops 158 m away
+  far   at (-620.00, 0.00, 144.00) (The Woods): it stops 231 m away
   far   at (-620.00, 0.00, 824.00) (The Woods): it stops 131 m away
-ok     a car finds a way to every spot: 171 spots, 106 by street, 65 over open ground, 0 with none; slowest search 717 ms at (-620.00, 0.00, 824.00) The Woods
+ok     a car finds a way to every spot: 171 spots, 81 by street, 90 over open ground, 0 with none; slowest search 366 ms at (-790.00, 0.00, 824.00) The Woods
 ok     car to Main Street: Wagon stopped 3 m away after 90 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to your yard: Skyline GT-R R34 stopped 4 m away after 90 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to your yard: Skyline GT-R R34 stopped 4 m away after 90 m and 15 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
-WRONG    motorcycle: not on it
+ok       motorcycle: not on it
 ok       mountain bike
 ok     car to Palm Shores pier: Skyline GT-R R34 stopped 9 m away after 90 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to the dunes: Phantom stopped 2 m away after 78 m and 8 s, 0.6 m above you, biggest step 0.13, in a wall 0, off the ground 0.00
+ok     car to the dunes: Phantom stopped 2 m away after 53 m and 6 s, 0.6 m above you, biggest step 0.08, in a wall 0, off the ground 0.00
 ok       motorcycle
 ok       mountain bike
-ok     car to the far dunes: Skyline GT-R R34 stopped 91 m away after 90 m and 9 s, -5.8 m above you, biggest step 0.04, in a wall 0, off the ground 0.00
+ok     car to the far dunes: Skyline GT-R R34 stopped 2 m away after 54 m and 6 s, 0.6 m above you, biggest step 0.03, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to the mountains: Trail stopped 9 m away after 35 m and 5 s, 1.2 m above you, biggest step 0.08, in a wall 0, off the ground 0.00
+WRONG  car to the mountains: Trail stopped 101 m away after 60 m and 7 s, -20.0 m above you, biggest step 0.03, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to deep in the mountains: Trail stopped 10 m away after 78 m and 8 s, -1.9 m above you, biggest step 0.17, in a wall 0, off the ground 0.00
+WRONG  car to deep in the mountains: Trail stopped 211 m away after 89 m and 9 s, -109.2 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
@@ -37,7 +44,7 @@ ok       mountain bike
 ok     car to Silver Bay: Phantom stopped 21 m away after 90 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       motorcycle
 ok       mountain bike
-ok     car to Maple International: Trail stopped 94 m away after 12 m and 2 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Maple International: Trail stopped 2 m away after 78 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
