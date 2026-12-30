@@ -1,19 +1,19 @@
 PASS  Main Street rooftop, by ladder  (1.5 m from it, at 102.0, 8.1, -54.1)
       up the wall by hand too: Main Street rooftop 
 PASS  Maple City tower roof, by ladder  (0.8 m from it, at 459.3, 51.6, -50.5)
-      up the wall by hand too: Maple City tower roof 457.6, 7.4, -55.2; 
-PASS  Halden Tower helipad, by ladder  (1.4 m from it, at 428.4, 101.2, 307.5)
-      not by hand: Halden Tower helipad 449.1, 77.8, 305.2; 455.4, 77.8, 323.7; 430.9, 77.8, 328.4; 424.6, 77.8, 310.3; 
+      up the wall by hand too: Maple City tower roof 
+PASS  Halden Tower helipad, by ladder  (1.4 m from it, at 430.6, 101.2, 307.2)
+      not by hand: Halden Tower helipad 449.2, 77.8, 305.2; 455.4, 77.8, 323.7; 430.8, 77.8, 328.4; 424.6, 77.8, 310.2; 
 PASS  Silver Bay · Financial District roof, by ladder  (1.5 m from it, at 1356.0, 11.0, 164.7)
       up the wall by hand too: Silver Bay · Financial District roof 
 PASS  Silver Bay · Old Town roof, by ladder  (1.4 m from it, at 999.4, 18.7, 30.1)
       up the wall by hand too: Silver Bay · Old Town roof 
-PASS  Palm Shores · The Strip roof, by ladder  (1.4 m from it, at 711.5, 7.8, -623.0)
+PASS  Palm Shores · The Strip roof, by ladder  (1.4 m from it, at 711.5, 8.5, -623.3)
       up the wall by hand too: Palm Shores · The Strip roof 
 PASS  Palm Shores · Surf Town roof, by ladder  (1.5 m from it, at 254.5, 7.6, -630.0)
-      up the wall by hand too: Palm Shores · Surf Town roof 257.4, 2.8, -633.0; 
+      up the wall by hand too: Palm Shores · Surf Town roof 257.5, 0.0, -632.4; 
 PASS  Main Street, Pinecrest roof, by ladder  (1.4 m from it, at -1429.8, 7.8, 316.2)
-      up the wall by hand too: Main Street, Pinecrest roof -1418.0, 0.0, 308.9; 
+      up the wall by hand too: Main Street, Pinecrest roof -1417.9, 0.0, 308.9; 
 PASS  The Flats roof, by ladder  (1.5 m from it, at 184.9, 7.1, -121.8)
       up the wall by hand too: The Flats roof 
 ALL PASSED
