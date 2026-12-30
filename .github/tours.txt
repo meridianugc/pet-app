@@ -1,3 +1,10 @@
+westrace
+westmalibu
+westvenice
+westski
+westmountains
+westmountains2
+westmountains3
 wallscanwest
 wallscanwest1
 wallscanwest2
@@ -6,7 +13,4 @@ wallscanwest4
 wallscanwest5
 wallscanwest6
 wallscanwest7
-westmalibu
-westvenice
-westski
-# the invisible-wall check over the whole West, Malibu, Venice and the ski slopes
+# the invisible-wall check over the whole West, Malibu, Venice, the mountains, skiing and the Los Angeles street races
