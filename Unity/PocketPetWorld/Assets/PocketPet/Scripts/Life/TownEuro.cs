@@ -507,7 +507,7 @@ namespace PocketPet
             if (i == 0)
             {
                 foreach (var a in b.Far) a(b.Shades[4]);
-                foreach (var t in b.Trees) FarTree(t.Real ? b.Shades[4] : b.K, t.At - b.At, t);
+                foreach (var t in b.Trees) { FarTree(t.Real ? b.Shades[4] : b.K, t.At - b.At, t); if (!t.Real && Trees.Material != null && t.High > 3 && Grown(t, out _, out _, out _)) b.K.Tube(Pt(t.Kind == EuroPlant.Birch ? "#D9D5CA" : "#5E4A3A", 0.1f), t.At - b.At, t.At - b.At + Vector3.up * t.High * 0.45f, 0.026f * t.High, 6, false, 0.014f * t.High); }
                 foreach (var (at, kind, yaw) in b.Posts) LampPost(b.K, b.Glows, at, kind, yaw);
                 return;
             }

@@ -44,10 +44,12 @@ namespace PocketPet
         }
 
         /// The hill the trains go into: grass banks either side of the tracks that rise to its top.
+        /// How far to each side the hill over the tunnel runs out.
+        protected virtual float HillReach => 168;
         float Hill(float x, float z)
         {
             float dz = z - SZ, dx = Mathf.Abs(x - SX); if (dz < 300) return 0;
-            return HillHigh * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(300, 404, dz)) * Mathf.SmoothStep(1, 0, Mathf.InverseLerp(56, 168, dx));
+            return HillHigh * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(300, 404, dz)) * Mathf.SmoothStep(1, 0, Mathf.InverseLerp(56, HillReach, dx));
         }
 
         IEnumerator Station()

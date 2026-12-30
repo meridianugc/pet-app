@@ -25,7 +25,7 @@ namespace PocketPet
         protected override string[] UpNames => new[] { "Västra Varvsgatan", "Slottsgatan", "Västergatan", "Hjulhamnsgatan", "Södergatan", "Kalendegatan", "Östergatan", "Exercisgatan", "Drottninggatan", "Sallerupsvägen", "Nobelvägen", "Östra Farmvägen" };
         protected override string[] AcrossNames => new[] { "Carlsgatan", "Citadellsvägen", "Stormgatan", "Skeppsbron", "Norra Vallgatan", "Mäster Johansgatan", "Stora Nygatan", "Baltzarsgatan", "Regementsgatan", "Föreningsgatan", "Kaptensgatan", "Bergsgatan", "Ystadsvägen" };
 
-        protected override float Land(float x, float z) => z > -566 || x > -392 ? 0 : -3 * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-392, Beach, x)) * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-566, -590, z));
+        protected override float Land(float x, float z) => z > -566 || x > -392 ? 0 : -2.8f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-392, Beach, x)) * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-566, -580, z));
         protected override Material Cover(float x, float z, float slope) => x < -392 && z < -560 ? sand0 : grass;
         Material sand0 => Surf.Get("sand", "#DCCDA8", 1, true) ?? M("#DCCDA8", 0.05f);
 

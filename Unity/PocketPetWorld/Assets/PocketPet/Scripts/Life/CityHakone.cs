@@ -246,7 +246,7 @@ namespace PocketPet
             // An old farmhouse inn on the Tokaido, and its neighbors.
             House(588, -118, 612, -102, "minka", 2, 5502, 15, 0, false); Trees(Town.EuroPlant.Pine, 8, 580, -122, 620, -122, 578, -100, 624, -98); Trees(Town.EuroPlant.Cherry, 7, 594, -92, 608, -90); StoneLamp(596, -122); StoneLamp(604, -122); foreach (var (x, z, f) in new[] { (660f, -122f, 1), (700f, -190f, 2), (760f, -124f, 1), (820f, -186f, 2), (-420f, 34f, 1), (-480f, 44f, 1), (-300f, 6f, 1), (300f, -478f, 2), (40f, -478f, 2), (-300f, -472f, 2), (540f, -110f, 1) }) House(x, z, x + 15, z + 11, "minka", 2, 5600 + (int)x, 15, -1, false);
             // Tea terraces on the slope east of town.
-            { var tea = M("#4F7A34", 0.05f); for (int r = 0; r < 11; r++) for (int i = 0; i < 26; i++) { float x = 350 + i * 6, z = 110 + r * 6.4f; if (NearWay(x, z, 6)) continue; K(x, z).Dome(tea, G(x, z) + Vector3.down * 0.15f, 1.9f, 1.05f, 7, 2); } for (int r = 0; r < 11; r++) for (int i = 0; i < 13; i++) { float x = 350 + i * 12, z = 110 + r * 6.4f; if (!NearWay(x, z, 6) && !NearWay(x + 6, z, 6)) Solid(x - 1.6f, z - 1.3f, x + 7.6f, z + 1.3f); } }
+            { var tea = M("#4F7A34", 0.05f); for (int r = 0; r < 11; r++) for (int i = 0; i < 52; i++) { float x = 350 + i * 3, z = 110 + r * 6.4f; if (NearWay(x, z, 6)) continue; K(x, z).Dome(tea, G(x, z) + Vector3.down * 0.15f, 1.9f, 1.05f, 7, 2); } for (int r = 0; r < 11; r++) for (int i = 0; i < 13; i++) { float x = 350 + i * 12, z = 110 + r * 6.4f; if (!NearWay(x, z, 6) && !NearWay(x + 6, z, 6)) Solid(x - 1.6f, z - 1.3f, x + 7.6f, z + 1.3f); } }
         }
 
         IEnumerator Forest()
