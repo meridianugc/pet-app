@@ -75,7 +75,9 @@ namespace PocketPet
                 var hs = new List<float>();
                 for (int i = -2; i <= 2; i++) for (int j = -2; j <= 1; j++) hs.Add(RoofMap.At(p.Stand + side * (i * 0.5f) + fwd * (j * 0.5f)));
                 hs.Sort(); float y = hs[hs.Count / 2]; int level = 0; foreach (var h in hs) if (Mathf.Abs(h - y) < 0.25f) level++;
-                bool ok = Mathf.Abs(y - p.Stand.y) < 0.8f && level >= hs.Count * 0.65f;
+                // The list can give the top of a low wall round the roof, so the floor may sit lower; never higher (that's tiles overhead).
+                float off = y - p.Stand.y;
+                bool ok = off < 0.8f && off > -1.8f && level >= hs.Count * 0.5f;
                 if (ok)
                 {
                     float dy = y - p.Stand.y; n.Checked = true;
