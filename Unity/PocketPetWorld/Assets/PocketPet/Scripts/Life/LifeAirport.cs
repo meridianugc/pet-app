@@ -674,7 +674,7 @@ namespace PocketPet
                 gon.Add(new Act { Name = "Row a gondola · $80", Minutes = 1, Cost = 80, Line = "Una gondola, per favore!", Blocked = s => boating ? "You're already out on the water" : null, OnDone = l => l.StartGondola() });
             }
             if (land.Id == "italy" || EuroCity.Of(land.Id) != null && Nation(land.Id) == "italy") WireItaly(land); else if (Nation(land.Id) == "sweden" || Nation(land.Id) == "denmark") { if (EuroCity.Of(land.Id) is EuroCity north) WireNorthCity(land, north); }
-            if (EuroCity.Of(land.Id) is EuroCity town) { WireFarHomes(land, town); WireEuroBiz(land, town); } if (land.Id == "paris") WireMuseum(land); if (land.Id == "riviera") WireMonaco(land); if (land.Id == "hakone") WireTouge(land); if (land.Id == "garmisch") WireForest(land); if (land.Id == "london") WireLondon(land);
+            if (EuroCity.Of(land.Id) is EuroCity town) { WireFarHomes(land, town); WireEuroBiz(land, town); } if (land.Id == "paris") WireMuseum(land); if (land.Id == "riviera") WireMonaco(land); if (land.Id == "zurich") WireVault(land); if (land.Id == "hakone") WireTouge(land); if (land.Id == "garmisch") WireForest(land); if (land.Id == "london") WireLondon(land);
             if (land.Id == "sweden") WireSweden(land);
             if (land.Id == "norrland") WireNorrlandLife(land);
             foreach (var desk in new[] { land.Rental, land.StationRental })
