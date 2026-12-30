@@ -1,5 +1,5 @@
-PASS  walls with nothing to see: 0 of 18826
-PASS  walls that stick out past what you see: 0 (22545 shapes could only be checked by their size)
+PASS  walls with nothing to see: 0 of 19398
+PASS  walls that stick out past what you see: 0 (15737 shapes could only be checked by their size)
 PASS  Adams Blvd: 0 blocked spots on the road, 0 on the sidewalks, 128 m of parked cars, ground 0.00 m off the road at most 
 PASS  Washington Blvd: 0 blocked spots on the road, 0 on the sidewalks, 132 m of parked cars, ground 0.00 m off the road at most 
 PASS  Pico Blvd: 0 blocked spots on the road, 0 on the sidewalks, 449 m of parked cars, ground 0.00 m off the road at most 
@@ -88,13 +88,13 @@ PASS  Entrance: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked c
 PASS  Exit: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
 PASS  Entrance: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
 FAIL  the mile is closed all round: 3.44 sq km to walk on, 3518 ways out -1107.0,1060.5 -1105.5,1060.5 -1105.5,1062.0 -1105.5,1063.5 -1105.5,1065.0 -1105.5,1066.5 -1105.5,1068.0 -1105.5,1069.5 -1105.5,1071.0 -1104.0,1071.0 | -844.5,1008.0 -844.5,1009.5 -844.5,1011.0 -844.5,1012.5 -844.5,1014.0 -844.5,1015.5 -844.5,1017.0 -846.0,1017.0 -847.5,1017.0 -849.0,1017.0 | -750.0,804.0 -748.5,804.0 -748.5,805.5 -748.5,807.0 -748.5,808.5 -748.5,810.0 -748.5,811.5 -748.5,813.0 -748.5,814.5 -748.5,816.0 | -750.0,504.0 -748.5,504.0 -748.5,505.5 -748.5,507.0 -748.5,508.5 -748.5,510.0 -748.5,511.5 -748.5,513.0 -748.5,514.5 -748.5,516.0 | -1347.0,2251.5 -1345.5,2251.5 -1345.5,2250.0 -1345.5,2248.5 -1345.5,2247.0 -1345.5,2245.5 -1345.5,2244.0 -1345.5,2242.5 -1345.5,2241.0 -1345.5,2239.5 | -1347.0,2851.5 -1345.5,2851.5 -1345.5,2850.0 -1345.5,2848.5 -1345.5,2847.0 -1345.5,2845.5 -1345.5,2844.0 -1345.5,2842.5 -1345.5,2841.0 -1345.5,2839.5 | -1107.0,3213.0 -1105.5,3213.0 -1105.5,3211.5 -1105.5,3210.0 -1105.5,3208.5 -1105.5,3207.0 -1105.5,3205.5 -1105.5,3204.0 -1105.5,3202.5 -1105.5,3201.0
-PASS  drive Sunset Blvd: 485 m in 42 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Sunset Blvd: 486 m in 41 s, stuck 0, bumps 0, 7 m short of the end
 PASS  drive Sunset Blvd back: 492 m in 42 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive Santa Monica Blvd: 1038 m in 86 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive Santa Monica Blvd back: 1035 m in 86 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive Lincoln Blvd: 969 m in 81 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Santa Monica Blvd: 1038 m in 85 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Santa Monica Blvd back: 1035 m in 85 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Lincoln Blvd: 969 m in 80 s, stuck 0, bumps 0, 7 m short of the end
 PASS  drive Lincoln Blvd back: 969 m in 80 s, stuck 0, bumps 0, 7 m short of the end
-PASS  drive Figueroa St: 1069 m in 89 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Figueroa St: 1069 m in 88 s, stuck 0, bumps 0, 7 m short of the end
 PASS  drive Figueroa St back: 1069 m in 88 s, stuck 0, bumps 0, 7 m short of the end
-PASS  0 of 10241 shapes missing 
+PASS  0 of 7733 shapes missing 
 no errors
