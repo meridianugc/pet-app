@@ -27,6 +27,7 @@ namespace PocketPet
             public IEnumerator Putting; public Transform Parts;     // the one being put out right now
             public int[] Pick;      // the shops this block draws from; left out, it's the common two dozen
             public Vector3 Shift;     // how far its things were moved inside that piece
+            internal readonly List<Seat> Seats = new List<Seat>();
             public Parcel Frame;      // the piece of a big land it belongs to (TownPieces.cs)
             public bool Ready => Putting == null && Made >= Shops.Count + Details.Count;
         }
@@ -479,7 +480,7 @@ namespace PocketPet
                 yield break;
             }
             var k = new Kit { Chart = true };
-            f.Details[i - f.Shops.Count](k);
+            seating = f.Frame != null ? f.Seats : null; try { f.Details[i - f.Shops.Count](k); } finally { seating = null; }
             yield return null;
             for (var steps = k.BuildSteps(f.Near.transform, "Wall parts", true, true); steps.MoveNext();) { f.Parts = k.Built.transform; yield return null; }
             f.Parts = null;
@@ -497,7 +498,7 @@ namespace PocketPet
             // It's only gone at the end of the frame. Let go of it now: a piece of land freed in the same frame would take the shared shapes too.
             if (f.Frame != null) f.Near.transform.SetParent(null, false);
             Object.Destroy(f.Near);
-            f.Near = null; f.Own.Clear(); f.Insides.Clear(); f.Lamps.Clear(); f.Shades.Clear(); f.Made = 0;
+            f.Near = null; f.Seats.Clear(); f.Own.Clear(); f.Insides.Clear(); f.Lamps.Clear(); f.Shades.Clear(); f.Made = 0;
             if (!f.Far.activeSelf) f.Far.SetActive(true);
         }
 

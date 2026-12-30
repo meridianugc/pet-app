@@ -447,7 +447,7 @@ namespace PocketPet
         static void Bench(Pen n, float x, float z, float yaw)
         {
             if (n == null) return;
-            var q = PenOn(n, x, 0, z, yaw); var iron = Pt("#2B3034", 0.45f); var w = Sf("timber", "#A8794C");
+            var q = PenOn(n, x, 0, z, yaw); var iron = Pt("#2B3034", 0.45f); var w = Sf("timber", "#A8794C"); foreach (int e in new[] { -1, 1 }) SeatAt(q.P(e * 0.45f, 0.46f, 0), q.Turn.eulerAngles.y + 180, Rest.Chair);
             foreach (int e in new[] { -1, 1 }) { Bit(q, iron, e * 0.78f - 0.03f, e * 0.78f + 0.03f, 0, 0.44f, -0.25f, 0.22f); q.Tube(iron, V(e * 0.78f, 0.4f, 0.2f), V(e * 0.78f, 0.95f, 0.34f), 0.025f, 5); }
             for (int i = 0; i < 4; i++) Bit(q, w, -0.95f, 0.95f, 0.44f, 0.48f, -0.27f + i * 0.13f, -0.16f + i * 0.13f); for (int i = 0; i < 3; i++) q.K.Box(w, q.P(0, 0.6f + i * 0.14f, 0.25f + i * 0.035f), V(1.9f, 0.1f, 0.03f), q.Turn * Quaternion.Euler(14, 0, 0), Vector2.one * 0.5f, true, true);
         }

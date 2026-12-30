@@ -275,6 +275,7 @@ namespace PocketPet
             for (int i = 0; i < 4; i++)
             {
                 var c = t * Quaternion.Euler(0, i * 90 + 8, 0); Vector3 C(float x, float y, float z) => at + c * V(x, y, z + 0.82f);
+                if (i % 2 == 0) SeatAt(C(0, 0.45f, 0), c.eulerAngles.y + 180, Rest.Chair);
                 k.Box(seat, C(0, 0.45f, 0), V(0.42f, 0.035f, 0.42f), c, Vector2.one * 0.5f, true, true); foreach (int s in new[] { -1, 1 }) { k.Tube(iron, C(s * 0.19f, 0, 0.19f), C(s * 0.18f, 0.88f, 0.24f), 0.014f, 4, false); k.Tube(iron, C(s * 0.19f, 0, -0.18f), C(s * 0.18f, 0.45f, -0.18f), 0.014f, 4, false); }
                 k.Box(seat, C(0, 0.76f, 0.23f), V(0.4f, 0.22f, 0.025f), c, Vector2.one * 0.5f, true, true);
             }
