@@ -256,7 +256,7 @@ namespace PocketPet
             for (int i = 0; i < Town.BrandHalls.Length; i++)
             {
                 var h = Town.BrandHalls[i];
-                WorldTile(root, new Vector2((i % 4 - 1.5f) * 372, 176 - i / 4 * 262), new Vector2(352, 244), h.Hex, "bl-" + h.Kits[0], h.Name, null, () => { Hud.CloseModal(); OpenWorldBrand(h); });
+                WorldTile(root, new Vector2((i % 6 - 2.5f) * 256, 176 - i / 6 * 262), new Vector2(240, 244), h.Hex, "bl-" + h.Kits[0], h.Name, null, () => { Hud.CloseModal(); OpenWorldBrand(h); });
             }
         }
 
@@ -314,12 +314,12 @@ namespace PocketPet
             var spec = Car.Lineup[index]; var hall = HallOf(index);
             worldTag.color = Shapes.Hex(hall.Hex); worldTagText.text = spec.Brand.ToUpperInvariant(); worldName.text = spec.Full; worldPrice.text = "$" + spec.Price.ToString("N0") + "   ·   " + PowerLine(spec);
             foreach (Transform t in worldBars) Destroy(t.gameObject);
-            MiniBar(worldBars, 0, 0, 268, "Top speed  ·  " + Mathf.RoundToInt(spec.TopSpeed * 2.237f) + " mph", Mathf.InverseLerp(20, 90, spec.TopSpeed));
-            MiniBar(worldBars, 300, 0, 268, "Acceleration  ·  " + Sixty(spec), Mathf.InverseLerp(14f, 2.4f, ZeroToSixty(spec)));
-            MiniBar(worldBars, 0, 66, 268, "Torque  ·  " + Mathf.RoundToInt(spec.Torque) + " lb-ft", Mathf.InverseLerp(60, 1000, spec.Torque));
-            MiniBar(worldBars, 300, 66, 268, "Weight  ·  " + Mathf.RoundToInt(spec.Weight).ToString("N0") + " lb", Mathf.InverseLerp(2000, 9700, spec.Weight));
+            MiniBar(worldBars, 0, 0, 268, "Top speed  ·  " + Mathf.RoundToInt(spec.TopSpeed * 2.237f) + " mph", Mathf.InverseLerp(20, 125, spec.TopSpeed));
+            MiniBar(worldBars, 300, 0, 268, "Acceleration  ·  " + Sixty(spec), Mathf.InverseLerp(14f, 1.8f, ZeroToSixty(spec)));
+            MiniBar(worldBars, 0, 66, 268, "Torque  ·  " + Mathf.RoundToInt(spec.Torque) + " lb-ft", Mathf.InverseLerp(50, 1400, spec.Torque));
+            MiniBar(worldBars, 300, 66, 268, "Weight  ·  " + Mathf.RoundToInt(spec.Weight).ToString("N0") + " lb", Mathf.InverseLerp(1300, 9700, spec.Weight));
             MiniBar(worldBars, 0, 132, 268, "Grip in corners", Mathf.InverseLerp(0.6f, 1.34f, spec.Grip));
-            MiniBar(worldBars, 300, 132, 268, "Off-road", spec.OffRoad ? Mathf.InverseLerp(1.1f, 0.68f, spec.Grip) * 0.5f + 0.5f : 0.2f);
+            MiniBar(worldBars, 300, 132, 268, "Off-road", spec.OffRoad ? Mathf.InverseLerp(1.1f, 0.68f, spec.Grip) * 0.5f + 0.5f : 0.08f);
             WorldDots(spec);
             Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.PanOnDrag = false; Rig.Yaw = 325; Rig.Pitch = 11; Rig.Distance = 9.4f; FrameWorldCar(); Rig.Snap();
             worldWant = index; if (worldLoading != null) { worldLoading = null; worldLoad = null; }      // this one first
@@ -404,13 +404,13 @@ namespace PocketPet
             Eye(-199, 48, 270); yield return Settle(30); yield return snap("2905-lobby", 1); Eye(-199, 46, 318); yield return snap("2906-turntable", 1); Eye(-201, 44, 232); yield return snap("2907-desk", 1);
             foreach (var h in Town.BrandHalls)
             {
-                var p = h.At(0, 0, -3.2f); Eye(p.x, p.z, h.Side > 0 ? 0 : 180, 1); yield return Settle(40); string tag = (2910 + Array.IndexOf(Town.BrandHalls, h) * 3).ToString();
+                var p = h.At(0, 0, -3.2f); Eye(p.x, p.z, h.Side > 0 ? 0 : 180, 1); yield return Settle(40); int nth = Array.IndexOf(Town.BrandHalls, h); string tag = (nth < 12 ? 2910 + nth * 3 : 2980 + (nth - 12) * 3).ToString();
                 yield return snap(tag + "-hall-" + h.Name.ToLowerInvariant().Replace(" ", "").Replace("+", "-"), 1); p = h.At(-2.6f, 0, 1); Eye(p.x, p.z, h.Side > 0 ? 38 : 142, 6); yield return snap(tag + "a-stand", 0.6f); p = h.At(2.4f, 0, 14.6f); Eye(p.x, p.z, h.Side > 0 ? 200 : 340, 3); yield return snap(tag + "b-looking-out", 0.6f);
                 Note(h.Name + ": " + PerfLog.UsedGb.ToString("0.000") + " GB, out " + worldOut + ", showing " + worldCars.FindAll(w => w.Hall == h && w.C != null).Count + " of " + h.Kits.Length);
             }
-            Eye(-222, 48, 270, 0); yield return Settle(30); yield return snap("2950-concourse", 1); Eye(-332, 47, 90, 0); yield return Settle(30); yield return snap("2951-concourse-back", 1);
+            Eye(-222, 48, 270, 0); yield return Settle(30); yield return snap("2950-concourse", 1); Eye(Town.WorldBack + 6, 47, 90, 0); yield return Settle(30); yield return snap("2951-concourse-back", 1);
             Cam(new Vector3(-262, 0, 48), 0, 62, 70); yield return snap("2952-from-above", 1);
-            Eye(-203, 48, 270); yield return Settle(30); OpenWorldBrands(); yield return snap("2953-brands", 1); Hud.CloseModal(); OpenWorldBrand(Town.BrandHalls[2]); yield return snap("2954-jeep", 0.6f); Hud.CloseModal(); OpenWorldBrand(Town.BrandHalls[3]); yield return snap("2955-ram", 0.6f); Hud.CloseModal();
+            Eye(-203, 48, 270); yield return Settle(30); OpenWorldBrands(); yield return snap("2953-brands", 1); Hud.CloseModal(); OpenWorldBrand(Town.BrandHalls[2]); yield return snap("2954-jeep", 0.6f); Hud.CloseModal(); OpenWorldBrand(Town.BrandHalls[16]); yield return snap("2955-exotics", 0.6f); Hud.CloseModal();
             int raptor = BrandIndex("bl-raptorr"); OpenWorldCar(raptor); for (float t = 0; t < 20 && worldStage == null; t += Time.unscaledDeltaTime) yield return null; yield return snap("2956-turntable", 1);
             worldPaint = "#1B4FC4"; if (worldStage != null) { BlenderCar.SetPaint(worldStage.Body.gameObject, Shapes.Hex(worldPaint)); worldStage.RevUp(); } yield return snap("2957-blue", 0.8f);
             legendWant = worldPaint; Hud.CloseModal(); OpenDeal(raptor); yield return snap("2958-deal", 2); Hud.CloseModal();
@@ -418,7 +418,7 @@ namespace PocketPet
             StartTestDrive(raptor); yield return snap("2961-test-drive", 2); Note("test drive in " + MyCar.Spec.Full + " at " + MyCar.transform.position); ExitCar(); Note("back: testing " + testing);
             // Bought, then every kind of part put on: they have to fit a truck as well as they fit a coupe.
             EnsurePerf(); EnsureKit(); Hud.SetGameUi(true);
-            foreach (var kit in new[] { "bl-raptorr", "bl-wrangler4", "bl-g63", "bl-cybertruck", "bl-willys" })
+            foreach (var kit in new[] { "bl-raptorr", "bl-wrangler4", "bl-g63", "bl-cybertruck", "bl-willys", "bl-gtr35", "bl-mini64", "bl-jesko" })
             {
                 BuyCarFor(BrandIndex(kit), 0, 0, 0); Save.fleet.Clear(); for (int i = 0; i < Save.kit.Length; i++) Save.kit[i] = 2; Save.carParts[0] = Save.carParts[1] = Save.carParts[3] = Save.carParts[4] = 2; Save.carRim = 5; Save.nitrous = 2;
                 if (Car.Lineup[Save.car].Electric) Save.carParts[0] = Save.carParts[1] = Save.carParts[3] = Save.carParts[4] = Save.nitrous = 0;
