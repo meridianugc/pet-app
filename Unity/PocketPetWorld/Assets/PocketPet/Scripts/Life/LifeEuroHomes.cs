@@ -108,6 +108,12 @@ namespace PocketPet
             new EuroHome { Key = "berlinaltbau", Name = "Gräfenhof", Land = "berlin", Where = "Berlin, Mitte", What = "Grand flat with a stucco ceiling", Price = 3400000, Style = "german", No = 1,
                 About = "Four meters to the ceiling, double doors all the way through, a tiled stove in the corner. In 1920 a countess lived here. In 1980, eleven students.",
                 Buy = "Which student owned the piano?", Night = "The stove ticks as it cools...", Morning = "Morgen! Coffee's on, the lindens are out.", Dish = "Roll beef roulades", DishLine = "Mustard, bacon, a pickle. Tie it tight.", Party = "Have the whole house up · $60", PartyLine = "Eleven of them say they used to live here." },
+            new EuroHome { Key = "speicherloft", Name = "Block W", Land = "hamburg", Where = "Hamburg, Speicherstadt", What = "Loft in a canal warehouse", Price = 4600000, Style = "german", No = 2,
+                About = "Coffee came in by barge and went up on the hook outside your window for a hundred years. On damp days you can still smell it. The hook works.",
+                Buy = "The hook works? Sold.", Night = "Water slapping on brick, a ship's horn far off...", Morning = "Moin! Tide's in, it's right under the window.", Dish = "Cook labskaus", DishLine = "Beef, beet, potato, a fried egg on top. Don't look. Eat.", Party = "Invite the whole canal · $60", PartyLine = "Half of them came by boat." },
+            new EuroHome { Key = "alstervilla", Name = "Haus Alsterblick", Land = "hamburg", Where = "Hamburg, on the outer Alster", What = "White villa on the lake", Price = 9800000, Style = "german", No = 3,
+                About = "A shipowner built it so he could watch his own sails from bed. The garden runs down to the water. In Hamburg nobody asks what it cost, which is how you know.",
+                Buy = "I won't say what it cost either.", Night = "Halyards ticking out on the lake...", Morning = "Moin! The rowers are out already.", Dish = "Fry plaice with bacon", DishLine = "Butter first, then the bacon, then the fish. Patience.", Party = "Give a garden party · $60", PartyLine = "A swan came. It wasn't invited. It stayed." },
         };
         /// The style a home is furnished in, and its number within it.
         public static (string, int) StyleOf(HomePlace h) => h.Kind == "euro" ? (All[h.K].Style, All[h.K].No) : (h.Kind, h.K);

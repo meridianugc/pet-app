@@ -106,7 +106,6 @@ namespace PocketPet
             var deck = High(X - 4.6f, Z - 4.6f, X + 4.6f, Z + 4.6f, 50.2f, 1.1f); Rooftops.Block(deck, P(X, Z).x, P(X, Z).z, 3.6f, 3.6f); Round(deck, X, Z, 4.7f); var foot = High(X - 7.5f, Z - 7.5f, X + 7.5f, Z + 7.5f, 8.8f, 0.3f); SolidlessRing(foot, X, Z); Ladder(X + 7.5f, Z - 3, 90, 8.8f, foot, 1); Ladder(X, Z + 5.7f, 0, 41.4f, deck, 1.6f, 8.8f);
         }
         /// Closes the corners of a square deck so that you walk on the round floor you see.
-        void Round(Rooftops.Deck deck, float x, float z, float r) { int n = Mathf.CeilToInt(r); for (int i = -n; i < n; i++) { float m = i + 0.5f, w = Mathf.Sqrt(Mathf.Max(0, r * r - m * m)); if (r - w < 0.3f) continue; foreach (int e in new[] { -1, 1 }) { float c = x + e * (w + (r - w) / 2); Rooftops.Block(deck, P(c, z + m).x, P(c, z + m).z, r - w, 1); } } }
 
         void SolidlessRing(Rooftops.Deck d, float x, float z) => Rooftops.Block(d, P(x, z).x, P(x, z).z, 11, 11);
 
@@ -117,7 +116,6 @@ namespace PocketPet
             { const float X = -640, Z = -96; var k = K(X, Z); K(X, Z).Ground(gravel, L.R(X - 26, Z - 20, X + 26, Z + 22), 0.02f, 0.3f); for (int i = 0; i < 5; i++) for (int j = 0; j < 3; j++) BeerTable(X - 20 + i * 10, Z - 12 + j * 8, 0); Booth(X - 14, Z + 17, 0, "#1F4E3C"); Booth(X - 4, Z + 17, 0, "#1F4E3C"); Booth(X + 6, Z + 17, 0, "#C8322E"); for (int j = 0; j < 4; j++) for (int i = 0; i < 12; i++) { float a = X - 24 + i * 4, z = Z - 16 + j * 8; k.Tube(iron, P(a, 4.2f - Mathf.Sin(i % 3 * 1.05f) * 0.4f, z), P(a + 4, 4.2f - Mathf.Sin((i + 1) % 3 * 1.05f) * 0.4f, z), 0.015f, 3, false); k.Dome(warm, P(a, 4 - Mathf.Sin(i % 3 * 1.05f) * 0.4f, z), 0.1f, 0.16f, 6, 3); } foreach (float a in new[] { X - 24, X, X + 24 }) foreach (float z in new[] { Z - 16, Z - 8, Z, Z + 8 }) { k.Tube(wood, P(a, 0, z), P(a, 4.3f, z), 0.08f, 6); Solid(a - 0.1f, z - 0.1f, a + 0.1f, z + 0.1f); } for (int i = 0; i < 9; i++) Someone(X - 21 + i * 5, 0.47f, Z - 12 + i % 3 * 8 + (i % 2 == 0 ? 0.85f : -0.85f), i % 2 == 0 ? 180 : 0, true); Stroll(X - 25, Z + 13, X + 25, Z + 13); } yield return null;
             Stroll(-990, -52, -870, -52); Stroll(-780, -52, -575, -52); Stroll(-575, -28, -780, -28); Benches(-760, -56, -590, -56, 6, 0); Lamps(-980, -50, -870, -50, 4); Lamps(-770, -50, -580, -50, 7); Lamps(-770, -30, -580, -30, 7);
         }
-        void BeerTable(float x, float z, float yaw) { var s = At(x, z, yaw); var k = K(x, z); s.Box(k, wood, -1.9f, 1.9f, 0.7f, 0.78f, -0.4f, 0.4f); foreach (int e in new[] { -1, 1 }) { s.Box(k, wood, -1.9f, 1.9f, 0.4f, 0.46f, e * 0.85f - 0.16f, e * 0.85f + 0.16f); foreach (int a in new[] { -1, 1 }) { s.Box(k, iron, a * 1.5f - 0.03f, a * 1.5f + 0.03f, 0, 0.7f, e * 0.3f - 0.03f, e * 0.3f + 0.03f); s.Box(k, iron, a * 1.5f - 0.03f, a * 1.5f + 0.03f, 0, 0.4f, e * 0.85f - 0.12f, e * 0.85f + 0.12f); } } for (int i = 0; i < 4; i++) { var o = s.W(-1.5f + i, 0.78f, i % 2 * 0.36f - 0.18f); k.Cyl(M("#E8A93A", 0.8f), o, 0.055f, 0.17f, 8); k.Cyl(white, o + Vector3.up * 0.17f, 0.06f, 0.04f, 8); } s.Solid(-1.9f, 1.9f, -1, 1); }
 
         // ---------- The middle ----------
 

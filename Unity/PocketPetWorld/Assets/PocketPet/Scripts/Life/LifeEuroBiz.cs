@@ -56,6 +56,12 @@ namespace PocketPet
             new EuroBiz { Key = "biz-curry", Name = "Erikas Wurstküche", Land = "berlin", What = "Currywurst kitchen", Price = 950000, Daily = 7600, Pay = 200, Learn = Skill.Cooking, Job = "Work the lunch rush", Go = "Cut, sauce, powder, next.", Grow = "Open another window",
                 About = "Three generations, one secret sauce, and a queue of builders, bankers and one very famous actor who always wants extra powder.",
                 Round = new[] { (44f, 280f, "Forty sausages down, forty turned."), (44f, 262f, "\"Without skin or with?\" Never ask why. Just remember."), (52f, 250f, "The sauce is Grandma's. You stir. You don't taste. You taste."), (44f, 292f, "Last one's on the house. It's the actor.") } },
+            new EuroBiz { Key = "biz-kiez", Name = "Sternenkeller", Land = "hamburg", What = "Music cellar on the Reeperbahn", Price = 6400000, Daily = 36000, Pay = 340, Learn = Skill.Charisma, Job = "Run the cellar for a night", Go = "Band's late, barrel's empty, the line's round the corner. Normal night.", Grow = "Book a bigger name",
+                About = "Four boys from Liverpool slept behind the screen of a cinema near here and played eight hours a night. The stage is the same height. So are the wages.",
+                Round = new[] { (-384f, -114f, "\"Is it always this long?\" \"No. Later it's longer.\""), (-362f, -131f, "You roll a new barrel in. The bar cheers."), (-378f, -137f, "\"One, two. One, two.\" The singer nods. It's loud enough."), (-374f, -122f, "Four in the morning. They want one more. You give them three.") } },
+            new EuroBiz { Key = "biz-fisch", Name = "Bruns & Söhne", Land = "hamburg", What = "Fish trade since 1871", Price = 2300000, Daily = 15500, Pay = 240, Job = "Sell a crate at the fish market", Go = "Loud. Louder. They come for the shouting, not the eel.", Grow = "Buy another cutter",
+                About = "Up at two, at the hall by four, sold out by nine. The founder's voice was said to carry to the other side of the river.",
+                Round = new[] { (-535f, -426f, "Ice, scales, elbows. Your spot's by the door."), (-515f, -419f, "\"Five mackerel, and an eel, and ANOTHER eel, ten euros!\""), (-540f, -414f, "Sold to a man still in his dinner jacket. Long night."), (-489f, -432f, "Empty crate. You've no voice left. Good day.") } },
         };
         public static EuroBiz Of(string key) => All.Find(b => b.Key == key);
     }
