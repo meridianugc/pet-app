@@ -328,6 +328,7 @@ namespace PocketPet
             var d = new Dictionary<Transform, float>();
             foreach (var (go, _) in streetPatches) d[go.transform] = (StreetShown + StreetCell / 2) * 1.415f;
             foreach (var b in CityBlocks) d[b.Near.transform] = BlockShown + 70;
+            foreach (var b in Basement.All) { var v = BasementView.Of(b); if (v != null && v.Hall != null) d[v.Hall.transform] = BasementView.HallShown + 60; }
             return d;
         }
 

@@ -1,0 +1,3 @@
+PASS  the right view
+PASS  the height check works  (works)
+1 of 1 climbed

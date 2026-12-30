@@ -240,7 +240,7 @@ namespace PocketPet
         {
             int kind = towerIn;
             if (!TowerOpen(kind)) { Toast(kind == 0 ? "Marcus: \"Key card only past this point, sorry.\"" : "Celeste: \"Residents only, I'm afraid.\"", true); return; }
-            var under = kind == 1 ? Basement.ById(Basement.FirstId) : null;
+            var under = Basement.UnderTower(kind);
             Hud.OpenModal(TowerName(kind) + " · elevator", new Vector2(1300, under != null ? 790 : 720), out var body);
             FloorPad(body, f => f.ToString(), f => FloorLabel(kind, f), f => kind == 0 && System.Array.IndexOf(OfficeFloors, f) >= 0 && LeaseOn(f) == null, f => { if (f != Tower.OnFloor) { Hud.CloseModal(); StartCoroutine(RideTo(f)); } }, -1, under == null ? (System.Action)null : () => { Hud.CloseModal(); StartCoroutine(RideToGarage(under)); });
         }

@@ -293,14 +293,21 @@ namespace PocketPet
         {
             // Abroad, where sheets are laid at their place in the world, a ramp down to a garage is a hole in each of them.
             if (r.yMax < -5000)
+            {
+                List<Rect> left = null;
                 foreach (var b in Basement.All)
                 {
                     // Lower than the street (the sea under a quay) it would run through the hall too.
                     if (!b.Far || y > b.Origin.y + 1.5f || y < b.Origin.y - b.Deep - 1) continue;
-                    var cut = y < b.Origin.y - 0.3f ? b.Whole : b.Cut; if (!cut.Overlaps(r)) continue;
-                    foreach (var part in Basement.Without(new List<Rect> { r }, cut)) if (part.width > 0.005f && part.height > 0.005f) Ground(m, part, y, uv);
-                    return;
+                    var cut = y < b.Origin.y - 0.3f ? b.Whole : b.Cut; if (cut.Overlaps(r)) left = Basement.Without(left ?? new List<Rect> { r }, cut);
                 }
+                if (left != null) { foreach (var part in left) if (part.width > 0.005f && part.height > 0.005f) Sheet(m, part, y, uv); return; }
+            }
+            Sheet(m, r, y, uv);
+        }
+
+        void Sheet(Material m, Rect r, float y, float uv)
+        {
             Quad(m, new Vector3(r.xMin, y, r.yMin), new Vector3(r.xMin, y, r.yMax), new Vector3(r.xMax, y, r.yMax), new Vector3(r.xMax, y, r.yMin),
                 new Vector2(r.xMin, r.yMin) * uv, new Vector2(r.xMin, r.yMax) * uv, new Vector2(r.xMax, r.yMax) * uv, new Vector2(r.xMax, r.yMin) * uv);
         }
@@ -512,6 +519,66 @@ namespace PocketPet
             }
         }
 
+        /// Set on the kits a garage's own driveway and ramp are made of: they belong in the hole.
+        public bool OverRamps;
+
+        /// At home, whatever lies flat on the street (a lot's paving, dirt, painted lines) is left open where a ramp goes
+        /// down to a garage. Done here, where it's known at last where in the world the pieces end up.
+        void OpenRamps(Transform parent)
+        {
+            if (Basement.All.Count == 0 || parent != null && parent.up.y < 0.999f) return;
+            bool plain = parent == null || parent.localToWorldMatrix.isIdentity; Vector3 World(Vector3 p) => plain ? p : parent.TransformPoint(p);
+            foreach (var m in order)
+            {
+                var p = parts[m]; int flat = 0; float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
+                for (int i = 0; i < p.V.Count; i++)
+                {
+                    if (p.N[i].y < 0.999f) continue; var w = World(p.V[i]); if (w.z < -5000 || w.z > 2600) continue;
+                    flat++; x0 = Mathf.Min(x0, w.x); x1 = Mathf.Max(x1, w.x); z0 = Mathf.Min(z0, w.z); z1 = Mathf.Max(z1, w.z);
+                }
+                if (flat == 0) continue; var all = Rect.MinMaxRect(x0, z0, x1, z1);
+                foreach (var b in Basement.All) if (!b.Far && b.Cut.Overlaps(all)) Open(p, b, World);
+            }
+        }
+
+        struct Corner { public Vector3 W, V; public Vector2 U; }
+
+        static void Open(Part p, Basement b, System.Func<Vector3, Vector3> World)
+        {
+            var cut = b.Cut; int n = p.T.Count, kept = 0; var add = new List<int>();
+            for (int t = 0; t < n; t += 3)
+            {
+                int i0 = p.T[t], i1 = p.T[t + 1], i2 = p.T[t + 2]; bool hit = p.N[i0].y > 0.999f; Vector3 a = default, c = default, d = default;
+                if (hit)
+                {
+                    a = World(p.V[i0]); c = World(p.V[i1]); d = World(p.V[i2]);
+                    hit = Mathf.Abs(a.y - b.Origin.y) < 0.2f && Mathf.Min(a.x, Mathf.Min(c.x, d.x)) < cut.xMax - 0.005f && Mathf.Max(a.x, Mathf.Max(c.x, d.x)) > cut.xMin + 0.005f
+                        && Mathf.Min(a.z, Mathf.Min(c.z, d.z)) < cut.yMax - 0.005f && Mathf.Max(a.z, Mathf.Max(c.z, d.z)) > cut.yMin + 0.005f;
+                }
+                if (!hit) { p.T[kept++] = i0; p.T[kept++] = i1; p.T[kept++] = i2; continue; }
+                // Slice off what lies past each side of the hole; what remains after four slices is the hole.
+                var up = p.N[i0]; var rest = new List<Corner> { new Corner { W = a, V = p.V[i0], U = p.U[i0] }, new Corner { W = c, V = p.V[i1], U = p.U[i1] }, new Corner { W = d, V = p.V[i2], U = p.U[i2] } };
+                for (int side = 0; side < 4 && rest.Count > 2; side++)
+                {
+                    float Past(Vector3 w) => side == 0 ? cut.xMin - w.x : side == 1 ? w.x - cut.xMax : side == 2 ? cut.yMin - w.z : w.z - cut.yMax;
+                    var beyond = new List<Corner>(); var within = new List<Corner>();
+                    for (int j = 0; j < rest.Count; j++)
+                    {
+                        Corner f = rest[j], g = rest[(j + 1) % rest.Count]; float u = Past(f.W), v = Past(g.W);
+                        if (u >= 0) beyond.Add(f); if (u <= 0) within.Add(f);
+                        if (u > 0 && v < 0 || u < 0 && v > 0) { float s = u / (u - v); var on = new Corner { W = Vector3.Lerp(f.W, g.W, s), V = Vector3.Lerp(f.V, g.V, s), U = Vector2.Lerp(f.U, g.U, s) }; beyond.Add(on); within.Add(on); }
+                    }
+                    if (beyond.Count > 2)
+                    {
+                        int first = p.V.Count; foreach (var f in beyond) { p.V.Add(f.V); p.N.Add(up); p.U.Add(f.U); }
+                        for (int j = 1; j + 1 < beyond.Count; j++) { add.Add(first); add.Add(first + j); add.Add(first + j + 1); }
+                    }
+                    rest = within;
+                }
+            }
+            p.T.RemoveRange(kept, n - kept); p.T.AddRange(add);
+        }
+
         static bool Bad(Vector3 a) { float all = a.x + a.y + a.z; return float.IsNaN(all) || float.IsInfinity(all); }
 
         /// The same, one shape at a time, for things put up while you're playing.
@@ -522,6 +589,7 @@ namespace PocketPet
             long began = Launch.Now;
             if (chartDirty) { chart.Apply(false); chartDirty = false; }
             LeaveOutSpoilt(name, parent);
+            if (!OverRamps) OpenRamps(parent);
             bool one = Chart && shadows && order.Count > 2;
             if (one) { Shade(root.transform, release); yield return null; }
             foreach (var m in order)

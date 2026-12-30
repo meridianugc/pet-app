@@ -93,6 +93,7 @@ namespace PocketPet
             bool pushing = Hud.Stick != null && Hud.Stick.Value.sqrMagnitude > 0.01f;
             // The way you're walking, which in first person isn't always the way you face.
             float heading = pushing ? Rig.Yaw + Mathf.Atan2(Hud.Stick.Value.x, Hud.Stick.Value.y) * Mathf.Rad2Deg : You.transform.eulerAngles.y;
+            Thing into = null; float nearest = float.MaxValue;
             foreach (var d in doors)
             {
                 if (d == null || !d.gameObject.activeInHierarchy) continue;
@@ -107,10 +108,11 @@ namespace PocketPet
                 if (!at || !pushing || !doorArmed.Contains(d)) continue;
                 // Only when you're walking into it, not past it.
                 if (Mathf.Abs(Mathf.DeltaAngle(Rig.Eyes ? heading : You.transform.eulerAngles.y, d.Face)) > DoorAngle) continue;
-                doorArmed.Remove(d);
-                WalkThrough(d);
-                return;
+                // Two side by side (a shop's front door and its elevator): the one you're more in front of.
+                if (off.sqrMagnitude < nearest) { nearest = off.sqrMagnitude; into = d; }
             }
+            if (into == null) return;
+            doorArmed.Remove(into); WalkThrough(into);
         }
 
         void WalkThrough(Thing d)
