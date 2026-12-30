@@ -114,6 +114,12 @@ namespace PocketPet
             new EuroHome { Key = "alstervilla", Name = "Haus Alsterblick", Land = "hamburg", Where = "Hamburg, on the outer Alster", What = "White villa on the lake", Price = 9800000, Style = "german", No = 3,
                 About = "A shipowner built it so he could watch his own sails from bed. The garden runs down to the water. In Hamburg nobody asks what it cost, which is how you know.",
                 Buy = "I won't say what it cost either.", Night = "Halyards ticking out on the lake...", Morning = "Moin! The rowers are out already.", Dish = "Fry plaice with bacon", DishLine = "Butter first, then the bacon, then the fish. Patience.", Party = "Give a garden party · $60", PartyLine = "A swan came. It wasn't invited. It stayed." },
+            new EuroHome { Key = "seefeldflat", Name = "Haus zum Napf", Land = "zurich", Where = "Zurich, on the Limmatquai", What = "Guild-house flat over the river", Price = 5800000, Style = "swiss", No = 0,
+                About = "The bakers' guild kept its flour up here for three hundred years, and on warm days you'd swear you can still smell it. The river goes by under the windows, clean enough to drink.",
+                Buy = "Do I have to join the guild?", Night = "The river, and two church clocks that don't agree...", Morning = "Grüezi! Seven o'clock. All the bells, at once.", Dish = "Fry a rösti", DishLine = "Don't touch it. Don't. Now turn it.", Party = "Give a fondue night · $60", PartyLine = "Three forks went missing in the pot. So did a watch." },
+            new EuroHome { Key = "goldvilla", Name = "Villa Goldküste", Land = "zurich", Where = "Zurich, on the sunny side of the lake", What = "Villa with the evening sun", Price = 16500000, Style = "swiss", No = 1,
+                About = "This shore gets the evening sun and the lowest taxes, and nobody can remember which came first. The last owner paid cash, which arrived in a cheese van.",
+                Buy = "Do you take a cheese van?", Night = "Water against the landing...", Morning = "Grüezi! The first steamer's going by.", Dish = "Pan-fry perch from the lake", DishLine = "Flour, butter, almonds. It was swimming an hour ago.", Party = "Give a quiet reception · $60", PartyLine = "Nobody said what they do. Everybody understood." },
             new EuroHome { Key = "marienflat", Name = "Haus zum Löwen", Land = "munich", Where = "Munich, by the Viktualienmarkt", What = "Old-town flat over the market", Price = 4900000, Style = "german", No = 4,
                 About = "Somebody has lived over this door since 1390. The beams are the first ones. The bells of old St. Peter's are free of charge, every quarter of an hour.",
                 Buy = "Bells included? Deal.", Night = "The bells. Then the bells again...", Morning = "Servus! They're putting up the stalls downstairs.", Dish = "Warm the white sausages", DishLine = "Never boil them. Sweet mustard. Done before noon or it doesn't count.", Party = "Invite the whole market · $60", PartyLine = "The cheese lady brought a wheel. A whole one." },
@@ -344,6 +350,42 @@ namespace PocketPet
                 {
                     new Dish { Name = "Roast chicken and a liter", Cost = 24, Minutes = 50, Gain = 80, Too = 34, Sit = true, Line = "Half a bird and one very large glass. O'zapft is!" },
                     new Dish { Name = "Cheese dumplings with onions", Cost = 14, Minutes = 35, Gain = 72, Too = 24, Sit = true, Line = "Mountain cheese. It pulls strings as long as your arm.", Done = "Now you could climb something." },
+                },
+            },
+            ["switzerland"] = new Dictionary<string, Dish[]>
+            {
+                ["fondue"] = new[]
+                {
+                    new Dish { Name = "Cheese fondue for one", Cost = 34, Minutes = 45, Gain = 84, Too = 26, Sit = true, Line = "Lose your bread in the pot and you pay for the next bottle.", Done = "You lost it twice." },
+                    new Dish { Name = "Raclette, until you say stop", Cost = 38, Minutes = 60, Gain = 96, Too = 30, Sit = true, Line = "Half a wheel, a hot iron, potatoes. Nobody ever says stop.", Done = "You said stop." },
+                },
+                ["swisscafe"] = new[]
+                {
+                    new Dish { Name = "Coffee and a gipfeli", Cost = 9, Minutes = 15, Gain = 30, Too = 18, Sit = true, Line = "It's not a croissant. Don't call it a croissant." },
+                    new Dish { Name = "Hot chocolate, the real one", Cost = 11, Minutes = 20, Main = Need.Fun, Gain = 24, Also = Need.Social, Too = 14, Sit = true, Line = "The spoon stands up by itself." },
+                },
+                ["bratwurst"] = new[]
+                {
+                    new Dish { Name = "St. Gallen bratwurst and a bürli", Cost = 9, Minutes = 8, Gain = 50, Too = 12, Sit = false, Line = "Mustard? No. No mustard. We don't talk about mustard." },
+                    new Dish { Name = "Rösti with a fried egg", Cost = 19, Minutes = 25, Gain = 72, Too = 14, Sit = true, Line = "Potatoes, butter, more butter, patience.", Done = "Now you're ready for a mountain." },
+                },
+            },
+            ["austria"] = new Dictionary<string, Dish[]>
+            {
+                ["schnitzel"] = new[]
+                {
+                    new Dish { Name = "Wiener schnitzel, bigger than the plate", Cost = 24, Minutes = 40, Gain = 86, Too = 20, Sit = true, Line = "Veal, pounded thin, lemon. If it needs sauce, it's wrong." },
+                    new Dish { Name = "Tafelspitz with horseradish", Cost = 29, Minutes = 50, Gain = 80, Too = 26, Sit = true, Line = "The old emperor had it every single day.", Done = "He lived to eighty-six." },
+                },
+                ["kaffeehaus"] = new[]
+                {
+                    new Dish { Name = "A melange and the newspaper", Cost = 7, Minutes = 60, Main = Need.Fun, Gain = 26, Also = Need.Energy, Too = 18, Sit = true, Line = "One coffee buys you the table until evening. Take your time." },
+                    new Dish { Name = "Chocolate cake with cream", Cost = 9, Minutes = 25, Gain = 40, Too = 28, Sit = true, Line = "Two shops have been in court over who made it first. Ours is better.", Done = "The case continues." },
+                },
+                ["wurstel"] = new[]
+                {
+                    new Dish { Name = "Käsekrainer in a bun", Cost = 6, Minutes = 8, Gain = 48, Too = 14, Sit = false, Line = "Careful. The cheese inside is hotter than the sun." },
+                    new Dish { Name = "Frankfurters with fresh horseradish", Cost = 6, Minutes = 10, Gain = 44, Too = 14, Sit = false, Line = "Opera on your left, a taxi driver on your right. All the same here.", Done = "Your eyes are watering. That's the horseradish. Of course it is." },
                 },
             },
             ["belgium"] = new Dictionary<string, Dish[]>

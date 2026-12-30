@@ -129,7 +129,7 @@ namespace PocketPet
             bool coast = !Inside && cam.x < -70 && cam.x > Mtn.East && cam.z < -625;
             if (!pineViewLock)
             {
-                if (Abroad.Here != null && Abroad.Here.Id is "west" or "hakone" or "garmisch" && !Inside)
+                if (Abroad.Here != null && Abroad.Here.Id is "west" or "hakone" or "garmisch" or "zurich" && !Inside)
                 {
                     // The whole bay, from the pier to the mountains and downtown behind.
                     Rig.Cam.farClipPlane = 3600; RenderSettings.fogStartDistance = 500; RenderSettings.fogEndDistance = 3500; pineWest = true;

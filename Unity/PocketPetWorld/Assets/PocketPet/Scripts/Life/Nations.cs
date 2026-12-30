@@ -31,6 +31,7 @@ namespace PocketPet
             new Nation { Id = "netherlands", Name = "Netherlands", Own = "Nederland", Main = "amsterdam", Air = "amsterdam", Flag = "h:#AE1C28,#FFFFFF,#21468B", Fly = "TU", Hello = "Welkom!", Paint = Jet.Tulp },
             new Nation { Id = "belgium", Name = "Belgium", Own = "België · Belgique", Main = "brussels", Air = "brussels", Flag = "v:#17191C,#F5D13B,#E0303A", Fly = "ZK", Hello = "Bienvenue! Welkom!", Paint = Jet.Zinneke },
             new Nation { Id = "germany", Name = "Germany", Own = "Deutschland", Main = "berlin", Air = "berlin", Flag = "h:#17191C,#D3202E,#F5C518", Fly = "AW", Hello = "Willkommen!", Paint = Jet.Adler },
+            new Nation { Id = "switzerland", Name = "Switzerland", Own = "Schweiz · Suisse · Svizzera", Main = "zurich", Air = "zurich", Flag = "p:#D52B1E,#FFFFFF", Fly = "EZ", Hello = "Grüezi!", Paint = Jet.Enzian },
         };
 
         public static readonly List<Port> Ports = new List<Port>
@@ -112,6 +113,13 @@ namespace PocketPet
                 Coffee = "Kaffeehaus Spree", Food = "Curry & Co", Bar = "Bar Zwölf Jahre Später", Duty = "Duty Free", Lounge = "Adler Lounge",
                 OutsideA = Jet.Adler, OutsideB = Jet.Hexagone,
             } },
+            new Port { Land = "zurich", Name = "Zurich Airport", Code = "ZRH", Style = new Workplace.AirStyle
+            {
+                Name = "FLUGHAFEN ZÜRICH", Code = "ZRH", Floor = "#B9BCBE", Accent = "#C8202E", Accent2 = "#26282B", Wall = "#EEF0F0",
+                Departures = "ABFLUG", Arrivals = "ANKUNFT", Gates = "GATES", Security = "SICHERHEIT", Passport = "PASSKONTROLLE", Baggage = "GEPÄCK", Exit = "AUSGANG",
+                Coffee = "Café Gipfeli", Food = "Rösti & Co", Bar = "Bar Fünf Vor Zwölf", Duty = "Uhren & Schoggi", Lounge = "Matterhorn Lounge",
+                OutsideA = Jet.Enzian, OutsideB = Jet.Adler,
+            } },
             new Port { Land = "munich", Name = "Munich Airport", Code = "MUC", Style = new Workplace.AirStyle
             {
                 Name = "FLUGHAFEN MÜNCHEN", Code = "MUC", Floor = "#C2BEB6", Accent = "#1F6EB4", Accent2 = "#E8B93A", Wall = "#EDE8DE",
@@ -170,6 +178,7 @@ namespace PocketPet
                 case "v": return (x, y) => c[Mathf.Min(c.Count - 1, (int)(x * c.Count))];
                 case "h": return (x, y) => c[Mathf.Min(c.Count - 1, (int)(y * c.Count))];
                 case "o": return (x, y) => { float u = (x - 0.5f) * 1.5f, v = y - 0.5f; return u * u + v * v < 0.09f ? c[1] : c[0]; };
+                case "p": return (x, y) => { float u = Mathf.Abs(x - 0.5f) * 1.5f, v = Mathf.Abs(y - 0.5f); return u < 0.1f && v < 0.32f || v < 0.1f && u < 0.32f ? c[1] : c[0]; };      // a plain cross that touches no edge
                 case "u": return (x, y) =>          // two crosses over each other: straight in the middle, slanted behind it
                 {
                     float u = (x - 0.5f) * 1.5f, v = y - 0.5f, up = Mathf.Min(Mathf.Abs(u), Mathf.Abs(v)); if (up < 0.1f) return c[2]; if (up < 0.165f) return c[1];

@@ -6,8 +6,8 @@ namespace PocketPet
     /// Things at a fair, on a tower or in a stream that turn, swing, fall or ride, and only while somebody is near enough to see.
     public class FairRide : MonoBehaviour
     {
-        public enum Kind { Spin, Swing, Drop, Surf, Bob }
-        public Kind What; public float Pace = 1, Reach = 1, Near = 260; public readonly List<Transform> Arms = new List<Transform>(); Vector3 home; float at, tilt; bool set;
+        public enum Kind { Spin, Swing, Drop, Surf, Bob, Rail }
+        public Kind What; public float Pace = 1, Reach = 1, Near = 260; public Vector3 Way; public readonly List<Transform> Arms = new List<Transform>(); Vector3 home; float at, tilt; bool set;
         void Update()
         {
             if (!set) { set = true; home = transform.localPosition; at = home.x % 7; } var cam = Camera.main; if (cam == null || (cam.transform.position - transform.position).sqrMagnitude > Near * Near) return; float dt = Time.deltaTime; at += dt;
@@ -19,6 +19,8 @@ namespace PocketPet
                 // Slowly up, a wait that is too long, and down.
                 case Kind.Drop: { float t = Mathf.Repeat(at, 26), y = t < 4 ? 0 : t < 16 ? Mathf.SmoothStep(0, 1, (t - 4) / 12) : t < 19.4f ? 1 : t < 22 ? Mathf.Max(0.12f * Mathf.Clamp01((22 - t) / 0.8f), 1 - Mathf.Pow((t - 19.4f) / 1.7f, 2)) : 0; transform.localPosition = home + Vector3.up * y * Reach; break; }
                 case Kind.Surf: { float s = Mathf.Sin(at * Pace) * 0.7f + Mathf.Sin(at * Pace * 2.3f) * 0.3f, v = Mathf.Cos(at * Pace); transform.localPosition = home + new Vector3(s * Reach, Mathf.Sin(at * 3.1f) * 0.06f, Mathf.Sin(at * Pace * 1.7f) * 0.4f); transform.localRotation = Quaternion.Euler(Mathf.Sin(at * 2.3f) * 5, v * 38, -v * 20); break; }
+                // Up a slope, a wait, and back down again.
+                case Kind.Rail: { float t = Mathf.Repeat(at * Pace, 100), go = t < 8 ? 0 : t < 48 ? Mathf.SmoothStep(0, 1, (t - 8) / 40) : t < 56 ? 1 : t < 96 ? 1 - Mathf.SmoothStep(0, 1, (t - 56) / 40) : 0; transform.localPosition = home + Way * Reach * go; break; }
                 case Kind.Bob: transform.localPosition = home + Vector3.up * Mathf.Sin(at * Pace) * Reach; break;
             }
         }
