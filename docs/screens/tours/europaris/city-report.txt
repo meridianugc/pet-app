@@ -1,4 +1,4 @@
-Paris built in 79.3 s, longest frame 768 ms, 2.15 GB used, 697 MB reserved
+Paris built in 74.3 s, longest frame 680 ms, 2.10 GB used, 697 MB reserved
     29 of 29 doors, counters and map spots can be reached
     spot Tour Eiffel: -440,-385
     spot Arc de Triomphe: -372,-4
@@ -24,7 +24,16 @@ ok    lift 1 down to 0 m in 21 s
 ok    lift 2 up to 235 m in 22 s
 ok    lift 2 down to 98 m in 22 s
 ok    through the bones: 100,-378
-FAIL  through the bones: 100,-404
+ok    through the bones: 100,-404
+ok    through the bones: 100,-443
+ok    through the bones: 60,-444
+ok    through the bones: 56,-451
+ok    through the bones: 56,-476
+ok    through the bones: 56,-451
+ok    through the bones: 52,-444
+ok    through the bones: 12,-444
+ok    through the bones: 12,-404
+ok    through the bones: 12,-370
 ok    the guards are out (4)
 ok    off the wall
 ok    the alarm goes
@@ -33,5 +42,5 @@ ok    the lady sets it off
 ok    caught after 7 s standing still, and she's back
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.39 GB used, 818 MB reserved at the end, worst street step 1026 ms
-FAILED: 1
+2.31 GB used, 801 MB reserved at the end, worst street step 1013 ms
+PASS
