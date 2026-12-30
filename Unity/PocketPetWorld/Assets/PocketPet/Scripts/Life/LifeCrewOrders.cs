@@ -19,13 +19,16 @@ namespace PocketPet
             ("shield", "Cover me", "Got your back."), ("up", "Push up", "Moving up!"), ("drop", "Hold here", "Holding."), ("falloff", "Fall back", "Falling back!"),
         };
 
+        /// Whoever is fighting beside you: your crew, or the people on a contract with you.
+        List<Ally> Mates => OnContract ? squad : allies;
+
         void GiveOrder(CrewOrder o)
         {
             order = o; orderSpot = You.transform.position; orderedAt = Time.time; Sfx("ui_click_002", 0.5f);
             // Up is toward the middle of the fight, seen from you. Somebody coming round behind doesn't turn it about.
-            var mid = Vector3.zero; int n = 0; foreach (var f in foes) if (f.Active && !f.Calm && !f.Held_ && f.Team == 0) { mid += Flat(f.Pos); n++; }
+            var mid = Vector3.zero; int n = 0; foreach (var f in foes) if (f.Active && !f.Calm && !f.Held_ && (f.Team == 0 || f.Team == 2)) { mid += Flat(f.Pos); n++; }
             var toward = n > 0 ? mid / n - Flat(orderSpot) : Vector3.zero; pushWay = (toward.sqrMagnitude > 1 ? toward : Flat(You.transform.forward)).normalized;
-            Ally who = null; foreach (var a in allies) if (a.Active) { a.HasHide = false; a.Think = 0; a.Way.Clear(); if (who == null || Random.value < 0.4f) who = a; }
+            Ally who = null; foreach (var a in Mates) if (a.Active) { a.HasHide = false; a.Think = 0; a.Way.Clear(); if (who == null || Random.value < 0.4f) who = a; }
             if (who != null) NpcLine(who.Body, OrderSet[(int)o].answer, 1.6f);
         }
 
@@ -64,7 +67,7 @@ namespace PocketPet
                     if (order == CrewOrder.Push && Vector3.Dot(spot - p, pushWay) < gain || order == CrewOrder.Back && d < Mathf.Min(far + 5, 20)) continue;
                     float score = (spot - p).magnitude * 0.7f + Mathf.Abs(d - want) * (order == CrewOrder.Back || order == CrewOrder.Push ? 1.4f : 0.7f) + (order == CrewOrder.Push ? 0 : (spot - anchor).magnitude * (order == CrewOrder.Hold ? 0.8f : 0.35f)); if (score >= best) continue;
                     var from = c.Low ? spot : c.Spot(s == 0 ? -LeanOut : len + LeanOut); if (FightMap.Blocked(spot, 0.1f) || !WalkableHere(new Vector3(spot.x, a.Pos.y, spot.z)) || !c.Low && FightMap.Blocked(from, 0.08f) || (spot - me).sqrMagnitude < 1) continue;
-                    if (allies.Exists(o => o != a && o.HasHide && (o.HideAt - spot).sqrMagnitude < 0.7f) || foes.Exists(f => f.HasHide && (f.HideAt - spot).sqrMagnitude < 4) || !SeesOver(from + up + Vector3.up * 1.45f, foe + up + Vector3.up * 1.2f, c)) continue;
+                    if (Mates.Exists(o => o != a && o.HasHide && (o.HideAt - spot).sqrMagnitude < 0.7f) || foes.Exists(f => f.HasHide && (f.HideAt - spot).sqrMagnitude < 4) || !SeesOver(from + up + Vector3.up * 1.45f, foe + up + Vector3.up * 1.2f, c)) continue;
                     best = score; face = c; hide = spot; peek = from; any = true;
                 }
             if (!any || !FightMap.Way(p, hide, a.Way)) return false;
@@ -92,7 +95,7 @@ namespace PocketPet
 
         void OrderHudTick()
         {
-            bool show = allies.Exists(a => a.Active) && raidStage >= 3;
+            bool show = Mates.Exists(a => a.Active) && (raidStage >= 3 || OnContract);
             if (orderImg == null) { if (!show) return; SetUpOrderHud(); }
             Show(orderImg, show); if (!show) { orderOpen = false; order = CrewOrder.Cover; }
             Show(orderDial, orderOpen); int pick = orderOpen ? OrderPick() : -1;

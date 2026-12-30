@@ -193,6 +193,10 @@ namespace PocketPet
                 case "Shell": Set("#1D1F21", 0, 0.26f, "polymer"); break;
                 case "ShellGreen": Set("#4A533A", 0, 0.2f, "polymer"); break;
                 case "Web": Set("#17181A", 0, 0.08f, "polymer"); break;
+                // The militia's head scarves (Tools/blender/military/scarf.py).
+                case "ScarfSand": Set("#B5A98F", 0, 0.08f, "scarf"); break;
+                case "ScarfBlack": Set("#5A574F", 0, 0.08f, "scarf"); break;
+                case "ScarfRed": Set("#A83A32", 0, 0.08f, "scarf"); break;
                 case "Bone": Set("#B9A583", 0, 0.52f, null); break;
             }
             m = new Material(Shapes.Mat(Shapes.Hex(color), smooth)) { name = name };

@@ -25,14 +25,14 @@ namespace PocketPet
         // a launch in the green and every shift on the money. Par keeps a slow car from beating the top of a class.
         static readonly Racer[] rivals =
         {
-            new Racer { Name = "BIG EARL", Tint = "#C8322B", Paint = "#7A4A2B", Cars = new[] { 4, 8, 8 }, Stake = 200, React = 0.25f, Edge = 0.085f, Par = new[] { 30f, 14f, 9f }, Body = "Casual_Bald", Skin = 1, Hair = 1, Top = 3, Bottom = 1 },
-            new Racer { Name = "PENNY LANE", Tint = "#2D6CDF", Paint = "#E86FA8", Cars = new[] { 1, 5, 16 }, Stake = 500, React = 0.22f, Edge = 0.068f, Par = new[] { 18.5f, 13.6f, 8.7f }, Body = "Casual2_Female", Skin = 2, Hair = 3, Top = 5, Bottom = 2 },
-            new Racer { Name = "SMOOTH ROY", Tint = "#F2C14E", Paint = "#1F6F5C", Cars = new[] { 7, 8, 5 }, Stake = 1000, React = 0.2f, Edge = 0.054f, Par = new[] { 16.5f, 13f, 8.4f }, Body = "Suit_Male", Skin = 4, Hair = 0, Top = 1, Bottom = 0 },
-            new Racer { Name = "MAMA TORQUE", Tint = "#3E9E5C", Paint = "#5B2C83", Cars = new[] { 9, 9, 9 }, Stake = 2000, React = 0.18f, Edge = 0.042f, Par = new[] { 15f, 12.4f, 8.1f }, Body = "Worker_Female", Skin = 3, Hair = 2, Top = 7, Bottom = 3 },
-            new Racer { Name = "RALLY KAT", Tint = "#8E6CDE", Paint = "#F4F3EF", Cars = new[] { 14, 12, 12 }, Stake = 4000, React = 0.16f, Edge = 0.031f, Par = new[] { 14.2f, 11.4f, 7.5f }, Body = "Casual3_Female", Skin = 1, Hair = 5, Top = 2, Bottom = 4 },
-            new Racer { Name = "ACE CALLOWAY", Tint = "#E07A1F", Paint = "#C8322B", Cars = new[] { 15, 13, 13 }, Stake = 7500, React = 0.14f, Edge = 0.021f, Par = new[] { 13.6f, 10.4f, 6.9f }, Body = "Casual2_Male", Skin = 2, Hair = 1, Top = 0, Bottom = 1 },
-            new Racer { Name = "GHOST", Tint = "#1F9EA8", Paint = "#DDE3EA", Cars = new[] { 6, 12, 16 }, Stake = 15000, React = 0.12f, Edge = 0.012f, Par = new[] { 13f, 9.3f, 6.3f }, Body = "Casual3_Male", Skin = 0, Hair = 4, Top = 6, Bottom = 0, Glow = "#5AB8FF" },
-            new Racer { Name = "REDLINE RITA", Tint = "#FF4B3A", Paint = "#16181D", Cars = new[] { 13, 16, SuperCar }, Stake = 30000, React = 0.09f, Edge = 0.004f, Par = new[] { 12.6f, 8.2f, 5.6f }, Body = "Suit_Female", Skin = 3, Hair = 0, Top = 9, Bottom = 0, Glow = "#FF2F2F" },
+            new Racer { Name = "BIG EARL", Tint = "#C8322B", Paint = "#7A4A2B", Cars = new[] { 4, 8, 8 }, Stake = 200, React = 0.25f, Edge = 0.085f, Par = new[] { 27f, 13.4f, 10.2f }, Body = "Casual_Bald", Skin = 1, Hair = 1, Top = 3, Bottom = 1 },
+            new Racer { Name = "PENNY LANE", Tint = "#2D6CDF", Paint = "#E86FA8", Cars = new[] { 1, 5, 16 }, Stake = 500, React = 0.22f, Edge = 0.068f, Par = new[] { 18f, 13f, 9.9f }, Body = "Casual2_Female", Skin = 2, Hair = 3, Top = 5, Bottom = 2 },
+            new Racer { Name = "SMOOTH ROY", Tint = "#F2C14E", Paint = "#1F6F5C", Cars = new[] { 7, 8, 5 }, Stake = 1000, React = 0.2f, Edge = 0.054f, Par = new[] { 16.2f, 12.5f, 9.7f }, Body = "Suit_Male", Skin = 4, Hair = 0, Top = 1, Bottom = 0 },
+            new Racer { Name = "MAMA TORQUE", Tint = "#3E9E5C", Paint = "#5B2C83", Cars = new[] { 9, 9, 9 }, Stake = 2000, React = 0.18f, Edge = 0.042f, Par = new[] { 14.8f, 11.9f, 9.5f }, Body = "Worker_Female", Skin = 3, Hair = 2, Top = 7, Bottom = 3 },
+            new Racer { Name = "RALLY KAT", Tint = "#8E6CDE", Paint = "#F4F3EF", Cars = new[] { 14, 12, 12 }, Stake = 4000, React = 0.16f, Edge = 0.031f, Par = new[] { 14f, 11.2f, 9.3f }, Body = "Casual3_Female", Skin = 1, Hair = 5, Top = 2, Bottom = 4 },
+            new Racer { Name = "ACE CALLOWAY", Tint = "#E07A1F", Paint = "#C8322B", Cars = new[] { 15, 13, 13 }, Stake = 7500, React = 0.14f, Edge = 0.021f, Par = new[] { 13.4f, 10.6f, 9.1f }, Body = "Casual2_Male", Skin = 2, Hair = 1, Top = 0, Bottom = 1 },
+            new Racer { Name = "GHOST", Tint = "#1F9EA8", Paint = "#DDE3EA", Cars = new[] { 6, 12, 16 }, Stake = 15000, React = 0.12f, Edge = 0.012f, Par = new[] { 12.8f, 10.1f, 8.9f }, Body = "Casual3_Male", Skin = 0, Hair = 4, Top = 6, Bottom = 0, Glow = "#5AB8FF" },
+            new Racer { Name = "REDLINE RITA", Tint = "#FF4B3A", Paint = "#16181D", Cars = new[] { 13, 16, SuperCar }, Stake = 30000, React = 0.09f, Edge = 0.004f, Par = new[] { 12.2f, 9.6f, 8.7f }, Body = "Suit_Female", Skin = 3, Hair = 0, Top = 9, Bottom = 0, Glow = "#FF2F2F" },
         };
         const int SuperCar = -1;   // the hypercar, which isn't on the dealer's lot
         static readonly string[] ClassName = { "STREET", "PRO", "OUTLAW" };
@@ -41,7 +41,7 @@ namespace PocketPet
         static readonly int[] RaceKit = { 1, 1, 0, 0, 2, 0, 1 };
         int stripClass; float stripBestCar = 17, stripTrap = 35;   // your car's class, its best possible quarter mile, and the speed there
 
-        static int ClassOf(float et) => et > 12.5f ? 0 : et > 8 ? 1 : 2;
+        static int ClassOf(float et) => et > 12 ? 0 : et > 9.5f ? 1 : 2;
         int StakeOf(int i) => Mathf.RoundToInt(rivals[i].Stake * ClassStake[stripClass]);
         int BeatMask { get => stripClass == 0 ? Save.stripBeat : stripClass == 1 ? Save.stripBeatPro : Save.stripBeatOutlaw; set { if (stripClass == 0) Save.stripBeat = value; else if (stripClass == 1) Save.stripBeatPro = value; else Save.stripBeatOutlaw = value; } }
 
@@ -69,7 +69,9 @@ namespace PocketPet
         /// Everyone's cars and times, set against the car you brought.
         void MeetTheCar(Car.Model mine, float nitro)
         {
-            stripBestCar = Pass(mine.Accel * mine.Drag, mine.TopSpeed, nitro, null, out stripTrap);
+            // Times from before cars had their real power can't be matched any more: start the record over, once.
+            if (!Save.stripReal) { Save.stripReal = true; Save.stripBest = Save.stripBestMph = 0; }
+            stripBestCar = Pass(mine, 1, nitro, null, out stripTrap);
             stripClass = ClassOf(stripBestCar);
             for (int i = 0; i < rivals.Length; i++)
             {
@@ -79,9 +81,11 @@ namespace PocketPet
                 float target = Mathf.Min(stripBestCar * (1 + r.Edge), r.Par[stripClass]);
                 // Find the build that runs exactly that: more engine and more top end together.
                 float lo = 0.25f, hi = 5;
-                for (int n = 0; n < 26; n++) { float mid = (lo + hi) / 2; if (Pass(mine.Accel * mid * mid, mine.TopSpeed * mid, 0, null, out _) > target) lo = mid; else hi = mid; }
-                r.Spec = new Car.Model { Brand = like.Brand, Name = like.Name, Kit = like.Kit, Accel = mine.Accel * hi * hi, TopSpeed = mine.TopSpeed * hi, Grip = like.Grip, Paint = r.Paint, Loud = 1.2f };
-                Pass(r.Spec.Accel, r.Spec.TopSpeed, 0, r, out _);
+                for (int n = 0; n < 26; n++) { float mid = (lo + hi) / 2; if (Pass(mine, mid, 0, null, out _) > target) lo = mid; else hi = mid; }
+                if (mine.Real) { r.Spec = mine.Copy(); r.Spec.Pace = mine.Pace * hi; }
+                else r.Spec = new Car.Model { Accel = mine.Accel * mine.Drag * hi * hi, TopSpeed = mine.TopSpeed * hi };
+                r.Spec.Brand = like.Brand; r.Spec.Name = like.Name; r.Spec.Kit = like.Kit; r.Spec.Engine = like.Engine; r.Spec.Width = like.Width; r.Spec.Grip = like.Grip; r.Spec.Paint = r.Paint; r.Spec.Loud = 1.2f; r.Spec.Drag = 1; r.Spec.Build = like.Build;
+                Pass(r.Spec, 1, 0, r, out _);
                 if (r.Ride != null && r.Showing != which) { Destroy(r.Ride.gameObject); r.Ride = null; SpawnRacer(i); }
                 else if (r.Ride != null) r.Ride.Spec = r.Spec;
             }
@@ -89,8 +93,10 @@ namespace PocketPet
 
         /// A perfect pass with this much car, using the same engine and drag math the cars drive with.
         /// Returns the quarter-mile time; fills in the racer's run when you hand one over.
-        static float Pass(float accel, float topSpeed, float nitro, Racer r, out float trap)
+        static float Pass(Car.Model m, float scale, float nitro, Racer r, out float trap)
         {
+            var real = m.Real ? m.Power : null;
+            float accel = real != null ? 0 : m.Accel * m.Drag * scale * scale, topSpeed = real != null ? 0 : m.TopSpeed * scale;
             if (r != null) { r.X = new List<float>(); r.V = new List<float>(); r.Sixty = r.Eighth = r.Et = 0; }
             float v = 0, x = 0; const float dt = 1 / 60f;
             for (int i = 0; i < 4200; i++)
@@ -98,9 +104,13 @@ namespace PocketPet
                 if (r != null) { r.X.Add(x); r.V.Add(v); }
                 bool boost = nitro > 0 && i > 36;
                 if (boost) nitro -= dt;
-                float top = topSpeed * 1.25f * (boost ? 1.3f : 1);
-                v += accel * (boost ? 2.3f : 1) * (1 - Mathf.Clamp01(v / top) * 0.85f) * dt;
-                v = Mathf.Clamp(v - (0.6f + v * 0.04f) * dt, 0, top);
+                if (real != null) v = Mathf.Max(0, v + real.Net(v / scale, boost) * scale * scale * dt);
+                else
+                {
+                    float top = topSpeed * 1.25f * (boost ? 1.3f : 1);
+                    v += accel * (boost ? 2.3f : 1) * (1 - Mathf.Clamp01(v / top) * 0.85f) * dt;
+                    v = Mathf.Clamp(v - (0.6f + v * 0.04f) * dt, 0, top);
+                }
                 x += v * dt;
                 float now = (i + 1) * dt;
                 if (r != null && r.Sixty == 0 && x >= 18.29f) r.Sixty = now - (x - 18.29f) / v;
@@ -428,8 +438,8 @@ namespace PocketPet
             stripStake = solo || !open || RacedToday(i) ? 0 : StakeOf(i);
             pitStake.text = solo ? "FREE" : !open ? "BEAT " + rivals[i - 1].Name : stripStake == 0 ? "FOR FUN" : "$" + StakeOf(i).ToString("N0") + (i == rivals.Length - 1 && !Beat(i) ? "  +  CROWN" : "");
             pitStake.color = open ? Hud.Gold : Hud.Coral;
-            pitArcs[0].fillAmount = Mathf.Clamp01(spec.Accel / 46f);
-            pitArcs[1].fillAmount = Mathf.Clamp01(spec.TopSpeed / 85f);
+            pitArcs[0].fillAmount = spec.Real ? Mathf.InverseLerp(11, 1.3f, ZeroToSixty(spec)) : Mathf.Clamp01(spec.Accel / 46f);
+            pitArcs[1].fillAmount = Mathf.Clamp01(spec.TopSpeed / (spec.Real ? 135f : 85f));
             float et = solo ? stripBestCar : r.Et;
             pitArcs[2].fillAmount = et > 0 ? Mathf.InverseLerp(20, 4, et) : 0;
             pitEt.text = et > 0 ? et.ToString("0.0") : "?";
@@ -555,7 +565,7 @@ namespace PocketPet
                     float lockRate = c.Speed / Mathf.Max(c.Length * 0.62f, 1) * Mathf.Tan(Mathf.Lerp(34, 13, Mathf.Clamp01(c.Speed / 26)) * c.Spec.Grip * Mathf.Deg2Rad) * Mathf.Rad2Deg;
                     c.Steer = steer * Mathf.Min(0.3f, 10 / Mathf.Max(lockRate, 1));
                     // Big power wanders. It won't hold itself perfectly straight; you do that.
-                    float wander = (Mathf.PerlinNoise(stripWaver, stripClock * 0.9f) - 0.5f) * 2 * Mathf.Clamp(c.Spec.Accel / 40f, 0.15f, 1.2f) * 1.6f;
+                    float wander = (Mathf.PerlinNoise(stripWaver, stripClock * 0.9f) - 0.5f) * 2 * Mathf.Clamp(c.Spec.Accel / (c.Spec.Real ? 28f : 40f), 0.15f, 1.2f) * 1.6f;
                     c.transform.Rotate(0, wander * Time.deltaTime, 0);
                     if (Mathf.Abs(steer) < 0.15f) c.transform.rotation = Quaternion.RotateTowards(c.transform.rotation, Quaternion.identity, 0.9f * Time.deltaTime);
                     break;
@@ -563,7 +573,7 @@ namespace PocketPet
                     if (c.transform.position.z > Town.StripFinish)
                     {
                         float room = Mathf.Max(4, Town.StripStop - 14 - c.transform.position.z), need = c.Speed * c.Speed / (2 * room);
-                        c.Brake = Mathf.Max(0.35f, need / (14 * c.Spec.BrakePower));
+                        c.Brake = Mathf.Max(0.35f, need / c.Spec.Stopping);
                         c.transform.rotation = Quaternion.RotateTowards(c.transform.rotation, Quaternion.identity, 20 * Time.deltaTime);
                     }
                     break;
@@ -580,7 +590,7 @@ namespace PocketPet
         static float TireGrip(float heat) => heat < 0.75f ? Mathf.Lerp(0.6f, 1, heat / 0.75f) : Mathf.Lerp(1, 0.68f, (heat - 1) / 0.35f);
 
         const float RevMid = 0.7f;
-        float RevBand => Mathf.Lerp(0.13f, 0.09f, Mathf.Clamp01(MyCar.Spec.Accel / 42f)) + 0.002f * Skills.Level(Save.skills[(int)Skill.Driving]);
+        float RevBand => Mathf.Lerp(0.13f, 0.09f, Mathf.Clamp01(MyCar.Spec.Accel / (MyCar.Spec.Real ? 29f : 42f))) + 0.002f * Skills.Level(Save.skills[(int)Skill.Driving]);
         float ShiftWindow => 0.16f + 0.006f * Skills.Level(Save.skills[(int)Skill.Driving]);
 
         /// On the line, gas works the revs against the brakes. Keep the needle in the green: it moves slower
@@ -596,6 +606,7 @@ namespace PocketPet
         /// How hard the car is pulling right now, m/s each second, in a gear with full power.
         static float Pull(Car c)
         {
+            if (c.Spec.Real) return Mathf.Max(0.3f, c.Spec.Power.Net(c.Speed, c.Boosting));
             float top = c.Spec.TopSpeed * 1.25f * (c.Boosting ? 1.3f : 1);
             return Mathf.Max(0.3f, c.Spec.Accel * c.Spec.Drag * (c.Boosting ? 2.3f : 1) * (1 - Mathf.Clamp01(c.Speed / top) * 0.85f) - 0.6f - c.Speed * 0.04f);
         }

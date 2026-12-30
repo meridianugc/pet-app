@@ -177,8 +177,8 @@ namespace PocketPet
             crouchImg.color = crouched && !inCover ? HudOn : HudDark;
             // Cover only shows up when there is something to get behind.
             Show(coverImg, inCover || coverNear); coverImg.color = inCover ? HudOn : HudReady; coverIcon.color = inCover ? Color.white : Hud.Ink;
-            string c = WantsRoll ? "roll" : "crouch", v = canVault ? "vault" : inCover ? "uncover" : "cover";
-            if (c != crouchPic) { crouchPic = c; crouchIcon.sprite = Icons.Get(c); crouchImg.transform.Find("Caption").GetComponent<Text>().text = c == "roll" ? "Dive" : "Crouch"; }
+            string c = You.Run && You.Moving && !Aiming ? "slide" : WantsRoll ? "roll" : "crouch", v = canVault ? "vault" : inCover ? "uncover" : "cover";
+            if (c != crouchPic) { crouchPic = c; crouchIcon.sprite = Icons.Get(c == "slide" ? "crouch" : c); crouchImg.transform.Find("Caption").GetComponent<Text>().text = c == "slide" ? "Slide" : c == "roll" ? "Dive" : "Crouch"; }
             if (v != coverPic) { coverPic = v; coverIcon.sprite = Icons.Get(v == "vault" ? v : "cover"); coverImg.transform.Find("Caption").GetComponent<Text>().text = v == "vault" ? "Climb over" : v == "uncover" ? "Leave" : "Take cover"; }
             reloadRing.fillAmount = reloadUntil > 0 ? Mathf.Clamp01(1 - (reloadUntil - Time.time) / Arms.ReloadTime(g)) : 0;
             healthRing.fillAmount = Save.hp / 100f; healthRing.color = Save.hp < 30 ? Hud.Coral : Shapes.Hex("#3DDC97");

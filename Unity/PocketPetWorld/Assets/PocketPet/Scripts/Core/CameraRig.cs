@@ -155,10 +155,16 @@ namespace PocketPet
         int gunFinger = -1;
         Vector2 gunLast;
 
+        /// Your head turns, you don't: where you're going stays where it was, and the view comes back when you let go.
+        public bool LookRound;
+        float roundYaw, roundPitch;
+        void RoundTick(float dt) { if (!LookRound) { roundYaw = Mathf.Lerp(roundYaw, 0, 1 - Mathf.Exp(-dt * 14)); roundPitch = Mathf.Lerp(roundPitch, 0, 1 - Mathf.Exp(-dt * 14)); } }
+
         /// Turns the view by a finger's move, in pixels.
         public void LookBy(Vector2 d)
         {
             float scale = 1080f / Mathf.Max(Screen.height, 1) * Mathf.Lerp(1, 0.55f, aimNow) * LookScale;
+            if (LookRound) { roundYaw = Mathf.Clamp(roundYaw + d.x * 0.25f * scale, Eyes ? -115 : -178, Eyes ? 115 : 178); roundPitch = Mathf.Clamp(roundPitch - d.y * 0.16f * scale, -45, 45); lookedAt = Clock; return; }
             Yaw += d.x * 0.25f * scale;
             TiltBy(-d.y * 0.16f * scale);
             if (d.sqrMagnitude > 0.5f) lookedAt = Clock;
@@ -467,8 +473,9 @@ namespace PocketPet
             kick *= Mathf.Exp(-dt * 8);
             float aim = aimNow * aimNow * (3 - 2 * aimNow);
             float k = snap ? 1 : 1 - Mathf.Exp(-dt * Mathf.Lerp(12, 34, gunNow));      // aiming answers your finger at once
-            yawSmooth = Mathf.LerpAngle(yawSmooth, Yaw, k);
-            pitchSmooth = Mathf.Lerp(pitchSmooth, ShoulderPitch, k);
+            RoundTick(dt);
+            yawSmooth = Mathf.LerpAngle(yawSmooth, Yaw + roundYaw, k);
+            pitchSmooth = Mathf.Lerp(pitchSmooth, ShoulderPitch + roundPitch, k);
             distanceSmooth = Mathf.Lerp(distanceSmooth, Mathf.Lerp(Mathf.Lerp(ShoulderDistance, Mathf.Min(ShoulderDistance, 2.6f), gunNow), 1.35f, aim), k);
             float h = Avatar.RealHeight;
             var pivot = Lifted(me) + Vector3.up * (h * 0.9f - dropNow + Raise);
@@ -621,10 +628,30 @@ namespace PocketPet
             return Vector3.Lerp(look, cam, Mathf.Max(k, 0.1f));
         }
 
+        static float roofRoom = 99;
+
+        /// Up on a roof: in front of the wall round it, or whatever else on it stands higher than your line of sight.
+        /// In at once, back out slowly.
+        static Vector3 RoofClip(Vector3 from, Vector3 cam)
+        {
+            float len = (cam - from).magnitude, room = len;
+            if (len < 0.6f || !RoofMap.Knows(from, 1, 8)) return cam;
+            bool was = false;        // one square alone is a cable or a pole
+            for (float d = 0.3f; d <= len + 0.2f; d += 0.1f)
+            {
+                var p = Vector3.LerpUnclamped(from, cam, d / len); bool high = RoofMap.At(p) > p.y - 0.12f;
+                if (high && was) { room = Mathf.Max(0.5f, d - 0.35f); break; }
+                was = high;
+            }
+            roofRoom = Mathf.Min(room, roofRoom + Time.deltaTime * 2.5f);
+            return Vector3.Lerp(from, cam, roofRoom / len);
+        }
+
         /// On foot: if a wall stands between you and the camera, bring the camera in to just in front of it.
         static Vector3 WallClip(Vector3 from, Vector3 cam)
         {
-            if (Basement.Here != null || Rooftops.On != null) return cam;        // under the ground or up on a roof, the walls out there are out of the way
+            if (Basement.Here != null) return cam;        // under the ground, the walls out there are out of the way
+            if (Rooftops.On != null) return RoofClip(from, cam);
             cam = Manor.ClipCamera(from, cam);
             var a = new Vector2(from.x, from.z);
             var b = new Vector2(cam.x, cam.z);

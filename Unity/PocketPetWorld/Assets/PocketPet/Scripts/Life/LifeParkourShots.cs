@@ -102,7 +102,8 @@ namespace PocketPet
             Check("the right view", Rig.Eyes == eyes); Check("the height check works", GunProbe.Works, GunProbe.State);
 
             // ----- Letting go of the stick -----
-            foreach (bool run in new[] { false, true })
+            bool spots = OnlyShots == "wallspots";
+            if (!spots) foreach (bool run in new[] { false, true })
             {
                 yield return GoSee(new Vector3(-10, 0, -16.6f)); Face(90); You.Run = run; yield return Push(Vector2.up); yield return Play(1.2f);
                 float pace = You.Pace; var a = You.transform.position; yield return Free(); yield return Play(1); float slid = Flat(You.transform.position - a).magnitude; You.Run = false;
@@ -113,6 +114,7 @@ namespace PocketPet
             FileLadders(); var some = ladderBuildings.FindAll(b => b.foot.y > -5000 && b.top > 3.2f && b.top < 16); var rnd = new System.Random(5);
             for (int i = some.Count - 1; i > 0; i--) { int j = rnd.Next(i + 1); (some[i], some[j]) = (some[j], some[i]); }
             int tried = 0, up = 0, shown = 0, seen = 0, missed = 0, open = 0; float sank = 0;
+            if (spots) some = some.FindAll(b => WallSpots.Exists(p => new Rect(b.foot.x - 1.5f, b.foot.y - 1.5f, b.foot.width + 3, b.foot.height + 3).Contains(p)));
             foreach (var (foot, top) in some)
             {
                 if (tried >= 26) break; seen++;
@@ -130,10 +132,11 @@ namespace PocketPet
                 if (!OnLadder) { for (float t = 0; t < 3 && Leaping; t += Time.deltaTime) yield return null; Note("      at " + At(spot) + " didn't take hold (" + said + "; stood at " + At(You.transform.position) + ", wall " + faceFar.ToString("0.00") + " m off), " + top.ToString("0") + " m building"); if (missed++ < 6) yield return Still((1250 + missed) + "-no-hold"); continue; }
                 yield return Push(Vector2.up); float high = 0; bool took = false;
                 for (float t = 0; t < 30 && OnLadder; t += Time.deltaTime) { high = Mathf.Max(high, You.transform.position.y); if (!took && shown < 5 && You.transform.position.y > top * 0.45f) { took = true; shown++; yield return Still(Pic("by-hand")); } yield return null; }
-                yield return Free(); bool there = !OnLadder && Rooftops.On != null; if (there) up++; else Note("      at " + At(spot) + " on a " + top.ToString("0.0") + " m building: " + (OnLadder ? "hung at " : "fell to ") + At(You.transform.position) + ", highest " + high.ToString("0.0"));
+                yield return Free(); bool there = !OnLadder && Rooftops.On != null; if (there) up++; else if (OnLadder) Note("      in front of you: " + WallSeen()); if (!there) Note("      at " + At(spot) + " on a " + top.ToString("0.0") + " m building: " + (OnLadder ? "hung at " : "fell to ") + At(You.transform.position) + ", highest " + high.ToString("0.0"));
                 if (there) sank = Mathf.Max(sank, You.Look.Body.localPosition.magnitude); else if (missed++ < 6) yield return Still((1250 + missed) + "-stuck");
                 if (there && shown < 9) { shown++; yield return Still(Pic("up-by-hand")); }
             }
+            if (spots) { Rig.Cam.enabled = true; Note(up + " of " + tried + " climbed"); yield return Still("1239-end"); yield break; }
             Check("bare walls climbed to the top", up >= tried * 0.85f && tried > 10, up + " of " + tried + ", and " + open + " fronts that are porches or stilts");
 
             Check("your body comes up with you", sank < 0.05f, sank.ToString("0.00") + " m out of place");
@@ -189,6 +192,17 @@ namespace PocketPet
             }
             Check("roof to roof, down in the ring", up >= tried * 0.85f && tried > 6, up + " of " + tried + ", worst " + worst.ToString("0.00") + " m off");
             Rig.Cam.enabled = true; Check("no errors", errors.Count == 0, string.Join(" | ", errors)); Note(bad == 0 ? "ALL PASSED" : bad + " FAILED"); yield return Still("1239-end");
+        }
+
+        /// Walls that a longer tour got stuck on: the tour "wallspots" tries only these.
+        static readonly List<Vector2> WallSpots = new List<Vector2> { new Vector2(1134.2f, -132.4f), new Vector2(-1146.5f, 418.5f) };
+
+        /// What the climber sees: how far the nearest thing is at each height, over a body's width.
+        string WallSeen()
+        {
+            var p = You.transform.position; var w = wallLook; if (w.Far == null) return "nothing"; float body = Vector3.Dot(p - w.Origin, w.Forward), off = Vector3.Dot(p - w.Origin, w.Right);
+            var rows = new List<string>(); for (float y = 0.1f; y < 2.8f; y += 0.2f) { float d = Near(w, off - 0.25f, off + 0.25f, p.y + y, p.y + y); rows.Add(y.ToString("0.0") + " m: " + (d > 50 ? "open" : (d - body).ToString("0.00"))); }
+            RoofMap.Look(p); return string.Join(", ", rows) + "; body " + body.ToString("0.00") + ", seen " + (Time.time - wallLookAt).ToString("0.0") + " s ago, at " + p.ToString("0.0") + ", into " + wallInto.ToString("0.0") + "; over you " + (RoofMap.Knows(p, 1.5f) ? RoofMap.At(p).ToString("0.0") : "not known");
         }
 
         /// A wall in front of you where a person's hands and feet go, and not an open porch or the legs of a beach house.

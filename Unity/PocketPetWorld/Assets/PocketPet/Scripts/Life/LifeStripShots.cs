@@ -37,7 +37,7 @@ namespace PocketPet
             yield return snap("721-fill-up", 1.5f);
             MyCar.Fuel = 90;
             var was = MyCar.Spec;
-            Car.Model Built(int car, float power, float speed) { var b = Car.Lineup[car]; return new Car.Model { Brand = b.Brand, Name = b.Name, Kit = b.Kit, Accel = b.Accel * power, TopSpeed = b.TopSpeed * speed, Grip = 1.88f, Drag = b.Drag, Drift = b.Drift, Paint = b.Paint }; }
+            Car.Model Built(int car, float power) { var b = Car.Lineup[car].Copy(); b.SlideAccel *= power; b.PowerX = b.TorqueX = 1 + (power - 1) * 0.56f; b.TireX = 1.18f; b.Grip = 1.88f; return b; }
 
             // A driver with thumbs: sees the needle and the lights a beat late and works the real pedal and pads.
             // -1 is paying attention, -2 never lifts off the gas on the line, -3 never taps a thing.
@@ -90,7 +90,7 @@ namespace PocketPet
 
             // How each kind of car stacks up: what it could run, and who shows up against it.
             foreach (var (label, spec, nos) in new[] { ("stock Wagon", Car.Lineup[0], 0f), ("stock STI", Car.Lineup[14], 0f), ("stock 370Z", Car.Lineup[15], 0f), ("stock Mustang", Car.Lineup[13], 0f),
-                ("built Mustang", Built(13, 2.2f, 1.53f), 0f), ("full Mustang", Built(13, 3.15f, 2.08f), 0f), ("full Mustang + NOS", Built(13, 3.15f, 2.08f), 7f), ("full 370Z", Built(15, 3.15f, 2.08f), 0f) })
+                ("built Mustang", Built(13, 2.2f), 0f), ("full Mustang", Built(13, 3.15f), 0f), ("full Mustang + NOS", Built(13, 3.15f), 7f), ("full 370Z", Built(15, 3.15f), 0f) })
             {
                 MeetTheCar(spec, nos);
                 var line = new StringBuilder(label + " " + Horsepower(spec) + " hp, best " + stripBestCar.ToString("0.00") + " " + ClassName[stripClass] + ":");
@@ -99,7 +99,7 @@ namespace PocketPet
             }
             Save.money = 900000;
             Save.stripBeat = Save.stripBeatPro = Save.stripBeatOutlaw = 127;
-            MyCar.Spec = Built(13, 3.15f, 2.08f);
+            MyCar.Spec = Built(13, 3.15f);
             OpenPits();
             stripPick = 6; ShowPit(true);
             yield return snap("726-pits-ace", 2f);
