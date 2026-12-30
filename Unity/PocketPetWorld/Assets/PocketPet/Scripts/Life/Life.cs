@@ -342,7 +342,7 @@ namespace PocketPet
             RealtyNewDay();
             CeoNewDay();
             IronwoodNewDay();
-            LoveNewDay();
+            LoveNewDay(); StudioNewDay();
         }
 
         // ---------- Day and night ----------
