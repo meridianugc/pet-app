@@ -1,22 +1,22 @@
 PASS the map file is there
-PASS it has streets, buildings and places (573 names, 16614 strips, 76 places)
+PASS it has streets, buildings and places (573 names, 16637 strips, 100 places)
 PASS the map opens at home on home
-PASS the whole land opens from home (421 ms)
+PASS the whole land opens from home (603 ms)
 PASS nothing of it is out of the picture at the widest
-FAIL Santa Monica comes up with one tap (30 places in view)
-FAIL Malibu comes up with one tap (21 places in view)
-PASS Los Angeles comes up with one tap (20 places in view)
-PASS Desert comes up with one tap (17 places in view)
-PASS Mountains comes up with one tap (14 places in view)
-PASS Texas comes up with one tap (18 places in view)
+PASS Santa Monica comes up with one tap (43 places in view)
+PASS Malibu comes up with one tap (26 places in view)
+PASS Los Angeles comes up with one tap (28 places in view)
+PASS Desert comes up with one tap (22 places in view)
+PASS Mountains comes up with one tap (16 places in view)
+PASS Texas comes up with one tap (23 places in view)
 PASS Santa Monica Pier has a pin
-PASS streets have names at Santa Monica Pier (2 in view)
+PASS streets have names at Santa Monica Pier (4 in view)
 PASS Third Street Promenade has a pin
-PASS streets have names at Third Street Promenade (1 in view)
+PASS streets have names at Third Street Promenade (5 in view)
 PASS Fort Worth Stockyards has a pin
-PASS streets have names at Fort Worth Stockyards (3 in view)
+PASS streets have names at Fort Worth Stockyards (6 in view)
 PASS Breckenridge has a pin
-FAIL streets have names at Breckenridge (0 in view)
+PASS streets have names at Breckenridge (6 in view)
 PASS it zooms to the street (3.9 points a metre)
 PASS directions from home lead to the I-10 tunnel (The freeway tunnel, then Breckenridge)
 PASS once through, they lead to the place itself (Breckenridge)
@@ -94,9 +94,33 @@ PASS the file has Peak 9 in the right place
 PASS the file has Maggie Pond in the right place
 PASS the file has Boreas Pass in the right place
 PASS the file has High Lonesome in the right place
+PASS the file has Pump & Go, Santa Monica Pier in the right place
+PASS the file has Pump & Go, Will Rogers Beach in the right place
+PASS the file has Pump & Go, Venice in the right place
+PASS the file has Pump & Go, Pacific Palisades in the right place
+PASS the file has Pump & Go, Las Flores in the right place
+PASS the file has Pump & Go, Zuma Beach in the right place
+PASS the file has Pump & Go, Lincoln Blvd in the right place
+PASS the file has Pump & Go, Wilshire Blvd in the right place
+PASS the file has Pump & Go, Washington Ave in the right place
+PASS the file has Pump & Go, West Los Angeles in the right place
+PASS the file has Pump & Go, Hollywood in the right place
+PASS the file has Pump & Go, Fairfax in the right place
+PASS the file has Pump & Go, Koreatown in the right place
+PASS the file has Pump & Go, South Los Angeles in the right place
+PASS the file has Pump & Go, Arts District in the right place
+PASS the file has Pump & Go, Palmdale in the right place
+PASS the file has Pump & Go, Lancaster in the right place
+PASS the file has Pump & Go, Cedar Gap in the right place
+PASS the file has Pump & Go, Fort Worth in the right place
+PASS the file has Pump & Go, Fort Worth South in the right place
+PASS the file has Pump & Go, Dallas in the right place
+PASS the file has Pump & Go, Deep Ellum in the right place
+PASS the file has Pump & Go, Steamboat Springs in the right place
+PASS the file has Pump & Go, Breckenridge in the right place
 PASS the file has Palisades Village in the right place
 PASS the file has Palisades Park in the right place
 PASS the file has Pacific Palisades in the right place
 PASS the file has Will Rogers Beach in the right place
-3 FAILED
+ALL PASS
 no errors
