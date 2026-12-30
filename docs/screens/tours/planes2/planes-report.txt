@@ -1,0 +1,110 @@
+PASS 12 planes standing on the lot of 12
+  747: 11 shapes, 31996 triangles, at (1273.00, 0.00, 1754.60)
+  787: 11 shapes, 22372 triangles, at (1342.00, 0.00, 1752.50)
+  737: 11 shapes, 18940 triangles, at (1396.00, 0.00, 1741.60)
+  a320: 11 shapes, 19024 triangles, at (1437.00, 0.00, 1739.70)
+  g650: 9 shapes, 15036 triangles, at (1475.00, 0.00, 1739.40)
+  atr72: 9 shapes, 14328 triangles, at (1509.00, 0.00, 1734.40)
+  e175: 11 shapes, 18592 triangles, at (1527.90, 0.00, 1697.00)
+  kingair: 9 shapes, 12440 triangles, at (1451.00, 0.00, 1644.00)
+  caravan: 9 shapes, 9080 triangles, at (1471.00, 0.00, 1645.65)
+  baron: 5 shapes, 9244 triangles, at (1487.00, 0.00, 1646.65)
+  cj4: 9 shapes, 11320 triangles, at (1517.30, 0.00, 1665.00)
+  sr22: 5 shapes, 8552 triangles, at (1512.62, 0.00, 1641.00)
+PASS cj4: ready as you walk up
+PASS cj4: walked in by the steps
+PASS cj4: stands up onto the floor
+PASS cj4: has a way to the pilot's seat
+PASS cj4: the button starts her up
+PASS cj4: has a door
+PASS cj4: walked out by the door
+PASS cj4: back on the ground at (1513.85, 0.00, 1662.29)
+PASS lear45: ready as you walk up
+PASS lear45: walked in by the steps
+PASS lear45: stands up onto the floor
+PASS lear45: has a way to the pilot's seat
+PASS lear45: the button starts her up
+PASS lear45: has a door
+PASS lear45: walked out by the door
+PASS lear45: back on the ground at (1514.25, 0.00, 1662.26)
+PASS cl650: ready as you walk up
+PASS cl650: walked in by the steps
+PASS cl650: stands up onto the floor
+PASS cl650: has a way to the pilot's seat
+PASS cl650: the button starts her up
+PASS cl650: has a door
+PASS cl650: walked out by the door
+PASS cl650: back on the ground at (1478.80, 0.00, 1727.50)
+PASS f8x: ready as you walk up
+PASS f8x: walked in by the steps
+PASS f8x: stands up onto the floor
+PASS f8x: has a way to the pilot's seat
+PASS f8x: the button starts her up
+PASS f8x: has a door
+PASS f8x: walked out by the door
+PASS f8x: back on the ground at (1478.78, 0.00, 1728.05)
+PASS g650: ready as you walk up
+PASS g650: walked in by the steps
+PASS g650: stands up onto the floor
+PASS g650: has a way to the pilot's seat
+PASS g650: the button starts her up
+PASS g650: has a door
+PASS g650: walked out by the door
+PASS g650: back on the ground at (1478.93, 0.00, 1728.70)
+PASS crj7: ready as you walk up
+PASS crj7: walked in by the steps
+PASS crj7: stands up onto the floor
+PASS crj7: has a way to the pilot's seat
+PASS crj7: the button starts her up
+PASS crj7: has a door
+PASS crj7: walked out by the door
+PASS crj7: back on the ground at (1518.35, 0.00, 1689.00)
+PASS atr72: ready as you walk up
+PASS atr72: walked in by the steps
+PASS atr72: stands up onto the floor
+PASS atr72: has a way to the pilot's seat
+PASS atr72: the button starts her up
+PASS atr72: has a door
+PASS atr72: walked out by the door
+PASS atr72: back on the ground at (1512.81, 0.00, 1741.90)
+PASS dash8: ready as you walk up
+PASS dash8: walked in by the steps
+PASS dash8: stands up onto the floor
+PASS dash8: has a way to the pilot's seat
+PASS dash8: the button starts her up
+PASS dash8: has a door
+PASS dash8: walked out by the door
+PASS dash8: back on the ground at (1512.96, 0.00, 1726.72)
+PASS e175: ready as you walk up
+PASS e175: walked in by the steps
+PASS e175: stands up onto the floor
+PASS e175: has a way to the pilot's seat
+PASS e175: the button starts her up
+PASS e175: has a door
+PASS e175: walked out by the door
+PASS e175: back on the ground at (1518.35, 0.00, 1688.02)
+PASS a220: ready as you walk up
+PASS a220: walked in by the steps
+PASS a220: stands up onto the floor
+PASS a220: has a way to the pilot's seat
+PASS a220: the button starts her up
+PASS a220: has a door
+PASS a220: walked out by the door
+PASS a220: back on the ground at (1446.83, 0.00, 1727.30)
+PASS 737: ready as you walk up
+PASS 737: walked in by the steps
+PASS 737: stands up onto the floor
+PASS 737: has a way to the pilot's seat
+PASS 737: the button starts her up
+PASS 737: has a door
+PASS 737: walked out by the door
+PASS 737: back on the ground at (1405.87, 0.00, 1727.35)
+PASS max8: ready as you walk up
+PASS max8: walked in by the steps
+PASS max8: stands up onto the floor
+PASS max8: has a way to the pilot's seat
+PASS max8: the button starts her up
+PASS max8: has a door
+PASS max8: walked out by the door
+PASS max8: back on the ground at (1405.87, 0.00, 1727.35)
+ALL PASS
