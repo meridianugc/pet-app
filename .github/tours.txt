@@ -7,6 +7,8 @@ wallscanwest1
 westfreeways
 westfive
 westlaroads
+story24
+story27
 westrace
 weststudio
 storyjob1
@@ -24,4 +26,4 @@ wallscanwest5
 wallscanwest6
 wallscanwest7
 wallscanrooms2
-# the whole West on the phone's map, freeways on columns, Santa Monica again, Malibu, Venice, races, studio, daily jobs, skiing, mountains, the wall check
+# Tours: the whole West on the phone's map, story talks in the mountains, freeways on columns, Santa Monica again
