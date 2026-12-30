@@ -1,11 +1,11 @@
 32 fine, 0 wrong
-ok     a car finds a way to every spot: 58 spots, 37 by street, 21 over open ground, 0 with none; slowest search 547 ms at (6940.00, 0.00, -8500.00) Pacific Palisades
+ok     a car finds a way to every spot: 58 spots, 19 by street, 39 over open ground, 0 with none; slowest search 672 ms at (6940.00, 0.00, -8670.00) Santa Monica Canyon
 ok     car to arrivals: Wagon stopped 6 m away after 107 m and 15 s, 0.0 m above you, biggest step 0.01, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
 ok       motorcycle
 ok       mountain bike
-ok     car to Santa Monica Pier: Skyline GT-R R34 stopped 56 m away after 97 m and 9 s, -7.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     car to Santa Monica Pier: Skyline GT-R R34 stopped 2 m away after 78 m and 8 s, 0.0 m above you, biggest step 0.09, in a wall 0, off the ground 0.00
 ok     your own car came, rental handed back
 ok       got in
 ok       got out
