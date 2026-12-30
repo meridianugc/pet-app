@@ -36,6 +36,8 @@ namespace PocketPet
         /// Plain colors share one material: each color is a dot on a small chart and its faces point at
         /// that dot. A shop with thirty colors of goods then costs a few draw calls, not thirty.
         public bool Chart;
+        /// Only ever seen from far away: patterned walls and roofs become their average color, and so one shape.
+        public bool Far;
 
         const int ChartSize = 64;
         static Texture2D chart;
@@ -86,7 +88,7 @@ namespace PocketPet
         /// (so Cross(b - a, d - a) points out of the front).
         public void Quad(Material m, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud)
         {
-            if (Chart && OnChart(m, out var shared, out var dot)) { m = shared; ua = ub = uc = ud = dot; }
+            if (Far) m = Surf.Flat(m); if (Chart && OnChart(m, out var shared, out var dot)) { m = shared; ua = ub = uc = ud = dot; }
             var p = Of(m);
             var n = Facing(Vector3.Cross(b - a, d - a), Vector3.Cross(c - b, a - b), Vector3.Cross(d - c, b - c));
             int i = p.V.Count;
@@ -111,7 +113,7 @@ namespace PocketPet
 
         public void Tri(Material m, Vector3 a, Vector3 b, Vector3 c, Vector2 ua, Vector2 ub, Vector2 uc)
         {
-            if (Chart && OnChart(m, out var shared, out var dot)) { m = shared; ua = ub = uc = dot; }
+            if (Far) m = Surf.Flat(m); if (Chart && OnChart(m, out var shared, out var dot)) { m = shared; ua = ub = uc = dot; }
             var p = Of(m);
             var n = Facing(Vector3.Cross(b - a, c - a), Vector3.zero, Vector3.zero);
             int i = p.V.Count;
