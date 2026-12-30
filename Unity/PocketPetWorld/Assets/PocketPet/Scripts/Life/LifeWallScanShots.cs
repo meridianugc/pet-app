@@ -22,7 +22,8 @@ namespace PocketPet
             foreach (var skin in FindObjectsByType<RoomSkin>(FindObjectsSortMode.None)) skin.Look(new Vector3(skin.W / 2, 1.6f, skin.D / 2));
             var scan = new Town.WallScan(Town, new Rect(g.MinX - 2, g.MinZ - 2, g.Width + 4, g.Depth + 4), null, true, name == "tower cab" ? Workplace.CabY : 0) { AtOnce = true };
             foreach (var root in gameObject.scene.GetRootGameObjects()) for (var e = scan.Read(root.transform, null, t => "off"); e.MoveNext();) { }
-            scan.People(); var seen = new HashSet<Vector2Int>(); var next = new Queue<Vector2Int>(); var bad = new List<Vector2Int>(); int edges = 0;
+            scan.People(); Workplace hall = null; foreach (var w in FindObjectsByType<Workplace>(FindObjectsSortMode.None)) if (w.Grid == g && w.IsConcourse) hall = w;
+            var seen = new HashSet<Vector2Int>(); var next = new Queue<Vector2Int>(); var bad = new List<Vector2Int>(); int edges = 0;
             var c0 = HouseGrid.ToCell(You.transform.position); if (!g.Walkable(c0)) c0 = g.NearestWalkable(c0, c0); seen.Add(c0); next.Enqueue(c0);
             while (next.Count > 0)
             {
@@ -38,7 +39,7 @@ namespace PocketPet
                 }
             }
             // An open gate at Maple isn't a wall: step into it and you're on the jet bridge (GateDoorTick).
-            bool GateDoor(Vector2Int q) => pier != null && pier.Grid == g && pier.ConGatesOf.Exists(d => !d.Shut && Mathf.Abs(d.Door.x - q.x - 0.5f) < 1.1f && Mathf.Abs(d.Door.z - q.y - 0.5f) < 1.1f);
+            bool GateDoor(Vector2Int q) => hall != null && hall.ConGatesOf.Exists(d => !d.Shut && Mathf.Abs(d.Door.x - q.x - 0.5f) < 1.1f && Mathf.Abs(d.Door.z - q.y - 0.5f) < 1.1f);
             // An open shaft, or the glowing pools of the Nest (their beds slope down gently): you see why you stop.
             bool HoleOrWater(Vector2Int q, Vector2Int c)
             {
