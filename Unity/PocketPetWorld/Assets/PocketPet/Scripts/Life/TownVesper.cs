@@ -20,6 +20,29 @@ namespace PocketPet
 
         void VesperSolid(float u0, float u1, float v0, float v1) => Solids.Add(Rect.MinMaxRect(VesperX + u0, VesperZ + v0, VesperX + u1, VesperZ + v1));
 
+        /// Up the ladder from the aft deck: the sun deck on the roof and the wheelhouse. In the ship's own meters x is minus v and z is u.
+        void VesperTop(Transform on)
+        {
+            const float r = VesperRoof + 0.2f, a = 18.6f, b = 29.8f; VesperSolid(6.0f, 7.4f, 3.15f, 4.05f);
+            Moor(on, new Vessel("vesper", "Lady Vesper", Vesper(0, 0, 0), 90, 0), y =>
+            {
+                var white = Pt("#F5F3EC", 0.7f); var wood = Sf("panel", "#5E3A22"); var teak = Sf("planks", "#B98A58"); y.Stair(Rect.MinMaxRect(-4.0f, 4.75f, -3.2f, 7.5f), true, 0, r, teak); y.V.Gates.Add(Rect.MinMaxRect(-4.1f, 4.0f, -3.1f, 5.4f));
+                y.Deck(teak, null, Rect.MinMaxRect(-4.55f, 7.5f, 4.55f, a), r + 0.012f); y.Deck(Sf("carpet", "#2F4256"), null, Rect.MinMaxRect(-3.4f, a, 3.4f, b), r + 0.02f); foreach (int e in new[] { -1, 1 }) { y.Stop(e * 4.4f - 0.02f, e * 4.4f + 0.02f, r, r + 1, 7.9f, 18.6f); y.Rail(y.Steel, V(Mathf.Min(e * 3.45f, e * 4.4f), r, 18.4f), V(Mathf.Max(e * 3.45f, e * 4.4f), r, 18.4f), 0.95f); }
+                y.Stop(-3.05f, 4.4f, r, r + 1, 7.98f, 8.02f); for (int i = 0; i < 4; i++) y.Stop(-1, 1, r, r + 0.45f, 10 + i * 1.7f, 11.3f + i * 1.7f);
+                Notch[] Side() => new[] { Pan(20.6f, 2.8f, 0.8f, 1.8f), Pan(24.2f, 3.2f, 0.8f, 1.8f), Pan(27.8f, 2.8f, 0.8f, 1.8f) }; y.House(white, wood, Rect.MinMaxRect(-3.4f, a, 3.4f, b), r, r + 2.15f, new[] { DoorCut(0, 1.3f, 2.0f), Pan(-2.1f, 1.6f, 0.8f, 1.8f), Pan(2.1f, 1.6f, 0.8f, 1.8f) }, new[] { Pan(-2.2f, 2.0f, 0.8f, 1.8f), Pan(0, 2.0f, 0.8f, 1.8f), Pan(2.2f, 2.0f, 0.8f, 1.8f) }, Side(), Side());
+                y.Deck(white, Pt("#EDE6D6", 0.35f), Rect.MinMaxRect(-3.75f, a - 0.8f, 3.75f, b + 0.7f), r + 2.27f, null, null, false, 0.14f);
+            }, null, VesperWheel, 22);
+        }
+        static IEnumerator VesperWheel(ShipYard y)
+        {
+            const float r = VesperRoof + 0.22f, b = 29.7f; var wood = Sf("panel", "#5E3A22"); var dark = Pt("#14181E", 0.8f); var hide = Sf("leather", "#EDE6D6"); y.Bulk(wood, -2.8f, 2.8f, r, r + 0.85f, b - 1.0f, b - 0.35f); y.K.Box(dark, V(0, r + 0.92f, b - 0.68f), V(5.6f, 0.05f, 0.7f), Quaternion.Euler(-14, 0, 0), Vector2.one, true, true);
+            for (int i = 0; i < 5; i++) y.K.Box(Shapes.Glow(Shapes.Hex(i % 2 == 0 ? "#6FC3F0" : "#58E08A")), V(-2.2f + i * 1.1f, r + 0.955f, b - 0.66f), V(0.8f, 0.012f, 0.42f), Quaternion.Euler(-14, 0, 0), Vector2.one, true, true); BoatWheel(y, V(0, r + 0.95f, b - 1.12f), 0.26f, Sf("timber", "#7A4A2A"), Pt("#C9A24E", 0.8f), 14); yield return null;
+            foreach (int e in new[] { -1, 1 }) { y.K.Cyl(y.Steel, V(e * 1.5f, r, b - 1.9f), 0.06f, 0.55f, 14); y.Box(hide, e * 1.5f - 0.3f, e * 1.5f + 0.3f, r + 0.55f, r + 0.7f, b - 2.15f, b - 1.65f); y.Box(hide, e * 1.5f - 0.29f, e * 1.5f + 0.29f, r + 0.68f, r + 1.35f, b - 2.25f, b - 2.13f); y.Stop(e * 1.5f - 0.3f, e * 1.5f + 0.3f, r, r + 1.3f, b - 2.2f, b - 1.7f); }
+            y.Put("loungeDesignSofa", -2.8f, r, 23.4f, 270, 2.2f, 0.85f, 0.95f); y.Put("tableCoffeeGlass", -1.6f, r, 23.4f, 90, 0.9f, 0.4f, 0.6f); y.Put("bookcaseOpenLow", 3.0f, r, 21.2f, 90, 2.0f, 0.9f, 0.4f); y.Put("bouquet", 3.0f, r + 0.9f, 21.2f, 0, 0.35f, 0.45f, 0.35f, false); yield return null;
+            y.Bulk(wood, 1.7f, 3.2f, r, r + 0.9f, 23.6f, 25.4f); y.Box(Pt("#DDE8E4", 0.2f), 1.85f, 3.05f, r + 0.9f, r + 0.912f, 23.8f, 25.2f); y.K.Tube(Pt("#C8322E"), V(2.0f, r + 0.92f, 24), V(2.8f, r + 0.92f, 24.9f), 0.008f, 5, false); y.Put("lampSquareTable", 3.0f, r + 0.91f, 23.8f, 0, 0.2f, 0.36f, 0.2f, false); y.Lamp(0, r + 2.1f, 21.5f, 7, 1.7f, "#FFE4BC"); y.Lamp(0, r + 2.1f, 26, 7, 1.7f, "#FFE4BC"); yield return null;
+            var w = y.Use("helm", "The Vesper's wheel", V(0, r + 1, b - 0.9f), V(1.2f, 0.8f, 0.7f), V(0, r, b - 1.55f), 0); w.Add(new Act { Name = "Hold the wheel of forty-four meters", Minutes = 8, Main = Need.Fun, Gain = 300, Line = "Somebody else's money steers very nicely." }); w.Add(new Act { Name = "Blow the horn", Minutes = 1, Main = Need.Fun, Gain = 400, Line = "Every head on Main Beach turns.", OnDone = l => l.ShipHorn() }); yield return y.Up("Wheelhouse");
+        }
+
         IEnumerator VesperFar(Transform on)
         {
             var navy = Pt("#16263C", 0.85f); var white = Pt("#F5F3EC", 0.7f); var cream = Pt("#EDE6D6", 0.35f); var teak = Sf("planks", "#B98A58"); var steel = Pt("#C9CED3", 0.9f); var dark = Pt("#14181E", 0.95f); var wood = Sf("panel", "#5E3A22"); var red = Pt("#7E2A26", 0.3f); var gold = Pt("#C9A24E", 0.85f); var lamp = Shapes.Glow(Shapes.Hex("#FFE3B0")); var o = Vector2.zero;
@@ -73,14 +96,15 @@ namespace PocketPet
             {
                 var c = new[] { Vesper(u0, y0, -w0), Vesper(u1, y0, -w0), Vesper(u1, y0, w0), Vesper(u0, y0, w0) }; var t = new[] { Vesper(t0, y1, -w1), Vesper(t1, y1, -w1), Vesper(t1, y1, w1), Vesper(t0, y1, w1) }; for (int i = 0; i < 4; i++) { int j = (i + 1) % 4; k.Quad(m, c[i], t[i], t[j], c[j], o, o, o, o); } k.Quad(m, t[0], t[3], t[2], t[1], o, o, o, o);
             }
-            Slab(white, 18, 35.5f, 18.6f, 34.6f, r, r + 0.75f, 3.7f, 3.55f); Slab(dark, 18.6f, 34.6f, 19.6f, 31.8f, r + 0.75f, r + 1.75f, 3.55f, 3.2f); Slab(white, 17.6f, 32.6f, 17.9f, 32.1f, r + 1.75f, r + 1.95f, 3.4f, 3.3f); Slab(dark, 33.4f, 37.4f, 33.4f, 34.5f, 1.55f, VesperRoof, 4.0f, 3.9f); Slab(white, 33.2f, 38.2f, 33.2f, 37.4f, 0.9f, 1.55f, 4.1f, 4.0f);
-            foreach (int e in new[] { -1, 1 }) { T(white, Vesper(20, r + 1.9f, e * 3.0f), Vesper(18.4f, r + 3.5f, e * 2.2f), 0.13f, 14); T(steel, Vesper(8, r + 0.95f, e * 4.4f), Vesper(18, r + 0.95f, e * 4.4f), 0.022f); T(steel, Vesper(8, r + 0.5f, e * 4.4f), Vesper(18, r + 0.5f, e * 4.4f), 0.014f); for (float u = 8; u <= 18; u += 2) T(steel, Vesper(u, r, e * 4.4f), Vesper(u, r + 0.95f, e * 4.4f), 0.018f); k.Dome(white, Vesper(18.6f, r + 3.5f, e * 1.5f), 0.42f, 0.6f, 20, 8); }
-            X(white, 17.9f, 18.9f, r + 3.38f, r + 3.5f, -2.3f, 2.3f); T(steel, Vesper(8, r + 0.95f, -4.4f), Vesper(8, r + 0.95f, 4.4f), 0.022f); T(steel, Vesper(18.4f, r + 3.5f, 0), Vesper(18.4f, r + 5.2f, 0), 0.04f); X(white, 18.3f, 18.5f, r + 4.1f, r + 4.22f, -0.75f, 0.75f); k.Dome(Shapes.Glow(Shapes.Hex("#FFF6E0")), Vesper(18.4f, r + 5.2f, 0), 0.06f, 0.09f, 10, 4);
+            Slab(white, 29.9f, 35.5f, 29.9f, 34.2f, r, r + 0.75f, 3.7f, 3.4f);   // the wheelhouse itself is one you can walk into: VesperTop
+             Slab(dark, 33.4f, 37.4f, 33.4f, 34.5f, 1.55f, VesperRoof, 4.0f, 3.9f); Slab(white, 33.2f, 38.2f, 33.2f, 37.4f, 0.9f, 1.55f, 4.1f, 4.0f);
+            foreach (int e in new[] { -1, 1 }) { T(white, Vesper(20, r + 2.2f, e * 3.0f), Vesper(18.4f, r + 3.5f, e * 2.2f), 0.13f, 14); T(steel, Vesper(8, r + 0.95f, e * 4.4f), Vesper(18, r + 0.95f, e * 4.4f), 0.022f); T(steel, Vesper(8, r + 0.5f, e * 4.4f), Vesper(18, r + 0.5f, e * 4.4f), 0.014f); for (float u = 8; u <= 18; u += 2) T(steel, Vesper(u, r, e * 4.4f), Vesper(u, r + 0.95f, e * 4.4f), 0.018f); k.Dome(white, Vesper(18.6f, r + 3.5f, e * 1.5f), 0.42f, 0.6f, 20, 8); }
+            X(white, 17.9f, 18.9f, r + 3.38f, r + 3.5f, -2.3f, 2.3f); T(steel, Vesper(8, r + 0.95f, -4.4f), Vesper(8, r + 0.95f, 3.05f), 0.022f); T(steel, Vesper(8, r, 3.05f), Vesper(8, r + 0.95f, 3.05f), 0.022f); T(steel, Vesper(18.4f, r + 3.5f, 0), Vesper(18.4f, r + 5.2f, 0), 0.04f); X(white, 18.3f, 18.5f, r + 4.1f, r + 4.22f, -0.75f, 0.75f); k.Dome(Shapes.Glow(Shapes.Hex("#FFF6E0")), Vesper(18.4f, r + 5.2f, 0), 0.06f, 0.09f, 10, 4);
             for (int i = 0; i < 4; i++) { X(white, 10 + i * 1.7f, 11.3f + i * 1.7f, r, r + 0.3f, -1.0f, 1.0f); X(cream, 10 + i * 1.7f, 11.3f + i * 1.7f, r + 0.3f, r + 0.42f, -0.95f, 0.95f); }
             T(steel, Vesper(-0.1f, 0.5f, 0.0f), Vesper(-0.9f, 2.3f, 0), 0.022f); var flag = Pt("#23416B", 0.1f); for (int i = 0; i < 6; i++) { float a = i / 6f, b = (i + 1) / 6f; Vector3 F(float t, float y) => Vesper(-0.75f - t * 1.0f, y - t * 0.25f, Mathf.Sin(t * 7) * 0.08f); k.Quad(flag, F(a, 1.5f), F(a, 2.15f), F(b, 2.15f), F(b, 1.5f), o, o, o, o); k.Quad(flag, F(b, 1.5f), F(b, 2.15f), F(a, 2.15f), F(a, 1.5f), o, o, o, o); }
             // Bow: rail, windlass, chain into the water.
             for (int i = 0; i < 12; i++) foreach (int e in new[] { -1, 1 }) { float a = 34 + i * 0.8f, b = a + 0.8f; Vector3 R(float l, float y) => H(e * B(l) * 0.98f, Top(l) + y, Rake(l, 1)); T(steel, R(a, 0.75f), R(b, 0.75f), 0.022f); T(steel, R(a, 0.38f), R(b, 0.38f), 0.013f, 6); T(steel, R(a, 0), R(a, 0.75f), 0.018f, 8); }
-            k.Cyl(steel, Vesper(41, 1.5f, 0), 0.16f, 0.35f, 18); X(steel, 40.6f, 41.4f, 1.42f, 1.52f, -0.35f, 0.35f); T(steel, Vesper(46.0f, 1.6f, 0), Vesper(49.5f, -2.6f, 0.4f), 0.035f, 8); k.Build(on, "Upper works", true, true); yield return null;
+            k.Cyl(steel, Vesper(41, 1.5f, 0), 0.16f, 0.35f, 18); X(steel, 40.6f, 41.4f, 1.42f, 1.52f, -0.35f, 0.35f); T(steel, Vesper(46.0f, 1.6f, 0), Vesper(49.5f, -2.6f, 0.4f), 0.035f, 8); k.Build(on, "Upper works", true, true); yield return null; VesperTop(on); yield return null;
 
             // Strings of lights: along the rails, over the aft deck, up to the mast.
             k = new Kit(); void String(Vector3 a, Vector3 b, float sag, int n) { Vector3 At(float t) => Vector3.Lerp(a, b, t) + Vector3.down * (sag * 4 * t * (1 - t)); for (int i = 0; i < n; i++) k.Tube(dark, At(i / (float)n), At((i + 1f) / n), 0.006f, 4, false); for (int i = 1; i < n; i++) k.Dome(lamp, At(i / (float)n) + Vector3.down * 0.07f, 0.035f, 0.07f, 8, 4); }

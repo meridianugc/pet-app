@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -29,20 +30,17 @@ namespace PocketPet
             }
         }
 
+        static void RunThrough(IEnumerator e) { while (e.MoveNext()) if (e.Current is IEnumerator inner) RunThrough(inner); }
+
         /// A yacht from the Harbor's boat maker, scaled up: kind 0 sails, 1 motor yacht, 2 center
         /// console, 3 runabout. Bow toward +z, waterline at y = 0.
         public static GameObject YachtModel(Transform parent, int kind, float len, string hull, int seed, float scale)
         {
-            var k = new Kit { Chart = true };
-            var p = PenAt(k, Vector3.zero, 0);
-            Boat(p, kind, len, hull, seed);
-            var d = new Kit { Chart = true };
-            BoatTrim(PenAt(d, Vector3.zero, 0), kind, len, seed);
-            var go = new GameObject("Yacht");
-            go.transform.SetParent(parent, false);
-            k.Build(go.transform, "Hull", true, true);
-            d.Build(go.transform, "Trim", false, true);
-            go.transform.localScale = Vector3.one * scale;
+            // The same boats you can walk on (TownShipBoats.cs), without the rooms. A model on a desk keeps the shape and shrinks.
+            float full = scale >= 0.9f ? len * scale : len, b = BoatBeam(kind, full); var go = new GameObject("Yacht"); go.transform.SetParent(parent, false);
+            var v = new Vessel("model", "", Vector3.zero, 0, 1.35f); var y = new ShipYard(new ShipStop { V = v, G = go.transform }, go.transform);
+            BoatShell(y, kind, full, b, hull, seed, 1, b + 0.55f, false); y.K.Build(go.transform, "Hull", true, true); y.Glass.Build(go.transform, "Glass", false, true); y.K = new Kit { Chart = true }; y.Glass = new Kit(); y.Layer = 1; RunThrough(BoatDeck(y, kind, full, b, seed, 0));
+            go.transform.localScale = Vector3.one * (scale >= 0.9f ? 1 : scale);
             return go;
         }
 

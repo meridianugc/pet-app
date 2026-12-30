@@ -216,7 +216,7 @@ namespace PocketPet
             public Thing Use(string id, string title, Vector3 at, Vector3 size, Vector3 stand, float face, float? seat = null, Vector3? sit = null, float sitFace = 0)
             {
                 var t = I.MainThing(G, Id + id + (things++), title, at, size, stand, face + V.Yaw); if (seat.HasValue) { var p = sit ?? at; t.Seat = V.World(p.x, seat.Value, p.z); t.SeatYaw = Mathf.Repeat(sitFace + V.Yaw, 360); t.SeatHeight = t.Seat.y; }
-                Vessel.Things.Add(t); return t;
+                Vessel.Things.Add(t); if (S.Own != null) S.Own(id, t); return t;
             }
 
             public Avatar Hand(string model, int look, float x, float y, float z, float yaw, bool sit = false, Gesture.Kind kind = Gesture.Kind.None, Vector3? touch = null, float seat = 0.48f) => I.MainPerson(G, model, look % 6, look % 7, (look * 5 + 2) % 10, look % 8, new Vector3(x, y, z), yaw, sit, kind, touch, seat);
@@ -242,7 +242,7 @@ namespace PocketPet
 
         class ShipStop
         {
-            public Vessel V; public Transform G; public Func<ShipYard, IEnumerator> Near, Room; public GameObject NearGo, RoomGo; public bool NearUp, RoomUp; public readonly List<Light> Lamps = new List<Light>(); public float RoomAt = 40;
+            public Vessel V; public Transform G; public Func<ShipYard, IEnumerator> Near, Room; public GameObject NearGo, RoomGo; public bool NearUp, RoomUp, Follows, WasOut; public Action<string, Thing> Own; public readonly List<Light> Lamps = new List<Light>(); public float RoomAt = 40, NearAt = 90;
         }
         static readonly List<ShipStop> shipStops = new List<ShipStop>();
         static ShipStop shipMaking; static IEnumerator shipSteps; static Transform shipHolder; static bool shipRoom; static Vector3 shipCam;
@@ -255,6 +255,12 @@ namespace PocketPet
         {
             var g = new GameObject(v.Name).transform; g.SetParent(parent, false); g.SetPositionAndRotation(v.Origin, Quaternion.Euler(0, v.Yaw, 0)); var s = new ShipStop { V = v, G = g, Near = near, Room = room, RoomAt = roomAt };
             var y = new ShipYard(s, g); shell(y); y.K.Build(g, "Shell", true, true); y.Glass.Build(g, "Shell glass", false, true); v.Ready(); shipStops.Add(s); return s;
+        }
+
+        /// A boat of your own: she's part of her Car, so she goes out with it.
+        public static Vessel MoorYours(Transform body, string name, int kind, float len, string hull, int seed, int e, float shore, Action<string, Thing> own)
+        {
+            var s = MoorBoat(body, "yours" + kind, name, body.position, body.eulerAngles.y, kind, len, hull, seed, e, shore); s.G.localPosition = Vector3.zero; s.G.localRotation = Quaternion.identity; s.Follows = true; s.Own = own; return s.V;
         }
 
         /// Once a frame, at home and abroad.
@@ -271,11 +277,18 @@ namespace PocketPet
             ShipStop next = null; float best = 1e9f; bool room = false;
             foreach (var s in shipStops)
             {
-                float d = s.V.Out ? 999 : s.V.Far(cam) + Mathf.Max(0, cam.y - 45); bool making = shipSteps != null && shipMaking == s;
-                if (d > 150 && s.NearGo != null && !making) { TakeIn(s.NearGo); s.NearGo = null; s.NearUp = false; s.V.Deckside.Clear(); }
-                if (d > 95 && s.RoomGo != null && !making) { TakeIn(s.RoomGo); s.RoomGo = null; s.RoomUp = false; s.V.Loose.Clear(); s.Lamps.Clear(); Vessel.Things.RemoveWhere(t => t == null); }
+                if (s.Follows)
+                {
+                    // A boat of your own goes where her Car goes. Back in the slip her rooms go up afresh: what's in them knows where it stands.
+                    if (!s.V.Out && !s.WasOut) { var at = s.G.position; float turn = s.G.eulerAngles.y; if ((at - s.V.Origin).sqrMagnitude > 0.0001f || Mathf.Abs(Mathf.DeltaAngle(turn, s.V.Yaw)) > 0.05f) s.V.Move(at, turn); }
+                    if (s.V.Out) { s.WasOut = true; continue; }
+                    if (s.WasOut) { s.WasOut = false; if (shipSteps != null && shipMaking == s) { shipSteps = null; if (shipHolder != null) UnityEngine.Object.Destroy(shipHolder.gameObject); } foreach (var g in new[] { s.NearGo, s.RoomGo }) if (g != null) TakeIn(g); s.NearGo = s.RoomGo = null; s.NearUp = s.RoomUp = false; s.V.Deckside.Clear(); s.V.Loose.Clear(); s.Lamps.Clear(); Vessel.Things.RemoveWhere(t => t == null); }
+                }
+                float d = s.V.Far(cam) + Mathf.Max(0, cam.y - 45); bool making = shipSteps != null && shipMaking == s;
+                if (d > s.NearAt + 60 && s.NearGo != null && !making) { TakeIn(s.NearGo); s.NearGo = null; s.NearUp = false; s.V.Deckside.Clear(); }
+                if (d > s.RoomAt + 50 && s.RoomGo != null && !making) { TakeIn(s.RoomGo); s.RoomGo = null; s.RoomUp = false; s.V.Loose.Clear(); s.Lamps.Clear(); Vessel.Things.RemoveWhere(t => t == null); }
                 if (s.Room != null && s.RoomGo == null && d < s.RoomAt && d < best) { best = d; next = s; room = true; }
-                else if (s.Near != null && s.NearGo == null && d < 90 && d + 20 < best) { best = d + 20; next = s; room = false; }
+                else if (s.Near != null && s.NearGo == null && d < s.NearAt && d + 20 < best) { best = d + 20; next = s; room = false; }
                 if (s.RoomUp) { bool on = d < s.RoomAt + 10; if (s.RoomGo.activeSelf != on) s.RoomGo.SetActive(on); foreach (var l in s.Lamps) { bool lit = d < 26 && (Vessel.Here != s.V || Mathf.Abs(l.transform.position.y - cam.y) < 4.5f); if (l.enabled != lit) l.enabled = lit; } }
             }
             if (Vessel.Here != null && Vessel.Here.Dry.width > 0) { var v = Vessel.Here; var c = v.World(v.Dry.center.x, 0, v.Dry.center.y); float a = v.Yaw * Mathf.Deg2Rad; Shader.SetGlobalVector("_DryHull", new Vector4(c.x, c.z, Mathf.Cos(a), Mathf.Sin(a))); Shader.SetGlobalVector("_DrySize", new Vector4(v.Dry.width / 2, v.Dry.height / 2, 0, 0)); dryOn = true; }
@@ -289,7 +302,8 @@ namespace PocketPet
             var s = ShipFor(root, id); s.NearGo = new GameObject("On deck"); s.NearGo.transform.SetParent(s.G, false); if (s.Near != null) yield return s.Near(new ShipYard(s, s.NearGo.transform) { Layer = 1 });
             s.RoomGo = new GameObject("Rooms"); s.RoomGo.transform.SetParent(s.G, false); if (s.Room != null) yield return s.Room(new ShipYard(s, s.RoomGo.transform) { Layer = 2 });
         }
-        static ShipStop ShipFor(Transform root, string id) => id switch { _ => MoorCargo(root, Vector3.zero, 0, 1.4f) };
+        static ShipStop VesperPreview(Transform root) { I.VesperTop(root); var s = shipStops[shipStops.Count - 1]; s.G.position = Vector3.zero; s.G.rotation = Quaternion.identity; return s; }
+        static ShipStop ShipFor(Transform root, string id) => id switch { "sail" => MoorBoat(root, id, id, Vector3.zero, 0, 0, 11, "#1F3A5F", 3, 1, 1.35f), "yacht" => MoorBoat(root, id, id, Vector3.zero, 0, 1, 13, "#F4F1EA", 6, 1, 1.35f), "big" => MoorBoat(root, id, id, Vector3.zero, 0, 1, 28, "#1E2A3A", 6, 1, 1.35f), "vesper" => VesperPreview(root), "fish" => MoorBoat(root, id, id, Vector3.zero, 0, 2, 9, "#2E7F86", 4, 1, 1.35f), "wood" => MoorBoat(root, id, id, Vector3.zero, 0, 3, 8.5f, "#F4F1EA", 5, 1, 1.35f), _ => MoorCargo(root, Vector3.zero, 0, 1.4f) };
         static bool dryOn, shipJump;
         /// For the tours: is everything near the camera up?
         public static bool ShipsBusy => shipSteps != null;

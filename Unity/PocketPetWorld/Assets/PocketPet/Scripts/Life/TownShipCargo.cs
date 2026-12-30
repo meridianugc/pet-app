@@ -23,7 +23,7 @@ namespace PocketPet
             var V0 = y.V; float shore = V0.Shore - V0.Origin.y;
             y.Hull(red, white, hull, white, -31, 31, CargoRail, CargoWater, CargoTop, 3.4f, 1.6f, white, z => z > 21 ? 6.3f : CargoMain, 40);
             // The main deck round the house, the forecastle, and the step up to it.
-            float In(float z) => CargoRail(z) - 0.1f; y.Deck(steel, under, Rect.MinMaxRect(-8.6f, -30.9f, 8.6f, 22), CargoMain, In, new[] { CargoHouse }); y.Deck(steel, under, Rect.MinMaxRect(-8.6f, 22, 8.6f, 30.2f), 6.3f, In); y.Wall(white, dark, false, 22, -6.75f, 6.75f, CargoMain, 6.2f);
+            float At(float z, float h) { float t = (z + 31) / 62, u = h / CargoTop(z), s = z + 3.4f * t * t * t * (1 - u); return Mathf.Min(CargoRail(z) - 0.1f, Mathf.Lerp(CargoWater(s), CargoRail(s), Mathf.Pow(u, 0.8f)) - 0.08f); } float In(float z) => At(z, 6.3f); y.Deck(steel, under, Rect.MinMaxRect(-8.6f, -30.9f, 8.6f, 22), CargoMain, z => z < 0 ? CargoRail(z) - 0.1f : At(z, CargoMain), new[] { CargoHouse }); y.Deck(steel, under, Rect.MinMaxRect(-8.6f, 22, 8.6f, 30.2f), 6.3f, In); y.Wall(white, dark, false, 22, -6.75f, 6.75f, CargoMain, 6.2f);
             foreach (int e in new[] { -1, 1 }) { y.Stair(Rect.MinMaxRect(e * 2.7f - 0.5f, 19.9f, e * 2.7f + 0.5f, 22.05f), true, CargoMain, 6.3f); float a = e * 3.25f; y.Rail(white, V(a, 6.3f, 22.08f), V(e * 6.6f, 6.3f, 22.08f)); }
             y.Rail(white, V(-2.15f, 6.3f, 22.08f), V(2.15f, 6.3f, 22.08f));
             // Rails down the sides, open at the gangway.
