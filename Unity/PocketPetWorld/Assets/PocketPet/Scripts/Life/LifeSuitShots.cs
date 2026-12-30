@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections;
 using System.IO;
 using System.Text;
@@ -46,20 +47,21 @@ namespace PocketPet
             }
             { Put(new Vector3(560, 150, -430), 330, 80); float until = Time.realtimeSinceStartup + 420; int w = 0; while (!ShapeShelf.FarReady && Time.realtimeSinceStartup < until) { suitFly.Pos = new Vector3(560, 150, -430); if (++w % 60 == 0) yield return snap("2410-joining", 0); else yield return null; } Note("far view ready " + ShapeShelf.FarReady + ", over the city " + Mem()); }
             yield return Over("2410-city", new Vector3(560, 120, -430), 330, false); yield return Over("2411-city-helmet", new Vector3(520, 95, -470), 335, true); yield return Over("2412-turning", new Vector3(700, 100, 60), 270, false, 0, 110); yield return Over("2413-diving", new Vector3(500, 260, -420), 350, false, -45); yield return Over("2414-coast-low", new Vector3(-60, 9, -760), 88, false); yield return Over("2415-mountains-helmet", new Vector3(-700, 230, 100), 280, true);
-            // Two fast rounds over the whole town and out past Silver Bay: what memory does while everything streams by.
+            // Four fast rounds over the whole town and out past Silver Bay: what memory does while everything streams by.
             {
                 var way = new[] { new Vector3(560, 0, -430), new Vector3(760, 0, 300), new Vector3(1500, 0, 200), new Vector3(2850, 0, 550), new Vector3(1500, 0, -300), new Vector3(300, 0, -600), new Vector3(-600, 0, -500), new Vector3(-700, 0, 200), new Vector3(0, 0, 300) };
-                var begin = new Vector3(0, 130, -400); SuitView(true); Put(begin, 90, 85); yield return Ready(begin); Put(begin, 90, 85); float first = PerfLog.UsedGb, most = first, end = first; Note("fast rounds begin " + Mem());
-                for (int round = 1; round <= 2 && suitOn; round++)
+                var begin = new Vector3(0, 130, -400); SuitView(true); Put(begin, 90, 85); yield return Ready(begin); Put(begin, 90, 85); float first = PerfLog.UsedGb, most = first; var mean = new List<float>(); Note("fast rounds begin " + Mem());
+                for (int round = 1; round <= 4 && suitOn; round++)
                 {
+                    float sum = 0; int seen = 0;
                     foreach (var w in way)
                     {
-                        float sim = 0; while (sim < 40 && suitOn && Flat(w - suitFly.Pos).magnitude > 130) { suitFly.Heat = 0.3f; suitCrack = 0; hand.Rim = true; hand.Stick = Vector2.up; hand.Yaw = Quaternion.LookRotation(Flat(w - suitFly.Pos)).eulerAngles.y; hand.Pitch = Mathf.Clamp((150 - suitFly.Pos.y) * 0.4f, -15, 25); SuitTick(); sim += Mathf.Min(Time.deltaTime, 0.12f); most = Mathf.Max(most, PerfLog.UsedGb); yield return null; }
+                        float sim = 0; while (sim < 40 && suitOn && Flat(w - suitFly.Pos).magnitude > 130) { suitFly.Heat = 0.3f; suitCrack = 0; hand.Rim = true; hand.Stick = Vector2.up; hand.Yaw = Quaternion.LookRotation(Flat(w - suitFly.Pos)).eulerAngles.y; hand.Pitch = Mathf.Clamp((150 - suitFly.Pos.y) * 0.4f, -15, 25); SuitTick(); sim += Mathf.Min(Time.deltaTime, 0.12f); float gb = PerfLog.UsedGb; sum += gb; seen++; most = Mathf.Max(most, gb); yield return null; }
                         Note($"  round {round} at {suitFly.Pos:0}{(sim >= 40 ? " (never got there)" : "")}: {suitFly.Speed * SuitFlight.ToMph:0} mph, {Mem()}, {Drawn()}");
                     }
-                    if (round == 1) end = PerfLog.UsedGb;
+                    mean.Add(sum / Mathf.Max(seen, 1)); Note($"  round {round}: {mean[round - 1]:0.000} GB on average"); yield return snap("2410-rounds", 0);
                 }
-                Check("a second fast round takes no more memory than the first", PerfLog.UsedGb - end < 0.05f, $"{first:0.00} GB at first, {end:0.00} after one, {PerfLog.UsedGb:0.00} after two, {most:0.00} at most"); SuitView(false);
+                Check("memory levels off, round after round", mean.Count == 4 && mean[3] - mean[1] < 0.05f, $"{first:0.00} GB at first, {string.Join(", ", mean.ConvertAll(m => m.ToString("0.000")))} on average, {most:0.00} at most"); SuitView(false);
             }
             // The same picture with all four slices of shadow, to lay beside it: nothing may look different.
             FourSlices = true; yield return Over("2418-city-four-slices", new Vector3(560, 120, -430), 330, false); yield return Over("2419-helmet-four-slices", new Vector3(520, 95, -470), 335, true); FourSlices = false;
