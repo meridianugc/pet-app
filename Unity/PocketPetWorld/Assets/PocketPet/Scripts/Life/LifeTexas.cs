@@ -13,7 +13,7 @@ namespace PocketPet
         {
             const float T = West.TownY; void S(string n, float x, float z, float yaw) => spot(n, x, T, z, yaw);
             S("Fort Worth Stockyards", -649, 6720, 0); S("Cowtown Coliseum", -652, 6764, 270); S("Big Buck's Honky-Tonk", -512, 6894, 270); S("Sundance Square", -131, 6630, 270); S("Tarrant County Courthouse", -371.5f, 6630, 270); S("Reunion Tower", -20, 7930, 270); S("Emerald Tower", -131, 8200, 270); S("Eyeball Plaza", -131, 8604, 270);
-            S("Woodall Park", -374, 8340, 270); S("Deep Ellum", -248.5f, 9040, 0); S("State Fair of Texas", 0, 9272, 0); S("Lone Star Stadium", -24, 7445, 270); S("Lazy T Ranch", -1286, 4770, 90); S("Cedar Gap", -1311.4f, 5526, 0); S("Oil Field", -1322, 5050, 270); S("Lake Worth Dock", -1946, 5600, 270); S("Friday Night Field", -1290, 5735, 90); S("Longhorn Drive", -232, 5715, 270);
+            S("Woodall Park", -374, 8340, 270); S("Deep Ellum", -248.5f, 9040, 0); S("State Fair of Texas", 0, 9272, 0); S("Lone Star Stadium", -24, 7445, 270); S("Lazy T Ranch", -1286, 4770, 90); S("Cedar Gap", -1308.7f, 5526, 0); S("Oil Field", -1322, 5050, 270); S("Lake Worth Dock", -1946, 5600, 270); S("Friday Night Field", -1290, 5735, 90); S("Longhorn Drive", -232, 5715, 270);
         }
 
         /// The sidewalks of the two cities and of Cedar Gap. Nobody walks out on the range.
