@@ -1,16 +1,11 @@
-westlook
-westroads
-westfive
-westla
-westlaroads
-westmountains
-westmountains2
-westmountains3
-westmountainroads
-story22
-story23
-story24
-story25
-story27
-wallscanrooms2
-# Santa Monica again, the High Five, LA, the mountains and the last act
+wallscanwest
+wallscanwest1
+wallscanwest2
+wallscanwest3
+wallscanwest4
+wallscanwest5
+wallscanwest6
+wallscanwest7
+westmalibu
+westvenice
+# the invisible-wall check over the whole West, Malibu and Santa Monica's people
