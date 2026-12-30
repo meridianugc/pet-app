@@ -205,6 +205,13 @@ namespace PocketPet
                 Seg(g, V(wx + 6, 0, wz + side * 1.6f), V(wx, r + 2, wz + side * 1.6f), 0.5f, Stucco, "Wheel leg");
             }
             Solids.Add(new Rect(wx - 7, wz - 2.5f, 14, 5));
+            // The boarding floor under the wheel, and the rail that keeps you out from under the seats: exactly where you're stopped.
+            Shapes.Box(g, V(wx, 0.12f, wz), V(8, 0.24f, 3), Plank, "Wheel floor");
+            foreach (int side in new[] { -1, 1 })
+            {
+                foreach (float up in new[] { 0.5f, 0.92f }) { Shapes.Box(g, V(wx, up, wz + side * 1.46f), V(8, 0.07f, 0.07f), Stucco, "Wheel rail"); Shapes.Box(g, V(wx + side * 3.96f, up, wz), V(0.07f, 0.07f, 2.9f), Stucco, "Wheel rail"); }
+                for (int i = 0; i <= 4; i++) Shapes.Box(g, V(wx - 3.96f + i * 1.98f, 0.48f, wz + side * 1.46f), V(0.08f, 0.96f, 0.08f), Stucco, "Wheel post");
+            }
             wheel = new GameObject("Ferris wheel").transform;
             wheel.SetParent(g, false);
             wheel.position = V(wx, r + 2, wz);
