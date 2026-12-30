@@ -86,7 +86,7 @@ namespace PocketPet
                 yield return Until(() => T() == null, 300); yield return Until(() => stood.Exists(x => x.Own == p && x.Up), 30); Check(stood.Exists(x => x.Own == p && x.Up) && DockOf(p) != null, $"back at B3 after {Time.time - t0:0} s");
 
                 // The whole concourse, and a day the purse can't pay for.
-                for (int g = 8; g < 16; g++) if (!Save.airline.gates.Contains(g)) Save.airline.gates.Add(g); GatesFromSave(); Check(MapleGates.AllOf(1), "all of Concourse B"); AtGate("", 0); yield return Frames(6); AtGate("", 12); yield return Frames(30); Check(pier.ConBrand != "", "the hall wears your colors"); o = pier.O; yield return From("2456-your-concourse", o + V3(5, 3, 15), o + V3(60, 3, 15), 72); yield return From("2457-your-end-wall", o + V3(20, 3, 17), o + V3(0, 6, 15), 66);
+                for (int g = 8; g < 16; g++) if (!Save.airline.gates.Contains(g)) Save.airline.gates.Add(g); GatesFromSave(); Check(MapleGates.AllOf(1), "all of Concourse B"); AtGate("", 0); yield return Frames(6); AtGate("", 12); yield return Until(() => pier != null && pier.Letter == 1 && !pier.Unfinished, 60); yield return Frames(10); Check(pier.ConBrand != "", "the hall wears your colors"); o = pier.O; yield return From("2456-your-concourse", o + V3(5, 3, 15), o + V3(60, 3, 15), 72); yield return From("2457-your-end-wall", o + V3(20, 3, 17), o + V3(0, 6, 15), 66);
                 Save.airline.purse = 30000; airQuiet = true; Air.Run(1441); airQuiet = false; Check(Save.airline.gates.Count < 8 && Save.airline.purse >= 0, "short of money, the airport takes gates back: " + Save.airline.gates.Count + " left, purse " + Save.airline.purse);
             }
             Note(bad == 0 ? "ALL PASS" : bad + " FAILED");
