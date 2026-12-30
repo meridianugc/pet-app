@@ -8,7 +8,7 @@ namespace PocketPet
     /// Victorian streets of Steamboat Springs and Breckenridge. Lodges, cabins, lifts and lamps come from Pinecrest's workshop.
     public partial class Town
     {
-        static readonly Material MtRock = Surf.Get("concrete", "#7C7A78", 0.35f, true, 1.5f) ?? Pt("#7C7A78", 0.1f), MtScree = Surf.Get("concrete", "#A5A6A8", 0.4f, true, 1.5f) ?? Pt("#A5A6A8", 0.1f), MtSnowWide = Surf.Get("snow", "#EEF2F7", 0.35f, true) ?? PineSnow, MtRiver = Surf.Water("#35606E", 0.2f), MtIce = Shapes.Mat(Shapes.Hex("#D4E6EF"), 0.9f);
+        static readonly Material MtRock = Surf.Get("rock", "#7C7A78", 0.5f, true, 1.5f) ?? Pt("#7C7A78", 0.1f), MtScree = Surf.Get("rock", "#A5A6A8", 0.6f, true, 1.5f) ?? Pt("#A5A6A8", 0.1f), MtSnowWide = Surf.Get("snow", "#EEF2F7", 0.35f, true) ?? PineSnow, MtRiver = Surf.Water("#35606E", 0.2f), MtIce = Shapes.Mat(Shapes.Hex("#D4E6EF"), 0.9f);
 
         /// Snow from the desert's last hills on up; bare rock where it's too steep to lie.
         static Material MtLand(Vector3 c, Vector3 n)
