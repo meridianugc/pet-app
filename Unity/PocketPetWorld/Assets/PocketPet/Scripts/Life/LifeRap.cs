@@ -48,7 +48,7 @@ namespace PocketPet
         /// The room is put together while the word is still on the screen, so nobody waits for it.
         IEnumerator GetRoom(string key, System.Action<Workplace> got, float ms = 9)
         {
-            var w = Start(key, true); var clock = new System.Diagnostics.Stopwatch(); while (w.Unfinished) { clock.Restart(); do w.BuildSome(); while (w.Unfinished && clock.Elapsed.TotalMilliseconds < ms); yield return null; } got(w);
+            var w = StartRoom(key, true); var clock = new System.Diagnostics.Stopwatch(); while (w.Unfinished) { clock.Restart(); do w.BuildSome(); while (w.Unfinished && clock.Elapsed.TotalMilliseconds < ms); yield return null; } got(w);
         }
 
         void StepInto(Workplace w, Vector3 at, float yaw) { ShopIn = w; You.ResetAll(); You.Grid = w.Grid; You.Place(at, yaw); MochiAway = true; ShopCamera(); Turn(yaw); }

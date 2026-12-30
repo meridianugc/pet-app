@@ -121,8 +121,13 @@ namespace PocketPet
             // Their own car, sharpened or softened toward yours, so it's always a race and the ladder still means something.
             var mine = MyCar.Spec; var own = Car.Lineup[m.Model]; float edge = m.R.Edge;
             float accel = Mathf.Lerp(own.Accel, mine.Accel * edge, 0.75f), top = Mathf.Lerp(own.TopSpeed, mine.TopSpeed * Mathf.Lerp(1, edge, 0.7f), 0.75f);
-            raceAi = new RaceDriver(m.Ride, raceLine, accel, top, Mathf.Lerp(0.55f, 1.15f, Mathf.InverseLerp(0.8f, 1.04f, edge)), -RaceLine.Side); m.Ride.Running = true; raceAi.Step(0.0001f, false);
-            raceBot = RaceBot ? new RaceDriver(MyCar, raceLine, mine.Accel, mine.TopSpeed, 1.15f, RaceLine.Side) : null;
+            CarPower pull = null;
+            if (mine.Real)
+            {
+                var like = mine.Copy(); like.Pace *= Mathf.Sqrt(Mathf.Clamp(accel / Mathf.Max(mine.Accel, 0.1f), 0.2f, 4)); pull = like.Power; top = pull.Top;
+            }
+            raceAi = new RaceDriver(m.Ride, raceLine, accel, top, Mathf.Lerp(0.55f, 1.15f, Mathf.InverseLerp(0.8f, 1.04f, edge)), -RaceLine.Side, pull); m.Ride.Running = true; raceAi.Step(0.0001f, false);
+            raceBot = RaceBot ? new RaceDriver(MyCar, raceLine, mine.Accel, mine.TopSpeed, 1.15f, RaceLine.Side, mine.Real ? mine.Power : null) : null;
             if (m.Body != null) m.Body.gameObject.SetActive(false);
             var flag = meetFans.Find(f => f.Starter); if (flag?.Body != null) { var at = from + way * 9; at.y = Town.GroundY(at.x, at.z, from.y); flag.Body.transform.SetPositionAndRotation(at, Quaternion.LookRotation(-Flat(way))); HandsOf(flag.Body).Set(PocketPet.Gesture.Kind.Wave); }
             Dash.Show(true); Rig.Mode = CameraRig.View.Chase; Rig.Walker = MyCar.transform; Rig.Yaw = 0; Rig.LookPitch = 14; Rig.Snap();

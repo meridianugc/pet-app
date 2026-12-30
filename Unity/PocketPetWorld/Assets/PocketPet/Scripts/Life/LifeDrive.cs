@@ -654,7 +654,7 @@ namespace PocketPet
                 t.Stand = c.DriverDoor;
                 t.Face = spot.eulerAngles.y + 90;
                 Town.Sign(spot.position + spot.forward * (c.Length / 2 + 0.9f) + Vector3.up * 0.55f, spot.eulerAngles.y, "$" + spec.Price.ToString("N0"), "#1B2133", 1.6f, 0.5f);
-                t.Add(new Act { Name = "Look it over", Minutes = 6, Anim = "idle", Line = "Ooh, look at this one.", OnDone = l => l.Toast(spec.Full + ": tops out near " + Mathf.RoundToInt(spec.TopSpeed * 2.237f) + " mph, " + (spec.Accel > 8 ? "very quick" : spec.Accel > 6 ? "lively" : "easygoing") + " off the line.") });
+                t.Add(new Act { Name = "Look it over", Minutes = 6, Anim = "idle", Line = "Ooh, look at this one.", OnDone = l => l.Toast(spec.Full + ": tops out near " + Mathf.RoundToInt(spec.TopSpeed * 2.237f) + " mph, " + (ZeroToSixty(spec) < 4.5f ? "very quick" : ZeroToSixty(spec) < 7.5f ? "lively" : "easygoing") + " off the line.") });
                 t.Add(new Act
                 {
                     Name = "Buy it",
