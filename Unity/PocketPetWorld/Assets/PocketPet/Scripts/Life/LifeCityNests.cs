@@ -69,10 +69,15 @@ namespace PocketPet
             var p = n.P; var at = p.Roof;
             if (RoofMap.Knows(at, 2, 8))
             {
-                // Where you lie down, not the sandbags: open roof there and beside it, near the height on the list.
-                var side = Quaternion.Euler(0, p.Yaw, 0) * Vector3.right * 0.7f;
-                bool ok = RoofMap.Land(p.Stand, out float y) && Mathf.Abs(y - p.Stand.y) < 0.8f
-                    && RoofMap.Land(p.Stand + side, out float y2) && Mathf.Abs(y2 - y) < 0.4f && RoofMap.Land(p.Stand - side, out float y3) && Mathf.Abs(y3 - y) < 0.4f;
+                // Where you lie down, not the sandbags: a patch round that spot, most of it level and near the listed height.
+                // (The mat and the ammo box poke up a little; tiles or rafters overhead don't fit at all.)
+                var fwd = Quaternion.Euler(0, p.Yaw, 0) * Vector3.forward; var side = Vector3.Cross(Vector3.up, fwd);
+                var hs = new List<float>();
+                for (int i = -2; i <= 2; i++) for (int j = -2; j <= 1; j++) hs.Add(RoofMap.At(p.Stand + side * (i * 0.5f) + fwd * (j * 0.5f)));
+                hs.Sort(); float y = hs[hs.Count / 2]; int level = 0; foreach (var h in hs) if (Mathf.Abs(h - y) < 0.25f) level++;
+                // The list can give the top of a low wall round the roof, so the floor may sit lower; never higher (that's tiles overhead).
+                float off = y - p.Stand.y;
+                bool ok = off < 0.8f && off > -1.8f && level >= hs.Count * 0.5f;
                 if (ok)
                 {
                     float dy = y - p.Stand.y; n.Checked = true;
@@ -80,7 +85,7 @@ namespace PocketPet
                     Debug.Log("[nests] " + n.Id + " roof checked, " + (dy >= 0 ? "+" : "") + dy.ToString("0.00") + " m");
                     return;
                 }
-                Debug.Log("[nests] " + n.Id + " roof at " + at + " isn't open flat roof (" + RoofMap.At(p.Stand).ToString("0.0") + " where you'd lie), trying another");
+                Debug.Log("[nests] " + n.Id + " roof at " + at + " isn't open flat roof (" + y.ToString("0.0") + " where you'd lie, " + level + " of " + hs.Count + " level), trying another");
                 n.Bad.Add(p.Own); perches.Remove(p); Destroy(n.Root.gameObject); n.P = null; n.Root = null; n.NextTry = 0;
                 return;
             }

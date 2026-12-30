@@ -47,65 +47,65 @@ Mustang with only Exhaust: 530 hp  ·  435 lb-ft, 0-60 4.0s, top 169 mph, quarte
 Mustang with only Internals: 530 hp  ·  435 lb-ft, 0-60 4.0s, top 169 mph, quarter 12.0 at 124, stops 14.2, grip 1.10
 Mustang with only ECU tune: 550 hp  ·  447 lb-ft, 0-60 3.9s, top 196 mph, quarter 11.9 at 125, stops 14.2, grip 1.10
 Mustang with only Transmission: 500 hp  ·  418 lb-ft, 0-60 3.9s, top 166 mph, quarter 12.0 at 123, stops 14.2, grip 1.10
-Mustang with only Suspension: 500 hp  ·  418 lb-ft, 0-60 4.1s, top 166 mph, quarter 12.2 at 121, stops 15.7, grip 1.34
-Mustang with only Tires: 500 hp  ·  418 lb-ft, 0-60 3.6s, top 166 mph, quarter 11.8 at 122, stops 20.6, grip 1.37
-Mustang with only Brakes: 500 hp  ·  418 lb-ft, 0-60 4.1s, top 166 mph, quarter 12.2 at 121, stops 24.9, grip 1.10
-Mustang with only Lightweight: 500 hp  ·  418 lb-ft, 0-60 3.8s, top 166 mph, quarter 11.8 at 124, stops 17.3, grip 1.19
+Mustang with only Suspension: 500 hp  ·  418 lb-ft, 0-60 4.1s, top 166 mph, quarter 12.2 at 121, stops 15.6, grip 1.34
+Mustang with only Tires: 500 hp  ·  418 lb-ft, 0-60 3.6s, top 166 mph, quarter 11.8 at 122, stops 17.0, grip 1.37
+Mustang with only Brakes: 500 hp  ·  418 lb-ft, 0-60 4.1s, top 166 mph, quarter 12.2 at 121, stops 16.8, grip 1.10
+Mustang with only Lightweight: 500 hp  ·  418 lb-ft, 0-60 3.8s, top 166 mph, quarter 11.8 at 124, stops 15.7, grip 1.19
 Phantom: 1,160 hp  ·  940 lb-ft, 0-60 2.5s, top 249 mph, quarter 9.2 at 169
-ok     Mustang Dark Horse stock: 0-60 driven in 4.18, worked out 4.10
+ok     Mustang Dark Horse stock: 0-60 driven in 4.20, worked out 4.10
 ok     Mustang Dark Horse stock: top 166 mph; from 158 it climbs to 165, from 171 it falls to 166
        Mustang Dark Horse stock (rwd): in a bend it pulls 1.37 g on the gas, 1.27 g off it
        Mustang Dark Horse stock: stops from 60 in 84 ft
 ok     Mustang Dark Horse with everything: 0-60 driven in 2.27, worked out 2.13
 ok     Mustang Dark Horse with everything: top 216 mph; from 205 it climbs to 216, from 222 it falls to 216
        Mustang Dark Horse with everything (rwd): in a bend it pulls 2.60 g on the gas, 2.09 g off it
-       Mustang Dark Horse with everything: stops from 60 in 37 ft
+       Mustang Dark Horse with everything: stops from 60 in 58 ft
 ok     Countach LP5000 QV stock: 0-60 driven in 5.03, worked out 4.90
 ok     Countach LP5000 QV stock: top 183 mph; from 174 it climbs to 176, from 188 it falls to 187
        Countach LP5000 QV stock (rwd): in a bend it pulls 1.38 g on the gas, 1.30 g off it
        Countach LP5000 QV stock: stops from 60 in 80 ft
 ok     Countach LP5000 QV with everything: 0-60 driven in 2.58, worked out 2.45
 ok     Countach LP5000 QV with everything: top 238 mph; from 226 it climbs to 233, from 245 it falls to 238
-       Countach LP5000 QV with everything (rwd): in a bend it pulls 2.61 g on the gas, 2.07 g off it
-       Countach LP5000 QV with everything: stops from 60 in 37 ft
-ok     Chiron stock: 0-60 driven in 2.52, worked out 2.40
+       Countach LP5000 QV with everything (rwd): in a bend it pulls 2.61 g on the gas, 2.08 g off it
+       Countach LP5000 QV with everything: stops from 60 in 56 ft
+ok     Chiron stock: 0-60 driven in 2.53, worked out 2.40
 ok     Chiron stock: top 261 mph; from 248 it climbs to 255, from 269 it falls to 261
        Chiron stock (awd): in a bend it pulls 1.50 g on the gas, 1.50 g off it
        Chiron stock: stops from 60 in 81 ft
 ok     Chiron with everything: 0-60 driven in 1.90, worked out 1.78
 ok     Chiron with everything: top 332 mph; from 315 it climbs to 321, from 342 it falls to 337
        Chiron with everything (awd): in a bend it pulls 2.68 g on the gas, 2.22 g off it
-       Chiron with everything: stops from 60 in 37 ft
-ok     Wagon stock: 0-60 driven in 10.33, worked out 10.19
+       Chiron with everything: stops from 60 in 57 ft
+ok     Wagon stock: 0-60 driven in 10.35, worked out 10.19
 ok     Wagon stock: top 112 mph; from 106 it climbs to 108, from 115 it falls to 115
        Wagon stock (fwd): in a bend it pulls 0.97 g on the gas, 1.04 g off it
        Wagon stock: stops from 60 in 87 ft
 ok     Wagon with everything: 0-60 driven in 4.33, worked out 4.20
 ok     Wagon with everything: top 149 mph; from 141 it climbs to 147, from 153 it falls to 149
        Wagon with everything (fwd): in a bend it pulls 2.05 g on the gas, 2.00 g off it
-       Wagon with everything: stops from 60 in 37 ft
+       Wagon with everything: stops from 60 in 58 ft
 ok     Hatch GT stock: 0-60 driven in 6.13, worked out 5.99
 ok     Hatch GT stock: top 150 mph; from 143 it climbs to 144, from 155 it falls to 154
        Hatch GT stock (fwd): in a bend it pulls 1.14 g on the gas, 1.24 g off it
        Hatch GT stock: stops from 60 in 82 ft
 ok     Hatch GT with everything: 0-60 driven in 3.07, worked out 2.94
 ok     Hatch GT with everything: top 197 mph; from 187 it climbs to 194, from 202 it falls to 196
-       Hatch GT with everything (fwd): in a bend it pulls 2.24 g on the gas, 2.04 g off it
-       Hatch GT with everything: stops from 60 in 37 ft
-ok     WRX STI stock: 0-60 driven in 5.12, worked out 4.99
+       Hatch GT with everything (fwd): in a bend it pulls 2.24 g on the gas, 2.05 g off it
+       Hatch GT with everything: stops from 60 in 56 ft
+ok     WRX STI stock: 0-60 driven in 5.13, worked out 4.99
 ok     WRX STI stock: top 159 mph; from 151 it climbs to 153, from 164 it falls to 163
        WRX STI stock (awd): in a bend it pulls 1.45 g on the gas, 1.44 g off it
        WRX STI stock: stops from 60 in 78 ft
 ok     WRX STI with everything: 0-60 driven in 2.40, worked out 2.27
 ok     WRX STI with everything: top 207 mph; from 196 it climbs to 203, from 213 it falls to 207
        WRX STI with everything (awd): in a bend it pulls 2.61 g on the gas, 2.17 g off it
-       WRX STI with everything: stops from 60 in 37 ft
+       WRX STI with everything: stops from 60 in 56 ft
 ok     Sprinter Trueno AE86 stock: 0-60 driven in 8.35, worked out 8.19
 ok     Sprinter Trueno AE86 stock: top 124 mph; from 118 it climbs to 119, from 128 it falls to 127
        Sprinter Trueno AE86 stock (rwd): in a bend it pulls 1.30 g on the gas, 1.25 g off it
-       Sprinter Trueno AE86 stock: stops from 60 in 75 ft
+       Sprinter Trueno AE86 stock: stops from 60 in 76 ft
 ok     Sprinter Trueno AE86 with everything: 0-60 driven in 3.67, worked out 3.53
 ok     Sprinter Trueno AE86 with everything: top 165 mph; from 156 it climbs to 164, from 170 it falls to 165
-       Sprinter Trueno AE86 with everything (rwd): in a bend it pulls 2.49 g on the gas, 2.02 g off it
-       Sprinter Trueno AE86 with everything: stops from 60 in 37 ft
+       Sprinter Trueno AE86 with everything (rwd): in a bend it pulls 2.49 g on the gas, 2.03 g off it
+       Sprinter Trueno AE86 with everything: stops from 60 in 53 ft
 wrong: 0

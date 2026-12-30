@@ -7,7 +7,7 @@ PASS  level 1: 2502 squares to walk on, 792 edges, 0 blocked with nothing there
 PASS  got to level 2
 PASS  level 2: 3734 squares to walk on, 898 edges, 0 blocked with nothing there
 PASS  got to level 3
-PASS  level 3: 2146 squares to walk on, 944 edges, 0 blocked with nothing there
+PASS  level 3: 2146 squares to walk on, 1024 edges, 0 blocked with nothing there
 PASS  got to level 5
 PASS  level 5: 1410 squares to walk on, 518 edges, 0 blocked with nothing there
 PASS  got to level 6
@@ -57,14 +57,14 @@ PASS  home sweden5: 234 squares to walk on, 202 edges, 0 blocked with nothing th
 PASS  business bank: 191 squares to walk on, 116 edges, 0 blocked with nothing there
 PASS  business logistics: 188 squares to walk on, 132 edges, 0 blocked with nothing there
 PASS  business lumen: 188 squares to walk on, 132 edges, 0 blocked with nothing there
-PASS  business hawks: 200 squares to walk on, 104 edges, 0 blocked with nothing there
+PASS  business hawks: 201 squares to walk on, 102 edges, 0 blocked with nothing there
 PASS  business bolt: 183 squares to walk on, 130 edges, 0 blocked with nothing there
 PASS  business keystone: 188 squares to walk on, 132 edges, 0 blocked with nothing there
 PASS  business records: 201 squares to walk on, 106 edges, 0 blocked with nothing there
 PASS  business greenleaf: 189 squares to walk on, 104 edges, 0 blocked with nothing there
 PASS  business brewery: 199 squares to walk on, 104 edges, 0 blocked with nothing there
 PASS  business pawn: 189 squares to walk on, 104 edges, 0 blocked with nothing there
-PASS  business gym: 194 squares to walk on, 102 edges, 0 blocked with nothing there
+PASS  business gym: 195 squares to walk on, 102 edges, 0 blocked with nothing there
 PASS  business pizza: 184 squares to walk on, 132 edges, 0 blocked with nothing there
 PASS  business news: 199 squares to walk on, 110 edges, 0 blocked with nothing there
 PASS  business storage: 209 squares to walk on, 84 edges, 0 blocked with nothing there
@@ -99,7 +99,7 @@ PASS  business blackbear: 199 squares to walk on, 104 edges, 0 blocked with noth
 PASS  business ridgeline: 188 squares to walk on, 132 edges, 0 blocked with nothing there
 PASS  business glamp: 188 squares to walk on, 132 edges, 0 blocked with nothing there
 PASS  business nestnook: 192 squares to walk on, 114 edges, 0 blocked with nothing there
-PASS  business threadhem: 186 squares to walk on, 126 edges, 0 blocked with nothing there
+PASS  business threadhem: 187 squares to walk on, 126 edges, 0 blocked with nothing there
 PASS  business casino: 480 squares to walk on, 198 edges, 0 blocked with nothing there
 PASS  business eastgate: 158 squares to walk on, 96 edges, 0 blocked with nothing there
 PASS  business autobody: 140 squares to walk on, 112 edges, 0 blocked with nothing there
@@ -109,8 +109,8 @@ PASS  business cinema: 129 squares to walk on, 98 edges, 0 blocked with nothing 
 PASS  business yachts: 198 squares to walk on, 104 edges, 0 blocked with nothing there
 PASS  business harborfish: 187 squares to walk on, 120 edges, 0 blocked with nothing there
 PASS  business reeldeal: 205 squares to walk on, 88 edges, 0 blocked with nothing there
-PASS  shop carwash: 86 squares to walk on, 92 edges, 0 blocked with nothing there
-PASS  shop laundromat: 173 squares to walk on, 126 edges, 0 blocked with nothing there
+PASS  shop carwash: 86 squares to walk on, 90 edges, 0 blocked with nothing there
+PASS  shop laundromat: 174 squares to walk on, 124 edges, 0 blocked with nothing there
 PASS  shop drycleaners: 170 squares to walk on, 138 edges, 0 blocked with nothing there
 PASS  shop diner: 171 squares to walk on, 116 edges, 0 blocked with nothing there
 PASS  shop barber: 192 squares to walk on, 114 edges, 0 blocked with nothing there

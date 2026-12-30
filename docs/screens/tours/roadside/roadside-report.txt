@@ -2,10 +2,10 @@ highway I-10 East, half 5
 ramp Exit 18, half 3.5
   1410-main: way 186 m, stop at 104, behind False, arrived after 12.8 s
 ok    1410-main: tank 100, paid $87, full after 24.6 s, gone after 42.1 s, truck True, closest 0.65 m, biggest hop 0.00 m
-  1420-sideways: way 188 m, stop at 87, behind True, arrived after 15.4 s
-ok    1420-sideways: tank 100, paid $87, full after 24.2 s, gone after 37.7 s, truck True, closest 3.22 m, biggest hop 0.00 m
-  broke: way 186 m, stop at 94, behind False, arrived after 12.7 s
-ok    broke: tank 100, paid $87, full after 21.4 s, gone after 40.4 s, truck True, closest 0.65 m, biggest hop 0.00 m
+  1420-sideways: way 188 m, stop at 87, behind True, arrived after 8.2 s
+ok    1420-sideways: tank 100, paid $87, full after 17.0 s, gone after 30.5 s, truck True, closest 3.12 m, biggest hop 0.00 m
+  broke: way 186 m, stop at 104, behind False, arrived after 12.7 s
+ok    broke: tank 100, paid $87, full after 24.5 s, gone after 42.0 s, truck True, closest 0.65 m, biggest hop 0.00 m
 ok    no money: bills went from 0 to 87
 ok    drove off: it turned back, gone True, paid 0
 ok    towed to (59.00, 0.00, -50.90)

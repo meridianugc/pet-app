@@ -363,7 +363,7 @@ namespace PocketPet
             var p = MyCar.transform.position;
             You.transform.position = p;
             if (Mathf.Abs(MyCar.Speed) > 3) GainXp(Skill.Driving, Time.deltaTime * 0.5f);
-            if (MyCar.OpenRoad && !StripOn && Save.First("open road")) Toast("Open road! Top speed is 25% higher on the highways: Loop 1, Route 9 and the I-5.");
+            if (MyCar.OpenRoad && !StripOn && Save.First("open road")) Toast(MyCar.Spec.Real ? "Open road! This one tops out at " + Mathf.RoundToInt(MyCar.Spec.TopSpeed * 2.237f) + " mph." : "Open road! Top speed is 25% higher on the highways.");
             Dash.Refresh(MyCar, Town.District(p), p, MyCar.transform.eulerAngles.y);
 
             var q = new Vector2(p.x, p.z);
