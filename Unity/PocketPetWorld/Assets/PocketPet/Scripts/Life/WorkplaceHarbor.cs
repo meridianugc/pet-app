@@ -168,13 +168,13 @@ namespace PocketPet
             for (int i = 0; i < 9; i++)
             {
                 yield return null;
-                var foot = P(0.25f, 0.05f, 4.4f + i * 0.42f);
+                var foot = P(0.25f, 0.05f, 6.1f + i * 0.42f);
                 var r = Shapes.Cylinder(root, foot + V(0.12f, 1.2f, 0), V(0.025f, 1.2f, 0.025f), rod, "Rod");
                 r.transform.localRotation = Quaternion.Euler(0, 0, -6);
                 Shapes.Ball(root, foot + V(0.08f, 0.55f, 0), 0.07f, reel, "Reel");
             }
             yield return null;
-            Put(new[] { "bench" }, V(0.4f, 0, 6.0f), 90, V(3.8f, 0.12f, 0.32f), false);
+            Put(new[] { "bench" }, V(0.4f, 0, 7.75f), 90, V(3.8f, 0.12f, 0.32f), false);
             yield return null;
             Put(new[] { "table" }, V(9.0f, 0, 6.6f), 0, V(2.0f, 0.82f, 1.1f));
             yield return null;

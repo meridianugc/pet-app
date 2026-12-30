@@ -2,16 +2,13 @@ PASS  the right view
 PASS  the height check works  (works)
 PASS  stops from a walk  (at 3.3 m/s, 0.38 m on)
 PASS  stops from a run  (at 6.2 m/s, 0.71 m on)
-      at 1111.6, 0.0, -246.7 on a 14.9 m building: fell to 1111.9, 0.0, -246.7, highest 1.4
-      at -293.8, 0.0, -678.2 didn't take hold (Jump; stood at -293.7, 0.0, -676.8, wall 0.81 m off), 14 m building
-      at -313.3, 0.0, -678.2 didn't take hold (Jump; stood at -313.2, 0.0, -676.8, wall 0.17 m off), 9 m building
-      at 1134.2, 0.0, -71.7 on a 14.9 m building: fell to 1134.6, 0.0, -71.5, highest 1.4
-      at 1281.6, 0.0, -318.2 on a 14.9 m building: fell to 1281.9, 0.0, -318.0, highest 1.5
-      at 1448.4, 0.0, 17.8 on a 12.7 m building: fell to 1448.8, 0.0, 17.8, highest 1.5
-FAIL  bare walls climbed to the top  (20 of 26, and 6 fronts that are porches or stilts)
+      at -1146.5, 0.0, 419.8 on a 4.2 m building: hung at -1146.5, 9.3, 415.5, highest 9.3
+      at -293.8, 0.0, -678.2 didn't take hold (Jump; stood at -293.7, 0.0, -676.8, wall 0.50 m off), 14 m building
+      at -313.3, 0.0, -678.2 didn't take hold (Jump; stood at -313.2, 0.0, -676.8, wall 0.29 m off), 9 m building
+      at 1134.2, 0.0, -132.7 on a 11.3 m building: hung at 1134.2, 0.3, -132.4, highest 0.3
+FAIL  bare walls climbed to the top  (22 of 26, and 5 fronts that are porches or stilts)
 PASS  your body comes up with you  (0.00 m out of place)
 PASS  ladders up and down  (16 of 16)
-      no ring from 1039.7, 10.0, 169.0 toward 1032.7, 4.0, 169.0, now at 1039.7, 10.0, 169.0 (Jump)
-PASS  roof to roof, down in the ring  (23 of 24, worst 0.00 m off)
+PASS  roof to roof, down in the ring  (24 of 24, worst 0.00 m off)
 PASS  no errors
 1 FAILED

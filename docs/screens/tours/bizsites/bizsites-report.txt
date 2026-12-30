@@ -1,0 +1,62 @@
+pier|Sunset Pier||Sunset Pier|317.9|-708.0|270|map 0|from 157|-868|low 0.00
+karts|Thunder Alley||Silver Bay · Arena District|1511.5|-285.9|0|map 1|from 1351|-446|low 0.00
+golf|Fairway Country Club||Fairway Country Club|1242.6|346.0|90|map 2|from 1082|186|low 0.00
+coffee|Daily Grind Coffee||Silver Bay · Old Town|1102.5|49.0|0|map 3|from 942|-111|low 0.00
+pets|Paws & Claws||Silver Bay · The Hills|1440.0|49.0|0|map 4|from 1280|-111|low 0.00
+spa|Serenity Spa & Salon||Silver Bay · The Hills|1511.5|-41.5|0|map 5|from 1351|-202|low 0.00
+flowers|Bloom & Co.||Silver Bay · The Hills|1440.0|-41.5|0|map 6|from 1280|-202|low 0.00
+storage|Lockbox Self-Storage||Silver Bay · The Port|921.5|-284.4|0|map 7|from 761|-445|low 0.00
+news|Channel 9 News||Silver Bay · Financial District|1364.0|162.1|0|map 8|from 1204|2|low 0.00
+pizza|Slice Society Pizza||Silver Bay · Midtown|1272.5|-216.5|0|map 9|from 1112|-377|low 0.00
+gym|Ironworks Gym||Silver Bay · Midtown|1357.5|-130.9|0|map 10|from 1197|-291|low 0.00
+harborfish|Harbor Fish Co.||Palm Shores · The Strip|600.1|-633.5|0|map 11|from 440|-794|low 0.00
+brewery|Two Barrels Brewery||Silver Bay · Old Town|1085.1|-206.9|0|map 12|from 925|-367|low 0.00
+greenleaf|Greenleaf Dispensary||Silver Bay · Old Town|1102.5|-41.5|0|map 13|from 942|-202|low 0.00
+records|Neon Records||Silver Bay · Old Town|1017.5|-41.5|0|map 14|from 857|-202|low 0.00
+resort|Shoreline Resort||Palm Shores · Sunset Pier|260.0|-518.4|0|map 15|from 100|-679|low 0.00
+surf|Swell Surf||Main Beach|-5.0|-662.6|270|map 16|from -165|-823|low 0.00
+tiki|Tiki Tide||Main Beach|255.0|-659.4|180|map 17|from 95|-820|low 0.00
+air|Coastal Air Tours||Palm Shores · The Harbor|726.6|-658.0|90|map 18|from 566|-818|low 0.00
+yachts|Bayside Yachts||Palm Shores · The Strip|699.9|-633.5|0|map 19|from 539|-794|low 0.00
+cinema|Silver Screen Cinema||Main Street, Pinecrest|-1148.9|307.8|360|map 20|from -1309|147|low -3.80
+pinline|Pinline Lanes||Maple City|440.0|-166.4|180|map 21|from 280|-327|low 0.00
+starlite|Starlite Motel||The Flats|266.4|-174.7|180|map 22|from 106|-335|low 0.00
+autobody|Ironside Auto & Body||Silver Bay · The Port|1090.9|-277.4|0|map 23|from 930|-438|low 0.00
+eastgate|Eastgate Field||Airport North|1640.0|670.6|0|map 24|from 1480|510|low 0.00
+casino|Golden Ace Casino||Silver Bay · Arena District|1357.5|-317.6|180|map 25|from 1197|-478|low 0.00
+keystone|Keystone Construction||Silver Bay · The Port|1120.5|-308.2|180|map 26|from 960|-469|low 0.00
+threadhem|Thread & Hem||Main Street|95.0|-67.3|180|map 27|from -65|-228|low -3.82
+glamp|Glamp Hollow||Crystal Lake|-1239.5|64.0|90|map 28|from -1400|-96|low -0.01
+ridgeline|Ridgeline Lumber Co.||Crystal Lake|-1264.5|-46.0|270|map 29|from -1425|-206|low -6.94
+blackbear|Black Bear Brewing Co.||Main Street, Pinecrest|-1423.4|292.2|180|map 30|from -1584|132|low -3.80
+outfit|Pinecrest Outfitters||Main Street, Pinecrest|-1232.4|307.8|360|map 31|from -1393|147|low -3.80
+timber|Timber Lodge||Pinecrest|-1172.0|142.2|180|map 32|from -1332|-18|low -0.01
+skiresort|Summit Ski Resort||Summit Ski Resort|-1450.5|335.0|270|map 33|from -1611|175|low -3.80
+rideroll|Ride and Roll||Main Beach|140.0|-656.7|180|map 34|from -20|-817|low 0.00
+nestnook|Nest & Nook Interiors||Main Street|-13.0|-56.7|0|map 35|from -173|-217|low -3.82
+bolt|Bolt Burger||Silver Bay · Midtown|1176.6|-210.9|0|map 36|from 1016|-371|low 0.00
+pawn|Gold Coast Pawn||Silver Bay · Old Town|1017.5|-131.5|0|map 37|from 857|-292|low 0.00
+lumen|Lumen Labs||Silver Bay · Financial District|1187.5|163.1|0|map 38|from 1027|3|low 0.00
+hawks|Maple City Hawks||Silver Bay · Arena District|1440.0|-279.7|0|map 39|from 1280|-440|low 0.00
+reeldeal|Reel Deal Charters||Palm Shores · The Strip|633.4|-633.5|0|map 40|from 473|-794|low 0.00
+logistics|Brightline Logistics||Silver Bay · The Port|991.2|-271.6|0|map 41|from 831|-432|low 0.00
+bank|Maple Trust Bank||Silver Bay · Financial District|1272.5|157.9|0|map 42|from 1112|-3|low 0.00
+tattoo|Iron & Ink Tattoo||Skyline Downtown|400.5|296.7|0|map 43|from 240|136|low 0.00
+barber|Sharp Edge Barbers||Skyline Downtown|389.2|296.7|0|same view as number 43
+diner|Ruby Diner||Skyline Downtown|377.8|296.7|0|same view as number 43
+drycleaners|Pressed Dry Cleaners||Skyline Downtown|373.0|296.7|0|map 44|from 213|136|low 0.00
+laundromat|Spin City Laundromat||Skyline Downtown|361.7|296.7|0|same view as number 44
+carwash|Sudsy Car Wash||Skyline Downtown|373.4|353.0|0|map 45|from 213|192|low 0.00
+halden|Halden Tower||Skyline Downtown|440.0|304.4|0|map 46|from 280|144|low -4.60
+gondole|Gondole Serena|italy|Laguna Serena, Aurelia, Italy|2550.0|-10146.0|0|map 47|from 2390|-10306|low 0.00
+moda|Moda Aurelia|italy|Centro Storico, Aurelia, Italy|10.3|-9311.7|90|map 48|from -150|-9472|low 0.00
+trattoria|Trattoria da Nonna Rosa|italy|Centro Storico, Aurelia, Italy|-105.8|-9250.5|-90|map 49|from -266|-9411|low -3.73
+gelato|Gelateria del Ponte|italy|Centro Storico, Aurelia, Italy|347.7|-8853.4|-90|map 50|from 187|-9014|low 0.00
+cantina|Cantina Val d'Oro|italy|Val d'Oro, Aurelia, Italy|1902.0|-8389.3|0|map 51|from 1742|-8550|low -0.41
+hotelf|Hotel Fontana|italy|Centro Storico, Aurelia, Italy|-249.2|-8494.2|0|map 52|from -410|-8655|low 0.00
+skargard|Skärgårdsbåtar|sweden|Norrmalm, Norrhamn, Sweden|860.0|-20846.0|0|map 53|from 700|-21006|low 0.00
+fika|Fikabaren Kanel|sweden|Norrmalm, Norrhamn, Sweden|350.0|-20840.9|0|map 54|from 190|-21001|low 0.00
+bryggeri|Bryggeri Söder|sweden|Söder, Norrhamn, Sweden|60.0|-21512.4|0|map 55|from -100|-21673|low 13.25
+norrsken|Norrsken Design|sweden|Norrmalm, Norrhamn, Sweden|450.0|-20756.1|-180|map 56|from 290|-20917|low 0.00
+nordstjarna|Hotell Nordstjärnan|sweden|Norrmalm, Norrhamn, Sweden|306.1|-20700.0|90|map 57|from 146|-20860|low 0.00
+krogen|Gamla Krogen|sweden|Gamla Öya, Norrhamn, Sweden|-80.0|-21053.8|0|map 58|from -240|-21214|low 0.00
