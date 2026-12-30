@@ -10,12 +10,12 @@ PASS act 5 came and went
 PASS four of yours over the field
 PASS and home again
 PASS lined up
-FAIL finished: 1st in 109.3 s, 0 cuts, best lap 34.0
-  You 9521 m
-  Rex Sterling 9249 m
-  Astrid Holm 9323 m
-  Buddy Tuttle 8624 m
-  June Kettle 8918 m
+PASS finished: 1st in 110.2 s, 0 cuts, best lap 33.8
+  You 110.2
+  Rex Sterling 9320 m
+  Astrid Holm 9395 m
+  Buddy Tuttle 8693 m
+  June Kettle 8983 m
 PASS standing at the podium: (1656.80, 0.00, 1962.00)
 PASS the Mustang is yours
 PASS the crowd saw it
@@ -26,14 +26,14 @@ PASS in the Pitts, smoke on
   30.3 s Immelmann +90
   40.3 s Hammerhead +110
 PASS 5 kinds of trick, 575 points, 6.4
-FAIL best so far 0
+PASS best so far 6.4
 PASS p51 stands at (1640.00, 0.00, 1781.00)
 PASS pitts stands at (1640.00, 0.00, 1800.00)
 PASS extra stands at (1640.00, 0.00, 1819.00)
 PASS geebee stands at (980.00, 0.00, 1658.30)
-PASS packed up, $275,260 at the gate
-FAIL nothing left in the way: 9327 before, 9510 after
+PASS packed up, $294,260 at the gate
+PASS nothing left in the way: 0 before, 0 after
 PASS just the two of you
-FAIL the money changed hands: 0
-FAIL and the pylons are gone
-5 FAILED
+PASS the money changed hands: 50000
+PASS and the pylons are gone
+ALL PASS

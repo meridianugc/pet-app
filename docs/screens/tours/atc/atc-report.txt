@@ -3,28 +3,37 @@ PASS standing up in the glass, feet at 30.5
 PASS the runway isn't yours on the first day
 PASS in the chair as Ground
 PASS 8 planes that only stood there made room
-  8 planes, 109712 triangles; most at once 5
+  8 planes, 105360 triangles; most at once 5
 PASS somebody at a gate wants to go
 PASS the dial has only what makes sense: 1
 PASS she's being pushed
-FAIL no choice "Stop" on a dial that isn't there
-FAIL she stops when told
-FAIL no choice "Carry on" on a dial that isn't there
+PASS she stops when told
 PASS and goes on when told
-FAIL somebody landed and wants a gate
-FAIL the shift ended by itself
-PASS nobody was hurt; moved 2, score 102
-FAIL the shift went in the book
-FAIL no choice "Hand over" on a dial that isn't there
-FAIL on your feet again, up in the tower at 30.5
-FAIL the planes at the gates are back
+PASS somebody landed and wants a gate
+PASS on the way to Gate N1
+PASS the shift ended by itself
+PASS nobody was hurt; moved 4, score 85
+PASS the shift went in the book
+PASS on your feet again, up in the tower at 30.5
+PASS the planes at the gates are back
 PASS and the traffic's gone
 PASS in the chair as Chief
-  8 planes, 109712 triangles
+  10 planes, 130328 triangles
 PASS the deer left
+PASS she comes past to be looked at
+PASS she's landing on her belly
+PASS and she's off the runway in the end
+PASS she circles when told
+PASS and comes back in
 PASS the shift ended by itself
-PASS chief's rush, nobody hurt; moved 3, score 102, close calls 0
-FAIL no landing and departure to set against each other
+PASS chief's rush, nobody hurt; moved 8, score 113, close calls 0
+FAIL two on one runway is a crash
 PASS in the chair as Chief
-  Maple: 10 gates, 9 planes, 117128 triangles
-PASS enough gates at Maple
+  Maple: 6 gates, 5 planes, 66676 triangles
+FAIL enough gates at Maple
+PASS the shift ended by itself
+PASS Maple, nobody hurt; moved 6, score 103
+PASS standing in Maple's tower again
+PASS Maple's own jets fly again
+PASS nobody stood still longer than 95 s
+2 FAILED

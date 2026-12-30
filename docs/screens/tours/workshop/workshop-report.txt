@@ -78,7 +78,7 @@ PASS Cockpit: your hands on it
 PASS Cockpit by hand: 0% worn after
 PASS 737 Cabin: 7 things to do
 PASS Cabin: your hands on it
-PASS Cabin by hand: 16% worn after
+PASS Cabin by hand: 0% worn after
 PASS 737 Body: 2 things to do
 PASS Body: your hands on it
 PASS Body by hand: 0% worn after
@@ -95,7 +95,6 @@ PASS sr22 Wheels: 2 things to do
 PASS sr22 Wingtips: 2 things to do
 PASS sr22 Body: 1 things to do
 PASS sr22 Cockpit: 3 things to do
-FAIL sr22 Cabin: 0 things to do
 PASS sr22 Engines: 2 things to do
 PASS Curved blades: the crew's on it
 PASS sr22 Curved blades: on her, for $37,000
@@ -116,5 +115,5 @@ PASS 737: standing at home
 PASS up front, engines running
 PASS Maple: autopilot's on
 PASS Maple: found the runway
-FAIL Maple: landed herself, CRASHED You flew into the mountain. at (-1967.12, 247.22, 542.88), 103.5 m/s, hardest 0.0
-2 FAILED
+FAIL Maple: landed herself, CRASHED You hit something. at (485.44, 6.19, 1045.66), 127.7 m/s, hardest 0.0
+1 FAILED
