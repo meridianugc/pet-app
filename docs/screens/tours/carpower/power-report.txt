@@ -56,9 +56,9 @@ ok     Mustang Dark Horse stock: 0-60 driven in 4.20, worked out 4.10
 ok     Mustang Dark Horse stock: top 166 mph; from 158 it climbs to 165, from 171 it falls to 166
        Mustang Dark Horse stock (rwd): in a bend it pulls 1.37 g on the gas, 1.27 g off it
        Mustang Dark Horse stock: stops from 60 in 84 ft
-ok     Mustang Dark Horse with everything: 0-60 driven in 2.25, worked out 2.13
+ok     Mustang Dark Horse with everything: 0-60 driven in 2.27, worked out 2.13
 ok     Mustang Dark Horse with everything: top 216 mph; from 205 it climbs to 216, from 222 it falls to 216
-       Mustang Dark Horse with everything (rwd): in a bend it pulls 2.60 g on the gas, 2.06 g off it
+       Mustang Dark Horse with everything (rwd): in a bend it pulls 2.60 g on the gas, 2.09 g off it
        Mustang Dark Horse with everything: stops from 60 in 58 ft
 ok     Countach LP5000 QV stock: 0-60 driven in 5.03, worked out 4.90
 ok     Countach LP5000 QV stock: top 183 mph; from 174 it climbs to 176, from 188 it falls to 187
@@ -66,9 +66,9 @@ ok     Countach LP5000 QV stock: top 183 mph; from 174 it climbs to 176, from 18
        Countach LP5000 QV stock: stops from 60 in 80 ft
 ok     Countach LP5000 QV with everything: 0-60 driven in 2.58, worked out 2.45
 ok     Countach LP5000 QV with everything: top 238 mph; from 226 it climbs to 233, from 245 it falls to 238
-       Countach LP5000 QV with everything (rwd): in a bend it pulls 2.61 g on the gas, 2.07 g off it
+       Countach LP5000 QV with everything (rwd): in a bend it pulls 2.61 g on the gas, 2.08 g off it
        Countach LP5000 QV with everything: stops from 60 in 56 ft
-ok     Chiron stock: 0-60 driven in 2.50, worked out 2.40
+ok     Chiron stock: 0-60 driven in 2.53, worked out 2.40
 ok     Chiron stock: top 261 mph; from 248 it climbs to 255, from 269 it falls to 261
        Chiron stock (awd): in a bend it pulls 1.50 g on the gas, 1.50 g off it
        Chiron stock: stops from 60 in 81 ft
@@ -90,7 +90,7 @@ ok     Hatch GT stock: top 150 mph; from 143 it climbs to 144, from 155 it falls
        Hatch GT stock: stops from 60 in 82 ft
 ok     Hatch GT with everything: 0-60 driven in 3.07, worked out 2.94
 ok     Hatch GT with everything: top 197 mph; from 187 it climbs to 194, from 202 it falls to 196
-       Hatch GT with everything (fwd): in a bend it pulls 2.24 g on the gas, 2.04 g off it
+       Hatch GT with everything (fwd): in a bend it pulls 2.24 g on the gas, 2.05 g off it
        Hatch GT with everything: stops from 60 in 56 ft
 ok     WRX STI stock: 0-60 driven in 5.13, worked out 4.99
 ok     WRX STI stock: top 159 mph; from 151 it climbs to 153, from 164 it falls to 163
@@ -106,6 +106,6 @@ ok     Sprinter Trueno AE86 stock: top 124 mph; from 118 it climbs to 119, from 
        Sprinter Trueno AE86 stock: stops from 60 in 76 ft
 ok     Sprinter Trueno AE86 with everything: 0-60 driven in 3.67, worked out 3.53
 ok     Sprinter Trueno AE86 with everything: top 165 mph; from 156 it climbs to 164, from 170 it falls to 165
-       Sprinter Trueno AE86 with everything (rwd): in a bend it pulls 2.49 g on the gas, 2.02 g off it
+       Sprinter Trueno AE86 with everything (rwd): in a bend it pulls 2.49 g on the gas, 2.03 g off it
        Sprinter Trueno AE86 with everything: stops from 60 in 53 ft
 wrong: 0
