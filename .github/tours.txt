@@ -1,3 +1,5 @@
-wallscan
-nests
-parkour
+callrideshome
+callridesitaly
+callridessweden
+callridesnorrland
+callrideswest
