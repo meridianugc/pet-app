@@ -1,16 +1,21 @@
-westrace
 westmalibu
 westvenice
+wallscanwest
+wallscanwest1
+westrace
+weststudio
+storyjob1
+storyjob2
+storyjob3
+storyjob4
 westski
 westmountains
 westmountains2
 westmountains3
-wallscanwest
-wallscanwest1
 wallscanwest2
 wallscanwest3
 wallscanwest4
 wallscanwest5
 wallscanwest6
 wallscanwest7
-# the invisible-wall check over the whole West, Malibu, Venice, the mountains, skiing and the Los Angeles street races
+# Los Angeles street races, the studio, the daily jobs, Malibu, Venice, the mountains, skiing and the invisible-wall check over the whole West
