@@ -196,7 +196,7 @@ namespace PocketPet
             if (snap || (off - headOff).sqrMagnitude > 2.5f) headOff = off;
             else
             {
-                float fall = Mathf.Abs(off.y - headOff.y) > 0.16f ? 20 : 8;
+                float fall = Mathf.Abs(off.y - headOff.y) > 0.16f ? 20 : Down > 0.2f ? 4 : 8;
                 headOff.y = Mathf.Lerp(headOff.y, off.y, 1 - Mathf.Exp(-dt * fall));
                 float flat = 1 - Mathf.Exp(-dt * 9);
                 headOff.x = Mathf.Lerp(headOff.x, off.x, flat); headOff.z = Mathf.Lerp(headOff.z, off.z, flat);

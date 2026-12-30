@@ -22,7 +22,8 @@ namespace PocketPet
             Application.logMessageReceived += hook;
             Time.captureDeltaTime = 1 / 30f;
             float unit = Hud.Canvas.scaleFactor; var thumb = new Vector2(150 * unit, 150 * unit); bool eyes = CameraRig.FirstPerson;
-            void Calm() { Save.wanted = 0; Save.hp = 100; Save.ammo = new[] { 900, 900, 300, 900 }; }
+            Foe held = null; Vector3 heldAt = default;      // somebody to shoot at who stays where they are
+            void Calm() { if (held != null && held.Body != null && foes.Contains(held)) held.Body.transform.position = heldAt; Save.wanted = 0; Save.hp = 100; Save.ammo = new[] { 900, 900, 300, 900 }; }
             IEnumerator Play(float seconds) { Rig.Cam.enabled = false; for (float t = 0; t < seconds; t += Time.deltaTime) { Calm(); yield return null; } Rig.Cam.enabled = true; }
             IEnumerator Still(string name) { yield return null; Time.timeScale = 0; yield return snap(name, 0.3f); Time.timeScale = 1; }
             void Empty(float reach) { foreach (var a in UnityEngine.Object.FindObjectsByType<Avatar>(FindObjectsSortMode.None)) if (a != You.Look && !foes.Exists(f => f.Body == a) && (a.transform.position - You.transform.position).sqrMagnitude < reach * reach) a.gameObject.SetActive(false); }
@@ -47,7 +48,7 @@ namespace PocketPet
                 Hud.Stick.ShotThumb = null; firing = shotOwed = aimOn = aimHeld = crouched = false; LeaveCover(); ClearFoes(); You.ResetAll(); You.Place(at, yaw); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.ShoulderFrom(yaw); Rig.ShoulderPitch = 2; Rig.Snap();
                 gunOut = true; knifeOut = false; mag = -1; lastShotAt = Time.time; yield return Play(1); Empty(60);
             }
-            Foe Dummy(Vector3 at) { var f = SpawnFoe(0, at, 5, 100000, false); f.Think = f.NextShot = Time.time + 9999; f.Strafe = 0; return f; }
+            Foe Dummy(Vector3 at) { var f = SpawnFoe(0, at, 5, 100000, false); f.Think = f.NextShot = Time.time + 9999; f.Strafe = 0; held = f; heldAt = at; return f; }
             Foe Again(Foe f) { ClearFoes(); return Dummy(new Vector3(14, 0, -61.6f)); }      // back on their feet
             Vector3 Chest(Foe f) => BodyParts.Of(f.Body).Chest;
             // One tap on Fire, the way a thumb does it. How many of them land?
@@ -56,8 +57,9 @@ namespace PocketPet
                 hits[0] = 0;
                 for (int i = 0; i < n; i++)
                 {
-                    yield return Point(() => Chest(f)); float hp = f.Hp; int had = mag; reloadUntil = 0; PressFire(true); yield return Play(0.07f); PressFire(false); yield return Play(0.55f);
-                    if (f.Hp < hp) hits[0]++; else Note("INFO  miss " + i + ": rounds " + had + " to " + mag + ", aimed at " + aimPoint + " for " + Chest(f) + ", from " + ShotStart + ", down " + crouchNow.ToString("0.00") + ", on them " + aimOnFoe);
+                    if (i > 0) { ClearFoes(); f = Dummy(heldAt); yield return Play(0.2f); }       // somebody hit goes down, so every shot gets a new one
+                    yield return Point(() => Chest(f)); float hp = f.Hp; var aimed = aimPoint; bool onThem = aimOnFoe; int had = mag; reloadUntil = 0; PressFire(true); yield return Play(0.07f); PressFire(false); yield return Play(0.55f);
+                    if (f.Hp < hp) hits[0]++; else Note("INFO  miss " + i + ": rounds " + had + " to " + mag + ", aimed at " + aimed + " for " + Chest(f) + ", from " + ShotStart + ", down " + crouchNow.ToString("0.00") + ", on them " + onThem);
                 }
             }
 
@@ -94,7 +96,7 @@ namespace PocketPet
             {
                 Save.gun = g; yield return Stand(street, 90); PressCrouch(); yield return Play(0.5f); var f = Dummy(new Vector3(-6, 0, -61.4f)); yield return Play(0.3f);
                 yield return Taps(f, 6, hit); Check("crouched, Fire only, " + Arms.Guns[g].Name + " at 20 m", hit[0] >= 5, hit[0] + " of 6 hit");
-                if (g == 4) { yield return Point(() => Chest(f)); PressFire(true); yield return Play(0.25f); yield return Still("1973-crouched-firing"); PressFire(false); }
+                if (g == 4) { ClearFoes(); f = Dummy(heldAt); yield return Play(0.2f); yield return Point(() => Chest(f)); PressFire(true); yield return Play(0.25f); yield return Still("1973-crouched-firing"); PressFire(false); }
             }
 
             // ---- Scopes.
@@ -103,7 +105,7 @@ namespace PocketPet
             {
                 NextGlass(); Check("the button goes to " + k + "x", GunGlass == k, GunGlass.ToString()); aimOn = true; yield return Play(0.8f);
                 float wide = Mathf.Tan(30 * Mathf.Deg2Rad) / Mathf.Tan(Rig.Cam.fieldOfView * 0.5f * Mathf.Deg2Rad); Check(k + "x really is " + k + "x, crouched", Rig.Eyes && Mathf.Abs(wide - k) < 0.1f, wide.ToString("0.00") + "x, through " + CameraRig.Through.ToString("0.00"));
-                yield return Taps(far, 6, hit); Check(k + "x, crouched, at 40 m", hit[0] >= 5, hit[0] + " of 6 hit"); yield return Point(() => Chest(far)); Check("the glass knows who it's on", aimOnFoe); yield return Still("197" + (3 + k) + "-scope-" + k + "x");
+                yield return Taps(far, 6, hit); Check(k + "x, crouched, at 40 m", hit[0] >= 5, hit[0] + " of 6 hit"); far = Again(far); yield return Play(0.2f); yield return Point(() => Chest(far)); Check("the glass knows who it's on", aimOnFoe); yield return Still("197" + (3 + k) + "-scope-" + k + "x");
                 aimOn = false; yield return Play(0.5f); Check(k + "x lets go", Rig.Eyes == eyes && CameraRig.Through == 0 && Rig.Zoom == 1); if (k == 2) { yield return Side("1977-scope-on-the-gun", 1.2f, 0.7f, 1.2f, 1.0f, 35); far = Again(far); yield return Play(0.3f); }
             }
             NextGlass(); Check("and back to plain sights", GunGlass == 1);
@@ -115,9 +117,9 @@ namespace PocketPet
             if (inCover)
             {
                 var f = Dummy(new Vector3(0, 0, -65.4f)); yield return Play(0.4f); Check("all the way down behind it", crouchNow > 1, crouchNow.ToString("0.00")); yield return Still("1978-in-cover");
-                yield return Taps(f, 6, hit); Check("in cover, Fire only, at 22 m", hit[0] >= 5, hit[0] + " of 6 hit"); yield return Point(() => Chest(f)); PressFire(true); yield return Play(0.3f); yield return Still("1979-cover-firing"); yield return Side("1980-cover-firing-from-the-side", 2.6f, 0.4f, 1.6f, 0.9f); PressFire(false);
+                yield return Taps(f, 6, hit); Check("in cover, Fire only, at 22 m", hit[0] >= 5, hit[0] + " of 6 hit"); f = Dummy(heldAt); yield return Play(0.2f); yield return Point(() => Chest(f)); PressFire(true); yield return Play(0.3f); yield return Still("1979-cover-firing"); yield return Side("1980-cover-firing-from-the-side", 2.6f, 0.4f, 1.6f, 0.9f); PressFire(false);
                 yield return Play(1.6f); Check("back down after", crouchNow > 1 && !Aiming, crouchNow.ToString("0.00"));
-                ClearFoes(); f = Dummy(new Vector3(0, 0, -65.4f)); GunGlass = 3; aimOn = true; yield return Play(0.8f); yield return Taps(f, 6, hit); Check("in cover, 3x", hit[0] >= 5, hit[0] + " of 6 hit"); yield return Point(() => BodyParts.Of(f.Body).Head); yield return Still("1981-cover-3x"); aimOn = false; GunGlass = 1; yield return Play(1);
+                ClearFoes(); f = Dummy(new Vector3(0, 0, -65.4f)); GunGlass = 3; aimOn = true; yield return Play(0.8f); yield return Taps(f, 6, hit); Check("in cover, 3x", hit[0] >= 5, hit[0] + " of 6 hit"); ClearFoes(); f = Dummy(heldAt); yield return Play(0.2f); yield return Point(() => BodyParts.Of(f.Body).Head); yield return Still("1981-cover-3x"); aimOn = false; GunGlass = 1; yield return Play(1);
                 float k0 = coverK; Hud.Stick.ShotThumb = thumb; yield return null; Hud.Stick.ShotThumb = thumb + Vector2.right * (78 * unit); yield return Play(0.6f); Check("sliding along it", !inCover || Mathf.Abs(coverK - k0) > 0.6f, (coverK - k0).ToString("0.0") + " m");
                 yield return Play(2.4f); Hud.Stick.ShotThumb = null; Check("past its end you carry on, still crouched", !inCover && crouched, "in cover " + inCover + ", crouched " + crouched);
             }
