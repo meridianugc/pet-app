@@ -14,7 +14,10 @@ namespace PocketPet
         Vector3 aimPoint;
         Foe helpFoe;
 
-        bool Aiming => gunOut && !knifeOut && !HandsBusy && (aimHeld || aimOn) && plateUntil <= 0 && rollLeft <= 0 && vaultAt < 0;
+        bool Aiming => gunOut && !knifeOut && !HandsBusy && (aimHeld || aimOn || LowShot) && plateUntil <= 0 && rollLeft <= 0 && vaultAt < 0;
+        /// Down behind something or crouched, Fire alone brings the gun up to your eye: nobody shoots blind from there.
+        bool LowShot => (crouched || inCover) && (firing || shotOwed || Time.time - firedAt < 0.7f) && !rangeOn;
+        bool shotOwed; float shotOwedAt;
         bool Shooty => Aiming || firing || Blocking || Swinging || Time.time - lastShotAt < 0.7f;
         int GunNow => rangeOn ? rangeGun : Save.gun;
 
@@ -61,7 +64,7 @@ namespace PocketPet
             {
                 Rig.Gun = on;
                 if (on) { GunProbe.WarmUp(); if (Rig.Mode == CameraRig.View.Overview) Rig.FollowTarget = You.transform; }
-                else { Rig.Aim = 0; Rig.Drop = 0; Rig.Side = 1; Rig.LookScale = 1; }
+                else { Rig.Aim = 0; Rig.Drop = 0; Rig.Zoom = 1; Rig.Glass = false; shotOwed = false; Rig.Side = 1; Rig.LookScale = 1; }
             }
             // The map of what's solid is kept only while somebody might shoot.
             bool fight = on || windowOut || !tossGone || foes.Exists(f => f.Active ? f.Team != 1 || Save.wanted >= 2 : f.Down ? Time.time - f.DownAt < 5 : f.Last != Ending.None);
@@ -77,23 +80,31 @@ namespace PocketPet
             bloom = Mathf.MoveTowards(bloom, 0, dt * (Aiming ? 5.5f : 4));
             lockFoe = helpFoe = null; lockTarget = -1; aimOnFoe = false;
             You.AimYaw = null;
-            You.Cap = !on ? crouched ? 1.9f : 99 : Aiming ? (crouched ? 1.2f : 1.7f) : crouched ? 1.9f : 99;
+            You.Cap = !on ? crouched ? 1.9f : 99 : Aiming ? (crouched ? 1.8f : 2.1f) : crouched ? 2.5f : 99;
             if (dragging != null) You.Cap = Mathf.Min(You.Cap, 1.15f);
             if (yourLimp > 0) You.Cap = Mathf.Min(You.Cap, Mathf.Lerp(3.6f, 1.5f, Mathf.Clamp01(yourLimp / 5)));
             var pose = GunPose.On(You.Look);
             pose.Strafe = on && Shooty && !inCover;
             if (!on) return;
-            if (Aiming && You.Run && You.Moving) You.Cap = 1.7f;
+            if (Aiming && You.Run && You.Moving) You.Cap = crouched ? 1.8f : 2.1f;
 
             Rig.Aim = Aiming ? 1 : 0;
             var cam = Rig.Cam.transform;
             var from = cam.position; var dir = Rig.LookRound ? Quaternion.Euler(Rig.ShoulderPitch, Rig.Yaw, 0) * Vector3.forward : cam.forward;
+            GlassTick();
             // Start past yourself, so you're never in your own way.
             float past = Mathf.Max(0.3f, Vector3.Dot(You.transform.position + Vector3.up * 1.2f - from, dir) + 0.35f);
             from += dir * past;
-            aimPoint = from + dir * 90;
-            float far = 90;
-            if (!rangeOn && FightMap.Ray(from, dir, far, out var wall, true, true, null, null)) { far = wall.Distance; aimPoint = wall.Point; }
+            aimPoint = from + dir * 110;
+            float far = 110;
+            // What you're hiding behind never counts as what you're aiming at.
+            if (!rangeOn && FightMap.Ray(from, dir, far, out var wall, true, true, MyCoverCar, MyCoverBox))
+            {
+                // Through a car's window you aim at what's behind it, and the bullet goes there too.
+                bool pane = wall.Car != null && wall.Part == FightMap.CarPart.Glass;
+                if (pane && MyCoverCar == null && !FightMap.Ray(from, dir, far, out wall, true, true, wall.Car, MyCoverBox)) wall.Distance = far;
+                far = wall.Distance; aimPoint = from + dir * far;
+            }
             foreach (var f in foes)
             {
                 if (!f.Alive || !BodyParts.Of(f.Body).Ray(from, dir, far, out float at, out _)) continue;
@@ -111,9 +122,8 @@ namespace PocketPet
             if (heldGun != null)
             {
                 var hold = heldGun.GetComponent<GunHold>();
-                bool blind = inCover && firing && !Aiming && cover.Low;
+                hold.Mount(rangeOn || OwnGlass(GunNow) && !BareTop ? 1 : GunGlass);
                 hold.Raise = Shooty && rollLeft <= 0 && vaultAt < 0 ? 1 : 0;
-                hold.Blind = blind;
                 hold.Reload = reloadUntil > 0 ? Mathf.Clamp(1 - (reloadUntil - Time.time) / ReloadOf(GunNow), 0.01f, 1) : 0; float slip = Plating ? Mathf.Clamp(1 - (plateUntil - Time.time) / PlateTime, 0.01f, 0.99f) : 0; if (slip > 0) { hold.Reload = slip; magOut = true; }
                 var g = You.transform.position + Vector3.up * GunHeight;
                 var to = aimPoint - g;
@@ -136,7 +146,17 @@ namespace PocketPet
         }
 
         /// How high the gun is, for where a bullet starts.
-        float GunHeight => Mathf.Max(0.45f, (Rig.Eyes ? 1.54f : 1.42f) - crouchNow * 0.52f) + (inCover && firing && !Aiming && cover.Low ? 0.55f : 0) + (FightMap.On ? FightMap.Ground - You.transform.position.y : 0);
+        float GunHeight => Mathf.Max(0.45f, (Rig.Eyes ? 1.54f : 1.42f) - crouchNow * 0.52f) + (FightMap.On ? FightMap.Ground - You.transform.position.y : 0);
+
+        /// Where your bullets start. Through your own eyes that's the eye itself, so whatever the crosshair can see, you can hit.
+        /// The rifle with its own scope taken off at the bench takes a new one like any other.
+        bool BareTop => Arms.Guns[GunNow].Key == "m4a1" && GunKit.Of(Save, GunNow) != GunKit.AsItCame(GunNow);
+        Vector3 ShotStart => Rig.Eyes ? Rig.Cam.transform.position + Rig.Cam.transform.forward * 0.2f : You.transform.position + Vector3.up * GunHeight + LeanOff;
+
+        /// Your own cover lets your bullets out: over the top of something low, or past the end of a wall you're leaning round.
+        bool OverCover => inCover && (cover.Low || Mathf.Abs(peek) > 0.2f);
+        Car MyCoverCar => OverCover ? cover.Car : null;
+        FightMap.Box MyCoverBox => OverCover ? cover.Box : null;
 
         // ---------- The help ----------
 
@@ -147,13 +167,13 @@ namespace PocketPet
             Rig.LookScale = 1;
             int help = AimHelp;
             if (help == 0 || !Shooty || rangeOn && ShopIn == null) return;
-            float reach = help == 1 ? 5.5f : 10, best = reach;
+            float reach = (help == 1 ? 5.5f : 10) / Mathf.Sqrt(Rig.Zoom), best = reach;
             Vector3 at = Vector3.zero, vel = Vector3.zero;
             void Look(Vector3 p, Foe f, Vector3 v)
             {
                 float a = Vector3.Angle(cam.forward, p - cam.position);
                 if (a >= best) return;
-                if (f != null && FightMap.On && !FightMap.Clear(You.transform.position + Vector3.up * GunHeight + LeanOff, p)) return;
+                if (f != null && FightMap.On && !FightMap.Clear(ShotStart, p)) return;
                 best = a; at = p; helpFoe = f; vel = v;
             }
             float range = MyGun(Mathf.Max(0, GunNow)).Range * 1.8f;
@@ -169,7 +189,7 @@ namespace PocketPet
             float near = 1 - best / reach;
             Rig.LookScale = Mathf.Lerp(1, help == 1 ? 0.6f : 0.42f, near);
             var want = Quaternion.LookRotation(at - cam.position).eulerAngles; var now = cam.eulerAngles;
-            float pull = (help == 1 ? 9f : 34f) * (0.35f + near) * dt;
+            float pull = (help == 1 ? 9f : 34f) * (0.35f + near) * dt / Rig.Zoom;
             float dy = Mathf.DeltaAngle(now.y, want.y), dx = Mathf.DeltaAngle(now.x, want.x), len = Mathf.Sqrt(dx * dx + dy * dy);
             if (len < 0.05f) return;
             float k = Mathf.Min(1, pull / len);
@@ -192,7 +212,7 @@ namespace PocketPet
             if (gun.Type == Arms.SniperRifle && !Aiming) s += 3;
             if (You.Moving && !inCover) s += Aiming ? 0.55f : 1.3f;
             if (crouched || inCover) s *= 0.7f;
-            if (inCover && !Aiming) s = 5.5f + loose * 4;           // held over the top, without looking
+            if (Scoped) s *= 0.5f;                                 // steadied against the glass
             if (Deployed && Save.armyMedals != null && Save.armyMedals.Contains("Silver Star")) s *= 0.8f;
             return s * steady + bloom;
         }
@@ -219,7 +239,7 @@ namespace PocketPet
         void FireShot(Arms.Gun gun, int g)
         {
             var hold = heldGun != null ? heldGun.GetComponent<GunHold>() : null;
-            var start = You.transform.position + Vector3.up * GunHeight + LeanOff;
+            var start = ShotStart;
             var muzzle = Muzzle(heldGun, start + You.transform.forward * 0.4f);
             var line = aimPoint - start;
             if (Vector3.Dot(Flat(line), Quaternion.Euler(0, Rig.Yaw, 0) * Vector3.forward) < 0.2f) line = Rig.Cam.transform.forward;    // something right against the barrel
@@ -232,7 +252,7 @@ namespace PocketPet
             for (int i = 0; i < pellets; i++)
             {
                 var d = Stray(line, pellets > 1 ? cone * 0.5f + 2.1f : cone);
-                var e = Fly(start, d, gun, gun.Damage * (pellets > 1 ? 1.25f / pellets : 1), null, inCover ? cover.Car : null, inCover ? cover.Box : null, i < 3, ref target);
+                var e = Fly(start, d, gun, gun.Damage * (pellets > 1 ? 1.25f / pellets : 1), null, MyCoverCar, MyCoverBox, i < 3, ref target);
                 if (i == 0) end = e;
             }
             bool quiet = Silenced(g); quietShot = quiet;
@@ -243,8 +263,9 @@ namespace PocketPet
                 hold.Fired(Mathf.Clamp(gun.Damage / 40f, 0.35f, 1.3f));
                 if (gun.Type != Arms.Revolver) Bullets.Case(hold.Port, hold.transform.right, gun.Type == Arms.Shotgun);
             }
+            shotOwed = false;
             var k = Kick(gun);
-            float calm = (crouched || inCover ? gun.Legs ? 0.3f : 0.75f : 1) * (1 - AimLevel * 0.03f) * gun.KickBy;
+            float calm = (crouched || inCover ? gun.Legs ? 0.3f : 0.75f : 1) * (1 - AimLevel * 0.03f) * gun.KickBy / Mathf.Sqrt(Rig.Zoom);
             Rig.KickBy(k.up * calm, Random.Range(-1f, 1f) * k.side * calm);
             bloom = Mathf.Min(3.2f, bloom + k.grow * calm);
 
