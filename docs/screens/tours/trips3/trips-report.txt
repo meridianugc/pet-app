@@ -1,99 +1,104 @@
-FAIL fire 0: the work's done, 100 good, 1 tries CRASHED You flew into the mountain.
-FAIL fire 1: the work's done, 100 good, 1 tries CRASHED You flew into the mountain.
+FAIL fire 0: the work's done, 100 good, 1 tries CRASHED You flew into the mountainside.
+PASS fire 1: the work's done, 100 good, 7 tries 
+PASS fire 1: down on Maple International at (459.16, 0.00, 1560.00), 0.4 m/s
+PASS fire 1: over, and they know it
+PASS fire 1: paid 7800
+PASS fire 1: out and standing at (473.37, 0.00, 1564.40)
+PASS fire 1: the wind's gone
 PASS heart 0: the work's done, 0 good, 0 tries 
-FAIL heart 0: down on Maple International at (-585.23, 44.46, 1560.00), 58.8 m/s
-FAIL heart 0: over, and they know it
-FAIL heart 0: paid 0
-PASS heart 0: out and standing at (-474.54, 0.00, 1564.40)
+PASS heart 0: down on Maple International at (439.40, 0.00, 1560.00), 0.5 m/s
+PASS heart 0: over, and they know it
+PASS heart 0: paid 18450
+PASS heart 0: out and standing at (453.61, 0.00, 1564.40)
 PASS heart 0: the wind's gone
 PASS heart 1: the work's done, 0 good, 0 tries 
-FAIL heart 1: down on Maple International at (-631.20, 47.84, 1560.00), 59.4 m/s
-FAIL heart 1: over, and they know it
-FAIL heart 1: paid 0
-PASS heart 1: out and standing at (-574.78, 0.00, 1564.40)
+PASS heart 1: down on Maple International at (439.40, 0.00, 1560.00), 0.5 m/s
+PASS heart 1: over, and they know it
+PASS heart 1: paid 18450
+PASS heart 1: out and standing at (453.61, 0.00, 1564.40)
 PASS heart 1: the wind's gone
 PASS band 0: the work's done, 0 good, 0 tries 
-FAIL band 0: down on Maple International at (-613.08, 47.03, 1560.00), 58.9 m/s
-FAIL band 0: over, and they know it
-FAIL band 0: paid 0
-PASS band 0: out and standing at (-498.94, 0.00, 1564.40)
+PASS band 0: down on Maple International at (448.35, 0.00, 1560.00), 0.3 m/s
+PASS band 0: over, and they know it
+PASS band 0: paid 18650
+PASS band 0: out and standing at (462.56, 0.00, 1564.40)
 PASS band 0: the wind's gone
 PASS band 1: the work's done, 0 good, 0 tries 
-FAIL band 1: down on Maple International at (-630.73, 48.33, 1560.00), 59.1 m/s
-FAIL band 1: over, and they know it
-FAIL band 1: paid 0
-PASS band 1: out and standing at (-571.03, 0.00, 1564.40)
+PASS band 1: down on Maple International at (448.35, 0.00, 1560.00), 0.3 m/s
+PASS band 1: over, and they know it
+PASS band 1: paid 18700
+PASS band 1: out and standing at (462.56, 0.00, 1564.40)
 PASS band 1: the wind's gone
-PASS ice 0: they're aboard You flew into the mountain.
+PASS ice 0: they're aboard You flew into the mountainside.
 PASS ice 0: the work's done, 0 good, 0 tries 
 PASS ice 0: out of there and over Maple
-FAIL ice 0: down on Maple International at (-924.02, 68.91, 1560.00), 41.4 m/s
-FAIL ice 0: over, and they know it
-FAIL ice 0: paid 0
-PASS ice 0: out and standing at (-841.43, 0.00, 1564.40)
+PASS ice 0: down on Maple International at (244.55, 0.00, 1560.00), 0.4 m/s
+PASS ice 0: over, and they know it
+PASS ice 0: paid 16800
+PASS ice 0: out and standing at (258.77, 0.00, 1564.40)
 PASS ice 0: the wind's gone
-PASS ice 1: they're aboard You flew into the mountain.
+PASS ice 1: they're aboard You flew into the mountainside.
 PASS ice 1: the work's done, 0 good, 0 tries 
 PASS ice 1: out of there and over Maple
-FAIL ice 1: down on Maple International at (-971.17, 72.40, 1560.00), 41.5 m/s
-FAIL ice 1: over, and they know it
-FAIL ice 1: paid 0
-PASS ice 1: out and standing at (-932.25, 0.00, 1564.40)
+PASS ice 1: down on Maple International at (244.55, 0.00, 1560.00), 0.4 m/s
+PASS ice 1: over, and they know it
+PASS ice 1: paid 16800
+PASS ice 1: out and standing at (258.77, 0.00, 1564.40)
 PASS ice 1: the wind's gone
 FAIL storm 0: the work's done, 2 good, 0 tries CRASHED It noticed you.
 FAIL storm 1: the work's done, 2 good, 0 tries CRASHED It noticed you.
 PASS president 0: the work's done, 0 good, 0 tries 
-FAIL president 0: down on Maple International at (-295.51, 28.26, 1560.00), 82.3 m/s
-FAIL president 0: over, and they know it
-FAIL president 0: paid 0
-PASS president 0: out and standing at (-150.48, 0.00, 1564.40)
+PASS president 0: down on Maple International at (920.46, 0.00, 1560.00), 0.4 m/s
+PASS president 0: over, and they know it
+PASS president 0: paid 39900
+PASS president 0: out and standing at (934.68, 0.00, 1564.40)
 PASS president 0: the wind's gone
 PASS president 1: the work's done, 0 good, 0 tries 
-FAIL president 1: down on Maple International at (-270.90, 26.45, 1560.00), 82.1 m/s
-FAIL president 1: over, and they know it
-FAIL president 1: paid 0
-PASS president 1: out and standing at (-198.19, 0.00, 1564.40)
+PASS president 1: down on Maple International at (920.46, 0.00, 1560.00), 0.4 m/s
+PASS president 1: over, and they know it
+PASS president 1: paid 39900
+PASS president 1: out and standing at (934.68, 0.00, 1564.40)
 PASS president 1: the wind's gone
 PASS supply 0: the work's done, 9 good, 1 tries 
-FAIL supply 0: down on Maple International at (-702.56, 54.18, 1560.00), 59.8 m/s
-FAIL supply 0: over, and they know it
-FAIL supply 0: paid 0
-PASS supply 0: out and standing at (-590.22, 0.00, 1564.40)
+PASS supply 0: down on Maple International at (444.32, 0.00, 1560.00), 0.3 m/s
+PASS supply 0: over, and they know it
+PASS supply 0: paid 39700
+PASS supply 0: out and standing at (458.52, 0.00, 1564.40)
 PASS supply 0: the wind's gone
 PASS supply 1: the work's done, 9 good, 1 tries 
-FAIL supply 1: down on Maple International at (-767.38, 58.94, 1560.00), 60.5 m/s
-FAIL supply 1: over, and they know it
-FAIL supply 1: paid 0
-PASS supply 1: out and standing at (-717.23, 0.00, 1564.40)
+PASS supply 1: down on Maple International at (444.32, 0.00, 1560.00), 0.3 m/s
+PASS supply 1: over, and they know it
+PASS supply 1: paid 39700
+PASS supply 1: out and standing at (458.52, 0.00, 1564.40)
 PASS supply 1: the wind's gone
 PASS tanker 0: the work's done, 3 good, 0 tries 
 PASS tanker 0: out of there and over Maple
-FAIL tanker 0: down on Maple International at (-746.02, 57.38, 1560.00), 61.1 m/s
-FAIL tanker 0: over, and they know it
-FAIL tanker 0: paid 0
-PASS tanker 0: out and standing at (-634.96, 0.00, 1564.40)
+PASS tanker 0: down on Maple International at (445.10, 0.00, 1560.00), 0.4 m/s
+PASS tanker 0: over, and they know it
+PASS tanker 0: paid 23100
+PASS tanker 0: out and standing at (459.33, 0.00, 1564.40)
 PASS tanker 0: the wind's gone
 PASS tanker 1: the work's done, 3 good, 0 tries 
 PASS tanker 1: out of there and over Maple
-FAIL tanker 1: down on Maple International at (-735.05, 56.57, 1560.00), 61.0 m/s
-FAIL tanker 1: over, and they know it
-FAIL tanker 1: paid 0
-PASS tanker 1: out and standing at (-684.61, 0.00, 1564.40)
+PASS tanker 1: down on Maple International at (445.10, 0.00, 1560.00), 0.4 m/s
+PASS tanker 1: over, and they know it
+PASS tanker 1: paid 23100
+PASS tanker 1: out and standing at (459.32, 0.00, 1564.40)
 PASS tanker 1: the wind's gone
 PASS wounded 0: they're aboard It noticed you.
 PASS wounded 0: the work's done, 5 good, 0 tries 
 PASS wounded 0: out of there and over Maple
-FAIL wounded 0: down on Maple International at (-934.55, 69.69, 1560.00), 42.4 m/s
-FAIL wounded 0: over, and they know it
-FAIL wounded 0: paid 0
-PASS wounded 0: out and standing at (-855.28, 0.00, 1564.40)
+PASS wounded 0: down on Maple International at (249.82, 0.00, 1560.00), 0.3 m/s
+PASS wounded 0: over, and they know it
+PASS wounded 0: paid 22050
+PASS wounded 0: out and standing at (264.03, 0.00, 1564.40)
 PASS wounded 0: the wind's gone
 PASS wounded 1: they're aboard It noticed you.
 PASS wounded 1: the work's done, 5 good, 0 tries 
 PASS wounded 1: out of there and over Maple
-FAIL wounded 1: down on Maple International at (-957.42, 71.39, 1560.00), 42.5 m/s
-FAIL wounded 1: over, and they know it
-FAIL wounded 1: paid 0
-PASS wounded 1: out and standing at (-917.92, 0.00, 1564.40)
+PASS wounded 1: down on Maple International at (249.82, 0.00, 1560.00), 0.3 m/s
+PASS wounded 1: over, and they know it
+PASS wounded 1: paid 22050
+PASS wounded 1: out and standing at (264.03, 0.00, 1564.40)
 PASS wounded 1: the wind's gone
-46 FAILED
+3 FAILED
