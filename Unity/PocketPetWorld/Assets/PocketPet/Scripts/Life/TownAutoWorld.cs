@@ -210,7 +210,7 @@ namespace PocketPet
                     int e = i % 2 == 0 ? -1 : 1; float z = i < 14 ? -D + 0.3f + i / 2 * 1.15f : D + 0.2f, x = i < 14 ? e * (W + R(0.0f, 0.35f)) : R(-1.3f, 1.3f), r = i < 14 ? Mathf.Lerp(0.45f, 1.15f, Mathf.InverseLerp(-D, D, z)) * R(0.8f, 1.15f) : R(0.7f, 1.1f);
                     Boulder(k, rock, L(x, r * 0.35f, z), r, rng);
                 }
-                Solids.Add(new Rect(c.x - 4.1f, c.z - 3.1f, 8.2f, 6.2f));
+                for (int i = -2; i <= 2; i++) { var p = L(0, 0, i * 1.1f + 0.1f); Solids.Add(new Rect(p.x - 1.75f, p.z - 1.75f, 3.5f, 3.5f)); }      // in steps along the slant: one big box would stop you on open grass at its corners
                 Look.Ground(holder, new Rect(c.x - 6, c.z - 4.6f, 12, 9.2f), 0.012f, gravel, "Auto World gravel");
             }
             Flush("Auto World rocks");
@@ -361,6 +361,19 @@ namespace PocketPet
             // A stand under each vehicle with a line of the brand's light round it; empty ones are left as floor.
             for (int i = 0; i < h.Kits.Length; i++) { int e = i % 2 == 0 ? -1 : 1; float w = 3.6f + i / 2 * 4.6f; B(neon, e * 3.0f, e * 9.72f, 0.036f, 0.056f, w - 1.62f, w + 1.62f); B(stand, e * 3.05f, e * 9.72f, 0.036f, 0.07f, w - 1.57f, w + 1.57f); }
             Flush("Hall floor " + h.Name, false, holder);
+
+            // A framed picture of each vehicle on the wall over it.
+            for (int i = 0; i < h.Kits.Length; i++)
+            {
+                var pic = CarTiles.Get("bl-" + h.Kits[i]); if (pic == null) continue;
+                int e = i % 2 == 0 ? -1 : 1; float w = 3.6f + i / 2 * 4.6f, y = 4.36f, wall = e * (h.Style == 2 ? half - 0.05f : half);
+                B(black, wall, wall - e * 0.07f, y - 1.02f, y + 1.02f, w - 1.72f, w + 1.72f); B(neon, wall, wall - e * 0.05f, y - 1.06f, y + 1.06f, w - 1.76f, w + 1.76f);
+                var go = new GameObject("Picture " + h.Kits[i], typeof(RectTransform)); go.transform.SetParent(holder, false); go.transform.SetPositionAndRotation(h.At(wall - e * 0.085f, y, w), Quaternion.Euler(0, e > 0 ? 90 : 270, 0));
+                go.AddComponent<Canvas>().renderMode = RenderMode.WorldSpace; var rt = (RectTransform)go.transform; rt.sizeDelta = new Vector2(330, 190); rt.localScale = Vector3.one * 0.01f;
+                var bg = Ui.Panel("Back", rt, Color.Lerp(Shapes.Hex(h.Hex), Color.black, 0.6f), false, 6f); Ui.Stretch(bg.rectTransform);
+                var im = new GameObject("Car", typeof(RectTransform)).AddComponent<UnityEngine.UI.Image>(); im.transform.SetParent(rt, false); im.sprite = pic; im.preserveAspect = true; Ui.Place(im.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(316, 178));
+            }
+            Flush("Hall frames " + h.Name, false, holder);
 
             // The brand on the back wall, on a dark board framed in its color, and over the mouth of the hall.
             B(black, -7.2f, 7.2f, 2.3f, 5.2f, deep - 0.18f, deep - 0.05f); foreach (float y in new[] { 2.26f, 5.2f }) B(neon, -7.2f, 7.2f, y, y + 0.04f, deep - 0.2f, deep - 0.05f); foreach (int e in new[] { -1, 1 }) B(neon, e * 7.2f, e * 7.24f, 2.26f, 5.24f, deep - 0.2f, deep - 0.05f);

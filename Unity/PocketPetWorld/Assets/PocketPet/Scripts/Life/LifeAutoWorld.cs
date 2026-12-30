@@ -427,7 +427,7 @@ namespace PocketPet
                 Note("kitted " + MyCar.Spec.Full + ": " + PowerLine(MyCar.Spec) + ", " + Mathf.RoundToInt(MyCar.Spec.TopSpeed * 2.237f) + " mph, seats " + CrewSeats(MyCar.Spec));
             }
             Hud.SetGameUi(false);
-            You.Place(new Vector3(7, 0, -11), 0); for (float t = 0; t < 8; t += Time.unscaledDeltaTime) yield return null; Note("home again: " + PerfLog.UsedGb.ToString("0.000") + " GB, out " + worldOut);
+            You.Place(new Vector3(7, 0, -11), 0); for (float t = 0; t < 90 && (t < 8 || worldOut > 3); t += Time.unscaledDeltaTime) yield return null; yield return Resources.UnloadUnusedAssets(); yield return null; Note("home again: " + PerfLog.UsedGb.ToString("0.000") + " GB, out " + worldOut);
             Application.logMessageReceived -= hook; Note("done");
         }
     }
