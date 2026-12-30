@@ -1,3 +1,9 @@
 PASS  the story wants to go on  (ready True, free True)
 ---- 49. Rabbit Ears
 PASS  the phone rings  ()
+PASS  they drive for their life  (227 m in 14 s)
+      part 1 done in 26 s
+      picked 1
+PASS  Rabbit Ears can be played through  (medals 15, 0 sent back, 55 s, 10 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+---- 50. Counting Chairs
