@@ -1,4 +1,4 @@
-Naples built in 43.3 s, longest frame 771 ms, 1.98 GB used, 664 MB reserved
+Naples built in 35.5 s, longest frame 629 ms, 2.00 GB used, 681 MB reserved
     16 of 16 doors, counters and map spots can be reached
     spot Piazza del Plebiscito: -60,-180
     spot Castel dell'Ovo: -252,-390
@@ -9,5 +9,5 @@ Naples built in 43.3 s, longest frame 771 ms, 1.98 GB used, 664 MB reserved
     spot Napoli Centrale: 320,212
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.43 GB used, 786 MB reserved at the end, worst street step 990 ms
+2.41 GB used, 777 MB reserved at the end, worst street step 1040 ms
 PASS
