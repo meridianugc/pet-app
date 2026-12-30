@@ -1,6 +1,1 @@
-wallscan
-wallscanrooms
-wallscanwest
-memory
-suitfight
-streetcost
+whatcosts
