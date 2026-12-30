@@ -1,5 +1,5 @@
 italy: reading the shapes; fences 13393 m, walls cut to their outline: 52
-italy: 1602827 shapes, 1930733k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+italy: 1602983 shapes, 1930892k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
   rules known after 211 s
   edges tried: 665088 on foot, 664607 by car
