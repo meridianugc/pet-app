@@ -10,7 +10,7 @@ namespace PocketPet
     public partial class Life
     {
         enum Dive { None, Aboard, Falling, Canopy, Landed }
-        Dive drop; Transform dropPlane, dropLight; Vector3 dropAt, dropGoal, dropV, dropInside; float dropT, dropYaw, dropPitch, dropFar, dropNear, dropFov; readonly List<(Avatar who, Transform wing, Vector3 off, float go)> dropMates = new List<(Avatar, Transform, Vector3, float)>(); readonly List<Transform> dropProps = new List<Transform>(); bool dropGreen, dropHard; Light dropLamp; Transform dropMark; System.Action<float, bool> dropDone;
+        Dive drop; Transform dropPlane, dropLight; Vector3 dropAt, dropGoal, dropV, dropInside; float dropT, dropYaw, dropPitch, dropFar, dropNear, dropFov; readonly List<(Avatar who, Transform wing, Vector3 off, float go)> dropMates = new List<(Avatar, Transform, Vector3, float)>(); readonly List<Transform> dropProps = new List<Transform>(); bool dropGreen, dropHard; Light dropLamp; Transform dropMark; Renderer[] dropSkin; bool dropHid; System.Action<float, bool> dropDone;
         const float DropHigh = 915, DropSpeed = 46;
 
         /// Into the plane, already on its way: goal is where to put your feet, and what to do once they're there.
@@ -23,7 +23,7 @@ namespace PocketPet
             var box = Shapes.RoundedBox(dropPlane, new Vector3(1.36f, 1.72f, 0.06f), new Vector3(0.10f, 0.16f, 0.06f), Shapes.Glow(Shapes.Hex("#FF2A1E")), "Light", false, 0.02f); dropLight = box.transform; dropLamp = new GameObject("Jump light").AddComponent<Light>(); dropLamp.transform.SetParent(dropPlane, false); dropLamp.transform.localPosition = new Vector3(0.7f, 1.9f, 1.4f); dropLamp.type = LightType.Point; dropLamp.range = 9; dropLamp.intensity = 2.2f; dropLamp.color = new Color(1, 0.2f, 0.12f); dropLamp.shadows = LightShadows.None;
             chuteMan = DropMan(Save.body, Save.skin, Save.hair, "You"); chuteMan.transform.SetParent(dropPlane, false); dropInside = new Vector3(0, 0, 7.6f); dropYaw = 180; dropPitch = 4;
             int n = 0; foreach (int i in new[] { 0, 3 }) { var b = DropMan(SquadModels[i], (i * 2 + 1) % 6, (i * 3) % 8, SquadNames[i]); b.transform.SetParent(dropPlane, false); b.transform.localPosition = new Vector3(n == 0 ? -0.55f : 0.6f, 0, 2.6f + n * 1.4f); b.transform.localRotation = Quaternion.Euler(0, 180, 0); b.Play("idle", true, true); dropMates.Add((b, null, new Vector3(n == 0 ? -5.5f : 6.5f, 1.5f - n * 3, 5 + n * 3), 0.2f + n * 0.7f)); n++; }
-            MakeCanopy(); dropMark = Shapes.Cylinder(lakeLoose, goal + Vector3.up * 0.06f, new Vector3(3.4f, 0.02f, 3.4f), Shapes.Glow(new Color(1, 0.72f, 0.2f)), "Where to land").transform; FlySounds(true); if (flyIdle != null) flyIdle.volume = 0;
+            dropSkin = null; dropHid = false; MakeCanopy(); dropMark = Shapes.Cylinder(lakeLoose, goal + Vector3.up * 0.06f, new Vector3(3.4f, 0.02f, 3.4f), Shapes.Glow(new Color(1, 0.72f, 0.2f)), "Where to land").transform; FlySounds(true); if (flyIdle != null) flyIdle.volume = 0;
             Radio("Dalton", WarLight.Night ? "Same roof, no sun. Goggles on. Follow the ring and trust your hands." : "Light goes green, you walk. Don't run, don't think. See the ring down there? That's a roof. Be on it.", 4.8f); if (objBeacon != null) objBeacon.SetActive(false);
         }
 
@@ -102,7 +102,7 @@ namespace PocketPet
 
         void DropView(float dt)
         {
-            var cam = Rig.Cam; var c = cam.transform; bool eyes = CameraRig.FirstPerson && drop != Dive.Landed; foreach (var r in chuteMan.GetComponentsInChildren<Renderer>()) if (chuteWing == null || !r.transform.IsChildOf(chuteWing)) r.enabled = !eyes;
+            var cam = Rig.Cam; var c = cam.transform; bool eyes = CameraRig.FirstPerson && drop != Dive.Landed; if (dropSkin == null || eyes != dropHid) { dropSkin ??= chuteMan.GetComponentsInChildren<Renderer>(true); dropHid = eyes; foreach (var r in dropSkin) if (r != null) r.enabled = !eyes; }
             if (drop == Dive.Aboard)
             {
                 var turn = Quaternion.Euler(dropPitch + flyLookUp, dropYaw + flyLook, 0); var head = chuteMan.transform.position + Vector3.up * 1.66f; float shake = 0.006f; c.position = (eyes ? head : head + turn * new Vector3(0.45f, 0.05f, -1.5f)) + Random.insideUnitSphere * shake; c.rotation = turn; cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, 64, dt * 4); Rig.Focus = head; You.transform.position = new Vector3(head.x, 0, head.z); return;

@@ -117,7 +117,7 @@ namespace PocketPet
 
         // ---------- Day 5: the medic field ----------
 
-        class Bleeder { public Avatar Body; public string Name; public Vector3 At; public float Blood = 1, Rate; public int Done; public Image Heart, Ring; }
+        class Bleeder { public Avatar Body; public string Name; public Vector3 At; public float Blood = 1, Rate; public int Done; public Image Heart, Ring; public Transform Hips; }
         readonly List<Bleeder> hurting = new List<Bleeder>(); RectTransform heartUi; float medicBoom, medicGone; bool medicSaid; Bleeder medicLast;
 
         void MedicDay()
@@ -136,7 +136,7 @@ namespace PocketPet
 
         void LakeHurtGone() { foreach (var h in hurting) if (h.Body != null) Destroy(h.Body.gameObject); hurting.Clear(); if (heartUi != null) Destroy(heartUi.gameObject); heartUi = null; medicLast = null; }
 
-        static Vector3 LiesAt(Bleeder h) { var hips = h.Body.Body != null ? h.Body.GetComponentInChildren<Rigidbody>() : null; return hips != null ? hips.position : h.At; }
+        static Vector3 LiesAt(Bleeder h) { if (h.Hips == null && h.Body != null) foreach (var t in h.Body.GetComponentsInChildren<Transform>()) if (t.name == "Hips") { h.Hips = t; break; } return h.Hips != null ? h.Hips.position : h.At; }
 
         void MedicTick(float dt)
         {
