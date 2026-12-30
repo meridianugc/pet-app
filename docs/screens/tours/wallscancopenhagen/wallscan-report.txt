@@ -1,17 +1,9 @@
 copenhagen: reading the shapes; fences 4128 m, walls cut to their outline: 0
-copenhagen: 175130 shapes, 145077k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+copenhagen: 175032 shapes, 145017k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 29 s
+  rules known after 27 s
   edges tried: 86012 on foot, 86012 by car
-FAIL  copenhagen, on foot: 8 spots, about 46 m, where nothing you can see stops you
-  10.0 m at (-3227.8, -16952.3), x -3233..-3223 z -16953..-16952, by box [-3236.5,-16952.4 17.0x8.8]
-  10.0 m at (-3227.8, -16943.8), x -3233..-3223 z -16944..-16944, by box [-3236.5,-16952.4 17.0x8.8]
-  9.5 m at (-2849.8, -17578.3), x -2850..-2845 z -17583..-17578, by box [-2850.0,-17626.0 26.0x48.0]
-  9.5 m at (-2825.3, -17578.3), x -2829..-2824 z -17583..-17578, by box [-2850.0,-17626.0 26.0x48.0]
-  2.5 m at (-3236.3, -16947.8), x -3237..-3236 z -16949..-16947, by box [-3236.5,-16952.4 17.0x8.8]
-  2.5 m at (-3219.8, -16947.8), x -3220..-3220 z -16949..-16947, by box [-3236.5,-16952.4 17.0x8.8]
-  1.0 m at (-3343.3, -16775.8), x -3344..-3343 z -16777..-16776, by box [-3343.7,-16778.0 0.5x28.0]
-  1.0 m at (-3296.8, -16775.8), x -3297..-3297 z -16777..-16776, by box [-3296.9,-16778.0 0.5x28.0]
+PASS  copenhagen, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 85 pieces over 300 m2
     6188 m2, x -3366..-3275 z -17731..-17663, one spot (-3365, -17730)
     6141 m2, x -2678..-2589 z -17731..-17662, one spot (-2678, -17731)
@@ -73,15 +65,7 @@ FAIL  copenhagen, on foot: 8 spots, about 46 m, where nothing you can see stops 
     1760 m2, x -3448..-3413 z -16930..-16879, one spot (-3447, -16929)
     1743 m2, x -2676..-2591 z -17164..-17144, one spot (-2676, -17164)
     1706 m2, x -3449..-3412 z -17437..-17391, one spot (-3449, -17436)
-FAIL  copenhagen, by car: 8 spots, about 46 m, where nothing you can see stops you
-  10.0 m at (-3227.8, -16952.3), x -3233..-3223 z -16953..-16952, by box [-3236.5,-16952.4 17.0x8.8]
-  10.0 m at (-3227.8, -16943.8), x -3233..-3223 z -16944..-16944, by box [-3236.5,-16952.4 17.0x8.8]
-  9.5 m at (-2849.8, -17578.3), x -2850..-2845 z -17583..-17578, by box [-2850.0,-17626.0 26.0x48.0]
-  9.5 m at (-2825.3, -17578.3), x -2829..-2824 z -17583..-17578, by box [-2850.0,-17626.0 26.0x48.0]
-  2.5 m at (-3236.3, -16947.8), x -3237..-3236 z -16949..-16947, by box [-3236.5,-16952.4 17.0x8.8]
-  2.5 m at (-3219.8, -16947.8), x -3220..-3220 z -16949..-16947, by box [-3236.5,-16952.4 17.0x8.8]
-  1.0 m at (-3343.3, -16775.8), x -3344..-3343 z -16777..-16776, by box [-3343.7,-16778.0 0.5x28.0]
-  1.0 m at (-3296.8, -16775.8), x -3297..-3297 z -16777..-16776, by box [-3296.9,-16778.0 0.5x28.0]
+PASS  copenhagen, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 85 pieces over 300 m2
     6188 m2, x -3366..-3275 z -17731..-17663, one spot (-3365, -17730)
     6141 m2, x -2678..-2589 z -17731..-17662, one spot (-2678, -17731)
@@ -144,17 +128,5 @@ FAIL  copenhagen, by car: 8 spots, about 46 m, where nothing you can see stops y
     1743 m2, x -2676..-2591 z -17164..-17144, one spot (-2676, -17164)
     1706 m2, x -3449..-3412 z -17437..-17391, one spot (-3449, -17436)
 PASS  copenhagen, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: foot spot 2
-  picture 2102: foot spot 3
-  picture 2103: foot spot 4
-  picture 2104: foot spot 5
-  picture 2105: foot spot 6
-  picture 2106: foot spot 7
-  picture 2107: foot spot 8
-  picture 2108: car spot 1
-  picture 2109: car spot 2
-  picture 2110: car spot 3
-  picture 2111: car spot 4
-16 FAILED
+ALL PASS
 done
