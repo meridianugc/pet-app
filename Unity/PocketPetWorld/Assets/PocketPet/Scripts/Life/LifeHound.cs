@@ -15,7 +15,7 @@ namespace PocketPet
         enum HoundIs { Sleep, Wake, Stalk, Burst, Leap, Volley, Fling, Reel, Dead }
         enum HurtBy { Splinter, Lance, Torch, Fist, Heavy }
 
-        const float HoundWhole = 900, PlateWhole = 220, HoundWakes = 62, HoundLeaves = 270; static readonly Vector3 HoundSpot = new Vector3(-352, 0, -132);
+        const float HoundWhole = 1100, PlateWhole = 220, HoundWakes = 62, HoundLeaves = 270; static readonly Vector3 HoundSpot = new Vector3(-352, 0, -132);
         DrayHound hound; HoundIs houndNow; float houndHp, houndFor, houndNext, houndTurn = 1, houndGone = -9999, houndLost, houndRounds, houndRoundClock, houndHitTold, houndShown; readonly float[] plate = new float[2]; Vector3 houndAt, houndVel, houndLeap; bool houndJumped, houndTouched; int houndPick; float houndYaw; bool houndComing;
         readonly List<SuitMark> houndMarks = new List<SuitMark>(); readonly List<Rect> houndSolid = new List<Rect>(); GameObject houndSite; AudioSource houndVoice, houndMotor;
 
@@ -38,7 +38,7 @@ namespace PocketPet
         /// Loaded a piece at a time while you're still far off, so nothing stops for it.
         IEnumerator SetUpHound()
         {
-            foreach (string path in new[] { "Packs/Suit/bl-hound", "PocketPet/Suit/hound", "PocketPet/Suit/saltfire-worn" }) { var load = path.StartsWith("Packs") ? Resources.LoadAsync<GameObject>(path) : (ResourceRequest)Resources.LoadAsync<Texture2D>(path); while (!load.isDone) yield return null; }
+            foreach (string path in new[] { "Packs/Suit/bl-hound", "PocketPet/Suit/hound", "PocketPet/Suit/saltfire-worn", "PocketPet/Suit/rust" }) { var load = path.StartsWith("Packs") ? Resources.LoadAsync<GameObject>(path) : (ResourceRequest)Resources.LoadAsync<Texture2D>(path); while (!load.isDone) yield return null; }
             houndComing = false; if (hound != null) yield break;
             var here = houndSite = new GameObject("The Hound's sand"); houndSite.transform.SetParent(transform, false); houndAt = HoundSpot; houndAt.y = SandAt(houndAt); houndYaw = 118; houndVel = Vector3.zero;
             hound = DrayHound.Build(houndSite.transform, houndAt, houndYaw, SandAt); if (!hound.Ready) { HoundAway(); houndGone = Time.time; yield break; } hound.Step = HoundStep; houndHp = HoundWhole; plate[0] = plate[1] = PlateWhole; HoundLiesDown(); hound.Low = hound.Rest = 1;
@@ -47,19 +47,36 @@ namespace PocketPet
             houndVoice = Src("Voice", 320); houndMotor = Src("Motor", 160); houndMotor.clip = AirSounds.Clip("under_works"); houndMotor.loop = true; houndMotor.volume = 0; if (houndMotor.clip != null) houndMotor.Play();
             // What it has brought home: five cars, black and half sunk.
             burnt ??= Shapes.Mat(Shapes.Hex("#17140F"), 0.08f); gone ??= new Material(Resources.Load<Shader>("PocketPet/BloodPool")) { name = "Blown out" };
-            var rusts = new[] { Shapes.Mat(Shapes.Hex("#6A4229"), 0.12f), Shapes.Mat(Shapes.Hex("#4B3A31"), 0.1f), Shapes.Mat(Shapes.Hex("#7A5030"), 0.1f) }; var kinds = new[] { "bl-taxi", "bl-van", "bl-delivery", "bl-taxi", "bl-police" }; var spots = new[] { (13f, 6f, 40f), (-9f, 15f, 205f), (17f, -13f, 300f), (-15f, -9f, 110f), (3f, -20f, 10f) };
+            var kinds = new[] { "bl-taxi", "bl-van", "bl-delivery", "bl-taxi", "bl-police" }; var spots = new[] { (13f, 6f, 40f), (-9f, 15f, 205f), (17f, -13f, 300f), (-15f, -9f, 110f), (3f, -20f, 10f) };
             for (int i = 0; i < spots.Length; i++)
             {
-                yield return null; if (houndSite != here) yield break; var model = Catalog.Find(kinds[i]); if (model == null) continue; var g = new GameObject("Old wreck"); g.transform.SetParent(houndSite.transform, false); var body = Instantiate(model, g.transform, false); foreach (var c in body.GetComponentsInChildren<Collider>()) Destroy(c); foreach (var a in body.GetComponentsInChildren<Animator>()) Destroy(a); Blacken(g.transform, rusts[i % 3]);
+                yield return null; if (houndSite != here) yield break; var model = Catalog.Find(kinds[i]); if (model == null) continue; var g = new GameObject("Old wreck"); g.transform.SetParent(houndSite.transform, false); var body = Instantiate(model, g.transform, false); foreach (var c in body.GetComponentsInChildren<Collider>()) Destroy(c); foreach (var a in body.GetComponentsInChildren<Animator>()) Destroy(a); Rusted(body);
                 bool any = false; var box = new Bounds(); foreach (var r in body.GetComponentsInChildren<MeshRenderer>()) { if (!any) box = r.bounds; else box.Encapsulate(r.bounds); any = true; } if (!any) { Destroy(g); continue; } body.transform.localPosition -= new Vector3(box.center.x - g.transform.position.x, box.min.y - g.transform.position.y, box.center.z - g.transform.position.z);
                 bool side = box.size.x > box.size.z; if (side) body.transform.localRotation = Quaternion.Euler(0, 90, 0) * body.transform.localRotation; var h = new Heavy { T = g.transform, Old = true, Long = Mathf.Max(box.size.x, box.size.z), Wide = Mathf.Min(box.size.x, box.size.z), High = box.size.y }; g.transform.rotation = Quaternion.Euler(0, spots[i].Item3, 0); RestWreck(h, HoundSpot + new Vector3(spots[i].Item1, 0, spots[i].Item2));
             }
         }
 
+        static Material rust; readonly List<Mesh> rustShapes = new List<Mesh>();
+        /// A car's whole body as one rusty shape, windows gone. The rust is laid on from whichever side each face looks at.
+        void Rusted(GameObject body)
+        {
+            if (rust == null) { rust = new Material(Shapes.Mat(Color.white, 0.12f)) { name = "Rust" }; var tex = Resources.Load<Texture2D>("PocketPet/Suit/rust"); if (tex != null) { if (rust.HasProperty("_BaseMap")) rust.SetTexture("_BaseMap", tex); rust.mainTexture = tex; } }
+            var parts = new List<CombineInstance>(); var back = body.transform.worldToLocalMatrix; var made = new List<GameObject>();
+            foreach (var r in body.GetComponentsInChildren<MeshRenderer>())
+            {
+                if (!r.TryGetComponent<MeshFilter>(out var f) || f.sharedMesh == null) continue; if (!f.sharedMesh.isReadable) { Blacken(body.transform); return; } var mats = r.sharedMaterials; made.Add(r.gameObject);
+                for (int i = 0; i < f.sharedMesh.subMeshCount; i++) if (i >= mats.Length || mats[i] == null || !mats[i].name.ToLowerInvariant().Contains("glass")) parts.Add(new CombineInstance { mesh = f.sharedMesh, subMeshIndex = i, transform = back * r.transform.localToWorldMatrix });
+            }
+            var m = new Mesh { name = "Rusted car", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; m.CombineMeshes(parts.ToArray(), true, true); var v = m.vertices; var n = m.normals; if (n.Length != v.Length) { m.RecalculateNormals(); n = m.normals; } var uv = new Vector2[v.Length]; var scale = body.transform.lossyScale; float shift = rustShapes.Count * 0.37f;
+            for (int i = 0; i < v.Length; i++) { var p = Vector3.Scale(v[i], scale) / 1.7f; float x = Mathf.Abs(n[i].x), y = Mathf.Abs(n[i].y), z = Mathf.Abs(n[i].z); uv[i] = (x > y && x > z ? new Vector2(p.z, p.y) : y > z ? new Vector2(p.x, p.z) : new Vector2(p.x, p.y)) + Vector2.one * shift; }
+            m.uv = uv; m.colors = null; m.RecalculateTangents(); m.UploadMeshData(true); rustShapes.Add(m); foreach (var g in made) if (g != null) { if (g == body) { Destroy(g.GetComponent<MeshRenderer>()); Destroy(g.GetComponent<MeshFilter>()); } else g.SetActive(false); }
+            var one = new GameObject("Rusted"); one.transform.SetParent(body.transform, false); one.AddComponent<MeshFilter>().sharedMesh = m; one.AddComponent<MeshRenderer>().sharedMaterial = rust;
+        }
+
         void HoundAway()
         {
             foreach (var m in houndMarks) { m.Alive = false; suitGoals.Remove(m); } houndMarks.Clear(); foreach (var h in oldWrecks) { Unsolid(h); if (h.T != null) Destroy(h.T.gameObject); } oldWrecks.Clear(); if (hefted != null && hefted.Old) hefted = null; thrown.RemoveAll(h => h.Old);
-            HoundSoft(); foreach (var s in houndShots) if (s.T != null) Destroy(s.T.gameObject); houndShots.Clear(); if (houndSite != null) Destroy(houndSite); houndSite = null; hound = null; houndNow = HoundIs.Sleep;
+            foreach (var m in rustShapes) Destroy(m); rustShapes.Clear(); HoundSoft(); foreach (var s in houndShots) if (s.T != null) Destroy(s.T.gameObject); houndShots.Clear(); if (houndSite != null) Destroy(houndSite); houndSite = null; hound = null; houndNow = HoundIs.Sleep;
         }
 
         void HoundSoft() { foreach (var r in houndSolid) { Car.Solids.Remove(r); Town.Solids.Remove(r); } houndSolid.Clear(); }
@@ -216,13 +233,13 @@ namespace PocketPet
             {
                 if (!s.On) continue; s.Age += dt; if (!suitOn) { HoundShotOff(s); continue; } if (s.After != null && !s.After.T.gameObject.activeSelf) { Flames.Blast(s.T.position, 0.8f, -60); HoundShotOff(s); continue; }
                 var goal = s.After != null ? s.After.T.position : SuitChest; var to = goal - s.T.position; float far = to.magnitude;
-                if (s.Age > 0.5f) { float v = Mathf.MoveTowards(s.V.magnitude, 34, dt * 30); s.V = Vector3.RotateTowards(s.V, to, dt * 1.75f, 0).normalized * v; } else s.V += Vector3.down * 6 * dt;
+                if (s.Age > 0.5f) { float v = Mathf.MoveTowards(s.V.magnitude, 25, dt * 24); s.V = Vector3.RotateTowards(s.V, to, dt * 1.75f, 0).normalized * v; } else s.V += Vector3.down * 6 * dt;
                 var p = s.T.position + s.V * dt; bool you = s.After == null && far < 1.5f + s.V.magnitude * dt, ground = p.y < FlyFloor(p), end = s.After != null && far < 2 || s.Age > 10 || flyAir != null && s.Age > 0.8f && flyAir.Hit(p);
                 // The closer it gets, the faster it beeps in your ear.
                 if (s.After == null && (s.Beep -= dt) < 0) { s.Beep = Mathf.Lerp(0.09f, 0.5f, far / 90); Sfx("ui_click_005", 0.5f); }
                 if (!you && !ground && !end) { s.T.SetPositionAndRotation(p, Quaternion.LookRotation(s.V)); continue; }
                 HoundShotOff(s); Flames.Blast(p, 1.1f, ground ? FlyFloor(p) : -60); Sfx("blast", Mathf.Clamp01(1.05f - (p - Rig.Cam.transform.position).magnitude / 250)); if (!you) { if (ground && far < 5) SuitWound(6, SuitChest, p); continue; }
-                if (!SuitWound(14, SuitChest, p - s.V.normalized * 4)) SuitThrow(suitFly.Vel * 0.5f + s.V.normalized * 7 + Vector3.up * 4, 0.45f); else suitFly.Vel += s.V.normalized * 3;
+                if (!SuitWound(11, SuitChest, p - s.V.normalized * 4)) SuitThrow(suitFly.Vel * 0.5f + s.V.normalized * 7 + Vector3.up * 4, 0.45f); else suitFly.Vel += s.V.normalized * 3;
             }
         }
 

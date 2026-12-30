@@ -83,7 +83,7 @@ namespace PocketPet
         // ---------- Lifting and throwing ----------
 
         /// A car off the street, or one of the old wrecks out in the dunes.
-        class Heavy { public Transform T; public float Long = 4.4f, Wide = 1.9f, High = 1.4f, Age; public Vector3 V, Turn; public bool Old, Flung; public readonly List<Rect> Solid = new List<Rect>(); }
+        class Heavy { public Transform T; public float Long = 4.4f, Wide = 1.9f, High = 1.4f, Age; public Vector3 V, Turn; public bool Old, Flung, AtHound; public readonly List<Rect> Solid = new List<Rect>(); }
         Heavy hefted; readonly List<Heavy> thrown = new List<Heavy>(), oldWrecks = new List<Heavy>(); Vector3 carryFrom; Quaternion carryTurn;
 
         bool Liftable(out Car car, out Heavy wreck)
@@ -113,7 +113,7 @@ namespace PocketPet
 
         void ThrowHefted()
         {
-            var h = hefted; hefted = null; suit.Punch(); var to = SuitAimAt() - h.T.position; float far = Mathf.Min(to.magnitude, 120); const float V = 38; float t = far / V; h.V = to.normalized * V + Vector3.up * (0.5f * 15 * t) + Flat(suitFly.Vel) * 0.3f; h.Turn = Quaternion.Euler(0, suitYaw, 0) * new Vector3(190, 40, 30); h.Age = 0; h.Flung = false; thrown.Add(h);
+            var h = hefted; hefted = null; suit.Punch(); var to = SuitAimAt() - h.T.position; float far = Mathf.Min(to.magnitude, 120); const float V = 38; float t = far / V; if (h.AtHound = HoundUp && Vector3.Angle(SuitAhead, hound.Middle - SuitChest) < 12) { t = (hound.Middle - h.T.position).magnitude / V; to = hound.Middle + houndVel * t - h.T.position; } h.V = to.normalized * V + Vector3.up * (0.5f * 15 * t) + Flat(suitFly.Vel) * 0.3f; h.Turn = Quaternion.Euler(0, suitYaw, 0) * new Vector3(190, 40, 30); h.Age = 0; h.Flung = false; thrown.Add(h);
             Sfx("punch_air_b", 0.9f); PlayClip(AirSounds.Clip("suit_light"), 0.3f); Haptics.Hit(0.9f); suitFly.Add(0.06f); flyShake = Mathf.Max(flyShake, 0.35f);
         }
 
@@ -127,12 +127,12 @@ namespace PocketPet
             }
             for (int i = thrown.Count - 1; i >= 0; i--)
             {
-                var h = thrown[i]; if (h.T == null) { thrown.RemoveAt(i); continue; } h.Age += dt; h.V += Vector3.down * 15 * dt; int n = Mathf.Max(1, Mathf.CeilToInt(h.V.magnitude * dt / 1)); bool done = false;
+                var h = thrown[i]; if (h.T == null) { thrown.RemoveAt(i); continue; } h.Age += dt; h.V += Vector3.down * 15 * dt; if (h.AtHound && HoundUp) { var q = Flat(hound.Middle - h.T.position); float left = q.magnitude / Mathf.Max(Flat(h.V).magnitude, 8); if (left > 0.05f) h.V = Vector3.Lerp(h.V, new Vector3(q.x / left, h.V.y, q.z / left), 1 - Mathf.Exp(-dt * 5)); } int n = Mathf.Max(1, Mathf.CeilToInt(h.V.magnitude * dt / 1)); bool done = false;
                 for (int s = 0; s < n && !done; s++)
                 {
                     var p = h.T.position + h.V * dt / n; h.T.position = p; h.T.Rotate(h.Turn * dt / n, Space.World); var mid = p + Vector3.up * 0.6f;
                     if (h.Flung && suitOn && (mid - SuitChest).sqrMagnitude < 2.6f * 2.6f) { done = true; thrown.RemoveAt(i); WreckAtYou(h); }
-                    else if (!h.Flung && HoundUp && hound.Away(mid) < 1.1f) { h.V = Vector3.Reflect(h.V, (mid - hound.Middle).normalized) * 0.2f; HoundHit(mid, 220, HurtBy.Heavy); hound.Jolt(1.6f); PlayClip(CarSound.Any("crash"), 1); done = true; thrown.RemoveAt(i); HeavyDown(h, p); }
+                    else if (!h.Flung && HoundUp && hound.Away(mid) < 1.5f) { h.V = Vector3.Reflect(h.V, (mid - hound.Middle).normalized) * 0.2f; HoundHit(mid, 220, HurtBy.Heavy); hound.Jolt(1.6f); PlayClip(CarSound.Any("crash"), 1); done = true; thrown.RemoveAt(i); HeavyDown(h, p); }
                     else if (p.y < FlyFloor(p) || h.Age > 0.15f && flyAir != null && flyAir.Hit(mid)) { done = true; thrown.RemoveAt(i); HeavyDown(h, p); }
                     else if (h.Age > 12) { done = true; thrown.RemoveAt(i); Destroy(h.T.gameObject); }
                 }
@@ -194,7 +194,7 @@ namespace PocketPet
             suit.Lance = lanceUp || LanceReady < 0.8f ? 0 : 1; if (!lanceUp) return; lanceAge += dt; var p = lance.position;
             if (lanceAge > 0.3f)
             {
-                var to = SuitAimAt() - p; float v = Mathf.MoveTowards(lanceV.magnitude, 82, dt * 90); lanceV = Vector3.RotateTowards(lanceV, to, dt * (to.sqrMagnitude < 900 ? 5 : 2.9f), 0).normalized * v;
+                var to = SuitAimAt() - p; float v = Mathf.MoveTowards(lanceV.magnitude, 64, dt * 80); lanceV = Vector3.RotateTowards(lanceV, to, dt * (to.sqrMagnitude < 900 ? 7 : 3.6f), 0).normalized * v;
             }
             else lanceV += Vector3.down * 12 * dt;
             int n = Mathf.Max(1, Mathf.CeilToInt(lanceV.magnitude * dt / 1.2f));
