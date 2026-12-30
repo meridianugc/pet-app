@@ -288,7 +288,7 @@ namespace PocketPet
                 Bring(clock, back.Count > 0 ? 4 : 2); return;
             }
             back.Clear();       // out on the map again: the look around below asks for what's needed
-            if (farOn || squares.Count > 0) FarTick(at, clock);
+            if (farOn || squares.Count > 0) FarTick(at, cam.fieldOfView, clock);
             bool jump = moved > 40;
             // In a plane you see kilometres, and holding all of that for a cut is a good part of the town.
             if (farOn) spots.Clear(); else if (jump) { if (any) Spot(last); Spot(at); }

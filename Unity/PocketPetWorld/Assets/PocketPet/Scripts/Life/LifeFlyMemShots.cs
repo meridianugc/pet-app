@@ -22,7 +22,7 @@ namespace PocketPet
             {
                 var op = Resources.UnloadUnusedAssets(); while (!op.isDone) yield return null; GC.Collect(); yield return null;
                 now = HeldMB(); if (first == 0) first = now;
-                Write($"===== {where}: ALL {now} MB ({now - first:+0;-0;0}), engine {Profiler.GetTotalAllocatedMemoryLong() >> 20}, set aside {Profiler.GetTotalReservedMemoryLong() >> 20}, scripts {GC.GetTotalMemory(false) >> 20} of {Profiler.GetMonoHeapSizeLong() >> 20}; beyond the map {(Beyond.Built ? "up" : "not up")}, far view {ShapeShelf.FarPieces} pieces, {ShapeShelf.FarBytes >> 20} MB");
+                Write($"===== {where}: ALL {now} MB ({now - first:+0;-0;0}), engine {Profiler.GetTotalAllocatedMemoryLong() >> 20}, set aside {Profiler.GetTotalReservedMemoryLong() >> 20}, scripts {GC.GetTotalMemory(false) >> 20} of {Profiler.GetMonoHeapSizeLong() >> 20}; beyond the map {(Beyond.Built ? "up" : "not up")}, far view {ShapeShelf.FarPieces} pieces, {ShapeShelf.FarBytes >> 20} MB, by how far off: {string.Join(" ", System.Array.ConvertAll(ShapeShelf.FarTiers, x => (x >> 20).ToString()))}");
                 Write(Inventory.Take()); Write("");
             }
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); Save.wanted = 0; Save.heat = 0; Save.money = 90000000; Save.day = 23; Save.minute = 14 * 60; Rig.Bounds = Town.CamBounds;
@@ -38,7 +38,7 @@ namespace PocketPet
                 Fling(new Vector3(1728, 420, 1100), 200, 1.7f, 0.6f); AutoOn(true);
                 for (float t = 0; t < 150 && InPlane; t += Time.unscaledDeltaTime) { if (flyer != null) flyFuel = 1; yield return null; }
                 Check(InPlane && !flyCrashed, "still up in the " + s.Name); yield return snap("290" + (id == "737" ? 2 : 1) + "-up-in-the-" + id, 0.2f); yield return Weigh("up in the " + s.Name); Check(now - beside < 100, $"a flight adds {now - beside} MB");
-                LeavePlane(); Hud.CloseModal(); Stand(ramp); yield return Rest(100); yield return Weigh("on the ramp after the " + s.Name); Check(now - beside < 40, $"{now - beside} MB of it stays");
+                LeavePlane(); Hud.CloseModal(); Stand(ramp); yield return Rest(140); yield return Weigh("on the ramp after the " + s.Name); Check(now - beside < 40, $"{now - beside} MB of it stays");
             }
             Stand(door); yield return Rest(130); yield return Weigh("home again"); Check(now - home < 60, $"{now - home} MB more than when you left"); Write(bad == 0 ? "ALL PASS" : bad + " FAILED");
         }

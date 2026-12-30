@@ -21,10 +21,15 @@ namespace PocketPet
             s = null; end = 0; if (!LandsHerself || trip != null && trip.Crew) return false; if (trip != null) { s = trip.To; end = trip.End; return s != null; }
             s = GoStrip; if (s == null) return false; if (s != autoStrip) { autoStrip = s; autoEnd = EasyEnd(s); } end = autoEnd; return true;
         }
-        const float AutoFar = 2400;
-        /// The spot in the sky she lines up from.
-        static Vector3 AutoGate(Strip s, int end) => s.Aim(end) - s.Way(end) * AutoFar;
+        /// How wide she turns at this speed: a big jet needs over a mile and a half to come about.
+        static float Bend(float v) => Mathf.Max(150, v * v / 4.9f); bool autoOut;
 
+        /// Where to point her until she's lined up: out beside the runway the other way if she's too close in, then round onto it.
+        float AutoYaw(Strip s, int end, out bool nearIt)
+        {
+            var f = flyer; var d = s.Way(end); var r = s.Aim(end) - f.Pos; float away = r.x * d.x + r.z * d.z, side = r.z * d.x - r.x * d.z, wide = Bend(Mathf.Min(f.V, f.StallSpeed * 1.5f)), gate = 2500 + wide * 0.9f; nearIt = away * away + side * side < 1e8f;
+            if (away < gate * 0.8f) autoOut = true; else if (away > gate + wide * 0.4f && Mathf.Abs(side) > wide * 1.4f || away > gate + wide * 3.5f) autoOut = false; float turn = autoOut ? 180 - Mathf.Clamp(((side >= 0 ? 1 : -1) * wide * 2.2f - side) / wide * 45, -70, 70) : -Mathf.Sign(side) * Mathf.Acos(Mathf.Clamp(1 - Mathf.Abs(side) / (wide * 1.5f), away > gate * 3 ? -0.2f : 0.4f, 1)) * Mathf.Rad2Deg; return s.Yaw(end) + turn;
+        }
         /// True while she's looking after it, so nobody hands her back to you.
         bool AutoLands()
         {
@@ -33,8 +38,9 @@ namespace PocketPet
                 if (f.OnGround && f.V < 0.5f) { landTo = null; flyAuto = false; if (inCabin != null) BackToControls(); Hud.Say(Pick("Parked itself on the numbers. Show-off.", "Down. You can uncross your arms now.", "She did that better than you do."), Hud.Mint, 3.5f); return true; }
                 if (inCabin == null && (flyStick != null ? flyStick() : Hud.Stick.Value).magnitude > 0.6f) AutoOn(false); return true;
             }
-            if (f.OnGround || !AutoGoal(out var s, out int end)) return false; var d = s.Way(end); var r = s.Aim(end) - f.Pos; float away = r.x * d.x + r.z * d.z, side = Mathf.Abs(r.x * d.z - r.z * d.x), off = Mathf.Abs(Mathf.DeltaAngle(f.Yaw, s.Yaw(end)));
-            if (away > 800 && side < 90 + away * 0.25f && off < 55 || Flat(AutoGate(s, end) - f.Pos).magnitude < 650) { landTo = s; landEnd = end; Hud.Say(Pick("She's got the runway. Sit on your hands.", "Locked on. She'll take it from here."), Hud.Mint, 3); Sfx("ui_pluck_001", 0.5f); }
+            if (f.OnGround || !AutoGoal(out var s, out int end)) return false; var d = s.Way(end); var r = s.Aim(end) - f.Pos; float away = r.x * d.x + r.z * d.z, side = Mathf.Abs(r.x * d.z - r.z * d.x), off = Mathf.Abs(Mathf.DeltaAngle(f.Yaw, s.Yaw(end))), bend = Bend(f.V);
+            // Only once there's room left to straighten out, slow down and come down.
+            if (away > 900 + Mathf.Max(0, f.V - f.StallSpeed * 1.45f) * 45 + bend * (off / 57.3f * 1.1f + Mathf.Sqrt(2 * side / bend) * 0.9f) && side < 90 + away * 0.25f && off < 70 && f.Pos.y - s.A.y - away * Mathf.Tan(s.Glide[end] * Mathf.Deg2Rad) < (away - 700) * 0.075f) { autoOut = false; landTo = s; landEnd = end; Hud.Say(Pick("She's got the runway. Sit on your hands.", "Locked on. She'll take it from here."), Hud.Mint, 3); Sfx("ui_pluck_001", 0.5f); }
             return true;
         }
 
