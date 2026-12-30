@@ -22,6 +22,8 @@ namespace PocketPet
         void PressCrouch()
         {
             if (!gunOut || Leaping || vaultAt >= 0 || rollLeft > 0 || HandsBusy) return;
+            if (CanSlide) { Slide(); return; }
+            if (Sliding) return;
             if (WantsRoll) { Roll(); return; }
             if (inCover) { LeaveCover(); crouched = true; return; }
             crouched = !crouched;
@@ -122,6 +124,7 @@ namespace PocketPet
         void StanceTick(float dt, bool on)
         {
             if (You.Mover == null) You.Mover = CoverMove;
+            LookRoundTick(Hud.Walking && !InCar && !Hud.Busy && !dying && (on || You.Run && You.Moving));
             if (vaultAt < 0 && !Leaping && !OnLadder && You.Look != null) GunPose.On(You.Look).Climb = -1;
             if (!on || !FightMap.On) LeaveCover();
             if (!on && !CanSneak) crouched = false;
@@ -132,6 +135,7 @@ namespace PocketPet
                 if (gone || (Flat(You.transform.position) - cover.Spot(coverK)).sqrMagnitude > 9) LeaveCover();
             }
             // How far down you are: all the way behind something low, just high enough to shoot over it when you aim.
+<<<<<<< HEAD
             float want = rollLeft > 0 || vaultAt >= 0 || grab != null ? 0 : dragging != null ? 0.4f : inCover && cover.Low ? (Peeking ? Mathf.Clamp((StandOver - cover.Top - 0.16f) / 0.52f, 0, 0.9f) : 1.12f) : crouched ? 0.95f : 0;
             if (crouched && !inCover && on && Aiming && want > 0.9f && FightMap.On)
             {
@@ -144,6 +148,11 @@ namespace PocketPet
             if (Mathf.Abs(crouchNow - want) < 0.004f) { crouchNow = want; crouchV = 0; }
             Rig.Down = crouchNow * 0.44f;
             if (You.Look != null) GunPose.On(You.Look).Crouch = crouchNow;
+=======
+            float want = Sliding ? 1.18f : rollLeft > 0 || vaultAt >= 0 || grab != null ? 0 : dragging != null ? 0.4f : inCover && cover.Low ? (Peeking ? Mathf.Clamp((StandOver - cover.Top - 0.16f) / 0.52f, 0, 0.9f) : 1.12f) : crouched ? 0.95f : 0;
+            crouchNow = Mathf.MoveTowards(crouchNow, want, dt * (Sliding || Time.time < slideAgain ? 8 : 4.6f));
+            if (You.Look != null) { var pose = GunPose.On(You.Look); pose.Crouch = crouchNow; pose.Slide = Mathf.MoveTowards(pose.Slide, Sliding ? 1 : 0, dt * 8); }
+>>>>>>> ca3576a00fc167d633a84e5c26d18aed80ac3cc7
             if (!on) { Rig.Drop = crouchNow * 0.5f; return; }
             Rig.Drop = vaultAt >= 0 ? -0.55f * Mathf.Max(0, GunPose.On(You.Look).Climb) : inCover && !Peeking ? (cover.Low ? 0.12f : 0) : crouchNow * 0.5f;
 
@@ -161,6 +170,7 @@ namespace PocketPet
         {
             var t = You.transform;
             if (grab != null) { GrabMove(dt); return true; }
+            if (SlideMove(dt)) return true;
             if (FistMove(drive, dt)) return true;
             if (dumping != null) return true;
             if (rollLeft > 0)

@@ -90,8 +90,12 @@ namespace PocketPet
 
             Rig.Aim = Aiming ? 1 : 0;
             var cam = Rig.Cam.transform;
+<<<<<<< HEAD
             var from = cam.position; var dir = cam.forward;
             GlassTick();
+=======
+            var from = cam.position; var dir = Rig.LookRound ? Quaternion.Euler(Rig.ShoulderPitch, Rig.Yaw, 0) * Vector3.forward : cam.forward;
+>>>>>>> ca3576a00fc167d633a84e5c26d18aed80ac3cc7
             // Start past yourself, so you're never in your own way.
             float past = Mathf.Max(0.3f, Vector3.Dot(You.transform.position + Vector3.up * 1.2f - from, dir) + 0.35f);
             from += dir * past;
@@ -433,7 +437,7 @@ namespace PocketPet
             var goal = b.Chest;
             if (FightMap.On && !FightMap.Clear(start, goal) && FightMap.Clear(start, b.Head)) goal = b.Head;
             float err = 1.5f + StyleErr(f) + (1 - gun.Accuracy) * 2.2f - AimLevel * 0.05f + (You.Moving && ally == null ? 0.9f : 0) + (f.Phase == 0 ? 1.4f : 0) + (Time.time - f.Seen < 0.5f ? 1.2f : 0) + (d < 6 ? 1.5f : 0) + (f.ArmHurt >= 0 ? 2.4f : 0) + (f.LegHurt >= 0 ? 0.6f : 0);
-            if (rollLeft > 0 && ally == null) err += 3;
+            if ((rollLeft > 0 || Sliding) && ally == null) err += 3;
             lastShotFrom = start; lastShotPower = GorePower(gun);
             int pellets = gun.Type == Arms.Shotgun ? 4 : 1, none = -1;
             var end = goal;

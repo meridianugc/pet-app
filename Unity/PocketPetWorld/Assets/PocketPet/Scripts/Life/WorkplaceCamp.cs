@@ -420,7 +420,7 @@ namespace PocketPet
     /// a beret), a service rifle you hold at the range, and an olive paint job for vehicles.
     public static class ArmyKit
     {
-        public const int Cap = 0, Helmet = 1, Campaign = 2, Beret = 3, Police = 4, Swat = 5;
+        public const int Cap = 0, Helmet = 1, Campaign = 2, Beret = 3, Police = 4, Swat = 5, Scarf = 6;
 
         static Transform FindBone(Transform root, string name)
         {
@@ -429,7 +429,7 @@ namespace PocketPet
         }
 
         /// Puts a hat on someone. It rides on the head bone, so it moves with every nod.
-        public static GameObject Hat(Avatar a, int kind)
+        public static GameObject Hat(Avatar a, int kind, string cloth = null)
         {
             if (a == null) return null;
             Clear(a);
@@ -448,15 +448,15 @@ namespace PocketPet
             hat.rotation = a.transform.rotation;
             // The ones modeled to fit (Tools/blender/guns/headgear.py) start at the head bone. The simple ones shrink to a real head.
             bool fits = head != null && a.Real;
-            if (fits && (kind == Helmet || kind == Police || kind == Swat))
+            if (fits && (kind == Helmet || kind == Police || kind == Swat || kind == Scarf))
             {
-                var prefab = Resources.Load<GameObject>("Packs/Guns/" + (kind == Police ? "policecap" : "helmet"));
+                var prefab = Resources.Load<GameObject>("Packs/Guns/" + (kind == Police ? "policecap" : kind == Scarf ? "scarf" : "helmet"));
                 if (prefab != null)
                 {
                     hat.position = head.position; var gear = Object.Instantiate(prefab, hat, false); gear.name = "Gear";
                     foreach (var r in gear.GetComponentsInChildren<Renderer>())
                     {
-                        var mats = r.sharedMaterials; for (int i = 0; i < mats.Length; i++) if (mats[i] != null) mats[i] = Arms.Skin(kind == Helmet && mats[i].name.StartsWith("Shell") ? "ShellGreen" : mats[i].name);
+                        var mats = r.sharedMaterials; for (int i = 0; i < mats.Length; i++) if (mats[i] != null) mats[i] = Arms.Skin(kind == Scarf ? cloth ?? "ScarfSand" : kind == Helmet && mats[i].name.StartsWith("Shell") ? "ShellGreen" : mats[i].name);
                         r.sharedMaterials = mats; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
                     }
                     hat.SetParent(head, true); return hat.gameObject;
