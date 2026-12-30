@@ -130,7 +130,8 @@ namespace PocketPet
             else
             {
                 var like = Car.Lineup[m.Model];
-                c = Car.Spawn(meetRoot, new Car.Model { Brand = like.Brand, Name = like.Name, Kit = like.Kit, Price = like.Price, TopSpeed = like.TopSpeed, Accel = like.Accel, Grip = like.Grip, Drag = like.Drag, Drift = like.Drift, Paint = m.R.Paint, Loud = 1.15f }, m.At, m.Yaw);
+                var look = like.Copy(); look.Paint = m.R.Paint; look.Loud = 1.15f;
+                c = Car.Spawn(meetRoot, look, m.At, m.Yaw);
                 if (BlenderCar.Is(like.Kit)) BlenderCar.ApplyKit(c, m.Who > 1 ? RaceKit : null, m.R.Glow);
             }
             c.Ai = true; c.Player = false; c.Running = false; c.Stop(); c.SetUpSound(); if (m.Yours == null) c.EngineMods(new EngineParts { Cam = 1 + m.Who % 3, Exhaust = 3, ExhaustName = m.Who % 2 == 0 ? "Kooks" : "Borla ATAK", Intake = 2 });

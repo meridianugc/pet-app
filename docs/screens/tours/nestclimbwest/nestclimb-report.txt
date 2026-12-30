@@ -1,5 +1,5 @@
 PASS  Santa Monica roof, by ladder  (1.5 m from it, at 6651.9, 36.7, -9544.2)
-      not by hand: Santa Monica roof 6663.1, 18.0, -9539.5; 6649.8, 0.0, -9547.5; 
+      not by hand: Santa Monica roof 6663.1, 18.0, -9539.5; 6649.2, 0.0, -9547.5; 
 FAIL  Pacific Palisades roof, by ladder  (1.4 m from it, at 6565.4, 41.9, -8374.8)
-      not by hand: Pacific Palisades roof 6561.1, 41.9, -8381.4; 6565.5, 41.9, -8368.7; 6545.4, 0.0, -8365.1; 6540.0, 0.0, -8379.3; 
+      not by hand: Pacific Palisades roof 6561.1, 41.9, -8381.4; 6565.5, 41.9, -8368.6; 6545.3, 0.0, -8365.1; 6540.1, 0.0, -8379.3; 
 1 FAILED

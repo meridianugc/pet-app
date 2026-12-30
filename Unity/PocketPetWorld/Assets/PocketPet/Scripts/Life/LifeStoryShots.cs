@@ -111,7 +111,7 @@ namespace PocketPet
                     else if (m == 7 && step == 0)
                     {
                         if (tw == null) { if (goalAt != null && tick) { moveAt = Time.time; Car_(OnInterstate(WestStart.x + 60), 270); Rig.Snap(); } }
-                        else { Behind(tw, 30); if (!tested && Time.time - stepAt > 25) { tested = true; Check("Crane gets up to speed on I-10", tw.V > 0.75f * Mathf.Max(18, MyCar.Spec.TopSpeed), tw.V.ToString("0.0") + " m/s, " + tw.Left.ToString("0") + " m to go"); } stepLimit = 260; }
+                        else { Behind(tw, 30); if (!tested && Time.time - stepAt > 25) { tested = true; Check("Crane gets up to speed on I-10", tw.V > 0.75f * Mathf.Max(18, MyCar.Spec.StreetSpeed), tw.V.ToString("0.0") + " m/s, " + tw.Left.ToString("0") + " m to go"); } stepLimit = 260; }
                     }
                     else if (m == 7 && step == 1) { if (goalAt != null && tick) { moveAt = Time.time; Car_(Footing(goalAt.Value + new Vector3(4, 0, -2)), 270); } }
                     else if (goalAt != null && tick && d > 2.5f) { moveAt = Time.time; Walk(d > 70 ? goalAt.Value + Vector3.back * 36 : goalAt.Value + Vector3.back * 1.9f, goalAt.Value); }

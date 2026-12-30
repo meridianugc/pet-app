@@ -19,4 +19,6 @@ echo "Letting go of a buffer twice shows up here:"
 MallocScribble=1 MallocCheckHeapEach=20000 "$OUT/shapes"
 clang++ -std=c++17 -O1 -fobjc-arc -framework Foundation -framework Metal -weak_framework MetricKit Assets/Plugins/iOS/PocketPetReports.mm Tools/metal/chiptest.mm -o "$OUT/chip" 2> "$OUT/said.txt" || { grep error "$OUT/said.txt" | head -5; exit 1; }
 "$OUT/chip" || echo "The meter is only a note in perf.txt: this doesn't stop a build"
+clang++ -std=c++17 -O1 -fobjc-arc -framework Foundation -framework Metal Assets/Plugins/iOS/PocketPetPasses.mm Tools/metal/passestest.mm -o "$OUT/passes" 2> "$OUT/said.txt" || { grep error "$OUT/said.txt" | head -5; exit 1; }
+MTL_DEBUG_LAYER=1 "$OUT/passes" || bad=1
 exit $bad

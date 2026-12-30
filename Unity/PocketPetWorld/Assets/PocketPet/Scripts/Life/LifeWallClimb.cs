@@ -127,9 +127,10 @@ namespace PocketPet
                 if (TopEdge(w, off, feet, body, out float edge))
                 {
                     var over = p; over.y = edge; RoofMap.Look(over + wallInto * 1.5f);
-                    if (feet > edge - 1.75f && OverTheEdge(p, wallInto, edge, out var land)) { StartMantle(new Vector3(p.x, edge, p.z) + wallInto * (WallGap - 0.05f), wallInto, land); return; }
-                    // A ledge too narrow to stand on: past it, if the wall goes on above.
+                    // The top of a dumpster or a pile of bags, and the wall goes on behind it: not over it and down into the gap.
                     bool more = N(-0.25f, 0.25f, edge - feet + 0.3f, edge - feet + 1.2f) < body + 2.2f;
+                    if (feet > edge - 1.75f && OverTheEdge(p, wallInto, edge, out var land) && !(more && land.y < SandFeet.Ground(land) + 0.5f)) { StartMantle(new Vector3(p.x, edge, p.z) + wallInto * (WallGap - 0.05f), wallInto, land); return; }
+                    // A ledge too narrow to stand on: past it, if the wall goes on above.
                     if (!(more && RoofMap.Knows(over)) && feet + y * dt > edge - 1.2f) y = Mathf.Max(0, (edge - 1.2f - feet) / Mathf.Max(dt, 1e-3f));
                 }
             }
@@ -212,11 +213,12 @@ namespace PocketPet
         {
             land = default; var look = body + into * 1.5f; look.y = edge; RoofMap.Look(look);
             if (!RoofMap.Knows(look, 2)) return false;
-            for (float d = 0.55f; d < 2.9f; d += 0.1f)
+            // Straight ahead first, then a step to either side: at the top of a steep gable only the ridge will hold you.
+            for (int i = 0; i < 7; i++) for (float d = 0.55f; d < 2.9f; d += 0.1f)
             {
-                var q = body + into * d;
+                var q = body + into * d + Vector3.Cross(Vector3.up, into) * ((i + 1) / 2 * (i % 2 == 0 ? -0.3f : 0.3f));
                 if (!RoofMap.Land(q, out float y) || y < edge - 3.2f || y > edge + 0.5f) continue;
-                if (RoofMap.Peak(body + into * WallGap, q) > edge + 1.0f) return false;
+                if (RoofMap.Peak(body + into * WallGap, q) > edge + 1.0f) break;
                 q.y = y; land = q; return true;
             }
             return false;

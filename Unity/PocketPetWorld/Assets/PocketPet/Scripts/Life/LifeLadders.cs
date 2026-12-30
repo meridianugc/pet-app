@@ -7,7 +7,8 @@ using UnityEngine.Rendering;
 namespace PocketPet
 {
     /// A ladder on every building. Where each one goes was worked out from pictures of the building's sides: the tour
-    /// "ladderplan" writes what goes into Resources/PocketPet/ladders.txt. A building that isn't in there (new, or moved since) gets
+    /// "ladderplan" writes them out, and Tools/ladders.py puts them in Resources/PocketPet, one file for home and one for each
+    /// country, read when you're there. A building that isn't in there (new, or moved since) gets
     /// its ladder worked out the same way the first time you come near it. Tall ones are bolted to the wall, a house
     /// has one leaning on its eaves. Only the ones near you exist as shapes.
     public partial class Life
@@ -17,39 +18,67 @@ namespace PocketPet
             public Rect Foot; public Vector3 At;        // the building; and the middle of the ladder's foot
             public float Yaw, Top, Off;                 // facing the wall, how high the edge is, and how far the wall is from it
             public bool Lean;
-            public GameObject Shape; public Rooftops.Climb Climb;
+            public GameObject Shape; public bool Hung;    // drawn; and there to be climbed
+            Rooftops.Climb climb;
+            public Rooftops.Climb Climb
+            {
+                get
+                {
+                    if (climb != null) return climb;
+                    var c = climb = new Rooftops.Climb { A = At - In * 0.32f, Yaw = Yaw, Finds = true };
+                    c.B = c.A + (Lean ? In * ((Top - At.y) * RungLean) : Vector3.zero); c.B.y = Top - 0.05f;
+                    c.Foot = Flat(c.A - In * 0.4f); c.Land = c.B + In * 1.5f;
+                    return c;
+                }
+            }
             public Vector3 In => Quaternion.Euler(0, Yaw, 0) * Vector3.forward;
         }
 
         readonly Dictionary<Rect, SideLadder> sideLadders = new Dictionary<Rect, SideLadder>();
         readonly HashSet<Rect> ladderless = new HashSet<Rect>();       // looked at, and there's no good place
-        Dictionary<Vector2Int, List<SideLadder>> plannedLadders;
+        readonly Dictionary<Vector2Int, List<SideLadder>> plannedLadders = new Dictionary<Vector2Int, List<SideLadder>>();
+        readonly List<(float far, SideLadder l)> laddersNear = new List<(float, SideLadder)>(); readonly HashSet<SideLadder> laddersDrawn = new HashSet<SideLadder>(), laddersKeep = new HashSet<SideLadder>();
         readonly List<(Rect foot, float top)> ladderBuildings = new List<(Rect, float)>();
         float laddersAt; bool ladderPlanning, ladderBake; int ladderCount = -1; Abroad.Land ladderLand;
-        const float LadderSeen = 150; string ladderWhy = "";                    // why a building got none, for the test tour
+        const float LadderSeen = 110; const int LaddersShown = 40;      // a city abroad has thousands: only the nearest exist
+         string ladderWhy = "";                    // why a building got none, for the test tour
 
-        static Vector2Int LadderKey(Rect r) => new Vector2Int(Mathf.RoundToInt(r.center.x), Mathf.RoundToInt(r.center.y));
+        static Vector2Int LadderKey(Vector2 c) => new Vector2Int(Mathf.RoundToInt(c.x), Mathf.RoundToInt(c.y));
 
         void LaddersTick()
         {
             if (Time.time < laddersAt || Town == null || ladderBake) return;
             laddersAt = Time.time + 0.4f;
             FileLadders();
-            var me = InCar && MyCar != null ? MyCar.transform.position : You.transform.position; bool made = false;
+            var me = InCar && MyCar != null ? MyCar.transform.position : You.transform.position; laddersNear.Clear(); laddersKeep.Clear();
+            // The town was built anew and forgot every ladder.
+            foreach (var l in laddersDrawn) { if (!Rooftops.Climbs.Contains(l.Climb)) foreach (var q in laddersDrawn) Rooftops.Climbs.Add(q.Climb); break; }
+            var on = ladderSide;
             foreach (var l in sideLadders.Values)
             {
                 float far = Mathf.Max(Mathf.Abs(l.At.x - me.x), Mathf.Abs(l.At.z - me.z));
-                if (far < LadderSeen && l.Shape == null && !(made && far > 60)) { l.Shape = LadderShape(l); made = true; }
-                else if (far > LadderSeen + 25 && l.Shape != null) { Destroy(l.Shape.GetComponent<MeshFilter>().sharedMesh); Destroy(l.Shape); l.Shape = null; }
+                if (far < LadderSeen || l == on) laddersNear.Add((l == on ? 0 : far, l));
+            }
+            laddersNear.Sort((a, b) => a.far.CompareTo(b.far));
+            // One that comes into the nearest forty and goes again would flicker: the drawn ones stay a little longer.
+            for (int i = 0; i < laddersNear.Count && i < LaddersShown + 12; i++) if (i < LaddersShown || laddersDrawn.Contains(laddersNear[i].l)) laddersKeep.Add(laddersNear[i].l);
+            laddersGone.Clear(); foreach (var l in laddersDrawn) if (!laddersKeep.Contains(l)) laddersGone.Add(l);
+            foreach (var l in laddersGone) TakeDown(l);
+            int made = 0;
+            foreach (var (far, l) in laddersNear)
+            {
+                if (!laddersKeep.Contains(l) || laddersDrawn.Contains(l) || made > 0 && far > 30 || made > 3) continue;
+                // Somebody already put a ladder or a fire escape on this one.
+                if (HasLadder(l.Foot)) { ladderless.Add(l.Foot); sideLadders.Remove(l.Foot); continue; }
+                Hang(l); made++;
             }
             // One nobody has worked out yet.
             if (ladderPlanning || !GunProbe.Works || InCar || !CanClimbWalls || Rooftops.On != null || OnLadder || Leaping) return;
             Rect next = default; float top = 0, best = 60;
             foreach (var (foot, high) in ladderBuildings)
             {
-                if (sideLadders.ContainsKey(foot) || ladderless.Contains(foot)) continue;
                 float far = Vector2.Distance(foot.center, new Vector2(me.x, me.z)) - Mathf.Max(foot.width, foot.height) / 2;
-                if (far < best) { best = far; next = foot; top = high; }
+                if (far < best && !sideLadders.ContainsKey(foot) && !ladderless.Contains(foot)) { best = far; next = foot; top = high; }
             }
             if (best < 60) StartCoroutine(PlanLadder(next, top));
         }
@@ -60,9 +89,10 @@ namespace PocketPet
             var land = Abroad.Here; int count = Town.Roofs.Count; bool west = land != null && land.Id == "west";
             if (west) foreach (var p in Town.WestParcels) if (p.Ready) count += 1000 + p.Roofs.Count;
             if (count == ladderCount && land == ladderLand) return;
-            if (land != ladderLand) { ladderless.Clear(); foreach (var r in new List<Rect>(sideLadders.Keys)) if (r.y < -5000) DropSide(r); }
+            bool newLand = land != ladderLand;
+            if (newLand) { ladderless.Clear(); foreach (var r in new List<Rect>(sideLadders.Keys)) if (r.y < -5000) DropSide(r); }
             ladderCount = count; ladderLand = land; ladderBuildings.Clear();
-            ReadLadders();
+            if (!laddersRead || newLand) { laddersRead = true; plannedLadders.Clear(); ReadLadders("home"); if (land != null) ReadLadders(land.Id); }
             var seen = new HashSet<Rect>();
             foreach (var (foot, top) in Town.Roofs) if (seen.Add(foot)) Building(foot, top);
             if (land != null) foreach (var foot in PocketPet.Town.EuroBuildings) if (land.Area.Overlaps(foot) && seen.Add(foot)) Building(foot, 0);
@@ -78,23 +108,28 @@ namespace PocketPet
             {
                 if (Mathf.Min(foot.width, foot.height) < 3.1f || top > 0 && top < 2.6f) return;
                 ladderBuildings.Add((foot, top));
-                if (sideLadders.ContainsKey(foot) || !plannedLadders.TryGetValue(LadderKey(foot), out var some)) return;
+                if (sideLadders.ContainsKey(foot) || ladderless.Contains(foot)) return;
+                // The files are rounded, so one on the line between two squares may be filed in the next.
+                for (int i = 0; i < 4; i++) if (Planned(foot, LadderKey(foot.center + new Vector2(i % 2 == 0 ? -0.02f : 0.02f, i < 2 ? -0.02f : 0.02f)))) return;
+            }
+            bool Planned(Rect foot, Vector2Int key)
+            {
+                if (!plannedLadders.TryGetValue(key, out var some)) return false;
                 var l = some.Find(q => Mathf.Abs(q.Foot.width - foot.width) < 0.1f && Mathf.Abs(q.Foot.height - foot.height) < 0.1f && (q.Foot.center - foot.center).sqrMagnitude < 0.04f);
-                if (l != null) { l.Foot = foot; AddSide(l); }
+                if (l == null) return false;
+                l.Foot = foot; AddSide(l); return true;
             }
         }
 
-        void ReadLadders()
+        void ReadLadders(string where)
         {
-            if (plannedLadders != null) return;
-            plannedLadders = new Dictionary<Vector2Int, List<SideLadder>>();
-            var file = Resources.Load<TextAsset>("PocketPet/ladders"); if (file == null) return;
-            foreach (var line in file.text.Split('\n'))
+            var file = Resources.Load<TextAsset>("PocketPet/ladders-" + where); if (file == null) return;
+            var raw = file.bytes; Resources.UnloadAsset(file); const int Each = 11;
+            for (int row = 0; (row + 1) * Each * 4 <= raw.Length; row++)
             {
-                var w = line.Split(' '); if (w.Length < 11) continue;
-                float F(int i) => float.Parse(w[i], CultureInfo.InvariantCulture);
-                var l = new SideLadder { Foot = new Rect(F(0), F(1), F(2), F(3)), At = new Vector3(F(4), F(5), F(6)), Yaw = F(7), Top = F(8), Off = F(9), Lean = w[10].Trim() == "1" };
-                var key = LadderKey(l.Foot); if (!plannedLadders.TryGetValue(key, out var some)) plannedLadders[key] = some = new List<SideLadder>(); some.Add(l);
+                float F(int i) => System.BitConverter.ToSingle(raw, (row * Each + i) * 4);
+                var l = new SideLadder { Foot = new Rect(F(0), F(1), F(2), F(3)), At = new Vector3(F(4), F(5), F(6)), Yaw = F(7), Top = F(8), Off = F(9), Lean = F(10) > 0.5f };
+                var key = LadderKey(l.Foot.center); if (!plannedLadders.TryGetValue(key, out var some)) plannedLadders[key] = some = new List<SideLadder>(); some.Add(l);
             }
         }
 
@@ -105,19 +140,31 @@ namespace PocketPet
 
         void AddSide(SideLadder l)
         {
-            // Somebody already put a ladder or a fire escape on this one.
-            if (HasLadder(l.Foot)) { ladderless.Add(l.Foot); return; }
-            var c = new Rooftops.Climb { A = l.At - l.In * 0.32f, Yaw = l.Yaw, Finds = true };
-            c.B = c.A + (l.Lean ? l.In * ((l.Top - l.At.y) * RungLean) : Vector3.zero); c.B.y = l.Top - 0.05f;
-            c.Foot = Flat(c.A - l.In * 0.4f); c.Land = c.B + l.In * 1.5f;
-            l.Climb = c; sideLadders[l.Foot] = l; Rooftops.Climbs.Add(c);
+            sideLadders[l.Foot] = l;
         }
+
+        /// Up on the wall: drawn, and there to be climbed.
+        void Hang(SideLadder l)
+        {
+            if (l.Shape == null) l.Shape = LadderShape(l);
+            if (!l.Hung) { l.Hung = true; Rooftops.Climbs.Add(l.Climb); }
+            laddersDrawn.Add(l);
+        }
+
+        void TakeDown(SideLadder l)
+        {
+            if (l.Shape != null) { Destroy(l.Shape.GetComponent<MeshFilter>().sharedMesh); Destroy(l.Shape); l.Shape = null; }
+            if (l.Hung) { l.Hung = false; Rooftops.Climbs.Remove(l.Climb); }
+            laddersDrawn.Remove(l);
+        }
+        readonly List<SideLadder> laddersGone = new List<SideLadder>(); bool laddersRead;
+        /// The one you're on, whatever else is near.
+        SideLadder ladderSide { get { if (ladder == null || !ladder.Finds) return null; foreach (var l in laddersDrawn) if (l.Climb == ladder) return l; return null; } }
 
         void DropSide(Rect foot)
         {
             if (!sideLadders.TryGetValue(foot, out var l)) return;
-            if (l.Shape != null) { Destroy(l.Shape.GetComponent<MeshFilter>().sharedMesh); Destroy(l.Shape); }
-            Rooftops.Climbs.Remove(l.Climb); sideLadders.Remove(foot);
+            TakeDown(l); sideLadders.Remove(foot);
         }
 
         static bool HasLadder(Rect foot)

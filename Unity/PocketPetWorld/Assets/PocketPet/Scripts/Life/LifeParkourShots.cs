@@ -11,7 +11,7 @@ namespace PocketPet
     /// Test tours of climbing: "parkour" in third person, "eyesparkour" in first (pictures 1200-1239): bare walls by hand,
     /// the ladder on the side of buildings all over the map, jumps from roof to roof that have to come down in the ring, and
     /// how far you slide when you let go of the stick. Writes parkour-report.txt. "ladderplan" works out the ladder of
-    /// every building at home, "ladderplanitaly" (or sweden, norrland, west) of a country: all the ladders-report.txt together are ladders.txt in Resources/PocketPet.
+    /// every building at home, "ladderplanitaly" (or sweden, norrland, west) of a country: Tools/ladders.py puts the ladders-report.txt files into Resources/PocketPet.
     public partial class Life
     {
         /// A building's ladder, looked for with its street really there: you're put next to it first.
@@ -58,7 +58,7 @@ namespace PocketPet
             foreach (var block in blocks.Values)
             {
                 var mid = Vector2.zero; foreach (var b in block) mid += b.foot.center / block.Count;
-                Rig.Cam.enabled = false; if (id == "west") WestRush(new Vector3(mid.x, 0, mid.y)); yield return GoSee(new Vector3(mid.x, 0, mid.y));
+                Rig.Cam.enabled = false; if (id == "west") WestRush(new Vector3(mid.x, 0, mid.y)); yield return GoSee(new Vector3(mid.x, 0, mid.y)); FileLadders();
                 foreach (var (foot, top) in block)
                 {
                     done++; if (HasLadder(foot) || sideLadders.ContainsKey(foot)) { had++; continue; }
@@ -69,7 +69,7 @@ namespace PocketPet
                 File.WriteAllText(Path.Combine(folder, "ladders-report.txt"), string.Join("\n", lines));
                 if (show != null && (pic < 1246 || Time.realtimeSinceStartup - seen > 150) && pic < 1275)
                 {
-                    seen = Time.realtimeSinceStartup; var l = show; show = null; if (l.Shape == null) l.Shape = LadderShape(l);
+                    seen = Time.realtimeSinceStartup; var l = show; show = null; Hang(l);
                     yield return GoSee(l.At - l.In * 5 + Vector3.Cross(Vector3.up, l.In) * 2); Rig.Yaw = l.Yaw - 18; Rig.ShoulderPitch = -10; Rig.Snap(); Rig.Cam.enabled = true; for (int i = 0; i < 6; i++) yield return null;
                     yield return snap((pic++) + "-ladder-" + l.At.x.ToString("0") + "-" + l.At.z.ToString("0"), 0.1f);
                 }
@@ -125,8 +125,8 @@ namespace PocketPet
                 }
                 if (!ok) continue;
                 Rig.Cam.enabled = false; tried++; yield return GoSee(spot); Face(Quaternion.LookRotation(into).eulerAngles.y); yield return Push(Vector2.up); yield return Play(0.35f); yield return Free();
-                string said = JumpOffer.word; Press(); for (float t = 0; t < 1 && !OnLadder && !Leaping; t += Time.deltaTime) yield return null;
-                if (!OnLadder && !Leaping && !SolidAhead(into)) { tried--; open++; if (missed++ < 6) yield return Still((1250 + missed) + "-open-front"); continue; }
+                bool front = SolidAhead(into); string said = JumpOffer.word; Press(); for (float t = 0; t < 1 && !OnLadder && !Leaping; t += Time.deltaTime) yield return null;
+                if (!OnLadder && !front) { for (float t = 0; t < 3 && Leaping; t += Time.deltaTime) yield return null; tried--; open++; if (missed++ < 6) yield return Still((1250 + missed) + "-open-front"); continue; }
                 if (!OnLadder) { for (float t = 0; t < 3 && Leaping; t += Time.deltaTime) yield return null; Note("      at " + At(spot) + " didn't take hold (" + said + "; stood at " + At(You.transform.position) + ", wall " + faceFar.ToString("0.00") + " m off), " + top.ToString("0") + " m building"); if (missed++ < 6) yield return Still((1250 + missed) + "-no-hold"); continue; }
                 yield return Push(Vector2.up); float high = 0; bool took = false;
                 for (float t = 0; t < 30 && OnLadder; t += Time.deltaTime) { high = Mathf.Max(high, You.transform.position.y); if (!took && shown < 5 && You.transform.position.y > top * 0.45f) { took = true; shown++; yield return Still(Pic("by-hand")); } yield return null; }
@@ -145,7 +145,7 @@ namespace PocketPet
                 if (tried >= 16) break; if (HasLadder(foot)) continue;
                 yield return GoSee(new Vector3(foot.center.x, 0, foot.yMin - 2)); if (!sideLadders.ContainsKey(foot)) yield return PlanLadder(foot, top);
                 if (!sideLadders.TryGetValue(foot, out var l)) { Note("      no place for a ladder at " + foot.center + ", " + top.ToString("0.0") + " m"); continue; }
-                tried++; if (l.Shape == null) l.Shape = LadderShape(l); yield return GoSee(l.Climb.Foot); Face(l.Yaw); yield return Play(0.4f); Press(); bool took = false;
+                tried++; Hang(l); yield return GoSee(l.Climb.Foot); Face(l.Yaw); yield return Play(0.4f); Press(); bool took = false;
                 for (float t = 0; t < 1.5f && !OnLadder; t += Time.deltaTime) yield return null;
                 for (float t = 0; t < 40 && OnLadder; t += Time.deltaTime) { if (!took && shown < 4 && ladderAt > l.Climb.Long * 0.5f) { took = true; shown++; yield return Still(Pic(l.Lean ? "leaning-ladder" : "side-ladder")); } yield return null; }
                 bool there = !OnLadder && Rooftops.On != null && You.transform.position.y > l.Top - 2; if (there) up++; else Note("      ladder at " + At(l.At) + " to " + l.Top.ToString("0.0") + ": ended at " + At(You.transform.position) + (OnLadder ? ", still on it" : ""));

@@ -544,6 +544,12 @@ namespace PocketPet
                 if (ClearTo(transform.position + sz * 2 + new Vector3(0, 0, Mathf.Sign(step.z) * 0.25f))) result += sz;
                 return result;
             }
+            if (inGrid && Grid.Edges != null)
+            {
+                // Along the wall itself, not the tile it's on. Already too close (put down there): any way out will do.
+                const float Room = 0.24f; var at = transform.position; if (Grid.Stand(next, Room) || !Grid.Stand(at, Room - 0.02f) && Grid.Stand(next)) return step;
+                var ax = new Vector3(step.x, 0, 0); var az = new Vector3(0, 0, step.z); return Grid.Stand(at + ax, Room) ? ax : Grid.Stand(at + az, Room) ? az : Vector3.zero;
+            }
             if (to == from || (Grid.Walkable(to) && !Grid.HasWall(from, to))) return step;
             {
                 var sx = new Vector3(step.x, 0, 0); var sz = new Vector3(0, 0, step.z);
@@ -561,6 +567,8 @@ namespace PocketPet
         /// Going over something: asked first, every frame. True while it's moving you; Carry is the run you come out of it with.
         public System.Func<float, bool> Leaper;
         public Vector3 Carry;
+        /// The same for Mover: the run you come out of a slide with.
+        public Vector3 MoverCarry;
         /// Off the ground: the legs belong to the jump, not to the walk, while you keep going and steering.
         public bool InAir;
         /// The way you're going, or facing if you're standing.
@@ -582,7 +590,7 @@ namespace PocketPet
         {
             float dt = Time.deltaTime;
             if (Leaper != null && Leaper(dt)) { path.Clear(); velocity = Carry; moveSpeed = velocity.magnitude; stillFor = 0; return; }
-            if (Mover != null && Mover(Driving ? driveInput : Vector3.zero, Run, dt)) { path.Clear(); velocity = Vector3.zero; moveSpeed = 0; return; }
+            if (Mover != null && Mover(Driving ? driveInput : Vector3.zero, Run, dt)) { path.Clear(); velocity = MoverCarry; moveSpeed = velocity.magnitude; MoverCarry = Vector3.zero; return; }
             if (Bike != null) { path.Clear(); velocity = Vector3.zero; moveSpeed = 0; if (!Bike.Held) Bike.Ride(Driving ? driveInput : Vector3.zero, Run, dt); return; }
             Vector3 step = Vector3.zero;
             bool stick = Driving && driveInput.sqrMagnitude > 0.0004f;

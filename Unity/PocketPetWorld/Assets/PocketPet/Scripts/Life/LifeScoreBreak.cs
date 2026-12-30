@@ -59,7 +59,7 @@ namespace PocketPet
             bool free = !cuffed && !trying && !InLockup && !InPrison && Save.jail == ""; var me = You.transform.position; bool near = free && Abroad.Here == null && (BreakInside || ShopIn == null && !Underground && OffWalls(InCar ? MePos : me) < 110);
             if (penGuest && !near) { GuestGone(); } if (!near) { if (breakProps != null) { Destroy(breakProps); breakProps = breakGrate = breakHoleOut = null; } return; }
             if (breakProps == null) BreakProps();
-            if (pen == null) { penGuest = true; breakFull = false; pen = Start("prison", true); }
+            if (pen == null) { penGuest = true; breakFull = false; pen = StartRoom("prison", true); }
             if (!penGuest) return; if (pen.Unfinished) { var clock = System.Diagnostics.Stopwatch.StartNew(); double room = Shooting ? 12 : 2; do pen.BuildSome(); while (pen.Unfinished && clock.Elapsed.TotalMilliseconds < room); return; }
             if (!breakFull) { breakFull = true; breakHour = hourWas = HourOf(Save.minute); FillPrison(); GuestDoors(true); pen.Tunnel(1, breakDrain); gateCop = Avatar.Spawn(pen.transform, "Casual3_Male", 2, 1, 102, 102, "Officer Tully"); gateCop.transform.SetPositionAndRotation(pen.P0(50.6f, 0, 27.45f), Quaternion.Euler(0, 180, 0)); ArmyKit.Hat(gateCop, ArmyKit.Police); gateCop.Play("idle", false, true); }
             NeedPal(); if (!BreakInside) { if (ShopIn == null && !InCar) GuestDoor(me); return; }
