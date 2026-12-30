@@ -124,7 +124,10 @@ namespace PocketPet
         void LakeTick(float dt)
         {
             if (karsaDust != null) karsaDust.transform.position = You.transform.position + Flat(Rig.Cam.transform.forward).normalized * 5 + Vector3.up * 2;
-            KarsaMark(); PopsTick(dt); if (contractBusy || lakeBusy) return;
+            KarsaMark(); PopsTick(dt);
+            // The plane flies while the curtain goes up, and what's still in the air when the day is over comes down.
+            if (drop == Dive.Aboard && contractBusy || drop == Dive.Landed && lakeBusy) DropTick(dt); else if (lakeDay == 4 && lakeStep == 2 && lakeBusy) KiteLands(1 - Mathf.Clamp01((LakeSince - 0.8f) / 9));
+            if (contractBusy || lakeBusy) return;
             switch (lakeDay)
             {
                 case 0: RangeDayTick(dt); break;

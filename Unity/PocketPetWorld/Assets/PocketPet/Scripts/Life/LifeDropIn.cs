@@ -72,7 +72,7 @@ namespace PocketPet
             float look = dropYaw + flyLook; var go = Quaternion.Euler(0, look, 0) * new Vector3(stick.x, 0, stick.y) * 2.6f; dropInside += go * dt; dropInside.x = Mathf.Clamp(dropInside.x, -0.95f, 0.95f); dropInside.z = Mathf.Clamp(dropInside.z, dropGreen ? -3.6f : 0.7f, 10.4f); bool walks = go.sqrMagnitude > 0.2f; var t = chuteMan.transform; t.localPosition = DropLocal(dropInside); if (walks) t.localRotation = Quaternion.Slerp(t.localRotation, Quaternion.LookRotation(go), dt * 8); else t.localRotation = Quaternion.Slerp(t.localRotation, Quaternion.Euler(0, look, 0), dt * 5); chuteMan.Play(walks ? "walk" : "idle", false, true);
             // The two before you don't wait to be asked.
             if (dropGreen) for (int i = 0; i < dropMates.Count; i++) { var (who, wing, off, wait) = dropMates[i]; if (who == null || who.transform.parent != dropPlane) continue; float since = dropT - 6.5f - wait; if (since < 0) continue; var p = who.transform.localPosition; p.z -= 3.4f * dt; who.transform.localPosition = new Vector3(p.x, p.z < 0 ? p.z * 0.303f : 0, p.z); who.Play("run", false, true); if (p.z < -3.3f) { who.transform.SetParent(lakeLoose, true); who.Play("jump"); who.Freeze("jump"); } }
-            if (dropInside.z < -3.3f || dropT > 26) { DropOut(); return; } DropView(dt); DropMates(dt);
+            if (dropInside.z < -3.3f || dropT > 15) { DropOut(); return; } DropView(dt); DropMates(dt);
         }
 
         void DropOut()
