@@ -2,7 +2,7 @@ name: Test tours
 
 # Builds the game once as a Linux program, then runs several test tours side by side on ordinary
 # Linux machines, so no Mac is needed. Name the tours (Life.OnlyShots words) in .github/tours.txt,
-# one per line, and push. Pictures and reports land in docs/screens/tours/<tour> on the branch.
+# one per line, and push. Reports and pictures (as .jpg) land in docs/screens/tours/<tour> on the branch.
 # To compare with an older game, put its full commit in .github/tours-before.txt with the tours to repeat on
 # it ("<commit> longdrive"): the newest script of each is put into that game, and its report lands in <tour>-before.
 
@@ -129,7 +129,9 @@ jobs:
         with:
           ref: ${{ github.ref }}
           filter: blob:none
-          sparse-checkout: .github
+          sparse-checkout: |
+            .github
+            Tools/tours
 
       - uses: actions/download-artifact@v4
         with:
@@ -139,7 +141,7 @@ jobs:
         run: |
           # The package servers sometimes hang: give up after a few minutes and ask again.
           for try in 1 2 3; do
-            sudo timeout -k 10 240 sh -c 'apt-get update -q && apt-get install -y -q xvfb libgl1-mesa-dri libglx-mesa0 libgl1' && exit 0
+            sudo timeout -k 10 240 sh -c 'apt-get update -q && apt-get install -y -q xvfb libgl1-mesa-dri libglx-mesa0 libgl1 python3-pil' && exit 0
             sudo dpkg --configure -a || true
           done
           exit 1
@@ -179,12 +181,23 @@ jobs:
           grep -nE -A6 "PocketPet\]|Exception|Error|Vulkan|GPU|OpenGL|renderer" "$RUNNER_TEMP/game.log" | head -200 > "$RUNNER_TEMP/shots/game-log.txt" || true
           ls -la "$RUNNER_TEMP/shots"
 
+      # The pictures as they were taken, for two weeks. Commits get lighter copies (Tools/tours/lighter.py): the
+      # repository is close to GitHub's size limit, and a picture committed once takes up room forever.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pictures-${{ matrix.tour }}-${{ matrix.side }}
+          path: ${{ runner.temp }}/shots
+          retention-days: 14
+          compression-level: 0
+
       - name: Save the pictures to the branch
         env:
           TOUR: ${{ matrix.tour }}${{ matrix.side == 'before' && '-before' || '' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          Q=84; case "$TOUR" in sharp|heat|loadart|viewsall|viewsshade|closeshade|onepass|whatcosts) Q=93;; esac      # tours that compare pictures dot by dot
+          /usr/bin/python3 Tools/tours/lighter.py "$RUNNER_TEMP/shots" $Q || { echo "::warning::The pictures couldn't be made lighter: only the reports are committed"; rm -f "$RUNNER_TEMP/shots/"*.png "$RUNNER_TEMP/shots/"*.jpg; }
           for try in 1 2 3 4 5; do
             git fetch --depth 1 origin "${GITHUB_REF_NAME}"
             git reset -q --hard FETCH_HEAD
