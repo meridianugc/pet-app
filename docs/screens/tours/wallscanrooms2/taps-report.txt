@@ -24,12 +24,9 @@ PASS  tunnel station: 187 squares to walk on, 84 edges, 0 blocked with nothing t
 PASS  airport italy: 1163 squares to walk on, 604 edges, 0 blocked with nothing there
 PASS  airport sweden: 1163 squares to walk on, 604 edges, 0 blocked with nothing there
 PASS  airport norrland: 1163 squares to walk on, 604 edges, 0 blocked with nothing there
-FAIL  concourse 0: 3480 squares to walk on, 1664 edges, 6 blocked with nothing there (5849, 3629) (5895, 3660) (5816, 3660) (5927, 3660) (5816, 3629) (5927, 3629)
-    all of concourse 0: 5849,3629/-0.1 5895,3660/-0.1 5816,3660/-0.1 5927,3660/-0.2 5816,3629/-0.1 5927,3629/-0.1
-FAIL  concourse 1: 3453 squares to walk on, 1696 edges, 8 blocked with nothing there (5849, 3660) (5849, 3629) (5895, 3660) (5895, 3629) (5816, 3660) (5927, 3660) (5816, 3629) (5927, 3629)
-    all of concourse 1: 5849,3660/-0.2 5849,3629/-0.1 5895,3660/-0.1 5895,3629/-0.1 5816,3660/-0.1 5927,3660/-0.1 5816,3629/0.0 5927,3629/-0.1
-FAIL  concourse 2: 3474 squares to walk on, 1666 edges, 6 blocked with nothing there (5849, 3629) (5895, 3629) (5816, 3660) (5927, 3660) (5816, 3629) (5927, 3629)
-    all of concourse 2: 5849,3629/-0.1 5895,3629/0.0 5816,3660/0.0 5927,3660/0.0 5816,3629/-0.1 5927,3629/-0.1
+PASS  concourse 0: 3480 squares to walk on, 1664 edges, 0 blocked with nothing there
+PASS  concourse 1: 3453 squares to walk on, 1696 edges, 0 blocked with nothing there
+PASS  concourse 2: 3474 squares to walk on, 1666 edges, 0 blocked with nothing there
 PASS  airbridge: 912 squares to walk on, 688 edges, 0 blocked with nothing there
 PASS  airtrain: 273 squares to walk on, 146 edges, 0 blocked with nothing there
 PASS  citytrain: 299 squares to walk on, 184 edges, 0 blocked with nothing there
@@ -42,4 +39,4 @@ PASS  deploysnow: 10721 squares to walk on, 1856 edges, 0 blocked with nothing t
 PASS  deployjungle: 10721 squares to walk on, 1856 edges, 0 blocked with nothing there
 PASS  fleet: 6815 squares to walk on, 1270 edges, 0 blocked with nothing there
 40 rooms
-20 FAILED
+ALL PASS
