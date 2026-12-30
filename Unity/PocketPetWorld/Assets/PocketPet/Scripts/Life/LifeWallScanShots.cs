@@ -136,7 +136,7 @@ namespace PocketPet
                     foreach (var p in spots)
                     {
                         if (!seen.Add(new Vector2Int(Mathf.FloorToInt(p.x / 36), Mathf.FloorToInt(p.z / 36)))) continue;
-                        var me = new Vector3(p.x, 0, p.z); You.transform.position = me; Rig.Cam.transform.position = me + Vector3.up * 3; for (int i = 0; i < 40; i++) { Abroad.Stream(me, true); if (!PocketPet.Town.EuroBusy) break; }
+                        var me = new Vector3(p.x, Abroad.H(p.x, p.z), p.z); You.transform.position = me; Rig.Cam.transform.position = me + Vector3.up * 3; for (int i = 0; i < 40; i++) { Abroad.Stream(me, true); if (!PocketPet.Town.EuroBusy) break; }
                         scan.AtOnce = true; foreach (Transform t in land.Root) if (t.name.StartsWith("Streets of") || t.name == "Woods") for (var e = scan.Read(t, null, Hides); e.MoveNext();) { } scan.AtOnce = false;
                         if (++stood % 5 == 0) Beat(id + ": stood at " + stood + " spots, " + scan.Shapes + " shapes"); yield return null;
                     }
