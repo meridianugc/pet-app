@@ -1,0 +1,34 @@
+Hamburg built in 82.8 s, longest frame 1975 ms, 2.23 GB used, 712 MB reserved
+    30 of 30 doors, counters and map spots can be reached
+    spot Speicherstadt: 112,-384
+    spot Elbphilharmonie: -40,-441
+    spot Landungsbrücken: -378,-441
+    spot St. Michaelis: -248,-290
+    spot Rathaus: -12,-30
+    spot Binnenalster: 56,10
+    spot Chilehaus: 180,-120
+    spot Reeperbahn: -300,-110
+    spot Tanzende Türme: -180,-106
+    spot Fischmarkt: -535,-434
+    spot Heinrich-Hertz-Turm: -660,280
+    spot Planten un Blomen: -122,14
+    spot Außenalster: 0,446
+    spot Strandperle: -800,-404
+    spot Containerhafen: -400,-620
+    spot Miniaturwelt: 112,-372
+    spot Hamburg Hauptbahnhof: 248,212
+    spot Hamburg Airport: 50,-1012
+ok    Sternenkeller is open at 23.5
+ok    Sternenkeller: 22 people after 22 s, 3 lights
+ok    Sternenkeller: you move to the beat
+FAIL  Fischauktionshalle is open at -0.5
+FAIL  Fischauktionshalle: 0 people after 25 s, 0 lights
+FAIL  Fischauktionshalle: you move to the beat
+ok    Strandperle is open at 23.5
+ok    Strandperle: 12 people after 12 s, 3 lights
+ok    Strandperle: you move to the beat
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.29 GB used, 778 MB reserved at the end, worst street step 1010 ms
+FAILED: 3
