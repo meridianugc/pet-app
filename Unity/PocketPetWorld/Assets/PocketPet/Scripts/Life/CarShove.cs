@@ -27,7 +27,7 @@ namespace PocketPet
                 case "bl-suv": case "suv": case "bl-trail": case "bl-luxe": return 2.1f;
                 case "bl-hatch": return 1.2f;
             }
-            return 1.6f;
+            return m.Weight > 0 ? Mathf.Clamp(m.Weight / 2150, 1.1f, 4) : 1.6f;
         }
 
         /// Knocked by a hit at 'at' that changes its speed by dv.
