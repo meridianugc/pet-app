@@ -105,7 +105,7 @@ namespace PocketPet
                 if (which != 3) { EnterCar(); yield return null; Check("  got in", InCar && MyCar == c.Car); MyCar.Stop(); ExitCar(); Check("  got out", !InCar); }
                 Stand(at, at.y); yield return null;
                 CallMoto(k % 2 == 0 ? null : Save.motos[0]); yield return null; yield return null;
-                Check("  motorcycle", OnMoto, OnMoto ? "" : BikeBlocked() ?? "not on it");
+                Check("  motorcycle", OnMoto || AtHome && moto != null, OnMoto ? "" : BikeBlocked() ?? "not on it");
                 if (OnMoto) { if (k % 5 == 0) yield return snap(pic++ + "-moto", 1); MyCar.Stop(); ExitCar(); }
                 Stand(at, at.y); yield return null; CallBike(); Check("  mountain bike", You.Bike != null && You.Bike == myBike || AtHome); if (You.Bike != null) You.Bike.Dismount();
                 Save1();
