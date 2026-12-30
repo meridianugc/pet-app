@@ -1,8 +1,8 @@
 sweden: reading the shapes; fences 14304 m, walls cut to their outline: 15
-sweden: 1528544 shapes, 5202934k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+sweden: 1520902 shapes, 5163836k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
   rules known after 183 s
-  edges tried: 587001 on foot, 586680 by car
+  edges tried: 586529 on foot, 586208 by car
 PASS  sweden, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 491 pieces over 300 m2
     12021 m2, x 2362..2483 z -21883..-21784, one spot (2362, -21883)
