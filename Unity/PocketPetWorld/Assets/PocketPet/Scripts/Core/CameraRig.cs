@@ -628,10 +628,30 @@ namespace PocketPet
             return Vector3.Lerp(look, cam, Mathf.Max(k, 0.1f));
         }
 
+        static float roofRoom = 99;
+
+        /// Up on a roof: in front of the wall round it, or whatever else on it stands higher than your line of sight.
+        /// In at once, back out slowly.
+        static Vector3 RoofClip(Vector3 from, Vector3 cam)
+        {
+            float len = (cam - from).magnitude, room = len;
+            if (len < 0.6f || !RoofMap.Knows(from, 1, 8)) return cam;
+            bool was = false;        // one square alone is a cable or a pole
+            for (float d = 0.3f; d <= len + 0.2f; d += 0.1f)
+            {
+                var p = Vector3.LerpUnclamped(from, cam, d / len); bool high = RoofMap.At(p) > p.y - 0.12f;
+                if (high && was) { room = Mathf.Max(0.5f, d - 0.35f); break; }
+                was = high;
+            }
+            roofRoom = Mathf.Min(room, roofRoom + Time.deltaTime * 2.5f);
+            return Vector3.Lerp(from, cam, roofRoom / len);
+        }
+
         /// On foot: if a wall stands between you and the camera, bring the camera in to just in front of it.
         static Vector3 WallClip(Vector3 from, Vector3 cam)
         {
-            if (Basement.Here != null || Rooftops.On != null) return cam;        // under the ground or up on a roof, the walls out there are out of the way
+            if (Basement.Here != null) return cam;        // under the ground, the walls out there are out of the way
+            if (Rooftops.On != null) return RoofClip(from, cam);
             cam = Manor.ClipCamera(from, cam);
             var a = new Vector2(from.x, from.z);
             var b = new Vector2(cam.x, cam.z);

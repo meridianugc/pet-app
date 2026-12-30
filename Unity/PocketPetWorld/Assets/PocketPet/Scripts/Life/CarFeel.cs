@@ -16,14 +16,34 @@ namespace PocketPet
         /// How soft it rides: trucks wallow, old muscle rolls, sports cars and better suspension stay flat.
         public static float Softness(Model m)
         {
-            float s = 1;
+            float s = m.Real ? Mathf.Lerp(0.85f, 1.5f, Mathf.InverseLerp(2500, 5600, m.Weight * m.WeightX)) : 1;
+            if (m.Real) { if (m.OffRoad || m.Drive == "4wd") s *= 1.1f; if (m.Weight < 1) s = 1; }
             switch (m.Kit)
             {
-                case "bl-hauler": case "bl-trail": case "bl-suv": case "truck": case "rgs-monster-truck": s = 1.55f; break;
-                case "bl-wagon": case "bl-luxe": case "bl-charger": case "bl-gt500": case "bl-camaro69": case "bl-300sl": s = 1.25f; break;
+                case "bl-hauler": case "bl-trail": case "bl-suv": case "truck": case "rgs-monster-truck": s = Mathf.Max(s, 1.55f); break;
+                case "bl-wagon": case "bl-luxe": case "bl-charger": case "bl-gt500": case "bl-camaro69": case "bl-300sl": s = Mathf.Max(s, 1.25f); break;
             }
             return s * Mathf.Clamp(1.75f - 0.75f * m.Grip, 0.5f, 1.15f);
         }
+
+        /// The engine, the air and the tires of a real car. Tires busy cornering have less left to push with:
+        /// four driven wheels lose the least.
+        void RealPull(float gas, float bog, float dt)
+        {
+            var p = Spec.Power;
+            float left = 1;
+            if (Weighty && GripUse > 0.3f) left -= (Spec.AllWheels ? 0.22f : Spec.Drive == "fwd" ? 0.5f : 0.42f) * Mathf.Clamp01(GripUse) * Mathf.Clamp01(GripUse);
+            float push = gas * p.Push(Speed, Boosting) * Mathf.Lerp(LaunchGrip, 1, (Speed - 12) / 8) * (StripRun ? StripPower : 1) * left;
+            if (Speed >= p.Most(Boosting) || Speed >= bog) push = 0;
+            thrust = push;
+            Speed += push * dt;
+            // Off the gas the engine holds it back too, harder in the low gears.
+            float drag = p.Hold(Speed) + (1 - gas) * (0.45f + 0.9f * Mathf.InverseLerp(30, 8, Speed));
+            if (Speed > p.Most(false) && !Boosting) drag += 1.5f;
+            if (Speed > bog) drag += 14;
+            Speed = Mathf.MoveTowards(Speed, 0, drag * dt);
+        }
+        float thrust;                          // how hard the engine is pushing right now, m/s2
 
         bool Weighty => Player && !StripRun && !Park && !Spec.Boat && !Spec.Sled;
 
@@ -82,11 +102,23 @@ namespace PocketPet
             GripUse = a;
             if (Airborne) return yawLag = 0;
             float got = ask / Mathf.Pow(1 + a * a * a * a, 0.25f);
-            if (a > 0.85f && Speed > 5) Speed = Mathf.MoveTowards(Speed, 0, Mathf.Min(1, (a - 0.85f) * 3) * 2.2f * dt);
+            if (a > 0.85f && Speed > 5) Speed = Mathf.MoveTowards(Speed, 0, Mathf.Min(1, (a - 0.85f) * 3) * (Spec.AllWheels ? 1.6f : 2.2f) * dt);
             float want = got * hold / v * Mathf.Rad2Deg;
+            if (Spec.Real && Speed > 4 && !Reverse) want *= PowerSteer(a);
             // It takes a moment for the weight to shift over; heavy, soft cars take longer.
             yawLag = Mathf.Lerp(yawLag, want, 1 - Mathf.Exp(-dt * 13 / Softness(Spec)));
             return yawLag;
+        }
+
+        /// Which wheels do the pushing. On the gas in a bend, front-wheel drive runs wide, rear-wheel drive
+        /// tightens as the tail steps out, four-wheel drive just goes. Lift off and a front-driver tucks back in.
+        /// Small on purpose: you feel it, you never have to catch it.
+        float PowerSteer(float used)
+        {
+            float work = Mathf.Clamp01(used) * Mathf.Clamp01(thrust / Mathf.Max(hold, 1) * 2);
+            if (Spec.Drive == "fwd") return Throttle < 0.1f ? 1 + 0.05f * Mathf.Clamp01(used) : 1 - 0.16f * work;
+            if (Spec.AllWheels) return 1 - 0.04f * work;
+            return 1 + 0.1f * work;
         }
 
         /// The path can only bend as fast as the tires pull it round.

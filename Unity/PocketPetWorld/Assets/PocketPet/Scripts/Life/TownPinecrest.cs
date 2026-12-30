@@ -384,6 +384,7 @@ namespace PocketPet
                     {
                         var c0 = a + dir * s; var c1 = a + dir * (s + 2);
                         if (NearPad(c0 + right * side * (half + 2)) || NearPad(c1 + right * side * (half + 2))) continue;
+                        var foot = c0 + right * side * (half + 1); if (Basement.Driveway(foot.x, foot.y, 1) || Basement.Driveway(foot.x + dir.x * 2, foot.y + dir.y * 2, 1)) continue;   // the way down to a garage
                         if (p.Name == "Pinecrest Pass" && Mathf.Abs(c0.y - 430) < 1 && c0.x < -795 && c0.x > -905) continue;   // in the snow shed
                         if (p.Name == "Pinecrest Pass" && side > 0 == (right.y > 0) && Mathf.Abs(c0.y - 400) < 1 && Mathf.Abs(c0.x - StripRoadX) < 9) continue;   // the dragway gate
                         if (p.Name == "Pinecrest Pass" && side > 0 != (right.y > 0) && Mathf.Abs(c0.y - 400) < 1 && Mathf.Abs(c0.x - DriftGateX) < 9) continue;   // the drift park gate

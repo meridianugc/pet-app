@@ -4,7 +4,7 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 101 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    maple ride Garage to Home took 4.7 s
+ok    maple ride Garage to Home took 4.8 s
 ok    up in Maple Lane
 ok    maple ride Home to Garage took 5.0 s
 ok    back at the cars
@@ -12,11 +12,11 @@ ok    maple ride Garage to Vault took 6.0 s
 ok    in the vault
 ok    maple ride Vault to Garage took 5.0 s
 ok    up from the vault
-ok    maple ride Garage to Warehouse took 11.7 s
+ok    maple ride Garage to Warehouse took 12.7 s
 ok    in the warehouse
 ok    maple ride Warehouse to Tunnel took 0.0 s
 ok    in the station
-ok    maple ride Tunnel to Garage took 4.9 s
+ok    maple ride Tunnel to Garage took 5.0 s
 ok    walked out to the street
 102 Willow Circle garage, ground over the hall 0.0 to 0.0
 ok    room to drive in: ahead True, from the left True, the right True, straight on True
@@ -24,9 +24,9 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 102 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    villa ride Garage to Home took 8.9 s
+ok    villa ride Garage to Home took 8.8 s
 ok    up in Willow Circle villa
-ok    villa ride Home to Garage took 10.5 s
+ok    villa ride Home to Garage took 11.0 s
 ok    back at the cars
 ok    villa ride Garage to Vault took 6.0 s
 ok    in the vault
@@ -41,7 +41,7 @@ ok    walked to the elevator
 ok    buttons come up
 ok    cottage ride Garage to Home took 8.8 s
 ok    up in Cedar Cottage
-ok    cottage ride Home to Garage took 10.8 s
+ok    cottage ride Home to Garage took 11.0 s
 ok    back at the cars
 ok    cottage ride Garage to Vault took 6.0 s
 ok    in the vault
@@ -58,7 +58,7 @@ ok    beach0 ride Garage to Home took 8.8 s
 ok    up in Bluff House
 ok    beach0 ride Home to Garage took 11.0 s
 ok    back at the cars
-ok    beach0 ride Garage to Vault took 6.1 s
+ok    beach0 ride Garage to Vault took 6.0 s
 ok    in the vault
 ok    beach0 ride Vault to Garage took 5.0 s
 ok    up from the vault
@@ -71,15 +71,15 @@ ok    walked to the elevator
 ok    buttons come up
 ok    beach1 ride Garage to Home took 8.8 s
 ok    up in Sea Glass Villa
-ok    beach1 ride Home to Garage took 11.1 s
+ok    beach1 ride Home to Garage took 11.0 s
 ok    back at the cars
-ok    beach1 ride Garage to Home took 10.1 s
+ok    beach1 ride Garage to Home took 9.9 s
 ok    up in Sunset Point
-ok    beach1 ride Home to Garage took 11.1 s
+ok    beach1 ride Home to Garage took 11.0 s
 ok    back at the cars
-ok    beach1 ride Garage to Vault took 6.1 s
+ok    beach1 ride Garage to Vault took 6.0 s
 ok    in the vault
-ok    beach1 ride Vault to Garage took 5.1 s
+ok    beach1 ride Vault to Garage took 5.0 s
 ok    up from the vault
 ok    walked out to the street
 106 The Overlook  ·  Casa Marea garage, ground over the hall 0.0 to 0.0
@@ -90,15 +90,15 @@ ok    walked to the elevator
 ok    buttons come up
 ok    beach3 ride Garage to Home took 8.8 s
 ok    up in The Overlook
-ok    beach3 ride Home to Garage took 10.7 s
+ok    beach3 ride Home to Garage took 11.0 s
 ok    back at the cars
-ok    beach3 ride Garage to Home took 10.2 s
+ok    beach3 ride Garage to Home took 9.9 s
 ok    up in Casa Marea
-ok    beach3 ride Home to Garage took 10.8 s
+ok    beach3 ride Home to Garage took 11.0 s
 ok    back at the cars
-ok    beach3 ride Garage to Vault took 5.7 s
+ok    beach3 ride Garage to Vault took 6.0 s
 ok    in the vault
-ok    beach3 ride Vault to Garage took 5.1 s
+ok    beach3 ride Vault to Garage took 5.0 s
 ok    up from the vault
 ok    walked out to the street
 107 Cliffside Manor garage, ground over the hall 0.0 to 0.0
@@ -107,13 +107,13 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 107 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    beach5 ride Garage to Home took 4.7 s
+ok    beach5 ride Garage to Home took 4.8 s
 ok    up in Cliffside Manor
 ok    beach5 ride Home to Garage took 5.0 s
 ok    back at the cars
-ok    beach5 ride Garage to Vault took 5.7 s
+ok    beach5 ride Garage to Vault took 6.0 s
 ok    in the vault
-ok    beach5 ride Vault to Garage took 5.1 s
+ok    beach5 ride Vault to Garage took 5.0 s
 ok    up from the vault
 ok    walked out to the street
 ALL OK

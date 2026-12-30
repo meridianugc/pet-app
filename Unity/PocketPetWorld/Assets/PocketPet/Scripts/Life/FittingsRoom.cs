@@ -18,7 +18,7 @@ namespace PocketPet
             public string Ceil = "plaster", CeilHex = "#F1ECE0"; public float H = 3.5f;     // plaster, grid, beams, truss
             public string Lamp = "dome", LampHex = "#2E3B34"; public string Glow = "#FFE6BE", Light = "#FFDDAE"; public float Power = 2.4f;
             public string View = "street";                     // street, garden, or null for no windows to the outside
-            public bool BareLeft, BareRight;                   // no prints on that wall
+            public bool BareLeft, BareRight, LiftLeft;                   // no prints on that wall
             public bool Shop = true;                           // big shop windows at the front, or sash windows at home
             public float[] FrontAt, RightAt, LeftAt, BackAt;   // window middles; null for the usual ones
             public Decor Decor = new Decor();
@@ -365,7 +365,7 @@ namespace PocketPet
         public readonly List<GameObject> Tall = new List<GameObject>();      // full-height walls between rooms
         public readonly List<GameObject> Low = new List<GameObject>();       // the knee-high ones that stand in for them
         public readonly List<System.Action> Later = new List<System.Action>();   // what's outside, made the first time you look out
-        public bool Lift;                   // an elevator opens off the right-hand wall
+        public bool Lift, LiftLeft;         // an elevator opens off the right-hand wall, or the left
         Camera cam;
 
         static void Show(GameObject g, bool on) { if (g != null && g.activeSelf != on) g.SetActive(on); }
@@ -378,6 +378,7 @@ namespace PocketPet
 
         public void Look(Vector3 p)
         {
+            if (LiftLeft && p.x < 0 && p.x > -2.3f) p.x = 0;
             if (Lift && p.x > W && p.x < W + 2.3f) p.x = W;      // in its cab you still see out into the room
             bool under = p.y < H, inside = under && p.x > -0.3f && p.x < W + 0.3f && p.z > -0.3f && p.z < D + 0.3f;
             Show(Ceiling, under);
