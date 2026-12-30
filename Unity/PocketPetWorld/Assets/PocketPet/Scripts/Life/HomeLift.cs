@@ -3,21 +3,29 @@ using UnityEngine;
 
 namespace PocketPet
 {
-    /// The elevator in a home with a garage under it: a cab behind the right-hand wall, with steel doors
-    /// in a brass frame that slide open as you walk up. Local: the wall's face is at x 0, the cab at x above it.
+    /// The elevator in a home or a business with a garage under it: a cab behind the wall (the right-hand one in a
+    /// home, the left-hand one by the front door in a business), with steel doors in a brass frame that slide open as
+    /// you walk up. Local: the wall's face is at x 0, the cab at x above it.
     public class HomeLift : MonoBehaviour
     {
         /// Where the opening is along the wall, and its size.
-        public const float At = 5.9f, Wide = 1.56f, High = 2.4f;
+        public const float At = 5.9f, BizAt = 4.5f, Wide = 1.56f, High = 2.4f;
         const float CabW = 1.8f, CabD = 1.7f, Front = 0.3f;
         static readonly List<HomeLift> all = new List<HomeLift>();
 
         /// While a ride has it, the doors stay how the ride wants them.
         public float? Hold;
         public float Open { get; private set; }
-        public Vector3 Cab => new Vector3(transform.position.x + Front + CabD / 2, 0, transform.position.z);
+        public Vector3 Cab => Level(Front + CabD / 2);
+        /// Where you stand in the room when you've come out, and which way you face coming out.
+        public Vector3 Out => Level(-2);
+        public float OutYaw => transform.eulerAngles.y + 270;
+        Vector3 Level(float x) { var p = transform.TransformPoint(new Vector3(x, 0, 0)); p.y = 0; return p; }
         /// The floor of the cab, for the camera.
-        public Rect Area => new Rect(transform.position.x + 0.05f, transform.position.z - CabW / 2, Front + CabD, CabW);
+        public Rect Area
+        {
+            get { Vector3 a = transform.TransformPoint(new Vector3(0.05f, 0, -CabW / 2)), b = transform.TransformPoint(new Vector3(Front + CabD, 0, CabW / 2)); return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z), Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z)); }
+        }
         Transform left, right;
 
         public static HomeLift Holding(Vector3 p)
@@ -26,9 +34,9 @@ namespace PocketPet
             return null;
         }
 
-        public static HomeLift Build(Transform door)
+        public static HomeLift Build(Transform door, bool left = false)
         {
-            var g = new GameObject("Home elevator"); g.transform.SetParent(door, false); var lift = g.AddComponent<HomeLift>(); all.RemoveAll(l => l == null); all.Add(lift);
+            var g = new GameObject("Home elevator"); g.transform.SetParent(door, false); if (left) g.transform.localRotation = Quaternion.Euler(0, 180, 0); var lift = g.AddComponent<HomeLift>(); all.RemoveAll(l => l == null); all.Add(lift);
             Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
             var gold = Shapes.Mat(Shapes.Hex("#C9A45C"), 0.85f); var dark = Shapes.Mat(Shapes.Hex("#23262C"), 0.5f); var lamp = Shapes.Glow(Shapes.Hex("#FFF4DE")); var stone = Surf.Get("marble", "#ECE7DC");
             // The cab opens toward the room (-x), so it's turned a quarter to the left.
@@ -40,7 +48,7 @@ namespace PocketPet
             // The call button.
             k.Box(gold, V(-0.012f, 1.15f, Wide / 2 + 0.34f), V(0.024f, 0.3f, 0.13f), 0, 0.5f, true, true); k.Box(lamp, V(-0.028f, 1.17f, Wide / 2 + 0.34f), V(0.012f, 0.05f, 0.05f), 0, 0.5f, true, true);
             k.Build(g.transform, "Elevator frame", false, true);
-            Town.Sign(door.position + V(-0.04f, High + 0.3f, 0), 270, "ELEVATOR", "#8A6A3C", 1.3f, 0.24f, g.transform);
+            Town.Sign(g.transform.TransformPoint(V(-0.04f, High + 0.3f, 0)), left ? 90 : 270, "ELEVATOR", "#8A6A3C", 1.3f, 0.24f, g.transform);
             var bulb = new GameObject("Cab light").AddComponent<Light>(); bulb.transform.SetParent(g.transform, false); bulb.transform.localPosition = V(Front + CabD / 2, 2.3f, 0); bulb.type = LightType.Point; bulb.range = 3.2f; bulb.intensity = 1.1f; bulb.color = Shapes.Hex("#FFF1DA"); bulb.shadows = LightShadows.None;
             lift.Slide(0);
             return lift;

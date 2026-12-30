@@ -39,6 +39,7 @@ namespace PocketPet
             Bowl.Arcade.Add(new Act { Name = "Play arcade games · $5", Minutes = 30, Cost = 5, Main = Need.Fun, Gain = 50, Trains = Skill.Driving, Xp = 10, Anim = "punch", Line = "High score time.", Done = "Your initials are on the board." });
             Bowl.Claw.Add(new Act { Name = "Try the claw · $2", Minutes = 5, Cost = 2, Main = Need.Fun, Gain = 60, Anim = "pickup", Loop = false, Line = "Come on, come on...", OnDone = l => l.Toast(UnityEngine.Random.value < 0.3f ? "You won a plush capybara!" : "So close. It slipped.") });
             Bowl.ShoeDesk.Add(new Act { Name = "Add something new", Minutes = 0, Blocked = s => !OwnBowl ? "Only the owner can" : null, OnDone = l => l.BowlUpDial() });
+            WireShopLift(Bowl, "biz:pinline");
             Bowl.ShoeDesk.Add(new Act { Name = "Run the business", Minutes = 0, Blocked = s => !OwnBowl ? "You don't own it yet" : null, OnDone = l => l.OpenCeo("pinline") });
             for (int k = 0; k < BowlUps.Length; k++) if ((Save.bowlUps & (1 << k)) != 0) PlaceBowlUp(k);
             return bowlRoom;
