@@ -42,6 +42,7 @@ namespace PocketPet
             public Func<Vector3> At;                // where it starts, for the map
             public string Text;                     // what they write if you don't pick up
             public int Act;                         // 0 at home, 1 to 5 west of the tunnel
+            public bool Side, Dirty; public int Pay;   // not the story: work somebody pays for (LifeOddJobs.cs)
         }
 
         /// All of them, act after act.
@@ -51,7 +52,7 @@ namespace PocketPet
             {
                 if (tales != null) return tales; var all = new List<Mission>(); int act = 0;
                 foreach (var set in new[] { FallMissions(), TideMissions(), LightsMissions(), DryMissions(), HornMissions(), WhiteMissions() }) { foreach (var m in set) { m.Act = act; all.Add(m); } act++; }
-                return tales = all.ToArray();
+                all.AddRange(OddJobs()); return tales = all.ToArray();
             }
         }
         static readonly (string name, string art, string where)[] ActNames = { ("The Fall", "cityscape", "Maple City"), ("High Tide", "person-surfing", "Malibu and Santa Monica"), ("Bright Lights", "clapper-board", "Los Angeles"), ("Dry Lake", "desert", "Palmdale and Lancaster"), ("Longhorn", "barn", "Dallas and ranch country"), ("Whiteout", "snow-capped-mountain", "Steamboat and Breckenridge") };
@@ -71,7 +72,7 @@ namespace PocketPet
         void MarkHere() { bool car = InCar && MyCar != null; Mark(MePos, car ? MyCar.transform.eulerAngles.y : You.transform.eulerAngles.y, car); }
 
         /// You've made it: that's when somebody wants it.
-        bool StoryReady => Save.created && Save.carClaimed && Tale.next < Tales.Length && (Save.day >= 6 || Save.day >= 2 && Save.money + Save.dirty >= 20000);
+        bool StoryReady => Save.created && Save.carClaimed && Tale.next < StoryCount && (Save.day >= 6 || Save.day >= 2 && Save.money + Save.dirty >= 20000);
 
         /// A good moment for a call: nothing else has hold of you.
         bool StoryFree => !InFight && !Hud.Busy && !AtWork && !InTower && raidStage == 0 && jobKind < 0 && creator == null && !Locked && !InPrison && !Deployed && !InPlane && !InHeli && !InTank && !InShip && !InJet
@@ -143,7 +144,7 @@ namespace PocketPet
             var def = Tales[m]; StoryChip(true); partWest = false;
             while (Tale.step < def.Parts.Length)
             {
-                if (def.Act > 0) { yield return GoWest(); partWest = true; }
+                if (def.Act != 0) { yield return GoWest(); partWest = true; }
                 MarkHere(); yield return def.Parts[Mathf.Max(0, Tale.step)](); storyBroke = 0;
                 partWest = false; LeavePart(); Tale.step++; Tale.bits = 0; if (!Shooting) Save.Write();
             }
@@ -204,6 +205,7 @@ namespace PocketPet
 
         IEnumerator Passed(int m)
         {
+            if (Tales[m].Side) { yield return OddDone(m); yield break; }
             var def = Tales[m]; var s = Tale; int won = (s.fails == 0 ? 1 : 0) | (s.time < def.Par ? 2 : 0) | (s.style ? 4 : 0); bool first = !s.again; int before = s.medals[m]; s.medals[m] |= won | 8;
             int more = 0; for (int i = 0; i < 3; i++) if ((won & 1 << i) != 0 && (before & 1 << i) == 0) more++; int respect = (first ? 40 : 0) + more * 10; if (def.Act == 0) s.respect += respect; else s.west[def.Act - 1] += respect;
             partWest = false; float time = s.time; s.playing = -1; s.step = s.bits = 0; s.again = false; if (first) s.next = Mathf.Max(s.next, m + 1); storyWait = 150; storyRun.Clear();

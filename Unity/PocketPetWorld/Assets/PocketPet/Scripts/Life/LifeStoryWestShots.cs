@@ -14,7 +14,7 @@ namespace PocketPet
     {
         IEnumerator StoryWestShots(Func<string, float, IEnumerator> snap, string folder)
         {
-            int asked = int.Parse(OnlyShots.Substring(5)) - 4, part = Mathf.Min(asked, 23), finale = asked - part, first = 8 + part * 2, last = Mathf.Min(first + 2, Tales.Length), pic = 2300 + asked * 40, bad = 0; var log = new StringBuilder(); var errors = new List<string>();
+            bool odd = OnlyShots.StartsWith("storyjob"); int asked = odd ? 30 + OnlyShots[OnlyShots.Length - 1] - '1' : int.Parse(OnlyShots.Substring(5)) - 4, part = Mathf.Min(asked, 23), finale = asked - part, first = odd ? StoryCount + (asked - 30) * 2 : 8 + part * 2, last = Mathf.Min(first + 2, Tales.Length), pic = 2300 + asked * 40, bad = 0; var log = new StringBuilder(); var errors = new List<string>();
             void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "story-report.txt"), log.ToString()); }
             void Check(string what, bool ok, string more = "") { if (!ok) bad++; Note((ok ? "PASS  " : "FAIL  ") + what + "  (" + more + ")"); }
             Application.LogCallback hook = (msg, stack, type) => { if (type == LogType.Exception || type == LogType.Error) if (errors.Count < 40) errors.Add(type + ": " + msg + "\n" + stack); }; Application.logMessageReceived += hook;
@@ -35,15 +35,20 @@ namespace PocketPet
             void Shoot() { var f = foes.Find(x => x.Story && x.Active); if (f != null) { lastShotFrom = MePos + Vector3.up * 1.4f; lastShotPower = 1; HitFoe(f, 500, f.Pos + Vector3.up * 1.2f); } }
 
             Time.captureDeltaTime = 1 / 30f; Hud.CloseModal(); Hud.CloseMenu(); if (InCar) ExitCar(); You.ResetAll(); You.Grid = null; SetSpeed(1); storyTest = true;
-            Save.day = 14; Save.minute = 13 * 60; Save.hp = 100; Save.wanted = 0; Save.dirty = 48000; Save.guns = new List<int> { 0 }; Save.gun = 0; Save.ammo = new[] { 900, 900, 300, 900 }; Save.story = new StorySave { next = first }; if (!Save.carClaimed) { ClaimCar(); Hud.CloseModal(); } CameraRig.ThirdPerson = true; ClearFoes(); ClearBrawls(); ClearCruisers();
+            Save.day = 14; Save.minute = 13 * 60; Save.hp = 100; Save.wanted = 0; Save.dirty = 48000; Save.guns = new List<int> { 0 }; Save.gun = 0; Save.ammo = new[] { 900, 900, 300, 900 }; Save.story = new StorySave { next = odd ? 8 : first }; if (!Save.carClaimed) { ClaimCar(); Hud.CloseModal(); } CameraRig.ThirdPerson = true; ClearFoes(); ClearBrawls(); ClearCruisers();
             Tale.picks.AddRange(new[] { "sent tape", "vic close", "told truth" }); if (first > 8) Tale.picks.AddRange(new[] { "kai friend", "met kai" }); if (first > 10) Tale.picks.AddRange(new[] { "crates kai", "crew kai", "fear loss" }); if (first > 14) Tale.picks.AddRange(new[] { "port cleared", "dash crew", "josie crew", "dray spared", "cliff house" }); if (first > 17) Tale.picks.AddRange(new[] { part % 2 == 0 ? "pell movie" : "pell scared", "roxy crew", "theo ours", "plan quiet", "drive roxy", "reel takes" }); if (first > 28) Tale.picks.AddRange(new[] { "dot right", part % 2 == 0 ? "tully hat" : "tully paid" }); if (first > 32) Tale.picks.AddRange(new[] { "kai kept", "want gone" }); if (first > 34) Tale.picks.AddRange(new[] { "act four", "royce friend" }); if (first > 38) Tale.picks.AddRange(new[] { "boone tells", part % 2 == 0 ? "lyle ours" : "lyle quiet" }); if (first > 42) Tale.picks.AddRange(new[] { "buckle june", "paper quiet" }); if (first > 44) Tale.picks.AddRange(new[] { "act five", part % 2 == 0 ? "deeds burned" : "deeds kept" }); if (first > 50) Tale.picks.AddRange(new[] { "met bear", "hale maybe", "renn tells" }); if (first > 52) Tale.picks.Add(finale == 1 ? "end loud" : finale == 2 ? "end clever" : "end quiet");
             Walk(Known("Santa Monica Pier"), Known("Pacific Wheel")); float money = Save.money, dirty = Save.dirty; bool downed = false; int dials = part;
-            yield return Wait(0.5f); Check("the story wants to go on", StoryReady && StoryFree, "ready " + StoryReady + ", free " + StoryFree);
+            yield return Wait(0.5f); if (!odd) Check("the story wants to go on", StoryReady && StoryFree, "ready " + StoryReady + ", free " + StoryFree);
 
             for (int m = first; m < last; m++)
             {
-                var def = Tales[m]; Note("---- " + (m + 1) + ". " + def.Name); Save.minute = 13 * 60; Walk(def.At() + new Vector3(0, 0, -120), def.At()); yield return null; yield return null; string tag = (m + 1) + "-";
-                storyRun.Clear(); storyRun.Push(Ring(m)); yield return Wait(1.5f); Check("the phone rings", call != null); answer = 1; yield return Wait(1); yield return Still(tag + "call");
+                var def = Tales[m]; Note("---- " + (m + 1) + ". " + def.Name); Save.minute = def.When != null && !def.When() ? 22 * 60 : 13 * 60; Walk(def.At() + new Vector3(0, 0, -120), def.At()); yield return null; yield return null; string tag = (m + 1) + "-";
+                storyRun.Clear();
+                if (odd)
+                {
+                    Walk(def.At() + new Vector3(3, 0, -4), def.At()); storyTest = false; jobLook = 0; yield return Wait(1.6f); hirers.TryGetValue(m, out var h); Check("somebody's hiring", h != null && h.Body != null); if (h?.Body != null) { Walk(h.Body.transform.position + new Vector3(2.4f, 0, -1.6f), h.Body.transform.position); yield return Wait(0.4f); yield return Still(tag + "hiring"); } OfferOdd(m, null); yield return Wait(0.6f); yield return Still(tag + "offer"); Hud.CloseModal(); storyTest = true; StartMission(m, true); yield return null;
+                }
+                else { storyRun.Push(Ring(m)); yield return Wait(1.5f); Check("the phone rings", call != null); answer = 1; yield return Wait(1); yield return Still(tag + "call"); }
                 float began = Time.time, stepAt = Time.time, moveAt = 0, shootAt = 0, lineAt = 0, dialAt = 0, pilotAt = 0, along = 0, seenAt = 0, stuckAt = 0; int step = -1, fails = 0, shots = 0, tries = 0; string seen = "", chipWas = ""; var had = new HashSet<string>(); var was = Pilot.None; List<Vector3> way = null; bool moved = false; Vector3 from = default;
                 while (storyRun.Count > 0)
                 {
@@ -104,7 +109,7 @@ namespace PocketPet
                     }
                     yield return null;
                 }
-                tourDies = false; Check(def.Name + " can be played through", (Tale.medals[m] & 8) != 0 && Tale.next == m + 1, "medals " + Tale.medals[m] + ", " + fails + " sent back, " + (Time.time - began).ToString("0") + " s, " + shots + " pictures"); if (Tale.next <= m) { StopStory(); Tale.next = m + 1; }
+                tourDies = false; bool through = odd ? (Save.oddBest[m - StoryCount] & 8) != 0 : (Tale.medals[m] & 8) != 0 && Tale.next == m + 1; Check(def.Name + " can be played through", through, "medals " + (odd ? Save.oddBest[m - StoryCount] : Tale.medals[m]) + ", " + fails + " sent back, " + (Time.time - began).ToString("0") + " s, " + shots + " pictures"); if (odd ? StoryOn : Tale.next <= m) { StopStory(); if (!odd) Tale.next = m + 1; }
                 Check("nothing of yours is touched", Save.money >= money && Save.dirty >= dirty, "$" + Save.money.ToString("0") + " and $" + Save.dirty.ToString("0")); foreach (var g in storyOld.ToArray()) Drop(g); storyOld.Clear(); ClearFoes(); ClearBrawls(); ClearCruisers(); Save.wanted = 0;
             }
 

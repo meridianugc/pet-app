@@ -88,7 +88,7 @@ namespace PocketPet
             {
                 new RadialDial.Item { Label = "Show the way", Sub = goalAt != null ? "The blue line back to it" : "There's no one place to go right now", Icon = "compass", Enabled = goalAt != null, Pick = ShowWay },
                 new RadialDial.Item { Label = "From the top", Sub = "Start this mission again", Icon = "clapper-board", Pick = () => { bool again = Tale.again; int m = Tale.playing; CloseScene(); HangUp(); TidyPart(); StartMission(m, again); } },
-                new RadialDial.Item { Label = "Not now", Sub = "They'll call you again later. Nothing is lost", Icon = "crescent-moon", Pick = StopStory },
+                new RadialDial.Item { Label = "Not now", Sub = Tales[Tale.playing].Side ? "They'll be there next time" : "They'll call you again later. Nothing is lost", Icon = "crescent-moon", Pick = StopStory },
             }, new RadialDial.Options { Icon = Tales[Tale.playing].Art });
         }
 
@@ -250,8 +250,8 @@ namespace PocketPet
         IEnumerator PassCard(int m, int won, int respect, float time)
         {
             while (Hud.Busy || sceneOn) yield return null;
-            var def = Tales[m]; Sfx("jingle_skill", 0.8f); var card = Hud.Card("Mission passed", Hud.Safe, new Color(0.07f, 0.09f, 0.15f, 0.95f)); Ui.Place(card.rectTransform, Center, Center, new Vector2(0, 90), new Vector2(820, 330)); bool gone = false; card.gameObject.AddComponent<Button>().onClick.AddListener(() => gone = true);
-            Pic(card.transform, def.Art, 34, 34, 120); Words(card.transform, def.Name, 180, 34, 600, 60, 44, Color.white); Words(card.transform, "+" + respect + " respect   ·   " + (int)(time / 60) + ":" + ((int)time % 60).ToString("00"), 180, 96, 600, 40, 26, Hud.Gold);
+            var def = Tales[m]; Sfx("jingle_skill", 0.8f); var card = Hud.Card(def.Side ? "Job done" : "Mission passed", Hud.Safe, new Color(0.07f, 0.09f, 0.15f, 0.95f)); Ui.Place(card.rectTransform, Center, Center, new Vector2(0, 90), new Vector2(820, 330)); bool gone = false; card.gameObject.AddComponent<Button>().onClick.AddListener(() => gone = true);
+            Pic(card.transform, def.Art, 34, 34, 120); Words(card.transform, def.Name, 180, 34, 600, 60, 44, Color.white); Words(card.transform, (def.Side ? "$" + respect.ToString("N0") : "+" + respect + " respect") + "   ·   " + (int)(time / 60) + ":" + ((int)time % 60).ToString("00"), 180, 96, 600, 40, 26, Hud.Gold);
             var what = new[] { ("shield", "No restarts"), ("running-shoe", "Under " + Mathf.RoundToInt(def.Par / 60) + " min"), (def.MedalArt, def.Medal) };
             for (int i = 0; i < 3; i++)
             {
@@ -268,11 +268,11 @@ namespace PocketPet
 
         /// The six acts as pictures along the top, and a card for every mission of the one you're looking at: play the next
         /// one, or a finished one again for the medals you're missing.
-        void OpenStoryApp() { storyAct = Tale.next < Tales.Length ? Tales[Tale.next].Act : Tales[Tales.Length - 1].Act; StoryPage(); }
+        void OpenStoryApp() { storyAct = Tale.next < StoryCount ? Tales[Tale.next].Act : Tales[StoryCount - 1].Act; StoryPage(); }
 
         void StoryPage()
         {
-            var body = PhonePage("Untouchable", "clapper-board", OpenPhone); const float gap = 16, top = 104; float tab = (PhoneW - gap * 5) / 6; int open = Tale.next < Tales.Length ? Tales[Tale.next].Act : 5;
+            var body = PhonePage("Untouchable", "clapper-board", OpenPhone); const float gap = 16, top = 104; float tab = (PhoneW - gap * 5) / 6; int open = Tale.next < StoryCount ? Tales[Tale.next].Act : 5;
             for (int a = 0; a < 6; a++)
             {
                 int act = a; bool there = a <= open && Array.Exists(Tales, x => x.Act == act); var t = PhotoCard(body, a * (tab + gap), 0, tab, top, null, null, Shapes.Hex(!there ? "#20242F" : a == storyAct ? "#C2872B" : "#234B63"), a == storyAct, there ? () => { storyAct = act; StoryPage(); } : (Action)null);
