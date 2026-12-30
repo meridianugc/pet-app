@@ -120,6 +120,12 @@ namespace PocketPet
             new EuroHome { Key = "bogenvilla", Name = "Villa Bogenhausen", Land = "munich", Where = "Munich, on the high bank of the Isar", What = "Villa above the river", Price = 11500000, Style = "german", No = 5,
                 About = "A painter built it, a conductor ruined himself in it, and a goalkeeper sold it. From the top window the Alps look close enough to touch when the south wind blows.",
                 Buy = "I can see the Alps from here.", Night = "The river going over its stones...", Morning = "Servus! South wind today: headache, and a view.", Dish = "Make cheese spaetzle", DishLine = "More cheese. No, more. Now the onions.", Party = "Give a summer party · $60", PartyLine = "Somebody brought a tuba. Nobody minded." },
+            new EuroHome { Key = "seevilla", Name = "Haus Eibsee", Land = "garmisch", Where = "Bavarian Alps, on the Eibsee", What = "Lake house with its own pier", Price = 8600000, Style = "german", No = 6,
+                About = "A brewer built it for his wife, who only ever wanted to swim. The boathouse is hers too. The water is green, clear to the bottom, and never once warm.",
+                Buy = "I'll take the house. And the cold water.", Night = "Little waves under the boathouse...", Morning = "Servus! The whole mountain's lying in the lake, upside down.", Dish = "Smoke a trout", DishLine = "Caught at six, smoked by eight. Horseradish. Nothing else.", Party = "Give a lake party · $60", PartyLine = "Everybody jumped in. Everybody screamed." },
+            new EuroHome { Key = "almhuette", Name = "Gschwandtner Hütte", Land = "garmisch", Where = "Bavarian Alps, up on the alp", What = "Mountain house among the cows", Price = 3900000, Style = "german", No = 7,
+                About = "You drive up with your ears popping. The stove is older than the road. From the bench by the door you see the race track, the Autobahn and three church towers, and hear only cowbells.",
+                Buy = "Does it come with the cows?", Night = "One bell, far off. Then another...", Morning = "Griass di! There's a cow at the window. She does that.", Dish = "Make Kaiserschmarrn", DishLine = "Tear it, don't cut it. Sugar, plum jam, one pan, two forks.", Party = "Invite the whole alp · $60", PartyLine = "The dairyman yodeled. The next alp answered." },
         };
         /// The style a home is furnished in, and its number within it.
         public static (string, int) StyleOf(HomePlace h) => h.Kind == "euro" ? (All[h.K].Style, All[h.K].No) : (h.Kind, h.K);

@@ -12,7 +12,7 @@ namespace PocketPet
     {
         public override string Id => "garmisch"; public override string Name => "Garmisch";
         public override string Language => "German"; public override string Hello => "Griaß di!"; public override string Thanks => "Vergelt's Gott!";
-        const float OX = -26000, OZ = -16000; public override Vector2 Origin => new Vector2(OX, OZ);
+        public const float OX = -26000, OZ = -16000; public override Vector2 Origin => new Vector2(OX, OZ);
         public override Rect Ground => Rect.MinMaxRect(-1200, -1200, 1200, 1192);
         protected override Rect City => Rect.MinMaxRect(-240, 280, 240, 768);
         protected override float SX => 160; protected override float SZ => 592;
@@ -45,7 +45,7 @@ namespace PocketPet
             h = 4 + 5 * n; h = Mathf.Max(h, (92 + 26 * n) * Soft(860, 1190, z) * Soft(120, 330, Mathf.Abs(x - 160))); h = Mathf.Max(h, (56 + 20 * n) * Soft(1070, 1200, Mathf.Abs(x)));
             float calm = Soft(8, 90, Off(City, x, z)); foreach (var r in Lake) calm = Mathf.Min(calm, Soft(6, 64, Off(r, x, z))); return h * calm;
         }
-        protected override Material Cover(float x, float z, float slope) => slope > 1.0f ? rock : z < -900 && slope > 0.72f ? scree : z < -560 || z < 180 && Mathf.Abs(x) < 1090 ? floor : grass;
+        protected override Material Cover(float x, float z, float slope) => slope > 1.25f ? rock : z < -900 && slope > 0.72f ? scree : z < -560 || z < 180 && Mathf.Abs(x) < 1090 ? floor : grass;
 
         protected override void Plan()
         {
