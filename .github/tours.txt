@@ -1,6 +1,2 @@
-<<<<<<< 5831b7e0df3d9c3f42b9d1d1d30984c30b5fbec4
-crouch
 eyescrouch
-=======
-phone
->>>>>>> 77648a73fadbb40c09cc276fcfadaf160638ac9a
+crouch
