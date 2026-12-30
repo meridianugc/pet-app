@@ -11,9 +11,9 @@ westroadside
 wallscanwest
 wallscanwest1
 wallscanwest2
-wallscanwest3
 wallscanwest4
 wallscanwest5
 wallscanwest6
 wallscanwest7
-# Santa Monica with gas stations, the new map, street weights and walls
+westmountains2
+# Santa Monica with gas stations, the new map, street weights and walls, Texas solids
