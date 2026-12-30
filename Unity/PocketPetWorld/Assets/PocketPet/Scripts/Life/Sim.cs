@@ -88,8 +88,11 @@ namespace PocketPet
 
         static Act Stopped(Act a) => new Act { Name = a.Name, Pose = a.Pose, Minutes = 0 };
 
+        /// For the test tours: say in the log what cut a walk short.
+        public static bool TellStops;
+
         /// Drops everything at once (used by the screenshot tour).
-        public void ResetAll() { HopOff(); Queue.Clear(); path.Clear(); StandUp(); }
+        public void ResetAll() { if (TellStops && path.Count > 0) Debug.Log("WALK STOPPED at " + transform.position + "\n" + StackTraceUtility.ExtractStackTrace()); HopOff(); Queue.Clear(); path.Clear(); StandUp(); }
 
         public void CancelAll() { while (Queue.Count > 1) Queue.RemoveAt(1); if (Queue.Count == 1) Cancel(0); }
 

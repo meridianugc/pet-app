@@ -305,7 +305,7 @@ namespace PocketPet
                 }
                 MyCar.transform.SetPositionAndRotation(b.BaySpot(2) + b.Turn * new Vector3(0.2f, 0, -0.5f), Quaternion.Euler(0, b.BayYaw(2) + 5, 0)); MyCar.Stop(); yield return null;
                 bool can = ParkAction(out var text, out var act); act?.Invoke(); yield return new WaitForSecondsRealtime(2.5f); Check("park button: " + text + ", garage " + Save.carGarage + " bay " + Save.carBay + ", feet " + ParkingGarage.FootY.ToString("0.0"), can && (b.Far || Save.carGarage == b.Id) && !InCar && Mathf.Abs(ParkingGarage.FootY - b.Origin.y + D) < 0.1f); Dash.ShotGas = -1;
-                You.WalkTo(b.LiftStand); float w = 0; while (You.Moving && w < 30) { w += Time.deltaTime; yield return null; } Check("walked to the elevator", (You.transform.position - b.LiftStand).magnitude < 0.8f);
+                Sim.TellStops = true; You.WalkTo(b.LiftStand); float w = 0; while (You.Moving && w < 30) { w += Time.deltaTime; yield return null; } Sim.TellStops = false; float off = (You.transform.position - b.LiftStand).magnitude; Check("walked to the elevator" + (off < 0.8f ? "" : ", " + off.ToString("0.0") + " m short after " + w.ToString("0.0") + " s" + (You.Moving ? ", still walking" : "") + (OnFootFree ? "" : ", held") + (Hud.Busy ? ", a page is open" : "")), off < 0.8f);
                 Rig.ShoulderFrom(b.LiftOut + 180); yield return snap(n + "-e-elevator", 1.5f);
                 You.StepTo(b.LiftCab); w = 0; while (!Hud.Busy && w < 6) { w += Time.deltaTime; yield return null; } Check("buttons come up", Hud.Busy); yield return snap(n + "-f-buttons", 1); Hud.CloseModal();
                 foreach (var key in b.Homes)
