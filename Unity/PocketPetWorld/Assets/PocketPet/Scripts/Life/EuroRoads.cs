@@ -148,7 +148,7 @@ namespace PocketPet
                     }
                 }
                 else if (w.Track) { foreach (int e in new[] { -1, 1 }) for (float s = 0; s < w.Len - 0.5f; s += 10) { var p = w.At(s + 5, out var d); if (!Cut(p + Side(d) * e * half, false, 4)) Dash(s, Mathf.Min(w.Len, s + 10), e * (half - 0.25f), 0.2f); } }
-                else if (paved && w.Width >= 6.4f)
+                else if (paved && w.Width >= 6.4f && !(street && l.Id == "zermatt"))
                 {
                     float gap = street ? 9 : 12, on = street ? 3 : 4;
                     for (float s = 2; s + on < w.Len; s += gap)

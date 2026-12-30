@@ -114,6 +114,17 @@ namespace PocketPet
                 float mx = (xs[i] + xs[i + 1]) / 2, mz = (zs[j] + zs[j + 1]) / 2; if (g.Contains(new Vector2(mx, mz))) continue; float slope = Mathf.Max(Mathf.Abs(h[i, j] - h[i + 1, j + 1]), Mathf.Abs(h[i, j + 1] - h[i + 1, j])) / (step * 1.41f);
                 k.Quad(skin(mx, mz, (h[i, j] + h[i + 1, j + 1]) / 2, slope), P(xs[i], h[i, j], zs[j]), P(xs[i], h[i, j + 1], zs[j + 1]), P(xs[i + 1], h[i + 1, j + 1], zs[j + 1]), P(xs[i + 1], h[i + 1, j], zs[j]), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
             }
+            // The far land is coarse and the near land fine: where the far edge hangs above the near one, close the slit.
+            float Far(List<float> at, float v, Func<int, float> y0) { int i = 0; while (i + 2 < at.Count && at[i + 1] <= v) i++; return Mathf.Lerp(y0(i), y0(i + 1), Mathf.InverseLerp(at[i], at[i + 1], v)); }
+            int gx0 = nx, gx1 = xs.Count - 1 - nx, gz0 = nx, gz1 = zs.Count - 1 - nx; for (int side = 0; side < 4; side++)
+            {
+                bool alongX = side < 2; float from = alongX ? g.xMin : g.yMin, to = alongX ? g.xMax : g.yMax, fix = side == 0 ? g.yMin : side == 1 ? g.yMax : side == 2 ? g.xMin : g.xMax; int at = side == 0 ? gz0 : side == 1 ? gz1 : side == 2 ? gx0 : gx1;
+                for (float v = from; v < to - 0.1f; v += 8)
+                {
+                    float w = Mathf.Min(to, v + 8), a0 = Height(alongX ? v : fix, alongX ? fix : v) - 0.3f, b0 = Height(alongX ? w : fix, alongX ? fix : w) - 0.3f, a1 = alongX ? Far(xs, v, i => h[i, at]) : Far(zs, v, i => h[at, i]), b1 = alongX ? Far(xs, w, i => h[i, at]) : Far(zs, w, i => h[at, i]); if (a1 <= a0 && b1 <= b0) continue; a1 = Mathf.Max(a0, a1); b1 = Mathf.Max(b0, b1);
+                    Vector3 V(float t, float y) => alongX ? P(t, y, fix) : P(fix, y, t); var m = skin(alongX ? (v + w) / 2 : fix, alongX ? fix : (v + w) / 2, a1, 0); k.Quad(m, V(v, a0), V(v, a1), V(w, b1), V(w, b0), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); k.Quad(m, V(w, b0), V(w, b1), V(v, a1), V(v, a0), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
+                }
+            }
             k.Build(L.Root, name, false, true);
         }
     }

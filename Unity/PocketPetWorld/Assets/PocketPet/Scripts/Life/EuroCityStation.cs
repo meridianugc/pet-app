@@ -222,14 +222,15 @@ namespace PocketPet
             for (float z = SZ + 170; z < mz; z += 49) { var k = K(SX, z); foreach (int e in new[] { -1, 1 }) { var at = P(SX + e * 7.3f, 0, z); k.Tube(iron, at, at + Vector3.up * 7, 0.12f, 6, false, 0.08f); k.Tube(iron, at + Vector3.up * 6.2f, P(SX + e * r.Half(z - SZ + 2), 5.9f, z), 0.05f, 5, false); Solid(SX + e * 7.3f - 0.14f, z - 0.14f, SX + e * 7.3f + 0.14f, z + 0.14f); } }
             foreach (int t in new[] { 0, 1 }) for (float s = 4; s < Mouth; s += 30) K(SX, SZ + s + 8).Tube(iron, r.At(t, s) + Vector3.up * 5.4f, r.At(t, Mathf.Min(Mouth + 20, s + 30)) + Vector3.up * 5.4f, 0.02f, 3, false);
             // A fence along the tracks where the ground is level, then walls that hold the banks.
-            var wall = EuroTex.Stone("#B5A88E"); var cope = EuroTex.Stone("#D2C7AF"); const float from = 296;
+            var wall = EuroTex.Stone("#B5A88E"); var cope = EuroTex.Stone("#D2C7AF");
             foreach (int e in new[] { -1, 1 })
             {
-                float x = e < 0 ? x0 : x1; Town.EuroRailing(L, cope, P(x, 0, SZ + 178), P(x, 0, SZ + from), 1.1f); Solid(x - 0.25f, SZ + 178, x + 0.25f, SZ + from);
+                float x = e < 0 ? x0 : x1, from = 200; while (from < 296 && Mathf.Max(Height(x + e * 0.5f, SZ + from + 8), Height(x + e * 2, SZ + from + 8)) < 0.25f) from += 8;
+                Town.EuroRailing(L, cope, P(x, 0, SZ + 178), P(x, 0, SZ + from), 1.1f); Solid(x - 0.25f, SZ + 178, x + 0.25f, SZ + from);
                 Town.EuroRailing(L, cope, P(SX + e * ShedW, 0, SZ + PlatLong), P(SX + e * ShedW, 0, SZ + 178), 1.1f); Solid(SX + e * ShedW - 0.25f, SZ + PlatLong, SX + e * ShedW + 0.25f, SZ + 178); Town.EuroRailing(L, cope, P(SX + e * ShedW, 0, SZ + 178), P(x, 0, SZ + 178), 1.1f); Solid(SX + Mathf.Min(e * 8, e * ShedW), SZ + 177.75f, SX + Mathf.Max(e * 8, e * ShedW), SZ + 178.25f);
                 for (float z = from; z < Mouth; z += 8)
                 {
-                    float a = Height(x + e * 0.5f, SZ + z), b = Height(x + e * 0.5f, SZ + z + 8), h = Mathf.Max(a, b) + 1; var k = K(x, SZ + z); B(k, wall, x - 0.3f, x + 0.3f, 0, h, SZ + z, SZ + z + 8); B(k, cope, x - 0.42f, x + 0.42f, h, h + 0.18f, SZ + z, SZ + z + 8);
+                    float a = Height(x + e * 0.5f, SZ + z), b = Height(x + e * 0.5f, SZ + z + 8), h = Mathf.Max(0, Mathf.Max(a, b)) + 1; var k = K(x, SZ + z); B(k, wall, x - 0.3f, x + 0.3f, 0, h, SZ + z, SZ + z + 8); B(k, cope, x - 0.42f, x + 0.42f, h, h + 0.18f, SZ + z, SZ + z + 8);
                 }
                 Solid(x - 0.3f, SZ + from, x + 0.3f, mz);
             }

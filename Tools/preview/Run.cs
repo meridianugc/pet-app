@@ -6,6 +6,7 @@ static class Run
 {
     const BindingFlags Any = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic; static HashSet<string> told = new HashSet<string>(); static int W = 960, H = 540; static Dictionary<int, (byte[] a, int w)> font = new Dictionary<int, (byte[], int)>();
     static object Call(Type t, object o, string name, params object[] a) => t.GetMethods(Any).First(m => m.Name == name && m.GetParameters().Length == a.Length).Invoke(o, a);
+    static float FogA = 90, FogB = 1150;
     static void Drain(IEnumerator e) { var s = new Stack<IEnumerator>(); s.Push(e); while (s.Count > 0) { if (!s.Peek().MoveNext()) { s.Pop(); continue; } H_Time.Now += 0.02f; if (s.Peek().Current is IEnumerator i) s.Push(i); } }
     static void Main(string[] a)
     {
@@ -15,6 +16,7 @@ static class Run
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)] static void Go(string[] a, string id, string dir)
     {
         var pk = Environment.GetEnvironmentVariable("PICK"); if (pk != null) { var q = pk.Split(','); Pick = int.Parse(q[1]) * W + int.Parse(q[0]); }
+        if (id is "west" or "hakone" or "garmisch" or "zurich" or "zermatt" or "salzburg") { FogA = 500; FogB = 3500; } // as the game does (LifePinecrest.cs)
         var clock = System.Diagnostics.Stopwatch.StartNew(); var land = Abroad.Lands.First(l => l.Id == id); land.Root = new GameObject("Abroad " + id).transform; var townGo = new GameObject("Town"); var town = townGo.AddComponent<Town>(); H_Object.Found[typeof(Town)] = town; foreach (var p in typeof(Town).GetProperties(Any)) if (p.Name == "I" && p.CanWrite) p.SetValue(null, town);
         IEnumerator e = id == "italy" ? Aurelia.Build(land) : id == "sweden" ? Norrhamn.Build(land) : id == "norrland" ? Norrland.Build(land) : EuroCity.Of(id).Build(land);
         try { Drain(e); } catch (Exception x) { Console.WriteLine("ERROR: the build broke: " + x); } var tr = Environment.GetEnvironmentVariable("TRAIN"); if (tr != null) { var q = tr.Split(','); Town.Bullet = Nations.Id(id) == "japan"; for (int c = 0; c < 2; c++) { var on = new GameObject("Train").transform; on.SetParent(land.Root, false); on.position = land.W(float.Parse(q[0]), float.Parse(q[1]), float.Parse(q[2]) - c * EuroRail.CarLength); Drain(Town.EuroTrainCar(on, c, new List<UnityEngine.UI.Text>())); } } // TRAIN=x,y,z stands two cars there
@@ -120,7 +122,7 @@ static class Run
             float px = x + .5f, py = y + .5f, a = ((t.y1 - t.y2) * (px - t.x2) + (t.x2 - t.x1) * (py - t.y2)) / d, b = ((t.y2 - t.y0) * (px - t.x2) + (t.x0 - t.x2) * (py - t.y2)) / d, c = 1 - a - b; if (a < 0 || b < 0 || c < 0) continue; float iz = a * t.z0 + b * t.z1 + c * t.z2; int i = y * W + x; if (iz <= zb[i]) continue; float z = 1 / iz; var col = t.c;
             if (t.tex != null) { float u = (a * t.u0 + b * t.u1 + c * t.u2) * z, v = (a * t.v0 + b * t.v1 + c * t.v2) * z; float pu = u * 2 - t.id * 128, pv = v * 2 - t.zone * 256; u *= t.sc; v *= t.sc; u -= Mathf.Floor(u); v -= Mathf.Floor(v); var q = t.tex[Math.Min(t.th - 1, (int)(v * t.th)) * t.tw + Math.Min(t.tw - 1, (int)(u * t.tw))]; if (q.a < 0.4f) continue; col = new Color(col.r * q.r, col.g * q.g, col.b * q.b); if (t.pal != null) col = Front(t.pal, t.id, t.zone, pu, pv, q); }
             float dist = z; if (!t.glow) { float lit = t.lit; if (lit > 0) { var w = eye + (Ey.rt * (px - W / 2f) + Ey.up * (H / 2f - py) + Ey.fw * Ey.f) * (z / Ey.f) - mid; int sx = (int)(Vector3.Dot(w, sr) / cell + SM / 2), sy = (int)(Vector3.Dot(w, su) / cell + SM / 2); if (sx >= 0 && sy >= 0 && sx < SM && sy < SM && sh[sy * SM + sx] > Vector3.Dot(w, Sun) + 0.35f + z * 0.004f) lit = 0; } float k = lit * 1.25f; col = new Color(col.r * (k * 1.08f + 0.42f), col.g * (k + 0.46f), col.b * (k * 0.86f + 0.56f)); }
-            float fog = Mathf.Clamp01((dist - 90) / 900) * 0.8f; col = Color.Lerp(col, haze, fog); if (t.alpha < 1) img[i] = Color.Lerp(img[i], col, t.alpha); else { img[i] = col; zb[i] = iz; if (i == Pick) Hit = t.src; }
+            float fog = Mathf.Clamp01((dist - FogA) / (FogB - FogA)) * 0.85f; col = Color.Lerp(col, haze, fog); if (t.alpha < 1) img[i] = Color.Lerp(img[i], col, t.alpha); else { img[i] = col; zb[i] = iz; if (i == Pick) Hit = t.src; }
         }
     }
     /// A plain version of Palazzo.shader: the painted wall, its windows with frames, shutters and stone round them.

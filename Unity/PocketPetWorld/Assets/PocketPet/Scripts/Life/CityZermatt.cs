@@ -52,7 +52,7 @@ namespace PocketPet
 
         // ---------- The mountains ----------
 
-        const float MX = -640, MZ = -1720;
+        const float MX = -700, MZ = -1880;
         static readonly Rect Village = Rect.MinMaxRect(-304, -240, 280, 1000), Stream = Rect.MinMaxRect(RivW, -320, RivE, 872);
         static bool Gorner(float x, float z) => z < -1010 - 26 * Mathf.Sin(x * 0.011f) && x > -240;
         protected override float Hills(float x, float z)
@@ -68,7 +68,7 @@ namespace PocketPet
 
         protected override void Plan()
         {
-            HillsBegin(); snow = Surf.Get("snow", "#EEF2F7", 1, true); packed = Surf.Get("snow", "#B4BCC6", 0.6f, true); crust = Surf.Get("snow", "#C6CDD6", 0.6f, true); rock = EuroTex.Stone("#6B6862", 2); ice = Shapes.Mat(Shapes.Hex("#A9D3E4"), 0.8f); deep = M("#6FB2D2", 0.85f); larch = PocketPet.Look.Wood("#6E4527"); sunburnt = PocketPet.Look.Wood("#3A2417"); plaster = EuroTex.Stucco("#EFE9DC"); slate = Surf.Get("shingle", "#6A6C6E", 1) ?? M("#6A6C6E", 0.2f); red = M("#B5242B", 0.5f); ironed = Surf.Get("snow", "#DCE6F2", 0.5f, true); tent = M("#B5242B", 0.2f);
+            HillsBegin(); snow = Surf.Get("snow", "#EEF2F7", 1, true); packed = Surf.Get("snow", "#B4BCC6", 0.6f, true); crust = Surf.Get("snow", "#C6CDD6", 0.6f, true); rock = Surf.Get("rock", "#6E6B66") ?? EuroTex.Stone("#6B6862", 2); ice = Shapes.Mat(Shapes.Hex("#A9D3E4"), 0.8f); deep = M("#6FB2D2", 0.85f); larch = PocketPet.Look.Wood("#6E4527"); sunburnt = PocketPet.Look.Wood("#3A2417"); plaster = EuroTex.Stucco("#EFE9DC"); slate = Surf.Get("shingle", "#6A6C6E", 1) ?? M("#6A6C6E", 0.2f); red = M("#B5242B", 0.5f); ironed = Surf.Get("snow", "#DCE6F2", 0.5f, true); tent = M("#B5242B", 0.2f);
             grass = snow; lawn = snow; asphalt = packed; water = EuroTex.Water("#7DB6AE");
             Up(-297, 14, -190, 9, -90, 14, 1, 14, 39, 14, 132, 14, 273, 14); Across(441, 14, 344, 9, 248, 9, 151, 14, 72, 9, -10, 14, -90, 9, -170, 9, -233, 14);
             Canal(RivW, -320, RivE, 872); Take(-83, -165.5f, -6, -94.5f); Take(46, -85.5f, 125, -17); Take(139, -3, 266, 144); Take(-185.5f, -165.5f, -97, -94.5f);
@@ -88,27 +88,32 @@ namespace PocketPet
 
         protected override IEnumerator Sights()
         {
-            foreach (var (z, name) in new[] { (-233f, "Winkelmattenbrücke"), (-170, null), (-90, "Kirchbrücke"), (-10, null), (72, "Getwingbrücke"), (151, "Bahnhofbrücke"), (248, null), (344, null), (441, null) }) { float half = z == -233 || z == -10 || z == 151 || z == 441 ? 6.5f : 4.2f; Span(name, RivW, z - half, RivE, z + half, true, Low, z == -90 ? 2 : 0, rock); }
+            foreach (var (z, name) in new[] { (-233f, "Winkelmattenbrücke"), (-170, null), (-90, "Kirchbrücke"), (-10, null), (72, "Getwingbrücke"), (151, "Bahnhofbrücke"), (248, null), (344, null), (441, null) }) { float half = z == -233 || z == -10 || z == 151 || z == 441 ? 6.5f : 4.2f; Span(name, RivW, z - half, RivE, z + half, true, Low, 0, rock); }
             CanalWalls(Low, rock, rock); { var r = new System.Random(4); for (int i = 0; i < 190; i++) { float x = RivW + 1.5f + (float)r.NextDouble() * (RivE - RivW - 3), z = -312 + (float)r.NextDouble() * 1170, s = 0.5f + (float)r.NextDouble() * 1.4f; var k = K(x, z); k.Box(rock, P(x, Low, z), new Vector3(s * 1.4f, s, s), Quaternion.Euler(r.Next(30), r.Next(360), r.Next(30)), Vector2.one, true, true); if (i % 3 > 0) k.Dome(snow, P(x, Low + s * 0.4f, z), s * 0.6f, s * 0.3f, 8, 2); } } yield return null;
             Horn(); yield return null; yield return Peaks(); Gorge(); yield return null; Church(); yield return null; Barns(); yield return null; Hotel(); yield return null; Bottom(); yield return null; yield return Line(); Kulm(); yield return null; yield return Pistes(); Igloos(); yield return null; Riffel(); yield return null; Hamlet(); yield return null; Terminal(); yield return null; Finish(); yield return null; Perches(); yield return null; yield return Woods();
             foreach (var w in L.Ways) if (w.Name == "Chalet-Weg" || w.Name == "Zmuttweg") yield return GuardRails(w, 0.8f, larch, 9, false);
         }
 
-        /// The Matterhorn: four ridges, four faces, a shoulder, and a head that leans over the north wall.
+        /// The Matterhorn: four sharp ridges, one of them pointing down the valley at you, so one face is in the light and the next
+        /// in the shade; ledges of snow across the rock, a shoulder near the top, and a head that hooks over to the north.
         void Horn()
         {
-            var k = new Kit { Chart = true }; const int N = 72, M2 = 40; const float R = 520, H = 780, Foot = 40; float turn = Mathf.Atan2(1720, 640);
+            var k = new Kit { Chart = true }; const int N = 120, M2 = 64; const float R = 690, H = 830, Foot = 30; float turn = Mathf.Atan2(-MZ, -MX);
             float Bump(float a, float b) => Mathf.Sin(a * 9 + b * 5) * 0.5f + Mathf.Sin(a * 23 - b * 13 + 1) * 0.3f + Mathf.Sin(a * 41 + b * 29) * 0.2f;
             Vector3 At(int i, int j)
             {
-                float a = i % N * Mathf.PI * 2 / N, t = j / (float)M2, f = a - turn, side = 1 / (Mathf.Abs(Mathf.Cos(f)) + Mathf.Abs(Mathf.Sin(f))), r = R * (0.6f * (1 - t) + 0.4f * Mathf.Pow(1 - t, 3)); if (t > 0.76f && t < 0.9f) r *= 1 + 0.16f * Mathf.Sin((t - 0.76f) / 0.14f * Mathf.PI); r *= side * (1 + 0.075f * Bump(a, t * 3) * (1 - t * 0.4f)); float lean = 46 * t * t * t;
-                return P(MX - lean + Mathf.Cos(a) * r, Foot + H * t + 9 * Bump(a * 2, t * 9) * (1 - t), MZ + lean * 0.2f + Mathf.Sin(a) * r);
+                float a = i % N * Mathf.PI * 2 / N, t = j / (float)M2, f = a - turn, c = Mathf.Abs(Mathf.Cos(f)), d = Mathf.Abs(Mathf.Sin(f)), side = 1 / (c + d) * (1 - 0.1f * Mathf.Min(1, 4 * c * d) * (1 - t)), r = R * (0.56f * (1 - t) + 0.44f * Mathf.Pow(1 - t, 3.2f));
+                r *= 1 + 0.2f * Mathf.Exp(-(t - 0.86f) * (t - 0.86f) / 0.0032f) - 0.12f * Mathf.Exp(-(t - 0.72f) * (t - 0.72f) / 0.005f); r *= side * (1 + 0.05f * Bump(a, t * 4)); float lean = 78 * t * t * t * t;
+                return P(MX - lean * 0.94f + Mathf.Cos(a) * r, Foot + H * t + 7 * Bump(a * 2, t * 9) * (1 - t), MZ + lean * 0.35f + Mathf.Sin(a) * r);
             }
-            var dark2 = EuroTex.Stone("#5E5A55", 3); var pale2 = EuroTex.Stone("#77726A", 3); var d = new System.Random(12);
+            var dark2 = M("#3E3C3A", 0.05f); var mid2 = M("#55514C", 0.05f); var pale2 = M("#6A655E", 0.05f);
             for (int j = 0; j < M2; j++) for (int i = 0; i < N; i++)
             {
-                Vector3 a = At(i, j), b = At(i, j + 1), c = At(i + 1, j + 1), e = At(i + 1, j); float t = j / (float)M2, f = Mathf.Repeat((i + 0.5f) * Mathf.PI * 2 / N - turn, Mathf.PI / 2) / (Mathf.PI / 2), up = Vector3.Cross(b - a, e - a).normalized.y; float w = Mathf.Sin(i * 1.7f + j * 0.35f) * 0.5f + Mathf.Sin(j * 1.9f + i * 0.3f) * 0.5f + (float)d.NextDouble() * 0.7f - 0.35f;
-                bool white2 = t < 0.2f + 0.05f * w || w > 0.62f - Mathf.Max(0, 0.3f - t) || f < 0.09f && w > 0.05f || t > 0.9f && w > 0.1f; k.Quad(white2 ? snow : w < -0.3f ? dark2 : pale2, a, b, c, e, new Vector2(i, j) * 2, new Vector2(i, j + 1) * 2, new Vector2(i + 1, j + 1) * 2, new Vector2(i + 1, j) * 2);
+                Vector3 a = At(i, j), b = At(i, j + 1), c = At(i + 1, j + 1), e = At(i + 1, j); float t = (j + 0.5f) / M2, g = (i + 0.5f) * Mathf.PI * 2 / N, f = Mathf.Repeat(g - turn, Mathf.PI / 2) / (Mathf.PI / 2);
+                // Snow lies on the ledges, which run across and dip a little, in the gullies, and thick at the foot; the north side holds more.
+                bool north = Mathf.Repeat(g - turn, Mathf.PI * 2) < Mathf.PI; float ledge = Mathf.Sin(t * 74 + f * 5 + Mathf.Sin(g * 7) * 1.4f), patch = Mathf.Sin(g * 5 + t * 6) * 0.5f + Mathf.Sin(g * 13 - t * 17 + 2) * 0.35f + Mathf.Sin(g * 29 + t * 11) * 0.15f, gully = Mathf.Sin(f * 21 + Mathf.Sin(t * 9) * 0.8f);
+                bool white2 = t < 0.2f + 0.07f * patch || ledge > 0.55f - 0.5f * patch + (t > 0.35f ? 0.18f : -0.25f) - (north ? 0.2f : 0) || gully > 0.86f && patch > -0.2f && t < 0.8f || t > 0.95f && north;
+                k.Quad(white2 ? snow : patch < -0.25f ? dark2 : patch < 0.2f ? mid2 : pale2, a, b, c, e, Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
             }
             k.Build(L.Root, "Matterhorn", false, true);
         }
@@ -117,14 +122,23 @@ namespace PocketPet
         IEnumerator Peaks()
         {
             float Ridge(float x, float z) { float a = 1 - Mathf.Abs(Mathf.Sin(x * 0.0029f + z * 0.0013f + 0.4f)), b = 1 - Mathf.Abs(Mathf.Sin(x * 0.0077f - z * 0.0041f + 2)), c = Mathf.Sin(x * 0.019f + z * 0.015f); return a * 0.6f + b * 0.32f + c * 0.08f; }
-            Beyond("The Pennine Alps", 2500, 78, (x, z) => { float h = 250 + 380 * Ridge(x, z) + 190 * Soft(-1400, -2300, z) * Soft(-300, 500, x); float d = new Vector2(x - MX, z - MZ).magnitude; h = Mathf.Lerp(70 + 30 * Ridge(x * 2, z * 2), h, Soft(480, 1150, d)); return Mathf.Lerp(h, 2, Soft(420, 60, Mathf.Abs(x + 60)) * Soft(700, 900, z)); }, (x, z, y, slope) => slope > 1.05f || slope > 0.8f && ((int)(x / 78) * 5 + (int)(z / 78) * 3) % 4 == 0 ? rock : snow); yield return null;
+            Beyond("The Pennine Alps", 2500, 56, (x, z) => { float h = 250 + 380 * Ridge(x, z) + 190 * Soft(-1400, -2300, z) * Soft(-300, 500, x); float d = new Vector2(x - MX, z - MZ).magnitude; h = Mathf.Lerp(70 + 30 * Ridge(x * 2, z * 2), h, Soft(560, 1250, d)); return Mathf.Lerp(h, 2, Soft(420, 60, Mathf.Abs(x + 60)) * Soft(700, 900, z)); }, (x, z, y, slope) => slope + 0.3f * Mathf.Sin(x * 0.011f + z * 0.017f) + 0.22f * Mathf.Sin(x * 0.031f - z * 0.023f + 1) > 1.16f ? rock : snow); yield return null;
+        }
+
+        /// One crag: rough all round, ledges in it, snow on its head.
+        void Crag(Kit k, float x, float z, float rx, float rz, float foot, float top, int seed)
+        {
+            const int N = 18; int J = Mathf.Max(4, Mathf.RoundToInt((top - foot) / 2.2f)); var d = new System.Random(seed); var n = new float[N, J + 1]; for (int j = 0; j <= J; j++) for (int i = 0; i < N; i++) n[i, j] = (float)d.NextDouble();
+            Vector3 V(int i, int j) { i = (i + N) % N; float a = i * Mathf.PI * 2 / N, t = j / (float)J, r = 1 - 0.26f * t * t - 0.05f * (j % 3) + 0.16f * (n[i, j] - 0.5f) + 0.12f * (n[i, 0] - 0.5f); float sq = 1 / Mathf.Pow(Mathf.Pow(Mathf.Abs(Mathf.Cos(a)), 3) + Mathf.Pow(Mathf.Abs(Mathf.Sin(a)), 3), 1 / 3f); return P(x + Mathf.Cos(a) * rx * r * sq, Mathf.Lerp(foot, top, t) + (j == J ? (n[i, 1] - 0.5f) * 2.4f : (n[i, j] - 0.5f) * 0.9f), z + Mathf.Sin(a) * rz * r * sq); }
+            var head = P(x, top + 1.8f, z); for (int j = 0; j < J; j++) for (int i = 0; i < N; i++) { Vector3 a = V(i, j), b = V(i, j + 1), c = V(i + 1, j + 1), e = V(i + 1, j); float u = i * 0.55f, w = j * 0.6f; k.Quad(rock, a, b, c, e, new Vector2(u, w), new Vector2(u, w + 0.6f), new Vector2(u + 0.55f, w + 0.6f), new Vector2(u + 0.55f, w)); }
+            for (int i = 0; i < N; i++) k.Tri(snow, V(i, J), head, V(i + 1, J), Vector2.zero, Vector2.up, Vector2.right);
         }
 
         /// Where the river comes out of the rock: two cliffs hung with ice, and a fall between them.
         void Gorge()
         {
-            var k = K(20, -326); var d = new System.Random(6); foreach (int e in new[] { -1, 1 }) for (int i = 0; i < 9; i++) { float x = 20 + e * (9 + i % 3 * 6.4f), z = -324 - i / 3 * 9, h = 15 - i % 3 * 3.4f + i / 3 * 2 + (float)d.NextDouble() * 2; k.Block(rock, P(x, -3, z), new Vector3(8, h + 3, 11), d.Next(16) - 8, 0.3f); k.Dome(snow, P(x, h - 0.3f, z), 4.6f, 1.3f, 10, 3); if (i < 3) for (int j = 0; j < 5; j++) { float ix = x - 3 + j * 1.5f; k.Cyl(M("#CFE9F2", 0.85f), P(ix, h - 1.4f - j % 3 * 1.6f - 2, -318.2f), 0.02f, 2 + j % 3 * 1.6f, 6, true, 0.5f, 0.24f); } }
-            B(k, rock, 10, 30, -3, 13.4f, -350, -330); B(k, water, 13, 27, 13.4f, 13.6f, -350, -329.4f); for (int i = 0; i < 7; i++) B(k, i % 2 == 0 ? M("#E6F3F5", 0.6f) : M("#BFDDE0", 0.7f), 13 + i * 2, 15.2f + i * 2, Low - 0.4f, 13.5f - i % 3 * 0.2f, -329.7f + i % 2 * 0.16f, -329.2f + i % 2 * 0.2f); for (int i = 0; i < 14; i++) k.Dome(M("#EFF7F8", 0.3f), P(12 + i * 1.2f, Low - 0.2f, -327.4f + i % 3 * 1.4f), 1.3f, 0.7f, 8, 3); Solid(-6, -352, 46, -320);
+            var k = K(20, -326); foreach (int e in new[] { -1, 1 }) { Crag(k, 20 + e * 14, -336, 8.6f, 14, -3, 16, 5 + e); Crag(k, 20 + e * 21.5f, -331, 6, 10, -1, 9.5f, 9 + e); Crag(k, 20 + e * 19, -346, 8, 8, -1, 19, 15 + e); for (int j = 0; j < 9; j++) { float ix = 20 + e * (9.4f + j * 1.05f), len = 1.6f + j * 7 % 5 * 0.8f, y = 11.6f - j % 4 * 1.7f; k.Cyl(M("#CFE9F2", 0.85f), P(ix, y - len, -323.6f - j % 3 * 0.4f), 0.02f, len, 6, true, 0.5f, 0.24f); } }
+            B(k, rock, 10, 30, -3, 13.4f, -350, -330); B(k, water, 13, 27, 13.4f, 13.6f, -350, -329.4f); for (int i = 0; i < 7; i++) B(k, i % 2 == 0 ? M("#E6F3F5", 0.6f) : M("#BFDDE0", 0.7f), 13 + i * 2, 15.2f + i * 2, Low - 0.4f, 13.5f - i % 3 * 0.2f, -329.7f + i % 2 * 0.16f, -329.2f + i % 2 * 0.2f); for (int i = 0; i < 14; i++) k.Dome(M("#EFF7F8", 0.3f), P(12 + i * 1.2f, Low - 0.2f, -327.4f + i % 3 * 1.4f), 1.3f, 0.7f, 8, 3); Solid(-6, -352, 46, -322);
         }
 
         // ---------- The village ----------
@@ -135,7 +149,7 @@ namespace PocketPet
         void Church()
         {
             Piazza(-83, -165.5f, -6, -94.5f, 9, "#8B8D92", "#C9CCD1"); var s = At(-20, -138, -90); var k = K(-24, -138); var kn = K(-44, -138); var trim = EuroTex.Stone("#A8A498", 1.2f);
-            Nave(kn, s, plaster, trim, 9.5f, 9, 9.6f, 11.6f, 8, 46, true, 4); Belfry(k, s.In(0, 0, 4.4f), plaster, trim, 4.4f, 31, 4, true, false); Opening(k, s, 0, 0.1f, 2.6f, 4.8f, true, trim, wood, 0.5f); for (int f = 0; f < 4; f++) { var q = s.In(0, 0, 4.4f, f * 90).In(0, 0, -4.4f); k.Tube(dark, q.W(0, 21, 0), q.W(0, 21, -0.3f), 1.6f, 24); k.Tube(gold, q.W(0, 21, -0.32f), q.W(0, 22.2f, -0.34f), 0.1f, 4); k.Tube(gold, q.W(0, 21, -0.32f), q.W(0.8f, 20.6f, -0.34f), 0.12f, 4); for (int i = 0; i < 12; i++) { float a = i * Mathf.PI / 6; k.Box(gold, q.W(Mathf.Sin(a) * 1.34f, 21 + Mathf.Cos(a) * 1.34f, -0.34f), Vector3.one * 0.17f, q.Yaw, 1, true, true); } }
+            { var was = roof; roof = crust; Nave(kn, s, plaster, trim, 9.5f, 9, 9.6f, 11.6f, 8, 46, true, 4); roof = was; } Belfry(k, s.In(0, 0, 4.4f), plaster, trim, 4.4f, 31, 4, true, false); Opening(k, s, 0, 0.1f, 2.6f, 4.8f, true, trim, wood, 0.5f); for (int f = 0; f < 4; f++) { var q = s.In(0, 0, 4.4f, f * 90).In(0, 0, -4.4f); k.Tube(dark, q.W(0, 21, 0), q.W(0, 21, -0.3f), 1.6f, 24); k.Tube(gold, q.W(0, 21, -0.32f), q.W(0, 22.2f, -0.34f), 0.1f, 4); k.Tube(gold, q.W(0, 21, -0.32f), q.W(0.8f, 20.6f, -0.34f), 0.12f, 4); for (int i = 0; i < 12; i++) { float a = i * Mathf.PI / 6; k.Box(gold, q.W(Mathf.Sin(a) * 1.34f, 21 + Mathf.Cos(a) * 1.34f, -0.34f), Vector3.one * 0.17f, q.Yaw, 1, true, true); } }
             { var o = s.W(0, 32.6f, 4.4f); k.Cyl(slate, o, 5.6f, 3, 8, false, 0.5f, 3.4f); k.Cyl(slate, o + Vector3.up * 3, 3.4f, 15, 8, false, 0.5f, 0.06f); k.Cyl(snow, o + Vector3.up * 3.1f, 3.3f, 5, 8, false, 0.5f, 2.2f); k.Tube(gold, o + Vector3.up * 17.6f, o + Vector3.up * 20.4f, 0.07f, 5); k.Box(gold, o + Vector3.up * 19.4f, new Vector3(0.1f, 0.12f, 1), 0, 1, true, true); }
             // The climbers' graves.
             for (int i = 0; i < 24; i++) { float x = -76 + i % 12 * 4.6f, z = i < 12 ? -160.4f : -154.4f; var q = K(x, z); q.Box(rock, P(x, 0.6f, z), new Vector3(0.9f, 1.3f + i % 3 * 0.3f, 0.3f), Quaternion.Euler(0, i * 13 % 12 - 6, i % 5 - 2), Vector2.one, true, true); q.Dome(snow, P(x, 1.2f + i % 3 * 0.15f, z), 0.46f, 0.2f, 8, 2); if (i % 3 == 0) { q.Tube(wood, P(x - 0.1f, 0.5f, z + 0.2f), P(x + 0.24f, 1.4f, z + 0.2f), 0.025f, 5); q.Tube(steel, P(x + 0.02f, 1.42f, z + 0.2f), P(x + 0.46f, 1.32f, z + 0.2f), 0.022f, 5); } else if (i % 3 == 1) q.Ring(M("#C98A2E", 0.2f), P(x, 0.9f, z + 0.18f), 0.2f, 0.08f, 10); Solid(x - 0.5f, z - 0.2f, x + 0.5f, z + 0.3f); }
@@ -198,7 +212,7 @@ namespace PocketPet
                 if (Mathf.RoundToInt(s / 4) % 8 == 4 && !(s < 104) && s < len - 60) { var p = Q(s, 2.9f, 0); var g = p - P(0, 0, 0); if (!street) { k.Cyl(steel, p, 0.12f, 5.6f, 7); k.Tube(steel, p + Vector3.up * 5.3f, Q(s, 0, 5.3f), 0.05f, 5); if (!deck) Solid(g.x - 0.2f, g.z - 0.2f, g.x + 0.2f, g.z + 0.2f); } } if (s > 0) k.Tube(iron, Q(s, 0, 5.1f), Q(e, 0, 5.1f), 0.025f, 3, false); if (++made % 60 == 0) yield return null;
             }
             // The bridge's piers and arches.
-            { float s0 = -1, s1 = -1; for (float s = 0; s < len; s += 1) if (On(s)) { if (s0 < 0) s0 = s; s1 = s; } int n = Mathf.Max(2, Mathf.RoundToInt((s1 - s0) / 13)); for (int i = 0; i <= n; i++) { float s = Mathf.Lerp(s0, s1, i / (float)n); var p = Rack(s, out var d); float g = Height(p.x, p.y), y = Rise(s) - 1.1f; if (y - g > 1) { K(p.x, p.y).Block(rock, P(p.x, g - 1, p.y), new Vector3(4.6f, y - g + 1.1f, 2.6f), Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg, 0.4f); SolidPoly(p.x, p.y, 2.2f, 4, 45); } if (i == n) break; float e2 = Mathf.Lerp(s0, s1, (i + 1f) / n); for (int j = 0; j < 8; j++) { float t = (j + 0.5f) / 8, a = Mathf.Lerp(s, e2, t), drop = 5.2f * (1 - Mathf.Sqrt(Mathf.Max(0, 1 - (2 * t - 1) * (2 * t - 1)))); var c = Q(a, 0, -1.1f - drop / 2); if (Height(c.x - OX, c.z - OZ) > c.y - drop / 2) continue; K(p.x, p.y).Box(rock, c, new Vector3(4.6f, drop + 0.1f, (e2 - s) / 8 + 0.06f), Quaternion.LookRotation(Q(a + 1, 0, 0) - Q(a - 1, 0, 0)), Vector2.one * 0.5f, true, true); } } }
+            { float s0 = -1, s1 = -1; for (float s = 0; s < len; s += 1) if (On(s)) { if (s0 < 0) s0 = s; s1 = s; } int n = Mathf.Max(2, Mathf.RoundToInt((s1 - s0) / 13)); for (int i = 0; i <= n; i++) { float s = Mathf.Lerp(s0, s1, i / (float)n); var p = Rack(s, out var d); float g = Height(p.x, p.y), y = Rise(s) - 1.1f; if (y - g > 1) { K(p.x, p.y).Block(rock, P(p.x, g - 1, p.y), new Vector3(4.6f, y - g + 1.1f, 2.6f), Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg, 0.4f); { var u = new Vector2(d.y, -d.x).normalized * 2.25f; var v = d.normalized * 1.25f; SolidShape(new[] { p - u - v, p + u - v, p + u + v, p - u + v }, 0.4f); } } if (i == n) break; float e2 = Mathf.Lerp(s0, s1, (i + 1f) / n); for (int j = 0; j < 8; j++) { float t = (j + 0.5f) / 8, a = Mathf.Lerp(s, e2, t), drop = 5.2f * (1 - Mathf.Sqrt(Mathf.Max(0, 1 - (2 * t - 1) * (2 * t - 1)))); var c = Q(a, 0, -1.1f - drop / 2); if (Height(c.x - OX, c.z - OZ) > c.y - drop / 2) continue; K(p.x, p.y).Box(rock, c, new Vector3(4.6f, drop + 0.1f, (e2 - s) / 8 + 0.06f), Quaternion.LookRotation(Q(a + 1, 0, 0) - Q(a - 1, 0, 0)), Vector2.one * 0.5f, true, true); } } }
         }
         static bool On(float s) { var p = Rack(s, out _); return p.y < -168 && p.y > -258 && s < RackLen * 0.6f; }
 
@@ -265,7 +279,7 @@ namespace PocketPet
         /// Riffelsee: a dark lake that isn't frozen yet, with the mountain upside down in it if you stand right.
         void Riffel()
         {
-            const float Y = Lake; var k = K(371, -666); var shape = new List<Vector2>(); for (int i = 0; i < 28; i++) { float a = i * Mathf.PI / 14, r = 26 + 4 * Mathf.Sin(a * 3) + 3 * Mathf.Sin(a * 2 + 1); shape.Add(new Vector2(371 + Mathf.Cos(a) * r * 1.2f, -666 + Mathf.Sin(a) * r)); } var still = M("#2E5468", 0.97f); var c = P(371, Y + 0.06f, -666); for (int i = 0; i < 28; i++) { var a = shape[i]; var b = shape[(i + 1) % 28]; k.Tri(still, c, P(b.x, Y + 0.06f, b.y), P(a.x, Y + 0.06f, a.y), Vector2.zero, Vector2.up, Vector2.right); float s = 0.5f + i * 7 % 5 * 0.2f; k.Dome(i % 3 == 0 ? snow : rock, P(a.x, Y - 0.1f, a.y), s, s * 0.8f, 7, 3); k.Dome(snow, P((a.x + b.x) / 2, Y - 0.1f, (a.y + b.y) / 2), 1.6f, 0.4f, 9, 3); k.Dome(ice, P(Mathf.Lerp(a.x, 371, 0.06f), Y + 0.03f, Mathf.Lerp(a.y, -666, 0.06f)), 2, 0.07f, 9, 2); } SolidShape(shape, 1);
+            const float Y = Lake; var k = K(371, -666); var shape = new List<Vector2>(); for (int i = 0; i < 28; i++) { float a = i * Mathf.PI / 14, r = 26 + 4 * Mathf.Sin(a * 3) + 3 * Mathf.Sin(a * 2 + 1); shape.Add(new Vector2(371 + Mathf.Cos(a) * r * 1.2f, -666 + Mathf.Sin(a) * r)); } var still = M("#2E5468", 0.97f); var c = P(371, Y + 0.06f, -666); for (int i = 0; i < 28; i++) { var a = shape[i]; var b = shape[(i + 1) % 28]; k.Tri(still, c, P(b.x, Y + 0.06f, b.y), P(a.x, Y + 0.06f, a.y), Vector2.zero, Vector2.up, Vector2.right); float s = 0.5f + i * 7 % 5 * 0.2f; k.Dome(i % 3 == 0 ? snow : rock, P(a.x, Y - 0.1f, a.y), s, s * 0.8f, 7, 3); k.Dome(snow, P((a.x + b.x) / 2, Y - 0.1f, (a.y + b.y) / 2), 1.6f, 0.4f, 9, 3); k.Dome(ice, P(Mathf.Lerp(a.x, 371, 0.06f), Y + 0.03f, Mathf.Lerp(a.y, -666, 0.06f)), 2, 0.07f, 9, 2); } for (int i = 0; i < 28; i++) shape[i] = Vector2.Lerp(shape[i], new Vector2(371, -666), 0.02f); SolidShape(shape, 0.4f);
             Town.EuroBenchAt(L, G(346, -636), 20, false); Town.EuroBenchAt(L, G(398, -634), -20, false); Someone(350, Y + 0.03f, -637, 200); Someone(351.4f, Y + 0.03f, -637.4f, 190);
         }
 
