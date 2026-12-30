@@ -29,21 +29,21 @@ PASS  the phone rings  ()
       part 2 done in 10 s
       sent back (1) in part 3, "Keep them off Bear.  Wave 1 of 3"
 PASS  back at the checkpoint  (hp 100, 0 m off)
-PASS  Last Crew, Last Plan can be played through  (medals 14, 1 sent back, 70 s, 15 pictures)
+PASS  Last Crew, Last Plan can be played through  (medals 14, 1 sent back, 69 s, 15 pictures)
 PASS  nothing of yours is touched  ($600 and $48000)
 PASS  a finished one can be played again  ()
 PASS  and put down again  ()
 PASS  no leftovers  ()
 ERROR  Error: [PocketPet] Glitch in AirportTick: IndexOutOfRangeException: Index was outside the bounds of the array.
 System.IndexOutOfRangeException: Index was outside the bounds of the array.
-  at PocketPet.Town.Fir (PocketPet.Kit green, PocketPet.Kit white, UnityEngine.Vector3 at, System.Single tall, System.Single wide, System.Int32 seed, System.Int32 whorls, System.Single snow, System.Boolean plain) [0x00110] in <f3ee692259d04a1da9679cc622a61010>:0 
-  at PocketPet.Town+<MtCourtSteps>d__2820.MoveNext () [0x005f8] in <f3ee692259d04a1da9679cc622a61010>:0 
-  at PocketPet.Town+<InTurn>d__1733.MoveNext () [0x00041] in <f3ee692259d04a1da9679cc622a61010>:0 
-  at PocketPet.Town.ParcelStep (PocketPet.Town+Parcel s) [0x000c0] in <f3ee692259d04a1da9679cc622a61010>:0 
-  at PocketPet.Life.WestParcelsTick (UnityEngine.Vector3 at, System.Boolean there, System.Single budget) [0x0013b] in <f3ee692259d04a1da9679cc622a61010>:0 
-  at PocketPet.Life.WestDrive (UnityEngine.Vector3 me) [0x0022a] in <f3ee692259d04a1da9679cc622a61010>:0 
-  at PocketPet.Life.AirportTick () [0x000bd] in <f3ee692259d04a1da9679cc622a61010>:0 
-  at PocketPet.Life.Update () [0x00bb2] in <f3ee692259d04a1da9679cc622a61010>:0 
+  at PocketPet.Town.Fir (PocketPet.Kit green, PocketPet.Kit white, UnityEngine.Vector3 at, System.Single tall, System.Single wide, System.Int32 seed, System.Int32 whorls, System.Single snow, System.Boolean plain) [0x0011a] in <d881db3aba5446818dc73d07bfb4d717>:0 
+  at PocketPet.Town+<MtCourtSteps>d__2821.MoveNext () [0x005f8] in <d881db3aba5446818dc73d07bfb4d717>:0 
+  at PocketPet.Town+<InTurn>d__1734.MoveNext () [0x00041] in <d881db3aba5446818dc73d07bfb4d717>:0 
+  at PocketPet.Town.ParcelStep (PocketPet.Town+Parcel s) [0x000c0] in <d881db3aba5446818dc73d07bfb4d717>:0 
+  at PocketPet.Life.WestParcelsTick (UnityEngine.Vector3 at, System.Boolean there, System.Single budget) [0x0013b] in <d881db3aba5446818dc73d07bfb4d717>:0 
+  at PocketPet.Life.WestDrive (UnityEngine.Vector3 me) [0x0022a] in <d881db3aba5446818dc73d07bfb4d717>:0 
+  at PocketPet.Life.AirportTick () [0x000bd] in <d881db3aba5446818dc73d07bfb4d717>:0 
+  at PocketPet.Life.Update () [0x00bb2] in <d881db3aba5446818dc73d07bfb4d717>:0 
 
 FAIL  no errors  (1)
 1 FAILED
