@@ -15,7 +15,7 @@ PASS and she goes
 PASS an officer and a dog
 PASS they went home
 PASS in the chair
-PASS the cross points at runway 36 of Eastgate International
+PASS the cross points at runway 18 of Eastgate International
 PASS they're on the radar
 PASS in the plane they really fly: 737
 PASS their tag is up, and you can clear them
@@ -31,4 +31,9 @@ PASS a plane it doesn't know still shows
 PASS out of the chair, and they know
 PASS in the plane
 PASS a microphone, because somebody you know is up there
-FAIL broke: NullReferenceException: Object reference not set to an instance of an object PocketPet.Life+<>c__DisplayClass9435_0.<TalkDial>b__2 () (at <ade83e062eb44727940513dba6e806dd>:0)
+PASS fog up to the glass, and they've been asked
+PASS cleared, and the arrow points there
+FAIL down through it, together: $0
+PASS and the microphone goes when they do
+PASS nonsense on the radio does nothing
+3 FAILED
