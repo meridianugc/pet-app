@@ -26,18 +26,6 @@ namespace PocketPet
 
         // ---------- There and back ----------
 
-        /// From the phone: Harrow has a job.
-        void OpenHarrow()
-        {
-            Hud.OpenDial("Harrow Group", new List<RadialDial.Item>
-            {
-                new RadialDial.Item { Label = "Fly to Karsa", Icon = "airplane", Tag = "+$" + KarsaPay.ToString("N0"), Sub = "One street, four of ours with you. Clear it to the clock tower", Pick = () => GoToKarsa(false) },
-                new RadialDial.Item { Label = "Karsa at night", Art = Icons.Get("goggles"), Tag = "+$" + (KarsaPay + NightPay).ToString("N0"), Sub = "The same street in the dark. You get the goggles", Pick = () => GoToKarsa(true) },
-                new RadialDial.Item { Label = "Your rifle", Art = GunArt.Shape("m4a1"), Sub = "Sights, barrels, grips and magazines, before you fly", Pick = () => OpenGunBench(new List<int> { GunKey("m4a1") }, GunKey("m4a1")) },
-                new RadialDial.Item { Label = "Not today", Icon = "door", Pick = () => { } },
-            }, new RadialDial.Options { Icon = "shield", Text = "\"Karsa, in Varos. The Ash Column held this street until last week, and we've been told it's empty. Walk it to the clock tower and make sure.\"" });
-        }
-
         const int NightPay = 900; bool karsaNight;
 
         void GoToKarsa(bool night = false)
@@ -83,7 +71,7 @@ namespace PocketPet
         /// All of it goes: the street, the light, the squad, the kit.
         void HomeFromKarsa()
         {
-            if (!OnContract) return;
+            if (!OnContract) return; LakeGone();
             EndMission(); ClearSquad(); ClearFoes(); KiteGone(); RadioGone(); NoOpenings(); plateUntil = 0; deaf = 0; gogglesOn = false; Save.armor = Mathf.Min(Save.armor, armorHome);
             if (karsaDust != null) Destroy(karsaDust.gameObject); if (karsaSmoke != null) Destroy(karsaSmoke.gameObject); karsaDust = karsaSmoke = null;
             Deployed = false; OnContract = false; gunOut = false; firing = false; reloadUntil = 0;
@@ -99,6 +87,7 @@ namespace PocketPet
         /// Gone down on a contract: Harrow flies you home.
         void KarsaDown()
         {
+            if (lakeOn) { Gore.Clean(You.Look); Save.hp = 100; LakeGo(lakeDay); return; }
             Gore.Clean(You.Look); Save.hp = 65; Save.armor = 0; HomeFromKarsa(); Sfx("ui_error_004", 0.6f);
             Hud.OpenDial("Medevac", new List<RadialDial.Item> { new RadialDial.Item { Label = "Back on my feet", Icon = "hospital", Pick = () => { } } },
                 new RadialDial.Options { Icon = "hospital", MustPick = true, Text = "Vance has you by the vest and she's dragging you backwards, still shooting. Then rotor wash, and nothing.\n\nYou wake up at home. No pay for that one. The street is still there." });
@@ -142,7 +131,7 @@ namespace PocketPet
         void KarsaMark()
         {
             karsaMarks.Clear(); foreach (var a in squad) if (!a.Down) karsaMarks.Add((a.Body.transform.position, MarkSquad, false));
-            foreach (var f in foes) if (f.Active && f.Team == 2 && Time.time - f.LastShot < 1.6f) karsaMarks.Add((f.Pos, MarkFoe, false));
+            foreach (var f in foes) if (f.Active && f.Team == 2 && (Time.time - f.LastShot < 1.6f || RoleIs(Pointman) && (f.Pos - You.transform.position).sqrMagnitude < 18 * 18)) karsaMarks.Add((f.Pos, MarkFoe, false));
             if (objBeacon != null && objBeacon.activeSelf)
             {
                 karsaMarks.Add((objBeacon.transform.position, MarkGoal, true)); var m = objBeacon.transform.Find("Mark");
@@ -168,6 +157,7 @@ namespace PocketPet
 
         void KarsaTick(float dt)
         {
+            if (lakeOn) { LakeTick(dt); return; }
             float since = Time.time - stageAt; var me = You.transform.position; float z = me.z - deployMap.O.z; int left = foes.FindAll(f => f.Team == 2 && f.Active && !(karsaHid.Contains(f) && (f.Pos - me).sqrMagnitude > 400)).Count;
             if (karsaDust != null) karsaDust.transform.position = me + Flat(Rig.Cam.transform.forward).normalized * 5 + Vector3.up * 2;
             KiteTick(dt); KarsaMark();

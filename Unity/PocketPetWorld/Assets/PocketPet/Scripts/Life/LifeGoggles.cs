@@ -15,7 +15,7 @@ namespace PocketPet
 
         void NightTick(bool show)
         {
-            if (lateGun == null) { lateGun = gameObject.AddComponent<LateGun>(); lateGun.Late = () => { GunPartsLate(); NightLate(); }; }
+            if (lateGun == null) { lateGun = gameObject.AddComponent<LateGun>(); lateGun.Late = () => { DropLate(); GunPartsLate(); NightLate(); }; }
             bool can = NightKit; if (!can) gogglesOn = false;
             if (goggleImg == null) { if (!can || !show) return; Hud.RoundButton(Hud.Safe, "goggles", HudDark, Color.white, 80, PressGoggles, out goggleImg); AtLeft(goggleImg, 150, 535, 40); Hud.AddCaption(goggleImg.transform, "Goggles"); }
             Show(goggleImg, can && show); goggleImg.color = gogglesOn ? Shapes.Hex("#2F7A45") : HudDark;

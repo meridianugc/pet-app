@@ -19,7 +19,7 @@ namespace PocketPet
         readonly List<(Vector3 at, float until, ParticleSystem cloud)> smokes = new List<(Vector3, float, ParticleSystem)>(); readonly List<Image> droneTags = new List<Image>();
         Transform supplyCrate, crateChute; Vector3 crateAt; float crateFall = -1; const float SmokeWide = 4.4f;
 
-        void RadioFresh() { for (int i = 0; i < 5; i++) callsLeft[i] = FieldCalls[i].most; marking = -1; droneUntil = 0; }
+        void RadioFresh() { for (int i = 0; i < 5; i++) callsLeft[i] = FieldCalls[i].most + (i == 0 && RoleIs(DroneHand) ? 3 : 0); marking = -1; droneUntil = 0; }
 
         void PressRadio()
         {
@@ -52,7 +52,7 @@ namespace PocketPet
             if (callsLeft[(int)c] <= 0) return; callsLeft[(int)c]--;
             switch (c)
             {
-                case Call.Drone: Radio("Harrow", "Two-One, eyes are over you now.", 2.4f); droneUntil = Time.time + 25; break;
+                case Call.Drone: Radio("Harrow", "Two-One, eyes are over you now.", 2.4f); droneUntil = Time.time + (RoleIs(DroneHand) ? 45 : 25); break;
                 case Call.Smoke: Radio("Harrow", "Two-One, smoke on its way.", 2); StartCoroutine(SmokeDown(at)); break;
                 case Call.Mortars: Radio("Harrow", "Rounds out. Keep your heads down.", 2.6f); StartCoroutine(MortarsDown(at)); break;
                 case Call.Kite: SendKite(); break;

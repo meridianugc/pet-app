@@ -284,6 +284,8 @@ namespace PocketPet
         public bool armyHonor;
         public string armyRoute = "";
         public int contracts;                            // jobs done for the Harrow Group
+        // Selection at Dry Lake: the next day to do (9 = all done), your best score for each, what you're paid a day, your roles, and whether their man at the range has found you.
+        public int lakeDay, dayRate, role = -1, role2 = -1; public int[] lakeScores = new int[9]; public bool harrowCard;
         public int armyMissions, armyIssued = -1;        // deployments done; a rifle lent for one (taken back when you fly home)
         public List<string> armyMedals = new List<string>();
         // Veterans: the tier earned on discharge (0 none, 1 enlisted, 2 NCO, 3 officer, 4 Colonel, 5 General), the rank held, the day.

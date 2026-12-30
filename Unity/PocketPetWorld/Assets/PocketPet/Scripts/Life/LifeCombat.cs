@@ -170,7 +170,7 @@ namespace PocketPet
             if (ShopIn != null) ShopIn.Daylight(darkness);
             OutfittersTick();
 
-            bool onFoot = !InCar && !InTank && !InHeli && !InShip && !InJet && !InPlane && Hud.Walking && creator == null && !Sniping;
+            bool onFoot = !lakeRide && !InCar && !InTank && !InHeli && !InShip && !InJet && !InPlane && Hud.Walking && creator == null && !Sniping;
             bool show = !fistsOn && !InLockup && !InPrison && (CanFight || Deployed || Save.dealOn || Fought) && onFoot && !Hud.Busy && (Deployed || !AtWork && (rangeOn || UnderFight && !garageRide || RaidHere || InTower || ShopFight || (ShopIn == null && You.InTown(You.transform.position))));
             if (combatUi.gameObject.activeSelf != show) combatUi.gameObject.SetActive(show);
             if (!show) firing = false;
@@ -483,6 +483,7 @@ namespace PocketPet
 
                 if (f.Down)
                 {
+                    if (paintOn) continue;      // paint: out, not dead, and sitting there with both hands up
                     // Down for good. The body stays on the street until it cleans itself up.
                     FallTick(f, dt);
                     if (Time.time - f.DownAt > 200) { Remove(f); foes.RemoveAt(i); }
@@ -694,7 +695,7 @@ namespace PocketPet
 
         void HitFoe(Foe f, float dmg, Vector3 at, BodyParts.Part part = BodyParts.Part.Chest)
         {
-            if (f.Body == null || f.Down) return;
+            if (f.Body == null || f.Down) return; if (paintOn && f.Team == 2) { PaintOut(f, at, dmg); return; }
             var dir = ShotDir(at);
             f.HitAt = at; f.HitDir = dir; f.HitPower = lastShotPower;
             f.Place = You.transform.position;
@@ -791,7 +792,7 @@ namespace PocketPet
             if (InHeli) { HurtRig(myHeli, dmg * 1.2f, at); return; }
             if (InShip) { HurtRig(myShip, dmg, at); return; }
             if (InJet) { HurtPlane(myJet, dmg * 0.2f, at); return; }
-            if (dying) return;
+            if (dying) return; if (paintOn) { PaintYou(at); return; }
             lastHurtAt = Time.time;
             bool vestHit = Save.armor > dmg * 0.5f;
             if (Save.armor > 0) { float soak = Mathf.Min(Save.armor, dmg * 0.7f); Save.armor -= soak; dmg -= soak; if (Save.armor <= 0.5f) { Save.armor = 0; Toast("Your vest is shot through.", true); } }
