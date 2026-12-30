@@ -4,15 +4,15 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 108 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    cabin0 ride Garage to Home took 8.9 s
+ok    cabin0 ride Garage to Home took 8.7 s
 ok    up in Snowberry A-frame
-ok    cabin0 ride Home to Garage took 11.0 s
+ok    cabin0 ride Home to Garage took 10.9 s
 ok    back at the cars
 ok    cabin0 ride Garage to Vault took 6.0 s
 ok    in the vault
 ok    cabin0 ride Vault to Garage took 5.0 s
 ok    up from the vault
-ok    cabin0 ride Garage to Warehouse took 12.0 s
+ok    cabin0 ride Garage to Warehouse took 12.3 s
 ok    in the warehouse
 ok    cabin0 ride Warehouse to Tunnel took 0.0 s
 ok    in the station
@@ -24,9 +24,9 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 109 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    cabin1 ride Garage to Home took 8.6 s
+ok    cabin1 ride Garage to Home took 8.7 s
 ok    up in Fir Hollow A-frame
-ok    cabin1 ride Home to Garage took 11.0 s
+ok    cabin1 ride Home to Garage took 10.9 s
 ok    back at the cars
 ok    cabin1 ride Garage to Vault took 6.0 s
 ok    in the vault
@@ -39,7 +39,7 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 110 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    cabin2 ride Garage to Home took 8.6 s
+ok    cabin2 ride Garage to Home took 8.7 s
 ok    up in Aspen Ridge A-frame
 ok    cabin2 ride Home to Garage took 11.0 s
 ok    back at the cars
@@ -54,7 +54,7 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 111 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    cabin3 ride Garage to Home took 8.6 s
+ok    cabin3 ride Garage to Home took 8.7 s
 ok    up in Lookout A-frame
 ok    cabin3 ride Home to Garage took 11.0 s
 ok    back at the cars
@@ -69,9 +69,9 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 112 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    cabin4 ride Garage to Home took 8.6 s
+ok    cabin4 ride Garage to Home took 8.7 s
 ok    up in Bear Creek Lodge
-ok    cabin4 ride Home to Garage took 11.0 s
+ok    cabin4 ride Home to Garage took 10.9 s
 ok    back at the cars
 ok    cabin4 ride Garage to Vault took 6.0 s
 ok    in the vault
@@ -84,7 +84,7 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 113 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    cabin5 ride Garage to Home took 8.6 s
+ok    cabin5 ride Garage to Home took 8.7 s
 ok    up in Elk Ridge Lodge
 ok    cabin5 ride Home to Garage took 11.0 s
 ok    back at the cars

@@ -38,12 +38,12 @@ namespace PocketPet
         void OpenBasementPad(Basement b)
         {
             if (garageRide || InCar) return;
-            if (b.Id != Basement.FirstId) { OpenHomePad(b, null, HomeStop.Garage); return; }
-            const int kind = 1; bool mine = TowerOpen(kind);
+            if (b.Tower < 0) { OpenHomePad(b, null, HomeStop.Garage); return; }
+            int kind = b.Tower; bool mine = TowerOpen(kind);
             Hud.OpenModal(TowerName(kind) + " · elevator", new Vector2(1300, 790), out var body);
             FloorPad(body, f => f == 1 ? "L" : f.ToString(), f => FloorLabel(kind, f), f => f != 1 && !mine, f =>
             {
-                if (f != 1 && !mine) { Toast("That floor needs a resident's key card. The lobby is open to everyone.", true); return; }
+                if (f != 1 && !mine) { Toast("That floor needs a key card. The lobby is open to everyone.", true); return; }
                 Hud.CloseModal(); StartCoroutine(RideSafely(RideFromGarage(b, f)));
             }, 0, () => { });
         }
@@ -72,7 +72,7 @@ namespace PocketPet
 
         IEnumerator RideFromGarage(Basement b, int floor)
         {
-            const int kind = 1; var v = BasementView.Of(b);
+            int kind = b.Tower; var v = BasementView.Of(b);
             if (garageRide || towerRide || InCar || v == null) yield break;
             garageRide = true; You.ResetAll(); You.Drive(Vector3.zero);
             yield return BasementDoors(v, 1);
@@ -102,7 +102,7 @@ namespace PocketPet
             if (from > 1) yield return TowerRun(from, 1, false, true);
             Tower.TowerRide(false, 1);
             LeaveTower(); towerRide = false; garageRide = true;
-            Basement.Riding = true; Basement.Here = b; ParkingGarage.FootY = b.Origin.y + CabCut; You.Place(b.LiftCab, b.LiftOut);
+            Basement.Riding = true; Basement.Here = b; v.Wake(true); ParkingGarage.FootY = b.Origin.y + CabCut; You.Place(b.LiftCab, b.LiftOut);
             v.Hold = 0; var lp = v.Cab.localPosition; lp.y = CabCut; v.Cab.localPosition = lp;
             Rig.ShoulderFrom(b.LiftOut); Rig.Snap(); RideLabel(true, 0, false);
             yield return BasementCab(v, CabCut, -b.Deep, 2.4f, false);

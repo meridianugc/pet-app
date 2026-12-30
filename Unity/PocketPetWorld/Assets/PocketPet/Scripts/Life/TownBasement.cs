@@ -26,19 +26,23 @@ namespace PocketPet
         {
             float X = b.RampX, W = b.Wall, curb = float.NaN, up = b.Far ? 0.1f : 0.045f;      // (the sidewalks abroad are higher)
             for (float z = b.RampA - 1.2f; z > b.Street - 8 && float.IsNaN(curb); z -= 0.05f) if (OnRoad(b.World(X, 0, z))) curb = z;
-            var g = new GameObject(b.Name + " driveway").transform; g.SetParent(parent, false); g.SetPositionAndRotation(b.Origin, b.Turn); var k = new Kit();
+            var g = new GameObject(b.Name + " driveway").transform; g.SetParent(parent, false); g.SetPositionAndRotation(b.Origin, b.Turn); var k = new Kit { OverRamps = true };
+            // Down a cobbled street (and on Montecielo's square) it is cobbled too.
+            var paving = b.Style == "roma" ? EuroTex.Cobble("#857D73") : b.Style == "stan" ? EuroTex.Cobble("#7A746E")
+                : b.Name.StartsWith("Torre") || b.Name.StartsWith("Casa Oltre") ? EuroTex.Cobble("#8F7E66")
+                : b.Style == "toscana" ? Surf.Get("gravel", "#C2AE8A") : b.Style == "stuga" ? Surf.Get("gravel", "#A39C90") : Asphalt0;      // out in the country, a gravel drive
             // Where there's no road it just runs out into the yard.
             float top = b.Far ? 0.125f : 0.112f, past = b.Far ? 0.36f : 0.1f;
             var steps = float.IsNaN(curb) ? new[] { (b.Street - 1, b.Street, 0.02f, up), (b.Street, b.RampA - 0.6f, up, up), (b.RampA - 0.6f, b.RampA, up, 0.045f) }
                 : new[] { (curb - 0.6f, curb - 0.08f, 0.026f, top), (curb - 0.08f, curb + past, top, top), (curb + past, curb + 0.7f, top, up), (curb + 0.7f, b.RampA - 0.4f, up, up), (b.RampA - 0.4f, b.RampA, up, 0.045f) };
             foreach (var (z0, z1, y0, y1) in steps)
             {
-                k.Face(Asphalt0, V(X - W, y0, z0), V(X - W, y1, z1), V(X + W, y1, z1), V(X + W, y0, z0), Vector2.one * 0.3f);
+                k.Face(paving, V(X - W, y0, z0), V(X - W, y1, z1), V(X + W, y1, z1), V(X + W, y0, z0), Vector2.one * 0.3f);
                 // Its edges, seen from the sidewalk.
                 foreach (int e in new[] { -1, 1 })
                 {
                     float x = X + e * W; Vector3 p0 = V(x, 0, z0), p1 = V(x, y0, z0), p2 = V(x, y1, z1), p3 = V(x, 0, z1); Vector2 T(Vector3 p) => new Vector2(p.z, p.y) / 2;
-                    if (e > 0) k.Quad(Asphalt0, p0, p1, p2, p3, T(p0), T(p1), T(p2), T(p3)); else k.Quad(Asphalt0, p3, p2, p1, p0, T(p3), T(p2), T(p1), T(p0));
+                    if (e > 0) k.Quad(paving, p0, p1, p2, p3, T(p0), T(p1), T(p2), T(p3)); else k.Quad(paving, p3, p2, p1, p0, T(p3), T(p2), T(p1), T(p0));
                 }
             }
             k.Build(g, "Driveway", false, true);
@@ -57,13 +61,13 @@ namespace PocketPet
 
         void BuildBasement(Basement b, Transform parent)
         {
-            string accentHex = b.Accent; float street = b.Street;
+            string accentHex = b.Accent; float street = b.Street; var st = GarageStyle.Of(b);
             var g = new GameObject(b.Name).transform; g.SetParent(parent, false); g.SetPositionAndRotation(b.Origin, b.Turn);
             float W = b.Wall, Dp = b.Deep, C = b.Ceiling;
-            var accent = Shapes.Mat(Shapes.Hex(accentHex), 0.45f); var gold = Shapes.Mat(Shapes.Hex("#C9A45C"), 0.85f); var stone = Surf.Get("ashlar", b.Stone); var trim = Surf.Get("ashlar", "#EAE3D3"); var conc = Surf.Get("concrete", "#D5D2CA"); var under = Surf.Get("concrete", "#B9B6AE");
+            var accent = Shapes.Mat(Shapes.Hex(accentHex), 0.45f); var gold = Shapes.Mat(Shapes.Hex(st.Metal), 0.85f); var stone = Surf.Get(st.Wall, b.Stone); var trim = Surf.Get(st.Trim, st.TrimHex); var conc = Surf.Get(st.Inside, st.InsideHex); var under = Surf.Get("concrete", "#B9B6AE");
             var floor = Surf.Get("concrete", "#83868C"); var ramp = Surf.Get("concrete", "#74777D"); var dark = Shapes.Mat(Shapes.Hex("#23262C"), 0.5f); var steel = Shapes.Mat(Shapes.Hex("#9AA1AB"), 0.7f); var white = Shapes.Mat(Shapes.Hex("#F4F4F0"), 0.3f); var yellow = Shapes.Mat(Shapes.Hex("#F6C531"), 0.35f);
-            var lamp = Shapes.Glow(Shapes.Hex("#FFF4DE")); var warm = Shapes.Glow(Shapes.Hex("#FFC98A")); var green = Shapes.Glow(Shapes.Hex("#3DDC97")); var red = Shapes.Glow(Shapes.Hex("#FF4A3D")); var oak = Surf.Get("timber", "#8A5E3C"); var marble = Surf.Get("marble", "#ECE7DC"); var pipe = Shapes.Mat(Shapes.Hex("#B53A2E"), 0.45f);
-            var k = new Kit(); var paint = new Kit(); var soft = new Kit(); var pool = new Material(Resources.Load<Material>("PocketPet/Particle")); { var c = Shapes.Hex("#FFE6C0"); c.a = 0.2f; Shapes.SetColor(pool, c); }
+            var lamp = Shapes.Glow(Shapes.Hex("#FFF4DE")); var warm = Shapes.Glow(Shapes.Hex(st.Glow)); var green = Shapes.Glow(Shapes.Hex("#3DDC97")); var red = Shapes.Glow(Shapes.Hex("#FF4A3D")); var oak = Surf.Get("timber", st.Slats); var marble = Surf.Get(st.Lobby, st.LobbyHex); var pipe = Shapes.Mat(Shapes.Hex("#B53A2E"), 0.45f);
+            var k = new Kit { OverRamps = true, Chart = true }; var paint = new Kit { OverRamps = true, Chart = true }; var soft = new Kit { OverRamps = true }; var pool = new Material(Resources.Load<Material>("PocketPet/Particle")); { var c = Shapes.Hex("#FFE6C0"); c.a = 0.2f; Shapes.SetColor(pool, c); }
             float X = b.RampX; Vector2 uv = Vector2.one * 0.3f;
             void Flat(Kit into, Material m, float x0, float z0, float x1, float z1, float y0, float y1 = float.NaN, bool down = false)
             {
@@ -94,24 +98,35 @@ namespace PocketPet
                     // A warm light let into the wall every few meters, washing down it.
                     if (i % 3 == 1 && ha < -1.1f) { k.Box(dark, V(X + s * (W - 0.02f), ha + 1.05f, a), V(0.06f, 0.2f, 0.5f), 0, 0.5f, true, true); k.Box(warm, V(X + s * (W - 0.05f), ha + 1.05f, a), V(0.03f, 0.1f, 0.4f), 0, 0.5f, true, true); }
                     if (roof) continue;
-                    // The coping round the cut, and a brass rail on it.
+                    // The coping round the cut, and the rail on it.
                     float o = X + s * (W + 0.4f); Side(trim, X + s * W, a, z, 0, 0.85f, 0, 0.85f, -s); Side(trim, o, a, z, -0.05f, 0.85f, -0.05f, 0.85f, s); Flat(k, trim, Mathf.Min(X + s * W, o), a, Mathf.Max(X + s * W, o), z, 0.85f);
-                    float mid = X + s * (W + 0.2f); k.Tube(gold, V(mid, 1.18f, a), V(mid, 1.18f, z), 0.035f, 8, false); if (i % 2 == 0) k.Cyl(gold, V(mid, 0.85f, a), 0.022f, 0.33f, 8);
+                    float mid = X + s * (W + 0.2f); GarageRail(k, st, mid, a, z, i % 2 == 0);
                 }
             }
-            foreach (int s in new[] { -1, 1 })
-            {
-                // Stone posts at the top with a lantern on each.
-                float px = X + s * (W + 0.2f); k.Box(stone, V(px, 0.75f, b.RampA - 0.1f), V(0.62f, 1.6f, 0.62f)); k.Box(trim, V(px, 1.6f, b.RampA - 0.1f), V(0.74f, 0.1f, 0.74f), 0, 0.5f, true, true);
-                k.Box(dark, V(px, 1.69f, b.RampA - 0.1f), V(0.3f, 0.08f, 0.3f)); k.Box(warm, V(px, 1.92f, b.RampA - 0.1f), V(0.22f, 0.38f, 0.22f), 0, 0.5f, true, true); k.Cyl(dark, V(px, 2.11f, b.RampA - 0.1f), 0.24f, 0.16f, 4, true, 0.5f, 0.03f);
-                foreach (int e in new[] { -1, 1 }) foreach (int f in new[] { -1, 1 }) k.Box(dark, V(px + e * 0.13f, 1.92f, b.RampA - 0.1f + f * 0.13f), V(0.025f, 0.38f, 0.025f));
-            }
-            // The end of the cut: the wall over the doorway, its name in brass and a height bar on chains.
+            GarageGate(b, st, g, k); GaragePlants(b, st, k);
+            // The end of the cut: the wall over the doorway, its name and a height bar on chains.
             float top = 0.85f; k.Box(stone, V(X, (C + top) / 2, b.Roof + 0.2f), V(W * 2 + 0.8f, top - C, 0.4f), 0, 0.5f, true, true); k.Box(trim, V(X, top + 0.05f, b.Roof + 0.2f), V(W * 2 + 1.0f, 0.12f, 0.55f), 0, 0.5f, true, true);
             k.Box(gold, V(X, C + 0.05f, b.Roof - 0.02f), V(W * 2, 0.1f, 0.06f), 0, 0.5f, true, true);
             Sign(g.TransformPoint(V(X, -0.2f, b.Roof - 0.06f)), 180 + b.Yaw, b.Sign, accentHex, Mathf.Min(5.6f, W * 2 - 0.5f), 0.62f, g);
             float bar = W - 0.8f, step = bar * 0.26f; k.Tube(yellow, V(X - bar, C - 0.35f, b.Roof - 0.5f), V(X + bar, C - 0.35f, b.Roof - 0.5f), 0.06f, 10); for (int i = 0; i < 7; i += 2) k.Tube(dark, V(X - bar * 0.9f + i * step, C - 0.35f, b.Roof - 0.5f), V(X - bar * 0.79f + i * step, C - 0.35f, b.Roof - 0.5f), 0.064f, 10, false);
             foreach (int s in new[] { -1, 1 }) k.Tube(steel, V(X + s * (bar - 0.4f), C - 0.3f, b.Roof - 0.5f), V(X + s * (bar - 0.4f), C + 0.4f, b.Roof), 0.012f, 5);
+
+            // The street: a P on a post, and nothing standing in the driveway.
+            Sign(g.TransformPoint(V(X - W - 1.3f, 2.0f, 0.4f)), 180 + b.Yaw, "P", "#2F6BFF", 0.8f, 0.8f, g); Shapes.Box(g, V(X - W - 1.3f, 0.8f, 0.48f), V(0.1f, 1.6f, 0.1f), dark, "P post");
+            if (!b.Far) Map.Add((b.OnMap(Rect.MinMaxRect(X - W, street, X + W, b.Roof)), MapRoad, 4));
+            // What's thin or lies down in the cut is left out from far off, like anything else its size: made of one shape
+            // from top to bottom it would count as big and show from a kilometer away.
+            foreach (var r in k.Build(g, "Garage ramp", true, true).GetComponentsInChildren<MeshRenderer>()) if (r.sharedMaterial == conc || r.sharedMaterial == dark || r.sharedMaterial == gold || r.sharedMaterial == yellow || r.sharedMaterial == steel) r.gameObject.layer = Reach.Detail;
+            foreach (var r in paint.Build(g, "Ramp paint", false, true).GetComponentsInChildren<MeshRenderer>()) r.gameObject.layer = Reach.Detail;
+            g.gameObject.AddComponent<BasementView>().Set(b, accentHex);
+
+            // Halls with the same look are one shape, made once. Each is only there while you're near its ramp.
+            string like = b.Style + b.Accent + b.Plate + b.LiftSign + b.RampB + b.Far + b.Bays.Length; Transform hall;
+            if (halls.TryGetValue(like, out var twin) && twin != null)
+            {
+                hall = Object.Instantiate(twin.gameObject, g, false).transform; hall.name = "Hall"; hall.localPosition = Vector3.zero; hall.localRotation = Quaternion.identity; BasementView.Of(b).Under(hall); return;
+            }
+            hall = new GameObject("Hall").transform; hall.SetParent(g, false); halls[like] = hall; g = hall; k = new Kit(); paint = new Kit();
 
             // ----- The hall: floor, ceiling, and a wall along every edge that isn't open -----
             var rooms = new List<Rect>(b.Rooms); var mouth = Rect.MinMaxRect(X - W, b.Roof, X + W, b.RampB + 0.3f); var open = new List<Rect>(rooms) { mouth, b.Cab };
@@ -206,11 +221,9 @@ namespace PocketPet
 
             k.Build(g, "Garage structure", true, true); paint.Build(g, "Garage paint", false, true); soft.Build(g, "Garage light pools", false, true);
             foreach (float x in new[] { lob.xMin + 0.6f, lob.xMax - 0.6f }) { var pot = Fit.Make(g, "pottedPlant", g.TransformPoint(V(x, -Dp, wallZ + (x < lob.center.x ? 1.6f : 0.6f))), 0, V(0.7f, 1.6f, 0.7f), 4); if (pot != null) pot.transform.position = g.TransformPoint(V(x, -Dp + 0.03f, wallZ + (x < lob.center.x ? 1.6f : 0.6f))); }
-            // The street: a P on a post, and nothing standing in the driveway.
-            Sign(g.TransformPoint(V(X - W - 1.3f, 2.0f, 0.4f)), 180 + b.Yaw, "P", "#2F6BFF", 0.8f, 0.8f, g); Shapes.Box(g, V(X - W - 1.3f, 0.8f, 0.48f), V(0.1f, 1.6f, 0.1f), dark, "P post");
-            if (!b.Far) Map.Add((b.OnMap(Rect.MinMaxRect(X - W, street, X + W, b.Roof)), MapRoad, 4));
-            g.gameObject.AddComponent<BasementView>().Set(b, accentHex);
+            BasementView.Of(b).Under(hall);
         }
+        static readonly Dictionary<string, Transform> halls = new Dictionary<string, Transform>();
         static readonly Material Asphalt0 = Look.Asphalt();
     }
 
@@ -224,6 +237,9 @@ namespace PocketPet
         /// While a ride has the elevator: the doors stay how the ride wants them.
         public float? Hold;
         public float Open { get; private set; }
+        /// Everything under the roof.
+        public GameObject Hall;
+        public const float HallShown = 70;
         public Transform Cab { get; private set; }
         Transform left, right; Light lamp, hall; float inX; bool walked;
         readonly Dictionary<int, GameObject> cars = new Dictionary<int, GameObject>();
@@ -262,6 +278,15 @@ namespace PocketPet
             k.Build(t, "Leaf", false, true); return t;
         }
 
+        public void Under(Transform hall) { Hall = hall.gameObject; Hall.SetActive(true); Wake(false); }
+
+        /// Everything down there is only drawn while you're near the ramp or in it.
+        public void Wake(bool on)
+        {
+            if (Hall == null || Hall.activeSelf == on) return;
+            Hall.SetActive(on); foreach (var t in new[] { left, right, Cab }) t.gameObject.SetActive(on);
+        }
+
         void Slide(float o)
         {
             Open = o; float e = Mathf.SmoothStep(0, 1, o) * inX * 0.46f, z = B.Cab.yMax - 0.06f;
@@ -276,12 +301,14 @@ namespace PocketPet
             if (!Mathf.Approximately(next, Open)) Slide(next);
             lamp.enabled = hall.enabled = here; if (here) lamp.transform.position = new Vector3(v.x, Mathf.Max(v.y, B.Origin.y - B.Deep) + Mathf.Min(3, B.Clear - 0.5f), v.z);
             // Made one a frame when you first come near.
-            var flat = v - B.World(B.RampX, 0, B.RampA); flat.y = 0; bool show = here || flat.magnitude < 40;
+            var flat = v - B.World(B.RampX, 0, B.RampA); flat.y = 0; bool near = here || flat.magnitude < 40;
+            var eye = Camera.main != null ? Camera.main.transform.position : v;
+            bool show = here || Hold.HasValue || Basement.Riding || flat.magnitude < HallShown && (B.LooksIn(v) || B.LooksIn(eye)); Wake(show && (here || flat.magnitude < HallShown));
             for (int i = 0; i < B.Bays.Length; i++)
             {
                 if (!B.Visitor(i)) continue;
-                if (!cars.TryGetValue(i, out var car)) { if (!show) continue; cars[i] = GarageView.StandIn(transform, B.Id * 7 + i * 31, i, B.BaySpot(i), B.BayYaw(i)); return; }
-                if (car != null && car.activeSelf != show) car.SetActive(show);
+                if (!cars.TryGetValue(i, out var car)) { if (!near) continue; cars[i] = GarageView.StandIn(transform, B.Id * 7 + i * 31, i, B.BaySpot(i), B.BayYaw(i)); return; }
+                if (car != null && car.activeSelf != (show && near)) car.SetActive(show && near);
             }
         }
     }

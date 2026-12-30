@@ -31,7 +31,7 @@ namespace PocketPet
                 for (int i = 0; i < 4; i++)
                 {
                     var e = EuroSide(l, i);
-                    if (!l.On(i) && (l.Joined & (1 << i)) != 0) { EuroPlain(k, l, e, 0, e.Wide, Mathf.Clamp(y0 + l.Next[i] - 0.4f, y0, top), top); continue; }
+                    if (!l.On(i) && (l.Joined & (1 << i)) != 0) { EuroShared(k, l, e, i, y0, top); continue; }
                     EuroBays(l, i, e.Wide, out int n, out float pier, out int c0, out int f0);
                     EuroPlain(k, l, e, 0, e.Wide, y0 - l.Deep, l.Floors > 1 ? foot : top);
                     if (l.Floors < 2) continue;

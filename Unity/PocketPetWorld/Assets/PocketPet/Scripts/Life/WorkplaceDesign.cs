@@ -56,10 +56,10 @@ namespace PocketPet
             Put(new[] { "lampSquareCeiling" }, V(12.4f, 2.6f, 7.6f), 0, V(0.5f, 0.4f, 0.5f), false);
             yield return null;
             // The walls: paint chips on the left, rugs on the right.
-            Put(new[] { "swatchWall" }, V(0.02f, 0, 6.2f), 90, V(3.6f, 2.4f, 0.1f), false);
+            Put(new[] { "swatchWall" }, V(0.02f, 0, 7.35f), 90, V(3.6f, 2.4f, 0.1f), false);
             yield return null;
-            var chips = Group("Paint chips", V(0.4f, 0, 6.2f));
-            Station(chips, "swatches", "Paint chips", V(1.3f, 0, 6.2f), 270);
+            var chips = Group("Paint chips", V(0.4f, 0, 7.35f));
+            Station(chips, "swatches", "Paint chips", V(1.3f, 0, 7.35f), 270);
             yield return null;
             Put(new[] { "rugRack" }, V(17.98f, 0, 6.4f), 270, V(3.2f, 2.3f, 0.2f), false);
             yield return null;
@@ -99,7 +99,7 @@ namespace PocketPet
             yield return null;
             Stander("shopper2", "OldClassy_Female", seed + 5, V(9.4f, 0, 8.9f), 0, PocketPet.Gesture.Kind.Talk);
             yield return null;
-            BizBoss("Suit_Female", V(2.2f, 0, 4.4f), 60, PocketPet.Gesture.Kind.Clipboard);
+            BizBoss("Suit_Female", V(2.4f, 0, 6.8f), 60, PocketPet.Gesture.Kind.Clipboard);
             yield return null;
             Put(new[] { "pottedPlant" }, V(0.7f, 0, 11.3f), 0, V(0.6f, 1.4f, 0.6f), false);
             yield return null;
@@ -115,7 +115,7 @@ namespace PocketPet
             // Rails down the middle and along the left, folded stock on the back wall.
             for (int i = 0; i < 3; i++) Put(new[] { "clothesRail" }, V(5.0f + i * 3.0f, 0, 7.4f), 0, V(1.8f, 1.5f, 0.5f));
             yield return null;
-            Put(new[] { "clothesRail" }, V(0.6f, 0, 6.6f), 90, V(2.6f, 1.6f, 0.5f));
+            Put(new[] { "clothesRail" }, V(0.6f, 0, 7.0f), 90, V(2.6f, 1.6f, 0.5f));
             yield return null;
             for (int i = 0; i < 3; i++) Put(new[] { "bookcaseOpen" }, V(4.4f + i * 2.2f, 0, 11.6f), 180, V(2.0f, 2.1f, 0.45f));
             yield return null;
