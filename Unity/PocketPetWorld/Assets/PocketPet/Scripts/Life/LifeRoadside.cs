@@ -141,32 +141,55 @@ namespace PocketPet
             var mid = Rounded(back); int n = mid.Count, here = 0; float near = float.MaxValue;
             for (int i = 0; i < n; i++) { float d = (mid[i] - spot).sqrMagnitude; if (d < near) { near = d; here = i; } }
 
+            // Which way the road runs right here: in a bend that isn't the way from corner to corner.
+            near = float.MaxValue; for (int i = 0; i < n; i++) { float d = (mid[i] - at).sqrMagnitude; if (d < near) { near = d; here = i; } }
+            var bend = mid[Mathf.Min(n - 1, here + 2)] - mid[Mathf.Max(0, here - 2)]; if (bend.sqrMagnitude > 0.01f) dir = bend.normalized;
             Room(car, dir, out float wide, out float lon);
-            const float long2 = 2.8f; float half = edge.Road.Width / 2, mine = Vector3.Dot(Right(dir), at - spot), gapSide = wide + TruckWide / 2 + 0.65f;
-            float leftward = mine - gapSide, rightward = mine + gapSide, edgeAt = half - TruckWide / 2 - 0.1f;
-            float leftEnd = edge.OneWay ? -edgeAt : -edgeAt - 0.6f;
-            float pass = leftward >= leftEnd ? leftward : rightward <= edgeAt ? rightward : float.NaN;
-            float stay = Mathf.Clamp(mine, -edgeAt, Mathf.Max(edgeAt, -edgeAt));
-            h.Behind = float.IsNaN(pass); if (h.Behind) pass = stay;
-            float lane = edge.OneWay ? pass : Mathf.Min(LaneOffset(rNodes[a].P, rNodes[b].P), Mathf.Max(0, edgeAt));
-
-            // Past you and in front, with room between for the hose; beside you if something stands there or the road ends.
-            float ahead = lon + 5 + long2, end = ahead; bool beside = false;
-            if (h.Behind) end = -(lon + 3 + long2);
-            else if ((n - 1 - here) * PathStep < ahead + long2 || Standing(mid, here + Mathf.RoundToInt(ahead / PathStep), stay, car)) { beside = true; end = Mathf.Min(1.5f, (n - 1 - here) * PathStep); }
-
-            way = new List<Vector3>(n);
-            for (int i = 0; i < n; i++)
+            const float long2 = 2.8f; float half = edge.Road.Width / 2, mine = Vector3.Dot(Right(dir), at - mid[here]), edgeAt = half - TruckWide / 2 - 0.1f;
+            float leftEnd = edge.OneWay ? -edgeAt : -edgeAt - 0.6f, stay = Mathf.Clamp(mine, -edgeAt, Mathf.Max(edgeAt, -edgeAt)), end = 0;
+            // Wider round you until it really clears your car, bends and crooked parking included. No room for that: it stops behind you.
+            for (float more = 0; ; more += 0.3f)
             {
-                float d = (i - here) * PathStep, x;
-                if (h.Behind) x = d < end ? Mathf.Lerp(lane, stay, Mathf.InverseLerp(end - 14, end - 3, d)) : stay;
-                else if (d < 0 || beside) x = Mathf.Lerp(lane, pass, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-26, -11, d)));
-                else x = Mathf.Lerp(pass, stay, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(ahead - 5.5f, ahead - 0.5f, d)));
-                if (d > end + 4) x = Mathf.Lerp(h.Behind || beside ? pass : stay, lane, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(end + 4, end + 18, d)));
-                var go = mid[Mathf.Min(n - 1, i + 1)] - mid[Mathf.Max(0, i - 1)]; go = go.sqrMagnitude > 1e-4f ? go.normalized : dir;
-                way.Add(mid[i] + Right(go) * x);
+                float gapSide = wide + TruckWide / 2 + 0.65f + more, leftward = mine - gapSide, rightward = mine + gapSide;
+                float pass = leftward >= leftEnd ? leftward : rightward <= edgeAt ? rightward : float.NaN;
+                h.Behind = float.IsNaN(pass); if (h.Behind) pass = stay;
+                float lane = edge.OneWay ? pass : Mathf.Min(LaneOffset(rNodes[a].P, rNodes[b].P), Mathf.Max(0, edgeAt));
+
+                // Past you and in front, with room between for the hose; beside you if something stands there or the road ends.
+                float ahead = lon + 6.5f + long2; end = ahead; bool beside = false;
+                if (h.Behind) end = -(lon + 3 + long2);
+                else if ((n - 1 - here) * PathStep < ahead + long2 || Standing(mid, here + Mathf.RoundToInt(ahead / PathStep), stay, car)) { beside = true; end = Mathf.Min(1.5f, (n - 1 - here) * PathStep); }
+
+                way = new List<Vector3>(n);
+                for (int i = 0; i < n; i++)
+                {
+                    float d = (i - here) * PathStep, x;
+                    if (h.Behind) x = d < end ? Mathf.Lerp(lane, stay, Mathf.InverseLerp(end - 14, end - 3, d)) : stay;
+                    else if (d < 0 || beside) x = Mathf.Lerp(lane, pass, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-26, -11, d)));
+                    else x = Mathf.Lerp(pass, stay, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(ahead - 6.2f, ahead - 0.5f, d)));      // only once its tail is past your nose
+                    if (d > end + 4) x = Mathf.Lerp(h.Behind || beside ? pass : stay, lane, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(end + 4, end + 18, d)));
+                    var go = mid[Mathf.Min(n - 1, i + 1)] - mid[Mathf.Max(0, i - 1)]; go = go.sqrMagnitude > 1e-4f ? go.normalized : dir;
+                    way.Add(mid[i] + Right(go) * x);
+                }
+                if (h.Behind || TruckGap(way, here, car) > 0.4f) break;
             }
             return Finish(h, way, here, here + Mathf.RoundToInt(end / PathStep), car.transform.position.y);
+        }
+
+        /// The nearest the truck's sides come to your car anywhere on this way (below 0: through it).
+        static float TruckGap(List<Vector3> way, int here, Car car)
+        {
+            float best = 99; var t = car.transform; var f = Flat(t.forward).normalized; var r = Right(f); var c = Flat(t.position);
+            for (int i = Mathf.Max(0, here - 30); i <= Mathf.Min(way.Count - 1, here + 30); i++)
+            {
+                var d = way[Mathf.Min(way.Count - 1, i + 3)] - way[Mathf.Max(0, i - 3)]; if (d.sqrMagnitude < 0.01f) continue; d.Normalize(); var side = Right(d);
+                for (int k = 0; k <= 8; k++) foreach (int e in new[] { -1, 1 })
+                {
+                    var q = way[i] + d * Mathf.Lerp(-2.8f, 2.8f, k / 8f) + side * (e * TruckWide / 2) - c;
+                    best = Mathf.Min(best, Mathf.Max(Mathf.Abs(Vector3.Dot(q, r)) - car.Width / 2, Mathf.Abs(Vector3.Dot(q, f)) - car.Length / 2));
+                }
+            }
+            return best;
         }
 
         /// Is another car standing where the truck wants to stop?
@@ -350,8 +373,8 @@ namespace PocketPet
                 if (Vector3.Dot(tr.forward, t.forward) > 0.7f && s > 0) side = 1;
             }
             else { start = FootStart(car); side = Vector3.Dot(start - t.position, t.right) > 0 ? 1 : -1; }
-            var cap = t.TransformPoint(V3(side * car.Width / 2 * 0.92f, 0.86f, -car.Length * 0.31f));
-            var stand = t.TransformPoint(V3(side * (car.Width / 2 + 0.55f), 0, -car.Length * 0.31f - 0.35f));
+            var cap = t.TransformPoint(V3(side * Fender(car, side, 0.86f, -car.Length * 0.31f), 0.86f, -car.Length * 0.31f)); var outward = t.right * side;
+            var stand = t.TransformPoint(V3(side * (car.Width / 2 + 0.42f), 0, -car.Length * 0.31f - 0.22f));
             start.y = PocketPet.Town.GroundY(start.x, start.z, t.position.y + 0.25f);
             bool mick = !Away;
             h.Man = mick ? Avatar.Spawn(transform, "Casual_Bald", 0, 0, 107, 4, "Mick") : Avatar.Spawn(transform, "Casual3_Female", 3, 1, 107, 1, "Roadside driver");
@@ -377,7 +400,9 @@ namespace PocketPet
             h.Man.transform.rotation = Quaternion.LookRotation(Flat(cap - h.Man.transform.position)); h.Man.Play("pickup", true); yield return HelpWait(h, 0.5f); if (Quit(h)) yield break;
 
             // In it goes.
-            if (h.Nozzle != null) { h.Nozzle.transform.SetPositionAndRotation(cap, Quaternion.LookRotation(-t.right * side)); hoseIn = true; HoseTick(h); }
+            h.Man.Play("idle", false, true); var arm = h.Man.gameObject.AddComponent<FillArm>();
+            if (h.Nozzle != null) { h.Nozzle.transform.SetPositionAndRotation(cap, Quaternion.LookRotation(-outward + Vector3.down * 0.25f)); hoseIn = true; arm.Grip = h.Nozzle.transform.TransformPoint(V3(0, 0, -0.17f)); HoseTick(h); }
+            else if (h.Can != null) { arm.Tool = h.Can.transform; arm.Turn = Quaternion.LookRotation(-outward) * Quaternion.Euler(38, 0, 0); arm.Grip = cap - arm.Turn * V3(0, 0.05f, 0.22f); }
             int cost = HelpCost; h.Paid = true;
             if (CanBuy(Save, cost)) Spend(cost, "Roadside fuel-up"); else { Save.billsDue += cost; Toast("You're short, so the $" + cost + " went on your bills."); }
             float from = car.Fuel, gallons = (100 - from) / 100 * TankGallons; bool stayed = true;
@@ -385,11 +410,10 @@ namespace PocketPet
             {
                 if (car == null || (car.transform.position - h.Stood).sqrMagnitude > 0.8f) { stayed = false; break; }
                 car.Fuel = Mathf.Lerp(from, 100, Mathf.SmoothStep(0, 1, k)); h.Says = (gallons * Mathf.SmoothStep(0, 1, k)).ToString("0.0") + " gal  ·  $" + cost; HoseTick(h);
-                if (k > 0.2f && h.Man.Current == "pickup") h.Man.Play("idle", false, true);
                 yield return null;
             }
             if (car != null) { car.Fuel = 100; if (car == MyCar) SaveCar(); }
-            hoseIn = false; if (Quit(h)) yield break;
+            hoseIn = false; if (arm != null) arm.Off(); if (Quit(h)) yield break;
             h.Says = "You're good to go"; Toast("Tank's full. That was $" + cost + "."); Sfx("ui_confirmation_002", 0.5f);
             NpcLine(h.Man, mick ? OneOf("There you go. Full to the brim.", "All set. Next time, look at the little needle.", "Drive safe. Or don't, I need the work.") : OneOf("All full. Safe travels!", "You're good to go."), 3);
 
@@ -406,6 +430,47 @@ namespace PocketPet
                 if (h.Behind) StartCoroutine(BackOut(h));
             }
             else { h.Leaving = true; yield return HelpWalk(h, start); if (help == h) EndHelp(); }
+        }
+
+        /// How far out the car's side really is at the filler: found on its own shape, since the fenders lean in.
+        static float Fender(Car car, float side, float y, float z)
+        {
+            float far = car.Width / 2, best = -1; var t = car.transform; Vector3 from = t.TransformPoint(V3(side * (far + 0.5f), y, z)), dir = -t.right * side;
+            foreach (var mf in car.GetComponentsInChildren<MeshFilter>())
+            {
+                var m = mf.sharedMesh; var r = mf.GetComponent<Renderer>(); if (m == null || !m.isReadable || r == null || !r.enabled || !r.bounds.IntersectRay(new Ray(from, dir))) continue;
+                Vector3 o = mf.transform.InverseTransformPoint(from), d = mf.transform.InverseTransformVector(dir); var v = m.vertices;
+                for (int s = 0; s < m.subMeshCount; s++)
+                {
+                    if (m.GetTopology(s) != MeshTopology.Triangles) continue; var tri = m.GetTriangles(s);
+                    for (int i = 0; i + 2 < tri.Length; i += 3)
+                    {
+                        Vector3 a = v[tri[i]], e1 = v[tri[i + 1]] - a, e2 = v[tri[i + 2]] - a, p = Vector3.Cross(d, e2); float det = Vector3.Dot(e1, p); if (Mathf.Abs(det) < 1e-12f) continue;
+                        var w = o - a; float u = Vector3.Dot(w, p) / det; if (u < 0 || u > 1) continue; var q = Vector3.Cross(w, e1); float g = Vector3.Dot(d, q) / det; if (g < 0 || u + g > 1) continue;
+                        float at = Vector3.Dot(e2, q) / det; if (at > 0 && at < 1) best = Mathf.Max(best, far + 0.5f - at);
+                    }
+                }
+            }
+            return best > far * 0.5f ? Mathf.Min(best, far + 0.1f) : far * 0.88f;
+        }
+
+        /// The driver's right arm, out to the nozzle or the can while the gas goes in.
+        [DefaultExecutionOrder(70)]
+        class FillArm : MonoBehaviour
+        {
+            public Vector3 Grip; public Transform Tool; public Quaternion Turn;
+            readonly RiderRig rig = new RiderRig(); Avatar who; float k; bool off; Vector3 held; Quaternion heldTurn;
+
+            public void Off() { off = true; if (who != null) who.Grip(1, 0); if (Tool != null) Tool.SetLocalPositionAndRotation(held, heldTurn); Destroy(this); }
+
+            void LateUpdate()
+            {
+                if (off) return;
+                if (who == null) { who = GetComponent<Avatar>(); rig.Find(who); who.Grip(1, 1); if (Tool != null) { held = Tool.localPosition; heldTurn = Tool.localRotation; } }
+                k = Mathf.MoveTowards(k, 1, Time.deltaTime * 4); if (who.Hand == null || !rig.Ready) return;
+                rig.Hand(1, transform, Vector3.Lerp(who.Hand.position, Grip, Mathf.SmoothStep(0, 1, k)));
+                if (Tool != null) Tool.SetPositionAndRotation(Grip, Turn);
+            }
         }
 
         bool hoseIn;       // the nozzle is in the car, not in the driver's hand

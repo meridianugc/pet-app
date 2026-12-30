@@ -9,10 +9,10 @@ namespace PocketPet
 {
     /// Runs the tank dry in different places and calls the fuel truck: Main Street, sideways across it, both lanes of a
     /// raised highway, a one-lane ramp, the dunes and a parking garage; then with no money, and driving off before it comes.
-    /// OnlyShots "roadside" (roadside-report.txt). "westroadside" does it in Santa Monica.
+    /// OnlyShots "roadside" is Main Street and the money, "roadside2" the other places (roadside-report.txt). "westroadside" does it in Santa Monica.
     public partial class Life
     {
-        IEnumerator RoadsideShots(Func<string, float, IEnumerator> snap, string folder)
+        IEnumerator RoadsideShots(Func<string, float, IEnumerator> snap, string folder, bool away)
         {
             var log = new StringBuilder(); void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "roadside-report.txt"), log.ToString()); }
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Save.money = 50000; Save.wanted = 0; Save.minute = 14 * 60; Rig.Bounds = Town.CamBounds;
@@ -28,9 +28,11 @@ namespace PocketPet
             var dune = new Vector3(Dunes.Area.center.x, 0, Dunes.Area.center.y); dune.y = PocketPet.Town.GroundY(dune.x, dune.z, 0); spots.Add(("dunes", dune, 40, true));
             var g = ParkingGarage.All[0]; var bay = g.World(15, ParkingGarage.H, (ParkingGarage.RowA + ParkingGarage.RowB) / 2); spots.Add(("garage", bay, 90, false));
 
+            if (away) { int m = 1430; foreach (var s in spots.GetRange(2, spots.Count - 2)) { Put(s.at, s.yaw); yield return HelpRun(snap, Note, m + "-" + s.name, s.truck); m += 10; } Dash.ShotGas = -1; Note("done"); yield break; }
+
             Put(spots[0].at, spots[0].yaw); yield return snap("1400-out-of-gas", 2); OpenHelp(); for (float t = 0; t < 30 && Photo.Busy; t += Time.unscaledDeltaTime) yield return null; yield return snap("1401-dial", 1); Hud.CloseModal(); Hud.CloseMenu();
             ridesPick = "help-fuel"; OpenRidesApp(); for (float t = 0; t < 30 && Photo.Busy; t += Time.unscaledDeltaTime) yield return null; yield return snap("1402-rides-app", 1); Hud.CloseModal();
-            int n = 1410; foreach (var s in spots) { Put(s.at, s.yaw); yield return HelpRun(snap, Note, n + "-" + s.name, s.truck); n += 10; }
+            int n = 1410; foreach (var s in spots.GetRange(0, 2)) { Put(s.at, s.yaw); yield return HelpRun(snap, Note, n + "-" + s.name, s.truck); n += 10; }
 
             // No money: it goes on the bills.
             Put(spots[0].at, spots[0].yaw); Save.money = 5; int bills = Save.billsDue; yield return HelpRun(null, Note, "broke", true); Note((Save.billsDue > bills && Save.money == 5 ? "ok    " : "FAILED ") + "no money: bills went from " + bills + " to " + Save.billsDue); Save.money = 50000;
@@ -45,7 +47,7 @@ namespace PocketPet
             Dash.ShotGas = -1; Note("done");
         }
 
-        /// The same on the Pacific Coast Highway and in town in Santa Monica, where there are no tow trucks.
+        /// The same on the Pacific Coast Highway and in town in Santa Monica, where there are no tow trucks. In the canyon the car stands crooked.
         IEnumerator RoadsideWest(Func<string, float, IEnumerator> snap, Action<string> note)
         {
             var land = Abroad.Coast; westSteps.Clear(); westSteps.Push(BuildWest(land)); while (!westWhole && Advance(westSteps)) { }
@@ -54,7 +56,7 @@ namespace PocketPet
             foreach (var (name, r) in new[] { ("pch", West.Pch), ("ocean-avenue", West.Ocean), ("canyon", West.Canyon) })
             {
                 float s = Mathf.Min(r.Len, r.Stop) * 0.5f; var p = r.At(s, out _); var d = r.Dir(s); d.y = 0; d.Normalize();
-                Put(West.W(p + Right(d) * r.Half * 0.5f) + Vector3.up * 0.05f, Quaternion.LookRotation(d).eulerAngles.y); WestRush(MePos, 200); yield return null; yield return HelpRun(snap, note, n + "-" + name, true); n += 10;
+                Put(West.W(p + Right(d) * r.Half * 0.5f) + Vector3.up * 0.05f, Quaternion.LookRotation(new Vector3(d.z, 0, -d.x)).eulerAngles.y + (name == "canyon" ? 25 : 0)); WestRush(MePos, 200); yield return null; yield return HelpRun(snap, note, n + "-" + name, true); n += 10;
             }
             Put(MyCar.transform.position, MyCar.transform.eulerAngles.y); OpenHelp(); for (float t = 0; t < 30 && Photo.Busy; t += Time.unscaledDeltaTime) yield return null; yield return snap("1599-dial-no-tow", 1); Hud.CloseModal(); Hud.CloseMenu();
         }
@@ -99,7 +101,7 @@ namespace PocketPet
                 yield return null;
             }
             Rig.Cam.cullingMask = mask; Time.captureDeltaTime = 0; int paid = money - Save.money + Save.billsDue - bills;
-            bool ok = help == null && came == truck && MyCar.Fuel > 98 && paid > CallOut && touch > 0.15f && hop < 0.5f;
+            bool ok = help == null && came == truck && MyCar.Fuel > 98 && paid > CallOut && touch > 0.3f && hop < 0.5f;
             note($"{(ok ? "ok    " : "FAILED ")}{name}: tank {MyCar.Fuel:0}, paid ${paid}, full after {full:0.0} s, gone after {clock:0.0} s, truck {came}, closest {touch:0.00} m, biggest hop {hop:0.00} m");
         }
     }
