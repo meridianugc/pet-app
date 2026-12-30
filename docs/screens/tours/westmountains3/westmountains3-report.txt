@@ -1,54 +1,40 @@
-land and horizon: 15.0 s, 2094 MB held
-2540-breck-main-street: draws 3379, triangles 2077143, 2445 MB held, 518 pieces up (22.3 s)
-2541-breck-close: draws 3579, triangles 2095323, 2299 MB held, 539 pieces up (0.6 s)
-2542-breck-peaks: draws 2100, triangles 1730127, 2260 MB held, 557 pieces up (0.5 s)
-2543-blue-river-plaza: draws 1822, triangles 1461309, 2271 MB held, 556 pieces up (0.7 s)
-2544-plaza-night: draws 2003, triangles 1562458, 2249 MB held, 556 pieces up (0.0 s)
-2545-ridge-street: draws 4376, triangles 2741270, 2364 MB held, 573 pieces up (0.7 s)
-     LA block / Post: 551 shapes, 595 draws, 158k triangles
-     LA home / Building: 489 shapes, 503 draws, 132k triangles
-     LA block / Wall parts: 444 shapes, 534 draws, 246k triangles
-     LA block / LA block: 317 shapes, 355 draws, 412k triangles
-     LA block / Front: 188 shapes, 237 draws, 39k triangles
-     LA block / Street lamp: 135 shapes, 231 draws, 31k triangles
-     LA far - / LA far: 125 shapes, 221 draws, 44k triangles
-     LA block / Light string: 116 shapes, 243 draws, 83k triangles
-      / Woods: 97 shapes, 194 draws, 156k triangles
-      / bl-taxi: 18 shapes, 203 draws, 30k triangles
-      / bl-van: 18 shapes, 245 draws, 38k triangles
-     LA block / Room: 72 shapes, 239 draws, 140k triangles
-     LA garden / Yard: 62 shapes, 257 draws, 223k triangles
-      / Building: 58 shapes, 225 draws, 97k triangles
-     every tree by itself: -198 more draws, -32k more triangles
-2546-french-homes: draws 2879, triangles 2174393, 2332 MB held, 572 pieces up (0.1 s)
-2547-peak-8: draws 1926, triangles 1971656, 2251 MB held, 458 pieces up (1.6 s)
-2548-superchair: draws 1316, triangles 1089641, 2161 MB held, 429 pieces up (0.1 s)
-2549-peak-9: draws 1969, triangles 2060829, 2157 MB held, 439 pieces up (2.4 s)
-2550-maggie-pond: draws 1297, triangles 1083993, 2161 MB held, 452 pieces up (0.6 s)
-2551-pond-night: draws 1324, triangles 1150539, 2161 MB held, 452 pieces up (0.0 s)
-2552-boreas: draws 304, triangles 457990, 2093 MB held, 338 pieces up (0.6 s)
-2553-boreas-view: draws 1978, triangles 1179192, 2087 MB held, 341 pieces up (0.1 s)
-2554-park-ave: draws 1982, triangles 1424471, 2209 MB held, 471 pieces up (13.7 s)
-2555-breck-above: draws 2034, triangles 849674, 2157 MB held, 414 pieces up (1.4 s)
-2556-peaks-above: draws 1904, triangles 1215374, 2240 MB held, 552 pieces up (5.7 s)
-2557-breck-dusk: draws 5008, triangles 2883956, 2216 MB held, 547 pieces up (0.9 s)
-     LA block / Post: 583 shapes, 631 draws, 137k triangles
-     LA home / Building: 582 shapes, 602 draws, 188k triangles
-     LA far - / LA far: 409 shapes, 413 draws, 71k triangles
-      / The West's land: 26 shapes, 419 draws, 274k triangles
-     LA block / LA block: 300 shapes, 350 draws, 215k triangles
-     LA block / Glare: 154 shapes, 255 draws, -5k triangles
-     LA block / Bulb: 152 shapes, 315 draws, 26k triangles
-     LA block / Street lamp: 152 shapes, 315 draws, 35k triangles
-     LA block / Light string: 112 shapes, 274 draws, 59k triangles
-      / bl-taxi: 18 shapes, 276 draws, 21k triangles
-      / bl-sprint-lo: 18 shapes, 241 draws, 68k triangles
-      / Woods: 81 shapes, 188 draws, 522k triangles
-      / bl-van: 18 shapes, 167 draws, 7k triangles
-     LA garden / Yard: 78 shapes, 243 draws, 327k triangles
-     every tree by itself: -122 more draws, -2k more triangles
-2558-main-night: draws 3810, triangles 2217675, 2310 MB held, 563 pieces up (1.8 s)
-2559-hoosier-pass: draws 1242, triangles 1244223, 2207 MB held, 409 pieces up (2.1 s)
+land and horizon: 20.9 s, 2148 MB held
+2540-breck-main-street: draws 2925, triangles 2188742, 2472 MB held, 424 pieces up (32.1 s)
+2541-breck-close: draws 3424, triangles 2282818, 2366 MB held, 445 pieces up (0.8 s)
+2542-breck-peaks: draws 1742, triangles 1894463, 2365 MB held, 463 pieces up (0.6 s)
+2543-blue-river-plaza: draws 1551, triangles 1527020, 2365 MB held, 466 pieces up (1.1 s)
+2544-plaza-night: draws 1620, triangles 1629902, 2345 MB held, 466 pieces up (0.0 s)
+2545-ridge-street: draws 3972, triangles 2858659, 2405 MB held, 482 pieces up (0.6 s)
+2546-french-homes: draws 3001, triangles 2319035, 2433 MB held, 480 pieces up (0.1 s)
+2547-peak-8: draws 1327, triangles 1641546, 2328 MB held, 386 pieces up (2.1 s)
+2548-superchair: draws 1102, triangles 1080505, 2282 MB held, 358 pieces up (0.1 s)
+2549-peak-9: draws 1332, triangles 1717707, 2303 MB held, 325 pieces up (3.2 s)
+2550-maggie-pond: draws 862, triangles 1121637, 2248 MB held, 333 pieces up (0.8 s)
+2551-pond-night: draws 889, triangles 1188183, 2239 MB held, 333 pieces up (0.0 s)
+2552-boreas: draws 233, triangles 476408, 2176 MB held, 225 pieces up (0.6 s)
+2553-boreas-view: draws 1322, triangles 958821, 2203 MB held, 228 pieces up (0.1 s)
+2554-park-ave: draws 1766, triangles 1442650, 2262 MB held, 384 pieces up (19.0 s)
+2555-breck-above: draws 1765, triangles 826205, 2195 MB held, 302 pieces up (1.8 s)
+2556-peaks-above: draws 1656, triangles 1250705, 2304 MB held, 454 pieces up (8.0 s)
+2557-breck-dusk: draws 4580, triangles 2771804, 2299 MB held, 442 pieces up (1.2 s)
+     LA block / Post: 583 shapes, 639 draws, 146k triangles
+     LA home / Building: 582 shapes, 614 draws, 203k triangles
+     LA block / LA block: 300 shapes, 325 draws, 235k triangles
+      / The West's land: 22 shapes, 295 draws, 205k triangles
+     LA block / Glare: 154 shapes, 165 draws, 28k triangles
+     LA block / Bulb: 152 shapes, 163 draws, 29k triangles
+     LA block / Street lamp: 152 shapes, 162 draws, 37k triangles
+      / bl-taxi: 27 shapes, 136 draws, 31k triangles
+     LA block / Light string: 112 shapes, 106 draws, 47k triangles
+     LA far - / LA far: 95 shapes, 73 draws, 14k triangles
+      / Woods: 81 shapes, 59 draws, 512k triangles
+     LA garden / Yard: 78 shapes, 97 draws, 323k triangles
+      / bl-wagon-lo: 18 shapes, 102 draws, 64k triangles
+     Texas / The West's land: 14 shapes, 29 draws, 10k triangles
+     every tree by itself: 62 more draws, 3k more triangles
+     all the trees together: -85 draws, -8k triangles
+2558-main-night: draws 3161, triangles 2345068, 2394 MB held, 466 pieces up (2.1 s)
+2559-hoosier-pass: draws 817, triangles 1263337, 2256 MB held, 241 pieces up (2.9 s)
 PASS  walk Main Street: 70 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
 PASS  walk into the plaza: 13 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
 PASS  walk out on the ice: 63 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
@@ -64,5 +50,5 @@ PASS  The Gold Pan Saloon: 5.7 square metres to walk in
 PASS  Dredge Deli: 13.4 square metres to walk in
 PASS  Crepes on Main: 13.4 square metres to walk in
 PASS  Alpenglow Flowers: 16.5 square metres to walk in
-PASS  0 of 18509 shapes missing 
+PASS  0 of 16717 shapes missing 
 no errors
