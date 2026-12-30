@@ -280,6 +280,7 @@ namespace PocketPet
         public int army, armyDrill, armyPt, armyCourse, armyRange, armyBunk, armyBadge, armyOrders, armyReprimands, armyGradDay = -1;
         public bool armyHonor;
         public string armyRoute = "";
+        public int contracts;                            // jobs done for the Harrow Group
         public int armyMissions, armyIssued = -1;        // deployments done; a rifle lent for one (taken back when you fly home)
         public List<string> armyMedals = new List<string>();
         // Veterans: the tier earned on discharge (0 none, 1 enlisted, 2 NCO, 3 officer, 4 Colonel, 5 General), the rank held, the day.
