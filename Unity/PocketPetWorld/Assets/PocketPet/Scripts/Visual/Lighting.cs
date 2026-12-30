@@ -147,7 +147,7 @@ namespace PocketPet
             // In a room shadows only reach 24 m, so a quarter of the dots is still finer than the street gets (tour "heat").
             // In a war zone the light picture holds the street's shadows and only people and trucks throw live ones, close by.
             int dots = tier == 0 && meters > 30 && !WarLight.On ? 4096 : 2048;
-            if (WarLight.On && slicesFor != -1) { asset.shadowCascadeCount = slicesNow = 2; asset.cascade2Split = 0.22f; slicesFor = -1; }   // SliceFor takes over again at home
+            if (WarLight.On && slicesFor != -2) { asset.shadowCascadeCount = slicesNow = 2; asset.cascade2Split = 0.22f; slicesFor = -2; }   // SliceFor takes over again at home
             if (dots != shadowDots) { shadowDots = dots; asset.mainLightShadowmapResolution = dots; }
             if (tier == tierNow) return;
             tierNow = tier;
