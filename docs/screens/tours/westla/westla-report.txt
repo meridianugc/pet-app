@@ -1,178 +1,28 @@
-land and horizon: 21.1 s, 2074 MB held
-1900-wilshire-from-santa-monica: draws 5746, triangles 4305642, 2661 MB held, 555 pieces up (83.5 s)
-     LA far - / LA far: 1134 shapes, 1174 draws, 125k triangles
-      / The West's land: 62 shapes, 998 draws, 695k triangles
-     LA block / Wall parts: 583 shapes, 742 draws, 330k triangles
-     LA far / LA far: 387 shapes, 403 draws, 60k triangles
-     LA block / Front: 244 shapes, 263 draws, 54k triangles
-     LA block / LA block: 231 shapes, 212 draws, 1061k triangles
-     LA freeway ramp / Ramp: 140 shapes, 110 draws, 0k triangles
-     LA block / Post: 138 shapes, 153 draws, -12k triangles
-     LA freeway I- / Freeway: 120 shapes, 102 draws, 38k triangles
-      / I-: 108 shapes, 84 draws, 44k triangles
-     LA far - / LA ground: 87 shapes, 17 draws, -8k triangles
-      / : 85 shapes, 43 draws, 9k triangles
-     LA block / Room: 79 shapes, 37 draws, 85k triangles
-      / Bundy Dr: 45 shapes, -55 draws, -43k triangles
-     every tree by itself: 769 more draws, -269k more triangles
-1901-lincoln-blvd: draws 4505, triangles 3994678, 2536 MB held, 609 pieces up (22.0 s)
-      / The West's land: 43 shapes, 619 draws, 417k triangles
-     LA block / Wall parts: 483 shapes, 571 draws, 241k triangles
-     LA far - / LA far: 291 shapes, 298 draws, 51k triangles
-      / Block: 275 shapes, 284 draws, 169k triangles
-     LA block / LA block: 274 shapes, 289 draws, 1057k triangles
-     LA block / Front: 202 shapes, 210 draws, 30k triangles
-     LA block / Post: 192 shapes, 258 draws, 29k triangles
-      / Post: 142 shapes, 155 draws, 24k triangles
-      / Far block: 137 shapes, 184 draws, 42k triangles
-      / : 135 shapes, 142 draws, 35k triangles
-      / Far village: 123 shapes, 170 draws, 39k triangles
-     LA block / Room: 51 shapes, 38 draws, 42k triangles
-     City shops / Wall parts: 49 shapes, 41 draws, -12k triangles
-      / Washington Ave: 45 shapes, 25 draws, 4k triangles
-     every tree by itself: 1140 more draws, -360k more triangles
-1902-santa-monica-blvd-west: draws 5943, triangles 5199376, 2670 MB held, 618 pieces up (8.7 s)
-     LA far - / LA far: 1067 shapes, 1088 draws, 116k triangles
-      / The West's land: 58 shapes, 909 draws, 656k triangles
-     LA block / Wall parts: 576 shapes, 710 draws, 383k triangles
-     LA far / LA far: 384 shapes, 389 draws, 25k triangles
-     LA block / Front: 285 shapes, 290 draws, 20k triangles
-     LA block / LA block: 272 shapes, 336 draws, 1365k triangles
-     LA block / Post: 186 shapes, 279 draws, 12k triangles
-      / I-: 168 shapes, 191 draws, 56k triangles
-     LA freeway ramp / Ramp: 160 shapes, 183 draws, 6k triangles
-     LA freeway I- / Freeway: 129 shapes, 146 draws, 23k triangles
-      / Ramp: 87 shapes, 104 draws, 20k triangles
-     LA far - / LA ground: 81 shapes, 138 draws, 45k triangles
-     LA block / Room: 67 shapes, 84 draws, 29k triangles
-      / : 60 shapes, 71 draws, -3k triangles
-     every tree by itself: 751 more draws, -484k more triangles
-1903-idaho-homes: draws 4670, triangles 2469224, 2364 MB held, 668 pieces up (11.6 s)
-     LA far - / LA far: 1107 shapes, 1107 draws, 122k triangles
-      / The West's land: 66 shapes, 1004 draws, 705k triangles
-     LA far / LA far: 316 shapes, 355 draws, 68k triangles
-     LA garden / Garden: 116 shapes, 167 draws, 48k triangles
-     LA home / LA home: 33 shapes, 198 draws, 39k triangles
-     LA far - / LA ground: 87 shapes, 126 draws, 64k triangles
-      / I-: 77 shapes, 116 draws, 67k triangles
-     LA freeway I- / Freeway: 75 shapes, 114 draws, 56k triangles
-     LA garden / Wall parts: 67 shapes, 110 draws, 96k triangles
-      / Beverly Glen Blvd: 50 shapes, 89 draws, 43k triangles
-      / Coast -: 47 shapes, 156 draws, 287k triangles
-     LA home / cottage-hill: 2 shapes, 169 draws, 51k triangles
-     LA home / seaglass-hill: 2 shapes, 186 draws, 54k triangles
-      / : 45 shapes, 80 draws, -6k triangles
-     every tree by itself: 225 more draws, -110k more triangles
-1904-westwood-village: draws 4273, triangles 3316672, 2450 MB held, 659 pieces up (43.7 s)
-     LA far - / LA far: 984 shapes, 984 draws, 132k triangles
-      / The West's land: 60 shapes, 936 draws, 643k triangles
-     LA block / Wall parts: 371 shapes, 446 draws, 218k triangles
-     LA far / LA far: 256 shapes, 225 draws, 31k triangles
-     LA block / Post: 101 shapes, 34 draws, -28k triangles
-     LA block / Front: 101 shapes, 24 draws, 5k triangles
-     LA block / LA block: 97 shapes, 29 draws, 519k triangles
-     LA far - / LA ground: 77 shapes, -1 draws, 17k triangles
-      / : 65 shapes, -1 draws, 15k triangles
-      / Beverly Dr: 50 shapes, -16 draws, 10k triangles
-     Texas / The West's land: 5 shapes, -60 draws, -19k triangles
-      / Robertson Blvd: 45 shapes, -61 draws, -22k triangles
-      / Rodeo Dr: 45 shapes, -86 draws, -27k triangles
-      / Coast -: 45 shapes, -20 draws, 259k triangles
-     every tree by itself: 549 more draws, -137k more triangles
-1905-campus: draws 3727, triangles 2109221, 2358 MB held, 580 pieces up (4.0 s)
-1906-century-city: draws 5246, triangles 4202950, 2340 MB held, 634 pieces up (49.0 s)
-     LA far - / LA far: 1069 shapes, 1019 draws, 134k triangles
-      / The West's land: 65 shapes, 925 draws, 627k triangles
-     LA block / Wall parts: 440 shapes, 460 draws, 355k triangles
-     LA far / LA far: 280 shapes, 211 draws, 32k triangles
-     LA block / Front: 265 shapes, 191 draws, 24k triangles
-     LA block / LA block: 206 shapes, 136 draws, 773k triangles
-     LA block / Post: 155 shapes, 110 draws, 0k triangles
-      / : 95 shapes, 8 draws, 7k triangles
-     LA far - / LA ground: 83 shapes, -58 draws, -2k triangles
-     Texas / The West's land: 9 shapes, -87 draws, 3k triangles
-     LA block / Room: 72 shapes, -88 draws, 111k triangles
-      / Beverly Dr: 45 shapes, -121 draws, -16k triangles
-      / Rodeo Dr: 45 shapes, -121 draws, -15k triangles
-      / bl-suv-lo: 9 shapes, -88 draws, -4k triangles
-     every tree by itself: 733 more draws, -206k more triangles
-1907-golf: draws 2964, triangles 1496507, 2314 MB held, 574 pieces up (15.3 s)
-1908-the-slant: draws 2934, triangles 1821109, 2411 MB held, 594 pieces up (18.4 s)
-1909-rodeo-drive: draws 3128, triangles 2988389, 2476 MB held, 676 pieces up (24.4 s)
-1910-beverly-hills-homes: draws 2517, triangles 1667706, 2377 MB held, 676 pieces up (8.3 s)
-1911-sunset-strip: draws 4200, triangles 3716688, 2411 MB held, 629 pieces up (7.1 s)
-1912-museum-lamps: draws 3523, triangles 2996413, 2523 MB held, 750 pieces up (55.1 s)
-1913-tar-pond: draws 4787, triangles 4222004, 2610 MB held, 790 pieces up (6.6 s)
-     LA block / Wall parts: 778 shapes, 915 draws, 491k triangles
-     LA block / Front: 376 shapes, 376 draws, 45k triangles
-     LA far - / LA far: 330 shapes, 330 draws, 48k triangles
-      / The West's land: 23 shapes, 321 draws, 316k triangles
-     LA far / LA far: 266 shapes, 266 draws, 56k triangles
-     LA block / LA block: 240 shapes, 289 draws, 1299k triangles
-     LA freeway ramp / Ramp: 190 shapes, 212 draws, 29k triangles
-     LA block / Post: 169 shapes, 318 draws, 63k triangles
-      / I-: 84 shapes, 177 draws, 78k triangles
-     LA freeway I- / Freeway: 80 shapes, 129 draws, 37k triangles
-      / : 80 shapes, 119 draws, 47k triangles
-     LA garden / Garden: 68 shapes, 106 draws, 39k triangles
-     Texas / The West's land: 9 shapes, 69 draws, 31k triangles
-     LA home / LA home: 18 shapes, 57 draws, 6k triangles
-     every tree by itself: 741 more draws, -350k more triangles
-1914-walk-of-fame: draws 3734, triangles 3882456, 2526 MB held, 546 pieces up (11.5 s)
-1915-chinese-theatre: draws 2922, triangles 1989951, 2552 MB held, 558 pieces up (2.4 s)
-1916-stars-close: draws 4759, triangles 4236837, 2556 MB held, 557 pieces up (0.0 s)
-     LA block / Wall parts: 867 shapes, 1052 draws, 345k triangles
-      / The West's land: 40 shapes, 634 draws, 517k triangles
-     LA far - / LA far: 435 shapes, 447 draws, 102k triangles
-     LA block / Front: 393 shapes, 421 draws, 56k triangles
-     LA block / LA block: 195 shapes, 245 draws, 1183k triangles
-     LA block / Post: 144 shapes, 222 draws, 23k triangles
-     Texas / The West's land: 13 shapes, 130 draws, 42k triangles
-     LA far / LA far: 89 shapes, 113 draws, 40k triangles
-     LA freeway US- / Freeway: 70 shapes, 78 draws, 27k triangles
-      / US-: 65 shapes, 73 draws, 37k triangles
-     LA block / Room: 48 shapes, 49 draws, 48k triangles
-      / bl-taxi: 9 shapes, 76 draws, 18k triangles
-      / Coast -: 40 shapes, 123 draws, 318k triangles
-      / Vermont Ave: 40 shapes, 35 draws, 33k triangles
-     every tree by itself: 621 more draws, -341k more triangles
-1917-record-tower: draws 2446, triangles 2745928, 2516 MB held, 582 pieces up (7.0 s)
-1918-dome-cinema: draws 3211, triangles 4170545, 2592 MB held, 614 pieces up (4.4 s)
-1919-studio-gate: draws 3963, triangles 3586201, 2663 MB held, 659 pieces up (21.7 s), nobody could stand here
-1920-koreatown: draws 4606, triangles 5037276, 2631 MB held, 813 pieces up (74.0 s)
-     LA block / Wall parts: 684 shapes, 841 draws, 387k triangles
-      / The West's land: 39 shapes, 623 draws, 559k triangles
-     LA far - / LA far: 355 shapes, 389 draws, 134k triangles
-     LA block / LA block: 258 shapes, 260 draws, 1592k triangles
-     LA block / Front: 244 shapes, 241 draws, 33k triangles
-     LA block / Post: 210 shapes, 325 draws, 62k triangles
-     LA far / LA far: 158 shapes, 211 draws, 87k triangles
-      / US-: 126 shapes, 198 draws, 91k triangles
-     LA freeway ramp / Ramp: 104 shapes, 136 draws, 18k triangles
-     Texas / The West's land: 13 shapes, 129 draws, 37k triangles
-      / : 90 shapes, 162 draws, 64k triangles
-     LA freeway US- / Freeway: 69 shapes, 141 draws, 60k triangles
-     LA block / Room: 65 shapes, 97 draws, 83k triangles
-      / Ramp: 52 shapes, 84 draws, 29k triangles
-     every tree by itself: 855 more draws, -436k more triangles
-1921-lake-park: draws 3620, triangles 3447703, 2734 MB held, 809 pieces up (30.9 s)
-1922-sunset-slant: draws 2605, triangles 1437730, 2474 MB held, 654 pieces up (6.9 s)
-1923-night-hollywood: draws 4358, triangles 3922313, 2629 MB held, 535 pieces up (17.1 s)
-      / The West's land: 48 shapes, 767 draws, 568k triangles
-     LA far - / LA far: 464 shapes, 478 draws, 115k triangles
-     LA block / Wall parts: 430 shapes, 649 draws, 349k triangles
-     LA block / Front: 215 shapes, 272 draws, 82k triangles
-     LA block / LA block: 167 shapes, 155 draws, 875k triangles
-     LA block / Post: 130 shapes, 128 draws, 19k triangles
-     Texas / The West's land: 14 shapes, 32 draws, 33k triangles
-     LA far / LA far: 97 shapes, 26 draws, 33k triangles
-     LA freeway US- / Freeway: 75 shapes, 42 draws, 60k triangles
-      / US-: 69 shapes, 36 draws, 67k triangles
-     LA block / Glare: 67 shapes, 34 draws, 36k triangles
-     LA block / Room: 65 shapes, 47 draws, 112k triangles
-     LA block / Bulb: 65 shapes, 63 draws, 43k triangles
-      / Coast -: 46 shapes, 139 draws, 371k triangles
-     every tree by itself: 671 more draws, -393k more triangles
+land and horizon: 11.2 s, 2150 MB held
+1900-wilshire-from-santa-monica: draws 3592, triangles 3533865, 2638 MB held, 518 pieces up (51.0 s)
+1901-lincoln-blvd: draws 3728, triangles 3477720, 2600 MB held, 574 pieces up (12.7 s)
+1902-santa-monica-blvd-west: draws 3897, triangles 4566060, 2645 MB held, 587 pieces up (5.6 s)
+1903-idaho-homes: draws 3008, triangles 1853675, 2317 MB held, 628 pieces up (6.7 s)
+1904-westwood-village: draws 2615, triangles 3215720, 2417 MB held, 614 pieces up (25.9 s)
+1905-campus: draws 2614, triangles 1883293, 2331 MB held, 526 pieces up (2.6 s)
+1906-century-city: draws 3569, triangles 3850146, 2432 MB held, 599 pieces up (28.4 s)
+1907-golf: draws 1703, triangles 1076360, 2281 MB held, 510 pieces up (9.8 s)
+1908-the-slant: draws 1908, triangles 1511896, 2319 MB held, 535 pieces up (11.0 s)
+1909-rodeo-drive: draws 2277, triangles 2569068, 2434 MB held, 620 pieces up (14.6 s)
+1910-beverly-hills-homes: draws 2108, triangles 1481109, 2376 MB held, 603 pieces up (4.8 s)
+1911-sunset-strip: draws 2844, triangles 3283685, 2463 MB held, 549 pieces up (4.2 s)
+1912-museum-lamps: draws 2884, triangles 2580208, 2597 MB held, 680 pieces up (32.2 s)
+1913-tar-pond: draws 3701, triangles 3753760, 2635 MB held, 720 pieces up (3.8 s)
+1914-walk-of-fame: draws 2704, triangles 3203121, 2533 MB held, 434 pieces up (6.8 s)
+1915-chinese-theatre: draws 2399, triangles 1787055, 2559 MB held, 446 pieces up (1.3 s)
+1916-stars-close: draws 3458, triangles 3583476, 2520 MB held, 445 pieces up (0.0 s)
+1917-record-tower: draws 2160, triangles 2496399, 2550 MB held, 459 pieces up (4.4 s)
+1918-dome-cinema: draws 3003, triangles 3536093, 2646 MB held, 495 pieces up (2.7 s)
+1919-studio-gate: draws 3046, triangles 3375205, 2703 MB held, 556 pieces up (12.8 s), nobody could stand here
+1920-koreatown: draws 3408, triangles 4391665, 2658 MB held, 719 pieces up (43.1 s)
+1921-lake-park: draws 3093, triangles 2946149, 2679 MB held, 714 pieces up (18.0 s)
+1922-sunset-slant: draws 1928, triangles 1135971, 2406 MB held, 532 pieces up (4.0 s)
+1923-night-hollywood: draws 3560, triangles 3362044, 2576 MB held, 418 pieces up (10.5 s)
 PASS  walk Wilshire out of Santa Monica: 145 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
 PASS  walk Hollywood Boulevard: 250 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
 PASS  walk the Chinese Theatre's forecourt: 22 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
@@ -197,6 +47,15 @@ PASS  map spot City Hall
 PASS  map spot Grand Avenue Concert Hall
 PASS  map spot Union Station
 PASS  map spot Arts District
+PASS  map spot Pump & Go, Lincoln Blvd
+PASS  map spot Pump & Go, Wilshire Blvd
+PASS  map spot Pump & Go, Washington Ave
+PASS  map spot Pump & Go, West Los Angeles
+PASS  map spot Pump & Go, Hollywood
+PASS  map spot Pump & Go, Fairfax
+PASS  map spot Pump & Go, Koreatown
+PASS  map spot Pump & Go, South Los Angeles
+PASS  map spot Pump & Go, Arts District
 PASS  Pacific Grounds: 13.4 square metres to walk in
 PASS  Arcadia Toys: 15.8 square metres to walk in
 PASS  Sandbar Surf Co.: 15.7 square metres to walk in
@@ -235,5 +94,5 @@ PASS  Seoul Garden BBQ: 5.7 square metres to walk in
 PASS  Glow Skin Lab: 14.3 square metres to walk in
 PASS  Hanbit Bakery: 13.4 square metres to walk in
 PASS  Kpop Corner: 15.8 square metres to walk in
-PASS  0 of 63576 shapes missing 
+PASS  0 of 96743 shapes missing 
 no errors
