@@ -13,7 +13,7 @@ namespace PocketPet
     {
         Suit suit; readonly SuitFlight suitFly = new SuitFlight(); SuitDeck suitDeck; Thing suitThing; bool suitOn, suitMade;
         static bool suitInside;
-        float suitYaw, suitTilt, suitWetAt, suitCrack, suitCamYaw, suitCamBack = 5, suitCamHigh, suitRumble, suitLitAt = -9, suitStep, suitHurtAt = -9; bool suitWet, suitAfloat, suitOnDeck, suitUpHeld, suitDownHeld; int suitFinger = -99;
+        float suitYaw, suitTilt, suitWetAt, suitCrack, suitCamYaw, suitCamBack = 5, suitCamSide = 0.55f, suitCamHigh, suitRumble, suitLitAt = -9, suitStep, suitHurtAt = -9; bool suitWet, suitAfloat, suitOnDeck, suitUpHeld, suitDownHeld; int suitFinger = -99;
         Vector3 suitHome; float suitHomeYaw; AudioSource suitBurn, suitWind, suitBreath;
         /// Test tours fly with this instead of thumbs.
         Func<SuitFlight.Hands> suitHands;
@@ -309,8 +309,9 @@ namespace PocketPet
             else
             {
                 suitCamYaw = Mathf.LerpAngle(suitCamYaw, suitYaw, 1 - Mathf.Exp(-dt * 14)); float back = f.Now == SuitFlight.Way.Stand ? 3.9f : cruise ? Mathf.Lerp(5, 5.8f, quick) : 5; if (suitAiming) back *= 0.8f;
+                suitCamSide = Mathf.Lerp(suitCamSide, torchOn ? 1.15f : 0.55f, 1 - Mathf.Exp(-dt * 5));   // the Torch has to be seen past your shoulder
                 suitCamBack = Mathf.Lerp(suitCamBack, back, 1 - Mathf.Exp(-dt * 3)); suitCamHigh = Mathf.Abs(suitCamHigh - f.Pos.y) > 3 ? f.Pos.y + Mathf.Sign(suitCamHigh - f.Pos.y) * 3 : Mathf.Lerp(suitCamHigh, f.Pos.y, 1 - Mathf.Exp(-dt * (cruise ? 14 : 7)));
-                var aim = Quaternion.Euler(-suitTilt + (cruise ? 13 : 7), suitCamYaw, 0); var mid = new Vector3(f.Pos.x, suitCamHigh + (cruise ? 1.5f : 1.75f), f.Pos.z) + aim * new Vector3(cruise ? 0 : 0.55f, cruise ? 0.7f : 0.15f, 0);
+                var aim = Quaternion.Euler(-suitTilt + (cruise ? 13 : 7), suitCamYaw, 0); var mid = new Vector3(f.Pos.x, suitCamHigh + (cruise ? 1.5f : 1.75f), f.Pos.z) + aim * new Vector3(cruise ? 0 : suitCamSide, cruise ? 0.7f : 0.15f, 0);
                 // Not through a wall behind you.
                 float d = suitCamBack; bool start = flyAir.Hit(mid); for (float q = 0.6f; q < d; q += 0.6f) { var at = mid - aim * Vector3.forward * q; bool hit = flyAir.Hit(at) && !(suitOnDeck && at.y < flyGround + 2.02f); if (!hit) start = false; else if (!start) { d = Mathf.Max(1, q - 0.5f); break; } }
                 var want = mid - aim * Vector3.forward * d; want.y = Mathf.Max(want.y, (suitOnDeck ? flyGround : FlyFloor(want)) + 0.35f); if (d < suitCamBack - 0.6f) suitCamBack = Mathf.Lerp(suitCamBack, d, 1 - Mathf.Exp(-dt * 12));

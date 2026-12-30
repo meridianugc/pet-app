@@ -194,7 +194,8 @@ namespace PocketPet
             suit.Lance = lanceUp || LanceReady < 0.8f ? 0 : 1; if (!lanceUp) return; lanceAge += dt; var p = lance.position;
             if (lanceAge > 0.3f)
             {
-                var to = SuitAimAt() - p; float v = Mathf.MoveTowards(lanceV.magnitude, 64, dt * 80); lanceV = Vector3.RotateTowards(lanceV, to, dt * (to.sqrMagnitude < 900 ? 7 : 3.6f), 0).normalized * v;
+                var to = SuitAimAt() - p; // Slower while it comes about, so it doesn't sail past what you look at.
+                float v = Mathf.MoveTowards(lanceV.magnitude, Mathf.Lerp(26, 64, Mathf.InverseLerp(0.4f, 0.97f, Vector3.Dot(lanceV.normalized, to.normalized))), dt * 110); lanceV = Vector3.RotateTowards(lanceV, to, dt * (to.sqrMagnitude < 900 ? 7 : 4.4f), 0).normalized * v;
             }
             else lanceV += Vector3.down * 12 * dt;
             int n = Mathf.Max(1, Mathf.CeilToInt(lanceV.magnitude * dt / 1.2f));

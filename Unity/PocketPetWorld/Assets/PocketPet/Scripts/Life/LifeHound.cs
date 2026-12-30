@@ -238,7 +238,7 @@ namespace PocketPet
                 // The closer it gets, the faster it beeps in your ear.
                 if (s.After == null && (s.Beep -= dt) < 0) { s.Beep = Mathf.Lerp(0.09f, 0.5f, far / 90); Sfx("ui_click_005", 0.5f); }
                 if (!you && !ground && !end) { s.T.SetPositionAndRotation(p, Quaternion.LookRotation(s.V)); continue; }
-                HoundShotOff(s); Flames.Blast(p, 1.1f, ground ? FlyFloor(p) : -60); Sfx("blast", Mathf.Clamp01(1.05f - (p - Rig.Cam.transform.position).magnitude / 250)); if (!you) { if (ground && far < 5) SuitWound(6, SuitChest, p); continue; }
+                HoundShotOff(s); Flames.Blast(p, 1.1f, ground ? FlyFloor(p) : -60); Sfx("blast", Mathf.Clamp01(1.05f - (p - Rig.Cam.transform.position).magnitude / 250)); if (!you) { if (ground && (p - SuitChest).magnitude < 5) SuitWound(6, SuitChest, p); continue; }
                 if (!SuitWound(11, SuitChest, p - s.V.normalized * 4)) SuitThrow(suitFly.Vel * 0.5f + s.V.normalized * 7 + Vector3.up * 4, 0.45f); else suitFly.Vel += s.V.normalized * 3;
             }
         }

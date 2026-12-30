@@ -163,13 +163,13 @@ namespace PocketPet
                 if (slam > 0) { float q = slam; thigh = Mathf.Lerp(thigh, s < 0 ? -128 : -28, q); shin = Mathf.Lerp(shin, s < 0 ? 100 : 88, q); foot = Mathf.Lerp(foot, s < 0 ? 0 : 78, q); arm = Mathf.Lerp(arm, s < 0 ? 40 : -50, q); out_ = Mathf.Lerp(out_, s < 0 ? 44 : 8, q); fore = Mathf.Lerp(fore, s < 0 ? -18 : -4, q); }
                 if (Aim > 0 && !flat) { arm = Mathf.Lerp(arm, 26, Aim); out_ = Mathf.Lerp(out_, 34, Aim); fore = Mathf.Lerp(fore, -34, Aim); }
                 if (Hold && !flat) { arm = -166; out_ = 16; fore = -10; }
-                else if (s < 0 && fan > 0.05f) { arm = (inside ? -58 : -52) + clang * 16; turn = inside ? 8 : 26; out_ = inside ? 8 : 6; fore = inside ? -30 : -24; foreTurn = inside ? 18 : 30; }
+                else if (s < 0 && fan > 0.05f) { arm = (inside ? -54 : -52) + clang * 16; turn = inside ? -8 : 26; out_ = inside ? 8 : 6; fore = inside ? -34 : -24; foreTurn = inside ? 12 : 30; }
                 else if (s > 0 && torch > 0) { arm = inside ? -76 : -34; out_ = inside ? 12 : 26; fore = inside ? -26 : -48; }
                 if (s > 0 && punch > 0) { arm = Mathf.Lerp(arm, inside ? -103 : -84, punch); turn = 8 * punch; out_ = Mathf.Lerp(out_, -4, punch); fore = Mathf.Lerp(fore, -6, punch); }
                 To("Thigh" + e, thigh, 0, s * (flat ? 2.5f : 3), k); To("Shin" + e, shin, 0, 0, k); To("Foot" + e, foot, 0, 0, k); To("UpperArm" + e, arm, turn, s * out_, k); To("ForeArm" + e, fore, foreTurn, 0, k); To("Shoulder" + e, arm * 0.25f - Aim * 14, 0, s * (out_ * 0.32f + Aim * 9), k);
             }
             if (!flat && !air) drop = Mathf.Abs(Mathf.Sin(step)) * 0.035f * go + run * go * 0.03f;
-            float chest = flat ? -7 : air ? 4 : 1 + slam * 22; To("Chest", chest + punch * 5, (Now == Pose.Stand ? Mathf.Sin(step) * -7 * go : 0) - punch * 24 - torch * (inside ? 3 : 12) + fan * 6, 0, k);
+            float chest = flat ? -7 : air ? 4 : 1 + slam * 22; To("Chest", chest + punch * 5, (Now == Pose.Stand ? Mathf.Sin(step) * -7 * go : 0) - punch * 24 - torch * (inside ? 3 : 12) + fan * (inside ? 2 : 6), 0, k);
             To("Head", flat ? -Mathf.Clamp(58 + LookUp * 0.3f, 20, 72) : Mathf.Clamp(LookUp, -35, 35) - tilt * 0.6f - slam * 14, Mathf.Clamp(Look, -60, 60), 0, k);
             body.localPosition = Vector3.up * (Hip - drop - slam * 0.50f + (air ? wave * 0.03f : 0)); body.localRotation = Quaternion.AngleAxis(-roll, Vector3.forward) * Quaternion.Euler(tilt, 0, 0);
 
