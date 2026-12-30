@@ -84,7 +84,7 @@ namespace PocketPet
         /// The steering the tires can use at this speed. Full stick asks for a little more than they have.
         float TireSteer(float angle, float wheelbase)
         {
-            hold = CornerForce(Spec);
+            hold = CornerForce(Spec) * (Player ? DriveHud.SteerBite : 1);
             hold *= RoadGrip();
             hold *= 1 - 0.25f * brakeFoot;                                         // braking uses some of it up
             if (Airborne) return 0;
@@ -106,7 +106,7 @@ namespace PocketPet
             float want = got * hold / v * Mathf.Rad2Deg;
             if (Spec.Real && Speed > 4 && !Reverse) want *= PowerSteer(a);
             // It takes a moment for the weight to shift over; heavy, soft cars take longer.
-            yawLag = Mathf.Lerp(yawLag, want, 1 - Mathf.Exp(-dt * 13 / Softness(Spec)));
+            yawLag = Mathf.Lerp(yawLag, want, 1 - Mathf.Exp(-dt * 13 * (Player ? DriveHud.SteerSnap : 1) / Softness(Spec)));
             return yawLag;
         }
 

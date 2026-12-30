@@ -20,7 +20,7 @@ namespace PocketPet
         Image nosLeft; bool nosLatched, nosWasHeld; int gasFinger = -1;
         public bool ShotDrift;                    // screenshot tour
         Image driftImg; RectTransform drift;
-        public float Steer => Wheel != null ? Wheel.Value.x : 0;
+        public float Steer => Wheel != null ? Bend(Wheel.Value.x) : 0;
         public bool LightsOn;
         public float ShotGas = -1, ShotSteer;     // used by the screenshot tour
         public bool ShotBrake;     // the test driver's foot on the brake
