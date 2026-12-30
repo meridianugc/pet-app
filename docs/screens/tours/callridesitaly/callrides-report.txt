@@ -1,0 +1,88 @@
+87 fine, 0 wrong
+ok     a car finds a way to every spot: 445 spots, 154 by street, 291 over open ground, 0 with none; slowest search 85 ms at (1820.00, 0.00, -7890.00) Val d'Oro
+ok     car to arrivals: Wagon stopped 14 m away after 92 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     a rental is out
+ok     car to Aurelia International: Skyline GT-R R34 stopped 8 m away after 84 m and 15 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     your own car came, rental handed back
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to The Arena: Skyline GT-R R34 stopped 2 m away after 78 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Foro Aurelio: Phantom stopped 7 m away after 85 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to La Rotonda: Skyline GT-R R34 stopped 48 m away after 90 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Piazza Lunga: Trail stopped 49 m away after 91 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Fontana dei Sogni: Trail stopped 4 m away after 90 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to The Scalinata: Phantom stopped 5 m away after 90 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to San Aurelio: Trail stopped 19 m away after 90 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Villa Borghi: 720S stopped 2 m away after 90 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Stazione Centrale: 720S stopped 5 m away after 88 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Positina: Phantom stopped 18 m away after 90 m and 9 s, 0.4 m above you, biggest step 0.01, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Costa Limone beach: 720S stopped 2 m away after 78 m and 8 s, 0.4 m above you, biggest step 0.04, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Montecielo: Wagon stopped 4 m away after 90 m and 9 s, -0.1 m above you, biggest step 0.06, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Val d'Oro vineyards: Wagon stopped 5 m away after 90 m and 9 s, 0.5 m above you, biggest step 0.06, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Piazza del Leone: Phantom stopped 2 m away after 78 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Laguna Serena: the Arch Bridge: Wagon stopped 7 m away after 57 m and 5 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to the car rental: Skyline GT-R R34 stopped 5 m away after 90 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     home without your car: it's home too: from (-2205.39, 0.00, -10004.62) to (16.60, 0.00, -3.50)
+ok     and comes when called
