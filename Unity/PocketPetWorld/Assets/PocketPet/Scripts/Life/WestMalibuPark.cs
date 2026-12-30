@@ -64,9 +64,9 @@ namespace PocketPet
         }
 
         /// A hut at the head of Malibu Pier: a counter to order at under a striped awning, a door, shutters, crab pots or cups, a fish or a mug over it.
-        void PierHut(Kit k, CityFronts fronts, Rect r, Vector3 o, bool bait)
+        void PierHut(Kit k, CityFronts fronts, Rect r, Vector3 o, bool bait, int face = 0)
         {
-            float side = bait ? 1 : -1, x = bait ? r.xMax : r.xMin, y = o.y; var blue = Pt("#2C6CA8", 0.45f); var red = Pt("#C8452F", 0.45f); var wood = Sf("timber", "#A98A64"); var dark = Pt("#191B1E", 0.4f); var steel = Pt("#C9CDD0", 0.8f); var warm = Shapes.Glow(Shapes.Hex("#FFE3B4")); float z = o.z + r.center.y; Vector3 P(float a, float h, float b) => V(x + side * a, y + h, z + b);
+            float side = face != 0 ? face : bait ? 1 : -1, x = side > 0 ? r.xMax : r.xMin, y = o.y; var blue = Pt("#2C6CA8", 0.45f); var red = Pt("#C8452F", 0.45f); var wood = Sf("timber", "#A98A64"); var dark = Pt("#191B1E", 0.4f); var steel = Pt("#C9CDD0", 0.8f); var warm = Shapes.Glow(Shapes.Hex("#FFE3B4")); float z = o.z + r.center.y; Vector3 P(float a, float h, float b) => V(x + side * a, y + h, z + b);
             // The serving window toward the middle of the pier, and the door beside it.
             k.Box(dark, P(0.05f, 1.65f, 2.4f), V(0.05f, 1.25f, 3.1f), 0, 0.5f, true, true); k.Box(warm, P(0.075f, 2.2f, 2.4f), V(0.02f, 0.08f, 2.6f), 0, 0.5f, true, true); k.Box(wood, P(0.3f, 1.0f, 2.4f), V(0.55f, 0.07f, 3.4f), 0, 0.5f, true, true); foreach (float b in new[] { 0.9f, 3.9f }) k.Tube(wood, P(0.05f, 0.55f, b), P(0.5f, 0.97f, b), 0.04f, 6);
             k.Box(bait ? red : blue, P(0.05f, 1.05f, -3.4f), V(0.08f, 2.1f, 1.0f), 0, 0.5f, true, true); k.Box(Pt("#7FA6B8", 0.85f), P(0.1f, 1.55f, -3.4f), V(0.02f, 0.7f, 0.66f), 0, 0.5f, true, true); k.Dome(steel, P(0.12f, 1.02f, -3.05f), 0.04f, 0.04f, 8, 2);
