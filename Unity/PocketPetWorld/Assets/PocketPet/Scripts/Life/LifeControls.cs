@@ -334,6 +334,7 @@ namespace PocketPet
         {
             if (OnLadder) { Jump(); return; }      // lets go of it
             if (!CanJump) return;
+            if (CanSlide) { Slide(); return; }
             if (!crouched)
             {
                 if (!CanSneak || Leaping) return;
@@ -389,7 +390,7 @@ namespace PocketPet
             Hud.OpenDial("Your ride", items); if (Hud.Dial != null && !Hud.Dial.Closing) Hud.Dial.TakeOver(Dash.HornFinger);
         }
 
-        void TapJump() { if (crouched) { crouched = false; return; } Jump(); }
+        void TapJump() { if (Sliding) slideLeft = 0; if (crouched) { crouched = false; return; } Jump(); }
 
         // ---------- The dials ----------
 
@@ -415,6 +416,7 @@ namespace PocketPet
                 items.Add(new RadialDial.Item { Label = "Work", Sub = "Jobs and gigs", Icon = "briefcase", Pick = OpenWorkApp });
                 items.Add(new RadialDial.Item { Label = "Money", Sub = "Bills, loans and savings", Icon = "money-bag", Pick = OpenMoneyApp });
             }
+            if (!Deployed) items.Add(new RadialDial.Item { Label = "Harrow Group", Sub = "A contract overseas", Icon = "shield", Pick = OpenHarrow });
             items.Add(new RadialDial.Item { Label = "My cars", Sub = "Have one brought to you", Icon = "automobile", Pick = OpenRidesApp });
             items.Add(new RadialDial.Item { Label = "Call", Sub = "Friends and family", Icon = "telephone-receiver", Pick = OpenPeople });
             Hud.OpenDial("Phone", items);

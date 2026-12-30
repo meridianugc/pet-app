@@ -45,7 +45,7 @@ namespace PocketPet
             }
             Take(15, null);
             yield return null;
-            Car.Model Built(int car, float power, float speed) { var b = Car.Lineup[car]; return new Car.Model { Brand = b.Brand, Name = b.Name, Kit = b.Kit, Accel = b.Accel * power, TopSpeed = b.TopSpeed * speed, Grip = b.Grip, Drag = b.Drag, Drift = b.Drift, Paint = b.Paint }; }
+            Car.Model Built(int car, float power) { var b = Car.Lineup[car].Copy(); b.SlideAccel *= power; b.PowerX = b.TorqueX = 1 + (power - 1) * 0.56f; b.TireX = 1.18f; return b; }
             MyCar.transform.SetPositionAndRotation(new Vector3(Town.DriftGateX, 0, 392), Quaternion.Euler(0, 180, 0)); MyCar.Stop();
             Rig.Mode = CameraRig.View.Chase; Rig.Walker = MyCar.transform; Rig.Snap();
             yield return snap("750-gate", 4f);
@@ -99,9 +99,9 @@ namespace PocketPet
             yield return Go("760-z-battle", 15, null, 4, 1, 50, true);
             yield return snap("761-judges", 0.8f);
             yield return Go("762-z-clumsy", 15, null, 1, 0.5f, 44, false);
-            yield return Go("763-built-z", 15, Built(15, 3.15f, 2.08f), 6, 1, 48, false);
+            yield return Go("763-built-z", 15, Built(15, 3.15f), 6, 1, 48, false);
             Save.minute = 21 * 60;
-            yield return Go("764-built-mustang-night", 13, Built(13, 3.15f, 2.08f), 6, 1, 50, true);
+            yield return Go("764-built-mustang-night", 13, Built(13, 3.15f), 6, 1, 50, true);
             yield return snap("765-mustang-card", 0.8f);
             Save.minute = 14 * 60;
             yield return Go("766-mustang", 13, null, 5, 1, 50, false);

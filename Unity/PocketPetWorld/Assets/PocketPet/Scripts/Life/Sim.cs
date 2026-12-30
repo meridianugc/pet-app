@@ -88,8 +88,11 @@ namespace PocketPet
 
         static Act Stopped(Act a) => new Act { Name = a.Name, Pose = a.Pose, Minutes = 0 };
 
+        /// For the test tours: say in the log what cut a walk short.
+        public static bool TellStops;
+
         /// Drops everything at once (used by the screenshot tour).
-        public void ResetAll() { HopOff(); Queue.Clear(); path.Clear(); StandUp(); }
+        public void ResetAll() { if (TellStops && path.Count > 0) Debug.Log("WALK STOPPED at " + transform.position + "\n" + StackTraceUtility.ExtractStackTrace()); HopOff(); Queue.Clear(); path.Clear(); StandUp(); }
 
         public void CancelAll() { while (Queue.Count > 1) Queue.RemoveAt(1); if (Queue.Count == 1) Cancel(0); }
 
@@ -546,6 +549,12 @@ namespace PocketPet
                 if (ClearTo(transform.position + sz * 2 + new Vector3(0, 0, Mathf.Sign(step.z) * 0.25f))) result += sz;
                 return result;
             }
+            if (inGrid && Grid.Edges != null)
+            {
+                // Along the wall itself, not the tile it's on. Already too close (put down there): any way out will do.
+                const float Room = 0.24f; var at = transform.position; if (Grid.Stand(next, Room) || !Grid.Stand(at, Room - 0.02f) && Grid.Stand(next)) return step;
+                var ax = new Vector3(step.x, 0, 0); var az = new Vector3(0, 0, step.z); return Grid.Stand(at + ax, Room) ? ax : Grid.Stand(at + az, Room) ? az : Vector3.zero;
+            }
             if (to == from || (Grid.Walkable(to) && !Grid.HasWall(from, to))) return step;
             {
                 var sx = new Vector3(step.x, 0, 0); var sz = new Vector3(0, 0, step.z);
@@ -563,6 +572,8 @@ namespace PocketPet
         /// Going over something: asked first, every frame. True while it's moving you; Carry is the run you come out of it with.
         public System.Func<float, bool> Leaper;
         public Vector3 Carry;
+        /// The same for Mover: the run you come out of a slide with.
+        public Vector3 MoverCarry;
         /// Off the ground: the legs belong to the jump, not to the walk, while you keep going and steering.
         public bool InAir;
         /// The way you're going, or facing if you're standing.
@@ -584,7 +595,7 @@ namespace PocketPet
         {
             float dt = Time.deltaTime;
             if (Leaper != null && Leaper(dt)) { path.Clear(); velocity = Carry; moveSpeed = velocity.magnitude; stillFor = 0; return; }
-            if (Mover != null && Mover(Driving ? driveInput : Vector3.zero, Run, dt)) { path.Clear(); velocity = Vector3.zero; moveSpeed = 0; return; }
+            if (Mover != null && Mover(Driving ? driveInput : Vector3.zero, Run, dt)) { path.Clear(); velocity = MoverCarry; moveSpeed = velocity.magnitude; MoverCarry = Vector3.zero; return; }
             if (Bike != null) { path.Clear(); velocity = Vector3.zero; moveSpeed = 0; if (!Bike.Held) Bike.Ride(Driving ? driveInput : Vector3.zero, Run, dt); return; }
             Vector3 step = Vector3.zero;
             bool stick = Driving && driveInput.sqrMagnitude > 0.0004f;
@@ -595,7 +606,8 @@ namespace PocketPet
                 float push = Mathf.Clamp01(driveInput.magnitude);
                 var want = stick ? driveInput.normalized * StickSpeed(push) : Vector3.zero;
                 // Speed up quickly, ease to a stop a touch faster; turning sharply sheds a little speed.
-                float rate = want.sqrMagnitude > velocity.sqrMagnitude ? 9f : 13f;
+                // Quick enough that you stop and turn where your thumb says, and quicker still where a step too far matters.
+                float rate = (want.sqrMagnitude > velocity.sqrMagnitude ? 14f : 20f) * (Rooftops.On != null ? 1.4f : 1);
                 velocity = Vector3.Lerp(velocity, want, 1 - Mathf.Exp(-dt * rate));
                 if (!stick && velocity.magnitude < 0.08f) velocity = Vector3.zero;
                 step = Slide(velocity * dt);
@@ -605,7 +617,7 @@ namespace PocketPet
                 moveSpeed = dt > 0 ? step.magnitude / dt : 0;
                 if (stick)
                 {
-                    float turnRate = Mathf.Lerp(18f, 11f, Mathf.InverseLerp(1f, 4f, velocity.magnitude));
+                    float turnRate = Mathf.Lerp(22f, 16f, Mathf.InverseLerp(1f, 4f, velocity.magnitude));
                     Turn(AimYaw ?? Quaternion.LookRotation(driveInput).eulerAngles.y, AimYaw.HasValue ? 16f : turnRate);
                 }
             }

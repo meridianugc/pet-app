@@ -14,8 +14,12 @@ namespace PocketPet
             public float Y, Wall;                               // how high it is, and how tall the wall or rail round it is
             public readonly List<Rect> Blocks = new List<Rect>();       // machines, tanks, chimneys
 
+            /// Not filed by hand: what's under you is looked up in RoofMap, and Y goes up and down with it.
+            public bool Mapped;
+
             public bool Open(Vector3 p)
             {
+                if (Mapped) return RoofMap.Open(p, Y);
                 var q = new Vector2(p.x, p.z);
                 if (!Area.Contains(q)) return false;
                 foreach (var b in Blocks) if (b.Contains(q)) return false;
@@ -33,6 +37,7 @@ namespace PocketPet
             public bool Stairs;
             public bool End;                    // nothing at the top: you hold on up there and come down again
             public bool Dip;                    // down a quay to the water: you get on at the top and hold on at the bottom
+            public bool Finds;                  // up the side of a building: the roof at the top is found when you get there (RoofMap)
             public string Into;                 // a pool's: it gets you into the pool with this name instead
             /// One flight of a long stair: you go straight on into the next one, up or down. Only the first and last are in Climbs.
             public Climb Next, Prev;
@@ -48,7 +53,19 @@ namespace PocketPet
         /// The one you're standing on. Null: the ground, or a room.
         public static Deck On;
 
-        public static void Clear() { Decks.Clear(); Climbs.Clear(); On = null; Aloft = false; }
+        /// Any roof, ledge or machine nobody filed by hand, wherever you are.
+        public static readonly Deck Found = new Deck { Mapped = true, Wall = 0.2f };
+
+        public static void Clear() { Decks.Clear(); Climbs.Clear(); On = null; Aloft = false; RoofMap.Forget(); }
+
+        /// Does a way up or down that belongs to this deck start where you're standing?
+        public static bool Reaches(Climb c, bool top, Deck on)
+        {
+            var deck = top ? c.High : c.Low;
+            if (on == null || !on.Mapped) return deck == on && !(top && c.Finds);
+            float y = deck != null ? deck.Y : top && c.Finds ? c.B.y : -99;
+            return Mathf.Abs(y - on.Y) < 1.6f;
+        }
 
         /// Between two flights: a level nobody ever stands on.
         static readonly Deck nowhere = new Deck { Y = -9999 };

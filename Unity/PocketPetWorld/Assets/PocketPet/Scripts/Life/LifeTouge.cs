@@ -48,7 +48,7 @@ namespace PocketPet
 
         Car TougeSpawn(string model, string paint, int bay)
         {
-            var like = Array.Find(Car.Lineup, m => m.Name == model) ?? Car.Lineup[6]; var c = Car.Spawn(transform, new Car.Model { Brand = like.Brand, Name = like.Name, Kit = like.Kit, Price = like.Price, TopSpeed = like.TopSpeed, Accel = like.Accel, Grip = like.Grip, Drag = like.Drag, Drift = like.Drift, Width = like.Width, Engine = like.Engine, Paint = paint, Loud = 1.15f }, TougeBay(bay), 180);
+            var like = Array.Find(Car.Lineup, m => m.Name == model) ?? Car.Lineup[6]; var spec = like.Copy(); spec.Paint = paint; spec.Loud = 1.15f; var c = Car.Spawn(transform, spec, TougeBay(bay), 180);
             if (BlenderCar.Is(like.Kit)) BlenderCar.ApplyKit(c, RaceKit, null); c.Player = false; c.Running = false; c.Stop(); c.SetUpSound(); return c;
         }
         void TougePark(TougeRival r) { if (r.Car == null) return; r.Car.AiSlip = 0; r.Car.AiGas = 0; r.Car.Ai = true; r.Car.Running = false; r.Car.Drive(TougeBay(r.Bay), Quaternion.Euler(0, 180, 0), 0, false); r.Car.SetLights(true); }
@@ -77,8 +77,8 @@ namespace PocketPet
             MyCar.Stop(); MyCar.transform.SetPositionAndRotation(Grid(-2.1f, out var mineTurn), mineTurn); MyCar.Fuel = Mathf.Max(MyCar.Fuel, 40); MyCar.NitroLeft = MyCar.NitroCap; reverseGear = false; Rig.Snap();
             if (Save.tougeDay != Save.day) { Save.tougeDay = Save.day; Save.tougeRuns = 0; } Save.tougeRuns++;
             tougeVs = r; touge = LapPhase.Line; tougeT = tougeAway = tougeSlide = tougeRun = tougeBest = 0; tougeCount = 4; tougeMine = TougeFrom; tougeWon = false; var mine = MyCar.Spec;
-            r.Car.Running = true; r.Car.Ai = true; tougeAt = new RaceDriver(r.Car, tougeLine, Mathf.Lerp(r.Car.Spec.Accel, mine.Accel * r.Edge, 0.75f), Mathf.Lerp(r.Car.Spec.TopSpeed, mine.TopSpeed * r.Edge, 0.75f), Mathf.Lerp(0.62f, 0.98f, Mathf.InverseLerp(0.86f, 1.01f, r.Edge)), 2.1f) { S = TougeFrom }; tougeAt.Facing(mineTurn.eulerAngles.y); r.Car.Drive(Grid(2.1f, out var turn), turn, 0, false);
-            tougeBot = TougeBot ? new RaceDriver(MyCar, tougeLine, mine.Accel, mine.TopSpeed, 1.1f, -2.1f) { S = TougeFrom } : null; tougeBot?.Facing(mineTurn.eulerAngles.y); TougeBar(); raceLine = tougeLine; NightWay(tougeMine);
+            float accel = Mathf.Lerp(r.Car.Spec.Accel, mine.Accel * r.Edge, 0.75f), fast = Mathf.Lerp(r.Car.Spec.TopSpeed, mine.TopSpeed * r.Edge, 0.75f); var pull = RacePull(mine, accel, ref fast); r.Car.Running = true; r.Car.Ai = true; tougeAt = new RaceDriver(r.Car, tougeLine, accel, fast, Mathf.Lerp(0.62f, 0.98f, Mathf.InverseLerp(0.86f, 1.01f, r.Edge)), 2.1f, pull) { S = TougeFrom }; tougeAt.Facing(mineTurn.eulerAngles.y); r.Car.Drive(Grid(2.1f, out var turn), turn, 0, false);
+            tougeBot = TougeBot ? new RaceDriver(MyCar, tougeLine, mine.Accel, mine.TopSpeed, 1.1f, -2.1f, mine.Real ? mine.Power : null) { S = TougeFrom } : null; tougeBot?.Facing(mineTurn.eulerAngles.y); TougeBar(); raceLine = tougeLine; NightWay(tougeMine);
         }
 
         void TougeBar()

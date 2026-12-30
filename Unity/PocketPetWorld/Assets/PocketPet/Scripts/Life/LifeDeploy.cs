@@ -29,8 +29,10 @@ namespace PocketPet
                 return Deploy;
             }
         }
-        int Camo => deployMap != null && deployMap.Theme == 1 ? 105 : deployMap != null && deployMap.Theme == 2 ? 103 : 101;
-        string CamoHex => Avatar.Uniforms[Camo - 100];
+        // Nobody issues contractors a uniform: everybody turns up in their own.
+        static readonly int[] ContractTop = { 112, 111, 113, 104 }, ContractPants = { 112, 111, 113, 112 };
+        int Camo => OnContract ? 111 : deployMap != null && deployMap.Theme == 1 ? 105 : deployMap != null && deployMap.Theme == 2 ? 112 : 111;
+        string CamoHex => OnContract ? "#4B463A" : Camo == 105 ? Avatar.Uniforms[5] : Camo == 112 ? "#454C35" : "#8E7A54";
         /// Mission words name the town and base you're at.
         string Here(string s) => deployMap == null || deployMap.Theme == 0 ? s : s.Replace("Saltwell", deployMap.TownName).Replace("FOB Anvil", deployMap.BaseName);
         Workplace Deploy
@@ -63,9 +65,11 @@ namespace PocketPet
             ("intercept", "Intercept the bombers", "airplane", "Two Red Talon bombers and a fighter escort are coming down from the north to bomb Anvil Strip. Take off, find them and shoot them down before they get there.", 1, "jet"),
             ("dogfight", "Win the sky", "crossed-swords", "Red Talon is flying fighters over the range. Clear the sky, then deal with whatever they send next.", 2, "jet"),
             ("strike", "Strike the depot", "bomb", "Red Talon's arms depot sits in the north valley under two SAM sites and a fighter patrol. Knock out the SAMs, then put a guided bomb on the depot.", 3, "jet"),
+            ("karsa", "One street in Karsa", "shield", "Walk the street to the clock tower with four people from Harrow.", 0, "contract"),
         };
 
-        static readonly string[] SquadNames = { "Sgt. Cole", "Spc. Okafor", "Pvt. Ruiz", "Pfc. Lindqvist" };
+        static readonly string[] ArmyNames = { "Sgt. Cole", "Spc. Okafor", "Pvt. Ruiz", "Pfc. Lindqvist" };
+        string[] SquadNames => OnContract ? HarrowNames : ArmyNames;
         static readonly string[] SquadModels = { "Casual_Bald", "Worker_Female", "Casual3_Male", "Casual2_Female" };
         static readonly Color RadioColor = new Color(0.55f, 0.78f, 0.42f);
 
@@ -87,6 +91,7 @@ namespace PocketPet
 
         int IssuedGun()
         {
+            if (OnContract) return GunKey("m4a1");
             switch (Save.armyRoute)
             {
                 case "gunner": return GunKey("m60");
@@ -201,6 +206,7 @@ namespace PocketPet
         /// Back to Camp Ironwood, by the C-17 or the medevac bird.
         void FlyBackToCamp()
         {
+            if (OnContract) { HomeFromKarsa(); return; }
             EndMission();
             if (myShip != null) LeaveShip();
             ClearShips();
@@ -240,6 +246,7 @@ namespace PocketPet
         /// Gone down out there: the squad drags you to the helicopter and you wake up at camp.
         void Medevac()
         {
+            if (OnContract) { KarsaDown(); return; }
             Gore.Clean(You.Look);
             int lost = mission;
             bool jet = InJet;
@@ -261,7 +268,7 @@ namespace PocketPet
             var map = deployMap;
             for (int i = 0; i < SquadNames.Length; i++)
             {
-                var body = Avatar.Spawn(map.transform, SquadModels[i], (i * 2 + 1) % 6, (i * 3) % 8, Camo, Camo, SquadNames[i]);
+                var body = Avatar.Spawn(map.transform, SquadModels[i], (i * 2 + 1) % 6, (i * 3) % 8, OnContract ? ContractTop[i % 4] : Camo, OnContract ? ContractPants[i % 4] : Camo, SquadNames[i], -1, 1, i % 2 == 0 ? 2 : 0);   // boots, not trainers
                 body.transform.position = map.FobSpawn + new Vector3(-2.4f + i * 1.6f, 0, -1.6f - (i % 2));
                 body.transform.rotation = Quaternion.identity;
                 body.Play("idle", false, true);
@@ -344,16 +351,21 @@ namespace PocketPet
                         if (d < td && Clear(p, f.Pos)) { td = d; target = f; }
                     }
                 var gun = Arms.Guns[a.Gun];
-                Vector3 move = Vector3.zero, face; float speed = 0;
+                Vector3 move = Vector3.zero, face; float speed = 0; bool fires = true;
                 if (target != null)
                 {
                     var to = Flat(target.Pos - p);
                     face = to;
-                    if (Time.time > a.StrafeFlip) { a.Strafe = -a.Strafe; a.StrafeFlip = Time.time + Random.Range(1.4f, 3f); }
-                    if (td > gun.Range * 0.7f) { move = to.normalized; speed = 3f; }
-                    else if (td < 5) { move = -to.normalized; speed = 1.8f; }
-                    else { move = Vector3.Cross(Vector3.up, to.normalized) * a.Strafe; speed = 1.0f; }
-                    if (Time.time >= a.NextShot && td <= gun.Range)
+                    // On a contract they fight like people who want to go home: from behind something.
+                    if (OnContract && AllyCover(a, target, td, gun, dt, out move, out speed, out fires)) { if (speed > 0 && !fires) face = move; }
+                    else
+                    {
+                        if (Time.time > a.StrafeFlip) { a.Strafe = -a.Strafe; a.StrafeFlip = Time.time + Random.Range(1.4f, 3f); }
+                        if (td > gun.Range * 0.7f) { move = to.normalized; speed = 3f; }
+                        else if (td < 5) { move = -to.normalized; speed = 1.8f; }
+                        else { move = Vector3.Cross(Vector3.up, to.normalized) * a.Strafe; speed = 1.0f; }
+                    }
+                    if (fires && Time.time >= a.NextShot && td <= gun.Range)
                     {
                         a.NextShot = Time.time + Random.Range(0.5f, 1.1f) * (gun.Auto ? 0.6f : 1);
                         var from = Muzzle(a.Held, p + Vector3.up * 1.3f);
@@ -366,6 +378,7 @@ namespace PocketPet
                 }
                 else
                 {
+                    if (OnContract) { a.HasHide = false; if (a.Crouch > 0) { a.Crouch = Mathf.MoveTowards(a.Crouch, 0, dt * 4); GunPose.On(a.Body).Crouch = a.Crouch; } }
                     // A wedge behind you: Cole on your left shoulder, the rest fanned out.
                     var fwd = Flat(You.transform.forward).normalized;
                     if (fwd.sqrMagnitude < 0.1f) fwd = Vector3.forward;
@@ -505,7 +518,7 @@ namespace PocketPet
 
         void OrdersTick(float dt)
         {
-            if (mission < 0 || missionStage == 0 || InTank || InHeli || InShip || InJet) return;
+            if (OnContract || mission < 0 || missionStage == 0 || InTank || InHeli || InShip || InJet) return;
             // Stay with the squad.
             var cole = Cole;
             if (cole != null && cole.Body != null && !cole.Down)
@@ -548,7 +561,7 @@ namespace PocketPet
         }
 
         string RankName(int level) => MyCareer != null ? MyCareer.Titles[Mathf.Clamp(level, 0, MyCareer.Titles.Length - 1)] : "Private";
-        int MissionPay(int k) => new[] { 250, 400, 500, 600, 450, 550, 700, 450, 550, 650, 500, 650, 800, 550, 700, 850, 600, 750, 900 }[k] + Save.careerLevel * 50;
+        int MissionPay(int k) => Missions[k].group == "contract" ? KarsaPay : new[] { 250, 400, 500, 600, 450, 550, 700, 450, 550, 650, 500, 650, 800, 550, 700, 850, 600, 750, 900 }[k] + Save.careerLevel * 50;
         /// Which missions your route gets: sub crews have their own.
         string MissionGroup => Save.armyRoute == "subcrew" ? "sub" : Save.armyRoute == "jetpilot" ? "jet" : RouteGroup;
 
@@ -574,6 +587,7 @@ namespace PocketPet
             }
             Save.hp = 100;
             DeployCamera(0);
+            if (Missions[k].group == "contract") { StartKarsa(); Sfx("ui_confirmation_002", 0.5f); return; }
             if (Missions[k].group == "armor") { StartArmorMission(Missions[k].id); Sfx("ui_confirmation_002", 0.5f); return; }
             if (Missions[k].group == "aviation") { StartAirMission(Missions[k].id); Sfx("ui_confirmation_002", 0.5f); return; }
             switch (Missions[k].id)
@@ -610,7 +624,10 @@ namespace PocketPet
                 var col = Shapes.Cylinder(objBeacon.transform, Vector3.up * 12, new Vector3(0.5f, 12, 0.5f), Shapes.Glow(new Color(1f, 0.82f, 0.35f)), "Beam");
                 col.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 Shapes.Cylinder(objBeacon.transform, Vector3.up * 0.03f, new Vector3(3.2f, 0.02f, 3.2f), Shapes.Glow(new Color(1f, 0.82f, 0.35f)), "Ring");
+                var mark = Shapes.Box(objBeacon.transform, Vector3.up * 2.4f, Vector3.one * 0.2f, Shapes.Glow(new Color(1f, 0.82f, 0.35f)), "Mark"); mark.transform.localRotation = Quaternion.Euler(45, 0, 35.3f); mark.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
+            // On a contract nothing stands in the street that wouldn't: only a small gold mark hangs over the spot (KarsaMark).
+            foreach (Transform t in objBeacon.transform) t.gameObject.SetActive(t.name == "Mark" == OnContract);
             objBeacon.SetActive(true);
             objBeacon.transform.position = at;
             ShowObjective();
@@ -636,7 +653,7 @@ namespace PocketPet
             objChip.gameObject.SetActive(Deployed && mission >= 0 && !Hud.Busy);
             objLabel.text = objectiveText;
             var o = objChip.Find("Orders").GetComponent<Text>();
-            o.text = holdFire ? "ORDERS: weapons tight, stay with the squad" : "ORDERS: weapons free, stay with the squad, no civilians";
+            o.text = OnContract ? "HARROW GROUP   Karsa, Varos" : holdFire ? "ORDERS: weapons tight, stay with the squad" : "ORDERS: weapons free, stay with the squad, no civilians";
         }
 
         void EndMission()
@@ -661,20 +678,10 @@ namespace PocketPet
         Foe Talon(Vector3 at, bool posted, float hp = 70)
         {
             int gun = Random.value < 0.75f ? GunKey("ak47") : GunKey("pkm");
-            var f = SpawnFoe(2, at, gun, hp, true, 1, 1, "Red Talon");
+            var f = SpawnFoe(2, at, gun, hp, true, OnContract ? new[] { 1, 103, 106 }[Random.Range(0, 3)] : 1, OnContract ? 103 : 1, OnContract ? "Ash Column" : "Red Talon");
             f.Posted = posted; f.Post = at;
-            // A red wrap round the neck and face, their mark.
-            var chest = Chest(f.Body.Body);
-            if (chest != null)
-            {
-                var wrap = new GameObject("Red wrap");
-                wrap.transform.SetParent(f.Body.transform, false);
-                Shapes.Cylinder(wrap.transform, Vector3.zero, new Vector3(0.2f, 0.06f, 0.2f), Shapes.Mat(Shapes.Hex("#9E1F1A"), 0.2f), "Wrap");
-                var tail = Shapes.Box(wrap.transform, new Vector3(0, -0.12f, -0.1f), new Vector3(0.1f, 0.22f, 0.02f), Shapes.Mat(Shapes.Hex("#9E1F1A"), 0.2f), "Tail");
-                tail.transform.localRotation = Quaternion.Euler(12, 0, 0);
-                var h = wrap.AddComponent<GunHold>(); h.Hand = chest; h.Owner = f.Body.transform; h.Offset = new Vector3(0, 0.24f, 0);
-                f.Stars = wrap;
-            }
+            // A checked scarf wound round the head and face, their mark: red for the Talon, sand and black for the Column.
+            ArmyKit.Hat(f.Body, ArmyKit.Scarf, OnContract ? Random.value < 0.6f ? "ScarfSand" : "ScarfBlack" : "ScarfRed");
             return f;
         }
 
@@ -683,6 +690,7 @@ namespace PocketPet
             if (mission < 0) return;
             var m = deployMap;
             float since = Time.time - stageAt;
+            if (Missions[mission].group == "contract") { KarsaTick(dt); return; }
             if (Missions[mission].group == "armor") { ArmorMissionTick(dt); return; }
             if (Missions[mission].group == "navy" || Missions[mission].group == "sub") { NavyMissionTick(dt); return; }
             if (Missions[mission].group == "aviation") { AirMissionTick(dt); return; }
@@ -872,7 +880,7 @@ namespace PocketPet
             {
                 t += Time.deltaTime;
                 float k = t / secs;
-                if (go.GetComponent<ParticleSystem>() == null) go.transform.localScale = Vector3.one * Mathf.Lerp(2, size, Mathf.Sqrt(k));
+                if (go.GetComponent<ParticleSystem>() == null) { float s = Mathf.Lerp(2, size, Mathf.Sqrt(k)); go.transform.localScale = go.name == "Foam ring" ? new Vector3(s, 0.02f, s) : Vector3.one * s; }
                 if (l != null) l.intensity = Mathf.Lerp(8, 0, k);
                 yield return null;
             }

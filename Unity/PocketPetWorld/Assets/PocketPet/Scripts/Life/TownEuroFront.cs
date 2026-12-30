@@ -186,6 +186,14 @@ namespace PocketPet
         static void EuroWall(Kit k, EuroLot l, Side e, float x0, float x1, float y0, float y1, int zone, float u, float v, float o = 0) => e.Wall(k, l.L.Wall, x0, x1, y0, y1, o, l.Id * 128 + u, zone * 256 + v);
         static void EuroPlain(Kit k, EuroLot l, Side e, float x0, float x1, float y0, float y1, float o = 0) => EuroWall(k, l, e, x0, x1, y0, y1, 1, x0 + 1, y0 - l.Y + 2, o);
 
+        /// A side with a neighbor against it: what shows over the neighbor's roof, and the ends that stick out past it.
+        static void EuroShared(Kit k, EuroLot l, Side e, int i, float y0, float top)
+        {
+            float over = Mathf.Clamp(y0 + l.Next[i] - 0.4f, y0, top); EuroPlain(k, l, e, 0, e.Wide, over, top);
+            if (l.From[i] > 0.05f) EuroPlain(k, l, e, 0, l.From[i], y0 - l.Deep, over);
+            if (l.To[i] < e.Wide - 0.05f) EuroPlain(k, l, e, l.To[i], e.Wide, y0 - l.Deep, over);
+        }
+
         static Side EuroSide(EuroLot l, int i) => new Side(l.R, i);
 
         /// A flat piece at any slant, its pattern running level along it and true up it.
@@ -218,7 +226,7 @@ namespace PocketPet
             for (int i = 0; i < 4; i++)
             {
                 var e = EuroSide(l, i);
-                if (!l.On(i) && (l.Joined & (1 << i)) != 0) { EuroPlain(k, l, e, 0, e.Wide, Mathf.Clamp(y0 + l.Next[i] - 0.4f, y0, top), top); continue; }
+                if (!l.On(i) && (l.Joined & (1 << i)) != 0) { EuroShared(k, l, e, i, y0, top); continue; }
                 EuroBays(l, i, e.Wide, out int n, out float pier, out int c0, out int f0);
                 if (l.Floors > 1)
                 {

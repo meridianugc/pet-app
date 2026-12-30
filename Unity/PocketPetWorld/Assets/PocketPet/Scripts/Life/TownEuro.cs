@@ -156,6 +156,7 @@ namespace PocketPet
             public Rect R; public float Y, Deep; public int Floors, Id, Seed, Streets, Joined; public EuroLook L; public EuroTop Top; public Material Roof; public bool Closed;     // Closed: no shops in it
             public string Sign, SignInk, SignBoard; public int SignSide = -1; public float SignAt; public bool Home;     // somebody's own front door
             public readonly float[] Next = new float[4];                                         // how high the neighbor stands on each side
+            public readonly float[] From = new float[4], To = new float[4];                      // and the stretch of the side it covers
             public float Tall => EuroFoot + (Floors - 1) * L.Floor;
             public bool On(int side) => (Streets & (1 << side)) != 0;
         }
@@ -192,6 +193,12 @@ namespace PocketPet
         }
 
         static readonly Dictionary<Abroad.Land, List<EuroBlock>> euroLands = new Dictionary<Abroad.Land, List<EuroBlock>>();
+        /// Every building of a country abroad, by the ground it stands on.
+        public static IEnumerable<Rect> EuroBuildings { get { foreach (var r in euroByWall.Keys) yield return r; foreach (var r in euroCots.Keys) yield return r; } }
+        /// Every block building abroad with how high its roof stands (for lines of sight, e.g. the sniper's).
+        /// The roofs you can lie down on: terraces, and the low roofs behind a balustrade. Not the pitched tiles and gables.
+        public static IEnumerable<(Rect foot, float top)> EuroFlatRoofs { get { foreach (var kv in euroByWall) { var t = kv.Value.l.Top; if (t == EuroTop.Terrace || t == EuroTop.Mansard || t == EuroTop.Low) yield return (kv.Key, kv.Value.l.Y + kv.Value.l.Tall + 0.06f); } } }
+        public static IEnumerable<(Rect foot, float top)> EuroRoofs { get { foreach (var kv in euroByWall) yield return (kv.Key, kv.Value.l.Y + kv.Value.l.Tall); } }
         static readonly Dictionary<Rect, (EuroBlock b, EuroLot l)> euroByWall = new Dictionary<Rect, (EuroBlock, EuroLot)>();
         static readonly Dictionary<(Abroad.Land, Vector2Int), EuroBlock> euroLoose = new Dictionary<(Abroad.Land, Vector2Int), EuroBlock>();
         static EuroBlock euroOpen; static Abroad.Land euroLand;
@@ -286,6 +293,7 @@ namespace PocketPet
                 float lap = i < 2 ? Mathf.Min(a.R.xMax, o.R.xMax) - Mathf.Max(a.R.xMin, o.R.xMin) : Mathf.Min(a.R.yMax, o.R.yMax) - Mathf.Max(a.R.yMin, o.R.yMin);
                 if (lap < 0.7f * (i < 2 ? a.R.width : a.R.height)) continue;
                 a.Joined |= 1 << i; a.Next[i] = Mathf.Max(a.Next[i], o.Y + o.Tall - a.Y);
+                a.From[i] = Mathf.Max(0, i == 0 ? o.R.xMin - a.R.xMin : i == 1 ? a.R.xMax - o.R.xMax : i == 2 ? a.R.yMax - o.R.yMax : o.R.yMin - a.R.yMin); a.To[i] = a.From[i] + lap;
             }
         }
 

@@ -81,8 +81,15 @@ Shader "PocketPet/Sea"
                     here = was.w; uv = was.xy / max(was.w, 0.01) * 0.5 + 0.5;
                     bed = LinearEyeDepth(SAMPLE_TEXTURE2D_LOD(_LastDepth, sampler_PointClamp, uv + tilt * 0.02, 0).r, _ZBufferParams);
                     if (bed < here) bed = LinearEyeDepth(SAMPLE_TEXTURE2D_LOD(_LastDepth, sampler_PointClamp, uv, 0).r, _ZBufferParams);
-                    // Something stood in front of it a moment ago: take it for open water.
-                    if (_LastDepthOn > 1.5 || bed < here - 0.5) bed = here + 3;
+                    if (_LastDepthOn > 1.5) bed = here + 3;
+                    else if (bed < here - 0.5)
+                    {
+                        // Something stood in front of it a moment ago: as deep as the water to its left and right, or its shape shows on the sea.
+                        float2 aside = float2(0.2, 0);
+                        bed = max(LinearEyeDepth(SAMPLE_TEXTURE2D_LOD(_LastDepth, sampler_PointClamp, saturate(uv - aside), 0).r, _ZBufferParams),
+                                  LinearEyeDepth(SAMPLE_TEXTURE2D_LOD(_LastDepth, sampler_PointClamp, saturate(uv + aside), 0).r, _ZBufferParams));
+                        if (bed < here) bed = here + 3;
+                    }
                 }
                 else
                 {

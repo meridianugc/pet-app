@@ -49,9 +49,12 @@ namespace PocketPet
 
         Car LapSpawn(string model, string paint, int slot)
         {
-            var like = Array.Find(Car.Lineup, m => m.Name == model) ?? Car.Lineup[6]; var at = LapSlot(slot, out _, out _); var c = Car.Spawn(transform, new Car.Model { Brand = like.Brand, Name = like.Name, Kit = like.Kit, Price = like.Price, TopSpeed = like.TopSpeed, Accel = like.Accel, Grip = like.Grip, Drag = like.Drag, Drift = like.Drift, Width = like.Width, Paint = paint, Loud = 1.1f }, at, 90);
+            var like = Array.Find(Car.Lineup, m => m.Name == model) ?? Car.Lineup[6]; var at = LapSlot(slot, out _, out _); var spec = like.Copy(); spec.Paint = paint; spec.Loud = 1.1f; var c = Car.Spawn(transform, spec, at, 90);
             if (BlenderCar.Is(like.Kit)) BlenderCar.ApplyKit(c, RaceKit, null); c.Player = false; c.Running = false; c.Stop(); c.SetUpSound(); return c;
         }
+
+        /// Against a real car they pull the way it does, a little softer or sharper: always a race.
+        static CarPower RacePull(Car.Model mine, float accel, ref float top) { if (!mine.Real) return null; var like = mine.Copy(); like.Pace *= Mathf.Sqrt(Mathf.Clamp(accel / Mathf.Max(mine.Accel, 0.1f), 0.2f, 4)); top = like.Power.Top; return like.Power; }
 
         void LapClear() { foreach (var r in lapRivals) if (r.Car != null) { Car.All.Remove(r.Car); Destroy(r.Car.gameObject); } lapRivals.Clear(); }
 
@@ -75,8 +78,8 @@ namespace PocketPet
             lapOld = MyCar; lapRent = renting; if (lapOld != null && lapFrom != Vector3.zero) lapOld.gameObject.SetActive(false);
             lapCar = LapSpawn("720S", "#E8762C", LapMySlot); lapCar.Fuel = 100; lapCar.Bumped += v => { Sfx("ui_error_004", 0.4f); Buzz(); }; MyCar = lapCar; renting = true; EnterCar(); MyCar.Stop(); MyCar.NitroLeft = MyCar.NitroCap; reverseGear = false;
             LapSlot(LapMySlot, out lapMine, out _); lapPhase = LapPhase.Line; lapT = lapAway = 0; lapCount = 4; lapPlace = LapMySlot + 1; Save.lapDay = Save.day; var mine = MyCar.Spec;
-            for (int i = 0; i < lapRivals.Count; i++) { var r = lapRivals[i]; float edge = LapField[i].edge; LapSlot(r.Slot, out float s, out float lat); r.Home = false; r.Car.Running = true; r.At = new RaceDriver(r.Car, lapLine, Mathf.Lerp(r.Car.Spec.Accel, mine.Accel * edge, 0.8f), Mathf.Lerp(r.Car.Spec.TopSpeed, mine.TopSpeed * edge, 0.8f), Mathf.Lerp(0.7f, 1.05f, Mathf.InverseLerp(0.9f, 1, edge)), lat) { S = s }; }
-            lapBot = LapBot ? new RaceDriver(MyCar, lapLine, mine.Accel, mine.TopSpeed, 1.15f, 2.6f) { S = lapMine } : null; LapBar(); LapWay();
+            for (int i = 0; i < lapRivals.Count; i++) { var r = lapRivals[i]; float edge = LapField[i].edge; LapSlot(r.Slot, out float s, out float lat); r.Home = false; float accel = Mathf.Lerp(r.Car.Spec.Accel, mine.Accel * edge, 0.8f), fast = Mathf.Lerp(r.Car.Spec.TopSpeed, mine.TopSpeed * edge, 0.8f); var pull = RacePull(mine, accel, ref fast); r.Car.Running = true; r.At = new RaceDriver(r.Car, lapLine, accel, fast, Mathf.Lerp(0.7f, 1.05f, Mathf.InverseLerp(0.9f, 1, edge)), lat, pull) { S = s }; }
+            lapBot = LapBot ? new RaceDriver(MyCar, lapLine, mine.Accel, mine.TopSpeed, 1.15f, 2.6f, mine.Real ? mine.Power : null) { S = lapMine } : null; LapBar(); LapWay();
         }
 
         void LapBar()
