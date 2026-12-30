@@ -1,0 +1,102 @@
+PASS the map file is there
+PASS it has streets, buildings and places (573 names, 16614 strips, 76 places)
+PASS the map opens at home on home
+PASS the whole land opens from home (421 ms)
+PASS nothing of it is out of the picture at the widest
+FAIL Santa Monica comes up with one tap (30 places in view)
+FAIL Malibu comes up with one tap (21 places in view)
+PASS Los Angeles comes up with one tap (20 places in view)
+PASS Desert comes up with one tap (17 places in view)
+PASS Mountains comes up with one tap (14 places in view)
+PASS Texas comes up with one tap (18 places in view)
+PASS Santa Monica Pier has a pin
+PASS streets have names at Santa Monica Pier (2 in view)
+PASS Third Street Promenade has a pin
+PASS streets have names at Third Street Promenade (1 in view)
+PASS Fort Worth Stockyards has a pin
+PASS streets have names at Fort Worth Stockyards (3 in view)
+PASS Breckenridge has a pin
+FAIL streets have names at Breckenridge (0 in view)
+PASS it zooms to the street (3.9 points a metre)
+PASS directions from home lead to the I-10 tunnel (The freeway tunnel, then Breckenridge)
+PASS once through, they lead to the place itself (Breckenridge)
+PASS the map opens on you in the West
+PASS a route is drawn all the way (780 points)
+PASS the file has Santa Monica Pier in the right place
+PASS the file has Pacific Wheel in the right place
+PASS the file has Venice Boardwalk in the right place
+PASS the file has Venice Canals in the right place
+PASS the file has Third Street Promenade in the right place
+PASS the file has Santa Monica Place in the right place
+PASS the file has Malibu Pier in the right place
+PASS the file has Malibu Country Mart in the right place
+PASS the file has Topanga Canyon in the right place
+PASS the file has Paradise Cove in the right place
+PASS the file has Point Dume in the right place
+PASS the file has Zuma Beach in the right place
+PASS the file has Hollywood Boulevard in the right place
+PASS the file has Chinese Theatre in the right place
+PASS the file has Vine Records in the right place
+PASS the file has The Dome Cinema in the right place
+PASS the file has Summit Pictures in the right place
+PASS the file has Sunset Strip in the right place
+PASS the file has Rodeo Drive in the right place
+PASS the file has Century City in the right place
+PASS the file has Westwood University in the right place
+PASS the file has Museum Row in the right place
+PASS the file has Koreatown in the right place
+PASS the file has MacArthur Park in the right place
+PASS the file has Memorial Coliseum in the right place
+PASS the file has Figueroa Arena in the right place
+PASS the file has Pershing Square in the right place
+PASS the file has Library Tower in the right place
+PASS the file has City Hall in the right place
+PASS the file has Grand Avenue Concert Hall in the right place
+PASS the file has Union Station in the right place
+PASS the file has Arts District in the right place
+PASS the file has Blackbird Airpark in the right place
+PASS the file has Palmdale in the right place
+PASS the file has The BLVD, Lancaster in the right place
+PASS the file has Dry Lake Speedway in the right place
+PASS the file has Plane Graveyard in the right place
+PASS the file has Poppy Reserve in the right place
+PASS the file has Devil's Punchbowl in the right place
+PASS the file has Joshua Tree Inn in the right place
+PASS the file has Fort Worth Stockyards in the right place
+PASS the file has Cowtown Coliseum in the right place
+PASS the file has Big Buck's Honky-Tonk in the right place
+PASS the file has Sundance Square in the right place
+PASS the file has Tarrant County Courthouse in the right place
+PASS the file has Reunion Tower in the right place
+PASS the file has Emerald Tower in the right place
+PASS the file has Eyeball Plaza in the right place
+PASS the file has Woodall Park in the right place
+PASS the file has Deep Ellum in the right place
+PASS the file has State Fair of Texas in the right place
+PASS the file has Lone Star Stadium in the right place
+PASS the file has Lazy T Ranch in the right place
+PASS the file has Cedar Gap in the right place
+PASS the file has Oil Field in the right place
+PASS the file has Lake Worth Dock in the right place
+PASS the file has Friday Night Field in the right place
+PASS the file has Longhorn Drive in the right place
+PASS the file has Steamboat Springs in the right place
+PASS the file has Routt County Courthouse in the right place
+PASS the file has Howelsen Hill in the right place
+PASS the file has Gondola Square in the right place
+PASS the file has The Old Barn in the right place
+PASS the file has Hot Springs in the right place
+PASS the file has Fish Creek Falls in the right place
+PASS the file has Breckenridge in the right place
+PASS the file has Blue River Plaza in the right place
+PASS the file has Peak 8 in the right place
+PASS the file has Peak 9 in the right place
+PASS the file has Maggie Pond in the right place
+PASS the file has Boreas Pass in the right place
+PASS the file has High Lonesome in the right place
+PASS the file has Palisades Village in the right place
+PASS the file has Palisades Park in the right place
+PASS the file has Pacific Palisades in the right place
+PASS the file has Will Rogers Beach in the right place
+3 FAILED
+no errors
