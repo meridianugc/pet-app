@@ -479,9 +479,14 @@ namespace PocketPet
                 if (inside != null) { f.Insides.Add(inside.gameObject); f.Lamps.AddRange(inside.GetComponentsInChildren<Light>(true)); inside.gameObject.SetActive(false); }
                 yield break;
             }
+            // Out on the big map four walls' worth go into one piece: as many things to see, a third of the pieces to draw.
+            int first = i - f.Shops.Count, batch = f.Frame != null ? 4 : 1; if (first % batch != 0) yield break;
             var k = new Kit { Chart = true };
-            seating = f.Frame != null ? f.Seats : null; try { f.Details[i - f.Shops.Count](k); } finally { seating = null; }
-            yield return null;
+            for (int n = first; n < first + batch && n < f.Details.Count; n++)
+            {
+                seating = f.Frame != null ? f.Seats : null; try { f.Details[n](k); } finally { seating = null; }
+                yield return null;
+            }
             for (var steps = k.BuildSteps(f.Near.transform, "Wall parts", true, true); steps.MoveNext();) { f.Parts = k.Built.transform; yield return null; }
             f.Parts = null;
             OwnMeshes(f, k.Built.transform);

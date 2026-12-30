@@ -127,7 +127,7 @@ namespace PocketPet
         /// The land is being let go: everything in it with it.
         public void WestDown()
         {
-            foreach (var p in WestParcels) { ParcelDown(p); p.Filed = false; } foreach (var p in westAlways) ParcelDown(p); westAlways.Clear(); westFar.Clear(); WestDaylight = null;
+            foreach (var p in WestParcels) { ParcelDown(p); p.Filed = false; } foreach (var p in westAlways) ParcelDown(p); westAlways.Clear(); westFar.Clear(); farTowns.Clear(); farTownOf.Clear(); westStands.Clear(); WestDaylight = null;
         }
     }
 }

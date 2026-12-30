@@ -47,10 +47,13 @@ namespace PocketPet
             for (float s = 4, v = 0; s < len - 5 && !shieldTapped;)
             {
                 float dt = Mathf.Min(Time.deltaTime, 0.05f); v = Mathf.MoveTowards(v, len / (Shooting ? 9f : 20f), 12 * dt); s += v * dt; var p = line(s); seat.SetPositionAndRotation(p, turn); var sit = p + (cabins ? new Vector3(0, -3.05f, 0) : seat.TransformVector(PocketPet.Town.LiftSitAt)); SitHere(sit, turn);
-                float k = s / len; PalmCam(sit + Vector3.up * 0.9f, yaw + Mathf.Lerp(-28, 145, Mathf.SmoothStep(0, 1, k)), Mathf.Lerp(8, 16, k), cabins ? 12 : 9); WestSkiLand(sit); yield return null;
+                float k = s / len; PalmCam(sit + Vector3.up * 0.9f, yaw + Mathf.Lerp(-28, 145, Mathf.SmoothStep(0, 1, k)), Mathf.Lerp(8, 16, k), cabins ? 12 : 9); WestSkiLand(sit); if (SkiPace()) yield return null;
             }
             Destroy(seat.gameObject); ShowSteer(false); if (how < 3) yield return WestSkiDown(n, how == 2); else yield return WestJump(how - 3); westSkiing = false;
         }
+
+        /// The test machine draws two pictures a second: there, six steps go into each one, or a run would take it a quarter of an hour.
+        int skiStep; bool SkiPace() => !Shooting || shotHands || ++skiStep % 6 == 0;
 
         /// The land and its trees have to be there before you are.
         void WestSkiLand(Vector3 at) { Abroad.Feet = at.y; }
@@ -101,7 +104,7 @@ namespace PocketPet
                 skiSpray.transform.position = pos + Vector3.up * 0.1f; skiSpray.transform.rotation = Quaternion.LookRotation(-fwd + Vector3.up * 0.6f); if (!flying) skiSpray.Emit(Mathf.RoundToInt(v * (brake ? 0.5f : Mathf.Abs(lean) * 0.3f) + (fall > 0 ? 5 : 0)));
                 camYaw = Mathf.LerpAngle(camYaw, yaw, dt * 3.5f); camPitch = Mathf.Lerp(camPitch, 13 + Mathf.Atan(Mathf.Max(0, grade)) * Mathf.Rad2Deg * 0.8f, dt * 2); PalmCam(pos + Vector3.up * 1.5f, camYaw, camPitch, 7 + v * 0.11f); WestSkiLand(pos); westSkiPos = pos; westSkiSpeed = v; westSkiSteer = steer; westFalls = falls;
                 // Down on the flat, or standing on the brakes for a moment: skis off.
-                bool flat = grade < 0.05f && v < 1.2f && fall <= 0 && !flying; stop = flat || brake && v < 0.3f ? stop + dt : 0; if (stop > (flat ? 0.7f : 1.4f) && time > 4 || Abroad.Here == null || time > 400) break; yield return null;
+                bool flat = grade < 0.05f && v < 1.2f && fall <= 0 && !flying; stop = flat || brake && v < 0.3f ? stop + dt : 0; if (stop > (flat ? 0.7f : 1.4f) && time > 4 || Abroad.Here == null || time > 400) break; if (SkiPace()) yield return null;
             }
             ShowSteer(false); foreach (var (_, go) in flags) if (go != null) Destroy(go); Destroy(gear.gameObject); body.localRotation = Quaternion.identity; Save.skiRuns++; Save.skiGates += gates; Save[Need.Fun] += 30 + gates * 2; Save[Need.Energy] -= 5; Save.skills[(int)Skill.Fitness] += 4;
             EndPalmGame(Spot(pos, 0.5f, false), yaw); Hud.Say(time.ToString("0") + " s   ·   " + gates + "/" + (many - 1), Hud.Gold, 3.5f); Sfx("jingle_skill", 0.5f);
@@ -113,7 +116,7 @@ namespace PocketPet
             var gear = SkiGear(false); Vector3 On(float t) { var p = PocketPet.Town.JumpTrack(size, t); p.y += West.TownY + 0.25f; return West.W(p); } var body = You.Look.Body; float t = 0, v = 1, len = 0; for (int i = 0; i < 40; i++) len += (On((i + 1) / 40f) - On(i / 40f)).magnitude; float yaw = Yaw(On(0), On(1)); var fwd = Quaternion.Euler(0, yaw, 0) * Vector3.forward; float push = 0; bool tapped = false; shieldTapped = false; ShowSteer(true); Vector3 pos = On(0), vel = fwd;
             void Pose(Vector3 p, Vector3 way, float crouch, float lean) { You.Sitting = true; if (You.Look.Current != "idle") You.Look.Play("idle"); You.transform.SetPositionAndRotation(p + Vector3.up * 0.05f, Quaternion.Euler(0, yaw, 0)); body.localRotation = Quaternion.Euler(crouch, 0, -lean * 30); gear.SetPositionAndRotation(p, Quaternion.LookRotation(way) * Quaternion.Euler(0, 0, -lean * 30)); WestSkiLand(p); westSkiPos = p; }
             for (float hold = 0; hold < (Shooting ? 0.4f : 1.2f); hold += Time.deltaTime) { Pose(On(0), On(0.03f) - On(0), 10, 0); PalmCam(On(0.1f) + Vector3.up, yaw - 24, 14, 11); yield return null; } shieldTapped = false; Sfx("ui_open_002", 0.4f);
-            while (t < 1) { float dt = Mathf.Min(Time.deltaTime, 0.05f); var a = On(t); var b = On(Mathf.Min(1, t + 0.02f)); var d = (b - a).normalized; v += (9.8f * -d.y * 0.97f + 0.6f - 0.003f * v * v) * dt; t += Mathf.Max(v, 2) * dt / len; float togo = (1 - t) * len / Mathf.Max(v, 1); if (shieldTapped || Shooting && togo < 0.1f) { shieldTapped = false; if (!tapped) { tapped = true; push = togo < 0.12f ? 1 : togo < 0.3f ? 0.75f : togo < 0.6f ? 0.4f : 0; Sfx("ui_select_003", 0.4f); } } pos = On(Mathf.Min(t, 1)); vel = d * v; Pose(pos, d, tapped ? 24 : 46, 0); PalmCam(pos + Vector3.up * 1.2f, yaw, 16, 7.5f); yield return null; }
+            while (t < 1) { float dt = Mathf.Min(Time.deltaTime, 0.05f); westSkiSpeed = v; var a = On(t); var b = On(Mathf.Min(1, t + 0.02f)); var d = (b - a).normalized; v += (9.8f * -d.y * 0.97f + 0.6f - 0.003f * v * v) * dt; t += Mathf.Max(v, 2) * dt / len; float togo = (1 - t) * len / Mathf.Max(v, 1); if (shieldTapped || Shooting && togo < 0.1f) { shieldTapped = false; if (!tapped) { tapped = true; push = togo < 0.12f ? 1 : togo < 0.3f ? 0.75f : togo < 0.6f ? 0.4f : 0; Sfx("ui_select_003", 0.4f); } } pos = On(Mathf.Min(t, 1)); vel = d * v; Pose(pos, d, tapped ? 24 : 46, 0); PalmCam(pos + Vector3.up * 1.2f, yaw, 16, 7.5f); yield return null; }
             // In the air: a gust leans on you, and the straighter you hold, the further you float.
             var lip = pos; vel = new Vector3(vel.x, Mathf.Max(vel.y, -1) + 1.4f + push * 2.6f, vel.z); float leaning = 0, straight = 0, air = 0, gust = UnityEngine.Random.value * 6; float ground = 0;
             while (true)
@@ -136,12 +139,12 @@ namespace PocketPet
             Save.skiPass = true; if (InCar) ExitCar(); int bad = 0;
             for (int i = 0; i < WestLifts; i++)
             {
-                var (name, a, b, _) = West.Lifts[i]; var foot = West.W(a.x - 0, West.Ground(a.x, a.y), a.y); Abroad.Feet = foot.y; You.Place(Spot(foot, 0.5f, false), 0); WestRush(foot, 200); westSkiAt = 0; for (int f = 0; f < 90 && westLiftThings[i] == null; f++) yield return null;
+                var (name, a, b, _) = West.Lifts[i]; var foot = West.W(a.x - 0, West.Ground(a.x, a.y), a.y); Abroad.Feet = foot.y; You.Place(Spot(foot, 0.5f, false), 0); Hud.CloseModal(); Rig.Bounds = Town.CamBounds; Rig.Mode = CameraRig.View.Overview; Rig.Snap(); WestRush(foot, 200); westSkiAt = 0; for (int f = 0; f < 90 && westLiftThings[i] == null; f++) yield return null;
                 if (westLiftThings[i] == null) { bad++; note("FAIL  " + name + ": nothing to tap at its foot"); continue; } if (i % 3 == 0) yield return snap($"264{i}-lift-foot-{i}", 1);
                 for (int how = 1; how <= (i == HowelsenLift ? 5 : 1); how++)
                 {
                     if (how == 2 && i == HowelsenLift) continue; int kind = i % 2 == 1 && how == 1 ? 2 : how; westAir = 0; westFalls = 0; float t = 0; var from = West.W(b.x, West.Ground(b.x, b.y), b.y); StartCoroutine(WestLift(i, kind)); yield return null; int shot = 0; float top = 0; Vector3 low = from;
-                    while (palmBusy && t < 150) { t += Time.deltaTime; top = Mathf.Max(top, westSkiSpeed); if (shot == 0 && t > 4) { shot++; yield return snap($"265{i}-on-the-lift-{i}-{how}", 0); } else if (shot == 1 && t > (how > 2 ? 11.2f : 15)) { shot++; yield return snap($"266{i}-going-down-{i}-{how}", 0); } else yield return null; }
+                    westSkiSpeed = 0; while (palmBusy && t < 260) { t += Time.deltaTime; top = Mathf.Max(top, westSkiSpeed); if (shot == 0 && t > 4) { shot++; yield return snap($"265{i}-on-the-lift-{i}-{how}", 0); } else if (shot == 1 && westSkiSpeed > (how > 2 ? 14 : 8)) { shot++; yield return snap($"266{i}-going-down-{i}-{how}", 0); } else yield return null; }
                     low = MePos; float drop = from.y - low.y; bool ok = !palmBusy && (how > 2 ? westAir > 15 : drop > (from.y - foot.y) * 0.7f && westFalls < 3); if (!ok) bad++; note($"{(ok ? "PASS" : "FAIL")}  {name} {(how > 2 ? "jump " + (how - 2) + ": " + westAir.ToString("0.0") + " m" : "run: down " + drop.ToString("0") + " of " + (from.y - foot.y).ToString("0") + " m, " + Flat(low - foot).magnitude.ToString("0") + " m from the foot, falls " + westFalls)}, {t:0} s, top speed {top:0} m/s"); westSkiSpeed = 0; if (palmBusy) yield break;
                 }
             }

@@ -64,7 +64,7 @@ namespace PocketPet
         void VillageTwin(Parcel p, West.Home h)
         {
             string row = VillageHomeRow(h); int all = VillageRowOf(row); villageUp[row] = 0; bool was = false;
-            p.Shown = (q, up) => { if (up == was) return; was = up; villageUp[row] += up ? 1 : -1; if (westFar.TryGetValue(row, out var g) && g != null) g.SetActive(villageUp[row] < all); };
+            p.Shown = (q, up) => { if (up == was) return; was = up; villageUp[row] += up ? 1 : -1; FarStands(row, villageUp[row] >= all); };
         }
 
         void PlanWestVillage()
@@ -73,7 +73,7 @@ namespace PocketPet
                 for (int row = 0; row < 3; row++)
                 {
                     int n = b, w = row; var (x0, x1) = West.VillageX(b); string far = "village" + b + "-" + row; if (row == 1 && b == 0) { Put("Palisades recreation center", x0, 244.5f, x1, 316, 330, West.BluffY, t => t.VillageCourtSteps()); continue; }
-                    Put("Palisades village " + b + " row " + row, x0, VillageZ[row].z0, x1, VillageZ[row].z1, 280, West.BluffY, t => t.VillageBlockSteps(n, w)).Shown = (q, up) => { if (westFar.TryGetValue(far, out var g) && g != null) g.SetActive(!up); };
+                    Put("Palisades village " + b + " row " + row, x0, VillageZ[row].z0, x1, VillageZ[row].z1, 280, West.BluffY, t => t.VillageBlockSteps(n, w)).Shown = (q, up) => { FarStands(far, up); };
                 }
             { var (x0, x1) = West.VillageX(1); Put("Village green", x0 + 14, 258.5f, x1 - 14, 316, 260, West.BluffY, t => t.VillageGreenSteps()); }
             { var (x0, x1) = West.VillageX(3); Put("Temescal Canyon Park", x0, 191, x1, 330.6f, 340, West.BluffY, t => t.VillageParkSteps(Rect.MinMaxRect(x0, 191, x1, 330.6f), "TEMESCAL CANYON PARK")); }
@@ -85,13 +85,14 @@ namespace PocketPet
             WestStage = "far village"; string[] wall = { "#EFE9DD", "#D9CDB9", "#C9D3D6", "#E9D3B4" }, tile = { "#8A4F3A", "#5E6468", "#6B5F52" };
             for (int b = 0; b < 3; b++) for (int row = 0; row < 3; row++)
                 {
-                    var list = VillageBlock(b, row); if (list.Count == 0) continue; var k = new Kit { Chart = true }; foreach (var (foot, look, floors, _, joined, seed) in list) FarHouse(k, foot, look, floors, joined, seed);
+                    var list = VillageBlock(b, row); if (list.Count == 0) continue; var k = new Kit { Chart = true }; var town = FarTownFor("village", "village" + b + "-" + row); foreach (var (foot, look, floors, _, joined, seed) in list) { FarHouse(k, foot, look, floors, joined, seed); FarHouse(town, foot, look, floors, joined, seed, West.BluffY); }
                     var steps = k.BuildSteps(holder, "Far village", true, true); while (steps.MoveNext()) yield return null; k.Built.transform.localPosition = V(0, West.BluffY, 0); westFar["village" + b + "-" + row] = k.Built;
                 }
             var kits = new Dictionary<string, Kit>(); var level = new Dictionary<string, float>(); foreach (var h in West.Homes)
             {
                 if (!h.Village || h.City) continue; string row = VillageHomeRow(h); if (!kits.TryGetValue(row, out var k)) kits[row] = k = new Kit { Chart = true }; level[row] = h.At.y; int s = h.N; float back = h.Turn == 0 ? -1 : 1, high = 4.6f + s % 3 * 0.8f; var c = V(h.At.x, 0, h.At.z + back * 9);
-                k.Block(Pt(wall[s % 4], 0.2f), c, V(13, high, 11), 0, 0.5f, false); k.Block(Pt(tile[s % 3], 0.15f), c + Vector3.up * high, V(13.8f, 0.6f, 11.8f)); k.Box(FarPane, c + Vector3.up * 2.4f, V(9, 1.5f, 11.06f));
+                var town = FarTownFor("homes" + Mathf.FloorToInt(h.At.x / 500), row); FarGrow(town, new Rect(c.x - 7, c.z - 6, 14, 12));
+                foreach (var (q, o) in new[] { (k, c), (town.Kit, c + Vector3.up * h.At.y) }) { q.Block(Pt(wall[s % 4], 0.2f), o, V(13, high, 11), 0, 0.5f, false); q.Block(Pt(tile[s % 3], 0.15f), o + Vector3.up * high, V(13.8f, 0.6f, 11.8f)); q.Box(FarPane, o + Vector3.up * 2.4f, V(9, 1.5f, 11.06f)); }
             }
             foreach (var kv in kits) { var steps = kv.Value.BuildSteps(holder, "Far village homes", true, true); while (steps.MoveNext()) yield return null; kv.Value.Built.transform.localPosition = V(0, level[kv.Key], 0); westFar[kv.Key] = kv.Value.Built; }
         }

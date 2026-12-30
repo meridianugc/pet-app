@@ -91,7 +91,7 @@ namespace PocketPet
         void PlanWestVenice()
         {
             Parcel P(string name, float x0, float z0, float x1, float z1, float up, float y, System.Func<Town, IEnumerator> make) { var p = Put(name, x0, z0, x1, z1, up, y, make); if (y < 3) p.Hi = 1e5f; return p; }
-            void Twin(Parcel p, string far) => p.Shown = (q, up) => { if (westFar.TryGetValue(far, out var g) && g != null) g.SetActive(!up); };
+            void Twin(Parcel p, string far) => p.Shown = (q, up) => { FarStands(far, up); };
             P("Neilson bridge", West.BridgeFrom, 50, West.BridgeTo, 78, 620, West.TownY, t => t.WestNeilsonBridgeSteps()); P("Ocean Park corner", 112, 36, 176, 93, 300, West.TownY, t => t.WestOceanParkSteps());
             for (int b = 0; b < VeniceX.Length; b++) for (int row = 0; row < 4; row++) { if (b == 5 && row == 3) continue; int n = b, w = row; var (x0, x1) = VeniceX[b]; var (z0, z1) = VeniceZ[row]; Twin(P("Venice " + b + " row " + row, x0, z0, x1, b == 5 && row == 2 ? 88 : z1, 260, 0, t => t.VeniceBlockSteps(n, w)), VeniceName(b, row)); }
             for (int i = 0; i < 9; i++) { float x0 = 240 + i * 92; int n = i; P("Ocean Front Walk " + i, x0, -15, Mathf.Min(x0 + 92, 1061), 15, 300, 0, t => t.VeniceWalkSteps(n, x0, Mathf.Min(x0 + 92, 1061))); }
@@ -108,26 +108,26 @@ namespace PocketPet
         IEnumerator VeniceFar(Transform holder)
         {
             WestStage = "far Venice"; string[] wall = { "#A9D3D2", "#F3D98B", "#F2B8A8", "#F4F2EB", "#B7C9E6", "#D9C08E" }, tile = { "#6B5F52", "#8A4F3A", "#5E6468" };
-            void Hut(Kit k, float x, float z, int s) { k.Block(Pt(wall[s % 6], 0.2f), V(x, 0, z), V(9, 4.4f + s % 3, 11), 0, 0.5f, false); k.Block(Pt(tile[s % 3], 0.15f), V(x, 4.4f + s % 3, z), V(9.8f, 0.7f, 11.8f)); k.Box(FarPane, V(x, 1.9f, z), V(6, 1.3f, 11.06f)); }
+            void Hut(Kit one, FarTown town, float x, float z, int s) { FarGrow(town, new Rect(x - 5, z - 6, 10, 12)); foreach (var k in new[] { one, town.Kit }) Hutch(k, x, z, s); } void Hutch(Kit k, float x, float z, int s) { k.Block(Pt(wall[s % 6], 0.2f), V(x, 0, z), V(9, 4.4f + s % 3, 11), 0, 0.5f, false); k.Block(Pt(tile[s % 3], 0.15f), V(x, 4.4f + s % 3, z), V(9.8f, 0.7f, 11.8f)); k.Box(FarPane, V(x, 1.9f, z), V(6, 1.3f, 11.06f)); }
             for (int b = 0; b < VeniceX.Length; b++)
                 for (int row = 0; row < 4; row++)
                 {
-                    if (b == 5 && row == 3) continue; var k = new Kit { Chart = true }; var (x0, x1) = VeniceX[b];
-                    foreach (var (foot, look, floors, _, joined, seed) in VeniceBlock(b, row)) FarHouse(k, foot, look, floors, joined, seed);
-                    if (row == 0 && WalkRow(b)) for (float x = x0; x + 10.4f <= x1 + 0.2f; x += 10.75f) { int s = (int)(x / 10.75f); k.Block(Pt(wall[s % 6], 0.2f), V(x + 5.2f, 0, 5.5f), V(10.4f, 5.6f + s % 2, 11)); k.Box(FarPane, V(x + 5.2f, 1.9f, 5.5f), V(8.6f, 2.4f, 11.06f)); }
-                    if (row == 1 && Cottages(b)) for (float x = x0 + 7.3f; x < x1 - 4; x += 14.7f) Hut(k, x, 39.5f, (int)x);
+                    if (b == 5 && row == 3) continue; var k = new Kit { Chart = true }; var (x0, x1) = VeniceX[b]; var town = FarTownFor("venice" + b / 3, VeniceName(b, row));
+                    foreach (var (foot, look, floors, _, joined, seed) in VeniceBlock(b, row)) { FarHouse(k, foot, look, floors, joined, seed); FarHouse(town, foot, look, floors, joined, seed, 0); }
+                    if (row == 0 && WalkRow(b)) for (float x = x0; x + 10.4f <= x1 + 0.2f; x += 10.75f) { int s = (int)(x / 10.75f); foreach (var q in new[] { k, town.Kit }) { q.Block(Pt(wall[s % 6], 0.2f), V(x + 5.2f, 0, 5.5f), V(10.4f, 5.6f + s % 2, 11)); q.Box(FarPane, V(x + 5.2f, 1.9f, 5.5f), V(8.6f, 2.4f, 11.06f)); } FarGrow(town, new Rect(x, 0, 11, 11)); }
+                    if (row == 1 && Cottages(b)) for (float x = x0 + 7.3f; x < x1 - 4; x += 14.7f) Hut(k, town, x, 39.5f, (int)x);
                     var steps = k.BuildSteps(holder, "Far Venice", true, true); while (steps.MoveNext()) yield return null; westFar[VeniceName(b, row)] = k.Built;
                 }
             for (int i = 0; i < 4; i++) for (int half = 0; half < 2; half++)
                 {
-                    var k = new Kit { Chart = true }; var r = CanalStrip(i, half); for (float x = r.xMin + 7.3f; x < r.xMax - 4; x += 15) { if (i < 3) Hut(k, x, r.yMax - 10.8f, (int)x + i); if (i > 0) Hut(k, x, r.yMin + 10.8f, (int)x + i + 2); }
+                    var k = new Kit { Chart = true }; var town = FarTownFor("venice1", "canal" + i + "-" + half); var r = CanalStrip(i, half); for (float x = r.xMin + 7.3f; x < r.xMax - 4; x += 15) { if (i < 3) Hut(k, town, x, r.yMax - 10.8f, (int)x + i); if (i > 0) Hut(k, town, x, r.yMin + 10.8f, (int)x + i + 2); }
                     var steps = k.BuildSteps(holder, "Far canal homes", true, true); while (steps.MoveNext()) yield return null; westFar["canal" + i + "-" + half] = k.Built;
                 }
             // Venice goes on inland and down to the marina, its masts over the roofs.
             var rng = new System.Random(41);
             {
                 var k = new Kit { Chart = true };
-                for (float x = 484; x < 1300; x += 27) for (float z = x > 1068 ? 26 : x > 900 ? 252 : 182; z < 420; z += 31) { if (rng.Next(3) == 0) FarHouse(k, new Rect(x, z, 21, 17 + rng.Next(6)), WestLow[rng.Next(6)], 1 + rng.Next(4), 0, rng.Next(400)); else { Hut(k, x + 5, z + 7, rng.Next(99)); Hut(k, x + 17, z + 9, rng.Next(99)); } }
+                for (float x = 484; x < 1300; x += 27) for (float z = x > 1068 ? 26 : x > 900 ? 252 : 182; z < 420; z += 31) { if (rng.Next(3) == 0) FarHouse(k, new Rect(x, z, 21, 17 + rng.Next(6)), WestLow[rng.Next(6)], 1 + rng.Next(4), 0, rng.Next(400)); else { Hutch(k, x + 5, z + 7, rng.Next(99)); Hutch(k, x + 17, z + 9, rng.Next(99)); } }
                 for (int i = 0; i < 40; i++) { float x = 1090 + rng.Next(200), z = -10 + rng.Next(34); k.Tube(Pt("#E8ECEE", 0.5f), V(x, 0, z), V(x, 11 + rng.Next(8), z), 0.09f, 5); k.Block(Pt("#F4F4F0", 0.5f), V(x, 0, z), V(2.6f, 1.3f, 8)); }
                 var steps = k.BuildSteps(holder, "Venice behind", false, true); while (steps.MoveNext()) yield return null;
             }

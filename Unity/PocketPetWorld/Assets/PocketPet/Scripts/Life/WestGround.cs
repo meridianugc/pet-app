@@ -175,7 +175,7 @@ namespace PocketPet
         /// The land from the sea bed to the mountains, a strip of coast at a time.
         IEnumerator WestLandSteps(Transform holder)
         {
-            westFar.Clear(); westAfar.Clear(); WestStage = "ground"; foreach (var m in new[] { WestDry, WestSage, TxGrass, TxGreen, TxStraw, PoppyGround }) if (m != null) Meadow.Country.Add(m); const float x0 = -2100;
+            westFar.Clear(); westAfar.Clear(); farTowns.Clear(); farTownOf.Clear(); WestStage = "ground"; foreach (var m in new[] { WestDry, WestSage, TxGrass, TxGreen, TxStraw, PoppyGround }) if (m != null) Meadow.Country.Add(m); const float x0 = -2100;
             // (from, to, step): fine along the city, coarse beyond it. Malibu's fine ground goes up piece by piece (WestMalibuGround).
             var strips = new List<(float a, float b, float step)>();
             for (float x = -9620; x < West.GroundX0 - 1; x += 780) strips.Add((x, Mathf.Min(x + 780, West.GroundX0), 60)); for (float x = West.GroundX0; x < x0 - 1; x += 200) strips.Add((x, x + 200, 25)); for (float x = x0; x < 1100; x += 100) strips.Add((x, x + 100, 4)); for (float x = 1100; x < 3900; x += 725) strips.Add((x, x + 725, 29));

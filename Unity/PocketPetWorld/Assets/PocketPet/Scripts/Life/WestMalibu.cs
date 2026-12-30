@@ -120,7 +120,7 @@ namespace PocketPet
 
         void PlanWestMalibu()
         {
-            float K = West.MalibuK; Parcel P(string name, float x0, float d0, float x1, float d1, float up, float y, System.Func<Town, IEnumerator> make) { var p = Put(name, x0, K + d0, x1, K + d1, up, y, make); p.Hi = 1e5f; return p; } void Twin(Parcel p, string far) => p.Shown = (q, up) => { if (westFar.TryGetValue(far, out var g) && g != null) g.SetActive(!up); };
+            float K = West.MalibuK; Parcel P(string name, float x0, float d0, float x1, float d1, float up, float y, System.Func<Town, IEnumerator> make) { var p = Put(name, x0, K + d0, x1, K + d1, up, y, make); p.Hi = 1e5f; return p; } void Twin(Parcel p, string far) => p.Shown = (q, up) => { FarStands(far, up); };
             // The fine ground, two hundred metres at a time: before anything else that stands on it.
             for (float x = West.GroundX0; x < -2101; x += 200) { float a = x, c0 = Mathf.Min(West.C(x), West.C(x + 200)), c1 = Mathf.Max(West.C(x), West.C(x + 200)); var p = Put("Malibu ground", x, c0 - 260, x + 200, c1 + 300, 840, 0, t => t.WestMalibuGround(a)); p.First = 520; Twin(p, "ground" + Mathf.RoundToInt(x)); }
             for (int i = 0; i < MalibuRows.Length; i++) { int n = i; var r = MalibuRows[i]; bool campus = i > 14; Twin(P(r.name, r.x0, r.d - 1, r.x1, r.d + 15, campus ? 340 : 280, campus ? West.HillY : 0, t => t.MalibuRowSteps(n)), "malibu" + i); }
@@ -140,7 +140,7 @@ namespace PocketPet
             WestStage = "far Malibu";
             for (int i = 0; i < MalibuRows.Length; i++)
             {
-                var k = new Kit { Chart = true }; foreach (var (foot, look, floors, _, joined, seed) in MalibuRow(i)) FarHouse(k, foot, look, floors, joined, seed);
+                var k = new Kit { Chart = true }; var town = FarTownFor("malibu" + Mathf.FloorToInt(MalibuRows[i].x0 / 450), "malibu" + i); foreach (var (foot, look, floors, _, joined, seed) in MalibuRow(i)) { FarHouse(k, foot, look, floors, joined, seed); FarHouse(town, foot, look, floors, joined, seed, i > 14 ? West.HillY : 0); }
                 var steps = k.BuildSteps(holder, "Far Malibu", true, true); while (steps.MoveNext()) yield return null; k.Built.transform.localPosition = V(0, i > 14 ? West.HillY : 0, 0); westFar["malibu" + i] = k.Built;
             }
         }

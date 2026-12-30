@@ -52,6 +52,33 @@ namespace PocketPet
 
         public readonly List<Parcel> WestParcels = new List<Parcel>();
         readonly Dictionary<string, GameObject> westFar = new Dictionary<string, GameObject>();
+
+        /// The simple shapes of a whole neighborhood in one piece, for when you are far away from all of it.
+        class FarTown { public Kit Kit = new Kit { Chart = true, Far = true }; public readonly List<string> Of = new List<string>(); public Rect Box = Rect.MinMaxRect(1e6f, 1e6f, -1e6f, -1e6f); public GameObject Go; public bool On; }
+        readonly Dictionary<string, FarTown> farTowns = new Dictionary<string, FarTown>(), farTownOf = new Dictionary<string, FarTown>(); readonly HashSet<string> westStands = new HashSet<string>();
+
+        FarTown FarTownFor(string town, string far) { if (farTownOf.TryGetValue(far, out var had)) return had; if (!farTowns.TryGetValue(town, out var w)) farTowns[town] = w = new FarTown(); farTownOf[far] = w; w.Of.Add(far); return w; }
+        void FarHouse(FarTown w, Rect foot, int look, int floors, int joined, int seed, float y) { FarHouse(w.Kit, foot, look, floors, joined, seed, y); FarGrow(w, foot); }
+        static void FarGrow(FarTown w, Rect r) => w.Box = Rect.MinMaxRect(Mathf.Min(w.Box.xMin, r.xMin), Mathf.Min(w.Box.yMin, r.yMin), Mathf.Max(w.Box.xMax, r.xMax), Mathf.Max(w.Box.yMax, r.yMax));
+
+        /// The real block behind a simple one has gone up or come down.
+        void FarStands(string far, bool up) { if (up) westStands.Add(far); else westStands.Remove(far); FarTell(far); }
+        void FarTell(string far) { if (westFar.TryGetValue(far, out var g) && g != null) g.SetActive(!westStands.Contains(far) && !(farTownOf.TryGetValue(far, out var w) && w.On)); }
+
+        IEnumerator FarTownSteps(Transform holder)
+        {
+            foreach (var w in farTowns.Values) { var steps = w.Kit.BuildSteps(holder, "Far town", false, true); while (steps.MoveNext()) yield return null; w.Go = w.Kit.Built; w.Kit = null; w.Go.SetActive(false); }
+        }
+
+        void FarTownTick(Vector3 cam)
+        {
+            var s = West.S(cam.x, cam.z);
+            foreach (var w in farTowns.Values)
+            {
+                if (w.Go == null) continue; float dx = Mathf.Max(0, Mathf.Max(w.Box.xMin - s.x, s.x - w.Box.xMax)), dz = Mathf.Max(0, Mathf.Max(w.Box.yMin - s.y, s.y - w.Box.yMax)), d = Mathf.Sqrt(dx * dx + dz * dz); bool on = d > (w.On ? 480 : 540); if (on) foreach (var f in w.Of) if (westStands.Contains(f)) { on = false; break; }
+                if (on == w.On) continue; w.On = on; w.Go.SetActive(on); foreach (var f in w.Of) FarTell(f);
+            }
+        }
         Transform westRoot;
 
         static Rect ShoreBox(float x0, float z0, float x1, float z1) => West.W(Rect.MinMaxRect(x0, z0, x1, z1));
@@ -75,7 +102,7 @@ namespace PocketPet
             for (int i = -1; i < 8; i++)
             {
                 int n = i; float x0 = West.StreetX(i + 1) + 10, x1 = West.StreetX(i) - 10;
-                for (int row = 0; row < WestRowZ.Length; row++) { int w = row; string far = "block" + n + "-" + w; var (z0, z1) = WestRowZ[w]; var p = Put("Santa Monica " + n + " row " + w, x0, z0, x1, z1, w < 2 ? 300 : 250, West.TownY, t => t.WestBlockSteps(n, w)); p.Shown = (q, up) => { if (westFar.TryGetValue(far, out var g) && g != null) g.SetActive(!up); }; }
+                for (int row = 0; row < WestRowZ.Length; row++) { int w = row; string far = "block" + n + "-" + w; var (z0, z1) = WestRowZ[w]; var p = Put("Santa Monica " + n + " row " + w, x0, z0, x1, z1, w < 2 ? 300 : 250, West.TownY, t => t.WestBlockSteps(n, w)); p.Shown = (q, up) => { FarStands(far, up); }; }
                 Put("Palisades Park " + n, x0 - 10, 26, x1 + 10, 56, 330, West.TownY, t => t.WestParkSteps(n));
             }
             PlanWestDowntown(); PlanWestStreetLife(); PlanWestVenice(); PlanWestVillage(); PlanWestMalibu(); PlanWestLA(); PlanWestCurbs();
@@ -105,8 +132,8 @@ namespace PocketPet
             for (int i = -1; i < 8; i++)
                 for (int row = 0; row < WestRowZ.Length; row++)
                 {
-                    var k = new Kit { Chart = true };
-                    foreach (var (foot, look, floors, streets, joined, seed) in WestBlock(i, row)) FarHouse(k, foot, look, floors, joined, seed);
+                    var k = new Kit { Chart = true }; var town = FarTownFor("monica" + (i + 1) / 3, "block" + i + "-" + row);
+                    foreach (var (foot, look, floors, streets, joined, seed) in WestBlock(i, row)) { FarHouse(k, foot, look, floors, joined, seed); FarHouse(town, foot, look, floors, joined, seed, West.TownY); }
                     var steps = k.BuildSteps(holder, "Far block", true, true); while (steps.MoveNext()) yield return null; k.Built.transform.localPosition = V(0, West.TownY, 0); westFar["block" + i + "-" + row] = k.Built;
                 }
             // Behind 5th Street Los Angeles begins (WestLA.cs). South of both the flat city goes on into the haze.
@@ -119,7 +146,7 @@ namespace PocketPet
                         for (float x = x0; x + 24 < x1; x += 27) FarHouse(k, new Rect(x, z, 22 + rng.Next(4), 18 + rng.Next(7)), WestLow[rng.Next(6)], 1 + rng.Next(3), 0, rng.Next(400), West.Ground(x + 12, z + 10) - West.TownY - 1);
                 var steps = k.BuildSteps(holder, "South side", false, true); while (steps.MoveNext()) yield return null; k.Built.transform.localPosition = V(0, West.TownY, 0);
             }
-            { var venice = VeniceFar(holder); while (venice.MoveNext()) yield return null; var village = VillageFar(holder); while (village.MoveNext()) yield return null; var malibu = MalibuFar(holder); while (malibu.MoveNext()) yield return null; var desert = DesertFar(holder); while (desert.MoveNext()) yield return null; }
+            { var venice = VeniceFar(holder); while (venice.MoveNext()) yield return null; var village = VillageFar(holder); while (village.MoveNext()) yield return null; var malibu = MalibuFar(holder); while (malibu.MoveNext()) yield return null; var towns = FarTownSteps(holder); while (towns.MoveNext()) yield return null; var desert = DesertFar(holder); while (desert.MoveNext()) yield return null; }
             {
                 var k = new Kit { Chart = true }; string[] wall = { "#D9CDB9", "#E6DFD0", "#C9B49A", "#BFC4C6", "#D8B79A", "#EFE8DA" }; string[] roof = { "#B0603F", "#8C8478", "#A8A296", "#7E6A58" }; var leaf = new[] { Pt("#5E7A44", 0.1f), Pt("#6F8A4C", 0.1f), Pt("#4F6B3E", 0.1f) };
                 WestStage = "horizon"; for (int i = 0; i < 900; i++)
@@ -338,7 +365,7 @@ namespace PocketPet
                 foreach (var (near, far, at, within) in p.Swaps) { if (near == null) continue; float d = (p.W(at) - me).magnitude; bool on = near.activeSelf ? d < within + 12 : d < within; if (near.activeSelf != on) { near.SetActive(on); far.SetActive(!on); } }
                 foreach (var t in p.Ticks) t(Time.time);
             }
-            LandTick(me); WideTick(me);
+            LandTick(me); WideTick(me); FarTownTick(me);
             if (WestDaylight != null) Shapes.SetColor(WestDaylight.sharedMaterial, RenderSettings.fogColor);
         }
     }
