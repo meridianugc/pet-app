@@ -957,6 +957,9 @@ def build(spec, out_blend):
                     q = M @ v.co
                     lim = (c.zr(q.x) if k["x3"] < q.x < k["x0"] else c.top(q.x)) - .09
                     if q.z > lim: q.z = lim; v.co = I @ q
+                    if s.get("narrow"):      # small cars: nor through the side windows
+                        u = max(0, min(1, (q.z - c.top(q.x)) / max(.01, k["z"] - c.top(q.x)))); bk = k["hb"] + (k.get("hb2", k["hb"]) - k["hb"]) * max(0, min(1, (k["x0"] - q.x) / (k["x0"] - k["x3"]))); side = bk + (k["hr"] - bk) * u ** 1.12 - .055
+                        if abs(q.y) > side: q.y = math.copysign(side, q.y); v.co = I @ q
     else:
         for o in C.scene.objects:
             if o.type == 'MESH' and o.name.startswith("Seat"):
