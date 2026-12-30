@@ -10,7 +10,7 @@ namespace PocketPet
     /// stops at the ones thicker than that.
     public static class MeshThin
     {
-        const float Dot = 0.000919f;            // how big a dot of the screen is a meter away (driving lens, 1206 rows)
+        public const float Dot = 0.000919f;            // how big a dot of the screen is a meter away (driving lens, 1206 rows)
         const float Unseen = 0.4f, UnseenShade = 0.7f, Step = 1.7f;
         const int Levels = 5, Least = 600;      // corners, so 200 triangles
 
