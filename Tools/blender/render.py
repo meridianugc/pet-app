@@ -72,6 +72,9 @@ cam_d = bpy.data.cameras.new("Cam"); cam_d.lens = 50
 cam = bpy.data.objects.new("Cam", cam_d); sc.collection.objects.link(cam); sc.camera = cam
 SHOTS = {
     "front34": ((6.4, 4.6, 1.9), (0.1, 0, 0.55), 50),
+    "big34": ((8.0, 5.2, 2.3), (0, 0, 0.8), 50),
+    "bigr34": ((-7.8, 5.0, 2.5), (0, 0, 0.8), 50),
+    "bigside": ((0, 10.5, 1.2), (0, 0, 0.85), 50),
     "rear34": ((-6.2, 4.2, 2.2), (-0.2, 0, 0.6), 50),
     "side": ((0, 8.6, 1.0), (0, 0, 0.6), 50),
     "front": ((8.5, 0, 1.0), (0, 0, 0.6), 60),

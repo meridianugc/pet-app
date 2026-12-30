@@ -268,9 +268,12 @@ def build_cabin(c):
         if inset:       # the inner shells stop short of the ends and hang lower, so no faces touch
             while zr(xa) - inset - belt(xa) < .035 and xa > xb: xa -= .004
             while zr(xb) - inset - belt(xb) < .035 and xb < xa: xb += .004
-        for i in range(N + 1):
-            t = i / N
-            x = xa + (xb - xa) * t
+        X = [xa + (xb - xa) * i / N for i in range(N + 1)]
+        if k.get("dense"):      # upright glass: enough rings on the steep ends to give it a smooth face
+            X = sorted(set(X + [xa + (k["x1"] - xa) * i / 7 for i in range(1, 8)] + [xb + (k["x2"] - xb) * i / 7 for i in range(1, 8)]), reverse=True)
+            X = [x for i, x in enumerate(X) if i == 0 or X[i - 1] - x > .004 or x == xb]
+        N = len(X) - 1
+        for i, x in enumerate(X):
             z = zr(x) - inset
             zb = belt(x) - inset * 2.5
             r = min(k.get("rr", .10), max(.004, (z - zb) * .45))
@@ -292,7 +295,7 @@ def build_cabin(c):
             def px(y): return x - bow * f * (abs(y) / hb) ** 2 + k.get("bow2", .08) * g * (abs(y) / hb) ** 2
             out.append([(px(y), y, zz) for y, zz in half] + [(px(y), -y, zz) for y, zz in reversed(half[:-1])])
         return out
-    solid = loft("Cabin", rings(0), ["Paint", "Trim"])
+    solid = loft("Cabin", rings(0), [s.get("roof_m", "Paint"), "Trim"])
     smooth_sharp(solid, 40)
     whole = solid.copy(); whole.data = solid.data.copy(); C.link(whole); whole.name = "WholeCab"
     inner = loft("CabIn", rings(.028), ["Trim"])
@@ -553,7 +556,7 @@ def mesh_fill(c, plane, poly, m="Carbon", dz=.03, dy=None, mirror=True, lift=.01
             y += dy
 
 
-def text(c, plane, s, a, b, h, m="Chrome", side=1):
+def text(c, plane, s, a, b, h, m="Chrome", side=1, lift=.004):
     cu = bpy.data.curves.new("txt", 'FONT'); cu.body = s; cu.size = h; cu.extrude = .003; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'
     cu.resolution_u = 2; cu.space_character = 1.12
     o = C.link(bpy.data.objects.new("Text", cu))
@@ -564,7 +567,7 @@ def text(c, plane, s, a, b, h, m="Chrome", side=1):
     n = hit[1]
     right = {'R': Vector((0, -1, 0)), 'F': Vector((0, 1, 0)), 'S': Vector((-side, 0, 0))}[plane]
     up = n.cross(right).normalized(); right = up.cross(n).normalized()
-    M = Matrix((right, up, n)).transposed().to_4x4(); M.translation = hit[0] + n * .004
+    M = Matrix((right, up, n)).transposed().to_4x4(); M.translation = hit[0] + n * lift
     o.matrix_world = M
     o.name = "Badge"
 
