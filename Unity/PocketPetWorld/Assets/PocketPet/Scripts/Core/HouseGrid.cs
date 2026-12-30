@@ -37,6 +37,25 @@ namespace PocketPet
         public void Restore(RectInt r, int[] n) { for (int i = 0; i < n.Length; i++) { var c = new Vector2Int(r.xMin + i % r.width, r.yMin + i / r.width); if (InBounds(c)) blocked[c.x - MinX, c.y - MinZ] = n[i]; } }
         public bool IsBlocked(Vector2Int c) => !InBounds(c) || blocked[c.x - MinX, c.y - MinZ] > 0 && (open == null || !open.Contains(c));
         public void ClearWalls() => walls.Clear();
+        /// Where things really end, for a place whose walls don't follow the tiles (a ruined street). Walking and bullets go by
+        /// these; the tiles only find the way.
+        public List<Rect> Edges { get; private set; }
+        readonly Dictionary<Vector2Int, List<Rect>> edgesAt = new Dictionary<Vector2Int, List<Rect>>();
+        public void SetEdges(List<Rect> rects)
+        {
+            Edges = rects; edgesAt.Clear();
+            foreach (var r in rects)
+                for (int x = Mathf.FloorToInt(r.xMin - 0.5f); x <= Mathf.FloorToInt(r.xMax + 0.5f); x++) for (int z = Mathf.FloorToInt(r.yMin - 0.5f); z <= Mathf.FloorToInt(r.yMax + 0.5f); z++)
+                    { var c = new Vector2Int(x, z); if (!edgesAt.TryGetValue(c, out var l)) edgesAt[c] = l = new List<Rect>(); l.Add(r); }
+        }
+        /// Room for somebody this wide to stand here.
+        public bool Stand(Vector3 p, float room = 0)
+        {
+            var c = ToCell(p); if (Edges == null) return Walkable(c); if (!IsFloor(c)) return false;
+            if (edgesAt.TryGetValue(c, out var l)) foreach (var r in l) if (p.x > r.xMin - room && p.x < r.xMax + room && p.z > r.yMin - room && p.z < r.yMax + room) return false;
+            return true;
+        }
+
         public Vector2Int RandomCell() => new Vector2Int(Random.Range(MinX, MinX + Width), Random.Range(MinZ, MinZ + Depth));
         public bool Walkable(Vector2Int c) => IsFloor(c) && !IsBlocked(c);
 
