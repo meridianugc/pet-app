@@ -1,0 +1,11 @@
+INFO  ships: cargo, boat630_702, boat630_716, boat630_730, boat630_744, boat630_688, boat630_702, boat630_730, boat630_744, boat656_716, boat656_744, boat656_688, boat656_702, boat656_716, boat682_688, boat682_702, boat682_716, boat682_730, boat682_744, boat682_688, boat682_702, boat682_730, boat682_744, boat708_716, boat708_730, boat708_702, boat708_716, boat708_730, boat734_688, boat734_702, boat734_716, boat734_730, boat734_688, boat734_702, boat734_716, boat734_730, boat734_744, vesper, stalwart, sub, patrol1, patrol2
+PASS  Stalwart: you can stand at the foot of the gangway  (6023.3,3888.4)
+INFO  Stalwart from the quay: draws 1094, triangles 503356
+FAIL  Stalwart: aboard
+PASS  Ironwood Deep: you can stand at the foot of the gangway  (6112.6,3882.0)
+INFO  Ironwood Deep from the quay: draws 362, triangles 182630
+FAIL  Ironwood Deep: aboard
+PASS  Patrol Boat 14: you can stand at the foot of the gangway  (6075.8,3872.6)
+INFO  Patrol Boat 14 from the quay: draws 502, triangles 184223
+FAIL  Patrol Boat 14: aboard
+3 FAILED
