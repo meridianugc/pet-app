@@ -41,6 +41,19 @@ namespace PocketPet
             for (int i = 0; i < mats.Length; i++) { if (mats[i] != null) Object.Destroy(mats[i]); mats[i] = null; }
         }
 
+        /// A place without surface pictures of its own wears Karsa's: the same sand, brick and sheet metal, only lit differently.
+        public static WarGround Dressed(WarGround w)
+        {
+            const string at = "PocketPet/War/karsa/"; var done = new HashSet<Material>();
+            foreach (var r in w.GetComponentsInChildren<MeshRenderer>())
+            {
+                var m = r.sharedMaterial; if (m == null || !done.Add(m) || !m.name.StartsWith("War ") || m.GetTexture("_BaseMap") != Texture2D.whiteTexture) continue; string kind = m.name.Substring(4);
+                var c = Resources.Load<Texture2D>(at + kind + "_c"); var n = Resources.Load<Texture2D>(at + kind + "_n"); if (c != null) m.SetTexture("_BaseMap", c); if (n == null) continue;
+                m.SetTexture("_BumpMap", n); var t = m.GetVector("_Tile"); t.y = 1.3f; m.SetVector("_Tile", t);
+            }
+            return w;
+        }
+
         static Material Mat(int kind)
         {
             if (mats[kind] != null) return mats[kind];

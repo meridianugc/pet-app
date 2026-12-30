@@ -33,7 +33,7 @@ namespace PocketPet
         void DryLake()
         {
             BaseName = "Dry Lake"; TownName = "Dry Lake";
-            War = WarGround.Put(root, "drylake", O);
+            War = WarProps.Dressed(WarGround.Put(root, "drylake", O));
             var solids = new List<Rect>(); FightMap.Exact = new List<Rect>(); FightMap.Sills.Clear(); FightMap.Leaves.Clear();
             foreach (var r in War.Solids)
             {
