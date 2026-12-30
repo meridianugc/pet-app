@@ -38,7 +38,7 @@ def ground():
         for _ in range(5): q[1:-1] = (q[:-2] + q[1:-1] * 2 + q[2:]) / 4
         f = np.gradient(q, axis=0); f /= np.linalg.norm(f, axis=1)[:, None]; r = np.stack([-f[:, 1], f[:, 0]], 1); u = np.linspace(-1, 1, 9); S = q[:, None] + r[:, None] * u[None, :, None] * (w / 2 + .35 * (noise2(t * .4 + 7, 0 * t + seed, seed, 3) - .5)[:, None, None]); k = noise2(S[..., 0] * .5 + 40, S[..., 1] * .5 + 40, 6, 4); tr = np.exp(-((np.abs(u) - .45) / .13) ** 2)[None]
         Y = .035 + .03 * (k - .5) - .02 * tr; Y[:, [0, -1]] = -.06; cc = np.array(rgb(col)) * (.86 + .3 * k[..., None]) * (1 - .16 * tr[..., None]); grid(np.stack([MX - S[..., 0], 24 - S[..., 1], Y], 2), 'road', cc)
-    road(COURSE, 7.5); road([(96, 92), (124, 92)], 7, seed=3); road([(68, -8), (68, 26), (92, 30), (96, 36)], 6.5, seed=5); geo.mapped = False
+    road(COURSE, 7.5); road([(96, 92), (122, 92)], 7, seed=3); road([(68, -8), (68, 26), (92, 30), (96, 36)], 6.5, seed=5); geo.mapped = False
     # the trail: beaten earth between white-washed stones
     r = random.Random(5); P = np.array(TRAIL, float); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
     for t in np.arange(0, d[-1], 3.4):
@@ -46,13 +46,13 @@ def ground():
         for s in (-1, 1):
             q = g(x - f[1] * s * 1.5 + r.gauss(0, .08), z + f[0] * s * 1.5 + r.gauss(0, .08), .06); k = np.random.default_rng(r.randrange(1 << 30)); p = k.normal(0, 1, (9, 3)); p /= np.linalg.norm(p, axis=1)[:, None]; hull(p * (.15, .13, .11) + q, 'concrete', rgb('#D8D2C2', r.uniform(.85, 1)))
 
-COURSE = [(96, 32), (96, 60), (96, 100), (96, 140), (98, 150), (106, 156), (114, 156), (122, 150), (124, 140), (124, 100), (124, 60), (124, 40), (118, 33), (108, 31), (96, 32)]
-TRAIL = [(60, 17), (30, 26), (8, 28), (4, 40), (4, 90), (4, 150), (10, 162), (40, 164), (84, 164), (120, 164), (131, 156), (132, 120), (132, 60), (130, 34), (112, 25), (84, 24), (62, 17)]
+COURSE = [(96, 32), (96, 60), (96, 100), (96, 140), (98, 150), (106, 156), (114, 156), (120, 150), (122, 140), (122, 100), (122, 60), (122, 40), (118, 33), (108, 31), (96, 32)]
+TRAIL = [(60, 17), (30, 26), (9, 27), (5.8, 38), (5.8, 90), (5.8, 150), (12, 161.6), (40, 161.8), (84, 161.8), (118, 162), (129.6, 156), (130.4, 120), (130.4, 60), (129, 34), (112, 25), (84, 24), (62, 17)]
 
 def bank(pts, w, h, seed, block=True):
     "a pushed-up bank of earth"
-    P = np.array(pts, float); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; t = np.linspace(0, d[-1], max(2, int(d[-1] / 1.6))); q = np.stack([np.interp(t, d, P[:, i]) for i in (0, 1)], 1); f = np.gradient(q, axis=0); f /= np.linalg.norm(f, axis=1)[:, None]; r = np.stack([-f[:, 1], f[:, 0]], 1); u = np.linspace(-1, 1, 9); S = q[:, None] + r[:, None] * u[None, :, None] * w / 2; k = noise2(S[..., 0] * .5 + 200, S[..., 1] * .5 + 90, seed, 4); e = np.clip(np.minimum(t, d[-1] - t) / 2, 0, 1)[:, None]
-    Y = h * (1 - u ** 2)[None] ** .8 * (.75 + .5 * k) * e - .08; geo.mapped = True; grid(np.stack([MX - S[..., 0], 24 - S[..., 1], Y], 2), 'dirt', np.array(rgb('#A58B66')) * (.8 + .4 * k[..., None])); geo.mapped = False
+    P = np.array(pts, float); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; t = np.linspace(0, d[-1], max(2, int(d[-1] / (1.1 if h > 2 else 1.6)))); q = np.stack([np.interp(t, d, P[:, i]) for i in (0, 1)], 1); f = np.gradient(q, axis=0); f /= np.linalg.norm(f, axis=1)[:, None]; r = np.stack([-f[:, 1], f[:, 0]], 1); u = np.linspace(-1, 1, 9); S = q[:, None] + r[:, None] * u[None, :, None] * w / 2; k = noise2(S[..., 0] * .5 + 200, S[..., 1] * .5 + 90, seed, 4); e = np.clip(np.minimum(t, d[-1] - t) / 2, 0, 1)[:, None]
+    Y = h * (1 - u ** 2)[None] ** .8 * (.75 + .5 * k) * e - .08; grid(np.stack([MX - S[..., 0], 24 - S[..., 1], Y], 2), 'dirt', np.array(rgb('#A58B66')) * (.8 + .4 * k[..., None]))
     if block:
         for i in range(0, len(q) - 1): a, b = q[i], q[i + 1]; s = w * .33; rect(min(a[0], b[0]) - (s if abs(f[i][1]) > .5 else 0), max(a[0], b[0]) + (s if abs(f[i][1]) > .5 else 0), min(a[1], b[1]) - (s if abs(f[i][0]) > .5 else 0), max(a[1], b[1]) + (s if abs(f[i][0]) > .5 else 0))
 
@@ -155,17 +155,17 @@ def shooting_range():
         x = 10 + i * 3.6; [tube(np.array([g(x, z, 0), g(x, z, 1.5), g(x, z, h)]), .06, 'wood', rgb('#6E5638'), 6, small=False) for z, h in ((31, 3.0), (35, 2.6))]; bx(x, 2.86, 33, .1, .14, 4.6, 'wood', rgb('#7A6242')); rect(x - .1, x + .1, 34.9, 35.1)
         if i < 7: table(x + 1.8, 35.4, 1.9, .55, .95); [bag((MX - x - 1.8 + e, 24 - 35.35, 1.06), 0, rgb('#94815E'), i * 3 + int(e * 10) + 9) for e in (-.45, .1)]
     n = 129; t = np.linspace(9, 36.2, n); z = np.array([30.4, 33, 35.8]); X, Z = np.meshgrid(t, z, indexing='ij'); Y = 3.12 - (Z - 30.4) * .09 + .022 * np.cos(X * 2 * math.pi / .21)[..., ] ; k = noise2(X * .5, Z * .5, 8, 3)[..., None]; grid(np.stack([MX - X, 24 - Z, Y], 2), 'metal', np.array(rgb('#9A8E78')) * (.8 + .4 * k), both=True)
-    for x in (6.5, 38.5): bank([(x, 36), (x, 87)], 4.4, 2.3, int(x))
-    bank([(5, 88), (40, 88)], 9, 4.6, 7)
+    for x in (10.4, 38.5): bank([(x, 38), (x, 87)], 3.8, 2.3, int(x))
+    bank([(9.4, 88), (40, 88)], 9, 4.6, 7)
     # posts that say how far: one bar, two, three
     for q, z in enumerate((50, 60, 75)):
-        for x in (9.6, 35.4): bx(x, .7, z, .12, 1.4, .12, 'wood', rgb('#6E5638')); [bx(x, 1.0 + j * .16, z - .07, .5, .1, .02, 'wood', rgb('#D8C23A'), ch=0) for j in range(q + 1)]
-    for x, z, s in ((14, 50, 1), (31, 50, 2), (20, 60, 3), (27, 75, 4), (12, 75, 5)): tyres(x, z, 3) if s % 2 else bags(MX - x, 24 - z, math.pi / 2, 2.2, 3, s)
+        for x in (12.9, 35.4): bx(x, .7, z, .12, 1.4, .12, 'wood', rgb('#6E5638')); [bx(x, 1.0 + j * .16, z - .07, .5, .1, .02, 'wood', rgb('#D8C23A'), ch=0) for j in range(q + 1)]
+    for x, z, s in ((14, 50, 1), (31, 50, 2), (20, 60, 3), (27, 75, 4), (15, 75, 5)): tyres(x, z, 3) if s % 2 else bags(MX - x, 24 - z, math.pi / 2, 2.2, 3, s)
     for i in range(3): crate(MX - 38 + i * .1, 24 - 31.5 - i * .95, .1 * i)
 
 bag = geo.bag
 def ply(x0, z0, x1, z1, gaps=(), H=2.7, seed=1):
-    wall(x0, z0, x1, z1, H, 'wood', rgb('#A88A5E', .95 + .1 * (seed * 37 % 10) / 10), .16, gaps, 'wood', rgb('#7A6242')); al = z0 == z1; L = abs(x1 - x0) + abs(z1 - z0); s = np.sign((x1 - x0) + (z1 - z0))
+    wall(x0, z0, x1, z1, H, 'wood', rgb('#A88A5E', .9 + .2 * (seed * 37 % 10) / 10), .16, gaps, 'wood', rgb('#7A6242')); al = z0 == z1; L = abs(x1 - x0) + abs(z1 - z0); s = np.sign((x1 - x0) + (z1 - z0))
     for i in range(int(L / 1.22) + 1):
         t = min(L, i * 1.22); x, z = (x0 + s * t, z0) if al else (x0, z0 + s * t); q = x if al else z
         if any(abs(q - m) < w / 2 + .02 and lo <= 0 for m, w, lo, hi in gaps): continue
@@ -226,7 +226,7 @@ def medic():
     # a little battlefield of its own: a wall with a hole in it, two wrecks, craters, a landing square for the helicopter
     wall(46, 78, 58, 78, 2.6, 'plaster', rgb('#B79F7C'), .32, [DOOR(50.5), WIN(55)], 'brick', rgb('#8C5A42'), 1.3, 5); wall(46, 78, 46, 88, 2.1, 'plaster', rgb('#B79F7C'), .32, [], 'brick', rgb('#8C5A42'), 1.5, 6); heap(MX - 57.4, 24 - 79.6, 1.7, 1.6, .8, 90, 51); heap(MX - 47.4, 24 - 87.4, 1.5, 1.6, .7, 80, 52); wreck(66, 81, .9, '#5E4636', 11); wreck(52, 95, 2.5, '#6A4A34', 12, over=True); bags(MX - 62, 24 - 90, math.pi / 2, 3.2, 4, 21); bags(MX - 70, 24 - 92, 1.1, 2.6, 3, 22); barrier(MX - 58, 24 - 86, 1.5, 23)
     for x, z, s in ((54, 84, 1.4), (62, 85.6, 1.7), (67.5, 94, 1.3), (58, 92, 1.1)):
-        u, v = np.meshgrid(np.linspace(0, 1, 9), np.linspace(0, 2 * math.pi, 25), indexing='ij'); q = u * s * 1.5; Y = .11 * np.exp(-((u - .62) / .16) ** 2) + .02 - .015 * (u < .3) + .03 * (1 - u) * 0; Y[-1] = -.05; geo.mapped = True; grid(np.stack([MX - x + np.cos(v) * q, 24 - z + np.sin(v) * q, Y], 2), 'dirt', np.array(rgb('#6E5C44')) * (.55 + .6 * u[..., None])); geo.mapped = False
+        u, v = np.meshgrid(np.linspace(0, 1, 9), np.linspace(0, 2 * math.pi, 25), indexing='ij'); q = u * s * 1.5; Y = .11 * np.exp(-((u - .62) / .16) ** 2) + .02 - .015 * (u < .3) + .03 * (1 - u) * 0; Y[-1] = -.05; grid(np.stack([MX - x + np.cos(v) * q, 24 - z + np.sin(v) * q, Y], 2), 'dirt', np.array(rgb('#6E5C44')) * (.55 + .6 * u[..., None]))
     crate(MX - 74, 24 - 77, .2); crate(MX - 74.1, 24 - 77, .3, z=.55); rect(73.4, 74.7, 76.5, 77.5)
 
 def compound():
@@ -235,11 +235,11 @@ def compound():
     def house(x0, x1, z0, z1, h, col, S, N, E, W_, inner=(), seed=1, roof=True):
         wall(x0, z0, x1, z0, h + .75, 'plaster', col, .36, S, **K); wall(x0, z1, x1, z1, h + .75, 'plaster', col, .36, N, **K); wall(x0, z0, x0, z1, h + .75, 'plaster', col, .36, W_, **K); wall(x1, z0, x1, z1, h + .75, 'plaster', col, .36, E, **K)
         for a in inner: wall(*a[:4], h, 'plaster', rgb('#C2AC88'), .24, a[4], **K)
-        geo.mapped = True; X, Z = np.meshgrid(np.linspace(x0, x1, 12), np.linspace(z0, z1, 10), indexing='ij'); n = noise2(X * .5, Z * .5, seed, 3)[..., None]; grid(np.stack([MX - X, 24 - Z, 0 * X + .05], 2), 'concrete', np.array(rgb('#9A8A6C')) * (.8 + .4 * n)); grid(np.stack([MX - X, 24 - Z, 0 * X + h + .22], 2), 'dirt', np.array(rgb('#A8906A')) * (.8 + .4 * n)); grid(np.stack([MX - X, 24 - Z, 0 * X + h], 2)[::-1], 'wood', rgb('#6E5638')) if False else put('wood', [[g(x0, z0, h), g(x1, z0, h), g(x1, z1, h)], [g(x0, z0, h), g(x1, z1, h), g(x0, z1, h)]], rgb('#7A6242')); geo.mapped = False
+        geo.mapped = True; X, Z = np.meshgrid(np.linspace(x0, x1, 12), np.linspace(z0, z1, 10), indexing='ij'); n = noise2(X * .5, Z * .5, seed, 3)[..., None]; grid(np.stack([MX - X, 24 - Z, 0 * X + .05], 2), 'concrete', np.array(rgb('#9A8A6C')) * (.8 + .4 * n)); hole = Polygon([(x1 - 6.2, z0 + 1.6), (x1 - 3.0, z0 + 1.3), (x1 - 2.7, z0 + 3.4), (x1 - 4.4, z0 + 4.0), (x1 - 5.9, z0 + 3.5)]) if x1 - x0 > 12 else Polygon([(x0 + 3, z0 + 2), (x0 + 5.2, z0 + 2.3), (x0 + 5, z0 + 4), (x0 + 3.2, z0 + 3.8)]); slab = sbox(x0, z0, x1, z1).difference(hole); fl = Polygon([(x1 - a, z1 - b) for a, b in slab.exterior.coords], [[(x1 - a, z1 - b) for a, b in q.coords] for q in slab.interiors]); sheet(fl, g(x1, z1, h + .22), (1, 0, 0), (0, 1, 0), 'plaster', rgb('#A8906A'), .22, 'wood', rgb('#6E5638')); geo.mapped = False
         n = int((x1 - x0) / .9)
         for i in range(1, n): tube(np.array([g(x0 + i * (x1 - x0) / n, z0 - .45, h - .1), g(x0 + i * (x1 - x0) / n, (z0 + z1) / 2, h - .1), g(x0 + i * (x1 - x0) / n, z1 + .4, h - .1)]), .075, 'wood', rgb('#5A4630'), 7, small=False, caps=True)
         for a, b, c_, d in ((x0, z0, x1, z0), (x0, z1, x1, z1), (x0, z0, x0, z1), (x1, z0, x1, z1)): bx((a + c_) / 2, h + .78, (b + d) / 2, abs(c_ - a) + .46, .08, abs(d - b) + .46, 'plaster', rgb('#A88C66'), ch=.03)
-    house(46, 66, 132, 146, 3.3, rgb('#BFA57E'), [DOOR(56.5), WIN(50), WIN(62.5)], [WIN(60)], [DOOR(136.5)], [WIN(141)], ((56, 137.8, 66, 137.8, [DOOR(63.5)]), (52.5, 132, 52.5, 146, [DOOR(139.5)])), 3)
+    house(46, 66, 132, 146, 3.3, rgb('#BFA57E'), [DOOR(56.5), WIN(50), WIN(62.5)], [WIN(60), WIN(49)], [DOOR(136.5)], [WIN(141), WIN(135)], ((56, 137.8, 66, 137.8, [DOOR(63.5)]), (52.5, 132, 52.5, 146, [DOOR(139.5)])), 3)
     house(66.5, 75.5, 113, 121, 2.9, rgb('#A98E68'), [], [DOOR(71.5)], [], [WIN(117)], (), 4); house(38.5, 46, 114, 122, 2.9, rgb('#B0966E'), [WIN(42)], [DOOR(43.5)], [DOOR(116.5)], [], (), 5)
     # outside stairs to the big roof
     for i in range(14): bx(67.1 + .0, (i + 1) * .125, 145.4 - i * .32, 1.5, (i + 1) * .25, .33, 'concrete', rgb('#A8946E'), ch=.02)
@@ -253,7 +253,7 @@ def compound():
 def rim():
     for p in ([(1.2, 3), (1.2, 166)], [(1, 166.6), (135, 166.6)], [(134.8, 166), (134.8, 3)]): bank(p, 4.2, 1.9, int(p[0][0]) + 60, block=False); (x0, z0), (x1, z1) = p; coil(x0 if x0 != x1 else x0 + (.0), z0, x1, z1, 1.5)
     rect(0, 2.2, 0, D); rect(133.8, W, 0, D); rect(0, W, 165.6, D)
-    r = random.Random(12); busy = [(x0, x1, z0, z1) for x0, x1, z0, z1 in ((MX - b, MX - a, 24 - d, 24 - c) for a, b, c, d in solid)]; T = np.array(TRAIL, float); C = np.array(COURSE + [(96, 92), (124, 92)], float)
+    r = random.Random(12); busy = [(x0, x1, z0, z1) for x0, x1, z0, z1 in ((MX - b, MX - a, 24 - d, 24 - c) for a, b, c, d in solid)]; T = np.array(TRAIL, float); C = np.array(COURSE + [(96, 92), (122, 92)], float)
     def clear(x, z, e): 
         if any(a - e < x < b + e and c - e < z < d + e for a, b, c, d in busy) or 43 < x < 73 and 39 < z < 69 or 45 < x < 67 and 131 < z < 147 or 98 < x < 124 and 4 < z < 24 or 8 < x < 37 and z < 86 or x < 48 and z < 20 or 64 < x < 73 and z < 30: return False
         for Q, w in ((T, 2.0), (C[:-2], 5), (C[-2:], 5)):
@@ -281,7 +281,7 @@ def far():
     flat(-174, -100, 70, 86, .24, 'road', '#77705F'); flat(-120, -78, 30, 130, .24, 'concrete', '#9E9684')
     for z in (44, 80, 116):
         u = np.linspace(0, math.pi, 13); P = np.stack([np.stack([MX - (-72 - np.cos(u) * 0 + q), 24 - (z + np.cos(u) * 14), np.sin(u) * 11], 1) for q in (0, 9, 18, 27)]); grid(P, 'metal', rgb('#A39C88'), both=True)
-    for i in range(40): t = i / 39; x = 68 + 90 * math.sin(t * 3); flat(x - 3, x + 3, -8 - t * 700, -8 - t * 700 - 18, .5, 'road', '#8D806A')
+    t = np.linspace(0, 1, 48); xr = 68 + 90 * np.sin(t * 3) * t; grid(np.stack([np.stack([MX - xr + e, 24 + 8 + t * 700, 0 * t + .5], 1) for e in (3.2, 0, -3.2)]), 'road', rgb('#8D806A'))
     r = random.Random(6)
     for i in range(46): x, z = 250 + r.gauss(0, 60), 330 + r.gauss(0, 50); h = r.uniform(3, 7.5); bx(x, h / 2 + .5, z, r.uniform(7, 14), h + 3, r.uniform(7, 13), 'plaster', rgb(r.choice(('#B79F7C', '#A98363', '#C2AC88'))), yaw=r.gauss(0, .2), ch=0)
     for i in range(700):

@@ -1,4 +1,5 @@
-"""Lights Karsa once, for good, and writes it for the game: python3 bake.py <out folder> <tiles folder> [quick]
+"""Lights Karsa once, for good, and writes it for the game: python3 bake.py <out folder> <tiles folder> [quick] [camp]
+("camp" does Dry Lake, camp.py, instead of the street)
 
 Walls, floors and ground get their light in one picture (map.png: colour = light from the sky and off other walls, alpha =
 how much of the sun arrives). Everything else carries the same four numbers at its corners. The game adds the sun itself,
@@ -9,7 +10,8 @@ import embreex.rtcore_scene as rs, embreex.mesh_construction as mc
 from scipy import ndimage
 from PIL import Image
 import geo
-from geo import build, noise2, MATS
+from geo import noise2, MATS
+place = __import__('camp') if 'camp' in sys.argv else geo; build = place.build; MX = getattr(place, 'MX', 40)      # the game's x = MX - x
 out = sys.argv[1]; quick = 'quick' in sys.argv; RAYS = 24 if quick else 128; SIZE = 1024 if quick else 2048; DENS = .5 if quick else 1
 SUN = np.array([-.62, -.55, .36]); SUN /= np.linalg.norm(SUN); SUNC = np.array([1, .72, .45]) * 3.4; AMAX = 3.2      # AMAX: what white means in the picture
 lin = lambda c: np.where(c > .04045, ((c + .055) / 1.055) ** 2.4, c / 12.92); enc = lambda c: np.where(c > .0031308, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055, c * 12.92)
@@ -62,6 +64,7 @@ def charts():
         for q in range(s.max() + 1):
             m = t[s == q]; p = T[m][:, :, e]; name = keys[K[m[0]]][0]; cy = T[m].mean((0, 1)); front = name == 'plaster' and a == 0 and 7.2 < abs(cy[0]) < 7.5 and FN[m[0]][0] * cy[0] < 0
             d = 20 if name == 'road' else 17 if front else 13 if name == 'brick' else (9 if abs(cy[0]) < 19.4 else 2) if name == 'dirt' else 8 if name == 'plaster' and abs(cy[0]) < 12 else 5
+            if hasattr(place, 'FRONT'): d = place.FRONT(name, a, cy)
             L.append([m, e, p.min((0, 1)), p.max((0, 1)), d * DENS])
     return L
 def pack(L, k):
@@ -112,8 +115,8 @@ soft = ndimage.gaussian_filter(img, (.6, .6, 0)); img[..., :3] = np.where(have[.
 os.makedirs(out, exist_ok=True); px = np.concatenate([enc(np.clip(img[..., :3] / AMAX, 0, 1)), np.clip(img[..., 3:], 0, 1)], 2); Image.fromarray((px[::-1] * 255 + .5).astype('u1'), 'RGBA').save(out + '/map.png')
 L4 = np.concatenate([enc(np.clip(VA / AMAX, 0, 1)), VS[:, None]], 1)[back].reshape(-1, 3, 4); light = np.zeros((len(T), 3, 4)); light[vi] = L4
 
-# ---------- for the game: x = 40 - x, y = z, z = 24 - y (the street runs along +z) ----------
-pos = np.stack([40 - T[..., 0], T[..., 2], 24 - T[..., 1]], 2); nor = np.stack([-N[..., 0], N[..., 2], -N[..., 1]], 2); blob = b''; V_ = I_ = 0
+# ---------- for the game: x = MX - x, y = z, z = 24 - y (the street runs along +z) ----------
+pos = np.stack([MX - T[..., 0], T[..., 2], 24 - T[..., 1]], 2); nor = np.stack([-N[..., 0], N[..., 2], -N[..., 1]], 2); blob = b''; V_ = I_ = 0
 for i, key in enumerate(keys):
     m = np.flatnonzero(K == i); p = pos[m].reshape(-1, 3); c = (p.max(0) + p.min(0)) / 2; s = np.maximum((p.max(0) - p.min(0)) / 2, .01); mp = key[2] == 'map'
     rec = np.zeros(len(p), dtype=[('p', '<i2', 4), ('n', 'i1', 4), ('c', 'u1', 4), ('l', 'u1', 4)])
@@ -124,6 +127,6 @@ for i, key in enumerate(keys):
     # the mirror of x and z leaves the winding as it was seen from outside; the game wants it the other way round
     ix = ix[:, ::-1] if np.einsum('i,i', np.cross(pos[m[0], 1] - pos[m[0], 0], pos[m[0], 2] - pos[m[0], 0]), nor[m[0]].mean(0)) < 0 else ix
     wide = len(v) > 65535; blob += struct.pack('<BBBB6fII', MATS.index(key[0]), key[1], ('map', 'big', 'small').index(key[2]), wide, *c, *s, len(v), ix.size) + v.tobytes() + ix.astype('<u4' if wide else '<u2').tobytes(); blob += b'\0' * (-len(blob) % 4); V_ += len(v); I_ += len(ix)
-sq = [(40 - b, 40 - a, 24 - d, 24 - c) for a, b, c, d in solid]
+sq = [(MX - b, MX - a, 24 - d, 24 - c) for a, b, c, d in solid]
 blob = struct.pack('<4sIII', b'KRS1', len(keys), len(sq), 0) + blob + np.array(sq, '<f4').tobytes(); open(out + '/mesh.bytes', 'wb').write(blob); print('written', len(blob) // 1024, 'KB', V_, 'corners', I_, 'triangles')
 np.savez('/tmp/karsa_prev.npz', T=T.astype('f'), N=N.astype('f'), AX=AX, C=C.astype('f'), K=K, UV=UV.astype('f'), light=light.astype('f'), keys=np.array(['|'.join(map(str, k)) for k in keys]))
