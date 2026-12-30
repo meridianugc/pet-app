@@ -1,5 +1,5 @@
 87 fine, 0 wrong
-ok     a car finds a way to every spot: 445 spots, 154 by street, 291 over open ground, 0 with none; slowest search 85 ms at (1820.00, 0.00, -7890.00) Val d'Oro
+ok     a car finds a way to every spot: 445 spots, 149 by street, 296 over open ground, 0 with none; slowest search 115 ms at (-2430.00, 0.00, -8400.00) Costa Limone
 ok     car to arrivals: Wagon stopped 14 m away after 92 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
