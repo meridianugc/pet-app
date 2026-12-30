@@ -102,6 +102,12 @@ namespace PocketPet
             new EuroHome { Key = "felixloft", Name = "Pakhuis Felix", Land = "antwerp", Where = "Antwerp, Eilandje", What = "Loft on the old docks", Price = 1850000, Style = "belgian", No = 5,
                 About = "Coffee, tobacco and grain came off the ships and up into your living room. Now it's masts out of one window and the red museum out of the other.",
                 Buy = "I can smell the sea. And coffee. Sold.", Night = "Halyards tapping on the masts...", Morning = "Goeiemorgen! A ship as big as a street just left.", Dish = "Fry sole in butter", DishLine = "That's it. That's the recipe.", Party = "Party on the dock with friends · $60", PartyLine = "The harbor police came by. They stayed." },
+            new EuroHome { Key = "kreuzloft", Name = "Fabrik 36", Land = "berlin", Where = "Berlin, Kreuzberg", What = "Loft in an old button factory", Price = 2100000, Style = "german", No = 0,
+                About = "Six hundred square meters where they used to make coat buttons. You still find them between the floorboards. The freight lift takes a car.",
+                Buy = "The echo is included? Then yes.", Night = "Bass, somewhere under the river...", Morning = "Morgen! Found another button.", Dish = "Fry potato pancakes", DishLine = "Applesauce on half, salmon on the other half.", Party = "Throw a yard party · $60", PartyLine = "Somebody brought a sofa. Nobody took it home." },
+            new EuroHome { Key = "berlinaltbau", Name = "Gräfenhof", Land = "berlin", Where = "Berlin, Mitte", What = "Grand flat with a stucco ceiling", Price = 3400000, Style = "german", No = 1,
+                About = "Four meters to the ceiling, double doors all the way through, a tiled stove in the corner. In 1920 a countess lived here. In 1980, eleven students.",
+                Buy = "Which student owned the piano?", Night = "The stove ticks as it cools...", Morning = "Morgen! Coffee's on, the lindens are out.", Dish = "Roll beef roulades", DishLine = "Mustard, bacon, a pickle. Tie it tight.", Party = "Have the whole house up · $60", PartyLine = "Eleven of them say they used to live here." },
         };
         /// The style a home is furnished in, and its number within it.
         public static (string, int) StyleOf(HomePlace h) => h.Kind == "euro" ? (All[h.K].Style, All[h.K].No) : (h.Kind, h.K);
@@ -287,6 +293,39 @@ namespace PocketPet
                 {
                     new Dish { Name = "Raw herring with onions", Cost = 5, Minutes = 6, Gain = 28, Sit = false, Line = "Head back, hold it by the tail." },
                     new Dish { Name = "Kibbeling", Cost = 8, Minutes = 10, Gain = 40, Too = 10, Sit = false, Line = "Fried cod, garlic sauce, a gull watching." },
+                },
+            },
+            ["germany"] = new Dictionary<string, Dish[]>
+            {
+                ["currywurst"] = new[]
+                {
+                    new Dish { Name = "Currywurst with fries", Cost = 6, Minutes = 10, Gain = 48, Too = 12, Sit = false, Line = "Cut up, sauce, powder. Red and white on the fries?" },
+                    new Dish { Name = "Double, extra hot", Cost = 9, Minutes = 12, Gain = 62, Too = 8, Sit = false, Line = "Level five. You signed for it.", Done = "You can't feel your face. Good." },
+                },
+                ["doner"] = new[]
+                {
+                    new Dish { Name = "Döner in bread", Cost = 7, Minutes = 10, Gain = 58, Too = 12, Sit = false, Line = "Garlic, herb, hot? All three. Always all three." },
+                    new Dish { Name = "Dürüm and an ayran", Cost = 9, Minutes = 12, Gain = 64, Too = 14, Sit = false, Line = "Rolled tight. Pull the foil down as you go.", Done = "Invented in this city. Ask anybody." },
+                },
+                ["beer"] = new[]
+                {
+                    new Dish { Name = "Half a liter of Helles", Cost = 5, Minutes = 25, Gain = 10, Too = 26, Sit = true, Line = "Look them in the eye when you clink." },
+                    new Dish { Name = "Pork knuckle and dumplings", Cost = 19, Minutes = 45, Gain = 82, Too = 20, Sit = true, Line = "Crackling all round. Bring an appetite.", Done = "You'll need to lie down now." },
+                },
+                ["pretzel"] = new[]
+                {
+                    new Dish { Name = "Butter pretzel", Cost = 3, Minutes = 5, Gain = 26, Too = 10, Sit = false, Line = "Still warm. Salt on the outside, butter in the middle." },
+                    new Dish { Name = "Coffee and cherry cake", Cost = 8, Minutes = 25, Gain = 42, Too = 22, Sit = true, Line = "Three in the afternoon is cake time. It's the law, nearly.", Done = "Another slice? It would be rude not to." },
+                },
+                ["fish"] = new[]
+                {
+                    new Dish { Name = "Fischbrötchen", Cost = 5, Minutes = 8, Gain = 36, Too = 14, Sit = false, Line = "Herring, onion, bun. Mind the seagulls." },
+                    new Dish { Name = "Pannfisch with mustard sauce", Cost = 18, Minutes = 40, Gain = 74, Too = 22, Sit = true, Line = "This morning it was still swimming.", Done = "Moin. That's how it's done." },
+                },
+                ["roast"] = new[]
+                {
+                    new Dish { Name = "Roast chicken and a liter", Cost = 24, Minutes = 50, Gain = 80, Too = 34, Sit = true, Line = "Half a bird and one very large glass. O'zapft is!" },
+                    new Dish { Name = "Cheese dumplings with onions", Cost = 14, Minutes = 35, Gain = 72, Too = 24, Sit = true, Line = "Mountain cheese. It pulls strings as long as your arm.", Done = "Now you could climb something." },
                 },
             },
             ["belgium"] = new Dictionary<string, Dish[]>

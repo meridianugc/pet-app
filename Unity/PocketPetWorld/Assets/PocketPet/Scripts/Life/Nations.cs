@@ -30,6 +30,7 @@ namespace PocketPet
             new Nation { Id = "japan", Name = "Japan", Own = "日本", Main = "tokyo", Air = "tokyo", Flag = "o:#FFFFFF,#BC002D", Fly = "HN", Hello = "ようこそ! Welcome to Japan!", Paint = Jet.Hinode },
             new Nation { Id = "netherlands", Name = "Netherlands", Own = "Nederland", Main = "amsterdam", Air = "amsterdam", Flag = "h:#AE1C28,#FFFFFF,#21468B", Fly = "TU", Hello = "Welkom!", Paint = Jet.Tulp },
             new Nation { Id = "belgium", Name = "Belgium", Own = "België · Belgique", Main = "brussels", Air = "brussels", Flag = "v:#17191C,#F5D13B,#E0303A", Fly = "ZK", Hello = "Bienvenue! Welkom!", Paint = Jet.Zinneke },
+            new Nation { Id = "germany", Name = "Germany", Own = "Deutschland", Main = "berlin", Air = "berlin", Flag = "h:#17191C,#D3202E,#F5C518", Fly = "AW", Hello = "Willkommen!", Paint = Jet.Adler },
         };
 
         public static readonly List<Port> Ports = new List<Port>
@@ -103,6 +104,13 @@ namespace PocketPet
                 Departures = "DÉPARTS VERTREK", Arrivals = "ARRIVÉES AANKOMST", Gates = "PORTES GATES", Security = "SÉCURITÉ", Passport = "PASSEPORTS PASPOORTEN", Baggage = "BAGAGES", Exit = "SORTIE UITGANG",
                 Coffee = "Café Praline", Food = "La Friterie", Bar = "Bar Tripel", Duty = "Duty Free Chocolat", Lounge = "Atom Lounge",
                 OutsideA = Jet.Zinneke, OutsideB = Jet.Tulp,
+            } },
+            new Port { Land = "berlin", Name = "Berlin Airport", Code = "BER", Style = new Workplace.AirStyle
+            {
+                Name = "BERLIN BRANDENBURG", Code = "BER", Floor = "#C2BEB6", Accent = "#8E1F2A", Accent2 = "#E8B93A", Wall = "#EDE8DE",
+                Departures = "ABFLUG", Arrivals = "ANKUNFT", Gates = "FLUGSTEIGE", Security = "SICHERHEIT", Passport = "PASSKONTROLLE", Baggage = "GEPÄCKAUSGABE", Exit = "AUSGANG",
+                Coffee = "Kaffeehaus Spree", Food = "Curry & Co", Bar = "Bar Zwölf Jahre Später", Duty = "Duty Free", Lounge = "Adler Lounge",
+                OutsideA = Jet.Adler, OutsideB = Jet.Hexagone,
             } },
         };
 

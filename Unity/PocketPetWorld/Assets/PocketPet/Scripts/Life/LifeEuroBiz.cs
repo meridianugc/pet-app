@@ -50,6 +50,12 @@ namespace PocketPet
             new EuroBiz { Key = "biz-diamond", Name = "De Facet", Land = "antwerp", What = "Diamond trading house", Price = 9500000, Daily = 52000, Pay = 420, Job = "Carry a parcel through the diamond streets", Go = "Folded paper, inside pocket. Walk like it's a sandwich.", Grow = "Take a bigger seat at the exchange",
                 About = "Eight out of ten of the world's rough diamonds cross these four streets, mostly in somebody's inside pocket. Deals close on a handshake and the word mazal.",
                 Round = new[] { (104f, -12f, "The guard looks at your pocket, not at your face."), (148f, 20f, "Twelve stones on white paper, north light. You both say nothing."), (108f, 40f, "\"Mazal.\" A handshake. That was two million dollars."), (112f, -12f, "Weighed again to the hundredth. All there.") } },
+            new EuroBiz { Key = "biz-techno", Name = "Kraftwerk", Land = "berlin", What = "Techno club in a power station", Price = 8200000, Daily = 47000, Pay = 380, Learn = Skill.Charisma, Job = "Run the door for an hour", Go = "No list. No photos. Nobody in white sneakers. Kidding. Maybe.", Grow = "Hang another wall of speakers",
+                About = "It made electricity for half the city until 1987. Now it makes something else, from Friday night to Monday morning, without stopping once.",
+                Round = new[] { (712f, -238f, "You look at the line. The line looks at its shoes."), (704f, -262f, "The bar's fine. Somebody's asleep behind the generator. Leave them."), (720f, -276f, "You feel it in your ribs before you hear it. Good."), (716f, -246f, "The sun's coming up outside. Nobody in here knows.") } },
+            new EuroBiz { Key = "biz-curry", Name = "Erikas Wurstküche", Land = "berlin", What = "Currywurst kitchen", Price = 950000, Daily = 7600, Pay = 200, Learn = Skill.Cooking, Job = "Work the lunch rush", Go = "Cut, sauce, powder, next.", Grow = "Open another window",
+                About = "Three generations, one secret sauce, and a queue of builders, bankers and one very famous actor who always wants extra powder.",
+                Round = new[] { (44f, 280f, "Forty sausages down, forty turned."), (44f, 262f, "\"Without skin or with?\" Never ask why. Just remember."), (52f, 250f, "The sauce is Grandma's. You stir. You don't taste. You taste."), (44f, 292f, "Last one's on the house. It's the actor.") } },
         };
         public static EuroBiz Of(string key) => All.Find(b => b.Key == key);
     }

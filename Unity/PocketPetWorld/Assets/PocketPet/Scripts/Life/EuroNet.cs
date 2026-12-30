@@ -46,6 +46,7 @@ namespace PocketPet
             City("Brussels", "Bruxelles-Midi", "BRUXELLES MIDI", "brussels", "Belgium", 4.35f, 50.85f);
             City("Bruges", "Brugge", "BRUGGE", "bruges", "Belgium", 3.22f, 51.21f);
             City("Antwerp", "Antwerpen-Centraal", "ANTWERPEN C", "antwerp", "Belgium", 4.42f, 51.22f);
+            City("Berlin", "Berlin Hauptbahnhof", "BERLIN HBF", "berlin", "Germany", 13.37f, 52.52f);
             // The looks are named from A to B.
             Run("Rome", "Venice", 192, 54, "hills", "plain");
             Run("Rome", "Florence", 76, 39, "hills");
@@ -83,6 +84,10 @@ namespace PocketPet
             Run("Brussels", "Antwerp", 45, 10, "plain");
             Run("Bruges", "Antwerp", 85, 18, "polder", "plain");
             Run("Antwerp", "Amsterdam", 72, 38, "plain", "polder");
+            Run("Paris", "Berlin", 480, 92, "plain", "plain", "woods");       // the straight-through fast train, about 8 h
+            Run("Amsterdam", "Berlin", 355, 58, "polder", "plain", "woods");
+            Run("Brussels", "Berlin", 405, 74, "plain", "hills", "woods");
+            Run("Copenhagen", "Berlin", 430, 66, "sound", "plain", "woods");
             Run("Stockholm", "Kiruna", 910, 118, "woods", "fells");      // the night train
         }
 

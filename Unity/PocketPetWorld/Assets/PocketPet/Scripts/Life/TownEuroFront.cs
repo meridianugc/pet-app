@@ -136,12 +136,18 @@ namespace PocketPet
             new MainShop { Name = "Speculoos Dewitte", Color = "#A85A2A", Kind = "bakery", Frame = "#F6EDE0", Awning = "#A85A2A" }, new MainShop { Name = "Pharmacie du Sablon", Color = "#2F7A55", Kind = "pharmacy", Frame = "#E4EAE4" }, new MainShop { Name = "Antiek Van Loo", Color = "#4A3A2C", Kind = "desk", Frame = "#22180E" }, new MainShop { Name = "Bloemen Sofie", Color = "#C94F7A", Kind = "flowers", Frame = "#EFE8E4", Awning = "#E8A0B8" }, new MainShop { Name = "Diamant De Keyser", Color = "#17263F", Kind = "desk", Frame = "#C9CED6" }, new MainShop { Name = "Mode Zuid", Color = "#1C1D20", Kind = "clothes", Frame = "#E8E4DA" },
             new MainShop { Name = "Frituur Max", Color = "#D9303A", Kind = "diner", Frame = "#F2C230", Awning = "#D9303A" }, new MainShop { Name = "Coiffeur Lucas", Color = "#24343F", Kind = "salon", Frame = "#EDE9E0" }, new MainShop { Name = "Cycles Merckaert", Color = "#2F6CA8", Kind = "parts", Frame = "#22282C" }, new MainShop { Name = "Speelgoed Pollepel", Color = "#E0702A", Kind = "toys", Frame = "#F3ECDD", Awning = "#E0702A" }, new MainShop { Name = "Bank van Brabant", Color = "#1B2F4A", Kind = "desk", Frame = "#141E2E" }, new MainShop { Name = "Moules & Frites", Color = "#1F6A8A", Kind = "diner", Frame = "#E3EAEC", Awning = "#2F7FA8" },
         };
+        static readonly MainShop[] GermanUnits =
+        {
+            new MainShop { Name = "Späti Nummer Eins", Color = "#F2C230", Kind = "deli", Frame = "#17191C", Awning = "#F2C230" }, new MainShop { Name = "Bäckerei Sommer", Color = "#A8743C", Kind = "bakery", Frame = "#F1E2C8", Awning = "#A8743C" }, new MainShop { Name = "Currywurst Kalle", Color = "#C8322E", Kind = "diner", Frame = "#F2C230", Awning = "#C8322E" }, new MainShop { Name = "Buchhandlung Fuchs", Color = "#2F4A3A", Kind = "books", Frame = "#EDE6D6" }, new MainShop { Name = "Plattenladen 33", Color = "#17191C", Kind = "tech", Frame = "#E0702A" }, new MainShop { Name = "Apotheke am Markt", Color = "#C8202E", Kind = "pharmacy", Frame = "#F2F4F4" },
+            new MainShop { Name = "Blumen Lotte", Color = "#5E8A4A", Kind = "flowers", Frame = "#F0EDE4", Awning = "#5E8A4A" }, new MainShop { Name = "Café Morgenrot", Color = "#8E3A32", Kind = "bakery", Frame = "#E9DFCB", Awning = "#8E3A32" }, new MainShop { Name = "Secondhand Hansa", Color = "#6E4A8E", Kind = "clothes", Frame = "#EFE8DA" }, new MainShop { Name = "Optik Brandt", Color = "#1F4E8C", Kind = "desk", Frame = "#E4E8EC" }, new MainShop { Name = "Döner Palast", Color = "#C8322E", Kind = "diner", Frame = "#F4F0E6", Awning = "#C8322E" }, new MainShop { Name = "Radhaus Wedding", Color = "#2F6CA8", Kind = "parts", Frame = "#22282C" },
+            new MainShop { Name = "Friseur Schnittig", Color = "#24343F", Kind = "salon", Frame = "#EDE9E0" }, new MainShop { Name = "Spielzeug Bärchen", Color = "#E0A030", Kind = "toys", Frame = "#F6EFE0", Awning = "#E0A030" }, new MainShop { Name = "Sparkasse Nord", Color = "#C8202E", Kind = "desk", Frame = "#22282C" }, new MainShop { Name = "Feinkost Weber", Color = "#7A1F2B", Kind = "deli", Frame = "#E8D9B8", Awning = "#7A1F2B" }, new MainShop { Name = "Mode am Tor", Color = "#17191C", Kind = "clothes", Frame = "#C9C2B4" }, new MainShop { Name = "Eiscafé Venezia", Color = "#E88FA8", Kind = "bakery", Frame = "#F8F2EA", Awning = "#E88FA8" },
+        };
         const int OwnUnit = 42;       // from here up the table holds shops somebody runs; every third one, so the door is in the middle
         static readonly int[] euroOwn = new int[20];
 
         static void EuroUnits()
         {
-            foreach (var (n, table) in new[] { (6, ItalyUnits), (7, SwedenUnits), (9, FranceUnits), (10, UkUnits), (12, ScotUnits), (13, IrishUnits), (14, JapanUnits), (15, DutchUnits), (16, BelgianUnits) })
+            foreach (var (n, table) in new[] { (6, ItalyUnits), (7, SwedenUnits), (9, FranceUnits), (10, UkUnits), (12, ScotUnits), (13, IrishUnits), (14, JapanUnits), (15, DutchUnits), (16, BelgianUnits), (17, GermanUnits) })
             {
                 if (MoreUnits.ContainsKey(n)) continue;
                 var all = new MainShop[100]; table.CopyTo(all, 0); MoreUnits[n] = all; euroOwn[n] = 0;
@@ -168,7 +174,7 @@ namespace PocketPet
             var list = new List<(char, float, float, int)>(); var s = l.L; float wide = side < 2 ? l.R.width : l.R.height; int h = l.Seed / 3 + side * 57;
             // Round a corner leave room for the corner shop's own depth.
             float lo = side >= 2 && l.On(side == 2 ? 1 : 0) ? 5 : 0, hi = wide - (side >= 2 && l.On(side == 2 ? 0 : 1) ? 5 : 0);
-            int table = s.Shops * 100, many = s.Shops == 6 ? ItalyUnits.Length : s.Shops == 9 ? FranceUnits.Length : s.Shops == 10 ? UkUnits.Length : s.Shops == 12 ? ScotUnits.Length : s.Shops == 13 ? IrishUnits.Length : s.Shops == 14 ? JapanUnits.Length : s.Shops == 15 ? DutchUnits.Length : s.Shops == 16 ? BelgianUnits.Length : SwedenUnits.Length, likes = l.Closed ? 0 : s.Quiet ? 2 : s.Set == "ashlar" ? 3 : s.Noble ? 5 : 7;
+            int table = s.Shops * 100, many = s.Shops == 6 ? ItalyUnits.Length : s.Shops == 9 ? FranceUnits.Length : s.Shops == 10 ? UkUnits.Length : s.Shops == 12 ? ScotUnits.Length : s.Shops == 13 ? IrishUnits.Length : s.Shops == 14 ? JapanUnits.Length : s.Shops == 15 ? DutchUnits.Length : s.Shops == 16 ? BelgianUnits.Length : s.Shops == 17 ? GermanUnits.Length : SwedenUnits.Length, likes = l.Closed ? 0 : s.Quiet ? 2 : s.Set == "ashlar" ? 3 : s.Noble ? 5 : 7;
             bool gate = l.SignSide == side && l.Home;
             void Fill(float a, float b)
             {

@@ -29,7 +29,11 @@ namespace PocketPet
         }
 
         /// A ball, whole.
-        protected static void Ball(Kit k, Material m, Vector3 at, float r, int sides = 28, int rings = 8) { k.Dome(m, at, r, r, sides, rings); k.Dome(m, at, r, -r, sides, rings); }
+        protected static void Ball(Kit k, Material m, Vector3 at, float r, int sides = 28, int rings = 8) 
+        {
+            k.Dome(m, at, r, r, sides, rings); Vector3 V(int i, int j) { float a = i * Mathf.PI * 2 / sides, p = j * Mathf.PI / 2 / rings; return at + new Vector3(Mathf.Cos(a) * Mathf.Cos(p), -Mathf.Sin(p), Mathf.Sin(a) * Mathf.Cos(p)) * r; }
+            for (int j = 0; j < rings; j++) for (int i = 0; i < sides; i++) k.Quad(m, V(i, j + 1), V(i, j), V(i + 1, j), V(i + 1, j + 1), new Vector2(i, j + 1) * 0.5f, new Vector2(i, j) * 0.5f, new Vector2(i + 1, j) * 0.5f, new Vector2(i + 1, j + 1) * 0.5f);
+        }
 
         /// A gable like a flight of stairs over a front, from its eaves at y up, with a little arch on every step's edge.
         protected void StepGable(Kit k, Site s, Material wall, Material trim, float u, float half, float y, int steps, float rise = 1.3f, float deep = 0.6f)
