@@ -11,7 +11,7 @@ namespace PocketPet
     /// Every block throws its own dice, so changing one never moves another.
     public abstract partial class EuroCity
     {
-        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples(), new Gothenburg(), new Malmo(), new Copenhagen(), new Paris(), new Riviera(), new Chamonix(), new London(), new Edinburgh(), new Inverness(), new Dublin(), new Tokyo(), new Hakone(), new Amsterdam() };
+        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples(), new Gothenburg(), new Malmo(), new Copenhagen(), new Paris(), new Riviera(), new Chamonix(), new London(), new Edinburgh(), new Inverness(), new Dublin(), new Tokyo(), new Hakone(), new Amsterdam(), new Brussels(), new Bruges(), new Antwerp() };
         public static EuroCity Of(string land) => All.Find(c => c.Id == land);
 
         // ---------- What each city says about itself ----------
@@ -161,11 +161,22 @@ namespace PocketPet
             if (AirAt != null) { yield return Guarded(Airport(AirAt.Value)); yield return Abroad.FlushKits(L, kits, Name); }
             yield return Guarded(Sights()); yield return Abroad.FlushKits(L, kits, Name);
             yield return Town.EuroRoads(L, K, Height, new Town.EuroRoadLook { Asphalt = asphalt, Shoulder = gravel, Line = white, Gravel = gravel, Snow = gravel, Post = white, Glint = M("#B8342B", 0.6f), Pole = PocketPet.Look.Wood("#7A6650"), Wire = dark, Sign = steel, Board = "#1F5FA8", Ink = "#F6F7F9" });
-            Spots(); yield return null; People(); yield return null;
+            Spots(); yield return null; ClearStrolls(); People(); yield return null;
             Town.FenceLand(L, K, 0); yield return null;
             yield return Abroad.FlushKits(L, kits, Name);
             yield return AbroadFar.Build(L, (x, z) => { if (L.OnWater(new Vector2(L.Origin.x + x, L.Origin.y + z))) return (water, WaterY(x, z)); return (City.Contains(new Vector2(x, z)) ? cobble : FarGround(x, z), Height(x, z)); });
             foreach (var t in L.Tiles.Values) t.gameObject.SetActive(false);
+        }
+
+        /// Nobody walks through a lamppost or a cart: each walk keeps the longest stretch of itself with nothing in the way.
+        void ClearStrolls()
+        {
+            for (int i = Strolls.Count - 1; i >= 0; i--)
+            {
+                var (a, b) = Strolls[i]; float len = (b - a).magnitude; int n = Mathf.Max(1, Mathf.CeilToInt(len / 0.5f)), from = 0, best = -1, at = 0;
+                for (int k = 0; k <= n + 1; k++) { bool stop = k > n; if (!stop) { var p = Vector3.Lerp(a, b, k / (float)n); stop = L.Hit(new Vector2(p.x, p.z)) || L.OnWater(new Vector2(p.x, p.z)); } if (!stop) continue; if (k - 1 - from > best) { best = k - 1 - from; at = from; } from = k + 1; }
+                if (best >= n) continue; if (best * len / n < 8) { Strolls.RemoveAt(i); continue; } Strolls[i] = (Vector3.Lerp(a, b, (at + 0.8f) / n), Vector3.Lerp(a, b, (at + best - 0.8f) / n));
+            }
         }
 
         /// Runs one part of the city; if something in it breaks, the rest of the city still gets built and the log says what broke.

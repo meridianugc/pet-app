@@ -43,6 +43,9 @@ namespace PocketPet
             City("Tokyo", "東京 Tokyo Station", "東京 TOKYO", "tokyo", "Japan", 139.77f, 35.68f);
             City("Hakone", "小田原 Odawara", "小田原 ODAWARA", "hakone", "Japan", 139.16f, 35.26f);
             City("Amsterdam", "Amsterdam Centraal", "AMSTERDAM C", "amsterdam", "Netherlands", 4.90f, 52.37f);
+            City("Brussels", "Bruxelles-Midi", "BRUXELLES MIDI", "brussels", "Belgium", 4.35f, 50.85f);
+            City("Bruges", "Brugge", "BRUGGE", "bruges", "Belgium", 3.22f, 51.21f);
+            City("Antwerp", "Antwerpen-Centraal", "ANTWERPEN C", "antwerp", "Belgium", 4.42f, 51.22f);
             // The looks are named from A to B.
             Run("Rome", "Venice", 192, 54, "hills", "plain");
             Run("Rome", "Florence", 76, 39, "hills");
@@ -73,6 +76,13 @@ namespace PocketPet
             Run("London", "Dublin", 480, 58, "plain", "peaks", "ferry");        // train to Holyhead, then the boat
             Run("Paris", "Amsterdam", 205, 74, "plain", "plain", "polder");    // eurostar.com: about 3 h 20
             Run("London", "Amsterdam", 247, 86, "hills", "undersea", "plain", "polder");
+            Run("Paris", "Brussels", 85, 58, "plain", "plain");
+            Run("London", "Brussels", 120, 74, "hills", "undersea", "plain");
+            Run("Brussels", "Amsterdam", 113, 44, "plain", "polder");
+            Run("Brussels", "Bruges", 60, 17, "plain", "polder");
+            Run("Brussels", "Antwerp", 45, 10, "plain");
+            Run("Bruges", "Antwerp", 85, 18, "polder", "plain");
+            Run("Antwerp", "Amsterdam", 72, 38, "plain", "polder");
             Run("Stockholm", "Kiruna", 910, 118, "woods", "fells");      // the night train
         }
 

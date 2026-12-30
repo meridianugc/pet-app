@@ -26,6 +26,25 @@ namespace PocketPet
             MuseumTick(dt);
         }
 
+        // Every other city's lifts, straight up (EuroCityShapes.cs).
+        TowerLift[] cityLifts; string cityLiftsOf; GameObject cityLiftsIn;
+        void CityLiftTick()
+        {
+            var land = Abroad.Here; var city = land == null || !land.Built || land.Root == null ? null : EuroCity.Of(land.Id);
+            if (cityLifts != null && (city == null || cityLiftsOf != land.Id || cityLiftsIn == null)) { foreach (var l in cityLifts) Rooftops.Decks.Remove(l.Floor); cityLifts = null; }
+            if (city == null || city.Lifts.Count == 0) return;
+            if (cityLifts == null)
+            {
+                cityLiftsOf = land.Id; cityLiftsIn = new GameObject("Lifts"); cityLiftsIn.transform.SetParent(land.Root, false); cityLifts = new TowerLift[city.Lifts.Count];
+                for (int i = 0; i < cityLifts.Length; i++)
+                {
+                    var w = city.Lifts[i]; var go = new GameObject("Lift"); go.transform.SetParent(cityLiftsIn.transform, false); Paris.Cabin(go.transform, w.Yaw);
+                    var l = cityLifts[i] = new TowerLift { Cab = go.transform, High = w.High, Pace = w.Pace, HighOn = w.Deck, At = y => w.At + Vector3.up * y, Gate = up => up ? w.Top : w.Low }; l.Floor = Rooftops.Add(new Rect(-99999, -99999, 1, 1), -9000, 1); Place(l);
+                }
+            }
+            if (!InCar) foreach (var l in cityLifts) LiftTick(l, Time.deltaTime);
+        }
+
         void Place(TowerLift l) { l.Cab.position = l.At(l.Y); }
 
         void LiftTick(TowerLift l, float dt)
