@@ -8,6 +8,17 @@ namespace PocketPet
     /// a black cab, cars on the left, and a match with a full house.
     public partial class Life
     {
+        IEnumerator WheelRound(Action<string, bool> test, Func<string, float, IEnumerator> snap, int shot, float high)
+        {
+            // Once round on the wheel: walk up, wait for a cabin, step in.
+            test("the wheel is there", eye != null); if (eye != null)
+            {
+                You.Place(EyeGate + Vector3.back * 1.2f, 0); upLast = You.transform.position; Rooftops.On = null; Rooftops.Aloft = false; eye.Armed = true; Abroad.Stream(EyeGate, true); float t = 0; while (t < 20 && eye.V > 0.01f) { t += Time.deltaTime; yield return null; } You.WalkTo(EyeGate + Vector3.forward * 0.4f); t = 0; while (t < 12 && eye.In < 0) { t += Time.deltaTime; yield return null; }
+                if (eye.In < 0) { int low = 0; for (int i = 1; i < eye.Pods.Length; i++) if (eye.Pods[i].position.y < eye.Pods[low].position.y) low = i; You.ResetAll(); eye.In = low; eye.Glide = 0; eye.Out = false; eye.From = You.transform.position; eye.To = eye.Pods[low].position + Vector3.up * EyeFloor; }
+                float top = 0, slip = 0; bool pic = false; t = 0; yield return null; while (t < 160 && eye != null && eye.In >= 0) { t += Time.deltaTime; top = Mathf.Max(top, You.transform.position.y); if (eye.Glide < 0) slip = Mathf.Max(slip, Mathf.Abs(You.transform.position.y - eye.Floor.Y) - Mathf.Max(0, Time.deltaTime - 0.05f)); if (!pic && eye.Gone > 150) { pic = true; yield return snap(shot + "-on-the-wheel", 0.1f); } yield return null; } test($"once round the wheel in {t:0} s, {top:0} m up, never more than {slip:0.00} m off its floor", top > high && slip < 0.2f && Rooftops.On == null && Town.Walkable(You.transform.position));
+            }
+        }
+
         IEnumerator LondonShots(Func<string, Vector3, Vector3, float, float, IEnumerator> look, Action<string, bool> test, Func<float, float, float, Vector3> at, Func<string, float, IEnumerator> snap)
         {
             yield return look("westminster", at(-123, 2, -150), at(-160, 34, -45), 72, 16.6f); yield return look("bigben-close", at(-126, 1.7f, -78), at(-147, 56, -45), 62, 13); yield return look("westminster-night", at(-60, 12, -190), at(-190, 30, -45), 62, 21); yield return look("palace", at(-420, 1.7f, 74), at(-560, 12, 74), 70, 13); yield return look("circus-night", at(-76, 1.7f, 168), at(-79, 12, 206), 80, 21.5f); yield return look("circus-day", at(-50, 1.7f, 164), at(-79, 12, 206), 78, 13);
@@ -18,13 +29,7 @@ namespace PocketPet
             Hud.Root.gameObject.SetActive(true); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Cam.fieldOfView = 60; Save.day = 9; Save.minute = 11 * 60; SetSpeed(1); You.ResetAll(); Rooftops.On = null; var gate = London.ShardGate(false); You.Place(gate, 180); upLast = gate; Abroad.Stream(gate, true); yield return null; yield return null;
             test("the Shard's lift is there", shardLift != null); if (shardLift == null) yield break;
             for (int up = 1; up >= 0; up--) { float t = 0; bool rode = false, half = false; shardLift.Armed = true; shardLift.Y = up == 1 ? shardLift.Low : shardLift.High; Go(shardLift, You.transform.position, shardLift.At(shardLift.Y), false); while (t < 90) { t += Time.deltaTime; rode |= shardLift.Riding; if (rode && !half && up == 1 && shardLift.Y > 90) { half = true; yield return snap("2150-shard-lift", 0.1f); } if (rode && !shardLift.Riding && shardLift.Glide < 0) break; yield return null; } float y = You.transform.position.y; test($"Shard lift {(up == 1 ? "up" : "down")} to {y:0} m in {t:0} s", rode && (up == 1 ? Rooftops.On == London.View && Mathf.Abs(y - London.DeckY) < 0.1f : Rooftops.On == null && Town.Walkable(You.transform.position))); if (up == 1) yield return snap("2151-the-view", 1); }
-            // Once round on the wheel: walk up, wait for a cabin, step in.
-            test("the wheel is there", eye != null); if (eye != null)
-            {
-                You.Place(EyeGate + Vector3.back * 1.2f, 0); upLast = You.transform.position; Rooftops.On = null; Rooftops.Aloft = false; eye.Armed = true; Abroad.Stream(EyeGate, true); float t = 0; while (t < 20 && eye.V > 0.01f) { t += Time.deltaTime; yield return null; } You.WalkTo(EyeGate + Vector3.forward * 0.4f); t = 0; while (t < 12 && eye.In < 0) { t += Time.deltaTime; yield return null; }
-                if (eye.In < 0) { int low = 0; for (int i = 1; i < eye.Pods.Length; i++) if (eye.Pods[i].position.y < eye.Pods[low].position.y) low = i; You.ResetAll(); eye.In = low; eye.Glide = 0; eye.Out = false; eye.From = You.transform.position; eye.To = eye.Pods[low].position + Vector3.up * EyeFloor; }
-                float top = 0, slip = 0; bool pic = false; t = 0; yield return null; while (t < 160 && eye != null && eye.In >= 0) { t += Time.deltaTime; top = Mathf.Max(top, You.transform.position.y); if (eye.Glide < 0) slip = Mathf.Max(slip, Mathf.Abs(You.transform.position.y - eye.Floor.Y) - Mathf.Max(0, Time.deltaTime - 0.05f)); if (!pic && eye.Gone > 150) { pic = true; yield return snap("2152-on-the-wheel", 0.1f); } yield return null; } test($"once round the wheel in {t:0} s, {top:0} m up, never more than {slip:0.00} m off its floor", top > 100 && slip < 0.2f && Rooftops.On == null && Town.Walkable(You.transform.position));
-            }
+            yield return WheelRound(test, snap, 2152, 100);
             // A shift in the cab, brought there by hand.
             var road = London.CabRank; You.Place(London.CabHut.Stand, 0); Abroad.Stream(road, true); yield return null; var mine = MyCar; CabGo(); yield return null; test("you're in a black cab", InCar && MyCar == cabCar && CabOn); yield return snap("2153-cab", 1.5f); float c = 0; while (c < 15 && cabPhase != CabPhase.ToRider) { c += Time.deltaTime; yield return null; } test("somebody waves", cabPhase == CabPhase.ToRider);
             if (cabPhase == CabPhase.ToRider)

@@ -130,7 +130,7 @@ namespace PocketPet
 
         void SellArt()
         {
-            int pay = 0; foreach (var p in artLoot) { pay += ArtPay(p); Save.artGone.Add(p.Name); Save.artTaken++; } Save.artDay = Save.day; Save.dirty += pay; string what = artLoot.Count == 1 ? artLoot[0].Name : artLoot.Count + " paintings"; artLoot.Clear(); Save[Need.Fun] += 25; Sfx("jingle_skill", 0.7f);
+            int pay = 0; foreach (var p in artLoot) { pay += Fence(ArtPay(p)); Save.artGone.Add(p.Name); Save.artTaken++; } Save.artDay = Save.day; Save.dirty += pay; string what = artLoot.Count == 1 ? artLoot[0].Name : artLoot.Count + " paintings"; artLoot.Clear(); Save[Need.Fun] += 25; Sfx("jingle_skill", 0.7f);
             Toast("A man with a van took " + what + " and asked nothing: $" + pay.ToString("N0") + " in dirty cash.");
         }
     }

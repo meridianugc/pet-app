@@ -22,7 +22,7 @@ namespace PocketPet
         void LondonTick()
         {
             var land = Abroad.Here; bool here = land != null && land.Id == "london" && land.Built && land.Root != null; if (CabOn) CabTick(here);
-            if (!here) { if (shardLift != null) { Rooftops.Decks.Remove(shardLift.Floor); shardLift = null; } EyeGone(); return; }
+            if (!here) { if (shardLift != null) { Rooftops.Decks.Remove(shardLift.Floor); shardLift = null; } if (land == null || land.Id != "vienna") EyeGone(); return; }
             if (shardLift == null || shardLift.Cab == null)
             {
                 if (shardLift != null) Rooftops.Decks.Remove(shardLift.Floor); var go = new GameObject("Shard lift"); go.transform.SetParent(land.Root, false); London.LiftCab(go.transform);
@@ -37,22 +37,31 @@ namespace PocketPet
         // ---------- The wheel ----------
 
         class EyeRide { public Transform Rim; public Transform[] Pods; public Rooftops.Deck Floor; public float Turn, V, Gone, Glide = -1, Wait; public int In = -1; public bool Out, Armed = true; public Vector3 From, To; }
-        EyeRide eye; const float EyeStep = 15, EyeFast = 4.2f;      // degrees between two cabins, degrees a second
+        EyeRide eye; const float EyeFast = 4.2f;      // degrees a second
+
+        /// A wheel you can ride: its hub, how far out the cabins hang, how many degrees between two, half of a cabin's floor, and who builds it.
+        class EyePlace { public string Land, First, Told; public Vector3 Hub; public float R, Step, W, D0, D1; public Func<Transform, (Transform rim, Transform[] pods)> Make; }
+        static readonly EyePlace[] Eyes =
+        {
+            new EyePlace { Land = "london", Hub = London.Eye, R = London.EyeR, Step = 15, W = 2.6f, D0 = -1.2f, D1 = 1.2f, First = "londoneye", Told = "Once round. Walk about in the cabin and look where you like.", Make = London.Wheel },
+            new EyePlace { Land = "vienna", Hub = Vienna.Hub, R = Vienna.WheelR, Step = 24, W = 2.6f, D0 = -1.1f, D1 = 0.6f, First = "riesenrad", Told = "Once round, in a red wooden wagon from 1897. They still go up the way they did then: slowly.", Make = Vienna.Wheel },
+        };
+        static EyePlace EyeHere => Abroad.Here != null && Abroad.Here.Id == "vienna" ? Eyes[1] : Eyes[0];
 
         void EyeGone() { if (eye == null) return; Rooftops.Decks.Remove(eye.Floor); eye = null; }
 
-        static Vector3 EyeAt(float turn, int pod) { float a = (turn + pod * EyeStep - 90) * Mathf.Deg2Rad; return London.Eye + new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0) * London.EyeR; }
+        static Vector3 EyeAt(float turn, int pod) { var w = EyeHere; float a = (turn + pod * w.Step - 90) * Mathf.Deg2Rad; return w.Hub + new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0) * w.R; }
         /// The floor of a cabin under the point it hangs from.
         const float EyeFloor = -1.25f;
-        static Vector3 EyeGate => new Vector3(London.Eye.x, 0, London.Eye.z - 5.2f);
+        static Vector3 EyeGate => new Vector3(EyeHere.Hub.x, 0, EyeHere.Hub.z - 5.2f);
 
         void EyeTick(Abroad.Land land, float dt)
         {
-            if (eye == null || eye.Rim == null) { EyeGone(); eye = new EyeRide(); (eye.Rim, eye.Pods) = London.Wheel(land.Root); eye.Floor = Rooftops.Add(new Rect(-99999, -99999, 1, 1), -9000, 1.2f); }
+            if (eye == null || eye.Rim == null) { EyeGone(); eye = new EyeRide(); (eye.Rim, eye.Pods) = EyeHere.Make(land.Root); eye.Floor = Rooftops.Add(new Rect(-99999, -99999, 1, 1), -9000, 1.2f); }
             var me = You.transform.position; float near = InCar ? 999 : Flat(me - EyeGate).magnitude; bool low = me.y < 1.5f;
             // It slows and stops at a cabin when somebody wants to get on, and when you've come all the way round.
             bool want = eye.In < 0 && eye.Armed && low && near < 7 || eye.Glide >= 0 || eye.In >= 0 && eye.Gone >= 359.9f; float before = eye.Turn;
-            float next = Mathf.Ceil((eye.Turn - 0.001f) / EyeStep) * EyeStep, left = eye.In >= 0 ? Mathf.Max(0, 360 - eye.Gone) : next - eye.Turn; bool stopping = want || eye.In >= 0 && left < 12;
+            float next = Mathf.Ceil((eye.Turn - 0.001f) / EyeHere.Step) * EyeHere.Step, left = eye.In >= 0 ? Mathf.Max(0, 360 - eye.Gone) : next - eye.Turn; bool stopping = want || eye.In >= 0 && left < 12;
             float top = stopping ? Mathf.Min(EyeFast, Mathf.Max(0.25f, Mathf.Sqrt(2 * 0.9f * left))) : EyeFast; eye.V = Mathf.MoveTowards(eye.V, top, dt * 1.6f); if (stopping) eye.V = Mathf.Min(eye.V, top); float go = eye.V * dt; if (stopping && go >= left) { go = left; eye.V = 0; } eye.Turn += go; bool still = stopping && left - go < 0.001f;
             if (eye.Turn >= 360) { eye.Turn -= 360; } eye.Rim.localRotation = Quaternion.Euler(0, 0, eye.Turn); for (int i = 0; i < eye.Pods.Length; i++) eye.Pods[i].position = EyeAt(eye.Turn, i);
             if (InCar) return;
@@ -60,7 +69,7 @@ namespace PocketPet
             {
                 eye.Glide = Mathf.Min(1, eye.Glide + dt * 1.9f / Mathf.Max(0.5f, (eye.To - eye.From).magnitude)); var p = Vector3.Lerp(eye.From, eye.To, eye.Glide); You.InAir = true; You.transform.position = upLast = p; You.Look.Play("walk", false, true); var d = Flat(eye.To - eye.From); if (d.sqrMagnitude > 0.01f) You.transform.rotation = Quaternion.Slerp(You.transform.rotation, Quaternion.LookRotation(d), dt * 8);
                 if (eye.Glide < 1) return; eye.Glide = -1; You.InAir = false; You.Look.Play("idle");
-                if (!eye.Out) { eye.Gone = 0; EyeStand(); Rooftops.On = eye.Floor; Rooftops.Aloft = true; Sfx("car_door_c", 0.3f); if (Save.First("londoneye")) Toast("Once round. Walk about in the cabin and look where you like."); }
+                if (!eye.Out) { eye.Gone = 0; EyeStand(); Rooftops.On = eye.Floor; Rooftops.Aloft = true; Sfx("car_door_c", 0.3f); if (Save.First(EyeHere.First)) Toast(EyeHere.Told); }
                 else { eye.In = -1; eye.Armed = false; Rooftops.On = null; Rooftops.Aloft = false; eye.Floor.Area = new Rect(-99999, -99999, 1, 1); Save[Need.Fun] += 25; }
                 return;
             }
@@ -77,7 +86,7 @@ namespace PocketPet
             if (Speed == 0) SetSpeed(1); gunOut = false; eye.In = at; eye.Glide = 0; eye.Out = false; eye.From = me; eye.To = eye.Pods[at].position + Vector3.up * (EyeFloor + 0.02f);
         }
 
-        void EyeStand() { var c = EyeAt(eye.Turn, eye.In); eye.Floor.Y = c.y + EyeFloor + 0.02f; eye.Floor.Area = new Rect(c.x - 2.6f, c.z - 1.2f, 5.2f, 2.4f); }
+        void EyeStand() { var c = EyeAt(eye.Turn, eye.In); eye.Floor.Y = c.y + EyeFloor + 0.02f; var w = EyeHere; eye.Floor.Area = new Rect(c.x - w.W, c.z + w.D0, w.W * 2, w.D1 - w.D0); }
 
         // ---------- Driving a black cab ----------
 

@@ -79,13 +79,6 @@ namespace PocketPet
 
         // ---------- The west bank ----------
 
-        /// A clock face on a tower: u, y the middle, r its radius.
-        void Clock(Kit k, Site q, float y, float r, Material face)
-        {
-            k.Tube(gold, q.W(0, y, 0.1f), q.W(0, y, -0.26f), r, 30); k.Tube(face, q.W(0, y, -0.26f), q.W(0, y, -0.32f), r * 0.93f, 30); k.Tube(gold, q.W(0, y, -0.36f), q.W(0, y + r * 0.8f, -0.38f), r * 0.035f + 0.03f, 4); k.Tube(gold, q.W(0, y, -0.36f), q.W(r * 0.48f, y - r * 0.2f, -0.38f), r * 0.045f + 0.04f, 4);
-            for (int i = 0; i < 12; i++) { float a = i * Mathf.PI / 6; k.Box(gold, q.W(Mathf.Sin(a) * r * 0.82f, y + Mathf.Cos(a) * r * 0.82f, -0.37f), new Vector3(r * 0.07f, r * 0.07f, 0.04f) + Vector3.one * 0.05f, q.Yaw, 1, true, true); }
-        }
-
         /// The church of the noble ladies: gray, plain, a green needle on its tower, and the five windows a painter gave it when he was eighty-three.
         void Fraumunster()
         {

@@ -32,6 +32,7 @@ namespace PocketPet
             new Nation { Id = "belgium", Name = "Belgium", Own = "België · Belgique", Main = "brussels", Air = "brussels", Flag = "v:#17191C,#F5D13B,#E0303A", Fly = "ZK", Hello = "Bienvenue! Welkom!", Paint = Jet.Zinneke },
             new Nation { Id = "germany", Name = "Germany", Own = "Deutschland", Main = "berlin", Air = "berlin", Flag = "h:#17191C,#D3202E,#F5C518", Fly = "AW", Hello = "Willkommen!", Paint = Jet.Adler },
             new Nation { Id = "switzerland", Name = "Switzerland", Own = "Schweiz · Suisse · Svizzera", Main = "zurich", Air = "zurich", Flag = "p:#D52B1E,#FFFFFF", Fly = "EZ", Hello = "Grüezi!", Paint = Jet.Enzian },
+            new Nation { Id = "austria", Name = "Austria", Own = "Österreich", Main = "vienna", Air = "vienna", Flag = "h:#ED2939,#FFFFFF,#ED2939", Fly = "WZ", Hello = "Servus!", Paint = Jet.Walzer },
         };
 
         public static readonly List<Port> Ports = new List<Port>
@@ -119,6 +120,13 @@ namespace PocketPet
                 Departures = "ABFLUG", Arrivals = "ANKUNFT", Gates = "GATES", Security = "SICHERHEIT", Passport = "PASSKONTROLLE", Baggage = "GEPÄCK", Exit = "AUSGANG",
                 Coffee = "Café Gipfeli", Food = "Rösti & Co", Bar = "Bar Fünf Vor Zwölf", Duty = "Uhren & Schoggi", Lounge = "Matterhorn Lounge",
                 OutsideA = Jet.Enzian, OutsideB = Jet.Adler,
+            } },
+            new Port { Land = "vienna", Name = "Vienna Airport", Code = "VIE", Style = new Workplace.AirStyle
+            {
+                Name = "FLUGHAFEN WIEN", Code = "VIE", Floor = "#8E8A84", Accent = "#C8102E", Accent2 = "#D9AE4E", Wall = "#F2EFE6",
+                Departures = "ABFLUG", Arrivals = "ANKUNFT", Gates = "GATES", Security = "SICHERHEIT", Passport = "PASSKONTROLLE", Baggage = "GEPÄCK", Exit = "AUSGANG",
+                Coffee = "Café Melange", Food = "Schnitzel & Co", Bar = "Bar Dreivierteltakt", Duty = "Torten & Kristall", Lounge = "Lipizzaner Lounge",
+                OutsideA = Jet.Walzer, OutsideB = Jet.Adler,
             } },
             new Port { Land = "munich", Name = "Munich Airport", Code = "MUC", Style = new Workplace.AirStyle
             {

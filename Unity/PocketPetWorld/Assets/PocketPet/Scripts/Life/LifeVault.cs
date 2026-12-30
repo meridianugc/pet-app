@@ -181,7 +181,7 @@ namespace PocketPet
 
         void SellGold()
         {
-            int pay = 0; foreach (var b in tresorBags) { pay += BankPay(b); Save.goldGone.Add(b.Name); Save.goldTaken++; } Save.goldDay = Save.day; Save.dirty += pay; bool star = tresorBags.Exists(b => b.Worth > 1000000); int bars = tresorBags.Count - (star ? 1 : 0); tresorBags.Clear(); Save[Need.Fun] += 30; Sfx("jingle_skill", 0.7f);
+            int pay = 0; foreach (var b in tresorBags) { pay += Fence(BankPay(b)); Save.goldGone.Add(b.Name); Save.goldTaken++; } Save.goldDay = Save.day; Save.dirty += pay; bool star = tresorBags.Exists(b => b.Worth > 1000000); int bars = tresorBags.Count - (star ? 1 : 0); tresorBags.Clear(); Save[Need.Fun] += 30; Sfx("jingle_skill", 0.7f);
             Toast("A woman in a gray coat weighed " + (bars > 0 ? bars + (bars == 1 ? " bag of gold" : " bags of gold") + (star ? " and the Morning Star" : "") : "the Morning Star") + ", nodded, and paid $" + pay.ToString("N0") + " in dirty cash.");
         }
 
