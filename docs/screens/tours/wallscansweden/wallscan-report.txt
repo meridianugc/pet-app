@@ -1,10 +1,10 @@
 sweden: reading the shapes; fences 14304 m, walls cut to their outline: 15
-sweden: 1520902 shapes, 5163836k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+sweden: 1524682 shapes, 5165733k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 183 s
-  edges tried: 586529 on foot, 586208 by car
+  rules known after 54 s
+  edges tried: 588517 on foot, 587716 by car
 PASS  sweden, on foot: 0 spots, about 0 m, where nothing you can see stops you
-  ground you can't get to although nothing stands on it: 491 pieces over 300 m2
+  ground you can't get to although nothing stands on it: 488 pieces over 300 m2
     12021 m2, x 2362..2483 z -21883..-21784, one spot (2362, -21883)
     11155 m2, x 2672..2783 z -21724..-21610, one spot (2727, -21723)
     10126 m2, x 1648..1747 z -22292..-22178, one spot (1697, -22292)
@@ -66,7 +66,7 @@ PASS  sweden, on foot: 0 spots, about 0 m, where nothing you can see stops you
     5070 m2, x 22..106 z -21891..-21831, one spot (22, -21891)
     4936 m2, x 2625..2728 z -21249..-21189, one spot (2676, -21248)
 PASS  sweden, by car: 0 spots, about 0 m, where nothing you can see stops you
-  ground you can't get to although nothing stands on it: 491 pieces over 300 m2
+  ground you can't get to although nothing stands on it: 488 pieces over 300 m2
     12021 m2, x 2362..2483 z -21883..-21784, one spot (2362, -21883)
     11257 m2, x 2672..2783 z -21724..-21610, one spot (2727, -21723)
     10126 m2, x 1648..1747 z -22292..-22178, one spot (1697, -22292)

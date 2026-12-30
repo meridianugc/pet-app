@@ -24,8 +24,8 @@ namespace PocketPet
                 return fleetMap;
             }
         }
-        bool AtSea => RouteGroup == "navy";
-        bool OnSub => Save.armyRoute == "subcrew";
+        bool AtSea => !OnContract && RouteGroup == "navy";
+        bool OnSub => !OnContract && Save.armyRoute == "subcrew";
         string Skipper => OnSub ? "XO Park" : "Cmdr. Reyes";
 
         readonly List<Rig3> ships = new List<Rig3>();

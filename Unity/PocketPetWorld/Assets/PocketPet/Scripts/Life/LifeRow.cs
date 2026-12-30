@@ -61,6 +61,7 @@ namespace PocketPet
         void DressRow(Workplace r, string id)
         {
             var s = Array.Find(Shops, x => x.id == id); var who = RowStaff[id];
+            WireShopLift(r, "shop:" + id);
             Func<LifeSave, string> mine = sv => sv.realty.biz.Contains(id) ? null : "Only the owner does that";
             Act Buy() => new Act { Name = "Buy " + s.name + " · $" + s.price.ToString("N0"), Minutes = 2, Line = "I'd like to buy this place.", Blocked = sv => sv.realty.biz.Contains(id) ? "It's already yours" : !CanBuy(sv, s.price) ? ShortBy(sv, s.price) : null, OnDone = l => l.BuyShop(id) };
             r.Exit?.Add(new Act { Name = "Leave", Minutes = 0, OnDone = l => l.LeaveRow() });

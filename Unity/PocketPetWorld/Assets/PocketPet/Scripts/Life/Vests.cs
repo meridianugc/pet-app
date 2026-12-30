@@ -53,7 +53,8 @@ namespace PocketPet
                 else if (r.name.StartsWith("Hair")) tucked[level] = r;
                 else { Dress(r, kind, cloth); levels[level] = r; }
             }
-            Destroy(made);
+            // Out from under the person right away: until the frame ends, whoever looks for a hip or a foot by name would find this second skeleton (and could never crouch again).
+            made.SetActive(false); made.transform.SetParent(null); Destroy(made);
 
             // Change detail together with the person.
             v.group = who.Body.GetComponentInChildren<LODGroup>();
