@@ -27,7 +27,7 @@ namespace PocketPet
         /// Japanese letters from a small font of their own (Tools/signs/tokyo.py), so a sign never depends on what the phone has.
         public static Font KanaFont { get { if (kanaFont == null) kanaFont = Resources.Load<Font>("PocketPet/Fonts/Kana"); return kanaFont ?? BoardFont; } }
         static Font kanaFont;
-        static bool Kana(string s) { foreach (char c in s) if (c >= 0x2e80) return true; return false; }
+        static bool Kana(string s) { foreach (char c in s) if (c >= 0x2e80 && !char.IsSurrogate(c) && c < 0xfe00 || c > 0xfeff) return true; return false; }
 
         /// The two sizes Town.Sign draws at.
         public const int SignSmall = 40, SignBig = 88;

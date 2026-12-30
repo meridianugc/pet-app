@@ -127,6 +127,11 @@ namespace PocketPet
             }
             k.Tube(m, c - Vector3.forward * 2.7f, c + Vector3.forward * 2.7f, 1.1f, 14); foreach (int e in new[] { -1, 1 }) foreach (int f in new[] { -1, 1 }) { k.Tube(steel, P(x + f * r * 0.5f, 0, z + e * 3.4f), c + Vector3.forward * e * 2.5f, 0.45f, 8, false, 0.3f); k.Block(pale, P(x + f * r * 0.5f, 0, z + e * 3.4f), new Vector3(1.8f, 0.7f, 1.8f)); }
             B(k, wood, x - 5, x + 5, 0, 0.5f, z - 2.4f, z + 2.4f); Solid(x - r * 0.5f - 1, z - 4.4f, x + r * 0.5f + 1, z + 4.4f);
+            // The white fence that keeps people out from under it.
+            foreach (var (a, b) in new[] { (P(x - r * 0.5f - 1, 0, z - 4.4f), P(x + r * 0.5f + 1, 0, z - 4.4f)), (P(x + r * 0.5f + 1, 0, z - 4.4f), P(x + r * 0.5f + 1, 0, z + 4.4f)), (P(x + r * 0.5f + 1, 0, z + 4.4f), P(x - r * 0.5f - 1, 0, z + 4.4f)), (P(x - r * 0.5f - 1, 0, z + 4.4f), P(x - r * 0.5f - 1, 0, z - 4.4f)) })
+            {
+                int posts = Mathf.CeilToInt((b - a).magnitude / 1.8f); foreach (float y in new[] { 0.35f, 1f }) k.Tube(m, a + Vector3.up * y, b + Vector3.up * y, 0.045f, 6, false); for (int i = 0; i < posts; i++) k.Cyl(m, Vector3.Lerp(a, b, i / (float)posts), 0.06f, 1.12f, 6);
+            }
         }
 
         /// A wooden roller coaster round an oval: twin rails on trestles, with a train on its way down.

@@ -224,7 +224,7 @@ namespace PocketPet
             foreach (int e in new[] { -1, 1 })
             {
                 float x = e < 0 ? x0 : x1; Town.EuroRailing(L, cope, P(x, 0, SZ + 178), P(x, 0, SZ + from), 1.1f); Solid(x - 0.25f, SZ + 178, x + 0.25f, SZ + from);
-                Town.EuroRailing(L, cope, P(SX + e * ShedW, 0, SZ + PlatLong + 4), P(SX + e * ShedW, 0, SZ + 178), 1.1f); Solid(SX + e * ShedW - 0.25f, SZ + PlatLong, SX + e * ShedW + 0.25f, SZ + 178); Town.EuroRailing(L, cope, P(SX + e * ShedW, 0, SZ + 178), P(x, 0, SZ + 178), 1.1f); Solid(SX + Mathf.Min(e * 8, e * ShedW), SZ + 177.75f, SX + Mathf.Max(e * 8, e * ShedW), SZ + 178.25f);
+                Town.EuroRailing(L, cope, P(SX + e * ShedW, 0, SZ + PlatLong), P(SX + e * ShedW, 0, SZ + 178), 1.1f); Solid(SX + e * ShedW - 0.25f, SZ + PlatLong, SX + e * ShedW + 0.25f, SZ + 178); Town.EuroRailing(L, cope, P(SX + e * ShedW, 0, SZ + 178), P(x, 0, SZ + 178), 1.1f); Solid(SX + Mathf.Min(e * 8, e * ShedW), SZ + 177.75f, SX + Mathf.Max(e * 8, e * ShedW), SZ + 178.25f);
                 for (float z = from; z < Mouth; z += 8)
                 {
                     float a = Height(x + e * 0.5f, SZ + z), b = Height(x + e * 0.5f, SZ + z + 8), h = Mathf.Max(a, b) + 1; var k = K(x, SZ + z); B(k, wall, x - 0.3f, x + 0.3f, 0, h, SZ + z, SZ + z + 8); B(k, cope, x - 0.42f, x + 0.42f, h, h + 0.18f, SZ + z, SZ + z + 8);
