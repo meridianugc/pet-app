@@ -1,4 +1,10 @@
-eurohakone
-wallscanhakone
-trainjapan
-eurotokyo
+eurozurich
+eurozermatt
+eurogarmisch
+euromunich
+euroberlin
+eurohamburg
+euroamsterdam
+eurobrussels
+eurobruges
+euroantwerp
