@@ -189,12 +189,15 @@ namespace PocketPet
             suitFly.Add(0.18f); PlayClip(AirSounds.Clip("suit_launch"), 0.9f); Haptics.Hit(1); flyShake = Mathf.Max(flyShake, 0.7f); SuitPuffs(suitFly.Pos + Vector3.up, false, 8, 1, 3);
         }
 
+        /// Looking near the Hound is enough for something this size; anywhere else it goes exactly where you look.
+        Vector3 LanceGoal() { var c = Rig.Cam.transform; return HoundUp && Vector3.Angle(c.forward, hound.Middle - c.position) < 5 && SuitSees(hound.Middle) ? hound.Middle + houndVel * Mathf.Min(0.6f, (hound.Middle - lance.position).magnitude / 60) : SuitAimAt(); }
+
         void LanceTick(float dt)
         {
             suit.Lance = lanceUp || LanceReady < 0.8f ? 0 : 1; if (!lanceUp) return; lanceAge += dt; var p = lance.position;
             if (lanceAge > 0.3f)
             {
-                var to = SuitAimAt() - p; // Slower while it comes about, so it doesn't sail past what you look at.
+                var to = LanceGoal() - p; // Slower while it comes about, so it doesn't sail past what you look at.
                 float v = Mathf.MoveTowards(lanceV.magnitude, Mathf.Lerp(26, 64, Mathf.InverseLerp(0.4f, 0.97f, Vector3.Dot(lanceV.normalized, to.normalized))), dt * 110); lanceV = Vector3.RotateTowards(lanceV, to, dt * (to.sqrMagnitude < 900 ? 7 : 4.4f), 0).normalized * v;
             }
             else lanceV += Vector3.down * 12 * dt;

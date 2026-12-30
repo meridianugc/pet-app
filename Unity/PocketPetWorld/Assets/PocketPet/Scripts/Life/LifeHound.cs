@@ -15,7 +15,7 @@ namespace PocketPet
         enum HoundIs { Sleep, Wake, Stalk, Burst, Leap, Volley, Fling, Reel, Dead }
         enum HurtBy { Splinter, Lance, Torch, Fist, Heavy }
 
-        const float HoundWhole = 1100, PlateWhole = 220, HoundWakes = 62, HoundLeaves = 270; static readonly Vector3 HoundSpot = new Vector3(-352, 0, -132);
+        const float HoundWhole = 1300, PlateWhole = 220, HoundWakes = 62, HoundLeaves = 270; static readonly Vector3 HoundSpot = new Vector3(-352, 0, -132);
         DrayHound hound; HoundIs houndNow; float houndHp, houndFor, houndNext, houndTurn = 1, houndGone = -9999, houndLost, houndRounds, houndRoundClock, houndHitTold, houndShown; readonly float[] plate = new float[2]; Vector3 houndAt, houndVel, houndLeap; bool houndJumped, houndTouched; int houndPick; float houndYaw; bool houndComing;
         readonly List<SuitMark> houndMarks = new List<SuitMark>(); readonly List<Rect> houndSolid = new List<Rect>(); GameObject houndSite; AudioSource houndVoice, houndMotor;
 
