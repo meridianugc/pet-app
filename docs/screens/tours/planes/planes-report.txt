@@ -51,13 +51,13 @@ PASS dhc6s: has a door
 PASS dhc6s: walked out by the door
 PASS dhc6s: back on the ground at (1448.04, 0.00, 1646.38)
 PASS pc12: ready as you walk up
-FAIL pc12: walked in by the steps
+PASS pc12: walked in by the steps
 PASS pc12: stands up onto the floor
 PASS pc12: has a way to the pilot's seat
 PASS pc12: the button starts her up
 PASS pc12: has a door
 PASS pc12: walked out by the door
-FAIL pc12: back on the ground at (1448.20, 0.00, 1644.58), inside something solid
+PASS pc12: back on the ground at (1448.20, 0.00, 1645.38)
 PASS kingair: ready as you walk up
 PASS kingair: walked in by the steps
 PASS kingair: stands up onto the floor
@@ -99,4 +99,4 @@ PASS stage 3: the sr22 may stay there
 PASS stage 3: the caravan may stay there
 PASS stage 3: the 737 may stay there
 PASS sold the Caravan
-2 FAILED
+ALL PASS
