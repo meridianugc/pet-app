@@ -163,7 +163,7 @@ namespace PocketPet
         /// Turns the view by a finger's move, in pixels.
         public void LookBy(Vector2 d)
         {
-            float scale = 1080f / Mathf.Max(Screen.height, 1) * Mathf.Lerp(1, 0.55f, aimNow) * LookScale;
+            float scale = 1080f / Mathf.Max(Screen.height, 1) * Mathf.Lerp(1, 0.55f / Mathf.Pow(Zoom, 0.85f), aimNow) * LookScale;
             if (LookRound) { roundYaw = Mathf.Clamp(roundYaw + d.x * 0.25f * scale, Eyes ? -115 : -178, Eyes ? 115 : 178); roundPitch = Mathf.Clamp(roundPitch - d.y * 0.16f * scale, -45, 45); lookedAt = Clock; return; }
             Yaw += d.x * 0.25f * scale;
             TiltBy(-d.y * 0.16f * scale);
@@ -389,6 +389,8 @@ namespace PocketPet
         /// for the old high view; pinch back in to return. Remembered between sessions.
         /// How far into aiming the view is, 0 to 1.
         public static float EyeAim { get; private set; }
+        /// How much of the picture is the scope's, 0 to 1.
+        public static float Through { get; private set; }
         public static bool ThirdPerson
         {
             get => PlayerPrefs.GetInt("cam3p", 1) == 1;
@@ -638,10 +640,30 @@ namespace PocketPet
             return Vector3.Lerp(look, cam, Mathf.Max(k, 0.1f));
         }
 
+        static float roofRoom = 99;
+
+        /// Up on a roof: in front of the wall round it, or whatever else on it stands higher than your line of sight.
+        /// In at once, back out slowly.
+        static Vector3 RoofClip(Vector3 from, Vector3 cam)
+        {
+            float len = (cam - from).magnitude, room = len;
+            if (len < 0.6f || !RoofMap.Knows(from, 1, 8)) return cam;
+            bool was = false;        // one square alone is a cable or a pole
+            for (float d = 0.3f; d <= len + 0.2f; d += 0.1f)
+            {
+                var p = Vector3.LerpUnclamped(from, cam, d / len); bool high = RoofMap.At(p) > p.y - 0.12f;
+                if (high && was) { room = Mathf.Max(0.5f, d - 0.35f); break; }
+                was = high;
+            }
+            roofRoom = Mathf.Min(room, roofRoom + Time.deltaTime * 2.5f);
+            return Vector3.Lerp(from, cam, roofRoom / len);
+        }
+
         /// On foot: if a wall stands between you and the camera, bring the camera in to just in front of it.
         static Vector3 WallClip(Vector3 from, Vector3 cam)
         {
-            if (Basement.Here != null || Rooftops.On != null) return cam;        // under the ground or up on a roof, the walls out there are out of the way
+            if (Basement.Here != null) return cam;        // under the ground, the walls out there are out of the way
+            if (Rooftops.On != null) return RoofClip(from, cam);
             cam = Manor.ClipCamera(from, cam);
             var a = new Vector2(from.x, from.z);
             var b = new Vector2(cam.x, cam.z);
