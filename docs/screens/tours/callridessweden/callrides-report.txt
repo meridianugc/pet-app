@@ -1,0 +1,83 @@
+82 fine, 0 wrong
+ok     a car finds a way to every spot: 386 spots, 212 by street, 174 over open ground, 0 with none; slowest search 61 ms at (-2430.00, 0.00, -19720.00) Norrhamn
+ok     car to arrivals: Wagon stopped 14 m away after 92 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     a rental is out
+ok     car to Norrhamn Airport: Skyline GT-R R34 stopped 9 m away after 84 m and 15 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     your own car came, rental handed back
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Stortorget, Gamla Öya: Skyline GT-R R34 stopped 9 m away after 90 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Slottet: Phantom stopped 29 m away after 90 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Stadshuset: Skyline GT-R R34 stopped 5 m away after 91 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Centralen: Trail stopped 7 m away after 92 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Kungsparken: Trail stopped 5 m away after 90 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Torget: Phantom stopped 4 m away after 90 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Djurö: Gamlegård: Trail stopped 2 m away after 78 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Tivoli Lyckan: 720S stopped 2 m away after 78 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Utsikten, Söder: 720S stopped 2 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Södra Arenan: Phantom stopped 5 m away after 89 m and 11 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to Ekby kyrka: 720S stopped 24 m away after 13 m and 2 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Ekby village: Wagon stopped 12 m away after 90 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Tältvik campsite: Wagon stopped 23 m away after 90 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Sjöskogen lake sauna: Phantom stopped 28 m away after 4 m and 1 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to the car rental: Wagon stopped 5 m away after 90 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     home without your car: it's home too: from (-2205.39, 0.00, -22004.64) to (16.60, 0.00, -3.50)
+ok     and comes when called
