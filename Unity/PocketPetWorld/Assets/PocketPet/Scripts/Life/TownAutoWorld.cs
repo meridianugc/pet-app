@@ -88,6 +88,7 @@ namespace PocketPet
 
             // ----- Ground: the lot in front, a customer lot along the north side, a walk under the canopy, grass to the south.
             var front = Rect.MinMaxRect(WorldFront + 3.2f, 8, -179.4f, 94); var north = Rect.MinMaxRect(H.xMin, 76, front.xMin, 94);
+            Look.Ground(holder, H, 0.014f, Look.Concrete(0.4f), "Auto World slab");       // or meadow grass comes up through the floors inside, which go up later
             foreach (var r in new[] { front, north }) { Look.Ground(holder, r, 0.018f, Look.Asphalt(), "Auto World lot"); Parking.Add(r); Map.Add((r, MapLot, 2)); }
             Look.Ground(holder, Rect.MinMaxRect(WorldFront, H.yMin - 2, front.xMin, 76), 0.03f, Surf.Get("slabs", "#B9B3A6"), "Auto World walk");
             Look.Ground(holder, Rect.MinMaxRect(H.xMin, H.yMax, WorldFront, 76), 0.03f, Look.Concrete(0.4f), "Auto World north walk");

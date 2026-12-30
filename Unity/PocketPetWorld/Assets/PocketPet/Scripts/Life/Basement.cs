@@ -481,7 +481,7 @@ namespace PocketPet
             All.Add(Shop(177, "biz:bryggeri", "Bryggeri Söder", 9, -21481, 90, "stan", "#A39E98", "#8A5A1E", 18));
             All.Add(Shop(178, "biz:krogen", "Gamla Krogen", -82, -21034, 0, "stan", "#9A948A", "#8E2A20"));
             // Auto World's customer garage: down from the lot, the elevator comes up in the showroom ("show:", LifeAutoWorld.cs).
-            var world = Shop(179, "show:autoworld", "Auto World", -200.5f, 84.5f, 270, "port", "#2E3238", "#E8692A"); world.Plate = "CUSTOMER"; world.LiftSign = "ELEVATOR TO THE SHOWROOM"; All.Add(world);
+            var world = Shop(179, "show:autoworld", "Auto World", -200.5f, 84.5f, 270, "port", "#2E3238", "#E8692A"); world.Plate = "CUSTOMER"; world.LiftSign = "SHOWROOM ELEVATOR"; All.Add(world);
         }
 
         /// The garage of a business, or of a few that stand together: the same shape, your own bays.

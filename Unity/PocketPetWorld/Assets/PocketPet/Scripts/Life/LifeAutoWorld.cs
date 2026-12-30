@@ -80,6 +80,7 @@ namespace PocketPet
             {
                 if (Rig.Dragged) worldLit = true;
                 if (!worldLit) Rig.Yaw += Time.unscaledDeltaTime * 9;
+                FrameWorldCar();
                 if (worldStage != null) worldStage.ShowroomSound(Time.deltaTime);
             }
         }
@@ -320,10 +321,13 @@ namespace PocketPet
             MiniBar(worldBars, 0, 132, 268, "Grip in corners", Mathf.InverseLerp(0.6f, 1.34f, spec.Grip));
             MiniBar(worldBars, 300, 132, 268, "Off-road", spec.OffRoad ? Mathf.InverseLerp(1.1f, 0.68f, spec.Grip) * 0.5f + 0.5f : 0.2f);
             WorldDots(spec);
-            Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.PanOnDrag = false; Rig.Focus = Town.WorldStage + new Vector3(0, 0.55f, 0); Rig.Yaw = 325; Rig.Pitch = 11; Rig.Distance = 8.4f; Rig.Snap();
+            Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.PanOnDrag = false; Rig.Yaw = 325; Rig.Pitch = 11; Rig.Distance = 9.4f; FrameWorldCar(); Rig.Snap();
             worldWant = index; if (worldLoading != null) { worldLoading = null; worldLoad = null; }      // this one first
             Sfx("ui_click_002", 0.4f);
         }
+
+        /// Beside the numbers and above the buttons, whichever side you look from.
+        void FrameWorldCar() => Rig.Focus = Town.WorldStage + new Vector3(0, -0.3f, 0) - Quaternion.Euler(0, Rig.Yaw, 0) * Vector3.right * 1.5f;
 
         void PutOnStage()
         {
