@@ -148,7 +148,7 @@ namespace PocketPet
             yield return Still("1000-cover-aim", 0.3f);
             yield return Beside("1001-cover-aim-from-the-side", 2.6f, 0.4f, 1.6f, 0.9f);
             PressAim(false); aimOn = false; yield return Play(0.6f);
-            firing = true; yield return Play(0.5f); yield return Still("1002-blind-fire", 0); firing = false; yield return Play(0.8f);
+            firing = true; yield return Play(0.5f); yield return Still("1002-fire-from-cover", 0); firing = false; yield return Play(0.8f);
             canVault = CanLand; var was = You.transform.position; bool could = canVault;
             if (inCover) ClimbOver(); yield return Play(0.3f); yield return Still("1003-climbing-over", 0);
             yield return Play(1);

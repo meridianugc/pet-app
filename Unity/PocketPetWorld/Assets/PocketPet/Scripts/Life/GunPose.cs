@@ -107,7 +107,7 @@ namespace PocketPet
         readonly Transform[] thigh = new Transform[2], shin = new Transform[2], foot = new Transform[2];
         Vector3 last, going, set, was;
         bool moved;
-        float legYaw, still;
+        float legYaw, still, bindAgain;
 
         public static GunPose On(Avatar a)
         {
@@ -119,7 +119,9 @@ namespace PocketPet
         bool Bind()
         {
             if (body.Body == null) return false;
-            if (body.Body == bound) return root != null;
+            // The bones can go away under us (a change of clothes): look again now and then instead of standing stiff for good.
+            if (body.Body == bound && (root != null || Time.time < bindAgain)) return root != null;
+            bindAgain = Time.time + 0.5f;
             bound = body.Body; root = null; moved = false;
             foreach (var t in bound.GetComponentsInChildren<Transform>())
             {
