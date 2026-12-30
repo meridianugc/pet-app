@@ -11,10 +11,16 @@ namespace PocketPet
     /// "nightrace" (1420-1439: the ways round, whole races won and lost, the keys, cops on your tail).
     public partial class Life
     {
+        /// Tour "westrace" (1460-1479): the same under the freeways of Los Angeles.
+        IEnumerator WestMeets()
+        {
+            var land = Abroad.Coast; westSteps.Clear(); westSteps.Push(BuildWest(land)); while (!westWhole && Advance(westSteps)) { } Abroad.Here = land; Save.abroad = "west"; land.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null; yield return null;
+        }
+
         IEnumerator NightShots(Func<string, float, IEnumerator> snap, string folder, bool races)
         {
             var log = new StringBuilder(); int bad = 0;
-            void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, (races ? "nightrace" : "nightmeet") + "-report.txt"), log.ToString()); }
+            void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, (OnlyShots == "westrace" ? "westrace" : races ? "nightrace" : "nightmeet") + "-report.txt"), log.ToString()); }
             void Check(string what, bool ok, string more = "") { if (!ok) bad++; Note((ok ? "ok    " : "WRONG ") + what + (more != "" ? ": " + more : "")); }
             Application.LogCallback hook = (msg, trace, type) => { if (type == LogType.Error || type == LogType.Exception) { bad++; Note("ERROR " + msg + "\n" + trace); } };
             Application.logMessageReceived += hook;
@@ -25,14 +31,16 @@ namespace PocketPet
             IEnumerator Go(int place)      // drive in and let them all turn up
             {
                 if (race != RacePhase.Off) NightEnd(); DropMeet(); ForceMeet = place; Save.nightBusted = -1; Save.wanted = 0; meetRaid = 9999; if (InCar) { MyCar.Stop(); ExitCar(); }
-                var floor = MeetFloor(place); if (floor == null) yield break;
+                var floor = MeetFloor(place); if (floor == null) yield break; if (place >= HomeMeets) { Abroad.Feet = Town.GroundY(floor.Value.x, floor.Value.z, 0); WestRush(floor.Value, 260); }
                 MyCar.transform.SetPositionAndRotation(floor.Value + Vector3.up * Town.GroundY(floor.Value.x, floor.Value.z, 0), Quaternion.Euler(0, 90, 0)); MyCar.Stop(); EnterCar(); yield return Until(() => meetBuilt >= 14, 20); meetRaid = 9999; yield return Fast(0.5f);
             }
             Hud.CloseModal(); You.ResetAll(); SetSpeed(1); Save.wanted = 0; Save.minute = 23 * 60; Save.money = 900000; Save.carClaimed = true; Save.car = 13; Save.fleet.Clear(); Save.fleet.Add(new OwnedCar { model = 14 }); Save.radio = -1; if (InCar) { MyCar.Stop(); ExitCar(); } Car.All.Remove(MyCar); Destroy(MyCar.gameObject); SpawnMyCar(); Rig.Bounds = Town.CamBounds; yield return null;
 
+            bool west = OnlyShots == "westrace"; int from = west ? HomeMeets : 0, to = west ? MeetPlaces.Length : HomeMeets, first = west ? NightRacer.West : 0;
+            if (west) yield return WestMeets();
             if (!races)
             {
-                for (int i = 0; i < MeetPlaces.Length; i++)
+                for (int i = from; i < to; i++)
                 {
                     var clock = System.Diagnostics.Stopwatch.StartNew(); var at = MeetFloor(i); Check("room for a meet in " + MeetPlaces[i].name, at != null, (at?.ToString() ?? "") + " found in " + clock.ElapsedMilliseconds + " ms"); if (at == null) continue;
                     float worst = 0; yield return Go(i); Check("everybody's here", meetCars.Count == 6 && meetFans.Count == 8, meetCars.Count + " cars, " + meetFans.Count + " people");
@@ -58,17 +66,23 @@ namespace PocketPet
             }
             else
             {
-                for (int i = 0; i < MeetPlaces.Length; i++)
+                for (int i = from; i < to; i++)
                 {
                     yield return Go(i); if (meetRoot == null) { Check("meet " + i, false); continue; }
-                    for (int k = 0; k < 8; k++)
+                    if (west)
+                    {
+                        int shut = 0; var c = raceMeetAt; c.y = Town.GroundY(c.x, c.z, 0); Abroad.Feet = c.y; for (float a = -15; a <= 15; a += 1.5f) for (float b = -13; b <= 13; b += 1.5f) { var q = c + new Vector3(a, 0, b); if (!Town.Walkable(q) || Town.OnRoad(q) || Mathf.Abs(Town.GroundY(q.x, q.z, c.y) - c.y) > 0.4f) shut++; }
+                        Check("clear floor, " + MeetPlaces[i].name, shut == 0, shut + " squares in the way"); Check("everybody's here", meetCars.Count == 6 && meetFans.Count == 8, meetCars.Count + " cars, " + meetFans.Count + " people"); You.gameObject.SetActive(false);
+                        Cam(c + new Vector3(-21, 5, -15), c + Vector3.up, 62); yield return Still("146" + (i - from) * 2 + "-meet"); Cam(c + new Vector3(-7, 1.65f, 0), c + new Vector3(4, 0.9f, 8), 66); yield return Still("146" + ((i - from) * 2 + 1) + "-eye-level"); You.gameObject.SetActive(true);
+                    }
+                    for (int k = first; k < first + (west ? 6 : 8); k++)
                     {
                         var clock = System.Diagnostics.Stopwatch.StartNew(); var line = NightRoute(Save.day * 8 + k, 1300, 3200); if (line == null) { Check("way " + k + " from " + MeetPlaces[i].name, false); continue; }
-                        int off = 0, steep = 0; var where = ""; for (int s = 0; s < line.P.Count; s++) { var p = line.P[s] + RaceLine.Right(line.Way(s * RaceLine.Gap)) * RaceLine.Side; if (p.y < 0.3f && Car.Solids.Exists(r => r.Contains(new Vector2(p.x, p.z)))) { off++; if (where.Length < 60) where += $" ({p.x:0},{p.z:0})"; } if (s > 0 && Mathf.Abs(line.P[s].y - line.P[s - 1].y) > 0.9f) { steep++; where += $" jump ({p.x:0},{p.z:0})"; } }
+                        int off = 0, steep = 0; var where = ""; for (int s = 0; s < line.P.Count; s++) { var p = line.P[s] + RaceLine.Right(line.Way(s * RaceLine.Gap)) * RaceLine.Side; Abroad.Feet = p.y; if (west ? Abroad.CarBlocked(new Vector2(p.x, p.z), false) : p.y < 0.3f && Car.Solids.Exists(r => r.Contains(new Vector2(p.x, p.z)))) { off++; if (where.Length < 60) where += $" ({p.x:0},{p.z:0})"; } if (s > 0 && Mathf.Abs(line.P[s].y - line.P[s - 1].y) > 0.9f) { steep++; where += $" jump ({p.x:0},{p.z:0})"; } }
                         Check($"way {k} from {MeetPlaces[i].name}", line.Length > 900 && line.Length < 6000 && off < 3 && steep == 0, $"{line.Length:0} m, {off} blocked spots{where}, {steep} jumps in height, {clock.ElapsedMilliseconds} ms");
                     }
                 }
-                yield return Go(0);
+                yield return Go(from);
                 IEnumerator Race(int who, int stakes, float botPush, string shot, float cops = 9)
                 {
                     int at = meetCars.FindIndex(m => m.Who == who); if (at < 0) { Check("racer " + who + " is here", false); yield break; }
@@ -77,6 +91,13 @@ namespace PocketPet
                     yield return Until(() => race == RacePhase.Go && raceT > 5 || race == RacePhase.Off, 14); if (shot != null) yield return Still(shot + "-racing");
                     yield return Until(() => race == RacePhase.After || race == RacePhase.Off, 400); Note($"      {NightRacer.All[who].Name}: {(raceWon ? "won" : "lost")} at {raceMine:0} / {raceLine.Length:0} m, them {raceAi.S:0} m, {raceT:0} s in"); Save.wanted = 0; ClearCruisers();
                     if (shot != null) yield return Still(shot + "-done"); MyCar.Ai = false; MyCar.Stop(); yield return Until(() => race == RacePhase.Off, 12); RaceBot = false; Hud.CloseModal();
+                }
+                if (west)
+                {
+                    int cash = Save.money; yield return Race(first, 1, 1.25f, "1470"); Check("won and paid", raceWon && Save.money >= cash + 1000 && RaceBeat(first), (Save.money - cash).ToString());
+                    yield return Go(from + 1); yield return Race(first + 1, 1, 1.25f, "1473", 0.3f); Check("cops came", raceCopsCame);
+                    yield return Go(from + 2); You.gameObject.SetActive(false); Cam(raceMeetAt + new Vector3(-19, 25, -15), raceMeetAt + Vector3.up * 18, 60); Scatter("COPS! Go, go, go!"); yield return Fast(1.4f); yield return Still("1476-scatter"); yield return Until(() => meetRoot == null, 60); Check("lot empty again", meetRoot == null);
+                    ForceMeet = -1; Application.logMessageReceived -= hook; Note(bad == 0 ? "ALL GOOD" : bad + " WRONG"); yield break;
                 }
                 int had = Save.money; yield return Race(0, 1, 1.25f, "1420"); Check("won and paid", raceWon && Save.money >= had + 300 && RaceBeat(0), (Save.money - had).ToString());
                 yield return Go(0); had = Save.money; yield return Race(1, 1, 0.6f, "1423"); Check("lost and paid", !raceWon && Save.money <= had - 600 && !RaceBeat(1), (Save.money - had).ToString());
