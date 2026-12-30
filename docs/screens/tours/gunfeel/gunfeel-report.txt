@@ -1,1 +1,38 @@
 PASS  the bench opens
+PASS  looking is free
+PASS  buying takes the price  (900000 to 899100, price 900)
+PASS  and it's on the gun
+PASS  part 1 goes on
+PASS  part 2 goes on
+PASS  part 3 goes on
+PASS  part 4 goes on
+PASS  the bench is gone
+PASS  eight doors, all shut
+PASS  plates and a whole vest  (3, 80)
+PASS  the kick button shows
+PASS  kicked open
+PASS  and you walk in  (x 53.4)
+PASS  a door you just walk at opens  (x 54.0)
+PASS  the charge is on
+PASS  the door is gone
+PASS  your ears ring  (0.44)
+PASS  the climb button shows
+PASS  through the window  (x 48.4)
+PASS  you lean round an edge  (at 46.4, 58.45, 44 cm)
+PASS  and back
+PASS  a plate goes in  (2, 50)
+PASS  the drone is up
+PASS  smoke hides you
+PASS  the crate fills you up
+PASS  Kite comes
+PASS  and goes
+PASS  Scout drone counted  (1)
+PASS  Mortars counted  (0)
+PASS  Kite counted  (0)
+PASS  Supplies counted  (0)
+PASS  home, nothing left behind
+PASS  landed at night
+PASS  the gun light is on
+PASS  day again at home
+PASS  no errors  (0)
+ALL PASS
