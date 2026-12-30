@@ -1,0 +1,48 @@
+PASS  at Dry Lake
+INFO  camp 289544 triangles, 464 solids, memory -4 MB more than at home
+INFO  2601-gate: 284 draw calls, 390997 triangles
+INFO  2602-tents: 243 draw calls, 345056 triangles
+INFO  2603-shoot-house: 213 draw calls, 361590 triangles
+INFO  2604-road: 179 draw calls, 331300 triangles
+INFO  2605-compound: 151 draw calls, 251702 triangles
+INFO  2606-trail: 203 draw calls, 310338 triangles
+INFO  range: 24 hits, 24 shots, 0 hostages
+PASS  Shooting test can be finished  (score 100, 0 s)
+PASS  you hit most of them
+INFO  march 500 m, you 498, Dalton 458
+PASS  Night march can be finished  (score 100, 139 s)
+INFO  shoot house slow at (63.0, 0.0, 63.3), 5 of 7
+INFO  shoot house 33.3 s, 4 hits on you
+PASS  Shoot house can be finished  (score 58, 33 s)
+INFO  truck step 0 at 0 s, (96, 0, 36)
+INFO  truck step 1 at 6 s, (96, 0, 83)
+INFO  truck step 2 at 10 s, (96, 0, 118)
+INFO  truck step 3 at 16 s, (96, 0, 98)
+INFO  truck step 4 at 26 s, (107, 0, 95)
+INFO  truck step 5 at 33 s, (107, 0, 95)
+INFO  truck step 6 at 40 s, (123, 0, 63)
+INFO  truck: 1 scrapes, 6.4 s in the ambush
+PASS  Driving can be finished  (score 85, 46 s)
+INFO  Ortiz: blood 0.84, done 2
+INFO  Marsh: blood 0.90, done 2
+INFO  Lind: blood 0.86, done 2
+FAIL  Medic field can be finished  (score 0, 181 s)
+INFO  jump Falling at 8 s, (50, 918, 2)
+INFO  jump 5 landed 2.3 m off, hard False
+PASS  Day jump can be finished  (score 97, 0 s)
+INFO  jump Falling at 8 s, (50, 918, 2)
+INFO  jump 6 landed 2.3 m off, hard False
+PASS  Night jump can be finished  (score 97, 0 s)
+INFO  raid step 0 at 0 s
+INFO  raid stuck at (56.2, 0.0, 111.4) step 0
+INFO  raid stuck at (56.4, 0.0, 110.6) step 0
+INFO  raid stuck at (56.9, 0.0, 111.1) step 0
+INFO  raid stuck at (56.1, 0.0, 111.3) step 0
+INFO  raid stuck at (56.5, 0.0, 110.5) step 0
+INFO  raid 262 s, 3 paint on you, most at once 8
+FAIL  Final raid can be finished  (score 0, 268 s)
+FAIL  you have a day rate  ($0, Karsa pays $2400)
+PASS  home again where you left from  ((0.00, 0.00, 0.00))
+PASS  the camp is gone  (view 900)
+PASS  no errors  (0)
+3 FAILED
