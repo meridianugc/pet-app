@@ -153,7 +153,7 @@ namespace PocketPet
         void ShopRefresh(int focus)
         {
             var now = MySpec();
-            shopStats.text = Horsepower(now) + " hp   ·   " + Sixty(now) + "   ·   top " + Mathf.RoundToInt(now.TopSpeed * 2.237f) + " mph   ·   grip " + now.Grip.ToString("0.00");
+            shopStats.text = PowerLine(now) + "   ·   " + Sixty(now) + "   ·   top " + Mathf.RoundToInt(now.TopSpeed * 2.237f) + " mph   ·   grip " + now.Grip.ToString("0.00");
             shopCards.Show(Owned(() => CurSlot.Cards()), focus, CurSlot.Name);
         }
 
