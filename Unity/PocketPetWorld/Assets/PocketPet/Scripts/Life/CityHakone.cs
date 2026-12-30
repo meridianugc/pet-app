@@ -56,7 +56,9 @@ namespace PocketPet
         {
             float n = Mathf.Sin(x * 0.013f + z * 0.006f) * 0.5f + Mathf.Sin(x * 0.027f - z * 0.019f + 1) * 0.3f + Mathf.Sin(z * 0.041f + x * 0.007f) * 0.2f, h = 0;
             if (z > 130) { float west = 1 - Soft(-430, -250, x); h = Mathf.Min(218, Top * (z - 150) / 570) * west; if (h < 0) h = 0; h += h * 0.09f * n; h = Mathf.Max(h, (120 + 14 * n) * Soft(464, 800, z)); }
-            if (x > 330 && z > 60) h = Mathf.Max(h, (90 + 16 * n) * Soft(330, 900, x) * Soft(60, 500, z)); if (z < -470) h = Mathf.Max(h, (118 + 26 * n) * Soft(-470, -960, z) * (0.55f + 0.45f * Soft(-900, -300, x))); return h;
+            if (x > 330 && z > 60) h = Mathf.Max(h, (90 + 16 * n) * Soft(330, 900, x) * Soft(60, 500, z)); if (z < -470) h = Mathf.Max(h, (118 + 26 * n) * Soft(-470, -960, z) * (0.55f + 0.45f * Soft(-900, -300, x)));
+            // The railway leaves on level ground until its cutting begins.
+            return z > 440 ? h * Mathf.Max(Soft(14, 96, Mathf.Abs(x - 160)), Soft(572, 676, z)) : h;
         }
         protected override float Land(float x, float z)
         {
