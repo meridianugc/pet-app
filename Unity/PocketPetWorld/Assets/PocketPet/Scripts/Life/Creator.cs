@@ -14,7 +14,7 @@ namespace PocketPet
         bool editing;
 
         // The live preview: a little stage far from town with its own camera.
-        static readonly Vector3 Stage = new Vector3(820, 0, 820);
+        static readonly Vector3 Stage = new Vector3(820, 500, 820);      // high up: the hills reached the old spot and buried the legs
         Transform stageRoot;
         Camera previewCam;
         RenderTexture previewTex;
