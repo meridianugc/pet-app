@@ -1,0 +1,46 @@
+Munich built in 87.1 s, longest frame 1945 ms, 2.20 GB used, 711 MB reserved
+    36 of 36 doors, counters and map spots can be reached
+    spot Marienplatz: -12,20
+    spot Frauenkirche: -178,78
+    spot Alter Peter: -66,-50
+    spot Viktualienmarkt: 100,-100
+    spot Bräuhaus am Platzl: 100,12
+    spot Odeonsplatz: -12,232
+    spot Nationaltheater: 100,159
+    spot Hofgarten: 100,256
+    spot Siegestor: -12,350
+    spot Karlstor: -168,-54
+    spot Theresienwiese: -480,-348
+    spot Bavaria: -870,-362
+    spot Schloss Nymphenburg: -780,470
+    spot Olympiaturm: 460,616
+    spot Olympiastadion: 250,566
+    spot Vierzylinder: 520,462
+    spot Eisbachwelle: 596,192
+    spot Chinesischer Turm: 720,426
+    spot Monopteros: 720,270
+    spot Fussballarena: 700,-480
+    spot Maximilianeum: 912,151
+    spot Friedensengel: 922,344
+    spot München Hauptbahnhof: -248,212
+    spot Munich Airport: 50,-1012
+ok    LÖWENZELT is open at 23.5
+FAIL  LÖWENZELT: 25 people after 25 s, 3 lights
+ok    LÖWENZELT: you move to the beat
+ok    ADLERBRÄU is open at 23.5
+FAIL  ADLERBRÄU: 25 people after 25 s, 3 lights
+ok    ADLERBRÄU: you move to the beat
+ok    HIMMEL DER BAYERN is open at 23.5
+FAIL  HIMMEL DER BAYERN: 25 people after 25 s, 3 lights
+ok    HIMMEL DER BAYERN: you move to the beat
+ok    OCHSENWIRT is open at 23.5
+FAIL  OCHSENWIRT: 25 people after 25 s, 3 lights
+ok    OCHSENWIRT: you move to the beat
+ok    Bräuhaus is open at 23.5
+FAIL  Bräuhaus: 25 people after 25 s, 3 lights
+ok    Bräuhaus: you move to the beat
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.27 GB used, 786 MB reserved at the end, worst street step 990 ms
+FAILED: 5
