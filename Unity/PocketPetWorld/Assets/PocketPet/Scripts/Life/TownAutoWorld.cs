@@ -61,6 +61,8 @@ namespace PocketPet
         public const float WorldRockTilt = 11, WorldRockHigh = 1.25f;
 
         public Transform WorldRoof, WorldCeiling;       // out of the way when the camera looks down from above
+        /// The elevator in the lobby, there while the inside of the building is.
+        public HomeLift WorldLift;
         public readonly List<Light> WorldLights = new List<Light>();
         public Place WorldPlace;
 
@@ -91,10 +93,10 @@ namespace PocketPet
             Look.Ground(holder, Rect.MinMaxRect(H.xMin, H.yMax, WorldFront, 76), 0.03f, Look.Concrete(0.4f), "Auto World north walk");
             // Bays: along the front of the lot by the road, and down the north fence.
             for (float z = 10; z < 93; z += 3.2f) if (Mathf.Abs(z - mid) > 7.5f) k.Box(paint, V(-182.2f, 0.028f, z), V(5.2f, 0.01f, 0.11f));
-            for (float x = H.xMin + 3; x < front.xMin - 2; x += 3.2f) k.Box(paint, V(x, 0.028f, 91.2f), V(0.11f, 0.01f, 5.2f));
+            for (float x = H.xMin + 3; x < front.xMin - 2; x += 3.2f) if (x < -222 || x > -198) k.Box(paint, V(x, 0.028f, 91.2f), V(0.11f, 0.01f, 5.2f));
             foreach (int e in new[] { -1, 1 }) for (int i = 0; i < 3; i++) k.Box(paint, V(-189.2f - i * 0.9f, 0.029f, mid + e * (6.6f + i * 0.5f)), V(0.5f, 0.01f, 2.2f), Quaternion.Euler(0, e * 35, 0), Vector2.one * 0.5f);
             // Kerbed islands with lamp posts, at the lot's corners and between the two lots.
-            foreach (var p in new[] { V(-190.6f, 0, 12), V(-190.6f, 0, 32), V(-190.6f, 0, 86), V(-226, 0, 82), V(-262, 0, 82), V(-298, 0, 82), V(-334, 0, 82) })
+            foreach (var p in new[] { V(-190.6f, 0, 12), V(-190.6f, 0, 32), V(-190.6f, 0, 90.4f), V(-226, 0, 82), V(-262, 0, 82), V(-298, 0, 82), V(-334, 0, 82) })
             {
                 k.Cyl(slab, p, 0.8f, 0.16f, 20); k.Cyl(black, p, 0.09f, 7.2f, 12, true, 0.5f, 0.06f); k.Box(black, p + V(0, 7.2f, 0), V(2.6f, 0.09f, 0.22f)); k.Box(lamp, p + V(0, 7.13f, 0), V(2.4f, 0.03f, 0.16f), 0, 0.5f, false, true);
                 Solids.Add(new Rect(p.x - 0.7f, p.z - 0.7f, 1.4f, 1.4f));
@@ -302,6 +304,13 @@ namespace PocketPet
                 ("loungeSofaLong", V(-201.2f, 0.04f, 25.2f), 0f, V(3.4f, 0.8f, 0.95f)), ("loungeDesignChair", V(-204.0f, 0.04f, 28.6f), 90f, V(0.9f, 0.85f, 0.9f)), ("loungeDesignChair", V(-198.4f, 0.04f, 28.6f), 270f, V(0.9f, 0.85f, 0.9f)), ("tableCoffee", V(-201.2f, 0.04f, 28.0f), 0f, V(1.5f, 0.42f, 0.8f)),
                 ("palmPot", V(-197.6f, 0.04f, 24.8f), 0f, V(1.1f, 2.8f, 1.1f)), ("palmPot", V(-216.6f, 0.04f, 24.8f), 0f, V(1.1f, 2.8f, 1.1f)), ("palmPot", V(-197.6f, 0.04f, 71.2f), 0f, V(1.1f, 2.8f, 1.1f)), ("palmPot", V(-216.6f, 0.04f, 71.2f), 0f, V(1.1f, 2.8f, 1.1f)),
                 ("planterBox", V(-197.4f, 0.04f, 41.0f), 90f, V(2.4f, 0.9f, 0.6f)), ("planterBox", V(-197.4f, 0.04f, 55.0f), 90f, V(2.4f, 0.9f, 0.6f)) }) Put(n, at, yaw, size);
+            // The elevator down to the garage: a steel and timber box of its own by the south glass.
+            {
+                var at = V(-213.6f, 0, 26.0f); var pod = new GameObject("Auto World elevator").transform; pod.SetParent(holder, false); pod.SetPositionAndRotation(at, Quaternion.Euler(0, 90, 0)); WorldLift = HomeLift.Build(pod);
+                float w = HomeLift.Wide / 2 + 0.13f, o = 1.2f; foreach (int e in new[] { -1, 1 }) { B(timber, Mathf.Min(at.x + e * w, at.x + e * o), Mathf.Max(at.x + e * w, at.x + e * o), 0, 3.3f, at.z - 0.3f, at.z); B(steel, Mathf.Min(at.x + e * 0.95f, at.x + e * o), Mathf.Max(at.x + e * 0.95f, at.x + e * o), 0, 3.3f, at.z - 2.15f, at.z - 0.3f); }
+                B(steel, at.x - o, at.x + o, 0, 3.3f, at.z - 2.25f, at.z - 2.15f); B(timber, at.x - w, at.x + w, 2.82f, 3.3f, at.z - 0.3f, at.z); B(black, at.x - o - 0.08f, at.x + o + 0.08f, 3.3f, 3.4f, at.z - 2.33f, at.z + 0.08f); B(amber, at.x - o, at.x + o, 3.28f, 3.3f, at.z + 0.0f, at.z + 0.03f);
+                Flush("Auto World elevator box");
+            }
             Lamp(st + V(0, 6.4f, 0), 15, 9, "#FFF4E2"); Lamp(V(-207, 6.5f, 33), 16, 7, "#FFEBCF"); Lamp(V(-207, 7, mid), 13, 5, "#FFF4E2");
             yield return null;
 

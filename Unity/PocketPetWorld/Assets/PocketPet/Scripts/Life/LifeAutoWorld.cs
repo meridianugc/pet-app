@@ -50,7 +50,7 @@ namespace PocketPet
             var at = InCar && MyCar != null ? MyCar.transform.position : You.transform.position; var H = Town.WorldHall;
             float far = Abroad.Here != null || Inside ? 9999 : Mathf.Max(Mathf.Abs(at.x - H.center.x) - H.width / 2, Mathf.Abs(at.z - H.center.y) - H.height / 2);
             if (far > 240) { if (worldOut > 0 || worldHost != null || worldLoad != null) ClearWorld(); return; }
-            WorldSolids();
+            WorldSolids(); WireWorldLift();
 
             var eye = Rig.Cam.transform.position;
             foreach (var l in Town.WorldLights) if (l != null) { bool on = far < 30 && (l.transform.position - eye).sqrMagnitude < 30 * 30; if (l.enabled != on) l.enabled = on; }
@@ -100,8 +100,22 @@ namespace PocketPet
                 if (b.min.y > 0.3f) continue;                                                                                       // stands on something that already blocks
                 Add(new Rect(c - s / 2, s));
             }
+            Add(WorldPod);
             Add(Rect.MinMaxRect(Town.WorldDesk.x - 0.5f, Town.WorldDesk.z - 2.65f, Town.WorldDesk.x + 0.5f, Town.WorldDesk.z + 2.65f));
             for (int i = 0; i < Town.WorldCols - 1; i++) { float x = Town.WorldFirstX - Town.WorldBay * i - Town.WorldBay / 2; Add(Rect.MinMaxRect(x - 1.7f, Town.WorldMidZ - 1.08f, x + 1.7f, Town.WorldMidZ + 1.08f)); }
+        }
+
+        static readonly Rect WorldPod = Rect.MinMaxRect(-214.8f, 23.7f, -212.4f, 26.0f);
+        Thing worldLiftDoor;
+
+        /// The lobby's elevator works like the one beside a shop's door: walk into it.
+        void WireWorldLift()
+        {
+            if (worldLiftDoor != null || Town.WorldLift == null) return; var garage = Basement.For(WorldKey); if (garage == null) return;
+            var go = new GameObject("worldlift"); go.transform.SetParent(Town.WorldLift.transform, false); go.transform.position = new Vector3(-213.6f, 0, 26.0f);
+            var box = go.AddComponent<BoxCollider>(); box.center = new Vector3(0, 1.2f, 0); box.size = new Vector3(0.3f, 2.4f, 1.6f);
+            var t = worldLiftDoor = go.AddComponent<Thing>(); t.Id = "lift"; t.Title = "Elevator"; t.Stand = new Vector3(-213.6f, 0, 26.9f); t.Face = 180;
+            t.Add(new Act { Name = "Take the elevator", Minutes = 0, Door = true, Dial = true, Blocked = s => garageRide ? "Already moving" : null, OnDone = l => l.OpenHomePad(garage, null, HomeStop.Shop, WorldKey) });
         }
 
         /// Nearest first, one at a time, loaded in the background; the farthest behind you make room.
