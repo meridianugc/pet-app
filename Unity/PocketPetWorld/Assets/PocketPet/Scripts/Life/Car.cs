@@ -710,6 +710,9 @@ namespace PocketPet
             transform.position = new Vector3(p.x, y, p.z);
         }
 
+        /// The same for a car that drives itself over to you.
+        public void LeanNow(float dt) => Lean(dt);
+
         /// Lean with the slope under the wheels (once a frame; the height is followed every step).
         void Lean(float dt)
         {

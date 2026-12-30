@@ -171,6 +171,7 @@ namespace PocketPet
             foreach (var p in AwayPlaces(l))
                 list.Add(new MapPlace { At = Flat2(p.At), Go = p.Go, Color = p.Color, Name = p.Name, Cat = p.Cat, Pic0 = p.Pic, Mine = p.Mine, Prio = p.Mine ? 0 : p.Cat == "Fun" ? 2 : p.Cat == "Now" ? 5 : 4 });
             if (!InCar && MyCar != null && renting) { var c = MyCar.transform.position; list.Add(new MapPlace { At = Flat2(c), Go = MyCar.DriverDoor, Color = Color.white, Name = "Your rental car", Cat = "Now", Prio = 0 }); }
+            else if (!InCar && MyCar != null && l.Area.Contains(Flat2(MyCar.transform.position))) list.Add(new MapPlace { At = Flat2(MyCar.transform.position), Go = MyCar.DriverDoor, Color = Color.white, Name = "Your " + MyCar.Spec.Name, Cat = "Now", Prio = 0 });
             return list;
         }
 
