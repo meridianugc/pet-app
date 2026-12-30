@@ -11,7 +11,7 @@ namespace PocketPet
     /// Every block throws its own dice, so changing one never moves another.
     public abstract partial class EuroCity
     {
-        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples(), new Gothenburg(), new Malmo(), new Copenhagen(), new Paris(), new Riviera(), new Chamonix(), new London(), new Edinburgh(), new Inverness(), new Dublin(), new Tokyo(), new Hakone(), new Amsterdam(), new Brussels(), new Bruges(), new Antwerp(), new Berlin(), new Hamburg(), new Munich(), new Garmisch(), new Zurich() };
+        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples(), new Gothenburg(), new Malmo(), new Copenhagen(), new Paris(), new Riviera(), new Chamonix(), new London(), new Edinburgh(), new Inverness(), new Dublin(), new Tokyo(), new Hakone(), new Amsterdam(), new Brussels(), new Bruges(), new Antwerp(), new Berlin(), new Hamburg(), new Munich(), new Garmisch(), new Zurich(), new Zermatt() };
         public static EuroCity Of(string land) => All.Find(c => c.Id == land);
 
         // ---------- What each city says about itself ----------
@@ -294,7 +294,7 @@ namespace PocketPet
                 Row(x0, x1, z0, z0 + d, true, Chance(across[j].wide)); Row(x0, x1, z1 - d, z1, true, Chance(across[j + 1].wide)); Row(z0 + d, z1 - d, x0, x0 + d, false, Chance(up[i].wide)); Row(z0 + d, z1 - d, x1 - d, x1, false, Chance(up[i + 1].wide));
                 for (int t = 0; t < 3; t++) if (x1 - x0 > 2 * d + 9 && z1 - z0 > 2 * d + 9) Town.EuroTree(L, P(R(x0 + d + 4, x1 - d - 4), R(z0 + d + 4, z1 - d - 4)), t == 0 ? StreetTree : t == 1 && YardTree == Town.EuroPlant.Olive ? Town.EuroPlant.Lemon : YardTree, t == 0 ? R(8, 11) : R(3, 4.5f));
             }
-            for (float x = x0 + 4; x < x1 - 4; x += 6.5f) if (dice.NextDouble() < 0.3f) { var at = P(x, z0 - Walk - 1.3f); if (Basement.Driveway(at.x, at.z)) continue; Town.EuroCar(L, at, 90, RI(0, 4) == 0 ? 1 : 0); Solid(x - 1.8f, z0 - Walk - 2.1f, x + 1.8f, z0 - Walk - 0.5f); }
+            if (!CarFree) for (float x = x0 + 4; x < x1 - 4; x += 6.5f) if (dice.NextDouble() < 0.3f) { var at = P(x, z0 - Walk - 1.3f); if (Basement.Driveway(at.x, at.z)) continue; Town.EuroCar(L, at, 90, RI(0, 4) == 0 ? 1 : 0); Solid(x - 1.8f, z0 - Walk - 2.1f, x + 1.8f, z0 - Walk - 0.5f); }
             bool wideZ = across[j].wide > 13, wideX = up[i].wide > 13;
             for (float x = x0 + 6; x < x1; x += 28) Town.EuroLamp(L, P(x, 0.09f, z0 - Walk + 0.4f), wideZ ? 1 : 0, 90); for (float z = z0 + 10; z < z1; z += 28) Town.EuroLamp(L, P(x0 - Walk + 0.4f, 0.09f, z), wideX ? 1 : 0, 0);
             if (wideX) for (float z = z0 + 24; z < z1 - 8; z += 28) Town.EuroTree(L, P(x0 - Walk + 0.5f, z), StreetTree, 9.5f); if (wideZ) for (float x = x0 + 20; x < x1 - 8; x += 28) Town.EuroTree(L, P(x, z0 - Walk + 0.5f), StreetTree, 9.5f);
@@ -314,6 +314,8 @@ namespace PocketPet
         protected void Benches(float x0, float z0, float x1, float z1, int n, float yaw) { for (int i = 0; i < n; i++) { float t = n == 1 ? 0.5f : i / (n - 1f); Town.EuroBenchAt(L, G(Mathf.Lerp(x0, x1, t), Mathf.Lerp(z0, z1, t)), yaw, false); } }
         protected void Cafes(float x0, float z0, float x1, float z1, int n, string canopy = null) { for (int i = 0; i < n; i++) { float t = n == 1 ? 0.5f : i / (n - 1f); Town.EuroCafe(L, P(Mathf.Lerp(x0, x1, t), Mathf.Lerp(z0, z1, t)), i * 40 % 90, canopy ?? Awning, false); } }
         /// Mountain lands: ground without seams on steep slopes, woods you still see from a summit, and nothing flat past the edge.
+        /// No cars in the streets: nothing parked at the curb, and only the electric boxes drive.
+        public virtual bool CarFree => false;
         protected virtual bool Wild => false; protected virtual bool Belted => true;
         readonly List<(Vector3 at, float high, bool fir)> woods = new List<(Vector3, float, bool)>();
         void FarTrees(System.Func<float, float, Kit> far)

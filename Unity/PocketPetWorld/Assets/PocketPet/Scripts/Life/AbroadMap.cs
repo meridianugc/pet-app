@@ -50,7 +50,7 @@ namespace PocketPet
         {
             if (drawn == l && drawnWays == l.Ways.Count && country.Count > 0) return country;
             country.Clear(); drawn = l; drawnWays = l.Ways.Count;
-            bool snow = l.Id == "norrland" || l.Id == "chamonix";
+            bool snow = l.Id == "norrland" || l.Id == "chamonix" || l.Id == "zermatt";
             Color32 H(string hex) => Shapes.Hex(hex);
             void Area(Rect r, Color32 c) => country.Add(new Bit { A = new Vector2(r.xMin, r.center.y), B = new Vector2(r.xMax, r.center.y), Half = r.height / 2, C = c });
             Color32 land = H(snow ? "#E6EDF2" : Nations.Id(l.Id) == "italy" ? "#B9CE8E" : "#9DC58A"), sea = H(snow ? "#A9CBE0" : "#7DB9DC");

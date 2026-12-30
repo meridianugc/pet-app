@@ -162,7 +162,7 @@ namespace PocketPet
     }
 
     /// The two vehicles you know London by. Each is made once and copied, so a street full of them shares its shapes.
-    public static class LondonRides
+    public static partial class LondonRides
     {
         static readonly Dictionary<string, GameObject> made = new Dictionary<string, GameObject>();
         static Material M(string hex, float shine) => Shapes.Mat(Shapes.Hex(hex), shine);

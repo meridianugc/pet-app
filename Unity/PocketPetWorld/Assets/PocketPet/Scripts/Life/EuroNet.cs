@@ -50,6 +50,7 @@ namespace PocketPet
             City("Garmisch", "Garmisch-Partenkirchen", "GARMISCH", "garmisch", "Germany", 11.10f, 47.49f);
             City("Hamburg", "Hamburg Hauptbahnhof", "HAMBURG HBF", "hamburg", "Germany", 10.01f, 53.55f);
             City("Berlin", "Berlin Hauptbahnhof", "BERLIN HBF", "berlin", "Germany", 13.37f, 52.52f);
+            City("Zermatt", "Zermatt", "ZERMATT", "zermatt", "Switzerland", 7.75f, 46.02f);
             City("Zurich", "Zürich Hauptbahnhof", "ZÜRICH HB", "zurich", "Switzerland", 8.54f, 47.38f);
             // The looks are named from A to B.
             Run("Rome", "Venice", 192, 54, "hills", "plain");
@@ -98,6 +99,9 @@ namespace PocketPet
             Run("Munich", "Garmisch", 82, 26, "plain", "hills", "peaks");      // the red regional train up the Loisach
             Run("Paris", "Zurich", 244, 82, "plain", "plain", "hills");          // 4 h 04 through Basel
             Run("Zurich", "Milan", 200, 74, "peaks", "tunnel", "plain");         // under the Gotthard, the longest railway tunnel there is
+            Run("Zurich", "Zermatt", 195, 88, "hills", "peaks", "peaks");        // the slow one with the glass roof
+            Run("Zermatt", "Milan", 200, 72, "peaks", "tunnel", "plain");        // through the Simplon
+            Run("Chamonix", "Zermatt", 205, 58, "peaks", "hills", "peaks");      // two valleys and a change in Martigny
             Run("Munich", "Zurich", 213, 56, "plain", "hills", "coast");         // along the lake at Bregenz
             Run("Berlin", "Hamburg", 105, 62, "plain", "woods", "plain");
             Run("Copenhagen", "Hamburg", 280, 78, "sound", "plain", "coast");

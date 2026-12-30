@@ -73,7 +73,7 @@ namespace PocketPet
                 Trees(YardTree, YardTree == Town.EuroPlant.Olive ? 4 : 7, SX + e * 40, SZ + 4, SX + e * 47, SZ + 30, SX + e * 38, SZ + 60, SX + e * 50, SZ + 92, SX + e * 41, SZ + 124, SX + e * 48, SZ + 156);
                 K(SX + e * 42, SZ + 80).Ground(lawn, L.R(SX + Mathf.Min(e * 25, e * 60), SZ + Hall1, SX + Mathf.Max(e * 25, e * 60), SZ + 176), 0.012f, 0.1f);
             }
-            Cafes(SX - 50, SZ - 54, SX - 30, SZ - 54, 4); for (int i = 0; i < 3; i++) { Town.EuroCar(L, P(SX - 40 + i * 6.5f, SZ - 66), 90, 0); Solid(SX - 41.9f + i * 6.5f, SZ - 66.9f, SX - 38.1f + i * 6.5f, SZ - 65.1f); }
+            Cafes(SX - 50, SZ - 54, SX - 30, SZ - 54, 4); for (int i = 0; i < 3; i++) { if (CarFree) LondonRides.EBox(K(SX - 40, SZ - 66), P(SX - 40 + i * 6.5f, SZ - 66), Quaternion.Euler(0, 90, 0), i == 1 ? "#B5242B" : "#F2F0EA"); else Town.EuroCar(L, P(SX - 40 + i * 6.5f, SZ - 66), 90, 0); Solid(SX - 41.9f + i * 6.5f, SZ - 66.9f, SX - 38.1f + i * 6.5f, SZ - 65.1f); }
         }
 
         protected virtual Material HallWall => pale;

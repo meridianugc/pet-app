@@ -30,6 +30,15 @@ namespace PocketPet
             }
             return w;
         }
+        /// The same for a line that is no road (a railway): the ground follows it except where skip says it's on a bridge.
+        protected void Cut(List<Vector2> p, List<float> s, float wide, Func<float, float> rise, Func<float, bool> skip)
+        {
+            for (int i = 0; i + 1 < p.Count; i++)
+            {
+                if (skip((s[i] + s[i + 1]) / 2)) continue; var g = new Seg { A = p[i], B = p[i + 1], Ha = rise(s[i]), Hb = rise(s[i + 1]) }; int n = segs.Count; segs.Add(g); var lo = Vector2.Min(g.A, g.B); var hi = Vector2.Max(g.A, g.B); float far = Far + wide / 2;
+                for (int x = Mathf.FloorToInt((lo.x - far) / Cell); x <= Mathf.FloorToInt((hi.x + far) / Cell); x++) for (int z = Mathf.FloorToInt((lo.y - far) / Cell); z <= Mathf.FloorToInt((hi.y + far) / Cell); z++) { var c = new Vector2Int(x, z); if (!near.TryGetValue(c, out var l)) near[c] = l = new List<int>(); l.Add(n); }
+            }
+        }
         /// The same from one height to another: level where it starts, level where it ends.
         protected Abroad.Way Graded(Abroad.Way w, float from, float to) => Graded(w, s => Mathf.Lerp(from, to, Mathf.Clamp01((s - 30) / (w.Len - 50))));
 

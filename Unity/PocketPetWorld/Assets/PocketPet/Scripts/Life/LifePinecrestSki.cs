@@ -289,7 +289,7 @@ namespace PocketPet
         {
             if (palmBusy && ski != null) yield break;
             BeginPalmGame();
-            bool alps = ri >= AlpsRun; var r = alps ? Chamonix.Runs[ri - AlpsRun] : Mtn.Runs[ri];
+            bool alps = ri >= AlpsRun; var r = alps ? AlpsRunOf(ri - AlpsRun) : Mtn.Runs[ri];
             var k = ski = new SkiRun { run = r, index = ri, s = 4, v = 3, board = Save.boardOn };
             // Gates down the run (not through the park).
             var red = Shapes.Mat(Shapes.Hex("#E2463F"), 0.4f); var blue = Shapes.Mat(Shapes.Hex("#2D6CDF"), 0.4f);
@@ -334,7 +334,7 @@ namespace PocketPet
             Save.skiRuns++; Save.skiGates += k.gatesHit; Save.skiTricks += k.tricks;
             // The Widowmaker was reshaped, so times from the old course don't count.
             if (Save.skiBest == null || Save.skiBest.Length < 3 || Save.skiCourse < 2) { Save.skiBest = new float[3]; Save.skiCourse = 2; }
-            if (Save.alpsBest == null || Save.alpsBest.Length < 2) Save.alpsBest = new float[2]; var table = alps ? Save.alpsBest : Save.skiBest; int row = alps ? ri - AlpsRun : ri;
+            if (Save.alpsBest == null || Save.alpsBest.Length < 4) { var had = Save.alpsBest; Save.alpsBest = new float[4]; if (had != null) System.Array.Copy(had, Save.alpsBest, had.Length); } var table = alps ? Save.alpsBest : Save.skiBest; int row = alps ? ri - AlpsRun : ri;
             bool best = table[row] <= 0 || time < table[row];
             if (best) table[row] = time;
             Save[Need.Fun] += 25 + score * 0.25f;

@@ -6,7 +6,7 @@ namespace PocketPet
     /// roof deck that moves (Rooftops.cs), so you can stroll about and look out on the way up. CityParisTower.cs has the tower.
     public partial class Life
     {
-        class TowerLift { public int Which; public Transform Cab; public Rooftops.Deck Floor; public float Y, Low, High, Glide = -1; public bool Riding, Up, Armed = true; public Vector3 From, To; public bool Out; public System.Func<float, Vector3> At; public System.Func<bool, Vector3> Gate; public Rooftops.Deck LowOn, HighOn; public float Pace = LiftSpeed; }
+        class TowerLift { public bool Rack; public System.Func<float, Quaternion> Turn; public float Mid => Rack ? (At(Low).y + At(High).y) / 2 : (Low + High) / 2; public int Which; public Transform Cab; public Rooftops.Deck Floor; public float Y, Low, High, Glide = -1; public bool Riding, Up, Armed = true; public Vector3 From, To; public bool Out; public System.Func<float, Vector3> At; public System.Func<bool, Vector3> Gate; public Rooftops.Deck LowOn, HighOn; public float Pace = LiftSpeed; }
         TowerLift[] towerLifts;
         const float LiftSpeed = 9;      // meters a second at full speed
 
@@ -45,7 +45,7 @@ namespace PocketPet
             if (!InCar) foreach (var l in cityLifts) LiftTick(l, Time.deltaTime);
         }
 
-        void Place(TowerLift l) { l.Cab.position = l.At(l.Y); }
+        void Place(TowerLift l) { l.Cab.position = l.At(l.Y); if (l.Turn != null) l.Cab.rotation = l.Turn(l.Y); }
 
         void LiftTick(TowerLift l, float dt)
         {
@@ -56,7 +56,7 @@ namespace PocketPet
                 l.Glide = Mathf.Min(1, l.Glide + dt * 1.9f / Mathf.Max(0.5f, Flat(l.To - l.From).magnitude)); var p = Vector3.Lerp(l.From, l.To, l.Glide); You.InAir = true; You.transform.position = upLast = p; You.Look.Play("walk", false, true); var d = Flat(l.To - l.From); if (d.sqrMagnitude > 0.01f) You.transform.rotation = Quaternion.Slerp(You.transform.rotation, Quaternion.LookRotation(d), dt * 8);
                 if (l.Glide < 1) return; l.Glide = -1; You.InAir = false; You.Look.Play("idle");
                 if (!l.Out) { l.Riding = true; l.Up = l.Y < (l.Low + l.High) / 2; Rooftops.On = l.Floor; Rooftops.Aloft = true; Floor(l); Sfx("car_door_c", 0.35f); }
-                else { bool up = l.Y > (l.Low + l.High) / 2; Rooftops.On = up ? l.HighOn : l.LowOn; Rooftops.Aloft = Rooftops.On != null; var at = l.To; at.y = Rooftops.On?.Y ?? 0; You.transform.position = upLast = at; l.Floor.Area = new Rect(-99999, -99999, 1, 1); l.Armed = false; if (up && l.Which == 1 && Save.First("towertop")) { Save[Need.Fun] += 35; Toast("The top of the tower. The whole city's at your feet."); } }
+                else { bool up = l.Y > (l.Low + l.High) / 2; Rooftops.On = up ? l.HighOn : l.LowOn; Rooftops.Aloft = Rooftops.On != null; var at = l.To; at.y = Rooftops.On?.Y ?? (l.Rack ? Abroad.H(at.x, at.z) : 0); You.transform.position = upLast = at; l.Floor.Area = new Rect(-99999, -99999, 1, 1); l.Armed = false; if (up && l.Which == 1 && Save.First("towertop")) { Save[Need.Fun] += 35; Toast("The top of the tower. The whole city's at your feet."); } }
                 return;
             }
             if (l.Riding)
@@ -69,17 +69,17 @@ namespace PocketPet
                 l.Riding = false; AirSounds.Ride("lift", 0); Sfx("car_door_b", 0.3f); Go(l, You.transform.position, l.Gate(l.Up), true); return;
             }
             // Waiting. It comes to the end you're at, while you're still a way off.
-            if (Flat(me - l.Gate(me.y > (l.Low + l.High) / 2)).sqrMagnitude > half * half) return;
-            bool high = me.y > (l.Low + l.High) / 2; float want = high ? l.High : l.Low; if (l.Low > 1 && me.y < l.Low - 5) return;
+            if (Flat(me - l.Gate(me.y > l.Mid)).sqrMagnitude > half * half) return;
+            bool high = me.y > l.Mid; float want = high ? l.High : l.Low; if (l.Low > 1 && me.y < l.Low - 5) return;
             var gate = l.Gate(high); float far = Flat(me - gate).magnitude; if (Mathf.Abs(me.y - gate.y) > 2) return;
             if (!l.Armed) { if (far > 2.2f) l.Armed = true; return; }
-            if (Mathf.Abs(l.Y - want) > 0.001f) { l.Y = Mathf.MoveTowards(l.Y, want, l.Pace * 1.6f * dt); Place(l); return; }
+            if (l.Rack && Mathf.Abs(l.Y - want) > 130) l.Y = want + (high ? -130 : 130); if (Mathf.Abs(l.Y - want) > 0.001f) { l.Y = Mathf.MoveTowards(l.Y, want, l.Pace * 1.6f * dt); Place(l); return; }
             if (far > 1.5f || !You.Moving || You.OnPath || You.Current != null || OnLadder || Leaping || Vector3.Dot(You.Heading.normalized, Flat(l.Cab.position - me).normalized) < 0.5f) return;
             if (Speed == 0) SetSpeed(1); gunOut = false; Go(l, me, l.At(l.Y), false);
         }
 
         static void Go(TowerLift l, Vector3 from, Vector3 to, bool outOf) { l.Glide = 0; l.Out = outOf; from.y = to.y; l.From = from; l.To = to; }
 
-        static void Floor(TowerLift l) { var c = l.Cab.position; l.Floor.Y = l.Y + 0.02f; l.Floor.Area = new Rect(c.x - 0.95f, c.z - 0.95f, 1.9f, 1.9f); }
+        static void Floor(TowerLift l) { var c = l.Cab.position; l.Floor.Y = (l.Rack ? c.y : l.Y) + 0.02f; l.Floor.Area = new Rect(c.x - 0.95f, c.z - 0.95f, 1.9f, 1.9f); }
     }
 }
