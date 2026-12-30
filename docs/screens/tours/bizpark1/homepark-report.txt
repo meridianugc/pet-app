@@ -4,15 +4,15 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 130 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    karts ride Garage to Shop took 9.0 s
+ok    karts ride Garage to Shop took 8.6 s
 ok    up in biz:karts
 ok    room to step out in biz:karts at 2.0, 4.5
-ok    karts ride Shop to Garage took 12.4 s
+ok    karts ride Shop to Garage took 12.6 s
 ok    back at the cars
-ok    karts ride Garage to Shop took 9.9 s
+ok    karts ride Garage to Shop took 10.1 s
 ok    up in biz:hawks
 ok    room to step out in biz:hawks at 2.0, 4.5
-ok    karts ride Shop to Garage took 12.5 s
+ok    karts ride Shop to Garage took 12.3 s
 ok    back at the cars
 ok    walked out to the street
 131 Golden Ace garage, ground over the hall 0.0 to 0.0
@@ -21,10 +21,10 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 131 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    casino ride Garage to Shop took 8.7 s
+ok    casino ride Garage to Shop took 9.1 s
 ok    up in biz:casino
 ok    room to step out in biz:casino at 2.0, 4.5
-ok    casino ride Shop to Garage took 12.7 s
+ok    casino ride Shop to Garage took 12.3 s
 ok    back at the cars
 ok    walked out to the street
 132 Fairway Club garage, ground over the hall 0.0 to 0.0
@@ -33,10 +33,10 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 132 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    golf ride Garage to Shop took 9.0 s
+ok    golf ride Garage to Shop took 8.8 s
 ok    up in biz:golf
 ok    room to step out in biz:golf at 2.0, 4.5
-ok    golf ride Shop to Garage took 12.4 s
+ok    golf ride Shop to Garage took 12.6 s
 ok    back at the cars
 ok    walked out to the street
 133 Daily Grind garage, ground over the hall 0.0 to 0.0
@@ -45,7 +45,7 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 133 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    coffee ride Garage to Shop took 9.0 s
+ok    coffee ride Garage to Shop took 8.9 s
 ok    up in biz:coffee
 ok    room to step out in biz:coffee at 2.0, 4.5
 ok    coffee ride Shop to Garage took 12.4 s
@@ -60,7 +60,7 @@ ok    buttons come up
 ok    pets ride Garage to Shop took 8.9 s
 ok    up in biz:pets
 ok    room to step out in biz:pets at 2.0, 4.5
-ok    pets ride Shop to Garage took 12.6 s
+ok    pets ride Shop to Garage took 12.5 s
 ok    back at the cars
 ok    walked out to the street
 135 Bloom & Co.  ·  Serenity Spa garage, ground over the hall 0.0 to 0.0
@@ -69,15 +69,15 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 135 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    flowers ride Garage to Shop took 9.0 s
+ok    flowers ride Garage to Shop took 8.7 s
 ok    up in biz:flowers
 ok    room to step out in biz:flowers at 2.0, 4.5
 ok    flowers ride Shop to Garage took 12.4 s
 ok    back at the cars
-ok    flowers ride Garage to Shop took 10.2 s
+ok    flowers ride Garage to Shop took 10.1 s
 ok    up in biz:spa
 ok    room to step out in biz:spa at 2.0, 4.5
-ok    flowers ride Shop to Garage took 12.7 s
+ok    flowers ride Shop to Garage took 12.1 s
 ok    back at the cars
 ok    walked out to the street
 136 Lockbox  ·  Brightline garage, ground over the hall 0.0 to 0.0
@@ -89,12 +89,12 @@ ok    buttons come up
 ok    storage ride Garage to Shop took 8.9 s
 ok    up in biz:storage
 ok    room to step out in biz:storage at 2.0, 4.5
-ok    storage ride Shop to Garage took 12.6 s
+ok    storage ride Shop to Garage took 12.5 s
 ok    back at the cars
-ok    storage ride Garage to Shop took 9.9 s
+ok    storage ride Garage to Shop took 10.2 s
 ok    up in biz:logistics
 ok    room to step out in biz:logistics at 2.0, 4.5
-ok    storage ride Shop to Garage took 12.5 s
+ok    storage ride Shop to Garage took 12.4 s
 ok    back at the cars
 ok    walked out to the street
 137 Channel 9 garage, ground over the hall 0.0 to 0.0
@@ -103,10 +103,10 @@ ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 137 bay 2, feet -4.4
 ok    walked to the elevator
 ok    buttons come up
-ok    news ride Garage to Shop took 8.7 s
+ok    news ride Garage to Shop took 8.6 s
 ok    up in biz:news
 ok    room to step out in biz:news at 2.0, 4.5
-ok    news ride Shop to Garage took 12.5 s
+ok    news ride Shop to Garage took 12.4 s
 ok    back at the cars
 ok    walked out to the street
 138 Lumen Labs garage, ground over the hall 0.0 to 0.0
@@ -118,19 +118,19 @@ ok    buttons come up
 ok    lumen ride Garage to Shop took 8.7 s
 ok    up in biz:lumen
 ok    room to step out in biz:lumen at 2.0, 4.5
-ok    lumen ride Shop to Garage took 12.5 s
+ok    lumen ride Shop to Garage took 12.4 s
 ok    back at the cars
 ok    walked out to the street
 139 Maple Trust garage, ground over the hall 0.0 to 0.0
 ok    room to drive in: ahead True, from the left True, the right True, straight on True
 ok    drove in, 0 bumps
 ok    park button: Park in bay 3, garage 139 bay 2, feet -4.4
-WRONG walked to the elevator
+ok    walked to the elevator
 ok    buttons come up
-ok    bank ride Garage to Shop took 8.4 s
+ok    bank ride Garage to Shop took 8.5 s
 ok    up in biz:bank
 ok    room to step out in biz:bank at 2.0, 4.5
-ok    bank ride Shop to Garage took 12.7 s
+ok    bank ride Shop to Garage took 12.5 s
 ok    back at the cars
 ok    walked out to the street
-1 WRONG
+ALL OK
