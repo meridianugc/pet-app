@@ -202,7 +202,7 @@ namespace PocketPet
         {
             var p = You.transform.position; var w = wallLook; if (w.Far == null) return "nothing"; float body = Vector3.Dot(p - w.Origin, w.Forward), off = Vector3.Dot(p - w.Origin, w.Right);
             var rows = new List<string>(); for (float y = 0.1f; y < 2.8f; y += 0.2f) { float d = Near(w, off - 0.25f, off + 0.25f, p.y + y, p.y + y); rows.Add(y.ToString("0.0") + " m: " + (d > 50 ? "open" : (d - body).ToString("0.00"))); }
-            RoofMap.Look(p); return string.Join(", ", rows) + "; over you " + (RoofMap.Knows(p, 1.5f) ? RoofMap.At(p).ToString("0.0") : "not known");
+            RoofMap.Look(p); return string.Join(", ", rows) + "; body " + body.ToString("0.00") + ", seen " + (Time.time - wallLookAt).ToString("0.0") + " s ago, at " + p.ToString("0.0") + ", into " + wallInto.ToString("0.0") + "; over you " + (RoofMap.Knows(p, 1.5f) ? RoofMap.At(p).ToString("0.0") : "not known");
         }
 
         /// A wall in front of you where a person's hands and feet go, and not an open porch or the legs of a beach house.
