@@ -1,61 +1,61 @@
 PASS  bay_fin placed on a real roof  (1357.5, 11.0, 164.9)
 PASS  bay_fin: Prone shows
 PASS  bay_fin: set up at the nest  (bay_fin)
-PASS  bay_fin: people on the street  (16 people, 7 pavements: Market Street, Seaview Avenue, Seaview Avenue, Bluff Avenue, Bluff Avenue, Tunnel Road, Tunnel Road)
+PASS  bay_fin: people on the street  (17 people, 6 pavements: Market Street, Seaview Avenue, Seaview Avenue, Bluff Avenue, Tunnel Road, Tunnel Road)
 PASS  bay_fin: people on the ground  (0.00 m off)
 PASS  bay_fin: contract
 PASS  zoom slider: top = most power  (14.0x of 14)
 PASS  zoom slider: middle is between steps  (5.8x)
 PASS  zoom slider: bottom = wide view
-PASS  bay_fin: back on the roof  (1357.5, 11.1, 166.4)
-FAIL  bay_old placed on a real roof  (1011.8, 22.2, -149.4 (not checked))
+PASS  bay_fin: back on the roof  (1357.5, 11.0, 166.4)
+PASS  bay_old placed on a real roof  (1000.5, 18.7, 30.1)
 PASS  bay_old: Prone shows
-FAIL  bay_old: set up at the nest  (roof_1012_-151)
-PASS  bay_old: people on the street  (16 people, 12 pavements: Wharf Avenue, Wharf Avenue, Copper Avenue, Old Town Row, Old Town Row, Foundry Street, Exchange Avenue, Exchange Avenue, Foundry Street, Tunnel Road, Tunnel Road, Foundry Street)
+PASS  bay_old: set up at the nest  (bay_old)
+PASS  bay_old: people on the street  (16 people, 3 pavements: Tunnel Road, Wharf Avenue, Copper Avenue)
 PASS  bay_old: people on the ground  (0.00 m off)
 PASS  bay_old: contract
-PASS  bay_old: back on the roof  (1011.8, 22.2, -150.9)
-FAIL  palm_strip placed on a real roof  (572.6, 18.7, -619.2 (not checked))
+PASS  bay_old: back on the roof  (1000.5, 18.8, 28.6)
+PASS  palm_strip placed on a real roof  (712.6, 8.5, -623.1)
 PASS  palm_strip: Prone shows
-FAIL  palm_strip: set up at the nest  (roof_572_-619)
-PASS  palm_strip: people on the street  (15 people, 11 pavements: Shore Boulevard, Harbor Avenue, Harbor Avenue, Coast Highway, Coast Highway, Loop 1 Service Road, Loop 1 Service Road, Union Avenue, Union Avenue, Harbor Boulevard, Harbor Boulevard)
+PASS  palm_strip: set up at the nest  (palm_strip)
+PASS  palm_strip: people on the street  (16 people, 3 pavements: Harbor Avenue, Coast Highway, Coast Highway)
 PASS  palm_strip: people on the ground  (0.00 m off)
 PASS  palm_strip: contract
-FAIL  palm_strip: back on the roof  (571.1, 17.9, -619.2)
-FAIL  palm_surf placed on a real roof  (-91.9, 5.4, -557.4 (not checked))
+PASS  palm_strip: back on the roof  (711.1, 8.5, -623.1)
+PASS  palm_surf placed on a real roof  (254.2, 5.6, -630.9)
 PASS  palm_surf: Prone shows
-FAIL  palm_surf: set up at the nest  (roof_-91_-557)
-PASS  palm_surf: people on the street  (18 people, 6 pavements: Surfside Avenue, Surfside Avenue, Sunset Boulevard, Sunset Boulevard, Shore Boulevard, Shore Boulevard)
+PASS  palm_surf: set up at the nest  (palm_surf)
+PASS  palm_surf: people on the street  (17 people, 2 pavements: Shore Boulevard, Shore Boulevard)
 PASS  palm_surf: people on the ground  (0.00 m off)
 PASS  palm_surf: contract
-PASS  palm_surf: back on the roof  (-90.4, 4.7, -557.4)
-PASS  pine_main placed on a real roof  (-1430.9, 7.8, 316.4)
+PASS  palm_surf: back on the roof  (254.2, 5.7, -629.4)
+PASS  pine_main placed on a real roof  (-1430.9, 7.7, 316.4)
 PASS  pine_main: Prone shows
 PASS  pine_main: set up at the nest  (pine_main)
 PASS  pine_main: people on the street  (16 people, 2 pavements: Lodge Road, Lodge Road)
 PASS  pine_main: people on the ground  (0.00 m off)
 PASS  pine_main: contract
 PASS  pine_main: back on the roof  (-1429.4, 7.8, 316.4)
-PASS  flats placed on a real roof  (186.0, 7.4, -121.6)
+PASS  flats placed on a real roof  (186.0, 7.1, -121.6)
 PASS  flats: Prone shows
 PASS  flats: set up at the nest  (flats)
-PASS  flats: people on the street  (16 people, 14 pavements: Downtown Avenue, Route 9, Route 9, Route 9, Route 9, Auto Row, Maple Lane, Auto Row, Maple Lane, Route 9, Route 9, Summit Road, Summit Road, Grand Avenue)
+PASS  flats: people on the street  (18 people, 14 pavements: Downtown Avenue, Route 9, Route 9, Route 9, Route 9, Auto Row, Maple Lane, Auto Row, Maple Lane, Route 9, Route 9, Grand Avenue, Summit Road, Summit Road)
 PASS  flats: people on the ground  (0.00 m off)
 PASS  flats: contract
-PASS  flats: back on the roof  (186.0, 7.5, -123.1)
+PASS  flats: back on the roof  (186.0, 7.2, -123.1)
 PASS  mainst placed on a real roof  (103.2, 8.1, -54.2)
 PASS  mainst: Prone shows
 PASS  mainst: set up at the nest  (mainst)
-PASS  mainst: people on the street  (16 people, 9 pavements: Downtown Avenue, Auto Row, Main Street, Auto Row, Hillcrest Road, Hillcrest Road, Willow Circle, Willow Circle, Route 9)
+PASS  mainst: people on the street  (17 people, 9 pavements: Downtown Avenue, Auto Row, Main Street, Auto Row, Hillcrest Road, Hillcrest Road, Willow Circle, Willow Circle, Route 9)
 PASS  mainst: people on the ground  (0.00 m off)
 PASS  mainst: contract
 PASS  mainst: back on the roof  (104.1, 8.1, -53.0)
 PASS  city placed on a real roof  (460.1, 51.4, -50.6)
 PASS  city: Prone shows
 PASS  city: set up at the nest  (city)
-PASS  city: people on the street  (16 people, 12 pavements: Downtown Avenue, 1st Street, Downtown Avenue, Liberty Avenue, Hillcrest Road, Hillcrest Road, 1st Street, Market Avenue, Market Avenue, Willow Circle, Willow Circle, 4th Street)
+PASS  city: people on the street  (15 people, 12 pavements: Downtown Avenue, 1st Street, Downtown Avenue, Liberty Avenue, Hillcrest Road, Hillcrest Road, 1st Street, Market Avenue, Market Avenue, Willow Circle, Willow Circle, 4th Street)
 PASS  city: people on the ground  (0.00 m off)
 PASS  city: contract
 PASS  city: back on the roof  (459.0, 51.6, -49.6)
-PASS  any roof: set up  (Maple City rooftop at 368.5, 25.1, -26.5 yaw 90)
-7 FAILED
+PASS  any roof: set up  (Maple City rooftop at 368.9, 25.1, -26.5 yaw 90)
+ALL PASSED

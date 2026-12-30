@@ -1,8 +1,8 @@
 reading the shapes
 fences at the edges: 24920 m, walls cut to their outline: 274
-home: 93365 shapes, 62031k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+home: 93414 shapes, 62160k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 98 s
+  rules known after 73 s
   edges tried: 303070 on foot, 293993 by car
 PASS  home, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 3 pieces over 300 m2

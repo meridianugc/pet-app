@@ -66,7 +66,7 @@ namespace PocketPet
                     if (n.P == null) break;
                     var below = n.P.Roof; yield return Go(below);
                     You.ResetAll(); Rooftops.On = null; Rooftops.Aloft = false;
-                    for (int i = 0; i < 80 && n.P != null && !n.Checked; i++) { CheckNestRoof(n); yield return null; }
+                    for (float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 60 && n.P != null && !n.Checked;) { CheckNestRoof(n); yield return null; }
                     if (n.P == null) { n.NextTry = 0; PlaceCityNest(n); }
                 }
                 Check(n.Id + " placed on a real roof", n.P != null && n.Checked, n.P != null ? At(n.P.Roof) + (n.Checked ? "" : " (not checked)") : tries.Count + " places tried");

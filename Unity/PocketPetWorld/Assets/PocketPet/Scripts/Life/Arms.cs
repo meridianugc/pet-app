@@ -527,6 +527,30 @@ namespace PocketPet
         float sights = -1;                       // how high the sights sit over the grip
         Vector3 swing; Quaternion lastEye = Quaternion.identity;
 
+        // ---------- A scope on top ----------
+
+        const float OpticUp = 0.034f;            // the middle of the glass, over the top of the gun
+        GameObject optic; float opticFor = 1;
+
+        /// Puts a scope on the gun, or takes it off (1). The stronger one is longer.
+        public void Mount(float zoom)
+        {
+            if (zoom == opticFor) return;
+            opticFor = zoom;
+            if (optic != null) { Destroy(optic); optic = null; }
+            if (zoom <= 1) return;
+            if (!looked) Look();
+            float top = Sights(), k = zoom >= 3 ? 1.3f : 1;
+            optic = new GameObject("Scope"); optic.transform.SetParent(transform, false); optic.transform.localPosition = new Vector3(0, top + OpticUp, longGun ? 0.07f : 0.03f);
+            Material dark = Shapes.Mat(Shapes.Hex("#17181B"), 0.45f), steel = Shapes.Mat(Shapes.Hex("#2B2D31"), 0.6f), glass = Shapes.Mat(Shapes.Hex("#1B3A5C"), 0.97f);
+            void Tube(float z, float wide, float len, Material m, string name) => Shapes.Cylinder(optic.transform, new Vector3(0, 0, z * k), new Vector3(wide, len * k / 2, wide), m, name).transform.localRotation = Quaternion.Euler(90, 0, 0);
+            Tube(0, 0.027f, 0.15f, dark, "Tube"); Tube(0.075f, 0.041f, 0.05f, dark, "Front bell"); Tube(0.1003f, 0.036f, 0.0012f, glass, "Front glass");
+            Tube(-0.07f, 0.036f, 0.04f, dark, "Eyepiece"); Tube(-0.0903f, 0.030f, 0.0012f, glass, "Back glass"); Tube(-0.043f, 0.034f, 0.012f, steel, "Power ring");
+            Shapes.Cylinder(optic.transform, new Vector3(0, 0.02f, 0), new Vector3(0.018f, 0.007f, 0.018f), steel, "Height knob");
+            Shapes.Cylinder(optic.transform, new Vector3(0.02f, 0, 0), new Vector3(0.018f, 0.007f, 0.018f), steel, "Wind knob").transform.localRotation = Quaternion.Euler(0, 0, 90);
+            foreach (float z in new[] { -0.03f, 0.035f }) Shapes.Box(optic.transform, new Vector3(0, -0.02f, z * k), new Vector3(0.02f, 0.03f, 0.016f), steel, "Mount");
+        }
+
         /// How high the top of the gun is, which is where you look along.
         float Sights()
         {
@@ -564,7 +588,8 @@ namespace PocketPet
             float s = longGun ? 1 : side;
             var low = longGun ? new Vector3(0.12f, -0.27f, 0.3f) : new Vector3(0.15f * s, -0.32f, 0.3f);
             var hip = longGun ? new Vector3(0.105f, -0.165f, 0.25f) : new Vector3(0.085f * s, -0.135f, 0.4f);
-            var up1 = new Vector3(0, -Sights() - 0.014f, longGun ? 0.2f : 0.42f);
+            var up1 = new Vector3(0, -Sights() - (optic != null ? OpticUp : 0.014f), longGun ? 0.2f : 0.42f);
+            if (CameraRig.Through > 0) up1.y -= 0.4f * CameraRig.Through;       // your eye is at the glass now: the scope's own picture takes over
             var at = Vector3.Lerp(Vector3.Lerp(low, hip, Mathf.Max(r, work)), up1, a);
             var grip = eye.position + look * at;
             var ahead = Quaternion.LookRotation(eye.position + look * Vector3.forward * 30 - grip, look * Vector3.up);
