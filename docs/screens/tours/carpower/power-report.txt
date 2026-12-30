@@ -39,6 +39,70 @@ ok     37 Ferrari F40 | stock 471 hp  ·  426 lb-ft, 0-60 4.0s, top 201 mph, qua
 ok     38 Lamborghini Countach LP5000 QV | stock 449 hp  ·  369 lb-ft, 0-60 4.9s, top 183 mph, quarter 12.9 at 121 | everything 1,006 hp  ·  773 lb-ft, 0-60 2.5s, top 238 mph, quarter 9.3 at 165
 ok     39 Lamborghini Aventador SVJ | stock 759 hp  ·  531 lb-ft, 0-60 2.6s, top 217 mph, quarter 10.3 at 139 | everything 1,525 hp  ·  1,004 lb-ft, 0-60 1.8s, top 280 mph, quarter 8.3 at 180
 ok     40 Bugatti Chiron | stock 1,479 hp  ·  1,180 lb-ft, 0-60 2.4s, top 261 mph, quarter 9.2 at 165 | everything 2,520 hp  ·  1,913 lb-ft, 0-60 1.8s, top 332 mph, quarter 7.8 at 202
+ok     41 Ford F-150 Lariat PowerBoost | stock 430 hp  ·  570 lb-ft, 0-60 5.3s, top 107 mph, quarter 14.0 at 100 | everything 971 hp  ·  1,203 lb-ft, 0-60 2.4s, top 139 mph, quarter 10.1 at 138
+ok     42 Ford F-150 Raptor R | stock 720 hp  ·  640 lb-ft, 0-60 3.6s, top 114 mph, quarter 12.0 at 114 | everything 1,464 hp  ·  1,224 lb-ft, 0-60 1.9s, top 148 mph, quarter 9.1 at 148
+ok     43 Ford F-250 Super Duty King Ranch | stock 500 hp  ·  1,200 lb-ft, 0-60 6.6s, top 98 mph, quarter 15.2 at 95 | everything 1,098 hp  ·  2,466 lb-ft, 0-60 3.1s, top 127 mph, quarter 11.0 at 127
+ok     44 Ford Ranger Lariat | stock 315 hp  ·  400 lb-ft, 0-60 6.0s, top 107 mph, quarter 14.7 at 94 | everything 749 hp  ·  886 lb-ft, 0-60 2.6s, top 139 mph, quarter 10.5 at 132
+ok     45 Ford Maverick Tremor | stock 250 hp  ·  277 lb-ft, 0-60 6.0s, top 109 mph, quarter 14.7 at 94 | everything 614 hp  ·  633 lb-ft, 0-60 2.5s, top 142 mph, quarter 10.4 at 133
+ok     46 Ford Bronco Raptor | stock 418 hp  ·  440 lb-ft, 0-60 5.6s, top 114 mph, quarter 14.4 at 97 | everything 949 hp  ·  933 lb-ft, 0-60 2.5s, top 148 mph, quarter 10.4 at 133
+ok     47 Ford Bronco Badlands 2-Door | stock 330 hp  ·  415 lb-ft, 0-60 6.3s, top 105 mph, quarter 15.0 at 94 | everything 779 hp  ·  913 lb-ft, 0-60 2.8s, top 137 mph, quarter 10.7 at 131
+ok     48 Ford Bronco 1969 | stock 205 hp  ·  300 lb-ft, 0-60 9.5s, top 97 mph, quarter 17.5 at 87 | everything 516 hp  ·  701 lb-ft, 0-60 4.3s, top 127 mph, quarter 12.2 at 124
+ok     49 Ford Bronco 1996 Eddie Bauer | stock 205 hp  ·  328 lb-ft, 0-60 10.4s, top 98 mph, quarter 18.1 at 79 | everything 516 hp  ·  767 lb-ft, 0-60 4.2s, top 129 mph, quarter 12.6 at 113
+ok     50 Ford Bronco Sport Badlands | stock 238 hp  ·  277 lb-ft, 0-60 5.9s, top 124 mph, quarter 14.7 at 93 | everything 588 hp  ·  637 lb-ft, 0-60 2.4s, top 162 mph, quarter 10.3 at 132
+ok     51 Chevrolet Silverado 1500 ZR2 | stock 420 hp  ·  460 lb-ft, 0-60 5.7s, top 98 mph, quarter 14.4 at 98 | everything 953 hp  ·  975 lb-ft, 0-60 2.6s, top 127 mph, quarter 10.4 at 127
+ok     52 Chevrolet Colorado ZR2 | stock 310 hp  ·  430 lb-ft, 0-60 7.1s, top 99 mph, quarter 15.6 at 92 | everything 739 hp  ·  955 lb-ft, 0-60 3.1s, top 129 mph, quarter 11.1 at 128
+ok     53 Chevrolet C10 1970 | stock 255 hp  ·  355 lb-ft, 0-60 8.6s, top 108 mph, quarter 16.7 at 93 | everything 625 hp  ·  809 lb-ft, 0-60 4.0s, top 141 mph, quarter 11.7 at 132
+ok     54 Chevrolet K5 Blazer 1972 | stock 175 hp  ·  290 lb-ft, 0-60 11.0s, top 96 mph, quarter 18.5 at 77 | everything 448 hp  ·  689 lb-ft, 0-60 4.4s, top 127 mph, quarter 12.8 at 111
+ok     55 Chevrolet Tahoe RST | stock 420 hp  ·  460 lb-ft, 0-60 5.9s, top 124 mph, quarter 14.5 at 98 | everything 953 hp  ·  975 lb-ft, 0-60 2.7s, top 161 mph, quarter 10.5 at 135
+ok     56 GMC Sierra 1500 Denali | stock 420 hp  ·  460 lb-ft, 0-60 5.6s, top 112 mph, quarter 14.3 at 99 | everything 953 hp  ·  975 lb-ft, 0-60 2.6s, top 146 mph, quarter 10.3 at 137
+ok     57 GMC Canyon AT4X | stock 310 hp  ·  430 lb-ft, 0-60 7.3s, top 99 mph, quarter 15.8 at 91 | everything 739 hp  ·  955 lb-ft, 0-60 3.3s, top 129 mph, quarter 11.2 at 128
+ok     58 GMC Hummer EV Pickup | stock 1,000 hp  ·  1,200 lb-ft, 0-60 3.3s, top 106 mph, quarter 11.9 at 106 | everything 1,162 hp  ·  1,336 lb-ft, 0-60 2.4s, top 138 mph, quarter 10.5 at 131
+ok     59 Hummer H1 Alpha | stock 300 hp  ·  520 lb-ft, 0-60 13.5s, top 83 mph, quarter 20.2 at 76 | everything 718 hp  ·  1,160 lb-ft, 0-60 6.0s, top 108 mph, quarter 14.2 at 107
+ok     60 Hummer H2 | stock 393 hp  ·  415 lb-ft, 0-60 7.9s, top 99 mph, quarter 16.3 at 90 | everything 902 hp  ·  889 lb-ft, 0-60 3.6s, top 129 mph, quarter 11.7 at 124
+ok     61 Ram 1500 TRX | stock 777 hp  ·  680 lb-ft, 0-60 3.5s, top 118 mph, quarter 11.9 at 117 | everything 1,553 hp  ·  1,279 lb-ft, 0-60 1.9s, top 153 mph, quarter 9.1 at 153
+ok     62 Ram 2500 Power Wagon | stock 405 hp  ·  429 lb-ft, 0-60 8.0s, top 99 mph, quarter 16.3 at 90 | everything 925 hp  ·  915 lb-ft, 0-60 3.7s, top 129 mph, quarter 11.7 at 125
+ok     63 Jeep Wrangler Rubicon 392 | stock 470 hp  ·  470 lb-ft, 0-60 4.5s, top 112 mph, quarter 13.2 at 105 | everything 1,044 hp  ·  977 lb-ft, 0-60 2.1s, top 146 mph, quarter 9.6 at 143
+ok     64 Jeep Wrangler Rubicon 2-Door | stock 285 hp  ·  260 lb-ft, 0-60 7.3s, top 99 mph, quarter 15.8 at 92 | everything 688 hp  ·  584 lb-ft, 0-60 3.3s, top 129 mph, quarter 11.2 at 129
+ok     65 Jeep Gladiator Rubicon | stock 285 hp  ·  260 lb-ft, 0-60 8.0s, top 97 mph, quarter 16.4 at 88 | everything 688 hp  ·  584 lb-ft, 0-60 3.5s, top 126 mph, quarter 11.6 at 123
+ok     66 Jeep CJ-7 Renegade 1980 | stock 110 hp  ·  210 lb-ft, 0-60 13.8s, top 85 mph, quarter 20.3 at 72 | everything 292 hp  ·  517 lb-ft, 0-60 5.5s, top 113 mph, quarter 13.9 at 105
+ok     67 Jeep Willys MB 1943 | stock 60 hp  ·  105 lb-ft, 0-40 17.0s, top 65 mph, quarter 28.1 at 57 | everything 165 hp  ·  267 lb-ft, 0-60 11.3s, top 87 mph, quarter 18.7 at 85
+ok     68 Jeep Cherokee Sport 1998 | stock 190 hp  ·  225 lb-ft, 0-60 8.4s, top 112 mph, quarter 16.7 at 86 | everything 482 hp  ·  530 lb-ft, 0-60 3.6s, top 147 mph, quarter 11.6 at 124
+ok     69 Jeep Grand Cherokee Trackhawk | stock 707 hp  ·  645 lb-ft, 0-60 3.5s, top 180 mph, quarter 11.7 at 121 | everything 1,443 hp  ·  1,238 lb-ft, 0-60 1.8s, top 234 mph, quarter 8.8 at 161
+ok     70 Jeep Grand Wagoneer 1989 | stock 144 hp  ·  280 lb-ft, 0-60 13.6s, top 94 mph, quarter 19.9 at 72 | everything 375 hp  ·  676 lb-ft, 0-60 5.1s, top 124 mph, quarter 13.7 at 104
+ok     71 Jeep Grand Wagoneer | stock 510 hp  ·  500 lb-ft, 0-60 5.0s, top 130 mph, quarter 13.7 at 102 | everything 1,115 hp  ·  1,024 lb-ft, 0-60 2.3s, top 169 mph, quarter 10.0 at 139
+ok     72 Jeep Renegade Trailhawk | stock 177 hp  ·  200 lb-ft, 0-60 9.0s, top 118 mph, quarter 17.2 at 85 | everything 452 hp  ·  474 lb-ft, 0-60 3.8s, top 156 mph, quarter 11.9 at 122
+ok     73 Toyota Land Cruiser FJ40 1977 | stock 135 hp  ·  210 lb-ft, 0-60 16.0s, top 84 mph, quarter 21.8 at 72 | everything 353 hp  ·  510 lb-ft, 0-60 6.7s, top 111 mph, quarter 14.9 at 104
+ok     74 Toyota Land Cruiser 250 | stock 326 hp  ·  465 lb-ft, 0-60 7.7s, top 107 mph, quarter 16.1 at 93 | everything 771 hp  ·  1,025 lb-ft, 0-60 3.6s, top 139 mph, quarter 11.4 at 129
+ok     75 Toyota Land Cruiser 300 GR Sport | stock 409 hp  ·  479 lb-ft, 0-60 6.7s, top 130 mph, quarter 15.2 at 97 | everything 932 hp  ·  1,020 lb-ft, 0-60 3.2s, top 169 mph, quarter 10.9 at 134
+ok     76 Toyota Land Cruiser 80 1994 | stock 212 hp  ·  275 lb-ft, 0-60 11.3s, top 109 mph, quarter 18.8 at 80 | everything 531 hp  ·  640 lb-ft, 0-60 4.9s, top 143 mph, quarter 13.1 at 115
+ok     77 Toyota FJ Cruiser | stock 260 hp  ·  271 lb-ft, 0-60 7.6s, top 110 mph, quarter 16.1 at 90 | everything 635 hp  ·  616 lb-ft, 0-60 3.3s, top 144 mph, quarter 11.3 at 127
+ok     78 Toyota SR5 4x4 Pickup 1985 | stock 116 hp  ·  140 lb-ft, 0-60 13.9s, top 95 mph, quarter 20.5 at 74 | everything 307 hp  ·  344 lb-ft, 0-60 5.8s, top 126 mph, quarter 14.0 at 107
+ok     79 Toyota 4Runner TRD Pro | stock 326 hp  ·  465 lb-ft, 0-60 7.2s, top 112 mph, quarter 15.7 at 91 | everything 771 hp  ·  1,025 lb-ft, 0-60 3.2s, top 146 mph, quarter 11.2 at 127
+ok     80 Toyota Sequoia Capstone | stock 437 hp  ·  583 lb-ft, 0-60 5.7s, top 107 mph, quarter 14.4 at 98 | everything 984 hp  ·  1,227 lb-ft, 0-60 2.5s, top 139 mph, quarter 10.4 at 134
+ok     81 Toyota Tacoma TRD Off-Road | stock 278 hp  ·  317 lb-ft, 0-60 7.0s, top 110 mph, quarter 15.6 at 90 | everything 673 hp  ·  715 lb-ft, 0-60 2.9s, top 143 mph, quarter 11.0 at 126
+ok     82 Toyota Tundra TRD Pro | stock 437 hp  ·  583 lb-ft, 0-60 5.7s, top 107 mph, quarter 14.4 at 98 | everything 984 hp  ·  1,227 lb-ft, 0-60 2.6s, top 139 mph, quarter 10.4 at 134
+ok     83 Lexus GX 550 Overtrail | stock 349 hp  ·  479 lb-ft, 0-60 6.2s, top 110 mph, quarter 14.9 at 93 | everything 817 hp  ·  1,046 lb-ft, 0-60 2.6s, top 143 mph, quarter 10.7 at 130
+ok     84 Lexus GX 470 | stock 263 hp  ·  323 lb-ft, 0-60 7.8s, top 110 mph, quarter 16.2 at 88 | everything 642 hp  ·  733 lb-ft, 0-60 3.3s, top 144 mph, quarter 11.4 at 124
+ok     85 Lexus GX 460 | stock 301 hp  ·  329 lb-ft, 0-60 7.8s, top 110 mph, quarter 16.2 at 90 | everything 721 hp  ·  734 lb-ft, 0-60 3.5s, top 143 mph, quarter 11.5 at 126
+ok     86 Lexus LX 600 | stock 409 hp  ·  479 lb-ft, 0-60 6.7s, top 130 mph, quarter 15.2 at 97 | everything 932 hp  ·  1,020 lb-ft, 0-60 3.2s, top 169 mph, quarter 10.9 at 134
+ok     87 Mercedes-AMG G 63 | stock 577 hp  ·  627 lb-ft, 0-60 4.2s, top 137 mph, quarter 12.8 at 108 | everything 1,231 hp  ·  1,254 lb-ft, 0-60 2.0s, top 178 mph, quarter 9.5 at 145
+ok     88 Mercedes-AMG G 63 4x4 Squared | stock 577 hp  ·  627 lb-ft, 0-60 5.0s, top 130 mph, quarter 13.7 at 103 | everything 1,231 hp  ·  1,254 lb-ft, 0-60 2.4s, top 169 mph, quarter 10.1 at 138
+ok     89 Land Rover Range Rover P530 | stock 523 hp  ·  553 lb-ft, 0-60 4.4s, top 155 mph, quarter 13.0 at 108 | everything 1,138 hp  ·  1,127 lb-ft, 0-60 2.0s, top 202 mph, quarter 9.5 at 146
+ok     90 Land Rover Defender 110 P400 | stock 395 hp  ·  406 lb-ft, 0-60 5.8s, top 119 mph, quarter 14.4 at 100 | everything 906 hp  ·  869 lb-ft, 0-60 2.7s, top 155 mph, quarter 10.4 at 138
+ok     91 Land Rover Defender 90 1997 | stock 182 hp  ·  233 lb-ft, 0-60 11.2s, top 90 mph, quarter 18.8 at 79 | everything 464 hp  ·  551 lb-ft, 0-60 4.8s, top 119 mph, quarter 13.0 at 114
+ok     92 Ineos Grenadier | stock 281 hp  ·  331 lb-ft, 0-60 8.6s, top 99 mph, quarter 16.8 at 84 | everything 679 hp  ·  745 lb-ft, 0-60 3.6s, top 129 mph, quarter 11.9 at 118
+ok     93 Tesla Cybertruck Cyberbeast | stock 834 hp  ·  930 lb-ft, 0-60 2.6s, top 131 mph, quarter 10.8 at 126 | everything 982 hp  ·  1,045 lb-ft, 0-60 2.1s, top 170 mph, quarter 9.9 at 139
+ok     94 Rivian R1T Quad Motor | stock 835 hp  ·  908 lb-ft, 0-60 3.0s, top 125 mph, quarter 11.2 at 125 | everything 983 hp  ·  1,020 lb-ft, 0-60 2.2s, top 163 mph, quarter 10.0 at 138
+ok     95 Rivian R1S Quad Motor | stock 835 hp  ·  908 lb-ft, 0-60 3.0s, top 125 mph, quarter 11.2 at 125 | everything 983 hp  ·  1,020 lb-ft, 0-60 2.2s, top 163 mph, quarter 10.0 at 138
+ok     96 Cadillac Escalade-V | stock 682 hp  ·  653 lb-ft, 0-60 4.4s, top 125 mph, quarter 12.7 at 114 | everything 1,404 hp  ·  1,263 lb-ft, 0-60 2.2s, top 163 mph, quarter 9.5 at 152
+ok     97 Lincoln Navigator | stock 440 hp  ·  510 lb-ft, 0-60 5.9s, top 112 mph, quarter 14.5 at 99 | everything 990 hp  ·  1,072 lb-ft, 0-60 2.7s, top 146 mph, quarter 10.5 at 136
+ok     98 International Scout II 1979 | stock 163 hp  ·  292 lb-ft, 0-60 11.8s, top 95 mph, quarter 19.1 at 78 | everything 420 hp  ·  698 lb-ft, 0-60 4.9s, top 125 mph, quarter 13.2 at 112
+ok     99 Suzuki Jimny | stock 101 hp  ·  96 lb-ft, 0-60 12.0s, top 90 mph, quarter 19.1 at 75 | everything 270 hp  ·  238 lb-ft, 0-60 4.6s, top 120 mph, quarter 13.1 at 109
+ok     100 Nissan Frontier PRO-4X | stock 310 hp  ·  281 lb-ft, 0-60 7.3s, top 120 mph, quarter 15.7 at 93 | everything 739 hp  ·  624 lb-ft, 0-60 3.3s, top 156 mph, quarter 11.2 at 130
+ok     101 Nissan Titan PRO-4X | stock 400 hp  ·  413 lb-ft, 0-60 6.4s, top 115 mph, quarter 15.0 at 95 | everything 915 hp  ·  882 lb-ft, 0-60 2.9s, top 150 mph, quarter 10.8 at 131
+ok     102 Nissan Armada PRO-4X | stock 425 hp  ·  516 lb-ft, 0-60 6.0s, top 124 mph, quarter 14.7 at 96 | everything 962 hp  ·  1,091 lb-ft, 0-60 2.7s, top 161 mph, quarter 10.6 at 132
+ok     103 Honda Ridgeline Sport | stock 280 hp  ·  262 lb-ft, 0-60 6.2s, top 112 mph, quarter 14.9 at 93 | everything 677 hp  ·  590 lb-ft, 0-60 2.6s, top 146 mph, quarter 10.6 at 131
+ok     104 Hyundai Santa Cruz XRT | stock 281 hp  ·  311 lb-ft, 0-60 6.0s, top 130 mph, quarter 14.7 at 96 | everything 679 hp  ·  700 lb-ft, 0-60 2.6s, top 169 mph, quarter 10.4 at 135
 Mustang with only Turbo: 774 hp  ·  647 lb-ft, 0-60 3.2s, top 196 mph, quarter 10.7 at 140, stops 14.2, grip 1.10
 Mustang with only Supercharger: 724 hp  ·  605 lb-ft, 0-60 3.3s, top 191 mph, quarter 10.9 at 137, stops 14.2, grip 1.10
 Mustang with only Camshaft: 545 hp  ·  444 lb-ft, 0-60 3.9s, top 171 mph, quarter 11.9 at 125, stops 14.2, grip 1.10
@@ -56,9 +120,9 @@ ok     Mustang Dark Horse stock: 0-60 driven in 4.20, worked out 4.10
 ok     Mustang Dark Horse stock: top 166 mph; from 158 it climbs to 165, from 171 it falls to 166
        Mustang Dark Horse stock (rwd): in a bend it pulls 1.37 g on the gas, 1.27 g off it
        Mustang Dark Horse stock: stops from 60 in 84 ft
-ok     Mustang Dark Horse with everything: 0-60 driven in 2.25, worked out 2.13
+ok     Mustang Dark Horse with everything: 0-60 driven in 2.27, worked out 2.13
 ok     Mustang Dark Horse with everything: top 216 mph; from 205 it climbs to 216, from 222 it falls to 216
-       Mustang Dark Horse with everything (rwd): in a bend it pulls 2.60 g on the gas, 2.06 g off it
+       Mustang Dark Horse with everything (rwd): in a bend it pulls 2.60 g on the gas, 2.09 g off it
        Mustang Dark Horse with everything: stops from 60 in 58 ft
 ok     Countach LP5000 QV stock: 0-60 driven in 5.03, worked out 4.90
 ok     Countach LP5000 QV stock: top 183 mph; from 174 it climbs to 176, from 188 it falls to 187
@@ -68,7 +132,7 @@ ok     Countach LP5000 QV with everything: 0-60 driven in 2.58, worked out 2.45
 ok     Countach LP5000 QV with everything: top 238 mph; from 226 it climbs to 233, from 245 it falls to 238
        Countach LP5000 QV with everything (rwd): in a bend it pulls 2.61 g on the gas, 2.07 g off it
        Countach LP5000 QV with everything: stops from 60 in 56 ft
-ok     Chiron stock: 0-60 driven in 2.50, worked out 2.40
+ok     Chiron stock: 0-60 driven in 2.53, worked out 2.40
 ok     Chiron stock: top 261 mph; from 248 it climbs to 255, from 269 it falls to 261
        Chiron stock (awd): in a bend it pulls 1.50 g on the gas, 1.50 g off it
        Chiron stock: stops from 60 in 81 ft
@@ -82,15 +146,15 @@ ok     Wagon stock: top 112 mph; from 106 it climbs to 108, from 115 it falls to
        Wagon stock: stops from 60 in 87 ft
 ok     Wagon with everything: 0-60 driven in 4.33, worked out 4.20
 ok     Wagon with everything: top 149 mph; from 141 it climbs to 147, from 153 it falls to 149
-       Wagon with everything (fwd): in a bend it pulls 2.05 g on the gas, 2.00 g off it
+       Wagon with everything (fwd): in a bend it pulls 2.05 g on the gas, 1.97 g off it
        Wagon with everything: stops from 60 in 58 ft
 ok     Hatch GT stock: 0-60 driven in 6.13, worked out 5.99
 ok     Hatch GT stock: top 150 mph; from 143 it climbs to 144, from 155 it falls to 154
        Hatch GT stock (fwd): in a bend it pulls 1.14 g on the gas, 1.24 g off it
        Hatch GT stock: stops from 60 in 82 ft
-ok     Hatch GT with everything: 0-60 driven in 3.07, worked out 2.94
+ok     Hatch GT with everything: 0-60 driven in 3.03, worked out 2.94
 ok     Hatch GT with everything: top 197 mph; from 187 it climbs to 194, from 202 it falls to 196
-       Hatch GT with everything (fwd): in a bend it pulls 2.24 g on the gas, 2.04 g off it
+       Hatch GT with everything (fwd): in a bend it pulls 2.24 g on the gas, 2.05 g off it
        Hatch GT with everything: stops from 60 in 56 ft
 ok     WRX STI stock: 0-60 driven in 5.13, worked out 4.99
 ok     WRX STI stock: top 159 mph; from 151 it climbs to 153, from 164 it falls to 163
@@ -104,8 +168,8 @@ ok     Sprinter Trueno AE86 stock: 0-60 driven in 8.35, worked out 8.19
 ok     Sprinter Trueno AE86 stock: top 124 mph; from 118 it climbs to 119, from 128 it falls to 127
        Sprinter Trueno AE86 stock (rwd): in a bend it pulls 1.30 g on the gas, 1.25 g off it
        Sprinter Trueno AE86 stock: stops from 60 in 76 ft
-ok     Sprinter Trueno AE86 with everything: 0-60 driven in 3.67, worked out 3.53
+ok     Sprinter Trueno AE86 with everything: 0-60 driven in 3.65, worked out 3.53
 ok     Sprinter Trueno AE86 with everything: top 165 mph; from 156 it climbs to 164, from 170 it falls to 165
-       Sprinter Trueno AE86 with everything (rwd): in a bend it pulls 2.49 g on the gas, 2.02 g off it
+       Sprinter Trueno AE86 with everything (rwd): in a bend it pulls 2.49 g on the gas, 2.03 g off it
        Sprinter Trueno AE86 with everything: stops from 60 in 53 ft
 wrong: 0
