@@ -254,6 +254,9 @@ namespace PocketPet
         public int[] throwables = new int[3];       // grenades, Molotovs, flashbangs you carry
         public int knife = -1;                       // the one on your belt, -1 = none
         public List<int> silenced = new List<int>(); // guns with a silencer on the barrel
+        public List<int> kitGuns = new List<int>(), kitParts = new List<int>();     // the parts on each gun you've built (GunKit.cs)
+        public int kitOwned;                         // the parts you've bought
+        public int plates = 3;                       // spare armor plates in your vest
         public float bloodOn;                        // 0..1, how much of somebody else's blood is on your clothes
         public int trunkBodies;
         public int[] ammo = new int[4];              // rounds by kind: pistol, SMG, shells, rifle

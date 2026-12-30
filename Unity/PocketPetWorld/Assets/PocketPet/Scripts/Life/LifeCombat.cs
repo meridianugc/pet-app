@@ -223,6 +223,7 @@ namespace PocketPet
             WantedTick(dt);
             JobTick(dt);
             CloseHitTick();
+            BreachTick(dt, show); PlateTick(show); RadioTick(dt, show); NightTick(show); EarsTick();
             TacticsTick(dt); TossTick(); BurnTick(dt); BlindTick(); WindowTick(dt); OrderHudTick();
             RaidTick(dt);
             RangeTick(dt);
@@ -240,7 +241,7 @@ namespace PocketPet
                 statusCard.anchoredPosition = InPlane ? new Vector2(-312, -28) : InCar ? statusCard.anchoredPosition : new Vector2(0, -18);
                 SlimStatus(slim);
                 Fill(hpBar, Save.hp / 100f);
-                Fill(armorBar, Save.armorKind > 0 ? Save.armor / Arms.Armor[Save.armorKind].max : 0);
+                Fill(armorBar, ArmorFull > 0 ? Save.armor / ArmorFull : 0);
                 for (int i = 0; i < badges.Count; i++) badges[i].color = i < Save.wanted ? (Mathf.Repeat(Time.unscaledTime * 2, 1) < 0.5f || copSeen ? Hud.Gold : Shapes.Hex("#B08A2E")) : new Color(1, 1, 1, 0.16f);
                 statusNote.text = Save.wanted > 0 ? (copSeen ? "They see you!" : "Lose them " + Mathf.CeilToInt(Mathf.Max(0, LoseTime - lostFor)) + "s") : Save.armorKind > 0 ? Arms.Armor[Save.armorKind].name : "";
             }
@@ -249,7 +250,7 @@ namespace PocketPet
                 int g = rangeOn ? rangeGun : Save.gun;
                 if (g >= 0)
                 {
-                    var gun = Arms.Guns[g];
+                    var gun = MyGun(g);
                     int left = rangeOn || Deployed ? 999 : Save.ammo[gun.Ammo];
                     int inMag = magGun == g && mag >= 0 ? mag : Mathf.Min(gun.Mag, left);
                     gunText.text = gun.Name + "   " + (reloadUntil > 0 ? "reloading" : rangeOn || Deployed ? inMag + " / range" : inMag + " / " + Mathf.Max(0, left - inMag));
@@ -313,7 +314,7 @@ namespace PocketPet
             heldGun = Arms.Make(transform, gun);
             var h = heldGun.AddComponent<GunHold>();
             h.Hand = You.Look.Hand; h.Owner = You.transform;
-            heldKind = gun;
+            heldKind = gun; GunKit.Dress(heldGun, gun, rangeOn ? GunKit.AsItCame(gun) : GunKit.Of(Save, gun));
             if (Silenced(gun)) FitSilencer(heldGun, gun);
         }
 
@@ -349,8 +350,8 @@ namespace PocketPet
         void TryFire()
         {
             int g = rangeOn ? rangeGun : Save.gun;
-            if (g < 0 || !gunOut || Time.time < nextShot || reloadUntil > 0 || rollLeft > 0 || vaultAt >= 0 || dying || ComingUp) return;
-            var gun = Arms.Guns[g];
+            if (g < 0 || !gunOut || Time.time < nextShot || reloadUntil > 0 || Plating || rollLeft > 0 || vaultAt >= 0 || dying || ComingUp) return;
+            var gun = MyGun(g);
             int left = rangeOn || Deployed ? 999 : Save.ammo[gun.Ammo];
             if (magGun != g || mag < 0) { magGun = g; mag = Mathf.Min(gun.Mag, left); }
             if (mag <= 0)
@@ -388,7 +389,7 @@ namespace PocketPet
             int g = rangeOn ? rangeGun : Save.gun;
             if (g < 0) return;
             magGun = g;
-            mag = Mathf.Min(Arms.Guns[g].Mag, rangeOn || Deployed ? 999 : Save.ammo[Arms.Guns[g].Ammo]);
+            mag = Mathf.Min(MyGun(g).Mag, rangeOn || Deployed ? 999 : Save.ammo[Arms.Guns[g].Ammo]);
         }
 
         static Vector3 Muzzle(GameObject gun, Vector3 fallback)
@@ -666,7 +667,7 @@ namespace PocketPet
         /// Is the line between two people clear of buildings, trees and walls? (Cover works both ways.)
         bool Clear(Vector3 a, Vector3 b)
         {
-            if (Town == null) return true;
+            if (Town == null) return true; if (Smoked(a, b)) return false;
             // In a fight, heights count: a planter hides you crouched, not standing, and you can see through car windows.
             if (FightMap.On && !InCar && FightMap.Inside(a) && FightMap.Inside(b)) return FightMap.Clear(EyeOf(a), EyeOf(b));
             if (InTower) return true;   // open-plan floors: they see you across the room (lose them on another floor)
@@ -684,7 +685,7 @@ namespace PocketPet
         Vector3 EyeOf(Vector3 p)
         {
             float h = 1.55f;
-            if ((p - You.transform.position).sqrMagnitude < 0.02f) h -= crouchNow * 0.55f;
+            if ((p - You.transform.position).sqrMagnitude < 0.02f) { h -= crouchNow * 0.55f; p += LeanOff; }
             return new Vector3(p.x, FightMap.Ground + h, p.z);
         }
 
