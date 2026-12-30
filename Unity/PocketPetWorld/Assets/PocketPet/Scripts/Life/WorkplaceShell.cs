@@ -32,6 +32,9 @@ namespace PocketPet
         static Town.Decor Furnish(string wood, string front, string accent, string top, string seat, string leg = "#25272B", bool steel = false, int fill = 0, params string[] stock) =>
             new Town.Decor { Wood = wood, Front = front, Accent = accent, Top = top, Seat = seat, Leg = leg, Steel = steel, Fill = fill, Stock = stock.Length > 0 ? stock : null };
 
+        /// The business this room is, in the words of Basement.Shops. Null when it's a back room or somewhere else.
+        string BizKey => Id == "bowl" ? "biz:pinline" : Id != "biz" || NextBizRoom == "chop" || NextBizRoom == "yachtcabin" || NextBizId == null ? null : (NextBizRoom != null && NextBizRoom.StartsWith("row") ? "shop:" : "biz:") + NextBizId;
+
         /// How this room is finished. Rooms without an entry of their own go by what Shell is told.
         Town.RoomLook Finish(string floorKind, string floorA, string wallColor, string accent)
         {
@@ -104,6 +107,7 @@ namespace PocketPet
             windows = new Material(Shapes.Glow(Shapes.Hex("#BFE3F5")));
             var gaps = new List<Town.Gap> { new Town.Gap { Side = 2, At = 2.2f, W = 1.0f, Y1 = 2.15f } };
             if (Basement.For(HomeKey) != null) gaps.Add(new Town.Gap { Side = 3, At = HomeLift.At, W = HomeLift.Wide, Y1 = HomeLift.High });
+            look.LiftLeft = Basement.For(BizKey) != null; if (look.LiftLeft) gaps.Add(new Town.Gap { Side = 2, At = HomeLift.BizAt, W = HomeLift.Wide, Y1 = HomeLift.High });
             if (staff) gaps.Add(new Town.Gap { Side = 2, At = 6.6f, W = 0.92f, Y1 = 2.1f });
             if (Id == "pharmacy") gaps.Add(new Town.Gap { Side = 3, At = 9.4f, W = 1.0f, Y1 = 2.15f });
             if (NextBizRoom == "arena" && Id == "biz") foreach (var a in new[] { 7.8f, 11.4f }) gaps.Add(new Town.Gap { Side = 0, At = a, W = 3.3f, Y0 = 0.75f, Y1 = 2.75f, Window = true });   // over the court
@@ -132,6 +136,11 @@ namespace PocketPet
             var door = Group("Exit door", V(0, 0, 2.2f));
             Town.Fit.Door(door.transform, Vector3.zero, 270, look.Shop ? look.Frame : "#6B4A33", look.Shop, look.Shop ? "EXIT" : null, "#1F9D5C");
             Exit = MakeThing(door, "exit", "Door to Main Street", V(1.1f, 0, 2.2f), 270);
+            if (look.LiftLeft)
+            {
+                var up = Group("Elevator", V(0, 0, HomeLift.BizAt)); Elevator = HomeLift.Build(up.transform, true); Skin.LiftLeft = true;
+                MakeThing(up, "lift", "Elevator", V(1.1f, 0, HomeLift.BizAt), 270);
+            }
             Rug(V(1.5f, 0.012f, 2.2f), V(1.4f, 0.01f, 1.8f), "#5A4A3C");
             if (staff) StaffCorner();
             WallThings(look, staff);

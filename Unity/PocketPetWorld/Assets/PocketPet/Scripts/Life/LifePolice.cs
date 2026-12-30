@@ -81,7 +81,7 @@ namespace PocketPet
                 Toast("They called for backup. Wanted level " + Save.wanted + ".", true);
             }
             RoadblockTick(dt);
-            if (PlaneUp || InPlane && heli != null) SkyChase(dt); else HeliTick(dt, Save.wanted >= 4);
+            if (PlaneUp || InPlane && !suitOn && heli != null) SkyChase(dt); else HeliTick(dt, Save.wanted >= 4);
             SwatTick(dt);
         }
 

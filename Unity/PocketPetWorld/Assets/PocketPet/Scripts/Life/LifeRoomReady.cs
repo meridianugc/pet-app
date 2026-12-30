@@ -23,10 +23,10 @@ namespace PocketPet
                 w.FinishBuilding();
                 return w;
             }
-            return Start(key, false);
+            return StartRoom(key, false);
         }
 
-        Workplace Start(string key, bool slowly)
+        Workplace StartRoom(string key, bool slowly)
         {
             if (key.StartsWith("biz:"))
             {
@@ -96,7 +96,7 @@ namespace PocketPet
                 var (key, away) = outside ? NearestDoor(You.transform.position) : (null, float.MaxValue);
                 // Too far now, or another door is closer: let this one go.
                 if (warm != null && (away > WarmUntil || key != warmKey && away < WarmFrom)) { TakeDown(ref warm); warmKey = null; }
-                if (warm == null && away < WarmFrom && !(InCar && MyCar != null && Mathf.Abs(MyCar.Speed) > 6)) { warmKey = key; warm = Start(key, true); return; }
+                if (warm == null && away < WarmFrom && !(InCar && MyCar != null && Mathf.Abs(MyCar.Speed) > 6)) { warmKey = key; warm = StartRoom(key, true); return; }
             }
             if (warm == null || !warm.Unfinished) return;
             var clock = Stopwatch.StartNew(); double room = Time.unscaledDeltaTime > 0.019f ? 2 : 4;

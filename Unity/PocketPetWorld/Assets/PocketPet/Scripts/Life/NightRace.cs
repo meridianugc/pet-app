@@ -58,10 +58,12 @@ namespace PocketPet
     public class RaceDriver
     {
         public Car Car; public RaceLine Line; public float S, V, Lat, Accel, Top, Nerve = 1, Push = 1; public bool Done;
-        float aim, seen, yaw; readonly float[] safe;
+        float aim, seen, yaw; readonly float[] safe; readonly CarPower real;
 
-        public RaceDriver(Car car, RaceLine line, float accel, float top, float nerve, float lat)
+        /// With a real car's power it pulls exactly the way that car does; otherwise from accel and top alone.
+        public RaceDriver(Car car, RaceLine line, float accel, float top, float nerve, float lat, CarPower power = null)
         {
+            real = power;
             Car = car; Line = line; Accel = accel; Top = top; Nerve = nerve; Lat = aim = lat; yaw = Quaternion.LookRotation(line.Way(0)).eulerAngles.y;
             // The fastest you can be at each point and still make every bend after it.
             safe = new float[line.P.Count];
@@ -89,7 +91,8 @@ namespace PocketPet
             }
             if ((seen -= dt) <= 0) aim = RaceLine.Side;
             Lat = Mathf.MoveTowards(Lat, aim, Mathf.Min(4.5f, 0.6f + V * 0.3f) * dt);
-            V += Accel * (1 - Mathf.Clamp01(V / Mathf.Max(top, 1)) * 0.85f) * dt; V -= (0.6f + V * 0.04f) * dt;
+            if (real != null) V += (V < top ? real.Net(V / Push) * Push * Push : 0) * dt;
+            else { V += Accel * (1 - Mathf.Clamp01(V / Mathf.Max(top, 1)) * 0.85f) * dt; V -= (0.6f + V * 0.04f) * dt; }
             if (V > max) V = Mathf.Max(max, before - 11 * dt);
             V = Mathf.Clamp(V, 0, top); S += V * dt; if (S >= Line.Length - 1) { S = Line.Length - 1; Done = true; }
             var p = Line.At(S) + RaceLine.Right(Line.Way(S)) * Lat; var face = Line.Way(S + 3) ; float to = Quaternion.LookRotation(face).eulerAngles.y;

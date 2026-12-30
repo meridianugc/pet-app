@@ -14,7 +14,7 @@ namespace PocketPet
         {
             bool on = Deployed && deployMap != null && deployMap.Id.StartsWith("deploy") && !InJet;
             int th = on ? deployMap.Theme : -1;
-            string want = th == 1 ? "pines" : th == 2 ? (darkness > 0.5f ? "crickets" : "birds") : null;
+            string want = OnContract ? "pines" : th == 1 ? "pines" : th == 2 ? (darkness > 0.5f ? "crickets" : "birds") : null;
             if (want != theaterClip)
             {
                 theaterClip = want;

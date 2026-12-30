@@ -1,10 +1,10 @@
 italy: reading the shapes; fences 13393 m, walls cut to their outline: 52
-italy: 1600897 shapes, 1926934k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+italy: 1602523 shapes, 1930219k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 268 s
-  edges tried: 665237 on foot, 664756 by car
+  rules known after 167 s
+  edges tried: 666273 on foot, 665392 by car
 PASS  italy, on foot: 0 spots, about 0 m, where nothing you can see stops you
-  ground you can't get to although nothing stands on it: 691 pieces over 300 m2
+  ground you can't get to although nothing stands on it: 689 pieces over 300 m2
     28766 m2, x 2720..2900 z -9700..-9540, one spot (2720, -9700)
     4412 m2, x 2511..2606 z -9081..-9035, one spot (2511, -9081)
     3600 m2, x 1020..1080 z -10080..-10020, one spot (1020, -10080)
@@ -64,9 +64,9 @@ PASS  italy, on foot: 0 spots, about 0 m, where nothing you can see stops you
     3249 m2, x -279..-222 z -9579..-9522, one spot (-278, -9578)
     3249 m2, x -1079..-1022 z -9279..-9222, one spot (-1078, -9278)
     3249 m2, x 522..579 z -8479..-8422, one spot (522, -8478)
-    3249 m2, x 1022..1079 z -8079..-8022, one spot (1022, -8078)
+    3249 m2, x 1022..1079 z -8379..-8322, one spot (1022, -8378)
 PASS  italy, by car: 0 spots, about 0 m, where nothing you can see stops you
-  ground you can't get to although nothing stands on it: 691 pieces over 300 m2
+  ground you can't get to although nothing stands on it: 689 pieces over 300 m2
     28766 m2, x 2720..2900 z -9700..-9540, one spot (2720, -9700)
     4412 m2, x 2511..2606 z -9081..-9035, one spot (2511, -9081)
     3600 m2, x 1020..1080 z -10080..-10020, one spot (1020, -10080)

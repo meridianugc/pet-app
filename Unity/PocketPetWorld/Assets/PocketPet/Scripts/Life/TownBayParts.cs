@@ -289,8 +289,22 @@ namespace PocketPet
             }
         }
 
+        /// The stretches of a fence or a row of posts from a to b that leave the way down to a garage open.
+        static List<(Vector3 a, Vector3 b)> PastDriveways(Vector3 a, Vector3 b)
+        {
+            var l = new List<(Vector3, Vector3)>(); int n = Mathf.Max(1, Mathf.CeilToInt((b - a).magnitude / 0.25f)); int from = -1;
+            for (int i = 0; i <= n; i++)
+            {
+                var p = Vector3.Lerp(a, b, i / (float)n); bool free = !Basement.Driveway(p.x, p.z, 1.8f); if (free && from < 0) from = i;
+                if (from >= 0 && (!free || i == n)) { l.Add((Vector3.Lerp(a, b, from / (float)n), Vector3.Lerp(a, b, (free ? i : i - 1) / (float)n))); from = -1; }
+            }
+            return l;
+        }
+
         /// Upright steel bars between posts.
         static void BayFence(Kit k, Vector3 a, Vector3 b, float high, string hex = "#2A2E33", float step = 0.16f)
+        { foreach (var s in PastDriveways(a, b)) BayBars(k, s.a, s.b, high, hex, step); }
+        static void BayBars(Kit k, Vector3 a, Vector3 b, float high, string hex, float step)
         {
             var m = Pt(hex, 0.45f); var d = b - a; float len = d.magnitude; if (len < 0.3f) return; d /= len; var turn = Quaternion.LookRotation(d);
             int posts = Mathf.Max(1, Mathf.RoundToInt(len / 2.6f)); for (int i = 0; i <= posts; i++) { var p = a + d * (len * i / posts); k.Box(m, p + Vector3.up * (high / 2 + 0.05f), V(0.08f, high + 0.1f, 0.08f), turn, Vector2.one); k.Dome(m, p + Vector3.up * (high + 0.1f), 0.06f, 0.08f, 6, 2); }
@@ -300,6 +314,8 @@ namespace PocketPet
 
         /// Wire mesh between steel posts, the way yards are closed in.
         static void BayWire(Kit k, Vector3 a, Vector3 b, float high)
+        { foreach (var s in PastDriveways(a, b)) BayMesh(k, s.a, s.b, high); }
+        static void BayMesh(Kit k, Vector3 a, Vector3 b, float high)
         {
             var m = Pt("#9BA1A6", 0.55f); var d = b - a; float len = d.magnitude; if (len < 0.3f) return; d /= len;
             int posts = Mathf.Max(1, Mathf.RoundToInt(len / 3)); for (int i = 0; i <= posts; i++) { var p = a + d * (len * i / posts); k.Cyl(m, p, 0.035f, high + 0.05f, 6); }

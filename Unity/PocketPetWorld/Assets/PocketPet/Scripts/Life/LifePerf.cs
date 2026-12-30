@@ -43,7 +43,9 @@ namespace PocketPet
 
         /// Horsepower shown in the shop. Gearing, tires and weight make the car quicker without adding horsepower,
         /// so their share (Model.Chassis) is taken back out.
-        static int Horsepower(Car.Model m) => Mathf.RoundToInt(m.Accel * m.TopSpeed * 1.25f / Mathf.Max(0.5f, m.Chassis));
+        static int Horsepower(Car.Model m) => m.Real ? m.HorsesNow : Mathf.RoundToInt(m.Accel * m.TopSpeed * 1.25f / Mathf.Max(0.5f, m.Chassis));
+
+        static string PowerLine(Car.Model m) => Horsepower(m).ToString("N0") + " hp" + (m.Real ? "  ·  " + m.TorqueNow.ToString("N0") + " lb-ft" : "");
 
         /// Realistic power gains: the share of the car's stock horsepower each stage adds (Street, Sport, Race).
         /// Boost is the big one (a Race turbo kit is twin turbos, about +55%); bolt-ons add a few percent each.
@@ -72,9 +74,34 @@ namespace PocketPet
             return (hp, Mathf.Pow(hp, 0.65f) * chassis, Mathf.Pow(hp, 0.35f), chassis);
         }
 
+        /// Puts the fitted parts and any engine swap onto a car with real figures.
+        void Tune(Car.Model m)
+        {
+            var e = Pick(Engines, Look0.engine);
+            float hp = m.Hp, tq = m.Torque;
+            if (e.id != "") { hp = Mathf.Max(hp, e.hp); tq = Mathf.Max(tq, e.torque); }
+            float boost = 0, bolt = Save.carStage * 0.04f;
+            if (!m.Electric || e.id != "")
+            {
+                float t = PerfHp[0][PerfLevel(0)], sc = PerfHp[1][PerfLevel(1)];
+                boost = Mathf.Max(t, sc) + 0.4f * Mathf.Min(t, sc);
+                for (int i = 2; i < PerfHp.Length; i++) bolt += PerfHp[i][PerfLevel(i)];
+            }
+            else bolt += PerfHp[6][PerfLevel(6)];          // an electric car only has its software to turn up
+            // A small engine can be doubled. One that already makes a thousand horsepower is close to what it can take.
+            float room = 1.55f / (1 + hp / 900);
+            m.PowerX = hp / m.Hp * (1 + (boost + bolt) * room);
+            m.TorqueX = tq / Mathf.Max(m.Torque, 1) * (1 + (boost + bolt * 0.7f) * room);
+            m.TireX = 1 + PerfLevel(9) * 0.06f;
+            m.ShiftX = 1 + PerfLevel(7) * 0.015f;
+            m.WeightX = 1 - PerfLevel(11) * 0.025f;
+            m.Unlocked = Mathf.Max(PerfLevel(6), Save.carStage) / 3f;
+        }
+
         /// Seconds from 0 to 60 mph, worked out with the same engine math the car drives with.
         static float ZeroToSixty(Car.Model m, float target = 26.8f)
         {
+            if (m.Real) return m.Power.TimeTo(target);
             float v = 0, t = 0, dt = 0.02f;
             while (v < target && t < 30)
             {
@@ -108,7 +135,7 @@ namespace PocketPet
             if (MyCar == null) return;
             EnsurePerf();
             var now = MySpec();
-            string head = Horsepower(now) + " hp  ·  " + Sixty(now) + "  ·  top " + Mathf.RoundToInt(now.TopSpeed * 2.237f) + " mph  ·  grip " + now.Grip.ToString("0.00");
+            string head = PowerLine(now) + "  ·  " + Sixty(now) + "  ·  top " + Mathf.RoundToInt(now.TopSpeed * 2.237f) + " mph  ·  grip " + now.Grip.ToString("0.00");
             var items = new List<(string, string, bool, Action)>();
             string far = CarAtBay ? null : "Drive your car here first";
             for (int i = 0; i < PerfParts.Length; i++)

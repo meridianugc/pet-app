@@ -8,7 +8,7 @@ namespace PocketPet
     /// The dashboard while you drive: a steering stick, gas and brake pedals you hold,
     /// a speedometer dial, fuel gauge, horn, headlights, get-out button, a heading-up
     /// minimap of the town and a pill that names where you are.
-    public class DriveHud : MonoBehaviour
+    public partial class DriveHud : MonoBehaviour
     {
         public Joystick Wheel { get; private set; }
         public float Gas { get; private set; }
@@ -642,7 +642,7 @@ namespace PocketPet
         {
             float mph = car.Kmh / 1.609f;
             speedText.text = Mathf.RoundToInt(mph).ToString();
-            float t = Mathf.Clamp01(Mathf.Abs(car.Speed) / (Racing ? 92f : 33f));
+            float t = Mathf.Clamp01(Mathf.Abs(car.Speed) / (Racing ? 92f : Mathf.Max(33f, car.Spec.TopSpeed * 0.9f)));
             speedArc.fillAmount = Mathf.Lerp(speedArc.fillAmount, 0.75f * t, Time.unscaledDeltaTime * 10);
             speedArc.color = Color.Lerp(Hud.Mint, Hud.Coral, Mathf.InverseLerp(0.55f, 1f, t));
             gearText.text = Racing ? (car.Speed < 1 ? "N" : Mathf.Clamp(1 + (int)(Mathf.Pow(car.Speed / 92f, 1.25f) * 8), 1, 8).ToString()) : car.Reverse ? "R" : Mathf.Abs(car.Speed) < 0.2f && Gas < 0.05f ? "P" : "D";

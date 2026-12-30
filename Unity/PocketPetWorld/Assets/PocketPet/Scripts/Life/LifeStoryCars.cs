@@ -23,7 +23,7 @@ namespace PocketPet
 
         Car StoryCar(string kit, string paint, Vector3 at, float yaw)
         {
-            var from = Array.Find(Car.Lineup, m => m.Kit == kit); var spec = new Car.Model { Brand = from?.Brand ?? "", Name = from?.Name ?? kit, Kit = kit, Width = from?.Width ?? 2.1f, TopSpeed = from?.TopSpeed ?? 28, Accel = from?.Accel ?? 8, Paint = paint };
+            var from = Array.Find(Car.Lineup, m => m.Kit == kit); var spec = new Car.Model { Brand = from?.Brand ?? "", Name = from?.Name ?? kit, Kit = kit, Width = from?.Width ?? 2.1f, TopSpeed = from?.StreetSpeed ?? 28, Accel = from?.Accel ?? 8, Paint = paint };
             var c = Mine_(Car.Spawn(Town.transform, spec, Footing(at), yaw, kit, spec.Width > 0 ? spec.Width : 2.1f)); c.Ai = true; return c;
         }
 
@@ -88,7 +88,7 @@ namespace PocketPet
         /// Keeps a chase a chase: they pull away from a fast car and wait, a little, for a slow one.
         float ChaseSpeed(Wheel w, float top)
         {
-            float d = Flat(w.Pos - MePos).magnitude, mine = MyCar != null ? Mathf.Max(18, MyCar.Spec.TopSpeed) : 24; return Mathf.Min(top, mine * (d < 22 ? 0.97f : d < 55 ? 0.86f : d < 95 ? 0.7f : 0.55f));
+            float d = Flat(w.Pos - MePos).magnitude, mine = MyCar != null ? Mathf.Max(18, MyCar.Spec.StreetSpeed) : 24; return Mathf.Min(top, mine * (d < 22 ? 0.97f : d < 55 ? 0.86f : d < 95 ? 0.7f : 0.55f));
         }
 
         Pursuer Chaser(string kit, string paint, float back)

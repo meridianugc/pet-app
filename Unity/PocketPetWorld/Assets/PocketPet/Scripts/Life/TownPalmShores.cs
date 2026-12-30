@@ -155,6 +155,7 @@ namespace PocketPet
         /// A real palm: curved trunk, arching feathered fronds.
         void Palm(Vector3 at, float h)
         {
+            if (Basement.Driveway(at.x, at.z, 1)) return;      // not on the way down to a garage
             int kind = Mathf.Abs((int)(at.x * 7 + at.z * 3)) % 3;
             var g = Malibu("palm" + kind, root, at, at.x * 53 % 360);
             if (g != null)

@@ -16,6 +16,7 @@ namespace PocketPet
         bool FoeCover(Foe f, Vector3 me, float d, Arms.Gun gun, float dt, bool sees, out Vector3 move, out float speed, out Vector3 face, out bool mayFire)
         {
             move = Vector3.zero; speed = 0; mayFire = true; face = Flat(me - f.Pos);
+            if (f.March && FoeMarch(f, d, dt, out move, out speed, ref face, out mayFire)) return true;
             if (!FightMap.Inside(f.Pos)) { f.HasHide = f.Rush = false; f.Phase = 0; return false; }
             float now = Time.time;
             if (f.HasHide)

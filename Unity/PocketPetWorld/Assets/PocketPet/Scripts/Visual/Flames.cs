@@ -74,7 +74,7 @@ namespace PocketPet
         public static void Blast(Vector3 at, float size, float ground)
         {
             if (host == null) Make();
-            var b = booms.Count < 3 ? Make() : booms[nextBoom++ % booms.Count];
+            var b = booms.Count < 6 ? Make() : booms[nextBoom++ % booms.Count];
             b.Root.position = at; b.Root.localScale = Vector3.one * size; b.At = Time.time;
             void Go(ParticleSystem ps, int n) { ps.Clear(); var m = ps.main; m.startSizeMultiplier = ps == b.Ball ? 3.1f * size : ps == b.Column ? 3.8f * size : ps == b.Dust ? 1.8f * size : 0.14f; ps.Emit(n); }
             Go(b.Ball, 22); Go(b.Column, 24); Go(b.Dust, 18); Go(b.Sparks, 40);
