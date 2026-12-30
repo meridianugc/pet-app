@@ -137,6 +137,8 @@ namespace PocketPet
             all.Insert(Mathf.Min(2, all.Count), ("ride-moto", "Dirt bike", Away ? "Back home" : "Ready anywhere", bikes ?? (Away ? "It can't cross the ocean" : null), "", MotoPhoto, CallMoto));
             for (int i = 0; i < Save.motos.Count; i++) { var o = Save.motos[i]; all.Insert(Mathf.Min(2 + i, all.Count), (MotoKey(o) + "#m" + i, Motorcycles.All[o.model].Full, Away ? "Back home" : "Ready anywhere", bikes ?? (Away ? "It can't cross the ocean" : null), "", r => MotoPhotoOf(r, o), () => CallMoto(o))); }
 
+            if (MyCar != null && !riding && !boating) all.Insert(Mathf.Min(1, all.Count), ("help-fuel", "Roadside fuel-up", "Comes to your car  ·  $" + HelpCost, RoadsideBlocked(), "", r => HelpPhoto(r, FuelTruck, c => DressFuelTruck(c)), CallFuel));
+
             int at = Mathf.Max(0, all.FindIndex(r => r.key == ridesPick)); var pick = all[at];
             RectTransform Model(Transform p, float x, float y, float w, float h, int i, bool on, Action click)
             {
@@ -145,7 +147,7 @@ namespace PocketPet
                 Flag(c, r.land, 16, 16, 48); return c;
             }
             var big = Model(body, 0, 0, 560, PhoneH, at, true, null); CardWords(big, pick.name, pick.why ?? pick.where, 34, 108);
-            IconButton(big, 20, PhoneH - 108, 520, 88, pick.key.StartsWith("ride-trail") ? "bicycle" : "automobile", pick.key == "rental" ? "Show me where" : pick.key == "ride-trail" || pick.key.StartsWith("ride-moto") ? "Hop on" : "Bring it to me", pick.why == null || pick.key == "rental" ? Hud.Mint : Panel2, pick.why == null || pick.key == "rental" ? Hud.Ink : Hud.Muted, () =>
+            IconButton(big, 20, PhoneH - 108, 520, 88, pick.key.StartsWith("ride-trail") ? "bicycle" : pick.key == "help-fuel" ? "fuel-pump" : "automobile", pick.key == "rental" ? "Show me where" : pick.key == "ride-trail" || pick.key.StartsWith("ride-moto") ? "Hop on" : pick.key == "help-fuel" ? "Fill me up here" : "Bring it to me", pick.why == null || pick.key == "rental" ? Hud.Mint : Panel2, pick.why == null || pick.key == "rental" ? Hud.Ink : Hud.Muted, () =>
             {
                 if (pick.key == "rental") { Hud.CloseModal(); if (rental != null) SetWaypoint(rental.DriverDoor, "Your rental car"); return; }
                 if (pick.why != null) { Toast(pick.why + ".", true); return; }

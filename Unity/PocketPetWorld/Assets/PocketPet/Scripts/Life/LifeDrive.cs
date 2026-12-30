@@ -311,6 +311,7 @@ namespace PocketPet
 
         void TownTick()
         {
+            RoadsideTick(Time.deltaTime);
             if (InCar) DriveTick();
             else if (Save.parkedOnStreetAt > 0 && Now - Save.parkedOnStreetAt > 60)
             {
@@ -370,7 +371,7 @@ namespace PocketPet
             else if (StripOn || SlideOn || NightRacing || crewRide) Dash.SetAction(null, null);
             else if (NightAction(out var nightText, out var nightAct)) Dash.SetAction(nightText, nightAct);
             else if (OnMoto) Dash.SetAction(MotoShopAction(out var text, out var act) || FavorAction(out text, out act) || HeistAction(out text, out act) || RaidAction(out text, out act) ? text : null, act);
-            else if (MyCar.Fuel <= 0.01f) Dash.SetAction("Out of gas  ·  Call a tow $60", Tow);
+            else if (RoadsideAction(out var helpText, out var helpAct)) Dash.SetAction(helpText, helpAct);
             else if (Save.garage >= 2 && OnHatch(p) && Mathf.Abs(MyCar.Speed) < 0.6f && superOut) Dash.SetAction("Park the Phantom in the vault", () => StartCoroutine(SuperDown()));
             else if (Save.garage >= 2 && OnHatch(p) && Mathf.Abs(MyCar.Speed) < 0.6f) Dash.SetAction("Elevator down to the vault", () => StartCoroutine(HatchDown()));
             else if (Save.garage >= 2 && Home.GarageInside.Contains(q) && Mathf.Abs(MyCar.Speed) < 0.6f && superOut) Dash.SetAction("Pull onto the lawn hatch to park the Phantom", null);
@@ -389,10 +390,14 @@ namespace PocketPet
             else if (RideAction(out var rideText, out var rideAct)) Dash.SetAction(rideText, rideAct);
             else Dash.SetAction(null, null);
 
+            if (MyCar.Fuel > 25) lowGasTold = false;
+            else if (MyCar.Fuel < 10 && !lowGasTold && !boating && !OnMoto) { lowGasTold = true; Toast("Low on gas. If you run dry, a fuel truck can come to you."); }
+
             carSaveClock += Time.unscaledDeltaTime;
             if (carSaveClock > 5) { carSaveClock = 0; SaveCar(); }
         }
 
+        bool lowGasTold;
         int FuelCost() => Mathf.Max(1, Mathf.CeilToInt((100 - MyCar.Fuel) * 0.42f));
 
         void FillUp()
@@ -406,8 +411,8 @@ namespace PocketPet
 
         void Tow()
         {
-            if (!CanBuy(Save, 60)) { Toast("A tow costs $60. Do a freelance gig at home to earn some.", true); return; }
-            Spend(60, "Tow");
+            if (!CanBuy(Save, TowPrice)) { Toast("A tow costs $" + TowPrice + ". A fuel truck can put it on your bills.", true); return; }
+            Spend(TowPrice, "Tow");
             var (at, yaw) = Town.NearestGas(MyCar.transform.position);
             MyCar.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
             MyCar.Stop();
