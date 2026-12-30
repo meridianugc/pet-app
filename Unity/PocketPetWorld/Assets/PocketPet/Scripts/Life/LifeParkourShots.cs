@@ -115,15 +115,24 @@ namespace PocketPet
             for (int i = some.Count - 1; i > 0; i--) { int j = rnd.Next(i + 1); (some[i], some[j]) = (some[j], some[i]); }
             int tried = 0, up = 0, shown = 0, seen = 0, missed = 0, open = 0, rounds = 0; float sank = 0;
             if (spots) some = some.FindAll(b => WallSpots.Exists(p => new Rect(b.foot.x - 1.5f, b.foot.y - 1.5f, b.foot.width + 3, b.foot.height + 3).Contains(p)));
+            // There, all along every side, and at the shops next to the second one: signs and awnings are only over part of a wall.
+            var along = new List<(int side, float k)>();
+            if (spots)
+            {
+                var near = ladderBuildings.FindAll(b => b.top > 3.2f && b.top < 16 && !some.Contains(b) && (b.foot.center - WallSpots[1]).magnitude < 60); near.Sort((a, b) => (a.foot.center - WallSpots[1]).magnitude.CompareTo((b.foot.center - WallSpots[1]).magnitude));
+                some.AddRange(near.GetRange(0, Mathf.Min(4, near.Count))); var each = some; some = new List<(Rect foot, float top)>();
+                foreach (var b in each) for (int side = 0; side < 4; side++) for (float k = -0.42f; k < 0.43f; k += 0.14f) { some.Add(b); along.Add((side, k)); }
+            }
             foreach (var (foot, top) in some)
             {
-                if (tried >= 26) break; seen++;
+                if (tried >= (spots ? 70 : 26)) break; seen++;
                 Vector3 spot = default, into = default; bool ok = false;
                 for (int side = 0; side < 4 && !ok; side++)
                 {
+                    if (spots && side != along[seen - 1].side) continue;
                     into = side == 0 ? Vector3.forward : side == 1 ? Vector3.left : side == 2 ? Vector3.back : Vector3.right; var mid = new Vector3(foot.center.x, 0, foot.center.y) - into * (side % 2 == 0 ? foot.height : foot.width) / 2;
                     float wide = side % 2 == 0 ? foot.width : foot.height;
-                    foreach (float k in new[] { 0.3f, -0.3f, 0.1f }) { spot = mid + Vector3.Cross(Vector3.up, into) * wide * k - into * 0.7f; if (CanStandAt(spot) && CanStandAt(spot - into) && !DoorBeside(spot)) { ok = true; break; } }
+                    foreach (float k in spots ? new[] { along[seen - 1].k } : new[] { 0.3f, -0.3f, 0.1f }) { spot = mid + Vector3.Cross(Vector3.up, into) * wide * k - into * 0.7f; if (CanStandAt(spot) && CanStandAt(spot - into) && !DoorBeside(spot)) { ok = true; break; } }
                 }
                 if (!ok) continue;
                 Rig.Cam.enabled = false; tried++; yield return GoSee(spot); Face(Quaternion.LookRotation(into).eulerAngles.y); yield return Push(Vector2.up); yield return Play(0.35f); yield return Free();
