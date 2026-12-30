@@ -28,6 +28,7 @@ namespace PocketPet
             new Nation { Id = "uk", Name = "United Kingdom", Own = "United Kingdom", Main = "london", Air = "london", Flag = "u:#1B2F6B,#FFFFFF,#C8102E", Fly = "AL", Hello = "Welcome!", Paint = Jet.Albion },
             new Nation { Id = "ireland", Name = "Ireland", Own = "Éire", Main = "dublin", Air = "dublin", Flag = "v:#169B62,#FFFFFF,#FF883E", Fly = "EM", Hello = "Fáilte!", Paint = Jet.Shamrock },
             new Nation { Id = "japan", Name = "Japan", Own = "日本", Main = "tokyo", Air = "tokyo", Flag = "o:#FFFFFF,#BC002D", Fly = "HN", Hello = "ようこそ! Welcome to Japan!", Paint = Jet.Hinode },
+            new Nation { Id = "netherlands", Name = "Netherlands", Own = "Nederland", Main = "amsterdam", Air = "amsterdam", Flag = "h:#AE1C28,#FFFFFF,#21468B", Fly = "TU", Hello = "Welkom!", Paint = Jet.Tulp },
         };
 
         public static readonly List<Port> Ports = new List<Port>
@@ -87,6 +88,13 @@ namespace PocketPet
                 Departures = "出発 DEPARTURES", Arrivals = "到着 ARRIVALS", Gates = "搭乗口 GATES", Security = "保安検査 SECURITY", Passport = "入国審査 IMMIGRATION", Baggage = "手荷物 BAGGAGE", Exit = "出口 EXIT",
                 Coffee = "Kissa Sora", Food = "Runway Ramen", Bar = "Highball Bar", Duty = "Duty Free 免税", Lounge = "Sakura Lounge",
                 OutsideA = Jet.Hinode, OutsideB = Jet.MapleAir,
+            } },
+            new Port { Land = "amsterdam", Name = "Amsterdam Schiphol", Code = "AMS", Style = new Workplace.AirStyle
+            {
+                Name = "AMSTERDAM SCHIPHOL", Code = "AMS", Floor = "#CFCFCB", Accent = "#1E5FA8", Accent2 = "#F2C230", Wall = "#F1F1EC",
+                Departures = "VERTREK DEPARTURES", Arrivals = "AANKOMST ARRIVALS", Gates = "GATES", Security = "SECURITY", Passport = "PASPOORTCONTROLE", Baggage = "BAGAGE", Exit = "UITGANG",
+                Coffee = "Koffie Molen", Food = "De Vliegende Haring", Bar = "Bruin Café Boarding", Duty = "Tax Free", Lounge = "Tulip Lounge",
+                OutsideA = Jet.Tulp, OutsideB = Jet.Hexagone,
             } },
         };
 

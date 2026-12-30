@@ -99,7 +99,7 @@ namespace PocketPet
             float a = Mathf.Abs(z), t = Mathf.InverseLerp(12, Deep, a);
             switch (look)
             {
-                case "plain": return -0.5f * Mathf.InverseLerp(8, 20, a);
+                case "plain": case "polder": return -0.5f * Mathf.InverseLerp(8, 20, a);
                 case "peaks": return Mathf.SmoothStep(0, 1, t) * 120 + 6 * Mathf.InverseLerp(10, 40, a);
                 case "coast": return z < 0 ? -16 * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(14, 60, a)) : 70 * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(16, 330, a));
                 case "tunnel": case "undersea": return 0;
@@ -108,7 +108,7 @@ namespace PocketPet
                 default: return 34 * Mathf.SmoothStep(0, 1, t) + 2 * Mathf.InverseLerp(9, 24, a);
             }
         }
-        static float Rough(string look) => look == "plain" ? 0 : look == "peaks" ? 26 : look == "coast" ? 9 : look == "woods" ? 8 : look == "fells" ? 16 : 13;
+        static float Rough(string look) => look == "plain" || look == "polder" ? 0 : look == "peaks" ? 26 : look == "coast" ? 9 : look == "woods" ? 8 : look == "fells" ? 16 : 13;
 
         /// The double track with its ballast, masts and wires.
         static void Track(Kit k, float x0, float x1)
@@ -166,7 +166,7 @@ namespace PocketPet
                 return Rise(look, z) + t * rough * (look == "woods" || look == "fells" ? Mathf.InverseLerp(165, 260, a) : Mathf.InverseLerp(22, 120, a)) * (look == "coast" && z < 0 ? 0 : 1) * (0.5f + 0.5f * Mathf.Sin(z * 0.021f + p1) * Mathf.Cos(x * 0.03f + p2 + (z > 0 ? 1.3f : 0)));
             }
             // ----- The ground: fields that run up to each other along hedges.
-            string[] crops = look == "plain" ? new[] { "#C9B25E", "#7F9A4A", "#A9B45A", "#8F7A54", "#93A84E", "#D3BE72" } : look == "peaks" ? new[] { "#7C934E", "#6E8A48", "#87994F" } : look == "woods" ? new[] { "#7F8F52", "#6F8448", "#8C9A5A" } : look == "fells" ? new[] { "#EEF2F6", "#E6ECF2", "#F2F5F8" } : look == "coast" ? new[] { "#A39A5E", "#8F9156", "#B3A568" } : new[] { "#B7AC60", "#8C9A50", "#A39350", "#C7B46C", "#7D8F48" };
+            string[] crops = look == "polder" ? new[] { "#6FA04A", "#7FAE52", "#649444", "#78A84E", "#8AB05A", "#6C9A48" } : look == "plain" ? new[] { "#C9B25E", "#7F9A4A", "#A9B45A", "#8F7A54", "#93A84E", "#D3BE72" } : look == "peaks" ? new[] { "#7C934E", "#6E8A48", "#87994F" } : look == "woods" ? new[] { "#7F8F52", "#6F8448", "#8C9A5A" } : look == "fells" ? new[] { "#EEF2F6", "#E6ECF2", "#F2F5F8" } : look == "coast" ? new[] { "#A39A5E", "#8F9156", "#B3A568" } : new[] { "#B7AC60", "#8C9A50", "#A39350", "#C7B46C", "#7D8F48" };
             var fields = new Material[crops.Length]; for (int i = 0; i < crops.Length; i++) fields[i] = Surf.Get("grass", crops[i], 1, true); var rock = Surf.Get("rock", "#9A9284") ?? EuroTex.Stone("#9A9284"); var forest = Surf.Get("grass", look == "fells" ? "#DDE5EC" : "#4C6338", 1, true); var bank = Surf.Get("grass", look == "fells" ? "#E9EEF3" : look == "woods" ? "#7C8A4E" : "#8E9454", 1, true);
             float[] rows = { 4.7f, 9, 14, 22, 34, 50, 70, 95, 125, 165, 215, 275, 345, 425, Deep }; float split = Mathf.Round(R(-3, 3)) * 16;
             foreach (int e in new[] { -1, 1 })
@@ -177,7 +177,7 @@ namespace PocketPet
                     float a0 = rows[j], a1 = rows[j + 1]; int band = a0 < 14 ? -1 : (j - 1) / 2; for (int i = 0; i < cut; i++)
                     {
                         float x0 = -h + i * 16, x1 = x0 + 16, z0 = e > 0 ? a0 : -a1, z1 = e > 0 ? a1 : -a0; float steep = Mathf.Abs(H(x0, z0) - H(x0, z1)) / (z1 - z0);
-                        var m = band < 0 ? bank : look == "peaks" && (a0 > 200 || steep > 0.6f) ? (a0 > 340 ? rock : forest) : look != "plain" && a0 > 330 ? forest : fields[(band * 3 + (x0 < split ? 0 : 1) + which * 2 + (e > 0 ? 1 : 0)) % fields.Length];
+                        var m = band < 0 ? bank : look == "peaks" && (a0 > 200 || steep > 0.6f) ? (a0 > 340 ? rock : forest) : look != "plain" && look != "polder" && a0 > 330 ? forest : fields[(band * 3 + (x0 < split ? 0 : 1) + which * 2 + (e > 0 ? 1 : 0)) % fields.Length];
                         k.Hill(m, new Vector3(x0, H(x0, z0), z0), new Vector3(x0, H(x0, z1), z1), new Vector3(x1, H(x1, z1), z1), new Vector3(x1, H(x1, z0), z0), new Vector2(x0, z0) * 0.12f, new Vector2(x0, z1) * 0.12f, new Vector2(x1, z1) * 0.12f, new Vector2(x1, z0) * 0.12f);
                     }
                 }
@@ -203,6 +203,16 @@ namespace PocketPet
                     for (int i = 0; i < 26; i++) Tree(i % 3 == 0 ? Trees.Kind.Shrub : Trees.Kind.Linden, R(-h, h), Out(40, 480), i % 3 == 0 ? 2.4f : R(7, 12)); if (which != 1) Farm(k, H, R(-40, 40), which == 0 ? -85 : 92, true); if (which == 1) Village(k, H, 0, 250, 7, true);
                     var bale = M("#D9C07A"); if (which == 2) for (int i = 0; i < 16; i++) { float x = -66 + i % 8 * 18, z = -34 - i / 8 * 15; k.Tube(bale, new Vector3(x - 0.7f, H(x, z) + 0.75f, z), new Vector3(x + 0.7f, H(x, z) + 0.75f, z), 0.75f, 12); }
                     if (which == 0) { k.Box(EuroTex.Water("#5F8274"), new Vector3(0, -0.36f, 29), new Vector3(Long, 0.1f, 6)); Rows(k, H, -h + 6, h - 6, 74, 118, 3, 0.9f, "#5E7A3A"); } break;
+                }
+                case "polder":
+                {
+                    // Below the sea and flat as a table: ditches, mills on the dike, tulips in stripes, cows, pollard willows, a brick farm under one great roof.
+                    var wet = EuroTex.Water("#55786E"); foreach (float z in new[] { 24f, 58, 104, 160, -30, -76, -132, -190 }) k.Box(wet, new Vector3(0, -0.36f, z), new Vector3(Long, 0.1f, z == 58 || z == -76 ? 9 : 3)); string[] hue = { "#D9303A", "#F2C230", "#E86FA0", "#7A3F8E", "#F07A2E", "#F4F0E6" };
+                    int side = which == 1 ? -1 : 1; if (which != 2) for (int r = 0; r < 24; r++) { float z = side * (30 + r * 1.05f) + (side < 0 ? -4 : 0); k.Box(M(hue[(r / 4 + which) % 6], 0.1f), new Vector3(0, H(0, z) + 0.2f, z), new Vector3(Long - 8, 0.4f, 0.8f)); }
+                    void Mill(float x, float z, string body, float turn) { var at = new Vector3(x, H(x, z), z); var m = M(body, 0.15f); var sail = M("#EFE7D6", 0.1f); k.Cyl(m, at, 4.6f, 14, 8, true, 0.3f, 2.8f); k.Dome(M("#4A3A2C"), at + Vector3.up * 14, 3, 2.6f, 10, 3); k.Cyl(M("#6E4428"), at + Vector3.up * 5.4f, 5, 0.25f, 14); float e = z > 0 ? -1 : 1; var hub = at + new Vector3(0, 15.2f, e * 4); k.Tube(iron, at + Vector3.up * 15.2f, hub, 0.3f, 6); for (int i = 0; i < 4; i++) { var q = Quaternion.Euler(0, 0, turn + i * 90); k.Tube(M("#6E4428"), hub, hub + q * new Vector3(0, 11, 0), 0.16f, 5); k.Box(sail, hub + q * new Vector3(0.9f, 6.4f, 0), new Vector3(1.6f, 8.8f, 0.06f), q, Vector2.one, true, true); } }
+                    for (int i = 0; i < (which == 0 ? 3 : which == 1 ? 1 : 2); i++) Mill(-56 + i * 52 + which * 14, (which == 1 ? 1 : -1) * (88 + i * 14), new[] { "#7A4A3A", "#3E6B4A", "#5E4632" }[(i + which) % 3], 14 + i * 31 + which * 20); Farm(k, H, which == 0 ? 30 : -34, which == 1 ? 84 : -52, true); if (which == 2) Village(k, H, 10, 210, 7, true);
+                    for (float x = -h + 7; x < h; x += 12) Tree(Trees.Kind.Oak, x, which == 0 ? -66 : 98, R(4, 5.5f), 0.7f); for (int i = 0; i < 18; i++) Tree(Trees.Kind.Linden, R(-h, h), Out(170, 480), R(8, 13)); var hide = M("#F2F0EA", 0.1f); var spot = M("#23211F", 0.1f); for (int i = 0; i < 14; i++) { float x = R(-70, 70), z = -side * R(34, 72); var at = new Vector3(x, H(x, z), z); float g = R(0, 360); var q = Quaternion.Euler(0, g, 0); k.Box(i % 3 == 0 ? spot : hide, at + Vector3.up * 1.1f, new Vector3(0.75f, 0.8f, 1.9f), q, Vector2.one, true, true); k.Box(spot, at + q * new Vector3(0, 1.2f, 0.3f), new Vector3(0.79f, 0.5f, 0.6f), q, Vector2.one, true, true); k.Box(hide, at + q * new Vector3(0, 1.45f, 1.25f), new Vector3(0.35f, 0.4f, 0.65f), q, Vector2.one, true, true); foreach (int a in new[] { -1, 1 }) foreach (int b in new[] { -1, 1 }) k.Box(spot, at + q * new Vector3(a * 0.26f, 0.36f, b * 0.7f), new Vector3(0.14f, 0.74f, 0.14f), q, Vector2.one); }
+                    break;
                 }
                 case "woods":
                 {

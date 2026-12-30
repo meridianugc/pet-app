@@ -11,7 +11,7 @@ namespace PocketPet
     /// Every block throws its own dice, so changing one never moves another.
     public abstract partial class EuroCity
     {
-        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples(), new Gothenburg(), new Malmo(), new Copenhagen(), new Paris(), new Riviera(), new Chamonix(), new London(), new Edinburgh(), new Inverness(), new Dublin(), new Tokyo(), new Hakone() };
+        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples(), new Gothenburg(), new Malmo(), new Copenhagen(), new Paris(), new Riviera(), new Chamonix(), new London(), new Edinburgh(), new Inverness(), new Dublin(), new Tokyo(), new Hakone(), new Amsterdam() };
         public static EuroCity Of(string land) => All.Find(c => c.Id == land);
 
         // ---------- What each city says about itself ----------
@@ -32,6 +32,9 @@ namespace PocketPet
         protected virtual string LookAt(float x, float z) => Look;
         protected virtual string Grand => "noble";
         protected virtual (int low, int high) Floors(float x, float z) => (4, 6);
+        /// How wide a house is, in steps of 3 m, and whether a thin block is built lengthwise.
+        protected virtual (int a, int b) Lots => (3, 8);
+        protected virtual bool Slim => false;
         /// Lays out the streets (Up, Across), what they leave free (Take), districts, roads and the spots for the map.
         protected abstract void Plan();
         /// The sights, a few milliseconds at a time.
@@ -268,10 +271,11 @@ namespace PocketPet
             float Chance(float wide) => wide > 13 ? 0.5f : 0.14f;
             void Row(float a, float b, float c, float e, bool alongX, float grand)
             {
-                for (float s = a; s < b - 4;) { float w = 3 * RI(3, 8); if (b - (s + w) < 9) w = b - s; float t = s + w; bool noble = w > 11 && dice.NextDouble() < grand; int floors = RI(low, high + 1) - (noble ? 1 : 0), its = RI(0, 100000); Town.EuroBuilding(alongX ? Rect.MinMaxRect(s, c, t, e) : Rect.MinMaxRect(c, s, e, t), noble ? Grand : look, Mathf.Max(2, floors), its); s = t; }
+                for (float s = a; s < b - 4;) { float w = 3 * RI(Lots.a, Lots.b); if (b - (s + w) < 3 * Lots.a) w = b - s; float t = s + w; bool noble = w > 11 && dice.NextDouble() < grand; int floors = RI(low, high + 1) - (noble ? 1 : 0), its = RI(0, 100000); Town.EuroBuilding(alongX ? Rect.MinMaxRect(s, c, t, e) : Rect.MinMaxRect(c, s, e, t), noble ? Grand : look, Mathf.Max(2, floors), its); s = t; }
             }
             bool yard = z1 - z0 > 2 * d + 4 && x1 - x0 > 2 * d + 4;
-            if (!yard) { float mid = (z0 + z1) / 2; if (z1 - z0 > 22) { Row(x0, x1, z0, mid, true, Chance(across[j].wide)); Row(x0, x1, mid, z1, true, Chance(across[j + 1].wide)); } else Row(x0, x1, z0, z1, true, Chance(across[j].wide)); }
+            if (!yard && Slim && z1 - z0 > (x1 - x0) * 1.3f) { float half = (x0 + x1) / 2; if (x1 - x0 < 13) Row(z0, z1, x0, x1, false, 0); else { Row(z0, z1, x0, half, false, 0); Row(z0, z1, half, x1, false, 0); } }
+            else if (!yard) { float mid = (z0 + z1) / 2; if (z1 - z0 > 22) { Row(x0, x1, z0, mid, true, Chance(across[j].wide)); Row(x0, x1, mid, z1, true, Chance(across[j + 1].wide)); } else Row(x0, x1, z0, z1, true, Chance(across[j].wide)); }
             else
             {
                 Row(x0, x1, z0, z0 + d, true, Chance(across[j].wide)); Row(x0, x1, z1 - d, z1, true, Chance(across[j + 1].wide)); Row(z0 + d, z1 - d, x0, x0 + d, false, Chance(up[i].wide)); Row(z0 + d, z1 - d, x1 - d, x1, false, Chance(up[i + 1].wide));

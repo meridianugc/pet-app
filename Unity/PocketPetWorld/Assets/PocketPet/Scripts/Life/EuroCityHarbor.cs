@@ -45,7 +45,7 @@ namespace PocketPet
             }
             Curb(r, 1); if (ring) Curb(island, -1);
         }
-        protected static List<(float a, float b)> Cut(float a, float b, (float a, float b)[] gaps) { var l = new List<(float, float)>(); float from = a; foreach (var g in gaps) { if (g.a > from) l.Add((from, g.a)); from = g.b; } if (b > from) l.Add((from, b)); return l; }
+        protected static List<(float a, float b)> Cut(float a, float b, (float a, float b)[] gaps) { var l = new List<(float, float)>(); float from = a; foreach (var g in gaps) { if (g.a > from) l.Add((from, g.a)); from = Mathf.Max(from, g.b); } if (b > from) l.Add((from, b)); return l; }
 
         /// A tall ship at rest with her sails furled: hull, gun stripe, deckhouses, masts, yards and rigging.
         protected void TallShip(float x, float level, float z, float yaw, string hull, string stripe, float len = 46, int masts = 3)
@@ -160,6 +160,8 @@ namespace PocketPet
         {
             var s = At(x, z, yaw); var k = K(x, z); var m = M(stripe, 0.3f); s.Box(k, wood, -2, 2, 0, 1, -0.2f, 0.4f); s.Box(k, m, -2, 2, 0, 3, 2.6f, 2.8f); foreach (int e in new[] { -1, 1 }) s.Box(k, m, e < 0 ? -2.1f : 1.95f, e < 0 ? -1.95f : 2.1f, 0, 3, -0.2f, 2.8f);
             for (int i = 0; i < 8; i++) { float a = -2.2f + i * 0.55f; k.Face(i % 2 == 0 ? m : white, s.W(a, 2.5f, -1.4f), s.W(a, 3.5f, 1.2f), s.W(a + 0.55f, 3.5f, 1.2f), s.W(a + 0.55f, 2.5f, -1.4f), Vector2.one); k.Face(i % 2 == 0 ? m : white, s.W(a + 0.55f, 3.02f, 2.9f), s.W(a + 0.55f, 3.5f, 1.2f), s.W(a, 3.5f, 1.2f), s.W(a, 3.02f, 2.9f), Vector2.one); k.Box(warm, s.W(a + 0.27f, 2.46f, -1.4f), Vector3.one * 0.12f); } for (int i = 0; i < 6; i++) k.Dome(M(new[] { "#E8B93A", "#C8322E", "#4F8F5A", "#5B7FD0" }[i % 4], 0.3f), s.W(-1.6f + i * 0.64f, 1, 0.1f), 0.2f, 0.34f, 7, 3);
+            // Its back and sides: boards, a chalkboard, crates stacked behind.
+            for (int i = 0; i < 8; i++) s.Box(k, white, -2 + i * 0.5f + 0.23f, -2 + i * 0.5f + 0.27f, 0.12f, 2.9f, 2.8f, 2.83f); foreach (float y in new[] { 0.12f, 1.5f, 2.84f }) s.Box(k, wood, -2.12f, 2.12f, y - 0.07f, y + 0.07f, 2.8f, 2.87f); foreach (int e in new[] { -1, 1 }) foreach (float y in new[] { 0.12f, 1.5f, 2.84f }) s.Box(k, wood, e < 0 ? -2.16f : 2.1f, e < 0 ? -2.1f : 2.16f, y - 0.07f, y + 0.07f, -0.2f, 2.86f); s.Box(k, dark, 0.35f, 1.55f, 1.1f, 2.5f, 2.84f, 2.9f); for (int i = 0; i < 4; i++) s.Box(k, white, 0.5f, 1.4f - i * 23 % 5 * 0.08f, 2.2f - i * 0.26f, 2.25f - i * 0.26f, 2.9f, 2.91f); foreach (var (u, y) in new[] { (-1.55f, 0f), (-0.95f, 0f), (-1.3f, 0.36f) }) { s.Box(k, wood, u - 0.28f, u + 0.28f, y, y + 0.33f, 2.92f, 3.34f); s.Box(k, green, u - 0.23f, u + 0.23f, y + 0.33f, y + 0.38f, 2.97f, 3.29f); }
             s.Solid(-2.1f, 2.1f, -0.2f, 2.8f);
         }
 

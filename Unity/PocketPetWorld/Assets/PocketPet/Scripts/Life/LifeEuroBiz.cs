@@ -35,6 +35,9 @@ namespace PocketPet
             new EuroBiz { Key = "biz-onsen", Name = "Ashinoyu Hot Spring Inn", Land = "hakone", What = "Hot spring inn on the lake road", Price = 3400000, Daily = 19000, Pay = 260, Job = "Look after the baths", Go = "Irasshaimase! Shoes off, please.", Grow = "Dig another pool",
                 About = "Three pools in the rock, a curtain over the door and water that comes out of the mountain at sixty degrees, day and night, for free.",
                 Round = new[] { (322f, -30f, "You bow twelve guests in and line up twelve pairs of shoes."), (347f, -20f, "Clean robes, folded left over right. Never the other way."), (308f, -30f, "The water's a touch too hot. You open the cold sluice one turn."), (332f, -36f, "You sweep the cherry petals off the path. More come down.") } },
+            new EuroBiz { Key = "biz-coffeeshop", Name = "De Groene Tulp", Land = "amsterdam", What = "Coffeeshop on the old canal", Price = 1700000, Daily = 12500, Pay = 240, Job = "Work the counter for an evening", Go = "Passports, please. Everybody. Yes, you too, sir.", Grow = "Get a better menu",
+                About = "All legal, all above the counter, never more than five grams each. Green neon, old sofas, a cat, and tourists from ten in the morning.",
+                Round = new[] { (97.6f, 8f, "\"First time? Sit down first. Then half.\""), (97.6f, 34f, "The cat's asleep on the menu. You serve round it."), (97.6f, -8f, "\"Coffee? Yes. We also have coffee.\""), (97.6f, 22f, "Four people have been laughing at a lamp for an hour. Good night's work.") } },
         };
         public static EuroBiz Of(string key) => All.Find(b => b.Key == key);
     }

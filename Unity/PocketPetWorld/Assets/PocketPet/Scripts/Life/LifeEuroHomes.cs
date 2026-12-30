@@ -75,6 +75,15 @@ namespace PocketPet
             new EuroHome { Key = "hakoneryokan", Name = "Cedar House", Land = "hakone", Where = "Hakone, on the old Tokaido", What = "Wooden inn under the cedars", Price = 1250000, Style = "japan", No = 3,
                 About = "A farmhouse inn from the days when everybody walked to Kyoto. Paper screens, a sunken hearth and hot water straight out of the hill.",
                 Buy = "We'll keep the old beams. All of them.", Night = "Wind in the cedars...", Morning = "Ohayō! The bath's already hot.", Dish = "Cook soba by the hearth", DishLine = "Forty seconds, then ice water.", Party = "Fill the big bath with friends · $60", PartyLine = "Pink faces, cold milk, nobody wanted to go home." },
+            new EuroHome { Key = "goudenklok", Name = "Huis de Gouden Klok", Land = "amsterdam", Where = "Amsterdam, on the Herengracht", What = "Merchant's house on the canal", Price = 4300000, Style = "dutch",
+                About = "Built by a man who sold pepper. Painted beams, black and white marble in the hall and tall windows over the water.",
+                Buy = "Sold! Who's carrying the piano up?", Night = "A bicycle bell, a long way off...", Morning = "Goedemorgen! There's sun on the canal.", Dish = "Cook hutspot", DishLine = "Potatoes, carrots, onions, patience.", Party = "Have the neighbors in for borrel · $60", PartyLine = "They said one drink. It's one in the morning." },
+            new EuroHome { Key = "amshouseboat", Name = "Ark Wilhelmina", Land = "amsterdam", Where = "Amsterdam, on the Prinsengracht", What = "Houseboat", Price = 720000, Style = "dutch", No = 1,
+                About = "Seventeen meters of home on the Prinsengracht: ducks at the kitchen window and the bells of the Westerkerk every quarter of an hour.",
+                Buy = "Permission to come aboard?", Night = "The boat rocks when a barge goes by...", Morning = "Goedemorgen! A swan wants breakfast.", Dish = "Cook pea soup", DishLine = "Done when the spoon stands up.", Party = "Dinner on the roof with friends · $60", PartyLine = "Every tour boat waved. You waved back." },
+            new EuroHome { Key = "amsloft", Name = "Pakhuis Willem", Land = "amsterdam", Where = "Amsterdam, Plantage", What = "Warehouse loft", Price = 1650000, Style = "dutch", No = 2,
+                About = "Spices and coffee used to be hoisted in where your sofa stands. Heavy beams, brick walls, the harbor at the end of the street.",
+                Buy = "It still smells of cinnamon. I'll take it.", Night = "Ships' horns, out on the IJ...", Morning = "Goedemorgen! The ferry's already full of bikes.", Dish = "Cook satay", DishLine = "Peanut sauce goes on everything.", Party = "House party under the beams · $60", PartyLine = "Someone tried the hoist. Never again." },
         };
         /// The style a home is furnished in, and its number within it.
         public static (string, int) StyleOf(HomePlace h) => h.Kind == "euro" ? (All[h.K].Style, All[h.K].No) : (h.Kind, h.K);
@@ -232,6 +241,62 @@ namespace PocketPet
                 {
                     new Dish { Name = "Five skewers off the coals", Cost = 11, Minutes = 20, Gain = 44, Too = 14, Line = "Salt or sauce? Salt.", Done = "You stood in the smoke and didn't mind a bit." },
                     new Dish { Name = "Cold draft beer", Cost = 5, Minutes = 15, Main = Need.Fun, Gain = 22, Also = Need.Social, Too = 14, Line = "The glass comes out of the freezer." },
+                },
+            },
+            ["netherlands"] = new Dictionary<string, Dish[]>
+            {
+                ["frites"] = new[]
+                {
+                    new Dish { Name = "Cone of fries with mayo", Cost = 6, Minutes = 10, Gain = 34, Too = 12, Sit = false, Line = "Ketchup? They look at you with pity." },
+                    new Dish { Name = "Patatje oorlog", Cost = 7, Minutes = 12, Gain = 42, Too = 14, Sit = false, Line = "Mayo, satay sauce, onions. It means war fries." },
+                },
+                ["stroopwafel"] = new[]
+                {
+                    new Dish { Name = "Warm stroopwafel", Cost = 5, Minutes = 8, Gain = 24, Too = 18, Sit = false, Line = "The caramel runs down your sleeve." },
+                    new Dish { Name = "Koffie verkeerd", Cost = 4, Minutes = 12, Main = Need.Energy, Gain = 24, Line = "Mostly milk. It means coffee wrong." },
+                },
+                ["pancake"] = new[]
+                {
+                    new Dish { Name = "Pancake the size of a wheel", Cost = 14, Minutes = 30, Gain = 60, Too = 16, Line = "Bacon and syrup. Don't argue.", Done = "You rolled out of there." },
+                    new Dish { Name = "Poffertjes", Cost = 9, Minutes = 15, Gain = 36, Too = 20, Line = "Fifteen tiny ones, buried in sugar." },
+                },
+                ["browncafe"] = new[]
+                {
+                    new Dish { Name = "Small beer, big head", Cost = 4, Minutes = 20, Main = Need.Fun, Gain = 20, Also = Need.Social, Too = 18, Line = "Two fingers of foam, that's how it's done." },
+                    new Dish { Name = "Bitterballen", Cost = 9, Minutes = 15, Gain = 32, Also = Need.Social, Too = 12, Line = "Wait. WAIT. They're lava inside.", Done = "You didn't wait." },
+                },
+                ["herring"] = new[]
+                {
+                    new Dish { Name = "Raw herring with onions", Cost = 5, Minutes = 6, Gain = 28, Sit = false, Line = "Head back, hold it by the tail." },
+                    new Dish { Name = "Kibbeling", Cost = 8, Minutes = 10, Gain = 40, Too = 10, Sit = false, Line = "Fried cod, garlic sauce, a gull watching." },
+                },
+            },
+            ["belgium"] = new Dictionary<string, Dish[]>
+            {
+                ["frites"] = new[]
+                {
+                    new Dish { Name = "Big cone, andalouse sauce", Cost = 6, Minutes = 10, Gain = 38, Too = 14, Sit = false, Line = "Fried twice. That's the whole secret." },
+                    new Dish { Name = "Mitraillette", Cost = 9, Minutes = 15, Gain = 56, Too = 10, Sit = false, Line = "A baguette with the fries inside it.", Done = "Whoever thought of this deserves a statue." },
+                },
+                ["waffle"] = new[]
+                {
+                    new Dish { Name = "Liège waffle", Cost = 5, Minutes = 8, Gain = 28, Too = 20, Sit = false, Line = "Crunchy sugar pearls all through it." },
+                    new Dish { Name = "Brussels waffle, strawberries, cream", Cost = 9, Minutes = 15, Gain = 36, Too = 24, Line = "It's more of a building than a waffle." },
+                },
+                ["chocolate"] = new[]
+                {
+                    new Dish { Name = "Box of pralines", Cost = 16, Minutes = 8, Main = Need.Fun, Gain = 30, Also = Need.Hunger, Too = 16, Sit = false, Line = "One. Just one. Okay, one more." },
+                    new Dish { Name = "Hot chocolate with a whole block in it", Cost = 7, Minutes = 15, Main = Need.Energy, Gain = 24, Also = Need.Fun, Too = 16, Line = "You stir until it gives up." },
+                },
+                ["beer"] = new[]
+                {
+                    new Dish { Name = "Abbey tripel", Cost = 6, Minutes = 25, Main = Need.Fun, Gain = 26, Also = Need.Social, Too = 18, Line = "Every beer has its own glass. Every single one." },
+                    new Dish { Name = "Stoofvlees with fries", Cost = 19, Minutes = 35, Gain = 66, Too = 12, Line = "Beef in dark beer, four hours on the stove." },
+                },
+                ["mussels"] = new[]
+                {
+                    new Dish { Name = "Pot of mussels", Cost = 22, Minutes = 35, Gain = 62, Also = Need.Fun, Too = 14, Line = "Use an empty shell as tongs.", Done = "A kilo of them. Gone." },
+                    new Dish { Name = "Shrimp croquettes", Cost = 14, Minutes = 20, Gain = 40, Line = "Gray shrimp off the North Sea coast." },
                 },
             },
             ["ireland"] = new Dictionary<string, Dish[]>
