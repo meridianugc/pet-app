@@ -48,6 +48,11 @@ namespace PocketPet
         /// How far the crouch has your head down right now, in meters. The view follows it exactly; only the steps are smoothed.
         public float Down;
 
+        /// What the crosshair is on with a gun out. Rising from behind something, or going down, keeps you looking at it:
+        /// your eyes move half a meter, and without this the shot would go over their head.
+        public Vector3? HoldOn;
+        float downWas, eyeWas, standY, risingUntil;
+
         const float EyeFov = 60, EyeUp = 0.085f, EyeAhead = 0.115f;
 
         Avatar eyeBody;
@@ -195,10 +200,12 @@ namespace PocketPet
 
             // The head's place over your feet, with the bounce of every step mostly taken out.
             var at = Lifted(me); var off = head.position - at; off.y += Down;
+            // Crouched, the body's own ups and downs reach your eyes less than they do standing.
+            if (Down < 0.02f) standY = off.y; else if (Mathf.Abs(standY - off.y) < 0.2f) off.y = Mathf.Lerp(off.y, standY, 0.4f);
             if (snap || (off - headOff).sqrMagnitude > 2.5f) headOff = off;
             else
             {
-                float fall = Mathf.Abs(off.y - headOff.y) > 0.16f ? 20 : 8;
+                float fall = Mathf.Abs(off.y - headOff.y) > 0.16f ? 20 : Down > 0.2f ? 4 : 8;
                 headOff.y = Mathf.Lerp(headOff.y, off.y, 1 - Mathf.Exp(-dt * fall));
                 float flat = 1 - Mathf.Exp(-dt * 9);
                 headOff.x = Mathf.Lerp(headOff.x, off.x, flat); headOff.z = Mathf.Lerp(headOff.z, off.z, flat);
@@ -210,6 +217,18 @@ namespace PocketPet
             eyesBack = Vector3.Lerp(eyesBack, EyesBack, snap ? 1 : 1 - Mathf.Exp(-dt * 7)); position += eyesBack;
             position += level * Vector3.right * LeanBy; position.y = Mathf.Max(position.y, at.y + 0.3f);
             position = EyeClip(me.position, position);
+            if (Mathf.Abs(Down - downWas) > 0.0005f) risingUntil = Clock + 0.15f;
+            downWas = Down;
+            float rose = position.y - eyeWas; eyeWas = position.y;
+            if (HoldOn.HasValue && !snap && Clock < risingUntil && Mathf.Abs(rose) < 0.3f)
+            {
+                var to = HoldOn.Value - position; float away = new Vector2(to.x, to.z).magnitude;
+                if (away > 3)
+                {
+                    float turn = (Mathf.Atan2(to.y + rose, away) - Mathf.Atan2(to.y, away)) * Mathf.Rad2Deg;
+                    ShoulderPitch += turn; pitchSmooth += turn;
+                }
+            }
             float aim = aimNow * aimNow * (3 - 2 * aimNow), fov = Mathf.Lerp(EyeFov, Zoom > 1 ? 2 * Mathf.Atan(Mathf.Tan(EyeFov * 0.5f * Mathf.Deg2Rad) / Zoom) * Mathf.Rad2Deg : 44, aim);
             EyeAim = aim; Through = Glass ? Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.55f, 0.92f, aim)) : 0;
             Cam.nearClipPlane = 0.04f;

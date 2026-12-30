@@ -206,6 +206,13 @@ namespace PocketPet
                 Seg(g, V(wx + 6, 0, wz + side * 1.6f), V(wx, r + 2, wz + side * 1.6f), 0.5f, Stucco, "Wheel leg");
             }
             Solids.Add(new Rect(wx - 7, wz - 2.5f, 14, 5));
+            // A painted fence round the spot the gondolas sweep through, so you can see what stops you there.
+            var guard = Shapes.Mat(Shapes.Hex("#1F6FB2"), 0.4f);
+            foreach (int e in new[] { -1, 1 })
+            {
+                Shapes.Box(g, V(wx, 0.32f, wz + e * 1.46f), V(8, 0.64f, 0.08f), guard, "Wheel fence"); Shapes.Box(g, V(wx, 0.68f, wz + e * 1.46f), V(8, 0.08f, 0.14f), Stucco, "Wheel fence rail");
+                Shapes.Box(g, V(wx + e * 3.96f, 0.32f, wz), V(0.08f, 0.64f, 3), guard, "Wheel fence"); Shapes.Box(g, V(wx + e * 3.96f, 0.68f, wz), V(0.14f, 0.08f, 3), Stucco, "Wheel fence rail");
+            }
             wheel = new GameObject("Ferris wheel").transform;
             wheel.SetParent(g, false);
             wheel.position = V(wx, r + 2, wz);
