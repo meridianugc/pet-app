@@ -17,7 +17,7 @@ namespace PocketPet
         GunProbe.Look faceLook; float faceAt = -9, faceAsk = -9, faceFar; Vector3 faceMe, faceDir; bool faceGood;
 
         /// Outdoors, where walls can be climbed: anywhere but in rooms, garages and under the ground.
-        bool CanClimbWalls => GunProbe.Works && Town.I != null && !Inside && !AtWork && ShopIn == null && !InTower && !Deployed && Basement.Here == null && ParkingGarage.At(You.transform.position) == null;
+        bool CanClimbWalls => GunProbe.Works && Town.I != null && !Inside && !AtWork && ShopIn == null && !InTower && !Deployed && Basement.Here == null && Vessel.Here == null && ParkingGarage.At(You.transform.position) == null;
 
         /// Could you stand on the ground here? Asked from up on a roof too, where only the roof's edges count otherwise.
         bool CanStandAt(Vector3 p)

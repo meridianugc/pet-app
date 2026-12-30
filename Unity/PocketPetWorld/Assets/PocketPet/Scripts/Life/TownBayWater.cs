@@ -19,15 +19,15 @@ namespace PocketPet
                 float z1 = Mathf.Min(z0 + 120, zEnd), mid = (z0 + z1) / 2, len = z1 - z0; var k = new Kit { Chart = true };
                 foreach (int e in new[] { -1, 1 })
                 {
-                    float x = e < 0 ? RiverW : RiverE; k.Box(wall, V(x, (RiverY - 1.4f) / 2, mid), V(0.8f, -RiverY + 1.4f, len)); foreach (var (a, b) in BayBetween(z0, z1)) k.Box(cap, V(x, 0.1f, (a + b) / 2), V(1.2f, 0.2f, b - a), 0, 0.5f, true, true); k.Box(weed, V(x - e * 0.41f, RiverY + 0.12f, mid), V(0.02f, 0.3f, len));
+                    float x = e < 0 ? RiverW : RiverE; k.Box(wall, V(x, (RiverY - 1.4f) / 2, mid), V(0.8f, -RiverY + 1.4f, len)); foreach (var (a, b) in BayBetween(z0, z1)) { if (e > 0 && a < PortN && b > PortS) { foreach (var (c, d) in new[] { (a, PortS), (PortN, b) }) if (d - c > 0.05f) k.Box(cap, V(x, 0.1f, (c + d) / 2), V(1.2f, 0.2f, d - c), 0, 0.5f, true, true); } else k.Box(cap, V(x, 0.1f, (a + b) / 2), V(1.2f, 0.2f, b - a), 0, 0.5f, true, true); } k.Box(weed, V(x - e * 0.41f, RiverY + 0.12f, mid), V(0.02f, 0.3f, len));
                     float rx = x + e * 0.3f; bool rail = z1 < World.yMax + 1 || z0 < World.yMax; if (!rail) continue;
-                    for (float z = z0 + 1.5f; z < z1; z += 3) { if (BayRiverGap(z)) continue; k.Box(iron, V(rx, 0.7f, z), V(0.1f, 1.0f, 0.1f)); k.Dome(iron, V(rx, 1.2f, z), 0.075f, 0.1f, 7, 2); foreach (float y in new[] { 0.45f, 0.8f, 1.12f }) k.Box(iron, V(rx, y, z), V(y > 1 ? 0.09f : 0.035f, 0.045f, 3.0f), 0, 0.5f, true, true); if (Mathf.RoundToInt(z / 3) % 4 == 0) { k.Box(wall, V(x - e * 0.5f, -0.55f, z), V(0.5f, 1.5f, 0.9f)); k.Ring(iron, V(x - e * 0.8f, -0.4f, z), 0.2f, 0.06f, 10); } }
+                    for (float z = z0 + 1.5f; z < z1; z += 3) { if (BayRiverGap(z) || e > 0 && z > PortS && z < PortN) continue; k.Box(iron, V(rx, 0.7f, z), V(0.1f, 1.0f, 0.1f)); k.Dome(iron, V(rx, 1.2f, z), 0.075f, 0.1f, 7, 2); foreach (float y in new[] { 0.45f, 0.8f, 1.12f }) k.Box(iron, V(rx, y, z), V(y > 1 ? 0.09f : 0.035f, 0.045f, 3.0f), 0, 0.5f, true, true); if (Mathf.RoundToInt(z / 3) % 4 == 0) { k.Box(wall, V(x - e * 0.5f, -0.55f, z), V(0.5f, 1.5f, 0.9f)); k.Ring(iron, V(x - e * 0.8f, -0.4f, z), 0.2f, 0.06f, 10); } }
                 }
                 k.Build(root, "River wall", true, true);
             }
             RiverMouths(zEnd, wall, cap, iron);
             float bh = 6 + Sidewalk + 0.3f, th = 5 + Sidewalk + 0.3f, ch = 4.5f + Sidewalk + 0.3f;   // the water can't be walked on, except over the bridges
-            Solids.Add(Rect.MinMaxRect(RiverW - 0.5f, SandEdge - 900, RiverE + 0.5f, CoastZ - ch)); Solids.Add(Rect.MinMaxRect(RiverW - 0.5f, CoastZ + ch, RiverE + 0.5f, BridgeZ - bh)); Solids.Add(Rect.MinMaxRect(RiverW - 0.5f, BridgeZ + bh, RiverE + 0.5f, TunnelZ - th)); Solids.Add(Rect.MinMaxRect(RiverW - 0.5f, TunnelZ + th, RiverE + 0.5f, World.yMax));
+            Solids.Add(Rect.MinMaxRect(RiverW - 0.5f, SandEdge - 900, RiverE + 0.5f, CoastZ - ch)); Solids.Add(Rect.MinMaxRect(RiverW - 0.5f, CoastZ + ch, RiverE + 0.5f, QuayS)); Solids.Add(Rect.MinMaxRect(RiverW - 0.5f, QuayS, QuayX + 0.15f, QuayN)); Solids.Add(Rect.MinMaxRect(RiverW - 0.5f, QuayN, RiverE + 0.5f, BridgeZ - bh)); foreach (var (a, b) in new[] { (QuayS, PortS), (PortN, QuayN) }) Solids.Add(Rect.MinMaxRect(RiverE + 0.2f, a, RiverE + 0.5f, b)); Solids.Add(Rect.MinMaxRect(RiverW - 0.5f, BridgeZ + bh, RiverE + 0.5f, TunnelZ - th)); Solids.Add(Rect.MinMaxRect(RiverW - 0.5f, TunnelZ + th, RiverE + 0.5f, World.yMax));
             Pins.Add((new Vector2((RiverW + RiverE) / 2, 160), MapWater, "Silver River")); BayQuay(); BayRiverwalk();
         }
         /// Where the river goes underground: a stone wall across it with a row of arches, a rail on top,
@@ -89,13 +89,22 @@ namespace PocketPet
         // ---------- The port ----------
 
         /// The quay south of the Bay Bridge: two cranes on rails, and a ship under them.
+        /// The port's quay in the river: its edge and ends, and the opening in the river's rail you walk or drive in by.
+        const float QuayX = 851, QuayS = -379, QuayN = -311, PortS = -334, PortN = -325;
         void BayQuay()
         {
-            var k = new Kit { Chart = true }; const float x0 = 851, z0 = -379, z1 = -311; var conc = Sf("concrete", "#9C978B"); var iron = Pt("#2B2E33", 0.45f); var yellow = Pt("#E2A51E", 0.4f); float w = RiverE - x0;
-            k.Box(conc, V(x0 + w / 2, -0.35f, (z0 + z1) / 2), V(w, 0.9f, z1 - z0), 0, 0.5f, true, true); k.Box(yellow, V(x0 + 0.5f, 0.11f, (z0 + z1) / 2), V(0.35f, 0.02f, z1 - z0)); foreach (float rx in new[] { x0 + 3, x0 + 23 }) foreach (float d in new[] { -0.35f, 0.35f }) k.Box(Pt("#6B6F74", 0.6f), V(rx + d, 0.12f, (z0 + z1) / 2), V(0.08f, 0.06f, z1 - z0));
-            for (float z = z0 + 2; z < z1; z += 5) { k.Cyl(conc, V(x0 + 0.8f, RiverY - 1.2f, z), 0.45f, 1.9f, 10); k.Cyl(iron, V(x0 + 0.9f, 0.1f, z + 1.5f), 0.24f, 0.42f, 12, true, 0.5f, 0.3f); k.Tube(Pt("#17181A", 0.15f), V(x0 - 0.35f, -0.4f, z - 0.5f), V(x0 - 0.35f, -0.4f, z + 0.5f), 0.4f, 12); }
-            BayPortCrane(k, V(x0 + 13, 0.1f, -329), "#C8402F"); BayPortCrane(k, V(x0 + 13, 0.1f, -362), "#2D5FA8"); BayShip(k, V(837, 0, -345));
-            var go = k.Build(root, "Quay, cranes and ship", true, true); Sightline.Add(go); Map.Add((Rect.MinMaxRect(x0, z0, RiverE, z1), MapLot, 3)); Map.Add((new Rect(828, -377, 18, 64), Shapes.Hex("#8A3B33"), 3));
+            var k = new Kit { Chart = true }; const float x0 = QuayX, z0 = QuayS, z1 = QuayN; var conc = Sf("concrete", "#9C978B"); var iron = Pt("#2B2E33", 0.45f); var yellow = Pt("#E2A51E", 0.4f); float w = RiverE - x0;
+            k.Box(conc, V(x0 + w / 2, -0.43f, (z0 + z1) / 2), V(w, 0.9f, z1 - z0), 0, 0.5f, true, true); k.Box(yellow, V(x0 + 0.5f, 0.025f, (z0 + z1) / 2), V(0.35f, 0.02f, z1 - z0)); foreach (float rx in new[] { x0 + 3, x0 + 23 }) foreach (float d in new[] { -0.35f, 0.35f }) k.Box(Pt("#6B6F74", 0.6f), V(rx + d, 0.03f, (z0 + z1) / 2), V(0.08f, 0.04f, z1 - z0));
+            for (float z = z0 + 2; z < z1; z += 5) { k.Cyl(conc, V(x0 + 0.8f, RiverY - 1.2f, z), 0.45f, 1.9f, 10); k.Cyl(iron, V(x0 + 0.9f, 0.02f, z + 1.5f), 0.24f, 0.42f, 12, true, 0.5f, 0.3f); k.Tube(Pt("#17181A", 0.15f), V(x0 - 0.35f, -0.4f, z - 0.5f), V(x0 - 0.35f, -0.4f, z + 0.5f), 0.4f, 12); }
+            BayPortCrane(k, V(x0 + 13, 0.02f, -329), "#C8402F"); BayPortCrane(k, V(x0 + 13, 0.02f, -362), "#2D5FA8"); 
+            foreach (float cz in new[] { -329f, -362 }) foreach (int ex in new[] { -1, 1 }) foreach (int ez in new[] { -1, 1 }) Solids.Add(new Rect(x0 + 13 + ex * 10 - 0.6f, cz + ez * 8 - 2.1f, 1.2f, 4.2f));
+            // In from the road: an apron, a gatehouse, the port's name over the way in, and the names of the berth.
+            k.Box(conc, V(RiverE + 6.2f, -0.18f, (PortS + PortN) / 2), V(13.6f, 0.4f, PortN - PortS), 0, 0.5f, true, true); foreach (float gz in new[] { PortS - 0.4f, PortN + 0.4f }) { k.Box(yellow, V(RiverE + 1.4f, 2.7f, gz), V(0.35f, 5.4f, 0.35f)); Solids.Add(new Rect(RiverE + 1.2f, gz - 0.2f, 0.4f, 0.4f)); }
+            k.Box(Pt("#1F3F63", 0.4f), V(RiverE + 1.4f, 5.1f, (PortS + PortN) / 2), V(0.3f, 1.1f, PortN - PortS + 0.6f)); foreach (int e in new[] { -1, 1 }) Letters(root, V(RiverE + 1.4f + e * 0.17f, 5.1f, (PortS + PortN) / 2), "PORT OF SILVER BAY", Color.white, 7.6f, 0.8f, e < 0 ? 90 : 270);
+            for (float z = z0 + 6; z < z1 - 4; z += 14) { k.Box(yellow, V(x0 + 6, 0.024f, z), V(3, 0.006f, 0.14f)); k.Box(yellow, V(x0 + 6, 0.024f, z + 5), V(3, 0.006f, 0.14f)); }
+            foreach (var (bx, bz, hex, up) in new[] { (870f, -345.6f, "#3E9E5C", 0), (870f, -345.6f, "#E06A2B", 1), (866.8f, -345.6f, "#2D6CDF", 0), (870f, -376f, "#C2362F", 0) }) { BayBox(k, V(bx, 1.28f + up * 2.6f, bz), hex); if (up == 0) Solids.Add(new Rect(bx - 1.2f, bz - 3, 2.4f, 6)); }
+            MoorCargo(root, V(841.6f, RiverY, -345), 180, 0);
+            var go = k.Build(root, "Quay and cranes", true, true); Sightline.Add(go); Map.Add((Rect.MinMaxRect(x0, z0, RiverE, z1), MapLot, 3)); Map.Add((new Rect(833, -376, 17.2f, 62), Shapes.Hex("#8A3B33"), 3));
         }
 
         /// A ship-to-shore crane: four legs on wheels, braced, a boom out over the water with its trolley.
@@ -114,29 +123,6 @@ namespace PocketPet
         static void BayBox(Kit k, Vector3 at, string hex)
         {
             k.Box(Surf.Get("corrugated", hex), at, V(2.36f, 2.5f, 5.98f), 0, 0.5f, true, true); foreach (int ex in new[] { -1, 1 }) foreach (int ez in new[] { -1, 1 }) k.Box(Pt(hex, 0.3f), at + V(ex * 1.17f, 0, ez * 2.98f), V(0.12f, 2.6f, 0.12f)); for (int b = 0; b < 4; b++) k.Box(Pt("#C9CED2", 0.6f), at + V(-0.8f + b * 0.53f, 0, -3.02f), V(0.04f, 2.3f, 0.04f));
-        }
-
-        /// A feeder ship along the quay, bow to the south: hull with its red bottom, boxes, the white house aft.
-        static void BayShip(Kit k, Vector3 c)
-        {
-            var hull = Pt("#1F3F63", 0.45f); var red = Pt("#8E3228", 0.3f); var deck = Pt("#7A4638", 0.2f); var white = Pt("#EFEDE6", 0.45f); var dark = Pt("#26282B", 0.4f); var glass = Pt("#2A3B44", 0.92f); float y0 = RiverY - 0.3f, wl = RiverY + 0.7f, top = 4.2f; const int n = 24;
-            // Half widths from bow (0) to stern (1), at the water and at the rail.
-            float Wide(float t, bool up) => 8.6f * Mathf.Min(1, Mathf.Pow(Mathf.Clamp01(t / (up ? 0.22f : 0.32f) + (up ? 0.03f : 0)), 0.6f)) * (t > 0.9f && !up ? 1 - (t - 0.9f) * 3 : 1); float Z(float t, bool up) => c.z - 31 + t * 62 - (up ? 2.2f * Mathf.Clamp01(1 - t / 0.15f) : 0); float Rail(float t) => top + 2.0f * Mathf.Pow(Mathf.Clamp01(1 - t / 0.25f), 2);
-            for (int i = 0; i < n; i++)
-            {
-                float a = i / (float)n, b = (i + 1f) / n; foreach (int e in new[] { -1, 1 })
-                {
-                    Vector3 L(float t) => V(c.x + e * Wide(t, false), y0, Z(t, false)); Vector3 M(float t) => V(c.x + e * Mathf.Lerp(Wide(t, false), Wide(t, true), 0.18f), wl, Mathf.Lerp(Z(t, false), Z(t, true), 0.18f)); Vector3 U(float t) => V(c.x + e * Wide(t, true), Rail(t), Z(t, true));
-                    void Q(Material m, Vector3 p, Vector3 q, Vector3 r, Vector3 s) { if (e > 0) k.Quad(m, p, q, r, s, Vector2.zero, Vector2.up, Vector2.one, Vector2.right); else k.Quad(m, s, r, q, p, Vector2.zero, Vector2.up, Vector2.one, Vector2.right); }
-                    Q(red, L(a), M(a), M(b), L(b)); Q(hull, M(a), U(a), U(b), M(b)); Q(white, U(a), U(a) + Vector3.up * 0.12f, U(b) + Vector3.up * 0.12f, U(b)); Vector3 In(float t) => V(c.x, Rail(t) - 0.9f, Z(t, true)); Q(deck, U(a) - Vector3.up * 0.9f, In(a), In(b), U(b) - Vector3.up * 0.9f);
-                    if (i % 2 == 0) k.Tube(white, U(a), U(a) + Vector3.up * 1.1f, 0.03f, 4, false); k.Tube(white, U(a) + Vector3.up * 1.1f, U(b) + Vector3.up * 1.1f, 0.03f, 4, false);
-                }
-            }
-            { float t = 1; k.Quad(hull, V(c.x + Wide(t, false), y0, Z(t, false)), V(c.x + Wide(t, true), top, Z(t, true)), V(c.x - Wide(t, true), top, Z(t, true)), V(c.x - Wide(t, false), y0, Z(t, false)), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); }
-            string[] colors = { "#C2362F", "#2D6CDF", "#E0A32E", "#3E9E5C", "#6B7280", "#E06A2B", "#1E3A5F", "#EDE9DF" }; for (int r = 0; r < 5; r++) { k.Box(dark, V(c.x, top - 0.6f, c.z - 20 + r * 7.1f), V(15, 0.9f, 6.4f), 0, 0.5f, true, true); for (int x = 0; x < 6; x++) { int high = 1 + (r * 5 + x * 3) % 3; for (int s = 0; s < high; s++) BayBox(k, V(c.x - 6.25f + x * 2.5f, top + 1.15f + s * 2.62f, c.z - 20 + r * 7.1f), colors[(r * 3 + x * 5 + s * 2) % 8]); } }
-            float hz = c.z + 21; for (int f = 0; f < 5; f++) { float w = 15.5f - f * 0.7f, d = 9.5f - f * 0.9f, y = top - 0.9f + f * 2.8f; k.Box(white, V(c.x, y + 1.4f, hz + f * 0.3f), V(w, 2.8f, d)); k.Box(white, V(c.x, y + 2.75f, hz + f * 0.3f), V(w + 1.4f, 0.12f, d + 1.4f), 0, 0.5f, true, true); if (f < 4) for (int i = 0; i < 7; i++) { foreach (int e in new[] { -1, 1 }) k.Box(glass, V(c.x - w / 2 + 1.2f + i * (w - 2.4f) / 6, y + 1.5f, hz + f * 0.3f + e * (d / 2 + 0.01f)), V(0.7f, 0.8f, 0.05f)); } else k.Box(glass, V(c.x, y + 1.6f, hz + f * 0.3f), V(w + 0.06f, 1.1f, d + 0.06f)); }
-            float ty = top - 0.9f + 14; k.Box(white, V(c.x, ty + 0.4f, hz + 1), V(19, 0.3f, 2.4f), 0, 0.5f, true, true); k.Cyl(Pt("#E0702B", 0.5f), V(c.x, ty - 3, hz + 6.6f), 1.5f, 6, 18, true, 0.5f, 1.3f); k.Cyl(dark, V(c.x, ty + 3, hz + 6.6f), 1.32f, 0.9f, 18); k.Tube(white, V(c.x, ty, hz), V(c.x, ty + 6, hz), 0.14f, 6); k.Box(white, V(c.x, ty + 4.2f, hz), V(4.6f, 0.14f, 0.14f), 0, 0.5f, true, true); k.Tube(white, V(c.x - 1.3f, ty + 5.2f, hz), V(c.x + 1.3f, ty + 5.2f, hz), 0.12f, 6); foreach (int e in new[] { -1, 1 }) { k.Dome(Pt("#E0702B", 0.5f), V(c.x + e * 8.3f, top + 3, hz + 3), 0.9f, 0.9f, 12, 4); k.Box(Pt("#E0702B", 0.5f), V(c.x + e * 8.3f, top + 2.6f, hz + 3), V(1.7f, 0.9f, 4.4f), 0, 0.5f, true, true); }
-            k.Tube(white, V(c.x, 5.4f, c.z - 28), V(c.x, 12, c.z - 28), 0.16f, 6); foreach (int i in new[] { -1, 1 }) foreach (float z in new[] { -29f, 26f }) k.Tube(Pt("#D8C9A4", 0.1f), V(c.x + 6.5f, 4.4f, c.z + z), V(852, 0.5f, c.z + z + i * 6), 0.05f, 5, false);
         }
 
         /// A block of the port: a warehouse with working doors, trucks and forklifts, stacks of boxes.

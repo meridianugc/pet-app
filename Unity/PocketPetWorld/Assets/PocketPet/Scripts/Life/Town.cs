@@ -753,6 +753,8 @@ namespace PocketPet
             if (RailStep != null) return RailStep(from, to); if (OnRailBody(to.x, to.z) && !OnRailBody(from.x, from.z)) return false;
             // Up on a roof or a fire escape, only its own edges count.
             if (Rooftops.On != null) return Rooftops.On.Open(to);
+            // Up a gangway and about a ship.
+            var aboard = Vessel.Walk(from, to); if (aboard != Vessel.Step.Ashore) return aboard == Vessel.Step.Fine;
             // Down a ramp and in the garage under a building, on foot.
             if (Basement.Over(from.x, from.z) != null || Basement.Over(to.x, to.z) != null)
             {
@@ -767,7 +769,9 @@ namespace PocketPet
 
         public string District(Vector3 p)
         {
+            if (Vessel.Here != null && !World.Contains(new Vector2(p.x, p.z))) return Vessel.Here.Name;
             if (!World.Contains(new Vector2(p.x, p.z))) return Abroad.District(p) ?? "Far away";
+            if (Vessel.Here != null) return Vessel.Here.Name;
             var deep = Basement.Here; if (deep != null) return deep.Name;
             var garage = ParkingGarage.At(p);
             if (garage != null) { int level = garage.LevelAt(p.y < 0.05f ? ParkingGarage.FootY : p.y); return "Garage  ·  " + (level == 0 ? "Street" : garage.LevelName(level)); }

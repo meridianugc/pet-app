@@ -211,6 +211,7 @@ namespace PocketPet
         {
             // Your cars on another level of a parking garage: go up (or down) there first.
             if (t.Id != "garagelift" && ParkingGarage.At(t.transform.position) != null && Mathf.Abs(t.transform.position.y - ParkingGarage.FootY) > 2) return false;
+            if (!Vessel.Reaches(t)) return false;            // on another deck, or up there while you're on the quay
             if (!SameSideOfGround(t)) return false;      // on the other side of the ground
             if (Rooftops.On != null && Mathf.Abs(t.transform.position.y - Rooftops.On.Y) > 3) return false;      // down in the street
             if (Hall.In != null && Mathf.Abs(t.Stand.y - Hall.FootY) > 2) return false;      // on the other floor
