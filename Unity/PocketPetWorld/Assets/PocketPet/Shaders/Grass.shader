@@ -212,6 +212,39 @@ Shader "PocketPet/Grass"
             float4 frag(Varyings i) : SV_Target { return i.high; }
             ENDHLSL
         }
+
+        // Roads and sidewalks, also where they climb out of the top of the map: the land is cut away under them, so without this
+        // the flowers of the ground below came up through the asphalt on every hill.
+        Pass
+        {
+            Name "Paved"
+            Tags { "LightMode" = "GrassPaved" }
+            ZWrite On ZTest LEqual ZClip False
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            struct Varyings { float4 positionCS : SV_POSITION; float high : TEXCOORD0; };
+            #define MapDeep 6.0
+
+            Varyings vert(float4 p : POSITION)
+            {
+                Varyings o;
+                float3 ws = TransformObjectToWorld(p.xyz);
+                float2 at = (ws.xz - _GrassMapAt.xy) * _GrassMapAt.z * 2; o.high = ws.y - _GrassMapAt.w;
+                float z = o.high / MapDeep;
+                #if UNITY_REVERSED_Z
+                    o.positionCS = float4(at, z, 1);
+                #else
+                    o.positionCS = float4(at, 1 - 2 * z, 1);
+                #endif
+                #if UNITY_UV_STARTS_AT_TOP
+                    o.positionCS.y = -o.positionCS.y;
+                #endif
+                return o;
+            }
+            half4 frag(Varyings i) : SV_Target { return 0; }
+            ENDHLSL
+        }
     }
     FallBack Off
 }

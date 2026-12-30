@@ -238,7 +238,7 @@ namespace PocketPet
 
         IEnumerator VeniceSkateSteps()
         {
-            var k = new Kit { Chart = true }; var lit = new Kit(); var r = Rect.MinMaxRect(773, -95.5f, 827, -68); var fronts = OpenFronts(r); SkatePark(k, fronts, r, "VENICE SKATE PARK"); yield return null; k.Ground(Sf("concrete", "#CFC7B6"), Rect.MinMaxRect(798, -68, 802, -53), 0.045f);
+            var k = new Kit { Chart = true }; var lit = new Kit(); var r = Rect.MinMaxRect(773, -95.5f, 827, -68); var fronts = OpenFronts(r); SkatePark(k, fronts, r, "VENICE SKATE PARK"); for (int i = 0; i < 2; i++) Mural(k, new Side(Rect.MinMaxRect(786.1f + i * 14, -72, 799.9f + i * 14, -68.8f), 1), 2.75f, i); yield return null; k.Ground(Sf("concrete", "#CFC7B6"), Rect.MinMaxRect(798, -68, 802, -53), 0.045f);
             var close = CloseFrontsSteps(fronts, k, lit, "Venice skate park"); while (close.MoveNext()) yield return null;
         }
 

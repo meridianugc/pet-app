@@ -221,7 +221,9 @@ namespace PocketPet
             Vector3 At((Vector3 p, Vector3 right, float s) q, float lat, float y) { var at = q.p + q.right * lat; if (r.Onto.Length > 0) at.y = r.Lie(at.x, at.z, at.y); at.y += y; return at; }
             void Strip(Material m, int i, float l0, float y0, float l1, float y1) { var a = pts[i]; var b = pts[i + 1]; k.Quad(m, At(a, l0, y0), At(b, l0, y0), At(b, l1, y1), At(a, l1, y1), new Vector2(l0, a.s) / 2, new Vector2(l0, b.s) / 2, new Vector2(l1, b.s) / 2, new Vector2(l1, a.s) / 2); }
             // Another road here? Then no curb, no sidewalk and no lines run through it.
-            bool Met(Vector3 q, float pad) { foreach (var o in West.Roads) { if (!Other(o)) continue; float reach = o.Half + pad; if (q.x < o.Box.xMin - reach || q.x > o.Box.xMax + reach || q.z < o.Box.yMin - reach || q.z > o.Box.yMax + reach) continue; if (o.Off(q.x, q.z, out float y, out _) < reach && Mathf.Abs(y - q.y) < 2) return true; } return false; }
+            bool Met(Vector3 q, float pad) { foreach (var o in West.Roads) { if (!Other(o)) continue; float reach = o.Half + pad; if (q.x < o.Box.xMin - reach || q.x > o.Box.xMax + reach || q.z < o.Box.yMin - reach || q.z > o.Box.yMax + reach) continue; if (o.Off(q.x, q.z, out float y, out float along) >= reach || Mathf.Abs(y - q.y) >= 2) continue; if (along < 0.01f && Behind(o, q, 0) > 3 || along > o.Len - 0.01f && Behind(o, q, o.Len) > 3) continue; return true; } return false; }
+            // How far past a street's end: across the road it opens onto, the far sidewalk runs on.
+            static float Behind(West.Road o, Vector3 q, float end) { var e = o.At(end, out _); var d = o.Dir(end < 1 ? 2 : end - 2); return ((q.x - e.x) * d.x + (q.z - e.z) * d.z) * (end < 1 ? -1 : 1); }
             // Grass keeps right out of every other street, its sidewalks and its own strip of grass.
             bool Open(Vector3 q) { foreach (var o in West.Roads) { if (!Other(o)) continue; float reach = o.Half + o.Walk + 2.2f; if (q.x < o.Box.xMin - reach || q.x > o.Box.xMax + reach || q.z < o.Box.yMin - reach || q.z > o.Box.yMax + reach) continue; if (o.Off(q.x, q.z, out _, out _) < reach) return false; } return true; }
             static bool Dash(float s) => Mathf.FloorToInt((s + 0.01f) / 4) % 3 == 0;
@@ -257,6 +259,16 @@ namespace PocketPet
                     if (r.Lanes == 4 && Dash(a.s)) foreach (int e in new[] { -1, 1 }) Strip(white, i, e * (H * 0.46f) - 0.06f, y, e * (H * 0.46f) + 0.06f, y);
                 }
                 if (i % 12 == 11) yield return null;
+            }
+            // Where a street opens onto another its asphalt runs on under that one, whatever angle they meet at.
+            foreach (int e in new[] { 0, 1 })
+            {
+                if (e == 0 ? s0 > 0.1f || r.Prev != null : s1 < r.Len - 0.1f || r.Next != null) continue; var q = pts[e == 0 ? 0 : n]; var on = r.Dir(e == 0 ? 2 : r.Len - 2) * (e == 0 ? -1 : 1); on.y = 0; on.Normalize();
+                foreach (var o in West.Roads)
+                {
+                    if (!Other(o)) continue; float reach = o.Half + 5; if (q.p.x < o.Box.xMin - reach || q.p.x > o.Box.xMax + reach || q.p.z < o.Box.yMin - reach || q.p.z > o.Box.yMax + reach) continue; float d = o.Off(q.p.x, q.p.z, out float y, out _); if (d > reach || d < o.Half - 2.5f || Mathf.Abs(y - q.p.y) > 1.5f) continue;
+                    var far = (q.p + on * (d - o.Half + 3), q.right, q.s); Vector3 a = At(q, -H, up), b = At(q, H, up), c = At(far, H, up), f = At(far, -H, up); if (e == 1) k.Quad(WestRoad, a, f, c, b, V2(-H, 0), V2(-H, 4), V2(H, 4), V2(H, 0)); else k.Quad(WestRoad, f, a, b, c, V2(-H, 0), V2(-H, 4), V2(H, 4), V2(H, 0)); break;
+                }
             }
             // Crosswalks where a street meets it.
             foreach (var o in West.Roads)

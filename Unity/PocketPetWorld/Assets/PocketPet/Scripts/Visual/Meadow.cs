@@ -174,6 +174,9 @@ namespace PocketPet
         static readonly List<Material> mats = new List<Material>();
         static readonly Dictionary<Material, bool> grassy = new Dictionary<Material, bool>();
 
+        static readonly Dictionary<Material, bool> paved = new Dictionary<Material, bool>();
+        static bool Paved(Material m) { if (!paved.TryGetValue(m, out bool yes)) paved[m] = yes = m.name.StartsWith("Surf asphalt") || m.name.StartsWith("Surf concrete") || m.name.StartsWith("Surf paving") || m.name.StartsWith("Surf slabs"); return yes; }
+
         void Add(Piece p, Bounds area)
         {
             if (p.Seen == stamp) return;
@@ -195,7 +198,7 @@ namespace PocketPet
                         var c = Surf.GrassColor(m); c.a = open ? 2 : 1; with.SetVector("_Tint", c);
                     }
                 }
-                cmd.DrawRenderer(p.R, with, i, 1);
+                cmd.DrawRenderer(p.R, with, i, !grass && Paved(m) ? 3 : 1);
             }
         }
     }
