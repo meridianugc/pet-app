@@ -118,6 +118,7 @@ namespace PocketPet
                 "flag" => (x, y) => Mathf.Min(Box(x, y, -0.5f, 0, 0.05f, 0.62f, 0.03f), Mathf.Max(Box(x, y, 0.06f, 0.24f, 0.48f, 0.32f, 0.02f), Mathf.Repeat(Mathf.Floor((x + 0.42f) / 0.24f) + Mathf.Floor((y + 0.08f) / 0.213f), 2) < 0.5f ? -1 : 0.05f)),
                 "redo" => (x, y) => Mathf.Min(Mathf.Max(Mathf.Abs(Circle(x, y, 0, 0, 0.42f)) - 0.075f, Mathf.Min(x, y)), Rot(x - 0.42f, y - 0.02f, 90, (a, b) => Tri(-a, b, 0, 0.24f))),
                 "tire" => (x, y) => Mathf.Min(Mathf.Abs(Circle(x, y, 0, 0, 0.5f)) - 0.13f, Mathf.Min(Circle(x, y, 0, 0, 0.12f), Mathf.Max(Circle(x, y, 0, 0, 0.45f), Mathf.Min(Box(x, y, 0, 0, 0.035f, 0.5f, 0), Box(x, y, 0, 0, 0.5f, 0.035f, 0))))),
+                "wheel" => (x, y) => Mathf.Min(Mathf.Abs(Circle(x, y, 0, 0, 0.62f)) - 0.09f, Mathf.Min(Circle(x, y, 0, 0, 0.2f), Mathf.Min(Box(x, y, 0, 0, 0.6f, 0.075f, 0.02f), Box(x, y, 0, -0.3f, 0.085f, 0.3f, 0.02f)))),
                 "bolt" => (x, y) => Mathf.Min(Rot(x - 0.02f, y - 0.26f, -28, (a, b) => Box(a, b, 0, 0, 0.13f, 0.34f, 0.02f)), Rot(x + 0.02f, y + 0.26f, -28, (a, b) => Box(a, b, 0, 0, 0.13f, 0.34f, 0.02f))),
                 "back" => (x, y) => Tri(-x, y, 0.02f, 0.4f),
                 "blank" => (x, y) => 1,

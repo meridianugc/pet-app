@@ -61,12 +61,12 @@ namespace PocketPet
             float y = 18; bool rear = rearCard != null && rearCard.gameObject.activeInHierarchy;
             void Next(RectTransform r) { if (r == null || !r.gameObject.activeInHierarchy) return; var to = new Vector2(0, -y); if ((r.anchoredPosition - to).sqrMagnitude > 0.01f) r.anchoredPosition = to; y += r.rect.height + 10; }
             if (rear) Next(rearCard);
-            Next(statusCard); Dash.PlaceAway(rear); Next(Dash.PlacePill); Next(exitSign); Hud.UnderTop(y);
+            Next(statusCard); Dash.PlaceAway(rear); Next(Dash.PlacePill); Next(Dash.SteerCard); Next(exitSign); Hud.UnderTop(y);
         }
 
         void ExitSignTick()
         {
-            StackTop();
+            StackTop(); if (InCar) SteerTick();
             exitClock -= Time.unscaledDeltaTime;
             if (exitClock > 0) return;
             exitClock = 0.4f;

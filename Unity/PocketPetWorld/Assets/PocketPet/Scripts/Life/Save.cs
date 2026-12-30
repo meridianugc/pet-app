@@ -272,6 +272,7 @@ namespace PocketPet
         public int scope, scopesOwned, snipeHits, snipeHeads, contractsDone, contractDay = -1;
         public bool suppressor, bulletCamOff;
         // Your own buttons (Thumbs): left-handed, and each spot that was moved or resized.
+        public float steerTune;         // how quick the steering is: -1 calm, 0 as it comes, 1 quick
         public bool lefty; public List<string> thumbs = new List<string>();
         public float snipeLongest;
         // The Army: 0 civilian, 1 signed up (boot camp next), 2 graduated boot camp. Your route
