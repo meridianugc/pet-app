@@ -1,0 +1,2 @@
+FAIL  STEAMBOAT GONDOLA run: down 59 of 233 m, 466 m from the foot, falls 0, 150 s, top speed 17 m/s
+no errors
