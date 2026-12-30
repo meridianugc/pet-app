@@ -1,5 +1,4 @@
 autoworld
-wallscan
 roadcheck
 memory
 streetcost
