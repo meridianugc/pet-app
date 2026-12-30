@@ -32,7 +32,7 @@ namespace PocketPet
                 "home" => (x, y) => Mathf.Min(Box(x, y, 0, -0.22f, 0.42f, 0.36f, 0.04f), Rot(x, y - 0.2f, 45, (a, b) => Box(a, b, 0, 0, 0.42f, 0.42f, 0.04f))),
                 "mail" => (x, y) => Mathf.Max(Box(x, y, 0, 0, 0.6f, 0.42f, 0.06f), -Mathf.Min(Rot(x, y - 0.12f, 30, (a, b) => Box(a, b, -0.3f, 0, 0.36f, 0.035f, 0.01f)), Rot(x, y - 0.12f, -30, (a, b) => Box(a, b, 0.3f, 0, 0.36f, 0.035f, 0.01f)))),
                 "heart" => (x, y) => Heart(x, y),
-                "check" => (x, y) => Mathf.Min(Rot(x + 0.22f, y + 0.08f, -45, (a, b) => Box(a, b, 0, 0, 0.07f, 0.24f, 0.03f)), Rot(x - 0.12f, y, 40, (a, b) => Box(a, b, 0, 0, 0.07f, 0.46f, 0.03f))),
+                "check" => (x, y) => Mathf.Min(Rot(x + 0.28f, y + 0.1f, 45, (a, b) => Box(a, b, 0, 0, 0.08f, 0.24f, 0.03f)), Rot(x - 0.17f, y - 0.05f, -40, (a, b) => Box(a, b, 0, 0, 0.08f, 0.48f, 0.03f))),
                 "shirt" => (x, y) => Mathf.Min(Box(x, y, 0, -0.1f, 0.34f, 0.5f, 0.06f), Mathf.Min(Rot(x + 0.32f, y - 0.25f, -35, (a, b) => Box(a, b, 0, 0, 0.12f, 0.22f, 0.04f)), Rot(x - 0.32f, y - 0.25f, 35, (a, b) => Box(a, b, 0, 0, 0.12f, 0.22f, 0.04f)))),
                 "fuel" => (x, y) => Mathf.Min(Mathf.Max(Box(x, y, -0.12f, -0.04f, 0.28f, 0.5f, 0.07f), -Box(x, y, -0.12f, 0.2f, 0.16f, 0.12f, 0.03f)), Mathf.Min(Box(x, y, 0.32f, -0.02f, 0.05f, 0.32f, 0.03f), Rot(x - 0.24f, y - 0.36f, -40, (a, b) => Box(a, b, 0, 0, 0.05f, 0.14f, 0.03f)))),
                 "horn" => (x, y) => Mathf.Min(Mathf.Min(Box(x, y, -0.4f, 0, 0.1f, 0.16f, 0.03f), Mathf.Max(Tri(-x, y, 0.05f, 0.42f), x - 0.18f)), Mathf.Min(Mathf.Max(Mathf.Abs(Circle(x, y, 0.0f, 0, 0.42f)) - 0.05f, 0.3f - x), Mathf.Max(Mathf.Abs(Circle(x, y, 0.0f, 0, 0.66f)) - 0.05f, 0.46f - x))),
