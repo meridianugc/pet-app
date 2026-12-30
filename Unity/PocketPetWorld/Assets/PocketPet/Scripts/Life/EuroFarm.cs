@@ -105,7 +105,7 @@ namespace PocketPet
             EuroCottage(l, s.Box(-32, -4, -26, 4), 0, s.Side(3), "#8E2A20", 1, 0, seed + 1, false);
             EuroBarn(s, 10, 2, 32, 14, seed);
             s.Ground(YardStone, -24, -10, 34, 8, 0.03f, 0.5f); s.Ground(YardStone, 8, 8, 34, 16, 0.03f, 0.5f); s.Ground(YardStone, -3, -road, 3, -10, 0.035f, 0.5f);
-            EuroFlag(l, s.P(-5, 11)); EuroCar(l, s.P(-20, -4, 0.02f), s.Yaw(90), 1); s.Solid(-22.2f, -5, -17.8f, -3); EuroTractor(l, s.P(16, -4, 0.02f), s.Yaw(70 + seed % 40), seed); s.Solid(14, -6, 18, -2);
+            EuroFlag(l, s.P(-5, 11)); EuroCar(l, s.P(-20, -4, 0.02f), s.Yaw(90), 1); s.Solid(-22.2f, -5, -17.8f, -3); EuroTractor(l, s.P(16, -4, 0.02f), s.Yaw(70 + seed % 40), seed); s.Solid(14.4f, -5.6f, 17.6f, -2.4f);
             EuroMailbox(l, s.P(4.2f, -road + 1.4f), s.Yaw(180), seed);
             for (int i = 0; i < 5; i++) EuroTree(l, s.P(-23 + i * 4.4f, 5.6f), i % 2 == 0 ? EuroPlant.Flowers : EuroPlant.Bush, 1);
             EuroTree(l, s.P(-24, 14), EuroPlant.Birch, 12); EuroTree(l, s.P(-5, 19), EuroPlant.Linden, 11); EuroTree(l, s.P(-36, -8), EuroPlant.Birch, 11); EuroTree(l, s.P(37, -7), EuroPlant.Linden, 12); EuroTree(l, s.P(-30, 12), EuroPlant.Linden, 6);

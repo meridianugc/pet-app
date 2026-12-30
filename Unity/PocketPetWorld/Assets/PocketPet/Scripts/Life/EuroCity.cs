@@ -81,6 +81,13 @@ namespace PocketPet
         protected static Material M(string hex, float shine = 0.25f) => Shapes.Mat(Shapes.Hex(hex), shine);
         protected void Solid(float x0, float z0, float x1, float z1) => L.Solid(L.R(x0, z0, x1, z1));
 
+        /// A wall with many sides (or a round one), as strips under a meter deep: you stop where the stone is. `turn` is where its first corner points, in degrees.
+        protected void SolidPoly(float x, float z, float r, int sides, float turn)
+        {
+            float Half(float d) { float w = -1; for (int i = 0; i < sides; i++) { float a = (turn + i * 360f / sides) * Mathf.Deg2Rad, b = a + Mathf.PI * 2 / sides, za = Mathf.Sin(a) * r, zb = Mathf.Sin(b) * r; if (Mathf.Abs(za - zb) < 0.001f || d < Mathf.Min(za, zb) || d > Mathf.Max(za, zb)) continue; w = Mathf.Max(w, Mathf.Abs(Mathf.Lerp(Mathf.Cos(a), Mathf.Cos(b), (d - za) / (zb - za)) * r)); } return w; }
+            float top = 0; for (int i = 0; i < sides; i++) top = Mathf.Max(top, Mathf.Sin((turn + i * 360f / sides) * Mathf.Deg2Rad) * r); int n = Mathf.CeilToInt(top * 2 / 0.8f); for (int i = 0; i < n; i++) { float d0 = -top + top * 2 * i / n, d1 = -top + top * 2 * (i + 1) / n, w = Half((d0 + d1) / 2); if (w > 0.2f) Solid(x - w, z + d0, x + w, z + d1); }
+        }
+
         protected Kit K(float x, float z)
         {
             var key = new Vector2Int(Mathf.FloorToInt((x + L.Origin.x) / Abroad.TileSize), Mathf.FloorToInt((z + L.Origin.y) / Abroad.TileSize));

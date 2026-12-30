@@ -251,7 +251,7 @@ namespace PocketPet
         public static bool Walkable(Vector2 q)
         {
             var l = At(q);
-            if (l != null && l.Under && Feet < -3) return OnDeck(q, Feet);      // what stands in the street over you isn't in the way
+            if (l != null && l.Under && Feet < -3) { if (OnDeck(q, Feet)) return true; float dug = H(q.x, q.y); return dug < -2 && Mathf.Abs(dug - Feet) < 1.6f; }      // what stands in the street over you isn't in the way
             if (l != null && l.Decks.Count > 0 && Town.I != null) { int shop = Town.I.InShop(q, Feet); if (shop != 0) return shop > 0; }
             if (l != null && l.Decks.Count > 0) return !l.Hit(q, Feet) && (!l.OnWater(q) || OnDeck(q, Feet));
             return l != null && !l.Hit(q) && !l.OnWater(q);

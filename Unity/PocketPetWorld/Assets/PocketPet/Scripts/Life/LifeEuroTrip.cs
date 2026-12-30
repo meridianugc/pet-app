@@ -24,7 +24,7 @@ namespace PocketPet
         /// The city on the board for one departure: the one you asked for, or the next in turn.
         string EuroCityFor(EuroRail line, int stop, int k)
         {
-            if (euroPicks.TryGetValue((stop, k), out var picked)) return picked; var goes = line.Goes[stop]; return goes.Count == 0 ? line.Stops[1 - stop].City : goes[(k % goes.Count + goes.Count) % goes.Count];
+            if (euroPicks.TryGetValue((stop, k), out var picked)) return picked; var goes = line.Goes[stop]; return goes.Count == 0 ? line.Count > 1 ? line.Stops[1 - stop].City : line.Stops[stop].City : goes[(k % goes.Count + goes.Count) % goes.Count];
         }
 
         /// Where the train on this track is going now, or goes next.
