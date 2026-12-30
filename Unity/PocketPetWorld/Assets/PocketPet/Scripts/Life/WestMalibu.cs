@@ -12,16 +12,16 @@ namespace PocketPet
         public const float GroundX0 = -6500, DumeX0 = -5475, DumeX1 = -5180, DumeY = 34, HillY = 28, MalibuPierX = -4000, MalibuPierY = 3.6f, MalibuPierTip = -300;
         public static readonly float MalibuK = C(-4000);
 
-        struct Pad { public float x0, x1, d0, d1, y, side, back; }
+        struct Pad { public float x0, x1, d0, d1, y, side, back, foot; public float At(float d) => foot > 0 ? y * Smooth(foot, d0, d) : y; }      // foot: it climbs evenly from there, a lawn instead of a bluff
         /// Ground made level: the canyon mouth, the shops at Carbon Beach, the plain round the Country Mart, the campus.
         static readonly Pad[] Pads0 =
         {
             new Pad { x0 = -2392, x1 = -2240, d0 = 12, d1 = 52, side = 30, back = 30 }, new Pad { x0 = -4085, x1 = -3425, d0 = 12, d1 = 42, side = 26, back = 27 },
-            new Pad { x0 = -4662, x1 = -4150, d0 = 12, d1 = 328, side = 42, back = 60 }, new Pad { x0 = -5052, x1 = -4765, d0 = 172, d1 = 322, y = HillY, side = 45, back = 60 },
+            new Pad { x0 = -4662, x1 = -4150, d0 = 12, d1 = 328, side = 42, back = 60 }, new Pad { x0 = -5052, x1 = -4765, d0 = 172, d1 = 322, y = HillY, side = 45, back = 60, foot = 19 },
         };
         static float PadIn(Pad p, float x, float d)
         {
-            if (x < p.x0 - p.side || x > p.x1 + p.side || d < p.d0 - 60 || d > p.d1 + p.back) return 0; float w = Smooth(p.x0 - p.side, p.x0, x) * (1 - Smooth(p.x1, p.x1 + p.side, x)) * (1 - Smooth(p.d1, p.d1 + p.back, d)); return p.y > 1 ? w * Smooth(p.d0 - 60, p.d0, d) : w;
+            if (x < p.x0 - p.side || x > p.x1 + p.side || d < (p.foot > 0 ? p.foot - 5 : p.d0 - 60) || d > p.d1 + p.back) return 0; float w = Smooth(p.x0 - p.side, p.x0, x) * (1 - Smooth(p.x1, p.x1 + p.side, x)) * (1 - Smooth(p.d1, p.d1 + p.back, d)); return p.foot > 0 ? w * Smooth(p.foot - 5, p.foot + 1, d) : p.y > 1 ? w * Smooth(p.d0 - 60, p.d0, d) : w;
         }
         public static float PadAt(float x, float d) { float w = 0; foreach (var p in Pads0) w = Mathf.Max(w, PadIn(p, x, d)); return w; }
 

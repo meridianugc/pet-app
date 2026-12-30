@@ -196,7 +196,7 @@ namespace PocketPet
                 h = Mathf.Lerp(h, BluffY, Mesa(x, z) * Smooth(60, 95, d));
                 if (d > 1700) h += Smooth(1700, 3000, d) * (1 - north) * Smooth(900, -500, x) * hills * 0.8f;
             }
-            if (x < -2100) foreach (var p in Pads0) { float w = PadIn(p, x, d); if (w > 0) h = Mathf.Lerp(h, p.y, w); }
+            if (x < -2100) foreach (var p in Pads0) { float w = PadIn(p, x, d); if (w > 0) h = Mathf.Lerp(h, p.At(d), w); }
             return DzGround(x, z, LaGround(x, z, h));
         }
 
