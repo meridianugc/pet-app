@@ -203,14 +203,14 @@ namespace PocketPet
             wasOutside = outside;
 
             // Holster when you start doing something else, get in the car or go quiet for a while.
-            if (gunOut && (InCar || !Deployed && ((You.Current != null && !InFight && !rangeOn) || (!rangeOn && !InFight && Time.time - lastShotAt > 9 && !firing && !Aiming)))) gunOut = false;
+            if (gunOut && (InCar || !Deployed && ((You.Current != null && !InFight && !rangeOn) || (!rangeOn && !InFight && Time.time - lastShotAt > 9 && !firing && !Aiming && !crouched && !inCover)))) gunOut = false;
             if (rangeOn || Deployed) knifeOut = false; else if (Save.gun < 0) knifeOut = Save.knife >= 0;
             int inHand = gunOut && (knifeOut || HandsBusy) ? -1 : !gunOut ? (You.Current != null && You.Current.Act.Anim == "shoot_onehanded" ? Mathf.Max(0, Save.gun) : -1) : rangeOn ? rangeGun : Save.gun;
             HoldGun(inHand);
             WearVest();
 
             AimTick(dt, show);
-            if (knifeOut || HandsBusy) KnifeTrigger(show); else if (firing && show && Speed > 0) TryFire();
+            if (knifeOut || HandsBusy) KnifeTrigger(show); else if ((firing || shotOwed && Time.time - shotOwedAt < 0.6f) && show && Speed > 0) TryFire(); else shotOwed = false;
             if (reloadUntil > 0 && Time.time >= reloadUntil) FinishReload();
 
             StealthTick(dt, show);
@@ -279,6 +279,8 @@ namespace PocketPet
                 if (!rangeOn && !Deployed && Save.gun < 0 && Save.knife < 0) { firing = false; Toast("You have no weapon. Vic sells guns and knives, and Maple Outfitters is on Main Street.", true); return; }
                 DrawGun();
             }
+            // A quick tap from down low still gets its shot, once you're up far enough to see.
+            else if (!knifeOut && (crouched || inCover)) { shotOwed = true; shotOwedAt = Time.time; }
         }
 
         void CycleGun()
@@ -347,7 +349,7 @@ namespace PocketPet
         void TryFire()
         {
             int g = rangeOn ? rangeGun : Save.gun;
-            if (g < 0 || !gunOut || Time.time < nextShot || reloadUntil > 0 || rollLeft > 0 || vaultAt >= 0 || dying) return;
+            if (g < 0 || !gunOut || Time.time < nextShot || reloadUntil > 0 || rollLeft > 0 || vaultAt >= 0 || dying || ComingUp) return;
             var gun = Arms.Guns[g];
             int left = rangeOn || Deployed ? 999 : Save.ammo[gun.Ammo];
             if (magGun != g || mag < 0) { magGun = g; mag = Mathf.Min(gun.Mag, left); }
@@ -431,9 +433,12 @@ namespace PocketPet
 
         // ---------- People who shoot back ----------
 
+        /// The heads their scarf is fitted to.
+        static readonly string[] MilitiaModels = { "Casual2_Male", "Casual3_Male", "Casual_Male", "Casual_Bald" };
+
         Foe SpawnFoe(int team, Vector3 at, int gun, float hp, bool fight, int top = -1, int bottom = -1, string name = null, Avatar like = null)
         {
-            string model = like != null ? like.Model : team == 1 ? (Random.value < 0.5f ? "Casual3_Male" : "Casual3_Female") : Avatar.Bodies[Random.Range(0, 5)].model;
+            string model = like != null ? like.Model : team == 1 ? (Random.value < 0.5f ? "Casual3_Male" : "Casual3_Female") : team == 2 && Deployed ? MilitiaModels[Random.Range(0, MilitiaModels.Length)] : Avatar.Bodies[Random.Range(0, 5)].model;
             var body = Avatar.Spawn(Town.transform, model, like != null ? like.Skin : Random.Range(0, 6), like != null ? like.Hair : Random.Range(0, 8), top >= 0 ? top : team == 1 ? (Save.wanted >= 4 ? 106 : 102) : 4, bottom >= 0 ? bottom : team == 1 ? (Save.wanted >= 4 ? 106 : 102) : 1, name ?? (team == 1 ? "Officer" : "Viper"));
             body.Mirror = true;
             body.transform.position = at;
@@ -684,7 +689,7 @@ namespace PocketPet
         }
 
         /// Outside it's the town; inside a tower it's the floor you're on (desks and walls block).
-        bool WalkableHere(Vector3 q) => Deployed && deployMap != null ? deployMap.Grid.Walkable(HouseGrid.ToCell(q)) : InTower && Tower != null && Tower.Grid != null ? Tower.Grid.Walkable(HouseGrid.ToCell(q)) : UnderFight ? under.Grid.Walkable(HouseGrid.ToCell(q)) : ShopIn != null && ShopIn.Grid != null ? ShopIn.Grid.Walkable(HouseGrid.ToCell(q)) : Town.Walkable(q);
+        bool WalkableHere(Vector3 q) => Deployed && deployMap != null ? deployMap.Grid.Stand(q) : InTower && Tower != null && Tower.Grid != null ? Tower.Grid.Walkable(HouseGrid.ToCell(q)) : UnderFight ? under.Grid.Walkable(HouseGrid.ToCell(q)) : ShopIn != null && ShopIn.Grid != null ? ShopIn.Grid.Walkable(HouseGrid.ToCell(q)) : Town.Walkable(q);
 
         void HitFoe(Foe f, float dmg, Vector3 at, BodyParts.Part part = BodyParts.Part.Chest)
         {

@@ -49,17 +49,17 @@ namespace PocketPet
 
         // ---------- The runway on the glass ----------
 
-        RectTransform glassUi; readonly Image[] glassLine = new Image[13]; RectTransform glassRing;
-        void GlassTick()
+        RectTransform deckGlassUi; readonly Image[] glassLine = new Image[13]; RectTransform glassRing;
+        void DeckGlassTick()
         {
-            bool show = flyCockpit && flyer != null && inCabin == null && aloft == null && !flyCrashed && Mathf.Abs(flyLook) < 40 && FitNow != null && DeckNow >= 3; if (!show) { if (glassUi != null) On(glassUi.gameObject, false); return; }
-            if (glassUi == null)
+            bool show = flyCockpit && flyer != null && inCabin == null && aloft == null && !flyCrashed && Mathf.Abs(flyLook) < 40 && FitNow != null && DeckNow >= 3; if (!show) { if (deckGlassUi != null) On(deckGlassUi.gameObject, false); return; }
+            if (deckGlassUi == null)
             {
-                glassUi = Ui.Rect("Runway on the glass", flyUi); Ui.Stretch(glassUi); glassUi.SetAsFirstSibling(); var lit = new Color(0.35f, 1f, 0.62f, 0.92f);
-                for (int i = 0; i < glassLine.Length; i++) { var l = Ui.Rect("Line", glassUi).gameObject.AddComponent<Image>(); l.color = lit; l.raycastTarget = false; l.rectTransform.anchorMin = l.rectTransform.anchorMax = Vector2.zero; l.rectTransform.pivot = new Vector2(0, 0.5f); glassLine[i] = l; }
-                var ring = Ui.Rect("Where she's going", glassUi).gameObject.AddComponent<Image>(); ring.sprite = Icons.Ring(0.14f); ring.color = lit; ring.raycastTarget = false; glassRing = ring.rectTransform; glassRing.anchorMin = glassRing.anchorMax = Vector2.zero; glassRing.sizeDelta = new Vector2(30, 30);
+                deckGlassUi = Ui.Rect("Runway on the glass", flyUi); Ui.Stretch(deckGlassUi); deckGlassUi.SetAsFirstSibling(); var lit = new Color(0.35f, 1f, 0.62f, 0.92f);
+                for (int i = 0; i < glassLine.Length; i++) { var l = Ui.Rect("Line", deckGlassUi).gameObject.AddComponent<Image>(); l.color = lit; l.raycastTarget = false; l.rectTransform.anchorMin = l.rectTransform.anchorMax = Vector2.zero; l.rectTransform.pivot = new Vector2(0, 0.5f); glassLine[i] = l; }
+                var ring = Ui.Rect("Where she's going", deckGlassUi).gameObject.AddComponent<Image>(); ring.sprite = Icons.Ring(0.14f); ring.color = lit; ring.raycastTarget = false; glassRing = ring.rectTransform; glassRing.anchorMin = glassRing.anchorMax = Vector2.zero; glassRing.sizeDelta = new Vector2(30, 30);
             }
-            On(glassUi.gameObject, true); var cam = Rig.Cam; var c = cam.transform; float w = glassUi.rect.width, h = glassUi.rect.height, tan = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad), wide = tan * cam.aspect; int n = 0; var f = flyer;
+            On(deckGlassUi.gameObject, true); var cam = Rig.Cam; var c = cam.transform; float w = deckGlassUi.rect.width, h = deckGlassUi.rect.height, tan = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad), wide = tan * cam.aspect; int n = 0; var f = flyer;
             Vector2 Flat2(Vector3 v) => new Vector2((v.x / (v.z * wide) * 0.5f + 0.5f) * w, (v.y / (v.z * tan) * 0.5f + 0.5f) * h);
             void Line(Vector3 a, Vector3 b, float thick, bool sky = false)
             {

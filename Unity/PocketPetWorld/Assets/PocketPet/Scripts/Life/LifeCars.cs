@@ -39,10 +39,13 @@ namespace PocketPet
             int st = Save.carStage;
             var (top, accel, grip, brake, loud) = PerfGains();
             var pm = PerfMults();   // realistic horsepower: boost is the big gain, bolt-ons a few percent
-            float baseAccel = b.Accel, baseTop = b.TopSpeed;
+            float baseAccel = b.Real ? b.SlideAccel : b.Accel, baseTop = b.Real ? 0 : b.TopSpeed;
             SwapNumbers(ref baseAccel, ref baseTop);
-            return new Car.Model { Width = b.Width, Engine = SwapEngine(b), Brand = b.Brand, Name = b.Name, Kit = b.Kit, Price = b.Price, Paint = b.Paint, OffRoad = b.OffRoad, Build = b.Build, Drag = b.Drag, Drift = b.Drift,
-                Grip = b.Grip + st * 0.06f + grip, TopSpeed = baseTop * pm.top, Accel = baseAccel * pm.accel, Chassis = pm.chassis, BrakePower = b.BrakePower + brake, Loud = b.Loud + loud };
+            var m = b.Copy();
+            m.Grip = b.Grip + st * 0.06f + grip; m.BrakePower = b.BrakePower + brake; m.Loud = b.Loud + loud;
+            if (b.Real) Tune(m);                    // before the swap changes its engine's name
+            m.Engine = SwapEngine(b); m.Chassis = pm.chassis; m.SlideAccel = baseAccel * pm.accel; m.TopSpeed = baseTop * pm.top;
+            return m;
         }
 
         /// Which column of the car kit's color atlas each body uses (row 2 is the paint, row 3 its shade).

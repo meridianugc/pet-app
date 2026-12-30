@@ -176,7 +176,7 @@ namespace PocketPet
         // The crew: dirty cash waiting to be cleaned, runners, claimed blocks, and a rival move.
         public int stripWins, stripRuns, stripBeat, stripDay = -1, stripRaced;   // Redline Dragway (beat / raced: one bit per rival)
         public int stripBeatPro, stripBeatOutlaw;   // the harder ladders, for faster cars
-        public float stripBest, stripBestMph;
+        public float stripBest, stripBestMph; public bool stripReal;   // stripReal: the best was run with the cars' real power
         public int driftRuns, driftWins, driftBeat, driftDay = -1, driftRaced;   // Sidewinder Drift Park (beat / raced: one bit per rival)
         public float driftBest;
         public int f1Team, f1Podium, f1Won, f1Wins, f1Races, f1Day = -1, f1Raced;   // Silver Bay Circuit (podium / won / raced: one bit per event)
@@ -280,6 +280,7 @@ namespace PocketPet
         public int army, armyDrill, armyPt, armyCourse, armyRange, armyBunk, armyBadge, armyOrders, armyReprimands, armyGradDay = -1;
         public bool armyHonor;
         public string armyRoute = "";
+        public int contracts;                            // jobs done for the Harrow Group
         public int armyMissions, armyIssued = -1;        // deployments done; a rifle lent for one (taken back when you fly home)
         public List<string> armyMedals = new List<string>();
         // Veterans: the tier earned on discharge (0 none, 1 enlisted, 2 NCO, 3 officer, 4 Colonel, 5 General), the rank held, the day.

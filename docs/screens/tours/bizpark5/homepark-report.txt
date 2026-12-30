@@ -1,0 +1,87 @@
+119 Palazzo sul Canale garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left False, the right False, straight on True
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 0 bay 0, feet -4.4
+ok    walked to the elevator
+ok    buttons come up
+ok    italy5 ride Garage to Home took 9.0 s
+ok    up in Palazzo sul Canale
+ok    italy5 ride Home to Garage took 10.8 s
+ok    back at the cars
+ok    italy5 ride Garage to Shop took 10.1 s
+ok    up in biz:gondole
+ok    room to step out in biz:gondole at 2.0, 4.5
+ok    italy5 ride Shop to Garage took 12.5 s
+ok    back at the cars
+ok    italy5 ride Garage to Vault took 6.0 s
+ok    in the vault
+ok    italy5 ride Vault to Garage took 5.0 s
+ok    up from the vault
+ok    walked out to the street
+168 Moda Aurelia garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 0 bay 0, feet -4.4
+ok    walked to the elevator
+ok    buttons come up
+ok    moda ride Garage to Shop took 8.9 s
+ok    up in biz:moda
+ok    room to step out in biz:moda at 2.0, 4.5
+ok    moda ride Shop to Garage took 12.5 s
+ok    back at the cars
+ok    walked out to the street
+169 Trattoria da Nonna Rosa garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 0 bay 0, feet -4.4
+ok    walked to the elevator
+ok    buttons come up
+ok    trattoria ride Garage to Shop took 8.9 s
+ok    up in biz:trattoria
+ok    room to step out in biz:trattoria at 2.0, 4.5
+ok    trattoria ride Shop to Garage took 12.5 s
+ok    back at the cars
+ok    walked out to the street
+170 Gelateria del Ponte garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 0 bay 0, feet -4.4
+ok    walked to the elevator
+ok    buttons come up
+ok    gelato ride Garage to Shop took 8.9 s
+ok    up in biz:gelato
+ok    room to step out in biz:gelato at 2.0, 4.5
+ok    gelato ride Shop to Garage took 12.5 s
+ok    back at the cars
+ok    walked out to the street
+171 Hotel Fontana garage, ground over the hall 0.0 to 0.0
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 0 bay 0, feet -4.4
+ok    walked to the elevator
+ok    buttons come up
+ok    hotelf ride Garage to Shop took 8.9 s
+ok    up in biz:hotelf
+ok    room to step out in biz:hotelf at 2.0, 4.5
+ok    hotelf ride Shop to Garage took 12.5 s
+ok    back at the cars
+ok    walked out to the street
+172 Cantina Val d'Oro garage, ground over the hall -0.4 to -0.2
+ok    room to drive in: ahead True, from the left True, the right True, straight on True
+ok    drove in, 0 bumps
+ok    nothing here borrows a shape from the town, 0
+ok    park button: Park in bay 3, garage 0 bay 0, feet 3.0
+ok    walked to the elevator
+ok    buttons come up
+ok    cantina ride Garage to Shop took 8.9 s
+ok    up in biz:cantina
+ok    room to step out in biz:cantina at 2.0, 4.5
+ok    cantina ride Shop to Garage took 12.4 s
+ok    back at the cars
+ok    walked out to the street
+ALL OK

@@ -35,7 +35,7 @@ namespace PocketPet
         public static readonly string[] BottomColors = { "#2D3A52", "#3B3B3F", "#6B5B4B", "#4E6E9E", "#C9B79C", "#7A2E3A", "#2F4F3A", "#E8E4DC" };
         /// Uniform colors, picked with indexes of 100 and up so the creator's swatches stay as they are:
         /// 100 olive drab, 101 desert tan, 102 navy blue, 103 dress green, 104 drill sergeant khaki.
-        public static readonly string[] Uniforms = { "#56663F", "#B49A6C", "#22304A", "#3E4A33", "#8A7A55", "#D6D9D4", "#1C1E22", "#C9D42E", "#4A1620", "#8CA6C2", "#D0601E" };   // ...105 winter white, 106 SWAT black, 107 the airport crew's vest, 108 a council robe, 109 the mail, 110 prison orange
+        public static readonly string[] Uniforms = { "#56663F", "#B49A6C", "#22304A", "#3E4A33", "#8A7A55", "#D6D9D4", "#1C1E22", "#C9D42E", "#4A1620", "#8CA6C2", "#D0601E", "#85724E", "#525739", "#55585C" };   // ...105 winter white, 106 SWAT black, 107 the airport crew's vest, 108 a council robe, 109 the mail, 110 prison orange, 111 to 113 printed camouflage: desert, woodland, city
         /// A top in any color at all: uniforms in your airline's.
         public static int Dyed(string hex) => Any + (System.Convert.ToInt32(hex.Substring(1, 6), 16)); const int Any = 1 << 25;
         static string TopHex(int i) => i >= Any ? "#" + (i - Any).ToString("X6") : i >= 100 ? Uniforms[(i - 100) % Uniforms.Length] : TopColors[Mathf.Abs(i) % TopColors.Length];
@@ -156,20 +156,43 @@ namespace PocketPet
                     int dot = tex.IndexOf('.'); if (dot >= 0) tex = tex.Substring(0, dot);
                     switch (zone)
                     {
-                        case "Skin": mats[i] = RealMat("Skin", face, skinC, skin >= 3 ? 1.45f : 1.12f, 0.42f, 1, 60, 0.5f); break;
+                        case "Skin": mats[i] = RealMat("Skin", face, skinC, skin >= 3 ? 1.45f : 1.12f, 0.42f, 1, 60, 0.5f); if (top >= 111 && top <= 113) mats[i] = GearMat(mats[i], top, topC); break;
                         case "Eyes": mats[i] = RealMat("Eye", iris, Color.white, 1, 0.93f, 0); break;
                         case "Teeth": mats[i] = RealMat("Eye", "teeth", Color.white, 0.8f, 0.7f, 0); break;
                         case "Lashes": mats[i] = RealMat("Lash", "lashes", Color.Lerp(hairC, Color.black, 0.65f), 1.2f, 0.1f, 0); break;
                         case "HairCards": mats[i] = RealMat("Hair", tex, Color.Lerp(hairC, Color.white, 0.04f), 2f, 0.3f, 0); break;
-                        case "Top": mats[i] = RealMat("Cloth", tex, topC, 1.6f, 0.16f, 1, 42, 0.8f); break;
+                        case "Top": mats[i] = UniformMat(tex, top, topC, 0.16f, 42, 0.8f); break;
                         case "Under": mats[i] = RealMat("Cloth", tex, underC, 1.35f, 0.2f, 1, 42, 0.5f); break;
-                        case "Pants": mats[i] = RealMat("Cloth", tex, pantsC, 1.6f, 0.15f, 1, 36, 1); break;
+                        case "Pants": mats[i] = UniformMat(tex, bottom, pantsC, 0.15f, 36, 1); break;
                         case "Shoes": mats[i] = RealMat("Cloth", tex, shoeC, 1.7f, tex == "shoes05" ? 0.3f : 0.55f, 1, 20, 0.3f); break;
                     }
                 }
                 r.sharedMaterials = mats;
             }
             Levels(model);
+        }
+
+        static readonly string[][] Camos = { new[] { "#A08C66", "#5C4C32", "#463A25" }, new[] { "#746D49", "#363A24", "#25241A" }, new[] { "#767A7D", "#36393D", "#222427" } };
+
+        /// A uniform's top or trousers: a photo of cloth in its color, printed with camouflage for 111 to 113.
+        static Material UniformMat(string tex, int pick, Color tint, float smooth, float fineTile, float fine)
+        {
+            var m = RealMat("Cloth", tex, tint, 1.6f, smooth, 1, fineTile, fine);
+            if (pick < 111 || pick > 113 || m.GetFloat("_CamoTile") > 0) return m;
+            var c = Camos[pick - 111]; m.SetTexture("_Camo", Tex("camo")); m.SetFloat("_CamoTile", 2);
+            m.SetColor("_Camo1", Shapes.Hex(c[0])); m.SetColor("_Camo2", Shapes.Hex(c[1])); m.SetColor("_Camo3", Shapes.Hex(c[2]));
+            return m;
+        }
+
+        /// Gloves, and sleeves in the uniform's print down to them, on arms the shirt leaves bare.
+        static Material GearMat(Material skin, int pick, Color tint)
+        {
+            string key = "gear" + pick + skin.name + skin.GetColor("_BaseColor");
+            if (realMats.TryGetValue(key, out var m) && m != null) return m;
+            m = new Material(skin) { name = skin.name };
+            var c = Camos[pick - 111]; m.SetTexture("_Camo", Tex("camo")); m.SetFloat("_Gear", pick); m.SetColor("_Sleeve", tint);
+            m.SetColor("_Camo1", Shapes.Hex(c[0])); m.SetColor("_Camo2", Shapes.Hex(c[1])); m.SetColor("_Camo3", Shapes.Hex(c[2]));
+            return realMats[key] = m;
         }
 
         /// Tattoos on the forearm, the back of the hand and the neck: 0 for bare skin, or a design (1-8) from the
@@ -187,7 +210,7 @@ namespace PocketPet
                 for (int i = 0; i < mats.Length; i++)
                 {
                     if (mats[i] == null || !mats[i].name.StartsWith("Real skin_")) continue;
-                    string key = "ink" + Ink[0] + "," + Ink[1] + "," + Ink[2] + mats[i].name + mats[i].GetColor("_BaseColor");
+                    string key = "ink" + Ink[0] + "," + Ink[1] + "," + Ink[2] + mats[i].name + mats[i].GetColor("_BaseColor") + mats[i].GetFloat("_Gear");
                     if (!realMats.TryGetValue(key, out var m) || m == null)
                     {
                         m = new Material(mats[i]) { name = mats[i].name };

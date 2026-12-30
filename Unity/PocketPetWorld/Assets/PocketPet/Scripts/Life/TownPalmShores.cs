@@ -155,6 +155,7 @@ namespace PocketPet
         /// A real palm: curved trunk, arching feathered fronds.
         void Palm(Vector3 at, float h)
         {
+            if (Basement.Driveway(at.x, at.z, 1)) return;      // not on the way down to a garage
             int kind = Mathf.Abs((int)(at.x * 7 + at.z * 3)) % 3;
             var g = Malibu("palm" + kind, root, at, at.x * 53 % 360);
             if (g != null)
@@ -205,12 +206,12 @@ namespace PocketPet
                 Seg(g, V(wx + 6, 0, wz + side * 1.6f), V(wx, r + 2, wz + side * 1.6f), 0.5f, Stucco, "Wheel leg");
             }
             Solids.Add(new Rect(wx - 7, wz - 2.5f, 14, 5));
-            // The boarding floor under the wheel, and the rail that keeps you out from under the seats: exactly where you're stopped.
-            Shapes.Box(g, V(wx, 0.12f, wz), V(8, 0.24f, 3), Plank, "Wheel floor");
-            foreach (int side in new[] { -1, 1 })
+            // A painted fence round the spot the gondolas sweep through, so you can see what stops you there.
+            var guard = Shapes.Mat(Shapes.Hex("#1F6FB2"), 0.4f);
+            foreach (int e in new[] { -1, 1 })
             {
-                foreach (float up in new[] { 0.5f, 0.92f }) { Shapes.Box(g, V(wx, up, wz + side * 1.46f), V(8, 0.07f, 0.07f), Stucco, "Wheel rail"); Shapes.Box(g, V(wx + side * 3.96f, up, wz), V(0.07f, 0.07f, 2.9f), Stucco, "Wheel rail"); }
-                for (int i = 0; i <= 4; i++) Shapes.Box(g, V(wx - 3.96f + i * 1.98f, 0.48f, wz + side * 1.46f), V(0.08f, 0.96f, 0.08f), Stucco, "Wheel post");
+                Shapes.Box(g, V(wx, 0.32f, wz + e * 1.46f), V(8, 0.64f, 0.08f), guard, "Wheel fence"); Shapes.Box(g, V(wx, 0.68f, wz + e * 1.46f), V(8, 0.08f, 0.14f), Stucco, "Wheel fence rail");
+                Shapes.Box(g, V(wx + e * 3.96f, 0.32f, wz), V(0.08f, 0.64f, 3), guard, "Wheel fence"); Shapes.Box(g, V(wx + e * 3.96f, 0.68f, wz), V(0.14f, 0.08f, 3), Stucco, "Wheel fence rail");
             }
             wheel = new GameObject("Ferris wheel").transform;
             wheel.SetParent(g, false);

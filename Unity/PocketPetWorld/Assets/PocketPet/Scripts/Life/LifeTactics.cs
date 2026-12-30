@@ -13,6 +13,7 @@ namespace PocketPet
         partial class Foe
         {
             public Manner Style;
+            public bool March;                     // on the way out of an alley to the fight (LifeKarsa)
             public bool Fled;                      // running for it
             public float PinUntil = -9;            // keeping your head down for somebody
             public float RunAt = -1;               // loses their nerve then

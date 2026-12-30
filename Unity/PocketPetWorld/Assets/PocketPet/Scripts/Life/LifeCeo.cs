@@ -514,6 +514,7 @@ namespace PocketPet
         {
             r.Exit?.Add(new Act { Name = "Leave", Minutes = 0, OnDone = l => l.LeaveBiz() });
             DressStations(r.St, r.Boss, () => r.People["boss"], d);
+            WireShopLift(r, "biz:" + d.Id);
             DressDesignRoom(r, d);
             DressHarborRoom(r, d);
             DressFunRoom(r, d);
