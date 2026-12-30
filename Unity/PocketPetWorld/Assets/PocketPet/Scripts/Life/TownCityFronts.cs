@@ -499,7 +499,7 @@ namespace PocketPet
             if (f.Frame != null) f.Near.transform.SetParent(null, false);
             Object.Destroy(f.Near);
             f.Near = null; f.Seats.Clear(); f.Own.Clear(); f.Insides.Clear(); f.Lamps.Clear(); f.Shades.Clear(); f.Made = 0;
-            if (!f.Far.activeSelf) f.Far.SetActive(true);
+            if (f.Far != null && !f.Far.activeSelf) f.Far.SetActive(true);
         }
 
         /// What's hidden behind buildings, and how far away towers shade each other.

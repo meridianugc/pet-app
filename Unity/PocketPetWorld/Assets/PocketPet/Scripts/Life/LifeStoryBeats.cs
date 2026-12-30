@@ -38,7 +38,8 @@ namespace PocketPet
         IEnumerator Visit(Who w, Vector3 at, string icon, string text, string place, params Who[] others)
         {
             pilot = Pilot.None; Goal(icon, text, at, place); while (FarFrom(at) > 100) yield return null;
-            at = Spot(at, 0.8f, false); var a = Here(w, at, Yaw(at, MePos)); var rest = new List<Avatar>(); for (int i = 0; i < others.Length; i++) rest.Add(Here(others[i], Spot(at + Quaternion.Euler(0, 100 + i * 70, 0) * Toward(at) * 1.9f, 0.3f), Yaw(at, MePos)));
+            at = Spot(at, 0.8f, false); var a = Here(w, at, Yaw(at, MePos)); if (a.Limp) { Drop(a.gameObject); a = Cast(w, at, Yaw(at, MePos)); }      // beaten a moment ago: on their feet again to talk
+            var rest = new List<Avatar>(); for (int i = 0; i < others.Length; i++) rest.Add(Here(others[i], Spot(at + Quaternion.Euler(0, 100 + i * 70, 0) * Toward(at) * 1.9f, 0.3f), Yaw(at, MePos)));
             MarkNear(at, 12); if (Save.wanted > 0) { GoalText("Lose the police first"); while (Save.wanted > 0) yield return null; GoalText(text); }
             goalAt = at; ShowWay(); yield return GetTo(at, 4.5f, true); yield return Meet(a, rest.ToArray());
         }

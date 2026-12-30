@@ -199,10 +199,12 @@ namespace PocketPet
         }
 
         readonly List<Avatar> table = new List<Avatar>();       // who's in this conversation; you count
+        /// Where somebody's feet are. Abroad you're kept at height 0 and only your body is lifted, so the camera looked up from under the street.
+        Vector3 Stood(Avatar a) => a == You.Look ? YouAt : a.transform.position;
         /// Over the shoulder of whoever they're talking to.
         void ShotOf(Avatar a)
         {
-            var from = a == You.Look ? table.Find(x => x != null && x != You.Look) : You.Look; if (from == null) from = You.Look; Vector3 p = a.transform.position, q = from.transform.position; var d = Flat(p - q); if (d.sqrMagnitude < 0.05f) d = a.transform.forward * -1; d.Normalize();
+            var from = a == You.Look ? table.Find(x => x != null && x != You.Look) : You.Look; if (from == null) from = You.Look; Vector3 p = Stood(a), q = Stood(from); var d = Flat(p - q); if (d.sqrMagnitude < 0.05f) d = a.transform.forward * -1; d.Normalize();
             float side = a == You.Look ? -1 : 1; var eye = q - d * 0.75f + Right(d) * 0.62f * side + Vector3.up * 1.68f; for (int i = 0; i < 4 && !Clear(eye, p); i++) eye += d * 0.35f; EyeFrom(eye, p + Vector3.up * 1.5f + Right(d) * 0.18f * side, 36, d * 0.035f);
         }
 
