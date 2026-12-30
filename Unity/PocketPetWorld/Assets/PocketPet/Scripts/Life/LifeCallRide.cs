@@ -269,13 +269,13 @@ namespace PocketPet
             var stop = Vector3.Lerp(rNodes[rEdges[at].A].P, rNodes[rEdges[at].B].P, part);
             var edge = rEdges[at];
             Vector3 a = rNodes[edge.A].P, b = rNodes[edge.B].P, dir = (b - a).normalized;
-            if (Vector3.Dot(Right(dir), Flat(me) - stop) < 0) { dir = -dir; (a, b) = (b, a); }      // traffic keeps right, so this way you're on its curb side
+            if (Vector3.Dot(Right(dir), Flat(me) - stop) * CurbSide < 0) { dir = -dir; (a, b) = (b, a); }      // this way you're on its curb side
             float len = (b - a).magnitude, keep = Mathf.Min(12, len * 0.4f);
             float t = Mathf.Clamp(Vector3.Dot(stop - a, dir), keep, len - keep);
             float lane = LaneOffset(a, b), curb = Mathf.Max(lane, edge.Road.Width / 2 - width / 2 - 0.35f);
             bool Taken(float s)
             {
-                var p = a + dir * s + Right(dir) * curb;
+                var p = a + dir * s + Right(dir) * curb * CurbSide;
                 foreach (var c in Car.All) if (c != null && c != self && c != MyCar && (Flat(c.transform.position) - p).magnitude < (c.Length + length) / 2 + 0.6f) return true;
                 return false;
             }
@@ -317,13 +317,13 @@ namespace PocketPet
             var raw = new List<Vector3>(best); raw.Reverse();
             for (int i = raw.Count - 1; i > 0; i--) if ((raw[i] - raw[i - 1]).sqrMagnitude < 0.25f) raw.RemoveAt(i);
             if (raw.Count < 2) return null;
-            var corners = new List<Vector3> { raw[0] + Right((raw[1] - raw[0]).normalized) * LaneOffset(raw[0], raw[1]) };
+            var corners = new List<Vector3> { raw[0] + Right((raw[1] - raw[0]).normalized) * LaneOffset(raw[0], raw[1]) * CurbSide };
             corners.AddRange(InLane(raw[0], raw.GetRange(1, raw.Count - 1)));
             var path = Rounded(corners);
             Vector3 Along(int i) => (path[Mathf.Min(i + 1, path.Count - 1)] - path[Mathf.Max(i - 1, 0)]).normalized;
             // Still somebody parked there (a short piece of road leaves no room to shift): stop further back.
             bool Full(Vector3 p) { foreach (var c in Car.All) if (c != null && c != self && c != MyCar && c.isActiveAndEnabled && (Flat(c.transform.position) - p).magnitude < (c.Length + length) / 2 + 0.6f) return true; return false; }
-            for (int k = 0; k < 60 && path.Count > 40 && Full(path[path.Count - 1] + Right(Along(path.Count - 1)) * (curb - lane)); k++) path.RemoveAt(path.Count - 1);
+            for (int k = 0; k < 60 && path.Count > 40 && Full(path[path.Count - 1] + Right(Along(path.Count - 1)) * ((curb - lane) * CurbSide)); k++) path.RemoveAt(path.Count - 1);
             // Abroad a street can run into a wall or the water (a gate, a quay): start past the last such spot.
             if (rLand != null)
             {
@@ -338,11 +338,13 @@ namespace PocketPet
             }
             // Over to the curb at the end.
             int n = path.Count; var over = new Vector3[n];
-            for (int i = 0; i < n; i++) over[i] = Right(Along(i)) * (curb - lane) * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(16, 4, (n - 1 - i) * PathStep));
+            for (int i = 0; i < n; i++) over[i] = Right(Along(i)) * ((curb - lane) * CurbSide) * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(16, 4, (n - 1 - i) * PathStep));
             for (int i = 0; i < n; i++) path[i] += over[i];
             return path;
         }
 
+        /// 1 where people drive on the right, -1 on the left. When the rail cities come in: => AwaySide (LifeAwayTraffic.cs).
+        static int CurbSide => 1;
         const float Reach0 = 90;          // meters of road it covers to get to you
         int NodeAt(REdge e, Vector3 p) => (rNodes[e.A].P - p).sqrMagnitude < (rNodes[e.B].P - p).sqrMagnitude ? e.A : e.B;
 
