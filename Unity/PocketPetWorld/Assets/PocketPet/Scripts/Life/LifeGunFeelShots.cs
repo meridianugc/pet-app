@@ -39,8 +39,8 @@ namespace PocketPet
             if (Bench != null)
             {
                 yield return snap(pre + "2340-bench", 0.3f); Bench.OpenSpot(GunKit.Sight); yield return Play(0.3f); yield return snap(pre + "2341-bench-sights", 0.3f);
-                float cash = Save.money; Bench.Choose(3, false); yield return Play(0.3f); yield return snap(pre + "2342-bench-look", 0.3f); Check("looking is free", Save.money == cash);
-                int cost = PartPrice(m4, GunKit.Sight, 3); bool had = PartOwned(m4, GunKit.Sight, 3); Bench.Choose(3, true); Check("buying takes the price", had || Mathf.Abs(cash - Save.money - cost) < 1, cash + " to " + Save.money + ", price " + cost); Check("and it's on the gun", GunKit.Get(GunKit.Of(Save, m4), GunKit.Sight) == 3);
+                float cash = Save.money; Bench.Choose(2, false); yield return Play(0.3f); yield return snap(pre + "2342-bench-look", 0.3f); Check("looking is free", Save.money == cash);
+                int cost = PartPrice(m4, GunKit.Sight, 2); bool had = PartOwned(m4, GunKit.Sight, 2); Bench.Choose(2, true); Check("buying takes the price", had || Mathf.Abs(cash - Save.money - cost) < 1, cash + " to " + Save.money + ", price " + cost); Check("and it's on the gun", GunKit.Get(GunKit.Of(Save, m4), GunKit.Sight) == 2);
                 foreach (var (place, part) in new[] { (GunKit.Barrel, 1), (GunKit.Grip, 1), (GunKit.Side, 1), (GunKit.Mag, 1) }) { Bench.OpenSpot(place); Bench.Choose(part, true); yield return Play(0.2f); Check("part " + place + " goes on", GunKit.Get(GunKit.Of(Save, m4), place) == part); }
                 Bench.Turn(24, 12); yield return Play(0.3f); yield return snap(pre + "2343-bench-built", 0.3f); Hud.CloseModal(); yield return Play(0.5f); Check("the bench is gone", Bench == null);
             }

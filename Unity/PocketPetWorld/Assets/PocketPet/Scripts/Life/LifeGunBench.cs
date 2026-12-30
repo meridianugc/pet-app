@@ -23,7 +23,7 @@ namespace PocketPet
         void OpenGunBench() => OpenGunBench(new List<int>(Save.guns), Save.gun);
 
         internal int PartPrice(int gun, int place, int part) => place == GunKit.Barrel && part == 3 ? SilencerPrice(gun) : GunKit.Parts[place][part].Price;
-        internal bool PartOwned(int gun, int place, int part) => place == GunKit.Barrel && part == 3 ? Save.silenced.Contains(gun) || Save.suppressor && Arms.Guns[gun].Sniper : GunKit.Owned(Save, place, part);
+        internal bool PartOwned(int gun, int place, int part) => place == GunKit.Barrel && part == 3 ? Save.silenced.Contains(gun) || Save.suppressor && Arms.Guns[gun].Sniper : GunKit.Owned(Save, place, part) || GunKit.Get(GunKit.AsItCame(gun), place) == part;
 
         /// Bought if it has to be, and on the gun. False: not enough money.
         internal bool FitPart(int gun, int place, int part)
@@ -50,7 +50,7 @@ namespace PocketPet
         class Spot { public int Place; public Image Disc, Pic, Ring; public Text Name; public RectTransform Line; public Image Dot; public Vector2 At; }
         readonly List<Spot> spots = new List<Spot>(); readonly List<(Image ring, int part)> choices = new List<(Image, int)>(); readonly List<(Image now, Image was, Text num)> bars = new List<(Image, Image, Text)>();
         Text title, sub, cash; Image buy; Text buyText; int looking = -1;
-        static readonly Color Paper = new Color(0.10f, 0.12f, 0.17f), Spotless = new Color(0.17f, 0.20f, 0.28f, 0.96f);
+        static readonly Color Paper = new Color(0.17f, 0.19f, 0.25f), Spotless = new Color(0.09f, 0.11f, 0.16f, 0.94f);
 
         public void Open(Life l, List<int> from, int first)
         {
@@ -58,7 +58,7 @@ namespace PocketPet
             var back = Ui.Panel("Back", root, Paper); back.sprite = null; Ui.Stretch(back.rectTransform);
             stage = new GameObject("Gun bench").transform; stage.position = Stage; pivot = new GameObject("Turn").transform; pivot.SetParent(stage, false);
             void Lamp(Vector3 p, float power, Color c) { var q = new GameObject("Lamp").AddComponent<Light>(); q.transform.SetParent(stage, false); q.transform.localPosition = p; q.type = LightType.Point; q.range = 6; q.intensity = power; q.color = c; q.shadows = LightShadows.None; }
-            Lamp(new Vector3(0.7f, 1.1f, -1.3f), 2.6f, Shapes.Hex("#FFF0DC")); Lamp(new Vector3(-1.2f, 0.4f, -0.9f), 1.3f, Shapes.Hex("#BFD8FF")); Lamp(new Vector3(0.2f, 0.9f, 1.3f), 2.2f, Shapes.Hex("#DDE8FF"));
+            Lamp(new Vector3(0.7f, 1.1f, -1.3f), 8.5f, Shapes.Hex("#FFF0DC")); Lamp(new Vector3(-1.2f, 0.4f, -0.9f), 4.5f, Shapes.Hex("#BFD8FF")); Lamp(new Vector3(0.2f, 0.9f, 1.3f), 8f, Shapes.Hex("#DDE8FF"));
             var size = root.rect.size; int h = 1080, w = Mathf.RoundToInt(h * Mathf.Max(1, size.x / Mathf.Max(1, size.y))); tex = new RenderTexture(w, h, 24) { antiAliasing = 4, name = "Gun bench" };
             cam = new GameObject("Bench camera").AddComponent<Camera>(); cam.transform.SetParent(stage, false); cam.transform.localPosition = new Vector3(0, 0, -3); cam.nearClipPlane = 0.3f; cam.farClipPlane = 8; cam.fieldOfView = 20; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Paper; cam.targetTexture = tex;
             var raw = Ui.Rect("Gun", root).gameObject.AddComponent<RawImage>(); raw.texture = tex; raw.raycastTarget = false; Ui.Stretch(raw.rectTransform); view = raw.rectTransform;
@@ -67,7 +67,7 @@ namespace PocketPet
             cash = Ui.Label("Cash", safe, "", 26, Hud.Gold, true, TextAnchor.UpperRight); Ui.Place(cash.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-34, -36), new Vector2(300, 40));
             Hud.RoundButton(safe, "close", new Color(1, 1, 1, 0.16f), Color.white, 76, () => life.Hud.CloseModal(), out var close); close.type = Image.Type.Simple; Ui.Place(close.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(24, -18), new Vector2(76, 76));
             if (guns.Count > 1)
-                for (int s = -1; s <= 1; s += 2) { int step = s; Hud.RoundButton(safe, "back", new Color(1, 1, 1, 0.14f), Color.white, 84, () => { at = (at + step + guns.Count) % guns.Count; Take(); }, out var b); b.type = Image.Type.Simple; Ui.Place(b.rectTransform, new Vector2(s < 0 ? 0 : 1, 0.5f), new Vector2(s < 0 ? 0 : 1, 0.5f), new Vector2(s < 0 ? 24 : -24, 40), new Vector2(84, 84)); if (s > 0) b.transform.Find("Icon").localScale = new Vector3(-1, 1, 1); }
+                for (int s = -1; s <= 1; s += 2) { int step = s; Hud.RoundButton(safe, "back", new Color(1, 1, 1, 0.14f), Color.white, 84, () => { at = (at + step + guns.Count) % guns.Count; Take(); }, out var b); b.type = Image.Type.Simple; Ui.Place(b.rectTransform, new Vector2(s < 0 ? 0 : 1, 0.5f), new Vector2(s < 0 ? 0 : 1, 0.5f), new Vector2(s < 0 ? 24 : -24, -90), new Vector2(84, 84)); if (s > 0) b.transform.Find("Icon").localScale = new Vector3(-1, 1, 1); }
             // What it does, as bars with a picture: the light part is the gun as you have it, the green or red part what this would change.
             var names = new[] { ("bolt", "Kick"), ("aim", "Aimed"), ("crosshair", "From the hip"), ("run", "Reach"), ("duffel", "Rounds"), ("reload", "Reload") };
             for (int i = 0; i < names.Length; i++)
@@ -78,7 +78,7 @@ namespace PocketPet
                 var num = Ui.Label("N", row, "", 17, Color.white, true, TextAnchor.LowerRight); Ui.Place(num.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0), new Vector2(134, 0), new Vector2(100, 24)); bars.Add((now, was, num));
             }
             fan = Ui.Rect("Parts", safe); Ui.Place(fan, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 24), new Vector2(1000, 210));
-            sub = Ui.Label("Does", safe, "", 23, Color.white, true, TextAnchor.MiddleCenter); Ui.Place(sub.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 236), new Vector2(760, 34));
+            sub = Ui.Label("Does", safe, "", 23, Color.white, true, TextAnchor.MiddleCenter); Ui.Place(sub.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 226), new Vector2(760, 34));
             buy = Ui.Panel("Buy", safe, Hud.Mint, false, 1.4f); Ui.Place(buy.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-40, 50), new Vector2(230, 92)); buyText = Ui.Label("Price", buy.transform, "", 30, Hud.Ink, true); Ui.Stretch(buyText.rectTransform); buyText.raycastTarget = false; buy.gameObject.AddComponent<Button>().onClick.AddListener(() => { if (looking >= 0) Choose(looking, true); });
             Take();
         }
@@ -101,7 +101,7 @@ namespace PocketPet
         {
             foreach (var s in spots) { Destroy(s.Disc.gameObject); Destroy(s.Line.gameObject); Destroy(s.Dot.gameObject); } spots.Clear(); float wide = root.rect.width, tall = root.rect.height;
             // The barrel points left on the screen: its spot stands left, the magazine and the grip hang under, the sight above.
-            var where = new[] { new Vector2(0.03f, 0.31f), new Vector2(-0.27f, 0.27f), new Vector2(-0.17f, -0.17f), new Vector2(-0.06f, 0.33f), new Vector2(0.10f, -0.17f) }; where[GunKit.Side] = new Vector2(-0.12f, 0.30f); where[GunKit.Sight] = new Vector2(0.06f, 0.30f);
+            var where = new[] { new Vector2(0.03f, 0.31f), new Vector2(-0.27f, 0.27f), new Vector2(-0.19f, -0.09f), new Vector2(-0.06f, 0.33f), new Vector2(0.19f, -0.09f) }; where[GunKit.Side] = new Vector2(-0.12f, 0.30f); where[GunKit.Sight] = new Vector2(0.06f, 0.30f);
             for (int p = 0; p < GunKit.Places; p++)
             {
                 if (!GunKit.TakesAny(gun, p)) continue; int k = p; var s = new Spot { Place = p, At = new Vector2(where[p].x * wide, where[p].y * tall) };
