@@ -139,6 +139,18 @@ namespace PocketPet
                         Triangles += tri.Length / 3; return;
                     }
                 }
+                // Several sheets in one shape, each at its own height (a river and a lake): the big level ones are measured the same way, piece by piece.
+                if (wet)
+                {
+                    var rest = new List<int>();
+                    for (int t = 0; t + 2 < tri.Length; t += 3)
+                    {
+                        Vector3 a = to.MultiplyPoint3x4(v[tri[t]]), b = to.MultiplyPoint3x4(v[tri[t + 1]]), c = to.MultiplyPoint3x4(v[tri[t + 2]]); float y = a.y; bool big = Mathf.Max((a - b).sqrMagnitude, Mathf.Max((b - c).sqrMagnitude, (c - a).sqrMagnitude)) > 144;
+                        if (!big || Mathf.Abs(b.y - y) > 0.05f || Mathf.Abs(c.y - y) > 0.05f) { rest.Add(tri[t]); rest.Add(tri[t + 1]); rest.Add(tri[t + 2]); continue; }
+                        a.y = b.y = c.y = 0; level = y; Fill(a, b, c, -4, 1.5f, Wet, wetTop); level = float.NaN; Triangles++;
+                    }
+                    tri = rest.ToArray();
+                }
                 for (int i = 0; i < v.Length; i++) { var p = to.MultiplyPoint3x4(v[i]); pts[i] = new Vector3(p.x, p.y - Ground(p.x, p.z), p.z); }
                 Triangles += tri.Length / 3; bool decks = nearDeck != null && Land == null && town.Spans.Count > 0;
                 for (int t = 0; t + 2 < tri.Length; t += 3)

@@ -190,7 +190,7 @@ namespace PocketPet
             for (int i = mapCard.childCount - 1; i >= 0; i--) Destroy(mapCard.GetChild(i).gameObject);
             float w = mapCard.rect.width > 10 ? mapCard.rect.width : 470; bool here = MeOnMap(mapView); var me = Flat2(MapMe); string land = mapView;
             string Far(Vector2 at) => here ? "  ·  " + Dist(at - me) : "";
-            string Area(Vector2 at) => land == "" ? Town.District(new Vector3(at.x, 0, at.y)) : (LandMap.Of(land)?.DistrictAt(new Vector3(at.x, 0, at.y)) ?? CityOf(land)) + ", " + LandName(land);
+            string Area(Vector2 at) => land == "" ? Town.District(new Vector3(at.x, 0, at.y)) : (LandMap.Of(land)?.DistrictAt(new Vector3(at.x, 0, at.y)) ?? CityOf(land)) + ", " + StateAt(land, at);
             if (p == null && mapDrop == null)
             {
                 if (waypoint != null && mapWorld.Contains(Flat2(waypoint.Value)))

@@ -360,7 +360,7 @@ namespace PocketPet
             string land = Save.abroad;
             if (airIn != null) return AirportName(land);
             var at = MapMe; string name = land == "" ? Town.District(at) : LandMap.Of(land)?.DistrictAt(at) ?? CityOf(land);
-            return land == "" ? name : name + ", " + LandName(land);
+            return land == "" ? name : name + ", " + StateAt(land, Flat2(at));
         }
     }
 }

@@ -702,7 +702,7 @@ namespace PocketPet
             foreach (var (t, r, w, vertical, highway, size) in mapRoads)
             {
                 var v = W2V(w);
-                bool want = In(v) && (highway ? ppm > 1.2f : ppm > 2.6f);
+                bool want = In(v) && (highway ? ppm > 1.2f : ppm > (mapView == "west" ? 1.3f : 2.6f));
                 if (want)
                 {
                     var sz = vertical ? new Vector2(size.y, size.x) : size;

@@ -28,6 +28,9 @@ namespace PocketPet
             FlyTo(r.center + new Vector2(0, 40 / (mapBase * z)), z);
         }
 
+        /// All of a region is in the picture (at the edge of the land the map stops, so it needn't sit in the middle).
+        bool AllInView(Rect r) { var h = mapPad.ViewSize / 2 + Vector2.one * 6; foreach (var c in new[] { r.min, r.max }) { var v = W2V(c); if (Mathf.Abs(v.x) > h.x || Mathf.Abs(v.y) > h.y) return false; } return true; }
+
         /// The row of pictures over the map, one for each region, and their names on it.
         void BuildWestRegions(Transform frame)
         {
@@ -91,7 +94,7 @@ namespace PocketPet
             for (int i = 0; i < WestRegions.Length; i++)
             {
                 FlyToRegion(i); yield return snap("w1" + i + "-" + WestRegions[i].name.ToLowerInvariant().Replace(' ', '-'), 1.4f); int pins = mapPlaces.FindAll(p => p.Dot.gameObject.activeSelf).Count;
-                Check(WestRegions[i].name + " comes up with one tap", pins >= 3 && (V2W(Vector2.zero) - WestRegions[i].r.center).magnitude < WestRegions[i].r.height * 0.25f, pins + " places in view");
+                Check(WestRegions[i].name + " comes up with one tap", pins >= 3 && AllInView(WestRegions[i].r), pins + " places in view");
             }
             foreach (var (name, file2) in new[] { ("Santa Monica Pier", "w20-pier-close"), ("Third Street Promenade", "w21-promenade-close"), ("Fort Worth Stockyards", "w22-stockyards-close"), ("Breckenridge", "w23-breckenridge-close") })
             {

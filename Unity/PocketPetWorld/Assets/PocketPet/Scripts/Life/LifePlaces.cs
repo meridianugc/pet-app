@@ -50,7 +50,9 @@ namespace PocketPet
         OwnPlace PlaceOf(string key) => EveryPlace.Find(p => p.Key == key);
         bool Owns(OwnPlace p) => p.Home != null ? OwnsHome(p.Home) > 0 : p.Biz != null ? E.Get(p.Key) != null : p.Shop >= 0 ? OwnsShop(p.Key) : R.office;
 
-        static string LandName(string land) => land == "italy" ? "Italy" : land == "" ? "Home" : land == "west" ? "California" : "Sweden";
+        static string LandName(string land) => land == "italy" ? "Italy" : land == "" ? "Home" : land == "west" ? "The West" : "Sweden";
+        /// The state or country a spot is in: the West holds three states.
+        static string StateAt(string land, Vector2 at) => land != "west" ? LandName(land) : at.x < 10700 ? "California" : at.y < -12000 ? "Texas" : "Colorado";
         /// The far north is Sweden too, just its own piece of map.
         static string Nation(string land) => land == "norrland" ? "sweden" : land;
 
