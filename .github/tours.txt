@@ -4,6 +4,9 @@ westmalibu
 westvenice
 wallscanwest
 wallscanwest1
+westfreeways
+westfive
+westlaroads
 westrace
 weststudio
 storyjob1
@@ -20,4 +23,5 @@ wallscanwest4
 wallscanwest5
 wallscanwest6
 wallscanwest7
-# the whole West on the phone's map, Santa Monica again, Malibu, Venice, races, studio, daily jobs, skiing, mountains, the wall check
+wallscanrooms2
+# the whole West on the phone's map, freeways on columns, Santa Monica again, Malibu, Venice, races, studio, daily jobs, skiing, mountains, the wall check
