@@ -1,1 +1,25 @@
-airshow maple1 maple2 wallscanrooms2 wallscanfield2
+airshow
+maple1
+maple2
+wallscanrooms2
+wallscanfield2
+trips1
+workshop
+airline
+fieldin
+wallscanfield
+atc
+fieldmem
+eastgate
+terminal
+war
+planes
+planes2
+planes3
+trade
+planesfly3
+planesfly4
+planesfly5
+planesfly6
+trips3
+memory
