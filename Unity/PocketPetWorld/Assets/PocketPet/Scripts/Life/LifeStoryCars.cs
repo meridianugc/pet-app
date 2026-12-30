@@ -32,13 +32,24 @@ namespace PocketPet
             var w = wheels.Find(x => x.Car == car); if (w == null) { w = new Wheel { Car = car }; wheels.Add(w); }
             var raw = RoadRoute(car.transform.position, to, null, car.transform.forward); for (int i = raw.Count - 1; i > 0; i--) if ((raw[i] - raw[i - 1]).sqrMagnitude < 0.25f) raw.RemoveAt(i);
             var c = new List<Vector3> { Flat(car.transform.position) }; if (raw.Count > 1) c.AddRange(InLane(raw[0], raw.GetRange(1, raw.Count - 1))); if (c.Count > 2 && Vector3.Dot(c[1] - c[0], c[2] - c[1]) < 0 && (c[1] - c[0]).magnitude < 12) c.RemoveAt(1); if (c.Count < 2) c.Add(c[0] + car.transform.forward * 3);
+            return Sets(w, c, top, fleeing);
+        }
+
+        /// The same along a line of your own: a freeway's lane and its ramps, that the streets' map doesn't know.
+        Wheel DriveAlong(Car car, List<Vector3> line, float top, bool fleeing = false)
+        {
+            var w = wheels.Find(x => x.Car == car); if (w == null) { w = new Wheel { Car = car }; wheels.Add(w); } var c = new List<Vector3> { Flat(car.transform.position) }; foreach (var p in line) if ((Flat(p) - c[c.Count - 1]).sqrMagnitude > 4) c.Add(Flat(p)); return Sets(w, c, top, fleeing);
+        }
+
+        static Wheel Sets(Wheel w, List<Vector3> c, float top, bool fleeing)
+        {
             w.Path = Rounded(c); w.S = 0; w.Top = top; w.Fleeing = fleeing; w.Go = true; int n = w.Path.Count; w.Limit = new float[n]; float grip = fleeing ? 9 : 4.2f;
             for (int i = 0; i < n; i++)
             {
                 int a = Mathf.Max(0, i - 3), b = Mathf.Min(n - 1, i + 3); float bend = i - a < 1 || b - i < 1 ? 0 : Vector3.Angle(w.Path[i] - w.Path[a], w.Path[b] - w.Path[i]) * Mathf.Deg2Rad / ((b - a) * PathStep / 2); w.Limit[i] = Mathf.Clamp(bend > 1e-3f ? Mathf.Sqrt(grip / bend) : 99, fleeing ? 7 : 4, 60);
             }
             w.Limit[n - 1] = 0; for (int i = n - 2; i >= 0; i--) w.Limit[i] = Mathf.Min(w.Limit[i], Mathf.Sqrt(w.Limit[i + 1] * w.Limit[i + 1] + 2 * grip * PathStep));
-            car.Running = true; car.SetLights(true); return w;
+            w.Car.Running = true; w.Car.SetLights(true); return w;
         }
 
         static Vector3 OnPath(Wheel w, float s) { s = Mathf.Clamp(s / PathStep, 0, w.Path.Count - 1.001f); int i = (int)s; return Vector3.Lerp(w.Path[i], w.Path[i + 1], s - i); }

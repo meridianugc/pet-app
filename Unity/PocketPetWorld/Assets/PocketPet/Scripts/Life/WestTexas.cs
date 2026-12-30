@@ -30,7 +30,7 @@ namespace PocketPet
         static float TxLevel(float x, float z)
         {
             float best = 1e3f; foreach (var r in TxRoads) { if (x < r.Box.xMin - 260 || x > r.Box.xMax + 260 || z < r.Box.yMin - 260 || z > r.Box.yMax + 260) continue; best = Mathf.Min(best, r.Off(x, z, out _, out _) - r.Half); }
-            void Near(Rect r) { float dx = Mathf.Max(r.xMin - x, x - r.xMax, 0), dz = Mathf.Max(r.yMin - z, z - r.yMax, 0); best = Mathf.Min(best, Mathf.Sqrt(dx * dx + dz * dz)); } Near(WorthTown); Near(DallasTown); Near(GapTown); foreach (var (n, r) in TxPlaces) Near(r); return best;
+            void Near(Rect r) { float dx = Mathf.Max(r.xMin - x, x - r.xMax, 0), dz = Mathf.Max(r.yMin - z, z - r.yMax, 0); best = Mathf.Min(best, Mathf.Sqrt(dx * dx + dz * dz)); } foreach (var f in Freeways) { var o = f.Mid; if (o.Box.yMax < TxFrom || x < o.Box.xMin - 260 || x > o.Box.xMax + 260 || z < o.Box.yMin - 260 || z > o.Box.yMax + 260) continue; best = Mathf.Min(best, o.Off(x, z, out _, out _) - o.Half); } Near(FiveBox); Near(WorthTown); Near(DallasTown); Near(GapTown); foreach (var (n, r) in TxPlaces) Near(r); return best;
         }
         static float EastWild(float x, float z)
         {
@@ -67,9 +67,10 @@ namespace PocketPet
             foreach (var (name, z, half) in new[] { ("Houston St", 8000f, 7f), ("Market St", 8130, 7), ("Griffin St", 8270, 8), ("Akard St", 8410, 7), ("Ervay St", 8550, 6), ("Harwood St", 8690, 7), ("Cesar Chavez Blvd", 8830, 8) }) Up(name, z, half, 120, -750, half >= 8);
             foreach (var (name, z, half) in new[] { ("Good Latimer Expy", 8970f, 7f), ("Malcolm X Blvd", 9110, 7), ("Hall St", 9250, 6) }) Up(name, z, half, 120, -360);
             In("State Hwy 114", -1300, 7, 4700, 8410, true, true); In("Farm Rd 730", -1900, 6, 4700, 7300, false, true); Up("Farm Rd 5", 4700, 6, 0, -1900, false, true); Up("County Rd 9", 5500, 6, 0, -1900, false, true); Up("US 287", 6700, 8, -780, -1900, true, true); Up("State Hwy 360", 7300, 7, 0, -1900, true, true); Up("Dallas North Tollway", 8410, 7, -750, -1300, true, true);
+            Up("N Central Expy", 8690, 7, -750, BushX, true, true); In("Bush Turnpike", BushX, 8, 8690, BushZ, true, true); Up("Bush Turnpike", BushZ, 8, FiveX, BushX, true, true); PlanHighFive();
         }
         /// Every x and z where two of its streets can cross.
-        static readonly float[] TxCrossX = { 120, 0, -120, -240, -360, -490, -500, -620, -640, -750, -780, -1300, -1900 }, TxCrossZ = { 4700, 5500, 6300, 6420, 6560, 6700, 6830, 6960, 7300, 8000, 8130, 8270, 8410, 8550, 8690, 8830, 8970, 9110, 9250 };
+        static readonly float[] TxCrossX = { 120, 0, -120, -240, -360, -490, -500, -620, -640, -750, -780, -1300, -1900, BushX }, TxCrossZ = { 4700, 5500, 6300, 6420, 6560, 6700, 6830, 6960, 7300, 8000, 8130, 8270, 8410, 8550, 8690, 8830, 8970, 9110, 9250, BushZ };
 
         // ---------- Blocks ----------
 
@@ -105,13 +106,13 @@ namespace PocketPet
 
         static void PlanTexasHomes(System.Action<float, float, bool, float, float, float[]> rows)
         {
-            rows(120, 10, true, 6314, 6950, new[] { 6420f, 6560, 6700, 6830 }); rows(-780, 11, false, 6314, 6684, new[] { 6420f, 6560 }); rows(120, 10, true, 8014, 9240, new[] { 8130f, 8270, 8410, 8550, 8690, 8830, 8970, 9110 }); rows(-750, 11, false, 8014, 8394, new[] { 8130f, 8270 }); rows(-750, 11, false, 8426, 8820, new[] { 8550f, 8690 });
+            rows(120, 10, true, 6314, 6950, new[] { 6420f, 6560, 6700, 6830 }); rows(-780, 11, false, 6314, 6684, new[] { 6420f, 6560 }); rows(120, 10, true, 8014, 9240, new[] { 8130f, 8270, 8410, 8550, 8690, 8830, 8970, 9110 }); rows(-750, 11, false, 8014, 8394, new[] { 8130f, 8270 }); rows(-750, 11, false, 8426, 8800, new[] { 8550f, 8690 });
         }
 
         /// Room for a tree or a bale of hay out on the range?
         public static bool TxOpen(float x, float z, float r)
         {
-            if (!InTexas(x, z, -4 - r) || z > 7590 && z < 7810) return false; foreach (var t in new[] { WorthTown, DallasTown, GapTown }) if (Holds(t, x, z, r)) return false; foreach (var (_, q) in TxPlaces) if (Holds(q, x, z, r)) return false; foreach (var (tx, tz, _) in TxTanks) if (Mathf.Abs(x - tx) < 9 + r && Mathf.Abs(z - tz) < 9 + r) return false; return RoadAt(x, z, 3 + r) == null;
+            if (!InTexas(x, z, -4 - r) || z > 7590 && z < 7810) return false; foreach (var t in new[] { WorthTown, DallasTown, GapTown }) if (Holds(t, x, z, r)) return false; foreach (var (_, q) in TxPlaces) if (Holds(q, x, z, r)) return false; foreach (var (tx, tz, _) in TxTanks) if (Mathf.Abs(x - tx) < 9 + r && Mathf.Abs(z - tz) < 9 + r) return false; return RoadAt(x, z, 3 + r) == null && !Roofed(x, z, 2 + r);
         }
         /// Right by the way in to one of its places? No fence there.
         public static bool TxGate(float x, float z) { foreach (var (_, q) in TxPlaces) if (Holds(q, x, z, 16)) return true; return false; }
@@ -141,7 +142,7 @@ namespace PocketPet
         static void TexasDistricts(System.Action<string, float, float, float, float> D)
         {
             foreach (var (name, r) in TxPlaces) D(name, r.xMin, r.yMin, r.xMax, r.yMax); foreach (var (name, x0, z0, x1, z1) in TxKeeps) D(name, x0, z0, x1, z1);
-            D("Fort Worth Stockyards", -790, 6560, -500, 6975); D("Downtown Fort Worth", -360, 6300, 0, 6960); D("Fort Worth", -822, 6255, 162, 7000); D("West End", -490, 7990, 120, 8130); D("Uptown", -790, 7990, -490, 8840); D("Deep Ellum", -375, 8830, 10, 9262); D("Downtown Dallas", -490, 8130, 0, 8830); D("Dallas", -792, 7955, 162, 9700); D("Cedar Gap", GapTown.xMin, GapTown.yMin, GapTown.xMax, GapTown.yMax); D("Trinity River", TxX0, 7580, TxX1, 7820); D("Arlington", -800, 7000, 900, 7580); D("Parker County", TxX0, TxZ0, TxX1, 6255); D("North Texas", TxX0, TxZ0, TxX1, TxZ1); D("I-20", -30, 3880, 30, TxZ0);
+            D("Fort Worth Stockyards", -790, 6560, -500, 6975); D("Downtown Fort Worth", -360, 6300, 0, 6960); D("Fort Worth", -822, 6255, 162, 7000); D("West End", -490, 7990, 120, 8130); D("Uptown", -790, 7990, -490, 8840); D("Deep Ellum", -375, 8830, 10, 9262); D("Downtown Dallas", -490, 8130, 0, 8830); D("Dallas", -792, 7955, 162, 9700); D("The High Five", FiveBox.xMin, FiveBox.yMin, FiveBox.xMax, FiveBox.yMax); D("Richardson", -2060, 8600, -800, 9640); D("Cedar Gap", GapTown.xMin, GapTown.yMin, GapTown.xMax, GapTown.yMax); D("Trinity River", TxX0, 7580, TxX1, 7820); D("Arlington", -800, 7000, 900, 7580); D("Parker County", TxX0, TxZ0, TxX1, 6255); D("North Texas", TxX0, TxZ0, TxX1, TxZ1); D("I-20", -30, 3880, 30, TxZ0);
         }
         static void PlanTexasMap(System.Action<string, int, float, float, float, float> M)
         {

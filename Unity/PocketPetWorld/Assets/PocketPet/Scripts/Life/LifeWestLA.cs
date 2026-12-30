@@ -68,7 +68,7 @@ namespace PocketPet
 
         IEnumerator FreewayTour(Func<string, float, IEnumerator> snap, Action<string> note)
         {
-            Save.minute = 13 * 60; if (!InCar) { MyCar.gameObject.SetActive(true); EnterCar(); } Hud.CloseModal(); Rig.Bounds = Town.CamBounds; yield return WestDrives(snap, note, r => true, true);
+            Save.minute = 13 * 60; if (!InCar) { MyCar.gameObject.SetActive(true); EnterCar(); } Hud.CloseModal(); Rig.Bounds = Town.CamBounds; yield return WestDrives(snap, note, r => r.P[0].z < West.TxFrom, true);
             // Who else is on the road.
             foreach (var (x, y, z, up) in new[] { (222.4f, West.FreeY, 1500f, true), (-396, West.TownY, 2400, false), (-396, West.TownY, 3400, false) })
             {

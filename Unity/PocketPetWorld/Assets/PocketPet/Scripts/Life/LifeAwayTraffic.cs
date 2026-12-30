@@ -56,7 +56,7 @@ namespace PocketPet
         bool PutOnRoad(AwayDriver d, Vector3 me)
         {
             // Up on a freeway most of them are with you, under one a few drive overhead.
-            if (Abroad.Here == Abroad.Coast) { var s = West.S(me.x, me.z); if (West.InLA(s.x, s.y, 60) && Random.value < (me.y > West.TownY + 3 ? 0.85f : 0.35f)) return PutOnFreeway(d, me); }
+            if (Abroad.Here == Abroad.Coast) { var s = West.S(me.x, me.z); if ((West.InLA(s.x, s.y, 60) || s.y > West.TxFrom && (West.Central.Mid.Off(s.x, s.y, out _, out _) < 260 || West.Lbj.Mid.Off(s.x, s.y, out _, out _) < 260)) && Random.value < (me.y > West.TownY + 3 ? 0.85f : 0.35f)) return PutOnFreeway(d, me); }
             d.Free = null; if (awayNear.Count == 0) return false;
             int k = awayNear[Random.Range(0, awayNear.Count)]; var e = rEdges[k]; bool back = Random.value < 0.5f;
             Vector3 a = rNodes[back ? e.B : e.A].P, b = rNodes[back ? e.A : e.B].P, mid = (a + b) / 2; float far = (mid - Flat(me)).magnitude;
