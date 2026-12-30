@@ -7,26 +7,26 @@ PASS the 737 lives at B3
 PASS and stands behind the glass
 PASS the 787 only fits the long stands
 PASS aboard your own plane
-PASS down your bridge (9 s, at (-8.78, 2.76, 14.20))
-PASS aboard (5 s, at (-0.21, 2.76, 14.25))
+PASS down your bridge (9 s, at (-8.78, 2.76, 14.23))
+PASS aboard (5 s, at (-0.31, 2.76, 14.25))
 PASS the button starts her up
 PASS now it's the real one outside
 PASS pushed back, engines running
   on the lane at (142.00, 0.00, 937.00), heading 270
 PASS clear of everything
 PASS shut down by the gate: the tug puts her back at it
-PASS on the ramp beside her at (134.32, 0.00, 994.11)
-  leaving 6 s: (142.40, 0.00, 965.57), heading 357
-  leaving 16 s: (142.85, 0.00, 942.00), heading 4
-  leaving 40 s: (5.95, 0.00, 935.83), heading 270
-  leaving 75 s: (-78.43, 0.00, 1235.82), heading 275
-  leaving 110 s: (-188.21, 0.00, 1536.80), heading 1
+PASS on the ramp beside her at (134.32, 0.00, 993.76)
+  leaving 6 s: (142.39, 0.00, 965.65), heading 357
+  leaving 16 s: (142.84, 0.00, 941.84), heading 4
+  leaving 40 s: (7.08, 0.00, 935.83), heading 270
+  leaving 75 s: (-77.30, 0.00, 1235.73), heading 276
+  leaving 110 s: (-188.22, 0.00, 1536.46), heading 1
 PASS gone after 149 s
 PASS her gate is empty
 PASS on her way in
-  coming 30 s: (987.29, 0.00, 1560.00), heading 270
-  coming 80 s: (-188.98, 0.00, 1536.11), heading 188
-  coming 130 s: (-47.69, 0.00, 1105.71), heading 181
+  coming 30 s: (978.92, 0.00, 1560.00), heading 270
+  coming 80 s: (-189.17, 0.00, 1534.77), heading 188
+  coming 130 s: (-47.71, 0.00, 1104.28), heading 181
 PASS back at B3 after 171 s
 PASS all of Concourse B
 FAIL the hall wears your colors
