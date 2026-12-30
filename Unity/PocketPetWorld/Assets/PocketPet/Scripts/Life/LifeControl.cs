@@ -68,17 +68,19 @@ namespace PocketPet
 
         void AtcOpen(bool east, int role)
         {
-            TowerSky.Field field; if (east) field = new TowerSky.Eastgate { Flow = Luck() < 0.6f ? 0 : 1 }; else { var free = new List<(Vector3, float, string)>(PocketPet.Town.FreeStands); foreach (var jet in Town.ParkedJets) if (jet != null) free.Add((jet.transform.position, jet.transform.eulerAngles.y, PocketPet.Town.Gates.Find(g => (g.at - jet.transform.position).sqrMagnitude < 4).gate ?? "A")); field = new TowerSky.Maple(free); }
+            TowerSky.Field field; if (east) field = new TowerSky.Eastgate { Flow = Luck() < 0.6f ? 0 : 1 }; else { var free = new List<(Vector3, float, string)>(PocketPet.Town.FreeStands); foreach (var st in LentStands()) free.Add((st.Wall + Quaternion.Euler(0, st.Yaw, 0) * new Vector3(0, 0, -24), st.Yaw, st.Label)); free.RemoveAll(f => MapleGates.Stands.Exists(st => st.Label == f.Item3 && st.Gate >= 0 && MapleGates.Mine[st.Gate])); field = new TowerSky.Maple(free); }
             var s = shift = new AtcShift { East = east, Role = role }; int most = s.Most = Mathf.Clamp(AtcLoad(), 3, new[] { 5, 7, 9, 12 }[role]); s.Sky = new TowerSky(field, UnityEngine.Random.Range(1, 1 << 29)) { Most = most, Ground = role is 1 or 2, Runway = role == 0, Sky = role >= 2, Night = darkness > 0.5f, Until = 330 + role * 50 }; s.Sky.Wind = s.Sky.WindTo = field.Flow == 0 ? -UnityEngine.Random.Range(3f, 9f) : UnityEngine.Random.Range(3f, 9f); s.Sky.Say = AtcHeard; s.Sky.Guest = TalkHolds; talkOnDue = 0; mateClear = mateBlind = false;
             s.Far = Rig.Cam.farClipPlane; s.Near = Rig.Cam.nearClipPlane; s.FovWas = Rig.Cam.fieldOfView; s.Fog0 = RenderSettings.fogStartDistance; s.Fog1 = RenderSettings.fogEndDistance; s.Pine = pineViewLock; pineViewLock = true;
             s.Eye = east ? AtcSit + Vector3.up * (TowerHigh + 0.45f + 1.66f) : new Vector3(560, Workplace.CabY + 1.6f, 1160 - 4.0f); s.Yaw = east ? 78 : 196; s.Pitch = 7; garageRide = true; You.gameObject.SetActive(false); Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Hud.SetFight(true); Hud.Stick.Unlock(); if (!east) cabView = false;
             PocketPet.Beyond.Show(Town, true); HideRooms(true); ShapeShelf.FarView(true);
             // The field's own traffic makes room, and so does whoever's only standing there for show.
             if (east) { if (fieldTraffic != null) { StopCoroutine(fieldTraffic); fieldTraffic = null; } DropMover(); fieldGateFull = false; foreach (var t in fieldRoot.GetComponentsInChildren<Transform>()) if (t.name.StartsWith("At gate ") || t.name.StartsWith("On stand ")) AtcHide(t.gameObject); }
-            else { AirTraffic.Hold = true; foreach (var jet in Town.ParkedJets) if (jet != null) AtcHide(jet.gameObject); }
+            else { AirTraffic.Hold = true; while (nearStands.Count > 0) FarAgain(nearStands[0]); foreach (var st in LentStands()) { var jet = st.Far != null ? st.Far.Find("Plane") : null; if (jet != null) AtcHide(jet.gameObject); } }
             airRunBusy |= east ? 1 : 2; if (AirSounds.Clip("under_radio") != null) { s.Hiss = gameObject.AddComponent<AudioSource>(); s.Hiss.clip = AirSounds.Clip("under_hiss") ?? AirSounds.Clip("under_radio"); s.Hiss.loop = false; s.Hiss.volume = 0.12f; }
             StartCoroutine(AtcShips(s, Mathf.Min(field.Gates.Count - 1, most + 3)));
         }
+        /// Stands at Maple whose plane only stands there for show: while you're in the chair they're gates like any other. A gate you rent is your own plane's.
+        List<MapleGates.Stand> LentStands() => MapleGates.Stands.FindAll(st => st.Root != null && Town.ParkedJets.Contains(st.Root) && st.S != null && !(st.Gate >= 0 && MapleGates.Mine[st.Gate]));
         void AtcHide(GameObject g) { if (g.activeSelf) { g.SetActive(false); shift.Hidden.Add(g); } }
 
         static readonly Jet.Livery[] AtcPaint = { Jet.MapleAir, Jet.Skyline, Jet.AureliaAir, Jet.Nordvind }; static readonly string[] AtcLines = { "Maple", "Skyline", "Aurelia", "Nordvind" };

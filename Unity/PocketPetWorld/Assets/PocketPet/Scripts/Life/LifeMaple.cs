@@ -33,7 +33,7 @@ namespace PocketPet
 
         void MapleTick()
         {
-            if (Town == null || Time.unscaledTime < mapleDue) return; mapleDue = Time.unscaledTime + 0.4f; GatesFromSave(); if (Abroad.Here != null || MapleGates.Stands.Count == 0) { while (nearStands.Count > 0) FarAgain(nearStands[0]); return; }
+            if (Town == null || Time.unscaledTime < mapleDue) return; mapleDue = Time.unscaledTime + 0.4f; GatesFromSave(); if (Abroad.Here != null || MapleGates.Stands.Count == 0 || shift != null) { while (nearStands.Count > 0) FarAgain(nearStands[0]); return; }
             foreach (var st in MapleGates.Stands) if (st.Shown != PocketPet.Town.GateKey(st)) { var was = nearStands.Find(n => n.St == st); if (was != null) FarAgain(was); Town.DressGate(st); return; }
             bool air = InPlane && flyer != null, out1 = !Inside && !InCabin || InCabin && ShopIn == null; var me = air ? flyer.Pos : InCar && MyCar != null ? MyCar.transform.position : You.transform.position; if (air && me.y > 90) out1 = false;
             for (int i = nearStands.Count - 1; i >= 0; i--) if (!out1 || nearStands[i].St.Root == null || !nearStands[i].St.Root.gameObject.activeSelf || Flat(Middle(nearStands[i].St) - me).magnitude > StandOut) { FarAgain(nearStands[i]); return; }

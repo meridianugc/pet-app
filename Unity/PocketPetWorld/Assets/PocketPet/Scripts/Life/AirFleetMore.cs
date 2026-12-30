@@ -76,7 +76,7 @@ namespace PocketPet
         {
             Id = "pc12", Name = "Pilatus PC-12", Cowl = true, Power = Drive.Nose, PropR = 1.33f, Blades = 5, HighTail = true,
             Length = 14.40f, Half = 0.82f, Belly = 0.86f, Tall = 1.74f, NoseD = 5.75f, NoseLen = 4.3f, TailLen = 5.4f,
-            WindowsFrom = 6.0f, WindowsTo = 9.6f, Pitch = 0.72f, WinTop = 0.45f, WinLow = 0.07f, WinWide = 0.28f, WinTall = 0.45f, Doors = new[] { 5.42f }, LeftDoorOnly = true, Exits = new float[0], Holds = new float[0], CabinTo = 10.3f,
+            WindowsFrom = 5.28f, WindowsTo = 9.6f, Pitch = 0.72f, WinTop = 0.45f, WinLow = 0.07f, WinWide = 0.28f, WinTall = 0.45f, Doors = new[] { 4.62f }, LeftDoorOnly = true, Exits = new float[0], Holds = new float[0], CabinTo = 10.3f,
             WingD = 5.02f, WingY = 1.10f, Sweep = 3, Rise = 5, Span = 7.75f, Root = 2.42f, KinkX = 3.1f, Kink = 2.0f, Tip = 1.08f, Winglet = 0.62f,
             FinD = 11.3f, FinRoot = 2.65f, FinTip = 1.68f, FinTop = 4.26f, FinSweep = 36, TailD = 12.75f, TailRoot = 1.42f, TailTip = 0.90f, TailSpan = 2.60f, TailY = 4.26f, TailBack = 0.12f, TailRise = 0,
             GearX = 2.27f, WheelR = 0.30f, HingeY = 1.18f, NoseGear = 3.54f, NoseR = 0.24f, LegWheels = 1, TitleD = 9.9f, TitleWide = 2.1f, TitleTall = 0.26f, TitleAt = 48,

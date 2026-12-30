@@ -141,14 +141,26 @@ namespace PocketPet
 
             DrawConcourses(k);
             Airfield(k);
-            // Airside is off limits on foot and by car (you get to your plane through the terminal).
-            Solids.Add(Rect.MinMaxRect(AirW, TermN + 3.3f, AirE, AirN));
+            AirsideWalls();
             Solids.Add(Rect.MinMaxRect(TermW - 2, TermN - 0.5f, TermE + 2, TermN + 3.4f));      // no dead end between the terminal and the ramp
 
             Cargo();
 
             k.Build(AirRoot, "Airport parts", true, true);
             var moving = new GameObject("Air traffic"); moving.transform.SetParent(AirRoot, false); Jets = moving.AddComponent<AirTraffic>(); Jets.Begin();
+        }
+
+        /// Behind the fence you can walk about wherever a jet bridge's steps or your own plane let you down, so only what stands
+        /// there stops you: the concourses, the hangars, the tower, the footbridge's legs. (It used to be one block from fence to fence.)
+        void AirsideWalls()
+        {
+            void At(float x, float z, float hx, float hz) => Solids.Add(Rect.MinMaxRect(x - hx, z - hz, x + hx, z + hz));
+            foreach (var (z, x0, x1, _) in Concourses) Solids.Add(Rect.MinMaxRect(x0, z - ConHalf + 1.5f, x1, z + ConHalf - 1.5f));
+            foreach (var (x, z) in new[] { (606f, 1010f), (606f, 1138f), (-5f, 881f), (-5f, 1010f) }) At(x, z, 23, 35);
+            At(0, 1138, 15, 8); At(16, 1126, 1.5f, 4.8f);      // the fire station and its truck
+            SolidRound(new Vector2(TowerAt.x, TowerAt.z), 4.2f, 4.2f); At(TowerAt.x + 10, TowerAt.z, 8, 6); At(540, 1140, 0.8f, 0.8f);
+            float z1 = Concourses[0].z - ConHalf + 2; At(BridgeX, z1 + 4, 8, 5.5f); foreach (float z in new[] { TermN + 7, z1 - 5 }) SolidRound(new Vector2(BridgeX, z), 0.9f, 0.9f);
+            Solids.Add(Rect.MinMaxRect(AirW - 0.3f, RunwayZ - 34, AirW + 0.3f, AirN));      // the taxiway gate opens for planes only
         }
 
         static Material Stone(string hex) => EuroTex.Stone(hex);
