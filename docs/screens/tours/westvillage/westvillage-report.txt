@@ -1,189 +1,24 @@
-land and horizon: 14.2 s, 2104 MB held
-1850-sunset-climb: draws 4220, triangles 2645415, 2197 MB held, 362 pieces up (15.7 s)
-     LA far - / LA far: 1116 shapes, 1116 draws, 111k triangles
-      / The West's land: 48 shapes, 1645 draws, 1703k triangles
-     LA far / LA far: 307 shapes, 307 draws, 36k triangles
-      / Far block: 210 shapes, 210 draws, 8k triangles
-     LA far - / LA ground: 83 shapes, 83 draws, 30k triangles
-      / Village block: 61 shapes, 61 draws, 57k triangles
-      / Post: 54 shapes, 74 draws, 8k triangles
-     Texas / The West's land: 6 shapes, 50 draws, 14k triangles
-     LA freeway I- / Freeway: 50 shapes, 50 draws, 7k triangles
-      / Scrub: 46 shapes, 50 draws, 7k triangles
-      / Far village: 45 shapes, 45 draws, 1k triangles
-      / Sunset Blvd: 32 shapes, 32 draws, 8k triangles
-      / Grown: 31 shapes, 43 draws, 24k triangles
-      / Garden: 30 shapes, 30 draws, 2k triangles
-     every tree by itself: 56 more draws, -38k more triangles
-1851-sunset-village: draws 4399, triangles 2496067, 2153 MB held, 475 pieces up (3.9 s)
-      / Far block: 551 shapes, 530 draws, 12k triangles
-      / The West's land: 33 shapes, 174 draws, 531k triangles
-     LA far - / LA far: 402 shapes, -124 draws, -171k triangles
-     LA far / LA far: 258 shapes, -350 draws, -254k triangles
-      / Far Venice: 228 shapes, -350 draws, -239k triangles
-      / Post: 212 shapes, -266 draws, -204k triangles
-      / Village block: 206 shapes, -355 draws, 197k triangles
-      / Scrub: 158 shapes, -462 draws, -272k triangles
-      / Garden: 108 shapes, -504 draws, -278k triangles
-      / Village home: 25 shapes, -535 draws, -293k triangles
-     LA freeway I- / Freeway: 60 shapes, -568 draws, -286k triangles
-      / Grown: 54 shapes, -573 draws, -278k triangles
-      / Palisades home: 15 shapes, -583 draws, -295k triangles
-      / : 45 shapes, -583 draws, -289k triangles
-     every tree by itself: 863 more draws, 179k more triangles
-1852-antioch-street: draws 3143, triangles 2614461, 2125 MB held, 587 pieces up (6.5 s)
-1853-swarthmore: draws 6134, triangles 4821754, 2222 MB held, 597 pieces up (0.1 s)
-     LA far - / LA far: 1200 shapes, 1254 draws, 210k triangles
-      / The West's land: 72 shapes, 2517 draws, 2373k triangles
-     City shops / Wall parts: 288 shapes, 347 draws, 190k triangles
-     LA far / LA far: 247 shapes, 247 draws, 31k triangles
-      / Village block: 168 shapes, 180 draws, 495k triangles
-      / Post: 136 shapes, 254 draws, 35k triangles
-      / Garden: 102 shapes, -526 draws, -111k triangles
-     LA far - / LA ground: 96 shapes, -614 draws, -90k triangles
-     LA freeway I- / Freeway: 90 shapes, -674 draws, -154k triangles
-     LA freeway ramp / Ramp: 72 shapes, -638 draws, -116k triangles
-      / Scrub: 69 shapes, -695 draws, -160k triangles
-     City shops / Front: 60 shapes, -650 draws, -112k triangles
-      / Village home: 18 shapes, -604 draws, -117k triangles
-     City shops / Room: 38 shapes, -726 draws, -114k triangles
-     every tree by itself: 920 more draws, -189k more triangles
-1854-village-gate: draws 6064, triangles 4734060, 2179 MB held, 597 pieces up (0.0 s)
-     LA far - / LA far: 1149 shapes, 1149 draws, 144k triangles
-      / The West's land: 70 shapes, 2404 draws, 2258k triangles
-     City shops / Wall parts: 432 shapes, 514 draws, 369k triangles
-     LA far / LA far: 264 shapes, 234 draws, 4k triangles
-     City shops / Front: 133 shapes, 136 draws, 37k triangles
-      / Village block: 117 shapes, 125 draws, 290k triangles
-      / Garden: 96 shapes, 70 draws, -6k triangles
-     LA freeway I- / Freeway: 90 shapes, 53 draws, -4k triangles
-     LA far - / LA ground: 90 shapes, 95 draws, 47k triangles
-      / Post: 80 shapes, 180 draws, 40k triangles
-     LA freeway ramp / Ramp: 76 shapes, 75 draws, 19k triangles
-      / Scrub: 52 shapes, 15 draws, -11k triangles
-      / Village home: 18 shapes, 85 draws, -12k triangles
-     City shops / Room: 47 shapes, 10 draws, 27k triangles
-     every tree by itself: 114 more draws, -414k more triangles
-1855-village-green: draws 6397, triangles 4002856, 2122 MB held, 597 pieces up (0.0 s)
-     LA far - / LA far: 1146 shapes, 1146 draws, 113k triangles
-      / The West's land: 48 shapes, 1615 draws, 1727k triangles
-     City shops / Wall parts: 488 shapes, 565 draws, 371k triangles
-      / Far block: 394 shapes, 302 draws, -46k triangles
-     LA far / LA far: 351 shapes, 307 draws, 15k triangles
-      / Scrub: 222 shapes, 133 draws, -37k triangles
-      / Far Venice: 155 shapes, 102 draws, -29k triangles
-     City shops / Front: 115 shapes, 62 draws, -20k triangles
-     LA freeway I- / Freeway: 90 shapes, 1 draws, -51k triangles
-     LA far - / LA ground: 85 shapes, 32 draws, -3k triangles
-      / : 85 shapes, -4 draws, -47k triangles
-      / Grown: 81 shapes, -8 draws, -40k triangles
-     LA freeway ramp / Ramp: 76 shapes, -13 draws, -59k triangles
-      / Village block: 74 shapes, 30 draws, 129k triangles
-     every tree by itself: 143 more draws, -319k more triangles
-1856-green-arbor: draws 6433, triangles 4915919, 2195 MB held, 597 pieces up (0.0 s)
-     LA far - / LA far: 1156 shapes, 1192 draws, 195k triangles
-      / The West's land: 72 shapes, 2475 draws, 2300k triangles
-     City shops / Wall parts: 837 shapes, 964 draws, 575k triangles
-     City shops / Front: 239 shapes, 277 draws, 64k triangles
-     LA far / LA far: 212 shapes, 248 draws, 58k triangles
-     LA far - / LA ground: 92 shapes, 128 draws, 60k triangles
-      / Village block: 89 shapes, 135 draws, 325k triangles
-      / Garden: 82 shapes, 124 draws, 41k triangles
-     LA freeway I- / Freeway: 65 shapes, 65 draws, 10k triangles
-      / Post: 50 shapes, 146 draws, 45k triangles
-     City shops / Room: 43 shapes, 43 draws, 54k triangles
-      / Scrub: 35 shapes, 71 draws, 35k triangles
-      / Village home: 11 shapes, 81 draws, 2k triangles
-     LA freeway ramp / Ramp: 28 shapes, 28 draws, 2k triangles
-     every tree by itself: 64 more draws, -386k more triangles
-1857-picture-house: draws 5719, triangles 4449143, 2185 MB held, 599 pieces up (0.0 s)
-      / The West's land: 60 shapes, 2127 draws, 1889k triangles
-     City shops / Wall parts: 894 shapes, 990 draws, 496k triangles
-     LA far - / LA far: 851 shapes, 851 draws, 164k triangles
-     City shops / Front: 315 shapes, 317 draws, 41k triangles
-      / Village block: 114 shapes, 128 draws, 479k triangles
-      / Post: 102 shapes, 182 draws, 24k triangles
-      / Garden: 76 shapes, 82 draws, 8k triangles
-      / Scrub: 75 shapes, 75 draws, 9k triangles
-     LA far - / LA ground: 69 shapes, 69 draws, 19k triangles
-     Texas / The West's land: 7 shapes, 60 draws, 21k triangles
-      / Grown: 51 shapes, 51 draws, 15k triangles
-     City shops / Room: 48 shapes, 48 draws, 65k triangles
-      / Village home: 13 shapes, 79 draws, 3k triangles
-     City shops / Glass: 31 shapes, 31 draws, 1k triangles
-     every tree by itself: 113 more draws, -414k more triangles
-1858-recreation-center: draws 4441, triangles 3225422, 2215 MB held, 614 pieces up (2.3 s)
-      / The West's land: 55 shapes, 1681 draws, 1510k triangles
-     LA far - / LA far: 646 shapes, 646 draws, 144k triangles
-     City shops / Wall parts: 293 shapes, 330 draws, 133k triangles
-      / Post: 201 shapes, 296 draws, 40k triangles
-      / Village block: 196 shapes, 204 draws, 325k triangles
-      / Scrub: 118 shapes, 125 draws, 18k triangles
-      / Garden: 98 shapes, 111 draws, 13k triangles
-      / Grown: 81 shapes, 88 draws, 28k triangles
-     Texas / The West's land: 8 shapes, 76 draws, 27k triangles
-     City shops / Front: 60 shapes, 67 draws, 10k triangles
-      / Village home: 20 shapes, 100 draws, 7k triangles
-     LA far - / LA ground: 57 shapes, 64 draws, 21k triangles
-      / Casual: 6 shapes, 79 draws, 43k triangles
-      / Sunset Blvd: 32 shapes, 39 draws, 13k triangles
-     every tree by itself: 206 more draws, -90k more triangles
-1859-playground: draws 4156, triangles 3033020, 2165 MB held, 614 pieces up (0.1 s)
-1860-temescal-park: draws 3436, triangles 2578650, 2150 MB held, 529 pieces up (1.8 s)
-1861-albright-homes: draws 3804, triangles 2804674, 2191 MB held, 585 pieces up (2.5 s)
-1862-sunset-homes: draws 3601, triangles 2651231, 2167 MB held, 599 pieces up (2.3 s), nobody could stand here
-1863-market-lot: draws 7186, triangles 4089948, 2165 MB held, 581 pieces up (0.1 s)
-     LA far - / LA far: 1158 shapes, 1193 draws, 146k triangles
-      / The West's land: 43 shapes, 1143 draws, 1310k triangles
-     City shops / Wall parts: 601 shapes, 793 draws, 388k triangles
-      / Far block: 551 shapes, 557 draws, 27k triangles
-     LA far / LA far: 351 shapes, 392 draws, 76k triangles
-      / Scrub: 229 shapes, 277 draws, 68k triangles
-      / Far Venice: 228 shapes, 276 draws, 46k triangles
-     City shops / Front: 208 shapes, 257 draws, 70k triangles
-      / Village block: 197 shapes, 262 draws, 527k triangles
-      / Post: 188 shapes, 323 draws, 53k triangles
-     LA freeway I- / Freeway: 90 shapes, 144 draws, 57k triangles
-      / Garden: 89 shapes, 114 draws, 21k triangles
-      / Grown: 88 shapes, 142 draws, 70k triangles
-     LA far - / LA ground: 86 shapes, 111 draws, 45k triangles
-     every tree by itself: 176 more draws, -287k more triangles
-1864-via-paz-to-sea: draws 3133, triangles 2510046, 2177 MB held, 575 pieces up (0.1 s)
-1865-sunset-gate: draws 3713, triangles 1594109, 2205 MB held, 614 pieces up (7.3 s)
-1866-village-from-above: draws 3973, triangles 2892241, 2191 MB held, 605 pieces up (0.2 s)
-1867-mesa-from-the-sea: draws 5593, triangles 3000567, 2138 MB held, 386 pieces up (1.5 s)
-     LA far - / LA far: 1213 shapes, 1213 draws, 153k triangles
-      / The West's land: 72 shapes, 2222 draws, 2030k triangles
-      / Scrub: 269 shapes, 269 draws, 33k triangles
-     LA far / LA far: 263 shapes, 263 draws, 33k triangles
-      / Garden: 138 shapes, 138 draws, 9k triangles
-      / Far village: 123 shapes, 123 draws, 3k triangles
-      / Palisades home: 38 shapes, 111 draws, 4k triangles
-      / Shore: 103 shapes, 108 draws, 80k triangles
-      / Far block: 101 shapes, 101 draws, 4k triangles
-     LA far - / LA ground: 97 shapes, 97 draws, 31k triangles
-      / Post: 93 shapes, 93 draws, 8k triangles
-      / Village home: 29 shapes, 84 draws, 3k triangles
-      / Grown: 73 shapes, 73 draws, 22k triangles
-      / Beach: 57 shapes, 62 draws, 35k triangles
-     every tree by itself: 418 more draws, -10k more triangles
-1868-village-dusk: draws 3579, triangles 2986451, 2132 MB held, 576 pieces up (5.1 s)
-1869-green-night: draws 6818, triangles 4704314, 2246 MB held, 594 pieces up (0.3 s)
-     LA far - / LA far: 1146 shapes, 1182 draws, 145k triangles
-      / The West's land: 57 shapes, 1942 draws, 1866k triangles
-      / Far block: 394 shapes, 399 draws, 18k triangles
-     LA far / LA far: 351 shapes, 356 draws, 42k triangles
-     City shops / Wall parts: 271 shapes, 474 draws, 456k triangles
-      / Scrub: 222 shapes, 221 draws, 25k triangles
-      / Far Venice: 155 shapes, 154 draws, 2k triangles
-      / Post: 107 shapes, 239 draws, 30k triangles
-     LA freeway I- / Freeway: 90 shapes, 89 draws, 12k triangles
-      / : 85 shapes, 84 draws, 16k triangles
-     LA far - / LA ground: 84 shapes, 83 draws, 28k triangles
-      / Grown: 81 shapes, 80 draws, 23k triangles
-      / Village block: 80 shapes, 127 draws, 451k triangles
-     LA freeway ramp / Ramp: 76 shapes, 75 draws, 3k triangles
-     every tree by itself: 106 more draws, -375k more triangles
+land and horizon: 16.5 s, 2149 MB held
+1850-sunset-climb: draws 1307, triangles 1323281, 2199 MB held, 275 pieces up (20.6 s)
+1851-sunset-village: draws 3212, triangles 2693207, 2244 MB held, 384 pieces up (6.2 s)
+1852-antioch-street: draws 3753, triangles 2906388, 2251 MB held, 504 pieces up (10.0 s)
+1853-swarthmore: draws 3569, triangles 3383334, 2214 MB held, 515 pieces up (0.2 s)
+1854-village-gate: draws 3253, triangles 3240299, 2267 MB held, 515 pieces up (0.0 s)
+1855-village-green: draws 3035, triangles 2932367, 2274 MB held, 515 pieces up (0.0 s)
+1856-green-arbor: draws 2933, triangles 3190979, 2271 MB held, 515 pieces up (0.0 s)
+1857-picture-house: draws 3189, triangles 3188377, 2233 MB held, 517 pieces up (0.0 s)
+1858-recreation-center: draws 2785, triangles 2322391, 2177 MB held, 531 pieces up (2.4 s)
+1859-playground: draws 2886, triangles 2381195, 2176 MB held, 531 pieces up (0.1 s)
+1860-temescal-park: draws 2280, triangles 1452100, 2144 MB held, 438 pieces up (2.3 s)
+1861-albright-homes: draws 3104, triangles 2252712, 2216 MB held, 503 pieces up (3.9 s)
+1862-sunset-homes: draws 2625, triangles 2102166, 2217 MB held, 515 pieces up (3.4 s), nobody could stand here
+1863-market-lot: draws 3615, triangles 3260565, 2265 MB held, 494 pieces up (0.1 s)
+1864-via-paz-to-sea: draws 1970, triangles 1297093, 2230 MB held, 490 pieces up (0.1 s)
+1865-sunset-gate: draws 2077, triangles 1210275, 2264 MB held, 529 pieces up (10.3 s)
+1866-village-from-above: draws 3011, triangles 2098407, 2248 MB held, 523 pieces up (0.9 s)
+1867-mesa-from-the-sea: draws 2587, triangles 1484598, 2167 MB held, 319 pieces up (1.6 s)
+1868-village-dusk: draws 3961, triangles 3165320, 2230 MB held, 496 pieces up (7.8 s)
+1869-green-night: draws 3352, triangles 3593147, 2300 MB held, 512 pieces up (1.0 s)
 PASS  walk Antioch Street: 310 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 36.0
 PASS  walk onto the green and round the fountain: 66 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 36.0
 PASS  walk through to Sunset: 84 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 36.0
@@ -201,5 +36,5 @@ PASS  Ocean Ave Drugs: 14.2 square metres to walk in
 PASS  Alphabet Toys: 15.8 square metres to walk in
 PASS  Mesa Bakehouse: 13.4 square metres to walk in
 PASS  Bluffside Optical: 17.0 square metres to walk in
-PASS  0 of 14568 shapes missing 
+PASS  0 of 13881 shapes missing 
 no errors
