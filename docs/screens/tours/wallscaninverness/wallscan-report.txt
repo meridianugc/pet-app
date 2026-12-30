@@ -1,0 +1,366 @@
+inverness: reading the shapes; fences 9656 m, walls cut to their outline: 0
+inverness: 117736 shapes, 79507k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+
+  rules known after 81 s
+  edges tried: 74388 on foot, 74388 by car
+FAIL  inverness, on foot: 134 spots, about 124 m, where nothing you can see stops you
+  2.0 m at (-11961.3, -19112.3), x -11962..-11961 z -19113..-19112, by box [-11961.3,-19112.9 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-9983.3, -19176.8), x -9984..-9983 z -19178..-19177, by box [-9983.4,-19177.4 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-10585.8, -19011.3), x -10586..-10585 z -19012..-19011, by box [-10585.9,-19012.0 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-11004.3, -17907.3), x -11005..-11004 z -17908..-17907, by box [-11004.4,-17907.8 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-10991.8, -17887.3), x -10992..-10991 z -17888..-17887, by box [-10991.8,-17887.8 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-11844.3, -17846.3), x -11845..-11844 z -17847..-17846, by box [-11844.4,-17846.8 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-9254.8, -19045.3), x -9255..-9254 z -19046..-19045, by box [-9254.8,-19046.0 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-11054.8, -17769.3), x -11055..-11054 z -17770..-17769, by box [-11054.9,-17769.8 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-9294.8, -19050.3), x -9295..-9294 z -19051..-19050, by box [-9294.9,-19050.9 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-11646.8, -17990.3), x -11647..-11646 z -17991..-17990, by box [-11646.9,-17990.9 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-10667.3, -19091.3), x -10668..-10667 z -19092..-19091, by box [-10667.3,-19091.9 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-9089.8, -19130.8), x -9090..-9089 z -19132..-19131, by box [-9089.9,-19131.3 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-9660.8, -19364.8), x -9661..-9660 z -19366..-19365, by box [-9660.8,-19365.3 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-11888.3, -17600.8), x -11889..-11888 z -17602..-17601, by box [-11888.4,-17601.3 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-9480.8, -19099.3), x -9481..-9480 z -19100..-19099, by box [-9480.9,-19099.8 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11215.3, -18977.3), x -11216..-11215 z -18978..-18977, by box [-11215.7,-18978.0 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10517.8, -18990.8), x -10518..-10518 z -18992..-18991, by box [-10518.0,-18991.4 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9820.3, -19020.3), x -9821..-9820 z -19021..-19020, by box [-9820.7,-19020.9 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11756.3, -19030.3), x -11757..-11756 z -19031..-19030, by box [-11756.9,-19030.6 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9324.3, -19030.8), x -9325..-9324 z -19032..-19031, by box [-9324.7,-19031.3 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10679.8, -17579.3), x -10680..-10680 z -17580..-17579, by box [-10680.1,-17579.9 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9344.8, -19030.8), x -9345..-9345 z -19032..-19031, by box [-9345.0,-19031.4 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11018.3, -19033.3), x -11019..-11018 z -19034..-19033, by box [-11018.8,-19033.6 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11863.3, -19090.3), x -11864..-11863 z -19091..-19090, by box [-11863.9,-19090.6 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11475.8, -19089.3), x -11476..-11476 z -19090..-19089, by box [-11476.0,-19089.9 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10236.8, -18976.3), x -10238..-10237 z -18977..-18976, by box [-10237.4,-18976.7 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10773.8, -19048.8), x -10775..-10774 z -19049..-19049, by box [-10774.4,-19049.1 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11439.8, -19081.8), x -11440..-11440 z -19083..-19082, by box [-11440.0,-19082.3 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9953.8, -19073.3), x -9954..-9954 z -19074..-19073, by box [-9954.2,-19073.8 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9495.8, -19047.3), x -9497..-9496 z -19048..-19047, by box [-9496.3,-19047.7 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10710.8, -17956.8), x -10712..-10711 z -17957..-17957, by box [-10711.4,-17957.1 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11784.8, -17967.3), x -11785..-11785 z -17968..-17967, by box [-11785.2,-17967.8 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11593.3, -17614.8), x -11594..-11593 z -17615..-17615, by box [-11593.9,-17615.1 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11870.8, -17623.8), x -11872..-11871 z -17624..-17624, by box [-11871.4,-17624.2 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11766.3, -17639.3), x -11767..-11766 z -17640..-17639, by box [-11766.5,-17639.9 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10827.3, -17656.8), x -10828..-10827 z -17657..-17657, by box [-10827.9,-17657.1 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11424.8, -17661.8), x -11426..-11425 z -17662..-17662, by box [-11425.3,-17662.2 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11452.3, -17674.3), x -11453..-11452 z -17675..-17674, by box [-11452.6,-17674.9 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11969.8, -17677.3), x -11970..-11970 z -17678..-17677, by box [-11970.2,-17677.8 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11448.8, -17760.8), x -11449..-11449 z -17762..-17761, by box [-11449.1,-17761.4 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10787.3, -17763.8), x -10788..-10787 z -17765..-17764, by box [-10787.7,-17764.4 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11781.3, -17787.3), x -11782..-11781 z -17788..-17787, by box [-11781.8,-17787.6 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11083.8, -17975.3), x -11084..-11084 z -17976..-17975, by box [-11084.0,-17975.8 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11338.8, -17806.3), x -11339..-11339 z -17807..-17806, by box [-11339.0,-17806.9 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11091.8, -17879.3), x -11092..-11092 z -17880..-17879, by box [-11092.1,-17879.9 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11506.3, -17880.3), x -11507..-11506 z -17881..-17880, by box [-11506.5,-17880.9 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10969.3, -17901.8), x -10970..-10969 z -17902..-17902, by box [-10969.8,-17902.0 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11166.8, -17901.8), x -11168..-11167 z -17902..-17902, by box [-11167.3,-17902.0 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11947.3, -17928.3), x -11948..-11947 z -17929..-17928, by box [-11947.9,-17928.7 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10663.3, -17930.8), x -10664..-10663 z -17932..-17931, by box [-10663.5,-17931.3 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11702.8, -17939.3), x -11703..-11703 z -17940..-17939, by box [-11703.1,-17939.8 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10696.8, -17947.8), x -10698..-10697 z -17948..-17948, by box [-10697.3,-17948.1 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9046.3, -19107.3), x -9047..-9046 z -19108..-19107, by box [-9046.9,-19107.5 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11051.3, -17966.3), x -11052..-11051 z -17967..-17966, by box [-11051.9,-17966.6 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11456.3, -17814.3), x -11457..-11456 z -17815..-17814, by box [-11456.9,-17814.5 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9931.3, -19373.3), x -9932..-9931 z -19374..-19373, by box [-9931.8,-19373.6 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10766.8, -17546.8), x -10768..-10767 z -17547..-17547, by box [-10767.4,-17547.2 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10617.3, -19163.3), x -10618..-10617 z -19164..-19163, by box [-10617.7,-19163.8 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10644.3, -19245.3), x -10645..-10644 z -19246..-19245, by box [-10644.9,-19245.7 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10350.8, -19249.3), x -10352..-10351 z -19250..-19249, by box [-10351.4,-19249.7 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10192.8, -19263.8), x -10193..-10193 z -19265..-19264, by box [-10193.0,-19264.3 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10726.8, -19270.3), x -10727..-10727 z -19271..-19270, by box [-10727.0,-19270.8 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10575.3, -19283.3), x -10576..-10575 z -19284..-19283, by box [-10575.6,-19283.9 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9341.3, -19195.3), x -9342..-9341 z -19196..-19195, by box [-9341.9,-19195.6 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9131.8, -19179.8), x -9133..-9132 z -19180..-19180, by box [-9132.4,-19180.0 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11954.3, -19294.3), x -11955..-11954 z -19295..-19294, by box [-11954.7,-19294.8 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10246.3, -19167.8), x -10247..-10246 z -19169..-19168, by box [-10246.7,-19168.3 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11177.8, -19220.3), x -11178..-11178 z -19221..-19220, by box [-11178.2,-19220.9 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11940.3, -19150.8), x -11941..-11940 z -19151..-19151, by box [-11940.8,-19151.0 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10425.3, -19314.8), x -10426..-10425 z -19315..-19315, by box [-10425.8,-19315.0 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9649.8, -19139.3), x -9651..-9650 z -19140..-19139, by box [-9650.4,-19139.5 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11563.3, -19338.3), x -11564..-11563 z -19339..-19338, by box [-11563.9,-19338.6 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9312.3, -19220.8), x -9313..-9312 z -19221..-19221, by box [-9312.8,-19221.0 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9123.8, -19120.3), x -9124..-9124 z -19121..-19120, by box [-9124.2,-19120.8 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9119.3, -19138.3), x -9120..-9119 z -19139..-19138, by box [-9119.5,-19138.8 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9377.3, -19135.8), x -9378..-9377 z -19137..-19136, by box [-9377.5,-19136.4 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11003.8, -19135.3), x -11005..-11004 z -19136..-19135, by box [-11004.3,-19135.6 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11399.3, -19118.8), x -11400..-11399 z -19119..-19119, by box [-11399.9,-19119.1 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9707.3, -19359.3), x -9708..-9707 z -19360..-19359, by box [-9707.5,-19359.9 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11303.3, -19123.8), x -11304..-11303 z -19124..-19124, by box [-11303.8,-19124.2 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9852.8, -19131.3), x -9854..-9853 z -19132..-19131, by box [-9853.4,-19131.7 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10934.8, -19349.8), x -10936..-10935 z -19350..-19350, by box [-10935.4,-19350.2 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10467.8, -19120.3), x -10468..-10468 z -19121..-19120, by box [-10468.0,-19120.9 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10601.8, -19342.3), x -10602..-10602 z -19343..-19342, by box [-10602.1,-19342.8 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10441.3, -19339.3), x -10442..-10441 z -19340..-19339, by box [-10441.7,-19339.7 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-9989.3, -19260.8), x -9990..-9989 z -19261..-19261, by box [-9989.7,-19261.1 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11936.3, -17883.3), x -11937..-11936 z -17884..-17883, by box [-11936.5,-17883.6 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11868.8, -19233.3), x -11869..-11869 z -19234..-19233, by box [-11869.0,-19233.7 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10461.3, -19274.8), x -10462..-10461 z -19275..-19275, by box [-10461.5,-19275.2 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11721.3, -17794.8), x -11722..-11721 z -17795..-17795, by box [-11721.6,-17795.1 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10507.8, -19284.8), x -10508..-10508 z -19285..-19285, by box [-10508.1,-19285.0 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10573.3, -19293.3), x -10574..-10573 z -19294..-19293, by box [-10573.7,-19293.7 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11202.8, -19345.8), x -11203..-11203 z -19346..-19346, by box [-11203.0,-19346.1 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10948.3, -17749.3), x -10949..-10948 z -17750..-17749, by box [-10948.5,-17749.6 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11400.3, -17740.8), x -11401..-11400 z -17741..-17741, by box [-11400.7,-17741.0 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11822.3, -17700.3), x -11823..-11822 z -17701..-17700, by box [-11822.5,-17700.5 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11490.3, -17655.3), x -11491..-11490 z -17656..-17655, by box [-11490.5,-17655.5 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11237.3, -17694.8), x -11238..-11237 z -17695..-17695, by box [-11237.6,-17695.2 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-9376.8, -19311.3), x -9377..-9377 z -19312..-19311, by box [-9377.1,-19311.5 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11618.8, -17665.8), x -11619..-11619 z -17666..-17666, by box [-11619.1,-17666.1 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11499.8, -19283.8), x -11500..-11500 z -19284..-19284, by box [-11500.0,-19284.2 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11372.3, -19117.3), x -11373..-11372 z -19118..-19117, by box [-11372.7,-19117.5 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10730.8, -19207.3), x -10731..-10731 z -19208..-19207, by box [-10731.0,-19207.5 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11141.3, -19218.8), x -11142..-11141 z -19219..-19219, by box [-11141.7,-19219.0 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-9246.8, -19098.3), x -9247..-9247 z -19099..-19098, by box [-9247.0,-19098.7 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10852.3, -19126.8), x -10853..-10852 z -19127..-19127, by box [-10852.6,-19127.1 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10469.3, -19065.8), x -10470..-10469 z -19066..-19066, by box [-10469.5,-19066.0 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10712.8, -19131.8), x -10713..-10713 z -19132..-19132, by box [-10713.2,-19132.2 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10936.8, -19050.8), x -10937..-10937 z -19051..-19051, by box [-10937.2,-19051.0 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-9565.3, -19138.3), x -9566..-9565 z -19139..-19138, by box [-9565.6,-19138.6 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11099.3, -19044.8), x -11100..-11099 z -19045..-19045, by box [-11099.5,-19045.2 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-9931.3, -19146.8), x -9932..-9931 z -19147..-19147, by box [-9931.5,-19147.2 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-9150.3, -19149.8), x -9151..-9150 z -19150..-19150, by box [-9150.7,-19150.1 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10569.3, -19029.3), x -10570..-10569 z -19030..-19029, by box [-10569.7,-19029.7 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11678.8, -19155.8), x -11679..-11679 z -19156..-19156, by box [-11679.0,-19156.2 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11733.8, -19007.3), x -11734..-11734 z -19008..-19007, by box [-11734.1,-19007.7 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-9178.3, -19006.8), x -9179..-9178 z -19007..-19007, by box [-9178.7,-19007.2 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11258.3, -17909.3), x -11259..-11258 z -17910..-17909, by box [-11258.7,-17909.5 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-9094.3, -19006.3), x -9095..-9094 z -19007..-19006, by box [-9094.7,-19006.7 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10187.3, -19181.3), x -10188..-10187 z -19182..-19181, by box [-10187.6,-19181.7 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10005.3, -19187.8), x -10006..-10005 z -19188..-19188, by box [-10005.8,-19188.3 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11137.3, -17973.8), x -11138..-11137 z -17974..-17974, by box [-11137.6,-17974.1 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10724.3, -17972.8), x -10725..-10724 z -17973..-17973, by box [-10724.5,-17973.2 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11127.8, -17972.3), x -11128..-11128 z -17973..-17972, by box [-11128.0,-17972.5 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-9563.8, -19197.3), x -9564..-9564 z -19198..-19197, by box [-9564.1,-19197.5 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10608.8, -19205.8), x -10609..-10609 z -19206..-19206, by box [-10609.3,-19206.1 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11324.8, -17960.8), x -11325..-11325 z -17961..-17961, by box [-11325.0,-17961.2 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-9979.8, -19107.3), x -9980..-9980 z -19108..-19107, by box [-9980.0,-19107.5 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11400.8, -19211.8), x -11401..-11401 z -19212..-19212, by box [-11401.0,-19212.2 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10746.3, -17946.8), x -10747..-10746 z -17947..-17947, by box [-10746.6,-17947.2 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11743.3, -17943.3), x -11744..-11743 z -17944..-17943, by box [-11743.5,-17943.6 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10332.8, -19214.3), x -10333..-10333 z -19215..-19214, by box [-10333.1,-19214.7 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-9817.8, -18985.8), x -9818..-9818 z -18986..-18986, by box [-9818.2,-18986.0 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-9899.3, -19058.3), x -9900..-9899 z -19059..-19058, by box [-9899.5,-19058.5 0.7x0.7]; only its far-off shape stands there
+  ground you can't get to although nothing stands on it: 37 pieces over 300 m2
+    3818 m2, x -9886..-9794 z -18531..-18489, one spot (-9886, -18530)
+    3686 m2, x -9886..-9795 z -18611..-18570, one spot (-9885, -18610)
+    3510 m2, x -9885..-9795 z -18311..-18272, one spot (-9885, -18311)
+    3305 m2, x -9988..-9930 z -18228..-18171, one spot (-9988, -18227)
+    3297 m2, x -10291..-10230 z -18036..-17982, one spot (-10290, -18036)
+    3237 m2, x -10190..-10129 z -18036..-17982, one spot (-10189, -18035)
+    3159 m2, x -10290..-10231 z -18131..-18077, one spot (-10289, -18131)
+    3101 m2, x -10189..-10130 z -18131..-18078, one spot (-10188, -18130)
+    2961 m2, x -10289..-10232 z -18225..-18174, one spot (-10289, -18225)
+    2904 m2, x -10188..-10131 z -18225..-18174, one spot (-10188, -18224)
+    2861 m2, x -10083..-10028 z -18035..-17983, one spot (-10082, -18035)
+    2755 m2, x -9986..-9932 z -18035..-17983, one spot (-9985, -18034)
+    2730 m2, x -10082..-10029 z -18130..-18078, one spot (-10081, -18130)
+    2627 m2, x -9985..-9933 z -18130..-18079, one spot (-9984, -18129)
+    2549 m2, x -10081..-10030 z -18224..-18175, one spot (-10081, -18224)
+    2486 m2, x -10085..-10026 z -18612..-18569, one spot (-10084, -18611)
+    2386 m2, x -9988..-9930 z -18611..-18570, one spot (-9987, -18611)
+    2358 m2, x -10084..-10027 z -18312..-18271, one spot (-10084, -18312)
+    2337 m2, x -9750..-9709 z -18133..-18076, one spot (-9750, -18132)
+    2260 m2, x -9987..-9931 z -18312..-18272, one spot (-9987, -18311)
+    2180 m2, x -9750..-9710 z -18227..-18172, one spot (-9749, -18226)
+    2156 m2, x -10289..-10232 z -18529..-18491, one spot (-10289, -18528)
+    2062 m2, x -10289..-10232 z -18609..-18572, one spot (-10288, -18608)
+    2024 m2, x -9884..-9796 z -18381..-18358, one spot (-9884, -18381)
+    2006 m2, x -10188..-10131 z -18608..-18573, one spot (-10187, -18608)
+    1943 m2, x -10288..-10233 z -18309..-18274, one spot (-10288, -18309)
+    1887 m2, x -10187..-10132 z -18309..-18275, one spot (-10187, -18308)
+    1742 m2, x -9984..-9934 z -18527..-18493, one spot (-9984, -18527)
+    1733 m2, x -9747..-9712 z -18034..-17984, one spot (-9747, -18033)
+    1661 m2, x -10291..-10230 z -18383..-18356, one spot (-10291, -18383)
+    1620 m2, x -9750..-9710 z -18530..-18490, one spot (-9749, -18530)
+    1599 m2, x -10190..-10129 z -18383..-18357, one spot (-10190, -18382)
+    1541 m2, x -9749..-9710 z -18610..-18571, one spot (-9749, -18610)
+    1444 m2, x -9749..-9711 z -18311..-18273, one spot (-9748, -18310)
+    1388 m2, x -10083..-10028 z -18382..-18357, one spot (-10083, -18382)
+    1308 m2, x -9986..-9932 z -18382..-18358, one spot (-9986, -18381)
+    792 m2, x -9748..-9712 z -18381..-18359, one spot (-9747, -18380)
+FAIL  inverness, by car: 134 spots, about 124 m, where nothing you can see stops you
+  2.0 m at (-11961.3, -19112.3), x -11962..-11961 z -19113..-19112, by box [-11961.3,-19112.9 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-9983.3, -19176.8), x -9984..-9983 z -19178..-19177, by box [-9983.4,-19177.4 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-10585.8, -19011.3), x -10586..-10585 z -19012..-19011, by box [-10585.9,-19012.0 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-11004.3, -17907.3), x -11005..-11004 z -17908..-17907, by box [-11004.4,-17907.8 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-10991.8, -17887.3), x -10992..-10991 z -17888..-17887, by box [-10991.8,-17887.8 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-11844.3, -17846.3), x -11845..-11844 z -17847..-17846, by box [-11844.4,-17846.8 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-9254.8, -19045.3), x -9255..-9254 z -19046..-19045, by box [-9254.8,-19046.0 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-11054.8, -17769.3), x -11055..-11054 z -17770..-17769, by box [-11054.9,-17769.8 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-9294.8, -19050.3), x -9295..-9294 z -19051..-19050, by box [-9294.9,-19050.9 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-11646.8, -17990.3), x -11647..-11646 z -17991..-17990, by box [-11646.9,-17990.9 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-10667.3, -19091.3), x -10668..-10667 z -19092..-19091, by box [-10667.3,-19091.9 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-9089.8, -19130.8), x -9090..-9089 z -19132..-19131, by box [-9089.9,-19131.3 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-9660.8, -19364.8), x -9661..-9660 z -19366..-19365, by box [-9660.8,-19365.3 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-11888.3, -17600.8), x -11889..-11888 z -17602..-17601, by box [-11888.4,-17601.3 0.7x0.7]; only its far-off shape stands there
+  2.0 m at (-9480.8, -19099.3), x -9481..-9480 z -19100..-19099, by box [-9480.9,-19099.8 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11215.3, -18977.3), x -11216..-11215 z -18978..-18977, by box [-11215.7,-18978.0 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10517.8, -18990.8), x -10518..-10518 z -18992..-18991, by box [-10518.0,-18991.4 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9820.3, -19020.3), x -9821..-9820 z -19021..-19020, by box [-9820.7,-19020.9 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11756.3, -19030.3), x -11757..-11756 z -19031..-19030, by box [-11756.9,-19030.6 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9324.3, -19030.8), x -9325..-9324 z -19032..-19031, by box [-9324.7,-19031.3 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10679.8, -17579.3), x -10680..-10680 z -17580..-17579, by box [-10680.1,-17579.9 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9344.8, -19030.8), x -9345..-9345 z -19032..-19031, by box [-9345.0,-19031.4 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11018.3, -19033.3), x -11019..-11018 z -19034..-19033, by box [-11018.8,-19033.6 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11863.3, -19090.3), x -11864..-11863 z -19091..-19090, by box [-11863.9,-19090.6 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11475.8, -19089.3), x -11476..-11476 z -19090..-19089, by box [-11476.0,-19089.9 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10236.8, -18976.3), x -10238..-10237 z -18977..-18976, by box [-10237.4,-18976.7 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10773.8, -19048.8), x -10775..-10774 z -19049..-19049, by box [-10774.4,-19049.1 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11439.8, -19081.8), x -11440..-11440 z -19083..-19082, by box [-11440.0,-19082.3 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9953.8, -19073.3), x -9954..-9954 z -19074..-19073, by box [-9954.2,-19073.8 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9495.8, -19047.3), x -9497..-9496 z -19048..-19047, by box [-9496.3,-19047.7 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10710.8, -17956.8), x -10712..-10711 z -17957..-17957, by box [-10711.4,-17957.1 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11784.8, -17967.3), x -11785..-11785 z -17968..-17967, by box [-11785.2,-17967.8 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11593.3, -17614.8), x -11594..-11593 z -17615..-17615, by box [-11593.9,-17615.1 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11870.8, -17623.8), x -11872..-11871 z -17624..-17624, by box [-11871.4,-17624.2 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11766.3, -17639.3), x -11767..-11766 z -17640..-17639, by box [-11766.5,-17639.9 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10827.3, -17656.8), x -10828..-10827 z -17657..-17657, by box [-10827.9,-17657.1 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11424.8, -17661.8), x -11426..-11425 z -17662..-17662, by box [-11425.3,-17662.2 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11452.3, -17674.3), x -11453..-11452 z -17675..-17674, by box [-11452.6,-17674.9 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11969.8, -17677.3), x -11970..-11970 z -17678..-17677, by box [-11970.2,-17677.8 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11448.8, -17760.8), x -11449..-11449 z -17762..-17761, by box [-11449.1,-17761.4 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10787.3, -17763.8), x -10788..-10787 z -17765..-17764, by box [-10787.7,-17764.4 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11781.3, -17787.3), x -11782..-11781 z -17788..-17787, by box [-11781.8,-17787.6 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11083.8, -17975.3), x -11084..-11084 z -17976..-17975, by box [-11084.0,-17975.8 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11338.8, -17806.3), x -11339..-11339 z -17807..-17806, by box [-11339.0,-17806.9 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11091.8, -17879.3), x -11092..-11092 z -17880..-17879, by box [-11092.1,-17879.9 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11506.3, -17880.3), x -11507..-11506 z -17881..-17880, by box [-11506.5,-17880.9 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10969.3, -17901.8), x -10970..-10969 z -17902..-17902, by box [-10969.8,-17902.0 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11166.8, -17901.8), x -11168..-11167 z -17902..-17902, by box [-11167.3,-17902.0 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11947.3, -17928.3), x -11948..-11947 z -17929..-17928, by box [-11947.9,-17928.7 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10663.3, -17930.8), x -10664..-10663 z -17932..-17931, by box [-10663.5,-17931.3 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11702.8, -17939.3), x -11703..-11703 z -17940..-17939, by box [-11703.1,-17939.8 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10696.8, -17947.8), x -10698..-10697 z -17948..-17948, by box [-10697.3,-17948.1 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9046.3, -19107.3), x -9047..-9046 z -19108..-19107, by box [-9046.9,-19107.5 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11051.3, -17966.3), x -11052..-11051 z -17967..-17966, by box [-11051.9,-17966.6 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11456.3, -17814.3), x -11457..-11456 z -17815..-17814, by box [-11456.9,-17814.5 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9931.3, -19373.3), x -9932..-9931 z -19374..-19373, by box [-9931.8,-19373.6 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10766.8, -17546.8), x -10768..-10767 z -17547..-17547, by box [-10767.4,-17547.2 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10617.3, -19163.3), x -10618..-10617 z -19164..-19163, by box [-10617.7,-19163.8 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10644.3, -19245.3), x -10645..-10644 z -19246..-19245, by box [-10644.9,-19245.7 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10350.8, -19249.3), x -10352..-10351 z -19250..-19249, by box [-10351.4,-19249.7 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10192.8, -19263.8), x -10193..-10193 z -19265..-19264, by box [-10193.0,-19264.3 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10726.8, -19270.3), x -10727..-10727 z -19271..-19270, by box [-10727.0,-19270.8 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10575.3, -19283.3), x -10576..-10575 z -19284..-19283, by box [-10575.6,-19283.9 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9341.3, -19195.3), x -9342..-9341 z -19196..-19195, by box [-9341.9,-19195.6 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9131.8, -19179.8), x -9133..-9132 z -19180..-19180, by box [-9132.4,-19180.0 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11954.3, -19294.3), x -11955..-11954 z -19295..-19294, by box [-11954.7,-19294.8 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10246.3, -19167.8), x -10247..-10246 z -19169..-19168, by box [-10246.7,-19168.3 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11177.8, -19220.3), x -11178..-11178 z -19221..-19220, by box [-11178.2,-19220.9 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11940.3, -19150.8), x -11941..-11940 z -19151..-19151, by box [-11940.8,-19151.0 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10425.3, -19314.8), x -10426..-10425 z -19315..-19315, by box [-10425.8,-19315.0 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9649.8, -19139.3), x -9651..-9650 z -19140..-19139, by box [-9650.4,-19139.5 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11563.3, -19338.3), x -11564..-11563 z -19339..-19338, by box [-11563.9,-19338.6 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9312.3, -19220.8), x -9313..-9312 z -19221..-19221, by box [-9312.8,-19221.0 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9123.8, -19120.3), x -9124..-9124 z -19121..-19120, by box [-9124.2,-19120.8 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9119.3, -19138.3), x -9120..-9119 z -19139..-19138, by box [-9119.5,-19138.8 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9377.3, -19135.8), x -9378..-9377 z -19137..-19136, by box [-9377.5,-19136.4 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11003.8, -19135.3), x -11005..-11004 z -19136..-19135, by box [-11004.3,-19135.6 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11399.3, -19118.8), x -11400..-11399 z -19119..-19119, by box [-11399.9,-19119.1 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9707.3, -19359.3), x -9708..-9707 z -19360..-19359, by box [-9707.5,-19359.9 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-11303.3, -19123.8), x -11304..-11303 z -19124..-19124, by box [-11303.8,-19124.2 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-9852.8, -19131.3), x -9854..-9853 z -19132..-19131, by box [-9853.4,-19131.7 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10934.8, -19349.8), x -10936..-10935 z -19350..-19350, by box [-10935.4,-19350.2 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10467.8, -19120.3), x -10468..-10468 z -19121..-19120, by box [-10468.0,-19120.9 0.7x0.7]; only its far-off shape stands there
+  1.0 m at (-10601.8, -19342.3), x -10602..-10602 z -19343..-19342, by box [-10602.1,-19342.8 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10441.3, -19339.3), x -10442..-10441 z -19340..-19339, by box [-10441.7,-19339.7 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-9989.3, -19260.8), x -9990..-9989 z -19261..-19261, by box [-9989.7,-19261.1 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11936.3, -17883.3), x -11937..-11936 z -17884..-17883, by box [-11936.5,-17883.6 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11868.8, -19233.3), x -11869..-11869 z -19234..-19233, by box [-11869.0,-19233.7 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10461.3, -19274.8), x -10462..-10461 z -19275..-19275, by box [-10461.5,-19275.2 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11721.3, -17794.8), x -11722..-11721 z -17795..-17795, by box [-11721.6,-17795.1 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10507.8, -19284.8), x -10508..-10508 z -19285..-19285, by box [-10508.1,-19285.0 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10573.3, -19293.3), x -10574..-10573 z -19294..-19293, by box [-10573.7,-19293.7 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11202.8, -19345.8), x -11203..-11203 z -19346..-19346, by box [-11203.0,-19346.1 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10948.3, -17749.3), x -10949..-10948 z -17750..-17749, by box [-10948.5,-17749.6 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11400.3, -17740.8), x -11401..-11400 z -17741..-17741, by box [-11400.7,-17741.0 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11822.3, -17700.3), x -11823..-11822 z -17701..-17700, by box [-11822.5,-17700.5 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11490.3, -17655.3), x -11491..-11490 z -17656..-17655, by box [-11490.5,-17655.5 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11237.3, -17694.8), x -11238..-11237 z -17695..-17695, by box [-11237.6,-17695.2 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-9376.8, -19311.3), x -9377..-9377 z -19312..-19311, by box [-9377.1,-19311.5 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11618.8, -17665.8), x -11619..-11619 z -17666..-17666, by box [-11619.1,-17666.1 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11499.8, -19283.8), x -11500..-11500 z -19284..-19284, by box [-11500.0,-19284.2 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11372.3, -19117.3), x -11373..-11372 z -19118..-19117, by box [-11372.7,-19117.5 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10730.8, -19207.3), x -10731..-10731 z -19208..-19207, by box [-10731.0,-19207.5 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11141.3, -19218.8), x -11142..-11141 z -19219..-19219, by box [-11141.7,-19219.0 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-9246.8, -19098.3), x -9247..-9247 z -19099..-19098, by box [-9247.0,-19098.7 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10852.3, -19126.8), x -10853..-10852 z -19127..-19127, by box [-10852.6,-19127.1 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10469.3, -19065.8), x -10470..-10469 z -19066..-19066, by box [-10469.5,-19066.0 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10712.8, -19131.8), x -10713..-10713 z -19132..-19132, by box [-10713.2,-19132.2 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10936.8, -19050.8), x -10937..-10937 z -19051..-19051, by box [-10937.2,-19051.0 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-9565.3, -19138.3), x -9566..-9565 z -19139..-19138, by box [-9565.6,-19138.6 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11099.3, -19044.8), x -11100..-11099 z -19045..-19045, by box [-11099.5,-19045.2 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-9931.3, -19146.8), x -9932..-9931 z -19147..-19147, by box [-9931.5,-19147.2 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-9150.3, -19149.8), x -9151..-9150 z -19150..-19150, by box [-9150.7,-19150.1 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10569.3, -19029.3), x -10570..-10569 z -19030..-19029, by box [-10569.7,-19029.7 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11678.8, -19155.8), x -11679..-11679 z -19156..-19156, by box [-11679.0,-19156.2 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11733.8, -19007.3), x -11734..-11734 z -19008..-19007, by box [-11734.1,-19007.7 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-9178.3, -19006.8), x -9179..-9178 z -19007..-19007, by box [-9178.7,-19007.2 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11258.3, -17909.3), x -11259..-11258 z -17910..-17909, by box [-11258.7,-17909.5 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-9094.3, -19006.3), x -9095..-9094 z -19007..-19006, by box [-9094.7,-19006.7 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10187.3, -19181.3), x -10188..-10187 z -19182..-19181, by box [-10187.6,-19181.7 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10005.3, -19187.8), x -10006..-10005 z -19188..-19188, by box [-10005.8,-19188.3 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11137.3, -17973.8), x -11138..-11137 z -17974..-17974, by box [-11137.6,-17974.1 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10724.3, -17972.8), x -10725..-10724 z -17973..-17973, by box [-10724.5,-17973.2 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11127.8, -17972.3), x -11128..-11128 z -17973..-17972, by box [-11128.0,-17972.5 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-9563.8, -19197.3), x -9564..-9564 z -19198..-19197, by box [-9564.1,-19197.5 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10608.8, -19205.8), x -10609..-10609 z -19206..-19206, by box [-10609.3,-19206.1 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11324.8, -17960.8), x -11325..-11325 z -17961..-17961, by box [-11325.0,-17961.2 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-9979.8, -19107.3), x -9980..-9980 z -19108..-19107, by box [-9980.0,-19107.5 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11400.8, -19211.8), x -11401..-11401 z -19212..-19212, by box [-11401.0,-19212.2 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10746.3, -17946.8), x -10747..-10746 z -17947..-17947, by box [-10746.6,-17947.2 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-11743.3, -17943.3), x -11744..-11743 z -17944..-17943, by box [-11743.5,-17943.6 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-10332.8, -19214.3), x -10333..-10333 z -19215..-19214, by box [-10333.1,-19214.7 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-9817.8, -18985.8), x -9818..-9818 z -18986..-18986, by box [-9818.2,-18986.0 0.7x0.7]; only its far-off shape stands there
+  0.5 m at (-9899.3, -19058.3), x -9900..-9899 z -19059..-19058, by box [-9899.5,-19058.5 0.7x0.7]; only its far-off shape stands there
+  ground you can't get to although nothing stands on it: 37 pieces over 300 m2
+    3818 m2, x -9886..-9794 z -18531..-18489, one spot (-9886, -18530)
+    3686 m2, x -9886..-9795 z -18611..-18570, one spot (-9885, -18610)
+    3510 m2, x -9885..-9795 z -18311..-18272, one spot (-9885, -18311)
+    3305 m2, x -9988..-9930 z -18228..-18171, one spot (-9988, -18227)
+    3297 m2, x -10291..-10230 z -18036..-17982, one spot (-10290, -18036)
+    3237 m2, x -10190..-10129 z -18036..-17982, one spot (-10189, -18035)
+    3159 m2, x -10290..-10231 z -18131..-18077, one spot (-10289, -18131)
+    3101 m2, x -10189..-10130 z -18131..-18078, one spot (-10188, -18130)
+    2961 m2, x -10289..-10232 z -18225..-18174, one spot (-10289, -18225)
+    2904 m2, x -10188..-10131 z -18225..-18174, one spot (-10188, -18224)
+    2861 m2, x -10083..-10028 z -18035..-17983, one spot (-10082, -18035)
+    2755 m2, x -9986..-9932 z -18035..-17983, one spot (-9985, -18034)
+    2730 m2, x -10082..-10029 z -18130..-18078, one spot (-10081, -18130)
+    2627 m2, x -9985..-9933 z -18130..-18079, one spot (-9984, -18129)
+    2549 m2, x -10081..-10030 z -18224..-18175, one spot (-10081, -18224)
+    2486 m2, x -10085..-10026 z -18612..-18569, one spot (-10084, -18611)
+    2386 m2, x -9988..-9930 z -18611..-18570, one spot (-9987, -18611)
+    2358 m2, x -10084..-10027 z -18312..-18271, one spot (-10084, -18312)
+    2337 m2, x -9750..-9709 z -18133..-18076, one spot (-9750, -18132)
+    2260 m2, x -9987..-9931 z -18312..-18272, one spot (-9987, -18311)
+    2180 m2, x -9750..-9710 z -18227..-18172, one spot (-9749, -18226)
+    2156 m2, x -10289..-10232 z -18529..-18491, one spot (-10289, -18528)
+    2062 m2, x -10289..-10232 z -18609..-18572, one spot (-10288, -18608)
+    2024 m2, x -9884..-9796 z -18381..-18358, one spot (-9884, -18381)
+    2006 m2, x -10188..-10131 z -18608..-18573, one spot (-10187, -18608)
+    1943 m2, x -10288..-10233 z -18309..-18274, one spot (-10288, -18309)
+    1887 m2, x -10187..-10132 z -18309..-18275, one spot (-10187, -18308)
+    1742 m2, x -9984..-9934 z -18527..-18493, one spot (-9984, -18527)
+    1733 m2, x -9747..-9712 z -18034..-17984, one spot (-9747, -18033)
+    1661 m2, x -10291..-10230 z -18383..-18356, one spot (-10291, -18383)
+    1620 m2, x -9750..-9710 z -18530..-18490, one spot (-9749, -18530)
+    1599 m2, x -10190..-10129 z -18383..-18357, one spot (-10190, -18382)
+    1541 m2, x -9749..-9710 z -18610..-18571, one spot (-9749, -18610)
+    1444 m2, x -9749..-9711 z -18311..-18273, one spot (-9748, -18310)
+    1388 m2, x -10083..-10028 z -18382..-18357, one spot (-10083, -18382)
+    1308 m2, x -9986..-9932 z -18382..-18358, one spot (-9986, -18381)
+    792 m2, x -9748..-9712 z -18381..-18359, one spot (-9747, -18380)
+PASS  inverness, rails and center barriers: 0 stretches you can't see
+  picture 2100: foot spot 1
+  picture 2101: foot spot 2
+  picture 2102: foot spot 3
+  picture 2103: foot spot 4
+  picture 2104: foot spot 5
+  picture 2105: foot spot 6
+  picture 2106: foot spot 7
+  picture 2107: foot spot 8
+  picture 2108: car spot 1
+  picture 2109: car spot 2
+  picture 2110: car spot 3
+  picture 2111: car spot 4
+268 FAILED
+done
