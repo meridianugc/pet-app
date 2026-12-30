@@ -8,4 +8,5 @@ wallscanwest6
 wallscanwest7
 westmalibu
 westvenice
-# the invisible-wall check over the whole West, Malibu and Santa Monica's people
+westski
+# the invisible-wall check over the whole West, Malibu, Venice and the ski slopes
