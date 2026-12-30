@@ -5,8 +5,8 @@ PASS  the phone rings  ()
       part 1 done in 18 s
       sent back (1) in part 2, "He said no guns. He didn't say whose. Get out of the gate"
 PASS  back at the checkpoint  (hp 100, 0 m off)
-      part 2 done in 14 s
-PASS  Longhorn can be played through  (medals 14, 1 sent back, 56 s, 12 pictures)
+      part 2 done in 15 s
+PASS  Longhorn can be played through  (medals 14, 1 sent back, 57 s, 12 pictures)
 PASS  nothing of yours is touched  ($600 and $48000)
 ---- 46. Bring a Coat
 PASS  the phone rings  ()
