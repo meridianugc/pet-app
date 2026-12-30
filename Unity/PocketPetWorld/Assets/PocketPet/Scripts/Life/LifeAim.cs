@@ -79,7 +79,7 @@ namespace PocketPet
             StanceTick(dt, on);
             bloom = Mathf.MoveTowards(bloom, 0, dt * (Aiming ? 5.5f : 4));
             lockFoe = helpFoe = null; lockTarget = -1; aimOnFoe = false;
-            You.AimYaw = null;
+            You.AimYaw = null; Rig.HoldOn = null;
             You.Cap = !on ? crouched ? 1.9f : 99 : Aiming ? (crouched ? 1.8f : 2.1f) : crouched ? 2.5f : 99;
             if (dragging != null) You.Cap = Mathf.Min(You.Cap, 1.15f);
             if (yourLimp > 0) You.Cap = Mathf.Min(You.Cap, Mathf.Lerp(3.6f, 1.5f, Mathf.Clamp01(yourLimp / 5)));
@@ -116,6 +116,7 @@ namespace PocketPet
                 for (int i = 0; i < ShopIn.Targets.Count; i++) if (TargetRay(i, from, dir, far, out float at)) { far = at; lockTarget = i; aimOnFoe = true; }
                 aimPoint = from + dir * far;
             }
+            if (!rangeOn) Rig.HoldOn = aimPoint;
             Help(cam, dt);
             if (Shooty && !(inCover && !Aiming)) You.AimYaw = Quaternion.LookRotation(Flat(aimPoint - You.transform.position) + dir * 1e-3f).eulerAngles.y;
 
