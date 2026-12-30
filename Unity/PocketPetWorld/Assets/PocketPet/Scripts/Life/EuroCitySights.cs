@@ -143,7 +143,7 @@ namespace PocketPet
             float hy = y + high * 0.88f - 0.5f; for (int i = 0; i < sides; i++) { float a = i * 2 * Mathf.PI / sides; k.Box(trim, P(x + Mathf.Cos(a) * (r + 0.35f), hy - 0.8f, z + Mathf.Sin(a) * (r + 0.35f)), new Vector3(0.8f, 1.6f, 0.45f), -a * Mathf.Rad2Deg, 0.5f, true, true); } k.Cyl(m, P(x, hy, z), r + 0.8f, high * 0.12f, sides, true); k.Disc(m, P(x, hy + 0.01f, z), 0.1f, 6);
             for (int i = 0; i < sides; i += 2) { float a = (i + 0.5f) * 2 * Mathf.PI / sides; k.Box(m, P(x + Mathf.Cos(a) * (r + 0.5f), hy + high * 0.12f + 0.7f, z + Mathf.Sin(a) * (r + 0.5f)), new Vector3(0.6f, 1.5f, (r + 0.8f) * 2 * Mathf.PI / sides), -a * Mathf.Rad2Deg); }
             for (int i = 0; i < 3; i++) { float a = i * 2.1f + x; k.Box(dark, P(x + Mathf.Cos(a) * r, y + high * (0.35f + i * 0.15f), z + Mathf.Sin(a) * r), new Vector3(0.3f, 1.8f, 0.5f), -a * Mathf.Rad2Deg); }
-            Solid(x - r * 0.74f, z - r * 0.74f, x + r * 0.74f, z + r * 0.74f); Solid(x - r, z - r * 0.4f, x + r, z + r * 0.4f); Solid(x - r * 0.4f, z - r, x + r * 0.4f, z + r);
+            SolidPoly(x, z, r * 1.08f, sides, 0);
         }
 
         // ---------- Rivers and canals ----------

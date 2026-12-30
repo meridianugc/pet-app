@@ -301,10 +301,10 @@ namespace PocketPet
         protected void Benches(float x0, float z0, float x1, float z1, int n, float yaw) { for (int i = 0; i < n; i++) { float t = n == 1 ? 0.5f : i / (n - 1f); Town.EuroBenchAt(L, G(Mathf.Lerp(x0, x1, t), Mathf.Lerp(z0, z1, t)), yaw, false); } }
         protected void Cafes(float x0, float z0, float x1, float z1, int n, string canopy = null) { for (int i = 0; i < n; i++) { float t = n == 1 ? 0.5f : i / (n - 1f); Town.EuroCafe(L, P(Mathf.Lerp(x0, x1, t), Mathf.Lerp(z0, z1, t)), i * 40 % 90, canopy ?? Awning, false); } }
         protected void Trees(Town.EuroPlant kind, float high, params float[] xz) { for (int i = 0; i + 1 < xz.Length; i += 2) { Town.EuroTree(L, G(xz[i], xz[i + 1]), kind, high + Mathf.Abs(xz[i] * 3) % 2); Solid(xz[i] - 0.35f, xz[i + 1] - 0.35f, xz[i] + 0.35f, xz[i + 1] + 0.35f); } }
-        protected void Fountain(float x, float z, float r, int kind) { Town.EuroFountain(K(x, z), pale, marble, water, P(x, z), r, kind); Solid(x - r, z - r, x + r, z + r); }
+        protected void Fountain(float x, float z, float r, int kind) { Town.EuroFountain(K(x, z), pale, marble, water, P(x, z), r, kind); SolidPoly(x, z, r + 0.14f, 28, 0); }
         /// A row of houses of one look, filed like a block's: a front on the south (1), north (2), west (4), east (8).
         protected void House(float x0, float z0, float x1, float z1, string look, int floors, int seed, int fronts, int paint = -1, bool shops = true, int top = -1)
-        { float h = Height((x0 + x1) / 2, (z0 + z1) / 2); Town.EuroAlone(L, Rect.MinMaxRect(x0, z0, x1, z1), h, look, floors, seed, fronts, paint, top, null, 0.6f, shops); }
+        { float h = Height((x0 + x1) / 2, (z0 + z1) / 2), lo = Mathf.Min(Mathf.Min(Height(x0, z0), Height(x1, z0)), Mathf.Min(Height(x0, z1), Height(x1, z1))); if (h - lo > 0.12f) B(K((x0 + x1) / 2, (z0 + z1) / 2), stone, x0 - 0.05f, x1 + 0.05f, lo - 0.5f, h + 0.01f, z0 - 0.05f, z1 + 0.05f); Town.EuroAlone(L, Rect.MinMaxRect(x0, z0, x1, z1), h, look, floors, seed, fronts, paint, top, null, 0.6f, shops); }
 
         /// A roof or platform you can stand on, y above the street, with a wall or rail round it. Building the city again gives the same one.
         protected Rooftops.Deck High(float x0, float z0, float x1, float z1, float y, float wall)
