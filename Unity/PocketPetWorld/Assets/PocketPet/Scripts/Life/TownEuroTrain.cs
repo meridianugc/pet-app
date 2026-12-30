@@ -11,6 +11,9 @@ namespace PocketPet
     /// rails' bed, x across it.
     public partial class Town
     {
+        /// Japan's: white with a blue line, and a nose like a duck's bill. Read while the cars are made.
+        public static bool Bullet;
+
         /// Somewhere to sit: where the cushion's middle is, and which way you face.
         public struct TrainSeat { public Vector3 At; public float Yaw; public bool Bar; }
 
@@ -47,7 +50,7 @@ namespace PocketPet
         public static IEnumerator EuroTrainCar(Transform on, int kind, List<Text> boards)
         {
             var k = new Kit { Chart = true };
-            var red = Pt("#A8142B", 0.75f); var pearl = Pt("#E6E7E8", 0.6f); var black = Pt("#17191D", 0.8f); var roofM = Pt("#B4BAC0", 0.45f); var dark = Pt("#24272B", 0.3f); var steel = Pt("#C4C9CD", 0.8f);
+            var red = Pt(Bullet ? "#F4F6F8" : "#A8142B", 0.75f); var pearl = Pt(Bullet ? "#1D4FA6" : "#E6E7E8", 0.6f); var black = Pt("#17191D", 0.8f); var roofM = Pt(Bullet ? "#E9ECEF" : "#B4BAC0", 0.45f); var dark = Pt("#24272B", 0.3f); var steel = Pt("#C4C9CD", 0.8f);
             var liner = Pt("#EFEBE3", 0.35f); var wood = Look.Wood("#8A5A38", 1); var carpet = Surf.Get("carpet", "#4A3438") ?? Pt("#4A3438", 0.05f); var rubber = Pt("#3A3D42", 0.2f); var leather = Pt("#33373F", 0.35f); var cream = Pt("#E9DFCD", 0.2f); var glow = Shapes.Glow(Shapes.Hex("#FFF1D6")); var glass = Fit.HouseGlass; var brass = Pt("#C49A4A", 0.85f);
             const float H = TrainHalf, F = TrainF, Z = 13.06f, D0 = TrainDoorZ - TrainDoorHalf, D1 = TrainDoorZ + TrainDoorHalf, Sill = F + 0.68f, Head = F + 1.72f, Top = 3.02f, DoorTop = F + 2.12f; var one = Vector2.one * 0.5f; bool cab = kind == 0;
             void B(Material m, float x0, float x1, float y0, float y1, float z0, float z1, bool under = true) => k.Box(m, V((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), V(x1 - x0, y1 - y0, z1 - z0), Quaternion.identity, one, true, under);
@@ -143,6 +146,7 @@ namespace PocketPet
         {
             // Rings of the body from the saloon to the tip: how wide, the top, the shoulder.
             var rings = new[] { (z: 13.06f, w: 1.47f, low: 0.42f, belt: 1.5f, shoulder: 3.02f, top: 3.9f, roof: 0.55f), (z: 14.3f, w: 1.44f, low: 0.42f, belt: 1.5f, shoulder: 2.95f, top: 3.74f, roof: 0.52f), (z: 15.6f, w: 1.3f, low: 0.42f, belt: 1.35f, shoulder: 2.1f, top: 2.62f, roof: 0.55f), (z: 16.7f, w: 1.02f, low: 0.45f, belt: 1.1f, shoulder: 1.5f, top: 1.7f, roof: 0.6f), (z: 17.3f, w: 0.62f, low: 0.52f, belt: 0.9f, shoulder: 1.12f, top: 1.2f, roof: 0.6f) };
+            if (Bullet) rings = new[] { rings[0], (z: 14.5f, w: 1.45f, low: 0.42f, belt: 1.5f, shoulder: 2.9f, top: 3.72f, roof: 0.5f), (z: 16.1f, w: 1.42f, low: 0.42f, belt: 1.3f, shoulder: 1.95f, top: 2.75f, roof: 0.42f), (z: 18.4f, w: 1.3f, low: 0.42f, belt: 1.05f, shoulder: 1.4f, top: 1.78f, roof: 0.4f), (z: 20.2f, w: 1.02f, low: 0.45f, belt: 0.85f, shoulder: 1.08f, top: 1.26f, roof: 0.45f), (z: 21f, w: 0.6f, low: 0.52f, belt: 0.74f, shoulder: 0.88f, top: 0.98f, roof: 0.5f) };
             for (int i = 0; i + 1 < rings.Length; i++)
             {
                 var a = rings[i]; var b = rings[i + 1];
@@ -154,13 +158,13 @@ namespace PocketPet
                     if (i == 3) { var lamp = Shapes.Glow(Shapes.Hex("#FFF8E8")); var c = Vector3.Lerp(p[1], q[1], 0.35f); k.Box(lamp, c + V(e * 0.01f, 0.14f, 0), V(0.1f, 0.09f, 0.42f), Quaternion.Euler(0, e * -34, 0), Vector2.one); k.Box(pearl, c + V(e * 0.015f, -0.08f, 0), V(0.06f, 0.05f, 0.8f), Quaternion.Euler(0, e * -34, 0), Vector2.one); }
                 }
             }
-            var t = rings[rings.Length - 1]; k.Box(dark, V(0, 0.84f, 17.3f), V(1.1f, 0.6f, 0.06f), Quaternion.identity, Vector2.one); k.Box(dark, V(0, 0.42f, 16.2f), V(1.9f, 0.3f, 1.6f), Quaternion.identity, Vector2.one, true, true);
+            var t = rings[rings.Length - 1]; k.Box(Bullet ? red : dark, V(0, Bullet ? 0.74f : 0.84f, t.z), V(1.1f, Bullet ? 0.4f : 0.6f, 0.06f), Quaternion.identity, Vector2.one); k.Box(dark, V(0, 0.42f, 16.2f), V(1.9f, 0.3f, 1.6f), Quaternion.identity, Vector2.one, true, true);
         }
 
         /// One leaf of the side doors; it stands in the opening and slides away along the outside.
         public static GameObject EuroTrainDoor(Transform on)
         {
-            var k = new Kit { Chart = true }; var red = Pt("#A8142B", 0.75f); var pearl = Pt("#E6E7E8", 0.6f); var liner = Pt("#D8DBDE", 0.5f); var black = Pt("#17191D", 0.8f);
+            var k = new Kit { Chart = true }; var red = Pt(Bullet ? "#F4F6F8" : "#A8142B", 0.75f); var pearl = Pt(Bullet ? "#1D4FA6" : "#E6E7E8", 0.6f); var liner = Pt("#D8DBDE", 0.5f); var black = Pt("#17191D", 0.8f);
             void B(Material m, float w, float y0, float y1, float z0, float z1) => k.Box(m, V(0, (y0 + y1) / 2, (z0 + z1) / 2), V(w, y1 - y0, z1 - z0), Quaternion.identity, Vector2.one, true, true);
             B(red, 0.05f, 0, 0.75f, -0.66f, 0.66f); B(pearl, 0.056f, 0.4f, 0.5f, -0.66f, 0.66f); B(red, 0.05f, 1.72f, 2.12f, -0.66f, 0.66f); foreach (int e in new[] { -1, 1 }) B(black, 0.05f, 0.75f, 1.72f, e * 0.52f - 0.14f, e * 0.52f + 0.14f); B(Fit.HouseGlass, 0.012f, 0.75f, 1.72f, -0.38f, 0.38f); B(liner, 0.07f, 0.9f, 1.02f, 0.42f, 0.5f);
             return k.Build(on, "Side door", false, true);

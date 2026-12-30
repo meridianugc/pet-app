@@ -41,6 +41,7 @@ namespace PocketPet
             City("Inverness", "Inverness", "INVERNESS", "inverness", "UK", -4.22f, 57.48f);
             City("Dublin", "Dublin Connolly", "DUBLIN", "dublin", "Ireland", -6.25f, 53.35f);
             City("Tokyo", "東京 Tokyo Station", "東京 TOKYO", "tokyo", "Japan", 139.77f, 35.68f);
+            City("Hakone", "小田原 Odawara", "小田原 ODAWARA", "hakone", "Japan", 139.16f, 35.26f);
             // The looks are named from A to B.
             Run("Rome", "Venice", 192, 54, "hills", "plain");
             Run("Rome", "Florence", 76, 39, "hills");
@@ -67,6 +68,7 @@ namespace PocketPet
             Run("London", "Edinburgh", 260, 72, "plain", "hills", "coast");     // seat61.com: about 4 h 20 up the east coast
             Run("London", "Inverness", 485, 96, "plain", "hills", "peaks");     // the long way up
             Run("Edinburgh", "Inverness", 212, 34, "hills", "peaks");           // lner.co.uk: 3 h 32
+            Run("Tokyo", "Hakone", 35, 24, "plain", "coast");           // the bullet train to Odawara
             Run("London", "Dublin", 480, 58, "plain", "peaks", "ferry");        // train to Holyhead, then the boat
             Run("Stockholm", "Kiruna", 910, 118, "woods", "fells");      // the night train
         }

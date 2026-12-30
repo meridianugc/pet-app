@@ -69,6 +69,12 @@ namespace PocketPet
             new EuroHome { Key = "tokyomachiya", Name = "Yanaka Machiya", Land = "tokyo", Where = "Tokyo, Yanaka", What = "Old wooden townhouse", Price = 980000, Style = "japan", No = 1,
                 About = "Paper screens, straw mats and a tiny garden behind, in the one quarter where old Tokyo is still standing.",
                 Buy = "Shoes off, we're home.", Night = "Rain on the roof tiles...", Morning = "Ohayō! The neighbor's cat is in the garden again.", Dish = "Cook a hot pot", DishLine = "Everybody eats out of the same pot.", Party = "Have the neighbors in for sake · $60", PartyLine = "Somebody's grandmother won at cards. Every hand." },
+            new EuroHome { Key = "fujihouse", Name = "Fujimi House", Land = "hakone", Where = "Hakone, on Lake Ashi", What = "Glass house on the lake", Price = 4600000, Style = "japan", No = 2,
+                About = "Glass, dark stone and a deck over the water, with Mount Fuji in every window. Your own jetty, and the foot of the drift road ten minutes away.",
+                Buy = "The mountain comes with it, right?", Night = "The lake's gone completely still...", Morning = "Ohayō! No clouds. You can see all of it.", Dish = "Grill trout from the lake", DishLine = "Salt, charcoal, nothing else.", Party = "Dinner on the deck with friends · $60", PartyLine = "Everybody stopped talking when the sun went behind Fuji." },
+            new EuroHome { Key = "hakoneryokan", Name = "Cedar House", Land = "hakone", Where = "Hakone, on the old Tokaido", What = "Wooden inn under the cedars", Price = 1250000, Style = "japan", No = 3,
+                About = "A farmhouse inn from the days when everybody walked to Kyoto. Paper screens, a sunken hearth and hot water straight out of the hill.",
+                Buy = "We'll keep the old beams. All of them.", Night = "Wind in the cedars...", Morning = "Ohayō! The bath's already hot.", Dish = "Cook soba by the hearth", DishLine = "Forty seconds, then ice water.", Party = "Fill the big bath with friends · $60", PartyLine = "Pink faces, cold milk, nobody wanted to go home." },
         };
         /// The style a home is furnished in, and its number within it.
         public static (string, int) StyleOf(HomePlace h) => h.Kind == "euro" ? (All[h.K].Style, All[h.K].No) : (h.Kind, h.K);
@@ -205,6 +211,11 @@ namespace PocketPet
                 {
                     new Dish { Name = "Highball and small plates", Cost = 18, Minutes = 45, Main = Need.Fun, Gain = 30, Also = Need.Social, Too = 28, Line = "Kanpai!", Done = "The whole counter knows your name now." },
                     new Dish { Name = "Karaage chicken", Cost = 8, Minutes = 15, Gain = 36, Too = 10, Line = "Squeeze the lemon first." },
+                },
+                ["eggs"] = new[]
+                {
+                    new Dish { Name = "Five black eggs", Cost = 5, Minutes = 10, Gain = 34, Too = 16, Sit = false, Line = "Boiled in the volcano. The shell's black, the inside isn't.", Done = "Every egg is seven more years, they say. That's thirty-five." },
+                    new Dish { Name = "Black egg soft ice cream", Cost = 4, Minutes = 8, Gain = 16, Too = 20, Sit = false, Line = "It tastes better than it smells up here." },
                 },
                 ["matcha"] = new[]
                 {

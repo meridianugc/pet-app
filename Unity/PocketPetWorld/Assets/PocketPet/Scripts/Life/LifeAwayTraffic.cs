@@ -26,7 +26,7 @@ namespace PocketPet
         void AwayTrafficTick()
         {
             var land = Abroad.Here;
-            if (land == null || flying) { if (awayDrivers.Count > 0) { foreach (var d in awayDrivers) if (d.Car != null) Destroy(d.Car.gameObject); awayDrivers.Clear(); awayGraph = null; } return; }
+            if (land == null || flying || TougeOn) { if (awayDrivers.Count > 0) { foreach (var d in awayDrivers) if (d.Car != null) Destroy(d.Car.gameObject); awayDrivers.Clear(); awayGraph = null; } return; }
             if (LandHere == null) return;
             if (awayLand != land.Id) { awayLand = land.Id; foreach (var d in awayDrivers) if (d.Car != null) Destroy(d.Car.gameObject); awayDrivers.Clear(); awayGraph = null; }
             float dt = Mathf.Min(Time.deltaTime, 0.1f); if (dt <= 0) return;
