@@ -31,7 +31,7 @@ namespace PocketPet
         {
             var land = Abroad.Here; var line = land != null && land.Built ? land.Line : null;
             if (line != euroLine) { if (euroTrip != null) EuroTripOff(); EuroStandDown(euroStand); euroStand = null; euroPicks.Clear(); euroTo[0] = euroTo[1] = null; if (EuroAboard) EuroOff(false); euroLine = line; } if (line == null) { if (euroRoot != null) EuroGone(); return; }
-            bool bullet = Nations.Id(land.Id) == "japan"; if (bullet != Town.Bullet) { if (euroRoot != null && !EuroAboard) EuroGone(); if (euroRoot == null) Town.Bullet = bullet; }
+            bool bullet = Nations.Id(land.Id) == "japan", pano = Nations.Id(land.Id) == "switzerland"; if (bullet != Town.Bullet || pano != Town.Panorama) { if (euroRoot != null && !EuroAboard) EuroGone(); if (euroRoot == null) { Town.Bullet = bullet; Town.Panorama = pano; } }
             if (euroRoot == null) { euroRoot = new GameObject("Trains").transform; euroRoot.SetParent(transform, false); euroRoot.position = Vector3.zero; euroSteps = EuroBuild(); }
             if (euroStand == null && !line.Open) euroStand = EuroStandUp(land, line);
             if (!EuroReady && !line.Open) { var clock = System.Diagnostics.Stopwatch.StartNew(); while (!EuroReady && clock.Elapsed.TotalMilliseconds < 3) { if (euroSteps != null) { if (!euroSteps.MoveNext()) euroSteps = null; } else if (!euroStand.Steps.MoveNext()) euroStand.Steps = null; } if (!EuroReady) return; }

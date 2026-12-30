@@ -13,6 +13,8 @@ namespace PocketPet
     {
         /// Japan's: white with a blue line, and a nose like a duck's bill. Read while the cars are made.
         public static bool Bullet;
+        /// Switzerland's: red with a white band, and glass from your elbow right over your head.
+        public static bool Panorama;
 
         /// Somewhere to sit: where the cushion's middle is, and which way you face.
         public struct TrainSeat { public Vector3 At; public float Yaw; public bool Bar; }
@@ -50,7 +52,7 @@ namespace PocketPet
         public static IEnumerator EuroTrainCar(Transform on, int kind, List<Text> boards)
         {
             var k = new Kit { Chart = true };
-            var red = Pt(Bullet ? "#F4F6F8" : "#A8142B", 0.75f); var pearl = Pt(Bullet ? "#1D4FA6" : "#E6E7E8", 0.6f); var black = Pt("#17191D", 0.8f); var roofM = Pt(Bullet ? "#E9ECEF" : "#B4BAC0", 0.45f); var dark = Pt("#24272B", 0.3f); var steel = Pt("#C4C9CD", 0.8f);
+            var red = Pt(Bullet ? "#F4F6F8" : Panorama ? "#C4161F" : "#A8142B", 0.75f); var pearl = Pt(Bullet ? "#1D4FA6" : Panorama ? "#F7F6F2" : "#E6E7E8", 0.6f); var black = Pt("#17191D", 0.8f); var roofM = Pt(Bullet ? "#E9ECEF" : "#B4BAC0", 0.45f); var dark = Pt("#24272B", 0.3f); var steel = Pt("#C4C9CD", 0.8f);
             var liner = Pt("#EFEBE3", 0.35f); var wood = Look.Wood("#8A5A38", 1); var carpet = Surf.Get("carpet", "#4A3438") ?? Pt("#4A3438", 0.05f); var rubber = Pt("#3A3D42", 0.2f); var leather = Pt("#33373F", 0.35f); var cream = Pt("#E9DFCD", 0.2f); var glow = Shapes.Glow(Shapes.Hex("#FFF1D6")); var glass = Fit.HouseGlass; var brass = Pt("#C49A4A", 0.85f);
             const float H = TrainHalf, F = TrainF, Z = 13.06f, D0 = TrainDoorZ - TrainDoorHalf, D1 = TrainDoorZ + TrainDoorHalf, Sill = F + 0.68f, Head = F + 1.72f, Top = 3.02f, DoorTop = F + 2.12f; var one = Vector2.one * 0.5f; bool cab = kind == 0;
             void B(Material m, float x0, float x1, float y0, float y1, float z0, float z1, bool under = true) => k.Box(m, V((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), V(x1 - x0, y1 - y0, z1 - z0), Quaternion.identity, one, true, under);
@@ -62,22 +64,28 @@ namespace PocketPet
             {
                 foreach (var (a, b) in new[] { (-Z, -D1), (-D0, D0), (D1, Z) })
                 {
-                    Side(e, red, null, 0.42f, F, a, b); Side(e, red, liner, F, F + 0.4f, a, b); Side(e, pearl, liner, F + 0.4f, F + 0.5f, a, b); Side(e, red, liner, F + 0.5f, Sill, a, b); Side(e, red, liner, Head, Top, a, b);
+                    Side(e, red, null, 0.42f, F, a, b); Side(e, red, liner, F, F + 0.4f, a, b); Side(e, pearl, liner, F + 0.4f, F + 0.5f, a, b); Side(e, red, liner, F + 0.5f, Sill, a, b); if (!Panorama || b - a < 2) Side(e, red, liner, Head, Top, a, b);
                     if (b - a < 2) Side(e, black, liner, Sill, Head, a, b);
                 }
                 foreach (float z in new[] { -TrainDoorZ, TrainDoorZ }) { Side(e, red, liner, DoorTop, Top, z - TrainDoorHalf, z + TrainDoorHalf); B(steel, e < 0 ? -1.5f : 1.36f, e < 0 ? -1.36f : 1.5f, F - 0.05f, F + 0.015f, z - TrainDoorHalf, z + TrainDoorHalf); B(steel, e < 0 ? -1.72f : 1.46f, e < 0 ? -1.46f : 1.72f, F - 0.24f, F - 0.17f, z - 0.6f, z + 0.6f); }
                 // One long dark band of glass with a post between every two tables.
                 B(glass, e * 1.44f - 0.006f, e * 1.44f + 0.006f, Sill, Head, -D0, D0);
                 for (int i = 0; i <= 9; i++) { float z = (i - 4.5f) * BayDeep; Side(e, black, liner, Sill, Head, z - 0.09f, z + 0.09f); } Side(e, black, liner, Sill, Head, -D0, -10); Side(e, black, liner, Sill, Head, 10, D0);
-                B(pearl, e * 1.475f - 0.006f, e * 1.475f + 0.006f, Head + 0.12f, Head + 0.18f, -D0, D0); B(wood, e < 0 ? -1.4f : 1.3f, e < 0 ? -1.3f : 1.4f, Sill - 0.03f, Sill + 0.01f, -10, 10);
+                if (Panorama)
+                {
+                    // The pane goes on up to the roof, bends, and meets a narrow strip along the middle.
+                    B(glass, e * 1.44f - 0.006f, e * 1.44f + 0.006f, Head, Top, -10, 10); foreach (int s in new[] { -1, 1 }) Side(e, red, liner, Head, Top, s < 0 ? -D0 : 10, s < 0 ? -10 : D0); for (int i = 0; i <= 9; i++) { float z = (i - 4.5f) * BayDeep; Side(e, black, liner, Head, Top, z - 0.05f, z + 0.05f); k.Tube(liner, V(e * 1.43f, Top - 0.02f, z), V(e * 1.29f, 3.46f, z), 0.045f, 6); k.Tube(liner, V(e * 1.29f, 3.46f, z), V(e * 0.8f, 3.76f, z), 0.045f, 6); }
+                }
+                else B(pearl, e * 1.475f - 0.006f, e * 1.475f + 0.006f, Head + 0.12f, Head + 0.18f, -D0, D0); B(wood, e < 0 ? -1.4f : 1.3f, e < 0 ? -1.3f : 1.4f, Sill - 0.03f, Sill + 0.01f, -10, 10);
                 // The roof: three slopes a side.
                 var pr = new[] { (1.47f, Top), (1.32f, 3.48f), (0.82f, 3.8f), (0f, 3.9f) };
-                for (int i = 0; i + 1 < pr.Length; i++) { var (w0, y0) = pr[i]; var (w1, y1) = pr[i + 1]; Vector3 a = V(e * w0, y0, -Z), b = V(e * w1, y1, -Z), c = V(e * w1, y1, Z), d = V(e * w0, y0, Z); var m = i == 0 ? red : roofM; if (e > 0) k.Face(m, a, b, c, d, one); else k.Face(m, d, c, b, a, one); }
+                for (int i = 0; i + 1 < pr.Length; i++) { var (w0, y0) = pr[i]; var (w1, y1) = pr[i + 1]; Vector3 a = V(e * w0, y0, -Z), b = V(e * w1, y1, -Z), c = V(e * w1, y1, Z), d = V(e * w0, y0, Z); var m = i == 0 ? red : roofM; void Slope(Material mm, float z0, float z1, bool both) { a.z = b.z = z0; c.z = d.z = z1; if (e > 0 || both) k.Face(mm, a, b, c, d, one); if (e < 0 || both) k.Face(mm, d, c, b, a, one); } if (Panorama && i < 2) { Slope(m, -Z, -10, true); Slope(glass, -10, 10, true); Slope(m, 10, Z, true); } else Slope(m, -Z, Z, Panorama); }
                 // Wheels.
                 foreach (float z in new[] { -10.6f, -7.9f, 7.9f, 10.6f }) k.Tube(steel, V(e * 0.68f, 0.35f, z), V(e * 0.82f, 0.35f, z), 0.32f, 14);
             }
             foreach (float z in new[] { -9.25f, 9.25f }) B(dark, -1.0f, 1.0f, 0.36f, 0.68f, z - 1.9f, z + 1.9f); for (int i = 0; i < 4; i++) k.Block(roofM, V(0, 3.82f, -8 + i * 5.3f), V(1.3f, 0.24f, 2.6f), 0, 0.5f);
-            B(liner, -TrainInner, TrainInner, 2.98f, 3.02f, -Z, Z); foreach (float x in new[] { -0.62f, 0.86f }) B(glow, x - 0.05f, x + 0.05f, 2.955f, 2.98f, -9.9f, 9.9f); foreach (float z in new[] { -11.6f, 11.6f }) B(glow, -0.3f, 0.3f, 2.955f, 2.98f, z - 0.3f, z + 0.3f);
+            if (Panorama) { foreach (int s in new[] { -1, 1 }) { B(liner, -TrainInner, TrainInner, 2.98f, 3.02f, s < 0 ? -Z : 10.1f, s < 0 ? -10.1f : Z); B(liner, -1.36f, 1.36f, 2.98f, 3.34f, s * 10.1f - 0.04f, s * 10.1f + 0.04f); B(liner, -0.96f, 0.96f, 3.34f, 3.68f, s * 10.1f - 0.04f, s * 10.1f + 0.04f); } B(liner, -0.82f, 0.82f, 3.7f, 3.74f, -10.1f, 10.1f); foreach (float x in new[] { -0.7f, 0.7f }) B(glow, x - 0.04f, x + 0.04f, 3.675f, 3.7f, -9.9f, 9.9f); }
+            else B(liner, -TrainInner, TrainInner, 2.98f, 3.02f, -Z, Z); if (!Panorama) foreach (float x in new[] { -0.62f, 0.86f }) B(glow, x - 0.05f, x + 0.05f, 2.955f, 2.98f, -9.9f, 9.9f); foreach (float z in new[] { -11.6f, 11.6f }) B(glow, -0.3f, 0.3f, 2.955f, 2.98f, z - 0.3f, z + 0.3f);
             yield return null;
             foreach (int e in new[] { -1, 1 })
             {
@@ -109,7 +117,7 @@ namespace PocketPet
                 foreach (float x in new[] { -1.27f, 1.28f }) { k.Cyl(brass, V(x, F + 0.735f, z), 0.045f, 0.02f, 10); k.Cyl(brass, V(x, F + 0.75f, z), 0.01f, 0.14f, 6, false); k.Cyl(glow, V(x, F + 0.87f, z), 0.06f, 0.09f, 10, true, 0.5f, 0.04f); }
                 if (kind == 2 || n % 3 == 0) { k.Cyl(pearl, V(-0.6f, F + 0.735f, z - 0.14f), 0.035f, 0.07f, 10); k.Cyl(Pt("#4A2A18"), V(-0.6f, F + 0.8f, z - 0.14f), 0.03f, 0.006f, 10); } if (n % 4 == 1) k.Box(Pt("#2D5C8A"), V(-0.9f, F + 0.75f, z + 0.1f), V(0.17f, 0.025f, 0.24f), 24); if (n % 4 == 2) k.Box(Pt("#C9CDD2", 0.7f), V(1.05f, F + 0.745f, z + 0.08f), V(0.3f, 0.016f, 0.21f), -6);
                 // The rack over the windows, a case or two on it.
-                foreach (int e in new[] { -1, 1 }) { B(glass, e < 0 ? -1.36f : 0.98f, e < 0 ? -0.98f : 1.36f, 2.52f, 2.535f, z - 1.08f, z + 1.08f); B(steel, e * 0.98f - 0.012f, e * 0.98f + 0.012f, 2.51f, 2.56f, z - 1.1f, z + 1.1f); if ((n * 5 + e) % 3 == 0) k.Block(Pt(new[] { "#7A1F24", "#1F3E6B", "#3B5D3A", "#C8A46A" }[(n + e + 4) % 4], 0.4f), V(e * 1.17f, 2.54f, z + 0.2f * e), V(0.32f, 0.26f, 0.62f)); }
+                if (!Panorama) foreach (int e in new[] { -1, 1 }) { B(glass, e < 0 ? -1.36f : 0.98f, e < 0 ? -0.98f : 1.36f, 2.52f, 2.535f, z - 1.08f, z + 1.08f); B(steel, e * 0.98f - 0.012f, e * 0.98f + 0.012f, 2.51f, 2.56f, z - 1.1f, z + 1.1f); if ((n * 5 + e) % 3 == 0) k.Block(Pt(new[] { "#7A1F24", "#1F3E6B", "#3B5D3A", "#C8A46A" }[(n + e + 4) % 4], 0.4f), V(e * 1.17f, 2.54f, z + 0.2f * e), V(0.32f, 0.26f, 0.62f)); }
             }
             if (kind == 2) Bar(k);
             if (cab) Nose(k, red, pearl, black, dark, roofM);
@@ -137,7 +145,7 @@ namespace PocketPet
             // Cornetti and panini under glass.
             var bread = Pt("#C98A45", 0.25f); B(steel, -0.62f, -0.26f, F + 1.05f, F + 1.07f, -0.9f, 1.3f); for (int i = 0; i < 12; i++) { float z = -0.75f + i * 0.17f; if (i < 6) { k.Tube(bread, V(-0.52f, F + 1.105f, z), V(-0.36f, F + 1.105f, z), 0.035f, 8); k.Tube(bread, V(-0.48f, F + 1.115f, z), V(-0.4f, F + 1.115f, z), 0.045f, 8); } else { k.Box(bread, V(-0.44f, F + 1.105f, z), V(0.2f, 0.07f, 0.11f)); k.Box(Pt("#5E8F3A"), V(-0.44f, F + 1.105f, z), V(0.21f, 0.012f, 0.12f)); } } B(glass, -0.265f, -0.255f, F + 1.05f, F + 1.35f, -0.9f, 1.3f); B(glass, -0.62f, -0.255f, F + 1.35f, F + 1.36f, -0.9f, 1.3f);
             // Lamps over the counter, and the ledge by the other window.
-            foreach (float z in new[] { -2.4f, -0.8f, 0.8f, 2.4f }) { k.Tube(brass, V(-0.42f, 2.98f, z), V(-0.42f, 2.6f, z), 0.008f, 4); k.Cyl(red, V(-0.42f, 2.46f, z), 0.12f, 0.14f, 12, true, 0.5f, 0.05f); k.Cyl(glow, V(-0.42f, 2.45f, z), 0.08f, 0.02f, 12); }
+            foreach (float z in new[] { -2.4f, -0.8f, 0.8f, 2.4f }) { k.Tube(brass, V(-0.42f, Panorama ? 3.7f : 2.98f, z), V(-0.42f, 2.6f, z), 0.008f, 4); k.Cyl(red, V(-0.42f, 2.46f, z), 0.12f, 0.14f, 12, true, 0.5f, 0.05f); k.Cyl(glow, V(-0.42f, 2.45f, z), 0.08f, 0.02f, 12); }
             B(marble, 1.06f, 1.38f, F + 1.0f, F + 1.04f, -3.3f, 3.3f); foreach (float z in new[] { -3.1f, 0, 3.1f }) B(brass, 1.12f, 1.16f, F, F + 1.0f, z - 0.02f, z + 0.02f);
         }
 
@@ -164,7 +172,7 @@ namespace PocketPet
         /// One leaf of the side doors; it stands in the opening and slides away along the outside.
         public static GameObject EuroTrainDoor(Transform on)
         {
-            var k = new Kit { Chart = true }; var red = Pt(Bullet ? "#F4F6F8" : "#A8142B", 0.75f); var pearl = Pt(Bullet ? "#1D4FA6" : "#E6E7E8", 0.6f); var liner = Pt("#D8DBDE", 0.5f); var black = Pt("#17191D", 0.8f);
+            var k = new Kit { Chart = true }; var red = Pt(Bullet ? "#F4F6F8" : Panorama ? "#C4161F" : "#A8142B", 0.75f); var pearl = Pt(Bullet ? "#1D4FA6" : Panorama ? "#F7F6F2" : "#E6E7E8", 0.6f); var liner = Pt("#D8DBDE", 0.5f); var black = Pt("#17191D", 0.8f);
             void B(Material m, float w, float y0, float y1, float z0, float z1) => k.Box(m, V(0, (y0 + y1) / 2, (z0 + z1) / 2), V(w, y1 - y0, z1 - z0), Quaternion.identity, Vector2.one, true, true);
             B(red, 0.05f, 0, 0.75f, -0.66f, 0.66f); B(pearl, 0.056f, 0.4f, 0.5f, -0.66f, 0.66f); B(red, 0.05f, 1.72f, 2.12f, -0.66f, 0.66f); foreach (int e in new[] { -1, 1 }) B(black, 0.05f, 0.75f, 1.72f, e * 0.52f - 0.14f, e * 0.52f + 0.14f); B(Fit.HouseGlass, 0.012f, 0.75f, 1.72f, -0.38f, 0.38f); B(liner, 0.07f, 0.9f, 1.02f, 0.42f, 0.5f);
             return k.Build(on, "Side door", false, true);

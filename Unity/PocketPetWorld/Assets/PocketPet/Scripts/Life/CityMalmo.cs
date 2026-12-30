@@ -90,7 +90,7 @@ namespace PocketPet
 
         void Petri()
         {
-            Piazza(-3.5f, -33, 85, 35.5f, 10, "#8A847C", "#C9C2B4"); K(40, 28).Ground(lawn, L.R(12, 21, 82, 33), 0.024f, 0.1f); K(40, -28).Ground(lawn, L.R(12, -31, 82, -19), 0.024f, 0.1f); var s = At(10, 1, 90); var k = K(30, 1); Belfry(k, s.In(0, 0, 6), redB, step, 6, 52, 5, true, false); CopperTop(k, copper, s.W(0, 53, 6), 6, 45); Opening(k, s, 0, 0.2f, 3.4f, 6.4f, true, step, wood, 0.6f); Nave(k, s, redB, step, 14.6f, 7.4f, 11, 24, 12, 60, true, 7); var c = s.W(0, 0, 60); k.Cyl(redB, c, 9, 21, 10); k.Cyl(copper, c + Vector3.up * 21, 9.4f, 7, 10, false, 0.5f, 0.3f); s.Solid(-8.4f, 8.4f, 60, 62.8f); s.Solid(-6.8f, 6.8f, 62.8f, 65.4f); s.Solid(-4, 4, 60, 69.2f);
+            Piazza(-3.5f, -33, 85, 35.5f, 10, "#8A847C", "#C9C2B4"); K(40, 28).Ground(lawn, L.R(12, 21, 82, 33), 0.024f, 0.1f); K(40, -28).Ground(lawn, L.R(12, -31, 82, -19), 0.024f, 0.1f); var s = At(10, 1, 90); var k = K(30, 1); Belfry(k, s.In(0, 0, 6), redB, step, 6, 52, 5, true, false); CopperTop(k, copper, s.W(0, 53, 6), 6, 45); Opening(k, s, 0, 0.2f, 3.4f, 6.4f, true, step, wood, 0.6f); Nave(k, s, redB, step, 14.6f, 7.4f, 11, 24, 12, 60, true, 7); var c = s.W(0, 0, 60); k.Cyl(redB, c, 9, 21, 10); k.Cyl(copper, c + Vector3.up * 21, 9.4f, 7, 10, false, 0.5f, 0.3f); SolidPoly(70, 1, 8.9f, 10, 0);
             Trees(Town.EuroPlant.Linden, 11, 18, 27, 34, 27, 50, 27, 66, 27, 18, -25, 34, -25, 50, -25, 66, -25); Benches(26, 22, 58, 22, 3, 180); Lamps(4, -28, 4, 30, 4); Stroll(5.5f, -30, 5.5f, 33); Stroll(12, -17.4f, 80, -17.4f);
         }
 
