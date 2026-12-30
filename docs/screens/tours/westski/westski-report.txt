@@ -1,2 +1,12 @@
-FAIL  STEAMBOAT GONDOLA run: down 59 of 233 m, 466 m from the foot, falls 0, 150 s, top speed 17 m/s
+PASS  STEAMBOAT GONDOLA run: down 233 of 233 m, 42 m from the foot, falls 0, 56 s, top speed 22 m/s
+PASS  CHRISTIE PEAK run: down 131 of 131 m, 37 m from the foot, falls 0, 35 s, top speed 24 m/s
+PASS  HOWELSEN CHAIR run: down 121 of 121 m, 25 m from the foot, falls 1, 41 s, top speed 25 m/s
+PASS  HOWELSEN CHAIR jump 1: 113.5 m, 74 s, top speed 23 m/s
+PASS  HOWELSEN CHAIR jump 2: 140.7 m, 83 s, top speed 28 m/s
+PASS  HOWELSEN CHAIR jump 3: 153.3 m, 85 s, top speed 32 m/s
+PASS  PEAK 8 SUPERCONNECT run: down 231 of 231 m, 35 m from the foot, falls 0, 58 s, top speed 24 m/s
+PASS  COLORADO SUPERCHAIR run: down 163 of 163 m, 52 m from the foot, falls 0, 49 s, top speed 23 m/s
+PASS  QUICKSILVER run: down 185 of 185 m, 102 m from the foot, falls 0, 51 s, top speed 25 m/s
+PASS  PEAK 10 FALCON run: down 249 of 249 m, 101 m from the foot, falls 0, 59 s, top speed 22 m/s
+ALL GOOD
 no errors
