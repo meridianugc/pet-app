@@ -1,3 +1,6 @@
-map
-freeze
-whatcosts
+wallscan
+wallscanrooms
+wallscanwest
+memory
+suitfight
+streetcost
