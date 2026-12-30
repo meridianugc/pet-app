@@ -98,7 +98,13 @@ namespace PocketPet
             aimPoint = from + dir * 110;
             float far = 110;
             // What you're hiding behind never counts as what you're aiming at.
-            if (!rangeOn && FightMap.Ray(from, dir, far, out var wall, true, true, MyCoverCar, MyCoverBox)) { far = wall.Distance; aimPoint = wall.Point; }
+            if (!rangeOn && FightMap.Ray(from, dir, far, out var wall, true, true, MyCoverCar, MyCoverBox))
+            {
+                // Through a car's window you aim at what's behind it, and the bullet goes there too.
+                bool pane = wall.Car != null && wall.Part == FightMap.CarPart.Glass;
+                if (pane && MyCoverCar == null && !FightMap.Ray(from, dir, far, out wall, true, true, wall.Car, MyCoverBox)) wall.Distance = far;
+                far = wall.Distance; aimPoint = from + dir * far;
+            }
             foreach (var f in foes)
             {
                 if (!f.Alive || !BodyParts.Of(f.Body).Ray(from, dir, far, out float at, out _)) continue;
@@ -116,7 +122,7 @@ namespace PocketPet
             if (heldGun != null)
             {
                 var hold = heldGun.GetComponent<GunHold>();
-                hold.Mount(rangeOn ? 1 : GunGlass);
+                hold.Mount(rangeOn || OwnGlass(GunNow) ? 1 : GunGlass);
                 hold.Raise = Shooty && rollLeft <= 0 && vaultAt < 0 ? 1 : 0;
                 hold.Reload = reloadUntil > 0 ? Mathf.Clamp(1 - (reloadUntil - Time.time) / Arms.ReloadTime(GunNow), 0.01f, 1) : 0;
                 var g = You.transform.position + Vector3.up * GunHeight;

@@ -27,6 +27,9 @@ namespace PocketPet
         /// Looking through it. Fire on its own only brings the plain sights up, so a fast shot never throws you into the glass.
         bool Scoped => Aiming && (aimHeld || aimOn) && GunGlass > 1 && !rangeOn;
 
+        /// These come with glass on top already, so nothing gets stacked on it.
+        static bool OwnGlass(int g) { var k = Arms.Guns[g]; return k.Type == Arms.SniperRifle || k.Key == "m4a1" || k.Key == "g36" || k.Key == "aug" || k.Key == "p90"; }
+
         void NextGlass()
         {
             if (GunNow < 0) return;

@@ -40,7 +40,8 @@ namespace PocketPet
             for (float c = down; ; c = Mathf.Max(0, c - 0.19f))
             {
                 float high = Rig.Eyes ? 1.5f - 0.5f * c : 1.28f - 0.52f * c;
-                if (!FightMap.Ray(p + Vector3.up * high, dir, 1.8f, out _, true, false, null, null)) return c;
+                // A car's windows are as good as nothing there.
+                if (!FightMap.Ray(p + Vector3.up * high, dir, 1.8f, out var h, true, false, null, null) || h.Car != null && h.Part == FightMap.CarPart.Glass) return c;
                 if (c <= 0) return down;        // too tall to look over
             }
         }
