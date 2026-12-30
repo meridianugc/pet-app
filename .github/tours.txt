@@ -1,3 +1,4 @@
+westmap
 westlook
 westmalibu
 westvenice
@@ -19,4 +20,4 @@ wallscanwest4
 wallscanwest5
 wallscanwest6
 wallscanwest7
-# Santa Monica again with the pier's end and the corners fixed, the wall check over the whole West, then races, studio, jobs, skiing and the mountains
+# the whole West on the phone's map, Santa Monica again, Malibu, Venice, races, studio, daily jobs, skiing, mountains, the wall check
