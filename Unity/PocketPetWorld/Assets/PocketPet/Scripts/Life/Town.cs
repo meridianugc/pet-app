@@ -20,6 +20,7 @@ namespace PocketPet
             public bool Highway, City;            // Loop 1 (no sidewalks or lamps) / Maple City streets
             public bool Wide;                     // the I-5: five lanes each way
             public bool Sky;                      // an elevated freeway: only joins other roads at its own ends
+            public bool Fast, Track;              // abroad: a motorway without a limit; a race track nobody else drives on
             public bool Mountain;                 // Pinecrest Pass and the logging road: drawn on the mountainside by TownPinecrest
             public Rect Area => Horizontal ? new Rect(From - Width / 2, At - Width / 2, To - From + Width, Width) : new Rect(At - Width / 2, From - Width / 2, Width, To - From + Width);
         }

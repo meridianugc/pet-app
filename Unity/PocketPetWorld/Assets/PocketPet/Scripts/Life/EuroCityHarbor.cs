@@ -23,6 +23,11 @@ namespace PocketPet
                 {
                     float e = Mathf.Min(a, z + 40), f = x - side * 0.2f; var k = K(x - side, (z + e) / 2); if (side > 0) k.Face(wall, P(x, level - 1, z), P(x, 0, z), P(x, 0, e), P(x, level - 1, e), Vector2.one * 0.5f); else k.Face(wall, P(x, level - 1, e), P(x, 0, e), P(x, 0, z), P(x, level - 1, z), Vector2.one * 0.5f);
                     B(k, cope, x - 0.5f, x + 0.5f, -0.1f, 0.12f, z, e, false); if (rail) { foreach (float y in new[] { 0.55f, 1.02f }) k.Tube(iron, P(f, y, z), P(f, y, e), 0.03f, 5, false); for (float q = z + 1; q < e; q += 2) k.Tube(iron, P(f, 0.1f, q), P(f, 1.02f, q), 0.03f, 5, false); }
+                    else
+                    {
+                        // A working quay: stout posts with two chains between them.
+                        int n = Mathf.Max(1, Mathf.RoundToInt((e - z) / 4)); float w = (e - z) / n; for (int i = 0; i < n; i++) { float q = z + i * w; k.Cyl(iron, P(f, 0.1f, q), 0.1f, 0.98f, 8, true, 0.3f, 0.08f); foreach (float y in new[] { 0.52f, 0.96f }) for (int j = 0; j < 4; j++) k.Tube(iron, P(f, y - Mathf.Sin(j * Mathf.PI / 4) * 0.09f, q + j * w / 4), P(f, y - Mathf.Sin((j + 1) * Mathf.PI / 4) * 0.09f, q + (j + 1) * w / 4), 0.025f, 4, false); }
+                    }
                     for (float q = z + 6; q < e - 2; q += 14) { k.Cyl(iron, P(x - side * 1.5f, 0, q), 0.2f, 0.5f, 10); k.Cyl(iron, P(x - side * 1.5f, 0.5f, q), 0.31f, 0.14f, 10); Solid(x - side * 1.5f - 0.25f, q - 0.25f, x - side * 1.5f + 0.25f, q + 0.25f); }
                     foreach (float q in new[] { 0f, 0.5f }) k.Tube(iron, P(x + side * 0.08f, level - 0.4f, z + 3 + q), P(x + side * 0.08f, 0.3f, z + 3 + q), 0.03f, 5); for (float y = level; y < 0; y += 0.35f) k.Tube(iron, P(x + side * 0.08f, y, z + 3), P(x + side * 0.08f, y, z + 3.5f), 0.02f, 4);
                 }

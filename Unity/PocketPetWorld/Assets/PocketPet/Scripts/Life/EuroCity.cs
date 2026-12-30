@@ -11,7 +11,7 @@ namespace PocketPet
     /// Every block throws its own dice, so changing one never moves another.
     public abstract partial class EuroCity
     {
-        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples(), new Gothenburg(), new Malmo(), new Copenhagen(), new Paris(), new Riviera(), new Chamonix(), new London(), new Edinburgh(), new Inverness(), new Dublin(), new Tokyo(), new Hakone(), new Amsterdam(), new Brussels(), new Bruges(), new Antwerp(), new Berlin(), new Hamburg(), new Munich() };
+        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples(), new Gothenburg(), new Malmo(), new Copenhagen(), new Paris(), new Riviera(), new Chamonix(), new London(), new Edinburgh(), new Inverness(), new Dublin(), new Tokyo(), new Hakone(), new Amsterdam(), new Brussels(), new Bruges(), new Antwerp(), new Berlin(), new Hamburg(), new Munich(), new Garmisch() };
         public static EuroCity Of(string land) => All.Find(c => c.Id == land);
 
         // ---------- What each city says about itself ----------
@@ -132,7 +132,7 @@ namespace PocketPet
 
         void Begin(Abroad.Land land)
         {
-            L = land; kits.Clear(); taken.Clear(); up.Clear(); across.Clear(); wet.Clear(); Doors.Clear(); Counters.Clear(); Strolls.Clear(); Parties.Clear(); dice = new System.Random(1861);
+            L = land; kits.Clear(); taken.Clear(); up.Clear(); across.Clear(); wet.Clear(); Doors.Clear(); woods.Clear(); Counters.Clear(); Strolls.Clear(); Parties.Clear(); dice = new System.Random(1861);
             cobble = Street; slabs = EuroTex.Slabs(); asphalt = Look_Asphalt(); lawn = PocketPet.Look.Lawn(1); grass = Surf.Get("grass", Grass, 1, true);
             stone = EuroTex.Stone(); pale = EuroTex.Stone("#E4DAC4"); brick = EuroTex.Brick(); roof = EuroTex.RoofTile(); water = EuroTex.Water("#4B7F78"); white = M("#F2F0EA", 0.3f); dark = M("#2B2723", 0.3f);
             glass = M("#8FB4C8", 0.92f); steel = M("#C7CCD3", 0.7f); marble = Surf.Get("marble", "#EEEAE2", 1, false); gravel = Surf.Get("gravel", "#B5A585", 1, true) ?? PocketPet.Look.Dirt(1); lead = M("#7F8C93", 0.35f);
@@ -166,7 +166,7 @@ namespace PocketPet
             Spots(); yield return null; ClearStrolls(); People(); yield return null;
             Town.FenceLand(L, K, 0); yield return null;
             yield return Abroad.FlushKits(L, kits, Name);
-            yield return AbroadFar.Build(L, (x, z) => { if (L.OnWater(new Vector2(L.Origin.x + x, L.Origin.y + z))) return (water, WaterY(x, z)); return (City.Contains(new Vector2(x, z)) ? cobble : FarGround(x, z), Height(x, z)); });
+            yield return AbroadFar.Build(L, (x, z) => { if (L.OnWater(new Vector2(L.Origin.x + x, L.Origin.y + z))) return (water, WaterY(x, z)); return (City.Contains(new Vector2(x, z)) ? cobble : FarGround(x, z), Height(x, z)); }, woods.Count == 0 ? null : (System.Action<System.Func<float, float, Kit>>)FarTrees, Belted);
             foreach (var t in L.Tiles.Values) t.gameObject.SetActive(false);
         }
 
@@ -229,9 +229,9 @@ namespace PocketPet
                     var k = K(r.center.x, r.center.y); float u1 = 0, v1 = 0;
                     for (float u = r.xMin; u < r.xMax - 0.01f; u = u1) for (float v = r.yMin; v < r.yMax - 0.01f; v = v1)
                     {
-                        u1 = Next(u, SX, r.xMax); v1 = Next(v, SZ, r.yMax); if (IsWet(Rect.MinMaxRect(u + 0.1f, v + 0.1f, u1 - 0.1f, v1 - 0.1f))) continue; const float e = 0.02f; if (StationGround((u + u1) / 2, (v + v1) / 2) >= 0) { K(u, v).Ground(gravel, L.R(u, v, u1, v1), 0, 0.2f); continue; }
+                        u1 = Next(u, SX, r.xMax); v1 = Next(v, SZ, r.yMax); if (IsWet(Rect.MinMaxRect(u + 0.1f, v + 0.1f, u1 - 0.1f, v1 - 0.1f))) continue; float e = Wild && (Mathf.Abs(u - SX) > 84 || v < SZ - 140) ? 0 : 0.02f; if (StationGround((u + u1) / 2, (v + v1) / 2) >= 0) { K(u, v).Ground(gravel, L.R(u, v, u1, v1), 0, 0.2f); continue; }
                         float h00 = Height(u + e, v + e), h01 = Height(u + e, v1 - e), h11 = Height(u1 - e, v1 - e), h10 = Height(u1 - e, v + e), slope = Mathf.Max(Mathf.Abs(h00 - h11), Mathf.Abs(h01 - h10)) / (cell * 1.41f);
-                        var w = m == null ? Cover((u + u1) / 2, (v + v1) / 2, slope) : CityCover((u + u1) / 2, (v + v1) / 2, slope) ?? m; float s = m == null ? 0.1f : 0.5f; k.Hill(w, P(u, h00, v), P(u, h01, v1), P(u1, h11, v1), P(u1, h10, v), new Vector2(u, v) * s, new Vector2(u, v1) * s, new Vector2(u1, v1) * s, new Vector2(u1, v) * s);
+                        var w = m == null ? Cover((u + u1) / 2, (v + v1) / 2, slope) : CityCover((u + u1) / 2, (v + v1) / 2, slope) ?? m; float s = m == null ? 0.1f : 0.5f; if (Wild && m == null && slope > 0.85f) { bool east = Mathf.Abs(h10 - h00) > Mathf.Abs(h01 - h00); Vector2 U(float a, float h, float b) => new Vector2(east ? b : a, h) * 0.1f; k.Hill(w, P(u, h00, v), P(u, h01, v1), P(u1, h11, v1), P(u1, h10, v), U(u, h00, v), U(u, h01, v1), U(u1, h11, v1), U(u1, h10, v)); continue; } k.Hill(w, P(u, h00, v), P(u, h01, v1), P(u1, h11, v1), P(u1, h10, v), new Vector2(u, v) * s, new Vector2(u, v1) * s, new Vector2(u1, v1) * s, new Vector2(u1, v) * s);
                     }
                 }
             }
@@ -313,7 +313,18 @@ namespace PocketPet
         protected void Lamps(float x0, float z0, float x1, float z1, int n) { for (int i = 0; i < n; i++) { float t = n == 1 ? 0.5f : i / (n - 1f), x = Mathf.Lerp(x0, x1, t), z = Mathf.Lerp(z0, z1, t); Town.EuroLamp(L, G(x, z), 1, 0); } }
         protected void Benches(float x0, float z0, float x1, float z1, int n, float yaw) { for (int i = 0; i < n; i++) { float t = n == 1 ? 0.5f : i / (n - 1f); Town.EuroBenchAt(L, G(Mathf.Lerp(x0, x1, t), Mathf.Lerp(z0, z1, t)), yaw, false); } }
         protected void Cafes(float x0, float z0, float x1, float z1, int n, string canopy = null) { for (int i = 0; i < n; i++) { float t = n == 1 ? 0.5f : i / (n - 1f); Town.EuroCafe(L, P(Mathf.Lerp(x0, x1, t), Mathf.Lerp(z0, z1, t)), i * 40 % 90, canopy ?? Awning, false); } }
-        protected void Trees(Town.EuroPlant kind, float high, params float[] xz) { for (int i = 0; i + 1 < xz.Length; i += 2) { Town.EuroTree(L, G(xz[i], xz[i + 1]), kind, high + Mathf.Abs(xz[i] * 3) % 2); Solid(xz[i] - 0.35f, xz[i + 1] - 0.35f, xz[i] + 0.35f, xz[i + 1] + 0.35f); } }
+        /// Mountain lands: ground without seams on steep slopes, woods you still see from a summit, and nothing flat past the edge.
+        protected virtual bool Wild => false; protected virtual bool Belted => true;
+        readonly List<(Vector3 at, float high, bool fir)> woods = new List<(Vector3, float, bool)>();
+        void FarTrees(System.Func<float, float, Kit> far)
+        {
+            var fir = M("#35563A", 0.02f); var leaf = M("#5E8540", 0.02f); foreach (var (at, h, needle) in woods)
+            {
+                var k = far(at.x - L.Origin.x, at.z - L.Origin.y); float r = h * (needle ? 0.2f : 0.3f), low = at.y + h * (needle ? 0.12f : 0.3f); var top = new Vector3(at.x, at.y + h, at.z);
+                for (int i = 0; i < 4; i++) { float a = i * Mathf.PI / 2 + h, b = a + Mathf.PI / 2; k.Tri(needle ? fir : leaf, new Vector3(at.x + Mathf.Cos(a) * r, low, at.z + Mathf.Sin(a) * r), top, new Vector3(at.x + Mathf.Cos(b) * r, low, at.z + Mathf.Sin(b) * r), Vector2.zero, Vector2.up, Vector2.right); }
+            }
+        }
+        protected void Trees(Town.EuroPlant kind, float high, params float[] xz) { for (int i = 0; i + 1 < xz.Length; i += 2) { if (Wild) woods.Add((G(xz[i], xz[i + 1]), high + 1, kind == Town.EuroPlant.Spruce || kind == Town.EuroPlant.Pine || kind == Town.EuroPlant.SnowSpruce)); Town.EuroTree(L, G(xz[i], xz[i + 1]), kind, high + Mathf.Abs(xz[i] * 3) % 2); Solid(xz[i] - 0.35f, xz[i + 1] - 0.35f, xz[i] + 0.35f, xz[i + 1] + 0.35f); } }
         protected void Fountain(float x, float z, float r, int kind) { Town.EuroFountain(K(x, z), pale, marble, water, P(x, z), r, kind); SolidPoly(x, z, r + 0.14f, 28, 0); }
         /// A row of houses of one look, filed like a block's: a front on the south (1), north (2), west (4), east (8).
         protected void House(float x0, float z0, float x1, float z1, string look, int floors, int seed, int fronts, int paint = -1, bool shops = true, int top = -1)

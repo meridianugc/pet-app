@@ -10,6 +10,7 @@ namespace PocketPet
     public class Hakone : Japan
     {
         public override string Id => "hakone"; public override string Name => "Hakone";
+        protected override bool Wild => true;
         const float OX = -14000, OZ = -18400; public override Vector2 Origin => new Vector2(OX, OZ);
         public override Rect Ground => Rect.MinMaxRect(-1000, -1000, 1000, 872);
         protected override Rect City => Rect.MinMaxRect(-240, -40, 240, 448);

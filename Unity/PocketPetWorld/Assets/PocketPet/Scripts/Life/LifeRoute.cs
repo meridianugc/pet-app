@@ -76,8 +76,8 @@ namespace PocketPet
                 }
             for (int i = 0; i < l.Ways.Count; i++)
             {
-                var w = l.Ways[i]; var c = cuts[i]; var road = new Town.Road { Name = w.Name, Width = w.Width };
-                for (int m = 0; m < w.P.Count; m++) if (!c.Exists(x => Mathf.Abs(x.s - w.S[m]) < 0.5f)) c.Add((w.S[m], NodeAt(w.P[m])));
+                var w = l.Ways[i]; var c = cuts[i]; var road = new Town.Road { Name = w.Name, Width = w.Width, Fast = w.Fast, Track = w.Track }; int seam = -1;
+                for (int m = 0; m < w.P.Count; m++) if (!c.Exists(x => Mathf.Abs(x.s - w.S[m]) < 0.5f)) { int id = m == w.P.Count - 1 && seam >= 0 ? seam : NodeAt(w.P[m]); if (m == 0 && w.P.Count > 3 && (w.P[0] - w.P[w.P.Count - 1]).sqrMagnitude < 1) seam = id; c.Add((w.S[m], id)); }      // a ring closes on itself
                 c.Sort((x, y) => x.s.CompareTo(y.s));
                 for (int m = 0; m + 1 < c.Count; m++)
                 {

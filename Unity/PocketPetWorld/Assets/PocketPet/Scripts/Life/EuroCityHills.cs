@@ -1,0 +1,111 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// A rail city among mountains: roads that climb, level ground cut into the slopes, slopes with a shape of their own,
+    /// lakes with rocky shores, guard rails where the ground falls away, and peaks past the edges.
+    public abstract class HillCity : EuroCity
+    {
+        struct Seg { public Vector2 A, B; public float Ha, Hb; }
+        readonly List<Seg> segs = new List<Seg>(); readonly Dictionary<Vector2Int, List<int>> near = new Dictionary<Vector2Int, List<int>>(); const float Far = 38, Cell = 40;
+        /// Ground that is level (or shaped) within a rectangle; the hills come down to it over 38 m.
+        readonly List<(Rect r, Func<float, float, float> h)> pads = new List<(Rect, Func<float, float, float>)>();
+        protected Material rock;
+        protected override bool Wild => true; protected override bool Belted => false;
+
+        protected void HillsBegin() { segs.Clear(); near.Clear(); pads.Clear(); rock = Surf.Get("rock", "#77746C") ?? EuroTex.Stone("#77746C", 2); }
+        protected void Level(float x0, float z0, float x1, float z1, float h) => pads.Add((Rect.MinMaxRect(x0, z0, x1, z1), (x, z) => h));
+        protected void Level(float x0, float z0, float x1, float z1, Func<float, float, float> h) => pads.Add((Rect.MinMaxRect(x0, z0, x1, z1), h));
+
+        /// Lets the ground follow a road; rise gives its height so many meters along it.
+        protected Abroad.Way Graded(Abroad.Way w, Func<float, float> rise)
+        {
+            for (int i = 0; i + 1 < w.P.Count; i++)
+            {
+                var g = new Seg { A = w.P[i] - Origin, B = w.P[i + 1] - Origin, Ha = rise(w.S[i]), Hb = rise(w.S[i + 1]) }; int n = segs.Count; segs.Add(g); var lo = Vector2.Min(g.A, g.B); var hi = Vector2.Max(g.A, g.B); float far = Far + w.Width / 2;
+                for (int x = Mathf.FloorToInt((lo.x - far) / Cell); x <= Mathf.FloorToInt((hi.x + far) / Cell); x++) for (int z = Mathf.FloorToInt((lo.y - far) / Cell); z <= Mathf.FloorToInt((hi.y + far) / Cell); z++) { var c = new Vector2Int(x, z); if (!near.TryGetValue(c, out var l)) near[c] = l = new List<int>(); l.Add(n); }
+            }
+            return w;
+        }
+        /// The same from one height to another: level where it starts, level where it ends.
+        protected Abroad.Way Graded(Abroad.Way w, float from, float to) => Graded(w, s => Mathf.Lerp(from, to, Mathf.Clamp01((s - 30) / (w.Len - 50))));
+
+        protected static float Soft(float a, float b, float x) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, x));
+        protected static float Off(Rect r, float x, float z) { float dx = Mathf.Max(0, Mathf.Max(r.xMin - x, x - r.xMax)), dz = Mathf.Max(0, Mathf.Max(r.yMin - z, z - r.yMax)); return Mathf.Sqrt(dx * dx + dz * dz); }
+        protected bool OnPad(float x, float z, float more = 0) { foreach (var (r, _) in pads) if (Off(r, x, z) <= more) return true; return false; }
+        /// The mountains without the roads in them.
+        protected abstract float Hills(float x, float z);
+
+        protected override float Land(float x, float z)
+        {
+            float sum = 0, all = 0, close = 99; void Of(float d, float h) { if (d > Far) return; float w = 1 / (d * d * d * d + 1); sum += w * h; all += w; close = Mathf.Min(close, d); }
+            foreach (var (r, h) in pads) { if (x < r.xMin - Far || x > r.xMax + Far || z < r.yMin - Far || z > r.yMax + Far) continue; float d = Off(r, x, z); if (d <= 0) return h(x, z); Of(d, h(Mathf.Clamp(x, r.xMin, r.xMax), Mathf.Clamp(z, r.yMin, r.yMax))); }
+            if (near.TryGetValue(new Vector2Int(Mathf.FloorToInt(x / Cell), Mathf.FloorToInt(z / Cell)), out var list)) { var q = new Vector2(x, z); foreach (int i in list) { var g = segs[i]; var d = g.B - g.A; float t = Mathf.Clamp01(Vector2.Dot(q - g.A, d) / Mathf.Max(0.001f, d.sqrMagnitude)); Of((g.A + d * t - q).magnitude, Mathf.Lerp(g.Ha, g.Hb, t)); } }
+            float land = Hills(x, z); return all <= 0 ? land : Mathf.Lerp(land, sum / all, 1 - Soft(16, Far, close));
+        }
+
+        /// A line of points bent into a smooth one: every corner cut, three times over.
+        protected static float[] Smooth(int times, params float[] xz)
+        {
+            var p = new List<Vector2>(); for (int i = 0; i + 1 < xz.Length; i += 2) p.Add(new Vector2(xz[i], xz[i + 1]));
+            for (int n = 0; n < times; n++) { var q = new List<Vector2> { p[0] }; for (int i = 0; i + 1 < p.Count; i++) { if (i > 0) q.Add(Vector2.Lerp(p[i], p[i + 1], 0.25f)); if (i + 2 < p.Count) q.Add(Vector2.Lerp(p[i], p[i + 1], 0.75f)); } q.Add(p[p.Count - 1]); p = q; }
+            var o = new float[p.Count * 2]; for (int i = 0; i < p.Count; i++) { o[i * 2] = p[i].x; o[i * 2 + 1] = p[i].y; } return o;
+        }
+
+        /// Water in several joined rectangles, with rocks and a low stone edge all round it. Bare says where the shore stays free.
+        protected IEnumerator Shores(Rect[] lake, float level, Func<float, float, bool> bare)
+        {
+            foreach (var r in lake) Sea(r, level); yield return null; var d = new System.Random(77); bool Lakes(float x, float z) { foreach (var r in lake) if (r.Contains(new Vector2(x, z))) return true; return false; } int made = 0;
+            foreach (var r in lake) for (int side = 0; side < 4; side++)
+            {
+                bool along = side < 2; float at = side == 0 ? r.yMin : side == 1 ? r.yMax : side == 2 ? r.xMin : r.xMax, a = along ? r.xMin : r.yMin, b = along ? r.xMax : r.yMax, o = side % 2 == 0 ? -1 : 1;
+                for (float s = a; s < b - 0.1f; s += 8)
+                {
+                    float m = s + 4, x = along ? m : at, z = along ? at : m; if (Lakes(x + (along ? 0 : o), z + (along ? o : 0))) continue; var k = K(x, z); if (along) B(k, rock, s, s + 8, level - 1, 0.03f, z - 0.6f, z + 0.6f); else B(k, rock, x - 0.6f, x + 0.6f, level - 1, 0.03f, s, s + 8);
+                    for (int i = 0; i < 3; i++) { float u = s + (float)d.NextDouble() * 8, off = -(float)d.NextDouble() * 3, rr = 0.6f + (float)d.NextDouble() * 1.3f, bx = along ? u : at + o * off, bz = along ? at + o * off : u; if (bare(bx, bz)) continue; K(bx, bz).Dome(rock, P(bx, level - rr * 0.3f, bz), rr, rr * (0.8f + (float)d.NextDouble() * 0.5f), 7, 3); } if (++made % 60 == 0) yield return null;
+                }
+            }
+        }
+
+        /// Guard rails beside a road wherever the ground falls away or the road bends hard, with red arrows round the outside of the bends.
+        protected IEnumerator GuardRails(Abroad.Way w, float off, Material rail, float sharp, bool arrows, float drop = 2.2f)
+        {
+            int made = 0; var red = M("#C8232C", 0.4f); const float step = 3; float H2(Vector2 q) => Height(q.x - Origin.x, q.y - Origin.y); var last = new Vector3[2]; var had = new bool[2]; off += w.Width / 2;
+            for (float s = 24; s < w.Len - 24; s += step)
+            {
+                var c = w.At(s, out var d); var o = new Vector2(d.y, -d.x); w.At(Mathf.Min(w.Len, s + 12), out var d1); float bend = Vector2.SignedAngle(d, d1); foreach (int e in new[] { -1, 1 })
+                {
+                    // o points right; e = 1 is the right side.
+                    int side = e < 0 ? 0 : 1; bool falls = H2(c + o * e * 22) < H2(c) - drop, outer = Mathf.Abs(bend) > sharp && Mathf.Sign(bend) == e; var q = c + o * e * off; if (!falls && !outer || Crossed(w, q, 3)) { had[side] = false; continue; } var p = new Vector3(q.x, H2(q), q.y); var k = K(q.x - Origin.x, q.y - Origin.y); k.Cyl(rail, p, 0.07f, 0.82f, 6);
+                    var was = last[side]; if (had[side]) { var m = (p + was) / 2 + Vector3.up * 0.62f; float len = (p - was).magnitude; k.Box(rail, m, new Vector3(0.07f, 0.34f, len + 0.05f), Quaternion.LookRotation(p - was), Vector2.one, true, true); int n = Mathf.CeilToInt(len / 0.9f); for (int i = 0; i < n; i++) { var g = Vector3.Lerp(was, p, (i + 0.5f) / n); L.Solid(new Rect(g.x - 0.45f, g.z - 0.45f, 0.9f, 0.9f)); } }
+                    if (arrows && outer && Mathf.RoundToInt(s / step) % 3 == 0) { var face = Quaternion.LookRotation(new Vector3(-o.x * e, 0, -o.y * e) - new Vector3(d.x, 0, d.y) * 0.5f); var at = p + Vector3.up * 1.35f - face * Vector3.forward * 0.25f; k.Box(red, at, new Vector3(0.9f, 0.9f, 0.05f), face, Vector2.one, true, true); foreach (int u in new[] { -1, 1 }) k.Box(white, at + face * new Vector3(0, u * 0.17f, 0.035f), new Vector3(0.5f, 0.13f, 0.02f), face * Quaternion.Euler(0, 0, u * e * 45), Vector2.one, true, true); k.Cyl(steel, p - face * Vector3.forward * 0.3f, 0.04f, 1.3f, 5); }
+                    last[side] = p; had[side] = true;
+                }
+                if (++made % 60 == 0) yield return null;
+            }
+        }
+        /// Whether another road comes this near a spot beside road w (world).
+        protected bool Crossed(Abroad.Way w, Vector2 q, float pad) { foreach (var o in L.Ways) if (o != w && o.Gap(q) < pad) return true; return false; }
+
+        /// The land past the edges, as one big sheet: y gives the height, skin the stuff it's made of (from height and slope).
+        protected void Beyond(string name, float wide, float step, Func<float, float, float> y, Func<float, float, float, float, Material> skin)
+        {
+            var k = new Kit { Chart = true }; var g = Ground; float Y(float x, float z)
+            {
+                float cx = Mathf.Clamp(x, g.xMin, g.xMax), cz = Mathf.Clamp(z, g.yMin, g.yMax), d = Mathf.Sqrt((x - cx) * (x - cx) + (z - cz) * (z - cz)), edge = Height(cx, cz) - 3; return d < 1 ? edge : Mathf.Lerp(edge, y(x, z), Soft(0, 380, d));
+            }
+            int nx = Mathf.CeilToInt(wide / step); var xs = new List<float>(); for (int i = nx; i > 0; i--) xs.Add(g.xMin - i * step); int mid = Mathf.RoundToInt(g.width / step); for (int i = 0; i <= mid; i++) xs.Add(Mathf.Lerp(g.xMin, g.xMax, i / (float)mid)); for (int i = 1; i <= nx; i++) xs.Add(g.xMax + i * step);
+            var zs = new List<float>(); for (int i = nx; i > 0; i--) zs.Add(g.yMin - i * step); mid = Mathf.RoundToInt(g.height / step); for (int i = 0; i <= mid; i++) zs.Add(Mathf.Lerp(g.yMin, g.yMax, i / (float)mid)); for (int i = 1; i <= nx; i++) zs.Add(g.yMax + i * step);
+            var h = new float[xs.Count, zs.Count]; for (int i = 0; i < xs.Count; i++) for (int j = 0; j < zs.Count; j++) h[i, j] = Y(xs[i], zs[j]);
+            for (int i = 0; i + 1 < xs.Count; i++) for (int j = 0; j + 1 < zs.Count; j++)
+            {
+                float mx = (xs[i] + xs[i + 1]) / 2, mz = (zs[j] + zs[j + 1]) / 2; if (g.Contains(new Vector2(mx, mz))) continue; float slope = Mathf.Max(Mathf.Abs(h[i, j] - h[i + 1, j + 1]), Mathf.Abs(h[i, j + 1] - h[i + 1, j])) / (step * 1.41f);
+                k.Quad(skin(mx, mz, (h[i, j] + h[i + 1, j + 1]) / 2, slope), P(xs[i], h[i, j], zs[j]), P(xs[i], h[i, j + 1], zs[j + 1]), P(xs[i + 1], h[i + 1, j + 1], zs[j + 1]), P(xs[i + 1], h[i + 1, j], zs[j]), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
+            }
+            k.Build(L.Root, name, false, true);
+        }
+    }
+}

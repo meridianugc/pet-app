@@ -47,6 +47,7 @@ namespace PocketPet
             City("Bruges", "Brugge", "BRUGGE", "bruges", "Belgium", 3.22f, 51.21f);
             City("Antwerp", "Antwerpen-Centraal", "ANTWERPEN C", "antwerp", "Belgium", 4.42f, 51.22f);
             City("Munich", "München Hauptbahnhof", "MÜNCHEN HBF", "munich", "Germany", 11.56f, 48.14f);
+            City("Garmisch", "Garmisch-Partenkirchen", "GARMISCH", "garmisch", "Germany", 11.10f, 47.49f);
             City("Hamburg", "Hamburg Hauptbahnhof", "HAMBURG HBF", "hamburg", "Germany", 10.01f, 53.55f);
             City("Berlin", "Berlin Hauptbahnhof", "BERLIN HBF", "berlin", "Germany", 13.37f, 52.52f);
             // The looks are named from A to B.
@@ -93,6 +94,7 @@ namespace PocketPet
             Run("Hamburg", "Munich", 340, 88, "plain", "hills", "woods");
             Run("Paris", "Munich", 345, 86, "plain", "hills", "plain");
             Run("Munich", "Venice", 400, 72, "peaks", "tunnel", "peaks");
+            Run("Munich", "Garmisch", 82, 26, "plain", "hills", "peaks");      // the red regional train up the Loisach
             Run("Berlin", "Hamburg", 105, 62, "plain", "woods", "plain");
             Run("Copenhagen", "Hamburg", 280, 78, "sound", "plain", "coast");
             Run("Amsterdam", "Hamburg", 325, 66, "polder", "plain", "woods");

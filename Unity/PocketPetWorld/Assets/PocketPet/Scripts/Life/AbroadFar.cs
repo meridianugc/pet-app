@@ -14,7 +14,7 @@ namespace PocketPet
 
         /// `look` gives the ground at a local point: what it's made of and how high it is. `more` adds shapes of its
         /// own (small islands, say) to the far ground of the tile they stand on.
-        public static IEnumerator Build(Abroad.Land l, Func<float, float, (Material m, float y)> look, Action<Func<float, float, Kit>> more = null)
+        public static IEnumerator Build(Abroad.Land l, Func<float, float, (Material m, float y)> look, Action<Func<float, float, Kit>> more = null, bool belted = true)
         {
             var root = new GameObject("Far land").transform; root.SetParent(l.Root, false);
             var area = Rect.MinMaxRect(l.Area.xMin - l.Origin.x, l.Area.yMin - l.Origin.y, l.Area.xMax - l.Origin.x, l.Area.yMax - l.Origin.y);
@@ -39,6 +39,7 @@ namespace PocketPet
                 var go = k.Build(root, "Far " + key, false, true); go.SetActive(false); l.Far[key] = go;
                 if (++n % 24 == 0) yield return null;
             }
+            if (!belted) yield break;
             // The belt, in pieces a thousand metres long.
             var belt = new Dictionary<Vector2Int, Kit>();
             for (float x = area.xMin - Belt; x < area.xMax + Belt; x += BeltCell)
