@@ -76,7 +76,7 @@ namespace PocketPet
             Perf = PerfLog.Build(transform);
             Perf.Free = Shooting; Perf.Eye = Rig.Cam.transform;
             Perf.Covered = () => Frozen && MapUp && (!Shooting || OnlyShots == "freeze");
-            Perf.Where = () => (Abroad.Here != null ? Abroad.Here.Id : "home") + (InCar ? " driving " : Inside ? " inside " : " on foot ") + You.transform.position.ToString("0");
+            Perf.Where = () => suitOn ? SuitWhere() : (Abroad.Here != null ? Abroad.Here.Id : "home") + (InCar ? " driving " : Inside ? " inside " : " on foot ") + You.transform.position.ToString("0");
             You = Sim.Spawn(transform, Home, Save, new Vector3(4.5f, 0, 1.8f)); RoomSkin.Player = You.transform;
             Avatar.Player = You.transform;
             Mochi = Dog.Spawn(transform, Home, You, new Vector3(5.5f, 0, 2.6f));

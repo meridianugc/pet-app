@@ -32,6 +32,13 @@ namespace PocketPet
             }
         }
 
+        float suitSince, suitGbFirst, suitGbMost, suitFastest, suitGbAt;
+        /// For the phone's log: that you're in the suit, what it's doing and how the fight stands.
+        string SuitWhere() => $"in the suit, {suitFly.Now.ToString().ToLowerInvariant()} {suitFly.Speed * SuitFlight.ToMph:0} mph, {(suitInside ? "helmet" : "outside")}, heat {suitFly.Heat:0.0}, hull {suitHull:0}{(HoundUp ? ", Hound awake" : "")}, {suitFly.Pos:0}";
+        void SuitLogOn() { suitSince = Time.realtimeSinceStartup; suitGbFirst = suitGbMost = PerfLog.UsedGb; suitFastest = 0; suitGbAt = 1; Perf?.Write($"{DateTime.Now:HH:mm:ss} SUIT ON, {suitGbFirst:0.00} GB used"); }
+        void SuitLogTick(float dt) { suitFastest = Mathf.Max(suitFastest, suitFly.Speed); if ((suitGbAt -= dt) > 0) return; suitGbAt = 1; suitGbMost = Mathf.Max(suitGbMost, PerfLog.UsedGb); }
+        void SuitLogOff() => Perf?.Write($"{DateTime.Now:HH:mm:ss} SUIT OFF after {Time.realtimeSinceStartup - suitSince:0} s, fastest {suitFastest * SuitFlight.ToMph:0} mph, {suitGbFirst:0.00} GB at the start, {suitGbMost:0.00} at most, {PerfLog.UsedGb:0.00} now");
+
         bool SuitNear => suitOn || suit != null && Flat(MePos - suit.transform.position).sqrMagnitude < 45 * 45;
 
         /// Every frame, on foot or not: it's only there when you're about, and flies itself home when you leave it.
@@ -58,7 +65,7 @@ namespace PocketPet
             if (suitOn || InPlane || suit == null || Town == null) return;
             Hud.Dial?.Close(); Hud.CloseModal(); if (InCar) ExitCar();
             var at = suit.transform.position; float yaw = suit.transform.eulerAngles.y; You.ResetAll(); You.gameObject.SetActive(false); if (suitThing != null) suitThing.gameObject.SetActive(false);
-            suitOn = InPlane = true; flyer = null; flyCrashed = flyBail = false; flyShake = 0; suitFly.Heat = 0.12f; suitFly.Stand(at, yaw); suitDeck = new SuitDeck(); suitCrack = 0; suitWet = suitOnDeck = suitUpHeld = suitDownHeld = false; suitFinger = -99;
+            SuitLogOn(); suitOn = InPlane = true; flyer = null; flyCrashed = flyBail = false; flyShake = 0; suitFly.Heat = 0.12f; suitFly.Stand(at, yaw); suitDeck = new SuitDeck(); suitCrack = 0; suitWet = suitOnDeck = suitUpHeld = suitDownHeld = false; suitFinger = -99;
             flyAir = new AirMap(at); StartCoroutine(flyAir.Start(Town.Roofs));
             FlyViewOn(at, yaw); suitYaw = suitCamYaw = yaw; suitTilt = 0; suitCamBack = 2.2f; suitCamHigh = at.y; suitLitAt = Time.time; flyGround = at.y;
             suit.Wear(); BuildSuitHud(); SuitView(suitInside); SetUpRafts(); suitWay = Save.hounds == 0 ? 2 : 1; lanceAt = flareAt = -99;
@@ -72,7 +79,7 @@ namespace PocketPet
         void LeaveSuit()
         {
             if (!suitOn) return; var at = suitFly.Pos; float yaw = suitFly.Yaw; bool here = suitFly.Now == SuitFlight.Way.Stand && SuitDoorOk();
-            SuitFightAway(); suitOn = InPlane = false; suitAiming = false; HideSuitHud(); FlyViewOff(); flyAir?.Close(); flyAir = null; suitDeck = null; GunProbe.Rest(); RaftsAway(); SplintersAway();
+            SuitLogOff(); SuitFightAway(); suitOn = InPlane = false; suitAiming = false; HideSuitHud(); FlyViewOff(); flyAir?.Close(); flyAir = null; suitDeck = null; GunProbe.Rest(); RaftsAway(); SplintersAway();
             foreach (var a in new[] { suitBurn, suitWind, suitBreath }) if (a != null) Destroy(a.gameObject); suitBurn = suitWind = suitBreath = null;
             var turn = Quaternion.Euler(0, yaw, 0); var spot = here ? at + turn * Vector3.forward * 1.6f : Landing(at, suitAfloat); if (here && !Town.Walkable(spot)) spot = Landing(spot, false);
             if (here) PutSuit(at, yaw); else { SuitAway(); if (Flat(spot - suitHome).sqrMagnitude < 90 * 90) PutSuit(suitHome, suitHomeYaw); }
@@ -127,7 +134,7 @@ namespace PocketPet
         {
             float dt = Mathf.Min(Time.deltaTime, 0.12f); if (dt <= 0) return; if (suit == null) { LeaveSuit(); return; }
             RenderSettings.fogStartDistance = 420; RenderSettings.fogEndDistance = FlyView - 150; Rig.Cam.farClipPlane = FlyView; Rig.Mode = CameraRig.View.Scope;
-            var f = suitFly; SuitLooking(dt); var stick = Hud.Busy ? Vector2.zero : Hud.Stick.Value; bool rim = Hud.Stick.Rim || Hud.Stick.Locked;
+            SuitLogTick(dt); var f = suitFly; SuitLooking(dt); var stick = Hud.Busy ? Vector2.zero : Hud.Stick.Value; bool rim = Hud.Stick.Rim || Hud.Stick.Locked;
             if (Hud.Stick.Locked && stick.y < 0.5f) stick = new Vector2(stick.x, 1);
             var h = suitHands != null ? suitHands() : new SuitFlight.Hands { Stick = stick, Rim = rim, Up = suitUpHeld, Down = suitDownHeld };
             if (suitHands != null) { suitYaw = h.Yaw; suitTilt = h.Pitch; }
