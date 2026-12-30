@@ -1,1 +1,5 @@
-phone
+callrideshome
+callridesitaly
+callridessweden
+callridesnorrland
+callrideswest
