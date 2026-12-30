@@ -302,11 +302,12 @@ namespace PocketPet
             mapBase = Mathf.Min(vw / mapWorld.width, vh / mapWorld.height);
             var content = Ui.Rect("Content", pane);
             Ui.Place(content, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, mapWorld.size * mapBase);
-            if (built != null) MapArt.Lay(built, content, mapWorld.center, mapBase); else if (away) LayBits(file.Bits, content, mapWorld.center, mapBase, mapWorld.size * mapBase); else DrawMapBase(content);
+            if (built != null && !(view == "west" && file != null)) MapArt.Lay(built, content, mapWorld.center, mapBase); else if (away) LayBits(file.Bits, content, mapWorld.center, mapBase, mapWorld.size * mapBase); else DrawMapBase(content);
             Took("ground");
 
             mapOverlay = Ui.Rect("Overlay", pane);
             Ui.Place(mapOverlay, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(vw, vh));
+            BuildWestRegions(frame.transform);
             foreach (var (name, at) in districts)
             {
                 var t = Ui.Label("District", mapOverlay, name.ToUpperInvariant(), 26, new Color(1, 1, 1, 0.85f), true);
@@ -355,7 +356,7 @@ namespace PocketPet
                 {
                     if (k == 0) mapPad.ZoomBy(1.8f, Vector2.zero);
                     else if (k == 1) mapPad.ZoomBy(1 / 1.8f, Vector2.zero);
-                    else if (k == 2) { if (!MeOnMap(mapView)) OpenMap(); else FlyTo(Flat2(MapMe), Mathf.Max(mapPad.TargetZoom, away ? 6.4f : 3.2f)); }
+                    else if (k == 2) { if (!MeOnMap(mapView)) OpenMap(); else FlyTo(Flat2(MapMe), Mathf.Max(mapPad.TargetZoom, mapView == "west" ? 4 * WestClose : away ? 6.4f : 3.2f)); }
                     else mapPad.FlyTo(Vector2.zero, 1);
                 }, out var img);
                 Ui.Place(img.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -i * 72), new Vector2(60, 60));
@@ -373,7 +374,7 @@ namespace PocketPet
             mapPad = pane.gameObject.AddComponent<MapPad>();
             mapPad.Init(pane, content, new Vector2(vw, vh), mapWorld.size * mapBase);
             // A country is twice as wide as home: let the map come just as close to the street.
-            float close = away ? 2 : 1;
+            float close = view == "west" ? WestClose : away ? 2 : 1;
             mapPad.MaxZoom *= close;
             mapPad.Tapped += MapTapped;
             mapPad.Moved += MapRefresh;
@@ -639,7 +640,7 @@ namespace PocketPet
 
             // Pins, then labels by priority with no overlaps.
             labelBoxes.Clear();
-            float dot = Mathf.Lerp(18, 48, Mathf.InverseLerp(0.8f, 2.6f, ppm));   // colored dots from far away, pictures up close
+            float dot = Mathf.Lerp(mapView == "west" && ppm < 0.3f ? 12 : 18, 48, Mathf.InverseLerp(0.8f, 2.6f, ppm));   // colored dots from far away, pictures up close
             var order = new List<MapPlace>();
             foreach (var p in mapPlaces)
             {
@@ -656,8 +657,9 @@ namespace PocketPet
                 labelBoxes.Add(new Rect(v - Vector2.one * dot / 2, Vector2.one * dot));
                 order.Add(p);
             }
+            bool whole = WestRegionLabels(ppm, In);   // the whole West at a glance: its regions, not a hundred street corners
             // Districts fade out as you zoom in, and slide aside so they never cover a pin.
-            float da = Mathf.InverseLerp(2.4f, 1.3f, ppm);
+            float da = whole ? 0 : Mathf.InverseLerp(2.4f, 1.3f, ppm);
             foreach (var (t, w) in mapDistricts)
             {
                 var v = W2V(w);
@@ -679,7 +681,7 @@ namespace PocketPet
             }
             order.Sort((a, b) => a == b ? 0 : a == mapSel ? -1 : b == mapSel ? 1 : a.Prio != b.Prio ? a.Prio.CompareTo(b.Prio) : (a.At - Flat2(MapMe)).sqrMagnitude.CompareTo((b.At - Flat2(MapMe)).sqrMagnitude));
             // Only the important names when zoomed far out; everything once you're close.
-            int maxPrio = ppm < 1.1f ? 2 : ppm < 1.8f ? 4 : 9;
+            int maxPrio = whole ? 1 : ppm < 1.1f ? 2 : ppm < 1.8f ? 4 : 9;
             foreach (var p in order)
             {
                 if (p.Prio > maxPrio && p != mapSel && mapFilter == "All") continue;
@@ -730,7 +732,7 @@ namespace PocketPet
 
             // Scale bar: a round distance about 110 points long.
             float meters = 110 / ppm;
-            float[] nice = { 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000 };
+            float[] nice = { 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000 };
             float pick = nice[nice.Length - 1];
             foreach (var n in nice) if (n >= meters * 0.6f) { pick = n; break; }
             mapScaleBar.sizeDelta = new Vector2(pick * ppm, 4);
@@ -803,7 +805,7 @@ namespace PocketPet
                 float dist = (place.At - me2).magnitude; string far = !here ? "" : dist < 1000 ? Mathf.RoundToInt(dist) + " m" : (dist / 1000).ToString("0.0") + " km";
                 if (place.Own != null)
                 {
-                    var card = PhotoCard(mapList, i % cols * (cw + 10), i / cols * (ch + 10), cw, ch, PhotoOf(place.Own), ArtOf(place.Own), ColorOf(place.Own), false, () => { mapDrop = null; ShowPicked(place); FlyTo(place.At, Mathf.Max(mapPad.TargetZoom, mapView != "" ? 9f : 4f)); });
+                    var card = PhotoCard(mapList, i % cols * (cw + 10), i / cols * (ch + 10), cw, ch, PhotoOf(place.Own), ArtOf(place.Own), ColorOf(place.Own), false, () => { mapDrop = null; ShowPicked(place); FlyTo(place.At, Mathf.Max(mapPad.TargetZoom, mapView == "west" ? 4 * WestClose : mapView != "" ? 9f : 4f)); });
                     CardWords(card, place.Name, place.ForSale ? ShortCash(place.Own.Price) : far, 17);
                     if (place.Mine) Pic(card, "key", cw - 40, 8, 30);
                     y = (i / cols + 1) * (ch + 10);
@@ -819,7 +821,7 @@ namespace PocketPet
                 Ui.Place(dl.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 5), new Vector2(cw - 12, 18));
                 var b = tile.gameObject.AddComponent<Button>();
                 b.transition = Selectable.Transition.None;
-                b.onClick.AddListener(() => { Sfx("ui_click_002", 0.4f); mapDrop = null; ShowPicked(place); FlyTo(place.At, Mathf.Max(mapPad.TargetZoom, mapView != "" ? 9f : 4f)); });
+                b.onClick.AddListener(() => { Sfx("ui_click_002", 0.4f); mapDrop = null; ShowPicked(place); FlyTo(place.At, Mathf.Max(mapPad.TargetZoom, mapView == "west" ? 4 * WestClose : mapView != "" ? 9f : 4f)); });
                 y = (i / cols + 1) * (ch + 10);
             }
             mapList.sizeDelta = new Vector2(0, y);

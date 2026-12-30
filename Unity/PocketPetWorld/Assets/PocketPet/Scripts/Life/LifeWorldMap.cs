@@ -127,6 +127,9 @@ namespace PocketPet
                     Prio = mine ? 0 : own != null ? 6 : p.cat == "Fun" ? 2 : p.cat == "Now" ? 5 : 4,
                 });
             }
+            // What you own there without a pin in the file (the cliff house).
+            foreach (var own in EveryPlace)
+                if (own.Land == mapView && Owns(own) && !list.Exists(p => p.Own == own) && DoorOf(own, out var at, out _)) list.Add(new MapPlace { At = Flat2(at), Go = at, Name = own.Name, Cat = own.Group == "Homes" ? "Home" : "Shops", Own = own, Mine = true, Color = Hud.Mint });
             return list;
         }
 
@@ -157,10 +160,11 @@ namespace PocketPet
             for (int i = 0; i < 4; i++) { var d = Ui.Panel("Dot", phone.transform, Color.white, false, 6f); d.raycastTarget = false; At(d.rectTransform, 16 + i % 2 * 17, 16 + i / 2 * 17, 13, 13); }
             Pic(Box(card, 106, 18, 72, 62, Panel1, OpenWorldMap).transform, "world-map", 13, 8, 46);
             float x = 192;
-            foreach (var land in new[] { "", "italy", "sweden" })
+            // Only the one you are looking at says its name: the others are flags, so all of them fit.
+            foreach (var land in new[] { "", "west", "italy", "sweden" })
             {
                 var l = land; int n = EveryPlace.FindAll(p => Nation(p.Land) == l && Owns(p)).Count;
-                x += LandChip(card, x, 18, l, LandName(l), n, Nation(mapView) == l, () => OpenMap(l));
+                x += LandChip(card, x, 18, l, Nation(mapView) == l ? LandName(l) : "", n, Nation(mapView) == l, () => OpenMap(l));
             }
             if (Nation(mapView) == "sweden") LandChip(card, x, 18, "norrland", "North", -1, mapView == "norrland", () => OpenMap(mapView == "norrland" ? "sweden" : "norrland"));
             // Pictures that pick what the map shows.
@@ -257,7 +261,7 @@ namespace PocketPet
             var body = PhonePage("The world", "world-map", () => OpenMap());
             var sea = Box(body, 0, 0, PhoneW, PhoneH, Shapes.Hex("#2A5F8C")); sea.gameObject.AddComponent<Mask>();
             // Soft rings of shallower water, so it reads as an ocean.
-            foreach (var (x, y, d) in new[] { (330f, 330f, 900f), (1200f, 160f, 620f), (1230f, 480f, 620f) }) { var ring = Ui.Panel("Shallow", sea.transform, new Color(0.45f, 0.75f, 0.92f, 0.16f), true); ring.type = Image.Type.Simple; ring.raycastTarget = false; At(ring.rectTransform, x - d / 2, y - d / 2, d, d); }
+            foreach (var (x, y, d) in new[] { (480f, 330f, 1150f), (1240f, 160f, 620f), (1270f, 480f, 620f) }) { var ring = Ui.Panel("Shallow", sea.transform, new Color(0.45f, 0.75f, 0.92f, 0.16f), true); ring.type = Image.Type.Simple; ring.raycastTarget = false; At(ring.rectTransform, x - d / 2, y - d / 2, d, d); }
             void Arc(Vector2 a, Vector2 b, float bow, bool mine)
             {
                 var side = new Vector2(-(b - a).y, (b - a).x).normalized * bow; int n = Mathf.RoundToInt((b - a).magnitude / 24);
@@ -269,7 +273,7 @@ namespace PocketPet
                 var m = (a + b) / 2 + side; Pic(sea.transform, "airplane", m.x - 24, m.y - 24, 48);
             }
             string trip = Trip?.Land; bool To(string l) => trip != null && Nation(trip) == l;
-            Arc(new Vector2(600, 230), new Vector2(980, 160), -60, To("sweden") && Save.abroad == ""); Arc(new Vector2(600, 420), new Vector2(980, 490), 60, To("italy") && Save.abroad == ""); Arc(new Vector2(1270, 270), new Vector2(1270, 380), -40, false);
+            Arc(new Vector2(1000, 230), new Vector2(1160, 160), -40, To("sweden") && Save.abroad == ""); Arc(new Vector2(1000, 420), new Vector2(1160, 490), 40, To("italy") && Save.abroad == ""); Arc(new Vector2(1370, 270), new Vector2(1370, 380), -40, false);
             void Island(string land, float x, float y, float w, float h)
             {
                 var mine = EveryPlace.FindAll(p => Nation(p.Land) == land && Owns(p)); bool here = Nation(Save.abroad) == land;
@@ -284,7 +288,7 @@ namespace PocketPet
                 Flag(c, land, 18, h - 60, 57); Words(c, LandName(land), 90, h - 64, w - 200, 46, 34, Color.white);
                 var tag = Box(c, w - 156, h - 64, 140, 46, here ? Hud.Mint : new Color(0.06f, 0.08f, 0.14f, 0.88f)); Words(tag.transform, here ? "You're here" : mine.Count + " yours", 8, 0, 124, 46, 20, here ? Hud.Ink : Color.white, TextAnchor.MiddleCenter);
             }
-            Island("", 40, 60, 560, 520); Island("sweden", 980, 24, 580, 250); Island("italy", 980, 370, 580, 250);
+            WestRoadLink(sea.transform, trip == "west"); Island("west", 24, 90, 500, 460); Island("", 600, 90, 400, 460); Island("sweden", 1160, 24, 416, 250); Island("italy", 1160, 370, 416, 250);
         }
     }
 }

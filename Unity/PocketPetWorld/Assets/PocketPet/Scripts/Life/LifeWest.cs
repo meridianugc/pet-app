@@ -14,14 +14,19 @@ namespace PocketPet
         static readonly Dictionary<string, float> WestSlow = new Dictionary<string, float>();
         bool westWhole; public static float WestWorst; public int WestUp { get; private set; }
 
+        /// Everywhere worth finding, in shore metres. The map file (Maps/west.json) has the same list: bake it again when this changes.
+        static void WestSpots(System.Action<string, float, float, float, float> spot)
+        {
+            spot("Santa Monica Pier", 0, West.PierY, -60, 270); spot("Pacific Wheel", 14, West.PierY, -200, 90); spot("Venice Boardwalk", 790, 0, -7, 270); spot("Venice Canals", 950, 0, 107, 270); spot("Third Street Promenade", -120, West.TownY, 214, 0); spot("Santa Monica Place", -28, West.TownY, 208.8f, 0); MalibuSpots(spot); LaSpots(spot); DesertSpots(spot); TexasSpots(spot); MountainSpots(spot); spot("Palisades Village", -1295, West.BluffY, 250, 0); spot("Palisades Park", -350, West.TownY, 50, 270); spot("Pacific Palisades", -1300, West.BluffY, West.C(-1300) + 78, 270); spot("Will Rogers Beach", -1100, 0, West.C(-1100) - 60, 270);
+        }
+
         /// Lays out the land (instant), then makes the ground and the far city, a little at a time.
         IEnumerator BuildWest(Abroad.Land land)
         {
             if (land.Root == null) { land.Root = new GameObject("The West").transform; land.Root.SetParent(transform, false); }
             land.Root.gameObject.SetActive(Abroad.Here == land); land.Built = true; westWhole = false;
             West.Plan(land); land.Arrive = West.W(14, West.TownY, 57); land.ArriveYaw = 270; Town.PlanWest();
-            void Spot(string n, float x, float y, float z, float yaw) => land.Spots.Add((n, West.W(x, y, z), yaw));
-            Spot("Santa Monica Pier", 0, West.PierY, -60, 270); Spot("Pacific Wheel", 14, West.PierY, -200, 90); Spot("Venice Boardwalk", 790, 0, -7, 270); Spot("Venice Canals", 950, 0, 107, 270); Spot("Third Street Promenade", -120, West.TownY, 214, 0); Spot("Santa Monica Place", -28, West.TownY, 208.8f, 0); MalibuSpots(Spot); LaSpots(Spot); DesertSpots(Spot); TexasSpots(Spot); MountainSpots(Spot); Spot("Palisades Village", -1295, West.BluffY, 250, 0); Spot("Palisades Park", -350, West.TownY, 50, 270); Spot("Pacific Palisades", -1300, West.BluffY, West.C(-1300) + 78, 270); Spot("Will Rogers Beach", -1100, 0, West.C(-1100) - 60, 270);
+            WestSpots((n, x, y, z, yaw) => land.Spots.Add((n, West.W(x, y, z), yaw)));
             WireCliffHouse(land);
             yield return Town.WestGround(land.Root); westWhole = true;
         }

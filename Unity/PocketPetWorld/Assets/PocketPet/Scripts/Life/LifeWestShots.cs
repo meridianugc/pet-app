@@ -91,6 +91,7 @@ namespace PocketPet
             if (!Save.carClaimed) { ClaimCar(); Hud.CloseModal(); }
             CameraRig.ThirdPerson = true; yield return new WaitForSecondsRealtime(3f);
             if (OnlyShots == "westdrive") yield return WestDriveTour(snap, Note);
+            else if (OnlyShots == "westmap") yield return WestMapShots(snap, Note);
             else if (OnlyShots == "westmem") yield return WestMemory(Note);
             else if (OnlyShots == "westski") yield return WestSkiTour(snap, Note);
             else if (OnlyShots == "weststudio") yield return StudioTour(snap, Note);
