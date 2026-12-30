@@ -74,7 +74,7 @@ namespace PocketPet
             if (!OnContract) return; LakeGone();
             EndMission(); ClearSquad(); ClearFoes(); KiteGone(); RadioGone(); NoOpenings(); plateUntil = 0; deaf = 0; gogglesOn = false; Save.armor = Mathf.Min(Save.armor, armorHome);
             if (karsaDust != null) Destroy(karsaDust.gameObject); if (karsaSmoke != null) Destroy(karsaSmoke.gameObject); karsaDust = karsaSmoke = null;
-            Deployed = false; OnContract = false; gunOut = false; firing = false; reloadUntil = 0;
+            Deployed = false; OnContract = false; gunOut = false; firing = false; crouched = false; reloadUntil = 0;
             if (deployVest != null) { deployVest.GetComponent<Vests>().Off(); deployVest = null; }
             ReturnIssuedGun(); WarLight.End(); Dash.NoWarMap(); TakeDown(ref karsa); deployMap = null;
             ArmyKit.Clear(You.Look); You.Restyle(Save); You.Hands?.Restart(); You.ResetAll();

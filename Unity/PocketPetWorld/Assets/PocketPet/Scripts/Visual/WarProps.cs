@@ -58,7 +58,7 @@ namespace PocketPet
             var d = file.bytes; int o = 4; int Int() { int v = System.BitConverter.ToInt32(d, o); o += 4; return v; }
             for (int n = Int(); n > 0; n--)
             {
-                int len = d[o++]; string name = System.Text.Encoding.ASCII.GetString(d, o, len); o += len; var list = new List<(int, Mesh)>();
+                int len = d[o++]; string name = System.Text.Encoding.ASCII.GetString(d, o, len); o += len; var list = new List<(int, Mesh)>(); bool door = name.StartsWith("door"); float old = name == "doorwood" ? 0.62f : 1;      // a door hangs in the wall, under balconies, and is years old
                 for (int k = d[o++]; k > 0; k--)
                 {
                     int kind = d[o++], corners = Int(), count = Int(); var v = new Corner[corners]; var lo = Vector3.one * 1e9f; var hi = -lo;
@@ -66,8 +66,8 @@ namespace PocketPet
                     {
                         var p = new Vector3(System.BitConverter.ToSingle(d, o), System.BitConverter.ToSingle(d, o + 4), System.BitConverter.ToSingle(d, o + 8)); lo = Vector3.Min(lo, p); hi = Vector3.Max(hi, p);
                         // Open air on every side: as much sky as the middle of the street gets, a little less from below, and the sun wherever nothing stands in its way.
-                        float up = (sbyte)d[o + 13] / 127f; byte low = (byte)Mathf.RoundToInt(Mathf.Lerp(112, 142, up * 0.5f + 0.5f));
-                        v[i] = new Corner { At = p, Nx = (sbyte)d[o + 12], Ny = (sbyte)d[o + 13], Nz = (sbyte)d[o + 14], Way = (sbyte)d[o + 15], Tint = new Color32(d[o + 16], d[o + 17], d[o + 18], 255), Light = new Color32(low, (byte)(low - 4), (byte)(low - 8), 255) };
+                        float up = (sbyte)d[o + 13] / 127f; byte low = (byte)Mathf.RoundToInt(Mathf.Lerp(112, 142, up * 0.5f + 0.5f) * (door ? 0.7f : 1));
+                        v[i] = new Corner { At = p, Nx = (sbyte)d[o + 12], Ny = (sbyte)d[o + 13], Nz = (sbyte)d[o + 14], Way = (sbyte)d[o + 15], Tint = new Color32((byte)(d[o + 16] * old), (byte)(d[o + 17] * old * 0.96f), (byte)(d[o + 18] * old * 0.9f), 255), Light = new Color32(low, (byte)(low - 4), (byte)(low - 8), 255) };
                     }
                     var ix = new ushort[count]; System.Buffer.BlockCopy(d, o, ix, 0, count * 2); o += count * 2;
                     var mesh = new Mesh { name = "War " + name }; mesh.SetVertexBufferParams(corners, Layout); mesh.SetVertexBufferData(v, 0, 0, corners); mesh.SetIndexBufferParams(count, IndexFormat.UInt16); mesh.SetIndexBufferData(ix, 0, 0, count);
