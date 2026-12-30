@@ -115,6 +115,19 @@ namespace PocketPet
         /// Which way you face coming out of the elevator.
         public float LiftOut => Yaw;
 
+        /// Could you see in under the roof from here? Only down the ramp from in front, or from the edge of the cut: from
+        /// anywhere else the street, the ramp's own crest or the wall round it is in the way. Generous by a good few steps.
+        public bool LooksIn(Vector3 eye)
+        {
+            var q = Local(eye); float h = eye.y - Origin.y, low = -Ceiling;
+            if (h < -0.6f) return true;                                 // on the ramp or in the hall
+            if (q.y > Roof + 1.5f) return false;                        // behind the doorway
+            h += 0.3f;
+            if (RampA - q.y > 3 + h * (Roof - RampA) / low) return false;       // so far back that the crest hides the doorway
+            float beside = Mathf.Abs(q.x - RampX) - Wall;
+            return q.y < RampA || beside < 3 + Mathf.Max(0, h - 0.85f) * Wall * 2 / (0.85f + low);
+        }
+
         /// How high the ramp is at z.
         public float Floor(float z) => z <= RampA ? 0 : z >= RampB ? -Deep : -Deep * Town.WayEase((z - RampA) / (RampB - RampA));
         float FloorAt(Vector2 q) => ramp.Contains(q) ? Floor(q.y) : -Deep;
