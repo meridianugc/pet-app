@@ -114,7 +114,10 @@ namespace PocketPet
             // The street: a P on a post, and nothing standing in the driveway.
             Sign(g.TransformPoint(V(X - W - 1.3f, 2.0f, 0.4f)), 180 + b.Yaw, "P", "#2F6BFF", 0.8f, 0.8f, g); Shapes.Box(g, V(X - W - 1.3f, 0.8f, 0.48f), V(0.1f, 1.6f, 0.1f), dark, "P post");
             if (!b.Far) Map.Add((b.OnMap(Rect.MinMaxRect(X - W, street, X + W, b.Roof)), MapRoad, 4));
-            k.Build(g, "Garage ramp", true, true); paint.Build(g, "Ramp paint", false, true);
+            // What's thin or lies down in the cut is left out from far off, like anything else its size: made of one shape
+            // from top to bottom it would count as big and show from a kilometer away.
+            foreach (var r in k.Build(g, "Garage ramp", true, true).GetComponentsInChildren<MeshRenderer>()) if (r.sharedMaterial == conc || r.sharedMaterial == dark || r.sharedMaterial == gold || r.sharedMaterial == yellow || r.sharedMaterial == steel) r.gameObject.layer = Reach.Detail;
+            foreach (var r in paint.Build(g, "Ramp paint", false, true).GetComponentsInChildren<MeshRenderer>()) r.gameObject.layer = Reach.Detail;
             g.gameObject.AddComponent<BasementView>().Set(b, accentHex);
 
             // Halls with the same look are one shape, made once. Each is only there while you're near its ramp.
@@ -298,12 +301,14 @@ namespace PocketPet
             if (!Mathf.Approximately(next, Open)) Slide(next);
             lamp.enabled = hall.enabled = here; if (here) lamp.transform.position = new Vector3(v.x, Mathf.Max(v.y, B.Origin.y - B.Deep) + Mathf.Min(3, B.Clear - 0.5f), v.z);
             // Made one a frame when you first come near.
-            var flat = v - B.World(B.RampX, 0, B.RampA); flat.y = 0; bool show = here || flat.magnitude < 40; Wake(here || flat.magnitude < HallShown);
+            var flat = v - B.World(B.RampX, 0, B.RampA); flat.y = 0; bool near = here || flat.magnitude < 40;
+            var eye = Camera.main != null ? Camera.main.transform.position : v;
+            bool show = here || Hold.HasValue || Basement.Riding || flat.magnitude < HallShown && (B.LooksIn(v) || B.LooksIn(eye)); Wake(show && (here || flat.magnitude < HallShown));
             for (int i = 0; i < B.Bays.Length; i++)
             {
                 if (!B.Visitor(i)) continue;
-                if (!cars.TryGetValue(i, out var car)) { if (!show) continue; cars[i] = GarageView.StandIn(transform, B.Id * 7 + i * 31, i, B.BaySpot(i), B.BayYaw(i)); return; }
-                if (car != null && car.activeSelf != show) car.SetActive(show);
+                if (!cars.TryGetValue(i, out var car)) { if (!near) continue; cars[i] = GarageView.StandIn(transform, B.Id * 7 + i * 31, i, B.BaySpot(i), B.BayYaw(i)); return; }
+                if (car != null && car.activeSelf != (show && near)) car.SetActive(show && near);
             }
         }
     }
