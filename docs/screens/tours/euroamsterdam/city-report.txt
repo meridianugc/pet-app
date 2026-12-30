@@ -1,0 +1,22 @@
+Amsterdam built in 86.0 s, longest frame 2180 ms, 2.11 GB used, 711 MB reserved
+    28 of 28 doors, counters and map spots can be reached
+    spot Dam: 10,40
+    spot Westerkerk: -296,77
+    spot De Wallen: 124,-20
+    spot Begijnhof: -109,-89
+    spot De Waag: 216,80
+    spot Magere Brug: 250,66
+    spot Bloemenmarkt: -40,-131
+    spot Rijksmuseum: 0,-452
+    spot Museumplein: 0,-610
+    spot Vondelpark: -320,-590
+    spot NEMO: 500,250
+    spot Molen De Gooyer: 520,-140
+    spot Zaanse molens: -692,318
+    spot Tulip fields: -760,-330
+    spot Amsterdam Centraal: 0,212
+    spot Amsterdam Schiphol: 50,-1012
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.28 GB used, 808 MB reserved at the end, worst street step 963 ms
+PASS
