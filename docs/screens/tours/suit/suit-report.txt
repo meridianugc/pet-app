@@ -1,27 +1,47 @@
 stands at (-146.00, 12.03, -701.00) facing 180, blocked False
 PASS it's there
-on foot: 2.12 GB, engine 481 of 697 MB, scripts 190 of 230 MB, graphics 0 MB, town shapes 325 of 582 MB
-putting it on took 140 ms
+on foot: 2.09 GB, engine 483 of 695 MB, scripts 178 of 227 MB, graphics 0 MB, town shapes 324 of 582 MB
+putting it on took 72 ms
 PASS wearing it
 land and air map ready after 2 s, deck pictures work True
 PASS walks on the court: Stand at (-146.00, 12.03, -706.50), 4 mph, heat 0.00, ground 12.0
-PASS lifts off: Hover at (-146.00, 83.10, -706.64), 29 mph, heat 0.06, ground 12.0
-PASS cruises near 200 mph: Cruise at (634.05, 85.79, -256.28), 201 mph, heat 0.37, ground 0.0
-far view ready True, over the city 2.56 GB, engine 510 of 729 MB, scripts 215 of 239 MB, graphics 0 MB, town shapes 339 of 582 MB
-2410-city: Cruise at (410.54, 120.00, -171.13), 201 mph, heat 0.32, ground 0.0, draws 6510, triangles 4893k, 67 m clear
-2411-city-helmet: Cruise at (393.67, 95.00, -199.09), 201 mph, heat 0.32, ground 0.0, draws 7403, triangles 5122k, 41 m clear
-2412-turning: Cruise at (515.13, 100.00, 260.26), 201 mph, heat 0.32, ground 52.0, draws 4832, triangles 3999k, 54 m clear
-2413-diving: Cruise at (458.01, 18.18, -181.85), 249 mph, heat 0.32, ground 0.0, draws 2661, triangles 1899k, 33 m clear
-2414-coast-low: Cruise at (238.73, 9.00, -749.57), 201 mph, heat 0.32, ground -1.3, draws 4302, triangles 4404k, 12 m clear
-2415-mountains-helmet: Cruise at (-994.37, 230.00, 151.91), 201 mph, heat 0.32, ground 86.0, draws 1279, triangles 902k, 133 m clear
-2418-city-four-slices: Cruise at (410.54, 120.00, -171.13), 201 mph, heat 0.32, ground 0.0, draws 6577, triangles 5011k, 0 m clear
-2419-helmet-four-slices: Cruise at (393.67, 95.00, -199.09), 201 mph, heat 0.32, ground 0.0, draws 7467, triangles 5249k, 0 m clear
-2416-night: Cruise at (410.54, 110.00, -171.13), 201 mph, heat 0.32, ground 0.0, draws 7063, triangles 5040k, 58 m clear
+PASS lifts off: Hover at (-146.00, 82.89, -706.63), 29 mph, heat 0.06, ground 12.0
+PASS cruises near 200 mph: Cruise at (633.01, 85.58, -256.87), 201 mph, heat 0.37, ground 0.0
+far view ready True, over the city 2.46 GB, engine 506 of 727 MB, scripts 206 of 247 MB, graphics 0 MB, town shapes 340 of 582 MB
+2410-city: Cruise at (410.54, 120.00, -171.13), 201 mph, heat 0.32, ground 0.0, draws 6782, triangles 4900k, 67 m clear
+2411-city-helmet: Cruise at (393.67, 95.00, -199.09), 201 mph, heat 0.32, ground 0.0, draws 6958, triangles 5078k, 41 m clear
+2412-turning: Cruise at (515.13, 100.00, 260.26), 201 mph, heat 0.32, ground 52.0, draws 4850, triangles 4004k, 54 m clear
+2413-diving: Cruise at (458.01, 18.18, -181.85), 249 mph, heat 0.32, ground 0.0, draws 2558, triangles 1917k, 33 m clear
+2414-coast-low: Cruise at (238.73, 9.00, -749.57), 201 mph, heat 0.32, ground -1.3, draws 4254, triangles 4398k, 12 m clear
+2415-mountains-helmet: Cruise at (-994.37, 230.00, 151.91), 201 mph, heat 0.32, ground 86.0, draws 1324, triangles 889k, 133 m clear
+fast rounds begin 2.63 GB, engine 504 of 748 MB, scripts 212 of 260 MB, graphics 0 MB, town shapes 279 of 582 MB
+  round 1 at (447, 150, -424): 201 mph, 2.54 GB, engine 539 of 748 MB, scripts 215 of 265 MB, graphics 0 MB, town shapes 239 of 582 MB, draws 2968, triangles 3174k
+  round 1 at (721, 150, 189): 201 mph, 2.59 GB, engine 544 of 748 MB, scripts 228 of 265 MB, graphics 0 MB, town shapes 213 of 582 MB, draws 2516, triangles 3211k
+  round 1 at (1391, 150, 206): 201 mph, 2.54 GB, engine 528 of 748 MB, scripts 231 of 267 MB, graphics 0 MB, town shapes 200 of 582 MB, draws 1282, triangles 1614k
+  round 1 at (2741, 150, 568): 201 mph, 2.33 GB, engine 504 of 748 MB, scripts 229 of 268 MB, graphics 0 MB, town shapes 92 of 582 MB, draws 213, triangles 130k
+  round 1 at (1603, 150, -227): 201 mph, 2.38 GB, engine 536 of 748 MB, scripts 223 of 260 MB, graphics 0 MB, town shapes 102 of 582 MB, draws 5396, triangles 5400k
+  round 1 at (421, 150, -566): 201 mph, 2.49 GB, engine 545 of 748 MB, scripts 216 of 268 MB, graphics 0 MB, town shapes 161 of 582 MB, draws 3766, triangles 3428k
+  round 1 at (-484, 150, -509): 201 mph, 2.46 GB, engine 547 of 764 MB, scripts 235 of 268 MB, graphics 0 MB, town shapes 117 of 582 MB, draws 1646, triangles 1708k
+  round 1 at (-675, 150, 90): 201 mph, 2.49 GB, engine 539 of 764 MB, scripts 223 of 268 MB, graphics 0 MB, town shapes 95 of 582 MB, draws 2499, triangles 2599k
+  round 1 at (-116, 150, 277): 201 mph, 2.51 GB, engine 551 of 764 MB, scripts 227 of 268 MB, graphics 0 MB, town shapes 80 of 582 MB, draws 4734, triangles 4948k
+  round 2 at (477, 150, -335): 201 mph, 2.54 GB, engine 550 of 764 MB, scripts 240 of 271 MB, graphics 0 MB, town shapes 106 of 582 MB, draws 2054, triangles 2215k
+  round 2 at (732, 150, 194): 201 mph, 2.61 GB, engine 546 of 764 MB, scripts 210 of 275 MB, graphics 0 MB, town shapes 129 of 582 MB, draws 2433, triangles 3004k
+  round 2 at (1377, 150, 209): 201 mph, 2.57 GB, engine 548 of 764 MB, scripts 209 of 275 MB, graphics 0 MB, town shapes 139 of 582 MB, draws 1375, triangles 1650k
+  round 2 at (2727, 150, 573): 201 mph, 2.39 GB, engine 512 of 764 MB, scripts 225 of 275 MB, graphics 0 MB, town shapes 70 of 582 MB, draws 244, triangles 197k
+  round 2 at (1606, 150, -225): 201 mph, 2.46 GB, engine 531 of 764 MB, scripts 219 of 265 MB, graphics 0 MB, town shapes 91 of 582 MB, draws 5310, triangles 5469k
+  round 2 at (423, 150, -566): 201 mph, 2.53 GB, engine 546 of 764 MB, scripts 229 of 271 MB, graphics 0 MB, town shapes 163 of 582 MB, draws 3741, triangles 3419k
+  round 2 at (-482, 150, -509): 201 mph, 2.52 GB, engine 540 of 764 MB, scripts 208 of 277 MB, graphics 0 MB, town shapes 125 of 582 MB, draws 1657, triangles 1712k
+  round 2 at (-675, 150, 89): 201 mph, 2.54 GB, engine 554 of 764 MB, scripts 217 of 277 MB, graphics 0 MB, town shapes 88 of 582 MB, draws 2497, triangles 2593k
+  round 2 at (-116, 150, 277): 201 mph, 2.56 GB, engine 554 of 764 MB, scripts 222 of 277 MB, graphics 0 MB, town shapes 78 of 582 MB, draws 4668, triangles 4945k
+FAIL a second fast round takes no more memory than the first: 2.63 GB at first, 2.51 after one, 2.56 after two, 2.63 at most
+2418-city-four-slices: Cruise at (410.54, 120.00, -171.13), 201 mph, heat 0.32, ground 0.0, draws 5701, triangles 5141k, 0 m clear
+2419-helmet-four-slices: Cruise at (393.67, 95.00, -199.09), 201 mph, heat 0.32, ground 0.0, draws 7137, triangles 5217k, 0 m clear
+2416-night: Cruise at (410.54, 110.00, -171.13), 201 mph, heat 0.32, ground 0.0, draws 6922, triangles 5016k, 58 m clear
 PASS lands on a roof: Stand at (514.55, 60.60, 204.68), 0 mph, heat 0.16, ground 60.6, roof filed at 57.5, deck known True, 1.2 s
-PASS walks about up there: Hover at (517.54, 60.60, 212.90), 23 mph, heat 0.00, ground 3.6
+PASS walks about up there: Hover at (517.55, 60.60, 212.91), 23 mph, heat 0.00, ground 3.6
 PASS no getting out on a roof
-off the edge or at a wall: Cruise at (518.66, 60.60, 215.96), 41 mph, heat 0.00, ground 0.0
-PASS the jets catch you: Hover at (520.36, 60.60, 220.64), 0 mph, heat 0.00, ground 0.0
+off the edge or at a wall: Cruise at (518.66, 60.60, 215.97), 41 mph, heat 0.00, ground 0.0
+PASS the jets catch you: Hover at (520.37, 60.60, 220.65), 0 mph, heat 0.00, ground 0.0
 PASS a wall throws you back: Hover at (1120.30, 106.74, 156.19), 21 mph, heat 0.30, ground 0.0, wall at 195, crack 0.99
 PASS no way in at a walking pace: Hover at (1120.30, 106.74, 158.00), 0 mph, heat 0.32, ground 0.0
 PASS flat out it overheats in 15 to 45 s: 44 s
@@ -31,7 +51,7 @@ PASS walls stop you on foot: Stand at (691.38, 0.50, -167.04), 0 mph, heat 0.00,
 PASS suitGoals targets: 7 of 9
   Splinters in the air 7
 PASS every Splinter finds its target: 7 hit of 7 marked, 1.8 s
-  draws 285, triangles 67k, 2.58 GB, engine 511 of 795 MB, scripts 214 of 258 MB, graphics 0 MB, town shapes 88 of 582 MB
+  draws 287, triangles 67k, 2.55 GB, engine 542 of 836 MB, scripts 208 of 257 MB, graphics 0 MB, town shapes 87 of 582 MB
 PASS doesn't sink: Hover at (-150.00, 0.30, -900.00), 0 mph, heat 0.00, ground -1.3
 skimming: Cruise at (83.88, 4.00, -900.00), 201 mph, heat 0.16, ground -1.3
 PASS the manor's glass stops you: Hover at (-160.35, 14.00, -743.00), 22 mph, heat 0.34, ground 12.1
@@ -40,8 +60,8 @@ PASS comes round at the edge: Cruise at (95.54, 164.00, 2349.68), 201 mph, heat 
 PASS lands in the court: Stand at (-146.00, 12.03, -701.00), 0 mph, heat 0.00, ground 12.0
 PASS can get out here
 PASS out of it: you at (-146.00, 12.03, -702.60), suit at (-146.00, 12.03, -701.00), view 700
-back on foot: 2.30 GB, engine 516 of 795 MB, scripts 219 of 238 MB, graphics 0 MB, town shapes 191 of 582 MB
-after three more times: 2.40 GB, engine 541 of 795 MB, scripts 264 of 279 MB, graphics 0 MB, town shapes 211 of 582 MB
+back on foot: 2.33 GB, engine 550 of 836 MB, scripts 221 of 257 MB, graphics 0 MB, town shapes 190 of 582 MB
+after three more times: 2.42 GB, engine 581 of 836 MB, scripts 291 of 291 MB, graphics 0 MB, town shapes 204 of 582 MB
 PASS it's put away when you leave
-walked away: 2.39 GB, engine 506 of 795 MB, scripts 140 of 306 MB, graphics 0 MB, town shapes 286 of 582 MB
-ALL PASS
+walked away: 2.44 GB, engine 538 of 866 MB, scripts 175 of 328 MB, graphics 0 MB, town shapes 289 of 582 MB
+1 FAILED
