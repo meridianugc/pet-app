@@ -25,7 +25,7 @@ namespace PocketPet
                     float s = Mathf.Clamp(to - (part + i) * Step, from, to); var c = r.At(s, out _); var d = r.Dir(s - 3) + r.Dir(s + 3); d.y = 0; d.Normalize(); var right = V(d.z, 0, -d.x);
                     for (int j = 0; j < lat.Count; j++) { var q = c + right * lat[j]; float a = Mathf.Abs(lat[j]); q.y = a < H + 0.5f ? c.y - 0.35f : West.Ground(q.x, q.z) - (a > 80 ? (a - 78) * 0.09f : 0.02f); p[i, j] = q; } if (i % 4 == 3) yield return null;
                 }
-                var skin = new LandSkin(); skin.Add(p, (i, j, c, m) => { float a = Mathf.Abs((lat[j] + lat[j + 1]) / 2); return a < H + 0.5f ? WestRoad : a < 15 ? WestShoulder : m.y < 0.86f ? WestCliff : m.y < 0.93f ? WestScree : c.x < -2300 ? WestDesertSand : WestDry; }); skin.Build(holder, "Pass " + part); yield return null;
+                var skin = new LandSkin(); skin.Add(p, (i, j, c, m) => { float a = Mathf.Abs((lat[j] + lat[j + 1]) / 2); return a < H + 0.5f ? WestRoad : a < 15 ? WestShoulder : m.y < 0.86f ? WestCliff : m.y < 0.93f ? WestScree : c.x < -2300 ? WestDesertSand : WestDry; }); skin.Build(holder, "Pass " + part, true); yield return null;
             }
         }
 

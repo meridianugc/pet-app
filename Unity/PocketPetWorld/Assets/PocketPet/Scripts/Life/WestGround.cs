@@ -53,6 +53,7 @@ namespace PocketPet
                         int I = Mathf.Clamp(i, 0, w - 2), J = Mathf.Clamp(j, 0, h - 2); Vector3 a = p[I, J], b = p[I, J + 1], c = p[I + 1, J + 1], d = p[I + 1, J], mid = (a + b + c + d) / 4;
                         if (i != I) mid += (d - a) * (i - I); if (j != J) mid += (b - a) * (j - J); on[i + 1, j + 1] = pick(I, J, mid, Vector3.Cross(c - a, d - b).normalized);
                     }
+                Shade(p, on, w, h);
                 for (int i = 0; i + 1 < w; i++)
                     for (int j = 0; j + 1 < h; j++)
                     {
@@ -63,6 +64,20 @@ namespace PocketPet
                         else { t.Add(k); t.Add(k + 1); t.Add(k + h + 1); t.Add(k); t.Add(k + h + 1); t.Add(k + h); }
                         Blend(on, i, j, m, at, h, flip);
                     }
+            }
+
+            readonly List<Vector3> dark = new List<Vector3>(); readonly List<int> darkAt = new List<int>();
+
+            /// What throws the land's shadow: one plain surface of every other point, a little lower, instead of every ground and every blend of two grounds.
+            void Shade(Vector3[,] p, Material[,] on, int w, int h)
+            {
+                int[] Every(int n) { var l = new List<int>(); for (int i = 0; i < n - 1; i += 2) l.Add(i); l.Add(n - 1); return l.ToArray(); } int[] x = Every(w), z = Every(h); int at = dark.Count;
+                foreach (int i in x) foreach (int j in z) dark.Add(p[i, j] + Vector3.down * 0.3f);
+                for (int i = 0; i + 1 < x.Length; i++) for (int j = 0; j + 1 < z.Length; j++)
+                {
+                    bool whole = true; for (int a = x[i]; a < x[i + 1]; a++) for (int b = z[j]; b < z[j + 1]; b++) if (on[a + 1, b + 1] == null) whole = false; if (!whole) continue;
+                    int k = at + i * z.Length + j, q = k + z.Length; darkAt.Add(k); darkAt.Add(k + 1); darkAt.Add(q + 1); darkAt.Add(k); darkAt.Add(q + 1); darkAt.Add(q);
+                }
             }
 
             readonly List<(int rank, Material m, Material over)> near = new List<(int rank, Material m, Material over)>();
@@ -90,14 +105,19 @@ namespace PocketPet
                 }
             }
 
-            public GameObject Build(Transform parent, string name)
+            public GameObject Build(Transform parent, string name, bool shade = false)
             {
                 var mesh = new Mesh { name = Kit.KitMesh, indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
                 mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, u); if (blended) { while (tint.Count < v.Count) tint.Add(new Color32(255, 0, 0, 255)); mesh.SetColors(tint); } mesh.subMeshCount = parts.Count; int s = 0; var mats = new List<Material>();
                 foreach (var kv in parts) { mesh.SetTriangles(kv.Value, s++); mats.Add(kv.Key); }
                 mesh.RecalculateTangents(); mesh.RecalculateBounds(); MeshPack.Early(mesh);
                 var go = new GameObject(name); go.transform.SetParent(parent, false); go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                var r = go.AddComponent<MeshRenderer>(); r.sharedMaterials = mats.ToArray(); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                var r = go.AddComponent<MeshRenderer>(); r.sharedMaterials = mats.ToArray(); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                if (shade && darkAt.Count > 0)
+                {
+                    var low = new Mesh { name = Kit.KitMesh, indexFormat = dark.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 }; low.SetVertices(dark); low.SetTriangles(darkAt, 0); low.RecalculateNormals(); low.RecalculateBounds(); MeshPack.Early(low);
+                    var s2 = new GameObject(name + " shade"); s2.transform.SetParent(go.transform, false); s2.AddComponent<MeshFilter>().sharedMesh = low; var t = s2.AddComponent<MeshRenderer>(); t.sharedMaterial = WestPaved; t.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                }
                 return go;
             }
         }
@@ -176,7 +196,7 @@ namespace PocketPet
                 }
                 var skin = new LandSkin();
                 skin.Add(p, (i, j, c, n) => c.x > 900 && West.InCanal(c.x, c.z) || step < 5 && c.x < -4100 && West.InLagoon(c.x, c.z - West.C(c.x)) ? null : rows[j] == rows[j + 1] && Mathf.Abs(c.x - West.TubeX) < 27 ? null : West.PassSide(c.x, c.z) < 70 ? null : rows[j + 1] <= 104 && rows[j + 1] > 99 && Mathf.Abs(c.x - West.TubeX) < 27 && rows[j] == rows[j + 1] ? null : WestLand(c, n));
-                made[0] = skin.Build(holder, "Coast " + a);
+                made[0] = skin.Build(holder, "Coast " + a, true);
             }
         }
 

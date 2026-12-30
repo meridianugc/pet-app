@@ -448,6 +448,12 @@ namespace PocketPet
             if (frontNext.Ready) frontNext = null;
         }
 
+        /// Every shop within reach of a spot at once, for tests that only stop for a picture.
+        public void FrontsNow(Vector3 at)
+        {
+            foreach (var f in cityFronts.ToArray()) { float dx = Mathf.Max(f.Area.xMin - at.x, at.x - f.Area.xMax, 0), dz = Mathf.Max(f.Area.yMin - at.z, at.z - f.Area.yMax, 0); if (dx * dx + dz * dz < 95 * 95) while (!f.Ready) PutOut(f); }
+        }
+
         /// One step more of a row: part of a shop's pattern, a shop, or part of the wall details.
         void PutOut(CityFronts f)
         {

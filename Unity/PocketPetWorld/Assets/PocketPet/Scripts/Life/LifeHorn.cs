@@ -219,10 +219,13 @@ namespace PocketPet
 
         IEnumerator FiveCall()
         {
-            yield return Tell(June, Picked("lyle ours") ? "Crane found out about Lyle. He's not driving that car, he's IN it. Go!" : "The real deeds and nine years of cash, in the back of one car. He's running for Oklahoma."); yield return Tell(Me, "Which way?"); yield return Tell(June, "Every way out of Dallas goes through the High Five. Five roads on top of each other. Don't look down.");
+            yield return Tell(June, Picked("lyle ours") ? "Crane found out about Lyle. He's not driving that car, he's IN it. Go!" : "The real deeds and nine years of cash, in the back of one car. He's running for Oklahoma."); yield return Tell(Me, "Which way?"); yield return Tell(June, "Every way out of Dallas goes through the High Five. Five roads on top of each other, ninety feet up. Don't look down.");
         }
 
-        IEnumerator FiveChase() => ChaseCar("the banker", "bl-luxe", "#1F2A24", Known("Reunion Tower"), "Reunion Tower", new[] { Known("Emerald Tower"), Known("Eyeball Plaza"), Known("Deep Ellum"), Known("State Fair of Texas"), Known("Woodall Park"), Known("Reunion Tower") }, 31, "He's seen you! Whoever's driving that thing can DRIVE!");
+        IEnumerator FiveChase() => ChaseCar("the banker", "bl-luxe", "#1F2A24", Known("Reunion Tower"), "Reunion Tower", new[] { Known("Woodall Park"), Shore(-752, 8826), Shore(West.BushX + 4, 8833) }, 31, "He's seen you! Whoever's driving that thing can DRIVE!", new[] { null, West.Through(West.Central.Up, FiveRight(), West.Lbj.Up), West.Through(West.Central.Down, FiveLeft(), West.Lbj.Up) });
+        // Up the 75 and round to the 635; then round the Bush, back down the 75 and over the top of all five.
+        static West.Road FiveRight() => FiveRamp(West.Central.Up, West.Lbj.Up); static West.Road FiveLeft() => FiveRamp(West.Central.Down, West.Lbj.Up);
+        static West.Road FiveRamp(West.Road from, West.Road to) => West.Ramps.Find(r => from.Off(r.P[0].x, r.P[0].z, out _, out _) < 5 && to.Off(r.P[r.P.Count - 1].x, r.P[r.P.Count - 1].z, out _, out _) < 5);
 
         IEnumerator FiveBag()
         {

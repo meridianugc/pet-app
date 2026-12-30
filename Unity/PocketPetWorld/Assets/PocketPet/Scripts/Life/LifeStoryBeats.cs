@@ -150,18 +150,20 @@ namespace PocketPet
         }
 
         /// Run somebody down who's driving for their life. Ram it, or shoot the tires.
-        IEnumerator ChaseCar(string name, string kit, string paint, Vector3 from, string place, Vector3[] run, float top = 27, string shout = null)
+        IEnumerator ChaseCar(string name, string kit, string paint, Vector3 from, string place, Vector3[] run, float top = 27, string shout = null, List<Vector3>[] ways = null)
         {
+            // ways: from each place in run, a line of its own to drive (over a freeway) before it heads for the next.
             pilot = Pilot.None; Goal("racing-car", "Find " + name + ". Take a car", from, place); while (FarFrom(from) > 150) yield return null;
             var c = Curb(from); var car = StoryCar(kit, paint, c.at, c.yaw); goalAt = c.at; ShowWay(); float told = 0; while (!InCar || FarFrom(c.at) > 42) { if (!InCar && FarFrom(c.at) < 30 && Time.time > told) { told = Time.time + 12; GoalText("Get in a car. " + name + " is about to run"); } yield return null; }
             { var back = Curb(c.at - car.transform.forward * 30); Mark(back.at, back.yaw, true); } ClearWaypoint(false, true); if (shout != null) Hud.Say(shout, Hud.Coral, 2.4f); Sfx("skid", 0.4f);
-            int leg = 0; var w = DriveTo(car, run[0], top - 3, true); float lost = 0; bool shot = false; Goal("racing-car", "Stop " + name + ". Ram the car, or shoot the tires"); pilot = Pilot.Chase; pilotFar = 18;
+            int leg = 0; bool high = false; void Next() { if (ways != null && !high && ways[leg] != null) { high = true; return; } high = false; leg++; if (leg >= run.Length) leg = ways != null ? 1 : 0; } var w = DriveTo(car, run[0], top - 3, true); float lost = 0; bool shot = false; Goal("racing-car", "Stop " + name + ". Ram the car, or shoot the tires"); pilot = Pilot.Chase; pilotFar = 18;
             while (w.Health > 0)
             {
-                if (w.There || w.Left < 14) { leg = (leg + 1) % run.Length; w = DriveTo(car, run[leg], top - 3, true); } w.Top = ChaseSpeed(w, top); float d = FarFrom(car.transform.position); lost = d > 170 ? lost + Time.deltaTime : Mathf.Max(0, lost - Time.deltaTime); if (lost > 9) { StoryFail(name + " got away"); yield return null; }
+                if (w.There || w.Left < 14) { Next(); w = high ? DriveAlong(car, ways[leg], top - 3, true) : DriveTo(car, run[leg], top - 3, true); } w.Top = ChaseSpeed(w, top); float d = FarFrom(car.transform.position); lost = d > 170 ? lost + Time.deltaTime : Mathf.Max(0, lost - Time.deltaTime); if (lost > 9) { StoryFail(name + " got away"); yield return null; }
                 if (!shot && hurtCars.TryGetValue(car, out var h) && h.Mine) { shot = true; Tale.style = false; } GoalBar(w.Health / 100, Hud.Coral); yield return null;
             }
-            w.Go = false; GoalBar(-1, default); pilot = Pilot.None; Goal("racing-car", name + " is done running"); Flames.Burn(car.transform.TransformPoint(new Vector3(0, 0.8f, 1.6f)), 0.5f, 60, true, car.transform); while (w.V > 0.2f) yield return null; storyCarAt = car.transform.position; storyCarYaw = car.transform.eulerAngles.y;
+            GoalBar(-1, default); if (high) { Goal("racing-car", "It's rolling down off the freeway. Stay with it"); w.Top = 17; while (!w.There && w.Left > 3) { w.Top = 17; yield return null; } }
+            w.Go = false; pilot = Pilot.None; Goal("racing-car", name + " is done running"); Flames.Burn(car.transform.TransformPoint(new Vector3(0, 0.8f, 1.6f)), 0.5f, 60, true, car.transform); while (w.V > 0.2f) yield return null; storyCarAt = car.transform.position; storyCarYaw = car.transform.eulerAngles.y;
         }
 
         /// Somebody in the seat next to you, people behind you who want them, and somewhere to be.

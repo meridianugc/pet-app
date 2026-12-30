@@ -131,7 +131,7 @@ namespace PocketPet
     {
         void PlanWestFreeways()
         {
-            const int N = 12; float T = West.TownY;
+            const int N = 24; float T = West.TownY;
             void Pieces(string name, West.Road r, West.Freeway f)
             {
                 for (int i = 0; i + 1 < r.P.Count; i += N) { int a = i, b = Mathf.Min(i + N, r.P.Count - 1); float x0 = 1e9f, x1 = -1e9f, z0 = 1e9f, z1 = -1e9f, reach = r.Half + 1; for (int j = a; j <= b; j++) { x0 = Mathf.Min(x0, r.P[j].x); x1 = Mathf.Max(x1, r.P[j].x); z0 = Mathf.Min(z0, r.P[j].z); z1 = Mathf.Max(z1, r.P[j].z); } Put(name, x0 - reach, z0 - reach, x1 + reach, z1 + reach, 1300, T, t => t.FreewaySteps(r, f, a, b)).Hi = 5; }

@@ -137,7 +137,8 @@ TowerHit LookAtWall(TowerLook k, float2 p, float2 w, float3 d, float3 sun, float
     }
 
     // Who has a light on.
-    float share = lerp(0.06 + office * 0.22, k.life.x, night);
+    // Shops have their lights on all day.
+    float share = lerp(max(0.06 + office * 0.22, step(0.9, k.life.x) * 0.92), k.life.x, night);
     // From far away: patches of light, a few rooms each, so a skyline still sparkles instead of going evenly gray.
     float big = exp2(ceil(log2(max(max(w.x / bay, w.y / high) * 2.5, 1))));
     float some = Rnd(floor(cell / big) + big * 1.7) < share * 0.8 ? 1.9 : 0.35;

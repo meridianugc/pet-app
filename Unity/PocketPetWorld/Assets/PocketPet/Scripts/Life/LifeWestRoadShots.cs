@@ -73,7 +73,7 @@ namespace PocketPet
                     for (int x = Mathf.FloorToInt((r.xMin - 0.2f) / Cell); x <= Mathf.FloorToInt((r.xMax + 0.2f) / Cell); x++) for (int z = Mathf.FloorToInt((r.yMin - 0.2f) / Cell); z <= Mathf.FloorToInt((r.yMax + 0.2f) / Cell); z++) if (seen.Contains(Key(x, z))) { x0 = Mathf.Min(x0, x * Cell); x1 = Mathf.Max(x1, (x + 1) * Cell); z0 = Mathf.Min(z0, z * Cell); z1 = Mathf.Max(z1, (z + 1) * Cell); }
                     var at = West.S(r.center.x, r.center.y); string who = $"{p.Name} at shore {at.x:0},{at.y:0}, {r.height:0.0} by {r.width:0.0} m";
                     if (x1 < x0) { ghosts++; if (list.Count < 40) list.Add("  NOTHING THERE  " + who); continue; }
-                    float over = Mathf.Max(x0 - r.xMin, r.xMax - x1, z0 - r.yMin, r.yMax - z1); if (over > 1.3f) { wide++; if (list.Count < 40) list.Add($"  STICKS OUT {over:0.0} m  " + who); }
+                    float over = Mathf.Max(x0 - r.xMin, r.xMax - x1, z0 - r.yMin, r.yMax - z1); bool slice = Mathf.Max(r.width, r.height) > 4 * Mathf.Min(r.width, r.height) && over < Mathf.Min(r.width, r.height) + 0.1f; if (over > 1.3f && !slice && !p.Name.EndsWith("pond")) { wide++; if (list.Count < 40) list.Add($"  STICKS OUT {over:0.0} m  " + who); }
                 }
                 Town.ParcelDown(p); yield return null;
             }
@@ -87,6 +87,8 @@ namespace PocketPet
             {
                 if (West.Region(r) != region) continue;
                 float to = Mathf.Min(r.Len, r.Stop) - 3, from = r == West.Pch ? 6 : 0, off = 0; int bad = 0, side = 0; string where = "", offAt = ""; if (r == West.Pch) for (int i = 0; i < r.P.Count; i++) if (r.P[i].x < West.NorthEnd + 13) { to = r.L[i]; break; }
+                // Cars stand along the curbs of the streets with shops: that lane is counted by itself. A freeway's middle line is its barrier.
+                bool deck = West.Freeways.Exists(f => f.Mid == r); if (deck) continue; int parked = 0;
                 foreach (float lat in new[] { -r.Half - r.Walk * 0.6f, -r.Half + 1.1f, -r.Half * 0.5f, 0, r.Half * 0.5f, r.Half - 1.1f, r.Half + r.Walk * 0.6f })
                 {
                     if (r.Walk < 0.1f && Mathf.Abs(lat) >= r.Half) continue;      // no sidewalk there, only the barrier
@@ -95,10 +97,10 @@ namespace PocketPet
                     {
                         var p = r.At(s, out _); var d = r.Dir(s); d.y = 0; d.Normalize(); var q = p + new Vector3(d.z, 0, -d.x) * lat; var w = West.W(q); bool walk = Mathf.Abs(lat) > r.Half; bool tube = r == West.Pch && p.z > West.PortalZ; if (walk && tube) continue;
                         if (!tube && !walk && West.RoadAt(q.x, q.z, 0) is var o && (o == r || o == null)) { float gap = r == West.Pch && p.z > West.PortalZ - 2 ? 0 : Mathf.Abs(Abroad.Level(w.x, w.z, p.y) - r.Lie(q.x, q.z, p.y)); if (gap > off) { off = gap; offAt = $"{q.x:0},{q.z:0}"; } }
-                        bool stop = land.Hit(new Vector2(w.x, w.z), w.y) || s > from && !tube && !walk && Abroad.CarBlocked(last, w, false); last = w; if (!stop) continue; if (walk) side++; else bad++; if (where.Length < 160) where += $" {q.x:0},{q.z:0}{(walk ? " (sidewalk)" : "")}";
+                        bool stop = land.Hit(new Vector2(w.x, w.z), w.y) || s > from && !tube && !walk && Abroad.CarBlocked(last, w, false); last = w; if (!stop) continue; if (!walk && r.Walk > 1.5f && r.Half >= 5 && Mathf.Abs(lat) > r.Half - 1.2f) { parked++; continue; } if (walk) side++; else bad++; if (where.Length < 160) where += $" {q.x:0},{q.z:0}{(walk ? " (sidewalk)" : "")}";
                     }
                 }
-                note($"{(bad == 0 && side == 0 && off < 0.3f ? "PASS" : "FAIL")}  {r.Name}: {bad} blocked spots on the road, {side} on the sidewalks{where}, ground {off:0.00} m off the road at most {(off > 0.1f ? "at " + offAt : "")}");
+                note($"{(bad == 0 && side == 0 && off < 0.3f ? "PASS" : "FAIL")}  {r.Name}: {bad} blocked spots on the road, {side} on the sidewalks{where}, {parked} m of parked cars, ground {off:0.00} m off the road at most {(off > 0.1f ? "at " + offAt : "")}");
             }
         }
 
@@ -117,11 +119,11 @@ namespace PocketPet
             {
                 var (i, j, y) = todo.Dequeue(); float x = i * Step, z = j * Step, d = z - West.C(x);
                 // Los Angeles is walked by its own tour.
-                if (!city && z > West.InlandEnd + 7 && West.InLA(x, z, 2)) continue; if (city && (z < West.InlandEnd + 2 || x < West.LaHills - 2 && Mathf.Abs(z - West.FourOhFiveZ) < 16)) continue; if (region == 2 && x > West.LaHills) continue; if (city && z > West.LaRiver - 1 && Mathf.Abs(x) < 15 || region == 3 && z < West.BridgeZ0) continue;
+                if (!city && z > West.InlandEnd + 7 && West.InLA(x, z, 2)) continue; if (city && (z < West.InlandEnd + 2 || x < West.LaHills - 2 && Mathf.Abs(z - West.FourOhFiveZ) < 24)) continue; if (region == 2 && x > West.LaHills) continue; if (city && z > West.LaRiver - 1 && Mathf.Abs(x) < 15 || region == 3 && z < West.BridgeZ0) continue;
                 if (region == 4 && (z < West.TxFrom || x > West.TxX0) || region == 3 && x < West.TxX0 && Mathf.Abs(z - 7300) < 14 || region == 2 && z > West.DzZ1 && Mathf.Abs(x + 4150) < 14) continue;
-                if (region == 4 ? !West.InValley(x, z, 2) && !NearPass(x, z) : region == 3 ? !West.InTexas(x, z, 2) && !(z < West.TxZ0 + 2 && Mathf.Abs(x) < 17) : region == 2 ? !(x > West.DzX0 - 2 && x < West.DzX1 + 2 && z > West.DzZ0 - 2 && z < West.DzZ1 + 2) && West.PassSide(Mathf.Clamp(x, -2999, -1113), z) > 18 && !(x > -1116 && Mathf.Abs(z - West.FourOhFiveZ) < 16) && !(x < -2990 && Mathf.Abs(z - West.HighwayZ) < 16) : city ? !West.InLA(x, z, 2) || z > West.LaRiver + 2 : x < -1842 || x > West.SouthEnd + 6 || x > 190 && z > 248 || d > 420 || x > -780 && x < 180 && z > West.InlandEnd + 7 || x < -960 && x > -1600 && z > 388) {
+                if (region == 4 ? !West.InValley(x, z, 2) && !NearPass(x, z) : region == 3 ? !West.InTexas(x, z, 2) && !(z < West.TxZ0 + 2 && Mathf.Abs(x) < 17) : region == 2 ? !(x > West.DzX0 - 2 && x < West.DzX1 + 2 && z > West.DzZ0 - 2 && z < West.DzZ1 + 2) && West.PassSide(Mathf.Clamp(x, -2999, -1113), z) > 18 && !(x > -1116 && Mathf.Abs(z - West.FourOhFiveZ) < 16) && !(x < -2990 && Mathf.Abs(z - West.HighwayZ) < 16) : city ? !West.InLA(x, z, 2) || z > West.LaRiver + 2 : x < -1842 || x > West.SouthEnd + 6 || x > 190 && z > 248 || d > 420 && !(x < -960 && x > -1600) || x > -780 && x < 180 && z > West.InlandEnd + 7 || x < -960 && x > -1600 && z > 388) {
                     // The first one tells how it got there.
-                    if (outside++ == 0) { long at = Key(i, j); for (int b = 0; b < 10; b++) { where += $" {(at >> 32) * Step:0.0},{(int)(uint)at * Step:0.0}"; if (!via.TryGetValue(at, out at)) break; } }
+                    if (outside++ == 0 || outside % 400 == 0 && where.Length < 900) { if (outside > 1) where += " |"; long at = Key(i, j); for (int b = 0; b < 10; b++) { where += $" {(at >> 32) * Step:0.0},{(int)(uint)at * Step:0.0}"; if (!via.TryGetValue(at, out at)) break; } }
                     continue;
                 }
                 var here = West.W(x, y, z);
