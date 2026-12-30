@@ -61,6 +61,7 @@ namespace PocketPet
             if (id == "army") { w.W = CampW; w.D = CampD; }
             if (id.StartsWith("deploy")) { w.W = DeployW; w.D = DeployD; }
             if (id == "karsa") { w.W = KarsaW; w.D = KarsaD; }
+            if (id == "mine") { w.W = MineW; w.D = MineD; }
             if (id == "fleet") { w.W = FleetW; w.D = FleetD; }
             if (id == "airport") { w.W = AirHallW; w.D = AirHallD; }
             if (id == "greathall") { w.W = HallW; w.D = HallD; }
@@ -102,6 +103,7 @@ namespace PocketPet
                 case "army": w.Camp(); break;
                 case "deploy": case "deploysnow": case "deployjungle": w.Deploy(); break;
                 case "karsa": w.Karsa(); break;
+                case "mine": w.Mine(); break;
                 case "fleet": w.Fleet(); break;
                 case "biz": w.steps = w.BizRoomSteps(); break;
                 case "airport": w.Air = NextAir; w.steps = w.AbroadHallSteps(); break;

@@ -81,3 +81,9 @@ for i, key in enumerate(keys):
     wide = len(v) > 65535; blob += struct.pack('<BBBB6fII', MATS.index(key[0]), key[1], ('map', 'big', 'small').index(key[2]), wide, *c, *h, len(v), ix.size) + v.tobytes() + ix.astype('<u4' if wide else '<u2').tobytes(); blob += b'\0' * (-len(blob) % 4); V_ += len(v); I_ += len(ix)
 blob = struct.pack('<4sIII', b'KRS1', len(keys), len(solid), 0) + blob + np.array(solid, '<f4').tobytes(); open(out + '/mesh.bytes', 'wb').write(blob); print('written', len(blob) // 1024, 'KB', V_, 'corners', I_, 'triangles')
 open(out + '/spots.txt', 'w').write('\n'.join(f"{k} " + ' '.join('%.3f' % x for x in q) for k, v in geo.spots.items() for q in (v if isinstance(v, list) else [v])) + '\n'); np.savez('/tmp/mine_prev.npz', T=T.astype('f'), N=N.astype('f'), AX=AX, C=C.astype('f'), K=K, UV=UV.astype('f'), light=light.astype('f'), way=way.astype('f'), keys=np.array(['|'.join(map(str, k)) for k in keys]))
+# how high the rock is over every half meter (0: rock), in 10 cm steps, so the camera behind you stays inside
+def roof(where):
+    cx, cy = np.meshgrid((np.arange(W * 2) + .5) / 2, (np.arange(D * 2) + .5) / 2); top = np.zeros(cx.shape); going = np.ones(cx.shape, bool)
+    for z in np.arange(.9, 14.5, .1): going &= geo.hollow(np.stack([cx, cy, np.full(cx.shape, z)], -1)) < 0; top[going] = z
+    top[top < 1.6] = 0; open(where + '/roof.bytes', 'wb').write(struct.pack('<ii', W * 2, D * 2) + np.clip(np.round(top * 10), 0, 255).astype('u1').tobytes())
+roof(out)

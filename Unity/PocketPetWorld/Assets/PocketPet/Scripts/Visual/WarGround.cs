@@ -138,12 +138,14 @@ namespace PocketPet
         /// Under the ground there's no sun: the lamps round you light people instead. Where you are is told every frame.
         public static WarLamps Under { get; private set; }
         public static Vector3 You;
+        /// The lamps turned down for the night: 1 is all of them.
+        public static float Lamps = 1;
         static readonly int GlowId = Shader.PropertyToID("_WarGlow"); static readonly Color Below = new Color(0.030f, 0.024f, 0.019f);
         static Vector3 lampWay = Vector3.up; static Color lampLight; static float lampPull;
 
         static void TickUnder(Light sun)
         {
-            Under.At(You, out var way, out var light, out float pull);
+            Under.At(You, out var way, out var light, out float pull); light *= Lamps;
             // Eased, so walking from one lamp to the next turns the light and never makes it jump.
             float e = lampLight.maxColorComponent <= 0 ? 1 : 1 - Mathf.Exp(-Time.unscaledDeltaTime * 5); lampWay = Vector3.Slerp(lampWay, way, e).normalized; lampLight = Color.Lerp(lampLight, light, e); lampPull = Mathf.Lerp(lampPull, pull, e);
             // Low lamps throw shadows as long as the hall: never lower than this.
@@ -152,7 +154,7 @@ namespace PocketPet
             if (sun != null) { sun.transform.rotation = Quaternion.LookRotation(-from); sun.color = hue.gamma; sun.intensity = power; sun.shadowStrength = 1; }
             var rest = lampLight * (1 - 0.6f * lampPull); rest += new Color(0.020f, 0.017f, 0.014f);
             RenderSettings.ambientSkyColor = (rest * 1.05f).gamma; RenderSettings.ambientEquatorColor = (rest * 0.85f).gamma; RenderSettings.ambientGroundColor = (rest * 0.60f).gamma;
-            RenderSettings.fogColor = Below.gamma; RenderSettings.fogStartDistance = 1; RenderSettings.fogEndDistance = 118; Shader.SetGlobalVector(GlowId, new Vector4(5, 0, 0, 0.55f * lampPull));
+            RenderSettings.fogColor = Below.gamma; RenderSettings.fogStartDistance = 1; RenderSettings.fogEndDistance = 118; Shader.SetGlobalVector(GlowId, new Vector4(5 * Lamps, Lamps, 0, 0.55f * lampPull));
             Sky.War(from, Below.gamma, (hue * Mathf.Min(power, 1)).gamma, true);
         }
 
@@ -168,7 +170,7 @@ namespace PocketPet
 
         public static void End()
         {
-            if (!On) return; On = Night = false; Under = null; lampLight = Color.clear; Shader.SetGlobalVector(FlashColor, Vector4.zero); Shader.SetGlobalVector(TorchWay, Vector4.zero); OnePass.Corners = corners; RenderSettings.fogStartDistance = near; RenderSettings.fogEndDistance = far; Shader.SetGlobalVector(FlashId, Vector4.zero);
+            if (!On) return; On = Night = false; Under = null; Lamps = 1; lampLight = Color.clear; Shader.SetGlobalVector(FlashColor, Vector4.zero); Shader.SetGlobalVector(TorchWay, Vector4.zero); OnePass.Corners = corners; RenderSettings.fogStartDistance = near; RenderSettings.fogEndDistance = far; Shader.SetGlobalVector(FlashId, Vector4.zero);
         }
 
         /// Every frame, after the sky has set its own.

@@ -356,6 +356,7 @@ namespace PocketPet
         public bool radioLow;
         public List<string> radioDid = new List<string>();      // "day|what|where", for the morning news
         public StorySave story = new StorySave();
+        public MineSave mine = new MineSave();
         public int mailDay = -99;      // the last time there was something in the mail for you
         public int birthday;           // month * 100 + day, by the real calendar
         public int presents;           // wrapped, waiting for somebody (LifeFair.cs)

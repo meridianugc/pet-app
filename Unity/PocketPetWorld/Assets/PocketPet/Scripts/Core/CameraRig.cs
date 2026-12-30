@@ -614,9 +614,13 @@ namespace PocketPet
             Focus = focusSmooth = Walker.position;
         }
 
+        /// Under the ground nothing is a box: the place itself says how far back the camera can go.
+        public static System.Func<Vector3, Vector3, Vector3> Cave;
+
         /// In a shop, pull the camera in along its line until it's inside the walls and under the ceiling.
         static Vector3 StayInRoom(Vector3 me, Vector3 look, Vector3 cam)
         {
+            if (Cave != null) return Cave(look, cam);
             if (!Town.RoomAt(me, out var r, out float ceiling) && !Workplace.RoomAt(me, out r, out ceiling)) return cam;
             float k = 1;
             void Fit(float from, float to, float lo, float hi)

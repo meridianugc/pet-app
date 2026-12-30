@@ -36,7 +36,7 @@ Shader "PocketPet/WarLamp"
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
             TEXTURE2D(_LightMap); SAMPLER(sampler_LightMap);
-            float4 _WarGlow;        // how much brighter than the pictures a lamp's glass is, and in w how far live shadows darken the floor
+            float4 _WarGlow;        // how much brighter than the pictures a lamp's glass is, in y how far the lamps are turned up, and in w how far live shadows darken the floor
             float4 _WarFlash;       // a muzzle flash or a blast: where, and how far it reaches
             float4 _WarFlashColor;  // in w: how much of the day is gone (0 day, 1 night)
             float4 _WarTorch;       // the light on your gun: where, and how far it reaches
@@ -87,7 +87,7 @@ Shader "PocketPet/WarLamp"
                     UNITY_BRANCH if (dot(away, away) < 400)
                         light *= 1 - _WarGlow.w * (1 - dot(away, away) / 400) * (1 - MainLightRealtimeShadow(TransformWorldToShadowCoord(i.place.xyz + n0 * 0.05)));
                 }
-                light *= 4;
+                light *= 4 * _WarGlow.y;
                 half3 paint = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv.xy).rgb * i.tint;
                 half2 b = UnpackNormal(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.uv.xy)).xy * _Tile.y;
                 // Laid on as in a mirror every other time, so its edges meet: the bumps turn round with it.

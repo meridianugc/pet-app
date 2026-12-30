@@ -83,6 +83,7 @@ namespace PocketPet
 
         void TapGoal()
         {
+            if (InMine) { PitDial(); return; }
             if (!StoryOn || sceneOn) return;
             Hud.OpenDial(Act1[Tale.playing].Name, new List<RadialDial.Item>
             {

@@ -107,6 +107,7 @@ namespace PocketPet
         void JailTick(float dt)
         {
             RapTick(); if (!resumed && creator == null && Save.created) { resumed = true; if (Save.jail != "" && !InLockup && !InPrison && !cuffed) StartCoroutine(BackInside()); } if (cuffed) You.Cap = 0; if (whiteUi != null) { float w = Mathf.Clamp01(1 - (Time.unscaledTime - whiteAt) / 0.45f); whiteUi.color = new Color(1, 1, 1, w * w); if (whiteUi.enabled != w > 0) whiteUi.enabled = w > 0; }
+            if (InMine) { MineTick(dt); return; }
             if (InLockup)
             {
                 lockup.GateTick(dt);
@@ -194,7 +195,7 @@ namespace PocketPet
         {
             whiteUi = Ui.Panel("White", Hud.Root, new Color(1, 1, 1, 0)); whiteUi.sprite = null; whiteUi.raycastTarget = false; Ui.Stretch(whiteUi.rectTransform, -60, -60, -60, -60); whiteUi.enabled = false;
             bustedText = Ui.Label("Busted", Hud.Root, "BUSTED", 150, Shapes.Hex("#FF4B3E"), true); Ui.Place(bustedText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(1100, 220)); var o = bustedText.gameObject.AddComponent<Outline>(); o.effectColor = new Color(0, 0, 0, 0.8f); o.effectDistance = new Vector2(4, -4); bustedText.gameObject.SetActive(false);
-            rapCard = Ui.Rect("Charges", Hud.Root); Ui.Place(rapCard, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-430, 0), new Vector2(420, 640)); rapCard.gameObject.SetActive(false); SetUpPrisonHud();
+            rapCard = Ui.Rect("Charges", Hud.Root); Ui.Place(rapCard, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-430, 0), new Vector2(420, 640)); rapCard.gameObject.SetActive(false); SetUpPrisonHud(); SetUpMineHud();
         }
 
         void Busting(bool on) { bustedText.gameObject.SetActive(on); if (on) { bustedText.transform.SetAsLastSibling(); Sfx("ui_error_004", 0.8f); StartCoroutine(BustedGrows()); } }
