@@ -1,3 +1,5 @@
-map
-freeze
-whatcosts
+callrideshome
+callridesitaly
+callridessweden
+callridesnorrland
+callrideswest
