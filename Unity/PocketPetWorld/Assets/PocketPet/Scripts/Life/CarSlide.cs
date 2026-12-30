@@ -18,11 +18,11 @@ namespace PocketPet
         const float SpinTime = 1.3f;
 
         /// More engine than the tires can use: 0 for a stock car, 1 and up for a dragster on drift tires.
-        public static float WildOf(Model m) => Mathf.Clamp01((m.Accel / 13f - 1) / 2.2f) / (m.Drift * m.Drift);
+        public static float WildOf(Model m) => Mathf.Clamp01((m.SlideAccel / 13f - 1) / 2.2f) / (m.Drift * m.Drift);
         /// Past this many degrees the car starts to come around on you.
         public static float SpinAngle(Model m) => 30 + 27 * m.Drift;
         /// The slick surface only takes so much power, so a big build is a little quicker here, not a rocket.
-        float SlickPull => Mathf.Min(Spec.Accel, 10) + Mathf.Max(0, Spec.Accel - 10) * 0.12f;
+        float SlickPull => Mathf.Min(Spec.SlideAccel, 10) + Mathf.Max(0, Spec.SlideAccel - 10) * 0.12f;
 
         /// Grip while sliding: gas breaks the back end loose, lifting lets it bite.
         public static float SlideGrip(Model m, float gas) => 0.95f / m.Drift * (1.3f - 0.42f * gas);

@@ -145,7 +145,9 @@ namespace PocketPet
             if (tier >= 1) meters = Mathf.Min(meters, 60);
             if (Mathf.Abs(meters - shadowNow) > 1) { shadowNow = meters; asset.shadowDistance = meters; }
             // In a room shadows only reach 24 m, so a quarter of the dots is still finer than the street gets (tour "heat").
-            int dots = tier == 0 && meters > 30 ? 4096 : 2048;
+            // In a war zone the light picture holds the street's shadows and only people and trucks throw live ones, close by.
+            int dots = tier == 0 && meters > 30 && !WarLight.On ? 4096 : 2048;
+            if (WarLight.On && slicesFor != -1) { asset.shadowCascadeCount = slicesNow = 2; asset.cascade2Split = 0.22f; slicesFor = -1; }   // SliceFor takes over again at home
             if (dots != shadowDots) { shadowDots = dots; asset.mainLightShadowmapResolution = dots; }
             if (tier == tierNow) return;
             tierNow = tier;
@@ -159,7 +161,7 @@ namespace PocketPet
         /// the suit itself aside, and own: how far off that reaches. The slice that's near and the one that's far stay exactly as fine as they were.
         public static void SliceFor(float room, float own)
         {
-            int n = room > 86 ? 2 : room > 36 ? 3 : 4; if (n == slicesNow && (n == 4 || Mathf.Abs(shadowNow - slicesFor) < 1)) return;
+            if (WarLight.On) return; int n = room > 86 ? 2 : room > 36 ? 3 : 4; if (n == slicesNow && (n == 4 || Mathf.Abs(shadowNow - slicesFor) < 1)) return;
             if (!(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset asset) || shadowNow < 1) return;
             slicesNow = n; slicesFor = shadowNow; float near = Mathf.Clamp(own / shadowNow, 0.07f, 0.4f);
             if (n == 2) asset.cascade2Split = near; else if (n == 3) asset.cascade3Split = new Vector2(near, 0.48f);

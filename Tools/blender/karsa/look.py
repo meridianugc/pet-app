@@ -1,0 +1,14 @@
+"A quick picture of geo.py's street with nothing baked: python3 look.py out.png [x y z  tx ty tz] [w h samples]"
+import sys, math, numpy as np, bpy
+from geo import build
+P, S = build(); out = sys.argv[1]; a = [float(q) for q in sys.argv[2:8]] or [0, 0, 1.65, 0, -9, 1.5]; w, h, n = (int(q) for q in (sys.argv[8:11] or [900, 420, 12]))
+bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = n; s.cycles.use_denoising = True; s.cycles.max_bounces = 3; s.view_settings.view_transform = 'AgX'
+W = bpy.data.worlds.new('w'); s.world = W; W.use_nodes = True; W.node_tree.nodes['Background'].inputs[0].default_value = (.62, .68, .80, 1); W.node_tree.nodes['Background'].inputs[1].default_value = .9
+m = bpy.data.materials.new('v'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; c = nt.nodes.new('ShaderNodeVertexColor'); c.layer_name = 'c'; g = nt.nodes.new('ShaderNodeNewGeometry'); mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; nt.links.new(g.outputs['Backfacing'], mx.inputs[0]); nt.links.new(c.outputs[0], mx.inputs[6]); mx.inputs[7].default_value = (1, 0, .6, 1); nt.links.new(mx.outputs[2], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .9
+T = np.concatenate([q[0] for v in P.values() for q in v]); N = np.concatenate([q[1] for v in P.values() for q in v]); C = np.concatenate([q[3] for v in P.values() for q in v]); k = len(T)
+me = bpy.data.meshes.new('s'); me.vertices.add(k * 3); me.vertices.foreach_set('co', T.astype('f').ravel()); me.loops.add(k * 3); me.loops.foreach_set('vertex_index', np.arange(k * 3, dtype='i')); me.polygons.add(k); me.polygons.foreach_set('loop_start', np.arange(0, k * 3, 3, dtype='i')); me.update(calc_edges=True)
+l = me.color_attributes.new('c', 'FLOAT_COLOR', 'CORNER'); C = np.where(C > .04, ((C + .055) / 1.055) ** 2.4, C / 12.92); l.data.foreach_set('color', np.concatenate([C.reshape(-1, 3), np.ones((k * 3, 1))], 1).astype('f').ravel()); me.normals_split_custom_set(N.reshape(-1, 3).astype('f').tolist()); me.materials.append(m)
+o = bpy.data.objects.new('s', me); s.collection.objects.link(o); L = bpy.data.lights.new('s', 'SUN'); L.energy = 4.5; L.color = (1, .74, .48); L.angle = .01; q = bpy.data.objects.new('l', L); s.collection.objects.link(q)
+from mathutils import Vector as V
+q.rotation_euler = V((-.62, -.55, .36)).to_track_quat('Z', 'Y').to_euler(); K = bpy.data.objects.new('c', bpy.data.cameras.new('c')); s.collection.objects.link(K); s.camera = K; K.location = a[:3]; K.rotation_euler = (V(a[3:]) - V(a[:3])).to_track_quat('-Z', 'Y').to_euler(); K.data.lens = 21; K.data.clip_end = 1500; K.data.clip_start = .05
+s.render.resolution_x = w; s.render.resolution_y = h; s.render.filepath = out; bpy.ops.render.render(write_still=True)
