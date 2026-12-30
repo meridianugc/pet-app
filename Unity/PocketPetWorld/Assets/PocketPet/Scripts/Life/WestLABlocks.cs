@@ -20,11 +20,26 @@ namespace PocketPet
         {
             var key = LaKey(x, z); laAll.TryGetValue(key, out int n); laAll[key] = n + 1; if (!laUp.ContainsKey(key)) laUp[key] = 0; bool was = false; p.Shown = (q, up) => { if (up == was) return; was = up; laUp[key] += up ? 1 : -1; LaShow(key); };
         }
-        void LaShow(Vector2Int key) { if (laFar.TryGetValue(key, out var g) && g != null) g.SetActive(!laAll.TryGetValue(key, out int all) || laUp[key] < all); }
+        readonly Dictionary<Vector2Int, GameObject> laSoil = new Dictionary<Vector2Int, GameObject>();
+        void LaShow(Vector2Int key) { if (laSoil.TryGetValue(key, out var soil) && soil != null) soil.SetActive(!(laWide.TryGetValue(WideOf(key), out var all9) && all9 != null && all9.activeSelf)); if (laFar.TryGetValue(key, out var g) && g != null) g.SetActive(!(laWide.TryGetValue(WideOf(key), out var w) && w != null && w.activeSelf) && (!laAll.TryGetValue(key, out int all) || laUp[key] < all)); }
+
+        /// Nine quarters in one piece, for looking at a city from the next one: a tenth of the draws. The quarters take over as you come closer.
+        const float LaWideSize = LaQuarter * 3; readonly Dictionary<Vector2Int, GameObject> laWide = new Dictionary<Vector2Int, GameObject>(); readonly Dictionary<Vector2Int, List<Vector2Int>> laNine = new Dictionary<Vector2Int, List<Vector2Int>>();
+        static Vector2Int WideOf(Vector2Int k) => new Vector2Int(Mathf.FloorToInt(k.x / 3f), Mathf.FloorToInt(k.y / 3f));
+        void WideTick(Vector3 cam)
+        {
+            var s = West.S(cam.x, cam.z);
+            foreach (var kv in laWide)
+            {
+                var g = kv.Value; if (g == null) continue; float x = kv.Key.x * LaWideSize, z = kv.Key.y * LaWideSize, dx = Mathf.Max(0, Mathf.Max(x - s.x, s.x - x - LaWideSize)), dz = Mathf.Max(0, Mathf.Max(z - s.y, s.y - z - LaWideSize)), d = Mathf.Sqrt(dx * dx + dz * dz); bool on = g.activeSelf ? d > 480 : d > 540;
+                if (!on && g.activeSelf) foreach (var k in laNine[kv.Key]) if (!laFar.TryGetValue(k, out var q) || q == null) { on = true; break; }
+                if (on == g.activeSelf) continue; g.SetActive(on); foreach (var k in laNine[kv.Key]) LaShow(k);
+            }
+        }
 
         void PlanWestLA()
         {
-            laAll.Clear(); laUp.Clear(); laFar.Clear(); float T = West.TownY; var quarters = new HashSet<Vector2Int>();
+            laAll.Clear(); laUp.Clear(); laFar.Clear(); laSoil.Clear(); laWide.Clear(); laNine.Clear(); float T = West.TownY; var quarters = new HashSet<Vector2Int>();
             foreach (var c in West.Cells)
             {
                 if (c.Kind == West.Lot.Range) { var open = c; quarters.Add(LaKey(c.R.center.x, c.R.center.y)); var p = Put("Range " + c.N, c.R.xMin, c.R.yMin, c.R.xMax, c.R.yMax, 330, T, t => t.RangeSteps(open)); p.Lo = -30; p.Hi = 1e5f; LaTwin(p, c.R.center.x, c.R.center.y); continue; }
@@ -34,7 +49,8 @@ namespace PocketPet
                 bool tall = c.Kind == West.Lot.Tall; LaTwin(Put("LA block " + c.N, r.xMin - c.X0, r.yMin - c.Z0, r.xMax + c.X1, r.yMax + c.Z1, tall ? 300 : 230, T, t => t.LaBlockSteps(cell)), r.center.x, r.center.y);
             }
             foreach (var h in West.Homes) if (h.City) quarters.Add(LaKey(h.At.x, h.At.z));
-            foreach (var key in quarters) { var k = key; var p = Put("LA far " + k.x + " " + k.y, k.x * LaQuarter, k.y * LaQuarter, (k.x + 1) * LaQuarter, (k.y + 1) * LaQuarter, 3400, T, t => t.LaFarSteps(k)); p.First = -140; p.Shown = (q, up) => { if (!up) laFar.Remove(k); }; }
+            foreach (var key in quarters) { var k = key; var p = Put("LA far " + k.x + " " + k.y, k.x * LaQuarter, k.y * LaQuarter, (k.x + 1) * LaQuarter, (k.y + 1) * LaQuarter, 1400, T, t => t.LaFarSteps(k, null)); p.First = -140; p.Shown = (q, up) => { if (!up) { laFar.Remove(k); laSoil.Remove(k); } }; if (!laNine.TryGetValue(WideOf(k), out var nine)) laNine[WideOf(k)] = nine = new List<Vector2Int>(); nine.Add(k); }
+            foreach (var key in laNine.Keys) { var k = key; var p = Put("LA far wide " + k.x + " " + k.y, k.x * LaWideSize, k.y * LaWideSize, (k.x + 1) * LaWideSize, (k.y + 1) * LaWideSize, 3400, T, t => t.LaFarSteps(k, laNine[k])); p.First = -100; p.Shown = (q, up) => { if (!up) { laWide.Remove(k); foreach (var m in laNine[k]) LaShow(m); } }; }
             PlanLaSights(); PlanWestFreeways(); PlanDesertSights(); PlanTexasSights(); PlanMountainSights();
             // The corners where two streets cross and both go on.
             foreach (var a in West.LaRoads)
@@ -51,9 +67,12 @@ namespace PocketPet
 
         // ---------- Seen from afar ----------
 
-        IEnumerator LaFarSteps(Vector2Int key)
+        IEnumerator LaFarSteps(Vector2Int one, List<Vector2Int> nine)
         {
-            var houses = new Kit { Chart = true, Far = true }; var ground = new Kit { Chart = true }; string[] wall = { "#EFE9DD", "#D9CDB9", "#C9D3D6", "#E9D3B4", "#D9B79A" }, tile = { "#8A4F3A", "#5E6468", "#6B5F52", "#A8603F" }; var lawn = Sf("grass", "#7F9B4F"); var pave = Sf("concrete", "#C9C2B4"); float Low = key.y * LaQuarter + 140 > West.TxFrom || West.InDesert(key.x * LaQuarter + 140, key.y * LaQuarter + 140, 200) ? -0.03f : -0.12f;
+            var houses = new Kit { Chart = true, Far = true }; var ground = nine != null ? houses : new Kit { Chart = true }; string[] wall = { "#EFE9DD", "#D9CDB9", "#C9D3D6", "#E9D3B4", "#D9B79A" }, tile = { "#8A4F3A", "#5E6468", "#6B5F52", "#A8603F" }; var lawn = Sf("grass", "#7F9B4F"); var pave = Sf("concrete", "#C9C2B4");
+            foreach (var key in nine ?? new List<Vector2Int> { one })
+            {
+            float Low = key.y * LaQuarter + 140 > West.TxFrom || West.InDesert(key.x * LaQuarter + 140, key.y * LaQuarter + 140, 200) ? -0.03f : -0.12f;
             foreach (var c in West.Cells)
             {
                 if (LaKey(c.R.center.x, c.R.center.y) != key) continue; if (c.Kind == West.Lot.Range) { foreach (var o in West.OaksOf(c)) FarOak(houses, o); yield return null; continue; } if (c.Kind == West.Lot.Alpine) { foreach (var o in West.FirsOf(c)) if (o.Seed % 2 == 1) FarAspen(houses, o.At, o.High); else FarPine(houses, o.At, o.High, o.Seed); yield return null; continue; } bool snowy = West.InMountains(c.R.center.x, c.R.center.y); if (c.Kind == West.Lot.Desert) { foreach (var j in West.JoshuasOf(c)) FarJoshua(houses, j); yield return null; continue; } bool green = c.Green; var all = Rect.MinMaxRect(c.R.xMin - c.X0, c.R.yMin - c.Z0, c.R.xMax + c.X1, c.R.yMax + c.Z1);
@@ -67,8 +86,10 @@ namespace PocketPet
                 if (!h.City || LaKey(h.At.x, h.At.z) != key) continue; if (West.InMountains(h.At.x, h.At.z)) { FarCabin(houses, h); if (++m % 12 == 0) yield return null; continue; } var turn = Quaternion.Euler(0, h.Turn, 0); var c = h.At + turn * V(0, 0, -10); c.y = 0; bool side = Mathf.Abs(Mathf.Sin(h.Turn * Mathf.Deg2Rad)) > 0.5f; float high = 3.3f + h.N % 3 * 0.3f, w = side ? 10 : 12.4f, d = side ? 12.4f : 10;
                 houses.Block(Pt(wall[h.N % 5], 0.2f), c + Vector3.up * -0.2f, V(w, high, d), 0, 0.5f, false); houses.Block(Pt(tile[h.N % 4], 0.15f), c + Vector3.up * high, V(w + 0.8f, 0.45f, d + 0.8f)); var a = h.At + turn * V(-11.7f, 0, 4.4f); var b = h.At + turn * V(11.7f, 0, -27); ground.Ground(lawn, Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z), Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z)), Low + 0.02f); if (++m % 12 == 0) yield return null;
             }
-            var steps = ground.BuildSteps(root, "LA ground", false, true); while (steps.MoveNext()) yield return null; steps = houses.BuildSteps(root, "LA far", false, true); while (steps.MoveNext()) yield return null;
-            if (houses.Built != null) { laFar[key] = houses.Built; LaShow(key); }
+            }
+            IEnumerator steps; if (nine == null) { steps = ground.BuildSteps(root, "LA ground", false, true); while (steps.MoveNext()) yield return null; laSoil[one] = ground.Built; } steps = houses.BuildSteps(root, "LA far", false, true); while (steps.MoveNext()) yield return null;
+            if (nine != null) { if (houses.Built != null) { houses.Built.SetActive(false); laWide[one] = houses.Built; } }
+            else if (houses.Built != null) { laFar[one] = houses.Built; LaShow(one); }
         }
         static bool LaCut(Rect r) { foreach (var o in new[] { West.SunsetSlant, West.MonicaSlant }) if (r.xMax > o.Box.xMin - 12 && r.xMin < o.Box.xMax + 12 && r.yMax > o.Box.yMin - 12 && r.yMin < o.Box.yMax + 12) return true; return false; }
         static bool LaOnSlant(Vector2 q, float pad) { foreach (var o in new[] { West.SunsetSlant, West.MonicaSlant }) if (q.x > o.Box.xMin - 20 && q.x < o.Box.xMax + 20 && q.y > o.Box.yMin - 20 && q.y < o.Box.yMax + 20 && o.Off(q.x, q.y, out _, out _) < o.Half + pad) return true; return false; }

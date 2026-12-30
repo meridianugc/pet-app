@@ -338,6 +338,7 @@ namespace PocketPet
                 foreach (var (near, far, at, within) in p.Swaps) { if (near == null) continue; float d = (p.W(at) - me).magnitude; bool on = near.activeSelf ? d < within + 12 : d < within; if (near.activeSelf != on) { near.SetActive(on); far.SetActive(!on); } }
                 foreach (var t in p.Ticks) t(Time.time);
             }
+            LandTick(me); WideTick(me);
             if (WestDaylight != null) Shapes.SetColor(WestDaylight.sharedMaterial, RenderSettings.fogColor);
         }
     }

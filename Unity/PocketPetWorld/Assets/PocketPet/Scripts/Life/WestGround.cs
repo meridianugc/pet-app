@@ -62,8 +62,23 @@ namespace PocketPet
                         int k = at + i * h + j; bool flip = Mathf.Abs(a.y - c.y) > Mathf.Abs(b.y - d.y);
                         if (flip) { t.Add(k); t.Add(k + 1); t.Add(k + h); t.Add(k + 1); t.Add(k + h + 1); t.Add(k + h); }
                         else { t.Add(k); t.Add(k + 1); t.Add(k + h + 1); t.Add(k); t.Add(k + h + 1); t.Add(k + h); }
-                        Blend(on, i, j, m, at, h, flip);
+                        Blend(on, i, j, m, at, h, flip); if (Twin) Afar(m, k, h, flip);
                     }
+            }
+
+            /// Also make the simple copy that stands in when you're far away: every ground in its average color, all in one go instead of a dozen.
+            public bool Twin; Material ink; readonly List<Vector3> av = new List<Vector3>(), an = new List<Vector3>(); readonly List<Vector2> au = new List<Vector2>(); readonly List<int> aTri = new List<int>(); readonly Dictionary<(int, Material), int> aAt = new Dictionary<(int, Material), int>();
+            void Afar(Material m, int k, int h, bool flip)
+            {
+                if (!Kit.FarInk(m, out var shared, out var dot)) return; ink = ink != null ? ink : shared;
+                int P(int q) { if (aAt.TryGetValue((q, m), out int i)) return i; aAt[(q, m)] = i = av.Count; av.Add(v[q]); an.Add(n[q]); au.Add(dot); return i; }
+                int a = P(k), b = P(k + 1), c = P(k + h + 1), d = P(k + h); if (flip) { aTri.Add(a); aTri.Add(b); aTri.Add(d); aTri.Add(b); aTri.Add(c); aTri.Add(d); } else { aTri.Add(a); aTri.Add(b); aTri.Add(c); aTri.Add(a); aTri.Add(c); aTri.Add(d); }
+            }
+            public GameObject BuildAfar(Transform parent, string name)
+            {
+                if (ink == null || aTri.Count == 0) return null; Kit.InkDry(); var mesh = new Mesh { name = Kit.KitMesh, indexFormat = av.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+                mesh.SetVertices(av); mesh.SetNormals(an); mesh.SetUVs(0, au); mesh.SetTriangles(aTri, 0); mesh.RecalculateBounds(); MeshPack.Early(mesh);
+                var go = new GameObject(name); go.transform.SetParent(parent, false); go.AddComponent<MeshFilter>().sharedMesh = mesh; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = ink; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; go.SetActive(false); return go;
             }
 
             readonly List<Vector3> dark = new List<Vector3>(); readonly List<int> darkAt = new List<int>();
@@ -160,7 +175,7 @@ namespace PocketPet
         /// The land from the sea bed to the mountains, a strip of coast at a time.
         IEnumerator WestLandSteps(Transform holder)
         {
-            westFar.Clear(); WestStage = "ground"; foreach (var m in new[] { WestDry, WestSage, TxGrass, TxGreen, TxStraw, PoppyGround }) if (m != null) Meadow.Country.Add(m); const float x0 = -2100;
+            westFar.Clear(); westAfar.Clear(); WestStage = "ground"; foreach (var m in new[] { WestDry, WestSage, TxGrass, TxGreen, TxStraw, PoppyGround }) if (m != null) Meadow.Country.Add(m); const float x0 = -2100;
             // (from, to, step): fine along the city, coarse beyond it. Malibu's fine ground goes up piece by piece (WestMalibuGround).
             var strips = new List<(float a, float b, float step)>();
             for (float x = -9620; x < West.GroundX0 - 1; x += 780) strips.Add((x, Mathf.Min(x + 780, West.GroundX0), 60)); for (float x = West.GroundX0; x < x0 - 1; x += 200) strips.Add((x, x + 200, 25)); for (float x = x0; x < 1100; x += 100) strips.Add((x, x + 100, 4)); for (float x = 1100; x < 3900; x += 725) strips.Add((x, x + 725, 29));
@@ -173,6 +188,14 @@ namespace PocketPet
             var sea = new LandSkin(); var q = new Vector3[53, 21];
             for (int i = 0; i <= 52; i++) for (int j = 0; j <= 20; j++) q[i, j] = V(-9500 + i * 250, West.SeaY, -4600 + 4490 * (1 - Mathf.Pow(1 - j / 20f, 2)) + West.C(Mathf.Min(-9500 + i * 250, 0)) * j / 20f);
             sea.Add(q, (i, j, c, n) => WestSea); var go = sea.Build(holder, "Pacific"); go.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        /// Strips of coast and their simple copies: which one stands depends on how far along the coast you are from it.
+        readonly List<(GameObject near, GameObject afar, float a, float b)> westAfar = new List<(GameObject, GameObject, float, float)>();
+        void LandTick(Vector3 cam)
+        {
+            float x = West.S(cam.x, cam.z).x, up = Mathf.Max(0, cam.y - West.TownY - 20);
+            foreach (var (near, afar, a, b) in westAfar) { if (near == null || afar == null) continue; float d = Mathf.Max(0, Mathf.Max(a - x, x - b)) + up; bool on = near.activeSelf ? d < 300 : d < 270; if (near.activeSelf != on) { near.SetActive(on); afar.SetActive(!on); } }
         }
 
         /// One strip of the land, from a to b along the coast.
@@ -194,9 +217,9 @@ namespace PocketPet
                     }
                     if (i % 3 == 2) yield return null;
                 }
-                var skin = new LandSkin();
+                var skin = new LandSkin { Twin = step < 5 && a >= -2101 };
                 skin.Add(p, (i, j, c, n) => c.x > 900 && West.InCanal(c.x, c.z) || step < 5 && c.x < -4100 && West.InLagoon(c.x, c.z - West.C(c.x)) ? null : rows[j] == rows[j + 1] && Mathf.Abs(c.x - West.TubeX) < 27 ? null : West.PassSide(c.x, c.z) < 70 ? null : rows[j + 1] <= 104 && rows[j + 1] > 99 && Mathf.Abs(c.x - West.TubeX) < 27 && rows[j] == rows[j + 1] ? null : WestLand(c, n));
-                made[0] = skin.Build(holder, "Coast " + a, true);
+                made[0] = skin.Build(holder, "Coast " + a, true); if (skin.Twin) { yield return null; var afar = skin.BuildAfar(holder, "Coast afar " + a); if (afar != null) westAfar.Add((made[0], afar, a, b)); }
             }
         }
 
