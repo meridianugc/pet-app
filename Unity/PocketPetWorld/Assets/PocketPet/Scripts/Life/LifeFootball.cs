@@ -68,7 +68,7 @@ namespace PocketPet
             var land = Abroad.Here; bool here = land != null && land.Id == "london" && land.Built && land.Root != null, time = AlbionDay(Save.day) && Save.minute > AlbionKick - 40 && Save.minute < AlbionKick + AlbionLong + 15;
             float far = here ? Flat(MePos - London.Pitch).magnitude : 9999; if (match == null) { if (here && time && far < 230 && Save.minute < AlbionKick + AlbionLong - 10) { match = new MatchOn { Day = Save.day, Root = new GameObject("Match").transform }; match.Root.SetParent(land.Root, false); match.Make = StartCoroutine(MatchMake(match)); } return; }
             if (match.Root == null || !here || !time || far > 330) { MatchOver(); return; }
-            if (match.Ready) MatchPlay(match, Mathf.Min(Time.deltaTime, 0.05f));
+            if (match.Ready) for (float left = Mathf.Min(Time.deltaTime, 0.35f); left > 0 && match != null; left -= 0.05f) MatchPlay(match, Mathf.Min(left, 0.05f));
         }
 
         void MatchOver() { var m = match; if (m == null) return; match = null; if (m.Make != null) StopCoroutine(m.Make); if (m.Root != null) { foreach (var f in m.Root.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null && f.sharedMesh.name == Kit.KitMesh) Destroy(f.sharedMesh); Destroy(m.Root.gameObject); } if (Save.albion > 0 && m.Day > Save.albionDay && m.Ready && (Save.day > m.Day || Save.minute >= AlbionKick + AlbionLong - 1)) AlbionPaid(m.Day, m.Us, m.Them); }
