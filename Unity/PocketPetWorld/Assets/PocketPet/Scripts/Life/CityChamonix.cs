@@ -150,7 +150,7 @@ namespace PocketPet
         // ---------- The rest of the valley ----------
 
         /// The glacier's tongue: walls of blue ice leaning out of the snow.
-        void Glace() { var blue = M("#7FBBD6", 0.85f); var pale2 = M("#D5EBF3", 0.7f); var d = new System.Random(8); for (int i = 0; i < 190; i++) { float z = -336 - (float)d.NextDouble() * 540, x = -470 + 40 * Mathf.Sin(z * 0.012f) + ((float)d.NextDouble() - 0.5f) * 84, s = 2 + (float)d.NextDouble() * 4; float y = Height(x, z); K(x, z).Box(i % 3 == 0 ? pale2 : blue, P(x, y + s * 0.2f, z), new Vector3(s * 1.5f, s * 1.3f, s), Quaternion.Euler(d.Next(40) - 20, d.Next(180), d.Next(40) - 20), Vector2.one, true, true); if (Mathf.Abs(x + 470) < 200) SolidPoly(x, z, s * 0.42f, 8, 22.5f); } }
+        void Glace() { var blue = M("#7FBBD6", 0.85f); var pale2 = M("#D5EBF3", 0.7f); var d = new System.Random(8); for (int i = 0; i < 190; i++) { float z = -336 - (float)d.NextDouble() * 540, x = -470 + 40 * Mathf.Sin(z * 0.012f) + ((float)d.NextDouble() - 0.5f) * 84, s = 2 + (float)d.NextDouble() * 4; float y = Height(x, z); var tip = Quaternion.Euler(d.Next(40) - 20, d.Next(180), d.Next(40) - 20); K(x, z).Box(i % 3 == 0 ? pale2 : blue, P(x, y + s * 0.2f, z), new Vector3(s * 1.5f, s * 1.3f, s), tip, Vector2.one, true, true); var foot = new Vector2[4]; for (int c = 0; c < 4; c++) { var o = Quaternion.Euler(0, tip.eulerAngles.y, 0) * new Vector3((c == 0 || c == 3 ? -0.72f : 0.72f) * s, 0, (c < 2 ? -0.47f : 0.47f) * s); foot[c] = new Vector2(x + o.x, z + o.z); } SolidShape(foot, 0.8f); } }
 
         /// The groomed runs: corduroy snow, poles in their color down both sides, a banner at the bottom.
         void Pistes()

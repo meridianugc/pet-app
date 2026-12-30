@@ -103,7 +103,7 @@ namespace PocketPet
 
             static bool IsWet(MeshFilter f, MeshRenderer r)
             {
-                bool Says(string s) { s = s.ToLowerInvariant(); foreach (var w in new[] { "water", "ocean", "pond", "lake", "river", "sea bed" }) if (s.Contains(w)) return true; return false; }      // not "surf": that's every surface
+                bool Says(string s) { s = s.ToLowerInvariant(); foreach (var w in new[] { "water", "ocean", "pond", "lake", "river", "sea bed", "surf sea" }) if (s.Contains(w)) return true; return false; }      // not "surf": that's every surface
                 if (Says(f.name)) return true;
                 foreach (var m in r.sharedMaterials)
                 {

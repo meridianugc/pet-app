@@ -32,7 +32,7 @@ namespace PocketPet
         void PlanMonaco()
         {
             District("Monaco-Ville", RockX0, RockZ0, RockX1, RockZ1); District("Port Hercule", 620, -424, 890, -160); District("Monte-Carlo", 890, -424, 1300, -60); District("La Condamine", 440, -222, 890, -60); District("Beausoleil", 440, -60, 1396, 400);
-            Sight("Palais princier", 540, -296, 180); Sight("Port Hercule", 760, -206, 180); Sight("Casino de Monte-Carlo", 1030, -122, 180); Sight("Ligne de départ", LineX + 4, LineZ + 9, 90); Sight("Le tunnel", 1094, -385, -110);
+            Sight("Palais princier", 540, -296, 180); Sight("Port Hercule", 760, -206, 180); Sight("Casino de Monte-Carlo", 1030, -109, 180); Sight("Ligne de départ", LineX + 4, LineZ + 9, 90); Sight("Le tunnel", 1094, -385, -110);
             var xz = new float[Lap.Length * 2]; for (int i = 0; i < Lap.Length; i++) { xz[i * 2] = Lap[i].x; xz[i * 2 + 1] = Lap[i].y; } Road("Circuit de Monaco", Town.WayCountry, 12, true, xz);
             Road("Boulevard Charles III", Town.WayCountry, 9, true, 480, -186, 560, -176, 634, -178); Road("Rampe Major", Town.WayCountry, 7, true, 446, -236, 466, -247, 596, -247, 594, -272, 540, -284); Road("Boulevard des Moulins", Town.WayCountry, 9, true, 480, -186, 492, -96, 700, -84, 900, -72, 985, -108); Road("Moyenne Corniche", Town.WayCountry, 8, true, 492, -96, 440, -10, 470, 44, 760, 40, 1060, 30, 1260, -10, 1290, -120, 1250, -210, 1192, -236);
             Paint("#EFE2C6", 440, -222, 1300, 60, 1); Paint("#F3E9D6", 960, -160, 1100, -60); Paint("#E3D3B2", RockX0, RockZ0 + 8, RockX1, RockZ1);
