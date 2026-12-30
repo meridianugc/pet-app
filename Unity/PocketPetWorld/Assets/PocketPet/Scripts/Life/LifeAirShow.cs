@@ -80,7 +80,7 @@ namespace PocketPet
         void ShowUp()
         {
             ShowDown(); var s = AirDay; showBuilt = ShowOn ? s.size : -1; showRoot = new GameObject("Air show").transform; showRoot.SetParent(transform, false); if (showBuilt < 0) { foreach (var p in PylonLine.Pylons) PocketPet.Town.ShowPylon(showRoot, p, showSolids); ShowBlock(); return; }
-            showSolids.AddRange(Town.ShowGrounds(showRoot, s.size));
+            showSolids.AddRange(Town.ShowGrounds(showRoot, s.size)); Meadow.Learn(showRoot);      // no grass through the paths and tents
             // Planes from out of town along the edge of the ramp, noses to the people.
             float x = 1590; for (int i = 0; i < 2 + s.size; i++) { var v = Visitors[i]; var spec = AirSpec.Of(v.id); float half = spec.Span; if (x + half * 2 > 1682) continue; x += half; var paint = new Jet.Livery { Name = v.name, Body = v.body, Tail = v.fin, Stripe = v.stripe, Engine = v.stripe, Text = v.fin }; float z = 1906 + spec.NoseD; Airframe.Parked(showRoot, spec.Name, new Vector3(x, 0, 1924), 0, spec, paint, false, true); float body = Mathf.Max(1.2f, spec.Half); showSolids.Add(Rect.MinMaxRect(x - body, 1924 - (spec.Length - spec.NoseD), x + body, 1924 + spec.NoseD)); x += half + 3.5f; }
             ShowBlock(); ShowPeople(); ShowSpots(); var lamp = FlyDark;

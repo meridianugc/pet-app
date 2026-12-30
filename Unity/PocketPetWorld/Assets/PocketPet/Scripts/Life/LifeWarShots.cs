@@ -16,7 +16,7 @@ namespace PocketPet
             var log = new StringBuilder(); int bad = 0; void Note(string x) { log.AppendLine(x); File.WriteAllText(Path.Combine(folder, (war ? "war" : "terminal") + "-report.txt"), log.ToString()); } void Check(bool ok, string x) { if (!ok) bad++; Note((ok ? "PASS " : "FAIL ") + x); }
             var said = new HashSet<string>(); void Hear(string text, string trace, LogType type) { if (type == LogType.Exception && said.Add(text)) Check(false, "broke: " + text + " " + trace.Split('\n')[0]); } Application.logMessageReceived += Hear;
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Save.wanted = 0; Save.heat = 0; Save.money = 90000000; Save.day = 23; Save.minute = 8 * 60; Weather.Force = 0; Rig.Bounds = Town.CamBounds; Save.planes.Clear(); stoodFor = null;
-            IEnumerator Until(Func<bool> done, float most) { float w = Time.realtimeSinceStartup; while (!done() && Time.realtimeSinceStartup - w < most) yield return null; }
+            IEnumerator Until(Func<bool> done, float most) => TourWait(done, most);
             IEnumerator Frames(int n) { for (int i = 0; i < n; i++) yield return null; }
             bool Take(string label) { var d = Hud.Dial; var it = d != null ? d.Find(label) : null; if (it == null || !it.Enabled) { Check(false, "no choice \"" + label + "\" on " + (d != null ? d.Title : "a dial that isn't there")); return false; } d.Close(); it.Pick?.Invoke(); return true; }
             OwnedPlane Get(string id) { var s = AirSpec.Of(id); var o = new OwnedPlane { id = id, tail = "N" + (110 + Save.planes.Count * 37) + "TW", since = Save.day, stand = FleetFree(s), fuel = 1 }; var home = HomeOf(o); o.At = home.at; o.yaw = home.yaw; Save.planes.Add(o); return o; }

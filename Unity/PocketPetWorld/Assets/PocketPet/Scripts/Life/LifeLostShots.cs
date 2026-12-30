@@ -16,7 +16,7 @@ namespace PocketPet
             var log = new StringBuilder(); int bad = 0; void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "lost-report.txt"), log.ToString()); } void Check(bool ok, string s) { if (!ok) bad++; Note((ok ? "PASS " : "FAIL ") + s); }
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Save.wanted = 0; Save.heat = 0; Save.money = 500000000; Save.day = 23; Save.minute = 14 * 60; Rig.Bounds = Town.CamBounds; Save.planes.Clear(); Save.lost.Clear(); stoodFor = null;
             IEnumerator Frames(int n) { for (int i = 0; i < n; i++) yield return null; }
-            IEnumerator Until(Func<bool> done, float most) { float w = Time.realtimeSinceStartup; while (!done() && Time.realtimeSinceStartup - w < most) yield return null; }
+            IEnumerator Until(Func<bool> done, float most) => TourWait(done, most);
             IEnumerator From(string name, Vector3 eye, Vector3 at, float fov = 62)
             {
                 eye.y = Mathf.Max(eye.y, SandFeet.Ground(eye) + 1.65f); You.gameObject.SetActive(false); Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Hud.Root.gameObject.SetActive(false); void Look() { Rig.Cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(at - eye)); Rig.Cam.fieldOfView = fov; Rig.Focus = eye; }
@@ -55,7 +55,7 @@ namespace PocketPet
         {
             var log = new StringBuilder(); int bad = 0; void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "checkride-report.txt"), log.ToString()); } void Check(bool ok, string s) { if (!ok) bad++; Note((ok ? "PASS " : "FAIL ") + s); }
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Save.wanted = 0; Save.heat = 0; Save.money = 500000000; Save.day = 23; Save.minute = 14 * 60; Rig.Bounds = Town.CamBounds; Save.planes.Clear(); Save.planeRatings = Save.pilotMedals = Save.landings = 0; Save.landBest.Clear(); stoodFor = null; Vector2 hand = Vector2.zero;
-            IEnumerator Until(Func<bool> done, float most) { float w = Time.realtimeSinceStartup; while (!done() && Time.realtimeSinceStartup - w < most) yield return null; }
+            IEnumerator Until(Func<bool> done, float most) => TourWait(done, most);
             You.Place(new Vector3(1508, 0, 1653), 180); yield return Until(() => stood.Exists(x => x.Lost == null && x.S.Id == "sr22" && x.Up), 60); TakePlane(stood.Find(x => x.Lost == null && x.S.Id == "sr22"), false); yield return Until(() => stood.Exists(x => x.Own != null && x.Up), 20); var st = stood.Find(x => x.Own != null); if (st == null) { Check(false, "no plane"); yield break; }
             OpenPilotBook(st); yield return snap("1900-wings-empty", 0.6f); BookCheck(st); yield return null; Check(InCabin, "in the seat with the examiner"); flyStick = () => hand; TakeControls(); Check(checkRide != null && checkRide.Todo.Count == 5, "she's decided: " + (checkRide != null ? string.Join(", ", checkRide.Todo) : "nothing")); if (checkRide == null) yield break; yield return snap("1901-first-ask", 0.6f);
             var strip = Strips()[1]; var d = strip.Way(0); flyer.Pos = strip.Mid + Vector3.up * 220; flyer.Yaw = strip.Yaw(0); flyer.V = 65; flyer.Lever = flyer.Power = 0.8f; flyer.OnGround = false; flyAloft = 30; flyAir.Follow(flyer.Pos, flyer.Velocity); float c = 0; string last = "", now;

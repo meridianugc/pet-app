@@ -16,7 +16,7 @@ namespace PocketPet
         {
             var log = new StringBuilder(); int bad = 0; void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "fieldin-report.txt"), log.ToString()); } void Check(bool ok, string s) { if (!ok) bad++; Note((ok ? "PASS " : "FAIL ") + s); }
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Save.wanted = 0; Save.heat = 0; Save.money = Mathf.Max(Save.money, 12000000); Save.day = 23; Save.minute = 14 * 60; Rig.Bounds = Town.CamBounds;
-            IEnumerator Until(Func<bool> done, float most) { float w = Time.realtimeSinceStartup; while (!done() && Time.realtimeSinceStartup - w < most) yield return null; }
+            IEnumerator Until(Func<bool> done, float most) => TourWait(done, most);
             You.Place(Town.FieldStand, 0); BuyBiz("eastgate"); Hud.CloseModal(); Save.fieldTier = 3; ApplyField(); FieldTick(); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; var p = fieldPlan; if (p == null) { Note("FAIL no plan"); yield break; }
             float D = p.Door, c = p.Core, up = AirYard.Lift0, wx = AirYard.WalkX(p); bool Quiet() => fieldParts.TrueForAll(x => x.Root != null || x.Away(You.transform.position) > x.Near * 0.6f || x.Down && ParkingGarage.FootY > 2);
 

@@ -17,7 +17,7 @@ namespace PocketPet
             var log = new StringBuilder(); int bad = 0; void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "planes-report.txt"), log.ToString()); } void Check(bool ok, string s) { if (!ok) bad++; Note((ok ? "PASS " : "FAIL ") + s); }
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Save.wanted = 0; Save.heat = 0; Save.money = 500000000; Save.day = 23; Save.minute = 14 * 60; Rig.Bounds = Town.CamBounds; Save.planes.Clear(); stoodFor = null;
             IEnumerator Frames(int n) { for (int i = 0; i < n; i++) yield return null; }
-            IEnumerator Until(Func<bool> done, float most) { float w = Time.realtimeSinceStartup; while (!done() && Time.realtimeSinceStartup - w < most) yield return null; }
+            IEnumerator Until(Func<bool> done, float most) => TourWait(done, most);
             // From a spot of its own, with you beside it.
             IEnumerator From(string name, Vector3 eye, Vector3 at, float fov = 62)
             {
@@ -87,7 +87,7 @@ namespace PocketPet
         {
             var log = new StringBuilder(); int bad = 0; void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "planesfly-report.txt"), log.ToString()); } void Check(bool ok, string s) { if (!ok) bad++; Note((ok ? "PASS " : "FAIL ") + s); }
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Save.wanted = 0; Save.heat = 0; Save.money = 500000000; Save.day = 23; Save.minute = 14 * 60; Rig.Bounds = Town.CamBounds; Save.planes.Clear(); stoodFor = null; Vector2 hand = Vector2.zero;
-            IEnumerator Until(Func<bool> done, float most) { float w = Time.realtimeSinceStartup; while (!done() && Time.realtimeSinceStartup - w < most) yield return null; }
+            IEnumerator Until(Func<bool> done, float most) => TourWait(done, most);
             IEnumerator Watch(string name, Vector3 eye, Vector3 at, float fov = 55)
             {
                 if (!InPlane || flyer == null) yield break; var ui = flyUi.gameObject.activeSelf; flyUi.gameObject.SetActive(false); float scale = Time.timeScale; if (!flyer.OnGround) Time.timeScale = 0.01f; flyWatch = () => { var c = Rig.Cam.transform; c.position = fieldPlane.TransformPoint(eye); c.LookAt(fieldPlane.TransformPoint(at)); Rig.Cam.fieldOfView = fov; Rig.Cam.nearClipPlane = 0.2f; };

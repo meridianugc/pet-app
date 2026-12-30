@@ -16,7 +16,7 @@ namespace PocketPet
             var log = new StringBuilder(); int bad = 0; void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "airline-report.txt"), log.ToString()); } void Check(bool ok, string s) { if (!ok) bad++; Note((ok ? "PASS " : "FAIL ") + s); }
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Save.wanted = 0; Save.heat = 0; Save.money = 400000000; Save.day = 23; Save.minute = 14 * 60; Rig.Bounds = Town.CamBounds; Save.planes.Clear(); Save.airline = new AirlineSave(); stoodFor = null;
             IEnumerator Frames(int n) { for (int i = 0; i < n; i++) yield return null; }
-            IEnumerator Until(Func<bool> done, float most) { float w = Time.realtimeSinceStartup; while (!done() && Time.realtimeSinceStartup - w < most) yield return null; }
+            IEnumerator Until(Func<bool> done, float most) => TourWait(done, most);
             Func<Vector3> follow = null; Vector3 eyeAt = default; float eyeFov = 60; void Look() { if (follow == null) return; Rig.Focus = eyeAt; Rig.Cam.transform.SetPositionAndRotation(eyeAt, Quaternion.LookRotation(follow() - eyeAt)); Rig.Cam.fieldOfView = eyeFov; }
             void Eye(bool on) { You.gameObject.SetActive(!on); Rig.Mode = on ? CameraRig.View.Scope : CameraRig.View.Overview; Rig.FollowTarget = on ? null : You.transform; Hud.Root.gameObject.SetActive(!on); if (!on) follow = null; }
             IEnumerator From(string name, Vector3 eye, Func<Vector3> at, float fov = 60) { eyeAt = eye; eyeFov = fov; follow = at; Eye(true); for (int i = 0; i < 6; i++) { Look(); yield return null; } Look(); yield return snap(name, 0.1f); Eye(false); }

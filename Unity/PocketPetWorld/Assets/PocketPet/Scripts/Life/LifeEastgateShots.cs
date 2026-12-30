@@ -69,6 +69,13 @@ namespace PocketPet
             IEnumerator Look(string name, float wait) { Rig.Cam.cullingMask = seen; yield return null; yield return null; yield return snap(name, wait); Rig.Cam.cullingMask = 0; }
         }
 
+        /// <summary>Waits until something is so, or for as long as it's allowed in the game's own time: a slow machine gets as far as a quick one.</summary>
+        static IEnumerator TourWait(Func<bool> done, float most)
+        {
+            float from = Time.realtimeSinceStartup, game = 0;
+            while (!done()) { float real = Time.realtimeSinceStartup - from; if (game > most && real > Mathf.Min(most, 15) || real > most * 6) yield break; game += Time.deltaTime; yield return null; }
+        }
+
         IEnumerator FieldMemShots(Func<string, float, IEnumerator> snap, string folder)
         {
             var log = new System.Text.StringBuilder(); void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "fieldmem-report.txt"), log.ToString()); Debug.Log("[PocketPet] fieldmem: " + s); }
