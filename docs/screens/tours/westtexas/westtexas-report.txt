@@ -1,24 +1,24 @@
-land and horizon: 15.9 s, 2066 MB held
-2400-river-bridge: draws 1310, triangles 1054320, 2015 MB held, 593 pieces up (43.8 s)
-2401-bridge-side: draws 2052, triangles 1702659, 1879 MB held, 594 pieces up (0.0 s)
-2402-state-line: draws 829, triangles 463389, 1827 MB held, 517 pieces up (1.1 s)
-2403-ranch-road: draws 751, triangles 483409, 1838 MB held, 318 pieces up (1.2 s)
-2404-bluebonnets: draws 884, triangles 362057, 1842 MB held, 326 pieces up (1.1 s)
-2405-ranch-gate: draws 1484, triangles 666108, 1883 MB held, 336 pieces up (1.9 s)
-2406-ranch-house: draws 850, triangles 472688, 1861 MB held, 338 pieces up (0.0 s)
-2407-barn: draws 842, triangles 441376, 1867 MB held, 338 pieces up (0.1 s)
-2408-horses: draws 903, triangles 462064, 1866 MB held, 340 pieces up (0.3 s), nobody could stand here
-2409-ranch-above: draws 1204, triangles 548580, 1846 MB held, 338 pieces up (0.3 s)
-2410-pump-jacks: draws 593, triangles 254166, 1831 MB held, 340 pieces up (0.4 s)
-2411-derrick: draws 687, triangles 241920, 1836 MB held, 343 pieces up (1.0 s)
-2412-oil-above: draws 715, triangles 294844, 1839 MB held, 339 pieces up (0.7 s)
-2413-cedar-gap: draws 2120, triangles 982940, 1930 MB held, 357 pieces up (1.5 s)
-2414-cedar-gap-light: draws 2503, triangles 1078281, 1928 MB held, 356 pieces up (0.0 s)
-2415-friday-field: draws 1184, triangles 389528, 1877 MB held, 353 pieces up (0.9 s)
-2416-friday-night: draws 1265, triangles 446505, 1878 MB held, 354 pieces up (0.0 s)
-2417-lake-dock: draws 359, triangles 206523, 1878 MB held, 343 pieces up (0.6 s), nobody could stand here
-2418-pasture: draws 578, triangles 594229, 1895 MB held, 328 pieces up (6.4 s)
-2419-longhorns-close: draws 802, triangles 494119, 1901 MB held, 333 pieces up (0.5 s)
+land and horizon: 16.6 s, 2169 MB held
+2400-river-bridge: draws 555, triangles 640814, 2281 MB held, 429 pieces up (58.2 s)
+2401-bridge-side: draws 1513, triangles 1308761, 2169 MB held, 430 pieces up (0.1 s)
+2402-state-line: draws 483, triangles 465082, 1994 MB held, 351 pieces up (1.2 s)
+2403-ranch-road: draws 830, triangles 517027, 2066 MB held, 209 pieces up (1.7 s)
+2404-bluebonnets: draws 575, triangles 513197, 2069 MB held, 219 pieces up (1.2 s)
+2405-ranch-gate: draws 842, triangles 616196, 2048 MB held, 214 pieces up (2.3 s)
+2406-ranch-house: draws 527, triangles 519085, 2044 MB held, 217 pieces up (0.0 s)
+2407-barn: draws 477, triangles 510397, 2040 MB held, 225 pieces up (0.2 s)
+2408-horses: draws 501, triangles 513639, 2066 MB held, 229 pieces up (0.6 s)
+2409-ranch-above: draws 1002, triangles 610904, 2074 MB held, 214 pieces up (0.4 s)
+2410-pump-jacks: draws 913, triangles 412830, 2035 MB held, 219 pieces up (0.5 s)
+2411-derrick: draws 675, triangles 383578, 2069 MB held, 231 pieces up (1.5 s)
+2412-oil-above: draws 1017, triangles 420437, 2038 MB held, 218 pieces up (1.0 s)
+2413-cedar-gap: draws 2013, triangles 2557358, 2248 MB held, 254 pieces up (3.2 s)
+2414-cedar-gap-light: draws 2102, triangles 2610808, 2254 MB held, 256 pieces up (0.1 s)
+2415-friday-field: draws 714, triangles 480696, 2171 MB held, 260 pieces up (1.0 s)
+2416-friday-night: draws 620, triangles 463292, 2171 MB held, 260 pieces up (0.0 s)
+2417-lake-dock: draws 636, triangles 334517, 2128 MB held, 245 pieces up (0.8 s)
+2418-pasture: draws 742, triangles 705848, 2137 MB held, 234 pieces up (7.7 s)
+2419-longhorns-close: draws 561, triangles 586426, 2139 MB held, 240 pieces up (0.5 s)
 PASS  walk over the river bridge: 150 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
 PASS  walk in at the ranch gate: 96 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
 PASS  walk out on the dock: 40 m, 0 blocked steps, biggest step up or down 0.20 m, ends at height 18.2
@@ -39,5 +39,5 @@ PASS  Cowtown Feed & Seed: 15.1 square metres to walk in
 PASS  Rusty Star Antiques: 12.6 square metres to walk in
 PASS  Dairy Star Drive-In: 5.7 square metres to walk in
 PASS  Cedar Gap Hardware: 15.1 square metres to walk in
-PASS  0 of 13897 shapes missing 
+PASS  0 of 11258 shapes missing 
 no errors
