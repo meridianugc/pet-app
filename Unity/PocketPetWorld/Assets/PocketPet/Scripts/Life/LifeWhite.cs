@@ -357,7 +357,7 @@ namespace PocketPet
         /// What became of everybody, and the last word.
         IEnumerator LastWord()
         {
-            int e = Finale; while (InFight || Hud.Busy) yield return null; OpenScene(); Sfx("jingle_skill", 0.6f); EyeFrom(High(-3560, 120, 8010), High(-4072, 190, 7070), 40, new Vector3(-1.1f, 0.35f, -0.2f));
+            int e = Finale; westLook = High(-4072, 208, 7050); while (InFight || Hud.Busy) yield return null; OpenScene(); Sfx("jingle_skill", 0.6f); EyeFrom(High(-3560, 120, 8010), High(-4072, 190, 7070), 40, new Vector3(-1.1f, 0.35f, -0.2f));
             yield return Page(Crane, e == 1 ? "He asked if he could keep the snowmobile. You let him." : e == 2 ? "They found him by the fire, asking a policeman how to be happy." : "Eleven counts, one page each. He corrected the spelling.");
             yield return Page(Hale, e == 0 ? "Retired. Fishes badly. Sends you the clippings." : e == 1 ? "Still has a room. It has one name on the wall. She waters the plant." : e == 2 ? "Got a postcard from Rome with nothing written on it. Framed it." : "Read his book for eleven days, then drove to the jail herself to let you out.");
             if (!Picked("kai war")) yield return Page(Kai, Picked("kai gone") ? "Came back for his board. Stayed for dinner." : "Teaches snowboarding now. Calls it frozen surfing. Everybody lets him.");

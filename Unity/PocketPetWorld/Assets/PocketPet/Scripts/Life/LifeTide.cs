@@ -270,7 +270,8 @@ namespace PocketPet
         /// The end of an act: its name over a last look at where it happened.
         IEnumerator ActEnd(string name, string next, Vector3 eye, Vector3 at)
         {
-            OpenScene(); EyeFrom(eye, at, 46, new Vector3(-1.4f, 0.1f, -0.3f)); Sfx("jingle_skill", 0.8f); var t = Ui.Label("Act", scene_, name, 96, Color.white, true); t.raycastTarget = false; Ui.Shadow(t, 0.7f, 5); Ui.Place(t.rectTransform, Center, Center, new Vector2(0, 60), new Vector2(1500, 130)); var u = Ui.Label("Next", scene_, next, 34, Hud.Gold, true); u.raycastTarget = false; Ui.Shadow(u, 0.7f, 3); Ui.Place(u.rectTransform, Center, Center, new Vector2(0, -30), new Vector2(1500, 56)); skip = false; for (float s = 0; s < 6 && !skip; s += Time.deltaTime) yield return null; CloseScene();
+            if (Abroad.Here == Abroad.Coast) { westLook = at; foreach (var p in Town.WestParcels) if (!p.Ready && p.Far(at) < Mathf.Min(p.Up, 170)) { while (!Town.ParcelStep(p)) { } Settle(p); } }
+            OpenScene(); EyeFrom(eye, at, 46, new Vector3(-1.4f, 0.1f, -0.3f)); Sfx("jingle_skill", 0.8f); var t = Ui.Label("Act", scene_, name, 96, Color.white, true); t.raycastTarget = false; Ui.Shadow(t, 0.7f, 5); Ui.Place(t.rectTransform, Center, Center, new Vector2(0, 60), new Vector2(1500, 130)); var u = Ui.Label("Next", scene_, next, 34, Hud.Gold, true); u.raycastTarget = false; Ui.Shadow(u, 0.7f, 3); Ui.Place(u.rectTransform, Center, Center, new Vector2(0, -30), new Vector2(1500, 56)); skip = false; for (float s = 0; s < 6 && !skip; s += Time.deltaTime) yield return null; CloseScene(); westLook = null;
         }
     }
 }

@@ -228,6 +228,7 @@ namespace PocketPet
         /// Everything it brought, gone now (behind a black screen).
         void TidyPart()
         {
+            westLook = null;
             NoClock(); pilot = Pilot.None; seaHounds.Clear(); if (boating && InCar && MyCar == storyBoat) { MyCar.Stop(); ExitCar(); }
             if (jetOut) JetOver(); if (InCar && steed != null && MyCar == steed) { MyCar.Stop(); ExitCar(); } if (bullOn) BullOver(); herd.Clear(); sledders.Clear(); Storm(0); steed = null; LeaveSky(); storyWalk.Clear(); foreach (var g in storyThings) Drop(g); storyThings.Clear(); foreach (var g in storyOld) Drop(g); storyOld.Clear(); wheels.Clear(); hounds.Clear();
             for (int i = foes.Count - 1; i >= 0; i--) if (foes[i].Story) { Remove(foes[i]); foes.RemoveAt(i); }

@@ -57,12 +57,14 @@ namespace PocketPet
         }
 
         /// The nearest missing piece gets this frame's time; one that's far behind you comes down.
+        /// Somewhere far off the story is about to look at: it's put up too, a little at a time, before the camera goes there.
+        Vector3? westLook;
         void WestParcelsTick(Vector3 at, bool there, float budget)
         {
             Town.Parcel next = null, gone = null; float best = 1e9f, far = 0; int up = 0;
             foreach (var p in Town.WestParcels)
             {
-                float d = p.Far(at); if (p.Ready) up++;
+                float d = p.Far(at); if (westLook != null) d = Mathf.Min(d, p.Far(westLook.Value) + 40); if (p.Ready) up++;
                 if (!p.Ready && d < p.Up) { float need = d - p.First + (p.Root != null ? -25 : 0); if (need < best) { best = need; next = p; } }
                 else if (p.Root != null && d > p.Up + 130 && d - p.Up > far) { far = d - p.Up; gone = p; }
             }

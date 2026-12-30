@@ -222,7 +222,7 @@ namespace PocketPet
 
         IEnumerator LakeEnd()
         {
-            Goal("desert", "Three weeks, then it's dirt again"); yield return Hold_(1.5f); while (InFight || Hud.Busy) yield return null;
+            westLook = High(-5300, 0, 3750); Goal("desert", "Three weeks, then it's dirt again"); yield return Hold_(1.5f); while (InFight || Hud.Busy) yield return null;
             yield return Phone(Dot, (Dot, "Some very serious young men came by for the airplane. I told them, what airplane?"), (Me, "Where is she?"), (Dot, "In a barn. With a cow. I'm not going to say whose."), (Dot, "I'm coming to Texas. Somebody's got to keep you off the hard ground."));
             Pick_("act four"); yield return ActEnd("DRY LAKE", "Act 4 complete   ·   Next, Longhorn", High(-4300, 90, 3300), High(-5300, 0, 3750));
         }

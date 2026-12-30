@@ -269,7 +269,7 @@ namespace PocketPet
 
         IEnumerator LongEnd()
         {
-            Goal("barn", "It's a long way up"); yield return Hold_(1.5f); while (InFight || Hud.Busy) yield return null;
+            westLook = High(-1080, 0, 4900); Goal("barn", "It's a long way up"); yield return Hold_(1.5f); while (InFight || Hud.Busy) yield return null;
             yield return Phone(June, (June, Picked("deeds burned") ? "Daddy lit his cigar off ours. He doesn't even smoke." : Picked("deeds kept") ? "The families say thank you. They said it kind of quiet. They know who's got the box." : "He read every name out loud and handed them back, one by one. It took three hours. Nobody left."), (Me, "Crane's gone north."), (June, "Steamboat. It's twelve below up there."), (June, "Dot's flying us. She says she's found her glasses. I'm bringing Biscuit. Don't argue."));
             Pick_("act five"); yield return ActEnd("LONGHORN", "Act 5 complete   ·   Next, Whiteout", High(-1330, 26, 4720), High(-1080, 0, 4900));
         }
