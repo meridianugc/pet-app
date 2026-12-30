@@ -1,0 +1,107 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// Test tours of the ships you can board, on foot with the stick and through your own eyes: "ships" (the container ship, the Lady
+    /// Vesper, one harbor boat of each kind, your yacht), "shipsnavy" (destroyer, submarine, patrol boat) and "shipsaway" (a ferry
+    /// and the tall ship in Sweden, a sailing boat in Italy). Each starts on the quay, walks to the places below, takes a picture and walks off
+    /// again. Report: <tour>-report.txt.
+    public partial class Life
+    {
+        // Name, where your feet go (her own meters: across, up, along) and what to look at.
+        static readonly Dictionary<string, (string name, Vector3 feet, Vector3 look)[]> shipStopsToSee = new Dictionary<string, (string, Vector3, Vector3)[]>
+        {
+            ["cargo"] = new[] { ("deck", V3(-7.6f, 4.6f, -14), V3(-7.6f, 6, 10)), ("mess", V3(-2.4f, 4.6f, -18), V3(-7, 5.6f, -18.6f)), ("laundry", V3(2.6f, 4.6f, -24.4f), V3(7, 5.6f, -23)), ("cabin", V3(-2.6f, 7.4f, -18), V3(-7, 8.4f, -18.6f)), ("captain", V3(2.6f, 10.2f, -18), V3(7, 11.2f, -19)), ("bridge", V3(-5.5f, 13, -23.6f), V3(2, 14.1f, -16)), ("wing", V3(8.6f, 13, -18.6f), V3(6, 12, 0)), ("engine", V3(-3.5f, -1, -15), V3(1, 0.3f, -22)), ("forecastle", V3(0, 6.3f, 24), V3(0, 6, 31)) },
+            ["vesper"] = new[] { ("sundeck", V3(0, 2.8f, 8.8f), V3(0, 4, 20)), ("wheelhouse", V3(0, 2.8f, 27.2f), V3(0, 4, 32)) },
+            ["stalwart"] = new[] { ("deck", V3(-4.9f, 5, -2), V3(-5, 6.4f, 20)), ("bow", V3(2.5f, 5, 18.5f), V3(0, 6, 34)), ("mess", V3(-1.9f, 5, -11.9f), V3(-3.4f, 5.8f, -17)), ("wardroom", V3(-1.9f, 5, -1.4f), V3(-3, 5.8f, 6)), ("combat", V3(0, 5, 9.4f), V3(0, 6.1f, 16)), ("bridge", V3(-2.6f, 10.6f, 8), V3(0, 11.8f, 15)), ("wing", V3(4.6f, 10.6f, 12.6f), V3(6, 10, 30)), ("berthing", V3(1.8f, 2, -3.6f), V3(0, 3, 9)), ("engine", V3(0, 2, -11), V3(0, 3.1f, -17)) },
+            ["sub"] = new[] { ("deck", V3(0, 0.6f, -8), V3(0, 2.5f, 8)), ("control", V3(-1.3f, -4.3f, 2.4f), V3(0, -3, 12)), ("torpedoes", V3(0, -4.3f, 15.7f), V3(0, -3.2f, 22)), ("bunks", V3(0.6f, -4.3f, 1), V3(0, -3.2f, -6)), ("engine", V3(0, -4.3f, -7), V3(0, -3, -13)) },
+            ["patrol"] = new[] { ("deck", V3(0, 1.8f, -7.6f), V3(0, 2.8f, 0)), ("wheelhouse", V3(0, 1.4f, -2.4f), V3(0, 2.5f, 4)) },
+            ["ferry"] = new[] { ("saloon", V3(0, 1.55f, -9.2f), V3(0, 2.6f, 4)), ("cafe", V3(0, 1.55f, 1.4f), V3(-1.5f, 2.6f, 4)), ("upper", V3(0, 4, -5), V3(0, 5, 4)), ("sundeck", V3(0.4f, 6.45f, -5.6f), V3(0, 7.8f, 2)), ("wheelhouse", V3(0.4f, 6.45f, 1.8f), V3(0, 7.6f, 4)), ("foredeck", V3(0, 1.55f, 7.6f), V3(0, 2.4f, 13)) },
+            ["vindros"] = new[] { ("deck", V3(2.6f, 3.25f, -3), V3(0, 4, -20)), ("reception", V3(0, 3.25f, -18.4f), V3(0, 4.2f, -23)), ("cabin", V3(-1.5f, 0.55f, -14.9f), V3(-3, 1.2f, -16.6f)), ("mess", V3(0, 0.55f, 6), V3(0, 1.6f, -6)), ("washroom", V3(1.5f, 0.55f, 7.6f), V3(3, 1.4f, 10)), ("wheel", V3(2.2f, 3.25f, -25.6f), V3(0, 4.2f, -26.2f)) },
+        };
+
+        IEnumerator ShipShots(Func<string, float, IEnumerator> snap, string folder)
+        {
+            using var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count"); using var tris = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
+            var log = new StringBuilder(); int bad = 0, pic = 0; void Note(string s) { log.AppendLine(s); Debug.Log("[ships] " + s); File.WriteAllText(Path.Combine(folder, OnlyShots + "-report.txt"), log.ToString()); } void Check(string what, bool ok, string more = "") { if (!ok) bad++; Note((ok ? "PASS  " : "FAIL  ") + what + (more == "" ? "" : "  (" + more + ")")); }
+            Application.LogCallback hook = (msg, stack, type) => { if (type == LogType.Exception) { bad++; Note("ERROR " + msg + "\n" + stack.Split('\n').FirstOrDefault()); } }; Application.logMessageReceived += hook;
+            Time.captureDeltaTime = 1 / 15f; float unit = Hud.Canvas.scaleFactor; var thumb = new Vector2(150 * unit, 150 * unit); IEnumerator Play(float seconds) { for (float t = 0; t < seconds; t += Time.deltaTime) yield return null; }
+            float Feet() => ParkingGarage.FootY; Vector3 Me() { var p = You.transform.position; p.y = 0; return p; }
+
+            // The way from here to there by the game's own walking rule, 0.15 m a step, keeping off the walls where there's room.
+            List<Vector2> Way(Vessel v, Vector2 from, float feet, Func<Vector2, float, bool> there)
+            {
+                const float S = 0.15f; var was = Vessel.Here; float foot = ParkingGarage.FootY; Vessel.Here = v; var seen = new Dictionary<(int, int, int), (float cost, (int, int, int) prev, float y)>(); var open = new SortedSet<(float, int, (int, int, int))>(); int n = 0; (int, int, int) K(int x, int z, float y) => (x, z, Mathf.RoundToInt(y / 0.4f)); int sx = Mathf.RoundToInt(from.x / S), sz = Mathf.RoundToInt(from.y / S); var s0 = K(sx, sz, feet); seen[s0] = (0, s0, feet); open.Add((0, n++, s0)); List<Vector2> way = null;
+                bool Step(Vector2 a, Vector2 b, float y, out float to) { ParkingGarage.FootY = y + v.Origin.y; to = 0; return Vessel.Walk(v.World(a.x, 0, a.y), v.World(b.x, 0, b.y)) == Vessel.Step.Fine && v.Deck(b, y, out to); }
+                while (open.Count > 0 && n < 400000)
+                {
+                    var (c, _, k) = open.Min; open.Remove(open.Min); var at = seen[k]; if (c > at.cost + 1e-4f) continue; var p = new Vector2(k.Item1 * S, k.Item2 * S);
+                    if (there(p, at.y)) { way = new List<Vector2>(); var q = k; while (!q.Equals(s0)) { way.Add(new Vector2(q.Item1 * S, q.Item2 * S)); q = seen[q].prev; } way.Reverse(); break; }
+                    foreach (var (dx, dz) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }) { var q = p + new Vector2(dx, dz) * S; if (!Step(p, q, at.y, out float y)) continue; var nk = K(k.Item1 + dx, k.Item2 + dz, y); float cost = c + 1; foreach (var o in new[] { new Vector2(0.3f, 0), new Vector2(-0.3f, 0), new Vector2(0, 0.3f), new Vector2(0, -0.3f) }) if (!Step(q, q + o, y, out float _)) cost += 2; if (seen.TryGetValue(nk, out var had) && had.cost <= cost) continue; seen[nk] = (cost, k, y); open.Add((cost, n++, nk)); }
+                }
+                Vessel.Here = was; ParkingGarage.FootY = foot; return way;
+            }
+            // Walks it with the stick, looking where you go.
+            IEnumerator Follow(Vessel v, List<Vector2> way, string what)
+            {
+                Rig.Cam.enabled = false; int i = 0; float last = 0, best = 1e9f;
+                while (i < way.Count)
+                {
+                    int ahead = Mathf.Min(way.Count - 1, i + 3); var to = v.World(way[ahead].x, 0, way[ahead].y); to.y = 0; var d = to - Me(); float far = d.magnitude; while (i < way.Count && (Flat(v.World(way[i].x, 0, way[i].y)) - Me()).magnitude < 0.3f) { i++; best = 1e9f; last = 0; }
+                    if (i >= way.Count) break; if (far < 0.2f && ahead == way.Count - 1) break; Rig.Yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; Hud.Stick.ShotThumb = thumb; yield return null; Hud.Stick.ShotThumb = thumb + Vector2.up * ((ahead == way.Count - 1 && far < 0.6f ? 40 : 60) * unit); yield return null;
+                    float left = (Flat(v.World(way[i].x, 0, way[i].y)) - Me()).magnitude; if (left < best - 0.02f) { best = left; last = 0; } else last += Time.deltaTime * 2; if (last > 3) { var q = v.Local(Me()); Check(what + ": the walk there", false, $"stuck at {q.x:0.0},{Feet() - v.Origin.y:0.0},{q.y:0.0} going to {way[i].x:0.0},{way[i].y:0.0}"); break; }
+                }
+                Hud.Stick.ShotThumb = null; Rig.Cam.enabled = true; yield return null; yield return null;
+            }
+            Vector3 Flat(Vector3 p) { p.y = 0; return p; }
+
+            IEnumerator Visit(string id, Vessel v)
+            {
+                if (v == null) { Check(id + " is there", false); yield break; } if (v.Gates.Count == 0) { Check(id + " has a gangway", false); yield break; }
+                var g = v.Gates[0]; float side = Mathf.Sign(g.center.x), out0 = side > 0 ? g.xMax : -g.xMin; var start = Flat(v.World(side * (out0 + 0.9f), 0, g.center.y)); var foot = v.Local(start); Hud.CloseModal(); Hud.CloseMenu(); You.ResetAll(); Vessel.Here = null; ParkingGarage.FootY = 0; You.Place(start, v.Yaw - side * 90); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.ShoulderFrom(v.Yaw - side * 90); Rig.ShoulderPitch = -4; Rig.Snap(); yield return Play(0.8f); for (int i = 0; i < 400 && PocketPet.Town.ShipsBusy; i++) yield return null;
+                bool Free(Vector3 p) => You.Grid != null && You.Grid.Walkable(HouseGrid.ToCell(p)) || Town.Walkable(p); Check(v.Name + ": you can stand at the foot of the gangway", Free(start), $"{start.x:0.0},{start.z:0.0}"); yield return snap($"{1700 + pic++}-{id}-quay", 1.2f); Note($"INFO  {v.Name} from the quay: draws {draws.LastValue}, triangles {tris.LastValue}");
+                // Up the gangway: straight at it, then on by the rule.
+                var up = new List<Vector2>(); for (float t = 0; t <= 1.7f; t += 0.15f) up.Add(new Vector2(side * (out0 + 0.9f - t), g.center.y)); yield return Follow(v, up, v.Name + " gangway"); Check(v.Name + ": aboard", Vessel.Here == v); if (Vessel.Here != v) yield break;
+                var list = new List<(string name, Vector3 feet, Vector3 look)>(); string kind = id.StartsWith("ferry") ? "ferry" : id.StartsWith("patrol") ? "patrol" : id; if (shipStopsToSee.TryGetValue(kind, out var known)) list.AddRange(known);
+                yield return Play(1.5f); for (int i = 0; i < 400 && PocketPet.Town.ShipsBusy; i++) yield return null; foreach (var t in Vessel.Things) { if (t == null || known != null) continue; var q = v.Local(t.Stand); if (!v.Bounds.Contains(q)) continue; var p = t.transform.position; var l = v.Local(p); list.Add((t.Title.ToLowerInvariant().Replace(' ', '-').Replace("'", ""), V3(q.x, p.y - v.Origin.y - 0.8f, q.y), V3(l.x, p.y - v.Origin.y, l.y))); }
+                foreach (var (name, feet, look) in list)
+                {
+                    if (Vessel.Here != v) { Check(v.Name + ": still aboard before " + name, false); yield break; } float tall = known != null ? 0.5f : 1.0f; var way = Way(v, v.Local(Me()), Feet() - v.Origin.y, (p, y) => (p - new Vector2(feet.x, feet.z)).magnitude < 0.35f && Mathf.Abs(y - feet.y) < tall);
+                    if (way == null) { Check(v.Name + " " + name + ": a way there", false); continue; } yield return Follow(v, way, v.Name + " " + name); var at = v.Local(Me()); bool ok = Vessel.Here == v && (at - new Vector2(feet.x, feet.z)).magnitude < 0.8f; Check(v.Name + " " + name, ok, $"at {at.x:0.0},{Feet() - v.Origin.y:0.0},{at.y:0.0}");
+                    for (int i = 0; i < 400 && PocketPet.Town.ShipsBusy; i++) yield return null; var eye = Me() + Vector3.up * (Feet() + 1.65f); var to = v.World(look.x, look.y, look.z) - eye; float yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, pitch = -Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg; Rig.Yaw = yaw; Rig.ShoulderPitch = pitch; Rig.Snap(); yield return Play(0.6f); Rig.Yaw = yaw; Rig.ShoulderPitch = pitch; Rig.Snap(); yield return null; float eyeY = Rig.Cam.transform.position.y - Feet(); if (CameraRig.FirstPerson && Mathf.Abs(eyeY - 1.65f) > 0.35f) Check(v.Name + " " + name + ": eyes at standing height", false, eyeY.ToString("0.00"));
+                    yield return snap($"{1700 + pic++}-{id}-{name}", 1.2f); Note($"INFO  {name}: draws {draws.LastValue}, triangles {tris.LastValue}, {PerfLog.UsedGb:0.00} GB");
+                }
+                // And off again.
+                var off = Way(v, v.Local(Me()), Feet() - v.Origin.y, (p, y) => g.Contains(p) && Mathf.Abs(y + v.Origin.y - v.Shore) < 0.45f); if (off == null) { Check(v.Name + ": a way off", false); yield break; } yield return Follow(v, off, v.Name + " off"); var last = new List<Vector2>(); var here = v.Local(Me()); for (float x = Mathf.Abs(here.x); x < out0 + 1.2f; x += 0.15f) last.Add(new Vector2(side * x, here.y)); yield return Follow(v, last, v.Name + " down the gangway"); Check(v.Name + ": back on the quay", Vessel.Here == null, $"height {Feet():0.00}"); Note("INFO  longest step putting things up: " + PocketPet.Town.ShipLongest());
+            }
+
+            Hud.CloseModal(); if (InCar) ExitCar(); You.ResetAll(); SetSpeed(1); Save.day = 10; Save.minute = 11 * 60; Save.wanted = 0; Vessel Find(string id) => Vessel.All.Find(v => v.Id == id); CameraRig.ThirdPerson = false;
+            if (OnlyShots == "ships")
+            {
+                // The shell of each stands from the start; the harbor's boats too. Go near first so the places round them are up.
+                yield return Visit("cargo", Find("cargo")); yield return Visit("vesper", Find("vesper"));
+                foreach (var name in new[] { "Sailboat", "Motor yacht", "Fishing boat", "Runabout" }) yield return Visit(name.ToLowerInvariant().Replace(' ', '-'), Vessel.All.Find(v => v.Name == name && v.Id.StartsWith("boat")));
+                Save.money = Mathf.Max(Save.money, 4000000); for (int k = 0; k < Yachts.Length; k++) { BuyYacht(k); Hud.CloseModal(); yield return Play(1); yield return Visit("yours-" + k, Yachts[k] == Sportfisher ? sportShip : yachtShip); }
+            }
+            else if (OnlyShots == "shipsnavy")
+            {
+                Save.career = "army"; Save.army = 2; Save.armyRoute = "captain"; Save.careerLevel = 3; Save.perf = 70; Save.day = 8; Save.endedDay = -1; Save.taskDay = -1; Save.lastWorkedDay = -1; Save.hiredDay = 1; You.Place(new Vector3(31, 0, -56.7f), 0); EnterOffice(); Hud.CloseModal(); ShipOut(); yield return Play(1); Hud.CloseModal(); yield return FlyOut(); Hud.CloseModal(); yield return Play(1); Note("INFO  ships: " + string.Join(", ", Vessel.All.Where(v => !v.Out).Select(v => v.Id))); foreach (var id in new[] { "stalwart", "sub" }) yield return Visit(id, Find(id)); yield return Visit("patrol", Vessel.All.Find(v => v.Id.StartsWith("patrol")));
+            }
+            else
+            {
+                Abroad.Land land = null; foreach (var (where, id) in new[] { ("sweden", "ferry0"), ("sweden", "ferry3"), ("sweden", "vindros"), ("italy", "aurelia0"), ("italy", "aurelia1") })
+                {
+                    if (land == null || land.Id != where) { if (land != null) { land.Root.gameObject.SetActive(false); Abroad.Here = null; Abroad.Unload(land); yield return null; } land = Abroad.Lands.Find(l => l.Id == where); yield return BuildLand(land, null); Abroad.Here = land; Save.abroad = land.Id; land.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null; }
+                    var v = Find(id); if (v != null) { var at = Flat(v.World(0, 0, 0)); Abroad.Stream(at); PocketPet.Town.EuroRush = true; for (int i = 0; i < 400; i++) { PocketPet.Town.EuroTick(land, at, false); if (!PocketPet.Town.EuroBusy) break; if (i % 4 == 3) yield return null; } PocketPet.Town.EuroRush = false; } yield return Visit(id, v);
+                }
+            }
+            Hud.Stick.ShotThumb = null; Time.captureDeltaTime = 0; Application.logMessageReceived -= hook; Note(bad == 0 ? "ALL PASSED" : bad + " FAILED");
+        }
+    }
+}
