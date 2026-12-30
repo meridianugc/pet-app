@@ -11,7 +11,7 @@ namespace PocketPet
     /// Every block throws its own dice, so changing one never moves another.
     public abstract partial class EuroCity
     {
-        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples(), new Gothenburg(), new Malmo(), new Copenhagen(), new Paris(), new Riviera(), new Chamonix(), new London(), new Edinburgh(), new Inverness(), new Dublin(), new Tokyo(), new Hakone(), new Amsterdam(), new Brussels(), new Bruges(), new Antwerp(), new Berlin(), new Hamburg() };
+        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples(), new Gothenburg(), new Malmo(), new Copenhagen(), new Paris(), new Riviera(), new Chamonix(), new London(), new Edinburgh(), new Inverness(), new Dublin(), new Tokyo(), new Hakone(), new Amsterdam(), new Brussels(), new Bruges(), new Antwerp(), new Berlin(), new Hamburg(), new Munich() };
         public static EuroCity Of(string land) => All.Find(c => c.Id == land);
 
         // ---------- What each city says about itself ----------
@@ -89,7 +89,7 @@ namespace PocketPet
         /// A wall with many sides (or a round one), as strips under a meter deep: you stop where the stone is. `turn` is where its first corner points, in degrees.
         protected void SolidPoly(float x, float z, float r, int sides, float turn)
         {
-            float Half(float d) { float w = -1; for (int i = 0; i < sides; i++) { float a = (turn + i * 360f / sides) * Mathf.Deg2Rad, b = a + Mathf.PI * 2 / sides, za = Mathf.Sin(a) * r, zb = Mathf.Sin(b) * r; if (Mathf.Abs(za - zb) < 0.001f || d < Mathf.Min(za, zb) || d > Mathf.Max(za, zb)) continue; w = Mathf.Max(w, Mathf.Abs(Mathf.Lerp(Mathf.Cos(a), Mathf.Cos(b), (d - za) / (zb - za)) * r)); } return w; }
+            float Half(float d) { float w = -1; for (int i = 0; i < sides; i++) { float a = (turn + i * 360f / sides) * Mathf.Deg2Rad, b = a + Mathf.PI * 2 / sides, za = Mathf.Sin(a) * r, zb = Mathf.Sin(b) * r; if (Mathf.Abs(za - zb) < 0.001f || d < Mathf.Min(za, zb) - 0.01f || d > Mathf.Max(za, zb) + 0.01f) continue; w = Mathf.Max(w, Mathf.Abs(Mathf.Lerp(Mathf.Cos(a), Mathf.Cos(b), (d - za) / (zb - za)) * r)); } return w; }
             float top = 0; for (int i = 0; i < sides; i++) top = Mathf.Max(top, Mathf.Sin((turn + i * 360f / sides) * Mathf.Deg2Rad) * r); int n = Mathf.CeilToInt(top * 2 / 0.8f); for (int i = 0; i < n; i++) { float d0 = -top + top * 2 * i / n, d1 = -top + top * 2 * (i + 1) / n, w = Half((d0 + d1) / 2); if (w > 0.2f) Solid(x - w, z + d0, x + w, z + d1); }
         }
 

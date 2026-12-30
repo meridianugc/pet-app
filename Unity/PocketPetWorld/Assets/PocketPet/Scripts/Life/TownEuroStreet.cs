@@ -152,7 +152,7 @@ namespace PocketPet
             if (list.Count == 0) return;
             // It stands at the foot of the lowest one: the wind moves things by how far up they are.
             float foot = 1e9f; foreach (var t in list) foot = Mathf.Min(foot, t.Item3.y); for (int i = 0; i < list.Count; i++) { var t = list[i]; t.Item3.y -= foot; list[i] = t; }
-            var go = new GameObject("Trees from afar"); go.transform.SetParent(holder, false); go.transform.localPosition = Vector3.up * foot;
+            var go = new GameObject(real ? "Trees from afar" : "Light trees"); go.transform.SetParent(holder, false); go.transform.localPosition = Vector3.up * foot;
             var mesh = Trees.FromAfar("Trees from afar", list); b.Own.Add(mesh); go.AddComponent<MeshFilter>().sharedMesh = mesh;
             go.AddComponent<MeshRenderer>().sharedMaterial = coat;
         }

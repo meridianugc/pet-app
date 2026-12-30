@@ -104,7 +104,7 @@ namespace PocketPet
         {
             var q = Quaternion.Euler(0, yaw, 0); float s = h / 2.1f; Vector3 A(float x, float y, float z) => at + q * new Vector3(x, y, z) * s; k.Block(m, at, new Vector3(0.62f, 0.22f, 0.62f) * s, yaw);
             k.Cyl(m, A(0, 0.22f, 0), 0.27f * s, 0.75f * s, 9, false, 0.5f, 0.2f * s); for (int i = 0; i < 5; i++) { float a = i * 1.26f + pose; k.Tube(m, A(Mathf.Cos(a) * 0.23f, 0.24f, Mathf.Sin(a) * 0.23f), A(Mathf.Cos(a + 0.4f) * 0.15f, 1.05f, Mathf.Sin(a + 0.4f) * 0.13f), 0.05f * s, 5, false); }
-            k.Cyl(m, A(0, 0.96f, 0), 0.2f * s, 0.5f * s, 9, true, 0.5f, 0.24f * s); k.Dome(m, A(0, 1.45f, 0), 0.24f * s, 0.12f * s, 9, 2); k.Cyl(m, A(0, 1.52f, 0), 0.07f * s, 0.14f * s, 7); k.Dome(m, A(0, 1.76f, 0.02f), 0.115f * s, 0.15f * s, 9, 3); k.Dome(m, A(0, 1.76f, 0.02f), 0.115f * s, -0.13f * s, 9, 2);
+            k.Cyl(m, A(0, 0.96f, 0), 0.2f * s, 0.5f * s, 9, true, 0.5f, 0.24f * s); k.Dome(m, A(0, 1.45f, 0), 0.24f * s, 0.12f * s, 9, 2); k.Cyl(m, A(0, 1.52f, 0), 0.07f * s, 0.14f * s, 7); k.Dome(m, A(0, 1.76f, 0.02f), 0.115f * s, 0.15f * s, 9, 3); k.Cyl(m, A(0, 1.63f, 0.02f), 0.06f * s, 0.13f * s, 9, false, 0.5f, 0.115f * s);
             var hand = pose % 3 == 0 ? A(0.42f, 1.95f, 0.18f) : pose % 3 == 1 ? A(0.2f, 1.15f, 0.36f) : A(0.44f, 1.0f, 0.14f); var elbow = pose % 3 == 0 ? A(0.42f, 1.5f, 0.05f) : A(0.36f, 1.12f, 0); k.Tube(m, A(0.2f, 1.42f, 0), elbow, 0.075f * s, 6); k.Tube(m, elbow, hand, 0.06f * s, 6);
             k.Tube(m, A(-0.2f, 1.42f, 0), A(-0.34f, 1.12f, 0.02f), 0.075f * s, 6); k.Tube(m, A(-0.34f, 1.12f, 0.02f), A(-0.12f, 1.02f, 0.28f), 0.06f * s, 6);
         }

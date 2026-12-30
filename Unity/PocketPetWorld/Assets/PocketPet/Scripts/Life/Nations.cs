@@ -112,6 +112,13 @@ namespace PocketPet
                 Coffee = "Kaffeehaus Spree", Food = "Curry & Co", Bar = "Bar Zwölf Jahre Später", Duty = "Duty Free", Lounge = "Adler Lounge",
                 OutsideA = Jet.Adler, OutsideB = Jet.Hexagone,
             } },
+            new Port { Land = "munich", Name = "Munich Airport", Code = "MUC", Style = new Workplace.AirStyle
+            {
+                Name = "FLUGHAFEN MÜNCHEN", Code = "MUC", Floor = "#C2BEB6", Accent = "#1F6EB4", Accent2 = "#E8B93A", Wall = "#EDE8DE",
+                Departures = "ABFLUG", Arrivals = "ANKUNFT", Gates = "FLUGSTEIGE", Security = "SICHERHEIT", Passport = "PASSKONTROLLE", Baggage = "GEPÄCKAUSGABE", Exit = "AUSGANG",
+                Coffee = "Kaffeehaus Isar", Food = "Leberkas Sepp", Bar = "Bar Föhn", Duty = "Duty Free", Lounge = "Alpen Lounge",
+                OutsideA = Jet.Adler, OutsideB = Jet.Hexagone,
+            } },
             new Port { Land = "hamburg", Name = "Hamburg Airport", Code = "HAM", Style = new Workplace.AirStyle
             {
                 Name = "HAMBURG FUHLSBÜTTEL", Code = "HAM", Floor = "#C2BEB6", Accent = "#1F3F6E", Accent2 = "#E8B93A", Wall = "#EDE8DE",

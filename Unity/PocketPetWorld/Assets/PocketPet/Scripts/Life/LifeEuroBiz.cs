@@ -62,6 +62,12 @@ namespace PocketPet
             new EuroBiz { Key = "biz-fisch", Name = "Bruns & Söhne", Land = "hamburg", What = "Fish trade since 1871", Price = 2300000, Daily = 15500, Pay = 240, Job = "Sell a crate at the fish market", Go = "Loud. Louder. They come for the shouting, not the eel.", Grow = "Buy another cutter",
                 About = "Up at two, at the hall by four, sold out by nine. The founder's voice was said to carry to the other side of the river.",
                 Round = new[] { (-535f, -426f, "Ice, scales, elbows. Your spot's by the door."), (-515f, -419f, "\"Five mackerel, and an eel, and ANOTHER eel, ten euros!\""), (-540f, -414f, "Sold to a man still in his dinner jacket. Long night."), (-489f, -432f, "Empty crate. You've no voice left. Good day.") } },
+            new EuroBiz { Key = "biz-tent", Name = "Himmel der Bayern", Land = "munich", What = "The big tent at the beer festival", Price = 14500000, Daily = 82000, Pay = 420, Learn = Skill.Charisma, Job = "Run a shift in the tent", Go = "Eight thousand seats. Eight thousand and one people.", Grow = "Add a balcony",
+                About = "A family gets a pitch on this meadow about once in a lifetime. Ten mugs in each hand is the house record. The sky on the ceiling is painted fresh every summer.",
+                Round = new[] { (-712f, -406f, "You tap the first barrel. Two strokes. The tent roars."), (-706, -406, "Table forty wants chicken. Table forty always wants chicken."), (-745f, -406f, "\"Boss, we're out of radishes.\" You send a boy with a bicycle."), (-690f, -406f, "Last song. They all stand on the benches. You let them.") } },
+            new EuroBiz { Key = "biz-braeu", Name = "Löwenherz Bräu", Land = "munich", What = "Brewery with its own spring", Price = 8800000, Daily = 48000, Pay = 330, Job = "Brew a batch", Go = "Water, malt, hops, yeast. Nothing else since 1516. Don't get ideas.", Grow = "Put in another copper kettle",
+                About = "The spring under the yard is older than the city. Six weeks in the cellar, not a day less, and the brewmaster tastes every one himself. He doesn't have to. He insists.",
+                Round = new[] { (40f, -552f, "Malt's in. The whole street smells of bread."), (0f, -566f, "You check the kettles. Sixty-four degrees, on the dot."), (98f, -550f, "Forty barrels for the festival, and one for the driver."), (62f, -545f, "The brewmaster holds a glass to the light. He nods. That's a speech.") } },
         };
         public static EuroBiz Of(string key) => All.Find(b => b.Key == key);
     }

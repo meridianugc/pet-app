@@ -48,7 +48,7 @@ namespace PocketPet
         IEnumerator EuroCrossShots(Func<string, float, IEnumerator> snap, string folder, string start, params string[] stops)
         {
             var log = new System.Text.StringBuilder(); int bad = 0, shot = 1450; void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "cross-report.txt"), log.ToString()); } void Check(string what, bool ok) { if (!ok) bad++; Note((ok ? "ok    " : "FAIL  ") + what); }
-            Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Save.day = 8; Save.minute = 11 * 60; Save.money = Mathf.Max(Save.money, 5000); Save.wanted = 0; var land = LandOf(EuroNet.Of(start).Land); yield return BuildLand(land, null); Abroad.Here = land; Save.abroad = land.Id; land.Root.gameObject.SetActive(true); Hud.Root.gameObject.SetActive(true);
+            Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Save.day = 8; Save.minute = 11 * 60; Save.money = Mathf.Max(Save.money, 5000); Save.wanted = 0; var land = LandOf(EuroNet.Of(start).Land); Rig.Cam.enabled = false; yield return BuildLand(land, null); Rig.Cam.enabled = true; Abroad.Here = land; Save.abroad = land.Id; land.Root.gameObject.SetActive(true); Hud.Root.gameObject.SetActive(true);
             You.Place(land.Line.Stops[0].Front, land.Line.Stops[0].FrontYaw); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Snap(); Abroad.Stream(You.transform.position, true); yield return Until2(() => EuroReady, 120); Check("trains stand", EuroReady); Note($"{PerfLog.UsedGb:0.00} GB used in {start}");
             string at = start; bool first = true;
             foreach (var to in stops)

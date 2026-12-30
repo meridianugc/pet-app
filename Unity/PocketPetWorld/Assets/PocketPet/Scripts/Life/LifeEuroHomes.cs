@@ -114,6 +114,12 @@ namespace PocketPet
             new EuroHome { Key = "alstervilla", Name = "Haus Alsterblick", Land = "hamburg", Where = "Hamburg, on the outer Alster", What = "White villa on the lake", Price = 9800000, Style = "german", No = 3,
                 About = "A shipowner built it so he could watch his own sails from bed. The garden runs down to the water. In Hamburg nobody asks what it cost, which is how you know.",
                 Buy = "I won't say what it cost either.", Night = "Halyards ticking out on the lake...", Morning = "Moin! The rowers are out already.", Dish = "Fry plaice with bacon", DishLine = "Butter first, then the bacon, then the fish. Patience.", Party = "Give a garden party · $60", PartyLine = "A swan came. It wasn't invited. It stayed." },
+            new EuroHome { Key = "marienflat", Name = "Haus zum Löwen", Land = "munich", Where = "Munich, by the Viktualienmarkt", What = "Old-town flat over the market", Price = 4900000, Style = "german", No = 4,
+                About = "Somebody has lived over this door since 1390. The beams are the first ones. The bells of old St. Peter's are free of charge, every quarter of an hour.",
+                Buy = "Bells included? Deal.", Night = "The bells. Then the bells again...", Morning = "Servus! They're putting up the stalls downstairs.", Dish = "Warm the white sausages", DishLine = "Never boil them. Sweet mustard. Done before noon or it doesn't count.", Party = "Invite the whole market · $60", PartyLine = "The cheese lady brought a wheel. A whole one." },
+            new EuroHome { Key = "bogenvilla", Name = "Villa Bogenhausen", Land = "munich", Where = "Munich, on the high bank of the Isar", What = "Villa above the river", Price = 11500000, Style = "german", No = 5,
+                About = "A painter built it, a conductor ruined himself in it, and a goalkeeper sold it. From the top window the Alps look close enough to touch when the south wind blows.",
+                Buy = "I can see the Alps from here.", Night = "The river going over its stones...", Morning = "Servus! South wind today: headache, and a view.", Dish = "Make cheese spaetzle", DishLine = "More cheese. No, more. Now the onions.", Party = "Give a summer party · $60", PartyLine = "Somebody brought a tuba. Nobody minded." },
         };
         /// The style a home is furnished in, and its number within it.
         public static (string, int) StyleOf(HomePlace h) => h.Kind == "euro" ? (All[h.K].Style, All[h.K].No) : (h.Kind, h.K);
