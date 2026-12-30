@@ -100,6 +100,40 @@ namespace PocketPet
             int n = Mathf.Max(1, Mathf.CeilToInt(q.width / 5)), m = Mathf.Max(1, Mathf.CeilToInt(q.height / 5)); for (int i = 0; i <= n; i++) for (int j = 0; j <= m; j++) if (Roofed(Mathf.Lerp(q.xMin, q.xMax, i / (float)n), Mathf.Lerp(q.yMin, q.yMax, j / (float)m), pad)) return true; return false;
         }
 
+        /// Is there a street down here? The freeways and their ramps are in Roads too, but they don't count: their columns stand under them.
+        public static bool StreetAt(float x, float z, float pad)
+        {
+            foreach (var r in Roads)
+            {
+                float reach = r.Half + pad; if (x < r.Box.xMin - reach || x > r.Box.xMax + reach || z < r.Box.yMin - reach || z > r.Box.yMax + reach || FreeRoads.Contains(r) || Freeways.Exists(f => f.Mid == r)) continue;
+                if (r.Off(x, z, out _, out _) < reach) return true;
+            }
+            return false;
+        }
+
+        static readonly Dictionary<Road, List<(int i, float[] lats)>> columns = new Dictionary<Road, List<(int i, float[] lats)>>();
+        /// What a freeway (its middle line) or a ramp stands on: at which point of its line, and how far to each side. Never in a street,
+        /// a house or a deck below. Where it crosses over others a beam reaches across them, from a column on either side.
+        public static List<(int i, float[] lats)> Columns(Road r, bool main)
+        {
+            if (columns.TryGetValue(r, out var l)) return l; columns[r] = l = new List<(int i, float[] lats)>(); float last = -1; Freeway own = main ? Freeways.Find(f => f.Mid == r) : null;
+            Vector3 Q(int i, float lat) { var d = r.P[Mathf.Min(i + 1, r.P.Count - 1)] - r.P[Mathf.Max(i - 1, 0)]; d.y = 0; d.Normalize(); return r.P[i] + new Vector3(d.z, 0, -d.x) * lat; }
+            bool Deck(Vector3 q, float pad, float lo, float hi) { foreach (var o in FreeRoads) { if (o == r || own != null && (o == own.Up || o == own.Down)) continue; float reach = o.Half + pad; if (q.x < o.Box.xMin - reach || q.x > o.Box.xMax + reach || q.z < o.Box.yMin - reach || q.z > o.Box.yMax + reach) continue; if (o.Off(q.x, q.z, out float y, out _) < reach && y > lo && y < hi) return true; } return false; }
+            bool House(Vector3 q) { foreach (var c in Cells) if (c.R.Contains(new Vector2(q.x, q.z))) foreach (var h in PlotOf(c).Shells) if (q.x > h.Foot.xMin - 1.4f && q.x < h.Foot.xMax + 1.4f && q.z > h.Foot.yMin - 1.4f && q.z < h.Foot.yMax + 1.4f) return true; return false; }
+            bool Fits(int i, float lat) { var q = Q(i, lat); return !StreetAt(q.x, q.z, 4.6f) && !Deck(q, 1.4f, -1e6f, r.P[i].y - 2) && !House(q); }
+            // A long beam runs clear over whatever drives under it, and touches no deck beside it.
+            bool Reaches(int i, float a, float b) { for (float q = a - 1; q <= b + 1; q += 1.5f) if (Deck(Q(i, q), 0.8f, r.P[i].y - 6.4f, Mathf.Abs(q) < r.Half ? r.P[i].y - 2 : r.P[i].y + 2)) return false; return true; }
+            for (int i = 2; i < r.P.Count - 1; i++)
+            {
+                if (r.P[i].y - TownY < 6.4f) { last = -1; continue; } if (last < 0) last = r.L[i] - 12; float since = r.L[i] - last; if (since < 23) continue;
+                if (main ? Fits(i, -6.6f) && Fits(i, 6.6f) : Fits(i, 0)) { l.Add((i, main ? new[] { -6.6f, 6.6f } : new[] { 0f })); last = r.L[i]; continue; }
+                if (since < 35) continue; foreach (float lat in main ? new[] { 16f, 18.5f, 21, 24, 27 } : new[] { 6f, 8, 10, 12.5f, 15, 18, 21, 24 }) if (Fits(i, -lat) && Fits(i, lat) && Reaches(i, -lat, lat)) { l.Add((i, new[] { -lat, lat })); last = r.L[i]; break; }
+                // No room on one side: a single column beside the road below, with an arm out under the deck.
+                if (!main && last < r.L[i]) foreach (float lat in new[] { 5f, -5, 6, -6, 7, -7, 8, -8 }) if (Fits(i, lat) && Reaches(i, Mathf.Min(-2.5f, lat), Mathf.Max(2.5f, lat))) { l.Add((i, new[] { lat })); last = r.L[i]; break; }
+            }
+            return l;
+        }
+
         /// Does another freeway road lie here at this height, so that there's no barrier between the two?
         public static bool Joins(Road me, Freeway mine, Vector3 q, float pad = -0.1f)
         {
@@ -185,14 +219,12 @@ namespace PocketPet
                 }
                 if ((i - from) % 4 == 3) yield return null;
             }
-            // Columns wherever it stands high enough, never in a street and never through a deck below.
-            for (int i = from + 2; i < to; i++)
+            foreach (var (i, lats) in West.Columns(r, main))
             {
-                if (i % 6 != 2 && i % 6 != 5) continue; float high = r.P[i].y - T; if (high < 6.4f) continue; var right = Right(i); bool Fits(float lat) { var q = r.P[i] + right * lat; if (West.RoadAt(q.x, q.z, 4.6f) != null) return false; return !(West.Roofed(q.x, q.z, 1.4f, out float low) && low < r.P[i].y - 2); }
-                if (i % 6 == 5 && (main ? Fits2(i - 3) : FitsAt(i - 3, 0))) continue; var lats = main ? new[] { -6.6f, 6.6f } : new[] { 0f }; bool ok = true; foreach (float q in lats) if (!Fits(q)) ok = false; if (!ok) continue; float yaw = Mathf.Atan2(right.x, right.z) * Mathf.Rad2Deg + 90, top = high - Slab;
-                var c = At(i, 0, 0); k.Box(side, V(c.x, top - 0.6f, c.z), V(1.9f, 1.3f, main ? 24 : 5), yaw + 90, 0.5f, false, true); foreach (float q in lats) { var g = At(i, q, 0); k.Cyl(conc, V(g.x, -0.1f, g.z), 0.85f, top - 1.1f, 14, false); Solids.Add(new Rect(g.x - 0.78f, g.z - 0.78f, 1.56f, 1.56f)); }
+                if (i < from + (from == 0 ? 2 : 0) || i >= to) continue; var right = Right(i); float yaw = Mathf.Atan2(right.x, right.z) * Mathf.Rad2Deg + 90, top = r.P[i].y - T - Slab, l0 = Mathf.Min(main ? -12 : -2.5f, lats[0] - 1.3f), l1 = Mathf.Max(main ? 12 : 2.5f, lats[lats.Length - 1] + 1.3f); var c = At(i, (l0 + l1) / 2, 0);
+                k.Box(side, V(c.x, top - 0.6f, c.z), V(1.9f, 1.3f, l1 - l0), yaw + 90, 0.5f, false, true);
+                foreach (float q in lats) { var g = At(i, q, 0); k.Cyl(conc, V(g.x, -0.1f, g.z), 0.85f, top - 1.1f, 14, false); k.Cyl(side, V(g.x, -0.1f, g.z), 1.15f, 0.45f, 14); k.Cyl(side, V(g.x, top - 1.75f, g.z), 0.85f, 0.55f, 14, false, 0.5f, 1.2f); Solids.Add(new Rect(g.x - 0.78f, g.z - 0.78f, 1.56f, 1.56f)); }
             }
-            bool FitsAt(int i, float lat) { if (i < 0) return false; var q = r.P[i] + Right(i) * lat; return West.RoadAt(q.x, q.z, 4.6f) == null && !(West.Roofed(q.x, q.z, 1.4f, out float low) && low < r.P[i].y - 2); } bool Fits2(int i) => FitsAt(i, -6.6f) && FitsAt(i, 6.6f);
             yield return null; if (main) for (int i = from + 6; i < to; i += 12) { if (West.Roofed(r.P[i].x, r.P[i].z, 2, out _) && Above(r.P[i])) continue; var p = At(i, 0, Wall); RoadLamp(k, p, Right(i), 9); RoadLamp(k, p, -Right(i), 9); }
             bool Above(Vector3 q) { foreach (var o in West.FreeRoads) if (o != f.Up && o != f.Down && o.Off(q.x, q.z, out float y, out _) < o.Half + 3 && y > q.y + 2) return true; return false; }
             var steps = k.BuildSteps(root, main ? "Freeway" : "Ramp", true, true); while (steps.MoveNext()) yield return null;
