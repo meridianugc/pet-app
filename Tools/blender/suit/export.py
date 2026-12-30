@@ -1,15 +1,16 @@
-"""The Saltfire for the game: python3 export.py OUT  (needs `pip install bpy`)
+"""The Saltfire for the game: python3 export.py OUT  (needs `pip install bpy`). Add --hound for Dray's walking machine instead.
 Writes OUT/bl-saltfire.fbx (one light piece per bone, each turning about its own joint) and OUT/saltfire.png, the
 painted sheet every piece shares: color, worn edges and the dark in the seams, drawn from the full materials."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import suitlib; suitlib.LIGHT[0] = True
-import saltfire; from suitlib import *
-OUT = os.path.abspath(sys.argv[1]); SIZE = int(sys.argv[2]) if len(sys.argv) > 2 else 2048
+NAME = 'hound' if '--hound' in sys.argv else 'saltfire'
+import saltfire, hound; from suitlib import *
+OUT = os.path.abspath(sys.argv[1]); SIZE = int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else 2048
 reset(); SC = bpy.context.scene
 P = dict(hip=(0, 0, .98), neck=(0, .01, 1.60), head=(0, -.005, 1.80), shL=(.235, 0, 1.50), shR=(-.235, 0, 1.50), elL=(.275, 0, 1.24), elR=(-.275, 0, 1.24), wrL=(.300, 0, .985), wrR=(-.300, 0, .985),
          hpL=(.105, 0, .96), hpR=(-.105, 0, .96), knL=(.125, 0, .53), knR=(-.125, 0, .53), anL=(.135, 0, .11), anR=(-.135, 0, .11), wingL=(1, 0, .55), wingR=(-1, 0, .55), wn=(0, 1, 0))
-saltfire.build(P)
-SHEET = {'white': 'Paint', 'char': 'Paint', 'under': 'Paint', 'copper': 'Metal', 'steel': 'Metal'}
+hound.build() if NAME == 'hound' else saltfire.build(P)
+SHEET = {'white': 'Paint', 'char': 'Paint', 'under': 'Paint', 'copper': 'Metal', 'steel': 'Metal', 'hull': 'Paint', 'plate': 'Paint', 'black': 'Paint', 'worn': 'Metal'}
 pieces = []; bpy.ops.object.select_all(action='DESELECT')
 for bone, objs in PARTS.items():
     for o in objs:
@@ -26,10 +27,10 @@ bpy.ops.object.select_all(action='DESELECT')
 for o in pieces: o.select_set(True)
 bpy.context.view_layer.objects.active = pieces[0]
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=R(60), island_margin=.0015, area_weight=.3); bpy.ops.object.mode_set(mode='OBJECT')
-img = bpy.data.images.new('saltfire', SIZE, SIZE); img.generated_color = (.035, .037, .042, 1)
+img = bpy.data.images.new(NAME, SIZE, SIZE); img.generated_color = (.035, .037, .042, 1)
 for m in MATS.values():
     n = m.node_tree.nodes; l = m.node_tree.links; b = n['Principled BSDF']; t = n.new('ShaderNodeTexImage'); t.image = img; n.active = t
-    ao = n.new('ShaderNodeAmbientOcclusion'); ao.samples = 12; ao.inputs['Distance'].default_value = .035; c = b.inputs['Base Color']
+    ao = n.new('ShaderNodeAmbientOcclusion'); ao.samples = 12; ao.inputs['Distance'].default_value = .12 if NAME == 'hound' else .035; c = b.inputs['Base Color']
     if c.links: l.new(c.links[0].from_socket, ao.inputs['Color'])
     else: ao.inputs['Color'].default_value = c.default_value
     g = n.new('ShaderNodeGamma'); g.inputs['Gamma'].default_value = 1.25; mx = n.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = .8
@@ -38,7 +39,7 @@ for m in MATS.values():
     else: mx.inputs[6].default_value = c.default_value
     l.new(g.outputs['Color'], mx.inputs[7]); e = n.new('ShaderNodeEmission'); l.new(mx.outputs[2], e.inputs['Color']); out = next(q for q in n if q.type == 'OUTPUT_MATERIAL'); l.new(e.outputs[0], out.inputs['Surface'])
 SC.render.engine = 'CYCLES'; SC.cycles.samples = 12; SC.cycles.device = 'CPU'; SC.render.bake.margin = 6
-bpy.ops.object.bake(type='EMIT'); img.filepath_raw = os.path.join(OUT, 'saltfire.png'); img.file_format = 'PNG'; img.save()
+bpy.ops.object.bake(type='EMIT'); img.filepath_raw = os.path.join(OUT, NAME + '.png'); img.file_format = 'PNG'; img.save()
 # Name the paints the way the game knows them, and put every piece on its joint.
 names = {}
 for o in pieces:
@@ -53,11 +54,11 @@ for o in pieces:
     for q in o.data.polygons: q.material_index = remap[q.material_index]
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.ops.object.material_slot_remove_unused()
     p = PIVOT[o.name]; o.data.transform(Matrix.Translation(-p)); o.location = p; print('PIVOT', o.name, [round(v, 4) for v in p], [m.name for m in o.data.materials])
-if '--look' in sys.argv: bpy.ops.wm.save_as_mainfile(filepath='/tmp/saltfire-game.blend')
-root = bpy.data.objects.new('bl-saltfire', None); SC.collection.objects.link(root)
+if '--look' in sys.argv: bpy.ops.wm.save_as_mainfile(filepath='/tmp/' + NAME + '-game.blend')
+root = bpy.data.objects.new('bl-' + NAME, None); SC.collection.objects.link(root)
 for o in pieces: o.parent = root
 bpy.ops.object.select_all(action='DESELECT')
 for o in pieces + [root]: o.select_set(True)
 # Faces -y here; the exporter's axes turn that into +z in the game.
-bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, 'bl-saltfire.fbx'), use_selection=True, object_types={'EMPTY', 'MESH'}, apply_unit_scale=True, apply_scale_options='FBX_SCALE_UNITS',
+bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, 'bl-' + NAME + '.fbx'), use_selection=True, object_types={'EMPTY', 'MESH'}, apply_unit_scale=True, apply_scale_options='FBX_SCALE_UNITS',
                          bake_space_transform=True, axis_forward='-Z', axis_up='Y', mesh_smooth_type='FACE', add_leaf_bones=False, path_mode='STRIP')
