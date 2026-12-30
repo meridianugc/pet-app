@@ -41,6 +41,7 @@ namespace PocketPet
             var held = new List<(float s, float y)> { (0, a.y + Hub) }; int towers = Mathf.Max(2, Mathf.RoundToInt(len / 72)); foreach (var (at, back) in new[] { (a, -1f), (b, 1f) }) { InPine(() => Turned(LiftStation(at + Vector3.up * Hub, at.y, back))); Block(at + d * back * 4, 1.9f, 1.9f); Block(at + d * back * 3.5f - across * 6.2f, 1.3f, 1.3f); yield return null; }
             for (int i = 1; i <= towers; i++) { float s = i == 1 ? 14 : i == towers ? len - 14 : len * (i - 0.5f) / towers; var p = a + d * s; p.y = Land(new Vector2(p.x, p.z)); float cable = p.y + (i == 1 || i == towers ? 6.6f : High); int num = i; InPine(() => Turned(LiftTower(p, cable, num))); Block(p, 0.7f, 0.7f); held.Add((s, cable)); yield return null; } held.Add((len, b.y + Hub));
             float Y(float s) { for (int i = 1; i < held.Count; i++) if (s <= held[i].s) { float t = (s - held[i - 1].s) / (held[i].s - held[i - 1].s); return Mathf.Lerp(held[i - 1].y, held[i].y, t) - 4 * t * (1 - t) * (held[i].s - held[i - 1].s) * 0.012f; } return held[held.Count - 1].y; }
+            LiftLines[n] = s => { s = Mathf.Clamp(s, 0, len); var p = a + d * s - across * LiftR; return West.W(p.x, Y(s) + West.TownY, p.z); };
             var k = new Kit { Chart = true }; var steel = Pt("#4A4F55", 0.5f); foreach (int e in new[] { -1, 1 }) { var last = a + across * e * LiftR; last.y = Y(0); for (float s = 9; s < len + 8.9f; s += 9) { float q = Mathf.Min(s, len); var p = a + d * q + across * e * LiftR; p.y = Y(q); k.Tube(steel, last, p, 0.035f, 5, false); last = p; } }
             Sign(a - d * 6.4f + Vector3.up * (Hub + 3.2f), Mathf.Atan2(-d.x, -d.z) * Mathf.Rad2Deg, name, "#1F3F5F", 6.4f, 0.8f, root); var up = Steps(k, root, "Cable", false); while (up.MoveNext()) yield return null;
             // One is made, the rest are copies of its shapes; they go round for as long as the lift stands.
@@ -56,6 +57,12 @@ namespace PocketPet
             for (int i = 0; i < all.Count; i++) Put1(all[i], i * gap); parcel.Ticks.Add(t => { float s = t * speed; for (int i = 0; i < all.Count; i++) if (all[i] != null) Put1(all[i], Mathf.Repeat(s + i * gap, loop)); });
         }
 
+        /// Where the uphill cable of each lift runs, s metres from its foot, in the world (once the lift stands).
+        public readonly Dictionary<int, System.Func<float, Vector3>> LiftLines = new Dictionary<int, System.Func<float, Vector3>>();
+        /// A chair or a cabin of your own to ride in, hanging from its zero, and where on a chair you sit.
+        public static Transform LiftSeat(Transform parent, bool cabins, int n) { var c = new GameObject(cabins ? "Your cabin" : "Your chair").transform; c.SetParent(parent, false); if (cabins) CabinLook(c); else ChairLook(c, n % 2 == 0 ? "#B5382E" : "#2D5FB8"); return c; }
+        public static readonly Vector3 LiftSitAt = new Vector3(0, -ChairDrop + 0.08f, 0.1f);
+
         /// A gondola cabin for eight, on its hanger: glass all round between red panels, a rack of skis outside the doors.
         static void CabinLook(Transform c)
         {
@@ -66,10 +73,14 @@ namespace PocketPet
 
         // ---------- Howelsen Hill ----------
 
+        static readonly (float z, float top, float lip, float lift, float w)[] Jumps = { (5512f, -4580f, -4630f, 6f, 2.6f), (5548, -4556, -4634, 12, 3.2f), (5590, -4524, -4640, 21, 3.8f) };
+        /// A spot on a jump's track, from its hut (0) to its lip (1), in shore metres over the town's height.
+        public static Vector3 JumpTrack(int n, float t) { var (z, top, lip, lift, _) = Jumps[n]; float G(float x) => West.Ground(x, z) - West.TownY; var a = V(top, G(top) + lift, z); var b = V(lip, G(lip) + 3.2f, z); var p = Vector3.Lerp(a, b, t); p.y = Mathf.Max(Mathf.Lerp(a.y, b.y, 1 - Mathf.Pow(1 - t, 1.55f)), G(p.x) + 0.8f); return p; }
+
         /// Three jumps side by side, small to big: a timber trestle carries each track down to its lip over the snow.
         IEnumerator JumpSteps()
         {
-            var k = new Kit { Chart = true }; var wood = Surf.Get("timber", "#6E5236", 0.7f); var steel = Pt("#8E969E", 0.6f); float G(float x, float z) => West.Ground(x, z) - West.TownY; int n = 0; foreach (var (z, top, lip, lift, w) in new[] { (5512f, -4580f, -4630f, 6f, 2.6f), (5548, -4556, -4634, 12, 3.2f), (5590, -4524, -4640, 21, 3.8f) })
+            var k = new Kit { Chart = true }; var wood = Surf.Get("timber", "#6E5236", 0.7f); var steel = Pt("#8E969E", 0.6f); float G(float x, float z) => West.Ground(x, z) - West.TownY; int n = 0; foreach (var (z, top, lip, lift, w) in Jumps)
             {
                 Vector3 y0 = V(top, G(top, z) + lift, z), y1 = V(lip, G(lip, z) + 3.2f, z); const int N = 18; Vector3 L(float t) { var p = Vector3.Lerp(y0, y1, t); p.y = Mathf.Lerp(y0.y, y1.y, 1 - Mathf.Pow(1 - t, 1.55f)); if (p.y < G(p.x, z) + 0.8f) p.y = G(p.x, z) + 0.8f; return p; }
                 for (int i = 0; i < N; i++)

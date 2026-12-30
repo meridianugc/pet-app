@@ -92,6 +92,7 @@ namespace PocketPet
             CameraRig.ThirdPerson = true; yield return new WaitForSecondsRealtime(3f);
             if (OnlyShots == "westdrive") yield return WestDriveTour(snap, Note);
             else if (OnlyShots == "westmem") yield return WestMemory(Note);
+            else if (OnlyShots == "westski") yield return WestSkiTour(snap, Note);
             else if (OnlyShots == "westfive") { yield return WestLooks(snap, Note); yield return FiveTour(snap, Note); }
             else if (OnlyShots == "westfreeways") { yield return WestLooks(snap, Note); yield return FreewayTour(snap, Note); }
             else if (OnlyShots == "westlaroads") yield return LaRoadTour(snap, Note);
