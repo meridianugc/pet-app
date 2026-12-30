@@ -112,7 +112,7 @@ namespace PocketPet
         {
             int fine = region >= 3 ? 2 : 1; float Step = 1.5f * fine; var seen = new HashSet<long>(); var todo = new Queue<(int x, int z, float y)>(); long Key(int x, int z) => ((long)x << 32) ^ (uint)z; int outside = 0; string where = ""; var via = new Dictionary<long, long>(); float feet = Abroad.Feet;
             // Every fence and wall round the edge stands before anybody sets off.
-            foreach (var p in Town.WestParcels) if (p.Name.StartsWith("Edge ") && !p.Filed) { while (!Town.ParcelStep(p)) { } Town.ParcelDown(p); }
+            foreach (var p in Town.WestParcels) if (p.Name.StartsWith("Edge ") && !p.Filed) { while (!Town.ParcelStep(p)) { } Town.FileParcel(p, land); Town.ParcelDown(p); }
             void Begin(float x, float z) { int i = Mathf.RoundToInt(x / Step), j = Mathf.RoundToInt(z / Step); seen.Add(Key(i, j)); todo.Enqueue((i, j, West.Ground(i * Step, j * Step))); }
             bool city = region == 1; if (region == 4) { Begin(West.LincolnX + 3, 5601); Begin(-4170, 8001); Begin(-4698, 5529); Begin(-4521, 7500); Begin(-5400, 6201); } else if (region == 3) { Begin(3, 4200); Begin(-1299, 5451); Begin(-129, 8199); Begin(-600, 5100); Begin(3, 6600); } else if (region == 2) { Begin(-3500, 1700); Begin(-2000, West.Pass.At(West.Pass.Len * 0.5f, out _).z); Begin(-5000, 2600); } else if (city) { Begin(-394, 700); Begin(-1171, 2150); Begin(-120, 3440); } else { Begin(-30, 60); Begin(-400, 0); Begin(-1300, West.TopRoad(-1300)); Begin(-880, 200); Begin(-250, 214); Begin(700, -6); }
             while (todo.Count > 0 && seen.Count < (region > 0 ? 5000000 : 1500000))
