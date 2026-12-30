@@ -115,5 +115,9 @@ PASS 737: standing at home
 PASS up front, engines running
 PASS Maple: autopilot's on
 PASS Maple: found the runway
-FAIL Maple: landed herself, CRASHED You hit something. at (485.44, 6.19, 1045.66), 127.7 m/s, hardest 0.0
-1 FAILED
+FAIL Maple: landed herself,  at (-4945.10, 391.24, 3245.22), 125.8 m/s, hardest 0.0
+PASS Eastgate: autopilot's on
+PASS Eastgate: found the runway
+FAIL Eastgate: landed herself,  at (-1212.57, 300.10, -3718.19), 124.0 m/s, hardest 0.0
+PASS the amber light's on: Engines
+2 FAILED
