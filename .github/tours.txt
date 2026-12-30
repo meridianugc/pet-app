@@ -1,16 +1,7 @@
-<<<<<<< HEAD
 eyescrouch
 crouch
-=======
-wallscan
-wallscanrooms
-wallscanrooms2
-wallscanitaly
-wallscansweden
-wallscannorrland
-wallscanwest
-memory
-longdrive
+gunfight
+eyes2
 eyeskarsa
-strip
->>>>>>> ca3576a00fc167d633a84e5c26d18aed80ac3cc7
+eyescontrols
+nests
