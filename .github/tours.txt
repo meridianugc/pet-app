@@ -1,6 +1,3 @@
 autoworld
-roadcheck
-memory
-streetcost
-carpower
-viewsall
+autoworldcars
+wallscan
