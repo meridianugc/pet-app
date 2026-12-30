@@ -196,5 +196,6 @@ namespace PocketPet
     {
         /// A long low blast you can hear across the river.
         public void ShipHorn() { Sfx("horn_ship", 1); Buzz(); }
+        public void ShipSip() => Sip(1);
     }
 }

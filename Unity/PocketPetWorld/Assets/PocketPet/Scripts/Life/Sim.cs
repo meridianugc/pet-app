@@ -162,6 +162,7 @@ namespace PocketPet
             path.Clear(); tapped = byRoute = false;
             // Up on a roof: straight across it, or not at all.
             if (Rooftops.On != null) { if (ClearTo(target)) path.Add(new Vector3(target.x, 0, target.z)); return; }
+            if (Vessel.Here != null) { var about = Vessel.Route(transform.position, new Vector3(target.x, 0, target.z)); if (about != null) { path.AddRange(about); byRoute = true; return; } }
             var g = Grid;
             var from = HouseGrid.ToCell(transform.position);
             var to = HouseGrid.ToCell(target);
@@ -538,6 +539,13 @@ namespace PocketPet
             var from = HouseGrid.ToCell(transform.position);
             var to = HouseGrid.ToCell(next + dir * 0.25f);
             bool inGrid = !InTown(next) && Rooftops.On == null;
+            // Up a gangway at a naval pier, about the ship and back: her own decks count, the pier's grid where she ends.
+            if (inGrid && Rooftops.On == null && (Vessel.Here != null || Vessel.Walk(transform.position, next + dir * 0.25f) == Vessel.Step.Fine))
+            {
+                bool Go(Vector3 to3) { var w = Vessel.Walk(transform.position, to3); return w == Vessel.Step.Ashore ? Grid.Walkable(HouseGrid.ToCell(to3)) : w == Vessel.Step.Fine; }
+                if (Go(next + dir * 0.25f)) return step; var ox = new Vector3(step.x, 0, 0); var oz = new Vector3(0, 0, step.z); var on = Vector3.zero;
+                if (Go(transform.position + ox * 2 + new Vector3(Mathf.Sign(step.x) * 0.25f, 0, 0))) on += ox; if (Go(transform.position + oz * 2 + new Vector3(0, 0, Mathf.Sign(step.z) * 0.25f))) on += oz; return on;
+            }
             if (!inGrid && Town.I != null)
             {
                 if (ClearTo(next + dir * 0.25f)) return step;

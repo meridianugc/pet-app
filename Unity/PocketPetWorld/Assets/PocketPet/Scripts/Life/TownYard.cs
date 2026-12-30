@@ -91,7 +91,7 @@ namespace PocketPet
                     float g0 = g.At - g.W / 2, g1 = g.At + g.W / 2, h0 = y0 + g.Y0, h1 = y0 + g.Y1; Both(u, g0, y0, y1); if (g.Kind != 0) Both(g0, g1, y0, h0); Both(g0, g1, h1, y1); u = g1;
                     if (g.Kind == 0)
                     {
-                        Block(solid, g0, y0, y1); Block(g0, g1, h1, y1); solid = g1; foreach (float e in new[] { g0 - 0.03f, g1 + 0.03f }) Bar(Frame, 0.015f, e - 0.04f, e + 0.04f, y0, h1 + 0.07f); Bar(Frame, 0.015f, g0 - 0.07f, g1 + 0.07f, h1, h1 + 0.07f);
+                        Block(solid, g0, y0, y1); Block(g0, g1, h1, y1); solid = g1; foreach (float e in new[] { g0 - 0.03f, g1 + 0.03f }) Bar(Frame, 0.015f, e - 0.04f, e + 0.04f, y0, h1 + 0.07f); Bar(Frame, 0.015f, g0 - 0.07f, g1 + 0.07f, h1 - 0.012f, h1 + 0.07f);
                     }
                     else if (g.Kind == 1)
                     {
@@ -101,7 +101,7 @@ namespace PocketPet
                     else
                     {
                         // Round: a brass ring on both faces, the corners filled in.
-                        float r = g.W / 2, mid = (h0 + h1) / 2; Vector3 P(float s, float du, float dy) => alongZ ? new Vector3(s, mid + dy, g.At + du) : new Vector3(g.At + du, mid + dy, s); const int n = 12; var brass = Pt("#C9A24E", 0.8f);
+                        float r = g.W / 2, mid = (h0 + h1) / 2; Vector3 P(float s, float du, float dy) => alongZ ? new Vector3(s, mid + dy, g.At + du) : new Vector3(g.At + du, mid + dy, s); const int n = 16; var brass = Pt("#C9A24E", 0.8f);
                         foreach (int f in new[] { -1, 1 })
                         {
                             var m = f < 0 ? low : high; float s = at + f * T;
@@ -131,7 +131,7 @@ namespace PocketPet
                 {
                     float a = s < 2 ? r.xMin : r.yMin, b = s < 2 ? r.xMax : r.yMax, at = s == 0 ? r.yMin : s == 1 ? r.yMax : s == 2 ? r.xMin : r.xMax, d = s == 0 || s == 2 ? 1 : -1; void P(Material w, float p, float q, float y0, float y1, float t) { if (q - p < 0.02f) return; if (s < 2) Box(w, p, q, y0, y1, at, at + d * t); else Box(w, at, at + d * t, y0, y1, p, q); }
                     float u = a; foreach (var (side, da, db) in doors) { if (side != s) continue; P(m, u, da, y, y + high, 0.02f); P(trim, u, da, y + high, y + high + 0.05f, 0.04f); P(trim, u, da, y, y + 0.1f, 0.035f); u = db; }
-                    P(m, u, b, y, y + high, 0.02f); P(trim, u, b, y + high, y + high + 0.05f, 0.04f); P(trim, u, b, y, y + 0.1f, 0.035f); P(trim, a, b, top - 0.09f, top, 0.05f);
+                    P(m, u, b, y, y + high, 0.02f); P(trim, u, b, y + high, y + high + 0.05f, 0.04f); P(trim, u, b, y, y + 0.1f, 0.035f); float ua = a; foreach (var (side, da, db) in doors) if (side == s && db - da > 1.9f) { P(trim, ua, da, top - 0.09f, top, 0.05f); ua = db; } P(trim, ua, b, top - 0.09f, top, 0.05f); // an open passage has none
                 }
             }
 
@@ -197,7 +197,7 @@ namespace PocketPet
                 // The stern, flat across.
                 float w = water(z0), r = rail(z0), t = top(z0); K.Quad(boot, new Vector3(-w * 0.86f, -keel, z0), new Vector3(-w, 0.12f, z0), new Vector3(w, 0.12f, z0), new Vector3(w * 0.86f, -keel, z0), o, Vector2.up, Vector2.one, Vector2.right); K.Quad(side, new Vector3(-w, 0.12f, z0), new Vector3(-r, t, z0), new Vector3(r, t, z0), new Vector3(w, 0.12f, z0), new Vector2(-w, 0), new Vector2(-r, t / 2), new Vector2(r, t / 2), new Vector2(w, 0));
                 // The stem, where both sides meet: a narrow flat face.
-                float sr = rail(z1), sw = water(z1), st = top(z1), zw = z1 - rake; if (sr > 0.02f) { K.Quad(side, new Vector3(sr, st, z1), new Vector3(-sr, st, z1), new Vector3(-sw - 0.01f, 0.12f, zw), new Vector3(sw + 0.01f, 0.12f, zw), new Vector2(sr, st) / 2, new Vector2(-sr, st) / 2, o, o); K.Quad(side, new Vector3(sw + 0.01f, 0.12f, zw), new Vector3(-sw - 0.01f, 0.12f, zw), new Vector3(-sr, st, z1), new Vector3(sr, st, z1), o, o, o, o); if (cap != null) K.Tube(cap, new Vector3(-sr, st, z1), new Vector3(sr, st, z1), 0.055f, 6, false); if (inside != null) { float f1 = floor(z1), si = sr - 0.1f; K.Quad(inside, new Vector3(-si, f1, z1 - 0.1f), new Vector3(-si, st, z1 - 0.1f), new Vector3(si, st, z1 - 0.1f), new Vector3(si, f1, z1 - 0.1f), o, o, o, o); } }
+                float sr = rail(z1), sw = water(z1), st = top(z1), zw = z1 - rake; if (sr > 0.02f) { K.Quad(side, new Vector3(sr, st, z1), new Vector3(-sr, st, z1), new Vector3(-sw - 0.01f, 0.12f, zw), new Vector3(sw + 0.01f, 0.12f, zw), new Vector2(sr, st) / 2, new Vector2(-sr, st) / 2, o, o); K.Quad(side, new Vector3(sw + 0.01f, 0.12f, zw), new Vector3(-sw - 0.01f, 0.12f, zw), new Vector3(-sr, st, z1), new Vector3(sr, st, z1), o, o, o, o); if (cap != null) K.Tube(cap, new Vector3(-sr, st, z1), new Vector3(sr, st, z1), 0.055f, 6, false); if (inside != null) { float f1 = floor(z1), si = sr - 0.1f; K.Quad(inside, new Vector3(si, f1, z1 - 0.1f), new Vector3(si, st, z1 - 0.1f), new Vector3(-si, st, z1 - 0.1f), new Vector3(-si, f1, z1 - 0.1f), o, o, o, o); } }
                 if (inside != null) { float f = floor(z0); K.Quad(inside, new Vector3(r, f, z0 + 0.1f), new Vector3(r, t, z0 + 0.1f), new Vector3(-r, t, z0 + 0.1f), new Vector3(-r, f, z0 + 0.1f), o, o, o, o); if (cap != null) K.Tube(cap, new Vector3(-r, t, z0), new Vector3(r, t, z0), 0.055f, 6, false); }
             }
 
@@ -303,7 +303,8 @@ namespace PocketPet
             s.RoomGo = new GameObject("Rooms"); s.RoomGo.transform.SetParent(s.G, false); if (s.Room != null) yield return s.Room(new ShipYard(s, s.RoomGo.transform) { Layer = 2 });
         }
         static ShipStop VesperPreview(Transform root) { I.VesperTop(root); var s = shipStops[shipStops.Count - 1]; s.G.position = Vector3.zero; s.G.rotation = Quaternion.identity; return s; }
-        static ShipStop ShipFor(Transform root, string id) => id switch { "sail" => MoorBoat(root, id, id, Vector3.zero, 0, 0, 11, "#1F3A5F", 3, 1, 1.35f), "yacht" => MoorBoat(root, id, id, Vector3.zero, 0, 1, 13, "#F4F1EA", 6, 1, 1.35f), "big" => MoorBoat(root, id, id, Vector3.zero, 0, 1, 28, "#1E2A3A", 6, 1, 1.35f), "vesper" => VesperPreview(root), "fish" => MoorBoat(root, id, id, Vector3.zero, 0, 2, 9, "#2E7F86", 4, 1, 1.35f), "wood" => MoorBoat(root, id, id, Vector3.zero, 0, 3, 8.5f, "#F4F1EA", 5, 1, 1.35f), _ => MoorCargo(root, Vector3.zero, 0, 1.4f) };
+        static ShipStop Berthed(Action make) { make(); return shipStops[shipStops.Count - 1]; }
+        static ShipStop ShipFor(Transform root, string id) => id switch { "sail" => MoorBoat(root, id, id, Vector3.zero, 0, 0, 11, "#1F3A5F", 3, 1, 1.35f), "yacht" => MoorBoat(root, id, id, Vector3.zero, 0, 1, 13, "#F4F1EA", 6, 1, 1.35f), "big" => MoorBoat(root, id, id, Vector3.zero, 0, 1, 28, "#1E2A3A", 6, 1, 1.35f), "vesper" => VesperPreview(root), "ferry" => Berthed(() => MoorFerry(root, Vector3.up * 0, 0, 1, 3.55f, 0)), "tall" => Berthed(() => MoorTall(root, Vector3.zero, 6.4f)), "war" => MoorStalwart(root, Vector3.zero, 1.6f), "sub" => MoorSub(root, Vector3.zero, 1.6f), "patrol" => MoorPatrol(root, id, "Patrol Boat 14", Vector3.zero, 1.6f, -1), "fish" => MoorBoat(root, id, id, Vector3.zero, 0, 2, 9, "#2E7F86", 4, 1, 1.35f), "wood" => MoorBoat(root, id, id, Vector3.zero, 0, 3, 8.5f, "#F4F1EA", 5, 1, 1.35f), _ => MoorCargo(root, Vector3.zero, 0, 1.4f) };
         static bool dryOn, shipJump;
         /// For the tours: is everything near the camera up?
         public static bool ShipsBusy => shipSteps != null;

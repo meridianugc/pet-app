@@ -329,21 +329,17 @@ namespace PocketPet
             // The white tall ship moored on the west quay (a hostel now).
             var hull = Shapes.Mat(Shapes.Hex("#F4F2EC"), 0.45f); var spar = Look.Wood("#A87A48"); var deckM = Look.Wood("#B08A5E"); var rope = Shapes.Mat(Shapes.Hex("#3A342C"), 0.1f); var sail = Shapes.Mat(Shapes.Hex("#EDE6D4"), 0.05f);
             var at = P(293.6f, Town.OceanY, -40); var k = K(293, -40); var q = Quaternion.identity;
-            Town.EuroHull(k, at - up * 1.4f, q, Shapes.Mat(Shapes.Hex("#8E3A2A"), 0.3f), deckM, 55, 8.4f, 1.6f, 0.1f, 0.1f); Town.EuroHull(k, at + up * 0.2f, q, hull, deckM, 58, 9, 3.6f, 1.6f, 0.9f); Vector3 A(float x, float y, float z) => at + new Vector3(x, y, z);
-            for (int i = 0; i < 13; i++) foreach (int e in new[] { -1, 1 }) { k.Tube(gold, A(e * 4.36f, 2.3f, -18 + i * 2.8f), A(e * 4.56f, 2.3f, -18 + i * 2.8f), 0.26f, 12); k.Tube(dark, A(e * 4.36f, 2.3f, -18 + i * 2.8f), A(e * 4.58f, 2.3f, -18 + i * 2.8f), 0.19f, 12); }
-            foreach (var (z, w, len) in new[] { (-20f, 5f, 9f), (-6f, 3.4f, 6f), (13f, 3.4f, 5f) }) { k.Block(hull, A(0, 3.7f, z), new Vector3(w, 2.1f, len), 0, 0.5f); k.Box(spar, A(0, 5.9f, z), new Vector3(w + 0.4f, 0.16f, len + 0.4f), 0, 0.5f, true, true); for (float c = -len / 2 + 0.8f; c < len / 2; c += 1.4f) foreach (int e in new[] { -1, 1 }) k.Box(Shapes.Mat(Shapes.Hex("#2C3E4C"), 0.9f), A(e * w / 2, 5, z + c), new Vector3(0.06f, 0.8f, 0.8f), 0, 0.5f); }
-            foreach (int e in new[] { -1, 1 }) { for (int i = 0; i < 20; i++) { float c = -24 + i * 2.35f; k.Tube(hull, A(e * 4.1f, 3.8f, c), A(e * 4.1f, 4.85f, c), 0.04f, 4, false); } k.Tube(spar, A(e * 4.1f, 4.9f, -24), A(e * 4.1f, 4.9f, 20.6f), 0.07f, 5); foreach (float c in new[] { -12f, 4f }) { Town.EuroHull(k, A(e * 3.4f, 6.2f, c), q, hull, deckM, 6, 1.7f, 0.8f, 0.2f, 0.1f); foreach (int f in new[] { -1, 1 }) { k.Tube(dark, A(e * 2.6f, 3.8f, c + f * 2), A(e * 2.8f, 8.4f, c + f * 2), 0.06f, 5); k.Tube(dark, A(e * 2.8f, 8.4f, c + f * 2), A(e * 3.8f, 8.2f, c + f * 2), 0.06f, 5); } } }
+            // Her hull, decks and cabins are a ship you can walk about on (TownShipsAway.cs); masts and rigging are drawn here.
+            Town.MoorTall(L.Tile(at), at, 6.4f); Vector3 A(float x, float y, float z) => at + new Vector3(x, y, z); Vector3 Rail(int e, float z) => A(e * (Town.TallHalf(z) - 0.12f), 4.2f, z);
             k.Tube(spar, A(0, 5, 26), A(0, 9.2f, 41), 0.36f, 8, true, 0.12f); Town.EuroStatue(k, gold, A(0, 3.4f, 29.6f), 2, 0, 1);
             foreach (var (z, high) in new[] { (-16f, 34f), (0f, 40f), (15f, 37f) })
             {
                 k.Tube(spar, A(0, 3.6f, z), A(0, 4 + high * 0.55f, z), 0.4f, 9, false, 0.3f); k.Tube(spar, A(0, 4 + high * 0.5f, z + 0.3f), A(0, 4 + high, z + 0.3f), 0.24f, 8, true, 0.07f); k.Cyl(spar, A(0, 4 + high * 0.5f, z), 1.4f, 0.14f, 10);
                 for (int y = 0; y < 5; y++) { float yy = 4 + high * (0.3f + y * 0.145f), w = 10.5f - y * 1.7f; k.Tube(spar, A(-w, yy, z + 0.4f), A(0, yy, z + 0.4f), 0.06f, 6, true, 0.17f); k.Tube(spar, A(0, yy, z + 0.4f), A(w, yy, z + 0.4f), 0.17f, 6, true, 0.06f); for (int s = -4; s < 4; s++) k.Tube(sail, A(s * w * 0.23f, yy + 0.24f, z + 0.42f), A((s + 1) * w * 0.23f, yy + 0.24f, z + 0.42f), s % 2 == 0 ? 0.26f : 0.2f, 7, false, s % 2 == 0 ? 0.2f : 0.26f); foreach (int e in new[] { -1, 1 }) k.Tube(rope, A(e * w, yy, z + 0.4f), A(0, Mathf.Min(4 + high, yy + high * 0.13f), z + 0.3f), 0.02f, 3, false); }
-                foreach (int e in new[] { -1, 1 }) { for (int s = 0; s < 5; s++) k.Tube(rope, A(e * 4.3f, 4.6f, z - 2.6f + s * 0.9f), A(e * 0.4f, 4 + high * 0.5f, z), 0.025f, 3, false); for (int s = 1; s < 12; s++) { float t = s / 13f; Vector3 R0(int i) => Vector3.Lerp(A(e * 4.3f, 4.6f, z - 2.6f + i * 0.9f), A(e * 0.4f, 4 + high * 0.5f, z), t); k.Tube(rope, R0(0), R0(4), 0.014f, 3, false); } }
+                foreach (int e in new[] { -1, 1 }) { for (int s = 0; s < 5; s++) k.Tube(rope, Rail(e, z - 2.6f + s * 0.9f), A(e * 0.4f, 4 + high * 0.5f, z), 0.025f, 3, false); for (int s = 1; s < 12; s++) { float t = s / 13f; Vector3 R0(int i) => Vector3.Lerp(Rail(e, z - 2.6f + i * 0.9f), A(e * 0.4f, 4 + high * 0.5f, z), t); k.Tube(rope, R0(0), R0(4), 0.014f, 3, false); } }
                 k.Tube(rope, A(0, 4 + high, z), z > 10 ? A(0, 9.2f, 41) : A(0, 5 + high * 0.6f, z + 15.5f), 0.025f, 3, false); k.Box(Shapes.Mat(Shapes.Hex("#2D5DA8"), 0.1f), A(0, 4 + high - 0.6f, z - 1.4f), new Vector3(0.02f, 0.6f, 2.2f));
             }
-            // The gangway from the quay.
-            k.Box(deckM, A(5.2f, 2.0f, 6), new Vector3(4.6f, 0.12f, 1.4f), Quaternion.Euler(0, 0, -28), Vector2.one * 0.5f, true, true); foreach (int e in new[] { -1, 1 }) k.Tube(rope, A(3.4f, 4.2f, 6 + e * 0.7f), A(7.2f, 2.1f, 6 + e * 0.7f), 0.03f, 4);
-            Jet.Letters(L.Root, at + new Vector3(4.62f, 3.1f, -14), 90, "VINDROS", "#1E3A5F", 9, 0.9f);
+            Jet.Letters(L.Root, at + new Vector3(4.22f, 3.0f, -14), 94, "VINDROS", "#1E3A5F", 9, 0.9f);
         }
 
         static void DjuroPark()
