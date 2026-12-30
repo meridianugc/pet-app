@@ -103,6 +103,7 @@ namespace PocketPet
             else if (OnlyShots == "westmountainroads") yield return MountainRoadTour(snap, Note);
             else if (OnlyShots == "westprone") yield return WestProne(snap, Note);
             else if (OnlyShots == "westroadside") yield return RoadsideWest(snap, Note);
+            else if (OnlyShots.StartsWith("westgas")) yield return WestGasTour(snap, Note);
             else { yield return WestLooks(snap, Note); if (OnlyShots == "westroads") yield return WestRoadTour(snap, Note); }
             foreach (var e in errors) Note("ERROR x" + e.Value + "  " + e.Key);
             Note(errors.Count == 0 ? "no errors" : errors.Count + " kinds of error"); Application.logMessageReceived -= Heard;

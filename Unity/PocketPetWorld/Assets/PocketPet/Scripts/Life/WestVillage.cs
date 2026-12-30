@@ -51,7 +51,7 @@ namespace PocketPet
             void Side(float x, float a, float c, int street, int n, int s) { float u = (c - a) / n; for (int j = 0; j < n; j++) l.Add((new Rect(x, a + j * u, 14, u), new[] { 11, 9, 1 }[(s + j) % 3], 1 + (s + j) % 2, street | (j == 0 ? 1 : 0) | (j == n - 1 ? 2 : 0), (j == 0 ? 0 : 1) | (j == n - 1 ? 0 : 2), s + j * 5)); }
             if (b == 3) { if (row == 0) return l; return l; }
             if (row == 0) Run(x0, x1, 213.5f, 14, 2, 6, k);
-            if (row == 2) Run(x0, x1, 316.6f, 14, 2, 6, k);
+            if (row == 2) { if (b == 2) Run(x0, x1 - 29, 316.6f, 14, 2, 4, k); else Run(x0, x1, 316.6f, 14, 2, 6, k); }      // the gas station stands at the end of the row
             if (row == 1 && b == 1) { float m = (x0 + x1) / 2; Run(x0, m - 5.5f, 244.5f, 14, 1, 3, k); Run(m + 5.5f, x1, 244.5f, 14, 1, 3, k + 4); Side(x0, 262, 312, 4, 3, k + 8); Side(x1 - 14, 262, 312, 8, 3, k + 11); }
             if (row == 1 && b == 2) { Run(x0, x1, 244.5f, 14, 1, 6, k); l.Add((new Rect(x0 + 22, 291, 48, 22), 10, 1, 1 | 2 | 4 | 8, 0, k + 40)); }
             return l;
@@ -119,7 +119,7 @@ namespace PocketPet
         {
             var (x0, x1) = West.VillageX(b); var k = new Kit { Chart = true }; var lit = new Kit(); var fronts = OpenFronts(Rect.MinMaxRect(x0 - 12, 100, x1, 352)); fronts.Pick = VillagePick; var iron = Pt("#2B3A33", 0.5f); bool shops = b < 3;
             if (shops) foreach (float z in new[] { 229.2f, 242.8f }) for (float x = x0 + 6; x < x1 - 2; x += 14) { StreetTree(V(x, 0, z), (int)(-x + z)); GlobeLamp(k, V(x + 7, 0, z), 4.2f); }
-            if (shops) for (float x = x0 + 8; x < x1 - 2; x += 16) { Palm(V(x, 0, 332.1f), 10 + (int)-x % 4); GlobeLamp(k, V(x + 8, 0, 332.1f), 4.6f); }
+            if (shops) for (float x = x0 + 8; x < x1 - 2; x += 16) { if (!West.AtGas(x, 332.1f)) Palm(V(x, 0, 332.1f), 10 + (int)-x % 4); if (!West.AtGas(x + 8, 332.1f)) GlobeLamp(k, V(x + 8, 0, 332.1f), 4.6f); }
             yield return null;
             // The street on this block's canyon side, both sidewalks.
             var s = West.VillageStreets[b + 1]; for (float z = 198; z < 326; z += 13) foreach (int e in new[] { -1, 1 }) { if (Mathf.Abs(z - West.AntiochZ) < 12 || b == 3 && e < 0) continue; float x = s.x + e * (s.half + 0.8f); if (((int)(z / 13) + e) % 2 == 0) StreetTree(V(x, 0, z), (int)z + b); else GlobeLamp(k, V(x, 0, z), 4.2f); }
@@ -132,7 +132,7 @@ namespace PocketPet
             fronts.Details.Add(d =>
             {
                 var p = PenAt(d, Vector3.zero); if (!shops) return; int i = 0;
-                for (float x = x0 + 10; x < x1 - 5; x += 21) { Bench(p, x, 229.9f, 0); Bin(d, V(x + 1.9f, 0.1f, 229.8f)); Bench(p, x + 6, 242.1f, 180); Bench(p, x + 3, 332.8f, 0); Bin(d, V(x + 4.9f, 0.1f, 332.7f)); if (i++ % 2 == 0) { Bike(d, V(x + 4.4f, 0.13f, 229.4f), 90, "#4E7A5E"); Bike(d, V(x + 9.4f, 0.13f, 242.6f), 90, "#D9572F"); } }
+                for (float x = x0 + 10; x < x1 - 5; x += 21) { Bench(p, x, 229.9f, 0); Bin(d, V(x + 1.9f, 0.1f, 229.8f)); Bench(p, x + 6, 242.1f, 180); if (!West.AtGas(x + 3, 332.8f, 1.5f)) { Bench(p, x + 3, 332.8f, 0); Bin(d, V(x + 4.9f, 0.1f, 332.7f)); } if (i++ % 2 == 0) { Bike(d, V(x + 4.4f, 0.13f, 229.4f), 90, "#4E7A5E"); Bike(d, V(x + 9.4f, 0.13f, 242.6f), 90, "#D9572F"); } }
                 Hydrant(d, V(x0 + 2.5f, 0.13f, 228.9f), 1); Hydrant(d, V(x1 - 2.5f, 0.13f, 332.4f), 1);
             });
             // Old trees on Albright Street, between the drives.

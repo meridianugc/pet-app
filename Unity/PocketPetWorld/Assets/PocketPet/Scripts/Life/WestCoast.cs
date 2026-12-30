@@ -116,7 +116,7 @@ namespace PocketPet
             for (int i = -18; i < 104; i++) { int n = i; float x1 = -60 * i, x0 = x1 - 60; if (x1 > West.DumeX0 - 30 && x0 < West.DumeX1 + 30) continue; float c = West.C(x0 + 30); Put("Beach " + n, x0, c - 125, x1, c - 46, 330, 0, t => t.WestBeachSteps(n)); }
             for (int i = -5; i < 62; i++) { int n = i; float x1 = -100 * i, x0 = x1 - 100, c = West.C(x0 + 50); Put("Bluffs " + n, x0, c + 12, x1, c + 60, 360, 0, t => t.WestBluffSteps(n)); }
             for (int i = 0; i < 48; i++) { int n = i; float x1 = 60 - 130 * i, x0 = x1 - 130, c = West.C(x0 + 65); Put("Highway side " + n, x0, c - 18, x1, c + 18, 520, 0, t => t.WestHighwaySteps(n)); }
-            Put("Beach lot pier", -186, -40, -94, -15, 420, 0, t => t.WestLotSteps(Rect.MinMaxRect(-184, -39, -96, -17), 0, 0)); Put("Beach lot Will Rogers", -960, -48, -872, -18, 420, 0, t => t.WestLotSteps(new Rect(-958, -39, 84, 21), 0, West.C(-900) - 4));
+            Put("Beach lot pier", -186, -40, -94, -15, 420, 0, t => t.WestLotSteps(Rect.MinMaxRect(-184, -39, -129, -17), 0, 0)); Put("Beach lot Will Rogers", -960, -48, -872, -18, 420, 0, t => t.WestLotSteps(new Rect(-924, -39, 50, 21), 0, West.C(-900) - 4));
             Put("Tunnel", West.TubeX - 30, West.PortalZ - 12, West.TubeX + 30, West.TubeEnd + 4, 700, 0, t => t.WestTubeSteps()).First = 300;
             Put("Road works", West.NorthEnd - 40, West.C(West.NorthEnd) - 20, West.NorthEnd + 30, West.C(West.NorthEnd) + 24, 500, 0, t => t.WestClosedSteps());
         }

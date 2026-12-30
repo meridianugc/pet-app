@@ -130,7 +130,7 @@ namespace PocketPet
             P("Mart court", -4441.5f, 84, -4270.5f, 132, 300, 0, t => t.MalibuCourtSteps()); { var r = Rect.MinMaxRect(-4629, K + 18, -4459, K + 204); Put("Legacy Park", r.xMin, r.yMin, r.xMax, r.yMax, 340, 0, t => t.VillageParkSteps(r, "LEGACY PARK")).Hi = 1e5f; Put("Legacy pond", r.xMin, r.yMin, r.xMax, r.yMax, 330, 0, t => t.LegacyParkSteps(r)).Hi = 1e5f; }
             P("Colony gate", -4300, -46, -4276, -14, 300, 0, t => t.MalibuGateSteps()); P("Campus tower", -4830, 150, -4770, 215, 1500, West.HillY, t => t.MalibuTowerSteps()); P("Paradise Cove", -5096, -110, -5004, -14, 380, 0, t => t.MalibuCoveSteps());
             P("Point Dume lookout", -5226, -170, -5196, -140, 300, West.DumeY, t => t.MalibuLookoutSteps());
-            for (int i = 0; i < 5; i++) { int n = i; float x = -5680 - i * 112; P("Zuma lot " + i, x - 104, -46, x, -15, 420, 0, t => t.WestLotSteps(Rect.MinMaxRect(x - 102, K - 43, x - 2, K - 17), 0, 0)); }
+            for (int i = 0; i < 5; i++) { int n = i; float x = -5680 - i * 112; P("Zuma lot " + i, x - 104, -46, x, -15, 420, 0, t => t.WestLotSteps(Rect.MinMaxRect(x - 102, K - 43, n == 0 ? x - 36 : x - 2, K - 17), 0, 0)); }
         }
 
         IEnumerator WestMalibuGround(float a) { var made = new GameObject[1]; return WestStrip(root, a, a + 200, 4, made); }
@@ -164,7 +164,7 @@ namespace PocketPet
         /// Parking, by x and d.
         static readonly (string name, Rect r)[] MalibuLots =
         {
-            ("Carbon lot", Rect.MinMaxRect(-3676, 18, -3594, 36)), ("Las Flores lot", Rect.MinMaxRect(-3846, 18, -3774, 36)), ("Mart lot front", Rect.MinMaxRect(-4440, 35, -4272, 66)), ("Mart lot back", Rect.MinMaxRect(-4440, 151, -4272, 187)), ("Civic lot", Rect.MinMaxRect(-4440, 242, -4272, 274)), ("Library lot", Rect.MinMaxRect(-4626, 242, -4460, 274)),
+            ("Carbon lot", Rect.MinMaxRect(-3676, 18, -3594, 36)), ("Las Flores lot", Rect.MinMaxRect(-3846, 18, -3802.5f, 36)), ("Mart lot front", Rect.MinMaxRect(-4440, 35, -4272, 66)), ("Mart lot back", Rect.MinMaxRect(-4440, 151, -4272, 187)), ("Civic lot", Rect.MinMaxRect(-4440, 242, -4272, 274)), ("Library lot", Rect.MinMaxRect(-4626, 242, -4460, 274)),
         };
         IEnumerator MalibuLotSteps(Rect r) { var k = new Kit { Chart = true }; var lit = new Kit(); r.y += West.MalibuK; var fronts = OpenFronts(r); CoastLot(k, lit, fronts, r); yield return null; var close = CloseFrontsSteps(fronts, k, lit, "Lot"); while (close.MoveNext()) yield return null; }
 

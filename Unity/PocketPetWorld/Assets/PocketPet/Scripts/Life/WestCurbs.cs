@@ -49,7 +49,7 @@ namespace PocketPet
                     new CurbRun { AlongX = true, Curb = z - 5.5f, Out = 1, From = a, To = c }, new CurbRun { AlongX = true, Curb = z + 5.5f, Out = -1, From = a, To = c }, new CurbRun { AlongX = true, Curb = West.SunsetZ - 7, Out = 1, From = a, To = c },
                     new CurbRun { Curb = s.x + s.half, Out = -1, From = b == 2 ? 292 : 251, To = 322 }, new CurbRun { Curb = s.x - s.half, Out = 1, From = b == 1 ? 292 : 251, To = 322 },
                 };
-                int n = b; Put("Village curb " + b, x0 - 14, z - 8, x1, West.SunsetZ, 190, West.BluffY, t => t.CurbCarSteps(runs, 0, 11 + n * 17));
+                int n = b; Put("Village curb " + b, x0 - 14, z - 8, x1, West.SunsetZ, 190, West.BluffY, t => t.CurbCarSteps(runs, 0, 11 + n * 17, (x, z) => !West.AtGas(x, z, 2)));
             }
             // Venice: Pacific Avenue, Abbot Kinney, and the first streets between them.
             for (int b = 0; b < 5; b++)
@@ -59,7 +59,7 @@ namespace PocketPet
                     new CurbRun { AlongX = true, Curb = 56, Out = 1, From = a, To = c }, new CurbRun { AlongX = true, Curb = 72, Out = -1, From = a, To = c }, new CurbRun { AlongX = true, Curb = 137, Out = 1, From = a, To = c }, new CurbRun { AlongX = true, Curb = 151, Out = -1, From = a, To = c },
                 };
                 if (b < 3) { var s = West.VeniceStreets[b]; foreach (int e in new[] { -1, 1 }) { runs.Add(new CurbRun { Curb = s.x + e * s.half, Out = -e, From = 82, To = 95 }); runs.Add(new CurbRun { Curb = s.x + e * s.half, Out = -e, From = 116, To = 129 }); } }
-                int n = b; var all = runs.ToArray(); var p = Put("Venice curb " + b, x0, 54, x1 + 18, 152, 190, 0, t => t.CurbCarSteps(all, 0, 70 + n * 13)); p.Hi = 1e5f;
+                int n = b; var all = runs.ToArray(); var p = Put("Venice curb " + b, x0, 54, x1 + 18, 152, 190, 0, t => t.CurbCarSteps(all, 0, 70 + n * 13, (x, z) => !West.AtGas(x, z, 2))); p.Hi = 1e5f;
             }
             // Everywhere laid out in blocks: along every side with a street wide enough for it.
             foreach (var cell in West.Cells)
@@ -76,7 +76,7 @@ namespace PocketPet
         /// Not across the way into a parking lot, on a slanting street or against a freeway's post.
         static bool ClearCurb(West.Cell c, float x, float z)
         {
-            if (LaOnSlant(new Vector2(x, z), 4) || West.Roofed(x, z, 3)) return false; var r = c.R;
+            if (West.AtGas(x, z, 2) || LaOnSlant(new Vector2(x, z), 4) || West.Roofed(x, z, 3)) return false; var r = c.R;
             foreach (var q in West.PlotOf(c).Cars)
             {
                 if ((x < r.xMin && q.xMin < r.xMin + 3 || x > r.xMax && q.xMax > r.xMax - 3) && z > q.yMin - 3 && z < q.yMax + 3) return false;

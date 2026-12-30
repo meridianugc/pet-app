@@ -89,7 +89,7 @@ namespace PocketPet
             var r = c.R; int step = 0; var agaves = new List<Vector3>(); foreach (int side in new[] { 0, 1, 2, 3 })
             {
                 float walk = side == 0 ? c.X0 : side == 1 ? c.X1 : side == 2 ? c.Z0 : c.Z1; if (walk <= 0) continue; bool country = walk < 2; bool alongZ = side < 2; float at = side == 0 ? r.xMin - walk + 0.85f : side == 1 ? r.xMax + walk - 0.85f : side == 2 ? r.yMin - walk + 0.85f : r.yMax + walk - 0.85f, a = alongZ ? r.yMin : r.xMin, b = alongZ ? r.yMax : r.xMax; var over = alongZ ? V(side == 0 ? -1 : 1, 0, 0) : V(0, 0, side == 2 ? -1 : 1);
-                for (float q = a + 9; q < b - 5; q += 16, step++) { var p = alongZ ? V(at, 0.1f, q) : V(q, 0.1f, at); if (step % 3 == 0) RoadLamp(k, p, over, 8.2f); else if (!country && step % 3 == 1) StreetTree(p, c.N * 5 + step); else if (!country && c.Busy) agaves.Add(p); }
+                for (float q = a + 9; q < b - 5; q += 16, step++) { var p = alongZ ? V(at, 0.1f, q) : V(q, 0.1f, at); if (West.AtGas(p.x, p.z, 0.3f)) continue; if (step % 3 == 0) RoadLamp(k, p, over, 8.2f); else if (!country && step % 3 == 1) StreetTree(p, c.N * 5 + step); else if (!country && c.Busy) agaves.Add(p); }
             }
             fronts.Details.Add(d => { var p = PenAt(d, V(0, 0.1f, 0)); int i = 0; foreach (var q in agaves) Agave(p, q.x, q.z, 0.8f + i % 3 * 0.15f, i++); });
         }

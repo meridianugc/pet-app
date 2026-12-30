@@ -172,7 +172,8 @@ namespace PocketPet
 
         static readonly int[] LaLow = { 9, 11, 1, 8, 9, 2, 11, 0, 9, 10 }, LaMid = { 8, 1, 11, 0, 3, 2, 8, 9, 4, 1 }, LaTall = { 4, 5, 7, 4, 6, 2, 5, 7, 8, 4 }, LaArts = { 0, 3, 10, 11, 3, 0 };
         /// The buildings, parking lots and open ground of a block. The same every time it's asked, for the real ones and their far twins.
-        public static Plot PlotOf(Cell c)
+        public static Plot PlotOf(Cell c) { var p = MakePlot(c); ClearForGas(c, p); return p; }
+        static Plot MakePlot(Cell c)
         {
             var p = new Plot(); var r = c.R; int s = c.N * 13 + 830; float w = r.width, d = r.height; const float Deep = 14;
             int Pick(int[] from, int i) => from[((s + i * 7) % from.Length + from.Length) % from.Length]; int High(int i) => c.Least + (s * 3 + i * 5) % (c.Most - c.Least + 1);

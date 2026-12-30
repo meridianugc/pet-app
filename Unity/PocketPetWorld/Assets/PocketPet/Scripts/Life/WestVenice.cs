@@ -81,7 +81,7 @@ namespace PocketPet
             if (row == 0 && !WalkRow(b)) Row(x0, x1, 0, 13, 1, 17.6f, 3, k);
             if (row == 1 && !Cottages(b)) Row(x0, x1, 36.3f, 14, 2, 17.6f, 3, k);
             if (row == 2) { if (b == 5) { Row(x0 + 1, 984, 77.8f, 10, 1, 18, 2, k); Row(996, x1, 77.8f, 10, 1, 16, 2, k + 9); } else { if (b != 1) Row(x0, x1, 77.8f, 14, 1, 14.4f, 3, k); else { Row(x0, 554, 77.8f, 14, 1, 24.5f, 3, k); Row(576, x1, 77.8f, 14, 1, 24.5f, 3, k + 4); } Row(x0, x1, 118.3f, 14, 2, 14.4f, 2, k + 17); } }
-            if (row == 3 && b < 5) Row(x0, x1, 155.8f, 13.6f, 1, 14.4f, 2, k);
+            if (row == 3 && b < 5) Row(x0, b == 4 ? x1 - 30 : x1, 155.8f, 13.6f, 1, 14.4f, 2, k);      // the gas station has the corner of Venice Boulevard
             return l;
         }
         static bool WalkRow(int b) => b % 2 == 0; static bool Cottages(int b) => b == 0 || b == 2 || b == 5;
@@ -176,9 +176,9 @@ namespace PocketPet
             if (row == 2 && b < 5) { CoastLot(kit, lit, fronts, Rect.MinMaxRect(x0 + 2, 96, x1 - 2, 114.5f)); yield return null; }
             // Murals on the ends of the old brick buildings, trees, lamps and benches along the streets.
             if (row == 2 && b < 5) { Mural(kit, new Side(Rect.MinMaxRect(x0 - 0.03f, 77.8f, x1 + 0.03f, 91.8f), b % 2 == 0 ? 3 : 2), 4.2f, b % 2); yield return null; }
-            float street = row == 1 ? 52.7f : row == 2 ? 75.3f : row == 3 ? 153.9f : -99; if (street > 0) for (float x = x0 + 5; x < x1 - 2; x += 15) { if (b == 5 && Mathf.Abs(x - West.DellX) < 7) continue; Palm(V(x, 0, street), 12 + (int)x % 4); GlobeLamp(kit, V(x + 7.5f, 0, street), 4.6f); }
+            float street = row == 1 ? 52.7f : row == 2 ? 75.3f : row == 3 ? 153.9f : -99; if (street > 0) for (float x = x0 + 5; x < x1 - 2; x += 15) { if (b == 5 && Mathf.Abs(x - West.DellX) < 7) continue; if (!West.AtGas(x, street)) Palm(V(x, 0, street), 12 + (int)x % 4); if (!West.AtGas(x + 7.5f, street)) GlobeLamp(kit, V(x + 7.5f, 0, street), 4.6f); }
             if (row == 2 && b < 5) for (float x = x0 + 9; x < x1 - 2; x += 15) StreetTree(V(x, 0, 134.2f), (int)x);
-            fronts.Details.Add(d => { var p = PenAt(d, Vector3.zero); if (street > 0) for (float x = x0 + 9; x < x1 - 4; x += 22) { if (b == 5 && Mathf.Abs(x - West.DellX) < 8) continue; int f = row == 1 ? -1 : 1; Bench(p, x, street + f * 0.6f, f > 0 ? 0 : 180); Bin(d, V(x + 2, 0, street + f * 0.6f)); Bike(d, V(x + 5, 0.13f, street + f * 0.3f), 90, (int)x % 2 == 0 ? "#E0762B" : "#4FB3BF"); } });
+            fronts.Details.Add(d => { var p = PenAt(d, Vector3.zero); if (street > 0) for (float x = x0 + 9; x < x1 - 4; x += 22) { if (b == 5 && Mathf.Abs(x - West.DellX) < 8) continue; if (West.AtGas(x + 2, street, 4)) continue; int f = row == 1 ? -1 : 1; Bench(p, x, street + f * 0.6f, f > 0 ? 0 : 180); Bin(d, V(x + 2, 0, street + f * 0.6f)); Bike(d, V(x + 5, 0.13f, street + f * 0.3f), 90, (int)x % 2 == 0 ? "#E0762B" : "#4FB3BF"); } });
             yield return null; var close = CloseFrontsSteps(fronts, kit, lit, "Venice block"); while (close.MoveNext()) yield return null; LitAfterDark(lit, root, "Beach lights");
         }
 
