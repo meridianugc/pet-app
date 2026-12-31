@@ -9,7 +9,7 @@ namespace PocketPet
     {
         LateGun lateGun; bool gogglesOn; float nightIn; Image goggleImg; RawImage grain; Image rim; static Texture2D grainTex; static Sprite rimArt;
         float gradeSat, gradeCon; Color gradeTint; bool gradeKept;
-        bool NightKit => OnContract && WarLight.Night;
+        bool NightKit => OnContract && WarLight.Night && !InTheCell;
 
         void PressGoggles() { if (!NightKit) return; gogglesOn = !gogglesOn; Sfx(gogglesOn ? "ui_open_002" : "ui_close_002", 0.5f); }
 

@@ -61,7 +61,7 @@ namespace PocketPet
             if (id == "prison") { w.W = PenW; w.D = PenD; }
             if (id == "army") { w.W = CampW; w.D = CampD; }
             if (id.StartsWith("deploy")) { w.W = DeployW; w.D = DeployD; }
-            if (id == "karsa") { w.W = KarsaW; w.D = KarsaD; }
+            if (id == "karsa" || id == "pass" || id == "port" || id == "front") { w.W = KarsaW; w.D = KarsaD; }
             if (id == "drylake") { w.W = LakeW; w.D = LakeD; }
             if (id == "mine") { w.W = MineW; w.D = MineD; }
             if (id == "road") { w.W = RoadW; w.D = RoadD; }
@@ -110,6 +110,9 @@ namespace PocketPet
                 case "army": w.Camp(); break;
                 case "deploy": case "deploysnow": case "deployjungle": w.Deploy(); break;
                 case "karsa": w.Karsa(); break;
+                case "pass": w.Narrows(); break;
+                case "port": w.PortSelka(); break;
+                case "front": w.Sorvin(); break;
                 case "drylake": w.DryLake(); break;
                 case "mine": w.Mine(); break;
                 case "road": w.Road(); break;

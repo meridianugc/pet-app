@@ -1,0 +1,33 @@
+PASS  back at Post Nine, and it's month three  (day 1, 2400 a day)
+PASS  The Halcyon is on the table
+PASS  The Halcyon starts  (you at 164.0, 0.0, 28.0, 6 of them)
+INFO    caught at 100.1, 0.0, 113.8, moved on
+INFO    caught at 100.4, 0.0, 114.0, moved on
+INFO    caught at 100.8, 0.0, 113.9, moved on
+INFO    caught at 101.0, 0.0, 113.5, moved on
+INFO    60 s, step 1, you at 102.9, 0.0, 103.8, 0 of them
+INFO  The Halcyon: step 3, waves 0, up high 0, unnoticed False, clock 330, moved by hand 0
+PASS  The Halcyon is done and paid  ($13120, days 3)
+PASS  back at the post
+PASS  The valves is on the table
+PASS  The valves starts  (you at 246.0, 0.0, 179.0, 5 of them)
+INFO  The valves: step 0, waves 0, up high 0, unnoticed True, clock 224, moved by hand 0
+PASS  The valves is done and paid  ($14688, days 3)
+PASS  back at the post
+PASS  Fuel run is on the table
+PASS  Fuel run starts  (you at 118.5, 0.1, 338.0, 0 of them)
+INFO  Fuel run: step 2, waves 3, up high 4, unnoticed True, clock 224, moved by hand 0
+PASS  Fuel run is done and paid  ($14215, days 4)
+PASS  back at the post
+PASS  Side by side is on the table
+PASS  Side by side starts  (you at 200.0, 0.0, 14.0, 0 of them)
+INFO    60 s, step 0, you at 117.0, 0.0, 94.3, 0 of them | 115.0, 0.0, 99.1 | 118.6, 0.0, 92.8 | 119.1, 0.0, 92.5 | 119.7, 0.0, 91.8
+INFO    120 s, step 2, you at 111.7, 0.0, 200.9, 4 of them
+INFO    180 s, step 2, you at 111.7, 0.0, 200.9, 6 of them
+INFO  Side by side: step 3, waves 3, up high 0, unnoticed False, clock 224, moved by hand 0
+PASS  Side by side is done and paid  ($15200, days 4)
+PASS  back at the post
+PASS  home again
+PASS  nothing left behind
+PASS  no errors  (0)
+ALL PASS
