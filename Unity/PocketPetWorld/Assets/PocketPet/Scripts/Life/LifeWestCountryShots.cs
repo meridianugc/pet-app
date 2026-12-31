@@ -18,7 +18,7 @@ namespace PocketPet
             // Texas: along its roads, then each kind of farm.
             foreach (var (name, road, s) in new[] { ("3040-farm-road-730", "Farm Rd 730", 1500f), ("3041-highway-114", "State Hwy 114", 900), ("3042-us-287", "US 287", 300), ("3043-i20", "I-20 East", 900), ("3044-farm-road-5", "Farm Rd 5", 900), ("3045-highway-9", "State Hwy 360", 900) }) { var r = West.TxRoads.Find(q => q.Name == road); if (r != null) Along(name, r, Mathf.Min(s, r.Len - 80)); }
             seen.Clear(); foreach (var c in West.Cells) if (c.Kind == West.Lot.Range) { int kind = West.FarmOf(c, out float yaw); if (kind < 0 || !seen.Add(kind)) continue; var d = Quaternion.Euler(0, yaw, 0) * new Vector3(6, 0, -44); At("305" + kind + "-farm-" + kind, c.R.center.x + d.x, c.R.center.y + d.z, c.R.center.x, 3, c.R.center.y, 64); }
-            Up("3058-range-above", -1500, 90, 5900, -1850, 18, 6500); At("3059-fair-gate", 3, 9225, 0, 9, 9300, 70); return all.ToArray();
+            Up("3058-range-above", -1500, 90, 5900, -1850, 18, 6500); At("3059-fair-gate", 3, 9225, 0, 9, 9300, 70); At("3060-fair-tickets", 7, 9264, 40, 3, 9284, 72); At("3061-fair-howdy", -12, 9276, -34, 2, 9290, 70); At("3062-fair-midway", 0, 9296, 0, 7, 9380); At("3063-fair-cattle", -182, 9306, -206, 4, 9340, 74); At("3064-fair-in-the-barn", -211, 9318, -211, 2, 9360, 74); At("3065-fair-show-ring", -182, 9410, -155, 3, 9440, 74); At("3066-fair-coaster", -20, 9530, -70, 12, 9560, 76); At("3067-fair-bandstand", -130, 9490, -130, 5, 9520, 72); Up("3068-fair-above", 60, 95, 9230, -70, 18, 9480); At("3069-fair-night", 3, 9225, 0, 9, 9300, 70, 21.4f); return all.ToArray();
         }
     }
 }
