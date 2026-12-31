@@ -35,18 +35,6 @@ namespace PocketPet
             Beyond("Ušće, Banat i Šumadija", 2200, 80, (x, z) => { float h = 4 + 5 * Rough(x, z) + Soft(-300, -1500, z) * (60 + 60 * Rough(x * 0.7f, z * 0.7f)) * Soft(-600, 200, x); return Mathf.Lerp(h, -7, Mathf.Max(Soft(330, 220, Mathf.Abs(x + 180)) * (z > 780 ? 1 : 0), Soft(150, 70, Mathf.Abs(z + 820)) * (x < -900 ? 1 : 0), Soft(170, 100, Mathf.Abs(z - 700)) * (x < -900 ? 1 : 0))); }, (x, z, y, sl) => y < -2 && sl < 0.1f ? water : sl > 1 ? rock : Rough(x * 3, z * 3) > 0.3f ? field : Rough(x * 4 + 90, z * 2) > 0.35f ? M("#5E8A3E", 0.05f) : grass);
         }
 
-        /// A tower of poured concrete: a band of windows and a row of balconies on every floor, a door in the middle, a roof with a hut on it.
-        Rooftops.Deck Blok(float x0, float z0, float x1, float z1, int floors, int seed, bool ladder = true)
-        {
-            const float F = 3; float H = floors * F + 1.2f; bool alongX = x1 - x0 >= z1 - z0; float cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; var k = K(cx, cz); B(k, concrete, x0, x1, 0, H, z0, z1); Solid(x0, z0, x1, z1); built.Add(Rect.MinMaxRect(x0, z0, x1, z1)); string[] paint = { "#C8763A", "#4E7A8E", "#A8483A", "#8E9A5A", "#C8A85A" }; var tint = M(paint[seed % 5], 0.15f); foreach (int e in new[] { 0, 1 })
-            {
-                float len = alongX ? x1 - x0 : z1 - z0; var s = alongX ? At(cx, e == 0 ? z0 : z1, e * 180) : At(e == 0 ? x0 : x1, cz, e == 0 ? 90 : -90); int bays = Mathf.Max(2, Mathf.RoundToInt(len / 6)); float bay = len / bays; for (int f = 1; f < floors; f++) { float y = f * F + 0.5f; s.Box(k, Paned, -len / 2 + 0.5f, len / 2 - 0.5f, y + 0.9f, y + 2.3f, -0.03f, 0.05f); for (int i = 0; i < bays; i++) if ((i + seed) % 2 == 0) { float u = -len / 2 + (i + 0.5f) * bay; s.Box(k, (f + i + seed) % 7 == 0 ? white : concreteD, u - bay * 0.4f, u + bay * 0.4f, y - 0.15f, y, -1.2f, 0); s.Box(k, (i * 3 + seed) % 4 == 0 ? tint : concrete, u - bay * 0.4f, u + bay * 0.4f, y, y + 1, -1.2f, -1.1f); if ((f * 5 + i + seed) % 6 == 0) s.Box(k, M(paint[(f + i) % 5]), u - 0.7f, u + 0.5f, y + 1.02f, y + 1.7f, -1.16f, -1.12f); } }
-                for (int i = 0; i <= bays; i++) { float u = -len / 2 + i * bay; s.Box(k, concreteD, u - 0.14f, u + 0.14f, 0, H, -0.22f, 0); } s.Box(k, glass, -len / 2 + 1, len / 2 - 1, 0.6f, 2.7f, -0.05f, 0.05f); s.Box(k, dark, -1.2f, 1.2f, 0, 2.5f, -0.08f, 0); s.Box(k, tint, -2.2f, 2.2f, 2.7f, 3, -1.6f, 0); On(s, 0, 2.85f, -1.62f, "ULAZ " + (seed % 40 + 1), "#F4F1E8", 1.8f, 0.24f);
-            }
-            var deck = High(x0, z0, x1, z1, H, 0.8f); foreach (var (a, b, c, d) in new[] { (x0, z0, x1, z0 + 0.3f), (x0, z1 - 0.3f, x1, z1), (x0, z0, x0 + 0.3f, z1), (x1 - 0.3f, z0, x1, z1) }) B(k, concreteD, a, c, H, H + 0.8f, b, d); B(k, concreteD, cx - 2, cx + 2, H, H + 2.6f, cz - 2, cz + 2); Rooftops.Block(deck, P(cx, cz).x, P(cx, cz).z, 4, 4); for (int i = 0; i < 4; i++) { float u = (i - 1.5f) * 5; float ax = alongX ? cx + u * 1.6f : cx, az = alongX ? cz : cz + u * 1.6f; if (i is 1 or 2) continue; k.Tube(iron, P(ax, H, az), P(ax, H + 3, az), 0.03f, 4); for (int j = 0; j < 4; j++) k.Tube(iron, P(ax - 0.6f + j * 0.05f, H + 2 + j * 0.25f, az), P(ax + 0.6f - j * 0.05f, H + 2 + j * 0.25f, az), 0.015f, 3); }
-            if (ladder) { if (alongX) Ladder(x1 + 0.02f, cz, 90, H, deck, 1.6f); else Ladder(cx, z1 + 0.02f, 0, H, deck, 1.6f); } return deck;
-        }
-
         // ---------- The two-headed tower ----------
 
         public static Rooftops.Deck GenexTop; public const float GenexY = 108;

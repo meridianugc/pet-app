@@ -8,7 +8,7 @@ namespace PocketPet
     /// Belgrade: a white fortress over the place where two rivers meet, and behind it a town that has been knocked down forty times and
     /// still goes out every night. The old town is here; the fortress, the rivers and the clubs that float on them are in
     /// CityBelgradeRiver.cs; New Belgrade, Zemun, the stadium and the mountain in CityBelgradeOuter.cs; what moves is in LifeBelgrade.cs.
-    public partial class Belgrade : LusoCity
+    public partial class Belgrade : EastCity
     {
         public override string Id => "belgrade"; public override string Name => "Belgrade";
         public override string Language => "Serbian"; public override string Hello => "Dobar dan, brate!"; public override string Thanks => "Hvala, brate!";
@@ -32,7 +32,7 @@ namespace PocketPet
         protected override Material Flat => roof; protected override Material Lead => iron;
         public static Vector3 B3(float x, float y, float z) => new Vector3(OX + x, y, OZ + z);
         public const float Low = -1.3f, W0 = -360, W1 = -216, Fort = 22, Gardos = 30, Dedinje = 24, Avala = 95; protected override float WaterY(float x, float z) => Low;
-        Material lime, limeD, brickR, brickP, copperG, concrete, concreteD, plaster, ochre, greenT, bronze, mosaic, redV, parquet, neonP, neonB, neonG, field, plum;
+        Material greenT, neonP, neonB, neonG, field, plum;
 
         static float Rough(float x, float z) => Mathf.Sin(x * 0.012f + z * 0.008f + 2) * 0.5f + Mathf.Sin(x * 0.027f - z * 0.019f) * 0.3f + Mathf.Sin(z * 0.043f + x * 0.013f) * 0.2f;
         static readonly Rect FortR = Rect.MinMaxRect(-176, 424, 10, 584), GardosR = Rect.MinMaxRect(-800, 330, -700, 430), DedR = Rect.MinMaxRect(420, -250, 540, -130);
@@ -73,34 +73,6 @@ namespace PocketPet
             yield return Temple(); Tesla(); yield return null; Assembly(); yield return null; Mark(); yield return null; Moskva(); yield return null; Trg(); yield return null; yield return Knez(); Saborna(); yield return null; Venac(); yield return null; yield return Skadarlija(); Kula(); yield return null; Promenade(); yield return null;
             yield return River(); yield return Outer();
         }
-
-        // ---------- What the big buildings share ----------
-
-        /// A big old house you can walk into: walls, windows all round, a lobby floor, a chandelier, a roof with a balustrade and a ladder at the back.
-        Rooftops.Deck Palace(Site s, float W, float D, float H, Material wall, Material trim, Material inner, Material floor, int floors, float door, float high, bool rail = true)
-        {
-            Vector3 O(float u, float v) => s.W(u, 0, v) - P(0, 0, 0); var a = O(0, 1); var b = O(0, D * 0.5f); var c = O(0, D - 1); var k = K(a.x, a.z); var ki = K(b.x, b.z); var kb = K(c.x, c.z); float Y = s.W(0, 0, 0).y - P(0, 0).y; Shell(k, ki, s, W, D, H, door, high, wall, inner, floor, false, inner); float gap = door + 1.1f; Rows(k, s, -W, -gap, H, wall, trim, floors, 4.4f); Rows(k, s, gap, W, H, wall, trim, floors, 4.4f); if (H > high + 5) Opening(k, s, 0, high + 1.4f, 2.4f, Mathf.Min(3.4f, H - high - 3), true, trim, Paned, 0.3f);
-            foreach (int e in new[] { -1, 1 }) { s.Box(k, trim, e * (door + 0.35f) - 0.35f, e * (door + 0.35f) + 0.35f, 0, high, -0.3f, 0); s.Solid(e * (door + 0.35f) - 0.35f, e * (door + 0.35f) + 0.35f, -0.3f, 0); } s.Box(k, trim, -door - 1, door + 1, high, high + 0.6f, -0.5f, 0); Rows(e2(k), s.In(-W, 0, D, 90), 0, D, H, wall, trim, floors, 4.4f); Rows(e2(ki), s.In(W, 0, 0, -90), 0, D, H, wall, trim, floors, 4.4f); Rows(kb, s.In(0, 0, D, 180), -W, W, H, wall, trim, floors, 4.4f); Kit e2(Kit q) => ki;
-            s.Box(ki, roof, -W, W, H - 0.05f, H + 0.05f, 0, D); if (rail) foreach (var (p, q, m) in new[] { (s.W(-W, H, 0.3f), s.W(W, H, 0.3f), k), (s.W(W - 0.3f, H, 0), s.W(W - 0.3f, H, D), ki), (s.W(-W + 0.3f, H, 0), s.W(-W + 0.3f, H, D), ki), (s.W(-W, H, D - 0.3f), s.W(W, H, D - 0.3f), kb) }) Town.EuroBalusters(m, trim, p, q, 0.95f);
-            for (int i = 0; i < 2; i++) { var o = s.W(0, H - 3, D * (0.3f + i * 0.4f)); ki.Tube(gilt, o, o + Vector3.up * 2.4f, 0.03f, 5); ki.Cyl(gilt, o, 1.1f, 0.08f, 14); for (int j = 0; j < 10; j++) { float t = j * Mathf.PI / 5; ki.Dome(warm, o + new Vector3(Mathf.Cos(t), 0.1f, Mathf.Sin(t)), 0.08f, 0.18f, 6, 3); } } foreach (int e in new[] { -1, 1 }) for (float v = 5; v < D - 4; v += 7) { var o = s.W(e * (W - 0.9f), 2.6f, v); ki.Dome(warm, o, 0.13f, 0.26f, 6, 4); ki.Tube(gilt, o - Vector3.up * 0.3f, o, 0.03f, 4); }
-            var r = Bounds(s, -W, W, 0, D); var deck = High(r.xMin - Origin.x, r.yMin - Origin.y, r.xMax - Origin.x, r.yMax - Origin.y, Y + H, 0.9f); var l = O(W * 0.72f, D + 0.02f); Ladder(l.x, l.z, s.Yaw, H, deck, 1.8f, Y); built.Add(Rect.MinMaxRect(r.xMin - Origin.x, r.yMin - Origin.y, r.xMax - Origin.x, r.yMax - Origin.y)); return deck;
-        }
-        void Pillar(Kit k, Site s, float u, float v, float r, float h, Material m) { Town.EuroColumn(k, m, s.W(u, 0, v), r, h, true, 12); var c = s.W(u, 0, v) - P(0, 0, 0); SolidPoly(c.x, c.z, r + 0.1f, 8, 0); }
-        void BlockAt(Rooftops.Deck d, Site s, float u, float v, float w) { var c = s.W(u, 0, v); Rooftops.Block(d, c.x, c.z, w, w); }
-        /// A cross of the eastern kind, on a ball.
-        void Cross(Kit k, Vector3 at, float h, float yaw) { var q = Quaternion.Euler(0, yaw, 0); k.Dome(gilt, at, h * 0.12f, h * 0.2f, 10, 5); k.Tube(gilt, at, at + Vector3.up * h, h * 0.035f, 6); k.Tube(gilt, at + q * new Vector3(-h * 0.28f, h * 0.66f, 0), at + q * new Vector3(h * 0.28f, h * 0.66f, 0), h * 0.035f, 6); }
-        /// The front of a church: a deep doorway with a saint in gold over it, a round window, tall windows either side.
-        void Portal(Kit k, Site s, float W, float H, Material trim, Material frame)
-        {
-            foreach (int e in new[] { -1, 1 }) { for (int i = 0; i < 2; i++) { float u = e * (2.3f + i * 0.7f); k.Cyl(frame, s.W(u, 0, -0.5f + i * 0.2f), 0.2f, 5.4f, 10); } s.Box(k, trim, e * 2.6f - 0.9f, e * 2.6f + 0.9f, 5.4f, 6, -0.9f, 0); s.Solid(e * 2.6f - 0.7f, e * 2.6f + 0.7f, -0.7f, 0); Opening(k, s, e * (W * 0.5f + 1.6f), H * 0.34f, 1.5f, H * 0.42f, true, trim, glass, 0.3f); s.Box(k, trim, e * (W - 0.5f) - 0.5f, e * (W - 0.5f) + 0.5f, 0, H, -0.3f, 0); s.Solid(e * (W - 0.5f) - 0.5f, e * (W - 0.5f) + 0.5f, -0.3f, 0); }
-            ArchCut(k, s, 0, 6, 2.6f, 9.2f, -0.8f, 0, trim); s.Box(k, mosaic, -2.5f, 2.5f, 6, 8.4f, -0.08f, 0); k.Dome(M("#D8B48E"), s.W(0, 7.2f, -0.08f), 0.3f, 0.45f, 9, 4); k.Tube(gilt, s.W(0, 7.5f, 0), s.W(0, 7.5f, -0.12f), 0.6f, 18); Rose(k, s, 0, H - 3.4f, 1.9f, trim, glass); s.Box(k, trim, -W, W, H - 0.8f, H, -0.4f, 0);
-        }
-        /// Half a dome, open side at the wall.
-        void HalfDome(Kit k, Material m, Site s, float u, float y, float r, float h)
-        {
-            const int N = 14, M2 = 5; Vector3 V(int i, int j) { float a = Mathf.PI * i / N, b = Mathf.PI / 2 * j / M2; return s.W(u + Mathf.Cos(a) * Mathf.Cos(b) * r, y + Mathf.Sin(b) * h, -Mathf.Sin(a) * Mathf.Cos(b) * r); } for (int i = 0; i < N; i++) for (int j = 0; j < M2; j++) k.Face(m, V(i + 1, j), V(i + 1, j + 1), V(i, j + 1), V(i, j), Vector2.one * 0.3f);
-        }
-        List<Vector2> HalfRound(Site s, float u, float r) { var l = new List<Vector2>(); for (int i = 0; i <= 14; i++) { float a = Mathf.PI * i / 14; var p = s.W(u + Mathf.Cos(a) * r, 0, -Mathf.Sin(a) * r) - P(0, 0, 0); l.Add(new Vector2(p.x, p.z)); } return l; }
 
         // ---------- The temple ----------
 

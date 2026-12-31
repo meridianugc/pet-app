@@ -264,6 +264,15 @@ namespace PocketPet
             new EuroHome { Key = "hdedinje", Name = "Vila Užička", Land = "belgrade", Where = "Belgrade, on Dedinje hill", What = "White villa with columns and a pool", Price = 7800000, Style = "serbian", No = 2,
                 About = "Built for a banker, taken by a marshal, sold to a singer. The bunker under it isn't in the papers. It's in the garden plan, if you know where to look.",
                 Buy = "Tell me more about the bunker.", Night = "Crickets, a guard's radio, somebody else's party two hedges over...", Morning = "Dobro jutro! The gardener says the roses are fine and the neighbors are under investigation.", Dish = "Roast a lamb outside", DishLine = "Six hours on the spit. Somebody has to turn it. Everybody has advice.", Party = "Pool party behind the hedge · $60", PartyLine = "A brass band climbed over the wall. Nobody had called them. They heard music." },
+            new EuroHome { Key = "hlipscani", Name = "Strada Șelari 9", Land = "bucharest", Where = "Bucharest, in the old town", What = "Merchant's house over the noise", Price = 1180000, Style = "romanian", No = 0,
+                About = "A saddler built it, a bank ruined it, a painter saved it. The wine cellar goes further than the plans say it does.",
+                Buy = "Which way does the cellar go?", Night = "Four bars, two languages, one accordion...", Morning = "Bună dimineața! The street's being hosed down and somebody's already baking.", Dish = "Roll sarmale", DishLine = "Pork, rice, dill, cabbage. Small ones. Smaller. Your neighbor's checking from the window.", Party = "Party that spills into the street · $60", PartyLine = "By two the street was the party. By four the street had moved in." },
+            new EuroHome { Key = "hprimav", Name = "Vila Primăverii", Land = "bucharest", Where = "Bucharest, in the leafy north", What = "The villa with the golden bathroom", Price = 8600000, Style = "romanian", No = 1,
+                About = "Peacocks in the garden, mosaics round the pool, a bath with gold taps. The man who ordered it all never paid the plumber.",
+                Buy = "I'll pay the plumber.", Night = "A peacock screaming at the moon...", Morning = "Bună dimineața! The peacock's on your car. He thinks he lives here. He does.", Dish = "Boil a proper mămăligă", DishLine = "Stir one way only. Cut it with a string. Cheese between every layer.", Party = "Garden party with a string quartet · $60", PartyLine = "The peacock danced. Nobody else dared go on after him." },
+            new EuroHome { Key = "hbalea", Name = "Cabana Bâlea", Land = "bucharest", Where = "Carpathians, at the top of the pass", What = "Log cabin by a lake in the clouds", Price = 2350000, Style = "romanian", No = 2,
+                About = "The road's open four months a year. The other eight, it's you, the stove and something large that goes through the bins.",
+                Buy = "What goes through the bins?", Night = "Wind, stars, a bin falling over...", Morning = "Bună dimineața! The cloud's below you this morning and there's a paw print on the step.", Dish = "Bean stew in the iron pot", DishLine = "Smoked ribs, beans, tarragon. The whole pass can smell it. The whole pass has claws.", Party = "Bonfire at two thousand meters · $60", PartyLine = "Shepherds came down, bikers came up. Somebody brought a cheese the size of a wheel. It was used as one." },
             new EuroHome { Key = "burj", Name = "Burj Khalifa, floor 108", Land = "dubai", Where = "Dubai, in the tallest building there is", What = "Corner residence above the clouds", Price = 62000000, Style = "dubai", No = 0,
                 About = "In summer the sun sets twice: once for the street, and once for you, four minutes later. On foggy mornings only eleven roofs stick out, and they're all lower than your kitchen.",
                 Buy = "I'll take the one above the weather.", Night = "The fountain, very small, very far down...", Morning = "Good morning! The clouds are doing the street today.", Dish = "Cook saffron rice with lamb", DishLine = "Seven spices. The eighth is patience.", Party = "Watch the second sunset · $60", PartyLine = "Everyone ran for the elevator to see it again. It worked." },
@@ -798,6 +807,36 @@ namespace PocketPet
                 {
                     new Dish { Name = "One plum brandy, for health", Cost = 3, Minutes = 5, Gain = 4, Too = 24, Sit = true, Line = "Look them in the eye. \"Živeli!\" If you don't look, it's seven years of something.", Done = "Your chest is a fireplace." },
                     new Dish { Name = "Quince, then honey, then plum", Cost = 9, Minutes = 14, Gain = 6, Too = 34, Sit = true, Line = "\"That's three.\" \"That's breakfast.\"" },
+                },
+            },
+            ["romania"] = new Dictionary<string, Dish[]>
+            {
+                ["mici"] = new[]
+                {
+                    new Dish { Name = "Five mici, mustard and bread", Cost = 6, Minutes = 8, Gain = 48, Too = 24, Sit = false, Line = "No skin, no fork, no questions. You can smell the smoke from the tram.", Done = "There's mustard on your sleeve. There's mustard on everyone's sleeve." },
+                },
+                ["covrigi"] = new[]
+                {
+                    new Dish { Name = "A hot covrig with poppy seeds", Cost = 1, Minutes = 3, Gain = 22, Too = 16, Sit = false, Line = "Through a hole in the wall, straight out of the oven, for the price of nothing.", Done = "You bought one. You're going back for another. Everybody does." },
+                },
+                ["sarmale"] = new[]
+                {
+                    new Dish { Name = "Sarmale, polenta and sour cream", Cost = 10, Minutes = 16, Gain = 60, Too = 28, Sit = true, Line = "Cabbage rolls the size of a thumb. If they're bigger, somebody's grandmother is ashamed.", Done = "The hot pepper on the side wasn't decoration." },
+                },
+                ["papanasi"] = new[]
+                {
+                    new Dish { Name = "Papanași with cherries", Cost = 7, Minutes = 8, Gain = 44, Too = 34, Sit = true, Line = "A doughnut wearing a smaller doughnut for a hat, under a landslide of cream.", Done = "You said you'd share. You didn't." },
+                    new Dish { Name = "Coffee and the paper", Cost = 3, Minutes = 14, Gain = 4, Too = 24, Sit = true, Line = "Strong, small and with an opinion about the government." },
+                },
+                ["ciorba"] = new[]
+                {
+                    new Dish { Name = "Tripe soup, garlic and vinegar", Cost = 6, Minutes = 10, Gain = 42, Too = 22, Sit = true, Line = "The cure. For what? For last night.", Done = "You feel brave. And you smell of it." },
+                    new Dish { Name = "Bean soup in a loaf of bread", Cost = 6, Minutes = 11, Gain = 50, Too = 26, Sit = true, Line = "The bowl's edible. The lid's edible. Leave the spoon." },
+                },
+                ["tuica"] = new[]
+                {
+                    new Dish { Name = "One țuică, warm, with pepper", Cost = 3, Minutes = 5, Gain = 4, Too = 26, Sit = true, Line = "Plums, twice through the still. \"Noroc!\" That means luck. You'll want some.", Done = "Your ears are hot." },
+                    new Dish { Name = "Pălincă from a plastic bottle", Cost = 5, Minutes = 8, Gain = 4, Too = 32, Sit = true, Line = "No label. That's how you know it's the good one.", Done = "The man who poured it just told you his life story. You told him yours." },
                 },
             },
             ["iceland"] = new Dictionary<string, Dish[]>

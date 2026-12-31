@@ -31,6 +31,7 @@ namespace PocketPet
         public bool CanLock;
         public event Action<bool> LockChanged;
         public Vector2? ShotThumb;                // screenshot tour: a pretend thumb, in screen points
+        public Vector2? ShotPush;                 // the same, as a push: (0, 1) is all the way up
 
         RectTransform ring, knob, zone;
         Image ringImage, knobImage, arrow, padlock, padFill, padIcon;
@@ -139,6 +140,12 @@ namespace PocketPet
             Vector2? point = null;
             bool released = false;
             if (Covered != null && Covered()) released = Finger != -99;
+            else if (ShotPush != null)
+            {
+                var rest = new Vector2(Screen.width * 0.16f, Screen.height * 0.25f);
+                if (Finger == -99) { Finger = -2; SetLock(false); Grab(rest); }
+                point = rest + ShotPush.Value * (ring.rect.width * 0.42f * ring.lossyScale.x * 0.98f);
+            }
             else if (ShotThumb != null)
             {
                 if (Finger == -99) { Finger = -2; SetLock(false); Grab(ShotThumb.Value); }
