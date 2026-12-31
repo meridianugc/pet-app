@@ -19,7 +19,7 @@
 
 typedef id (*NewBuffer)(id, SEL, NSUInteger, MTLResourceOptions) NS_RETURNS_RETAINED;
 
-static const NSUInteger Page = 16384, Largest = 32768, Block = 1 << 20;
+static const NSUInteger Page = 16384, Largest = 32768, Block = 1 << 16;
 static NewBuffer engines = NULL;
 static bool on = false;
 static os_unfair_lock lock = OS_UNFAIR_LOCK_INIT;
@@ -57,7 +57,8 @@ static id FromBlock(id<MTLDevice> device, NSUInteger length, MTLResourceOptions 
     MTLSizeAndAlign need = [device heapBufferSizeAndAlignWithLength:length options:options];
     // The fullest blocks come first (PocketPetTidyShapes), and a new shape goes into the first gap it fits: so the emptier
     // ones run dry and are given back. Opening the game takes twice the blocks that playing does (TestFlight 460), and
-    // spread evenly they'd all stay. Asking a block is slow, so that's only done where there was room last time.
+    // spread evenly they'd all stay. Blocks are small (64 KB) because one shape that stays keeps its whole block.
+    // Asking a block is slow, so that's only done where there was room last time.
     static int since = 0;
     if (++since > 4000) { since = 0; Look(); }
     for (size_t i = 0, asked = 0; i < blocks.size() && asked < 24; i++)
@@ -127,14 +128,14 @@ extern "C" void PocketPetTidyShapes(void)
     os_unfair_lock_unlock(&lock);
 }
 
-/// 0 blocks, 1 bytes used in them, 2 buffers handed out of them so far, 3 bytes that saved so far, 4 small buffers with
+/// 0 MB of blocks (rounded up), 1 bytes used in them, 2 buffers handed out of them so far, 3 bytes that saved so far, 4 small buffers with
 /// pages of their own so far, 5 bytes those left empty, 6 times there was no room.
 extern "C" long long PocketPetSmallShapes(int what)
 {
     os_unfair_lock_lock(&lock);
     long long used = 0;
     if (what == 1) for (id<MTLHeap> h : blocks) used += [h usedSize];
-    long long r = what == 0 ? (long long)blocks.size() : what == 1 ? used : what == 2 ? shared : what == 3 ? saved : what == 4 ? alone : what == 5 ? wasted : failed;
+    long long r = what == 0 ? (long long)((blocks.size() * Block + (1 << 20) - 1) >> 20) : what == 1 ? used : what == 2 ? shared : what == 3 ? saved : what == 4 ? alone : what == 5 ? wasted : failed;
     os_unfair_lock_unlock(&lock);
     return r;
 }

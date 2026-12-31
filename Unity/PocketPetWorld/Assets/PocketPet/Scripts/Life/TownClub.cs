@@ -99,9 +99,9 @@ namespace PocketPet
                 Map.Add((lot, MapLot, 2));
                 for (float x = lot.xMin + 2.6f; x < lot.xMax - 1; x += 2.8f)
                     Shapes.Box(parent, V(x, 0.045f, lot.center.y), V(0.12f, 0.01f, lot.height - 3), White, "Bay");
-                string[] cars = { "bl-sprint", "bl-luxe", "bl-tuner-r", "bl-comet" };
+                string[] cars = { "bl-sprint", "bl-luxe", "bl-sprint", "bl-luxe" }, paints = { "#8E1F24", "#1F2226", "#B9BEC4", "#23426B" };
                 for (int i = 0; i < 4; i++)
-                    Catalog.Spawn(parent, new[] { cars[i], "sedan" }, V(lot.xMin + 4.0f + i * 8.4f, 0, lot.center.y), i % 2 == 0 ? 0 : 180, V(2.0f, 0, 4.3f), true, "Parked car");
+                    ParkedCars.Put(cars[i], V(lot.xMin + 4.0f + i * 8.4f, 0.035f, lot.center.y), i % 2 == 0 ? 0 : 180, paints[i]);
             }
             // From far away: a dark box with the sign glow.
             Shapes.Box(far, V(cx, 4.5f, cz), V(width, 9, depth), black, "Club far");
@@ -170,9 +170,9 @@ namespace PocketPet
             {
                 Look.Ground(parent, lot, 0.035f, Look.Asphalt(), "Lounge lot");
                 Map.Add((lot, MapLot, 2));
-                string[] cars = { "suv-luxury", "sedan-sports", "suv-luxury" };
+                string[] cars = { "bl-luxe", "bl-sprint", "bl-luxe" };
                 for (int i = 0; i < 3; i++)
-                    Catalog.Spawn(parent, new[] { cars[i], "sedan" }, V(lot.xMin + 5.0f + i * 9f, 0, lot.center.y), i % 2 == 0 ? 0 : 180, V(2.0f, 0, 4.3f), true, "Parked car");
+                    ParkedCars.Put(cars[i], V(lot.xMin + 5.0f + i * 9f, 0.035f, lot.center.y), i % 2 == 0 ? 0 : 180, i == 1 ? "#8E1F24" : "#1F2226");
             }
             Shapes.Box(far, V(cx, 4.0f, cz), V(width, 8, depth), wine, "Lounge far");
         }
