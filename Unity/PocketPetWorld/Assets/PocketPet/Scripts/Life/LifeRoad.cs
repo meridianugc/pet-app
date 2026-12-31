@@ -62,12 +62,12 @@ namespace PocketPet
         /// Dark until the mine takes over.
         IEnumerator TheRoad()
         {
-            var made = new List<UnityEngine.Object>(); roadOver = roadFight = false; road = deployMap = Workplace.Build(transform, "road", new Vector3(4800, 0, 640)); Deployed = true; WarLight.Begin(true); You.ResetAll(); You.Grid = road.Grid; Save.hp = Mathf.Max(Save.hp, 80); for (int i = 0; i < 3; i++) yield return null;
+            var made = new List<UnityEngine.Object>(); roadOver = roadFight = false; road = deployMap = Workplace.Build(transform, "road", new Vector3(4800, 0, 640)); Deployed = true; WarLight.Begin(true); WarLight.Moon = 2.6f; You.ResetAll(); You.Grid = road.Grid; Save.hp = Mathf.Max(Save.hp, 80); for (int i = 0; i < 3; i++) yield return null;
             Material Lit(Color c) { var m = new Material(Shapes.Glow(c)); made.Add(m); return m; } Material white = Lit(new Color(1, 0.94f, 0.8f)), red = Lit(new Color(0.9f, 0.08f, 0.04f)), white1 = Lit(new Color(1, 0.94f, 0.8f)), red1 = Lit(new Color(0.9f, 0.08f, 0.04f));
             Hauler first = MakeHauler(), mine_ = MakeHauler(), last = MakeHauler(); HaulerLamps(first, white1, red1); HaulerLamps(mine_, white, red); HaulerLamps(last, white, red);
             var cabin = WarProps.Put("truckcabin", mine_.Root); var helm = new GameObject("Helm").transform; helm.SetParent(mine_.Root, false); helm.localPosition = new Vector3(-0.5f, 1.80f, 0.50f); helm.localRotation = Quaternion.Euler(-28.6f, 0, 0); var turning = WarProps.Put("truckhelm", helm);
             var bram = Avatar.Spawn(mine_.Root, Bram.Model, Bram.Skin, Bram.Hair, Bram.Top, Bram.Bottom, Bram.Name); bram.transform.localPosition = new Vector3(-0.52f, 1.49f + Sim.SitLift, -0.10f); bram.transform.localRotation = Quaternion.identity; bram.Freeze("sitdown"); var hold = bram.gameObject.AddComponent<AtTheWheel>(); hold.Who = bram; hold.Truck = mine_.Root; hold.Helm = turning;
-            var dash = new GameObject("Dash light").AddComponent<Light>(); dash.transform.SetParent(mine_.Root, false); dash.transform.localPosition = new Vector3(-0.1f, 2.15f, 0.55f); dash.type = LightType.Point; dash.range = 2.6f; dash.intensity = 0.55f; dash.color = new Color(1, 0.74f, 0.46f); dash.shadows = LightShadows.None;
+            var dash = new GameObject("Dash light").AddComponent<Light>(); dash.transform.SetParent(mine_.Root, false); dash.transform.localPosition = new Vector3(-0.1f, 2.15f, 0.55f); dash.type = LightType.Point; dash.range = 2.6f; dash.intensity = 0.42f; dash.color = new Color(1, 0.74f, 0.46f); dash.shadows = LightShadows.None;
             var motor = mine_.Root.gameObject.AddComponent<AudioSource>(); motor.clip = AirSounds.Clip("under_ride_tug"); motor.loop = true; motor.spatialBlend = 0; motor.volume = 0; motor.pitch = 0.82f; motor.Play(); var wind = mine_.Root.gameObject.AddComponent<AudioSource>(); wind.clip = AirSounds.Clip("under_vent"); wind.loop = true; wind.spatialBlend = 0; wind.volume = 0; wind.Play();
             You.Look.gameObject.SetActive(false); OpenScene(); foreach (Transform c in scene_) if (c.name == "Bar") c.gameObject.SetActive(false);
 
@@ -86,7 +86,7 @@ namespace PocketPet
             }
             void Lamps(bool burning)
             {
-                var r = mine_.Root; WarLight.MoveLamp(0, r.TransformPoint(new Vector3(-0.15f, 2.02f, 0.45f)), 2.6f, new Color(1, 0.70f, 0.40f) * 0.20f, true); WarLight.Headlight(r.TransformPoint(new Vector3(0, 1.35f, 3.3f)), (r.forward * 14 - r.up * 0.9f).normalized, 62, 7.5f);
+                var r = mine_.Root; WarLight.MoveLamp(0, r.TransformPoint(new Vector3(-0.15f, 2.02f, 0.45f)), 2.6f, new Color(1, 0.70f, 0.40f) * 0.42f, true); WarLight.Headlight(r.TransformPoint(new Vector3(0, 1.35f, 3.3f)), (r.forward * 14 - r.up * 0.9f).normalized, 70, 4.2f);
                 WarLight.MoveLamp(1, first.Root.TransformPoint(new Vector3(0, 1.0f, burning ? 0.5f : 9.5f)) + Vector3.up * (burning ? 1.6f : 0.4f), burning ? 26 : 13, burning ? new Color(1, 0.46f, 0.14f) * 3.2f : new Color(1, 0.94f, 0.8f) * 0.8f, !burning); WarLight.MoveLamp(2, first.Root.TransformPoint(new Vector3(0, 0.9f, -4.2f)), 5, burning ? Color.black : new Color(1, 0.06f, 0.03f) * 0.35f, true); WarLight.MoveLamp(3, last.Root.TransformPoint(new Vector3(0, 0.9f, 7.5f)), 12, new Color(1, 0.94f, 0.8f) * 0.7f, true);
             }
             void Eyes()
@@ -150,6 +150,7 @@ namespace PocketPet
             {
                 for (float t = 0; t < 30; t += Time.deltaTime)
                 {
+                    if (road == null) yield break;
                     for (int i = 0; i < 2; i++) { var a = men[i]; var goal = lie + toFire * (i == 0 ? 1.25f : 2.6f) + Right(toFire) * (i == 0 ? -0.25f : 0.8f); var to = Flat(goal - a.transform.position); if (to.magnitude > 0.08f) { a.transform.position += Vector3.ClampMagnitude(to.normalized * 1.25f * Time.deltaTime, to.magnitude); a.Play("walk", false, true); } else a.Play("idle", false, true); }
                     Lamps(true); var sway = new Vector3(Mathf.Sin(t * 0.9f) * 0.02f, Mathf.Sin(t * 1.7f) * 0.012f, 0); EyeFrom(how + sway, how + toFire * 5 + Vector3.up * Mathf.Lerp(0.5f, 2.9f, Mathf.SmoothStep(0, 1, (t - 3.5f) / 3)), 58); Rig.Cam.transform.Rotate(0, 0, 15 + Mathf.Sin(t * 0.7f) * 2, Space.Self); yield return null;
                 }

@@ -5,13 +5,19 @@ as somebody is talking. Its light is worked out by ../karsa/bake.py with the low
 Written in the game's own metres: x to the right, z the way the convoy drives, y up. g() turns that to Blender's space."""
 import math, random, numpy as np
 import geo
-from geo import put, cbox, hull, tube, grid, noise2, rgb, tyre, wire, parts, solid
+from geo import put, cbox, hull, tube, noise2, rgb, tyre, wire, parts, solid
 
 L, MX = 168.0, 0.0; PERIOD = np.array([0, L, 0.]); SIZE = 1024
 geo.MATS += [m for m in ('salt', 'saltfloor') if m not in geo.MATS]; geo.TILE.update(salt=8.4, saltfloor=6.0, road=7.0, dirt=6.0)
-AIM = dict(salt=.30, saltfloor=.34, road=.14, dirt=.20)
+AIM = dict(salt=.30, saltfloor=.34, road=.16, dirt=.20, cloth=.11)
 FRONT = lambda name, axis, c: 6
 def g(x, z, y=0.): return np.stack(np.broadcast_arrays(MX - np.asarray(x, float), 24. - np.asarray(z, float), np.asarray(y, float)), -1)
+
+def grid(P, mat, col, to=(0, 0, 1), both=False, small=False):
+    "a sheet that shows its face to that side: the game doesn't draw backs"
+    P = np.asarray(P, float); N = np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1)).sum((0, 1))
+    if N @ np.asarray(to, float) < 0: P = P[:, ::-1]; col = col[:, ::-1] if np.ndim(col) == 3 else col
+    geo.grid(P, mat, col, both=both, small=small)
 
 def way(z):
     "the middle of the road: how far to the side, and how high"
@@ -50,7 +56,7 @@ def cliffs():
         bed = np.interp(np.mod(b / 5.4, 1), [0, .12, .30, .42, .60, .72, 1], [.0, 1, 1.05, .1, -.25, .1, 0]) * (.55 + .8 * n2(Z, np.floor(b / 5.4) * 3.1, .09, 1, 53, 2)); groove = np.clip(n2(Z, h * .05, .22, .4, 54, 3) - .56, 0, 1) * 7.5
         out = foot(zs, s)[:, None] + h * .20 + 1.5 * np.floor(b / 5.4) * .55 - bed * .95 + groove * np.minimum(1, h / 3) - 1.7 * (n2(Z, h, .10, .12, 55, 3) - .5) + .55 * (n2(Z, h, .75, .75, 56, 2) - .5)
         x = cx[:, None] + s * np.maximum(out, 3.9); Y = cy[:, None] - .9 + h
-        n = n2(Z, h, .45, .8, 57, 3)[..., None]; c = strata(b) * (.70 + .55 * n) * (1 - .30 * np.clip(groove, 0, 1.4))[..., None]; dust = np.exp(-h / 1.5)[..., None] * .75; c = c * (1 - dust) + np.array(rgb('#A08C70')) * dust; grid(g(x, Z, Y), 'salt', c)
+        n = n2(Z, h, .45, .8, 57, 3)[..., None]; c = strata(b) * (.70 + .55 * n) * (1 - .30 * np.clip(groove, 0, 1.4))[..., None]; dust = np.exp(-h / 1.5)[..., None] * .75; c = c * (1 - dust) + np.array(rgb('#A08C70')) * dust; grid(g(x, Z, Y), 'salt', c, (s, 0, 0))
         # over the edge, going back into the dark
         q = np.array([0, 1.8, 5, 12, 26]); top = cy + H - .9; Z2, Q = np.meshgrid(zs, q, indexing='ij'); Y2 = top[:, None] + .5 * np.minimum(Q, 3) * .4 + Q * .22 + 2.5 * (n2(Z2, Q, .06, .1, 58, 3) - .5) * np.minimum(1, Q / 5); grid(g(x[:, -1:] + s * Q, Z2, Y2), 'dirt', np.array(rgb('#8F7558')) * (.7 + .5 * n2(Z2, Q, .2, .2, 59, 3))[..., None])
 
@@ -104,4 +110,7 @@ def edges():
 
 if __name__ == '__main__' and 'edges' in __import__('sys').argv: print(edges(), end='')      # from ../karsa: PYTHONPATH=.:../mine python3 ../mine/road.py edges > spots.txt
 elif __name__ == '__main__':
-    P, S = build(); print('triangles', sum(len(a[0]) for v in P.values() for a in v), {k: sum(len(a[0]) for v in [P[q] for q in P if q[0] == k] for a in v) for k in {q[0] for q in P}})
+    P, S = build()
+    for k, v in P.items():
+        if k[0] in ('road', 'dirt'): F = np.concatenate([np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]) for t, *_ in v]); assert (F[:, 2] > 0).mean() > .97, (k, 'faces down')
+    print('triangles', sum(len(a[0]) for v in P.values() for a in v), {k: sum(len(a[0]) for v in [P[q] for q in P if q[0] == k] for a in v) for k in {q[0] for q in P}})

@@ -175,6 +175,8 @@ namespace PocketPet
         public static void Lamp(Vector3 at, float reach, Color color) { if (lamps >= 4) return; lampAt[lamps] = new Vector4(at.x, at.y, at.z, 1 / (reach * reach)); lampColor[lamps++] = color; }
         /// A lamp that goes along with something. steady: it doesn't flicker.
         public static void MoveLamp(int i, Vector3 at, float reach, Color color, bool steady) { lampAt[i] = new Vector4(at.x, at.y, at.z, 1 / (reach * reach)); lampColor[i] = color; lampStill[i] = steady; lamps = Mathf.Max(lamps, i + 1); }
+        /// How bright the moon is: 1 is Karsa's.
+        public static float Moon = 1; static readonly int MoonId = Shader.PropertyToID("_WarMoon");
         static readonly bool[] lampStill = new bool[4];
         /// The lights on the front of whatever you're riding in. power 0: off.
         public static void Headlight(Vector3 at, Vector3 way, float reach, float power) { Shader.SetGlobalVector(TorchAt, new Vector4(at.x, at.y, at.z, 1 / (reach * reach))); Shader.SetGlobalVector(TorchWay, new Vector4(way.x, way.y, way.z, power)); }
@@ -189,18 +191,19 @@ namespace PocketPet
 
         public static void End()
         {
-            if (!On) return; On = Night = false; Under = null; Lamps = 1; lampLight = Color.clear; Shader.SetGlobalVector(FlashColor, Vector4.zero); Shader.SetGlobalVector(TorchWay, Vector4.zero); OnePass.Corners = corners; RenderSettings.fogStartDistance = near; RenderSettings.fogEndDistance = far; Shader.SetGlobalVector(FlashId, Vector4.zero);
+            if (!On) return; On = Night = false; Under = null; Lamps = Moon = 1; lampLight = Color.clear; Shader.SetGlobalVector(FlashColor, Vector4.zero); Shader.SetGlobalVector(TorchWay, Vector4.zero); OnePass.Corners = corners; RenderSettings.fogStartDistance = near; RenderSettings.fogEndDistance = far; Shader.SetGlobalVector(FlashId, Vector4.zero);
         }
 
         /// Every frame, after the sky has set its own.
         public static void Tick(Light sun)
         {
             if (!On) return;
+            Shader.SetGlobalFloat(MoonId, Moon);
             if (Under != null) { TickUnder(sun); FlashTick(1); return; }
-            var c = Night ? MoonColor : SunColor; float power = Night ? 0.13f : SunPower;
+            var c = Night ? MoonColor : SunColor; float power = Night ? 0.13f * Moon : SunPower;
             Shader.SetGlobalVector(SunId, new Vector4(c.r * power, c.g * power, c.b * power, White));
             if (sun != null) { sun.transform.rotation = Quaternion.LookRotation(-ToSun); sun.color = c.gamma; sun.intensity = power; sun.shadowStrength = 1; }
-            Color sky = new Color(0.92f, 0.86f, 0.82f), side = new Color(0.52f, 0.45f, 0.37f), below = new Color(0.20f, 0.16f, 0.12f); if (Night) { sky = Dim(sky); side = Dim(side); below = Dim(below); }
+            Color sky = new Color(0.92f, 0.86f, 0.82f), side = new Color(0.52f, 0.45f, 0.37f), below = new Color(0.20f, 0.16f, 0.12f); if (Night) { sky = Dim(sky) * Moon; side = Dim(side) * Moon; below = Dim(below) * Moon; }
             RenderSettings.ambientSkyColor = sky.gamma; RenderSettings.ambientEquatorColor = side.gamma; RenderSettings.ambientGroundColor = below.gamma;
             var haze = Night ? Dark : Haze; RenderSettings.fogColor = haze.gamma; RenderSettings.fogStartDistance = 8; RenderSettings.fogEndDistance = Night ? 190 : 330;
             Sky.War(ToSun, haze.gamma, c.gamma, Night);
