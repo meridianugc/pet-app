@@ -7,8 +7,8 @@ namespace PocketPet
     /// one is quiet until you're close; between them there may be nothing for minutes, or three of them round the next corner.
     public partial class Life
     {
-        const int CityStage = 20, HeldPay = 900, CityBonus = 7500;
-        int cityAt = -1; bool cityWoken; float cityQuiet, cityLook, cityStir, citySaid; Vector3 cityGoal;
+        internal const int HeldPay = 900; const int CityStage = 20, CityBonus = 7500;
+        int cityAt = -1; bool cityWoken; float cityQuiet, cityLook, cityStir, citySaid; Vector3 cityGoal; int cityWant = -1;
         readonly List<Vector3> cityTrail = new List<Vector3>();
 
         /// What stands there, who says what about it, and how many hold it.
@@ -25,6 +25,7 @@ namespace PocketPet
         WarCity.Place CityPlace(int k) => karsa.Varos.Places.Find(p => p.Name == CityPlaces[k].name);
         bool CityHeld(int k) => (Save.karsaTaken & 1 << k) == 0;
         int CityLeft { get { int n = 0; for (int k = 0; k < CityPlaces.Length; k++) if (CityHeld(k)) n++; return n; } }
+        internal int CityPlaceCount => CityPlaces.Length; internal bool CityIsHeld(int k) => CityHeld(k); internal string CityPlaceName(int k) => CityPlaces[k].name; internal string CityPlaceSays(int k) => CityPlaces[k].near;
         bool InKarsaCity => OnContract && !lakeOn && karsa != null && karsa.Varos != null;
 
         /// From the clock tower on.
@@ -38,6 +39,7 @@ namespace PocketPet
 
         void CityTick(Vector3 me, int left)
         {
+            if (me.z < karsa.O.z - 3 && left == 0) { BackAtPost(); return; }
             if (Time.time > cityLook)
             {
                 cityLook = Time.time + 0.6f;
@@ -45,7 +47,7 @@ namespace PocketPet
                 {
                     // The nearest one still held; it only changes its mind when another is a good deal nearer.
                     int best = -1; float near = 1e9f; for (int k = 0; k < CityPlaces.Length; k++) if (CityHeld(k)) { float d = CityAway(k, me) - (k == cityAt ? 14 : 0); if (d < near) { near = d; best = k; } }
-                    if (best < 0) { CityDone(); return; }
+                    if (best < 0) { CityDone(); return; } if (cityWant >= 0) { if (CityHeld(cityWant)) best = cityWant; else cityWant = -1; }
                     if (best != cityAt) { cityAt = best; cityGoal = CityStand(CityPlace(best).R.center, 14); SetObjective(cityGoal, CityPlaces[best].name); }
                     if (CityAway(cityAt, me) < 34) CityWake();
                 }
@@ -58,7 +60,7 @@ namespace PocketPet
             }
             if (left > 0) { cityQuiet = Time.time + Random.Range(35f, 80f); return; }
             if (Time.time > citySaid) { citySaid = Time.time + Random.Range(28f, 55f); Radio(HarrowNames[Random.Range(0, 4)], CityEmpty[Random.Range(0, CityEmpty.Length)], 3.2f); }
-            if (Time.time > cityQuiet) CityPatrol(me);
+            if (Time.time > cityQuiet) { cityQuiet = Time.time + Random.Range(35f, 80f); Omen(me, 0.6f); }
         }
 
         float CityAway(int k, Vector3 p) { var r = CityPlace(k).R; return new Vector2(Mathf.Max(0, Mathf.Abs(p.x - r.center.x) - r.width / 2), Mathf.Max(0, Mathf.Abs(p.z - r.center.y) - r.height / 2)).magnitude; }
@@ -115,6 +117,7 @@ namespace PocketPet
             int k = mission; EndMission(); ClearFoes(); Save.contracts++; Earn(CityBonus, "Harrow Group"); Sfx("jingle_skill", 0.8f); Burst(You.Head, Hud.Gold);
             Hud.OpenDial("All of Karsa", new List<RadialDial.Item>
             {
+                new RadialDial.Item { Label = "Post Nine", Icon = "tent", Pick = () => StartCoroutine(BackToPost("gate")) },
                 new RadialDial.Item { Label = "Fly home", Icon = "airplane", Pick = LeaveKarsa },
                 new RadialDial.Item { Label = "Stay a while", Icon = "refresh", Sub = "They'll be back by morning", Pick = () => OpenCity(k) },
             }, new RadialDial.Options { Icon = "shield", MustPick = true, Text = "Imani counts it off on her fingers. Twelve. Then she counts it again.\n\nNobody says anything for a while. Somewhere behind the market a shutter goes up.\n\nHarrow pays $" + CityBonus.ToString("N0") + " for the city." });

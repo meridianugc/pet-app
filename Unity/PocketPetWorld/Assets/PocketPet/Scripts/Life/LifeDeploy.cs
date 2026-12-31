@@ -325,7 +325,7 @@ namespace PocketPet
             {
                 var a = squad[i];
                 if (a.Body == null || a.Aboard) continue;
-                var p = a.Pos; if (lakeOn && !a.Down && LakeMate(i, a, dt)) continue;
+                var p = a.Pos; if ((lakeOn || postsOn) && !a.Down && LakeMate(i, a, dt)) continue;
                 if (a.Down)
                 {
                     if (!a.Frozen && Time.time - a.DownAt > 1.3f) { a.Frozen = true; if (!a.Body.Limp) a.Body.Freeze("death"); }
@@ -346,7 +346,7 @@ namespace PocketPet
                 if (fight && !holdFire)
                     foreach (var f in foes)
                     {
-                        if (!f.Active || f.Team != 2) continue;
+                        if (!f.Active || f.Team != 2 || f.Calm && OnContract) continue;
                         float d = Flat(f.Pos - p).magnitude;
                         if (d < td && Clear(p, f.Pos)) { td = d; target = f; }
                     }
@@ -434,6 +434,7 @@ namespace PocketPet
                 if (c.Down || c.Fleeing || c.Body == null) continue;
                 c.Fleeing = true;
                 // Away down the main street, to whichever end is closer.
+                if (OnContract) { c.Goal = CityStand(new Vector2(c.Body.transform.position.x, c.Body.transform.position.z) + Random.insideUnitCircle.normalized * 14, 8); continue; }
                 c.Goal = deployMap.O + new Vector3(c.Body.transform.position.x - deployMap.O.x < 62 ? 4 : 120, 0, 69 + Random.Range(-2f, 2f));
             }
         }
@@ -500,14 +501,14 @@ namespace PocketPet
         {
             if (!force && Time.time - lastReprimandAt < 6) return;
             lastReprimandAt = Time.time;
-            Radio(AtSea ? Skipper : "Sgt. Cole", line, 3.2f);
+            Radio(AtSea ? Skipper : OnContract ? "Dalton" : "Sgt. Cole", line, 3.2f);
             Sfx("ui_error_004", 0.45f);
         }
 
         /// Called from TryFire whenever you pull the trigger out here.
         void DeployFired(Vector3 from, Vector3 end, bool hitFoe)
         {
-            lakeShots++;
+            lakeShots++; if (InKarsaCity) TourShot(from, end);
             if (holdFire)
             {
                 firedEarly++;

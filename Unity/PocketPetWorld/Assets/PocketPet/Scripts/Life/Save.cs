@@ -287,6 +287,8 @@ namespace PocketPet
         public string armyRoute = "";
         public int contracts;                            // jobs done for the Harrow Group
         public int karsaTaken;                           // the places of Karsa that are ours, a bit each (LifeKarsaCity)
+        // Post Nine: days there, the jobs done (a bit each), whether the first month is over, what you did for Sami (0 not asked) and with Reece (1 brought in, 2 his money, 3 let go), times in alone and the most you walked out with.
+        public int tourDay, tourDone, tourSami, tourEnd, aloneTrips, aloneBest; public bool tourMonth;
         // Selection at Dry Lake: the next day to do (9 = all done), your best score for each, what you're paid a day, your roles, and whether their man at the range has found you.
         public int lakeDay, dayRate, role = -1, role2 = -1; public int[] lakeScores = new int[9]; public bool harrowCard;
         public int armyMissions, armyIssued = -1;        // deployments done; a rifle lent for one (taken back when you fly home)

@@ -12,19 +12,20 @@ namespace PocketPet
         enum Dive { None, Aboard, Falling, Canopy, Landed }
         Dive drop; Transform dropPlane, dropLight; Vector3 dropAt, dropGoal, dropV, dropInside; float dropT, dropYaw, dropPitch, dropFar, dropNear, dropFov; readonly List<(Avatar who, Transform wing, Vector3 off, float go)> dropMates = new List<(Avatar, Transform, Vector3, float)>(); readonly List<Transform> dropProps = new List<Transform>(); bool dropGreen, dropHard; Light dropLamp; Transform dropMark; Renderer[] dropSkin; bool dropHid; System.Action<float, bool> dropDone;
         const float DropHigh = 915, DropSpeed = 46;
+        Transform DropRoot => lakeOn ? lakeLoose : tourLoose;
 
         /// Into the plane, already on its way: goal is where to put your feet, and what to do once they're there.
         void DropStart(Vector3 goal, System.Action<float, bool> done)
         {
             dropGoal = goal; dropDone = done; drop = Dive.Aboard; dropT = 0; dropGreen = dropHard = false; lakeRide = armyScript = lakeNoGun = true; You.ResetAll(); gunOut = false; LeaveCover(); ShowPlayer(false); Rig.Mode = CameraRig.View.Scope;
             dropFar = Rig.Cam.farClipPlane; dropNear = Rig.Cam.nearClipPlane; dropFov = Rig.Cam.fieldOfView; Rig.Cam.farClipPlane = 3200; Rig.Cam.nearClipPlane = 0.1f; flyLook = flyLookUp = 0; flyShake = 0; chuteOpen = false; chuteFull = chuteClock = chuteSwing = chuteLean = 0; dropMates.Clear(); dropProps.Clear();
-            var from = new Vector3(goal.x - 4, goal.y + DropHigh, goal.z - 640); dropPlane = WarProps.Put("jumpplane", lakeLoose); dropPlane.position = from;
+            var from = new Vector3(goal.x - 4, goal.y + DropHigh, goal.z - 640); dropPlane = WarProps.Put("jumpplane", DropRoot); dropPlane.position = from;
             foreach (float x in new[] { -9.2f, -4.6f, 4.6f, 9.2f }) { var p = WarProps.Put("jumpprop", dropPlane); p.localPosition = new Vector3(x, 2.72f, 10.6f - Mathf.Abs(x) * 0.03f); dropProps.Add(p); }
             var box = Shapes.RoundedBox(dropPlane, new Vector3(1.36f, 1.72f, 0.06f), new Vector3(0.10f, 0.16f, 0.06f), Shapes.Glow(Shapes.Hex("#FF2A1E")), "Light", false, 0.02f); dropLight = box.transform; dropLamp = new GameObject("Jump light").AddComponent<Light>(); dropLamp.transform.SetParent(dropPlane, false); dropLamp.transform.localPosition = new Vector3(0.7f, 1.9f, 1.4f); dropLamp.type = LightType.Point; dropLamp.range = 9; dropLamp.intensity = 2.2f; dropLamp.color = new Color(1, 0.2f, 0.12f); dropLamp.shadows = LightShadows.None;
             chuteMan = DropMan(Save.body, Save.skin, Save.hair, "You"); chuteMan.transform.SetParent(dropPlane, false); dropInside = new Vector3(0, 0, 7.6f); dropYaw = 180; dropPitch = 4;
-            int n = 0; foreach (int i in new[] { 0, 3 }) { var b = DropMan(SquadModels[i], (i * 2 + 1) % 6, (i * 3) % 8, SquadNames[i]); b.transform.SetParent(dropPlane, false); b.transform.localPosition = new Vector3(n == 0 ? -0.55f : 0.6f, 0, 2.6f + n * 1.4f); b.transform.localRotation = Quaternion.Euler(0, 180, 0); b.Play("idle", true, true); dropMates.Add((b, null, new Vector3(n == 0 ? -5.5f : 6.5f, 1.5f - n * 3, 5 + n * 3), 0.2f + n * 0.7f)); n++; }
+            int n = 0; foreach (int i in dropAlone ? new int[0] : new[] { 0, 3 }) { var b = DropMan(SquadModels[i], (i * 2 + 1) % 6, (i * 3) % 8, SquadNames[i]); b.transform.SetParent(dropPlane, false); b.transform.localPosition = new Vector3(n == 0 ? -0.55f : 0.6f, 0, 2.6f + n * 1.4f); b.transform.localRotation = Quaternion.Euler(0, 180, 0); b.Play("idle", true, true); dropMates.Add((b, null, new Vector3(n == 0 ? -5.5f : 6.5f, 1.5f - n * 3, 5 + n * 3), 0.2f + n * 0.7f)); n++; }
             dropSkin = null; dropHid = false; MakeCanopy(); dropMark = LandingRing(goal); FlySounds(true); if (flyIdle != null) flyIdle.volume = 0;
-            Radio("Dalton", WarLight.Night ? "Same roof, no sun. Goggles on. Follow the ring and trust your hands." : "Light goes green, you walk. Don't run, don't think. See the ring down there? That's a roof. Be on it.", 4.8f); if (objBeacon != null) objBeacon.SetActive(false);
+            if (dropAlone) Hud.Say("The pilot holds up one finger. One pass. No second one.", Hud.Gold, 4); else Radio("Dalton", WarLight.Night ? "Same roof, no sun. Goggles on. Follow the ring and trust your hands." : "Light goes green, you walk. Don't run, don't think. See the ring down there? That's a roof. Be on it.", 4.8f); if (objBeacon != null) objBeacon.SetActive(false);
         }
 
         /// A ring painted on the roof, with a dot in the middle: seen from both sides, sized to its transform.
@@ -35,12 +36,12 @@ namespace PocketPet
                 for (int i = 0; i <= N; i++) { float q = i * Mathf.PI * 2 / N; var d = new Vector3(Mathf.Cos(q), 0, Mathf.Sin(q)); v[from + i * 2] = d * a; v[from + i * 2 + 1] = d * b; if (i == N) continue; int k = from + i * 2; ix.AddRange(new[] { k, k + 2, k + 1, k + 1, k + 2, k + 3 }); }
             }
             Band(0, 0.41f, 0.5f); Band(N * 2 + 2, 0, 0.055f); var n = new Vector3[v.Length]; for (int i = 0; i < n.Length; i++) n[i] = Vector3.up; var m = new Mesh { name = "Landing ring", vertices = v, normals = n }; m.SetTriangles(ix, 0); m.RecalculateBounds();
-            var go = new GameObject("Where to land"); go.transform.SetParent(lakeLoose, false); go.transform.position = at + Vector3.up * 0.07f; go.transform.localScale = new Vector3(3.4f, 1, 3.4f); go.AddComponent<MeshFilter>().sharedMesh = m; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = Shapes.Glow(new Color(1, 0.72f, 0.2f)); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; return go.transform;
+            var go = new GameObject("Where to land"); go.transform.SetParent(DropRoot, false); go.transform.position = at + Vector3.up * 0.07f; go.transform.localScale = new Vector3(3.4f, 1, 3.4f); go.AddComponent<MeshFilter>().sharedMesh = m; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = Shapes.Glow(new Color(1, 0.72f, 0.2f)); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; return go.transform;
         }
 
         Avatar DropMan(string model, int skin, int hair, string name)
         {
-            var b = Avatar.Spawn(lakeLoose, model, skin, hair, 111, 111, name, -1, 1, 2); ArmyKit.Hat(b, ArmyKit.Helmet); Vests.Wear(b, 2, CamoHex); Shapes.RoundedBox(b.transform, new Vector3(0, 1.22f, -0.27f), new Vector3(0.36f, 0.50f, 0.18f), FM("#4B4A3A", 0.2f), "Pack", false, 0.06f); return b;
+            var b = Avatar.Spawn(DropRoot, model, skin, hair, 111, 111, name, -1, 1, 2); ArmyKit.Hat(b, ArmyKit.Helmet); Vests.Wear(b, 2, CamoHex); Shapes.RoundedBox(b.transform, new Vector3(0, 1.22f, -0.27f), new Vector3(0.36f, 0.50f, 0.18f), FM("#4B4A3A", 0.2f), "Pack", false, 0.06f); return b;
         }
 
         static Vector3 DropLocal(Vector3 inside) { float z = inside.z; return new Vector3(inside.x, z < 0 ? z * 0.303f : 0, z); }
@@ -48,6 +49,7 @@ namespace PocketPet
         /// How high the ground is under you: the roofs of the compound count.
         float DropFloor(Vector3 p)
         {
+            if (karsa.Varos != null) { foreach (var l in karsa.Varos.Ladders) if (l.foot.Contains(new Vector2(p.x, p.z))) return l.top; return 0; }
             float x = p.x - karsa.O.x, z = p.z - karsa.O.z; if (x > 45.7f && x < 66.3f && z > 131.7f && z < 146.3f) return 3.52f; if (x > 66.3f && x < 75.7f && z > 112.8f && z < 121.2f || x > 38.3f && x < 46.2f && z > 113.8f && z < 122.2f) return 3.12f; return 0;
         }
 
@@ -78,18 +80,18 @@ namespace PocketPet
         /// On your feet in the hold: the stick walks you, the ramp goes down, and then there's nothing under it.
         void DropAboard(float dt, Vector2 stick)
         {
-            if (!dropGreen && dropT > 6.5f) { dropGreen = true; dropLight.GetComponent<Renderer>().sharedMaterial = Shapes.Glow(Shapes.Hex("#2BE86A")); dropLamp.color = new Color(0.2f, 1, 0.42f); Sfx("ui_confirmation_002", 0.9f); Haptics.Hit(0.7f); Radio("Dalton", "GREEN! Go, go, go!", 1.8f); }
+            if (!dropGreen && dropT > 6.5f) { dropGreen = true; dropLight.GetComponent<Renderer>().sharedMaterial = Shapes.Glow(Shapes.Hex("#2BE86A")); dropLamp.color = new Color(0.2f, 1, 0.42f); Sfx("ui_confirmation_002", 0.9f); Haptics.Hit(0.7f); if (dropAlone) Hud.Say("GREEN", Hud.Mint, 1.4f); else Radio("Dalton", "GREEN! Go, go, go!", 1.8f); }
             if (flyEngine != null) flyEngine.volume = 0.34f; if (flyWind != null) flyWind.volume = Mathf.Lerp(0.55f, 0.2f, dropInside.z / 8);
             float look = dropYaw + flyLook; var go = Quaternion.Euler(0, look, 0) * new Vector3(stick.x, 0, stick.y) * 2.6f; dropInside += go * dt; dropInside.x = Mathf.Clamp(dropInside.x, -0.95f, 0.95f); dropInside.z = Mathf.Clamp(dropInside.z, dropGreen ? -3.6f : 0.7f, 10.4f); bool walks = go.sqrMagnitude > 0.2f; var t = chuteMan.transform; t.localPosition = DropLocal(dropInside); if (walks) t.localRotation = Quaternion.Slerp(t.localRotation, Quaternion.LookRotation(go), dt * 8); else t.localRotation = Quaternion.Slerp(t.localRotation, Quaternion.Euler(0, look, 0), dt * 5); chuteMan.Play(walks ? "walk" : "idle", false, true);
             // The two before you don't wait to be asked.
-            if (dropGreen) for (int i = 0; i < dropMates.Count; i++) { var (who, wing, off, wait) = dropMates[i]; if (who == null || who.transform.parent != dropPlane) continue; float since = dropT - 6.5f - wait; if (since < 0) continue; var p = who.transform.localPosition; p.z -= 3.4f * dt; who.transform.localPosition = new Vector3(p.x, p.z < 0 ? p.z * 0.303f : 0, p.z); who.Play("run", false, true); if (p.z < -3.3f) { who.transform.SetParent(lakeLoose, true); who.Play("jump"); who.Freeze("jump"); SkyPose.On(who); } }
+            if (dropGreen) for (int i = 0; i < dropMates.Count; i++) { var (who, wing, off, wait) = dropMates[i]; if (who == null || who.transform.parent != dropPlane) continue; float since = dropT - 6.5f - wait; if (since < 0) continue; var p = who.transform.localPosition; p.z -= 3.4f * dt; who.transform.localPosition = new Vector3(p.x, p.z < 0 ? p.z * 0.303f : 0, p.z); who.Play("run", false, true); if (p.z < -3.3f) { who.transform.SetParent(DropRoot, true); who.Play("jump"); who.Freeze("jump"); SkyPose.On(who); } }
             if (dropInside.z < -3.3f || dropT > 15) { DropOut(); return; } DropView(dt); DropMates(dt);
         }
 
         void DropOut()
         {
-            drop = Dive.Falling; var t = chuteMan.transform; dropAt = t.position; t.SetParent(lakeLoose, true); chuteMan.Play("jump"); chuteMan.Freeze("jump"); SkyPose.On(chuteMan); dropV = Vector3.forward * DropSpeed * 0.72f + Vector3.down * 2; float back = Mathf.DeltaAngle(0, dropYaw + flyLook); dropYaw = Quaternion.LookRotation(Flat(dropGoal - dropAt)).eulerAngles.y; if (Mathf.Abs(Mathf.DeltaAngle(back, dropYaw)) < 60) dropYaw = back; flyLook = flyLookUp = 0; chuteClock = 0; flyShake = 0.6f; Haptics.Hit(0.6f); MakeChuteUi();
-            foreach (var m in dropMates) if (m.who != null && m.who.transform.parent == dropPlane) { m.who.transform.SetParent(lakeLoose, true); m.who.Play("jump"); m.who.Freeze("jump"); SkyPose.On(m.who); }
+            drop = Dive.Falling; var t = chuteMan.transform; dropAt = t.position; t.SetParent(DropRoot, true); chuteMan.Play("jump"); chuteMan.Freeze("jump"); SkyPose.On(chuteMan); dropV = Vector3.forward * DropSpeed * 0.72f + Vector3.down * 2; float back = Mathf.DeltaAngle(0, dropYaw + flyLook); dropYaw = Quaternion.LookRotation(Flat(dropGoal - dropAt)).eulerAngles.y; if (Mathf.Abs(Mathf.DeltaAngle(back, dropYaw)) < 60) dropYaw = back; flyLook = flyLookUp = 0; chuteClock = 0; flyShake = 0.6f; Haptics.Hit(0.6f); MakeChuteUi();
+            foreach (var m in dropMates) if (m.who != null && m.who.transform.parent == dropPlane) { m.who.transform.SetParent(DropRoot, true); m.who.Play("jump"); m.who.Freeze("jump"); SkyPose.On(m.who); }
         }
 
         /// Dalton and Imani on the way down: a little ahead of you, then under their own cloth.
@@ -108,7 +110,7 @@ namespace PocketPet
         void DropDown(float floor)
         {
             dropHard = -dropV.y > 8; float off = Flat(dropAt - dropGoal).magnitude; drop = Dive.Landed; dropT = 0; dropAt.y = floor; var t = chuteMan.transform; t.SetPositionAndRotation(dropAt, Quaternion.Euler(0, dropYaw, 0)); SkyPose.Off(chuteMan); chuteMan.Play("idle", true, true); PlayClip(CarSound.Any("thud"), dropHard ? 0.8f : 0.35f); Haptics.Hit(dropHard ? 1 : 0.4f); Bullets.Burst(dropAt, Vector3.up, Vector3.down, Bullets.Kind.Stone, 2);
-            if (chuteWing != null) { chuteWing.SetParent(lakeLoose, true); StartCoroutine(ClothDown(chuteWing, false)); } chuteWing = null; if (chuteUi != null) Destroy(chuteUi.gameObject); chuteUi = null; if (flyWind != null) flyWind.volume = 0.04f; if (flyEngine != null) flyEngine.volume = 0; dropDone?.Invoke(floor > 1 || DropFloor(dropGoal) < 1 ? off : off + 12, dropHard);
+            if (chuteWing != null) { chuteWing.SetParent(DropRoot, true); StartCoroutine(ClothDown(chuteWing, false)); } chuteWing = null; if (chuteUi != null) Destroy(chuteUi.gameObject); chuteUi = null; if (flyWind != null) flyWind.volume = 0.04f; if (flyEngine != null) flyEngine.volume = 0; dropDone?.Invoke(floor > 1 || DropFloor(dropGoal) < 1 ? off : off + 12, dropHard);
         }
 
         /// Falling, your eyes are on the ring, as far down as it is.
