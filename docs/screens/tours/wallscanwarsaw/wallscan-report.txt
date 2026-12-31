@@ -1,16 +1,9 @@
 warsaw: reading the shapes; fences 8076 m, walls cut to their outline: 0
-warsaw: 156646 shapes, 136033k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+warsaw: 157145 shapes, 136405k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 18 s
+  rules known after 19 s
   edges tried: 109552 on foot, 109552 by car
-FAIL  warsaw, on foot: 7 spots, about 30 m, where nothing you can see stops you
-  15.5 m at (-6175.3, -24458.3), x -6183..-6168 z -24459..-24458, by water that isn't drawn
-  5.0 m at (-6179.3, -24671.8), x -6180..-6179 z -24675..-24670, by water that isn't drawn
-  3.0 m at (-6175.3, -24678.3), x -6177..-6174 z -24679..-24678, by water that isn't drawn
-  2.5 m at (-6180.3, -24664.3), x -6181..-6179 z -24666..-24664, by water that isn't drawn
-  2.5 m at (-6167.8, -24453.3), x -6168..-6168 z -24455..-24452, by water that isn't drawn
-  1.0 m at (-6179.3, -24657.8), x -6180..-6179 z -24659..-24658, by water that isn't drawn
-  0.5 m at (-6180.3, -24659.8), x -6181..-6180 z -24660..-24660, by water that isn't drawn
+PASS  warsaw, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 26 pieces over 300 m2
     14697 m2, x -7375..-7256 z -24008..-23884, one spot (-7374, -24007)
     7649 m2, x -6611..-6514 z -24715..-24636, one spot (-6611, -24715)
@@ -38,14 +31,7 @@ FAIL  warsaw, on foot: 7 spots, about 30 m, where nothing you can see stops you
     391 m2, x -6862..-6839 z -25034..-25017, one spot (-6861, -25033)
     391 m2, x -6802..-6779 z -24986..-24969, one spot (-6801, -24985)
     391 m2, x -6892..-6869 z -25034..-25017, one spot (-6891, -25033)
-FAIL  warsaw, by car: 7 spots, about 29 m, where nothing you can see stops you
-  15.5 m at (-6175.3, -24458.3), x -6183..-6168 z -24459..-24458, by water that isn't drawn
-  5.0 m at (-6179.3, -24671.8), x -6180..-6179 z -24675..-24670, by water that isn't drawn
-  3.0 m at (-6175.3, -24678.3), x -6177..-6174 z -24679..-24678, by water that isn't drawn
-  2.5 m at (-6180.3, -24664.3), x -6181..-6179 z -24666..-24664, by water that isn't drawn
-  1.5 m at (-6167.8, -24453.8), x -6168..-6168 z -24455..-24453, by water that isn't drawn
-  1.0 m at (-6179.3, -24657.8), x -6180..-6179 z -24659..-24658, by water that isn't drawn
-  0.5 m at (-6180.3, -24659.8), x -6181..-6180 z -24660..-24660, by water that isn't drawn
+PASS  warsaw, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 26 pieces over 300 m2
     14697 m2, x -7375..-7256 z -24008..-23884, one spot (-7374, -24007)
     7649 m2, x -6611..-6514 z -24715..-24636, one spot (-6611, -24715)
@@ -74,16 +60,5 @@ FAIL  warsaw, by car: 7 spots, about 29 m, where nothing you can see stops you
     391 m2, x -6802..-6779 z -24986..-24969, one spot (-6801, -24985)
     391 m2, x -6892..-6869 z -25034..-25017, one spot (-6891, -25033)
 PASS  warsaw, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: foot spot 2
-  picture 2102: foot spot 3
-  picture 2103: foot spot 4
-  picture 2104: foot spot 5
-  picture 2105: foot spot 6
-  picture 2106: foot spot 7
-  picture 2107: car spot 1
-  picture 2108: car spot 2
-  picture 2109: car spot 3
-  picture 2110: car spot 4
-14 FAILED
+ALL PASS
 done
