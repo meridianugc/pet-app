@@ -1,0 +1,48 @@
+PASS  back at Post Nine, and it's month three  (day 1, 2400 a day)
+PASS  the port is on the table  (zone 2, 1 jobs)
+PASS  the city next
+PASS  then the mountains
+INFO  the port came in in 4608 ms, longest step 24 ms (port)
+PASS  you're in Port Selka
+INFO  3202-south-gate: 345 draw calls, 910289 triangles, you at 200.0, 0.0, 10.0
+INFO  3203-customs: 336 draw calls, 676849 triangles, you at 176.4, 0.0, 40.6
+INFO  3204-quay: 223 draw calls, 664300 triangles, you at 114.0, 0.0, 92.0
+INFO  3205-under-the-ship: 112 draw calls, 220181 triangles, you at 103.0, 0.0, 140.0
+INFO  3206-in-the-yard: 235 draw calls, 665284 triangles, you at 181.0, 0.0, 150.0
+INFO  3207-yard-road: 281 draw calls, 773636 triangles, you at 236.0, 0.0, 100.0
+INFO  3208-black-boxes: 129 draw calls, 192390 triangles, you at 116.0, 0.0, 252.0
+INFO  3209-shed: 262 draw calls, 560396 triangles, you at 157.0, 0.0, 246.0
+INFO  3210-refinery-gate: 186 draw calls, 335666 triangles, you at 248.0, 0.0, 179.0
+INFO  3211-valve: 181 draw calls, 319767 triangles, you at 262.0, 0.0, 188.0
+INFO  3212-control-room: 142 draw calls, 203791 triangles, you at 306.0, 0.0, 152.0
+INFO  3213-tanks: 115 draw calls, 203541 triangles, you at 282.0, 0.0, 286.0
+INFO  3214-the-wall: 92 draw calls, 145770 triangles, you at 94.0, 0.0, 311.0
+INFO  3215-the-light: 88 draw calls, 138192 triangles, you at 54.0, 0.0, 311.0
+INFO  3216-back-from-the-light: 526 draw calls, 1092486 triangles, you at 42.0, 0.0, 311.0
+INFO  3217-missile: 123 draw calls, 181230 triangles, you at 152.4, 0.0, 284.6
+PASS  never more to draw than a phone can take  (526 draw calls, 1092486 triangles)
+PASS  a way from south to yard  (139 steps, ends 0.7 m off)
+PASS  a way from south to quay  (96 steps, ends 0.7 m off)
+PASS  a way from quay to quay2  (106 steps, ends 0.7 m off)
+PASS  a way from quay2 to sheda  (46 steps, ends 0.7 m off)
+PASS  a way from yardin to refgate  (80 steps, ends 0.7 m off)
+PASS  a way from refgate to control  (64 steps, ends 0.7 m off)
+PASS  a way from refgate to valve0  (11 steps, ends 1.6 m off)
+PASS  a way from refgate to valve1  (62 steps, ends 1.6 m off)
+PASS  a way from refgate to valve2  (85 steps, ends 1.6 m off)
+PASS  a way from quay2 to mole  (110 steps, ends 0.7 m off)
+PASS  a way from mole to light  (53 steps, ends 0.7 m off)
+PASS  a way from quay2 to missile  (91 steps, ends 0.6 m off)
+PASS  a way from refgate to tanks  (108 steps, ends 0.7 m off)
+PASS  a way from south to north  (327 steps, ends 0.7 m off)
+FAIL  up the ladder onto the ship  (101.5, 0.0, 113.5)
+PASS  and back in the city
+FAIL  they came to say it  (4 of them)
+PASS  at your own front door  ((5.5, 0.0, -10.1))
+PASS  Mochi got to you first
+PASS  home
+PASS  a shelf in the gun room
+PASS  home again
+PASS  nothing left behind
+PASS  no errors  (0)
+2 FAILED
