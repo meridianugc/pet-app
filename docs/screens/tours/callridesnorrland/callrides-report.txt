@@ -1,5 +1,5 @@
 41 fine, 0 wrong
-ok     a car finds a way to every spot: 627 spots, 36 by street, 591 over open ground, 0 with none; slowest search 88 ms at (-2430.00, 0.00, -25890.00) Norrland
+ok     a car finds a way to every spot: 627 spots, 39 by street, 588 over open ground, 0 with none; slowest search 61 ms at (-2770.00, 0.00, -25720.00) Norrland
 ok     car to arrivals: Wagon stopped 53 m away after 89 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
