@@ -10,19 +10,12 @@ PASS  nothing of yours is touched  ($600 and $48000)
 PASS  the phone rings  ()
 PASS  you can stand at the hatch  ((8417.0, 18.0, -10430.0))
 PASS  you can stand at the ladder  ((1526.5, 0.0, 4218.4))
-      part 1 done in 11 s
-      sent back (1) in part 2, "Lever all the way down. That's the brakes"
-FAIL  back at the checkpoint  (hp 100, 143 m off)
-      sent back (2) in part 2, "Lever all the way down. That's the brakes"
-FAIL  back at the checkpoint  (hp 100, 143 m off)
-      sent back (3) in part 2, "Lever all the way down. That's the brakes"
-FAIL  back at the checkpoint  (hp 100, 143 m off)
-FAIL  part 2 can be finished  (goal "Throttle all the way up. Pull up when it turns green", pilot Fly, 0 left, no place, car False, scene False, busy False)
-      part 2 done in 0 s
-PASS  No Such Plane can be played through  (medals 15, 0 sent back, 524 s, 17 pictures)
+      part 1 done in 13 s
+      part 2 done in 158 s
+PASS  No Such Plane can be played through  (medals 15, 0 sent back, 204 s, 17 pictures)
 PASS  nothing of yours is touched  ($600 and $48000)
 PASS  a finished one can be played again  ()
 PASS  and put down again  ()
 PASS  no leftovers  ()
 PASS  no errors  (0)
-4 FAILED
+ALL GOOD
