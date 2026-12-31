@@ -1,0 +1,44 @@
+land and horizon: 12.3 s, 2270 MB held
+3300-golf-halfway-house: draws 1965, triangles 1447628, 2386 MB held, 445 pieces up (5.0 s)
+3301-golf-first-tee: draws 2146, triangles 1569212, 2430 MB held, 480 pieces up (2.8 s)
+3302-golf-pond: draws 2414, triangles 1643988, 2364 MB held, 492 pieces up (0.1 s)
+3303-golf-above: draws 2577, triangles 1798905, 2400 MB held, 478 pieces up (0.0 s)
+3304-rodeo-gardens-sign: draws 2080, triangles 1557246, 2292 MB held, 574 pieces up (1.2 s)
+3305-rodeo-gardens-walk: draws 2528, triangles 2002260, 2271 MB held, 575 pieces up (0.0 s)
+3306-campus-bear: draws 2880, triangles 1847866, 2336 MB held, 511 pieces up (3.3 s)
+3307-campus-club-fair: draws 3188, triangles 2069902, 2458 MB held, 508 pieces up (0.0 s)
+3308-campus-library: draws 2975, triangles 2055437, 2401 MB held, 508 pieces up (0.0 s)
+3310-theatre-court: draws 2178, triangles 1408496, 2427 MB held, 401 pieces up (4.8 s)
+3311-theatre-wall: draws 3690, triangles 2386896, 2428 MB held, 401 pieces up (0.0 s)
+3312-dome-tickets: draws 2863, triangles 2085876, 2485 MB held, 479 pieces up (1.9 s)
+3313-dome-doors: draws 4284, triangles 2937462, 2548 MB held, 494 pieces up (1.0 s)
+      / The West's land: 58 shapes, 734 draws, 473k triangles
+     LA block / Wall parts: 364 shapes, 365 draws, 251k triangles
+     LA block / Front: 356 shapes, 357 draws, 1k triangles
+     LA block / LA block: 339 shapes, 428 draws, 242k triangles
+     LA block / Post: 262 shapes, 404 draws, 31k triangles
+     Westwood campus / Grown: 174 shapes, 285 draws, 204k triangles
+      / Parked cars: 98 shapes, 217 draws, 341k triangles
+      / bl-taxi: 18 shapes, 203 draws, 52k triangles
+     LA block / Glass: 41 shapes, 165 draws, -5k triangles
+      / bl-sprint-lo: 9 shapes, 209 draws, 30k triangles
+      / bl-hatch-lo: 9 shapes, 129 draws, -1k triangles
+      / Near grass: 40 shapes, 162 draws, 77k triangles
+      / Sunset Blvd: 40 shapes, 188 draws, -18k triangles
+     LA far wide - / LA far: 38 shapes, 301 draws, 106k triangles
+     all the shadows: 939 draws, 827k triangles
+     every tree by itself: 495 more draws, -83k more triangles
+     all the trees together: 602 draws, 597k triangles
+3314-museum-boulder: draws 3733, triangles 2456603, 2676 MB held, 672 pieces up (5.3 s), nobody could stand here
+3315-museum-cafe: draws 3675, triangles 2318100, 2701 MB held, 682 pieces up (1.5 s)
+3316-tar-pond: draws 3590, triangles 2364995, 2707 MB held, 702 pieces up (1.1 s)
+3317-swan-boats: draws 2474, triangles 1803295, 2662 MB held, 655 pieces up (7.6 s)
+3318-lake-playground: draws 2847, triangles 1906045, 2668 MB held, 653 pieces up (0.1 s), nobody could stand here
+3319-lake-chess: draws 3673, triangles 2398517, 2730 MB held, 667 pieces up (1.3 s)
+3320-slant-golf: draws 2230, triangles 1937817, 2544 MB held, 516 pieces up (5.1 s)
+3321-slant-sunset: draws 1967, triangles 1611355, 2514 MB held, 500 pieces up (5.1 s)
+3322-promenade-people: draws 3496, triangles 2343032, 2626 MB held, 459 pieces up (10.3 s), nobody could stand here
+3323-ocean-avenue-people: draws 2964, triangles 1942725, 2703 MB held, 482 pieces up (1.8 s)
+3324-hollywood-people: draws 2543, triangles 2140835, 2612 MB held, 379 pieces up (4.9 s)
+3325-theatre-night: draws 2520, triangles 1514737, 2592 MB held, 405 pieces up (1.0 s)
+no errors
