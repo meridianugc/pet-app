@@ -203,7 +203,6 @@ namespace PocketPet
         /// A fir made of drooping boughs in whorls, snow lying along each one.
         static void Fir(Kit green, Kit white, Vector3 at, float tall, float wide, int seed, int whorls, float snow, bool plain = false)
         {
-            seed &= 0xffffff;       // small enough that adding to it below never runs over into minus
             var white1 = plain ? Pt("#F1F5FA", 0.1f) : PineSnow;
             green.Cyl(plain ? Pt("#54402F", 0.1f) : Surf.Get("timber", "#54402F", 1), at, wide * 0.09f, tall * 0.9f, 6, false, 0.5f, 0.01f);
             for (int w = 0; w < whorls; w++)

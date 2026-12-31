@@ -326,6 +326,4 @@ def pacific_modern(beach, wall="Stucco#EDE4D3", stone="Stone#C2AF92", wood="Wood
     b.shell(stone, x0, x1, ys, 0, 0, F); b.shell(wall, x0, x1, ys, 0, F, z2); b.shell(wood, xa, xb, ys + 2.4, -1.2, z2, z2 + 2.9); b.shell(wall, xa - 1, xb + 1, ys + 1, -.2, z2 + 2.9, z2 + 3.2); b.shell("Plain#4A6470", x0 + 1, x1 - 1, ys - .1, ys, F + .1, F + 2.8); b.shell("Plain#4A6470", xa + .4, xb - .4, ys + 2.3, ys + 2.4, z2 + .1, z2 + 2.6)
     return b
 
-PLAIN = dict(bluff=bluff_house, seaglass=sea_glass, sunset=sunset_point, overlook=overlook, casa=casa_marea, barn=modern_barn, mid=midcentury, cottage=cottage, pacific=pacific_modern)
-from sides import dress
-DESIGNS = {n: (lambda beach, n=n, f=f: dress(f(beach), n, beach)) for n, f in PLAIN.items()}
+DESIGNS = dict(bluff=bluff_house, seaglass=sea_glass, sunset=sunset_point, overlook=overlook, casa=casa_marea, barn=modern_barn, mid=midcentury, cottage=cottage, pacific=pacific_modern)

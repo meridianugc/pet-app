@@ -83,7 +83,7 @@ namespace PocketPet
                 var (who, back) = away[i];
                 if (who == null) { away.RemoveAt(i); continue; }
                 if (who.gameObject.activeSelf) who.gameObject.SetActive(false);        // the crowd may try to use them again
-                if (Time.time < back || (who.transform.position - YouAt).sqrMagnitude < 50 * 50) continue;
+                if (Time.time < back || (who.transform.position - You.transform.position).sqrMagnitude < 50 * 50) continue;
                 who.gameObject.SetActive(true); away.RemoveAt(i);
             }
         }
@@ -149,14 +149,14 @@ namespace PocketPet
                 bool flash = Mathf.Repeat(Time.time * 2.4f, 1) < 0.5f;
                 void Blink(Renderer r, bool red, bool on) { if (r != null) r.sharedMaterial = on ? SirenOn(red) : SirenOff; }
                 Blink(scene.Red, true, flash); Blink(scene.Blue, false, !flash); Blink(scene.Red2, true, !flash); Blink(scene.Blue2, true, flash);
-                float d = Flat(scene.At - YouAt).magnitude;
+                float d = Flat(scene.At - You.transform.position).magnitude;
                 if (d > 150 || Time.time > scene.Ends && (d > 40 || !InView(scene.At)) || Time.time - alarmAt < 1 && d < 40 && !InView(scene.At)) ClearScene();
                 return;
             }
             if (fightDone < 0) return;
             if (InFight || Time.time - alarmAt < 20 || foes.Exists(f => f.Active)) return;
             if (Deployed || InTower || ShopIn != null || Time.time - fightDone > 220) { fightDone = -1; return; }
-            float far = Flat(fightAt - YouAt).magnitude;
+            float far = Flat(fightAt - You.transform.position).magnitude;
             if (Time.time - fightDone < 32 || far > 130 || far < 18 || InView(fightAt)) return;
             Corpse.Near(fightAt, 16, dead);
             fightDone = -1;

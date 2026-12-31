@@ -140,7 +140,7 @@ namespace PocketPet
         void DashTick()
         {
             if (!Save.dashOn || dashStage != 0) return;
-            if (You.transform.position.z < -5000 || AtWork || Speed == 0) return;
+            if (Away || AtWork || Speed == 0) return;
             dashClock += Time.deltaTime;
             if (dashClock < dashNext) return;
             dashClock = 0;

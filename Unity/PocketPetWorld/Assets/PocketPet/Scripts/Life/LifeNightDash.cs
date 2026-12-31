@@ -221,8 +221,8 @@ namespace PocketPet
                 Save.nightBeat |= 1 << i; Save.nightWins++; Burst(MyCar.transform.position + Vector3.up * 1.6f, Hud.Gold);
                 if (racePot > 0) Earn(racePot * 2, "Street race");
                 if (raceStakes == 2) WinKeys(m);
-                bool king = i == NightRacer.West - 1 || i == NightRacer.All.Length - 1; if (first && !king) Toast(NightRacer.All[i + 1].Name + " wants to race you now.");
-                else if (first) { int prize = i < NightRacer.West ? 50000 : 250000; Earn(prize, "King of the streets"); Toast("Nobody left to beat. " + (i < NightRacer.West ? "The streets are" : "Los Angeles is") + " yours. $" + prize.ToString("N0") + " from the whole lot of them."); }
+                if (first && i < 7) Toast(NightRacer.All[i + 1].Name + " wants to race you now.");
+                else if (first) { Earn(50000, "King of the streets"); Toast("Nobody left to beat. The streets are yours. $50,000 from the whole lot of them."); }
             }
             else if (raceStakes == 2) LoseKeys(m);
             racePot = 0; if (!Shooting) Save.Write();
