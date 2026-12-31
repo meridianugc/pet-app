@@ -1,44 +1,14 @@
 west4: reading the shapes; fences 0 m, walls cut to their outline: 0
-west4: 283787 shapes, 178565k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+west4: 284591 shapes, 178940k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 356 s
+  rules known after 242 s
   edges tried: 221500 on foot, 221500 by car
-FAIL  west4, on foot: 9 spots, about 19 m, where nothing you can see stops you
-  4.0 m at (12100.3, -12589.8), x 12098..12102 z -12591..-12590, by water that isn't drawn
-  2.0 m at (12098.3, -12604.3), x 12098..12099 z -12606..-12604, by water that isn't drawn
-  2.0 m at (12101.8, -12604.3), x 12102..12102 z -12606..-12604, by water that isn't drawn
-  2.0 m at (12098.3, -12599.3), x 12098..12099 z -12601..-12599, by water that isn't drawn
-  2.0 m at (12101.8, -12599.3), x 12102..12102 z -12601..-12599, by water that isn't drawn
-  2.0 m at (12098.3, -12594.3), x 12098..12099 z -12596..-12594, by water that isn't drawn
-  2.0 m at (12101.8, -12594.3), x 12102..12102 z -12596..-12594, by water that isn't drawn
-  1.5 m at (12098.3, -12609.3), x 12098..12099 z -12610..-12609, by water that isn't drawn
-  1.5 m at (12101.8, -12609.3), x 12102..12102 z -12610..-12609, by water that isn't drawn
+PASS  west4, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 1 pieces over 300 m2
     5612 m2, x 13812..14100 z -12300..-12280, one spot (13812, -12299)
-FAIL  west4, by car: 9 spots, about 17 m, where nothing you can see stops you
-  4.0 m at (12100.3, -12589.8), x 12098..12102 z -12591..-12590, by water that isn't drawn
-  2.0 m at (12098.3, -12604.3), x 12098..12099 z -12606..-12604, by water that isn't drawn
-  2.0 m at (12101.8, -12604.3), x 12102..12102 z -12606..-12604, by water that isn't drawn
-  2.0 m at (12098.3, -12599.3), x 12098..12099 z -12601..-12599, by water that isn't drawn
-  2.0 m at (12101.8, -12599.3), x 12102..12102 z -12601..-12599, by water that isn't drawn
-  2.0 m at (12098.3, -12594.3), x 12098..12099 z -12596..-12594, by water that isn't drawn
-  2.0 m at (12101.8, -12594.3), x 12102..12102 z -12596..-12594, by water that isn't drawn
-  0.5 m at (12098.3, -12608.8), x 12098..12099 z -12609..-12609, by water that isn't drawn
-  0.5 m at (12101.8, -12608.8), x 12102..12102 z -12609..-12609, by water that isn't drawn
+PASS  west4, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 1 pieces over 300 m2
     5612 m2, x 13812..14100 z -12300..-12280, one spot (13812, -12299)
 PASS  west4, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: foot spot 2
-  picture 2102: foot spot 3
-  picture 2103: foot spot 4
-  picture 2104: foot spot 5
-  picture 2105: foot spot 6
-  picture 2106: foot spot 7
-  picture 2107: foot spot 8
-  picture 2108: car spot 1
-  picture 2109: car spot 2
-  picture 2110: car spot 3
-  picture 2111: car spot 4
-18 FAILED
+ALL PASS
 done
