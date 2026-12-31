@@ -322,7 +322,7 @@ namespace PocketPet
                     if (!skillOk || !money) { Sfx("ui_error_004", 0.4f); return; }
                     Hud.CloseModal();
                     Spend(c.cost, "Craft supplies");
-                    var desk = DeskHere() ?? computer; You.Enqueue(desk, desk.Get("Make: " + c.name));
+                    var desk = DeskHere() ?? computer; You.Use(desk, desk.Get("Make: " + c.name));
                 });
                 Ui.Place((RectTransform)b.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 14), new Vector2(w - 28, 60));
             }
@@ -334,7 +334,7 @@ namespace PocketPet
             {
                 if (!canPack) return;
                 Hud.CloseModal();
-                var desk = DeskHere() ?? computer; You.Enqueue(desk, desk.Get("Pack the orders"));
+                var desk = DeskHere() ?? computer; You.Use(desk, desk.Get("Pack the orders"));
             });
             Ui.Place((RectTransform)pack.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(0, 16), new Vector2(300, 66));
         }

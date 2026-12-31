@@ -312,9 +312,9 @@ namespace PocketPet
 
         void GoLiveFromApp()
         {
-            if (studioDesk != null && AtHome) { You.Enqueue(studioDesk, studioDesk.Acts.Find(a => a.Name == "Go live on Glimmer")); return; }
+            if (studioDesk != null && AtHome) { You.Use(studioDesk, studioDesk.Acts.Find(a => a.Name == "Go live on Glimmer")); return; }
             var pc = Home.Things.Find(t => t.Id == "computer");
-            if (AtHome && pc != null) { You.Enqueue(pc, pc.Acts.Find(a => a.Name == "Go live on Glimmer")); return; }
+            if (AtHome && pc != null) { You.Use(pc, pc.Acts.Find(a => a.Name == "Go live on Glimmer")); return; }
             Toast("Go live from your computer at home" + (studioDesk != null ? " or your studio desk." : ". A streaming PC makes it look pro."));
         }
 
