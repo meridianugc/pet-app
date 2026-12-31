@@ -30,6 +30,7 @@ namespace PocketPet
             new Nation { Id = "croatia", Name = "Croatia", Own = "Hrvatska", Main = "dubrovnik", Air = "dubrovnik", Flag = "h:#E0202A,#FFFFFF,#1F3F8E", Fly = "JB", Hello = "Dobro došli!", Paint = Jet.Galeb },
             new Nation { Id = "serbia", Name = "Serbia", Own = "Srbija", Main = "belgrade", Air = "belgrade", Flag = "h:#C8283A,#1F3F8E,#FFFFFF", Fly = "BS", Hello = "Dobro došli, brate!", Paint = Jet.Vrabac },
             new Nation { Id = "romania", Name = "Romania", Own = "România", Main = "bucharest", Air = "bucharest", Flag = "v:#1F3F8E,#F2C230,#C8283A", Fly = "RM", Hello = "Bine ai venit!", Paint = Jet.Lastun },
+            new Nation { Id = "turkey", Name = "Turkey", Own = "Türkiye", Main = "istanbul", Air = "istanbul", Flag = "c:#E30A17,#FFFFFF", Fly = "HZ", Hello = "Hoş geldiniz!", Paint = Jet.Hezarfen },
             new Nation { Id = "iceland", Name = "Iceland", Own = "Ísland", Main = "reykjavik", Air = "reykjavik", Flag = "x:#02529C,#DC1E35", Fly = "LU", Hello = "Velkomin til Íslands!", Paint = Jet.Lundi },
             new Nation { Id = "france", Name = "France", Own = "France", Main = "paris", Air = "paris", Flag = "v:#1F3F8F,#FFFFFF,#E1343F", Fly = "HX", Hello = "Bienvenue !", Paint = Jet.Hexagone },
             new Nation { Id = "uk", Name = "United Kingdom", Own = "United Kingdom", Main = "london", Air = "london", Flag = "u:#1B2F6B,#FFFFFF,#C8102E", Fly = "AL", Hello = "Welcome!", Paint = Jet.Albion },
@@ -247,6 +248,13 @@ namespace PocketPet
                 Coffee = "Cafea Capșa", Food = "La Mici", Bar = "Bar Contele", Duty = "Miere & Țuică", Lounge = "Salon Carpați",
                 OutsideA = Jet.Lastun, OutsideB = Jet.Vrabac,
             } },
+            new Port { Land = "istanbul", Name = "Istanbul", Code = "IST", Style = new Workplace.AirStyle
+            {
+                Name = "İSTANBUL", Code = "IST", Floor = "#DAD6CC", Accent = "#C8202E", Accent2 = "#1F5E6E", Wall = "#F4F1E8",
+                Departures = "GİDİŞ", Arrivals = "GELİŞ", Gates = "KAPILAR", Security = "GÜVENLİK", Passport = "PASAPORT", Baggage = "BAGAJ", Exit = "ÇIKIŞ",
+                Coffee = "Kahve Dünyam", Food = "Simit & Çay", Bar = "Boğaz Bar", Duty = "Lokum & Halı", Lounge = "Hezarfen Salonu",
+                OutsideA = Jet.Hezarfen, OutsideB = Jet.Lastun,
+            } },
             new Port { Land = "dubai", Name = "Dubai International", Code = "DXB", Style = new Workplace.AirStyle
             {
                 Name = "DUBAI INTERNATIONAL", Code = "DXB", Floor = "#E4DCCB", Accent = "#C8A24A", Accent2 = "#8E1F2A", Wall = "#F6F1E6",
@@ -348,6 +356,11 @@ namespace PocketPet
                 case "h": return (x, y) => c[Mathf.Min(c.Count - 1, (int)(y * c.Count))];
                 case "t": return (x, y) => x * 1.5f < 0.75f - Mathf.Abs(y - 0.5f) * 1.5f ? c[2] : y < 0.5f ? c[0] : c[1];      // a wedge at the pole, two bands
                 case "g": return (x, y) => { int band = (int)(y * 9); if (x < 0.37f && y < 5 / 9f) { float u = Mathf.Abs(x - 0.185f) * 1.5f, v = Mathf.Abs(y - 0.278f); return u < 0.056f || v < 0.056f ? c[1] : c[0]; } return band % 2 == 0 ? c[0] : c[1]; };      // nine stripes and a cross in the corner
+                case "c": return (x, y) =>          // a crescent and a star beside it
+                {
+                    float u = (x - 0.36f) * 1.5f, v = y - 0.5f, w = u - 0.0625f; if (u * u + v * v < 0.0625f && w * w + v * v > 0.04f) return c[1];
+                    float p = (x - 0.565f) * 1.5f, r = Mathf.Sqrt(p * p + v * v), t = Mathf.Repeat(Mathf.Atan2(v, -p) * Mathf.Rad2Deg, 72); t = Mathf.Min(t, 72 - t); return r < 0.125f * 0.309f / Mathf.Cos((72 - t - 0) * Mathf.Deg2Rad) || r < 0.045f ? c[1] : c[0];
+                };
                 case "o": return (x, y) => { float u = (x - 0.5f) * 1.5f, v = y - 0.5f; return u * u + v * v < 0.09f ? c[1] : c[0]; };
                 case "p": return (x, y) => { float u = Mathf.Abs(x - 0.5f) * 1.5f, v = Mathf.Abs(y - 0.5f); return u < 0.1f && v < 0.32f || v < 0.1f && u < 0.32f ? c[1] : c[0]; };      // a plain cross that touches no edge
                 case "u": return (x, y) =>          // two crosses over each other: straight in the middle, slanted behind it

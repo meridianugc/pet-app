@@ -273,6 +273,15 @@ namespace PocketPet
             new EuroHome { Key = "hbalea", Name = "Cabana Bâlea", Land = "bucharest", Where = "Carpathians, at the top of the pass", What = "Log cabin by a lake in the clouds", Price = 2350000, Style = "romanian", No = 2,
                 About = "The road's open four months a year. The other eight, it's you, the stove and something large that goes through the bins.",
                 Buy = "What goes through the bins?", Night = "Wind, stars, a bin falling over...", Morning = "Bună dimineața! The cloud's below you this morning and there's a paw print on the step.", Dish = "Bean stew in the iron pot", DishLine = "Smoked ribs, beans, tarragon. The whole pass can smell it. The whole pass has claws.", Party = "Bonfire at two thousand meters · $60", PartyLine = "Shepherds came down, bikers came up. Somebody brought a cheese the size of a wheel. It was used as one." },
+            new EuroHome { Key = "hgalata", Name = "Kule Dibi 4", Land = "istanbul", Where = "Istanbul, at the foot of the Galata Tower", What = "Loft with a tower in the window", Price = 2450000, Style = "turkish", No = 0,
+                About = "High ceilings, old tiles, a stone tower where other people have a view. The cat on the stairs isn't included. The cat includes you.",
+                Buy = "Does the cat know?", Night = "Gulls, a clarinet, somebody arguing beautifully...", Morning = "Günaydın! Tea's boiling, gulls are screaming, the tower's still there.", Dish = "Breakfast for eleven", DishLine = "Olives, two cheeses, honey, eggs with sausage, five jams. You live alone. That's not the point.", Party = "Rooftop with a clarinet and a drum · $60", PartyLine = "The whole street was dancing. The tower looked like it wanted to." },
+            new EuroHome { Key = "hyali", Name = "Kırmızı Yalı", Land = "istanbul", Where = "Istanbul, on the Asian shore", What = "Wooden mansion with its feet in the Bosphorus", Price = 28500000, Style = "turkish", No = 1,
+                About = "A grand vizier's summer house. There's a boat under the living room and a tanker in front of it every nine minutes.",
+                Buy = "What if a tanker turns?", Night = "Water under the floor, a foghorn, another one answering...", Morning = "Günaydın! A dolphin went past the breakfast table. So did sixty thousand tonnes of wheat.", Dish = "Grill bluefish on the landing", DishLine = "Lemon, rocket, a raw onion. Caught by the neighbor, from his sofa.", Party = "Summer ball on the landing · $60", PartyLine = "Half of them came by boat. Two of them left by swimming." },
+            new EuroHome { Key = "hbalat", Name = "Merdivenli Yokuş 7", Land = "istanbul", Where = "Istanbul, in painted Balat", What = "Pink house on the street everybody photographs", Price = 640000, Style = "turkish", No = 2,
+                About = "Four floors, one room each, washing across the street. You'll be in eleven strangers' holiday pictures before lunch.",
+                Buy = "I'll wear something nice.", Night = "Televisions, tea spoons, a grandmother calling somebody's name...", Morning = "Günaydın! A basket's come down on a string from upstairs. She wants bread. You go.", Dish = "Stuff the vine leaves", DishLine = "Rice, currants, pine nuts, mint. Thin as a pencil, says the window across the street.", Party = "Everyone on the steps · $60", PartyLine = "Four generations, one tambourine, no neighbors to complain. They were all here." },
             new EuroHome { Key = "burj", Name = "Burj Khalifa, floor 108", Land = "dubai", Where = "Dubai, in the tallest building there is", What = "Corner residence above the clouds", Price = 62000000, Style = "dubai", No = 0,
                 About = "In summer the sun sets twice: once for the street, and once for you, four minutes later. On foggy mornings only eleven roofs stick out, and they're all lower than your kitchen.",
                 Buy = "I'll take the one above the weather.", Night = "The fountain, very small, very far down...", Morning = "Good morning! The clouds are doing the street today.", Dish = "Cook saffron rice with lamb", DishLine = "Seven spices. The eighth is patience.", Party = "Watch the second sunset · $60", PartyLine = "Everyone ran for the elevator to see it again. It worked." },
@@ -837,6 +846,31 @@ namespace PocketPet
                 {
                     new Dish { Name = "One țuică, warm, with pepper", Cost = 3, Minutes = 5, Gain = 4, Too = 26, Sit = true, Line = "Plums, twice through the still. \"Noroc!\" That means luck. You'll want some.", Done = "Your ears are hot." },
                     new Dish { Name = "Pălincă from a plastic bottle", Cost = 5, Minutes = 8, Gain = 4, Too = 32, Sit = true, Line = "No label. That's how you know it's the good one.", Done = "The man who poured it just told you his life story. You told him yours." },
+                },
+            },
+            ["turkey"] = new Dictionary<string, Dish[]>
+            {
+                ["simit"] = new[]
+                {
+                    new Dish { Name = "A simit, still warm", Cost = 1, Minutes = 3, Gain = 20, Too = 14, Sit = false, Line = "Bread, sesame, a hole. Five hundred years without an update.", Done = "A seagull's following you now." },
+                },
+                ["doner"] = new[]
+                {
+                    new Dish { Name = "Döner in half a loaf", Cost = 5, Minutes = 7, Gain = 50, Too = 22, Sit = false, Line = "He sharpens the knife while looking at you. It's a greeting.", Done = "The napkin was symbolic." },
+                },
+                ["baklava"] = new[]
+                {
+                    new Dish { Name = "Six pieces of pistachio baklava", Cost = 7, Minutes = 8, Gain = 36, Too = 34, Sit = true, Line = "Forty layers. Hold it to your ear when you bite. It should crunch.", Done = "You've got syrup on your phone." },
+                },
+                ["cay"] = new[]
+                {
+                    new Dish { Name = "Tea in a tulip glass", Cost = 1, Minutes = 8, Gain = 4, Too = 22, Sit = true, Line = "No milk. Never milk. Put the spoon across the top or he'll keep bringing it.", Done = "That was your fourth. You didn't order any of them." },
+                    new Dish { Name = "Turkish coffee, and your future", Cost = 4, Minutes = 14, Gain = 4, Too = 28, Sit = true, Line = "Turn the cup over. The lady at the next table's already leaning in.", Done = "She sees a journey, a bird and somebody with a mustache. Could be anyone here." },
+                },
+                ["kebap"] = new[]
+                {
+                    new Dish { Name = "Adana kebab, properly hot", Cost = 11, Minutes = 16, Gain = 60, Too = 30, Sit = true, Line = "Eight inches of lamb on a sword, with a pepper that's been waiting for you.", Done = "You can't feel your lips. The waiter's proud of you." },
+                    new Dish { Name = "Iskender, with the butter poured at the table", Cost = 13, Minutes = 16, Gain = 64, Too = 30, Sit = true, Line = "He says stop when it's enough. He doesn't stop." },
                 },
             },
             ["iceland"] = new Dictionary<string, Dish[]>

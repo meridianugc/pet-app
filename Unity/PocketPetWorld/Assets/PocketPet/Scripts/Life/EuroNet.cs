@@ -71,6 +71,7 @@ namespace PocketPet
             City("Dubrovnik", "Dubrovnik", "DUBROVNIK", "dubrovnik", "Croatia", 18.09f, 42.65f);      // the railway was closed in 1976: by air
             City("Belgrade", "Belgrade Centar", "BELGRADE CENTAR", "belgrade", "Serbia", 20.46f, 44.80f);
             City("Bucharest", "București Nord", "BUCUREȘTI NORD", "bucharest", "Romania", 26.10f, 44.43f);
+            City("Istanbul", "Halkalı", "HALKALI GARI", "istanbul", "Turkey", 28.98f, 41.01f);
             City("Dubai", "Dubai", "DUBAI", "dubai", "Emirates", 55.27f, 25.2f);
             City("New York", "New York", "NEW YORK", "newyork", "USA", -73.98f, 40.75f);      // no trains to anywhere else: the rides are all underneath
             // The looks are named from A to B.
@@ -148,6 +149,8 @@ namespace PocketPet
             Run("Budapest", "Belgrade", 175, 58, "plain", "plain", "hills");      // the new fast line by way of Novi Sad, 2 h 55
             Run("Belgrade", "Athens", 1090, 96, "hills", "peaks", "coast");       // Niš, Skopje, Thessaloniki: a night and a morning
             Run("Budapest", "Bucharest", 930, 94, "plain", "peaks", "hills");     // the night one, over the Carpathians by Sighișoara and Brașov
+            Run("Bucharest", "Istanbul", 800, 92, "plain", "hills", "coast");     // the last leg of the old Orient Express, through Bulgaria by night
+            Run("Belgrade", "Istanbul", 950, 94, "hills", "peaks", "plain");     // Niš, Sofia, Edirne
             Run("Prague", "Budapest", 405, 64, "hills", "plain", "plain");     // by way of Bratislava
             Run("Berlin", "Prague", 255, 62, "plain", "woods", "hills");         // down the Elbe through the sandstone rocks
             Run("Vienna", "Prague", 240, 58, "plain", "hills", "plain");       // by way of Brno
