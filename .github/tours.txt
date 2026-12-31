@@ -1,3 +1,2 @@
-westtexasroads
-westmountainroads
-# alongside Texas and mountain roads, corrected driver
+westcountry
+# alongside country pictures
