@@ -8,7 +8,7 @@ namespace PocketPet
     public partial class Life
     {
         class Rester { public Avatar Look; public Vector3 At; public bool Out, Fled; public float Since; }
-        const int WestSitters = 24;
+        static int WestSitters => WestCrowd > 40 ? 34 : 22;
         readonly List<Rester> resters = new List<Rester>(); readonly List<Town.Seat> restSeats = new List<Town.Seat>(); static List<Town.Seat> pierStands; float sitterNext, seatsNext;
 
         /// Along the pier's rails, looking at the sea.
@@ -31,19 +31,19 @@ namespace PocketPet
         void WestSittersTick(bool there, Vector3 me)
         {
             if (!there) { if (resters.Count > 0) { foreach (var p in resters) if (p.Look != null) Destroy(p.Look.gameObject); resters.Clear(); } return; }
-            float dt = Time.deltaTime; sitterNext -= dt; seatsNext -= dt; if (dt <= 0) return;
-            if (seatsNext <= 0) { seatsNext = 1.5f; restSeats.Clear(); Town.SeatsNear(me, 75, restSeats); foreach (var s in pierStands ??= PierStands()) if (Flat(s.At - me).sqrMagnitude < 75 * 75) restSeats.Add(s); }
+            float SeatReach = InCar ? 105 : 75; float dt = Time.deltaTime; sitterNext -= dt; seatsNext -= dt; if (dt <= 0) return;
+            if (seatsNext <= 0) { seatsNext = 1.5f; restSeats.Clear(); Town.SeatsNear(me, SeatReach, restSeats); foreach (var s in pierStands ??= PierStands()) if (Flat(s.At - me).sqrMagnitude < SeatReach * SeatReach) restSeats.Add(s); }
             foreach (var p in resters)
             {
                 if (p.Look == null) { p.Out = false; continue; } if (!p.Out) continue; float far = Flat(p.Look.transform.position - me).magnitude;
                 if (!p.Fled && (p.Look.Limp || Scared.On(p.Look))) { p.Fled = true; if (!p.Look.Limp) { p.Look.Body.localRotation = Quaternion.identity; var t = p.Look.transform; t.position = new Vector3(t.position.x, Abroad.Level(t.position.x, t.position.z, t.position.y + 0.5f), t.position.z); } }
-                if (far > 92 || p.Fled && !p.Look.Limp && far > 45 && !InSight(p.Look.transform.position)) { p.Out = false; if (!p.Look.Limp) p.Look.gameObject.SetActive(false); else { Destroy(p.Look.gameObject); p.Look = null; } }
+                if (far > SeatReach + 17 || p.Fled && !p.Look.Limp && far > 45 && !InSight(p.Look.transform.position)) { p.Out = false; if (!p.Look.Limp) p.Look.gameObject.SetActive(false); else { Destroy(p.Look.gameObject); p.Look = null; } }
             }
-            if (sitterNext > 0 || restSeats.Count == 0) return; sitterNext = 0.25f;
-            Rester free = null; foreach (var p in resters) if (!p.Out) { free = p; break; } if (free == null && resters.Count >= WestSitters) return;
+            if (sitterNext > 0 || restSeats.Count == 0) return; sitterNext = InCar || Shooting ? 0.08f : 0.2f;
+            float eye = Rig.Cam.transform.position.y; Rester free = null; foreach (var p in resters) if (!p.Out) { free = p; break; } if (free == null && resters.Count >= WestSitters) return;
             for (int tries = 0; tries < 10; tries++)
             {
-                var s = restSeats[Random.Range(0, restSeats.Count)]; float far = Flat(s.At - me).magnitude; if (Mathf.Abs(s.At.y - me.y) > 6 || far < 9 || !Shooting && far < 60 && InSight(s.At)) continue;
+                var s = restSeats[Random.Range(0, restSeats.Count)]; float far = Flat(s.At - me).magnitude; if (!Shooting && Mathf.Abs(s.At.y + 1.6f - eye) > 9 || far < 9 || !Shooting && far < 60 && InSight(s.At)) continue;
                 // The same seats are the taken ones for the hour, so nobody blinks out of a chair and into the next.
                 int spot = Mathf.RoundToInt(s.At.x * 7) * 73 ^ Mathf.RoundToInt(s.At.z * 7) * 151 ^ Mathf.FloorToInt(Save.minute / 60) * 17; if ((spot & 1023) / 1023f > SeatsTaken(s.How)) continue;
                 bool taken = false; foreach (var p in resters) if (p.Out && (p.At - s.At).sqrMagnitude < 0.36f) taken = true; if (taken) continue;
