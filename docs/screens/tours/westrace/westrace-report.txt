@@ -1,30 +1,30 @@
 ok    clear floor, the lot under the 10, on the Westside: 0 squares in the way
 ok    everybody's here: 6 cars, 8 people
-ok    way 8 from the lot under the 10, on the Westside: 3078 m, 0 blocked spots, 0 jumps in height, 259 ms
-ok    way 9 from the lot under the 10, on the Westside: 2233 m, 0 blocked spots, 0 jumps in height, 408 ms
-ok    way 10 from the lot under the 10, on the Westside: 1295 m, 1 blocked spots (9129,-14830), 0 jumps in height, 180 ms
-WRONG way 11 from the lot under the 10, on the Westside: 2528 m, 64 blocked spots (9074,-14799) (9077,-14799) (9079,-14799) (9082,-14799) (9084,-14799) jump (9627,-14643) jump (9630,-14641) jump (9632,-14638) jump (9632,-14635), 4 jumps in height, 412 ms
-ok    way 12 from the lot under the 10, on the Westside: 2553 m, 0 blocked spots, 0 jumps in height, 101 ms
-ok    way 13 from the lot under the 10, on the Westside: 3163 m, 0 blocked spots, 0 jumps in height, 28 ms
-WRONG clear floor, the lot under the 110, downtown: 18 squares in the way
+ok    way 8 from the lot under the 10, on the Westside: 3450 m, 0 blocked spots, 0 jumps in height, 194 ms
+ok    way 9 from the lot under the 10, on the Westside: 2648 m, 0 blocked spots, 0 jumps in height, 43 ms
+ok    way 10 from the lot under the 10, on the Westside: 3115 m, 0 blocked spots, 0 jumps in height, 107 ms
+ok    way 11 from the lot under the 10, on the Westside: 2098 m, 0 blocked spots, 0 jumps in height, 53 ms
+ok    way 12 from the lot under the 10, on the Westside: 2680 m, 0 blocked spots, 0 jumps in height, 198 ms
+ok    way 13 from the lot under the 10, on the Westside: 3023 m, 0 blocked spots, 0 jumps in height, 136 ms
+ok    clear floor, the lot under the 110, downtown: 0 squares in the way
 ok    everybody's here: 6 cars, 8 people
-WRONG way 8 from the lot under the 110, downtown: 2453 m, 17 blocked spots (9650,-14271) (9650,-14269) (9650,-14266) (9650,-14264) (9650,-14261), 0 jumps in height, 30 ms
-WRONG way 9 from the lot under the 110, downtown: 1385 m, 16 blocked spots (9208,-14795) (9205,-14795) (9203,-14795) (9200,-14795) (9198,-14795), 0 jumps in height, 66 ms
-ok    way 10 from the lot under the 110, downtown: 2263 m, 0 blocked spots, 0 jumps in height, 294 ms
-WRONG way 11 from the lot under the 110, downtown: 2183 m, 34 blocked spots (9614,-14268) (9614,-14265) (9614,-14263) (9614,-14260) (9614,-14258) jump (9552,-13805) jump (9552,-13802) jump (9552,-13800) jump (9552,-13797), 4 jumps in height, 336 ms
-WRONG way 12 from the lot under the 110, downtown: 3813 m, 81 blocked spots (9208,-14795) (9205,-14795) (9203,-14795) (9200,-14795) (9198,-14795) jump (8453,-14804) jump (8452,-14802) jump (8452,-14800) jump (8451,-14798) jump (9626,-14643) jump (9629,-14642) jump (9632,-14640) jump (9632,-14636), 8 jumps in height, 321 ms
-WRONG way 13 from the lot under the 110, downtown: 2075 m, 66 blocked spots (9614,-14268) (9614,-14265) (9614,-14263) (9614,-14260) (9614,-14258) jump (9552,-13805) jump (9552,-13802) jump (9552,-13800) jump (9552,-13797), 4 jumps in height, 337 ms
-WRONG clear floor, the lot under the 101, by the concert hall: 5 squares in the way
+ok    way 8 from the lot under the 110, downtown: 1450 m, 0 blocked spots, 0 jumps in height, 31 ms
+ok    way 9 from the lot under the 110, downtown: 1890 m, 0 blocked spots, 0 jumps in height, 44 ms
+ok    way 10 from the lot under the 110, downtown: 2838 m, 0 blocked spots, 0 jumps in height, 95 ms
+ok    way 11 from the lot under the 110, downtown: 2380 m, 0 blocked spots, 0 jumps in height, 90 ms
+ok    way 12 from the lot under the 110, downtown: 2398 m, 0 blocked spots, 0 jumps in height, 47 ms
+ok    way 13 from the lot under the 110, downtown: 1883 m, 0 blocked spots, 0 jumps in height, 119 ms
+ok    clear floor, the lot under the 101, by the concert hall: 0 squares in the way
 ok    everybody's here: 6 cars, 8 people
-WRONG way 8 from the lot under the 101, by the concert hall: 2485 m, 82 blocked spots (9610,-14129) (9610,-14132) (9610,-14134) (9610,-14137) (9610,-14139), 0 jumps in height, 4 ms
-WRONG way 9 from the lot under the 101, by the concert hall: 2315 m, 18 blocked spots (9610,-14129) (9610,-14132) (9610,-14134) (9610,-14137) (9610,-14139), 0 jumps in height, 311 ms
-WRONG way 10 from the lot under the 101, by the concert hall: 3438 m, 97 blocked spots (9610,-14129) (9610,-14132) (9610,-14134) (9610,-14137) (9610,-14139) jump (8718,-14809) jump (8718,-14812) jump (8719,-14816) jump (8723,-14817), 4 jumps in height, 326 ms
-WRONG way 11 from the lot under the 101, by the concert hall: 3625 m, 131 blocked spots (9610,-14129) (9610,-14132) (9610,-14134) (9610,-14137) (9610,-14139) jump (9626,-14643) jump (9628,-14642) jump (9631,-14640) jump (9632,-14637), 4 jumps in height, 348 ms
-WRONG way 12 from the lot under the 101, by the concert hall: 2773 m, 99 blocked spots (9610,-14129) (9610,-14132) (9610,-14134) (9610,-14137) (9610,-14139) jump (9708,-14772) jump (9708,-14774) jump (9708,-14776) jump (9708,-14779), 4 jumps in height, 319 ms
-WRONG way 13 from the lot under the 101, by the concert hall: 2885 m, 89 blocked spots (9610,-14129) (9610,-14132) (9610,-14134) (9610,-14137) (9610,-14139) jump (10168,-14811) jump (10168,-14813) jump (10168,-14816) jump (10168,-14818), 4 jumps in height, 104 ms
-      Pollo: won at 3073 / 3078 m, them 1916 m, 0 s in
+ok    way 8 from the lot under the 101, by the concert hall: 2650 m, 0 blocked spots, 0 jumps in height, 6 ms
+ok    way 9 from the lot under the 101, by the concert hall: 2140 m, 0 blocked spots, 0 jumps in height, 5 ms
+ok    way 10 from the lot under the 101, by the concert hall: 1745 m, 0 blocked spots, 0 jumps in height, 4 ms
+ok    way 11 from the lot under the 101, by the concert hall: 3050 m, 0 blocked spots, 0 jumps in height, 7 ms
+ok    way 12 from the lot under the 101, by the concert hall: 2585 m, 0 blocked spots, 0 jumps in height, 56 ms
+ok    way 13 from the lot under the 101, by the concert hall: 3105 m, 0 blocked spots, 0 jumps in height, 101 ms
+      Pollo: won at 3445 / 3450 m, them 2317 m, 0 s in
 ok    won and paid: 1000
-      Marisol: won at 1380 / 1385 m, them 898 m, 0 s in
+      Marisol: won at 1885 / 1890 m, them 1214 m, 0 s in
 ok    cops came
 ok    lot empty again
-14 WRONG
+ALL GOOD
