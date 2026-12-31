@@ -1,0 +1,65 @@
+sarajevo: reading the shapes; fences 7884 m, walls cut to their outline: 0
+sarajevo: 73653 shapes, 74268k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+
+  rules known after 16 s
+  edges tried: 98297 on foot, 98297 by car
+FAIL  sarajevo, on foot: 5 spots, about 1338 m, where nothing you can see stops you
+  444.0 m at (-7170.8, -38327.8), x -7393..-6949 z -38328..-38328, by box [-7400.0,-38328.1 40.0x0.6]
+  237.0 m at (-5527.3, -38327.8), x -5646..-5409 z -38328..-38328, by box [-5642.0,-38328.1 40.0x0.6]; only its far-off shape stands there
+  236.5 m at (-5527.3, -38360.3), x -5646..-5409 z -38361..-38360, by box [-5602.0,-38360.6 40.0x0.6]; only its far-off shape stands there
+  219.0 m at (-7054.3, -38360.3), x -7164..-6945 z -38361..-38360, by box [-7160.0,-38360.6 40.0x0.6]
+  201.0 m at (-7292.3, -38360.3), x -7393..-7192 z -38361..-38360, by box [-7360.0,-38360.6 40.0x0.6]
+  ground you can't get to although nothing stands on it: 17 pieces over 300 m2
+    5266 m2, x -6684..-6596 z -38164..-38104, one spot (-6684, -38164)
+    4647 m2, x -6550..-6471 z -38164..-38105, one spot (-6549, -38163)
+    4603 m2, x -6551..-6470 z -38059..-38002, one spot (-6550, -38058)
+    4450 m2, x -6189..-6117 z -38267..-38205, one spot (-6189, -38267)
+    4375 m2, x -6549..-6472 z -38265..-38208, one spot (-6548, -38264)
+    4331 m2, x -6308..-6229 z -37868..-37813, one spot (-6307, -37867)
+    4198 m2, x -6429..-6351 z -37961..-37907, one spot (-6429, -37961)
+    4147 m2, x -6305..-6232 z -38163..-38106, one spot (-6304, -38162)
+    4067 m2, x -6307..-6230 z -37961..-37908, one spot (-6306, -37960)
+    4018 m2, x -6426..-6354 z -38264..-38208, one spot (-6426, -38264)
+    3891 m2, x -6304..-6233 z -38264..-38209, one spot (-6303, -38263)
+    3874 m2, x -6189..-6117 z -37867..-37813, one spot (-6189, -37867)
+    3759 m2, x -6549..-6472 z -37865..-37816, one spot (-6548, -37864)
+    3682 m2, x -6186..-6120 z -38162..-38106, one spot (-6186, -38162)
+    3658 m2, x -6187..-6119 z -38057..-38003, one spot (-6187, -38057)
+    3626 m2, x -6188..-6118 z -37960..-37908, one spot (-6188, -37960)
+    3442 m2, x -6426..-6354 z -37864..-37816, one spot (-6426, -37864)
+FAIL  sarajevo, by car: 5 spots, about 1331 m, where nothing you can see stops you
+  443.0 m at (-7171.3, -38327.8), x -7393..-6950 z -38328..-38328, by box [-7400.0,-38328.1 40.0x0.6]
+  236.0 m at (-5526.8, -38327.8), x -5645..-5409 z -38328..-38328, by box [-5602.0,-38328.1 40.0x0.6]; only its far-off shape stands there
+  235.5 m at (-5526.8, -38360.3), x -5645..-5409 z -38361..-38360, by box [-5602.0,-38360.6 40.0x0.6]; only its far-off shape stands there
+  216.5 m at (-7054.8, -38360.3), x -7163..-6947 z -38361..-38360, by box [-7160.0,-38360.6 40.0x0.6]
+  200.0 m at (-7292.8, -38360.3), x -7393..-7193 z -38361..-38360, by box [-7360.0,-38360.6 40.0x0.6]
+  ground you can't get to although nothing stands on it: 17 pieces over 300 m2
+    5266 m2, x -6684..-6596 z -38164..-38104, one spot (-6684, -38164)
+    4647 m2, x -6550..-6471 z -38164..-38105, one spot (-6549, -38163)
+    4603 m2, x -6551..-6470 z -38059..-38002, one spot (-6550, -38058)
+    4450 m2, x -6189..-6117 z -38267..-38205, one spot (-6189, -38267)
+    4375 m2, x -6549..-6472 z -38265..-38208, one spot (-6548, -38264)
+    4331 m2, x -6308..-6229 z -37868..-37813, one spot (-6307, -37867)
+    4198 m2, x -6429..-6351 z -37961..-37907, one spot (-6429, -37961)
+    4147 m2, x -6305..-6232 z -38163..-38106, one spot (-6304, -38162)
+    4067 m2, x -6307..-6230 z -37961..-37908, one spot (-6306, -37960)
+    4018 m2, x -6426..-6354 z -38264..-38208, one spot (-6426, -38264)
+    3891 m2, x -6304..-6233 z -38264..-38209, one spot (-6303, -38263)
+    3874 m2, x -6189..-6117 z -37867..-37813, one spot (-6189, -37867)
+    3759 m2, x -6549..-6472 z -37865..-37816, one spot (-6548, -37864)
+    3682 m2, x -6186..-6120 z -38162..-38106, one spot (-6186, -38162)
+    3658 m2, x -6187..-6119 z -38057..-38003, one spot (-6187, -38057)
+    3626 m2, x -6188..-6118 z -37960..-37908, one spot (-6188, -37960)
+    3442 m2, x -6426..-6354 z -37864..-37816, one spot (-6426, -37864)
+PASS  sarajevo, rails and center barriers: 0 stretches you can't see
+  picture 2100: foot spot 1
+  picture 2101: foot spot 2
+  picture 2102: foot spot 3
+  picture 2103: foot spot 4
+  picture 2104: foot spot 5
+  picture 2105: car spot 1
+  picture 2106: car spot 2
+  picture 2107: car spot 3
+  picture 2108: car spot 4
+10 FAILED
+done
