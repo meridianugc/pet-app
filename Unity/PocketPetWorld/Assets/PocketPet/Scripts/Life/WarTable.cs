@@ -50,6 +50,7 @@ namespace PocketPet
             var mid = life.TableAt + new Vector3(0.62f, 0, 0.02f); eye = mid + new Vector3(0, 1.62f, -1.36f); look = Quaternion.LookRotation(mid - eye);
             for (int k = 0; k < Life.TourJobs.Length; k++) if (life.TourOpen(k)) Add(life.OnTable(Life.TourJobs[k].Flag), Life.TourJobs[k].Icon, Life.TourJobs[k].Name, !life.TourDid(k), new Spot { Job = k });
             for (int k = 0; k < life.CityPlaceCount; k++) { var c = life.CityCenter(k); bool taken = false; for (int j = 0; j < Life.TourJobs.Length; j++) if (life.TourOpen(j) && (Life.TourJobs[j].Flag - c).magnitude < 24) taken = true; if (!taken) Add(life.OnTable(c), life.CityIsHeld(k) ? "triangular-flag" : "check-mark-button", life.CityPlaceName(k), false, new Spot { Place = k }); }
+            foreach (var s in spots) if (s.Job >= 0) s.T.SetAsLastSibling();       // a job's name over the flags, not under them
             var safe = Hud.SafeArea(root); Hud.RoundButton(safe, "close", new Color(0, 0, 0, 0.45f), Color.white, 84, () => life.Hud.CloseModal(), out var close); close.type = Image.Type.Simple; Ui.Place(close.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(24, -18), new Vector2(84, 84));
             var day = Ui.Label("Day", safe, "Day " + Mathf.Min(life.Save.tourDay + 1, 30) + " of 30", 34, Color.white, true, TextAnchor.UpperLeft); Ui.Shadow(day, 0.6f, 2); Ui.Place(day.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(128, -36), new Vector2(400, 48));
             card = Ui.Rect("Card", safe); Ui.Place(card, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-28, 0), new Vector2(430, 640)); Rings();
@@ -68,7 +69,7 @@ namespace PocketPet
 
         void Card()
         {
-            foreach (Transform t in card) Destroy(t.gameObject); if (open == null) return; bool job = open.Job >= 0; var j = job ? Life.TourJobs[open.Job] : null; var back = Ui.Panel("Back", card, Dark, false, 1.2f); Ui.Stretch(back.rectTransform);
+            foreach (Transform t in card) Destroy(t.gameObject); if (open == null) return; bool job = open.Job >= 0; var j = job ? Life.TourJobs[open.Job] : null; var back = Ui.Panel("Back", card, new Color(Dark.r, Dark.g, Dark.b, 1), false, 1.2f); Ui.Stretch(back.rectTransform);
             Text L(string n, string text, int size, Color c, float y, float tall, bool bold = true) { var l = Ui.Label(n, card, text, size, c, bold, TextAnchor.UpperLeft); l.raycastTarget = false; Ui.Place(l.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(30, y), new Vector2(370, tall)); return l; }
             Hud.Art(card, ActIcons.Art(job ? j.Icon : life.CityIsHeld(open.Place) ? "triangular-flag" : "check-mark-button"), new Vector2(150, 262), 72); L("Name", job ? j.Name : life.CityPlaceName(open.Place), 38, Color.white, -28, 52);
             bool held = !job && life.CityIsHeld(open.Place); L("Says", job ? "\"" + j.Says + "\"" : held ? "\"" + life.CityPlaceSays(open.Place) + "\"" : "Ours. There's a kettle on.", 23, Hud.Gold, -92, 110); L("Brief", job ? j.Brief : held ? "Walk out of the gate and take it back, any way you like" : "Nothing to do there tonight", 21, new Color(1, 1, 1, 0.8f), -206, 118, false);

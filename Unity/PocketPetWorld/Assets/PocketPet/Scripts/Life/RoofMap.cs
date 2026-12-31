@@ -69,6 +69,8 @@ namespace PocketPet
         {
             float h = At(p);
             if (Mathf.Abs(h - feet) > Step) return false;
+            // Between the rails at the top of a ladder there's only just room, and they're no wall.
+            foreach (var c in Rooftops.Climbs) if (c.Finds && Mathf.Abs(c.B.x - p.x) < 2 && Mathf.Abs(c.B.z - p.z) < 2 && Mathf.Abs(c.B.y - feet) < 1.6f) return true;
             for (int i = 0; i < 8; i++)
             {
                 float a = i * Mathf.PI / 4;

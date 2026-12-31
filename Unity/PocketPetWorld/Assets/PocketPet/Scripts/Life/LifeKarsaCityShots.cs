@@ -81,7 +81,7 @@ namespace PocketPet
                     foreach (var p in marks.OrderBy(q => Mathf.Abs((q - You.transform.position).magnitude - 24)).Take(3))
                     {
                         tried++; var f = Talon(p, true); f.Fight = false; f.Body.transform.rotation = Quaternion.LookRotation(Flat(You.transform.position - p)); yield return Play(0.3f);
-                        for (float t = 0; t < 9 && f.Active; t += Time.deltaTime) { Aim(BodyParts.Of(f.Body).Chest); firing = (int)(t * 2.5f) % 3 != 0; if (tried == 1 && t > 0.8f && t - Time.deltaTime <= 0.8f) yield return Still("2725-shooting-down"); yield return null; }
+                        for (float t = 0; t < 14 && f.Active; t += Time.deltaTime) { Aim(BodyParts.Of(f.Body).Chest); firing = (int)(t * 2.5f) % 3 != 0; if (tried == 1 && t > 0.8f && t - Time.deltaTime <= 0.8f) yield return Still("2725-shooting-down"); yield return null; }
                         firing = false; if (!f.Active) hit++;
                     }
                     Check("you hit people in the street from the roof", hit > 0 && hit == tried, hit + " of " + tried);

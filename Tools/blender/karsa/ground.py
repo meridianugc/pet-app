@@ -67,6 +67,15 @@ def ring():
                 X, Z = np.meshgrid(np.linspace(a, min(a + 40, x1), 9), np.linspace(b, min(b + 40, z1), 9), indexing='ij'); k = noise2(X * .06 + 60, Z * .06 + 200, 12, 3); at(min(359, max(0, a)), min(359, max(0, b))); geo.mapped = True
                 geo.grid(np.stack([-X, 24 - Z, (k - .5) * .5 - .15 - 2. * ((X > 139) & (X < 221) & (Z > -71) & (Z < 1))], 2), 'dirt', np.array(rgb('#93816A')) * (.75 + .5 * k)[..., None]); geo.mapped = False
 
+def beyond():
+    "the desert out to where the haze has it, for whoever comes down out of the sky: coarse, and a piece of its own"
+    W = city.SIZE; far = np.array([0., 50, 110, 180, 260, 360, 500, 700, 950, 1300, 1750, 2300, 3000]); i0, i1 = -150., W + 150; mid = np.linspace(i0, i1, 11)
+    ax = np.concatenate([i0 - far[:0:-1], mid, i1 + far[1:]]); n = len(far) - 1; m = len(mid) - 1; geo.force = 64; geo.mapped = False
+    for a, b, c, d in ((0, len(ax) - 1, 0, n), (0, len(ax) - 1, n + m, len(ax) - 1), (0, n, n, n + m), (n + m, len(ax) - 1, n, n + m)):
+        X, Z = np.meshgrid(ax[a:b + 1], ax[c:d + 1], indexing='ij'); k = noise2(X * .012 + 60, Z * .012 + 200, 12, 3)
+        geo.grid(np.stack([-X, 24 - Z, (k - .5) * .3 - .7], 2), 'dirt', np.array(rgb('#93816A')) * (.75 + .5 * k)[..., None])
+    geo.force = None
+
 def at(x, z): geo.force = int(min(7, max(0, z // CELL)) * 8 + min(7, max(0, x // CELL)))
 
 decks_ = []
@@ -120,7 +129,7 @@ def shade(places=True):
     cbox(B(180, 176, 11.5), (5.2, 5.2, 23), 'plaster', rgb('#B79F7C'), ch=0); geo.force = None
 
 def build():
-    floor(); edges(); ring(); shade(); return geo.parts, []
+    floor(); edges(); ring(); beyond(); shade(); return geo.parts, []
 
 def write(folder):
     open(folder + '/solids.txt', 'w').write(''.join(' '.join('%.2f' % v for v in q) + '\n' for q in stops))

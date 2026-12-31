@@ -84,7 +84,7 @@ def headquarters():
 def chair(x, z, yaw=0):
     bx(x, .45, z, .44, .04, .42, 'wood', rgb('#6E5638'), yaw); bx(x - math.sin(yaw) * .2, .75, z - math.cos(yaw) * .2, .44, .34, .03, 'wood', rgb('#6E5638'), yaw)
     for a in (-1, 1):
-        for b in (-1, 1): bx(x + (a * math.cos(yaw) + b * math.sin(yaw)) * .19, .22, z + (b * math.cos(yaw) - a * math.sin(yaw)) * .18, .035, .44, .035, 'metal', dk, yaw, ch=0, small=True)
+        for b in (-1, 1): tall = .92 if b < 0 else .44; bx(x + (a * math.cos(yaw) + b * math.sin(yaw)) * .19, tall / 2, z + (b * math.cos(yaw) - a * math.sin(yaw)) * .19, .035, tall, .035, 'metal', dk, yaw, ch=0)      # the back legs go on up and carry the back
 
 def tents():
     tent(153, -15); tent(161, -15); tent(171.4, -36, 12, 7.4, '#8E8A66', cots=False)

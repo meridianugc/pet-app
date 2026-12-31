@@ -325,7 +325,8 @@ namespace PocketPet
             {
                 var a = squad[i];
                 if (a.Body == null || a.Aboard) continue;
-                var p = a.Pos; if ((lakeOn || postsOn) && !a.Down && LakeMate(i, a, dt)) continue;
+                var p = a.Pos; if (InKarsaCity && a.Held != null && a.Held.TryGetComponent(out GunHold carried)) carried.Raise = AtBase ? 0 : -1;      // nobody points a rifle about at home
+                if ((lakeOn || postsOn) && !a.Down && LakeMate(i, a, dt)) continue;
                 if (a.Down)
                 {
                     if (!a.Frozen && Time.time - a.DownAt > 1.3f) { a.Frozen = true; if (!a.Body.Limp) a.Body.Freeze("death"); }

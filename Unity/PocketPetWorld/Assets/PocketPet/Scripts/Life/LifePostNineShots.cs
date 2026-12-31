@@ -77,7 +77,7 @@ namespace PocketPet
 
                 IEnumerator OnFoot(int job)
                 {
-                    int asked = 0; float quiet = 0, stuck = 0; var last = You.transform.position; if (job == JobSchool || job == JobCinema) { Rig.Cam.enabled = true; }
+                    int asked = 0; float quiet = 0, stuck = 0; var last = You.transform.position;
                     if (job == JobFort) { yield return Fort(); yield break; }
                     for (float t = 0; t < 300 && !jobEnding && OnJob; t += Time.deltaTime)
                     {
@@ -86,7 +86,8 @@ namespace PocketPet
                         if (job == JobCinema && jobStep == 1) { Hud.Stick.ShotThumb = null; if (saidJob == 2 && pics == 0) { pics = 1; Look(Quaternion.LookRotation(Flat(reece.transform.position - me)).eulerAngles.y, 0); yield return Still("2834-listening"); } yield return null; continue; }
                         if (jobButtonUp || scoreBtn != null && scoreBtn.gameObject.activeSelf && scorePress == null) { jobHeld = true; Hud.Stick.ShotThumb = null; if (pics < 4) { pics = 4; yield return Play(0.3f); yield return Still(276 + job + "4-hands-on"); } yield return null; continue; } jobHeld = false;
                         // Past the guards the test walks through walls: it's the job being tried, not the sneaking.
-                        if (job == JobSchool && jobStep == 0 && t > 4) { foreach (var f in foes) f.Wary = 0; Put(jobThing.position + Vector3.right * 1.2f, 270); yield return null; continue; }
+                        if (job == JobSchool && jobStep == 0 && t > 40) { Check("you get hold of the ledger", false, Flat(me - jobThing.position).magnitude.ToString("0.0") + " m off, button " + jobButtonUp); break; }
+                        if (job == JobSchool && jobStep == 0 && t > 4) { foreach (var f in foes) f.Wary = 0; if (Flat(me - jobThing.position).magnitude > 1.8f) Put(jobThing.position + Vector3.right * 1.2f, 270); yield return null; continue; }
                         var goal = job == JobJudge ? CT(180, 160) : job == JobCinema && jobStep == 0 ? reece.transform.position : objective; if (job == JobMarket && jobStep == 0 && alive.Count > 0) goal = alive.OrderBy(f => (f.Pos - me).sqrMagnitude).First().Pos; You.Run = job != JobJudge; if (Flat(goal - me).magnitude > 1.5f) Steer(goal); else Hud.Stick.ShotThumb = null;
                         stuck = Flat(me - last).magnitude < 0.03f ? stuck + Time.deltaTime : 0; last = me; if (stuck > 5) { stuck = 0; Note("INFO  " + TourJobs[job].Name + ": stuck at " + At(me) + ", step " + jobStep + ", to " + At(goal)); var way = karsa.Grid.FindPath(HouseGrid.ToCell(me), HouseGrid.ToCell(goal)); if (way.Count > 4) You.Place(HouseGrid.ToWorld(way[4]), 0); } yield return null;
                     }
@@ -96,7 +97,7 @@ namespace PocketPet
                 IEnumerator Fort()
                 {
                     Rig.Cam.enabled = true; for (int i = 0; i < 11 && jobStep == 0; i++) { Put(CT(202, 334), i * 57); for (int tries = 0; tries < 7; tries++) { int had = bagsLeft + minesLeft; Look(i * 57 + tries * 51, 8); yield return Play(0.15f); scorePress?.Invoke(); yield return null; if (bagsLeft + minesLeft < had) break; } if (i == 4) yield return Still("2821-sandbags"); }
-                    Check("six walls of sandbags and five mines", bags.Count == 6 && mines.Count == 5, bags.Count + ", " + mines.Count); yield return Play(0.2f); if (jobStep == 0) scorePress?.Invoke(); yield return Play(0.3f); Check("and then you wait", jobStep == 1 && gunOut | true); Put(CT(202, 336), 180); int had2 = mines.Count; float hot = 0;
+                    Check("six walls of sandbags and five mines", bags.Count == 6 && mines.Count == 5, bags.Count + ", " + mines.Count); yield return Play(0.2f); if (jobStep == 0) scorePress?.Invoke(); yield return Play(0.3f); Check("and then you wait", jobStep == 1 && gunOut | true); Put(CT(202, 336), 180); int had2 = mines.Count; float hot = 0; Rig.Cam.enabled = false;
                     for (float t = 0; t < 400 && !jobEnding && OnJob; t += Time.deltaTime) { if (Save.hp < 60) Save.hp = 100; int n = foes.Count(f => f.Team == 2 && f.Active); hot = n > 0 ? hot + Time.deltaTime : 0; if (hot > 9) { if (pics < 3) { pics++; var f = foes.First(q => q.Team == 2 && q.Active); Look(Quaternion.LookRotation(Flat(f.Pos - You.transform.position)).eulerAngles.y, 1); yield return Still("282" + (1 + pics) + "-night-" + waveJob); } Kill(); hot = 0; } yield return null; }
                     Check("four waves of them", waveJob == 4, waveJob + ", " + (had2 - mines.Count) + " mines went off"); Rig.Cam.enabled = true; yield return Until(() => !contractBusy && !WarLight.Night, 14); yield return Play(1.6f); yield return Still("2825-dawn");
                 }
