@@ -177,7 +177,7 @@ namespace PocketPet
         /// The land from the sea bed to the mountains, a strip of coast at a time.
         IEnumerator WestLandSteps(Transform holder)
         {
-            westFar.Clear(); westAfar.Clear(); farTowns.Clear(); farTownOf.Clear(); WestStage = "ground"; foreach (var m in new[] { WestDry, WestSage, TxGrass, TxGreen, TxStraw, PoppyGround }) if (m != null) Meadow.Country.Add(m); const float x0 = -2100;
+            westFar.Clear(); westAfar.Clear(); farTowns.Clear(); farTownOf.Clear(); farRows.Clear(); farRowOf.Clear(); WestStage = "ground"; foreach (var m in new[] { WestDry, WestSage, TxGrass, TxGreen, TxStraw, PoppyGround }) if (m != null) Meadow.Country.Add(m); const float x0 = -2100;
             // (from, to, step): fine along the city, coarse beyond it. Malibu's fine ground goes up piece by piece (WestMalibuGround).
             var strips = new List<(float a, float b, float step)>();
             for (float x = -9620; x < West.GroundX0 - 1; x += 780) strips.Add((x, Mathf.Min(x + 780, West.GroundX0), 60)); for (float x = West.GroundX0; x < x0 - 1; x += 200) strips.Add((x, x + 200, 25)); for (float x = x0; x < 1100; x += 100) strips.Add((x, x + 100, 4)); for (float x = 1100; x < 3900; x += 725) strips.Add((x, x + 725, 29));
@@ -196,8 +196,10 @@ namespace PocketPet
         readonly List<(GameObject near, GameObject afar, float a, float b)> westAfar = new List<(GameObject, GameObject, float, float)>();
         void LandTick(Vector3 cam)
         {
-            float x = West.S(cam.x, cam.z).x, up = Mathf.Max(0, cam.y - West.TownY - 20);
-            foreach (var (near, afar, a, b) in westAfar) { if (near == null || afar == null) continue; float d = Mathf.Max(0, Mathf.Max(a - x, x - b)) + up; bool on = near.activeSelf ? d < 300 : d < 270; if (near.activeSelf != on) { near.SetActive(on); afar.SetActive(!on); } }
+            var s = West.S(cam.x, cam.z); float x = s.x, up = Mathf.Max(0, cam.y - West.TownY - 20);
+            // Between the houses of downtown the street hides the land a few blocks on.
+            float far = s.y > 62 && s.y < West.InlandEnd && x > -1000 && x < 160 ? 190 : 300;
+            foreach (var (near, afar, a, b) in westAfar) { if (near == null || afar == null) continue; float d = Mathf.Max(0, Mathf.Max(a - x, x - b)) + up; bool on = near.activeSelf ? d < far : d < far - 30; if (near.activeSelf != on) { near.SetActive(on); afar.SetActive(!on); } }
         }
 
         /// One strip of the land, from a to b along the coast.
@@ -306,7 +308,13 @@ namespace PocketPet
                     for (float l = -H + 0.7f; l < H - 0.4f; l += 1.2f) { var q = c + a.right * l + Vector3.up * (up + 0.012f); var x = a.right * 0.28f; var z = f * 1.4f; k.Quad(white, q - x - z, q - x + z, q + x + z, q + x - z, Vector2.zero, Vector2.up, Vector2.one, Vector2.right); }
                 }
             }
-            var build = k.BuildSteps(root, r.Name, false, true); while (build.MoveNext()) yield return null;
+            var build = k.BuildSteps(root, r.Name, false, true); while (build.MoveNext()) yield return null; PaintNear(k.Built, white, yellow);
+        }
+
+        /// The painted lines are as wide as a hand: from more than 420 metres that's a third of a dot, so they aren't drawn there.
+        static void PaintNear(GameObject g, Material white, Material yellow)
+        {
+            if (g != null) foreach (var r in g.GetComponentsInChildren<MeshRenderer>(true)) if (r.sharedMaterial == white || r.sharedMaterial == yellow) r.gameObject.layer = Reach.Fine;
         }
 
         /// A tall street light with its arm over the road.

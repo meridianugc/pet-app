@@ -63,10 +63,15 @@ namespace PocketPet
 
         /// The real block behind a simple one has gone up or come down.
         void FarStands(string far, bool up) { if (up) westStands.Add(far); else westStands.Remove(far); FarTell(far); }
-        void FarTell(string far) { if (westFar.TryGetValue(far, out var g) && g != null) g.SetActive(!westStands.Contains(far) && !(farTownOf.TryGetValue(far, out var w) && w.On)); }
+        void FarTell(string far) { if (westFar.TryGetValue(far, out var g) && g != null) g.SetActive(!westStands.Contains(far) && !(farTownOf.TryGetValue(far, out var w) && w.On) && !(farRowOf.TryGetValue(far, out var line) && line.On)); }
+
+        /// The simple blocks of one stretch of downtown, all its rows in one piece: the very same look for a fifth of the draws, while none of the real ones stands.
+        class FarRow { public Kit Kit = new Kit { Chart = true }; public readonly List<string> Of = new List<string>(); public GameObject Go; public bool On; }
+        readonly Dictionary<string, FarRow> farRowOf = new Dictionary<string, FarRow>(); readonly List<FarRow> farRows = new List<FarRow>();
 
         IEnumerator FarTownSteps(Transform holder)
         {
+            foreach (var w in farRows) { var steps = w.Kit.BuildSteps(holder, "Far block", true, true); while (steps.MoveNext()) yield return null; w.Go = w.Kit.Built; w.Kit = null; w.Go.transform.localPosition = V(0, West.TownY, 0); w.Go.SetActive(false); }
             foreach (var w in farTowns.Values) { var steps = w.Kit.BuildSteps(holder, "Far town", false, true); while (steps.MoveNext()) yield return null; w.Go = w.Kit.Built; w.Kit = null; w.Go.SetActive(false); }
         }
 
@@ -76,6 +81,11 @@ namespace PocketPet
             foreach (var w in farTowns.Values)
             {
                 if (w.Go == null) continue; float dx = Mathf.Max(0, Mathf.Max(w.Box.xMin - s.x, s.x - w.Box.xMax)), dz = Mathf.Max(0, Mathf.Max(w.Box.yMin - s.y, s.y - w.Box.yMax)), d = Mathf.Sqrt(dx * dx + dz * dz); bool on = d > (w.On ? 480 : 540); if (on) foreach (var f in w.Of) if (westStands.Contains(f)) { on = false; break; }
+                if (on == w.On) continue; w.On = on; w.Go.SetActive(on); foreach (var f in w.Of) FarTell(f);
+            }
+            foreach (var w in farRows)
+            {
+                if (w.Go == null) continue; bool on = !(farTownOf.TryGetValue(w.Of[0], out var town) && town.On); if (on) foreach (var f in w.Of) if (westStands.Contains(f)) { on = false; break; }
                 if (on == w.On) continue; w.On = on; w.Go.SetActive(on); foreach (var f in w.Of) FarTell(f);
             }
         }
@@ -130,12 +140,15 @@ namespace PocketPet
         {
             WestStage = "far blocks";
             for (int i = -1; i < 8; i++)
+            {
+                var line = new FarRow(); farRows.Add(line);
                 for (int row = 0; row < WestRowZ.Length; row++)
                 {
-                    var k = new Kit { Chart = true }; var town = FarTownFor("monica" + (i + 1) / 3, "block" + i + "-" + row);
-                    foreach (var (foot, look, floors, streets, joined, seed) in WestBlock(i, row)) { FarHouse(k, foot, look, floors, joined, seed); FarHouse(town, foot, look, floors, joined, seed, West.TownY); }
+                    var k = new Kit { Chart = true }; line.Of.Add("block" + i + "-" + row); farRowOf["block" + i + "-" + row] = line; var town = FarTownFor("monica" + (i + 1) / 3, "block" + i + "-" + row);
+                    foreach (var (foot, look, floors, streets, joined, seed) in WestBlock(i, row)) { FarHouse(k, foot, look, floors, joined, seed); FarHouse(line.Kit, foot, look, floors, joined, seed); FarHouse(town, foot, look, floors, joined, seed, West.TownY); }
                     var steps = k.BuildSteps(holder, "Far block", true, true); while (steps.MoveNext()) yield return null; k.Built.transform.localPosition = V(0, West.TownY, 0); westFar["block" + i + "-" + row] = k.Built;
                 }
+            }
             // Behind 5th Street Los Angeles begins (WestLA.cs). South of both the flat city goes on into the haze.
             var rng = new System.Random(26);
             {
