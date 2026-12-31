@@ -38,9 +38,17 @@ PASS  check can be pressed
 PASS  and takes you in
 INFO  inside: 
 PASS  somebody in front of you  (, says Say hi)
-PASS  a full push walks  (3.3 m/s)
+PASS  most of the way walks  (3.0 m/s)
 PASS  past the rim runs  (6.2 m/s)
 PASS  and letting go stops
+PASS  held all the way up runs  (6.2 m/s, inside False)
+PASS  easing off walks again  (1.8 m/s)
+PASS  held up on the padlock runs before you let go  (6.2 m/s, inside False)
+PASS  and lets go locked
+PASS  check can be pressed
+PASS  back in the shop
+PASS  held all the way up runs indoors  (6.2 m/s, inside True)
+PASS  letting go stops indoors
 PASS  up can be pressed
 PASS  a tap jumps
 PASS  holding it crouches  (0.95)
