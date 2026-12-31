@@ -115,11 +115,11 @@ namespace PocketPet
             }
             HexColor(0);
 
-            // ----- Signs and stripes -----
-            Town.Sign(P(12.8f, 5.05f, D - 0.3f), 180, "THE COLLECTION", "#C8322B", 7.2f, 0.85f, root);
-            Town.Sign(P(0.32f, 4.4f, 11), 90, "TRACK", "#1B1E24", 3.4f, 0.7f, root);
-            Town.Sign(P(WareIn, 2.95f, 0.3f), 0, "VAULT", "#5CE1E6", 1.8f, 0.36f, root);
-            Town.Sign(P(39.5f, 3.4f, 0.3f), 0, "CAR ELEVATOR", "#F2C14E", 2.6f, 0.4f, root);
+            // ----- Signs (clear of the ribs and light lines on the walls, which reach 0.34 m in) and stripes -----
+            Town.Sign(P(12.8f, 5.05f, D - 0.4f), 180, "THE COLLECTION", "#C8322B", 7.2f, 0.85f, root);
+            Town.Sign(P(0.4f, 4.4f, 11), 90, "TRACK", "#1B1E24", 3.4f, 0.7f, root);
+            Town.Sign(P(WareIn, 2.95f, 0.4f), 0, "VAULT", "#5CE1E6", 1.8f, 0.36f, root);
+            Town.Sign(P(39.5f, 3.4f, 0.4f), 0, "CAR ELEVATOR", "#F2C14E", 2.6f, 0.4f, root);
             var fl = new Kit();
             // Lanes, bay lines and a checkered start line by the track bays.
             foreach (var (z, x0, x1) in new[] { (7.0f, 8.2f, 37.4f), (10.2f, 8.2f, 37.4f) }) fl.Box(white, V((x0 + x1) / 2, 0.005f, z), V(x1 - x0, 0.006f, 0.07f));

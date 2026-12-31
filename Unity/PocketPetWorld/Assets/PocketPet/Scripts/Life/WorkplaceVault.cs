@@ -76,7 +76,7 @@ namespace PocketPet
             for (int i = 0; i < 3; i++)
             {
                 // All in one row over the light strip: lower down the tool board and the warehouse doors are in the way.
-                Town.Sign(P(10.8f + i * 2.8f, 3.3f, D - 0.03f), 180, "BAY " + (i + 2), "#3A3F4C", 1.3f, 0.4f, root);
+                Town.Sign(P(10.8f + i * 2.8f, 3.2f, D - 0.1f), 180, "BAY " + (i + 2), "#3A3F4C", 1.3f, 0.32f, root);
                 Put(new[] { "carDisc" }, V(10.8f + i * 2.8f, 0, 6.6f), 0, V(2.5f, 0.05f, 2.5f), false);
             }
             // Tire stacks between the bays.

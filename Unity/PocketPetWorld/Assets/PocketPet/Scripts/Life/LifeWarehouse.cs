@@ -232,6 +232,7 @@ namespace PocketPet
             var mine = PackCurrent(); Unpack(o); ApplyMods(car); Unpack(mine);
             car.enabled = false; Car.All.Remove(car);        // on show: it only moves when something moves it
             car.transform.SetPositionAndRotation(warehouse.O + s.At, Quaternion.Euler(s.Pitch, s.Yaw, 0));
+            if (!car.Spec.Bike) { float over = car.WheelsOver(); if (Mathf.Abs(over) < 0.15f) car.transform.position -= car.transform.up * over; }      // tires on the floor, not in it
             if (s.Holder != null)
             {
                 if (s.Level == 0) car.transform.rotation = s.Holder.rotation * Quaternion.Euler(0, s.Yaw, 0);
