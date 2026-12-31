@@ -48,6 +48,17 @@ namespace PocketPet
 
         static readonly Who Bram = new Who { Id = "bram", Name = "Bram Oster", Model = "Casual2_Male", Skin = 1, Hair = 3, Top = 111, Bottom = 111, Color = "#8A7A4F", Voice = 3, Pitch = 0.92f, Rate = 0.98f };
 
+        /// If anything about the ride breaks, the story goes on in the mine instead of staying dark.
+        IEnumerator RoadOrNot()
+        {
+            var run = new Stack<IEnumerator>(); run.Push(TheRoad());
+            while (run.Count > 0)
+            {
+                var top = run.Peek(); bool more; try { more = top.MoveNext(); } catch (Exception e) { Debug.LogException(e); if (curtain != null) { curtain.color = Color.black; curtain.gameObject.SetActive(true); } CloseScene(); CloseRoad(); Pit.next = 1; yield break; }
+                if (!more) { run.Pop(); continue; } if (top.Current is IEnumerator deeper) { run.Push(deeper); continue; } yield return top.Current;
+            }
+        }
+
         /// Dark until the mine takes over.
         IEnumerator TheRoad()
         {

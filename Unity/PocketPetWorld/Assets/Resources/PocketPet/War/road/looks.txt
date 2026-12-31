@@ -1,10 +1,7 @@
-plaster 6.0 nan nan nan
 concrete 4.0 3.092 3.433 4.109
-brick 1.6 nan nan nan
 road 7.0 16.348 19.102 23.791
 dirt 6.0 11.850 18.321 31.628
 metal 1.6 9.368 9.655 9.827
 wood 1.6 7.462 12.420 23.923
 cloth 1.0 6.379 6.379 6.379
 salt 8.4 2.143 2.375 2.570
-saltfloor 6.0 nan nan nan
