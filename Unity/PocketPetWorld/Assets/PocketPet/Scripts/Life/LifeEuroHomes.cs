@@ -192,6 +192,15 @@ namespace PocketPet
             new EuroHome { Key = "foz", Name = "Vila do Molhe", Land = "porto", Where = "Foz, on the ocean road", What = "Tiled seaside villa facing the breakers", Price = 5400000, Style = "portuguese", No = 5,
                 About = "Built by a man who made a fortune in Brazil and wanted the neighbors to know. The tiles are green. All of them. Inside as well.",
                 Buy = "I've grown to like the green.", Night = "The foghorn, then the waves, then the foghorn...", Morning = "Bom dia! There's salt on the windows. There's always salt on the windows.", Dish = "Grill a robalo", DishLine = "The man on the mole caught it. He'd like you to know how big it was.", Party = "Records on the terrace · $60", PartyLine = "A wave joined in around one. Nobody minded." },
+            new EuroHome { Key = "kollen", Name = "Fjelltun", Land = "oslo", Where = "Holmenkollen, next to the jump", What = "Log house on the hilltop with a grass roof", Price = 8600000, Style = "norwegian", No = 0,
+                About = "Black logs, a white stove as tall as a man, and grass on the roof that a goat keeps short. The goat isn't yours. The goat isn't anybody's.",
+                Buy = "The goat and I have an understanding.", Night = "Snow sliding off the spruces, one tree at a time...", Morning = "God morgen! The whole fjord's down there under a blanket.", Dish = "Boil a farikål", DishLine = "Three hours. Don't lift the lid. Don't.", Party = "Fire in the yard · $60", PartyLine = "Everyone skied over. Two of them are still looking for the road." },
+            new EuroHome { Key = "tjuvholmen", Name = "Bryggekanten 7", Land = "oslo", Where = "Oslo, on the quay at Aker Brygge", What = "Glass penthouse with a ladder into the fjord", Price = 17500000, Style = "norwegian", No = 1,
+                About = "This is where they used to hang thieves, and now it costs two hundred thousand a square meter, so opinions differ on whether anything's changed.",
+                Buy = "I'll watch my pockets.", Night = "Masts clinking, and a sauna laughing somewhere on the water...", Morning = "God morgen! Somebody's swimming. It's January. They look happy.", Dish = "Peel shrimp for six", DishLine = "White bread, lemon, mayonnaise. There's no recipe. There's only patience.", Party = "Candles on the balcony · $60", PartyLine = "They all brought the same bottle. Somebody at the shop's having a good night." },
+            new EuroHome { Key = "lokka", Name = "Thorvald Meyers gate 41", Land = "oslo", Where = "Oslo, Grünerløkka", What = "Factory girl's flat, now with better coffee", Price = 3900000, Style = "norwegian", No = 2,
+                About = "In 1890 eleven people lived here and worked at the sail mill. There's a pencil line on the doorframe for each child. The shortest one says Alma.",
+                Buy = "Alma's line stays.", Night = "The last tram, a bicycle bell, and then nothing at all...", Morning = "God morgen! The bakery downstairs says it's ready when you are.", Dish = "Bake skoleboller", DishLine = "A thumb in the middle, then the custard. Then eat the crooked ones.", Party = "Records and candles · $60", PartyLine = "Shoes in a pile by the door, up to the handle. That's a good one." },
             new EuroHome { Key = "burj", Name = "Burj Khalifa, floor 108", Land = "dubai", Where = "Dubai, in the tallest building there is", What = "Corner residence above the clouds", Price = 62000000, Style = "dubai", No = 0,
                 About = "In summer the sun sets twice: once for the street, and once for you, four minutes later. On foggy mornings only eleven roofs stick out, and they're all lower than your kitchen.",
                 Buy = "I'll take the one above the weather.", Night = "The fountain, very small, very far down...", Morning = "Good morning! The clouds are doing the street today.", Dish = "Cook saffron rice with lamb", DishLine = "Seven spices. The eighth is patience.", Party = "Watch the second sunset · $60", PartyLine = "Everyone ran for the elevator to see it again. It worked." },
@@ -556,6 +565,39 @@ namespace PocketPet
                 {
                     new Dish { Name = "Bread with tomato and anchovies", Cost = 5, Minutes = 6, Gain = 38, Too = 10, Sit = false, Line = "Rub the tomato till there is nothing left but skin." },
                     new Dish { Name = "Bocadillo with potato omelette", Cost = 6, Minutes = 6, Gain = 46, Too = 10, Sit = false, Line = "Half a meter of bread. It is a snack." },
+                },
+            },
+            ["norway"] = new Dictionary<string, Dish[]>
+            {
+                ["vaffel"] = new[]
+                {
+                    new Dish { Name = "Heart waffle with brown cheese", Cost = 7, Minutes = 6, Gain = 30, Too = 20, Sit = false, Line = "Five hearts, one slice of cheese that tastes of caramel and goat. Fold it. Never cut it.", Done = "You have become a person with opinions about brown cheese." },
+                    new Dish { Name = "Black coffee, refilled without asking", Cost = 5, Minutes = 6, Gain = 12, Too = 22, Sit = true, Line = "They drink nine kilos of it a year each. You can hear it." },
+                },
+                ["polse"] = new[]
+                {
+                    new Dish { Name = "Hot dog in a potato flatbread", Cost = 5, Minutes = 4, Gain = 30, Too = 14, Sit = false, Line = "Raw onion, fried onion, mustard, shrimp salad. Yes, shrimp salad." },
+                    new Dish { Name = "The one wrapped in bacon", Cost = 7, Minutes = 4, Gain = 38, Too = 16, Sit = false, Line = "It is midnight food, and it is not midnight. Nobody is judging." },
+                },
+                ["reker"] = new[]
+                {
+                    new Dish { Name = "A bag of shrimp on the quay", Cost = 19, Minutes = 16, Gain = 40, Too = 24, Sit = true, Line = "You peel them yourself, one by one, and throw the shells to the gulls, and it takes the whole evening. That is the point.", Done = "Your fingers will smell of this until Thursday." },
+                    new Dish { Name = "Fish soup with everything in it", Cost = 17, Minutes = 12, Gain = 48, Too = 16, Sit = true, Line = "Cream, dill, salmon, and a mussel that opened just for you." },
+                },
+                ["farikal"] = new[]
+                {
+                    new Dish { Name = "Mutton in cabbage", Cost = 21, Minutes = 14, Gain = 60, Too = 14, Sit = true, Line = "Mutton, cabbage, pepper, water. Four things and three hours. It is the national dish and they voted on it twice." },
+                    new Dish { Name = "Meatballs in brown gravy", Cost = 18, Minutes = 12, Gain = 56, Too = 16, Sit = true, Line = "With lingonberries and a pile of potatoes you could ski off." },
+                },
+                ["skolebolle"] = new[]
+                {
+                    new Dish { Name = "School bun with custard and coconut", Cost = 4, Minutes = 4, Gain = 26, Too = 20, Sit = false, Line = "Named after what mothers put in lunch boxes. Lucky, lucky children." },
+                    new Dish { Name = "Cinnamon knot, warm", Cost = 4, Minutes = 4, Gain = 24, Too = 18, Sit = false, Line = "It uncurls. You follow it round to the middle, where it is best." },
+                },
+                ["laks"] = new[]
+                {
+                    new Dish { Name = "Salmon on rye with egg", Cost = 15, Minutes = 8, Gain = 42, Too = 14, Sit = true, Line = "It was in the fjord on Tuesday." },
+                    new Dish { Name = "Cured salmon with mustard sauce", Cost = 18, Minutes = 10, Gain = 46, Too = 18, Sit = true, Line = "Two days under dill, sugar and salt, with a brick on top. The brick matters." },
                 },
             },
             ["portugal"] = new Dictionary<string, Dish[]>

@@ -11,7 +11,7 @@ namespace PocketPet
     /// Every block throws its own dice, so changing one never moves another.
     public abstract partial class EuroCity
     {
-        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples(), new Gothenburg(), new Malmo(), new Copenhagen(), new Paris(), new Riviera(), new Chamonix(), new London(), new Edinburgh(), new Inverness(), new Dublin(), new Tokyo(), new Hakone(), new Amsterdam(), new Brussels(), new Bruges(), new Antwerp(), new Berlin(), new Hamburg(), new Munich(), new Garmisch(), new Zurich(), new Zermatt(), new Vienna(), new Salzburg(), new Prague(), new Budapest(), new Warsaw(), new Krakow(), new NewYork(), new Dubai(), new Barcelona(), new Madrid(), new Seville(), new Ibiza(), new Lisbon(), new Porto() };
+        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples(), new Gothenburg(), new Malmo(), new Copenhagen(), new Paris(), new Riviera(), new Chamonix(), new London(), new Edinburgh(), new Inverness(), new Dublin(), new Tokyo(), new Hakone(), new Amsterdam(), new Brussels(), new Bruges(), new Antwerp(), new Berlin(), new Hamburg(), new Munich(), new Garmisch(), new Zurich(), new Zermatt(), new Vienna(), new Salzburg(), new Prague(), new Budapest(), new Warsaw(), new Krakow(), new NewYork(), new Dubai(), new Barcelona(), new Madrid(), new Seville(), new Ibiza(), new Lisbon(), new Porto(), new Oslo() };
         public static EuroCity Of(string land) => All.Find(c => c.Id == land);
 
         // ---------- What each city says about itself ----------
@@ -226,6 +226,7 @@ namespace PocketPet
                 foreach (var (r, m) in parts)
                 {
                     bool flat = true; for (int i = 0; i <= 8 && flat; i++) for (int j = 0; j <= 8; j++) if (Mathf.Abs(Height(Mathf.Lerp(r.xMin + 0.01f, r.xMax - 0.01f, i / 8f), Mathf.Lerp(r.yMin + 0.01f, r.yMax - 0.01f, j / 8f))) > 0.01f && StationGround(Mathf.Lerp(r.xMin + 0.01f, r.xMax - 0.01f, i / 8f), Mathf.Lerp(r.yMin + 0.01f, r.yMax - 0.01f, j / 8f)) < 0) { flat = false; break; }
+                    if (flat && m == null && FineFloor) { for (float u = r.xMin + 4; u < r.xMax && flat; u += cell) for (float v = r.yMin + 4; v < r.yMax; v += cell) if (Cover(u, v, 0) != grass) { flat = false; break; } }
                     if (flat) { foreach (var q in Without(r, wet)) K(r.center.x, r.center.y).Ground(m ?? grass, L.R(q.xMin, q.yMin, q.xMax, q.yMax), 0, m == null ? 0.1f : 0.5f); continue; }
                     // Rolling ground: corners are taken just inside each square, so a cutting has straight sides.
                     var k = K(r.center.x, r.center.y); float u1 = 0, v1 = 0;
@@ -241,6 +242,8 @@ namespace PocketPet
         }
 
         /// What a slope inside the city is made of, null for paving.
+        /// Level ground outside the streets also asks Cover what it's made of, square by square.
+        protected virtual bool FineFloor => false;
         protected virtual Material CityCover(float x, float z, float slope) => null;
         /// What grows on a slope outside the city.
         protected virtual Material Cover(float x, float z, float slope) => slope > 0.8f ? stone : grass;

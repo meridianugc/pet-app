@@ -165,6 +165,11 @@ namespace PocketPet
         {
             const int n = 12; Vector3 A(float x, float y, float z) => at + q * new Vector3(x, y, z);
             float W(float t) => wide / 2 * Mathf.Max(sharp, Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp(t * 0.94f + 0.03f, 0, 1)), 0.62f)); float Y(float t) => high + bow * Mathf.Pow(Mathf.Clamp01((t - 0.55f) / 0.45f), 2.4f) + stern * Mathf.Pow(Mathf.Clamp01((0.45f - t) / 0.45f), 2.4f);
+            // The stem: the sides run on until they meet. The stern: a flat board.
+            {
+                float w = W(1), y = Y(1), z = len / 2, g = 0.55f, p = w * 0.95f; Vector3 foot = A(0, -0.25f, z * 0.94f + p * g), tip = A(0, y, z + p); k.Quad(hull, A(w * g, -0.25f, z * 0.94f), A(w, y, z), tip, foot, Vector2.zero, Vector2.up, Vector2.one, Vector2.right); k.Quad(hull, foot, tip, A(-w, y, z), A(-w * g, -0.25f, z * 0.94f), Vector2.right, Vector2.one, Vector2.up, Vector2.zero);
+                k.Tri(deck, A(-w * 0.94f, y - high * 0.22f, z), A(0, y - high * 0.22f, z + p * 0.94f), A(w * 0.94f, y - high * 0.22f, z), Vector2.zero, Vector2.up, Vector2.right); foreach (int e in new[] { -1, 1 }) k.Tube(deck, A(e * w, y, z), tip, wide * 0.02f + 0.012f, 4, false); w = W(0); y = Y(0); k.Quad(hull, A(-w * g, -0.25f, -z * 0.94f), A(-w, y, -z), A(w, y, -z), A(w * g, -0.25f, -z * 0.94f), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); k.Tube(deck, A(-w, y, -z), A(w, y, -z), wide * 0.02f + 0.012f, 4, false);
+            }
             for (int i = 0; i < n; i++)
             {
                 float t0 = i / (float)n, t1 = (i + 1) / (float)n, z0 = (t0 - 0.5f) * len, z1 = (t1 - 0.5f) * len, w0 = W(t0), w1 = W(t1), y0 = Y(t0), y1 = Y(t1), f = 0.55f;

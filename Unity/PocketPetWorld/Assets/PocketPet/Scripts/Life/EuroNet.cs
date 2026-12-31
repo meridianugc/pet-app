@@ -62,6 +62,7 @@ namespace PocketPet
             City("Madrid", "Madrid Chamartín", "MADRID CHAMARTÍN", "madrid", "Spain", -3.70f, 40.42f); City("Seville", "Sevilla Santa Justa", "SEVILLA SANTA JUSTA", "seville", "Spain", -5.98f, 37.39f); City("Ibiza", "Ibiza", "IBIZA", "ibiza", "Spain", 1.43f, 38.91f);
             City("Lisbon", "Lisboa Santa Apolónia", "LISBOA SANTA APOLÓNIA", "lisbon", "Portugal", -9.14f, 38.72f);
             City("Porto", "Porto São Bento", "PORTO SÃO BENTO", "porto", "Portugal", -8.61f, 41.15f);
+            City("Oslo", "Oslo Sentralstasjon", "OSLO S", "oslo", "Norway", 10.75f, 59.91f);
             City("Dubai", "Dubai", "DUBAI", "dubai", "Emirates", 55.27f, 25.2f);
             City("New York", "New York", "NEW YORK", "newyork", "USA", -73.98f, 40.75f);      // no trains to anywhere else: the rides are all underneath
             // The looks are named from A to B.
@@ -78,6 +79,8 @@ namespace PocketPet
             Run("Stockholm", "Gothenburg", 181, 52, "woods", "plain");
             Run("Stockholm", "Malmö", 268, 64, "woods", "plain");
             Run("Stockholm", "Copenhagen", 315, 78, "woods", "plain", "sound");
+            Run("Gothenburg", "Oslo", 215, 38, "coast", "woods", "woods");         // about 3 h 35 along the coast and through the forest
+            Run("Stockholm", "Oslo", 330, 58, "woods", "plain", "woods");          // about 5 h 30, lakes the whole way
             Run("Gothenburg", "Malmö", 150, 34, "coast", "plain");
             Run("Gothenburg", "Copenhagen", 210, 42, "coast", "sound");
             Run("Malmö", "Copenhagen", 38, 14, "sound");
