@@ -1,0 +1,71 @@
+ok    trains stand
+2.32 GB used in Stockholm
+ok    Stockholm: the phone finds a train to Copenhagen
+ok    Stockholm: it comes in
+ok    Stockholm: aboard
+ok    fare to Copenhagen taken
+into the dark after 20 s
+ok    crossing to Copenhagen
+Stockholm to Copenhagen: 83 s outside, longest frame 728 ms at 15 s, 286 over 50 ms, 3 frames a second, 2.02 GB
+ok    came out near Copenhagen
+ok    still in your seat
+ok    stands in Copenhagen
+ok    the clock moved 315 minutes, really 315
+ok    stepped off in Copenhagen
+ok    Copenhagen: the phone finds a train to Malmö
+ok    Copenhagen: it comes in
+ok    Copenhagen: aboard
+ok    fare to Malmö taken
+ok    crossing to Malmö
+Copenhagen to Malmö: 50 s outside, longest frame 343 ms at 0 s, 208 over 50 ms, 4 frames a second, 2.03 GB
+ok    came out near Malmö
+ok    still in your seat
+ok    stands in Malmö
+ok    the clock moved 38 minutes, really 38
+ok    stepped off in Malmö
+ok    Malmö: the phone finds a train to Gothenburg
+ok    Malmö: it comes in
+ok    Malmö: aboard
+ok    fare to Gothenburg taken
+ok    crossing to Gothenburg
+Malmö to Gothenburg: 53 s outside, longest frame 474 ms at 43 s, 160 over 50 ms, 3 frames a second, 2.05 GB
+ok    came out near Gothenburg
+ok    still in your seat
+ok    stands in Gothenburg
+ok    the clock moved 150 minutes, really 150
+ok    stepped off in Gothenburg
+ok    Gothenburg: the phone finds a train to Stockholm
+ok    Gothenburg: it comes in
+ok    Gothenburg: aboard
+ok    fare to Stockholm taken
+ok    crossing to Stockholm
+Gothenburg to Stockholm: 513 s outside, longest frame 1125 ms at 25 s, 816 over 50 ms, 2 frames a second, 2.12 GB
+ok    came out near Stockholm
+ok    still in your seat
+ok    stands in Stockholm
+ok    the clock moved 183 minutes, really 181
+ok    stepped off in Stockholm
+ok    Stockholm: the phone finds a train to Kiruna
+ok    Stockholm: it comes in
+ok    Stockholm: aboard
+ok    fare to Kiruna taken
+ok    crossing to Kiruna
+Stockholm to Kiruna: 260 s outside, longest frame 883 ms at 16 s, 600 over 50 ms, 2 frames a second, 2.19 GB
+ok    came out near Kiruna
+ok    still in your seat
+ok    stands in Kiruna
+ok    the clock moved 910 minutes, really 910
+ok    stepped off in Kiruna
+ok    Kiruna: the phone finds a train to Stockholm
+ok    Kiruna: it comes in
+ok    Kiruna: aboard
+ok    fare to Stockholm taken
+ok    crossing to Stockholm
+Kiruna to Stockholm: 494 s outside, longest frame 1362 ms at 1 s, 812 over 50 ms, 2 frames a second, 2.41 GB
+ok    came out near Stockholm
+ok    still in your seat
+ok    stands in Stockholm
+ok    the clock moved 910 minutes, really 910
+ok    stepped off in Stockholm
+2.42 GB used, 801 MB reserved at the end
+PASS
