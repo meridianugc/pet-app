@@ -14,7 +14,9 @@ namespace PocketPet
         /// Tour "westrace" (1460-1479): the same under the freeways of Los Angeles.
         IEnumerator WestMeets()
         {
-            var land = Abroad.Coast; westSteps.Clear(); westSteps.Push(BuildWest(land)); while (!westWhole && Advance(westSteps)) { } Abroad.Here = land; Save.abroad = "west"; land.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null; yield return null;
+            var land = Abroad.Coast; westSteps.Clear(); westSteps.Push(BuildWest(land)); while (!westWhole && Advance(westSteps)) { } Abroad.Here = land; Save.abroad = "west"; land.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null;
+            // You stand out there, or the game puts the West away again.
+            var at = West.W(14, 0, 57); at.y = Abroad.Level(at.x, at.z, 60); Abroad.Feet = at.y; You.Place(at, 0); yield return null;
         }
 
         IEnumerator NightShots(Func<string, float, IEnumerator> snap, string folder, bool races)
