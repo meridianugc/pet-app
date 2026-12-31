@@ -7,13 +7,13 @@ PASS  Harrow knows where they are
 PASS  Ruiz says yes  (5 of them)
 PASS  at Post Nine with four of them
 PASS  two people want a job
-PASS  you can talk to them  (handshake, Juno wants a job)
+PASS  you can talk to them  (handshake, Petra wants a job)
 PASS  they answer
 PASS  hired, and paid for  (6 on the payroll)
 PASS  six is all of them
 PASS  the dial for one of yours
 PASS  talking counts for something
-PASS  Ruiz takes Boone's place  (Dalton, Imani, Ruiz, Juno)
+PASS  Ruiz takes Boone's place  (Dalton, Imani, Ruiz, Petra)
 PASS  Vance is on a cot
 PASS  you can sit with her  (red-heart)
 PASS  somebody's boots by the flagpole
@@ -21,7 +21,7 @@ PASS  you can stand there  (candle)
 PASS  out with four again, Vance too  (Dalton, Vance, Boone, Imani)
 PASS  Imani is bleeding
 PASS  Vance goes to her
-PASS  and gets her up  (back on day 9)
+PASS  and gets her up  (back on day 8)
 PASS  you can put your hands on it  (red-heart)
 PASS  Dalton gets up  (trust 51)
 PASS  Boone doesn't
@@ -30,15 +30,15 @@ PASS  Vance pulls you up
 PASS  nobody dead or hurt gets in the truck  (Vance)
 PASS  Boone's boots are there too  (2)
 PASS  you wake up in the cell  (205.2, 0.0, 346.3)
-PASS  no way from in here to 204.5, 343.2
-PASS  no way from in here to 207, 343.2
+FAIL  no way from in here to 204.5, 343.2
+FAIL  no way from in here to 207, 343.2
 PASS  no way from in here to 209, 346.4
 PASS  the hook's in reach  (scissors, 204.4, 0.0, 347.0)
 PASS  your hands are free
 PASS  you can call him  (speech-balloon, 206.5, 0.0, 345.7)
 PASS  he comes over  (206.6, 0.0, 343.9)
 PASS  you've got him
-PASS  quietly  (0 heard it)
+FAIL  quietly  (6 heard it)
 PASS  the door's open
 PASS  you can walk to the crate
 PASS  your gun's back  (gun out True)
@@ -52,4 +52,4 @@ INFO  3 of 3 on their feet
 PASS  out together
 PASS  home again
 PASS  no errors  (0)
-1 FAILED
+4 FAILED

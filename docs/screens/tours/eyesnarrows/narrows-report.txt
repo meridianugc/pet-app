@@ -20,20 +20,20 @@ PASS  they come at night
 PASS  shot often enough, it goes up outside
 PASS  the gate held through four waves  (4 waves)
 PASS  and in the morning it's still yours  ($7200)
-INFO  the pass came in in 3757 ms, longest step 8 ms (pass)
+INFO  the pass came in in 5136 ms, longest step 7 ms (pass)
 PASS  you're in the Narrows
-INFO  3000-roadblock: 355 draw calls, 496718 triangles, you at 66.0, 0.0, 14.0, 0.0 m off
-INFO  3001-the-first-bend: 324 draw calls, 409384 triangles, you at 84.0, 0.0, 80.0, 0.0 m off
-INFO  3002-village: 307 draw calls, 380706 triangles, you at 118.0, 0.0, 124.0, 0.0 m off
-INFO  3003-well: 584 draw calls, 586008 triangles, you at 158.4, 0.0, 143.6, 0.0 m off
-INFO  3004-farm: 550 draw calls, 773346 triangles, you at 230.0, 0.0, 76.0, 0.0 m off
+INFO  3000-roadblock: 356 draw calls, 496874 triangles, you at 66.0, 0.0, 14.0, 0.0 m off
+INFO  3001-the-first-bend: 313 draw calls, 389918 triangles, you at 84.0, 0.0, 80.0, 0.0 m off
+INFO  3002-village: 311 draw calls, 389780 triangles, you at 118.0, 0.0, 124.0, 0.0 m off
+INFO  3003-well: 560 draw calls, 584522 triangles, you at 158.4, 0.0, 143.6, 0.0 m off
+INFO  3004-farm: 526 draw calls, 770580 triangles, you at 230.0, 0.0, 76.0, 0.0 m off
 INFO  3005-camp: 124 draw calls, 161407 triangles, you at 104.0, 0.0, 247.0, 0.0 m off
 INFO  3006-cave: 95 draw calls, 121624 triangles, you at 88.4, 0.0, 278.5, 0.0 m off
-INFO  3007-in-the-cave: 753 draw calls, 675152 triangles, you at 84.6, 0.0, 293.5, 0.0 m off
-INFO  3008-bridge: 117 draw calls, 143418 triangles, you at 252.1, 0.0, 291.2, 0.0 m off
-INFO  3009-bowl: 116 draw calls, 145919 triangles, you at 284.0, 0.0, 214.0, 0.0 m off
-INFO  3010-north: 464 draw calls, 346619 triangles, you at 206.0, 0.0, 330.0, 0.0 m off
-PASS  never more to draw than a phone can take  (753 draw calls, 773346 triangles)
+INFO  3007-in-the-cave: 721 draw calls, 658916 triangles, you at 84.6, 0.0, 293.5, 0.0 m off
+INFO  3008-bridge: 121 draw calls, 152524 triangles, you at 252.1, 0.0, 291.2, 0.0 m off
+INFO  3009-bowl: 117 draw calls, 148667 triangles, you at 284.0, 0.0, 214.0, 0.0 m off
+INFO  3010-north: 439 draw calls, 343833 triangles, you at 206.0, 0.0, 330.0, 0.0 m off
+PASS  never more to draw than a phone can take  (721 draw calls, 770580 triangles)
 PASS  a way from south to town  (151 steps, ends 0.7 m off)
 PASS  a way from town to bowl  (125 steps, ends 0.7 m off)
 PASS  a way from bowl to cave3  (367 steps, ends 0.3 m off)
