@@ -2,11 +2,11 @@ PASS  a save starts in the middle
 PASS  the slider is up
 PASS  you can still drive under it
 PASS  calm is set  (-1.00)
-       calm: half a thumb turns 22.0 degrees a second at 27 mph, 6.2 at 100; all the way 54.7 and 14.6; wheels all the way over after 0.28 s
+       calm: half a thumb turns 17.4 degrees a second at 27 mph, 4.9 at 100; all the way 40.7 and 10.8; wheels all the way over after 0.28 s
 PASS  normal is set  (0.00)
-       normal: half a thumb turns 45.2 degrees a second at 27 mph, 12.6 at 100; all the way 66.4 and 17.7; wheels all the way over after 0.15 s
+       normal: half a thumb turns 35.0 degrees a second at 27 mph, 9.7 at 100; all the way 49.7 and 13.2; wheels all the way over after 0.15 s
 PASS  quick is set  (1.00)
-       quick: half a thumb turns 76.4 degrees a second at 27 mph, 21.3 at 100; all the way 80.3 and 21.4; wheels all the way over after 0.10 s
+       quick: half a thumb turns 57.4 degrees a second at 27 mph, 16.0 at 100; all the way 60.2 and 16.0; wheels all the way over after 0.10 s
 PASS  half a thumb: calm under normal under quick at 27 mph
 PASS  all the way over turns tighter too at 27 mph
 PASS  half a thumb: calm under normal under quick at 100 mph
