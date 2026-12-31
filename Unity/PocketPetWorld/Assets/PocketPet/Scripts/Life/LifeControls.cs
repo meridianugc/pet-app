@@ -122,7 +122,7 @@ namespace PocketPet
             Show(mainImg, letGo || big && !fistsOn && !BigTaken);
             NearTick(big && !fistsOn && !BigTaken && You.Current == null && !Hud.OnBike);
 
-            bool armed = combatUi.gameObject.activeSelf && !gunOut && !fistsOn;
+            bool armed = combatUi.gameObject.activeSelf && !gunOut && !fistsOn && !lakeNoGun;
             Show(gunImg, armed);
             if (armed)
             {
