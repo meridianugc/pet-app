@@ -60,7 +60,7 @@ namespace PocketPet
             You.Leaper = LeapMove;
         }
 
-        bool CanJump => OnFootFree && !OnLadder && !HandsBusy && (!gunOut || InKarsaCity && Rooftops.On != null) && !garageRide && !dying && You.Bike == null && !(You.Swim != null && You.Swim.Swimming);
+        bool CanJump => OnFootFree && !towerRide && !Hud.StickAway && !OnLadder && !HandsBusy && (!gunOut || InKarsaCity && Rooftops.On != null) && !garageRide && !dying && You.Bike == null && !(You.Swim != null && You.Swim.Swimming);
 
         void Jump()
         {
@@ -153,6 +153,7 @@ namespace PocketPet
             if (Town.I == null || Deployed && !(InKarsaCity && Rooftops.On != null) || InTower) return false;
             var me = Flat(You.transform.position); var dir = You.Heading;
             if (Rooftops.On != null) return Rooftops.On.Mapped ? FindLanding(me, dir, out h) : FindEdge(me, dir, out h);
+            if (AirHouse.At(me) != null) return false;      // its rails and counters keep you where the floor is
             const float S = 0.1f;
             float reach = LeapReach, near = -1, far = -1; bool fence = false;
             var at = me;
@@ -178,7 +179,7 @@ namespace PocketPet
             bool outside = garage != null && ParkingGarage.At(me + dir * far) == null;
             float feet = SandFeet.Ground(me);
             float past = outside && feet > 1 ? 1.5f : 0.4f;
-            var land = me + dir * (far + past);
+            var land = me + dir * (far + past); if (AirHouse.At(land) != null) return false;
             if (!FeetOk(me + dir * far, land, out _)) return false;
             h = new Hurdle { From = me, Dir = dir, Near = near, Far = far, Land = land };
             h.Drop = feet - SandFeet.Ground(land);
@@ -247,7 +248,7 @@ namespace PocketPet
         bool CarAhead(Vector3 me, Vector3 dir, float reach, out Hurdle h)
         {
             h = default;
-            if (Inside || Basement.Here != null) return false;
+            if (Inside || Basement.Here != null || Lab.Down || Vessel.Here != null) return false;
             float best = reach; bool any = false;
             foreach (var c in FightMap.CarsNear(new Vector3(me.x, SandFeet.Ground(me), me.z), reach + 1))
             {

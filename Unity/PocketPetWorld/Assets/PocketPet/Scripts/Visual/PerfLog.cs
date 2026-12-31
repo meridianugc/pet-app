@@ -51,6 +51,7 @@ namespace PocketPet
         [DllImport("__Internal")] static extern int PocketPetBuildNumber();
         [DllImport("__Internal")] static extern void PocketPetShareSmallShapes(int share);
         [DllImport("__Internal")] static extern void PocketPetTidyShapes();
+        [DllImport("__Internal")] static extern void PocketPetShapeGoes(int points, int indexes);
         [DllImport("__Internal")] static extern long PocketPetSmallShapes(int what);
         [DllImport("__Internal")] static extern double PocketPetChipWorked();
         [DllImport("__Internal")] static extern int PocketPetPassesLook(int start);
@@ -60,6 +61,7 @@ namespace PocketPet
         static int PocketPetPassesRead(int pictures, byte[] words, int room) => 0;
         static void PocketPetShareSmallShapes(int share) { }
         static void PocketPetTidyShapes() { }
+        static void PocketPetShapeGoes(int points, int indexes) { }
         static long PocketPetSmallShapes(int what) => 0;
         static double PocketPetChipWorked() => 0;
         static long PocketPetMemoryGraphics() => 0;
@@ -132,11 +134,15 @@ namespace PocketPet
             }
         }
 
+        /// A shape about to go to the graphics chip that ShapeShelf will put away again: kept apart from the ones that stay,
+        /// or a few of those would hold on to nearly every shared block (TestFlight 468: 378 MB of blocks for 139 in use).
+        public static void ComesAndGoes(int points, int indexes) => PocketPetShapeGoes(points, indexes);
+
         static string SmallShapes()
         {
             PocketPetTidyShapes();
             if (PocketPetSmallShapes(2) + PocketPetSmallShapes(4) == 0) return "";
-            return $"SMALL SHAPES {(sharing ? "in shared blocks" : "on their own")}: {PocketPetSmallShapes(0) * 4} MB of blocks, {PocketPetSmallShapes(1) >> 20} MB of it in use; so far {PocketPetSmallShapes(2)} shared, {PocketPetSmallShapes(3) >> 20} MB of empty pages saved; {PocketPetSmallShapes(4)} on their own, {PocketPetSmallShapes(5) >> 20} MB empty; no room {PocketPetSmallShapes(6)} times";
+            return $"SMALL SHAPES {(sharing ? "in shared blocks" : "on their own")}: {PocketPetSmallShapes(0)} MB of blocks, {PocketPetSmallShapes(1) >> 20} MB of it in use; so far {PocketPetSmallShapes(2)} shared, {PocketPetSmallShapes(3) >> 20} MB of empty pages saved; {PocketPetSmallShapes(4)} on their own, {PocketPetSmallShapes(5) >> 20} MB empty; no room {PocketPetSmallShapes(6)} times; {PocketPetSmallShapes(7)} known to come and go, in {PocketPetSmallShapes(9)} MB with {PocketPetSmallShapes(8) >> 20} in use; besides those {PocketPetSmallShapes(10) >> 20} MB in {PocketPetSmallShapes(11)} buffers and {PocketPetSmallShapes(12) >> 20} MB in {PocketPetSmallShapes(13)} blocks of the engine's own; far view {ShapeShelf.FarPieces} pieces, {ShapeShelf.FarBytes >> 20} MB";
         }
 
         public static float UsedGb => PocketPetMemoryUsed() / 1073741824f;

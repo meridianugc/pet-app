@@ -21,7 +21,7 @@ namespace PocketPet
             string Mem() => PerfLog.UsedGb.ToString("0.00") + " GB, " + PerfLog.Split(); string Drawn() => $"draws {draws.LastValue}, triangles {tris.LastValue / 1000}k";
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Save.wanted = 0; Save.heat = 0; Save.day = 23; Save.minute = 10 * 60 + 30; Rig.Bounds = Town.CamBounds;
 
-            FindSuitHome(); Note($"stands at {suitHome} facing {suitHomeYaw:0}, blocked {Manor.Blocked(new Vector2(suitHome.x, suitHome.z))}"); var spot = suitHome + Quaternion.Euler(0, suitHomeYaw, 0) * Vector3.forward * 5; You.Place(new Vector3(spot.x, 0, spot.z), suitHomeYaw + 180); Rig.FollowTarget = You.transform; Rig.Snap();
+            Save.beachHomes[ManorHome] = 0; Lab.Yours = false; FindSuitHome(); Note($"stands at {suitHome} facing {suitHomeYaw:0}, blocked {Manor.Blocked(new Vector2(suitHome.x, suitHome.z))}"); var spot = suitHome + Quaternion.Euler(0, suitHomeYaw, 0) * Vector3.forward * 5; You.Place(new Vector3(spot.x, 0, spot.z), suitHomeYaw + 180); Rig.FollowTarget = You.transform; Rig.Snap();
             for (int i = 0; i < 40; i++) yield return null; Check("it's there", suit != null && suitThing != null); if (suit == null) yield break; suitHands = null;
             yield return snap("2400-in-the-court", 2);
             Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = null; Rig.Focus = suit.transform.position + Vector3.up * 1.1f; Rig.Yaw = suitHomeYaw + 150; Rig.Pitch = 6; Rig.Distance = 4.2f; Rig.Snap(); yield return snap("2401-close", 1.5f); Rig.Yaw = suitHomeYaw + 330; Rig.Snap(); yield return snap("2402-the-back", 1);
@@ -117,7 +117,7 @@ namespace PocketPet
             // Put on and off a few times, then walk away: nothing may stay behind.
             for (int i = 0; i < 3 && suitThing != null; i++) { WearSuit(); for (int k = 0; k < 6; k++) yield return null; LeaveSuit(); for (int k = 0; k < 4; k++) yield return null; } Note("after three more times: " + Mem());
             var away = suitHome + new Vector3(0, 0, 160); You.Place(new Vector3(away.x, 0, away.z), 0); Rig.Snap(); float gone = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - gone < 45) yield return null; { var op = Resources.UnloadUnusedAssets(); while (!op.isDone) yield return null; GC.Collect(); yield return null; }
-            Check("it's put away when you leave", suit == null && !Beyond.Built); Note("walked away: " + Mem()); Note(failed == 0 ? "ALL PASS" : failed + " FAILED");
+            Check("it's put away when you leave", suit == null && !Beyond.Built); Note("walked away: " + Mem()); Note(Inventory.Take()); Note(failed == 0 ? "ALL PASS" : failed + " FAILED");
         }
     }
 }

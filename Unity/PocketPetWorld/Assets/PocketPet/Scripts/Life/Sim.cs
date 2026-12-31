@@ -23,7 +23,7 @@ namespace PocketPet
         public readonly List<Job> Queue = new List<Job>();
         public Job Current => Queue.Count > 0 ? Queue[0] : null;
         public bool Driving;               // joystick mode
-        public Vector3 Head => transform.position + Vector3.up * (ParkingGarage.FootY + (Lying ? 0.9f : Sitting ? 1.45f : 2.0f));
+        public Vector3 Head => transform.position + Vector3.up * ((transform.position.y > 1.2f ? 0 : ParkingGarage.FootY) + (Lying ? 0.9f : Sitting ? 1.45f : 2.0f));
         public bool Sitting, Lying;
         public event System.Action<Job> Started, Finished;
         public float IdleTime;
@@ -162,6 +162,7 @@ namespace PocketPet
             path.Clear(); tapped = byRoute = false;
             // Up on a roof: straight across it, or not at all.
             if (Rooftops.On != null) { if (ClearTo(target)) path.Add(new Vector3(target.x, 0, target.z)); return; }
+            if (Vessel.Here != null) { var about = Vessel.Route(transform.position, new Vector3(target.x, 0, target.z)); if (about != null) { path.AddRange(about); byRoute = true; return; } }
             var g = Grid;
             var from = HouseGrid.ToCell(transform.position);
             var to = HouseGrid.ToCell(target);
@@ -538,6 +539,22 @@ namespace PocketPet
             var from = HouseGrid.ToCell(transform.position);
             var to = HouseGrid.ToCell(next + dir * 0.25f);
             bool inGrid = !InTown(next) && Rooftops.On == null;
+            // About a ship: only her own decks, stairs and walls count, and the ground's rules where a gangway ends. Her
+            // walls already keep your body clear, so a short look ahead does: stairs and doors aboard are narrow.
+            if (Vessel.Here != null && Rooftops.On == null)
+            {
+                const float Ahead = 0.1f; var at = transform.position;
+                bool Go(Vector3 to3)
+                {
+                    var d = to3 - at; d.y = 0; int n = Mathf.Max(1, Mathf.CeilToInt(d.magnitude / 0.08f));
+                    for (int i = 1; i <= n; i++) { var p = at + d * ((float)i / n); var w = Vessel.Walk(at, p); if (w == Vessel.Step.No || w == Vessel.Step.Ashore && !(InTown(p) ? Town.I == null || Town.I.StepOk(at, p) : Grid.Walkable(HouseGrid.ToCell(p)))) return false; }
+                    return true;
+                }
+                if (Go(next + dir * Ahead)) return step; var ox = new Vector3(step.x, 0, 0); var oz = new Vector3(0, 0, step.z); var on = Vector3.zero;
+                if (Go(at + ox + new Vector3(Mathf.Sign(step.x) * Ahead, 0, 0))) on += ox; if (Go(at + on + oz + new Vector3(0, 0, Mathf.Sign(step.z) * Ahead))) on += oz; return on;
+            }
+            // Onto a gangway from a naval pier.
+            if (inGrid && Vessel.Walk(transform.position, next + dir * 0.25f) == Vessel.Step.Fine) return step;
             if (!inGrid && Town.I != null)
             {
                 if (ClearTo(next + dir * 0.25f)) return step;
@@ -699,7 +716,7 @@ namespace PocketPet
         void Footstep()
         {
             string surface = home.IsInside(transform.position) ? (home.RoomName(transform.position) == "Bedroom" ? "carpet" : "wood") : (transform.position.z < -7 || Mathf.Abs(transform.position.x - 5.5f) < 0.6f ? "concrete" : "grass");
-            if (!home.IsInside(transform.position) && Season.DeepAt(transform.position) > 0.22f && !Town.RoomAt(transform.position, out _, out _)) surface = "snow";
+            if (!home.IsInside(transform.position) && Season.DeepAt(transform.position) > 0.22f && !Town.RoomAt(transform.position, out _, out _) && AirHouse.At(transform.position) == null) surface = "snow";
             var clip = Resources.Load<AudioClip>("PocketPet/Audio/footstep_" + surface + "_00" + Random.Range(0, 5));
             if (clip != null) feet.PlayOneShot(clip, 0.5f);
         }

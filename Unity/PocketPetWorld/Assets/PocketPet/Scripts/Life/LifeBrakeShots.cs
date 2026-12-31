@@ -43,7 +43,7 @@ namespace PocketPet
             for (int i = 0; i < Car.Lineup.Length; i++)
             {
                 Save.car = i; Fit(0); yield return Stop(60, true); float stock = feet; Fit(3); yield return Stop(60, true); float all = feet; float far = 0; if (MyCar.Spec.TopSpeed * 2.237f > 125) { yield return Stop(120, true); far = feet; }
-                Check(stock < 125 && all < 75 && all < stock * 0.85f && far < 260, Car.Lineup[i].Full + ": from 60 in " + stock.ToString("0") + " ft stock, " + all.ToString("0") + " with everything" + (far > 0 ? ", " + far.ToString("0") + " from 120" : ""));
+                float goal = Car.Lineup[i].Figures.Stop60 * 0.8f; Check(Mathf.Abs(stock - goal) < goal * 0.08f && all < 75 && all < stock * 0.85f && far < 260, Car.Lineup[i].Full + ": from 60 in " + stock.ToString("0") + " ft stock (the real one " + Car.Lineup[i].Figures.Stop60 + "), " + all.ToString("0") + " with everything" + (far > 0 ? ", " + far.ToString("0") + " from 120" : ""));
             }
             // Letting go of the brake gives the gas back, and holding the brake at a standstill still backs up.
             Fit(0); MyCar.transform.SetPositionAndRotation(line, Quaternion.Euler(0, 90, 0)); MyCar.Stop(); Dash.ShotGas = 1; Dash.ShotBrake = true; for (int i = 0; i < 20; i++) yield return null; float held = MyCar.Speed; Dash.ShotBrake = false; for (int i = 0; i < 60; i++) yield return null;

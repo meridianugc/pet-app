@@ -42,6 +42,8 @@ namespace PocketPet
 
         // ---------- In and out ----------
 
+        /// Off until its opening mission is tested from start to end: nobody can walk in half way.
+        static readonly bool MineOpen = false;
         void GoToMine()
         {
             if (mineBusy || Deployed || InMine) return;

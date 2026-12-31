@@ -82,7 +82,7 @@ namespace PocketPet
             van = Car.Spawn(Town.transform, spec, vanA, Quaternion.LookRotation(vanB - vanA + Vector3.forward * 1e-4f).eulerAngles.y, "van", 2.3f);
             van.Ai = true;
             // Steel plates on the sides so it reads as armored.
-            foreach (var x in new[] { -1.17f, 1.17f })
+            foreach (var x in new[] { -0.96f, 0.96f })
                 Shapes.Box(van.transform, new Vector3(x, 1.05f, -0.4f), new Vector3(0.05f, 0.9f, 2.6f), Shapes.Mat(Shapes.Hex("#5B6270"), 0.6f), "Armor plate");
             vanStopped = false;
             vanUntil = Time.time + 300;

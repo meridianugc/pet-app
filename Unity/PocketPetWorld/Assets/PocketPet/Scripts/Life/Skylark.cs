@@ -36,16 +36,16 @@ namespace PocketPet
         public Vector3[] Reach => Big ? bigEdges : Dark ? BlackJet.Edges : Twin ? TwinEdges : Edges;
         /// Where the pilot looks from, and how much farther back the camera stands than behind the little one.
         public Vector3 Eyes => Big ? Air.Eye : Dark ? BlackJet.Eye : Eye;
-        public float Size => Big ? 3.3f : Dark ? 1.75f : Twin ? 1.42f : 1;
-        public float Middle => Big ? 4.6f : Twin || Dark ? 2.4f : 1.9f;
+        public float Size => Big ? Mathf.Max(1, 0.083f * Mathf.Max(Air.S.Length, Air.S.Span * 2)) : Dark ? 1.75f : Twin ? 1.42f : 1;
+        public float Middle => Big ? Air.S.Belly + Air.S.Tall * 0.82f : Twin || Dark ? 2.4f : 1.9f;
         /// The lamp in the nose, for night landings.
         public void Beam(bool on)
         {
             if (beam == null)
             {
                 if (!on) return;
-                beam = new GameObject("Landing light").AddComponent<Light>(); beam.transform.SetParent(transform, false); beam.transform.localPosition = Big ? new Vector3(0, 1.1f, 16) : Dark ? new Vector3(0, 1.0f, 5.5f) : Twin ? new Vector3(0, 0.9f, 2.8f) : new Vector3(0, 1.1f, 3.0f); beam.transform.localRotation = Quaternion.Euler(7, 0, 0);
-                beam.type = LightType.Spot; beam.spotAngle = 34; beam.innerSpotAngle = 12; beam.range = Big ? 260 : 170; beam.intensity = 26; beam.color = Shapes.Hex("#FFF3DC"); beam.shadows = LightShadows.None;
+                beam = new GameObject("Landing light").AddComponent<Light>(); beam.transform.SetParent(transform, false); beam.transform.localPosition = Big ? new Vector3(0, Air.S.Belly * 0.85f, Air.S.NoseD * 0.82f) : Dark ? new Vector3(0, 1.0f, 5.5f) : Twin ? new Vector3(0, 0.9f, 2.8f) : new Vector3(0, 1.1f, 3.0f); beam.transform.localRotation = Quaternion.Euler(7, 0, 0);
+                beam.type = LightType.Spot; beam.spotAngle = 34; beam.innerSpotAngle = 12; beam.range = Big && Air.S.L > 0.6f ? 260 : 170; beam.intensity = 26; beam.color = Shapes.Hex("#FFF3DC"); beam.shadows = LightShadows.None;
                 lamp = Shapes.Ball(transform, beam.transform.localPosition + Vector3.forward * (Twin ? -0.1f : -0.12f), Twin ? 0.16f : 0.13f, Shapes.Glow(new Color(3, 2.9f, 2.6f)), "Landing lamp");
             }
             if (beam.enabled != on) { beam.enabled = on; lamp.SetActive(on); }
@@ -92,7 +92,7 @@ namespace PocketPet
         /// An airliner in an airline's colors.
         public static Skylark Build(Transform parent, Vector3 at, float yaw, AirSpec spec, Jet.Livery livery)
         {
-            var go = new GameObject(spec.Name); go.transform.SetParent(parent, false); go.transform.position = at; go.transform.rotation = Quaternion.Euler(0, yaw, 0);
+            var go = new GameObject(spec.Name); go.transform.SetParent(parent, false); go.transform.position = at; go.transform.rotation = Quaternion.Euler(-spec.Sit, yaw, 0);
             var s = go.AddComponent<Skylark>(); s.MakeBig(spec, livery); return s;
         }
 

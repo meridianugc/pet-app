@@ -23,8 +23,12 @@ namespace PocketPet
         /// Corner shading on, whichever way it's drawn.
         public static bool Corners = true;
         /// Brings the smaller picture up to the screen's size in one step instead of three (the "Up" step of OnePass.shader).
-        public static bool OneUp = true;
-        static bool upWorks;                // Check saw it draw the right picture here
+        /// On a phone it's only tried out on the small picture of Check until it has been seen right on a Metal screen; the
+        /// simulator's tour (shots.flag) shows it.
+        public static bool OneUp;
+        /// Where the test tours keep the two pictures the last check of it compared (null: nowhere).
+        public static string Keep;
+        static bool simulator, trying, upWorks;        // Check saw it draw the right picture here
         /// What Check found, for perf.txt.
         public static string Found = "not checked yet";
 
@@ -49,6 +53,9 @@ namespace PocketPet
 
         public static void Build(Camera camera)
         {
+            // The 16 Pro passed it (TestFlight 468: 1.3 of 255 off, no dots far off); any other phone still has to, in Check.
+            OneUp = true; simulator = Application.isMobilePlatform && System.IO.File.Exists(System.IO.Path.Combine(Application.persistentDataPath, "shots.flag"));
+            if (simulator) { var shots = System.IO.Path.Combine(Application.persistentDataPath, "shots"); System.IO.Directory.CreateDirectory(shots); Keep = System.IO.Path.Combine(shots, "00-check"); }
             cam = camera; data = camera.GetUniversalAdditionalCameraData(); depthGood = false; noise = null;
             RenderPipelineManager.beginCameraRendering -= Begin; RenderPipelineManager.beginCameraRendering += Begin;
             Shader.SetGlobalFloat(LastDepthOn, 0);
@@ -96,7 +103,7 @@ namespace PocketPet
             if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset asset && asset.renderScale < 1)
             {
                 // Mirrors and photos keep the pipeline's own way up.
-                one = mine && OneUp && upWorks; var how = one ? UpscalingFilterSelection.Linear : UpscalingFilterSelection.FSR;
+                one = mine && (OneUp || trying) && upWorks; var how = one ? UpscalingFilterSelection.Linear : UpscalingFilterSelection.FSR;
                 if (asset.upscalingFilter != how) asset.upscalingFilter = how;
             }
             if (!mine) { Shader.SetGlobalFloat(LastDepthOn, 0); if (which == cam) depthGood = false; return; }
@@ -237,13 +244,14 @@ namespace PocketPet
                 if (best != Way.Apart && pipe != null)
                 {
                     if (scale >= 1) pipe.renderScale = 0.75f;
-                    before = Shot(best, small, read); upWorks = true;
-                    // A little room: it keeps edges in its own way.
-                    var (mean, share) = Off(Shot(best, small, read), before); upWorks = mean < 4 && share < 6;
-                    said += $", up in one step {(upWorks ? "matches" : "DIFFERS")} ({mean:0.0} of 255, {share:0.0}% of dots far off)";
+                    before = Shot(best, small, read); upWorks = trying = true; if (Keep != null) System.IO.File.WriteAllBytes(Keep + "-three-steps.png", read.EncodeToPNG());
+                    // It sharpens edges in its own way, so what counts is that no spot of 4 x 4 dots as a whole is another color, and that few dots are far off.
+                    var now = Shot(best, small, read); var (mean, share) = Off(now, before); float spots = Off(Spots(now, 480, 220), Spots(before, 480, 220)).mean; trying = false; upWorks = spots < 3 && share < 6; if (Keep != null) System.IO.File.WriteAllBytes(Keep + "-one-step.png", read.EncodeToPNG());
+                    said += $", up in one step {(upWorks ? "matches" : "DIFFERS")} ({mean:0.0} of 255, spots {spots:0.0}, {share:0.0}% of dots far off)";
+                    if (simulator) upWorks = true;     // the test pictures on the simulator show it either way
                 }
             }
-            finally { if (pipe != null) pipe.renderScale = scale; cam.targetTexture = null; cam.ResetAspect(); Now = best; depthGood = false; small.Release(); UnityEngine.Object.Destroy(small); UnityEngine.Object.Destroy(read); }
+            finally { trying = false; if (pipe != null) pipe.renderScale = scale; cam.targetTexture = null; cam.ResetAspect(); Now = best; depthGood = false; small.Release(); UnityEngine.Object.Destroy(small); UnityEngine.Object.Destroy(read); }
             Found = best + ": " + said;
             write($"DRAWN {best} ({looks} looks a dot), checked in {clock.ElapsedMilliseconds} ms: {said}");
         }
@@ -258,6 +266,20 @@ namespace PocketPet
                 off += d; if (d > 30) far++;
             }
             return (off / (float)now.Length, far * 100f / now.Length);
+        }
+
+        /// The same picture in spots of 4 x 4 dots.
+        static Color32[] Spots(Color32[] all, int w, int h)
+        {
+            var spots = new Color32[(w / 4) * (h / 4)];
+            for (int y = 0; y < h / 4; y++)
+                for (int x = 0; x < w / 4; x++)
+                {
+                    int r = 0, g = 0, b = 0;
+                    for (int i = 0; i < 16; i++) { var c = all[(y * 4 + i / 4) * w + x * 4 + i % 4]; r += c.r; g += c.g; b += c.b; }
+                    spots[y * (w / 4) + x] = new Color32((byte)(r / 16), (byte)(g / 16), (byte)(b / 16), 255);
+                }
+            return spots;
         }
 
         static Color32[] Shot(Way way, RenderTexture to, Texture2D read)

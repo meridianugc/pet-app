@@ -387,11 +387,11 @@ namespace PocketPet
             int i = Array.IndexOf(Car.Lineup, c.Spec);
             if (i >= 0) return i;
             i = Array.IndexOf(DuneRides, c.Spec);
-            return i >= 0 ? 100 + i : 0;
+            return i >= 0 ? DuneKind + i : 0;
         }
 
-        const int MotoKind = 200;
-        static Car.Model CarSpec(int kind) => Motorcycles.IsCode(kind) ? Motorcycles.Spec(Motorcycles.FromCode(kind)) : kind == MotoKind ? DirtBike.Spec : kind >= 100 && kind - 100 < DuneRides.Length ? DuneRides[kind - 100] : Car.Lineup[Mathf.Clamp(kind, 0, Car.Lineup.Length - 1)];
+        const int DuneKind = 900, MotoKind = 990;       // past any number the lineup will reach
+        static Car.Model CarSpec(int kind) => Motorcycles.IsCode(kind) ? Motorcycles.Spec(Motorcycles.FromCode(kind)) : kind == MotoKind ? DirtBike.Spec : kind >= DuneKind && kind - DuneKind < DuneRides.Length ? DuneRides[kind - DuneKind] : Car.Lineup[Mathf.Clamp(kind, 0, Car.Lineup.Length - 1)];
 
         void Heard(string line)
         {
@@ -413,6 +413,7 @@ namespace PocketPet
                 case "B": if (p.Length >= 2) MateBowl(p); break;
                 case "K": if (p.Length >= 2) MateCook(p); break;
                 case "R": PrankHeard(p); break;
+                case "W": TalkHeard(p); break;
                 case "C": MateParkedHeard(p); break;
                 case "M": if (p.Length >= 2) { var txt = string.Join("|", p, 1, p.Length - 1); ChatHeard(txt); } break;
             }

@@ -235,6 +235,8 @@ namespace PocketPet
             Hud.AddCaption(hornImg.transform, "Horn"); Hud.AddCaption(doorImg.transform, "Get out"); Hud.AddCaption(phoneImg.transform, "Phone");
             nosLeft.type = Image.Type.Simple; KeepOff.Add(nosLeft.rectTransform);
 
+            BuildPaddles(root);
+
             // Speedometer, bottom center.
             var dial = Hud.Card("Speedometer", root, Glass);
             dial.sprite = Ui.Circle; dial.type = Image.Type.Simple;
@@ -648,7 +650,8 @@ namespace PocketPet
             float t = Mathf.Clamp01(Mathf.Abs(car.Speed) / (Racing ? 92f : Mathf.Max(33f, car.Spec.TopSpeed * 0.9f)));
             speedArc.fillAmount = Mathf.Lerp(speedArc.fillAmount, 0.75f * t, Time.unscaledDeltaTime * 10);
             speedArc.color = Color.Lerp(Hud.Mint, Hud.Coral, Mathf.InverseLerp(0.55f, 1f, t));
-            gearText.text = Racing ? (car.Speed < 1 ? "N" : Mathf.Clamp(1 + (int)(Mathf.Pow(car.Speed / 92f, 1.25f) * 8), 1, 8).ToString()) : car.Reverse ? "R" : Mathf.Abs(car.Speed) < 0.2f && Gas < 0.05f ? "P" : "D";
+            gearText.text = Racing ? (car.Speed < 1 ? "N" : Mathf.Clamp(1 + (int)(Mathf.Pow(car.Speed / 92f, 1.25f) * 8), 1, 8).ToString()) : car.Reverse ? "R" : Mathf.Abs(car.Speed) < 0.2f && Gas < 0.05f ? "P" : car.Shifting && car.Gears > 1 ? (Car.Paddles ? "" : "D") + car.Gear : "D";
+            ShowPaddles(car);
             brakeLabel.text = car.Reverse ? "REVERSE" : "BRAKE";
             fuelText.text = Mathf.CeilToInt(car.Fuel) + "%";
             fuelText.color = car.Fuel < 15 ? Hud.Coral : Color.white;

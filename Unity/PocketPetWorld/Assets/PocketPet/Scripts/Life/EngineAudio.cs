@@ -156,6 +156,11 @@ namespace PocketPet
             shots.playOnAwake = false; shots.spatialBlend = 0;
             if (p.Turbo > 0) turbo = Loop(CarSound.Clip("spool") ?? Clip("turbo", () => EngineSynth.TurboWhistle(5)));
             if (!string.IsNullOrEmpty(p.Bank) && LoadBank(p.Bank)) return;
+            if (p.Electric)
+            {
+                lo = Loop(Clip("motor-lo", () => EngineSynth.MotorWhine(21, false))); hi = Loop(Clip("motor-hi", () => EngineSynth.MotorWhine(22, true)));
+                rawLo = lo.clip; rawHi = hi.clip; return;
+            }
             lo = Loop(Clip("eng-lo-" + p.Name, () => EngineSynth.EngineLoop(p, model.LowRef, false, 11)));
             hi = Loop(Clip("eng-hi-" + p.Name, () => EngineSynth.EngineLoop(p, model.HighRef, true, 12)));
             rawLo = lo.clip; rawHi = hi.clip;
@@ -201,7 +206,7 @@ namespace PocketPet
                 return;
             }
             string key = parts.BankKey;
-            if (key == bakedKey || model.P.Scream > 1.2f) return;      // a formula car keeps its open pipes
+            if (key == bakedKey || model.P.Scream > 1.2f || model.P.Electric) return;      // a formula car keeps its open pipes
             var load = new List<float>();
             raws = new List<AudioClip>();
             if (bank != null) foreach (var pt in bank) { raws.Add(pt.rawOff); load.Add(0); raws.Add(pt.rawOn); load.Add(1); }
@@ -256,6 +261,16 @@ namespace PocketPet
             return x;
         }
 
+        /// Silent at rest; the whine climbs with speed, louder under power and when it brakes itself back into the battery.
+        void TickMotor(float dt, float speed01, float gas, bool on)
+        {
+            float v = Mathf.Clamp01(speed01), k = Mathf.Min(1, dt * 8), pull = Mathf.Max(gas, v > 0.03f && gas < 0.05f ? 0.35f : 0);
+            float master = on ? model.P.Volume * Mathf.Clamp01(v * 14 + gas * 0.25f) * (0.12f + 0.3f * pull) : 0, x = Mathf.Clamp01(v * 2.2f);
+            loV = Mathf.Lerp(loV, master * Mathf.Cos(x * Mathf.PI / 2), k); hiV = Mathf.Lerp(hiV, master * 0.6f * Mathf.Sin(x * Mathf.PI / 2), k);
+            lo.volume = loV; hi.volume = hiV;
+            lo.pitch = 0.35f + v * 3.2f; hi.pitch = 0.4f + v * 1.7f;
+        }
+
         void SetMods(int turboLevel, int superLevel)
         {
             var p = model.P;
@@ -271,6 +286,9 @@ namespace PocketPet
             }
         }
 
+        /// The gears the car itself is in (count 0: the engine picks its own), and how far the wheels are spinning.
+        public void Gears(int count, int gear, float spin) { if (model != null) { model.Count = count; model.In = gear; model.Spin = spin; } }
+
         /// speed01: speed / top speed. gas 0..1. on: you're driving and the engine runs. loud: exhaust upgrade.
         public void Tick(float dt, float speed01, float gas, bool on, float loud)
         {
@@ -278,6 +296,7 @@ namespace PocketPet
             var p = model.P;
             model.Tick(dt, speed01, gas, on);
             if (on) Bake();
+            if (p.Electric) { TickMotor(dt, speed01, gas, on); return; }
             loud *= voice.Loud;
             if (bank != null) TickBank(dt, gas, on, loud);
             else
