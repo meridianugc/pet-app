@@ -11,13 +11,16 @@ namespace PocketPet
         /// What the outside of each of the five towers is made of.
         static TowerStyle TowerSkin(int kind) => towerSkins[kind] ??= kind == 0 ? Tailored(4, "#2E3B4E", "#93A3B5", "#9CC4E6", 4) : kind == 1 ? Tailored(8, "#E6DED0", "#F4EFE4", "#C2D8DE", 4) : kind == 2 ? Tailored(5, "#23413A", "#7FA396", "#9AD8C2", 4) : kind == 3 ? Tailored(3, "#6A4A38", "#A88A6C", "#D8C4A4", 4) : Tailored(6, "#3B3F5C", "#7E84A8", "#B4B8E8", 4);
 
+        /// Elevator steel. Satin, not a mirror: real brushed metal only shows what's around it, which indoors is close to nothing, so it came out black.
+        static Material Satin(string hex = "#C6CAD0") => Shapes.Mat(Shapes.Hex(hex), 0.5f);
+
         /// A glass elevator cab. The floor's middle is at the origin, the doors are on the -z side and the other three
         /// sides are clear glass. `gap` is half the doorway.
         public static Transform GlassCab(Transform parent, string name, float w, float d, float h, float gap, bool shut)
         {
             var cab = new GameObject(name).transform; cab.SetParent(parent, false);
             var k = new Kit { Chart = true };
-            var steel = Surf.Get("brushed", "#C3C8CE"); var brass = Shapes.Mat(Shapes.Hex("#B8924A"), 0.85f); var dark = Shapes.Mat(Shapes.Hex("#24272D"), 0.55f);
+            var steel = Satin(); var brass = Shapes.Mat(Shapes.Hex("#B8924A"), 0.85f); var dark = Shapes.Mat(Shapes.Hex("#24272D"), 0.55f);
             var marble = Surf.Get("marble", "#E8E1D3"); var glass = Fit.HouseGlass; var glow = Shapes.Glow(Shapes.Hex("#FFF1D8"));
             float x = w / 2, z = d / 2, head = h - 0.32f;
             // The floor: pale marble in a dark border with a brass line, on a steel tray.
@@ -59,18 +62,18 @@ namespace PocketPet
             float bx = gap + side / 2 + 0.01f, bz = -z + 0.062f; var lit = Shapes.Glow(Shapes.Hex("#FFD79A"));
             k.Box(dark, V(bx, 1.22f, bz + 0.004f), V(Mathf.Min(0.24f, side - 0.08f), 0.62f, 0.012f), 0, 0.5f, true, true);
             for (int r = 0; r < 6; r++) foreach (int e in new[] { -1, 1 }) { var at = V(bx + e * 0.05f, 0.99f + r * 0.09f, bz + 0.01f); k.Tube(steel, at, at + V(0, 0, 0.009f), 0.03f, 14); k.Tube(r == 0 && e < 0 ? lit : dark, at, at + V(0, 0, 0.012f), 0.021f, 12); }
-            k.Box(dark, V(0, top + 0.14f, bz + 0.004f), V(0.5f, 0.17f, 0.014f), 0, 0.5f, true, true);
+            k.Box(dark, V(0, top + 0.21f, -z + 0.106f), V(0.5f, 0.18f, 0.016f), 0, 0.5f, true, true);      // in front of the ceiling's steel band
             if (shut) foreach (int e in new[] { -1, 1 }) CabLeaf(k, V(e * gap / 2, 0, -z + 0.03f), gap);
             k.Build(cab, name, false, true);
             return cab;
         }
 
-        /// One of the two sliding doors, its foot in the middle at `at`: brushed steel with fine upright lines.
-        public static void CabLeaf(Kit k, Vector3 at, float w)
+        /// One of the two sliding doors, its foot in the middle at `at`: satin steel, or another metal, with fine upright lines.
+        public static void CabLeaf(Kit k, Vector3 at, float w, float h = 2.44f, Material body = null, Material line = null)
         {
-            var steel = Surf.Get("brushed", "#AEB4BB"); var line = Shapes.Mat(Shapes.Hex("#6E747B"), 0.6f);
-            k.Box(steel, at + V(0, 1.225f, 0), V(w - 0.006f, 2.44f, 0.036f), 0, 0.5f, true, true);
-            foreach (int f in new[] { -1, 1 }) { for (int i = 1; i < 5; i++) k.Box(line, at + V((i / 5f - 0.5f) * w, 1.225f, f * 0.0185f), V(0.006f, 2.3f, 0.002f)); k.Box(line, at + V(0, 0.16f, f * 0.0185f), V(w - 0.04f, 0.006f, 0.002f), 0, 0.5f, true, true); }
+            body ??= Satin("#BBC0C7"); line ??= Shapes.Mat(Shapes.Hex("#7B8189"), 0.45f);
+            k.Box(body, at + V(0, h / 2 + 0.005f, 0), V(w - 0.006f, h, 0.036f), 0, 0.5f, true, true);
+            foreach (int f in new[] { -1, 1 }) { for (int i = 1; i < 5; i++) k.Box(line, at + V((i / 5f - 0.5f) * w, h / 2 + 0.005f, f * 0.018f), V(0.009f, h - 0.14f, 0.008f)); k.Box(line, at + V(0, 0.16f, f * 0.018f), V(w - 0.04f, 0.009f, 0.0085f), 0, 0.5f, true, true); }
         }
 
         /// The outside of a tower, floor plate 28 by 18 around the origin, ground at 0, a floor every 4 meters and the
@@ -95,7 +98,7 @@ namespace PocketPet
                 k.Quad(HallGlass, e.P(1.6f, 0), e.P(1.6f, 7.1f), e.P(e.Wide - 1.6f, 7.1f), e.P(e.Wide - 1.6f, 0), Vector2.zero, new Vector2(0, 7.1f) / 2, new Vector2(panes * 3, 7.1f) / 2, new Vector2(panes * 3, 0) / 2);
             }
             // The landings: a strip of the building's own stone with the doors of every floor in it, and a small lamp over each.
-            var steel = Surf.Get("brushed", "#A9AFB6"); var trim = Shapes.Mat(Shapes.Hex(kind == 1 ? "#B8924A" : "#8F969C"), 0.8f); var lamp = Shapes.Glow(Shapes.Hex(TowerStyles[kind].light)); var seam = Shapes.Mat(Shapes.Hex("#3A3D42"), 0.4f);
+            var steel = Satin("#AEB3BA"); var trim = Shapes.Mat(Shapes.Hex(kind == 1 ? "#B8924A" : "#8F969C"), 0.8f); var lamp = Shapes.Glow(Shapes.Hex(TowerStyles[kind].light)); var seam = Shapes.Mat(Shapes.Hex("#3A3D42"), 0.4f);
             back.Box(k, stone, mid - half, mid + half, 0, y1, 0.035f);
             for (int f = 1; f <= 24; f++)
             {
@@ -116,7 +119,7 @@ namespace PocketPet
         /// the foot. The same axes as TallTower.
         public static GameObject LiftRails(Transform parent)
         {
-            var k = new Kit { Chart = true }; var steel = Surf.Get("brushed", "#9DA3AA"); var dark = Shapes.Mat(Shapes.Hex("#2A2E35"), 0.55f); var stone = Surf.Get("marble", "#8E9298"); const float top = 99.9f, z = 9.5f;
+            var k = new Kit { Chart = true }; var steel = Satin("#A4AAB1"); var dark = Shapes.Mat(Shapes.Hex("#2A2E35"), 0.55f); var stone = Surf.Get("marble", "#8E9298"); const float top = 99.9f, z = 9.5f;
             foreach (int e in new[] { -1, 1 })
             {
                 k.Box(steel, V(e * 1.68f, top / 2, z), V(0.1f, top, 0.16f)); k.Box(dark, V(e * 1.62f, top / 2, z + 0.02f), V(0.03f, top, 0.05f));
@@ -144,7 +147,7 @@ namespace PocketPet
         /// foot, and the cab. `face` is where the front wall is; above `back` the wall steps back by 2 meters.
         void ScenicLift(Transform t, float ex, float face, float back, string light, Material stone)
         {
-            var k = new Kit { Chart = true }; var steel = Surf.Get("brushed", "#C3C8CE"); var dark = Shapes.Mat(Shapes.Hex("#3A3F47"), 0.55f); float z = face - 0.44f; const float top = TowerHeight + 0.9f;
+            var k = new Kit { Chart = true }; var steel = Satin(); var dark = Shapes.Mat(Shapes.Hex("#3A3F47"), 0.55f); float z = face - 0.44f; const float top = TowerHeight + 0.9f;
             foreach (int e in new[] { -1, 1 })
             {
                 k.Box(steel, V(ex + e * 1.72f, top / 2, z), V(0.2f, top, 0.22f)); k.Box(dark, V(ex + e * 1.6f, top / 2, z - 0.04f), V(0.05f, top, 0.06f));
@@ -169,7 +172,7 @@ namespace PocketPet
     public partial class Workplace
     {
         readonly Transform[] tallBody = new Transform[5], tallCrown = new Transform[5];
-        Transform rails, cables; Light cabLamp; UnityEngine.UI.Text cabDigits; bool riding, streetDressed; string digitsShown;
+        Transform rails, cables; Light cabLamp; UnityEngine.UI.Text cabDigits; bool riding, streetDressed, cabDark; string digitsShown;
 
         /// The cab you ride in: glass on three sides, the doors toward the building.
         void BuildCab()
@@ -179,10 +182,10 @@ namespace PocketPet
             CabDoorL = Leaf("Door L"); CabDoorR = Leaf("Door R"); CabDoors(0);
             // The cables it hangs on: as long as there is tower left above it.
             cables = new GameObject("Elevator cables").transform; cables.SetParent(cab, false); cables.localPosition = V(0, 3.1f, 0); var c = new Kit(); foreach (float x in new[] { -0.09f, -0.03f, 0.03f, 0.09f }) c.Tube(Shapes.Mat(Shapes.Hex("#33363B"), 0.4f), V(x, 0, 0), V(x, 1, 0), 0.008f, 4, false); c.Build(cables, "Cables", false, true);
-            // One soft lamp, lit only while you ride: by day it would cost for nothing.
-            cabLamp = new GameObject("Cab lamp").AddComponent<Light>(); cabLamp.transform.SetParent(cab, false); cabLamp.transform.localPosition = V(0, 2.3f, -0.2f); cabLamp.type = LightType.Point; cabLamp.range = 4; cabLamp.intensity = 0.9f; cabLamp.color = Shapes.Hex("#FFEBCB"); cabLamp.shadows = LightShadows.None; cabLamp.enabled = false;
+            // One soft lamp, lit only while you ride after dark: by day it only put glare on the glass.
+            cabLamp = new GameObject("Cab lamp").AddComponent<Light>(); cabLamp.transform.SetParent(cab, false); cabLamp.transform.localPosition = V(0, 2.3f, -0.2f); cabLamp.type = LightType.Point; cabLamp.range = 4; cabLamp.intensity = 0.6f; cabLamp.color = Shapes.Hex("#FFEBCB"); cabLamp.shadows = LightShadows.None; cabLamp.enabled = false;
             // The floor number over the doors.
-            var go = new GameObject("Floor display", typeof(RectTransform)); go.transform.SetParent(cab, false); var canvas = go.AddComponent<Canvas>(); canvas.renderMode = RenderMode.WorldSpace; var rt = (RectTransform)go.transform; rt.sizeDelta = new Vector2(50, 17); rt.localScale = Vector3.one * 0.01f; rt.localPosition = V(0, 2.59f, -d / 2 + 0.078f); rt.localRotation = Quaternion.Euler(0, 180, 0);
+            var go = new GameObject("Floor display", typeof(RectTransform)); go.transform.SetParent(cab, false); var canvas = go.AddComponent<Canvas>(); canvas.renderMode = RenderMode.WorldSpace; var rt = (RectTransform)go.transform; rt.sizeDelta = new Vector2(50, 17); rt.localScale = Vector3.one * 0.01f; rt.localPosition = V(0, 2.66f, -d / 2 + 0.122f); rt.localRotation = Quaternion.Euler(0, 180, 0);
             cabDigits = Ui.Label("Number", rt, "L", Ui.SignSmall, new Color(1, 0.72f, 0.28f), true); cabDigits.font = Ui.SignFont; cabDigits.horizontalOverflow = HorizontalWrapMode.Overflow; Ui.Stretch(cabDigits.rectTransform, 0, 0, 0, 0); cabDigits.transform.localScale = Vector3.one * (13f / Ui.SignSmall);
             // The rails stand on the plaza and stay with the building, not with you.
             rails = Town.LiftRails(backdrop).transform; rails.localPosition = backdrop.InverseTransformPoint(P(14, 0.12f, 9));
@@ -213,7 +216,7 @@ namespace PocketPet
         void CabShows(float level)
         {
             string now = Mathf.RoundToInt(level) <= 1 ? "L" : Mathf.RoundToInt(level) >= 25 ? "R" : Mathf.RoundToInt(level).ToString(); if (cabDigits != null && now != digitsShown) cabDigits.text = digitsShown = now;
-            if (cabLamp != null) cabLamp.enabled = riding;
+            if (cabLamp != null) cabLamp.enabled = riding && cabDark;
         }
     }
 }

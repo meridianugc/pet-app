@@ -111,10 +111,15 @@ namespace PocketPet
             if (summit != null)
             {
                 var s = Flat(summit.St["lift0"].Stand); You.Place(s + V(0, 0, -1.6f), 0); Look(0, 2); yield return Fast(0.4f); Look(0, 2); yield return Still("2755-hotel-doors");
-                StartCoroutine(SummitRide(summit, 1)); yield return Until(() => You.transform.position.z > s.z + 1.7f, 10); yield return Fast(0.4f); Look(180, 2); yield return Still("2756-hotel-cab"); Look(20, -10); yield return Still("2757-hotel-cab-back"); Look(180, 2); yield return Until(() => !garageRide, 20);
+                StartCoroutine(SummitRide(summit, 1)); yield return Until(() => You.transform.position.z > s.z + 1.7f, 10); yield return Until(() => ridePill != null && ridePill.gameObject.activeSelf, 6); Look(180, 2); yield return Still("2756-hotel-cab"); Look(20, -10); yield return Still("2757-hotel-cab-back"); Look(180, 2); yield return Until(() => !garageRide, 20);
             }
             PlanConcourse(2); var c = Concourse(2); yield return Until(() => !c.Unfinished, 40); EnterTerminal(c, c.TowerDoor.Stand, 90); Look(90, 2); yield return Fast(0.4f); Look(90, 2); yield return Still("2760-tower-lift-door");
-            EnterCab(); yield return Until(() => towerCab != null && !towerCab.Unfinished, 20); You.Place(Flat(towerCab.S + V(8, 0, 5.4f)), 0); Look(0, 0); yield return Fast(0.4f); Look(0, 0); yield return Still("2761-tower-top");
+            StartCoroutine(TowerLiftRide(true)); yield return Until(() => garageRide && You.transform.position.x > c.TowerLift.Out.x + 2.9f, 10); yield return Fast(0.9f); yield return Still("2760b-tower-lift-cab"); yield return Until(() => towerCab != null && ShopIn == towerCab, 30); yield return Still("2760c-tower-lift-coming"); yield return Until(() => !garageRide, 30);
+            Check("control tower: up", ShopIn == towerCab && !Hud.StickAway && !garageRide); yield return Still("2761-tower-top"); You.Place(Flat(towerCab.S + V(8, 0, 5.4f)), 0); Look(0, 0); yield return Fast(0.6f); Look(0, 0); yield return Still("2761b-tower-top-doors");
+            yield return TowerLiftRide(false); Check("control tower: back down", ShopIn != null && ShopIn == Concourse(2) && !Hud.StickAway && !garageRide); Look(270, 2); yield return Still("2762-back-in-the-concourse");
+
+            // ----- A home's -----
+            foreach (var h in Homes.FindAll(x => x.Kind == "beach" && x.Residence)) { EnterResidence(h); yield return Until(() => ShopIn != null && !ShopIn.Unfinished && ShopIn.Elevator != null, 20); var l = ShopIn != null ? ShopIn.Elevator : null; if (l == null) { Note("      " + h.Name + ": no elevator"); continue; } You.Place(l.Out, l.OutYaw + 180); Look(l.OutYaw + 180, 2); yield return Fast(1.4f); Look(l.OutYaw + 180, 2); yield return Still("2765-home-elevator"); break; }
 
             Application.logMessageReceived -= hook; foreach (var e in errors) Note("ERROR " + e); Time.captureDeltaTime = 0; Rig.SetFirstPerson(true);
             Note(bad == 0 && errors.Count == 0 ? "ALL PASS" : bad + " FAILED, " + errors.Count + " errors");

@@ -10,6 +10,8 @@ namespace PocketPet
         public Thing CabLift, CabGlass, CabDesk;
         /// The tower elevator, at the east end of Concourse C.
         public Thing TowerDoor;
+        /// The cab itself, at either end.
+        public HomeLift TowerLift;
 
         /// Where to build it so its middle lands on the tower (interiors are lifted north, this one isn't).
         public static readonly Vector3 CabOrigin = new Vector3(Town.TowerAt.x - CabW / 2, 0, Town.TowerAt.z - CabW / 2 - Lift);
@@ -22,7 +24,7 @@ namespace PocketPet
             for (int i = 1; i <= 10; i++)
             {
                 var p = Vector3.Lerp(look, cam, i / 10f); x = p.x - O.x; z = p.z - O.z;
-                if (x > 6.4f && x < 9.6f && z > 7.95f && z < 11.2f) return true;
+                if (x > 6.8f && x < 9.2f && z > 7.95f && z < 11.2f) return true;
             }
             return false;
         }
@@ -57,9 +59,9 @@ namespace PocketPet
                 var who = Avatar.Spawn(root, crew[i > 2 ? i - 1 : i], 1 + i % 4, i, (i * 3) % 8, i % 5, "Controller"); who.transform.position = chair + V(0, 0.5f + Sim.SitLift, 0); who.transform.rotation = turn; who.Freeze("sitdown");
             }
             // The elevator you came up in, with the coffee corner on its back.
-            k.Block(white, P(8, 0, 9.4f), V(2.6f, 3.9f, 2.2f), 0, 0.5f); k.Box(steel, P(8, 1.2f, 8.26f), V(1.6f, 2.4f, 0.08f), 0, 0.5f); k.Box(dark, P(8, 1.2f, 8.2f), V(0.04f, 2.4f, 0.04f), 0, 0.5f); k.Box(glow, P(8, 2.55f, 8.22f), V(1.7f, 0.1f, 0.06f), 0, 0.5f);
+            TowerLift = HomeLift.Booth(root, P(8, 0, 8.2f), 270, white, 3.9f, 2.3f);
             k.Block(wood, P(8, 0, 10.75f), V(1.8f, 0.9f, 0.5f), 0, 0.5f); k.Block(dark, P(7.6f, 0.9f, 10.75f), V(0.4f, 0.45f, 0.35f), 0, 0.5f); for (int i = 0; i < 4; i++) k.Cyl(white, P(8.1f + i * 0.14f, 0.9f, 10.75f), 0.05f, 0.1f, 8);
-            Town.Sign(P(8, 3.1f, 8.2f), 180, "MAPLE TOWER", "#1C2A44", 2.3f, 0.45f, root);
+            Town.Sign(P(8, 3.25f, 8.15f), 180, "MAPLE TOWER", "#1C2A44", 1.9f, 0.45f, root);
             k.Build(root, "Tower cab", false, true);
             Lamp(V(8, 3.4f, 4.5f), 9, 0.7f, "#FFE3B8"); Lamp(V(8, 3.4f, 12.5f), 9, 0.7f, "#FFE3B8");
             Thing Make(string id, string title, Vector3 at, Vector3 size, Vector3 stand, float face) { var g = Group(title, at); var b = g.AddComponent<BoxCollider>(); b.size = size; return MakeThing(g, id, title, stand, face); }
@@ -68,7 +70,7 @@ namespace PocketPet
             CabDesk = Make("cabdesk", "Controller's desk", V(8, 1.0f, 3.0f), V(2.4f, 1.4f, 1.0f), V(8, 0, 4.4f), 180);
             O = ground;
             // You can walk anywhere inside the ring of desks and glass.
-            for (int x = 0; x < CabW; x++) for (int z = 0; z < CabW; z++) { float dx = x + 0.5f - mid.x, dz = z + 0.5f - mid.z, r = Mathf.Sqrt(dx * dx + dz * dz); bool desk = z < 8 && r > 4.3f, lift = x >= 6 && x < 10 && z >= 8 && z < 11; if (r > 6.3f || desk || lift) Grid.Block(new Vector2Int((int)O.x + x, (int)O.z + z)); }
+            for (int x = 0; x < CabW; x++) for (int z = 0; z < CabW; z++) { float dx = x + 0.5f - mid.x, dz = z + 0.5f - mid.z, r = Mathf.Sqrt(dx * dx + dz * dz); bool desk = z < 8 && r > 4.3f, lift = x >= 7 && x < 9 && z >= 8 && z < 11; if (r > 6.3f || desk || lift) Grid.Block(new Vector2Int((int)O.x + x, (int)O.z + z)); }
         }
     }
 }

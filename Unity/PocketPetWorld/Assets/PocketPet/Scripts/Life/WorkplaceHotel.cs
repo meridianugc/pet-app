@@ -13,6 +13,9 @@ namespace PocketPet
 
         public int SummitZone(Vector3 p) { float x = p.x - O.x; return x < 19 ? 0 : x < 31 ? 1 : 2; }
 
+        /// What the elevator calls that floor.
+        public static string SummitFloor(int zone) => zone == 0 ? "L" : zone == 1 ? "9" : "R";
+
         /// open: 0 shut, 1 open.
         public void LiftDoors(int zone, float open)
         {
@@ -40,12 +43,10 @@ namespace PocketPet
                 yield return null;
                 float x = LiftX[i];
                 k.Box(walnut, P(x - 1.6f, 1.45f, 15.1f), V(1.2f, 2.9f, 0.3f), 0, 0.5f); k.Box(walnut, P(x + 1.6f, 1.45f, 15.1f), V(1.2f, 2.9f, 0.3f), 0, 0.5f); k.Box(walnut, P(x, 2.65f, 15.1f), V(2.0f, 0.5f, 0.3f), 0, 0.5f);
-                k.Box(dark, P(x, 0.01f, 16.2f), V(2.2f, 0.02f, 2.0f), 0, 0.5f); k.Box(steel, P(x, 1.3f, 17.2f), V(2.4f, 2.6f, 0.1f), 0, 0.5f);
-                foreach (var s in new[] { -1.15f, 1.15f }) k.Box(steel, P(x + s, 1.3f, 16.2f), V(0.1f, 2.6f, 2.0f), 0, 0.5f);
-                k.Box(warm, P(x, 2.62f, 16.2f), V(2.0f, 0.05f, 1.8f), 0, 0.5f, false, true);
-                k.Box(brass, P(x, 2.45f, 14.93f), V(2.3f, 0.1f, 0.08f), 0, 0.5f); k.Box(Shapes.Glow(Shapes.Hex("#FFB347")), P(x, 2.62f, 14.93f), V(0.5f, 0.18f, 0.04f), 0, 0.5f);
+                BasementView.CabParts(k, P(x, -0.02f, 16.27f), -1, 2.36f, 2.04f, false);
+                k.Box(brass, P(x, 2.45f, 14.93f), V(2.3f, 0.1f, 0.08f), 0, 0.5f); Town.Sign(P(x, 2.68f, 14.97f), 180, SummitFloor(i), "#22262D", 0.5f, 0.24f, root);
                 CabPlate(k, x, 15);
-                for (int s = 0; s < 2; s++) liftDoors[i, s] = Shapes.Box(root, Vector3.zero, V(1.0f, 2.4f, 0.08f), brass, "Lift door").transform;
+                for (int s = 0; s < 2; s++) liftDoors[i, s] = BrassLeaf();
                 LiftDoors(i, 0);
                 var g = Group("Elevator", V(x, 0, 15)); var b = g.AddComponent<BoxCollider>(); b.center = V(0, 1.3f, 0); b.size = V(2.4f, 2.6f, 0.4f);
                 Station(g, "lift" + i, "Elevator", V(x, 0, 14.1f), 0);

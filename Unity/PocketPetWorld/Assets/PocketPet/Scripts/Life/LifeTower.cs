@@ -342,7 +342,7 @@ namespace PocketPet
         IEnumerator TowerBoard()
         {
             var T = Tower;
-            Hud.CloseMenu();
+            Hud.CloseMenu(); Hud.SetGameUi(true);     // no stick and no buttons from the press on
             You.ResetAll();
             // Press the call button and the doors slide open.
             You.Hands?.Press(T.CallButton);

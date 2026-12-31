@@ -211,7 +211,7 @@ namespace PocketPet
 
         public void TowerDaylight(float dark)
         {
-            Facade.SetDark(dark);
+            Facade.SetDark(dark); cabDark = dark > 0.3f;
             bool on = dark > 0.3f;
             foreach (var r in cityGlow) if (r != null && r.enabled != on) r.enabled = on;
         }

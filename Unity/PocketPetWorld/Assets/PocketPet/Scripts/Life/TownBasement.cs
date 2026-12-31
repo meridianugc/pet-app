@@ -258,23 +258,27 @@ namespace PocketPet
         /// The inside of an elevator, w wide and d deep, open toward +z. Its floor is at 0.
         public static void BuildCab(Transform cab, float w, float d)
         {
+            var k = new Kit(); CabParts(k, Vector3.zero, 1, w, d, true); k.Build(cab, "Cab", false, true);
+        }
+
+        /// The same as parts of something bigger, its floor's middle at `at`. way: 1 opens toward +z, -1 toward -z. dial: with the plate of buttons.
+        public static void CabParts(Kit k, Vector3 at, int way, float w, float d, bool dial)
+        {
             var gold = Shapes.Mat(Shapes.Hex("#C9A45C"), 0.85f); var oak = Surf.Get("timber", "#7A5233"); var marble = Surf.Get("marble", "#E6E0D3"); var dark = Shapes.Mat(Shapes.Hex("#23262C"), 0.5f); var glow = Shapes.Glow(Shapes.Hex("#FFF1D8"));
-            Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
-            var k = new Kit(); k.Box(marble, V(0, 0, 0), V(w, 0.06f, d)); k.Box(dark, V(0, 2.75f, 0), V(w, 0.1f, d), 0, 0.5f, true, true);
-            foreach (int e in new[] { -1, 1 }) { k.Box(oak, V(e * (w / 2 - 0.04f), 1.35f, 0), V(0.08f, 2.7f, d)); k.Box(gold, V(e * (w / 2 - 0.13f), 0.98f, 0), V(0.05f, 0.07f, d - 0.4f), 0, 0.5f, true, true); k.Box(gold, V(e * (w / 2 - 0.085f), 0.14f, 0), V(0.02f, 0.22f, d), 0, 0.5f, true, true); }
-            k.Box(oak, V(0, 1.35f, -d / 2 + 0.04f), V(w, 2.7f, 0.08f)); k.Box(Shapes.Mat(Shapes.Hex("#BFD0D8"), 0.97f), V(0, 1.75f, -d / 2 + 0.09f), V(w - 0.7f, 1.25f, 0.02f), 0, 0.5f, true, true); k.Box(gold, V(0, 0.98f, -d / 2 + 0.13f), V(w - 0.4f, 0.07f, 0.05f), 0, 0.5f, true, true);
-            foreach (float z in new[] { -0.7f, 0f, 0.7f }) k.Box(glow, V(0, 2.69f, z), V(w - 0.9f, 0.02f, 0.12f), 0, 0.5f, false, true);
+            Vector3 V(float x, float y, float z) => new Vector3(x, y, z); Vector3 A(float x, float y, float z) => at + new Vector3(x * way, y, z * way);
+            k.Box(marble, A(0, 0, 0), V(w, 0.06f, d)); k.Box(dark, A(0, 2.75f, 0), V(w, 0.1f, d), 0, 0.5f, true, true);
+            foreach (int e in new[] { -1, 1 }) { k.Box(oak, A(e * (w / 2 - 0.04f), 1.35f, 0), V(0.08f, 2.7f, d)); k.Box(gold, A(e * (w / 2 - 0.13f), 0.98f, 0), V(0.05f, 0.07f, d - 0.4f), 0, 0.5f, true, true); k.Box(gold, A(e * (w / 2 - 0.085f), 0.14f, 0), V(0.02f, 0.22f, d), 0, 0.5f, true, true); }
+            k.Box(oak, A(0, 1.35f, -d / 2 + 0.04f), V(w, 2.7f, 0.08f)); k.Box(Shapes.Mat(Shapes.Hex("#BFD0D8"), 0.97f), A(0, 1.75f, -d / 2 + 0.09f), V(w - 0.7f, 1.25f, 0.02f), 0, 0.5f, true, true); k.Box(gold, A(0, 0.98f, -d / 2 + 0.13f), V(w - 0.4f, 0.07f, 0.05f), 0, 0.5f, true, true);
+            foreach (float z in new[] { -0.7f, 0f, 0.7f }) k.Box(glow, A(0, 2.69f, z), V(w - 0.9f, 0.02f, 0.12f), 0, 0.5f, false, true);
             // The button plate beside the doors.
-            k.Box(gold, V(w / 2 - 0.095f, 1.4f, d / 2 - 0.55f), V(0.02f, 0.9f, 0.36f), 0, 0.5f, true, true); for (int i = 0; i < 26; i++) k.Box(i == 25 ? Shapes.Glow(Shapes.Hex("#FFC94D")) : glow, V(w / 2 - 0.11f, 1.76f - i / 4 * 0.11f, d / 2 - 0.67f + i % 4 * 0.08f), V(0.012f, 0.045f, 0.045f), 0, 0.5f, true, true);
-            k.Build(cab, "Cab", false, true);
+            if (dial) { k.Box(gold, A(w / 2 - 0.095f, 1.4f, d / 2 - 0.55f), V(0.02f, 0.9f, 0.36f), 0, 0.5f, true, true); for (int i = 0; i < 26; i++) k.Box(i == 25 ? Shapes.Glow(Shapes.Hex("#FFC94D")) : glow, A(w / 2 - 0.11f, 1.76f - i / 4 * 0.11f, d / 2 - 0.67f + i % 4 * 0.08f), V(0.012f, 0.045f, 0.045f), 0, 0.5f, true, true); }
         }
 
         /// Half of a pair of elevator doors for a cab w wide: e -1 the left one, 1 the right one.
         public static Transform Leaf(Transform parent, int e, float w)
         {
-            var steel = Shapes.Mat(Shapes.Hex("#C9CED6"), 0.85f); var gold = Shapes.Mat(Shapes.Hex("#C9A45C"), 0.85f); Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
-            var t = new GameObject("Elevator door").transform; t.SetParent(parent, false); var k = new Kit();
-            k.Box(steel, V(0, 1.35f, 0), V(w / 2, 2.7f, 0.06f)); k.Box(gold, V(-e * (w / 4 - 0.02f), 1.35f, 0.035f), V(0.03f, 2.7f, 0.012f)); k.Box(gold, V(0, 1.35f, 0.035f), V(w / 2 - 0.3f, 0.03f, 0.012f), 0, 0.5f, true, true);
+            var gold = Shapes.Mat(Shapes.Hex("#C9A45C"), 0.85f); var t = new GameObject("Elevator door").transform; t.SetParent(parent, false); var k = new Kit();
+            Town.CabLeaf(k, Vector3.zero, w / 2, 2.69f); k.Box(gold, new Vector3(-e * (w / 4 - 0.014f), 1.35f, 0), new Vector3(0.022f, 2.69f, 0.05f));
             k.Build(t, "Leaf", false, true); return t;
         }
 
@@ -289,9 +293,12 @@ namespace PocketPet
 
         void Slide(float o)
         {
-            Open = o; float e = Mathf.SmoothStep(0, 1, o) * inX * 0.46f, z = B.Cab.yMax - 0.06f;
-            left.localPosition = new Vector3(B.Cab.center.x - inX / 4 - e, -B.Deep, z); right.localPosition = new Vector3(B.Cab.center.x + inX / 4 + e, -B.Deep, z);
+            Open = o; float e = Mathf.SmoothStep(0, 1, o) * inX * 0.46f, z = B.Cab.yMax - 0.06f, y = Cab.localPosition.y;
+            left.localPosition = new Vector3(B.Cab.center.x - inX / 4 - e, y, z); right.localPosition = new Vector3(B.Cab.center.x + inX / 4 + e, y, z);
         }
+
+        /// The cab at this height, its doors with it: on the way you're in a closed cab, not looking at the shaft and over it.
+        public void CabTo(float y) { var p = Cab.localPosition; p.y = y; Cab.localPosition = p; Slide(Open); }
 
         void Update()
         {

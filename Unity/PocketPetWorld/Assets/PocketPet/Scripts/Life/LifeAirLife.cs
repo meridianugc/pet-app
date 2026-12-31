@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 namespace PocketPet
@@ -56,7 +57,31 @@ namespace PocketPet
 
         // ---------- Up the control tower ----------
 
-        void EnterCab()
+        void EnterCab() => StartCoroutine(TowerLiftRide(true));
+        void LeaveCab() => StartCoroutine(TowerLiftRide(false));
+
+        /// The control tower's elevator, up or down: walk in, the doors shut, and the other end is behind them when they open.
+        IEnumerator TowerLiftRide(bool up)
+        {
+            if (garageRide || InCar) yield break;
+            garageRide = true; You.ResetAll(); You.Drive(Vector3.zero); Hud.SetGameUi(true);
+            var lift = (up ? Concourse(2) : towerCab).TowerLift;
+            AirSounds.Under("lift_doors", 0.5f); yield return LiftDoors(lift, 1); yield return WalkStraight(lift.Cab); yield return TurnTo(lift.OutYaw);
+            Sfx("ui_click_002", 0.5f); AirSounds.Under("lift_doors", 0.5f); yield return LiftDoors(lift, 0);
+            IEnumerator Hum(float a, float b, float s, bool first) { for (float t = 0; t < 1; t += Time.deltaTime / s) { RideLabel(true, first == up ? "C" : "TOWER", up); AirSounds.Ride("lift", Mathf.Lerp(a, b, t)); yield return null; } }
+            yield return Hum(0.05f, 0.6f, 1.6f, true);
+            Workplace to;
+            if (up) { MakeTowerCab(); for (float w = 0; towerCab.Unfinished && w < 15; w += Time.deltaTime) yield return null; to = towerCab; TopOfTower(); }
+            else { to = Concourse(2); CabViewOff(); WalkInto(to, to.TowerDoor); TakeDown(ref towerCab); }
+            lift = to.TowerLift; lift.Hold = 0; lift.Slide(0); You.Place(lift.Cab, lift.OutYaw); Rig.ShoulderFrom(lift.OutYaw); Rig.Snap(); Hud.SetGameUi(true);
+            yield return Hum(0.6f, 0.05f, 1.6f, false);
+            AirSounds.Ride("lift", 0); RideLabel(false, 0, up); Sfx("ui_confirmation_002", 0.35f); AirSounds.Under("lift_doors", 0.5f);
+            yield return LiftDoors(lift, 1); yield return WalkStraight(lift.Out); lift.Hold = null;
+            Hud.SetGameUi(false); garageRide = false;
+            if (up && Save.First("tower")) Toast("Top of Maple Tower. Every jet down there is real traffic.");
+        }
+
+        void MakeTowerCab()
         {
             if (towerCab == null)
             {
@@ -66,24 +91,20 @@ namespace PocketPet
                 towerCab.CabDesk.Add(new Act { Name = "Ask what's coming in", Minutes = 1, OnDone = l => { int s = Town.Jets != null ? Mathf.CeilToInt(Town.Jets.NextTouchdown()) : 60; l.Toast("\"Next one touches down in " + s + " seconds. Watch the west runway.\""); } });
                 towerCab.CabDesk.Add(new Act { Name = "Say something on the radio", Minutes = 2, Main = Need.Fun, Gain = 300, Also = new[] { (Need.Social, 200f) }, Move = "Call", Line = "Maple Tower, good afternoon. You're looking great up there.", Done = "The pilot laughs and waves a wing." });
             }
+        }
+
+        void TopOfTower()
+        {
             WalkInto(towerCab, towerCab.CabLift); You.Place(Flat(towerCab.S + new Vector3(8, 0, 5)), 180);
             Hall.FootY = ParkingGarage.FootY = Workplace.CabY; Rig.Yaw = 180; Rig.Pitch = 6; Rig.Distance = 4; Rig.Snap();
             if (!cabView) { cabView = true; cabFar = Rig.Cam.farClipPlane; cabFog0 = RenderSettings.fogStartDistance; cabFog1 = RenderSettings.fogEndDistance; }
             Rig.Cam.farClipPlane = 1300; RenderSettings.fogStartDistance = 500; RenderSettings.fogEndDistance = 1300;
-            if (Save.First("tower")) Toast("Top of Maple Tower. Every jet down there is real traffic.");
         }
 
         void CabViewOff()
         {
             if (!cabView) return;
             cabView = false; Rig.Cam.farClipPlane = cabFar; RenderSettings.fogStartDistance = cabFog0; RenderSettings.fogEndDistance = cabFog1;
-        }
-
-        void LeaveCab()
-        {
-            var w = Concourse(2);
-            CabViewOff(); WalkInto(w, w.TowerDoor);
-            TakeDown(ref towerCab);
         }
 
         /// Every frame: the sounds of wherever you are, and the lights in the windows after dark.

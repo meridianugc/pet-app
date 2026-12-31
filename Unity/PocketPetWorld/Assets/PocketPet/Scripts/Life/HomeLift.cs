@@ -54,6 +54,19 @@ namespace PocketPet
             return lift;
         }
 
+        /// One that stands free in a room: the same elevator in a housing 2 m wide. `at` is the middle of its front on the
+        /// floor; yaw 0 opens toward -x, 270 toward -z.
+        public static HomeLift Booth(Transform parent, Vector3 at, float yaw, Material skin, float tall, float deep)
+        {
+            var door = new GameObject("Elevator housing").transform; door.SetParent(parent, false); door.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
+            Vector3 V(float x, float y, float z) => new Vector3(x, y, z); var k = new Kit();
+            foreach (int e in new[] { -1, 1 }) k.Box(skin, V(deep / 2, tall / 2, e * 0.95f), V(deep, tall, 0.1f));
+            k.Box(skin, V(deep - 0.03f, tall / 2, 0), V(0.06f, tall, 1.8f)); k.Box(skin, V(0.05f, (High + 0.1f + tall) / 2, 0), V(0.1f, tall - High - 0.1f, 1.8f), 0, 0.5f, true, true);
+            k.Box(skin, V(deep / 2, tall - 0.05f, 0), V(deep, 0.1f, 1.8f), 0, 0.5f, true, true);
+            k.Build(door, "Housing", false, true);
+            return Build(door);
+        }
+
         public void Slide(float o)
         {
             Open = o; float e = CabW / 4 + Mathf.SmoothStep(0, 1, o) * CabW * 0.46f;
