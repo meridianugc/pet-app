@@ -77,7 +77,7 @@ namespace PocketPet
             {
                 if (kind != 0) paint = 0; int i = (paint * Names.Length + kind) * 2 + (mapped ? 1 : 0); if (mats[i] != null) return mats[i];
                 var m = new Material(shader) { name = "War " + Names[kind] }; var (tile, gain) = looks.TryGetValue(Names[kind], out var l) ? l : (1f, Vector4.one);
-                Texture2D Tile(string end) { var t = Resources.Load<Texture2D>(at + Names[kind] + end); if (t != null || Lamps == null && !slowly && !at.EndsWith("/road/") && !at.EndsWith("/saltflat/")) return t; if (kind >= 8 || at.EndsWith("/climb/")) t = Resources.Load<Texture2D>("PocketPet/War/mine/" + Names[kind] + end); if (t != null) return t; t = Resources.Load<Texture2D>("PocketPet/War/karsa/" + Names[kind] + end); return t != null ? t : Resources.Load<Texture2D>("PocketPet/War/mine/" + Names[kind] + end); }   // common surfaces are kept once
+                Texture2D Tile(string end) { var t = Resources.Load<Texture2D>(at + Names[kind] + end); if (t != null || Lamps == null && !slowly && !at.EndsWith("/road/") && !at.EndsWith("/saltflat/") && !at.Contains("/ice")) return t; if (kind >= 8 || at.EndsWith("/climb/")) t = Resources.Load<Texture2D>("PocketPet/War/mine/" + Names[kind] + end); if (t != null) return t; t = Resources.Load<Texture2D>("PocketPet/War/karsa/" + Names[kind] + end); return t != null ? t : Resources.Load<Texture2D>("PocketPet/War/mine/" + Names[kind] + end); }   // common surfaces are kept once
                 var c = Names[kind] == "glow" ? null : Tile("_c"); var n = Names[kind] == "glow" ? null : Tile("_n");
                 if (c != null) m.SetTexture("_BaseMap", c); else m.SetTexture("_BaseMap", Texture2D.whiteTexture);
                 if (n != null) m.SetTexture("_BumpMap", n);
@@ -130,7 +130,7 @@ namespace PocketPet
             for (int i = 0; i < squares; i++) { float x0 = Num(), x1 = Num(), z0 = Num(), z1 = Num(); if (!slowly) Solids.Add(Rect.MinMaxRect(x0, z0, x1, z1)); }
             shelf.Dispose(); shelf = default;       // the meshes have their own copy now
             var spots = Resources.Load<TextAsset>(at + "spots"); float F(string t) => float.Parse(t, System.Globalization.CultureInfo.InvariantCulture);
-            if (spots != null) foreach (var line in spots.text.Split('\n')) { var w = line.Trim().Split(' '); if (w.Length >= 4) Spots.Add((w[0], new Vector3(F(w[1]), 0, F(w[2])), 90 - F(w[3]) * Mathf.Rad2Deg)); }
+            if (spots != null) foreach (var line in spots.text.Split('\n')) { var w = line.Trim().Split(' '); if (w.Length >= 4) Spots.Add((w[0], new Vector3(F(w[1]), w.Length > 4 ? F(w[4]) : 0, F(w[2])), 90 - F(w[3]) * Mathf.Rad2Deg)); }
             Debug.Log("[PocketPet] War ground " + at + ": " + pieces + " pieces, " + Triangles + " triangles, " + Solids.Count + " solids");
         }
 
@@ -204,10 +204,22 @@ namespace PocketPet
         /// stand: that light added, and yours taken off again.
         public static UnityEngine.Rendering.SphericalHarmonicsL2 At(Vector3 p)
         {
-            var sh = new UnityEngine.Rendering.SphericalHarmonicsL2(); sh.Clear(); if (Under == null) return sh; Under.At(p, out var way, out var light, out float pull); light *= Lamps; way.y = Mathf.Max(way.y, 0.35f);
+            var sh = new UnityEngine.Rendering.SphericalHarmonicsL2(); sh.Clear();
+            if (Under == null) { Color up = RenderSettings.ambientSkyColor.linear, round = RenderSettings.ambientEquatorColor.linear, low = RenderSettings.ambientGroundColor.linear; sh.AddAmbientLight(Color.Lerp(round, low, 0.4f)); sh.AddDirectionalLight(Vector3.up, up - low, 0.4f); Beam(ref sh, p); return sh; } Under.At(p, out var way, out var light, out float pull); light *= Lamps; way.y = Mathf.Max(way.y, 0.35f);
             float top = Mathf.Max(light.maxColorComponent, 0.001f); sh.AddAmbientLight(Rest(light, pull) * 0.9f); Beam(ref sh, p);
             // Right beside you it's the same lamp: taking it off and putting it back would only smear their faces.
             float far = Mathf.InverseLerp(3, 9, Vector3.Distance(p, You)); if (far <= 0) return sh; sh.AddDirectionalLight(way.normalized, light * (1 / top), top * pull * 1.5f * far); if (sunLight.maxColorComponent > 0.001f) sh.AddDirectionalLight(sunWay, sunLight, -far); return sh;
+        }
+
+        /// Under the ice: what light there is comes straight down and it's the color of the water, which is thick.
+        public static bool Sea; static readonly int SeaId = Shader.PropertyToID("_WarSea");
+        static readonly Color Deep = new Color(0.006f, 0.045f, 0.062f);
+        static void TickSea(Light sun)
+        {
+            float k = Mathf.Lerp(1, 0.45f, Mathf.InverseLerp(-4, -34, You.y)); Shader.SetGlobalFloat(SeaId, 1); Shader.SetGlobalVector(SunId, new Vector4(0, 0, 0, White));
+            if (sun != null) { sun.transform.rotation = Quaternion.LookRotation(Vector3.down + Vector3.forward * 0.18f); sun.color = new Color(0.55f, 0.92f, 1); sun.intensity = 0.55f * k; sun.shadowStrength = 0.6f; }
+            RenderSettings.ambientSkyColor = (new Color(0.10f, 0.26f, 0.31f) * k).gamma; RenderSettings.ambientEquatorColor = (new Color(0.035f, 0.11f, 0.14f) * k).gamma; RenderSettings.ambientGroundColor = (new Color(0.012f, 0.040f, 0.052f) * k).gamma;
+            RenderSettings.fogColor = (Deep * Mathf.Lerp(0.7f, 1, k)).gamma; RenderSettings.fogStartDistance = 1.5f; RenderSettings.fogEndDistance = 62; Sky.War(Vector3.up, RenderSettings.fogColor, Color.black, true); FlashTick(0);
         }
 
         static void TickUnder(Light sun)
@@ -245,14 +257,14 @@ namespace PocketPet
 
         public static void End()
         {
-            if (!On) return; On = Night = false; Under = null; beamWay = Vector4.zero; Lamps = Moon = 1; lampLight = Color.clear; Shader.SetGlobalVector(FlashColor, Vector4.zero); Shader.SetGlobalVector(TorchWay, Vector4.zero); OnePass.Corners = corners; RenderSettings.fogStartDistance = near; RenderSettings.fogEndDistance = far; Shader.SetGlobalVector(FlashId, Vector4.zero);
+            if (!On) return; On = Night = false; if (Sea) { Sea = false; Shader.SetGlobalFloat(SeaId, 0); } Under = null; beamWay = Vector4.zero; Lamps = Moon = 1; lampLight = Color.clear; Shader.SetGlobalVector(FlashColor, Vector4.zero); Shader.SetGlobalVector(TorchWay, Vector4.zero); OnePass.Corners = corners; RenderSettings.fogStartDistance = near; RenderSettings.fogEndDistance = far; Shader.SetGlobalVector(FlashId, Vector4.zero);
         }
 
         /// Every frame, after the sky has set its own.
         public static void Tick(Light sun)
         {
             if (!On) return;
-            Shader.SetGlobalFloat(MoonId, Moon);
+            Shader.SetGlobalFloat(MoonId, Moon); if (Sea) { TickSea(sun); return; }
             if (Under != null) { TickUnder(sun); FlashTick(1); return; }
             var c = Night ? MoonColor : Winter ? SnowSun : SunColor; float power = Night ? (Winter ? 0.17f : 0.13f) * Moon : Winter ? 1.9f : SunPower;
             Shader.SetGlobalVector(SunId, new Vector4(c.r * power, c.g * power, c.b * power, White));

@@ -272,7 +272,7 @@ def write(out):
     X, Z = np.meshgrid((np.arange(n[0]) + .5) / 2 - WIDE, (np.arange(n[1]) + .5) / 2 - 6, indexing='ij'); Y = (np.arange(n[2]) + .5) / 2 - DEEP; vox |= Y[None, None] < bed(X, Z)[..., None]; vox |= (Y[None, None] > under(X, Z)[..., None]) & (np.hypot(X - HOLE[0], Z - HOLE[1]) > HOLE[2] - .4)[..., None]
     vox[:2] = vox[-2:] = vox[:, :2] = vox[:, -2:] = True; free = ~vox; lab, _ = ndimage.label(free); home = lab[WIDE * 2, 40, (DEEP - 6) * 2]; vox |= lab != home      # shut pockets are solid too
     open(out + '/vox.bytes', 'wb').write(struct.pack('<iii', *n) + zlib.compress(np.packbits(vox.transpose(0, 1, 2).ravel()).tobytes(), 9)); np.save('/tmp/ice_vox.npy', vox); print('solid', vox.mean(), 'KB', len(open(out + '/vox.bytes', 'rb').read()) // 1024)
-    back = lambda H, s, u, v: (lambda q: (MX - q[0], q[2], 24 - q[1]))(H(s, u, v)); L = ['hole %.2f %.2f %.2f 0' % (HOLE[0], HOLE[1], 0)]
+    back = lambda H, s, u, v: (lambda q: (MX - q[0], q[2], 24 - q[1]))(H(s, u, v)); L = ['hole %.2f %.2f %.2f 0' % (HOLE[0], 0, HOLE[1])]
     for s, u, o in cases:
         if o: a, b = back(aft, s, u, 1.5), back(aft, s - 1, u, 1.5); L.append('case %.2f %.2f %.2f %.0f' % (a[0], a[1], a[2], math.degrees(math.atan2(b[0] - a[0], b[2] - a[2]))))
     for name, H, p in (('torn', aft, (60, 0, 5)), ('hold', aft, (42, 0, 5)), ('hatch', aft, (41, 0, HIGH + 2)), ('door', aft, (22, 3.2, 2.7)), ('engine', aft, (19, 1.2, 5)), ('bridge', aft, (20, 0, HIGH + 9.6)), ('bowhold', fore, (80, 0, 5)), ('bowtorn', fore, (64, 0, 5)), ('screw', aft, (-4, 0, 3)), ('up', aft, (42, 0, 40))): q = back(H, *p); L.append('%s %.2f %.2f %.2f 0' % (name, *q))

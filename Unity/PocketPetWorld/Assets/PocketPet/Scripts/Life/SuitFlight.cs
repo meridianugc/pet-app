@@ -28,6 +28,8 @@ namespace PocketPet
         public bool Hush, Quiet; bool sprung;
         /// Too heavy to fly: its jets are good for one long jump, and it comes down like a dropped safe.
         public bool Heavy; float burn;
+        /// Under water, in the one made for it: it goes where you look, slowly, and nothing falls.
+        public bool Swim;
         public void Be(SuitKind k) { Hush = k.Hush; Heavy = k.Heavy; Quiet &= Hush; Top = k.Top; Dive = k.Dive; Plunge = k.Plunge; Quick = k.Quick; DiveCools = k.DiveCools; Warm = k.Warm; }
         public const float ToMph = 2.237f, Ceiling = 900;
         const float Walk = 2.4f, Run = 7.5f, Drift = 15, G = 9.81f, Glide = 24;
@@ -49,7 +51,7 @@ namespace PocketPet
             float push = 0; var flat = Quaternion.Euler(0, h.Yaw, 0);
             // With the jets out the first push is legs: over a wall and off an edge without a sound. Pushed again, the jets light.
             if (!h.Up) sprung = false; else if (Quiet && !Locked && !sprung) { sprung = true; if (Now == Way.Stand) { Now = Way.Hover; Vel = flat * Vector3.forward * 9 + Vector3.up * 8.5f; } else { Quiet = false; Lifted = true; } }
-            if (Now == Way.Stand) push = OnFeet(dt, h, ground, water, flat);
+            if (Swim) push = Swimming(dt, h, ground); else if (Now == Way.Stand) push = OnFeet(dt, h, ground, water, flat);
             else if (Heavy) push = Jump(dt, h, ground, water, flat);
             else if (Locked || Quiet) Falling(dt, h, ground, water);
             else if (Now == Way.Hover) push = Hover(dt, h, ground, water, flat);
@@ -58,7 +60,7 @@ namespace PocketPet
             // The cell.
             float v = Mathf.Clamp01(Speed / Top), make = Locked || Quiet || Now == Way.Stand ? 0 : Now == Way.Cruise ? 0.012f + 0.042f * v * v * v + (h.Up ? 0.008f : 0) : 0.012f + (h.Up ? 0.014f : 0);
             float lose = Now == Way.Stand ? 0.14f : Locked ? 0.1f : Quiet ? 0.05f : 0.016f; lose += cool * 0.16f; if (Now == Way.Cruise && Pitch < -20 && !Locked) lose += DiveCools;
-            Heat = Mathf.Clamp01(Heat + (make * Warm - lose) * dt);
+            if (Swim) { make = Now == Way.Cruise ? 0.02f : 0; lose = 0.12f; } Heat = Mathf.Clamp01(Heat + (make * Warm - lose) * dt);
             if (!Locked && Heat >= 1 && Now != Way.Stand) { Locked = TooHot = true; }
             else if (Locked && (Heat < 0.55f || Now == Way.Stand && Heat < 0.8f)) { Locked = false; Cooled = true; }
         }
@@ -131,6 +133,14 @@ namespace PocketPet
             Vel = new Vector3(side.x, Mathf.Clamp(y, -34, 17), side.z); Pos += Vel * dt; Now = Way.Hover;
             Yaw = Mathf.MoveTowardsAngle(Yaw, h.Yaw, dt * 120); Pitch = Mathf.MoveTowards(Pitch, 0, dt * 120); Bank = Mathf.Lerp(Bank, h.Stick.x * 6, 1 - Mathf.Exp(-dt * 3));
             Touch(ground, water, Vel.y < 0); return up ? 1 : brake ? 0.8f : 0.1f;
+        }
+
+        float Swimming(float dt, Hands h, float ground)
+        {
+            var look = Quaternion.Euler(-h.Pitch, h.Yaw, 0); bool fast = h.Rim && h.Stick.y > 0.5f && !Locked; var want = look * new Vector3(h.Stick.x * 4.2f, 0, h.Stick.y * (fast ? 14 * Weak : 5.6f)) + Vector3.up * (h.Up ? 4.6f : h.Down ? -4.6f : 0); if (Stagger > 0) want *= 0.1f;
+            Vel = Vector3.MoveTowards(Vel, want, dt * (Speed > 6 && !fast ? 9 : 12)); Pos += Vel * dt; if (Pos.y < ground + 0.15f) { Pos.y = ground + 0.15f; Vel.y = Mathf.Max(0, Vel.y); }
+            var was = Now; Now = fast || Now == Way.Cruise && Speed > 7 && h.Stick.y > 0.2f ? Way.Cruise : Way.Hover; if (Now == Way.Cruise && was != Way.Cruise) Opened = true;
+            float off = Mathf.DeltaAngle(Yaw, h.Yaw); Yaw = Mathf.MoveTowardsAngle(Yaw, h.Yaw, dt * 170); Pitch = Mathf.MoveTowards(Pitch, Now == Way.Cruise ? h.Pitch : 0, dt * 110); Bank = Mathf.Lerp(Bank, Now == Way.Cruise ? Mathf.Clamp(off * 1.2f, -50, 50) : h.Stick.x * 10, 1 - Mathf.Exp(-dt * 3)); return Now == Way.Cruise ? 0.9f : Mathf.Clamp01(Speed / 9);
         }
 
         /// Out of a cruise at once, with this much speed left.

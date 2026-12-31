@@ -50,6 +50,7 @@ namespace PocketPet
         {
             var d = SuitAhead; float arm = SuitNow.Big; var at = SuitChest + d * 1.5f * arm + Vector3.down * (arm - 1) * 1.1f; bool hit = false;
             if (HoundUp && hound.Away(at) < 1.3f * arm) { hit = true; if (houndNow == HoundIs.Leap) HoundReels("counter"); HoundHit(at, 45 * arm * arm, HurtBy.Fist); hound.Jolt(0.8f * arm); }
+            { var sd = UnderSea ? SeaDogAt(at, 1.1f) : null; if (sd != null) { hit = true; HurtSeaDog(sd, at, 80, d * 6); } }
             foreach (var c in Car.All.ToArray()) { if (c == null || !c.gameObject.activeInHierarchy || !InBox(c, at, 0.9f * arm)) continue; hit = true; c.Shove(Flat(d).normalized * 9 * arm, at); HurtCar(c, 60 * arm * arm, true); Bullets.Burst(at, -d, d, Bullets.Kind.Metal, 2); }
             for (int i = foes.Count - 1; i >= 0; i--) { var f = foes[i]; if (!f.Alive || (f.Pos + Vector3.up - at).sqrMagnitude > 1.7f * 1.7f) continue; hit = true; lastShotFrom = SuitChest; lastShotPower = 3; fallAs = Falling.Limp; HitFoe(f, 200, f.Pos + Vector3.up * 1.2f); }
             if (InMine || trucks.Count > 0) { if (HitsBelow(at, 2.2f * arm * arm, false)) hit = true; else if (!hit && InMine && mine.RockAt(at)) { hit = true; Bullets.Burst(at, -d + Vector3.up * 0.3f, d, Bullets.Kind.Stone, 2); } }
@@ -66,6 +67,7 @@ namespace PocketPet
             {
                 at = a + d * r;
                 if (HoundUp && hound.Away(at) < 0.15f) { hit = true; HoundHit(at, 130 * s, HurtBy.Torch); break; }
+                if (UnderSea && SeaDogAt(at, 0.2f) is SeaDog sd) { hit = true; HurtSeaDog(sd, at, 170 * s, Vector3.zero); break; }
                 foreach (var c in Car.All) if (c != null && c.gameObject.activeInHierarchy && InBox(c, at, 0.05f)) { hit = true; HurtCar(c, 85 * s, true); break; }
                 if (!hit) foreach (var f in foes.ToArray()) if (f.Alive && (f.Pos + Vector3.up - at).sqrMagnitude < 0.6f) { hit = true; lastShotFrom = a; lastShotPower = 1; HitFoe(f, 260 * s, at); break; }
                 if (!hit && (InMine || trucks.Count > 0) && HitsBelow(at, s * 3.4f, true)) hit = true;

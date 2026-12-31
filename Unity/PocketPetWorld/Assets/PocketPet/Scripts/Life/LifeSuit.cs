@@ -118,7 +118,7 @@ namespace PocketPet
         bool SuitSolid(Vector3 p, float floor, bool deck)
         {
             // What you're standing on fills its block of the map, so just over a roof that block doesn't count.
-            if (Lab.Down) return false; if (InMine) return BodyInRock(p, floor);
+            if (Lab.Down) return false; if (UnderSea) return !SwimRoom(p); if (InMine) return BodyInRock(p, floor);
             bool At(float up) { var q = p + Vector3.up * up; return !(deck && q.y < floor + 2.02f) && AirHit(q); }
             if (At(1) || At(1.75f) || (deck || SuitNow.Heavy) && At(2.3f) || SuitNow.Heavy && At(3.3f)) return true;
             if (suitFly.Aloft && SuitInManor(p + Vector3.up)) return true;
@@ -148,11 +148,11 @@ namespace PocketPet
             if (Hud.Stick.Locked && stick.y < 0.5f) stick = new Vector2(stick.x, 1);
             var h = suitHands != null ? suitHands() : new SuitFlight.Hands { Stick = stick, Rim = rim, Up = suitUpHeld, Down = suitDownHeld };
             if (suitHands != null) { suitYaw = h.Yaw; suitTilt = h.Pitch; }
-            suitUpNow = h.Up; suitPush = h.Stick.y > 0.35f || h.Up; if (Tunnels || hefted != null || torchOn || guardHeld && !f.Aloft || suit.Hold) h.Rim = false;      // both hands full
+            suitUpNow = h.Up; suitPush = h.Stick.y > 0.35f || h.Up; if (Tunnels && !UnderSea || hefted != null || torchOn || guardHeld && !f.Aloft || suit.Hold) h.Rim = false;      // both hands full
             if (suitPinned) { h.Stick = Vector2.zero; h.Rim = h.Up = h.Down = false; }      // braced against something: it goes where that goes
             // Flat out, the stick leans you into a turn as well.
             if (f.Now == SuitFlight.Way.Cruise) suitYaw += h.Stick.x * (Mathf.Abs(h.Stick.x) > 0.15f ? 62 : 0) * dt;
-            if (InMine) SaltEdge(dt); else SuitEdge(dt); h.Yaw = suitYaw; h.Pitch = suitTilt; if (Lab.Down && h.Up) { h.Up = false; LabLaunch(); }
+            f.Swim = UnderSea; suit.Swim = f.Swim; if (InMine) SaltEdge(dt); else SuitEdge(dt); h.Yaw = suitYaw; h.Pitch = suitTilt; if (Lab.Down && h.Up) { h.Up = false; LabLaunch(); }
 
             if ((suitWetAt -= dt) < 0) { suitWetAt = 0.15f; var p0 = f.Pos + f.Vel * 0.1f; p0.y = 0; suitWet = FlySurface(p0) == 1; }
             if (!InMine && new Vector2(f.Vel.x, f.Vel.z).magnitude < 34) suitDeck.Look(f.Pos, f.Vel);
@@ -171,7 +171,7 @@ namespace PocketPet
                     continue;
                 }
                 if (!InMine && SuitCliff(was)) continue; SuitBump(was, ground);
-                if (f.Now == SuitFlight.Way.Cruise) SuitSkim();
+                if (f.Now == SuitFlight.Way.Cruise && !f.Swim) SuitSkim();
             }
             flyGround = ground; flyAir?.Follow(f.Pos, f.Vel);
             if (f.Lifted) { f.Lifted = false; PlayClip(AirSounds.Clip("suit_light"), 0.8f); Haptics.Hit(0.6f); flyShake = Mathf.Max(flyShake, 0.35f); SuitDust(ground, suitAfloat, 1); }
@@ -206,7 +206,7 @@ namespace PocketPet
         {
             var f = suitFly; var to = f.Pos; bool deck = suitOnDeck; if (!SuitSolid(to, ground, deck)) return;
             // Already inside a block (they're fatter than the wall they stand for): out is always open, further in isn't.
-            if (SuitSolid(was, ground, deck)) { if (InMine) { var free = mine.MineNear(was.x - mine.O.x, was.z - mine.O.z, 0.5f); f.Pos = Vector3.MoveTowards(was, new Vector3(free.x, Mathf.Min(was.y, free.y + 1), free.z), 0.12f); f.Vel *= 0.5f; return; } if (Town.Walkable(to) || !Town.Walkable(was)) return; f.Pos = new Vector3(was.x, Mathf.Max(to.y, was.y), was.z); f.Vel = new Vector3(0, f.Vel.y, 0); return; }
+            if (SuitSolid(was, ground, deck)) { if (UnderSea) { f.Pos = Vector3.MoveTowards(was, mine.IceFree(was + Vector3.up, 0.52f) + Vector3.down, 0.1f); f.Vel *= 0.6f; return; } if (InMine) { var free = mine.MineNear(was.x - mine.O.x, was.z - mine.O.z, 0.5f); f.Pos = Vector3.MoveTowards(was, new Vector3(free.x, Mathf.Min(was.y, free.y + 1), free.z), 0.12f); f.Vel *= 0.5f; return; } if (Town.Walkable(to) || !Town.Walkable(was)) return; f.Pos = new Vector3(was.x, Mathf.Max(to.y, was.y), was.z); f.Vel = new Vector3(0, f.Vel.y, 0); return; }
             bool hx = SuitSolid(new Vector3(to.x, was.y, was.z), ground, deck), hy = SuitSolid(new Vector3(was.x, to.y, was.z), ground, deck), hz = SuitSolid(new Vector3(was.x, was.y, to.z), ground, deck);
             // Down on top of something: that's a landing, once the picture of it is in.
             if (hy && !hx && !hz && f.Vel.y < 0) { f.Pos = new Vector3(to.x, was.y, to.z); if (f.Now == SuitFlight.Way.Cruise) { if (f.Vel.y < -10) f.Brake(f.Vel * 0.15f); else SuitKnock(f.Hit(f.Pos, Vector3.up), f.Pos); } else f.Vel.y = Mathf.Max(f.Vel.y, -3); return; }
@@ -272,7 +272,7 @@ namespace PocketPet
         /// The jets stir up whatever is under them.
         void SuitSpray(float dt, float ground)
         {
-            var f = suitFly; float high = f.Pos.y - ground; if (!f.Aloft || f.Thrust < 0.1f || high > 7 || (suitDustClock -= dt) > 0) return; bool wet = suitAfloat;
+            var f = suitFly; float high = f.Pos.y - ground; if (f.Swim || !f.Aloft || f.Thrust < 0.1f || high > 7 || (suitDustClock -= dt) > 0) return; bool wet = suitAfloat;
             suitDustClock = f.Now == SuitFlight.Way.Cruise ? 0.05f : 0.13f; float k = 1 - high / 7; SuitPuffs(new Vector3(f.Pos.x, ground, f.Pos.z) - Flat(f.Vel) * 0.02f, wet, wet ? 3 : 2, Mathf.Lerp(0.5f, 1.1f, k), Mathf.Lerp(2, 5.5f, k));
         }
 
@@ -314,7 +314,7 @@ namespace PocketPet
             flyRoll = Mathf.Lerp(flyRoll, f.Bank * (suitInside ? 0.42f : 0.26f), 1 - Mathf.Exp(-dt * 4)); float zoom = suitAiming ? 0.82f : 1;
             if (suitInside)
             {
-                var look = Quaternion.Euler(-suitTilt + jig.y * 50, suitYaw + jig.x * 40, -flyRoll); c.position = suit.HeadAt + look * new Vector3(0, 0, 0.05f) + jig * 0.4f; c.rotation = look;
+                var look = Quaternion.Euler(-suitTilt + jig.y * 50, suitYaw + jig.x * 40, -flyRoll); c.position = suit.HeadAt + look * new Vector3(0, 0, 0.05f) + jig * 0.4f; c.rotation = look; if (UnderSea && !mine.IceRoom(c.position, 0.2f)) c.position = mine.MineCamera(SuitChest, c.position);
                 cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, Mathf.Lerp(66, 74, quick) * zoom, 1 - Mathf.Exp(-dt * 6)); cam.nearClipPlane = 0.08f;
             }
             else
@@ -339,7 +339,7 @@ namespace PocketPet
             var f = suitFly; float go = Mathf.InverseLerp(5, f.Top, f.Speed), ease = 1 - Mathf.Exp(-dt * 7), inn = suitInside ? 0.62f : 1;
             if (suitBurn != null) { suitBurn.volume = Mathf.Lerp(suitBurn.volume, f.Thrust * 0.55f * inn, ease); suitBurn.pitch = Mathf.Lerp(suitBurn.pitch, 0.78f + f.Thrust * 0.3f + go * 0.15f, ease); }
             if (suitWind != null) { suitWind.volume = f.Aloft ? go * go * (suitInside ? 0.3f : 0.5f) : 0; suitWind.pitch = 0.9f + go * 0.5f; }
-            if (suitBreath != null) { suitBreath.volume = Mathf.Lerp(suitBreath.volume, suitInside ? 0.2f + f.Heat * 0.25f : 0, ease * 0.5f); suitBreath.pitch = 1 + Mathf.Max(0, f.Heat - 0.4f) * 0.35f + suitCrack * 0.1f; }
+            if (suitBreath != null) { suitBreath.volume = Mathf.Lerp(suitBreath.volume, UnderSea ? suitInside ? 0.6f : 0.35f : suitInside ? 0.2f + f.Heat * 0.25f : 0, ease * 0.5f); suitBreath.pitch = 1 + Mathf.Max(0, f.Heat - 0.4f) * 0.35f + suitCrack * 0.1f; }
             if (f.Now == SuitFlight.Way.Cruise && (suitRumble -= dt) < 0) { suitRumble = 0.25f; if (f.Speed > 70) Haptics.Rumble(0.12f, 10); }
         }
 
