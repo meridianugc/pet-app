@@ -94,7 +94,7 @@ Shader "PocketPet/Lab"
                 half3 n = normalize(n0 + (i.normal.w > 0.7 ? half3(b.x, 0, b.y) : i.normal.w > 0.2 ? half3(b.x, b.y, 0) : half3(0, b.y, b.x)));
                 half3 way = normalize(i.way);
                 half k1 = min(max(dot(n, way) + 0.30, 0.06) / max(dot(n0, way) + 0.30, 0.3), 2.2);
-                half3 all = light.rgb * 4 * k1 + light.a * _LabDay.rgb;
+                half3 all = light.rgb * half3(7.0, 8.2, 10) * k1 + light.a * _LabDay.rgb;
                 // The sun itself, where it reaches in through the glass.
                 UNITY_BRANCH if (light.a > 0.03)
                 {
@@ -106,7 +106,7 @@ Shader "PocketPet/Lab"
                 half3 away = normalize(i.place.xyz - _WorldSpaceCameraPos), r1 = reflect(away, n);
                 float3 far = max((_High.xyz - i.place.xyz) / r1, (_Low.xyz - i.place.xyz) / r1); float t = max(min(min(far.x, far.y), far.z), 0.05);
                 half4 seen = SAMPLE_TEXTURECUBE_LOD(_Look, sampler_Look, i.place.xyz + r1 * t - _Eye.xyz, _Shine.x * (10 - 4.4 * _Shine.x));
-                half3 mirror = seen.rgb * 8 + seen.a * _LabDay.rgb;
+                half3 mirror = seen.rgb * half3(8.6, 10, 12.2) + seen.a * _LabDay.rgb;
                 half edge = pow(1 - saturate(-dot(n, away)), 5) * (1 - _Shine.x * 0.85), f = _Shine.y + (1 - _Shine.y) * edge;
                 half3 c = paint * all * (1 - _Shine.z * 0.75) + mirror * lerp(half3(1, 1, 1), paint, _Shine.z) * (_Shine.z > 0 ? lerp(_Shine.z, 1, edge) : f);
                 return half4(lerp(unity_FogColor.rgb, c, i.place.w), 1);

@@ -71,7 +71,7 @@ def ring(c, r0, r1, z, mat, col, a0=0, a1=360, n=64, down=False): a = np.radians
 def sheet(P, mat, col, N=None, uv=None, mask=None, fine=1.0):
     "a grid of points lit in the picture. uv: meters across it; col: one colour or one for each point. mask: which squares are there"
     P = np.asarray(P, float); A, B = P.shape[:2]
-    if N is None: du = np.gradient(P, axis=0); dv = np.gradient(P, axis=1); N = np.cross(du, dv); N /= np.linalg.norm(N, axis=2)[..., None] + 1e-9
+    if N is None: du = np.gradient(P, axis=0); dv = np.gradient(P, axis=1); N = np.cross(du, dv); N /= np.linalg.norm(N, axis=2)[..., None] + 1e-9; N = -N if mat == 'rock' else N       # every rock face is laid out so that this one looks into the room
     N = np.broadcast_to(np.asarray(N, float), P.shape)
     if uv is None:
         u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=2).max(1))]; v = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=1), axis=2).max(0))]; uv = np.stack(np.meshgrid(u, v, indexing='ij'), -1)

@@ -65,7 +65,7 @@ namespace PocketPet
             // By night, with only its own lamps.
             Save.minute = 23 * 60; Lab.Put(Lab.Level.Below, You.transform.position); foreach (var (name, x, y, z, tx, ty, tz) in new[] { ("night-hall", 17f, -79f, 5.2f, -6f, -62f, 4.6f), ("night-deck", 14f, -89f, 8.7f, -4f, -100f, 8.2f), ("night-from-the-sea", -20f, -165f, 16f, 2f, -92f, 9f) }) { Lab.Put(z < 11 ? Lab.Level.Below : Lab.Level.Up, You.transform.position); Look(x, y, z, tx, ty, tz); yield return Go(1.2f); Look(x, y, z, tx, ty, tz); yield return Still(name); }
             // Far away it's all put away again.
-            Lab.Put(Lab.Level.Up, You.transform.position); Behind(); You.Place(Manor.At(500, 150), 0); Rig.Snap(); t0 = Time.realtimeSinceStartup; while (labRoom != null && Time.realtimeSinceStartup - t0 < 20) yield return null; Check("put away when you've gone", labRoom == null && LabRoom.I == null); yield return Go(2); { var op = Resources.UnloadUnusedAssets(); while (!op.isDone) yield return null; GC.Collect(); } Note("after: " + Mem());
+            Lab.Put(Lab.Level.Up, You.transform.position); Behind(); You.Place(Manor.At(500, 150), 0); Rig.Snap(); t0 = Time.realtimeSinceStartup; while (labRoom != null && Time.realtimeSinceStartup - t0 < 20) yield return null; yield return null; yield return null; Check("put away when you've gone", labRoom == null && LabRoom.I == null); yield return Go(2); { var op = Resources.UnloadUnusedAssets(); while (!op.isDone) yield return null; GC.Collect(); } Note("after: " + Mem());
             Application.logMessageReceived -= hook; Check("no errors", errors.Count == 0, errors.Count == 0 ? "" : errors.Count + "\n" + string.Join("\n", errors)); Note(failed == 0 ? "ALL PASSED" : failed + " FAILED");
         }
     }

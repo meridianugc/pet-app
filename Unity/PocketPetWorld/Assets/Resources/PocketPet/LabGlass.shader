@@ -25,6 +25,7 @@ Shader "PocketPet/LabGlass"
             #pragma vertex vert
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 float4 _Eye, _Low, _High, _Holo; float _Dst;
             CBUFFER_END
@@ -48,7 +49,7 @@ Shader "PocketPet/LabGlass"
                 }
                 half3 r1 = reflect(away, n); float3 far = max((_High.xyz - i.place.xyz) / r1, (_Low.xyz - i.place.xyz) / r1); float t = max(min(min(far.x, far.y), far.z), 0.05);
                 half4 seen = SAMPLE_TEXTURECUBE_LOD(_Look, sampler_Look, i.place.xyz + r1 * t - _Eye.xyz, 0.6);
-                half f = 0.045 + 0.75 * pow(1 - face, 4.5); half3 c = (seen.rgb * 8 + seen.a * _LabDay.rgb) * f;
+                half f = 0.045 + 0.75 * pow(1 - face, 4.5); half3 c = (seen.rgb * half3(8.6, 10, 12.2) + seen.a * _LabDay.rgb) * f;
                 return half4(c * i.place.w, saturate(f * 0.8 + 0.02) * i.place.w);
             }
             ENDHLSL

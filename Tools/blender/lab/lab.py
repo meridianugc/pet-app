@@ -212,7 +212,7 @@ def tunnel():
         for i in range(7): u = TX0 - 2 - i * 4; ribbon([(u + .5, y0 - .55, ZH + .004), (u, y0, ZH + .004), (u + .5, y0 + .55, ZH + .004)], .10, (0, 0, 1), 'glow', WARM)      # chevrons, pointing out
         # the mouth: a steel collar standing out of the cliff
         for (a, za), (b, zb) in zip(q, q[1:]):
-            for u0, u1, k0, k1, m, c in ((-44.3, -46.6, 0, 0, 'steel', '#3A3D42'), (-46.6, -46.75, 0, .5, 'copper', COPPER), (-46.75, -46.6, .5, .95, 'steel', '#2A2D31'), (-46.6, -41.2, .95, 1.6, 'concrete', '#8A8378')):
+            for u0, u1, k0, k1, m, c in ((TX1, -46.6, 0, 0, 'steel', '#3A3D42'), (-46.6, -46.75, 0, .5, 'copper', COPPER), (-46.75, -46.6, .5, .95, 'steel', '#2A2D31'), (-46.6, -41.2, .95, 1.6, 'concrete', '#8A8378')):
                 g = lambda v, z_, k: np.array([0, y0 + v * (1 + k / TW), ZH + (z_ if z_ == 0 else z_ + k * (1 if z_ > THI * .9 else .3)) - (k if z_ == 0 else 0)]); Q = np.stack([[g(a, za, k0) + (u0, 0, 0), g(b, zb, k0) + (u0, 0, 0)], [g(a, za, k1) + (u1, 0, 0), g(b, zb, k1) + (u1, 0, 0)]]); mid = np.array([0, y0, ZH + 2.2]); K.grid(Q, m, rgb(c), both=True)
         box((-45.7, y0, ZH - .18), (2.0, 2 * TW + .6, .34), 'steel', '#3A3D42', ch=.03); [box((-46.62, y0 + e * (TW + .25), ZH + 2.6), (.05, .10, .8), 'glow', WARM) for e in (-1, 1)]
         spots['mouth'] = [(-46.7, y0, ZH)]; spots['tunnel'] = [(TX0, y0, ZH)]

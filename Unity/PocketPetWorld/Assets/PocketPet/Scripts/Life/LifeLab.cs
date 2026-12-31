@@ -39,6 +39,7 @@ namespace PocketPet
             // From the drive and the front of the house there's only rock to see.
             labRoom.Show(Lab.Down || Manor.Indoors(eye) || eye.z < Manor.At(0, -84).z || eye.x < Manor.At(-34, 0).x);
             if (!labRoom.Ready) return;
+            LabRock(eye);
             if (Lab.Yours != labThings.Count > 0) LabWire(Lab.Yours);
             if (Lab.Down || Manor.Indoors(eye)) LabCars(Mathf.Min(Time.deltaTime, 0.1f)); if (Lab.Down) LabLives(Mathf.Min(Time.deltaTime, 0.1f));
             if (Lab.At == Lab.Level.Below && !suitOn) { labRoom.Under(new Vector3(me.x, SandFeet.Ground(me), me.z), 0.34f); if (Save.First("suitlab")) Hud.Say("Your suit lab. The Saltfire is in its case.", Hud.Gold, 4); }
@@ -46,8 +47,16 @@ namespace PocketPet
             LabDoing(Mathf.Min(Time.deltaTime, 0.05f));
         }
 
+        /// Looking at rock, the town behind it isn't drawn. The sea shows through the glass to the south and down the tunnel to the west.
+        void LabRock(Vector3 eye)
+        {
+            var c = Rig.Cam.transform; float yaw = Mathf.DeltaAngle(0, c.eulerAngles.y), wide = Mathf.Atan(Mathf.Tan(Rig.Cam.fieldOfView * Mathf.Deg2Rad / 2) * Rig.Cam.aspect) * Mathf.Rad2Deg + 3; bool deck = eye.z < Manor.At(0, -81).z, on = Lab.At == Lab.Level.Below && eye.y < Manor.Top - 0.6f && eye.x > Lab.Mouth.x + 2 && Mathf.Abs(Mathf.DeltaAngle(0, c.eulerAngles.x)) < 50 && yaw - wide > (deck ? -68 : -78) && yaw + wide < (deck ? 68 : 150);
+            Reach.Rock = on ? 70 : 0;
+        }
+
         void LabGone()
         {
+            Reach.Rock = 0;
             LabWire(false); labDoes = LabDoes.Nothing; Destroy(labRoom.gameObject); labRoom = null; labArms = null; labCarNext = 0; Lab.Cars = false; for (int i = 0; i < 3; i++) labCars[i] = null;
         }
 
@@ -220,7 +229,7 @@ namespace PocketPet
         /// Slowly round you, from your feet up to the helmet.
         void LabCamera(float k)
         {
-            k = Mathf.SmoothStep(0, 1, Mathf.Clamp01(k)); var p = Lab.Platform; float a = Mathf.Lerp(318, 262, k), high = Mathf.Lerp(0.75f, 1.75f, k), back = Mathf.Lerp(3.3f, 2.1f, k); var look = p + Vector3.up * Mathf.Lerp(0.7f, 1.62f, k); var at = p + Quaternion.Euler(0, a, 0) * Vector3.forward * back + Vector3.up * high;
+            k = Mathf.SmoothStep(0, 1, Mathf.Clamp01(k)); var p = Lab.Platform; float a = Mathf.Lerp(281, 258, k), high = Mathf.Lerp(0.75f, 1.75f, k), back = Mathf.Lerp(3.5f, 2.2f, k); var look = p + Vector3.up * Mathf.Lerp(0.7f, 1.62f, k); var at = p + Quaternion.Euler(0, a, 0) * Vector3.forward * back + Vector3.up * high;
             Rig.Mode = CameraRig.View.Scope; Rig.Cam.transform.SetPositionAndRotation(at, Quaternion.LookRotation(look - at)); Rig.Cam.fieldOfView = Mathf.Lerp(58, 50, k); Rig.Cam.nearClipPlane = 0.1f; Rig.Focus = p; Rig.Yaw = 270;
         }
 

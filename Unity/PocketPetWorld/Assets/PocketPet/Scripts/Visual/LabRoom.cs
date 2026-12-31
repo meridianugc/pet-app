@@ -110,20 +110,27 @@ namespace PocketPet
             Show(shownNow); Ready = true; Debug.Log("[PocketPet] The lab is up: " + count + " pieces, " + Triangles + " triangles");
         }
 
+        static float Held(float v) => v / (1 + v / 1.2f) / 1.2f;
         /// The room as shiny things see it, and the same for whatever comes in here with a shine of its own.
         IEnumerator Mirror(int z)
         {
             var t = Resources.Load<TextAsset>(At + "look" + z); if (t == null) yield break; var pic = new Texture2D(2, 2, TextureFormat.RGB24, false); pic.LoadImage(t.bytes); Resources.UnloadAsset(t); yield return null;
-            int s = pic.height / 2, w = pic.width; var px = pic.GetPixels32(); Destroy(pic); var cube = new Cubemap(s, TextureFormat.RGBA32, true) { name = "Lab look " + z, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear }; var face = new Color32[s * s]; yield return null;
+            int s = pic.height / 2, w = pic.width; var px = pic.GetPixels32(); Destroy(pic); var cube = new Cubemap(s, TextureFormat.RGBA32, true) { name = "Lab look " + z, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear }; var face = new Color32[s * s]; int h = s / 4; var soft = new Color32[h * h]; var gentle = new Cubemap(h, TextureFormat.RGBA32, true) { name = "Lab shine " + z, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear }; own.Add(gentle); yield return null;
             for (int f = 0; f < 6; f++)
             {
                 // The picture's rows count up from its foot; a face's count down from its top. The lamps are the upper half, the day the lower.
                 for (int y = 0; y < s; y++) { int up = (s * 2 - 1 - y) * w + f * s, low = (s - 1 - y) * w + f * s; for (int x = 0; x < s; x++) { var c = px[up + x]; c.a = (byte)(Mathf.GammaToLinearSpace(px[low + x].g / 255f) * 255); face[y * s + x] = c; } }
                 cube.SetPixelData(face, 0, (CubemapFace)f);
-                if (f % 2 == 1) yield return null;
+                // For whatever comes in here with a shine of its own: smaller, softer, and the lamps held back so nobody looks dipped in chrome.
+                for (int y = 0; y < h; y++) for (int x = 0; x < h; x++)
+                {
+                    var c = Color.black; for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) c += ((Color)face[(y * 4 + j) * s + x * 4 + i]).linear; c *= 1 / 16f; soft[y * h + x] = new Color(Held(c.r * 8.6f), Held(c.g * 10), Held(c.b * 12.2f)).gamma;
+                }
+                gentle.SetPixelData(soft, 0, (CubemapFace)f);
+                yield return null;
             }
-            cube.Apply(true, true); look[z] = cube; own.Add(cube);
-            var g = new GameObject("Lab mirror " + z); g.transform.SetParent(transform, false); g.transform.position = Eye[z]; var p = probes[z] = g.AddComponent<ReflectionProbe>(); p.mode = ReflectionProbeMode.Custom; p.customBakedTexture = cube; p.boxProjection = true; p.intensity = 8; p.importance = 5; var mid = (Low[z] + High[z]) / 2; p.center = mid - Eye[z]; p.size = High[z] - Low[z] + Vector3.one * 0.5f; p.blendDistance = 0.4f; yield return null;
+            cube.Apply(true, true); gentle.Apply(true, true); look[z] = cube; own.Add(cube);
+            var g = new GameObject("Lab mirror " + z); g.transform.SetParent(transform, false); g.transform.position = Eye[z]; var p = probes[z] = g.AddComponent<ReflectionProbe>(); p.mode = ReflectionProbeMode.Custom; p.customBakedTexture = gentle; p.boxProjection = true; p.intensity = 1.2f; p.importance = 5; var mid = (Low[z] + High[z]) / 2; p.center = mid - Eye[z]; p.size = High[z] - Low[z] + Vector3.one * 0.5f; p.blendDistance = 0.4f; yield return null;
         }
 
         bool shownNow = true;
@@ -153,7 +160,7 @@ namespace PocketPet
             for (int i = 0; i < 4; i++)
             {
                 int cx = x0 + (i & 1), cy = y0 + (i >> 1); if (cx < 0 || cy < 0 || cx >= pw || cy >= pd) continue; int o = 16 + (cy * pw + cx) * 25; if (people[o] == 0) continue; float k = (1 - Mathf.Abs(x - cx)) * (1 - Mathf.Abs(y - cy)) + 0.001f; sum += k;
-                Color Side(int n) { int q = o + 1 + n * 4; var c = new Color(people[q] / 255f, people[q + 1] / 255f, people[q + 2] / 255f).linear * 4; float d = Mathf.GammaToLinearSpace(people[q + 3] / 255f); return new Color(c.r + day.r * d, c.g + day.g * d, c.b + day.b * d); }
+                Color Side(int n) { int q = o + 1 + n * 4; var c = new Color(people[q] / 255f, people[q + 1] / 255f, people[q + 2] / 255f).linear * new Color(6.4f, 7.5f, 9.2f); float d = Mathf.GammaToLinearSpace(people[q + 3] / 255f); return new Color(c.r + day.r * d, c.g + day.g * d, c.b + day.b * d); }
                 up += Side(2) * k; low += Side(5) * k; side += (Side(0) + Side(1) + Side(3) + Side(4)) * (k / 4);
             }
             if (sum <= 0) { up = side = low = new Color(0.2f, 0.16f, 0.12f); return; }
