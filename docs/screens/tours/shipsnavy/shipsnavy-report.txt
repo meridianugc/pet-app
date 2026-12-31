@@ -1,0 +1,52 @@
+INFO  ships: cargo, boat630_702, boat630_716, boat630_730, boat630_744, boat630_688, boat630_702, boat630_730, boat630_744, boat656_716, boat656_744, boat656_688, boat656_702, boat656_716, boat682_688, boat682_702, boat682_716, boat682_730, boat682_744, boat682_688, boat682_702, boat682_730, boat682_744, boat708_716, boat708_730, boat708_702, boat708_716, boat708_730, boat734_688, boat734_702, boat734_716, boat734_730, boat734_688, boat734_702, boat734_716, boat734_730, boat734_744, vesper, stalwart, sub, patrol1, patrol2
+PASS  Stalwart: you can stand at the foot of the gangway  (6023.3,3888.4)
+PASS  Stalwart: the ground there is level with the quay  (feet 0.00, quay 0.00)
+INFO  Stalwart from the quay: draws 1290, triangles 730130
+PASS  Stalwart: aboard
+PASS  Stalwart deck  (at -5.1,5.0,-2.4)
+INFO  deck: draws 575, triangles 528620, 2.22 GB
+PASS  Stalwart bow  (at 2.2,5.0,18.1)
+INFO  bow: draws 285, triangles 338454, 2.09 GB
+PASS  Stalwart mess  (at -1.9,5.0,-11.4)
+INFO  mess: draws 689, triangles 533952, 2.05 GB
+PASS  Stalwart wardroom  (at -1.9,5.0,-1.0)
+INFO  wardroom: draws 598, triangles 535126, 2.06 GB
+PASS  Stalwart combat  (at 0.0,5.0,8.8)
+INFO  combat: draws 385, triangles 434302, 2.06 GB
+PASS  Stalwart bridge  (at -2.4,10.6,8.5)
+INFO  bridge: draws 341, triangles 403040, 2.07 GB
+PASS  Stalwart wing  (at 4.4,10.6,13.0)
+INFO  wing: draws 298, triangles 375736, 2.06 GB
+PASS  Stalwart berthing  (at 2.1,2.0,-4.1)
+INFO  berthing: draws 632, triangles 543946, 2.06 GB
+PASS  Stalwart engine  (at 0.0,2.0,-10.5)
+INFO  engine: draws 858, triangles 609284, 2.06 GB
+PASS  Stalwart: back on the quay  (height 0.00)
+INFO  longest step putting things up: 36.1 ms, rooms of Stalwart
+PASS  Ironwood Deep: you can stand at the foot of the gangway  (6112.6,3882.0)
+PASS  Ironwood Deep: the ground there is level with the quay  (feet 0.00, quay 0.00)
+INFO  Ironwood Deep from the quay: draws 524, triangles 317089
+PASS  Ironwood Deep: aboard
+PASS  Ironwood Deep deck  (at 0.0,0.6,-7.5)
+INFO  deck: draws 532, triangles 342905, 2.03 GB
+PASS  Ironwood Deep control  (at -1.2,-4.3,2.8)
+INFO  control: draws 442, triangles 328661, 2.03 GB
+PASS  Ironwood Deep torpedoes  (at 0.0,-4.3,15.3)
+INFO  torpedoes: draws 295, triangles 285261, 2.04 GB
+PASS  Ironwood Deep bunks  (at 0.6,-4.3,1.3)
+INFO  bunks: draws 985, triangles 494704, 2.04 GB
+PASS  Ironwood Deep engine  (at 0.0,-4.3,-6.6)
+INFO  engine: draws 839, triangles 457442, 2.04 GB
+PASS  Ironwood Deep: back on the quay  (height 0.00)
+INFO  longest step putting things up: 4.4 ms, rooms of Ironwood Deep
+PASS  Patrol Boat 14: you can stand at the foot of the gangway  (6075.8,3872.6)
+PASS  Patrol Boat 14: the ground there is level with the quay  (feet 0.00, quay 0.00)
+INFO  Patrol Boat 14 from the quay: draws 547, triangles 289772
+PASS  Patrol Boat 14: aboard
+PASS  Patrol Boat 14 deck  (at 0.1,1.9,-5.4)
+INFO  deck: draws 746, triangles 453534, 2.04 GB
+PASS  Patrol Boat 14 wheelhouse  (at 0.0,1.4,-2.9)
+INFO  wheelhouse: draws 431, triangles 378455, 2.04 GB
+PASS  Patrol Boat 14: back on the quay  (height 0.00)
+INFO  longest step putting things up: 0.5 ms, rooms of Patrol Boat 14
+ALL PASSED

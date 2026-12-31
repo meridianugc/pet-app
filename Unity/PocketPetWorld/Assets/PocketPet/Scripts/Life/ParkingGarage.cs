@@ -246,6 +246,7 @@ namespace PocketPet
         /// is involved (walk as usual); empty when you can't get there from here.
         public static List<Vector3> Route(Vector3 a, Vector3 b, float y)
         {
+            var ship = Vessel.Route(a, b); if (ship != null) return ship;
             var under = Basement.Route(a, b, y); if (under != null) return under;
             var g = At(a) ?? At(b);
             if (g == null) return null;
