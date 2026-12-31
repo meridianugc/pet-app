@@ -1,5 +1,2 @@
 westcity
-westtexas2
-westtexas3
-westvenice
-# [alongside] city detail, Fort Worth and Dallas streets
+# [alongside] fair, curbs, Venice, Howelsen
