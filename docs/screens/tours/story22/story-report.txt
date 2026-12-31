@@ -5,8 +5,40 @@ PASS  the phone rings  ()
       part 1 done in 18 s
       sent back (1) in part 2, "He said no guns. He didn't say whose. Get out of the gate"
 PASS  back at the checkpoint  (hp 100, 0 m off)
-      part 2 done in 15 s
-PASS  Longhorn can be played through  (medals 14, 1 sent back, 57 s, 12 pictures)
+      part 2 done in 14 s
+PASS  Longhorn can be played through  (medals 14, 1 sent back, 56 s, 11 pictures)
 PASS  nothing of yours is touched  ($600 and $48000)
 ---- 46. Bring a Coat
 PASS  the phone rings  ()
+      part 1 done in 15 s
+      picked 2
+      part 2 done in 15 s
+PASS  you can stand at the horse  ((12967.7, 18.0, -9832.9))
+PASS  a horse can stand there  ((-4700, 6464))
+PASS  a horse can stand there  ((-4700, 6464))
+PASS  a horse can stand there  ((-4700, 6464))
+PASS  a horse can stand there  ((-4600, 6478))
+PASS  a horse can stand there  ((-4600, 6478))
+PASS  a horse can stand there  ((-4600, 6478))
+PASS  a horse can stand there  ((-4600, 6478))
+PASS  a horse can stand there  ((-4600, 6478))
+PASS  a horse can stand there  ((-4480, 6496))
+PASS  a horse can stand there  ((-4480, 6496))
+PASS  a horse can stand there  ((-4480, 6496))
+PASS  a horse can stand there  ((-4480, 6496))
+PASS  a horse can stand there  ((-4480, 6496))
+PASS  a horse can stand there  ((-4480, 6496))
+PASS  a horse can stand there  ((-4480, 6496))
+PASS  a horse can stand there  ((-4370, 6484))
+PASS  a horse can stand there  ((-4370, 6484))
+PASS  a horse can stand there  ((-4300, 6480))
+PASS  a horse can stand there  ((-4460, 6488))
+PASS  a horse can stand there  ((-4620, 6474))
+PASS  a horse can stand there  ((-4750, 6466))
+PASS  Bring a Coat can be played through  (medals 15, 0 sent back, 68 s, 14 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+PASS  a finished one can be played again  ()
+PASS  and put down again  ()
+PASS  no leftovers  ()
+PASS  no errors  (0)
+ALL GOOD
