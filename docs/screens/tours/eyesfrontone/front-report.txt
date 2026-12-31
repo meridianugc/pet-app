@@ -1,0 +1,14 @@
+PASS  at Dry Lake
+PASS  The bread line comes in
+PASS  The bread line starts  (you at 180.0, 0.0, 20.0, 2 of them)
+INFO  Sorvin came in, longest step 32 ms (front)
+INFO    60 s, step 1, you at 79.9, 0.0, 28.4
+INFO    120 s, step 1, you at 79.9, 0.0, 28.4
+INFO    180 s, step 1, you at 79.9, 0.0, 28.4
+INFO  The bread line: step 1, waves 2, unnoticed True, moved by hand 0, lost 0, train in 0 s
+FAIL  The bread line is done and paid  ($2500, days 2, Corvus 55% to 57%)
+FAIL  back at Dry Lake
+PASS  home again where you left from  ((0.00, 0.00, 0.00))
+PASS  nothing left behind
+PASS  no errors  (0)
+2 FAILED
