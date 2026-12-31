@@ -1,7 +1,3 @@
-lab
-suit
+autoworldcars
+autoworld
 memory
-wallscan
-wallscanrooms
-eyeslifts
-onepass
