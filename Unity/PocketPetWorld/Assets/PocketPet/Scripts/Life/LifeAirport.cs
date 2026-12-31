@@ -761,7 +761,14 @@ namespace PocketPet
             You.ResetAll(); You.Grid = null;
             You.Place(land.Arrive, land.ArriveYaw);
             Rig.Mode = CameraRig.View.Overview; Rig.Bounds = Town.CamBounds; Rig.FollowTarget = You.transform; Rig.Focus = land.Arrive; Rig.Snap();
-            Abroad.Stream(land.Arrive, true);
+            bool back = comeBack; if (back) { You.Place(LeftSpot, Save.leftYaw); if (land.Id == "west") WestRush(MePos, 160); }
+            Abroad.Stream(back ? LeftSpot : land.Arrive, true);
+            if (back)
+            {
+                string how; try { how = ComeBack(); } catch (Exception x) { how = "it broke: " + x.Message; Debug.LogException(x); }
+                Perf?.Write("BACK WHERE YOU WERE: " + how); if (cameBackAt != null) yield break;
+                You.Place(land.Arrive, land.ArriveYaw); Rig.Focus = land.Arrive; Rig.Snap(); Abroad.Stream(land.Arrive, true);
+            }
             if (land.Id == "west") ParkInWest();
             Toast("You're in " + CityOf(land.Id) + ". " + land.Hello);
         }

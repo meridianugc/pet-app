@@ -357,7 +357,7 @@ namespace PocketPet
         /// Leaving the game the normal way isn't a crash.
         /// A screenshot, the control center or a call lying over the game stops it too: named, so it isn't taken for a freeze.
         void OnApplicationFocus(bool focused) { Did(focused ? "back in front" : "something of the phone's came over the game"); }
-        void OnApplicationPause(bool paused) { if (paused && sharing && !sure) SharedFine(); Pace.Rest(); if (!paused) { away = true; Write($"{DateTime.Now:HH:mm:ss} back from another app"); } else try { File.Delete(alive); } catch (Exception) { } }
+        void OnApplicationPause(bool paused) { if (paused && sharing && !sure) SharedFine(); Pace.Rest(); if (!paused) { away = true; Write($"{DateTime.Now:HH:mm:ss} back from another app"); } else Write($"{DateTime.Now:HH:mm:ss} leaving for another app, {UsedGb:0.00} GB used"); if (paused) try { File.Delete(alive); } catch (Exception) { } }
         void OnApplicationQuit() { try { File.Delete(alive); } catch (Exception) { } }
 
         void OnGUI()

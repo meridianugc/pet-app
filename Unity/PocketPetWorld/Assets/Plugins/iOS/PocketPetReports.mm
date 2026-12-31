@@ -60,6 +60,24 @@ static NSString *Places(NSData *json, NSUInteger most)
     }
 }
 
+/// Once a day iOS counts how the game ended, and why while it waited behind other apps.
+- (void)count:(NSArray<MXMetricPayload *> *)payloads
+{
+    NSDateFormatter *f = [NSDateFormatter new]; f.dateFormat = @"MMM d HH:mm";
+    for (MXMetricPayload *p in payloads)
+    {
+        MXBackgroundExitData *b = p.applicationExitMetrics.backgroundExitData; MXForegroundExitData *g = p.applicationExitMetrics.foregroundExitData;
+        if (!b) continue;
+        WriteLine([NSString stringWithFormat:@"CLOSED %@ to %@, build %@, while another app was in front: %lu to make room, %lu over its own limit, %lu the normal way, %lu crashed, %lu too slow, %lu held a file, %lu took too long to stop; while playing: %lu over its limit, %lu the normal way, %lu crashed, %lu too slow",
+            [f stringFromDate:p.timeStampBegin], [f stringFromDate:p.timeStampEnd], p.metaData.applicationBuildVersion,
+            (unsigned long)b.cumulativeMemoryPressureExitCount, (unsigned long)b.cumulativeMemoryResourceLimitExitCount, (unsigned long)b.cumulativeNormalAppExitCount, (unsigned long)(b.cumulativeAbnormalExitCount + b.cumulativeBadAccessExitCount + b.cumulativeIllegalInstructionExitCount),
+            (unsigned long)b.cumulativeAppWatchdogExitCount, (unsigned long)b.cumulativeSuspendedWithLockedFileExitCount, (unsigned long)b.cumulativeBackgroundTaskAssertionTimeoutExitCount,
+            (unsigned long)g.cumulativeMemoryResourceLimitExitCount, (unsigned long)g.cumulativeNormalAppExitCount, (unsigned long)(g.cumulativeAbnormalExitCount + g.cumulativeBadAccessExitCount + g.cumulativeIllegalInstructionExitCount), (unsigned long)g.cumulativeAppWatchdogExitCount]);
+    }
+}
+
+- (void)didReceiveMetricPayloads:(NSArray<MXMetricPayload *> *)payloads { [self count:payloads]; }
+
 - (void)didReceiveDiagnosticPayloads:(NSArray<MXDiagnosticPayload *> *)payloads { [self tell:payloads from:@"new"]; }
 
 @end
@@ -138,6 +156,6 @@ __attribute__((constructor)) static void StartReports(void)
         if (!m) return;
         reports = [PocketPetReports new];
         [m addSubscriber:reports];
-        [reports tell:m.pastDiagnosticPayloads from:@"earlier"];
+        [reports tell:m.pastDiagnosticPayloads from:@"earlier"]; [reports count:m.pastPayloads];
     });
 }

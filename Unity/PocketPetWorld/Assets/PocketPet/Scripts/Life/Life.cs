@@ -63,7 +63,7 @@ namespace PocketPet
 
             Save = Shooting ? new LifeSave() : LifeSave.Load();
             if (OnlyShots == "fieldmem") { var own = new BizState { id = "eastgate", bought = Save.day, visit = Save.day, week = Save.day, prices = new int[Ceo.Def("eastgate").Items.Length], stars = 3.2f }; for (int i = 0; i < own.prices.Length; i++) own.prices[i] = 100; Save.empire.owned.Add(own); Save.fieldTier = 3; }
-            awayFrom = Save.lastSeen;
+            awayFrom = Save.lastSeen; if (!Shooting) AskComeBack();
             if (!Shooting) StartCoroutine(AwayCheck(4f));
             ShapeShelf.Off = MeshDiet.Off; ShapeShelf.Taking = true;
             Town.GrowAhead();
@@ -105,6 +105,7 @@ namespace PocketPet
             ShapeShelf.Open(Town.transform, Town.ShownWithin()); Kit.Slim(); if (!MeshDiet.Off) Town.ForgetFootprints();
             Launch.Did("ShapeShelf.Open");
             var keeper = gameObject.AddComponent<ShapeShelfKeeper>(); keeper.Rig = Rig; keeper.Game = this;
+            StartCoroutine(ComeBackHome());      // before the loading screen goes
             StartCoroutine(TidyUp());
             StartCoroutine(TellLastFlightCrash());
 
@@ -307,6 +308,7 @@ namespace PocketPet
             try { EyesTick(); } catch (Exception e) { Broke("EyesTick", e); }
             PerfLog.At("");      // the rest of the frame is drawing, loading and coroutines
 
+            ReturnTick();
             saveClock += Time.unscaledDeltaTime;
             if (saveClock > 10 && !Shooting) { saveClock = 0; Save.Write(); }
         }
@@ -314,7 +316,8 @@ namespace PocketPet
         float pausedAt = -1;
         void OnApplicationPause(bool paused)
         {
-            if (paused) { pausedAt = Time.realtimeSinceStartup; awayFrom = UnixNow; if (!Shooting) Save.Write(); return; }
+            if (paused) { pausedAt = Time.realtimeSinceStartup; awayFrom = UnixNow; if (!Shooting) { LeavingNow(); Save.Write(); } return; }
+            Save.leftAt = 0;
             if (!Shooting && awayFrom > 0) StartCoroutine(AwayCheck(0.5f));
             if (pausedAt >= 0 && Time.realtimeSinceStartup - pausedAt > 4f) CoopResumed();
             pausedAt = -1;
@@ -982,6 +985,7 @@ namespace PocketPet
             if (OnlyShots == "sharp") { yield return SharpShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "closeshade") { yield return CloseShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "farshadows") { yield return FarShadowsShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "comeback") { yield return ComeBackShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "halfcorners") { yield return HalfCornersShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "onepass") { yield return OnePassShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "loadart") { yield return LoadArtShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
