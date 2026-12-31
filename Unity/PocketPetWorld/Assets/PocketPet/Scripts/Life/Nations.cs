@@ -55,6 +55,7 @@ namespace PocketPet
             new Nation { Id = "brazil", Name = "Brazil", Own = "Brasil", Main = "rio", Air = "rio", Flag = "b:#009C3B,#FFDF00,#1F2E7A", Fly = "LA", Hello = "Bem-vindo ao Rio!", Paint = Jet.RioAir },
             new Nation { Id = "mexico", Name = "Mexico", Own = "México", Main = "cancun", Air = "cancun", Flag = "v:#006847,#FFFFFF,#CE1126", Fly = "BT", Hello = "¡Bienvenidos! The water really is that color.", Paint = Jet.CancunAir },
             new Nation { Id = "thailand", Name = "Thailand", Own = "Prathet Thai", Main = "bangkok", Air = "bangkok", Flag = "h:#A51931,#F4F5F8,#2D2A4A,#2D2A4A,#F4F5F8,#A51931", Fly = "BT", Hello = "Sawasdee! Eaten yet? No? Good.", Paint = Jet.BangkokAir },
+            new Nation { Id = "australia", Name = "Australia", Own = "Straya", Main = "sydney", Air = "sydney", Flag = "a:#1B2A6B,#F4F5F8,#C8202E", Fly = "AU", Hello = "G'day! No spiders today. That we know of.", Paint = Jet.SydneyAir },
             new Nation { Id = "iceland", Name = "Iceland", Own = "Ísland", Main = "reykjavik", Air = "reykjavik", Flag = "x:#02529C,#DC1E35", Fly = "LU", Hello = "Velkomin til Íslands!", Paint = Jet.Lundi },
             new Nation { Id = "france", Name = "France", Own = "France", Main = "paris", Air = "paris", Flag = "v:#1F3F8F,#FFFFFF,#E1343F", Fly = "HX", Hello = "Bienvenue !", Paint = Jet.Hexagone },
             new Nation { Id = "uk", Name = "United Kingdom", Own = "United Kingdom", Main = "london", Air = "london", Flag = "u:#1B2F6B,#FFFFFF,#C8102E", Fly = "AL", Hello = "Welcome!", Paint = Jet.Albion },
@@ -468,6 +469,13 @@ namespace PocketPet
                 Coffee = "Cha Yen", Food = "Noodles at Gate 9", Bar = "The Last Mai Tai", Duty = "Silk & Orchids", Lounge = "The Lotus Lounge",
                 OutsideA = Jet.BangkokAir, OutsideB = Jet.Lastun,
             } },
+            new Port { Land = "sydney", Name = "Sydney", Code = "SYD", Style = new Workplace.AirStyle
+            {
+                Name = "SYDNEY", Code = "SYD", Floor = "#D8D4CA", Accent = "#C8322E", Accent2 = "#F2C230", Wall = "#F4F1E8",
+                Departures = "DEPARTURES", Arrivals = "ARRIVALS", Gates = "GATES", Security = "SECURITY", Passport = "PASSPORTS", Baggage = "BAGGAGE", Exit = "WAY OUT",
+                Coffee = "Flat White Flight", Food = "The Pie Gate", Bar = "The Long Haul", Duty = "Boomerang (Returns Accepted)", Lounge = "The Joey Lounge",
+                OutsideA = Jet.SydneyAir, OutsideB = Jet.Lastun,
+            } },
             new Port { Land = "dubai", Name = "Dubai International", Code = "DXB", Style = new Workplace.AirStyle
             {
                 Name = "DUBAI INTERNATIONAL", Code = "DXB", Floor = "#E4DCCB", Accent = "#C8A24A", Accent2 = "#8E1F2A", Wall = "#F6F1E6",
@@ -585,6 +593,16 @@ namespace PocketPet
                     float u = (x - 0.5f) * 1.5f, v = y - 0.5f, up = Mathf.Min(Mathf.Abs(u), Mathf.Abs(v)); if (up < 0.1f) return c[2]; if (up < 0.165f) return c[1];
                     float a = v * 0.832f - u * 0.555f, b = v * 0.832f + u * 0.555f; if (Mathf.Min(Mathf.Abs(a), Mathf.Abs(b)) > 0.1f) return c[0];
                     bool left = u < 0; return a * (left ? 1 : -1) > 0 && Mathf.Abs(a) < 0.066f || b * (left ? 1 : -1) > 0 && Mathf.Abs(b) < 0.066f ? c[2] : c[1];
+                };
+                case "a": return (x, y) =>          // the two crosses small in the corner, a big star under them, five more in the fly
+                {
+                    if (x < 0.5f && y < 0.5f)
+                    {
+                        float u = (x * 2 - 0.5f) * 1.5f, v = y * 2 - 0.5f, up = Mathf.Min(Mathf.Abs(u), Mathf.Abs(v)); if (up < 0.1f) return c[2]; if (up < 0.165f) return c[1];
+                        float a = v * 0.832f - u * 0.555f, b = v * 0.832f + u * 0.555f, d = Mathf.Min(Mathf.Abs(a), Mathf.Abs(b)); return d > 0.1f ? c[0] : d < 0.04f ? c[2] : c[1];
+                    }
+                    bool Star(float sx, float sy, float r) { float p = (x - sx) * 1.5f, q = y - sy, o = Mathf.Sqrt(p * p + q * q); if (o > r) return false; const float w = 360 / 7f; float t = Mathf.Repeat(Mathf.Atan2(p, -q) * Mathf.Rad2Deg, w); t = Mathf.Min(t, w - t) / (w / 2); return o < Mathf.Lerp(r, r * 0.45f, t); }
+                    return Star(0.25f, 0.75f, 0.15f) || Star(0.75f, 0.833f, 0.075f) || Star(0.625f, 0.45f, 0.075f) || Star(0.75f, 0.167f, 0.075f) || Star(0.861f, 0.36f, 0.075f) || Star(0.8f, 0.55f, 0.045f) ? c[1] : c[0];
                 };
                 default: return (x, y) =>          // the Nordic cross; a third color runs down its middle
                 {

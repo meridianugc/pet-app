@@ -156,7 +156,7 @@ namespace PocketPet
         protected override void Spots()
         {
             Counter("pizza", -30, 156, "L'ANTICA PIZZERIA", "#F6EBD2", "#8E3A32"); Counter("espresso", -20, -112, "GRAN CAFFÈ GAMBRINUS", "#F6EBD2", "#2E3B2F"); Counter("pizza", -240, 90, "FRIGGITORIA VOMERO", "#F6EBD2", "#C9643A"); Counter("gelato", -200, -376, "GELATERIA CHALET", "#FFFFFF", "#2F6B9A"); Counter("granita", 40, -190, "ACQUAIOLO", "#2A2622", "#F2C53D"); Counter("espresso", 180, 90, "BAR NILO", "#F6EBD2", "#1F4E8C"); Counter("spritz", -330, -376, "BAR PARTENOPE", "#FFFFFF", "#C8322E"); Counter("pizza", 246, 160, "DA PEPPINO", "#F6EBD2", "#2E5B3A");
-            Doors["home8"] = FrontDoor(-430, -376, Aurelia.HomeNames[8], "#FFFFFF", "#3B2A1E", true); Stroll(5, -250, 5, 430); Stroll(-540, 156.5f, 240, 156.5f); Stroll(-540, -113, 540, -113);
+            Doors["biz-forno"] = FrontDoor(5, 40, "FORNO SANTA LUCIA", "#F6EBD2", "#8E2A20"); Doors["home8"] = FrontDoor(-430, -376, Aurelia.HomeNames[8], "#FFFFFF", "#3B2A1E", true); Stroll(5, -250, 5, 430); Stroll(-540, 156.5f, 240, 156.5f); Stroll(-540, -113, 540, -113);
         }
     }
 

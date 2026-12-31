@@ -282,6 +282,9 @@ namespace PocketPet
             new EuroHome { Key = "hbalat", Name = "Merdivenli Yokuş 7", Land = "istanbul", Where = "Istanbul, in painted Balat", What = "Pink house on the street everybody photographs", Price = 640000, Style = "turkish", No = 2,
                 About = "Four floors, one room each, washing across the street. You'll be in eleven strangers' holiday pictures before lunch.",
                 Buy = "I'll wear something nice.", Night = "Televisions, tea spoons, a grandmother calling somebody's name...", Morning = "Günaydın! A basket's come down on a string from upstairs. She wants bread. You go.", Dish = "Stuff the vine leaves", DishLine = "Rice, currants, pine nuts, mint. Thin as a pencil, says the window across the street.", Party = "Everyone on the steps · $60", PartyLine = "Four generations, one tambourine, no neighbors to complain. They were all here." },
+            new EuroHome { Key = "hsydney", Name = "Paddington Lane 9", Land = "sydney", Where = "Sydney, Paddington", What = "A terrace house in iron lace", Price = 1450000, Style = "capital", No = 27,
+                About = "Four meters wide, three floors high, and an iron balcony like a wedding cake. The convict who dug the cellar kept digging. Nobody's ever said how far.",
+                Buy = "How far DID he dig?", Night = "Fruit bats going over, a ferry horn, somebody's barbecue refusing to end. Window open. Sleep...", Morning = "Morning! A kookaburra's laughing on your balcony. Don't take it personally. Probably.", Dish = "Barbecue: snags, prawns, corn", DishLine = "You turned everything once. An uncle you've never met told you to leave it alone. He was right.", Party = "Backyard cricket till dark · $80", PartyLine = "Over the fence is six and out. The neighbor's dog fielded like a professional. Nobody knows the score." },
             new EuroHome { Key = "hbangkok", Name = "Baan Lotus", Land = "bangkok", Where = "Bangkok, off Sukhumvit", What = "Teak house behind a glass tower", Price = 720000, Style = "capital", No = 26,
                 About = "Somebody refused to sell when the towers came. So it's still here: teak, steep roof, a pond, and under the pond a door nobody's put on the plans.",
                 Buy = "They built forty floors around it?", Night = "Frogs in the pond, trains in the sky, somebody frying garlic at one in the morning. Shoes off. Sleep...", Morning = "Morning! The monk's been by, the mango man's been by, and it's already thirty-one degrees.", Dish = "Green curry, the real one", DishLine = "You pounded the paste yourself for forty minutes. Your arm's finished. The curry isn't, it's perfect.", Party = "Karaoke till the neighbors join · $90", PartyLine = "They joined at ten. By midnight the grandmother from number 4 had the microphone and wasn't giving it back." },
@@ -1342,6 +1345,24 @@ namespace PocketPet
                 {
                     new Dish { Name = "Mango with sticky rice", Cost = 4, Minutes = 8, Gain = 44, Too = 36, Sit = false, Line = "Cold mango, warm rice, salty coconut cream. Somebody worked this out centuries ago and nobody's improved it.", Done = "You scraped the banana leaf. Everyone does. There's no shame here." },
                     new Dish { Name = "Cha yen in a bag", Cost = 2, Minutes = 3, Gain = 16, Too = 22, Sit = false, Line = "Orange tea, too much milk, a bag, a straw, a rubber band. It hangs from your finger like a goldfish." },
+                },
+            },
+            ["australia"] = new Dictionary<string, Dish[]>
+            {
+                ["meatpie"] = new[]
+                {
+                    new Dish { Name = "Meat pie with sauce", Cost = 4, Minutes = 5, Gain = 48, Too = 24, Sit = false, Line = "Hot enough to be a weapon. You bite the lid, you burn your lip, you do it again.", Done = "Sauce on the shirt. You're a local now." },
+                    new Dish { Name = "The Tiger: pie, mash, peas, gravy", Cost = 9, Minutes = 10, Gain = 72, Too = 30, Sit = true, Line = "There's a crater in the mash and the gravy's a lake. You eat round the shore first.", Done = "You didn't leave a pea. A sailor would've been proud." },
+                },
+                ["barra"] = new[]
+                {
+                    new Dish { Name = "Barramundi and chips", Cost = 14, Minutes = 18, Gain = 78, Too = 30, Sit = true, Line = "Crisp skin, lemon, chips in paper. Four gulls have formed a committee.", Done = "They got one chip. It was the best chip. They knew." },
+                    new Dish { Name = "A bucket of prawns", Cost = 18, Minutes = 16, Gain = 60, Too = 34, Sit = true, Line = "You peel, you dip, you pile the heads. Nobody talks. Prawns are serious." },
+                },
+                ["lamington"] = new[]
+                {
+                    new Dish { Name = "Lamington", Cost = 3, Minutes = 4, Gain = 24, Too = 28, Sit = false, Line = "Sponge, chocolate, coconut on everything within a meter.", Done = "You found coconut in your pocket. It's not from today." },
+                    new Dish { Name = "Flat white", Cost = 4, Minutes = 4, Gain = 14, Too = 22, Sit = false, Line = "It isn't a latte. Please don't say it's a latte." },
                 },
             },
             ["iceland"] = new Dictionary<string, Dish[]>

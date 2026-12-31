@@ -20,11 +20,11 @@ namespace PocketPet
             foreach (var id in biz) if (Ceo.Def(id) != null) ids[Ceo.Def(id).Name] = id;
             var names = Nation(land.Id) == "italy" ? Aurelia.HomeNames : Norrhamn.HomeNames;
             for (int i = 0; i < names.Length; i++) ids[names[i]] = (Nation(land.Id) == "italy" ? "italy" : "sweden") + i;
-            foreach (var e in EuroHome.All) ids[e.Name] = e.Key;
+            foreach (var e in EuroHome.All) ids[e.Name] = e.Key; foreach (var e in EuroBiz.All) if (e.Land == land.Id) ids[e.Name] = e.Key;
             foreach (var p in AwayPlaces(land))
             {
                 ids.TryGetValue(p.Name, out var id);
-                string cat = id == null ? p.Cat : Ceo.Def(id) != null ? "Shops" : "Home";
+                string cat = id == null ? p.Cat : Ceo.Def(id) != null || EuroBiz.Of(id) != null ? "Shops" : "Home";
                 m.places.Add(new LandMap.Place { name = p.Name, cat = cat, pic = id == null ? AwayPic(p.Name, p.Pic, p.Cat) : null, id = id, x = p.At.x, z = p.At.z, sx = p.Go.x, sy = p.Go.y, sz = p.Go.z, face = p.Face });
             }
             return m;

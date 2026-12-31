@@ -59,7 +59,7 @@ namespace PocketPet
                 float len = (b - a).magnitude; if (len < 0.5f || !l.Area.Contains((a + b) / 2 + into * 0.5f)) return; var d = (b - a) / len; float from = -1; int n = Mathf.CeilToInt(len);
                 for (int i = 0; i <= n; i++)
                 {
-                    var q = a + d * (len * (i + 0.5f) / n) + into * 0.45f; bool open = i < n && l.Area.Contains(q) && !l.Hit(q) && !l.OnWater(q);
+                    var q = a + d * (len * (i + 0.5f) / n) + into * 0.45f; bool open = i < n && l.Area.Contains(q) && (edge || !l.Hit(q)) && !l.OnWater(q);
                     if (open && from < 0) from = len * i / n;
                     if (!open && from >= 0) { float to = len * i / n; if (to - from > 1.2f) Run(a + d * from, a + d * to, into, edge); from = -1; }
                 }

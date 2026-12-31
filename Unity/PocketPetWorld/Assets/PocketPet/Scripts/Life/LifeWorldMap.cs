@@ -254,6 +254,7 @@ namespace PocketPet
                 items.Add(new RadialDial.Item { Label = "Staff", Icon = "busts-in-silhouette", Sub = E.Get(p.Key).staff.Count + " working there", Pick = () => OpenFrom(back, () => OpenCeo(p.Key, 1)) });
                 items.Add(new RadialDial.Item { Label = "Grow it", Icon = "chart-increasing", Sub = "Upgrades and more locations", Pick = () => OpenFrom(back, () => OpenCeo(p.Key, 5)) });
             }
+            else if (p.Far != null) { int n = FarHome(p.Key); if (n < EuroBiz.Top) items.Add(new RadialDial.Item { Label = "Grow it", Icon = "chart-increasing", Sub = p.Far.Grow + ", $" + p.Far.GrowPrice(n).ToString("N0"), Pick = () => { if (!CanBuy(Save, p.Far.GrowPrice(n))) Toast(ShortBy(Save, p.Far.GrowPrice(n)), true); else GrowEuroBiz(p.Far); back(); } }); }
             else if (p.Shop >= 0 || p.Group == "Offices") items.Add(new RadialDial.Item { Label = "Run it", Icon = "briefcase", Sub = "Rent, tenants and what it makes", Pick = () => OpenFrom(back, () => OpenRealtyApp(p.Shop >= 0 ? 2 : 0)) });
             if (p.Home != null) items.Add(new RadialDial.Item { Label = "Upgrades", Icon = "building-construction", Sub = "Garage, vault, hideout and tunnel", Pick = () => OpenFrom(back, () => OpenHomeUps(p.Home)) });
             items.Add(new RadialDial.Item { Label = "Look at it", Icon = "camera", Sub = "Its photo and the trip there", Pick = () => OpenPlace(p, back) });

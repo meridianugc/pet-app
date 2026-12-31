@@ -172,7 +172,7 @@ namespace PocketPet
         protected override void Spots()
         {
             Counter("cafe", -300, 14, "CAFÉ DES CHAMPS", "#F6EBD2", "#8E1F24"); Counter("cafe", -60, 74, "CAFÉ MARLY", "#F6EBD2", "#1B2F63"); Counter("bakery", -200, 74, "BOULANGERIE JULIEN", "#F6EBD2", "#7A4A22"); Counter("bakery", 200, -188, "PÂTISSERIE DE L'ÎLE", "#FFFFFF", "#C9708A"); Counter("bistro", 160, 74, "BISTROT LUCIEN", "#F6EBD2", "#8E1F24"); Counter("bistro", 30, -250, "CHEZ GEORGES", "#F6EBD2", "#4A2A1C"); Counter("crepe", -290, 300, "CRÊPERIE DU TERTRE", "#FFFFFF", "#27405A"); Counter("wine", 300, -190, "CAVE NOTRE-DAME", "#F6EBD2", "#5A1F2C"); Counter("seafood", -180, 148, "HUÎTRERIE RÉGIS", "#FFFFFF", "#1F5F8A"); Counter("cafe", 40, -330, "CAFÉ DE FLORE", "#FFFFFF", "#1F4E3C");
-            Doors["parisflat"] = FrontDoor(40, 200, "APPARTEMENT HAUSSMANN", "#F6EBD2", "#1E2124", true); Doors["parisatelier"] = FrontDoor(-290, 338, "ATELIER", "#F6EBD2", "#3E5A6A", true);
+            Doors["biz-moulin"] = FrontDoor(-346, 250, "LE COQ ÉCARLATE", "#F2C230", "#8E1F24"); Doors["biz-parfum"] = FrontDoor(-60, 157, "MAISON DELAROCHE", "#E8C35A", "#1B2F63"); Doors["parisflat"] = FrontDoor(40, 200, "APPARTEMENT HAUSSMANN", "#F6EBD2", "#1E2124", true); Doors["parisatelier"] = FrontDoor(-290, 338, "ATELIER", "#F6EBD2", "#3E5A6A", true);
             Doors["parisboat"] = new Aurelia.DoorSpot { Door = P(-176, RivN + 0.4f), Stand = P(-176, RivN + 1.7f), Face = 180, Ok = true };
             Stroll(-540, 73, 540, 73); Stroll(-630, 157, 250, 157); Stroll(62, -540, 62, -252); Stroll(246.5f, 10, 246.5f, 440); Stroll(-346, -140, -346, 440); Stroll(-134, 10, -134, 440); Stroll(394, -60, 394, 440); Stroll(100, -249, 440, -249); Stroll(-620, -249, -530, -249);
         }

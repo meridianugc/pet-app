@@ -170,7 +170,7 @@ namespace PocketPet
         protected override void Spots()
         {
             Counter("fika", -100, -60, "CAFÉ HOLLANDIA", "#F6EBD2", "#5B3A2A"); Counter("meatballs", -200, -60, "FALAFEL NO. 1", "#FFFFFF", "#2F5D46"); Counter("fika", 96, 60, "LILLA KAFFEROSTERIET", "#F6EBD2", "#2E3B47"); Counter("meatballs", -12, -140, "RÅDHUSKÄLLAREN", "#FFFFFF", "#8E2A20"); Counter("fika", -290, 200, "HAMNKAFÉET", "#FFFFFF", "#1F5C99"); Counter("fika", 236, -46, "KONDITORI KATARINA", "#FFFFFF", "#C9643A");
-            Doors["home7"] = FrontDoor(-284, 340, Norrhamn.HomeNames[7], "#F2F0EA", "#2B2F36", true); Stroll(-99, -200, -99, 116); Stroll(-460, -34, 540, -34); Stroll(97, -550, 97, 116); Stroll(-283, -550, -283, 430);
+            Doors["biz-ljus"] = FrontDoor(-283, 100, "KRANENS LJUSFABRIK", "#F2C230", "#2B2F36"); Doors["home7"] = FrontDoor(-284, 340, Norrhamn.HomeNames[7], "#F2F0EA", "#2B2F36", true); Stroll(-99, -200, -99, 116); Stroll(-460, -34, 540, -34); Stroll(97, -550, 97, 116); Stroll(-283, -550, -283, 430);
         }
     }
 }

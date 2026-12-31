@@ -227,7 +227,7 @@ namespace PocketPet
 
         protected override void Spots()
         {
-            Doors["londonmews"] = FrontDoor(-300, 158, "GROSVENOR MEWS", "#F2F0EA", "#1F2A38", true); Doors["londonpent"] = FrontDoor(-440, -230, "THE BOILER HOUSE", "#F2F0EA", "#2A1A16", true); Doors["londonhouse"] = FrontDoor(-560, -20, "CHEYNE HOUSE", "#1F2A38", "#F2F0EA", true);
+            Doors["biz-tailor"] = FrontDoor(-180, 158, "HARKER & MOSS", "#E8C35A", "#1F2A38"); Doors["londonmews"] = FrontDoor(-300, 158, "GROSVENOR MEWS", "#F2F0EA", "#1F2A38", true); Doors["londonpent"] = FrontDoor(-440, -230, "THE BOILER HOUSE", "#F2F0EA", "#2A1A16", true); Doors["londonhouse"] = FrontDoor(-560, -20, "CHEYNE HOUSE", "#1F2A38", "#F2F0EA", true);
             Counter("pub", 20, 160, "THE CROWN & ANCHOR", "#E8D9A8", "#1F3A2A"); Counter("tea", 140, 70, "MRS WREN'S TEA ROOM", "#5A2E3A", "#F6E8E4"); Counter("chips", 270, -190, "THE GOLDEN PLAICE", "#F6EBD2", "#1F4E7A"); Counter("curry", 440, 160, "BRICK LANE BALTI", "#F6EBD2", "#8E3A1F"); Counter("pie", 520, -198, "BOROUGH PIES", "#F6EBD2", "#5A2E1C"); Counter("pub", -150, 70, "THE RED LION", "#E8D9A8", "#7A1F22"); Counter("chips", -240, -326, "ALBION FISH BAR", "#F6EBD2", "#8E1F3A"); Counter("tea", 300, 160, "PLATFORM CAFÉ", "#F6EBD2", "#1F3A5F");
         }
     }

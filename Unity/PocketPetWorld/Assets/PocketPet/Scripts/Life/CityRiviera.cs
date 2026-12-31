@@ -199,7 +199,7 @@ namespace PocketPet
         protected override void Spots()
         {
             Counter("cafe", -291, -70, "CAFÉ DE LYON", "#F6EBD2", "#8E1F24"); Counter("crepe", -110, -230, "CHEZ PIPO SOCCA", "#FFFFFF", "#C9643A"); Counter("bakery", -170, -150, "BOULANGERIE ESPUNO", "#F6EBD2", "#7A4A22"); Counter("seafood", -420, -376, "LE GALET", "#FFFFFF", "#1F6FA8"); Counter("wine", -50, -150, "LA CAVE DE BACCHUS", "#F6EBD2", "#5A1F2C"); Counter("bistro", -632, -376, "BRASSERIE DU PALAIS", "#F6EBD2", "#1B2F4A"); Counter("cafe", -500, 144, "CAFÉ DE LA GARE", "#F6EBD2", "#1F6FA8"); Counter("wine", ChatX - 10, ChatZ, "DÉGUSTATION", "#F6EBD2", "#5A1F2C");
-            Doors["nicevilla"] = FrontDoor(-900, -376, "VILLA AZUR", "#F6EBD2", "#1F6FA8", true); Doors["vineyard"] = FrontDoor(ChatX + 8, ChatZ, "CHÂTEAU DE BELLET", "#F6EBD2", "#5A1F2C", true); MonacoSpots(); Stroll(-246, -370, -246, 440); Stroll(-990, 10, -256, 10); Stroll(-990, 158, -550, 158); Stroll(-168.5f, -230, -168.5f, 6); Stroll(-108.5f, -230, -108.5f, 6);
+            Doors["biz-azur"] = FrontDoor(-246, -250, "AZUR YACHT CHARTER", "#F2F0EA", "#1F6FA8"); Doors["nicevilla"] = FrontDoor(-900, -376, "VILLA AZUR", "#F6EBD2", "#1F6FA8", true); Doors["vineyard"] = FrontDoor(ChatX + 8, ChatZ, "CHÂTEAU DE BELLET", "#F6EBD2", "#5A1F2C", true); MonacoSpots(); Stroll(-246, -370, -246, 440); Stroll(-990, 10, -256, 10); Stroll(-990, 158, -550, 158); Stroll(-168.5f, -230, -168.5f, 6); Stroll(-108.5f, -230, -108.5f, 6);
         }
     }
 }

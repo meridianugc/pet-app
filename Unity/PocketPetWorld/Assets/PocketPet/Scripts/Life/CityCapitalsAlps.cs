@@ -173,6 +173,7 @@ namespace PocketPet
             for (int i = 0; i < 6; i++) { float x = -400 + i * 52, z = i % 2 == 0 ? -470 : -640; Blok(x, z, x + 38, z + 13, 9 + i % 3 * 2, 9720 + i, i % 2 == 0); yield return null; } Pave(-410, -452, -80, -440, slabG); Trees(Town.EuroPlant.Birch, 9, -390, -430, -340, -432, -290, -428, -240, -432, -190, -430); Lamps(-400, -446, -100, -446, 7); Folk(-400, -450, -100, -442, 8, 130); GlassBoat(60, Low, -340, 90, "#F4F6F7"); BoxShip(P(-420, Low, -366), 90, "#8E3A2E", 80, 88); yield return null;
             Pave(-160, -318.6f, -58, -298, slabG); Pave(-40, -318.6f, 180, -298, slabG); Lamps(-150, -315, 170, -315, 12); Benches(-30, -312, 160, -312, 7, 180); Folk(-30, -316, 170, -300, 10, 131);
         }
+        protected override Rect[] Clear => new[] { Rect.MinMaxRect(-546, -86, -532, -72) };
         protected override Rect[] Keep => new[] { Rect.MinMaxRect(-740, -300, -312, 100), Rect.MinMaxRect(-430, -680, 20, -392), Rect.MinMaxRect(-170, -320, 312, -296) };
         protected override void Spots() { base.Spots(); Shopfront("biz-bratislava", 24, -20.6f, 0); }
     }

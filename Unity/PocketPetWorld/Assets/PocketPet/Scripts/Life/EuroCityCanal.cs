@@ -22,6 +22,7 @@ namespace PocketPet
                 Sea(r, level); foreach (int side in new[] { 0, 1, 2, 3 })
                 {
                     bool alongX = side < 2; float at = side == 0 ? r.yMin : side == 1 ? r.yMax : side == 2 ? r.xMin : r.xMax, from = alongX ? r.xMin : r.yMin, to = alongX ? r.xMax : r.yMax; int into = side == 0 || side == 2 ? 1 : -1;
+                    float Bank(float t) { float o = at - into * 0.6f; return Mathf.Max(0, alongX ? Height(t, o) : Height(o, t)); } bool Banked(float s, float e) { for (float t = s; t <= e + 0.05f; t += 4) if (Bank(Mathf.Min(t, e)) > 0.05f) return true; return false; }
                     // Where another canal carries on there's no wall; where a bridge lands there's no rail.
                     var gaps = new List<(float a, float b)>(); void Meet(Rect q) { bool touch = alongX ? q.yMin <= at + 0.05f && q.yMax >= at - 0.05f : q.xMin <= at + 0.05f && q.xMax >= at - 0.05f; float a = Mathf.Max(from, alongX ? q.xMin : q.yMin), b = Mathf.Min(to, alongX ? q.xMax : q.yMax); if (touch && b > a + 0.05f) gaps.Add((a, b)); }
                     foreach (var q in canals) if (q != r) Meet(q); foreach (var q in open) Meet(q); gaps.Sort((p, q) => p.a.CompareTo(q.a)); var walls = Cut(from, to, gaps.ToArray());
@@ -29,11 +30,14 @@ namespace PocketPet
                     {
                         float e = Mathf.Min(b, s + 40); Vector3 W(float t, float y) => alongX ? P(t, y, at) : P(at, y, t); var k = alongX ? K((s + e) / 2, at - into) : K(at - into, (s + e) / 2);
                         if (side == 0 || side == 3) k.Face(wall, W(e, level - 0.6f), W(e, 0), W(s, 0), W(s, level - 0.6f), Vector2.one * 0.5f); else k.Face(wall, W(s, level - 0.6f), W(s, 0), W(e, 0), W(e, level - 0.6f), Vector2.one * 0.5f);
+                        // Where the bank climbs, the wall climbs with it.
+                        if (Banked(s, e)) for (float t = s; t < e - 0.05f; t += 4) { float n = Mathf.Min(e, t + 4), h0 = Bank(t), h1 = Bank(n); if (h0 < 0.05f && h1 < 0.05f) continue; if (side == 0 || side == 3) k.Face(wall, W(n, 0), W(n, h1), W(t, h0), W(t, 0), Vector2.one * 0.5f); else k.Face(wall, W(t, 0), W(t, h0), W(n, h1), W(n, 0), Vector2.one * 0.5f); }
                     }
                     foreach (var q in spans) Meet(q); gaps.Sort((p, q) => p.a.CompareTo(q.a));
                     foreach (var (a, b) in Cut(from, to, gaps.ToArray())) for (float s = a; s < b - 0.05f; s += 40)
                     {
                         float e = Mathf.Min(b, s + 40), c = at - into * 0.25f; var k = alongX ? K((s + e) / 2, c) : K(c, (s + e) / 2); Vector3 W(float t, float y) => alongX ? P(t, y, c) : P(c, y, t);
+                        if (Banked(s, e)) { if (alongX) Solid(s, c - 0.3f, e, c + 0.3f); else Solid(c - 0.3f, s, c + 0.3f, e); for (float t = s; t < e - 0.05f; t += 4) { float n = Mathf.Min(e, t + 4), h0 = Bank(t), h1 = Bank(n); k.Tube(cope, W(t, h0), W(n, h1), 0.3f, 7); foreach (float y in new[] { 0.55f, 0.95f }) k.Tube(iron, W(t, h0 + y), W(n, h1 + y), 0.04f, 5, false); k.Cyl(iron, W(t, h0), 0.045f, 1, 5, false); k.Cyl(iron, W((t + n) / 2, (h0 + h1) / 2), 0.045f, 1, 5, false); } continue; }
                         if (alongX) { B(k, cope, s, e, -0.1f, 0.16f, c - 0.3f, c + 0.3f, false); Solid(s, c - 0.3f, e, c + 0.3f); } else { B(k, cope, c - 0.3f, c + 0.3f, -0.1f, 0.16f, s, e, false); Solid(c - 0.3f, s, c + 0.3f, e); }
                         k.Tube(iron, W(s, 0.62f), W(e, 0.62f), 0.04f, 5, false); for (float t = s + 0.4f; t < e; t += 2.4f) k.Cyl(iron, W(t, 0.1f), 0.035f, 0.52f, 5, false);
                     }

@@ -146,7 +146,7 @@ namespace PocketPet
         protected override void Spots()
         {
             Counter("fika", -264, -284, "CAFÉ HUSAREN", "#F6EBD2", "#5B3A2A"); Counter("fika", 14, -290, "DA MATTEO", "#F6EBD2", "#2E3B47"); Counter("meatballs", 16, -370, "RESTAURANG GÅRDA", "#FFFFFF", "#8E2A20"); Counter("fika", -100, 60, "BRÖDERNAS KAFFE", "#F6EBD2", "#1F5C99"); Counter("meatballs", -350, -30, "MAGASINET", "#FFFFFF", "#2F5D46"); Counter("fika", 236, 60, "KANELBULLEN", "#FFFFFF", "#C9643A");
-            Doors["home6"] = FrontDoor(-90, -200, Norrhamn.HomeNames[6], "#F2F0EA", "#2B2F36", true); Stroll(12, -430, 12, -140); Stroll(-12, -430, -12, -140); Stroll(-420, -275, -180, -275); Stroll(-87, -80, -87, 430); Stroll(-420, -14, 540, -14); Stroll(97, -80, 97, 430);
+            Doors["biz-rokeri"] = FrontDoor(-87, 100, "MAJORNA RÖKERI", "#F2F0EA", "#1F4E7A"); Doors["home6"] = FrontDoor(-90, -200, Norrhamn.HomeNames[6], "#F2F0EA", "#2B2F36", true); Stroll(12, -430, 12, -140); Stroll(-12, -430, -12, -140); Stroll(-420, -275, -180, -275); Stroll(-87, -80, -87, 430); Stroll(-420, -14, 540, -14); Stroll(97, -80, 97, 430);
         }
     }
 }

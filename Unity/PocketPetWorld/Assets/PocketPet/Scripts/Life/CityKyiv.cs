@@ -38,12 +38,13 @@ namespace PocketPet
         /// Three rails welded into a star. Nothing on tracks gets over it.
         void Hedgehog(float x, float z, float yaw) { var k = K(x, z); var c = G(x, z) + Vector3.up * 0.72f; var q = Quaternion.Euler(0, yaw, 0); foreach (var d in new[] { new Vector3(1, 0.86f, 0), new Vector3(-0.5f, 0.86f, 0.87f), new Vector3(-0.5f, 0.86f, -0.87f) }) { var v = q * d.normalized * 1.08f; k.Tube(rust, c - v, c + v, 0.09f, 4); } SolidPoly(x, z, 0.62f, 6, 0); }
         Material rust => M("#7A4A32", 0.25f);
+        Vector2 Lo2(Site s, float u, float v) { var c = Lo(s, u, v); return new Vector2(c.x, c.z); }
         void Tank(float x, float z, float yaw)
         {
             var s = At(x, z, yaw); var k = K(x, z); var m = M("#6E4632", 0.12f); var d = M("#4A3428", 0.1f);
             foreach (int e in new[] { -1, 1 }) { s.Box(k, d, e * 1.4f - 0.3f, e * 1.4f + 0.3f, 0.25f, 1, -3.1f, 3.1f); for (int i = 0; i < 6; i++) k.Tube(m, s.W(e * 1.4f - 0.34f, 0.42f, -2.4f + i * 0.95f), s.W(e * 1.4f + 0.34f, 0.42f, -2.4f + i * 0.95f), 0.4f, 12); s.Box(k, m, e * 1.4f - 0.36f, e * 1.4f + 0.36f, 1, 1.08f, -3.2f, 3.2f); }
             s.Box(k, m, -1.1f, 1.1f, 0.45f, 1.25f, -3, 3); var t = s.In(0.5f, 1.2f, 0.4f, 24); k.Cyl(m, t.W(0, 0, 0), 1.35f, 0.75f, 14, true, 0.5f, 1); k.Tube(d, t.W(0, 0.45f, -1), t.W(0, 0.2f, -5.2f), 0.09f, 8); k.Cyl(d, t.W(0.4f, 0.75f, 0.2f), 0.36f, 0.12f, 12); for (int i = 0; i < 5; i++) { var f = t.W(0.4f + Mathf.Cos(i * 1.3f) * 0.2f, 0.86f, 0.2f + Mathf.Sin(i * 1.3f) * 0.2f); k.Tube(greenF, f, f + Vector3.up * 0.25f, 0.02f, 4); k.Dome(M("#F2922E", 0.2f), f + Vector3.up * 0.22f, 0.09f, 0.09f, 7, 3); }
-            s.Solid(-1.8f, 1.8f, -3.2f, 3.2f);
+            SolidShape(new[] { Lo2(s, -1.75f, -3.15f), Lo2(s, 1.75f, -3.15f), Lo2(s, 1.75f, 3.15f), Lo2(s, -1.75f, 3.15f) }, 0.25f);
         }
         protected override IEnumerator Own()
         {

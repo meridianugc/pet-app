@@ -178,7 +178,7 @@ namespace PocketPet
         protected override void Spots()
         {
             Counter("fondue", -7, -140, "LA CALÈCHE", "#F6EBD2", "#7A1F24"); Counter("cafe", 60, -36, "CAFÉ BALMAT", "#F6EBD2", "#4A2E1C"); Counter("bakery", -104, -80, "AUX PETITS GOURMANDS", "#F6EBD2", "#7A4A22"); Counter("crepe", 0, -160, "CRÊPERIE BRETONNE", "#FFFFFF", "#1F4E8C"); Counter("wine", -200, -60, "CAVE DU MONT-BLANC", "#F6EBD2", "#5A1F2C"); Counter("bistro", 100, 151, "BRASSERIE DE LA GARE", "#F6EBD2", "#1B2F4A"); Counter("cafe", CableX + 20, -264, "LE CHOUCAS", "#F6EBD2", "#C8322E");
-            Doors["alpschalet"] = FrontDoor(500, -140, "CHALET BLANC", "#F6EBD2", "#4A2E1C", true); Stroll(-101, -230, -101, 30); Stroll(3, -230, 3, 34); Stroll(-290, -36, -110, -36); Stroll(128, 156, 6, 156); Stroll(-90, -250, 60, -250);
+            Doors["biz-guides"] = FrontDoor(3, -110, "COMPAGNIE DES AIGUILLES", "#F6EBD2", "#7A1F24"); Doors["alpschalet"] = FrontDoor(500, -140, "CHALET BLANC", "#F6EBD2", "#4A2E1C", true); Stroll(-101, -230, -101, 30); Stroll(3, -230, 3, 34); Stroll(-290, -36, -110, -36); Stroll(128, 156, 6, 156); Stroll(-90, -250, 60, -250);
         }
     }
 }
