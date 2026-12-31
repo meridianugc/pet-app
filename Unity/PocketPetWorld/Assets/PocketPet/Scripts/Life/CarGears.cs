@@ -85,7 +85,7 @@ namespace PocketPet
                 var f = Spec.Figures;
                 // Pushing off leans the weight onto the back wheels.
                 float on = Spec.AllWheels ? 1 : Spec.Drive == "fwd" ? f.Front - 0.08f : 1 - f.Front + 0.1f;
-                float busy = Mathf.Sqrt(1 - 0.6f * Mathf.Clamp01(GripUse) * Mathf.Clamp01(GripUse));
+                float busy = Mathf.Sqrt(1 - 0.45f * Mathf.Clamp01(GripUse) * Mathf.Clamp01(GripUse));
                 float hold = 9.81f * f.Skid * 1.25f * on * Spec.TireX * Mathf.Pow(Spec.GripX, 0.3f) * RoadGrip() * (1 + Spec.Downforce(Speed)) * busy;
                 want = Mathf.Clamp01(gas * Spec.EnginePush(Speed, Boosting) / hold - 1) * (Help == 0 ? 0.3f : Help == 1 ? 0.75f : 1) * Mathf.Lerp(1, 0.2f, Mathf.InverseLerp(20, 45, Speed));
             }
@@ -109,8 +109,8 @@ namespace PocketPet
             {
                 float bend = Mathf.Clamp01((GripUse - 0.25f) / 0.5f) * Mathf.Sign(turnRate);
                 float most = (Help == 0 ? 6 : Help == 1 ? 14 : 24) * Mathf.Lerp(0.8f, 1.2f, Mathf.InverseLerp(0.8f, 1.4f, Spec.Drift));
-                float share = Spec.Drive == "fwd" ? 0 : Spec.AllWheels ? 0.35f : 1;
-                want = bend * most * share * Mathf.Sqrt(Spin);
+                float share = Spec.Drive == "fwd" ? 0 : Spec.AllWheels ? 0.35f : Spec.Figures.Engine == 'r' ? 0.5f : Spec.Figures.Engine == 'm' ? 0.75f : 1;      // an engine over the driven wheels pins them down
+                want = bend * most * share * Mathf.Pow(Spin, 0.7f);
                 want += LiftOff(gas) * Mathf.Sign(turnRate);
             }
             float rate = Mathf.Abs(want) > Mathf.Abs(kick) && want * kick >= 0 ? 3.2f : want * kick < 0 ? 7 : 4.5f;
