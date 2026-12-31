@@ -129,7 +129,7 @@ namespace PocketPet
             bool coast = !Inside && cam.x < -70 && cam.x > Mtn.East && cam.z < -625;
             if (!pineViewLock)
             {
-                if (Abroad.Here != null && Abroad.Here.Id is "west" or "hakone" or "garmisch" or "zurich" or "zermatt" or "vienna" or "salzburg" or "prague" or "budapest" or "warsaw" or "krakow" or "newyork" or "dubai" or "barcelona" or "madrid" or "seville" or "ibiza" or "lisbon" or "porto" or "oslo" or "bergen" or "helsinki" or "reykjavik" && !Inside)
+                if (Abroad.Here != null && Abroad.Here.Id is "west" or "hakone" or "garmisch" or "zurich" or "zermatt" or "vienna" or "salzburg" or "prague" or "budapest" or "warsaw" or "krakow" or "newyork" or "dubai" or "barcelona" or "madrid" or "seville" or "ibiza" or "lisbon" or "porto" or "oslo" or "bergen" or "helsinki" or "reykjavik" or "athens" && !Inside)
                 {
                     // The whole bay, from the pier to the mountains and downtown behind.
                     Rig.Cam.farClipPlane = 3600; RenderSettings.fogStartDistance = 500; RenderSettings.fogEndDistance = 3500; if (storm) { RenderSettings.fogStartDistance = stormNear; RenderSettings.fogEndDistance = stormFar; } pineWest = true;

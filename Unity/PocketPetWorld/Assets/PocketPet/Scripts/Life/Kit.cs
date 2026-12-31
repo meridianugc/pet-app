@@ -304,6 +304,16 @@ namespace PocketPet
             }
         }
 
+        /// A flat band round a point (painted circles, stone rims, paving), facing up.
+        public void Flat(Material m, Vector3 c, float r0, float r1, int sides = 24, float uv = 0.5f)
+        {
+            for (int i = 0; i < sides; i++)
+            {
+                float a0 = i * Mathf.PI * 2 / sides, a1 = (i + 1) * Mathf.PI * 2 / sides; var d0 = new Vector3(Mathf.Cos(a0), 0, Mathf.Sin(a0)); var d1 = new Vector3(Mathf.Cos(a1), 0, Mathf.Sin(a1));
+                Vector2 U(Vector3 d, float r) => new Vector2(c.x + d.x * r, c.z + d.z * r) * uv; if (r0 > 0.001f) Tri(m, c + d0 * r0, c + d1 * r1, c + d0 * r1, U(d0, r0), U(d1, r1), U(d0, r1)); Tri(m, c + d0 * r0, c + d1 * r0, c + d1 * r1, U(d0, r0), U(d1, r0), U(d1, r1));
+            }
+        }
+
         /// A flat ground patch with UVs in world meters times uv.
         public void Ground(Material m, Rect r, float y, float uv = 0.5f)
         {

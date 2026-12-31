@@ -66,6 +66,7 @@ namespace PocketPet
             City("Bergen", "Bergen stasjon", "BERGEN", "bergen", "Norway", 5.33f, 60.39f);
             City("Helsinki", "Helsingin päärautatieasema", "HELSINKI", "helsinki", "Finland", 24.94f, 60.17f);
             City("Reykjavik", "Reykjavík", "REYKJAVÍK", "reykjavik", "Iceland", -21.94f, 64.15f);      // no trains in the whole country: by air
+            City("Athens", "Athens Larissa", "ΑΘΗΝΑ", "athens", "Greece", 23.72f, 37.98f);
             City("Dubai", "Dubai", "DUBAI", "dubai", "Emirates", 55.27f, 25.2f);
             City("New York", "New York", "NEW YORK", "newyork", "USA", -73.98f, 40.75f);      // no trains to anywhere else: the rides are all underneath
             // The looks are named from A to B.
@@ -139,6 +140,7 @@ namespace PocketPet
             Run("Prague", "Krakow", 420, 66, "hills", "woods", "hills");       // by way of Ostrava, 7 h
             Run("Vienna", "Warsaw", 435, 66, "plain", "hills", "plain");       // through the Moravian Gate, 7 h 15
             Run("Vienna", "Budapest", 157, 54, "plain", "plain", "hills");      // down the Danube, 2 h 37
+            Run("Budapest", "Athens", 1380, 118, "plain", "hills", "peaks", "coast");   // a night, a day and a lot of bridges down through the Balkans
             Run("Prague", "Budapest", 405, 64, "hills", "plain", "plain");     // by way of Bratislava
             Run("Berlin", "Prague", 255, 62, "plain", "woods", "hills");         // down the Elbe through the sandstone rocks
             Run("Vienna", "Prague", 240, 58, "plain", "hills", "plain");       // by way of Brno

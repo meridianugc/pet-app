@@ -228,6 +228,15 @@ namespace PocketPet
             new EuroHome { Key = "hsveit", Name = "Sveitabær", Land = "reykjavik", Where = "Out of town, between the geysers and the sea", What = "Turf farm with three gables", Price = 3600000, Style = "icelandic", No = 2,
                 About = "Three houses holding hands under one blanket of grass. A hot spring runs under the kitchen floor. The heating bill's a thank-you card.",
                 Buy = "I'll cut the roof in July.", Night = "Wind in the roof. The roof's a meadow, so it sounds like one...", Morning = "Góðan daginn! A sheep's on the bedroom. Not in. On.", Dish = "Bake bread in the ground", DishLine = "Dig a hole, wait a day. The oven's been on for nine thousand years.", Party = "Þorrablót, with everything on the table · $60", PartyLine = "There was a face on a plate. By midnight everyone was friends with it." },
+            new EuroHome { Key = "hplaka", Name = "Mnisikleous 9", Land = "athens", Where = "Athens, in Plaka", What = "Old townhouse with a courtyard and a lemon tree", Price = 5200000, Style = "greek", No = 0,
+                About = "Painted ceilings, a well in the yard that nobody's found the bottom of, and the Acropolis in the bathroom window.",
+                Buy = "I'll take the one with the view from the bath.", Night = "A bouzouki two streets off. They're lit up there. Everything's gold...", Morning = "Καλημέρα! The swallows have been at it since five. So has the baker.", Dish = "Make stuffed tomatoes", DishLine = "Rice, mint, patience and a lot of oil. Then more oil.", Party = "Name day, open door · $60", PartyLine = "Forty people came. You knew six. By the end you'd kissed all of them twice." },
+            new EuroHome { Key = "hanafi", Name = "Anafiotika", Land = "athens", Where = "Athens, under the rock", What = "White island cube with a blue door", Price = 2900000, Style = "greek", No = 1,
+                About = "Built in one night in 1847, because then nobody was allowed to knock it down. The cat isn't included. The cat includes you.",
+                Buy = "I'll feed the cat.", Night = "It smells of jasmine and whitewash. The rock's still warm from the day...", Morning = "Καλημέρα! There's a tourist asleep on your step. And two cats on the tourist.", Dish = "Make Greek salad on the step", DishLine = "Knife, board, tomatoes off the wall. The bread does the washing up.", Party = "Guitars on the steps · $60", PartyLine = "The whole lane came out and sat down. Somebody's grandmother won the singing." },
+            new EuroHome { Key = "hvoula", Name = "Villa Thetis", Land = "athens", Where = "Athens, on the Riviera", What = "White beach villa with a pool above the sea", Price = 14800000, Style = "greek", No = 2,
+                About = "The last owner was in shipping. That's all anyone will say. He left the pool on and a boat key in the fridge.",
+                Buy = "I'm in shipping now too.", Night = "The sea breathes in, the sea breathes out. A ferry goes by like a lit-up street...", Morning = "Καλημέρα! Swim first. Coffee second. The rest never.", Dish = "Grill a sea bream", DishLine = "Salt, lemon, oregano, and don't touch it. Do not touch it.", Party = "Pool party till the ferries come in · $60", PartyLine = "Somebody arrived by boat. Nobody knew them. They stayed till noon." },
             new EuroHome { Key = "burj", Name = "Burj Khalifa, floor 108", Land = "dubai", Where = "Dubai, in the tallest building there is", What = "Corner residence above the clouds", Price = 62000000, Style = "dubai", No = 0,
                 About = "In summer the sun sets twice: once for the street, and once for you, four minutes later. On foggy mornings only eleven roofs stick out, and they're all lower than your kitchen.",
                 Buy = "I'll take the one above the weather.", Night = "The fountain, very small, very far down...", Morning = "Good morning! The clouds are doing the street today.", Dish = "Cook saffron rice with lamb", DishLine = "Seven spices. The eighth is patience.", Party = "Watch the second sunset · $60", PartyLine = "Everyone ran for the elevator to see it again. It worked." },
@@ -658,6 +667,39 @@ namespace PocketPet
                 {
                     new Dish { Name = "A bag of salty licorice", Cost = 3, Minutes = 2, Gain = 4, Too = 12, Sit = false, Line = "It tastes like a tire that's been crying. The seller is watching your face. It's why they do this job.", Done = "You took another one. It's happening." },
                     new Dish { Name = "Ice cream, salmiakki flavor", Cost = 5, Minutes = 4, Gain = 14, Too = 18, Sit = false, Line = "Grey. Honest about it." },
+                },
+            },
+            ["greece"] = new Dictionary<string, Dish[]>
+            {
+                ["gyros"] = new[]
+                {
+                    new Dish { Name = "Pork gyros, everything in it", Cost = 5, Minutes = 4, Gain = 40, Too = 22, Sit = false, Line = "Pork, tomato, onion, tzatziki, and chips inside the bread, because somebody here once had a very good idea.", Done = "You wore some of it. So does everyone who does it right." },
+                    new Dish { Name = "Two souvlaki and a lemon", Cost = 7, Minutes = 5, Gain = 42, Too = 20, Sit = false, Line = "No plate. The lemon is the plate." },
+                },
+                ["koulouri"] = new[]
+                {
+                    new Dish { Name = "Koulouri with sesame", Cost = 1, Minutes = 2, Gain = 16, Too = 8, Sit = false, Line = "A bread ring the size of your head. Athens has walked to work holding one of these since the Ottomans." },
+                    new Dish { Name = "Spinach pie, still too hot", Cost = 4, Minutes = 4, Gain = 30, Too = 16, Sit = false, Line = "You were told to wait. You didn't wait. Nobody has ever waited.", Done = "The roof of your mouth will forgive you by Tuesday." },
+                },
+                ["loukoumades"] = new[]
+                {
+                    new Dish { Name = "Loukoumades with honey and cinnamon", Cost = 6, Minutes = 8, Gain = 28, Too = 30, Sit = true, Line = "They gave these to the winners at Olympia. You didn't win anything, and here they are anyway." },
+                    new Dish { Name = "Baklava, a slice like a paving stone", Cost = 6, Minutes = 7, Gain = 30, Too = 28, Sit = true, Line = "Thirty-three layers, one for each year. You counted eight before you stopped counting." },
+                },
+                ["moussaka"] = new[]
+                {
+                    new Dish { Name = "Moussaka", Cost = 14, Minutes = 16, Gain = 60, Too = 24, Sit = true, Line = "It's been resting since eleven. It's had a better day than you have.", Done = "The man asks if you liked it. He asks as if his mother's behind the door. She is." },
+                    new Dish { Name = "Greek salad, no lettuce", Cost = 9, Minutes = 10, Gain = 36, Too = 20, Sit = true, Line = "If there's lettuce in it, leave the country. There's a brick of feta on it like a lid." },
+                },
+                ["psari"] = new[]
+                {
+                    new Dish { Name = "Whatever they caught this morning", Cost = 28, Minutes = 18, Gain = 56, Too = 30, Sit = true, Line = "He brought it to the table so you could look it in the eye. Then lemon, oil, and the grill.", Done = "You ate the cheeks. The owner saw, and nodded." },
+                    new Dish { Name = "Grilled octopus and ouzo", Cost = 16, Minutes = 14, Gain = 34, Too = 34, Sit = true, Line = "It hung on the line in the sun all day. Pour water in the glass and watch it turn into a cloud." },
+                },
+                ["frappe"] = new[]
+                {
+                    new Dish { Name = "Freddo espresso, and three hours", Cost = 4, Minutes = 20, Gain = 6, Too = 26, Sit = true, Line = "You don't drink it, you own the table with it. One coffee is worth one chair until sunset.", Done = "It's still not finished. That's correct." },
+                    new Dish { Name = "Greek coffee, read afterwards", Cost = 3, Minutes = 10, Gain = 4, Too = 22, Sit = true, Line = "Turn the cup over. She looks in it for a long time and says: a trip. You're on a trip. She's never wrong." },
                 },
             },
             ["iceland"] = new Dictionary<string, Dish[]>

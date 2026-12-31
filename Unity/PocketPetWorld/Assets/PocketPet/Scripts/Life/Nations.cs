@@ -26,6 +26,7 @@ namespace PocketPet
             new Nation { Id = "denmark", Name = "Denmark", Own = "Danmark", Main = "copenhagen", Air = "sweden", Flag = "x:#C8102E,#FFFFFF", Fly = "NV", Hello = "Velkommen!", Paint = Jet.Nordvind },
             new Nation { Id = "norway", Name = "Norway", Own = "Norge", Main = "oslo", Air = "oslo", Flag = "x:#BA0C2F,#F4F4F0", Fly = "NL", Hello = "Velkommen til Norge!", Paint = Jet.Nordlys },
             new Nation { Id = "finland", Name = "Finland", Own = "Suomi", Main = "helsinki", Air = "helsinki", Flag = "x:#F6F6F4,#0B3C8C", Fly = "SN", Hello = "Tervetuloa Suomeen!", Paint = Jet.Sinilintu },
+            new Nation { Id = "greece", Name = "Greece", Own = "Ελλάδα", Main = "athens", Air = "athens", Flag = "g:#1F5FA8,#FFFFFF", Fly = "AT", Hello = "Καλώς ήρθατε!", Paint = Jet.Meltemi },
             new Nation { Id = "iceland", Name = "Iceland", Own = "Ísland", Main = "reykjavik", Air = "reykjavik", Flag = "x:#02529C,#DC1E35", Fly = "LU", Hello = "Velkomin til Íslands!", Paint = Jet.Lundi },
             new Nation { Id = "france", Name = "France", Own = "France", Main = "paris", Air = "paris", Flag = "v:#1F3F8F,#FFFFFF,#E1343F", Fly = "HX", Hello = "Bienvenue !", Paint = Jet.Hexagone },
             new Nation { Id = "uk", Name = "United Kingdom", Own = "United Kingdom", Main = "london", Air = "london", Flag = "u:#1B2F6B,#FFFFFF,#C8102E", Fly = "AL", Hello = "Welcome!", Paint = Jet.Albion },
@@ -208,6 +209,13 @@ namespace PocketPet
                 Coffee = "Kaffi Hraun", Food = "Súpa & Brauð", Bar = "Bar Miðnætursól", Duty = "Ull & Lakkrís", Lounge = "Salur Norðurljósa",
                 OutsideA = Jet.Lundi, OutsideB = Jet.Nordlys,
             } },
+            new Port { Land = "athens", Name = "Athens", Code = "ATH", Style = new Workplace.AirStyle
+            {
+                Name = "ATHENS", Code = "ATH", Floor = "#D9D2C2", Accent = "#1F5FA8", Accent2 = "#F2C230", Wall = "#F4F1E8",
+                Departures = "ΑΝΑΧΩΡΗΣΕΙΣ", Arrivals = "ΑΦΙΞΕΙΣ", Gates = "ΠΥΛΕΣ", Security = "ΕΛΕΓΧΟΣ", Passport = "ΔΙΑΒΑΤΗΡΙΑ", Baggage = "ΑΠΟΣΚΕΥΕΣ", Exit = "ΕΞΟΔΟΣ",
+                Coffee = "Καφές Φρέντο", Food = "Πίτα & Σία", Bar = "Bar Μελτέμι", Duty = "Λάδι & Ούζο", Lounge = "Αίθουσα Αιγαίο",
+                OutsideA = Jet.Meltemi, OutsideB = Jet.Lundi,
+            } },
             new Port { Land = "dubai", Name = "Dubai International", Code = "DXB", Style = new Workplace.AirStyle
             {
                 Name = "DUBAI INTERNATIONAL", Code = "DXB", Floor = "#E4DCCB", Accent = "#C8A24A", Accent2 = "#8E1F2A", Wall = "#F6F1E6",
@@ -308,6 +316,7 @@ namespace PocketPet
                 case "v": return (x, y) => c[Mathf.Min(c.Count - 1, (int)(x * c.Count))];
                 case "h": return (x, y) => c[Mathf.Min(c.Count - 1, (int)(y * c.Count))];
                 case "t": return (x, y) => x * 1.5f < 0.75f - Mathf.Abs(y - 0.5f) * 1.5f ? c[2] : y < 0.5f ? c[0] : c[1];      // a wedge at the pole, two bands
+                case "g": return (x, y) => { int band = (int)(y * 9); if (x < 0.37f && y < 5 / 9f) { float u = Mathf.Abs(x - 0.185f) * 1.5f, v = Mathf.Abs(y - 0.278f); return u < 0.056f || v < 0.056f ? c[1] : c[0]; } return band % 2 == 0 ? c[0] : c[1]; };      // nine stripes and a cross in the corner
                 case "o": return (x, y) => { float u = (x - 0.5f) * 1.5f, v = y - 0.5f; return u * u + v * v < 0.09f ? c[1] : c[0]; };
                 case "p": return (x, y) => { float u = Mathf.Abs(x - 0.5f) * 1.5f, v = Mathf.Abs(y - 0.5f); return u < 0.1f && v < 0.32f || v < 0.1f && u < 0.32f ? c[1] : c[0]; };      // a plain cross that touches no edge
                 case "u": return (x, y) =>          // two crosses over each other: straight in the middle, slanted behind it
