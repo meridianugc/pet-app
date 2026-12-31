@@ -186,6 +186,10 @@ namespace PocketPet
         static readonly Dictionary<Material, bool> paved = new Dictionary<Material, bool>();
         static bool Paved(Material m) { if (!paved.TryGetValue(m, out bool yes)) paved[m] = yes = m.name.StartsWith("Surf asphalt") || m.name.StartsWith("Surf concrete") || m.name.StartsWith("Surf paving") || m.name.StartsWith("Surf slabs"); return yes; }
 
+        /// Where two grounds meet on the big lands the second lies over the first once more, fading out (LandSkin.Blend). It's no lid: the ground under it says what grows.
+        static readonly Dictionary<Material, bool> fades = new Dictionary<Material, bool>();
+        static bool Fades(Material m) { if (!fades.TryGetValue(m, out bool yes)) fades[m] = yes = m.name.StartsWith("Soil "); return yes; }
+
         void Add(Piece p, Bounds area)
         {
             if (p.Seen == stamp) return;
@@ -195,7 +199,7 @@ namespace PocketPet
             for (int i = 0; i < mats.Count; i++)
             {
                 var m = mats[i];
-                if (m == null) continue;
+                if (m == null || Fades(m)) continue;
                 var with = none;
                 if (!grassy.TryGetValue(m, out bool grass)) grassy[m] = grass = m.name.StartsWith("Surf grass");
                 if (grass)

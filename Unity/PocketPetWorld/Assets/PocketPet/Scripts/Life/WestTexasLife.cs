@@ -182,7 +182,13 @@ namespace PocketPet
         /// A mesquite: three or four crooked stems from one root under a thin, feathery crown.
         static void Mesquite(Kit k, Vector3 at, float h, int seed)
         {
-            var rng = new System.Random(seed); float R() => (float)rng.NextDouble(); var leaf = LeafMat(seed % 3 == 0 ? "8FA25A" : seed % 3 == 1 ? "7E9450" : "9AA866"); int n = 3 + seed % 2; for (int s = 0; s < n; s++) { float a = s * 6.28f / n + R(); var o = V(Mathf.Cos(a), 0, Mathf.Sin(a)); var m = at + o * h * 0.2f + Vector3.up * h * 0.4f; var t = at + o * h * 0.48f + Vector3.up * h * 0.72f; k.Tube(OakBark, at - Vector3.up * 0.1f, m, 0.1f, 5, false, 0.07f); k.Tube(OakBark, m, t, 0.07f, 5, false, 0.03f); for (int i = 0; i < 9; i++) { var c = t + V(R() - 0.5f, R() * 0.55f - 0.15f, R() - 0.5f) * h * 0.55f; float yaw = R() * 180, w = h * (0.16f + R() * 0.08f); var d = Quaternion.Euler(R() * 30 - 15, yaw, 0) * Vector3.right * w; var u = Vector3.up * w * 0.6f; k.Quad(leaf, c - d - u, c + d - u, c + d + u, c - d + u, Vector2.zero, Vector2.right, Vector2.one, Vector2.up); k.Quad(leaf, c + d - u, c - d - u, c - d + u, c + d + u, Vector2.right, Vector2.zero, Vector2.up, Vector2.one); } }
+            // Thin crooked limbs and a feathery crown you can see the sky through.
+            var rng = new System.Random(seed); float R() => (float)rng.NextDouble(); string[,] hue = { { "#8FA25A", "#A2B46A", "#76894A" }, { "#7E9450", "#90A660", "#687E40" }, { "#9AA866", "#ACBA76", "#828F52" } }; int c3 = seed % 3, n = 4 + seed % 2; for (int s = 0; s < n; s++)
+            {
+                float a = s * 6.28f / n + R(); var o = V(Mathf.Cos(a), 0, Mathf.Sin(a)); var m = at + o * h * 0.2f + Vector3.up * h * 0.4f; var t = at + o * h * 0.48f + Vector3.up * h * 0.72f; k.Tube(OakBark, at - Vector3.up * 0.1f, m, 0.1f, 5, false, 0.07f); k.Tube(OakBark, m, t, 0.07f, 5, false, 0.03f);
+                for (int b = 0; b < 3; b++) { var e = t + V(R() - 0.5f, R() * 0.4f, R() - 0.5f) * h * 0.55f; k.Tube(OakBark, Vector3.Lerp(m, t, 0.6f + b * 0.15f), e, 0.03f, 3, false, 0.008f); }
+                for (int i = 0; i < 36; i++) { var d = V(R() - 0.5f, (R() - 0.35f) * 0.62f, R() - 0.5f); if (d.sqrMagnitude > 0.27f) d *= 0.7f; LeafBit(k, Pt(hue[c3, i % 3], 0.1f), t + d * h * 0.78f, h * (0.055f + R() * 0.04f), R() * 100 - 50, R() * 360, R() * 40 - 20); }
+            }
         }
 
         // ---------- Friday night ----------
