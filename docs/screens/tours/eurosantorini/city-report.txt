@@ -1,0 +1,57 @@
+Santorini built in 91.2 s, longest frame 1636 ms, 2.29 GB used, 745 MB reserved
+    can't stand at door hoiacave -402.0,508.0
+    can't stand at door biz-caves -410.6,60.0
+    can't stand at spot Skaros rock -464.0,300.0
+    30 of 33 doors, counters and map spots can be reached
+    spot The cathedral of Fira: -247,40
+    spot The old market: -247,-62
+    spot The Three Bells: -389,204
+    spot Imerovigli: -392,300
+    spot The blue domes of Oia: -392,520
+    spot The castle of Oia: -378,738
+    spot The donkey steps: -392,-56
+    spot Skaros rock: -464,300
+    spot Ammoudi harbor: -476,640
+    spot The volcano: -688,-110
+    spot The crater: -752,-96
+    spot Pyrgos: 280,480
+    spot Kamari black beach: 740,-180
+    spot The winery: 240,-500
+    spot Akrotiri lighthouse: -366,-838
+    spot The mills of Oia: -371,690
+    spot Santorini: 50,-1012
+ok    Marika's at the top of the steps
+ok    you're up
+ok    she stops when she likes
+ok    down at the port (-46.4)
+ok    and she waits down here too
+ok    the boat's there
+ok    aboard
+FAIL  ashore on the volcano (0.0)
+ok    the crater steams
+FAIL  on the jumping rock (-50.0)
+ok    you jumped
+ok    in clean, 38
+FAIL  and out at the tables (-50.0)
+ok    they clap for the sun
+ok    the Nefeli's at the quay
+FAIL  you walk aboard
+FAIL  cast off
+FAIL  into the mist
+FAIL  Athens comes out of the mist, longest frame 0 ms
+FAIL  tied up at Piraeus, still aboard
+ok    The Koo courtyard is open at 23.5
+ok    The Koo courtyard: 34 people after 34 s, 3 lights
+ok    The Koo courtyard: you move to the beat
+ok    The Koo courtyard: nobody has grown (1.64 m to the head)
+ok    Black Sand beach bar is open at 19.5
+ok    Black Sand beach bar: 32 people after 30 s, 3 lights
+FAIL  Black Sand beach bar: you move to the beat (you at (-13672.01, 0.00, -31494.01), floor (-13676.00, -46.74, -31500.00), still 0.0 s)
+ok    Black Sand beach bar: nobody has grown (1.64 m to the head)
+ok    Sunset on the castle is open at 21.5
+ok    Sunset on the castle: 22 people after 17 s, 3 lights
+FAIL  Sunset on the castle: you move to the beat (you at (-14785.58, 0.00, -30428.31), floor (-14783.00, 4.04, -30432.00), still 0.0 s)
+ok    Sunset on the castle: nobody has grown (1.63 m to the head)
+ok    the party stays behind
+2.13 GB used, 807 MB reserved at the end, worst street step 978 ms
+FAILED: 10
