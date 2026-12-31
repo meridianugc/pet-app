@@ -1,0 +1,19 @@
+Garmisch built in 193.1 s, longest frame 2682 ms, 2.09 GB used, 678 MB reserved
+    27 of 27 doors, counters and map spots can be reached
+    spot Marienplatz: -60,516
+    spot St. Martin: -140,530
+    spot Kurpark: 34,392
+    spot Start and finish: 294,-18
+    spot The pits: 250,6
+    spot Rasthof Alpenblick: 540,230
+    spot Schloss Schwanenstein: -764,-790
+    spot Throne hall: -688,-796
+    spot Gschwandtner Alm: 440,-870
+    spot Eibsee: -716,443
+    spot St. Bartholomä: -1056,655
+    spot Klosterkirche: 780,476
+    spot The ski jump: 640,912
+    spot The speed trap: 640,206
+    spot Garmisch-Partenkirchen: 160,532
+ok    five cars on the grid after 3 s
+ok    in a team car
