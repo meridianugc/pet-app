@@ -32,12 +32,13 @@ namespace PocketPet
             readonly List<Vector3> v = new List<Vector3>(), n = new List<Vector3>(); readonly List<Vector2> u = new List<Vector2>();
 
             /// p[i, j]: i along +x, j along +z. pick gives the ground of each square, null for a hole.
-            public void Add(Vector3[,] p, System.Func<int, int, Vector3, Vector3, Material> pick)
+            public void Add(Vector3[,] p, System.Func<int, int, Vector3, Vector3, Material> pick) { var all = AddSteps(p, pick); while (all.MoveNext()) { } }
+            public IEnumerator AddSteps(Vector3[,] p, System.Func<int, int, Vector3, Vector3, Material> pick)
             {
                 int w = p.GetLength(0), h = p.GetLength(1), at = v.Count;
                 for (int i = 0; i < w; i++)
                 {
-                    float along = 0;
+                    if (Pace.Long) yield return null; float along = 0;
                     for (int j = 0; j < h; j++)
                     {
                         if (j > 0) { var d = p[i, j] - p[i, j - 1]; along += Mathf.Sqrt(d.y * d.y + d.z * d.z); }
@@ -50,14 +51,14 @@ namespace PocketPet
                 for (int i = -1; i < w; i++)
                     for (int j = -1; j < h; j++)
                     {
-                        int I = Mathf.Clamp(i, 0, w - 2), J = Mathf.Clamp(j, 0, h - 2); Vector3 a = p[I, J], b = p[I, J + 1], c = p[I + 1, J + 1], d = p[I + 1, J], mid = (a + b + c + d) / 4;
+                        if (Pace.Long) yield return null; int I = Mathf.Clamp(i, 0, w - 2), J = Mathf.Clamp(j, 0, h - 2); Vector3 a = p[I, J], b = p[I, J + 1], c = p[I + 1, J + 1], d = p[I + 1, J], mid = (a + b + c + d) / 4;
                         if (i != I) mid += (d - a) * (i - I); if (j != J) mid += (b - a) * (j - J); on[i + 1, j + 1] = pick(I, J, mid, Vector3.Cross(c - a, d - b).normalized);
                     }
-                Shade(p, on, w, h);
+                var under = Shade(p, on, w, h); while (under.MoveNext()) yield return null;
                 for (int i = 0; i + 1 < w; i++)
                     for (int j = 0; j + 1 < h; j++)
                     {
-                        Vector3 a = p[i, j], b = p[i, j + 1], c = p[i + 1, j + 1], d = p[i + 1, j]; var m = on[i + 1, j + 1]; if (m == null) continue;
+                        if (Pace.Long) yield return null; Vector3 a = p[i, j], b = p[i, j + 1], c = p[i + 1, j + 1], d = p[i + 1, j]; var m = on[i + 1, j + 1]; if (m == null) continue;
                         if (!parts.TryGetValue(m, out var t)) parts[m] = t = new List<int>();
                         int k = at + i * h + j; bool flip = Mathf.Abs(a.y - c.y) > Mathf.Abs(b.y - d.y);
                         if (flip) { t.Add(k); t.Add(k + 1); t.Add(k + h); t.Add(k + 1); t.Add(k + h + 1); t.Add(k + h); }
@@ -84,7 +85,7 @@ namespace PocketPet
             readonly List<Vector3> dark = new List<Vector3>(); readonly List<int> darkAt = new List<int>();
 
             /// What throws the land's shadow: one plain surface of every other point, a little lower, instead of every ground and every blend of two grounds.
-            void Shade(Vector3[,] p, Material[,] on, int w, int h)
+            IEnumerator Shade(Vector3[,] p, Material[,] on, int w, int h)
             {
                 int[] Every(int n) { var l = new List<int>(); for (int i = 0; i < n - 1; i += 2) l.Add(i); l.Add(n - 1); return l.ToArray(); } int[] x = Every(w), z = Every(h); int at = dark.Count;
                 // Ground that lies level for a way round has nothing below it to throw a shadow on.
@@ -92,7 +93,7 @@ namespace PocketPet
                 foreach (int i in x) foreach (int j in z) dark.Add(p[i, j] + Vector3.down * 0.3f);
                 for (int i = 0; i + 1 < x.Length; i++) for (int j = 0; j + 1 < z.Length; j++)
                 {
-                    bool whole = true; for (int a = x[i]; a < x[i + 1]; a++) for (int b = z[j]; b < z[j + 1]; b++) if (on[a + 1, b + 1] == null) whole = false; if (!whole || Level(x[i], x[i + 1], z[j], z[j + 1])) continue;
+                    if (Pace.Long) yield return null; bool whole = true; for (int a = x[i]; a < x[i + 1]; a++) for (int b = z[j]; b < z[j + 1]; b++) if (on[a + 1, b + 1] == null) whole = false; if (!whole || Level(x[i], x[i + 1], z[j], z[j + 1])) continue;
                     int k = at + i * z.Length + j, q = k + z.Length; darkAt.Add(k); darkAt.Add(k + 1); darkAt.Add(q + 1); darkAt.Add(k); darkAt.Add(q + 1); darkAt.Add(q);
                 }
             }
@@ -122,20 +123,23 @@ namespace PocketPet
                 }
             }
 
-            public GameObject Build(Transform parent, string name, bool shade = false)
+            public GameObject Built;
+            public GameObject Build(Transform parent, string name, bool shade = false) { var all = BuildSteps(parent, name, shade); while (all.MoveNext()) { } return Built; }
+            public IEnumerator BuildSteps(Transform parent, string name, bool shade = false)
             {
                 var mesh = new Mesh { name = Kit.KitMesh, indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
-                mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, u); if (blended) { while (tint.Count < v.Count) tint.Add(new Color32(255, 0, 0, 255)); mesh.SetColors(tint); } mesh.subMeshCount = parts.Count; int s = 0; var mats = new List<Material>();
-                foreach (var kv in parts) { mesh.SetTriangles(kv.Value, s++); mats.Add(kv.Key); }
-                mesh.RecalculateTangents(); mesh.RecalculateBounds(); MeshPack.Early(mesh);
+                mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, u); if (Pace.Long) yield return null; if (blended) { while (tint.Count < v.Count) tint.Add(new Color32(255, 0, 0, 255)); mesh.SetColors(tint); } mesh.subMeshCount = parts.Count; int s = 0; var mats = new List<Material>();
+                foreach (var kv in parts) { mesh.SetTriangles(kv.Value, s++); mats.Add(kv.Key); if (Pace.Long) yield return null; }
+                mesh.RecalculateTangents(); if (Pace.Long) yield return null; mesh.RecalculateBounds(); MeshPack.Early(mesh);
                 var go = new GameObject(name); go.transform.SetParent(parent, false); go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var r = go.AddComponent<MeshRenderer>(); r.sharedMaterials = mats.ToArray(); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 if (shade && darkAt.Count > 0)
                 {
+                    if (Pace.Long) yield return null;
                     var low = new Mesh { name = Kit.KitMesh, indexFormat = dark.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 }; low.SetVertices(dark); low.SetTriangles(darkAt, 0); low.RecalculateNormals(); low.RecalculateBounds(); MeshPack.Early(low);
                     var s2 = new GameObject(name + " shade"); s2.transform.SetParent(go.transform, false); s2.AddComponent<MeshFilter>().sharedMesh = low; var t = s2.AddComponent<MeshRenderer>(); t.sharedMaterial = WestPaved; t.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
                 }
-                return go;
+                Built = go;
             }
         }
 
@@ -213,6 +217,7 @@ namespace PocketPet
                     float x = a + (b - a) * i / (w - 1), c = West.C(x);
                     for (int j = 0; j < h; j++)
                     {
+                        if (Pace.Long) yield return null;
                         // The last rows straighten out and end where the net of the east begins (WestTexasBuild.cs), the very last one under its edge.
                         float z = rows[j] < 3000 ? c + rows[j] : rows[j] + c * Mathf.Clamp01((West.TxFrom - rows[j]) / (West.TxFrom - 3000)), y = j == h - 1 ? West.NetX0 < x && x < West.NetX1 ? West.East(x, West.TxFrom) - 6 : West.East(x, West.TxFrom) - 0.06f : West.Ground(x, z, j + 1 < h && rows[j + 1] == rows[j]);
                         // Under a road the land dips out of the way.
@@ -222,8 +227,8 @@ namespace PocketPet
                     if (i % 3 == 2) yield return null;
                 }
                 var skin = new LandSkin { Twin = step < 5 && a >= -2101 };
-                skin.Add(p, (i, j, c, n) => c.x > 900 && West.InCanal(c.x, c.z) || step < 5 && c.x < -4100 && West.InLagoon(c.x, c.z - West.C(c.x)) ? null : rows[j] == rows[j + 1] && Mathf.Abs(c.x - West.TubeX) < 27 ? null : West.PassSide(c.x, c.z) < 70 ? null : rows[j + 1] <= 104 && rows[j + 1] > 99 && Mathf.Abs(c.x - West.TubeX) < 27 && rows[j] == rows[j + 1] ? null : WestLand(c, n));
-                made[0] = skin.Build(holder, "Coast " + a, true); if (skin.Twin) { yield return null; var afar = skin.BuildAfar(holder, "Coast afar " + a); if (afar != null) westAfar.Add((made[0], afar, a, b)); }
+                var lay = skin.AddSteps(p, (i, j, c, n) => c.x > 900 && West.InCanal(c.x, c.z) || step < 5 && c.x < -4100 && West.InLagoon(c.x, c.z - West.C(c.x)) ? null : rows[j] == rows[j + 1] && Mathf.Abs(c.x - West.TubeX) < 27 ? null : West.PassSide(c.x, c.z) < 70 ? null : rows[j + 1] <= 104 && rows[j + 1] > 99 && Mathf.Abs(c.x - West.TubeX) < 27 && rows[j] == rows[j + 1] ? null : WestLand(c, n)); while (lay.MoveNext()) yield return null;
+                lay = skin.BuildSteps(holder, "Coast " + a, true); while (lay.MoveNext()) yield return null; made[0] = skin.Built; if (skin.Twin) { yield return null; var afar = skin.BuildAfar(holder, "Coast afar " + a); if (afar != null) westAfar.Add((made[0], afar, a, b)); }
             }
         }
 
@@ -239,7 +244,7 @@ namespace PocketPet
             var pts = new List<(Vector3 p, Vector3 right, float s)>(); var stops = new List<float> { s0 };
             while (stops[stops.Count - 1] < s1 - 0.01f)
             {
-                float s = stops[stops.Count - 1]; var p = r.At(s, out _); bool corner = false;
+                if (Pace.Long) yield return null; float s = stops[stops.Count - 1]; var p = r.At(s, out _); bool corner = false;
                 foreach (var o in West.Roads) { if (!Other(o)) continue; float reach = o.Half + H + 12; if (p.x < o.Box.xMin - reach || p.x > o.Box.xMax + reach || p.z < o.Box.yMin - reach || p.z > o.Box.yMax + reach) continue; if (o.Off(p.x, p.z, out _, out _) < reach) { corner = true; break; } }
                 float to = s + (corner ? 0.8f : 4); stops.Add(to > s1 - 0.3f ? s1 : to);
             }
@@ -273,7 +278,7 @@ namespace PocketPet
                     }
                     if (!met) S(white, H - 0.45f, up + 0.008f, H - 0.32f, up + 0.008f);
                 }
-                if (met) continue;
+                if (met) { if (Pace.Long) yield return null; continue; }
                 float y = up + 0.008f;
                 if (r == West.Pch)
                 {
@@ -285,7 +290,7 @@ namespace PocketPet
                     foreach (int e in new[] { -1, 1 }) Strip(yellow, i, e * 0.13f - 0.055f, y, e * 0.13f + 0.055f, y);
                     if (r.Lanes == 4 && Dash(a.s)) foreach (int e in new[] { -1, 1 }) Strip(white, i, e * (H * 0.46f) - 0.06f, y, e * (H * 0.46f) + 0.06f, y);
                 }
-                if (i % 12 == 11) yield return null;
+                if (i % 12 == 11 || Pace.Long) yield return null;
             }
             // Where a street opens onto another its asphalt runs on under that one, whatever angle they meet at.
             foreach (int e in new[] { 0, 1 })
@@ -298,12 +303,13 @@ namespace PocketPet
                 }
             }
             // Crosswalks where a street meets it.
+            Vector3 lo = pts[0].p, hi = lo; foreach (var q in pts) { lo = Vector3.Min(lo, q.p); hi = Vector3.Max(hi, q.p); }
             foreach (var o in West.Roads)
             {
-                if (!Other(o) || r == West.Pch && (o == West.Incline || o == West.Neilson) || r == West.Neilson && (o == West.Pch || o == West.Ocean)) continue;
+                if (Pace.Long) yield return null; if (!o.Box.Overlaps(Rect.MinMaxRect(lo.x - o.Half - 3, lo.z - o.Half - 3, hi.x + o.Half + 3, hi.z + o.Half + 3)) && !(o.Box.width < 0.01f || o.Box.height < 0.01f)) continue; if (!Other(o) || r == West.Pch && (o == West.Incline || o == West.Neilson) || r == West.Neilson && (o == West.Pch || o == West.Ocean)) continue;
                 for (int i = 0; i < n; i++)
                 {
-                    var a = pts[i]; var b = pts[i + 1]; float da = o.Off(a.p.x, a.p.z, out _, out _), db = o.Off(b.p.x, b.p.z, out _, out _), edge = o.Half + 2.2f;
+                    var a = pts[i]; var b = pts[i + 1]; if (!o.Near(a.p.x, a.p.z, o.Half + 2.3f) && !o.Near(b.p.x, b.p.z, o.Half + 2.3f)) continue; if (Pace.Long) yield return null; float da = o.Off(a.p.x, a.p.z, out _, out _), db = o.Off(b.p.x, b.p.z, out _, out _), edge = o.Half + 2.2f;
                     if ((da - edge) * (db - edge) > 0) continue; float t = Mathf.Abs(da - edge) / Mathf.Max(Mathf.Abs(da - db), 0.01f); var c = Vector3.Lerp(a.p, b.p, t); c.y = r.Lie(c.x, c.z, c.y); var f = (b.p - a.p).normalized;
                     for (float l = -H + 0.7f; l < H - 0.4f; l += 1.2f) { var q = c + a.right * l + Vector3.up * (up + 0.012f); var x = a.right * 0.28f; var z = f * 1.4f; k.Quad(white, q - x - z, q - x + z, q + x + z, q + x - z, Vector2.zero, Vector2.up, Vector2.one, Vector2.right); }
                 }

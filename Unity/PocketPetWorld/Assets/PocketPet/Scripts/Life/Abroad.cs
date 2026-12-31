@@ -90,6 +90,14 @@ namespace PocketPet
             public bool Reaches(int i, float y) => i >= Tall.Count || y > Tall[i].x && y < Tall[i].y;
 
             /// Hit, for someone whose feet are at height y.
+            /// Only what's bigger than "least" one way or the other.
+            public bool Hit(Vector2 q, float y, float least)
+            {
+                if (!hash.TryGetValue(Key(Mathf.FloorToInt(q.x / Cell), Mathf.FloorToInt(q.y / Cell)), out var l)) return false;
+                foreach (var i in l) if (Solids[i].Contains(q) && Mathf.Max(Solids[i].width, Solids[i].height) > least && (i >= Tall.Count || y > Tall[i].x && y < Tall[i].y)) return true;
+                return false;
+            }
+
             public bool Hit(Vector2 q, float y)
             {
                 if (!hash.TryGetValue(Key(Mathf.FloorToInt(q.x / Cell), Mathf.FloorToInt(q.y / Cell)), out var l)) return false;
@@ -175,7 +183,7 @@ namespace PocketPet
 
         public const float TileSize = 200, Cell = 25, ShowRadius = 430;
         /// Your own planes standing about over here: they stop you and your car.
-        public static readonly List<Rect> Parked = new List<Rect>(); static bool ByPlane(Vector2 q) { foreach (var r in Parked) if (r.Contains(q)) return true; return false; }
+        public static readonly List<Rect> Parked = new List<Rect>(); public static bool ByPlane(Vector2 q) { foreach (var r in Parked) if (r.Contains(q)) return true; return false; }
         public static long CellKey(Vector2 q) => Key(Mathf.FloorToInt(q.x / Cell), Mathf.FloorToInt(q.y / Cell));
         static long Key(int x, int z) => ((long)x << 32) ^ (uint)z;
 

@@ -141,7 +141,7 @@ namespace PocketPet
 
         static uint Four(float a, float b, float c, float d) => Byte(a) | Byte(b) << 8 | Byte(c) << 16 | Byte(d) << 24;
         static uint Byte(float f) => (byte)(sbyte)(f >= 1 ? 127 : f <= -1 ? -127 : f == f ? (int)(f * 127 + (f < 0 ? -0.5f : 0.5f)) : 0);
-        static uint Two(float a, float b) => Short(a) | Short(b) << 16;
+        internal static uint Two(float a, float b) => Short(a) | Short(b) << 16;
         static uint Short(float f) => (ushort)(short)(f >= 1 ? 32767 : f <= -1 ? -32767 : f == f ? (int)(f * 32767 + (f < 0 ? -0.5f : 0.5f)) : 0);
     }
 }

@@ -1,0 +1,30 @@
+ok    clear floor, the lot under the 10, on the Westside: 0 squares in the way
+ok    everybody's here: 6 cars, 8 people
+ok    way 8 from the lot under the 10, on the Westside: 3450 m, 0 blocked spots, 0 jumps in height, 194 ms
+ok    way 9 from the lot under the 10, on the Westside: 2648 m, 0 blocked spots, 0 jumps in height, 43 ms
+ok    way 10 from the lot under the 10, on the Westside: 3115 m, 0 blocked spots, 0 jumps in height, 107 ms
+ok    way 11 from the lot under the 10, on the Westside: 2098 m, 0 blocked spots, 0 jumps in height, 53 ms
+ok    way 12 from the lot under the 10, on the Westside: 2680 m, 0 blocked spots, 0 jumps in height, 198 ms
+ok    way 13 from the lot under the 10, on the Westside: 3023 m, 0 blocked spots, 0 jumps in height, 136 ms
+ok    clear floor, the lot under the 110, downtown: 0 squares in the way
+ok    everybody's here: 6 cars, 8 people
+ok    way 8 from the lot under the 110, downtown: 1450 m, 0 blocked spots, 0 jumps in height, 31 ms
+ok    way 9 from the lot under the 110, downtown: 1890 m, 0 blocked spots, 0 jumps in height, 44 ms
+ok    way 10 from the lot under the 110, downtown: 2838 m, 0 blocked spots, 0 jumps in height, 95 ms
+ok    way 11 from the lot under the 110, downtown: 2380 m, 0 blocked spots, 0 jumps in height, 90 ms
+ok    way 12 from the lot under the 110, downtown: 2398 m, 0 blocked spots, 0 jumps in height, 47 ms
+ok    way 13 from the lot under the 110, downtown: 1883 m, 0 blocked spots, 0 jumps in height, 119 ms
+ok    clear floor, the lot under the 101, by the concert hall: 0 squares in the way
+ok    everybody's here: 6 cars, 8 people
+ok    way 8 from the lot under the 101, by the concert hall: 2650 m, 0 blocked spots, 0 jumps in height, 6 ms
+ok    way 9 from the lot under the 101, by the concert hall: 2140 m, 0 blocked spots, 0 jumps in height, 5 ms
+ok    way 10 from the lot under the 101, by the concert hall: 1745 m, 0 blocked spots, 0 jumps in height, 4 ms
+ok    way 11 from the lot under the 101, by the concert hall: 3050 m, 0 blocked spots, 0 jumps in height, 7 ms
+ok    way 12 from the lot under the 101, by the concert hall: 2585 m, 0 blocked spots, 0 jumps in height, 56 ms
+ok    way 13 from the lot under the 101, by the concert hall: 3105 m, 0 blocked spots, 0 jumps in height, 101 ms
+      Pollo: won at 3445 / 3450 m, them 2317 m, 0 s in
+ok    won and paid: 1000
+      Marisol: won at 1885 / 1890 m, them 1214 m, 0 s in
+ok    cops came
+ok    lot empty again
+ALL GOOD

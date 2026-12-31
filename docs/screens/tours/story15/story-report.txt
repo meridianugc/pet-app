@@ -1,0 +1,30 @@
+PASS  the story wants to go on  (ready True, free True)
+---- 31. Boneyard
+PASS  the phone rings  ()
+      picked 2
+PASS  you can stand at the prize  ((9200.0, 18.0, -8733.0))
+      picked 1
+PASS  you can stand at the prize  ((8920.0, 18.0, -8733.0))
+PASS  you can stand at the prize  ((9460.0, 18.0, -8733.0))
+      part 1 done in 17 s
+      sent back (1) in part 2, "Keep them off Dot.  Wave 1 of 3"
+PASS  back at the checkpoint  (hp 100, 0 m off)
+      part 2 done in 37 s
+PASS  Boneyard can be played through  (medals 14, 1 sent back, 74 s, 17 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+---- 32. Site Ten
+PASS  the phone rings  ()
+      picked 2
+PASS  you can stand at the prize  ((8420.0, 18.0, -10435.0))
+      part 1 done in 4 s
+PASS  you can stand at the hatch  ((8417.0, 18.0, -10430.0))
+PASS  you can stand at the book  ((1533.0, 0.0, 4205.6))
+PASS  you can stand at the down  ((1501.1, 0.0, 4202.2))
+      part 2 done in 22 s
+PASS  Site Ten can be played through  (medals 11, 0 sent back, 44 s, 9 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+PASS  a finished one can be played again  ()
+PASS  and put down again  ()
+PASS  no leftovers  ()
+PASS  no errors  (0)
+ALL GOOD

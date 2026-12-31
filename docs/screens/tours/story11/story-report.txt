@@ -1,0 +1,23 @@
+PASS  the story wants to go on  (ready True, free True)
+---- 23. Wheels
+PASS  the phone rings  ()
+      sent back (1) in part 1, "Clear the men off the van"
+PASS  back at the checkpoint  (hp 100, 0 m off)
+      part 1 done in 16 s
+      2566 m of road to Sunset Strip
+PASS  they come after you  (9 m behind, at 18.9)
+PASS  Wheels can be played through  (medals 14, 1 sent back, 62 s, 6 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+---- 24. Dress Rehearsal
+PASS  the phone rings  ()
+      picked 2
+      picked 1
+      part 1 done in 11 s
+PASS  the others race  (30.5 m/s)
+PASS  Dress Rehearsal can be played through  (medals 15, 0 sent back, 51 s, 14 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+PASS  a finished one can be played again  ()
+PASS  and put down again  ()
+PASS  no leftovers  ()
+PASS  no errors  (0)
+ALL GOOD

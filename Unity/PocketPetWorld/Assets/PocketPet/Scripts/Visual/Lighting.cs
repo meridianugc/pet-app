@@ -57,7 +57,7 @@ namespace PocketPet
             data.antialiasing = four ? AntialiasingMode.None : AntialiasingMode.SubpixelMorphologicalAntiAliasing;
             data.antialiasingQuality = AntialiasingQuality.Medium;
             view = data;
-            OnePass.Build(cam);
+            OnePass.Build(cam); FarInTurn = true;
 
             var volumeGo = new GameObject("PostFX");
             volumeGo.transform.SetParent(parent, false);
@@ -164,6 +164,12 @@ namespace PocketPet
             tierNow = tier;
             if (PerfLog.OlderPhone && asset.msaaSampleCount > 2) asset.msaaSampleCount = 2;
         }
+
+        static readonly int farInTurn = Shader.PropertyToID("_FarShadowsInTurn"), farKept = Shader.PropertyToID("_FarShadowsKept");
+        /// The two far slices of the sun's shadows drawn every other picture, by turns (Tools/urp/farshadows.py puts that into the pipeline at the build).
+        public static bool FarInTurn { get => Shader.GetGlobalFloat(farInTurn) > 0.5f; set => Shader.SetGlobalFloat(farInTurn, value ? 1 : 0); }
+        /// In how many pictures so far one of them was kept: stays at nothing in a build without that change.
+        public static float FarKept => Shader.GetGlobalFloat(farKept);
 
         static int slicesNow = 4; static float slicesFor = -1;
 

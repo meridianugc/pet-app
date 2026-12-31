@@ -116,7 +116,8 @@ namespace PocketPet
             }
         }
 
-        void StoryFail(string why) { if (StoryOn && storyFail == null) storyFail = why; }
+        void StoryFail(string why) { if (StoryOn && storyFail == null) { storyFail = why; failWhy = why + ", at " + MePos.x.ToString("0") + "," + MePos.z.ToString("0"); } }
+        string failWhy = "";      // for the tests
 
         /// Down, or in cuffs. True when it happened in the story: you're back at the checkpoint, no bill, no fine, nothing taken.
         bool StoryCaught(string why)

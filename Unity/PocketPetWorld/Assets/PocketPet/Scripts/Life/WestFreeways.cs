@@ -94,10 +94,12 @@ namespace PocketPet
             y = 1e9f; foreach (var r in FreeRoads) { float reach = r.Half + pad; if (x < r.Box.xMin - reach || x > r.Box.xMax + reach || z < r.Box.yMin - reach || z > r.Box.yMax + reach) continue; if (r.Off(x, z, out float h, out _) < reach) y = Mathf.Min(y, h); } return y < 1e8f;
         }
         public static bool Roofed(float x, float z, float pad = 1) => Roofed(x, z, pad, out _);
+        static readonly List<Road> over = new List<Road>();
         static bool Roofed(Rect q, float pad)
         {
-            bool near = false; foreach (var r in FreeRoads) if (q.xMax > r.Box.xMin - 10 && q.xMin < r.Box.xMax + 10 && q.yMax > r.Box.yMin - 10 && q.yMin < r.Box.yMax + 10) { near = true; break; } if (!near) return false;
-            int n = Mathf.Max(1, Mathf.CeilToInt(q.width / 5)), m = Mathf.Max(1, Mathf.CeilToInt(q.height / 5)); for (int i = 0; i <= n; i++) for (int j = 0; j <= m; j++) if (Roofed(Mathf.Lerp(q.xMin, q.xMax, i / (float)n), Mathf.Lerp(q.yMin, q.yMax, j / (float)m), pad)) return true; return false;
+            // Only the roads that can reach it: one whose middle line is further from the middle of q than its own reach and q's corners can't.
+            over.Clear(); float wide = Mathf.Sqrt(q.width * q.width + q.height * q.height) / 2 + 0.05f; foreach (var r in FreeRoads) if (q.xMax > r.Box.xMin - 10 && q.xMin < r.Box.xMax + 10 && q.yMax > r.Box.yMin - 10 && q.yMin < r.Box.yMax + 10 && r.Off(q.center.x, q.center.y, out _, out _) < r.Half + pad + wide) over.Add(r); if (over.Count == 0) return false;
+            int n = Mathf.Max(1, Mathf.CeilToInt(q.width / 5)), m = Mathf.Max(1, Mathf.CeilToInt(q.height / 5)); for (int i = 0; i <= n; i++) for (int j = 0; j <= m; j++) { float x = Mathf.Lerp(q.xMin, q.xMax, i / (float)n), z = Mathf.Lerp(q.yMin, q.yMax, j / (float)m); foreach (var r in over) if (r.Near(x, z, r.Half + pad) && r.Off(x, z, out _, out _) < r.Half + pad) return true; } return false;
         }
 
         /// Is there a street down here? The freeways and their ramps are in Roads too, but they don't count: their columns stand under them.
@@ -116,22 +118,28 @@ namespace PocketPet
         /// a house or a deck below. Where it crosses over others a beam reaches across them, from a column on either side.
         public static List<(int i, float[] lats)> Columns(Road r, bool main)
         {
-            if (columns.TryGetValue(r, out var l)) return l; columns[r] = l = new List<(int i, float[] lats)>(); float last = -1; Freeway own = main ? Freeways.Find(f => f.Mid == r) : null;
+            var all = ColumnSteps(r, main); while (all.MoveNext()) { } return columns[r];
+        }
+        /// The same, a little at a time: a long road takes a while to find its footing.
+        public static IEnumerator ColumnSteps(Road r, bool main)
+        {
+            if (columns.ContainsKey(r)) yield break; var l = new List<(int i, float[] lats)>(); var plots = new Dictionary<Cell, Plot>(); float last = -1; Freeway own = main ? Freeways.Find(f => f.Mid == r) : null;
             Vector3 Q(int i, float lat) { var d = r.P[Mathf.Min(i + 1, r.P.Count - 1)] - r.P[Mathf.Max(i - 1, 0)]; d.y = 0; d.Normalize(); return r.P[i] + new Vector3(d.z, 0, -d.x) * lat; }
             bool Deck(Vector3 q, float pad, float lo, float hi) { foreach (var o in FreeRoads) { if (o == r || own != null && (o == own.Up || o == own.Down)) continue; float reach = o.Half + pad; if (q.x < o.Box.xMin - reach || q.x > o.Box.xMax + reach || q.z < o.Box.yMin - reach || q.z > o.Box.yMax + reach) continue; if (o.Off(q.x, q.z, out float y, out _) < reach && y > lo && y < hi) return true; } return false; }
-            bool House(Vector3 q) { foreach (var c in Cells) if (c.R.Contains(new Vector2(q.x, q.z))) foreach (var h in PlotOf(c).Shells) if (q.x > h.Foot.xMin - 1.4f && q.x < h.Foot.xMax + 1.4f && q.z > h.Foot.yMin - 1.4f && q.z < h.Foot.yMax + 1.4f) return true; return false; }
+            bool House(Vector3 q) { foreach (var c in Cells) if (c.R.Contains(new Vector2(q.x, q.z))) foreach (var h in Plotted(c).Shells) if (q.x > h.Foot.xMin - 1.4f && q.x < h.Foot.xMax + 1.4f && q.z > h.Foot.yMin - 1.4f && q.z < h.Foot.yMax + 1.4f) return true; return false; }
+            Plot Plotted(Cell c) { if (!plots.TryGetValue(c, out var p)) plots[c] = p = PlotOf(c); return p; }
             bool Fits(int i, float lat) { var q = Q(i, lat); return !StreetAt(q.x, q.z, 4.6f) && !Deck(q, 1.4f, -1e6f, r.P[i].y - 2) && !House(q); }
             // A long beam runs clear over whatever drives under it, and touches no deck beside it.
             bool Reaches(int i, float a, float b) { for (float q = a - 1; q <= b + 1; q += 1.5f) if (Deck(Q(i, q), 0.8f, r.P[i].y - 6.4f, Mathf.Abs(q) < r.Half ? r.P[i].y - 2 : r.P[i].y + 2)) return false; return true; }
             for (int i = 2; i < r.P.Count - 1; i++)
             {
-                if (r.P[i].y - TownY < 6.4f) { last = -1; continue; } if (last < 0) last = r.L[i] - 12; float since = r.L[i] - last; if (since < 23) continue;
+                if (Pace.Long) yield return null; if (r.P[i].y - TownY < 6.4f) { last = -1; continue; } if (last < 0) last = r.L[i] - 12; float since = r.L[i] - last; if (since < 23) continue;
                 if (main ? Fits(i, -6.6f) && Fits(i, 6.6f) : Fits(i, 0)) { l.Add((i, main ? new[] { -6.6f, 6.6f } : new[] { 0f })); last = r.L[i]; continue; }
                 if (since < 35) continue; foreach (float lat in main ? new[] { 16f, 18.5f, 21, 24, 27 } : new[] { 6f, 8, 10, 12.5f, 15, 18, 21, 24 }) if (Fits(i, -lat) && Fits(i, lat) && Reaches(i, -lat, lat)) { l.Add((i, new[] { -lat, lat })); last = r.L[i]; break; }
                 // No room on one side: a single column beside the road below, with an arm out under the deck.
                 if (!main && last < r.L[i]) foreach (float lat in new[] { 5f, -5, 6, -6, 7, -7, 8, -8 }) if (Fits(i, lat) && Reaches(i, Mathf.Min(-2.5f, lat), Mathf.Max(2.5f, lat))) { l.Add((i, new[] { lat })); last = r.L[i]; break; }
             }
-            return l;
+            columns[r] = l;
         }
 
         /// Does another freeway road lie here at this height, so that there's no barrier between the two?
@@ -140,17 +148,18 @@ namespace PocketPet
             foreach (var r in FreeRoads) { if (r == me || mine != null && (r == mine.Up || r == mine.Down)) continue; float reach = r.Half + pad; if (q.x < r.Box.xMin - reach || q.x > r.Box.xMax + reach || q.z < r.Box.yMin - reach || q.z > r.Box.yMax + reach) continue; if (r.Off(q.x, q.z, out float y, out float s) < reach && s > 0.05f && s < r.Len - 0.05f && Mathf.Abs(y - q.y) < 0.9f) return true; } return false;
         }
 
-        static void PlanFreewayDecks(Abroad.Land l)
+        static System.Collections.IEnumerator PlanFreewayDecks(Abroad.Land l)
         {
             foreach (var r in FreeRoads)
             {
+                if (Pace.Long) yield return null;
                 // Only the points that bend it: a straight deck is two points, and quick to look up.
                 var p = new List<Vector3> { r.P[0] }; int last = 0; for (int i = 1; i < r.P.Count; i++) { bool keep = i == r.P.Count - 1; if (!keep) for (int j = last + 1; j <= i && !keep; j++) { float t = (r.L[j] - r.L[last]) / (r.L[i + 1] - r.L[last]); keep = (Vector3.Lerp(r.P[last], r.P[i + 1], t) - r.P[j]).magnitude > 0.03f; } if (keep) { p.Add(r.P[i]); last = i; } }
                 l.Decks.Add(Deck(r.Main ? r.Name : "Freeway ramp", r.Half, 0, p));
                 // Near the ground the barriers and what fills the space under it stop you; from where you fit under it you walk through below, and the edge stops you above.
                 for (int i = 0; i + 1 < r.P.Count; i++)
                 {
-                    Vector3 a = r.P[i], b = r.P[i + 1], m = (a + b) / 2; float up = m.y - TownY; if (up > 3.6f || up < 0.3f) continue; var d = b - a; d.y = 0; d.Normalize(); var right = new Vector3(d.z, 0, -d.x); if (Mathf.Min(Mathf.Abs(d.x), Mathf.Abs(d.z)) > 0.02f) continue;
+                    if (Pace.Long) yield return null; Vector3 a = r.P[i], b = r.P[i + 1], m = (a + b) / 2; float up = m.y - TownY; if (up > 3.6f || up < 0.3f) continue; var d = b - a; d.y = 0; d.Normalize(); var right = new Vector3(d.z, 0, -d.x); if (Mathf.Min(Mathf.Abs(d.x), Mathf.Abs(d.z)) > 0.02f) continue;
                     foreach (int e in new[] { -1, 1 }) { var q = m + right * e * (r.Half + 0.3f); if (Joins(r, null, q + right * e * 0.3f)) continue; l.Solid(W(Around(a + right * e * (r.Half + 0.05f), b + right * e * (r.Half + 0.4f))), TownY - 1, m.y + 1); }
                     if (up > 1.3f) l.Solid(W(Around(a - right * r.Half, b + right * r.Half)), TownY - 1, m.y - 1.2f);
                 }
@@ -217,16 +226,18 @@ namespace PocketPet
                     foreach (int e in new[] { -1, 1 }) { bool open = West.Joins(r, null, mid + right * e * (H + 0.3f)); if (open) continue; Edge(i, e * H, e, true); Strip(e < 0 ? yellow : white, i, e * (H - 0.4f) - 0.06f, e * (H - 0.4f) + 0.06f, y); }
                     if (under) Sheet(k, side, At(i, -H - 0.38f, Low(i)), At(i + 1, -H - 0.38f, Low(i + 1)), At(i + 1, H + 0.38f, Low(i + 1)), At(i, H + 0.38f, Low(i)));
                 }
-                if ((i - from) % 4 == 3) yield return null;
+                if ((i - from) % 4 == 3 || Pace.Long) yield return null;
             }
+            var footing = West.ColumnSteps(r, main); while (footing.MoveNext()) yield return null;
             foreach (var (i, lats) in West.Columns(r, main))
             {
+                if (Pace.Long) yield return null;
                 if (i < from + (from == 0 ? 2 : 0) || i >= to) continue; var right = Right(i); float yaw = Mathf.Atan2(right.x, right.z) * Mathf.Rad2Deg + 90, top = r.P[i].y - T - Slab, l0 = Mathf.Min(main ? -12 : -2.5f, lats[0] - 1.3f), l1 = Mathf.Max(main ? 12 : 2.5f, lats[lats.Length - 1] + 1.3f); var c = At(i, (l0 + l1) / 2, 0);
                 k.Box(side, V(c.x, top - 0.6f, c.z), V(1.9f, 1.3f, l1 - l0), yaw + 90, 0.5f, false, true);
                 foreach (float q in lats) { var g = At(i, q, 0); k.Cyl(conc, V(g.x, -0.1f, g.z), 0.85f, top - 1.1f, 14, false); k.Cyl(side, V(g.x, -0.1f, g.z), 1.15f, 0.45f, 14); k.Cyl(side, V(g.x, top - 1.75f, g.z), 0.85f, 0.55f, 14, false, 0.5f, 1.2f); Solids.Add(new Rect(g.x - 0.78f, g.z - 0.78f, 1.56f, 1.56f)); }
             }
-            yield return null; if (main) for (int i = from + 6; i < to; i += 12) { if (West.Roofed(r.P[i].x, r.P[i].z, 2, out _) && Above(r.P[i])) continue; var p = At(i, 0, Wall); RoadLamp(k, p, Right(i), 9); RoadLamp(k, p, -Right(i), 9); }
-            bool Above(Vector3 q) { foreach (var o in West.FreeRoads) if (o != f.Up && o != f.Down && o.Off(q.x, q.z, out float y, out _) < o.Half + 3 && y > q.y + 2) return true; return false; }
+            yield return null; if (main) for (int i = from + 6; i < to; i += 12) { if (Pace.Long) yield return null; if (West.Roofed(r.P[i].x, r.P[i].z, 2, out _) && Above(r.P[i])) continue; var p = At(i, 0, Wall); RoadLamp(k, p, Right(i), 9); RoadLamp(k, p, -Right(i), 9); }
+            bool Above(Vector3 q) { foreach (var o in West.FreeRoads) if (o != f.Up && o != f.Down && o.Near(q.x, q.z, o.Half + 3) && o.Off(q.x, q.z, out float y, out _) < o.Half + 3 && y > q.y + 2) return true; return false; }
             var steps = k.BuildSteps(root, main ? "Freeway" : "Ramp", true, true); while (steps.MoveNext()) yield return null; PaintNear(k.Built, white, yellow);
         }
 
@@ -249,7 +260,7 @@ namespace PocketPet
             {
                 int i = Random.Range(2, r.P.Count - 8); var p = West.W(r.P[i]); float far = (Flat(p) - Flat(me)).magnitude; if (far < 80 || far > 300) continue; var seen = Rig.Cam.WorldToViewportPoint(p + Vector3.up); if (far < 230 && seen.z > 0 && seen.x > -0.1f && seen.x < 1.1f) continue;
                 bool full = false; foreach (var o in awayDrivers) if (o != d && (o.At - p).magnitude < 22) full = true; if (full) continue;
-                d.Free = r; d.FreeAt = i; d.FreeLane = -3.7f + Random.Range(0, 3) * 3.8f; d.Line.Clear(); d.Top.Clear(); d.Cruise = 22 + Random.value * 6 - d.FreeLane * 0.4f; d.Speed = d.Cruise; d.Along = d.Dodge = d.Stuck = 0; AheadFree(d); d.At = d.Line[0]; if (d.Car != null) d.Car.transform.SetPositionAndRotation(d.At, Quaternion.LookRotation(d.Line[1] - d.Line[0])); return d.Line.Count > 1;
+                d.Free = r; d.FreeAt = i; d.FreeLane = -3.7f + Random.Range(0, 3) * 3.8f; d.Line.Clear(); d.Top.Clear(); d.Cruise = 22 + Random.value * 6 - d.FreeLane * 0.4f; d.Speed = d.Cruise; d.Along = d.Dodge = d.Stuck = 0; d.Shift = Vector3.zero; AheadFree(d); d.At = d.Line[0]; if (d.Car != null) d.Car.transform.SetPositionAndRotation(d.At, Quaternion.LookRotation(d.Line[1] - d.Line[0])); return d.Line.Count > 1;
             }
             return false;
         }

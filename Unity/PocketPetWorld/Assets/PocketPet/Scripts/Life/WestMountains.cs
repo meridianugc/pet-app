@@ -61,7 +61,8 @@ namespace PocketPet
         /// The mountains round the valleys. h is what the land would be without roads or towns in it.
         static float MtWild(float x, float z, float h)
         {
-            if (x > -2250) return h; float level = 1e3f, best = 1e3f, y = TownY, dip = 0;
+            // As far as Highway 9 reaches into Texas, and the breadth of its verge past that.
+            if (x > -1670) return h; float level = 1e3f, best = 1e3f, y = TownY, dip = 0;
             foreach (var r in MtRoads) { if (x < r.Box.xMin - 230 || x > r.Box.xMax + 230 || z < r.Box.yMin - 230 || z > r.Box.yMax + 230) continue; level = Mathf.Min(level, r.Off(x, z, out _, out _) - r.Half); }
             level = Mathf.Min(level, RectAway(SteamTown, x, z), RectAway(BreckTown, x, z)); h = Mathf.Lerp(TownY, h, Smooth(66, 210, level)) + MtHills(x, z) * Smooth(40, 170, level);
             float place = 1e3f; foreach (var (_, r, at) in MtPlaces) { float d = RectAway(r, x, z); place = Mathf.Min(place, d); if (d < 110) h = Mathf.Lerp(at, h, Smooth(42, 110, d)); }
@@ -185,12 +186,12 @@ namespace PocketPet
         }
         /// The bridges over both rivers: across, how wide, along x or along z.
         public static readonly (string name, float at, float half, bool alongX, float a, float b)[] MtBridges = { ("Howelsen bridge", HowelsenZ - 10, 8.4f, true, -4918, -4842), ("Mt Werner bridge", WernerZ, 9.4f, true, -4918, -4842), ("Ski Hill bridge", -4520, 8.4f, false, 7802, 7878), ("Park Avenue bridge", -3720, 8.4f, false, 7802, 7878) };
-        static void PlanMountains(Abroad.Land l)
+        static System.Collections.IEnumerator PlanMountains(Abroad.Land l)
         {
             var yampa = Rect.MinMaxRect(YampaX - 17.5f, 5130, YampaX + 17.5f, 6880); var blue = Rect.MinMaxRect(-4880, BlueZ - 17.5f, -3290, BlueZ + 17.5f); 
             // As wide as the water lies between its banks there.
-            void Wet(bool along, float from, float to) { for (float s = from; s < to; s += 5) { float mid = s + 2.5f, a = float.NaN, b = 0; for (float t = -20; t <= 20; t += 0.5f) if ((along ? East(YampaX + t, mid) : East(mid, BlueZ + t)) < MtWater - 0.12f) { if (float.IsNaN(a)) a = t; b = t; } if (!float.IsNaN(a) && b - a > 1) l.Water.Add(W(along ? Rect.MinMaxRect(YampaX + a, s, YampaX + b, s + 5) : Rect.MinMaxRect(s, BlueZ + a, s + 5, BlueZ + b))); } }
-            Wet(true, yampa.yMin, yampa.yMax); Wet(false, blue.xMin, blue.xMax);
+            System.Collections.IEnumerator Wet(bool along, float from, float to) { for (float s = from; s < to; s += 5) { if (Pace.Long) yield return null; float mid = s + 2.5f, a = float.NaN, b = 0; for (float t = -20; t <= 20; t += 0.5f) if ((along ? East(YampaX + t, mid) : East(mid, BlueZ + t)) < MtWater - 0.12f) { if (float.IsNaN(a)) a = t; b = t; } if (!float.IsNaN(a) && b - a > 1) l.Water.Add(W(along ? Rect.MinMaxRect(YampaX + a, s, YampaX + b, s + 5) : Rect.MinMaxRect(s, BlueZ + a, s + 5, BlueZ + b))); } }
+            foreach (var wet in new[] { Wet(true, yampa.yMin, yampa.yMax), Wet(false, blue.xMin, blue.xMax) }) while (wet.MoveNext()) yield return null;
             foreach (var (name, at, half, x, a, b) in MtBridges)
             {
                 l.Decks.Add(Deck(name, half, 0, x ? new[] { new Vector3(a, TownY, at), new Vector3(b, TownY, at) } : new[] { new Vector3(at, TownY, a), new Vector3(at, TownY, b) })); l.Dry.Add(W(x ? Rect.MinMaxRect(a, at - half, b, at + half) : Rect.MinMaxRect(at - half, a, at + half, b)));

@@ -83,7 +83,7 @@ namespace PocketPet
             yield return Hold_(1.4f); yield return Phone(Kai, (Kai, "Whole boardwalk just went quiet. You did that?"), (Kai, "Bruno's got a runner. Blond kid, orange car, thinks he's a movie. Dash Merritt. He'll go tell somebody. Go see who."));
         }
 
-        IEnumerator LocalsTail() => TailCar("Dash", "bl-sprint", "#D9572F", Shore(560, West.C(560) + 190, 0), Shore(-3600, West.C(-3600)), "Pacific Ave, Venice", 15);
+        IEnumerator LocalsTail() => TailCar("Dash", "bl-sprint", "#D9572F", Shore(560, West.C(560) + 190, 0), Shore(-3600, West.C(-3600)), "Pacific Ave, Venice", 20);
 
         IEnumerator LocalsAfter()
         {
@@ -122,9 +122,9 @@ namespace PocketPet
 
         IEnumerator GuestIn()
         {
-            var cove = Known("Paradise Cove"); pilot = Pilot.None; Goal("admission-tickets", "Go to Crane's party at Paradise Cove", cove, "Paradise Cove"); while (FarFrom(cove) > 110) yield return null; MarkNear(cove, 75); while (Hud.Busy || InFight) yield return null;
-            yield return Choose("The Guest List", "A tent on the sand, music, two men by the ropes.", ("Kick it over", "crossed-swords", "Everybody out. Loud"), ("Round the back", "eyes", "Nobody ever knows you came"), ("Walk in smiling", "smiling-face-with-sunglasses", "Take a tray. Listen to them talk"));
-            if (chose == 0) { Tale.style = false; yield return ClearOut(cove, "Clear out Crane's party", "Paradise Cove", 5, 4); yield return TakeIt(cove, "admission-tickets", "Take the guest list", "Paradise Cove", 0, StoryCase, "Take the list", "Everybody's in here.", false, false, 0); }
+            var cove = Known("Paradise Cove"); pilot = Pilot.None; Goal("admission-tickets", "Go to Crane's party at Paradise Cove", cove, "Paradise Cove"); while (FarFrom(cove) > 110) yield return null; var tent = PartySand(); CraneParty(tent, Yaw(tent, cove)); cove = tent; MarkNear(cove, 75); while (Hud.Busy || InFight) yield return null;
+            yield return Choose("The Guest List", "A white tent on the sand, champagne, everybody in white.", ("Kick it over", "crossed-swords", "Everybody out. Loud"), ("Round the back", "eyes", "Nobody ever knows you came"), ("Walk in smiling", "smiling-face-with-sunglasses", "Take a tray. Listen to them talk"));
+            if (chose == 0) { Tale.style = false; PartyRuns(cove); yield return ClearOut(cove, "Clear out Crane's party", "Paradise Cove", 5, 4); yield return TakeIt(cove, "admission-tickets", "Take the guest list", "Paradise Cove", 0, StoryCase, "Take the list", "Everybody's in here.", false, false, 0); }
             else if (chose == 1) yield return TakeIt(cove, "admission-tickets", "Take the guest list from the tent", "Paradise Cove", 4, StoryCase, "Take the list", "Everybody's in here.", true, true, 45);
             else
             {
@@ -135,7 +135,7 @@ namespace PocketPet
 
         IEnumerator GuestCrane()
         {
-            var at = Known("Paradise Cove") + new Vector3(0, 0, 46); at = Footing(at); yield return Visit(Crane, at, "tropical-drink", "Crane wants a word", "Paradise Cove");
+            var tent = PartySand(); var at = Spot(tent + Toward(tent) * 11, 0.8f); yield return Visit(Crane, at, "tropical-drink", "Crane wants a word", "Paradise Cove");
             yield return Tell(Crane, "You didn't bring the dog. I had them put out a bowl.", On(Crane)); yield return Tell(Me, "I came for the guest list.", You.Look); yield return Tell(Crane, "I know. Do you know what's on it? People. Not one of them did it for the money. They did it because I asked what they were afraid of.", On(Crane));
             yield return Tell(Crane, Picked("crates sunk") ? "You sank three of my crates. Expensive. I thought you'd at least open them." : Picked("crates hale") ? "You sent my crates to a detective who can't arrest a parking meter out here." : "You gave my crates to a surfer. That was almost charming.", On(Crane));
             yield return Choose("Silas Crane", "\"So. What are you afraid of?\"", ("Not you", "shield", "Say it to his face"), ("Losing them", "busts-in-silhouette", "The truth. He knows it anyway"), ("Running out of road", "motorway", "Make him laugh"));

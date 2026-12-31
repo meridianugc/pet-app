@@ -1,0 +1,23 @@
+PASS  the story wants to go on  (ready True, free True)
+---- 41. Exchange Avenue
+PASS  the phone rings  ()
+PASS  you can stand at the horse  ((12947.8, 18.0, -13967.2))
+      part 1 done in 73 s
+      sent back (1) in part 2, "Keep them off Royce.  Wave 1 of 2"
+PASS  back at the checkpoint  (hp 100, 0 m off)
+      part 2 done in 30 s
+PASS  Exchange Avenue can be played through  (medals 14, 1 sent back, 124 s, 10 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+---- 42. Paper on the Ranch
+PASS  the phone rings  ()
+      picked 1
+      part 1 done in 1 s
+PASS  you can stand at the prize  ((14700.0, 18.0, -14470.0))
+      part 2 done in 16 s
+PASS  Paper on the Ranch can be played through  (medals 15, 0 sent back, 36 s, 9 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+PASS  a finished one can be played again  ()
+PASS  and put down again  ()
+PASS  no leftovers  ()
+PASS  no errors  (0)
+ALL GOOD

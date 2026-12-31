@@ -89,7 +89,7 @@ namespace PocketPet
             {
                 foreach (int e in new[] { -1, 1 })
                 {
-                    float x = e * 1.25f; for (int j = 0; j < 3; j++) { k.Tube(white, P(i + j / 3f, R, x), P(i + (j + 1) / 3f, R, x), 0.11f, 7, false); k.Tube(white, P(i + j / 3f, R * 0.8f, x), P(i + (j + 1) / 3f, R * 0.8f, x), 0.07f, 6, false); }
+                    if (Pace.Long) yield return null; float x = e * 1.25f; for (int j = 0; j < 3; j++) { k.Tube(white, P(i + j / 3f, R, x), P(i + (j + 1) / 3f, R, x), 0.11f, 7, false); k.Tube(white, P(i + j / 3f, R * 0.8f, x), P(i + (j + 1) / 3f, R * 0.8f, x), 0.07f, 6, false); }
                     k.Tube(steel, V(x * 1.4f, 0, 0), P(i, R, x), 0.05f, 6, false); k.Tube(white, P(i, R, x), P(i + 0.5f, R * 0.8f, x), 0.04f, 5, false); k.Tube(white, P(i + 0.5f, R * 0.8f, x), P(i + 1, R, x), 0.04f, 5, false);
                     for (int j = 1; j < 9; j++) lit.Dome(Shapes.Glow(Shapes.Hex(lights[(i + j) % 4])), P(i, R * j / 8.6f, x * 1.12f), 0.09f, 0.09f, 6, 2); for (int j = 0; j < 4; j++) lit.Dome(Shapes.Glow(Shapes.Hex(lights[i % 4])), P(i + j / 4f, R + 0.12f, x), 0.1f, 0.1f, 6, 2);
                 }

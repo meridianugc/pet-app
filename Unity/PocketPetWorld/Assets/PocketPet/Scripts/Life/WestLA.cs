@@ -164,14 +164,17 @@ namespace PocketPet
             if (Roofed(r, 1.6f)) return false;
             foreach (var o in new[] { SunsetSlant, MonicaSlant, Pass })
             {
-                float pad = o.Half + o.Walk + 1.5f; if (r.xMax < o.Box.xMin - pad || r.xMin > o.Box.xMax + pad || r.yMax < o.Box.yMin - pad || r.yMin > o.Box.yMax + pad) continue;
-                for (int i = 0; i <= 4; i++) for (int j = 0; j <= 4; j++) if (o.Off(Mathf.Lerp(r.xMin, r.xMax, i / 4f), Mathf.Lerp(r.yMin, r.yMax, j / 4f), out _, out _) < pad + 0.13f * Mathf.Max(r.width, r.height)) return false;
+                float pad = o.Half + o.Walk + 1.5f; if (r.xMax < o.Box.xMin - pad || r.xMin > o.Box.xMax + pad || r.yMax < o.Box.yMin - pad || r.yMin > o.Box.yMax + pad) continue; float most = pad + 0.13f * Mathf.Max(r.width, r.height); if (o.Off(r.center.x, r.center.y, out _, out _) > most + Mathf.Sqrt(r.width * r.width + r.height * r.height) / 2 + 0.05f) continue;
+                for (int i = 0; i <= 4; i++) for (int j = 0; j <= 4; j++) if (o.Off(Mathf.Lerp(r.xMin, r.xMax, i / 4f), Mathf.Lerp(r.yMin, r.yMax, j / 4f), out _, out _) < most) return false;
             }
             return true;
         }
 
         static readonly int[] LaLow = { 9, 11, 1, 8, 9, 2, 11, 0, 9, 10 }, LaMid = { 8, 1, 11, 0, 3, 2, 8, 9, 4, 1 }, LaTall = { 4, 5, 7, 4, 6, 2, 5, 7, 8, 4 }, LaArts = { 0, 3, 10, 11, 3, 0 };
         /// The buildings, parking lots and open ground of a block. The same every time it's asked, for the real ones and their far twins.
+        static Cell seenCell; static Plot seenPlot;
+        /// The plot of the block asked about last, for a look at many spots of one block. Don't change what's in it.
+        public static Plot PlotSeen(Cell c) { if (seenCell != c) { seenPlot = PlotOf(c); seenCell = c; } return seenPlot; }
         public static Plot PlotOf(Cell c) { var p = MakePlot(c); ClearForGas(c, p); return p; }
         static Plot MakePlot(Cell c)
         {
