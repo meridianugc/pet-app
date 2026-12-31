@@ -133,7 +133,7 @@ namespace PocketPet
                 var f = r.foot;
                 if (f.width < 5 || f.height < 5 || f.width > 70 || f.height > 70 || n.Bad.Contains(f)) { why[0]++; continue; }
                 string dn = NestDistrict(n.Land, new Vector3(f.center.x, 0, f.center.y));
-                if (!n.In(dn)) { why[2]++; if (seen.Count < 4) seen.Add(dn); continue; }
+                if (!n.In(dn)) { why[2]++; if (seen.Count < 4) seen.Add(dn); if (why[2] % 6 == 0) yield return 0; continue; }
                 yield return 0;
                 // Abroad the ground under a roof can be a deck or a bridge: look down from just under the roof.
                 float ground = Town.GroundY(f.center.x, f.center.y, n.Land == null ? 0 : r.top - 1);
@@ -186,6 +186,7 @@ namespace PocketPet
         }
 
         /// How far the nearest street is from the roof's best edge, which way that edge looks, and its middle.
+        readonly List<Abroad.Way> nestWays = new List<Abroad.Way>();
         float StreetBelow(string land, Rect f, out float yaw, out Vector3 edge)
         {
             yaw = 0; edge = new Vector3(f.center.x, 0, f.yMax);
@@ -193,6 +194,8 @@ namespace PocketPet
             var sides = new[] { (new Vector2(f.center.x, f.yMin), 180f, new Vector2(0, -1)), (new Vector2(f.center.x, f.yMax), 0f, new Vector2(0, 1)),
                                 (new Vector2(f.xMin, f.center.y), 270f, new Vector2(-1, 0)), (new Vector2(f.xMax, f.center.y), 90f, new Vector2(1, 0)) };
             var l = land == null ? null : Abroad.Lands.Find(x => x.Id == land);
+            // Only the streets that come within reach of the roof: the West has hundreds.
+            nestWays.Clear(); if (l != null) foreach (var w in l.Ways) if (w.Kind <= 1 && w.Lift < 0.5f && w.Box.xMin - w.Width < f.xMax + 40 && w.Box.xMax + w.Width > f.xMin - 40 && w.Box.yMin - w.Width < f.yMax + 40 && w.Box.yMax + w.Width > f.yMin - 40) nestWays.Add(w);
             foreach (var (mid, y, out1) in sides)
             {
                 float d = 1e9f;
@@ -200,7 +203,7 @@ namespace PocketPet
                 {
                     var q = mid + out1 * t;
                     if (l == null) { foreach (var r in Town.Roads) if (!r.Highway && !r.Sky && r.Area.Contains(q)) { d = t; break; } }
-                    else foreach (var w in l.Ways) if (w.Kind <= 1 && w.Lift < 0.5f && w.Gap(q) < 0) { d = t; break; }
+                    else foreach (var w in nestWays) if (w.Gap(q) < 0) { d = t; break; }
                     if (d < 1e8f) break;
                 }
                 if (d < best) { best = d; yaw = y; edge = new Vector3(mid.x, 0, mid.y); }
