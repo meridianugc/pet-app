@@ -553,7 +553,7 @@ namespace PocketPet
                 const float Room = 0.24f; var at = transform.position; if (Grid.Stand(next, Room) || !Grid.Stand(at, Room - 0.02f) && Grid.Stand(next)) return step;
                 var ax = new Vector3(step.x, 0, 0); var az = new Vector3(0, 0, step.z); if (Grid.Stand(at + ax, Room)) return ax; if (Grid.Stand(at + az, Room)) return az;
                 // A wall that runs at a slant is a row of small steps, and its corners catch you: along it, whichever way is nearest to yours.
-                for (int turn = 20; turn < 80; turn += 20) for (int side = -1; side < 2; side += 2) { var by = Quaternion.Euler(0, turn * side, 0) * step * Mathf.Cos(turn * Mathf.Deg2Rad); if (Grid.Stand(at + by, Room)) return by; }
+                for (int turn = 15; turn < 90; turn += 15) for (int side = -1; side < 2; side += 2) { var by = Quaternion.Euler(0, turn * side, 0) * step * Mathf.Max(Mathf.Cos(turn * Mathf.Deg2Rad), 0.35f); if (Grid.Stand(at + by, Room)) return by; }
                 return Vector3.zero;
             }
             if (to == from || (Grid.Walkable(to) && !Grid.HasWall(from, to))) return step;

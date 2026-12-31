@@ -129,8 +129,8 @@ namespace PocketPet
         readonly List<Rect> cityLadders = new List<Rect>(); UnityEngine.UI.Image ladderImg; string ladderSays = "";
 
         /// A ladder up the back of nearly every house that still has a roof (LifeLadders draws the nearest and lets you climb).
-        void CityLadders() { cityLadders.Clear(); foreach (var (foot, at, yaw, top) in karsa.Varos.Ladders) { AddSide(new SideLadder { Foot = foot, At = at, Yaw = yaw, Top = top, Off = 0.42f }); cityLadders.Add(foot); } }
-        void NoCityLadders() { if (cityLadders.Count == 0) return; if (Aloft) DropLadder(); Rooftops.On = null; Rooftops.Aloft = false; foreach (var r in cityLadders) DropSide(r); cityLadders.Clear(); }
+        void CityLadders() { cityLadders.Clear(); GunProbe.Carried.Clear(); GunProbe.Carried.Add(transform); GunProbe.Carried.Add(Rig.Cam.transform); foreach (var (foot, at, yaw, top) in karsa.Varos.Ladders) { AddSide(new SideLadder { Foot = foot, At = at, Yaw = yaw, Top = top, Off = 0.42f }); cityLadders.Add(foot); } }
+        void NoCityLadders() { GunProbe.Carried.Clear(); if (cityLadders.Count == 0) return; if (Aloft) DropLadder(); Rooftops.On = null; Rooftops.Aloft = false; foreach (var r in cityLadders) DropSide(r); cityLadders.Clear(); }
 
         /// With a gun in your hands there's no Jump button: this one stands where a window's would.
         void LadderButton(bool show)
