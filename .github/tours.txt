@@ -1,4 +1,4 @@
-callrideswest
-wallscanwest2
-wallscanwest7
-# west: called cars beside parked ones, last walls
+westlook
+westla
+westroads
+# west: hide what buildings hide, tunnel fence
