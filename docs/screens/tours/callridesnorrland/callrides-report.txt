@@ -1,0 +1,42 @@
+41 fine, 0 wrong
+ok     a car finds a way to every spot: 627 spots, 36 by street, 591 over open ground, 0 with none; slowest search 88 ms at (-2430.00, 0.00, -25890.00) Norrland
+ok     car to arrivals: Wagon stopped 53 m away after 89 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     a rental is out
+ok     car to Kiruvik station: Skyline GT-R R34 stopped 65 m away after 91 m and 15 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok     your own car came, rental handed back
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Kiruvik church: Skyline GT-R R34 stopped 8 m away after 90 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Ishotellet: Phantom stopped 34 m away after 51 m and 5 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to The frozen lake: Skyline GT-R R34 stopped 16 m away after 90 m and 10 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Husky kennel: Trail stopped 23 m away after 91 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to Reindeer meadow: Trail stopped 2 m away after 78 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to the car rental: Phantom stopped 37 m away after 90 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     home without your car: it's home too: from (1051.57, 0.00, -26751.62) to (16.60, 0.00, -3.50)
+ok     and comes when called

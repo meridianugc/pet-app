@@ -10,6 +10,7 @@
 #import <objc/runtime.h>
 #import <os/lock.h>
 #include <string.h>
+#include <algorithm>
 #include <vector>
 
 #if !__has_feature(objc_arc)
@@ -18,12 +19,12 @@
 
 typedef id (*NewBuffer)(id, SEL, NSUInteger, MTLResourceOptions) NS_RETURNS_RETAINED;
 
-static const NSUInteger Page = 16384, Largest = 32768, Block = 4 << 20;
+static const NSUInteger Page = 16384, Largest = 32768, Block = 1 << 20;
 static NewBuffer engines = NULL;
 static bool on = false;
 static os_unfair_lock lock = OS_UNFAIR_LOCK_INIT;
 static std::vector<id<MTLHeap>> blocks;
-static size_t current = 0;
+static std::vector<NSUInteger> room;     // the biggest gap in each block when last looked at: gaps made since then show at the next look
 static long long shared = 0, saved = 0, alone = 0, wasted = 0, failed = 0;
 
 static NSUInteger Pages(NSUInteger length) { return (length + Page - 1) / Page * Page; }
@@ -39,25 +40,38 @@ static id<MTLHeap> NewBlock(id<MTLDevice> device)
     return [device newHeapWithDescriptor:d];
 }
 
+/// How big a gap each block has now, the fullest first. Called with the lock held.
+static void Look()
+{
+    std::vector<std::pair<NSUInteger, id<MTLHeap>>> all;
+    for (id<MTLHeap> h : blocks) all.push_back({ [h usedSize], h });
+    std::sort(all.begin(), all.end(), [](const auto &a, const auto &b) { return a.first > b.first; });
+    room.resize(blocks.size());
+    for (size_t i = 0; i < all.size(); i++) { blocks[i] = all[i].second; room[i] = [blocks[i] maxAvailableSizeWithAlignment:256]; }
+}
+
 /// Called with the lock held. Nil if there's no room and no new block to be had.
 static id FromBlock(id<MTLDevice> device, NSUInteger length, MTLResourceOptions options) NS_RETURNS_RETAINED;
 static id FromBlock(id<MTLDevice> device, NSUInteger length, MTLResourceOptions options)
 {
     MTLSizeAndAlign need = [device heapBufferSizeAndAlignWithLength:length options:options];
-    // The last block that had room first, then a few others: a shape put away leaves a gap somewhere. Never all of them,
-    // or every shape takes longer to place than the one before.
-    size_t n = blocks.size();
-    static size_t next = 0;
-    for (size_t k = 0; k < n && k < 7; k++)
+    // The fullest blocks come first (PocketPetTidyShapes), and a new shape goes into the first gap it fits: so the emptier
+    // ones run dry and are given back. Opening the game takes twice the blocks that playing does (TestFlight 460), and
+    // spread evenly they'd all stay. Asking a block is slow, so that's only done where there was room last time.
+    static int since = 0;
+    if (++since > 4000) { since = 0; Look(); }
+    for (size_t i = 0, asked = 0; i < blocks.size() && asked < 24; i++)
     {
-        size_t i = k == 0 ? current % n : next++ % n;
-        if ([blocks[i] maxAvailableSizeWithAlignment:need.align] < need.size) continue;
+        if (room[i] < need.size + need.align) continue;
+        asked++; room[i] = [blocks[i] maxAvailableSizeWithAlignment:need.align];
+        if (room[i] < need.size) continue;
         id b = [blocks[i] newBufferWithLength:length options:options];
-        if (b) { current = i; return b; }
+        if (b) return b;
+        room[i] = 0;
     }
     id<MTLHeap> h = NewBlock(device);
     if (!h) return nil;
-    blocks.push_back(h); current = blocks.size() - 1;
+    blocks.push_back(h); room.push_back(Block);
     return [h newBufferWithLength:length options:options];
 }
 
@@ -85,6 +99,10 @@ static id Shared(id self, SEL how, NSUInteger length, MTLResourceOptions options
 /// good if it didn't last (PerfLog.ShareWhenReady).
 extern "C" void PocketPetShareSmallShapes(int share)
 {
+#if TARGET_OS_SIMULATOR
+    // The simulator has no blocks that both chips can see: asking for one ends the game.
+    return;
+#endif
     on = share != 0;
     if (engines) return;
     id<MTLDevice> device = MTLCreateSystemDefaultDevice();
@@ -99,13 +117,13 @@ extern "C" void PocketPetShareSmallShapes(int share)
     }
 }
 
-/// Gives back blocks that nothing uses any more. Call now and then.
+/// Gives back blocks that nothing uses any more, and puts the fullest first. Call now and then.
 extern "C" void PocketPetTidyShapes(void)
 {
     os_unfair_lock_lock(&lock);
     for (size_t i = blocks.size(); i-- > 0;)
         if ([blocks[i] usedSize] == 0) blocks.erase(blocks.begin() + i);
-    current = 0;
+    Look();
     os_unfair_lock_unlock(&lock);
 }
 

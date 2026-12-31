@@ -110,7 +110,7 @@ namespace PocketPet
 
     public partial class Life
     {
-        EuroBiz roundOf; int roundAt, roundDay; float roundWait;
+        EuroBiz roundOf; int roundStop, roundDay; float roundWait;
         bool RoundOn => roundOf != null;
 
         /// The doors of the businesses in a city.
@@ -153,14 +153,14 @@ namespace PocketPet
 
         Vector3 RoundStop(int i) { var o = Abroad.Here.Origin; var r = roundOf.Round[i]; float x = o.x + r.x, z = o.y + r.z; return new Vector3(x, Abroad.H(x, z), z); }
 
-        void RoundGo(EuroBiz b) { if (RoundOn || Abroad.Here?.Id != b.Land) return; roundOf = b; roundAt = 0; roundWait = 0; wayQuiet = true; SetWaypoint(RoundStop(0), b.Name); Toast("First stop's on your map."); }
+        void RoundGo(EuroBiz b) { if (RoundOn || Abroad.Here?.Id != b.Land) return; roundOf = b; roundStop = 0; roundWait = 0; wayQuiet = true; SetWaypoint(RoundStop(0), b.Name); Toast("First stop's on your map."); }
 
         void RoundTick()
         {
             if (Abroad.Here == null || Abroad.Here.Id != roundOf.Land) { roundOf = null; if (waypoint != null) ClearWaypoint(false, true); return; }
-            if (roundWait > 0) { roundWait -= Time.deltaTime; if (roundWait <= 0) { wayQuiet = true; SetWaypoint(RoundStop(roundAt), roundOf.Name); } return; }
-            if (InCar || Flat(You.transform.position - RoundStop(roundAt)).magnitude > 4.5f) return;
-            var b = roundOf; ClearWaypoint(false, true); Toast(b.Round[roundAt].say); Sfx("ui_confirmation_002", 0.4f); GainXp(b.Learn, 8); if (++roundAt < b.Round.Length) { roundWait = 3.2f; return; }
+            if (roundWait > 0) { roundWait -= Time.deltaTime; if (roundWait <= 0) { wayQuiet = true; SetWaypoint(RoundStop(roundStop), roundOf.Name); } return; }
+            if (InCar || Flat(You.transform.position - RoundStop(roundStop)).magnitude > 4.5f) return;
+            var b = roundOf; ClearWaypoint(false, true); Toast(b.Round[roundStop].say); Sfx("ui_confirmation_002", 0.4f); GainXp(b.Learn, 8); if (++roundStop < b.Round.Length) { roundWait = 3.2f; return; }
             roundOf = null; int pay = b.Pay + UnityEngine.Random.Range(20, 90) + (FarHome(b.Key) > 0 ? b.Pay : 0); Earn(pay, b.Name); Save[Need.Fun] += 8; Toast("That's the round done. +$" + pay.ToString("N0") + "."); if (!Shooting) Save.Write();
         }
 

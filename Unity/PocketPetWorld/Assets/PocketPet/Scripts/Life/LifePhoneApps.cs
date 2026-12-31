@@ -163,14 +163,14 @@ namespace PocketPet
             string bikes = BikeBlocked(), cars = CarCallBlocked();
             string Kept(int garage) { var g = garage > 0 ? ParkingGarage.All.Find(x => x.Id == garage) : null; return g != null ? g.Name : Save.garage >= 2 ? "Your car vault" : "At home"; }
             if (renting && rental != null) all.Add(("rental", rental.Spec.Full, "Your rental in " + LandName(Save.abroad), "It's parked where you left it", Save.abroad, r => { var o = Car.Spawn(r, rental.Spec, r.position, 0); o.Running = false; o.enabled = false; Car.All.Remove(o); return o.gameObject; }, () => { }));
-            var mine = PackCurrent(); var real = renting || riding ? null : MyCar;
-            if (Save.carClaimed) all.Add((CarKey(mine), CarName(Save.car), carStolen ? MateName + " has it" : Save.repo ? "Repossessed" : InCar && !riding ? "You're in it" : real != null && Save.abroad == "" && Save.carGarage == 0 ? Town.District(real.transform.position) : Kept(Save.carGarage),
-                cars ?? (carStolen ? MateName + " has it right now" : Save.repo ? "Pay your bills to get it back" : Arriving(MyCar) ? "Already on its way" : null), "", r => CarForPhoto(r, mine), () => CallCar(-1)));
+            var mine = PackCurrent(); var real = OwnedOne(); bool here = real != null && LandHere != null && LandHere.Area.Contains(Flat2(real.transform.position));
+            if (Save.carClaimed) all.Add((CarKey(mine), CarName(Save.car), carStolen ? MateName + " has it" : Save.repo ? "Repossessed" : InCar && !riding ? "You're in it" : real != null && (here || Save.abroad == "" && !riding && Save.carGarage == 0) ? Town.District(real.transform.position) : Kept(Save.carGarage),
+                cars ?? (carStolen ? MateName + " has it right now" : Save.repo ? "Pay your bills to get it back" : Arriving(MyCar) ? "Already on its way" : null), here ? Save.abroad : "", r => CarForPhoto(r, mine), () => CallCar(-1)));
             if (superCar != null && Save.garage >= 2) { var ph = Save.phantom ?? new OwnedCar(); all.Add(("ride-phantom" + CarKey(ph), SuperSpec.Full, "Your car vault", cars ?? (Arriving(superCar) ? "Already on its way" : null), "", PhantomPhoto, CallPhantom)); }
             for (int i = 0; i < Save.fleet.Count; i++) { int idx = i; var o = Save.fleet[i]; all.Add((CarKey(o) + "#" + i, CarName(o.model), Kept(o.garage), cars, "", r => CarForPhoto(r, o), () => CallCar(idx))); }
             all.Insert(Mathf.Min(1, all.Count), ("ride-trail", "Mountain bike", "Ready anywhere", bikes, Save.abroad, BikePhoto, CallBike));
-            all.Insert(Mathf.Min(2, all.Count), ("ride-moto", "Dirt bike", Away ? "Back home" : "Ready anywhere", bikes ?? (Away ? "It can't cross the ocean" : null), "", MotoPhoto, CallMoto));
-            for (int i = 0; i < Save.motos.Count; i++) { var o = Save.motos[i]; all.Insert(Mathf.Min(2 + i, all.Count), (MotoKey(o) + "#m" + i, Motorcycles.All[o.model].Full, Away ? "Back home" : "Ready anywhere", bikes ?? (Away ? "It can't cross the ocean" : null), "", r => MotoPhotoOf(r, o), () => CallMoto(o))); }
+            all.Insert(Mathf.Min(2, all.Count), ("ride-moto", "Dirt bike", "Ready anywhere", bikes, Save.abroad, MotoPhoto, CallMoto));
+            for (int i = 0; i < Save.motos.Count; i++) { var o = Save.motos[i]; all.Insert(Mathf.Min(2 + i, all.Count), (MotoKey(o) + "#m" + i, Motorcycles.All[o.model].Full, "Ready anywhere", bikes, Save.abroad, r => MotoPhotoOf(r, o), () => CallMoto(o))); }
 
             if (MyCar != null && !riding && !boating) all.Insert(Mathf.Min(1, all.Count), ("help-fuel", "Roadside fuel-up", "Comes to your car  ·  $" + HelpCost, RoadsideBlocked(), "", r => HelpPhoto(r, FuelTruck, c => DressFuelTruck(c)), CallFuel));
 

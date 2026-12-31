@@ -1,10 +1,10 @@
 /// Stand-ins for the parts of the game that need Unity's packages (light, voice, two players).
 using System; using System.Collections.Generic; using System.Threading.Tasks; using UnityEngine;
 namespace PocketPet {
-  public class StubParam { public float value; }
-  public class StubColor { public Color value; }
+  public class StubParam { public float value; public void Override(float v) => value = v; }
+  public class StubColor { public Color value; public void Override(Color v) => value = v; }
   public class ColorAdjustments { public StubParam postExposure = new StubParam(), saturation = new StubParam(), contrast = new StubParam(); public StubColor colorFilter = new StubColor(); }
-  public static class Lighting {
+  public static class Lighting { public static void Phosphor(bool on) { } public static void SliceFor(float room, float own) { }
     public static Light Sun { get; private set; }
     public static ColorAdjustments Grade { get; private set; }
     public static readonly List<Light> Lamps = new List<Light>();
@@ -13,7 +13,7 @@ namespace PocketPet {
     public static void SetWoozy(float w) {} public static readonly string[] Ways = {}, Trials = {}; public static readonly float[] Scales = { 1, 1, 1 };
     public static void Plain(Camera c) {} public static void FastShade(bool on) {} public static void ShadeAs(int way) {} public static void Sharp(int tier) {} public static void DrawAt(float s) {} public static void Trial(int which) {}
   }
-  public static class OnePass { public enum Way { Apart, Together } public static Way Now { get; set; } public static bool Corners = true; public static string Found = ""; public static System.Collections.IEnumerator Check(Action<string> write) { yield break; } }
+  public static class OnePass { public enum Way { Apart, Together } public static Way Now { get; set; } public static bool Corners = true; public static bool OneUp; public static string Keep; public static string Found = ""; public static System.Collections.IEnumerator Check(Action<string> write) { yield break; } }
   public class CoopLink : IDisposable {
     public enum State { Off, Starting, Waiting, Connected, Failed }
     public State Now { get; private set; } public string Code { get; private set; } = ""; public string Error { get; private set; } = "";
