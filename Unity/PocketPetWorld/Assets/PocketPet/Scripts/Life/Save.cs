@@ -293,6 +293,8 @@ namespace PocketPet
         public int karsaTaken;                           // the places of Karsa that are ours, a bit each (LifeKarsaCity)
         // Post Nine: days there, the jobs done (a bit each), whether the first month is over, what you did for Sami (0 not asked) and with Reece (1 brought in, 2 his money, 3 let go), times in alone and the most you walked out with.
         public int tourDay, tourDone, tourSami, tourEnd, aloneTrips, aloneBest; public bool tourMonth;
+        // Month two, in the mountains: the day it began (plus one; 0 not yet), what became of the man who buys roads (1 brought in, 2 Corvus's card, 3 the valley's), whether it's over; what you've built at the post (a bit each), nights the gate held, and what you said to Corvus (1 took it, 2 no, 3 asked).
+        public int tourTwo, passEnd, baseUp, baseHeld, corvusSaid; public bool passMonth;
         // Your people out there, the two at the gate looking for work and the day they came, how often you asked each of your old squad and when, times taken prisoner, and the day you last bought a round.
         public List<SquadHand> hands = new List<SquadHand>(); public int[] asking = { -1, -1 }, oldAsked = new int[4], oldDay = new int[4]; public int askingDay = -1, captured, roundDay = -1;
         // Selection at Dry Lake: the next day to do (9 = all done), your best score for each, what you're paid a day, your roles, and whether their man at the range has found you.

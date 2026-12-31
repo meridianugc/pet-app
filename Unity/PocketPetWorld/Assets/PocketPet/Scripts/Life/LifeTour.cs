@@ -28,7 +28,7 @@ namespace PocketPet
 
         void AtPost(string spot)
         {
-            TourClear(); EndMission(); ClearFoes(); mission = ContractMission; missionStage = BaseStage; stageAt = Time.time; order = CrewOrder.Cover; RadioFresh(); tourSpot = "?"; tourTalk = 0; tourIdleAt = Time.time + 20;
+            TourClear(); EndMission(); ClearFoes(); if (Save.tourMonth) MonthTwo(); mission = ContractMission; missionStage = BaseStage; stageAt = Time.time; order = CrewOrder.Cover; RadioFresh(); tourSpot = "?"; tourTalk = 0; tourIdleAt = Time.time + 20;
             lakeNoGun = true; gunOut = firing = false; crouched = false; LeaveCover(); You.ResetAll(); Save.plates = PlatesMost; Save.armor = ArmorFull; Save.hp = Mathf.Max(Save.hp, 60); cityAt = -1; cityWoken = false; SquadBack(); TourPosts(); TourPeople();
             if (spot != null) { var (at, yaw) = TourPlace(spot); You.Place(CityStand(new Vector2(at.x, at.z), 3), yaw); DeployCamera(yaw); Rig.ShoulderFrom(yaw); }
             for (int i = 0; i < squad.Count && i < 4; i++) if (lakePosts[i] != null) squad[i].Body.transform.SetPositionAndRotation(lakePosts[i].Value.at, Quaternion.Euler(0, lakePosts[i].Value.yaw, 0));
@@ -46,7 +46,7 @@ namespace PocketPet
         {
             FolkGone(); var s = TourPlace("sami"); sami = TourPerson("Sami", "Casual3_Male", 3, 2, 9, 2, s.at, s.yaw);
             if (Save.tourEnd == 0) reece = TourPerson("Reece", "Casual2_Male", 0, 5, 103, 4, TourPlace("truck").at + new Vector3(3.4f, 0, 1.2f), 250);
-            BunksFill();
+            BunksFill(); CorvusStands();
         }
 
         Avatar TourPerson(string name, string model, int skin, int hair, int top, int bottom, Vector3 at, float yaw)
@@ -98,10 +98,10 @@ namespace PocketPet
         {
             float z = me.z - karsa.O.z; if (tourShelled) { ShelledTick(); return; }
             if (z > 6 && !tourBusy) { LeavePost(); return; } if (tourBusy || Hud.Busy || contractBusy) { jobButtonUp = false; ShowScoreButton(null); return; }
-            string spot = "", says = "Post Nine   day " + Mathf.Min(Save.tourDay + 1, TourDays), icon = null; float near = 99; System.Action act = null;
+            string spot = "", says = "Post Nine   day " + Mathf.Min(TourToday, TourDays), icon = null; float near = 99; System.Action act = null;
             foreach (var d in TourDoes) { float r = Flat(TourPlace(d.spot).at - me).magnitude; if (r < d.reach && r < near) { near = r; spot = d.spot; says = d.says; icon = d.icon; var key = d.spot; act = () => TourDo(key); } }
             foreach (var who in new[] { sami, reece }) { if (who == null) continue; float r = Flat(who.transform.position - me).magnitude; if (r < 6) { var face = Flat(me - who.transform.position); if (face.sqrMagnitude > 0.1f) who.transform.rotation = Quaternion.Slerp(who.transform.rotation, Quaternion.LookRotation(face), dt * 4); } if (r < 2.3f && r < near) { near = r; spot = who.name; says = "Talk to " + (who == sami ? "Sami" : "Reece"); icon = "speech-balloon"; bool s = who == sami; act = () => TourTalk(s); } }
-            PostPeople(dt, me, ref near, ref spot, ref says, ref icon, ref act);
+            PostPeople(dt, me, ref near, ref spot, ref says, ref icon, ref act); UpsNear(me, ref near, ref spot, ref says, ref icon, ref act);
             jobButtonUp = false; if (act != null) JobButton(icon, act); else ShowScoreButton(null);
             if (spot != tourSpot) { tourSpot = spot; objectiveText = says; ShowObjective(); }
             // They talk to each other when there's nothing else to do.
@@ -167,10 +167,16 @@ namespace PocketPet
 
         // ---------- Nights ----------
 
-        IEnumerator TourSleep(bool? shells = null)
+        IEnumerator TourSleep(bool? shells = null, bool? gate = null)
         {
             tourBusy = true; contractBusy = true; jobButtonUp = false; ShowScoreButton(null); You.ResetAll(); yield return Curtain(1, 0.7f);
-            if (shells ?? Random.value < 0.33f)
+            string held = null;
+            if (gate ?? shells == null && NightDue)
+            {
+                yield return NightAtTheGate(); if (!OnContract || missionStage != AttackStage) { tourBusy = false; yield break; }
+                contractBusy = true; yield return new WaitForSeconds(2.2f); held = GateHeldSays(); yield return Curtain(1, 1.2f); TourLight(false); AtPost("door"); yield return null;
+            }
+            else if (shells ?? Random.value < (HasUp(UpTowers) ? 0.17f : 0.33f))
             {
                 // Three in the morning.
                 TourLight(true); var (door, yaw) = TourPlace("door"); You.Place(CityStand(new Vector2(door.x, door.z), 3), yaw); DeployCamera(yaw); Rig.ShoulderFrom(yaw); yield return null; yield return null; yield return Curtain(0, 0.5f); contractBusy = false;
@@ -179,15 +185,16 @@ namespace PocketPet
                 contractBusy = true; yield return new WaitForSeconds(2.6f); yield return Curtain(1, 0.7f);
             }
             TourMorning(); yield return null; yield return null; yield return new WaitForSeconds(0.5f); yield return Curtain(0, 0.9f); contractBusy = false; tourBusy = false;
-            Hud.Say("Day " + (Save.tourDay + 1) + (Save.tourDay <= TourDays ? "   +$" + TourRate.ToString("N0") : ""), Hud.Gold, 2.4f); Radio(HarrowNames[Random.Range(0, 4)], TourWakes[Random.Range(0, TourWakes.Length)], 3.4f);
+            Hud.Say(held ?? "Day " + TourToday + (OnPayDays ? "   +$" + TourRate.ToString("N0") : ""), Hud.Gold, held != null ? 5 : 2.4f); Radio(HarrowNames[Random.Range(0, 4)], held != null ? "Sun's up. Look at the gate. Look at it. And we're still here." : TourWakes[Random.Range(0, TourWakes.Length)], 3.4f);
         }
 
-        int TourRate => Save.dayRate > 0 ? Save.dayRate : 600;
+        /// Month two pays double.
+        int TourRate => (Save.dayRate > 0 ? Save.dayRate : 600) * MonthNow;
         static readonly string[] TourWakes = { "Nothing happened. Write that down, it's rare.", "Morning. There's coffee, or something that used to be.", "They hit the power station again. You slept through it.", "Quiet night. I didn't sleep at all.", "Somebody left bread at the gate. Nobody knows who. It was good bread." };
 
         void TourMorning()
         {
-            Save.tourDay++; string news = HandsMorning(); SquadBack(); TourPeople(); if (news != null) StartCoroutine(MorningNews(news)); Save.hp = 100; Save.needs[(int)Need.Energy] = 100; if (Save.tourDay <= TourDays) Earn(TourRate, "Harrow Group"); if (WarLight.Night) TourLight(false); var b = TourPlace("door"); foreach (var f in foes.ToArray()) if (f.Down) { }
+            Save.tourDay++; string news = HandsMorning(); SquadBack(); TourPeople(); if (news != null) StartCoroutine(MorningNews(news)); Save.hp = 100; Save.needs[(int)Need.Energy] = 100; if (OnPayDays) Earn(TourRate, "Harrow Group"); UpsMorning(); if (WarLight.Night) TourLight(false); var b = TourPlace("door"); foreach (var f in foes.ToArray()) if (f.Down) { }
             You.Place(CityStand(new Vector2(b.at.x, b.at.z), 3), 0); DeployCamera(0); Rig.ShoulderFrom(0); TourPosts(); for (int i = 0; i < 4 && i < squad.Count; i++) squad[i].Body.transform.position = lakePosts[i].Value.at; if (objBeacon != null) objBeacon.SetActive(false); tourSpot = "?"; if (!Shooting) Save.Write();
         }
 
@@ -216,13 +223,13 @@ namespace PocketPet
         /// Walking home from the city, or put back there after a job.
         void BackAtPost() { cityWant = -1; AtPost(null); Radio("Imani", "Gate's behind us. Guns down.", 2.4f); if (!Shooting) Save.Write(); }
 
-        IEnumerator BackToPost(string spot) { contractBusy = true; Hud.CloseModal(); yield return Curtain(1, 0.45f); if (WarLight.Night) TourLight(false); AtPost(spot); yield return null; yield return null; yield return null; yield return Curtain(0, 0.8f); contractBusy = false; }
+        IEnumerator BackToPost(string spot) { contractBusy = true; Hud.CloseModal(); yield return Curtain(1, 0.45f); if (OnPass) yield return ZoneTo(false); if (WarLight.Night) TourLight(false); AtPost(spot); yield return null; yield return null; yield return null; yield return Curtain(0, 0.8f); contractBusy = false; }
 
         /// Gone down out there, on a job or on a walk: Vance sews, and a day is gone.
         void TourDown()
         {
             bool alone = tourSolo && missionStage == JobStage || missionStage == CityStage && !squad.Exists(a => a.Active && !a.Aboard); if (missionStage != BaseStage && alone && MayBeTaken) { TakenPrisoner(); return; }
-            if (missionStage != BaseStage) SettleWounded(false); Gore.Clean(You.Look); Save.hp = 65; Save.tourDay++; Sfx("ui_error_004", 0.6f); StartCoroutine(TourWakeUp());
+            if (missionStage != BaseStage) SettleWounded(false); if (missionStage == AttackStage) { gateLost = true; int took = Mathf.Min(4000, (int)Mathf.Max(0, Save.money) / 10); if (took > 0) Spend(took, "What they took from Post Nine"); } Gore.Clean(You.Look); Save.hp = 65; Save.tourDay++; Sfx("ui_error_004", 0.6f); StartCoroutine(TourWakeUp());
         }
         IEnumerator TourWakeUp() { yield return BackToPost("door"); Radio("Vance", "Eleven stitches. You were out for a day. Don't make me run out of thread.", 4); }
 
@@ -289,7 +296,7 @@ namespace PocketPet
             var p = w.B.transform.position; var to = Flat(goal - p); if (to.magnitude <= stop) { w.B.Play("idle", false, true); return true; }
             if (!(to.magnitude < 16 && Clear(p, goal)))
             {
-                if (Time.time > w.LookAt) { w.LookAt = Time.time + 1.4f; w.Way.Clear(); foreach (var c in karsa.Grid.FindPath(HouseGrid.ToCell(p), HouseGrid.ToCell(goal))) w.Way.Add(HouseGrid.ToWorld(c)); }
+                if (Time.time > w.LookAt) { w.LookAt = Time.time + 1.4f; w.Way.Clear(); foreach (var c in (karsa.Dry ?? karsa.Grid).FindPath(HouseGrid.ToCell(p), HouseGrid.ToCell(goal))) w.Way.Add(HouseGrid.ToWorld(c)); }
                 while (w.Way.Count > 1 && Flat(w.Way[0] - p).sqrMagnitude < 0.8f) w.Way.RemoveAt(0); if (w.Way.Count > 0) to = Flat(w.Way[Mathf.Min(1, w.Way.Count - 1)] - p);
             }
             else w.Way.Clear();

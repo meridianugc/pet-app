@@ -81,7 +81,7 @@ namespace PocketPet
         // ---------- Hit, and not getting up by themselves ----------
 
         /// Only where it counts: the first street and Dry Lake let everybody get up again.
-        bool ForReal => InKarsaCity && !lakeOn && (missionStage == JobStage || missionStage == CityStage && Save.tourDay > 0 || missionStage == CellStage) && (!Shooting || tourBlood);
+        bool ForReal => InKarsaCity && !lakeOn && (missionStage == JobStage || missionStage == AttackStage || missionStage == CityStage && Save.tourDay > 0 || missionStage == CellStage) && (!Shooting || tourBlood);
         bool tourBlood;                 // the "squad" test tour bleeds; the others keep everybody on their feet
         const float BleedSeconds = 80; RectTransform heartsUi; bool handOnWound;
 
@@ -148,7 +148,7 @@ namespace PocketPet
         bool pulledUp;
         bool PulledUp()
         {
-            if (pulledUp || !(missionStage == JobStage || missionStage == CityStage) || tourSolo && missionStage == JobStage) return false; var me = You.transform.position; Ally by = null; float near = 45; foreach (var a in squad) { var h = HandOf(a.Who); if (!a.Active || h == null || h.trust < 60) continue; float d = Flat(a.Pos - me).magnitude; if (d < near) { near = d; by = a; } } if (by == null) return false;
+            if (pulledUp || !(missionStage == JobStage || missionStage == AttackStage || missionStage == CityStage) || tourSolo && missionStage == JobStage) return false; var me = You.transform.position; Ally by = null; float near = 45; foreach (var a in squad) { var h = HandOf(a.Who); if (!a.Active || h == null || h.trust < 60) continue; float d = Flat(a.Pos - me).magnitude; if (d < near) { near = d; by = a; } } if (by == null) return false;
             pulledUp = true; Gore.Clean(You.Look); Save.hp = 55; Save.armor = ArmorFull / 2; foreach (var f in foes) f.NextShot = Mathf.Max(f.NextShot, Time.time + 3.5f); var side = Flat(by.Pos - me).normalized; by.Body.transform.position = CityStand(new Vector2(me.x + side.x * 1.3f, me.z + side.z * 1.3f), 2); Radio(by.Name, new[] { "Not today. UP. Up!", "I've got you. You're fine. Stop looking at it.", "You don't get to do that. On your feet." }[Random.Range(0, 3)], 3); Trusts(HandOf(by.Who), 3); return true;
         }
 

@@ -13,7 +13,7 @@ namespace PocketPet
         /// Another story can take you somewhere else instead: return true and nothing here happens.
         internal System.Func<bool> TakenElsewhere;
         bool InTheCell => OnContract && missionStage == CellStage && cellStep < 3;
-        bool MayBeTaken => InKarsaCity && karsa.Varos.Places.Count > 0 && (!Shooting || tourBlood) && (Save.captured == 0 || Random.value < 0.55f);
+        bool MayBeTaken => InKarsaCity && !OnPass && karsa.Varos.Places.Count > 0 && (!Shooting || tourBlood) && (Save.captured == 0 || Random.value < 0.55f);
 
         const float CellX = 203.4f, BarsZ = 344.9f, RopeTakes = 7, CellGateX = 206.5f;      // the city's meters
         int cellStep, jailerDoes; float cellT, ropeT, cellCaught, jailerAt, rescueAt; bool rescued, cellLoud, cellSaidRope; Foe jailer; Transform cellDoor, cellCrate; readonly List<Vector2Int> cellBars = new List<Vector2Int>(); Vector2Int cellGate; Vector3 cellOut; readonly Escort jailerLegs = new Escort();

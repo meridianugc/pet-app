@@ -84,7 +84,7 @@ namespace PocketPet
             var f = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
             var s = Vector3.Cross(Vector3.up, f);
             foreach (var p in new[] { at + f * r.Len * 0.9f, at + f * r.Len * 0.8f + s * r.Half * 0.85f, at + f * r.Len * 0.8f - s * r.Half * 0.85f, at - f * r.Len * 0.85f + s * r.Half * 0.85f, at - f * r.Len * 0.85f - s * r.Half * 0.85f })
-                if (!deployMap.Grid.Walkable(HouseGrid.ToCell(p))) return false;
+                if (!deployMap.Grid.Walkable(HouseGrid.ToCell(p)) || WarCity.Low(p, out _)) return false;
             return true;
         }
 

@@ -67,7 +67,7 @@ namespace PocketPet
             ClearFoes(); for (float t = 0; t < 20 && missionStage != BaseStage; t += Time.deltaTime) { ClearFoes(); Rig.Yaw = 180; Push(Vector2.up); yield return null; } LetGo(); Check("and back in", AtBase && lakeNoGun, At(You.transform.position)); yield return Play(1);
 
             // The jobs, each from the table to the pay.
-            for (int k = 0; k < TourJobs.Length; k++)
+            for (int k = 0; k < MonthOneJobs; k++)
             {
                 var j = TourJobs[k]; float money = Save.money; int days = Save.tourDay; Check(j.Name + " is on the table", TourOpen(k)); GoOnTour(k, j.Light == 1, false); yield return Until(() => !contractBusy && OnJob, 20); yield return Play(1.4f); Check(j.Name + " starts", OnJob && tourJob == k, "you at " + At(You.transform.position) + ", " + foes.Count + " of them"); if (!OnJob) continue; yield return Still(276 + k + "0-" + j.Name.ToLowerInvariant().Replace(' ', '-')); int pics = 0; Rig.Cam.enabled = false;
                 switch (k) { case JobWater: yield return Water(); break; case JobRoof: yield return Roof(); break; default: yield return OnFoot(k); break; }

@@ -661,7 +661,7 @@ namespace PocketPet
             objChip.gameObject.SetActive(Deployed && mission >= 0 && !Hud.Busy);
             objLabel.text = objectiveText;
             var o = objChip.Find("Orders").GetComponent<Text>();
-            o.text = OnContract ? lakeOn ? "HARROW GROUP   Dry Lake, day " + (lakeDay + 1) : "HARROW GROUP   Karsa, Varos" : holdFire ? "ORDERS: weapons tight, stay with the squad" : "ORDERS: weapons free, stay with the squad, no civilians";
+            o.text = OnContract ? lakeOn ? "HARROW GROUP   Dry Lake, day " + (lakeDay + 1) : (OnPass ? "HARROW GROUP   The Narrows, Varos" : "HARROW GROUP   Karsa, Varos") : holdFire ? "ORDERS: weapons tight, stay with the squad" : "ORDERS: weapons free, stay with the squad, no civilians";
         }
 
         void EndMission()

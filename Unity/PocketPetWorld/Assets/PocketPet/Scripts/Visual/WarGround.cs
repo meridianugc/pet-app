@@ -38,7 +38,7 @@ namespace PocketPet
             Layout[0], Layout[1], Layout[2], new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.UNorm16, 2),
         };
 
-        static readonly string[] Names = { "plaster", "concrete", "brick", "road", "dirt", "metal", "wood", "cloth", "salt", "saltfloor", "glow", "timber" };
+        static readonly string[] Names = { "plaster", "concrete", "brick", "road", "dirt", "metal", "wood", "cloth", "salt", "saltfloor", "glow", "timber", "rock" };
         readonly List<UnityEngine.Object> own = new List<UnityEngine.Object>();
 
         public static WarGround Put(Transform parent, string id, Vector3 origin)
@@ -67,7 +67,7 @@ namespace PocketPet
             {
                 // Read in the background, pictures too: they're in memory by the time something asks for them.
                 var ask = Resources.LoadAsync<TextAsset>(at + "mesh"); var light = Resources.LoadAsync<Texture2D>(at + "map"); while (!ask.isDone || !light.isDone) yield return null; file = ask.asset as TextAsset;
-                foreach (var n in Names) for (int e = 0; e < 2; e++) { var t = Resources.LoadAsync<Texture2D>("PocketPet/War/karsa/" + n + (e == 0 ? "_c" : "_n")); while (!t.isDone) yield return null; }
+                foreach (var n in Names) for (int e = 0; e < 2; e++) { var t = Resources.LoadAsync<Texture2D>((n == "rock" ? at : "PocketPet/War/karsa/") + n + (e == 0 ? "_c" : "_n")); while (!t.isDone) yield return null; }
             }
             else file = Resources.Load<TextAsset>(at + "mesh");
             if (file == null) { Debug.LogError("[PocketPet] No war ground at " + at); yield break; }

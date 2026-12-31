@@ -793,7 +793,7 @@ namespace PocketPet
             if (InShip) { HurtRig(myShip, dmg, at); return; }
             if (InJet) { HurtPlane(myJet, dmg * 0.2f, at); return; }
             if (dying) return; if (InTourTruck) { HurtTruck(dmg * 0.55f); Spark(at, true); if (Random.value < 0.3f) Sfx("impactPlate_light_000", 0.4f); return; } if (paintOn) { PaintYou(at); return; }
-            lastHurtAt = Time.time;
+            lastHurtAt = Time.time; if (OnContract && HasUp(UpGym)) dmg *= 0.9f;
             bool vestHit = Save.armor > dmg * 0.5f;
             if (Save.armor > 0) { float soak = Mathf.Min(Save.armor, dmg * 0.7f); Save.armor -= soak; dmg -= soak; if (Save.armor <= 0.5f) { Save.armor = 0; Toast("Your vest is shot through.", true); } }
             Save.hp -= dmg;

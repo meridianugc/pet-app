@@ -23,6 +23,12 @@ namespace PocketPet
         /// Ladders up the backs of the houses: the footprint, where its foot is, the way it faces and how high the edge is.
         public readonly List<(Rect foot, Vector3 at, float yaw, float top)> Ladders = new List<(Rect, Vector3, float, float)>();
         public readonly List<Place> Places = new List<Place>();
+        /// The Narrows (ridge.py) is read the same way: no houses off a shelf, but ledges men fire down from, the middle of the road from
+        /// south to north, and a valley floor with rock all round it.
+        public readonly bool Pass;
+        public readonly List<Vector3> Ridges = new List<Vector3>(), Road = new List<Vector3>();
+        bool[] floor;
+        public bool Floor(int x, int z) => floor == null || x >= 0 && z >= 0 && x < Size && z < Size && floor[z * (Size + 1) + x] && floor[z * (Size + 1) + x + 1] && floor[(z + 1) * (Size + 1) + x] && floor[(z + 1) * (Size + 1) + x + 1];
         /// How far the yard of the base reaches south of the city wall, and the spots in it, by name (base.py).
         public const int Yard = 70;
         public readonly Dictionary<string, (Vector3 at, float yaw)> Spots = new Dictionary<string, (Vector3, float)>();
@@ -41,20 +47,22 @@ namespace PocketPet
         /// Where the front of a house on the shelf is (houses.py spot()).
         static Vector3 Shelf(int i) => new Vector3(-64 * (i % 8), 0, 24 + 64 * (i / 8));
 
-        public WarCity(Transform parent, Vector3 corner)
+        public WarCity(Transform parent, Vector3 corner, bool pass = false)
         {
-            this.parent = parent; this.corner = corner; Here = this;
-            var file = Resources.Load<TextAsset>("PocketPet/War/karsacity/city"); if (file == null) { Debug.LogError("[PocketPet] No city"); return; }
+            this.parent = parent; this.corner = corner; Pass = pass; Here = this; string at = pass ? "PocketPet/War/pass/" : "PocketPet/War/karsacity/";
+            var file = Resources.Load<TextAsset>(at + "city"); if (file == null) { Debug.LogError("[PocketPet] No city"); return; }
             float N(string s) => float.Parse(s, NumberStyles.Float, CultureInfo.InvariantCulture);
             foreach (var line in file.text.Split('\n'))
             {
-                var w = line.Split(' '); if (w.Length < 5) continue; if (w[0] == "B") { Spots[w[1]] = (corner + new Vector3(N(w[2]), 0, N(w[3])), N(w[4])); continue; }
+                var w = line.Split(' '); if (w.Length < (w[0] == "N" ? 4 : 5)) continue; if (w[0] == "B") { Spots[w[1]] = (corner + new Vector3(N(w[2]), 0, N(w[3])), N(w[4])); continue; }
+                if (w[0] == "N") { Ridges.Add(corner + new Vector3(N(w[1]), N(w[2]), N(w[3]))); continue; } if (w[0] == "W") { Road.Add(corner + new Vector3(N(w[1]), 0, N(w[2]))); continue; }
                 if (w[0] == "H" || w[0] == "O") { int id = int.Parse(w[1]); (stands[id] ??= new List<(Vector3, int)>()).Add((new Vector3(N(w[2]), 0, N(w[3])) - Shelf(id), int.Parse(w[4]))); Houses++; continue; }
                 var r = Rect.MinMaxRect(corner.x + N(w[1]), corner.z + N(w[3]), corner.x + N(w[2]), corner.z + N(w[4]));
                 if (w[0] == "S") { Solids.Add(r); Tops.Add(w.Length > 5 ? N(w[5]) : FightMap.Tall); } else if (w[0] == "T") Ladders.Add((r, new Vector3(corner.x + N(w[5]), 0, corner.z + N(w[6])), N(w[7]), N(w[8]))); else if (w[0] == "R") Streets.Add(r); else if (w[0] == "L") Lanes.Add(r); else if (w[0] == "P") Places.Add(new Place { R = r, Name = string.Join(" ", w, 5, w.Length - 5).Trim() });
             }
             Resources.UnloadAsset(file);
-            var deep = Resources.Load<TextAsset>("PocketPet/War/karsacity/low"); if (deep != null) { low = deep.bytes; Resources.UnloadAsset(deep); }
+            var deep = Resources.Load<TextAsset>(at + "low"); if (deep != null) { low = deep.bytes; Resources.UnloadAsset(deep); }
+            int one = (Size + 1) * (Size + 1); if (low != null && low.Length >= one * 2) { floor = new bool[one]; for (int i = 0; i < one; i++) floor[i] = low[one + i] != 0; }
             // The riverbed as strips two meters wide, for whoever goes round it.
             for (int x = 0; low != null && x < Size; x += 2)
             {
@@ -71,10 +79,17 @@ namespace PocketPet
             y = -0.01f * Mathf.Lerp(Mathf.Lerp(a, b, fx), Mathf.Lerp(d, e, fx), fz); return y < -0.02f;
         }
 
+        /// The bridge is gone: what was under it is all there is (the third part of low.bytes).
+        public void NoBridge(HouseGrid dry)
+        {
+            int n = Size + 1, one = n * n; if (low == null || low.Length < one * 3) return;
+            for (int i = 0; i < one; i++) { if (low[i] == low[one * 2 + i]) continue; low[i] = low[one * 2 + i]; if (low[i] < 12) continue; float x = corner.x + i % n, z = corner.z + i / n; Beds.Add(new Rect(x - 0.5f, z - 0.5f, 1, 1)); FightMap.Beds.Add(new Rect(x - 0.5f, z - 0.5f, 1, 1)); if (dry != null) for (int k = 0; k < 4; k++) dry.Block(new Vector2Int(Mathf.FloorToInt(x) - k % 2, Mathf.FloorToInt(z) - k / 2)); }
+        }
+
         /// All of it, a few milliseconds a frame. Nothing here waits for anything that happens in the game.
         public IEnumerator Build()
         {
-            foreach (var (id, use) in new[] { ("karsacity/base", (List<(Vector3, int)>[])null), ("karsacity/ground", null), ("karsacity/houses", stands), ("karsacity/marks", null) })
+            foreach (var (id, use) in Pass ? new[] { ("pass", (List<(Vector3, int)>[])null) } : new[] { ("karsacity/base", (List<(Vector3, int)>[])null), ("karsacity/ground", null), ("karsacity/houses", stands), ("karsacity/marks", null) })
             {
                 Grounds.Add(WarGround.Later(parent, id, corner, use, out var work));
                 while (true) { step.Restart(); bool more = work.MoveNext(); float ms = (float)step.Elapsed.TotalMilliseconds; if (ms > Longest) { Longest = ms; LongestIn = id; } if (!more) break; yield return work.Current; }

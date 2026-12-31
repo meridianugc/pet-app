@@ -92,7 +92,7 @@ namespace PocketPet
         /// Every round you fire in Karsa comes past here: bombs in the road go up, and alone, they work out where you are.
         void TourShot(Vector3 from, Vector3 end)
         {
-            var seg = end - from; foreach (var b in bombs) { if (b.Gone || b.T == null) continue; var q = b.T.position + Vector3.up * 0.2f; float t = Mathf.Clamp01(Vector3.Dot(q - from, seg) / Mathf.Max(0.01f, seg.sqrMagnitude)); if ((from + seg * t - q).magnitude > 0.75f) continue; if (b.Real) BombGoes(b); else { b.Gone = true; Radio("Dalton", "That was a pipe. You shot a pipe.", 2.4f); } break; }
+            RidgeShot(from, end); DroneShot(from, end); TruckShot(from, end); var seg = end - from; foreach (var b in bombs) { if (b.Gone || b.T == null) continue; var q = b.T.position + Vector3.up * 0.2f; float t = Mathf.Clamp01(Vector3.Dot(q - from, seg) / Mathf.Max(0.01f, seg.sqrMagnitude)); if ((from + seg * t - q).magnitude > 0.75f) continue; if (b.Real) BombGoes(b); else { b.Gone = true; Radio("Dalton", "That was a pipe. You shot a pipe.", 2.4f); } break; }
             if (!aloneOn || Time.time < mortarUntil) return; var me = You.transform.position; if (Flat(me - shotFrom).magnitude > 9 || Time.time - shotAt > 40) { shotFrom = me; shotsHere = 1; shotAt = Time.time; return; } if (Time.time - shotAt < 2.2f) return; shotAt = Time.time; if (++shotsHere >= 2) { shotsHere = 0; mortarUntil = Time.time + 22; StartCoroutine(Mortars(me)); }
         }
 

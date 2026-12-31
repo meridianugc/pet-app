@@ -288,7 +288,146 @@ def fallen():      # boots, a rifle with its nose in the ground, a helmet on top
     u, v = np.linspace(0, 2 * math.pi, 25), np.linspace(0, math.pi / 2, 9); P = lambda a, b, k=1: (math.cos(a) * math.cos(b) * .135 * k, .1 + math.sin(a) * math.cos(b) * .165 * k - .02, 1.10 + math.sin(b) * .15 * k)
     q = [[P(u[i], v[j]), P(u[i + 1], v[j]), P(u[i + 1], v[j + 1]), P(u[i], v[j + 1])] for i in range(24) for j in range(8)]; put('cloth', [[a[0], a[1], a[2]] for a in q] + [[a[0], a[2], a[3]] for a in q], rgb('#7E7050')); q = [[P(u[i], 0), P(u[i + 1], 0), P(u[i + 1], 0, .92), P(u[i], 0, .92)] for i in range(24)]; put('cloth', [[a[0], a[2], a[1]] for a in q] + [[a[0], a[3], a[2]] for a in q], rgb('#5A5038'))
     a = np.linspace(-2.6, 2.6, 13); tube(np.stack([.06 * np.sin(a), .05 - .0 * a, .82 - .1 * np.cos(a / 1.7)], 1), .0025, 'metal', rgb('#B8B4A8'), 4); [cbox((.01 * s, .012, .70 + s * .012), (.028, .003, .05), 'metal', rgb('#C8C4B8'), (0, .1 * s, 0), ch=.001) for s in (-1, 1)]
-ALL = dict(celldoor=celldoor, cell=cell, guarddesk=guarddesk, fallen=fallen, bagwall=bagwall, mine=mine, roadbomb=roadbomb, citymodel=citymodel, flagours=flagours, flagheld=flagheld, flagjob=flagjob, doorwood=doorwood, doorsheet=doorsheet, sill=sill, charge=charge, crate=crate, chute=chute, drone=drone, blade=prop_, firedrum=firedrum, smokecan=smokecan, popfoe=popfoe, pophost=pophost, popfoot=popfoot, roadcar=roadcar, sparetire=sparetire, ruck=ruck, jumpplane=jumpplane, jumpprop=jumpprop, guntruck=guntruck, truckwheel=truckwheel)
+# ---------- month two (contractor build 6) ----------
+def beam(a, b, w, h, mat, col, ch=.012):
+    "a timber from a to b"
+    a, b = np.array(a, float), np.array(b, float); d = b - a; L = np.linalg.norm(d); cbox(tuple((a + b) / 2), (w, L, h), mat, col, (math.asin(max(-1, min(1, d[2] / L))), 0, math.atan2(-d[0], d[1])), ch=ch)
+def bridge():      # over the wash, along y: 13.4 long, 4.6 wide, the planks' top at 0
+    r = random.Random(5)
+    for i in range(48): y = -6.6 + (i + .5) * .275; cbox((r.gauss(0, .03), y, -.05 + r.gauss(0, .006)), (4.6 + r.gauss(0, .06), .262, .09), 'wood', rgb('#7A664A', r.uniform(.72, 1.12)), (r.gauss(0, .008), 0, r.gauss(0, .006)), ch=.01)
+    for x in (-1.9, -.65, .65, 1.9): beam((x, -6.7, -.26), (x, 6.7, -.26), .26, .32, 'wood', rgb('#5A4630'))
+    for x in (-2.18, 2.18): beam((x, -6.5, .09), (x, 6.5, .09), .2, .2, 'wood', rgb('#5E4A32')); [cbox((x * 1.03, y, .48), (.1, .1, .98), 'wood', rgb('#5E4A32', r.uniform(.85, 1.1)), (0, r.gauss(0, .02), 0), ch=.012) for y in np.linspace(-6.3, 6.3, 8)]; [beam((x * 1.03, -6.5, z), (x * 1.03, 6.5, z), .05, .12, 'wood', rgb('#6E5638')) for z in (.52, .92)]
+    for y in (-3.4, 0, 3.4):
+        for x in (-1.9, 1.9): tube([(x * 1.12, y, -2.0), (x * 1.05, y, -1), (x, y, -.4)], .15, 'wood', rgb('#54412C'), 9, small=False)
+        beam((-2.3, y, -.5), (2.3, y, -.5), .22, .24, 'wood', rgb('#54412C')); beam((-2.1, y, -1.75), (1.9, y, -.65), .08, .16, 'wood', rgb('#5E4A32')); beam((2.1, y + .1, -1.75), (-1.9, y + .1, -.65), .08, .16, 'wood', rgb('#5E4A32'))
+    for y in (-6.75, 6.75): cbox((0, y, -.6), (5.0, .5, 1.2), 'concrete', rgb('#8E8472'), ch=.05)
+def bridgedown():      # what's left of it
+    r = random.Random(6); burnt = rgb('#1F1A15')
+    for s in (-1, 1):
+        cbox((0, s * 6.75, -.6), (5.0, .5, 1.2), 'concrete', rgb('#6E6658'), ch=.05)
+        for i in range(9): y = 6.45 - i * .275; q = max(0, i - 3); cbox((r.gauss(0, .06), s * y, -.05 - q * .05 + r.gauss(0, .01)), (4.6 - q * r.uniform(.1, .5), .25, .09), 'wood', rgb('#7A664A', r.uniform(.3, .9) * (1 - .08 * i)), (s * q * .05, r.gauss(0, .03), r.gauss(0, .04)), ch=.01)
+        for x in (-1.9, -.65, .65, 1.9): beam((x, s * 6.7, -.26), (x + r.gauss(0, .2), s * r.uniform(3.4, 4.6), -r.uniform(.4, 1.1)), .26, .30, 'wood', rgb('#3A2D20'))
+        for x in (-2.18, 2.18): beam((x, s * 6.5, .09), (x, s * 4.6, .0), .2, .2, 'wood', rgb('#4A3A28')); [cbox((x * 1.03, s * y, .46), (.1, .1, .96), 'wood', rgb('#5E4A32', .8), (r.gauss(0, .2), r.gauss(0, .2), 0), ch=.012) for y in (6.3, 4.9)]
+    for i in range(34): a = np.array([r.uniform(-3, 3), r.uniform(-4.4, 4.4), r.uniform(-1.75, -1.3)]); q = r.uniform(0, 3.14); L = r.uniform(.5, 2.6); d = np.array([math.cos(q), math.sin(q), r.uniform(-.1, .5)]) * L / 2; beam(a - d, a + d, r.uniform(.08, .26), r.uniform(.05, .2), 'wood', rgb('#5A4630', r.uniform(.25, .95)))
+    for x, y in ((-1.9, -3.4), (1.9, -3.4), (-1.9, 3.4), (1.9, 0)): tube([(x * 1.12, y, -2.0), (x * 1.06, y, -1.4), (x + r.gauss(0, .1), y, -r.uniform(.6, 1.0))], .15, 'wood', burnt, 9, small=False, caps=True)
+def siteplan():      # a board on two stakes: this is where something could stand
+    for x in (-.55, .55): cbox((x, .03, .72), (.07, .06, 1.44), 'wood', rgb('#6E5638'), ch=.008)
+    cbox((0, 0, 1.1), (1.3, .03, .8), 'wood', rgb('#8A7250'), ch=.006); cbox((0, -.02, 1.1), (1.14, .008, .66), 'cloth', rgb('#3E5E86'), ch=0); w = rgb('#DCE6EE')
+    for x0, z0, x1, z1 in ((-.4, .88, .4, .88), (.4, .88, .4, 1.22), (.4, 1.22, 0, 1.36), (0, 1.36, -.4, 1.22), (-.4, 1.22, -.4, .88), (-.12, .88, -.12, 1.08), (-.12, 1.08, .1, 1.08), (.1, 1.08, .1, .88)): beam((x0, -.027, z0), (x1, -.027, z1), .004, .012, 'cloth', w, ch=0) if abs(x1 - x0) < 1e-6 else cbox(((x0 + x1) / 2, -.027, (z0 + z1) / 2), (math.hypot(x1 - x0, z1 - z0), .004, .012), 'cloth', w, (0, -math.atan2(z1 - z0, x1 - x0), 0), ch=0)
+    for x, y in ((-1.6, -1.2), (1.6, -1.2), (1.6, 1.6), (-1.6, 1.6)): cbox((x, y, .2), (.05, .05, .42), 'wood', rgb('#B5723A'), (r_(x), r_(y), 0), ch=.004)
+    for a, b in (((-1.6, -1.2), (1.6, -1.2)), ((1.6, -1.2), (1.6, 1.6)), ((1.6, 1.6), (-1.6, 1.6)), ((-1.6, 1.6), (-1.6, -1.2))): tube([(*a, .34), ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, .30), (*b, .34)], .006, 'cloth', rgb('#E8D9A8'), 4)
+def r_(v): return .05 * math.sin(v * 7)
+def weights(x, y, z, L=1.9, plates=(.22, .2, .16), along=0):
+    "a loaded bar"
+    q = lambda t: (x + t, y, z) if not along else (x, y + t, z); tube([q(-L / 2), q(0), q(L / 2)], .014, 'metal', rgb('#8E8A80'), 8)
+    for s in (-1, 1):
+        for i, p in enumerate(plates): t = s * (L / 2 - .12 - i * .055); tube([q(t - .02), q(t), q(t + .02)], p, 'metal', rgb('#2C2B28' if i % 2 == 0 else '#3E3B34'), 22, caps=True)
+def gym():      # 8 by 6 under a tarp: a bench, a rack, a bag, tyres, dumbbells
+    r = random.Random(4); post = rgb('#6E5638')
+    X, Y = np.meshgrid(np.linspace(-3.6, 3.6, 13), np.linspace(-2.7, 2.7, 9), indexing='ij'); [cbox((-3 + i * 1.5, -2 + j * 1.35, .03), (1.48, 1.33, .05), 'cloth', rgb('#2E2D2A', r.uniform(.85, 1.2)), ch=.006) for i in range(5) for j in range(4)]
+    for x in (-3.8, 0, 3.8):
+        for y in (-2.9, 2.9): tube([(x, y, 0), (x, y, 1.3), (x, y, 2.5)], .055, 'wood', post, 8, small=False)
+    P = np.zeros((25, 13, 3))
+    for i, x in enumerate(np.linspace(-4.1, 4.1, 25)):
+        for j, y in enumerate(np.linspace(-3.2, 3.2, 13)): P[i, j] = (x, y, 2.95 - .10 * abs(y) + .10 * math.cos(x * 1.65) + .03 * math.sin(y * 2 + x))
+    G.grid(P, 'cloth', np.array(rgb('#7E7A58')) * (.9 + .16 * noise2(P[..., 0] * .8 + 5, P[..., 1] * .8 + 9, 7, 3)[..., None]), both=True)
+    # the bench and the bar over it
+    cbox((-2.4, .2, .43), (.32, 1.3, .1), 'cloth', rgb('#7A2E22'), ch=.03); [cbox((-2.4, y, .2), (.3, .06, .4), 'metal', rgb('#3E3B34'), ch=.006) for y in (-.3, .7)]; [tube([(-2.4 + s * .5, .72, 0), (-2.4 + s * .5, .72, .6), (-2.4 + s * .5, .72, 1.12)], .025, 'metal', rgb('#3E3B34'), 8) for s in (-1, 1)]; weights(-2.4, .66, 1.08)
+    # the rack for pull ups and squats
+    for x in (-.55, .55): [tube([(x, y, 0), (x, y, 1.1), (x, y, 2.4)], .032, 'metal', rgb('#4F5A3C'), 8) for y in (1.2, 2.2)]; [tube([(x, 1.2, z), (x, 1.7, z), (x, 2.2, z)], .025, 'metal', rgb('#4F5A3C'), 6) for z in (.1, 2.38)]
+    for y in (1.2, 2.2): tube([(-.55, y, 2.38), (0, y, 2.38), (.55, y, 2.38)], .022, 'metal', rgb('#8E8A80'), 8)
+    weights(0, 1.12, 1.42, 1.9, (.22, .22, .22, .18))
+    # the bag: canvas and tape on a chain
+    beam((2.2, -2.9, 2.44), (2.2, 2.9, 2.44), .1, .14, 'wood', post); tube([(2.2, .3, 2.42), (2.2, .3, 2.2), (2.2, .3, 2.05)], .01, 'metal', rgb('#8E8A80'), 5); tube([(2.2, .3, .92), (2.2, .3, .96), (2.2, .3, 1.5), (2.2, .3, 2.0), (2.2, .3, 2.06)], [.10, .18, .185, .18, .10], 'cloth', rgb('#5E3B26'), 20, small=False, caps=True); [tube([(2.2, .3, z - .05), (2.2, .3, z), (2.2, .3, z + .05)], .19, 'cloth', rgb('#8E8A80'), 20) for z in (1.35, 1.6)]
+    for i, (y, p) in enumerate(((-2.3, .09), (-2.0, .085), (-1.7, .08), (-1.4, .07), (-1.1, .06))): [tube([(-.2 + s * .1 - .03, y, .52), (-.2 + s * .1, y, .52), (-.2 + s * .1 + .03, y, .52)], p, 'metal', rgb('#2C2B28'), 6, caps=True) for s in (-1, 1)]; tube([(-.3, y, .52), (-.2, y, .52), (-.1, y, .52)], .014, 'metal', rgb('#8E8A80'), 6)
+    cbox((-.2, -1.7, .4), (.46, 1.6, .05), 'wood', post, ch=.006); [cbox((-.2, y, .19), (.4, .06, .38), 'wood', post, ch=.006) for y in (-2.3, -1.1)]
+    for i in range(3): G.tyre(3.0, -1.9, .16 + i * .27, (0, 0, i))
+    cbox((3.55, 1.4, .5), (.5, .4, .06), 'wood', rgb('#7A664A'), ch=.006); cbox((3.55, 1.4, .24), (.44, .34, .46), 'wood', rgb('#6E5638'), ch=.01); cbox((3.55, 1.35, .6), (.3, .12, .16), 'metal', rgb('#2B2A26'), ch=.02); [tube([(3.46 + i * .18, 1.28, .6), (3.46 + i * .18, 1.285, .6), (3.46 + i * .18, 1.29, .6)], .045, 'metal', rgb('#8E8A80'), 12, caps=True) for i in (0, 1)]
+def longgun(x, y, z, yaw=0, tip=0, col='#2A2925'):
+    "a rifle seen on a rack, 0.9 m, muzzle up when tip is a quarter turn"
+    R = G.rot(0, -tip, yaw); at = lambda *p: tuple(np.array([x, y, z]) + R @ np.array(p, float))
+    for c, s, k in (((-.33, 0, -.02), (.22, .035, .10), '#3A2E20'), ((0, 0, .01), (.42, .045, .075), col), ((-.02, 0, -.10), (.05, .03, .16), col), ((.29, 0, .012), (.26, .04, .05), '#3A2E20'), ((-.12, 0, -.09), (.035, .03, .1), col), ((.02, 0, .075), (.16, .03, .04), '#191815')): cbox(at(*c), s, 'metal', rgb(k), (0, -tip, yaw), ch=.006)
+    tube([at(.4, 0, .015), at(.5, 0, .015), at(.62, 0, .015)], .009, 'metal', rgb(col), 7)
+def armory():      # a container with its long side open (toward -y): racks of rifles, crates, a workbench
+    r = random.Random(2); L, D, H = 6.06, 2.44, 2.6; c = '#5B6B4C'
+    n = 44
+    for y, k in ((D / 2, 1.0),): [cbox((-L / 2 + (i + .5) * L / n, y + (.018 if i % 2 else -.018), H / 2), (L / n + .004, .03, H - .1), 'metal', rgb(c, .92 + .1 * (i % 2)), ch=0) for i in range(n)]
+    for s in (-1, 1): [cbox((s * L / 2 + (.018 if i % 2 else -.018), -D / 2 + (i + .5) * D / 18, H / 2), (.03, D / 18 + .004, H - .1), 'metal', rgb(c, .92 + .1 * (i % 2)), ch=0) for i in range(18)]
+    cbox((0, 0, H), (L + .08, D + .08, .08), 'metal', rgb(c, .9), ch=.01); cbox((0, 0, .06), (L, D, .1), 'wood', rgb('#6E5638'), ch=.01)
+    for x in (-L / 2, L / 2):
+        for y in (-D / 2, D / 2): cbox((x, y, H / 2), (.12, .12, H + .06), 'metal', rgb('#4A5840'), ch=.012)
+    # the open side propped up as an awning
+    for i in range(36): cbox((-L / 2 + (i + .5) * L / 36, -D / 2 - .72, H + .16 + (.014 if i % 2 else -.014)), (L / 36 + .004, 1.5, .03), 'metal', rgb(c, .9 + .1 * (i % 2)), (-.16, 0, 0), ch=0)
+    for x in (-L / 2 + .1, L / 2 - .1): tube([(x, -D / 2, 1.5), (x, -D / 2 - .65, 2.05), (x, -D / 2 - 1.3, H - .02)], .02, 'metal', rgb('#8E8A80'), 6)
+    # rifles upright on the back wall, more on the ends
+    for z in (.62, 1.18): cbox((-.6, D / 2 - .16, z), (4.2, .10, .07), 'wood', rgb('#7A664A'), ch=.008)
+    for i in range(15): longgun(-2.5 + i * .27, D / 2 - .24, .92, 0 if i % 3 else .06, math.pi / 2 - .04, ('#2A2925', '#33322D', '#3E3B34')[i % 3])
+    for i in range(5): longgun(-1.9 + i * .9, D / 2 - .1, 1.86, 0, 0, '#2A2925'); [cbox((-1.9 + i * .9 + e, D / 2 - .08, 1.80), (.03, .12, .04), 'metal', rgb('#8E8A80'), ch=.003) for e in (-.2, .2)]
+    cbox((2.2, .5, .92), (1.4, .8, .05), 'wood', rgb('#8A7250'), ch=.008); [cbox((2.2 + a * .62, .5 + b * .34, .5), (.07, .07, .84), 'wood', rgb('#6E5638'), ch=.006) for a in (-1, 1) for b in (-1, 1)]; longgun(2.2, .45, 1.0, .2, 0); cbox((2.7, .7, 1.02), (.2, .16, .14), 'metal', rgb('#B23A2A'), ch=.01); tube([(1.7, .7, .95), (1.7, .7, 1.02), (1.7, .7, 1.09)], .04, 'metal', rgb('#8A877C'), 12, caps=True)
+    for x, y, z, k in ((-2.55, -.75, .11, .1), (-2.5, -.72, .51, -.05), (-1.55, -.8, .11, 0)): cbox((x, y, z + .19), (.86, .42, .36), 'metal', rgb('#4F5A3C'), (0, 0, k), ch=.012); cbox((x, y - .216, z + .2), (.5, .008, .07), 'cloth', rgb('#D8C98A'), (0, 0, k), ch=0); [cbox((x + e, y - .22, z + .3), (.06, .02, .08), 'metal', rgb('#8A877C'), (0, 0, k), ch=.003) for e in (-.3, .3)]
+    for i in range(5): cbox((.1 + i * .17, -.85, .2), (.13, .28, .2), 'metal', rgb('#5A6040', r.uniform(.9, 1.1)), ch=.008)
+    cbox((0, -D / 2 + .1, H - .12), (1.2, .1, .05), 'metal', rgb('#F2E8C8'), ch=.004)
+def medtent():      # the field hospital: a white tent 9 long with a red cross you can see from the air, four beds, lights, a table that matters
+    import camp; camp.MX = 0.; camp.tent(0, 24, 9, 7.2, '#CFC8B4', cots=False); red, white = rgb('#B23A2A'), rgb('#ECE6D8'); r = random.Random(3)
+    for s in (-1, 1): a = math.atan2(.45, 1.8) * s; [cbox((s * 1.0, 0, 2.93), (w, l, .02), 'cloth', red, (0, a, 0), ch=0) for w, l in ((1.3, .42), (.42, 1.3))]
+    for y in (-3.0, .2):
+        for s in (-1, 1):
+            x = s * 2.45; cbox((x, y, .62), (.9, 2.0, .12), 'cloth', white, ch=.04); cbox((x, y + .74, .73), (.6, .36, .12), 'cloth', rgb('#F4F0E4'), ch=.05); cbox((x, y - .35, .70), (.92, 1.15, .05), 'cloth', rgb('#7F9A98'), (r.gauss(0, .01), 0, r.gauss(0, .02)), ch=.02); [tube([(x + a * .42, y + b * .92, 0), (x + a * .42, y + b * .92, .3), (x + a * .42, y + b * .92, .58)], .018, 'metal', rgb('#B8B4A8'), 6) for a in (-1, 1) for b in (-1, 1)]
+            for z in (.75, .95): tube([(x - .42, y + .98, z), (x, y + .98, z + .04), (x + .42, y + .98, z)], .014, 'metal', rgb('#B8B4A8'), 6)
+            q = x - s * .62; tube([(q, y + .8, 0), (q, y + .8, 1), (q, y + .8, 1.95)], .012, 'metal', rgb('#B8B4A8'), 6); cbox((q, y + .8, 1.8), (.11, .04, .2), 'cloth', rgb('#DDE6E2'), ch=.015); tube([(q, y + .8, 1.7), (q + s * .2, y + .7, 1.1), (x - s * .1, y + .3, .74)], .004, 'cloth', rgb('#E8E4D8'), 4)
+    cbox((0, 2.6, .85), (.75, 1.9, .1), 'metal', rgb('#A8A69C'), ch=.02); cbox((0, 2.6, .92), (.7, 1.85, .06), 'cloth', rgb('#5E7F7A'), ch=.02); tube([(0, 2.6, 0), (0, 2.6, .4), (0, 2.6, .82)], [.26, .09, .09], 'metal', rgb('#8E8A80'), 12); tube([(0, 2.6, 2.95), (0, 2.6, 2.7), (.1, 2.5, 2.3)], .02, 'metal', rgb('#8E8A80'), 6); tube([(.1, 2.5, 2.34), (.1, 2.5, 2.28), (.1, 2.5, 2.2)], [.1, .24, .26], 'metal', rgb('#D8D6CC'), 20, caps=True)
+    for x in (-2.9, 2.9): cbox((x, 3.3, .95), (.6, 1.6, 1.9), 'metal', rgb('#B9B6AA'), ch=.02); [cbox((x - math.copysign(.31, x), 3.3 + e * .4, 1.3), (.012, .7, .9), 'metal', rgb('#CFCCC0'), ch=.004) for e in (-1, 1)]; [cbox((x - math.copysign(.32, x), 3.3 + e, 1.3 + f), (.01, a, b), 'cloth', red, ch=0) for e, f, a, b in ((-.4, 0, .3, .1), (-.4, 0, .1, .3))]
+def tower():      # like the two in the corners, with a machine gun over the edge (toward +y)
+    import camp; camp.MX = 0.; camp.tower(0, 24); dark = rgb('#2A2925'); z = 7.62
+    tube([(0, 1.3, 7.1), (0, 1.3, 7.35), (0, 1.3, 7.55)], .03, 'metal', rgb('#4A473E'), 8); cbox((0, 1.25, z), (.09, .62, .13), 'metal', dark, ch=.012); tube([(0, 1.5, z + .02), (0, 1.95, z + .02), (0, 2.4, z + .02)], .024, 'metal', dark, 9); [cbox((s * .07, .88, z - .02), (.03, .1, .12), 'metal', dark, ch=.006) for s in (-1, 1)]; cbox((.17, 1.28, z - .06), (.2, .26, .2), 'metal', rgb('#4F5A3C'), ch=.012)
+    for s in (-1, 1): G.bags(s * .9, 1.5, math.pi / 2, .9, 2, 5 + s) if False else None
+    tube([(-1.0, -.9, 8.35), (-1.0, -.9, 8.2), (-1.0, -.9, 8.1)], [.05, .13, .14], 'metal', rgb('#D8D2B0'), 14, caps=True)
+def padlights():      # round the helicopter's square (18 by 16): lights, a wind sock, a fuel bladder with its pump
+    r = random.Random(7)
+    for x, y in [(a, b) for a in (-9, -3, 3, 9) for b in (-8, 8)] + [(a, b) for a in (-9, 9) for b in (-3, 3)]: tube([(x, y, 0), (x, y, .1), (x, y, .16)], [.14, .13, .08], 'metal', rgb('#D8A03A'), 12, caps=True); tube([(x, y, .16), (x, y, .22), (x, y, .27)], [.07, .075, .04], 'metal', rgb('#9FF0C0'), 10, caps=True)
+    tube([(9.6, 8.4, 0), (9.6, 8.4, 2.4), (9.6, 8.4, 4.6)], .05, 'metal', rgb('#D8D2C2'), 8, small=False); a = np.linspace(0, 1, 9); P = np.zeros((9, 15, 3))
+    for i, t in enumerate(a):
+        for j, q in enumerate(np.linspace(0, 2 * math.pi, 15)): w = .26 - .12 * t; P[i, j] = (9.6 - t * 1.6, 8.4 + math.cos(q) * w, 4.4 + math.sin(q) * w - .5 * t * t)
+    C = np.zeros((9, 15, 3)); C[:] = rgb('#D8602A'); C[(np.arange(9) // 2) % 2 == 1] = rgb('#E8E0CC'); G.grid(P, 'cloth', C, both=True)
+    u, v = np.meshgrid(np.linspace(-1, 1, 17), np.linspace(-1, 1, 11), indexing='ij'); z = .78 * np.clip(1 - np.maximum(abs(u), abs(v)) ** 4, 0, 1) ** .5; P = np.stack([-7.6 + u * 1.6, 10.2 + v * 1.0, .03 + z], 2); G.grid(P, 'cloth', np.array(rgb('#3E3B34')) * (.9 + .2 * noise2(u * 3 + 9, v * 3 + 5, 4, 3)[..., None]), both=True)
+    cbox((-5.2, 10.1, .4), (.8, .5, .5), 'metal', rgb('#B23A2A'), ch=.02); [tube([(-5.2 + s * .3, 9.8, .16), (-5.2 + s * .3, 9.84, .16), (-5.2 + s * .3, 9.9, .16)], .16, 'cloth', rgb('#22211E'), 14, caps=True) for s in (-1, 1)]; tube([(-6, 10.1, .2), (-5.7, 10.1, .12), (-5.5, 10.1, .3)], .035, 'cloth', rgb('#22211E'), 7); tube([(-4.8, 10, .4), (-4.2, 9.2, .04), (-3.4, 9.0, .04), (-3.0, 8.4, .04)], .03, 'cloth', rgb('#22211E'), 7)
+def lampstring(a, b, n, sag=.25):
+    a, b = np.array(a, float), np.array(b, float); t = np.linspace(0, 1, 15)[:, None]; tube(a + (b - a) * t - np.array([0, 0, 1.]) * sag * 4 * t * (1 - t), .006, 'cloth', rgb('#22211E'), 4)
+    for i in range(n): k = (i + .5) / n; p = a + (b - a) * k - np.array([0, 0, 1.]) * sag * 4 * k * (1 - k); tube([p, p - (0, 0, .03), p - (0, 0, .06), p - (0, 0, .11), p - (0, 0, .13)], [.012, .014, .032, .034, .012], 'metal', rgb('#FFE08A'), 9, caps=True)
+def bar():      # a shack of pallets and tin, 5.4 by 4.4, the counter toward -y: bottles, stools, a dartboard, strings of lights
+    r = random.Random(9); wood = rgb('#6E5638')
+    for x in (-2.5, 2.5):
+        for y, h in ((-1.9, 2.75), (1.9, 2.45)): cbox((x, y, h / 2), (.1, .1, h), 'wood', wood, ch=.01)
+    for i in range(13): z = .1 + i * .19; cbox((0, 1.95, z), (5.1, .03, .175), 'wood', rgb('#7A664A', r.uniform(.72, 1.12)), ch=.006); [cbox((s * 2.55, 0, z), (.03, 3.9, .175), 'wood', rgb('#7A664A', r.uniform(.72, 1.12)), ch=.006) for s in (-1, 1)]
+    t = np.linspace(-2.9, 2.9, 110); X, Y = np.meshgrid(t, np.linspace(-2.6, 2.2, 5), indexing='ij'); G.grid(np.stack([X, Y, 2.72 - (Y + 1.9) * .08 + .02 * np.cos(X * 2 * math.pi / .21)], 2), 'metal', np.array(rgb('#8A7A64')) * (.7 + .5 * noise2(X * .8, Y * .8 + 40, 8, 3)[..., None]), both=True)
+    cbox((0, -.9, 1.04), (4.0, .62, .06), 'wood', rgb('#8A5E36'), ch=.012); [cbox((-1.9 + i * .2, -.66, .52), (.18, .03, .98), 'wood', rgb('#7A664A', r.uniform(.75, 1.1)), ch=.005) for i in range(20)]
+    for z in (1.25, 1.65, 2.02): cbox((0, 1.78, z), (3.8, .22, .035), 'wood', wood, ch=.005)
+    for z in (1.27, 1.67, 2.04):
+        for i in range(17):
+            if r.random() < .16: continue
+            x = -1.8 + i * .225 + r.gauss(0, .015); h = r.uniform(.2, .29); c = rgb(r.choice(('#5E3B1E', '#2E5A3A', '#8E5A2A', '#B8B08A', '#6A2A22', '#3A4A5E'))); tube([(x, 1.76, z), (x, 1.76, z + h * .6), (x, 1.76, z + h * .75), (x, 1.76, z + h)], [.036, .036, .014, .013], 'metal', c, 9, caps=True)
+    for x in (-1.5, -.5, .5, 1.5): tube([(x, -1.62, .70), (x, -1.62, .73), (x, -1.62, .76)], .17, 'cloth', rgb('#7A2E22'), 16, caps=True); tube([(x, -1.62, 0), (x, -1.62, .35), (x, -1.62, .7)], [.18, .03, .03], 'metal', rgb('#4A473E'), 12)
+    tube([(-1.2, -.95, 1.07), (-1.2, -.95, 1.13), (-1.2, -.95, 1.19)], .04, 'metal', rgb('#C8A24A'), 12, caps=True); tube([(.7, -.98, 1.07), (.7, -.98, 1.13), (.7, -.98, 1.19)], .04, 'metal', rgb('#C8A24A'), 12, caps=True); cbox((1.6, -.85, 1.2), (.34, .26, .26), 'metal', rgb('#2B2A26'), ch=.02)
+    for k, c in ((.23, '#22211E'), (.19, '#D8CDA8'), (.12, '#2E5A3A'), (.08, '#B23A2A'), (.03, '#22211E')): y = .55; x = -2.53 + (.23 - k) * .1; tube([(x, y, 1.7), (x + .008, y, 1.7), (x + .016, y, 1.7)], k, 'cloth', rgb(c), 24, caps=True)
+    lampstring((-2.8, -2.5, 2.7), (2.8, -2.5, 2.7), 11); lampstring((-2.8, -2.5, 2.7), (-3.4, -4.6, 2.9), 5, .15); lampstring((2.8, -2.5, 2.7), (3.4, -4.6, 2.9), 5, .15)
+    for x in (-3.4, 3.4): tube([(x, -4.6, 0), (x, -4.6, 1.4), (x, -4.6, 2.95)], .05, 'wood', wood, 8, small=False)
+    cbox((0, -2.62, 2.42), (2.2, .04, .42), 'wood', rgb('#3E2E1E'), ch=.008)
+    # "BAR 9" in pale planks
+    S = {'B': ((0, 0, 0, 4), (0, 4, 1.4, 4), (1.4, 4, 1.7, 3), (1.7, 3, 1.4, 2.1), (0, 2.1, 1.4, 2.1), (1.4, 2.1, 2, 1.1), (2, 1.1, 1.5, 0), (0, 0, 1.5, 0)), 'A': ((0, 0, 0, 4), (0, 4, 2, 4), (2, 4, 2, 0), (0, 2, 2, 2)), 'R': ((0, 0, 0, 4), (0, 4, 2, 4), (2, 4, 2, 2), (0, 2, 2, 2), (.6, 2, 2, 0)), '9': ((2, 0, 2, 4), (0, 4, 2, 4), (0, 4, 0, 2), (0, 2, 2, 2))}; u = .07
+    for ch_, x0 in (('B', -.78), ('A', -.42), ('R', -.06), ('9', .56)):
+        for a, b, c, d in S[ch_]: x1, z1, x2, z2 = x0 + a * u * 1.6, 2.28 + b * u, x0 + c * u * 1.6, 2.28 + d * u; cbox(((x1 + x2) / 2, -2.65, (z1 + z2) / 2), (math.hypot(x2 - x1, z2 - z1) + .035, .012, .035), 'cloth', rgb('#F0D890'), (0, -math.atan2(z2 - z1, x2 - x1), 0), ch=0)
+def passmodel():      # the Narrows on the table, the same size as the city's
+    import ridge; ridge.shelves(); k = 1 / 150; n = 84; a = np.linspace(0, 360, n + 1); X, Z = np.meshgrid(a, a, indexing='ij'); D = ridge.edge(X, Z); H = np.clip(ridge.height(X, Z, D), -1.7, 40); road = np.abs(ridge.near(ridge.ROADL, X, Z)); wash = ridge.near(ridge.WASHL, X, Z)
+    P = np.stack([(X - 180) * k, (Z - 180) * k, H * k * .85], 2); C = np.where((D > 0)[..., None], np.array(rgb('#A2835C')) * (.72 + .4 * noise2(H * .33, X * .01, 50, 3)[..., None]), np.array(rgb('#C6AE82'))); C = np.where((wash < 3)[..., None], np.array(rgb('#8E7C58')), C); C = np.where((road < 3)[..., None] & (D < 0)[..., None], np.array(rgb('#8E8778')), C); G.grid(P, 'cloth', np.clip(C, 0, 1))
+    for i in range(4):      # the cut sides of the block
+        e = [P[:, 0], P[-1, :], P[::-1, -1], P[0, ::-1]][i]; q = np.stack([np.c_[e[:, :2], np.full(len(e), -.05)], e], 1); G.grid(q, 'cloth', rgb('#8C7650'), both=True)
+    r = random.Random(3)
+    for x, z in ((139, 150), (147, 158), (170, 158), (178, 149), (185, 160), (150, 128), (166, 129), (176, 131), (189, 130), (160, 163)): cbox(((x - 180) * k, (z - 180) * k, .013), (9 * k, 8 * k, .026), 'cloth', rgb('#D9C7A2', r.uniform(.9, 1.05)), ch=.0016)
+    cbox(((220 - 180) * k, (58 - 180) * k, .012), (12 * k, 9 * k, .024), 'cloth', rgb('#D3BE9C'), ch=.0016); [tube([((x - 180) * k, (z - 180) * k, 0), ((x - 180) * k, (z - 180) * k, .012), ((x - 180) * k, (z - 180) * k, .024)], [.004, .013, .004], 'cloth', rgb('#6E7A44'), 7) for x in range(208, 234, 6) for z in (72, 79, 86)]
+    x, z = ridge.BRIDGE; cbox(((x - 180) * k, (z - 180) * k, .006), (4.6 * k * 1.6, 14 * k, .008), 'cloth', rgb('#5A4630'), (0, 0, -math.atan2(ridge.BW[0], ridge.BW[1])), ch=0); cbox(((296 - 180) * k, (222 - 180) * k, .014), (.018, .075, .018), 'cloth', rgb('#3E4438'), (.1, 0, .6), ch=.004); [cbox(((x - 180) * k, (z - 180) * k, .01), (.05, .04, .02), 'cloth', rgb('#6A6A4C'), (0, 0, x), ch=.004) for x, z in ((98, 243), (107, 252), (103, 236))]
+    cbox(((66 - 180) * k, (16 - 180) * k, .012), (.07, .02, .024), 'cloth', rgb('#5E7A56'), ch=.002)
+
+ALL = dict(bridge=bridge, bridgedown=bridgedown, siteplan=siteplan, gym=gym, armory=armory, medtent=medtent, tower=tower, padlights=padlights, bar=bar, passmodel=passmodel, celldoor=celldoor, cell=cell, guarddesk=guarddesk, fallen=fallen, bagwall=bagwall, mine=mine, roadbomb=roadbomb, citymodel=citymodel, flagours=flagours, flagheld=flagheld, flagjob=flagjob, doorwood=doorwood, doorsheet=doorsheet, sill=sill, charge=charge, crate=crate, chute=chute, drone=drone, blade=prop_, firedrum=firedrum, smokecan=smokecan, popfoe=popfoe, pophost=pophost, popfoot=popfoot, roadcar=roadcar, sparetire=sparetire, ruck=ruck, jumpplane=jumpplane, jumpprop=jumpprop, guntruck=guntruck, truckwheel=truckwheel)
 
 def make(f):
     G.parts.clear(); f(); d = {}
@@ -312,7 +451,7 @@ if __name__ == '__main__':
         from mathutils import Vector as V
         bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = 24; s.cycles.use_denoising = True; W = bpy.data.worlds.new('w'); s.world = W; W.use_nodes = True; W.node_tree.nodes['Background'].inputs[0].default_value = (.6, .65, .75, 1)
         mt = bpy.data.materials.new('v'); mt.use_nodes = True; c = mt.node_tree.nodes.new('ShaderNodeVertexColor'); c.layer_name = 'c'; mt.node_tree.links.new(c.outputs[0], mt.node_tree.nodes['Principled BSDF'].inputs[0])
-        at = dict(cell=(-8, 6, 0), celldoor=(-5.4, 6, 0), guarddesk=(5, 0, 0), fallen=(3, -4.4, 0), bagwall=(5, 5, 0), mine=(5, 4, 0), roadbomb=(6, 3, 0), citymodel=(0, 6, 1), flagours=(-.3, 6, 1.02), flagheld=(.3, 6.3, 1.02), flagjob=(0, 5.6, 1.02), doorwood=(-4.2, 0, 0), doorsheet=(-2.8, 0, 0), sill=(0, 0, 0), charge=(1.7, 0, 1), crate=(3, 0, 0), chute=(3, 0, 0), drone=(1.9, 0, 2), blade=(2.4, 0, 1.6), firedrum=(4.6, 0, 0), smokecan=(1.5, 0, .1), popfoe=(-3, -3, 0), pophost=(-2, -3, 0), popfoot=(-3, -3, 0), roadcar=(2, -2, 0), sparetire=(4.2, -3, .5), ruck=(-1, -3, .4), jumpplane=(0, 30, 6), jumpprop=(3.2, -3, 1.5), guntruck=(0, -60, 0), truckwheel=(3, -60, 0))
+        at = dict(bridge=(0,30,0), bridgedown=(0,50,0), siteplan=(0,-20,0), gym=(12,20,0), armory=(-12,20,0), medtent=(24,20,0), tower=(-22,20,0), padlights=(0,-90,0), bar=(-32,20,0), passmodel=(0,-30,0), cell=(-8, 6, 0), celldoor=(-5.4, 6, 0), guarddesk=(5, 0, 0), fallen=(3, -4.4, 0), bagwall=(5, 5, 0), mine=(5, 4, 0), roadbomb=(6, 3, 0), citymodel=(0, 6, 1), flagours=(-.3, 6, 1.02), flagheld=(.3, 6.3, 1.02), flagjob=(0, 5.6, 1.02), doorwood=(-4.2, 0, 0), doorsheet=(-2.8, 0, 0), sill=(0, 0, 0), charge=(1.7, 0, 1), crate=(3, 0, 0), chute=(3, 0, 0), drone=(1.9, 0, 2), blade=(2.4, 0, 1.6), firedrum=(4.6, 0, 0), smokecan=(1.5, 0, .1), popfoe=(-3, -3, 0), pophost=(-2, -3, 0), popfoot=(-3, -3, 0), roadcar=(2, -2, 0), sparetire=(4.2, -3, .5), ruck=(-1, -3, .4), jumpplane=(0, 30, 6), jumpprop=(3.2, -3, 1.5), guntruck=(0, -60, 0), truckwheel=(3, -60, 0))
         for name, d in soups.items():
             for T, N, ax, C in d.values():
                 me = bpy.data.meshes.new(name); me.from_pydata((T.reshape(-1, 3) + at[name]).tolist(), [], np.arange(len(T) * 3).reshape(-1, 3).tolist()); l = me.color_attributes.new('c', 'FLOAT_COLOR', 'CORNER'); C = np.asarray(C, float); C = np.where(C > .04, ((C + .055) / 1.055) ** 2.4, C / 12.92)
