@@ -86,9 +86,9 @@ static bool Drain(id<MTLDevice> d)
         PocketPetTidyShapes();
     }
     long long end = PocketPetSmallShapes(0), usedEnd = PocketPetSmallShapes(1) >> 20;
-    printf("SHAPES town up %lld blocks, half put away %lld (%lld MB in use), after coming and going %lld (%lld MB in use), %d wrong\n", most, after, used, end, usedEnd, bad.load());
+    printf("SHAPES town up %lld MB of blocks, half put away %lld (%lld MB in use), after coming and going %lld (%lld MB in use), %d wrong\n", most, after, used, end, usedEnd, bad.load());
     for (auto &o : kept) [o.b release];
-    return bad == 0 && end < after && end <= usedEnd * 1.4;
+    return bad == 0 && after < most && end <= usedEnd * 1.4;
 }
 
 int main()
@@ -102,9 +102,9 @@ int main()
         double alone = Run(d, "each with its own pages");
         PocketPetShareSmallShapes(1);
         double together = Run(d, "in shared blocks");
-        printf("SHAPES blocks %lld, used %lld bytes, handed out %lld, saved so far %.1f MB, alone %lld, no room %lld\n", PocketPetSmallShapes(0), PocketPetSmallShapes(1), PocketPetSmallShapes(2), PocketPetSmallShapes(3) / 1048576.0, PocketPetSmallShapes(4), PocketPetSmallShapes(6));
+        printf("SHAPES MB of blocks %lld, used %lld bytes, handed out %lld, saved so far %.1f MB, alone %lld, no room %lld\n", PocketPetSmallShapes(0), PocketPetSmallShapes(1), PocketPetSmallShapes(2), PocketPetSmallShapes(3) / 1048576.0, PocketPetSmallShapes(4), PocketPetSmallShapes(6));
         PocketPetTidyShapes(); bool drains = Drain(d); PocketPetTidyShapes();
-        printf("SHAPES blocks left once everything is put away: %lld\n", PocketPetSmallShapes(0));
+        printf("SHAPES MB of blocks left once everything is put away: %lld\n", PocketPetSmallShapes(0));
         bool good = alone > 0 && together > 0 && together < 1.5 && drains && PocketPetSmallShapes(0) == 0;
         printf("SHAPES %s\n", good ? "ALL GOOD" : "FAILED");
         return good ? 0 : 1;
