@@ -1,28 +1,52 @@
-land and horizon: 10.6 s, 2218 MB held
-1900-wilshire-from-santa-monica: draws 3597, triangles 2478521, 2601 MB held, 506 pieces up (47.2 s)
-1901-lincoln-blvd: draws 3863, triangles 2475197, 2573 MB held, 561 pieces up (11.9 s)
-1902-santa-monica-blvd-west: draws 3917, triangles 2811803, 2564 MB held, 572 pieces up (4.7 s)
-1903-idaho-homes: draws 2926, triangles 1748637, 2386 MB held, 614 pieces up (6.5 s)
-1904-westwood-village: draws 2701, triangles 2193265, 2433 MB held, 599 pieces up (24.9 s)
-1905-campus: draws 2746, triangles 1428008, 2403 MB held, 511 pieces up (2.5 s)
-1906-century-city: draws 3721, triangles 2619417, 2493 MB held, 582 pieces up (27.6 s)
-1907-golf: draws 1751, triangles 963025, 2377 MB held, 493 pieces up (9.3 s)
-1908-the-slant: draws 1910, triangles 1169654, 2377 MB held, 518 pieces up (10.2 s)
-1909-rodeo-drive: draws 2427, triangles 1670071, 2399 MB held, 602 pieces up (14.1 s)
-1910-beverly-hills-homes: draws 2089, triangles 1248805, 2376 MB held, 584 pieces up (4.3 s)
-1911-sunset-strip: draws 2859, triangles 2259051, 2451 MB held, 534 pieces up (3.4 s)
-1912-museum-lamps: draws 2854, triangles 1680592, 2528 MB held, 653 pieces up (31.1 s)
-1913-tar-pond: draws 3643, triangles 2113536, 2572 MB held, 692 pieces up (3.6 s)
-1914-walk-of-fame: draws 2754, triangles 2099859, 2485 MB held, 425 pieces up (5.7 s)
-1915-chinese-theatre: draws 2236, triangles 1275948, 2523 MB held, 437 pieces up (1.2 s)
-1916-stars-close: draws 3438, triangles 2479460, 2454 MB held, 435 pieces up (0.0 s)
-1917-record-tower: draws 2066, triangles 1464584, 2465 MB held, 452 pieces up (4.0 s)
-1918-dome-cinema: draws 2793, triangles 1868717, 2518 MB held, 486 pieces up (2.1 s)
-1919-studio-gate: draws 2951, triangles 2074115, 2564 MB held, 544 pieces up (12.1 s), nobody could stand here
-1920-koreatown: draws 3590, triangles 2756183, 2605 MB held, 701 pieces up (42.0 s)
-1921-lake-park: draws 2925, triangles 1883024, 2573 MB held, 695 pieces up (16.9 s)
-1922-sunset-slant: draws 1785, triangles 1019136, 2401 MB held, 515 pieces up (3.8 s)
-1923-night-hollywood: draws 3555, triangles 2528031, 2455 MB held, 408 pieces up (9.1 s)
+land and horizon: 19.6 s, 2213 MB held
+     FAIL  hidden behind buildings: 306 of 479 pieces, 295 of 129600 dots differ, around 51% across, 27% up
+1900-wilshire-from-santa-monica: draws 2892, triangles 2231105, 2577 MB held, 506 pieces up (72.6 s)
+     FAIL  hidden behind buildings: 360 of 528 pieces, 245 of 129600 dots differ, around 17% across, 57% up
+1901-lincoln-blvd: draws 3183, triangles 2237813, 2545 MB held, 560 pieces up (17.4 s)
+     FAIL  hidden behind buildings: 429 of 544 pieces, 269 of 129600 dots differ, around 76% across, 39% up
+1902-santa-monica-blvd-west: draws 2843, triangles 2415523, 2507 MB held, 571 pieces up (6.6 s)
+     FAIL  hidden behind buildings: 392 of 610 pieces, 55 of 129600 dots differ, around 81% across, 61% up
+1903-idaho-homes: draws 2408, triangles 1713561, 2352 MB held, 614 pieces up (9.6 s)
+     FAIL  hidden behind buildings: 249 of 594 pieces, 105 of 129600 dots differ, around 40% across, 30% up
+1904-westwood-village: draws 2566, triangles 2236731, 2372 MB held, 599 pieces up (37.8 s)
+     PASS  hidden behind buildings: 264 of 510 pieces, 7 of 129600 dots differ, around 69% across, 50% up
+1905-campus: draws 2624, triangles 1462565, 2335 MB held, 511 pieces up (3.8 s)
+     PASS  hidden behind buildings: 361 of 577 pieces, 17 of 129600 dots differ, around 34% across, 36% up
+1906-century-city: draws 3326, triangles 2536442, 2535 MB held, 582 pieces up (42.2 s)
+     PASS  hidden behind buildings: 77 of 491 pieces, 0 of 129600 dots differ
+1907-golf: draws 1545, triangles 957121, 2390 MB held, 491 pieces up (14.2 s)
+     PASS  hidden behind buildings: 90 of 513 pieces, 16 of 129600 dots differ, around 22% across, 29% up
+1908-the-slant: draws 1909, triangles 1187450, 2373 MB held, 518 pieces up (15.2 s)
+     FAIL  hidden behind buildings: 350 of 592 pieces, 64 of 129600 dots differ, around 46% across, 26% up
+1909-rodeo-drive: draws 2452, triangles 1786630, 2493 MB held, 602 pieces up (19.8 s)
+     FAIL  hidden behind buildings: 278 of 580 pieces, 97 of 129600 dots differ, around 48% across, 30% up
+1910-beverly-hills-homes: draws 1952, triangles 1251932, 2412 MB held, 584 pieces up (6.6 s)
+     FAIL  hidden behind buildings: 390 of 531 pieces, 107 of 129600 dots differ, around 68% across, 47% up
+1911-sunset-strip: draws 2278, triangles 1985895, 2426 MB held, 534 pieces up (5.3 s)
+     PASS  hidden behind buildings: 431 of 648 pieces, 15 of 129600 dots differ, around 28% across, 50% up
+1912-museum-lamps: draws 2643, triangles 1664307, 2525 MB held, 653 pieces up (46.8 s)
+     FAIL  hidden behind buildings: 514 of 686 pieces, 35271 of 129600 dots differ, around 48% across, 14% up
+1913-tar-pond: draws 2764, triangles 1860268, 2598 MB held, 691 pieces up (4.7 s)
+     PASS  hidden behind buildings: 253 of 419 pieces, 27 of 129600 dots differ, around 54% across, 50% up
+1914-walk-of-fame: draws 2600, triangles 2117668, 2527 MB held, 425 pieces up (8.4 s)
+     PASS  hidden behind buildings: 240 of 430 pieces, 38 of 129600 dots differ, around 38% across, 20% up
+1915-chinese-theatre: draws 2298, triangles 1219842, 2502 MB held, 437 pieces up (2.1 s)
+     PASS  hidden behind buildings: 264 of 428 pieces, 29 of 129600 dots differ, around 65% across, 65% up
+1916-stars-close: draws 3522, triangles 2446329, 2516 MB held, 435 pieces up (0.0 s)
+     FAIL  hidden behind buildings: 318 of 444 pieces, 52 of 129600 dots differ, around 34% across, 33% up
+1917-record-tower: draws 2273, triangles 1517180, 2545 MB held, 452 pieces up (5.6 s)
+     PASS  hidden behind buildings: 291 of 477 pieces, 23 of 129600 dots differ, around 32% across, 63% up
+1918-dome-cinema: draws 3014, triangles 1976615, 2609 MB held, 486 pieces up (3.3 s)
+     FAIL  hidden behind buildings: 374 of 535 pieces, 514 of 129600 dots differ, around 51% across, 52% up
+1919-studio-gate: draws 2251, triangles 1903021, 2617 MB held, 544 pieces up (17.9 s), nobody could stand here
+     FAIL  hidden behind buildings: 565 of 693 pieces, 42 of 129600 dots differ, around 58% across, 53% up
+1920-koreatown: draws 2743, triangles 2396145, 2562 MB held, 701 pieces up (62.0 s)
+     PASS  hidden behind buildings: 419 of 686 pieces, 14 of 129600 dots differ, around 23% across, 47% up
+1921-lake-park: draws 2936, triangles 1906295, 2635 MB held, 695 pieces up (25.8 s)
+     PASS  hidden behind buildings: 132 of 514 pieces, 37 of 129600 dots differ, around 83% across, 13% up
+1922-sunset-slant: draws 1564, triangles 1008871, 2460 MB held, 515 pieces up (5.8 s)
+     FAIL  hidden behind buildings: 311 of 402 pieces, 118 of 129600 dots differ, around 76% across, 44% up
+1923-night-hollywood: draws 2722, triangles 2125834, 2528 MB held, 408 pieces up (13.2 s)
 PASS  walk Wilshire out of Santa Monica: 145 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
 PASS  walk Hollywood Boulevard: 250 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
 PASS  walk the Chinese Theatre's forecourt: 22 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
@@ -79,9 +103,9 @@ PASS  Silver Screen Video: 15.5 square metres to walk in
 PASS  Vermont Florist: 16.5 square metres to walk in
 PASS  Fairfax Vintage: 15.7 square metres to walk in
 PASS  Canon Drive Salon: 19.2 square metres to walk in
+PASS  Maison Doree: 15.7 square metres to walk in
 PASS  Petit Palmier: 13.4 square metres to walk in
 PASS  Bellucci: 15.7 square metres to walk in
-PASS  Maison Doree: 15.7 square metres to walk in
 PASS  Aurum Jewelers: 15.5 square metres to walk in
 PASS  Boulevard Boots: 15.7 square metres to walk in
 PASS  Star Souvenirs: 15.8 square metres to walk in
