@@ -158,7 +158,7 @@ namespace PocketPet
         void BackArrow()
         {
             float unit = Mathf.Max(0.01f, root.GetComponentInParent<Canvas>().scaleFactor); var safe = Screen.safeArea; float notch = Mathf.Max(safe.xMin, Screen.width - safe.xMax) / unit;
-            var b = Ui.Panel("Back", root, new Color(1, 1, 1, 0.16f), true); b.type = Image.Type.Simple; b.raycastTarget = false;
+            var b = Ui.Panel("Back", root, new Color(0.18f, 0.23f, 0.37f, 0.97f), true); b.type = Image.Type.Simple; b.raycastTarget = false;
             Ui.Place(b.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(notch > 60 ? notch - 44 : 24, -14), new Vector2(76, 76)); Picture(b.transform, ActIcons.Art("left-arrow"), Vector2.zero, 44);
         }
 
@@ -246,7 +246,7 @@ namespace PocketPet
             float dim = it.Enabled || it.Current ? 1 : 0.35f;
             if (it.Model != null)
             {
-                art = n <= 6 ? 124 : 104;
+                art = it.Face ? 96 : n <= 6 ? 124 : 104;
                 var frame = Ui.Panel("Frame", s.Face, new Color(0.17f, 0.2f, 0.28f, 1), true); frame.type = Image.Type.Simple; frame.raycastTarget = false;
                 Ui.Place(frame.rectTransform, Mid, Mid, new Vector2(0, y - 92 / 2 + 6), Vector2.one * art);
                 frame.gameObject.AddComponent<Mask>();

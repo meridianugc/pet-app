@@ -468,7 +468,7 @@ namespace PocketPet
                 if (toast.GetSiblingIndex() != Root.childCount - 1) toast.SetAsLastSibling();
                 float a = Mathf.Clamp01(toastLeft * 3) * Mathf.Clamp01((3.2f - toastLeft) * 5);
                 toast.anchoredPosition = new Vector2(0, -(modal != null ? 18 : ToastTop) - (1 - a) * 20);
-                toastBg.color = new Color(toastBg.color.r, toastBg.color.g, toastBg.color.b, 0.88f * a);
+                toastBg.color = new Color(toastBg.color.r, toastBg.color.g, toastBg.color.b, (modal != null ? 1 : 0.88f) * a);
                 toastText.color = new Color(1, 1, 1, a);
                 if (toastLeft <= 0) toast.gameObject.SetActive(false);
             }

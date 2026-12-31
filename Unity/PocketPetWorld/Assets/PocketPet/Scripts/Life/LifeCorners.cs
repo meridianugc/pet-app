@@ -220,7 +220,7 @@ namespace PocketPet
             });
             if (corner != null)
             {
-                items.Add(new RadialDial.Item { Label = workers + " working here", Icon = "busts-in-silhouette", Tag = corner.todayPay > 0 ? "+$" + corner.todayPay.ToString("N0") : null, Sub = corner.today > 0 ? corner.today + " bags sold since this morning" : workers > 0 ? "Selling as soon as buyers show" : "Nobody here yet", Pick = () => CornerDial(m, fromPhone) });
+                items.Add(new RadialDial.Item { Label = workers + " working here", Icon = "smiling-face-with-sunglasses", Tag = corner.todayPay > 0 ? "+$" + corner.todayPay.ToString("N0") : null, Sub = corner.today > 0 ? corner.today + " bags sold since this morning" : workers > 0 ? "Selling as soon as buyers show" : "Nobody here yet", Pick = () => CornerDial(m, fromPhone) });
                 if (workers > 0)
                     items.Add(new RadialDial.Item { Label = "Pull a runner", Icon = "cross-mark", Sub = "Bring one home. The fee isn't refunded", Pick = () => { var k = CornerOf(m); if (k.runners > 0) k.runners--; else k.dealer = ""; RebuildCrowd(m); if (!Shooting) Save.Write(); CornerDial(m, fromPhone); } });
                 items.Add(new RadialDial.Item { Label = "Give up the corner", Icon = "white-flag", Sub = "Everyone here goes home", Pick = () => { Save.corners.Remove(CornerOf(m)); RebuildCrowd(m); if (!Shooting) Save.Write(); Hud.CloseModal(); if (fromPhone) Runners(); } });
@@ -228,7 +228,7 @@ namespace PocketPet
             if (!near) items.Add(new RadialDial.Item { Label = "Go there", Icon = "world-map", Sub = "Set a waypoint and sell to the buyers yourself", Pick = () => { Hud.CloseModal(); SetWaypoint(m.At, m.Place); } });
             items.Add(new RadialDial.Item { Label = fromPhone ? "Back to runners" : "All runners", Icon = fromPhone ? "left-arrow" : "man-running", Sub = "Every spot in " + m.City + ", with Crew and Kingpin beside it", Pick = Runners });
             int g = Mathf.Max(0, CornerGood(m));
-            Hud.OpenDial(m.Place, items, new RadialDial.Options { Icon = "triangular-flag", Back = fromPhone ? Runners : (Action)null, Text = m.City + ". Buyers here: " + m.Crew.ToLower() + ". " + Goods[g].name + " goes for $" + StreetPrice(g, m.At) + " a bag here." });
+            Hud.OpenDial(SpotName(m), items, new RadialDial.Options { Icon = "triangular-flag", Back = fromPhone ? Runners : (Action)null, Text = m.City + ". Buyers here: " + m.Crew.ToLower() + ". " + Goods[g].name + " goes for $" + StreetPrice(g, m.At) + " a bag here." });
         }
 
         string NewRunnerLine(CityCorner k, Market m) => CornerWorkers(k) == 1
