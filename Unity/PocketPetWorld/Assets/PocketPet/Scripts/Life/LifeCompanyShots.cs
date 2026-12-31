@@ -78,7 +78,7 @@ namespace PocketPet
             IEnumerator Front_()
             {
                 Save.company = Save.tourDay; Save.companyDay = Save.tourDay; Save.companyTrucks = 2; Save.companyName = 1; Save.companyCrest = 6; FillBids(); GoToHq(); yield return Until(() => !contractBusy && AtHq, 40); yield return Play(1); Check("at Dry Lake", AtHq); if (!AtHq) yield break; int only = Array.FindIndex(new[] { "one", "two", "three", "four", "five", "six" }, w => OnlyShots.EndsWith("front" + w));
-                for (int k = JobBread; k <= JobBigGuns; k++)
+                bool views = OnlyShots.EndsWith("frontviews"); for (int k = JobBread; k <= JobBigGuns && !views; k++)      // "eyesfrontviews": what it looks like, and alone
                 {
                     if (only >= 0 && k != JobBread + only) { Save.tourDone |= 1 << k; continue; } var j = TourJobs[k]; FillBids(); var bid = Save.companyBids.Find(b => b.zone == 3 && b.job == k); Check(j.Name + " comes in", bid != null); if (bid == null) { Save.tourDone |= 1 << k; continue; } bid.won = true; bid.price = bid.value; foreach (var h in Save.hands) { h.back = h.away = 0; h.lost = h.left = false; } int num = 3410 + (k - JobBread) * 10, pics_ = 0, days = Save.tourDay, share = Save.corvusShare; float money = (float)Save.money; var watch = System.Diagnostics.Stopwatch.StartNew(); LeadBid(bid); yield return Until(() => !contractBusy && OnJob, 90); yield return Play(1.2f); Check(j.Name + " starts", OnJob && tourJob == k && OnFront && onBid == bid, "you at " + At(You.transform.position) + ", " + foes.Count + " of them"); if (!OnJob) { if (!AtHq) { yield return BackToHq(); } Save.tourDone |= 1 << k; continue; }
                     if (k == JobBread || only >= 0) { Note("INFO  Sorvin came in, longest step " + karsa.Varos.Longest.ToString("0") + " ms (" + karsa.Varos.LongestIn + ")"); if (only < 0) yield return Place(); } yield return Still(num + "-" + j.Name.ToLowerInvariant().Replace(' ', '-').Replace("'", "")); Rig.Cam.enabled = false;
@@ -108,7 +108,7 @@ namespace PocketPet
                     Tap("Back to Dry Lake"); yield return Until(() => !contractBusy && AtHq, 60); yield return Play(0.6f); Check("back at Dry Lake", AtHq && !OnFront && !WarLight.On && !WarLight.Winter && !WarLight.Night); if (Hud.Dial != null) Hud.CloseMenu();
                 }
                 if (only >= 0) yield break; LeaveKarsa(); yield return Until(() => !contractBusy && !OnContract, 25); yield return Play(1); Check("home from Dry Lake", !OnContract);
-                Check("in alone", AloneAtTheFront()); yield return Until(() => !contractBusy && OnContract, 60); yield return Play(1.5f); Check("by yourself at the last checkpoint", OnFront && aloneOn && squad.Count(a => a.Active) == 0, "you at " + At(You.transform.position) + ", " + nests.Count + " rifles, " + foes.Count + " in all"); yield return Still("3480-alone"); Put(TourPlace("square").at, 0); yield return Play(6); yield return Still("3481-alone-in-the-square");
+                Check("in alone", AloneAtTheFront()); yield return Until(() => !contractBusy && OnContract, 60); yield return Play(1.5f); Check("by yourself at the last checkpoint", OnFront && aloneOn && squad.Count(a => a.Active) == 0, "you at " + At(You.transform.position) + ", " + nests.Count + " rifles, " + foes.Count + " in all"); yield return Still("3480-alone"); if (views) yield return Place(); Put(TourPlace("square").at, 0); yield return Play(6); yield return Still("3481-alone-in-the-square");
             }
 
             IEnumerator Place()
