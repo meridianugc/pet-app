@@ -188,11 +188,11 @@ namespace PocketPet
                 const int n = 22; for (int i = 0; i < n; i++) { float a = i * Mathf.PI * 2 / n, b = (i + 1) * Mathf.PI * 2 / n; Vector3 P(float t, float q, float y) => foot + V(Mathf.Cos(t) * q, y, Mathf.Sin(t) * q); Face4(k, m, P(a, r, 0), P(a, top, h), P(b, top, h), P(b, r, 0), V(-Mathf.Cos(a), -0.4f, -Mathf.Sin(a))); }
             }
 
-            static void Globe(Kit k, Material m, Vector3 c, float r)
+            static void Globe(Kit k, Material m, Vector3 c, float r, int sides = 14, int rings = 5)
             {
-                k.Dome(m, c, r, r, 14, 5);
-                for (int j = 0; j < 5; j++) for (int i = 0; i < 14; i++)
-                    { float p0 = j * Mathf.PI / 10, p1 = (j + 1) * Mathf.PI / 10, a = i * Mathf.PI / 7, b = (i + 1) * Mathf.PI / 7; Vector3 P(float t, float q) => c + V(Mathf.Cos(t) * Mathf.Cos(q), -Mathf.Sin(q), Mathf.Sin(t) * Mathf.Cos(q)) * r; Face4(k, m, P(a, p0), P(a, p1), P(b, p1), P(b, p0), P((a + b) / 2, (p0 + p1) / 2) - c); }
+                k.Dome(m, c, r, r, sides, rings);
+                for (int j = 0; j < rings; j++) for (int i = 0; i < sides; i++)
+                    { float p0 = j * Mathf.PI / 2 / rings, p1 = (j + 1) * Mathf.PI / 2 / rings, a = i * Mathf.PI * 2 / sides, b = (i + 1) * Mathf.PI * 2 / sides; Vector3 P(float t, float q) => c + V(Mathf.Cos(t) * Mathf.Cos(q), -Mathf.Sin(q), Mathf.Sin(t) * Mathf.Cos(q)) * r; Face4(k, m, P(a, p0), P(a, p1), P(b, p1), P(b, p0), P((a + b) / 2, (p0 + p1) / 2) - c); }
             }
 
             // ---------- What's outside the windows ----------

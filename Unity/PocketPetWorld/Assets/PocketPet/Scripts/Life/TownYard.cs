@@ -207,8 +207,8 @@ namespace PocketPet
             /// Furniture is in your way at once; the piece itself goes up a moment later, one a step, as a new kind can take a while to read.
             public void Put(string name, float x, float y, float z, float yaw, float w, float h, float d, bool solid = true)
             {
-                void Go() { if (G != null) Fit.Make(G, name, new Vector3(x, y, z), yaw, new Vector3(w, h, d), Mathf.RoundToInt(x * 3 + z * 7)); }
-                if (shipLater) shipPuts.Enqueue((name, Go)); else Go(); if (!solid) return;
+                int seed = Mathf.RoundToInt(x * 3 + z * 7); void Go() { if (G != null) Fit.Make(G, name, new Vector3(x, y, z), yaw, new Vector3(w, h, d), seed); }
+                if (shipLater) shipPuts.Enqueue((name, Go, Fit.Ready(name, new Vector3(w, h, d), seed))); else Go(); if (!solid) return;
                 bool turn = Mathf.Abs(Mathf.Sin(yaw * Mathf.Deg2Rad)) > 0.7f; float hx = (turn ? d : w) / 2, hz = (turn ? w : d) / 2; Stop(x - hx, x + hx, y, y + h, z - hz, z + hz);
             }
 
@@ -292,11 +292,11 @@ namespace PocketPet
         }
 
         /// One step of a job whose steps can be jobs of their own (a sheet of shapes going up is one). False when it's all done.
-        static readonly Stack<IEnumerator> shipWithin = new Stack<IEnumerator>(); static IEnumerator shipOf; static readonly Queue<(string name, Action go)> shipPuts = new Queue<(string name, Action go)>(); static bool shipLater;
+        static readonly Stack<IEnumerator> shipWithin = new Stack<IEnumerator>(); static IEnumerator shipOf; static readonly Queue<(string name, Action go, IEnumerator ready)> shipPuts = new Queue<(string name, Action go, IEnumerator ready)>(); static bool shipLater;
         static bool Deeper(IEnumerator job)
         {
             if (shipOf != job) { shipWithin.Clear(); shipPuts.Clear(); shipOf = job; }
-            if (shipPuts.Count > 0) { var put = shipPuts.Dequeue(); shipDid = put.name; put.go(); return true; }
+            if (shipPuts.Count > 0) { var put = shipPuts.Peek(); shipDid = put.name; if (!put.ready.MoveNext()) { shipPuts.Dequeue(); put.go(); } return true; }
             shipLater = true; shipDid = null;
             try
             {
