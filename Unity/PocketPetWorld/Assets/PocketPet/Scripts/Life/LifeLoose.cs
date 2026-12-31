@@ -16,7 +16,7 @@ namespace PocketPet
         /// Everything here a mission leaves behind, put away. Part of WingTidy.
         void LooseAway()
         {
-            RivalAway(); HandAway(); fleeing.Clear(); foreach (var o in looseMade) if (o != null) Destroy(o); looseMade.Clear(); EyesAway(); foreach (var r in looseSolid) { Car.Solids.Remove(r); Town.Solids.Remove(r); } looseSolid.Clear(); if (houndTown != null) { HoundAway(); houndTown = null; houndGone = Time.time; }
+            RivalAway(); HusksAway(); HandAway(); fleeing.Clear(); foreach (var o in looseMade) if (o != null) Destroy(o); looseMade.Clear(); EyesAway(); foreach (var r in looseSolid) { Car.Solids.Remove(r); Town.Solids.Remove(r); } looseSolid.Clear(); if (houndTown != null) { HoundAway(); houndTown = null; houndGone = Time.time; }
             foreach (var c in nightCars) { wheels.RemoveAll(w => w.Car == c); if (c != null) Destroy(c.gameObject); } nightCars.Clear(); nightTruck = nightVan = null;
         }
 

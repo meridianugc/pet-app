@@ -9,7 +9,7 @@ namespace PocketPet
     /// the top. In the helmet there's the edge of the visor too, that glows as the cell heats up and cracks when you hit things.
     public partial class Life
     {
-        RectTransform suitUi, suitArrow; Text suitMph, suitFeet; Image suitHeat, suitHeatBack, suitGoArt, suitFireImg, suitUpImg, suitDownImg, suitFill; Image hushImg; Button suitDoor; GameObject visorUi; VisorArt visorRim, visorCracks; readonly Image[] suitPips = new Image[24]; readonly List<Image> suitMarksUi = new List<Image>(); RectTransform suitAimDot;
+        RectTransform suitUi, suitArrow; Text suitMph, suitFeet; Image suitHeat, suitHeatBack, suitGoArt, suitFireImg, suitUpImg, suitDownImg, suitFill; Image hushImg, dawnImg; Button suitDoor; GameObject visorUi; VisorArt visorRim, visorCracks; readonly Image[] suitPips = new Image[24]; readonly List<Image> suitMarksUi = new List<Image>(); RectTransform suitAimDot;
         int suitWay = 1; Image strikeImg, guardImg, lanceImg, strikeArt, lanceFill, flareFill, hullRing, houndRing, houndRingBack; readonly List<Image> shotMarks = new List<Image>(); float suitMphShown, suitFeetShown;
 
         void BuildSuitHud()
@@ -37,6 +37,7 @@ namespace PocketPet
             Hold("fist", 440, 97, 62, PressStrike, out strikeImg); strikeArt = strikeImg.transform.Find("Icon").GetComponent<Image>(); Hold("shield", 97, 345, 58, PressGuard, out guardImg); Hold("lance", 237, 415, 56, d => { if (d) FireLance(); }, out lanceImg);
             // A suit that can go out like a lamp has that where the others have the Lance.
             Hud.RoundButton(suitUi, "moon", HudDark, Color.white, 112, SuitHush, out hushImg); AtCorner(hushImg, 237, 415, 56);
+            Hud.RoundButton(suitUi, "sun", HudDark, Color.white, 112, SuitDawn, out dawnImg); AtCorner(dawnImg, 237, 415, 56);
             Image Fill(Image on, float size) { var r = RingPart("Ready ring", on.transform, Hud.Gold, size, 0.07f); r.type = Image.Type.Filled; r.fillMethod = Image.FillMethod.Radial360; r.fillOrigin = (int)Image.Origin360.Top; return r; } lanceFill = Fill(lanceImg, 108); flareFill = Fill(guardImg, 112);
             houndRingBack = RingPart("Hound back", suitUi, new Color(0, 0, 0, 0.3f), 104, 0.05f); houndRing = Fill(houndRingBack, 104); houndRing.color = Hud.Coral; houndRingBack.transform.SetAsFirstSibling(); houndRingBack.gameObject.SetActive(false);
             suitDoor = Hud.RoundButton(suitUi, "door", Hud.Mint, Hud.Ink, 108, LeaveSuit, out var door); AtCorner(door, 420, 255, 54);
@@ -78,7 +79,7 @@ namespace PocketPet
             bool blink = Mathf.Repeat(Time.time, 0.36f) < 0.18f; var hot = f.Locked ? blink ? SuitHot : Color.white : Color.Lerp(SuitCool, SuitHot, Mathf.InverseLerp(0.45f, 0.95f, f.Heat)); float fill = Mathf.Round(f.Heat * 200) / 200 * 0.75f;
             if (suitHeat.fillAmount != fill) suitHeat.fillAmount = fill; if (suitHeat.color != hot) suitHeat.color = hot;
             void Paint(Image i, bool on) { var c = on ? new Color(1, 0.66f, 0.28f, 0.9f) : HudDark; if (i.color != c) i.color = c; }
-            Paint(suitUpImg, suitUpHeld); Paint(suitDownImg, suitDownHeld); Paint(suitFireImg, suitAiming); On(suitDownImg.gameObject, f.Aloft); On(lanceImg.gameObject, !f.Hush && !SuitNow.Swims); On(hushImg.gameObject, f.Hush); if (f.Hush) { var hc = f.Quiet ? new Color(0.42f, 0.55f, 0.95f, 0.95f) : HudDark; if (hushImg.color != hc) hushImg.color = hc; } On(suitDoor.gameObject, SuitDoorOk());
+            Paint(suitUpImg, suitUpHeld); Paint(suitDownImg, suitDownHeld); Paint(suitFireImg, suitAiming); On(suitDownImg.gameObject, f.Aloft); On(lanceImg.gameObject, !f.Hush && !SuitNow.Swims && !SuitNow.Dawn); On(dawnImg.gameObject, SuitNow.Dawn); if (SuitNow.Dawn) { var dc = DawnReady ? Color.Lerp(HudDark, new Color(1, 0.72f, 0.3f, 0.95f), 0.35f + 0.65f * f.Heat) : HudDark; if (dawnImg.color != dc) dawnImg.color = dc; } On(hushImg.gameObject, f.Hush); if (f.Hush) { var hc = f.Quiet ? new Color(0.42f, 0.55f, 0.95f, 0.95f) : HudDark; if (hushImg.color != hc) hushImg.color = hc; } On(suitDoor.gameObject, SuitDoorOk());
             for (int i = 0; i < suitPips.Length; i++) { var c = i < Mathf.FloorToInt(splinters + 0.001f) ? Hud.Gold : new Color(1, 1, 1, 0.16f); if (suitPips[i].color != c) suitPips[i].color = c; }
 
             var next = suitWay == 1 ? NextRaft() : null; bool dog = suitWay == 2; var goal = WingsOn && goalAt != null ? goalAt.Value : dog ? hound != null ? houndAt : HoundDen : next != null ? next.At : suitDown ? Lab.Mouth : suitHome; var pic = Icons.Get(WingsOn && goalAt != null ? "aim" : dog ? "hound" : next != null ? "aim" : "home"); if (suitGoArt.sprite != pic) suitGoArt.sprite = pic; var to = Flat(goal - f.Pos);

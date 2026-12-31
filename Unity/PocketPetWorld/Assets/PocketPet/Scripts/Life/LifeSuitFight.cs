@@ -51,6 +51,7 @@ namespace PocketPet
             var d = SuitAhead; float arm = SuitNow.Big; var at = SuitChest + d * 1.5f * arm + Vector3.down * (arm - 1) * 1.1f; bool hit = false;
             if (HoundUp && hound.Away(at) < 1.3f * arm) { hit = true; if (houndNow == HoundIs.Leap) HoundReels("counter"); HoundHit(at, 45 * arm * arm, HurtBy.Fist); hound.Jolt(0.8f * arm); }
             if (RivalAt(at, 1.1f * arm)) { hit = true; HurtRival(at, 80 * arm); }
+            if (HitThing(at, 1.1f * arm, 80 * arm, HurtBy.Fist)) hit = true;
             { var sd = UnderSea ? SeaDogAt(at, 1.1f) : null; if (sd != null) { hit = true; HurtSeaDog(sd, at, 80, d * 6); } }
             foreach (var c in Car.All.ToArray()) { if (c == null || !c.gameObject.activeInHierarchy || !InBox(c, at, 0.9f * arm)) continue; hit = true; c.Shove(Flat(d).normalized * 9 * arm, at); HurtCar(c, 60 * arm * arm, true); Bullets.Burst(at, -d, d, Bullets.Kind.Metal, 2); }
             for (int i = foes.Count - 1; i >= 0; i--) { var f = foes[i]; if (!f.Alive || (f.Pos + Vector3.up - at).sqrMagnitude > 1.7f * 1.7f) continue; hit = true; lastShotFrom = SuitChest; lastShotPower = 3; fallAs = Falling.Limp; HitFoe(f, 200, f.Pos + Vector3.up * 1.2f); }
@@ -69,6 +70,7 @@ namespace PocketPet
                 at = a + d * r;
                 if (HoundUp && hound.Away(at) < 0.15f) { hit = true; HoundHit(at, 130 * s, HurtBy.Torch); break; }
                 if (RivalAt(at, 0.3f)) { hit = true; HurtRival(at, 150 * s); break; }
+                if (HitThing(at, 0.3f, 150 * s, HurtBy.Torch)) { hit = true; break; }
                 if (UnderSea && SeaDogAt(at, 0.2f) is SeaDog sd) { hit = true; HurtSeaDog(sd, at, 170 * s, Vector3.zero); break; }
                 foreach (var c in Car.All) if (c != null && c.gameObject.activeInHierarchy && InBox(c, at, 0.05f)) { hit = true; HurtCar(c, 85 * s, true); break; }
                 if (!hit) foreach (var f in foes.ToArray()) if (f.Alive && (f.Pos + Vector3.up - at).sqrMagnitude < 0.6f) { hit = true; lastShotFrom = a; lastShotPower = 1; HitFoe(f, 260 * s, at); break; }
@@ -194,7 +196,7 @@ namespace PocketPet
 
         void FireLance()
         {
-            if (!suitOn || SuitNow.Hush || lanceUp || suitFly.Stagger > 0 || suitFly.Locked) return; if (LanceReady < 1) { Sfx("ui_error_004", 0.35f); return; }
+            if (!suitOn || SuitNow.Hush || SuitNow.Dawn || lanceUp || suitFly.Stagger > 0 || suitFly.Locked) return; if (LanceReady < 1) { Sfx("ui_error_004", 0.35f); return; }
             if (lance == null) { var d = MakeDart(); lance = d.T; lanceTail = d.Tail; lance.name = "Lance"; lance.localScale = Vector3.one * 3.6f; lanceTail.time = 2.2f; lanceTail.widthMultiplier = 1.7f; }
             lanceAt = Time.time; lanceUp = true; lanceAge = 0; lance.position = suit.LanceTop; lanceV = suitFly.Vel * 0.6f + (Tunnels ? SuitAhead * 26 : Vector3.up * 17 + SuitAhead * 6); lance.rotation = Quaternion.LookRotation(lanceV); lance.gameObject.SetActive(true); lanceTail.Clear(); lanceTail.emitting = true;
             suitFly.Add(0.18f); PlayClip(AirSounds.Clip("suit_launch"), 0.9f); Haptics.Hit(1); flyShake = Mathf.Max(flyShake, 0.7f); SuitPuffs(suitFly.Pos + Vector3.up, false, 8, 1, 3);
@@ -215,7 +217,7 @@ namespace PocketPet
             int n = Mathf.Max(1, Mathf.CeilToInt(lanceV.magnitude * dt / 1.2f));
             for (int i = 1; i <= n; i++)
             {
-                var q = p + lanceV * dt * i / n; float g = FlyFloor(q); SuitMark mark = lanceAge > 0.3f ? suitGoals.Find(m => m.Alive && m.T != null && (m.At - q).sqrMagnitude < 16) : null; bool dog = HoundUp && hound.Away(q) < 0.5f || RivalAt(q, 1.4f);
+                var q = p + lanceV * dt * i / n; float g = FlyFloor(q); SuitMark mark = lanceAge > 0.3f ? suitGoals.Find(m => m.Alive && m.T != null && (m.At - q).sqrMagnitude < 16) : null; bool dog = HoundUp && hound.Away(q) < 0.5f || RivalAt(q, 1.4f) || ThingAt(q, 1) != null;
                 if (!dog && mark == null && q.y > g && (lanceAge < 0.45f || !AirHit(q)) && lanceAge < 9) continue;
                 LanceHits(q, g, mark, dog); return;
             }
@@ -225,7 +227,7 @@ namespace PocketPet
         void LanceHits(Vector3 at, float g, SuitMark mark, bool dog)
         {
             lanceUp = false; lanceTail.emitting = false; lance.gameObject.SetActive(false); float far = (at - Rig.Cam.transform.position).magnitude, loud = Mathf.Clamp01(1.25f - far / 900); var low = at; low.y = 0;
-            if (RivalAt(at, 5)) HurtRival(at, dog ? 220 : 90); if (HoundUp) { float d = hound.Away(at); if (d < 6) { HoundHit(at, dog ? 260 : Mathf.Lerp(200, 40, d / 6), HurtBy.Lance); hound.Jolt(2); } }
+            foreach (var th in airThings.ToArray()) if (th.On && th.Away(at) < 5) th.Hurt(at, dog ? 240 : 90, HurtBy.Lance); if (RivalAt(at, 5)) HurtRival(at, dog ? 220 : 90); if (HoundUp) { float d = hound.Away(at); if (d < 6) { HoundHit(at, dog ? 260 : Mathf.Lerp(200, 40, d / 6), HurtBy.Lance); hound.Jolt(2); } }
             if (mark != null && mark.Raft) mark.Hit?.Invoke(at); bool wet = at.y < 3 && FlySurface(low) == 1; if (wet) SuitSplash(at, 5);
             if (!InMine) foreach (var t in trucks.ToArray()) if (Flat(t.H.T.position - at).magnitude < 7) HurtTruck(t, 400);
             if (InMine) PitBlast(at, 9, 420, Tunnels ? 1.6f : 2.6f, 5); else if (Town.World.Contains(new Vector2(at.x, at.z)) && !Dunes.OnSand(at) && at.y < g + 8 && g < 1.5f && !wet) Blow(at, 13, 420, true, 2.6f); else Flames.Blast(at, 2.9f, at.y < g + 3 && !wet ? g : -60);
@@ -324,7 +326,7 @@ namespace PocketPet
 
         // ---------- All of it, every frame ----------
 
-        void SuitFightTick(float dt) { HandsTick(dt); HeavyTick(dt); LanceTick(dt); FlareTick(dt); SuitWearTick(dt); RivalTick(dt); }
+        void SuitFightTick(float dt) { HandsTick(dt); HeavyTick(dt); LanceTick(dt); FlareTick(dt); SuitWearTick(dt); RivalTick(dt); HusksTick(dt); DawnTick(); }
 
         void SuitFightAway()
         {

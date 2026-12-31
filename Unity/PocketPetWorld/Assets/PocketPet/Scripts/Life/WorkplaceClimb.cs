@@ -16,7 +16,7 @@ namespace PocketPet
         /// How high the ground is here.
         public float MineFloor(Vector3 p)
         {
-            if (Id == "ice") return IceFloor(p); if (mineRise == null) return O.y; int w = System.BitConverter.ToInt32(mineRise, 0), d = System.BitConverter.ToInt32(mineRise, 4); float x = Mathf.Clamp((p.x - O.x) * 2, 0, w - 1.001f), z = Mathf.Clamp((p.z - O.z) * 2, 0, d - 1.001f); int i = (int)x, j = (int)z; x -= i; z -= j;
+            if (Id == "ice") return IceFloor(p); if (Id == "aloft") return ShipFloor(p); if (mineRise == null) return O.y; int w = System.BitConverter.ToInt32(mineRise, 0), d = System.BitConverter.ToInt32(mineRise, 4); float x = Mathf.Clamp((p.x - O.x) * 2, 0, w - 1.001f), z = Mathf.Clamp((p.z - O.z) * 2, 0, d - 1.001f); int i = (int)x, j = (int)z; x -= i; z -= j;
             float At(int a, int b) => System.BitConverter.ToInt16(mineRise, 8 + (b * w + a) * 2) * 0.01f; return O.y + Mathf.Lerp(Mathf.Lerp(At(i, j), At(i + 1, j), x), Mathf.Lerp(At(i, j + 1), At(i + 1, j + 1), x), z);
         }
 

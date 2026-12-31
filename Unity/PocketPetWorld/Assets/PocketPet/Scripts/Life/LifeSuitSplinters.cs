@@ -91,7 +91,7 @@ namespace PocketPet
             for (int i = 1; i <= n; i++)
             {
                 var p = Vector3.Lerp(was, was + d.V * dt, i / (float)n); float floor = FlyFloor(p); bool near = (p - d.Goal).sqrMagnitude < reach * reach;
-                if (!near && p.y > floor && !(HoundUp && d.Age > 0.3f && hound.Away(p) < 0.2f) && !(UnderSea && d.Age > 0.2f && SeaDogAt(p, 0.3f) != null) && !(d.Age > 0.2f && RivalAt(p, 0.4f)) && (d.Age < 0.3f || !AirHit(p)) && d.Age < 7) continue;
+                if (!near && p.y > floor && !(HoundUp && d.Age > 0.3f && hound.Away(p) < 0.2f) && !(UnderSea && d.Age > 0.2f && SeaDogAt(p, 0.3f) != null) && !(d.Age > 0.2f && (RivalAt(p, 0.4f) || ThingAt(p, 0.2f) != null)) && (d.Age < 0.3f || !AirHit(p)) && d.Age < 7) continue;
                 d.T.position = p; Boom(d, p, floor, near); return;
             }
             d.T.SetPositionAndRotation(was + d.V * dt, Quaternion.LookRotation(d.V));
@@ -102,7 +102,7 @@ namespace PocketPet
             d.On = false; d.Tail.emitting = false; d.T.gameObject.SetActive(false); float far = (at - Rig.Cam.transform.position).magnitude; if (d.Age >= 7 && !near) { Flames.Blast(at, 0.6f, -60); return; }
             if (near && d.To != null && d.To.Alive) { d.To.Hit?.Invoke(at); return; }
             var low = at; low.y = 0; if (at.y < floor + 3 && at.y < 3 && FlySurface(low) == 1) { SuitSplash(at, 2.2f); PlayClip(CarSound.Any("thud"), Mathf.Clamp01(0.7f - far / 700)); return; }
-            if (RivalAt(at, 2)) HurtRival(at, 34); if (HoundUp && hound.Away(at) < 2.5f) HoundHit(at, 26, HurtBy.Splinter);
+            foreach (var th in airThings.ToArray()) if (th.On && th.Away(at) < 2) { th.Hurt(at, 40, HurtBy.Splinter); break; } if (RivalAt(at, 2)) HurtRival(at, 34); if (HoundUp && hound.Away(at) < 2.5f) HoundHit(at, 26, HurtBy.Splinter);
             if (InMine) { PitBlast(at, 4.2f, 170, 0.8f, 0.9f); return; }
             // In town it's as real as any other explosion; out in the hills there's nobody to hurt.
             if (Town.World.Contains(new Vector2(at.x, at.z)) && !Dunes.OnSand(at) && at.y < floor + 6 && floor < 1.5f) Blow(at, 7, 150, true, 1.15f);

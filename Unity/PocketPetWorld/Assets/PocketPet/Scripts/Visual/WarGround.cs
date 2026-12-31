@@ -77,7 +77,7 @@ namespace PocketPet
             {
                 if (kind != 0) paint = 0; int i = (paint * Names.Length + kind) * 2 + (mapped ? 1 : 0); if (mats[i] != null) return mats[i];
                 var m = new Material(shader) { name = "War " + Names[kind] }; var (tile, gain) = looks.TryGetValue(Names[kind], out var l) ? l : (1f, Vector4.one);
-                Texture2D Tile(string end) { var t = Resources.Load<Texture2D>(at + Names[kind] + end); if (t != null || Lamps == null && !slowly && !at.EndsWith("/road/") && !at.EndsWith("/saltflat/") && !at.Contains("/ice")) return t; if (kind >= 8 || at.EndsWith("/climb/")) t = Resources.Load<Texture2D>("PocketPet/War/mine/" + Names[kind] + end); if (t != null) return t; t = Resources.Load<Texture2D>("PocketPet/War/karsa/" + Names[kind] + end); return t != null ? t : Resources.Load<Texture2D>("PocketPet/War/mine/" + Names[kind] + end); }   // common surfaces are kept once
+                Texture2D Tile(string end) { var t = Resources.Load<Texture2D>(at + Names[kind] + end); if (t != null || Lamps == null && !slowly && !at.EndsWith("/road/") && !at.EndsWith("/saltflat/") && !at.Contains("/ice") && !at.Contains("/aloft")) return t; if (kind >= 8 || at.EndsWith("/climb/")) t = Resources.Load<Texture2D>("PocketPet/War/mine/" + Names[kind] + end); if (t != null) return t; t = Resources.Load<Texture2D>("PocketPet/War/karsa/" + Names[kind] + end); return t != null ? t : Resources.Load<Texture2D>("PocketPet/War/mine/" + Names[kind] + end); }   // common surfaces are kept once
                 var c = Names[kind] == "glow" ? null : Tile("_c"); var n = Names[kind] == "glow" ? null : Tile("_n");
                 if (c != null) m.SetTexture("_BaseMap", c); else m.SetTexture("_BaseMap", Texture2D.whiteTexture);
                 if (n != null) m.SetTexture("_BumpMap", n);
@@ -205,7 +205,7 @@ namespace PocketPet
         public static UnityEngine.Rendering.SphericalHarmonicsL2 At(Vector3 p)
         {
             var sh = new UnityEngine.Rendering.SphericalHarmonicsL2(); sh.Clear();
-            if (Under == null) { Color up = RenderSettings.ambientSkyColor.linear, round = RenderSettings.ambientEquatorColor.linear, low = RenderSettings.ambientGroundColor.linear; sh.AddAmbientLight(Color.Lerp(round, low, 0.4f)); sh.AddDirectionalLight(Vector3.up, up - low, 0.4f); Beam(ref sh, p); return sh; } Under.At(p, out var way, out var light, out float pull); light *= Lamps; way.y = Mathf.Max(way.y, 0.35f);
+            if (Storm) { StormAir(p, out var hi, out var mid, out var lo); sh.AddAmbientLight(Color.Lerp(mid, lo, 0.4f)); sh.AddDirectionalLight(Vector3.up, hi, 0.5f); Beam(ref sh, p); return sh; } if (Under == null) { Color up = RenderSettings.ambientSkyColor.linear, round = RenderSettings.ambientEquatorColor.linear, low = RenderSettings.ambientGroundColor.linear; sh.AddAmbientLight(Color.Lerp(round, low, 0.4f)); sh.AddDirectionalLight(Vector3.up, up - low, 0.4f); Beam(ref sh, p); return sh; } Under.At(p, out var way, out var light, out float pull); light *= Lamps; way.y = Mathf.Max(way.y, 0.35f);
             float top = Mathf.Max(light.maxColorComponent, 0.001f); sh.AddAmbientLight(Rest(light, pull) * 0.9f); Beam(ref sh, p);
             // Right beside you it's the same lamp: taking it off and putting it back would only smear their faces.
             float far = Mathf.InverseLerp(3, 9, Vector3.Distance(p, You)); if (far <= 0) return sh; sh.AddDirectionalLight(way.normalized, light * (1 / top), top * pull * 1.5f * far); if (sunLight.maxColorComponent > 0.001f) sh.AddDirectionalLight(sunWay, sunLight, -far); return sh;
@@ -220,6 +220,27 @@ namespace PocketPet
             if (sun != null) { sun.transform.rotation = Quaternion.LookRotation(Vector3.down + Vector3.forward * 0.18f); sun.color = new Color(0.55f, 0.92f, 1); sun.intensity = 0.55f * k; sun.shadowStrength = 0.6f; }
             RenderSettings.ambientSkyColor = (new Color(0.10f, 0.26f, 0.31f) * k).gamma; RenderSettings.ambientEquatorColor = (new Color(0.035f, 0.11f, 0.14f) * k).gamma; RenderSettings.ambientGroundColor = (new Color(0.012f, 0.040f, 0.052f) * k).gamma;
             RenderSettings.fogColor = (Deep * Mathf.Lerp(0.7f, 1, k)).gamma; RenderSettings.fogStartDistance = 1.5f; RenderSettings.fogEndDistance = 62; Sky.War(Vector3.up, RenderSettings.fogColor, Color.black, true); FlashTick(0);
+        }
+
+        /// Over the weather, at night: a moon, black sky, white hills of cloud under you, and whatever the lamps on board reach.
+        public static bool Storm;
+        /// How near you are to lamps, and in w how thick the cloud is that you're in: 0 none, 1 you can't see your own hands.
+        public static System.Func<Vector3, float> Warm; public static float Cloud; static float boltAt = -9, boltPower;
+        /// To the moon, as the ship's light was worked out with it (aloft.py's SUN).
+        static readonly Vector3 ToMoon = new Vector3(0.52f, 0.76f, 0.40f).normalized; static readonly Color StormMoon = new Color(0.52f, 0.66f, 1);
+        public static void Bolt(float power) { boltAt = Time.time; boltPower = power; }
+        static float BoltNow { get { float a = Time.time - boltAt; return a > 0.6f ? 0 : boltPower * (Mathf.Exp(-a * 9) + 0.6f * Mathf.Exp(-Mathf.Abs(a - 0.17f) * 34)); } }
+        static void StormAir(Vector3 p, out Color up, out Color side, out Color low)
+        {
+            float k = BoltNow * 0.55f, w = Warm != null ? Warm(p) : 0; var lamp = new Color(0.46f, 0.34f, 0.21f) * w; up = new Color(0.050f, 0.070f, 0.120f) + new Color(0.55f, 0.66f, 0.90f) * k + lamp; side = new Color(0.036f, 0.048f, 0.080f) + new Color(0.40f, 0.50f, 0.72f) * k + lamp * 0.9f; low = new Color(0.046f, 0.058f, 0.090f) + new Color(0.45f, 0.55f, 0.80f) * k + lamp * 0.5f;
+        }
+        static void TickStorm(Light sun)
+        {
+            float k = BoltNow; var c = StormMoon * (0.62f * (1 - 0.8f * Cloud)) + new Color(0.70f, 0.84f, 1) * (k * 1.5f); Shader.SetGlobalFloat(SeaId, 1); Shader.SetGlobalVector(SunId, new Vector4(c.r, c.g, c.b, White)); float top = Mathf.Max(c.maxColorComponent, 0.001f);
+            if (sun != null) { sun.transform.rotation = Quaternion.LookRotation(-ToMoon); sun.color = new Color(c.r / top, c.g / top, c.b / top).gamma; sun.intensity = top; sun.shadowStrength = 1; }
+            StormAir(You, out var up, out var side, out var low); RenderSettings.ambientSkyColor = up.gamma; RenderSettings.ambientEquatorColor = side.gamma; RenderSettings.ambientGroundColor = low.gamma;
+            var haze = Color.Lerp(new Color(0.014f, 0.020f, 0.038f), new Color(0.030f, 0.036f, 0.052f), Cloud) + new Color(0.16f, 0.20f, 0.29f) * (k * (0.35f + Cloud)); RenderSettings.fogColor = haze.gamma; RenderSettings.fogStartDistance = Mathf.Lerp(90, 1, Mathf.Sqrt(Cloud)); RenderSettings.fogEndDistance = Mathf.Lerp(1150, 34, Mathf.Sqrt(Cloud));
+            Sky.War(ToMoon, haze.gamma, StormMoon.gamma, true); FlashTick(0);
         }
 
         static void TickUnder(Light sun)
@@ -257,14 +278,14 @@ namespace PocketPet
 
         public static void End()
         {
-            if (!On) return; On = Night = false; if (Sea) { Sea = false; Shader.SetGlobalFloat(SeaId, 0); } Under = null; beamWay = Vector4.zero; Lamps = Moon = 1; lampLight = Color.clear; Shader.SetGlobalVector(FlashColor, Vector4.zero); Shader.SetGlobalVector(TorchWay, Vector4.zero); OnePass.Corners = corners; RenderSettings.fogStartDistance = near; RenderSettings.fogEndDistance = far; Shader.SetGlobalVector(FlashId, Vector4.zero);
+            if (!On) return; On = Night = false; if (Storm) { Storm = false; Warm = null; Cloud = 0; Shader.SetGlobalFloat(SeaId, 0); } if (Sea) { Sea = false; Shader.SetGlobalFloat(SeaId, 0); } Under = null; beamWay = Vector4.zero; Lamps = Moon = 1; lampLight = Color.clear; Shader.SetGlobalVector(FlashColor, Vector4.zero); Shader.SetGlobalVector(TorchWay, Vector4.zero); OnePass.Corners = corners; RenderSettings.fogStartDistance = near; RenderSettings.fogEndDistance = far; Shader.SetGlobalVector(FlashId, Vector4.zero);
         }
 
         /// Every frame, after the sky has set its own.
         public static void Tick(Light sun)
         {
             if (!On) return;
-            Shader.SetGlobalFloat(MoonId, Moon); if (Sea) { TickSea(sun); return; }
+            Shader.SetGlobalFloat(MoonId, Moon); if (Sea) { TickSea(sun); return; } if (Storm) { TickStorm(sun); return; }
             if (Under != null) { TickUnder(sun); FlashTick(1); return; }
             var c = Night ? MoonColor : Winter ? SnowSun : SunColor; float power = Night ? (Winter ? 0.17f : 0.13f) * Moon : Winter ? 1.9f : SunPower;
             Shader.SetGlobalVector(SunId, new Vector4(c.r * power, c.g * power, c.b * power, White));

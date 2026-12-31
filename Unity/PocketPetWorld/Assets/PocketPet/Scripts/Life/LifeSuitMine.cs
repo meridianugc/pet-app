@@ -12,7 +12,7 @@ namespace PocketPet
     public partial class Life
     {
         /// Inside the rock, rather than out on the salt flat.
-        bool Tunnels => InMine && mine.Id != "saltflat";
+        bool Tunnels => InMine && mine.Id != "saltflat" && mine.Id != "aloft";
         bool suitFell; Renderer[] belowSkin; Suit belowSkinOf; float belowLitAt, belowMarksAt, saltTold; readonly Dictionary<Foe, SuitMark> foeMarks = new Dictionary<Foe, SuitMark>();
 
         /// Is there something solid here?
@@ -58,13 +58,13 @@ namespace PocketPet
         /// Whatever the last place had in it besides people.
         void BelowAway()
         {
-            foreach (var t in trucks) TruckGone(t); trucks.Clear(); freed.Clear(); if (cargoHold != null) Destroy(cargoHold.gameObject); cargoHold = null; if (heldBy != null) Destroy(heldBy.gameObject); heldBy = null; foreach (var m in truckGlow) Destroy(m); truckGlow.Clear(); if (houndTown != null && houndTown.Below) LooseAway(); if (belowSea != null) Destroy(belowSea); belowSea = null; belowOther.Clear(); SeaAway();
+            foreach (var t in trucks) TruckGone(t); trucks.Clear(); freed.Clear(); if (cargoHold != null) Destroy(cargoHold.gameObject); cargoHold = null; if (heldBy != null) Destroy(heldBy.gameObject); heldBy = null; foreach (var m in truckGlow) Destroy(m); truckGlow.Clear(); if (houndTown != null && houndTown.Below) LooseAway(); if (belowSea != null) Destroy(belowSea); belowSea = null; belowOther.Clear(); SeaAway(); StormAway();
         }
 
         /// Way out on the salt there's nothing, and you come round by yourself.
         void SaltEdge(float dt)
         {
-            if (Tunnels) return; var p = suitFly.Pos - mine.FlatO; if (cargoHold != null) return; float dx = Mathf.Max(Mathf.Abs(p.x) - 95, 0), dz = Mathf.Max(-5 - p.z, p.z - 290, 0), dy = Mathf.Max(p.y - 170, 0); if (dy > 0 && !SuitNow.Heavy) suitFly.Vel += Vector3.down * dt * Mathf.Min(40, dy * 3); if (dx <= 0 && dz <= 0) return;
+            if (OverStorm) { StormEdge(dt); return; } if (Tunnels) return; var p = suitFly.Pos - mine.FlatO; if (cargoHold != null) return; float dx = Mathf.Max(Mathf.Abs(p.x) - 95, 0), dz = Mathf.Max(-5 - p.z, p.z - 290, 0), dy = Mathf.Max(p.y - 170, 0); if (dy > 0 && !SuitNow.Heavy) suitFly.Vel += Vector3.down * dt * Mathf.Min(40, dy * 3); if (dx <= 0 && dz <= 0) return;
             float want = Yaw(new Vector3(-p.x, 0, 110 - p.z)), k = Mathf.Clamp01((dx + dz) / 60); if (Mathf.Abs(Mathf.DeltaAngle(suitYaw, want)) > 35) suitYaw = Mathf.MoveTowardsAngle(suitYaw, want, dt * Mathf.Lerp(60, 220, k)); suitFly.Vel += Quaternion.Euler(0, want, 0) * Vector3.forward * dt * 70 * k;
             if (Time.time > saltTold) { saltTold = Time.time + 25; Hud.Say("Nothing out there but salt. Turning back.", Hud.Gold, 3); }
         }
@@ -86,7 +86,7 @@ namespace PocketPet
                 belowMarksAt = Time.time + 0.3f; foreach (var f in foes) if (f.Active && !foeMarks.ContainsKey(f)) { var g = f; var m = new SuitMark { Where = () => g.Body != null ? g.Pos + Vector3.up * 1.1f : Vector3.down * 99, Size = 1.6f }; m.Hit = at => PitBlast(at, 4.2f, 190, 0.8f, 0.9f); foeMarks[f] = m; suitGoals.Add(m); }
                 foreach (var f in new List<Foe>(foeMarks.Keys)) if (!f.Active || !foes.Contains(f)) { var m = foeMarks[f]; m.Alive = false; suitGoals.Remove(m); foeMarks.Remove(f); }
             }
-            FreedTick();
+            FreedTick(); if (OverStorm) StormTick(dt);
         }
         Renderer[] houndSkin, heldSkin; DrayHound houndSkinOf;
 

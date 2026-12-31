@@ -35,6 +35,8 @@ namespace PocketPet
         public bool Swims;
         /// Somebody else's: no salt cell, a cold white light.
         public bool Cold;
+        /// It can let go of all its heat at once, as light.
+        public bool Dawn;
         /// There's no room on it for anything you'd bolt on.
         public bool Bare;
         public string Model => "bl-" + Id; public string Sheet => "PocketPet/Suit/" + Id;
@@ -53,7 +55,8 @@ namespace PocketPet
             new SuitKind { Name = "Anvil", Id = "anvil", Top = 30, Dive = 40, Quick = 0.8f, Thin = 0.38f, Warm = 1.15f, Splinters = 24, Big = 1.9f, Heavy = true, Bare = true },
             // A bell for a helmet, fins for wings, and torpedoes instead of Splinters. On land it's a wardrobe.
             new SuitKind { Name = "Undertow", Id = "undertow", Top = 46, Dive = 60, Quick = 0.5f, Thin = 0.72f, Splinters = 10, Swims = true, Bare = true },
-            null,
+            // The last one, made out of pieces of all the others. What it soaks up it can give back.
+            new SuitKind { Name = "Daybreak", Id = "daybreak", Top = 112, Dive = 150, Plunge = 46, Quick = 1.3f, Thin = 0.62f, DiveCools = 0.03f, Splinters = 18, Dawn = true, Bare = true },
             // The other one. It isn't yours: nothing in the lab ever counts this far.
             new SuitKind { Name = "Hollow", Id = "hollow", Top = 98, Dive = 130, Quick = 1.4f, Bare = true, Cold = true },
         };

@@ -143,7 +143,7 @@ namespace PocketPet
         void SuitTick()
         {
             float dt = Mathf.Min(Time.deltaTime, 0.12f); if (dt <= 0) return; if (suit == null) { LeaveSuit(); return; }
-            if (InMine) Rig.Cam.farClipPlane = Tunnels ? 260 : 900; else { RenderSettings.fogStartDistance = 420; RenderSettings.fogEndDistance = FlyView - 150; Rig.Cam.farClipPlane = FlyView; } Rig.Mode = CameraRig.View.Scope;
+            if (InMine) Rig.Cam.farClipPlane = Tunnels ? 260 : OverStorm ? 1300 : 900; else { RenderSettings.fogStartDistance = 420; RenderSettings.fogEndDistance = FlyView - 150; Rig.Cam.farClipPlane = FlyView; } Rig.Mode = CameraRig.View.Scope;
             SuitLogTick(dt); var f = suitFly; if (LabFlight(dt)) return; SuitLooking(dt); var stick = Hud.Busy ? Vector2.zero : Hud.Stick.Value; bool rim = Hud.Stick.Rim || Hud.Stick.Locked;
             if (Hud.Stick.Locked && stick.y < 0.5f) stick = new Vector2(stick.x, 1);
             var h = suitHands != null ? suitHands() : new SuitFlight.Hands { Stick = stick, Rim = rim, Up = suitUpHeld, Down = suitDownHeld };
@@ -160,7 +160,7 @@ namespace PocketPet
             for (int i = 0; i < steps; i++)
             {
                 var was = f.Pos; ground = SuitFloor(was, out bool wet, out suitOnDeck); suitAfloat = wet; float high = was.y - ground;
-                float cool = Mathf.Clamp01(Weather.Rain * 0.4f + Mathf.InverseLerp(250, 800, was.y) * 0.4f + (wet ? Mathf.InverseLerp(7, 2, high) * 0.9f : 0)); if (SuitNow.Snow && InMine) { f.Warm = SuitNow.Warm * (Tunnels ? 1 : 0.6f); if (!Tunnels) cool = 0.3f; } else if (SuitNow.Snow) { bool sand = Dunes.OnSand(was), snow = Mtn.In(was.x, was.z) && Mtn.Snowy(was) || Mtn.In(was.x, was.z) && was.y > 180; f.Warm = SuitNow.Warm * (sand ? 1.7f : snow ? 0.45f : 1); if (!sand) cool = Mathf.Min(1, cool + (snow ? 0.45f : 0.12f)); }
+                float cool = Mathf.Clamp01(Weather.Rain * 0.4f + Mathf.InverseLerp(250, 800, was.y) * 0.4f + (wet ? Mathf.InverseLerp(7, 2, high) * 0.9f : 0)); if (OverStorm) cool = 0.45f; else if (SuitNow.Snow && InMine) { f.Warm = SuitNow.Warm * (Tunnels ? 1 : 0.6f); if (!Tunnels) cool = 0.3f; } else if (SuitNow.Snow) { bool sand = Dunes.OnSand(was), snow = Mtn.In(was.x, was.z) && Mtn.Snowy(was) || Mtn.In(was.x, was.z) && was.y > 180; f.Warm = SuitNow.Warm * (sand ? 1.7f : snow ? 0.45f : 1); if (!sand) cool = Mathf.Min(1, cool + (snow ? 0.45f : 0.12f)); }
                 f.Step(s, h, ground, wet, cool);
                 if (f.Landed) { f.Landed = false; SuitDown(f.Sink, wet); }
                 if (f.Now == SuitFlight.Way.Stand)

@@ -76,7 +76,7 @@ namespace PocketPet
 
         public void MineGate(bool open, bool now = false) { if (mineGateOpen == open && !now) return; mineGateOpen = open; if (now) mineGateAt = open ? 1 : 0; MineEdges(); }
         public bool MineGateOpen => mineGateOpen;
-        public void MineTick(float dt) { ClimbTick(dt); if (mineLeaf == null) return; mineGateAt = Mathf.MoveTowards(mineGateAt, mineGateOpen ? 1 : 0, dt * 0.7f); mineLeaf.position = P(28 + 1.9f * Mathf.SmoothStep(0, 1, mineGateAt), 0, 43.6f + 0.14f * Mathf.Min(1, mineGateAt * 9)); }
+        public void MineTick(float dt) { ClimbTick(dt); if (Id == "aloft") { ShipTick(dt); return; } if (mineLeaf == null) return; mineGateAt = Mathf.MoveTowards(mineGateAt, mineGateOpen ? 1 : 0, dt * 0.7f); mineLeaf.position = P(28 + 1.9f * Mathf.SmoothStep(0, 1, mineGateAt), 0, 43.6f + 0.14f * Mathf.Min(1, mineGateAt * 9)); }
 
         void MineEdges()
         {
@@ -89,13 +89,13 @@ namespace PocketPet
         /// How high the rock is over here. Far below everything inside the rock.
         public float MineRoof(Vector3 p)
         {
-            if (Id == "ice") return IceRoof(p); if (mineRoof == null) return 4; int w = System.BitConverter.ToInt32(mineRoof, 0), d = System.BitConverter.ToInt32(mineRoof, 4), x = Mathf.FloorToInt((p.x - O.x) * 2), z = Mathf.FloorToInt((p.z - O.z) * 2); return x < 0 || z < 0 || x >= w || z >= d || mineRoof[8 + z * w + x] == 0 ? -99 : mineRoof[8 + z * w + x] * 0.1f + MineFloor(p);
+            if (Id == "ice") return IceRoof(p); if (Id == "aloft") return ShipRoof(p); if (mineRoof == null) return 4; int w = System.BitConverter.ToInt32(mineRoof, 0), d = System.BitConverter.ToInt32(mineRoof, 4), x = Mathf.FloorToInt((p.x - O.x) * 2), z = Mathf.FloorToInt((p.z - O.z) * 2); return x < 0 || z < 0 || x >= w || z >= d || mineRoof[8 + z * w + x] == 0 ? -99 : mineRoof[8 + z * w + x] * 0.1f + MineFloor(p);
         }
 
         /// The camera behind you stays out of the rock, the door and the gate.
         public Vector3 MineCamera(Vector3 look, Vector3 cam)
         {
-            float len = (cam - look).magnitude; if (len < 0.05f) return cam; float ok = 0.12f; if (Id == "ice") return IceCamera(look, cam, len);
+            float len = (cam - look).magnitude; if (len < 0.05f) return cam; float ok = 0.12f; if (Id == "ice") return IceCamera(look, cam, len); if (Id == "aloft") return ShipCamera(look, cam, len);
             for (float d = 0.12f; d <= len; d += 0.08f) { var p = Vector3.Lerp(look, cam, d / len); if (MineRoof(p) < p.y + 0.22f || MineRoof(p + Vector3.right * 0.22f) < p.y || MineRoof(p - Vector3.right * 0.22f) < p.y || MineRoof(p + Vector3.forward * 0.22f) < p.y || MineRoof(p - Vector3.forward * 0.22f) < p.y || p.y < MineFloor(p) + 0.12f || GateInWay(p) || minePlug != null && !MineDoorOpen && Mathf.Abs(p.x - O.x - 66.6f) < 0.3f && Mathf.Abs(p.z - O.z - 79) < 1.4f) break; ok = d; }
             return Vector3.Lerp(look, cam, ok / len);
         }
@@ -103,7 +103,7 @@ namespace PocketPet
         /// Nothing solid between two people, at the height of their eyes.
         public bool MineClear(Vector3 a, Vector3 b)
         {
-            float len = Vector3.Distance(a, b); if (Id == "ice") return IceClear(a, b); for (float d = 0.6f; d < len - 0.6f; d += 0.22f) { var p = Vector3.Lerp(a, b, d / len); if (!Grid.Stand(p)) return false; } return true;
+            float len = Vector3.Distance(a, b); if (Id == "ice") return IceClear(a, b); if (Id == "aloft") return ShipClear(a + Vector3.up * 1.3f, b + Vector3.up * 1.3f); for (float d = 0.6f; d < len - 0.6f; d += 0.22f) { var p = Vector3.Lerp(a, b, d / len); if (!Grid.Stand(p)) return false; } return true;
         }
 
         /// The nearest place to somewhere that somebody can stand.
@@ -129,7 +129,7 @@ namespace PocketPet
         /// Is this inside something solid: the rock, a shut gate, a pillar, a dead tank?
         public bool RockAt(Vector3 p)
         {
-            if (Id == "ice") return Ice(p); if (Id == "saltflat") { var q = p - FlatO; if (q.z < -6.5f && Mathf.Abs(q.x) < 46 && q.y < 14 && !(Mathf.Abs(q.x) < 2.3f && q.y < 3.9f && q.z > -10)) return true; }
+            if (Id == "ice") return Ice(p); if (Id == "aloft") return Ship(p); if (Id == "saltflat") { var q = p - FlatO; if (q.z < -6.5f && Mathf.Abs(q.x) < 46 && q.y < 14 && !(Mathf.Abs(q.x) < 2.3f && q.y < 3.9f && q.z > -10)) return true; }
             else if (MineRoof(p) < p.y || GateInWay(p) || minePlug != null && ShutHere(p)) return true;
             foreach (int i in WallsNear(p)) if (p.y < wallTop[i] && mineWalls[i].Contains(new Vector2(p.x, p.z))) return true; return false;
         }
@@ -139,6 +139,6 @@ namespace PocketPet
 
         public Vector3 Floored(Vector3 p) { p.y = MineFloor(p); return p; }
 
-        void OnDisable() { IceAway(); if (mineEdge != null) Destroy(mineEdge); foreach (var g in climbGates) if (g.Hot != null) Destroy(g.Hot); }
+        void OnDisable() { IceAway(); ShipAway(); if (mineEdge != null) Destroy(mineEdge); foreach (var g in climbGates) if (g.Hot != null) Destroy(g.Hot); }
     }
 }
