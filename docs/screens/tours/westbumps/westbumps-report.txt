@@ -1,0 +1,10 @@
+PASS  California Incline: 256 m, thrown in the air 0 times, longest 0.00 s, stuck 0
+PASS  California Incline back: 260 m, thrown in the air 0 times, longest 0.00 s, stuck 0
+PASS  Chautauqua Blvd: 228 m, thrown in the air 0 times, longest 0.00 s, stuck 0
+PASS  Chautauqua Blvd back: 220 m, thrown in the air 0 times, longest 0.00 s, stuck 0
+PASS  Ocean Ave: 976 m, thrown in the air 0 times, longest 0.00 s, stuck 0
+PASS  Ocean Ave back: 981 m, thrown in the air 0 times, longest 0.00 s, stuck 0
+PASS  2nd St: 864 m, thrown in the air 0 times, longest 0.00 s, stuck 0
+PASS  2nd St back: 863 m, thrown in the air 0 times, longest 0.00 s, stuck 0
+PASS  Wilshire Blvd: 399 m, thrown in the air 0 times, longest 0.00 s, stuck 0
+PASS  Wilshire Blvd back: 398 m, thrown in the air 0 times, longest 0.00 s, stuck 0
