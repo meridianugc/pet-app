@@ -1,45 +1,142 @@
 PASS  Meridian Star: you can stand at the foot of the gangway  (859.7,-332.0)
-INFO  Meridian Star from the quay: draws 663, triangles 1337741
-FAIL  Meridian Star: aboard
-PASS  Lady Vesper: you can stand at the foot of the gangway  (164.7,-752.0)
-INFO  Lady Vesper from the quay: draws 335, triangles 605122
-FAIL  Lady Vesper gangway: the walk there  (stuck at -4.9,0.0,4.7 going to -4.6,4.7)
-FAIL  Lady Vesper: aboard
-FAIL  Sailboat: you can stand at the foot of the gangway  (630.8,-733.8)
-INFO  Sailboat from the quay: draws 465, triangles 911952
-FAIL  Sailboat gangway: the walk there  (stuck at 2.8,1.3,-3.8 going to 4.3,-3.8)
+INFO  Meridian Star from the quay: draws 5814, triangles 3151017
+PASS  Meridian Star: aboard
+PASS  Meridian Star deck  (at -7.9,4.6,-13.6)
+INFO  deck: draws 1662, triangles 1674600, 2.36 GB
+PASS  Meridian Star mess  (at -1.9,4.6,-17.9)
+INFO  mess: draws 3942, triangles 2567135, 2.36 GB
+PASS  Meridian Star laundry  (at 2.2,4.6,-24.1)
+INFO  laundry: draws 5331, triangles 2927133, 2.40 GB
+PASS  Meridian Star cabin  (at -2.0,7.4,-18.1)
+INFO  cabin: draws 3768, triangles 2299967, 2.36 GB
+PASS  Meridian Star captain  (at 2.0,10.2,-18.1)
+INFO  captain: draws 5936, triangles 3108642, 2.23 GB
+PASS  Meridian Star bridge  (at -5.2,13.0,-23.2)
+INFO  bridge: draws 3972, triangles 2704352, 2.28 GB
+PASS  Meridian Star wing  (at 8.3,13.0,-18.3)
+INFO  wing: draws 1636, triangles 1617613, 2.30 GB
+FAIL  Meridian Star engine: the walk there  (stuck at -0.4,11.3,-21.9 going to -0.8,-22.4)
+FAIL  Meridian Star engine  (at -0.4,11.3,-21.9)
+INFO  engine: draws 1051, triangles 1845318, 2.19 GB
+FAIL  Meridian Star forecastle: the walk there  (stuck at -0.4,11.3,-21.9 going to -0.8,-22.4)
+FAIL  Meridian Star forecastle  (at -0.4,11.3,-21.9)
+INFO  forecastle: draws 1827, triangles 1819073, 2.16 GB
+FAIL  Meridian Star off: the walk there  (stuck at -0.4,11.3,-21.9 going to -0.8,-22.4)
+FAIL  Meridian Star down the gangway: the walk there  (stuck at -0.4,11.3,-21.9 going to -0.9,-21.9)
+FAIL  Meridian Star: back on the quay  (height 9.97)
+INFO  longest step putting things up: 38.2 ms, rooms of Meridian Star
+PASS  Lady Vesper: you can stand at the foot of the gangway  (163.3,-753.4)
+INFO  Lady Vesper from the quay: draws 3774, triangles 2372869
+PASS  Lady Vesper: aboard
+PASS  Lady Vesper sundeck  (at -0.4,2.8,8.5)
+INFO  sundeck: draws 3533, triangles 2376873, 2.31 GB
+PASS  Lady Vesper wheelhouse  (at -0.2,2.8,26.8)
+INFO  wheelhouse: draws 3423, triangles 2108767, 2.26 GB
+PASS  Lady Vesper: back on the quay  (height 0.00)
+INFO  longest step putting things up: 51.1 ms, rooms of Lady Vesper
+PASS  Sailboat: you can stand at the foot of the gangway  (630.8,-733.8)
+INFO  Sailboat from the quay: draws 4100, triangles 2346676
 PASS  Sailboat: aboard
-PASS  Sailboat the-wheel  (at 0.5,0.5,-3.9)
-INFO  the-wheel: draws 344, triangles 833400, 2.21 GB
-PASS  Sailboat galley  (at 0.2,-0.4,-1.0)
-INFO  galley: draws 600, triangles 1220473, 2.18 GB
-PASS  Sailboat settee-berth  (at 0.2,-0.4,-1.0)
-INFO  settee-berth: draws 738, triangles 1240426, 2.18 GB
-FAIL  Sailboat down the gangway: the walk there  (stuck at 2.6,1.3,-3.7 going to 3.0,-3.7)
-FAIL  Sailboat: back on the quay  (height -0.03)
-INFO  longest step putting things up: 40.5 ms, rooms of Lady Vesper
-FAIL  Motor yacht: you can stand at the foot of the gangway  (630.8,-706.2)
-INFO  Motor yacht from the quay: draws 683, triangles 1310684
-FAIL  Motor yacht gangway: the walk there  (stuck at 2.8,1.3,-31.7 going to 4.5,-4.2)
-FAIL  Motor yacht: aboard
-FAIL  Fishing boat: you can stand at the foot of the gangway  (629.3,-685.4)
-INFO  Fishing boat from the quay: draws 629, triangles 1237494
-FAIL  Fishing boat gangway: the walk there  (stuck at 4.8,1.3,45.7 going to 3.9,-2.6)
-FAIL  Fishing boat: aboard
-FAIL  Runabout: you can stand at the foot of the gangway  (682.8,-704.4)
-INFO  Runabout from the quay: draws 610, triangles 1237883
-FAIL  Runabout gangway: the walk there  (stuck at -50.2,1.3,-31.7 going to 3.6,-2.4)
-FAIL  Runabout: aboard
+PASS  Sailboat the-wheel  (at 0.6,0.5,-3.9)
+INFO  the-wheel: draws 359, triangles 844810, 2.29 GB
+PASS  Sailboat galley  (at 0.2,-0.4,-1.1)
+INFO  galley: draws 742, triangles 1262302, 2.29 GB
+PASS  Sailboat settee-berth  (at 0.2,-0.4,-1.1)
+INFO  settee-berth: draws 6508, triangles 3557487, 2.34 GB
+PASS  Sailboat: back on the quay  (height 0.00)
+INFO  longest step putting things up: 10.1 ms, deck things of Motor yacht
+PASS  Motor yacht: you can stand at the foot of the gangway  (630.8,-706.2)
+INFO  Motor yacht from the quay: draws 4866, triangles 2960822
+PASS  Motor yacht: aboard
+PASS  Motor yacht saloon-sofa  (at 0.0,1.0,-2.6)
+INFO  saloon-sofa: draws 946, triangles 1488178, 2.28 GB
+PASS  Motor yacht galley  (at -0.3,1.0,-2.2)
+INFO  galley: draws 975, triangles 1552616, 2.28 GB
+PASS  Motor yacht bow-cabin  (at -0.3,-0.2,1.7)
+INFO  bow-cabin: draws 921, triangles 1317134, 2.28 GB
+PASS  Motor yacht flybridge-wheel  (at -0.3,1.0,-0.1)
+INFO  flybridge-wheel: draws 213, triangles 717950, 2.28 GB
+PASS  Motor yacht: back on the quay  (height 0.00)
+INFO  longest step putting things up: 2.7 ms, deck things of Motor yacht
+PASS  Fishing boat: you can stand at the foot of the gangway  (629.3,-685.4)
+INFO  Fishing boat from the quay: draws 2949, triangles 2011771
+PASS  Fishing boat: aboard
+PASS  Fishing boat rod-holder  (at 0.4,0.4,-2.6)
+INFO  rod-holder: draws 4590, triangles 2734312, 2.34 GB
+PASS  Fishing boat the-wheel  (at -0.7,0.4,-0.4)
+INFO  the-wheel: draws 900, triangles 1491077, 2.28 GB
+PASS  Fishing boat: back on the quay  (height 0.00)
+INFO  longest step putting things up: 0.6 ms, deck things of Sailboat
+PASS  Runabout: you can stand at the foot of the gangway  (682.8,-704.4)
+INFO  Runabout from the quay: draws 4726, triangles 2814235
+PASS  Runabout: aboard
+PASS  Runabout red-leather-seat  (at 0.6,0.2,-0.2)
+INFO  red-leather-seat: draws 1040, triangles 1599795, 2.33 GB
+PASS  Runabout: back on the quay  (height 0.00)
+INFO  longest step putting things up: 4.2 ms, deck things of Sailboat
 PASS  Coastline 42 Cruiser: you can stand at the foot of the gangway  (603.3,-739.8)
-INFO  Coastline 42 Cruiser from the quay: draws 460, triangles 886191
-FAIL  Coastline 42 Cruiser: aboard
+INFO  Coastline 42 Cruiser from the quay: draws 2782, triangles 1782004
+PASS  Coastline 42 Cruiser: aboard
+PASS  Coastline 42 Cruiser saloon-sofa  (at 0.2,1.0,-2.5)
+INFO  saloon-sofa: draws 324, triangles 766175, 2.27 GB
+PASS  Coastline 42 Cruiser galley  (at -0.3,1.0,-2.1)
+INFO  galley: draws 488, triangles 1107320, 2.26 GB
+PASS  Coastline 42 Cruiser bow-cabin  (at -0.3,-0.2,1.7)
+INFO  bow-cabin: draws 238, triangles 642196, 2.27 GB
+FAIL  Coastline 42 Cruiser flybridge-wheel: the walk there  (stuck at -1.0,1.0,-3.0 going to -1.1,-2.6)
+FAIL  Coastline 42 Cruiser flybridge-wheel  (at -1.0,1.0,-3.0)
+INFO  flybridge-wheel: draws 193, triangles 636721, 2.27 GB
+PASS  Coastline 42 Cruiser: back on the quay  (height 0.00)
+INFO  longest step putting things up: 1.0 ms, rooms of Coastline 42 Cruiser
 PASS  Westwind 46 Sailing Yacht: you can stand at the foot of the gangway  (603.3,-739.6)
-INFO  Westwind 46 Sailing Yacht from the quay: draws 443, triangles 863251
-FAIL  Westwind 46 Sailing Yacht: aboard
+INFO  Westwind 46 Sailing Yacht from the quay: draws 2841, triangles 1833481
+PASS  Westwind 46 Sailing Yacht: aboard
+PASS  Westwind 46 Sailing Yacht settee-berth  (at 0.2,-0.1,-1.6)
+INFO  settee-berth: draws 296, triangles 650051, 2.30 GB
+PASS  Westwind 46 Sailing Yacht galley  (at 0.2,-0.3,-1.4)
+INFO  galley: draws 498, triangles 1098850, 2.30 GB
+PASS  Westwind 46 Sailing Yacht the-wheel  (at 0.0,0.5,-4.1)
+INFO  the-wheel: draws 7192, triangles 3483307, 2.38 GB
+PASS  Westwind 46 Sailing Yacht: back on the quay  (height 0.00)
+INFO  longest step putting things up: 1.2 ms, deck things of Westwind 46 Sailing Yacht
 PASS  Aurora 65 Motor Yacht: you can stand at the foot of the gangway  (603.3,-737.6)
-INFO  Aurora 65 Motor Yacht from the quay: draws 516, triangles 915719
-FAIL  Aurora 65 Motor Yacht: aboard
+INFO  Aurora 65 Motor Yacht from the quay: draws 2802, triangles 1801418
+PASS  Aurora 65 Motor Yacht: aboard
+PASS  Aurora 65 Motor Yacht shower  (at -0.2,-0.3,3.4)
+INFO  shower: draws 381, triangles 831124, 2.35 GB
+FAIL  Aurora 65 Motor Yacht hot-tub: the walk there  (stuck at -2.0,1.0,-4.4 going to -2.1,-4.1)
+FAIL  Aurora 65 Motor Yacht hot-tub  (at -2.0,1.0,-4.4)
+INFO  hot-tub: draws 368, triangles 578318, 2.26 GB
+PASS  Aurora 65 Motor Yacht saloon-sofa  (at -0.2,1.0,-3.8)
+INFO  saloon-sofa: draws 1047, triangles 1261915, 2.27 GB
+PASS  Aurora 65 Motor Yacht galley  (at -1.1,1.0,-3.4)
+INFO  galley: draws 1189, triangles 1384392, 2.27 GB
+PASS  Aurora 65 Motor Yacht bow-cabin  (at -0.6,-0.3,2.9)
+INFO  bow-cabin: draws 175, triangles 469957, 2.26 GB
+FAIL  Aurora 65 Motor Yacht flybridge-wheel: the walk there  (stuck at -2.1,1.0,-4.4 going to -2.1,-4.1)
+FAIL  Aurora 65 Motor Yacht flybridge-wheel  (at -2.1,1.0,-4.4)
+INFO  flybridge-wheel: draws 334, triangles 683043, 2.25 GB
+PASS  Aurora 65 Motor Yacht: back on the quay  (height 0.00)
+INFO  longest step putting things up: 9.5 ms, rooms of Aurora 65 Motor Yacht
 PASS  Leviathan 92 Superyacht: you can stand at the foot of the gangway  (603.3,-734.8)
-INFO  Leviathan 92 Superyacht from the quay: draws 531, triangles 936319
-FAIL  Leviathan 92 Superyacht: aboard
-20 FAILED
+INFO  Leviathan 92 Superyacht from the quay: draws 2921, triangles 1881749
+PASS  Leviathan 92 Superyacht: aboard
+PASS  Leviathan 92 Superyacht shower  (at -0.2,-0.3,4.7)
+INFO  shower: draws 379, triangles 832464, 2.28 GB
+FAIL  Leviathan 92 Superyacht hot-tub: the walk there  (stuck at -2.1,1.0,-6.6 going to -2.1,-6.3)
+FAIL  Leviathan 92 Superyacht hot-tub  (at -2.1,1.0,-6.6)
+INFO  hot-tub: draws 358, triangles 566704, 2.26 GB
+PASS  Leviathan 92 Superyacht sun-lounger  (at 1.2,1.0,-10.4)
+INFO  sun-lounger: draws 904, triangles 1040107, 2.26 GB
+PASS  Leviathan 92 Superyacht saloon-sofa  (at 0.2,1.0,-5.6)
+INFO  saloon-sofa: draws 409, triangles 724793, 2.25 GB
+PASS  Leviathan 92 Superyacht galley  (at -1.0,1.0,-5.1)
+INFO  galley: draws 1317, triangles 1470430, 2.29 GB
+PASS  Leviathan 92 Superyacht bow-cabin  (at -0.3,-0.1,3.9)
+INFO  bow-cabin: draws 148, triangles 389012, 2.27 GB
+FAIL  Leviathan 92 Superyacht flybridge-wheel: the walk there  (stuck at -2.1,1.0,-6.6 going to -2.1,-6.3)
+FAIL  Leviathan 92 Superyacht flybridge-wheel  (at -2.1,1.0,-6.6)
+INFO  flybridge-wheel: draws 270, triangles 677437, 2.26 GB
+PASS  Leviathan 92 Superyacht: back on the quay  (height 0.00)
+INFO  longest step putting things up: 25.8 ms, rooms of Leviathan 92 Superyacht
+17 FAILED
