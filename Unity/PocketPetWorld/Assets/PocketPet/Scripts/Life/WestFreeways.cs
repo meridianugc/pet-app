@@ -147,10 +147,10 @@ namespace PocketPet
                 // Only the points that bend it: a straight deck is two points, and quick to look up.
                 var p = new List<Vector3> { r.P[0] }; int last = 0; for (int i = 1; i < r.P.Count; i++) { bool keep = i == r.P.Count - 1; if (!keep) for (int j = last + 1; j <= i && !keep; j++) { float t = (r.L[j] - r.L[last]) / (r.L[i + 1] - r.L[last]); keep = (Vector3.Lerp(r.P[last], r.P[i + 1], t) - r.P[j]).magnitude > 0.03f; } if (keep) { p.Add(r.P[i]); last = i; } }
                 l.Decks.Add(Deck(r.Main ? r.Name : "Freeway ramp", r.Half, 0, p));
-                // Near the ground the barriers and what fills the space under it stop you; higher up you walk through below, and the edge stops you above.
+                // Near the ground the barriers and what fills the space under it stop you; from where you fit under it you walk through below, and the edge stops you above.
                 for (int i = 0; i + 1 < r.P.Count; i++)
                 {
-                    Vector3 a = r.P[i], b = r.P[i + 1], m = (a + b) / 2; float up = m.y - TownY; if (up > 6 || up < 0.3f) continue; var d = b - a; d.y = 0; d.Normalize(); var right = new Vector3(d.z, 0, -d.x); if (Mathf.Min(Mathf.Abs(d.x), Mathf.Abs(d.z)) > 0.02f) continue;
+                    Vector3 a = r.P[i], b = r.P[i + 1], m = (a + b) / 2; float up = m.y - TownY; if (up > 3.6f || up < 0.3f) continue; var d = b - a; d.y = 0; d.Normalize(); var right = new Vector3(d.z, 0, -d.x); if (Mathf.Min(Mathf.Abs(d.x), Mathf.Abs(d.z)) > 0.02f) continue;
                     foreach (int e in new[] { -1, 1 }) { var q = m + right * e * (r.Half + 0.3f); if (Joins(r, null, q + right * e * 0.3f)) continue; l.Solid(W(Around(a + right * e * (r.Half + 0.05f), b + right * e * (r.Half + 0.4f))), TownY - 1, m.y + 1); }
                     if (up > 1.3f) l.Solid(W(Around(a - right * r.Half, b + right * r.Half)), TownY - 1, m.y - 1.2f);
                 }
