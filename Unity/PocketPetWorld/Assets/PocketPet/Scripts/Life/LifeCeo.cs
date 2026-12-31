@@ -77,6 +77,7 @@ namespace PocketPet
             Sfx("jingle_skill", 0.7f);
             Burst(You.Head, Shapes.Hex(Town.Site(id)?.Color ?? "#FFD166"));
             JustBought(id);
+            var runs = AgentOf(b); if (runs != null) { AgentWork(runs, false); Toast(runs.name + " takes care of " + d.Name + " from here."); }
             if (!Shooting) Save.Write();
         }
 
@@ -109,10 +110,12 @@ namespace PocketPet
                 var d = Ceo.Def(b.id);
                 if (d == null) continue;
                 var rng = new System.Random(Save.day * 131 + b.id.GetHashCode());
-                int profit = RunDay(b, d, rng, notes, out int w);
+                var agent = AgentOf(b); var said = agent != null ? new List<string>() : notes;     // an agent hears it instead of you
+                int profit = RunDay(b, d, rng, said, out int w);
+                if (agent != null) foreach (var n in said) AgentLog(agent, b.id, "clipboard", n);
                 total += profit; washed += w;
                 MaybeEvent(b, d, rng);
-                if (Save.day - b.week >= 7) { b.week = Save.day; b.report = rng.Next(Reports.Length); AddMessage("bizreport-" + b.id, d.Boss, "Weekly report for " + d.Name + " is ready: " + Money(b.weekRev) + " this week. One big call needs you.", "Read the report", () => { Hud.CloseModal(); OpenCeo(b.id, 0); }, () => b.report >= 0, null); b.weekRev = 0; }
+                if (Save.day - b.week >= 7) { b.week = Save.day; b.report = rng.Next(Reports.Length); if (agent == null) AddMessage("bizreport-" + b.id, d.Boss, "Weekly report for " + d.Name + " is ready: " + Money(b.weekRev) + " this week. One big call needs you.", "Read the report", () => { Hud.CloseModal(); OpenCeo(b.id, 0); }, () => b.report >= 0, null); b.weekRev = 0; }
             }
             E.lastTotal = total; E.total += total; E.lastWashed = washed;
             Save.money += total;
@@ -410,6 +413,7 @@ namespace PocketPet
             b.evt = rng.Next(EventKinds);
             if (b.evt == 6 && d.Id == "bank" && Has(b, 0) && rng.NextDouble() < 0.5) { b.evt = -1; return; }
             b.evtDay = Save.day;
+            if (AgentOf(b) != null) return;     // they'll deal with it this morning
             var ev = EventOf(b, d, b.evt);
             string id = b.id;
             AddMessage("bizevent-" + id, d.Boss, d.Name + ": " + ev.Title.ToLower() + ". " + ev.Text, "Decide", () => { Hud.CloseModal(); OpenBizEvent(id); }, () => E.Get(id) != null && E.Get(id).evt >= 0, null);

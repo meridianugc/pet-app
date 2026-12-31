@@ -112,6 +112,8 @@ namespace PocketPet
             IconButton(body, PhoneW - 230, 0, 230, 62, "key", "My Places", Panel2, Color.white, OpenMyPlaces, 22);
             IconButton(body, PhoneW - 474, 0, 230, 62, "house-with-garden", "Buy more", Panel2, Color.white, () => { saleGroup = "Business"; OpenForSale(); }, 22);
 
+            if (E.owned.Count > 0 || HasProperty) Badge(IconButton(body, PhoneW - 718, 0, 230, 62, "necktie", "Agents", Hud.Mint, Hud.Ink, OpenAgents, 22), OpenSectors().Count, -4, -8);
+
             const float top = 80, lw = 640; float h = PhoneH - top;
             var wait = Waiting(); int made = R.lastOffice + R.lastApts + R.lastBiz; foreach (var b in E.owned) made += b.lastProfit;
             if (E.owned.Count == 0 && R.biz.Count == 0 && !R.office && !R.apts)
@@ -153,6 +155,7 @@ namespace PocketPet
                 Flag(c, k.p.Land, 14, 14, 48); CardWords(c, k.p.Name, k.b != null ? Ceo.Stars(k.b.stars) + "  ·  team Lv " + TeamLevel(k.b) : k.p.What);
                 PriceTag(c, Money(k.profit), 14, cardH - 122);
                 if (k.b != null) Badge(c, (k.b.evt >= 0 ? 1 : 0) + (k.b.report >= 0 ? 1 : 0), 12, 12);
+                var runs = k.b != null ? AgentOf(k.b) : AgentFor("property"); if (runs != null && (k.b == null || !NeedsYou(k.b))) AgentFace(c, cw - 70, 12, 58, runs);
             }
         }
 
@@ -263,6 +266,7 @@ namespace PocketPet
             NameFace(say.transform, new Vector2(20, -20), 104, d.Boss, d.Boss.Length * 31 + d.Boss[0], "#C9962E"); Words(say.transform, d.Boss, 140, 34, rw - 156, 40, 27, Color.white); Words(say.transform, "Runs the floor", 140, 74, rw - 156, 30, 19, Hud.Muted);
             var line = Words(say.transform, "\"" + BossLine(b.id) + "\"", 24, 146, rw - 48, 124, 23, Color.white, TextAnchor.UpperLeft, false); line.horizontalOverflow = HorizontalWrapMode.Wrap;
             if (b.rivalNews != "" && Save.day - b.rivalMove <= 2) { var news = Words(say.transform, b.rivalNews, 24, 280, rw - 48, 84, 19, Hud.Coral, TextAnchor.UpperLeft, false); news.horizontalOverflow = HorizontalWrapMode.Wrap; }
+            AgentStrip(say.transform, 20, 370, rw - 40, b, d);
             var (goTab, goIcon, goText) = b.lastLost > 0 ? (1, "handshake", "Add people") : b.rival > 0.6f ? (4, "crossed-swords", "Hit back") : b.ads == 0 ? (3, "megaphone", "Run some ads") : next >= 0 ? (5, "chart-increasing", "Grow it") : (2, "money-bag", "Check prices");
             IconButton(say.transform, 20, h - 104, rw - 40, 84, goIcon, goText, Hud.Mint, Hud.Ink, () => ShowCeo(b.id, goTab), 27);
         }
