@@ -10,5 +10,5 @@ WRONG back in the garage, (1877.0, 3349.6, height 0.0) feet 0.0
 WRONG walked up the ramp to the street, (1877.0, 3349.6, height 0.0) feet 0.0
 ok    after a restart the car is at (29.4, 26.8, height -5.0)
 ok    Hauler drives down and round, 0 bumps
-ok    Hauler drives back out, 0 bumps ends (39.8, -11.5, height 0.0)
-3 WRONG
+WRONG Hauler drives back out, 1 bumps  2.8 at (39.8, -7.9, height 0.0) ends (41.1, -13.5, height 0.0)
+4 WRONG
