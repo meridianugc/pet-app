@@ -1,1 +1,3 @@
 farshadows
+memory
+wallscan
