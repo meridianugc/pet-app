@@ -373,6 +373,8 @@ namespace PocketPet
             Reach.Apply(Rig.Cam, tier);
             var eye = Rig.Cam.transform; var grassAt = Rig.Focus;
             if (Rig.Mode == CameraRig.View.Scope) { grassAt = eye.position + Vector3.ProjectOnPlane(eye.forward, Vector3.up) * 5; grassAt.y = InPlane ? flyGround : You.transform.position.y; }
+            // On foot in the hills and in the big lands only the body is lifted: the feet themselves stay at height 0, far below the grass.
+            if (!InCar && !InPlane && grassAt.y < 0.05f && You != null) grassAt.y = CameraRig.Lifted(You.transform).y;
             Meadow.Tick(grassAt, room || InPlane && eye.position.y > flyGround + 32 ? 0 : tier == 0 ? 1 : 0.5f);
             float lamps = 1 - Mathf.Clamp01(Mathf.InverseLerp(6.5f, 8f, sunHour) * Mathf.InverseLerp(19.5f, 18f, sunHour)), house = dimTown ? 0 : lamps;
             // Anything destroyed since (a neighbor house torn down for a new lot) drops off the lists.

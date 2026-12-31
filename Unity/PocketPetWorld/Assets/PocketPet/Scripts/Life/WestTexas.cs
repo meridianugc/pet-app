@@ -120,8 +120,20 @@ namespace PocketPet
         /// The oaks of a square of range: a clump or two, thicker along the river. Seed carries which kind.
         public static List<Joshua> OaksOf(Cell c)
         {
-            var l = new List<Joshua>(); var rng = new System.Random(c.N * 29 + 11); float R() => (float)rng.NextDouble(); int clumps = 1 + rng.Next(3) + (Mathf.Abs(c.R.center.y - TrinityZ) < 260 ? 2 : 0);
-            for (int k = 0; k < clumps; k++) { float cx = c.R.xMin + 14 + R() * (c.R.width - 28), cz = c.R.yMin + 14 + R() * (c.R.height - 28); int n = 1 + rng.Next(4); for (int i = 0; i < n; i++) { float x = cx + (R() - 0.5f) * 26, z = cz + (R() - 0.5f) * 26, h = 5.5f + R() * 5; if (x > c.R.xMin && x < c.R.xMax && z > c.R.yMin && z < c.R.yMax && !OnFarm(c, x, z, 3) && TxOpen(x, z, 4)) l.Add(new Joshua { At = new Vector3(x, East(x, z) - TownY, z), High = h, Seed = rng.Next(1000) }); } } return l;
+            var l = new List<Joshua>(); var rng = new System.Random(c.N * 29 + 11); float R() => (float)rng.NextDouble(); int clumps = 2 + rng.Next(3) + (Mathf.Abs(c.R.center.y - TrinityZ) < 260 ? 2 : 0);
+            for (int k = 0; k < clumps; k++) { float cx = c.R.xMin + 14 + R() * (c.R.width - 28), cz = c.R.yMin + 14 + R() * (c.R.height - 28); int n = 2 + rng.Next(4); for (int i = 0; i < n; i++) { float x = cx + (R() - 0.5f) * 26, z = cz + (R() - 0.5f) * 26, h = 5.5f + R() * 5; if (x > c.R.xMin && x < c.R.xMax && z > c.R.yMin && z < c.R.yMax && !OnFarm(c, x, z, 3) && TxOpen(x, z, 4)) l.Add(new Joshua { At = new Vector3(x, East(x, z) - TownY, z), High = h, Seed = rng.Next(1000) }); } } return l;
+        }
+
+        /// The brush of a square of range: a crooked belt of mesquite and cedar along a dry draw, more of it scattered. Nothing here stops anybody.
+        public static List<Joshua> BrushOf(Cell c)
+        {
+            var l = new List<Joshua>(); var rng = new System.Random(c.N * 53 + 19); float R() => (float)rng.NextDouble(); float turn = R() * 3.14f, dx = Mathf.Cos(turn), dz = Mathf.Sin(turn), mx = c.R.center.x + (R() - 0.5f) * 60, mz = c.R.center.y + (R() - 0.5f) * 60, wave = R() * 6;
+            for (int i = 0; i < 62; i++)
+            {
+                float x, z; if (i < 40) { float s = (i - 20) * 5.6f + R() * 5, side = Mathf.Sin(s * 0.045f + wave) * 11 + (R() - 0.5f) * 9; x = mx + dx * s - dz * side; z = mz + dz * s + dx * side; } else { x = c.R.xMin + R() * c.R.width; z = c.R.yMin + R() * c.R.height; }
+                float h = i % 3 == 0 ? 2.4f + R() * 1.9f : 0.8f + R() * 1.1f; int seed = rng.Next(1000); if (x > c.R.xMin && x < c.R.xMax && z > c.R.yMin && z < c.R.yMax && !OnFarm(c, x, z, 2) && TxOpen(x, z, h * 0.6f)) l.Add(new Joshua { At = new Vector3(x, East(x, z) - TownY, z), High = h, Seed = seed });
+            }
+            return l;
         }
 
         // ---------- Limits, bridges, names, map ----------
