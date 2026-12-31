@@ -665,8 +665,8 @@ namespace PocketPet
             var root = Built = new GameObject(name);
             root.transform.SetParent(parent, false);
             long began = Launch.Now;
-            if (chartDirty) { chart.Apply(false); chartDirty = false; }
-            LeaveOutSpoilt(name, parent);
+            if (chartDirty) { chart.Apply(false); chartDirty = false; if (Pace.Long) yield return null; }
+            LeaveOutSpoilt(name, parent); if (Pace.Aside && Pace.Long) yield return null;
             if (!OverRamps && !Elsewhere) OpenRamps(parent);
             bool one = Chart && shadows && order.Count > 2;
             // A big one, while you play: another core does the counting. A small one is done before that has even begun.
