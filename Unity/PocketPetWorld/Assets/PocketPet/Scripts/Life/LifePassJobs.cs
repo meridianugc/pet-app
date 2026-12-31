@@ -24,7 +24,7 @@ namespace PocketPet
         static Vector2[] PassFires(int k) => k == JobCaves ? new[] { new Vector2(104, 250), new Vector2(92, 272), new Vector2(124, 258), new Vector2(156, 150) } : k == JobVarga ? new[] { new Vector2(224, 70), new Vector2(214, 52), new Vector2(160, 142), new Vector2(236, 84) } : new[] { new Vector2(222, 66), new Vector2(158, 146), new Vector2(104, 248), new Vector2(68, 18) };
 
         class PassTruck { public Transform T; public readonly Transform[] W = new Transform[4]; public float S, V; public bool Dead, Stopped; }
-        readonly List<PassTruck> passTrucks = new List<PassTruck>(); PassTruck lead; float passAt, passClock, blowS; int passSaid, hurtLost;
+        readonly List<PassTruck> passTrucks = new List<PassTruck>(); PassTruck lead; float passAt, passClock, blowS, s0Road; int passSaid, hurtLost;
         PassTruck NewPassTruck(string name, float s, bool north)
         {
             var t = new PassTruck { T = new GameObject(name).transform, S = s }; t.T.SetParent(tourLoose, false); WarProps.Put("guntruck", t.T); for (int i = 0; i < 4; i++) { t.W[i] = WarProps.Put("truckwheel", t.T); t.W[i].localPosition = new Vector3(i % 2 == 0 ? 1.12f : -1.12f, 0.57f, i < 2 ? 1.9f : -1.85f); t.W[i].localRotation = Quaternion.Euler(0, i % 2 == 1 ? 180 : 0, 0); }
@@ -92,8 +92,8 @@ namespace PocketPet
 
         void RoadSetUp()
         {
-            PassStart(3); GuideComes(PassXZ("south").x, PassXZ("south").y); escorts[0].B.gameObject.SetActive(false); var (at, way) = RoadAt(5); truck = SpawnRig("ram", 0, at, Quaternion.LookRotation(way).eulerAngles.y); armor.Remove(truck); DressTruck(); truckFlat = false; truckJolt = 0; looseCars.Clear(); truckHp = 420; truckGunAt = truckGunRest = 0; truckTwo = null; NewTruckSound();
-            lead = NewPassTruck("Boone's truck", 23, true); float town = RoadFar(PassAt("town")); blowS = Random.Range(town * 0.55f, town * 0.74f); SquadAway(); GetInTruck(); SetObjective(PassAt("town"), "Follow Boone up to the village"); Radio("Dalton", "Boone's in front, we're behind. Twenty meters. If he stops, you don't sit there and look at him.", 4.4f);
+            float s0 = RoadFar(PassAt("south")); s0Road = s0; PassStart(s0 - 4); GuideComes(PassXZ("south").x, PassXZ("south").y); escorts[0].B.gameObject.SetActive(false); var (at, way) = RoadAt(s0 - 2); truck = SpawnRig("ram", 0, at, Quaternion.LookRotation(way).eulerAngles.y); armor.Remove(truck); DressTruck(); truckFlat = false; truckJolt = 0; looseCars.Clear(); truckHp = 420; truckGunAt = truckGunRest = 0; truckTwo = null; NewTruckSound();
+            lead = NewPassTruck("Boone's truck", s0 + 16, true); float town = RoadFar(PassAt("town")); blowS = Mathf.Lerp(s0, town, Random.Range(0.5f, 0.7f)); SquadAway(); GetInTruck(); SetObjective(PassAt("town"), "Follow Boone up to the village"); Radio("Dalton", "Boone's in front, we're behind. Twenty meters. If he stops, you don't sit there and look at him.", 4.4f);
         }
 
         void RoadTick(float dt, Vector3 me, int ground)
@@ -103,7 +103,7 @@ namespace PocketPet
             {
                 case 0:
                     float gap = lead.S - mine; lead.V = Mathf.MoveTowards(lead.V, gap > 30 ? 0 : Mathf.Lerp(9.5f, 3, (gap - 15) / 15), dt * 5); PassDrive(lead, dt, true); JobText("Follow Boone up to the village");
-                    var says = new[] { ("Boone", "Look at that. If nobody was trying to kill us it'd be a postcard."), (Guide, "There are always goats here. Always. On both sides."), ("Vance", "Anybody see a goat?") }; if (passSaid < 3 && lead.S > blowS * (0.36f + passSaid * 0.24f)) { Radio(says[passSaid].Item1, says[passSaid].Item2, 3); passSaid++; }
+                    var says = new[] { ("Boone", "Look at that. If nobody was trying to kill us it'd be a postcard."), (Guide, "There are always goats here. Always. On both sides."), ("Vance", "Anybody see a goat?") }; if (passSaid < 3 && lead.S > Mathf.Lerp(s0Road, blowS, 0.25f + passSaid * 0.26f)) { Radio(says[passSaid].Item1, says[passSaid].Item2, 3); passSaid++; }
                     if (lead.S >= blowS) RoadBlows(); break;
                 case 1:
                     if (JobSince > 5 && waveJob < 1) { waveJob = 1; Radio("Dalton", "They're on the RIDGE! Both sides! Get people out of that truck!", 3); } if (JobSince > 16 && waveJob < 2) { waveJob = 2; Wave(5); Radio("Imani", "More of them. On foot. Coming down behind us!", 2.6f); } if (JobSince > 52 && waveJob < 3) { waveJob = 3; Wave(5); } if (JobSince > 95 && waveJob < 4) { waveJob = 4; Wave(6); RidgeUp(truck.Pos, 2); }
@@ -230,7 +230,7 @@ namespace PocketPet
             {
                 case 0:
                     if (bridgeSpots.Count == 0) for (int i = -1; i <= 1; i++) bridgeSpots.Add(b + way * i * 4.2f + new Vector3(way.z, 0, -way.x) * (i % 2 == 0 ? 1.5f : -1.5f)); JobText("Put three charges on the bridge   " + (3 - passSaid) + " left"); if (passSaid < 3) { var at = bridgeSpots[passSaid]; if (objBeacon != null && Flat(me - b).magnitude < 20) objBeacon.transform.position = objective = at; if (Flat(me - at).magnitude < 1.9f && HoldFor(dt, 1.7f, "bomb", null)) { var c = WarProps.Put("charge", tourLoose); c.SetPositionAndRotation(at + Vector3.up * 0.12f, Quaternion.Euler(-90, passSaid * 40, 0)); Sfx("impactPlate_light_000", 0.6f); passSaid++; } }
-                    if (passSaid >= 3) { JobTo(1); passClock = Random.Range(9f, 16f); var back = RoadAt(far - 34).at; SetObjective(back, "Get back, and wait for them"); for (int i = 0; i < 3; i++) { var t = NewPassTruck("Stolen truck", far + 128 + i * 13, false); t.V = 0; } Side("Imani", "I see dust. North road. Get off the bridge.", 2.8f); } break;
+                    if (passSaid >= 3) { JobTo(1); passClock = Random.Range(9f, 16f); var back = RoadAt(far - 34).at; SetObjective(back, "Get back, and wait for them"); for (int i = 0; i < 3; i++) { var t = NewPassTruck("Stolen truck", far + 58 + i * 9f, false); t.V = 0; } Side("Imani", "I see dust. North road. Get off the bridge.", 2.8f); } break;
                 case 1:
                     bool going = JobSince > passClock; int on = 0; foreach (var t in passTrucks) { if (t.Dead || t.Stopped) continue; t.V = Mathf.MoveTowards(t.V, going ? 8.4f : 0, dt * 4); PassDrive(t, dt, false); if (Mathf.Abs(t.S - far) < 9.5f) on++; if (t.S < far - 26 && !t.Stopped) { t.Stopped = true; PassUnload(t); } }
                     float away = Flat(me - b).magnitude; JobText(!going ? "Get back, and wait for them" : on > 0 ? "NOW   " + on + (on == 1 ? " truck" : " trucks") + " on the bridge" : "Wait until they're on it"); if (away > 13 && going) JobButton("bomb", BridgeGoes); else if (away <= 13 && going && passSaid < 4) { passSaid = 4; Side("Dalton", "You're too close! Get BACK from it!", 2); } if (passTrucks.TrueForAll(t => t.Stopped) && !jobEnding) { JobTo(2); Side("Dalton", "They're across! All of them! Fight!", 2.4f); } break;
