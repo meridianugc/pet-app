@@ -85,13 +85,15 @@ namespace PocketPet
         public void WorldBlinds(Vector3 eye)
         {
             var H = WorldHall;
-            bool inside = eye.x < WorldLobby - 2 && eye.x > H.xMin + 0.5f && eye.z > H.yMin + 0.5f && eye.z < H.yMax - 0.5f && eye.y > 0 && eye.y < WorldTop - 0.5f && WorldPlace != null && WorldPlace.Up;
+            // Up the concourse it stops five meters short of the lobby, so all of the town is back before you see it through the glass there.
+            bool inside = eye.x < WorldLobby - (Mathf.Abs(eye.z - WorldMidZ) < WorldAisle + 1 ? 5 : 1) && eye.x > H.xMin + 0.5f && eye.z > H.yMin + 0.5f && eye.z < H.yMax - 0.5f && eye.y > 0 && eye.y < WorldTop - 0.5f && WorldPlace != null && WorldPlace.Up;
             if (!inside)
             {
                 if (worldHid.Count == 0 && worldWork == null) return;
                 if (worldWork != null) { var w = worldWork; worldWork = null; w.Wait(); }
-                foreach (var r in worldHid) if (r != null) r.forceRenderingOff = false;
-                worldHid.Clear(); worldHidAt.Clear(); worldHidNo.Clear(); worldBack.Clear(); worldSeen = new Vector3(1e6f, 0, 0); return;
+                // A few thousand a frame when you walk out; all of it at once after a jump, when the picture changes anyway.
+                worldBack.Clear(); for (int n = (eye - worldSeen).sqrMagnitude > 12 * 12 ? int.MaxValue : 5000; n > 0 && worldHid.Count > 0; n--) WorldShow(worldHid.Count - 1);
+                if (worldHid.Count == 0) worldSeen = new Vector3(1e6f, 0, 0); return;
             }
             // Moved: whatever comes into view shows again. That's tens of thousands of pieces to go through, so another core does it,
             // and the lists stay as they are until it's done. After a jump, or if it's late, it's waited for.
