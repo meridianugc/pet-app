@@ -1,0 +1,45 @@
+PASS  Meridian Star: you can stand at the foot of the gangway  (859.7,-332.0)
+INFO  Meridian Star from the quay: draws 663, triangles 1337741
+FAIL  Meridian Star: aboard
+PASS  Lady Vesper: you can stand at the foot of the gangway  (164.7,-752.0)
+INFO  Lady Vesper from the quay: draws 335, triangles 605122
+FAIL  Lady Vesper gangway: the walk there  (stuck at -4.9,0.0,4.7 going to -4.6,4.7)
+FAIL  Lady Vesper: aboard
+FAIL  Sailboat: you can stand at the foot of the gangway  (630.8,-733.8)
+INFO  Sailboat from the quay: draws 465, triangles 911952
+FAIL  Sailboat gangway: the walk there  (stuck at 2.8,1.3,-3.8 going to 4.3,-3.8)
+PASS  Sailboat: aboard
+PASS  Sailboat the-wheel  (at 0.5,0.5,-3.9)
+INFO  the-wheel: draws 344, triangles 833400, 2.21 GB
+PASS  Sailboat galley  (at 0.2,-0.4,-1.0)
+INFO  galley: draws 600, triangles 1220473, 2.18 GB
+PASS  Sailboat settee-berth  (at 0.2,-0.4,-1.0)
+INFO  settee-berth: draws 738, triangles 1240426, 2.18 GB
+FAIL  Sailboat down the gangway: the walk there  (stuck at 2.6,1.3,-3.7 going to 3.0,-3.7)
+FAIL  Sailboat: back on the quay  (height -0.03)
+INFO  longest step putting things up: 40.5 ms, rooms of Lady Vesper
+FAIL  Motor yacht: you can stand at the foot of the gangway  (630.8,-706.2)
+INFO  Motor yacht from the quay: draws 683, triangles 1310684
+FAIL  Motor yacht gangway: the walk there  (stuck at 2.8,1.3,-31.7 going to 4.5,-4.2)
+FAIL  Motor yacht: aboard
+FAIL  Fishing boat: you can stand at the foot of the gangway  (629.3,-685.4)
+INFO  Fishing boat from the quay: draws 629, triangles 1237494
+FAIL  Fishing boat gangway: the walk there  (stuck at 4.8,1.3,45.7 going to 3.9,-2.6)
+FAIL  Fishing boat: aboard
+FAIL  Runabout: you can stand at the foot of the gangway  (682.8,-704.4)
+INFO  Runabout from the quay: draws 610, triangles 1237883
+FAIL  Runabout gangway: the walk there  (stuck at -50.2,1.3,-31.7 going to 3.6,-2.4)
+FAIL  Runabout: aboard
+PASS  Coastline 42 Cruiser: you can stand at the foot of the gangway  (603.3,-739.8)
+INFO  Coastline 42 Cruiser from the quay: draws 460, triangles 886191
+FAIL  Coastline 42 Cruiser: aboard
+PASS  Westwind 46 Sailing Yacht: you can stand at the foot of the gangway  (603.3,-739.6)
+INFO  Westwind 46 Sailing Yacht from the quay: draws 443, triangles 863251
+FAIL  Westwind 46 Sailing Yacht: aboard
+PASS  Aurora 65 Motor Yacht: you can stand at the foot of the gangway  (603.3,-737.6)
+INFO  Aurora 65 Motor Yacht from the quay: draws 516, triangles 915719
+FAIL  Aurora 65 Motor Yacht: aboard
+PASS  Leviathan 92 Superyacht: you can stand at the foot of the gangway  (603.3,-734.8)
+INFO  Leviathan 92 Superyacht from the quay: draws 531, triangles 936319
+FAIL  Leviathan 92 Superyacht: aboard
+20 FAILED

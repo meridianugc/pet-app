@@ -1,0 +1,147 @@
+16:Forcing GfxDevice: OpenGL Core
+17:kGfxThreadingModeClientWorkerNativeJobs is not supported on OpenGL Core. Reverting to kGfxThreadingModeClientWorkerJobs instead.
+18-GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+19-Renderer: llvmpipe (LLVM 22.1.2, 256 bits)
+20-Vendor:   Mesa
+21-Version:  4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+22-GLES:     0
+23- GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
+--
+30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 336913440
+31-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+32-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+33-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+34-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+35-ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+36-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+--
+39:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+40-Forced to initialize FMOD to to the device driver's system output rate 48000, this may impact performance and/or give inconsistent experiences compared to selected sample rate 48000
+41-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+42-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+43-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+44-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+45-ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+--
+49:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+50-FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
+51-Begin MonoManager ReloadAssembly
+52-- Loaded All Assemblies, in  0.070 seconds
+53-- Finished resetting the current domain, in  0.002 seconds
+54-[Physics::Module] Selected backend.
+55-[Physics::Module] Name: PhysX
+--
+70:[PocketPet] Catalog has 627 models.
+71:[PocketPet] Northfield: 307 groves
+72-[nests] bay_fin on roof (x:1337.50, y:163.50, width:40.00, height:21.00) top 11.0 at (1357.50, 11.00, 164.90) yaw 180
+73-[nests] bay_old on roof (x:994.83, y:18.50, width:11.33, height:13.00) top 18.7 at (1000.50, 18.70, 30.10) yaw 0
+74-[nests] palm_strip on roof (x:685.75, y:-632.10, width:28.25, height:18.00) top 9.7 at (712.60, 9.65, -623.10) yaw 90
+75-[nests] palm_surf on roof (x:249.00, y:-632.30, width:10.40, height:11.00) top 7.1 at (254.20, 7.10, -630.90) yaw 180
+76-[nests] pine_main on roof (x:-1432.30, y:309.50, width:17.80, height:13.70) top 7.3 at (-1430.90, 7.30, 316.35) yaw 270
+77-[nests] flats on roof (x:181.20, y:-129.20, width:9.60, height:9.00) top 7.4 at (186.00, 7.40, -121.60) yaw 0
+--
+79:[PocketPet] Groves on open land: 322
+80:[PocketPet] Street paint: 17085 pieces into 722
+81:[PocketPet] Sorted by size: 21047 and 3981
+82:[PocketPet] Spare mesh copies freed: 196 meshes, 0 MB
+83:[PocketPet] Town shapes: 10788 shapes, 624 MB, can come and go; 1326k of 1902k kit triangles are fine; file 643 MB, 17836 written so far. Staying put, used for copies 17 MB, off: Winter Festival 1 MB, off: Elevator cab 1 MB, off: Jet plate 0 MB, off: Halcyon shutter 0 MB, off: Tent 0 MB, off: Crew flag Bean & Bloom 0 MB
+84:[PocketPet] 00:07:44 0 fps of 60, 0% uneven, slowest 0 ms, 2.19 GB used, 0.00 GB left (engine 489 of 644 MB, scripts 316 of 320 MB, graphics 0 MB, town shapes 624 of 624 MB), cool, look 0, home on foot (5, 0, 2)
+85-  processor, ms a frame (longest): physics 11.4 (11) | in scripts: MovesTick 262.7 (263), HustleTick 222.8 (223), near and far town 155.3 (155), main street rooms 99.8 (98), ControlsTick 99.3 (99), shop fronts 53.1 (53), CombatTick 52.1 (52), DayLight 47.8 (48), what's in view 28.4 (28), ScoreTick 19.7 (20), sidewalks 18.0 (18), SlideTick 17.0 (17)
+86:[PocketPet] LAUNCH 44.4 s: 7.0 s before the game's code ran (engine 0.2), 37.4 s building the world, script memory cleaned 528 times. Shared jobs: filling kits (with packing) 11.2 s (3987), packing 2.7 s (24716), mountain cuts 0.6 s (1), saving shapes 0.4 s (24716), to the graphics chip 0.1 s (24716), waiting for the file 0.0 s (17836), waiting for mountain heights 0.0 s (1), waiting for mountain paint 0.0 s (1), waiting for groves 0.0 s (1). Slowest steps: roads 3.57, home, people and screens 2.86, CleanUpWorld 2.16, ShapeShelf.Open 2.11, WorldEdge 2.10, PalmShores 2.01, StreetLife 1.78, driving screen 1.73, SilverBay 1.63, MountainGround 1.48, PineTown 1.17, BeltwayDressing 1.10, rest 0.94, road plan 0.91
+87:[PocketPet] Launch steps: your save 10, home, people and screens 2855, SetUpMochi 1, SetUpShower 5, SetUpOutside 0, SetUpPhone 1, road plan 909, PlanOverpasses 3, PlanI10 6, PlanI35 13, PlanDiagonals 33, PlanBeltway 18, PlanI10West 11, I10WestBeltCuts 1, PlanUS287 4, PlanCargo 1, roads 3567, Houses 142, Shops 617, Park 16, GasStation 1, Dealer 4, Willow 130, Highway 6, Flats 124, LoopHighway 52, City 551, Skyline 448, Overpasses 107, boards and billboards 26, StackDressing 5, WorldEdge 2104, HighwayExtras 0, DuneLand 31, CottageLand 39, SilverBay 1630, I10Dressing 196, I35Dressing 105, DiagonalDressing 352, BeltwayDressing 1102, I-10 West road 94, I-10 West piers 588, I-10 West tunnel 9, I10WestDressing 15, US287Dressing 42, PalmShores 2006, Pinecrest heights 1, MountainGround 1485, mountain roads 115, SnowShed 10, Lookouts 14, PassSigns 11, CrystalLake 112, PineTown 1172, PinecrestMountain 216, PinecrestBiz 163, Forest 239, Pinecrest 0, Airport 606, Northfield 43, DragStrip 130, Legends 23, IronHorse 111, DriftPark 100, F1Circuit 336, EastgateField 81, FarPlaces 757, HomeDriveways 17, Lamps 1, street things 731, street names 7, StreetLife 1783, HideBehind 6, town, the rest 1, traffic 30, driving screen 1733, your car 33, SetUpTown 37, SetUpWork 147, SetUpHustles 146, SetUpPeople 190, SetUpCapybaras 37, SetUpCars 151, SetUpGigs 139, SetUpRooms 0, SetUpEstate 0, SetUpMap 3, SetUpCombat 359, SetUpMoves 9, SetUpControls 10, SetUpWillow 2, SetUpGarage 77, SetUpGunRoom 90, SetUpSuperCar 14, RestoreOldCars 0, RefreshFleet 2, SetUpLiftRide 6, SetUpStreetSales 1, SetUpFlats 16, SetUpPolice 9, SetUpClub 18, SetUpLounge 1, SetUpCeo 15, SetUpDunes 23, SetUpPalm 48, SetUpPalmLife 26, SetUpPinecrest 25, SetUpCoop 2, SetUpCottage 3, SetUpBowl 0, SetUpTowers 170, SetUpSniper 323, SetUpCooking 6, SetUpAirport 37, SetUpPhoneApps 0, SetUpStrip 33, SetUpSlide 6, SetUpCircuit 0, SetUpGarages 1, SetUpBasements 1, SetUpLegends 0, SetUpWeather 2, SetUpQuickCash 1, SetUpGlimmer 1, SetUpDesign 0, SetUpHarbor2 27, SetUpFun 4, SetUpAuto 30, SetUpField 66, SetUpMotoShop 1, SetUpScores 0, SetUpCrowd 31, SetUpStory 2, CleanUpWorld 2165, Wild 13, Bundle 833, Sort 128, MeshDiet 65, ShapeShelf.Open 2107, rest 940, first pictures 713
+88-Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+89-Unloading 4408 unused Assets to reduce memory usage. Loaded Objects now: 382017.
+90-Total: 165.531935 ms (FindLiveObjects: 30.882962 ms CreateObjectMapping: 7.418595 ms MarkObjects: 120.315449 ms  DeleteObjects: 6.914512 ms)
+91-
+92:[PocketPet] DRAWN Together (1 looks a dot), checked in 6511 ms: Together matches (1.0 of 255, 0.3% of dots far off)
+93:[PocketPet] Gun probe: works
+94:[PocketPet] 00:07:59 0 fps of 60, 0% uneven, slowest 0 ms, 2.42 GB used, 0.00 GB left (engine 494 of 676 MB, scripts 124 of 320 MB, graphics 0 MB, town shapes 621 of 624 MB), cool, look 0, home on foot (3, 0, 2)
+95-  processor, ms a frame (longest): drawing 2577.2 (7057), coroutines 2201.1 (6595), updates 329.3 (854), loading 55.3 (166), late updates 18.6 (51), screen layout 5.4 (8), physics 1.7 (4), screen shapes 1.6 (2), animation 1.0 (3) | in scripts: HustleTick 19.6 (35), your car 7.7 (7), SlideTick 7.7 (21), shop fronts 7.0 (9), gas stations 5.7 (9), DoorsTick 4.2 (13), ShapeShelf 4.1 (10), DayLight 3.6 (8), sidewalks 2.9 (7), CombatTick 2.9 (8), near and far town 2.3 (6), traffic 2.3 (5)
+96:[PocketPet] World built, holding 2.42 GB (engine 494 of 676 MB, scripts 124 of 320 MB, graphics 0 MB, town shapes 621 of 624 MB)
+97:[PocketPet] 00:08:15 2 fps of 60, 0% uneven, slowest 656 ms, game 414 ms, draw calls 710 ms, graphics chip 0 ms, 2.39 GB used, 0.00 GB left (engine 493 of 678 MB, scripts 124 of 320 MB, graphics 0 MB, town shapes 522 of 624 MB), cool, look 1, home on foot (3, 0, 2)
+98-  processor, ms a frame (longest): drawing 631.2 (1248), updates 7.1 (11), screen shapes 2.9 (4), physics 2.1 (5), screen layout 1.8 (3), movers 1.3 (4), late updates 1.2 (1), animation end 0.2 (0), animation 0.2 (1) | in scripts: your car 4.5 (3), traffic 1.1 (2), ShapeShelf 0.7 (1), people 0.2 (0), people late 0.2 (0), street lights 0.1 (0), capybaras 0.1 (0), hands 0.1 (0)
+99:[PocketPet] 00:08:30 2 fps of 60, 0% uneven, slowest 675 ms, game 52 ms, draw calls 414 ms, graphics chip 0 ms, 2.31 GB used, 0.00 GB left (engine 492 of 680 MB, scripts 126 of 320 MB, graphics 0 MB, town shapes 466 of 624 MB), cool, look 2, home on foot (3, 0, 2)
+100-  processor, ms a frame (longest): drawing 611.9 (654), updates 7.2 (9), screen shapes 3.0 (7), physics 2.4 (6), screen layout 1.9 (5), late updates 1.2 (2), movers 1.0 (2), animation end 0.2 (0), animation 0.2 (0) | in scripts: your car 4.8 (3), traffic 1.0 (1), ShapeShelf 0.7 (1), people 0.2 (0), people late 0.2 (0), street lights 0.1 (0), capybaras 0.1 (0), hands 0.1 (0)
+101:[PocketPet] 00:08:45 2 fps of 60, 0% uneven, slowest 670 ms, game 51 ms, draw calls 414 ms, graphics chip 0 ms, 2.27 GB used, 0.00 GB left (engine 490 of 680 MB, scripts 128 of 320 MB, graphics 0 MB, town shapes 431 of 624 MB), cool, look 2, home on foot (3, 0, 2)
+102-  processor, ms a frame (longest): drawing 607.6 (651), updates 7.2 (11), screen shapes 2.9 (5), physics 2.6 (8), screen layout 1.9 (3), movers 1.3 (4), late updates 1.2 (1), animation 0.2 (2), animation end 0.2 (0) | in scripts: your car 4.6 (3), traffic 1.0 (1), ShapeShelf 0.7 (1), people 0.2 (0), people late 0.2 (0), street lights 0.1 (0), capybaras 0.1 (0), hands 0.1 (0)
+103:[PocketPet] 00:09:01 2 fps of 60, 0% uneven, slowest 659 ms, game 50 ms, draw calls 414 ms, graphics chip 0 ms, 2.24 GB used, 0.00 GB left (engine 490 of 680 MB, scripts 129 of 320 MB, graphics 0 MB, town shapes 401 of 624 MB), cool, look 2, home on foot (3, 0, 2)
+104-  processor, ms a frame (longest): drawing 597.2 (634), updates 7.6 (11), screen shapes 2.7 (3), physics 2.7 (6), screen layout 1.9 (3), late updates 1.1 (1), movers 1.1 (2), animation end 0.3 (3), animation 0.1 (0) | in scripts: your car 4.8 (3), traffic 1.1 (1), ShapeShelf 0.7 (1), street lights 0.3 (3), people 0.2 (0), people late 0.2 (0), capybaras 0.1 (0), hands 0.1 (0)
+105-[ships] PASS  Meridian Star: you can stand at the foot of the gangway  (859.7,-332.0)
+106:[PocketPet] 00:09:16 3 fps of 60, 0% uneven, slowest 711 ms, game 54 ms, draw calls 347 ms, graphics chip 0 ms, 2.27 GB used, 0.00 GB left (engine 497 of 712 MB, scripts 140 of 320 MB, graphics 0 MB, town shapes 465 of 624 MB), cool, look 2, home on foot (860, 0, -332)
+107-  processor, ms a frame (longest): drawing 341.0 (669), updates 24.2 (92), late updates 2.8 (68), screen layout 2.2 (6), screen shapes 1.7 (5), coroutines 1.0 (36), movers 0.9 (2), physics 0.6 (1), animation 0.2 (3) | in scripts: HustleTick 16.1 (84), ships 8.0 (36), shop fronts 4.8 (29), ShapeShelf 2.4 (68), DayLight 1.7 (14), your car 1.6 (3), gas stations 1.5 (10), near and far town 1.4 (41), MovesTick 1.0 (7), traffic 0.9 (4), DoorsTick 0.9 (8), sidewalks 0.8 (3)
+108-[ships] INFO  Meridian Star from the quay: draws 663, triangles 1337741
+109-[ships] FAIL  Meridian Star: aboard
+110-[ships] PASS  Lady Vesper: you can stand at the foot of the gangway  (164.7,-752.0)
+111:[PocketPet] 00:09:32 3 fps of 60, 0% uneven, slowest 759 ms, game 51 ms, draw calls 231 ms, graphics chip 0 ms, 2.22 GB used, 0.00 GB left (engine 505 of 744 MB, scripts 183 of 205 MB, graphics 0 MB, town shapes 426 of 624 MB), cool, look 2, home on foot (165, 0, -752)
+112-  processor, ms a frame (longest): drawing 219.9 (436), updates 34.2 (571), late updates 2.8 (19), screen layout 1.8 (6), screen shapes 1.1 (5), movers 0.8 (3), physics 0.5 (1), coroutines 0.2 (3), animation end 0.1 (0) | in scripts: HustleTick 28.7 (536), shop fronts 26.2 (523), near and far town 23.4 (532), ShapeShelf 2.4 (18), your car 1.4 (3), traffic 0.8 (1), ships 0.8 (42), DoorsTick 0.7 (8), sidewalks 0.7 (1), DayLight 0.6 (4), what's in view 0.4 (3), MovesTick 0.3 (4)
+113-[ships] INFO  Lady Vesper from the quay: draws 335, triangles 605122
+114-[ships] FAIL  Lady Vesper gangway: the walk there  (stuck at -4.9,0.0,4.7 going to -4.6,4.7)
+115-[ships] FAIL  Lady Vesper: aboard
+116-[ships] FAIL  Sailboat: you can stand at the foot of the gangway  (630.8,-733.8)
+117:[PocketPet] 00:09:47 3 fps of 60, 0% uneven, slowest 964 ms, game 21 ms, draw calls 142 ms, graphics chip 0 ms, 2.12 GB used, 0.00 GB left (engine 499 of 728 MB, scripts 144 of 203 MB, graphics 0 MB, town shapes 349 of 624 MB), cool, look 2, home on foot (631, 0, -734)
+118-  processor, ms a frame (longest): drawing 120.1 (862), late updates 30.5 (399), updates 9.0 (39), screen layout 1.2 (5), movers 0.7 (2), screen shapes 0.6 (2), physics 0.5 (3), animation end 0.1 (0), animation 0.1 (0) | in scripts: gun shine 29.1 (388), HustleTick 4.8 (26), shop fronts 3.4 (22), your car 1.3 (3), ShapeShelf 1.1 (11), traffic 0.7 (1), sidewalks 0.7 (1), near and far town 0.7 (24), DoorsTick 0.4 (8), ships 0.4 (10), DayLight 0.3 (2), what's in view 0.1 (1)
+119-[ships] INFO  Sailboat from the quay: draws 465, triangles 911952
+120-Brought back in from (630.75, 0.00, -733.84) to (628.75, 0.00, -733.84)
+121-[ships] FAIL  Sailboat gangway: the walk there  (stuck at 2.8,1.3,-3.8 going to 4.3,-3.8)
+122-[ships] PASS  Sailboat: aboard
+123:[PocketPet] 00:10:02 2 fps of 60, 0% uneven, slowest 790 ms, game 20 ms, draw calls 137 ms, graphics chip 0 ms, 2.30 GB used, 0.00 GB left (engine 504 of 728 MB, scripts 150 of 195 MB, graphics 0 MB, town shapes 428 of 624 MB), cool, look 2, home on foot (629, 0, -734)
+124-  processor, ms a frame (longest): drawing 150.5 (1205), late updates 17.2 (325), updates 7.9 (31), screen layout 1.2 (3), movers 0.7 (2), screen shapes 0.6 (2), physics 0.6 (3), animation end 0.1 (0), animation 0.1 (0) | in scripts: gun shine 15.7 (324), HustleTick 3.8 (28), shop fronts 2.7 (27), your car 1.3 (1), ShapeShelf 1.1 (4), sidewalks 0.8 (9), traffic 0.8 (1), DoorsTick 0.4 (8), DayLight 0.3 (2), MovesTick 0.2 (9), near and far town 0.2 (1), people 0.1 (0)
+125-[ships] PASS  Sailboat the-wheel  (at 0.5,0.5,-3.9)
+126:[PocketPet] 00:10:17 2 fps of 60, 0% uneven, slowest 691 ms, game 14 ms, draw calls 209 ms, graphics chip 0 ms, 2.22 GB used, 0.00 GB left (engine 503 of 728 MB, scripts 157 of 196 MB, graphics 0 MB, town shapes 356 of 624 MB), cool, look 2, home on foot (626, 0, -734)
+127-  processor, ms a frame (longest): drawing 228.4 (681), updates 7.2 (17), screen layout 1.3 (2), late updates 1.0 (2), screen shapes 0.8 (2), movers 0.7 (1), physics 0.6 (4), coroutines 0.1 (8), animation end 0.1 (0) | in scripts: HustleTick 2.9 (9), shop fronts 2.1 (7), your car 1.3 (5), traffic 0.8 (1), ShapeShelf 0.7 (1), sidewalks 0.6 (1), DoorsTick 0.5 (8), DayLight 0.4 (2), near and far town 0.2 (1), people 0.1 (0), people late 0.1 (0), CombatTick 0.1 (0)
+128-[ships] INFO  the-wheel: draws 344, triangles 833400, 2.21 GB
+129-[ships] PASS  Sailboat galley  (at 0.2,-0.4,-1.0)
+130:[PocketPet] 00:10:33 2 fps of 60, 0% uneven, slowest 879 ms, game 21 ms, draw calls 189 ms, graphics chip 0 ms, 2.19 GB used, 0.00 GB left (engine 503 of 728 MB, scripts 129 of 192 MB, graphics 0 MB, town shapes 352 of 624 MB), cool, look 2, home on foot (626, 0, -731)
+131-  processor, ms a frame (longest): drawing 192.4 (462), updates 8.6 (20), screen layout 1.3 (2), late updates 1.0 (2), screen shapes 0.7 (2), movers 0.7 (1), physics 0.5 (2), coroutines 0.2 (10), animation end 0.1 (0) | in scripts: HustleTick 4.4 (15), shop fronts 2.3 (7), sidewalks 1.9 (10), your car 1.2 (0), traffic 0.8 (1), ShapeShelf 0.7 (2), DoorsTick 0.5 (8), DayLight 0.4 (2), near and far town 0.2 (0), people 0.1 (0), people late 0.1 (0), CombatTick 0.1 (0)
+132-[ships] INFO  galley: draws 600, triangles 1220473, 2.18 GB
+133-[ships] PASS  Sailboat settee-berth  (at 0.2,-0.4,-1.0)
+134:[PocketPet] 00:10:48 2 fps of 60, 0% uneven, slowest 835 ms, game 31 ms, draw calls 454 ms, graphics chip 0 ms, 2.19 GB used, 0.00 GB left (engine 503 of 730 MB, scripts 124 of 192 MB, graphics 0 MB, town shapes 352 of 624 MB), cool, look 2, home on foot (626, 0, -731)
+135-  processor, ms a frame (longest): drawing 459.4 (507), updates 8.5 (16), screen layout 1.7 (2), screen shapes 1.6 (2), late updates 1.1 (1), movers 0.9 (1), physics 0.7 (2), animation end 0.1 (0), animation 0.1 (0) | in scripts: HustleTick 2.9 (7), sidewalks 2.4 (7), your car 1.6 (9), DoorsTick 1.1 (8), traffic 0.9 (1), ShapeShelf 0.6 (1), near and far town 0.4 (2), DayLight 0.3 (1), shop fronts 0.2 (2), people 0.2 (0), people late 0.2 (0), CombatTick 0.1 (0)
+136-[ships] INFO  settee-berth: draws 738, triangles 1240426, 2.18 GB
+137-[ships] FAIL  Sailboat down the gangway: the walk there  (stuck at 2.6,1.3,-3.7 going to 3.0,-3.7)
+138-[ships] FAIL  Sailboat: back on the quay  (height -0.03)
+139-[ships] INFO  longest step putting things up: 40.5 ms, rooms of Lady Vesper
+140-[ships] FAIL  Motor yacht: you can stand at the foot of the gangway  (630.8,-706.2)
+141:[PocketPet] 00:11:03 2 fps of 60, 0% uneven, slowest 862 ms, game 15 ms, draw calls 79 ms, graphics chip 0 ms, 2.22 GB used, 0.00 GB left (engine 504 of 730 MB, scripts 133 of 192 MB, graphics 0 MB, town shapes 353 of 624 MB), cool, look 2, home on foot (631, 0, -706)
+142-  processor, ms a frame (longest): drawing 75.0 (798), late updates 18.8 (655), updates 5.8 (17), screen layout 1.1 (3), movers 0.6 (1), physics 0.5 (4), screen shapes 0.4 (2), coroutines 0.1 (12), animation end 0.1 (0) | in scripts: gun shine 17.8 (654), HustleTick 2.4 (9), sidewalks 2.1 (9), your car 1.2 (0), traffic 0.7 (1), ShapeShelf 0.7 (2), DoorsTick 0.3 (8), DayLight 0.2 (3), people 0.1 (0), near and far town 0.1 (1), people late 0.1 (0), MovesTick 0.1 (1)
+143-[ships] INFO  Motor yacht from the quay: draws 683, triangles 1310684
+144-Brought back in from (630.75, 0.00, -706.22) to (628.53, 0.00, -733.73)
+145-[ships] FAIL  Motor yacht gangway: the walk there  (stuck at 2.8,1.3,-31.7 going to 4.5,-4.2)
+146-[ships] FAIL  Motor yacht: aboard
+147-[ships] FAIL  Fishing boat: you can stand at the foot of the gangway  (629.3,-685.4)
+148:[PocketPet] 00:11:18 3 fps of 60, 0% uneven, slowest 777 ms, game 21 ms, draw calls 147 ms, graphics chip 0 ms, 2.19 GB used, 0.00 GB left (engine 504 of 746 MB, scripts 128 of 190 MB, graphics 0 MB, town shapes 352 of 624 MB), cool, look 2, home on foot (629, 0, -685)
+149-  processor, ms a frame (longest): drawing 141.8 (997), late updates 32.0 (641), updates 8.6 (31), screen layout 1.3 (3), physics 0.7 (4), movers 0.7 (1), screen shapes 0.7 (2), animation end 0.1 (0), animation 0.1 (0) | in scripts: gun shine 30.8 (640), HustleTick 4.3 (13), sidewalks 3.8 (13), your car 1.3 (3), ShapeShelf 0.9 (10), traffic 0.8 (1), DoorsTick 0.5 (8), near and far town 0.3 (5), DayLight 0.2 (4), shop fronts 0.2 (5), people 0.1 (0), people late 0.1 (0)
+150-[ships] INFO  Fishing boat from the quay: draws 629, triangles 1237494
+151-Brought back in from (629.25, 0.00, -685.40) to (628.59, 0.00, -733.73)
+152-[ships] FAIL  Fishing boat gangway: the walk there  (stuck at 4.8,1.3,45.7 going to 3.9,-2.6)
+153-[ships] FAIL  Fishing boat: aboard
+154:[PocketPet] 00:11:33 2 fps of 60, 0% uneven, slowest 771 ms, game 21 ms, draw calls 149 ms, graphics chip 0 ms, 2.18 GB used, 0.00 GB left (engine 503 of 746 MB, scripts 127 of 166 MB, graphics 0 MB, town shapes 351 of 624 MB), cool, look 2, home on foot (683, 0, -704)
+155-  processor, ms a frame (longest): drawing 133.1 (734), late updates 37.5 (694), updates 9.4 (27), screen layout 1.2 (3), physics 0.6 (4), movers 0.6 (1), screen shapes 0.6 (2), animation end 0.1 (0), animation 0.1 (0) | in scripts: gun shine 36.2 (693), HustleTick 5.1 (11), sidewalks 4.5 (11), your car 1.3 (8), ShapeShelf 1.0 (11), traffic 0.7 (1), DoorsTick 0.6 (9), DayLight 0.6 (4), near and far town 0.3 (3), ships 0.2 (4), shop fronts 0.1 (2), MovesTick 0.1 (1)
+156-[ships] FAIL  Runabout: you can stand at the foot of the gangway  (682.8,-704.4)
+157-[ships] INFO  Runabout from the quay: draws 610, triangles 1237883
+158-Brought back in from (682.75, 0.00, -704.43) to (628.60, 0.00, -733.73)
+159-[ships] FAIL  Runabout gangway: the walk there  (stuck at -50.2,1.3,-31.7 going to 3.6,-2.4)
+160-[ships] FAIL  Runabout: aboard
+161:[PocketPet] 00:11:49 2 fps of 60, 0% uneven, slowest 765 ms, game 20 ms, draw calls 156 ms, graphics chip 0 ms, 2.28 GB used, 0.00 GB left (engine 506 of 746 MB, scripts 139 of 166 MB, graphics 0 MB, town shapes 391 of 624 MB), cool, look 2, home on foot (629, 0, -734)
+162-  processor, ms a frame (longest): drawing 149.3 (602), late updates 20.0 (378), updates 8.1 (39), screen layout 1.3 (3), screen shapes 0.6 (2), movers 0.6 (1), physics 0.5 (4), coroutines 0.3 (21), animation end 0.1 (0) | in scripts: gun shine 18.7 (377), HustleTick 4.3 (35), sidewalks 3.9 (34), your car 1.2 (0), ShapeShelf 1.0 (9), traffic 0.7 (1), DoorsTick 0.4 (8), DayLight 0.3 (2), near and far town 0.2 (2), people 0.1 (0), MovesTick 0.1 (1), ships 0.1 (3)
+163-[ships] PASS  Coastline 42 Cruiser: you can stand at the foot of the gangway  (603.3,-739.8)
+164:[PocketPet] 00:12:04 2 fps of 60, 0% uneven, slowest 726 ms, game 20 ms, draw calls 389 ms, graphics chip 0 ms, 2.18 GB used, 0.00 GB left (engine 508 of 746 MB, scripts 127 of 166 MB, graphics 0 MB, town shapes 335 of 624 MB), cool, look 2, home on foot (603, 0, -740)
+165-  processor, ms a frame (longest): drawing 385.2 (521), updates 8.8 (22), screen layout 2.1 (3), screen shapes 1.8 (3), late updates 1.2 (2), movers 0.8 (1), physics 0.7 (2), animation end 0.2 (0), animation 0.1 (0) | in scripts: HustleTick 2.1 (16), your car 1.5 (2), shop fronts 1.2 (14), DoorsTick 1.0 (8), traffic 0.9 (1), ShapeShelf 0.7 (1), MovesTick 0.6 (1), DayLight 0.5 (2), near and far town 0.4 (2), sidewalks 0.4 (4), people 0.2 (0), people late 0.2 (0)
+166-[ships] INFO  Coastline 42 Cruiser from the quay: draws 460, triangles 886191
+167-[ships] FAIL  Coastline 42 Cruiser: aboard
+168-[ships] PASS  Westwind 46 Sailing Yacht: you can stand at the foot of the gangway  (603.3,-739.6)
+169:[PocketPet] 00:12:19 3 fps of 60, 0% uneven, slowest 431 ms, game 19 ms, draw calls 227 ms, graphics chip 0 ms, 2.22 GB used, 0.00 GB left (engine 503 of 746 MB, scripts 131 of 166 MB, graphics 0 MB, town shapes 330 of 624 MB), cool, look 2, home on foot (603, 0, -740)
+170-  processor, ms a frame (longest): drawing 215.6 (369), late updates 18.6 (367), updates 5.2 (14), screen layout 1.7 (3), screen shapes 1.0 (2), movers 0.7 (1), physics 0.5 (1), coroutines 0.1 (7), animation end 0.1 (0) | in scripts: gun shine 17.6 (366), your car 1.2 (0), traffic 0.8 (1), ShapeShelf 0.6 (1), MovesTick 0.6 (3), DoorsTick 0.5 (7), HustleTick 0.4 (1), near and far town 0.2 (0), DayLight 0.2 (1), people 0.1 (0), people late 0.1 (0), CombatTick 0.1 (0)
+171-[ships] INFO  Westwind 46 Sailing Yacht from the quay: draws 443, triangles 863251
+172-[ships] FAIL  Westwind 46 Sailing Yacht: aboard
+173-[ships] PASS  Aurora 65 Motor Yacht: you can stand at the foot of the gangway  (603.3,-737.6)
+174:[PocketPet] 00:12:34 3 fps of 60, 0% uneven, slowest 722 ms, game 19 ms, draw calls 223 ms, graphics chip 0 ms, 2.22 GB used, 0.00 GB left (engine 503 of 746 MB, scripts 138 of 166 MB, graphics 0 MB, town shapes 330 of 624 MB), cool, look 2, home on foot (603, 0, -738)
+175-  processor, ms a frame (longest): drawing 212.1 (373), late updates 18.1 (352), updates 5.3 (13), screen layout 1.6 (3), screen shapes 1.0 (2), movers 0.7 (1), physics 0.6 (3), coroutines 0.3 (17), animation end 0.1 (0) | in scripts: gun shine 17.1 (351), your car 1.3 (0), traffic 0.8 (1), HustleTick 0.6 (9), ShapeShelf 0.6 (1), MovesTick 0.6 (2), DoorsTick 0.4 (6), ships 0.3 (8), near and far town 0.2 (1), DayLight 0.2 (2), people 0.1 (0), people late 0.1 (0)
+176-[ships] INFO  Aurora 65 Motor Yacht from the quay: draws 516, triangles 915719
+177-[ships] FAIL  Aurora 65 Motor Yacht: aboard
+178:[PocketPet] 00:12:50 3 fps of 60, 0% uneven, slowest 722 ms, game 20 ms, draw calls 222 ms, graphics chip 0 ms, 2.22 GB used, 0.00 GB left (engine 503 of 746 MB, scripts 129 of 165 MB, graphics 0 MB, town shapes 330 of 624 MB), cool, look 2, home on foot (603, 0, -735)
+179-  processor, ms a frame (longest): drawing 211.2 (377), late updates 18.1 (362), updates 5.3 (16), screen layout 1.6 (3), screen shapes 0.9 (2), movers 0.7 (2), coroutines 0.5 (31), physics 0.5 (1), animation end 0.1 (0) | in scripts: gun shine 17.2 (361), your car 1.3 (1), traffic 0.8 (1), ShapeShelf 0.6 (1), MovesTick 0.6 (2), DoorsTick 0.5 (8), HustleTick 0.5 (9), near and far town 0.2 (0), DayLight 0.2 (2), ships 0.2 (9), people 0.1 (0), people late 0.1 (0)
+180-[ships] PASS  Leviathan 92 Superyacht: you can stand at the foot of the gangway  (603.3,-734.8)
+181-[ships] INFO  Leviathan 92 Superyacht from the quay: draws 531, triangles 936319
+182-[ships] FAIL  Leviathan 92 Superyacht: aboard
+183-[ships] 20 FAILED
