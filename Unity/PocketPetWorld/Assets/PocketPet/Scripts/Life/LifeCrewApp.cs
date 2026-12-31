@@ -63,7 +63,12 @@ namespace PocketPet
             for (int i = 0; i < MaxDealers; i++)
             {
                 if (i < Save.dealerNames.Count) Person(i, 1, Save.dealerNames[i], "Dealer", DealerBlock(i), "#6B45C6", "package", Save.dealerPacks + " bags a day", true, OpenDealerPacks);
-                else Spot(i, 1, "crown", "Dealer spot", "Promote a runner. Each dealer runs a block you own", false, () => Toast((PromoteWhy() ?? "Tap Promote on one of your runners") + "."));
+                // An empty spot says what it takes to fill it, and tapping it does that.
+                else if (Save.dealSales < CrewAt && TurfCount == 0) Spot(i, 1, "locked", "Dealer spot", "Sell " + (CrewAt - Save.dealSales) + " more bags to earn a crew", false, () => OpenFrom(OpenCrewApp, () => OpenMarket(0)));
+                else if (Save.runners == 0) { bool can = Save.money + Save.dirty >= RunnerPrice; Spot(i, 1, "handshake", "Hire a runner", "Dealers start as runners. The first step is $" + RunnerPrice, can, () => { if (!can) Toast("You need $" + RunnerPrice + ".", true); else HireRunner(); }); }
+                else if (TurfCount <= i) Spot(i, 1, "triangular-flag", "Claim a block", "Every dealer runs one of your blocks. You own " + TurfCount, true, ClaimTurf);
+                else if (Save.money + Save.dirty < PromotePrice) { int gap_ = PromotePrice - Save.money - Save.dirty; Spot(i, 1, "crown", "Dealer spot", "$" + PromotePrice.ToString("N0") + ". You're $" + gap_.ToString("N0") + " short", false, () => Toast("You're $" + gap_.ToString("N0") + " short.", true)); }
+                else Spot(i, 1, "crown", "Add a dealer", "$" + PromotePrice.ToString("N0") + ", to run " + DealerBlock(i), true, PickDealer);
             }
 
             // How much they carry, what it made, and the rest of the operation.
@@ -85,13 +90,10 @@ namespace PocketPet
                 var b = Box(body, x0 + i % 2 * (bw + gap), 340 + i / 2 * (bh + gap), bw, bh, Panel2, go);
                 Pic(b.transform, icon, 14, bh / 2 - 34, 68); Words(b.transform, name, 94, bh / 2 - 40, bw - 102, 40, 24, Color.white); Words(b.transform, sub, 94, bh / 2, bw - 102, 32, 18, subInk);
             }
-            int free = Array.FindIndex(Save.turf, t => t == 0);
             Do(0, "triangular-flag", "Turf", Save.turfHit >= 0 ? "Vipers on it!" : TurfCount + " of " + Blocks.Length + " blocks", Save.turfHit >= 0 ? Hud.Coral : Hud.Muted, () =>
             {
                 if (Save.turfHit >= 0) { Hud.CloseModal(); SetWaypoint(BlockAt(Save.turfHit), "Vipers"); }
-                else if (free < 0) Toast("Every block is yours.");
-                else if (Save.runners == 0 && TurfCount == 0) Toast("Hire a runner first. They work the blocks you claim.", true);
-                else { Hud.CloseModal(); SetWaypoint(BlockAt(free), BlockName(free), () => TagPrompt(free)); Toast("Follow the line to the gray flag and spray your tag."); }
+                else ClaimTurf();
             });
             Do(1, "crossed-swords", "Crew war", "Hit rival crews", Hud.Muted, () => OpenFrom(OpenCrewApp, () => { hustlePage = 7; OpenHustles(); }));
             Do(2, "speech-balloon", "Get a job", jobKind >= 0 ? JobNames[jobKind] : "Ask the crew", Hud.Muted, () =>
@@ -102,8 +104,31 @@ namespace PocketPet
             Do(3, "detective", "Cops & planes", Save.cops > 0 ? Save.cops + " on the payroll" : "Nobody paid off", Hud.Muted, () => OpenFrom(OpenCrewApp, () => { hustlePage = 5; OpenHustles(); }));
         }
 
+        /// The line to the next block nobody runs yet.
+        void ClaimTurf()
+        {
+            int free = Array.FindIndex(Save.turf, t => t == 0);
+            if (free < 0) Toast("Every block is yours.");
+            else if (Save.runners == 0 && TurfCount == 0) Toast("Hire a runner first. They work the blocks you claim.", true);
+            else { Hud.CloseModal(); SetWaypoint(BlockAt(free), BlockName(free), () => TagPrompt(free)); Toast("Follow the line to the gray flag and spray your tag."); }
+        }
+
+        /// Filling an empty dealer spot: your runners by face, and one tap moves that one up.
+        void PickDealer()
+        {
+            if (PromoteWhy() is string no) { Toast(no + ".", true); return; }
+            string block = DealerBlock(Save.dealerNames.Count); var items = new List<RadialDial.Item>();
+            for (int i = 0; i < Save.runners; i++)
+            {
+                int k = i; var p = NamePerson(RunnerName(i), CrewSeed(RunnerName(i)), "#3D5A80");
+                items.Add(new RadialDial.Item { Label = p.Name, Tag = "$" + PromotePrice.ToString("N0"), Sub = "Runs " + block + " for you", ModelKey = "face" + p.Id, Face = true, Pick = () => Promote(k), Model = t => { var a = Avatar.Spawn(t, p.Model, p.Skin, p.Hair, p.Top, p.Bottom, p.Name); a.Play("idle", true, true); return a.gameObject; } });
+            }
+            Hud.OpenDial("Who moves up to dealer?", items, new RadialDial.Options { Icon = "crown", Back = OpenCrewApp, Text = "A dealer runs " + block + " with two runners of their own and buys up to " + Save.dealerPacks + " bags a day from your stash. Their runner spot opens up again." });
+        }
+
         /// The same face for somebody on the crew wherever they show up.
-        void CrewFace(Transform p, float x, float y, float size, string name, string color) => NameFace(p, new Vector2(x, -y), size, name, name.Length * 37 + name[0] * 3 + name[1], color);
+        static int CrewSeed(string name) => name.Length * 37 + name[0] * 3 + name[1];
+        void CrewFace(Transform p, float x, float y, float size, string name, string color) => NameFace(p, new Vector2(x, -y), size, name, CrewSeed(name), color);
 
         void HireRunner()
         {
