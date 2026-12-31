@@ -12,7 +12,7 @@ namespace PocketPet
     public partial class Life
     {
         class Wing { public string Name, Icon, Sub, End; }
-        const int WingFirst = 7, WingLast = 18;
+        const int WingFirst = 7, WingLast = 22;
         static readonly Wing[] Wings =
         {
             new Wing { Name = "Something lighter", Icon = "wrench", Sub = "Ines has cleared the bench under the cliff", End = "Sixty pounds instead of four hundred" },
@@ -27,6 +27,10 @@ namespace PocketPet
             new Wing { Name = "Lights out", Icon = "crescent-moon", Sub = "Ines has made one that nobody can see", End = "They never knew you were there" },
             new Wing { Name = "Three boxes", Icon = "delivery-truck", Sub = "A black truck leaves Maple City tonight", End = "Three boxes, by the water" },
             new Wing { Name = "Berth four", Icon = "ship", Sub = "Dray is showing off at the Port of Silver Bay", End = "Number thirty-nine is still down there" },
+            new Wing { Name = "The cold pass", Icon = "snowflake", Sub = "One of Dray's planes is lying in the snow above Pinecrest", End = "It says: better" },
+            new Wing { Name = "Heavy lifting", Icon = "delivery-truck", Sub = "Something that doesn't fly, and a door that weighs eleven tons", End = "Now somebody can hold the gate" },
+            new Wing { Name = "Nine levels down", Icon = "elevator", Sub = "We said we'd go back", End = "Teo is gone. They aren't" },
+            new Wing { Name = "Everybody out", Icon = "busts-in-silhouette", Sub = "Two hundred and six people, and one door", End = "The number on the wall is nothing now" },
         };
         static Wing WingOf(int m) => Wings[m - WingFirst];
         static readonly Who CasimirDray = new Who { Id = "casimir", Name = "Casimir Dray", Model = "Suit_Male", Skin = 0, Hair = 6, Top = 1, Bottom = 1, Color = "#8E9AA6", Voice = 3, Pitch = 0.9f, Rate = 0.86f },
@@ -100,9 +104,11 @@ namespace PocketPet
             float from = Time.time;
             while (true)
             {
-                wingLost = null; WingTidy(); yield return m == 7 ? Lighter() : m == 8 ? OffTheCliff() : m == 9 ? RingRun() : m == 10 ? TheFire() : m == 11 ? TheName() : m == 12 ? TheBridge() : m == 13 ? TheSunchaser() : m == 14 ? FourLegs() : m == 15 ? LooseInTown() : m == 16 ? LightsOut() : m == 17 ? ThreeBoxes() : BerthFour(); if (!WingLost) break;
+                wingLost = null; WingTidy(); yield return m == 7 ? Lighter() : m == 8 ? OffTheCliff() : m == 9 ? RingRun() : m == 10 ? TheFire() : m == 11 ? TheName() : m == 12 ? TheBridge() : m == 13 ? TheSunchaser() : m == 14 ? FourLegs() : m == 15 ? LooseInTown() : m == 16 ? LightsOut() : m == 17 ? ThreeBoxes() : m == 18 ? BerthFour() : m == 19 ? ColdPass() : m == 20 ? HeavyLifting() : m == 21 ? NineDown() : EverybodyOut(); if (!WingLost) break;
                 string why = wingLost; wingLost = null; workOn = false; goalAt = null; Goal("clapper-board", "Once more, from the start"); yield return Tell(Ines, why); yield return PitWait(1);
             }
+            // From the bottom of the mine there's nowhere to go but on.
+            if (m == 21) { if (Save.suits.next == 21) Save.suits.next = 22; if (!Shooting) Save.Write(); Hud.Say(WingOf(21).Name + ". " + WingOf(21).End, Hud.Gold, 4.2f); wingOn = 22; yield return PlayWing(22); yield break; }
             WingTidy(); if (Save.suits.next == m) Save.suits.next = m + 1; if (!Shooting) Save.Write(); goalAt = null; StoryChip(false); Sfx("jingle_skill", 0.6f); Hud.Say(WingOf(m).Name + ". " + WingOf(m).End, Hud.Gold, 4.2f); yield return PitWait(3); wingCallAt = 40; StopWing();
         }
 

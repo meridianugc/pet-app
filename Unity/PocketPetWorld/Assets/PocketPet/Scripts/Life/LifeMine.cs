@@ -14,6 +14,7 @@ namespace PocketPet
     public class MineSave
     {
         public int level, lost;             // on the way up: gates behind you, and plates left on the floor
+        public int saved; public bool blown;    // how many walked out, and whether there is still a mine
         public int next;                    // the mission you're up to
         public bool door;                   // the steel door has a hole in it
         public List<string> built = new List<string>();     // what's on the stand
