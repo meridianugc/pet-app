@@ -63,7 +63,7 @@ namespace PocketPet
 
         public void WearSuit()
         {
-            if (suitOn || InPlane || suit == null || Town == null) return;
+            if (suitOn || InPlane || suit == null || Town == null) return; if (handOn) { Toast("There's no cell in it.", true); return; }
             Hud.Dial?.Close(); Hud.CloseModal(); if (InCar) ExitCar();
             var at = suit.transform.position; float yaw = suit.transform.eulerAngles.y; You.ResetAll(); You.gameObject.SetActive(false); if (suitThing != null) suitThing.gameObject.SetActive(false);
             SuitLogOn(); suitKneel = 0; Save.suits.flown = true; suitOn = InPlane = true; flyer = null; flyCrashed = flyBail = false; flyShake = 0; suitFly.Heat = 0.12f; SuitTuned(); suitFly.Be(SuitNow); suitFly.Stand(at, yaw); suitDeck = new SuitDeck(); suitCrack = 0; suitWet = suitOnDeck = suitUpHeld = suitDownHeld = false; suitFinger = -99;

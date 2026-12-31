@@ -34,6 +34,7 @@ namespace PocketPet
         {
             var c = Rig.Cam.transform; var p = c.position; var d = c.forward; float step = 1.5f;
             // The Hound isn't in the map of solid things: anywhere on it counts as it.
+            if (RivalUp) { var to = RivalChest - p; float along = Vector3.Dot(to, d); if (along > 3 && (to - d * along).magnitude < 1.2f + along * 0.02f) return p + d * along; }
             if (HoundUp) { var to = hound.Middle - p; float along = Vector3.Dot(to, d); if (along > 3 && (to - d * along).magnitude < 1.5f + along * 0.02f && SuitSees(hound.Middle)) return p + d * along; }
             for (float s = suitInside ? 4 : suitCamBack + 3; s < SplinterFar; s += step) { var q = p + d * s; if (AirHit(q) || q.y < FlyFloor(q)) return q; step = Mathf.Min(6, step * 1.02f); }
             return p + d * SplinterFar;
@@ -90,7 +91,7 @@ namespace PocketPet
             for (int i = 1; i <= n; i++)
             {
                 var p = Vector3.Lerp(was, was + d.V * dt, i / (float)n); float floor = FlyFloor(p); bool near = (p - d.Goal).sqrMagnitude < reach * reach;
-                if (!near && p.y > floor && !(HoundUp && d.Age > 0.3f && hound.Away(p) < 0.2f) && !(UnderSea && d.Age > 0.2f && SeaDogAt(p, 0.3f) != null) && (d.Age < 0.3f || !AirHit(p)) && d.Age < 7) continue;
+                if (!near && p.y > floor && !(HoundUp && d.Age > 0.3f && hound.Away(p) < 0.2f) && !(UnderSea && d.Age > 0.2f && SeaDogAt(p, 0.3f) != null) && !(d.Age > 0.2f && RivalAt(p, 0.4f)) && (d.Age < 0.3f || !AirHit(p)) && d.Age < 7) continue;
                 d.T.position = p; Boom(d, p, floor, near); return;
             }
             d.T.SetPositionAndRotation(was + d.V * dt, Quaternion.LookRotation(d.V));
@@ -101,7 +102,7 @@ namespace PocketPet
             d.On = false; d.Tail.emitting = false; d.T.gameObject.SetActive(false); float far = (at - Rig.Cam.transform.position).magnitude; if (d.Age >= 7 && !near) { Flames.Blast(at, 0.6f, -60); return; }
             if (near && d.To != null && d.To.Alive) { d.To.Hit?.Invoke(at); return; }
             var low = at; low.y = 0; if (at.y < floor + 3 && at.y < 3 && FlySurface(low) == 1) { SuitSplash(at, 2.2f); PlayClip(CarSound.Any("thud"), Mathf.Clamp01(0.7f - far / 700)); return; }
-            if (HoundUp && hound.Away(at) < 2.5f) HoundHit(at, 26, HurtBy.Splinter);
+            if (RivalAt(at, 2)) HurtRival(at, 34); if (HoundUp && hound.Away(at) < 2.5f) HoundHit(at, 26, HurtBy.Splinter);
             if (InMine) { PitBlast(at, 4.2f, 170, 0.8f, 0.9f); return; }
             // In town it's as real as any other explosion; out in the hills there's nobody to hurt.
             if (Town.World.Contains(new Vector2(at.x, at.z)) && !Dunes.OnSand(at) && at.y < floor + 6 && floor < 1.5f) Blow(at, 7, 150, true, 1.15f);

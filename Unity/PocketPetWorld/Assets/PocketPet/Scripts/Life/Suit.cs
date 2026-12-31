@@ -162,6 +162,13 @@ namespace PocketPet
             var t = new GameObject(p.Name).transform; t.SetParent(on, false); t.localPosition = p.Lift; Shapes_(p, t, n => n == "Glow" || n == "Hot" ? lit : Paint("stand", Extra + n, 0)); return t;
         }
 
+        /// A single piece of a suit by itself, the way it's made: its joint at zero, and hanging down from there.
+        public static Transform Piece(int which, string part, Transform on, Material lit)
+        {
+            var kind = SuitKind.Of(which); var prefab = Catalog.Find(kind.Model); if (prefab == null) return null; var t = new GameObject(part).transform; t.SetParent(on, false); var go = Instantiate(prefab); go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity); MeshRenderer got = null; foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true)) if (r.name == part) got = r;
+            if (got != null) { var list = got.sharedMaterials; for (int i = 0; i < list.Length; i++) if (list[i] != null) { string n = list[i].name.Split(' ')[0].Split('.')[0]; list[i] = n == "Glow" || n == "Hot" ? lit : Paint(kind.Id, n, which); } got.sharedMaterials = list; var turn = got.transform.rotation; var size = got.transform.lossyScale; got.transform.SetParent(t, false); got.transform.localPosition = Vector3.zero; got.transform.localRotation = turn; got.transform.localScale = size; } Destroy(go); return t;
+        }
+
         static Material soft, haze;
         /// Light that's thick in the middle and gone at the edges: jets, vapor and the Splinters' tails.
         public static Material Soft(bool adds = true)
