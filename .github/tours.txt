@@ -1,8 +1,5 @@
 weststeps
 westdrive
-weststudio
-westlook
-story4
-story16
-storyjob4
-# West in small steps, landings, movie sets
+westmem
+westroads
+# [alongside] pieces beside the game
