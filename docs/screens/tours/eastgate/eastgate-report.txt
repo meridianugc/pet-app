@@ -1,5 +1,5 @@
-the field went up in 907 ms
-shapes 879, triangles 728523, solids 273, tops 190
+the field went up in 959 ms
+shapes 879, triangles 728539, solids 273, tops 190
 1440-front: 0 crew, 3 fps
 1441-hall-through-glass: 0 crew, 3 fps
 1442-gates: 4 crew, 3 fps
