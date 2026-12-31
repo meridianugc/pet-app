@@ -1,4 +1,4 @@
-Vienna built in 111.9 s, longest frame 2013 ms, 2.24 GB used, 711 MB reserved
+Vienna built in 80.2 s, longest frame 1546 ms, 2.27 GB used, 716 MB reserved
     39 of 39 doors, counters and map spots can be reached
     spot Stephansdom: -72,-50
     spot Graben: -140,-57
@@ -34,7 +34,7 @@ ok    music
 ok    up again, in the aisle
 ok    the box has a floor
 ok    Valerie introduces you
-FAIL  the ball: seats gone, seven couples
+FAIL  the ball: seats gone, seven couples (here True, mode 2, stalls False, 14 dancers, floor open False)
 ok    you're waltzing
 ok    and back on your feet
 ok    the seats are back
@@ -44,5 +44,5 @@ ok    Druckkammer: you move to the beat
 ok    the party stays behind
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.38 GB used, 786 MB reserved at the end, worst street step 1010 ms
+2.44 GB used, 800 MB reserved at the end, worst street step 988 ms
 FAILED: 1
