@@ -6,13 +6,13 @@ using UnityEngine.UI;
 
 namespace PocketPet
 {
-    /// Act 2 of the armored suit story, "Wings": Ines is in the lab under the cliff, and the suit is learning to fly. Eight
+    /// The armored suit story once you're out of the mine. Act 2, "Wings": Ines is in the lab under the cliff, and the suit is learning to fly. Eight
     /// missions, 7 to 14. She starts them, from the lab or over the phone, so they work from any home. Leave one halfway
     /// and it waits at its beginning.
     public partial class Life
     {
         class Wing { public string Name, Icon, Sub, End; }
-        const int WingFirst = 7, WingLast = 14;
+        const int WingFirst = 7, WingLast = 18;
         static readonly Wing[] Wings =
         {
             new Wing { Name = "Something lighter", Icon = "wrench", Sub = "Ines has cleared the bench under the cliff", End = "Sixty pounds instead of four hundred" },
@@ -23,6 +23,10 @@ namespace PocketPet
             new Wing { Name = "The bridge", Icon = "bridge-at-night", Sub = "A bus is halfway over the edge", End = "Twenty-three people walked home" },
             new Wing { Name = "Sunchaser", Icon = "sun", Sub = "Ines has drawn one that only does speed", End = "Two suits now" },
             new Wing { Name = "Something with four legs", Icon = "desert", Sub = "Your salt cell is moving, out in the dunes. You're not", End = "He's been building them the whole time" },
+            new Wing { Name = "Loose in the city", Icon = "warning", Sub = "There's one in Maple City, and it's eating a taxi", End = "Box one of four" },
+            new Wing { Name = "Lights out", Icon = "crescent-moon", Sub = "Ines has made one that nobody can see", End = "They never knew you were there" },
+            new Wing { Name = "Three boxes", Icon = "delivery-truck", Sub = "A black truck leaves Maple City tonight", End = "Three boxes, by the water" },
+            new Wing { Name = "Berth four", Icon = "ship", Sub = "Dray is showing off at the Port of Silver Bay", End = "Number thirty-nine is still down there" },
         };
         static Wing WingOf(int m) => Wings[m - WingFirst];
         static readonly Who CasimirDray = new Who { Id = "casimir", Name = "Casimir Dray", Model = "Suit_Male", Skin = 0, Hair = 6, Top = 1, Bottom = 1, Color = "#8E9AA6", Voice = 3, Pitch = 0.9f, Rate = 0.86f },
@@ -51,7 +55,7 @@ namespace PocketPet
         /// Everything a mission put in the world goes away.
         void WingTidy()
         {
-            if (wingHeld != null) Destroy(wingHeld.gameObject); wingHeld = null; if (wingRoot != null) { foreach (var f in wingRoot.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null && f.sharedMesh.name == Kit.KitMesh) Destroy(f.sharedMesh); Destroy(wingRoot.gameObject); }
+            LooseAway();             if (wingHeld != null) Destroy(wingHeld.gameObject); wingHeld = null; if (wingRoot != null) { foreach (var f in wingRoot.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null && f.sharedMesh.name == Kit.KitMesh) Destroy(f.sharedMesh); Destroy(wingRoot.gameObject); }
             wingRoot = null; railRush = 0; railStop = null; railWait = Mathf.Min(railWait, 60); suitPinned = false; if (suit != null) { suit.Carry = 0; } suitLifts = false; GoalBar(-1, default);
         }
         Transform WingRoot { get { if (wingRoot == null) { wingRoot = new GameObject("Mission").transform; wingRoot.SetParent(transform, false); } return wingRoot; } }
@@ -96,7 +100,7 @@ namespace PocketPet
             float from = Time.time;
             while (true)
             {
-                wingLost = null; WingTidy(); yield return m == 7 ? Lighter() : m == 8 ? OffTheCliff() : m == 9 ? RingRun() : m == 10 ? TheFire() : m == 11 ? TheName() : m == 12 ? TheBridge() : m == 13 ? TheSunchaser() : FourLegs(); if (!WingLost) break;
+                wingLost = null; WingTidy(); yield return m == 7 ? Lighter() : m == 8 ? OffTheCliff() : m == 9 ? RingRun() : m == 10 ? TheFire() : m == 11 ? TheName() : m == 12 ? TheBridge() : m == 13 ? TheSunchaser() : m == 14 ? FourLegs() : m == 15 ? LooseInTown() : m == 16 ? LightsOut() : m == 17 ? ThreeBoxes() : BerthFour(); if (!WingLost) break;
                 string why = wingLost; wingLost = null; workOn = false; goalAt = null; Goal("clapper-board", "Once more, from the start"); yield return Tell(Ines, why); yield return PitWait(1);
             }
             WingTidy(); if (Save.suits.next == m) Save.suits.next = m + 1; if (!Shooting) Save.Write(); goalAt = null; StoryChip(false); Sfx("jingle_skill", 0.6f); Hud.Say(WingOf(m).Name + ". " + WingOf(m).End, Hud.Gold, 4.2f); yield return PitWait(3); wingCallAt = 40; StopWing();
@@ -136,8 +140,8 @@ namespace PocketPet
         /// Into the suit, wherever it is: in the lab, on the drive, or called to where you are.
         IEnumerator Suited(int which = 0)
         {
-            if (suitOn && (which == 0 || SuitIs == which)) yield break; Goal("shield", which == 2 ? "Take Sunchaser out of its case" : "Get into the suit. You can call it from your phone");
-            while (!(suitOn && !LabBusy && (which == 0 || SuitIs == which)) && !WingLost) { if (suitOn) goalAt = null; else goalAt = which == 2 ? LabCase(2, out _) : suit != null ? suit.transform.position : Manor.Rotunda; yield return null; }
+            if (suitOn && (which == 0 || SuitIs == which)) yield break; Goal("shield", which >= 2 ? "Take " + SuitKind.Of(which).Name + " out of its case, or call it" : "Get into the suit. You can call it from your phone");
+            while (!(suitOn && !LabBusy && (which == 0 || SuitIs == which)) && !WingLost) { if (suitOn) goalAt = null; else goalAt = which >= 2 && Lab.Yours ? LabCase(which, out _) : suit != null ? suit.transform.position : Manor.Rotunda; yield return null; }
         }
 
         IEnumerator FlyTo(string icon, string text, Vector3 at, float near, Func<bool> also = null) { Goal(icon, text); goalAt = at; while (!WingLost && !(suitOn && (suitFly.Pos - at).magnitude < near && (also == null || also()))) { if (!suitOn) goalAt = suit != null ? suit.transform.position : at; else goalAt = at; yield return null; } }

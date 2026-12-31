@@ -24,7 +24,9 @@ namespace PocketPet
 
         /// Set by the suit you're in: the Saltfire does 200 miles an hour, and a little more on the way down.
         public float Top = 90, Dive = 112, Plunge = 30, Quick = 1, DiveCools, Warm = 1;
-        public void Be(SuitKind k) { Top = k.Top; Dive = k.Dive; Plunge = k.Plunge; Quick = k.Quick; DiveCools = k.DiveCools; Warm = k.Warm; }
+        /// Jets out, on purpose: it glides, and steers, and comes down softly. Only a suit made for it can.
+        public bool Hush, Quiet; bool sprung;
+        public void Be(SuitKind k) { Hush = k.Hush; Quiet &= Hush; Top = k.Top; Dive = k.Dive; Plunge = k.Plunge; Quick = k.Quick; DiveCools = k.DiveCools; Warm = k.Warm; }
         public const float ToMph = 2.237f, Ceiling = 900;
         const float Walk = 2.4f, Run = 7.5f, Drift = 15, G = 9.81f, Glide = 24;
 
@@ -33,7 +35,7 @@ namespace PocketPet
         public float Speed => Vel.magnitude;
         public bool Aloft => Now != Way.Stand;
 
-        public void Stand(Vector3 at, float yaw) { Pos = at; Yaw = yaw; Vel = Vector3.zero; Pitch = Bank = Thrust = Stagger = 0; Now = Way.Stand; Lifted = Landed = TooHot = Cooled = Opened = false; }
+        public void Stand(Vector3 at, float yaw) { Pos = at; Yaw = yaw; Vel = Vector3.zero; Pitch = Bank = Thrust = Stagger = 0; Quiet = false; Now = Way.Stand; Lifted = Landed = TooHot = Cooled = Opened = false; }
         /// Straight into the air at this speed (the test tour).
         public void Throw(Vector3 at, Vector3 v) { Pos = at; Vel = v; Now = v.magnitude > 30 ? Way.Cruise : Way.Hover; Yaw = v.sqrMagnitude > 1 ? Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg : Yaw; Locked = false; }
         public void Add(float heat) { Heat = Mathf.Min(1, Heat + heat * Warm); }
@@ -43,14 +45,16 @@ namespace PocketPet
         {
             Stagger = Mathf.Max(0, Stagger - dt); if (Stagger > 0) { h.Stick = Vector2.zero; h.Rim = h.Up = h.Down = false; }
             float push = 0; var flat = Quaternion.Euler(0, h.Yaw, 0);
+            // With the jets out the first push is legs: over a wall and off an edge without a sound. Pushed again, the jets light.
+            if (!h.Up) sprung = false; else if (Quiet && !Locked && !sprung) { sprung = true; if (Now == Way.Stand) { Now = Way.Hover; Vel = flat * Vector3.forward * 9 + Vector3.up * 8.5f; } else { Quiet = false; Lifted = true; } }
             if (Now == Way.Stand) push = OnFeet(dt, h, ground, water, flat);
-            else if (Locked) Falling(dt, h, ground, water);
+            else if (Locked || Quiet) Falling(dt, h, ground, water);
             else if (Now == Way.Hover) push = Hover(dt, h, ground, water, flat);
             else push = Cruise(dt, h);
             Thrust = Mathf.MoveTowards(Thrust, push, dt * (push > Thrust ? 4 : 2.2f));
             // The cell.
-            float v = Mathf.Clamp01(Speed / Top), make = Locked || Now == Way.Stand ? 0 : Now == Way.Cruise ? 0.012f + 0.042f * v * v * v + (h.Up ? 0.008f : 0) : 0.012f + (h.Up ? 0.014f : 0);
-            float lose = Now == Way.Stand ? 0.14f : Locked ? 0.1f : 0.016f; lose += cool * 0.16f; if (Now == Way.Cruise && Pitch < -20 && !Locked) lose += DiveCools;
+            float v = Mathf.Clamp01(Speed / Top), make = Locked || Quiet || Now == Way.Stand ? 0 : Now == Way.Cruise ? 0.012f + 0.042f * v * v * v + (h.Up ? 0.008f : 0) : 0.012f + (h.Up ? 0.014f : 0);
+            float lose = Now == Way.Stand ? 0.14f : Locked ? 0.1f : Quiet ? 0.05f : 0.016f; lose += cool * 0.16f; if (Now == Way.Cruise && Pitch < -20 && !Locked) lose += DiveCools;
             Heat = Mathf.Clamp01(Heat + (make * Warm - lose) * dt);
             if (!Locked && Heat >= 1 && Now != Way.Stand) { Locked = TooHot = true; }
             else if (Locked && (Heat < 0.55f || Now == Way.Stand && Heat < 0.8f)) { Locked = false; Cooled = true; }
@@ -62,9 +66,9 @@ namespace PocketPet
             Vel = Vector3.MoveTowards(new Vector3(Vel.x, 0, Vel.z), want, dt * 26); Pos += Vel * dt; Pitch = 0; Bank = Mathf.MoveTowards(Bank, 0, dt * 90);
             // Looking around turns you on the spot; walking, you face where you look.
             float off = Mathf.DeltaAngle(Yaw, h.Yaw); if (want.sqrMagnitude > 0.1f || Mathf.Abs(off) > 50) Yaw = Mathf.MoveTowardsAngle(Yaw, h.Yaw, dt * 300);
-            if (h.Up && !Locked || water) { Now = Way.Hover; Lifted = true; Vel += Vector3.up * 7; return 1; }
+            if (h.Up && !Locked && !Quiet || water) { Now = Way.Hover; Lifted = true; Vel += Vector3.up * 7; return 1; }
             // Off an edge higher than a truck: the jets catch you. Anything lower you just drop off.
-            if (ground < Pos.y - 2.3f) { Now = Way.Hover; Vel.y = 0; return 0.5f; }
+            if (ground < Pos.y - 2.3f) { Now = Way.Hover; Vel.y = 0; return Quiet ? 0 : 0.5f; }
             Pos.y = Mathf.MoveTowards(Pos.y, ground, dt * 9); if (ground > Pos.y) Pos.y = Mathf.Lerp(Pos.y, ground, 1 - Mathf.Exp(-dt * 20));
             return 0;
         }
@@ -105,10 +109,12 @@ namespace PocketPet
         void Falling(float dt, Hands h, float ground, bool water)
         {
             float high = Pos.y - ground, v = new Vector2(Vel.x, Vel.z).magnitude, yaw = v > 2 ? Mathf.Atan2(Vel.x, Vel.z) * Mathf.Rad2Deg : h.Yaw;
-            float off = Mathf.DeltaAngle(yaw, h.Yaw); yaw += Mathf.Clamp(off * 2.2f, -48, 48) * dt; v = Mathf.MoveTowards(v, Glide, dt * (v > Glide ? 5 : 3));
-            float sink = -Mathf.Lerp(30, 8, Mathf.InverseLerp(8, Glide, v)); if (high < 26) sink = Mathf.Max(sink, -Mathf.Lerp(8.5f, 26, high / 26));
+            float off = Mathf.DeltaAngle(yaw, h.Yaw); bool easy = Quiet && !Locked, slow = h.Down || h.Stick.y < -0.3f; float most = easy ? 72 : 48; yaw += Mathf.Clamp(off * 2.2f, -most, most) * dt;
+            // Out like a lamp on purpose, it's a real glider: look down and it goes faster, ask for down and it stands on its wings and drops.
+            float nose = easy ? Mathf.InverseLerp(4, 50, -h.Pitch) : 0, want = easy ? slow ? 7 : Mathf.Lerp(27, 56, nose) : Glide; v = Mathf.MoveTowards(v, want, dt * (v > want ? easy && slow ? 16 : 5 : easy ? 5 + nose * 12 : 3));
+            float sink = -Mathf.Lerp(30, 8, Mathf.InverseLerp(8, Glide, v)); if (easy) sink = h.Down ? -11 : -Mathf.Lerp(3.2f, 27, nose); if (high < 26) sink = Mathf.Max(sink, -Mathf.Lerp(easy ? 4.5f : 8.5f, 26, high / 26));
             Vel = Quaternion.Euler(0, yaw, 0) * Vector3.forward * v + Vector3.up * Mathf.MoveTowards(Vel.y, sink, dt * (Vel.y < sink ? 34 : 13)); Pos += Vel * dt;
-            Yaw = Mathf.MoveTowardsAngle(Yaw, yaw, dt * 160); Pitch = Mathf.MoveTowards(Pitch, -12, dt * 60); Bank = Mathf.Lerp(Bank, Mathf.Clamp(off, -35, 35), 1 - Mathf.Exp(-dt * 3));
+            Yaw = Mathf.MoveTowardsAngle(Yaw, yaw, dt * 160); Pitch = Mathf.MoveTowards(Pitch, easy ? -4 - nose * 34 : -12, dt * 60); Bank = Mathf.Lerp(Bank, Mathf.Clamp(off, -35, 35), 1 - Mathf.Exp(-dt * 3));
             if (water && high < 1.2f) { Vel.y = Mathf.Max(Vel.y, 2.5f); Heat = Mathf.Min(Heat, 0.5f); }      // the sea cools it at once
             else { if (Now == Way.Cruise) Now = Way.Hover; Touch(ground, water, true); }
         }

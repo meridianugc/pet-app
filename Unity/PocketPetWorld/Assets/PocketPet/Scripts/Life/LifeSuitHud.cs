@@ -9,7 +9,7 @@ namespace PocketPet
     /// the top. In the helmet there's the edge of the visor too, that glows as the cell heats up and cracks when you hit things.
     public partial class Life
     {
-        RectTransform suitUi, suitArrow; Text suitMph, suitFeet; Image suitHeat, suitHeatBack, suitGoArt, suitFireImg, suitUpImg, suitDownImg, suitFill; Button suitDoor; GameObject visorUi; VisorArt visorRim, visorCracks; readonly Image[] suitPips = new Image[24]; readonly List<Image> suitMarksUi = new List<Image>(); RectTransform suitAimDot;
+        RectTransform suitUi, suitArrow; Text suitMph, suitFeet; Image suitHeat, suitHeatBack, suitGoArt, suitFireImg, suitUpImg, suitDownImg, suitFill; Image hushImg; Button suitDoor; GameObject visorUi; VisorArt visorRim, visorCracks; readonly Image[] suitPips = new Image[24]; readonly List<Image> suitMarksUi = new List<Image>(); RectTransform suitAimDot;
         int suitWay = 1; Image strikeImg, guardImg, lanceImg, strikeArt, lanceFill, flareFill, hullRing, houndRing, houndRingBack; readonly List<Image> shotMarks = new List<Image>(); float suitMphShown, suitFeetShown;
 
         void BuildSuitHud()
@@ -35,6 +35,8 @@ namespace PocketPet
             Hud.RoundButton(suitUi, "camera", HudDark, Color.white, 100, () => SuitView(!suitInside), out var cam); AtCorner(cam, 97, 480, 46);
             // Hands, shield and flares, and the Lance, with a ring that fills while they come back.
             Hold("fist", 440, 97, 62, PressStrike, out strikeImg); strikeArt = strikeImg.transform.Find("Icon").GetComponent<Image>(); Hold("shield", 97, 345, 58, PressGuard, out guardImg); Hold("lance", 237, 415, 56, d => { if (d) FireLance(); }, out lanceImg);
+            // A suit that can go out like a lamp has that where the others have the Lance.
+            Hud.RoundButton(suitUi, "moon", HudDark, Color.white, 112, SuitHush, out hushImg); AtCorner(hushImg, 237, 415, 56);
             Image Fill(Image on, float size) { var r = RingPart("Ready ring", on.transform, Hud.Gold, size, 0.07f); r.type = Image.Type.Filled; r.fillMethod = Image.FillMethod.Radial360; r.fillOrigin = (int)Image.Origin360.Top; return r; } lanceFill = Fill(lanceImg, 108); flareFill = Fill(guardImg, 112);
             houndRingBack = RingPart("Hound back", suitUi, new Color(0, 0, 0, 0.3f), 104, 0.05f); houndRing = Fill(houndRingBack, 104); houndRing.color = Hud.Coral; houndRingBack.transform.SetAsFirstSibling(); houndRingBack.gameObject.SetActive(false);
             suitDoor = Hud.RoundButton(suitUi, "door", Hud.Mint, Hud.Ink, 108, LeaveSuit, out var door); AtCorner(door, 420, 255, 54);
@@ -60,6 +62,13 @@ namespace PocketPet
             suitUpHeld = suitDownHeld = false; if (suitUi != null) suitUi.gameObject.SetActive(false); if (visorUi != null) visorUi.SetActive(false); Hud.SetFight(false);
         }
 
+        /// Jets out, or in again.
+        void SuitHush()
+        {
+            var f = suitFly; if (!suitOn || !f.Hush || f.Locked) return; f.Quiet = !f.Quiet; Haptics.Hit(0.4f); PlayClip(AirSounds.Clip(f.Quiet ? "under_hiss" : "suit_light"), f.Quiet ? 0.35f : 0.6f);
+            if (f.Quiet && Save.First("hush")) Hud.Say("Jets out. It glides, and nobody hears it. Look down to go faster.", Hud.Gold, 4);
+        }
+
         static readonly Color SuitCool = Shapes.Hex("#FFC36B"), SuitHot = Shapes.Hex("#FF4B2B");
 
         void SuitHudTick(float dt)
@@ -69,10 +78,10 @@ namespace PocketPet
             bool blink = Mathf.Repeat(Time.time, 0.36f) < 0.18f; var hot = f.Locked ? blink ? SuitHot : Color.white : Color.Lerp(SuitCool, SuitHot, Mathf.InverseLerp(0.45f, 0.95f, f.Heat)); float fill = Mathf.Round(f.Heat * 200) / 200 * 0.75f;
             if (suitHeat.fillAmount != fill) suitHeat.fillAmount = fill; if (suitHeat.color != hot) suitHeat.color = hot;
             void Paint(Image i, bool on) { var c = on ? new Color(1, 0.66f, 0.28f, 0.9f) : HudDark; if (i.color != c) i.color = c; }
-            Paint(suitUpImg, suitUpHeld); Paint(suitDownImg, suitDownHeld); Paint(suitFireImg, suitAiming); On(suitDownImg.gameObject, f.Aloft); On(suitDoor.gameObject, SuitDoorOk());
+            Paint(suitUpImg, suitUpHeld); Paint(suitDownImg, suitDownHeld); Paint(suitFireImg, suitAiming); On(suitDownImg.gameObject, f.Aloft); On(lanceImg.gameObject, !f.Hush); On(hushImg.gameObject, f.Hush); if (f.Hush) { var hc = f.Quiet ? new Color(0.42f, 0.55f, 0.95f, 0.95f) : HudDark; if (hushImg.color != hc) hushImg.color = hc; } On(suitDoor.gameObject, SuitDoorOk());
             for (int i = 0; i < suitPips.Length; i++) { var c = i < Mathf.FloorToInt(splinters + 0.001f) ? Hud.Gold : new Color(1, 1, 1, 0.16f); if (suitPips[i].color != c) suitPips[i].color = c; }
 
-            var next = suitWay == 1 ? NextRaft() : null; bool dog = suitWay == 2; var goal = WingsOn && goalAt != null ? goalAt.Value : dog ? hound != null ? houndAt : HoundSpot : next != null ? next.At : suitDown ? Lab.Mouth : suitHome; var pic = Icons.Get(WingsOn && goalAt != null ? "aim" : dog ? "hound" : next != null ? "aim" : "home"); if (suitGoArt.sprite != pic) suitGoArt.sprite = pic; var to = Flat(goal - f.Pos);
+            var next = suitWay == 1 ? NextRaft() : null; bool dog = suitWay == 2; var goal = WingsOn && goalAt != null ? goalAt.Value : dog ? hound != null ? houndAt : HoundDen : next != null ? next.At : suitDown ? Lab.Mouth : suitHome; var pic = Icons.Get(WingsOn && goalAt != null ? "aim" : dog ? "hound" : next != null ? "aim" : "home"); if (suitGoArt.sprite != pic) suitGoArt.sprite = pic; var to = Flat(goal - f.Pos);
             suitArrow.localRotation = Quaternion.Slerp(suitArrow.localRotation, Quaternion.Euler(0, 0, -Mathf.DeltaAngle(suitYaw, Quaternion.LookRotation(to.sqrMagnitude > 1 ? to : Vector3.forward).eulerAngles.y)), 1 - Mathf.Exp(-dt * 8));
 
             FightHud();
@@ -99,7 +108,7 @@ namespace PocketPet
                 var sp = Rig.Cam.WorldToScreenPoint(at); if (sp.z < 0) { if (!edge) return false; sp = new Vector3(Screen.width - sp.x, -Screen.height, 1); } if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(suitUi, sp, null, out var p)) return false;
                 if (edge) { var r = suitUi.rect; p.x = Mathf.Clamp(p.x, r.xMin + 60, r.xMax - 60); p.y = Mathf.Clamp(p.y, r.yMin + 60, r.yMax - 60); } m.rectTransform.anchoredPosition = p; return true;
             }
-            bool show = HoundUp && houndNow != HoundIs.Wake && Place(houndRingBack, hound.Middle, false); On(houndRingBack.gameObject, show); if (show) { float far = (hound.Middle - Rig.Cam.transform.position).magnitude; houndRingBack.rectTransform.localScale = Vector3.one * Mathf.Clamp(34 / Mathf.Max(far, 1), 0.6f, 2.2f); Fill(houndRing, houndHp / HoundWhole); }
+            bool show = HoundUp && houndNow != HoundIs.Wake && Place(houndRingBack, hound.Middle, false); On(houndRingBack.gameObject, show); if (show) { float far = (hound.Middle - Rig.Cam.transform.position).magnitude; houndRingBack.rectTransform.localScale = Vector3.one * Mathf.Clamp(34 / Mathf.Max(far, 1), 0.6f, 2.2f); Fill(houndRing, houndHp / HoundFull); }
             // Missiles on their way to you, at the edge of the screen if they're behind.
             while (shotMarks.Count < houndShots.Count) { var m = RingPart("Incoming", suitUi, Hud.Coral, 58, 0.14f); RoundPart("Dot", m.transform, Hud.Coral, 14, Vector2.zero); m.transform.SetAsFirstSibling(); shotMarks.Add(m); }
             for (int i = 0; i < shotMarks.Count; i++) { bool live = i < houndShots.Count && houndShots[i].On && houndShots[i].After == null && Place(shotMarks[i], houndShots[i].T.position, true); On(shotMarks[i].gameObject, live); if (live) shotMarks[i].rectTransform.localScale = Vector3.one * (blink ? 1.25f : 1); }

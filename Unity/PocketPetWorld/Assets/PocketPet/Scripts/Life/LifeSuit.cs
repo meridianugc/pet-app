@@ -179,9 +179,9 @@ namespace PocketPet
 
             // The suit itself.
             suit.transform.SetPositionAndRotation(f.Pos, Quaternion.Euler(0, f.Yaw, 0)); var fwd = Quaternion.Euler(0, f.Yaw, 0); float along = Vector3.Dot(f.Vel, fwd * Vector3.forward);
-            suit.Now = f.Now == SuitFlight.Way.Stand ? Suit.Pose.Stand : f.Locked ? Suit.Pose.Fall : f.Now == SuitFlight.Way.Cruise ? Suit.Pose.Cruise : Suit.Pose.Hover;
-            suit.Heat = f.Heat; suit.Thrust = f.Thrust; suit.Pace = f.Now == SuitFlight.Way.Hover ? 0 : f.Speed; suit.Climb = f.Pitch; suit.Side = f.Bank + (f.Stagger > 0 ? Mathf.Sin(Time.time * 26) * 24 * f.Stagger : 0);
-            suit.Lean = Mathf.Clamp(along * 1.7f, -22, 40) + (f.Stagger > 0 ? Mathf.Sin(Time.time * 19) * 30 * f.Stagger : 0); suit.Open = f.Now == SuitFlight.Way.Cruise || f.Locked && f.Aloft ? 1 : f.Now == SuitFlight.Way.Hover ? 0.5f : 0; suit.Aim = Mathf.MoveTowards(suit.Aim, suitAiming || Time.time - splinterAt < 0.4f ? 1 : 0, dt * 5);
+            suit.Now = f.Now == SuitFlight.Way.Stand ? Suit.Pose.Stand : f.Quiet && !f.Locked && f.Speed > 16 ? Suit.Pose.Cruise : f.Locked || f.Quiet ? Suit.Pose.Fall : f.Now == SuitFlight.Way.Cruise ? Suit.Pose.Cruise : Suit.Pose.Hover;
+            suit.Heat = f.Quiet ? 0 : f.Heat; suit.Thrust = f.Thrust; suit.Pace = f.Now == SuitFlight.Way.Hover && !f.Quiet ? 0 : f.Speed; suit.Climb = f.Pitch; suit.Side = f.Bank + (f.Stagger > 0 ? Mathf.Sin(Time.time * 26) * 24 * f.Stagger : 0);
+            suit.Lean = Mathf.Clamp(along * 1.7f, -22, 40) + (f.Stagger > 0 ? Mathf.Sin(Time.time * 19) * 30 * f.Stagger : 0); suit.Open = f.Now == SuitFlight.Way.Cruise || (f.Locked || f.Quiet) && f.Aloft ? 1 : f.Now == SuitFlight.Way.Hover ? 0.5f : 0; suit.Aim = Mathf.MoveTowards(suit.Aim, suitAiming || Time.time - splinterAt < 0.4f ? 1 : 0, dt * 5);
             suit.Look = Mathf.DeltaAngle(f.Yaw, suitYaw); suit.LookUp = -suitTilt; suit.Dark = FlyDark; suit.Tick(dt);
             if (f.Now == SuitFlight.Way.Stand && f.Speed > 1) { suitStep += f.Speed * dt * 0.67f; if (suitStep > 1) { suitStep = 0; Sfx("impactPlate_light_000", 0.12f + f.Speed * 0.02f); } }
             suit.TorchWay = SuitAhead; SuitFightTick(dt); if (!suitOn || suit == null) return; HoundTick(dt);

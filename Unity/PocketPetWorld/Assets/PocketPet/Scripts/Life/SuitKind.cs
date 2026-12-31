@@ -25,6 +25,8 @@ namespace PocketPet
         public float Thin = 1, DiveCools;
         /// How fast the cell heats, and how many Splinters it carries.
         public float Warm = 1; public int Splinters = 12;
+        /// Its jets go out when you ask, and it glides without a sound. Cameras look straight through it; there's no room for a Lance.
+        public bool Hush;
         public string Model => "bl-" + Id; public string Sheet => "PocketPet/Suit/" + Id;
 
         static readonly SuitKind[] all =
@@ -33,7 +35,9 @@ namespace PocketPet
             new SuitKind { Name = "The Saltfire", Id = "saltfire" },
             // Built for one thing. Flat out it's a third faster, and the longer it falls the faster and cooler it gets.
             new SuitKind { Name = "Sunchaser", Id = "sunchaser", Top = 122, Dive = 176, Plunge = 56, Quick = 1.35f, Thin = 1.7f, DiveCools = 0.05f },
-            null, null, null, null, null,
+            // It carries next to nothing and it can go out like a lamp.
+            new SuitKind { Name = "Blackout", Id = "blackout", Top = 84, Dive = 104, Quick = 1.1f, Thin = 1.25f, Splinters = 4, Hush = true },
+            null, null, null, null,
         };
         public static SuitKind Of(int i) => i > 0 && i < all.Length && all[i] != null ? all[i] : all[1];
         public SuitKind Copy() => (SuitKind)MemberwiseClone();
@@ -48,7 +52,7 @@ namespace PocketPet
         public static readonly SuitPart[] All =
         {
             new SuitPart { Id = "cells", Name = "Hip cells", Good = "Heats up a third slower", Bad = "a little less nimble", Shapes = new[] { "CellL>ThighL", "CellR>ThighR" }, Lift = new Vector3(0, 0.62f, 0), Does = k => { k.Warm *= 0.66f; k.Quick *= 0.92f; } },
-            new SuitPart { Id = "racks", Name = "Shoulder racks", Good = "Twenty-four Splinters, not twelve", Bad = "a little slower", Shapes = new[] { "RackL>ShoulderL", "RackR>ShoulderR" }, Lift = new Vector3(0, -0.28f, 0), Does = k => { k.Splinters = 24; k.Top *= 0.96f; } },
+            new SuitPart { Id = "racks", Name = "Shoulder racks", Good = "Twice the Splinters", Bad = "a little slower", Shapes = new[] { "RackL>ShoulderL", "RackR>ShoulderR" }, Lift = new Vector3(0, -0.28f, 0), Does = k => { k.Splinters *= 2; k.Top *= 0.96f; } },
             new SuitPart { Id = "burners", Name = "Calf burners", Good = "Faster, and quicker off the mark", Bad = "runs hotter", Shapes = new[] { "BurnL>ShinL", "BurnR>ShinR" }, Lift = new Vector3(0, 1.02f, 0), Does = k => { k.Top *= 1.15f; k.Dive *= 1.08f; k.Quick *= 1.2f; k.Warm *= 1.2f; } },
             new SuitPart { Id = "slabs", Name = "Heavy plates", Good = "Takes nearly twice the beating", Bad = "slower", Shapes = new[] { "Slab>Chest", "SlabL>ThighL", "SlabR>ThighR" }, Lift = new Vector3(0, 0.28f, 0), Does = k => { k.Thin *= 0.55f; k.Top *= 0.9f; k.Quick *= 0.9f; } },
         };
