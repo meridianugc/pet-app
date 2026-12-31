@@ -490,7 +490,7 @@ namespace PocketPet
             }
             for (var steps = k.BuildSteps(f.Near.transform, "Wall parts", true, true); steps.MoveNext();) { f.Parts = k.Built.transform; yield return null; }
             f.Parts = null;
-            OwnMeshes(f, k.Built.transform); if (f.Frame != null) { var shade = k.Built.transform.Find("Shade"); if (shade != null) f.PartShades.Add(shade.GetComponent<Renderer>()); }
+            OwnMeshes(f, k.Built.transform); if (f.Frame != null) { foreach (Transform t in k.Built.transform) if (t.name == "Shade") f.PartShades.Add(t.GetComponent<Renderer>()); }
             Reach.Sort(k.Built.transform);
         }
 
