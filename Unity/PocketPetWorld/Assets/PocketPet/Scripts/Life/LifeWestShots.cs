@@ -184,7 +184,7 @@ namespace PocketPet
                 for (int i = 0; i < 40; i++) yield return null;
                 yield return snap(v.name, 3f);
                 if (OnlyShots == "westlook" || OnlyShots == "westla" || OnlyShots == "westvillage") note(HidRight());
-                note($"{v.name}: draws {draws.LastValue}, triangles {tris.LastValue}, {HeldMB()} MB held, {WestUp} pieces up ({took:0.0} s){(v.up || Town.Walkable(new Vector3(eye.x, 0, eye.z)) ? "" : ", nobody could stand here")}"); if (draws.LastValue > 4200 || tris.LastValue > 3300000) yield return WestWeigh(note, draws, tris);
+                note($"{v.name}: draws {draws.LastValue}, triangles {tris.LastValue}, {HeldMB()} MB held, {WestUp} pieces up ({took:0.0} s){(v.up || Town.Walkable(new Vector3(eye.x, 0, eye.z)) ? "" : ", nobody could stand here")}"); if (draws.LastValue > 4200 || tris.LastValue > 2850000) yield return WestWeigh(note, draws, tris);
             }
             if (OnlyShots == "westroads" || OnlyShots == "westcountry" || OnlyShots == "westshore" || OnlyShots == "westlife" || OnlyShots == "westcity" || OnlyShots == "westlots") { Rig.Mode = CameraRig.View.Overview; yield break; }
             if (OnlyShots == "westfreeways" || OnlyShots == "westfive") { Rig.Mode = CameraRig.View.Overview; yield break; }
