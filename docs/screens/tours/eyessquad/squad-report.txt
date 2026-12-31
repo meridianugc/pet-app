@@ -7,13 +7,13 @@ PASS  Harrow knows where they are
 PASS  Ruiz says yes  (5 of them)
 PASS  at Post Nine with four of them
 PASS  two people want a job
-PASS  you can talk to them  (handshake, Sato wants a job)
+PASS  you can talk to them  (handshake, Juno wants a job)
 PASS  they answer
 PASS  hired, and paid for  (6 on the payroll)
 PASS  six is all of them
 PASS  the dial for one of yours
 PASS  talking counts for something
-FAIL  Ruiz takes Boone's place  (Dalton, Imani)
+PASS  Ruiz takes Boone's place  (Dalton, Imani, Ruiz, Juno)
 PASS  Vance is on a cot
 PASS  you can sit with her  (red-heart)
 PASS  somebody's boots by the flagpole
@@ -21,7 +21,7 @@ PASS  you can stand there  (candle)
 PASS  out with four again, Vance too  (Dalton, Vance, Boone, Imani)
 PASS  Imani is bleeding
 PASS  Vance goes to her
-PASS  and gets her up  (back on day 10)
+PASS  and gets her up  (back on day 9)
 PASS  you can put your hands on it  (red-heart)
 PASS  Dalton gets up  (trust 51)
 PASS  Boone doesn't
@@ -42,7 +42,7 @@ PASS  quietly  (0 heard it)
 PASS  the door's open
 PASS  you can walk to the crate
 PASS  your gun's back  (gun out True)
-PASS  four or more who don't know  (6)
+FAIL  four or more who don't know  (0)
 PASS  there's a way out of the fort  (67 steps)
 PASS  out
 PASS  back at the post, and the bars are gone
