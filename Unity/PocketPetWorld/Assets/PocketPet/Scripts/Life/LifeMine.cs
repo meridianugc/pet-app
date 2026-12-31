@@ -13,6 +13,7 @@ namespace PocketPet
     [Serializable]
     public class MineSave
     {
+        public int level, lost;             // on the way up: gates behind you, and plates left on the floor
         public int next;                    // the mission you're up to
         public bool door;                   // the steel door has a hole in it
         public List<string> built = new List<string>();     // what's on the stand
@@ -55,9 +56,9 @@ namespace PocketPet
         {
             bool bags = Pit.next < 1; mineBusy = true; Hud.CloseModal(); yield return Curtain(1, 0.5f);
             mineFrom = You.transform.position; mineFace = You.transform.eulerAngles.y; mineGridWas = You.Grid; mineViewWas = Rig.Mode; mineBoundsWas = Rig.Bounds; mineNeeds = (float[])Save.needs.Clone(); mineHp = Mathf.RoundToInt(Save.hp); if (bags) yield return RoadOrNot();
-            mine = Workplace.Build(transform, "mine", new Vector3(4800, 0, 420)); WarLight.You = mine.Entry; WarLight.Begin(false, mine.War.Lamps); CameraRig.Cave = mine.MineCamera;
+            bool up = Pit.next == 5; mine = Workplace.Build(transform, up ? "climb" : "mine", new Vector3(4800, 0, up ? 820 : 420)); climbUsed = doorPunched = doorDown = false; muleDoorAt = -1; trail.Clear(); System.Array.Clear(gateHits, 0, gateHits.Length); WarLight.You = mine.Entry; WarLight.Begin(false, mine.War.Lamps); CameraRig.Cave = mine.MineCamera;
             You.Look.Rebuild(Save.body, Save.skin, Save.hair, 104, 103, 104, 1, 0); You.Hands?.Restart(); gunOut = false; fistsOn = false; Save.hp = Mathf.Max(Save.hp, 70);
-            if (Pit.door) { mine.MineDoorFalls(1); } mine.MineGate(false, true); FillMine(); ShowMule(); StepInto(mine, mine.MineNear(28, 34), 0); Rig.Bounds = new Rect(mine.O.x - 60, mine.O.z - 60, mine.W + 120, mine.D + 120);
+            if (!up) { if (Pit.door) mine.MineDoorFalls(1); mine.MineGate(false, true); FillMine(); ShowMule(); } StepInto(mine, up ? mine.MineNear(10, 15.9f) : mine.MineNear(28, 34), 0); Rig.Bounds = new Rect(mine.O.x - 60, mine.O.z - 60, mine.W + 120, mine.D + 120);
             for (int i = 0; i < 4; i++) yield return null; Resources.UnloadUnusedAssets(); mineBusy = false; StartPit();
         }
 
@@ -71,7 +72,7 @@ namespace PocketPet
 
         void CloseMine()
         {
-            if (mine == null) return; mineRun.Clear(); workOn = false; mineWatch = false; StoryChip(false); PutMineLoad(); if (mineMark != null) Destroy(mineMark.gameObject); mineMark = null; Show(mineUi, false);
+            if (mine == null) return; mineRun.Clear(); foreach (var f in foes.ToArray()) Remove(f); foes.Clear(); foeSkin.Clear(); lockFoe = null; gaveUpToast = false; FightMap.Stop(); FightMap.Exact = null; FightMap.ExactTops = null; WarLight.Moon = 1; workOn = false; mineWatch = false; StoryChip(false); PutMineLoad(); if (mineMark != null) Destroy(mineMark.gameObject); mineMark = null; Show(mineUi, false);
             foreach (var d in diggers) { if (d.Held != null) Destroy(d.Held); if (d.Look != null) Destroy(d.Look.gameObject); } diggers.Clear(); muleSkin = null; teo = ines = pike = null; NoMule(); if (mineCell != null) Destroy(mineCell.gameObject); mineCell = null;
             CameraRig.Cave = null; WarLight.End(); ShopIn = null; TakeDown(ref mine); You.Restyle(Save); You.Hands?.Restart(); You.ResetAll(); You.Cap = 1; crouched = false; if (mineNeeds != null) System.Array.Copy(mineNeeds, Save.needs, Mathf.Min(mineNeeds.Length, Save.needs.Length)); Save.hp = Mathf.Max(Save.hp, mineHp);
             You.Grid = mineGridWas; You.Place(mineFrom, mineFace); Rig.Mode = mineViewWas; Rig.Bounds = mineBoundsWas; Rig.FollowTarget = You.transform; Rig.Focus = mineFrom; Rig.Yaw = mineFace; Rig.Snap(); if (!Shooting) Save.Write();
@@ -128,7 +129,7 @@ namespace PocketPet
 
         // ---------- Their own light ----------
 
-        static MaterialPropertyBlock lampBlock; static readonly UnityEngine.Rendering.SphericalHarmonicsL2[] lampOne = new UnityEngine.Rendering.SphericalHarmonicsL2[1]; Renderer[] muleSkin; float muleLitAt;
+        static MaterialPropertyBlock lampBlock; static readonly UnityEngine.Rendering.SphericalHarmonicsL2[] lampOne = new UnityEngine.Rendering.SphericalHarmonicsL2[1]; Renderer[] muleSkin; float muleLitAt, gateLitAt;
         static void LightUp(Renderer[] skin, Vector3 at)
         {
             lampBlock ??= new MaterialPropertyBlock(); lampBlock.Clear(); lampOne[0] = WarLight.At(at); lampBlock.CopySHCoefficientArraysFrom(lampOne);
@@ -141,7 +142,8 @@ namespace PocketPet
                 if (left == 0) break; if (d.Look == null || Time.time < d.LitAt) continue; left--; d.LitAt = Time.time + (Flat(d.Look.transform.position - me).magnitude < 25 ? 0.1f : 0.4f);
                 if (d.Skin == null) { var l = new List<Renderer>(d.Look.GetComponentsInChildren<Renderer>(true)); if (d.Held != null) l.AddRange(d.Held.GetComponentsInChildren<Renderer>(true)); d.Skin = l.ToArray(); } LightUp(d.Skin, d.Look.transform.position);
             }
-            if (mule != null && Time.time > muleLitAt) { muleLitAt = Time.time + 0.15f; muleSkin ??= mule.GetComponentsInChildren<Renderer>(true); LightUp(muleSkin, mule.transform.position + mule.transform.forward * 0.8f); }
+            if (mine.Id == "climb" && Time.time > gateLitAt) { gateLitAt = Time.time + 0.1f; for (int i = 0; i <= mine.PitGates; i++) { var at = i < mine.PitGates ? mine.PitGateAt(i) : mine.Floored(mine.P0(62, 0, 113.8f)); if (Flat(at - me).magnitude < 24) LightUp(mine.GateSkin(i), at + Vector3.up * 0.5f + Flat(me - at).normalized * 0.7f); } }
+            if (mule != null && Time.time > muleLitAt) { muleLitAt = Time.time + 0.15f; muleSkin ??= mule.Skin; LightUp(muleSkin, mule.transform.position + (muleOn ? Vector3.zero : mule.transform.forward * 0.8f)); }
         }
 
         /// The guard who can see you now: in front of him, not too far, nothing in between. Bent low you're harder to see.
@@ -156,7 +158,7 @@ namespace PocketPet
         void MineTick(float dt)
         {
             if (mine == null) return; if (cuffed) You.Cap = 0; mine.MineTick(dt); WarLight.You = You.transform.position + Vector3.up; dt = Mathf.Min(dt, 0.1f); for (int i = 0; i < Save.needs.Length; i++) Save.needs[i] = Mathf.Max(Save.needs[i], 45); Save.hp = Mathf.Max(Save.hp, 40);
-            for (int i = 0; i < diggers.Count; i++) DiggerTick(diggers[i], dt); LampTick(); WatchTick(dt); if (mineBusy) return; PitTick(); MineButton(); MarkTick();
+            for (int i = 0; i < diggers.Count; i++) { var d = diggers[i]; DiggerTick(d, dt); if (d.Look != null && !d.Sit) { var p = d.Look.transform.position; p.y = mine.MineFloor(p); d.Look.transform.position = p; } } TrailTick(); DoorFallTick(dt); if (mine.War.Lamps != null) LampTick(); WatchTick(dt); if (mineBusy) return; PitTick(); MineButton(); MarkTick();
         }
 
         /// While you're carrying something you shouldn't, eyes on you fill the bar.
@@ -171,7 +173,7 @@ namespace PocketPet
         void MineButton()
         {
             bool near = workOn && !cuffed && !Hud.Busy && Hud.Walking && Flat(workAt - You.transform.position).magnitude < workReach; Show(mineUi, near); if (!near) return;
-            SetIcon(mineImg, ref minePic, workIcon, workWord); var cap = mineImg.transform.Find("Caption"); if (cap != null) cap.GetComponent<Text>().text = workWord; BigSpot(mineImg); mineImg.color = HudOn; mineRing.fillAmount = workHits > 1 ? workDone / (float)workHits : 0;
+            SetIcon(mineImg, ref minePic, workIcon, workWord); var cap = mineImg.transform.Find("Caption"); if (cap != null) cap.GetComponent<Text>().text = workWord; if (muleOn) AtCorner(mineImg, 300, 118, 64); else BigSpot(mineImg); mineImg.color = HudOn; mineRing.fillAmount = workHits > 1 ? workDone / (float)workHits : 0;
         }
 
         void MinePress()
@@ -206,21 +208,15 @@ namespace PocketPet
 
         // ---------- What's on the stand ----------
 
-        GameObject mule; readonly Dictionary<string, GameObject> muleParts = new Dictionary<string, GameObject>(); Material mulePaint, muleMetal, muleGlow;
+        MuleSuit mule;
         void ShowMule()
         {
-            if (mule == null)
-            {
-                var prefab = Catalog.Find("bl-mule"); if (prefab == null) { Debug.LogError("[PocketPet] The Mule's model is missing."); return; } var spot = mine.War.Spot("stand"); mule = Instantiate(prefab, mine.transform, false); mule.name = "The Mule"; mule.transform.SetPositionAndRotation(mine.O + spot + new Vector3(0, 0.12f, 0.35f), Quaternion.Euler(0, 180, 0)); foreach (var a in mule.GetComponentsInChildren<Animator>(true)) Destroy(a);
-                var tex = Resources.Load<Texture2D>("PocketPet/Suit/mule"); Material Make(float smooth, float metal) { var m = new Material(Shapes.Mat(Color.white, smooth)); if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", metal); if (tex != null) { if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex); m.mainTexture = tex; } return m; }
-                mulePaint = Make(0.35f, 0.1f); muleMetal = Make(0.55f, 0.7f); muleGlow = new Material(Shapes.Glow(Color.black));
-                foreach (var r in mule.GetComponentsInChildren<MeshRenderer>(true)) { var list = r.sharedMaterials; for (int i = 0; i < list.Length; i++) { string n = list[i] == null ? "Paint" : list[i].name.Split(' ')[0].Split('.')[0]; list[i] = n == "Metal" ? muleMetal : n == "Glow" || n == "Hot" ? muleGlow : mulePaint; } r.sharedMaterials = list; muleParts[r.name] = r.gameObject; }
-            }
-            foreach (var p in muleParts) p.Value.SetActive(Pit.built.Contains(p.Key)); MuleHeat(Pit.built.Contains("Back") && Pit.next > 3 ? 0.35f : 0);
+            if (mule == null) mule = MuleSuit.Build(mine.transform, mine.O + mine.War.Spot("stand") + new Vector3(0, 0.12f, 0.35f), 180);
+            foreach (string p in MuleSuit.PieceNames) mule.ShowPiece(p, Pit.built.Contains(p)); MuleShape(); MuleHeat(Pit.built.Contains("Back") && Pit.next > 3 ? 0.35f : 0);
         }
         /// The seams of it: black when it's cold, orange when the cell is in.
-        void MuleHeat(float k) { if (muleGlow != null) muleGlow.color = Color.Lerp(new Color(0.03f, 0.025f, 0.02f), new Color(1, 0.52f, 0.16f), k); }
-        void NoMule() { if (mule != null) Destroy(mule); mule = null; muleParts.Clear(); foreach (var m in new[] { mulePaint, muleMetal, muleGlow }) if (m != null) Destroy(m); mulePaint = muleMetal = muleGlow = null; }
-        void PutOn(string part, bool save = true) { if (!Pit.built.Contains(part)) Pit.built.Add(part); if (muleParts.TryGetValue(part, out var g)) { g.SetActive(true); Bullets.Burst(g.GetComponent<Renderer>().bounds.center, Vector3.up, Vector3.down, Bullets.Kind.Metal, 1.4f); } Sfx("metal_hit", 0.7f); }
+        void MuleHeat(float k) { if (mule != null) mule.Shine(k); }
+        void NoMule() { if (muleOn) MuleOff(); if (mule != null) Destroy(mule.gameObject); mule = null; muleSkin = null; }
+        void PutOn(string part, bool save = true) { if (!Pit.built.Contains(part)) Pit.built.Add(part); if (mule != null) { mule.ShowPiece(part, true); Bullets.Burst(mule.MiddleOf(part), Vector3.up, Vector3.down, Bullets.Kind.Metal, 1.4f); } Sfx("metal_hit", 0.7f); }
     }
 }

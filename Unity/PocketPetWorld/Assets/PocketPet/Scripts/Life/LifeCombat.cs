@@ -468,7 +468,7 @@ namespace PocketPet
         void FoesTick(float dt)
         {
             var me0 = YouAt;
-            bool hidden0 = InCar || HiddenAt(me0) && !ShopFight || Sniping;   // up on a roof, nobody down here can see you
+            bool hidden0 = InCar || HiddenAt(me0) && !ShopFight && !InMine || Sniping;   // up on a roof, nobody down here can see you
             for (int i = foes.Count - 1; i >= 0; i--)
             {
                 if (i >= foes.Count) continue;   // a knockout or arrest just cleared the street
@@ -696,7 +696,7 @@ namespace PocketPet
         }
 
         /// Outside it's the town; inside a tower it's the floor you're on (desks and walls block).
-        bool WalkableHere(Vector3 q) => Deployed && deployMap != null ? deployMap.Grid.Stand(q) && !WarCity.Wet(q) : InTower && Tower != null && Tower.Grid != null ? Tower.Grid.Walkable(HouseGrid.ToCell(q)) : UnderFight ? under.Grid.Walkable(HouseGrid.ToCell(q)) : ShopIn != null && ShopIn.Grid != null ? ShopIn.Grid.Walkable(HouseGrid.ToCell(q)) : Town.Walkable(q);
+        bool WalkableHere(Vector3 q) => InMine ? mine.Grid.Stand(q, 0.05f) : Deployed && deployMap != null ? deployMap.Grid.Stand(q) && !WarCity.Wet(q) : InTower && Tower != null && Tower.Grid != null ? Tower.Grid.Walkable(HouseGrid.ToCell(q)) : UnderFight ? under.Grid.Walkable(HouseGrid.ToCell(q)) : ShopIn != null && ShopIn.Grid != null ? ShopIn.Grid.Walkable(HouseGrid.ToCell(q)) : Town.Walkable(q);
 
         void HitFoe(Foe f, float dmg, Vector3 at, BodyParts.Part part = BodyParts.Part.Chest)
         {
@@ -752,7 +752,7 @@ namespace PocketPet
             if (lockFoe == f) lockFoe = null;
             if (f.Team == 1) { Save.wanted = Mathf.Min(5, Save.wanted + 1); Toast("Officer down! Wanted level " + Save.wanted + ".", true); }
             else if (Save.wanted == 1 && Random.value < 0.5f) Save.wanted = 2;
-            if (f.Team == 0) Save.heat = Mathf.Min(100, Save.heat + (quietShot || f.Held_ ? 1 : 3));
+            if (f.Team == 0 && !InMine) Save.heat = Mathf.Min(100, Save.heat + (quietShot || f.Held_ ? 1 : 3));
             if (f.Purse > 0) { Haul.Make(Town.transform, "bag", f.Pos + f.Body.transform.right * 0.6f, 40, f.Purse); f.Purse = 0; }
             f.Calm = false;
             SlowFinish(f);
@@ -792,6 +792,7 @@ namespace PocketPet
 
         void Hurt(float dmg, Vector3 at)
         {
+            if (muleOn) { MuleHurt(dmg, at); return; }
             if (suitOn) { SuitHurt(dmg, at); return; }
             if (InTank) { HurtRig(myTank, dmg * 1.5f, at); return; }
             if (InHeli) { HurtRig(myHeli, dmg * 1.2f, at); return; }
