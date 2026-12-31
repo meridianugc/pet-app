@@ -1,69 +1,69 @@
 stands at (-146.00, 12.03, -701.00) facing 180, blocked False
 PASS it's there
-on foot: 2.16 GB, engine 492 of 696 MB, scripts 129 of 235 MB, graphics 0 MB, town shapes 335 of 614 MB
-putting it on took 147 ms
+on foot: 2.16 GB, engine 486 of 664 MB, scripts 152 of 252 MB, graphics 0 MB, town shapes 335 of 614 MB
+putting it on took 242 ms
 PASS wearing it
-land and air map ready after 1 s, deck pictures work True
-PASS walks on the court: Stand at (-146.00, 12.03, -706.48), 4 mph, heat 0.00, ground 12.0
-PASS lifts off: Hover at (-146.00, 82.03, -706.61), 29 mph, heat 0.05, ground 12.0
-PASS cruises near 200 mph: Cruise at (632.55, 84.72, -257.12), 201 mph, heat 0.37, ground 0.0
-far view ready True, over the city 2.51 GB, engine 507 of 728 MB, scripts 206 of 249 MB, graphics 0 MB, town shapes 343 of 614 MB
-2410-city: Cruise at (410.54, 120.00, -171.13), 201 mph, heat 0.32, ground 0.0, draws 6494, triangles 4876k, 67 m clear
-2411-city-helmet: Cruise at (393.67, 95.00, -199.09), 201 mph, heat 0.32, ground 0.0, draws 7447, triangles 5115k, 41 m clear
-2412-turning: Cruise at (515.13, 100.00, 260.26), 201 mph, heat 0.32, ground 52.0, draws 4803, triangles 3959k, 54 m clear
-2413-diving: Cruise at (458.01, 18.18, -181.85), 249 mph, heat 0.32, ground 0.0, draws 2791, triangles 1994k, 33 m clear
-2414-coast-low: Cruise at (238.73, 9.00, -749.57), 201 mph, heat 0.32, ground -1.3, draws 4481, triangles 4483k, 12 m clear
-2415-mountains-helmet: Cruise at (-994.37, 230.00, 151.91), 201 mph, heat 0.32, ground 86.0, draws 1255, triangles 889k, 133 m clear
-fast rounds begin 2.63 GB, engine 515 of 752 MB, scripts 225 of 268 MB, graphics 0 MB, town shapes 299 of 614 MB
-  round 1 at (447, 150, -424): 201 mph, 2.57 GB, engine 525 of 752 MB, scripts 234 of 269 MB, graphics 0 MB, town shapes 284 of 614 MB, draws 3162, triangles 3323k
-  round 1 at (721, 150, 189): 201 mph, 2.68 GB, engine 555 of 752 MB, scripts 233 of 269 MB, graphics 0 MB, town shapes 251 of 614 MB, draws 2559, triangles 3238k
-  round 1 at (1391, 150, 206): 201 mph, 2.65 GB, engine 547 of 768 MB, scripts 237 of 269 MB, graphics 0 MB, town shapes 201 of 614 MB, draws 1337, triangles 1643k
-  round 1 at (2741, 150, 568): 201 mph, 2.46 GB, engine 513 of 768 MB, scripts 234 of 276 MB, graphics 0 MB, town shapes 90 of 614 MB, draws 213, triangles 130k
-  round 1 at (1603, 150, -227): 201 mph, 2.46 GB, engine 526 of 768 MB, scripts 249 of 276 MB, graphics 0 MB, town shapes 106 of 614 MB, draws 5503, triangles 5459k
-  round 1 at (421, 150, -566): 201 mph, 2.53 GB, engine 553 of 784 MB, scripts 224 of 288 MB, graphics 0 MB, town shapes 192 of 614 MB, draws 3710, triangles 3438k
-  round 1 at (-484, 150, -509): 201 mph, 2.60 GB, engine 538 of 800 MB, scripts 248 of 288 MB, graphics 0 MB, town shapes 160 of 614 MB, draws 1639, triangles 1700k
-  round 1 at (-675, 150, 90): 201 mph, 2.58 GB, engine 545 of 800 MB, scripts 235 of 288 MB, graphics 0 MB, town shapes 120 of 614 MB, draws 2519, triangles 2578k
-  round 1 at (-116, 150, 277): 201 mph, 2.60 GB, engine 557 of 800 MB, scripts 241 of 288 MB, graphics 0 MB, town shapes 93 of 614 MB, draws 4909, triangles 5079k
-  round 1: 2.553 GB on average
-  round 2 at (503, 150, -335): 201 mph, 2.60 GB, engine 565 of 800 MB, scripts 243 of 288 MB, graphics 0 MB, town shapes 138 of 614 MB, draws 1942, triangles 1984k
-  round 2 at (736, 150, 179): 201 mph, 2.70 GB, engine 563 of 800 MB, scripts 237 of 288 MB, graphics 0 MB, town shapes 184 of 614 MB, draws 2450, triangles 2989k
-  round 2 at (1377, 150, 207): 201 mph, 2.68 GB, engine 553 of 800 MB, scripts 250 of 288 MB, graphics 0 MB, town shapes 163 of 614 MB, draws 1429, triangles 1698k
-  round 2 at (2727, 150, 573): 201 mph, 2.46 GB, engine 521 of 800 MB, scripts 247 of 286 MB, graphics 0 MB, town shapes 92 of 614 MB, draws 245, triangles 197k
-  round 2 at (1606, 150, -225): 201 mph, 2.51 GB, engine 559 of 800 MB, scripts 210 of 285 MB, graphics 0 MB, town shapes 89 of 614 MB, draws 5368, triangles 5517k
-  round 2 at (423, 150, -566): 201 mph, 2.61 GB, engine 566 of 800 MB, scripts 239 of 288 MB, graphics 0 MB, town shapes 153 of 614 MB, draws 3722, triangles 3423k
-  round 2 at (-481, 150, -509): 201 mph, 2.57 GB, engine 552 of 800 MB, scripts 226 of 288 MB, graphics 0 MB, town shapes 129 of 614 MB, draws 1641, triangles 1701k
-  round 2 at (-675, 150, 89): 201 mph, 2.63 GB, engine 558 of 800 MB, scripts 233 of 288 MB, graphics 0 MB, town shapes 102 of 614 MB, draws 2488, triangles 2585k
-  round 2 at (-116, 150, 277): 201 mph, 2.62 GB, engine 560 of 800 MB, scripts 239 of 288 MB, graphics 0 MB, town shapes 86 of 614 MB, draws 4859, triangles 5080k
-  round 2: 2.580 GB on average
-  round 3 at (504, 150, -337): 201 mph, 2.70 GB, engine 568 of 800 MB, scripts 217 of 284 MB, graphics 0 MB, town shapes 161 of 614 MB, draws 1946, triangles 1983k
-  round 3 at (736, 150, 178): 201 mph, 2.76 GB, engine 581 of 824 MB, scripts 219 of 275 MB, graphics 0 MB, town shapes 191 of 614 MB, draws 2464, triangles 3031k
-  round 3 at (1377, 150, 207): 201 mph, 2.74 GB, engine 590 of 824 MB, scripts 215 of 275 MB, graphics 0 MB, town shapes 177 of 614 MB, draws 1428, triangles 1697k
-  round 3 at (2727, 150, 573): 201 mph, 2.51 GB, engine 546 of 824 MB, scripts 232 of 275 MB, graphics 0 MB, town shapes 93 of 614 MB, draws 245, triangles 197k
-  round 3 at (1606, 150, -225): 201 mph, 2.55 GB, engine 573 of 824 MB, scripts 223 of 262 MB, graphics 0 MB, town shapes 99 of 614 MB, draws 5971, triangles 5412k
-  round 3 at (423, 150, -566): 201 mph, 2.61 GB, engine 578 of 824 MB, scripts 247 of 272 MB, graphics 0 MB, town shapes 171 of 614 MB, draws 3759, triangles 3463k
-  round 3 at (-482, 150, -509): 201 mph, 2.61 GB, engine 574 of 824 MB, scripts 227 of 272 MB, graphics 0 MB, town shapes 149 of 614 MB, draws 1635, triangles 1698k
-  round 3 at (-675, 150, 89): 201 mph, 2.64 GB, engine 589 of 824 MB, scripts 233 of 272 MB, graphics 0 MB, town shapes 112 of 614 MB, draws 2480, triangles 2574k
-  round 3 at (-116, 150, 277): 201 mph, 2.68 GB, engine 585 of 824 MB, scripts 239 of 272 MB, graphics 0 MB, town shapes 95 of 614 MB, draws 5530, triangles 5071k
-  round 3: 2.622 GB on average
-  round 4 at (503, 150, -336): 201 mph, 2.69 GB, engine 591 of 824 MB, scripts 239 of 272 MB, graphics 0 MB, town shapes 143 of 614 MB, draws 1948, triangles 1963k
-  round 4 at (736, 150, 179): 201 mph, 2.78 GB, engine 586 of 824 MB, scripts 225 of 271 MB, graphics 0 MB, town shapes 193 of 614 MB, draws 2455, triangles 2999k
-  round 4 at (1377, 150, 207): 201 mph, 2.77 GB, engine 584 of 824 MB, scripts 238 of 271 MB, graphics 0 MB, town shapes 184 of 614 MB, draws 1423, triangles 1697k
-  round 4 at (2727, 150, 573): 201 mph, 2.48 GB, engine 547 of 824 MB, scripts 232 of 271 MB, graphics 0 MB, town shapes 94 of 614 MB, draws 245, triangles 197k
-  round 4 at (1606, 150, -225): 201 mph, 2.52 GB, engine 582 of 824 MB, scripts 227 of 270 MB, graphics 0 MB, town shapes 99 of 614 MB, draws 6007, triangles 5441k
-  round 4 at (423, 150, -566): 201 mph, 2.58 GB, engine 591 of 824 MB, scripts 208 of 273 MB, graphics 0 MB, town shapes 161 of 614 MB, draws 3746, triangles 3432k
-  round 4 at (-481, 150, -509): 201 mph, 2.60 GB, engine 585 of 824 MB, scripts 221 of 273 MB, graphics 0 MB, town shapes 131 of 614 MB, draws 1630, triangles 1702k
-  round 4 at (-675, 150, 89): 201 mph, 2.63 GB, engine 584 of 824 MB, scripts 227 of 273 MB, graphics 0 MB, town shapes 104 of 614 MB, draws 2482, triangles 2580k
-  round 4 at (-116, 150, 277): 201 mph, 2.64 GB, engine 587 of 824 MB, scripts 213 of 273 MB, graphics 0 MB, town shapes 97 of 614 MB, draws 5490, triangles 5053k
-  round 4: 2.608 GB on average
-PASS memory levels off, round after round: 2.63 GB at first, 2.553, 2.580, 2.622, 2.608 on average, 2.80 at most
-2418-city-four-slices: Cruise at (410.54, 120.00, -171.13), 201 mph, heat 0.32, ground 0.0, draws 6537, triangles 4963k, 0 m clear
-2419-helmet-four-slices: Cruise at (393.67, 95.00, -199.09), 201 mph, heat 0.32, ground 0.0, draws 7081, triangles 5269k, 0 m clear
-2416-night: Cruise at (410.54, 110.00, -171.13), 201 mph, heat 0.32, ground 0.0, draws 7066, triangles 5018k, 58 m clear
+land and air map ready after 4 s, deck pictures work True
+PASS walks on the court: Stand at (-146.00, 12.03, -706.49), 4 mph, heat 0.00, ground 12.0
+PASS lifts off: Hover at (-146.00, 82.73, -706.64), 29 mph, heat 0.05, ground 12.0
+PASS cruises near 200 mph: Cruise at (630.05, 85.41, -258.59), 201 mph, heat 0.37, ground 0.0
+far view ready True, over the city 2.60 GB, engine 504 of 728 MB, scripts 226 of 306 MB, graphics 0 MB, town shapes 309 of 614 MB
+2410-city: Cruise at (410.54, 120.00, -171.13), 201 mph, heat 0.32, ground 0.0, draws 6497, triangles 4882k, 67 m clear
+2411-city-helmet: Cruise at (393.67, 95.00, -199.09), 201 mph, heat 0.32, ground 0.0, draws 7409, triangles 5108k, 41 m clear
+2412-turning: Cruise at (515.13, 100.00, 260.26), 201 mph, heat 0.32, ground 52.0, draws 4875, triangles 4003k, 54 m clear
+2413-diving: Cruise at (458.01, 18.18, -181.85), 249 mph, heat 0.32, ground 0.0, draws 2658, triangles 1897k, 33 m clear
+2414-coast-low: Cruise at (238.73, 9.00, -749.57), 201 mph, heat 0.32, ground -1.3, draws 4490, triangles 4482k, 12 m clear
+2415-mountains-helmet: Cruise at (-994.37, 230.00, 151.91), 201 mph, heat 0.32, ground 86.0, draws 1219, triangles 874k, 133 m clear
+fast rounds begin 2.74 GB, engine 512 of 750 MB, scripts 250 of 288 MB, graphics 0 MB, town shapes 287 of 614 MB
+  round 1 at (447, 150, -424): 201 mph, 2.69 GB, engine 530 of 750 MB, scripts 256 of 291 MB, graphics 0 MB, town shapes 274 of 614 MB, draws 3156, triangles 3299k
+  round 1 at (721, 150, 189): 201 mph, 2.81 GB, engine 553 of 766 MB, scripts 256 of 296 MB, graphics 0 MB, town shapes 255 of 614 MB, draws 2541, triangles 3242k
+  round 1 at (1391, 150, 206): 201 mph, 2.70 GB, engine 555 of 782 MB, scripts 253 of 296 MB, graphics 0 MB, town shapes 197 of 614 MB, draws 1327, triangles 1639k
+  round 1 at (2741, 150, 568): 201 mph, 2.42 GB, engine 512 of 782 MB, scripts 253 of 301 MB, graphics 0 MB, town shapes 93 of 614 MB, draws 213, triangles 130k
+  round 1 at (1603, 150, -227): 201 mph, 2.53 GB, engine 526 of 782 MB, scripts 246 of 303 MB, graphics 0 MB, town shapes 93 of 614 MB, draws 5446, triangles 5529k
+  round 1 at (421, 150, -566): 201 mph, 2.60 GB, engine 559 of 782 MB, scripts 250 of 293 MB, graphics 0 MB, town shapes 158 of 614 MB, draws 3731, triangles 3457k
+  round 1 at (-484, 150, -509): 201 mph, 2.59 GB, engine 551 of 782 MB, scripts 252 of 289 MB, graphics 0 MB, town shapes 130 of 614 MB, draws 1635, triangles 1698k
+  round 1 at (-675, 150, 90): 201 mph, 2.65 GB, engine 554 of 782 MB, scripts 258 of 289 MB, graphics 0 MB, town shapes 97 of 614 MB, draws 2488, triangles 2608k
+  round 1 at (-116, 150, 277): 201 mph, 2.66 GB, engine 553 of 782 MB, scripts 264 of 289 MB, graphics 0 MB, town shapes 89 of 614 MB, draws 4918, triangles 5076k
+  round 1: 2.608 GB on average
+  round 2 at (503, 150, -336): 201 mph, 2.70 GB, engine 558 of 798 MB, scripts 266 of 293 MB, graphics 0 MB, town shapes 121 of 614 MB, draws 1926, triangles 1948k
+  round 2 at (736, 150, 179): 201 mph, 2.76 GB, engine 555 of 798 MB, scripts 262 of 306 MB, graphics 0 MB, town shapes 159 of 614 MB, draws 2454, triangles 3011k
+  round 2 at (1377, 150, 207): 201 mph, 2.70 GB, engine 561 of 798 MB, scripts 279 of 306 MB, graphics 0 MB, town shapes 126 of 614 MB, draws 1421, triangles 1690k
+  round 2 at (2727, 150, 573): 201 mph, 2.46 GB, engine 519 of 798 MB, scripts 244 of 309 MB, graphics 0 MB, town shapes 81 of 614 MB, draws 245, triangles 197k
+  round 2 at (1606, 150, -225): 201 mph, 2.58 GB, engine 557 of 798 MB, scripts 240 of 309 MB, graphics 0 MB, town shapes 85 of 614 MB, draws 5508, triangles 5456k
+  round 2 at (423, 150, -566): 201 mph, 2.64 GB, engine 557 of 798 MB, scripts 258 of 308 MB, graphics 0 MB, town shapes 151 of 614 MB, draws 3747, triangles 3439k
+  round 2 at (-481, 150, -509): 201 mph, 2.63 GB, engine 550 of 798 MB, scripts 269 of 310 MB, graphics 0 MB, town shapes 123 of 614 MB, draws 1639, triangles 1704k
+  round 2 at (-675, 150, 89): 201 mph, 2.66 GB, engine 559 of 798 MB, scripts 253 of 310 MB, graphics 0 MB, town shapes 80 of 614 MB, draws 2470, triangles 2597k
+  round 2 at (-116, 150, 277): 201 mph, 2.71 GB, engine 563 of 798 MB, scripts 257 of 310 MB, graphics 0 MB, town shapes 78 of 614 MB, draws 4866, triangles 5072k
+  round 2: 2.630 GB on average
+  round 3 at (503, 150, -336): 201 mph, 2.76 GB, engine 566 of 798 MB, scripts 258 of 310 MB, graphics 0 MB, town shapes 129 of 614 MB, draws 1935, triangles 1928k
+  round 3 at (736, 150, 178): 201 mph, 2.85 GB, engine 581 of 822 MB, scripts 271 of 310 MB, graphics 0 MB, town shapes 153 of 614 MB, draws 2464, triangles 3000k
+  round 3 at (1377, 150, 207): 201 mph, 2.78 GB, engine 586 of 822 MB, scripts 233 of 306 MB, graphics 0 MB, town shapes 147 of 614 MB, draws 1429, triangles 1698k
+  round 3 at (2727, 150, 573): 201 mph, 2.54 GB, engine 544 of 822 MB, scripts 242 of 305 MB, graphics 0 MB, town shapes 80 of 614 MB, draws 245, triangles 198k
+  round 3 at (1606, 150, -225): 201 mph, 2.67 GB, engine 571 of 822 MB, scripts 245 of 304 MB, graphics 0 MB, town shapes 103 of 614 MB, draws 6011, triangles 5490k
+  round 3 at (423, 150, -566): 201 mph, 2.72 GB, engine 581 of 822 MB, scripts 266 of 303 MB, graphics 0 MB, town shapes 160 of 614 MB, draws 3735, triangles 3434k
+  round 3 at (-481, 150, -509): 201 mph, 2.70 GB, engine 575 of 822 MB, scripts 275 of 285 MB, graphics 0 MB, town shapes 137 of 614 MB, draws 1637, triangles 1699k
+  round 3 at (-675, 150, 89): 201 mph, 2.73 GB, engine 586 of 822 MB, scripts 229 of 285 MB, graphics 0 MB, town shapes 104 of 614 MB, draws 2478, triangles 2581k
+  round 3 at (-116, 150, 277): 201 mph, 2.74 GB, engine 587 of 822 MB, scripts 235 of 285 MB, graphics 0 MB, town shapes 91 of 614 MB, draws 5524, triangles 5069k
+  round 3: 2.706 GB on average
+  round 4 at (503, 150, -336): 201 mph, 2.78 GB, engine 590 of 822 MB, scripts 239 of 285 MB, graphics 0 MB, town shapes 135 of 614 MB, draws 1938, triangles 1930k
+  round 4 at (736, 150, 179): 201 mph, 2.84 GB, engine 585 of 822 MB, scripts 239 of 284 MB, graphics 0 MB, town shapes 169 of 614 MB, draws 2453, triangles 2983k
+  round 4 at (1377, 150, 207): 201 mph, 2.76 GB, engine 583 of 822 MB, scripts 238 of 285 MB, graphics 0 MB, town shapes 142 of 614 MB, draws 1431, triangles 1683k
+  round 4 at (2727, 150, 573): 201 mph, 2.55 GB, engine 545 of 822 MB, scripts 233 of 285 MB, graphics 0 MB, town shapes 72 of 614 MB, draws 244, triangles 197k
+  round 4 at (1606, 150, -225): 201 mph, 2.66 GB, engine 577 of 822 MB, scripts 247 of 285 MB, graphics 0 MB, town shapes 99 of 614 MB, draws 6017, triangles 5463k
+  round 4 at (423, 150, -566): 201 mph, 2.72 GB, engine 587 of 822 MB, scripts 246 of 280 MB, graphics 0 MB, town shapes 153 of 614 MB, draws 3725, triangles 3428k
+  round 4 at (-481, 150, -509): 201 mph, 2.70 GB, engine 576 of 822 MB, scripts 239 of 285 MB, graphics 0 MB, town shapes 128 of 614 MB, draws 1637, triangles 1698k
+  round 4 at (-675, 150, 89): 201 mph, 2.74 GB, engine 584 of 822 MB, scripts 246 of 285 MB, graphics 0 MB, town shapes 105 of 614 MB, draws 2483, triangles 2582k
+  round 4 at (-116, 150, 277): 201 mph, 2.78 GB, engine 585 of 822 MB, scripts 234 of 285 MB, graphics 0 MB, town shapes 99 of 614 MB, draws 5496, triangles 5053k
+  round 4: 2.711 GB on average
+FAIL memory levels off, round after round: 2.74 GB at first, 2.608, 2.630, 2.706, 2.711 on average, 2.85 at most
+2418-city-four-slices: Cruise at (410.54, 120.00, -171.13), 201 mph, heat 0.32, ground 0.0, draws 6383, triangles 4907k, 0 m clear
+2419-helmet-four-slices: Cruise at (393.67, 95.00, -199.09), 201 mph, heat 0.32, ground 0.0, draws 7019, triangles 5247k, 0 m clear
+2416-night: Cruise at (410.54, 110.00, -171.13), 201 mph, heat 0.32, ground 0.0, draws 7058, triangles 5016k, 58 m clear
 PASS lands on a roof: Stand at (514.55, 60.60, 204.68), 0 mph, heat 0.16, ground 60.6, roof filed at 57.5, deck known True, 1.2 s
-PASS walks about up there: Hover at (517.54, 60.60, 212.88), 23 mph, heat 0.00, ground 3.6
+PASS walks about up there: Hover at (517.55, 60.60, 212.91), 23 mph, heat 0.00, ground 3.6
 PASS no getting out on a roof
-off the edge or at a wall: Cruise at (518.65, 60.60, 215.95), 41 mph, heat 0.00, ground 0.0
-PASS the jets catch you: Hover at (520.36, 60.60, 220.63), 0 mph, heat 0.00, ground 0.0
+off the edge or at a wall: Cruise at (518.66, 60.60, 215.97), 41 mph, heat 0.00, ground 0.0
+PASS the jets catch you: Hover at (520.37, 60.60, 220.66), 0 mph, heat 0.00, ground 0.0
 PASS a wall throws you back: Hover at (1120.30, 106.74, 156.19), 21 mph, heat 0.30, ground 0.0, wall at 195, crack 0.99
 PASS no way in at a walking pace: Hover at (1120.30, 106.74, 158.00), 0 mph, heat 0.32, ground 0.0
 PASS flat out it overheats in 15 to 45 s: 44 s
@@ -72,18 +72,24 @@ PASS a dive ends in a slam: Stand at (710.00, 0.00, -137.68), 0 mph, heat 0.23, 
 PASS walls stop you on foot: Stand at (691.38, 0.50, -167.04), 0 mph, heat 0.00, ground 0.5, building at (x:685.40, y:-177.60, width:12.30, height:6.80)
 PASS suitGoals targets: 7 of 9
   Splinters in the air 7
-PASS every Splinter finds its target: 7 hit of 7 marked, 2.1 s
-  draws 286, triangles 67k, 2.68 GB, engine 555 of 840 MB, scripts 217 of 272 MB, graphics 0 MB, town shapes 101 of 614 MB
+PASS every Splinter finds its target: 7 hit of 7 marked, 1.8 s
+  draws 284, triangles 67k, 2.81 GB, engine 553 of 840 MB, scripts 232 of 293 MB, graphics 0 MB, town shapes 101 of 614 MB
 PASS doesn't sink: Hover at (-150.00, 0.30, -900.00), 0 mph, heat 0.00, ground -1.3
-skimming: Cruise at (70.27, 4.00, -900.00), 201 mph, heat 0.16, ground -1.3
+skimming: Cruise at (83.88, 4.00, -900.00), 201 mph, heat 0.16, ground -1.3
 PASS the manor's glass stops you: Hover at (-160.35, 14.00, -743.00), 22 mph, heat 0.34, ground 12.1
 PASS the cliff stops you: Hover at (-146.00, 4.00, -764.40), 19 mph, heat 0.25, ground -1.3
 PASS comes round at the edge: Cruise at (95.54, 164.00, 2349.68), 201 mph, heat 0.94, ground 0.0
 PASS lands in the court: Stand at (-146.00, 12.03, -701.00), 0 mph, heat 0.00, ground 12.0
 PASS can get out here
 PASS out of it: you at (-146.00, 12.03, -702.60), suit at (-146.00, 12.03, -701.00), view 700
-back on foot: 2.45 GB, engine 561 of 840 MB, scripts 227 of 257 MB, graphics 0 MB, town shapes 199 of 614 MB
-after three more times: 2.53 GB, engine 593 of 840 MB, scripts 259 of 307 MB, graphics 0 MB, town shapes 229 of 614 MB
+back on foot: 2.45 GB, engine 552 of 840 MB, scripts 242 of 285 MB, graphics 0 MB, town shapes 198 of 614 MB
+after three more times: 2.50 GB, engine 582 of 840 MB, scripts 308 of 319 MB, graphics 0 MB, town shapes 219 of 614 MB
 PASS it's put away when you leave
-walked away: 2.53 GB, engine 551 of 840 MB, scripts 146 of 307 MB, graphics 0 MB, town shapes 296 of 614 MB
-ALL PASS
+walked away: 2.55 GB, engine 551 of 854 MB, scripts 162 of 351 MB, graphics 0 MB, town shapes 292 of 614 MB
+IN MEMORY, 2.55 GB, engine 551 of 854 MB, scripts 162 of 351 MB, graphics 0 MB, town shapes 292 of 614 MB
+  canvases 28 = 68 MB: _MainLightShadowmapTexture_#x#_Shado 4096x4096 depth 32.0, _CameraDepthAttachment_#x#_D#_SFloat 1311x603 depth 3.8, Picture with corners_#x#_B#G#R#_UFlo 1311x603 3.0, Corners softened_#x#_R#G#B#A#_UNorm_ 1311x603 3.0, Corners_#x#_R#G#B#A#_UNorm_Tex#D 1311x603 3.0, Last depth_#x#_R#_SFloat_Tex#D 1311x603 3.0, _CameraTargetAttachment_#x#_B#G#R#_U 1311x603 3.0, _SSAO_OcclusionTexture#_#x#_R#G#B#A# 1311x603 3.0, _StopNaNsTarget_#x#_B#G#R#_UFloatPac 1311x603 3.0, _EdgeTexture_#x#_D#_UNorm_S#_UInt_Te 1311x603 depth 3.0, _BlendTexture_#x#_R#G#B#A#_UNorm_Tex 1311x603 3.0, Grass map 512x512 depth 3.0, _BloomMipUp#_#x#_B#G#R#_UFloatPack#_ 655x301 0.8, _BloomMipDown#_#x#_B#G#R#_UFloatPack 655x301 0.8
+  pictures 375 = 206 MB: no name (kept twice) x65 19.8, no name x9 14.7, AvenirNext-Bold (kept twice) x3 9.0, male_casualsuit#_n x5 6.7, hair_short# x4 5.3, tree_c 5.3, male_casualsuit# x5 3.3, Splash Screen Unity Logo 2.7, skin_male 2.7, skin_female_dark 2.7, saltfire 2.7, skin_female 2.7, paint 2.7, skin_male_dark 2.7, stucco_n x2 1.7, tile_n x2 1.7, marble_n x2 1.7, sand_n x2 1.7, shingle_n x2 1.7, rock_n x2 1.7, siding_n x2 1.7, Medium# x6 1.5, grass_n 1.3, female_casualsuit#_n 1.3
+  shapes 23468 = 705 MB: kit mesh x17555 405.2, Body (kept twice) x31 53.3, Person_LOD# x36 33.1, fitting mesh x896 29.0, Near x29 24.2, no name x1950 24.2, Far woods x51 24.1, Street paint x602 16.4, Snow on the pines (kept twice) x268 10.7, Pines (kept twice) x268 10.7, Glass (kept twice) x31 7.8, Grove # # x21 6.7, ShibaInu (coat) 5.7, RoundedBox x657 5.6, Rocks 4.4, Wheel_FL (kept twice) x30 3.4, Wheel_RL (kept twice) x30 3.4, Wheel_RR (kept twice) x30 3.4, Wheel_FR (kept twice) x30 3.4, Interior (kept twice) x30 3.1, RoundedBox (kept twice) x47 1.9, Cabin (kept twice) 1.9, HeadLamps (kept twice) x30 1.9, ShibaInu (rounded) 1.7; 23468 hold something, 1247 MB if each takes whole 16 KB pages
+  sounds held open 83 = 8 MB: load_# x50 4.1, takeoff 2.8
+  things 118248, drawn 67202, solid 722, surfaces 6437, scripts 24362; counted in 92 ms
+1 FAILED
