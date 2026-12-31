@@ -53,7 +53,7 @@ namespace PocketPet
             yield return null;
             You.Look.Rebuild(Save.body, Save.skin, Save.hair, 111, 111, 104, 1, 0); You.Hands?.Restart(); ArmyKit.Hat(You.Look, ArmyKit.Helmet);
             issuedGun = IssuedGun(); if (!Save.guns.Contains(issuedGun)) { Save.guns.Add(issuedGun); Save.armyIssued = issuedGun; }
-            Save.gun = issuedGun; mag = -1; magGun = -1; yield return null;
+            Save.gun = issuedGun; if (Save.knives.Count == 0) { Save.knives.Add(0); Save.knife = 0; } mag = -1; magGun = -1; yield return null;
             SpawnSquad(); DeployCamera(0); DressDeployVest(); yield return null;
             if (landAs == 1) AtPost("helipad"); else if (landAs == 2) AloneSetUp(); else StartMission(ContractMission);
             // The street is on the graphics chip and in the light before you see it.
