@@ -70,7 +70,7 @@ namespace PocketPet
         }
 
         /// The spot on the color chart that stands for a surface seen from hundreds of metres away.
-        public static bool FarInk(Material m, out Material shared, out Vector2 at) => OnChart(Surf.Flat(m), out shared, out at);
+        public static bool FarInk(Material m, out Material shared, out Vector2 at) => OnChart(Surf.Flat(m, true), out shared, out at);
         public static void InkDry() { if (chartDirty) { chart.Apply(false); chartDirty = false; } }
 
         Part Of(Material m)
