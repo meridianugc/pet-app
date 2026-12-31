@@ -1,24 +1,24 @@
-before: 2336 MB
-  trip 1 at 120: 2369 MB, 342 pieces up
-  trip 1 at -100: 2129 MB, 401 pieces up
-  trip 1 at -500: 2137 MB, 441 pieces up
-  trip 1 at -900: 2073 MB, 445 pieces up
-  trip 1 at -1300: 2056 MB, 447 pieces up
-  trip 1 at -1700: 2032 MB, 303 pieces up
-trip 1: home with 2279 MB, the West is put away
-trip 2: home with 2323 MB, the West is put away
-trip 3: home with 2276 MB, the West is put away
-trip 4: home with 2283 MB, the West is put away
-trip 5: home with 2309 MB, the West is put away
-trip 6: home with 2327 MB, the West is put away
-trip 7: home with 2298 MB, the West is put away
-  trip 8 at 120: 2448 MB, 342 pieces up
-  trip 8 at -100: 2369 MB, 401 pieces up
-  trip 8 at -500: 2339 MB, 441 pieces up
-  trip 8 at -900: 2242 MB, 445 pieces up
-  trip 8 at -1300: 2230 MB, 447 pieces up
-  trip 8 at -1700: 2219 MB, 303 pieces up
-PASS  0 of 7908 shapes missing 
-trip 8: home with 2295 MB, the West is put away
-PASS  from trip 2 to 8 it grew -28 MB, most held 2455 MB
+before: 2345 MB
+  trip 1 at 120: 2388 MB, 343 pieces up
+  trip 1 at -100: 2145 MB, 402 pieces up
+  trip 1 at -500: 2156 MB, 444 pieces up
+  trip 1 at -900: 2105 MB, 447 pieces up
+  trip 1 at -1300: 2082 MB, 449 pieces up
+  trip 1 at -1700: 2056 MB, 304 pieces up
+trip 1: home with 2269 MB, the West is put away
+trip 2: home with 2293 MB, the West is put away
+trip 3: home with 2298 MB, the West is put away
+trip 4: home with 2310 MB, the West is put away
+trip 5: home with 2273 MB, the West is put away
+trip 6: home with 2338 MB, the West is put away
+trip 7: home with 2315 MB, the West is put away
+  trip 8 at 120: 2466 MB, 343 pieces up
+  trip 8 at -100: 2345 MB, 402 pieces up
+  trip 8 at -500: 2310 MB, 444 pieces up
+  trip 8 at -900: 2234 MB, 447 pieces up
+  trip 8 at -1300: 2233 MB, 449 pieces up
+  trip 8 at -1700: 2226 MB, 304 pieces up
+PASS  0 of 8233 shapes missing 
+trip 8: home with 2323 MB, the West is put away
+PASS  from trip 2 to 8 it grew 30 MB, most held 2466 MB
 no errors
