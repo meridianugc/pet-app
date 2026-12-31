@@ -334,8 +334,9 @@ namespace PocketPet
                 for (int tries = 0; tries < 12; tries++)
                 {
                     var p = me + Quaternion.Euler(0, Random.Range(0, 360f), 0) * Vector3.forward * Random.Range(45f, 60f);
-                    if (!StreetPoint(p, me.y, out var from) || Flat(from - me).magnitude < 30) continue;
-                    var cr = SpawnCruiser(from, Quaternion.LookRotation(Flat(me - from) + Vector3.forward * 1e-4f).eulerAngles.y, SwatModel, "van");
+                    var node = Town.NearestNode(p);
+                    if (node == null || (node.P - me).magnitude < 30) continue;
+                    var cr = SpawnCruiser(node.P, Quaternion.LookRotation(Flat(me - node.P) + Vector3.forward * 1e-4f).eulerAngles.y, SwatModel, "van");
                     cr.Swat = true;
                     Toast("SWAT is rolling in! An armored team is coming for you.", true);
                     break;

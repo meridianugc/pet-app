@@ -24,13 +24,6 @@ namespace PocketPet
         float cruiserClock;
         AudioSource siren;
 
-        /// The nearest spot on a street, at home and abroad. y: about how high you are, so it's not the bridge over you.
-        bool StreetPoint(Vector3 near, float y, out Vector3 at)
-        {
-            at = default; if (LandHere == null) { var n = Town.NearestNode(near); if (n != null) at = n.P; return n != null; }
-            EnsureRoadGraph(); if (CurbNear(near, out at, out _) < 0) return false; at.y = PocketPet.Town.GroundY(at.x, at.z, y); return true;
-        }
-
         void ChaseTick(float dt)
         {
             copSeen = false;
@@ -45,9 +38,10 @@ namespace PocketPet
                 for (int tries = 0; tries < 12; tries++)
                 {
                     var p = target + Quaternion.Euler(0, Random.Range(0, 360f), 0) * Vector3.forward * Random.Range(34f, 46f);
-                    if (!StreetPoint(p, target.y, out var at)) break;
-                    if (Flat(at - target).magnitude < 26) continue;
-                    SpawnCruiser(at, Quaternion.LookRotation(Flat(target - at) + Vector3.forward * 1e-4f).eulerAngles.y);
+                    var node = Town.NearestNode(p);
+                    if (node == null) break;
+                    if ((node.P - target).magnitude < 26) continue;
+                    SpawnCruiser(node.P, Quaternion.LookRotation(Flat(target - node.P) + Vector3.forward * 1e-4f).eulerAngles.y);
                     break;
                 }
             }
@@ -91,7 +85,6 @@ namespace PocketPet
                     next = pos + fwd * c.Speed * dt;
                     if (!Town.Walkable(next + fwd * 1.5f)) next = pos;
                 }
-                if (next.z < -5000) next.y = PocketPet.Town.GroundY(next.x, next.z, pos.y);
                 c.Car.Drive(next, Quaternion.Euler(0, yaw, 0), c.Speed, top < c.Speed - 1);
 
                 // The light bar.
