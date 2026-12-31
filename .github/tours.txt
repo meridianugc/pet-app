@@ -1,3 +1,4 @@
 wallscanwest6
+wallscanwest7
 westmem
-# falls walls, memory over the whole West
+# falls and lift walls, memory over the whole West
