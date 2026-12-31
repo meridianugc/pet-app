@@ -1,9 +1,1 @@
-eyesmonththreea
-eyesmonththreeb
-eyesmonthtwofew
-eyesfrontone
-eyesfronttwo
-eyesfrontthree
-eyesfrontfour
-eyesfrontfive
-eyesfrontsix
+eyesfrontviews
