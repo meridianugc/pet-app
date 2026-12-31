@@ -64,9 +64,9 @@ namespace PocketPet
         void RideTruck(float dt)
         {
             var v = Hud.Busy ? Vector2.zero : Hud.Stick.Value; float was = truck.Speed, go = Mathf.Clamp(v.y * 1.4f, -1, 1), turn = Mathf.Clamp(v.x * 1.4f, -1, 1); if (truckFlat) { go *= 0.45f; turn = Mathf.Clamp(turn + 0.22f, -1, 1); truckJolt = Mathf.Max(truckJolt, Mathf.Abs(truck.Speed) * 0.05f); }
-            MoveRig(truck, go, turn, dt); TruckWheels(turn, dt); if (Mathf.Abs(was) > 3.4f && Mathf.Abs(truck.Speed) < Mathf.Abs(was) * 0.5f) { truckScrapes++; truckJolt = 0.7f; PlayClip(CarSound.Any("crash"), 0.4f); Haptics.Hit(0.7f); }
+            if (lakeOn) MoveTruck(go, turn, dt); else MoveRig(truck, go, turn, dt); TruckWheels(turn, dt); if (Mathf.Abs(was) > 3.4f && Mathf.Abs(truck.Speed) < Mathf.Abs(was) * 0.5f) { truckScrapes++; truckJolt = 0.7f; PlayClip(CarSound.Any("crash"), 0.4f); Haptics.Hit(0.7f); }
             You.transform.position = truck.Pos + Vector3.up * 0.1f; if (truckSound != null) { float q = Mathf.Abs(truck.Speed) / 11; truckSound.pitch = Mathf.Lerp(truckSound.pitch, 0.62f + q * 0.75f + Mathf.Abs(go) * 0.12f, dt * 4); truckSound.volume = 0.22f + q * 0.2f; }
-            Ram(); TruckView(1 - Mathf.Exp(-dt * 4.2f));
+            if (lakeOn) ShoveCars(dt); else Ram(); TruckView(1 - Mathf.Exp(-dt * 4.2f));
         }
 
         void DriveTick(float dt)

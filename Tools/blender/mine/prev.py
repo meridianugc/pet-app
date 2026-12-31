@@ -2,7 +2,7 @@
 import sys, os, numpy as np, bpy
 from mathutils import Vector as V
 TILE = {l.split()[0]: float(l.split()[1]) for l in open(sys.argv[1] + '/looks.txt')}; G = {l.split()[0]: tuple(map(float, l.split()[2:5])) for l in open(sys.argv[1] + '/looks.txt')}
-bk, tl = sys.argv[1:3]; opt = dict(a.split('=') for a in sys.argv[3:]); w, h = map(int, opt.pop('size', '1200x560').split('x')); expo = float(opt.pop('expo', .55)); D = np.load('/tmp/mine_prev.npz'); T, N, AX, C, K, UV, LT, WAY, keys = (D[k] for k in ('T', 'N', 'AX', 'C', 'K', 'UV', 'light', 'way', 'keys')); WAY = WAY / (np.linalg.norm(WAY, axis=2, keepdims=True) + 1e-9); FOG = (.030, .024, .019)
+bk, tl = sys.argv[1:3]; opt = dict(a.split('=') for a in sys.argv[3:]); w, h = map(int, opt.pop('size', '1200x560').split('x')); expo = float(opt.pop('expo', .55)); D = np.load(opt.pop('from', '/tmp/mine_prev.npz')); T, N, AX, C, K, UV, LT, WAY, keys = (D[k] for k in ('T', 'N', 'AX', 'C', 'K', 'UV', 'light', 'way', 'keys')); WAY = WAY / (np.linalg.norm(WAY, axis=2, keepdims=True) + 1e-9); FOG = (.030, .024, .019)
 bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = 8; s.cycles.use_denoising = False; s.cycles.max_bounces = 0; s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = expo; lin = lambda c: np.where(c > .04045, ((c + .055) / 1.055) ** 2.4, c / 12.92)
 def mat(name, mapped):
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); n = nt.nodes.new; L = nt.links.new; o = n('ShaderNodeOutputMaterial'); e = n('ShaderNodeEmission'); L(e.outputs[0], o.inputs[0])

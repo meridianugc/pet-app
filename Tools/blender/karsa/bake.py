@@ -1,5 +1,5 @@
 """Lights Karsa once, for good, and writes it for the game: python3 bake.py <out folder> <tiles folder> [quick] [camp]
-("camp" does Dry Lake, camp.py, instead of the street; "road" the canyon in ../mine, which joins on to itself; "houses" the houses the whole city is made of, houses.py)
+("camp" does Dry Lake, camp.py, instead of the street; "road" the canyon in ../mine, which joins on to itself; "saltflat" the way out of the mine, there too; "houses" the houses the whole city is made of, houses.py)
 
 Walls, floors and ground get their light in one picture (map.png: colour = light from the sky and off other walls, alpha =
 how much of the sun arrives). Everything else carries the same four numbers at its corners. The game adds the sun itself,
@@ -11,7 +11,7 @@ from scipy import ndimage
 from PIL import Image
 import geo
 from geo import noise2, MATS
-place = next((__import__(q) for q in ('camp', 'houses', 'ground', 'marks', 'base', 'ridge', 'quay', 'front', 'road') if q in sys.argv), geo); build = place.build; MX = getattr(place, 'MX', 40)      # the game's x = MX - x
+place = next((__import__(q) for q in ('camp', 'houses', 'ground', 'marks', 'base', 'ridge', 'quay', 'front', 'road', 'saltflat') if q in sys.argv), geo); build = place.build; MX = getattr(place, 'MX', 40)      # the game's x = MX - x
 out = sys.argv[1]; quick = 'quick' in sys.argv; RAYS = 24 if quick else 128; SIZE = 1024 if quick else getattr(place, 'SIZE', 2048); DENS = .5 if quick else 1
 SUN = np.array([-.62, -.55, .36]); SUN /= np.linalg.norm(SUN); SUNC = getattr(place, 'SUNC', np.array([1, .72, .45]) * 3.4); AMAX = 3.2      # AMAX: what white means in the picture
 lin = lambda c: np.where(c > .04045, ((c + .055) / 1.055) ** 2.4, c / 12.92); enc = lambda c: np.where(c > .0031308, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055, c * 12.92)
@@ -57,7 +57,7 @@ def trace(job):
 
 # ---------- where each flat piece goes in the picture ----------
 def charts():
-    idx = np.flatnonzero(isMap); f = FN[idx]; hf = np.isin(np.array([keys[k][0] for k in K[idx]]), ['road', 'dirt', 'rock']); ax = np.where(hf, 2, AX[idx]); sg = np.sign(np.take_along_axis(f, ax[:, None], 1)[:, 0])
+    idx = np.flatnonzero(isMap); f = FN[idx]; hf = np.isin(np.array([keys[k][0] for k in K[idx]]), ['road', 'dirt', 'rock', 'saltfloor']); ax = np.where(hf, 2, AX[idx]); sg = np.sign(np.take_along_axis(f, ax[:, None], 1)[:, 0])
     off = np.where(hf, 0, np.round((T[idx].mean(1) * f).sum(1) * 50)); key = np.stack([K[idx], ax, sg, off, *(np.round(f * 40).T * ~hf)], 1); _, grp = np.unique(key, axis=0, return_inverse=True); L = []
     for g in range(grp.max() + 1):
         t = idx[grp == g]; a = ax[grp == g][0]; e = [(1, 2), (0, 2), (0, 1)][a]; P = T[t][:, :, e]
