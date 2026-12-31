@@ -1,18 +1,17 @@
 PASS  at Dry Lake
-INFO  camp 306632 triangles, 464 solids, memory -3 MB more than at home
-INFO  2601-gate: 289 draw calls, 421293 triangles
+INFO  camp 306632 triangles, 464 solids, memory -4 MB more than at home
+INFO  2601-gate: 290 draw calls, 424043 triangles
 INFO  2602-tents: 264 draw calls, 379685 triangles
 INFO  2603-shoot-house: 204 draw calls, 373629 triangles
-INFO  2604-road: 167 draw calls, 363777 triangles
-INFO  2605-compound: 141 draw calls, 283486 triangles
-INFO  2606-trail: 185 draw calls, 338160 triangles
+INFO  2604-road: 166 draw calls, 361029 triangles
+INFO  2605-compound: 132 draw calls, 243884 triangles
+INFO  2606-trail: 179 draw calls, 337791 triangles
 INFO  range: 24 hits, 24 shots, 0 hostages
 PASS  Shooting test can be finished  (score 100, 0 s)
 PASS  you hit most of them
 INFO  march 500 m, you 498, Dalton 458
 PASS  Night march can be finished  (score 100, 139 s)
-INFO  shoot house slow at (48.8, 0.0, 67.8), 10 of 10
-INFO  shoot house 24.4 s, 0 hits on you
+INFO  shoot house 23.9 s, 0 hits on you
 PASS  Shoot house can be finished  (score 100, 24 s)
 INFO  truck step 0 at 0 s, (96, 0, 36)
 INFO  truck step 1 at 6 s, (96, 0, 83)
@@ -23,10 +22,10 @@ INFO  truck step 5 at 31 s, (107, 0, 95)
 INFO  truck step 6 at 38 s, (123, 0, 63)
 INFO  truck: 1 scrapes, 6.4 s in the ambush
 PASS  Driving can be finished  (score 85, 44 s)
-INFO  Ortiz: blood 0.86, done 2
+INFO  Ortiz: blood 0.85, done 2
 INFO  Marsh: blood 0.93, done 2
 INFO  Lind: blood 0.88, done 2
-PASS  Medic field can be finished  (score 100, 58 s)
+PASS  Medic field can be finished  (score 100, 48 s)
 INFO  jump Falling at 8 s, (50, 918, 2)
 INFO  jump 5 landed 2.3 m off, hard False
 PASS  Day jump can be finished  (score 97, 0 s)
@@ -34,12 +33,12 @@ INFO  jump Falling at 8 s, (50, 918, 2)
 INFO  jump 6 landed 2.3 m off, hard False
 PASS  Night jump can be finished  (score 97, 0 s)
 INFO  raid step 0 at 0 s
-INFO  raid step 1 at 9 s
-INFO  raid step 2 at 24 s
-INFO  raid step 3 at 30 s
-INFO  raid stuck at (55.2, 0.0, 132.5) step 3
-INFO  raid 79 s, 0 paint on you, most at once 8
-PASS  Final raid can be finished  (score 100, 79 s)
+INFO  raid step 1 at 18 s
+INFO  raid step 2 at 26 s
+INFO  raid step 3 at 32 s
+INFO  raid stuck at (54.6, 0.0, 132.5) step 3
+INFO  raid 81 s, 3 paint on you, most at once 7
+PASS  Final raid can be finished  (score 76, 81 s)
 PASS  you have a day rate  ($690, Karsa pays $2760)
 PASS  home again where you left from  ((0.00, 0.00, 0.00))
 PASS  the camp is gone  (view 900)
