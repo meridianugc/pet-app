@@ -244,7 +244,7 @@ def ship():
     pipe([(87, 217, DECK), (87, 217, DECK + 4), (87, 217, DECK + 8)], .16, '#D8D2C2')
     for a, b_ in ((91, 86), (109, 104), (191, 212), (212, 226)): at(100, b_); wire(g(SX + beam_(np.array(float(a))) + .2, a, DECK + .6), g(EDGE + 1.6, b_, .5), .6, .045)
     # the ways up: an iron ladder at each end of the gangway side, where the rail has a gap
-    for q in (113, 166.5): ladder(80, EDGE + .2, 89, 215, EDGE + .2, q, 'E', DECK + 1.1)
+    for q, a, b in ((113, 89, 140), (166.5, 140, 215)): ladder(80, EDGE + .2, a, b, EDGE + .2, q, 'E', DECK + 1.1)      # each its own half: one roof takes one ladder
     PERCH.extend([(97.2, 119, DECK), (97.2, 131, DECK), (97.2, 146, DECK), (97.2, 158, DECK), (97.2, 175, DECK), (97.0, 188, DECK), (92.6, 112.5, DECK), (95.0, 103.5, DECK + 5.5)])
 def bird(x, y, z, s):
     "Corvus's mark: a bird with its wings up, in a ring"

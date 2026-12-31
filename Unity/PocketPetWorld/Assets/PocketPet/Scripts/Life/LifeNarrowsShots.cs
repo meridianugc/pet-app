@@ -86,10 +86,11 @@ namespace PocketPet
             {
                 for (int k = MonthOneJobs; k < MonthTwoJobs; k++)
                 {
+                    if (OnlyShots.EndsWith("few") && k != JobRoad && k != JobWalk) { Save.tourDone |= 1 << k; continue; }
                     var j = TourJobs[k]; float money = Save.money; int days = Save.tourDay, pics = 0, num = 2900 + (k - MonthOneJobs) * 10; Check(j.Name + " is on the table", TourOpen(k)); GoOnTour(k, j.Light == 1, false); yield return Until(() => !contractBusy && OnJob, 60); yield return Play(1.2f); Check(j.Name + " starts", OnJob && tourJob == k && OnPass, "you at " + At(You.transform.position) + ", " + foes.Count + " of them"); if (!OnJob) continue; yield return Still(num + "-" + j.Name.ToLowerInvariant().Replace(' ', '-')); Rig.Cam.enabled = false;
                     IEnumerator Pic(string n) { if (pics < 8) { pics++; yield return Still((num + pics) + "-" + n); } }
-                    float hot = 0, stuck = 0, stood = 0, held = 0; var last = You.transform.position; var done = new HashSet<string>(); int shots = 0; float nextShotAt = 0;
-                    for (float t = 0; t < 420 && !jobEnding && OnJob; t += Time.deltaTime)
+                    int backs = 0; float hot = 0, stuck = 0, stood = 0, held = 0; var last = You.transform.position; var done = new HashSet<string>(); int shots = 0; float nextShotAt = 0;
+                    for (float t = 0; t < (k == JobWalk ? 700 : 420) && !jobEnding && OnJob; t += Time.deltaTime)
                     {
                         if (Save.hp < 60) Save.hp = 100; var me = You.transform.position; if (contractBusy) { LetGo(); yield return null; continue; } if (jobStep == 0 || k == JobWalk) foreach (var f in foes) if (f.Calm) f.Wary = 0;
                         var alive = foes.Where(f => f.Team == 2 && f.Active && !f.Calm && !f.Leaving).ToList(); hot = alive.Count > 0 ? hot + Time.deltaTime : 0; if (hot > 7 && done.Add("fight")) { Face(alive.OrderBy(q => (q.Pos - me).sqrMagnitude).First().Pos, 0); yield return Pic("fight"); } if (hot > 13) { KillAll(); hot = 0; }
@@ -98,7 +99,7 @@ namespace PocketPet
                         if (lakeRide && truck != null)
                         {
                             if (truckHp < 120) truckHp = 420; if (jobStep == 1) { Hud.Stick.ShotThumb = null; if (Mathf.Abs(truck.Speed) < 1.3f) { if (done.Add("blown")) { Rig.Cam.enabled = true; yield return Pic("hit"); Rig.Cam.enabled = false; } scorePress?.Invoke(); } yield return null; continue; }
-                            var goal2 = RoadAt(RoadFar(truck.Pos) + 9).at; float off = Mathf.DeltaAngle(truck.Yaw, Quaternion.LookRotation(Flat(goal2 - truck.Pos)).eulerAngles.y); stood = Mathf.Abs(truck.Speed) < 0.2f ? stood + Time.deltaTime : 0; if (stood > 5) { Note("INFO  the truck stands at " + At(truck.Pos) + ", yaw " + truck.Yaw.ToString("0")); for (float b = 0; b < 1.6f; b += Time.deltaTime) { Push(new Vector2(-Mathf.Sign(off) * 0.6f, -1)); yield return null; } stood = 0; }
+                            var goal2 = RoadAt(RoadFar(truck.Pos) + 9).at; float off = Mathf.DeltaAngle(truck.Yaw, Quaternion.LookRotation(Flat(goal2 - truck.Pos)).eulerAngles.y); stood = Mathf.Abs(truck.Speed) < 0.2f ? stood + Time.deltaTime : 0; if (stood > 5) { Note("INFO  the truck stands at " + At(truck.Pos) + ", yaw " + truck.Yaw.ToString("0")); for (float b = 0; b < 1.6f; b += Time.deltaTime) { Push(new Vector2(backs % 2 == 0 ? 0.6f : -0.6f, -1)); yield return null; } for (float b = 0; b < 1.4f; b += Time.deltaTime) { Push(new Vector2(backs % 2 == 0 ? -0.5f : 0.5f, 0.7f)); yield return null; } backs++; stood = 0; }
                             float gap = lead != null && !lead.Dead ? lead.S - RoadFar(truck.Pos) : 99; Push(gap < 12 ? new Vector2(0, -0.2f) : new Vector2(Mathf.Clamp(off / 25, -0.7f, 0.7f), Mathf.Abs(off) > 50 ? 0.4f : 0.7f)); if (jobStep == 0 && lead != null && lead.S > blowS * 0.5f && done.Add("road")) yield return Pic("following"); yield return null; continue;
                         }
                         if (k == JobDrones && jobStep == 1 && DronesLeft > 0) { Hud.Stick.ShotThumb = null; var d = drones.First(q => !q.Falling); if ((d.T.position - me).magnitude < 26 && done.Add("drone")) { var v = d.T.position - Rig.Cam.transform.position; Face(d.T.position, -Mathf.Atan2(v.y, Flat(v).magnitude) * Mathf.Rad2Deg); yield return Pic("up-there"); } if (Time.time > nextShotAt && t > 20) { nextShotAt = Time.time + 1.1f; shots++; DroneShot(Rig.Cam.transform.position, d.T.position); } yield return null; continue; }

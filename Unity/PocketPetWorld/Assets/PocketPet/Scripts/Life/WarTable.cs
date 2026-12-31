@@ -56,9 +56,9 @@ namespace PocketPet
             // Leaning over the south side, a little to the right, so the card has room beside the tray.
             var mid = life.TableAt + new Vector3(0.62f, 0, 0.02f); eye = mid + new Vector3(0, 1.62f, -1.36f); look = Quaternion.LookRotation(mid - eye);
             var safe = Hud.SafeArea(root); Hud.RoundButton(safe, "close", new Color(0, 0, 0, 0.45f), Color.white, 84, () => life.Hud.CloseModal(), out var close); close.type = Image.Type.Simple; Ui.Place(close.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(24, -18), new Vector2(84, 84));
-            var day = Ui.Label("Day", safe, (life.MonthNow == 3 ? "Month three, day " : life.MonthNow == 2 ? "Month two, day " : "Day ") + Mathf.Min(life.TourToday, 30) + " of 30", 34, Color.white, true, TextAnchor.UpperLeft); Ui.Shadow(day, 0.6f, 2); Ui.Place(day.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(128, -36), new Vector2(400, 48));
+            var day = Ui.Label("Day", safe, (life.MonthNow == 3 ? "Month three, day " : life.MonthNow == 2 ? "Month two, day " : "Day ") + Mathf.Min(life.TourToday, 30) + " of 30", 34, Color.white, true, TextAnchor.UpperLeft); Ui.Shadow(day, 0.6f, 2); Ui.Place(day.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(128, -36), new Vector2(700, 48));
             card = Ui.Rect("Card", safe); Ui.Place(card, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-28, 0), new Vector2(430, 640)); Flags();
-            if (life.Save.tourTwo > 0) { var turn = Ui.Panel("Turn", safe, Dark, true); turn.type = Image.Type.Simple; Ui.Place(turn.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(36, 72), Vector2.one * 112); turn.gameObject.AddComponent<Button>().onClick.AddListener(Turn); turnArt = turn.rectTransform; TurnArt(); }
+            if (life.Save.tourTwo > 0) { var turn = Ui.Panel("Turn", safe, Dark, true); turn.type = Image.Type.Simple; Ui.Place(turn.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(250, 72), Vector2.one * 112); turn.gameObject.AddComponent<Button>().onClick.AddListener(Turn); turnArt = turn.rectTransform; TurnArt(); }
         }
         RectTransform turnArt;
         /// The city out of the tray and the mountains in, and back.
@@ -114,7 +114,7 @@ namespace PocketPet
         void LateUpdate()
         {
             if (life == null) return; came = Mathf.Min(1, came + Time.unscaledDeltaTime / 0.55f); float k = Mathf.SmoothStep(0, 1, came); var cam = life.Rig.Cam; cam.transform.SetPositionAndRotation(Vector3.Lerp(from, eye, k), Quaternion.Slerp(fromLook, look, k)); cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, 60, k); var size = root.rect.size;
-            foreach (var s in spots) { var v = cam.WorldToViewportPoint(s.At + Vector3.up * (s.Job >= 0 ? 0.16f : 0.1f)); s.T.anchoredPosition = new Vector2((v.x - 0.5f) * size.x, (v.y - 0.5f) * size.y); }
+            foreach (var s in spots) { var v = cam.WorldToViewportPoint(s.At + Vector3.up * (s.Job >= 0 ? 0.16f : 0.1f)); s.T.anchoredPosition = new Vector2((v.x - 0.5f) * size.x, (v.y - 0.5f) * size.y); if (s.T.gameObject.activeSelf) s.T.anchoredPosition = new Vector2(Mathf.Clamp(s.T.anchoredPosition.x, -size.x / 2 + 70, size.x / 2 - 70), Mathf.Clamp(s.T.anchoredPosition.y, -size.y / 2 + 84, size.y / 2 - 60)); }
         }
 
         void OnDestroy() { if (life == null) return; if (life.Table == this) life.Table = null; life.TableCamera(false); }

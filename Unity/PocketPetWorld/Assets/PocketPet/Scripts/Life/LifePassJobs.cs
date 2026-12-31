@@ -122,7 +122,7 @@ namespace PocketPet
 
         void RoadBlows()
         {
-            JobTo(1); lead.V = 0; lead.Dead = true; karsaFightAt = Time.time; var (at, way) = RoadAt(lead.S); var right = new Vector3(way.z, 0, -way.x); Blow(at, 6, 0, false, 2.1f); WarLight.Flash(at + Vector3.up * 2, 40, 34, 0.28f); truckJolt = 1; truck.Speed *= 0.5f; float side = karsa.Grid.Stand(at + right * 4.6f, 1.2f) ? 1 : -1; var p = at + right * side * 2.9f;
+            JobTo(1); lead.V = 0; lead.Dead = true; karsaFightAt = Time.time; var (at, way) = RoadAt(lead.S); var right = new Vector3(way.z, 0, -way.x); Blow(at, 6, 0, false, 2.1f); WarLight.Flash(at + Vector3.up * 2, 40, 34, 0.28f); truckJolt = 1; truck.Speed *= 0.5f; float side = karsa.Grid.Stand(at + right * 4.6f, 1.2f) ? 1 : -1; var p = at + right * side * 3.9f;
             lead.T.SetPositionAndRotation(p + Vector3.up * 0.25f, Quaternion.LookRotation(way) * Quaternion.Euler(-4, 22 * side, -19 * side)); PassBlock(p, lead.T.eulerAngles.y, 2.4f, 5, 2.1f); Flames.Burn(p + Vector3.up * 1.5f + way * 1.6f, 1.1f, 9999, false, lead.T); PassSmoke(p + Vector3.up * 2);
             for (int i = 0; i < 2; i++) { var o = CT(0, 0); var q = p - right * side * 2.6f + way * (i == 0 ? -1.4f : 1.8f); var e = NewEscort(i == 0 ? "Harlan" : "Pike", i == 0 ? "Casual2_Male" : "Casual_Male", i, 2 + i * 3, 111, 111, q.x - o.x, q.z - o.z); ArmyKit.Hat(e.B, ArmyKit.Helmet); Vests.Wear(e.B, 2, CamoHex); var w = WoundPose.On(e.B); w.Now = WoundPose.Shape.Sit; w.Arms = WoundPose.Hands.Clutch; e.Hp = i == 0 ? 78 : 100; escorts.Add(e); }
             RidgeUp(truck.Pos, 6); SetObjective(p, "Stop and get them out"); Radio("Boone", "WE'RE HIT! WE'RE HIT! I can't feel the... get us OUT!", 3);

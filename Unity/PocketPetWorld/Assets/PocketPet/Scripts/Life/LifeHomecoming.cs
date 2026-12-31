@@ -13,6 +13,8 @@ namespace PocketPet
         {
             yield return BackToPost("fire"); if (!AtBase) yield break; var pad = TourPlace("helipad").at; float a0 = 20; for (int i = 0; i < 4; i++) { var o = Quaternion.Euler(0, a0 + i * 30, 0) * Vector3.forward * 5.4f; lakePosts[i] = (CityStand(new Vector2(pad.x + o.x, pad.z + o.z), 3), a0 + i * 30 + 180); } if (sami != null) { var o = Quaternion.Euler(0, a0 - 28, 0) * Vector3.forward * 4.6f; sami.transform.position = CityStand(new Vector2(pad.x + o.x, pad.z + o.z), 3); }
             SetObjective(pad, "Kite is waiting"); tourIdleAt = Time.time + 9999; yield return Till(() => !AtBase || Flat(You.transform.position - pad).magnitude < 9, 240); if (!AtBase) yield break;
+            // You were faster than they were: nobody says goodbye across a yard.
+            yield return Till(() => !AtBase || squad.FindAll(a => a.Active && Flat(a.Pos - pad).magnitude < 7.5f).Count >= Mathf.Min(3, squad.Count), 25); if (!AtBase) yield break;
             var who = new List<(Avatar b, string line)>(); foreach (var a in squad) if (a.Active && a.Who >= 0) who.Add((a.Body, FarewellSays(a.Who))); if (who.Count > 3) who.RemoveRange(3, who.Count - 3); if (sami != null) who.Add((sami, Save.tourSami > 0 ? "I am going to teach again. In a room with a map. You will be a dot on it." : "You came. That is not nothing. Go home now."));
             foreach (var (b, line) in who) { if (!AtBase || b == null) yield break; NpcLine(b, line, 3.8f); yield return new WaitForSeconds(4.1f); }
         }
@@ -39,7 +41,7 @@ namespace PocketPet
         {
             var door = Home.FrontDoor; string first = Love != null ? Love.P.First : ""; yield return new WaitForSeconds(1.6f); if (Mochi != null) { Mochi.Bark(); yield return new WaitForSeconds(0.5f); Mochi.Release(); Mochi.HoldStill(30, You.transform.position); }
             // He can't wait for you to get there.
-            for (float t = 0; t < 4 && Mochi != null; t += Time.deltaTime) { var to = Flat(You.transform.position - Mochi.transform.position); if (to.magnitude < 1.5f) break; Mochi.transform.rotation = Quaternion.LookRotation(to); Mochi.transform.position += to.normalized * Mathf.Min(to.magnitude, 5.2f * Time.deltaTime); Mochi.Gallop(); yield return null; }
+            for (float t = 0; t < 4 && Mochi != null; t += Time.deltaTime) { var to = Flat(You.transform.position - Mochi.transform.position); if (to.magnitude < 2.7f) break; if (to.magnitude < 7) Rig.ShoulderPitch = Mathf.Lerp(Rig.ShoulderPitch, 13, Time.deltaTime * 3); Mochi.transform.rotation = Quaternion.LookRotation(to); Mochi.transform.position += to.normalized * Mathf.Min(to.magnitude, 5.2f * Time.deltaTime); Mochi.Gallop(); yield return null; }
             if (Mochi != null) { Mochi.Release(); Mochi.Trick(); Hud.Say("Mochi has forgotten how to stop.", Hud.Gold, 3.2f); } yield return new WaitForSeconds(1.2f);
             if (homeLove != null)
             {

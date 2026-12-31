@@ -94,7 +94,7 @@ namespace PocketPet
 
         void LetGoOf(SquadHand h, Avatar b) => Hud.OpenDial("Send " + SquadFaces[h.who].Name + " home?", new List<RadialDial.Item>
         {
-            new RadialDial.Item { Label = "Yes, home", Icon = "airplane-departure", Pick = () => { h.left = true; if (!Shooting) Save.Write(); NpcLine(b, h.trust > 50 ? "Huh. Okay. ... Look after them." : "SuitsTemper me.", 3); StartCoroutine(Shuffle()); } },
+            new RadialDial.Item { Label = "Yes, home", Icon = "airplane-departure", Pick = () => { h.left = true; if (!Shooting) Save.Write(); NpcLine(b, h.trust > 50 ? "Huh. Okay. ... Look after them." : "Suits me.", 3); StartCoroutine(Shuffle()); } },
             new RadialDial.Item { Label = "No", Icon = "waving-hand", Pick = () => { } },
         }, new RadialDial.Options { Icon = "airplane-departure", Confirm = true, Text = "Their bunk is empty by tonight, and they won't be back." });
 

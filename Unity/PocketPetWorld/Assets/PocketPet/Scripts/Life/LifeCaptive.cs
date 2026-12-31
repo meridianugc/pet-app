@@ -37,7 +37,7 @@ namespace PocketPet
             void Bar(float x, float z) { var c = HouseGrid.ToCell(CT(x, z)); karsa.Grid.Block(c); cellBars.Add(c); }
             cellGate = HouseGrid.ToCell(CT(CellGateX, 344.5f)); for (int i = 0; i < 10; i++) if (i != 3) Bar(203.5f + i, 344.5f); karsa.Grid.Block(cellGate); cellBars.Add(cellGate); for (int i = 0; i < 4; i++) Bar(207.5f, 345.5f + i); Bar(209.5f, 340.5f);
             var at = CT(209.7f, 341.5f); jailer = Talon(at, true, 60); MakeCalm(jailer, at); jailer.Story = true; jailerLegs.B = jailer.Body; jailerLegs.Way.Clear(); jailerDoes = 0; jailerAt = Time.time + Random.Range(6f, 9f); jailer.Body.transform.rotation = Quaternion.Euler(0, 180, 0);
-            Guards(new Rect(191, 326, 22, 7), 4); Guards(new Rect(194, 306, 16, 12), 2); cellOut = CityStandAt(202, 286, 12); SetObjective(CT(204, 347.6f), "Rub the rope against the hook, when he isn't looking"); if (objBeacon != null) objBeacon.SetActive(false);
+            Guards(new Rect(191, 326, 22, 7), 4); Guards(new Rect(194, 306, 16, 12), 2); cellOut = CityStandAt(202, 286, 12); SetObjective(CT(204, 347.6f), "Cut the rope when he looks away"); if (objBeacon != null) objBeacon.SetActive(false);
         }
 
         void CellClear() { foreach (var c in cellBars) karsa.Grid.Block(c, false); cellBars.Clear(); jailer = null; cellDoor = cellCrate = null; rescued = false; }
@@ -71,7 +71,7 @@ namespace PocketPet
             {
                 case 0:
                 {
-                    bool near = Flat(me - CT(204, 347.3f)).magnitude < 2.1f, held = scoreHeld || jobHeld; JobText(!near ? "There's a hook in the wall. Rub the rope against it" : JailerLooks ? "He's looking. Stop" : "Rub the rope against the hook, when he isn't looking"); if (!near) break;
+                    bool near = Flat(me - CT(204, 347.3f)).magnitude < 2.1f, held = scoreHeld || jobHeld; JobText(!near ? "There's a hook in the wall. Rub the rope against it" : JailerLooks ? "He's looking. Stop" : "Cut the rope when he looks away"); if (!near) break;
                     JobButton("scissors", null, ropeT / RopeTakes, JailerLooks ? Hud.Coral : Hud.Gold); if (!held) { cellCaught = Mathf.Max(0, cellCaught - dt); break; }
                     if (JailerLooks) { cellCaught += dt; if (cellCaught > 0.7f) { cellCaught = -2; ropeT = Mathf.Max(0, ropeT - 2.5f); NpcLine(jailer.Body, "Hey! Hands. Where I can see them.", 2.4f); Haptics.Hit(0.6f); Sfx("impactSoft_medium_000", 0.6f); } break; }
                     if ((int)(ropeT / 0.8f) != (int)((ropeT + dt) / 0.8f)) Sfx("impactSoft_medium_00" + Random.Range(0, 2), 0.12f); ropeT += dt; if (ropeT < RopeTakes) break; cellStep = 1; scoreHeld = false; Sfx("ui_confirmation_002", 0.4f); Haptics.Hit(0.4f); Hud.Say("Your hands are free. He doesn't have to know that.", Hud.Mint, 3); break;
