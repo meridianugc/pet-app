@@ -301,6 +301,8 @@ namespace PocketPet
             // The C library keeps freed space in ever more scattered bits on this Linux computer (a phone has another one): so what the
             // game really has in use is judged, and what's held is only noted.
             long InUse(string b) { long N(string key) { int at = b.IndexOf(key); if (at < 0) return 0; var m = System.Text.RegularExpressions.Regex.Match(b.Substring(at + key.Length), "\\d+"); return m.Success ? long.Parse(m.Value) : 0; } return N("system current") + N("total mmap") - N("total rest") - N("total fast"); } var books = new List<long>();
+            // Big pieces always go straight back to the computer when freed, or its library learns to keep them and hides what the game does.
+            try { mallopt(-3, 131072); } catch (Exception) { }
             const int Trips = 16; Dictionary<string, int> sixth = null;
             for (int trip = 1; trip <= Trips; trip++)
             {
@@ -318,6 +320,7 @@ namespace PocketPet
                 long MB(long b) => b >> 20; int Many<T>() where T : UnityEngine.Object => Resources.FindObjectsOfTypeAll<T>().Length;
                 note($"trip {trip}: home with {held[held.Count - 1]} MB, the West is {(Abroad.Coast.Built ? "still up" : "put away")}; engine {MB(UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong())} of {MB(UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong())} MB, scripts {MB(UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong())} of {MB(UnityEngine.Profiling.Profiler.GetMonoHeapSizeLong())} MB, {Many<Mesh>()} shapes, {Many<Texture>()} pictures, {Many<Material>()} paints, {Many<GameObject>()} things");
                 // What the C library has handed out, and what it only keeps for later: a leak shows in the first, scattered free space in the second.
+                if (trip == 1 || trip % 3 == 0 || trip == Trips) note("    held by kind: " + HeldKinds());
                 note("    C library: " + Books(Application.temporaryCachePath)); var paints = Resources.FindObjectsOfTypeAll<Material>().GroupBy(m => m.name + " / " + (m.shader != null ? m.shader.name : "")).ToDictionary(g => g.Key, g => g.Count());
                 if (trip == 6) sixth = paints; if (trip == Trips) { note("    paints that grew since trip 6: " + string.Join(", ", paints.Select(p => (p.Key, n: p.Value - (sixth.TryGetValue(p.Key, out int had) ? had : 0))).Where(p => p.n > 0).OrderByDescending(p => p.n).Take(8).Select(p => p.Key + " +" + p.n))); long full = HeldMB(); try { malloc_trim(UIntPtr.Zero); } catch (Exception) { } yield return null; note($"    after the C library gave back what it kept: {full} to {HeldMB()} MB; " + Books(Application.temporaryCachePath)); }
             }
