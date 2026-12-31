@@ -1,2 +1,6 @@
 westclosed
-# west: outer limit
+westlook
+westfive
+westmountains
+weststudio
+# west: outer limit, from above
