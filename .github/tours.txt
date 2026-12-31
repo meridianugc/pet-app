@@ -1,8 +1,10 @@
 memory
+streetcost
+steer
 wallscan
-mine
-road
-atc
-flymem
-shipsnavy
-buildhome
+westlook
+westmem
+westclosed
+storyjob3
+storyjob4
+flying
