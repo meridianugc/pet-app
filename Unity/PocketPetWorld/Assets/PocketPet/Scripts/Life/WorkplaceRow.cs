@@ -83,9 +83,9 @@ namespace PocketPet
             yield return null;
             Stander("clerk", "Casual3_Male", seed + 1, V(12.1f, 0, 4.2f), 180, PocketPet.Gesture.Kind.Type, P(11.6f, 1.1f, 3.5f));
             yield return null;
-            Put(new[] { "loungeSofa" }, V(4.4f, 0, 4.0f), 0, V(2.2f, 0.8f, 0.9f)); RowSeat("seat", "Watch the wash", V(4.0f, 0, 4.1f), 0, 0.46f, V(4.0f, 0, 5.2f));
+            Put(new[] { "loungeSofa" }, V(4.4f, 0, 3.9f), 0, V(2.2f, 0.8f, 0.9f)); RowSeat("seat", "Watch the wash", V(4.0f, 0, 4.0f), 0, 0.46f, V(4.0f, 0, 4.7f));
             yield return null;
-            Sitter("waiting", "Casual2_Female", seed + 4, V(5.0f, 0, 4.1f), 0, PocketPet.Gesture.Kind.Text);
+            Sitter("waiting", "Casual2_Female", seed + 4, V(5.0f, 0, 4.0f), 0, PocketPet.Gesture.Kind.Text);
             Put(new[] { "chairCushion" }, V(6.2f, 0, 4.3f), 340, V(0.5f, 0.9f, 0.5f)); Put(new[] { "tableCoffee" }, V(5.3f, 0, 5.4f), 0, V(0.8f, 0.42f, 0.5f));
             yield return null;
             Put(new[] { "gondola" }, V(6.0f, 0, 1.7f), 270, V(1.9f, 1.4f, 0.6f)); Put(new[] { "gondola" }, V(6.6f, 0, 1.7f), 90, V(1.9f, 1.4f, 0.6f)); Put(new[] { "detailCart" }, V(1.0f, 0, 6.1f), 90, V(0.7f, 0.95f, 0.45f));
