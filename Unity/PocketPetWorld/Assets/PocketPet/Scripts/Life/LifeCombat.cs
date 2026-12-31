@@ -848,6 +848,7 @@ namespace PocketPet
             fightBlock = b;
             Save.shootouts++;
             if (rival != null) rival.gameObject.SetActive(false);
+            foreach (var g in rivalGang) if (g != null) g.gameObject.SetActive(false);
             var at = BlockAt(b);
             int n = 2 + Mathf.Min(2, Save.shootouts / 3);
             for (int i = 0; i < n; i++)
@@ -1019,7 +1020,7 @@ namespace PocketPet
             lostFor = 0;
             gunOut = false; firing = false; reloadUntil = 0;
             fightBlock = -1;
-            if (rival != null && Save.turfHit >= 0) rival.gameObject.SetActive(true);
+            if (rival != null && Save.turfHit >= 0) { rival.gameObject.SetActive(true); foreach (var g in rivalGang) if (g != null) g.gameObject.SetActive(true); }
             Rig.FollowTarget = You.transform;
             Rig.Mode = CameraRig.View.Overview;
         }
