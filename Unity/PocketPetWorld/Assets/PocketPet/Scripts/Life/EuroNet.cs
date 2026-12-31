@@ -59,7 +59,7 @@ namespace PocketPet
             City("Warsaw", "Warszawa Centralna", "WARSZAWA CENTRALNA", "warsaw", "Poland", 21.00f, 52.23f);
             City("Krakow", "Kraków Główny", "KRAKÓW GŁÓWNY", "krakow", "Poland", 19.95f, 50.07f);
             City("Barcelona", "Barcelona Sants", "BARCELONA SANTS", "barcelona", "Spain", 2.17f, 41.38f);
-            City("Madrid", "Madrid Chamartín", "MADRID CHAMARTÍN", "madrid", "Spain", -3.70f, 40.42f);
+            City("Madrid", "Madrid Chamartín", "MADRID CHAMARTÍN", "madrid", "Spain", -3.70f, 40.42f); City("Seville", "Sevilla Santa Justa", "SEVILLA SANTA JUSTA", "seville", "Spain", -5.98f, 37.39f);
             City("Dubai", "Dubai", "DUBAI", "dubai", "Emirates", 55.27f, 25.2f);
             City("New York", "New York", "NEW YORK", "newyork", "USA", -73.98f, 40.75f);      // no trains to anywhere else: the rides are all underneath
             // The looks are named from A to B.
@@ -86,6 +86,7 @@ namespace PocketPet
             Run("Nice", "Milan", 290, 38, "coast", "hills", "plain");
             Run("Paris", "Barcelona", 410, 92, "plain", "hills", "coast");       // sncf-connect.com: about 6 h 50 straight through
             Run("Barcelona", "Madrid", 150, 64, "hills", "plain", "hills");       // about 2 h 30 on the fast line
+            Run("Madrid", "Seville", 150, 64, "plain", "hills", "plain");           // about 2 h 30, the first fast line in Spain
             Run("London", "Paris", 135, 78, "hills", "undersea", "plain", "plain");       // 2 h 15, a good 20 minutes of it under the sea
             Run("London", "Edinburgh", 260, 72, "plain", "hills", "coast");     // seat61.com: about 4 h 20 up the east coast
             Run("London", "Inverness", 485, 96, "plain", "hills", "peaks");     // the long way up

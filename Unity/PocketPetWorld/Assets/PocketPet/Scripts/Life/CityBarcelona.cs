@@ -45,6 +45,8 @@ namespace PocketPet
         static float ParkUp(float x, float z) { float h = Guell + 3.5f * Mathf.Clamp01((z - 90) / 16); return h + 5.9f * Mathf.Clamp01((z - 107) / 26) * (Mathf.Abs(x + 640) < 23.4f && z < 133 ? 0 : 1); }
         protected override Material Cover(float x, float z, float slope) => slope > 1 ? rock : z > 180 || z < -480 && x < 60 && x > -460 && z > -920 ? pine : dry;
 
+        protected override Material FarGround(float x, float z) => z > 180 ? pine : dry;
+
         protected override void Plan()
         {
             HillsBegin(); IberBegin();

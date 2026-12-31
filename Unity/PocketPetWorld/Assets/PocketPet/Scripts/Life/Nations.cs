@@ -148,6 +148,13 @@ namespace PocketPet
                 Coffee = "Café Cortado", Food = "La Tortilla", Bar = "Bar Vermut", Duty = "Jamón & Rioja", Lounge = "Sala Velázquez",
                 OutsideA = Jet.Toro, OutsideB = Jet.Hexagone,
             } },
+            new Port { Land = "seville", Name = "Sevilla San Pablo", Code = "SVQ", Style = new Workplace.AirStyle
+            {
+                Name = "AEROPUERTO DE SEVILLA", Code = "SVQ", Floor = "#D8C29A", Accent = "#E8A02E", Accent2 = "#1E5E9A", Wall = "#F4EEE0",
+                Departures = "SALIDAS", Arrivals = "LLEGADAS", Gates = "PUERTAS", Security = "SEGURIDAD", Passport = "CONTROL DE PASAPORTES", Baggage = "RECOGIDA DE EQUIPAJES", Exit = "SALIDA",
+                Coffee = "Café Manchado", Food = "El Pescaíto", Bar = "Bar Manzanilla", Duty = "Aceite & Azulejos", Lounge = "Sala Murillo",
+                OutsideA = Jet.Toro, OutsideB = Jet.Hexagone,
+            } },
             new Port { Land = "dubai", Name = "Dubai International", Code = "DXB", Style = new Workplace.AirStyle
             {
                 Name = "DUBAI INTERNATIONAL", Code = "DXB", Floor = "#E4DCCB", Accent = "#C8A24A", Accent2 = "#8E1F2A", Wall = "#F6F1E6",

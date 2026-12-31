@@ -102,6 +102,15 @@ namespace PocketPet
             return High(x0, z0, x1, z1, H, 0.9f);
         }
 
+        /// Keep only part of a roof open to walk on: every square meter `ok` says no to is blocked, a row at a time.
+        protected void Shaped(Rooftops.Deck deck, float x0, float z0, float x1, float z1, System.Func<float, float, bool> ok)
+        {
+            for (float z = z0; z < z1 - 0.01f; z += 1) { float from = x0; bool open = false; for (float x = x0; x <= x1 + 0.01f; x += 1) { bool now = x < x1 - 0.01f && ok(x + 0.5f, z + 0.5f); if (now == open) continue; if (now) { if (x > from) Rooftops.Block(deck, L.Origin.x + (from + x) / 2, L.Origin.y + z + 0.5f, x - from, 1); } else from = x; open = now; } if (!open && x1 > from) Rooftops.Block(deck, L.Origin.x + (from + x1) / 2, L.Origin.y + z + 0.5f, x1 - from, 1); }
+        }
+
+        /// A solid that follows a wall standing at an angle: Site.Solid would block the whole box round it.
+        protected void Slant(Site s, float u0, float u1, float v0, float v1) { Vector2 F(float u, float v) { var p = s.W(u, 0, v) - P(0, 0, 0); return new Vector2(p.x, p.z); } SolidShape(new[] { F(u0, v0), F(u1, v0), F(u1, v1), F(u0, v1) }, 0.5f); }
+
         /// A little market stand with a striped cloth: old things on it, or whatever you hand in.
         protected void Stand(float x, float z, float yaw, string cloth, int seed)
         {
