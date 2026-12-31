@@ -41,12 +41,27 @@ namespace PocketPet
             for (int i = 0; i < mats.Length; i++) { if (mats[i] != null) Object.Destroy(mats[i]); mats[i] = null; }
         }
 
+        /// A place without surface pictures of its own wears Karsa's: the same sand, brick and sheet metal, only lit differently.
+        public static WarGround Dressed(WarGround w)
+        {
+            const string at = "PocketPet/War/karsa/"; var done = new HashSet<Material>();
+            foreach (var r in w.GetComponentsInChildren<MeshRenderer>())
+            {
+                var m = r.sharedMaterial; if (m == null || !done.Add(m) || !m.name.StartsWith("War ") || m.GetTexture("_BaseMap") != Texture2D.whiteTexture) continue; string kind = m.name.Substring(4);
+                var c = Resources.Load<Texture2D>(at + kind + "_c"); var n = Resources.Load<Texture2D>(at + kind + "_n"); if (c != null) m.SetTexture("_BaseMap", c); if (n == null) continue;
+                m.SetTexture("_BumpMap", n); var t = m.GetVector("_Tile"); t.y = 1.3f; m.SetVector("_Tile", t);
+            }
+            return w;
+        }
+
+        // How much each picture has to be brightened to come out white on average, so a thing gets the colour it was given. A place's own
+        // looks are for its own walls: on these they'd be ten times too bright.
+        static readonly Vector4[] Gains = { new Vector4(2.34f, 2.52f, 2.89f), new Vector4(5.08f, 5.64f, 6.75f), new Vector4(5.39f, 11.92f, 16.61f), new Vector4(22.51f, 29.69f, 43.86f), new Vector4(12.09f, 18.69f, 32.27f), new Vector4(4.29f, 4.42f, 4.50f), new Vector4(4.56f, 7.59f, 14.62f), Vector4.one };
+        static readonly float[] Tiles = { 6, 4, 1.6f, 7, 5, 1.6f, 1.6f, 1 };
         static Material Mat(int kind)
         {
             if (mats[kind] != null) return mats[kind];
-            const string at = "PocketPet/War/karsa/"; var m = new Material(Resources.Load<Shader>("PocketPet/War")) { name = "Loose " + Names[kind] }; float tile = 1; var gain = Vector4.one * 2;
-            var looks = Resources.Load<TextAsset>(at + "looks");
-            if (looks != null) foreach (var line in looks.text.Split('\n')) { var w = line.Trim().Split(' '); if (w.Length < 5 || w[0] != Names[kind]) continue; float N(int i) => float.Parse(w[i], System.Globalization.CultureInfo.InvariantCulture); tile = N(1); gain = new Vector4(N(2), N(3), N(4), 1); }
+            const string at = "PocketPet/War/karsa/"; var m = new Material(Resources.Load<Shader>("PocketPet/War")) { name = "Loose " + Names[kind] }; float tile = Tiles[kind]; var gain = Gains[kind] * 1.3f; gain.w = 1;
             var c = Resources.Load<Texture2D>(at + Names[kind] + "_c"); var n = Resources.Load<Texture2D>(at + Names[kind] + "_n");
             m.SetTexture("_BaseMap", c != null ? c : Texture2D.whiteTexture); if (n != null) m.SetTexture("_BumpMap", n);
             m.SetVector("_Gain", gain); m.SetVector("_Tile", new Vector4(1 / tile, n != null ? 1.1f : 0, 1, 0)); return mats[kind] = m;
@@ -58,7 +73,7 @@ namespace PocketPet
             var d = file.bytes; int o = 4; int Int() { int v = System.BitConverter.ToInt32(d, o); o += 4; return v; }
             for (int n = Int(); n > 0; n--)
             {
-                int len = d[o++]; string name = System.Text.Encoding.ASCII.GetString(d, o, len); o += len; var list = new List<(int, Mesh)>();
+                int len = d[o++]; string name = System.Text.Encoding.ASCII.GetString(d, o, len); o += len; var list = new List<(int, Mesh)>(); bool door = name.StartsWith("door");      // a door hangs in the wall, under balconies
                 for (int k = d[o++]; k > 0; k--)
                 {
                     int kind = d[o++], corners = Int(), count = Int(); var v = new Corner[corners]; var lo = Vector3.one * 1e9f; var hi = -lo;
@@ -66,7 +81,7 @@ namespace PocketPet
                     {
                         var p = new Vector3(System.BitConverter.ToSingle(d, o), System.BitConverter.ToSingle(d, o + 4), System.BitConverter.ToSingle(d, o + 8)); lo = Vector3.Min(lo, p); hi = Vector3.Max(hi, p);
                         // Open air on every side: as much sky as the middle of the street gets, a little less from below, and the sun wherever nothing stands in its way.
-                        float up = (sbyte)d[o + 13] / 127f; byte low = (byte)Mathf.RoundToInt(Mathf.Lerp(112, 142, up * 0.5f + 0.5f));
+                        float up = (sbyte)d[o + 13] / 127f; byte low = (byte)Mathf.RoundToInt(Mathf.Lerp(112, 142, up * 0.5f + 0.5f) * (door ? 0.7f : 1));
                         v[i] = new Corner { At = p, Nx = (sbyte)d[o + 12], Ny = (sbyte)d[o + 13], Nz = (sbyte)d[o + 14], Way = (sbyte)d[o + 15], Tint = new Color32(d[o + 16], d[o + 17], d[o + 18], 255), Light = new Color32(low, (byte)(low - 4), (byte)(low - 8), 255) };
                     }
                     var ix = new ushort[count]; System.Buffer.BlockCopy(d, o, ix, 0, count * 2); o += count * 2;
