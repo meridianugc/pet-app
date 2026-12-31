@@ -1,4 +1,5 @@
-westlots
-westdesert
-westdesert2
-# alongside newest downtown, Breckenridge fronts and the desert
+wallscanwest4
+wallscanwest5
+wallscanwest7
+wallscanwest
+# alongside walls again after the new detail
