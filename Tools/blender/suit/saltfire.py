@@ -113,8 +113,22 @@ def build(P):
         on('Foot'+sd,an)
         td=V(P.get('toe'+sd,(0,-1,-.05))).normalized(); BT=Part(an-td*.085+sl.u*.045,an+td*.215+sl.u*.062,-sl.u,[(0,.046,.050,0,0),(.2,.058,.068,0,.010),(.45,.060,.062,0,.0),(.8,.058,.040,0,-.016),(1,.042,.024,0,-.026)],3); BT.shell(K,0,bev=.004)
         BT.plate(W,10,170,.52,.98,d=.002,th=.010,na=18,nt=8,bev=.004); BT.plate(W,10,170,.20,.49,d=.004,th=.010,na=18,nt=6,bev=.004)
+    # the shield: five blades stacked on the left forearm that swing out into a disc. Modeled open.
+    el,wr=V(P['elL']),V(P['wrL']); u=(el-wr).normalized(); ax=V((1,0,0)); sh=u.cross(ax).normalized(); mid=(el+wr)/2+ax*.115
+    on('ForeArmL'); cyl(mid-ax*.045,mid+ax*.018,.030,.026,K); cyl(mid+ax*.018,mid+ax*.026,.015,.013,C)
+    for i in range(5):
+        on('Fan'+str(i),mid); a=R(72*i); r=lambda d,rad,i=i:mid+ax*(.004*i-.008)+(u*math.cos(R(72*i+d))+sh*math.sin(R(72*i+d)))*rad
+        poly([r(-60,.05),r(-39,.40),r(-34,.56),r(-12,.64),r(12,.64),r(34,.56),r(39,.40),r(60,.05)],.012,W if i%2==0 else K,ax,.003)
+        poly([r(-33,.575),r(-12,.655),r(12,.655),r(33,.575),r(32,.545),r(12,.62),r(-12,.62),r(-32,.545)],.018,C,ax,.002)
+        poly([r(-8,.16),r(-2.2,.56),r(2.2,.56),r(8,.16)],.0165,G,ax,0)
     # back: salt cell + wings
     ub=T.u; bk=-T.f; cc=T.A+T.u*(T.L*.70)+bk*.185
+    # the Lance: one long missile in a tube down the spine, between the two halves of the cell
+    lo=cc-ub*.20+bk*.052; hi=cc+ub*.25+bk*.052; on('Chest'); 
+    for q in(.10,.34): cyl(lo+ub*q-bk*.05,lo+ub*q+bk*.012,.030,.030,K)
+    on('Lance',lo); cyl(lo,hi,.040,.040,W); 
+    for q in(.03,.20,.40): cyl(lo+ub*q,lo+ub*(q+.018),.044,.044,C)
+    cyl(lo-ub*.012,lo,.030,.038,K); cyl(hi,hi+ub*.008,.038,.034,K); cyl(hi+ub*.004,hi+ub*.075,.031,.006,C)
     for sg in(1,-1):
         sd='L' if sg>0 else 'R'; on('Chest'); a=cc+T.s*sg*.058-ub*.15; b=cc+T.s*sg*.058+ub*.15; cyl(a,b,.052,.052,K); cyl(a+ub*.03,b-ub*.03,.054,.054,G); 
         for i in range(6): p=a+ub*(.035+.046*i); cyl(p,p+ub*.026,.060,.060,K)

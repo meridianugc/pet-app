@@ -1,0 +1,52 @@
+PASS  720S stock from 60 mph, gas still held: 198 ft in 4.6 s before, 73 ft in 1.6 s now; brake alone 73 ft
+PASS  720S stock from 120 mph, gas still held: 471 ft in 6.7 s before, 245 ft in 2.9 s now; brake alone 245 ft
+PASS  720S stock from 180 mph, gas still held: 746 ft in 8.0 s before, 469 ft in 3.9 s now; brake alone 469 ft
+PASS  720S with everything from 60 mph, gas still held: 112 ft in 2.5 s before, 51 ft in 1.1 s now; brake alone 51 ft
+PASS  720S with everything from 120 mph, gas still held: 312 ft in 4.0 s before, 170 ft in 2.0 s now; brake alone 170 ft
+PASS  720S with everything from 180 mph, gas still held: 518 ft in 4.9 s before, 324 ft in 2.7 s now; brake alone 324 ft
+PASS  the best brakes alone take a 720S from 245 to 210 ft from 120 mph
+PASS  braking hard in a bend from 90 mph: stops in 1.6 s and 104 ft, turned 62 degrees
+PASS  Brook Wagon: from 60 in 81 ft stock, 53 with everything, 177 from 120
+PASS  Vela Hatch GT: from 60 in 77 ft stock, 52 with everything, 175 from 120
+PASS  Kestrel Ridge SUV: from 60 in 88 ft stock, 56 with everything, 186 from 120
+PASS  Arden Luxe: from 60 in 82 ft stock, 54 with everything, 183 from 120
+PASS  Torro Hauler: from 60 in 92 ft stock, 57 with everything, 191 from 120
+PASS  Solis Comet: from 60 in 74 ft stock, 52 with everything, 172 from 120
+PASS  Vela Sprint: from 60 in 75 ft stock, 52 with everything, 175 from 120
+PASS  Corsa Spyder: from 60 in 73 ft stock, 51 with everything, 170 from 120
+PASS  Hammer V8: from 60 in 83 ft stock, 55 with everything, 182 from 120
+PASS  Hammer V8 GT: from 60 in 82 ft stock, 54 with everything, 181 from 120
+PASS  Torro Trail: from 60 in 88 ft stock, 56 with everything, 187 from 120
+PASS  Sandline Rattler: from 60 in 71 ft stock, 49 with everything
+PASS  Kaze R-Spec GT: from 60 in 75 ft stock, 52 with everything, 174 from 120
+PASS  Ford Mustang Dark Horse: from 60 in 79 ft stock, 54 with everything, 179 from 120
+PASS  Subaru WRX STI: from 60 in 73 ft stock, 52 with everything, 172 from 120
+PASS  Nissan 370Z: from 60 in 77 ft stock, 53 with everything, 176 from 120
+PASS  McLaren 720S: from 60 in 73 ft stock, 51 with everything, 170 from 120
+PASS  Toyota Supra RZ: from 60 in 75 ft stock, 52 with everything, 174 from 120
+PASS  Nissan Skyline GT-R R34: from 60 in 73 ft stock, 51 with everything, 172 from 120
+PASS  Mazda RX-7 FD: from 60 in 72 ft stock, 50 with everything, 168 from 120
+PASS  Honda NSX: from 60 in 72 ft stock, 51 with everything, 170 from 120
+PASS  Nissan Silvia S15: from 60 in 73 ft stock, 51 with everything, 169 from 120
+PASS  Mitsubishi Lancer Evolution IX: from 60 in 72 ft stock, 51 with everything, 170 from 120
+PASS  Honda S2000: from 60 in 72 ft stock, 51 with everything, 169 from 120
+PASS  Toyota Sprinter Trueno AE86: from 60 in 71 ft stock, 49 with everything, 163 from 120
+PASS  Dodge Charger R/T 1969: from 60 in 82 ft stock, 54 with everything, 179 from 120
+PASS  Shelby GT500 1967: from 60 in 79 ft stock, 53 with everything, 175 from 120
+PASS  Chevrolet Camaro Z/28 1969: from 60 in 79 ft stock, 53 with everything, 176 from 120
+PASS  Dodge Challenger SRT Demon 170: from 60 in 82 ft stock, 55 with everything, 182 from 120
+PASS  Dodge Viper GTS: from 60 in 76 ft stock, 53 with everything, 175 from 120
+PASS  Chevrolet Corvette Z06: from 60 in 74 ft stock, 52 with everything, 173 from 120
+PASS  Ford GT: from 60 in 74 ft stock, 52 with everything, 174 from 120
+PASS  Shelby Cobra 427: from 60 in 75 ft stock, 51 with everything, 169 from 120
+PASS  Porsche 911 GT3 RS: from 60 in 71 ft stock, 50 with everything, 168 from 120
+PASS  BMW M3 GTR: from 60 in 72 ft stock, 51 with everything, 169 from 120
+PASS  Mercedes-Benz 300 SL Gullwing: from 60 in 76 ft stock, 52 with everything, 173 from 120
+PASS  Audi Sport quattro S1: from 60 in 71 ft stock, 50 with everything, 166 from 120
+PASS  Ferrari F40: from 60 in 72 ft stock, 51 with everything, 170 from 120
+PASS  Lamborghini Countach LP5000 QV: from 60 in 75 ft stock, 52 with everything, 174 from 120
+PASS  Lamborghini Aventador SVJ: from 60 in 74 ft stock, 52 with everything, 174 from 120
+PASS  Bugatti Chiron: from 60 in 77 ft stock, 54 with everything, 179 from 120
+PASS  gas comes back when the brake lets go (0.0 then 11.2 m/s)
+PASS  holding the brake at a standstill backs up (-7.0 m/s)
+ALL GOOD

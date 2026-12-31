@@ -10,8 +10,10 @@ namespace PocketPet
     [RequireComponent(typeof(CanvasRenderer))]
     public class MapArt : MaskableGraphic
     {
-        public struct Bit { public Vector2 A, B; public float Half; public Color32 C; }
+        /// Round: how far in from the ends the corners are cut round, in metres (0 = square).
+        public struct Bit { public Vector2 A, B; public float Half, Round; public Color32 C; }
 
+        const int Turns = 6;
         List<Bit> bits; int from, to;
         Vector2 center; float scale, reach = float.MaxValue; Vector2 near;
 
@@ -35,6 +37,20 @@ namespace PocketPet
                 if (reach < 1e6f && (Mathf.Max(b.A.x, b.B.x) + b.Half < near.x - reach || Mathf.Min(b.A.x, b.B.x) - b.Half > near.x + reach || Mathf.Max(b.A.y, b.B.y) + b.Half < near.y - reach || Mathf.Min(b.A.y, b.B.y) - b.Half > near.y + reach)) continue;
                 var d = b.B - b.A; var side = d.sqrMagnitude > 1e-6f ? new Vector2(d.y, -d.x).normalized * b.Half : new Vector2(b.Half, 0);
                 void V(Vector2 p) => vh.AddVert((p - center) * scale, b.C, Vector2.zero);
+                if (b.Round > 0 && d.sqrMagnitude > 1e-6f)
+                {
+                    // A block with round corners: a fan around its middle.
+                    float r = Mathf.Min(b.Round, b.Half, d.magnitude / 2); Vector2 along = d.normalized, up = side.normalized, mid = (b.A + b.B) / 2; float far = d.magnitude / 2 - r, high = b.Half - r;
+                    V(mid); int around = 4 * (Turns + 1);
+                    for (int q = 0; q < 4; q++)
+                        for (int k = 0; k <= Turns; k++)
+                        {
+                            float a = (q + k / (float)Turns) * Mathf.PI / 2; int sx = q == 0 || q == 3 ? 1 : -1, sy = q < 2 ? 1 : -1;
+                            V(mid + along * (sx * far + Mathf.Cos(a) * r) + up * (sy * high + Mathf.Sin(a) * r));
+                        }
+                    for (int k = 0; k < around; k++) vh.AddTriangle(n, n + 1 + k, n + 1 + (k + 1) % around);
+                    n += around + 1; continue;
+                }
                 V(b.A - side); V(b.B - side); V(b.B + side); V(b.A + side);
                 vh.AddTriangle(n, n + 1, n + 2); vh.AddTriangle(n, n + 2, n + 3); n += 4;
             }

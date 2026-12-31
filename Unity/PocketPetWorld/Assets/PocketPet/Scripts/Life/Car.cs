@@ -427,7 +427,7 @@ namespace PocketPet
             else Speed -= gas * Spec.Accel * 0.5f * dt;
             bool weighty = Weighty;
             float foot = weighty ? EaseBrake(dt) : Brake;
-            if (foot > 0) Speed = Mathf.MoveTowards(Speed, 0, foot * Spec.Stopping * (weighty ? RoadGrip() : 1) * dt);
+            if (foot > 0) Speed = Mathf.MoveTowards(Speed, 0, foot * Spec.Stopping * (weighty ? BrakeBite : 1) * dt);
             if (weighty) Hill(gas, dt);
             if (!real || Reverse) Speed = Mathf.MoveTowards(Speed, 0, (0.6f + Mathf.Abs(Speed) * 0.04f) * dt);
             Speed = Mathf.Clamp(Speed, Reverse ? -7 : -0.5f, real && !Reverse ? 999 : top);
@@ -435,7 +435,7 @@ namespace PocketPet
             if (Burning || Held) Speed = 0;                     // line lock on: only the back wheels turn
 
             // Steering: eased in (no twitchy thumb), tighter at low speed, gentler at high speed.
-            steerSmooth = Player ? Mathf.MoveTowards(steerSmooth, Steer, dt * (Mathf.Abs(Steer) < Mathf.Abs(steerSmooth) ? 7f : 4.2f)) : Steer;
+            steerSmooth = Player ? Mathf.MoveTowards(steerSmooth, Steer, dt * (Mathf.Abs(Steer) < Mathf.Abs(steerSmooth) ? 7f : 4.2f) * DriveHud.SteerPace) : Steer;
             FullLock = weighty ? 34 : Mathf.Lerp(34, 13, Mathf.Clamp01(Mathf.Abs(Speed) / 26)) * Spec.Grip;
             steerAngle = steerSmooth * FullLock;
             if (!Spec.OffRoad && !Spec.Boat && Mtn.Snowy(transform.position)) steerAngle *= 0.85f;
@@ -445,7 +445,7 @@ namespace PocketPet
             turnRate = Speed / Mathf.Max(Length * 0.62f, 1) * Mathf.Tan(steerAngle * Mathf.Deg2Rad) * Mathf.Rad2Deg;
 
             // Two wheels can only lean so far, so the faster you go the wider you turn.
-            if (Spec.Bike) { float most = 11.5f * Spec.Grip / Mathf.Max(Mathf.Abs(Speed), 3.5f) * Mathf.Rad2Deg; turnRate = Mathf.Clamp(turnRate, -most, most) * (Wheelie > 4 ? Mathf.Lerp(1, 0.3f, Wheelie / 30) : 1); }
+            if (Spec.Bike) { float most = 11.5f * Spec.Grip * (Player ? DriveHud.SteerBite : 1) / Mathf.Max(Mathf.Abs(Speed), 3.5f) * Mathf.Rad2Deg; turnRate = Mathf.Clamp(turnRate, -most, most) * (Wheelie > 4 ? Mathf.Lerp(1, 0.3f, Wheelie / 30) : 1); }
 
             // Drifting: pull the drift brake while turning at speed and the back end steps out.
             // Keep the gas on to hold the slide; let go of the drift button to grip up again.
@@ -728,6 +728,7 @@ namespace PocketPet
         }
 
         /// On a highway (Loop 1, Route 9, the I-5): a higher top speed.
+        public float SteerNow => steerSmooth;
         public bool OpenRoad { get; private set; }
 
         /// Screenshots: start the car already rolling at this speed.

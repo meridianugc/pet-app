@@ -20,7 +20,7 @@ namespace PocketPet
         Image nosLeft; bool nosLatched, nosWasHeld; int gasFinger = -1;
         public bool ShotDrift;                    // screenshot tour
         Image driftImg; RectTransform drift;
-        public float Steer => Wheel != null ? Wheel.Value.x : 0;
+        public float Steer => Wheel != null ? Bend(Wheel.Value.x) : 0;
         public bool LightsOn;
         public float ShotGas = -1, ShotSteer;     // used by the screenshot tour
         public bool ShotBrake;     // the test driver's foot on the brake
@@ -187,6 +187,7 @@ namespace PocketPet
         }
 
         public bool ShotNitro;
+        public void StopNitro() => nosLatched = false;
         public void ShowNitro(bool on)
         {
             if (nos == null || nos.gameObject.activeSelf == on) return;
@@ -525,17 +526,19 @@ namespace PocketPet
         }
 
         /// The finger that pressed GAS keeps the gas on while it stays down, even if it slides up onto NOS.
+        /// Slid across onto BRAKE it lets go of the gas, and picks it up again on the way back.
         bool GasFingerDown()
         {
-            bool found = false;
+            bool found = false, braking = false;
             for (int i = 0; i < Input.touchCount; i++)
             {
                 var t = Input.GetTouch(i);
                 if (t.phase == TouchPhase.Began && RectTransformUtility.RectangleContainsScreenPoint(gas, t.position, null)) gasFinger = t.fingerId;
-                if (t.fingerId == gasFinger && t.phase != TouchPhase.Ended && t.phase != TouchPhase.Canceled) found = true;
+                if (t.fingerId != gasFinger || t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled) continue;
+                found = true; braking = RectTransformUtility.RectangleContainsScreenPoint(brake, t.position, null);
             }
             if (!found) gasFinger = -1;
-            return found;
+            return found && !braking;
         }
 
         bool Held(RectTransform r)
