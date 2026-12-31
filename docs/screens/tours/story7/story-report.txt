@@ -1,0 +1,36 @@
+PASS  the story wants to go on  (ready True, free True)
+---- 15. Undertow
+PASS  the phone rings  ()
+      sent back (1) in part 1, "Get to Josie on Carbon Beach"
+PASS  back at the checkpoint  (hp 100, 0 m off)
+      part 1 done in 14 s
+      part 2 done in 21 s
+      2842 m of road to Palisades Village
+FAIL  they come after you  (139 m behind, at 13.0)
+      part 3 done in 40 s
+      picked 2
+PASS  Undertow can be played through  (medals 14, 1 sent back, 102 s, 14 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+---- 16. High Tide
+PASS  the phone rings  ()
+      picked 1
+      part 1 done in 12 s
+      part 2 done in 17 s
+PASS  his boat runs  (20.0 m/s)
+      part 3 done in 17 s
+      picked 2
+PASS  High Tide can be played through  (medals 15, 0 sent back, 81 s, 17 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+PASS  the cliff house is yours  ()
+PASS  you can stand at its door  ((5629.2, 34.0, -9354.8))
+PASS  its door is there  ()
+PASS  and out again on the street  ((5630.9, 34.0, -9354.8), feet 34.0)
+PASS  its garage stands  ()
+PASS  the way out of the garage is clear  ((5656.1, 34.0, -9368.6))
+PASS  your car can be called in Santa Monica  (yes)
+PASS  and it comes  (15 m off, y 18.0)
+PASS  a finished one can be played again  ()
+PASS  and put down again  ()
+PASS  no leftovers  ()
+PASS  no errors  (0)
+1 FAILED
