@@ -30,7 +30,7 @@ namespace PocketPet
         /// Files the ground and whatever stands on it. Called with everything Reach sorts.
         public static void Learn(Transform root)
         {
-            var trees = Trees.Material;
+            var trees = Trees.Material; if (wide.Count > 0) wide.RemoveAll(q => q.R == null);
             foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
             {
                 if (r.sharedMaterial == trees && trees != null || !known.Add(r)) continue;

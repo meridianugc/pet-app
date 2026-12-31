@@ -129,12 +129,30 @@ namespace PocketPet
                 return false;
             }
             plants.Remove(p.Key); lampSpots.Remove(p.Key);
+            if (Horizon.Off) fromAbove.Add(p);
             return true;
+        }
+
+        /// Patches that only went up because you flew over them. Back on the ground they come down again, one a frame, unless you're near.
+        readonly List<Prep> fromAbove = new List<Prep>(); bool swept = true;
+        void TakeDownPatch(Vector3 cam)
+        {
+            for (int i = fromAbove.Count - 1; i >= 0; i--)
+            {
+                var p = fromAbove[i]; if (p.Patch == null) { fromAbove.RemoveAt(i); continue; }
+                var c = new Vector3((p.Key.x + 0.5f) * StreetCell, 0, (p.Key.y + 0.5f) * StreetCell);
+                if (Mathf.Max(Mathf.Abs(c.x - cam.x), Mathf.Abs(c.z - cam.z)) < StreetShown + 200 || p.Patch.gameObject.activeSelf || turning.ContainsKey(p.Patch.gameObject)) continue;
+                for (int k = p.Patch.childCount - 1; k >= 0; k--) { var t = p.Patch.GetChild(k); if (t.name == "Street tree" || t.name == "City lamps") Object.Destroy(t.gameObject); }
+                if (p.Trees != null) plants[p.Key] = p.Trees; if (p.Spots != null) lampSpots[p.Key] = p.Spots;
+                fromAbove.RemoveAt(i); swept = false; return;
+            }
+            if (!swept) { swept = true; Sightline.Forget(); }
         }
 
         void PatchesLod(Vector3 cam)
         {
             const float Ahead = 70;
+            if (!Horizon.Off && (fromAbove.Count > 0 || !swept)) TakeDownPatch(cam);
             float best = 1e9f; GameObject next = null; Vector3 at = default;
             foreach (var (go, c) in streetPatches)
             {

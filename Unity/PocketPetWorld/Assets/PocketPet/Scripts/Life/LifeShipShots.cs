@@ -18,6 +18,8 @@ namespace PocketPet
         static readonly Dictionary<string, (string name, Vector3 feet, Vector3 look)[]> shipStopsToSee = new Dictionary<string, (string, Vector3, Vector3)[]>
         {
             ["cargo"] = new[] { ("deck", V3(-7.6f, 4.6f, -14), V3(-7.6f, 6, 10)), ("mess", V3(-2.4f, 4.6f, -18), V3(-7, 5.6f, -18.6f)), ("laundry", V3(2.6f, 4.6f, -24.4f), V3(7, 5.6f, -23)), ("cabin", V3(-2.6f, 7.4f, -18), V3(-7, 8.4f, -18.6f)), ("captain", V3(2.6f, 10.2f, -18), V3(7, 11.2f, -19)), ("bridge", V3(-5.5f, 13, -23.6f), V3(2, 14.1f, -16)), ("wing", V3(8.6f, 13, -18.6f), V3(6, 12, 0)), ("engine", V3(-3.5f, -1, -15), V3(1, 0.3f, -22)), ("forecastle", V3(0, 6.3f, 24), V3(0, 6, 31)) },
+            // The ready-made house you can build yourself (LifeBuildShots.cs).
+            ["home"] = new[] { ("hall", V3(-0.6f, 0.15f, 10.6f), V3(0, 1.6f, 20)), ("living", V3(-6.8f, 0.15f, 18.2f), V3(4, 1.2f, 24)), ("kitchen", V3(6.8f, 0.15f, 18.2f), V3(-4, 1.2f, 24)), ("study", V3(-7, 0.15f, 11.2f), V3(-4, 1.4f, 17)), ("side room", V3(7, 0.15f, 13), V3(3, 1.4f, 17)), ("patio", V3(3, 0.15f, 28), V3(-3, 2, 22)), ("landing", V3(-2, 3.35f, 8.2f), V3(1.6f, 4, 16)), ("bedroom", V3(-6.8f, 3.35f, 18.2f), V3(2, 4.2f, 24)), ("terrace", V3(7, 3.35f, 24), V3(2, 4.6f, 18)) },
             ["vesper"] = new[] { ("sundeck", V3(0, 2.8f, 8.8f), V3(0, 4, 20)), ("wheelhouse", V3(0, 2.8f, 27.2f), V3(0, 4, 32)) },
             ["stalwart"] = new[] { ("deck", V3(-4.9f, 5, -2), V3(-5, 6.4f, 20)), ("bow", V3(2.5f, 5, 18.5f), V3(0, 6, 34)), ("mess", V3(-1.9f, 5, -11.9f), V3(-3.4f, 5.8f, -17)), ("wardroom", V3(-1.9f, 5, -1.4f), V3(-3, 5.8f, 6)), ("combat", V3(0, 5, 9.4f), V3(0, 6.1f, 16)), ("bridge", V3(-2.6f, 10.6f, 8), V3(0, 11.8f, 15)), ("wing", V3(4.6f, 10.6f, 12.6f), V3(6, 10, 30)), ("berthing", V3(1.8f, 2, -3.6f), V3(0, 3, 9)), ("engine", V3(0, 2, -11), V3(0, 3.1f, -17)) },
             ["sub"] = new[] { ("deck", V3(0, 0.6f, -8), V3(0, 2.5f, 8)), ("control", V3(-1.3f, -4.3f, 2.4f), V3(0, -3, 12)), ("torpedoes", V3(0, -4.3f, 15.7f), V3(0, -3.2f, 22)), ("bunks", V3(0.6f, -4.3f, 1), V3(0, -3.2f, -6)), ("engine", V3(0, -4.3f, -7), V3(0, -3, -13)) },
@@ -94,11 +96,21 @@ namespace PocketPet
                     yield return snap($"{1700 + pic++}-{id}-{name}", 1.2f); Note($"INFO  {name}: draws {draws.LastValue}, triangles {tris.LastValue}, {PerfLog.UsedGb:0.00} GB"); yield return Heavy(v);
                 }
                 // And off again.
+                if (id == "home")
+                {
+                    // Out by the front door, down the path, and in again: the door opens by itself.
+                    var hall = Way(v, v.Local(Me()), Feet() - v.Origin.y, (p, y) => (p - new Vector2(0, 10.6f)).magnitude < 0.25f && Mathf.Abs(y - 0.15f) < 0.3f); if (hall == null) { Check(v.Name + ": a way to the front door", false); yield break; } yield return Follow(v, hall, v.Name + " to the front door"); List<Vector2> Line(float a, float b) { var l = new List<Vector2>(); for (float z = a; Mathf.Abs(z - b) > 0.1f; z = Mathf.MoveTowards(z, b, 0.15f)) l.Add(new Vector2(0, z)); return l; }
+                    yield return Follow(v, Line(10.4f, 3), v.Name + " out of the front door"); var o = v.Local(Me()); Check(v.Name + ": out by the front door", o.y < 4.5f, $"at {o.x:0.0},{Feet():0.00},{o.y:0.0}"); yield return Follow(v, Line(3.4f, 11), v.Name + " in by the front door"); o = v.Local(Me()); Check(v.Name + ": in by the front door", Vessel.Here == v && o.y > 10, $"at {o.x:0.0},{Feet():0.00},{o.y:0.0}"); yield break;
+                }
                 var off = Way(v, v.Local(Me()), Feet() - v.Origin.y, (p, y) => g.Contains(p) && Mathf.Abs(y + v.Origin.y - v.Shore) < 0.45f); if (off == null) { Check(v.Name + ": a way off", false); yield break; } yield return Follow(v, off, v.Name + " off"); var last = new List<Vector2>(); var here = v.Local(Me()); if (inboard) for (float z = here.y; z > g.yMin - 1; z -= 0.15f) last.Add(new Vector2(here.x, z)); else for (float x = Mathf.Abs(here.x); x < out0 + 1.2f; x += 0.15f) last.Add(new Vector2(side * x, here.y)); yield return Follow(v, last, v.Name + " down the gangway", () => Vessel.Here == null); Check(v.Name + ": back on the quay", Vessel.Here == null, $"height {Feet():0.00}"); Note("INFO  longest step putting things up: " + PocketPet.Town.ShipLongest());
             }
 
             Hud.CloseModal(); if (InCar) ExitCar(); You.ResetAll(); SetSpeed(1); Save.day = 10; Save.minute = 11 * 60; Save.wanted = 0; Vessel Find(string id) => Vessel.All.Find(v => v.Id == id); CameraRig.Touring = false; CameraRig.ThirdPerson = false; Rig.SetFirstPerson(true);
-            if (OnlyShots == "ships")
+            if (OnlyShots == "buildhome")
+            {
+                Vessel home = null; yield return BuildHomeShots(snap, Note, Check, v => home = v); if (home != null) { yield return Visit("home", home); yield return BuiltHomeAfter(snap, Note, Check); }
+            }
+            else if (OnlyShots == "ships")
             {
                 // The shell of each stands from the start; the harbor's boats too. Go near first so the places round them are up.
                 yield return Visit("cargo", Find("cargo")); yield return Visit("vesper", Find("vesper"));

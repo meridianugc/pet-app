@@ -40,6 +40,8 @@ namespace PocketPet
         public float Shore;
         /// Cast off: nobody walks on until she's back.
         public bool Out;
+        /// A house you built, not a ship: its windows show the street as sharply as ever.
+        public bool House;
         public readonly List<Floor> Floors = new List<Floor>();
         /// Walls and what's bolted down; and the furniture, which is only there while the rooms are.
         public readonly List<Block> Blocks = new List<Block>(), Deckside = new List<Block>(), Loose = new List<Block>();

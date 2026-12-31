@@ -63,6 +63,7 @@ namespace PocketPet
             if (id == "karsa" || id == "pass" || id == "port" || id == "front") { w.W = KarsaW; w.D = KarsaD; }
             if (id == "drylake") { w.W = LakeW; w.D = LakeD; }
             if (id == "mine") { w.W = MineW; w.D = MineD; }
+            if (id == "road") { w.W = RoadW; w.D = RoadD; }
             if (id == "fleet") { w.W = FleetW; w.D = FleetD; }
             if (id == "airport") { w.W = AirHallW; w.D = AirHallD; }
             if (id == "greathall") { w.W = HallW; w.D = HallD; }
@@ -109,6 +110,7 @@ namespace PocketPet
                 case "front": w.Sorvin(); break;
                 case "drylake": w.DryLake(); break;
                 case "mine": w.Mine(); break;
+                case "road": w.Road(); break;
                 case "fleet": w.Fleet(); break;
                 case "biz": w.steps = w.BizRoomSteps(); break;
                 case "airport": w.Air = NextAir; w.steps = w.AbroadHallSteps(); break;

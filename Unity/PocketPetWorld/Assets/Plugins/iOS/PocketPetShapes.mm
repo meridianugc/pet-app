@@ -21,6 +21,8 @@
 
 typedef id (*NewBuffer)(id, SEL, NSUInteger, MTLResourceOptions) NS_RETURNS_RETAINED;
 typedef id (*NewHeap)(id, SEL, MTLHeapDescriptor *) NS_RETURNS_RETAINED;
+typedef id (*NewPicture)(id, SEL, MTLTextureDescriptor *) NS_RETURNS_RETAINED;
+typedef id (*NewFilled)(id, SEL, const void *, NSUInteger, MTLResourceOptions) NS_RETURNS_RETAINED;
 
 static const NSUInteger Page = 16384, Largest = 32768, Block = 1 << 16;
 static NewBuffer engines = NULL;
@@ -40,9 +42,9 @@ static long long shared = 0, saved = 0, alone = 0, wasted = 0, failed = 0;
 
 static NSUInteger Pages(NSUInteger length) { return (length + Page - 1) / Page * Page; }
 
-/// What the engine holds outside the shared blocks: 0 buffers with pages of their own, 1 blocks it made itself. The rest of the
-/// graphics memory is pictures. A Counted hangs on each one and goes when it goes.
-static std::atomic<long long> holds[2], many[2];
+/// What the engine holds outside the shared blocks: 0 buffers with pages of their own, 1 blocks it made itself, 2 pictures outside
+/// those. A Counted hangs on each one and goes when it goes.
+static std::atomic<long long> holds[3], many[3];
 @interface PocketPetCounted : NSObject { @public long long size; int kind; }
 @end
 @implementation PocketPetCounted
@@ -58,6 +60,21 @@ static void Count(id thing, int kind, long long size)
 static NewHeap heaps = NULL;
 static id Heap(id self, SEL how, MTLHeapDescriptor *d) NS_RETURNS_RETAINED;
 static id Heap(id self, SEL how, MTLHeapDescriptor *d) { id h = heaps(self, how, d); Count(h, 1, (long long)[(id<MTLHeap>)h size]); return h; }
+
+static NewPicture pictures = NULL;
+static id Picture(id self, SEL how, MTLTextureDescriptor *d) NS_RETURNS_RETAINED;
+static id Picture(id self, SEL how, MTLTextureDescriptor *d) { id t = pictures(self, how, d); Count(t, 2, (long long)[(id<MTLTexture>)t allocatedSize]); return t; }
+static NewFilled filled = NULL;
+static id Filled(id self, SEL how, const void *from, NSUInteger length, MTLResourceOptions options) NS_RETURNS_RETAINED;
+static id Filled(id self, SEL how, const void *from, NSUInteger length, MTLResourceOptions options) { id b = filled(self, how, from, length, options); Count(b, 0, (long long)Pages(length)); return b; }
+
+/// Puts ours in the engine's way. What was there is written down first: another thread may ask for one right then.
+static void Stand(Class c, SEL how, IMP ours, IMP *was)
+{
+    Method m = class_getInstanceMethod(c, how); if (!m) return;
+    *was = method_getImplementation(m);
+    if (!class_addMethod(c, how, ours, method_getTypeEncoding(m))) method_setImplementation(m, ours);
+}
 
 static id<MTLHeap> NewBlock(id<MTLDevice> device)
 {
@@ -141,20 +158,11 @@ extern "C" void PocketPetShareSmallShapes(int share)
     if (engines) return;
     id<MTLDevice> device = MTLCreateSystemDefaultDevice();
     if (!device) return;
-    SEL how = @selector(newBufferWithLength:options:);
     Class c = object_getClass(device);
-    Method m = class_getInstanceMethod(c, how);
-    if (m)
-    {
-        engines = (NewBuffer)method_getImplementation(m);
-        if (!class_addMethod(c, how, (IMP)Shared, method_getTypeEncoding(m))) method_setImplementation(m, (IMP)Shared);
-    }
-    how = @selector(newHeapWithDescriptor:); m = class_getInstanceMethod(c, how);
-    if (m)
-    {
-        heaps = (NewHeap)method_getImplementation(m);
-        if (!class_addMethod(c, how, (IMP)Heap, method_getTypeEncoding(m))) method_setImplementation(m, (IMP)Heap);
-    }
+    Stand(c, @selector(newHeapWithDescriptor:), (IMP)Heap, (IMP *)&heaps);
+    Stand(c, @selector(newTextureWithDescriptor:), (IMP)Picture, (IMP *)&pictures);
+    Stand(c, @selector(newBufferWithBytes:length:options:), (IMP)Filled, (IMP *)&filled);
+    Stand(c, @selector(newBufferWithLength:options:), (IMP)Shared, (IMP *)&engines);
 }
 
 /// A shape with this much in its two buffers is about to be made, and will be put away again.
@@ -182,10 +190,10 @@ extern "C" void PocketPetTidyShapes(void)
 /// 0 MB of blocks (rounded up), 1 bytes used in them, 2 buffers handed out of them so far, 3 bytes that saved so far, 4 small buffers with
 /// pages of their own so far, 5 bytes those left empty, 6 times there was no room,
 /// 7 buffers of shapes that come and go so far, 8 bytes used by those there now, 9 MB of blocks for them,
-/// 10 bytes in the engine's other buffers now, 11 how many, 12 bytes in blocks the engine made, 13 how many.
+/// 10 bytes in the engine's other buffers now, 11 how many, 12 bytes in blocks the engine made, 13 how many, 14 bytes in pictures, 15 how many.
 extern "C" long long PocketPetSmallShapes(int what)
 {
-    if (what >= 10) return what % 2 ? many[(what - 10) / 2 & 1] : holds[(what - 10) / 2 & 1];
+    if (what >= 10) return what % 2 ? many[(what - 10) / 2 % 3] : holds[(what - 10) / 2 % 3];
     os_unfair_lock_lock(&lock);
     long long used = 0, count = 0;
     for (Pool &p : pools)

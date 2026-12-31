@@ -246,6 +246,7 @@ namespace PocketPet
         /// Gone down out there: the squad drags you to the helicopter and you wake up at camp.
         void Medevac()
         {
+            if (OnConvoy) { RoadDown(); return; }
             if (OnContract) { KarsaDown(); return; }
             Gore.Clean(You.Look);
             int lost = mission;

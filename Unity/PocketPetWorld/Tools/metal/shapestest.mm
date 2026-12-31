@@ -129,6 +129,10 @@ int main()
         printf("SHAPES buffers of their own left %lld, %.1f MB; blocks counted as the engine's %lld\n", PocketPetSmallShapes(11), PocketPetSmallShapes(10) / 1048576.0, PocketPetSmallShapes(13));
         id<MTLBuffer> big = [d newBufferWithLength:5 << 20 options:MTLResourceStorageModePrivate]; long long with = PocketPetSmallShapes(10); [big release];
         bool counts = with - PocketPetSmallShapes(10) == 5 << 20 && PocketPetSmallShapes(10) < 1 << 20 && PocketPetSmallShapes(13) == 0;
+        long long none = PocketPetSmallShapes(14); id<MTLTexture> t = [d newTextureWithDescriptor:[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm width:512 height:512 mipmapped:NO]];
+        uint8_t some[70000]; memset(some, 3, sizeof some); id<MTLBuffer> full = [d newBufferWithBytes:some length:sizeof some options:MTLResourceStorageModeShared];
+        printf("SHAPES a picture counts %.2f MB, a filled buffer %lld bytes\n", (PocketPetSmallShapes(14) - none) / 1048576.0, PocketPetSmallShapes(10));
+        counts &= PocketPetSmallShapes(14) - none >= 1 << 20 && ((uint8_t *)full.contents)[69999] == 3; [t release]; [full release]; counts &= PocketPetSmallShapes(14) == none;
         printf("SHAPES counting them %s\n", counts ? "works" : "is off");
         bool good = counts && alone > 0 && together > 0 && together < 1.65 && drains && PocketPetSmallShapes(0) == 0;
         printf("SHAPES %s\n", good ? "ALL GOOD" : "FAILED");

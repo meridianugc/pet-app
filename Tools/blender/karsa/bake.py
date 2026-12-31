@@ -1,5 +1,5 @@
 """Lights Karsa once, for good, and writes it for the game: python3 bake.py <out folder> <tiles folder> [quick] [camp]
-("camp" does Dry Lake, camp.py, instead of the street; "houses" the houses the whole city is made of, houses.py)
+("camp" does Dry Lake, camp.py, instead of the street; "road" the canyon in ../mine, which joins on to itself; "houses" the houses the whole city is made of, houses.py)
 
 Walls, floors and ground get their light in one picture (map.png: colour = light from the sky and off other walls, alpha =
 how much of the sun arrives). Everything else carries the same four numbers at its corners. The game adds the sun itself,
@@ -11,8 +11,8 @@ from scipy import ndimage
 from PIL import Image
 import geo
 from geo import noise2, MATS
-place = next((__import__(q) for q in ('camp', 'houses', 'ground', 'marks', 'base', 'ridge', 'quay', 'front') if q in sys.argv), geo); build = place.build; MX = getattr(place, 'MX', 40)      # the game's x = MX - x
-out = sys.argv[1]; quick = 'quick' in sys.argv; RAYS = 24 if quick else 128; SIZE = 1024 if quick else 2048; DENS = .5 if quick else 1
+place = next((__import__(q) for q in ('camp', 'houses', 'ground', 'marks', 'base', 'ridge', 'quay', 'front', 'road') if q in sys.argv), geo); build = place.build; MX = getattr(place, 'MX', 40)      # the game's x = MX - x
+out = sys.argv[1]; quick = 'quick' in sys.argv; RAYS = 24 if quick else 128; SIZE = 1024 if quick else getattr(place, 'SIZE', 2048); DENS = .5 if quick else 1
 SUN = np.array([-.62, -.55, .36]); SUN /= np.linalg.norm(SUN); SUNC = getattr(place, 'SUNC', np.array([1, .72, .45]) * 3.4); AMAX = 3.2      # AMAX: what white means in the picture
 lin = lambda c: np.where(c > .04045, ((c + .055) / 1.055) ** 2.4, c / 12.92); enc = lambda c: np.where(c > .0031308, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055, c * 12.92)
 AIM = dict(plaster=.46, concrete=.33, brick=.13, road=.15, dirt=.21, metal=.26, wood=.20, cloth=.42)      # how light each surface ends up on average, over tile and tint
@@ -28,7 +28,7 @@ tiles = sys.argv[2]; area = np.linalg.norm(np.cross(T[:, 1] - T[:, 0], T[:, 2] -
 for i, name in enumerate(MATS):
     f = f'{tiles}/{name}_c.png'; tile = lin(np.asarray(Image.open(f).convert('RGB').resize((256, 256), Image.BOX)) / 255.).reshape(-1, 3).mean(0) if os.path.exists(f) else np.ones(3)
     m = mats == i; gain = (lum(tile) / tile) ** (.45 if name == 'road' else .8); gain = gain * AIM.get(name, .3) / lum((ALB[m] * area[m, None]).sum(0) / area[m].sum() * tile * gain); ALB[m] = np.clip(ALB[m] * tile * gain, 0, .85); looks.append(f'{name} {geo.TILE[name]} ' + ' '.join('%.3f' % q for q in gain))      # most of the tile's own cast comes off: the tint has the colour
-os.makedirs(out, exist_ok=True); looks = [getattr(place, 'look', lambda l: l)(l) for l in looks]; open(out + '/looks.txt', 'w').write('\n'.join(looks) + '\n'); print(looks)
+os.makedirs(out, exist_ok=True); looks = [getattr(place, 'look', lambda l: l)(l) for l in looks if 'nan' not in l]; open(out + '/looks.txt', 'w').write('\n'.join(looks) + '\n'); print(looks)
 print('triangles', len(T), 'mapped', isMap.sum(), flush=True)
 
 def sky(d):
@@ -38,7 +38,7 @@ sky = getattr(place, 'sky', sky)
 scene = None
 def start():
     global scene
-    scene = rs.EmbreeScene(); mc.TriangleMesh(scene, T.astype('f'))
+    scene = rs.EmbreeScene(); mc.TriangleMesh(scene, np.concatenate([T] + ([T + P, T - P] if (P := getattr(place, 'PERIOD', None)) is not None else [])).astype('f'))
 def basis(n):
     a = np.where(np.abs(n[:, 2:3]) < .9, [[0, 0, 1.]], [[1., 0, 0]]); x = np.cross(a, n); x /= np.linalg.norm(x, axis=1)[:, None]; return x, np.cross(n, x)
 lit = None      # after the first round: light on every triangle's corners / map
@@ -49,7 +49,7 @@ def trace(job):
         u = (r + g.random(m)) / RAYS; v = (g.random(m) + r * .618034) % 1; q = np.sqrt(u); a = v * 2 * math.pi; d = x * (q * np.cos(a))[:, None] + y * (q * np.sin(a))[:, None] + n * np.sqrt(1 - u)[:, None]; d = d.astype('f')
         h = scene.run(o.astype('f'), d, query='INTERSECT', output=True); pid = h['primID']; miss = pid < 0; amb[miss] += sky(d[miss])
         if bounce is not None:
-            i = np.flatnonzero(~miss); t = pid[i]; back = (FN[t] * d[i]).sum(1) > 0; amb[i] += bounce[t] * (~back)[:, None] 
+            i = np.flatnonzero(~miss); t = pid[i] % len(T); back = (FN[t] * d[i]).sum(1) > 0; amb[i] += bounce[t] * (~back)[:, None] 
     amb /= RAYS; w = n @ SUN; sun = np.zeros(m); f = np.flatnonzero(w > -.35); S = 4 if quick else 12
     sx, sy = basis(SUN[None])
     for r in range(S): a = g.random(len(f)) * 2 * math.pi; q = np.sqrt(g.random(len(f))) * .012; d = SUN + sx * (np.cos(a) * q)[:, None] + sy * (np.sin(a) * q)[:, None]; sun[f] += scene.run((p[f] + n[f] * .02).astype('f'), d.astype('f'), query='OCCLUDED') < 0
