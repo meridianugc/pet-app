@@ -2,3 +2,9 @@ memory
 wallscan
 wallscanabroad
 nightmeet
+eyeskarsacity
+eyespostnine
+eyesgoalone
+ships
+shipsnavy
+shipsaway
