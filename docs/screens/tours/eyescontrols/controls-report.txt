@@ -44,7 +44,7 @@ PASS  and letting go stops
 PASS  up can be pressed
 PASS  a tap jumps
 PASS  holding it crouches  (0.95)
-PASS  the view comes down  (0.46)
+PASS  the view comes down  (0.44)
 PASS  sneaking is slow  (1.9 m/s)
 PASS  holding it again: quiet things  (Sneaking)
 PASS  still down with the dial up
@@ -87,7 +87,7 @@ PASS  holding the horn: the car's dial  (Your ride)
 PASS  lights from the dial
 PASS  the phone works in the car  (Phone)
 PASS  driving with stars and a route: nothing covers anything at the top  (3 there. )
-FAIL  and in reverse: nothing covers anything at the top  (2 there. )
+PASS  and in reverse: nothing covers anything at the top  (3 there. )
 PASS  driving in trouble: nothing on top of anything  (8 buttons. )
 PASS  Fire in the car leans you out
 PASS  on the bike the gun goes away
@@ -97,5 +97,5 @@ PASS  crosshair can be pressed
 PASS  tapping the gun gets you off with it out
 PASS  check can be pressed
 PASS  Hop off hops off
-1 FAILED
-FAIL  controls
+ALL GOOD
+PASS  controls
