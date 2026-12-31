@@ -1,3 +1,3 @@
-# the convoy ride to the mine, with its road, then the mine itself
+# act one on the joined version
 road
 mine
