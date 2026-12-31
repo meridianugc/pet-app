@@ -1,5 +1,2 @@
 callrideshome
-callridesitaly
-callridessweden
-callridesnorrland
 callrideswest
