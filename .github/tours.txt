@@ -1,18 +1,17 @@
-story1
-story2
-story3
-story4
-story5
-story6
-story7
-story8
-story9
-story10
-story11
-story12
-story13
-story14
-story15
-weststudio
-westrace
-# west: missions 1 to 31, studio, races, on the joined game
+westclosed
+story16
+story17
+story18
+story19
+story20
+story21
+story22
+story23
+story24
+story25
+story26
+story27
+story28
+story29
+story30
+# west: outer limit through Malibu, missions 32 to the endings
