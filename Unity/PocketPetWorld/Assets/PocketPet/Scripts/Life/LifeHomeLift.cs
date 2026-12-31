@@ -36,6 +36,7 @@ namespace PocketPet
             }
             foreach (var key in b.Shops)
             {
+                if (key == WorldKey) { stops.Add(new LiftStop { Stop = HomeStop.Shop, Shop = key, Pic = CarTiles.Get("bl-raptorr"), Title = "Auto World", Sub = "Straight up to the turntable", No = police }); continue; }
                 var p = PlaceOf(PlaceKey(key)); if (p == null) continue;
                 stops.Add(new LiftStop { Stop = HomeStop.Shop, Shop = key, Pic = ArtOf(p), Title = p.Name, Sub = Owns(p) ? "Yours, straight up" : "Straight up inside", No = police ?? (p.Key == "bank" && BankLocked ? "Locked up for the night" : null) });
             }
@@ -69,6 +70,10 @@ namespace PocketPet
             t.Add(new Act { Name = "Take the elevator", Minutes = 0, Door = true, Dial = true, Blocked = s => garageRide ? "Already moving" : null, OnDone = l => l.OpenHomePad(garage, null, HomeStop.Shop, shop) });
         }
 
+        const string WorldKey = "show:autoworld";
+        /// The elevator where you are: the one of the room you're in, or the one in Auto World's lobby.
+        HomeLift LiftHere(string shop) => ShopIn != null ? ShopIn.Elevator : shop == WorldKey ? Town.WorldLift : null;
+
         /// Out of a business without walking out of its front door.
         void LeaveShopFor(Vector3 at)
         {
@@ -92,7 +97,7 @@ namespace PocketPet
             var v = BasementView.Of(b); if (garageRide || towerRide || InCar || v == null) yield break;
             garageRide = true; You.ResetAll(); You.Drive(Vector3.zero);
             bool room = at == HomeStop.Home || at == HomeStop.Shop, toRoom = stop == HomeStop.Home || stop == HomeStop.Shop;
-            bool up = toRoom || !room && at != HomeStop.Garage && stop == HomeStop.Garage; string label = stop == HomeStop.Home ? "HOME" : stop == HomeStop.Shop ? PlaceOf(PlaceKey(shop)).Name.ToUpperInvariant() : stop.ToString().ToUpperInvariant();
+            bool up = toRoom || !room && at != HomeStop.Garage && stop == HomeStop.Garage; string label = stop == HomeStop.Home ? "HOME" : stop == HomeStop.Shop ? shop == WorldKey ? "AUTO WORLD" : PlaceOf(PlaceKey(shop)).Name.ToUpperInvariant() : stop.ToString().ToUpperInvariant();
 
             // Into the cab, and the doors close.
             if (at == HomeStop.Garage)
@@ -104,9 +109,9 @@ namespace PocketPet
                 yield return BasementCab(v, -b.Deep, up ? CabCut : -b.Deep - 1.8f, 2.4f, true);
                 Basement.Riding = false; Basement.Here = null; ParkingGarage.FootY = 0; CabHome(v);
             }
-            else if (room && ShopIn != null && ShopIn.Elevator != null)
+            else if (room && LiftHere(shop) != null)
             {
-                var lift = ShopIn.Elevator;
+                var lift = LiftHere(shop);
                 yield return LiftDoors(lift, 1); yield return WalkStraight(lift.Cab); yield return TurnTo(lift.OutYaw);
                 Sfx("ui_click_002", 0.5f); yield return LiftDoors(lift, 0);
                 Hud.SetGameUi(true); RideLabel(true, label, up);
@@ -132,13 +137,13 @@ namespace PocketPet
             if (toRoom)
             {
                 string id = shop == null ? null : PlaceKey(shop);
-                if (stop == HomeStop.Shop) { if (id == "pinline") EnterBowl(); else if (shop.StartsWith("shop:")) EnterRow(id); else EnterBiz(id); }
+                if (stop == HomeStop.Shop) { if (shop == WorldKey) { You.Place(b.LiftCab, 0); if (Town.WorldLift != null) ExitVault(Town.WorldLift.Out); else ExitVault(Town.WorldExit); } else if (id == "pinline") EnterBowl(); else if (shop.StartsWith("shop:")) EnterRow(id); else EnterBiz(id); }
                 else if (to.Kind == "maple") ExitVault(Home.GaragePanelStand);
                 else if (to.Manor) ExitVault(ManorStairs);
                 else if (to.Kind == "villa") EnterVilla(false);
                 else if (to.Kind == "cottage") EnterCottage(false);
                 else EnterResidence(to);
-                var lift = ShopIn != null ? ShopIn.Elevator : null;
+                var lift = LiftHere(shop);
                 if (lift != null)
                 {
                     lift.Hold = 0; lift.Slide(0); You.Place(lift.Cab, lift.OutYaw); Rig.ShoulderFrom(lift.OutYaw); Rig.Snap(); Hud.SetGameUi(true);

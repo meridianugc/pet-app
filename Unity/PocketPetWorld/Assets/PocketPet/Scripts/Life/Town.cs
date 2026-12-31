@@ -118,6 +118,7 @@ namespace PocketPet
             AirportRoads();
             StripRoads();
             LegendsRoads();
+            AutoWorldRoads();
             IronRoads();
             DriftRoads();
             I35Roads();
@@ -777,6 +778,7 @@ namespace PocketPet
             if (AirportArea.Contains(new Vector2(p.x, p.z))) return "Maple International";
             if (StripArea.Contains(new Vector2(p.x, p.z))) return "Redline Dragway";
             if (LegendsArea.Contains(new Vector2(p.x, p.z))) return "Legends";
+            if (WorldArea.Contains(new Vector2(p.x, p.z))) return "Auto World";
             if (IronArea.Contains(new Vector2(p.x, p.z))) return "Iron Horse Cycles";
             if (DriftArea.Contains(new Vector2(p.x, p.z))) return "Sidewinder Drift Park";
             if (Circuit.Area.Contains(new Vector2(p.x, p.z))) return "Silver Bay Circuit";

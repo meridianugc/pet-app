@@ -111,6 +111,13 @@ namespace PocketPet
                 // The two showrooms put their stock out when you walk up.
                 foreach (var (hall, show) in new[] { (Town.LegendsHall, Town.LegendsRoot), (Town.IronHall, Town.IronRoot) })
                 { You.Place(new Vector3(hall.center.x, 0, hall.yMin - 6), 0); for (float t = 0; t < 12; t += Time.unscaledDeltaTime) yield return null; yield return scan.Read(show, null, Hides); }
+                // Auto World only shows what's near you: walk through it, hall by hall.
+                foreach (var h in Town.BrandHalls)
+                {
+                    You.Place(h.At(0, 0, 9), 270); Rig.Focus = You.transform.position;
+                    bool All() { foreach (var w in worldCars) if (!w.Rock && w.C == null && w.Hall == h) return false; return true; }
+                    for (float t = 0; t < 60 && !All(); t += Time.unscaledDeltaTime) yield return null; if (!All()) Note("  Auto World " + h.Name + ": not everything came out"); yield return null; yield return scan.Read(worldRoot, null, Hides);
+                }
                 yield return scan.Read(transform, null, Hides); foreach (var root in gameObject.scene.GetRootGameObjects()) if (root.transform != transform) yield return scan.Read(root.transform, null, Hides);
                 void Now(Transform t) { scan.AtOnce = true; for (var e = scan.Read(t, null, Hides); e.MoveNext();) { } scan.AtOnce = false; }
                 foreach (var p in Town.Places)
