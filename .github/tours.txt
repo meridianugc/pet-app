@@ -1,2 +1,5 @@
 escape
 mine
+memory
+wallscan
+eyesfrontfour

@@ -15,7 +15,7 @@ namespace PocketPet
         internal readonly List<string> RadioSpoken = new List<string>();      // for the test tour
         internal AudioSource RadioSource => radio;
 
-        bool RadioHere => InCar && MyCar != null && MyCar.isActiveAndEnabled && !GpOn && MyCar != steed && (!riding || OnMoto);
+        bool RadioHere => InCar && MyCar != null && MyCar.isActiveAndEnabled && !GpOn && (!riding || OnMoto);
         Station Tuned => radioOn >= 0 ? Station.All[radioOn] : null;
 
         void RadioTick()

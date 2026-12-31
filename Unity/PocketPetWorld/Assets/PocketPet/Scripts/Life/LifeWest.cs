@@ -14,20 +14,14 @@ namespace PocketPet
         static readonly Dictionary<string, float> WestSlow = new Dictionary<string, float>();
         bool westWhole; public static float WestWorst; public int WestUp { get; private set; }
 
-        /// Everywhere worth finding, in shore metres. The map file (Maps/west.json) has the same list: bake it again when this changes.
-        static void WestSpots(System.Action<string, float, float, float, float> spot)
-        {
-            spot("Santa Monica Pier", 0, West.PierY, -60, 270); spot("Pacific Wheel", 14, West.PierY, -200, 90); spot("Venice Boardwalk", 790, 0, -7, 270); spot("Venice Canals", 950, 0, 107, 270); spot("Third Street Promenade", -120, West.TownY, 214, 0); spot("Santa Monica Place", -28, West.TownY, 208.8f, 0); MalibuSpots(spot); LaSpots(spot); DesertSpots(spot); TexasSpots(spot); MountainSpots(spot); GasSpots(spot); spot("Palisades Village", -1295, West.BluffY, 250, 0); spot("Palisades Park", -350, West.TownY, 50, 270); spot("Pacific Palisades", -1300, West.BluffY, West.C(-1300) + 78, 270); spot("Will Rogers Beach", -1100, 0, West.C(-1100) - 60, 270);
-        }
-
         /// Lays out the land (instant), then makes the ground and the far city, a little at a time.
         IEnumerator BuildWest(Abroad.Land land)
         {
             if (land.Root == null) { land.Root = new GameObject("The West").transform; land.Root.SetParent(transform, false); }
             land.Root.gameObject.SetActive(Abroad.Here == land); land.Built = true; westWhole = false;
             West.Plan(land); land.Arrive = West.W(14, West.TownY, 57); land.ArriveYaw = 270; Town.PlanWest();
-            WestSpots((n, x, y, z, yaw) => land.Spots.Add((n, West.W(x, y, z), yaw)));
-            WireCliffHouse(land);
+            void Spot(string n, float x, float y, float z, float yaw) => land.Spots.Add((n, West.W(x, y, z), yaw));
+            Spot("Santa Monica Pier", 0, West.PierY, -60, 270); Spot("Pacific Wheel", 14, West.PierY, -200, 90); Spot("Palisades Park", -350, West.TownY, 50, 270); Spot("Pacific Palisades", -1300, West.BluffY, West.C(-1300) + 78, 270); Spot("Will Rogers Beach", -1100, 0, West.C(-1100) - 60, 270);
             yield return Town.WestGround(land.Root); westWhole = true;
         }
 
@@ -45,26 +39,24 @@ namespace PocketPet
             if (!land.Built) { if (gap > WestNear) return false; westSteps.Clear(); westWhole = false; westSteps.Push(BuildWest(land)); }
             bool moved = false;
             if (!there && gap < 260 && WestDive.InTube(me.x, me.z, out _) && WestDive.In(me) > WestDive.Out && me.y < 2) { while (!westWhole && Advance(westSteps)) { } CrossOver(land, WestDive.By); moved = there = true; me += WestDive.By; }
-            else if (there && West.TubeEnd - (me.x - West.O.x) < WestDive.Back && Abroad.TunnelAt(me) != null) { CrossOver(null, -WestDive.By); WestPeopleTick(false, me); WestSittersTick(false, me); WestSkiTick(false, me); StudioTick(false, me); OddJobsTick(false, me); return true; }
+            else if (there && West.TubeEnd - (me.x - West.O.x) < WestDive.Back && Abroad.TunnelAt(me) != null) { CrossOver(null, -WestDive.By); WestPeopleTick(false, me); return true; }
             // Coming up to the tunnel, what stands at its far end goes up first.
             var at = there ? me : West.W(West.TubeX, 0, West.PortalZ - 20); float budget = there ? 2.6f : 2;
             westClock.Restart(); float t0 = Time.realtimeSinceStartup;
             while (westSteps.Count > 0 && westClock.Elapsed.TotalMilliseconds < budget) { double was = westClock.Elapsed.TotalMilliseconds; Advance(westSteps); if (Shooting) SlowStep("land: " + Town.WestStage, (float)(westClock.Elapsed.TotalMilliseconds - was)); }
             if (westWhole || there) WestParcelsTick(at, there, budget);
             WestWorst = Mathf.Max(WestWorst, (float)westClock.Elapsed.TotalMilliseconds);
-            if (there) { Town.WestTick(Rig.Cam.transform.position); MileTick(); } WestPeopleTick(there, me); WestSittersTick(there, me); WestSkiTick(there, me); StudioTick(there, me); OddJobsTick(there, me);
+            if (there) Town.WestTick(Rig.Cam.transform.position); WestPeopleTick(there, me);
             return moved;
         }
 
         /// The nearest missing piece gets this frame's time; one that's far behind you comes down.
-        /// Somewhere far off the story is about to look at: it's put up too, a little at a time, before the camera goes there.
-        Vector3? westLook;
         void WestParcelsTick(Vector3 at, bool there, float budget)
         {
             Town.Parcel next = null, gone = null; float best = 1e9f, far = 0; int up = 0;
             foreach (var p in Town.WestParcels)
             {
-                float d = p.Far(at); if (westLook != null) d = Mathf.Min(d, p.Far(westLook.Value) + 40); if (p.Ready) up++;
+                float d = p.Far(at); if (p.Ready) up++;
                 if (!p.Ready && d < p.Up) { float need = d - p.First + (p.Root != null ? -25 : 0); if (need < best) { best = need; next = p; } }
                 else if (p.Root != null && d > p.Up + 130 && d - p.Up > far) { far = d - p.Up; gone = p; }
             }
@@ -106,7 +98,7 @@ namespace PocketPet
         /// The ground and the horizon, in the parcels' way of building (their own root, moved into place).
         public IEnumerator WestGround(Transform land)
         {
-            foreach (var make in new System.Func<Town, IEnumerator>[] { t => t.WestLandSteps(t.root), t => t.EastLandSteps(t.root), t => t.WestFarSteps(t.root) })
+            foreach (var make in new System.Func<Town, IEnumerator>[] { t => t.WestLandSteps(t.root), t => t.WestFarSteps(t.root) })
             {
                 var p = new Parcel { Name = "The West's land", Make = make, At = West.W(0, 0, 0), Yaw = West.Yaw }; westAlways.Add(p);
                 while (!ParcelStep(p)) yield return null; p.Root.SetParent(land, true);
@@ -127,7 +119,7 @@ namespace PocketPet
         /// The land is being let go: everything in it with it.
         public void WestDown()
         {
-            foreach (var p in WestParcels) { ParcelDown(p); p.Filed = false; } foreach (var p in westAlways) ParcelDown(p); westAlways.Clear(); westFar.Clear(); farTowns.Clear(); farTownOf.Clear(); farRows.Clear(); farRowOf.Clear(); westStands.Clear(); WestDaylight = null;
+            foreach (var p in WestParcels) { ParcelDown(p); p.Filed = false; } foreach (var p in westAlways) ParcelDown(p); westAlways.Clear(); westFar.Clear(); WestDaylight = null;
         }
     }
 }

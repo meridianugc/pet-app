@@ -43,7 +43,7 @@ namespace PocketPet
             if (MyCar == null || boating || riding || !Save.carClaimed && !renting) return "You don't have a car out";
             if (GpOn || StripOn || SlideOn || NightRacing || crewRide || liftBusy || filling) return "Not right now";
             if (InFight) return "Nobody drives into a police chase or a shootout";
-            if (!InCar && (MyCar.transform.position - YouAt).magnitude > 60) return "Go back to your car first";
+            if (!InCar && (MyCar.transform.position - You.transform.position).magnitude > 60) return "Go back to your car first";
             if (MyCar.Fuel > 97) return "Your tank is full";
             if (Mathf.Abs(MyCar.Speed) > 0.6f) return "Stop the car first";
             return null;

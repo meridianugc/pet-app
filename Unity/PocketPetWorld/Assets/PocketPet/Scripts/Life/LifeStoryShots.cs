@@ -15,7 +15,7 @@ namespace PocketPet
     {
         IEnumerator StoryShots(Func<string, float, IEnumerator> snap, string folder)
         {
-            var log = new StringBuilder(); int bad = 0; int part = OnlyShots == "story2" ? 1 : OnlyShots == "story3" ? 2 : 0; int first = part * 3, last = Mathf.Min(first + 3, Tales.Length); int pic = 2000 + part * 100;
+            var log = new StringBuilder(); int bad = 0; int part = OnlyShots == "story2" ? 1 : OnlyShots == "story3" ? 2 : 0; int first = part * 3, last = Mathf.Min(first + 3, Act1.Length); int pic = 2000 + part * 100;
             void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "story-report.txt"), log.ToString()); }
             void Check(string what, bool ok, string more = "") { if (!ok) bad++; Note((ok ? "PASS  " : "FAIL  ") + what + "  (" + more + ")"); }
             var errors = new List<string>();
@@ -41,7 +41,7 @@ namespace PocketPet
 
             for (int m = first; m < last; m++)
             {
-                var def = Tales[m]; Note("---- " + (m + 1) + ". " + def.Name); if (m == 3) Save.minute = 22 * 60; else Save.minute = 13 * 60; Walk(def.At() + new Vector3(0, 0, -150), def.At()); yield return null; yield return null; string tag = (m + 1) + "-";
+                var def = Act1[m]; Note("---- " + (m + 1) + ". " + def.Name); if (m == 3) Save.minute = 22 * 60; else Save.minute = 13 * 60; Walk(def.At() + new Vector3(0, 0, -150), def.At()); yield return null; yield return null; string tag = (m + 1) + "-";
                 storyRun.Clear(); storyRun.Push(Ring(m)); for (float t = 0; t < 1.5f; t += Time.deltaTime) yield return null; Check("the phone rings", call != null); yield return Still(tag + "ringing"); answer = 1; for (float t = 0; t < 1; t += Time.deltaTime) yield return null; yield return Still(tag + "call");
 
                 float began = Time.time, stepAt = Time.time, moveAt = 0, shootAt = 0, lineAt = 0, dialAt = 0, fightAt = 0; int step = -1, fails = 0, shots = 0, stage = 0; string seen = "", now = ""; float seenAt = 0; var had = new HashSet<string>(); bool downed = false, tested = false; List<Vector3> way = null; float along = 0; Vector3 from = default; float stepLimit = 170;
