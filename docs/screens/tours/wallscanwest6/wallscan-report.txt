@@ -1,56 +1,16 @@
 west6: reading the shapes; fences 0 m, walls cut to their outline: 0
-west6: 82711 shapes, 57367k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+west6: 82703 shapes, 57359k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 414 s
-  edges tried: 63725 on foot, 63725 by car
-FAIL  west6, on foot: 14 spots, about 27 m, where nothing you can see stops you
-  6.0 m at (13002.8, -8958.8), x 13001..13004 z -8962..-8959, by box [12984.0,-8978.0 20.0x19.5]
-  6.0 m at (12984.8, -8958.8), x 12984..12988 z -8962..-8959, by box [12984.0,-8978.0 20.0x19.5]
-  3.0 m at (13014.8, -8975.3), x 13014..13016 z -8976..-8974, by box [13010.8,-8976.2 4.0x8.4]
-  3.0 m at (12993.8, -8958.8), x 12992..12995 z -8959..-8959, by box [12984.0,-8978.0 20.0x19.5]
-  1.5 m at (13176.3, -9554.8), x 13176..13177 z -9555..-9555, by box [13140.0,-9555.1 37.0x0.2]
-  1.0 m at (12979.3, -8973.3), x 12979..12980 z -8974..-8973, by box [12978.8,-8974.0 8.4x4.0]
-  1.0 m at (12974.3, -8972.3), x 12974..12975 z -8973..-8972, by box [12970.6,-8973.2 4.0x8.4]
-  1.0 m at (13004.3, -8970.8), x 13004..13005 z -8972..-8971, by box [13004.4,-8972.2 6.4x6.4]
-  1.0 m at (13008.8, -8965.3), x 13009..13010 z -8966..-8965, by box [13005.6,-8973.2 4.0x8.4]
-  1.0 m at (12978.3, -8962.3), x 12978..12979 z -8963..-8962, by box [12975.8,-8970.2 4.0x8.4]
-  0.5 m at (12983.8, -8975.8), x 12984..12984 z -8976..-8976, by box [12981.0,-8976.2 4.0x8.4]
-  0.5 m at (13003.8, -8975.3), x 13004..13004 z -8976..-8975, by box [12984.0,-8978.0 20.0x19.5]
-  0.5 m at (13008.8, -8973.3), x 13009..13009 z -8974..-8973, by box [13005.6,-8973.2 4.0x8.4]
-  0.5 m at (13015.8, -8963.3), x 13016..13016 z -8964..-8963, by box [13016.0,-8970.2 4.0x8.4]
+  rules known after 411 s
+  edges tried: 63633 on foot, 63633 by car
+PASS  west6, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 2 pieces over 300 m2
     5457577 m2, x 10540..13400 z -12280..-9609, one spot (10540, -12280)
     2968124 m2, x 10540..13400 z -10439..-8200, one spot (10734, -10439)
-FAIL  west6, by car: 14 spots, about 27 m, where nothing you can see stops you
-  6.0 m at (13002.8, -8958.8), x 13001..13004 z -8962..-8959, by box [12984.0,-8978.0 20.0x19.5]
-  6.0 m at (12984.8, -8958.8), x 12984..12988 z -8962..-8959, by box [12984.0,-8978.0 20.0x19.5]
-  3.0 m at (13014.8, -8975.3), x 13014..13016 z -8976..-8974, by box [13010.8,-8976.2 4.0x8.4]
-  3.0 m at (12993.8, -8958.8), x 12992..12995 z -8959..-8959, by box [12984.0,-8978.0 20.0x19.5]
-  1.5 m at (13176.3, -9554.8), x 13176..13177 z -9555..-9555, by box [13140.0,-9555.1 37.0x0.2]
-  1.0 m at (12979.3, -8973.3), x 12979..12980 z -8974..-8973, by box [12978.8,-8974.0 8.4x4.0]
-  1.0 m at (12974.3, -8972.3), x 12974..12975 z -8973..-8972, by box [12970.6,-8973.2 4.0x8.4]
-  1.0 m at (13004.3, -8970.8), x 13004..13005 z -8972..-8971, by box [13004.4,-8972.2 6.4x6.4]
-  1.0 m at (13008.8, -8965.3), x 13009..13010 z -8966..-8965, by box [13005.6,-8973.2 4.0x8.4]
-  1.0 m at (12978.3, -8962.3), x 12978..12979 z -8963..-8962, by box [12975.8,-8970.2 4.0x8.4]
-  0.5 m at (12983.8, -8975.8), x 12984..12984 z -8976..-8976, by box [12981.0,-8976.2 4.0x8.4]
-  0.5 m at (13003.8, -8975.3), x 13004..13004 z -8976..-8975, by box [12984.0,-8978.0 20.0x19.5]
-  0.5 m at (13008.8, -8973.3), x 13009..13009 z -8974..-8973, by box [13005.6,-8973.2 4.0x8.4]
-  0.5 m at (13015.8, -8963.3), x 13016..13016 z -8964..-8963, by box [13016.0,-8970.2 4.0x8.4]
+PASS  west6, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 2 pieces over 300 m2
     5457577 m2, x 10540..13400 z -12280..-9609, one spot (10540, -12280)
     2968124 m2, x 10540..13400 z -10439..-8200, one spot (10734, -10439)
 PASS  west6, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: foot spot 2
-  picture 2102: foot spot 3
-  picture 2103: foot spot 4
-  picture 2104: foot spot 5
-  picture 2105: foot spot 6
-  picture 2106: foot spot 7
-  picture 2107: foot spot 8
-  picture 2108: car spot 1
-  picture 2109: car spot 2
-  picture 2110: car spot 3
-  picture 2111: car spot 4
-28 FAILED
+ALL PASS
 done
