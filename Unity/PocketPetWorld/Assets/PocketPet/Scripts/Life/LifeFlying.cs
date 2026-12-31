@@ -91,6 +91,21 @@ namespace PocketPet
             Beyond.Show(Town, true); HideRooms(true); ShapeShelf.FarView(true);
         }
 
+        float flyRoom, flyRoomAt = -9; AirMap flyKnown; public static bool FourSlices;
+
+        /// Flying: how far off the nearest roof, wall or hill is, looked at five times a second. 0 on the ground.
+        float FlyRoom()
+        {
+            if (InPlane && flyAir != null && flyAir.Ready) flyKnown = flyAir; if (!InPlane || flyAir == null || flyAir != flyKnown || FourSlices) return flyRoom = 0; if (Time.time - flyRoomAt < 0.2f && Time.time >= flyRoomAt) return flyRoom;
+            flyRoomAt = Time.time; var p = Rig.Cam.transform.position; float least = 200;
+            for (int r = 0; r <= 90 && least > 36; r += 15) for (int a = 0, n = r == 0 ? 1 : 8 + r / 8; a < n; a++)
+            {
+                float t = a * Mathf.PI * 2 / n, x = p.x + Mathf.Cos(t) * r, z = p.z + Mathf.Sin(t) * r, under = p.y - Mathf.Max(flyAir.Top(x, z), FlyFloor(new Vector3(x, p.y, z)));
+                least = Mathf.Min(least, under > 0 ? Mathf.Sqrt(r * r + under * under) : r);
+            }
+            return flyRoom = least;
+        }
+
         void FlyViewOff()
         {
             Beyond.Show(Town, false); HideRooms(false); ShapeShelf.FarView(false); Sky.Dip = 0;

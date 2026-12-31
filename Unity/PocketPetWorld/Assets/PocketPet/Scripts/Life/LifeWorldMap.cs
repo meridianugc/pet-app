@@ -18,32 +18,35 @@ namespace PocketPet
 
         // ---------- Drawing ----------
 
-        static List<MapArt.Bit> homeBits;
+        static List<MapArt.Bit> homeBits; static int homeBitsOf;
 
-        /// Home drawn the same light way as the other countries, for the small maps on the phone.
+        /// Home drawn the same light way as the other countries. The big map used to be thousands of separate little pictures,
+        /// which held the phone up for 2.3 seconds every time it opened (TestFlight 454).
         List<MapArt.Bit> HomeBits
         {
             get
             {
-                if (homeBits != null) return homeBits;
+                if (homeBits != null && homeBitsOf == Town.Map.Count + Town.Roads.Count + Town.Ways.Count) return homeBits;
+                homeBitsOf = Town.Map.Count + Town.Roads.Count + Town.Ways.Count;
+                float point = 1 / Mathf.Min(1180 / Town.World.width, 676 / Town.World.height);   // metres to a point on the big map
                 homeBits = new List<MapArt.Bit>();
-                void Area(Rect r, Color c, float grow = 0) => homeBits.Add(new MapArt.Bit { A = new Vector2(r.xMin - grow, r.center.y), B = new Vector2(r.xMax + grow, r.center.y), Half = r.height / 2 + grow, C = c });
+                void Area(Rect r, Color c, float grow = 0, float round = 0) => homeBits.Add(new MapArt.Bit { A = new Vector2(r.xMin - grow, r.center.y), B = new Vector2(r.xMax + grow, r.center.y), Half = r.height / 2 + grow, Round = round, C = c });
                 Area(Town.World, Shapes.Hex("#7FAF72"));
                 var shapes = new List<(Rect area, Color color, int layer)>(Town.Map); shapes.Sort((a, b) => a.layer.CompareTo(b.layer));
                 var road = Shapes.Hex("#E9ECF2"); bool drawn = false;
                 void Roads()
                 {
                     drawn = true;
-                    foreach (var r in Town.Roads) Area(r.Area, Shapes.Hex("#AEB6C4"), 1.4f);
+                    foreach (var r in Town.Roads) Area(r.Area, Shapes.Hex("#AEB6C4"), 0.6f * point);
                     foreach (var r in Town.Roads) Area(r.Area, Shapes.Hex(r.Highway ? "#F6C964" : "#FFFFFF"));
                     foreach (bool edge in new[] { true, false })
                         foreach (var w in Town.Ways)
                         {
-                            bool inter = w.Name.StartsWith("I-"); float half = (inter ? Mathf.Max(w.Half, 7) : w.Half) + (edge ? 1.4f : 0);
+                            bool inter = w.Name.StartsWith("I-"); float half = (inter ? Mathf.Max(w.Half, 7) : w.Half) + (edge ? 1.2f * point : 0);
                             var col = edge ? inter ? Shapes.Hex(Interstate(w.Name, true)) : Shapes.Hex("#AEB6C4") : inter ? Shapes.Hex(Interstate(w.Name, false)) : Shapes.Hex(w.Raised ? "#F6C964" : "#FFFFFF");
                             for (int i = 0; i + 4 < w.P.Count; i += 4)
                             {
-                                int j = i + 8 < w.P.Count ? i + 4 : w.P.Count - 1; Vector2 a = Flat2(w.P[i]), b = Flat2(w.P[j]), d = (b - a).normalized * half * 0.25f;
+                                int j = i + 8 < w.P.Count ? i + 4 : w.P.Count - 1; Vector2 a = Flat2(w.P[i]), b = Flat2(w.P[j]), d = (b - a).normalized * half * 0.5f;
                                 homeBits.Add(new MapArt.Bit { A = a - d, B = b + d, Half = half, C = col });
                             }
                         }
@@ -54,7 +57,7 @@ namespace PocketPet
                     if (layer >= 3 && !drawn) Roads();
                     if (Town.IsWayMapMark(area, color, layer)) continue;
                     if (layer == 2 && Mathf.Abs(color.r - road.r) < 0.01f && Mathf.Abs(color.g - road.g) < 0.01f && Mathf.Abs(color.b - road.b) < 0.01f) continue;
-                    Area(area, color);
+                    Area(area, color, 0, layer < 2 ? 40 / 6f * point : 0);
                 }
                 if (!drawn) Roads();
                 return homeBits;
@@ -63,14 +66,15 @@ namespace PocketPet
 
         List<MapArt.Bit> BitsOf(string land) => land == "" ? HomeBits : LandMap.Of(land)?.Bits ?? (LandHere != null && LandHere.Id == land ? MapArt.Of(LandHere) : null);
 
+        const int Sheet = 12000;   // strips to a picture: one shape holds 65,000 corners
         static void LayBits(List<MapArt.Bit> bits, Transform parent, Vector2 middle, float perMeter, Vector2 size, float reach = 0)
         {
-            for (int i = 0; i < bits.Count; i += 15000)
+            for (int i = 0; i < bits.Count; i += Sheet)
             {
                 var go = new GameObject("Country " + i, typeof(RectTransform)); go.transform.SetParent(parent, false);
                 var art = go.AddComponent<MapArt>(); art.raycastTarget = false; Ui.Place(art.rectTransform, Center, Center, Vector2.zero, size);
                 if (reach > 0) art.Near(middle, reach);
-                art.Show(bits, i, Mathf.Min(i + 15000, bits.Count), middle, perMeter);
+                art.Show(bits, i, Mathf.Min(i + Sheet, bits.Count), middle, perMeter);
             }
         }
 

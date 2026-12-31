@@ -38,8 +38,13 @@ namespace PocketPet
             void Do(string icon, string say, float at, float up, Action go, out Image img) { Hud.RoundButton(safe, icon, new Color(1, 1, 1, 0.16f), Color.white, 104, go, out img); img.type = Image.Type.Simple; Ui.Place(img.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(at, up), new Vector2(104, 104)); Hud.AddCaption(img.transform, say); }
             Do("minus", "Smaller", -75, 60, () => SizeThumb(-0.1f), out _); Do("plus", "Bigger", 75, 60, () => SizeThumb(0.1f), out _);
             Do("swap", "Swap sides", -75, -90, () => { Thumbs.Flip(!Thumbs.LeftHanded); thumbFlip.color = Thumbs.LeftHanded ? Hud.Gold : new Color(1, 1, 1, 0.16f); LayThumbs(); }, out thumbFlip); thumbFlip.color = Thumbs.LeftHanded ? Hud.Gold : new Color(1, 1, 1, 0.16f);
-            Do("reload", "Start over", 75, -90, () => { Thumbs.StartOver(); OpenButtons(); }, out _);
+            Do("reload", "Start over", 75, -90, () => { Thumbs.StartOver(); if (thumbSet == 2) TuneSteer(0); OpenButtons(); }, out _);
 
+            if (thumbSet == 2)
+            {
+                var steer = SteerSlider.Build(safe, null); Ui.Place((RectTransform)steer.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -236), SteerSlider.Size);
+                steer.Set = TuneSteer; steer.Show(DriveHud.SteerTune);
+            }
             foreach (var (spot, icon, name, w, h) in ThumbSets[thumbSet])
             {
                 var img = Ui.Panel(name, safe, HudDark, w == h, w == h ? 1 : 2.2f); if (w == h) img.type = Image.Type.Simple;

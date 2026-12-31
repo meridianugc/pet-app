@@ -113,7 +113,7 @@ namespace PocketPet
             // ----- Bare walls, all over the map -----
             FileLadders(); var some = ladderBuildings.FindAll(b => b.foot.y > -5000 && b.top > 3.2f && b.top < 16); var rnd = new System.Random(5);
             for (int i = some.Count - 1; i > 0; i--) { int j = rnd.Next(i + 1); (some[i], some[j]) = (some[j], some[i]); }
-            int tried = 0, up = 0, shown = 0, seen = 0, missed = 0, open = 0; float sank = 0;
+            int tried = 0, up = 0, shown = 0, seen = 0, missed = 0, open = 0, rounds = 0; float sank = 0;
             if (spots) some = some.FindAll(b => WallSpots.Exists(p => new Rect(b.foot.x - 1.5f, b.foot.y - 1.5f, b.foot.width + 3, b.foot.height + 3).Contains(p)));
             foreach (var (foot, top) in some)
             {
@@ -130,13 +130,13 @@ namespace PocketPet
                 bool front = SolidAhead(into); string said = JumpOffer.word; Press(); for (float t = 0; t < 1 && !OnLadder && !Leaping; t += Time.deltaTime) yield return null;
                 if (!OnLadder && !front) { for (float t = 0; t < 3 && Leaping; t += Time.deltaTime) yield return null; tried--; open++; if (missed++ < 6) yield return Still((1250 + missed) + "-open-front"); continue; }
                 if (!OnLadder) { for (float t = 0; t < 3 && Leaping; t += Time.deltaTime) yield return null; Note("      at " + At(spot) + " didn't take hold (" + said + "; stood at " + At(You.transform.position) + ", wall " + faceFar.ToString("0.00") + " m off), " + top.ToString("0") + " m building"); if (missed++ < 6) yield return Still((1250 + missed) + "-no-hold"); continue; }
-                yield return Push(Vector2.up); float high = 0; bool took = false;
-                for (float t = 0; t < 30 && OnLadder; t += Time.deltaTime) { high = Mathf.Max(high, You.transform.position.y); if (!took && shown < 5 && You.transform.position.y > top * 0.45f) { took = true; shown++; yield return Still(Pic("by-hand")); } yield return null; }
+                yield return Push(Vector2.up); float high = 0; bool took = false, swung = false;
+                for (float t = 0; t < 30 && OnLadder; t += Time.deltaTime) { high = Mathf.Max(high, You.transform.position.y); if (!took && shown < 5 && You.transform.position.y > top * 0.45f) { took = true; shown++; yield return Still(Pic("by-hand")); } if (wallPart == 2 && roundAt > 0.45f && !swung) { swung = true; rounds++; if (rounds < 4) yield return Still((1259 + rounds) + "-round"); } yield return null; }
                 yield return Free(); bool there = !OnLadder && Rooftops.On != null; if (there) up++; else if (OnLadder) Note("      in front of you: " + WallSeen()); if (!there) Note("      at " + At(spot) + " on a " + top.ToString("0.0") + " m building: " + (OnLadder ? "hung at " : "fell to ") + At(You.transform.position) + ", highest " + high.ToString("0.0"));
                 if (there) sank = Mathf.Max(sank, You.Look.Body.localPosition.magnitude); else if (missed++ < 6) yield return Still((1250 + missed) + "-stuck");
                 if (there && shown < 9) { shown++; yield return Still(Pic("up-by-hand")); }
             }
-            if (spots) { Rig.Cam.enabled = true; Note(up + " of " + tried + " climbed"); yield return Still("1239-end"); yield break; }
+            if (spots) { Rig.Cam.enabled = true; Note(up + " of " + tried + " climbed, " + rounds + " round something that sticks out"); yield return Still("1239-end"); yield break; }
             Check("bare walls climbed to the top", up >= tried * 0.85f && tried > 10, up + " of " + tried + ", and " + open + " fronts that are porches or stilts");
 
             Check("your body comes up with you", sank < 0.05f, sank.ToString("0.00") + " m out of place");
@@ -195,7 +195,7 @@ namespace PocketPet
         }
 
         /// Walls that a longer tour got stuck on: the tour "wallspots" tries only these.
-        static readonly List<Vector2> WallSpots = new List<Vector2> { new Vector2(1134.2f, -132.4f), new Vector2(-1146.5f, 418.5f) };
+        static readonly List<Vector2> WallSpots = new List<Vector2> { new Vector2(1134.2f, -132.4f), new Vector2(-38, -79), new Vector2(-1146.5f, 418.5f) };
 
         /// What the climber sees: how far the nearest thing is at each height, over a body's width.
         string WallSeen()

@@ -251,7 +251,7 @@ namespace PocketPet
         // ---------- The big map ----------
 
         MapPad mapPad;
-        RectTransform mapOverlay, mapRouteLayer, mapYou, mapYouHalo, mapWayPin, mapDropPin, mapSelRing, mapScaleBar, mapList, mapCard;
+        RectTransform mapOverlay, mapNames, mapTags, mapRouteLayer, mapYou, mapYouHalo, mapWayPin, mapDropPin, mapSelRing, mapScaleBar, mapList, mapCard;
         Text mapScaleText;
         Rect mapWorld;
         float mapBase;
@@ -302,7 +302,7 @@ namespace PocketPet
             mapBase = Mathf.Min(vw / mapWorld.width, vh / mapWorld.height);
             var content = Ui.Rect("Content", pane);
             Ui.Place(content, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, mapWorld.size * mapBase);
-            if (built != null && !(view == "west" && file != null)) MapArt.Lay(built, content, mapWorld.center, mapBase); else if (away) LayBits(file.Bits, content, mapWorld.center, mapBase, mapWorld.size * mapBase); else DrawMapBase(content);
+            if (built != null && !(view == "west" && file != null)) MapArt.Lay(built, content, mapWorld.center, mapBase); else LayBits(away ? file.Bits : HomeBits, content, mapWorld.center, mapBase, mapWorld.size * mapBase);
             Took("ground");
 
             mapOverlay = Ui.Rect("Overlay", pane);
@@ -316,10 +316,12 @@ namespace PocketPet
                 var sh = t.gameObject.AddComponent<Outline>(); sh.effectColor = new Color(0.05f, 0.08f, 0.12f, 0.55f); sh.effectDistance = new Vector2(1.5f, -1.5f);
                 mapDistricts.Add((t, at));
             }
-            BuildRoadLabels(); Took("street names");
+            mapNames = Ui.Rect("Names", mapOverlay); Ui.Stretch(mapNames);
+            if (mapView == "") StartCoroutine(HomeRoadLabels(mapNames)); else BuildRoadLabels(); Took("street names");
             mapRouteLayer = Ui.Rect("Route", mapOverlay);
             Ui.Stretch(mapRouteLayer);
             foreach (var p in mapPlaces) MakeMark(p);
+            mapTags = Ui.Rect("Tags", mapOverlay); Ui.Stretch(mapTags);
             Took("pins");
 
             mapSelRing = Ring(mapOverlay, Color.white, 40);
@@ -432,80 +434,20 @@ namespace PocketPet
 
         static Vector2 Flat2(Vector3 p) => new Vector2(p.x, p.z);
 
-        void DrawMapBase(RectTransform content)
-        {
-            Vector2 C(Vector2 w) => (w - mapWorld.center) * mapBase;
-            var shapes = new List<(Rect area, Color color, int layer)>(Town.Map);
-            shapes.Sort((a, b) => a.layer.CompareTo(b.layer));
-            var roadColor = Shapes.Hex("#E9ECF2");
-            bool roadsDrawn = false;
-            foreach (var (area, color, layer) in shapes)
-            {
-                if (layer == 0) continue;
-                if (layer >= 3 && !roadsDrawn) { DrawRoads(content); roadsDrawn = true; }
-                if (Town.IsWayMapMark(area, color, layer)) continue;   // curved roads are drawn as lines (DrawWayLines)
-                if (layer == 2 && Mathf.Abs(color.r - roadColor.r) < 0.01f && Mathf.Abs(color.g - roadColor.g) < 0.01f && Mathf.Abs(color.b - roadColor.b) < 0.01f) continue;   // roads are drawn on their own
-                var img = Ui.Panel("Shape", content, color, false, 6f);
-                if (layer >= 2) img.sprite = null;
-                img.raycastTarget = false;
-                Ui.Place(img.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), C(area.center), area.size * mapBase);
-            }
-            if (!roadsDrawn) DrawRoads(content);
-        }
-
-        /// Roads like a phone map: a soft edge, white streets, golden highways.
-        void DrawRoads(RectTransform content)
-        {
-            Vector2 C(Vector2 w) => (w - mapWorld.center) * mapBase;
-            var edge = Shapes.Hex("#AEB6C4");
-            foreach (var r in Town.Roads)
-            {
-                var a = r.Area;
-                var img = Ui.Panel("Edge", content, edge, false, 6f); img.sprite = null; img.raycastTarget = false;
-                Ui.Place(img.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), C(a.center), a.size * mapBase + Vector2.one * 1.2f);
-            }
-            foreach (var r in Town.Roads)
-            {
-                var a = r.Area;
-                var img = Ui.Panel("Road", content, r.Highway ? Shapes.Hex("#F6C964") : r.City ? Shapes.Hex("#F4F5F8") : Shapes.Hex("#FFFFFF"), false, 6f);
-                img.sprite = null; img.raycastTarget = false;
-                Ui.Place(img.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), C(a.center), a.size * mapBase);
-            }
-            DrawWayLines(content);
-        }
-
-        /// The curved roads (Town.Ways): an edge and a fill along each one. Interstates in red, so
-        /// I-10 stands out from Loop 1's gold; other raised ways gold, ground ones white.
         /// Each interstate's own color on the map: I-10 red, I-35 blue, I-25 orange, I-45 teal.
         static string Interstate(string name, bool dark) =>
             name.StartsWith("I-35") ? (dark ? "#1E3F86" : "#3D7BE0") : name.StartsWith("I-25") ? (dark ? "#8A4A10" : "#F08A24") : name.StartsWith("I-45") ? (dark ? "#0E5A55" : "#1FA39A") : name.StartsWith("I-410") || name.StartsWith("Exit 75") ? (dark ? "#4A2A80" : "#8E5CE0") : (dark ? "#8E2A22" : "#E2513F");
 
-        void DrawWayLines(RectTransform content)
-        {
-            Vector2 C(Vector2 w) => (w - mapWorld.center) * mapBase;
-            foreach (bool edge in new[] { true, false })
-                foreach (var w in Town.Ways)
-                {
-                    bool inter = w.Name.StartsWith("I-");
-                    var col = edge ? (inter ? Shapes.Hex(Interstate(w.Name, true)) : Shapes.Hex("#AEB6C4")) : inter ? Shapes.Hex(Interstate(w.Name, false)) : w.Raised ? Shapes.Hex("#F6C964") : Shapes.Hex("#FFFFFF");
-                    float width = (inter ? Mathf.Max(w.Half * 2, 14) : w.Half * 2) * mapBase + (edge ? 2.4f : 0);
-                    int step = Mathf.Max(1, Mathf.RoundToInt(12 / 3f));
-                    for (int i = 0; i + step < w.P.Count; i += step)
-                    {
-                        int j = Mathf.Min(i + step, w.P.Count - 1);
-                        var a = C(new Vector2(w.P[i].x, w.P[i].z)); var b = C(new Vector2(w.P[j].x, w.P[j].z));
-                        float len = (b - a).magnitude;
-                        if (len < 0.01f) continue;
-                        var img = Ui.Panel("Way", content, col, false, 6f); img.sprite = null; img.raycastTarget = false;
-                        Ui.Place(img.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), (a + b) / 2, new Vector2(len + width * 0.5f, width));
-                        img.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg);
-                    }
-                }
-        }
-
+        /// Street names abroad.
         void BuildRoadLabels()
         {
-            if (mapView != "") { if (LandHere != null && LandHere.Id == mapView) AwayRoadLabels(LandHere); else FileRoadLabels(LandMap.Of(mapView)); return; }
+            if (mapView != "") { if (LandHere != null && LandHere.Id == mapView) AwayRoadLabels(LandHere); else FileRoadLabels(LandMap.Of(mapView)); }
+        }
+
+        /// Street names at home, a few a picture: they only show once you've zoomed in, so the map needn't wait for them.
+        IEnumerator HomeRoadLabels(RectTransform names)
+        {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
             foreach (var r in Town.Roads)
             {
                 float len = r.To - r.From;
@@ -514,31 +456,36 @@ namespace PocketPet
                 {
                     float s = r.From + len * (i + 0.5f) / n;
                     var w = r.Horizontal ? new Vector2(s, r.At) : new Vector2(r.At, s);
-                    var t = Ui.Label("Road", mapOverlay, r.Name, r.Highway ? 15 : 14, r.Highway ? Shapes.Hex("#5A4300") : Shapes.Hex("#4A5263"), true);
+                    if (clock.ElapsedMilliseconds >= 3) { yield return null; if (names == null) yield break; clock.Restart(); }
+                    var t = Ui.Label("Road", names, r.Name, r.Highway ? 15 : 14, r.Highway ? Shapes.Hex("#5A4300") : Shapes.Hex("#4A5263"), true);
                     t.horizontalOverflow = HorizontalWrapMode.Overflow;
                     float tw = t.preferredWidth + 14;
-                    var bg = Ui.Panel("Tag", mapOverlay, r.Highway ? Shapes.Hex("#F6C964") : new Color(1, 1, 1, 0.92f), false, 3f);
+                    var bg = Ui.Panel("Tag", names, r.Highway ? Shapes.Hex("#F6C964") : new Color(1, 1, 1, 0.92f), false, 3f);
                     bg.raycastTarget = false;
                     Ui.Place(bg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(tw, 22));
                     t.transform.SetParent(bg.transform, false);
                     Ui.Stretch(t.rectTransform);
                     if (!r.Horizontal) bg.rectTransform.localRotation = Quaternion.Euler(0, 0, 90);
+                    bg.gameObject.SetActive(false);
                     mapRoads.Add((t, bg.rectTransform, w, !r.Horizontal, r.Highway, new Vector2(tw, 22)));
                 }
             }
             // Interstate shields along the curved highways (I-10).
             foreach (var (name, at) in Town.WayShields)
             {
-                var t = Ui.Label("Road", mapOverlay, name, 16, Color.white, true);
+                if (clock.ElapsedMilliseconds >= 3) { yield return null; if (names == null) yield break; clock.Restart(); }
+                var t = Ui.Label("Road", names, name, 16, Color.white, true);
                 t.horizontalOverflow = HorizontalWrapMode.Overflow;
                 float tw = t.preferredWidth + 16;
-                var bg = Ui.Panel("Tag", mapOverlay, Shapes.Hex(Interstate(name, true)), false, 4f);
+                var bg = Ui.Panel("Tag", names, Shapes.Hex(Interstate(name, true)), false, 4f);
                 bg.raycastTarget = false;
                 Ui.Place(bg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(tw, 24));
                 t.transform.SetParent(bg.transform, false);
                 Ui.Stretch(t.rectTransform);
+                bg.gameObject.SetActive(false);
                 mapRoads.Add((t, bg.rectTransform, at, false, true, new Vector2(tw, 24)));
             }
+            if (mapPad != null) MapRefresh();
         }
 
         RectTransform Ring(Transform parent, Color color, float size)
@@ -585,7 +532,12 @@ namespace PocketPet
                 p.Pic = pic.gameObject;
             }
             p.Dot = dot.rectTransform;
-            var tag = Ui.Panel("Tag", mapOverlay, new Color(0.08f, 0.1f, 0.17f, 0.86f), false, 2.6f);
+        }
+
+        /// The name beside a pin, made the first time there's room to show it.
+        void MakeTag(MapPlace p)
+        {
+            var tag = Ui.Panel("Tag", mapTags, new Color(0.08f, 0.1f, 0.17f, 0.86f), false, 2.6f);
             tag.raycastTarget = false;
             var t = Ui.Label("Text", tag.transform, p.ForSale ? p.Name + "  " + ShortCash(p.Own.Price) : p.Name, 17, p.ForSale ? Hud.Gold : Color.white, true);
             t.horizontalOverflow = HorizontalWrapMode.Overflow;
@@ -647,7 +599,7 @@ namespace PocketPet
                 var v = W2V(p.At);
                 bool on = Shown(p) && In(v);
                 p.Dot.gameObject.SetActive(on);
-                p.Label.gameObject.SetActive(false);
+                if (p.Label != null) p.Label.gameObject.SetActive(false);
                 if (!on) continue;
                 p.Dot.anchoredPosition = v;
                 float own = p == mapSel ? Mathf.Max(dot, 44) : p.Mine && p.Own != null ? Mathf.Max(dot * 1.3f, 40) : dot;
@@ -686,6 +638,7 @@ namespace PocketPet
             {
                 if (p.Prio > maxPrio && p != mapSel && mapFilter == "All") continue;
                 var v = W2V(p.At);
+                if (p.Label == null) MakeTag(p);
                 var sz = p.LabelSize;
                 float gap = dot / 2 + 4;
                 foreach (var off in new[] { new Vector2(0, gap + sz.y / 2), new Vector2(0, -gap - sz.y / 2), new Vector2(gap + sz.x / 2, 0), new Vector2(-gap - sz.x / 2, 0) })
@@ -751,7 +704,7 @@ namespace PocketPet
             }
             if (best == null)
                 foreach (var p in mapPlaces)
-                    if (p.Label.gameObject.activeSelf && new Rect(p.Label.anchoredPosition - p.LabelSize / 2, p.LabelSize).Contains(v)) { best = p; break; }
+                    if (p.Label != null && p.Label.gameObject.activeSelf && new Rect(p.Label.anchoredPosition - p.LabelSize / 2, p.LabelSize).Contains(v)) { best = p; break; }
             if (best != null) { Sfx("ui_click_002", 0.4f); mapDrop = null; ShowPicked(best); return; }
             // Anywhere else: drop a pin there.
             var w = V2W(v);
@@ -799,8 +752,19 @@ namespace PocketPet
             // A wall of pictures, nearest first: tap one to see it on the map.
             const int cols = 3;
             float cw = (w - 10 * (cols - 1)) / cols, ch = 146;
+            float size = Mathf.Max(y, (rows.Count + cols - 1) / cols * (ch + 10));
+            mapList.sizeDelta = new Vector2(0, size);
+            mapList.anchoredPosition = Vector2.zero;
+            if (mapFilling != null) StopCoroutine(mapFilling);
+            mapFilling = StartCoroutine(Fill(mapList));
+
+            // The ones you can see at once, the rest a few a picture.
+            IEnumerator Fill(RectTransform list)
+            {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
             for (int i = 0; i < rows.Count; i++)
             {
+                if (i >= 9 && clock.ElapsedMilliseconds >= 3) { yield return null; if (list == null) yield break; clock.Restart(); }
                 var place = rows[i];
                 float dist = (place.At - me2).magnitude; string far = !here ? "" : dist < 1000 ? Mathf.RoundToInt(dist) + " m" : (dist / 1000).ToString("0.0") + " km";
                 if (place.Own != null)
@@ -808,7 +772,6 @@ namespace PocketPet
                     var card = PhotoCard(mapList, i % cols * (cw + 10), i / cols * (ch + 10), cw, ch, PhotoOf(place.Own), ArtOf(place.Own), ColorOf(place.Own), false, () => { mapDrop = null; ShowPicked(place); FlyTo(place.At, Mathf.Max(mapPad.TargetZoom, mapView == "west" ? 4 * WestClose : mapView != "" ? 9f : 4f)); });
                     CardWords(card, place.Name, place.ForSale ? ShortCash(place.Own.Price) : far, 17);
                     if (place.Mine) Pic(card, "key", cw - 40, 8, 30);
-                    y = (i / cols + 1) * (ch + 10);
                     continue;
                 }
                 var tile = Hud.Card("Place", mapList, new Color(place.Color.r, place.Color.g, place.Color.b, 0.32f));
@@ -824,9 +787,10 @@ namespace PocketPet
                 b.onClick.AddListener(() => { Sfx("ui_click_002", 0.4f); mapDrop = null; ShowPicked(place); FlyTo(place.At, Mathf.Max(mapPad.TargetZoom, mapView == "west" ? 4 * WestClose : mapView != "" ? 9f : 4f)); });
                 y = (i / cols + 1) * (ch + 10);
             }
-            mapList.sizeDelta = new Vector2(0, y);
-            mapList.anchoredPosition = Vector2.zero;
+            }
         }
+
+        Coroutine mapFilling;
 
         /// A friendly name for a dropped pin: the nearest place, or the district.
         string NearPlace(Vector3 at)
