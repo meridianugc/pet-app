@@ -32,14 +32,15 @@ namespace PocketPet
         {
             var land = Abroad.Here; var city = land == null || !land.Built || land.Root == null ? null : EuroCity.Of(land.Id);
             if (cityLifts != null && (city == null || cityLiftsOf != land.Id || cityLiftsIn == null)) { foreach (var l in cityLifts) Rooftops.Decks.Remove(l.Floor); cityLifts = null; }
-            if (city == null || city.Lifts.Count == 0) return;
+            if (city == null || city.Lifts.Count == 0 && city.Slopes.Count == 0) return;
             if (cityLifts == null)
             {
-                cityLiftsOf = land.Id; cityLiftsIn = new GameObject("Lifts"); cityLiftsIn.transform.SetParent(land.Root, false); cityLifts = new TowerLift[city.Lifts.Count];
-                for (int i = 0; i < cityLifts.Length; i++)
+                cityLiftsOf = land.Id; cityLiftsIn = new GameObject("Lifts"); cityLiftsIn.transform.SetParent(land.Root, false); cityLifts = new TowerLift[city.Lifts.Count + city.Slopes.Count];
+                for (int i = 0; i < city.Slopes.Count; i++) { var r = city.Slopes[i]; var go = new GameObject("Funicular"); go.transform.SetParent(cityLiftsIn.transform, false); Salzburg.FuniCar(go.transform); var l = cityLifts[city.Lifts.Count + i] = new TowerLift { Which = 6, Rack = true, Cab = go.transform, Low = r.Low, High = r.High, Y = r.Low, At = r.At, Turn = r.Turn, Gate = r.Gate, Pace = r.Pace }; l.Floor = Rooftops.Add(new Rect(-99999, -99999, 1, 1), -9000, 1); Place(l); }
+                for (int i = 0; i < city.Lifts.Count; i++)
                 {
                     var w = city.Lifts[i]; var go = new GameObject("Lift"); go.transform.SetParent(cityLiftsIn.transform, false); Paris.Cabin(go.transform, w.Yaw);
-                    var l = cityLifts[i] = new TowerLift { Cab = go.transform, High = w.High, Pace = w.Pace, HighOn = w.Deck, At = y => w.At + Vector3.up * y, Gate = up => up ? w.Top : w.Low }; l.Floor = Rooftops.Add(new Rect(-99999, -99999, 1, 1), -9000, 1); Place(l);
+                    var l = cityLifts[i] = new TowerLift { Cab = go.transform, Rack = w.Foot > 0.1f, High = w.High, Pace = w.Pace, HighOn = w.Deck, At = y => w.At + Vector3.up * y, Gate = up => up ? w.Top : w.Low }; l.Floor = Rooftops.Add(new Rect(-99999, -99999, 1, 1), -9000, 1); Place(l);
                 }
             }
             if (!InCar) foreach (var l in cityLifts) LiftTick(l, Time.deltaTime);

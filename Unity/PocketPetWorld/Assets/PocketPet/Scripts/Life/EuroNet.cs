@@ -54,6 +54,7 @@ namespace PocketPet
             City("Zurich", "Zürich Hauptbahnhof", "ZÜRICH HB", "zurich", "Switzerland", 8.54f, 47.38f);
             City("Vienna", "Wien Hauptbahnhof", "WIEN HBF", "vienna", "Austria", 16.37f, 48.21f);
             City("Salzburg", "Salzburg Hauptbahnhof", "SALZBURG HBF", "salzburg", "Austria", 13.05f, 47.80f);
+            City("Prague", "Praha hlavní nádraží", "PRAHA HL. N.", "prague", "Czechia", 14.42f, 50.08f);
             // The looks are named from A to B.
             Run("Rome", "Venice", 192, 54, "hills", "plain");
             Run("Rome", "Florence", 76, 39, "hills");
@@ -111,6 +112,9 @@ namespace PocketPet
             Run("Venice", "Salzburg", 390, 66, "plain", "peaks", "tunnel", "peaks");   // the Tauern line
             Run("Zurich", "Vienna", 470, 104, "hills", "tunnel", "peaks", "hills");   // over the Arlberg
             Run("Venice", "Vienna", 660, 96, "plain", "tunnel", "peaks");      // the night train through the Semmering
+            Run("Berlin", "Prague", 255, 62, "plain", "woods", "hills");         // down the Elbe through the sandstone rocks
+            Run("Vienna", "Prague", 240, 58, "plain", "hills", "plain");       // by way of Brno
+            Run("Munich", "Prague", 340, 60, "plain", "woods", "hills");       // slowly, through the Bohemian Forest
             Run("Munich", "Zurich", 213, 56, "plain", "hills", "coast");         // along the lake at Bregenz
             Run("Berlin", "Hamburg", 105, 62, "plain", "woods", "plain");
             Run("Copenhagen", "Hamburg", 280, 78, "sound", "plain", "coast");

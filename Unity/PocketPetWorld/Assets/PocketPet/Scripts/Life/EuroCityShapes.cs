@@ -79,15 +79,20 @@ namespace PocketPet
         // ---------- Lifts ----------
 
         /// A lift straight up: where its shaft stands, how high it goes, which way you walk out below and above, and the floor it comes to.
-        public class LiftWay { public Vector3 At; public float High, Pace; public Vector3 Low, Top; public Rooftops.Deck Deck; public float Yaw; }
-        public readonly List<LiftWay> Lifts = new List<LiftWay>(); Abroad.Land liftsOf;
+        public class LiftWay { public Vector3 At; public float High, Pace, Foot; public Vector3 Low, Top; public Rooftops.Deck Deck; public float Yaw; }
+        public readonly List<SlopeRail> Slopes = new List<SlopeRail>(); public readonly List<LiftWay> Lifts = new List<LiftWay>(); Abroad.Land liftsOf;
 
-        /// Cage: draw the shaft too, four posts and glass between them.
-        protected void Lift(float x, float z, float yawLow, float yawTop, float high, Rooftops.Deck deck, float pace = 9, bool cage = true)
+        /// A round arch cut out of a wall: fills between where it springs and the top, on both faces and underneath.
+        protected void ArchCut(Kit k, Site s, float u, float spring, float r, float top, float v0, float v1, Material m, float rise = 0.82f)
         {
-            if (liftsOf != L) { Lifts.Clear(); liftsOf = L; } Vector3 D(float yaw) => Quaternion.Euler(0, yaw, 0) * Vector3.back; Lifts.Add(new LiftWay { At = P(x, 0, z), High = high, Pace = pace, Low = P(x, 0, z) + D(yawLow) * 3, Top = P(x, high, z) + D(yawTop) * 2.9f, Deck = deck, Yaw = yawLow });
-            Rooftops.Block(deck, P(x, z).x, P(x, z).z, 3, 3); var k = K(x, z); foreach (int a in new[] { -1, 1 }) foreach (int b in new[] { -1, 1 }) { Solid(x + a * 1.35f - 0.15f, z + b * 1.35f - 0.15f, x + a * 1.35f + 0.15f, z + b * 1.35f + 0.15f); if (cage) k.Tube(steel, P(x + a * 1.35f, 0, z + b * 1.35f), P(x + a * 1.35f, high + 2.6f, z + b * 1.35f), 0.12f, 6); }
-            for (int f = 0; f < 4; f++) { var s = At(x, z, f * 90).In(0, 0, -1.35f); bool low = Mathf.Abs(Mathf.DeltaAngle(f * 90, yawLow)) < 1, top = Mathf.Abs(Mathf.DeltaAngle(f * 90, yawTop)) < 1; if (!low) s.Solid(-1.35f, 1.35f, -0.1f, 0.1f); if (!cage) continue; for (float y = 0; y < high + 2.5f; y += 6) { float a = y == 0 && low ? 2.6f : y, b = Mathf.Min(y + 6, high + 2.6f); if (top && b > high) b = high; if (b - a > 0.05f) s.Box(k, glass, -1.25f, 1.25f, a, b, -0.03f, 0.03f); s.Box(k, steel, -1.35f, 1.35f, a - 0.08f, a + 0.08f, -0.07f, 0.07f); } } if (cage) B(k, steel, x - 1.6f, x + 1.6f, high + 2.6f, high + 2.9f, z - 1.6f, z + 1.6f);
+            const int n = 10; for (int i = 0; i < n; i++) { float a = Mathf.PI * i / n, b = Mathf.PI * (i + 1) / n, ua = u - Mathf.Cos(a) * r, ub = u - Mathf.Cos(b) * r, ya = Mathf.Min(top, spring + Mathf.Sin(a) * r * rise), yb = Mathf.Min(top, spring + Mathf.Sin(b) * r * rise); k.Face(m, s.W(ua, ya, v0), s.W(ua, top, v0), s.W(ub, top, v0), s.W(ub, yb, v0), Vector2.one * 0.4f); k.Face(m, s.W(ub, yb, v1), s.W(ub, top, v1), s.W(ua, top, v1), s.W(ua, ya, v1), Vector2.one * 0.4f); k.Face(m, s.W(ua, ya, v1), s.W(ua, ya, v0), s.W(ub, yb, v0), s.W(ub, yb, v1), Vector2.one * 0.4f); }
+        }
+        /// Cage: draw the shaft too, four posts and glass between them.
+        protected void Lift(float x, float z, float yawLow, float yawTop, float high, Rooftops.Deck deck, float pace = 9, bool cage = true, float foot = 0)
+        {
+            if (liftsOf != L) { Lifts.Clear(); liftsOf = L; } Vector3 D(float yaw) => Quaternion.Euler(0, yaw, 0) * Vector3.back; Lifts.Add(new LiftWay { At = P(x, foot, z), High = high, Pace = pace, Foot = foot, Low = P(x, foot, z) + D(yawLow) * 3, Top = P(x, foot + high, z) + D(yawTop) * 2.9f, Deck = deck, Yaw = yawLow });
+            Rooftops.Block(deck, P(x, z).x, P(x, z).z, 3, 3); var k = K(x, z); foreach (int a in new[] { -1, 1 }) foreach (int b in new[] { -1, 1 }) { Solid(x + a * 1.35f - 0.15f, z + b * 1.35f - 0.15f, x + a * 1.35f + 0.15f, z + b * 1.35f + 0.15f); if (cage) k.Tube(steel, P(x + a * 1.35f, foot, z + b * 1.35f), P(x + a * 1.35f, foot + high + 2.6f, z + b * 1.35f), 0.12f, 6); }
+            for (int f = 0; f < 4; f++) { var s = At(x, z, f * 90).In(0, 0, -1.35f); bool low = Mathf.Abs(Mathf.DeltaAngle(f * 90, yawLow)) < 1, top = Mathf.Abs(Mathf.DeltaAngle(f * 90, yawTop)) < 1; if (!low) s.Solid(-1.35f, 1.35f, -0.1f, 0.1f); if (!cage) continue; for (float y = 0; y < high + 2.5f; y += 6) { float a = y == 0 && low ? 2.6f : y, b = Mathf.Min(y + 6, high + 2.6f); if (top && b > high) b = high; if (b - a > 0.05f) s.Box(k, glass, -1.25f, 1.25f, a, b, -0.03f, 0.03f); s.Box(k, steel, -1.35f, 1.35f, a - 0.08f, a + 0.08f, -0.07f, 0.07f); } } if (cage) B(k, steel, x - 1.6f, x + 1.6f, foot + high + 2.6f, foot + high + 2.9f, z - 1.6f, z + 1.6f);
         }
     }
 }

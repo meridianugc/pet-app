@@ -5,6 +5,16 @@ using UnityEngine;
 
 namespace PocketPet
 {
+    /// A funicular: from A (at Foot) to B (at Top), land-local.
+    public class SlopeRail
+    {
+        public const float CarF = 1.7f; public Abroad.Land Of; public Vector2 Mid, A, B; public float Foot, Top, Pace; public float Len => (B - A).magnitude; public float Low => 6; public float High => Len - 6;
+        public float Rise(float s) => Mathf.Lerp(Foot, Top, Mathf.InverseLerp(Low, High, s));
+        public Vector3 At(float s) { var p = Mid + Vector2.LerpUnclamped(A, B, s / Len); return new Vector3(p.x, Rise(s) + CarF, p.y); }
+        public Quaternion Turn(float s) { var d = B - A; return Quaternion.LookRotation(new Vector3(d.x, 0, d.y)); }
+        public Vector3 Gate(bool up) { float s = up ? High : Low; var p = At(s) + Turn(s) * Vector3.left * 3.9f; p.y = up ? Top : Foot; return p; }
+    }
+
     /// A rail city among mountains: roads that climb, level ground cut into the slopes, slopes with a shape of their own,
     /// lakes with rocky shores, guard rails where the ground falls away, and peaks past the edges.
     public abstract class HillCity : EuroCity
@@ -39,6 +49,25 @@ namespace PocketPet
                 for (int x = Mathf.FloorToInt((lo.x - far) / Cell); x <= Mathf.FloorToInt((hi.x + far) / Cell); x++) for (int z = Mathf.FloorToInt((lo.y - far) / Cell); z <= Mathf.FloorToInt((hi.y + far) / Cell); z++) { var c = new Vector2Int(x, z); if (!near.TryGetValue(c, out var l)) near[c] = l = new List<int>(); l.Add(n); }
             }
         }
+        /// A red cabin on rails up a slope, with a platform at both ends (Life's CityLiftTick runs it). Call SlopeCut in Plan() and SlopeLine in Sights().
+        protected SlopeRail SlopeCut(float ax, float az, float bx, float bz, float foot, float top, float pace = 5)
+        {
+            if (Slopes.Count > 0 && Slopes[0].Of != L) Slopes.Clear(); var r = new SlopeRail { Of = L, Mid = Origin, A = new Vector2(ax, az), B = new Vector2(bx, bz), Foot = foot, Top = top, Pace = pace }; Slopes.Add(r); var line = new List<Vector2>(); var along = new List<float>(); for (int i = 0; i <= 32; i++) { line.Add(Vector2.Lerp(r.A, r.B, i / 32f)); along.Add(r.Len * i / 32f); } Cut(line, along, 5, r.Rise, s => false);
+            for (int i = 0; i < 16; i++) { var a = line[i * 2]; var b = line[i * 2 + 2]; L.Map.Add((L.R(Mathf.Min(a.x, b.x) - 2, Mathf.Min(a.y, b.y) - 2, Mathf.Max(a.x, b.x) + 2, Mathf.Max(a.y, b.y) + 2), Shapes.Hex("#B5242B"), 4)); } return r;
+        }
+        protected void SlopeLine(SlopeRail r, Material roofs, Material sleepers)
+        {
+            var d = (r.B - r.A).normalized; var side = new Vector2(d.y, -d.x); float yaw = Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg; const float CarF = SlopeRail.CarF; Vector3 A(float s, float o, float up) { var p = r.A + d * s + side * o; return P(p.x, r.Rise(s) + up, p.y); } var rail = M("#8E9296", 0.7f);
+            for (float s = 0; s < r.Len; s += 4) { float e = Mathf.Min(r.Len, s + 4); var m = r.A + d * s; var k = K(m.x, m.y); k.Hill(gravel, A(s, -1.9f, 0.14f), A(e, -1.9f, 0.14f), A(e, 1.9f, 0.14f), A(s, 1.9f, 0.14f), new Vector2(0, s) * 0.3f, new Vector2(0, e) * 0.3f, new Vector2(3.8f, e) * 0.3f, new Vector2(3.8f, s) * 0.3f); foreach (float o in new[] { -0.7f, 0.7f }) k.Tube(rail, A(s, o, 0.3f), A(e, o, 0.3f), 0.07f, 5, false); k.Tube(iron, A(s, 0, 0.36f), A(e, 0, 0.36f), 0.03f, 4, false); for (int i = 0; i < 4 && s + i < r.Len; i++) k.Tube(sleepers, A(s + i, -1.2f, 0.18f), A(s + i, 1.2f, 0.18f), 0.09f, 4); }
+            for (float s = 13; s < r.Len - 12; s += 1) foreach (int e in new[] { -1, 1 }) { var g = r.A + d * s + side * e * 2.2f; Solid(g.x - 0.5f, g.y - 0.5f, g.x + 0.5f, g.y + 0.5f); if (Mathf.RoundToInt(s) % 2 == 1) { var k = K(g.x, g.y); k.Tube(iron, A(s, e * 2.2f, 0), A(s, e * 2.2f, 1.1f), 0.03f, 5); k.Tube(iron, A(s, e * 2.2f, 1.05f), A(s + 2, e * 2.2f, 1.05f), 0.03f, 5, false); k.Tube(iron, A(s, e * 2.2f, 0.55f), A(s + 2, e * 2.2f, 0.55f), 0.03f, 5, false); } }
+            foreach (bool up in new[] { false, true })
+            {
+                float s = up ? r.High : r.Low; var c = r.A + d * s; var q = At(c.x, c.y, yaw); q = q.In(0, (up ? r.Top : r.Foot) - q.W(0, 0, 0).y, 0); var k = K(c.x, c.y); for (int i = 0; i < 6; i++) q.Box(k, stone, -3.6f + i * 0.36f, -1.35f, i * CarF / 6, (i + 1) * CarF / 6 - 0.02f, -1.1f, 1.1f);
+                foreach (int e in new[] { -1, 1 }) { k.Tube(iron, q.W(-3.6f, 1, e * 1.1f), q.W(-1.5f, CarF + 1, e * 1.1f), 0.035f, 5); foreach (float t in new[] { 0f, 0.5f, 1 }) k.Tube(iron, q.W(-3.6f + t * 2.1f, t * CarF, e * 1.1f), q.W(-3.6f + t * 2.1f, 1 + t * CarF, e * 1.1f), 0.03f, 5); var a = q.W(-2.5f, 0, e * 1.25f) - P(0, 0, 0); SolidPoly(a.x, a.z, 0.5f, 6, 0); }
+                k.Gable(roofs, sleepers, q.W(-1, 5.4f, 0), 8, 8.4f, 1.8f, yaw + 90, 0.5f); foreach (int e in new[] { -1, 1 }) foreach (float u in new[] { -4.6f, 2.6f }) { k.Cyl(iron, q.W(u, 0, e * 3.4f), 0.12f, 5.4f, 8); var a = q.W(u, 0, e * 3.4f) - P(0, 0, 0); SolidPoly(a.x, a.z, 0.2f, 6, 0); }
+            }
+        }
+
         /// The same from one height to another: level where it starts, level where it ends.
         protected Abroad.Way Graded(Abroad.Way w, float from, float to) => Graded(w, s => Mathf.Lerp(from, to, Mathf.Clamp01((s - 30) / (w.Len - 50))));
 

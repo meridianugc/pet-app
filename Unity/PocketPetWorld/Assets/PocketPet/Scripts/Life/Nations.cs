@@ -32,6 +32,7 @@ namespace PocketPet
             new Nation { Id = "belgium", Name = "Belgium", Own = "België · Belgique", Main = "brussels", Air = "brussels", Flag = "v:#17191C,#F5D13B,#E0303A", Fly = "ZK", Hello = "Bienvenue! Welkom!", Paint = Jet.Zinneke },
             new Nation { Id = "germany", Name = "Germany", Own = "Deutschland", Main = "berlin", Air = "berlin", Flag = "h:#17191C,#D3202E,#F5C518", Fly = "AW", Hello = "Willkommen!", Paint = Jet.Adler },
             new Nation { Id = "switzerland", Name = "Switzerland", Own = "Schweiz · Suisse · Svizzera", Main = "zurich", Air = "zurich", Flag = "p:#D52B1E,#FFFFFF", Fly = "EZ", Hello = "Grüezi!", Paint = Jet.Enzian },
+            new Nation { Id = "czechia", Name = "Czechia", Own = "Česko", Main = "prague", Air = "prague", Flag = "t:#FFFFFF,#D7141A,#11457E", Fly = "KO", Hello = "Dobrý den!", Paint = Jet.Koruna },
             new Nation { Id = "austria", Name = "Austria", Own = "Österreich", Main = "vienna", Air = "vienna", Flag = "h:#ED2939,#FFFFFF,#ED2939", Fly = "WZ", Hello = "Servus!", Paint = Jet.Walzer },
         };
 
@@ -121,6 +122,13 @@ namespace PocketPet
                 Coffee = "Café Gipfeli", Food = "Rösti & Co", Bar = "Bar Fünf Vor Zwölf", Duty = "Uhren & Schoggi", Lounge = "Matterhorn Lounge",
                 OutsideA = Jet.Enzian, OutsideB = Jet.Adler,
             } },
+            new Port { Land = "prague", Name = "Prague Airport", Code = "PRG", Style = new Workplace.AirStyle
+            {
+                Name = "LETIŠTĚ PRAHA", Code = "PRG", Floor = "#A8A296", Accent = "#1F4E9A", Accent2 = "#D7141A", Wall = "#F0EDE4",
+                Departures = "ODLETY", Arrivals = "PŘÍLETY", Gates = "GATES", Security = "BEZPEČNOST", Passport = "PASOVÁ KONTROLA", Baggage = "ZAVAZADLA", Exit = "VÝCHOD",
+                Coffee = "Kavárna Orloj", Food = "Guláš & Knedlík", Bar = "Pivnice U Letadla", Duty = "Křišťál & Loutky", Lounge = "Vltava Lounge",
+                OutsideA = Jet.Koruna, OutsideB = Jet.Walzer,
+            } },
             new Port { Land = "vienna", Name = "Vienna Airport", Code = "VIE", Style = new Workplace.AirStyle
             {
                 Name = "FLUGHAFEN WIEN", Code = "VIE", Floor = "#8E8A84", Accent = "#C8102E", Accent2 = "#D9AE4E", Wall = "#F2EFE6",
@@ -185,6 +193,7 @@ namespace PocketPet
             {
                 case "v": return (x, y) => c[Mathf.Min(c.Count - 1, (int)(x * c.Count))];
                 case "h": return (x, y) => c[Mathf.Min(c.Count - 1, (int)(y * c.Count))];
+                case "t": return (x, y) => x * 1.5f < 0.75f - Mathf.Abs(y - 0.5f) * 1.5f ? c[2] : y < 0.5f ? c[0] : c[1];      // a wedge at the pole, two bands
                 case "o": return (x, y) => { float u = (x - 0.5f) * 1.5f, v = y - 0.5f; return u * u + v * v < 0.09f ? c[1] : c[0]; };
                 case "p": return (x, y) => { float u = Mathf.Abs(x - 0.5f) * 1.5f, v = Mathf.Abs(y - 0.5f); return u < 0.1f && v < 0.32f || v < 0.1f && u < 0.32f ? c[1] : c[0]; };      // a plain cross that touches no edge
                 case "u": return (x, y) =>          // two crosses over each other: straight in the middle, slanted behind it

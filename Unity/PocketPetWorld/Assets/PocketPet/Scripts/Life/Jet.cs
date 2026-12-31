@@ -27,6 +27,7 @@ namespace PocketPet
         public static readonly Livery Tulp = new Livery { Name = "TULP AIR", Tail = "#E8642A", Stripe = "#1E5FA8", Engine = "#F0F1F3", Text = "#1E5FA8" };
         public static readonly Livery Zinneke = new Livery { Name = "ZINNEKE AIR", Tail = "#17191C", Stripe = "#E8B93A", Engine = "#C8202E", Text = "#17191C" };
         public static readonly Livery Adler = new Livery { Name = "ADLERWING", Tail = "#8E1F2A", Stripe = "#E8B93A", Engine = "#2B2E33", Text = "#2B2E33" };
+        public static readonly Livery Koruna = new Livery { Name = "KORUNA AIR", Tail = "#1F4E9A", Stripe = "#D7141A", Engine = "#F0EDE4", Text = "#1F4E9A" };
         public static readonly Livery Walzer = new Livery { Name = "WALZER AIR", Tail = "#C8102E", Stripe = "#8E1F24", Engine = "#F2EFE6", Text = "#C8102E" };
         public static readonly Livery Enzian = new Livery { Name = "ENZIAN AIR", Tail = "#C8202E", Stripe = "#2F4FA8", Engine = "#EDEFF2", Text = "#26282B" };
         public static readonly Livery Hinode = new Livery { Name = "HINODE 日の出", Tail = "#D3171E", Stripe = "#1E3F8A", Engine = "#F0F1F3", Text = "#1E3F8A" };

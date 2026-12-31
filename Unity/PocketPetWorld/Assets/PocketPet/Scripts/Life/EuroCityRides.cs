@@ -6,13 +6,14 @@ namespace PocketPet
     /// Things at a fair, on a tower or in a stream that turn, swing, fall or ride, and only while somebody is near enough to see.
     public class FairRide : MonoBehaviour
     {
-        public enum Kind { Spin, Swing, Drop, Surf, Bob, Rail }
+        public enum Kind { Spin, Swing, Drop, Surf, Bob, Rail, Roll }
         public Kind What; public float Pace = 1, Reach = 1, Near = 260; public Vector3 Way; public readonly List<Transform> Arms = new List<Transform>(); Vector3 home; float at, tilt; bool set;
         void Update()
         {
             if (!set) { set = true; home = transform.localPosition; at = home.x % 7; } var cam = Camera.main; if (cam == null || (cam.transform.position - transform.position).sqrMagnitude > Near * Near) return; float dt = Time.deltaTime; at += dt;
             switch (What)
             {
+                case Kind.Roll: transform.Rotate(Pace * dt, 0, 0, Space.Self); break;
                 case Kind.Spin: transform.Rotate(0, Pace * dt, 0, Space.Self); break;
                 // Two minutes: get in, faster and faster with the chairs flying out, slower, get out.
                 case Kind.Swing: { float t = Mathf.Repeat(at, 60), go = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(6, 18, t)) * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(44, 56, t))); tilt = Mathf.Lerp(tilt, go, dt * 2); transform.Rotate(0, Pace * tilt * dt, 0, Space.Self); foreach (var a in Arms) { var e = a.localEulerAngles; a.localRotation = Quaternion.Euler(0, e.y, 0) * Quaternion.Euler(-48 * tilt * tilt, 0, 0); } break; }
