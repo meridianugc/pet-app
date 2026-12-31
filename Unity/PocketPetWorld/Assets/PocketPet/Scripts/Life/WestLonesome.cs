@@ -32,7 +32,7 @@ namespace PocketPet
             SnowCat(k, V(-4093, 0, 7075), 65, "#B3202A"); Solid(-4095.6f, 7072.8f, -4090.4f, 7077.2f); snow.Heap(V(-4099, 0, 7079), 2.4f, 1.1f, 0.8f, 20); snow.Heap(V(-4116, 0, 7079), 2.8f, 1.3f, 0.8f, 70);
 
             // The rock it's cut into.
-            for (int i = 0; i < 11; i++) { float x = r.xMin + 4 + i * 9.7f, h = 8 + i * 37 % 7 * 1.3f; if (Mathf.Abs(x - pad.x) < 12) h *= 0.7f; Crag(rocks, V(x, -0.6f, r.yMin + 4 - i % 2 * 2), 5.2f, h, i + 90, 13, 8); snow.Heap(V(x, h * 0.9f - 0.6f, r.yMin + 4 - i % 2 * 2), 2.8f, 0.8f, 1, i * 50); float at = r.yMin + 4 - i % 2 * 2; foreach (var (w, d) in new[] { (4.4f, 2.2f), (3.3f, 3.3f), (2.2f, 4.4f) }) Solid(x - w, at - d, x + w, at + d); }
+            for (int i = 0; i < 11; i++) { float x = r.xMin + 4 + i * 9.7f, h = 8 + i * 37 % 7 * 1.3f; if (Mathf.Abs(x - pad.x) < 12) h *= 0.7f; Crag(rocks, V(x, -0.6f, r.yMin + 4 - i % 2 * 2), 5.2f, h, i + 90, 13, 8); snow.Heap(V(x, h * 0.9f - 0.6f, r.yMin + 4 - i % 2 * 2), 2.8f, 0.8f, 1, i * 50); CragSolid(V(x, -0.6f, r.yMin + 4 - i % 2 * 2), 5.2f, i + 90, 13, 8); }
             rocks.Build(root, PineRock, "Rock"); snow.Build(root, PineSnow, "Snow"); up = Steps(k, root, "High Lonesome"); while (up.MoveNext()) yield return null;
         }
 
