@@ -1,6 +1,3 @@
-story16
-westmountainroads
-westroads
-westdrive
-westtexasroads
-# [alongside] Highway 9, traffic, mission 34
+westbluff
+westbumps
+# [alongside] the bluff first
