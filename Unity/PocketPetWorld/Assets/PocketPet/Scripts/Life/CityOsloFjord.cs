@@ -34,14 +34,7 @@ namespace PocketPet
         }
         /// Where a tree may stand: not on paving, gravel, a square, a hilltop yard or the landing hill.
         bool Free(float x, float z) { bool In(float x0, float z0, float x1, float z1) => x > x0 && x < x1 && z > z0 && z < z1; return !(Paved(x, z) || OnPad(x, z, 3) || In(-664, -520, -556, -488) || In(-782, -514, -738, -486) || In(-948, -482, -852, -396) || In(-470, 300, -368, 324) || In(-606, 288, -500, 336) || In(580, 232, 652, 480) || In(604, 460, 628, 580)); }
-        /// Painted wooden houses with gardens, every one a different color from the one next door, by agreement.
-        IEnumerator Villas(float x0, float z0, float x1, float z1, int seed)
-        {
-            Material[] c = { redW, ochreW, whiteW, blueW, greenW, whiteW }; int n = 0, made = 0; for (float x = x0; x < x1; x += 24) for (float z = z0; z < z1; z += 24)
-            {
-                n++; float cx = x + (n * 7 % 9 - 4) * 0.8f, cz = z + (n * 11 % 9 - 4) * 0.8f; if (NearWay(cx, cz, 13) || OnPad(cx, cz, 12) || Built(cx, cz) || IsWet(Rect.MinMaxRect(cx - 9, cz - 9, cx + 9, cz + 9)) || cx > 590 && cx < 642 && cz > 240 && cz < 480) continue; float a = Height(cx - 6, cz - 6), b = Height(cx + 6, cz - 6), d = Height(cx - 6, cz + 6), e = Height(cx + 6, cz + 6), hi = Mathf.Max(Mathf.Max(a, b), Mathf.Max(d, e)), lo = Mathf.Min(Mathf.Min(a, b), Mathf.Min(d, e)); if (hi - lo > 3.6f) continue; float yaw = (n * 5 + seed) % 4 * 90; var f = Quaternion.Euler(0, yaw, 0) * Vector3.forward; Timber(new Site(L, P(cx - f.x * 4.4f, hi - 0.3f, cz - f.z * 4.4f), yaw), 4.6f + n % 3 * 0.5f, 8.4f, 5.8f, c[(n * 5 + seed) % 6], 2, n % 2 == 0, seed + n, false, null, false); if (n % 2 == 0) Trees(n % 4 == 0 ? Town.EuroPlant.Birch : Town.EuroPlant.Cherry, 6, cx + f.z * 9, cz + f.x * 9); if (++made % 5 == 0) yield return null;
-            }
-        }
+        IEnumerator Villas(float x0, float z0, float x1, float z1, int seed) => Cottages(x0, z0, x1, z1, seed, 24, 3.6f, (x, z) => !(x > 590 && x < 642 && z > 240 && z < 480), redW, ochreW, whiteW, blueW, greenW, whiteW);
 
         // ---------- Aker Brygge ----------
 

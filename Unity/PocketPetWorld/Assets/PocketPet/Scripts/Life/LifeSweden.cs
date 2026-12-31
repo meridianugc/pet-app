@@ -225,7 +225,7 @@ namespace PocketPet
 
         void SwedenTick()
         {
-            FarHomesTick(); ParisTick(); CityLiftTick(); LapTick(); ForestTick(); TougeTick(); HakoneTick(); AlpsTick(); ZermattTick(); LondonTick(); TokyoTick(); AlbionTick(); HighlandTick(); ScotlandTick(); VaultTick(); ViennaTick(); SalzburgTick(); PragueTick(); BudapestTick(); WarsawTick(); KrakowTick(); NewYorkTick(); DubaiTick(); BarcelonaTick(); MadridTick(); SevilleTick(); IbizaTick(); LisbonTick(); PortoTick(); OsloTick();
+            FarHomesTick(); ParisTick(); CityLiftTick(); LapTick(); ForestTick(); TougeTick(); HakoneTick(); AlpsTick(); ZermattTick(); LondonTick(); TokyoTick(); AlbionTick(); HighlandTick(); ScotlandTick(); VaultTick(); ViennaTick(); SalzburgTick(); PragueTick(); BudapestTick(); WarsawTick(); KrakowTick(); NewYorkTick(); DubaiTick(); BarcelonaTick(); MadridTick(); SevilleTick(); IbizaTick(); LisbonTick(); PortoTick(); OsloTick(); BergenTick();
             if (Save.swedenHomes != null && Save.minute >= 9 * 60 + 2 && Save.swedenPaidDay != Save.day) SwedenHomesPayout();
         }
 

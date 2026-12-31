@@ -140,13 +140,6 @@ namespace PocketPet
             Eave(k, granite, P(X, H - 0.6f, Z), R, R + 0.7f, 36, 0.4f); k.Cyl(granite, P(X, H - 0.6f, Z), R + 0.7f, 0.9f, 36); k.Cyl(yb, P(X, H + 0.3f, Z), 11, 3, 24, false); k.Cyl(copperG, P(X, H + 3.3f, Z), 11.5f, 3.2f, 24, true, 0.5f, 2.4f); k.Cyl(copperG, P(X, H + 6.5f, Z), 1.4f, 1.6f, 10); k.Tube(white, P(X, H + 8, Z), P(X, H + 15, Z), 0.08f, 6); Flag(k, P(X, H + 14.6f, Z), 0); SolidPoly(X, Z, R + 0.35f, 24, 0); foreach (int e in new[] { -1, 1 }) { var d = Mass(-8, e < 0 ? 5 : 41, 30, e < 0 ? 21 : 57, 0, H, yb, granite, 3, 15, 4.8f, true, true); if (e > 0) Ladder(30.02f, 49, 90, H, d); } Mass(8, 21, 30, 41, 0, H - 1, yb, granite, 3, 8, 4.8f, true, true); built.Add(Rect.MinMaxRect(-34, 5, 30, 57));
             foreach (int e in new[] { -1, 1 }) { var q = K(-40, Z + e * 8); B(q, granite, -42, -37, 0, 1.4f, Z + e * 8 - 1.2f, Z + e * 8 + 1.2f); Solid(-42, Z + e * 8 - 1.2f, -37, Z + e * 8 + 1.2f); Lion(q, P(-39.5f, 1.4f, Z + e * 8), -90, 1.1f, granite); } Lamps(-45, 8, -45, 54, 4); Trees(Town.EuroPlant.Linden, 9, -40, 6, -40, 56, -28, 55, -28, 7); Stroll(-44, 12, -44, 50); Someone(-41, 0.03f, 31, 90); foreach (float z in new[] { 14f, 48 }) Benches(-34.6f, z, -34.6f, z, 1, -90);
         }
-        /// The cross of the north on a pole: top of the pole and the way it blows.
-        void Flag(Kit k, Vector3 top, float yaw, float w = 3.6f)
-        {
-            float h = w * 0.72f; var q = Quaternion.Euler(0, yaw, 0); void Bit(string hex, float a, float b, float c, float d, float o) { foreach (int e in new[] { -1, 1 }) { Vector3 V(float u, float v) => top + q * new Vector3(u * w, -h + v * h, 0.16f * Mathf.Sin(u * 5) + e * o); Vector3 p0 = V(a, c), p1 = V(a, d), p2 = V(b, d), p3 = V(b, c); if (e < 0) k.Face(M(hex, 0.05f), p0, p1, p2, p3, Vector2.one); else k.Face(M(hex, 0.05f), p3, p2, p1, p0, Vector2.one); } }
-            for (int i = 0; i < 8; i++) { float a = i / 8f, b = (i + 1) / 8f; bool on = a >= 0.249f && b <= 0.501f; Bit(on ? "#F4F4F0" : "#BA0C2F", a, b, 0, 1, 0.004f); Bit("#F4F4F0", a, b, 0.36f, 0.64f, 0.012f); Bit("#00205B", a, b, 0.43f, 0.57f, 0.02f); } Bit("#00205B", 0.3125f, 0.4375f, 0, 1, 0.02f);
-        }
-
         /// Three white houses with columns, where they hand out the diplomas.
         void University()
         {

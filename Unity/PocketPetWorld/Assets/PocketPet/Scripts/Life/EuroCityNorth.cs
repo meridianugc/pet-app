@@ -54,6 +54,21 @@ namespace PocketPet
             float len = gable ? D : W * 2, dep = gable ? W * 2 : D, rise = dep * (sod ? 0.3f : 0.46f); var c = s.W(0, H, D / 2); float yaw = s.Yaw + (gable ? 90 : 0); k.Gable(sod ? turf : roof, wall, c, len, dep, rise, yaw, 0.55f); if (sod) { var ax = Quaternion.Euler(0, yaw, 0); foreach (int e in new[] { -1, 1 }) k.Tube(birch, c + ax * new Vector3(-len / 2 - 0.6f, 0.02f, e * (dep / 2 + 0.5f)), c + ax * new Vector3(len / 2 + 0.6f, 0.02f, e * (dep / 2 + 0.5f)), 0.13f, 6); }
             var g = gable ? s : s.In(-W, 0, D / 2, 90); Pane(k, g, 0, H + rise * 0.22f, 0.95f, 1.15f, tr); { var ch = s.W(W * 0.4f, H + rise * (gable ? 0.4f : 0.75f), D * (gable ? 0.6f : 0.5f)); k.Box(brick, ch + Vector3.up * 0.7f, new Vector3(0.75f, 2, 0.75f), s.Yaw, 0.6f, true, true); k.Box(dark, ch + Vector3.up * 1.72f, new Vector3(0.9f, 0.1f, 0.9f), s.Yaw, 1, true, true); } return null;
         }
+        /// The cross of the north on a pole: top of the pole and the way it blows.
+        protected void Flag(Kit k, Vector3 top, float yaw, float w = 3.6f)
+        {
+            float h = w * 0.72f; var q = Quaternion.Euler(0, yaw, 0); void Bit(string hex, float a, float b, float c, float d, float o) { foreach (int e in new[] { -1, 1 }) { Vector3 V(float u, float v) => top + q * new Vector3(u * w, -h + v * h, 0.16f * Mathf.Sin(u * 5) + e * o); Vector3 p0 = V(a, c), p1 = V(a, d), p2 = V(b, d), p3 = V(b, c); if (e < 0) k.Face(M(hex, 0.05f), p0, p1, p2, p3, Vector2.one); else k.Face(M(hex, 0.05f), p3, p2, p1, p0, Vector2.one); } }
+            for (int i = 0; i < 8; i++) { float a = i / 8f, b = (i + 1) / 8f; bool on = a >= 0.249f && b <= 0.501f; Bit(on ? "#F4F4F0" : "#BA0C2F", a, b, 0, 1, 0.004f); Bit("#F4F4F0", a, b, 0.36f, 0.64f, 0.012f); Bit("#00205B", a, b, 0.43f, 0.57f, 0.02f); } Bit("#00205B", 0.3125f, 0.4375f, 0, 1, 0.02f);
+        }
+
+        /// Painted wooden houses with gardens, every one a different color from the one next door, by agreement. `steep` is how much the ground may fall under one.
+        protected IEnumerator Cottages(float x0, float z0, float x1, float z1, int seed, float each, float steep, System.Func<float, float, bool> open, params Material[] c)
+        {
+            int n = 0, made = 0; for (float x = x0; x < x1; x += each) for (float z = z0; z < z1; z += each)
+            {
+                n++; float cx = x + (n * 7 % 9 - 4) * 0.8f, cz = z + (n * 11 % 9 - 4) * 0.8f; if (NearWay(cx, cz, 13) || OnPad(cx, cz, 12) || Built(cx, cz) || IsWet(Rect.MinMaxRect(cx - 9, cz - 9, cx + 9, cz + 9)) || !open(cx, cz)) continue; float a = Height(cx - 6, cz - 6), b = Height(cx + 6, cz - 6), d = Height(cx - 6, cz + 6), e = Height(cx + 6, cz + 6), hi = Mathf.Max(Mathf.Max(a, b), Mathf.Max(d, e)), lo = Mathf.Min(Mathf.Min(a, b), Mathf.Min(d, e)); if (hi - lo > steep) continue; float yaw = (n * 5 + seed) % 4 * 90; var f = Quaternion.Euler(0, yaw, 0) * Vector3.forward; Timber(new Site(L, P(cx - f.x * 4.4f, hi - 0.3f, cz - f.z * 4.4f), yaw), 4.6f + n % 3 * 0.5f, 8.4f, 5.8f, c[(n * 5 + seed) % c.Length], 2, n % 2 == 0, seed + n, false, null, false); if (n % 2 == 0) Trees(n % 4 == 0 ? Town.EuroPlant.Birch : Town.EuroPlant.Cherry, 6, cx + f.z * 9, cz + f.x * 9); if (++made % 5 == 0) yield return null;
+            }
+        }
         /// A log storehouse on stone feet, wider upstairs than down, so that the mice give up.
         protected void Stabbur(float x, float z, float yaw, float Y = 0)
         {

@@ -185,6 +185,13 @@ namespace PocketPet
                 Coffee = "Kaffe Fjord", Food = "Pølse & Lompe", Bar = "Bar Akevitt", Duty = "Brunost & Laks", Lounge = "Nordlys Salong",
                 OutsideA = Jet.Nordlys, OutsideB = Jet.Nordvind,
             } },
+            new Port { Land = "bergen", Name = "Bergen Lufthavn Flesland", Code = "BGO", Style = new Workplace.AirStyle
+            {
+                Name = "BERGEN LUFTHAVN", Code = "BGO", Floor = "#8E8A84", Accent = "#9A3226", Accent2 = "#1F3F6E", Wall = "#EFEDE6",
+                Departures = "AVGANG", Arrivals = "ANKOMST", Gates = "UTGANGER", Security = "SIKKERHETSKONTROLL", Passport = "PASSKONTROLL", Baggage = "BAGASJE", Exit = "UTGANG",
+                Coffee = "Kaffe Regn", Food = "Fiskesuppe", Bar = "Bar Bryggen", Duty = "Tørrfisk & Ull", Lounge = "Fjord Salong",
+                OutsideA = Jet.Nordlys, OutsideB = Jet.Nordvind,
+            } },
             new Port { Land = "dubai", Name = "Dubai International", Code = "DXB", Style = new Workplace.AirStyle
             {
                 Name = "DUBAI INTERNATIONAL", Code = "DXB", Floor = "#E4DCCB", Accent = "#C8A24A", Accent2 = "#8E1F2A", Wall = "#F6F1E6",

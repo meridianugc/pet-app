@@ -139,9 +139,9 @@ namespace PocketPet
         }
 
         /// Water in several joined rectangles, with rocks and a low stone edge all round it. Bare says where the shore stays free.
-        protected IEnumerator Shores(Rect[] lake, float level, Func<float, float, bool> bare)
+        protected IEnumerator Shores(Rect[] lake, float level, Func<float, float, bool> bare, params Rect[] joined)
         {
-            foreach (var r in lake) Sea(r, level); yield return null; var d = new System.Random(77); bool Lakes(float x, float z) { foreach (var r in lake) if (r.Contains(new Vector2(x, z))) return true; return false; } int made = 0;
+            foreach (var r in lake) Sea(r, level); yield return null; var d = new System.Random(77); bool Lakes(float x, float z) { foreach (var r in lake) if (r.Contains(new Vector2(x, z))) return true; foreach (var r in joined) if (r.Contains(new Vector2(x, z))) return true; return false; } int made = 0;
             foreach (var r in lake) for (int side = 0; side < 4; side++)
             {
                 bool along = side < 2; float at = side == 0 ? r.yMin : side == 1 ? r.yMax : side == 2 ? r.xMin : r.xMax, a = along ? r.xMin : r.yMin, b = along ? r.xMax : r.yMax, o = side % 2 == 0 ? -1 : 1;
