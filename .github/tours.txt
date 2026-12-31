@@ -1,12 +1,7 @@
 memory
 wallscan
-wallscanabroad
-wallscanrooms
-nightmeet
-eyeskarsacity
-eyespostnine
-eyesgoalone
-ships
+mine
+road
+atc
+flymem
 shipsnavy
-shipsaway
-autoworldcars
