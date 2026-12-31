@@ -1,19 +1,9 @@
-westgas
-westmap
-westlook
-westgas2
-westgas3
-westroads
-westvenice
-westvillage
 westla
-westroadside
+westvillage
+westgas2
 wallscanwest
-wallscanwest1
-wallscanwest2
-wallscanwest4
 wallscanwest5
 wallscanwest6
 wallscanwest7
-westmountains2
-# Santa Monica with gas stations, the new map, street weights and walls, Texas solids
+wallscanwest4
+# west weights and walls after fixes [alongside]
