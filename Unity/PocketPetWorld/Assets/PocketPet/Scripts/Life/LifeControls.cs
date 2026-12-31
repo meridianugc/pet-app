@@ -421,7 +421,7 @@ namespace PocketPet
                 items.Add(new RadialDial.Item { Label = "Work", Sub = "Jobs and gigs", Icon = "briefcase", Pick = OpenWorkApp });
                 items.Add(new RadialDial.Item { Label = "Money", Sub = "Bills, loans and savings", Icon = "money-bag", Pick = OpenMoneyApp });
             }
-            if (!Deployed && !InMine) items.Add(new RadialDial.Item { Label = Pit.next < 1 ? "A job in Varos" : "The salt mine", Sub = Pit.next < 1 ? "A mine wants an engineer. The convoy leaves tonight" : "Back down to level nine", Icon = "hammer", Pick = GoToMine });
+            if (MineOpen && !Deployed && !InMine) items.Add(new RadialDial.Item { Label = Pit.next < 1 ? "A job in Varos" : "The salt mine", Sub = Pit.next < 1 ? "A mine wants an engineer. The convoy leaves tonight" : "Back down to level nine", Icon = "hammer", Pick = GoToMine });
             if (!Deployed) items.Add(new RadialDial.Item { Label = "Harrow Group", Sub = "A contract overseas", Icon = "shield", Pick = OpenHarrow });
             items.Add(new RadialDial.Item { Label = "My cars", Sub = "Have one brought to you", Icon = "automobile", Pick = OpenRidesApp });
             items.Add(new RadialDial.Item { Label = "Call", Sub = "Friends and family", Icon = "telephone-receiver", Pick = OpenPeople });
