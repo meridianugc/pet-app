@@ -1,34 +1,35 @@
 PASS  back at Post Nine, and it's month three  (day 1, 2400 a day)
 PASS  The Halcyon is on the table
 PASS  The Halcyon starts  (you at 164.0, 0.0, 28.0, 6 of them)
-INFO    caught at 168.0, 0.0, 47.6, moved on
-INFO    60 s, step 0, you at 95.9, 4.2, 177.4, 1 of them
-INFO  The Halcyon: step 3, waves 0, up high 0, unnoticed False, clock 347, moved by hand 0
-PASS  The Halcyon is done and paid  ($13188, days 3)
+INFO    caught at 100.1, 0.0, 113.8, moved on
+INFO    caught at 100.4, 0.0, 114.0, moved on
+INFO    caught at 100.8, 0.0, 113.9, moved on
+INFO    caught at 101.0, 0.0, 113.5, moved on
+INFO    60 s, step 1, you at 102.9, 0.0, 103.8, 0 of them
+INFO  The Halcyon: step 3, waves 0, up high 0, unnoticed False, clock 330, moved by hand 0
+PASS  The Halcyon is done and paid  ($13120, days 3)
 PASS  back at the post
 PASS  The valves is on the table
 PASS  The valves starts  (you at 246.0, 0.0, 179.0, 5 of them)
 INFO    60 s, step 0, you at 249.5, 0.0, 180.5, 0 of them
-INFO    120 s, step 0, you at 249.4, 0.0, 181.6, 0 of them
+INFO    120 s, step 0, you at 248.4, 0.0, 181.4, 0 of them
 INFO  The valves: step 0, waves 0, up high 0, unnoticed True, clock 0, moved by hand 0
 FAIL  The valves is done and paid  ($0, days 3)
 PASS  back at the post
 PASS  Fuel run is on the table
 PASS  Fuel run starts  (you at 118.5, 0.1, 338.0, 0 of them)
-INFO  Fuel run: step 2, waves 3, up high 4, unnoticed True, clock 0, moved by hand 0
-PASS  Fuel run is done and paid  ($13900, days 4)
+INFO  Fuel run: step 2, waves 3, up high 5, unnoticed True, clock 0, moved by hand 0
+PASS  Fuel run is done and paid  ($14305, days 4)
 PASS  back at the post
 PASS  Side by side is on the table
 PASS  Side by side starts  (you at 200.0, 0.0, 14.0, 0 of them)
-INFO    60 s, step 0, you at 166.8, 0.0, 45.3, 0 of them
-INFO    120 s, step 0, you at 166.8, 0.0, 45.3, 0 of them
-INFO    180 s, step 0, you at 166.8, 0.0, 45.3, 0 of them
-INFO    240 s, step 0, you at 166.8, 0.0, 45.3, 0 of them
-INFO    300 s, step 0, you at 166.8, 0.0, 45.3, 0 of them
-INFO    360 s, step 0, you at 166.8, 0.0, 45.3, 0 of them
-INFO  Side by side: step 0, waves 2, up high 0, unnoticed True, clock 0, moved by hand 0, Captain Stroud 100%
-FAIL  Side by side is done and paid  ($0, days 0)
+INFO    60 s, step 0, you at 115.3, 0.0, 95.8, 0 of them | 115.0, 0.0, 99.1 | 118.6, 0.0, 92.7 | 118.9, 0.0, 92.4 | 119.5, 0.0, 91.8
+INFO    120 s, step 2, you at 114.6, 0.0, 199.7, 5 of them
+INFO    180 s, step 2, you at 114.6, 0.0, 199.7, 6 of them
+INFO  Side by side: step 3, waves 3, up high 0, unnoticed False, clock 0, moved by hand 0
+PASS  Side by side is done and paid  ($15200, days 4)
+PASS  back at the post
 PASS  home again
 PASS  nothing left behind
 PASS  no errors  (0)
-2 FAILED
+1 FAILED
