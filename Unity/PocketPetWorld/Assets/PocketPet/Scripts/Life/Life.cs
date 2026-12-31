@@ -249,6 +249,7 @@ namespace PocketPet
             try { PerfLog.At("GarageTick"); GarageTick(); } catch (Exception e) { Broke("GarageTick", e); }
             try { PerfLog.At("BayTick"); BayTick(); } catch (Exception e) { Broke("BayTick", e); }
             try { PerfLog.At("CottageTick"); CottageTick(); } catch (Exception e) { Broke("CottageTick", e); }
+            try { PerfLog.At("HomeLotTick"); HomeLotTick(); } catch (Exception e) { Broke("HomeLotTick", e); }
             try { PerfLog.At("HideoutTick"); HideoutTick(); } catch (Exception e) { Broke("HideoutTick", e); }
             try { PerfLog.At("HomesTick"); HomesTick(); } catch (Exception e) { Broke("HomesTick", e); }
             try { PerfLog.At("SuperTick"); SuperTick(); } catch (Exception e) { Broke("SuperTick", e); }
@@ -367,7 +368,7 @@ namespace PocketPet
             if (!PerfLog.OlderPhone && OnlyShots != "viewsolder") tier = 0; else tier = Mathf.Min(tier, 1);
             Lighting.SetReach(works != null ? 120 : WarLight.On ? 40 : room ? 24 : Mathf.Clamp(70 + Rig.Cam.transform.position.y * 2.2f, 80, 190), tier);
             Lighting.SliceFor(FlyRoom(), suitOn ? 10 : 24);
-            Reach.Cabin = Vessel.Here != null && !CabinFull && Rig.Cam.fieldOfView > 30 && Vessel.Under(Rig.Cam.transform.position) ? 0.6f : 1;
+            Reach.Cabin = Vessel.Here != null && !Vessel.Here.House && !CabinFull && Rig.Cam.fieldOfView > 30 && Vessel.Under(Rig.Cam.transform.position) ? 0.6f : 1;
             Reach.Apply(Rig.Cam, tier);
             var eye = Rig.Cam.transform; var grassAt = Rig.Focus;
             if (Rig.Mode == CameraRig.View.Scope) { grassAt = eye.position + Vector3.ProjectOnPlane(eye.forward, Vector3.up) * 5; grassAt.y = InPlane ? flyGround : You.transform.position.y; }
@@ -401,6 +402,7 @@ namespace PocketPet
             if (creator != null) { creator.Tick(); return; }
             if (PhotoUp) return;
             if (InBootCamp) return;
+            if (Building) { if (!buildDriven) BuildInput(); return; }
             if (Sniping) { SniperInput(); return; }
             if (InPlane) return;
             bool overUi = false;
@@ -1055,7 +1057,7 @@ namespace PocketPet
             if (OnlyShots == "veteran") { yield return VeteranShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "theaters") { yield return TheaterShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "jets") { yield return JetShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
-            if (OnlyShots == "ships" || OnlyShots == "shipsnavy" || OnlyShots == "shipsaway") { yield return ShipShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "ships" || OnlyShots == "shipsnavy" || OnlyShots == "shipsaway" || OnlyShots == "buildhome") { yield return ShipShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "navy") { yield return NavyShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "heli") { yield return HeliShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "armor") { yield return ArmorShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
