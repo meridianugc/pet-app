@@ -87,7 +87,7 @@ namespace PocketPet
             void Lamps(bool burning)
             {
                 var r = mine_.Root; WarLight.MoveLamp(0, r.TransformPoint(new Vector3(-0.15f, 2.02f, 0.45f)), 2.6f, new Color(1, 0.70f, 0.40f) * 0.42f, true); WarLight.Headlight(r.TransformPoint(new Vector3(0, 1.35f, 3.3f)), (r.forward * 14 - r.up * 0.9f).normalized, 70, 4.2f);
-                WarLight.MoveLamp(1, first.Root.TransformPoint(new Vector3(0, 1.0f, burning ? 0.5f : 9.5f)) + Vector3.up * (burning ? 1.6f : 0.4f), burning ? 26 : 13, burning ? new Color(1, 0.46f, 0.14f) * 3.2f : new Color(1, 0.94f, 0.8f) * 0.8f, !burning); WarLight.MoveLamp(2, first.Root.TransformPoint(new Vector3(0, 0.9f, -4.2f)), 5, burning ? Color.black : new Color(1, 0.06f, 0.03f) * 0.35f, true); WarLight.MoveLamp(3, last.Root.TransformPoint(new Vector3(0, 0.9f, 7.5f)), 12, new Color(1, 0.94f, 0.8f) * 0.7f, true);
+                WarLight.MoveLamp(1, first.Root.TransformPoint(new Vector3(0, 1.0f, burning ? 0.5f : 9.5f)) + Vector3.up * (burning ? 1.6f : 0.4f), burning ? 26 : 13, burning ? new Color(1, 0.46f, 0.14f) * 2.5f : new Color(1, 0.94f, 0.8f) * 0.8f, !burning); WarLight.MoveLamp(2, first.Root.TransformPoint(new Vector3(0, 0.9f, -4.2f)), 5, burning ? Color.black : new Color(1, 0.06f, 0.03f) * 0.35f, true); WarLight.MoveLamp(3, last.Root.TransformPoint(new Vector3(0, 0.9f, 7.5f)), 12, new Color(1, 0.94f, 0.8f) * 0.7f, true);
             }
             void Eyes()
             {
@@ -151,7 +151,7 @@ namespace PocketPet
                 for (float t = 0; t < 30; t += Time.deltaTime)
                 {
                     if (road == null) yield break;
-                    for (int i = 0; i < 2; i++) { var a = men[i]; var goal = lie + toFire * (i == 0 ? 1.25f : 2.6f) + Right(toFire) * (i == 0 ? -0.25f : 0.8f); var to = Flat(goal - a.transform.position); if (to.magnitude > 0.08f) { a.transform.position += Vector3.ClampMagnitude(to.normalized * 1.25f * Time.deltaTime, to.magnitude); a.Play("walk", false, true); } else a.Play("idle", false, true); }
+                    for (int i = 0; i < 2; i++) { var a = men[i]; var goal = lie + toFire * (i == 0 ? 2.0f : 3.2f) + Right(toFire) * (i == 0 ? -0.25f : 0.8f); var to = Flat(goal - a.transform.position); if (to.magnitude > 0.08f) { a.transform.position += Vector3.ClampMagnitude(to.normalized * 1.25f * Time.deltaTime, to.magnitude); a.Play("walk", false, true); } else a.Play("idle", false, true); }
                     Lamps(true); var sway = new Vector3(Mathf.Sin(t * 0.9f) * 0.02f, Mathf.Sin(t * 1.7f) * 0.012f, 0); EyeFrom(how + sway, how + toFire * 5 + Vector3.up * Mathf.Lerp(0.5f, 2.9f, Mathf.SmoothStep(0, 1, (t - 3.5f) / 3)), 58); Rig.Cam.transform.Rotate(0, 0, 15 + Mathf.Sin(t * 0.7f) * 2, Space.Self); yield return null;
                 }
             }

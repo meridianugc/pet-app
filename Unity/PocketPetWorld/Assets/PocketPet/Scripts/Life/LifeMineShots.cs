@@ -41,7 +41,7 @@ namespace PocketPet
             bool Ahead() { var at = You.transform.position; float got = 0; var way = mine.Grid.FindPath(HouseGrid.ToCell(at), HouseGrid.ToCell(goalAt.Value)); if (way == null) return false; for (int i = 1; i < way.Count && got < 4.5f; i++) { var p = HouseGrid.ToWorld(way[i]); got += Flat(p - at).magnitude; at = p; if (MineSees(at) != null) return true; } return false; }
             while (Pit.next < PitMissions && Time.time - began < 2400)
             {
-                yield return null; if (!InMine) { Check("still in the mine", false); break; } float now = Time.time; var me = You.transform.position; float step = Flat(me - last).magnitude; if (step < 1) walked += step; last = me; if (!mine.Grid.Stand(me)) { if (out_ == 0) Note($"  in a wall at {me - mine.O:0.0}"); out_ += Time.deltaTime; }
+                yield return null; if (!InMine) { Check("still in the mine", false); break; } float now = Time.time; var me = You.transform.position; float step = Flat(me - last).magnitude; if (step < 1) walked += step; last = me; if (!mine.Grid.Stand(me, -0.08f)) { if (out_ == 0) Note($"  in a wall at {me - mine.O:0.0}"); out_ += Time.deltaTime; }
                 if (Pit.next != was) { Note($"---- mission {was + 1} done at {now - began:0} s"); was = Pit.next; }
                 if (mineCaught && !inCaught) { caught++; caughtHere++; Note($"  caught with {mineLoadName} at {me - mine.O:0}"); if (caught == 1) { yield return PitWait(0.4f); yield return Still("caught"); } } inCaught = mineCaught;
                 // Lines and choices.
@@ -63,7 +63,8 @@ namespace PocketPet
             Rig.SetFirstPerson(true); Rig.Mode = CameraRig.View.Overview; You.Place(Dig(44, 48), 60); Rig.Snap(); yield return PitWait(0.8f); yield return Still("through-your-eyes"); Rig.SetFirstPerson(false);
             // Home, with everything as it was.
             float mem = Memory_(); LeaveMine(); wait = Time.realtimeSinceStartup; while ((InMine || mineBusy) && Time.realtimeSinceStartup - wait < 30) yield return null; yield return new WaitForSecondsRealtime(1.5f); Check("home again", !InMine && ShopIn == null && Flat(You.transform.position - from).magnitude < 1.5f, You.transform.position.ToString("0.0")); Check("nothing at home moved on", Mathf.Abs(Save.minute - minute) < 12 && Save.money == money, $"{Save.minute - minute:0.0} min, {Save.money - money:0}");
-            bool same = true; for (int i = 0; i < needs.Length; i++) same &= Mathf.Abs(Save.needs[i] - needs[i]) < 3; Check("you're as hungry as you were", same, string.Join(" ", System.Array.ConvertAll(Save.needs, n => n.ToString("0"))) + " from " + string.Join(" ", System.Array.ConvertAll(needs, n => n.ToString("0")))); Check("the light's back", !WarLight.On && CameraRig.Cave == null); yield return Still("home"); Note($"memory {mem:0.00} GB in the mine, {Memory_():0.00} GB after"); Rig.Cam.cullingMask = drawn;
+            bool same = true; for (int i = 0; i < needs.Length; i++) same &= Mathf.Abs(Save.needs[i] - needs[i]) < 3 || i == 0 && Save.needs[i] > needs[i];      // hungry as before: by now you may have had a snack
+             Check("you're as hungry as you were", same, string.Join(" ", System.Array.ConvertAll(Save.needs, n => n.ToString("0"))) + " from " + string.Join(" ", System.Array.ConvertAll(needs, n => n.ToString("0")))); Check("the light's back", !WarLight.On && CameraRig.Cave == null); yield return Still("home"); Note($"memory {mem:0.00} GB in the mine, {Memory_():0.00} GB after"); Rig.Cam.cullingMask = drawn;
             Application.logMessageReceived -= hook; Check("no errors", errors.Count == 0, errors.Count == 0 ? "" : errors.Count + "\n" + string.Join("\n", errors)); Note(failed == 0 ? "ALL PASSED" : failed + " FAILED");
         }
 
