@@ -204,10 +204,12 @@ namespace PocketPet
             // ---------- Furniture, people, lamps ----------
 
             /// A piece of furniture from the shops' catalog (Fit.Make), standing at height y. solid: you walk round it.
-            public GameObject Put(string name, float x, float y, float z, float yaw, float w, float h, float d, bool solid = true)
+            /// Furniture is in your way at once; the piece itself goes up a moment later, one a step, as a new kind can take a while to read.
+            public void Put(string name, float x, float y, float z, float yaw, float w, float h, float d, bool solid = true)
             {
-                var g = Fit.Make(G, name, new Vector3(x, y, z), yaw, new Vector3(w, h, d), Mathf.RoundToInt(x * 3 + z * 7)); if (!solid) return g;
-                bool turn = Mathf.Abs(Mathf.Sin(yaw * Mathf.Deg2Rad)) > 0.7f; float hx = (turn ? d : w) / 2, hz = (turn ? w : d) / 2; Stop(x - hx, x + hx, y, y + h, z - hz, z + hz); return g;
+                void Go() { if (G != null) Fit.Make(G, name, new Vector3(x, y, z), yaw, new Vector3(w, h, d), Mathf.RoundToInt(x * 3 + z * 7)); }
+                if (shipLater) shipPuts.Enqueue(Go); else Go(); if (!solid) return;
+                bool turn = Mathf.Abs(Mathf.Sin(yaw * Mathf.Deg2Rad)) > 0.7f; float hx = (turn ? d : w) / 2, hz = (turn ? w : d) / 2; Stop(x - hx, x + hx, y, y + h, z - hz, z + hz);
             }
 
             public Pen At(float x, float y, float z, float yaw = 0) => new Pen(K, x, z, yaw, y);
@@ -264,14 +266,20 @@ namespace PocketPet
         }
 
         /// One step of a job whose steps can be jobs of their own (a sheet of shapes going up is one). False when it's all done.
-        static readonly Stack<IEnumerator> shipWithin = new Stack<IEnumerator>(); static IEnumerator shipOf;
+        static readonly Stack<IEnumerator> shipWithin = new Stack<IEnumerator>(); static IEnumerator shipOf; static readonly Queue<Action> shipPuts = new Queue<Action>(); static bool shipLater;
         static bool Deeper(IEnumerator job)
         {
-            if (shipOf != job) { shipWithin.Clear(); shipOf = job; }
-            while (shipWithin.Count > 0) { var top = shipWithin.Peek(); if (!top.MoveNext()) { shipWithin.Pop(); continue; } if (top.Current is IEnumerator sub) { shipWithin.Push(sub); continue; } return true; }
-            if (!job.MoveNext()) { shipOf = null; return false; }
-            if (job.Current is IEnumerator within) shipWithin.Push(within);
-            return true;
+            if (shipOf != job) { shipWithin.Clear(); shipPuts.Clear(); shipOf = job; }
+            if (shipPuts.Count > 0) { shipPuts.Dequeue()(); return true; }
+            shipLater = true;
+            try
+            {
+                while (shipWithin.Count > 0) { var top = shipWithin.Peek(); if (!top.MoveNext()) { shipWithin.Pop(); continue; } if (top.Current is IEnumerator sub) { shipWithin.Push(sub); continue; } return true; }
+                if (!job.MoveNext()) { if (shipPuts.Count > 0) return true; shipOf = null; return false; }
+                if (job.Current is IEnumerator within) shipWithin.Push(within);
+                return true;
+            }
+            finally { shipLater = false; }
         }
 
         /// Once a frame, at home and abroad.
@@ -315,7 +323,7 @@ namespace PocketPet
         }
         static ShipStop VesperPreview(Transform root) { I.VesperTop(root); var s = shipStops[shipStops.Count - 1]; s.G.position = Vector3.zero; s.G.rotation = Quaternion.identity; return s; }
         static ShipStop Berthed(Action make) { make(); return shipStops[shipStops.Count - 1]; }
-        static ShipStop ShipFor(Transform root, string id) => id switch { "sail" => MoorBoat(root, id, id, Vector3.zero, 0, 0, 11, "#1F3A5F", 3, 1, 1.35f), "yacht" => MoorBoat(root, id, id, Vector3.zero, 0, 1, 13, "#F4F1EA", 6, 1, 1.35f), "big" => MoorBoat(root, id, id, Vector3.zero, 0, 1, 28, "#1E2A3A", 6, 1, 1.35f), "vesper" => VesperPreview(root), "ferry" => Berthed(() => MoorFerry(root, Vector3.up * 0, 0, 1, 3.55f, 0)), "tall" => Berthed(() => MoorTall(root, Vector3.zero, 6.4f)), "war" => MoorStalwart(root, Vector3.zero, 1.6f), "sub" => MoorSub(root, Vector3.zero, 1.6f), "patrol" => MoorPatrol(root, id, "Patrol Boat 14", Vector3.zero, 1.6f, -1), "fish" => MoorBoat(root, id, id, Vector3.zero, 0, 2, 9, "#2E7F86", 4, 1, 1.35f), "wood" => MoorBoat(root, id, id, Vector3.zero, 0, 3, 8.5f, "#F4F1EA", 5, 1, 1.35f), _ => MoorCargo(root, Vector3.zero, 0, 1.4f) };
+        static ShipStop ShipFor(Transform root, string id) => id.StartsWith("yacht") && float.TryParse(id.Substring(5), out float yl) ? MoorBoat(root, id, id, Vector3.zero, 0, 1, yl, "#F4F1EA", 6, 1, 1.35f) : id.StartsWith("sail") && float.TryParse(id.Substring(4), out float sl) ? MoorBoat(root, id, id, Vector3.zero, 0, 0, sl, "#1F3A5F", 3, 1, 1.35f) : id switch { "sail" => MoorBoat(root, id, id, Vector3.zero, 0, 0, 11, "#1F3A5F", 3, 1, 1.35f), "yacht" => MoorBoat(root, id, id, Vector3.zero, 0, 1, 13, "#F4F1EA", 6, 1, 1.35f), "big" => MoorBoat(root, id, id, Vector3.zero, 0, 1, 28, "#1E2A3A", 6, 1, 1.35f), "vesper" => VesperPreview(root), "ferry" => Berthed(() => MoorFerry(root, Vector3.up * 0, 0, 1, 3.55f, 0)), "tall" => Berthed(() => MoorTall(root, Vector3.zero, 6.4f)), "war" => MoorStalwart(root, Vector3.zero, 1.6f), "sub" => MoorSub(root, Vector3.zero, 1.6f), "patrol" => MoorPatrol(root, id, "Patrol Boat 14", Vector3.zero, 1.6f, -1), "fish" => MoorBoat(root, id, id, Vector3.zero, 0, 2, 9, "#2E7F86", 4, 1, 1.35f), "wood" => MoorBoat(root, id, id, Vector3.zero, 0, 3, 8.5f, "#F4F1EA", 5, 1, 1.35f), _ => MoorCargo(root, Vector3.zero, 0, 1.4f) };
         static bool dryOn, shipJump;
         /// For the tours: is everything near the camera up?
         public static bool ShipsBusy => shipSteps != null;

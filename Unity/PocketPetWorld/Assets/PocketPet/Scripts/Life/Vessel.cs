@@ -84,13 +84,25 @@ namespace PocketPet
         bool Gate(Vector2 q, float pad = 0) { foreach (var g in Gates) if (q.x > g.xMin - pad && q.x < g.xMax + pad && q.y > g.yMin - pad && q.y < g.yMax + pad) return true; return false; }
 
         const float Body = 0.13f;
+        /// Does a step from f to t go into the thing itself? Too close to a rail you may step away from it, never over it.
+        static bool Through(Rect r, Vector2 f, Vector2 t)
+        {
+            if (f.x > r.xMin && f.x < r.xMax && f.y > r.yMin && f.y < r.yMax) return false;
+            float u0 = 0, u1 = 1; Vector2 d = t - f;
+            for (int i = 0; i < 2; i++)
+            {
+                float lo = r.min[i], hi = r.max[i]; if (Mathf.Abs(d[i]) < 1e-6f) { if (f[i] <= lo || f[i] >= hi) return false; continue; }
+                float a = (lo - f[i]) / d[i], b = (hi - f[i]) / d[i]; if (a > b) (a, b) = (b, a); u0 = Mathf.Max(u0, a); u1 = Mathf.Min(u1, b); if (u0 >= u1) return false;
+            }
+            return true;
+        }
         static bool Hits(List<Block> list, Vector2 f, Vector2 t, float feet)
         {
             foreach (var b in list)
             {
                 if (b.Y1 < feet + 0.4f || b.Y0 > feet + 1.6f) continue;
                 if (t.x > b.R.xMin - Body && t.x < b.R.xMax + Body && t.y > b.R.yMin - Body && t.y < b.R.yMax + Body
-                    && !(f.x > b.R.xMin - Body && f.x < b.R.xMax + Body && f.y > b.R.yMin - Body && f.y < b.R.yMax + Body)) return true;
+                    && (Through(b.R, f, t) || !(f.x > b.R.xMin - Body && f.x < b.R.xMax + Body && f.y > b.R.yMin - Body && f.y < b.R.yMax + Body))) return true;
             }
             return false;
         }

@@ -138,7 +138,7 @@ namespace PocketPet
             for (int b = 0; b < 4; b++) { int i = b; Town.EuroThing(L, P(-2820 - b % 2 * 60, Town.OceanY, 380 + b * 170), 5, 12, (k, p) => Town.EuroYacht(k, p, 20 + i * 40, true)); }
             // Two sailing boats made fast at the pier: step over and look round.
             for (int b = 0; b < 2; b++) { float len = 11 + b, x = px0 + 25 - b * 2; int e = b == 1 ? -1 : 1; var at = P(x, Town.OceanY, pz + e * (2.5f + Town.SailGap(len))); Town.MoorSail(L.Tile(at), "aurelia" + b, at, 90, len, new[] { "#1F3A5F", "#F4F1EA", "#7A2F2A" }[b], 40 + b, e, 0.645f); }
-            L.Dry.Add(L.R(px0, pz - 2.5f, px1 + 4, pz + 2.5f));
+            L.Dry.Add(L.R(px0, pz - 2.5f, px1 + 4, pz + 2.5f)); L.Piers.Add((L.R(px0 - 0.3f, pz - 2.6f, px1 + 0.3f, pz + 2.6f), 0.645f));     // you walk on the planks, not on the sea bed under them
             yield return null;
 
             // Positina: pastel houses stacked up the cliff, white terraces, lanes of steps between.
