@@ -101,8 +101,24 @@ namespace PocketPet
             else Note("INFO  nobody out");
 
             // ---------- Running, jumping, sneaking ----------
-            yield return Stand(new Vector3(-40, 0, -60.2f), 90); Hud.Stick.ShotThumb = thumb; yield return null; Hud.Stick.ShotThumb = thumb + Vector2.right * 78 * unit; yield return Play(0.8f); Check("a full push walks", !You.Run, You.Pace.ToString("0.0") + " m/s");
+            yield return Stand(new Vector3(-40, 0, -60.2f), 90); Hud.Stick.ShotThumb = thumb; yield return null; Hud.Stick.ShotThumb = thumb + Vector2.right * 62 * unit; yield return Play(0.8f); Check("most of the way walks", !You.Run, You.Pace.ToString("0.0") + " m/s");
             Hud.Stick.ShotThumb = thumb + Vector2.right * 130 * unit; yield return Real(0.5f); yield return Play(0.6f); Check("past the rim runs", You.Run, You.Pace.ToString("0.0") + " m/s"); yield return Still("1412-running"); Hud.Stick.ShotThumb = null; yield return Play(0.6f); Check("and letting go stops", !You.Run);
+            // Held all the way up: runs while the thumb is down, out here, on the padlock and indoors.
+            Hud.Stick.ShotRuns = true;
+            IEnumerator Hold(float far, string name)
+            {
+                Hud.Stick.ShotThumb = thumb; yield return null; Hud.Stick.ShotThumb = thumb + Vector2.up * far * unit; yield return Real(0.5f); yield return Play(0.6f);
+                float best = 0; for (int i = 0; i < 10; i++) { best = Mathf.Max(best, You.Pace); yield return null; }
+                Check(name, You.Run && Hud.Stick.Finger != -99 && !Hud.Stick.Locked, best.ToString("0.0") + " m/s, inside " + Inside);
+            }
+            yield return Stand(new Vector3(-40, 0, -60.2f), 90); yield return Hold(84, "held all the way up runs"); Hud.Stick.ShotThumb = thumb + Vector2.up * 50 * unit; yield return Play(0.6f); Check("easing off walks again", !You.Run && You.Moving, You.Pace.ToString("0.0") + " m/s"); Hud.Stick.ShotThumb = null; yield return Play(0.4f);
+            yield return Stand(new Vector3(-40, 0, -60.2f), 90); yield return Hold(150, "held up on the padlock runs before you let go"); Hud.Stick.ShotThumb = null; yield return null; yield return null; Check("and lets go locked", Hud.Stick.Locked && You.Run); Hud.Stick.Unlock(); yield return Play(0.5f);
+            if (way.Count > 0)
+            {
+                yield return Stand(way[0].Stand - Quaternion.Euler(0, way[0].Face, 0) * Vector3.forward * 1.0f, way[0].Face); yield return Play(0.6f); yield return TapOn(mainImg); yield return Play(3); Check("back in the shop", ShopIn != null);
+                yield return Hold(84, "held all the way up runs indoors"); yield return Still("1412-running-indoors"); Hud.Stick.ShotThumb = null; yield return Play(0.4f); Check("letting go stops indoors", !You.Run); ShopIn = null; You.Grid = null;
+            }
+            Hud.Stick.ShotRuns = false;
             yield return Stand(street, 90); yield return TapOn(jumpImg); bool up = false; for (int i = 0; i < 8; i++) { up |= Leaping; yield return null; } Check("a tap jumps", up); yield return Play(1.5f);
             float eye = Rig.Cam.transform.position.y; yield return HoldOn(jumpImg); yield return Play(1); Check("holding it crouches", crouched && crouchNow > 0.8f, crouchNow.ToString("0.00")); Check("the view comes down", eye - Rig.Cam.transform.position.y > 0.3f, (eye - Rig.Cam.transform.position.y).ToString("0.00")); yield return Still("1413-sneaking");
             Hud.Stick.ShotThumb = thumb; yield return null; Hud.Stick.ShotThumb = thumb + Vector2.up * 78 * unit; yield return Play(1); Check("sneaking is slow", You.Pace > 0.3f && You.Pace < 2.1f && crouched, You.Pace.ToString("0.0") + " m/s"); Hud.Stick.ShotThumb = null; yield return Play(0.3f);

@@ -50,7 +50,7 @@ namespace PocketPet
         /// Stand somewhere and do something with the button, so many times.
         IEnumerator PitWork(string goalIcon, string goal, Vector3 at, float reach, string icon, string word, int hits, Action<int> each = null)
         {
-            Goal(goalIcon, goal); goalAt = at; workAt = at; workReach = reach; workIcon = icon; workWord = word; workHits = hits; workDone = 0; workEach = each; workOn = true; while (workDone < hits && !mineCaught) yield return null; workOn = false;
+            Goal(goalIcon, goal); goalAt = at; workAt = at; workReach = reach; workIcon = icon; workWord = word; workHits = hits; workDone = 0; workEach = each; workOn = true; while (workDone < hits && !mineCaught) yield return null; workOn = false; workSee = null;
         }
 
         void CutSparks(Vector3 at) { Bullets.Burst(at, Flat(You.transform.position - at).normalized + Vector3.up * 0.4f, Vector3.down, Bullets.Kind.Metal, 1.9f); WarLight.Flash(at, 6, 5, 0.12f); Sfx(Random_(0.5f) ? "metal_hit" : "shop_wrench", 0.4f); AirSounds.Under("hiss", 0.25f); }
@@ -74,12 +74,13 @@ namespace PocketPet
             Sfx("under_alarm", 0.1f); AirSounds.Under("alarm", 0.35f); yield return PitWait(0.8f); mine.MineGate(true); Sfx("prison_door", 0.7f); yield return Says(teo, Teo, "That's the shift. Stay close and don't look at Rusk.");
 
             // Out to the hall, behind him.
-            var tank = Dig(44.4f, 56.4f); SendTo(teo, Dig(34, 48.6f), 90); Goal("man-standing", "Follow Teo to the hall"); goalAt = null; yield return FollowTeo(2.4f); SendTo(teo, Dig(43.4f, 54.8f), 60); yield return FollowTeo(2.4f);
+            HangTorch(); SendTo(teo, Dig(34, 48.6f), 90); Goal("man-standing", "Follow Teo to the hall"); goalAt = null; yield return FollowTeo(2.4f); SendTo(teo, Dig(43.4f, 54.8f), 60); yield return FollowTeo(2.4f);
             yield return Says(teo, Teo, "Take the torch. Cut along the weld, not across it. Then the plate goes in the cart by the tunnel."); SendTo(teo, Dig(49.5f, 62), 180, false, PocketPet.Gesture.Kind.Lift);
+            workSee = torchHung.transform.position; yield return PitWork("wrench", "Take the torch off the gas bottles", Dig(55.2f, 54.3f), 1.9f, "grab", "Take", 1); TakeTorch();
             for (int i = 0; i < 2; i++)
             {
-                var at = i == 0 ? tank : Dig(52.5f, 55.2f); var hot = mine.O + (i == 0 ? new Vector3(45.6f, 1.1f, 57.2f) : new Vector3(52.5f, 1.2f, 56.6f));
-                yield return PitWork("wrench", i == 0 ? "Cut a plate off the wreck" : "One more, from the long side", at, 2.0f, "drill", "Cut", 7, n => CutSparks(hot + UnityEngine.Random.insideUnitSphere * 0.25f)); TakeMineLoad("plate");
+                var at = i == 0 ? ByHulk(0, 0.45f, -2.75f) : ByHulk(0, -4.2f, 0.45f); HangPlate(0, i == 0 ? 0.9f : -3.42f, i == 0 ? -1.83f : 0); workSee = cutting.T.position;
+                yield return PitWork("wrench", i == 0 ? "Hold Cut and burn along the chalk line" : "One more, off the back of the wreck", at, 2.0f, "fire", "Cut", 12, n => CutBite(n, 12)); yield return PitWait(0.35f); TakeMineLoad("plate");
                 yield return PitWork("shopping-cart", "Drop it in the cart by the tunnel", Dig(20.6f, 48.9f), 2.0f, "drop", "Drop", 1); PutMineLoad(); Sfx("impactPlate_heavy_001", 0.9f); Haptics.Hit(0.6f);
                 if (i == 0) { var rusk = diggers.Find(d => d.Name == Rusk.Name); if (rusk != null && Flat(rusk.Look.transform.position - You.transform.position).magnitude < 14) NpcLine(rusk.Look, "Faster, forty-one."); else Toast("That's how the plates leave: nobody counts what's under the salt"); }
             }
@@ -148,8 +149,8 @@ namespace PocketPet
                 yield return PitCarry("tips", "The torch tips, on the guards' table", Dig(51.6f, 28.4f), "Take", "Back to Pike with it", Dig(29.0f, 40.6f), "smoke", "Trade"); Pit.built.Add("Tips"); yield return Says(pike, Pike, "Ha. Rusk's own tobacco. Cut whatever you like, forty-one. I'm deaf as well as old.");
             }
             var stand = Dig(83.5f, 76.6f);
-            if (!Pit.built.Contains("Legs")) { yield return PitCarry("legs", "Track guards for the legs, off the wreck in the hall", Dig(72.4f, 56.4f), "Cut", "Carry them through the hole in the door", stand, "wrench", "Fit", 5); PutOn("Legs"); yield return Says(ines, Ines, "It can stand. That's more than most of us."); }
-            if (!Pit.built.Contains("Chest")) { yield return PitCarry("plate", "Front plate, off the cut tank", Dig(52.5f, 55.2f), "Cut", "Back to the workshop", stand, "wrench", "Fit", 6); PutOn("Chest"); yield return Says(ines, Ines, "Hold it there. Higher. Now it has a heart to protect."); }
+            if (!Pit.built.Contains("Legs")) { yield return PitCarry("legs", "Track guards for the legs, off the wreck in the hall", ByHulk(1, -4.2f, 0.45f), "Cut", "Carry them through the hole in the door", stand, "wrench", "Fit", 10, 1, -3.42f, 0); PutOn("Legs"); yield return Says(ines, Ines, "It can stand. That's more than most of us."); }
+            if (!Pit.built.Contains("Chest")) { yield return PitCarry("plate", "Front plate, off the cut tank", ByHulk(0, -1.25f, -2.75f), "Cut", "Back to the workshop", stand, "wrench", "Fit", 11, 0, -0.8f, -1.83f); PutOn("Chest"); yield return Says(ines, Ines, "Hold it there. Higher. Now it has a heart to protect."); }
             if (!Pit.built.Contains("ArmR"))
             {
                 yield return PitCarry("arm", "A piston, hidden in the scrap cart on the far loop", Dig(92.6f, 31), "Take", "Back to the workshop", stand, "wrench", "Fit"); PutOn("ArmL"); PutOn("ArmR");
@@ -162,13 +163,13 @@ namespace PocketPet
         }
 
         /// Fetch something and get it home. Seen with it, you lose it and it starts again from your bunk.
-        IEnumerator PitCarry(string what, string find, Vector3 from, string take, string bring, Vector3 to, string putIcon, string put, int cuts = 1)
+        IEnumerator PitCarry(string what, string find, Vector3 from, string take, string bring, Vector3 to, string putIcon, string put, int cuts = 1, int hulk = 0, float along = 0, float across = 0)
         {
             // Whoever went to look at a noise last time is back on his usual round.
             foreach (var d in diggers) if (d.Usual != null) { d.Round = d.Usual; d.Usual = null; d.Hold = 4; d.Leg = 0; SendTo(d, d.Round[0]); }
             for (int tries = 0; ; tries++)
             {
-                mineCaught = false; if (tries == 2) yield return TeoHelps(); yield return PitWork(what == "cell" ? "fire" : "puzzle-piece", find, from, 1.9f, cuts > 1 ? "drill" : "grab", take, cuts, n => { if (cuts > 1) CutSparks(from + Vector3.up + UnityEngine.Random.insideUnitSphere * 0.3f + You.transform.forward * 0.8f); }); TakeMineLoad(what); mineWatch = true;
+                mineCaught = false; if (tries == 2) yield return TeoHelps(); if (cuts > 1) { hasTorch = true; HangPlate(hulk, along, across); workSee = cutting.T.position; } yield return PitWork(what == "cell" ? "fire" : "puzzle-piece", find, from, 1.9f, cuts > 1 ? "fire" : "grab", take, cuts, n => { if (cuts > 1) CutBite(n, cuts); }); if (cuts > 1 && !mineCaught) yield return PitWait(0.35f); TakeMineLoad(what); mineWatch = true;
                 yield return PitWork("man-standing", bring, to, 2.0f, putIcon, put, 1); mineWatch = false; if (!mineCaught) { PutMineLoad(); yield break; }
                 yield return PitCaught();
             }

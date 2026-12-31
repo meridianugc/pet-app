@@ -169,10 +169,10 @@ namespace PocketPet
             Dash.Health(Save.hp / 100f, Save.armorKind > 0 ? Save.armor / Arms.Armor[Save.armorKind].max : 0);
         }
 
-        /// The stick runs when your thumb slides past its rim, out of doors. Inside you walk.
+        /// Hold the stick all the way and you run, indoors too. While you aim it takes a slide past the rim, out of doors.
         void RunTick(bool feet, float dt)
         {
-            bool rim = feet && Hud.Stick.Rim && !crouched && !Inside && !garageRide;
+            bool rim = feet && !crouched && !garageRide && (Aiming ? Hud.Stick.Rim && !Inside : Hud.Stick.AllTheWay);
             rimFor = rim ? rimFor + dt : 0;
             bool run = Hud.Stick.Locked || rimFor > 0.15f;
             Hud.Stick.Running = run;
@@ -204,9 +204,9 @@ namespace PocketPet
                 float score = d + off / 55;
                 // Its spot is round a corner, or in the next room.
                 if (!t.Dynamic && !You.SeesSpot(t.Stand)) score += WallTo(t.Stand) ? 1.3f : 0.4f;
-                if (t == Mochi.Spot) score += 0.6f;      // follows you about, so what you walked up to comes first
                 if (t == reachNow) score -= 0.35f;       // no flickering between two things side by side
                 if (score > 3.1f) continue;
+                if (t == Mochi.Spot) score += 2;         // follows you about and stands in the way: whatever you walked up to comes first
                 reach.Add(new Reachable { T = t, At = new Vector3(box.center.x, Mathf.Clamp(box.max.y, me.y + 0.7f, me.y + 2.0f), box.center.z), Score = score });
             }
             reach.Sort((a, b) => a.Score.CompareTo(b.Score));

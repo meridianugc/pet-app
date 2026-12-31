@@ -12,6 +12,8 @@
 #include <string.h>
 #include <algorithm>
 #include <atomic>
+#include <map>
+#include <string>
 #include <unordered_map>
 #include <vector>
 
@@ -45,15 +47,26 @@ static NSUInteger Pages(NSUInteger length) { return (length + Page - 1) / Page *
 /// What the engine holds outside the shared blocks: 0 buffers with pages of their own, 1 blocks it made itself, 2 pictures outside
 /// those. A Counted hangs on each one and goes when it goes.
 static std::atomic<long long> holds[3], many[3];
-@interface PocketPetCounted : NSObject { @public long long size; int kind; }
+/// The same by sort: pictures by their size and format, buffers by how big they are. A lock of its own, held for a moment only.
+struct Sort { long long bytes = 0, count = 0; };
+static std::map<unsigned long long, Sort> sorts[3];
+static os_unfair_lock sorting = OS_UNFAIR_LOCK_INIT;
+static void Sorted(int kind, unsigned long long sort, long long size, int one)
+{
+    os_unfair_lock_lock(&sorting);
+    Sort &s = sorts[kind][sort]; s.bytes += size; s.count += one; if (s.count <= 0) sorts[kind].erase(sort);
+    os_unfair_lock_unlock(&sorting);
+}
+@interface PocketPetCounted : NSObject { @public long long size; int kind; unsigned long long sort; }
 @end
 @implementation PocketPetCounted
-- (void)dealloc { holds[kind] -= size; many[kind]--; }
+- (void)dealloc { holds[kind] -= size; many[kind]--; Sorted(kind, sort, -size, -1); }
 @end
-static void Count(id thing, int kind, long long size)
+static void Count(id thing, int kind, long long size, unsigned long long sort = 0)
 {
     static char key; if (!thing) return;
-    PocketPetCounted *c = [PocketPetCounted new]; c->size = size; c->kind = kind; holds[kind] += size; many[kind]++;
+    if (kind == 0) { sort = 65536; while ((long long)sort < size) sort *= 2; }
+    PocketPetCounted *c = [PocketPetCounted new]; c->size = size; c->kind = kind; c->sort = sort; holds[kind] += size; many[kind]++; Sorted(kind, sort, size, 1);
     objc_setAssociatedObject(thing, &key, c, OBJC_ASSOCIATION_RETAIN);
 }
 
@@ -63,7 +76,7 @@ static id Heap(id self, SEL how, MTLHeapDescriptor *d) { id h = heaps(self, how,
 
 static NewPicture pictures = NULL;
 static id Picture(id self, SEL how, MTLTextureDescriptor *d) NS_RETURNS_RETAINED;
-static id Picture(id self, SEL how, MTLTextureDescriptor *d) { id t = pictures(self, how, d); Count(t, 2, (long long)[(id<MTLTexture>)t allocatedSize]); return t; }
+static id Picture(id self, SEL how, MTLTextureDescriptor *d) { id t = pictures(self, how, d); Count(t, 2, (long long)[(id<MTLTexture>)t allocatedSize], (unsigned long long)d.width << 40 | (unsigned long long)d.height << 20 | (unsigned long long)d.pixelFormat); return t; }
 static NewFilled filled = NULL;
 static id Filled(id self, SEL how, const void *from, NSUInteger length, MTLResourceOptions options) NS_RETURNS_RETAINED;
 static id Filled(id self, SEL how, const void *from, NSUInteger length, MTLResourceOptions options) { id b = filled(self, how, from, length, options); Count(b, 0, (long long)Pages(length)); return b; }
@@ -205,4 +218,25 @@ extern "C" long long PocketPetSmallShapes(int what)
     long long r = what == 0 || what == 9 ? (long long)((count * Block + (1 << 20) - 1) >> 20) : what == 1 || what == 8 ? used : what == 7 ? seen : what == 2 ? shared : what == 3 ? saved : what == 4 ? alone : what == 5 ? wasted : failed;
     os_unfair_lock_unlock(&lock);
     return r;
+}
+
+/// The most of them, by sort: kind 0 buffers up to a size in KB, 2 pictures as width x height and Metal's number for the format.
+/// "count of what: MB", the biggest first. Hands back how much it wrote.
+extern "C" int PocketPetHeldList(int kind, int most, char *into, int length)
+{
+    if (kind < 0 || kind > 2 || !into || length < 1) return 0;
+    std::vector<std::pair<unsigned long long, Sort>> all;
+    os_unfair_lock_lock(&sorting);
+    for (auto &s : sorts[kind]) all.push_back(s);
+    os_unfair_lock_unlock(&sorting);
+    std::sort(all.begin(), all.end(), [](const auto &a, const auto &b) { return a.second.bytes > b.second.bytes; });
+    std::string out; char one[96];
+    for (size_t i = 0; i < all.size() && (int)i < most; i++)
+    {
+        unsigned long long k = all[i].first; const Sort &s = all[i].second;
+        if (kind == 2) snprintf(one, sizeof one, "%s%lld of %llux%llu f%llu: %.0f", i ? ", " : "", s.count, k >> 40, k >> 20 & 0xFFFFF, k & 0xFFFFF, s.bytes / 1048576.0);
+        else snprintf(one, sizeof one, "%s%lld up to %llu KB: %.0f", i ? ", " : "", s.count, k >> 10, s.bytes / 1048576.0);
+        out += one;
+    }
+    int n = std::min((int)out.size(), length - 1); memcpy(into, out.data(), n); into[n] = 0; return n;
 }

@@ -53,12 +53,14 @@ namespace PocketPet
         [DllImport("__Internal")] static extern void PocketPetTidyShapes();
         [DllImport("__Internal")] static extern void PocketPetShapeGoes(int points, int indexes);
         [DllImport("__Internal")] static extern long PocketPetSmallShapes(int what);
+        [DllImport("__Internal")] static extern int PocketPetHeldList(int kind, int most, byte[] words, int room);
         [DllImport("__Internal")] static extern double PocketPetChipWorked();
         [DllImport("__Internal")] static extern int PocketPetPassesLook(int start);
         [DllImport("__Internal")] static extern int PocketPetPassesRead(int pictures, byte[] words, int room);
 #else
         static int PocketPetPassesLook(int start) => 0;
         static int PocketPetPassesRead(int pictures, byte[] words, int room) => 0;
+        static int PocketPetHeldList(int kind, int most, byte[] words, int room) => 0;
         static void PocketPetShareSmallShapes(int share) { }
         static void PocketPetTidyShapes() { }
         static void PocketPetShapeGoes(int points, int indexes) { }
@@ -137,6 +139,16 @@ namespace PocketPet
         /// A shape about to go to the graphics chip that ShapeShelf will put away again: kept apart from the ones that stay,
         /// or a few of those would hold on to nearly every shared block (TestFlight 468: 378 MB of blocks for 139 in use).
         public static void ComesAndGoes(int points, int indexes) => PocketPetShapeGoes(points, indexes);
+
+        // Every two minutes: which pictures and which sizes of buffer hold the memory. It climbs while driving round home on the phone
+        // (473: 1.0 to 1.5 GB in half an hour; 480: pictures 265 to 410 MB, buffers 330 to 840) and never in a test.
+        float nextList = 60; readonly byte[] listWords = new byte[1200];
+        void SayHeld()
+        {
+            if (Time.unscaledTime < nextList) return; nextList = Time.unscaledTime + 120;
+            string Kind(int k, int most) { int n = PocketPetHeldList(k, most, listWords, listWords.Length); return n > 0 ? System.Text.Encoding.UTF8.GetString(listWords, 0, n) : ""; }
+            string pictures = Kind(2, 14), buffers = Kind(0, 8); if (pictures != "") Write($"HELD IN PICTURES, MB: {pictures} | IN BUFFERS: {buffers}");
+        }
 
         static string SmallShapes()
         {
@@ -224,7 +236,7 @@ namespace PocketPet
             if ((clock += dt) < (LeftGb > 0 && LeftGb < 0.4f ? 4 : 15)) return;      // more often when it's getting tight
             clock = 0;
             string parts = FrameParts.Line(); Write(Line()); Write(parts); if (Free) Debug.Log("[PocketPet] " + Line() + "\n" + parts);
-            ShareWhenReady(); string small = SmallShapes(); if (small != "") Write(small);
+            ShareWhenReady(); string small = SmallShapes(); if (small != "") Write(small); SayHeld();
             try { File.WriteAllText(alive, Line()); } catch (Exception) { }
             if (rests > 0) { Write($"at rest {restedFor:0} s of the last 15, at 30 a second"); rests = resting ? 1 : 0; restedFor = 0; }
             worst = 0; scriptsMs = drawMs = graphicsMs = 0; timed = 0;

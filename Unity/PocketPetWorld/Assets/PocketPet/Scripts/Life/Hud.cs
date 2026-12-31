@@ -321,6 +321,7 @@ namespace PocketPet
             tail.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
             tail.sprite = null;
             tail.transform.SetAsFirstSibling();
+            foreach (var g in bubble.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;      // words never catch a tap meant for what's under them
             bubble.gameObject.SetActive(false);
 
             // A second bubble for whoever you're talking to.
@@ -338,6 +339,7 @@ namespace PocketPet
             rtail.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
             rtail.sprite = null;
             rtail.transform.SetAsFirstSibling();
+            foreach (var g in reply.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;      // words never catch a tap meant for what's under them
             reply.gameObject.SetActive(false);
 
             // Toast.

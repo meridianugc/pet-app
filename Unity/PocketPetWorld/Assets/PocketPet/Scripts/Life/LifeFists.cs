@@ -31,7 +31,7 @@ namespace PocketPet
         int FightLevel => Skills.Level(Save.skills[(int)Skill.Fighting]);
         int FitLevel => Skills.Level(Save.skills[(int)Skill.Fitness]);
         bool Punching => fistMove != FistHands.Move.None && Time.time < fistFrom + fistFor;
-        bool FistFree => !InCar && !InTank && !InHeli && !InShip && !InJet && !InPlane && !bullOn && Hud.Walking && creator == null && !Sniping && !garageRide && !onCoaster && !dying && !Deployed && !rangeOn && You.Current == null && !You.Sitting && !You.Lying && You.Bike == null && !(You.Swim != null && You.Swim.Swimming) && !HandsBusy && rollLeft <= 0 && vaultAt < 0 && !Leaping;
+        bool FistFree => !InMine && !InCar && !InTank && !InHeli && !InShip && !InJet && !InPlane && !bullOn && Hud.Walking && creator == null && !Sniping && !garageRide && !onCoaster && !dying && !Deployed && !rangeOn && You.Current == null && !You.Sitting && !You.Lying && You.Bike == null && !(You.Swim != null && You.Swim.Swimming) && !HandsBusy && rollLeft <= 0 && vaultAt < 0 && !Leaping;
         FistHands Mine => FistHands.On(You.Look);
 
         static readonly string[] Taunts = { "Come on, then!", "You picked the wrong one.", "That all you got?", "Let's go!", "Oh, you want some?" };
