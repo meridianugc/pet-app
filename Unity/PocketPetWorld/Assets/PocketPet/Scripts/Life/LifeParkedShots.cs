@@ -41,7 +41,7 @@ namespace PocketPet
                 if (been.Exists(b => (b - s).sqrMagnitude < 45 * 45) || Time.realtimeSinceStartup - began > 600) continue; been.Add(s);
                 yield return Go(s); See(new Vector3(s.x, Ground(s) + 25, s.z - 30), s); for (int i = 0; i < 24; i++) yield return null;
             }
-            var all = ParkedCars.All(); Note($"{been.Count} places, {all.Count} parked cars, {Time.realtimeSinceStartup - began:0} s");
+            var all = ParkedCars.All(land != null ? land.Root : null); Note($"{been.Count} places, {all.Count} parked cars, {Time.realtimeSinceStartup - began:0} s");
             var kinds = new SortedDictionary<string, int>(); foreach (var c in all) kinds[c.kind] = kinds.TryGetValue(c.kind, out int k) ? k + 1 : 1; foreach (var k in kinds) Note($"  {k.Key}: {k.Value}");
 
             // Groups of them, biggest first.
@@ -50,14 +50,15 @@ namespace PocketPet
             groups.Sort((a, b) => b.Count - a.Count); Note(groups.Count + " groups");
             // Half of the pictures go to the big lots, half to the rest, spread out.
             var pick = new List<int>(); for (int i = 0; i < groups.Count && i < 14; i++) pick.Add(i); int left = groups.Count - 14; for (int i = 0; i < 26 && i < left; i++) pick.Add(14 + i * left / Mathf.Min(26, left));
+            foreach (var k in kinds.Keys) if (!pick.Exists(i => groups[i][groups[i].Count / 2].kind == k)) { var one = all.Find(c => c.kind == k); groups.Add(new List<(string, Vector3, float)> { one }); pick.Add(groups.Count - 1); }
             foreach (int i in pick)
             {
-                var g = groups[i]; var c = g[g.Count / 2]; float y = Ground(c.at); var big = c.kind == "bl-semi" || c.kind == "bl-bus" ? 2.2f : 1.25f; Vector3 eye = c.at + Vector3.up * 3;
+                var g = groups[i]; var c = g[g.Count / 2]; float y = Ground(c.at); var big = c.kind == "bl-semi" || c.kind == "bl-bus" || c.kind == "bl-tractor" ? 2.2f : 1.25f; Vector3 eye = c.at + Vector3.up * 3;
                 yield return Go(c.at + Quaternion.Euler(0, c.yaw + 35, 0) * new Vector3(0, 0, 12)); for (int w = 0; w < 30; w++) yield return null;
                 foreach (float turn in new[] { 35f, -35, 145, -145, 0, 180 }) { eye = c.at + Quaternion.Euler(0, c.yaw + turn, 0) * new Vector3(0, 0, 6.5f * big); eye.y = Ground(eye) + 1.9f * big; if (Town.Walkable(new Vector3(eye.x, Ground(eye), eye.z))) break; }
                 See(eye, c.at + Vector3.up * 0.7f); yield return snap($"{2000 + n++}-{c.kind.Substring(3)}-near", 1.5f); var count = ParkedCars.Count; Note($"{2000 + n - 1}: {g.Count} cars round {c.at.x:0},{c.at.z:0} (car {c.at.y:0.00}, ground {y:0.00}); shown {count.shown}, near {count.near}; draws {draws.LastValue}, triangles {tris.LastValue}");
                 if (i >= 7) continue;
-                var off = eye - c.at; off.y = 0; See(c.at + off.normalized * 85 + Vector3.up * 16, c.at); yield return snap($"{2000 + n++}-far", 1.5f); count = ParkedCars.Count; Note($"{2000 + n - 1}: from 85 m; shown {count.shown}, near {count.near}; draws {draws.LastValue}, triangles {tris.LastValue}");
+                var off = eye - c.at; off.y = 0; See(c.at + off.normalized * 170 + Vector3.up * 75, c.at); yield return snap($"{2000 + n++}-far", 1.5f); count = ParkedCars.Count; Note($"{2000 + n - 1}: from 185 m; shown {count.shown}, near {count.near}; draws {draws.LastValue}, triangles {tris.LastValue}");
             }
             if (land != null) { Rig.enabled = true; yield break; }
 

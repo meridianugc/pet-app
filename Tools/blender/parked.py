@@ -5,7 +5,8 @@ one small picture (CarPark.png: a square of flat color for every surface, and th
 A car becomes one mesh with three surfaces: Paint (recolored in the game), Glass (dark) and CarPark (everything else).
 What nobody can see from outside is dropped first (seats, the inside of the shell, the backs of trim), the wheels get a
 drawn face, and only then is the shell thinned. Result: about 6 thousand triangles that still look like the car.
-NAME-parkfar is the same car for past 55 m: about 1,200 triangles and one surface, so one draw. CarPark.png holds the
+NAME-parkfar is the same car for past 55 m: about 1,200 triangles and one surface, so one draw. NAME-parkdot is for past 130 m:
+about 520 triangles, and the game joins a whole lot of them into one. CarPark.png holds the
 picture 16 times, once for each paint in PAINTS (Life/ParkedCars.cs has the same list in the same order)."""
 import bpy, bmesh, sys, os, math, json, random
 from mathutils import Vector, Matrix
@@ -75,7 +76,40 @@ def one(f):
     far = {k: g.copy() for k, g in parts.items()}; objs = thin(sc, parts, dict(Shell=1700, Cabin=900, Glass=360, Bits=4200), .003); objs.append(wheel_mesh(sc, wheels, 16))
     finish(sc, objs, name + "-park", before)
     keep = [o for o in sc.objects if o.name == name + "-park"]; [bpy.data.objects.remove(o) for o in keep]
-    g = far["Bits"]; g.verts.index_update(); seen = set(); kill = []      # far off, only the bits big enough to see
+    dot = {k: g.copy() for k, g in far.items()}
+    trim_small(far["Bits"], .045, .13)
+    objs = thin(sc, far, dict(Shell=420, Cabin=230, Glass=130, Bits=900 if name in ("bl-semi", "bl-tractor") else 620 if name in ("bl-taxi", "bl-police", "bl-delivery") else 380), .006); objs.append(wheel_mesh(sc, wheels, 8))
+    one_surface(objs); finish(sc, objs, name + "-parkfar", before)
+    keep = [o for o in sc.objects if o.name == name + "-parkfar"]; [bpy.data.objects.remove(o) for o in keep]
+    trim_small(dot["Bits"], .10, .4)
+    objs = thin(sc, dot, dict(Shell=150, Cabin=140, Glass=50, Bits=220 if name in ("bl-semi", "bl-tractor", "bl-delivery") else 100), .012); objs.append(wheel_dots(sc, wheels))
+    one_surface(objs); finish(sc, objs, name + "-parkdot", before)
+
+def one_surface(objs):
+    for o in objs:
+        uv = o.data.uv_layers.active.data
+        for p, a in zip(o.data.polygons, o.data.attributes["s"].data):
+            if a.value < 2:
+                for li in p.loop_indices: uv[li].uv = cell(PAINT + a.value)
+            a.value = 0
+
+def wheel_dots(sc, wheels):
+    """For the smallest copy: the drawn face on an eight-sided plate, and the tread."""
+    bm = bmesh.new(); uv = bm.loops.layers.uv.verify(); cl = bm.faces.layers.int.new("s"); T = tile(bpy.data.materials["Tire"]); q = 6 / N; S = 8
+    for x, y, r, hw in wheels:
+        s = 1 if y > 0 else -1; O, I = [[bm.verts.new((x + math.cos(2 * math.pi * i / S) * r, y + s * e * hw, r + math.sin(2 * math.pi * i / S) * r)) for i in range(S)] for e in (1, -1)]
+        fc = bm.faces.new(O); fc[cl] = 2
+        for lp in fc.loops: p = lp.vert.co; lp[uv].uv = (1 - q / 2 + (p.x - x) / r * q * .48, q / 2 + (p.z - r) / r * q * .48)
+        fc.normal_update()
+        if fc.normal.y * s < 0: fc.normal_flip()
+        for i in range(S):
+            j = (i + 1) % S; fc = bm.faces.new((O[i], O[j], I[j], I[i])); fc[cl] = 2; fc.normal_update()
+            if fc.normal.dot(fc.calc_center_median() - Vector((x, y, r))) < 0: fc.normal_flip()
+            for lp in fc.loops: lp[uv].uv = T
+    bmesh.ops.triangulate(bm, faces=bm.faces); me = bpy.data.meshes.new("W"); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new("P_W", me); sc.collection.objects.link(o); return o
+
+def trim_small(g, mid, long):      # far off, only the bits big enough to see
+    g.verts.index_update(); seen = set(); kill = []
     for v0 in g.verts:
         if v0 in seen: continue
         isle = [v0]; seen.add(v0)
@@ -84,16 +118,8 @@ def one(f):
                 w = e.other_vert(v)
                 if w not in seen: seen.add(w); isle.append(w)
         d = sorted(max(v.co[i] for v in isle) - min(v.co[i] for v in isle) for i in range(3))
-        if d[1] < .045 or d[2] < .13: kill += isle
+        if d[1] < mid or d[2] < long: kill += isle
     bmesh.ops.delete(g, geom=kill, context='VERTS')
-    objs = thin(sc, far, dict(Shell=420, Cabin=230, Glass=130, Bits=900 if name in ("bl-semi", "bl-tractor") else 620 if name in ("bl-taxi", "bl-police", "bl-delivery") else 380), .006); objs.append(wheel_mesh(sc, wheels, 8))
-    for o in objs:
-        uv = o.data.uv_layers.active.data
-        for p, a in zip(o.data.polygons, o.data.attributes["s"].data):
-            if a.value < 2:
-                for li in p.loop_indices: uv[li].uv = cell(PAINT + a.value)
-            a.value = 0
-    finish(sc, objs, name + "-parkfar", before)
 
 def thin(sc, parts, wants, lift):
     objs = []
@@ -150,7 +176,7 @@ def finish(sc, objs, name, before):
     for o in objs: o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]; bpy.ops.object.join(); car = bpy.context.view_layer.objects.active; car.name = name; car.data.name = name
     car.data.set_sharp_from_angle(angle=math.radians(38))
-    if name.endswith("far"): car.data.materials.clear(); car.data.materials.append(mats[2])
+    if not name.endswith("-park"): car.data.materials.clear(); car.data.materials.append(mats[2])
     car.data.transform(Matrix.Rotation(-math.pi / 2, 4, 'Z')); car.data.attributes.remove(car.data.attributes["s"])
     P = [v.co for v in car.data.vertices]
     print("PARKED", name, before, "->", len(car.data.polygons), "tris", len(P), "verts", "size", *[round(max(p[i] for p in P) - min(p[i] for p in P), 2) for i in range(3)], "middle", round((max(p.y for p in P) + min(p.y for p in P)) / -2, 2))
