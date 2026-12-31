@@ -364,10 +364,10 @@ namespace PocketPet
             var mid = new Way { Name = "I-10 West" }; for (float z = West.PortalZ - 10; z <= West.TubeEnd + 4; z += 2) mid.P.Add(V(West.TubeX, (z > West.PortalZ ? West.TubeY(West.TubeEnd - z) : 0) + 0.3f, z)); mid.S.Add(0); for (int i = 1; i < mid.P.Count; i++) mid.S.Add(mid.S[i - 1] + 2);
             int m = mouths.Count; Tunnel(root, mid, 10, mid.S[mid.S.Count - 1] + 40, "I-10  ·  LOS ANGELES"); mouths.RemoveRange(m, mouths.Count - m); yield return null;
             // The other end is only daylight: nobody gets that far, the road is home by then.
-            WestDaylight = Shapes.Box(root, V(West.TubeX, 3.6f, West.TubeEnd + 0.5f), V(27, 7.6f, 0.2f), new Material(Shapes.Glow(Color.white)), "Daylight").GetComponent<Renderer>();
+            WestDaylight = Shapes.Box(root, V(West.TubeX, 3.6f, West.TubeEnd + 0.5f), V(27, 7.6f, 0.2f), DaylightPaint != null ? DaylightPaint : (DaylightPaint = new Material(Shapes.Glow(Color.white))), "Daylight").GetComponent<Renderer>();
         }
 
-        public Renderer WestDaylight;
+        public Renderer WestDaylight; static Material DaylightPaint;
 
         /// What the buildings of a street hide isn't drawn: the same as in the city at home, a whole piece of land at a time.
         public readonly Horizon WestSight = new Horizon { KeepShade = true };
