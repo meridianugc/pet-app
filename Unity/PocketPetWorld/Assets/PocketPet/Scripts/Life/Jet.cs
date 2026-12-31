@@ -33,6 +33,14 @@ namespace PocketPet
         public static readonly Livery Vrabac = new Livery { Name = "VRABAC", Tail = "#1F2F5E", Stripe = "#C8283A", Engine = "#F4F6F7", Text = "#1F2F5E" };
         public static readonly Livery Lastun = new Livery { Name = "LASTUN", Tail = "#1F3F8E", Stripe = "#F2C230", Engine = "#F4F6F7", Text = "#1F3F8E" };
         public static readonly Livery Hezarfen = new Livery { Name = "HEZARFEN", Tail = "#C8202E", Stripe = "#1F5E6E", Engine = "#F4F6F7", Text = "#C8202E" };
+        public static readonly Livery TallinnAir = new Livery { Name = "PÄÄSUKE", Tail = "#0072CE", Stripe = "#22262A", Engine = "#F4F6F7", Text = "#0072CE" };
+        public static readonly Livery RigaAir = new Livery { Name = "SPĀRE", Tail = "#9E3039", Stripe = "#D9AE4E", Engine = "#F4F6F7", Text = "#9E3039" };
+        public static readonly Livery VilniusAir = new Livery { Name = "GANDRAS", Tail = "#006A44", Stripe = "#FDB913", Engine = "#F4F6F7", Text = "#006A44" };
+        public static readonly Livery LuxembourgAir = new Livery { Name = "MELUSINA", Tail = "#00A3E0", Stripe = "#EF3340", Engine = "#F4F6F7", Text = "#1C2A44" };
+        public static readonly Livery BernAir = new Livery { Name = "BÄRLI", Tail = "#D8232A", Stripe = "#F2C230", Engine = "#F4F6F7", Text = "#D8232A" };
+        public static readonly Livery VaduzAir = new Livery { Name = "KRONE", Tail = "#002B7F", Stripe = "#CE1126", Engine = "#F4F6F7", Text = "#002B7F" };
+        public static readonly Livery BratislavaAir = new Livery { Name = "TATRAN", Tail = "#0B4EA2", Stripe = "#EE1C25", Engine = "#F4F6F7", Text = "#0B4EA2" };
+        public static readonly Livery LjubljanaAir = new Livery { Name = "ZMAJ", Tail = "#2E7A3E", Stripe = "#005CE5", Engine = "#F4F6F7", Text = "#2E7A3E" };
         public static readonly Livery Galeb = new Livery { Name = "GALEB", Tail = "#C8322E", Stripe = "#1F3F8E", Engine = "#F4F6F7", Text = "#1F3F8E" };
         public static readonly Livery Meltemi = new Livery { Name = "MELTEMI", Tail = "#1F5FA8", Stripe = "#F2C230", Engine = "#1F5FA8", Text = "#1F5FA8" };
         public static readonly Livery Lundi = new Livery { Name = "LUNDI", Tail = "#1B1D22", Stripe = "#F2792A", Engine = "#F2792A", Text = "#1B1D22" };

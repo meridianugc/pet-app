@@ -72,6 +72,14 @@ namespace PocketPet
             City("Belgrade", "Belgrade Centar", "BELGRADE CENTAR", "belgrade", "Serbia", 20.46f, 44.80f);
             City("Bucharest", "București Nord", "BUCUREȘTI NORD", "bucharest", "Romania", 26.10f, 44.43f);
             City("Istanbul", "Halkalı", "HALKALI GARI", "istanbul", "Turkey", 28.98f, 41.01f);
+            City("Tallinn", "Tallinn Balti jaam", "BALTI JAAM", "tallinn", "Estonia", 24.75f, 59.44f);
+            City("Riga", "Rīgas Centrālā stacija", "RĪGA PASAŽIERU", "riga", "Latvia", 24.11f, 56.95f);
+            City("Vilnius", "Vilniaus geležinkelio stotis", "VILNIUS", "vilnius", "Lithuania", 25.28f, 54.69f);
+            City("Luxembourg", "Lëtzebuerg Gare", "LËTZEBUERG", "luxembourg", "Luxembourg", 6.13f, 49.61f);
+            City("Bern", "Bern Hauptbahnhof", "BERN", "bern", "Switzerland", 7.44f, 46.95f);
+            City("Vaduz", "Bahnhof Schaan-Vaduz", "SCHAAN-VADUZ", "vaduz", "Liechtenstein", 9.52f, 47.14f);
+            City("Bratislava", "Bratislava hlavná stanica", "BRATISLAVA HL. ST.", "bratislava", "Slovakia", 17.11f, 48.15f);
+            City("Ljubljana", "Železniška postaja Ljubljana", "LJUBLJANA", "ljubljana", "Slovenia", 14.51f, 46.05f);
             City("Dubai", "Dubai", "DUBAI", "dubai", "Emirates", 55.27f, 25.2f);
             City("New York", "New York", "NEW YORK", "newyork", "USA", -73.98f, 40.75f);      // no trains to anywhere else: the rides are all underneath
             // The looks are named from A to B.
@@ -151,6 +159,19 @@ namespace PocketPet
             Run("Budapest", "Bucharest", 930, 94, "plain", "peaks", "hills");     // the night one, over the Carpathians by Sighișoara and Brașov
             Run("Bucharest", "Istanbul", 800, 92, "plain", "hills", "coast");     // the last leg of the old Orient Express, through Bulgaria by night
             Run("Belgrade", "Istanbul", 950, 94, "hills", "peaks", "plain");     // Niš, Sofia, Edirne
+            Run("Helsinki", "Tallinn", 150, 42, "coast", "ferry", "coast");     // the boat over the gulf, two hours and a buffet
+            Run("Tallinn", "Riga", 345, 36, "woods", "plain", "coast");     // change at Valga, where the border runs through the town
+            Run("Riga", "Vilnius", 255, 32, "plain", "woods");     // the new through train
+            Run("Vilnius", "Warsaw", 530, 44, "woods", "plain", "plain");     // by Mockava, where the tracks change width
+            Run("Paris", "Luxembourg", 130, 68, "plain", "hills");     // the fast line east, 2 h 10
+            Run("Brussels", "Luxembourg", 195, 30, "plain", "hills", "woods");     // slowly, through the Ardennes
+            Run("Zurich", "Bern", 125, 56, "hills", "plain");     // the Intercity, every half hour, on the dot
+            Run("Bern", "Zermatt", 120, 58, "hills", "tunnel", "peaks");     // through the Lötschberg
+            Run("Zurich", "Vaduz", 115, 62, "coast", "peaks");     // along the lake to Sargans and over the Rhine
+            Run("Vienna", "Bratislava", 65, 66, "plain", "plain");     // the shortest ride between two capitals
+            Run("Bratislava", "Budapest", 200, 66, "plain", "coast");     // down the Danube
+            Run("Vienna", "Ljubljana", 365, 40, "hills", "peaks", "tunnel");     // over the Semmering
+            Run("Salzburg", "Ljubljana", 255, 44, "peaks", "tunnel", "peaks");     // under the Tauern
             Run("Prague", "Budapest", 405, 64, "hills", "plain", "plain");     // by way of Bratislava
             Run("Berlin", "Prague", 255, 62, "plain", "woods", "hills");         // down the Elbe through the sandstone rocks
             Run("Vienna", "Prague", 240, 58, "plain", "hills", "plain");       // by way of Brno

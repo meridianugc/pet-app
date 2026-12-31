@@ -34,6 +34,7 @@ namespace PocketPet
                 case "serbian": { var g = StyleOf(k % 3 == 1 ? "polish" : "austrian", new[] { 1, 2, 3 }[k % 3]); g.Sign = "#A8283A"; return g; }
                 case "romanian": { var g = StyleOf(k % 3 == 2 ? "cabin" : "austrian", new[] { 4, 5, 8 }[k % 3]); g.Sign = "#1F3F8E"; return g; }
                 case "turkish": { var g = StyleOf("austrian", new[] { 5, 4, 2 }[k % 3]); g.Sign = "#C8202E"; return g; }
+                case "capital": { var (way, no) = new[] { ("cabin", 1), ("austrian", 3), ("german", 1), ("german", 5), ("german", 6), ("austrian", 4), ("polish", 1), ("spanish", 1), ("austrian", 2), ("german", 0), ("spanish", 4) }[k % 11]; var g = StyleOf(way, no); g.Sign = Pick("#0072CE", "#9E3039", "#006A44", "#00A3E0", "#C8322E", "#1F3F8E"); return g; }
                 case "greek": { var g = StyleOf("spanish", new[] { 1, 4, 0 }[k % 3]); g.Sign = "#1F5FA8"; return g; }
                 case "icelandic": { var g = StyleOf("london", new[] { 4, 2, 1 }[k % 3]); g.Sign = "#02529C"; return g; }
                 case "finnish": { var g = StyleOf("london", new[] { 2, 1, 4 }[k % 3]); g.Sign = "#0B3C8C"; return g; }

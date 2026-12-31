@@ -31,6 +31,13 @@ namespace PocketPet
             new Nation { Id = "serbia", Name = "Serbia", Own = "Srbija", Main = "belgrade", Air = "belgrade", Flag = "h:#C8283A,#1F3F8E,#FFFFFF", Fly = "BS", Hello = "Dobro došli, brate!", Paint = Jet.Vrabac },
             new Nation { Id = "romania", Name = "Romania", Own = "România", Main = "bucharest", Air = "bucharest", Flag = "v:#1F3F8E,#F2C230,#C8283A", Fly = "RM", Hello = "Bine ai venit!", Paint = Jet.Lastun },
             new Nation { Id = "turkey", Name = "Turkey", Own = "Türkiye", Main = "istanbul", Air = "istanbul", Flag = "c:#E30A17,#FFFFFF", Fly = "HZ", Hello = "Hoş geldiniz!", Paint = Jet.Hezarfen },
+            new Nation { Id = "estonia", Name = "Estonia", Own = "Eesti", Main = "tallinn", Air = "tallinn", Flag = "h:#0072CE,#22262A,#FFFFFF", Fly = "PS", Hello = "Tere tulemast!", Paint = Jet.TallinnAir },
+            new Nation { Id = "latvia", Name = "Latvia", Own = "Latvija", Main = "riga", Air = "riga", Flag = "h:#9E3039,#FFFFFF,#9E3039", Fly = "SP", Hello = "Laipni lūdzam!", Paint = Jet.RigaAir },
+            new Nation { Id = "lithuania", Name = "Lithuania", Own = "Lietuva", Main = "vilnius", Air = "vilnius", Flag = "h:#FDB913,#006A44,#C1272D", Fly = "GR", Hello = "Sveiki atvykę!", Paint = Jet.VilniusAir },
+            new Nation { Id = "luxembourg", Name = "Luxembourg", Own = "Lëtzebuerg", Main = "luxembourg", Air = "luxembourg", Flag = "h:#EF3340,#FFFFFF,#00A3E0", Fly = "MX", Hello = "Wëllkomm!", Paint = Jet.LuxembourgAir },
+            new Nation { Id = "liechtenstein", Name = "Liechtenstein", Own = "Liechtenstein", Main = "vaduz", Air = "vaduz", Flag = "h:#002B7F,#CE1126", Fly = "FL", Hello = "Hoi zemma!", Paint = Jet.VaduzAir },
+            new Nation { Id = "slovakia", Name = "Slovakia", Own = "Slovensko", Main = "bratislava", Air = "bratislava", Flag = "h:#FFFFFF,#0B4EA2,#EE1C25", Fly = "SK", Hello = "Vitajte!", Paint = Jet.BratislavaAir },
+            new Nation { Id = "slovenia", Name = "Slovenia", Own = "Slovenija", Main = "ljubljana", Air = "ljubljana", Flag = "h:#FFFFFF,#005CE5,#ED1C24", Fly = "SI", Hello = "Dobrodošli!", Paint = Jet.LjubljanaAir },
             new Nation { Id = "iceland", Name = "Iceland", Own = "Ísland", Main = "reykjavik", Air = "reykjavik", Flag = "x:#02529C,#DC1E35", Fly = "LU", Hello = "Velkomin til Íslands!", Paint = Jet.Lundi },
             new Nation { Id = "france", Name = "France", Own = "France", Main = "paris", Air = "paris", Flag = "v:#1F3F8F,#FFFFFF,#E1343F", Fly = "HX", Hello = "Bienvenue !", Paint = Jet.Hexagone },
             new Nation { Id = "uk", Name = "United Kingdom", Own = "United Kingdom", Main = "london", Air = "london", Flag = "u:#1B2F6B,#FFFFFF,#C8102E", Fly = "AL", Hello = "Welcome!", Paint = Jet.Albion },
@@ -254,6 +261,62 @@ namespace PocketPet
                 Departures = "GİDİŞ", Arrivals = "GELİŞ", Gates = "KAPILAR", Security = "GÜVENLİK", Passport = "PASAPORT", Baggage = "BAGAJ", Exit = "ÇIKIŞ",
                 Coffee = "Kahve Dünyam", Food = "Simit & Çay", Bar = "Boğaz Bar", Duty = "Lokum & Halı", Lounge = "Hezarfen Salonu",
                 OutsideA = Jet.Hezarfen, OutsideB = Jet.Lastun,
+            } },
+            new Port { Land = "tallinn", Name = "Tallinn", Code = "TLL", Style = new Workplace.AirStyle
+            {
+                Name = "TALLINN", Code = "TLL", Floor = "#D8D4CA", Accent = "#0072CE", Accent2 = "#22262A", Wall = "#F4F1E8",
+                Departures = "VÄLJUMISED", Arrivals = "SAABUMISED", Gates = "VÄRAVAD", Security = "TURVAKONTROLL", Passport = "PASSIKONTROLL", Baggage = "PAGAS", Exit = "VÄLJAPÄÄS",
+                Coffee = "Kohv & Kaneel", Food = "Kiluleib", Bar = "Baar Hansa", Duty = "Marzipan & Linen", Lounge = "Pääsuke Lounge",
+                OutsideA = Jet.TallinnAir, OutsideB = Jet.Lastun,
+            } },
+            new Port { Land = "riga", Name = "Riga", Code = "RIX", Style = new Workplace.AirStyle
+            {
+                Name = "RĪGA", Code = "RIX", Floor = "#D8D4CA", Accent = "#9E3039", Accent2 = "#D9AE4E", Wall = "#F4F1E8",
+                Departures = "IZLIDOŠANA", Arrivals = "IELIDOŠANA", Gates = "VĀRTI", Security = "DROŠĪBA", Passport = "PASU KONTROLE", Baggage = "BAGĀŽA", Exit = "IZEJA",
+                Coffee = "Kafija Spāre", Food = "Pelmeņi", Bar = "Balzams Bar", Duty = "Amber & Balsam", Lounge = "Spāre Lounge",
+                OutsideA = Jet.RigaAir, OutsideB = Jet.Lastun,
+            } },
+            new Port { Land = "vilnius", Name = "Vilnius", Code = "VNO", Style = new Workplace.AirStyle
+            {
+                Name = "VILNIUS", Code = "VNO", Floor = "#D8D4CA", Accent = "#006A44", Accent2 = "#FDB913", Wall = "#F4F1E8",
+                Departures = "IŠVYKIMAS", Arrivals = "ATVYKIMAS", Gates = "VARTAI", Security = "SAUGUMAS", Passport = "PASŲ KONTROLĖ", Baggage = "BAGAŽAS", Exit = "IŠĖJIMAS",
+                Coffee = "Kava Gandras", Food = "Kibinai", Bar = "Baras Gediminas", Duty = "Amber & Linen", Lounge = "Gandras Lounge",
+                OutsideA = Jet.VilniusAir, OutsideB = Jet.Lastun,
+            } },
+            new Port { Land = "luxembourg", Name = "Luxembourg", Code = "LUX", Style = new Workplace.AirStyle
+            {
+                Name = "LËTZEBUERG", Code = "LUX", Floor = "#D8D4CA", Accent = "#00A3E0", Accent2 = "#EF3340", Wall = "#F4F1E8",
+                Departures = "DEPART", Arrivals = "ARRIVÉE", Gates = "PAARTEN", Security = "SÉCHERHEET", Passport = "PASSKONTROLL", Baggage = "GEPÄCK", Exit = "AUSGANG",
+                Coffee = "Kaffi Um Eck", Food = "Kachkéis", Bar = "Bar Melusina", Duty = "Watches & Pralinés", Lounge = "Melusina Lounge",
+                OutsideA = Jet.LuxembourgAir, OutsideB = Jet.Lastun,
+            } },
+            new Port { Land = "bern", Name = "Bern", Code = "BRN", Style = new Workplace.AirStyle
+            {
+                Name = "BERN", Code = "BRN", Floor = "#D8D4CA", Accent = "#D8232A", Accent2 = "#F2C230", Wall = "#F4F1E8",
+                Departures = "ABFLUG", Arrivals = "ANKUNFT", Gates = "GATES", Security = "SICHERHEIT", Passport = "PASSKONTROLLE", Baggage = "GEPÄCK", Exit = "AUSGANG",
+                Coffee = "Kaffi Bärli", Food = "Rösti Express", Bar = "Aare Bar", Duty = "Schoggi & Uhren", Lounge = "Bärli Lounge",
+                OutsideA = Jet.BernAir, OutsideB = Jet.Lastun,
+            } },
+            new Port { Land = "vaduz", Name = "Vaduz", Code = "VDZ", Style = new Workplace.AirStyle
+            {
+                Name = "VADUZ", Code = "VDZ", Floor = "#D8D4CA", Accent = "#002B7F", Accent2 = "#CE1126", Wall = "#F4F1E8",
+                Departures = "ABFLUG", Arrivals = "ANKUNFT", Gates = "GATES", Security = "SICHERHEIT", Passport = "PASSKONTROLLE", Baggage = "GEPÄCK", Exit = "AUSGANG",
+                Coffee = "Kaffee Krone", Food = "Käsknöpfle", Bar = "Bar Rheinblick", Duty = "Stamps & Stones", Lounge = "Krone Lounge",
+                OutsideA = Jet.VaduzAir, OutsideB = Jet.Lastun,
+            } },
+            new Port { Land = "bratislava", Name = "Bratislava", Code = "BTS", Style = new Workplace.AirStyle
+            {
+                Name = "BRATISLAVA", Code = "BTS", Floor = "#D8D4CA", Accent = "#0B4EA2", Accent2 = "#EE1C25", Wall = "#F4F1E8",
+                Departures = "ODLETY", Arrivals = "PRÍLETY", Gates = "BRÁNY", Security = "KONTROLA", Passport = "PASOVÁ KONTROLA", Baggage = "BATOŽINA", Exit = "VÝCHOD",
+                Coffee = "Káva Tatran", Food = "Halušky", Bar = "Bar Dunaj", Duty = "Honey & Wine", Lounge = "Tatran Lounge",
+                OutsideA = Jet.BratislavaAir, OutsideB = Jet.Lastun,
+            } },
+            new Port { Land = "ljubljana", Name = "Ljubljana", Code = "LJU", Style = new Workplace.AirStyle
+            {
+                Name = "LJUBLJANA", Code = "LJU", Floor = "#D8D4CA", Accent = "#2E7A3E", Accent2 = "#005CE5", Wall = "#F4F1E8",
+                Departures = "ODHODI", Arrivals = "PRIHODI", Gates = "IZHODI", Security = "VARNOST", Passport = "POTNA KONTROLA", Baggage = "PRTLJAGA", Exit = "IZHOD",
+                Coffee = "Kava Zmaj", Food = "Štruklji", Bar = "Bar Emona", Duty = "Honey & Potica", Lounge = "Zmaj Lounge",
+                OutsideA = Jet.LjubljanaAir, OutsideB = Jet.Lastun,
             } },
             new Port { Land = "dubai", Name = "Dubai International", Code = "DXB", Style = new Workplace.AirStyle
             {

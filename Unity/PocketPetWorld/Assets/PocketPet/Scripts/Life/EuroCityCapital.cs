@@ -7,7 +7,7 @@ namespace PocketPet
 {
     /// The other capitals of Europe, one per country. They share a street plan, a station and this box of parts: steeples, onion domes, castles, town halls,
     /// rooms to walk into, a square with a stage. What makes each one itself (its hill, its river, the thing on its postcards) stands in CityCapitals*.cs.
-    public abstract class Capital : EastCity
+    public abstract partial class Capital : EastCity
     {
         /// Everything about a capital that's only words and colors.
         public class Card
@@ -19,6 +19,8 @@ namespace PocketPet
             /// One thing to do at the sight everyone comes for: where, what it says.
             public (float x, float y, float z, string name, string act, int minutes, Need need, float gain, int cost, string line, string done) Do;
             public (float x, float z, string name, float tempo, string a, string b)? Party;
+            /// Where the tour takes its pictures: from, to (meters over sea level), how wide, at what hour.
+            public (string, Vector3, Vector3, float, float)[] Views;
         }
         protected abstract Card Write(); Card card; public Card Its => card ??= Write();
         public override string Id => Its.Id; public override string Name => Its.Name; public override string Language => Its.Tongue; public override string Hello => Its.Hello; public override string Thanks => Its.Thanks;
@@ -52,7 +54,7 @@ namespace PocketPet
             Take(-44, -74, 64, 14); Lay();
             if (South is (float r0, float r1, string over, string)) { if (r0 > -304) throw new Exception("river in the streets"); Graded(Road("Airport Road", Town.WayCountry, 9, true, 191, -296.2f, 191, r1 + 7.8f), 0, 0); Graded(Road("Airport Road II", Town.WayCountry, 9, true, Smooth(3, 191, r0 - 7.8f, 191, r0 - 60, 212, r0 - 180, 212, -996)), 0, 0); }
             else Graded(Road("Airport Road", Town.WayCountry, 9, true, Smooth(3, 191, -296.2f, 191, -420, 212, -560, 212, -996)), 0, 0);
-            if (Its.Do.name != null) Sight(Its.Do.name, Its.Do.x, Its.Do.z - 6, 0);
+            Villages(); if (Its.Do.name != null) Sight(Its.Do.name, Its.Do.x, Its.Do.z - 6, 0);
         }
         /// What else the plan holds: takes, water, pads, roads, districts, sights.
         protected abstract void Lay();
@@ -60,7 +62,7 @@ namespace PocketPet
         protected virtual (float z0, float z1, string name, string hex)? South => null;
         /// What stands in it. Bridges come first, then CanalWalls.
         protected abstract IEnumerator Own();
-        protected override IEnumerator Sights() { if (South is (float r0, float r1, string over, string hex)) { Crossings().Add(Bridge(over, 191, 14, r0, r1, Low, 3, hex)); Pave(186.5f, r1 + 0.4f, 195.5f, -296, asph, 0.02f); } yield return Own(); }
+        protected override IEnumerator Sights() { if (South is (float r0, float r1, string over, string hex)) { Crossings().Add(Bridge(over, 191, 14, r0, r1, Low, 3, hex)); Pave(186.5f, r1 + 0.4f, 195.5f, -296, asph, 0.02f); } yield return Own(); yield return Country(); }
         /// Builds something that stands on high ground.
         protected void Aloft(float y, Action what) { Raise = y; try { what(); } finally { Raise = 0; } }
         /// The way in to a business that has its own building: a spot in front of its door.
@@ -77,6 +79,41 @@ namespace PocketPet
         protected void East(string name, float z, float x0, float x1, params float[] on) { Graded(Road(name, Town.WayCountry, 8, true, 312.2f, z, x0 - 6.8f, z), 0, 0); if (on.Length > 0) { var p = new List<float> { x1 + 6.8f, z }; p.AddRange(on); Graded(Road(name + " II", Town.WayCountry, 8, true, Smooth(3, p.ToArray())), 0, 0); } }
         /// The bridge itself, with its bits of road on land. Call it before CanalWalls.
         protected void EastBridge(string name, float z, float x0, float x1, float half, Material body, Material rail) { Deckway(name, x0, x1, z, half, asph, body, rail); foreach (var (a, b) in new[] { (x0 - 8, x0 - 0.4f), (x1 + 0.4f, x1 + 8) }) K((a + b) / 2, z).Ground(asph, L.R(a, z - 4, b, z + 4), 0.024f, 0.4f); }
+
+        // ---------- The country round it ----------
+
+        readonly List<Vector2> hamlets = new List<Vector2>();
+        /// Ground outside town that a city wants for itself: no village and no woods there.
+        protected virtual Rect[] Keep => new Rect[0];
+        bool Kept(float x, float z, float pad) { foreach (var r in Keep) if (x > r.xMin - pad && x < r.xMax + pad && z > r.yMin - pad && z < r.yMax + pad) return true; return false; }
+        /// Up to six villages, wherever the land is flat, dry and nobody's: found from the plan itself, so a river or a road moves them.
+        void Villages()
+        {
+            var tries = new List<(float rank, Vector2 at)>(); for (float x = -900; x <= 900; x += 75) for (float z = -780; z <= 520; z += 65) tries.Add((Hash(x * 0.01f + Its.X, z * 0.01f) * 600 + Mathf.Max(Mathf.Abs(x), Mathf.Abs(z + 40)), new Vector2(x, z))); tries.Sort((a, b) => a.rank.CompareTo(b.rank));
+            foreach (var (_, c) in tries)
+            {
+                if (hamlets.Count == 6) break; if (c.x > City.xMin - 70 && c.x < City.xMax + 70 && c.y > City.yMin - 70 && c.y < City.yMax + 70 || Mathf.Abs(c.x - SX) < HillReach + 60 && c.y > SZ + 60 || Kept(c.x, c.y, 50)) continue; bool ok = true; foreach (var h in hamlets) if ((h - c).magnitude < 240) { ok = false; break; } if (!ok || IsWet(Rect.MinMaxRect(c.x - 56, c.y - 52, c.x + 56, c.y + 52))) continue;
+                for (float x = -44; ok && x <= 44; x += 11) for (float z = -40; ok && z <= 40; z += 10) if (Mathf.Abs(Height(c.x + x, c.y + z)) > 2.2f || NearWay(c.x + x, c.y + z, 5) || OnPad(c.x + x, c.y + z, 18)) ok = false; if (!ok) continue; hamlets.Add(c); Level(c.x - 38, c.y - 34, c.x + 38, c.y + 34, 0);
+            }
+        }
+        IEnumerator Country()
+        {
+            int n = 0; foreach (var c in hamlets)
+            {
+                n++; bool free = true; for (float x = -36; free && x <= 36; x += 6) for (float z = -32; free && z <= 32; z += 6) if (Built(c.x + x, c.y + z) || L.Hit(new Vector2(Its.X + c.x + x, Its.Z + c.y + z))) free = false; if (!free) continue;
+                // Eight houses round a green with a well, a lane of gravel, somebody's car, beans on poles.
+                Pave(c.x - 21, c.y - 17, c.x + 21, c.y + 17, gravel, 0.016f); Pave(c.x - 13, c.y - 9, c.x + 13, c.y + 9, grass, 0.03f); string old = Its.Old ?? Its.Look; int seed = 9700 + n * 20 + (int)(Its.X / 800);
+                foreach (var (x0, z0, x1, z1) in new[] { (-35f, 20f, -23f, 30f), (-14, 21, -3, 31), (6, 20, 18, 30), (24, 6, 34, 18), (23, -16, 34, -5), (8, -31, 20, -21), (-16, -30, -4, -20), (-35, -14, -24, -2) }) { if (Hash(seed, x0) > 0.86f) continue; int look = seed + (int)x0; House(c.x + x0, c.y + z0, c.x + x1, c.y + z1, old, 1 + Mathf.Abs(look) % 2, look, 15, Mathf.Abs(look) % 6, false, 4); built.Add(Rect.MinMaxRect(c.x + x0, c.y + z0, c.x + x1, c.y + z1)); }
+                { float x = c.x - 4, z = c.y; var k = K(x, z); k.Cyl(limeD, P(x, 0, z), 1.1f, 0.9f, 14, false); k.Cyl(blackG, P(x, 0.6f, z), 0.95f, 0.02f, 14); foreach (int e in new[] { -1, 1 }) k.Tube(oak, P(x + e, 0, z), P(x + e, 2.3f, z), 0.08f, 6); k.Tube(oak, P(x - 1, 1.7f, z), P(x + 1, 1.7f, z), 0.09f, 8); k.Gable(shingle, oak, P(x, 2.3f, z), 2.6f, 1.6f, 0.7f, 0, 0.15f); SolidPoly(x, z, 1.1f, 10, 0); }
+                Trees(Its.Yard, 9, c.x + 6, c.y + 3); Benches(c.x - 9, c.y + 7.4f, c.x + 2, c.y + 7.4f, 2, 180); Town.EuroCar(L, G(c.x + 17.6f, c.y - 6), 0, n); Lamps(c.x - 12, c.y - 11, c.x + 12, c.y - 11, 2);
+                for (int row = 0; row < 3; row++) { float z = c.y + 3 + row * 2.2f; var k = K(c.x - 30, z); B(k, dark, c.x - 35, c.x - 25, 0.01f, 0.14f, z - 0.5f, z + 0.5f); for (int i = 0; i < 9; i++) { float x = c.x - 34.4f + i * 1.1f; k.Tube(oak, P(x, 0.1f, z - 0.35f), P(x + 0.1f, 1.9f, z), 0.025f, 4, false); k.Tube(oak, P(x, 0.1f, z + 0.35f), P(x + 0.1f, 1.9f, z), 0.025f, 4, false); k.Dome(green, P(x + 0.05f, 0.14f, z), 0.38f, 1.1f + Hash(i, row) * 0.5f, 6, 3); } Solid(c.x - 35, z - 0.45f, c.x - 25, z + 0.45f); }
+                Folk(c.x - 18, c.y - 14, c.x + 18, c.y + 14, 3, 9900 + n); yield return null;
+            }
+            bool Open(float x, float z) { if (z < -870 || Kept(x, z, 4) || Mathf.Abs(x - SX) < 30 && z > SZ || OnPad(x, z, 3) || Height(x, z) < Low + 0.4f) return false; return !L.Hit(new Vector2(Its.X + x, Its.Z + z)); }
+            // Woods in clumps, and a loose belt round the town.
+            for (int i = 0; i < 9; i++) { float a = (i + Hash(i, Its.Z) * 0.6f) * 40 * Mathf.Deg2Rad, far = 470 + Hash(Its.X, i) * 260; Woods(Mathf.Cos(a) * far, -60 + Mathf.Sin(a) * far, 4, 60 + Hash(i, 3.3f) * 60, 38, 7000 + i, Open, Its.BankA, Its.BankB, Its.Yard); if (i % 3 == 2) yield return null; }
+            Woods(0, -40, 380, 900, 150, 7020, Open, Its.Yard, Its.BankB, Its.BankA); yield return null;
+        }
 
         // ---------- Small things ----------
 
