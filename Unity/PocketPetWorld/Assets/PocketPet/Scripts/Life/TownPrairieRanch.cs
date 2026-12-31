@@ -58,7 +58,7 @@ namespace PocketPet
         }
 
         /// A red gambrel barn, long side along z, big doors at both ends. 'south' is the middle of the south end.
-        void Barn(Transform holder, Vector3 south, float w, float d, bool snow = true)
+        void Barn(Transform holder, Vector3 south, float w, float d)
         {
             var g = new GameObject("Barn").transform; g.SetParent(holder, false); g.position = south;
             var k = new Kit { Chart = true }; var lit = new Kit();
@@ -83,7 +83,7 @@ namespace PocketPet
                 var a2 = a + (i == 1 ? new Vector3(-0.6f, -0.35f, 0) : Vector3.zero); var b2 = b + (i == prof.Length - 3 ? new Vector3(0.6f, -0.35f, 0) : Vector3.zero);
                 if (i == 1) a2 = a + new Vector3(-0.6f, -0.35f, 0); if (i == 4) b2 = b + new Vector3(0.6f, -0.35f, 0);
                 Both(k, roofM, a2 + lift + Vector3.back * 0.5f, b2 + lift + Vector3.back * 0.5f, b2 + lift + Vector3.forward * (d + 0.5f), a2 + lift + Vector3.forward * (d + 0.5f));
-                if (snow && (i == 2 || i == 3)) Both(k, snowM, a2 + lift * 2 + Vector3.back * 0.4f, b2 + lift * 2 + Vector3.back * 0.4f, b2 + lift * 2 + Vector3.forward * (d + 0.4f), a2 + lift * 2 + Vector3.forward * (d + 0.4f));
+                if (i == 2 || i == 3) Both(k, snowM, a2 + lift * 2 + Vector3.back * 0.4f, b2 + lift * 2 + Vector3.back * 0.4f, b2 + lift * 2 + Vector3.forward * (d + 0.4f), a2 + lift * 2 + Vector3.forward * (d + 0.4f));
             }
             // Doors with white X bracing, a hay door up top, white trim on the corners.
             foreach (var z in new[] { -0.06f, d + 0.06f })
@@ -108,7 +108,7 @@ namespace PocketPet
             k.Tube(PineIron, new Vector3(0, ridge + 2.0f, d / 2), new Vector3(0, ridge + 3.4f, d / 2), 0.04f, 6); k.Box(PineIron, new Vector3(0, ridge + 3.0f, d / 2), new Vector3(0.9f, 0.05f, 0.05f));
             k.Build(g, "Barn", true, true); var l = lit.Build(g, "Barn windows", false, true); if (l != null) foreach (var r in l.GetComponentsInChildren<Renderer>()) LampGlows.Add(r);
             Solids.Add(Rect.MinMaxRect(south.x - hw - 0.3f, south.z - 0.3f, south.x + hw + 0.3f, south.z + d + 0.3f)); Map.Add((Rect.MinMaxRect(south.x - hw, south.z, south.x + hw, south.z + d), MapBlock, 3));
-            if (parcel == null) Sightline.Add(g.gameObject);
+            Sightline.Add(g.gameObject);
         }
 
         static Material PineWarmWindow => Shapes.Glow(Shapes.Hex("#FFC46B"));
@@ -123,11 +123,11 @@ namespace PocketPet
             for (float y = 0.35f; y < h; y += 0.32f) k.Box(PineIron, new Vector3(0, y, -r - 0.65f), new Vector3(0.6f, 0.04f, 0.04f));
             k.Build(g, "Silo", true, true);
             Rooftops.Add(new Rooftops.Climb { A = at + new Vector3(0, 0, -r - 0.95f), B = at + new Vector3(0, h - 1.6f, -r - 0.95f), Foot = at + new Vector3(0, 0, -r - 1.25f), Yaw = 0, End = true });
-            Solids.Add(new Rect(at.x - r, at.z - r - 0.8f, r * 2, r * 2 + 0.8f)); Map.Add((new Rect(at.x - r, at.z - r, r * 2, r * 2), MapBlock, 3)); if (parcel == null) Sightline.Add(g.gameObject);
+            Solids.Add(new Rect(at.x - r, at.z - r - 0.8f, r * 2, r * 2 + 0.8f)); Map.Add((new Rect(at.x - r, at.z - r, r * 2, r * 2), MapBlock, 3)); Sightline.Add(g.gameObject);
         }
 
         /// A long low horse barn: board walls, a row of stall doors and windows on the yard side, a lean-to roof.
-        void Stable(Transform holder, Vector3 south, float w, float d, bool snow = true)
+        void Stable(Transform holder, Vector3 south, float w, float d)
         {
             var g = new GameObject("Stable").transform; g.SetParent(holder, false); g.position = south;
             var k = new Kit { Chart = true }; var lit = new Kit();
@@ -138,7 +138,7 @@ namespace PocketPet
             foreach (int e in new[] { -1, 1 }) Both(k, wall, new Vector3(e * hw, 0, 0), new Vector3(e * hw, hf, 0), new Vector3(e * hw, hb, d), new Vector3(e * hw, 0, d));
             var lift = new Vector3(0, 0.1f, 0);
             Both(k, roofM, new Vector3(-hw - 0.4f, hf - 0.15f, -1.6f) + lift, new Vector3(-hw - 0.4f, hb + 0.1f, d + 0.4f) + lift, new Vector3(hw + 0.4f, hb + 0.1f, d + 0.4f) + lift, new Vector3(hw + 0.4f, hf - 0.15f, -1.6f) + lift);
-            if (snow) Both(k, PineSnow, new Vector3(-hw - 0.3f, hf - 0.08f, -1.5f) + lift * 2, new Vector3(-hw - 0.3f, hb + 0.16f, d + 0.3f) + lift * 2, new Vector3(hw + 0.3f, hb + 0.16f, d + 0.3f) + lift * 2, new Vector3(hw + 0.3f, hf - 0.08f, -1.5f) + lift * 2);
+            Both(k, PineSnow, new Vector3(-hw - 0.3f, hf - 0.08f, -1.5f) + lift * 2, new Vector3(-hw - 0.3f, hb + 0.16f, d + 0.3f) + lift * 2, new Vector3(hw + 0.3f, hb + 0.16f, d + 0.3f) + lift * 2, new Vector3(hw + 0.3f, hf - 0.08f, -1.5f) + lift * 2);
             for (float x = -hw + 0.2f; x <= hw; x += 4.2f) k.Box(trim, new Vector3(x, (hf - 0.1f) / 2, -1.45f), new Vector3(0.2f, hf - 0.1f, 0.2f));
             int n = 0;
             for (float x = -hw + 2.3f; x < hw - 1.5f; x += 4.2f, n++)
@@ -150,11 +150,11 @@ namespace PocketPet
                 if (n % 2 == 0) { k.Box(trim, new Vector3(x + 2.1f, 2.0f, -0.04f), new Vector3(1.0f, 0.9f, 0.06f)); lit.Box(PineWarmWindow, new Vector3(x + 2.1f, 2.0f, -0.08f), new Vector3(0.8f, 0.7f, 0.02f)); }
             }
             k.Build(g, "Stable", true, true); var l = lit.Build(g, "Stable windows", false, true); if (l != null) foreach (var r in l.GetComponentsInChildren<Renderer>()) LampGlows.Add(r);
-            Solids.Add(Rect.MinMaxRect(south.x - hw - 0.3f, south.z - 0.2f, south.x + hw + 0.3f, south.z + d + 0.3f)); Map.Add((Rect.MinMaxRect(south.x - hw, south.z, south.x + hw, south.z + d), MapBlock, 3)); if (parcel == null) Sightline.Add(g.gameObject);
+            Solids.Add(Rect.MinMaxRect(south.x - hw - 0.3f, south.z - 0.2f, south.x + hw + 0.3f, south.z + d + 0.3f)); Map.Add((Rect.MinMaxRect(south.x - hw, south.z, south.x + hw, south.z + d), MapBlock, 3)); Sightline.Add(g.gameObject);
         }
 
         /// An open pole barn stacked with square hay bales.
-        void HayBarn(Transform holder, Vector3 c, float w, float d, bool snow = true)
+        void HayBarn(Transform holder, Vector3 c, float w, float d)
         {
             var g = new GameObject("Hay barn").transform; g.SetParent(holder, false); g.position = c;
             var k = new Kit { Chart = true }; var pole = Surf.Get("timber", "#6B4830", 0.7f); var roofM = Surf.Get("corrugated", "#8E949A"); var hay = Surf.Get("weave", "#D9B86A", 1.5f);
@@ -164,11 +164,11 @@ namespace PocketPet
             foreach (int e in new[] { -1, 1 })
             {
                 Both(k, roofM, new Vector3(-hw - 0.6f, h, e * (hd + 0.6f)), new Vector3(-hw - 0.6f, h + 1.6f, 0), new Vector3(hw + 0.6f, h + 1.6f, 0), new Vector3(hw + 0.6f, h, e * (hd + 0.6f)));
-                if (snow) Both(k, PineSnow, new Vector3(-hw - 0.5f, h + 0.08f, e * (hd + 0.5f)), new Vector3(-hw - 0.5f, h + 1.68f, 0), new Vector3(hw + 0.5f, h + 1.68f, 0), new Vector3(hw + 0.5f, h + 0.08f, e * (hd + 0.5f)));
+                Both(k, PineSnow, new Vector3(-hw - 0.5f, h + 0.08f, e * (hd + 0.5f)), new Vector3(-hw - 0.5f, h + 1.68f, 0), new Vector3(hw + 0.5f, h + 1.68f, 0), new Vector3(hw + 0.5f, h + 0.08f, e * (hd + 0.5f)));
             }
             for (int layer = 0; layer < 5; layer++) for (float x = -hw + 1.2f; x < hw - 1 - layer * 1.2f; x += 1.25f) for (float z = -hd + 1; z < hd - 1; z += 0.95f) if (layer < 3 || x < 2) k.Box(hay, new Vector3(x + layer * 0.3f, 0.23f + layer * 0.46f, z), new Vector3(1.2f, 0.45f, 0.9f));
             k.Build(g, "Hay barn", true, true);
-            Solids.Add(Rect.MinMaxRect(c.x - hw, c.z - hd, c.x + hw, c.z + hd)); Map.Add((Rect.MinMaxRect(c.x - hw, c.z - hd, c.x + hw, c.z + hd), MapBlock, 3)); if (parcel == null) Sightline.Add(g.gameObject);
+            Solids.Add(Rect.MinMaxRect(c.x - hw, c.z - hd, c.x + hw, c.z + hd)); Map.Add((Rect.MinMaxRect(c.x - hw, c.z - hd, c.x + hw, c.z + hd), MapBlock, 3)); Sightline.Add(g.gameObject);
         }
 
         /// A wind turbine: tapered tower, nacelle facing 'yaw', three blades that turn slowly. A red light on

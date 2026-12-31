@@ -54,7 +54,6 @@ namespace PocketPet
                 k.Box(beam, V(r.center.x, y - 0.26f, r.center.y), V(r.width, 0.5f, r.height), 0, 0.5f, false, true);
                 for (float z = r.yMin + 2; z < r.yMax - 1; z += 7.5f)
                 {
-                    if (Mathf.Abs(z + 47.5f) < 3.2f) continue;      // the bike path goes under here
                     k.Box(beam, V(r.center.x, y - 0.75f, z), V(r.width - 0.4f, 0.45f, 0.4f), 0, 0.5f, false, true); int m = Mathf.Max(2, Mathf.RoundToInt(r.width / 7.4f)); Vector3 last = default;
                     for (int j = 0; j <= m; j++)
                     {
@@ -110,7 +109,7 @@ namespace PocketPet
             var k = new Kit { Chart = true }; int count = PierBooths.Length;
             for (int i = 0; i < 14; i++)
             {
-                bool west = i % 2 == 0; float z = -58 - i * 17.5f, x = west ? -8.9f : 8.9f, yaw = west ? 90 : 270; if (z < -300 || z > -98 || !west && z < -160 && z > -240 && i % 4 == 1) continue; var p = new Pen(k, x, z, yaw); int kind = i % count; if (kind == 2) kind = 5 % count; PierBooth(p, kind); var (name, hex, _) = PierBooths[kind];
+                bool west = i % 2 == 0; float z = -58 - i * 17.5f, x = west ? -8.9f : 8.9f, yaw = west ? 90 : 270; if (z < -300 || !west && z < -160 && z > -240 && i % 4 == 1) continue; var p = new Pen(k, x, z, yaw); int kind = i % count; if (kind == 2) kind = 5 % count; PierBooth(p, kind); var (name, hex, _) = PierBooths[kind];
                 Sign(p.P(0, 3.42f, 0.98f), yaw, name, hex, 2.9f, 0.56f, root); Solids.Add(new Rect(x - 1.1f, z - 1.7f, 2.2f, 3.4f)); yield return null; if (i % 3 == 2) { var part = k.BuildSteps(root, "Pier stands", true, true); while (part.MoveNext()) yield return null; k = new Kit { Chart = true }; }
             }
             var pen = PenAt(k, Vector3.zero); for (float z = -52; z > -300; z -= 17.5f) foreach (int e in new[] { -1, 1 }) Bench(pen, e * 5.6f, z, e > 0 ? 270 : 90); yield return null;

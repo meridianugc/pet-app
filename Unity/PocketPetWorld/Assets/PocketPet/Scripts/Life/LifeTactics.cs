@@ -37,7 +37,7 @@ namespace PocketPet
 
         void Shout(Foe f, string[] lines, float quiet = 2.4f)
         {
-            if (f.Body == null || Time.time - shoutAt < quiet || Flat(f.Pos - YouAt).sqrMagnitude > 40 * 40) return;
+            if (f.Body == null || Time.time - shoutAt < quiet || Flat(f.Pos - You.transform.position).sqrMagnitude > 40 * 40) return;
             shoutAt = Time.time; NpcLine(f.Body, lines[Random.Range(0, lines.Length)], 1.8f);
         }
 
@@ -93,7 +93,7 @@ namespace PocketPet
         void PairUp(Manner style)
         {
             float now = Time.time; Foe pin = null, runner = null; int up = 0; float best = float.MaxValue;
-            var me = Flat(YouAt);
+            var me = Flat(You.transform.position);
             foreach (var f in foes)
             {
                 if (f.Style != style || !f.Active || f.Calm || f.Held_ || f.LegHurt >= 0) continue;
@@ -124,7 +124,7 @@ namespace PocketPet
             {
                 float turn = side * Mathf.Lerp(105, 60, i / 14f) * (i % 4 == 3 ? -1 : 1);
                 var spot = me + Quaternion.Euler(0, turn, 0) * way * Random.Range(7f, 12f);
-                if (!FightMap.Inside(spot) || FightMap.Blocked(spot, 0.3f) || !WalkableHere(new Vector3(spot.x, f.Pos.y, spot.z)) || !Clear(new Vector3(spot.x, f.Pos.y, spot.z), YouAt) || !FightMap.Way(Flat(f.Pos), spot, f.Way)) continue;
+                if (!FightMap.Inside(spot) || FightMap.Blocked(spot, 0.3f) || !WalkableHere(new Vector3(spot.x, f.Pos.y, spot.z)) || !Clear(new Vector3(spot.x, f.Pos.y, spot.z), You.transform.position) || !FightMap.Way(Flat(f.Pos), spot, f.Way)) continue;
                 f.HasHide = false; f.Rush = f.Flanking = true; f.Phase = 0; f.WayAt = 0; f.StuckFor = 0; f.PinUntil = -9;
                 return true;
             }
@@ -137,7 +137,7 @@ namespace PocketPet
         {
             float now = Time.time; if (Save.wanted < 2 || InCar) return;
             Foe near = null; float bd = 32;
-            foreach (var f in foes) if (f.Style == Manner.Cop && f.Active && f.Saw) { float d = Flat(f.Pos - YouAt).magnitude; if (d < bd) { bd = d; near = f; } }
+            foreach (var f in foes) if (f.Style == Manner.Cop && f.Active && f.Saw) { float d = Flat(f.Pos - You.transform.position).magnitude; if (d < bd) { bd = d; near = f; } }
             if (near == null) return;
             // Told once, unless you've gone quiet for a good while.
             if (now - orderAt > 45 && now - firedAt > 2.5f)
@@ -157,7 +157,7 @@ namespace PocketPet
             for (int s = -1; s <= 1; s += 2)
             {
                 var door = CarDoor.Open(car, s, Shapes.Hex(PoliceModel.Paint)); c.Doors.Add(door);
-                var spot = t.TransformPoint(new Vector3(s * (w + 0.5f), 0, l * 0.02f)); spot.y = YouAt.y;
+                var spot = t.TransformPoint(new Vector3(s * (w + 0.5f), 0, l * 0.02f)); spot.y = You.transform.position.y;
                 if (!Town.Walkable(spot)) continue;
                 var f = SpawnFoe(1, spot, Save.wanted >= 3 ? 2 : 0, 55 + Save.wanted * 10, false); f.AtDoor = true;
                 BehindDoor(f, car, s);
@@ -181,11 +181,11 @@ namespace PocketPet
             foreach (var f in foes) if (f.Style == Manner.Swat && f.Active) { if (f.Shield != null) lead = f; else if (f.ArmHurt < 0) thrower = f; if (f.Saw) swatSeen = now; }
             // Nobody else to carry it: the next one picks the shield up.
             if (thrower == null || InCar) return;
-            float d = Flat(thrower.Pos - YouAt).magnitude;
+            float d = Flat(thrower.Pos - You.transform.position).magnitude;
             if (now - flashAt > 16 && d < 22 && d > 5 && (inCover || crouched || now - swatSeen > 3))
             {
                 flashAt = now; Shout(thrower, new[] { "Flash out!" }, 0.2f);
-                var at = YouAt + new Vector3(Random.Range(-1.6f, 1.6f), 0, Random.Range(-1.6f, 1.6f));
+                var at = You.transform.position + new Vector3(Random.Range(-1.6f, 1.6f), 0, Random.Range(-1.6f, 1.6f));
                 ThrowFrom(thrower.Body, Thrown.Kind.Flash, at, thrower);
             }
         }

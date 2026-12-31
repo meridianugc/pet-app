@@ -84,7 +84,6 @@ Shader "PocketPet/Tree"
             #pragma target 3.5
             #pragma vertex vert
             #pragma fragment frag
-            #pragma multi_compile_instancing
             #pragma shader_feature_local_fragment _SMOOTH_EDGES
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
@@ -185,7 +184,6 @@ Shader "PocketPet/Tree"
             #pragma target 3.5
             #pragma vertex vert
             #pragma fragment frag
-            #pragma multi_compile_instancing
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
             float3 _LightDirection;
@@ -225,7 +223,6 @@ Shader "PocketPet/Tree"
             #pragma target 3.5
             #pragma vertex vert
             #pragma fragment frag
-            #pragma multi_compile_instancing
             struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; half2 leaf : TEXCOORD1; float z : TEXCOORD2; };
 
             Varyings vert(Attributes i)

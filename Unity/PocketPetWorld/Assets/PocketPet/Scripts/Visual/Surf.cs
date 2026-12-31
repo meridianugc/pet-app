@@ -96,7 +96,7 @@ namespace PocketPet
                 c = new Color(Mathf.Min(l.r / s.r, 2.2f), Mathf.Min(l.g / s.g, 2.2f), Mathf.Min(l.b / s.b, 2.2f), 1).gamma;
             }
             Shapes.SetColor(m, c); m.SetFloat("_Parallax", Snowy(set));
-            cache[key] = m; if (!patches) setOf[m] = set;
+            cache[key] = m;
             if (set == "asphalt" || set == "paving" || set == "cobble" || set == "marks") roads.Add((m, c));
             return m;
         }
@@ -107,16 +107,6 @@ namespace PocketPet
             "grass" => 3, "asphalt" => 4.42f, "marks" => 4.30f, "paving" => 0.66f, "cobble" => 0.62f, "slabs" => 0.7f, "concrete" => 0.75f, "gravel" => 0.9f, "dirt" => 1,
             "shingle" => 1, "rooftile" => 1, "corrugated" => 0.95f, "ashlar" => 0.95f, "brick" => 0.9f, "stucco" => 0.9f, "timber" => 0.85f, "boards" => 0.8f, "siding" => 0.9f, "brushed" => 0.6f, _ => 0
         };
-
-        static readonly Dictionary<Material, string> setOf = new Dictionary<Material, string>();
-        static readonly Dictionary<Material, Material> flat = new Dictionary<Material, Material>();
-        /// The same surface as you see it from hundreds of metres away: its average color, no pattern. Everything flat then shares
-        /// one material (Kit's color chart). Anything that isn't one of these surfaces comes back as it is.
-        public static Material Flat(Material m)
-        {
-            if (m == null || !setOf.TryGetValue(m, out var set)) return m; if (flat.TryGetValue(m, out var f) && f != null) return f;
-            var c = m.GetColor("_BaseColor").linear; var s = sets[set]; return flat[m] = Shapes.Mat(new Color(c.r * s.r, c.g * s.g, c.b * s.b, 1).gamma, 0.15f);
-        }
 
         /// The average (linear) color of ground made with the grass surface.
         public static Color GrassColor(Material m) { var c = m.GetColor("_BaseColor").linear; var s = sets["grass"]; return new Color(c.r * s.r, c.g * s.g, c.b * s.b, 1); }
