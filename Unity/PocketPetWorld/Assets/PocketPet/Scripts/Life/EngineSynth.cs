@@ -42,7 +42,7 @@ namespace PocketPet
                 case "bl-hauler": case "bl-trail": case "truck": return V8Truck;
                 case "bl-comet": return Flat6;
                 case "bl-sprint": case "bl-spyder": case "bl-luxe": case "bl-suv": return V6;
-                case "van": case "bl-van": case "delivery": case "bl-delivery": return Diesel;
+                case "van": case "bl-van": case "delivery": case "bl-delivery": case "bl-tractor": return Diesel;
                 case "built": return Twin;
                 // Engines named by the car (Legends showroom) or picked as a swap in the shop.
                 case "i6": return I6Dyno;

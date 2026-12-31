@@ -109,9 +109,13 @@ namespace PocketPet
         public static readonly List<Car> All = new List<Car>();
         public static readonly List<Rect> Solids = new List<Rect>();   // building footprints to bump into
 
+        /// Working vehicles are wider than a car, mirrors and all.
+        static float Wide(string kit) => kit == "van" || kit == "bl-van" ? 2.45f : kit == "delivery" || kit == "bl-delivery" ? 2.6f : kit == "bl-tractor" ? 2.75f : 0;
+
         public static Car Spawn(Transform parent, Model spec, Vector3 at, float yaw, string kit = null, float width = 2.1f)
         {
             if (spec.Width > 0 && kit == null && width == 2.1f) width = spec.Width;
+            width = Mathf.Max(width, Wide(kit ?? spec.Kit));
             var go = new GameObject(spec.Full);
             go.transform.SetParent(parent, false);
             go.transform.position = at;

@@ -96,7 +96,7 @@ namespace PocketPet
             }
             IEnumerator Scan(Town.WallScan scan, string name, Vector3 from)
             {
-                float t0 = Time.realtimeSinceStartup; Note(name + ": " + scan.Shapes + " shapes, " + scan.Triangles / 1000 + "k triangles read; shapes that couldn't be read: " + scan.Closed + " (" + scan.ClosedOnes() + "); triangles with no place: " + scan.Broken + "\n" + scan.Log);
+                float t0 = Time.realtimeSinceStartup; var cars = ParkedCars.StandAll(); scan.AtOnce = true; for (var e = scan.Read(cars, null, Hides); e.MoveNext();) { } scan.AtOnce = false; Destroy(cars.gameObject); Note(name + ": " + scan.Shapes + " shapes, " + scan.Triangles / 1000 + "k triangles read; shapes that couldn't be read: " + scan.Closed + " (" + scan.ClosedOnes() + "); triangles with no place: " + scan.Broken + "\n" + scan.Log);
                 yield return scan.Rules(Car.Solids); Note("  rules known after " + (Time.realtimeSinceStartup - t0).ToString("0") + " s"); yield return null;
                 int f = scan.Fill(scan.Foot, from, false); yield return null; int d = scan.Fill(scan.Drive, from, true); Note("  edges tried: " + f + " on foot, " + d + " by car"); yield return null;
                 scan.Save(folder, "map-" + name); Report(scan, name, false); yield return null; Report(scan, name, true); yield return null;
