@@ -1,4 +1,4 @@
-Oslo built in 264.8 s, longest frame 2674 ms, 2.58 GB used, 761 MB reserved
+Oslo built in 261.9 s, longest frame 2745 ms, 2.57 GB used, 745 MB reserved
     can't stand at counter Pølsebua 160.0,256.0
     44 of 45 doors, counters and map spots can be reached
     spot Oslo City Hall: -104,-388
@@ -40,25 +40,25 @@ ok    skates off
 ok    the ferry landing can be stood on
 ok    you're on the ferry
 ok    it got there
-FAIL  you can walk off
+ok    you can walk off
 ok    Up on the opera roof is open at 23.5
-FAIL  Up on the opera roof: 0 people after 60 s, 0 lights
+ok    Up on the opera roof: 34 people after 34 s, 3 lights
 FAIL  Up on the opera roof: you move to the beat
-FAIL  Up on the opera roof: nobody has grown (0.00 m to the head)
+ok    Up on the opera roof: nobody has grown (1.63 m to the head)
 ok    Lekteren is open at 23.5
 ok    Lekteren: 30 people after 30 s, 3 lights
 ok    Lekteren: you move to the beat
-ok    Lekteren: nobody has grown (1.64 m to the head)
+ok    Lekteren: nobody has grown (1.65 m to the head)
 ok    Blå is open at 23.5
 ok    Blå: 34 people after 34 s, 3 lights
 ok    Blå: you move to the beat
-ok    Blå: nobody has grown (1.65 m to the head)
+ok    Blå: nobody has grown (1.62 m to the head)
 ok    Afterski at Holmenkollen is open at 22.5
 ok    Afterski at Holmenkollen: 26 people after 26 s, 3 lights
 FAIL  Afterski at Holmenkollen: you move to the beat
-ok    Afterski at Holmenkollen: nobody has grown (1.63 m to the head)
+ok    Afterski at Holmenkollen: nobody has grown (1.64 m to the head)
 ok    the party stays behind
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.53 GB used, 837 MB reserved at the end, worst street step 1561 ms
-FAILED: 5
+2.51 GB used, 821 MB reserved at the end, worst street step 1624 ms
+FAILED: 2
