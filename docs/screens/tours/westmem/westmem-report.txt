@@ -1,50 +1,57 @@
-before: 2414 MB
-  trip 1 at 120: 2425 MB, 332 pieces up
-  trip 1 at -100: 2200 MB, 390 pieces up
-  trip 1 at -500: 2197 MB, 433 pieces up
-  trip 1 at -900: 2133 MB, 440 pieces up
-  trip 1 at -1300: 2155 MB, 447 pieces up
-  trip 1 at -1700: 2135 MB, 304 pieces up
-trip 1: home with 2424 MB, the West is put away; engine 562 of 833 MB, scripts 139 of 236 MB, 22835 shapes, 535 pictures, 7003 paints, 100024 things
-    C library: 32 heaps; total rest 41 MB in 16647, total mmap 947 MB in 6646, system current 522 MB, system max 523 MB, aspace total 522 MB, aspace mprotect 523 MB
-trip 2: home with 2483 MB, the West is put away; engine 592 of 873 MB, scripts 159 of 230 MB, 22605 shapes, 535 pictures, 7074 paints, 100083 things
-    C library: 32 heaps; total rest 50 MB in 19116, total mmap 941 MB in 6663, system current 546 MB, system max 546 MB, aspace total 546 MB, aspace mprotect 546 MB
-trip 3: home with 2497 MB, the West is put away; engine 606 of 889 MB, scripts 146 of 226 MB, 22597 shapes, 535 pictures, 7094 paints, 100084 things
-    C library: 32 heaps; total rest 51 MB in 20133, total mmap 918 MB in 6469, system current 566 MB, system max 566 MB, aspace total 566 MB, aspace mprotect 566 MB
-trip 4: home with 2522 MB, the West is put away; engine 589 of 889 MB, scripts 142 of 260 MB, 21864 shapes, 535 pictures, 7105 paints, 100084 things
-    C library: 32 heaps; total rest 63 MB in 20688, total mmap 841 MB in 5460, system current 584 MB, system max 584 MB, aspace total 584 MB, aspace mprotect 584 MB
-trip 5: home with 2536 MB, the West is put away; engine 601 of 889 MB, scripts 148 of 246 MB, 22826 shapes, 535 pictures, 7113 paints, 100084 things
-    C library: 32 heaps; total rest 48 MB in 20294, total mmap 902 MB in 6416, system current 599 MB, system max 599 MB, aspace total 599 MB, aspace mprotect 599 MB
-trip 6: home with 2494 MB, the West is put away; engine 606 of 905 MB, scripts 152 of 231 MB, 22175 shapes, 535 pictures, 7120 paints, 100097 things
-    C library: 32 heaps; total rest 59 MB in 20669, total mmap 846 MB in 5934, system current 618 MB, system max 618 MB, aspace total 618 MB, aspace mprotect 618 MB
-trip 7: home with 2524 MB, the West is put away; engine 618 of 905 MB, scripts 148 of 250 MB, 21953 shapes, 535 pictures, 7122 paints, 100097 things
-    C library: 32 heaps; total rest 61 MB in 20782, total mmap 827 MB in 5815, system current 635 MB, system max 635 MB, aspace total 635 MB, aspace mprotect 635 MB
-trip 8: home with 2562 MB, the West is put away; engine 591 of 905 MB, scripts 144 of 253 MB, 22774 shapes, 535 pictures, 7125 paints, 100097 things
-    C library: 32 heaps; total rest 50 MB in 20661, total mmap 844 MB in 6057, system current 653 MB, system max 653 MB, aspace total 653 MB, aspace mprotect 653 MB
-trip 9: home with 2540 MB, the West is put away; engine 600 of 905 MB, scripts 148 of 236 MB, 22823 shapes, 535 pictures, 7128 paints, 100097 things
-    C library: 32 heaps; total rest 48 MB in 20541, total mmap 832 MB in 5887, system current 670 MB, system max 670 MB, aspace total 670 MB, aspace mprotect 670 MB
-trip 10: home with 2547 MB, the West is put away; engine 583 of 889 MB, scripts 149 of 249 MB, 22694 shapes, 535 pictures, 7129 paints, 100097 things
-    C library: 32 heaps; total rest 53 MB in 21160, total mmap 765 MB in 5017, system current 688 MB, system max 688 MB, aspace total 688 MB, aspace mprotect 688 MB
-trip 11: home with 2564 MB, the West is put away; engine 606 of 905 MB, scripts 151 of 255 MB, 22922 shapes, 535 pictures, 7130 paints, 100097 things
-    C library: 32 heaps; total rest 46 MB in 20621, total mmap 760 MB in 4949, system current 704 MB, system max 705 MB, aspace total 704 MB, aspace mprotect 705 MB
-trip 12: home with 2531 MB, the West is put away; engine 587 of 905 MB, scripts 151 of 233 MB, 22453 shapes, 535 pictures, 7132 paints, 100097 things
-    C library: 32 heaps; total rest 81 MB in 20662, total mmap 723 MB in 4327, system current 721 MB, system max 721 MB, aspace total 721 MB, aspace mprotect 721 MB
-trip 13: home with 2602 MB, the West is put away; engine 608 of 905 MB, scripts 152 of 258 MB, 22281 shapes, 535 pictures, 7133 paints, 100097 things
-    C library: 32 heaps; total rest 104 MB in 21686, total mmap 738 MB in 4537, system current 737 MB, system max 738 MB, aspace total 737 MB, aspace mprotect 738 MB
-trip 14: home with 2611 MB, the West is put away; engine 580 of 921 MB, scripts 152 of 243 MB, 22835 shapes, 535 pictures, 7134 paints, 100097 things
-    C library: 32 heaps; total rest 66 MB in 20631, total mmap 728 MB in 4467, system current 751 MB, system max 751 MB, aspace total 751 MB, aspace mprotect 751 MB
-trip 15: home with 2661 MB, the West is put away; engine 595 of 921 MB, scripts 149 of 261 MB, 23032 shapes, 535 pictures, 7136 paints, 100097 things
-    C library: 32 heaps; total rest 101 MB in 21337, total mmap 753 MB in 4745, system current 767 MB, system max 768 MB, aspace total 767 MB, aspace mprotect 768 MB
-  trip 16 at 120: 2714 MB, 332 pieces up
-  trip 16 at -100: 2680 MB, 390 pieces up
-  trip 16 at -500: 2649 MB, 433 pieces up
-  trip 16 at -900: 2603 MB, 440 pieces up
-  trip 16 at -1300: 2617 MB, 447 pieces up
-  trip 16 at -1700: 2609 MB, 304 pieces up
+before: 2427 MB
+  trip 1 at 120: 2468 MB, 332 pieces up
+  trip 1 at -100: 2258 MB, 390 pieces up
+  trip 1 at -500: 2215 MB, 433 pieces up
+  trip 1 at -900: 2196 MB, 440 pieces up
+  trip 1 at -1300: 2201 MB, 447 pieces up
+  trip 1 at -1700: 2202 MB, 304 pieces up
+trip 1: home with 2574 MB, the West is put away; engine 545 of 834 MB, scripts 145 of 228 MB, 23299 shapes, 536 pictures, 7020 paints, 100041 things
+    held by kind: files 128 MB in 325, heap 40 MB in 1, made code 30 MB in 341, plain 1 to 8 MB 153 MB in 98, plain 8 to 60 MB 724 MB in 56, plain of 64 MB 832 MB in 45, plain over 70 MB 723 MB in 21, plain under 1 MB 64 MB in 1038
+    C library: 32 heaps; total rest 52 MB in 18102, total mmap 572 MB in 2960, system current 1011 MB, system max 1011 MB, aspace total 1011 MB, aspace mprotect 1011 MB
+trip 2: home with 2638 MB, the West is put away; engine 574 of 890 MB, scripts 144 of 230 MB, 23104 shapes, 536 pictures, 7093 paints, 100101 things
+    C library: 32 heaps; total rest 136 MB in 20743, total mmap 564 MB in 2891, system current 1028 MB, system max 1077 MB, aspace total 1028 MB, aspace mprotect 1077 MB
+trip 3: home with 2683 MB, the West is put away; engine 590 of 906 MB, scripts 146 of 252 MB, 22292 shapes, 536 pictures, 7105 paints, 100101 things
+    held by kind: files 128 MB in 325, heap 40 MB in 1, made code 30 MB in 341, plain 1 to 8 MB 151 MB in 96, plain 8 to 60 MB 636 MB in 55, plain of 64 MB 1004 MB in 47, plain over 70 MB 753 MB in 21, plain under 1 MB 59 MB in 991
+    C library: 32 heaps; total rest 118 MB in 21955, total mmap 564 MB in 2892, system current 1028 MB, system max 1077 MB, aspace total 1028 MB, aspace mprotect 1077 MB
+trip 4: home with 2685 MB, the West is put away; engine 591 of 906 MB, scripts 147 of 245 MB, 23079 shapes, 536 pictures, 7110 paints, 100101 things
+    C library: 32 heaps; total rest 174 MB in 21034, total mmap 564 MB in 2891, system current 1041 MB, system max 1090 MB, aspace total 1041 MB, aspace mprotect 1089 MB
+trip 5: home with 2682 MB, the West is put away; engine 578 of 906 MB, scripts 153 of 243 MB, 23262 shapes, 536 pictures, 7120 paints, 100114 things
+    C library: 32 heaps; total rest 156 MB in 21729, total mmap 564 MB in 2891, system current 1041 MB, system max 1090 MB, aspace total 1041 MB, aspace mprotect 1089 MB
+trip 6: home with 2692 MB, the West is put away; engine 578 of 906 MB, scripts 149 of 240 MB, 23157 shapes, 536 pictures, 7126 paints, 100114 things
+    held by kind: files 128 MB in 325, heap 40 MB in 1, made code 30 MB in 341, plain 1 to 8 MB 153 MB in 96, plain 8 to 60 MB 610 MB in 53, plain of 64 MB 1023 MB in 48, plain over 70 MB 769 MB in 21, plain under 1 MB 58 MB in 989
+    C library: 32 heaps; total rest 89 MB in 21380, total mmap 565 MB in 2892, system current 1044 MB, system max 1093 MB, aspace total 1044 MB, aspace mprotect 1089 MB
+trip 7: home with 2686 MB, the West is put away; engine 579 of 906 MB, scripts 146 of 239 MB, 23476 shapes, 536 pictures, 7129 paints, 100114 things
+    C library: 32 heaps; total rest 154 MB in 21164, total mmap 567 MB in 2893, system current 1044 MB, system max 1093 MB, aspace total 1044 MB, aspace mprotect 1089 MB
+trip 8: home with 2726 MB, the West is put away; engine 583 of 922 MB, scripts 149 of 259 MB, 23405 shapes, 536 pictures, 7134 paints, 100114 things
+    C library: 32 heaps; total rest 163 MB in 21537, total mmap 565 MB in 2892, system current 1043 MB, system max 1093 MB, aspace total 1043 MB, aspace mprotect 1089 MB
+trip 9: home with 2729 MB, the West is put away; engine 579 of 922 MB, scripts 147 of 263 MB, 23054 shapes, 536 pictures, 7137 paints, 100114 things
+    held by kind: files 128 MB in 325, heap 40 MB in 1, made code 30 MB in 341, plain 1 to 8 MB 154 MB in 98, plain 8 to 60 MB 588 MB in 53, plain of 64 MB 1088 MB in 49, plain over 70 MB 761 MB in 21, plain under 1 MB 59 MB in 990
+    C library: 32 heaps; total rest 112 MB in 21460, total mmap 567 MB in 2894, system current 1043 MB, system max 1093 MB, aspace total 1043 MB, aspace mprotect 1089 MB
+trip 10: home with 2716 MB, the West is put away; engine 580 of 938 MB, scripts 150 of 241 MB, 23347 shapes, 536 pictures, 7138 paints, 100114 things
+    C library: 32 heaps; total rest 149 MB in 22031, total mmap 565 MB in 2892, system current 1043 MB, system max 1093 MB, aspace total 1043 MB, aspace mprotect 1089 MB
+trip 11: home with 2708 MB, the West is put away; engine 587 of 906 MB, scripts 149 of 252 MB, 23247 shapes, 536 pictures, 7139 paints, 100114 things
+    C library: 32 heaps; total rest 172 MB in 21871, total mmap 564 MB in 2892, system current 1043 MB, system max 1093 MB, aspace total 1043 MB, aspace mprotect 1089 MB
+trip 12: home with 2699 MB, the West is put away; engine 580 of 922 MB, scripts 150 of 239 MB, 23483 shapes, 536 pictures, 7141 paints, 100114 things
+    held by kind: files 128 MB in 325, heap 40 MB in 1, made code 30 MB in 341, plain 1 to 8 MB 152 MB in 97, plain 8 to 60 MB 629 MB in 54, plain of 64 MB 1026 MB in 48, plain over 70 MB 756 MB in 21, plain under 1 MB 58 MB in 991
+    C library: 32 heaps; total rest 82 MB in 21191, total mmap 564 MB in 2891, system current 1043 MB, system max 1093 MB, aspace total 1043 MB, aspace mprotect 1089 MB
+trip 13: home with 2720 MB, the West is put away; engine 580 of 922 MB, scripts 148 of 262 MB, 23015 shapes, 536 pictures, 7142 paints, 100114 things
+    C library: 32 heaps; total rest 164 MB in 21782, total mmap 566 MB in 2893, system current 1043 MB, system max 1093 MB, aspace total 1043 MB, aspace mprotect 1089 MB
+trip 14: home with 2702 MB, the West is put away; engine 579 of 906 MB, scripts 150 of 259 MB, 22772 shapes, 536 pictures, 7144 paints, 100114 things
+    C library: 32 heaps; total rest 193 MB in 21525, total mmap 566 MB in 2892, system current 1043 MB, system max 1093 MB, aspace total 1043 MB, aspace mprotect 1089 MB
+trip 15: home with 2706 MB, the West is put away; engine 580 of 922 MB, scripts 149 of 262 MB, 23385 shapes, 536 pictures, 7146 paints, 100114 things
+    held by kind: files 128 MB in 325, heap 40 MB in 1, made code 30 MB in 341, plain 1 to 8 MB 151 MB in 97, plain 8 to 60 MB 690 MB in 57, plain of 64 MB 968 MB in 47, plain over 70 MB 760 MB in 21, plain under 1 MB 58 MB in 991
+    C library: 32 heaps; total rest 83 MB in 22032, total mmap 564 MB in 2891, system current 1044 MB, system max 1093 MB, aspace total 1044 MB, aspace mprotect 1089 MB
+  trip 16 at 120: 2737 MB, 332 pieces up
+  trip 16 at -100: 2739 MB, 390 pieces up
+  trip 16 at -500: 2713 MB, 433 pieces up
+  trip 16 at -900: 2705 MB, 440 pieces up
+  trip 16 at -1300: 2703 MB, 447 pieces up
+  trip 16 at -1700: 2705 MB, 304 pieces up
 PASS  0 of 8214 shapes missing 
-trip 16: home with 2671 MB, the West is put away; engine 580 of 929 MB, scripts 153 of 247 MB, 23411 shapes, 535 pictures, 7137 paints, 100097 things
-    C library: 32 heaps; total rest 80 MB in 20781, total mmap 753 MB in 4825, system current 779 MB, system max 779 MB, aspace total 779 MB, aspace mprotect 779 MB
-    paints that grew since trip 6: Glow / Universal Render Pipeline/Unlit +10, Real male_casualsuit03 / PocketPet/Person +2, Real male_worksuit01 / PocketPet/Person +2, Real male_casualsuit01 / PocketPet/Person +1, Real hair_short01 / PocketPet/Person +1, Real male_casualsuit05 / PocketPet/Person +1
-    after the C library gave back what it kept: 2637 to 2634 MB; 32 heaps; total rest 90 MB in 20716, total mmap 782 MB in 5261, system current 779 MB, system max 779 MB, aspace total 779 MB, aspace mprotect 779 MB
-FAIL  from trips 3 to 6 to trips 13 to 16: in use 1417 to 1449 MB, held with the scattered free space 2512 to 2636 MB, most held 2715 MB
+trip 16: home with 2713 MB, the West is put away; engine 580 of 922 MB, scripts 150 of 260 MB, 23481 shapes, 536 pictures, 7148 paints, 100114 things
+    held by kind: files 128 MB in 325, heap 40 MB in 1, made code 30 MB in 341, plain 1 to 8 MB 152 MB in 97, plain 8 to 60 MB 696 MB in 58, plain of 64 MB 968 MB in 47, plain over 70 MB 759 MB in 21, plain under 1 MB 59 MB in 991
+    C library: 32 heaps; total rest 80 MB in 21440, total mmap 565 MB in 2893, system current 1044 MB, system max 1093 MB, aspace total 1044 MB, aspace mprotect 1089 MB
+    paints that grew since trip 6: Glow / Universal Render Pipeline/Unlit +10, Real male_casualsuit03 / PocketPet/Person +4, Real male_worksuit01 / PocketPet/Person +2, Real female_casualsuit01 / PocketPet/Person +1, Real female_elegantsuit01 / PocketPet/Person +1, Lit / Universal Render Pipeline/Lit +1, Real male_casualsuit01 / PocketPet/Person +1, Real male_casualsuit02 / PocketPet/Person +1
+    after the C library gave back what it kept: 2713 to 2656 MB; 32 heaps; total rest 137 MB in 21400, total mmap 565 MB in 2893, system current 1044 MB, system max 1093 MB, aspace total 1044 MB, aspace mprotect 1089 MB
+PASS  from trips 3 to 6 to trips 13 to 16: in use 1440 to 1455 MB, held with the scattered free space 2685 to 2710 MB, most held 2747 MB
 no errors
