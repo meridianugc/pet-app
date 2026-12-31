@@ -1,0 +1,92 @@
+FAIL  Santa Monica Pier: drove in 0.0 m
+PASS  Santa Monica Pier: the pumps are here, 0.21 m up
+PASS  Santa Monica Pier: tank 100, paid $30
+PASS  Santa Monica Pier: walked in to 0.2,1.9, in a room True, feet 0.00
+PASS  Santa Monica Pier: walked out to -0.2,-6.4
+PASS  Santa Monica Pier: the glass stops you at -0.3
+PASS    The counter can be reached
+PASS    Snacks can be reached
+PASS    Cold drinks can be reached
+PASS    Coffee and snacks can be reached
+FAIL  Will Rogers Beach: drove in 0.0 m
+PASS  Will Rogers Beach: the pumps are here, 0.21 m up
+PASS  Will Rogers Beach: tank 100, paid $30
+PASS  Will Rogers Beach: walked in to 0.2,1.9, in a room True, feet 0.00
+PASS  Will Rogers Beach: walked out to -0.2,-6.4
+PASS  Will Rogers Beach: the glass stops you at -0.3
+PASS    The counter can be reached
+PASS    Snacks can be reached
+PASS    Cold drinks can be reached
+PASS    Coffee and snacks can be reached
+FAIL  Venice: drove in 0.0 m
+PASS  Venice: the pumps are here, 0.21 m up
+PASS  Venice: tank 100, paid $30
+PASS  Venice: walked in to 0.2,1.9, in a room True, feet 0.00
+PASS  Venice: walked out to -0.2,-6.4
+PASS  Venice: the glass stops you at -0.3
+PASS    The counter can be reached
+PASS    Snacks can be reached
+PASS    Cold drinks can be reached
+PASS    Coffee and snacks can be reached
+FAIL  Pacific Palisades: drove in 0.0 m
+PASS  Pacific Palisades: the pumps are here, 0.21 m up
+PASS  Pacific Palisades: tank 100, paid $30
+PASS  Pacific Palisades: walked in to 0.2,1.9, in a room True, feet 0.00
+PASS  Pacific Palisades: walked out to -0.2,-6.4
+PASS  Pacific Palisades: the glass stops you at -0.3
+PASS    The counter can be reached
+PASS    Snacks can be reached
+PASS    Cold drinks can be reached
+PASS    Coffee and snacks can be reached
+FAIL  Las Flores: drove in 0.0 m
+PASS  Las Flores: the pumps are here, 0.21 m up
+PASS  Las Flores: tank 100, paid $30
+PASS  Las Flores: walked in to 0.2,1.9, in a room True, feet 0.00
+PASS  Las Flores: walked out to -0.2,-6.4
+PASS  Las Flores: the glass stops you at -0.3
+PASS    The counter can be reached
+PASS    Snacks can be reached
+PASS    Cold drinks can be reached
+PASS    Coffee and snacks can be reached
+FAIL  Zuma Beach: drove in 0.0 m
+PASS  Zuma Beach: the pumps are here, 0.21 m up
+PASS  Zuma Beach: tank 100, paid $30
+PASS  Zuma Beach: walked in to 0.2,1.9, in a room True, feet 0.00
+PASS  Zuma Beach: walked out to -0.2,-6.4
+PASS  Zuma Beach: the glass stops you at -0.3
+PASS    The counter can be reached
+PASS    Snacks can be reached
+PASS    Cold drinks can be reached
+PASS    Coffee and snacks can be reached
+FAIL  Lincoln Blvd: drove in 0.0 m
+PASS  Lincoln Blvd: the pumps are here, 0.21 m up
+PASS  Lincoln Blvd: tank 100, paid $30
+PASS  Lincoln Blvd: walked in to 0.2,1.9, in a room True, feet 0.00
+PASS  Lincoln Blvd: walked out to -0.2,-6.4
+PASS  Lincoln Blvd: the glass stops you at -0.3
+PASS    The counter can be reached
+PASS    Snacks can be reached
+PASS    Cold drinks can be reached
+PASS    Coffee and snacks can be reached
+FAIL  Wilshire Blvd: drove in 0.0 m
+PASS  Wilshire Blvd: the pumps are here, 0.21 m up
+PASS  Wilshire Blvd: tank 100, paid $30
+PASS  Wilshire Blvd: walked in to 0.2,1.9, in a room True, feet 0.00
+PASS  Wilshire Blvd: walked out to -0.2,-6.4
+PASS  Wilshire Blvd: the glass stops you at -0.3
+PASS    The counter can be reached
+PASS    Snacks can be reached
+PASS    Cold drinks can be reached
+PASS    Coffee and snacks can be reached
+FAIL  Washington Ave: drove in 0.0 m
+PASS  Washington Ave: the pumps are here, 0.21 m up
+PASS  Washington Ave: tank 100, paid $30
+PASS  Washington Ave: walked in to 0.2,1.9, in a room True, feet 0.00
+PASS  Washington Ave: walked out to -0.2,-6.4
+PASS  Washington Ave: the glass stops you at -0.3
+PASS    The counter can be reached
+PASS    Snacks can be reached
+PASS    Cold drinks can be reached
+PASS    Coffee and snacks can be reached
+done
+no errors
