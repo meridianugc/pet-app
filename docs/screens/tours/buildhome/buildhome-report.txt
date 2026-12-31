@@ -4,6 +4,8 @@ PASS  the lot's wheel opens
 PASS  bought  ($60000)
 PASS  the building screen is up
 PASS  a room  (1 rooms, $22324)
+PASS  a tap inside a room adds nothing and opens its wheel
+PASS  a tap on the grass adds nothing
 PASS  a second room beside it  (2 rooms)
 PASS  a wall splits it  (3 rooms)
 PASS  a front door
@@ -19,6 +21,9 @@ PASS  the door slid along  (44 to 36)
 PASS  a tap takes a piece away  (6 to 5)
 PASS  undo brings it back at the same price  ($66695 and $66695)
 PASS  nothing is paid yet
+PASS  a tap deletes a room with its stairs, the story over it too  (2 rooms, 0 above)
+PASS  the wall it shared stays
+PASS  and so does its wheel
 PASS  a box takes away a whole room  (1 left)
 PASS  step inside puts you in the room
 PASS  a button to go on building
@@ -27,47 +32,47 @@ PASS  the drawing is kept
 PASS  and reads back the same  (1876 and 1876 pieces)
 PASS  saved for later: nothing stands, nothing paid
 PASS  and picked up again
-INFO  the whole house goes up in 28 ms, 4536 triangles
+INFO  the whole house goes up in 35 ms, 4536 triangles
 PASS  paid for once  ($194160 for $194160)
 PASS  the house stands
-INFO  2022-street: draws 4139, triangles 2094060
+INFO  2022-street: draws 4275, triangles 2191405
 PASS  2022-street: you stand where you should
-INFO  2023-front-door: draws 3619, triangles 2060037
+INFO  2023-front-door: draws 3724, triangles 2165260
 PASS  2023-front-door: you stand where you should
-INFO  2024-corner: draws 3686, triangles 2020698
+INFO  2024-corner: draws 3778, triangles 2088051
 PASS  2024-corner: you stand where you should
-INFO  2025-garden: draws 5186, triangles 2590397
+INFO  2025-garden: draws 5084, triangles 2498909
 PASS  2025-garden: you stand where you should
 PASS  Your home on Maple Lane: you can stand at the foot of the gangway  (389.8,12.8)
 PASS  Your home on Maple Lane: the ground there is level with the quay  (feet 0.00, quay 0.00)
-INFO  Your home on Maple Lane from the quay: draws 5763, triangles 2617778
-      heavy: full look 5763, 2619151; without this ship 5762, 2626945; without any ship 5762, 2625572
+INFO  Your home on Maple Lane from the quay: draws 5770, triangles 2647270
+      heavy: full look 5783, 2647845; without this ship 5783, 2648358; without any ship 5783, 2648358
 PASS  Your home on Maple Lane: aboard
 PASS  Your home on Maple Lane hall  (at -0.4,0.2,10.2)
-INFO  hall: draws 3251, triangles 1908272, 2.47 GB
+INFO  hall: draws 3244, triangles 1942378, 2.45 GB
 PASS  Your home on Maple Lane living  (at -6.5,0.2,17.8)
-INFO  living: draws 4671, triangles 2426771, 2.46 GB
-      heavy: full look 4671, 2411638; without this ship 4678, 2414065; without any ship 4686, 2450919
+INFO  living: draws 4625, triangles 2367434, 2.44 GB
+      heavy: full look 4633, 2404288; without this ship 4633, 2404288; without any ship 4665, 2452434
 PASS  Your home on Maple Lane kitchen  (at 6.4,0.2,17.9)
-INFO  kitchen: draws 4952, triangles 2229343, 2.50 GB
-      heavy: full look 4952, 2229343; without this ship 4952, 2229343; without any ship 4952, 2229599
+INFO  kitchen: draws 5019, triangles 2337845, 2.40 GB
+      heavy: full look 5031, 2339817; without this ship 5040, 2353008; without any ship 5037, 2351264
 PASS  Your home on Maple Lane study  (at -6.7,0.2,11.5)
-INFO  study: draws 4082, triangles 2144901, 2.55 GB
-      heavy: full look 4082, 2144901; without this ship 4082, 2144901; without any ship 4082, 2144901
+INFO  study: draws 4071, triangles 2164244, 2.45 GB
+      heavy: full look 4070, 2164232; without this ship 4070, 2164232; without any ship 4070, 2164232
 PASS  Your home on Maple Lane side room  (at 6.7,0.2,13.4)
-INFO  side room: draws 4166, triangles 2118539, 2.55 GB
-      heavy: full look 4166, 2118539; without this ship 4166, 2118539; without any ship 4166, 2118539
+INFO  side room: draws 4072, triangles 2069779, 2.46 GB
+      heavy: full look 4072, 2069779; without this ship 4072, 2069779; without any ship 4072, 2069779
 PASS  Your home on Maple Lane patio  (at 2.8,0.2,27.5)
-INFO  patio: draws 6256, triangles 2815401, 2.54 GB
-      heavy: full look 6250, 2801811; without this ship 6244, 2800885; without any ship 6227, 2794952
+INFO  patio: draws 6084, triangles 2680980, 2.46 GB
+      heavy: full look 6084, 2680980; without this ship 6084, 2680980; without any ship 6072, 2676261
 PASS  Your home on Maple Lane landing  (at -1.8,3.4,8.5)
-INFO  landing: draws 3887, triangles 2110963, 2.56 GB
+INFO  landing: draws 3929, triangles 2137737, 2.48 GB
 PASS  Your home on Maple Lane bedroom  (at -6.5,3.4,17.8)
-INFO  bedroom: draws 4697, triangles 2357599, 2.54 GB
-      heavy: full look 4697, 2358219; without this ship 4697, 2352444; without any ship 4691, 2350669
+INFO  bedroom: draws 4696, triangles 2371861, 2.48 GB
+      heavy: full look 4708, 2379543; without this ship 4708, 2379543; without any ship 4708, 2379543
 PASS  Your home on Maple Lane terrace  (at 6.9,3.4,23.5)
-INFO  terrace: draws 6045, triangles 2708770, 2.50 GB
-      heavy: full look 6045, 2708770; without this ship 6045, 2708770; without any ship 6039, 2706952
+INFO  terrace: draws 5967, triangles 2706680, 2.39 GB
+      heavy: full look 5968, 2706728; without this ship 5974, 2713776; without any ship 5967, 2711895
 PASS  Your home on Maple Lane: out by the front door  (at 0.0,0.00,3.3)
 PASS  Your home on Maple Lane: in by the front door  (at 0.0,0.15,10.7)
 PASS  the save keeps the house  (5813 of 5813 pieces)
