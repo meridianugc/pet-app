@@ -1,7 +1,7 @@
 west2: reading the shapes; fences 0 m, walls cut to their outline: 0
-west2: 2183772 shapes, 1511992k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+west2: 2176687 shapes, 1615391k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 28 s
+  rules known after 37 s
   edges tried: 594882 on foot, 594882 by car
 FAIL  west2, on foot: 13 spots, about 67 m, where nothing you can see stops you
   6.5 m at (8902.8, -13514.8), x 8900..8903 z -13518..-13514, by box [8902.5,-13520.4 28.0x28.8]
