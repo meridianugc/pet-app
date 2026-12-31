@@ -8,7 +8,7 @@ namespace PocketPet
     public partial class Life
     {
         class Rester { public Avatar Look; public Vector3 At; public bool Out, Fled; public float Since; }
-        const int WestSitters = 18;
+        const int WestSitters = 24;
         readonly List<Rester> resters = new List<Rester>(); readonly List<Town.Seat> restSeats = new List<Town.Seat>(); static List<Town.Seat> pierStands; float sitterNext, seatsNext;
 
         /// Along the pier's rails, looking at the sea.

@@ -7,11 +7,11 @@ namespace PocketPet
     /// and up in the Palisades. There are never more than these few; whoever falls far behind turns up on another walk ahead.
     public partial class Life
     {
-        class Passer { public Avatar Look; public int Walk = -1; public float S, Pace, Side, Rest; public bool Back, Moving; public float Y; }
+        class Passer { public Avatar Look; public int Walk = -1; public float S, Pace, Side, Rest; public bool Back, Moving, Jogs; public float Y; }
 
         class Promenade { public readonly List<Vector3> P = new List<Vector3>(); public readonly List<float> L = new List<float>(); public float Room, Share, Clear = 0.15f; }
 
-        const int WestCrowd = 28;
+        const int WestCrowd = 40;
         readonly List<Passer> passers = new List<Passer>(); List<Promenade> promenades; float passerNext; readonly List<float> walksNear = new List<float>();
 
         /// Where people walk, in shore metres: a line, how far they spread to the sides, and how busy it is.
@@ -55,11 +55,11 @@ namespace PocketPet
                 if (p.Rest > 0) { p.Rest -= dt; if (p.Moving) { p.Moving = false; p.Look.Play("idle", false, true); } continue; }
                 // Wait for you instead of walking through you.
                 var ahead = Flat(me - pos); if (!InCar && ahead.magnitude < 1.1f && Vector3.Dot(ahead, p.Look.transform.forward) > 0) { p.Rest = 0.6f; continue; }
-                if (!p.Moving) { p.Moving = true; p.Look.Play("walk", false, true); }
+                if (!p.Moving) { p.Moving = true; p.Look.Play(p.Jogs ? "run" : "walk", false, true); }
                 p.S += (p.Back ? -1 : 1) * p.Pace * dt; float len = w.L[w.L.Count - 1]; if (p.S < 0 || p.S > len) { p.S = Mathf.Clamp(p.S, 0, len); p.Back = !p.Back; } else if (Random.value < 0.0006f) p.Rest = Random.Range(2f, 6f);
                 Stand(p, dt);
             }
-            void Set(Passer p, int walk0, float s0) { p.Walk = walk0; p.S = s0; p.Back = Random.value < 0.5f; p.Pace = Random.Range(1.05f, 1.5f); p.Side = Random.Range(-1f, 1f); p.Rest = Random.value < 0.2f ? Random.Range(1f, 5f) : 0; p.Moving = false; p.Y = PasserAt(promenades[walk0], s0, out _).y + 0.5f; p.Look.Play("idle", false, true); Stand(p, 0); }
+            void Set(Passer p, int walk0, float s0) { p.Walk = walk0; p.S = s0; p.Back = Random.value < 0.5f; p.Jogs = promenades[walk0].Room >= 1 && promenades[walk0].Room < 1.2f && Random.value < 0.4f; p.Pace = p.Jogs ? Random.Range(2.5f, 3.2f) : Random.Range(1.05f, 1.5f); p.Side = Random.Range(-1f, 1f); p.Rest = !p.Jogs && Random.value < 0.2f ? Random.Range(1f, 5f) : 0; p.Moving = false; p.Y = PasserAt(promenades[walk0], s0, out _).y + 0.5f; p.Look.Play("idle", false, true); Stand(p, 0); }
             void Stand(Passer p, float step)
             {
                 var w = promenades[p.Walk]; var at = PasserAt(w, p.S, out var dir); if (p.Back) dir = -dir; at += Vector3.Cross(Vector3.up, dir) * (Mathf.Abs(p.Side) * w.Room + w.Clear);
