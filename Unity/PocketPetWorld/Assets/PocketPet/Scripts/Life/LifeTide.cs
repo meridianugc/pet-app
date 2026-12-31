@@ -83,7 +83,7 @@ namespace PocketPet
             yield return Hold_(1.4f); yield return Phone(Kai, (Kai, "Whole boardwalk just went quiet. You did that?"), (Kai, "Bruno's got a runner. Blond kid, orange car, thinks he's a movie. Dash Merritt. He'll go tell somebody. Go see who."));
         }
 
-        IEnumerator LocalsTail() => TailCar("Dash", "bl-sprint", "#D9572F", Shore(560, West.C(560) + 190, 0), Shore(-3600, West.C(-3600)), "Pacific Ave, Venice", 15);
+        IEnumerator LocalsTail() => TailCar("Dash", "bl-sprint", "#D9572F", Shore(560, West.C(560) + 190, 0), Shore(-3600, West.C(-3600)), "Pacific Ave, Venice", 20);
 
         IEnumerator LocalsAfter()
         {

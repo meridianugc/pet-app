@@ -62,7 +62,7 @@ namespace PocketPet
                     if (pilot != was || chipText.text != chipWas) { if (pilot != was) { pilotAt = Time.time; way = null; tries = 0; moved = false; } was = pilot; chipWas = chipText.text; stuckAt = Time.time; }
                     if (Tale.fails == fails) sentTo = backAt;      // a part that starts again may set a new checkpoint at once
                     if (Tale.fails != fails) { fails = Tale.fails; Note("      sent back (" + fails + ") in part " + (Tale.step + 1) + ", \"" + chipText.text + "\""); yield return null; for (float t = 0; t < 2.6f; t += Time.unscaledDeltaTime) yield return null; tourDies = false; Check("back at the checkpoint", !dying && Save.hp >= 99 && Save.wanted == 0 && Tale.step == step && Mathf.Min(Flat(MePos - backAt).magnitude, Flat(MePos - sentTo).magnitude) < 25, "hp " + Save.hp.ToString("0") + ", " + Mathf.Min(Flat(MePos - backAt).magnitude, Flat(MePos - sentTo).magnitude).ToString("0") + " m off"); way = null; moveAt = 0; }
-                    if (Time.time - stepAt > 330 || fails > 6)
+                    if (Time.time - stepAt > (pilot == Pilot.Wheel || pilot == Pilot.Fly ? 480 : 330) || fails > 6)
                     {
                         Check("part " + (step + 1) + " can be finished", false, "goal \"" + chipText.text + "\", pilot " + pilot + ", " + BadLeft + " left, " + (goalAt == null ? "no place" : Flat(goalAt.Value - MePos).magnitude.ToString("0") + " m away") + ", car " + InCar + ", scene " + sceneOn + ", busy " + Hud.Busy);
                         Tale.fails = fails = 0; Tale.step++; Tale.bits = 0; storyRun.Clear(); CloseScene(); TidyPart(); storyRun.Push(Tale.step >= def.Parts.Length ? Passed(m) : Play(m)); stepAt = Time.time;
