@@ -1,0 +1,80 @@
+Warsaw built in 128.1 s, longest frame 2284 ms, 2.25 GB used, 730 MB reserved
+    53 of 53 doors, counters and map spots can be reached
+    spot Kolumna Zygmunta: 100,112
+    spot Zamek Królewski: 136,117
+    spot Katedra św. Jana: 116,172
+    spot Rynek Starego Miasta: 114,224
+    spot Barbakan: 114,298
+    spot Pałac Kultury i Nauki: 26,-1
+    spot Złote Tarasy: -190,1
+    spot Kocham Warszawę: -120,-62
+    spot Pałac Prezydencki: 124,-40
+    spot Kościół św. Anny: 125,16
+    spot Uniwersytet: 124,-100
+    spot Ogrody BUW: 152,-150
+    spot Kościół św. Krzyża: 111,-106
+    spot Kopernik: 109,-160
+    spot Plac Konstytucji: -26,-176
+    spot Hala Koszyki: -162,-204
+    spot Palma: 164,-300
+    spot Ogród Saski: -26,86
+    spot Grób Nieznanego Żołnierza: -26,170
+    spot Teatr Wielki: -26,206
+    spot Pomnik Powstania: -36,286
+    spot Syrenka nad Wisłą: 214,-52
+    spot Muzeum Neonów: 420,-320
+    spot Koneser: 420,-200
+    spot Bazar Różyckiego: 420,-60
+    spot Katedra św. Floriana: 420,84
+    spot Stadion Narodowy: 660,-176
+    spot Willa Żabińskich: 600,270
+    spot Plaża Poniatówka: 380,-520
+    spot Pałac na Wyspie: 60,-650
+    spot Pomnik Chopina: -20,-428
+    spot Wilanów: -252,-590
+    spot Dworek Wierzbowy: -768,70
+    spot Kopiec Powstania: -640,266
+    spot Żubry: -905,376
+    spot Warszawa Centralna: -160,132
+    spot Warsaw Chopin Airport: 50,-1012
+ok    two guards at the tomb
+ok    bench 1 can be reached
+ok    bench 2 can be reached
+ok    bench 3 can be reached
+ok    bench 4 can be reached
+ok    bench 5 can be reached
+ok    the bench plays
+ok    Halina is at her desk
+ok    The volleyball girl has a roof under it
+ok    The volleyball girl can be mended
+ok    The volleyball girl burns
+ok    The cat has a roof under it
+ok    The cat can be mended
+ok    The cat burns
+ok    The cocktail has a roof under it
+ok    The cocktail can be mended
+ok    The cocktail burns
+ok    The stork has a roof under it
+ok    The stork can be mended
+ok    The stork burns
+ok    The book has a roof under it
+ok    The book can be mended
+ok    The book burns
+FAIL  The coffee pot has a roof under it
+FAIL  all six burn
+ok    Jadzia is at the depot
+ok    the tram is yours
+ok    the last 22 comes in
+FAIL  and the tea stays in the cup: 76%
+ok    you can walk away from it
+ok    Koneser yard is open at 23.5
+ok    Koneser yard: 24 people after 24 s, 3 lights
+ok    Koneser yard: you move to the beat
+ok    Plaża Bar is open at 23.5
+ok    Plaża Bar: 18 people after 18 s, 3 lights
+ok    Plaża Bar: you move to the beat
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.28 GB used, 896 MB reserved at the end, worst street step 1088 ms
+FAILED: 3
