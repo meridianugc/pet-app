@@ -102,8 +102,8 @@ namespace PocketPet
         IEnumerator CloseFrontsSteps(CityFronts f, Kit shell, Kit lit, string name)
         {
             var steps = shell.BuildSteps(root, name, true, true); while (steps.MoveNext()) yield return null;
-            var go = shell.Built; f.Far = f.FarKit.Build(go.transform, "Shop windows from afar", false, true); yield return null;
-            foreach (var r in f.Glow.Build(go.transform, "Window light", false, true).GetComponentsInChildren<Renderer>()) { r.receiveShadows = false; r.enabled = false; r.gameObject.layer = 22; LampGlows.Add(r); }
+            var go = shell.Built; steps = f.FarKit.BuildSteps(go.transform, "Shop windows from afar", false, true); while (steps.MoveNext()) yield return null; f.Far = f.FarKit.Built; yield return null;
+            steps = f.Glow.BuildSteps(go.transform, "Window light", false, true); while (steps.MoveNext()) yield return null; foreach (var r in f.Glow.Built.GetComponentsInChildren<Renderer>()) { r.receiveShadows = false; r.enabled = false; r.gameObject.layer = 22; LampGlows.Add(r); }
             if (lit != null) LitAfterDark(lit, go.transform, name + " lights");
         }
     }

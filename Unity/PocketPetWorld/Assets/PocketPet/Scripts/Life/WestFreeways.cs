@@ -94,10 +94,12 @@ namespace PocketPet
             y = 1e9f; foreach (var r in FreeRoads) { float reach = r.Half + pad; if (x < r.Box.xMin - reach || x > r.Box.xMax + reach || z < r.Box.yMin - reach || z > r.Box.yMax + reach) continue; if (r.Off(x, z, out float h, out _) < reach) y = Mathf.Min(y, h); } return y < 1e8f;
         }
         public static bool Roofed(float x, float z, float pad = 1) => Roofed(x, z, pad, out _);
+        static readonly List<Road> over = new List<Road>();
         static bool Roofed(Rect q, float pad)
         {
-            bool near = false; foreach (var r in FreeRoads) if (q.xMax > r.Box.xMin - 10 && q.xMin < r.Box.xMax + 10 && q.yMax > r.Box.yMin - 10 && q.yMin < r.Box.yMax + 10) { near = true; break; } if (!near) return false;
-            int n = Mathf.Max(1, Mathf.CeilToInt(q.width / 5)), m = Mathf.Max(1, Mathf.CeilToInt(q.height / 5)); for (int i = 0; i <= n; i++) for (int j = 0; j <= m; j++) if (Roofed(Mathf.Lerp(q.xMin, q.xMax, i / (float)n), Mathf.Lerp(q.yMin, q.yMax, j / (float)m), pad)) return true; return false;
+            // Only the roads that can reach it: one whose middle line is further from the middle of q than its own reach and q's corners can't.
+            over.Clear(); float wide = Mathf.Sqrt(q.width * q.width + q.height * q.height) / 2 + 0.05f; foreach (var r in FreeRoads) if (q.xMax > r.Box.xMin - 10 && q.xMin < r.Box.xMax + 10 && q.yMax > r.Box.yMin - 10 && q.yMin < r.Box.yMax + 10 && r.Off(q.center.x, q.center.y, out _, out _) < r.Half + pad + wide) over.Add(r); if (over.Count == 0) return false;
+            int n = Mathf.Max(1, Mathf.CeilToInt(q.width / 5)), m = Mathf.Max(1, Mathf.CeilToInt(q.height / 5)); for (int i = 0; i <= n; i++) for (int j = 0; j <= m; j++) { float x = Mathf.Lerp(q.xMin, q.xMax, i / (float)n), z = Mathf.Lerp(q.yMin, q.yMax, j / (float)m); foreach (var r in over) if (r.Near(x, z, r.Half + pad) && r.Off(x, z, out _, out _) < r.Half + pad) return true; } return false;
         }
 
         /// Is there a street down here? The freeways and their ramps are in Roads too, but they don't count: their columns stand under them.
