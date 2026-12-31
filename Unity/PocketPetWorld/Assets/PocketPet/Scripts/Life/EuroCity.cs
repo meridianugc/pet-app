@@ -11,7 +11,7 @@ namespace PocketPet
     /// Every block throws its own dice, so changing one never moves another.
     public abstract partial class EuroCity
     {
-        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples(), new Gothenburg(), new Malmo(), new Copenhagen(), new Paris(), new Riviera(), new Chamonix(), new London(), new Edinburgh(), new Inverness(), new Dublin(), new Tokyo(), new Hakone(), new Amsterdam(), new Brussels(), new Bruges(), new Antwerp(), new Berlin(), new Hamburg(), new Munich(), new Garmisch(), new Zurich(), new Zermatt(), new Vienna(), new Salzburg(), new Prague(), new Budapest(), new Warsaw(), new Krakow(), new NewYork(), new Dubai(), new Barcelona() };
+        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples(), new Gothenburg(), new Malmo(), new Copenhagen(), new Paris(), new Riviera(), new Chamonix(), new London(), new Edinburgh(), new Inverness(), new Dublin(), new Tokyo(), new Hakone(), new Amsterdam(), new Brussels(), new Bruges(), new Antwerp(), new Berlin(), new Hamburg(), new Munich(), new Garmisch(), new Zurich(), new Zermatt(), new Vienna(), new Salzburg(), new Prague(), new Budapest(), new Warsaw(), new Krakow(), new NewYork(), new Dubai(), new Barcelona(), new Madrid() };
         public static EuroCity Of(string land) => All.Find(c => c.Id == land);
 
         // ---------- What each city says about itself ----------

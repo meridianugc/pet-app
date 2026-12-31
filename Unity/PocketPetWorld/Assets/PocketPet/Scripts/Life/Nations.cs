@@ -141,6 +141,13 @@ namespace PocketPet
                 Coffee = "Cafès Tallat", Food = "La Paella", Bar = "Bar Vermut", Duty = "Pernil & Cava", Lounge = "Sala Miró",
                 OutsideA = Jet.Toro, OutsideB = Jet.Hexagone,
             } },
+            new Port { Land = "madrid", Name = "Madrid Barajas", Code = "MAD", Style = new Workplace.AirStyle
+            {
+                Name = "AEROPUERTO DE MADRID", Code = "MAD", Floor = "#CFC6B4", Accent = "#F2B632", Accent2 = "#C8322E", Wall = "#F4EEE0",
+                Departures = "SALIDAS", Arrivals = "LLEGADAS", Gates = "PUERTAS", Security = "SEGURIDAD", Passport = "CONTROL DE PASAPORTES", Baggage = "RECOGIDA DE EQUIPAJES", Exit = "SALIDA",
+                Coffee = "Café Cortado", Food = "La Tortilla", Bar = "Bar Vermut", Duty = "Jamón & Rioja", Lounge = "Sala Velázquez",
+                OutsideA = Jet.Toro, OutsideB = Jet.Hexagone,
+            } },
             new Port { Land = "dubai", Name = "Dubai International", Code = "DXB", Style = new Workplace.AirStyle
             {
                 Name = "DUBAI INTERNATIONAL", Code = "DXB", Floor = "#E4DCCB", Accent = "#C8A24A", Accent2 = "#8E1F2A", Wall = "#F6F1E6",
