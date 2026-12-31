@@ -11,7 +11,7 @@ from scipy import ndimage
 from PIL import Image
 import geo
 from geo import noise2, MATS
-place = next((__import__(q) for q in ('camp', 'houses', 'ground', 'marks', 'base', 'ridge') if q in sys.argv), geo); build = place.build; MX = getattr(place, 'MX', 40)      # the game's x = MX - x
+place = next((__import__(q) for q in ('camp', 'houses', 'ground', 'marks', 'base', 'ridge', 'quay') if q in sys.argv), geo); build = place.build; MX = getattr(place, 'MX', 40)      # the game's x = MX - x
 out = sys.argv[1]; quick = 'quick' in sys.argv; RAYS = 24 if quick else 128; SIZE = 1024 if quick else 2048; DENS = .5 if quick else 1
 SUN = np.array([-.62, -.55, .36]); SUN /= np.linalg.norm(SUN); SUNC = np.array([1, .72, .45]) * 3.4; AMAX = 3.2      # AMAX: what white means in the picture
 lin = lambda c: np.where(c > .04045, ((c + .055) / 1.055) ** 2.4, c / 12.92); enc = lambda c: np.where(c > .0031308, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055, c * 12.92)
