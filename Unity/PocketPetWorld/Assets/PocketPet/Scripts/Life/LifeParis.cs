@@ -50,14 +50,14 @@ namespace PocketPet
 
         void LiftTick(TowerLift l, float dt)
         {
-            var me = You.transform.position; float half = l.Low < 1 ? 60 : 30;
+            var me = You.transform.position; float half = l.Low < 1 ? 60 : 30; if (l.Rack && !Rooftops.Aloft && !l.Riding && l.Glide < 0 && Mathf.Abs(me.y) < 0.05f) me.y = SandFeet.Feet;      // on a hill or down a cliff your own height stays 0
             if (l.Glide >= 0)
             {
                 // Walking in or out by yourself, straight through the door.
                 l.Glide = Mathf.Min(1, l.Glide + dt * 1.9f / Mathf.Max(0.5f, Flat(l.To - l.From).magnitude)); var p = Vector3.Lerp(l.From, l.To, l.Glide); You.InAir = true; You.transform.position = upLast = p; You.Look.Play("walk", false, true); var d = Flat(l.To - l.From); if (d.sqrMagnitude > 0.01f) You.transform.rotation = Quaternion.Slerp(You.transform.rotation, Quaternion.LookRotation(d), dt * 8);
                 if (l.Glide < 1) return; l.Glide = -1; You.InAir = false; You.Look.Play("idle");
                 if (!l.Out) { l.Riding = true; l.Up = l.Y < (l.Low + l.High) / 2; Rooftops.On = l.Floor; Rooftops.Aloft = true; Floor(l); Sfx("car_door_c", 0.35f); }
-                else { bool up = l.Y > (l.Low + l.High) / 2; Rooftops.On = up ? l.HighOn : l.LowOn; Rooftops.Aloft = Rooftops.On != null; var at = l.To; at.y = Rooftops.On?.Y ?? (l.Rack ? Abroad.H(at.x, at.z) : 0); You.transform.position = upLast = at; l.Floor.Area = new Rect(-99999, -99999, 1, 1); l.Armed = false; if (up && l.Which == 1 && Save.First("towertop")) { Save[Need.Fun] += 35; Toast("The top of the tower. The whole city's at your feet."); } }
+                else { bool up = l.Y > (l.Low + l.High) / 2; Rooftops.On = up ? l.HighOn : l.LowOn; Rooftops.Aloft = Rooftops.On != null; var at = l.To; at.y = Rooftops.On?.Y ?? (l.Rack ? Abroad.H(at.x, at.z) : 0); if (l.Rack && Rooftops.On == null) { Abroad.Feet = at.y; if (at.y < -0.05f) at.y = 0; } You.transform.position = upLast = at; l.Floor.Area = new Rect(-99999, -99999, 1, 1); l.Armed = false; if (up && l.Which == 1 && Save.First("towertop")) { Save[Need.Fun] += 35; Toast("The top of the tower. The whole city's at your feet."); } }
                 return;
             }
             if (l.Riding)

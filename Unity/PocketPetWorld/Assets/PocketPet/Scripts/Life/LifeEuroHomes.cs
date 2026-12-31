@@ -246,6 +246,15 @@ namespace PocketPet
             new EuroHome { Key = "hcanava", Name = "The Canava", Land = "santorini", Where = "Santorini, on the wine road", What = "Old wine cellar turned into a house", Price = 4600000, Style = "greek", No = 5,
                 About = "They used to tread the grapes in what is now your living room. On hot nights it still smells of it.",
                 Buy = "It comes with a hundred vines? Then yes.", Night = "Wind over the vines. Every one of them's a basket somebody made by hand...", Morning = "Καλημέρα! It's harvest somewhere in there. You can hear them singing badly.", Dish = "Grill aubergine over vine cuttings", DishLine = "White ones. They only grow here, and they know it.", Party = "New wine party · $60", PartyLine = "Somebody trod the grapes in a dinner jacket. It was a good dinner jacket." },
+            new EuroHome { Key = "hprijeko", Name = "Prijeko 14", Land = "dubrovnik", Where = "Dubrovnik, in the old town", What = "Stone house up the steps, inside the walls", Price = 4900000, Style = "croatian", No = 0,
+                About = "Eight hundred years old, one earthquake, two sieges, and the front door still sticks in the rain.",
+                Buy = "It comes with a wall two kilometers long? Fine.", Night = "Swifts, then bells, then somebody practising the cello three roofs down...", Morning = "Dobro jutro! The stone's still warm from yesterday. Someone's already washing the street.", Dish = "Make green stew", DishLine = "Zelena menestra. Cabbage, smoked meat, four hours. Your neighbor will check the pot.", Party = "Open house on the steps · $60", PartyLine = "They sat all the way down the lane, one step each. The wine went down by hand." },
+            new EuroHome { Key = "hbanje", Name = "Vila Argentina", Land = "dubrovnik", Where = "Dubrovnik, above Banje", What = "White villa over the beach, facing the walls", Price = 13600000, Style = "croatian", No = 1,
+                About = "Presidents, film stars and one deposed king slept here. The bathroom has the best view of the old town that money can buy, and it did.",
+                Buy = "The king's room, please.", Night = "The walls are lit gold and the boats are all pointing the same way...", Morning = "Dobro jutro! It's flat calm. You could walk to Lokrum. Swim to Lokrum.", Dish = "Grill a dentex", DishLine = "Olive oil, garlic, parsley, a branch of rosemary for a brush.", Party = "Terrace party over the sea · $60", PartyLine = "Somebody jumped off the terrace with a glass in their hand. Not a drop went missing." },
+            new EuroHome { Key = "hlapad", Name = "Vila Orsula", Land = "dubrovnik", Where = "Dubrovnik, on the Gruž waterfront", What = "Captain's summer house on the harbor", Price = 3700000, Style = "croatian", No = 2,
+                About = "The old captains built out here to get away from the town. You can tie a boat up nearly at the front door.",
+                Buy = "Where do I tie up the boat?", Night = "Ropes creaking. A ferry's in from the islands, all its lights on...", Morning = "Dobro jutro! The fish market's open. The good ones are gone by eight.", Dish = "Bake octopus under the bell", DishLine = "Iron lid, embers on top, two hours. Nobody lifts it early. Nobody.", Party = "Fish supper on the quay · $60", PartyLine = "A ferry captain blew his horn at you all night. He wanted to come." },
             new EuroHome { Key = "burj", Name = "Burj Khalifa, floor 108", Land = "dubai", Where = "Dubai, in the tallest building there is", What = "Corner residence above the clouds", Price = 62000000, Style = "dubai", No = 0,
                 About = "In summer the sun sets twice: once for the street, and once for you, four minutes later. On foggy mornings only eleven roofs stick out, and they're all lower than your kitchen.",
                 Buy = "I'll take the one above the weather.", Night = "The fountain, very small, very far down...", Morning = "Good morning! The clouds are doing the street today.", Dish = "Cook saffron rice with lamb", DishLine = "Seven spices. The eighth is patience.", Party = "Watch the second sunset · $60", PartyLine = "Everyone ran for the elevator to see it again. It worked." },
@@ -714,6 +723,37 @@ namespace PocketPet
                 {
                     new Dish { Name = "Freddo espresso, and three hours", Cost = 4, Minutes = 20, Gain = 6, Too = 26, Sit = true, Line = "You don't drink it, you own the table with it. One coffee is worth one chair until sunset.", Done = "It's still not finished. That's correct." },
                     new Dish { Name = "Greek coffee, read afterwards", Cost = 3, Minutes = 10, Gain = 4, Too = 22, Sit = true, Line = "Turn the cup over. She looks in it for a long time and says: a trip. You're on a trip. She's never wrong." },
+                },
+            },
+            ["croatia"] = new Dictionary<string, Dish[]>
+            {
+                ["burek"] = new[]
+                {
+                    new Dish { Name = "Burek with cheese, off the tray", Cost = 3, Minutes = 5, Gain = 34, Too = 16, Sit = false, Line = "Cut with scissors, weighed, wrapped in paper that's see-through before you reach the door.", Done = "There's yogurt with it. There's always yogurt with it." },
+                },
+                ["cevapi"] = new[]
+                {
+                    new Dish { Name = "Ten ćevapi and too much onion", Cost = 9, Minutes = 8, Gain = 46, Too = 22, Sit = true, Line = "Little grilled sausages in warm bread. The red stuff is ajvar. Put the red stuff on everything.", Done = "You said ten was too many. There are none left." },
+                    new Dish { Name = "Black risotto", Cost = 16, Minutes = 14, Gain = 44, Too = 26, Sit = true, Line = "Cuttlefish ink. Don't smile at anyone for an hour." },
+                },
+                ["skampi"] = new[]
+                {
+                    new Dish { Name = "Scampi alla buzara", Cost = 24, Minutes = 18, Gain = 48, Too = 32, Sit = true, Line = "Garlic, wine, breadcrumbs and your hands. The napkin's a bib. Everybody's wearing one.", Done = "The bread was for the sauce. You see that now." },
+                    new Dish { Name = "Oysters from Ston, one lemon", Cost = 18, Minutes = 8, Gain = 26, Too = 30, Sit = true, Line = "They were in the sea at breakfast, thirty miles up the road. The Emperor used to have them sent." },
+                },
+                ["rozata"] = new[]
+                {
+                    new Dish { Name = "Rozata, the wobbly one", Cost = 6, Minutes = 6, Gain = 24, Too = 28, Sit = true, Line = "Custard, caramel, and a rose liqueur that only this town makes." },
+                    new Dish { Name = "Candied orange peel, a paper cone", Cost = 4, Minutes = 3, Gain = 16, Too = 20, Sit = false, Line = "Arancini. They boil the peel for three days so that nothing gets thrown away." },
+                },
+                ["sladoled"] = new[]
+                {
+                    new Dish { Name = "Two scoops, bitter orange and fig", Cost = 4, Minutes = 4, Gain = 16, Too = 26, Sit = false, Line = "It's melting. Everything you own is about to smell of figs." },
+                },
+                ["kava"] = new[]
+                {
+                    new Dish { Name = "Kava s mlijekom, one hour", Cost = 3, Minutes = 20, Gain = 6, Too = 26, Sit = true, Line = "Coffee isn't a drink here, it's an appointment. Yours is with the street.", Done = "Two people you don't know sat down. Now you know them." },
+                    new Dish { Name = "Bevanda, red wine and water", Cost = 4, Minutes = 10, Gain = 6, Too = 24, Sit = true, Line = "Half wine, half water. The old men will tell you which half goes in first. All of them, differently." },
                 },
             },
             ["iceland"] = new Dictionary<string, Dish[]>

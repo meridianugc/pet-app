@@ -30,6 +30,7 @@ namespace PocketPet
                 case "swiss": { var g = StyleOf("german", new[] { 3, 5, 6, 7 }[k % 4]); g.Roof = Surf.Get(k < 2 ? "shingle" : "slabs", "#565C62"); g.Sign = "#C8202E"; return g; }
                 case "czech": { var g = StyleOf("german", new[] { 6, 1, 0, 3 }[k % 4]); g.Sign = "#1F4E9A"; return g; }
                 case "norwegian": { var g = StyleOf("london", new[] { 2, 4, 1, 3 }[k % 4]); g.Sign = "#1F3F6E"; return g; }
+                case "croatian": { var g = StyleOf("spanish", new[] { 4, 1, 0 }[k % 3]); g.Sign = "#C8322E"; return g; }
                 case "greek": { var g = StyleOf("spanish", new[] { 1, 4, 0 }[k % 3]); g.Sign = "#1F5FA8"; return g; }
                 case "icelandic": { var g = StyleOf("london", new[] { 4, 2, 1 }[k % 3]); g.Sign = "#02529C"; return g; }
                 case "finnish": { var g = StyleOf("london", new[] { 2, 1, 4 }[k % 3]); g.Sign = "#0B3C8C"; return g; }

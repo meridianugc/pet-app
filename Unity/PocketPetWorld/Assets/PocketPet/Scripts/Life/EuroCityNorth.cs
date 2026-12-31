@@ -16,11 +16,6 @@ namespace PocketPet
             var leaf = M("#3F6A3A", 0.1f); k.Cyl(M("#D8D4CA", 0.3f), P(x, y, z), 0.36f, 0.7f, 12, true, 0.5f, 0.44f); k.Tube(wood, P(x, y + 0.6f, z), P(x + 0.05f, y + 1.7f, z), 0.045f, 5); for (int i = 0; i < 6; i++) { float a = i * 2.2f; k.Dome(leaf, P(x + Mathf.Cos(a) * 0.3f, y + 1.35f + i * 0.14f, z + Mathf.Sin(a) * 0.3f), 0.36f, 0.42f, 7, 3); k.Dome(leaf, P(x + Mathf.Cos(a + 1) * 0.2f, y + 1.25f + i * 0.12f, z + Mathf.Sin(a + 1) * 0.2f), 0.42f, 0.3f, 7, 2); } SolidPoly(x, z, 0.45f, 8, 0);
         }
         protected override bool FineFloor => true;
-        /// Trees scattered in a ring, as Grove does, but never in a house, on a path or on a hilltop square.
-        protected void Woods(float x, float z, float from, float to, int n, int seed, System.Func<float, float, bool> open, params Town.EuroPlant[] kinds)
-        {
-            var r = new System.Random(seed); for (int i = 0; i < n; i++) { float a = (float)r.NextDouble() * Mathf.PI * 2, d = Mathf.Lerp(from, to, Mathf.Sqrt((float)r.NextDouble())), tx = x + Mathf.Cos(a) * d, tz = z + Mathf.Sin(a) * d; var g = Ground; if (tx < g.xMin + 6 || tx > g.xMax - 6 || tz < g.yMin + 6 || tz > g.yMax - 6 || City.Contains(new Vector2(tx, tz)) || IsWet(Rect.MinMaxRect(tx - 3, tz - 3, tx + 3, tz + 3)) || NearWay(tx, tz, 7) || open != null && !open(tx, tz)) continue; bool house = false; foreach (var b in built) if (tx > b.xMin - 3.5f && tx < b.xMax + 3.5f && tz > b.yMin - 3.5f && tz < b.yMax + 3.5f) { house = true; break; } if (!house) Trees(kinds[i % kinds.Length], 8 + i % 4, tx, tz); }
-        }
 
         /// After HillsBegin(): the south's materials first, since the helpers use them, and then the north's own over them.
         protected void NordBegin(string stoneHex, string roofHex, string seaHex)

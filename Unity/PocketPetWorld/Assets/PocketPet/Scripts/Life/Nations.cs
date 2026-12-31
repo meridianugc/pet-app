@@ -27,6 +27,7 @@ namespace PocketPet
             new Nation { Id = "norway", Name = "Norway", Own = "Norge", Main = "oslo", Air = "oslo", Flag = "x:#BA0C2F,#F4F4F0", Fly = "NL", Hello = "Velkommen til Norge!", Paint = Jet.Nordlys },
             new Nation { Id = "finland", Name = "Finland", Own = "Suomi", Main = "helsinki", Air = "helsinki", Flag = "x:#F6F6F4,#0B3C8C", Fly = "SN", Hello = "Tervetuloa Suomeen!", Paint = Jet.Sinilintu },
             new Nation { Id = "greece", Name = "Greece", Own = "Ελλάδα", Main = "athens", Air = "athens", Flag = "g:#1F5FA8,#FFFFFF", Fly = "AT", Hello = "Καλώς ήρθατε!", Paint = Jet.Meltemi },
+            new Nation { Id = "croatia", Name = "Croatia", Own = "Hrvatska", Main = "dubrovnik", Air = "dubrovnik", Flag = "h:#E0202A,#FFFFFF,#1F3F8E", Fly = "JB", Hello = "Dobro došli!", Paint = Jet.Galeb },
             new Nation { Id = "iceland", Name = "Iceland", Own = "Ísland", Main = "reykjavik", Air = "reykjavik", Flag = "x:#02529C,#DC1E35", Fly = "LU", Hello = "Velkomin til Íslands!", Paint = Jet.Lundi },
             new Nation { Id = "france", Name = "France", Own = "France", Main = "paris", Air = "paris", Flag = "v:#1F3F8F,#FFFFFF,#E1343F", Fly = "HX", Hello = "Bienvenue !", Paint = Jet.Hexagone },
             new Nation { Id = "uk", Name = "United Kingdom", Own = "United Kingdom", Main = "london", Air = "london", Flag = "u:#1B2F6B,#FFFFFF,#C8102E", Fly = "AL", Hello = "Welcome!", Paint = Jet.Albion },
@@ -222,6 +223,13 @@ namespace PocketPet
                 Departures = "ΑΝΑΧΩΡΗΣΕΙΣ", Arrivals = "ΑΦΙΞΕΙΣ", Gates = "ΠΥΛΕΣ", Security = "ΕΛΕΓΧΟΣ", Passport = "ΔΙΑΒΑΤΗΡΙΑ", Baggage = "ΑΠΟΣΚΕΥΕΣ", Exit = "ΕΞΟΔΟΣ",
                 Coffee = "Καφέ Καλντέρα", Food = "Φάβα & Σία", Bar = "Bar Ηφαίστειο", Duty = "Κρασί & Κάπαρη", Lounge = "Αίθουσα Θήρα",
                 OutsideA = Jet.Meltemi, OutsideB = Jet.Lundi,
+            } },
+            new Port { Land = "dubrovnik", Name = "Dubrovnik", Code = "DBV", Style = new Workplace.AirStyle
+            {
+                Name = "DUBROVNIK", Code = "DBV", Floor = "#E3DAC6", Accent = "#C8322E", Accent2 = "#E0702A", Wall = "#F4F0E4",
+                Departures = "ODLASCI", Arrivals = "DOLASCI", Gates = "IZLAZI", Security = "KONTROLA", Passport = "PUTOVNICE", Baggage = "PRTLJAGA", Exit = "IZLAZ",
+                Coffee = "Kava Stradun", Food = "Burek & Sin", Bar = "Bar Bura", Duty = "Vino & Lavanda", Lounge = "Salon Ragusa",
+                OutsideA = Jet.Galeb, OutsideB = Jet.Meltemi,
             } },
             new Port { Land = "dubai", Name = "Dubai International", Code = "DXB", Style = new Workplace.AirStyle
             {

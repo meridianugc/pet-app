@@ -39,7 +39,7 @@ namespace PocketPet
         static readonly Rect KollR = Rect.MinMaxRect(540, 470, 730, 640), SlottR = Rect.MinMaxRect(-500, 20, -380, 122), FortR = Rect.MinMaxRect(-16, -528, 72, -448), MonoR = Rect.MinMaxRect(-700, 278, -624, 346), EkeR = Rect.MinMaxRect(780, -460, 900, -200);
         protected override float Hills(float x, float z)
         {
-            float h = Mathf.Max(Hump(KollR, Koll, 120, 150, 125, 140, x, z), Hump(SlottR, Slott, 90, 76, 80, 80, x, z)); h = Mathf.Max(h, Hump(FortR, Fort, 22, 22, 24, 50, x, z)); h = Mathf.Max(h, Hump(MonoR, Mono, 24, 24, 24, 24, x, z)); return Mathf.Max(h, Hump(EkeR, 44, 90, 60, 160, 170, x, z));
+            float h = Mathf.Max(Hump(KollR, Koll, 120, 150, 125, 140, x, z), Hump(SlottR, Slott, 90, 76, 80, 80, x, z)); h = Mathf.Max(h, Hump(FortR, Fort, 16, 22, 24, 50, x, z)); h = Mathf.Max(h, Hump(MonoR, Mono, 24, 24, 24, 24, x, z)); return Mathf.Max(h, Hump(EkeR, 44, 90, 60, 160, 170, x, z));
         }
         static bool Paved(float x, float z)
         {

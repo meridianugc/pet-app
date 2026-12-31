@@ -43,7 +43,7 @@ namespace PocketPet
             public int Index(float x, float z) { int cx = Mathf.FloorToInt((x - Area.xMin) / C), cz = Mathf.FloorToInt((z - Area.yMin) / C); return cx < 0 || cz < 0 || cx >= W || cz >= H ? -1 : cz * W + cx; }
 
             /// The ground there, or the top of a wall-walk that is solid all the way down.
-            static float Top(Abroad.Land land, float x, float z) { float y = Abroad.H(x, z); foreach (var d in land.Decks) if (d.Solidly(x, z) && d.Over(x, z, out _, out _, out float h) && h > y) y = h; return y; }
+            static float Top(Abroad.Land land, float x, float z) { float y = Abroad.H(x, z); foreach (var d in land.Decks) if (d.Solidly(x, z) && d.Over(x, z, out _, out _, out float h) && (h > y || d.Beach)) y = h; return y; }
 
             float Ground(float x, float z)
             {
@@ -161,7 +161,7 @@ namespace PocketPet
                     Vector3 a = pts[tri[t]], b = pts[tri[t + 1]], c = pts[tri[t + 2]]; if (float.IsNaN(a.x + b.x + c.x + a.z + b.z + c.z + a.y + b.y + c.y)) { Broken++; continue; }
                     if (Sheer) { Vector3 wa = a, wb = b, wc = c; wa.y += Ground(a.x, a.z); wb.y += Ground(b.x, b.z); wc.y += Ground(c.x, c.z); if (Steep(wa, wb, wc)) { Split(wa, wb, wc, what, 0); continue; } }
                     float lo = Mathf.Min(a.y, Mathf.Min(b.y, c.y)), hi = Mathf.Max(a.y, Mathf.Max(b.y, c.y));
-                    if (wet && lo < 1.5f && hi > -4) Fill(a, b, c, -4, 1.5f, Wet, wetTop);
+                    if (wet && lo < 1.5f && hi > -9) Fill(a, b, c, -9, 1.5f, Wet, wetTop);
                     else if (!wet && what == Seen && lo < Low && hi > -4) { var up = Vector3.Cross(b - a, c - a); if (Mathf.Abs(up.y) > 0.5f * up.magnitude) Fill(a, b, c, -4, Low, 0, landTop); }
                     if (lo < High && hi > Low) Fill(a, b, c, Low, High, what);
                     if (decks && (hi > -6 || a.x < Mtn.East) && lo < 40 && what == Seen) RailMarks(a, b, c);      // in a tunnel the ground is the mountain over it
@@ -207,7 +207,7 @@ namespace PocketPet
                     for (int cx = a0; cx <= a1; cx++)
                     {
                         int i = cz * W + cx;
-                        if (!float.IsNaN(level)) { float o = level - Ground(Area.xMin + (cx + 0.5f) * C, z); if (o > -4 && o < Deep) { See[i] |= what; sbyte w = (sbyte)Mathf.Clamp(Mathf.RoundToInt(o * 20), -127, 127); if (w > tops[i]) tops[i] = w; } continue; }
+                        if (!float.IsNaN(level)) { float o = level - Ground(Area.xMin + (cx + 0.5f) * C, z); if (o > (what == Wet ? -9 : -4) && o < Deep) { See[i] |= what; sbyte w = (sbyte)Mathf.Clamp(Mathf.RoundToInt(o * 20), -127, 127); if (w > tops[i]) tops[i] = w; } continue; }
                         See[i] |= what; if (!flat) continue;
                         float x = Area.xMin + (cx + 0.5f) * C, y = Mathf.Clamp(v0.y - (up.x * (x - v0.x) + up.z * (z - v0.z)) / up.y, low, high); sbyte t = (sbyte)Mathf.Clamp(Mathf.RoundToInt(y * 20), -127, 127); if (t > tops[i]) tops[i] = t;
                     }

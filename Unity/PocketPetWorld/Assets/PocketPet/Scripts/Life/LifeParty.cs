@@ -54,7 +54,7 @@ namespace PocketPet
                 bool show = bar / 8 % 2 == 1; if (partyLasers[i].gameObject.activeSelf != show) partyLasers[i].gameObject.SetActive(show); if (show) partyLasers[i].localRotation = Quaternion.Euler(8 + 7 * Mathf.Sin(beat * 0.4f + i), (i - (partyLasers.Count - 1) / 2f) * 13 + 24 * Mathf.Sin(beat * 0.25f), 0);
             }
             // Stand still on the floor a moment and your body finds the beat.
-            bool floor = !InCar && Mathf.Abs(me.x - q.Mid.x) < q.W && Mathf.Abs(me.z - q.Mid.z) < q.D && Mathf.Abs(me.y - q.Mid.y) < 3; partyStill = floor && Flat(me - partyLast).sqrMagnitude < 0.0004f ? partyStill + Time.deltaTime : 0; partyLast = me; partyDance = partyStill > 1.6f;
+            bool floor = !InCar && Mathf.Abs(me.x - q.Mid.x) < q.W && Mathf.Abs(me.z - q.Mid.z) < q.D && Mathf.Abs((Rooftops.Aloft ? me.y : SandFeet.Feet) - q.Mid.y) < 3; partyStill = floor && Flat(me - partyLast).sqrMagnitude < 0.0004f ? partyStill + Time.deltaTime : 0; partyLast = me; partyDance = partyStill > 1.6f;
             if (partyDance && youGroove.Now == Groove.Mode.Off) { youGroove.Now = Groove.Mode.Dance; youGroove.Style = Save.day % 6; youGroove.Energy = 0.8f; }
             return true;
         }

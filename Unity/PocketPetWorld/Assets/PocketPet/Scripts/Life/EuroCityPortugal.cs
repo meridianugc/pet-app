@@ -105,6 +105,11 @@ namespace PocketPet
         {
             int n = 0, made = 0; for (float x = x0; x < x1; x += each) for (float z = z0; z < z1; z += each) { n++; float cx = x + (n * 7 % 5 - 2) * 0.6f, cz = z + (n * 11 % 5 - 2) * 0.6f; if (NearWay(cx, cz, 11.6f) || OnPad(cx, cz, 9) || Built(cx, cz)) continue; float a = Height(cx - 6, cz - 6), b = Height(cx + 6, cz - 6), c = Height(cx - 6, cz + 6), d = Height(cx + 6, cz + 6), lo = Mathf.Min(Mathf.Min(a, b), Mathf.Min(c, d)), hi = Mathf.Max(Mathf.Max(a, b), Mathf.Max(c, d)); if (hi - lo > 6.4f) continue; float w = 5.4f + n % 3 * 0.5f, dd = 5.2f + n % 4 * 0.5f; House(cx - w, cz - dd, cx + w, cz + dd, look, 2 + (n * 5 + seed) % 5 / 2, seed + n, 15, -1, false); built.Add(Rect.MinMaxRect(cx - w, cz - dd, cx + w, cz + dd)); if (++made % 5 == 0) yield return null; }
         }
+        /// Trees scattered in a ring, as Grove does, but never in a house, on a path or on a hilltop square.
+        protected void Woods(float x, float z, float from, float to, int n, int seed, System.Func<float, float, bool> open, params Town.EuroPlant[] kinds)
+        {
+            var r = new System.Random(seed); for (int i = 0; i < n; i++) { float a = (float)r.NextDouble() * Mathf.PI * 2, d = Mathf.Lerp(from, to, Mathf.Sqrt((float)r.NextDouble())), tx = x + Mathf.Cos(a) * d, tz = z + Mathf.Sin(a) * d; var g = Ground; if (tx < g.xMin + 6 || tx > g.xMax - 6 || tz < g.yMin + 6 || tz > g.yMax - 6 || City.Contains(new Vector2(tx, tz)) || IsWet(Rect.MinMaxRect(tx - 3, tz - 3, tx + 3, tz + 3)) || NearWay(tx, tz, 7) || open != null && !open(tx, tz)) continue; bool house = false; foreach (var b in built) if (tx > b.xMin - 3.5f && tx < b.xMax + 3.5f && tz > b.yMin - 3.5f && tz < b.yMax + 3.5f) { house = true; break; } if (!house) Trees(kinds[i % kinds.Length], 8 + i % 4, tx, tz); }
+        }
         /// A stone stair up the outside of a hill, with landings where it turns: half its width, then x, height, z for every corner. Both ends stand on the ground.
         protected void Stairway(Material m, float half, params float[] xyz)
         {
@@ -119,9 +124,9 @@ namespace PocketPet
         /// A beach on a coast that looks west, from the quay down into the water, with a rope between posts where the waves start and rocks at both ends.
         protected void Strand(float z0, float z1, float coast, float low, string name)
         {
-            { var d = new Abroad.Deck { Name = name, Half = (z1 - z0) / 2 }; d.P.Add(P(coast + 1, 0, (z0 + z1) / 2)); d.P.Add(P(coast - 14, low + 0.1f, (z0 + z1) / 2)); L.Decks.Add(d.Close()); }
+            { var d = new Abroad.Deck { Name = name, Beach = true, Fill = true, Half = (z1 - z0) / 2 }; d.P.Add(P(coast + 1, 0, (z0 + z1) / 2)); d.P.Add(P(coast - 14, low + 0.1f, (z0 + z1) / 2)); L.Decks.Add(d.Close()); }
             for (float z = z0; z < z1 - 0.1f; z += 17) { float e = Mathf.Min(z1, z + 17); var k = K(coast - 7, z + 8); k.Face(sand, P(coast, 0, z), P(coast - 9, low * 0.6f, z), P(coast - 9, low * 0.6f, e), P(coast, 0, e), Vector2.one * 0.2f); k.Face(wet, P(coast - 9, low * 0.6f, z), P(coast - 24, low - 1, z), P(coast - 24, low - 1, e), P(coast - 9, low * 0.6f, e), Vector2.one * 0.2f); }
-            for (float z = z0; z < z1 - 0.1f; z += 4) { float e = Mathf.Min(z1, z + 4), y = low + 0.05f, x = coast - 13; var k = K(x, z + 2); k.Cyl(white, P(x, y - 0.6f, z), 0.07f, 1.6f, 6); k.Cyl(M("#C8322E"), P(x, y + 0.7f, z), 0.075f, 0.16f, 6); foreach (float h in new[] { 0.35f, 0.85f }) { k.Tube(cream, P(x, y + h, z), P(x, y + h - 0.07f, (z + e) / 2), 0.03f, 4, false); k.Tube(cream, P(x, y + h - 0.07f, (z + e) / 2), P(x, y + h, e), 0.03f, 4, false); } Solid(x - 0.15f, z, x + 0.15f, e); }
+            for (float z = z0; z < z1 - 0.1f; z += 4) { float e = Mathf.Min(z1, z + 4), y = low + 0.05f, x = coast - 13; var k = K(x, z + 2); k.Cyl(white, P(x, y - 0.6f, z), 0.07f, 2, 6); k.Cyl(M("#C8322E"), P(x, y + 1.1f, z), 0.075f, 0.16f, 6); foreach (float h in new[] { 0.5f, 1.25f }) { k.Tube(cream, P(x, y + h, z), P(x, y + h - 0.07f, (z + e) / 2), 0.03f, 4, false); k.Tube(cream, P(x, y + h - 0.07f, (z + e) / 2), P(x, y + h, e), 0.03f, 4, false); } Solid(x - 0.15f, z, x + 0.15f, e); }
             foreach (float z in new[] { z0 - 1, z1 + 1 }) { for (int i = 0; i < 26; i++) { float x = coast - i * 0.6f; K(coast - 7, z).Dome(slate, P(x, Mathf.Lerp(-0.4f, low - 0.5f, i / 25f), z + (z < z0 ? 0.45f : -0.45f) + Mathf.Sin(i * 2.1f) * 0.3f), 1.7f + i % 3 * 0.25f, 2.7f + i % 4 * 0.4f, 9, 4); } Solid(coast - 16, z - 1.2f, coast + 0.6f, z + 1.2f); }
         }
         /// Paper flags and paper balloons with a candle in them, on a string from one side of a square to the other.

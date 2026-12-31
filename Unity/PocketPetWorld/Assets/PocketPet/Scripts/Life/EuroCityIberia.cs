@@ -112,7 +112,7 @@ namespace PocketPet
         protected void Parked(float x, float z, float yaw, string body, string coat) { Carriage(x, z, yaw, body, coat); Slant(At(x, z, yaw), -0.85f, 0.85f, -2.6f, 3.8f); }
 
         /// A solid that follows a wall standing at an angle: Site.Solid would block the whole box round it.
-        protected void Slant(Site s, float u0, float u1, float v0, float v1) { Vector2 F(float u, float v) { var p = s.W(u, 0, v) - P(0, 0, 0); return new Vector2(p.x, p.z); } SolidShape(new[] { F(u0, v0), F(u1, v0), F(u1, v1), F(u0, v1) }, 0.5f); }
+        protected void Slant(Site s, float u0, float u1, float v0, float v1, float step = 0.5f) { Vector2 F(float u, float v) { var p = s.W(u, 0, v) - P(0, 0, 0); return new Vector2(p.x, p.z); } SolidShape(new[] { F(u0, v0), F(u1, v0), F(u1, v1), F(u0, v1) }, step); }
 
         /// A little market stand with a striped cloth: old things on it, or whatever you hand in.
         protected void Stand(float x, float z, float yaw, string cloth, int seed)

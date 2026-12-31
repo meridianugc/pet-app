@@ -53,9 +53,16 @@ namespace PocketPet
             d = Off(Rect.MinMaxRect(HX0 - Walk, HZ0 - Walk, HX1 + Walk, HZ1 + Walk), x, z); return d >= Foot ? 0 : under * (1 - Ease(d / Foot));
         }
         static float Rough(float x, float z) => Mathf.Sin(x * 0.012f + z * 0.008f + 2) * 0.5f + Mathf.Sin(x * 0.027f - z * 0.019f) * 0.3f + Mathf.Sin(z * 0.041f + x * 0.013f) * 0.2f;
+        /// The slope is dug away beside the ramp up to the gate, or the grass would lie over its lower end.
+        static float ByRamp(float x, float z)
+        {
+            if (x < 290 || x > 376 || z < -44 || z > 170) return 1e6f; float best = 1e6f; for (int i = 0; i + 1 < RampLine.Length; i++) { Vector3 a = RampLine[i], b = RampLine[i + 1]; float dx = b.x - a.x, dz = b.z - a.z, t = Mathf.Clamp01(((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz)), ex = x - a.x - dx * t, ez = z - a.z - dz * t, off = Mathf.Sqrt(ex * ex + ez * ez); best = Mathf.Min(best, Mathf.Max(0, Mathf.Lerp(a.y, b.y, t) - 0.5f) + Mathf.Max(0, off - 11) * 0.9f); }
+            return best;
+        }
+        static readonly Vector3[] RampLine = { new Vector3(300, 0, -24), new Vector3(336, 0, -14), new Vector3(341, 5.4f, 20), new Vector3(347, 13.4f, 68), new Vector3(351, 21.2f, 112) };
         protected override float Hills(float x, float z)
         {
-            float h = Hill0(x, z); if (h > 0) return h; float far = Mathf.Max(Soft(770, 920, x), Soft(-560, -700, z) * Soft(330, 460, x)) * Soft(-890, -800, z); return far <= 0 ? 0 : far * (26 + 20 * Rough(x, z));
+            float h = Hill0(x, z); if (h > 0) return Mathf.Min(h, ByRamp(x, z)); float far = Mathf.Max(Soft(770, 920, x), Soft(-560, -700, z) * Soft(330, 460, x)) * Soft(-890, -800, z); return far <= 0 ? 0 : far * (26 + 20 * Rough(x, z));
         }
         protected override Material Cover(float x, float z, float slope)
         {
@@ -90,18 +97,23 @@ namespace PocketPet
             var d = b - a; float len = d.magnitude; d /= len; var n = new Vector2(-d.y, d.x); int steps = Mathf.Max(1, Mathf.CeilToInt(len / 8)); float most = 0;
             for (int i = 0; i < steps; i++)
             {
-                float t0 = i / (float)steps, t1 = (i + 1f) / steps; var p = a + d * len * t0; var q = a + d * len * t1; float y0 = Mathf.Lerp(ha, hb, t0), y1 = Mathf.Lerp(ha, hb, t1); float G0(Vector2 o) => Mathf.Min(Height(o.x + n.x * 3, o.y + n.y * 3), Height(o.x + n.x, o.y + n.y)) - 1.2f; float g0 = G0(p), g1 = G0(q), o0 = (y0 - g0) * 0.09f, o1 = (y1 - g1) * 0.09f; most = Mathf.Max(most, Mathf.Max(o0, o1)); Vector3 V(Vector2 o, float y, float off) => P(o.x + n.x * off, y, o.y + n.y * off); var k = K((p.x + q.x) / 2 + n.x, (p.y + q.y) / 2 + n.y);
+                float t0 = i / (float)steps, t1 = (i + 1f) / steps; var p = a + d * len * t0; var q = a + d * len * t1; float y0 = Mathf.Lerp(ha, hb, t0), y1 = Mathf.Lerp(ha, hb, t1); float g0 = WallFoot(p, n), g1 = WallFoot(q, n), o0 = (y0 - g0) * 0.09f, o1 = (y1 - g1) * 0.09f; most = Mathf.Max(most, Mathf.Max(o0, o1)); Vector3 V(Vector2 o, float y, float off) => P(o.x + n.x * off, y, o.y + n.y * off); var k = K((p.x + q.x) / 2 + n.x, (p.y + q.y) / 2 + n.y);
                 k.Face(fort, V(q, g1, o1), V(q, y1 - 0.5f, 0), V(p, y0 - 0.5f, 0), V(p, g0, o0), Vector2.one * 0.25f); k.Tube(fortDark, V(p, y0 - 0.55f, 0.02f), V(q, y1 - 0.55f, 0.02f), 0.24f, 7, false); void Block(float s0, float s1, float up) { var m = p + (q - p) * (s0 + s1) / 2; float y = Mathf.Lerp(y0, y1, (s0 + s1) / 2), l = (q - p).magnitude * (s1 - s0); var dir = new Vector3(q.x - p.x, y1 - y0, q.y - p.y); k.Box(fort, P(m.x - n.x * 0.45f, y + (up - 0.5f) / 2, m.y - n.y * 0.45f), new Vector3(0.9f, up + 0.5f, l / Mathf.Max(0.5f, new Vector2(dir.x, dir.z).magnitude) * dir.magnitude + 0.02f), Quaternion.LookRotation(dir), Vector2.one * 0.3f, true, true); }
                 if (guns && steps > 1 && i % 2 == 0) { Block(0, 0.42f, 1.2f); Block(0.42f, 0.58f, 0.62f); Block(0.58f, 1, 1.2f); } else Block(0, 1, 1.2f);
             }
-            var c = (a + b) / 2; float yaw = Mathf.Atan2(-n.x, -n.y) * Mathf.Rad2Deg; if (Mathf.Abs(n.x) > 0.9999f) { float x0 = a.x + n.x * most, x1 = a.x - n.x * 0.95f; Solid(Mathf.Min(x0, x1), Mathf.Min(a.y, b.y), Mathf.Max(x0, x1), Mathf.Max(a.y, b.y)); } else if (Mathf.Abs(n.y) > 0.9999f) { float z0 = a.y + n.y * most, z1 = a.y - n.y * 0.95f; Solid(Mathf.Min(a.x, b.x), Mathf.Min(z0, z1), Mathf.Max(a.x, b.x), Mathf.Max(z0, z1)); } else Slant(At(c.x, c.y, yaw), -len / 2, len / 2, -most, 0.95f);
+            var c = (a + b) / 2; float yaw = Mathf.Atan2(-n.x, -n.y) * Mathf.Rad2Deg; if (Mathf.Abs(n.x) > 0.9999f) { float x0 = a.x + n.x * most, x1 = a.x - n.x * 0.95f; Solid(Mathf.Min(x0, x1), Mathf.Min(a.y, b.y), Mathf.Max(x0, x1), Mathf.Max(a.y, b.y)); } else if (Mathf.Abs(n.y) > 0.9999f) { float z0 = a.y + n.y * most, z1 = a.y - n.y * 0.95f; Solid(Mathf.Min(a.x, b.x), Mathf.Min(z0, z1), Mathf.Max(a.x, b.x), Mathf.Max(z0, z1)); } else Slant(At(c.x, c.y, yaw), -len / 2, len / 2, -most * 0.75f, 0.95f, Mathf.Abs(n.y) > 0.9f ? 0.2f : 0.4f);
         }
 
         static Vector2 Turned(Vector2 dir, float u, float v) => new Vector2(dir.y, -dir.x) * u + dir * v;
+        float WallFoot(Vector2 o, Vector2 n) => Mathf.Min(Height(o.x + n.x * 5, o.y + n.y * 5), Mathf.Min(Height(o.x + n.x * 3, o.y + n.y * 3), Height(o.x + n.x, o.y + n.y))) - 1.4f;
         /// An arrowhead that sticks out of the wall, so that nobody can stand at its foot without somebody else looking at them. base points lie on the wall.
         void Bastion(string name, Vector2 mid, Vector2 dir, float y, float half, float reach, int guns)
         {
-            var p = new[] { mid + Turned(dir, -half, 0), mid + Turned(dir, -half - 1.6f, reach * 0.52f), mid + Turned(dir, 0, reach), mid + Turned(dir, half + 1.6f, reach * 0.52f), mid + Turned(dir, half, 0) }; for (int i = 0; i < 4; i++) Rampart(p[i], p[i + 1], y, y, true);
+            var p = new[] { mid + Turned(dir, -half, 0), mid + Turned(dir, -half - 1.6f, reach * 0.52f), mid + Turned(dir, 0, reach), mid + Turned(dir, half + 1.6f, reach * 0.52f), mid + Turned(dir, half, 0) }; for (int i = 0; i < 4; i++) Rampart(p[i], p[i + 1], y, y, true); for (int i = 1; i < 4; i++)
+            {
+                // The walls lean, so at a corner their feet stand apart: the stone between them.
+                Vector2 N(int j) { var d = (p[j + 1] - p[j]).normalized; return new Vector2(-d.y, d.x); } Vector2 n1 = N(i - 1), n2 = N(i), o = p[i]; float f1 = WallFoot(o, n1), f2 = WallFoot(o, n2), l1 = (y - f1) * 0.09f, l2 = (y - f2) * 0.09f; K(o.x + n1.x, o.y + n1.y).Tri(fort, P(o.x + n2.x * l2, f2, o.y + n2.y * l2), P(o.x, y - 0.5f, o.y), P(o.x + n1.x * l1, f1, o.y + n1.y * l1), new Vector2(0, f2) * 0.25f, new Vector2(0.5f, y) * 0.25f, new Vector2(1, f1) * 0.25f);
+            }
             // Its floor, the lawn in the middle, the cannons looking at a sea with no pirates in it, and a stone sentry box on the point.
             var c = mid + dir * reach * 0.4f; var k = K(c.x, c.y); var pts = new List<Vector2>(p); pts.Insert(0, mid + Turned(dir, -half, -5)); pts.Add(mid + Turned(dir, half, -5)); for (int i = 1; i + 1 < pts.Count; i++) k.Tri(slabG, P(pts[0].x, y + 0.03f, pts[0].y), P(pts[i].x, y + 0.03f, pts[i].y), P(pts[i + 1].x, y + 0.03f, pts[i + 1].y), pts[0] * 0.3f, pts[i] * 0.3f, pts[i + 1] * 0.3f);
             var deck = new Abroad.Deck { Fill = true, Shape = pts.ConvertAll(o => new Vector2(OX + o.x, OZ + o.y)), Name = name, Half = half + 2 }; var d0 = mid - dir * 6; var d1 = mid + dir * reach; deck.P.Add(P(d0.x, y + 0.03f, d0.y)); deck.P.Add(P(d1.x, y + 0.03f, d1.y)); L.Decks.Add(deck.Close()); L.Map.Add((L.R(c.x - half, c.y - half, c.x + half, c.y + half), Shapes.Hex("#E3D3B0"), 2));

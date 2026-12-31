@@ -68,6 +68,7 @@ namespace PocketPet
             City("Reykjavik", "Reykjavík", "REYKJAVÍK", "reykjavik", "Iceland", -21.94f, 64.15f);      // no trains in the whole country: by air
             City("Athens", "Athens Larissa", "ΑΘΗΝΑ", "athens", "Greece", 23.72f, 37.98f);
             City("Santorini", "Santorini", "ΣΑΝΤΟΡΙΝΗ", "santorini", "Greece", 25.43f, 36.42f);      // by air, or by sea from Piraeus
+            City("Dubrovnik", "Dubrovnik", "DUBROVNIK", "dubrovnik", "Croatia", 18.09f, 42.65f);      // the railway was closed in 1976: by air
             City("Dubai", "Dubai", "DUBAI", "dubai", "Emirates", 55.27f, 25.2f);
             City("New York", "New York", "NEW YORK", "newyork", "USA", -73.98f, 40.75f);      // no trains to anywhere else: the rides are all underneath
             // The looks are named from A to B.
