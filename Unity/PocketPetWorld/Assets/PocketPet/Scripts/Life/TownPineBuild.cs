@@ -59,7 +59,7 @@ namespace PocketPet
         /// The working set for one building.
         class PineJob
         {
-            public Transform G; public Kit K = new Kit { Chart = true }, Glass = new Kit(); public SnowPile Snow = new SnowPile(); public PineBlock B; public PineFace[] F; public float W, D; public int Seed;
+            public Transform G; public Kit K = new Kit { Chart = true }, Glass = new Kit(); public SnowPile Snow = new SnowPile(); public PineBlock B; public PineFace[] F; public float W, D, Hall; public int Seed;
             public List<Action<Kit>> Near => B.Parts;
         }
 
@@ -76,6 +76,7 @@ namespace PocketPet
         /// solid: how high the building blocks the view all the way across its footprint.
         void ClosePine(PineJob j, float solid)
         {
+            if (parcel != null) { HoldPine(j, solid); return; }
             j.K.Build(j.G, "Building", true, true); j.Glass.Build(j.G, "Glass", false, true); j.Snow.Build(j.G, PineSnow, "Snow");
             if (j.B.Fit != null)
             {
@@ -865,7 +866,7 @@ namespace PocketPet
         /// stone chimneys, and a log canopy over the way in.
         void BigLodge(Vector3 front, float yaw, float w, float d, float h, string wallHex, string roofHex, string name, string signHex)
         {
-            var j = OpenPine(front, yaw, w, d, name); var k = j.K; var snow = j.Snow; int seed = j.Seed; float half = w / 2, hall = Mathf.Min(w * 0.34f, 17), hh = hall / 2; var F = j.F[0]; bool ski = d < 20;
+            var j = OpenPine(front, yaw, w, d, name); var k = j.K; var snow = j.Snow; int seed = j.Seed; float half = w / 2, hall = Mathf.Min(w * 0.34f, 17), hh = hall / 2; j.Hall = hall; var F = j.F[0]; bool ski = d < 20;
             var stone = new PineWall("stone", "#857E74"); var log = new PineWall("log", "#8C5E3C"); var board = new PineWall("board", wallHex); var wood = Surf.Get("timber", "#6B4830", 0.7f); var peeled = Surf.Get("timber", "#9A6B42", 0.6f);
             var set = new PineTrimSet { Frame = wood, Sash = Pt("#2F4F3E", 0.4f), Boxes = true, Candle = true, Wreath = true, Shutter = null }; const float baseTop = 3.5f; int floors = ski ? 2 : 3; float eave = baseTop + (floors - 1) * 3.2f + 0.3f;
             PineDeck(k, j.G, F, -half, half, 3.4f, 0, Surf.Get("slabs", "#A39C90"));
