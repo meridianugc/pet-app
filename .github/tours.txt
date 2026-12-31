@@ -1,4 +1,3 @@
-europrague
-callrideslondon
-callridesprague
-callridestokyo
+eurosalzburg
+eurobudapest
+eurowarsaw
