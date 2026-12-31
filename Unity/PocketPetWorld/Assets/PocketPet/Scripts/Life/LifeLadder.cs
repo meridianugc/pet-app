@@ -35,7 +35,7 @@ namespace PocketPet
             upLast = me;
             if (!free || Leaping) { ladderNear = null; ladderPush = 0; return; }
             ladderScan -= Time.deltaTime;
-            if (ladderScan <= 0) { ladderScan = 0.1f; FindLadder(me); }
+            if (ladderScan <= 0) { ladderScan = You.Moving ? 0.04f : 0.1f; FindLadder(me); }
             // Walking into it for a moment gets you on too, except beside a door or where stairs and landings meet.
             bool into = ladderNear != null && ladderUp && !ladderNear.Stairs && ladderNear.Into == null && You.Moving && !You.OnPath && You.Current == null
                 && Mathf.Abs(Mathf.DeltaAngle(Quaternion.LookRotation(You.Heading).eulerAngles.y, ladderNear.Yaw)) < 28
@@ -43,7 +43,8 @@ namespace PocketPet
             // A long stair starts by itself when you walk toward it, from either end.
             if (!into && ladderNear != null && (ladderNear.Walk || ladderNear.Next != null || ladderNear.Prev != null) && You.Moving && !You.OnPath && You.Current == null) { var way = Flat(ladderUp ? ladderNear.B - ladderNear.A : ladderNear.A - ladderNear.B).normalized; into = Vector3.Dot(You.Heading.normalized, way) > 0.6f; }
             ladderPush = into ? ladderPush + Time.deltaTime : 0;
-            if (ladderPush > (ladderNear != null && ladderNear.Stairs ? 0.1f : 0.25f)) GetOn(ladderNear, ladderUp);
+            if (ladderPush > (ladderNear == null ? 0.25f : ladderNear.Walk ? 0 : ladderNear.Stairs ? 0.1f : 0.25f))      // running, you'd be past the top step in a tenth of a second
+                GetOn(ladderNear, ladderUp);
         }
 
         bool DoorBeside(Vector3 me)

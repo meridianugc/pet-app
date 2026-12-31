@@ -33,7 +33,7 @@ namespace PocketPet
         protected override Town.EuroPlant StreetTree => Its.Street; protected override Town.EuroPlant YardTree => Its.Yard; protected override (Town.EuroPlant a, Town.EuroPlant b, Town.EuroPlant c) Bank => (Its.BankA, Its.BankB, Its.BankA);
         protected override string TicketSign => Its.Ticket; protected override string CafeSign => Its.Cafe; protected override string Stairs => Its.Stair; protected override string[] Posters => Its.Posters; protected override string[] UpNames => Its.Ups; protected override string[] AcrossNames => Its.Acrosses;
         protected override string Flowers => Its.Flowers; protected override string[] StallNames => Its.Stalls; protected override Material Flat => roof; protected override Material Lead => iron;
-        protected const float Low = -1.3f; protected override float WaterY(float x, float z) => Low; protected override Material FarGround(float x, float z) => grass;
+        protected override float FineTo => 17; protected const float Low = -1.3f; protected override float WaterY(float x, float z) => Low; protected override Material FarGround(float x, float z) => grass;
         public Vector3 At3(float x, float y, float z) => new Vector3(Its.X + x, y, Its.Z + z);
         protected Material shingle, snowM, blueF, yellowF, greenF, blackG, cloth, field;
 
@@ -46,7 +46,7 @@ namespace PocketPet
 
         protected override void Plan()
         {
-            HillsBegin(); IberBegin(); MosqueBegin(); lime = EuroTex.Stone(Its.Light, 1.2f); limeD = EuroTex.Stone(Its.Dark, 1.1f); brickR = EuroTex.Brick(Its.Red); brickP = EuroTex.Brick("#BC8060"); granite = limeD; lioz = lime; copperG = M("#7FAE98", 0.35f); concrete = Surf.Get("concrete", "#B4AEA2", 1) ?? M("#B4AEA2", 0.1f); concreteD = Surf.Get("concrete", "#86807A", 1) ?? M("#86807A", 0.1f);
+            yards.Clear(); HillsBegin(); IberBegin(); MosqueBegin(); lime = EuroTex.Stone(Its.Light, 1.2f); limeD = EuroTex.Stone(Its.Dark, 1.1f); brickR = EuroTex.Brick(Its.Red); brickP = EuroTex.Brick("#BC8060"); granite = limeD; lioz = lime; copperG = M("#7FAE98", 0.35f); concrete = Surf.Get("concrete", "#B4AEA2", 1) ?? M("#B4AEA2", 0.1f); concreteD = Surf.Get("concrete", "#86807A", 1) ?? M("#86807A", 0.1f);
             plaster = Surf.Get("stucco", "#F2ECDE", 1) ?? M("#F2ECDE"); ochre = Surf.Get("stucco", "#DDB46A", 1) ?? M("#DDB46A"); bronze = M("#4E6256", 0.55f); mosaic = Surf.Get("mosaic", "#D9AE4E", 1) ?? gilt; redV = M("#A8202E", 0.35f); parquet = Surf.Get("planks", "#8A5E38", 1) ?? wood; field = Surf.Get("grass", "#A9AC58", 1, true) ?? grass; telha = Surf.Get("rooftile", Its.Roof, 1) ?? tileR; asph = Surf.Get("asphalt", "#565656", 1) ?? asphalt; azulejo = TilePattern(0); pretaP = Surf.Get("cobble", "#3A3C40", 1) ?? dark; slate = Surf.Get("rock", "#6E6860", 1) ?? rock; water = EuroTex.Water(Its.Water);
             shingle = Surf.Get("shingle", "#5A5048", 1) ?? wood; snowM = Surf.Get("snow", "#EEF3F6", 1) ?? white; blueF = M("#1F3F8E", 0.3f); yellowF = M("#F2C230", 0.3f); greenF = M("#2E6E4E", 0.3f); blackG = M("#23272B", 0.75f); cloth = M(Its.Awning, 0.1f);
             TowerCity.Towers.Clear(); TowerCity.Leaps.Clear(); TowerCity.LeapRings.Clear(); TowerCity.LeapDecks = null; TowerCity.LeapWet = "Cold, brown and moving. A man with a fishing rod looked at you, sighed, and held out the net.";
@@ -54,7 +54,7 @@ namespace PocketPet
             Take(-44, -74, 64, 14); Lay();
             if (South is (float r0, float r1, string over, string)) { if (r0 > -304) throw new Exception("river in the streets"); Graded(Road("Airport Road", Town.WayCountry, 9, true, 191, -296.2f, 191, r1 + 7.8f), 0, 0); Graded(Road("Airport Road II", Town.WayCountry, 9, true, Smooth(3, 191, r0 - 7.8f, 191, r0 - 60, 212, r0 - 180, 212, -996)), 0, 0); }
             else Graded(Road("Airport Road", Town.WayCountry, 9, true, Smooth(3, 191, -296.2f, 191, -420, 212, -560, 212, -996)), 0, 0);
-            Villages(); if (Its.Do.name != null && Its.Do.y < Height(Its.Do.x, Its.Do.z) + 5) Sight(Its.Do.name, Its.Do.x, Its.Do.z - 6, 0);
+            Villages(); Farms(); if (Its.Do.name != null && Its.Do.y < Height(Its.Do.x, Its.Do.z) + 5) Sight(Its.Do.name, Its.Do.x, Its.Do.z - 6, 0);
         }
         /// What else the plan holds: takes, water, pads, roads, districts, sights.
         protected abstract void Lay();
@@ -98,6 +98,7 @@ namespace PocketPet
         }
         IEnumerator Country()
         {
+            yield return Fields();
             int n = 0; foreach (var c in hamlets)
             {
                 n++; bool free = true; for (float x = -36; free && x <= 36; x += 6) for (float z = -32; free && z <= 32; z += 6) if (Built(c.x + x, c.y + z) || L.Hit(new Vector2(Its.X + c.x + x, Its.Z + c.y + z))) free = false; if (!free) continue;
@@ -111,16 +112,18 @@ namespace PocketPet
             }
             bool Open(float x, float z) { if (z < -870 || Kept(x, z, 4) || Mathf.Abs(x - SX) < 30 && z > SZ || OnPad(x, z, 3) || Height(x, z) < Low + 0.4f) return false; return !L.Hit(new Vector2(Its.X + x, Its.Z + z)); }
             // Woods in clumps, and a loose belt round the town.
-            for (int i = 0; i < 9; i++) { float a = (i + Hash(i, Its.Z) * 0.6f) * 40 * Mathf.Deg2Rad, far = 470 + Hash(Its.X, i) * 260; Woods(Mathf.Cos(a) * far, -60 + Mathf.Sin(a) * far, 4, 60 + Hash(i, 3.3f) * 60, 38, 7000 + i, Open, Its.BankA, Its.BankB, Its.Yard); if (i % 3 == 2) yield return null; }
-            Woods(0, -40, 380, 900, 150, 7020, Open, Its.Yard, Its.BankB, Its.BankA); yield return null;
+            for (int i = 0; i < 9; i++) { float a = (i + Hash(i, Its.Z) * 0.6f) * 40 * Mathf.Deg2Rad, far = 470 + Hash(Its.X, i) * 260; Woods(Mathf.Cos(a) * far, -60 + Mathf.Sin(a) * far, 4, 60 + Hash(i, 3.3f) * 60, 60, 7000 + i, Open, Its.BankA, Its.BankB, Its.Yard); if (i % 3 == 2) yield return null; }
+            Avenues(Open); Woods(0, -40, 380, 900, 260, 7020, Open, Its.Yard, Its.BankB, Its.BankA); yield return null;
         }
 
         // ---------- Small things ----------
 
         protected static float Hash(float a, float b) { float q = Mathf.Sin(a * 12.9898f + b * 78.233f) * 43758.547f; return q - Mathf.Floor(q); }
-        protected void Pave(float x0, float z0, float x1, float z1, Material m, float y = 0.014f) { int nx = Mathf.CeilToInt((x1 - x0) / 48), nz = Mathf.CeilToInt((z1 - z0) / 48); for (int i = 0; i < nx; i++) for (int j = 0; j < nz; j++) { float a = Mathf.Lerp(x0, x1, i / (float)nx), b = Mathf.Lerp(x0, x1, (i + 1f) / nx), c = Mathf.Lerp(z0, z1, j / (float)nz), d = Mathf.Lerp(z0, z1, (j + 1f) / nz); K((a + b) / 2, (c + d) / 2).Ground(m, L.R(a, c, b, d), y, 0.4f); } }
+        protected void Pave(float x0, float z0, float x1, float z1, Material m, float y = 0.014f) { Yarded(x0, z0, x1, z1, m, y); int nx = Mathf.CeilToInt((x1 - x0) / 48), nz = Mathf.CeilToInt((z1 - z0) / 48); for (int i = 0; i < nx; i++) for (int j = 0; j < nz; j++) { float a = Mathf.Lerp(x0, x1, i / (float)nx), b = Mathf.Lerp(x0, x1, (i + 1f) / nx), c = Mathf.Lerp(z0, z1, j / (float)nz), d = Mathf.Lerp(z0, z1, (j + 1f) / nz); K((a + b) / 2, (c + d) / 2).Ground(m, L.R(a, c, b, d), y, 0.4f); } }
         /// A block without houses: a pavement round it, stone or grass inside, lamps along the edge.
-        protected void Block0(float x0, float z0, float x1, float z1, int seed, Material m, bool lamps = true) { Town.EuroWalk(L, Rect.MinMaxRect(x0, z0, x1, z1), 3, 0, false, seed); Pave(x0 + 3, z0 + 3, x1 - 3, z1 - 3, m); if (!lamps) return; int n = Mathf.Max(2, Mathf.RoundToInt((x1 - x0) / 26)); Lamps(x0 + 5, z0 + 5, x1 - 5, z0 + 5, n); Lamps(x0 + 5, z1 - 5, x1 - 5, z1 - 5, n); }
+        protected void Block0(float x0, float z0, float x1, float z1, int seed, Material m, bool lamps = true) { Town.EuroWalk(L, Rect.MinMaxRect(x0, z0, x1, z1), 3, 0, false, seed); Pave(x0 + 3, z0 + 3, x1 - 3, z1 - 3, m); if (!lamps) return; int n = Mathf.Max(2, Mathf.RoundToInt((x1 - x0) / 26)); foreach (float z in new[] { z0 + 5, z1 - 5 }) for (int i = 0; i < n; i++) { float x = Mathf.Lerp(x0 + 5, x1 - 5, i / (n - 1f)); for (int t = 0; t < 4 && Seen(x, z); t++) x += 1.9f; Town.EuroLamp(L, G(x, z), 1, 0); } }
+        /// Is this right in front of somebody who came to look at something?
+        protected bool Seen(float x, float z) { foreach (var (_, at, yaw) in L.Spots) { var d = P(x, z) - at; d.y = 0; if (d.magnitude > 24) continue; if (d.magnitude < 1.6f) return true; var f = Quaternion.Euler(0, yaw, 0) * Vector3.forward; if (Vector3.Dot(d, f) > 0 && Mathf.Abs(Vector3.Dot(d, new Vector3(f.z, 0, -f.x))) < 1.4f) return true; } return false; }
         /// People standing about, wherever nothing stands already.
         protected void Folk(float x0, float z0, float x1, float z1, int n, int seed) { for (int i = 0; i < n; i++) { float x = Mathf.Lerp(x0, x1, Hash(i, seed)), z = Mathf.Lerp(z0, z1, Hash(seed, i + 0.5f)); var w = new Vector2(Its.X + x, Its.Z + z); if (Built(x, z) || L.Hit(w)) continue; Someone(x, Height(x, z) + 0.03f, z, Hash(i + 0.3f, seed) * 360); } }
         /// A row of town houses along the longer side.
@@ -169,8 +172,21 @@ namespace PocketPet
         /// An eastern church: painted inside, gold at the end, as many domes as you give it (u, v, radius, drum). You can walk in, and up a ladder at the back.
         protected Rooftops.Deck Domed(Site s, float W, float D, float H, Material wall, Material trim, Material inner, Material skin, bool onion, int seed, params (float u, float v, float r, float h)[] domes)
         {
-            Church(s, W, D, H, wall, trim, inner, 6.4f, true, seed); Portal(Ks(s, 0, 1), s, W, H, trim, trim); var r = Bounds(s, -W, W, 0, D); float y = s.W(0, 0, 0).y - P(0, 0).y; var deck = High(r.xMin - Origin.x, r.yMin - Origin.y, r.xMax - Origin.x, r.yMax - Origin.y, y + H, 0.9f); built.Add(Rect.MinMaxRect(r.xMin - Origin.x, r.yMin - Origin.y, r.xMax - Origin.x, r.yMax - Origin.y)); var l = Lo(s, W * 0.6f, D + 0.37f); Ladder(l.x, l.z, s.Yaw, H, deck, 1.9f, y);
+            Church(s, W, D, H, wall, trim, inner, 6.4f, true, seed); Portal(Ks(s, 0, 1), s, W, H, trim, trim); Dressed(s, W, D, H, wall, trim, seed); var r = Bounds(s, -W, W, 0, D); float y = s.W(0, 0, 0).y - P(0, 0).y; var deck = High(r.xMin - Origin.x, r.yMin - Origin.y, r.xMax - Origin.x, r.yMax - Origin.y, y + H, 0.9f); built.Add(Rect.MinMaxRect(r.xMin - Origin.x, r.yMin - Origin.y, r.xMax - Origin.x, r.yMax - Origin.y)); var l = Lo(s, W * 0.6f, D + 0.37f); Ladder(l.x, l.z, s.Yaw, H, deck, 1.9f, y);
             foreach (var (u, v, rr, h) in domes) Drum(deck, s.W(u, H, v), rr, h, wall, trim, skin, onion); return deck;
+        }
+        /// What turns a plain church wall into an old one: a plinth, pilasters, a belt course, a row of small arches under the roof, saints in niches, painted shields.
+        void Dressed(Site s, float W, float D, float H, Material wall, Material trim, int seed)
+        {
+            var k = Ks(s, 0, 1); float win = W * 0.5f + 1.6f; const float In = 3.7f; foreach (int e in new[] { -1, 1 })
+            {
+                float a = Mathf.Min(e * In, e * (W - 1)), b = Mathf.Max(e * In, e * (W - 1)); s.Box(k, trim, a, b, 0, 0.9f, -0.16f, 0); s.Box(k, trim, a, b, 0.9f, 1, -0.22f, 0); s.Box(k, trim, a, b, H * 0.29f, H * 0.29f + 0.22f, -0.22f, 0); s.Box(k, trim, a, b, H * 0.29f + 0.22f, H * 0.29f + 0.32f, -0.3f, 0);
+                foreach (float u in new[] { In + 0.35f, win - 1.7f, win + 1.7f }) if (u < W - 1.5f && Mathf.Abs(u - win) > 1.5f) { s.Box(k, wall, e * u - 0.3f, e * u + 0.3f, 1, H - 1.9f, -0.2f, 0); s.Box(k, trim, e * u - 0.4f, e * u + 0.4f, 1, 1.4f, -0.28f, 0); s.Box(k, trim, e * u - 0.4f, e * u + 0.4f, H - 1.9f, H - 1.5f, -0.3f, 0); }
+                if (H > 9.5f && win < W - 1.6f) { float h = H * 0.29f - 1.3f; s.Box(k, shade, e * win - 0.75f, e * win + 0.75f, 1.2f, 1.2f + h - 0.4f, -0.02f, 0); Opening(k, s, e * win, 1.2f, 1.5f, h, false, trim, shade, 0.2f); s.Box(k, trim, e * win - 0.5f, e * win + 0.5f, 1, 1.2f, -0.6f, 0); Town.EuroStatue(k, stone, s.W(e * win, 1.2f, -0.3f), h * 0.8f, s.Yaw + 180, seed + e); }
+                k.Tube(gilt, s.W(e * win, H * 0.83f, 0), s.W(e * win, H * 0.83f, -0.1f), 0.74f, 18); k.Tube(blueF, s.W(e * win, H * 0.83f, -0.1f), s.W(e * win, H * 0.83f, -0.13f), 0.6f, 18); k.Tube(M("#D8B48E"), s.W(e * win, H * 0.83f + 0.12f, -0.13f), s.W(e * win, H * 0.83f + 0.12f, -0.16f), 0.2f, 10); k.Tri(redV, s.W(e * win - 0.42f, H * 0.83f - 0.45f, -0.14f), s.W(e * win, H * 0.83f, -0.14f), s.W(e * win + 0.42f, H * 0.83f - 0.45f, -0.14f), Vector2.zero, Vector2.up, Vector2.right);
+            }
+            void Frieze(Site q, float u0, float u1) { int n = Mathf.Max(1, Mathf.RoundToInt((u1 - u0) / 1.05f)); float w = (u1 - u0) / n; for (int i = 0; i <= n; i++) { float u = u0 + i * w; q.Box(Ks(q, u, 1), trim, u - 0.12f, u + 0.12f, H - 1.55f, H - 0.75f, -0.24f, 0); } q.Box(Ks(q, (u0 + u1) / 2, 1), trim, u0, u1, H - 1, H - 0.75f, -0.2f, 0); }
+            Frieze(s, -W + 1.2f, -2.8f); Frieze(s, 2.8f, W - 1.2f); foreach (int e in new[] { -1, 1 }) { var q = s.In(e * W, 0, e < 0 ? D : 0, e < 0 ? 90 : -90); Frieze(q, 0.6f, D - 0.6f); q.Box(Ks(q, D / 2, 1), trim, 0, D, 0, 0.8f, -0.14f, 0); }
         }
         /// A tower: `s` is the foot of its front, 2b wide and deep. Through: the way into the church goes under it. A ladder up its right side (or left) ends on a
         /// gallery round the spire. Cap: 0 a needle, 1 baroque bulbs, 2 flat, 3 an onion, 4 a low pyramid.

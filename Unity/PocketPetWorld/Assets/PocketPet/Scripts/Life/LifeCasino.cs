@@ -291,7 +291,7 @@ namespace PocketPet
 
         IEnumerator SpinRoulette(int kind, int amount)
         {
-            bool monaco = Abroad.Here?.Id == "riviera" && monacoWheel != null; if (casinoRoom == null && !monaco || !CanBuy(Save, amount)) yield break;
+            bool monaco = Abroad.Here?.Id is "riviera" or "vegas" && monacoWheel != null; if (casinoRoom == null && !monaco || !CanBuy(Save, amount)) yield break;
             rouletteSpinning = true;
             Lost(amount, "Roulette");
             Save.casinoHands++;

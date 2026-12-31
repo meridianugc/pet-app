@@ -94,6 +94,9 @@ namespace PocketPet
             City("San Marino", "San Marino", "SAN MARINO", "sanmarino", "San Marino", 12.45f, 43.94f);
             City("Minsk", "Minsk-Pasažyrski", "МІНСК", "minsk", "Belarus", 27.56f, 53.9f);
             City("Moscow", "Belorussky vokzal", "МОСКВА", "moscow", "Russia", 37.62f, 55.75f);
+            City("Kyiv", "Kyiv-Pasazhyrskyi", "КИЇВ", "kyiv", "Ukraine", 30.52f, 50.45f);
+            City("Rio de Janeiro", "Rio de Janeiro", "RIO DE JANEIRO", "rio", "Brazil", -43.19f, -22.91f);
+            City("Las Vegas", "Las Vegas", "LAS VEGAS", "vegas", "USA", -115.14f, 36.17f);
             City("Dubai", "Dubai", "DUBAI", "dubai", "Emirates", 55.27f, 25.2f);
             City("New York", "New York", "NEW YORK", "newyork", "USA", -73.98f, 40.75f);      // no trains to anywhere else: the rides are all underneath
             // The looks are named from A to B.
@@ -200,6 +203,8 @@ namespace PocketPet
             Run("Warsaw", "Minsk", 540, 42, "plain", "woods", "plain");     // the night train with the wheels changed at Brest
             Run("Vilnius", "Minsk", 150, 18, "woods", "plain");     // two and a half hours of birches
             Run("Minsk", "Moscow", 460, 48, "plain", "woods", "woods");     // past Smolensk, tea in a metal holder
+            Run("Warsaw", "Kyiv", 990, 58, "plain", "woods", "plain");     // the night train: curtains down after the border
+            Run("Chișinău", "Kyiv", 820, 40, "plain", "hills", "plain");     // by way of the Dniester
             Run("Prague", "Budapest", 405, 64, "hills", "plain", "plain");     // by way of Bratislava
             Run("Berlin", "Prague", 255, 62, "plain", "woods", "hills");         // down the Elbe through the sandstone rocks
             Run("Vienna", "Prague", 240, 58, "plain", "hills", "plain");       // by way of Brno

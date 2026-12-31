@@ -198,7 +198,7 @@ namespace PocketPet
 
         // ---------- Off the tops of the towers ----------
 
-        class BaseRun { public Vector3 At, V, Push; public float Yaw, Full, Clock, Swing, Lean, Drop; public bool Open; public Transform Wing; }
+        class BaseRun { public Vector3 At, V, Push; public float Yaw, Full, Clock, Swing, Lean, Drop; public bool Open, Glide; public Transform Wing; }
         BaseRun baseRun; bool BaseHold(Vector3 push, bool run, float dt) { if (baseRun == null) return false; baseRun.Push = push; return true; }
 
         /// Any roof more than twenty-five meters up, near its edge: the pack is on your back.
@@ -207,7 +207,7 @@ namespace PocketPet
             if (baseRun != null) { BaseFly(dt); return; }
             var on = Rooftops.On; if (on == null || on.Y < 25 || InCar || Hud.Busy || ScoreOn || OnLadder || Leaping || gunOut || You.InAir || NoLeap(on) || !NewYork.Leaps.Contains(on) && !on.Mapped) return; Vector3 way;
             if (on.Mapped) way = You.transform.forward; else { var a = on.Area; float w = me.x - a.xMin, e = a.xMax - me.x, s = me.z - a.yMin, n = a.yMax - me.z, least = Mathf.Min(Mathf.Min(w, e), Mathf.Min(s, n)); if (TowerCity.LeapDecks != null && TowerCity.LeapDecks.Contains(on)) { way = Flat(me - new Vector3(a.center.x, 0, a.center.y)); if (way.magnitude < a.width * 0.32f) return; way = way.normalized; } else { if (least > 2) return; way = least == w ? Vector3.left : least == e ? Vector3.right : least == s ? Vector3.back : Vector3.forward; } }
-            if (Save.First("basejump")) Hud.Say("There's a parachute in your bag. Tap it when you've got the nerve.", Hud.Gold, 4); JobButton("parachute", () => BaseGo(way));
+            if (Save.First("basejump")) Hud.Say("There's a parachute in your bag. Tap it when you've got the nerve.", Hud.Gold, 4); if (on == Rio.Ramp) JobButton("parachute", GliderGo, 1, Hud.Gold); else JobButton("parachute", () => BaseGo(way));
         }
 
         static (Vector3 at, string name) LeapNear(Vector3 at) { var best = TowerCity.LeapRings[0]; foreach (var q in TowerCity.LeapRings) if (Flat(q.at - at).sqrMagnitude < Flat(best.at - at).sqrMagnitude) best = q; return best; }
@@ -241,18 +241,18 @@ namespace PocketPet
             b.Clock += dt; float floor = BaseFloor(b.At, out _), high = b.At.y - floor; if (high < 45) RoofMap.Look(b.At); if (!b.Open && b.Clock > 0.5f && high < Mathf.Max(38, -b.V.y * 1.5f)) BaseOpen();
             var way = Quaternion.Euler(0, b.Yaw, 0); var local = Quaternion.Inverse(Quaternion.Euler(0, Rig.Yaw, 0)) * b.Push; var stick = Vector2.ClampMagnitude(new Vector2(local.x, local.z), 1); Vector3 want; float quick;
             if (!b.Open) { b.Yaw += stick.x * 55 * dt; want = way * new Vector3(0, 0, 6 + Mathf.Max(0, stick.y) * 16); want.y = -52; quick = 0.3f; }
-            else { b.Full = Mathf.MoveTowards(b.Full, 1, dt / 1.5f); b.Lean = Mathf.Lerp(b.Lean, stick.x, 1 - Mathf.Exp(-dt * 3)); b.Yaw += b.Lean * 62 * dt * b.Full; float brake = Mathf.Max(0, -stick.y), dive = Mathf.Max(0, stick.y); want = way * new Vector3(0, 0, Mathf.Lerp(10.5f + dive * 4, 4.5f, brake)); want.y = -Mathf.Lerp(5.6f + dive * 5 + Mathf.Abs(b.Lean) * 2.5f, high < 12 ? 1.7f : 3.6f, brake); want.y = Mathf.Lerp(-46, want.y, Mathf.Pow(b.Full, 0.6f)); quick = 0.6f + b.Full * 1.8f; }
+            else { b.Full = Mathf.MoveTowards(b.Full, 1, dt / 1.5f); b.Lean = Mathf.Lerp(b.Lean, stick.x, 1 - Mathf.Exp(-dt * 3)); b.Yaw += b.Lean * 62 * dt * b.Full; float brake = Mathf.Max(0, -stick.y), dive = Mathf.Max(0, stick.y); want = way * new Vector3(0, 0, Mathf.Lerp(10.5f + dive * 4, 4.5f, brake)); want.y = -Mathf.Lerp(5.6f + dive * 5 + Mathf.Abs(b.Lean) * 2.5f, high < 12 ? 1.7f : 3.6f, brake); want.y = Mathf.Lerp(-46, want.y, Mathf.Pow(b.Full, 0.6f)); quick = 0.6f + b.Full * 1.8f; if (b.Glide) { want = way * new Vector3(0, 0, Mathf.Lerp(13 + dive * 10, 7.5f, brake)); want.y = -Mathf.Lerp(1.45f + dive * 3.2f + Mathf.Abs(b.Lean) * 0.8f, high < 8 ? 1 : 1.9f, brake); } }
             b.V = Vector3.Lerp(b.V, want, 1 - Mathf.Exp(-dt * quick)); var next = b.At + b.V * dt;
             if (b.Clock > 0.25f && (BaseWall(next) || BaseWall(next + Flat(b.V).normalized * 1.4f))) { next = new Vector3(b.At.x, next.y, b.At.z) - Flat(b.V).normalized * 3 * dt; b.Yaw += 95 * dt * (b.Lean < 0 ? -1 : 1); b.V = new Vector3(-b.V.x * 0.25f, b.V.y, -b.V.z * 0.25f); Haptics.Hit(0.3f); }
             floor = BaseFloor(new Vector3(next.x, b.At.y, next.z), out var deck); b.At = next; b.Swing = Mathf.Lerp(b.Swing, 2.5f, dt * 0.8f); var t = You.transform;
             var lean = b.Open ? Quaternion.Euler(Mathf.Sin(b.Clock * 1.9f) * b.Swing * 0.4f + stick.y * 6, b.Yaw, -b.Lean * 22 + Mathf.Sin(b.Clock * 1.5f) * b.Swing * 0.5f) : Quaternion.Euler(Mathf.Lerp(10, 62, b.Clock / 1.4f), b.Yaw, -stick.x * 18); t.SetPositionAndRotation(b.At, Quaternion.Slerp(t.rotation, lean, 1 - Mathf.Exp(-dt * 5))); upLast = b.At; You.InAir = true; Rooftops.Aloft = true; Rooftops.On = null; if (You.Look.Current != "jump") You.Look.Freeze("jump");
-            if (b.Wing != null) b.Wing.localScale = new Vector3(Mathf.SmoothStep(0.08f, 1, b.Full), Mathf.Lerp(0.9f, 1, b.Full), Mathf.Lerp(0.3f, 1, b.Full)); eyesBack = CameraRig.Clock + 0.2f; Rig.Yaw = Mathf.LerpAngle(Rig.Yaw, b.Yaw, 1 - Mathf.Exp(-dt * 2.4f)); AirSounds.Ride("slide", Mathf.InverseLerp(4, 52, b.V.magnitude) * 0.7f);
+            if (b.Glide) { t.rotation = Quaternion.Euler(b.At.y - floor < 6 ? 20 : 74, b.Yaw, -b.Lean * 24); if (b.Wing != null) b.Wing.SetPositionAndRotation(b.At + Vector3.up * 0.4f, Quaternion.Euler(-b.V.y * 1.5f, b.Yaw, -b.Lean * 26)); } else if (b.Wing != null) b.Wing.localScale = new Vector3(Mathf.SmoothStep(0.08f, 1, b.Full), Mathf.Lerp(0.9f, 1, b.Full), Mathf.Lerp(0.3f, 1, b.Full)); eyesBack = CameraRig.Clock + 0.2f; Rig.Yaw = Mathf.LerpAngle(Rig.Yaw, b.Yaw, 1 - Mathf.Exp(-dt * 2.4f)); AirSounds.Ride("slide", Mathf.InverseLerp(4, 52, b.V.magnitude) * 0.7f);
             if (!b.Open) JobButton("parachute", BaseOpen, Mathf.Clamp01(1 - (high - 38) / 120), high < 80 ? Hud.Coral : Hud.Mint); if (b.At.y <= floor + 0.05f && b.V.y < 0) BaseLand(floor, deck);
         }
 
         void BaseLand(float floor, Rooftops.Deck deck)
         {
-            var b = baseRun; var at = b.At; at.y = floor; bool hard = -b.V.y > 9, wet = deck == null && Abroad.Here.OnWater(new Vector2(at.x, at.z)); float yaw = b.Yaw, fell = b.Drop - floor; if (b.Wing != null) { b.Wing.SetParent(Abroad.Here.Root, true); StartCoroutine(ClothDown(b.Wing, wet)); b.Wing = null; }
+            var b = baseRun; var at = b.At; at.y = floor; bool hard = -b.V.y > 9, wet = deck == null && Abroad.Here.OnWater(new Vector2(at.x, at.z)); float yaw = b.Yaw, fell = b.Drop - floor; if (b.Wing != null && b.Glide) { b.Wing.SetPositionAndRotation(at + Vector3.up * 0.2f - Quaternion.Euler(0, yaw, 0) * Vector3.forward * 1.5f, Quaternion.Euler(-6, yaw, 4)); Destroy(b.Wing.gameObject, 40); b.Wing = null; } if (b.Wing != null) { b.Wing.SetParent(Abroad.Here.Root, true); StartCoroutine(ClothDown(b.Wing, wet)); b.Wing = null; }
             BaseEnd(); if (wet) AirSounds.Under("splash", 0.7f); PlayClip(CarSound.Any("thud"), hard ? 0.8f : 0.35f); Haptics.Hit(hard ? 1 : 0.4f);
             if (deck != null) { if (deck == Rooftops.Found) deck.Y = floor; You.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); Rooftops.On = deck; Rooftops.Aloft = true; }
             else { Rooftops.On = null; Rooftops.Aloft = false; You.Place(BaseSpot(at), yaw); } upLast = You.transform.position; Rig.Yaw = yaw; if (hard) Save.hp = Mathf.Max(20, Save.hp - 25);
@@ -261,7 +261,7 @@ namespace PocketPet
             bool best = score > Save.leapBest; if (best) Save.leapBest = score; string more = ""; if (Save.leapDay != Save.day) { Save.leapDay = Save.day; int pay = LeapPay * score / 100; Save.money += pay; Sfx("cash_rustle", 0.6f); more = " The crowd passed a hat: $" + pay.ToString("N0") + "."; } Sfx("jingle_skill", 0.6f); Toast(park + ", " + score + " out of 100" + (best ? ", your best." : ".") + more);
         }
 
-        Vector3 BaseSpot(Vector3 at) { at.y = Abroad.H(at.x, at.z); for (float d = 0; d < 200; d += d < 20 ? 1.5f : 5) for (int a = 0; a < (d == 0 ? 1 : 16); a++) { var q = at + Quaternion.Euler(0, a * 22.5f, 0) * Vector3.forward * d; q.y = Abroad.H(q.x, q.z); if (q.y > -1 && Town.Walkable(q)) return q; } return at; }
+        Vector3 BaseSpot(Vector3 at) { at.y = Abroad.H(at.x, at.z); Abroad.Feet = at.y; for (float d = 0; d < 200; d += d < 20 ? 1.5f : 5) for (int a = 0; a < (d == 0 ? 1 : 16); a++) { var q = at + Quaternion.Euler(0, a * 22.5f, 0) * Vector3.forward * d; q.y = Abroad.Feet = Abroad.H(q.x, q.z); if (q.y > -1 && Town.Walkable(q)) return q; } Abroad.Feet = at.y; return at; }      // what counts as a wall depends on how high your feet are
 
         void BaseEnd() { var b = baseRun; if (b == null) return; baseRun = null; if (b.Wing != null) Destroy(b.Wing.gameObject); if (You.Mover == BaseHold) You.Mover = null; You.InAir = false; Rooftops.Aloft = Rooftops.On != null; AirSounds.Ride("slide", 0); You.Look.Play("idle"); }
 

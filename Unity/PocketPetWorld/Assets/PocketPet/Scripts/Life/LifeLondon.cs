@@ -48,8 +48,9 @@ namespace PocketPet
             new EyePlace { Land = "budapest", Hub = Budapest.Hub, R = Vienna.WheelR, Step = 24, W = 2.6f, D0 = -1.1f, D1 = 0.6f, First = "budapesteye", Told = "Once round, over the roofs of Pest. The hill on the other side is Buda.", Make = r => Vienna.Wheel(r, Budapest.Hub, "#E9ECEE") },
             new EyePlace { Land = "newyork", Hub = NewYork.WheelHub, R = Vienna.WheelR, Step = 24, W = 2.6f, D0 = -1.1f, D1 = 0.6f, First = "wonderwheel", Told = "Once round, over the boardwalk. On a clear day you see the whole island.", Make = r => Vienna.Wheel(r, NewYork.WheelHub, "#C8322E") },
             new EyePlace { Land = "dubai", Hub = Dubai.EyeHub, R = Vienna.WheelR, Step = 24, W = 2.6f, D0 = -1.1f, D1 = 0.6f, First = "dubaieye", Told = "Once round, over the marina. Look for the palm when you're at the top.", Make = r => Vienna.Wheel(r, Dubai.EyeHub, "#F4F6F7") },
+            new EyePlace { Land = "vegas", Hub = Vegas.WheelHub, R = Vienna.WheelR, Step = 24, W = 2.6f, D0 = -1.1f, D1 = 0.6f, First = "highwheel", Told = "Once round, over the Strip. At night you could read a newspaper up there.", Make = r => Vienna.Wheel(r, Vegas.WheelHub, "#8E2E9A") },
         };
-        static EyePlace EyeHere => Abroad.Here != null && Abroad.Here.Id == "dubai" ? EyePlaces[4] : Abroad.Here != null && Abroad.Here.Id == "newyork" ? EyePlaces[3] : Abroad.Here != null && Abroad.Here.Id == "budapest" ? EyePlaces[2] : Abroad.Here != null && Abroad.Here.Id == "vienna" ? EyePlaces[1] : EyePlaces[0];
+        static EyePlace EyeHere => Abroad.Here != null && Abroad.Here.Id == "vegas" ? EyePlaces[5] : Abroad.Here != null && Abroad.Here.Id == "dubai" ? EyePlaces[4] : Abroad.Here != null && Abroad.Here.Id == "newyork" ? EyePlaces[3] : Abroad.Here != null && Abroad.Here.Id == "budapest" ? EyePlaces[2] : Abroad.Here != null && Abroad.Here.Id == "vienna" ? EyePlaces[1] : EyePlaces[0];
 
         void EyeGone() { if (eye == null) return; Rooftops.Decks.Remove(eye.Floor); eye = null; }
 

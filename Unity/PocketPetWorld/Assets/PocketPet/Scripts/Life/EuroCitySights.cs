@@ -27,7 +27,10 @@ namespace PocketPet
             int n = Mathf.Max(1, Mathf.RoundToInt((u1 - u0) / step)); float w = (u1 - u0) / n, f = (high - 2.4f) / floors; s.Box(k, trim, u0, u1, 0, 1.1f, -0.3f, 0); Town.EuroLedge(k, trim, s.W(u0, high - 1.2f, 0), s.W(u1, high - 1.2f, 0), 0.8f, 0.7f);
             for (int i = 0; i <= n; i++) { float u = u0 + i * w; s.Box(k, wall, Mathf.Max(u0, u - 0.4f), Mathf.Min(u1, u + 0.4f), 1.1f, high - 1.2f, -0.26f, 0); if (i < n) for (int j = 0; j < floors; j++) Opening(k, s, u + w / 2, 1.5f + j * f, Mathf.Min(w * 0.42f, f * 0.5f), f * 0.7f, pointed, trim, dark, 0.2f); }
             for (int j = 1; j < floors; j++) s.Box(k, trim, u0, u1, 1.1f + j * f - 0.12f, 1.1f + j * f + 0.12f, -0.32f, 0);
+            WallLife(k, s, u0, n, w, high, floors, f, trim);
         }
+        /// What hangs on a wall with windows once people have lived behind it for a while.
+        protected virtual void WallLife(Kit k, Site s, float u0, int n, float w, float high, int floors, float f, Material trim) { }
 
         /// The same round a box on the ground: sides 1 south, 2 north, 4 west, 8 east.
         protected void Rows(float x0, float z0, float x1, float z1, float high, Material wall, Material trim, int floors, int sides, float step = 4.6f, bool pointed = false)
@@ -36,11 +39,21 @@ namespace PocketPet
                 if ((sides & bit) != 0) for (float u = 0; u < len - 0.1f; u += 48) { var s = At(x, z, yaw); var c = s.W(Mathf.Min(u + 24, len / 2 + u / 2), 0, 2); Rows(K(c.x - L.Origin.x, c.z - L.Origin.y), s, u, Mathf.Min(len, u + 48), high, wall, trim, floors, step, pointed); }
         }
 
+        /// Windows higher than this over the city's floor are drawn plainer: nobody sees a glazing bar on the twentieth floor.
+        protected virtual float FineTo => 1e6f;
         /// A pointed or round window (or door) with its frame, standing a little out of a wall at v = 0.
         protected void Opening(Kit k, Site s, float u, float y, float wide, float high, bool pointed, Material frame, Material fill, float deep = 0.35f)
         {
             // A window has panes and glazing bars; only bell openings and doorways are dark behind.
-            float r = wide / 2, rise = pointed ? r * 1.7f : r, spring = high - rise; bool panes = !unglazed && y > 0.7f && wide >= 0.9f && (fill == dark || fill == shade || fill == glass); if (panes)
+            float r = wide / 2, rise = pointed ? r * 1.7f : r, spring = high - rise;
+            if (s.W(0, y, 0).y - L.W(0, 0, 0).y > FineTo)
+            {
+                var pane = fill == dark || fill == shade || fill == glass ? pointed ? Leaded : Paned : fill; var one = Vector2.one * 0.5f; Vector3 F(float x, float h) => s.W(u + x, y + h, -0.12f); void Q(Material m, float x0, float x1, float h0, float h1) => k.Face(m, F(x0, h0), F(x0, h1), F(x1, h1), F(x1, h0), one);
+                Q(pane, -r, r, 0, spring); Q(frame, -r - 0.32f, -r, 0, spring); Q(frame, r, r + 0.32f, 0, spring); s.Box(k, frame, u - r - 0.45f, u + r + 0.45f, y - 0.3f, y, -0.32f, 0); s.Box(k, frame, u - 0.05f, u + 0.05f, y, y + spring + rise * 0.96f, -0.17f, -0.1f);
+                for (int i = 0; i < 4; i++) { float a = Mathf.PI * i / 4, b = a + Mathf.PI / 4; Vector3 A(float t, float more) { float c = Mathf.Cos(t); return F(-c * (r + more), spring + (pointed ? Mathf.Sqrt(Mathf.Max(0, 1 - Mathf.Pow(Mathf.Abs(c), 1.7f))) : Mathf.Sin(t)) * (rise + more)); } k.Tri(pane, F(0, spring), A(a, 0), A(b, 0), Vector2.zero, Vector2.up, Vector2.right); k.Face(frame, A(a, 0), A(a, 0.32f), A(b, 0.32f), A(b, 0), one); }
+                return;
+            }
+            bool panes = !unglazed && y > 0.7f && wide >= 0.9f && (fill == dark || fill == shade || fill == glass); if (panes)
             {
                 fill = pointed ? Leaded : Paned; float t = wide > 4 ? 0.11f : 0.05f; int up = wide > 4 ? 5 : wide > 2.6f ? 3 : 1; for (int i = 1; i <= up; i++) { float x = u - r + i * wide / (up + 1), c = (x - u) / r; s.Box(k, frame, x - t, x + t, y, y + spring + rise * (pointed ? Mathf.Sqrt(Mathf.Max(0, 1 - Mathf.Pow(Mathf.Abs(c), 1.7f))) : Mathf.Sqrt(Mathf.Max(0, 1 - c * c))), -0.24f, -0.1f); }
                 int rows = Mathf.Clamp(Mathf.RoundToInt(spring / (wide > 4 ? 2.4f : 1.25f)), 1, 7); for (int i = 1; i <= rows; i++) s.Box(k, frame, u - r, u + r, y + i * spring / rows - t, y + i * spring / rows + t, -0.22f, -0.1f);

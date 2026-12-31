@@ -36,7 +36,7 @@ namespace PocketPet
             int n = 0; foreach (var deck in TowerCity.Leaps.ToArray())
             {
                 if (++n > 2) break; var a = deck.Area; var at = new Vector3(a.xMax - 0.9f, deck.Y, a.center.y); for (int i = 0; i < 20 && !deck.Open(at); i++) at = new Vector3(a.xMax - 0.9f, deck.Y, Mathf.Lerp(a.yMin, a.yMax, (i + 0.5f) / 20)); You.ResetAll(); You.transform.SetPositionAndRotation(at, Quaternion.Euler(0, 90, 0)); Rooftops.On = deck; Rooftops.Aloft = true; upLast = at; Rig.Yaw = 90; Rig.Snap(); Abroad.Stream(at, true); yield return Play(0.6f); test($"roof {n}: room at the edge ({deck.Y:0} m)", deck.Open(You.transform.position));
-                Save.leapDay = -1; BaseGo(Vector3.right); test("you jumped", baseRun != null); yield return Play(1.6f); yield return snap(c.Id + "-jump-" + n, 0.05f); if (baseRun != null) BaseOpen(); yield return Until(() => baseRun == null, 400); test("you came down somewhere you can stand", baseRun == null && (Rooftops.On != null || Town.Walkable(You.transform.position)));
+                Save.leapDay = -1; BaseGo(Vector3.right); test("you jumped", baseRun != null); yield return Play(1.6f); yield return snap(c.Id + "-jump-" + n, 0.05f); if (baseRun != null) BaseOpen(); yield return Until(() => baseRun == null, 400); test("you came down somewhere you can stand" + (baseRun != null ? " (still in the air)" : $" ({You.transform.position}, feet {Abroad.Feet:0.0})"), baseRun == null && (Rooftops.On != null || Town.Walkable(You.transform.position)));
             }
             Save.money = money; Save.minute = minute;
         }

@@ -87,7 +87,7 @@ namespace PocketPet
         {
             contractBusy = true; Hud.CloseModal();
             yield return Curtain(1, 0.4f);
-            HomeFromKarsa(); bool home = HomeDue && !Shooting || homeTest; if (home) { yield return null; HomeAtLast(); }
+            bool ownWay = frontLand != null; HomeFromKarsa(); bool home = !ownWay && HomeDue && !Shooting || homeTest; if (home) { yield return null; HomeAtLast(); }
             yield return null; yield return null;
             yield return Curtain(0, 0.8f);
             contractBusy = false; if (home) StartCoroutine(HomeScene());
@@ -104,7 +104,7 @@ namespace PocketPet
             ArmyKit.Clear(You.Look); You.Restyle(Save); You.Hands?.Restart(); You.ResetAll();
             You.Grid = leftGrid; You.Place(leftAt, leftFace);
             Rig.Mode = leftMode; Rig.Bounds = leftBounds; Rig.FollowTarget = You.transform; Rig.Focus = leftAt; Rig.Yaw = leftFace; Rig.Snap();
-            if (objChip != null) objChip.gameObject.SetActive(false);
+            BackFromTheWar(); if (objChip != null) objChip.gameObject.SetActive(false);
             if (!Shooting) Save.Write();
         }
 

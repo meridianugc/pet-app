@@ -51,6 +51,8 @@ namespace PocketPet
             new Nation { Id = "san marino", Name = "San Marino", Own = "San Marino", Main = "sanmarino", Air = "sanmarino", Flag = "h:#FFFFFF,#5EB6E4", Fly = "TT", Hello = "Benvenuti!", Paint = Jet.SanMarinoAir },
             new Nation { Id = "belarus", Name = "Belarus", Own = "Bielaruś", Main = "minsk", Air = "minsk", Flag = "h:#CE1720,#CE1720,#007C30", Fly = "BY", Hello = "Vitajem!", Paint = Jet.MinskAir },
             new Nation { Id = "russia", Name = "Russia", Own = "Rossiya", Main = "moscow", Air = "moscow", Flag = "h:#FFFFFF,#0039A6,#D52B1E", Fly = "RU", Hello = "Dobro pozhalovat!", Paint = Jet.MoscowAir },
+            new Nation { Id = "ukraine", Name = "Ukraine", Own = "Ukrayina", Main = "kyiv", Air = "kyiv", Flag = "h:#0057B7,#FFD700", Fly = "UZ", Hello = "Laskavo prosymo!", Paint = Jet.KyivAir },
+            new Nation { Id = "brazil", Name = "Brazil", Own = "Brasil", Main = "rio", Air = "rio", Flag = "b:#009C3B,#FFDF00,#1F2E7A", Fly = "LA", Hello = "Bem-vindo ao Rio!", Paint = Jet.RioAir },
             new Nation { Id = "iceland", Name = "Iceland", Own = "Ísland", Main = "reykjavik", Air = "reykjavik", Flag = "x:#02529C,#DC1E35", Fly = "LU", Hello = "Velkomin til Íslands!", Paint = Jet.Lundi },
             new Nation { Id = "france", Name = "France", Own = "France", Main = "paris", Air = "paris", Flag = "v:#1F3F8F,#FFFFFF,#E1343F", Fly = "HX", Hello = "Bienvenue !", Paint = Jet.Hexagone },
             new Nation { Id = "uk", Name = "United Kingdom", Own = "United Kingdom", Main = "london", Air = "london", Flag = "u:#1B2F6B,#FFFFFF,#C8102E", Fly = "AL", Hello = "Welcome!", Paint = Jet.Albion },
@@ -64,7 +66,7 @@ namespace PocketPet
             new Nation { Id = "spain", Name = "Spain", Own = "España", Main = "barcelona", Air = "barcelona", Flag = "h:#C8102E,#F5C518,#C8102E", Fly = "TO", Hello = "¡Bienvenidos! Benvinguts!", Paint = Jet.Toro },
             new Nation { Id = "portugal", Name = "Portugal", Own = "Portugal", Main = "lisbon", Air = "lisbon", Flag = "v:#046A38,#DA291C,#DA291C", Fly = "LZ", Hello = "Bem-vindo a Portugal!", Paint = Jet.Luz },
             new Nation { Id = "emirates", Name = "Dubai", Own = "Dubai", Main = "dubai", Air = "dubai", Flag = "h:#1F8E4A,#FFFFFF,#17191C", Fly = "FD", Hello = "Marhaba! Welcome to Dubai.", Paint = Jet.Falcon },
-            new Nation { Id = "usa", Name = "New York", Own = "New York City", Main = "newyork", Air = "newyork", Flag = "v:#1F4E9E,#FFFFFF,#F08A24", Fly = "GN", Hello = "Welcome to New York. Keep it moving!", Paint = Jet.Gotham },
+            new Nation { Id = "usa", Name = "United States", Own = "the United States", Main = "newyork", Air = "newyork", Flag = "v:#1F4E9E,#FFFFFF,#F08A24", Fly = "GN", Hello = "Welcome to New York. Keep it moving!", Paint = Jet.Gotham },
             new Nation { Id = "poland", Name = "Poland", Own = "Polska", Main = "warsaw", Air = "warsaw", Flag = "h:#FFFFFF,#DC143C", Fly = "BC", Hello = "Dzień dobry!", Paint = Jet.Bocian },
             new Nation { Id = "hungary", Name = "Hungary", Own = "Magyarország", Main = "budapest", Air = "budapest", Flag = "h:#CE2939,#FFFFFF,#477050", Fly = "PK", Hello = "Jó napot!", Paint = Jet.Paprika },
             new Nation { Id = "austria", Name = "Austria", Own = "Österreich", Main = "vienna", Air = "vienna", Flag = "h:#ED2939,#FFFFFF,#ED2939", Fly = "WZ", Hello = "Servus!", Paint = Jet.Walzer },
@@ -429,6 +431,27 @@ namespace PocketPet
                 Coffee = "Kofeynya Zhar-Ptitsa", Food = "Bliny Express", Bar = "Bar Sputnik", Duty = "Matryoshka & Mёd", Lounge = "Zhar-Ptitsa Lounge",
                 OutsideA = Jet.MoscowAir, OutsideB = Jet.Lastun,
             } },
+            new Port { Land = "kyiv", Name = "Kyiv", Code = "KBP", Style = new Workplace.AirStyle
+            {
+                Name = "КИЇВ", Code = "KBP", Floor = "#D8D4CA", Accent = "#1F5EB4", Accent2 = "#E8B820", Wall = "#F4F1E8",
+                Departures = "ВИЛІТ", Arrivals = "ПРИЛІТ", Gates = "ВИХОДИ", Security = "БЕЗПЕКА", Passport = "ПАСПОРТНИЙ КОНТРОЛЬ", Baggage = "БАГАЖ", Exit = "ВИХІД",
+                Coffee = "Kav'yarnia Leleka", Food = "Varenyky Express", Bar = "Bar Dnipro", Duty = "Honey & Sunflower", Lounge = "Leleka Lounge",
+                OutsideA = Jet.KyivAir, OutsideB = Jet.Lastun,
+            } },
+            new Port { Land = "rio", Name = "Rio de Janeiro", Code = "GIG", Style = new Workplace.AirStyle
+            {
+                Name = "GALEÃO", Code = "GIG", Floor = "#D8D4CA", Accent = "#009C3B", Accent2 = "#F2B81E", Wall = "#F4F1E8",
+                Departures = "PARTIDAS", Arrivals = "CHEGADAS", Gates = "PORTÕES", Security = "SEGURANÇA", Passport = "CONTROLE DE PASSAPORTES", Baggage = "BAGAGEM", Exit = "SAÍDA",
+                Coffee = "Café Tucano", Food = "Pão de Queijo da Vó", Bar = "Bar Garota", Duty = "Havaianas & Cangas", Lounge = "Sala VIP Tucano",
+                OutsideA = Jet.RioAir, OutsideB = Jet.Lastun,
+            } },
+            new Port { Land = "vegas", Name = "Las Vegas", Code = "LAS", Style = new Workplace.AirStyle
+            {
+                Name = "LAS VEGAS", Code = "LAS", Floor = "#D8D4CA", Accent = "#8E2E9A", Accent2 = "#F2B81E", Wall = "#F4F1E8",
+                Departures = "DEPARTURES", Arrivals = "ARRIVALS", Gates = "GATES", Security = "SECURITY", Passport = "PASSPORT CONTROL", Baggage = "BAGGAGE CLAIM", Exit = "EXIT",
+                Coffee = "Last Call Coffee", Food = "Double Down Burgers", Bar = "The Lucky Gate Bar", Duty = "Dice & Snow Globes", Lounge = "High Roller Lounge",
+                OutsideA = Jet.VegasAir, OutsideB = Jet.Lastun,
+            } },
             new Port { Land = "dubai", Name = "Dubai International", Code = "DXB", Style = new Workplace.AirStyle
             {
                 Name = "DUBAI INTERNATIONAL", Code = "DXB", Floor = "#E4DCCB", Accent = "#C8A24A", Accent2 = "#8E1F2A", Wall = "#F6F1E6",
@@ -534,6 +557,10 @@ namespace PocketPet
                 {
                     float u = (x - 0.36f) * 1.5f, v = y - 0.5f, w = u - 0.0625f; if (u * u + v * v < 0.0625f && w * w + v * v > 0.04f) return c[1];
                     float p = (x - 0.565f) * 1.5f, r = Mathf.Sqrt(p * p + v * v), t = Mathf.Repeat(Mathf.Atan2(v, -p) * Mathf.Rad2Deg, 72); t = Mathf.Min(t, 72 - t); return r < 0.125f * 0.309f / Mathf.Cos((72 - t - 0) * Mathf.Deg2Rad) || r < 0.045f ? c[1] : c[0];
+                };
+                case "b": return (x, y) =>          // a yellow diamond, a blue sky in it and a white band
+                {
+                    float u = (x - 0.5f) * 1.5f, v = y - 0.5f; if (u * u + v * v < 0.06f) { float p = u + 0.1f, q = v - 0.42f, r = Mathf.Sqrt(p * p + q * q); return r > 0.4f && r < 0.45f ? new Color32(255, 255, 255, 255) : c[2]; } return Mathf.Abs(u) / 0.63f + Mathf.Abs(v) / 0.41f < 1 ? c[1] : c[0];
                 };
                 case "o": return (x, y) => { float u = (x - 0.5f) * 1.5f, v = y - 0.5f; return u * u + v * v < 0.09f ? c[1] : c[0]; };
                 case "p": return (x, y) => { float u = Mathf.Abs(x - 0.5f) * 1.5f, v = Mathf.Abs(y - 0.5f); return u < 0.1f && v < 0.32f || v < 0.1f && u < 0.32f ? c[1] : c[0]; };      // a plain cross that touches no edge

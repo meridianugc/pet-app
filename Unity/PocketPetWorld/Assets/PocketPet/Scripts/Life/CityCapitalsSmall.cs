@@ -28,7 +28,7 @@ namespace PocketPet
         protected override Material Cover(float x, float z, float slope) => Rough(x * 2.4f, z * 2.4f) > 0.1f ? dry : base.Cover(x, z, slope);
         protected override void Lay()
         {
-            Take(-166, 24, -54, 108); Take(78, -74, 186, 14); Take(-44, -180, 64, -88); Take(-300, -282, -180, -190); Canal(344, -640, 560, 344); Canal(-1000, -640, -344, 600); Canal(-344, 344, 1000, 600);
+            Take(-166, 24, -54, 108); Take(78, -74, 186, 14); Take(-44, -180, 64, -88); Take(-300, -282, -180, -190); Canal(344, -640, 560, 344); Canal(-1000, -640, -344, 600); Canal(-344, 344, 1000, 600); Level(640, -112, 776, 24, 6);
             Graded(Road("Marsa Road", Town.WayCountry, 8, true, Smooth(3, 222, -720, 320, -740, 560, -740, 610, -700, 620, -600, 620, 120)), 0, 0); Graded(Road("Fort Street", Town.WayCountry, 7, true, Smooth(3, -49, 216.2f, -49, 224, -20, 226, 4, 226)), 0, 0);
             District("Valletta", -312, -296, 312, 216); District("Fort St Elmo", -100, 216, 100, 340); District("The Three Cities", 560, -300, 760, 200);
             Sight("St John's Co-Cathedral", 10, -72, 0); Sight("Triton Fountain", 10, -178, 0); Sight("The Carmelite dome", -110, 26, 0); Sight("Grandmaster's Palace", 132, -72, 0); Sight("Upper Barrakka Gardens", -240, -278, 0); Sight("Fort St Elmo", 0, 222, 0); Sight("Grand Harbour", 328, -20, 90); Sight("Fort St Angelo", 590, -40, 90);

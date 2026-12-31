@@ -65,7 +65,7 @@ namespace PocketPet
                 // Something took you off it (a flight home, the hospital).
                 if (Rooftops.On != l.Floor) { l.Riding = false; AirSounds.Ride("lift", 0); return; }
                 float goal = l.Up ? l.High : l.Low, left = Mathf.Abs(goal - l.Y), gone = Mathf.Abs(l.Y - (l.Up ? l.Low : l.High)), v = Mathf.Max(0.35f, Mathf.Min(l.Pace, Mathf.Sqrt(2 * 2.4f * Mathf.Max(0.02f, Mathf.Min(left, gone + 0.05f)))));
-                var was = l.At(l.Y); l.Y = Mathf.MoveTowards(l.Y, goal, v * dt); var now = l.At(l.Y); Place(l); Floor(l); AirSounds.Ride("lift", v / l.Pace); var to = me + now - was; to.y = l.Floor.Y; You.transform.position = upLast = to;
+                var was = l.At(l.Y); l.Y = Mathf.MoveTowards(l.Y, goal, v * dt); var now = l.At(l.Y); Place(l); Floor(l); AirSounds.Ride("lift", v / l.Pace); var stood = Flat(me - was); if (stood.sqrMagnitude > 16) stood = Vector3.zero; var to = now + stood; to.y = l.Floor.Y; You.transform.position = upLast = to;
                 if (Mathf.Abs(l.Y - goal) > 0.001f) return;
                 l.Riding = false; AirSounds.Ride("lift", 0); Sfx("car_door_b", 0.3f); Go(l, You.transform.position, l.Gate(l.Up), true); return;
             }
