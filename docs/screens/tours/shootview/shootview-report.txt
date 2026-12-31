@@ -1,31 +1,12 @@
 PASS  at the shoot house
-INFO  through a wall: doorway, turned 9, you (64.00, 0.00, 63.50), view (64.34, 1.40, 60.91)
-INFO  doorway 64, 63.5: 1 through, 0 outside
-FAIL  the view never goes through a wall  (1 of 5412)
+PASS  the view never goes through a wall  (0 of 5412, past a door post 0)
+PASS  door posts are seldom in the way
 PASS  the view never leaves the house  (0 of 5412)
 PASS  the view stays under the walkway  (0)
 INFO  biggest step in one frame 1.70 m, on average 1.38 m behind you
 PASS  every target can be seen  (11 seen, 0 hidden)
-INFO  truck held from 93.6, 97.5 turned -35: at (97.4, 0.0, 102.3) yaw 114
-INFO  truck held from 93.6, 97.5 turned 0: at (97.4, 0.0, 102.3) yaw 114
-INFO  truck held from 93.6, 101 turned 0: at (97.6, 0.0, 102.7) yaw 134
-INFO  truck held from 96, 94 turned -35: at (97.6, 0.0, 101.2) yaw 90
-INFO  truck held from 96, 97.5 turned -35: at (97.4, 0.0, 102.5) yaw 118
-INFO  truck held from 96, 97.5 turned 0: at (97.6, 0.0, 101.2) yaw 90
-INFO  truck held from 96, 97.5 turned 35: at (96.3, 0.0, 97.8) yaw 50
-INFO  truck held from 96, 101 turned -35: at (97.7, 0.0, 102.7) yaw 137
-INFO  truck held from 96, 101 turned 0: at (97.6, 0.0, 102.7) yaw 134
-INFO  truck held from 96, 101 turned 35: at (97.4, 0.0, 102.3) yaw 114
-INFO  truck held from 96, 101 turned 80: at (96.3, 0.0, 101.1) yaw 127
-INFO  truck held from 98.2, 94 turned -35: at (97.6, 0.0, 101.2) yaw 90
-INFO  truck held from 98.2, 97.5 turned -35: at (97.7, 0.0, 102.7) yaw 139
-FAIL  the truck always gets out of the alley's mouth  (23 of 36, slowest 25 s)
+PASS  the truck always gets out of the alley's mouth  (41 of 41, slowest 17 s)
 PASS  and never through anything  (0)
-INFO  backing out 1 ended at (96.0, 0.0, 121.0) yaw 0
-INFO  backing out 2 ended at (96.0, 0.0, 121.0) yaw 0
-INFO  backing out 3 ended at (96.0, 0.0, 121.0) yaw 0
-INFO  backing out 4 ended at (96.0, 0.0, 121.0) yaw 0
-INFO  backing out 5 ended at (96.0, 0.0, 121.0) yaw 0
-FAIL  backing out works however crooked  (1 of 6)
+PASS  backing out works however crooked  (6 of 6)
 PASS  no errors  (0)
-3 FAILED
+ALL PASS
