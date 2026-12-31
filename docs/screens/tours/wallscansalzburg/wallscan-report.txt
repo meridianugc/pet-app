@@ -1,11 +1,9 @@
 salzburg: reading the shapes; fences 7436 m, walls cut to their outline: 0
-salzburg: 108446 shapes, 91921k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+salzburg: 107538 shapes, 91124k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 14 s
-  edges tried: 73948 on foot, 73948 by car
-FAIL  salzburg, on foot: 2 spots, about 6 m, where nothing you can see stops you
-  5.0 m at (-17839.8, -21763.8), x -17842..-17838 z -21764..-21763, by box [-17842.0,-21764.0 4.0x11.6]
-  1.0 m at (-18284.8, -21099.3), x -18286..-18285 z -21100..-21099, by box [-18285.7,-21099.7 1.0x0.6]
+  rules known after 21 s
+  edges tried: 73930 on foot, 73930 by car
+PASS  salzburg, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 15 pieces over 300 m2
     4594 m2, x -18286..-18190 z -21000..-20952, one spot (-18285, -20999)
     3992 m2, x -18283..-18193 z -21248..-21203, one spot (-18282, -21247)
@@ -22,9 +20,7 @@ FAIL  salzburg, on foot: 2 spots, about 6 m, where nothing you can see stops you
     2399 m2, x -18507..-18450 z -20997..-20955, one spot (-18507, -20996)
     1190 m2, x -18621..-18587 z -21004..-20969, one spot (-18620, -21003)
     1190 m2, x -18574..-18540 z -21004..-20969, one spot (-18573, -21003)
-FAIL  salzburg, by car: 2 spots, about 6 m, where nothing you can see stops you
-  5.0 m at (-17839.8, -21763.8), x -17842..-17838 z -21764..-21763, by box [-17842.0,-21764.0 4.0x11.6]
-  1.0 m at (-18284.8, -21099.3), x -18286..-18285 z -21100..-21099, by box [-18285.7,-21099.7 1.0x0.6]
+PASS  salzburg, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 15 pieces over 300 m2
     4594 m2, x -18286..-18190 z -21000..-20952, one spot (-18285, -20999)
     3992 m2, x -18283..-18193 z -21248..-21203, one spot (-18282, -21247)
@@ -42,9 +38,5 @@ FAIL  salzburg, by car: 2 spots, about 6 m, where nothing you can see stops you
     1190 m2, x -18621..-18587 z -21004..-20969, one spot (-18620, -21003)
     1190 m2, x -18574..-18540 z -21004..-20969, one spot (-18573, -21003)
 PASS  salzburg, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: foot spot 2
-  picture 2102: car spot 1
-  picture 2103: car spot 2
-4 FAILED
+ALL PASS
 done
