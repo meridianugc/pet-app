@@ -39,7 +39,7 @@ namespace PocketPet
         {
             toolHeld = new GameObject("Tool in hand"); toolHeld.transform.SetParent(transform, false); toolTurn = new GameObject("Tool").transform; toolTurn.SetParent(toolHeld.transform, false); toolFlame = null; Vector3 V(float x, float y, float z) => new Vector3(x, y, z); var k = new Kit();
             Material steel = Shapes.Mat(Shapes.Hex("#9A9DA0"), 0.75f), dark = Shapes.Mat(Shapes.Hex("#2A2725"), 0.25f), wood = Shapes.Mat(Shapes.Hex("#8A5E38"), 0.3f), brass = Shapes.Mat(Shapes.Hex("#B98A3C"), 0.7f);
-            if (kind == "torch") { TorchShape(toolTurn, false); toolFlame = new GameObject("Flame").transform; toolFlame.SetParent(toolTurn, false); toolFlame.localPosition = V(0, -0.006f, 0.388f); toolFlame.localRotation = Quaternion.Euler(22, 0, 0); k.Tube(Shapes.Glow(new Color(0.75f, 0.92f, 1f) * 2.2f), Vector3.zero, V(0, 0, 0.07f), 0.006f, 8, true, 0.001f); k.Tube(Shapes.Glow(new Color(0.12f, 0.42f, 1f) * 1.4f), Vector3.zero, V(0, 0, 0.20f), 0.009f, 8, false, 0.001f); k.Build(toolFlame, "Fire", false, true); }
+            if (kind == "torch") { TorchShape(toolTurn, false); toolFlame = new GameObject("Flame").transform; toolFlame.SetParent(toolTurn, false); toolFlame.localPosition = V(0, -0.006f, 0.388f); toolFlame.localRotation = Quaternion.Euler(6, 0, 0); k.Tube(Shapes.Glow(new Color(0.75f, 0.92f, 1f) * 2.2f), Vector3.zero, V(0, 0, 0.09f), 0.009f, 8, true, 0.001f); k.Tube(Shapes.Glow(new Color(0.12f, 0.42f, 1f) * 1.4f), Vector3.zero, V(0, 0, 0.24f), 0.016f, 8, false, 0.001f); k.Build(toolFlame, "Fire", false, true); }
             else
             {
                 if (kind == "hammer") { k.Tube(wood, V(0, 0, -0.09f), V(0, 0.004f, 0.27f), 0.015f, 10, true, 0.012f); k.Tube(steel, V(0, 0.055f, 0.265f), V(0, -0.045f, 0.265f), 0.019f, 10); k.Tube(steel, V(0, -0.045f, 0.265f), V(0, -0.068f, 0.265f), 0.026f, 14); k.Tube(steel, V(0, 0.055f, 0.265f), V(0, 0.095f, 0.265f), 0.019f, 10, true, 0.005f); }
@@ -53,7 +53,7 @@ namespace PocketPet
                 }
                 k.Build(toolTurn, "Tool", true, true);
             }
-            toolHeld.AddComponent<GunTag>().Gun = Mathf.Max(0, Array.FindIndex(Arms.Guns, g => !g.Long)); toolGrip = toolHeld.AddComponent<GunHold>(); toolGrip.Hand = You.Look.Hand; toolGrip.Owner = You.transform; toolGrip.SightLine = 0.05f; toolGrip.Raise = 1; toolGrip.Solo = kind != "rod" && kind != "torch"; if (InMine) LightUp(toolHeld.GetComponentsInChildren<Renderer>(true), You.transform.position);
+            toolHeld.AddComponent<GunTag>().Gun = Mathf.Max(0, Array.FindIndex(Arms.Guns, g => !g.Long)); toolGrip = toolHeld.AddComponent<GunHold>(); toolGrip.Hand = You.Look.Hand; toolGrip.Owner = You.transform; toolGrip.SightLine = 0.12f; toolGrip.Raise = 1; toolGrip.Solo = kind != "rod" && kind != "torch"; if (InMine) LightUp(toolHeld.GetComponentsInChildren<Renderer>(true), You.transform.position);
         }
 
         /// The piece you're working on, on the near edge of the round table.

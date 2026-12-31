@@ -85,7 +85,7 @@ namespace PocketPet
             {
                 float dt = Mathf.Min(Time.deltaTime, 0.1f), nose = railNose; goalAt = new Vector3(nose - 2, 2, z); GoalBar(Mathf.Clamp01((nose - cross - 6) / 300), nose - cross < 90 ? Hud.Coral : Hud.Gold); if ((blow -= dt) < 0) { blow = 4; RailBlow("train_toot"); }
                 if (nose < cross + 4) { wingLost = "It went through. They'd all got off, thank God. The bus hadn't. Again, and be there first."; RailBlow("train_horn"); Flames.Blast(new Vector3(cross, 1, z), 1.6f, 0); Destroy(bus); break; }
-                var p = suitFly.Pos; if (!held && suitOn && !suitFly.Locked && Mathf.Abs(p.z - z) < 3.4f && p.y < 5.5f && p.x > nose - 7 && p.x < nose + 2) { held = true; railRush = 2; suitPinned = true; flyShake = 1.2f; PlayClip(CarSound.Any("crash"), 1); Haptics.Hit(1); Goal("locomotive", "Push the stick into it"); }
+                var p = suitFly.Pos; if (!held && suitOn && !suitFly.Locked && Mathf.Abs(p.z - z) < 4.2f && p.y < 6.5f && p.x > nose - 8 && p.x < nose + 3) { held = true; railRush = 2; suitPinned = true; flyShake = 1.2f; PlayClip(CarSound.Any("crash"), 1); Haptics.Hit(1); Goal("locomotive", "Push the stick into it"); }
                 if (held)
                 {
                     if (!suitOn) { railRush = 1; held = suitPinned = false; continue; } suitFly.Stand(new Vector3(railNose - railV * dt - 0.95f, PocketPet.Town.RailTop, z), 90); suitYaw = Mathf.MoveTowardsAngle(suitYaw, 90, dt * 200); suitFly.Thrust = Mathf.MoveTowards(suitFly.Thrust, suitPush ? 1 : 0.4f, dt * 4); heat += dt * (suitPush ? 0.05f : 0); suitFly.Heat = Mathf.Clamp(0.25f + heat, 0, 0.97f); flyShake = Mathf.Max(flyShake, 0.12f + railV * 0.018f);
