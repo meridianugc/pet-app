@@ -25,7 +25,7 @@ namespace PocketPet
             public readonly List<(Rect foot, float top)> Roofs = new List<(Rect, float)>();
             public readonly List<(Rect area, Color color, int layer)> Map = new List<(Rect, Color, int)>();
             public readonly List<(Vector2 at, Color color, string label)> Pins = new List<(Vector2, Color, string)>();
-            internal readonly List<object> Fronts = new List<object>(); internal readonly List<Seat> Seats = new List<Seat>();
+            internal readonly List<object> Fronts = new List<object>();
             public readonly List<(GameObject near, GameObject far, Vector3 at, float within)> Swaps = new List<(GameObject, GameObject, Vector3, float)>();
             public readonly List<System.Action<float>> Ticks = new List<System.Action<float>>();
 
@@ -59,16 +59,16 @@ namespace PocketPet
             if (s.Root == null)
             {
                 s.Root = new GameObject(s.Name).transform; s.Root.gameObject.SetActive(false);
-                s.Solids.Clear(); s.Parking.Clear(); s.Roofs.Clear(); s.Map.Clear(); s.Pins.Clear(); s.Fronts.Clear(); s.Swaps.Clear(); s.Ticks.Clear(); s.Seats.Clear();
+                s.Solids.Clear(); s.Parking.Clear(); s.Roofs.Clear(); s.Map.Clear(); s.Pins.Clear(); s.Fronts.Clear(); s.Swaps.Clear(); s.Ticks.Clear();
             }
-            var was = Into(s); bool more; seating = s.Seats;
+            var was = Into(s); bool more;
             // Made with the parcel already in place, so what it asks for as its parent is the parcel, not the town.
-            try { s.Steps ??= InTurn(s.Make(this)); more = s.Steps.MoveNext(); } finally { Back(was); seating = null; }
+            try { s.Steps ??= InTurn(s.Make(this)); more = s.Steps.MoveNext(); } finally { Back(was); }
             if (more) return false;
             s.Steps = null; Reach.Sort(s.Root, false);
             s.Root.SetPositionAndRotation(s.At, s.Turn);
             foreach (CityFronts f in s.Fronts) { f.Area = s.W(f.Area); cityFronts.Add(f); }
-            s.Ready = true; s.Root.gameObject.SetActive(true); Meadow.Learn(s.Root, true); s.Shown?.Invoke(s, true);
+            s.Ready = true; s.Root.gameObject.SetActive(true); s.Shown?.Invoke(s, true);
             return true;
         }
 

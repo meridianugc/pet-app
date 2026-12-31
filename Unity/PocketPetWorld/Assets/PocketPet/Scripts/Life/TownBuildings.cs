@@ -10,7 +10,7 @@ namespace PocketPet
     /// there while you're near.
     public partial class Town
     {
-        enum Crown { Cornice, Glass, Steps, Homes, Front, Gable }
+        enum Crown { Cornice, Glass, Steps, Homes }
 
         class TowerStyle
         {
@@ -43,15 +43,7 @@ namespace PocketPet
             new TowerStyle { Set = "brick", Hex = "#D5CDBD", Zoom = 1.6f, Trim = "#8C8676", Frame = "#33383A", Glass = "#C6D2D2", Cell = new Vector4(2.5f, 3.5f, 1, 4), Win = new Vector4(0.55f, 0.7f, 2.8f, 0.22f), Bars = new Vector4(1, 2, 0.05f, 0.16f), Life = new Vector4(0.5f, 0.65f, 0.06f, 0), Low = 2, High = 5 },
             // City Hall and the police: pale stone, tall windows.
             new TowerStyle { Set = "ashlar", Hex = "#DDD5C4", Trim = "#EEE8DA", Frame = "#2B3036", Glass = "#BCD0D8", Cell = new Vector4(3.1f, 3.9f, 2, 7), Win = new Vector4(0.75f, 0.7f, 3.2f, 0.32f), Bars = new Vector4(2, 3, 0.05f, 0), Life = new Vector4(0.5f, 0.5f, 0.08f, 1), Low = 3, High = 3 },
-            // The mountain towns (West.VicLook on, WestMountainsBuild.cs): painted boards with white trim, false fronts and steep gables, some brick and timber.
-            Clap("#6F8F86", "#F4F0E4", Crown.Front), Clap("#B5503C", "#F1E6CF", Crown.Gable), Clap("#D9B65A", "#FBF6E8", Crown.Front), Clap("#5C7FA3", "#F6F4EC", Crown.Gable),
-            new TowerStyle { Set = "brick", Hex = "#94503D", Zoom = 1.6f, Trim = "#E3D8C2", Frame = "#33403A", Glass = "#C6D2D2", Cell = new Vector4(2.3f, 3.5f, 1, 4), Win = new Vector4(0.6f, 0.65f, 2.75f, 0.22f), Bars = new Vector4(1, 2, 0.05f, 0.16f), Life = new Vector4(0.55f, 0.65f, 0.06f, 0), Top = Crown.Front, Low = 1, High = 2 },
-            Clap("#8C5B7A", "#F3ECE4", Crown.Gable), Clap("#E9DFC8", "#5E7F6B", Crown.Front), Clap("#7A5236", "#D9C29A", Crown.Gable, "timber"), Clap("#A9BFA0", "#FFFFFF", Crown.Gable), Clap("#C97F4E", "#F6EBD6", Crown.Front),
-            new TowerStyle { Set = "ashlar", Hex = "#B9A58A", Trim = "#8A5F3E", Frame = "#3A2A20", Glass = "#C6D2D2", Cell = new Vector4(2.6f, 3.5f, 1, 5), Win = new Vector4(0.55f, 0.6f, 2.8f, 0.24f), Bars = new Vector4(2, 1, 0.06f, 0.18f), Life = new Vector4(0.6f, 0.6f, 0.06f, 0), Top = Crown.Gable, Low = 1, High = 2 },
-            Clap("#4F6472", "#E7DCC2", Crown.Front),
         };
-        /// Clapboard walls and tall sash windows.
-        static TowerStyle Clap(string hex, string trim, Crown top, string set = "siding") => new TowerStyle { Set = set, Hex = hex, Trim = trim, Frame = trim, Glass = "#C6D4D8", Cell = new Vector4(2.2f, 3.4f, 1, 4), Win = new Vector4(0.62f, 0.7f, 2.6f, 0.14f), Bars = new Vector4(1, 2, 0.05f, 0.14f), Life = new Vector4(0.55f, 0.75f, 0.05f, 0), Top = top, Low = 1, High = 2 };
         const int CivicLook = 12;
 
         static Material towerBase, shopWall;
@@ -78,7 +70,7 @@ namespace PocketPet
             {
                 s.Wall = TowerWall(s.Set + s.Hex, s.Set, s.Hex, s.Zoom, s.Trim, s.Frame, s.Glass, s.Cell, s.Win, s.Bars, s.Life);
                 s.Plain = Surf.Get(s.Set, s.Hex, s.Zoom);
-                s.Stone = s.Top >= Crown.Front ? Pt(s.Trim, 0.3f) : Surf.Get(s.Top == Crown.Glass ? "concrete" : "ashlar", s.Top == Crown.Glass ? "#8C8E90" : s.Trim);
+                s.Stone = Surf.Get(s.Top == Crown.Glass ? "concrete" : "ashlar", s.Top == Crown.Glass ? "#8C8E90" : s.Trim);
             }
             return s;
         }
@@ -201,7 +193,7 @@ namespace PocketPet
         {
             var s = LookOf(look);
             float fh = s.Cell.y;
-            StreetLevel(k, fronts, s, foot, streets, seed, floors, lobby, shops, named, !flat && s.Top != Crown.Steps && s.Top != Crown.Glass && s.Top < Crown.Homes);
+            StreetLevel(k, fronts, s, foot, streets, seed, floors, lobby, shops, named, !flat && s.Top != Crown.Steps && s.Top != Crown.Glass && s.Top != Crown.Homes);
             float y = ShopTall;
             Solids.Add(new Rect(foot.x + 0.05f, foot.y + 0.05f, foot.width - 0.1f, foot.height - 0.1f));
             Map.Add((foot, MapBlock, 3));
@@ -268,8 +260,6 @@ namespace PocketPet
                     Roofs.Add((foot, top - fh));
                     return;
                 }
-                case Crown.Front: case Crown.Gable:
-                    Shaft(k, s, foot, y, floors, seed, joined); top = y + floors * fh; SnowCrown(k, fronts, s, foot, top, streets, seed, crown == Crown.Gable); break;
                 default:
                 {
                     // A stone belt above the second floor and under the top one, then the big cornice.

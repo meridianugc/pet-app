@@ -417,7 +417,7 @@ namespace PocketPet
             float top = real ? 999 : (Spec.Real ? Spec.StreetSpeed : Spec.TopSpeed) * (Player ? 1 : 0.55f);
             bool sand = !Spec.Boat && Dunes.OnSand(transform.position);
             if (sand && !Spec.OffRoad) top = real ? Spec.StreetSpeed * 0.4f : top * 0.4f;     // street cars bog down in the sand
-            if (Spec.Sled && !Mtn.Snowy(transform.position) && !West.SnowAt(transform.position)) top *= 0.3f;   // skis and a track on bare pavement
+            if (Spec.Sled && !Mtn.Snowy(transform.position)) top *= 0.3f;   // skis and a track on bare pavement
             OpenRoad = Player && (StripRun || (Town.I != null && Town.I.OnHighway(transform.position)));
             if (OpenRoad && !real) top *= 1.25f;        // the highways let you open it up (a real car's own top speed is its top speed)
             if (Park) top = Mathf.Max(top, 26);
@@ -669,7 +669,7 @@ namespace PocketPet
         public float AirTime { get; private set; }
         public event System.Action<float> Landed;    // seconds in the air
         float slopePitch, slopeRoll;
-        float groundWas; bool rollingUp;      // on a step (a ramp's edge, a curb): rolling up it
+        float groundWas, climbWas; bool rollingUp;      // on a step (a ramp's edge, a curb): rolling up it
 
         /// Follows the ground height. Crest a dune fast and the car leaves the ground,
         /// flies on gravity, and lands with a thump.
@@ -696,24 +696,28 @@ namespace PocketPet
                 // A small step in the road: the wheels roll up it over a car's width or so. Snapping up made the
                 // picture jump, and counted as a launch that threw the car in the air.
                 float gap = ground - p.y, run = Mathf.Abs(Speed) * dt, rise = Mathf.Max(0, ground - groundWas);
+                // How fast the road really climbs: what it did in this step and the one before. A crossing or a joint a few centimetres
+                // higher than the road before it is one sudden step, and never throws the car.
+                float climb = Mathf.Min(rise / dt, climbWas), step = gap - climb * dt; climbWas = rise / dt;
+                if (!rollingUp && !Airborne && step > 0.004f && step <= 0.05f + run * 0.8f && climb < 0.35f * Mathf.Abs(Speed)) { rollingUp = true; rise = Mathf.Min(rise, climb * dt); }
                 if (!rollingUp) rollingUp = !Airborne && gap > 0.05f + run * 0.8f && gap < 0.6f;
                 if (rollingUp && gap < 0.8f)
                 {
                     if (rise > run * 0.8f + 0.02f) rise = 0;       // that's the step itself
                     y = Mathf.Min(ground, p.y + rise + Mathf.Max(run * 0.35f, 1.5f * dt));
-                    Vy = Mathf.Clamp(rise / dt, 0, 9);
+                    Vy = Mathf.Clamp(Mathf.Min(rise / dt, climb), 0, 9);
                     rollingUp = y < ground - 0.002f;
                 }
                 else
                 {
-                    Vy = Mathf.Clamp(gap / dt, -12, 9);
+                    Vy = Mathf.Clamp(Airborne || gap < 0 ? gap / dt : Mathf.Min(gap / dt, climb), -12, 9);
                     y = ground; rollingUp = false;
                 }
                 Airborne = false; AirTime = 0;
             }
             else
             {
-                Airborne = y > ground + 0.08f; rollingUp = false;
+                Airborne = y > ground + 0.08f; rollingUp = false; climbWas = Mathf.Max(0, ground - groundWas) / dt;
                 if (Airborne) AirTime += dt;
             }
             groundWas = ground;

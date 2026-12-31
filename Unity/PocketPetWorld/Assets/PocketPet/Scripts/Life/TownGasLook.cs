@@ -98,13 +98,9 @@ namespace PocketPet
 
         // ---------- The station ----------
 
-        void BuildStation(Vector3 at, float yaw, GasLayout plan, int look, string name, List<Rect> carSolids) { var steps = StationSteps(at, yaw, plan, look, name, carSolids, gasStops.Count); while (steps.MoveNext()) { } }
-
-        /// In the West a station is a parcel like everything else there: made around zero, then moved to its place, and it comes and goes with you.
-        IEnumerator StationSteps(Vector3 at, float yaw, GasLayout plan, int look, string name, List<Rect> carSolids, int seed)
+        void BuildStation(Vector3 at, float yaw, GasLayout plan, int look, string name, List<Rect> carSolids)
         {
-            var home = parcel; bool away = home != null;
-            var s = new GasStop { Look = GasLooks[look], Plan = plan, Name = name, Seed = seed, Price = 3.19f + (seed * 7 % 5) * 0.1f };
+            var s = new GasStop { Look = GasLooks[look], Plan = plan, Name = name, Seed = gasStops.Count, Price = 3.19f + (gasStops.Count * 7 % 5) * 0.1f };
             var g = s.G = new GameObject(name + " station").transform;
             g.SetParent(root, false); g.position = at; g.rotation = Quaternion.Euler(0, yaw, 0);
             Rect World2(float x0, float x1, float z0, float z1) { var a = g.TransformPoint(V(x0, 0, z0)); var b = g.TransformPoint(V(x1, 0, z1)); return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z), Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z)); }
@@ -112,9 +108,9 @@ namespace PocketPet
             var k = new Kit { Chart = true }; var glow = new Kit();
             GasLot(s, k); GasCanopy(s, k, glow); GasShell(s, k); GasSign(s, k);
             for (int i = 0; i < plan.Islands; i++) GasIsland(s, k, plan.Canopy.x + (i - (plan.Islands - 1) / 2f) * plan.Gap, plan.Canopy.y);
-            if (away) { yield return null; for (var b = k.BuildSteps(g, "Station", true, true); b.MoveNext();) yield return null; } else Sightline.Add(k.Build(g, "Station", true, true));
+            Sightline.Add(k.Build(g, "Station", true, true));
             foreach (var r in glow.Build(g, "Station lights", false, true).GetComponentsInChildren<Renderer>()) LampGlows.Add(r);
-            GasPainted(s); GasLetters(s); if (away) yield return null;
+            GasPainted(s); GasLetters(s);
             var light = new GameObject("Canopy light").AddComponent<Light>();
             light.transform.SetParent(g, false); light.transform.localPosition = V(plan.Canopy.x, plan.High - 0.6f, plan.Canopy.y);
             light.type = LightType.Point; light.range = plan.Islands > 2 ? 24 : 16; light.intensity = 1.2f; light.color = Shapes.Hex(s.Look.Charge ? "#E4F1FF" : "#FFF1D6");
@@ -123,29 +119,19 @@ namespace PocketPet
             // The shop: only the walls stop you, with a way in at the front. (Thicker than they look, or a runner steps right over them.) Cars stay out of all of it.
             float w = plan.Hall.x, deep = plan.Hall.y, sx = plan.Shop.x, sz = plan.Shop.y; const float t = 0.2f;
             var foot = World2(sx - w, sx + w, sz, sz + deep);
-            if (!away) { Solids.Remove(gasHold); carSolids.Remove(gasHold); }
+            Solids.Remove(gasHold); carSolids.Remove(gasHold);
             foreach (var (x0, x1, z0, z1) in new[] { (-w, w, deep - t, deep), (-w, -w + 0.5f, 0, deep), (w - 0.5f, w, 0, deep), (-w, -GasDoor, 0, 0.55f), (GasDoor, w, 0, 0.55f) }) Solids.Add(World2(sx + x0, sx + x1, sz + z0, sz + z1));
             GasRoomSolids(s, (x0, x1, z0, z1) => Solids.Add(World2(sx + x0, sx + x1, sz + z0, sz + z1)));
-            if (!away) { CarOnly.Add(foot); carSolids.Add(foot); }
-            var inner = World2(sx - w + t, sx + w - t, sz, sz + deep - t); if (!away) Rooms.Add((inner, GasCeil));
+            CarOnly.Add(foot); carSolids.Add(foot);
+            Rooms.Add((World2(sx - w + t, sx + w - t, sz, sz + deep - t), GasCeil));
             Roofs.Add((foot, 4.3f)); Map.Add((foot, MapBlock, 3));
-            int stands = 0; foreach (var b in GasParked(s)) { var r = World2(b.x - 1, b.x + 1, b.y - 2.3f, b.y + 2.3f); Solids.Add(r); if (!away) carSolids.Add(r); BayCar(g.TransformPoint(V(b.x, 0.03f, b.y)), yaw + stands % 2 * 180, s.Seed * 3 + ++stands); }
+            int stands = 0; foreach (var b in GasParked(s)) { var r = World2(b.x - 1, b.x + 1, b.y - 2.3f, b.y + 2.3f); Solids.Add(r); carSolids.Add(r); BayCar(g.TransformPoint(V(b.x, 0.03f, b.y)), yaw + stands % 2 * 180, s.Seed * 3 + ++stands); }
             var pad = World2(plan.Pad.xMin, plan.Pad.xMax, plan.Pad.yMin, plan.Pad.yMax);
             if (plan != GasLayout.Truck) { Map.Add((pad, MapLot, 2)); Pins.Add((pad.center, Shapes.Hex("#FFD166"), "Pump & Go")); }
 
             // Where you can fill up: the lanes under the canopy. A towed car is left in the middle one.
             var c = plan.Canopy; var half = plan.Size / 2;
             s.Zone = World2(c.x - half.x - 0.8f, c.x + half.x + 0.8f, c.y - half.y, c.y + half.y);
-            if (away)
-            {
-                s.Inside.At = g.TransformPoint(V(sx, 0, sz + 2)); var room = (home.W(inner), home.At.y + at.y + GasCeil);
-                home.Shown = (p, up) =>
-                {
-                    if (up) { s.Zone = p.W(s.Zone); for (int i = 0; i < s.Pumps.Count; i++) s.Pumps[i] = p.W(s.Pumps[i]); s.Inside.At = p.W(s.Inside.At); gasStops.Add(s); GasZones.Add(s.Zone); Rooms.Add(room); return; }
-                    if (gasMaking == s) { gasMaking = null; gasSteps = null; } gasStops.Remove(s); GasZones.Remove(s.Zone); Rooms.Remove(room);
-                };
-                yield break;
-            }
             GasZones.Add(s.Zone); GasStops.Add(g.TransformPoint(V(c.x, 0, c.y))); gasYaw.Add(Mathf.Repeat(yaw + 180, 360));
             s.Inside.At = g.TransformPoint(V(sx, 0, sz + 2));
             gasStops.Add(s);
@@ -618,7 +604,7 @@ namespace PocketPet
             GasStop next = null; float best = GasNearAt; bool room = false;
             foreach (var s in gasStops)
             {
-                float d = Flat2(s.G.position - cam).magnitude + Mathf.Max(0, cam.y - s.G.position.y - 45), in2 = Flat2(s.Inside.At - cam).magnitude + Mathf.Max(0, cam.y - s.G.position.y - 45);
+                float d = Flat2(s.G.position - cam).magnitude + Mathf.Max(0, cam.y - 45), in2 = Flat2(s.Inside.At - cam).magnitude + Mathf.Max(0, cam.y - 45);
                 if (s.Near == null && d < best) { best = d; next = s; room = false; }
                 else if (s.NearUp && s.Room == null && in2 < GasRoomAt && in2 < best) { best = in2; next = s; room = true; }
                 if (d > GasGone && s.Near != null && gasMaking != s) { TakeIn(s.Near); TakeIn(s.Room); s.Near = s.Room = null; s.NearUp = s.RoomUp = false; s.Doors = null; s.Inside.Lamps.Clear(); s.Painted.SetActive(true); continue; }
@@ -651,7 +637,6 @@ namespace PocketPet
         }
 
         /// For the tours: finish whatever is being put together here and now.
-        public int GasNamed(string name) => gasStops.FindIndex(s => s.Name == name);
         public string GasState(int i) { var s = gasStops[i]; return s.Name + ": parts " + s.NearUp + ", room " + s.RoomUp; }
         public (Transform g, Vector3 door, Vector3 canopy, float deep) GasSpot(int i) { var s = gasStops[i]; return (s.G, V(s.Plan.Shop.x, 0, s.Plan.Shop.y), V(s.Plan.Canopy.x, 0, s.Plan.Canopy.y), s.Plan.Hall.y); }
 
