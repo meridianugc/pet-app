@@ -79,7 +79,7 @@ namespace PocketPet
             workSee = torchHung.transform.position; yield return PitWork("wrench", "Take the torch off the gas bottles", Dig(55.2f, 54.3f), 1.9f, "grab", "Take", 1); TakeTorch();
             for (int i = 0; i < 2; i++)
             {
-                var at = i == 0 ? ByHulk(0, 0.9f, -2.75f) : ByHulk(0, -4.2f, 0); HangPlate(0, i == 0 ? 0.9f : -3.42f, i == 0 ? -1.83f : 0); workSee = cutting.T.position;
+                var at = i == 0 ? ByHulk(0, 0.45f, -2.75f) : ByHulk(0, -4.2f, 0.45f); HangPlate(0, i == 0 ? 0.9f : -3.42f, i == 0 ? -1.83f : 0); workSee = cutting.T.position;
                 yield return PitWork("wrench", i == 0 ? "Hold Cut and burn along the chalk line" : "One more, off the back of the wreck", at, 2.0f, "fire", "Cut", 12, n => CutBite(n, 12)); yield return PitWait(0.35f); TakeMineLoad("plate");
                 yield return PitWork("shopping-cart", "Drop it in the cart by the tunnel", Dig(20.6f, 48.9f), 2.0f, "drop", "Drop", 1); PutMineLoad(); Sfx("impactPlate_heavy_001", 0.9f); Haptics.Hit(0.6f);
                 if (i == 0) { var rusk = diggers.Find(d => d.Name == Rusk.Name); if (rusk != null && Flat(rusk.Look.transform.position - You.transform.position).magnitude < 14) NpcLine(rusk.Look, "Faster, forty-one."); else Toast("That's how the plates leave: nobody counts what's under the salt"); }
@@ -149,8 +149,8 @@ namespace PocketPet
                 yield return PitCarry("tips", "The torch tips, on the guards' table", Dig(51.6f, 28.4f), "Take", "Back to Pike with it", Dig(29.0f, 40.6f), "smoke", "Trade"); Pit.built.Add("Tips"); yield return Says(pike, Pike, "Ha. Rusk's own tobacco. Cut whatever you like, forty-one. I'm deaf as well as old.");
             }
             var stand = Dig(83.5f, 76.6f);
-            if (!Pit.built.Contains("Legs")) { yield return PitCarry("legs", "Track guards for the legs, off the wreck in the hall", ByHulk(1, -4.2f, 0), "Cut", "Carry them through the hole in the door", stand, "wrench", "Fit", 10, 1, -3.42f, 0); PutOn("Legs"); yield return Says(ines, Ines, "It can stand. That's more than most of us."); }
-            if (!Pit.built.Contains("Chest")) { yield return PitCarry("plate", "Front plate, off the cut tank", ByHulk(0, -0.8f, -2.75f), "Cut", "Back to the workshop", stand, "wrench", "Fit", 11, 0, -0.8f, -1.83f); PutOn("Chest"); yield return Says(ines, Ines, "Hold it there. Higher. Now it has a heart to protect."); }
+            if (!Pit.built.Contains("Legs")) { yield return PitCarry("legs", "Track guards for the legs, off the wreck in the hall", ByHulk(1, -4.2f, 0.45f), "Cut", "Carry them through the hole in the door", stand, "wrench", "Fit", 10, 1, -3.42f, 0); PutOn("Legs"); yield return Says(ines, Ines, "It can stand. That's more than most of us."); }
+            if (!Pit.built.Contains("Chest")) { yield return PitCarry("plate", "Front plate, off the cut tank", ByHulk(0, -1.25f, -2.75f), "Cut", "Back to the workshop", stand, "wrench", "Fit", 11, 0, -0.8f, -1.83f); PutOn("Chest"); yield return Says(ines, Ines, "Hold it there. Higher. Now it has a heart to protect."); }
             if (!Pit.built.Contains("ArmR"))
             {
                 yield return PitCarry("arm", "A piston, hidden in the scrap cart on the far loop", Dig(92.6f, 31), "Take", "Back to the workshop", stand, "wrench", "Fit"); PutOn("ArmL"); PutOn("ArmR");
