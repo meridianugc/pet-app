@@ -11,25 +11,23 @@ PASS  The Halcyon is done and paid  ($13120, days 3)
 PASS  back at the post
 PASS  The valves is on the table
 PASS  The valves starts  (you at 246.0, 0.0, 179.0, 5 of them)
-INFO    60 s, step 0, you at 249.5, 0.0, 180.5, 0 of them
-INFO    120 s, step 0, you at 248.4, 0.0, 181.4, 0 of them
-INFO  The valves: step 0, waves 0, up high 0, unnoticed True, clock 0, moved by hand 0
-FAIL  The valves is done and paid  ($0, days 3)
+INFO  The valves: step 0, waves 0, up high 0, unnoticed True, clock 224, moved by hand 0
+PASS  The valves is done and paid  ($14688, days 3)
 PASS  back at the post
 PASS  Fuel run is on the table
 PASS  Fuel run starts  (you at 118.5, 0.1, 338.0, 0 of them)
-INFO  Fuel run: step 2, waves 3, up high 5, unnoticed True, clock 0, moved by hand 0
-PASS  Fuel run is done and paid  ($14305, days 4)
+INFO  Fuel run: step 2, waves 3, up high 4, unnoticed True, clock 224, moved by hand 0
+PASS  Fuel run is done and paid  ($14215, days 4)
 PASS  back at the post
 PASS  Side by side is on the table
 PASS  Side by side starts  (you at 200.0, 0.0, 14.0, 0 of them)
-INFO    60 s, step 0, you at 115.3, 0.0, 95.8, 0 of them | 115.0, 0.0, 99.1 | 118.6, 0.0, 92.7 | 118.9, 0.0, 92.4 | 119.5, 0.0, 91.8
-INFO    120 s, step 2, you at 114.6, 0.0, 199.7, 5 of them
-INFO    180 s, step 2, you at 114.6, 0.0, 199.7, 6 of them
-INFO  Side by side: step 3, waves 3, up high 0, unnoticed False, clock 0, moved by hand 0
+INFO    60 s, step 0, you at 117.0, 0.0, 94.3, 0 of them | 115.0, 0.0, 99.1 | 118.6, 0.0, 92.8 | 119.1, 0.0, 92.5 | 119.7, 0.0, 91.8
+INFO    120 s, step 2, you at 111.7, 0.0, 200.9, 4 of them
+INFO    180 s, step 2, you at 111.7, 0.0, 200.9, 6 of them
+INFO  Side by side: step 3, waves 3, up high 0, unnoticed False, clock 224, moved by hand 0
 PASS  Side by side is done and paid  ($15200, days 4)
 PASS  back at the post
 PASS  home again
 PASS  nothing left behind
 PASS  no errors  (0)
-1 FAILED
+ALL PASS
