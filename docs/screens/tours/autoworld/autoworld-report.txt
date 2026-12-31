@@ -1,17 +1,80 @@
-before: 2.239 GB, vehicles 64
-lobby up: 2.248 GB, out 7
-FORD: 2.283 GB, out 22, showing 5 of 5
-BRONCO: 2.275 GB, out 22, showing 5 of 5
-JEEP: 2.263 GB, out 22, showing 8 of 8
-RAM  +  JEEP SRT: 2.266 GB, out 22, showing 4 of 4
-CHEVROLET: 2.296 GB, out 22, showing 5 of 5
-GMC  +  HUMMER: 2.312 GB, out 22, showing 5 of 5
-LAND CRUISER: 2.301 GB, out 22, showing 5 of 5
-TOYOTA TRUCKS: 2.291 GB, out 22, showing 5 of 5
-LEXUS: 2.252 GB, out 22, showing 4 of 4
-G-CLASS  +  LAND ROVER: 2.290 GB, out 22, showing 6 of 6
-ELECTRIC  +  LUXURY: 2.287 GB, out 22, showing 5 of 5
-WILD CARDS: 2.302 GB, out 22, showing 7 of 7
+before: 2.222 GB, vehicles 128
+lobby up: 2.280 GB, out 9
+ok    lobby: draws 3403, triangles 2056k
+ok    FORD from the door: draws 2312, triangles 1536k
+ok    FORD at a stand: draws 2965, triangles 1675k
+ok    FORD looking out: draws 3072, triangles 2274k
+FORD: 2.345 GB, out 22, showing 5 of 5
+ok    BRONCO from the door: draws 2876, triangles 2115k
+OVER  BRONCO at a stand: draws 6138, triangles 2690k
+ok    BRONCO looking out: draws 2460, triangles 1554k
+BRONCO: 2.328 GB, out 22, showing 5 of 5
+ok    JEEP from the door: draws 2196, triangles 1348k
+ok    JEEP at a stand: draws 3079, triangles 1722k
+ok    JEEP looking out: draws 2817, triangles 2136k
+JEEP: 2.364 GB, out 22, showing 8 of 8
+ok    MOPAR from the door: draws 2703, triangles 2009k
+OVER  MOPAR at a stand: draws 5790, triangles 2606k
+ok    MOPAR looking out: draws 2351, triangles 1457k
+MOPAR: 2.356 GB, out 22, showing 7 of 7
+ok    CHEVROLET from the door: draws 2262, triangles 1437k
+ok    CHEVROLET at a stand: draws 3079, triangles 1717k
+ok    CHEVROLET looking out: draws 2814, triangles 2134k
+CHEVROLET: 2.365 GB, out 22, showing 7 of 7
+ok    GMC  +  CADILLAC from the door: draws 2584, triangles 1939k
+OVER  GMC  +  CADILLAC at a stand: draws 5602, triangles 2653k
+ok    GMC  +  CADILLAC looking out: draws 2258, triangles 1433k
+GMC  +  CADILLAC: 2.311 GB, out 22, showing 8 of 8
+ok    LAND CRUISER from the door: draws 2148, triangles 1348k
+ok    LAND CRUISER at a stand: draws 3210, triangles 1701k
+ok    LAND CRUISER looking out: draws 2737, triangles 2170k
+LAND CRUISER: 2.321 GB, out 22, showing 5 of 5
+ok    TOYOTA from the door: draws 2599, triangles 1954k
+OVER  TOYOTA at a stand: draws 5403, triangles 2487k
+ok    TOYOTA looking out: draws 2279, triangles 1451k
+TOYOTA: 2.344 GB, out 22, showing 7 of 7
+ok    LEXUS from the door: draws 2145, triangles 1337k
+ok    LEXUS at a stand: draws 3253, triangles 1715k
+ok    LEXUS looking out: draws 2670, triangles 2160k
+LEXUS: 2.356 GB, out 22, showing 6 of 6
+ok    MERCEDES  +  LAND ROVER from the door: draws 2451, triangles 1903k
+OVER  MERCEDES  +  LAND ROVER at a stand: draws 5313, triangles 2539k
+ok    MERCEDES  +  LAND ROVER looking out: draws 2181, triangles 1337k
+MERCEDES  +  LAND ROVER: 2.344 GB, out 22, showing 8 of 8
+ok    ELECTRIC  +  LUXURY from the door: draws 1945, triangles 1279k
+ok    ELECTRIC  +  LUXURY at a stand: draws 3225, triangles 1698k
+ok    ELECTRIC  +  LUXURY looking out: draws 2423, triangles 2032k
+ELECTRIC  +  LUXURY: 2.396 GB, out 22, showing 8 of 8
+ok    WILD CARDS from the door: draws 2500, triangles 1941k
+OVER  WILD CARDS at a stand: draws 5040, triangles 2384k
+ok    WILD CARDS looking out: draws 2161, triangles 1340k
+WILD CARDS: 2.346 GB, out 22, showing 8 of 8
+ok    HONDA  +  NISSAN from the door: draws 1979, triangles 1255k
+ok    HONDA  +  NISSAN at a stand: draws 3176, triangles 1624k
+ok    HONDA  +  NISSAN looking out: draws 2287, triangles 1931k
+HONDA  +  NISSAN: 2.355 GB, out 22, showing 8 of 8
+ok    JAPAN  +  KOREA from the door: draws 2379, triangles 1851k
+OVER  JAPAN  +  KOREA at a stand: draws 5060, triangles 2528k
+ok    JAPAN  +  KOREA looking out: draws 1975, triangles 1221k
+JAPAN  +  KOREA: 2.322 GB, out 22, showing 6 of 6
+ok    BMW  +  AUDI  +  VW from the door: draws 1941, triangles 1231k
+ok    BMW  +  AUDI  +  VW at a stand: draws 3041, triangles 1600k
+ok    BMW  +  AUDI  +  VW looking out: draws 2057, triangles 1779k
+BMW  +  AUDI  +  VW: 2.362 GB, out 22, showing 8 of 8
+ok    PORSCHE  +  ALFA from the door: draws 2337, triangles 1811k
+ok    PORSCHE  +  ALFA at a stand: draws 4777, triangles 2322k
+ok    PORSCHE  +  ALFA looking out: draws 1924, triangles 1210k
+PORSCHE  +  ALFA: 2.356 GB, out 22, showing 8 of 8
+ok    EXOTICS from the door: draws 1941, triangles 1227k
+ok    EXOTICS at a stand: draws 3040, triangles 1599k
+ok    EXOTICS looking out: draws 1962, triangles 1717k
+EXOTICS: 2.343 GB, out 22, showing 8 of 8
+ok    BRITAIN from the door: draws 2279, triangles 1838k
+ok    BRITAIN at a stand: draws 4969, triangles 2492k
+ok    BRITAIN looking out: draws 1826, triangles 1159k
+BRITAIN: 2.359 GB, out 22, showing 8 of 8
+ok    concourse: draws 2869, triangles 1748k
+OVER  concourse from the back: draws 7118, triangles 3055k
 test drive in Ford F-150 Raptor R at (-186.50, 0.00, 62.00)
 back: testing False
 kitted Ford F-150 Raptor R: 1,061 hp  ·  932 lb-ft, 132 mph, seats 4
@@ -19,5 +82,8 @@ kitted Jeep Wrangler Rubicon 392: 733 hp  ·  723 lb-ft, 133 mph, seats 4
 kitted Mercedes-AMG G 63: 877 hp  ·  940 lb-ft, 161 mph, seats 4
 kitted Tesla Cybertruck Cyberbeast: 834 hp  ·  930 lb-ft, 131 mph, seats 4
 kitted Jeep Willys MB 1943: 108 hp  ·  186 lb-ft, 82 mph, seats 3
-home again: 2.414 GB, out 1
+kitted Nissan GT-R Nismo: 907 hp  ·  718 lb-ft, 231 mph, seats 3
+kitted Mini Cooper S 1964: 136 hp  ·  139 lb-ft, 119 mph, seats 3
+kitted Koenigsegg Jesko: 2,091 hp  ·  1,432 lb-ft, 329 mph, seats 1
+home again: 2.535 GB, out 1
 done
