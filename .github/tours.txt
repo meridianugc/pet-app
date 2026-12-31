@@ -1,7 +1,3 @@
-lab
-suit
-memory
+buildhome
 wallscan
-wallscanrooms
-eyeslifts
-onepass
+memory
