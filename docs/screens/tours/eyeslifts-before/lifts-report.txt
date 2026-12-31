@@ -1,0 +1,20 @@
+      2711-doors-open: 1.6 s, view 0 eyes True, body 0 at (14.0, 0.0, 15.6)
+      2712-in-the-cab: 3.7 s, view 234 eyes False, body 0 at (14.0, 0.0, 19.4)
+      2713-leaving: 5.3 s, view 180 eyes True, body 180 at (14.0, 0.0, 17.0)
+PASS  up: out on floor 24  (5.3 s, longest frame 554 ms)
+      2722-night-out: 6.5 s, view 0 eyes True, body 0 at (14.0, 0.0, 19.4)
+      2723-night-back: 8.1 s, view 190 eyes False, body 0 at (14.0, 0.0, 19.4)
+PASS  down at night: out on floor 6  (8.1 s, longest frame 504 ms)
+      2724-third-doors: 1.5 s, view 0 eyes False, body 0 at (14.0, 0.0, 15.6)
+      2725-third-leaving: 5.3 s, view 235 eyes False, body 0 at (14.0, 0.0, 19.4)
+PASS  third person: out on floor 20  (5.3 s, longest frame 499 ms)
+      2728-one-floor: 5.1 s, view 0 eyes True, body 0 at (14.0, 0.0, 19.3)
+PASS  one floor: out on floor 21  (9.4 s, longest frame 494 ms)
+PASS  to the roof: out on floor 25  (32.7 s, longest frame 483 ms)
+      2733-halden-out: 6.1 s, view 0 eyes True, body 0 at (14.0, 0.0, 19.4)
+      2734-halden-back: 7.1 s, view 180 eyes True, body 180 at (14.0, 0.0, 17.8)
+PASS  Halden: out on floor 3  (7.1 s, longest frame 508 ms)
+PASS  garage 2 ride
+PASS  garage to the lobby
+PASS  back down to the cars
+ALL PASS
