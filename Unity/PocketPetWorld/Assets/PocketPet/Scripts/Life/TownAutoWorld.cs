@@ -22,7 +22,7 @@ namespace PocketPet
         }
 
         public const float WorldMidZ = 48, WorldAisle = 5, WorldBay = 20, WorldFront = -196, WorldLobby = -218, WorldFirstX = -228, WorldTop = 7, WorldLobbyTop = 10;
-        public const int WorldCols = 6;
+        public const int WorldCols = 9;
         public const float WorldBack = WorldLobby - WorldCols * WorldBay;
         public static readonly Rect WorldArea = Rect.MinMaxRect(WorldBack - 5, 2, -179, 95);
         public static readonly Rect WorldHall = Rect.MinMaxRect(WorldBack, WorldMidZ - WorldAisle - WorldBay, WorldFront, WorldMidZ + WorldAisle + WorldBay);
@@ -35,15 +35,21 @@ namespace PocketPet
             new BrandHall { Name = "FORD", Sub = "BUILT TOUGH SINCE 1903", Hex = "#3F86FF", Style = 0, Col = 0, Side = 1, Kits = new[] { "f150", "raptorr", "f250", "ranger", "maverick" } },
             new BrandHall { Name = "BRONCO", Sub = "1969  ·  1996  ·  TODAY", Hex = "#FF8A2E", Style = 1, Col = 0, Side = -1, Kits = new[] { "broncoraptor", "bronco2", "bronco69", "bronco96", "broncosport" } },
             new BrandHall { Name = "JEEP", Sub = "WILLYS TO WRANGLER", Hex = "#8FCB3B", Style = 1, Col = 1, Side = 1, Kits = new[] { "wrangler4", "wrangler2", "gladiator", "cj7", "willys", "xj", "woody", "renegade" } },
-            new BrandHall { Name = "RAM  +  JEEP SRT", Sub = "SUPERCHARGED", Hex = "#FF3B35", Style = 3, Col = 1, Side = -1, Kits = new[] { "trx", "trackhawk", "powerwagon", "grandwagoneer" } },
-            new BrandHall { Name = "CHEVROLET", Sub = "LIKE A ROCK", Hex = "#FFC23A", Style = 0, Col = 2, Side = 1, Kits = new[] { "silverado", "c10", "k5", "colorado", "tahoe" } },
-            new BrandHall { Name = "GMC  +  HUMMER", Sub = "PROFESSIONAL GRADE", Hex = "#FF4A3C", Style = 3, Col = 2, Side = -1, Kits = new[] { "hummerev", "h1", "h2", "sierra", "canyon" } },
+            new BrandHall { Name = "MOPAR", Sub = "RAM  ·  DODGE  ·  CHRYSLER  ·  PLYMOUTH  ·  JEEP SRT", Hex = "#FF3B35", Style = 3, Col = 1, Side = -1, Kits = new[] { "trx", "charger22", "cuda", "trackhawk", "powerwagon", "300", "grandwagoneer" } },
+            new BrandHall { Name = "CHEVROLET", Sub = "LIKE A ROCK", Hex = "#FFC23A", Style = 0, Col = 2, Side = 1, Kits = new[] { "silverado", "stingray63", "chevelle", "c10", "k5", "colorado", "tahoe" } },
+            new BrandHall { Name = "GMC  +  CADILLAC", Sub = "HUMMER  ·  BUICK  ·  PONTIAC", Hex = "#FF4A3C", Style = 3, Col = 2, Side = -1, Kits = new[] { "hummerev", "ct5v", "h1", "gnx", "h2", "transam", "sierra", "canyon" } },
             new BrandHall { Name = "LAND CRUISER", Sub = "GOES THERE. COMES BACK.", Hex = "#F2D9A0", Style = 1, Col = 3, Side = 1, Kits = new[] { "fj40", "landcruiser", "lc80", "lc300", "fjcruiser" } },
-            new BrandHall { Name = "TOYOTA TRUCKS", Sub = "TACOMA  ·  TUNDRA  ·  4RUNNER", Hex = "#FF4B4B", Style = 3, Col = 3, Side = -1, Kits = new[] { "tacoma", "hilux85", "tundra", "4runner", "sequoia" } },
-            new BrandHall { Name = "LEXUS", Sub = "GX  ·  LX", Hex = "#BFD6EE", Style = 2, Col = 4, Side = 1, Kits = new[] { "gx550", "lx600", "gx470", "gx460" } },
-            new BrandHall { Name = "G-CLASS  +  LAND ROVER", Sub = "AND THE GRENADIER", Hex = "#46D08A", Style = 2, Col = 4, Side = -1, Kits = new[] { "g63", "rangerover", "g4x4", "defender110", "grenadier", "defender90" } },
-            new BrandHall { Name = "ELECTRIC  +  LUXURY", Sub = "TESLA  ·  RIVIAN  ·  CADILLAC  ·  LINCOLN", Hex = "#4FE3FF", Style = 2, Col = 5, Side = 1, Kits = new[] { "cybertruck", "escalade", "r1t", "navigator", "r1s" } },
-            new BrandHall { Name = "WILD CARDS", Sub = "SCOUT  ·  NISSAN  ·  SUZUKI  ·  HONDA  ·  HYUNDAI", Hex = "#C48BFF", Style = 0, Col = 5, Side = -1, Kits = new[] { "scout", "jimny", "patrol", "titan", "frontier", "ridgeline", "santacruz" } },
+            new BrandHall { Name = "TOYOTA", Sub = "TACOMA  ·  TUNDRA  ·  SUPRA  ·  GR COROLLA", Hex = "#FF4B4B", Style = 3, Col = 3, Side = -1, Kits = new[] { "tacoma", "grsupra", "hilux85", "grcorolla", "tundra", "4runner", "sequoia" } },
+            new BrandHall { Name = "LEXUS", Sub = "GX  ·  LX  ·  LC  ·  LFA", Hex = "#BFD6EE", Style = 2, Col = 4, Side = 1, Kits = new[] { "gx550", "lfa", "lx600", "lc500", "gx470", "gx460" } },
+            new BrandHall { Name = "MERCEDES  +  LAND ROVER", Sub = "G-CLASS  ·  AMG  ·  DEFENDER  ·  GRENADIER", Hex = "#46D08A", Style = 2, Col = 4, Side = -1, Kits = new[] { "g63", "amggtr", "g4x4", "rangerover", "s580", "defender110", "grenadier", "defender90" } },
+            new BrandHall { Name = "ELECTRIC  +  LUXURY", Sub = "TESLA  ·  LUCID  ·  RIVIAN  ·  ESCALADE  ·  LINCOLN", Hex = "#4FE3FF", Style = 2, Col = 5, Side = 1, Kits = new[] { "cybertruck", "lucid", "plaid", "escalade", "r1t", "navigator", "model3", "r1s" } },
+            new BrandHall { Name = "WILD CARDS", Sub = "DELOREAN  ·  SCOUT  ·  SUZUKI  ·  NISSAN  ·  HYUNDAI", Hex = "#C48BFF", Style = 0, Col = 5, Side = -1, Kits = new[] { "scout", "delorean", "jimny", "patrol", "titan", "frontier", "ridgeline", "santacruz" } },
+            new BrandHall { Name = "HONDA  +  NISSAN", Sub = "ACURA  ·  INFINITI  ·  DATSUN", Hex = "#FF5A4F", Style = 3, Col = 6, Side = 1, Kits = new[] { "civicr", "gtr35", "nsx22", "240z", "ek9", "z23", "integra", "q60" } },
+            new BrandHall { Name = "JAPAN  +  KOREA", Sub = "SUBARU  ·  MAZDA  ·  MITSUBISHI  ·  HYUNDAI  ·  KIA  ·  GENESIS", Hex = "#5AA9FF", Style = 0, Col = 6, Side = -1, Kits = new[] { "miata", "ioniq5n", "brz", "stinger", "eclipse", "g70" } },
+            new BrandHall { Name = "BMW  +  AUDI  +  VW", Sub = "MADE FOR THE AUTOBAHN", Hex = "#6FB7FF", Style = 2, Col = 7, Side = 1, Kits = new[] { "m3g80", "r8", "m3e46", "rs6", "i8", "golfr", "beetle", "v60" } },
+            new BrandHall { Name = "PORSCHE  +  ALFA", Sub = "MASERATI  ·  FIAT  ·  MINI", Hex = "#FFD23A", Style = 2, Col = 7, Side = -1, Kits = new[] { "918", "mc20", "930", "giulia", "taycan", "abarth", "mini64", "minijcw" } },
+            new BrandHall { Name = "EXOTICS", Sub = "FERRARI  ·  LAMBORGHINI  ·  PAGANI  ·  KOENIGSEGG  ·  RIMAC", Hex = "#FF3B35", Style = 2, Col = 8, Side = 1, Kits = new[] { "laferrari", "huracan", "sf90", "huayra", "testarossa", "jesko", "urus", "nevera" } },
+            new BrandHall { Name = "BRITAIN", Sub = "ASTON  ·  JAGUAR  ·  BENTLEY  ·  LOTUS  ·  MCLAREN  ·  ROLLS", Hex = "#3FCF8E", Style = 0, Col = 8, Side = -1, Kits = new[] { "p1", "vantage", "etype", "db5", "emira", "ftype", "continental", "ghost" } },
         };
 
         /// Every display spot, hall by hall.
@@ -57,7 +63,7 @@ namespace PocketPet
         }
 
         /// The three on the rocks out front, seen from I-10: kit, middle, yaw.
-        public static readonly (string kit, Vector3 at, float yaw)[] WorldRocks = { ("bl-raptorr", new Vector3(-222, 0, 12.5f), 118), ("bl-wrangler4", new Vector3(-262, 0, 12.5f), 118), ("bl-g4x4", new Vector3(-302, 0, 12.5f), 118) };
+        public static readonly (string kit, Vector3 at, float yaw)[] WorldRocks = { ("bl-raptorr", new Vector3(-222, 0, 12.5f), 118), ("bl-wrangler4", new Vector3(-262, 0, 12.5f), 118), ("bl-g4x4", new Vector3(-302, 0, 12.5f), 118), ("bl-defender90", new Vector3(-342, 0, 12.5f), 118), ("bl-trx", new Vector3(-382, 0, 12.5f), 118) };
         public const float WorldRockTilt = 11, WorldRockHigh = 1.25f;
 
         public Transform WorldRoof, WorldCeiling;       // out of the way when the camera looks down from above
@@ -198,7 +204,7 @@ namespace PocketPet
             for (float x = H.xMin + 3; x < front.xMin - 2; x += 3.2f) if (x < -222 || x > -198) k.Box(paint, V(x, 0.028f, 91.2f), V(0.11f, 0.01f, 5.2f));
             foreach (int e in new[] { -1, 1 }) for (int i = 0; i < 3; i++) k.Box(paint, V(-189.2f - i * 0.9f, 0.029f, mid + e * (6.6f + i * 0.5f)), V(0.5f, 0.01f, 2.2f), Quaternion.Euler(0, e * 35, 0), Vector2.one * 0.5f);
             // Kerbed islands with lamp posts, at the lot's corners and between the two lots.
-            foreach (var p in new[] { V(-190.6f, 0, 12), V(-190.6f, 0, 32), V(-190.6f, 0, 90.4f), V(-226, 0, 82), V(-262, 0, 82), V(-298, 0, 82), V(-334, 0, 82) })
+            foreach (var p in new[] { V(-190.6f, 0, 12), V(-190.6f, 0, 32), V(-190.6f, 0, 90.4f), V(-226, 0, 82), V(-262, 0, 82), V(-298, 0, 82), V(-334, 0, 82), V(-370, 0, 82), V(-394, 0, 82) })
             {
                 k.Cyl(slab, p, 0.8f, 0.16f, 20); k.Cyl(black, p, 0.09f, 7.2f, 12, true, 0.5f, 0.06f); k.Box(black, p + V(0, 7.2f, 0), V(2.6f, 0.09f, 0.22f)); k.Box(lamp, p + V(0, 7.13f, 0), V(2.4f, 0.03f, 0.16f), 0, 0.5f, false, true);
                 Solids.Add(new Rect(p.x - 0.7f, p.z - 0.7f, 1.4f, 1.4f));
@@ -275,12 +281,12 @@ namespace PocketPet
             B(black, WorldLobby - 0.4f, WorldFront + 0.6f, top, top + 2.7f, H.yMin - 0.5f, H.yMin + 0.1f); B(black, WorldLobby - 0.4f, WorldFront + 0.6f, top, top + 2.7f, H.yMax - 0.1f, H.yMax + 0.5f); B(black, WorldFront, WorldFront + 0.6f, top, top + 2.7f, H.yMin - 0.5f, H.yMax + 0.5f); B(black, WorldLobby - 0.4f, WorldLobby, top, top + 2.7f, H.yMin, H.yMax);
             foreach (float y in new[] { top + 0.04f, top + 2.6f }) { B(amber, WorldLobby - 0.4f, WorldFront + 0.63f, y, y + 0.06f, H.yMin - 0.53f, H.yMin - 0.5f); B(amber, WorldLobby - 0.4f, WorldFront + 0.63f, y, y + 0.06f, H.yMax + 0.5f, H.yMax + 0.53f); B(amber, WorldFront + 0.6f, WorldFront + 0.63f, y, y + 0.06f, H.yMin - 0.53f, H.yMax + 0.53f); }
             Flush("Auto World front");
-            WorldLetters(holder, V(WorldFront + 0.66f, top + 1.35f, mid), 90, "AUTO WORLD", 2.6f, "#FFF3DC", 26); WorldLetters(holder, V(WorldFront + 0.66f, top + 1.35f, mid - 18.5f), 90, "TRUCKS", 1.1f, "#FF9A3C", 9); WorldLetters(holder, V(WorldFront + 0.66f, top + 1.35f, mid + 18.5f), 90, "4X4", 1.1f, "#FF9A3C", 9);
+            WorldLetters(holder, V(WorldFront + 0.66f, top + 1.35f, mid), 90, "AUTO WORLD", 2.6f, "#FFF3DC", 26); WorldLetters(holder, V(WorldFront + 0.66f, top + 1.35f, mid - 18.5f), 90, "CARS", 1.1f, "#FF9A3C", 9); WorldLetters(holder, V(WorldFront + 0.66f, top + 1.35f, mid + 18.5f), 90, "TRUCKS", 1.1f, "#FF9A3C", 9);
             WorldLetters(holder, V((WorldLobby + WorldFront) / 2, top + 1.35f, H.yMin - 0.56f), 180, "AUTO WORLD", 2.1f, "#FFF3DC", 20); WorldLetters(holder, V((WorldLobby + WorldFront) / 2, top + 1.35f, H.yMax + 0.56f), 0, "AUTO WORLD", 2.1f, "#FFF3DC", 20);
             yield return null;
 
             // ----- The big sign on the roof for I-10: letters on a steel frame, and a pylon at the turning off Loop 1.
-            float sx = -282, sz = H.yMin + 3;
+            float sx = -310, sz = H.yMin + 3;
             for (int i = 0; i <= 10; i++) { float x = sx - 25 + i * 5; k.Tube(steel, V(x, Par, sz), V(x, Par + 6.2f, sz), 0.07f, 8); k.Tube(steel, V(x, Par, sz + 3), V(x, Par + 5.2f, sz), 0.05f, 8); if (i < 10) k.Tube(steel, V(x, Par + 1.0f, sz), V(x + 5, Par + 5.8f, sz), 0.035f, 6); }
             foreach (float y in new[] { 1.0f, 3.4f, 5.8f }) k.Tube(steel, V(sx - 25, Par + y, sz), V(sx + 25, Par + y, sz), 0.055f, 8);
             Flush("Auto World roof sign");
@@ -316,12 +322,12 @@ namespace PocketPet
             }
             Flush("Auto World rocks");
             // Flags between them, a low hedge along the walk.
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < 9; i++)
             {
                 var p = V(-203 - i * 23.8f, 0, 18.2f); k.Cyl(slab, p, 0.3f, 0.2f, 16); k.Tube(steel, p, p + V(0, 8.4f, 0), 0.05f, 10); k.Box(i % 2 == 0 ? orange : white, p + V(-0.86f, 6.4f, 0), V(1.6f, 3.6f, 0.02f)); Solids.Add(new Rect(p.x - 0.3f, p.z - 0.3f, 0.6f, 0.6f));
             }
             Flush("Auto World flags");
-            for (int i = 0; i < 6; i++) foreach (int e in new[] { -1, 1 }) WorldLetters(holder, V(-203.86f - i * 23.8f, 6.6f, 18.2f + e * 0.02f), e > 0 ? 0 : 180, i % 2 == 0 ? "AUTO\nWORLD" : "4X4", 0.42f, i % 2 == 0 ? "#FFF3DC" : "#E8692A", 1.6f);
+            for (int i = 0; i < 9; i++) foreach (int e in new[] { -1, 1 }) WorldLetters(holder, V(-203.86f - i * 23.8f, 6.6f, 18.2f + e * 0.02f), e > 0 ? 0 : 180, i % 2 == 0 ? "AUTO\nWORLD" : i % 4 == 1 ? "4X4" : "EVERY\nBRAND", 0.42f, i % 2 == 0 ? "#FFF3DC" : "#E8692A", 1.6f);
             yield return null;
 
             // ----- The roof: gravel, a long skylight over the concourse, vents and air conditioners. Lifted away from above.
@@ -332,7 +338,7 @@ namespace PocketPet
             foreach (int s in new[] { -1, 1 }) B(steel, H.xMin + T, WorldLobby, WorldTop + 0.1f, WorldTop + 0.65f, mid + s * (WorldAisle - 1.35f) - 0.08f, mid + s * (WorldAisle - 1.35f) + 0.08f);
             Flush("Auto World roof slab", true, WorldRoof);
             var sky = Shapes.Box(WorldRoof, V((H.xMin + WorldLobby) / 2, WorldTop + 0.6f, mid), V(WorldLobby - H.xMin - T, 0.02f, WorldAisle * 2 - 2.7f), Pane, "Auto World skylight"); sky.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            for (int i = 0; i < 6; i++) Fit.Make(WorldRoof, "acUnit", V(-232 - i * 19, WorldTop + 0.42f, mid + (i % 2 == 0 ? 15 : -10)), 0, V(2.2f, 1.4f, 1.6f), i);
+            for (int i = 0; i < 9; i++) Fit.Make(WorldRoof, "acUnit", V(-232 - i * 19, WorldTop + 0.42f, mid + (i % 2 == 0 ? 15 : -10)), 0, V(2.2f, 1.4f, 1.6f), i);
         }
 
         /// A lopsided lump of rock: a ball of flat facets pushed in and out.
@@ -386,14 +392,14 @@ namespace PocketPet
             Flush("Auto World lobby walls");
             WorldLetters(holder, V(wx + 0.14f, 5.7f, 62.8f), 90, "EVERY BRAND", 1.5f, "#FFF3DC", 18); WorldLetters(holder, V(wx + 0.14f, 4.2f, 62.8f), 90, "ONE ROOF", 1.5f, "#FF9A3C", 18);
             {
-                // Twelve tiles, one per hall, each with its first truck.
+                // One tile per hall, each with its first vehicle.
                 for (int i = 0; i < BrandHalls.Length; i++)
                 {
-                    var h = BrandHalls[i]; var c = V(wx + 0.17f, 5.45f - i / 4 * 1.7f, 28.3f + i % 4 * 3.45f);
-                    var go = new GameObject("Tile " + h.Name, typeof(RectTransform)); go.transform.SetParent(holder, false); go.transform.SetPositionAndRotation(c, Quaternion.Euler(0, 270, 0)); go.AddComponent<Canvas>().renderMode = RenderMode.WorldSpace; var rt = (RectTransform)go.transform; rt.sizeDelta = new Vector2(330, 158); rt.localScale = Vector3.one * 0.01f;
+                    var h = BrandHalls[i]; var c = V(wx + 0.17f, 5.45f - i / 6 * 1.7f, 27.7f + i % 6 * 2.32f);
+                    var go = new GameObject("Tile " + h.Name, typeof(RectTransform)); go.transform.SetParent(holder, false); go.transform.SetPositionAndRotation(c, Quaternion.Euler(0, 270, 0)); go.AddComponent<Canvas>().renderMode = RenderMode.WorldSpace; var rt = (RectTransform)go.transform; rt.sizeDelta = new Vector2(224, 158); rt.localScale = Vector3.one * 0.01f;
                     var bg = Ui.Panel("Back", rt, Color.Lerp(Shapes.Hex(h.Hex), Color.black, 0.62f), false, 3f); Ui.Stretch(bg.rectTransform);
-                    var pic = CarTiles.Get("bl-" + h.Kits[0]); if (pic != null) { var im = new GameObject("Car", typeof(RectTransform)).AddComponent<UnityEngine.UI.Image>(); im.transform.SetParent(rt, false); im.sprite = pic; im.preserveAspect = true; Ui.Place(im.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 14), new Vector2(240, 134)); }
-                    var l = Ui.Label("Name", rt, h.Name, 26, Color.white, true); l.resizeTextForBestFit = true; l.resizeTextMinSize = 12; l.resizeTextMaxSize = 26; Ui.Place(l.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 4), new Vector2(316, 32));
+                    var pic = CarTiles.Get("bl-" + h.Kits[0]); if (pic != null) { var im = new GameObject("Car", typeof(RectTransform)).AddComponent<UnityEngine.UI.Image>(); im.transform.SetParent(rt, false); im.sprite = pic; im.preserveAspect = true; Ui.Place(im.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 14), new Vector2(214, 124)); }
+                    var l = Ui.Label("Name", rt, h.Name, 26, Color.white, true); l.resizeTextForBestFit = true; l.resizeTextMinSize = 12; l.resizeTextMaxSize = 26; Ui.Place(l.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 4), new Vector2(214, 32));
                 }
             }
             yield return null;
@@ -431,8 +437,8 @@ namespace PocketPet
             Flush("Auto World concourse lamps", false, WorldCeiling);
             // The far end: a mural wall and a snack corner.
             float ex = H.xMin + T; B(Surf.Get("brick", "#7A3F2E"), ex, ex + 0.06f, 0, WorldTop, mid - WorldAisle, mid + WorldAisle); Flush("Auto World end wall");
-            WorldLetters(holder, V(ex + 0.1f, 4.6f, mid), 90, "GO FIND DIRT", 1.0f, "#FF9A3C", 9.5f); Put("vending", V(ex + 0.55f, 0.04f, mid - 3), 90, V(1.0f, 1.9f, 0.8f)); Put("vending", V(ex + 0.55f, 0.04f, mid - 1.9f), 90, V(1.0f, 1.9f, 0.8f), 2); Put("bench", V(ex + 0.6f, 0.04f, mid + 2), 90, V(2.4f, 0.5f, 0.6f));
-            for (int i = 0; i < 3; i++) Lamp(V(-238 - i * 40, 6, mid), 15, 4, "#FFF4E2");
+            WorldLetters(holder, V(ex + 0.1f, 4.6f, mid), 90, "DRIVE IT HOME", 1.0f, "#FF9A3C", 9.5f); Put("vending", V(ex + 0.55f, 0.04f, mid - 3), 90, V(1.0f, 1.9f, 0.8f)); Put("vending", V(ex + 0.55f, 0.04f, mid - 1.9f), 90, V(1.0f, 1.9f, 0.8f), 2); Put("bench", V(ex + 0.6f, 0.04f, mid + 2), 90, V(2.4f, 0.5f, 0.6f));
+            for (int i = 0; i < 4; i++) Lamp(V(-238 - i * 44, 6, mid), 15, 4, "#FFF4E2");
             yield return null;
 
             foreach (var h in BrandHalls) { DressBrandHall(holder, k, h, Lamp); yield return null; }
