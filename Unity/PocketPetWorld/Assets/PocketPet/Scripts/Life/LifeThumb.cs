@@ -35,7 +35,7 @@ namespace PocketPet
             {
                 var img = b.targetGraphic as Image; if (img == null || !img.raycastTarget || !b.IsInteractable()) continue; var bad = ThumbBlocked(img); if (bad == null) { thumbOnce.Remove(img.name); continue; }
                 // Something passing by is all right. Something that stays there is not.
-                if (!thumbOnce.TryGetValue(img.name, out float since)) { thumbOnce[img.name] = Time.unscaledTime; continue; } if (Time.unscaledTime - since > 1.4f && thumbSaid.Add(img.name + bad)) Debug.LogError("Button \"" + img.name + "\" is covered by " + bad + " at \"" + (chipText != null ? chipText.text : "") + "\""); }
+                if (!thumbOnce.TryGetValue(img.name, out float since)) { thumbOnce[img.name] = Time.unscaledTime; continue; } if (Time.unscaledTime - since > 1.4f && thumbSaid.Add(img.name + bad)) Debug.LogError("Button \"" + img.name + "\" is covered by " + bad + " at \"" + (chipText != null ? chipText.text : "") + "\"");
             }
         }
     }
