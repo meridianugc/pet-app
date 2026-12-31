@@ -1,0 +1,50 @@
+PASS  Harrow offers it
+PASS  landed at Post Nine
+PASS  the base is there  (13 spots, longest step 25 ms (karsacity/marks))
+PASS  no gun in your hands
+INFO  2742-yard: 2523 draw calls, 1694050 triangles, you at 186.0, 0.0, -48.0
+INFO  2743-hall: 587 draw calls, 555240 triangles, you at 193.6, 0.0, -14.0
+INFO  2744-bunks: 348 draw calls, 440735 triangles, you at 160.0, 0.0, -40.0
+INFO  2745-mess: 598 draw calls, 631316 triangles, you at 174.0, 0.0, -28.0
+INFO  2746-gate: 2416 draw calls, 1583505 triangles, you at 180.0, 0.0, -16.0
+INFO  2747-from-the-gate: 447 draw calls, 554622 triangles, you at 180.0, 0.0, -4.0
+INFO  2748-trucks: 1783 draw calls, 1268851 triangles, you at 178.0, 0.0, -40.0
+PASS  never more to draw than a phone can take  (2523 draw calls, 1694050 triangles)
+PASS  there's something to do at the table  ('The war map', world-map, 2.1 m off)
+PASS  there's something to do at the bunk  ('Sleep', bed, 0.0 m off)
+PASS  there's something to do at the bench  ('The gun bench', wrench, 0.0 m off)
+PASS  there's something to do at the radio  ('Call home', telephone-receiver, 0.0 m off)
+PASS  there's something to do at the mess  ('Eat', pot-of-food, 0.0 m off)
+PASS  there's something to do at the helipad  ('The helicopter home', helicopter, 0.0 m off)
+PASS  there's something to do at the fire  ('Sit with them', fire, 0.0 m off)
+PASS  you can talk to Sami  (Talk to Sami)
+PASS  you can talk to Reece  (Talk to Reece)
+PASS  they shell the post
+PASS  you got under the roof  (197.0, 0.0, -18.5)
+PASS  then it's morning, and you're paid for the day  (day 1)
+PASS  the map table opens  (1 jobs, 12 places)
+PASS  and closes
+PASS  later there's more on it  (5 jobs)
+PASS  you walk out of the gate into the city  (180.0, 0.0, 6.1)
+PASS  with your gun out and the four behind you
+INFO  a watcher: 181.6, 0.0, 37.8
+PASS  and back in  (179.9, 0.0, -3.2)
+PASS  Water run is on the table
+PASS  Water run starts  (you at 262.0, 0.1, 26.0, 0 of them)
+PASS  you can get out  (door)
+PASS  shooting it sets it off
+PASS  back in the truck
+INFO  the truck was at 6 of 300, patched up for the test
+INFO  the truck at 97.2, 0.0, 192.3, 300 of 300 left, the other one 24 m behind
+PASS  you got to the hospital  (waypoint 9)
+PASS  Water run is done and paid  ($2400, days 3)
+PASS  back at the post
+PASS  The judge is on the table
+PASS  The judge starts  (you at 262.0, 0.0, 30.0, 0 of them)
+INFO  The judge: 52 s in step 0, Judge Rashad 5 m off, 100%, civilians hit 0, unnoticed True
+PASS  The judge is done and paid  ($2700, days 5)
+PASS  back at the post
+PASS  Sami asks you something
+PASS  and remembers
+PASS  The school is on the table
+PASS  The school starts  (you at 97.0, 0.0, 168.0, 6 of them)

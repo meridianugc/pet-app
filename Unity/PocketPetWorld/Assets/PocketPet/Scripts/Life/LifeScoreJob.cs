@@ -56,7 +56,7 @@ namespace PocketPet
 
         // ---------- Every frame of it ----------
 
-        void JobButton(string art, Action press, float ring = 0, Color? tint = null) { jobButtonUp = true; ShowScoreButton(art, press, ring, tint); }
+        void JobButton(string art, Action press, float ring = 0, Color? tint = null) { ShowScoreButton(art, press, ring, tint); jobButtonUp = true; }
 
         void JobTick()
         {

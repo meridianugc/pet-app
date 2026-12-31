@@ -1,4 +1,12 @@
-buildhome
 memory
 wallscan
-streetcost
+wallscanabroad
+wallscanrooms
+nightmeet
+eyeskarsacity
+eyespostnine
+eyesgoalone
+ships
+shipsnavy
+shipsaway
+autoworldcars

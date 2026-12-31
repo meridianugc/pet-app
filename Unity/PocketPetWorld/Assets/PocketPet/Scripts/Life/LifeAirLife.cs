@@ -111,7 +111,7 @@ namespace PocketPet
         /// Every frame: the sounds of wherever you are, and the lights in the windows after dark.
         void AirLifeTick()
         {
-            AirSounds.Tick(flying ? null : Hall.In != null ? Hall.In : ShopIn != null && ShopIn == airIn ? ShopIn : null);
+            AirSounds.Tick(flying ? null : Hall.In != null ? Hall.In : ShopIn != null && (ShopIn == airIn || InMine) ? ShopIn : null);
             if (cityTrain != null && Hall.In == cityTrain) cityTrain.City.Night(darkness);
             if (cabView && Hall.In != towerCab) CabViewOff(); AtcTick();
         }

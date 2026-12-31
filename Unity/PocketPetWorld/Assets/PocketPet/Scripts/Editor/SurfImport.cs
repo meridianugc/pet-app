@@ -24,11 +24,11 @@ namespace PocketPet.EditorTools
             if (p.Contains("/Resources/PocketPet/War/"))
             {
                 // War zones (Tools/blender/karsa): surfaces laid as in a mirror, and map.png, the light on every wall.
-                var war = (TextureImporter)assetImporter; bool light = p.EndsWith("/map.png"), bumps = p.EndsWith("_n.png"); var w = war.GetPlatformTextureSettings("iPhone");
+                var war = (TextureImporter)assetImporter; bool light = p.EndsWith("/map.png"), bumps = p.EndsWith("_n.png") || p.EndsWith("_n.jpg"); var w = war.GetPlatformTextureSettings("iPhone");
                 war.textureType = bumps ? TextureImporterType.NormalMap : TextureImporterType.Default; war.sRGBTexture = !bumps; war.isReadable = false; war.maxTextureSize = 2048;
                 war.wrapMode = light ? TextureWrapMode.Clamp : TextureWrapMode.Mirror; war.filterMode = light ? FilterMode.Bilinear : FilterMode.Trilinear; war.anisoLevel = light ? 1 : 6; war.mipmapEnabled = !light;
                 war.alphaSource = light ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None; war.alphaIsTransparency = false;
-                w.overridden = true; w.maxTextureSize = bumps ? 1024 : 2048; w.format = p.EndsWith("_c.png") && !p.EndsWith("/metal_c.png") && !p.EndsWith("/wood_c.png") ? TextureImporterFormat.ASTC_8x8 : TextureImporterFormat.ASTC_6x6; war.SetPlatformTextureSettings(w); return;
+                w.overridden = true; w.maxTextureSize = bumps ? 1024 : 2048; w.format = (p.EndsWith("_c.png") || p.EndsWith("_c.jpg") && !p.EndsWith("/metal_c.jpg") && !p.EndsWith("/timber_c.jpg")) && !p.EndsWith("/metal_c.png") && !p.EndsWith("/wood_c.png") ? TextureImporterFormat.ASTC_8x8 : TextureImporterFormat.ASTC_6x6; war.SetPlatformTextureSettings(w); return;
             }
             if (!p.Contains("/Resources/PocketPet/Surf/")) return;
             var t = (TextureImporter)assetImporter;

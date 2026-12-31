@@ -287,6 +287,9 @@ namespace PocketPet
         public bool armyHonor;
         public string armyRoute = "";
         public int contracts;                            // jobs done for the Harrow Group
+        public int karsaTaken;                           // the places of Karsa that are ours, a bit each (LifeKarsaCity)
+        // Post Nine: days there, the jobs done (a bit each), whether the first month is over, what you did for Sami (0 not asked) and with Reece (1 brought in, 2 his money, 3 let go), times in alone and the most you walked out with.
+        public int tourDay, tourDone, tourSami, tourEnd, aloneTrips, aloneBest; public bool tourMonth;
         // Selection at Dry Lake: the next day to do (9 = all done), your best score for each, what you're paid a day, your roles, and whether their man at the range has found you.
         public int lakeDay, dayRate, role = -1, role2 = -1; public int[] lakeScores = new int[9]; public bool harrowCard;
         public int armyMissions, armyIssued = -1;        // deployments done; a rifle lent for one (taken back when you fly home)
@@ -360,6 +363,7 @@ namespace PocketPet
         public bool radioLow;
         public List<string> radioDid = new List<string>();      // "day|what|where", for the morning news
         public StorySave story = new StorySave();
+        public MineSave mine = new MineSave();
         public int mailDay = -99;      // the last time there was something in the mail for you
         public int birthday;           // month * 100 + day, by the real calendar
         public List<BuiltHome> builtHomes = new List<BuiltHome>();   // homes you built yourself (LifeBuildHome.cs)

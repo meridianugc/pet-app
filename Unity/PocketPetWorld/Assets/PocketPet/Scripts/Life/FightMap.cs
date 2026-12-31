@@ -12,7 +12,7 @@ namespace PocketPet
         public const float Half = 24, Tall = 99;
         const int Cells = 96;                       // half-meter squares for finding a way around things
 
-        public class Box { public Rect R; public float Top; public bool Post; }
+        public class Box { public Rect R; public float Top; public bool Post, Known; }
 
         public struct Hit
         {
@@ -28,7 +28,10 @@ namespace PocketPet
         static readonly List<Box> boxes = new List<Box>();
         /// A war zone's own walls, exactly as they stand (null anywhere else), the low walls of its windows, and its shut doors:
         /// a door stops eyes and bullets, but it's still the way through.
-        public static List<Rect> Exact; public static readonly List<Box> Sills = new List<Box>(), Leaves = new List<Box>();
+        public static List<Rect> Exact; public static List<float> ExactTops;       // how tall each is, where that's known
+        public static readonly List<Box> Sills = new List<Box>(), Leaves = new List<Box>();
+        /// Low ground people go round, over the bridges.
+        public static readonly List<Rect> Beds = new List<Rect>();
         static readonly List<Town.Window> windows = new List<Town.Window>();
         static readonly bool[] taken = new bool[Cells * Cells];
         static readonly int[] from = new int[Cells * Cells];
@@ -96,8 +99,10 @@ namespace PocketPet
             }
             else if (Exact != null)
             {
-                foreach (var r in Exact) if (r.Overlaps(area)) boxes.Add(new Box { R = r, Top = Tall });
+                for (int i = 0; i < Exact.Count; i++) if (Exact[i].Overlaps(area)) boxes.Add(new Box { R = Exact[i], Top = ExactTops != null ? ExactTops[i] - ground : Tall, Known = ExactTops != null });
                 foreach (var b in Sills) if (b.R.Overlaps(area)) boxes.Add(b);
+                // Nobody runs through a riverbed; it stops no bullets.
+                foreach (var r in Beds) if (r.Overlaps(area)) boxes.Add(new Box { R = r, Top = 0 });
             }
             else
             {
@@ -128,7 +133,7 @@ namespace PocketPet
             float cell = Half * 2 / size, x0 = center.x - Half, z0 = center.z - Half;
             foreach (var b in boxes)
             {
-                if (Sills.Contains(b)) continue;
+                if (b.Known || b.Top <= 0 || Sills.Contains(b)) continue;
                 if (b.R.xMax < x0 + 0.5f || b.R.xMin > x0 + Half * 2 - 0.5f || b.R.yMax < z0 + 0.5f || b.R.yMin > z0 + Half * 2 - 0.5f) continue;
                 a.Clear(); b2.Clear();
                 int i0 = Mathf.Clamp(Mathf.FloorToInt((b.R.xMin - x0) / cell), 0, size - 1), i1 = Mathf.Clamp(Mathf.CeilToInt((b.R.xMax - x0) / cell) - 1, i0, size - 1);
@@ -353,7 +358,7 @@ namespace PocketPet
             into.Clear();
             foreach (var b in boxes)
             {
-                if (b.Top < 0.75f || b.R.xMin - near.x > reach || near.x - b.R.xMax > reach || b.R.yMin - near.z > reach || near.z - b.R.yMax > reach) continue;
+                if (b.Top < 0.75f || b.Known && near.y > ground + b.Top - 0.3f || b.R.xMin - near.x > reach || near.x - b.R.xMax > reach || b.R.yMin - near.z > reach || near.z - b.R.yMax > reach) continue;
                 float x0 = b.R.xMin, x1 = b.R.xMax, z0 = b.R.yMin, z1 = b.R.yMax;
                 void Add(float ax, float az, float bx, float bz, Vector3 o, float deep)
                 {
