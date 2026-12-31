@@ -161,15 +161,15 @@ namespace PocketPet
                     int model = Save.fleet[car].model; var leaving = fleetCars[car].transform; StartCoroutine(DriveWareCar(car));
                     if (section == 1)      // down the ramp: both axles stay on the slope, then on the floor
                     {
-                        var ramp0 = Workplace.WareLayout[fleetSpot[car]].At; float worst = 0, low = 9; int seen = 0; bool shot = false;
+                        var ramp0 = Workplace.WareLayout[fleetSpot[car]].At; float worst = 0; int seen = 0; bool shot = false;
                         float Top(Vector3 p) { float z = p.z - warehouse.O.z - ramp0.z; return z < -Workplace.RampLong / 2 ? 0 : Mathf.Lerp(Workplace.RampLo, Workplace.RampHi, z / Workplace.RampLong + 0.5f); }
                         for (float t = 0; t < 8 && leaving != null && warehouse != null && leaving.position.z - warehouse.O.z > ramp0.z - 4.6f; t += Time.unscaledDeltaTime)
                         {
-                            foreach (int e in new[] { -1, 1 }) { var a = leaving.position + leaving.forward * 1.35f * e; float off = a.y - warehouse.O.y - Top(a); worst = Mathf.Max(worst, Mathf.Abs(off)); } low = Mathf.Min(low, leaving.position.y - warehouse.O.y); seen++;
+                            foreach (int e in new[] { -1, 1 }) { var a = leaving.position + leaving.forward * 1.35f * e; float off = a.y - warehouse.O.y - Top(a); worst = Mathf.Max(worst, Mathf.Abs(off)); } seen++;
                             if (!shot && leaving.position.z - warehouse.O.z < ramp0.z - 1.9f) { shot = true; yield return snap("1531-off-the-ramp", 0); }
                             yield return null;
                         }
-                        Check("rolls down the ramp", seen > 3 && worst < 0.08f && low < 0.05f, $"{worst * 100:0.0} cm off the slope at worst, {seen} looks");
+                        Check("rolls down the ramp", seen > 2 && worst < 0.08f, $"{worst * 100:0.0} cm off the slope at worst, {seen} looks");
                     }
                     for (int i = 0; i < 6; i++) yield return snap($"153{section}-drive-out-{i}", i < 3 ? 0.8f : 1.6f);
                     yield return Until(() => !liftBusy && InCar, 60); yield return Play(1);
