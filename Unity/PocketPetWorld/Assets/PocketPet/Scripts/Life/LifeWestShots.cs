@@ -145,6 +145,19 @@ namespace PocketPet
             Grove.Off = true; for (int f = 0; f < 3; f++) yield return null; note($"     every tree by itself: {draws.LastValue - all} more draws, {(tris.LastValue - whole) / 1000}k more triangles"); Grove.Off = false; for (int f = 0; f < 3; f++) yield return null; Grove.Gone = true; for (int f = 0; f < 3; f++) yield return null; note($"     all the trees together: {all - draws.LastValue} draws, {(whole - tris.LastValue) / 1000}k triangles"); Grove.Gone = false; for (int f = 0; f < 3; f++) yield return null;
         }
 
+        /// The same picture twice, with and without what the buildings hide: it has to be the same picture.
+        string HidRight()
+        {
+            Color32[] Shot()
+            {
+                var rt = RenderTexture.GetTemporary(480, 270, 24); var was = Rig.Cam.targetTexture; Rig.Cam.targetTexture = rt; Rig.Cam.Render(); Rig.Cam.targetTexture = was;
+                var on = RenderTexture.active; RenderTexture.active = rt; var t = new Texture2D(480, 270, TextureFormat.RGBA32, false); t.ReadPixels(new Rect(0, 0, 480, 270), 0, 0); RenderTexture.active = on; RenderTexture.ReleaseTemporary(rt); var c = t.GetPixels32(); Destroy(t); return c;
+            }
+            var eye = Rig.Cam.transform.position; Town.WestSight.Look(eye, true); int hid = Town.WestSight.Hidden; var a = Shot(); Horizon.Off = true; Town.WestSight.Look(eye); var b = Shot(); Horizon.Off = false; Town.WestSight.Look(eye, true);
+            int off = 0; long x = 0, y = 0; for (int i = 0; i < a.Length; i++) if (Mathf.Abs(a[i].r - b[i].r) + Mathf.Abs(a[i].g - b[i].g) + Mathf.Abs(a[i].b - b[i].b) > 60) { off++; x += i % 480; y += i / 480; }
+            return $"     {(off < 40 ? "PASS" : "FAIL")}  hidden behind buildings: {hid} of {Town.WestSight.Count} pieces, {off} of {a.Length} dots differ{(off > 0 ? $", around {x / off / 4.8f:0}% across, {y / off / 2.7f:0}% up" : "")}";
+        }
+
         IEnumerator WestLooks(Func<string, float, IEnumerator> snap, Action<string> note)
         {
             using var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count");
@@ -164,6 +177,7 @@ namespace PocketPet
                 // The shops' own windows and rooms come a bit at a time.
                 for (int i = 0; i < 40; i++) yield return null;
                 yield return snap(v.name, 3f);
+                if (OnlyShots == "westlook" || OnlyShots == "westla" || OnlyShots == "westvillage") note(HidRight());
                 note($"{v.name}: draws {draws.LastValue}, triangles {tris.LastValue}, {HeldMB()} MB held, {WestUp} pieces up ({took:0.0} s){(v.up || Town.Walkable(new Vector3(eye.x, 0, eye.z)) ? "" : ", nobody could stand here")}"); if (draws.LastValue > 4200 || tris.LastValue > 3300000) yield return WestWeigh(note, draws, tris);
             }
             if (OnlyShots == "westroads") { Rig.Mode = CameraRig.View.Overview; yield break; }

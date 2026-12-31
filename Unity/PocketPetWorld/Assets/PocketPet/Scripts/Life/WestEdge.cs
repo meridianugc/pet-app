@@ -57,8 +57,8 @@ namespace PocketPet
             // A gate across a road stands on its level edges, never up on the banks.
             Vector2 Post(Road r, float side) { var p = r.At(r.Stop, out var d); d.y = 0; d.Normalize(); p += new Vector3(d.z, 0, -d.x) * side * (r.Half + r.Walk + 1.6f); return V(p.x, p.z); }
             Vector2 can0 = Post(Canyon, 1), can1 = Post(Canyon, -1), sun0 = Post(Sunset, 1), sun1 = Post(Sunset, -1); if (can0.x < can1.x) (can0, can1) = (can1, can0); if (sun0.y > sun1.y) (sun0, sun1) = (sun1, sun0);
-            // South: a fence along the foot of the banks to the tunnel, on both sides of the highway.
-            Add(Rim.Fence, null, Arc(112, -45.6f, 0, new[] { V(478, 15.5f), V(199, 15) }, V(232, 103))); Add(Rim.Fence, null, Arc(78, -90, 0, new[] { V(106, 17) }, V(198, 103)));
+            // South: a fence along the foot of the banks right up to the tunnel's mouth, on both sides of the highway.
+            Add(Rim.Fence, null, Arc(112, -45.6f, 0, new[] { V(478, 15.5f), V(199, 15) }, V(232, 103.9f))); Add(Rim.Fence, null, Arc(78, -90, 0, new[] { V(106, 17) }, V(198, 103.9f)));
             // The town: garden walls, and hoardings where its streets are still being built.
             const float End = InlandEnd + 1;
             Add(Rim.Wall, null, V(106, 17), V(106, 50)); Add(Rim.Wall, null, V(106, 50), V(112, 50.4f)); Add(Rim.Wall, null, V(140, 50.4f), V(164, 50.4f)); Add(Rim.Wall, null, V(106, 78), V(106, 127)); Add(Rim.Wall, null, V(106, 78), V(112.2f, 78.8f)); PlanVeniceEdges(Add); Add(Rim.Works, "2ND ST CLOSED", V(106, 127), V(106, 149)); Add(Rim.Wall, null, V(106, 149), V(106, 203)); Add(Rim.Works, "3RD ST CLOSED", V(106, 203), V(106, 225)); Add(Rim.Wall, null, V(106, 225), V(106, 280)); Add(Rim.Works, "4TH ST CLOSED", V(106, 280), V(106, 304)); Add(Rim.Wall, null, V(106, 304), V(106, 359)); Add(Rim.Works, "5TH ST CLOSED", V(106, 359), V(106, 381)); Add(Rim.Wall, null, V(106, 381), V(106, End));

@@ -198,7 +198,7 @@ namespace PocketPet
         {
             var s = West.S(cam.x, cam.z); float x = s.x, up = Mathf.Max(0, cam.y - West.TownY - 20);
             // Between the houses of downtown the street hides the land a few blocks on.
-            float far = s.y > 62 && s.y < West.InlandEnd && x > -1000 && x < 160 ? 190 : 300;
+            float far = s.y > 62 && s.y < West.InlandEnd && x > -1000 && x < 160 ? cam.y < West.TownY + 9 ? 110 : 190 : 300;
             foreach (var (near, afar, a, b) in westAfar) { if (near == null || afar == null) continue; float d = Mathf.Max(0, Mathf.Max(a - x, x - b)) + up; bool on = near.activeSelf ? d < far : d < far - 30; if (near.activeSelf != on) { near.SetActive(on); afar.SetActive(!on); } }
         }
 

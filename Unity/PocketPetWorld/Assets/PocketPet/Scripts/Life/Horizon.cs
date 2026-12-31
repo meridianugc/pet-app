@@ -11,7 +11,7 @@ namespace PocketPet
     {
         const int Turns = 720;
         const float Near = 55, Slack = 5;      // slack: how far you may move before the next look
-        struct Item { public Bounds B; public Renderer[] R; public bool Hidden; }
+        struct Item { public Bounds B; public Renderer[] R; public bool Hidden; public object Of; }
         struct Wall { public Rect Foot; public float Top, Far; }
         readonly List<Item> items = new List<Item>();
         readonly List<Wall> walls = new List<Wall>();
@@ -22,7 +22,7 @@ namespace PocketPet
         public int Count => items.Count;
 
         /// Everything drawn under go, switched as one piece.
-        public void Add(GameObject go)
+        public void Add(GameObject go, object of = null)
         {
             Finish();
             var r = go.GetComponentsInChildren<MeshRenderer>(true);
@@ -38,14 +38,23 @@ namespace PocketPet
                     if (!any) { b = new Bounds(p, Vector3.zero); any = true; } else b.Encapsulate(p);
                 }
             }
-            if (any) items.Add(new Item { B = b, R = r });
+            if (any) { items.Add(new Item { B = b, R = r, Of = of }); stale = true; }
+        }
+
+        bool stale;     // something was added or taken away since the last look
+
+        /// Forgets what was added for something, and lets it be drawn again.
+        public void Drop(object of)
+        {
+            Finish();
+            for (int i = items.Count - 1; i >= 0; i--) if (ReferenceEquals(items[i].Of, of)) { if (items[i].Hidden) foreach (var r in items[i].R) if (r != null) r.forceRenderingOff = false; items.RemoveAt(i); stale = true; }
         }
 
         static readonly System.Comparison<(float d, int i)> ByDistance = (a, b) => a.d.CompareTo(b.d);
 
         public void Walls(List<(Rect foot, float top)> roofs)
         {
-            Finish(); walls.Clear();
+            Finish(); walls.Clear(); stale = true;
             // Parking garages are left out: you can see through their open levels.
             foreach (var (foot, top) in roofs) if (top > 8 && foot.width > 5 && foot.height > 5 && !ParkingGarage.InKeep(new Vector3(foot.center.x, 0, foot.center.y), 0)) walls.Add(new Wall { Foot = foot, Top = top });
         }
@@ -88,13 +97,14 @@ namespace PocketPet
                 Hidden = 0; last = new Vector3(1e6f, 0, 0); return;
             }
             if (work != null && work.IsCompleted) Finish();
-            if (!force && (eye - last).sqrMagnitude < Step * Step) return;
+            if (!force && !stale && (eye - last).sqrMagnitude < Step * Step) return;
             if (work != null)
             {
                 if (!force && (eye - last).sqrMagnitude < Reuse * Reuse) return;
                 Finish();
-                if (!force && (eye - last).sqrMagnitude < Step * Step) return;
+                if (!force && !stale && (eye - last).sqrMagnitude < Step * Step) return;
             }
+            stale = false;
             if (hide.Length < items.Count) hide = new bool[items.Count + 256];
             asked = eye;
             if (force || (eye - last).sqrMagnitude > Reuse * Reuse) { Judge(eye); Apply(); return; }

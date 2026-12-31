@@ -369,6 +369,31 @@ namespace PocketPet
 
         public Renderer WestDaylight;
 
+        /// What the buildings of a street hide isn't drawn: the same as in the city at home, a whole piece of land at a time.
+        public readonly Horizon WestSight = new Horizon();
+        readonly Dictionary<Parcel, int> westSeen = new Dictionary<Parcel, int>(); readonly List<(Rect foot, float top)> westWalls = new List<(Rect, float)>(); readonly List<Parcel> westGone = new List<Parcel>();
+
+        /// What a piece is made of right now: shops are put out and taken in while it stands.
+        static int MadeOf(Parcel p) { int n = p.Root.GetInstanceID(); foreach (CityFronts f in p.Fronts) n = n * 31 + (f.Ready ? f.Made + 1 : 0); return n; }
+
+        void WestHideTick(Vector3 eye)
+        {
+            bool walls = false; westGone.Clear(); foreach (var p in westSeen.Keys) if (!p.Ready || p.Root == null) westGone.Add(p);
+            foreach (var p in westGone) { WestSight.Drop(p); westSeen.Remove(p); walls = true; }
+            foreach (var p in WestParcels)
+            {
+                if (!p.Ready || p.Root == null) continue; int now = MadeOf(p); bool had = westSeen.TryGetValue(p, out int was); if (had && was == now) continue;
+                if (had) WestSight.Drop(p); WestSight.Add(p.Root.gameObject, p); westSeen[p] = now; if (!had) walls = true;
+            }
+            if (walls)
+            {
+                // Only what's taller than two floors and stands square to the land: its box is then really its walls.
+                westWalls.Clear(); foreach (var p in westSeen.Keys) if (Mathf.Abs(Mathf.Sin(p.Yaw * 2 * Mathf.Deg2Rad)) < 0.01f) foreach (var (foot, top) in p.Roofs) if (top > 8) westWalls.Add((p.W(foot), p.At.y + top));
+                WestSight.Walls(westWalls);
+            }
+            WestSight.Look(eye);
+        }
+
         /// Stand-in houses for real ones as you come and go, and the wheel turning.
         public void WestTick(Vector3 me)
         {
@@ -378,7 +403,7 @@ namespace PocketPet
                 foreach (var (near, far, at, within) in p.Swaps) { if (near == null) continue; float d = (p.W(at) - me).magnitude; bool on = near.activeSelf ? d < within + 12 : d < within; if (near.activeSelf != on) { near.SetActive(on); far.SetActive(!on); } }
                 foreach (var t in p.Ticks) t(Time.time);
             }
-            LandTick(me); WideTick(me); FarTownTick(me);
+            LandTick(me); WideTick(me); FarTownTick(me); WestHideTick(me);
             if (WestDaylight != null) Shapes.SetColor(WestDaylight.sharedMaterial, RenderSettings.fogColor);
         }
     }
