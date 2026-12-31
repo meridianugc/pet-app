@@ -1,0 +1,25 @@
+PASS  the story wants to go on  (ready True, free True)
+---- 17. Famous
+PASS  the phone rings  ()
+      picked 1
+      part 1 done in 14 s
+PASS  you can stand at the prize  ((8061.0, 18.0, -14039.0))
+      part 2 done in 3 s
+      1305 m of road to Hollywood Boulevard
+FAIL  they come after you  (137 m behind, at 13.0)
+      part 3 done in 40 s
+PASS  Famous can be played through  (medals 15, 0 sent back, 80 s, 11 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+---- 18. The Producer
+PASS  the phone rings  ()
+      picked 2
+      part 1 done in 14 s
+PASS  you can stand at the prize  ((8920.0, 18.0, -13540.0))
+      part 2 done in 5 s
+PASS  The Producer can be played through  (medals 15, 0 sent back, 36 s, 10 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+PASS  a finished one can be played again  ()
+PASS  and put down again  ()
+PASS  no leftovers  ()
+PASS  no errors  (0)
+1 FAILED
