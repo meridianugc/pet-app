@@ -34,6 +34,7 @@ namespace PocketPet
             new Nation { Id = "switzerland", Name = "Switzerland", Own = "Schweiz · Suisse · Svizzera", Main = "zurich", Air = "zurich", Flag = "p:#D52B1E,#FFFFFF", Fly = "EZ", Hello = "Grüezi!", Paint = Jet.Enzian },
             new Nation { Id = "czechia", Name = "Czechia", Own = "Česko", Main = "prague", Air = "prague", Flag = "t:#FFFFFF,#D7141A,#11457E", Fly = "KO", Hello = "Dobrý den!", Paint = Jet.Koruna },
             new Nation { Id = "spain", Name = "Spain", Own = "España", Main = "barcelona", Air = "barcelona", Flag = "h:#C8102E,#F5C518,#C8102E", Fly = "TO", Hello = "¡Bienvenidos! Benvinguts!", Paint = Jet.Toro },
+            new Nation { Id = "portugal", Name = "Portugal", Own = "Portugal", Main = "lisbon", Air = "lisbon", Flag = "v:#046A38,#DA291C,#DA291C", Fly = "LZ", Hello = "Bem-vindo a Portugal!", Paint = Jet.Luz },
             new Nation { Id = "emirates", Name = "Dubai", Own = "Dubai", Main = "dubai", Air = "dubai", Flag = "h:#1F8E4A,#FFFFFF,#17191C", Fly = "FD", Hello = "Marhaba! Welcome to Dubai.", Paint = Jet.Falcon },
             new Nation { Id = "usa", Name = "New York", Own = "New York City", Main = "newyork", Air = "newyork", Flag = "v:#1F4E9E,#FFFFFF,#F08A24", Fly = "GN", Hello = "Welcome to New York. Keep it moving!", Paint = Jet.Gotham },
             new Nation { Id = "poland", Name = "Poland", Own = "Polska", Main = "warsaw", Air = "warsaw", Flag = "h:#FFFFFF,#DC143C", Fly = "BC", Hello = "Dzień dobry!", Paint = Jet.Bocian },
@@ -161,6 +162,13 @@ namespace PocketPet
                 Departures = "SORTIDES", Arrivals = "ARRIBADES", Gates = "PORTES", Security = "SEGURETAT", Passport = "CONTROL DE PASSAPORTS", Baggage = "RECOLLIDA D'EQUIPATGES", Exit = "SORTIDA",
                 Coffee = "Cafè Caleta", Food = "Bullit de Peix", Bar = "Bar de Herbes", Duty = "Sal & Espardenyes", Lounge = "Sala Tanit",
                 OutsideA = Jet.Toro, OutsideB = Jet.Hexagone,
+            } },
+            new Port { Land = "lisbon", Name = "Lisboa Humberto Delgado", Code = "LIS", Style = new Workplace.AirStyle
+            {
+                Name = "AEROPORTO DE LISBOA", Code = "LIS", Floor = "#DAD3C2", Accent = "#2E6E4E", Accent2 = "#C8322E", Wall = "#F6F2E6",
+                Departures = "PARTIDAS", Arrivals = "CHEGADAS", Gates = "PORTAS", Security = "SEGURANÇA", Passport = "CONTROLO DE PASSAPORTES", Baggage = "RECOLHA DE BAGAGEM", Exit = "SAÍDA",
+                Coffee = "Café Bica", Food = "A Bifana", Bar = "Bar Ginjinha", Duty = "Sardinhas & Porto", Lounge = "Sala Tejo",
+                OutsideA = Jet.Luz, OutsideB = Jet.Toro,
             } },
             new Port { Land = "dubai", Name = "Dubai International", Code = "DXB", Style = new Workplace.AirStyle
             {

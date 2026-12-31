@@ -14,7 +14,7 @@ namespace PocketPet
         const float HornBreak = 15.91f, HornLong = 19.1f, PitLamp = 75; const int HornPay = 600, PitPrice = 24, SaltPay = 2600, SaltLast = 14000;
         Avatar hornMan, saltMan; AudioSource hornBox; int hornHour = -1; HornRun horn; ParticleSystem dragonFire; Light dragonLight; AudioSource dragonVoice; float dragonNext = 20, dragonFor; TowerLift pitLift; float pitDim = 1; Light pitLamp; readonly GameObject[] saltBits = new GameObject[7]; float saltClock; int saltGoal = -1; float bellSwing; int bellPulls = -1;
         static Vector3 HornManAt => Krakow.K3(2, Krakow.Horn + 0.02f, 165.9f); static readonly float[] HornYaw = { 270, 0, 90, 180 }; static readonly string[] HornFor = { "for the king", "for the fire brigade", "for the merchants", "for the bishop" };
-        static Vector3 HornStand(int i) => Krakow.K3(i == 0 ? 1.5f : i == 1 ? 3.3f : i == 2 ? 5.8f : 5.4f, Krakow.Horn, i == 0 ? 163.8f : i == 1 ? 166.5f : i == 2 ? 163.8f : 162.4f);
+        static Vector3 HornStand(int i) => Krakow.K3(i == 0 ? 1.5f : i == 1 ? 3.3f : i == 2 ? 5.25f : 5.4f, Krakow.Horn, i == 0 ? 163.8f : i == 1 ? 166.5f : i == 2 ? 163.8f : 162.4f);
         bool PitIn => CameraRig.Below && Abroad.Here != null && Abroad.Here.Id == "krakow"; int SaltsHeld { get { int n = 0; for (int i = 0; i < 7; i++) if ((Save.salts >> i & 1) != 0) n++; return n; } }
 
         void WireKrakow(Abroad.Land land)

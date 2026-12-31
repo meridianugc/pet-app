@@ -174,6 +174,15 @@ namespace PocketPet
             new EuroHome { Key = "botafoc", Name = "Àtic Botafoc", Land = "ibiza", Where = "Ibiza, on the marina", What = "Penthouse over the yachts", Price = 15600000, Style = "spanish", No = 11,
                 About = "Glass on three sides and Dalt Vila lit up on the fourth. The yachts below cost more than the building. The building doesn't mind. It isn't going anywhere.",
                 Buy = "Does the view come furnished?", Night = "Rigging, tapping on forty masts...", Morning = "Bon dia! It's two in the afternoon. That's morning here.", Dish = "Grill red prawns", DishLine = "Coarse salt, two minutes, no talking.", Party = "One more record · $60", PartyLine = "It wasn't one more record." },
+            new EuroHome { Key = "alfama", Name = "Casa da Saudade", Land = "lisbon", Where = "Lisbon, at the bottom of Alfama", What = "Crooked white house on the square with the garlands", Price = 1850000, Style = "portuguese", No = 0,
+                About = "It leans a little to the left since 1755. The whole street does. The neighbor opposite can pass you the salt without getting up.",
+                Buy = "I'll lean with it.", Night = "Somebody's singing about somebody who left...", Morning = "Bom dia! The fish lady's here. She's been here since six, loudly.", Dish = "Grill sardines out the window", DishLine = "Everyone's washing will smell of it. Theirs did too, last week.", Party = "Garlands out · $60", PartyLine = "The whole square brought chairs. Nobody'd been told there was a party." },
+            new EuroHome { Key = "chiado", Name = "Rua Garrett 28", Land = "lisbon", Where = "Lisbon, Chiado", What = "Poet's floor with painted ceilings", Price = 6900000, Style = "portuguese", No = 1,
+                About = "Two poets, a spy and an opera singer have lived here, once all at the same time. The ceilings have cherubs. One of them's winking.",
+                Buy = "Which room was the spy's?", Night = "The last 28 goes by, all brakes...", Morning = "Bom dia! There's a queue under your window. It's for the coffee.", Dish = "Bake cod with cream", DishLine = "Soak it two days. You did soak it two days?", Party = "Readings, then dancing · $60", PartyLine = "Nobody read anything. A chair was eloquent for a while." },
+            new EuroHome { Key = "ondas", Name = "Casa das Ondas", Land = "lisbon", Where = "Nazaré, on the beach road", What = "Surfer's house with a board rack in the hall", Price = 3200000, Style = "portuguese", No = 2,
+                About = "In November the glasses walk across the shelf by themselves. That's a thirty-footer. When the whole shelf moves, wake up the tow crew.",
+                Buy = "I'll put a lip on that shelf.", Night = "Boom... and a long hiss... and boom...", Morning = "Bom dia! It's glassy out there. Eat something first.", Dish = "Stir a pot of caldeirada", DishLine = "Whatever the boat had. In layers. Don't stir. All right, once.", Party = "Fire on the sand · $60", PartyLine = "Every story got two meters taller by midnight." },
             new EuroHome { Key = "burj", Name = "Burj Khalifa, floor 108", Land = "dubai", Where = "Dubai, in the tallest building there is", What = "Corner residence above the clouds", Price = 62000000, Style = "dubai", No = 0,
                 About = "In summer the sun sets twice: once for the street, and once for you, four minutes later. On foggy mornings only eleven roofs stick out, and they're all lower than your kitchen.",
                 Buy = "I'll take the one above the weather.", Night = "The fountain, very small, very far down...", Morning = "Good morning! The clouds are doing the street today.", Dish = "Cook saffron rice with lamb", DishLine = "Seven spices. The eighth is patience.", Party = "Watch the second sunset · $60", PartyLine = "Everyone ran for the elevator to see it again. It worked." },
@@ -538,6 +547,47 @@ namespace PocketPet
                 {
                     new Dish { Name = "Bread with tomato and anchovies", Cost = 5, Minutes = 6, Gain = 38, Too = 10, Sit = false, Line = "Rub the tomato till there is nothing left but skin." },
                     new Dish { Name = "Bocadillo with potato omelette", Cost = 6, Minutes = 6, Gain = 46, Too = 10, Sit = false, Line = "Half a meter of bread. It is a snack." },
+                },
+            },
+            ["portugal"] = new Dictionary<string, Dish[]>
+            {
+                ["nata"] = new[]
+                {
+                    new Dish { Name = "Two custard tarts, still warm", Cost = 3, Minutes = 6, Gain = 30, Too = 20, Sit = false, Line = "Cinnamon first, then sugar. Then a second one, because the first was too fast.", Done = "There is pastry on your shirt. Everybody here has pastry on their shirt." },
+                    new Dish { Name = "A bica and a tart at the counter", Cost = 3, Minutes = 6, Gain = 22, Too = 22, Sit = false, Line = "The coffee is the size of an eyelid and it works." },
+                },
+                ["ginja"] = new[]
+                {
+                    new Dish { Name = "Cherry liqueur in a chocolate cup", Cost = 2, Minutes = 4, Gain = 8, Too = 26, Sit = false, Line = "With the cherry or without? With. Then you eat the glass." },
+                },
+                ["bacalhau"] = new[]
+                {
+                    new Dish { Name = "Salt cod with eggs and straw potatoes", Cost = 14, Minutes = 14, Gain = 60, Too = 16, Sit = true, Line = "There are a thousand recipes for cod. This is the one people fight about.", Done = "That was number 412." },
+                    new Dish { Name = "Octopus with smashed potatoes", Cost = 17, Minutes = 14, Gain = 62, Too = 16, Sit = true, Line = "They hit the potatoes once, hard, and then forgave them with olive oil." },
+                },
+                ["sardinha"] = new[]
+                {
+                    new Dish { Name = "Grilled sardines on bread", Cost = 7, Minutes = 8, Gain = 46, Too = 16, Sit = false, Line = "Eat the fish, then the bread that caught everything that fell off it." },
+                    new Dish { Name = "Clams with garlic and coriander", Cost = 12, Minutes = 10, Gain = 44, Too = 18, Sit = true, Line = "The clams are an excuse. The sauce is the meal." },
+                },
+                ["bifana"] = new[]
+                {
+                    new Dish { Name = "A bifana, extra mustard", Cost = 4, Minutes = 5, Gain = 42, Too = 12, Sit = false, Line = "Pork, garlic, wine, a roll. The pan has not been empty since 1982.", Done = "It dripped. It always drips." },
+                    new Dish { Name = "A prego with an egg on it", Cost = 7, Minutes = 6, Gain = 50, Too = 12, Sit = false, Line = "Steak in bread. Some people have it for dessert, after lobster." },
+                },
+                ["arroz"] = new[]
+                {
+                    new Dish { Name = "Seafood rice, loose like soup", Cost = 18, Minutes = 16, Gain = 64, Too = 18, Sit = true, Line = "It comes in the pot. You go back to the pot. That is the rule." },
+                    new Dish { Name = "Garlic shrimp and buttered toast", Cost = 14, Minutes = 10, Gain = 48, Too = 18, Sit = true, Line = "The toast disappears first. Order more toast." },
+                },
+                ["francesinha"] = new[]
+                {
+                    new Dish { Name = "A francesinha", Cost = 12, Minutes = 14, Gain = 78, Too = 18, Sit = true, Line = "Steak, ham, two sausages, cheese, an egg, and a sauce nobody will explain.", Done = "You need to sit here for a while. That is normal." },
+                },
+                ["tripas"] = new[]
+                {
+                    new Dish { Name = "Tripe, the way they do it here", Cost = 11, Minutes = 14, Gain = 58, Too = 12, Sit = true, Line = "The city gave the good meat to the ships and ate this. It got a nickname and a recipe." },
+                    new Dish { Name = "Caldo verde with corn bread", Cost = 5, Minutes = 8, Gain = 40, Too = 12, Sit = true, Line = "Potato, cabbage cut like hair, one slice of sausage. Only one. It is a matter of principle." },
                 },
             },
             ["emirates"] = new Dictionary<string, Dish[]>

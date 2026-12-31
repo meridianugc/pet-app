@@ -135,11 +135,11 @@ namespace PocketPet
         }
 
         /// The lake, a promenade round it, and the pipes the fountain dances out of.
-        public static readonly Vector3 FountainAt = new Vector3(190, LakeY, 4);
+        public static Vector3 FountainAt => D3(190, LakeY, 4);
         void Lake()
         {
             foreach (var (x0, x1) in new[] { (96f, 192f), (192, 288) }) K((x0 + x1) / 2, 4).Ground(water, L.R(x0, -32, x1, 40), LakeY, 0.06f); var k = K(192, 4); foreach (var (a, b, c, d) in new[] { (96f, -32.6f, 288f, -32f), (96, 40, 288, 40.6f), (95.4f, -32.6f, 96, 40.6f), (288, -32.6f, 288.6f, 40.6f) }) for (float x = a; x < c - 0.1f; x += 48) B(K(x + 20, (b + d) / 2), granite, x, Mathf.Min(c, x + 48), -1.6f, 0.45f, b, d);
-            Solid(95.4f, -32.6f, 288.6f, -32); Solid(95.4f, 40, 288.6f, 40.6f); Solid(95.4f, -32, 96, 40); Solid(288, -32, 288.6f, 40); for (int r = 0; r < 3; r++) { float rad = 7 + r * 8; for (int i = 0; i < 40; i++) { float a = i * Mathf.PI / 20, b = a + Mathf.PI / 20; k.Tube(dark, P(FountainAt.x + Mathf.Cos(a) * rad * 1.7f, LakeY + 0.03f, 4 + Mathf.Sin(a) * rad), P(FountainAt.x + Mathf.Cos(b) * rad * 1.7f, LakeY + 0.03f, 4 + Mathf.Sin(b) * rad), 0.12f, 4, false); } }
+            Solid(95.4f, -32.6f, 288.6f, -32); Solid(95.4f, 40, 288.6f, 40.6f); Solid(95.4f, -32, 96, 40); Solid(288, -32, 288.6f, 40); for (int r = 0; r < 3; r++) { float rad = 7 + r * 8; for (int i = 0; i < 40; i++) { float a = i * Mathf.PI / 20, b = a + Mathf.PI / 20; k.Tube(dark, P(190 + Mathf.Cos(a) * rad * 1.7f, LakeY + 0.03f, 4 + Mathf.Sin(a) * rad), P(FountainAt.x + Mathf.Cos(b) * rad * 1.7f, LakeY + 0.03f, 4 + Mathf.Sin(b) * rad), 0.12f, 4, false); } }
             for (int i = 0; i < 9; i++) { float x = 100 + i * 23; Trees(Town.EuroPlant.Date, 9, x, -37); } Benches(110, -34, 280, -34, 8, 0); Lamps(98, -39, 286, -39, 8); Benches(92, -20, 92, 30, 4, 90); Trees(Town.EuroPlant.Date, 9, 88, -24, 88, -6, 88, 12, 88, 30, 294, -24, 294, -6, 294, 12, 294, 30); Stroll(74, -36, 74, 36); Stroll(100, -36, 284, -36); Stroll(300, -34, 300, 38); Stroll(206, 43, 310, 43); foreach (var (x, z, y) in new[] { (150f, -34f, 0f), (188, -34, 0), (191, -34, 10), (240, -34, 350), (180, 43, 180), (203, 43, 180), (292, 4, 270) }) Someone(x, 0.06f, z, y);
             for (int i = 0; i < 5; i++) Town.EuroCafe(L, P(208 + i * 20, 0.06f, 45.6f), i * 20, i % 2 == 0 ? "#8E1F2A" : "#2E6E7A", true);
         }
