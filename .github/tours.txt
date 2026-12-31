@@ -1,10 +1,7 @@
 memory
 streetcost
-steer
 wallscan
-westlook
-westmem
-westclosed
-storyjob3
-storyjob4
-flying
+eyeskarsacity
+eyesfrontfour
+eyesport
+buildhome
