@@ -1,13 +1,2 @@
-westlook
-westla
-westvillage
-streetcost
-wallscanwest4
-wallscanwest5
-wallscanwest6
-wallscanwest7
-wallscanwest2
-westroads
-westgas
-westmap
-# west: shadows in squares, with the growth branch in
+callrideswest
+# call rides across the whole West
