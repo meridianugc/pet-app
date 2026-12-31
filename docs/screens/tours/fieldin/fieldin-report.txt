@@ -1,14 +1,14 @@
   1960-curb: 3 fps, 4 rooms up, 6 groups
-PASS walked to the hall: 0.1 m off, feet at 0.0 of 0.0, 6 s, at (1641.21, 0.00, 675.06)
+PASS walked to the hall: 0.1 m off, feet at 0.0 of 0.0, 8 s, at (1641.22, 0.00, 675.14)
 PASS you're inside, with no loading
   1961-hall: 3 fps, 4 rooms up, 6 groups
   1962-check-in: 3 fps, 4 rooms up, 6 groups
   1963-hall-the-other-way: 3 fps, 4 rooms up, 6 groups
-PASS walked to the foot of the stairs: 0.1 m off, feet at 0.0 of 0.0, 3 s, at (1640.01, 0.00, 680.29)
-PASS walked to the top of the stairs: 0.1 m off, feet at 3.5 of 3.5, 7 s, at (1640.00, 0.00, 692.28)
+PASS walked to the foot of the stairs: 0.2 m off, feet at 0.0 of 0.0, 4 s, at (1639.99, 0.00, 680.57)
+PASS walked to the top of the stairs: 0.1 m off, feet at 3.5 of 3.5, 9 s, at (1640.00, 0.00, 692.26)
   1964-security: 3 fps, 7 rooms up, 9 groups
   1965-down-the-hall: 3 fps, 7 rooms up, 9 groups
-107356 spots to stand on, found in 9683 ms
+107356 spots to stand on, found in 15830 ms
 PASS you can walk up to: Your desk (ceo) at (1688.50, 3.50, 695.80), floor 3.5
 PASS you can walk up to: The dial table (ops) at (1665.30, 3.50, 696.30), floor 3.5
 PASS you can walk up to: Flight desk (work) at (1663.25, 3.50, 701.80), floor 3.5
@@ -69,84 +69,84 @@ PASS you can walk into: Gate 4
 PASS you can walk into: Gate 5
 PASS you can walk into: Gate 6
 PASS you can walk into: Gate 7
-PASS went to the market: 0.1 m off, feet at 3.5, 24 s
+PASS went to the market: 0.2 m off, feet at 3.5, 33 s
   1966-market: 3 fps, 8 rooms up, 10 groups
   1967-market-2: 3 fps, 8 rooms up, 10 groups
-PASS went to the lounge: 0.4 m off, feet at 3.5, 14 s
+PASS went to the lounge: 0.4 m off, feet at 3.5, 18 s
   1968-lounge: 3 fps, 9 rooms up, 11 groups
   1969-lounge-bar: 3 fps, 9 rooms up, 11 groups
-PASS went to operations: 0.1 m off, feet at 3.5, 34 s
+PASS went to operations: 0.1 m off, feet at 3.5, 49 s
   1970-operations: 3 fps, 7 rooms up, 9 groups
   1971-operations-map: 3 fps, 7 rooms up, 9 groups
-PASS went to your office: 0.1 m off, feet at 3.5, 10 s
+PASS went to your office: 0.1 m off, feet at 3.5, 14 s
   1972-office: 3 fps, 5 rooms up, 7 groups
   1973-office-window: 3 fps, 5 rooms up, 7 groups
-PASS went to the pier: 0.0 m off, feet at 3.5, 51 s
+PASS went to the pier: 0.1 m off, feet at 3.5, 69 s
   1974-pier: 3 fps, 8 rooms up, 10 groups
-PASS went to gate 2: 0.0 m off, feet at 3.5, 27 s
+PASS went to gate 2: 0.1 m off, feet at 3.5, 38 s
   1975-gate-2: 3 fps, 9 rooms up, 11 groups
   1976-gate-2-shops: 3 fps, 9 rooms up, 11 groups
-PASS went to the end of the pier: 0.0 m off, feet at 3.5, 86 s
+PASS went to the end of the pier: 0.0 m off, feet at 3.5, 121 s
   1977-end-of-the-pier: 3 fps, 6 rooms up, 8 groups
   1978-end-window: 3 fps, 6 rooms up, 8 groups
 PASS Sky Lounge bar: Order a ginger ale · $6 started
   body at (1621.90, 0.00, 704.15), feet 3.5, paid 6
 PASS A chair over the ramp: Sit and watch the planes started
   body at (1622.24, 0.00, 710.02), feet 3.5, paid 0
-PASS went to baggage claim: 0.1 m off, feet at 0.0, 15 s
+PASS went to baggage claim: 0.2 m off, feet at 0.0, 21 s
   1982-claim: 3 fps, 7 rooms up, 9 groups
   1983-claim-2: 3 fps, 7 rooms up, 9 groups
-PASS went to the crew room: 0.1 m off, feet at 0.0, 33 s
+PASS went to the crew room: 0.1 m off, feet at 0.0, 48 s
   1984-crew-room: 3 fps, 6 rooms up, 8 groups
   1985-crew-room-2: 3 fps, 6 rooms up, 8 groups
   1986-hall-at-night: 3 fps, 6 rooms up, 8 groups
   1987-pier-at-night: 3 fps, 8 rooms up, 10 groups
-PASS walked to the tower's radar room: 0.1 m off, feet at 0.0 of 0.0, 4 s, at (1605.09, 0.00, 1046.00)
+PASS walked to the tower's radar room: 0.1 m off, feet at 0.0 of 0.0, 6 s, at (1604.90, 0.00, 1046.00)
   1990-radar-room: 3 fps, 1 rooms up, 3 groups
   1991-tower-stairs: 3 fps, 1 rooms up, 3 groups
-FAIL climbed the tower to 30.2 of 30.5 m in 25 s
+PASS climbed the tower to 30.2 of 30.5 m in 36 s
   1992-cab: 3 fps, 2 rooms up, 4 groups
   1993-cab-2: 3 fps, 2 rooms up, 4 groups
-  1994-cab-3: 4 fps, 2 rooms up, 4 groups
+  1994-cab-3: 3 fps, 2 rooms up, 4 groups
   1995-hangar-1: 3 fps, 2 rooms up, 4 groups
-  1996-hangar-1-engine: 4 fps, 2 rooms up, 4 groups
+  1996-hangar-1-engine: 3 fps, 2 rooms up, 4 groups
   1997-hangar-2: 3 fps, 2 rooms up, 4 groups
-  1998-hangar-2-back: 4 fps, 2 rooms up, 4 groups
-  Check-in went up in 119 ms
-  Security went up in 149 ms
-  Baggage claim went up in 162 ms
-  Crew room went up in 177 ms
-  Market went up in 304 ms
-  Lounge went up in 162 ms
-  Operations went up in 177 ms
-  Office went up in 101 ms
-  Shop 0 went up in 115 ms
-  Shop 1 went up in 133 ms
-  Shop 2 went up in 69 ms
-  Shop 3 went up in 76 ms
-  Shop 4 went up in 27 ms
-  Shop 5 went up in 24 ms
-  Shop 6 went up in 29 ms
-  Shop 7 went up in 52 ms
-  Shop 8 went up in 112 ms
-  Shop 9 went up in 126 ms
-  Shop 10 went up in 31 ms
-  Shop 11 went up in 87 ms
-  Gate 1 went up in 58 ms
-  Gate 2 went up in 60 ms
+  1998-hangar-2-back: 3 fps, 2 rooms up, 4 groups
+  Check-in went up in 178 ms
+  Security went up in 193 ms
+  Baggage claim went up in 239 ms
+  Crew room went up in 196 ms
+  Market went up in 358 ms
+  Lounge went up in 232 ms
+  Operations went up in 235 ms
+  Office went up in 155 ms
+  Shop 0 went up in 168 ms
+  Shop 1 went up in 189 ms
+  Shop 2 went up in 115 ms
+  Shop 3 went up in 122 ms
+  Shop 4 went up in 39 ms
+  Shop 5 went up in 27 ms
+  Shop 6 went up in 14 ms
+  Shop 7 went up in 66 ms
+  Shop 8 went up in 158 ms
+  Shop 9 went up in 198 ms
+  Shop 10 went up in 41 ms
+  Shop 11 went up in 90 ms
+  Gate 1 went up in 63 ms
+  Gate 2 went up in 79 ms
   Gate 3 went up in 80 ms
-  Gate 4 went up in 79 ms
-  Gate 5 went up in 36 ms
-  Gate 6 went up in 105 ms
-  Gate 7 went up in 60 ms
-  Tower went up in 135 ms
-  Hangar 1 went up in 71 ms
-  Hangar 2 went up in 108 ms
-  Maple hangar went up in 99 ms
+  Gate 4 went up in 116 ms
+  Gate 5 went up in 49 ms
+  Gate 6 went up in 81 ms
+  Gate 7 went up in 75 ms
+  Tower went up in 145 ms
+  Hangar 1 went up in 117 ms
+  Hangar 2 went up in 92 ms
+  Maple hangar went up in 129 ms
   2000-stage-0-hangar: 3 fps, 1 rooms up, 3 groups
   2003-stage-1-hangar: 3 fps, 1 rooms up, 3 groups
   2004-fuel-shack: 3 fps, 1 rooms up, 3 groups
   2006-stage-2-hangar: 3 fps, 1 rooms up, 3 groups
   2010-summit: 3 fps, 0 rooms up, 2 groups
   2011-summit-2: 3 fps, 0 rooms up, 2 groups
-1 FAILED
+ALL PASS
