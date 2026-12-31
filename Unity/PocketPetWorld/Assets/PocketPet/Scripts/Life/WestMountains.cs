@@ -61,7 +61,8 @@ namespace PocketPet
         /// The mountains round the valleys. h is what the land would be without roads or towns in it.
         static float MtWild(float x, float z, float h)
         {
-            if (x > -2250) return h; float level = 1e3f, best = 1e3f, y = TownY, dip = 0;
+            // As far as Highway 9 reaches into Texas, and the breadth of its verge past that.
+            if (x > -1670) return h; float level = 1e3f, best = 1e3f, y = TownY, dip = 0;
             foreach (var r in MtRoads) { if (x < r.Box.xMin - 230 || x > r.Box.xMax + 230 || z < r.Box.yMin - 230 || z > r.Box.yMax + 230) continue; level = Mathf.Min(level, r.Off(x, z, out _, out _) - r.Half); }
             level = Mathf.Min(level, RectAway(SteamTown, x, z), RectAway(BreckTown, x, z)); h = Mathf.Lerp(TownY, h, Smooth(66, 210, level)) + MtHills(x, z) * Smooth(40, 170, level);
             float place = 1e3f; foreach (var (_, r, at) in MtPlaces) { float d = RectAway(r, x, z); place = Mathf.Min(place, d); if (d < 110) h = Mathf.Lerp(at, h, Smooth(42, 110, d)); }

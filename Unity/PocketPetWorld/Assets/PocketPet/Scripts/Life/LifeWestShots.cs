@@ -228,7 +228,7 @@ namespace PocketPet
         /// Follows a line of points at up to `top`, the way a careful person would.
         IEnumerator WestFollow(List<Vector3> line, float top, WestRun r, Func<string, float, IEnumerator> snap, List<(float at, string name)> shots, Action<string> note)
         {
-            string InFront() { string s = ""; foreach (var o in Car.All) { if (o == MyCar || o == null || !o.isActiveAndEnabled) continue; var rel = MyCar.transform.InverseTransformPoint(o.transform.position); if (rel.z > -6 && rel.z < 40 && Mathf.Abs(rel.x) < 7) s += $"{o.name} {rel.x:0.0} to the side, {rel.z:0} m on, {o.Speed:0.0} m/s; "; } return s == "" ? "nothing" : s; }
+            string InFront() { string s = ""; foreach (var o in Car.All) { if (o == MyCar || o == null || !o.isActiveAndEnabled) continue; var rel = MyCar.transform.InverseTransformPoint(o.transform.position); if (rel.z > -6 && rel.z < 40 && Mathf.Abs(rel.x) < 7) s += $"{o.name} {rel.x:0.0} to the side, {rel.z:0} m on, {o.Speed:0.0} m/s{(o.Upset ? " (shoved)" : "")}; "; } return s == "" ? "nothing" : s; }
             // Behind a car that waits its turn at a crossing you wait too: the town's cars let each other through in a few seconds.
             bool Held() { foreach (var o in Car.All) { if (o == MyCar || o == null || !o.isActiveAndEnabled) continue; var rel = MyCar.transform.InverseTransformPoint(o.transform.position); if (rel.z > 0 && rel.z < 14 && Mathf.Abs(rel.x) < 2.2f && Mathf.Abs(rel.y) < 3 && Mathf.Abs(o.Speed) < 1) return true; } return false; }
             int k = 1, mask = Rig.Cam.cullingMask; float still = 0, best = 1e9f; var was = MyCar.transform.position; var camWas = Rig.Cam.transform.position; bool land = Abroad.Here != null; float next = 0, done = 0;

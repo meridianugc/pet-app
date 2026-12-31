@@ -260,7 +260,7 @@ namespace PocketPet
             {
                 int i = Random.Range(2, r.P.Count - 8); var p = West.W(r.P[i]); float far = (Flat(p) - Flat(me)).magnitude; if (far < 80 || far > 300) continue; var seen = Rig.Cam.WorldToViewportPoint(p + Vector3.up); if (far < 230 && seen.z > 0 && seen.x > -0.1f && seen.x < 1.1f) continue;
                 bool full = false; foreach (var o in awayDrivers) if (o != d && (o.At - p).magnitude < 22) full = true; if (full) continue;
-                d.Free = r; d.FreeAt = i; d.FreeLane = -3.7f + Random.Range(0, 3) * 3.8f; d.Line.Clear(); d.Top.Clear(); d.Cruise = 22 + Random.value * 6 - d.FreeLane * 0.4f; d.Speed = d.Cruise; d.Along = d.Dodge = d.Stuck = 0; AheadFree(d); d.At = d.Line[0]; if (d.Car != null) d.Car.transform.SetPositionAndRotation(d.At, Quaternion.LookRotation(d.Line[1] - d.Line[0])); return d.Line.Count > 1;
+                d.Free = r; d.FreeAt = i; d.FreeLane = -3.7f + Random.Range(0, 3) * 3.8f; d.Line.Clear(); d.Top.Clear(); d.Cruise = 22 + Random.value * 6 - d.FreeLane * 0.4f; d.Speed = d.Cruise; d.Along = d.Dodge = d.Stuck = 0; d.Shift = Vector3.zero; AheadFree(d); d.At = d.Line[0]; if (d.Car != null) d.Car.transform.SetPositionAndRotation(d.At, Quaternion.LookRotation(d.Line[1] - d.Line[0])); return d.Line.Count > 1;
             }
             return false;
         }
