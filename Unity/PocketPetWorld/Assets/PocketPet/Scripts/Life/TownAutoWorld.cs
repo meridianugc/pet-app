@@ -68,9 +68,10 @@ namespace PocketPet
 
         // ---------- What the walls hide ----------
 
-        readonly Dictionary<Renderer, Bounds> worldHid = new Dictionary<Renderer, Bounds>();
-        readonly List<MeshRenderer> worldPart = new List<MeshRenderer>(); readonly List<Renderer> worldBack = new List<Renderer>();
-        int worldTurn; Vector3 worldSeen = new Vector3(1e6f, 0, 0);
+        // What's switched off, where it is, and its number in both lists.
+        readonly List<Renderer> worldHid = new List<Renderer>(); readonly List<Bounds> worldHidAt = new List<Bounds>(); readonly Dictionary<Renderer, int> worldHidNo = new Dictionary<Renderer, int>();
+        readonly List<MeshRenderer> worldPart = new List<MeshRenderer>(); readonly List<int> worldBack = new List<int>();
+        System.Threading.Tasks.Task worldWork; int worldTurn; Vector3 worldSeen = new Vector3(1e6f, 0, 0);
         public int WorldHidden => worldHid.Count;
 
         /// Standing in the concourse or a hall, the town outside only shows through the strip of high windows, the skylight and
@@ -81,28 +82,49 @@ namespace PocketPet
             bool inside = eye.x < WorldLobby - 2 && eye.x > H.xMin + 0.5f && eye.z > H.yMin + 0.5f && eye.z < H.yMax - 0.5f && eye.y > 0 && eye.y < WorldTop - 0.5f && WorldPlace != null && WorldPlace.Up;
             if (!inside)
             {
-                if (worldHid.Count == 0) return;
-                foreach (var r in worldHid.Keys) if (r != null) r.forceRenderingOff = false;
-                worldHid.Clear(); worldSeen = new Vector3(1e6f, 0, 0); return;
+                if (worldHid.Count == 0 && worldWork == null) return;
+                if (worldWork != null) { var w = worldWork; worldWork = null; w.Wait(); }
+                foreach (var r in worldHid) if (r != null) r.forceRenderingOff = false;
+                worldHid.Clear(); worldHidAt.Clear(); worldHidNo.Clear(); worldBack.Clear(); worldSeen = new Vector3(1e6f, 0, 0); return;
             }
-            // Moved: whatever comes into view shows at once.
-            if ((eye - worldSeen).sqrMagnitude > 0.8f * 0.8f)
+            // Moved: whatever comes into view shows again. That's tens of thousands of pieces to go through, so another core does it,
+            // and the lists stay as they are until it's done. After a jump, or if it's late, it's waited for.
+            float moved = (eye - worldSeen).sqrMagnitude;
+            if (worldWork != null && (worldWork.IsCompleted || moved > 1.4f * 1.4f)) WorldShowAgain();
+            if (worldWork == null && moved > 0.6f * 0.6f && worldHid.Count > 0)
             {
-                worldSeen = eye; worldBack.Clear();
-                foreach (var (r, b) in worldHid) if (r == null || !WorldUnseen(b, eye)) worldBack.Add(r);
-                foreach (var r in worldBack) { if (r != null) r.forceRenderingOff = false; worldHid.Remove(r); }
+                var from = eye; bool jump = moved > 1.4f * 1.4f; worldSeen = eye; worldBack.Clear();
+                worldWork = System.Threading.Tasks.Task.Run(() => { for (int i = 0; i < worldHidAt.Count; i++) if (!WorldUnseen(worldHidAt[i], from)) worldBack.Add(i); });
+                if (jump) WorldShowAgain();
             }
+            if (worldWork != null) return;
             for (int n = 0, left = Mathf.Min(root.childCount, 60); n < 400 && left > 0; left--)
             {
                 worldTurn = (worldTurn + 1) % root.childCount; root.GetChild(worldTurn).GetComponentsInChildren(false, worldPart); n += worldPart.Count + 4;
                 foreach (var r in worldPart)
                 {
-                    bool mine = worldHid.ContainsKey(r); if (r.forceRenderingOff && !mine) continue;       // somebody else's
+                    bool mine = worldHidNo.TryGetValue(r, out int no); if (r.forceRenderingOff && !mine) continue;       // somebody else's
                     var b = r.bounds; bool hide = Mathf.Max(b.min.x - H.xMax, H.xMin - b.max.x, Mathf.Max(b.min.z - H.yMax, H.yMin - b.max.z)) > 40 && WorldUnseen(b, eye);
-                    if (hide) { worldHid[r] = b; r.forceRenderingOff = true; } else if (mine) { worldHid.Remove(r); r.forceRenderingOff = false; }
+                    if (hide && mine) worldHidAt[no] = b;
+                    else if (hide) { worldHidNo[r] = worldHid.Count; worldHid.Add(r); worldHidAt.Add(b); r.forceRenderingOff = true; }
+                    else if (mine) WorldShow(no);
                 }
             }
             worldPart.Clear();
+        }
+
+        void WorldShowAgain()
+        {
+            var done = worldWork; worldWork = null; done.Wait();       // let go of it first, or a mistake in there would come back every frame
+            for (int i = worldBack.Count - 1; i >= 0; i--) WorldShow(worldBack[i]);        // from the back: the last one fills each gap
+            worldBack.Clear();
+        }
+
+        void WorldShow(int no)
+        {
+            var r = worldHid[no]; int last = worldHid.Count - 1; worldHidNo.Remove(r); if (r != null) r.forceRenderingOff = false;
+            if (no != last) { worldHid[no] = worldHid[last]; worldHidAt[no] = worldHidAt[last]; worldHidNo[worldHid[no]] = no; }
+            worldHid.RemoveAt(last); worldHidAt.RemoveAt(last);
         }
 
         /// From here and from a step to every side of here.
