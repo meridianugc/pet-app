@@ -1,8 +1,8 @@
 vaduz: reading the shapes; fences 7886 m, walls cut to their outline: 0
-vaduz: 50652 shapes, 40646k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+vaduz: 73496 shapes, 63443k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 19 s
-  edges tried: 64095 on foot, 64095 by car
+  rules known after 15 s
+  edges tried: 78475 on foot, 78475 by car
 PASS  vaduz, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 18 pieces over 300 m2
     4974 m2, x -22683..-22597 z -38163..-38105, one spot (-22683, -38163)
