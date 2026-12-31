@@ -1,0 +1,22 @@
+Skopje built in 118.8 s, longest frame 2679 ms, 2.20 GB used, 729 MB reserved
+    17 of 17 doors, counters and map spots can be reached
+    spot Macedonia Square: 10,-72
+    spot Stone Bridge: -66,-318
+    spot Porta Macedonia: 10,-178
+    spot Archaeological Museum: 132,-72
+    spot The Old Bazaar: -110,26
+    spot Kale Fortress: -480,-180
+    spot Millennium Cross: 646,-50
+    spot The Warrior on a Horse: 10,-60
+    spot Železnička stanica Skopje: -240,-20
+    spot Skopje: 50,-1012
+ok    The Warrior on a Horse: you can stand there (0.0)
+ok    White Night is open at 23.5
+ok    White Night: 30 people after 30 s, 3 lights
+ok    White Night: you move to the beat
+ok    White Night: nobody has grown (1.63 m to the head)
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.26 GB used, 789 MB reserved at the end, worst street step 1115 ms
+PASS
