@@ -142,11 +142,11 @@ namespace PocketPet
 
         // Every two minutes: which pictures and which sizes of buffer hold the memory. It climbs while driving round home on the phone
         // (473: 1.0 to 1.5 GB in half an hour; 480: pictures 265 to 410 MB, buffers 330 to 840) and never in a test.
-        float nextHeld = 60; readonly byte[] heldWords = new byte[1200];
+        float nextList = 60; readonly byte[] listWords = new byte[1200];
         void SayHeld()
         {
-            if (Time.unscaledTime < nextHeld) return; nextHeld = Time.unscaledTime + 120;
-            string Kind(int k, int most) { int n = PocketPetHeldList(k, most, heldWords, heldWords.Length); return n > 0 ? System.Text.Encoding.UTF8.GetString(heldWords, 0, n) : ""; }
+            if (Time.unscaledTime < nextList) return; nextList = Time.unscaledTime + 120;
+            string Kind(int k, int most) { int n = PocketPetHeldList(k, most, listWords, listWords.Length); return n > 0 ? System.Text.Encoding.UTF8.GetString(listWords, 0, n) : ""; }
             string pictures = Kind(2, 14), buffers = Kind(0, 8); if (pictures != "") Write($"HELD IN PICTURES, MB: {pictures} | IN BUFFERS: {buffers}");
         }
 
