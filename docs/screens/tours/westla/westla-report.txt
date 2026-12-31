@@ -1,28 +1,28 @@
-land and horizon: 10.6 s, 2183 MB held
-1900-wilshire-from-santa-monica: draws 3626, triangles 2600317, 2623 MB held, 518 pieces up (47.7 s)
-1901-lincoln-blvd: draws 3722, triangles 2450213, 2610 MB held, 574 pieces up (11.9 s)
-1902-santa-monica-blvd-west: draws 3851, triangles 2889373, 2615 MB held, 587 pieces up (5.3 s)
-1903-idaho-homes: draws 2901, triangles 1713183, 2380 MB held, 628 pieces up (6.4 s)
-1904-westwood-village: draws 2727, triangles 2189079, 2444 MB held, 614 pieces up (24.9 s)
-1905-campus: draws 2638, triangles 1371067, 2367 MB held, 526 pieces up (2.3 s)
-1906-century-city: draws 3692, triangles 2606235, 2484 MB held, 599 pieces up (27.6 s)
-1907-golf: draws 1782, triangles 970753, 2336 MB held, 510 pieces up (9.1 s)
-1908-the-slant: draws 1916, triangles 1222513, 2358 MB held, 535 pieces up (10.1 s)
-1909-rodeo-drive: draws 2286, triangles 1718940, 2449 MB held, 620 pieces up (13.9 s)
-1910-beverly-hills-homes: draws 2133, triangles 1308990, 2410 MB held, 603 pieces up (4.6 s)
-1911-sunset-strip: draws 2874, triangles 2322511, 2449 MB held, 549 pieces up (4.2 s)
-1912-museum-lamps: draws 2923, triangles 1887625, 2547 MB held, 680 pieces up (31.5 s)
-1913-tar-pond: draws 3742, triangles 2340519, 2565 MB held, 720 pieces up (3.8 s)
-1914-walk-of-fame: draws 2621, triangles 2130702, 2501 MB held, 434 pieces up (6.4 s)
-1915-chinese-theatre: draws 2416, triangles 1439044, 2473 MB held, 446 pieces up (1.3 s)
-1916-stars-close: draws 3403, triangles 2394644, 2508 MB held, 445 pieces up (0.0 s)
-1917-record-tower: draws 2078, triangles 1523716, 2482 MB held, 459 pieces up (4.3 s)
-1918-dome-cinema: draws 2762, triangles 2035680, 2559 MB held, 495 pieces up (2.4 s)
-1919-studio-gate: draws 2913, triangles 2179267, 2635 MB held, 556 pieces up (12.8 s), nobody could stand here
-1920-koreatown: draws 3447, triangles 2820229, 2598 MB held, 719 pieces up (42.5 s)
-1921-lake-park: draws 2977, triangles 2048288, 2653 MB held, 714 pieces up (17.3 s)
-1922-sunset-slant: draws 1747, triangles 986521, 2438 MB held, 532 pieces up (3.7 s)
-1923-night-hollywood: draws 3559, triangles 2590676, 2552 MB held, 418 pieces up (9.5 s)
+land and horizon: 10.6 s, 2218 MB held
+1900-wilshire-from-santa-monica: draws 3597, triangles 2478521, 2601 MB held, 506 pieces up (47.2 s)
+1901-lincoln-blvd: draws 3863, triangles 2475197, 2573 MB held, 561 pieces up (11.9 s)
+1902-santa-monica-blvd-west: draws 3917, triangles 2811803, 2564 MB held, 572 pieces up (4.7 s)
+1903-idaho-homes: draws 2926, triangles 1748637, 2386 MB held, 614 pieces up (6.5 s)
+1904-westwood-village: draws 2701, triangles 2193265, 2433 MB held, 599 pieces up (24.9 s)
+1905-campus: draws 2746, triangles 1428008, 2403 MB held, 511 pieces up (2.5 s)
+1906-century-city: draws 3721, triangles 2619417, 2493 MB held, 582 pieces up (27.6 s)
+1907-golf: draws 1751, triangles 963025, 2377 MB held, 493 pieces up (9.3 s)
+1908-the-slant: draws 1910, triangles 1169654, 2377 MB held, 518 pieces up (10.2 s)
+1909-rodeo-drive: draws 2427, triangles 1670071, 2399 MB held, 602 pieces up (14.1 s)
+1910-beverly-hills-homes: draws 2089, triangles 1248805, 2376 MB held, 584 pieces up (4.3 s)
+1911-sunset-strip: draws 2859, triangles 2259051, 2451 MB held, 534 pieces up (3.4 s)
+1912-museum-lamps: draws 2854, triangles 1680592, 2528 MB held, 653 pieces up (31.1 s)
+1913-tar-pond: draws 3643, triangles 2113536, 2572 MB held, 692 pieces up (3.6 s)
+1914-walk-of-fame: draws 2754, triangles 2099859, 2485 MB held, 425 pieces up (5.7 s)
+1915-chinese-theatre: draws 2236, triangles 1275948, 2523 MB held, 437 pieces up (1.2 s)
+1916-stars-close: draws 3438, triangles 2479460, 2454 MB held, 435 pieces up (0.0 s)
+1917-record-tower: draws 2066, triangles 1464584, 2465 MB held, 452 pieces up (4.0 s)
+1918-dome-cinema: draws 2793, triangles 1868717, 2518 MB held, 486 pieces up (2.1 s)
+1919-studio-gate: draws 2951, triangles 2074115, 2564 MB held, 544 pieces up (12.1 s), nobody could stand here
+1920-koreatown: draws 3590, triangles 2756183, 2605 MB held, 701 pieces up (42.0 s)
+1921-lake-park: draws 2925, triangles 1883024, 2573 MB held, 695 pieces up (16.9 s)
+1922-sunset-slant: draws 1785, triangles 1019136, 2401 MB held, 515 pieces up (3.8 s)
+1923-night-hollywood: draws 3555, triangles 2528031, 2455 MB held, 408 pieces up (9.1 s)
 PASS  walk Wilshire out of Santa Monica: 145 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
 PASS  walk Hollywood Boulevard: 250 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
 PASS  walk the Chinese Theatre's forecourt: 22 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
@@ -94,5 +94,5 @@ PASS  Seoul Garden BBQ: 5.7 square metres to walk in
 PASS  Glow Skin Lab: 14.3 square metres to walk in
 PASS  Hanbit Bakery: 13.4 square metres to walk in
 PASS  Kpop Corner: 15.8 square metres to walk in
-PASS  0 of 103326 shapes missing 
+PASS  0 of 100099 shapes missing 
 no errors
