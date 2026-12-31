@@ -95,6 +95,7 @@ namespace PocketPet
         void KarsaDown()
         {
             if (lakeOn) { Gore.Clean(You.Look); Save.hp = 100; LakeGo(lakeDay); return; }
+            if (PulledUp()) return; if (missionStage == CellStage) { CellDown(); return; }
             if (missionStage == AloneStage) { AloneDown(); return; } if (missionStage == JobStage || missionStage == BaseStage || missionStage == CityStage && Save.tourDay > 0) { TourDown(); return; }
             Gore.Clean(You.Look); Save.hp = 65; Save.armor = 0; HomeFromKarsa(); Sfx("ui_error_004", 0.6f);
             Hud.OpenDial("Medevac", new List<RadialDial.Item> { new RadialDial.Item { Label = "Back on my feet", Icon = "hospital", Pick = () => { } } },
@@ -182,7 +183,7 @@ namespace PocketPet
                 if (Random.value < 0.45f) PlayClip(Resources.Load<AudioClip>("PocketPet/Places/thunder_far"), 0.16f); else StartCoroutine(FarBurst(Random.Range(2, 6)));
             }
             if (InKarsaCity) CityTrail(me);
-            if (missionStage == BaseStage) { BaseTick(dt, me); return; } if (missionStage == JobStage) { JobRun(dt, me, left); return; } if (missionStage == AloneStage) { AloneTick(dt, me, left); return; } WatcherTick(dt);
+            if (missionStage == BaseStage) { BaseTick(dt, me); return; } if (missionStage == JobStage) { JobRun(dt, me, left); return; } if (missionStage == AloneStage) { AloneTick(dt, me, left); return; } if (missionStage == CellStage) { CellTick(dt, me, left); return; } WatcherTick(dt);
             switch (missionStage)
             {
                 case CityStage: CityTick(me, left); break;

@@ -112,6 +112,7 @@ namespace PocketPet
         /// Down with nobody to drag you out.
         void AloneDown()
         {
+            if (MayBeTaken) { Save.aloneTrips++; TakenPrisoner(); return; }
             int lost = aloneBag; Gore.Clean(You.Look); Save.hp = 40; Save.armor = 0; Save.aloneTrips++; HomeFromKarsa(); Sfx("ui_error_004", 0.6f);
             Hud.OpenDial("Somebody's cart", new List<RadialDial.Item> { new RadialDial.Item { Label = "Go home", Icon = "house", Pick = () => { } } }, new RadialDial.Options { Icon = "broken-heart", MustPick = true, Text = "You wake up under a load of melons with your boots gone. An old man is leading the donkey. He doesn't look round, and he doesn't want to be thanked." + (lost > 0 ? "\n\nThe $" + lost.ToString("N0") + " stayed in Karsa." : "") });
         }

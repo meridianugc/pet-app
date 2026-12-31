@@ -550,13 +550,13 @@ namespace PocketPet
             var dir = ShotDir(at);
             Gore.Hit(at, dir, a.Pos.y, lastShotPower);
             Gore.Wound(a.Body, at);
-            a.Hp -= dmg;
+            a.Hp -= dmg * a.Tough;
             if (a.Hp > 0) { Stagger(a.Body, dir, lastShotPower); if (!a.Body.Current.StartsWith("run")) a.Body.Play("recievehit", true); return; }
             a.Down = true; a.DownAt = Time.time;
             a.Body.Play("death", true);
             Gore.Ragdoll(a.Body, at, dir, lastShotPower);
             Gore.Pool(a.Body, 0.7f);
-            Hud.Say(a.Name + " is down!", Hud.Coral, 1.8f);
+            Hud.Say(a.Name + " is down!", Hud.Coral, 1.8f); WentDown(a);
         }
 
         /// Shots that hit the car while you sit in it: the doors take most of it.

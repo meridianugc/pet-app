@@ -69,7 +69,7 @@ namespace PocketPet
         };
 
         static readonly string[] ArmyNames = { "Sgt. Cole", "Spc. Okafor", "Pvt. Ruiz", "Pfc. Lindqvist" };
-        string[] SquadNames => OnContract ? HarrowNames : ArmyNames;
+        string[] SquadNames => OnContract ? squadWho.ConvertAll(w => SquadFaces[w].Name).ToArray() : ArmyNames;
         static readonly string[] SquadModels = { "Casual_Bald", "Worker_Female", "Casual3_Male", "Casual2_Female" };
         static readonly Color RadioColor = new Color(0.55f, 0.78f, 0.42f);
 
@@ -266,15 +266,17 @@ namespace PocketPet
         {
             ClearSquad();
             var map = deployMap;
-            for (int i = 0; i < SquadNames.Length; i++)
+            if (OnContract) PickSquad(); var names = SquadNames;
+            for (int i = 0; i < names.Length; i++)
             {
-                var body = Avatar.Spawn(map.transform, SquadModels[i], (i * 2 + 1) % 6, (i * 3) % 8, OnContract ? ContractTop[i % 4] : Camo, OnContract ? ContractPants[i % 4] : Camo, SquadNames[i], -1, 1, i % 2 == 0 ? 2 : 0);   // boots, not trainers
+                var face = OnContract ? SquadFaces[squadWho[i]] : null;
+                var body = Avatar.Spawn(map.transform, face != null ? face.Model : SquadModels[i], face != null ? face.Skin : (i * 2 + 1) % 6, face != null ? face.Hair : (i * 3) % 8, OnContract ? ContractTop[i % 4] : Camo, OnContract ? ContractPants[i % 4] : Camo, names[i], -1, 1, i % 2 == 0 ? 2 : 0);   // boots, not trainers
                 body.transform.position = map.FobSpawn + new Vector3(-2.4f + i * 1.6f, 0, -1.6f - (i % 2));
                 body.transform.rotation = Quaternion.identity;
                 body.Play("idle", false, true);
                 ArmyKit.Hat(body, ArmyKit.Helmet);
-                int gun = i == 1 ? GunKey("m60") : GunKey("m4a1");
-                var a = new Ally { Body = body, Name = SquadNames[i], Gun = gun, Strafe = i % 2 == 0 ? 1 : -1 };
+                int gun = face != null ? GunKey(TradeGun(face.Does)) : i == 1 ? GunKey("m60") : GunKey("m4a1");
+                var a = new Ally { Body = body, Name = names[i], Gun = gun, Strafe = i % 2 == 0 ? 1 : -1 }; if (face != null) { a.Who = squadWho[i]; SuitsTemper(a, face); }
                 a.Held = Arms.Make(map.transform, gun);
                 var h = a.Held.AddComponent<GunHold>(); h.Hand = body.Hand; h.Owner = body.transform;
                 Vests.Wear(body, 2, CamoHex);
@@ -284,7 +286,7 @@ namespace PocketPet
 
         void ClearSquad()
         {
-            foreach (var a in squad) { if (a.Held != null) Destroy(a.Held); if (a.Stars != null) Destroy(a.Stars); if (a.Body != null) Destroy(a.Body.gameObject); }
+            foreach (var a in squad) { HeartOff(a); if (a.Held != null) Destroy(a.Held); if (a.Stars != null) Destroy(a.Stars); if (a.Body != null) Destroy(a.Body.gameObject); }
             squad.Clear();
             if (hostage != null) { Destroy(hostage.gameObject); hostage = null; }
             foreach (var c in civs) if (c.Body != null) Destroy(c.Body.gameObject);
@@ -295,10 +297,10 @@ namespace PocketPet
 
         void Radio(string who, string line, float secs = 3f)
         {
-            line = Here(line);
+            line = Here(line); if (OnContract) { line = WithStands(line); who = Stand(who); }
             Hud.Say(who + ": " + line, RadioColor, secs);
             int idx = System.Array.IndexOf(SquadNames, who);
-            Voice.Say(line, idx == 1 || idx == 3, Mathf.Max(0, idx) + 2, idx == 0 ? 0.85f : 1f);
+            Voice.Say(line, OnContract ? System.Array.Exists(SquadFaces, f => f.Name == who && f.Female) : idx == 1 || idx == 3, Mathf.Max(0, idx) + 2, idx == 0 ? 0.85f : 1f);
         }
 
         /// Red Talon shoot at whoever is closest that they can see: you or one of the squad.
@@ -327,9 +329,12 @@ namespace PocketPet
                 if (a.Body == null || a.Aboard) continue;
                 var p = a.Pos; if (InKarsaCity && a.Held != null && a.Held.TryGetComponent(out GunHold carried)) carried.Raise = AtBase ? 0 : -1;      // nobody points a rifle about at home
                 if ((lakeOn || postsOn) && !a.Down && LakeMate(i, a, dt)) continue;
+                if (a.Dead) continue; if (a.Down && a.Bleeding) { BleedTick(a, dt); if (!a.Bleeding) continue; }
+                if (!a.Down && HelpTick(a, dt)) continue;
                 if (a.Down)
                 {
                     if (!a.Frozen && Time.time - a.DownAt > 1.3f) { a.Frozen = true; if (!a.Body.Limp) a.Body.Freeze("death"); }
+                    if (a.Bleeding) continue;
                     // A medic patches them up on the spot; otherwise they get themselves back up in a while.
                     bool patched = medic && Flat(me - p).magnitude < 2.2f && Time.time - a.DownAt > 1.5f;
                     if (patched || Time.time - a.DownAt > (fight ? 18 : 6))
@@ -368,10 +373,10 @@ namespace PocketPet
                     }
                     if (fires && Time.time >= a.NextShot && td <= gun.Range)
                     {
-                        a.NextShot = Time.time + Random.Range(0.5f, 1.1f) * (gun.Auto ? 0.6f : 1);
+                        a.NextShot = Time.time + Random.Range(0.5f, 1.1f) * (gun.Auto ? 0.6f : 1) * a.Quick;
                         var from = Muzzle(a.Held, p + Vector3.up * 1.3f);
                         var aim = target.Pos + Vector3.up * 1.1f;
-                        bool hit = Random.value < Mathf.Clamp(0.42f - td / gun.Range * 0.25f, 0.12f, 0.5f);
+                        bool hit = Random.value < Mathf.Clamp(0.42f - td / gun.Range * 0.25f, 0.12f, 0.5f) * a.Aim;
                         var end = hit ? aim : aim + new Vector3(Random.Range(-1f, 1f), Random.Range(-0.5f, 0.8f), Random.Range(-1f, 1f));
                         Shot(from, end, gun, false);
                         if (hit) HitFoe(target, gun.Damage * 0.6f, end); else Spark(end, false);
@@ -952,7 +957,7 @@ namespace PocketPet
             if (!Deployed)
             {
                 if (Save.armyIssued >= 0) ReturnIssuedGun();   // a save made while out there
-                return;
+                OldSquadTick(); return;
             }
             float dt = Time.deltaTime;
             if (deployMap != null) deployMap.Daylight(darkness);

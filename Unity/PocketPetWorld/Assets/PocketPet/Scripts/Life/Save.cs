@@ -37,6 +37,10 @@ namespace PocketPet
     [Serializable]
     public class HomeUps { public string key = ""; public int bits; }
 
+    /// Somebody who works with you overseas (Life.SquadFaces says who): what they think of you, the jobs they've been on, the day they're out of the hospital, whether they stay in, and how it ended.
+    [Serializable]
+    public class SquadHand { public int who, trust, jobs, back, told; public bool stays, lost, left; }
+
     /// Everything about your life that is kept between sessions.
     [Serializable]
     public class LifeSave
@@ -289,6 +293,8 @@ namespace PocketPet
         public int karsaTaken;                           // the places of Karsa that are ours, a bit each (LifeKarsaCity)
         // Post Nine: days there, the jobs done (a bit each), whether the first month is over, what you did for Sami (0 not asked) and with Reece (1 brought in, 2 his money, 3 let go), times in alone and the most you walked out with.
         public int tourDay, tourDone, tourSami, tourEnd, aloneTrips, aloneBest; public bool tourMonth;
+        // Your people out there, the two at the gate looking for work and the day they came, how often you asked each of your old squad and when, times taken prisoner, and the day you last bought a round.
+        public List<SquadHand> hands = new List<SquadHand>(); public int[] asking = { -1, -1 }, oldAsked = new int[4], oldDay = new int[4]; public int askingDay = -1, captured, roundDay = -1;
         // Selection at Dry Lake: the next day to do (9 = all done), your best score for each, what you're paid a day, your roles, and whether their man at the range has found you.
         public int lakeDay, dayRate, role = -1, role2 = -1; public int[] lakeScores = new int[9]; public bool harrowCard;
         public int armyMissions, armyIssued = -1;        // deployments done; a rifle lent for one (taken back when you fly home)

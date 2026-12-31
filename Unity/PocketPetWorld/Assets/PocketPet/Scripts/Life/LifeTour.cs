@@ -46,6 +46,7 @@ namespace PocketPet
         {
             FolkGone(); var s = TourPlace("sami"); sami = TourPerson("Sami", "Casual3_Male", 3, 2, 9, 2, s.at, s.yaw);
             if (Save.tourEnd == 0) reece = TourPerson("Reece", "Casual2_Male", 0, 5, 103, 4, TourPlace("truck").at + new Vector3(3.4f, 0, 1.2f), 250);
+            BunksFill();
         }
 
         Avatar TourPerson(string name, string model, int skin, int hair, int top, int bottom, Vector3 at, float yaw)
@@ -53,25 +54,27 @@ namespace PocketPet
             var b = Avatar.Spawn(karsa.transform, model, skin, hair, top, bottom, name, -1, 1, 2); b.transform.SetPositionAndRotation(CityStand(new Vector2(at.x, at.z), 4), Quaternion.Euler(0, yaw, 0)); b.Play("idle", true, true); tourFolk.Add(b); return b;
         }
 
-        void FolkGone() { foreach (var b in tourFolk) if (b != null) Destroy(b.gameObject); tourFolk.Clear(); sami = reece = null; }
+        void FolkGone() { if (tourLoose != null) foreach (Transform t in tourLoose) if (t.name == "fallen") Destroy(t.gameObject); foreach (var b in tourFolk) if (b != null) Destroy(b.gameObject); tourFolk.Clear(); atPost.Clear(); stones.Clear(); sami = reece = null; }
 
         /// Everything a job or the post put down.
         void TourClear()
         {
-            if (dragging != null) DropBody(false); LakeLeaveTruck(); DropEnd(); JobClear(); AloneClear(); FolkGone(); ShowScoreButton(null); postsOn = false; for (int i = 0; i < 4; i++) lakePosts[i] = null; lakeNoGun = false; squadGoal = null; tourShelled = false; evNap = 0;
+            if (dragging != null) DropBody(false); LakeLeaveTruck(); DropEnd(); JobClear(); AloneClear(); CellClear(); FolkGone(); ShowScoreButton(null); postsOn = false; for (int i = 0; i < 4; i++) lakePosts[i] = null; lakeNoGun = false; squadGoal = null; tourShelled = false; evNap = 0;
             if (tourLoose != null) Destroy(tourLoose.gameObject); tourLoose = new GameObject("Out in Karsa").transform; tourLoose.SetParent(karsa.transform, false); tourLoose.position = Vector3.zero;
         }
 
         /// Going home: the same, and nothing stays behind.
         void TourGone() { if (karsa == null) return; TourClear(); if (tourLoose != null) Destroy(tourLoose.gameObject); if (nightLoose != null) Destroy(nightLoose.gameObject); tourLoose = nightLoose = null; tourBusy = false; landAs = 0; aloneOn = false; }
 
-        void SquadBack()
+        /// Everybody on their feet. Fresh (a new day, a new job): whoever is fit and wanted now. Otherwise the ones who were
+        /// there a minute ago, and the dead and the bleeding stay as they are.
+        void SquadBack(bool fresh = true)
         {
-            if (squad.Count == 0) SpawnSquad();
-            foreach (var a in squad) { if (a.Body == null) continue; if (a.Down) { Gore.GetUp(a.Body); a.Down = false; a.Frozen = false; } a.Hp = 100; a.Aboard = false; a.HasHide = false; a.Body.gameObject.SetActive(true); if (a.Held != null) a.Held.SetActive(true); }
+            if (fresh) { if (squad.Exists(a => a.Bleeding)) SettleWounded(true); var go = HandsOut; bool same = squad.Count > 0 && go.Count == squadWho.Count && !squad.Exists(a => a.Dead || a.Hurt); for (int i = 0; same && i < go.Count; i++) same = go[i].who == squadWho[i]; if (!same) SpawnSquad(); }
+            foreach (var a in squad) { if (a.Body == null || a.Dead) continue; if (a.Bleeding) { a.Aboard = false; a.Body.gameObject.SetActive(true); continue; } a.Helping = null; if (a.Down) { Gore.GetUp(a.Body); a.Down = false; a.Frozen = false; } a.Hp = 100; a.Aboard = false; a.HasHide = false; a.Body.gameObject.SetActive(true); if (a.Held != null) a.Held.SetActive(true); }
         }
-        void SquadAway() { foreach (var a in squad) { a.Aboard = true; if (a.Body != null) a.Body.gameObject.SetActive(false); if (a.Held != null) a.Held.SetActive(false); } }
-        void SquadRound(Vector3 at) { int i = 0; foreach (var a in squad) if (a.Body != null) a.Body.transform.position = CityStand(new Vector2(at.x, at.z) + new Vector2(Mathf.Cos(i * 1.57f + 0.6f), Mathf.Sin(i++ * 1.57f + 0.6f)) * 3, 5); }
+        void SquadAway() { foreach (var a in squad) { if (a.Dead) continue; if (a.Bleeding) Patched(a, false); a.Aboard = true; if (a.Body != null) a.Body.gameObject.SetActive(false); if (a.Held != null) a.Held.SetActive(false); } }
+        void SquadRound(Vector3 at) { int i = 0; foreach (var a in squad) if (a.Body != null && !a.Dead && !a.Bleeding) a.Body.transform.position = CityStand(new Vector2(at.x, at.z) + new Vector2(Mathf.Cos(i * 1.57f + 0.6f), Mathf.Sin(i++ * 1.57f + 0.6f)) * 3, 5); }
 
         /// Day or night, with up to four fires where they're needed (the light picture has room for no more). Behind the curtain only.
         void TourLight(bool night, params Vector2[] fires)
@@ -98,6 +101,7 @@ namespace PocketPet
             string spot = "", says = "Post Nine   day " + Mathf.Min(Save.tourDay + 1, TourDays), icon = null; float near = 99; System.Action act = null;
             foreach (var d in TourDoes) { float r = Flat(TourPlace(d.spot).at - me).magnitude; if (r < d.reach && r < near) { near = r; spot = d.spot; says = d.says; icon = d.icon; var key = d.spot; act = () => TourDo(key); } }
             foreach (var who in new[] { sami, reece }) { if (who == null) continue; float r = Flat(who.transform.position - me).magnitude; if (r < 6) { var face = Flat(me - who.transform.position); if (face.sqrMagnitude > 0.1f) who.transform.rotation = Quaternion.Slerp(who.transform.rotation, Quaternion.LookRotation(face), dt * 4); } if (r < 2.3f && r < near) { near = r; spot = who.name; says = "Talk to " + (who == sami ? "Sami" : "Reece"); icon = "speech-balloon"; bool s = who == sami; act = () => TourTalk(s); } }
+            PostPeople(dt, me, ref near, ref spot, ref says, ref icon, ref act);
             jobButtonUp = false; if (act != null) JobButton(icon, act); else ShowScoreButton(null);
             if (spot != tourSpot) { tourSpot = spot; objectiveText = says; ShowObjective(); }
             // They talk to each other when there's nothing else to do.
@@ -183,7 +187,7 @@ namespace PocketPet
 
         void TourMorning()
         {
-            Save.tourDay++; Save.hp = 100; Save.needs[(int)Need.Energy] = 100; if (Save.tourDay <= TourDays) Earn(TourRate, "Harrow Group"); if (WarLight.Night) TourLight(false); var b = TourPlace("door"); foreach (var f in foes.ToArray()) if (f.Down) { }
+            Save.tourDay++; string news = HandsMorning(); SquadBack(); TourPeople(); if (news != null) StartCoroutine(MorningNews(news)); Save.hp = 100; Save.needs[(int)Need.Energy] = 100; if (Save.tourDay <= TourDays) Earn(TourRate, "Harrow Group"); if (WarLight.Night) TourLight(false); var b = TourPlace("door"); foreach (var f in foes.ToArray()) if (f.Down) { }
             You.Place(CityStand(new Vector2(b.at.x, b.at.z), 3), 0); DeployCamera(0); Rig.ShoulderFrom(0); TourPosts(); for (int i = 0; i < 4 && i < squad.Count; i++) squad[i].Body.transform.position = lakePosts[i].Value.at; if (objBeacon != null) objBeacon.SetActive(false); tourSpot = "?"; if (!Shooting) Save.Write();
         }
 
@@ -217,7 +221,8 @@ namespace PocketPet
         /// Gone down out there, on a job or on a walk: Vance sews, and a day is gone.
         void TourDown()
         {
-            Gore.Clean(You.Look); Save.hp = 65; Save.tourDay++; Sfx("ui_error_004", 0.6f); StartCoroutine(TourWakeUp());
+            bool alone = tourSolo && missionStage == JobStage || missionStage == CityStage && !squad.Exists(a => a.Active && !a.Aboard); if (missionStage != BaseStage && alone && MayBeTaken) { TakenPrisoner(); return; }
+            if (missionStage != BaseStage) SettleWounded(false); Gore.Clean(You.Look); Save.hp = 65; Save.tourDay++; Sfx("ui_error_004", 0.6f); StartCoroutine(TourWakeUp());
         }
         IEnumerator TourWakeUp() { yield return BackToPost("door"); Radio("Vance", "Eleven stitches. You were out for a day. Don't make me run out of thread.", 4); }
 

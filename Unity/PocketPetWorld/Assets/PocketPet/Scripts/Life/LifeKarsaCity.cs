@@ -33,13 +33,14 @@ namespace PocketPet
         {
             if (Save.karsaTaken == (1 << CityPlaces.Length) - 1) Save.karsaTaken = 0;       // they came back
             mission = k; missionStage = CityStage; stageAt = Time.time; cityAt = -1; cityWoken = false; cityLook = 0; cityQuiet = Time.time + 25; citySaid = Time.time + 12; Save.plates = PlatesMost; Save.hp = 100;
-            foreach (var a in squad) { if (a.Body == null) continue; if (a.Down) { Gore.GetUp(a.Body); a.Down = false; a.Frozen = false; } a.Hp = 100; }
+            pulledUp = false; foreach (var a in squad) { if (a.Body == null || a.Dead) continue; if (a.Bleeding) Patched(a, false); if (a.Down) { Gore.GetUp(a.Body); a.Down = false; a.Frozen = false; } a.Hp = 100; }
             Radio("Dalton", "Harrow wants the rest of it. " + CityLeft + " places, any order you like. We're behind you.", 4.5f);
         }
 
         void CityTick(Vector3 me, int left)
         {
             if (me.z < karsa.O.z - 3 && left == 0) { BackAtPost(); return; }
+            if (Bandage(Time.deltaTime, me)) handOnWound = true; else if (handOnWound) { handOnWound = false; ShowScoreButton(null); }
             if (Time.time > cityLook)
             {
                 cityLook = Time.time + 0.6f;

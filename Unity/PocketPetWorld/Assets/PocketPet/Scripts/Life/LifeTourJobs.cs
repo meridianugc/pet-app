@@ -38,11 +38,11 @@ namespace PocketPet
 
         // ---------- Out and back ----------
 
-        internal void GoOnTour(int k, bool night, bool solo) { if (!contractBusy && AtBase) StartCoroutine(GoOut(k, night, solo)); }
+        internal void GoOnTour(int k, bool night, bool solo) { if (contractBusy || !AtBase) return; if (!solo && HandsOut.Count == 0) { Toast("Nobody is fit to go with you. Sleep on it, or hire somebody by the helipad.", true); return; } StartCoroutine(GoOut(k, night, solo)); }
         IEnumerator GoOut(int k, bool night, bool solo)
         {
             contractBusy = true; Hud.CloseModal(); yield return Curtain(1, 0.5f);
-            TourClear(); EndMission(); ClearFoes(); TourLight(night, JobFires(k)); mission = ContractMission; missionStage = JobStage; stageAt = karsaFightAt = Time.time; order = CrewOrder.Cover; RadioFresh();
+            TourClear(); EndMission(); ClearFoes(); TourLight(night, JobFires(k)); mission = ContractMission; missionStage = JobStage; stageAt = karsaFightAt = Time.time; order = CrewOrder.Cover; RadioFresh(); pulledUp = false;
             tourJob = k; tourSolo = solo; jobNight = night; jobLoud = jobEnding = false; jobStep = waveJob = 0; jobAt = Time.time; clockJob = saidJob = 0; omenAt = Time.time + 25; civHits = 0; Save.hp = 100; Save.armor = ArmorFull; Save.plates = PlatesMost; mag = -1; magGun = -1; reloadUntil = 0; cityTrail.Clear(); crouched = false; You.ResetAll();
             SquadBack(); JobSetUp(k); if (solo) SquadAway(); yield return null; yield return null; yield return null; yield return Curtain(0, 0.8f); contractBusy = false;
         }
@@ -118,7 +118,7 @@ namespace PocketPet
                 case JobFort: FortTick(dt, me, left); break;
                 case JobCinema: CinemaTick(dt, me, left); break;
             }
-            if (!jobButtonUp) ShowScoreButton(null);
+            if (!jobButtonUp && !Bandage(dt, me)) ShowScoreButton(null);
         }
 
         void JobText(string s) { if (objectiveText == s) return; objectiveText = s; ShowObjective(); }
@@ -127,8 +127,8 @@ namespace PocketPet
         void JobOver(bool won, string said, int extra = 0)
         {
             if (jobEnding) return; jobEnding = true; int k = tourJob; var j = TourJobs[k]; int pay = won ? Mathf.Max(0, PayFor(k, jobNight, tourSolo) + extra) : 0; bool first = won && !TourDid(k); firing = false; You.ResetAll(); if (objBeacon != null) objBeacon.SetActive(false); ShowScoreButton(null);
-            Save.tourDay += j.Days; if (won) { Save.tourDone |= 1 << k; Save.contracts++; if (pay > 0) Earn(pay, "Harrow Group"); Sfx("jingle_skill", 0.8f); Burst(You.Head, Hud.Gold); } else Sfx("ui_error_004", 0.6f); if (!Shooting) Save.Write();
-            string clue = first ? TourClues[k] : ""; StartCoroutine(JobSays(k, won, pay, said + (clue == "" ? "" : "\n\n" + clue))); 
+            Save.tourDay += j.Days; string news = tourSolo ? "" : SquadAfterJob(won, j.Days); if (won) { Save.tourDone |= 1 << k; Save.contracts++; if (pay > 0) Earn(pay, "Harrow Group"); Sfx("jingle_skill", 0.8f); Burst(You.Head, Hud.Gold); } else Sfx("ui_error_004", 0.6f); if (!Shooting) Save.Write();
+            string clue = first ? TourClues[k] : ""; StartCoroutine(JobSays(k, won, pay, WithStands(said) + news + (clue == "" ? "" : "\n\n" + clue))); 
         }
 
         /// What doesn't add up, one piece a job.
@@ -198,7 +198,7 @@ namespace PocketPet
             if (lakeRide && Flat(pos - CT(97, 197)).magnitude < 10) { truck.Speed = Mathf.MoveTowards(truck.Speed, 0, dt * 14); if (Mathf.Abs(truck.Speed) < 1) JobOver(true, "Women with buckets are standing in line before the engine is off. Vance counts the holes in the door. " + (truckHp > 250 ? "She can't find any." : "She stops at twenty.")); }
         }
 
-        void OutOfTheTruck() { if (truck == null || !lakeRide) return; truck.Speed = 0; var side = Quaternion.Euler(0, truck.Yaw, 0); GetOutOfTruck(CityStand(new Vector2(truck.Pos.x, truck.Pos.z) + new Vector2((side * Vector3.left).x, (side * Vector3.left).z) * 2.6f, 4), truck.Yaw); SquadBack(); SquadRound(You.transform.position); JobAtNow(); }
+        void OutOfTheTruck() { if (truck == null || !lakeRide) return; truck.Speed = 0; var side = Quaternion.Euler(0, truck.Yaw, 0); GetOutOfTruck(CityStand(new Vector2(truck.Pos.x, truck.Pos.z) + new Vector2((side * Vector3.left).x, (side * Vector3.left).z) * 2.6f, 4), truck.Yaw); SquadBack(false); SquadRound(You.transform.position); JobAtNow(); }
         void BackInTheTruck() { if (truck == null || lakeRide) return; SquadAway(); GetInTruck(); JobAtNow(); }
         void JobAtNow() => jobAt = Time.time;
 
@@ -269,7 +269,7 @@ namespace PocketPet
         void RoofJob()
         {
             float best = 1e9f; var want = CT(262, 74); foreach (var l in karsa.Varos.Ladders) { if (l.top < 6 || l.top > 13) continue; float d = Flat(new Vector3(l.foot.center.x, 0, l.foot.center.y) - want).magnitude - l.top; if (d < best) { best = d; roofUp = l; } }
-            var back = roofUp.at + Quaternion.Euler(0, roofUp.yaw, 0) * Vector3.back * 2; You.Place(CityStand(new Vector2(back.x, back.z), 3), roofUp.yaw); DeployCamera(roofUp.yaw); Rig.ShoulderFrom(roofUp.yaw); walkZ = 178; walkHeld = 0; HoldBack(262, 180); for (int i = 0; i < 4; i++) squad[i].Body.transform.position = lakePosts[i].Value.at;
+            var back = roofUp.at + Quaternion.Euler(0, roofUp.yaw, 0) * Vector3.back * 2; You.Place(CityStand(new Vector2(back.x, back.z), 3), roofUp.yaw); DeployCamera(roofUp.yaw); Rig.ShoulderFrom(roofUp.yaw); walkZ = 178; walkHeld = 0; HoldBack(262, 180); for (int i = 0; i < 4 && i < squad.Count; i++) squad[i].Body.transform.position = lakePosts[i].Value.at;
             SetObjective(roofUp.at, "Up the ladder"); Radio("Dalton", "We're at the far end of the long street. Tell me when you can see us.", 3.4f);
         }
 
@@ -277,8 +277,8 @@ namespace PocketPet
         {
             if (jobStep == 0) { if (Rooftops.On != null && me.y > 3) { JobTo(1); AllIn(); squadGoal = CT(262, walkZ); SetObjective(CT(262, 74), "Keep them walking"); Radio("Dalton", "There you are. Moving.", 2); } return; }
             int down = squad.FindAll(a => a.Down).Count; bool near = foes.Exists(f => f.Team == 2 && f.Active && !f.Leaving); walkHeld = near ? 0 : walkHeld + dt; if (!near && walkHeld > 2.5f) walkZ = Mathf.MoveTowards(walkZ, 74, dt * 1.7f); squadGoal = CT(262, walkZ); if (objBeacon != null) { objBeacon.transform.position = objective = CT(262, walkZ); }
-            JobText("Keep them walking" + (down > 0 ? "   " + (4 - down) + " on their feet" : "")); KarsaStragglers(left);
-            if (down >= 4) { squadGoal = null; JobOver(false, "All four of them, in the open, in the middle of the road. Kite gets there first. You're still on the roof when it lands."); return; }
+            JobText("Keep them walking" + (down > 0 ? "   " + (squad.Count - down) + " on their feet" : "")); KarsaStragglers(left);
+            if (down >= squad.Count) { squadGoal = null; JobOver(false, "All of them, in the open, in the middle of the road. Kite gets there first. You're still on the roof when it lands."); return; }
             float[] at = { 160, 142, 124, 106, 90 }; if (waveJob < at.Length && walkZ < at[waveJob]) { waveJob++; karsaFightAt = Time.time; var sq = CT(262, walkZ); CityPatrol(sq); if (waveJob > 2) CityPatrol(sq); Radio(new[] { "Dalton", "Vance", "Imani", "Boone", "Dalton" }[waveJob - 1], new[] { "Contact! Where? WHERE?", "Left side, second alley!", "They're waiting at every corner!", "Somebody up there like me?", "Last block! Last block!" }[waveJob - 1], 2.4f); }
             if (waveJob >= at.Length && left == 0 && walkZ < 80) { squadGoal = null; JobOver(true, "Dalton stops under your house and looks up, one hand over his eyes. He doesn't wave. He takes off his helmet, and puts it back on, and walks.", down == 0 ? 600 : 0); }
         }
@@ -318,7 +318,7 @@ namespace PocketPet
         }
 
         void FortReady() { lakeNoGun = false; AllIn(); JobTo(1); clockJob = 14; JobText("Quiet"); Side("Dalton", "Lights out. Now we wait.", 2.6f); }
-        IEnumerator Dawn() { contractBusy = true; yield return new WaitForSeconds(2); yield return Curtain(1, 1.4f); if (!OnJob) { contractBusy = false; yield break; } TourLight(false); ClearFoes(); yield return null; yield return null; yield return new WaitForSeconds(0.8f); yield return Curtain(0, 1.8f); contractBusy = false; Radio("Boone", "Is that the sun? I never liked it before.", 3); yield return new WaitForSeconds(2.4f); jobEnding = false; JobOver(true, "It comes up over the river, orange, as if nothing happened. " + squad.FindAll(a => !a.Down).Count + " of the four are on their feet to see it. Somebody makes coffee in a helmet."); }
+        IEnumerator Dawn() { contractBusy = true; yield return new WaitForSeconds(2); yield return Curtain(1, 1.4f); if (!OnJob) { contractBusy = false; yield break; } TourLight(false); ClearFoes(); yield return null; yield return null; yield return new WaitForSeconds(0.8f); yield return Curtain(0, 1.8f); contractBusy = false; Radio("Boone", "Is that the sun? I never liked it before.", 3); yield return new WaitForSeconds(2.4f); jobEnding = false; JobOver(true, "It comes up over the river, orange, as if nothing happened. " + squad.FindAll(a => !a.Down).Count + " of " + squad.Count + " are on their feet to see it. Somebody makes coffee in a helmet."); }
 
         void PlaceBags()
         {
