@@ -112,7 +112,7 @@ namespace PocketPet
         }
 
         /// A belt loader with its belt up at a hold door ('high' over the ground), a rail along it.
-        public static void BeltLoader(Kit kit, Vector3 at, float turn, float high = 2.3f)
+        public static void BeltLoader(Kit kit, Vector3 at, float turn, float high = 2.3f, bool bags = true)
         {
             var g = new RampGear(kit, at, turn); var body = White;
             g.Cut(body, body, 0.98f, 0, (-3.2f, 0.4f), (-3.2f, 0.82f), (2.4f, 0.82f), (2.75f, 0.66f), (2.75f, 0.4f)); g.Box(Yellow, 0, 0.5f, -0.2f, 2.0f, 0.12f, 5.9f); g.Box(Dark, 0, 0.36f, -0.2f, 1.6f, 0.24f, 5.4f); g.Wheels(0.9f, 0.4f, 0.26f, -2.1f, 1.7f);
@@ -121,7 +121,7 @@ namespace PocketPet
             g.Tilt(Steel, mid, V(1.0f, 0.2f, len), pitch); g.Tilt(Dark, mid + V(0, 0.11f, 0), V(0.74f, 0.03f, len - 0.1f), pitch); for (int i = 0; i < 12; i++) g.Tilt(M("#454B53", 0.3f), Vector3.Lerp(low, top, (i + 0.5f) / 12) + V(0, 0.13f, 0), V(0.72f, 0.02f, 0.05f), pitch);
             foreach (float t in new[] { 0.32f, 0.62f }) foreach (int s in new[] { -1, 1 }) g.Rod(Dark, V(-0.3f + s * 0.4f, 0.8f, Mathf.Lerp(low.z, top.z, t) - 0.5f), Vector3.Lerp(low, top, t) + V(s * 0.4f, -0.05f, 0), 0.05f, 8);
             for (int i = 1; i < 7; i++) { var p = Vector3.Lerp(low, top, i / 7f) + V(-0.52f, 0, 0); g.Rod(Yellow, p, p + V(0, 0.85f, 0), 0.02f, 6); } g.Rod(Yellow, Vector3.Lerp(low, top, 1 / 7f) + V(-0.52f, 0.85f, 0), Vector3.Lerp(low, top, 6 / 7f) + V(-0.52f, 0.85f, 0), 0.025f, 6);
-            foreach (var (t, c) in new[] { (0.3f, "#7A1F24"), (0.55f, "#1F3E6B"), (0.8f, "#26282E") }) g.Tilt(M(c, 0.3f), Vector3.Lerp(low, top, t) + V(0, 0.33f, 0), V(0.46f, 0.36f, 0.64f), pitch);
+            if (bags) foreach (var (t, c) in new[] { (0.3f, "#7A1F24"), (0.55f, "#1F3E6B"), (0.8f, "#26282E") }) g.Tilt(M(c, 0.3f), Vector3.Lerp(low, top, t) + V(0, 0.33f, 0), V(0.46f, 0.36f, 0.64f), pitch);
         }
 
         /// A stairs truck: a cab in front, and steps climbing over it to a door 'high' up. The landing points along the yaw.

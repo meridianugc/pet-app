@@ -173,6 +173,9 @@ namespace PocketPet
         }
 
         public const float TileSize = 200, Cell = 25, ShowRadius = 430;
+        /// Your own planes standing about over here: they stop you and your car.
+        public static readonly List<Rect> Parked = new List<Rect>(); static bool ByPlane(Vector2 q) { foreach (var r in Parked) if (r.Contains(q)) return true; return false; }
+        public static long CellKey(Vector2 q) => Key(Mathf.FloorToInt(q.x / Cell), Mathf.FloorToInt(q.y / Cell));
         static long Key(int x, int z) => ((long)x << 32) ^ (uint)z;
 
         public static readonly List<Land> Lands = new List<Land>();
@@ -227,7 +230,7 @@ namespace PocketPet
         /// Can you walk at q (only asked for points outside home)?
         public static bool Walkable(Vector2 q)
         {
-            var l = At(q);
+            if (Parked.Count > 0 && ByPlane(q)) return false; var l = At(q);
             if (l != null && l.Decks.Count > 0 && Town.I != null) { int shop = Town.I.InShop(q, Feet); if (shop != 0) return shop > 0; }
             if (l != null && l.Decks.Count > 0) return !l.Hit(q, Feet) && (!l.OnWater(q) || OnDeck(q, Feet));
             return l != null && !l.Hit(q) && !l.OnWater(q);
@@ -236,7 +239,7 @@ namespace PocketPet
         /// Is a car blocked at q? Abroad that's a wall, water or the edge of the country.
         public static bool CarBlocked(Vector2 q, bool boat)
         {
-            var l = At(q);
+            if (Parked.Count > 0 && ByPlane(q)) return true; var l = At(q);
             if (l == null) return true;
             if (boat) return !l.OnWater(q);
             return l.Hit(q) || l.OnWater(q);

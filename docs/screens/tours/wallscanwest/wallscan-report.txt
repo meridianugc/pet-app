@@ -1,5 +1,5 @@
 west: reading the shapes; fences 0 m, walls cut to their outline: 0
-west: 73043 shapes, 38341k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+west: 73474 shapes, 38555k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
   rules known after 12 s
   edges tried: 53241 on foot, 53241 by car

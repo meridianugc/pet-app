@@ -76,7 +76,7 @@ namespace PocketPet
             go.transform.SetParent(parent, false);
             var t = go.AddComponent<Town>();
             I = t;
-            ParkingGarage.All.Clear(); ParkingGarage.Keep.Clear(); Rooftops.Clear();
+            ParkingGarage.All.Clear(); AirHouse.All.Clear(); ParkingGarage.Keep.Clear(); Rooftops.Clear();
             t.root = t.homeRoot = go.transform;
             t.Lay();
             return t;
@@ -745,9 +745,10 @@ namespace PocketPet
         {
             var q = new Vector2(p.x, p.z);
             if (!World.Contains(q)) return Abroad.Walkable(q) && !Basement.StopsWalk(p.x, p.z);
+            if (Lab.At == Lab.Level.Below && Manor.In(p)) return Lab.Open(p);
             if (Manor.In(p)) return !Manor.Blocked(q);
             if (WestDive.InTube(p.x, p.z, out float off) && WestDive.Floor(p.x, p.z, p.y, out _)) return Mathf.Abs(off) < TubeHalf - 0.6f;
-            if (ParkingGarage.At(p) != null) return false;      // only you go in there (see StepOk)
+            if (ParkingGarage.At(p) != null || AirHouse.At(p) != null) return false;      // only you go in there (see StepOk)
             foreach (var r in solids) if (r.Contains(q)) return false;
             return !CargoTunnel.StopsWalk(p.x, p.z) && !Basement.StopsWalk(p.x, p.z) && !WayStopsWalk(p);
         }
@@ -757,6 +758,7 @@ namespace PocketPet
         public bool StepOk(Vector3 from, Vector3 to)
         {
             if (RailStep != null) return RailStep(from, to); if (OnRailBody(to.x, to.z) && !OnRailBody(from.x, from.z)) return false;
+            if (Lab.Stops(from, to, out bool lab)) return false; if (lab) return true;
             // Up on a roof or a fire escape, only its own edges count.
             if (Rooftops.On != null) return Rooftops.On.Open(to);
             // Up a gangway and about a ship.
@@ -767,6 +769,7 @@ namespace PocketPet
                 from.y = Basement.Feet; if (Basement.Stops(from, to, false)) return false;
                 if (Basement.In(from) || Basement.GroundY(to.x, to.z, from.y, out _)) return true;
             }
+            var air = AirHouse.At(to); if (air != null || AirHouse.At(from) != null) return !(air ?? AirHouse.At(from)).Stops(from, to, ParkingGarage.FootY) && (air != null || Walkable(to));
             bool inside = ParkingGarage.At(to) != null;
             if (!inside && ParkingGarage.At(from) == null) return Walkable(to) && (to.z > -5000 || Abroad.StepsTo(from, to, Abroad.Feet));
             from.y = to.y = ParkingGarage.FootY;
@@ -778,7 +781,7 @@ namespace PocketPet
             if (Vessel.Here != null && !World.Contains(new Vector2(p.x, p.z))) return Vessel.Here.Name;
             if (!World.Contains(new Vector2(p.x, p.z))) return Abroad.District(p) ?? "Far away";
             if (Vessel.Here != null) return Vessel.Here.Name;
-            var deep = Basement.Here; if (deep != null) return deep.Name;
+            var deep = Basement.Here; if (deep != null) return deep.Name; if (Lab.Down) return "The suit lab";
             var garage = ParkingGarage.At(p);
             if (garage != null) { int level = garage.LevelAt(p.y < 0.05f ? ParkingGarage.FootY : p.y); return "Garage  ·  " + (level == 0 ? "Street" : garage.LevelName(level)); }
             if (AirportArea.Contains(new Vector2(p.x, p.z))) return "Maple International";

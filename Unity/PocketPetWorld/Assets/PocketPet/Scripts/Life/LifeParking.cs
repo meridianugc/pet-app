@@ -63,7 +63,7 @@ namespace PocketPet
                 Vessel.Seated = Vessel.Here != null && (You.Sitting || You.Lying);
                 if (!float.IsNaN(deck)) ParkingGarage.FootY = deck;
                 else if (!garageRide && ShopIn == null && Basement.GroundY(p.x, p.z, Basement.Feet, out float under)) { ParkingGarage.FootY = under; down = true; }
-                else if (!garageRide) ParkingGarage.FootY = g != null ? g.GroundY(p.x, p.z, ParkingGarage.FootY) : Hall.Feet(p);
+                else if (!garageRide) ParkingGarage.FootY = g != null ? g.GroundY(p.x, p.z, ParkingGarage.FootY) : AirHouse.At(p) is AirHouse air ? air.GroundY(p.x, p.z, ParkingGarage.FootY) : Hall.Feet(p);
                 p.y = ParkingGarage.FootY;
                 if (!Basement.Riding) Basement.Here = down ? Basement.At(p) : null;
                 ParkingGarage.OnFoot = g != null || Basement.Here != null || Vessel.Here != null;
@@ -73,7 +73,7 @@ namespace PocketPet
             if (myCapsule == null) myCapsule = You.GetComponent<CapsuleCollider>();
             if (myCapsule != null)
             {
-                float y = 0.9f + (InCar || Vessel.Seated ? 0 : ParkingGarage.FootY);
+                float y = 0.9f + (InCar || Vessel.Seated ? 0 : Lab.GroundY(You.transform.position, out float lab) ? lab : ParkingGarage.FootY);
                 if (Mathf.Abs(myCapsule.center.y - y) > 0.01f) myCapsule.center = new Vector3(0, y, 0);
             }
             ParkingGarage.OwnCars.Clear(); Basement.OwnCars.Clear();

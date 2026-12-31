@@ -15,7 +15,7 @@ namespace PocketPet
 
         public class Livery
         {
-            public string Name, Body = "#F4F5F7", Belly = "#D9DDE3", Tail, Stripe, Engine = "#E8EAEE", Text = "#1C2A44"; public bool Leaf;
+            public string Name, Body = "#F4F5F7", Belly = "#D9DDE3", Tail, Stripe, Engine = "#E8EAEE", Text = "#1C2A44"; public bool Leaf; public int Scars;
         }
 
         public static readonly Livery MapleAir = new Livery { Leaf = true, Name = "MAPLE AIR", Tail = "#C8372D", Stripe = "#C8372D", Engine = "#C8372D", Text = "#1C2A44" };

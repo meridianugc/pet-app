@@ -34,7 +34,7 @@ namespace PocketPet
             Tower(k, TowerAt);
             AirfieldLights(k);
             // East end: Maple Air's maintenance bay and cargo, with its truck yard behind (TownCargo.cs).
-            Hangar(k, V(606, 0, 881), "MAPLE AIR  ·  MAINTENANCE", 90); Hangar(k, V(606, 0, 1010), "SKY CARGO", 90); Hangar(k, V(606, 0, 1138), "SKY CARGO  ·  SORTING", 90);
+            MapleHangar(); Hangar(k, V(606, 0, 1010), "SKY CARGO", 90); Hangar(k, V(606, 0, 1138), "SKY CARGO  ·  SORTING", 90);
             // West end: the private jets, Skyline's hangar, and the fire station.
             Hangar(k, V(-5, 0, 881), "SUMMIT PRIVATE AVIATION", 270); Hangar(k, V(-5, 0, 1010), "SKYLINE  ·  HANGAR 2", 270);
             FireStation(k, V(0, 0, 1138));
@@ -46,13 +46,13 @@ namespace PocketPet
         }
 
         /// Stacks of air-cargo cans, pallets under nets, dollies and forklifts.
-        static void CargoYard(Kit k, Rect r)
+        void CargoYard(Kit k, Rect r)
         {
             var rng = new System.Random((int)r.x * 3 + (int)r.y); string[] cans = { "#B8BEC6", "#C7CCD3", "#8FA3B5", "#D9A441", "#A8443A", "#3E6B8A" }; var net = Shapes.Mat(Shapes.Hex("#4A515C"), 0.3f); var tyre = Shapes.Mat(Shapes.Hex("#1A1A1C"), 0.2f); var box = Shapes.Mat(Shapes.Hex("#B98A5E"), 0.1f);
             for (float x = r.xMin + 3; x < r.xMax - 2; x += 6.2f)
                 for (float z = r.yMin + 3; z < r.yMax - 2; z += 7.5f)
                 {
-                    int what = rng.Next(6); var at = V(x, 0.05f, z);
+                    int what = rng.Next(6); var at = V(x, 0.05f, z); if (what <= 3) Solids.Add(Rect.MinMaxRect(x - 1.5f, z - 1.6f, x + 1.5f, z + 1.6f)); else if (what == 4) Solids.Add(Rect.MinMaxRect(x - 0.65f, z - 1.05f, x + 0.65f, z + 1.3f));
                     if (what < 3) for (int up = 0; up <= rng.Next(2); up++) { var c = Shapes.Mat(Shapes.Hex(cans[rng.Next(cans.Length)]), 0.5f); k.Block(c, at + V(0, up * 2.3f, 0), V(3.0f, 2.2f, 3.2f), 0, 0.5f); for (int q = -1; q <= 1; q++) k.Box(net, at + V(q * 0.9f, up * 2.3f + 1.1f, -1.63f), V(0.06f, 2.1f, 0.04f), 0, 0.5f); k.Box(net, at + V(0, up * 2.3f + 1.1f, -1.63f), V(2.9f, 0.06f, 0.04f), 0, 0.5f); }
                     else if (what == 3) { k.Block(net, at, V(3, 0.2f, 3.4f), 0, 0.5f); for (int b = 0; b < 8; b++) k.Block(box, at + V(-0.9f + (b % 3) * 0.9f, 0.2f + b / 6 * 0.8f, -1 + (b / 3 % 2) * 1.6f), V(0.85f, 0.8f, 1.3f), rng.Next(-5, 5), 0.5f); }
                     else if (what == 4)

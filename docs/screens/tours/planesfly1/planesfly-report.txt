@@ -1,0 +1,43 @@
+PASS sr22: rolls off her stand, 12 m in 4 s 
+PASS sr22: off the ground after 234 m of 500, 103 knots 
+  sr22: 111 knots after 9 s level, the card says 180
+PASS sr22: stopped 136 m after touching, 401 of 1700 m used
+PASS sr22: engines off, still in the seat
+PASS sr22: out beside her on the runway
+PASS sr22: back on the lot once you've gone
+PASS baron: rolls off her stand, 13 m in 4 s 
+PASS baron: off the ground after 229 m of 500, 113 knots 
+  baron: 124 knots after 9 s level, the card says 200
+PASS baron: stopped 156 m after touching, 431 of 1700 m used
+PASS baron: engines off, still in the seat
+PASS baron: out beside her on the runway
+PASS baron: back on the lot once you've gone
+PASS caravan: rolls off her stand, 12 m in 4 s 
+PASS caravan: off the ground after 280 m of 650, 107 knots 
+  caravan: 115 knots after 9 s level, the card says 165
+PASS caravan: stopped 166 m after touching, 445 of 1700 m used
+PASS caravan: engines off, still in the seat
+PASS caravan: out beside her on the runway
+PASS caravan: back on the lot once you've gone
+PASS kingair: rolls off her stand, 13 m in 4 s 
+PASS kingair: off the ground after 384 m of 650, 136 knots 
+  kingair: 156 knots after 9 s level, the card says 260
+PASS kingair: stopped 220 m after touching, 545 of 1700 m used
+PASS kingair: engines off, still in the seat
+PASS kingair: out beside her on the runway
+PASS kingair: back on the lot once you've gone
+PASS cj4: rolls off her stand, 12 m in 4 s 
+PASS cj4: off the ground after 356 m of 850, 154 knots 
+  cj4: 204 knots after 9 s level, the card says 300
+PASS cj4: stopped 226 m after touching, 557 of 1700 m used
+PASS cj4: engines off, still in the seat
+PASS cj4: out beside her on the runway
+PASS cj4: back on the lot once you've gone
+PASS g650: rolls off her stand, 12 m in 4 s 
+PASS g650: off the ground after 437 m of 850, 166 knots 
+  g650: 212 knots after 9 s level, the card says 340
+PASS g650: stopped 286 m after touching, 642 of 1700 m used
+PASS g650: engines off, still in the seat
+PASS g650: out beside her on the runway
+PASS g650: back on the lot once you've gone
+ALL PASS
