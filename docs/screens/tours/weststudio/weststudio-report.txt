@@ -1,11 +1,11 @@
-FAIL  the gate can be tapped
-FAIL  room to stand at the gate
+PASS  the gate can be tapped
+PASS  room to stand at the gate
 PASS  the shoot ends: 1 s
-PASS  it can lose or win: good 0.74, takes $3,367,000
-FAIL  the carpet is out
-FAIL  nothing stands on the carpet: 20 spots
+PASS  it can lose or win: good 0.73, takes $2,695,000
+PASS  the carpet is out
+PASS  nothing stands on the carpet: 0 spots
 FAIL  walked
-PASS  four nights pay it all: $3,367,000
+PASS  four nights pay it all: $2,695,000
 PASS  and then no more
-5 wrong
+1 wrong
 no errors
