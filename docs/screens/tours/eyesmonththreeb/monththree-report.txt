@@ -1,28 +1,28 @@
 PASS  back at Post Nine, and it's month three  (day 1, 2400 a day)
 PASS  The last helicopter is on the table
 PASS  The last helicopter starts  (you at 262.0, 0.0, 32.0, 0 of them)
-INFO    60 s, step 1, you at 180.6, 0.0, 155.4, 4 of them | 186.4, 0.0, 145.9 | 182.5, 0.0, 144.8 | 178.4, 0.0, 145.4 | 174.8, 0.0, 147.3 | 172.2, 0.0, 150.5 | 171.3, 0.0, 154.5
+INFO    60 s, step 1, you at 180.5, 0.0, 155.0, 2 of them | 186.3, 0.0, 145.9 | 182.4, 0.0, 144.8 | 178.3, 0.0, 145.3 | 174.6, 0.0, 147.3 | 172.1, 0.0, 150.5 | 171.2, 0.0, 154.5
 INFO  The last helicopter: step 2, waves 0, up high 0, unnoticed True, clock 0, moved by hand 0, Mr. Alder 100%
 PASS  The last helicopter is done and paid  ($18700, days 4)
 PASS  half of Karsa is gone  (111000001001)
 PASS  back at the post
 PASS  The gate is on the table
 PASS  The gate starts  (you at 204.5, 0.0, 4.0, 8 of them)
-INFO    60 s, step 3, you at 216.6, 0.0, 159.4, 3 of them
-INFO  The gate: step 3, waves 1, up high 0, unnoticed True, clock 0, moved by hand 0, tank 89%
-PASS  The gate is done and paid  ($16360, days 2)
+INFO    60 s, step 2, you at 214.5, 0.0, 158.0, 4 of them
+INFO  The gate: step 3, waves 1, up high 0, unnoticed True, clock 0, moved by hand 0, tank 78%
+PASS  The gate is done and paid  ($15920, days 2)
 PASS  back at the post
 PASS  The refinery is on the table
 PASS  The refinery starts  (you at 246.0, 0.0, 179.0, 8 of them)
-INFO    60 s, step 1, you at 310.5, 0.0, 148.5, 5 of them | 308.8, 0.0, 148.4
-INFO    120 s, step 1, you at 310.5, 0.0, 148.5, 0 of them | 308.8, 0.0, 148.4
-INFO  The refinery: step 1, waves 4, up high 0, unnoticed True, clock 0, moved by hand 0, Osman 80%
-PASS  The refinery is done and paid  ($15400, days 2)
+INFO    60 s, step 1, you at 310.7, 0.0, 148.4, 0 of them | 308.8, 0.0, 148.4
+INFO    120 s, step 1, you at 310.7, 0.0, 148.4, 0 of them | 308.8, 0.0, 148.4
+INFO  The refinery: step 1, waves 4, up high 0, unnoticed True, clock 0, moved by hand 0, Osman 68%
+PASS  The refinery is done and paid  ($15160, days 2)
 PASS  back at the post
 PASS  The last pier is on the table
 PASS  The last pier starts  (you at 118.0, 0.0, 84.0, 10 of them)
-INFO    60 s, step 1, you at 76.4, 0.0, 307.5, 0 of them | 42.5, 0.0, 312.0
-INFO  The last pier: step 2, waves 2, up high 0, unnoticed True, clock 130, moved by hand 0, Ms. Hale 100%
+INFO    60 s, step 1, you at 78.2, 0.0, 307.5, 0 of them | 42.5, 0.0, 312.0
+INFO  The last pier: step 2, waves 2, up high 0, unnoticed True, clock 131, moved by hand 0, Ms. Hale 100%
 PASS  The last pier is done and paid  ($36800, days 2)
 PASS  the port is ours  (won 3, Ms. Hale 1)
 PASS  back at the post

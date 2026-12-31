@@ -217,7 +217,7 @@ def driving():
     for i, z in enumerate((103, 109.6, 116.2, 126.5, 133.1, 139.7)):
         container(90.2, z, math.pi / 2, cl[i % 5]); container(101.8, z + .4, math.pi / 2, cl[(i + 2) % 5])
         if i % 3 != 1: container(90.0 if i % 2 else 102.0, z + .3, math.pi / 2, cl[(i + 3) % 5], y=2.6, block=False)
-    barrier(MX - 92.6, 24 - 86, .5, 4); barrier(MX - 99.6, 24 - 99, .2, 6); wreck(110, 97.6, .4, '#5E4636', 3); wreck(110, 40.6, 1.9, '#6A5A42', 5); wreck(107, 128, .2, '#6A4A34', 7, over=True); wreck(113.5, 146, 2.2, '#4E463A', 8)
+    barrier(MX - 92.6, 24 - 86, .5, 4); wreck(110, 97.6, .4, '#5E4636', 3); wreck(110, 40.6, 1.9, '#6A5A42', 5); wreck(107, 128, .2, '#6A4A34', 7, over=True); wreck(113.5, 146, 2.2, '#4E463A', 8)
     for z in (66, 112, 130): bags(MX - 118.6, 24 - z, .1, 3.2, 4, z)
     for z in (52, 74): barrier(MX - 119.6, 24 - z, .06, int(z))
     heap(MX - 109, 24 - 112, 2.6, 3.2, 1.2, 150, 41); heap(MX - 112, 24 - 70, 2.4, 3, 1.0, 120, 42)

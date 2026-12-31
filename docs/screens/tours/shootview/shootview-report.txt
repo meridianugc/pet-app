@@ -1,0 +1,12 @@
+PASS  at the shoot house
+PASS  the view never goes through a wall  (0 of 5412, past a door post 0)
+PASS  door posts are seldom in the way
+PASS  the view never leaves the house  (0 of 5412)
+PASS  the view stays under the walkway  (0)
+INFO  biggest step in one frame 1.70 m, on average 1.38 m behind you
+PASS  every target can be seen  (11 seen, 0 hidden)
+PASS  the truck always gets out of the alley's mouth  (41 of 41, slowest 17 s)
+PASS  and never through anything  (0)
+PASS  backing out works however crooked  (6 of 6)
+PASS  no errors  (0)
+ALL PASS
