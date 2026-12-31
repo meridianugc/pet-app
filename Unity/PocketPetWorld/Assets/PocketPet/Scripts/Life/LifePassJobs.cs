@@ -10,11 +10,11 @@ namespace PocketPet
     public partial class Life
     {
         const int JobRoad = 8, JobElder = 9, JobCaves = 10, JobDrones = 11, JobBridge = 12, JobKite = 13, JobWalk = 14, JobVarga = 15; internal const int MonthOneJobs = 8;
-        internal int MonthNow => Save.tourTwo > 0 ? 2 : 1;
+        internal const int MonthTwoJobs = 16; internal int MonthNow => Save.tourThree > 0 ? 3 : Save.tourTwo > 0 ? 2 : 1;
         /// The day of this month, from 1.
-        internal int TourToday => Save.tourTwo > 0 ? Save.tourDay - Save.tourTwo + 2 : Save.tourDay + 1;
+        internal int TourToday => Save.tourThree > 0 ? Save.tourDay - Save.tourThree + 2 : Save.tourTwo > 0 ? Save.tourDay - Save.tourTwo + 2 : Save.tourDay + 1;
         bool OnPayDays => TourToday <= TourDays;
-        internal int PassCount { get { int n = 0; for (int k = MonthOneJobs; k < TourJobs.Length; k++) if (TourDid(k)) n++; return n; } }
+        internal int PassCount { get { int n = 0; for (int k = MonthOneJobs; k < MonthTwoJobs; k++) if (TourDid(k)) n++; return n; } }
         void MonthTwo() { if (Save.tourTwo > 0 || !Save.tourMonth) return; Save.tourTwo = Save.tourDay + 1; if (!Shooting) Save.Write(); }
 
         /// Who knows the road: Sami, if he's still there to ask.
@@ -353,7 +353,7 @@ namespace PocketPet
         {
             bool first = !Save.passMonth; Save.passMonth = true; int bonus = Save.passEnd == 1 ? 15000 : Save.passEnd == 3 ? 9000 : 0; if (first && bonus > 0) Earn(bonus, "Harrow Group, end of month"); if (!Shooting) Save.Write();
             string end = Save.passEnd == 1 ? "Varga lands in a country with lawyers. By the end of the week the papers have a different name in them, and the name isn't Corvus." : Save.passEnd == 2 ? "The money's real. You've checked it twice. Gray trucks with a bird on the door have started using the pass at night, and Dalton has started counting them out loud when you're in the room." : "They've put a gate on the road, with a boy on it. He's about nine. He lets you through for free. He writes down the gray trucks.";
-            Hud.OpenDial("Month two", new List<RadialDial.Item> { new RadialDial.Item { Label = "Fly home", Icon = "airplane", Pick = LeaveKarsa }, new RadialDial.Item { Label = "Stay on", Icon = "tent", Sub = "The mountains are still there. So are the jobs, at half pay", Pick = () => StartCoroutine(BackToPost("fire")) } }, new RadialDial.Options { Icon = "snow-capped-mountain", MustPick = true, Text = end + "\n\nSomebody at Harrow has pinned a picture of a harbor next to the map. Cranes, tanks, a refinery burning at one end. Nobody will say who put it there." + (first && bonus > 0 ? "\n\nHarrow adds $" + bonus.ToString("N0") + " for the month." : "") });
+            Hud.OpenDial("Month two", new List<RadialDial.Item> { new RadialDial.Item { Label = "Fly home", Icon = "airplane", Pick = LeaveKarsa }, new RadialDial.Item { Label = "Stay on", Icon = "tent", Sub = "Month three. Double again, and the sea", Pick = () => { MonthThree(); StartCoroutine(BackToPost("fire")); } } }, new RadialDial.Options { Icon = "snow-capped-mountain", MustPick = true, Text = end + "\n\nSomebody at Harrow has pinned a picture of a harbor next to the map. Cranes, tanks, a refinery burning at one end. Nobody will say who put it there." + (first && bonus > 0 ? "\n\nHarrow adds $" + bonus.ToString("N0") + " for the month." : "") });
         }
     }
 }

@@ -9,7 +9,7 @@ namespace PocketPet
     /// your squad seen from a roof, a market full of families, a night in the fort, and the cinema.
     public partial class Life
     {
-        internal class TourJob { public string Name, Icon, Says, Brief; public int Days, Bonus, Light; public Vector2 Flag; public bool Solo, Pass, Only; }   // Light: 0 day, 1 night, -1 you pick
+        internal class TourJob { public string Name, Icon, Says, Brief; public int Days, Bonus, Light; public Vector2 Flag; public bool Solo, Only; public int Zone; }   // Light: 0 day, 1 night, -1 you pick
         internal static readonly TourJob[] TourJobs =
         {
             new TourJob { Name = "Water run", Icon = "delivery-truck", Days = 2, Bonus = 1200, Light = 0, Flag = new Vector2(262, 90), Says = "Two trucks of water to the hospital. Drive ours. Look at the road, not at the houses.", Brief = "Drive the convoy from the embassy to the hospital. Go round what doesn't belong on the road, or stop and shoot it" },
@@ -20,14 +20,23 @@ namespace PocketPet
             new TourJob { Name = "Market day", Icon = "shopping-bags", Days = 2, Bonus = 2000, Light = 0, Solo = true, Flag = new Vector2(98, 335), Says = "It's full of families and five of the Column. Know which is which before you do anything.", Brief = "Clear the covered market with the families still in it. Hit one of them and there's no bonus, and worse" },
             new TourJob { Name = "The fort", Icon = "tent", Days = 3, Bonus = 3000, Light = 1, Flag = new Vector2(202, 337), Says = "They want it back tonight. We've got sandbags and mines, and eight hours of dark.", Brief = "Put down sandbags and mines, then hold the old fort until it's light" },
             new TourJob { Name = "The cinema", Icon = "clapper-board", Days = 3, Bonus = 5000, Light = 1, Flag = new Vector2(116, 77), Says = "Somebody's selling our roads. Tonight he gets paid. Go and see who comes.", Brief = "Get close enough to hear them. What you do then is up to you" },
-            new TourJob { Name = "The road up", Icon = "delivery-truck", Days = 3, Bonus = 3000, Light = 0, Pass = true, Flag = new Vector2(126, 128), Says = "Two trucks, one road, rock on both sides. If I was them I'd do it there. So would you.", Brief = "Follow Boone up to the village. If his truck stops, get them out of it and into yours" },
-            new TourJob { Name = "Tea with the elder", Icon = "teacup-without-handle", Days = 4, Bonus = 3400, Light = 0, Pass = true, Flag = new Vector2(160, 146), Says = "Haji Karim decides who sleeps in that valley. Drink what he gives you. All of it.", Brief = "Sit with him, listen, and be ready for it to stop being quiet. Kite is twenty minutes away" },
-            new TourJob { Name = "The caves", Icon = "hot-springs", Days = 4, Bonus = 3600, Light = 1, Solo = true, Pass = true, Flag = new Vector2(104, 262), Says = "A doctor and two people who had the bad luck to be standing next to her.", Brief = "Find the cave at night, cut them loose, bring them down to the road. $1,500 more if nobody wakes up" },
-            new TourJob { Name = "Something buzzing", Icon = "high-voltage", Days = 3, Bonus = 3000, Light = 0, Pass = true, Flag = new Vector2(220, 60), Says = "Every morning something the size of a dog drops something on somebody. Find out whose dog.", Brief = "Shoot down their drones, then go and find who's holding the stick" },
-            new TourJob { Name = "The bridge", Icon = "bridge-at-night", Days = 4, Bonus = 4000, Light = -1, Solo = true, Pass = true, Flag = new Vector2(252, 291), Says = "Three of our own trucks are coming down that road, and none of us are in them.", Brief = "Three charges on the bridge, then wait until they're on it. $700 for every truck that goes down with it" },
-            new TourJob { Name = "Kite is down", Icon = "helicopter", Days = 4, Bonus = 4600, Light = 0, Pass = true, Flag = new Vector2(294, 218), Says = "Kite Two went in behind the ridge. Everybody saw the smoke. EVERYBODY.", Brief = "Get to the crew before anybody else does, hold on until help lands, and carry the pilot out" },
-            new TourJob { Name = "The long walk", Icon = "snow-capped-mountain", Days = 5, Bonus = 5200, Light = 1, Only = true, Pass = true, Flag = new Vector2(42, 98), Says = "If it ever goes wrong up there: walk at night, sleep in the day, and don't leave anybody.", Brief = "Cut off, no radio, one of yours bleeding on your shoulder. Two nights to the roadblock. Get them both home" },
-            new TourJob { Name = "The man who buys roads", Icon = "handshake", Days = 5, Bonus = 8000, Light = 1, Pass = true, Flag = new Vector2(230, 72), Says = "He sent you a card. An actual card. Dinner, tonight, at the farm. Come unarmed.", Brief = "Go and sit down with him. What you do about what he says is up to you" },
+            new TourJob { Name = "The road up", Icon = "delivery-truck", Days = 3, Bonus = 3000, Light = 0, Zone = 1, Flag = new Vector2(126, 128), Says = "Two trucks, one road, rock on both sides. If I was them I'd do it there. So would you.", Brief = "Follow Boone up to the village. If his truck stops, get them out of it and into yours" },
+            new TourJob { Name = "Tea with the elder", Icon = "teacup-without-handle", Days = 4, Bonus = 3400, Light = 0, Zone = 1, Flag = new Vector2(160, 146), Says = "Haji Karim decides who sleeps in that valley. Drink what he gives you. All of it.", Brief = "Sit with him, listen, and be ready for it to stop being quiet. Kite is twenty minutes away" },
+            new TourJob { Name = "The caves", Icon = "hot-springs", Days = 4, Bonus = 3600, Light = 1, Solo = true, Zone = 1, Flag = new Vector2(104, 262), Says = "A doctor and two people who had the bad luck to be standing next to her.", Brief = "Find the cave at night, cut them loose, bring them down to the road. $1,500 more if nobody wakes up" },
+            new TourJob { Name = "Something buzzing", Icon = "high-voltage", Days = 3, Bonus = 3000, Light = 0, Zone = 1, Flag = new Vector2(220, 60), Says = "Every morning something the size of a dog drops something on somebody. Find out whose dog.", Brief = "Shoot down their drones, then go and find who's holding the stick" },
+            new TourJob { Name = "The bridge", Icon = "bridge-at-night", Days = 4, Bonus = 4000, Light = -1, Solo = true, Zone = 1, Flag = new Vector2(252, 291), Says = "Three of our own trucks are coming down that road, and none of us are in them.", Brief = "Three charges on the bridge, then wait until they're on it. $700 for every truck that goes down with it" },
+            new TourJob { Name = "Kite is down", Icon = "helicopter", Days = 4, Bonus = 4600, Light = 0, Zone = 1, Flag = new Vector2(294, 218), Says = "Kite Two went in behind the ridge. Everybody saw the smoke. EVERYBODY.", Brief = "Get to the crew before anybody else does, hold on until help lands, and carry the pilot out" },
+            new TourJob { Name = "The long walk", Icon = "snow-capped-mountain", Days = 5, Bonus = 5200, Light = 1, Only = true, Zone = 1, Flag = new Vector2(42, 98), Says = "If it ever goes wrong up there: walk at night, sleep in the day, and don't leave anybody.", Brief = "Cut off, no radio, one of yours bleeding on your shoulder. Two nights to the roadblock. Get them both home" },
+            new TourJob { Name = "The man who buys roads", Icon = "handshake", Days = 5, Bonus = 8000, Light = 1, Zone = 1, Flag = new Vector2(230, 72), Says = "He sent you a card. An actual card. Dinner, tonight, at the farm. Come unarmed.", Brief = "Go and sit down with him. What you do about what he says is up to you" },
+            new TourJob { Name = "Three pictures", Icon = "camera", Days = 3, Bonus = 4200, Light = 1, Solo = true, Zone = 2, Flag = new Vector2(206, 30), Says = "Nobody will believe us about the port. So bring me something they can hold in their hand.", Brief = "Get close at night and photograph the black boxes, what's under the tarp, and who she's meeting. $1,500 more if nobody saw you" },
+            new TourJob { Name = "The Halcyon", Icon = "ship", Days = 3, Bonus = 4600, Light = 1, Zone = 2, Flag = new Vector2(88, 150), Says = "She's sailing at four with a full deck, and she came in empty of everything on her papers.", Brief = "Up the ladder, open three boxes on her deck, then a charge under the stern. She sails when the clock runs out" },
+            new TourJob { Name = "The valves", Icon = "factory", Days = 3, Bonus = 4800, Light = 0, Zone = 2, Flag = new Vector2(290, 184), Says = "They lit the refinery. There are three valves, and all three of them are inside the fire.", Brief = "Shut three valves before it reaches the tanks. Every one of them buys you a little time" },
+            new TourJob { Name = "Fuel run", Icon = "fuel-pump", Days = 4, Bonus = 5200, Light = 0, Zone = 2, Flag = new Vector2(114, 330), Says = "Six thousand liters, for a hospital with a generator and no patience. Don't let anybody smoke.", Brief = "Drive the tanker the whole length of the port and out of the gate. What's left in it is what you're paid for" },
+            new TourJob { Name = "Side by side", Icon = "handshake", Days = 4, Bonus = 5600, Light = 0, Zone = 2, Flag = new Vector2(164, 70), Says = "Harrow signed something. Today we walk with Corvus. Their captain's called Stroud. He smiles a lot.", Brief = "Walk through the yard with Captain Stroud's people, and keep an eye on the ones behind you" },
+            new TourJob { Name = "The last helicopter", Icon = "helicopter", Days = 4, Bonus = 6400, Light = 0, Flag = new Vector2(262, 30), Says = "Karsa's going. The embassy has six people left in it and a phone nobody answers.", Brief = "Walk them to the square and hold it while Kite takes them out, two at a time" },
+            new TourJob { Name = "The gate", Icon = "shield", Days = 2, Bonus = 8000, Light = 0, Zone = 2, Flag = new Vector2(200, 58), Says = "Part one of three. We've got a tank. One. Stay next to it, and keep people off it.", Brief = "Clear the road for the tank, and when it meets the other one, go and do something about that by hand" },
+            new TourJob { Name = "The refinery", Icon = "gear", Days = 2, Bonus = 9000, Light = 0, Zone = 2, Flag = new Vector2(310, 148), Says = "Part two. Osman ran that place for thirty years. Give him two minutes at his own desk.", Brief = "Walk the engineer to the control room and hold it until the pumps are ours" },
+            new TourJob { Name = "The last pier", Icon = "anchor", Days = 2, Bonus = 12000, Light = 1, Zone = 2, Flag = new Vector2(50, 311), Says = "Part three. She's leaving by water. There's a light at the end of that wall and she'll be standing under it.", Brief = "The quay, the ship, and then as fast as you can run to the light" },
         };
         const int JobWater = 0, JobJudge = 1, JobSchool = 2, JobNurses = 3, JobRoof = 4, JobMarket = 5, JobFort = 6, JobCinema = 7;
 
@@ -39,7 +48,7 @@ namespace PocketPet
         internal bool TourDid(int k) => (Save.tourDone & 1 << k) != 0;
         internal int TourCount { get { int n = 0; for (int k = 0; k < MonthOneJobs; k++) if (TourDid(k)) n++; return n; } }
         /// They come one after the other, with a second one to pick from; the last waits for all the rest.
-        internal bool TourOpen(int k) { if (k >= MonthOneJobs && Save.tourTwo == 0) return false; if (TourDid(k)) return true; if (k >= MonthOneJobs) { if (k == JobVarga) return PassCount == TourJobs.Length - 1 - MonthOneJobs; int open = 0; for (int i = MonthOneJobs; i < k; i++) if (!TourDid(i)) open++; return open <= 1 && (k == JobRoad || PassCount > 0); } if (k == JobCinema) return TourCount == MonthOneJobs - 1; int before = 0; for (int i = 0; i < k; i++) if (!TourDid(i)) before++; return before <= 1 && (k == 0 || TourCount > 0); }
+        internal bool TourOpen(int k) { if (k >= MonthTwoJobs) return PortOpen(k); if (k >= MonthOneJobs && Save.tourTwo == 0) return false; if (TourDid(k)) return true; if (k >= MonthOneJobs) { if (k == JobVarga) return PassCount == MonthTwoJobs - 1 - MonthOneJobs; int open = 0; for (int i = MonthOneJobs; i < k; i++) if (!TourDid(i)) open++; return open <= 1 && (k == JobRoad || PassCount > 0); } if (k == JobCinema) return TourCount == MonthOneJobs - 1; int before = 0; for (int i = 0; i < k; i++) if (!TourDid(i)) before++; return before <= 1 && (k == 0 || TourCount > 0); }
         internal int PayFor(int k, bool night, bool solo) { int p = TourRate * TourJobs[k].Days + TourJobs[k].Bonus; if (TourDid(k)) p /= 2; if (night && TourJobs[k].Light < 0) p += NightPay; return solo ? p * 3 / 2 : p; }
         float JobSince => Time.time - jobAt;
         void JobTo(int step) { jobStep = step; jobAt = Time.time; }
@@ -50,27 +59,27 @@ namespace PocketPet
         IEnumerator GoOut(int k, bool night, bool solo)
         {
             contractBusy = true; Hud.CloseModal(); yield return Curtain(1, 0.5f);
-            if (TourJobs[k].Pass != OnPass || k == JobBridge && bridgeGone) { bridgeStands = k == JobBridge; yield return ZoneTo(TourJobs[k].Pass, true); bridgeStands = false; } TourClear(); EndMission(); ClearFoes(); TourLight(night, JobFires(k)); mission = ContractMission; missionStage = JobStage; stageAt = karsaFightAt = Time.time; order = CrewOrder.Cover; RadioFresh(); pulledUp = false;
+            if (TourJobs[k].Zone != karsa.Varos.Zone || k == JobBridge && bridgeGone) { bridgeStands = k == JobBridge; yield return ZoneTo(TourJobs[k].Zone, true); bridgeStands = false; } TourClear(); EndMission(); ClearFoes(); TourLight(night, JobFires(k)); mission = ContractMission; missionStage = JobStage; stageAt = karsaFightAt = Time.time; order = CrewOrder.Cover; RadioFresh(); pulledUp = false;
             tourJob = k; tourSolo = solo; jobNight = night; jobLoud = jobEnding = false; jobStep = waveJob = 0; jobAt = Time.time; clockJob = saidJob = 0; omenAt = Time.time + 25; civHits = 0; Save.hp = 100; Save.armor = ArmorFull; Save.plates = PlatesMost; mag = -1; magGun = -1; reloadUntil = 0; cityTrail.Clear(); crouched = false; You.ResetAll();
             SquadBack(); JobSetUp(k); if (solo) SquadAway(); yield return null; yield return null; yield return null; yield return Curtain(0, 0.8f); contractBusy = false;
         }
 
         /// Where something's burning on that one at night.
-        static Vector2[] JobFires(int k) => k >= MonthOneJobs ? PassFires(k) : k == JobJudge ? new[] { new Vector2(267, 60), new Vector2(257, 118), new Vector2(230, 168), new Vector2(188, 166) } : k == JobSchool ? new[] { new Vector2(60, 172), new Vector2(38, 190), new Vector2(50, 215), new Vector2(92, 160) } : k == JobNurses ? new[] { new Vector2(100, 150), new Vector2(101, 186), new Vector2(118, 178), new Vector2(120, 204) } : k == JobFort ? new[] { new Vector2(202, 345), new Vector2(184, 330), new Vector2(202, 318), new Vector2(216, 338) } : new[] { new Vector2(100, 84), new Vector2(116, 72), new Vector2(122, 88), new Vector2(98, 118) };
+        static Vector2[] JobFires(int k) => k >= MonthTwoJobs ? PortFires(k) : k >= MonthOneJobs ? PassFires(k) : k == JobJudge ? new[] { new Vector2(267, 60), new Vector2(257, 118), new Vector2(230, 168), new Vector2(188, 166) } : k == JobSchool ? new[] { new Vector2(60, 172), new Vector2(38, 190), new Vector2(50, 215), new Vector2(92, 160) } : k == JobNurses ? new[] { new Vector2(100, 150), new Vector2(101, 186), new Vector2(118, 178), new Vector2(120, 204) } : k == JobFort ? new[] { new Vector2(202, 345), new Vector2(184, 330), new Vector2(202, 318), new Vector2(216, 338) } : new[] { new Vector2(100, 84), new Vector2(116, 72), new Vector2(122, 88), new Vector2(98, 118) };
 
         void JobStart(float x, float z, float yaw) { You.Place(CityStandAt(x, z), yaw); DeployCamera(yaw); Rig.ShoulderFrom(yaw); SquadRound(You.transform.position - Quaternion.Euler(0, yaw, 0) * Vector3.forward * 3.5f); }
         void Side(string who, string line, float secs = 3) { if (!tourSolo || who == "Kite") Radio(who, line, secs); else Radio("Imani", line, secs); }
 
         void JobClear()
         {
-            PassClear(); tourJob = -1; foreach (var e in escorts) if (e.B != null) Destroy(e.B.gameObject); escorts.Clear(); jobThing = null; bombs.Clear(); mines.Clear(); foreach (var (box, cells) in bags) { FightMap.Sills.Remove(box); foreach (var c in cells) { karsa.Grid.Block(c, false); karsa.Dry?.Block(c, false); } } bags.Clear(); truckTwo = null; truckTrail.Clear(); if (watcher != null) Destroy(watcher.gameObject); watcher = null;
+            PassClear(); PortClear(); tourJob = -1; foreach (var e in escorts) if (e.B != null) Destroy(e.B.gameObject); escorts.Clear(); jobThing = null; bombs.Clear(); mines.Clear(); foreach (var (box, cells) in bags) { FightMap.Sills.Remove(box); foreach (var c in cells) { karsa.Grid.Block(c, false); karsa.Dry?.Block(c, false); } } bags.Clear(); truckTwo = null; truckTrail.Clear(); if (watcher != null) Destroy(watcher.gameObject); watcher = null;
         }
 
         void JobSetUp(int k)
         {
             switch (k)
             {
-                default: PassSetUp(k); break;
+                default: if (k >= MonthTwoJobs) PortSetUp(k); else PassSetUp(k); break;
                 case JobWater: WaterRun(); break;
                 case JobJudge: JobStart(262, 30, 0); escorts.Add(NewEscort("Judge Rashad", "Casual2_Female", 3, 3, 4, 1, 263.5f, 27)); SamiComes(260, 27); SetObjective(CityStandAt(180, 160), "Walk the judge to the clock tower"); Side("Dalton", "Slow and boring. If it's boring, we did it right.", 3.4f); break;
                 case JobSchool:
@@ -118,7 +127,7 @@ namespace PocketPet
             if (!jobLoud && (tourJob == JobSchool || tourJob == JobCinema) && foes.Exists(f => f.Team == 2 && f.Active && !f.Calm)) { jobLoud = true; karsaFightAt = Time.time; JobHeard(me); }
             switch (tourJob)
             {
-                default: PassRun(dt, me, left); break;
+                default: if (tourJob >= MonthTwoJobs) PortRun(dt, me, left); else PassRun(dt, me, left); break;
                 case JobWater: WaterTick(dt, me, left); break;
                 case JobJudge: JudgeTick(dt, me, left); break;
                 case JobSchool: SchoolTick(dt, me); break;
@@ -137,7 +146,7 @@ namespace PocketPet
         void JobOver(bool won, string said, int extra = 0)
         {
             if (jobEnding) return; jobEnding = true; int k = tourJob; var j = TourJobs[k]; int pay = won ? Mathf.Max(0, PayFor(k, jobNight, tourSolo) + extra) : 0; bool first = won && !TourDid(k); firing = false; You.ResetAll(); if (objBeacon != null) objBeacon.SetActive(false); ShowScoreButton(null);
-            Save.tourDay += j.Days; string news = tourSolo ? "" : SquadAfterJob(won, j.Days); if (won) { Save.tourDone |= 1 << k; Save.contracts++; if (pay > 0) Earn(pay, "Harrow Group"); Sfx("jingle_skill", 0.8f); Burst(You.Head, Hud.Gold); } else Sfx("ui_error_004", 0.6f); if (!Shooting) Save.Write();
+            Save.tourDay += j.Days; string news = tourSolo ? "" : SquadAfterJob(won, j.Days); if (won) { Save.tourDone |= 1 << k; Save.contracts++; if (pay > 0) Earn(pay, "Harrow Group"); Sfx("jingle_skill", 0.8f); Burst(You.Head, Hud.Gold); } else Sfx("ui_error_004", 0.6f); if (k >= JobGate) Save.portTried |= 1 << k - JobGate; if (!Shooting) Save.Write();
             string clue = first ? TourClues[k] : ""; StartCoroutine(JobSays(k, won, pay, WithStands(said) + news + (clue == "" ? "" : "\n\n" + clue))); 
         }
 
@@ -160,13 +169,22 @@ namespace PocketPet
             "Kite Two was hit by something that costs more than Kite Two. The Column doesn't own anything that costs more than a goat.",
             "From the second cave you could see the farm, all lit up, with a clean car in the yard. Men with rifles were washing it.",
             "",
+            "On the back of the third picture you can read the side of the box. Harrow bought what's in it. In April. For you.",
+            "The Halcyon is owned by a company that's owned by a company. Imani follows it down with her finger until it says Corvus.",
+            "The man who lit it had a pay slip in his pocket. Hazard money, forty percent. He was going to be paid on Friday.",
+            "The hose at the refinery had two locks on it. One was the Column's. The other had a bird.",
+            "Stroud's radio was still on when you picked it up. Somebody on the other end was counting, slowly, in English, and the numbers were your people.",
+            "",
+            "",
+            "",
+            "",
         };
 
         IEnumerator JobSays(int k, bool won, int pay, string said)
         {
-            yield return new WaitForSeconds(1.1f); if (!OnJob) yield break; bool month = won && (k == JobCinema || k == JobVarga);
-            var items = new List<RadialDial.Item> { new RadialDial.Item { Label = "Back to Post Nine", Icon = "tent", Pick = () => { if (month) { if (k == JobVarga) MonthTwoOver(); else MonthOver(); } else StartCoroutine(BackToPost("gate")); } } };
-            if (!won) { bool n = jobNight, s = tourSolo; items.Add(new RadialDial.Item { Label = "Go again", Icon = "running-shoe", Sub = "They'll be somewhere else this time", Pick = () => StartCoroutine(GoOut(k, n, s)) }); }
+            yield return new WaitForSeconds(1.1f); if (!OnJob) yield break; bool month = won && (k == JobCinema || k == JobVarga) || k == JobMole;
+            var items = new List<RadialDial.Item> { new RadialDial.Item { Label = "Back to Post Nine", Icon = "tent", Pick = () => { if (month) { if (k == JobMole) PortOver(); else if (k == JobVarga) MonthTwoOver(); else MonthOver(); } else StartCoroutine(BackToPost("gate")); } } };
+            if (!won && k < JobGate) { bool n = jobNight, s = tourSolo; items.Add(new RadialDial.Item { Label = "Go again", Icon = "running-shoe", Sub = "They'll be somewhere else this time", Pick = () => StartCoroutine(GoOut(k, n, s)) }); }
             Hud.OpenDial(TourJobs[k].Name, items, new RadialDial.Options { Icon = TourJobs[k].Icon, MustPick = true, Text = said + (won ? "\n\nHarrow pays $" + pay.ToString("N0") + "." : "\n\nNobody gets paid for that one.") });
         }
 
@@ -221,7 +239,7 @@ namespace PocketPet
         void JobAtNow() => jobAt = Time.time;
 
         void BombGoes(RoadBomb b) { b.Gone = true; Blow(b.T.position, 7, 150, false, 1.7f); WarLight.Flash(b.T.position + Vector3.up * 2, 34, 30, 0.25f); Destroy(b.T.gameObject); }
-        void HurtTruck(float dmg) { truckHp -= dmg; if (truckHp > 0 || jobEnding) return; Flames.Burn(truck.Pos + Vector3.up * 1.4f, 1.3f, 30, false, tourLoose); Blow(truck.Pos + Vector3.up, 3, 0, false, 1.6f); OutOfTheTruck(); Save.hp = Mathf.Min(Save.hp, 30); JobOver(false, tourJob == JobRoad ? "The second truck burns next to the first one. You walk down in the ditch, all of you, holding on to each other's belts." : "You get everybody out before it burns. The water runs down the street, and people come out with pans to catch it."); }
+        void HurtTruck(float dmg) { truckHp -= dmg; if (truckHp > 0 || jobEnding) return; Flames.Burn(truck.Pos + Vector3.up * 1.4f, 1.3f, 30, false, tourLoose); Blow(truck.Pos + Vector3.up, 3, 0, false, 1.6f); OutOfTheTruck(); Save.hp = Mathf.Min(Save.hp, 30); JobOver(false, tourJob == JobFuel ? "It doesn't blow up like in the movies. It just burns, all afternoon, and everybody for ten miles knows whose it was. The hospital in Karsa turns its lights off at nine." : tourJob == JobRoad ? "The second truck burns next to the first one. You walk down in the ditch, all of you, holding on to each other's belts." : "You get everybody out before it burns. The water runs down the street, and people come out with pans to catch it."); }
 
         /// The one behind you keeps to your tracks, a truck and a half back.
         void TruckTwoTick(float dt)

@@ -23,9 +23,9 @@ namespace PocketPet
         /// Ladders up the backs of the houses: the footprint, where its foot is, the way it faces and how high the edge is.
         public readonly List<(Rect foot, Vector3 at, float yaw, float top)> Ladders = new List<(Rect, Vector3, float, float)>();
         public readonly List<Place> Places = new List<Place>();
-        /// The Narrows (ridge.py) is read the same way: no houses off a shelf, but ledges men fire down from, the middle of the road from
+        /// The Narrows (ridge.py) and Port Selka (quay.py) are read the same way: no houses off a shelf, but ledges men fire down from, the middle of the road from
         /// south to north, and a valley floor with rock all round it.
-        public readonly bool Pass;
+        public readonly int Zone; public bool Pass => Zone == 1;
         public readonly List<Vector3> Ridges = new List<Vector3>(), Road = new List<Vector3>();
         bool[] floor;
         public bool Floor(int x, int z) => floor == null || x >= 0 && z >= 0 && x < Size && z < Size && floor[z * (Size + 1) + x] && floor[z * (Size + 1) + x + 1] && floor[(z + 1) * (Size + 1) + x] && floor[(z + 1) * (Size + 1) + x + 1];
@@ -47,9 +47,9 @@ namespace PocketPet
         /// Where the front of a house on the shelf is (houses.py spot()).
         static Vector3 Shelf(int i) => new Vector3(-64 * (i % 8), 0, 24 + 64 * (i / 8));
 
-        public WarCity(Transform parent, Vector3 corner, bool pass = false)
+        public WarCity(Transform parent, Vector3 corner, int zone = 0)
         {
-            this.parent = parent; this.corner = corner; Pass = pass; Here = this; string at = pass ? "PocketPet/War/pass/" : "PocketPet/War/karsacity/";
+            this.parent = parent; this.corner = corner; Zone = zone; Here = this; string at = "PocketPet/War/" + new[] { "karsacity/", "pass/", "port/" }[zone];
             var file = Resources.Load<TextAsset>(at + "city"); if (file == null) { Debug.LogError("[PocketPet] No city"); return; }
             float N(string s) => float.Parse(s, NumberStyles.Float, CultureInfo.InvariantCulture);
             foreach (var line in file.text.Split('\n'))
@@ -89,7 +89,7 @@ namespace PocketPet
         /// All of it, a few milliseconds a frame. Nothing here waits for anything that happens in the game.
         public IEnumerator Build()
         {
-            foreach (var (id, use) in Pass ? new[] { ("pass", (List<(Vector3, int)>[])null) } : new[] { ("karsacity/base", (List<(Vector3, int)>[])null), ("karsacity/ground", null), ("karsacity/houses", stands), ("karsacity/marks", null) })
+            foreach (var (id, use) in Zone > 0 ? new[] { (Zone == 1 ? "pass" : "port", (List<(Vector3, int)>[])null) } : new[] { ("karsacity/base", (List<(Vector3, int)>[])null), ("karsacity/ground", null), ("karsacity/houses", stands), ("karsacity/marks", null) })
             {
                 Grounds.Add(WarGround.Later(parent, id, corner, use, out var work));
                 while (true) { step.Restart(); bool more = work.MoveNext(); float ms = (float)step.Elapsed.TotalMilliseconds; if (ms > Longest) { Longest = ms; LongestIn = id; } if (!more) break; yield return work.Current; }

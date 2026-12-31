@@ -10,9 +10,13 @@ namespace PocketPet
         /// The same map with the dry riverbed closed, for people who find their own way: they take the fords and the bridge.
         public HouseGrid Dry { get; private set; }
 
-        void Narrows()
+        void Narrows() { BaseName = "The roadblock"; TownName = "The Narrows"; Outland(1); }
+        /// Month three: the port on the coast, with the refinery behind it (Tools/blender/karsa/quay.py). The sea is where the floor ends.
+        void PortSelka() { BaseName = "The south gate"; TownName = "Port Selka"; Outland(2); }
+
+        void Outland(int zone)
         {
-            BaseName = "The roadblock"; TownName = "The Narrows"; var corner = new Vector3(O.x - WarCity.StreetX, 0, O.z); Varos = new WarCity(root, corner, true); int cx = (int)corner.x, cz = (int)corner.z;
+            var corner = new Vector3(O.x - WarCity.StreetX, 0, O.z); Varos = new WarCity(root, corner, zone); int cx = (int)corner.x, cz = (int)corner.z;
             Grid = new HouseGrid(cx, cz, WarCity.Size, WarCity.Size); Dry = new HouseGrid(cx, cz, WarCity.Size, WarCity.Size);
             for (int x = 2; x < WarCity.Size - 2; x++) for (int z = 2; z < WarCity.Size - 2; z++) if (Varos.Floor(x, z)) { var c = new Vector2Int(cx + x, cz + z); Grid.SetFloor(c, true); Dry.SetFloor(c, true); }
             var solids = Varos.Solids; FightMap.Exact = new List<Rect>(solids); FightMap.ExactTops = Varos.Tops; FightMap.Beds.Clear(); FightMap.Beds.AddRange(Varos.Beds);

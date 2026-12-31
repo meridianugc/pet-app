@@ -9,7 +9,8 @@ namespace PocketPet
     /// with an arm round your neck, as slowly as that goes.
     public partial class Life
     {
-        bool OnPass => InKarsaCity && karsa.Varos.Pass;
+        bool OnPass => InKarsaCity && karsa.Varos.Zone == 1;
+        bool OnPort => InKarsaCity && karsa.Varos.Zone == 2;
 
         // ---------- The road ----------
 
@@ -73,7 +74,7 @@ namespace PocketPet
             var l = new List<Vector3>(karsa.Varos.Ridges); for (int i = l.Count - 1; i > 0; i--) { int j = Random.Range(0, i + 1); (l[i], l[j]) = (l[j], l[i]); } int put = 0;
             for (int pass = 0; pass < 2 && put < n; pass++) foreach (var at in l)
             {
-                if (put >= n) break; float d = Flat(at - about).magnitude; if (d < near || d > far || ridgeMen.Exists(r => r.F.Active && (r.At - at).sqrMagnitude < 1) || pass == 0 && !OverTheRocks(at + Vector3.up * 1.6f, about + Vector3.up * 1.2f)) continue;
+                if (put >= n) break; if (highOnly != null && !highOnly(at)) continue; float d = Flat(at - about).magnitude; if (d < near || d > far || ridgeMen.Exists(r => r.F.Active && (r.At - at).sqrMagnitude < 1) || pass == 0 && !OverTheRocks(at + Vector3.up * 1.6f, about + Vector3.up * 1.2f)) continue;
                 var f = Talon(Flat(at), true, 58); f.Body.transform.position = at; f.Body.transform.rotation = Quaternion.LookRotation(Flat(about - at)); f.Post = at; f.Fight = false; f.Story = true; f.Calm = false; f.NextShot = Time.time + 9999; ridgeMen.Add(new RidgeMan { F = f, At = at, Next = Time.time + Random.Range(0.3f, 2.6f), Tube = tube && put == 0 }); put++;
             }
         }

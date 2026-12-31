@@ -28,7 +28,7 @@ namespace PocketPet
 
         void AtPost(string spot)
         {
-            TourClear(); EndMission(); ClearFoes(); if (Save.tourMonth) MonthTwo(); mission = ContractMission; missionStage = BaseStage; stageAt = Time.time; order = CrewOrder.Cover; RadioFresh(); tourSpot = "?"; tourTalk = 0; tourIdleAt = Time.time + 20;
+            TourClear(); EndMission(); ClearFoes(); if (Save.tourMonth) MonthTwo(); if (Save.passMonth) MonthThree(); mission = ContractMission; missionStage = BaseStage; stageAt = Time.time; order = CrewOrder.Cover; RadioFresh(); tourSpot = "?"; tourTalk = 0; tourIdleAt = Time.time + 20;
             lakeNoGun = true; gunOut = firing = false; crouched = false; LeaveCover(); You.ResetAll(); Save.plates = PlatesMost; Save.armor = ArmorFull; Save.hp = Mathf.Max(Save.hp, 60); cityAt = -1; cityWoken = false; SquadBack(); TourPosts(); TourPeople();
             if (spot != null) { var (at, yaw) = TourPlace(spot); You.Place(CityStand(new Vector2(at.x, at.z), 3), yaw); DeployCamera(yaw); Rig.ShoulderFrom(yaw); }
             for (int i = 0; i < squad.Count && i < 4; i++) if (lakePosts[i] != null) squad[i].Body.transform.SetPositionAndRotation(lakePosts[i].Value.at, Quaternion.Euler(0, lakePosts[i].Value.yaw, 0));
@@ -188,8 +188,8 @@ namespace PocketPet
             Hud.Say(held ?? "Day " + TourToday + (OnPayDays ? "   +$" + TourRate.ToString("N0") : ""), Hud.Gold, held != null ? 5 : 2.4f); Radio(HarrowNames[Random.Range(0, 4)], held != null ? "Sun's up. Look at the gate. Look at it. And we're still here." : TourWakes[Random.Range(0, TourWakes.Length)], 3.4f);
         }
 
-        /// Month two pays double.
-        int TourRate => (Save.dayRate > 0 ? Save.dayRate : 600) * MonthNow;
+        /// Month two pays double, and month three doubles that.
+        int TourRate => (Save.dayRate > 0 ? Save.dayRate : 600) * (MonthNow == 3 ? 4 : MonthNow);
         static readonly string[] TourWakes = { "Nothing happened. Write that down, it's rare.", "Morning. There's coffee, or something that used to be.", "They hit the power station again. You slept through it.", "Quiet night. I didn't sleep at all.", "Somebody left bread at the gate. Nobody knows who. It was good bread." };
 
         void TourMorning()
@@ -223,7 +223,7 @@ namespace PocketPet
         /// Walking home from the city, or put back there after a job.
         void BackAtPost() { cityWant = -1; AtPost(null); Radio("Imani", "Gate's behind us. Guns down.", 2.4f); if (!Shooting) Save.Write(); }
 
-        IEnumerator BackToPost(string spot) { contractBusy = true; Hud.CloseModal(); yield return Curtain(1, 0.45f); if (OnPass) yield return ZoneTo(false); if (WarLight.Night) TourLight(false); AtPost(spot); yield return null; yield return null; yield return null; yield return Curtain(0, 0.8f); contractBusy = false; }
+        IEnumerator BackToPost(string spot) { contractBusy = true; Hud.CloseModal(); yield return Curtain(1, 0.45f); if (OnPass || OnPort) yield return ZoneTo(0); if (WarLight.Night) TourLight(false); AtPost(spot); yield return null; yield return null; yield return null; yield return Curtain(0, 0.8f); contractBusy = false; }
 
         /// Gone down out there, on a job or on a walk: Vance sews, and a day is gone.
         void TourDown()

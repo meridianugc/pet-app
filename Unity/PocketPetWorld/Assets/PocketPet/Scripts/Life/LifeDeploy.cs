@@ -661,7 +661,7 @@ namespace PocketPet
             objChip.gameObject.SetActive(Deployed && mission >= 0 && !Hud.Busy);
             objLabel.text = objectiveText;
             var o = objChip.Find("Orders").GetComponent<Text>();
-            o.text = OnContract ? lakeOn ? "HARROW GROUP   Dry Lake, day " + (lakeDay + 1) : (OnPass ? "HARROW GROUP   The Narrows, Varos" : "HARROW GROUP   Karsa, Varos") : holdFire ? "ORDERS: weapons tight, stay with the squad" : "ORDERS: weapons free, stay with the squad, no civilians";
+            o.text = OnContract ? lakeOn ? "HARROW GROUP   Dry Lake, day " + (lakeDay + 1) : (OnPort ? "HARROW GROUP   Port Selka, Varos" : OnPass ? "HARROW GROUP   The Narrows, Varos" : "HARROW GROUP   Karsa, Varos") : holdFire ? "ORDERS: weapons tight, stay with the squad" : "ORDERS: weapons free, stay with the squad, no civilians";
         }
 
         void EndMission()
@@ -685,6 +685,7 @@ namespace PocketPet
 
         Foe Talon(Vector3 at, bool posted, float hp = 70)
         {
+            if (OnContract && Random.value < corvusPart) return Corvus(at, posted, hp);
             int gun = Random.value < 0.75f ? GunKey("ak47") : GunKey("pkm");
             var f = SpawnFoe(2, at, gun, hp, true, OnContract ? new[] { 1, 103, 106 }[Random.Range(0, 3)] : 1, OnContract ? 103 : 1, OnContract ? "Ash Column" : "Red Talon");
             f.Posted = posted; f.Post = at;

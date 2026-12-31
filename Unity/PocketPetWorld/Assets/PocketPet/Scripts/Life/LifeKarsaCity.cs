@@ -91,7 +91,7 @@ namespace PocketPet
         /// Three of them on their way somewhere, and you're in it: out of a side street, never out of thin air in front of you.
         void CityPatrol(Vector3 me)
         {
-            if (OnPass) { StartCoroutine(OffTheMountain(me, 3)); return; }
+            if (OnPass || OnPort) { StartCoroutine(OffTheMountain(me, 3)); return; }
             cityQuiet = Time.time + Random.Range(45f, 110f); var lanes = karsa.Varos.Lanes; var streets = karsa.Varos.Streets;
             for (int tries = 0; tries < 40; tries++)
             {

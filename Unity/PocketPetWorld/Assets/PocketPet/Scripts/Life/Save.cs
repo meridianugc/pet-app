@@ -295,6 +295,8 @@ namespace PocketPet
         public int tourDay, tourDone, tourSami, tourEnd, aloneTrips, aloneBest; public bool tourMonth;
         // Month two, in the mountains: the day it began (plus one; 0 not yet), what became of the man who buys roads (1 brought in, 2 Corvus's card, 3 the valley's), whether it's over; what you've built at the post (a bit each), nights the gate held, and what you said to Corvus (1 took it, 2 no, 3 asked).
         public int tourTwo, passEnd, baseUp, baseHeld, corvusSaid; public bool passMonth;
+        // Month three, at the port: the day it began (plus one), the three parts of the battle you've been through (a bit each; the ones you won are in tourDone), how it ended (1 the port is ours, 2 it isn't), what became of Ms. Hale (1 brought in, 2 let go for what she knew, 3 let go for money), whether it's over, whether Karsa has fallen, and coming home: 1 on the way, 2 been met at the door.
+        public int tourThree, portTried, portEnd, haleEnd, homeComing; public bool portMonth, cityFell;
         // Your people out there, the two at the gate looking for work and the day they came, how often you asked each of your old squad and when, times taken prisoner, and the day you last bought a round.
         public List<SquadHand> hands = new List<SquadHand>(); public int[] asking = { -1, -1 }, oldAsked = new int[4], oldDay = new int[4]; public int askingDay = -1, captured, roundDay = -1;
         // Selection at Dry Lake: the next day to do (9 = all done), your best score for each, what you're paid a day, your roles, and whether their man at the range has found you.

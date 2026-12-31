@@ -37,7 +37,7 @@ namespace PocketPet
         /// Everything that's been paid for, standing where it stands, and a board on two stakes for what hasn't.
         void UpsStand()
         {
-            UpsGone(); if (karsa == null || karsa.Varos == null || karsa.Varos.Pass) return; upsRoot = new GameObject("What you've built").transform; upsRoot.SetParent(karsa.transform, false); upsRoot.position = Vector3.zero;
+            UpsGone(); if (karsa == null || karsa.Varos == null || karsa.Varos.Zone > 0) return; upsRoot = new GameObject("What you've built").transform; upsRoot.SetParent(karsa.transform, false); upsRoot.position = Vector3.zero;
             for (int k = 0; k < PostUps.Length; k++)
             {
                 var u = PostUps[k]; if (!HasUp(k)) { var s = WarProps.Put("siteplan", upsRoot); s.SetPositionAndRotation(CT(u.Sign.x, u.Sign.y), Quaternion.Euler(0, u.Sign.z, 0)); continue; }
