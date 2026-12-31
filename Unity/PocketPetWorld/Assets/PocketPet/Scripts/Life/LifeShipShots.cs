@@ -81,7 +81,7 @@ namespace PocketPet
                 var off = Way(v, v.Local(Me()), Feet() - v.Origin.y, (p, y) => g.Contains(p) && Mathf.Abs(y + v.Origin.y - v.Shore) < 0.45f); if (off == null) { Check(v.Name + ": a way off", false); yield break; } yield return Follow(v, off, v.Name + " off"); var last = new List<Vector2>(); var here = v.Local(Me()); if (inboard) for (float z = here.y; z > g.yMin - 1; z -= 0.15f) last.Add(new Vector2(here.x, z)); else for (float x = Mathf.Abs(here.x); x < out0 + 1.2f; x += 0.15f) last.Add(new Vector2(side * x, here.y)); yield return Follow(v, last, v.Name + " down the gangway", () => Vessel.Here == null); Check(v.Name + ": back on the quay", Vessel.Here == null, $"height {Feet():0.00}"); Note("INFO  longest step putting things up: " + PocketPet.Town.ShipLongest());
             }
 
-            Hud.CloseModal(); if (InCar) ExitCar(); You.ResetAll(); SetSpeed(1); Save.day = 10; Save.minute = 11 * 60; Save.wanted = 0; Vessel Find(string id) => Vessel.All.Find(v => v.Id == id); CameraRig.ThirdPerson = false; Rig.SetFirstPerson(true);
+            Hud.CloseModal(); if (InCar) ExitCar(); You.ResetAll(); SetSpeed(1); Save.day = 10; Save.minute = 11 * 60; Save.wanted = 0; Vessel Find(string id) => Vessel.All.Find(v => v.Id == id); CameraRig.Touring = false; CameraRig.ThirdPerson = false; Rig.SetFirstPerson(true);
             if (OnlyShots == "ships")
             {
                 // The shell of each stands from the start; the harbor's boats too. Go near first so the places round them are up.

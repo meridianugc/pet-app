@@ -180,6 +180,9 @@ namespace PocketPet
         {
             if (scale == scaleNow || !(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset asset)) return;
             scaleNow = scale; asset.renderScale = scale;
+            // Parts are left out once they're under four tenths of a dot (MeshThin). At 65% the dots themselves are half as big again,
+            // and driving on a warm phone nearly half the chip's work was corners (TestFlight 460).
+            QualitySettings.meshLodThreshold = 1 / Mathf.Clamp(scale, 0.5f, 1);
             asset.upscalingFilter = scale < 1 ? UpscalingFilterSelection.FSR : UpscalingFilterSelection.Auto;
         }
 

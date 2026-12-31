@@ -1,10 +1,4 @@
 ships
 shipsnavy
 shipsaway
-harbor2
-navy
-streetcost
-memory
 wallscan
-wallscansweden
-wallscanitaly

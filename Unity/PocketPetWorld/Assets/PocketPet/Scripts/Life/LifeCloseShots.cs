@@ -55,10 +55,15 @@ namespace PocketPet
             {
                 Rig.Cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(look - eye));
                 Time.timeScale = 1; yield return new WaitForSecondsRealtime(4); Time.timeScale = 0;
-                foreach (float scale in new[] { 1, 0.9f, 0.8f, 0.7f, 0.6f }) { sharpPin = scale; Lighting.DrawAt(scale); yield return snap(shot + "-" + view + "-" + Mathf.RoundToInt(scale * 100), 1); }
+                foreach (float scale in new[] { 1, 0.75f, 0.7f, 0.65f }) foreach (bool one in new[] { false, true })
+                    {
+                        if (one && scale == 1) continue;
+                        // "-one": brought up in one step (OnePass.Up) instead of FSR's three.
+                        sharpPin = scale; Lighting.DrawAt(scale); OnePass.OneUp = one; yield return snap(shot + "-" + view + "-" + Mathf.RoundToInt(scale * 100) + (one ? "-one" : ""), 1);
+                    }
                 shot++;
             }
-            sharpPin = 0; Time.timeScale = 1;
+            OnePass.OneUp = true; sharpPin = 0; Time.timeScale = 1;
         }
         float sharpPin;
 

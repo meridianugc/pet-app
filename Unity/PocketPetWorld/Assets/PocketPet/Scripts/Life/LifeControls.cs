@@ -42,7 +42,7 @@ namespace PocketPet
 
         void SetUpControls()
         {
-            var safe = Hud.Safe; Thumbs.Read(Save.thumbs, Save.lefty);
+            var safe = Hud.Safe; Thumbs.Read(Save.thumbs, Save.lefty); DriveHud.SteerTune = Mathf.Clamp(Save.steerTune, -1, 1);
             mainPress = Hud.PressButton(safe, "check", MainIdle, Color.white, MainR * 2, () => offer?.Tap?.Invoke(), HoldMain, out mainImg);
             AtCorner(mainImg, 97, 150, MainR);
             mainPic = mainImg.transform.Find("Icon").GetComponent<Image>(); mainPic.preserveAspect = true;
@@ -383,6 +383,7 @@ namespace PocketPet
             var items = new List<RadialDial.Item>
             {
                 new RadialDial.Item { Label = "Lights", Sub = Dash.LightsOn ? "On" : "Off", Art = Icons.Get("lights"), Current = Dash.LightsOn, Pick = Dash.ToggleLights },
+                new RadialDial.Item { Label = "Steering", Sub = "Calm or quick, as you like it", Art = Icons.Get("wheel"), Pick = OpenSteer },
                 new RadialDial.Item { Label = "Map", Sub = "Pick where to go", Icon = "world-map", Pick = () => OpenMap() },
                 new RadialDial.Item { Label = "My Places", Sub = "Everything you own, and the way there", Icon = "key", Pick = OpenMyPlaces },
             };
