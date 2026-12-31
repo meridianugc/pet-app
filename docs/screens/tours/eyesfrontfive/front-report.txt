@@ -1,0 +1,13 @@
+PASS  at Dry Lake
+PASS  The crossing comes in
+PASS  The crossing starts  (you at 184.0, 0.0, 196.0, 0 of them)
+INFO  Sorvin came in, longest step 19 ms (front)
+INFO    60 s, step 1, you at 172.1, 0.0, 206.7
+INFO    120 s, step 1, you at 172.1, 0.0, 206.7
+INFO  The crossing: step 3, waves 4, unnoticed True, moved by hand 0, lost 0
+PASS  The crossing is done and paid  ($37800, days 4, Corvus 55% to 47%)
+FAIL  back at Dry Lake
+PASS  home again where you left from  ((0.00, 0.00, 0.00))
+PASS  nothing left behind
+PASS  no errors  (0)
+1 FAILED

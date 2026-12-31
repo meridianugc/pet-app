@@ -68,14 +68,14 @@ namespace PocketPet
         void Swing(KnifeHands.Move how)
         {
             swing = how; swingFrom = Time.time; swingFor = MyKnife.Rate; swingDone = false; lastShotAt = Time.time;
-            Sfx("knife_swing", 0.42f); Noise(You.transform.position, NoiseKnife);
+            Sfx("knife_swing", 0.42f); Noise(YouAt, NoiseKnife);
         }
 
         /// The blade gets there.
         void SwingLands()
         {
             swingDone = true;
-            var k = MyKnife; var me = You.transform.position; var way = Quaternion.Euler(0, You.AimYaw ?? You.transform.eulerAngles.y, 0) * Vector3.forward; bool stab = swing == KnifeHands.Move.Stab;
+            var k = MyKnife; var me = YouAt; var way = Quaternion.Euler(0, You.AimYaw ?? You.transform.eulerAngles.y, 0) * Vector3.forward; bool stab = swing == KnifeHands.Move.Stab;
             Foe best = null; float score = float.MaxValue;
             foreach (var f in foes)
             {
@@ -94,7 +94,7 @@ namespace PocketPet
                 if (part == BodyParts.Part.Arm) { var bone = LimbBone(best.Body, part, hitSide, at); if (bone != null) at = bone.position; }
                 HitFoe(best, k.Damage * (stab ? 1.35f : 1) * (blind ? 2.4f : 1), at, part);
                 Sfx(stab ? "knife_in" : "knife_cut", 0.7f); Bloody(0.05f);
-                BloodMarks.Cast(new Vector3(at.x, You.transform.position.y + 0.02f, at.z), (Quaternion.Euler(0, swing == KnifeHands.Move.Back ? 60 : -60, 0) * way + Vector3.up * 0.1f).normalized, 0.7f);
+                BloodMarks.Cast(new Vector3(at.x, YouAt.y + 0.02f, at.z), (Quaternion.Euler(0, swing == KnifeHands.Move.Back ? 60 : -60, 0) * way + Vector3.up * 0.1f).normalized, 0.7f);
                 hitShownAt = Time.unscaledTime; hitKill = !best.Active; Rig.KickBy(0.3f, Random.Range(-0.4f, 0.4f));
                 if (!best.Active) { Witnessed(me, NoiseKnife, true); TrainAim(2); }
             }
@@ -113,8 +113,8 @@ namespace PocketPet
         /// Who's in reach without knowing it, and which way it would go from here.
         void FindTakedown()
         {
-            takeFoe = null; if (HandsBusy || InCar || rollLeft > 0 || vaultAt >= 0 || rangeOn || Deployed && dying) return;
-            var me = You.transform.position; var look = Quaternion.Euler(0, Rig.Yaw, 0) * Vector3.forward; float best = float.MaxValue;
+            takeFoe = null; if (HandsBusy || InTheCell || InCar || rollLeft > 0 || vaultAt >= 0 || rangeOn || Deployed && dying) return;
+            var me = YouAt; var look = Quaternion.Euler(0, Rig.Yaw, 0) * Vector3.forward; float best = float.MaxValue;
             foreach (var f in foes)
             {
                 if (!f.Active || f.Held_ || f.Hp <= 0) continue;
@@ -133,7 +133,7 @@ namespace PocketPet
         void StartGrab(Foe f, KnifeHands.Move kind)
         {
             if (Leaping) return;
-            var me = You.transform.position; var to = Flat(f.Pos - me).normalized;
+            var me = YouAt; var to = Flat(f.Pos - me).normalized;
             bool behind = kind == KnifeHands.Move.Cut || kind == KnifeHands.Move.Choke && !inCover;
             var dir = behind && Vector3.Dot(f.Body.transform.forward, to) > 0.2f ? Flat(f.Body.transform.forward).normalized : to;
             grab = new Grab { F = f, Kind = kind, Dir = dir, MyFrom = me, TheirFrom = f.Pos, WasDown = crouched || inCover };
@@ -313,7 +313,7 @@ namespace PocketPet
                         lastShotFrom = f.Pos + Vector3.up * 1.25f; lastShotPower = 0.6f;
                         if (Blocking && Vector3.Angle(You.transform.forward, -to) < 70)
                         {
-                            Sfx("knife_block", 0.8f); Bullets.Burst(You.transform.position + Vector3.up * 1.35f + You.transform.forward * 0.4f, -to.normalized, to.normalized, Bullets.Kind.Metal, 0.35f);
+                            Sfx("knife_block", 0.8f); Bullets.Burst(YouAt + Vector3.up * 1.35f + You.transform.forward * 0.4f, -to.normalized, to.normalized, Bullets.Kind.Metal, 0.35f);
                             f.StaggerUntil = now + 1.0f; f.StaggerDir = -to.normalized; f.LungeAt = now + 1.8f; WoundPose.On(f.Body).Jolt(-to.normalized, 0.8f); Rig.KickBy(0.6f, 0); Noise(f.Pos, 8);
                         }
                         else { hitPart = Random.value < 0.4f ? BodyParts.Part.Arm : BodyParts.Part.Chest; hitSide = Random.Range(0, 2); Sfx("knife_in", 0.7f); Hurt(17, BodyParts.Of(You.Look).Chest + (lastShotFrom - BodyParts.Of(You.Look).Chest).normalized * 0.12f); if (dying) return true; }

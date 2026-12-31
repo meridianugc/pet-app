@@ -12,7 +12,7 @@ namespace PocketPet
         RectTransform chuteUi; Button chuteButton; Text chuteFeet; RectTransform chuteHand;
         const float ChuteAuto = 95;
 
-        bool CanBail => InPlane && !flyCrashed && !flyBail && flyer != null && !flyer.OnGround && flyer.Pos.y - flyGround > 105 && trip == null && odd == null && aloft == null && !flyAuto && (flyJob == null || flyJob.Aboard.Count == 0) && !MateAboard;
+        bool CanBail => InPlane && !jetOut && !flyCrashed && !flyBail && flyer != null && !flyer.OnGround && flyer.Pos.y - flyGround > 105 && trip == null && odd == null && aloft == null && !flyAuto && (flyJob == null || flyJob.Aboard.Count == 0) && !MateAboard;
 
         /// Two taps: the first arms it, so a stray thumb doesn't cost you a plane.
         void BailTap()

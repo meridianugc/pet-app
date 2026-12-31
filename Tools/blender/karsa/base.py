@@ -101,6 +101,20 @@ def tents():
     bx(cx, .42, cz, 1.0, .1, 2.0, 'cloth', rgb('#A2A282'), ch=.03); bx(cx, .5, cz - .72, .62, .13, .4, 'cloth', rgb('#EFE6CC'), ch=.05); bx(cx, .49, cz + .3, .98, .07, 1.3, 'cloth', rgb('#A8553A'), ch=.02, jit=.012, rnd=r); [bx(cx + a * .46, .3, cz + b * .96, .06, .6, .06, 'metal', dk, ch=0) for a in (-1, 1) for b in (-1, 1)]; camp.rect(cx - .5, cx + .5, cz - 1, cz + 1)
     bx(155.6, .95, -53.4, .7, 1.9, .9, 'metal', rgb('#5B6B4C'), ch=.02); camp.rect(155.2, 156, -53.9, -52.9); camp.table(155.5, -49.2, .7, 1.3); bx(155.6, .84, -49.4, .3, .12, .4, 'metal', rgb('#4A4C44'), ch=.02); bx(151.6, 1.5, z0 + .16, 1.1, .04, .22, 'wood', rgb('#6E5638')); [bx(151.2 + i * .12, 1.62, z0 + .16, .05, .2, .15, 'cloth', rgb(c), .05 * i, ch=0, small=True) for i, c in enumerate(('#7A3A2A', '#3F5A66', '#8A7A4A', '#4F5A3C', '#5A4A5A'))]
 
+def ward():
+    "the second tent is the hospital: clean sheets, drips on stands, a screen, boxes with a red cross, and a sign you can see from the gate"
+    red, white = rgb('#B23A2A'), rgb('#DCD6C6'); r = random.Random(4)
+    for i in range(4):
+        for s in (-1, 1):
+            x, z = 161 + s * 2.45, -19.1 + i * 2.6; bx(x, .455, z, .74, .05, 1.96, 'cloth', white, ch=.012, jit=.004, rnd=r); bx(x, .53, z + .74, .5, .1, .34, 'cloth', rgb('#EDE8DA'), ch=.045); bx(x, .50, z - .5, .72, .05, .86, 'cloth', rgb('#8FA3A0'), r.gauss(0, .03), ch=.018, jit=.01, rnd=r)
+            if (i + (s > 0)) % 2: a = x - s * .52; tube(np.array([g(a, z + .8, 0), g(a, z + .8, .9), g(a, z + .8, 1.75)]), .012, 'metal', rgb('#B8B4A8'), 6); bx(a, 1.6, z + .74, .11, .2, .03, 'cloth', rgb('#CFE0E2'), ch=.01); wire(g(a, z + .74, 1.5), g(x, z + .1, .6), .2, .004, 8); [bx(a, .02, z + .8, *q, 'metal', rgb('#8E8A80'), ch=0) for q in ((.4, .03, .03), (.03, .03, .4))]
+    def cross(x, y, z, k, way, deep=.02):       # way: which way it faces along z
+        bx(x, y, z, k, k, .03, 'cloth', white, ch=.004); [bx(x, y, z + way * .02, *q, deep, 'cloth', red, ch=0) for q in ((k * .62, k * .2), (k * .2, k * .62))]
+    for z, way in ((-9.36, 1), (-20.62, -1)): cross(161, 2.42, z, .8, way)
+    tube(np.array([g(157.0, -8.6, 0), g(157.0, -8.6, 1.2), g(157.0, -8.6, 2.3)]), .035, 'wood', rgb('#6E5638'), 6); cross(157.0, 1.95, -8.55, .66, 1)
+    for x, z, y in ((163.4, -21.4, 0), (163.4, -21.4, .42), (162.6, -21.5, 0)): bx(x, y + .21, z, .7, .4, .5, 'metal', rgb('#C9C4B2'), .05 * (y + 1), ch=.02); [bx(x, y + .22, z + .262, *q, .006, 'cloth', red, .05 * (y + 1), ch=0) for q in ((.2, .06), (.06, .2))]
+    camp.rect(162.2, 163.8, -21.8, -21.1); u, v = np.meshgrid(np.linspace(0, 1, 26), np.linspace(0, 1, 6), indexing='ij'); grid(np.stack([-(159.4 + u * 1.5), 24 + 15.2 + .05 * np.sin(u * 26), .25 + v * 1.5], 2), 'cloth', rgb('#C8D2C8'), both=True); [tube(np.array([g(159.4 + e, -15.2, 0), g(159.4 + e, -15.2, .9), g(159.4 + e, -15.2, 1.78)]), .014, 'metal', rgb('#B8B4A8'), 6) for e in (0, 1.5)]
+
 def yard():
     "the armory box with its bench, fuel, water, a workshop corner, a gym under a net, lamps, masts"
     camp.container(211, -34, math.pi / 2, '#5B6B4C'); camp.container(211, -41.4, math.pi / 2, '#8C7A56'); camp.container(211, -33.8, math.pi / 2 + .03, '#6B5A48', y=2.6, block=False); sheet_roof(207.2, -38, 4.0, 6.6, 2.7); camp.table(207.8, -38.2, .9, 3.4, .92); bags(-205.2, 24 + 42.4, math.pi / 2, 3, 3, 40)
@@ -152,7 +166,7 @@ def lived_in():
 
 def build():
     geo.parts.clear(); geo.solid.clear(); geo.off = (0., 0.); geo.force = 0
-    for f in (floor, edge, headquarters, tents, yard, lived_in): f()
+    for f in (floor, edge, headquarters, tents, ward, yard, lived_in): f()
     mine, stops = dict(geo.parts), list(geo.solid); geo.parts.clear(); geo.solid.clear()
     # filed in nine squares, so what's behind you isn't drawn
     cut = {}

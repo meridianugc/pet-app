@@ -1,0 +1,13 @@
+PASS  back at Post Nine, and it's month three  (day 1, 2400 a day)
+PASS  Three pictures is on the table
+PASS  Three pictures starts  (you at 200.0, 0.0, 13.0, 10 of them)
+INFO  Three pictures: step 1, waves 0, up high 0, unnoticed True, clock 0, moved by hand 0, Ms. Hale 100%
+PASS  Three pictures is done and paid  ($12900, days 3)
+PASS  back at the post
+PASS  The Halcyon is on the table
+PASS  The Halcyon starts  (you at 164.0, 0.0, 28.0, 6 of them)
+INFO  The Halcyon: step 0, waves 0, up high 0, unnoticed True, clock 0, moved by hand 0
+FAIL  The Halcyon is done and paid  ($0, days 3)
+PASS  back at the post
+PASS  The valves is on the table
+PASS  The valves starts  (you at 246.0, 0.0, 179.0, 5 of them)

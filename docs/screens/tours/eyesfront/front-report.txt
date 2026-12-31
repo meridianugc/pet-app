@@ -1,0 +1,16 @@
+PASS  at Dry Lake
+PASS  The bread line comes in
+FAIL  The bread line starts  (you at 200.0, 0.0, 20.0, 0 of them)
+PASS  The man with the rifle comes in
+FAIL  The man with the rifle starts  (you at 200.0, 0.0, 20.0, 0 of them)
+PASS  Their trench comes in
+FAIL  Their trench starts  (you at 200.0, 0.0, 20.0, 0 of them)
+PASS  The hum comes in
+FAIL  The hum starts  (you at 200.0, 0.0, 20.0, 0 of them)
+PASS  The crossing comes in
+FAIL  The crossing starts  (you at 200.0, 0.0, 20.0, 0 of them)
+PASS  The guns comes in
+FAIL  The guns starts  (you at 200.0, 0.0, 20.0, 0 of them)
+FAIL  home from Dry Lake
+FAIL  in alone
+FAIL  by yourself at the last checkpoint  (you at 200.0, 0.0, 20.0, 0 rifles, 0 in all)

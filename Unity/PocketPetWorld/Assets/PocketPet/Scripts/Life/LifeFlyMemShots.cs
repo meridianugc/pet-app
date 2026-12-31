@@ -32,7 +32,7 @@ namespace PocketPet
             Stand(door); yield return Rest(100); yield return Weigh("home, fresh"); long fresh = now;
             // A trip out there and back with no flying at all: what that leaves isn't the plane's doing.
             Stand(ramp); yield return Rest(100); Stand(door); yield return Rest(130); yield return Weigh("home"); home = now; Write($"  being out at Eastgate and back, no flying: {home - fresh:+0;-0;0} MB");
-            Stand(ramp); yield return Rest(100); yield return snap("2900-the-ramp", 1); yield return Weigh("on the ramp at Eastgate"); long beside = now;
+            Stand(ramp); yield return Rest(100); yield return snap("2900-the-ramp", 1); yield return Weigh("on the ramp at Eastgate"); long beside = now; var stood0 = StandCount();
             foreach (var id in new[] { "sr22", "737" })
             {
                 var s = AirSpec.Of(id); if (s == null) { Check(false, "no plane called " + id); continue; }
@@ -40,7 +40,7 @@ namespace PocketPet
                 Fling(new Vector3(1728, 420, 1100), 200, 1.7f, 0.6f); AutoOn(true);
                 for (float t = 0; t < 150 && InPlane; t += Time.unscaledDeltaTime) { if (flyer != null) flyFuel = 1; yield return null; }
                 Check(InPlane && !flyCrashed, "still up in the " + s.Name); yield return snap("290" + (id == "737" ? 2 : 1) + "-up-in-the-" + id, 0.2f); yield return Weigh("up in the " + s.Name); Check(now - beside < 100, $"a flight adds {now - beside} MB");
-                LeavePlane(); Hud.CloseModal(); Stand(ramp); yield return Rest(140); yield return Weigh("on the ramp after the " + s.Name); Check(now - beside < 40, $"{now - beside} MB of it stays");
+                LeavePlane(); Hud.CloseModal(); Stand(ramp); yield return Rest(140); yield return Weigh("on the ramp after the " + s.Name); { var n = StandCount(); Write(WhoGrew(stood0, n)); stood0 = n; } Check(now - beside < 40, $"{now - beside} MB of it stays");
             }
             Stand(door); yield return Rest(130); yield return Weigh("home again"); Check(now - home < 60, $"{now - home} MB more than when you left"); Write(bad == 0 ? "ALL PASS" : bad + " FAILED");
         }

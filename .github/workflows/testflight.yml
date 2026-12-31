@@ -119,6 +119,8 @@ jobs:
             /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 2.0.0" "$WIDGET"
           fi
           echo "Build number $BUILD_NUMBER"
+          # Where the engine looks for the game's data: the app itself, unless something names another bundle.
+          grep -rnE "DataBundle|bundleWithIdentifier" "$RUNNER_TEMP/game/PocketPet/Classes" "$RUNNER_TEMP/game/PocketPet/MainApp" "$RUNNER_TEMP/game/PocketPet/UnityFramework" --include=*.mm --include=*.h --include=*.m | cut -c1-220 | sed "s|$RUNNER_TEMP/game/PocketPet/||" || true
           # Left alone, Unity holds a hot phone to 30 frames a second.
           THERMAL="$RUNNER_TEMP/game/PocketPet/Classes/UnityAppController+Thermal.mm"
           if [ -f "$THERMAL" ] && ! grep -q "Pocket Pet paces itself" "$THERMAL"; then
@@ -203,6 +205,12 @@ jobs:
           KEY: ${{ secrets.ASC_KEY_ID }}
           ISSUER: ${{ secrets.ASC_ISSUER_ID }}
         run: bash Config/sign_and_check.sh "$RUNNER_TEMP/PocketPet.xcarchive"
+
+      - name: How big the finished app is, and its biggest files (zipped, unpacked)
+        continue-on-error: true
+        run: |
+          I=$(ls "$RUNNER_TEMP"/check/*.ipa | head -1); ls -l "$I" | awk '{printf "APP SIZE %.1f MB\n", $5/1048576}'
+          unzip -v "$I" | awk '$1 ~ /^[0-9]+$/ && NF >= 8 {printf "APP FILE %.1f of %.1f MB %s\n", $3/1048576, $1/1048576, $8}' | sort -k3 -rn | head -25
 
       - name: Upload to App Store Connect
         if: inputs.upload
