@@ -58,6 +58,8 @@ namespace PocketPet
         public Vector3 GasPump = new Vector3(57, 0, -50);
         Transform root;
         internal Transform TopLevel => root;
+        internal Transform HomeRoot => homeRoot; Transform homeRoot;      // the town itself, whatever is being made
+        internal Parcel Making => parcel;
 
         public const float Sidewalk = 1.6f;
         public const float Lane = 1.9f;      // lane center offset from the road center
@@ -75,7 +77,7 @@ namespace PocketPet
             var t = go.AddComponent<Town>();
             I = t;
             ParkingGarage.All.Clear(); ParkingGarage.Keep.Clear(); Rooftops.Clear();
-            t.root = go.transform;
+            t.root = t.homeRoot = go.transform;
             t.Lay();
             return t;
         }

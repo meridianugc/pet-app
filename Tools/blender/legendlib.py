@@ -553,7 +553,7 @@ def mesh_fill(c, plane, poly, m="Carbon", dz=.03, dy=None, mirror=True, lift=.01
             y += dy
 
 
-def text(c, plane, s, a, b, h, m="Chrome", side=1):
+def text(c, plane, s, a, b, h, m="Chrome", side=1, lift=.004):
     cu = bpy.data.curves.new("txt", 'FONT'); cu.body = s; cu.size = h; cu.extrude = .003; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'
     cu.resolution_u = 2; cu.space_character = 1.12
     o = C.link(bpy.data.objects.new("Text", cu))
@@ -564,7 +564,7 @@ def text(c, plane, s, a, b, h, m="Chrome", side=1):
     n = hit[1]
     right = {'R': Vector((0, -1, 0)), 'F': Vector((0, 1, 0)), 'S': Vector((-side, 0, 0))}[plane]
     up = n.cross(right).normalized(); right = up.cross(n).normalized()
-    M = Matrix((right, up, n)).transposed().to_4x4(); M.translation = hit[0] + n * .004
+    M = Matrix((right, up, n)).transposed().to_4x4(); M.translation = hit[0] + n * lift
     o.matrix_world = M
     o.name = "Badge"
 

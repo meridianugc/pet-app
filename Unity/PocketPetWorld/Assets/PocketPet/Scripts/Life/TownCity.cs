@@ -223,7 +223,7 @@ namespace PocketPet
                 HQBays.Add(V(x, 0, bayZ));
                 // Parked cruisers in some bays.
                 if (i % 3 == 1)
-                    Catalog.Spawn(parent, new[] { "police", "sedan" }, V(x, 0, bayZ), 180, V(2.0f, 0, 4.3f), true, "Parked cruiser");
+                    ParkedCars.Put("bl-police", V(x, 0.03f, bayZ), 180, "#1E2A50");
             }
             HQGate = V(inner.center.x, 0, inner.yMax + 1);
             Town.Sign(V(inner.xMax - 3, 2.2f, inner.yMax - 1), 0, "POLICE ONLY", "#1E2A50", 2.6f, 0.6f, parent);

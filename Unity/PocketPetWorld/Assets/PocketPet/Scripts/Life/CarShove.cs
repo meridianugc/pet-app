@@ -23,6 +23,7 @@ namespace PocketPet
             {
                 case "rgs-monster-truck": return 4;
                 case "delivery": case "truck": return 3.2f;
+                case "bl-tractor": return 6;
                 case "van": case "bl-hauler": return 2.4f;
                 case "bl-suv": case "suv": case "bl-trail": case "bl-luxe": return 2.1f;
                 case "bl-hatch": return 1.2f;
