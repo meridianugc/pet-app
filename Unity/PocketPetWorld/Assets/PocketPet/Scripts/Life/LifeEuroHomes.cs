@@ -282,6 +282,18 @@ namespace PocketPet
             new EuroHome { Key = "hbalat", Name = "Merdivenli Yokuş 7", Land = "istanbul", Where = "Istanbul, in painted Balat", What = "Pink house on the street everybody photographs", Price = 640000, Style = "turkish", No = 2,
                 About = "Four floors, one room each, washing across the street. You'll be in eleven strangers' holiday pictures before lunch.",
                 Buy = "I'll wear something nice.", Night = "Televisions, tea spoons, a grandmother calling somebody's name...", Morning = "Günaydın! A basket's come down on a string from upstairs. She wants bread. You go.", Dish = "Stuff the vine leaves", DishLine = "Rice, currants, pine nuts, mint. Thin as a pencil, says the window across the street.", Party = "Everyone on the steps · $60", PartyLine = "Four generations, one tambourine, no neighbors to complain. They were all here." },
+            new EuroHome { Key = "hchisinau", Name = "Strada Columna 90", Land = "chisinau", Where = "Chișinău, in the old town", What = "One-story house with a wine cellar", Price = 260000, Style = "capital", No = 15,
+                About = "One floor up, two floors down. Up is for guests. Down is six barrels, all from last autumn, all from your own yard. You've got a yard.",
+                Buy = "Who makes the wine?", Night = "A trolleybus. A dog. Something in a barrel, thinking...", Morning = "Bună dimineața! There's a jug on your step. The neighbor's. He'd like an opinion. He'd like a good one.", Dish = "Turn out a mămăligă", DishLine = "Upside down on the board, one tap, up came the pot. A small yellow sun. Where's the string?", Party = "New wine, October · $25", PartyLine = "Every house tasted every other house's. By the ninth, everybody's was best." },
+            new EuroHome { Key = "hsofia", Name = "Shipka 14", Land = "sofia", Where = "Sofia, behind the cathedral", What = "High-ceilinged flat over the yellow bricks", Price = 560000, Style = "capital", No = 14,
+                About = "Four-meter ceilings, a tiled stove, a cellar shop at ankle height. To buy cigarettes you have to kneel. They planned that.",
+                Buy = "Is that the mountain?", Night = "Twelve bells. The big one last, a bit late, on purpose...", Morning = "Dobro utro! There's snow on Vitosha and people in T-shirts under it. It's that sort of town.", Dish = "Fold a banitsa", DishLine = "Buttered every sheet, rolled it, coiled it. Your neighbor smelled it through a wall and brought yogurt.", Party = "Baba Marta, first of March · $30", PartyLine = "Everyone tied a red and white string on everyone. You can't take it off till you've seen a stork. So, June." },
+            new EuroHome { Key = "hpristina", Name = "Rruga e Kafeve 3", Land = "pristina", Where = "Pristina, over the café street", What = "Top-floor flat, half finished, fully alive", Price = 310000, Style = "capital", No = 13,
+                About = "The building went up in four months and the elevator's on its way. Everyone you'll ever need is in the café downstairs. They also hold your spare key.",
+                Buy = "When's the elevator coming?", Night = "Thirty cafés, all full, all under thirty...", Morning = "Mirëmëngjes! Your cousin rang. You don't have a cousin here. You do now.", Dish = "Bake one layer of flija", DishLine = "One layer. Lift the lid, brush, lid down. Thirty-nine to go. The stool's yours.", Party = "A wedding with a cortege · $90", PartyLine = "Forty cars, forty horns, one drum. You were invited by the drum." },
+            new EuroHome { Key = "hskopje", Name = "Debar Maalo 7", Land = "skopje", Where = "Skopje, in the bohemian quarter", What = "Old house between two taverns", Price = 410000, Style = "capital", No = 12,
+                About = "One tavern on the left, one on the right. They compete with accordions. Your bedroom's the net.",
+                Buy = "Who's winning?", Night = "Left accordion. Right accordion. A clarinet, undecided...", Morning = "Dobro utro! They made up at four. There's a table in your garden now. It was a compromise.", Dish = "Roast peppers for ajvar", DishLine = "Forty kilos of peppers, one bucket of ajvar. Nobody's done the sum out loud.", Party = "Name day, open house · $35", PartyLine = "You don't send invitations for a name day. They read the calendar. They all read the calendar." },
             new EuroHome { Key = "htirana", Name = "Blloku 21", Land = "tirana", Where = "Tirana, in the old forbidden quarter", What = "Orange apartment house with a bunker", Price = 480000, Style = "capital", No = 11,
                 About = "Until '91 you'd have been arrested for standing here. Now you'd be overcharged for a mojito. The bunker's original. It fits four, or one and a freezer.",
                 Buy = "Can I see the bunker?", Night = "Six bars, one generator, a rooster that never got the memo...", Morning = "Mirëmëngjes! Somebody painted the building again overnight. It suits you.", Dish = "Bake a tavë kosi", DishLine = "It rose like a balloon and sank like a government. That's correct.", Party = "A wedding, three days · $80", PartyLine = "Somebody's cousin's wedding. Not yours. Nobody could say whose. Everyone danced in a line anyway." },
@@ -1083,6 +1095,66 @@ namespace PocketPet
                 ["alkafe"] = new[]
                 {
                     new Dish { Name = "A macchiato, very short, for one hour", Cost = 1, Minutes = 12, Gain = 8, Too = 30, Sit = true, Line = "Most cafés per head of any country on earth. You're supporting that.", Done = "The waiter nodded. In Albania that can mean no." },
+                },
+            },
+            ["north macedonia"] = new Dictionary<string, Dish[]>
+            {
+                ["tavce"] = new[]
+                {
+                    new Dish { Name = "Beans baked in a clay dish", Cost = 5, Minutes = 9, Gain = 58, Too = 24, Sit = true, Line = "Tavče gravče. Friday food. The beans are from Tetovo, and nobody's allowed to say otherwise.", Done = "You could hear the dish ticking as it cooled. So could you." },
+                },
+                ["kebapi"] = new[]
+                {
+                    new Dish { Name = "Ten kebapi, two peppers, one bread", Cost = 6, Minutes = 8, Gain = 66, Too = 26, Sit = true, Line = "In the Old Bazaar they only ask how many. The menu is a number.", Done = "Ten was right. Twelve would've been righter." },
+                },
+                ["ajvar"] = new[]
+                {
+                    new Dish { Name = "Ajvar on warm bread", Cost = 3, Minutes = 5, Gain = 34, Too = 22, Sit = true, Line = "Red peppers, roasted, peeled, stirred for four hours by three generations in one yard.", Done = "Every balcony in the country smells of this in September." },
+                },
+            },
+            ["kosovo"] = new Dictionary<string, Dish[]>
+            {
+                ["makiato"] = new[]
+                {
+                    new Dish { Name = "One macchiato, the best there is", Cost = 1, Minutes = 8, Gain = 8, Too = 32, Sit = true, Line = "Everyone who's been here says so, and then they go home and complain about coffee for ten years.", Done = "You've just ruined every other coffee for yourself." },
+                },
+                ["flija"] = new[]
+                {
+                    new Dish { Name = "A slice of flija with honey", Cost = 5, Minutes = 12, Gain = 58, Too = 26, Sit = true, Line = "Forty layers, baked one at a time under a hot iron lid, by somebody sitting on a very small stool.", Done = "Four hours to bake. Four minutes, you." },
+                },
+                ["qebapa"] = new[]
+                {
+                    new Dish { Name = "Qebapa in a warm bun", Cost = 4, Minutes = 6, Gain = 56, Too = 24, Sit = true, Line = "With onion, pepper and a yogurt. The bun was in the oven when you walked in.", Done = "The man nodded. High praise." },
+                },
+            },
+            ["bulgaria"] = new Dictionary<string, Dish[]>
+            {
+                ["banitsa"] = new[]
+                {
+                    new Dish { Name = "Banitsa and a glass of boza", Cost = 2, Minutes = 5, Gain = 48, Too = 22, Sit = false, Line = "Cheese, eggs, pastry, butter. At New Year there's a fortune baked inside. It's March. Chew carefully anyway.", Done = "You found a slip of paper. It says 'travel'. It always says travel." },
+                },
+                ["shopska"] = new[]
+                {
+                    new Dish { Name = "Shopska salad and a small rakia", Cost = 6, Minutes = 9, Gain = 38, Too = 30, Sit = true, Line = "White, green and red: the flag, with onions. You drink the rakia with the salad. Not after. With.", Done = "You nodded for more. Here that means no. You shook your head. There it is." },
+                },
+                ["kebapche"] = new[]
+                {
+                    new Dish { Name = "Three kebapche with lyutenitsa", Cost = 5, Minutes = 8, Gain = 64, Too = 24, Sit = true, Line = "Cumin, smoke, a paper plate. The mustard's for looks.", Done = "Tripled your week's cumin." },
+                },
+            },
+            ["moldova"] = new Dictionary<string, Dish[]>
+            {
+                ["placinta"] = new[]
+                {
+                    new Dish { Name = "A plăcintă with cheese and dill", Cost = 3, Minutes = 6, Gain = 50, Too = 24, Sit = false, Line = "Bigger than the plate, on purpose. If it fits the plate, somebody's grandmother has failed.", Done = "You folded it twice. Still bigger than the plate." },
+                },
+                ["mamaliga"] = new[]
+                {
+                    new Dish { Name = "Mămăligă with cheese, cream and pork", Cost = 8, Minutes = 11, Gain = 74, Too = 26, Sit = true, Line = "Cut it with a string, never a knife. Knives are for bread. This is family.", Done = "String marks on your heart." },
+                },
+                ["zeama"] = new[]
+                {
+                    new Dish { Name = "Zeamă: chicken soup, sour, with noodles", Cost = 5, Minutes = 8, Gain = 56, Too = 28, Sit = true, Line = "For colds, for grief, and for the morning after a wedding. It's always the morning after a wedding.", Done = "You were cured of something. You weren't told what." },
                 },
             },
             ["iceland"] = new Dictionary<string, Dish[]>

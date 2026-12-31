@@ -84,6 +84,10 @@ namespace PocketPet
             City("Sarajevo", "Željeznička stanica Sarajevo", "SARAJEVO", "sarajevo", "Bosnia", 18.41f, 43.86f);
             City("Podgorica", "Željeznička stanica Podgorica", "PODGORICA", "podgorica", "Montenegro", 19.26f, 42.44f);
             City("Tirana", "Stacioni i Trenit Tiranë", "TIRANË", "tirana", "Albania", 19.82f, 41.33f);
+            City("Skopje", "Železnička stanica Skopje", "SKOPJE", "skopje", "North Macedonia", 21.43f, 42.0f);
+            City("Pristina", "Stacioni i Trenit Prishtinë", "PRISHTINË", "pristina", "Kosovo", 21.16f, 42.66f);
+            City("Sofia", "Tsentralna gara Sofia", "СОФИЯ", "sofia", "Bulgaria", 23.32f, 42.7f);
+            City("Chișinău", "Gara Chișinău", "CHIȘINĂU", "chisinau", "Moldova", 28.83f, 47.02f);
             City("Dubai", "Dubai", "DUBAI", "dubai", "Emirates", 55.27f, 25.2f);
             City("New York", "New York", "NEW YORK", "newyork", "USA", -73.98f, 40.75f);      // no trains to anywhere else: the rides are all underneath
             // The looks are named from A to B.
@@ -181,6 +185,12 @@ namespace PocketPet
             Run("Zagreb", "Sarajevo", 540, 34, "plain", "hills", "woods");     // over the Una and up the Bosna
             Run("Belgrade", "Podgorica", 660, 34, "hills", "tunnel", "peaks");     // over the Mala Rijeka viaduct, two hundred meters up
             Run("Podgorica", "Tirana", 210, 36, "coast", "hills");     // along Lake Skadar
+            Run("Belgrade", "Skopje", 520, 36, "plain", "hills", "coast");     // down the Morava and the Vardar
+            Run("Skopje", "Pristina", 160, 34, "hills", "tunnel");     // through the Kačanik gorge
+            Run("Belgrade", "Sofia", 480, 36, "plain", "hills", "tunnel");     // the old Orient Express line
+            Run("Sofia", "Istanbul", 660, 40, "hills", "plain");     // the night train to the Bosphorus
+            Run("Skopje", "Athens", 560, 42, "coast", "peaks", "plain");     // past Olympus
+            Run("Bucharest", "Chișinău", 780, 32, "plain", "plain", "hills");     // they change the wheels at the border, with you on board
             Run("Prague", "Budapest", 405, 64, "hills", "plain", "plain");     // by way of Bratislava
             Run("Berlin", "Prague", 255, 62, "plain", "woods", "hills");         // down the Elbe through the sandstone rocks
             Run("Vienna", "Prague", 240, 58, "plain", "hills", "plain");       // by way of Brno
