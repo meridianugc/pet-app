@@ -119,6 +119,8 @@ jobs:
             /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 2.0.0" "$WIDGET"
           fi
           echo "Build number $BUILD_NUMBER"
+          # Where the engine looks for the game's data: the app itself, unless something names another bundle.
+          grep -rnE "DataBundle|bundleWithIdentifier" "$RUNNER_TEMP/game/PocketPet/Classes" "$RUNNER_TEMP/game/PocketPet/MainApp" "$RUNNER_TEMP/game/PocketPet/UnityFramework" --include=*.mm --include=*.h --include=*.m | cut -c1-220 | sed "s|$RUNNER_TEMP/game/PocketPet/||" || true
           # Left alone, Unity holds a hot phone to 30 frames a second.
           THERMAL="$RUNNER_TEMP/game/PocketPet/Classes/UnityAppController+Thermal.mm"
           if [ -f "$THERMAL" ] && ! grep -q "Pocket Pet paces itself" "$THERMAL"; then
