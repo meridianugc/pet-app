@@ -65,6 +65,31 @@ def plan(seed=4):
         x0, z0, x1, z1 = h['at'].bounds; mx, mz = (x0 + x1) / 2, (z0 + z1) / 2; h['front'] = {'E': (x1, mz), 'W': (x0, mz), 'N': (mx, z1), 'S': (mx, z0)}[h['way']]
     return dict(roads=roads, lanes=lanes, river=RIVER.intersection(ground), places=kept, houses=houses, ground=ground)
 
+def outside(seed=9):
+    "houses past the city wall, only to look at"
+    r = random.Random(seed); out = []; taken = box(-7, -7, SIZE + 7, SIZE + 7)
+    for _ in range(2600):
+        way = r.choice('NESW'); k = r.randrange(len(KINDS)); m = KINDS[k][0]; l = m * BAY; w, d = (l, DEEP) if way in 'NS' else (DEEP, l); x, z = r.uniform(-75, SIZE + 75 - w), r.uniform(-75, SIZE + 75 - d); q = box(x, z, x + w, z + d)
+        if q.intersects(taken) or q.buffer(3).intersects(RIVER): continue
+        taken = taken.union(q.buffer(r.choice((.3, 2, 5)))); x0, z0, x1, z1 = q.bounds; out.append((index(k, way), *{'E': (x1, (z0 + z1) / 2), 'W': (x0, (z0 + z1) / 2), 'N': ((x0 + x1) / 2, z1), 'S': ((x0 + x1) / 2, z0)}[way]))
+    return out
+
+def export(out, houses_, *solids):
+    "city.txt for the game: H house number, middle of its front, plaster; O the same outside the wall; S what stops you; R streets; P landmarks"
+    c = plan(); r = random.Random(3); lib = {}; rows = []
+    for t in open(houses_):
+        w = t.split(); n = [float(v) for v in w[5:]] if len(w) > 5 else []; lib[int(w[0])] = [float(v) for v in w[7:]]
+    for h in c['houses']:
+        if h['now']: continue
+        x, z = h['front']; rows.append('H %d %.2f %.2f %d' % (h['id'], x, z, r.randrange(5)))
+        q = lib[h['id']]; rows += ['S %.2f %.2f %.2f %.2f' % (x + q[i], x + q[i + 1], z + q[i + 2], z + q[i + 3]) for i in range(0, len(q), 4)]
+    rows += ['O %d %.2f %.2f %d' % (i, x, z, r.randrange(5)) for i, x, z in outside()]
+    for f in solids: rows += ['S ' + t.strip() for t in open(f) if t.strip()]
+    for _, g in c['roads']: rows.append('R %.2f %.2f %.2f %.2f' % (g.bounds[0], g.bounds[2], g.bounds[1], g.bounds[3]))
+    for g in c['lanes']: rows.append('L %.2f %.2f %.2f %.2f' % (g.bounds[0], g.bounds[2], g.bounds[1], g.bounds[3]))
+    for n, q, h, k in PLACES: rows.append('P %g %g %g %g %s' % (q[0], q[2], q[1], q[3], n))
+    open(out, 'w').write('\n'.join(rows) + '\n'); print({k: sum(t[0] == k for t in rows) for k in 'HOSRLP'})
+
 def bridges(c): return [(n, g.intersection(RIVER.buffer(2))) for n, g in c['roads'] if g.intersects(RIVER) and n != 'West Wall' and n != 'East Wall'] 
 
 def draw(c, out, S=5):
@@ -105,6 +130,7 @@ def draw(c, out, S=5):
     p = X([(296, -16), (346, -16)]); d.line(p, fill='white', width=9); label('50 meters', (321, -23), 30)
     im.resize((N * 3 // 4,) * 2, Image.LANCZOS).save(out, quality=90)
 
-if __name__ == '__main__':
+if __name__ == '__main__' and sys.argv[1] == 'export': export(*sys.argv[2:])
+elif __name__ == '__main__':
     c = plan(); H = c['houses']; print(len(H), 'houses', sum(h.get('inside', False) for h in H), 'to walk into; built', round(sum(h['at'].area for h in H) / SIZE ** 2, 2), 'kinds', len({(h['bays'], h['floors'], h['way']) for h in H}), 'bridges', len(bridges(c)), 'times', round(SIZE ** 2 / NOW.area, 1))
     draw(c, sys.argv[1])

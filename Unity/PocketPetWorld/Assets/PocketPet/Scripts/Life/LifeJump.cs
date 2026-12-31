@@ -59,7 +59,7 @@ namespace PocketPet
             You.Leaper = LeapMove;
         }
 
-        bool CanJump => OnFootFree && !OnLadder && !HandsBusy && !gunOut && !garageRide && !dying && You.Bike == null && !(You.Swim != null && You.Swim.Swimming);
+        bool CanJump => OnFootFree && !OnLadder && !HandsBusy && (!gunOut || InKarsaCity && Rooftops.On != null) && !garageRide && !dying && You.Bike == null && !(You.Swim != null && You.Swim.Swimming);
 
         void Jump()
         {
@@ -74,7 +74,7 @@ namespace PocketPet
         void JumpTick(bool show)
         {
             show &= !flyRide;
-            LadderTick(show);
+            LadderTick(show || InKarsaCity && OnFootFree && !HandsBusy && !dying && !inCover);
             show |= OnLadder && OnFootFree;
             if (show && !OnLadder && !Leaping) KnowTheRoof(You.transform.position);
             ShowRing(show);
@@ -147,7 +147,7 @@ namespace PocketPet
         bool FindHurdle(out Hurdle h, out bool waiting, bool guess = false)
         {
             h = default; waiting = false;
-            if (Town.I == null || Deployed || InTower) return false;
+            if (Town.I == null || Deployed && !(InKarsaCity && Rooftops.On != null) || InTower) return false;
             var me = Flat(You.transform.position); var dir = You.Heading;
             if (Rooftops.On != null) return Rooftops.On.Mapped ? FindLanding(me, dir, out h) : FindEdge(me, dir, out h);
             const float S = 0.1f;

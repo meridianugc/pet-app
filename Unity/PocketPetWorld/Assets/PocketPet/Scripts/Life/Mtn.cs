@@ -363,6 +363,7 @@ namespace PocketPet
             if (Basement.GroundY(p.x, p.z, Basement.Feet, out float under)) return under;
             if (ParkingGarage.At(p) != null) return ParkingGarage.FeetAt(p);
             if (Hall.At(p)) return Hall.FootY;
+            if (WarCity.Low(p, out under)) return under;
             if (WestDive.Floor(p.x, p.z, 0, out under)) return under;
             if (Dunes.OnSand(p)) return Dunes.H(p.x, p.z);
             if (Mtn.In(p.x, p.z))
@@ -379,7 +380,7 @@ namespace PocketPet
         {
             using var part = FrameParts.In("standing on hills");
             var p = transform.position;
-            bool on = (Dunes.OnSand(p) || Manor.In(p) || Mtn.In(p.x, p.z) || Abroad.Hilly(p) || ParkingGarage.At(p) != null || Hall.At(p) || Basement.Here != null && Basement.Over(p.x, p.z) != null) && (Pet == null || !Pet.Riding) && !(Rooftops.Aloft && Avatar.Player == transform) && p.y < 0.05f;
+            bool on = (Dunes.OnSand(p) || Manor.In(p) || Mtn.In(p.x, p.z) || Abroad.Hilly(p) || ParkingGarage.At(p) != null || Hall.At(p) || WarCity.Low(p, out _) || Basement.Here != null && Basement.Over(p.x, p.z) != null) && (Pet == null || !Pet.Riding) && !(Rooftops.Aloft && Avatar.Player == transform) && p.y < 0.05f;
             if (!on && Avatar.Player == transform && !Rooftops.Aloft) Feet = 0;
             if (!on && !lifted) return;
             float h = on ? Ground(p) : 0;

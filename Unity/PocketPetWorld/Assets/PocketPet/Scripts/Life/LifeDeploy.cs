@@ -384,7 +384,7 @@ namespace PocketPet
                     if (fwd.sqrMagnitude < 0.1f) fwd = Vector3.forward;
                     var right = Vector3.Cross(Vector3.up, fwd);
                     var goal = me - fwd * (2.2f + (i / 2) * 2.4f) + right * ((i % 2 == 0 ? -1 : 1) * (1.6f + (i / 2) * 1.2f));
-                    var to = Flat(goal - p);
+                    var to = Flat(goal - p); if (InKarsaCity && TrailStep(i, p, goal, out var trail)) to = Flat(trail - p).normalized * Mathf.Max(3.2f, Mathf.Min(to.magnitude, 9));
                     face = to.sqrMagnitude > 0.5f ? to : fwd;
                     if (to.magnitude > 1.0f) { move = to.normalized; speed = to.magnitude > 7 ? 4.4f : to.magnitude > 3 ? 3f : 1.6f; }
                 }
@@ -967,7 +967,7 @@ namespace PocketPet
             if (objBeacon != null && objBeacon.activeSelf) objBeacon.transform.Rotate(0, dt * 30, 0);
             // Gun up the whole time you're outside the wire.
             if (InTank || InHeli || InShip || InJet || InPlane || lakeRide || lakeNoGun) gunOut = false;
-            else if (mission >= 0 && !gunOut && !InCar && Hud.Walking && !Hud.Busy) gunOut = true;
+            else if (mission >= 0 && !gunOut && !OnLadder && !Leaping && !InCar && Hud.Walking && !Hud.Busy) gunOut = true;
             ArmorTick();
             NavyTick();
             JetTick(dt);

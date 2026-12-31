@@ -40,8 +40,32 @@ def floor():
                 geo.force = cz * 8 + cx; geo.mapped = True; geo.put(name, np.concatenate([np.stack([a_, b_, c_], 1), np.stack([a_, c_, d_], 1)]), np.concatenate([np.stack([ca, cb, cc], 1), np.stack([ca, cc, cd], 1)]))
     geo.mapped = False
 
+stops = []
+def halt(x0, x1, z0, z1): stops.append((x0, x1, z0, z1))
+def along(a, b, half):
+    "a wall that runs any way, as small squares"
+    n = max(1, round(math.hypot(b.x - a.x, b.y - a.y) / .5))
+    for i in range(n): x, z = a.x + (b.x - a.x) * (i + .5) / n, a.y + (b.y - a.y) * (i + .5) / n; halt(x - max(half, .26), x + max(half, .26), z - max(half, .26), z + max(half, .26))
+
+def ring():
+    "the old city wall all the way round: the end of Karsa you can see, and the land outside"
+    r = random.Random(12); W = city.SIZE; col = rgb('#A98F68')
+    for k in range(4):
+        t = 0
+        while t < W:
+            l = min(r.uniform(5, 8), W - t); m = t + l / 2; h = r.choice((5.2, 5.6, 5.6, 6.0, 4.4)); x, z = ((m, .5), (m, W - .5), (.5, m), (W - .5, m))[k]; low = 2. if city.RIVER.buffer(2).contains(shapely.Point(x, z)) else .4; w, d = (l + .02, 1.) if k < 2 else (1., l + .02)
+            at(x, z); geo.mapped = True; cbox(B(x, z, (h - low) / 2), (w, d, h + low), 'plaster', np.array(col) * r.uniform(.9, 1.06), ch=0); geo.mapped = False
+            cbox(B(x, z, h + .08), (w + .1, d + .1, .2), 'concrete', rgb('#A39A88'), ch=.03); o = .62 if k in (0, 2) else -.62; px, pz = (t, z + o) if k < 2 else (x + o, t); cbox(B(px, pz, h / 2 - .3), (.8, .8, h), 'plaster', np.array(col) * .93, ch=.06); t += l
+    halt(0, W, 0, 1); halt(0, W, W - 1, W); halt(0, 1, 0, W); halt(W - 1, W, 0, W)
+    for x0, z0, x1, z1 in ((-160, -160, W + 160, 0), (-160, W, W + 160, W + 160), (-160, 0, 0, W), (W, 0, W + 160, W)):
+        for a in np.arange(x0, x1, 40):
+            for b in np.arange(z0, z1, 40):
+                X, Z = np.meshgrid(np.linspace(a, min(a + 40, x1), 9), np.linspace(b, min(b + 40, z1), 9), indexing='ij'); k = noise2(X * .06 + 60, Z * .06 + 200, 12, 3); at(min(359, max(0, a)), min(359, max(0, b))); geo.mapped = True
+                geo.grid(np.stack([-X, 24 - Z, (k - .5) * .5 - .15], 2), 'dirt', np.array(rgb('#93816A')) * (.75 + .5 * k)[..., None]); geo.mapped = False
+
 def at(x, z): geo.force = int(min(7, max(0, z // CELL)) * 8 + min(7, max(0, x // CELL)))
 
+decks_ = []
 def edges():
     "kerbs along the streets, walls along the river, the bridges"
     r = random.Random(3); tar = unary_union([g for _, g in C['roads']]); stop = unary_union(C['lanes'] + [city.RIVER.buffer(1), box(160, 0, 200, 144), box(150, 150, 210, 196)]).buffer(.3); line = tar.buffer(.12, join_style=2).boundary.difference(stop)
@@ -58,9 +82,11 @@ def edges():
         while t < g.length - 3:
             a, b = g.interpolate(t), g.interpolate(t + 3); t += 3
             if not (0 < a.x < 360 and 0 < b.x < 360) or r.random() < .14: continue
+            along(a, b, .2);
             at(a.x, a.y); h = .75 * r.choice((1, 1, 1, .6)); cbox(B((a.x + b.x) / 2, (a.y + b.y) / 2, h / 2 - .9), (math.hypot(b.x - a.x, b.y - a.y) + .03, .4, h + 1.8), 'concrete', rgb('#A39A88', r.uniform(.88, 1.04)), (0, 0, -math.atan2(b.y - a.y, b.x - a.x) * -1 if False else math.atan2(-(b.y - a.y), -(b.x - a.x))), ch=.03)
     for g in decks:
         x0, z0, x1, z1 = g.bounds; at((x0 + x1) / 2, (z0 + z1) / 2); geo.mapped = True; cbox(B((x0 + x1) / 2, (z0 + z1) / 2, -.28), (x1 - x0 + .5, z1 - z0, .62), 'road', rgb('#8A8374'), ch=0); geo.mapped = False
+        halt(x0 - .2, x0 + .2, z0, z1); halt(x1 - .2, x1 + .2, z0, z1); decks_.append(g.bounds)
         for x in (x0, x1): cbox(B(x, (z0 + z1) / 2, .5), (.34, z1 - z0, 1.0), 'concrete', rgb('#A39A88'), ch=.04)
         for z in (z0 + (z1 - z0) * .33, z0 + (z1 - z0) * .67): cbox(B((x0 + x1) / 2, z, -1.3), (x1 - x0 - .6, 1.0, 2.0), 'concrete', rgb('#8E8674'), ch=.05)
 
@@ -90,7 +116,13 @@ def shade(places=True):
     cbox(B(180, 176, 11.5), (5.2, 5.2, 23), 'plaster', rgb('#B79F7C'), ch=0); geo.force = None
 
 def build():
-    floor(); edges(); shade(); return geo.parts, []
+    floor(); edges(); ring(); shade(); return geo.parts, []
+
+def write(folder):
+    open(folder + '/solids.txt', 'w').write(''.join(' '.join('%.2f' % v for v in q) + '\n' for q in stops))
+    a = np.arange(city.SIZE + 1.); X, Z = np.meshgrid(a, a); Y = -height(X, Z)                    # rows of z, how deep the ground lies, in centimetres
+    for x0, z0, x1, z1 in decks_: Y[(X > x0 - .3) & (X < x1 + .3) & (Z > z0 - .6) & (Z < z1 + .6)] = 0
+    open(folder + '/low.bytes', 'wb').write((Y * 100).clip(0, 255).astype('u1').tobytes())
 
 if __name__ == '__main__':
     P, _ = build(); by = {}

@@ -286,6 +286,7 @@ namespace PocketPet
         public bool armyHonor;
         public string armyRoute = "";
         public int contracts;                            // jobs done for the Harrow Group
+        public int karsaTaken;                           // the places of Karsa that are ours, a bit each (LifeKarsaCity)
         // Selection at Dry Lake: the next day to do (9 = all done), your best score for each, what you're paid a day, your roles, and whether their man at the range has found you.
         public int lakeDay, dayRate, role = -1, role2 = -1; public int[] lakeScores = new int[9]; public bool harrowCard;
         public int armyMissions, armyIssued = -1;        // deployments done; a rifle lent for one (taken back when you fly home)
