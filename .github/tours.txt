@@ -1,4 +1,2 @@
 shootview
-eyesshootview
 eyesselection
-eyescompany
