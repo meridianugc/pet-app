@@ -1,58 +1,28 @@
 west4: reading the shapes; fences 0 m, walls cut to their outline: 0
-west4: 283647 shapes, 179377k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+west4: 283787 shapes, 178565k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 159 s
+  rules known after 356 s
   edges tried: 221500 on foot, 221500 by car
-FAIL  west4, on foot: 24 spots, about 109 m, where nothing you can see stops you
-  11.0 m at (13171.8, -14686.8), x 13169..13173 z -14687..-14685, by box [13168.4,-14686.8 4.6x2.0]
-  11.0 m at (12027.8, -13359.3), x 12025..12029 z -13360..-13358, by box [12024.5,-13359.3 4.6x2.0]
-  11.0 m at (13171.8, -14669.8), x 13169..13173 z -14670..-14668, by box [13168.4,-14670.0 4.6x2.0]
-  6.5 m at (12026.8, -13340.8), x 12025..12029 z -13342..-13341, by box [12024.5,-13342.5 4.6x2.0]
-  6.5 m at (13031.8, -14162.3), x 13030..13034 z -14164..-14162, by box [13029.4,-14164.0 4.6x2.0]
-  6.0 m at (12027.3, -13349.3), x 12026..12029 z -13350..-13349, by box [12025.4,-13349.4 3.1x0.8]
-  6.0 m at (13032.8, -14167.3), x 13031..13034 z -14168..-14167, by box [13030.8,-14167.4 3.2x0.7]; only its far-off shape stands there
-  6.0 m at (12026.3, -13351.8), x 12025..12028 z -13352..-13351, by box [12024.5,-13351.8 3.2x0.7]; only its far-off shape stands there
-  6.0 m at (13170.8, -14680.8), x 13169..13172 z -14681..-14680, by box [13169.0,-14680.8 3.1x0.8]
-  6.0 m at (13031.8, -14169.8), x 13030..13033 z -14170..-14169, by box [13030.0,-14169.9 3.1x0.8]
+FAIL  west4, on foot: 9 spots, about 19 m, where nothing you can see stops you
   4.0 m at (12100.3, -12589.8), x 12098..12102 z -12591..-12590, by water that isn't drawn
-  3.0 m at (13031.8, -14171.8), x 13030..13033 z -14172..-14172, by box [13030.0,-14172.1 3.1x0.8]
-  3.0 m at (13171.8, -14675.8), x 13170..13173 z -14676..-14676, by box [13169.8,-14676.1 3.2x0.7]; only its far-off shape stands there
-  3.0 m at (13170.8, -14678.3), x 13169..13172 z -14679..-14678, by box [13169.0,-14678.6 3.1x0.8]
-  3.0 m at (12027.3, -13346.8), x 12026..12029 z -13347..-13347, by box [12025.4,-13347.2 3.1x0.8]
-  2.0 m at (10831.8, -14304.8), x 10831..10832 z -14305..-14304, by box [10828.9,-14305.2 3.2x3.2]
-  2.0 m at (12101.8, -12594.3), x 12102..12102 z -12596..-12594, by water that isn't drawn
   2.0 m at (12098.3, -12604.3), x 12098..12099 z -12606..-12604, by water that isn't drawn
   2.0 m at (12101.8, -12604.3), x 12102..12102 z -12606..-12604, by water that isn't drawn
   2.0 m at (12098.3, -12599.3), x 12098..12099 z -12601..-12599, by water that isn't drawn
   2.0 m at (12101.8, -12599.3), x 12102..12102 z -12601..-12599, by water that isn't drawn
   2.0 m at (12098.3, -12594.3), x 12098..12099 z -12596..-12594, by water that isn't drawn
+  2.0 m at (12101.8, -12594.3), x 12102..12102 z -12596..-12594, by water that isn't drawn
   1.5 m at (12098.3, -12609.3), x 12098..12099 z -12610..-12609, by water that isn't drawn
   1.5 m at (12101.8, -12609.3), x 12102..12102 z -12610..-12609, by water that isn't drawn
   ground you can't get to although nothing stands on it: 1 pieces over 300 m2
     5612 m2, x 13812..14100 z -12300..-12280, one spot (13812, -12299)
-FAIL  west4, by car: 24 spots, about 107 m, where nothing you can see stops you
-  11.0 m at (13171.8, -14686.8), x 13169..13173 z -14687..-14685, by box [13168.4,-14686.8 4.6x2.0]
-  11.0 m at (12027.8, -13359.3), x 12025..12029 z -13360..-13358, by box [12024.5,-13359.3 4.6x2.0]
-  11.0 m at (13171.8, -14669.8), x 13169..13173 z -14670..-14668, by box [13168.4,-14670.0 4.6x2.0]
-  6.5 m at (12026.8, -13340.8), x 12025..12029 z -13342..-13341, by box [12024.5,-13342.5 4.6x2.0]
-  6.5 m at (13031.8, -14162.3), x 13030..13034 z -14164..-14162, by box [13029.4,-14164.0 4.6x2.0]
-  6.0 m at (12027.3, -13349.3), x 12026..12029 z -13350..-13349, by box [12025.4,-13349.4 3.1x0.8]
-  6.0 m at (13032.8, -14167.3), x 13031..13034 z -14168..-14167, by box [13030.8,-14167.4 3.2x0.7]; only its far-off shape stands there
-  6.0 m at (12026.3, -13351.8), x 12025..12028 z -13352..-13351, by box [12024.5,-13351.8 3.2x0.7]; only its far-off shape stands there
-  6.0 m at (13170.8, -14680.8), x 13169..13172 z -14681..-14680, by box [13169.0,-14680.8 3.1x0.8]
-  6.0 m at (13031.8, -14169.8), x 13030..13033 z -14170..-14169, by box [13030.0,-14169.9 3.1x0.8]
+FAIL  west4, by car: 9 spots, about 17 m, where nothing you can see stops you
   4.0 m at (12100.3, -12589.8), x 12098..12102 z -12591..-12590, by water that isn't drawn
-  3.0 m at (13031.8, -14171.8), x 13030..13033 z -14172..-14172, by box [13030.0,-14172.1 3.1x0.8]
-  3.0 m at (13171.8, -14675.8), x 13170..13173 z -14676..-14676, by box [13169.8,-14676.1 3.2x0.7]; only its far-off shape stands there
-  3.0 m at (13170.8, -14678.3), x 13169..13172 z -14679..-14678, by box [13169.0,-14678.6 3.1x0.8]
-  3.0 m at (12027.3, -13346.8), x 12026..12029 z -13347..-13347, by box [12025.4,-13347.2 3.1x0.8]
-  2.0 m at (10831.8, -14304.8), x 10831..10832 z -14305..-14304, by box [10828.9,-14305.2 3.2x3.2]
-  2.0 m at (12101.8, -12594.3), x 12102..12102 z -12596..-12594, by water that isn't drawn
   2.0 m at (12098.3, -12604.3), x 12098..12099 z -12606..-12604, by water that isn't drawn
   2.0 m at (12101.8, -12604.3), x 12102..12102 z -12606..-12604, by water that isn't drawn
   2.0 m at (12098.3, -12599.3), x 12098..12099 z -12601..-12599, by water that isn't drawn
   2.0 m at (12101.8, -12599.3), x 12102..12102 z -12601..-12599, by water that isn't drawn
   2.0 m at (12098.3, -12594.3), x 12098..12099 z -12596..-12594, by water that isn't drawn
+  2.0 m at (12101.8, -12594.3), x 12102..12102 z -12596..-12594, by water that isn't drawn
   0.5 m at (12098.3, -12608.8), x 12098..12099 z -12609..-12609, by water that isn't drawn
   0.5 m at (12101.8, -12608.8), x 12102..12102 z -12609..-12609, by water that isn't drawn
   ground you can't get to although nothing stands on it: 1 pieces over 300 m2
@@ -70,5 +40,5 @@ PASS  west4, rails and center barriers: 0 stretches you can't see
   picture 2109: car spot 2
   picture 2110: car spot 3
   picture 2111: car spot 4
-48 FAILED
+18 FAILED
 done
