@@ -9,4 +9,11 @@ PASS  Night Boat can be played through  (medals 15, 0 sent back, 24 s, 6 picture
 PASS  nothing of yours is touched  ($600 and $88000)
 ---- 62. Antelope Valley Run
 PASS  somebody's hiring  ()
-FAIL  the others race  (0.0 m/s)
+PASS  the others race  (8.1 m/s)
+PASS  Antelope Valley Run can be played through  (medals 15, 0 sent back, 31 s, 7 pictures)
+PASS  nothing of yours is touched  ($18600 and $88000)
+PASS  a finished one can be played again  ()
+PASS  and put down again  ()
+PASS  no leftovers  ()
+PASS  no errors  (0)
+ALL GOOD
