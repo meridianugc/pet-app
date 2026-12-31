@@ -1,10 +1,9 @@
 reykjavik: reading the shapes; fences 6556 m, walls cut to their outline: 0
-reykjavik: 86866 shapes, 71242k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+reykjavik: 85579 shapes, 70253k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 15 s
-  edges tried: 93563 on foot, 93563 by car
-FAIL  reykjavik, on foot: 1 spots, about 78 m, where nothing you can see stops you
-  78.0 m at (-22155.8, -31018.3), x -22194..-22118 z -31020..-31018, by box [-22194.0,-31028.6 76.0x10.6]
+  rules known after 26 s
+  edges tried: 93553 on foot, 93553 by car
+PASS  reykjavik, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 44 pieces over 300 m2
     3276 m2, x -22191..-22121 z -31398..-31351, one spot (-22190, -31397)
     3061 m2, x -22193..-22118 z -31562..-31521, one spot (-22193, -31562)
@@ -50,8 +49,7 @@ FAIL  reykjavik, on foot: 1 spots, about 78 m, where nothing you can see stops y
     1106 m2, x -22440..-22405 z -31142..-31110, one spot (-22440, -31142)
     1071 m2, x -22273..-22238 z -31060..-31029, one spot (-22272, -31059)
     380 m2, x -23214..-23213 z -31390..-31010, one spot (-23214, -31390)
-FAIL  reykjavik, by car: 1 spots, about 78 m, where nothing you can see stops you
-  78.0 m at (-22155.8, -31018.3), x -22194..-22118 z -31020..-31018, by box [-22194.0,-31028.6 76.0x10.6]
+PASS  reykjavik, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 44 pieces over 300 m2
     3276 m2, x -22191..-22121 z -31398..-31351, one spot (-22190, -31397)
     3061 m2, x -22193..-22118 z -31562..-31521, one spot (-22193, -31562)
@@ -98,7 +96,5 @@ FAIL  reykjavik, by car: 1 spots, about 78 m, where nothing you can see stops yo
     1071 m2, x -22273..-22238 z -31060..-31029, one spot (-22272, -31059)
     380 m2, x -23214..-23213 z -31390..-31010, one spot (-23214, -31390)
 PASS  reykjavik, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: car spot 1
-2 FAILED
+ALL PASS
 done
