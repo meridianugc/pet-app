@@ -75,7 +75,10 @@ namespace PocketPet
             else
             {
                 You.ResetAll(); if (Save.leftLand != "") You.Grid = null;
-                bool open = You.InTown(at) ? Town.Walkable(at) : You.Grid.Walkable(HouseGrid.ToCell(at)); if (!open) return $"no, something stands at {at:0}";
+                bool Open(Vector3 p) => You.InTown(p) ? Town.Walkable(p) : You.Grid != null && You.Grid.Walkable(HouseGrid.ToCell(p));
+                // Something stands there by now, or you stood in a doorway: right beside it, then.
+                var was = at; for (float far = 0.5f; far <= 4 && !Open(at); far += 0.5f) for (int a = 0; a < 16; a++) { var p = was + Quaternion.Euler(0, a * 22.5f, 0) * Vector3.forward * far; if (Open(p)) { at = p; break; } }
+                if (!Open(at)) return $"no, something stands at {at:0}";
                 You.Place(at, Save.leftYaw); Abroad.Feet = Save.leftFeet; Mochi.transform.position = at - Quaternion.Euler(0, Save.leftYaw, 0) * Vector3.forward * 1.2f;
                 Rig.Bounds = Town.CamBounds; Rig.Mode = CameraRig.View.Overview; Rig.Focus = at; Rig.Yaw = Save.leftYaw; Rig.FollowTarget = You.transform; Rig.Snap();
             }
