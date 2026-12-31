@@ -64,6 +64,9 @@ namespace PocketPet
             for (int i = items.Count - 1; i >= 0; i--) if (ReferenceEquals(items[i].Of, of)) { if (items[i].Hidden != 0) Show(items[i], 0); items.RemoveAt(i); stale = true; }
         }
 
+        /// Lets go of what's been taken down.
+        public void Forget() { Finish(); items.RemoveAll(it => System.Array.TrueForAll(it.R, r => r == null)); last = new Vector3(1e6f, 0, 0); }
+
         static readonly System.Comparison<(float d, int i)> ByDistance = (a, b) => a.d.CompareTo(b.d);
 
         public void Walls(List<(Rect foot, float top)> roofs)

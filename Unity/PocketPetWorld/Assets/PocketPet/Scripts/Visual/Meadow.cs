@@ -34,7 +34,7 @@ namespace PocketPet
         public static void Learn(Transform root, bool park = false)
         {
             if (park && ++learned % 80 == 0) { known.RemoveWhere(r => r == null); wide.RemoveAll(p => p.R == null); }      // pieces of a big land come and go
-            var trees = Trees.Material;
+            var trees = Trees.Material; if (wide.Count > 0) wide.RemoveAll(q => q.R == null);
             foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
             {
                 if (r.sharedMaterial == trees && trees != null || !known.Add(r)) continue;

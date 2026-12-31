@@ -24,7 +24,7 @@ namespace PocketPet
 
         void SetUpMap()
         {
-            Dash.MapPressed += () => { if (!Hud.Covered && !OnContract && !InMine) OpenMap(); };
+            Dash.MapPressed += () => { if (!Hud.Covered && !OnContract && !InMine && !OnConvoy) OpenMap(); };
 
             // A tall see-through beam with a bobbing pin, so the spot shows from far away.
             wayBeam = new GameObject("Waypoint beam");

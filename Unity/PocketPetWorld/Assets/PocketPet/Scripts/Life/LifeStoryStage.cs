@@ -11,7 +11,7 @@ namespace PocketPet
     public partial class Life
     {
         /// Somebody in the story: how they look, and how they sound.
-        class Who { public string Id, Name, Model, Color, Hat; public int Skin, Hair, Top, Bottom, Voice; public float Pitch = 1, Rate = 1; public bool Her => Model.Contains("Female"); }
+        class Who { public string Id, Name, Model, Color, Hat; public int Skin, Hair, Top, Bottom, Voice; public float Pitch = 1, Rate = 1; public bool Her => Model != null && Model.Contains("Female"); }
 
         static readonly Who
             Crane = new Who { Id = "crane", Name = "Silas Crane", Model = "Suit_Male", Skin = 1, Hair = 5, Top = 1, Bottom = 1, Color = "#7A1F2B", Voice = 3, Pitch = 0.84f, Rate = 0.9f },

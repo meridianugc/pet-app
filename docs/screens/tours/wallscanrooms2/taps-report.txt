@@ -30,14 +30,14 @@ PASS  airport sweden: 1163 squares to walk on, 604 edges, 0 blocked with nothing
 PASS  airport norrland: 1163 squares to walk on, 604 edges, 0 blocked with nothing there
 PASS  concourse 0: 3480 squares to walk on, 1664 edges, 0 blocked with nothing there
 PASS  concourse 1: 3453 squares to walk on, 1696 edges, 0 blocked with nothing there
-PASS  concourse 2: 3474 squares to walk on, 1666 edges, 0 blocked with nothing there
+PASS  concourse 2: 3470 squares to walk on, 1670 edges, 0 blocked with nothing there
 PASS  airbridge: 912 squares to walk on, 688 edges, 0 blocked with nothing there
 PASS  airtrain: 273 squares to walk on, 146 edges, 0 blocked with nothing there
 PASS  citytrain: 299 squares to walk on, 184 edges, 0 blocked with nothing there
 PASS  cabin: 84 squares to walk on, 92 edges, 0 blocked with nothing there
 PASS  understop: 360 squares to walk on, 114 edges, 0 blocked with nothing there
 PASS  undervault: 187 squares to walk on, 76 edges, 0 blocked with nothing there
-PASS  tower cab: 74 squares to walk on, 58 edges, 0 blocked with nothing there
+PASS  tower cab: 80 squares to walk on, 54 edges, 0 blocked with nothing there
 PASS  deploy: 10721 squares to walk on, 1856 edges, 0 blocked with nothing there
 PASS  deploysnow: 10721 squares to walk on, 1856 edges, 0 blocked with nothing there
 PASS  deployjungle: 10721 squares to walk on, 1856 edges, 0 blocked with nothing there

@@ -36,7 +36,7 @@ namespace PocketPet
         float reachScan, offerScan, rimFor; bool ranByStick;
 
         /// On your own feet with the stick live, whether or not a dial is up.
-        bool OnFeet => Hud.Walking && !InCar && !Sniping && creator == null && !InBootCamp && !armyScript && !palmBusy && !InTank && !InHeli && !InShip && !InJet && !InPlane && !bullOn && !InCabin;
+        bool OnFeet => Hud.Walking && !Building && !InCar && !Sniping && creator == null && !InBootCamp && !armyScript && !palmBusy && !InTank && !InHeli && !InShip && !InJet && !InPlane && !bullOn && !InCabin;
         /// Crouching works anywhere on foot, with or without a weapon out.
         bool CanSneak => OnFeet && !OnLadder && !garageRide && !flyRide && !dying && You.Bike == null && You.Current == null && !You.Sitting && !You.Lying && !(You.Swim != null && You.Swim.Swimming);
 
@@ -153,7 +153,7 @@ namespace PocketPet
         void CornerTick(bool feet)
         {
             bool drive = InCar && Dash.Showing && !Dash.Racing;
-            Dash.ShowMap((feet || drive) && worldUi == null && !InMine);
+            Dash.ShowMap((feet || drive) && worldUi == null && !InMine && !OnConvoy);
             if (!feet && !drive) return;
             if (feet) Dash.MapAt(MapMe, Rig.Yaw, You.transform.eulerAngles.y, 1.5f);
             Dash.Health(Save.hp / 100f, Save.armorKind > 0 ? Save.armor / Arms.Armor[Save.armorKind].max : 0);

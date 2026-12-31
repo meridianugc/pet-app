@@ -15,7 +15,7 @@ namespace PocketPet
         static readonly string[] BoxPaint = { "#C2362F", "#2D6CDF", "#E0A32E", "#3E9E5C", "#6B7280", "#E06A2B", "#1E3A5F", "#EDE9DF" };
         static readonly Rect CargoHouse = Rect.MinMaxRect(-7.6f, -25.9f, 7.6f, -16.1f), CargoWell = Rect.MinMaxRect(-0.6f, -23.2f, 0.6f, -19.8f);
 
-        static ShipStop MoorCargo(Transform parent, Vector3 at, float yaw, float shore) => Moor(parent, new Vessel("cargo", "Meridian Star", at, yaw, shore), CargoShell, CargoDeck, CargoRooms, 42);
+        static ShipStop MoorCargo(Transform parent, Vector3 at, float yaw, float shore) => Moor(parent, new Vessel("cargo", "Meridian Star", at, yaw, shore), CargoShell, CargoDeck, CargoRooms, 42, CargoMain);
 
         static void CargoShell(ShipYard y)
         {

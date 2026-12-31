@@ -46,7 +46,7 @@ namespace PocketPet
         void Find()
         {
             found = false;
-            hips = torso = head = uaL = uaR = laL = laR = fistL = fistR = neck = null;
+            hipsUp = false; hips = torso = head = uaL = uaR = laL = laR = fistL = fistR = neck = null;
             foreach (var b in GetComponentsInChildren<Transform>())
                 switch (b.name)
                 {
@@ -68,9 +68,17 @@ namespace PocketPet
 
         static void Rot(Transform b, Vector3 axis, float deg) { if (b != null && deg != 0) b.rotation = Quaternion.AngleAxis(deg, axis) * b.rotation; }
 
+        /// The bounce. Most people's clips never set where the hips are, so last frame's bounce is taken off first: added on top of itself, it stretched dancers into giants.
+        Vector3 hipsWas, hipsSet; bool hipsUp;
+        void Bounce(float up) { hipsWas = hips.localPosition; hips.position += transform.up * up; hipsSet = hips.localPosition; hipsUp = true; }
+        void Settle() { if (hipsUp && hips != null && (hips.localPosition - hipsSet).sqrMagnitude < 1e-10f) hips.localPosition = hipsWas; hipsUp = false; }
+        void OnDisable() => Settle();
+        /// From the feet to the head, for the tours.
+        public float Tall => head == null ? 0 : (head.position.y - transform.position.y) / Mathf.Max(0.01f, transform.lossyScale.y);
+
         void LateUpdate()
         {
-            using var part = FrameParts.In("club people");
+            using var part = FrameParts.In("club people"); Settle();
             if (Now == Mode.Off) { baseSet = false; touchWas = Mode.Off; return; }
             if (!found || hips == null) { Find(); if (!found) return; }
             if (Now >= Mode.Hug) { Touch(); return; }
@@ -98,7 +106,7 @@ namespace PocketPet
                     }
                     if (TurnBody) transform.rotation = Quaternion.Slerp(transform.rotation, want, 1 - Mathf.Exp(-Time.deltaTime * 2f));
                     // Bounce, hip sway and the upper body moving against it.
-                    hips.position += up * (0.05f * amp * (1 - onBeat));
+                    Bounce(0.05f * amp * (1 - onBeat));
                     Rot(hips, up, 11 * amp * half);
                     Rot(hips, fwd, 4 * amp * half);
                     Rot(torso, up, -15 * amp * half);
@@ -135,7 +143,7 @@ namespace PocketPet
                 }
                 case Mode.Dj:
                 {
-                    hips.position += up * (0.03f * (1 - onBeat));
+                    Bounce(0.03f * (1 - onBeat));
                     Rot(head, right, 14 * onBeat - 2);
                     Rot(torso, right, 8 + 5 * onBeat);
                     // Left hand on the decks, right hand up on the drop.
