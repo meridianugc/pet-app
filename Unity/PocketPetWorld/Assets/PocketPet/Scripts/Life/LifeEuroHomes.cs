@@ -138,6 +138,15 @@ namespace PocketPet
             new EuroHome { Key = "gaisberghof", Name = "Gaisberghof", Land = "salzburg", Where = "Salzburg, on top of the Gaisberg", What = "Farmhouse above the clouds", Price = 4700000, Style = "austrian", No = 5,
                 About = "In November the whole city drowns in fog and this place sits in the sun like an island. The farmer flew paragliders off the end of the meadow until his knees gave out.",
                 Buy = "Who feeds the cows?", Night = "A whole city of lights, far down...", Morning = "Servus! There's a sea of clouds, and you live on the beach.", Dish = "Make cheese dumplings", DishLine = "Old cheese, older bread, and a very hot pan.", Party = "Light a midsummer fire · $60", PartyLine = "Fires on every mountain, one after the other. Ours was the biggest." },
+            new EuroHome { Key = "quarry", Name = "La Pedrera, fourth floor", Land = "barcelona", Where = "Barcelona, on Passeig de Gràcia", What = "Apartment without a straight wall in it", Price = 9800000, Style = "spanish", No = 0,
+                About = "The first owner asked the architect where to put the piano. He told her to learn the violin. Every wall leans, every door handle fits your hand, and there are warriors on the roof.",
+                Buy = "I'll learn the violin.", Night = "The iron balconies cool down, tick by tick...", Morning = "Bon dia! The sun's coming round the wavy side.", Dish = "Cook fideuà", DishLine = "It's paella that never got over noodles.", Party = "Have the building up · $60", PartyLine = "The lady from the second floor danced with a chimney." },
+            new EuroHome { Key = "drac", Name = "Vil·la del Drac", Land = "barcelona", Where = "Barcelona, below the mosaic park", What = "Tiled villa behind an iron dragon", Price = 14500000, Style = "spanish", No = 1,
+                About = "Green and white tiles like a chessboard that got out of hand, marigolds on every one of them, and a gate with a real dragon on it. When it opens, it moves its foot. They took it out of the plans twice. He put it back.",
+                Buy = "Does the dragon come with keys?", Night = "Crickets, and the whole city glittering down to the sea...", Morning = "Bon dia! Somebody's parrot is in your palm tree.", Dish = "Grill calçots over a fire", DishLine = "Long onions, black outside, sweet inside. Wear a bib.", Party = "Light the garden · $60", PartyLine = "They ate two hundred onions. Standing up, like you should." },
+            new EuroHome { Key = "pescador", Name = "Àtic del Pescador", Land = "barcelona", Where = "Barcelona, La Barceloneta", What = "Fisherman's attic, one street from the beach", Price = 2900000, Style = "spanish", No = 2,
+                About = "Thirty square meters for a family of nine, once. Now it's three of those knocked together with a roof on top, and you can still smell the nets when it rains.",
+                Buy = "I like the smell.", Night = "Somebody downstairs is singing to a dog...", Morning = "Bon dia! The sheets are up across the street, like sails.", Dish = "Fry little fish in flour", DishLine = "Heads on. Eyes too. Don't be a baby.", Party = "Carry a table to the roof · $60", PartyLine = "The whole street brought its own chair." },
             new EuroHome { Key = "burj", Name = "Burj Khalifa, floor 108", Land = "dubai", Where = "Dubai, in the tallest building there is", What = "Corner residence above the clouds", Price = 62000000, Style = "dubai", No = 0,
                 About = "In summer the sun sets twice: once for the street, and once for you, four minutes later. On foggy mornings only eleven roofs stick out, and they're all lower than your kitchen.",
                 Buy = "I'll take the one above the weather.", Night = "The fountain, very small, very far down...", Morning = "Good morning! The clouds are doing the street today.", Dish = "Cook saffron rice with lamb", DishLine = "Seven spices. The eighth is patience.", Party = "Watch the second sunset · $60", PartyLine = "Everyone ran for the elevator to see it again. It worked." },
@@ -473,6 +482,35 @@ namespace PocketPet
                 {
                     new Dish { Name = "Coffee and a corner by the window", Cost = 5, Minutes = 45, Gain = 18, Too = 30, Also = Need.Fun, Sit = true, Line = "Kafka sat there. Well. Somebody sat there and looked sad." },
                     new Dish { Name = "Little open sandwiches, four kinds", Cost = 9, Minutes = 20, Gain = 46, Too = 18, Also = Need.Social, Sit = true, Line = "Ham and egg, herring, potato salad, and one nobody's sure about." },
+                },
+            },
+            ["spain"] = new Dictionary<string, Dish[]>
+            {
+                ["tapes"] = new[]
+                {
+                    new Dish { Name = "Patatas bravas", Cost = 5, Minutes = 6, Gain = 36, Too = 14, Sit = false, Line = "Potatoes, a hot sauce, a white sauce, and nobody will say what is in the hot one.", Done = "You could eat that every day. People do." },
+                    new Dish { Name = "Garlic shrimp, still spitting", Cost = 9, Minutes = 6, Gain = 44, Too = 14, Sit = false, Line = "The dish arrives sounding like rain." },
+                    new Dish { Name = "Ham, cut so thin you can read through it", Cost = 14, Minutes = 6, Gain = 40, Too = 12, Sit = false, Line = "He sharpened the knife for longer than he cut." },
+                },
+                ["paella"] = new[]
+                {
+                    new Dish { Name = "Seafood paella", Cost = 16, Minutes = 14, Gain = 62, Too = 16, Sit = true, Line = "The crust at the bottom is the best part. Fight for it.", Done = "You got the crust." },
+                    new Dish { Name = "Black rice with squid", Cost = 15, Minutes = 14, Gain = 60, Too = 16, Sit = true, Line = "Your teeth will be black for an hour. So will everybody's." },
+                },
+                ["xurros"] = new[]
+                {
+                    new Dish { Name = "Churros and thick chocolate", Cost = 5, Minutes = 6, Gain = 34, Too = 18, Sit = false, Line = "You do not drink the chocolate. You excavate it.", Done = "There is sugar on your sleeve." },
+                    new Dish { Name = "Crema catalana", Cost = 5, Minutes = 6, Gain = 30, Too = 14, Sit = false, Line = "Crack the top with the back of the spoon. That is most of the point." },
+                },
+                ["cafe"] = new[]
+                {
+                    new Dish { Name = "A cortado at the bar", Cost = 2, Minutes = 6, Gain = 10, Too = 22, Sit = false, Line = "Standing up. Sitting costs extra and takes an hour." },
+                    new Dish { Name = "Iced horchata", Cost = 3, Minutes = 6, Gain = 16, Too = 12, Sit = false, Line = "Tiger nuts, sugar, cold. Do not ask how you milk a nut." },
+                },
+                ["pa"] = new[]
+                {
+                    new Dish { Name = "Bread with tomato and anchovies", Cost = 5, Minutes = 6, Gain = 38, Too = 10, Sit = false, Line = "Rub the tomato till there is nothing left but skin." },
+                    new Dish { Name = "Bocadillo with potato omelette", Cost = 6, Minutes = 6, Gain = 46, Too = 10, Sit = false, Line = "Half a meter of bread. It is a snack." },
                 },
             },
             ["emirates"] = new Dictionary<string, Dish[]>

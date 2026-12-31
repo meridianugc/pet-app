@@ -29,6 +29,7 @@ namespace PocketPet
                 case "dutch": return new Style { Out = Surf.Get("brick", Pick("#7A4636", "#5E3A30", "#A0503A")), Trim = Shapes.Mat(Shapes.Hex("#F4F1E6"), 0.25f), Roof = Surf.Get("shingle", "#4E555E"), Base = Surf.Get("ashlar", "#8E8A82"), Panel = Surf.Get("boards", Pick("#1F4E3C", "#1F3A5E", "#23262B")), Inside = Surf.Get("plaster", "#EDE8DA"), Top = 1, Sign = "#1F3A5E" };
                 case "swiss": { var g = StyleOf("german", new[] { 3, 5, 6, 7 }[k % 4]); g.Roof = Surf.Get(k < 2 ? "shingle" : "slabs", "#565C62"); g.Sign = "#C8202E"; return g; }
                 case "czech": { var g = StyleOf("german", new[] { 6, 1, 0, 3 }[k % 4]); g.Sign = "#1F4E9A"; return g; }
+                case "spanish": { var g = StyleOf("london", new[] { 1, 3, 0, 4 }[k % 4]); g.Sign = "#C8202E"; return g; }
                 case "dubai": { var g = StyleOf("london", new[] { 4, 1, 3 }[k % 3]); g.Sign = "#C8A24A"; return g; }
                 case "newyork": { var g = StyleOf("london", new[] { 2, 0, 4 }[k % 3]); g.Sign = "#F2B21E"; return g; }
                 case "polish": { var g = StyleOf("german", new[] { 2, 0, 4, 7 }[k % 4]); g.Sign = "#C8102E"; return g; }

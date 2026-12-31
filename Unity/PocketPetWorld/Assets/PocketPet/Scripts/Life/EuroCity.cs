@@ -11,7 +11,7 @@ namespace PocketPet
     /// Every block throws its own dice, so changing one never moves another.
     public abstract partial class EuroCity
     {
-        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples(), new Gothenburg(), new Malmo(), new Copenhagen(), new Paris(), new Riviera(), new Chamonix(), new London(), new Edinburgh(), new Inverness(), new Dublin(), new Tokyo(), new Hakone(), new Amsterdam(), new Brussels(), new Bruges(), new Antwerp(), new Berlin(), new Hamburg(), new Munich(), new Garmisch(), new Zurich(), new Zermatt(), new Vienna(), new Salzburg(), new Prague(), new Budapest(), new Warsaw(), new Krakow(), new NewYork(), new Dubai() };
+        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples(), new Gothenburg(), new Malmo(), new Copenhagen(), new Paris(), new Riviera(), new Chamonix(), new London(), new Edinburgh(), new Inverness(), new Dublin(), new Tokyo(), new Hakone(), new Amsterdam(), new Brussels(), new Bruges(), new Antwerp(), new Berlin(), new Hamburg(), new Munich(), new Garmisch(), new Zurich(), new Zermatt(), new Vienna(), new Salzburg(), new Prague(), new Budapest(), new Warsaw(), new Krakow(), new NewYork(), new Dubai(), new Barcelona() };
         public static EuroCity Of(string land) => All.Find(c => c.Id == land);
 
         // ---------- What each city says about itself ----------
@@ -80,8 +80,10 @@ namespace PocketPet
 
         protected float R(float a, float b) => a + (float)dice.NextDouble() * (b - a);
         protected int RI(int a, int b) => dice.Next(a, b);
-        protected Vector3 P(float x, float y, float z) => L.W(x, y, z);
-        protected Vector3 P(float x, float z) => L.W(x, 0, z);
+        /// Stands the fair rides, which are drawn from zero, on a hill. Put it back to 0 after.
+        protected float Raise;
+        protected Vector3 P(float x, float y, float z) => L.W(x, y + Raise, z);
+        protected Vector3 P(float x, float z) => L.W(x, Raise, z);
         protected Vector3 G(float x, float z) => L.W(x, Height(x, z), z);
         protected static Material M(string hex, float shine = 0.25f) => Shapes.Mat(Shapes.Hex(hex), shine);
         protected void Solid(float x0, float z0, float x1, float z1) => L.Solid(L.R(x0, z0, x1, z1));
