@@ -1,79 +1,79 @@
 PASS  Vaxholm: you can stand at the foot of the gangway  (-68.5,-20913.1)
 PASS  Vaxholm: the ground there is level with the quay  (feet 0.00, quay 0.00)
-INFO  Vaxholm from the quay: draws 782, triangles 634273
+INFO  Vaxholm from the quay: draws 782, triangles 656725
 PASS  Vaxholm: aboard
 PASS  Vaxholm saloon  (at 0.1,1.6,-8.8)
-INFO  saloon: draws 1607, triangles 1837109, 2.22 GB
+INFO  saloon: draws 1717, triangles 1838078, 2.23 GB
 PASS  Vaxholm cafe  (at 0.0,1.6,0.9)
-INFO  cafe: draws 1601, triangles 1631948, 2.21 GB
+INFO  cafe: draws 1501, triangles 1565962, 2.21 GB
 PASS  Vaxholm upper  (at 0.0,4.0,-4.5)
-INFO  upper: draws 1724, triangles 1893413, 2.22 GB
-PASS  Vaxholm sundeck  (at 0.0,6.5,-5.7)
-INFO  sundeck: draws 1844, triangles 1896091, 2.21 GB
+INFO  upper: draws 1727, triangles 1924093, 2.20 GB
+PASS  Vaxholm sundeck  (at -0.1,6.5,-5.7)
+INFO  sundeck: draws 1732, triangles 1869296, 2.21 GB
 PASS  Vaxholm wheelhouse  (at 0.3,6.5,1.4)
-INFO  wheelhouse: draws 1620, triangles 1798759, 2.19 GB
+INFO  wheelhouse: draws 1535, triangles 1763249, 2.19 GB
 PASS  Vaxholm foredeck  (at 0.0,1.6,7.2)
-INFO  foredeck: draws 1594, triangles 1741457, 2.19 GB
+INFO  foredeck: draws 1587, triangles 1773577, 2.19 GB
 PASS  Vaxholm: back on the quay  (height 0.00)
-INFO  longest step putting things up: 3.7 ms, deck things of Vaxholm
+INFO  longest step putting things up: 7.9 ms, deck things of Vaxholm
 PASS  Waxö: you can stand at the foot of the gangway  (491.5,-20855.4)
 PASS  Waxö: the ground there is level with the quay  (feet 0.00, quay 0.00)
-INFO  Waxö from the quay: draws 1096, triangles 1129616
+INFO  Waxö from the quay: draws 1098, triangles 1139700
 PASS  Waxö: aboard
 PASS  Waxö saloon  (at -0.1,1.6,-8.8)
-INFO  saloon: draws 1253, triangles 1589734, 2.24 GB
+INFO  saloon: draws 1316, triangles 1638221, 2.27 GB
 PASS  Waxö cafe  (at 0.0,1.6,0.9)
-INFO  cafe: draws 1396, triangles 1577563, 2.25 GB
+INFO  cafe: draws 1576, triangles 1729016, 2.28 GB
 PASS  Waxö upper  (at 0.0,4.0,-4.5)
-INFO  upper: draws 1285, triangles 1422174, 2.28 GB
+INFO  upper: draws 1250, triangles 1449276, 2.26 GB
 PASS  Waxö sundeck  (at -0.1,6.5,-5.7)
-INFO  sundeck: draws 1357, triangles 1421345, 2.32 GB
+INFO  sundeck: draws 1348, triangles 1450283, 2.34 GB
 PASS  Waxö wheelhouse  (at 0.3,6.5,1.4)
-INFO  wheelhouse: draws 1378, triangles 1445224, 2.33 GB
+INFO  wheelhouse: draws 1335, triangles 1514339, 2.34 GB
 PASS  Waxö foredeck  (at 0.0,1.6,7.2)
-INFO  foredeck: draws 1142, triangles 1437474, 2.29 GB
+INFO  foredeck: draws 1189, triangles 1384142, 2.33 GB
 PASS  Waxö: back on the quay  (height 0.00)
-INFO  longest step putting things up: 3.8 ms, deck things of Waxö
+INFO  longest step putting things up: 4.3 ms, deck things of Waxö
 PASS  Vindros: you can stand at the foot of the gangway  (303.8,-21033.7)
 PASS  Vindros: the ground there is level with the quay  (feet 0.00, quay 0.00)
-INFO  Vindros from the quay: draws 1598, triangles 1047875
+INFO  Vindros from the quay: draws 1526, triangles 1035370
 PASS  Vindros: aboard
 PASS  Vindros deck  (at 2.7,3.3,-2.6)
-INFO  deck: draws 1437, triangles 914141, 2.20 GB
+INFO  deck: draws 1535, triangles 944989, 2.23 GB
 PASS  Vindros reception  (at 0.0,3.3,-18.0)
-INFO  reception: draws 1200, triangles 997093, 2.18 GB
+INFO  reception: draws 1345, triangles 1071109, 2.22 GB
 PASS  Vindros cabin  (at -1.0,0.6,-14.8)
-INFO  cabin: draws 1562, triangles 1254506, 2.22 GB
+INFO  cabin: draws 1398, triangles 1164591, 2.22 GB
 PASS  Vindros mess  (at -0.2,0.6,5.6)
-INFO  mess: draws 1444, triangles 1013664, 2.20 GB
+INFO  mess: draws 1427, triangles 1058047, 2.22 GB
 PASS  Vindros washroom  (at 1.0,0.6,7.4)
-INFO  washroom: draws 1429, triangles 931048, 2.23 GB
+INFO  washroom: draws 1392, triangles 932164, 2.25 GB
 PASS  Vindros wheel  (at 1.8,3.3,-25.3)
-INFO  wheel: draws 1821, triangles 1297507, 2.23 GB
+INFO  wheel: draws 1551, triangles 1157378, 2.23 GB
 PASS  Vindros: back on the quay  (height 0.00)
-INFO  longest step putting things up: 12.1 ms, rooms of Vindros
+INFO  longest step putting things up: 10.7 ms, rooms of Vindros
 PASS  KNOT WORKING: you can stand at the foot of the gangway  (-2738.3,-8399.8)
 PASS  KNOT WORKING: the ground there is level with the quay  (feet 0.65, quay 0.65)
-INFO  KNOT WORKING from the quay: draws 183, triangles 277187
+INFO  KNOT WORKING from the quay: draws 185, triangles 279683
 PASS  KNOT WORKING: aboard
 PASS  KNOT WORKING settee-berth  (at 0.2,-0.3,-0.9)
-INFO  settee-berth: draws 182, triangles 394299, 2.32 GB
+INFO  settee-berth: draws 182, triangles 394299, 2.34 GB
 PASS  KNOT WORKING galley  (at 0.2,-0.4,-0.9)
-INFO  galley: draws 119, triangles 250102, 2.32 GB
+INFO  galley: draws 120, triangles 251346, 2.34 GB
 PASS  KNOT WORKING the-wheel  (at 0.2,0.5,-3.0)
-INFO  the-wheel: draws 120, triangles 189050, 2.36 GB
+INFO  the-wheel: draws 120, triangles 189050, 2.38 GB
 PASS  KNOT WORKING: back on the quay  (height 0.00)
-INFO  longest step putting things up: 4.4 ms, rooms of KNOT WORKING
+INFO  longest step putting things up: 3.9 ms, deck things of KNOT WORKING
 PASS  MARISOL: you can stand at the foot of the gangway  (-2740.6,-8400.3)
 PASS  MARISOL: the ground there is level with the quay  (feet 0.65, quay 0.65)
 INFO  MARISOL from the quay: draws 329, triangles 555368
 PASS  MARISOL: aboard
 PASS  MARISOL settee-berth  (at 0.0,-0.3,-1.1)
-INFO  settee-berth: draws 178, triangles 373008, 2.32 GB
+INFO  settee-berth: draws 178, triangles 373008, 2.38 GB
 PASS  MARISOL galley  (at 0.0,-0.3,-1.0)
-INFO  galley: draws 139, triangles 265228, 2.32 GB
+INFO  galley: draws 138, triangles 263210, 2.38 GB
 PASS  MARISOL the-wheel  (at 0.0,0.5,-3.3)
-INFO  the-wheel: draws 122, triangles 191894, 2.36 GB
+INFO  the-wheel: draws 122, triangles 191894, 2.42 GB
 PASS  MARISOL: back on the quay  (height 0.00)
 INFO  longest step putting things up: 0.0 ms, 
 ALL PASSED
