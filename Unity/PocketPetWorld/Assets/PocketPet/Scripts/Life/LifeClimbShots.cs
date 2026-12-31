@@ -4,70 +4,243 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace PocketPet
 {
-    /// Test tour "escape" (shots 2650-2749): the last two missions down the mine, played from the morning Teo is caught to the
-    /// border, by somebody who walks to the ring, hits whoever is near and hits gates. escape-report.txt has PASS or FAIL.
+    /// Test tours of getting over things and up things, the way it's played on a phone: "climb" (fences, cars, props) and
+    /// "climbup" (ladders and roofs) in third person, "eyesclimb" and "eyesclimbup" the same in first person (pictures 1120-1159). Every fence and wall near ten places, with the height check
+    /// working and with it switched off, the garden fence at home, parked cars, props that don't stop you, the ladders
+    /// behind Main Street, fire escapes to the roof, from roof to roof and back down. Writes climb-report.txt.
     public partial class Life
     {
         IEnumerator ClimbShots(Func<string, float, IEnumerator> snap, string folder)
         {
-            var log = new StringBuilder(); int failed = 0, pic = 2650; void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "escape-report.txt"), log.ToString()); }
-            void Check(string what, bool ok, string got = "") { if (!ok) failed++; Note((ok ? "PASS " : "FAIL ") + what + (got == "" ? "" : ": " + got)); }
-            using var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count"); using var tris = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
-            var errors = new List<string>(); Application.LogCallback hook = (msg, stack, type) => { if ((type == LogType.Exception || type == LogType.Error) && errors.Count < 30) errors.Add(type + ": " + msg + "\n" + stack); }; Application.logMessageReceived += hook;
-            string Slug(string s) { var b = new StringBuilder(); foreach (char c in s.ToLowerInvariant()) if (char.IsLetterOrDigit(c)) b.Append(c); else if (b.Length > 0 && b[b.Length - 1] != '-') b.Append('-'); var t = b.ToString().Trim('-'); return t.Substring(0, Mathf.Min(34, t.Length)); }
-            int drawn = Rig.Cam.cullingMask; bool blind = false; IEnumerator Still(string name) { if (pic > 2745) yield break; Time.timeScale = 0; Rig.Cam.cullingMask = drawn; yield return null; yield return null; yield return snap(pic++ + "-" + name, 0); Note($"    picture {pic - 1} {name}: draws {draws.LastValue}, triangles {tris.LastValue / 1000}k"); if (blind) Rig.Cam.cullingMask = 0; Time.timeScale = 1; }
-            IEnumerator Both(string name) { bool was = muleInside; MuleView(true); yield return PitWait(0.4f); yield return Still(name); MuleView(false); yield return PitWait(0.7f); yield return Still(name + "-behind"); MuleView(was); yield return null; }
-
-            Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Save.wanted = 0; Save.heat = 0; Save.day = 23; Save.minute = 14 * 60; Save.mine = new MineSave { next = 4, door = true, built = new List<string> { "Tips", "Legs", "Chest", "ArmL", "ArmR", "Head", "Lamp", "Back" }, picks = new List<string> { "builder", "both", "arm" } }; CameraRig.ThirdPerson = false; for (int i = 0; i < Save.needs.Length; i++) Save.needs[i] = 60;
-            { var gone = new List<string>(); foreach (string a in "eyes shield man-standing boxing-glove door up house bolt person camera fire fist".Split(' ')) if (ActIcons.Art(a) == null) gone.Add(a); Check("every picture is there", gone.Count == 0, string.Join(", ", gone)); }
-            { var gone = new List<string>(); foreach (string a in "suit_breath suit_burn under_hiss under_works under_alarm".Split(' ')) if (AirSounds.Clip(a) == null) gone.Add(a); Check("every sound is there", gone.Count == 0, string.Join(", ", gone)); }
-            float money = Save.money, minute = Save.minute, before = Memory_(), top = 0; var from = You.transform.position; GoToMine(); float wait = Time.realtimeSinceStartup; while ((!InMine || mineBusy) && Time.realtimeSinceStartup - wait < 60) yield return null; Check("you're down there", InMine && !mineBusy); if (!InMine) { Note("1 FAILED"); yield break; }
-
-            Time.captureDeltaTime = 1 / 30f; blind = true; Rig.Cam.cullingMask = 0; tourDies = false; var stick = Vector2.zero; muleStick = () => stick; string goal = "", place = ""; float goalSince = 0, stepAt = -9, sayAt = 0, dialAt = 0, began = Time.time, walked = 0, out_ = 0, tapAt = 0, pathAt = -9, farSince = 0; int was = Pit.next, talks = 0, lastLevel = -1, jumps = 0; var seen = new HashSet<string>(); var last = Vector3.zero; List<Vector2Int> way = null; float hurtMost = 0; bool died = false, deadUp = false, torched = false; int locks = 0; bool locked = false;
-            while (InMine && Pit.next < PitMissions && Time.time - began < 3000)
+            var log = new StringBuilder(); int bad = 0;
+            void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "climb-report.txt"), log.ToString()); }
+            void Check(string what, bool ok, string more = "") { if (!ok) bad++; Note((ok ? "PASS  " : "FAIL  ") + what + (more == "" ? "" : "  (" + more + ")")); }
+            string At(Vector3 p) => p.x.ToString("0.0") + ", " + p.y.ToString("0.0") + ", " + p.z.ToString("0.0");
+            var errors = new List<string>();
+            Application.logMessageReceived += (msg, stack, type) => { if (type == LogType.Exception && errors.Count < 10) { errors.Add(msg); Note("ERROR " + msg + "\n" + stack); } };
+            Time.captureDeltaTime = 1 / 20f;
+            IEnumerator Play(float seconds) { for (float t = 0; t < seconds; t += Time.deltaTime) yield return null; }
+            IEnumerator Fast(float seconds) { Rig.Cam.enabled = false; yield return Play(seconds); Rig.Cam.enabled = true; }
+            IEnumerator Still(string name) { float was = Time.captureDeltaTime; Rig.Cam.enabled = true; yield return null; Time.timeScale = 0; yield return snap(name, 0.1f); Time.timeScale = 1; Time.captureDeltaTime = was; }
+            float unit = Hud.Canvas.scaleFactor; var thumb = new Vector2(150 * unit, 150 * unit);
+            IEnumerator Push(Vector2 way) { Hud.Stick.ShotThumb = thumb; yield return null; yield return null; Hud.Stick.ShotThumb = thumb + way * 90 * unit; yield return null; }
+            IEnumerator Free() { Hud.Stick.ShotThumb = null; yield return null; yield return null; }
+            void Press() { var e = new PointerEventData(EventSystem.current); ExecuteEvents.Execute(jumpImg.gameObject, e, ExecuteEvents.pointerDownHandler); ExecuteEvents.Execute(jumpImg.gameObject, e, ExecuteEvents.pointerUpHandler); }
+            void Stand(Vector3 at, float yaw, float pitch = 4)
             {
-                yield return null; if (mine == null || !InMine) break; float now = Time.time; var me = muleOn ? muleAt : You.transform.position; float step = Flat(me - last).magnitude; if (step < 1) walked += step; last = me; stick = Vector2.zero; if (mine.Id != place) { place = mine.Id; top = Mathf.Max(top, Memory_()); Note($"---- {place} at {now - began:0} s, memory {Memory_():0.00} GB"); way = null; continue; }
-                if (Pit.next != was) { Note($"---- mission {was + 1} done at {now - began:0} s"); was = Pit.next; } if (!mine.Grid.Stand(me, 0.05f)) { if (out_ == 0) Note($"  in a wall at {me - mine.O:0.0}"); out_ += Time.deltaTime; } if (MuleStuck != locked) { locked = MuleStuck; if (locked) { locks++; if (seen.Add("locked")) yield return Both("too-hot"); } }
-                if (muleOn && place == "climb" && climbAt != lastLevel) { lastLevel = climbAt; Note($"  level {MuleLevel} at {now - began:0} s, hull {muleHull:0}, heat {muleHeat:0.00}, plates gone {muleLost}, {foes.Count} guards"); }
-                if (Hud.Dial != null && !Hud.Dial.Closing && chose < 0) { if (dialAt == 0) dialAt = now; if (now - dialAt > 0.9f) { yield return Still("choice"); Hud.CloseModal(); chose = 0; dialAt = 0; } continue; } dialAt = 0;
-                if (now - sayAt > 2.4f) { sayAt = now; if (!workOn && goalAt == null && ++talks % 4 == 1 && talks < 80) yield return Still("talk"); skip = true; }
-                string g = chip.gameObject.activeSelf ? chipText.text : ""; string key = g + (muleOn && place == "climb" ? MuleLevel : ""); if (key != goal) { goal = key; goalSince = now; farSince = now; way = null; if (g != "" && seen.Add(key)) { yield return PitWait(1.0f); if (muleOn) yield return Both(Slug(g)); else yield return Still(Slug(g)); Note("  goal: " + g); } continue; }
-                if (cuffed || mulePinned || g == "") { goalSince = now; continue; }
-
-                if (!muleOn)
-                {
-                    if (goalAt == null) { goalSince = now; continue; } float off = Flat(goalAt.Value - me).magnitude; if (workOn && off < workReach * 0.9f) { if (now > workedAt + 0.45f) MinePress(); } else if (now - stepAt > 1.6f) { stepAt = now; You.Run = true; You.WalkTo(goalAt.Value); }
-                    if (place == "saltflat" && me.z - mine.FlatO.z > 110 && seen.Add("flat on foot")) { Rig.SetFirstPerson(false); yield return PitWait(0.8f); yield return Still("on-foot"); Rig.SetFirstPerson(true); }
-                    if (now - goalSince > 130) { Check("you can get to \"" + g + "\"", false, $"{off:0.0} m away at {me - mine.O:0.0}"); goalSince = now; You.ResetAll(); You.Place(Dig(goalAt.Value.x - mine.O.x, goalAt.Value.z - mine.O.z), 0); } continue;
-                }
-                if (workOn && Flat(workAt - me).magnitude < workReach) { if (now > workedAt + 0.5f) { if (seen.Add("press " + workWord)) yield return Still(Slug(workWord)); MinePress(); } continue; }
-                if (place == "saltflat") { float z = me.z - mine.FlatO.z; foreach (var (at, n) in new[] { (24f, "salt-one"), (54f, "salt-two"), (68f, "salt-three") }) if (z > at && seen.Add(n)) yield return Both(n); }
-
-                // Whoever is nearest and can be seen, or the ring; round the pillars by the map.
-                Foe foe = null; float near = 99; foreach (var f in foes) if (f.Active) { float m = Flat(f.Pos - me).magnitude; if (m < near) { near = m; foe = f; } }
-                Vector3? to = foe != null && near < 26 ? foe.Pos : goalAt; if (to == null) { goalSince = now; continue; } var d = Flat(to.Value - me); bool fighting = foe != null && near < 26;
-                if (fighting && near < 9 && near > 4 && seen.Add("fight" + (place == "climb" ? MuleLevel : "9"))) { suitYaw = Quaternion.LookRotation(d).eulerAngles.y; suitTilt = 0; yield return PitWait(0.3f); yield return Both("guards-on-" + (place == "climb" ? MuleLevel : "9")); }
-                if (now > pathAt || way == null) { pathAt = now + 0.8f; way = mine.Grid.FindPath(HouseGrid.ToCell(me), HouseGrid.ToCell(to.Value)); } var next = to.Value; if (way != null) { int k = 0; float best = 99; for (int i = 0; i < way.Count; i++) { float m = Flat(HouseGrid.ToWorld(way[i]) - me).magnitude; if (m < best) { best = m; k = i; } } if (k + 2 < way.Count) next = HouseGrid.ToWorld(way[k + 2]); else if (k + 1 < way.Count) next = HouseGrid.ToWorld(way[k + 1]); }
-                bool gateNear = false; Vector3 gateAt = default; if (place == "climb") for (int i = 0; i < mine.PitGates; i++) if (!mine.PitGateOpen(i) && Flat(mine.PitGateAt(i) - me).magnitude < 2.2f) { gateNear = true; gateAt = mine.PitGateAt(i); } if (place == "climb" && g == "Get him out" && Flat(mine.O + new Vector3(62, 0, 113.8f) - me).magnitude < 3) { gateNear = true; gateAt = mine.O + new Vector3(62, 0, 113.8f); } if (place == "mine" && !doorDown && Flat(mine.MineDoorAt - me).magnitude < 2.4f) { gateNear = true; gateAt = mine.MineDoorAt; }
-                var face = fighting && near < 2.6f ? d : gateNear && !fighting ? Flat(gateAt - me) : Flat(next - me); if (face.sqrMagnitude > 0.01f) suitYaw = Mathf.MoveTowardsAngle(suitYaw, Quaternion.LookRotation(face).eulerAngles.y, 220 * Time.deltaTime); suitTilt = Mathf.MoveTowards(suitTilt, 0, 60 * Time.deltaTime); bool facing = Vector3.Angle(Quaternion.Euler(0, suitYaw, 0) * Vector3.forward, face) < 30;
-                if (facing && !(fighting && near < 1.5f) && !(gateNear && Flat(gateAt - me).magnitude < 0.9f)) stick = new Vector2(0, muleHeat > 0.8f ? 0.8f : 1);
-                // The first gate with the torch, the others with the fist.
-                if (gateNear && !fighting && place == "climb" && climbAt == 1 && !torched) { if (!muleHeld) PressMule(true); if (muleHeat > 0.55f && seen.Add("torch")) { yield return Both("torch"); } if (muleHeat > 0.85f) { PressMule(false); torched = true; } }
-                else { if (muleHeld) PressMule(false); if ((fighting && near < 2.3f || gateNear && !fighting) && facing && now > tapAt && muleHeat < 0.92f) { tapAt = now + 0.75f; PressMule(true); PressMule(false); if (gateNear && seen.Add("hit" + (place == "climb" ? MuleLevel : "9"))) { yield return PitWait(MuleSuit.Lands + 0.05f); yield return Still("hit-" + (place == "climb" ? MuleLevel : "9")); } } }
-                hurtMost = Mathf.Max(hurtMost, 100 - muleHull);
-                // Once, on level six, it's shot to a stop.
-                if (place == "climb" && climbAt == 2 && fighting && !died) { died = true; muleFell = true; Note("  (shot to a stop, for the test)"); } if (died && !deadUp && !muleFell && place == "climb" && climbAt == 2 && muleHull > 99) { deadUp = true; yield return Still("up-again"); }
-                if (now - goalSince > 200) { jumps++; Check("you can get through \"" + g + "\"", false, $"at {me - mine.O:0.0}, next {next - mine.O:0.0}, {foes.FindAll(f => f.Active).Count} guards left"); goalSince = now; if (foe != null) { FoesGone(); foreach (var f in foes.FindAll(x => x.Active).ToArray()) Remove(f); } var p = mine.MineNear(to.Value.x - mine.O.x, to.Value.z - mine.O.z, 0.5f); MulePut(p, suitYaw); way = null; }
+                if (OnLadder) DropLadder();
+                Hud.CloseModal(); Hud.CloseMenu(); You.ResetAll(); Rooftops.On = null; You.Place(new Vector3(at.x, 0, at.z), yaw); ParkingGarage.FootY = 0;
+                Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Yaw = yaw; Rig.ShoulderPitch = pitch; Rig.Snap(); Save.hp = 100; Save.wanted = 0; gunOut = false;
             }
-            blind = false; Rig.Cam.cullingMask = drawn; Time.captureDeltaTime = 0; muleStick = null; Check("both missions finished", Pit.next >= PitMissions, $"at {Pit.next}, {Time.time - began:0} s of the game"); Check("walked it", walked > 500, $"{walked:0} m, moved by hand {jumps} times"); Check("never inside a wall", out_ < 1, $"{out_:0.0} s"); Check("they hurt", hurtMost > 15, $"{hurtMost:0} of 100 at most, locked up {locks} times"); Check("up again at the last gate", deadUp); Note("  picks: " + string.Join(", ", Pit.picks) + $", memory at most {top:0.00} GB");
-            wait = Time.realtimeSinceStartup; while ((InMine || mineBusy) && Time.realtimeSinceStartup - wait < 40) { skip = true; yield return null; } yield return new WaitForSecondsRealtime(1.5f); Check("home again", !InMine && ShopIn == null && !muleOn && !InPlane && You.gameObject.activeSelf && Flat(You.transform.position - from).magnitude < 1.5f, You.transform.position.ToString("0.0")); Check("nothing at home moved on", Mathf.Abs(Save.minute - minute) < 12 && Save.money == money, $"{Save.minute - minute:0.0} min, {Save.money - money:0}"); Check("the light's back", !WarLight.On && CameraRig.Cave == null && FightMap.Exact == null && WarLight.Moon == 1 && foes.Count == 0); yield return Still("home");
+            bool over_ = false; float high = 0, top_ = 0;
+            IEnumerator Watch(string shot = null, float when = 0.4f)
+            {
+                over_ = false; high = top_ = 0; bool took = false; float from = You.transform.position.y;
+                for (float t = 0; t < 1 && !Leaping; t += Time.deltaTime) yield return null;
+                while (Leaping)
+                {
+                    if (leapOver) { over_ = true; top_ = over.Top; }
+                    high = Mathf.Max(high, LeapUp());
+                    if (shot != null && !took && leapAt > when && leapOver) { took = true; yield return Still(shot); Rig.Cam.enabled = false; }
+                    yield return null;
+                }
+            }
 
-            // Coming back to a checkpoint: straight to level four with the plates you had.
-            Pit.next = 5; Pit.level = 4; Pit.lost = 4; GoToMine(); wait = Time.realtimeSinceStartup; while ((!muleOn || mineBusy) && Time.realtimeSinceStartup - wait < 40) yield return null; yield return PitWait(2); Check("back at the gate you got to", muleOn && climbAt == 4 && muleLost == 4 && mine.PitGateOpen(3) && !mine.PitGateOpen(4), $"level {MuleLevel}, {muleLost} plates gone"); yield return Still("checkpoint"); LeaveMine(); wait = Time.realtimeSinceStartup; while ((InMine || mineBusy) && Time.realtimeSinceStartup - wait < 40) yield return null; yield return new WaitForSecondsRealtime(1.5f); Check("home from halfway", !InMine && !muleOn && !InPlane && You.gameObject.activeSelf && You.Grid == mineGridWas);
-            Note($"memory {before:0.00} GB before, {Memory_():0.00} GB after"); Check("it's all put away", Memory_() - before < 0.05f, $"{(Memory_() - before) * 1000:0} MB more"); Application.logMessageReceived -= hook; Check("no errors", errors.Count == 0, errors.Count == 0 ? "" : errors.Count + "\n" + string.Join("\n", errors)); Note(failed == 0 ? "ALL PASSED" : failed + " FAILED");
+            Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar();
+            SetSpeed(1); Save.minute = 11 * 60; Rig.Bounds = Town.CamBounds;
+            bool eyes = OnlyShots.StartsWith("eyes"), ladders = OnlyShots.EndsWith("up"); int pic = (eyes ? 1140 : 1120) + (ladders ? 10 : 0); string Pic(string name) => (pic++) + "-" + name;
+            Stand(new Vector3(-4, 0, -16.6f), 270); yield return Play(1.5f);
+            Note("Height check: " + GunProbe.State + ", first person " + Rig.Eyes);
+            Check("the right view", Rig.Eyes == eyes);
+
+            if (!ladders)
+            {
+            // ----- Fences, walls and hedges, everywhere -----
+            foreach (bool off in new[] { false, true })
+            {
+                GunProbe.Off = off; tops.Clear(); asking.Clear();
+                int tried = 0, went = 0, stuck = 0, shots = 0; string missed = "";
+                foreach (var spot in new[] { new Vector3(20, 0, -40), new Vector3(120, 0, -20), new Vector3(120, 0, -180), new Vector3(240, 0, -160), new Vector3(300, 0, -60), new Vector3(520, 0, -60), new Vector3(300, 0, 610), new Vector3(700, 0, -500), new Vector3(1200, 0, -60), new Vector3(-58, 0, -70) })
+                {
+                    var near = new List<Rect>();
+                    foreach (var r in Town.Solids) if (Mathf.Min(r.width, r.height) < 1.2f && Mathf.Max(r.width, r.height) > 1.5f && (r.center - new Vector2(spot.x, spot.z)).magnitude < 220) near.Add(r);
+                    near.Sort((p, q) => (p.center - new Vector2(spot.x, spot.z)).sqrMagnitude.CompareTo((q.center - new Vector2(spot.x, spot.z)).sqrMagnitude));
+                    int done = 0; var used = new List<Vector2>();
+                    foreach (var r in near)
+                    {
+                        if (done >= (off ? 3 : 5)) break;
+                        if (used.Exists(u => (u - r.center).magnitude < 12)) continue;
+                        if (Array.Exists(Town.Roofs.ToArray(), b => b.Item2 > LeapHigh && b.Item1.Contains(r.center))) continue;     // a shop's front, not a fence
+                        bool alongX = r.width > r.height; float deep = alongX ? r.height : r.width, yaw = alongX ? 0 : 90; var dir = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
+                        var mid = new Vector3(r.center.x, 0, r.center.y); var from = mid - dir * (deep / 2 + 1.5f);
+                        if (!Town.Walkable(from) || !Town.Walkable(from + dir * 1.2f) || !Town.Walkable(mid + dir * (deep / 2 + 0.5f)) || !Town.Walkable(mid + dir * (deep / 2 + 0.9f)) || ParkingGarage.At(from) != null || Basement.Over(from.x, from.z) != null) continue;
+                        used.Add(r.center); done++; tried++;
+                        Stand(from, yaw); yield return Fast(0.4f); yield return Push(Vector2.up); yield return Fast(1.3f);
+                        string said = JumpOffer.word; Rig.Cam.enabled = false; Press(); yield return Watch(shots < 4 && !off ? Pic("over-a-fence") : null, 0.38f); if (over_) shots++;
+                        yield return Free(); Rig.Cam.enabled = true;
+                        var p = You.transform.position; bool past = Vector3.Dot(p - mid, dir) > 0;
+                        if (past) went++; else missed += "\n      not over " + At(mid) + ", " + deep.ToString("0.0") + " m deep, " + (tops.Count > 0 ? "looked at" : "not looked at") + ", said " + said;
+                        if (past) Note("      " + At(mid) + "  " + top_.ToString("0.0") + " m tall, " + deep.ToString("0.0") + " m deep");
+                        if (!Town.Walkable(p)) { stuck++; Note("      stuck at " + At(p)); }
+                    }
+                }
+                Note("      missed:" + missed);
+                Check((off ? "height check off: " : "") + "over nearly every fence and wall", tried > 12 && went >= tried * 0.85f, went + " of " + tried);
+                Check((off ? "height check off: " : "") + "never stuck inside one", stuck == 0, stuck.ToString());
+                GunProbe.Off = false;
+            }
+
+            // ----- Buildings stay buildings -----
+            {
+                int through = 0, faced = 0;
+                foreach (var (foot, top) in Town.Roofs)
+                {
+                    if (faced >= 12) break;
+                    if (top < 5 || foot.width < 8) continue;
+                    var from = new Vector3(foot.center.x + 1.3f, 0, foot.yMin - 1.4f); if (!Town.Walkable(from) || Town.Walkable(from + Vector3.forward * 2.2f) || Rooftops.Climbs.Exists(c => (c.A - from).magnitude < 4)) continue;
+                    faced++; Stand(from, 0); yield return Fast(0.2f); yield return Push(Vector2.up); yield return Fast(1f); Press(); yield return Watch(); yield return Free();
+                    if (over_ && You.transform.position.z > foot.yMin + 0.3f) { through++; Note("      went through " + foot); }
+                }
+                Check("nobody climbs through a building", through == 0 && faced > 5, through + " of " + faced);
+            }
+
+            // ----- The garden fence at home, both ways -----
+            foreach (float x in new[] { 4.5f, 10.5f })
+            {
+                Stand(new Vector3(x, 0, 16.2f), 0); yield return Fast(0.4f); yield return Push(Vector2.up); yield return Fast(1f); Press(); yield return Watch(x < 5 ? Pic("over-the-garden-fence") : null, 0.4f); yield return Free();
+                Check("over your own back fence", over_ && You.transform.position.z > 18, At(You.transform.position));
+                Rig.Yaw = 180; yield return Fast(0.2f); yield return Push(Vector2.up); yield return Fast(1f); Press(); yield return Watch(); yield return Free();
+                Check("and back into the garden", You.transform.position.z < 17.9f, At(You.transform.position));
+            }
+
+            // ----- A parked car, from the side and over the hood -----
+            {
+                var street = new Vector3(-20, 0, -16.6f); Car c = null; var spec = MyCar;
+                if (spec != null)
+                {
+                    c = spec; var wasAt = c.transform.position; var wasTurn = c.transform.rotation;
+                    foreach (float turn in new[] { 0f, 90f })
+                    {
+                        c.transform.SetPositionAndRotation(street, Quaternion.Euler(0, turn, 0)); yield return null;
+                        Stand(street + new Vector3(turn == 0 ? -2.6f : -4.2f, 0, 0), 90); yield return Fast(0.4f); yield return Push(Vector2.up); yield return Fast(0.3f);
+                        Press(); yield return Watch(Pic(turn == 0 ? "over-a-car" : "over-it-lengthwise"), 0.5f); yield return Free();
+                        Check(turn == 0 ? "over a parked car" : "over a car from end to end", over_ && You.transform.position.x > street.x + (turn == 0 ? 0.9f : 2), At(You.transform.position) + ", " + top_.ToString("0.0") + " m tall");
+                    }
+                    c.transform.SetPositionAndRotation(wasAt, wasTurn);
+                }
+            }
+
+            // ----- Something you can walk through: a bench put in the way -----
+            {
+                var at = new Vector3(-14, 0, -16.6f); var bench = Shapes.Box(null, at + Vector3.up * 0.45f, new Vector3(0.6f, 0.9f, 1.8f), Shapes.Mat(Shapes.Hex("#7A5236"), 0.3f), "Test bench");
+                Stand(at + Vector3.left * 4, 90); You.Run = true; yield return Fast(0.4f); yield return Push(Vector2.up);
+                for (float t = 0; t < 3 && You.transform.position.x < at.x - 2.1f; t += Time.deltaTime) yield return null;
+                Press(); yield return Watch(Pic("over-a-bench"), 0.45f); yield return Free(); You.Run = false;
+                Check("jumping clears a bench that doesn't stop you", over_ && high > 0.85f && You.transform.position.x > at.x, "feet up to " + high.ToString("0.0") + ", " + At(You.transform.position));
+                Destroy(bench);
+            }
+
+            }
+            if (ladders)
+            {
+            // ----- The ladder behind a Main Street shop -----
+            Note("      " + Rooftops.Climbs.Count + " ladders and stairs, " + Rooftops.Decks.Count + " roofs and landings");
+            IEnumerator Up(Rooftops.Climb c, bool walk, string shot)
+            {
+                // Pressed, or just walked into.
+                Rig.Cam.enabled = false;
+                if (walk) { yield return Push(Vector2.up); for (float t = 0; t < 3 && !OnLadder; t += Time.deltaTime) yield return null; }
+                else { yield return Fast(0.3f); Check("the button says Climb", JumpOffer.word == "Climb", JumpOffer.word); Press(); for (float t = 0; t < 1 && !OnLadder; t += Time.deltaTime) yield return null; }
+                bool took = false; Rig.Cam.enabled = false;
+                for (float t = 0; t < 60 && OnLadder; t += Time.deltaTime) { if (shot != null && !took && ladderAt > c.Long * 0.45f) { took = true; yield return Still(shot); Rig.Cam.enabled = false; } yield return null; }
+                Rig.Cam.enabled = true; yield return Free();
+            }
+            var backs = Rooftops.Climbs.FindAll(c => c.Low == null && c.A.x > -45 && c.A.x < 110 && c.A.z < -40 && c.A.z > -82);
+            int reached = 0, open = 0;
+            foreach (var c in backs)
+            {
+                if (!Town.Walkable(c.Foot)) { Note("      no room at the foot of the ladder at " + At(c.A)); continue; }
+                open++; bool first = open == 1, walk = open % 2 == 0;
+                Stand(c.Foot, c.Yaw); yield return Fast(0.2f); yield return Up(c, walk, first ? Pic("up-the-shop-ladder") : null);
+                bool on = Rooftops.On == c.High && Mathf.Abs(You.transform.position.y - c.High.Y) < 0.05f; if (on) reached++; else Note("      didn't get up at " + At(c.A) + (walk ? " walking" : " pressing") + ", now " + At(You.transform.position));
+                if (first && on)
+                {
+                    yield return Still(Pic("on-the-shop-roof"));
+                    var a = You.transform.position; yield return Push(Vector2.up); yield return Play(1.2f); yield return Free();
+                    Check("you can walk about up there", (You.transform.position - a).magnitude > 1 && Rooftops.On == c.High, At(You.transform.position));
+                    // Back down the same ladder.
+                    You.transform.position = c.Land; upLast = c.Land; Rig.Yaw = c.Yaw + 180; Rig.ShoulderPitch = 35; yield return Play(0.4f);
+                    Check("the button says Climb down", JumpOffer.word == "Climb down", JumpOffer.word); Press(); yield return Play(0.3f);
+                    for (float t = 0; t < 30 && OnLadder; t += Time.deltaTime) yield return null;
+                    Check("down the ladder again", Rooftops.On == null && You.transform.position.y == 0 && Town.Walkable(You.transform.position), At(You.transform.position));
+                }
+            }
+            Check("every ladder behind Main Street goes up", reached == open && open > 8, reached + " of " + open + ", " + backs.Count + " in all");
+
+            // From one roof to the next, and off the edge into the street.
+            {
+                int hops = 0, tries = 0;
+                foreach (var c in backs)
+                {
+                    if (tries >= 6) break;
+                    var d = c.High; tries++; float yaw = 90; var from = new Vector3(d.Area.xMax - 0.4f, d.Y, d.Area.yMin + 1);
+                    if (!d.Open(from)) continue;
+                    Stand(from, yaw); Rooftops.On = d; You.transform.position = upLast = from; yield return Fast(0.3f); yield return Push(Vector2.up); yield return Play(0.4f); Press(); yield return Watch(tries == 1 ? Pic("roof-to-roof") : null, 0.5f); yield return Free();
+                    bool ok = Rooftops.On != null && Rooftops.On != d || Rooftops.On == null && You.transform.position.y == 0 && Town.Walkable(You.transform.position); if (ok) hops++;
+                    Note("      from " + At(from) + " to " + At(You.transform.position) + (Rooftops.On != null ? ", a roof" : ", the street") + (ok ? "" : "  <-- stuck"));
+                }
+                Check("over the edge of a roof", hops >= tries - 1, hops + " of " + tries);
+            }
+
+            // ----- Fire escapes: ladder, landings, stairs, roof -----
+            {
+                int whole = 0, asked = 0; string where = "";
+                var feet = Rooftops.Climbs.FindAll(c => c.Low == null && c.High != null && Rooftops.Climbs.Exists(n => n.Low == c.High && n.Stairs)); int shut = feet.FindAll(c => !Town.Walkable(c.Foot)).Count;
+                Check("you can get to the foot of the fire escapes", shut <= feet.Count / 20, shut + " of " + feet.Count + " blocked");
+                foreach (var c in Rooftops.Climbs)
+                {
+                    if (asked >= 4) break;
+                    if (c.Low != null || c.High == null || !Rooftops.Climbs.Exists(n => n.Low == c.High && n.Stairs) || !Town.Walkable(c.Foot)) continue;
+                    asked++; bool shots = asked == 1; Stand(c.Foot, c.Yaw); yield return Fast(1.5f);
+                    if (shots) yield return Still(Pic("a-fire-escape"));
+                    var now = c; int flights = 0; bool ok = true;
+                    while (now != null && flights < 12)
+                    {
+                        if (flights > 0) { You.transform.position = upLast = new Vector3(now.Foot.x, now.Low.Y, now.Foot.z); Rig.ShoulderPitch = 4; Rig.Yaw = now.Yaw; yield return Fast(0.3f); }
+                        yield return Up(now, false, shots && flights < 2 ? Pic(flights == 0 ? "up-the-fire-escape" : "fire-escape-stairs") : null);
+                        if (Rooftops.On != now.High) { ok = false; where += "\n      flight " + flights + " at " + At(now.A) + ", now " + At(You.transform.position); break; }
+                        flights++; now = Rooftops.Climbs.Find(n => n.Low == Rooftops.On);
+                    }
+                    if (ok) whole++;
+                    Note("      " + At(c.A) + ": " + flights + " flights, now at " + At(You.transform.position));
+                    if (shots) yield return Still(Pic("top-of-the-fire-escape"));
+                    if (asked == 2 && ok)
+                    {
+                        // Off the top landing or roof, straight down.
+                        var d = Rooftops.On; float drop = d.Y; yield return Push(Vector2.up); yield return Play(0.6f); Press(); yield return Watch(); yield return Free();
+                        Note("      jumped from " + drop.ToString("0") + " m, now " + At(You.transform.position) + ", health " + Save.hp.ToString("0"));
+                    }
+                }
+                Check("up fire escapes, all the way", whole == asked && asked > 0, whole + " of " + asked + where);
+            }
+
+            // Letting go halfway up.
+            if (backs.Count > 0)
+            {
+                var c = backs.Find(b => Town.Walkable(b.Foot)) ?? backs[0]; Stand(c.Foot, c.Yaw); yield return Fast(0.3f); Press(); for (float t = 0; t < 2 && !OnLadder; t += Time.deltaTime) yield return null; for (float t = 0; t < 5 && ladderAt < 3; t += Time.deltaTime) yield return null;
+                Press(); yield return Watch(); yield return Play(0.3f);
+                Check("jump lets go of a ladder", !OnLadder && You.transform.position.y == 0 && Town.Walkable(You.transform.position), At(You.transform.position));
+            }
+            }
+            Stand(new Vector3(-4, 0, -16.6f), 270); yield return Push(Vector2.up); var w0 = You.transform.position; yield return Play(1); yield return Free();
+            Check("walking is normal afterwards", (You.transform.position - w0).magnitude > 1 && You.transform.position.y == 0, At(You.transform.position));
+            Check("no errors", errors.Count == 0, string.Join(" | ", errors));
+            Note(bad == 0 ? "ALL PASSED" : bad + " FAILED");
+            Time.captureDeltaTime = 0;
         }
     }
 }
