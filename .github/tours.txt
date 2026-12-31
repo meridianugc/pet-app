@@ -1,4 +1,5 @@
-comeback
-farshadows
-war
-memory
+moves
+gunfight
+tactics
+crouch
+karsacity
