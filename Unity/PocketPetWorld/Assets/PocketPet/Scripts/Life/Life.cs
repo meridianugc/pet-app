@@ -241,7 +241,7 @@ namespace PocketPet
             try { PerfLog.At("ControlsTick"); ControlsTick(); } catch (Exception e) { Broke("ControlsTick", e); }
             try { PerfLog.At("WillowTick"); WillowTick(); } catch (Exception e) { Broke("WillowTick", e); }
             try { PerfLog.At("RoomsTick"); RoomsTick(); } catch (Exception e) { Broke("RoomsTick", e); }
-            try { PerfLog.At("PlaceTick"); Town.PlaceTick(InCar && MyCar != null ? MyCar.transform.position : You.transform.position); } catch (Exception e) { Broke("PlaceTick", e); }
+            try { PerfLog.At("PlaceTick"); if (InPlane) PocketPet.Place.InTheAir(); Town.PlaceTick(InCar && MyCar != null ? MyCar.transform.position : You.transform.position); } catch (Exception e) { Broke("PlaceTick", e); }
             try { PerfLog.At("WashTick"); WashTick(); } catch (Exception e) { Broke("WashTick", e); }
             try { PerfLog.At("WarmTick"); WarmTick(); } catch (Exception e) { Broke("WarmTick", e); }
             try { PerfLog.At("GarageTick"); GarageTick(); } catch (Exception e) { Broke("GarageTick", e); }
@@ -928,6 +928,7 @@ namespace PocketPet
             if (OnlyShots == "carpower") { yield return PowerShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "fastdrive") { yield return FastDriveShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "steer") { yield return SteerShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "brakes") { yield return BrakeShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "strip") { yield return StripShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "field") { yield return FieldShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "suit") { yield return SuitShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

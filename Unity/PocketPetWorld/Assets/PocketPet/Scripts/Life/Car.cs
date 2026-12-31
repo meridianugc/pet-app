@@ -431,7 +431,7 @@ namespace PocketPet
             else Speed -= gas * Spec.Accel * 0.5f * dt;
             bool weighty = Weighty;
             float foot = weighty ? EaseBrake(dt) : Brake;
-            if (foot > 0) Speed = Mathf.MoveTowards(Speed, 0, foot * Spec.Stopping * (weighty ? RoadGrip() : 1) * dt);
+            if (foot > 0) Speed = Mathf.MoveTowards(Speed, 0, foot * Spec.Stopping * (weighty ? BrakeBite : 1) * dt);
             if (weighty) Hill(gas, dt);
             if (!real || Reverse) Speed = Mathf.MoveTowards(Speed, 0, (0.6f + Mathf.Abs(Speed) * 0.04f) * dt);
             Speed = Mathf.Clamp(Speed, Reverse ? -7 : -0.5f, real && !Reverse ? 999 : top);

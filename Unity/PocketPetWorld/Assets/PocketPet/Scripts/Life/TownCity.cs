@@ -385,7 +385,7 @@ namespace PocketPet
         /// Shows close blocks in full and far ones as simple shapes.
         public void CityLod(Vector3 cam)
         {
-            jumped = (cam - lodAt).sqrMagnitude > 45 * 45; lodAt = cam;
+            jumped = !PocketPet.Place.Gentle && (cam - lodAt).sqrMagnitude > 45 * 45; lodAt = cam;
             StreetLod(cam);
             foreach (var b in CityBlocks)
             {

@@ -10,6 +10,7 @@
 #import <objc/runtime.h>
 #import <os/lock.h>
 #include <string.h>
+#include <algorithm>
 #include <vector>
 
 #if !__has_feature(objc_arc)
@@ -18,12 +19,12 @@
 
 typedef id (*NewBuffer)(id, SEL, NSUInteger, MTLResourceOptions) NS_RETURNS_RETAINED;
 
-static const NSUInteger Page = 16384, Largest = 32768, Block = 4 << 20;
+static const NSUInteger Page = 16384, Largest = 32768, Block = 1 << 20;
 static NewBuffer engines = NULL;
 static bool on = false;
 static os_unfair_lock lock = OS_UNFAIR_LOCK_INIT;
 static std::vector<id<MTLHeap>> blocks;
-static size_t current = 0;
+static size_t start = 0;       // every block before this one is full
 static long long shared = 0, saved = 0, alone = 0, wasted = 0, failed = 0;
 
 static NSUInteger Pages(NSUInteger length) { return (length + Page - 1) / Page * Page; }
@@ -44,20 +45,22 @@ static id FromBlock(id<MTLDevice> device, NSUInteger length, MTLResourceOptions 
 static id FromBlock(id<MTLDevice> device, NSUInteger length, MTLResourceOptions options)
 {
     MTLSizeAndAlign need = [device heapBufferSizeAndAlignWithLength:length options:options];
-    // The last block that had room first, then a few others: a shape put away leaves a gap somewhere. Never all of them,
-    // or every shape takes longer to place than the one before.
+    // The fullest blocks come first (PocketPetTidyShapes), and a new shape goes into the first gap it fits: so the emptier
+    // ones run dry and are given back. Opening the game takes twice the blocks that playing does (TestFlight 460), and
+    // spread evenly they'd all stay. Never a look at all of them, or every shape takes longer to place than the one before.
     size_t n = blocks.size();
-    static size_t next = 0;
-    for (size_t k = 0; k < n && k < 7; k++)
+    while (start < n && [blocks[start] maxAvailableSizeWithAlignment:need.align] < 512) start++;
+    for (size_t k = 0; k < 14 && start + k < n; k++)
     {
-        size_t i = k == 0 ? current % n : next++ % n;
-        if ([blocks[i] maxAvailableSizeWithAlignment:need.align] < need.size) continue;
-        id b = [blocks[i] newBufferWithLength:length options:options];
-        if (b) { current = i; return b; }
+        // The last look is at the newest one.
+        id<MTLHeap> h = blocks[k == 13 ? n - 1 : start + k];
+        if ([h maxAvailableSizeWithAlignment:need.align] < need.size) continue;
+        id b = [h newBufferWithLength:length options:options];
+        if (b) return b;
     }
     id<MTLHeap> h = NewBlock(device);
     if (!h) return nil;
-    blocks.push_back(h); current = blocks.size() - 1;
+    blocks.push_back(h);
     return [h newBufferWithLength:length options:options];
 }
 
@@ -99,13 +102,17 @@ extern "C" void PocketPetShareSmallShapes(int share)
     }
 }
 
-/// Gives back blocks that nothing uses any more. Call now and then.
+/// Gives back blocks that nothing uses any more, and puts the fullest first. Call now and then.
 extern "C" void PocketPetTidyShapes(void)
 {
     os_unfair_lock_lock(&lock);
     for (size_t i = blocks.size(); i-- > 0;)
         if ([blocks[i] usedSize] == 0) blocks.erase(blocks.begin() + i);
-    current = 0;
+    std::vector<std::pair<NSUInteger, id<MTLHeap>>> all;
+    for (id<MTLHeap> h : blocks) all.push_back({ [h usedSize], h });
+    std::sort(all.begin(), all.end(), [](const auto &a, const auto &b) { return a.first > b.first; });
+    for (size_t i = 0; i < all.size(); i++) blocks[i] = all[i].second;
+    start = 0;
     os_unfair_lock_unlock(&lock);
 }
 
