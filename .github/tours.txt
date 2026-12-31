@@ -1,3 +1,2 @@
-ships
 shipsnavy
-shipsaway
+ships

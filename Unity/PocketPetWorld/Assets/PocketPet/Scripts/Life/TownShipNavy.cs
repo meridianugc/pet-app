@@ -18,7 +18,7 @@ namespace PocketPet
         /// Under way: the moored ones are gone until the mission is over.
         public static void NavyAlongside(bool on) { foreach (var s in navyShips) if (s.G != null && s.G.gameObject.activeSelf != on) { s.G.gameObject.SetActive(on); s.V.Out = !on; } }
 
-        static ShipStop MoorStalwart(Transform root, Vector3 at, float quay) => Moor(root, new Vessel("stalwart", "Stalwart", at, 0, quay), WarShell, WarDeck, WarRooms, 46);
+        static ShipStop MoorStalwart(Transform root, Vector3 at, float quay) => Moor(root, new Vessel("stalwart", "Stalwart", at, 0, quay), WarShell, WarDeck, WarRooms, 46, WarMain);
         static ShipStop MoorSub(Transform root, Vector3 at, float quay) => Moor(root, new Vessel("sub", "Ironwood Deep", at, 0, quay), SubShell, SubDeck, SubRooms, 34);
         static ShipStop MoorPatrol(Transform root, string id, string name, Vector3 at, float quay, int e) => Moor(root, new Vessel(id, name, at, 0, quay), y => PatrolShell(y, e, name), PatrolDeck, PatrolRooms, 24);
 
