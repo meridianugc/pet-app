@@ -25,7 +25,7 @@ namespace PocketPet
         static Wing AfterOf(int m) => m >= RaceFirst ? RaceWing(m - RaceFirst) : Afters[Mathf.Clamp(m - AfterFirst, 0, Afters.Length - 1)];
         bool AfterOpen => Save.suits.next > WingLast;
 
-        float afterCallAt = 150; int afterWas, afterSeed, afterCount; bool afterJoined;
+        float afterCallAt = 150; int afterWas, afterSeed, afterCount; bool afterJoined, raceUnder;
 
         /// Something happens every ten minutes or so. Leave it and somebody else deals with it.
         void AfterCalls()
@@ -37,7 +37,7 @@ namespace PocketPet
 
         void StartAfter(int m, int seed = 0, bool joined = false)
         {
-            afterSeed = seed != 0 ? seed : UnityEngine.Random.Range(1, 1000000); afterJoined = joined; StartWing(m); if (WingsOn && wingOn == m && !joined) AskMate(m);
+            afterSeed = seed != 0 ? seed : UnityEngine.Random.Range(1, 1000000); StartWing(m); afterJoined = joined; if (WingsOn && wingOn == m && !joined) AskMate(m);
         }
 
         /// Which one? The radio on Ines's bench has all of them.
@@ -50,12 +50,15 @@ namespace PocketPet
         /// One of these from start to finish. Nobody goes again from the top: what happened, happened.
         IEnumerator PlayAfter(int m)
         {
-            wingLost = null; WingTidy(); var dice = new System.Random(afterSeed == 0 ? 7 : afterSeed); afterCount = 0; MatesCome();
+            wingLost = null; WingTidy(); var dice = new System.Random(afterSeed == 0 ? 7 : afterSeed); afterCount = 0; MatesCome(); if (!suitOn && !Lab.Down && !InCar && !Inside && ShopIn == null && (suit == null || Flat(suit.transform.position - You.transform.position).magnitude > 25)) CallSuit();
             yield return m >= RaceFirst ? SkyRace(m - RaceFirst) : m == AfterRoof ? RoofCall(dice) : m == AfterSea ? SeaCall(dice) : m == AfterSnow ? SnowCall(dice) : m == AfterPlane ? PlaneCall(dice) : HoundCall(dice);
             string why = wingLost; wingLost = null; workOn = false; goalAt = null; GoalBar(-1, default); if (why != null) yield return Tell(Ines, why);
             else if (m < RaceFirst) { Save.suits.calls++; Save.suits.helped += afterCount; if (!Shooting) Save.Write(); Sfx("jingle_skill", 0.6f); Hud.Say(AfterOf(m).Name + ". " + AfterOf(m).End + (Save.suits.helped > 0 && afterCount > 0 ? ".  " + Save.suits.helped + " people so far" : ""), Hud.Gold, 4.2f); yield return PitWait(3); }
-            StoryChip(false); afterCallAt = Mathf.Max(afterCallAt, 300); if (Linked && (mateJoined || afterJoined)) link.Send("J|off", true); mateJoined = afterJoined = false; StopWing();
+            StoryChip(false); afterCallAt = Mathf.Max(afterCallAt, 300); StopWing();
         }
+
+        /// However it ended, whoever came along is told.
+        void AfterOver() { if (Linked && (mateJoined || afterJoined)) link.Send("J|off", true); mateJoined = afterJoined = raceUnder = false; }
 
         void GoalOnce(string icon, string text) { if (chipText == null || chip == null || !chip.gameObject.activeSelf || chipText.text != text) Goal(icon, text); }
 
@@ -256,7 +259,7 @@ namespace PocketPet
                 var d = to - m.At; var want = Vector3.ClampMagnitude(d * 1.7f, m.To != null ? 200 : Mathf.Max(34, suitFly.Speed + 16)) + (m.To == null && !fight ? suitFly.Vel * 0.85f : Vector3.zero); if (m.V.sqrMagnitude > 9 && (AirHit(m.At + m.V.normalized * 6) || AirHit(m.At + m.V.normalized * 14))) want += Vector3.up * 40; m.V = Vector3.MoveTowards(m.V, want, dt * (m.To != null ? 120 : 60)); var p = m.At + m.V * dt; if (AirHit(p + Vector3.up)) { p = m.At + Vector3.up * 14 * dt; m.V *= 0.8f; }
                 float floor = FlyFloor(p); bool down = p.y < floor + 0.05f && d.magnitude < 4; if (p.y < floor) { p.y = floor; m.V.y = Mathf.Max(0, m.V.y); } m.At = p; float v = m.V.magnitude; bool cruise = v > 30; float face = cruise && Flat(m.V).sqrMagnitude > 9 ? Yaw(Flat(m.V)) : fight ? Yaw(Flat(houndAt - m.At)) : suitYaw, off = Mathf.DeltaAngle(m.Yaw, face); m.Yaw = Mathf.MoveTowardsAngle(m.Yaw, face, dt * 220);
                 var s = m.S; s.transform.SetPositionAndRotation(m.At, Quaternion.Euler(0, m.Yaw, 0)); s.Now = down ? Suit.Pose.Stand : cruise ? Suit.Pose.Cruise : Suit.Pose.Hover; s.Thrust = down ? 0 : cruise ? 0.9f : 0.5f; s.Heat = down ? 0.1f : 0.4f; s.Pace = cruise ? v : 0; s.Climb = v > 3 ? Mathf.Asin(Mathf.Clamp(m.V.y / v, -1, 1)) * Mathf.Rad2Deg : 0; s.Side = cruise ? Mathf.Clamp(off * 1.4f, -55, 55) : 0; s.Open = down ? 0 : cruise ? 1 : 0.5f; s.Lean = 0; s.Dark = FlyDark; s.Aim = Mathf.MoveTowards(s.Aim, fight ? 1 : 0, dt * 3); s.Tick(dt);
-                if (fight && (m.Next -= dt) < 0) { m.Next = UnityEngine.Random.Range(2.4f, 4); MateFires(m); }
+                if (fight && (m.Next -= dt) < 0) { m.Next = UnityEngine.Random.Range(3.6f, 6.4f); MateFires(m); }
             }
         }
 

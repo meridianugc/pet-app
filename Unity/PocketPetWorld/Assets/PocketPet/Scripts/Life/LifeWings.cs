@@ -67,7 +67,7 @@ namespace PocketPet
 
         void StopWing()
         {
-            wingRun.Clear(); wingOn = 0; wingLost = null; WingTidy(); if (wingBelow) { wingBelow = false; mineBusy = false; if (InMine) CloseMine(); StartCoroutine(Curtain(0, 0.7f)); } workOn = false; if (mineUi != null) Show(mineUi, false); StoryChip(false); HangUp(); if (wingMark != null) On(wingMark.gameObject, false); if (wingChip && chip != null) { wingChip = false; At(chip, 22, 150, 430, 96); }
+            if (wingOn >= AfterFirst) AfterOver(); wingRun.Clear(); wingOn = 0; wingLost = null; WingTidy(); if (wingBelow) { wingBelow = false; mineBusy = false; if (InMine) CloseMine(); StartCoroutine(Curtain(0, 0.7f)); } workOn = false; if (mineUi != null) Show(mineUi, false); StoryChip(false); HangUp(); if (wingMark != null) On(wingMark.gameObject, false); if (wingChip && chip != null) { wingChip = false; At(chip, 22, 150, 430, 96); }
         }
 
         /// Everything a mission put in the world goes away.

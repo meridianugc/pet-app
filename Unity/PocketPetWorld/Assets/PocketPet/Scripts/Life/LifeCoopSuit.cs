@@ -38,7 +38,7 @@ namespace PocketPet
             if (p.Length < 2) return; switch (p[1])
             {
                 case "call": if (p.Length >= 5) { int m = Pi(p[2]), seed = Pi(p[3]), down = Pi(p[4]); if (m == AfterPlane || !(m >= AfterFirst && m <= AfterLast || m >= RaceFirst && m < RaceFirst + Courses.Length)) break; int until = Mathf.RoundToInt(Time.unscaledTime) + 45; Notify("matecall" + seed, MateName, m >= RaceFirst ? "Race you. " + AfterOf(m).Name + "." : m == AfterHound ? "There's a Hound loose. Come and help!" : AfterOf(m).Sub + ". Come with me!", "Fly", () => ComeAlong(m, seed, down), 12, () => !WingsOn && Linked && Time.unscaledTime < until); } break;
-                case "yes": mateJoined = true; if (WingsOn && wingOn >= RaceFirst) raceMate = 0; Hud.Say(MateName + " is coming.", Hud.Mint, 2.6f); break;
+                case "yes": mateJoined = true; if (WingsOn && wingOn >= RaceFirst) { raceMate = 0; if (raceUnder) link?.Send("J|here|0", true); } Hud.Say(MateName + " is coming.", Hud.Mint, 2.6f); break;
                 case "off": mateJoined = false; raceMate = -1; foreach (var s in souls) if (s.By == 2) SoulBack(s); break;
                 case "here": raceGo = 1; break;
                 case "ring": break;
