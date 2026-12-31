@@ -1,9 +1,4 @@
-westlook
-westla
-westroads
-westmem
-wallscanwest
+callrideswest
 wallscanwest2
-wallscanwest6
 wallscanwest7
-# west with real parked cars, downtown lighter
+# west: called cars beside parked ones, last walls
