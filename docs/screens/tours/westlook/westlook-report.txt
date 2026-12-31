@@ -1,304 +1,196 @@
-land and horizon: 16.5 s, 2195 MB held
-1700-pier-arch: draws 1195, triangles 972305, 2338 MB held, 386 pieces up (40.7 s)
-1701-ocean-ave: draws 3252, triangles 1793350, 2358 MB held, 394 pieces up (0.7 s)
-1702-ocean-shops-close: draws 4393, triangles 2493230, 2347 MB held, 427 pieces up (4.1 s)
-      / The West's land: 66 shapes, 749 draws, 506k triangles
-     City shops / Wall parts: 482 shapes, 511 draws, 301k triangles
-      / Block: 459 shapes, 417 draws, 352k triangles
-     City shops / Front: 356 shapes, 277 draws, 11k triangles
-      / Post: 234 shapes, 121 draws, -62k triangles
-      / : 210 shapes, 201 draws, 59k triangles
-      / Far block: 144 shapes, 15 draws, -35k triangles
-     LA freeway ramp / Ramp: 114 shapes, 105 draws, 29k triangles
-     LA far wide - / LA far: 100 shapes, 5 draws, 52k triangles
-     LA freeway I- / Freeway: 80 shapes, 71 draws, 57k triangles
-      / Parked cars: 63 shapes, -122 draws, 12k triangles
-     City shops / Room: 65 shapes, 56 draws, 50k triangles
-      / Promenade: 61 shapes, 55 draws, 32k triangles
-     LA far - / LA far: 50 shapes, 38 draws, 16k triangles
-     all the shadows: 401 draws, 655k triangles
-     every tree by itself: 530 more draws, 47k more triangles
-     all the trees together: 90 draws, 245k triangles
-1703-santa-monica-blvd: draws 4425, triangles 2720210, 2467 MB held, 442 pieces up (1.8 s)
-      / The West's land: 58 shapes, 616 draws, 450k triangles
-     City shops / Wall parts: 533 shapes, 571 draws, 396k triangles
-      / Block: 432 shapes, 475 draws, 362k triangles
-     City shops / Front: 363 shapes, 290 draws, -24k triangles
-      / Post: 206 shapes, 278 draws, 38k triangles
-      / : 173 shapes, 169 draws, 45k triangles
-      / Far block: 115 shapes, 109 draws, 7k triangles
-     LA freeway ramp / Ramp: 114 shapes, 108 draws, 19k triangles
-     LA freeway I- / Freeway: 90 shapes, 44 draws, 21k triangles
-     LA far wide - / LA far: 85 shapes, -61 draws, 0k triangles
-      / Parked cars: 63 shapes, 112 draws, 247k triangles
-      / Promenade: 64 shapes, 59 draws, 25k triangles
-     City shops / Room: 52 shapes, -64 draws, 31k triangles
-     LA far - / LA far: 50 shapes, 1 draws, -20k triangles
-     all the shadows: 381 draws, 721k triangles
-     every tree by itself: 532 more draws, 73k more triangles
-     all the trees together: 49 draws, 201k triangles
-1704-second-street: draws 3904, triangles 2195610, 2537 MB held, 462 pieces up (2.8 s)
-1705-park: draws 3050, triangles 1628492, 2549 MB held, 462 pieces up (0.1 s)
-1706-park-rail-view: draws 2291, triangles 1446735, 2467 MB held, 447 pieces up (2.4 s)
-1707-bridge-down: draws 1236, triangles 1040843, 2417 MB held, 423 pieces up (5.1 s)
-1708-pier-deck: draws 1136, triangles 1383965, 2395 MB held, 405 pieces up (0.2 s)
-1709-pier-park: draws 1849, triangles 1388759, 2402 MB held, 352 pieces up (0.0 s)
-1710-wheel: draws 2243, triangles 1706372, 2399 MB held, 334 pieces up (0.0 s)
-1711-pier-end: draws 344, triangles 414694, 2349 MB held, 297 pieces up (0.0 s)
-1711b-end-of-the-trail: draws 473, triangles 477920, 2350 MB held, 297 pieces up (0.0 s)
-1712-under-the-pier: draws 1231, triangles 1320882, 2367 MB held, 338 pieces up (4.1 s)
-1713-beach: draws 1575, triangles 1137320, 2358 MB held, 365 pieces up (3.1 s)
-1714-beach-towers: draws 2185, triangles 1185409, 2354 MB held, 351 pieces up (2.1 s)
-1715-pch-south: draws 2786, triangles 1613443, 2428 MB held, 373 pieces up (2.6 s)
-1716-beach-houses: draws 2099, triangles 1223051, 2341 MB held, 425 pieces up (12.1 s)
-1717-houses-from-sand: draws 2856, triangles 1408829, 2363 MB held, 413 pieces up (0.0 s)
-1718-incline: draws 2974, triangles 1608861, 2459 MB held, 439 pieces up (14.4 s)
-1719-canyon: draws 3500, triangles 2169847, 2436 MB held, 454 pieces up (3.3 s)
-1720-chautauqua: draws 2355, triangles 1284810, 2411 MB held, 492 pieces up (0.7 s)
-1721-palisades-street: draws 2594, triangles 1428204, 2399 MB held, 498 pieces up (1.3 s)
-1722-palisades-house: draws 1841, triangles 1194741, 2386 MB held, 504 pieces up (0.2 s)
-1723-sunset: draws 1138, triangles 944504, 2320 MB held, 305 pieces up (5.3 s)
-1724-road-end: draws 1495, triangles 967391, 2373 MB held, 264 pieces up (0.5 s)
-1725-tunnel-mouth: draws 1792, triangles 1330484, 2402 MB held, 324 pieces up (31.1 s)
-1726-in-the-tunnel: draws 1203, triangles 727665, 2387 MB held, 387 pieces up (9.4 s)
-1730-pier-cafe: draws 610, triangles 637906, 2361 MB held, 286 pieces up (2.2 s)
-1731-swing-ride: draws 378, triangles 399186, 2362 MB held, 285 pieces up (0.0 s)
-1800-promenade: draws 4496, triangles 2393554, 2594 MB held, 469 pieces up (21.8 s)
-     City shops / Wall parts: 752 shapes, 886 draws, 560k triangles
-     City shops / Front: 467 shapes, 554 draws, 101k triangles
-      / Block: 395 shapes, 479 draws, 361k triangles
-      / The West's land: 42 shapes, 477 draws, 341k triangles
-      / Post: 248 shapes, 408 draws, 84k triangles
-      / : 145 shapes, 189 draws, 44k triangles
-      / Far block: 117 shapes, 201 draws, 48k triangles
-     City shops / Room: 76 shapes, 160 draws, 174k triangles
-      / Parked cars: 73 shapes, 117 draws, 148k triangles
-      / Beach houses: 23 shapes, 6 draws, -29k triangles
-      / Promenade: 60 shapes, 44 draws, -36k triangles
-      / Scrub: 48 shapes, 128 draws, -41k triangles
-     City shops / Glass: 46 shapes, 86 draws, -74k triangles
-     LA far wide - / LA far: 46 shapes, 120 draws, 1k triangles
-     all the shadows: 549 draws, 650k triangles
-     every tree by itself: 584 more draws, 181k more triangles
-     all the trees together: 226 draws, 312k triangles
-1801-promenade-dino: draws 4300, triangles 2383003, 2660 MB held, 493 pieces up (2.0 s)
-     City shops / Wall parts: 725 shapes, 779 draws, 533k triangles
-      / The West's land: 48 shapes, 526 draws, 334k triangles
-      / Block: 414 shapes, 460 draws, 369k triangles
-     City shops / Front: 381 shapes, 384 draws, 53k triangles
-      / Post: 203 shapes, 283 draws, 40k triangles
-      / : 154 shapes, 154 draws, 39k triangles
-     City shops / Room: 92 shapes, 92 draws, 88k triangles
-     LA far wide - / LA far: 90 shapes, -17 draws, 40k triangles
-      / Far block: 70 shapes, 70 draws, 6k triangles
-     LA block / LA block: 63 shapes, 3 draws, -12k triangles
-      / Parked cars: 53 shapes, -7 draws, 99k triangles
-     Texas / The West's land: 5 shapes, 49 draws, 29k triangles
-      / California Ave: 45 shapes, 45 draws, 25k triangles
-     LA block / Post: 44 shapes, -16 draws, -24k triangles
-     all the shadows: 414 draws, 703k triangles
-     every tree by itself: 722 more draws, 189k more triangles
-     all the trees together: 114 draws, 276k triangles
-1802-promenade-cinema: draws 4083, triangles 2509217, 2628 MB held, 492 pieces up (0.0 s)
-1803-promenade-wilshire: draws 4285, triangles 2496922, 2666 MB held, 501 pieces up (4.3 s)
-      / Block: 537 shapes, 586 draws, 387k triangles
-     City shops / Wall parts: 536 shapes, 603 draws, 417k triangles
-      / Post: 406 shapes, 495 draws, 80k triangles
-     City shops / Front: 298 shapes, 209 draws, -51k triangles
-      / The West's land: 21 shapes, 125 draws, 200k triangles
-      / : 101 shapes, 58 draws, 4k triangles
-      / Parked cars: 83 shapes, 103 draws, 208k triangles
-     City shops / Room: 69 shapes, 24 draws, 99k triangles
-      / Scrub: 61 shapes, -45 draws, -116k triangles
-      / Casual: 10 shapes, 0 draws, -59k triangles
-      / Promenade: 59 shapes, 96 draws, 44k triangles
-     LA freeway ramp / Ramp: 55 shapes, 76 draws, 26k triangles
-     LA block / LA block: 55 shapes, 15 draws, 5k triangles
-      / I-: 51 shapes, 72 draws, 33k triangles
-     all the shadows: 532 draws, 692k triangles
-     every tree by itself: 943 more draws, 161k more triangles
-     all the trees together: 8 draws, 294k triangles
-1804-place-way-in: draws 2837, triangles 1688059, 2634 MB held, 494 pieces up (3.6 s)
-1805-place-court: draws 5388, triangles 3006323, 2628 MB held, 488 pieces up (1.8 s)
-      / The West's land: 63 shapes, 825 draws, 574k triangles
-     City shops / Wall parts: 484 shapes, 599 draws, 407k triangles
-      / Block: 480 shapes, 623 draws, 464k triangles
-     City shops / Front: 458 shapes, 461 draws, 66k triangles
-      / Post: 240 shapes, 358 draws, 108k triangles
-      / : 200 shapes, 260 draws, 93k triangles
-     LA block / LA block: 165 shapes, 182 draws, 144k triangles
-     LA block / Post: 124 shapes, 177 draws, 53k triangles
-     LA freeway ramp / Ramp: 109 shapes, 217 draws, 126k triangles
-     LA far wide - / LA far: 100 shapes, 93 draws, 103k triangles
-     City shops / Room: 86 shapes, 139 draws, 173k triangles
-      / Parked cars: 84 shapes, 144 draws, 286k triangles
-      / Far block: 82 shapes, 82 draws, 8k triangles
-     LA freeway I- / Freeway: 80 shapes, 134 draws, 73k triangles
-     all the shadows: 597 draws, 710k triangles
-     every tree by itself: 811 more draws, 209k more triangles
-     all the trees together: 150 draws, 239k triangles
-1806-place-terrace: draws 5028, triangles 2519212, 2676 MB held, 491 pieces up (1.2 s)
-     City shops / Wall parts: 566 shapes, 611 draws, 323k triangles
-      / Block: 550 shapes, 615 draws, 450k triangles
-      / The West's land: 49 shapes, 502 draws, 336k triangles
-     City shops / Front: 494 shapes, 520 draws, 79k triangles
-      / Post: 360 shapes, 450 draws, 76k triangles
-      / : 147 shapes, 171 draws, 51k triangles
-      / Parked cars: 88 shapes, 112 draws, 212k triangles
-      / Far block: 82 shapes, 106 draws, 24k triangles
-      / Beach houses: 27 shapes, 106 draws, 18k triangles
-     City shops / Room: 79 shapes, 103 draws, 151k triangles
-      / Casual: 11 shapes, 93 draws, 45k triangles
-     LA block / LA block: 64 shapes, 88 draws, 41k triangles
-      / Scrub: 63 shapes, -14 draws, -26k triangles
-      / Promenade: 59 shapes, 96 draws, 46k triangles
-     all the shadows: 452 draws, 600k triangles
-     every tree by itself: 978 more draws, 240k more triangles
-     all the trees together: 98 draws, 260k triangles
-1807-fourth-street: draws 3748, triangles 2276715, 2614 MB held, 523 pieces up (9.0 s)
-1808-fifth-street: draws 4992, triangles 2891735, 2706 MB held, 597 pieces up (11.7 s)
-     City shops / Wall parts: 459 shapes, 690 draws, 491k triangles
-      / Block: 444 shapes, 658 draws, 440k triangles
-      / Post: 276 shapes, 439 draws, 128k triangles
-     City shops / Front: 256 shapes, 444 draws, 168k triangles
-     LA block / LA block: 251 shapes, 251 draws, 97k triangles
-     LA block / Wall parts: 230 shapes, 405 draws, 265k triangles
-     LA block / Front: 178 shapes, 302 draws, 105k triangles
-     LA block / Post: 163 shapes, 308 draws, 108k triangles
-      / The West's land: 23 shapes, 328 draws, 346k triangles
-      / : 129 shapes, 313 draws, 168k triangles
-      / Parked cars: 89 shapes, 318 draws, 450k triangles
-     City shops / Room: 80 shapes, 264 draws, 229k triangles
-     LA freeway ramp / Ramp: 76 shapes, 149 draws, 101k triangles
-     LA freeway I- / Freeway: 60 shapes, 274 draws, 171k triangles
-     all the shadows: 799 draws, 927k triangles
-     every tree by itself: 911 more draws, 122k more triangles
-     all the trees together: 295 draws, 467k triangles
-1809-colorado-place: draws 5004, triangles 2501738, 2615 MB held, 507 pieces up (5.3 s)
-      / Block: 572 shapes, 539 draws, 371k triangles
-      / The West's land: 45 shapes, 430 draws, 331k triangles
-     City shops / Front: 416 shapes, 419 draws, 60k triangles
-      / Post: 346 shapes, 410 draws, 65k triangles
-     City shops / Wall parts: 293 shapes, 301 draws, 225k triangles
-      / : 181 shapes, 141 draws, 16k triangles
-     City shops / Room: 140 shapes, 132 draws, 124k triangles
-     LA block / LA block: 123 shapes, 101 draws, 38k triangles
-      / Far block: 95 shapes, 113 draws, 20k triangles
-      / bl-taxi: 18 shapes, 100 draws, 13k triangles
-      / Beach houses: 26 shapes, 97 draws, 14k triangles
-     LA block / Post: 76 shapes, 94 draws, 19k triangles
-      / Parked cars: 72 shapes, 91 draws, 212k triangles
-     LA far wide - / LA far: 68 shapes, 87 draws, 108k triangles
-     all the shadows: 477 draws, 583k triangles
-     every tree by itself: 971 more draws, 239k more triangles
-     all the trees together: 111 draws, 263k triangles
-1810-promenade-from-above: draws 4696, triangles 2427783, 2704 MB held, 501 pieces up (1.0 s)
-      / Block: 551 shapes, 530 draws, 456k triangles
+land and horizon: 16.5 s, 2211 MB held
+     FAIL  hidden behind buildings: 188 of 373 pieces, 2110 of 129600 dots differ, around 47% across, 36% up
+1700-pier-arch: draws 1179, triangles 963325, 2363 MB held, 386 pieces up (40.5 s)
+     FAIL  hidden behind buildings: 240 of 381 pieces, 558 of 129600 dots differ, around 31% across, 43% up
+1701-ocean-ave: draws 2725, triangles 1645231, 2416 MB held, 394 pieces up (0.7 s)
+     FAIL  hidden behind buildings: 259 of 410 pieces, 234 of 129600 dots differ, around 61% across, 44% up
+1702-ocean-shops-close: draws 2277, triangles 1645467, 2394 MB held, 427 pieces up (4.2 s)
+     FAIL  hidden behind buildings: 293 of 421 pieces, 124 of 129600 dots differ, around 76% across, 40% up
+1703-santa-monica-blvd: draws 4151, triangles 2884139, 2320 MB held, 442 pieces up (1.7 s)
+     FAIL  hidden behind buildings: 311 of 436 pieces, 377 of 129600 dots differ, around 29% across, 50% up
+1704-second-street: draws 3539, triangles 2219085, 2499 MB held, 462 pieces up (2.9 s)
+     FAIL  hidden behind buildings: 265 of 436 pieces, 2610 of 129600 dots differ, around 16% across, 45% up
+1705-park: draws 2882, triangles 1646843, 2475 MB held, 462 pieces up (0.1 s)
+     FAIL  hidden behind buildings: 240 of 424 pieces, 5303 of 129600 dots differ, around 75% across, 53% up
+1706-park-rail-view: draws 2262, triangles 1424548, 2432 MB held, 447 pieces up (2.3 s)
+     FAIL  hidden behind buildings: 199 of 407 pieces, 5488 of 129600 dots differ, around 52% across, 55% up
+1707-bridge-down: draws 1297, triangles 1080790, 2419 MB held, 423 pieces up (5.0 s)
+     FAIL  hidden behind buildings: 172 of 392 pieces, 201 of 129600 dots differ, around 42% across, 50% up
+1708-pier-deck: draws 1159, triangles 1447290, 2390 MB held, 405 pieces up (0.1 s)
+     FAIL  hidden behind buildings: 99 of 345 pieces, 268 of 129600 dots differ, around 49% across, 39% up
+1709-pier-park: draws 1871, triangles 1393556, 2372 MB held, 352 pieces up (0.0 s)
+     FAIL  hidden behind buildings: 43 of 331 pieces, 689 of 129600 dots differ, around 83% across, 28% up
+1710-wheel: draws 2199, triangles 1633604, 2334 MB held, 334 pieces up (0.0 s)
+     FAIL  hidden behind buildings: 15 of 297 pieces, 1615 of 129600 dots differ, around 48% across, 48% up
+1711-pier-end: draws 344, triangles 414694, 2322 MB held, 297 pieces up (0.0 s)
+     FAIL  hidden behind buildings: 16 of 297 pieces, 583 of 129600 dots differ, around 32% across, 47% up
+1711b-end-of-the-trail: draws 475, triangles 478064, 2323 MB held, 297 pieces up (0.0 s)
+     FAIL  hidden behind buildings: 126 of 331 pieces, 614 of 129600 dots differ, around 55% across, 46% up
+1712-under-the-pier: draws 1253, triangles 1342498, 2360 MB held, 338 pieces up (4.2 s)
+     FAIL  hidden behind buildings: 214 of 354 pieces, 1329 of 129600 dots differ, around 80% across, 47% up
+1713-beach: draws 1687, triangles 1195124, 2363 MB held, 365 pieces up (3.0 s)
+     FAIL  hidden behind buildings: 164 of 343 pieces, 947 of 129600 dots differ, around 13% across, 47% up
+1714-beach-towers: draws 2058, triangles 1150880, 2356 MB held, 351 pieces up (2.1 s)
+     PASS  hidden behind buildings: 184 of 363 pieces, 26 of 129600 dots differ, around 69% across, 50% up
+1715-pch-south: draws 2344, triangles 1398495, 2417 MB held, 373 pieces up (2.6 s)
+     FAIL  hidden behind buildings: 181 of 415 pieces, 390 of 129600 dots differ, around 18% across, 45% up
+1716-beach-houses: draws 1888, triangles 1218958, 2368 MB held, 425 pieces up (12.0 s)
+     FAIL  hidden behind buildings: 125 of 403 pieces, 40 of 129600 dots differ, around 35% across, 41% up
+1717-houses-from-sand: draws 2349, triangles 1297859, 2374 MB held, 413 pieces up (0.0 s)
+     FAIL  hidden behind buildings: 205 of 429 pieces, 569 of 129600 dots differ, around 88% across, 37% up
+1718-incline: draws 2268, triangles 1328121, 2463 MB held, 439 pieces up (14.3 s)
+     FAIL  hidden behind buildings: 189 of 444 pieces, 88 of 129600 dots differ, around 34% across, 36% up
+1719-canyon: draws 3176, triangles 2145842, 2456 MB held, 454 pieces up (3.2 s)
+     FAIL  hidden behind buildings: 60 of 479 pieces, 1756 of 129600 dots differ, around 59% across, 64% up
+1720-chautauqua: draws 2486, triangles 1377137, 2459 MB held, 492 pieces up (0.9 s)
+     FAIL  hidden behind buildings: 269 of 486 pieces, 203 of 129600 dots differ, around 18% across, 39% up
+1721-palisades-street: draws 2216, triangles 1331500, 2364 MB held, 498 pieces up (1.2 s)
+     FAIL  hidden behind buildings: 277 of 492 pieces, 250 of 129600 dots differ, around 39% across, 36% up
+1722-palisades-house: draws 1633, triangles 1139495, 2396 MB held, 504 pieces up (0.3 s)
+     FAIL  hidden behind buildings: 55 of 295 pieces, 1064 of 129600 dots differ, around 41% across, 46% up
+1723-sunset: draws 1134, triangles 948068, 2333 MB held, 305 pieces up (5.3 s)
+     FAIL  hidden behind buildings: 16 of 257 pieces, 309 of 129600 dots differ, around 14% across, 47% up
+1724-road-end: draws 1525, triangles 985112, 2351 MB held, 264 pieces up (0.5 s)
+     PASS  hidden behind buildings: 70 of 320 pieces, 24 of 129600 dots differ, around 51% across, 45% up
+1725-tunnel-mouth: draws 1709, triangles 1336856, 2443 MB held, 324 pieces up (31.0 s)
+     PASS  hidden behind buildings: 78 of 380 pieces, 31 of 129600 dots differ, around 81% across, 36% up
+1726-in-the-tunnel: draws 1109, triangles 709161, 2395 MB held, 387 pieces up (9.3 s)
+     FAIL  hidden behind buildings: 8 of 284 pieces, 2492 of 129600 dots differ, around 69% across, 45% up
+1730-pier-cafe: draws 610, triangles 637906, 2368 MB held, 286 pieces up (2.2 s)
+     FAIL  hidden behind buildings: 15 of 283 pieces, 2226 of 129600 dots differ, around 37% across, 34% up
+1731-swing-ride: draws 379, triangles 399258, 2366 MB held, 285 pieces up (0.0 s)
+     FAIL  hidden behind buildings: 324 of 445 pieces, 142 of 129600 dots differ, around 45% across, 48% up
+1800-promenade: draws 3713, triangles 2162400, 2539 MB held, 469 pieces up (21.6 s)
+     FAIL  hidden behind buildings: 361 of 464 pieces, 206 of 129600 dots differ, around 46% across, 39% up
+1801-promenade-dino: draws 3644, triangles 2177980, 2593 MB held, 493 pieces up (2.4 s)
+     FAIL  hidden behind buildings: 365 of 462 pieces, 144 of 129600 dots differ, around 44% across, 49% up
+1802-promenade-cinema: draws 3217, triangles 2259969, 2595 MB held, 492 pieces up (0.1 s)
+     FAIL  hidden behind buildings: 325 of 468 pieces, 57 of 129600 dots differ, around 51% across, 61% up
+1803-promenade-wilshire: draws 3208, triangles 2117157, 2578 MB held, 501 pieces up (4.0 s)
+     FAIL  hidden behind buildings: 330 of 464 pieces, 272 of 129600 dots differ, around 52% across, 27% up
+1804-place-way-in: draws 2462, triangles 1574821, 2633 MB held, 494 pieces up (3.5 s)
+     FAIL  hidden behind buildings: 395 of 463 pieces, 110 of 129600 dots differ, around 69% across, 43% up
+1805-place-court: draws 4146, triangles 2603448, 2634 MB held, 488 pieces up (1.6 s)
+     FAIL  hidden behind buildings: 376 of 465 pieces, 230 of 129600 dots differ, around 43% across, 43% up
+1806-place-terrace: draws 4307, triangles 2434641, 2669 MB held, 491 pieces up (1.0 s)
+     City shops / Wall parts: 566 shapes, 599 draws, 316k triangles
+      / Block: 540 shapes, 581 draws, 429k triangles
+     City shops / Front: 494 shapes, 496 draws, 63k triangles
+      / The West's land: 48 shapes, 487 draws, 340k triangles
+      / Post: 300 shapes, 370 draws, 57k triangles
+      / palm: 66 shapes, 240 draws, 114k triangles
+      / Parked cars: 88 shapes, 26 draws, 168k triangles
+      / Far block: 82 shapes, -7 draws, -29k triangles
+     City shops / Room: 79 shapes, 94 draws, 146k triangles
+      / Promenade: 59 shapes, 81 draws, 38k triangles
+     City shops / Glass: 48 shapes, 11 draws, -10k triangles
+     LA block / palm: 14 shapes, 69 draws, 37k triangles
+      / bl-taxi: 9 shapes, -26 draws, -14k triangles
+      / bl-suv-lo: 9 shapes, 79 draws, 23k triangles
+     all the shadows: 522 draws, 645k triangles
+     every tree by itself: 658 more draws, 66k more triangles
+     all the trees together: 424 draws, 438k triangles
+     FAIL  hidden behind buildings: 415 of 490 pieces, 447 of 129600 dots differ, around 74% across, 30% up
+1807-fourth-street: draws 3141, triangles 2133330, 2670 MB held, 523 pieces up (8.5 s)
+     FAIL  hidden behind buildings: 443 of 563 pieces, 348 of 129600 dots differ, around 72% across, 56% up
+1808-fifth-street: draws 4008, triangles 2568062, 2611 MB held, 597 pieces up (11.1 s)
+     FAIL  hidden behind buildings: 331 of 481 pieces, 75 of 129600 dots differ, around 46% across, 45% up
+1809-colorado-place: draws 4257, triangles 2562759, 2616 MB held, 507 pieces up (5.1 s)
+      / Block: 540 shapes, 596 draws, 412k triangles
+     City shops / Front: 427 shapes, 356 draws, 11k triangles
+      / The West's land: 44 shapes, 441 draws, 347k triangles
+     City shops / Wall parts: 314 shapes, 347 draws, 257k triangles
+      / Post: 282 shapes, 380 draws, 81k triangles
+      / palm: 71 shapes, 279 draws, 133k triangles
+      / Grown: 135 shapes, 209 draws, 239k triangles
+     City shops / Room: 128 shapes, 132 draws, 124k triangles
+      / Far block: 95 shapes, 119 draws, 24k triangles
+      / bl-taxi: 18 shapes, 140 draws, 41k triangles
+      / Parked cars: 72 shapes, 123 draws, 237k triangles
+     LA block / LA block: 57 shapes, 108 draws, 60k triangles
+     LA block / palm: 19 shapes, 87 draws, 52k triangles
+     Texas / The West's land: 5 shapes, 85 draws, 40k triangles
+     all the shadows: 594 draws, 674k triangles
+     every tree by itself: 480 more draws, -133k more triangles
+     all the trees together: 474 draws, 565k triangles
+     FAIL  hidden behind buildings: 0 of 475 pieces, 223 of 129600 dots differ, around 2% across, 75% up
+1810-promenade-from-above: draws 5165, triangles 2820134, 2632 MB held, 501 pieces up (0.6 s)
+      / Block: 551 shapes, 602 draws, 488k triangles
       / The West's land: 51 shapes, 546 draws, 358k triangles
      City shops / Wall parts: 413 shapes, 419 draws, 166k triangles
-     City shops / Front: 338 shapes, 338 draws, 39k triangles
+     City shops / Front: 338 shapes, 264 draws, 6k triangles
       / Post: 333 shapes, 385 draws, 54k triangles
-      / : 185 shapes, 89 draws, -6k triangles
+      / : 185 shapes, 183 draws, 45k triangles
+     Westwood campus / Grown: 174 shapes, 172 draws, 208k triangles
+      / palm: 53 shapes, 166 draws, 78k triangles
+     LA block / palm: 42 shapes, 30 draws, 5k triangles
      LA block / LA block: 122 shapes, 120 draws, 57k triangles
-      / Far block: 95 shapes, 72 draws, -1k triangles
-     LA far wide - / LA far: 91 shapes, 68 draws, 116k triangles
-     LA block / Post: 84 shapes, 61 draws, -1k triangles
-      / bl-taxi: 18 shapes, -13 draws, -58k triangles
-      / Parked cars: 65 shapes, 49 draws, 166k triangles
-      / Promenade: 59 shapes, 47 draws, 20k triangles
-      / Santa Monica Blvd: 50 shapes, 34 draws, 7k triangles
-     all the shadows: 261 draws, 570k triangles
-     every tree by itself: 979 more draws, 108k more triangles
-     all the trees together: 47 draws, 372k triangles
-1811-night-promenade: draws 4956, triangles 2452108, 2613 MB held, 502 pieces up (0.9 s)
-     City shops / Wall parts: 768 shapes, 810 draws, 550k triangles
-     City shops / Front: 495 shapes, 471 draws, 64k triangles
-      / Block: 479 shapes, 528 draws, 438k triangles
-      / The West's land: 42 shapes, 393 draws, 303k triangles
-      / Post: 276 shapes, 265 draws, -43k triangles
-      / : 149 shapes, 145 draws, 35k triangles
-     City lamp light / Glare: 143 shapes, 141 draws, 0k triangles
-      / Bulb: 138 shapes, 136 draws, 21k triangles
-      / Far block: 95 shapes, 23 draws, -51k triangles
-      / bl-taxi: 18 shapes, -90 draws, -125k triangles
-     City shops / Room: 76 shapes, -122 draws, 24k triangles
-      / Parked cars: 75 shapes, -39 draws, 49k triangles
-      / Beach houses: 23 shapes, -136 draws, -150k triangles
-      / Promenade: 63 shapes, -85 draws, -79k triangles
-     all the shadows: 483 draws, 722k triangles
-     every tree by itself: 679 more draws, 135k more triangles
-     all the trees together: 129 draws, 259k triangles
-1727-night-ocean-ave: draws 4320, triangles 2114347, 2683 MB held, 472 pieces up (0.0 s)
-      / Block: 448 shapes, 478 draws, 353k triangles
-      / The West's land: 41 shapes, 383 draws, 301k triangles
-      / Post: 315 shapes, 395 draws, 55k triangles
-     City shops / Wall parts: 290 shapes, 324 draws, 253k triangles
-     City shops / Front: 224 shapes, 148 draws, -14k triangles
-     City lamp light / Glare: 160 shapes, 156 draws, -4k triangles
-      / Bulb: 157 shapes, 25 draws, -41k triangles
-      / : 140 shapes, 130 draws, 25k triangles
-      / Far block: 101 shapes, -22 draws, -54k triangles
-      / Beach houses: 27 shapes, 78 draws, -4k triangles
-      / bl-taxi: 18 shapes, 78 draws, -1k triangles
-      / Scrub: 81 shapes, 13 draws, -34k triangles
-      / Parked cars: 62 shapes, 86 draws, 186k triangles
-     City shops / Room: 63 shapes, 59 draws, 69k triangles
-     all the shadows: 484 draws, 608k triangles
-     every tree by itself: 937 more draws, 253k more triangles
-     all the trees together: 130 draws, 261k triangles
-1760-carousel-hall: draws 1015, triangles 907395, 2623 MB held, 405 pieces up (0.2 s)
-1761-carousel-inside: draws 1222, triangles 1182881, 2571 MB held, 404 pieces up (0.0 s)
-1762-arcade: draws 2741, triangles 1630138, 2567 MB held, 404 pieces up (0.0 s)
-1763-arcade-inside: draws 3202, triangles 1811840, 2574 MB held, 404 pieces up (0.0 s)
-1764-pier-shops: draws 1376, triangles 1309176, 2555 MB held, 400 pieces up (0.0 s)
-1765-ship-and-cups: draws 1329, triangles 1245301, 2510 MB held, 377 pieces up (0.0 s)
-1766-ride-court: draws 4317, triangles 2553436, 2550 MB held, 340 pieces up (0.0 s)
-      / The West's land: 69 shapes, 770 draws, 552k triangles
-      / Post: 318 shapes, 335 draws, 41k triangles
-      / Block: 245 shapes, 238 draws, 109k triangles
-      / Far block: 196 shapes, 192 draws, 6k triangles
-      / : 180 shapes, 174 draws, 40k triangles
-      / Scrub: 125 shapes, 107 draws, 5k triangles
-     LA freeway ramp / Ramp: 114 shapes, 97 draws, 13k triangles
-     LA far wide - / LA far: 86 shapes, 68 draws, 90k triangles
-      / bl-taxi: 18 shapes, 65 draws, -8k triangles
-     LA freeway I- / Freeway: 65 shapes, 47 draws, 31k triangles
-      / Pacific Coast Hwy: 55 shapes, 39 draws, 2k triangles
-      / Casual: 9 shapes, 85 draws, 47k triangles
-      / Beach: 53 shapes, 18 draws, -7k triangles
-     LA far - / LA far: 50 shapes, 15 draws, -6k triangles
-     all the shadows: 320 draws, 531k triangles
-     every tree by itself: 758 more draws, 282k more triangles
-     all the trees together: -16 draws, 64k triangles
-1767-muscle-beach: draws 2821, triangles 1836487, 2529 MB held, 348 pieces up (1.9 s)
-1768-shore-camps: draws 2223, triangles 1199185, 2485 MB held, 387 pieces up (9.2 s)
-1769-dunes-path: draws 1947, triangles 1041812, 2475 MB held, 400 pieces up (9.1 s)
-1770-beach-washrooms: draws 1431, triangles 1121058, 2420 MB held, 413 pieces up (0.2 s)
-1771-canyon-corner: draws 3598, triangles 1986734, 2493 MB held, 444 pieces up (4.0 s)
-1772-canyon-shops: draws 2656, triangles 1587763, 2469 MB held, 461 pieces up (0.9 s)
-1773-ocean-ave-curb: draws 3700, triangles 1858741, 2568 MB held, 409 pieces up (18.9 s)
-1774-fourth-street-shops: draws 4294, triangles 2342730, 2723 MB held, 527 pieces up (20.4 s)
-     City shops / Wall parts: 595 shapes, 675 draws, 382k triangles
-      / The West's land: 44 shapes, 490 draws, 331k triangles
-      / Block: 381 shapes, 473 draws, 333k triangles
-     City shops / Front: 305 shapes, 280 draws, -38k triangles
-      / Post: 218 shapes, 367 draws, 46k triangles
-      / : 150 shapes, 119 draws, -10k triangles
-     LA block / LA block: 116 shapes, 4 draws, -10k triangles
-      / Parked cars: 98 shapes, 142 draws, 262k triangles
-      / Far block: 95 shapes, 98 draws, 6k triangles
-     LA block / Post: 74 shapes, 16 draws, -73k triangles
-     City shops / Room: 73 shapes, 57 draws, 85k triangles
-     LA far wide - / LA far: 68 shapes, 95 draws, 89k triangles
-     Texas / The West's land: 5 shapes, 27 draws, 6k triangles
-      / Scrub: 53 shapes, -41 draws, -45k triangles
-     all the shadows: 431 draws, 557k triangles
-     every tree by itself: 878 more draws, 226k more triangles
-     all the trees together: 119 draws, 242k triangles
-1775-second-street-corner: draws 3515, triangles 2039514, 2676 MB held, 514 pieces up (0.1 s)
-1776-night-arcade: draws 2623, triangles 1750255, 2527 MB held, 410 pieces up (1.8 s)
-1728-night-pier: draws 1223, triangles 1353803, 2505 MB held, 404 pieces up (0.0 s)
-1729-night-pch: draws 3252, triangles 1733731, 2549 MB held, 403 pieces up (3.6 s)
+      / Far block: 95 shapes, 93 draws, 8k triangles
+     LA far wide - / LA far: 91 shapes, 89 draws, 126k triangles
+     LA block / Post: 84 shapes, 82 draws, 8k triangles
+      / bl-taxi: 18 shapes, 1 draws, -52k triangles
+     all the shadows: 343 draws, 632k triangles
+     every tree by itself: 542 more draws, -233k more triangles
+     all the trees together: 534 draws, 760k triangles
+     FAIL  hidden behind buildings: 345 of 476 pieces, 42 of 129600 dots differ, around 61% across, 53% up
+1811-night-promenade: draws 3936, triangles 2187581, 2693 MB held, 502 pieces up (0.8 s)
+     FAIL  hidden behind buildings: 302 of 449 pieces, 473 of 129600 dots differ, around 30% across, 40% up
+1727-night-ocean-ave: draws 3643, triangles 1988151, 2616 MB held, 472 pieces up (0.0 s)
+     FAIL  hidden behind buildings: 171 of 392 pieces, 57 of 129600 dots differ, around 52% across, 69% up
+1760-carousel-hall: draws 1187, triangles 988223, 2555 MB held, 405 pieces up (0.2 s)
+     FAIL  hidden behind buildings: 173 of 391 pieces, 103 of 129600 dots differ, around 51% across, 47% up
+1761-carousel-inside: draws 1356, triangles 1249091, 2511 MB held, 404 pieces up (0.0 s)
+     PASS  hidden behind buildings: 173 of 391 pieces, 29 of 129600 dots differ, around 58% across, 43% up
+1762-arcade: draws 2720, triangles 1692870, 2565 MB held, 404 pieces up (0.0 s)
+     FAIL  hidden behind buildings: 178 of 391 pieces, 92 of 129600 dots differ, around 51% across, 66% up
+1763-arcade-inside: draws 3091, triangles 1895661, 2603 MB held, 404 pieces up (0.0 s)
+     FAIL  hidden behind buildings: 169 of 388 pieces, 605 of 129600 dots differ, around 55% across, 45% up
+1764-pier-shops: draws 1484, triangles 1359910, 2538 MB held, 400 pieces up (0.0 s)
+     FAIL  hidden behind buildings: 147 of 366 pieces, 608 of 129600 dots differ, around 78% across, 36% up
+1765-ship-and-cups: draws 1353, triangles 1259981, 2518 MB held, 377 pieces up (0.0 s)
+     FAIL  hidden behind buildings: 95 of 333 pieces, 242 of 129600 dots differ, around 40% across, 45% up
+1766-ride-court: draws 4228, triangles 2595795, 2524 MB held, 340 pieces up (0.0 s)
+      / The West's land: 69 shapes, 775 draws, 556k triangles
+      / palm: 150 shapes, 451 draws, 214k triangles
+      / Post: 318 shapes, 340 draws, 46k triangles
+      / Block: 245 shapes, 244 draws, 114k triangles
+      / Far block: 196 shapes, 194 draws, 9k triangles
+      / Scrub: 125 shapes, 124 draws, 15k triangles
+      / : 120 shapes, 121 draws, 28k triangles
+      / bl-taxi: 18 shapes, 81 draws, 1k triangles
+     LA far wide - / LA far: 58 shapes, 58 draws, 78k triangles
+      / Beach: 53 shapes, 52 draws, 13k triangles
+     LA far - / LA far: 50 shapes, 31 draws, 3k triangles
+      / Pacific Coast Hwy: 50 shapes, 12 draws, -11k triangles
+      / Shore: 42 shapes, 5 draws, -12k triangles
+      / Ocean Ave: 41 shapes, 4 draws, -7k triangles
+     all the shadows: 278 draws, 509k triangles
+     every tree by itself: 262 more draws, 16k more triangles
+     all the trees together: 486 draws, 333k triangles
+     FAIL  hidden behind buildings: 106 of 341 pieces, 780 of 129600 dots differ, around 23% across, 43% up
+1767-muscle-beach: draws 2719, triangles 1807804, 2470 MB held, 348 pieces up (1.9 s)
+     FAIL  hidden behind buildings: 232 of 378 pieces, 743 of 129600 dots differ, around 24% across, 47% up
+1768-shore-camps: draws 2084, triangles 1151988, 2475 MB held, 387 pieces up (9.2 s)
+     FAIL  hidden behind buildings: 101 of 391 pieces, 416 of 129600 dots differ, around 12% across, 48% up
+1769-dunes-path: draws 1739, triangles 980787, 2412 MB held, 400 pieces up (9.2 s)
+     FAIL  hidden behind buildings: 119 of 404 pieces, 882 of 129600 dots differ, around 79% across, 47% up
+1770-beach-washrooms: draws 1285, triangles 1025622, 2422 MB held, 413 pieces up (0.2 s)
+     FAIL  hidden behind buildings: 129 of 434 pieces, 42 of 129600 dots differ, around 37% across, 58% up
+1771-canyon-corner: draws 3549, triangles 2237844, 2509 MB held, 444 pieces up (4.0 s)
+     FAIL  hidden behind buildings: 126 of 450 pieces, 290 of 129600 dots differ, around 34% across, 46% up
+1772-canyon-shops: draws 2596, triangles 1564562, 2435 MB held, 461 pieces up (0.9 s)
+     FAIL  hidden behind buildings: 235 of 394 pieces, 700 of 129600 dots differ, around 44% across, 53% up
+1773-ocean-ave-curb: draws 2971, triangles 1623925, 2589 MB held, 409 pieces up (18.9 s)
+     FAIL  hidden behind buildings: 400 of 499 pieces, 235 of 129600 dots differ, around 63% across, 51% up
+1774-fourth-street-shops: draws 3706, triangles 2345499, 2648 MB held, 527 pieces up (19.9 s)
+     FAIL  hidden behind buildings: 323 of 485 pieces, 78 of 129600 dots differ, around 58% across, 43% up
+1775-second-street-corner: draws 3179, triangles 2040565, 2654 MB held, 514 pieces up (0.1 s)
+     FAIL  hidden behind buildings: 173 of 395 pieces, 45 of 129600 dots differ, around 29% across, 47% up
+1776-night-arcade: draws 3091, triangles 2009224, 2528 MB held, 410 pieces up (1.7 s)
+     FAIL  hidden behind buildings: 171 of 391 pieces, 217 of 129600 dots differ, around 39% across, 47% up
+1728-night-pier: draws 1187, triangles 1376563, 2498 MB held, 404 pieces up (0.0 s)
+     PASS  hidden behind buildings: 200 of 389 pieces, 11 of 129600 dots differ, around 77% across, 59% up
+1729-night-pch: draws 2949, triangles 1568369, 2587 MB held, 403 pieces up (3.6 s)
 PASS  walk down the pier: 357 m, 0 blocked steps, biggest step up or down 0.26 m, ends at height 7.0
 PASS  walk the footbridge: 110 m, 0 blocked steps, biggest step up or down 0.28 m, ends at height 0.0
 PASS  walk the Promenade: 282 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
