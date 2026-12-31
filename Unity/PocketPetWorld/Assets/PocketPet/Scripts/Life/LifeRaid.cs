@@ -71,7 +71,7 @@ namespace PocketPet
                 case "bl-wagon": case "bl-luxe": case "bl-trail": case "bl-hauler": return 4;
                 case "bl-hatch": case "bl-tuner-r": case "bl-v8": return 3;
                 case "van": return 7;
-                default: return 1;
+                default: return Mathf.Max(1, m.Seats - 1);
             }
         }
 

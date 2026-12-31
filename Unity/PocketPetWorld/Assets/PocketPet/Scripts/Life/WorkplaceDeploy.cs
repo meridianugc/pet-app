@@ -312,7 +312,7 @@ namespace PocketPet
                 ArmyKit.Tint(m, "#B49A6C", 0.75f);
             }
             // A canvas cover over the bed and a jerry can on the back.
-            Shapes.Box(h, V(0, 2.1f, -1.4f), V(2.1f, 0.06f, 2.6f), tanCanvasM, "Bed cover");
+            Shapes.RoundedBox(h, V(0, 1.62f, -1.75f), V(1.9f, 0.95f, 2.1f), tanCanvasM, "Bed cover");
             Shapes.Box(h, V(0.9f, 0.9f, -2.75f), V(0.2f, 0.45f, 0.3f), Shapes.Mat(Shapes.Hex("#4E5B3A"), 0.3f), "Jerry can");
             Block(at, yaw, V(2.4f, 2, 5.4f));
         }

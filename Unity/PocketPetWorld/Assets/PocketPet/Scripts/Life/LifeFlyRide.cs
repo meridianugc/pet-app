@@ -8,7 +8,7 @@ namespace PocketPet
     /// flight, from takeoff to wherever they put it down.
     public partial class Life
     {
-        Transform matePlane; Skylark mateSky; int matePlaneKind = -1; Vector3 matePlaneAt, matePlaneV; float matePlaneYaw, matePlanePitch, matePlaneBank, matePlaneRpm, matePlaneHeard; Avatar matePilot, mateBeside; bool mateRides;
+        Transform matePlane; Skylark mateSky; int matePlaneKind = -1; string matePlaneId = ""; Vector3 matePlaneAt, matePlaneV; float matePlaneYaw, matePlanePitch, matePlaneBank, matePlaneRpm, matePlaneHeard; Avatar matePilot, mateBeside; bool mateRides;
         bool flyRide; Button rideButton, rideDoor; RectTransform rideUi; Vector3 rideLast;
         const int PlaneKind = 300, RideKind = 400;
 
@@ -20,7 +20,14 @@ namespace PocketPet
         {
             if (flyRide) return "|" + RideKind + "|0|0|0|0|0|0|0";
             if (!InPlane || flyBail || flyCrashed || fieldPlane == null || flyer == null) return null;
-            var p = flyer.Pos; return "|" + (PlaneKind + (PlaneBig ? 3 : PlaneDark ? 2 : PlaneTwin ? 1 : 0)) + "|" + F(p.x) + "|" + F(p.z) + "|" + F(flyer.Yaw) + "|" + F(p.y) + "|" + F(flyer.Pitch) + "|" + F(flyer.Bank) + "|" + F(flySky.Rpm);
+            var p = flyer.Pos; return "|" + (PlaneKind + (PlaneBig ? 3 : PlaneDark ? 2 : PlaneTwin ? 1 : 0)) + "|" + F(p.x) + "|" + F(p.z) + "|" + F(flyer.Yaw) + "|" + F(p.y) + "|" + F(flyer.Pitch) + "|" + F(flyer.Bank) + "|" + F(flySky.Rpm) + (PlaneBig ? PlaneLook() : "");
+        }
+
+        /// Which one, and in whose colors, so it's really yours they see.
+        string PlaneLook() { var paint = flight != null ? flight.Paint : Jet.MapleAir; return "|" + flySky.Air.S.Id + "|" + paint.Body + "|" + paint.Tail + "|" + paint.Stripe + "|" + paint.Engine; }
+        static Jet.Livery LookHeard(string[] p, out AirSpec spec)
+        {
+            spec = AirSpec.Medium; if (p.Length < 24) return Jet.MapleAir; var s = AirSpec.Of(p[19]); if (s != null) spec = s; string C(int i, string or) => p[i].Length == 7 && ColorUtility.TryParseHtmlString(p[i], out _) ? p[i] : or; return new Jet.Livery { Name = "", Body = C(20, "#F4F5F7"), Tail = C(21, "#C8372D"), Stripe = C(22, "#C8372D"), Engine = C(23, "#E8EAEE") };
         }
 
         /// True if they're in the air (or beside you), so there's no car and nobody on foot to show.
@@ -28,9 +35,9 @@ namespace PocketPet
         {
             mateRides = kind == RideKind; if (kind < PlaneKind || kind >= RideKind || p.Length < 19) { MatePlaneGone(); return mateRides; }
             var at = new Vector3(Pf(p[12]), Pf(p[15]), Pf(p[13])); float since = Mathf.Clamp(Time.unscaledTime - matePlaneHeard, 0.05f, 1);
-            if (matePlane == null || matePlaneKind != kind)
+            if (matePlane == null || matePlaneKind != kind || matePlaneId != (p.Length > 19 ? p[19] : ""))
             {
-                MatePlaneGone(); matePlaneKind = kind; mateSky = kind == PlaneKind + 3 ? Skylark.Build(transform, at, Pf(p[14]), AirSpec.Medium, Jet.MapleAir) : Skylark.Build(transform, at, Pf(p[14]), null, kind == PlaneKind + 1, kind == PlaneKind + 2); matePlane = mateSky.transform; matePlaneV = Vector3.zero; mateSky.enabled = true;
+                MatePlaneGone(); matePlaneKind = kind; matePlaneId = p.Length > 19 ? p[19] : ""; var look = LookHeard(p, out var spec); mateSky = kind == PlaneKind + 3 ? Skylark.Build(transform, at, Pf(p[14]), spec, look) : Skylark.Build(transform, at, Pf(p[14]), null, kind == PlaneKind + 1, kind == PlaneKind + 2); matePlane = mateSky.transform; matePlaneV = Vector3.zero; mateSky.enabled = true;
                 if (mate != null) matePilot = Seated(mate.Model, mate.Skin, mate.Hair, mate.Top, mate.Bottom, matePlane, -0.262f);
             }
             else if ((at - matePlaneAt).sqrMagnitude < 200 * 200) matePlaneV = Vector3.Lerp(matePlaneV, (at - matePlaneAt) / since, 0.5f); else matePlaneV = Vector3.zero;

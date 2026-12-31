@@ -10,7 +10,7 @@ namespace PocketPet
     /// stops at the ones thicker than that.
     public static class MeshThin
     {
-        const float Dot = 0.000919f;            // how big a dot of the screen is a meter away (driving lens, 1206 rows)
+        public const float Dot = 0.000919f;            // how big a dot of the screen is a meter away (driving lens, 1206 rows)
         const float Unseen = 0.4f, UnseenShade = 0.7f, Step = 1.7f;
         const int Levels = 5, Least = 600;      // corners, so 200 triangles
 
@@ -60,7 +60,7 @@ namespace PocketPet
 
         /// How thick: the middle one of its three sides. A long bar still shows as a faint line where a knob that thick is
         /// gone (the red bands of a hotel across town), so it counts as up to two and a half times thicker.
-        static float Size(Vector3 s)
+        public static float Size(Vector3 s)
         {
             float longest = Mathf.Max(s.x, Mathf.Max(s.y, s.z)), middle = s.x + s.y + s.z - longest - Mathf.Min(s.x, Mathf.Min(s.y, s.z));
             return middle * Mathf.Clamp(Mathf.Sqrt(longest / Mathf.Max(middle, 0.0001f)) * 0.5f, 1, 2.5f);
@@ -73,6 +73,9 @@ namespace PocketPet
             while (lo < hi) { int mid = (lo + hi) / 2; if (pieces[mid].size >= size) lo = mid + 1; else hi = mid; }
             return lo == 0 ? 0 : pieces[lo - 1].to;
         }
+
+        /// The lists a big thing was sorted in go back to a small size.
+        public static void Slim() { sorted.Clear(); if (sorted.Capacity > 8000) sorted.Capacity = 8000; joined.Clear(); if (joined.Capacity > 4200) joined.Capacity = 4200; pieces.Clear(); if (pieces.Capacity > 4000) pieces.Capacity = 4000; }
 
         static readonly List<MeshLodRange> ranges = new List<MeshLodRange>();
 

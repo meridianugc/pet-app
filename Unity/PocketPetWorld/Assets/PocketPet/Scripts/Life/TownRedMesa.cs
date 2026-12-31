@@ -102,23 +102,15 @@ namespace PocketPet
             var g = new GameObject(name).transform; g.SetParent(holder, false); g.position = c;
             Look.Ground(holder, Rect.MinMaxRect(c.x - 34, c.z - 40, c.x + 30, c.z + 5), 0.008f, Surf.Get("asphalt", "#3A3C3F"), "Truck stop lot");
             string[] cabs = { "#2D6CDF", "#C8322E", "#F4F1EA", "#2F7A4B" };
-            for (int i = 0; i < 4; i++) Semi(g, V(-6 + i * 6.5f, 0, -30), 0, cabs[i], i);
+            for (int i = 0; i < 4; i++) Semi(g, V(-6 + i * 6.5f, 0, -30), 0, cabs[i]);
             gasPlans.Add((c, 180, GasLayout.Truck, snow ? GasMesa : GasTruck, name));
         }
 
-        /// A parked semi: cab with sleeper, a long box trailer, wheels.
-        void Semi(Transform g, Vector3 at, float yaw, string hex, int seed)
+        /// A parked semi.
+        void Semi(Transform g, Vector3 at, float yaw, string hex)
         {
-            var t = new GameObject("Semi").transform; t.SetParent(g, false); t.localPosition = at; t.localRotation = Quaternion.Euler(0, yaw, 0);
-            var k = new Kit(); var paint = Shapes.Mat(Shapes.Hex(hex), 0.7f); var box = Shapes.Mat(Shapes.Hex(seed % 2 == 0 ? "#E9ECEF" : "#C9CDD0"), 0.4f); var tyre = Shapes.Mat(Shapes.Hex("#1B1B1B"), 0.2f); var chrome = Shapes.Mat(Shapes.Hex("#D9DEE3"), 0.9f); var glass = Shapes.Mat(Shapes.Hex("#1E2A33"), 0.9f);
-            k.Box(paint, V(0, 1.9f, 6.6f), V(2.5f, 2.2f, 2.4f)); k.Box(paint, V(0, 2.3f, 4.4f), V(2.5f, 3.0f, 2.2f)); k.Box(paint, V(0, 1.25f, 8.3f), V(2.4f, 1.1f, 1.2f));
-            k.Box(glass, V(0, 2.6f, 7.82f), V(2.2f, 0.9f, 0.04f)); k.Box(chrome, V(0, 1.2f, 8.92f), V(1.4f, 0.9f, 0.04f));
-            foreach (int e in new[] { -1, 1 }) k.Tube(chrome, V(e * 1.15f, 1.4f, 5.6f), V(e * 1.15f, 4.4f, 5.6f), 0.09f, 8);
-            k.Box(box, V(0, 2.4f, -3.2f), V(2.55f, 2.9f, 13.6f), 0, 0.5f, true, true);
-            k.Box(Shapes.Mat(Shapes.Hex("#2B2D30"), 0.4f), V(0, 0.8f, 1.5f), V(1.0f, 0.3f, 14));
-            foreach (var z in new[] { 7.4f, 4.2f, 3.0f, -7.8f, -9.0f }) foreach (int e in new[] { -1, 1 }) k.Tube(tyre, V(e * 1.0f, 0.52f, z), V(e * 1.3f, 0.52f, z), 0.52f, 12);
-            k.Build(t, "Semi", true, true);
-            Solids.Add(new Rect(g.position.x + at.x - 1.4f, g.position.z + at.z - 10.2f, 2.8f, 19.4f));
+            ParkedCars.Put("bl-semi", g.position + at + Quaternion.Euler(0, yaw, 0) * V(0, 0, 4.9f), yaw, hex, g);
+            Solids.Add(new Rect(g.position.x + at.x - 1.4f, g.position.z + at.z - 4.9f, 2.8f, 13.8f));
         }
 
         IEnumerator RedMesaNear(Transform holder)

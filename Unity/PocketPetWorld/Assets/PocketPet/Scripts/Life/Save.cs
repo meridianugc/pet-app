@@ -235,7 +235,7 @@ namespace PocketPet
         public int bowlUps, bowlUpEarned, cinemaFilm = -1, cinemaSince, cinemaWatched, truckEarned;
         public List<string> trucks = new List<string>();
         public int casinoWashDay = -1, casinoWashed, casinoWon, casinoLost, casinoHands, whaleDay = -1;
-        public int fieldTier, fieldFlights, fieldEarned, fieldJumps, fieldRuns, fieldLeaseDay = -1, planeBackDay, kestrelBackDay, linerBackDay, stripsSeen, bridgeDay = -1, bridgeCount; public List<int> bridges = new List<int>(); public float planeFuel = 1;   // planeBackDay: wrecked, and back from the shop on this day
+        public TowerJob tower = new TowerJob(); public int fieldTier, fieldFlights, fieldEarned, fieldJumps, fieldRuns, fieldLeaseDay = -1, planeBackDay, kestrelBackDay, linerBackDay, stripsSeen, bridgeDay = -1, bridgeCount; public List<int> bridges = new List<int>(); public float planeFuel = 1; public List<OwnedPlane> planes = new List<OwnedPlane>(); public AirlineSave airline = new AirlineSave(); public List<string> planesSeen = new List<string>(); public List<LostFound> lost = new List<LostFound>(); public List<LandBest> landBest = new List<LandBest>(); public int planeRatings, pilotMedals, rumorDay, landings, butters;   // planeBackDay: wrecked, and back from the shop on this day
         public int hounds;        // how many of Dray's walking machines you've put down
         public float suitBest;    // the quickest you have hit all nine practice targets in the suit, in seconds
         public int motelTier, motelNight = -1, repairJobs, repairEarned, chopCar = -1, chopPay, chopParts, boosts, chopEarned;   // "spot,menu,wrap" per food truck you own
@@ -281,6 +281,7 @@ namespace PocketPet
         public bool suppressor, bulletCamOff;
         // Your own buttons (Thumbs): left-handed, and each spot that was moved or resized.
         public float steerTune;         // how quick the steering is: -1 calm, 0 as it comes, 1 quick
+        public int driveHelp = 1; public bool paddles;      // 0 easy, 1 normal, 2 real; shifting for yourself
         public bool lefty; public List<string> thumbs = new List<string>();
         public float snipeLongest;
         // The Army: 0 civilian, 1 signed up (boot camp next), 2 graduated boot camp. Your route

@@ -1,0 +1,37 @@
+26 fine, 8 wrong
+ok     a car finds a way to every spot: 171 spots, 82 by street, 89 over open ground, 0 with none; slowest search 265 ms at (-790.00, 0.00, -26.00) The Woods
+ok     car to Main Street: Wagon stopped 3 m away after 90 m and 9 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to your yard: Skyline GT-R R34 stopped 4 m away after 90 m and 15 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle: not on it
+ok       mountain bike
+ok     car to Palm Shores pier: Skyline GT-R R34 stopped 9 m away after 90 m and 7 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to the dunes: Phantom stopped 2 m away after 53 m and 6 s, 0.6 m above you, biggest step 0.08, in a wall 0, off the ground 0.00
+ok       motorcycle
+ok       mountain bike
+ok     car to the far dunes: Skyline GT-R R34 stopped 2 m away after 54 m and 6 s, 0.6 m above you, biggest step 0.03, in a wall 0, off the ground 0.00
+ok       got in
+ok       got out
+ok       motorcycle
+ok       mountain bike
+ok     car to the mountains: Trail stopped 44 m away after 78 m and 7 s, -16.1 m above you, biggest step 0.07, in a wall 0, off the ground 0.00
+ok       got in
+WRONG    got out
+WRONG    motorcycle: You're already driving
+WRONG    mountain bike
+WRONG  car to deep in the mountains: You're already driving
+WRONG  car to Silver Bay: You're already driving
+WRONG  car to Maple International: You're already driving
+WRONG  car to Northside: You're already driving
+  skip  the far north: nowhere to stand
+  skip  the far corner: nowhere to stand
+WRONG  car to the beach: You're already driving

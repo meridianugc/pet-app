@@ -1,0 +1,107 @@
+PASS stands outside: 36
+PASS the gates know your airline
+PASS Concourse A with eight gates
+  A1: 737-800, up close
+  A2: Airbus A320, up close
+  A3: Embraer E175, up close
+  A4: shut
+  A5: shut
+  A6: 737 MAX 8
+  A7: Airbus A220
+  A8: CRJ-700
+PASS real planes behind the nearest gates
+PASS the plane's insides are ready before you get there
+PASS walked into the bridge at A1
+PASS down the tunnel (14 s, at (-5.28, 2.81, 15.82))
+PASS into the cab (1 s, at (-5.28, 2.76, 14.30))
+PASS through her door (4 s, at (-0.30, 2.76, 14.25))
+PASS you're aboard
+PASS she isn't yours to fly: She belongs to MAPLE AIR. They'd notice
+PASS back to the cab (4 s, at (-5.30, 2.76, 14.25))
+PASS out of the side door (2 s, at (-7.19, 2.76, 14.15))
+PASS down the steps to the ramp (5 s, at (-7.14, 0.00, 19.51))
+PASS standing on the ramp at (144.15, 0.00, 879.51)
+PASS the real stand is there
+PASS walking to the steps takes you up
+PASS at the bottom of the bridge's steps
+PASS up the steps (5 s, at (-7.13, 2.76, 14.28))
+PASS through the side door (2 s, at (-5.23, 2.76, 14.25))
+PASS up the tunnel into the hall (15 s, at (-5.27, 4.60, 30.97))
+PASS back in the concourse at (16.71, 0.00, 1.10)
+PASS A2: into the bridge
+PASS   down it (15 s, at (-8.87, 3.22, 12.46))
+PASS   aboard the Airbus A320 (8 s, at (-0.14, 3.22, 12.50))
+PASS   and off again
+PASS A3: into the bridge
+PASS   down it (15 s, at (-8.40, 2.44, 9.50))
+PASS   aboard the Embraer E175 (7 s, at (-0.23, 2.44, 9.55))
+PASS   and off again
+PASS A4 is shut
+PASS A5 is shut
+PASS A6: into the bridge
+PASS   down it (15 s, at (-8.78, 2.76, 14.19))
+PASS   aboard the 737 MAX 8 (8 s, at (-0.23, 2.76, 14.25))
+PASS   and off again
+PASS A7: into the bridge
+PASS   down it (15 s, at (-8.65, 2.81, 13.30))
+PASS   aboard the Airbus A220 (8 s, at (-0.29, 2.81, 13.30))
+PASS   and off again
+PASS A8: into the bridge
+PASS   down it (15 s, at (-4.74, 1.93, 11.80))
+PASS   aboard the CRJ-700 (4 s, at (-0.19, 1.93, 11.75))
+PASS   and off again
+PASS B1: into the bridge
+PASS   down it (15 s, at (-5.28, 2.76, 14.22))
+PASS   aboard the 737-800 (5 s, at (-0.15, 2.76, 14.25))
+PASS   and off again
+PASS B2: into the bridge
+PASS   down it (15 s, at (-8.87, 3.22, 12.51))
+PASS   aboard the Airbus A320 (8 s, at (-0.13, 3.22, 12.50))
+PASS   and off again
+PASS B3: into the bridge
+PASS   down it (15 s, at (-8.40, 2.44, 9.60))
+PASS   aboard the Embraer E175 (8 s, at (-0.23, 2.44, 9.55))
+PASS   and off again
+PASS B4 is shut
+PASS B5 is shut
+PASS B6: into the bridge
+PASS   down it (15 s, at (-8.78, 2.76, 14.19))
+PASS   aboard the 737 MAX 8 (8 s, at (-0.23, 2.76, 14.25))
+PASS   and off again
+PASS B7: into the bridge
+PASS   down it (15 s, at (-8.65, 2.81, 13.42))
+PASS   aboard the Airbus A220 (8 s, at (-0.29, 2.81, 13.30))
+PASS   and off again
+PASS B8: into the bridge
+PASS   down it (15 s, at (-4.74, 1.93, 11.72))
+PASS   aboard the CRJ-700 (4 s, at (-0.19, 1.93, 11.75))
+PASS   and off again
+PASS C1: into the bridge
+PASS   down it (15 s, at (-5.28, 2.76, 14.24))
+PASS   aboard the 737-800 (5 s, at (-0.15, 2.76, 14.25))
+PASS   and off again
+PASS C2: into the bridge
+PASS   down it (15 s, at (-8.87, 3.22, 12.59))
+PASS   aboard the Airbus A320 (8 s, at (-0.14, 3.22, 12.50))
+PASS   and off again
+PASS C3: into the bridge
+PASS   down it (15 s, at (-8.40, 2.44, 9.60))
+PASS   aboard the Embraer E175 (7 s, at (-0.23, 2.44, 9.55))
+PASS   and off again
+PASS C4 is shut
+PASS C5 is shut
+PASS C6: into the bridge
+PASS   down it (15 s, at (-8.78, 2.76, 14.25))
+PASS   aboard the 737 MAX 8 (8 s, at (-0.23, 2.76, 14.25))
+PASS   and off again
+PASS C7: into the bridge
+PASS   down it (15 s, at (-8.65, 2.81, 13.23))
+PASS   aboard the Airbus A220 (8 s, at (-0.29, 2.81, 13.30))
+PASS   and off again
+PASS C8: into the bridge
+PASS   down it (15 s, at (-4.74, 1.93, 11.72))
+PASS   aboard the CRJ-700 (4 s, at (-0.19, 1.93, 11.75))
+PASS   and off again
+PASS the maintenance hangar has its insides
+PASS you walk straight in
+ALL PASS

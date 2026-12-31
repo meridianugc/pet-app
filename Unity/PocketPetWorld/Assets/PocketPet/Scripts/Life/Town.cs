@@ -58,6 +58,8 @@ namespace PocketPet
         public Vector3 GasPump = new Vector3(57, 0, -50);
         Transform root;
         internal Transform TopLevel => root;
+        internal Transform HomeRoot => homeRoot; Transform homeRoot;      // the town itself, whatever is being made
+        internal Parcel Making => parcel;
 
         public const float Sidewalk = 1.6f;
         public const float Lane = 1.9f;      // lane center offset from the road center
@@ -74,8 +76,8 @@ namespace PocketPet
             go.transform.SetParent(parent, false);
             var t = go.AddComponent<Town>();
             I = t;
-            ParkingGarage.All.Clear(); ParkingGarage.Keep.Clear(); Rooftops.Clear();
-            t.root = go.transform;
+            ParkingGarage.All.Clear(); AirHouse.All.Clear(); ParkingGarage.Keep.Clear(); Rooftops.Clear();
+            t.root = t.homeRoot = go.transform;
             t.Lay();
             return t;
         }
@@ -118,6 +120,7 @@ namespace PocketPet
             AirportRoads();
             StripRoads();
             LegendsRoads();
+            AutoWorldRoads();
             IronRoads();
             DriftRoads();
             I35Roads();
@@ -735,14 +738,18 @@ namespace PocketPet
             return false;
         }
 
-        public bool Walkable(Vector3 p)
+        public bool Walkable(Vector3 p) => Walkable(p, Solids);
+
+        /// The same with only the walls round one place, for asking about a lot of spots there.
+        public bool Walkable(Vector3 p, List<Rect> solids)
         {
             var q = new Vector2(p.x, p.z);
             if (!World.Contains(q)) return Abroad.Walkable(q) && !Basement.StopsWalk(p.x, p.z);
+            if (Lab.At == Lab.Level.Below && Manor.In(p)) return Lab.Open(p);
             if (Manor.In(p)) return !Manor.Blocked(q);
             if (WestDive.InTube(p.x, p.z, out float off) && WestDive.Floor(p.x, p.z, p.y, out _)) return Mathf.Abs(off) < TubeHalf - 0.6f;
-            if (ParkingGarage.At(p) != null) return false;      // only you go in there (see StepOk)
-            foreach (var r in Solids) if (r.Contains(q)) return false;
+            if (ParkingGarage.At(p) != null || AirHouse.At(p) != null) return false;      // only you go in there (see StepOk)
+            foreach (var r in solids) if (r.Contains(q)) return false;
             return !CargoTunnel.StopsWalk(p.x, p.z) && !Basement.StopsWalk(p.x, p.z) && !WayStopsWalk(p);
         }
 
@@ -751,14 +758,18 @@ namespace PocketPet
         public bool StepOk(Vector3 from, Vector3 to)
         {
             if (RailStep != null) return RailStep(from, to); if (OnRailBody(to.x, to.z) && !OnRailBody(from.x, from.z)) return false;
+            if (Lab.Stops(from, to, out bool lab)) return false; if (lab) return true;
             // Up on a roof or a fire escape, only its own edges count.
             if (Rooftops.On != null) return Rooftops.On.Open(to);
+            // Up a gangway and about a ship.
+            var aboard = Vessel.Walk(from, to); if (aboard != Vessel.Step.Ashore) return aboard == Vessel.Step.Fine;
             // Down a ramp and in the garage under a building, on foot.
             if (Basement.Over(from.x, from.z) != null || Basement.Over(to.x, to.z) != null)
             {
                 from.y = Basement.Feet; if (Basement.Stops(from, to, false)) return false;
                 if (Basement.In(from) || Basement.GroundY(to.x, to.z, from.y, out _)) return true;
             }
+            var air = AirHouse.At(to); if (air != null || AirHouse.At(from) != null) return !(air ?? AirHouse.At(from)).Stops(from, to, ParkingGarage.FootY) && (air != null || Walkable(to));
             bool inside = ParkingGarage.At(to) != null;
             if (!inside && ParkingGarage.At(from) == null) return Walkable(to) && (to.z > -5000 || Abroad.StepsTo(from, to, Abroad.Feet));
             from.y = to.y = ParkingGarage.FootY;
@@ -767,13 +778,16 @@ namespace PocketPet
 
         public string District(Vector3 p)
         {
+            if (Vessel.Here != null && !World.Contains(new Vector2(p.x, p.z))) return Vessel.Here.Name;
             if (!World.Contains(new Vector2(p.x, p.z))) return Abroad.District(p) ?? "Far away";
-            var deep = Basement.Here; if (deep != null) return deep.Name;
+            if (Vessel.Here != null) return Vessel.Here.Name;
+            var deep = Basement.Here; if (deep != null) return deep.Name; if (Lab.Down) return "The suit lab";
             var garage = ParkingGarage.At(p);
             if (garage != null) { int level = garage.LevelAt(p.y < 0.05f ? ParkingGarage.FootY : p.y); return "Garage  ·  " + (level == 0 ? "Street" : garage.LevelName(level)); }
             if (AirportArea.Contains(new Vector2(p.x, p.z))) return "Maple International";
             if (StripArea.Contains(new Vector2(p.x, p.z))) return "Redline Dragway";
             if (LegendsArea.Contains(new Vector2(p.x, p.z))) return "Legends";
+            if (WorldArea.Contains(new Vector2(p.x, p.z))) return "Auto World";
             if (IronArea.Contains(new Vector2(p.x, p.z))) return "Iron Horse Cycles";
             if (DriftArea.Contains(new Vector2(p.x, p.z))) return "Sidewinder Drift Park";
             if (Circuit.Area.Contains(new Vector2(p.x, p.z))) return "Silver Bay Circuit";

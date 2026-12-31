@@ -1,0 +1,108 @@
+PASS 12 planes standing on the lot of 12
+  747: 11 shapes, 31996 triangles, at (1273.00, 0.00, 1754.60)
+  787: 11 shapes, 22372 triangles, at (1342.00, 0.00, 1752.50)
+  737: 11 shapes, 18940 triangles, at (1396.00, 0.00, 1741.60)
+  a320: 11 shapes, 19024 triangles, at (1437.00, 0.00, 1739.70)
+  g650: 9 shapes, 15036 triangles, at (1475.00, 0.00, 1739.40)
+  atr72: 9 shapes, 14328 triangles, at (1509.00, 0.00, 1734.40)
+  e175: 11 shapes, 18592 triangles, at (1527.90, 0.00, 1697.00)
+  kingair: 9 shapes, 12440 triangles, at (1451.00, 0.00, 1644.00)
+  caravan: 9 shapes, 9080 triangles, at (1471.00, 0.00, 1645.65)
+  baron: 5 shapes, 9244 triangles, at (1487.00, 0.00, 1646.65)
+  cj4: 9 shapes, 11320 triangles, at (1517.30, 0.00, 1665.00)
+  sr22: 5 shapes, 8552 triangles, at (1512.62, 0.00, 1641.00)
+PASS a320: ready as you walk up
+PASS a320: walked in by the steps
+PASS a320: stands up onto the floor
+PASS a320: has a way to the pilot's seat
+PASS a320: the button starts her up
+PASS a320: has a door
+PASS a320: walked out by the door
+PASS a320: back on the ground at (1447.72, 0.00, 1727.20)
+PASS a321: ready as you walk up
+PASS a321: walked in by the steps
+PASS a321: stands up onto the floor
+PASS a321: has a way to the pilot's seat
+PASS a321: the button starts her up
+PASS a321: has a door
+PASS a321: walked out by the door
+PASS a321: back on the ground at (1447.72, 0.00, 1727.20)
+PASS 757: ready as you walk up
+PASS 757: walked in by the steps
+PASS 757: stands up onto the floor
+PASS 757: has a way to the pilot's seat
+PASS 757: the button starts her up
+PASS 757: has a door
+PASS 757: walked out by the door
+PASS 757: back on the ground at (1406.97, 0.00, 1727.40)
+PASS 737f: ready as you walk up
+PASS 737f: walked in by the steps
+PASS 737f: has a way to the pilot's seat
+PASS 737f: the button starts her up
+PASS 737f: has a door
+PASS 737f: walked out by the door
+PASS 737f: back on the ground at (1405.87, 0.00, 1727.35)
+PASS 767: ready as you walk up
+PASS 767: walked in by the steps
+PASS 767: stands up onto the floor
+PASS 767: has a way to the pilot's seat
+PASS 767: the button starts her up
+PASS 767: has a door
+PASS 767: walked out by the door
+PASS 767: back on the ground at (1354.94, 0.00, 1729.40)
+PASS a330: ready as you walk up
+PASS a330: walked in by the steps
+PASS a330: stands up onto the floor
+PASS a330: has a way to the pilot's seat
+PASS a330: the button starts her up
+PASS a330: has a door
+PASS a330: walked out by the door
+PASS a330: back on the ground at (1355.53, 0.00, 1729.30)
+PASS 787: ready as you walk up
+PASS 787: walked in by the steps
+PASS 787: stands up onto the floor
+PASS 787: has a way to the pilot's seat
+PASS 787: the button starts her up
+PASS 787: has a door
+PASS 787: walked out by the door
+PASS 787: back on the ground at (1355.98, 0.00, 1730.20)
+PASS 767f: ready as you walk up
+PASS 767f: walked in by the steps
+PASS 767f: has a way to the pilot's seat
+PASS 767f: the button starts her up
+PASS 767f: has a door
+PASS 767f: walked out by the door
+PASS 767f: back on the ground at (1354.94, 0.00, 1729.40)
+PASS 777: ready as you walk up
+PASS 777: walked in by the steps
+PASS 777: stands up onto the floor
+PASS 777: has a way to the pilot's seat
+PASS 777: the button starts her up
+PASS 777: has a door
+PASS 777: walked out by the door
+PASS 777: back on the ground at (1287.75, 0.00, 1727.24)
+PASS 747: ready as you walk up
+PASS 747: walked in by the steps
+PASS 747: stands up onto the floor
+PASS 747: has a way to the pilot's seat
+PASS 747: the button starts her up
+PASS 747: has a door
+PASS 747: walked out by the door
+PASS 747: back on the ground at (1287.94, 0.00, 1731.00)
+PASS 747f: ready as you walk up
+PASS 747f: walked in by the steps
+PASS 747f: stands up onto the floor
+PASS 747f: has a way to the pilot's seat
+PASS 747f: the button starts her up
+PASS 747f: has a door
+PASS 747f: walked out by the door
+PASS 747f: back on the ground at (1287.94, 0.00, 1731.00)
+PASS conc: ready as you walk up
+PASS conc: walked in by the steps
+PASS conc: stands up onto the floor
+PASS conc: has a way to the pilot's seat
+PASS conc: the button starts her up
+PASS conc: has a door
+PASS conc: walked out by the door
+PASS conc: back on the ground at (1285.62, 0.00, 1734.40)
+ALL PASS
