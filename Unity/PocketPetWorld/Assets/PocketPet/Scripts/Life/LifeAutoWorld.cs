@@ -257,7 +257,7 @@ namespace PocketPet
             for (int i = 0; i < Town.BrandHalls.Length; i++)
             {
                 var h = Town.BrandHalls[i];
-                WorldTile(root, new Vector2((i % 6 - 2.5f) * 256, 176 - i / 6 * 262), new Vector2(240, 244), h.Hex, "bl-" + h.Kits[0], h.Name, null, () => { Hud.CloseModal(); OpenWorldBrand(h); });
+                WorldTile(root, new Vector2((i % 6 - 2.5f) * 256, 183 - i / 6 * 226), new Vector2(240, 214), h.Hex, "bl-" + h.Kits[0], h.Name, null, () => { Hud.CloseModal(); OpenWorldBrand(h); });
             }
         }
 
