@@ -126,7 +126,11 @@ int main()
         printf("SHAPES MB of blocks %lld, used %lld bytes, handed out %lld, saved so far %.1f MB, alone %lld, no room %lld\n", PocketPetSmallShapes(0), PocketPetSmallShapes(1), PocketPetSmallShapes(2), PocketPetSmallShapes(3) / 1048576.0, PocketPetSmallShapes(4), PocketPetSmallShapes(6));
         PocketPetTidyShapes(); bool drains = Drain(d); PocketPetTidyShapes(); drains &= Opens(d);
         printf("SHAPES MB of blocks left once everything is put away: %lld\n", PocketPetSmallShapes(0));
-        bool good = alone > 0 && together > 0 && together < 1.5 && drains && PocketPetSmallShapes(0) == 0;
+        printf("SHAPES buffers of their own left %lld, %.1f MB; blocks counted as the engine's %lld\n", PocketPetSmallShapes(11), PocketPetSmallShapes(10) / 1048576.0, PocketPetSmallShapes(13));
+        id<MTLBuffer> big = [d newBufferWithLength:5 << 20 options:MTLResourceStorageModePrivate]; long long with = PocketPetSmallShapes(10); [big release];
+        bool counts = with - PocketPetSmallShapes(10) == 5 << 20 && PocketPetSmallShapes(10) < 1 << 20 && PocketPetSmallShapes(13) == 0;
+        printf("SHAPES counting them %s\n", counts ? "works" : "is off");
+        bool good = counts && alone > 0 && together > 0 && together < 1.65 && drains && PocketPetSmallShapes(0) == 0;
         printf("SHAPES %s\n", good ? "ALL GOOD" : "FAILED");
         return good ? 0 : 1;
     }

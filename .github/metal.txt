@@ -1,2 +1,3 @@
 # shapes
 come-and-go shapes in blocks of their own
+count what the engine holds besides the shared blocks
