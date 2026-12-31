@@ -7,6 +7,7 @@ import math, random, sys
 from shapely.geometry import Polygon, LineString, Point, box
 from shapely.ops import unary_union
 from shapely import affinity
+from houses import KINDS, WAYS, index
 
 SIZE = 360; BAY = 3.1; DEEP = 8.0
 # name, points, width
@@ -58,6 +59,10 @@ def plan(seed=4):
         q = box(x, z, x + w, z + k)
         if not free.contains(q) or q.intersects(blocked): continue
         houses.append(dict(at=q, floors=r.choice((1, 2, 2, 3)), way=way, bays=m, now=False, inside=r.random() < .3, ruin=r.random())); blocked = blocked.union(q.buffer(1.6))
+    for h in houses:
+        if h['now']: continue
+        k = [i for i, q in enumerate(KINDS) if q[0] == h['bays']]; low = [i for i in k if KINDS[i][1] <= max(2, h['floors'])] or k[:1]; h['kind'] = r.choice(low); h['floors'] = KINDS[h['kind']][1]; h['inside'] = KINDS[h['kind']][2]; h['id'] = index(h['kind'], h['way'])
+        x0, z0, x1, z1 = h['at'].bounds; mx, mz = (x0 + x1) / 2, (z0 + z1) / 2; h['front'] = {'E': (x1, mz), 'W': (x0, mz), 'N': (mx, z1), 'S': (mx, z0)}[h['way']]
     return dict(roads=roads, lanes=lanes, river=RIVER.intersection(ground), places=kept, houses=houses, ground=ground)
 
 def bridges(c): return [(n, g.intersection(RIVER.buffer(2))) for n, g in c['roads'] if g.intersects(RIVER) and n != 'West Wall' and n != 'East Wall'] 
