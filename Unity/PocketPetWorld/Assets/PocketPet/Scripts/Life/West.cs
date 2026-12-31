@@ -311,6 +311,8 @@ namespace PocketPet
             Tube = Deck("I-10 tunnel", Town.WestTubeHalf, 8.2f, TubeLine()); l.Decks.Add(Tube);
             foreach (var r in Roads)
             {
+                // The freeways have their own ways, up high: down here a route would run along under them, through their ramps.
+                if (FreeRoads.Contains(r) || Freeways.Exists(f => f.Mid == r)) continue;
                 var w = new Abroad.Way { Name = r.Name, Width = r.Half * 2, Main = r.Main };
                 for (int i = 0; i < r.P.Count; i++) { var p = r.P[i]; if (r == Pch && p.x < NorthEnd + 8 || r.L[i] > r.Stop - 1) break; var q = W(p); w.P.Add(new Vector2(q.x, q.z)); }
                 w.Close(); l.Ways.Add(w);
