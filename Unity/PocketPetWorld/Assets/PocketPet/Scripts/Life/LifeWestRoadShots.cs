@@ -123,6 +123,13 @@ namespace PocketPet
             WestClosed(land, note); yield return snap("1796-checked", 1);
         }
 
+        /// How far inland Malibu's fences and gates stand at x.
+        static float MalibuTop(float x)
+        {
+            float top = -1e9f; foreach (var e in West.Edges) for (int i = 0; i + 1 < e.P.Length; i++) { var a = e.P[i]; var b = e.P[i + 1]; if (a.x > -1800 && b.x > -1800 || a.y > 395 || b.y > 395 || a.x == b.x || (x - a.x) * (x - b.x) > 0) continue; top = Mathf.Max(top, Mathf.Lerp(a.y, b.y, (x - a.x) / (b.x - a.x))); }
+            return top;
+        }
+
         /// Walks everywhere you can walk, from the pier's gate on, and sees whether that ever leads out of the finished mile.
         void WestClosed(Abroad.Land land, Action<string> note, int region = 0)
         {
@@ -137,7 +144,7 @@ namespace PocketPet
                 // Los Angeles is walked by its own tour.
                 if (!city && z > West.InlandEnd + 7 && West.InLA(x, z, 2)) continue; if (city && (z < West.InlandEnd + 2 || x < West.LaHills - 2 && Mathf.Abs(z - West.FourOhFiveZ) < 24)) continue; if (region == 2 && x > West.LaHills) continue; if (city && z > West.LaRiver - 1 && Mathf.Abs(x) < 15 || region == 3 && z < West.BridgeZ0) continue;
                 if (region == 4 && (z < West.TxFrom || x > West.TxX0) || region == 3 && x < West.TxX0 && Mathf.Abs(z - 7300) < 14 || region == 2 && z > West.DzZ1 && Mathf.Abs(x + 4150) < 14) continue;
-                if (region == 4 ? !West.InValley(x, z, 2) && !NearPass(x, z) : region == 3 ? !West.InTexas(x, z, 2) && !(z < West.TxZ0 + 2 && Mathf.Abs(x) < 17) : region == 2 ? !(x > West.DzX0 - 2 && x < West.DzX1 + 2 && z > West.DzZ0 - 2 && z < West.DzZ1 + 2) && West.PassSide(Mathf.Clamp(x, -2999, -1113), z) > 18 && !(x > -1116 && Mathf.Abs(z - West.FourOhFiveZ) < 16) && !(x < -2990 && Mathf.Abs(z - West.HighwayZ) < 16) : city ? !West.InLA(x, z, 2) || z > West.LaRiver + 2 : x < -1842 || x > West.SouthEnd + 6 || x > 190 && z > 248 || d > 420 && !(x < -960 && x > -1580) && !(x <= -1580 && x > -1668 && z < (x > -1625 ? Mathf.Lerp(368, 385, (x + 1625) / 45) : Mathf.Lerp(310, 368, (x + 1668) / 43)) + 3) || x > -780 && x < 180 && z > West.InlandEnd + 7 || x < -960 && x > -1600 && z > 388) {
+                if (region == 4 ? !West.InValley(x, z, 2) && !NearPass(x, z) : region == 3 ? !West.InTexas(x, z, 2) && !(z < West.TxZ0 + 2 && Mathf.Abs(x) < 17) : region == 2 ? !(x > West.DzX0 - 2 && x < West.DzX1 + 2 && z > West.DzZ0 - 2 && z < West.DzZ1 + 2) && West.PassSide(Mathf.Clamp(x, -2999, -1113), z) > 18 && !(x > -1116 && Mathf.Abs(z - West.FourOhFiveZ) < 16) && !(x < -2990 && Mathf.Abs(z - West.HighwayZ) < 16) : city ? !West.InLA(x, z, 2) || z > West.LaRiver + 2 : x < -1842 ? x < -6238 || z > MalibuTop(x) + 3 : x > West.SouthEnd + 6 || x > 190 && z > 248 || d > 420 && !(x < -960 && x > -1580) && !(x <= -1580 && x > -1668 && z < (x > -1625 ? Mathf.Lerp(368, 385, (x + 1625) / 45) : Mathf.Lerp(310, 368, (x + 1668) / 43)) + 3) || x > -780 && x < 180 && z > West.InlandEnd + 7 || x < -960 && x > -1600 && z > 388) {
                     // The first one tells how it got there.
                     if (outside++ == 0 || outside % 400 == 0 && where.Length < 900) { if (outside > 1) where += " |"; long at = Key(i, j); for (int b = 0; b < 1500; b++) { if (b < 4 || b % 12 == 0 && b < 720) where += $" {(at >> 32) * Step:0.0},{(int)(uint)at * Step:0.0}"; if (!via.TryGetValue(at, out at)) break; } }
                     continue;
