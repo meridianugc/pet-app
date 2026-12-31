@@ -37,7 +37,7 @@ namespace PocketPet
             Hold("fist", 440, 97, 62, PressStrike, out strikeImg); strikeArt = strikeImg.transform.Find("Icon").GetComponent<Image>(); Hold("shield", 97, 345, 58, PressGuard, out guardImg); Hold("lance", 237, 415, 56, d => { if (d) FireLance(); }, out lanceImg);
             // A suit that can go out like a lamp has that where the others have the Lance.
             Hud.RoundButton(suitUi, "moon", HudDark, Color.white, 112, SuitHush, out hushImg); AtCorner(hushImg, 237, 415, 56);
-            Hud.RoundButton(suitUi, "sun", HudDark, Color.white, 112, SuitDawn, out dawnImg); AtCorner(dawnImg, 237, 415, 56);
+            Hud.RoundButton(suitUi, "sun", HudDark, Color.white, 112, SuitDawn, out dawnImg); AtCorner(dawnImg, 237, 415, 56); hushImg.gameObject.SetActive(false); dawnImg.gameObject.SetActive(false);
             Image Fill(Image on, float size) { var r = RingPart("Ready ring", on.transform, Hud.Gold, size, 0.07f); r.type = Image.Type.Filled; r.fillMethod = Image.FillMethod.Radial360; r.fillOrigin = (int)Image.Origin360.Top; return r; } lanceFill = Fill(lanceImg, 108); flareFill = Fill(guardImg, 112);
             houndRingBack = RingPart("Hound back", suitUi, new Color(0, 0, 0, 0.3f), 104, 0.05f); houndRing = Fill(houndRingBack, 104); houndRing.color = Hud.Coral; houndRingBack.transform.SetAsFirstSibling(); houndRingBack.gameObject.SetActive(false);
             suitDoor = Hud.RoundButton(suitUi, "door", Hud.Mint, Hud.Ink, 108, LeaveSuit, out var door); AtCorner(door, 420, 255, 54);
