@@ -3,8 +3,8 @@ Writes OUT/bl-saltfire.fbx (one light piece per bone, each turning about its own
 painted sheet every piece shares: color, worn edges and the dark in the seams, drawn from the full materials."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import suitlib; suitlib.LIGHT[0] = True
-NAME = 'hound' if '--hound' in sys.argv else 'mule' if '--mule' in sys.argv else 'sunchaser' if '--sunchaser' in sys.argv else 'saltfire'
-import saltfire, hound, mule, sunchaser; from suitlib import *
+NAME = 'hound' if '--hound' in sys.argv else 'mule' if '--mule' in sys.argv else 'saltfire'
+import saltfire, hound, mule; from suitlib import *
 OUT = os.path.abspath(sys.argv[1]); SIZE = int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else 2048
 reset(); SC = bpy.context.scene
 P = dict(hip=(0, 0, .98), neck=(0, .01, 1.60), head=(0, -.005, 1.80), shL=(.235, 0, 1.50), shR=(-.235, 0, 1.50), elL=(.275, 0, 1.24), elR=(-.275, 0, 1.24), wrL=(.300, 0, .985), wrR=(-.300, 0, .985),
@@ -12,7 +12,7 @@ P = dict(hip=(0, 0, .98), neck=(0, .01, 1.60), head=(0, -.005, 1.80), shL=(.235,
 # The Mule hangs from its stand: arms a little out, feet flat.
 Q = dict(hip=(0, .02, 1.02), neck=(0, -.04, 1.68), head=(0, -.09, 1.83), face=(0, -1, -.08), shL=(.40, -.02, 1.57), shR=(-.40, -.02, 1.57), elL=(.56, .02, 1.22), elR=(-.56, .02, 1.22), wrL=(.58, -.08, .92), wrR=(-.60, -.08, .90), afL=(.1, -1, .1), afR=(-.1, -1, .1),
          hpL=(.165, 0, 1.0), hpR=(-.165, 0, 1.0), knL=(.20, -.04, .60), knR=(-.20, -.04, .60), anL=(.21, 0, .17), anR=(-.21, 0, .17), toeL=(.10, -1, 0), toeR=(-.10, -1, 0), lfL=(.06, -1, 0), lfR=(-.06, -1, 0))
-hound.build() if NAME == 'hound' else mule.build(Q) if NAME == 'mule' else sunchaser.build(P) if NAME == 'sunchaser' else saltfire.build(P)
+hound.build() if NAME == 'hound' else mule.build(Q) if NAME == 'mule' else saltfire.build(P)
 SHEET = {'white': 'Paint', 'char': 'Paint', 'under': 'Paint', 'copper': 'Metal', 'steel': 'Metal', 'hull': 'Paint', 'plate': 'Paint', 'black': 'Paint', 'worn': 'Metal', 'olive': 'Paint', 'tan': 'Paint', 'grey': 'Metal', 'rusty': 'Paint', 'dark': 'Paint', 'weld': 'Metal', 'rubber': 'Paint', 'lamp': 'Hot'}
 pieces = []; bpy.ops.object.select_all(action='DESELECT')
 for bone, objs in PARTS.items():

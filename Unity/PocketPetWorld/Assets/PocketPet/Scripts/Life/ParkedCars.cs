@@ -56,7 +56,7 @@ namespace PocketPet
         }
 
         /// Every one of them put up as it looks from close by, for a tour that reads the shapes of the town (wallscan).
-        public static Transform StandAll(Transform owner = null) { var all = new GameObject("Standing cars").transform; if (I != null) foreach (var s in I.spots) if (s.Owner != null && (owner != null ? s.Owner == owner : s.Owner.gameObject.activeInHierarchy)) I.New(s, true).transform.SetParent(all, true); return all; }
+        public static Transform StandAll() { var all = new GameObject("Standing cars").transform; if (I != null) foreach (var s in I.spots) if (s.Owner != null && s.Owner.gameObject.activeInHierarchy) I.New(s, true).transform.SetParent(all, true); return all; }
 
         /// One that is always there in full, for a room or a story: not switched by distance.
         public static GameObject Make(Transform parent, string kind, Vector3 local, float yaw, string hex, params Material[] wear)

@@ -33,8 +33,8 @@ namespace PocketPet
         bool tunnelWanted; float kioskLook;
         bool StationIsHome => (stopNow == null || stopNow.Home != null) && HasUp(Under, UpTunnel);
 
-        static TunnelStop StopOf(HomePlace h) => new TunnelStop { Key = "home:" + h.Key, Name = h.Name, Icon = HomeIcon(h), Hex = h.Kind == "maple" ? "#1F5C73" : h.Kind == "beach" ? "#1F8FB2" : h.Kind == "cabin" ? "#5B7A4E" : h.Kind == "italy" ? "#A2452F" : h.Kind == "sweden" ? "#2E5E8C" : h.Kind == "west" ? "#C9743A" : "#6A4FA0", Home = h };
-        static string HomeIcon(HomePlace h) => h.Kind == "maple" ? "house-with-garden" : h.Kind == "villa" ? "house" : h.Kind == "cottage" ? "seedling" : h.Kind == "tower" ? "cityscape" : h.Kind == "beach" ? "beach-with-umbrella" : h.Kind == "cabin" ? "snow-capped-mountain" : h.Kind == "italy" ? "grapes" : h.Kind == "west" ? "person-surfing" : "snowflake";
+        static TunnelStop StopOf(HomePlace h) => new TunnelStop { Key = "home:" + h.Key, Name = h.Name, Icon = HomeIcon(h), Hex = h.Kind == "maple" ? "#1F5C73" : h.Kind == "beach" ? "#1F8FB2" : h.Kind == "cabin" ? "#5B7A4E" : h.Kind == "italy" ? "#A2452F" : h.Kind == "sweden" ? "#2E5E8C" : "#6A4FA0", Home = h };
+        static string HomeIcon(HomePlace h) => h.Kind == "maple" ? "house-with-garden" : h.Kind == "villa" ? "house" : h.Kind == "cottage" ? "seedling" : h.Kind == "tower" ? "cityscape" : h.Kind == "beach" ? "beach-with-umbrella" : h.Kind == "cabin" ? "snow-capped-mountain" : h.Kind == "italy" ? "grapes" : "snowflake";
 
         void WireStation()
         {

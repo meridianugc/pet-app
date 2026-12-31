@@ -271,11 +271,7 @@ namespace PocketPet
             return true;
         }
 
-        public void Place(Vector3 at, float yaw)
-        {
-            // Abroad you're kept flat on the map and lifted onto the level you were put on (SandFeet).
-            if (at.z < -5000 && at.y != 0 && Avatar.Player == transform && !Rooftops.Aloft && Basement.Here == null && Abroad.Hilly(at)) { Abroad.Feet = at.y; at.y = 0; }
-            HopOff(); path.Clear(); transform.position = at; transform.rotation = Quaternion.Euler(0, yaw, 0); }
+        public void Place(Vector3 at, float yaw) { HopOff(); path.Clear(); transform.position = at; transform.rotation = Quaternion.Euler(0, yaw, 0); }
 
         /// Walking somewhere by yourself, to something tapped.
         public bool OnPath => path.Count > 0;

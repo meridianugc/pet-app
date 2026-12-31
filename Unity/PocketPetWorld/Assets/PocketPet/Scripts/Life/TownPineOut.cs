@@ -13,7 +13,7 @@ namespace PocketPet
         static Material Hewn => Surf.Get("timber", "#7A5236", 0.7f);
 
         /// Builds one place from three kits: shapes, snow, and lights that are on at night.
-        PineBlock Place(Vector3 at, float reach, string name, Action<Kit, SnowPile, Kit> shell, Action<Kit> near = null) { var b = StreetPart(at, reach, name, shell); if (near != null) b.Parts.Add(near); if (parcel == null) Sightline.Add(b.G.gameObject); return b; }
+        PineBlock Place(Vector3 at, float reach, string name, Action<Kit, SnowPile, Kit> shell, Action<Kit> near = null) { var b = StreetPart(at, reach, name, shell); if (near != null) b.Parts.Add(near); Sightline.Add(b.G.gameObject); return b; }
 
         /// A lump of rock: smooth-lit, uneven, sunk a little in the ground.
         static void Crag(SnowPile s, Vector3 at, float r, float h, int seed, int sides = 11, int rings = 6)
@@ -23,25 +23,6 @@ namespace PocketPet
                 float a = (i % sides) * Mathf.PI * 2 / sides, t = j / (rings - 1f), n = 0.72f + 0.55f * Mathf.PerlinNoise(Mathf.Cos(a) * 1.4f + seed * 3.7f, Mathf.Sin(a) * 1.4f + t * 2.1f + seed);
                 float c = Mathf.Pow(Mathf.Max(0, Mathf.Cos(t * Mathf.PI / 2)), 0.55f); return at + V(Mathf.Cos(a) * r * c * n, -0.1f + h * Mathf.Pow(t, 0.8f) * (0.85f + 0.3f * n), Mathf.Sin(a) * r * c * n);
             }, Vector3.up);
-        }
-
-        /// Walls that follow a crag's own foot, slice by slice, so you stop at the rock and nowhere before it.
-        void CragSolid(Vector3 at, float r, int seed, int sides = 11, int rings = 6)
-        {
-            var foot = new Vector2[sides];
-            for (int i = 0; i < sides; i++)
-            {
-                float a = i * Mathf.PI * 2 / sides; float Out(float t) => r * Mathf.Pow(Mathf.Max(0, Mathf.Cos(t * Mathf.PI / 2)), 0.55f) * (0.72f + 0.55f * Mathf.PerlinNoise(Mathf.Cos(a) * 1.4f + seed * 3.7f, Mathf.Sin(a) * 1.4f + t * 2.1f + seed));
-                foot[i] = new Vector2(at.x + Mathf.Cos(a) * Mathf.Lerp(Out(0), Out(1f / (rings - 1)), 0.2f), at.z + Mathf.Sin(a) * Mathf.Lerp(Out(0), Out(1f / (rings - 1)), 0.2f));
-            }
-            float z0 = float.MaxValue, z1 = float.MinValue; foreach (var p in foot) { z0 = Mathf.Min(z0, p.y); z1 = Mathf.Max(z1, p.y); }
-            int n = Mathf.Max(1, Mathf.RoundToInt(z1 - z0)); float step = (z1 - z0) / n;
-            for (int k = 0; k < n; k++)
-            {
-                float z = z0 + (k + 0.5f) * step, x0 = float.MaxValue, x1 = float.MinValue;
-                for (int i = 0; i < sides; i++) { var p = foot[i]; var q = foot[(i + 1) % sides]; if (p.y <= z == q.y <= z) continue; float x = Mathf.Lerp(p.x, q.x, (z - p.y) / (q.y - p.y)); x0 = Mathf.Min(x0, x); x1 = Mathf.Max(x1, x); }
-                if (x1 > x0) Solids.Add(Rect.MinMaxRect(x0, z - step / 2, x1, z + step / 2));
-            }
         }
 
         // ---------- Crystal Lake ----------

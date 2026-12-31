@@ -81,7 +81,6 @@ namespace PocketPet
         public int[] italyHomes = new int[6];       // 0 for sale, 1 yours, 2 rented to vacationers
         public int italyPaidDay = -1, italyTotal, gondolaTips, harvestDay = -1, guideDay = -1;
         public int[] swedenHomes = new int[6];      // 0 for sale, 1 yours, 2 rented to vacationers
-        public int[] westHomes = new int[1];        // 1 yours: the cliff house on Point Dume, won in the story
         public int swedenPaidDay = -1, swedenTotal, northDay = -1, auroraDay = -1, auroraPhotos;
         public bool created;
         public string name = "Alex";
@@ -169,7 +168,7 @@ namespace PocketPet
         // Pinecrest: the ski hill, sleds, the trail, the campground, wildlife photos.
         public int skiDay = -1, skiGearDay = -1, skiRuns, skiTricks, skiGates, sledRentDay = -1, hikes, lookouts, smokeCalls, campDay = -1, campNights, wildPhotos, wildPhotoCount;
         public bool skiPass, ownSkis, ownBoard, boardOn, sledOwned, photoSetPaid;
-        public float[] skiBest = new float[3]; public int skiCourse; public float jumpBest; public bool studio; public List<StudioFilm> films = new List<StudioFilm>();   // the movie studio (LifeWestStudio.cs)
+        public float[] skiBest = new float[3]; public int skiCourse;
         public float sledBestLap;
         // Pinecrest part 3: cabins, jobs, events, and the after-dark side in the mountains.
         public int[] pineCabins = new int[6];      // 0 for sale, 1 yours, 2 rented to skiers
@@ -376,14 +375,14 @@ namespace PocketPet
         // Living Town: what the neighbors remember about you.
         public List<LocalMemo> locals = new List<LocalMemo>();
         public List<Grudge> grudges = new List<Grudge>();
-        public int nightBeat, nightWins, nightBusted = -1, nightTold = -9; public int[] nightGone = new int[14], nightRide = new int[14];   // street races (LifeNightRace.cs)
+        public int nightBeat, nightWins, nightBusted = -1, nightTold = -9; public int[] nightGone = new int[8], nightRide = new int[8];   // street races (LifeNightRace.cs)
         public List<LostCar> nightLost = new List<LostCar>();
         public LoveSave love = new LoveSave();   // who you love, the wedding, living together and the kid (LifeLove.cs)
         public int scoreNow, heldHand = -1; public List<int> owesYou = new List<int>(); public List<ScoreSave> scores = new List<ScoreSave>(); public int[] evStock = new int[9]; public int evCash; public bool evSeen;  // the big jobs, one entry each (LifeScore.cs)
         public int radio;                                       // the station your car radio is on, -1 is off (LifeRadio.cs)
         public bool radioLow;
         public List<string> radioDid = new List<string>();      // "day|what|where", for the morning news
-        public StorySave story = new StorySave(); public int[] oddDay = new int[8], oddBest = new int[8];   // jobs west of the tunnel: the day each last paid in full (LifeOddJobs.cs)
+        public StorySave story = new StorySave();
         public MineSave mine = new MineSave();
         public int mailDay = -99;      // the last time there was something in the mail for you
         public int birthday;           // month * 100 + day, by the real calendar
@@ -446,7 +445,6 @@ namespace PocketPet
                         if (s.realty.biz == null) s.realty.biz = new List<string>();
                         if (s.italyHomes == null || s.italyHomes.Length < 6) s.italyHomes = new int[6];
                         if (s.swedenHomes == null || s.swedenHomes.Length < 6) s.swedenHomes = new int[6];
-                        if (s.westHomes == null || s.westHomes.Length < 1) s.westHomes = new int[1];
                         if (s.pineCabins == null || s.pineCabins.Length < 6) s.pineCabins = new int[6];
                         if (s.stamps == null) s.stamps = new List<string>();
                         if (s.beachHomes == null || s.beachHomes.Length < 6) { var bh = new int[6]; if (s.beachHomes != null) Array.Copy(s.beachHomes, bh, s.beachHomes.Length); s.beachHomes = bh; }
