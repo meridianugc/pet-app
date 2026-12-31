@@ -77,7 +77,9 @@ namespace PocketPet
         static long EdgeKey(Vector2Int a, Vector2Int b)
         {
             if (a.x > b.x || (a.x == b.x && a.y > b.y)) { var t = a; a = b; b = t; }
-            return ((long)(a.x + 512) << 48) | ((long)(a.y + 512) << 32) | ((long)(b.x + 512) << 16) | (long)(b.y + 512);
+            long k = ((long)(a.x + 512) << 48) | ((long)(a.y + 512) << 32) | ((long)(b.x + 512) << 16) | (long)(b.y + 512);
+            // Stirred, or every wall in a city lands in the same twenty drawers of the set and each look goes through thousands.
+            return unchecked(k * (long)0x9E3779B97F4A7C15UL);
         }
 
         public void SetWall(Vector2Int a, Vector2Int b, bool on)
