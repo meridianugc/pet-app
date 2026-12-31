@@ -36,13 +36,13 @@ namespace PocketPet
         float reachScan, offerScan, rimFor; bool ranByStick;
 
         /// On your own feet with the stick live, whether or not a dial is up.
-        bool OnFeet => Hud.Walking && !InCar && !Sniping && creator == null && !InBootCamp && !armyScript && !palmBusy && !InTank && !InHeli && !InShip && !InJet && !InPlane;
+        bool OnFeet => Hud.Walking && !InCar && !Sniping && creator == null && !InBootCamp && !armyScript && !palmBusy && !InTank && !InHeli && !InShip && !InJet && !InPlane && !InCabin;
         /// Crouching works anywhere on foot, with or without a weapon out.
         bool CanSneak => OnFeet && !OnLadder && !garageRide && !flyRide && !dying && You.Bike == null && You.Current == null && !You.Sitting && !You.Lying && !(You.Swim != null && You.Swim.Swimming);
 
         void SetUpControls()
         {
-            var safe = Hud.Safe; Thumbs.Read(Save.thumbs, Save.lefty);
+            var safe = Hud.Safe; Thumbs.Read(Save.thumbs, Save.lefty); DriveHud.SteerTune = Mathf.Clamp(Save.steerTune, -1, 1); Car.Help = Mathf.Clamp(Save.driveHelp, 0, 2); Car.Paddles = Save.paddles;
             mainPress = Hud.PressButton(safe, "check", MainIdle, Color.white, MainR * 2, () => offer?.Tap?.Invoke(), HoldMain, out mainImg);
             AtCorner(mainImg, 97, 150, MainR);
             mainPic = mainImg.transform.Find("Icon").GetComponent<Image>(); mainPic.preserveAspect = true;
@@ -119,10 +119,11 @@ namespace PocketPet
             }
             else { reachNow = null; reach.Clear(); offer = null; }
             bool letGo = feet && LettingGo; if (letGo) { offer = letGoAct; DrawMain(); }
-            Show(mainImg, letGo || big && !fistsOn && !BigTaken);
+            bool cabin = InCabin && !Hud.Busy; if (cabin) { offerScan -= dt; if (offer == null || offerScan <= 0) { offerScan = 0.12f; offer = CabinAct(); } DrawMain(); }
+            Show(mainImg, letGo || cabin || big && !fistsOn && !BigTaken);
             NearTick(big && !fistsOn && !BigTaken && You.Current == null && !Hud.OnBike);
 
-            bool armed = combatUi.gameObject.activeSelf && !gunOut && !fistsOn;
+            bool armed = combatUi.gameObject.activeSelf && !gunOut && !fistsOn && !lakeNoGun;
             Show(gunImg, armed);
             if (armed)
             {
@@ -211,6 +212,7 @@ namespace PocketPet
         {
             // Your cars on another level of a parking garage: go up (or down) there first.
             if (t.Id != "garagelift" && ParkingGarage.At(t.transform.position) != null && Mathf.Abs(t.transform.position.y - ParkingGarage.FootY) > 2) return false;
+            if (AirHouse.At(t.transform.position) != null && Mathf.Abs(t.Stand.y - ParkingGarage.FootY) > 2) return false;      // on another floor of the terminal or the tower
             if (!SameSideOfGround(t)) return false;      // on the other side of the ground
             if (Rooftops.On != null && Mathf.Abs(t.transform.position.y - Rooftops.On.Y) > 3) return false;      // down in the street
             if (Hall.In != null && Mathf.Abs(t.Stand.y - Hall.FootY) > 2) return false;      // on the other floor
@@ -382,6 +384,8 @@ namespace PocketPet
             var items = new List<RadialDial.Item>
             {
                 new RadialDial.Item { Label = "Lights", Sub = Dash.LightsOn ? "On" : "Off", Art = Icons.Get("lights"), Current = Dash.LightsOn, Pick = Dash.ToggleLights },
+                new RadialDial.Item { Label = "Steering", Sub = "Calm or quick, as you like it", Art = Icons.Get("wheel"), Pick = OpenSteer },
+                new RadialDial.Item { Label = "Handling", Sub = HelpNames[Car.Help], Art = Icons.Get("handling"), Pick = HandlingDial },
                 new RadialDial.Item { Label = "Map", Sub = "Pick where to go", Icon = "world-map", Pick = () => OpenMap() },
                 new RadialDial.Item { Label = "My Places", Sub = "Everything you own, and the way there", Icon = "key", Pick = OpenMyPlaces },
             };

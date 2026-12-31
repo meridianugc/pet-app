@@ -71,15 +71,19 @@ namespace PocketPet
             return n;
         }
 
+        /// Under the ground, looking at solid rock: nothing farther off than this is drawn. 0: everything is.
+        public static float Rock; static float rockShown; static readonly float[] behind = new float[32];
+
         /// Called every frame: zoomed in (a scope), small things show from farther away.
         public static void Apply(Camera cam, int tier)
         {
             float k = Mathf.Clamp(58f / Mathf.Max(cam.fieldOfView, 2), 1, 9) * (tier == 0 ? 1 : tier == 1 ? 0.8f : 0.6f);
-            if (Mathf.Abs(near[First] - SeenFrom[0] * k) < 0.5f && fineShown == FineAlways) return;
+            if (Mathf.Abs(near[First] - SeenFrom[0] * k) < 0.5f && fineShown == FineAlways && rockShown == Rock) return;
             Zoom = Mathf.Max(k, 1);
             for (int i = 0; i < SeenFrom.Length; i++) near[First + i] = SeenFrom[i] * k;
             fineShown = FineAlways; near[Fine] = FineAlways ? 9000 : FineSeen * k;
-            cam.layerCullDistances = near;
+            rockShown = Rock; if (Rock <= 0) { cam.layerCullDistances = near; return; }
+            for (int i = 0; i < 32; i++) behind[i] = near[i] > 0 ? Mathf.Min(near[i], Rock) : Rock; cam.layerCullDistances = behind;
         }
     }
 }

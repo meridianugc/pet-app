@@ -286,6 +286,9 @@ namespace PocketPet
             }
         }
 
+        /// The gears the car itself is in (count 0: the engine picks its own), and how far the wheels are spinning.
+        public void Gears(int count, int gear, float spin) { if (model != null) { model.Count = count; model.In = gear; model.Spin = spin; } }
+
         /// speed01: speed / top speed. gas 0..1. on: you're driving and the engine runs. loud: exhaust upgrade.
         public void Tick(float dt, float speed01, float gas, bool on, float loud)
         {

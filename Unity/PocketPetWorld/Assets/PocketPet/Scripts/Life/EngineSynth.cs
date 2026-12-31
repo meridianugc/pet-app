@@ -42,7 +42,7 @@ namespace PocketPet
                 case "bl-hauler": case "bl-trail": case "truck": return V8Truck;
                 case "bl-comet": return Flat6;
                 case "bl-sprint": case "bl-spyder": case "bl-luxe": case "bl-suv": return V6;
-                case "van": case "bl-van": case "delivery": case "bl-delivery": return Diesel;
+                case "van": case "bl-van": case "delivery": case "bl-delivery": case "bl-tractor": return Diesel;
                 case "built": return Twin;
                 // Engines named by the car (Legends showroom) or picked as a swap in the shop.
                 case "i6": return I6Dyno;
@@ -391,6 +391,8 @@ namespace PocketPet
         public readonly EngineProfile P;
         public float Rpm, Boost;
         public int Gear = 1;
+        public int Count, In = 1;          // a real car's own gearbox: how many gears, and the one it's in (0 = pick here)
+        public float Spin;                 // spinning wheels let the revs run away
         public float LowRef, HighRef;      // rpm each loop was made at
         public bool WantFlutter, WantBlowOff;
         public int WantPops;               // crackles still to play
@@ -407,7 +409,7 @@ namespace PocketPet
         }
 
         // Where each gear tops out, as a share of top speed: short low gears, long top gear.
-        float Edge(int g) => (float)Math.Pow(g / (float)P.Gears, 0.8);
+        float Edge(int g) => (float)Math.Pow(g / (float)(Count > 0 ? Count : P.Gears), 0.8);
 
         /// Advance by dt. speed01 = speed / top speed; gas 0..1. Returns nothing; read the fields.
         public void Tick(float dt, float speed01, float gas, bool on)
@@ -416,8 +418,9 @@ namespace PocketPet
             WantFlutter = WantBlowOff = false;
             // Pick the gear (upshift near the redline, downshift with a margin).
             int g = Gear;
-            while (g < P.Gears && speed01 > Edge(g) * 0.985f) g++;
-            while (g > 1 && speed01 < Edge(g - 1) * 0.86f) g--;
+            if (Count > 0) g = In;
+            while (Count <= 0 && g < P.Gears && speed01 > Edge(g) * 0.985f) g++;
+            while (Count <= 0 && g > 1 && speed01 < Edge(g - 1) * 0.86f) g--;
             if (g > Gear && gas > 0.4f)
             {
                 shiftDip = 0.12f;                               // a beat of lift while the clutch is in
@@ -429,6 +432,7 @@ namespace PocketPet
             float band = Math.Max(0, Math.Min(1, (speed01 - lo) / Math.Max(0.01f, hi - lo)));
             float shiftRpm = P.Idle + (P.Redline - P.Idle) * 0.55f;   // where the revs land after an upshift
             float target = g == 1 ? P.Idle + (P.Redline - P.Idle) * band : shiftRpm + (P.Redline - shiftRpm) * band;
+            if (Count > 0) target = Math.Max(P.Idle * 1.1f, Math.Min(P.Redline, P.Redline * speed01 / hi * (1 + 0.6f * Spin)));      // the revs that gear really turns
             // Off the line the clutch slips: revs rise with the pedal before the car really moves.
             if (g == 1) target = Math.Max(target, P.Idle + gas * (P.Redline - P.Idle) * 0.45f * Math.Max(0, 1 - speed01 * 6));
             if (!on) target = 0;

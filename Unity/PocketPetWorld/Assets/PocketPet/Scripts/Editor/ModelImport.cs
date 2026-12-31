@@ -7,7 +7,7 @@ namespace PocketPet.EditorTools
     /// import animations as looping generic clips, and generate smooth normals.
     public class ModelImport : AssetPostprocessor
     {
-        public override uint GetVersion() => 10;   // bump to reimport the packs after a rule change
+        public override uint GetVersion() => 11;   // bump to reimport the packs after a rule change
 
         bool InPacks => assetPath.Replace('\\', '/').Contains("/Resources/Packs/");
 
@@ -35,6 +35,7 @@ namespace PocketPet.EditorTools
             importer.generateMeshLods = p.Contains("/Packs/Cars/") || p.Contains("/Packs/Vehicles/") || p.Contains("/Packs/Guns/") || p.Contains("/Packs/Malibu/headland") || (p.Contains("/Packs/Malibu/bluff") && !p.Contains("-"));
             // Everything sold at Auto World (it has a picture in CarTiles) is packed tighter: over a hundred of them would double the download.
             if (p.Contains("/Packs/Vehicles/bl-") && System.IO.File.Exists("Assets/Resources/PocketPet/CarTiles/" + System.IO.Path.GetFileNameWithoutExtension(p).Substring(3) + ".png")) importer.meshCompression = ModelImporterMeshCompression.Medium;
+            if (p.Contains("-park")) { bool dot = p.Contains("-parkdot"); importer.isReadable = dot; importer.generateMeshLods &= !dot; importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.meshCompression = dot ? ModelImporterMeshCompression.Off : ModelImporterMeshCompression.Low; }   // cars that only stand there (ParkedCars)
             if (p.Contains("/bl-moto-")) { importer.isReadable = false; importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.meshCompression = ModelImporterMeshCompression.Medium; }
             if (p.Contains("/Packs/Guns/")) { importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.meshCompression = ModelImporterMeshCompression.Medium; }
             if (p.Contains("/Packs/Suit/")) { importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.meshCompression = ModelImporterMeshCompression.Low; }

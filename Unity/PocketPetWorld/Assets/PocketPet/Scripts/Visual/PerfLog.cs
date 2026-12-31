@@ -51,6 +51,7 @@ namespace PocketPet
         [DllImport("__Internal")] static extern int PocketPetBuildNumber();
         [DllImport("__Internal")] static extern void PocketPetShareSmallShapes(int share);
         [DllImport("__Internal")] static extern void PocketPetTidyShapes();
+        [DllImport("__Internal")] static extern void PocketPetShapeGoes(int points, int indexes);
         [DllImport("__Internal")] static extern long PocketPetSmallShapes(int what);
         [DllImport("__Internal")] static extern double PocketPetChipWorked();
         [DllImport("__Internal")] static extern int PocketPetPassesLook(int start);
@@ -60,6 +61,7 @@ namespace PocketPet
         static int PocketPetPassesRead(int pictures, byte[] words, int room) => 0;
         static void PocketPetShareSmallShapes(int share) { }
         static void PocketPetTidyShapes() { }
+        static void PocketPetShapeGoes(int points, int indexes) { }
         static long PocketPetSmallShapes(int what) => 0;
         static double PocketPetChipWorked() => 0;
         static long PocketPetMemoryGraphics() => 0;
@@ -78,19 +80,20 @@ namespace PocketPet
         static long PocketPetMemoryLeft() => 0;
 #endif
 
-        // Small shapes share blocks of graphics memory (PocketPetShapes.mm). The first try (TestFlight 410) never got through
-        // building the world, so a new version of the game starts sharing only once it's up and running. If the game doesn't
-        // last a minute with that, this version goes without from then on. If it does, the next launch shares from the very
-        // start, which is where most of the town's shapes come from (TestFlight 448: 105,000 of them). A launch like that
-        // which doesn't last leaves its mark too, and the one after waits again.
-        const string Sharing = "smallShapesGaveUp", Proved = "smallShapesProved", Early = "smallShapesEarly";
+        // Small shapes share blocks of graphics memory (PocketPetShapes.mm), from the very start, which is where most of the
+        // town's shapes come from: about 100,000 of them, and some 400 MB of empty pages at home. The first try (TestFlight 410)
+        // never got through building the world, most likely because iOS closes a game that takes over 10 seconds to open; the
+        // loading screen fixed that in 454, and sharing from 25 seconds on has given no trouble since 448. Each launch leaves a
+        // mark until it has run for a minute. If a launch doesn't get there, the next one waits until the world is up, and if
+        // that doesn't last a minute either, this version goes without from then on.
+        const string Sharing = "smallShapesGaveUp", Early = "smallShapesEarly";
         static bool sharing, sure, early, told; float sharedAt;
 
-        /// Before the world is built. Where sharing hasn't proved itself yet it only counts what the engine asks for.
+        /// Before the world is built. After a launch that didn't last it only counts what the engine asks for.
         public static void ShareSmallShapes()
         {
             string game = Application.buildGUID;
-            early = sharing = PlayerPrefs.GetString(Proved, "") == game && PlayerPrefs.GetString(Early, "") != game;
+            early = sharing = PlayerPrefs.GetString(Early, "") != game && PlayerPrefs.GetString(Sharing, "") != game;
             if (early) { PlayerPrefs.SetString(Early, game); PlayerPrefs.Save(); }
             PocketPetShareSmallShapes(early ? 1 : 0);
         }
@@ -106,7 +109,7 @@ namespace PocketPet
                 Write("SMALL SHAPES from here on in shared blocks"); sharing = true; sharedAt = Time.unscaledTime;
                 PocketPetShareSmallShapes(1);
             }
-            else if (Time.unscaledTime - sharedAt > 60) { PlayerPrefs.SetString(Proved, Application.buildGUID); SharedFine(); }
+            else if (Time.unscaledTime - sharedAt > 60) SharedFine();
         }
 
         static void SharedFine() { sure = true; PlayerPrefs.DeleteKey(Sharing); PlayerPrefs.DeleteKey(Early); PlayerPrefs.Save(); }
@@ -131,11 +134,15 @@ namespace PocketPet
             }
         }
 
+        /// A shape about to go to the graphics chip that ShapeShelf will put away again: kept apart from the ones that stay,
+        /// or a few of those would hold on to nearly every shared block (TestFlight 468: 378 MB of blocks for 139 in use).
+        public static void ComesAndGoes(int points, int indexes) => PocketPetShapeGoes(points, indexes);
+
         static string SmallShapes()
         {
             PocketPetTidyShapes();
             if (PocketPetSmallShapes(2) + PocketPetSmallShapes(4) == 0) return "";
-            return $"SMALL SHAPES {(sharing ? "in shared blocks" : "on their own")}: {PocketPetSmallShapes(0) * 4} MB of blocks, {PocketPetSmallShapes(1) >> 20} MB of it in use; so far {PocketPetSmallShapes(2)} shared, {PocketPetSmallShapes(3) >> 20} MB of empty pages saved; {PocketPetSmallShapes(4)} on their own, {PocketPetSmallShapes(5) >> 20} MB empty; no room {PocketPetSmallShapes(6)} times";
+            return $"SMALL SHAPES {(sharing ? "in shared blocks" : "on their own")}: {PocketPetSmallShapes(0)} MB of blocks, {PocketPetSmallShapes(1) >> 20} MB of it in use; so far {PocketPetSmallShapes(2)} shared, {PocketPetSmallShapes(3) >> 20} MB of empty pages saved; {PocketPetSmallShapes(4)} on their own, {PocketPetSmallShapes(5) >> 20} MB empty; no room {PocketPetSmallShapes(6)} times; {PocketPetSmallShapes(7)} known to come and go, in {PocketPetSmallShapes(9)} MB with {PocketPetSmallShapes(8) >> 20} in use";
         }
 
         public static float UsedGb => PocketPetMemoryUsed() / 1073741824f;

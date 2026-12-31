@@ -199,7 +199,7 @@ namespace PocketPet
 
         class Mover { public Avatar Who; public float D; public string Doing = ""; }
         class Flow { public Vector3[] Path; public float[] At; public float Len, Gate, Clock; public List<Mover> People = new List<Mover>(); }
-        readonly List<Flow> flows = new List<Flow>(); readonly List<Transform> still = new List<Transform>(); float look;
+        readonly List<Flow> flows = new List<Flow>(); readonly List<(Transform t, float far)> still = new List<(Transform, float)>(); float look;
 
         /// People walking a path one behind the other, stopping in line where someone has to let them
         /// through (at path point "gate"), and starting over out of sight at the end.
@@ -219,12 +219,12 @@ namespace PocketPet
         }
 
         /// Someone who stays put. They're only drawn while you're near enough to tell.
-        public Avatar Stay(Vector3 at, float yaw, string model, int n, bool sit = false, float seat = 0.5f)
+        public Avatar Stay(Vector3 at, float yaw, string model, int n, bool sit = false, float seat = 0.5f, float far = 42)
         {
             var a = Avatar.Spawn(transform, model, 1 + n % 4, (n * 2) % 6, (n * 3) % 8, n % 5, "Traveler");
             a.transform.SetPositionAndRotation(sit ? at + Vector3.up * (seat + Sim.SitLift) : at, Quaternion.Euler(0, yaw, 0));
             if (sit) a.Freeze("sitdown"); else a.Play("idle", false, true);
-            still.Add(a.transform); return a;
+            still.Add((a.transform, far)); return a;
         }
 
         static void Put(Flow f, Mover p, float turn)
@@ -254,7 +254,7 @@ namespace PocketPet
             if (w == null || Hall.In != w) return;         // nobody's here to see it
             foreach (var f in flows) Flowing(f, Time.deltaTime);
             look -= Time.deltaTime;
-            if (look <= 0 && Avatar.Player != null) { look = 0.5f; var me = Avatar.Player.position; foreach (var s in still) { bool near = (s.position - me).sqrMagnitude < 42 * 42; if (s.gameObject.activeSelf != near) s.gameObject.SetActive(near); } }
+            if (look <= 0 && Avatar.Player != null) { look = 0.5f; var me = Avatar.Player.position; foreach (var (s, far) in still) { bool near = (s.position - me).sqrMagnitude < far * far; if (s.gameObject.activeSelf != near) s.gameObject.SetActive(near); } }
             float t = Time.time, dt = Time.deltaTime;
             foreach (var s in stairs) { float f = Mathf.Repeat(t * 1.6f, 1); s.T.position = s.Home + s.Slope * (s.Up ? f : 1 - f); }
             foreach (var b in belts)

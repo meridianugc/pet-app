@@ -546,6 +546,7 @@ namespace PocketPet
 
         void HurtAlly(Ally a, float dmg, Vector3 at)
         {
+            if (paintOn) { PaintSplash(at, 1); a.Hp -= dmg; if (a.Hp <= 0 && !a.Down) { a.Down = true; a.DownAt = Time.time; a.Frozen = false; NpcLine(a.Body, "I'm hit! Orange everywhere!", 2); a.Body.Play("death"); } return; }
             var dir = ShotDir(at);
             Gore.Hit(at, dir, a.Pos.y, lastShotPower);
             Gore.Wound(a.Body, at);

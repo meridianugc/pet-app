@@ -85,6 +85,12 @@ namespace PocketPet
             Put(new[] { "desk" }, V(14.4f, 0, 6.6f), 270, V(1.6f, 0.76f, 0.8f));
             yield return null;
             Station(Group("Office", V(14.4f, 0, 6.6f)), "ceo", "Your desk", V(13.5f, 0, 6.6f), 90);
+            yield return null;
+            // Forty years of one small field: trophies, logbooks, a mounted fish, somebody's hat, a bed for the hangar dog.
+            foreach (var (what, x, z, yaw, w, h, d, up) in new[] { ("trophyShelf", 0.35f, 2.4f, 90f, 1.8f, 1.9f, 0.4f, 0f), ("bookcaseOpen", 0.35f, 4.8f, 90f, 1.6f, 2.0f, 0.4f, 0f), ("filing", 0.45f, 6.4f, 90f, 0.9f, 1.3f, 0.6f, 0f), ("coatRack", 1.0f, 0.8f, 0f, 0.45f, 1.8f, 0.45f, 0f), ("waterCooler", 6.2f, 10.55f, 180f, 0.36f, 1.25f, 0.36f, 0f), ("kitchenFridgeSmall", 8.7f, 10.55f, 180f, 0.6f, 0.9f, 0.6f, 0f) }) { Put(new[] { what }, V(x, up, z), yaw, V(w, h, d)); yield return null; }
+            foreach (var (what, x, z, yaw, w, h, d, up) in new[] { ("homeRug", 3.4f, 9.0f, 90f, 2.8f, 0.02f, 2.2f, 0.01f), ("petBed", 4.4f, 10.2f, 0f, 0.8f, 0.2f, 0.6f, 0f), ("trophyFish", 2.2f, 10.88f, 180f, 1.0f, 0.5f, 0.12f, 1.9f), ("kitchenMicrowave", 8.7f, 10.6f, 180f, 0.45f, 0.3f, 0.35f, 0.9f), ("mug", 7.2f, 10.5f, 30f, 0.09f, 0.1f, 0.09f, 0.95f), ("mug", 7.35f, 10.62f, 80f, 0.09f, 0.1f, 0.09f, 0.95f), ("laptop", 14.4f, 6.5f, 270f, 0.35f, 0.24f, 0.26f, 0.76f), ("lampSquareTable", 14.5f, 7.2f, 270f, 0.25f, 0.45f, 0.25f, 0.76f), ("radio", 2.3f, 10.6f, 180f, 0.4f, 0.25f, 0.2f, 0.0f), ("whiteboard", 0.06f, 8.0f, 90f, 1.4f, 0.9f, 0.04f, 1.2f) }) { Put(new[] { what }, V(x, up, z), yaw, V(w, h, d), false); yield return null; }
+            // A model of every plane that has ever been based here, on strings from the truss.
+            var fly = new Kit { Chart = true }; for (int i = 0; i < 4; i++) { var at = P(3.0f + i * 3.4f, 3.0f + i % 2 * 0.25f, 7.4f - i % 2 * 1.2f); AirYard.Model(fly, at, 40 + i * 70, 0.9f, i); foreach (int e in new[] { -1, 1 }) fly.Tube(Shapes.Mat(Shapes.Hex("#2A2F35"), 0.3f), at + V(e * 0.2f, 0.05f, 0), at + V(e * 0.2f, 0.9f, 0), 0.004f, 3, false); } fly.Build(root, "Models on strings", true, true);
         }
 
         /// The part of a departures board on the wall you can tap.

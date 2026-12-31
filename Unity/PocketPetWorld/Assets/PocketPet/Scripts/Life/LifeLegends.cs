@@ -208,10 +208,10 @@ namespace PocketPet
             foreach (Transform t in legendBars) Destroy(t.gameObject);
             MiniBar(legendBars, 0, 0, 268, "Top speed  ·  " + Mathf.RoundToInt(spec.TopSpeed * 2.237f) + " mph", Mathf.InverseLerp(38, 118, spec.TopSpeed));
             MiniBar(legendBars, 300, 0, 268, "Acceleration  ·  " + Sixty(spec), Mathf.InverseLerp(10.5f, 1.8f, ZeroToSixty(spec)));
-            MiniBar(legendBars, 0, 66, 268, "Grip in corners", Mathf.InverseLerp(0.8f, 1.34f, spec.Grip));
+            MiniBar(legendBars, 0, 66, 268, "Grip in corners", Mathf.InverseLerp(0.6f, 1.2f, spec.Figures.Skid));
             MiniBar(legendBars, 300, 66, 268, "Drag strip launch", Mathf.InverseLerp(0.7f, 1.26f, spec.Drag));
             MiniBar(legendBars, 0, 132, 268, "Drifting", Mathf.InverseLerp(0.7f, 1.42f, spec.Drift));
-            MiniBar(legendBars, 300, 132, 268, "Braking", Mathf.InverseLerp(0.5f, 1.4f, spec.Grip));
+            MiniBar(legendBars, 300, 132, 268, "Braking", Mathf.InverseLerp(150, 65, spec.StopFrom(26.82f)));
             LegendDots(spec);
             // Three-quarter view from the front, low, with the car in the clear part of the screen.
             var p = Town.LegendSpot(i);

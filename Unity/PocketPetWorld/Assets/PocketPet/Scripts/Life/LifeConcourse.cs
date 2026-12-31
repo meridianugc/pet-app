@@ -19,7 +19,7 @@ namespace PocketPet
         /// Start putting concourse n together (a piece every few frames, see ConcourseTick).
         void PlanConcourse(int n)
         {
-            if (pier != null && pier.Letter == n) return;
+            string wears = MapleGates.AllOf(n) ? MapleGates.Brand + MapleGates.Hex + MapleGates.Trim : ""; if (pier != null && pier.Letter == n && (pier.ConBrand == wears || ShopIn == pier || pier.Unfinished)) return;
             if (pier != null && (ShopIn == pier || towerCab != null && ShopIn == towerCab)) return;
             TakeDown(ref pier);
             pier = Workplace.Build(transform, "concourse" + n, new Vector3(5800, 0, 30));
@@ -102,6 +102,7 @@ namespace PocketPet
                 if (w == airTrain) { if (!w.Train.Moving && w.Stairs.Up.Contains(p)) { StartCoroutine(RideWell(false)); return; } }
                 else if (w.Stairs.Down.Contains(p)) { StartCoroutine(RideWell(true)); return; }
             }
+            if (w == pier) { if (Time.frameCount % 9 == 0) pier.ConGatesTick(me); GateDoorTick(me); if (Hall.In != w || garageRide) return; }
             // A moving walkway carries you along, whether you walk on it or stand.
             foreach (var (r, dir) in w.Movers)
                 if (r.Contains(p) && You.Current == null)
@@ -166,12 +167,13 @@ namespace PocketPet
                     Blocked = s => arriving ? "You just landed. Passport control is " + (where == "" ? "back at the terminal: take the train" : "that way") : !s.checkedIn ? "Check in first" : !s.cleared ? "Go through security first" : s.ticketGate != g ? "Your flight boards at Gate " + MyGate : null,
                     OnDone = l => l.Board() });
                 w.GatePods[i].Add(new Act { Name = "Ask about the flight", Minutes = 0, OnDone = l => l.Toast(!l.HasTicket ? "No ticket yet. Tap the flight board out front to pick one." : "Flight " + l.FlightCode + " to " + CityOf(l.Save.ticketTo) + " boards at Gate " + l.MyGate + ". Seat " + l.MySeat + ".") });
+                if (where == "" && MapleGates.ForRent(g)) w.GatePods[i].Add(new Act { Name = "This gate for your airline", Minutes = 0, Dial = true, Blocked = s => !AirOn ? "You need an airline first. It starts at Eastgate Field" : FieldTier < 2 && !MapleGates.Mine[g] ? "Your field has to grow a size first" : null, OnDone = l => l.GateDial(g) });
             }
         }
 
         void WireConcourse(Workplace w)
         {
-            WireGates(w, "", w.Letter * 8);
+            WireGates(w, "", w.Letter * 8); w.Motion.Rows = BoardRows;
             WireShops(w);
             if (w.TowerDoor != null) w.TowerDoor.Add(new Act { Name = "Tower tour · $" + TowerFee, Door = true, Minutes = 0, Cost = TowerFee, OnDone = l => l.EnterCab() });
             if (w.BridgeDoorB != null) w.BridgeDoorB.Add(new Act { Name = "Walk over the bridge", Door = true, Minutes = 0, OnDone = l => l.WalkInto(l.Footbridge, l.Footbridge.BridgeDoorB) });

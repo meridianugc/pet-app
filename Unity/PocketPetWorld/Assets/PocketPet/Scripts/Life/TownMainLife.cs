@@ -22,12 +22,8 @@ namespace PocketPet
             }
             Overhead(g);
             AlleyThings(g);
-            // Parked cars: one in the lot, one at the used end; stalls stay free for you.
-            foreach (var (names, at, yaw) in new[] { (new[] { "sedan", "taxi" }, V(12.2f, 0.02f, -50.2f), 180f) })
-            {
-                var c = Catalog.Spawn(g, names, at, yaw, V(1.9f, 1.5f, 4.5f), true, "Parked car");
-                Solids.Add(new Rect(at.x - 0.9f, at.z - 2.1f, 1.8f, 4.2f));
-            }
+            // A parked car in the lot; the other stalls stay free for you.
+            var stall = V(12.2f, 0.02f, -50.2f); ParkedCars.Put("bl-sedan", stall, 180, "#B9BEC4"); Solids.Add(new Rect(stall.x - 0.9f, stall.z - 2.1f, 1.8f, 4.2f));
         }
 
         /// Where steam comes up on a cold morning.

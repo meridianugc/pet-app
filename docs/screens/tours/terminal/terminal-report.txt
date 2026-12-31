@@ -1,0 +1,17 @@
+PASS the pizza place moved in
+PASS the building follows the plan
+  pizza: 57K triangles in its part of the pier
+PASS something to do in the pizza
+  lounge: 103K triangles in its part of the pier
+PASS something to do in the lounge
+  spa: 109K triangles in its part of the pier
+PASS something to do in the spa
+  flowers: 203K triangles in its part of the pier
+PASS something to do in the flowers
+  arcade: 193K triangles in its part of the pier
+PASS something to do in the arcade
+  for-lease: 5K triangles in its part of the pier
+PASS she's standing in her new colors
+PASS aboard
+PASS somebody says hello at the door
+ALL PASS
