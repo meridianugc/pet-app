@@ -1,163 +1,164 @@
-at the end of I-10: 2355 MB
-      0 m  home -1100,-105  height 0.0  0 m/s  2357 MB  pieces up 0  slowest step 31.4 ms
-    200 m  home -1298,-114  height 0.0  19 m/s  2085 MB  pieces up 0  slowest step 18.1 ms
+at the end of I-10: 2335 MB
+      0 m  home -1100,-105  height 0.0  0 m/s  2336 MB  pieces up 0  slowest step 29.6 ms
+    200 m  home -1298,-114  height 0.0  19 m/s  2188 MB  pieces up 0  slowest step 27.8 ms
   went over to the West at 11.4 m/s: car 0.002 m off, height -0.034, camera 0.37 m (one frame's drive is 0.38)
-    401 m  shore 207,384  height -13.6  25 m/s  2051 MB  pieces up 116  slowest step 39.6 ms
-    600 m  shore 207,184  height -4.0  14 m/s  2091 MB  pieces up 228  slowest step 38.0 ms
-    801 m  shore 145,11  height 0.0  22 m/s  2125 MB  pieces up 304  slowest step 18.8 ms
-   1001 m  shore -54,8  height 0.0  26 m/s  2274 MB  pieces up 390  slowest step 10.7 ms
-   1200 m  shore -254,8  height 0.0  27 m/s  2279 MB  pieces up 394  slowest step 19.8 ms
-   1401 m  shore -454,8  height 0.0  23 m/s  2333 MB  pieces up 403  slowest step 15.8 ms
-   1601 m  shore -655,8  height 0.0  27 m/s  2285 MB  pieces up 418  slowest step 22.5 ms
-   1801 m  shore -854,8  height 0.0  27 m/s  2264 MB  pieces up 399  slowest step 11.6 ms
-   2000 m  shore -1054,-1  height 0.0  23 m/s  2212 MB  pieces up 431  slowest step 15.7 ms
-   2200 m  shore -1253,-21  height 0.0  27 m/s  2248 MB  pieces up 446  slowest step 20.6 ms
-   2400 m  shore -1450,-52  height 0.0  17 m/s  2235 MB  pieces up 415  slowest step 16.0 ms
-   2600 m  shore -1646,-94  height 0.0  27 m/s  2193 MB  pieces up 318  slowest step 13.6 ms
-PASS  west: 2731 m in 177 s, stuck 0, biggest jolt 0.00 m at 142,9, camera 22.72 m, biggest drop in a frame 0.09 m, late pieces 0, the last one 0 m along, 
-      0 m  shore -1778,-145  height 0.0  0 m/s  2207 MB  pieces up 261  slowest step 10.8 ms
-    201 m  shore -1583,-96  height 0.0  29 m/s  2210 MB  pieces up 286  slowest step 14.4 ms
-    401 m  shore -1387,-57  height 0.0  36 m/s  2234 MB  pieces up 351  slowest step 16.9 ms
-    601 m  shore -1189,-29  height 0.0  38 m/s  2235 MB  pieces up 357  slowest step 17.9 ms
-    800 m  shore -990,-13  height 0.0  23 m/s  2318 MB  pieces up 361  slowest step 15.0 ms
-   1001 m  shore -790,-8  height 0.0  33 m/s  2289 MB  pieces up 333  slowest step 12.1 ms
-   1201 m  shore -590,-8  height 0.0  38 m/s  2275 MB  pieces up 310  slowest step 13.8 ms
-   1401 m  shore -390,-8  height 0.0  38 m/s  2262 MB  pieces up 278  slowest step 16.6 ms
-   1601 m  shore -190,-8  height 0.0  38 m/s  2321 MB  pieces up 239  slowest step 41.5 ms
-   1800 m  shore 10,-8  height 0.0  17 m/s  2311 MB  pieces up 305  slowest step 25.5 ms
-   2001 m  shore 198,28  height 0.0  20 m/s  2350 MB  pieces up 364  slowest step 26.3 ms
-   2201 m  shore 223,221  height -7.8  33 m/s  2366 MB  pieces up 400  slowest step 7.3 ms
-   2400 m  shore 223,421  height -10.9  30 m/s  2408 MB  pieces up 445  slowest step 16.3 ms
-  came home at 31.8 m/s: car 0.001 m off, height 0.065, camera 1.06 m (one frame's drive is 1.06)
-   2600 m  home -1262,-128  height 0.0  12 m/s  2663 MB  pieces up 384  slowest step 21.3 ms
-  stuck at shore 201,632 height 0.0: moved on; in front: nothing (in the world at -1249.7,-114.3, 10.8 m/s, gas 1, brake False, turning -1.00, step 663 of 675, 31.3 m to go, nothing solid round it)
-FAIL  home, fast: 2730 m in 140 s, stuck 1, biggest jolt 0.01 m at 153,-4, camera 0.85 m, biggest drop in a frame 0.12 m, late pieces 0, the last one 0 m along, 
-back at Pinecrest: PASS home, 2669 MB
+    400 m  shore 207,384  height -13.6  25 m/s  2022 MB  pieces up 125  slowest step 33.4 ms
+    600 m  shore 207,184  height -4.0  14 m/s  2071 MB  pieces up 239  slowest step 31.4 ms
+    801 m  shore 145,11  height 0.0  22 m/s  2203 MB  pieces up 339  slowest step 25.4 ms
+   1000 m  shore -54,8  height 0.0  26 m/s  2241 MB  pieces up 393  slowest step 15.7 ms
+   1201 m  shore -254,8  height 0.0  27 m/s  2243 MB  pieces up 397  slowest step 22.0 ms
+   1401 m  shore -454,8  height 0.0  23 m/s  2246 MB  pieces up 403  slowest step 27.5 ms
+   1601 m  shore -654,8  height 0.0  27 m/s  2225 MB  pieces up 416  slowest step 17.8 ms
+   1800 m  shore -854,8  height 0.0  27 m/s  2217 MB  pieces up 406  slowest step 17.9 ms
+   2000 m  shore -1054,-1  height 0.0  23 m/s  2242 MB  pieces up 451  slowest step 18.4 ms
+   2201 m  shore -1253,-21  height 0.0  27 m/s  2187 MB  pieces up 447  slowest step 11.0 ms
+   2400 m  shore -1450,-52  height 0.0  17 m/s  2188 MB  pieces up 416  slowest step 12.4 ms
+   2601 m  shore -1646,-94  height 0.0  27 m/s  2203 MB  pieces up 326  slowest step 14.7 ms
+PASS  west: 2731 m in 177 s, stuck 0, biggest jolt 0.01 m at -766,8, camera 0.33 m at 262 m along, frame 713, biggest drop in a frame 0.09 m, late pieces 0, the last one 0 m along, 
+      0 m  shore -1778,-145  height 0.0  0 m/s  2185 MB  pieces up 279  slowest step 26.9 ms
+    201 m  shore -1583,-96  height 0.0  29 m/s  2187 MB  pieces up 286  slowest step 22.4 ms
+    401 m  shore -1387,-57  height 0.0  36 m/s  2192 MB  pieces up 357  slowest step 28.5 ms
+    601 m  shore -1189,-29  height 0.0  38 m/s  2174 MB  pieces up 374  slowest step 22.5 ms
+    800 m  shore -990,-13  height 0.0  23 m/s  2231 MB  pieces up 390  slowest step 30.7 ms
+   1000 m  shore -790,-8  height 0.0  33 m/s  2196 MB  pieces up 370  slowest step 25.8 ms
+   1201 m  shore -589,-8  height 0.0  38 m/s  2186 MB  pieces up 349  slowest step 19.0 ms
+   1401 m  shore -389,-8  height 0.0  38 m/s  2211 MB  pieces up 322  slowest step 16.8 ms
+   1600 m  shore -190,-8  height 0.0  38 m/s  2288 MB  pieces up 281  slowest step 32.9 ms
+   1800 m  shore 10,-8  height 0.0  17 m/s  2266 MB  pieces up 384  slowest step 9.1 ms
+   2000 m  shore 198,28  height 0.0  20 m/s  2269 MB  pieces up 370  slowest step 12.6 ms
+   2200 m  shore 223,221  height -7.7  33 m/s  2265 MB  pieces up 401  slowest step 17.6 ms
+   2401 m  shore 223,421  height -10.9  30 m/s  2310 MB  pieces up 453  slowest step 14.9 ms
+  came home at 29.2 m/s: car -0.005 m off, height 0.060, camera 0.99 m (one frame's drive is 0.97)
+   2600 m  home -1264,-121  height 0.0  17 m/s  2655 MB  pieces up 384  slowest step 26.1 ms
+PASS  home, fast: 2708 m in 136 s, stuck 0, biggest jolt 0.01 m at 154,-4, camera 0.57 m at 0 m along, frame 2, biggest drop in a frame 0.12 m, late pieces 0, the last one 0 m along, 
+back at Pinecrest: PASS home, 2611 MB
 longest single steps:
-    41.2 ms  Pier stands
-    37.7 ms  Pier wheel
-    37.5 ms  Pier rides
-    26.3 ms  land: plan of the land
-    24.0 ms  Promenade
-    24.0 ms  Pier carousel
-    20.3 ms  Hillside
-    20.1 ms  Tunnel
-    18.1 ms  land: ground
-    18.0 ms  land: plan of the pieces
-    16.6 ms  LA block
-    16.4 ms  Palisades village  row
-    14.1 ms  Shore
-    13.6 ms  Pier life
-    13.4 ms  Topanga Canyon Blvd
-    13.1 ms  Edge
-    12.2 ms  LA far wide -
-    12.1 ms  Garden
-    12.0 ms  Santa Monica  row
-    11.9 ms  Pier coaster
-    11.7 ms  Malibu ground
-    11.5 ms  Pier arcade
-    11.3 ms  Santa Monica corner
-    10.7 ms  Sunset Blvd
-    10.5 ms  LA freeway I-
-     9.5 ms  LA freeway sign
-     9.2 ms  Beach -
-     9.1 ms  Road wear
-     8.4 ms  Ramp
-     8.4 ms  Olympic Blvd
-     8.2 ms  Roadside
-     8.1 ms  Lincoln Blvd
-     8.0 ms  Library Tower
-     7.9 ms  LA far -
-     7.8 ms  Santa Monica Place
-     7.7 ms  Palisades Park
-     7.7 ms  Gas Will Rogers Beach
-     7.6 ms  Pier fish house
-     7.6 ms  Bundy Dr
-     7.5 ms  West Channel Rd
-     7.5 ms  Palisades recreation center
-     7.5 ms  I-
-     7.4 ms  Santa Monica Blvd
-     7.1 ms  Ocean Ave
-     7.1 ms  Broadway
-     7.0 ms  California Incline
-     6.8 ms  Washington Ave
-     6.8 ms  Sepulveda Blvd
-     6.8 ms  Palisades Park -
-     6.7 ms  Santa Monica - row
-     6.7 ms  Albright St
-     6.6 ms  Windward Ave
-     6.6 ms  Beach house
-     6.5 ms  Westwood campus
-     6.5 ms  Via De Las Olas
-     6.4 ms  th St
-     6.4 ms  nd St
-     6.4 ms  California Ave
-     6.3 ms  Rose Ave
-     6.3 ms  Neilson Way
-     6.3 ms  Footbridge
-     6.2 ms  Bluffs
-     6.1 ms  Idaho Ave
-     6.1 ms  Beach
-     6.0 ms  Wilshire Blvd
-     6.0 ms  Pier bridge
-     6.0 ms  Colorado Ave
-     5.9 ms  Westminster Ave
-     5.9 ms  LA far wide
-     5.9 ms  Arizona Ave
-     5.9 ms  Adams Blvd
-     5.8 ms  Westwood Blvd
-     5.8 ms  rd St
-     5.8 ms  Gas Santa Monica Pier
-     5.6 ms  Temescal Canyon Park
-     5.6 ms  Gas Lincoln Blvd
-     5.5 ms  Pier deck
-     5.5 ms  Ocean Front Walk
-     5.4 ms  Pier tacos
-     5.4 ms  Monument St
-     5.3 ms  Via De La Paz
-     5.2 ms  Antioch St
-     5.1 ms  Venice Blvd
-     5.0 ms  The binoculars
-     4.9 ms  Pacific Coast Hwy
-     4.8 ms  Washington Blvd
-     4.8 ms  Palisades corner park
-     4.7 ms  Chautauqua Blvd
-     4.6 ms  Gas Pacific Palisades
-     4.5 ms  Speedway
-     4.5 ms  Pico Blvd
-     4.5 ms  Muscle Beach
-     4.5 ms  LA far
-     4.5 ms  Abbot Kinney Blvd
+    32.7 ms  Pier wheel
+    30.8 ms  Pier rides
+    29.8 ms  Pier life
+    28.4 ms  Hillside
+    26.2 ms  Highway side
+    26.0 ms  Pier stands
+    24.9 ms  Edge
+    24.3 ms  land: plan of the land
+    23.8 ms  Pier carousel
+    23.6 ms  Shore
+    19.6 ms  Arizona Ave
+    18.3 ms  Santa Monica  row
+    18.1 ms  Palisades recreation center
+    17.1 ms  The binoculars
+    16.7 ms  Beach
+    15.4 ms  Tunnel
+    14.7 ms  land: ground
+    14.0 ms  Pier fish house
+    13.9 ms  LA far wide -
+    12.8 ms  Road wear
+    12.3 ms  LA block
+    12.1 ms  Beach -
+    11.5 ms  Palisades village  row
+    11.2 ms  land: plan of the pieces
+    10.5 ms  Colorado Ave
+     9.6 ms  Pier arcade
+     9.6 ms  Malibu ground
+     9.6 ms  Garden
+     9.4 ms  West Channel Rd
+     9.2 ms  Topanga Canyon Blvd
+     8.4 ms  Sunset Blvd
+     8.1 ms  Gas Lincoln Blvd
+     8.0 ms  Pier coaster
+     7.8 ms  Promenade
+     7.7 ms  th St
+     7.4 ms  Bluffs
+     7.3 ms  Pier tacos
+     7.0 ms  Temescal Canyon Park
+     7.0 ms  I-
+     6.6 ms  Ocean Park corner
+     6.5 ms  LA freeway ramp
+     6.4 ms  Via De Las Olas
+     6.4 ms  Santa Monica Blvd
+     6.3 ms  Ocean Ave
+     6.2 ms  Santa Monica Place
+     6.2 ms  Albright St
+     6.1 ms  Antioch St
+     6.0 ms  Palisades Park -
+     5.9 ms  Washington Ave
+     5.8 ms  Santa Monica - row
+     5.7 ms  Ramp
+     5.7 ms  LA home
+     5.7 ms  LA freeway I-
+     5.7 ms  Adams Blvd
+     5.6 ms  Roadside
+     5.5 ms  Venice  row
+     5.5 ms  Santa Monica corner
+     5.5 ms  Lincoln Blvd
+     5.4 ms  Village streets
+     5.4 ms  Idaho Ave
+     5.4 ms  Footbridge
+     5.2 ms  Wilshire Blvd
+     5.2 ms  Palisades Park
+     5.1 ms  rd St
+     5.1 ms  Pacific Coast Hwy
+     5.1 ms  nd St
+     5.0 ms  Via De La Paz
+     5.0 ms  Neilson bridge
+     5.0 ms  Haverford Ave
+     4.9 ms  LA freeway sign
+     4.9 ms  Chautauqua Blvd
+     4.9 ms  California Incline
+     4.8 ms  Ocean Front Walk
+     4.8 ms  Bundy Dr
+     4.7 ms  Westwood Blvd
+     4.7 ms  Palisades corner park
+     4.7 ms  Neilson Way
+     4.6 ms  Venice Blvd
+     4.6 ms  LA far -
+     4.6 ms  Beach houses
+     4.6 ms  Beach house
+     4.5 ms  Westminster Ave
      4.4 ms  Pacific Ave
-     4.4 ms  Canyon shops
-     4.3 ms  Venice  row
+     4.4 ms  LA far
+     4.4 ms  Broadway
+     4.4 ms  Abbot Kinney Blvd
+     4.3 ms  Canyon shops
+     4.3 ms  California Ave
+     4.3 ms  Beverly Glen Blvd
      4.2 ms  Temescal Canyon Rd
-     4.2 ms  LA freeway ramp
-     4.2 ms  LA corner
-     4.2 ms  Haverford Ave
-     4.1 ms  Swarthmore Ave
-     4.1 ms  LA garden
-     4.1 ms  Beach houses
-     4.0 ms  Neilson bridge
+     4.2 ms  Swarthmore Ave
+     4.2 ms  Library Tower
+     4.1 ms  Washington Blvd
+     4.1 ms  Speedway
+     4.1 ms  Pico Blvd
+     4.1 ms  Olympic Blvd
+     4.1 ms  Monument St
+     4.1 ms  LA corner
+     4.1 ms  Bluffs -
+     4.0 ms  Westwood campus
+     4.0 ms  Sepulveda Blvd
+     4.0 ms  LA far wide
+     4.0 ms  Exit
      4.0 ms  Entrance
-     4.0 ms  Bluffs -
-     3.6 ms  LA home
-     3.6 ms  Brooks Ave
-     3.5 ms  Village home
-     3.5 ms  Ocean Park corner
-     3.5 ms  Highway side
-     3.5 ms  Beach lot pier
-     3.3 ms  Village streets
-     3.3 ms  Observatory
-     3.3 ms  Gas Washington Ave
-     3.2 ms  Dell Ave
-     3.0 ms  Gas Wilshire Blvd
-     2.9 ms  Hollywood sign
-     2.6 ms  Beach lot Will Rogers
-     2.2 ms  Canyon home
-     1.7 ms  Windmill
-     1.7 ms  Curb
-     1.4 ms  Curb cars - row
-     1.1 ms  Palisades home
-     0.8 ms  Curb cars  row
+     3.9 ms  Rose Ave
+     3.4 ms  Muscle Beach
+     3.4 ms  Beach lot pier
+     3.3 ms  Pier bridge
+     3.3 ms  LA garden
+     3.3 ms  Gas Will Rogers Beach
+     3.2 ms  Canyon home
+     3.1 ms  Beach lot Will Rogers
+     3.0 ms  Pier deck
+     3.0 ms  Dell Ave
+     2.7 ms  Hollywood sign
+     2.5 ms  Brooks Ave
+     2.4 ms  Observatory
+     2.4 ms  Gas Washington Ave
+     2.4 ms  Gas Santa Monica Pier
+     2.4 ms  Gas Pacific Palisades
+     2.3 ms  Gas Wilshire Blvd
+     2.1 ms  Village home
+     1.9 ms  Windward Ave
+     1.5 ms  Windmill
+     1.4 ms  Curb
+     1.2 ms  Curb cars - row
+     1.0 ms  Palisades home
+     0.6 ms  Curb cars  row
 no errors
