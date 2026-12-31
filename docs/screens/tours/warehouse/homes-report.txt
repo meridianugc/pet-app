@@ -1,9 +1,9 @@
-1 FAILED
-PASS  28 homes or more on the list  (29)
+ALL PASS
+PASS  28 homes or more on the list  (28)
 PASS  vault: gap by the sofa is open
 PASS  vault: sofa and table are solid
 PASS  warehouse and station up
-longest single piece: warehouse 76 ms, station 19 ms
+longest single piece: warehouse 70 ms, station 19 ms
 PASS  every car stands  (26 of 26)
 PASS  Show ramp 1 tilt  (0.0 degrees off the slope)
 PASS  Show ramp 1 wheels  (Ford Maverick Tremor: 0.0 cm over the ground)
@@ -12,6 +12,6 @@ PASS  Show ramp 2 wheels  (Chevrolet Colorado ZR2: 0.0 cm over the ground)
       Sandline Rattler: wheels hung 0.0 cm up, now -3.5 cm
 PASS  drove out of section 4  (at (4.50, 0.00, -10.40))
 PASS  drove out of section 2  (at (4.50, 0.00, -10.40))
-FAIL  rolls down the ramp  (0.2 cm off the slope at worst, 4 looks)
-PASS  drove out of section 1  (at (1.88, 0.00, -10.40))
+PASS  rolls down the ramp  (3.1 cm off the slope at worst, 5 looks)
+PASS  drove out of section 1  (at (2.41, 0.00, -10.40))
 done
