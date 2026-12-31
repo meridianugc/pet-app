@@ -9,4 +9,5 @@ wallscanwest7
 wallscanwest2
 westroads
 westgas
-# west: shadows in squares, walls after fixes
+westmap
+# west: shadows in squares, with the growth branch in
