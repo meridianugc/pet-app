@@ -1,4 +1,5 @@
 westlook
 westla
-westroads
-# west: hide what buildings hide, tunnel fence
+storyjob2
+story22
+# west: shadows of hidden pieces
