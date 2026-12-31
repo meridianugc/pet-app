@@ -1,4 +1,3 @@
-eurokrakow
-europrague
-eurovienna
-eurolondon
+euronewyork
+eurowarsaw
+eurobudapest
