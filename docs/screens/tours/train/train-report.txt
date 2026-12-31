@@ -1,8 +1,8 @@
-Italia built in 312 s, 2.15 GB used, 696 MB reserved
+Italia built in 288 s, 2.47 GB used, 758 MB reserved
     35 of 35 doors, counters and map spots can be reached
 ok    the country has its railway
 ok    both trains stand
-line 4164 m, ride 105.3 s, a round 294.6 s, 2.57 GB with the trains
+line 4164 m, ride 105.3 s, a round 294.6 s, 2.76 GB with the trains
 ok    you can stand at the front of Roma Termini
 ok    you can stand at the tracks of Roma Termini
 ok    you can stand on platform 1 of Roma Termini
@@ -27,7 +27,7 @@ ok    1425-window-lagoon: aboard
 ok    stood up in the aisle
 ok    still aboard in the bar car
 ok    skipped to Venice
-clock moved 65 minutes (part of the ride was jumped over by the test)
+clock moved 192 minutes (part of the ride was jumped over by the test)
 ok    the clock moved on
 ok    stepped off
 ok    onto the platform in Venice
@@ -39,5 +39,5 @@ ok    walked from the street to platform 2 of Venezia Santa Lucia
 gate 1 turned 0 degrees with the train far away
 gate 1 turned 96 degrees with the train leaving
 ok    gate opens for the train
-2.34 GB used, 816 MB reserved at the end
+2.46 GB used, 870 MB reserved at the end
 PASS

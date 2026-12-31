@@ -1,0 +1,64 @@
+Oslo built in 264.8 s, longest frame 2674 ms, 2.58 GB used, 761 MB reserved
+    can't stand at counter Pølsebua 160.0,256.0
+    44 of 45 doors, counters and map spots can be reached
+    spot Oslo City Hall: -104,-388
+    spot Nobel Peace Center: -190,-388
+    spot Karl Johans gate: 20,71
+    spot National Theatre: -150,31
+    spot The Storting: -58,31
+    spot Grand Hotel: -7,74
+    spot Oslo Cathedral: 152,-66
+    spot Mathallen: 266,266
+    spot Olaf Ryes plass: 240,216
+    spot Oslo Opera House: 333,-418
+    spot Up on the opera roof: 258,-424
+    spot Munch museum: 450,-388
+    spot Barcode: 160,-300
+    spot The floating saunas: 160,-418
+    spot Akershus fortress: 28,-458
+    spot Aker Brygge: -263,-428
+    spot The Bygdøy ferry: -312,-474
+    spot Fram museum: -610,-512
+    spot Viking ship hall: -760,-512
+    spot Folk museum: -900,-478
+    spot Royal Palace: -404,60
+    spot Vigeland park: -372,312
+    spot The Monolith: -640,312
+    spot Holmenkollen ski jump: 616,560
+    spot Bottom of the hill: 616,262
+    spot Oslo Sentralstasjon: 160,132
+    spot Oslo Lufthavn: 50,-1012
+ok    there's a deck at the top
+ok    the skis are on
+ok    you landed
+ok    over a hundred meters
+ok    it counted
+ok    the raft can be stood on
+ok    you got out again
+ok    skates on
+ok    skates off
+ok    the ferry landing can be stood on
+ok    you're on the ferry
+ok    it got there
+FAIL  you can walk off
+ok    Up on the opera roof is open at 23.5
+FAIL  Up on the opera roof: 0 people after 60 s, 0 lights
+FAIL  Up on the opera roof: you move to the beat
+FAIL  Up on the opera roof: nobody has grown (0.00 m to the head)
+ok    Lekteren is open at 23.5
+ok    Lekteren: 30 people after 30 s, 3 lights
+ok    Lekteren: you move to the beat
+ok    Lekteren: nobody has grown (1.64 m to the head)
+ok    Blå is open at 23.5
+ok    Blå: 34 people after 34 s, 3 lights
+ok    Blå: you move to the beat
+ok    Blå: nobody has grown (1.65 m to the head)
+ok    Afterski at Holmenkollen is open at 22.5
+ok    Afterski at Holmenkollen: 26 people after 26 s, 3 lights
+FAIL  Afterski at Holmenkollen: you move to the beat
+ok    Afterski at Holmenkollen: nobody has grown (1.63 m to the head)
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.53 GB used, 837 MB reserved at the end, worst street step 1561 ms
+FAILED: 5
