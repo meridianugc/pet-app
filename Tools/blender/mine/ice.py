@@ -276,6 +276,6 @@ def write(out):
     for s, u, o in cases:
         if o: a, b = back(aft, s, u, 1.5), back(aft, s - 1, u, 1.5); L.append('case %.2f %.2f %.2f %.0f' % (a[0], a[1], a[2], math.degrees(math.atan2(b[0] - a[0], b[2] - a[2]))))
     for name, H, p in (('torn', aft, (60, 0, 5)), ('hold', aft, (42, 0, 5)), ('hatch', aft, (41, 0, HIGH + 2)), ('door', aft, (22, 3.2, 2.7)), ('engine', aft, (19, 1.2, 5)), ('bridge', aft, (20, 0, HIGH + 9.6)), ('bowhold', fore, (80, 0, 5)), ('bowtorn', fore, (64, 0, 5)), ('screw', aft, (-4, 0, 3)), ('up', aft, (42, 0, 40))): q = back(H, *p); L.append('%s %.2f %.2f %.2f 0' % (name, *q))
-    open(out + '/marks.txt', 'w').write('\n'.join(L) + '\n'); print('\n'.join(L))
+    L = [l.split() for l in L]; open(out + '/spots.txt', 'w').write('\n'.join('%s %s %s %.4f %s' % (a, x, z, math.radians(90 - float(d)), y) for a, x, y, z, d in L) + '\n')      # name, x, z, which way, height
 if __name__ == '__main__':
     P, S = build(); print('triangles', sum(len(a[0]) for v in P.values() for a in v), {m: sum(len(a[0]) for q in P if q[0] == m for a in P[q]) for m in {q[0] for q in P}})
