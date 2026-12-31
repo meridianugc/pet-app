@@ -4,7 +4,7 @@
 Shader "PocketPet/OnePass"
 {
     HLSLINCLUDE
-        #pragma target 3.5
+        #pragma target 4.5
         #define _SOURCE_DEPTH_MEDIUM
         #define _SAMPLE_COUNT_LOW
         #define _BLUE_NOISE
@@ -53,6 +53,54 @@ Shader "PocketPet/OnePass"
                 float3 c = SAMPLE_TEXTURE2D_X(_OnePassPicture, sampler_PointClamp, i.texcoord).rgb;
                 if (AnyIsNaN(c) || AnyIsInf(c)) c = 0;
                 return half4(c * FinalBlur(i).r, 1);
+            }
+            ENDHLSL
+        }
+        // Up to the screen's size and sharpened in one step: Snapdragon Game Super Resolution 1, the edge-direction kind,
+        // Copyright (c) 2023-2025 Qualcomm Innovation Center, Inc., BSD-3-Clause (Shaders/OnePass-licence.txt).
+        // Ours: it weighs brightness as the eye sees it (square roots), since the picture coming in is linear.
+        Pass
+        {
+            Name "Up"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment frag
+            float4 _UpSize;     // 1 / width, 1 / height, width, height of the picture coming in
+            float _UpEncode;
+
+            half2 Weigh(half dx, half dy, half c, half3 edge)
+            {
+                half along = dx * edge.z + dy * edge.y;
+                half x = dx * dx + dy * dy + along * along * (saturate(c * c * edge.x) * 0.7 - 1.0);
+                half a = x - 4.0, b = x * a - a; a *= a;
+                half w = b * a; return half2(w, w * c);
+            }
+            half4 Greens(float2 uv) { return sqrt(max(GATHER_GREEN_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv), 0)); }
+
+            half4 frag(Varyings i) : SV_Target
+            {
+                half3 c = sqrt(max(SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, i.texcoord, 0).rgb, 0));
+                float2 at = i.texcoord * _UpSize.zw + float2(-0.5, 0.5), whole = floor(at), uv = whole * _UpSize.xy;
+                half2 p = at - whole;
+                half4 l = Greens(uv);
+                if (abs(l.z - l.y) + abs(c.g - l.y) + abs(c.g - l.z) > 8.0 / 255.0)
+                {
+                    uv.x += _UpSize.x;
+                    half4 r = Greens(uv + float2(_UpSize.x, 0)), v;
+                    v.xy = Greens(uv - float2(0, _UpSize.y)).wz; v.zw = Greens(uv + float2(0, _UpSize.y)).yx;
+                    half mean = (l.y + l.z + r.x + r.w) * 0.25; l -= mean; r -= mean; v -= mean; half mid = c.g - mean;
+                    float s = 10.14185 / max(dot(abs(l) + abs(r) + abs(v), 1), 0.01);
+                    half a = r.x - l.z, b = r.w - l.y; half2 d = half2(a + b, a - b); d *= rsqrt(dot(d, d) + 3.07574e-05);
+                    half3 edge = half3(min(s * s, 60000), d);
+                    half2 w = Weigh(p.x, p.y + 1, v.x, edge) + Weigh(p.x - 1, p.y + 1, v.y, edge) + Weigh(p.x - 1, p.y - 2, v.z, edge) + Weigh(p.x, p.y - 2, v.w, edge)
+                        + Weigh(p.x + 1, p.y - 1, l.x, edge) + Weigh(p.x, p.y - 1, l.y, edge) + Weigh(p.x, p.y, l.z, edge) + Weigh(p.x + 1, p.y, l.w, edge)
+                        + Weigh(p.x - 1, p.y - 1, r.x, edge) + Weigh(p.x - 2, p.y - 1, r.y, edge) + Weigh(p.x - 2, p.y, r.z, edge) + Weigh(p.x - 1, p.y, r.w, edge);
+                    half low = min(min(l.y, l.z), min(r.x, r.w)), high = max(max(l.y, l.z), max(r.x, r.w));
+                    c = saturate(c + clamp(clamp(2.0 * w.y / w.x, low, high) - mid, -23.0 / 255.0, 23.0 / 255.0));
+                }
+                c *= c;
+                if (_UpEncode > 0.5) c = LinearToSRGB(c);
+                return half4(c, 1);
             }
             ENDHLSL
         }

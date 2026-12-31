@@ -73,7 +73,7 @@ namespace PocketPet
         {
             body ??= Satin("#BBC0C7"); line ??= Shapes.Mat(Shapes.Hex("#7B8189"), 0.45f);
             k.Box(body, at + V(0, h / 2 + 0.005f, 0), V(w - 0.006f, h, 0.036f), 0, 0.5f, true, true);
-            foreach (int f in new[] { -1, 1 }) { for (int i = 1; i < 5; i++) k.Box(line, at + V((i / 5f - 0.5f) * w, h / 2 + 0.005f, f * 0.018f), V(0.009f, h - 0.14f, 0.008f)); k.Box(line, at + V(0, 0.16f, f * 0.018f), V(w - 0.04f, 0.009f, 0.0085f), 0, 0.5f, true, true); }
+            foreach (int f in new[] { -1, 1 }) { for (int i = 0; i < 6; i++) k.Box(line, at + V((i / 5f - 0.5f) * w, h / 2 + 0.005f, f * 0.018f), V(0.009f, h - 0.14f, 0.008f)); k.Box(line, at + V(0, 0.16f, f * 0.018f), V(w - 0.04f, 0.009f, 0.0085f), 0, 0.5f, true, true); }
         }
 
         /// The outside of a tower, floor plate 28 by 18 around the origin, ground at 0, a floor every 4 meters and the

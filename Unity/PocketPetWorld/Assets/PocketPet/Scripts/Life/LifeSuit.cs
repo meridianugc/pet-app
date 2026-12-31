@@ -39,14 +39,15 @@ namespace PocketPet
         void SuitLogTick(float dt) { suitFastest = Mathf.Max(suitFastest, suitFly.Speed); if ((suitGbAt -= dt) > 0) return; suitGbAt = 1; suitGbMost = Mathf.Max(suitGbMost, PerfLog.UsedGb); }
         void SuitLogOff() => Perf?.Write($"{DateTime.Now:HH:mm:ss} SUIT OFF after {Time.realtimeSinceStartup - suitSince:0} s, fastest {suitFastest * SuitFlight.ToMph:0} mph, {suitGbFirst:0.00} GB at the start, {suitGbMost:0.00} at most, {PerfLog.UsedGb:0.00} now");
 
-        bool SuitNear => suitOn || suit != null && Flat(MePos - suit.transform.position).sqrMagnitude < 45 * 45;
+        /// The land past the map's edge is kept a little while after you take it off, in case you put it straight back on.
+        bool SuitNear => suitOn || Time.time - suitOffAt < 20; float suitOffAt = -99;
 
         /// Every frame, on foot or not: it's only there when you're about, and flies itself home when you leave it.
         void SuitSpotTick()
         {
             if (!suitOn) HoundTick(Mathf.Min(Time.deltaTime, 0.12f)); if (suitOn || Town == null || InPlane) return; if (!suitMade) FindSuitHome();
             var me = MePos;
-            if (suit != null) { float far = Flat(me - suit.transform.position).sqrMagnitude; if (far > 130 * 130 || far > 90 * 90 && Flat(suit.transform.position - suitHome).sqrMagnitude > 4) { SuitAway(); return; } if (far < 45 * 45) Beyond.Prepare(Town); return; }
+            if (suit != null) { float far = Flat(me - suit.transform.position).sqrMagnitude; if (far > 130 * 130 || far > 90 * 90 && Flat(suit.transform.position - suitHome).sqrMagnitude > 4) { SuitAway(); return; } return; }
             if (Flat(me - suitHome).sqrMagnitude < 110 * 110 && me.z > -5000) PutSuit(suitHome, suitHomeYaw);
         }
 
@@ -79,7 +80,7 @@ namespace PocketPet
         void LeaveSuit()
         {
             if (!suitOn) return; var at = suitFly.Pos; float yaw = suitFly.Yaw; bool here = suitFly.Now == SuitFlight.Way.Stand && SuitDoorOk();
-            SuitLogOff(); SuitFightAway(); suitOn = InPlane = false; suitAiming = false; HideSuitHud(); FlyViewOff(); flyAir?.Close(); flyAir = null; suitDeck = null; GunProbe.Rest(); RaftsAway(); SplintersAway();
+            SuitLogOff(); SuitFightAway(); suitOn = InPlane = false; suitOffAt = Time.time; suitAiming = false; HideSuitHud(); FlyViewOff(); flyAir?.Close(); flyAir = null; suitDeck = null; GunProbe.Rest(); RaftsAway(); SplintersAway();
             foreach (var a in new[] { suitBurn, suitWind, suitBreath }) if (a != null) Destroy(a.gameObject); suitBurn = suitWind = suitBreath = null;
             var turn = Quaternion.Euler(0, yaw, 0); var spot = here ? at + turn * Vector3.forward * 1.6f : Landing(at, suitAfloat); if (here && !Town.Walkable(spot)) spot = Landing(spot, false);
             if (here) PutSuit(at, yaw); else { SuitAway(); if (Flat(spot - suitHome).sqrMagnitude < 90 * 90) PutSuit(suitHome, suitHomeYaw); }

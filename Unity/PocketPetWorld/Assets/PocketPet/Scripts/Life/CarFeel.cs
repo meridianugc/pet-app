@@ -56,8 +56,12 @@ namespace PocketPet
         float EaseBrake(float dt)
         {
             if (Brake <= 0) return brakeFoot = 0;
-            return brakeFoot = Mathf.MoveTowards(Mathf.Max(brakeFoot, 0.4f * Brake), Brake, 2.2f * dt);
+            return brakeFoot = Mathf.MoveTowards(Mathf.Max(brakeFoot, 0.6f * Brake), Brake, 4 * dt);
         }
+
+        /// The faster you go the harder the air presses the car onto the road, so the brakes bite hardest at speed, right
+        /// when you need them. A wet or snowy road costs you half of what it costs you in a bend.
+        float BrakeBite => (1 + 0.7f * Mathf.Clamp01((Mathf.Abs(Speed) - 20) / 60)) * Mathf.Lerp(1, RoadGrip(), 0.5f);
 
         /// Up a hill you lose speed, down it you gain some. Never so much that a car can't pull away.
         void Hill(float gas, float dt)
