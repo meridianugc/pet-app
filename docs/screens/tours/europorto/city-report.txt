@@ -1,0 +1,64 @@
+Porto built in 253.4 s, longest frame 2757 ms, 2.34 GB used, 714 MB reserved
+    44 of 44 doors, counters and map spots can be reached
+    spot Praça da Ribeira: -7,-388
+    spot Palácio da Bolsa: -70,-341
+    spot São Francisco: -190,-384
+    spot Torre dos Clérigos: -60,-66
+    spot Igreja do Carmo: -178,-40
+    spot Livraria Lello: -112,-6
+    spot Avenida dos Aliados: -7,-20
+    spot Porto city hall: -7,262
+    spot Mercado do Bolhão: 230,-66
+    spot Capela das Almas: 232,20
+    spot Café Majestic: 232,48
+    spot Ponte Luís I: 388,-414
+    spot Sé do Porto: 424,-300
+    spot Guindais funicular: 598,-342
+    spot Serra do Pilar: 385,-696
+    spot Port wine lodges: -60,-632
+    spot Jardins do Palácio de Cristal: -384,-140
+    spot Casa da Música: -520,146
+    spot Foz beach: -762,-100
+    spot Foz lighthouse: -790,-404
+    spot Castelo do Queijo: -748,214
+    spot Estádio do Dragão: 546,90
+    spot Quinta do Douro: 705,584
+    spot Alfândega: -298,-396
+    spot Porto São Bento: 160,132
+    spot Porto Sá Carneiro: 50,-1012
+ok    Dona Adelaide's on the quay
+ok    the boat's tied up
+ok    the oar's yours
+ok    first to the sea, 97
+ok    you're on the quay at Foz
+ok    the scaffold has a floor
+ok    you jumped
+ok    you went in clean, 69
+ok    and out by the rope
+ok    Zulmira has balloons
+ok    the top of the bridge can be stood on
+ok    São João on the Ribeira is open at 23.5
+ok    São João on the Ribeira: 36 people after 36 s, 3 lights
+ok    São João on the Ribeira: you move to the beat
+ok    São João on the Ribeira: nobody has grown (1.62 m to the head)
+ok    Galerias de Paris is open at 23.5
+ok    Galerias de Paris: 36 people after 36 s, 3 lights
+ok    Galerias de Paris: you move to the beat
+ok    Galerias de Paris: nobody has grown (1.63 m to the head)
+ok    Harvest at the quinta is open at 23.5
+ok    Harvest at the quinta: 24 people after 23 s, 3 lights
+ok    Harvest at the quinta: you move to the beat
+ok    Harvest at the quinta: nobody has grown (1.64 m to the head)
+ok    Sundown at Foz is open at 22.5
+ok    Sundown at Foz: 22 people after 22 s, 3 lights
+ok    Sundown at Foz: you move to the beat
+ok    Sundown at Foz: nobody has grown (1.62 m to the head)
+ok    Jardim do Morro is open at 21.5
+ok    Jardim do Morro: 18 people after 18 s, 3 lights
+ok    Jardim do Morro: you move to the beat
+ok    Jardim do Morro: nobody has grown (1.63 m to the head)
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.62 GB used, 840 MB reserved at the end, worst street step 2037 ms
+PASS
