@@ -22,7 +22,7 @@ namespace PocketPet
         void LondonTick()
         {
             var land = Abroad.Here; bool here = land != null && land.Id == "london" && land.Built && land.Root != null; if (CabOn) CabTick(here);
-            if (!here) { if (shardLift != null) { Rooftops.Decks.Remove(shardLift.Floor); shardLift = null; } if (land == null || land.Id != "vienna") EyeGone(); return; }
+            if (!here) { if (shardLift != null) { Rooftops.Decks.Remove(shardLift.Floor); shardLift = null; } if (land == null || land.Id is not ("vienna" or "budapest")) EyeGone(); return; }
             if (shardLift == null || shardLift.Cab == null)
             {
                 if (shardLift != null) Rooftops.Decks.Remove(shardLift.Floor); var go = new GameObject("Shard lift"); go.transform.SetParent(land.Root, false); London.LiftCab(go.transform);
@@ -45,8 +45,9 @@ namespace PocketPet
         {
             new EyePlace { Land = "london", Hub = London.Eye, R = London.EyeR, Step = 15, W = 2.6f, D0 = -1.2f, D1 = 1.2f, First = "londoneye", Told = "Once round. Walk about in the cabin and look where you like.", Make = London.Wheel },
             new EyePlace { Land = "vienna", Hub = Vienna.Hub, R = Vienna.WheelR, Step = 24, W = 2.6f, D0 = -1.1f, D1 = 0.6f, First = "riesenrad", Told = "Once round, in a red wooden wagon from 1897. They still go up the way they did then: slowly.", Make = Vienna.Wheel },
+            new EyePlace { Land = "budapest", Hub = Budapest.Hub, R = Vienna.WheelR, Step = 24, W = 2.6f, D0 = -1.1f, D1 = 0.6f, First = "budapesteye", Told = "Once round, over the roofs of Pest. The hill on the other side is Buda.", Make = r => Vienna.Wheel(r, Budapest.Hub, "#E9ECEE") },
         };
-        static EyePlace EyeHere => Abroad.Here != null && Abroad.Here.Id == "vienna" ? Eyes[1] : Eyes[0];
+        static EyePlace EyeHere => Abroad.Here != null && Abroad.Here.Id == "budapest" ? Eyes[2] : Abroad.Here != null && Abroad.Here.Id == "vienna" ? Eyes[1] : Eyes[0];
 
         void EyeGone() { if (eye == null) return; Rooftops.Decks.Remove(eye.Floor); eye = null; }
 

@@ -8,21 +8,6 @@ namespace PocketPet
     /// metronome, Vyšehrad, the tower with babies climbing up it, the one-eyed general, a film studio, a chapel of bones, and a castle for sale.
     public partial class Prague
     {
-        /// A long plain palace: walls, windows all round, a tiled roof.
-        void Wing(float x0, float z0, float x1, float z1, float high, Material wall, int floors, int sides = 15, bool gable = true, float step = 4.8f)
-        {
-            float cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, y = Height(cx, cz), w = x1 - x0, d = z1 - z0; bool along = w >= d; for (float a = 0; a < (along ? w : d) - 0.1f; a += 48) { float b = Mathf.Min(along ? w : d, a + 48); float xa = along ? x0 + a : x0, xb = along ? x0 + b : x1, za = along ? z0 : z0 + a, zb = along ? z1 : z0 + b; B(K((xa + xb) / 2, (za + zb) / 2), wall, xa, xb, y, y + high, za, zb); }
-            Solid(x0, z0, x1, z1); Rows(x0, z0, x1, z1, high, wall, white, floors, sides, step); var k = K(cx, cz); if (gable) k.Gable(tile, wall, P(cx, y + high, cz), Mathf.Max(w, d), Mathf.Min(w, d), Mathf.Min(w, d) * 0.42f, along ? 0 : 90, 0.6f); else { B(k, copper, x0 - 0.3f, x1 + 0.3f, y + high, y + high + 0.5f, z0 - 0.3f, z1 + 0.3f); }
-        }
-
-        static readonly string[] Panes = { "#C8322E", "#2F5FC0", "#E8B93A", "#3E9E5C", "#7A3E9E", "#E07A2E", "#4AB0D0", "#B5244A" };
-        /// A window of colored glass, pointed, that glows on this side of the wall.
-        void Stained(Kit k, Site s, float u, float y, float wide, float high, int seed)
-        {
-            var d = new System.Random(seed); int n = Mathf.Max(3, Mathf.RoundToInt(wide / 0.7f)), rows = Mathf.RoundToInt(high / 0.9f); float cw = wide / n, ch = high / rows; for (int j = 0; j < rows; j++) for (int i = 0; i < n; i++) { float mid = Mathf.Abs((i + 0.5f) / n * 2 - 1), t = (j + 0.5f) / rows; if (t > 0.62f && mid > 1 - Mathf.Pow((t - 0.62f) / 0.38f, 1.6f)) continue; float a = u - wide / 2 + i * cw; string c = (i + j) % 5 == 0 ? Panes[2] : Panes[d.Next(8)]; k.Face(Shapes.Glow(Shapes.Hex(c) * 0.72f), s.W(a + 0.04f, y + j * ch + 0.04f, 0), s.W(a + 0.04f, y + (j + 1) * ch - 0.04f, 0), s.W(a + cw - 0.04f, y + (j + 1) * ch - 0.04f, 0), s.W(a + cw - 0.04f, y + j * ch + 0.04f, 0), Vector2.one); }
-            for (int i = 1; i < n; i++) if (i % 2 == 0 || n < 5) s.Box(k, sand, u - wide / 2 + i * cw - 0.05f, u - wide / 2 + i * cw + 0.05f, y, y + high * (1 - 0.3f * Mathf.Abs(i / (float)n * 2 - 1)), -0.12f, 0.02f); foreach (int e in new[] { -1, 1 }) s.Box(k, sand, u + e * (wide / 2 + 0.15f) - 0.15f, u + e * (wide / 2 + 0.15f) + 0.15f, y, y + high * 0.64f, -0.25f, 0.02f); s.Box(k, sand, u - wide / 2 - 0.4f, u + wide / 2 + 0.4f, y - 0.4f, y, -0.35f, 0.02f);
-        }
-
         // ---------- The castle ----------
 
         IEnumerator Castle()

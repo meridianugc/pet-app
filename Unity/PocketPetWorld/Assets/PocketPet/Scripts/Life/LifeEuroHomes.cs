@@ -138,6 +138,15 @@ namespace PocketPet
             new EuroHome { Key = "gaisberghof", Name = "Gaisberghof", Land = "salzburg", Where = "Salzburg, on top of the Gaisberg", What = "Farmhouse above the clouds", Price = 4700000, Style = "austrian", No = 5,
                 About = "In November the whole city drowns in fog and this place sits in the sun like an island. The farmer flew paragliders off the end of the meadow until his knees gave out.",
                 Buy = "Who feeds the cows?", Night = "A whole city of lights, far down...", Morning = "Servus! There's a sea of clouds, and you live on the beach.", Dish = "Make cheese dumplings", DishLine = "Old cheese, older bread, and a very hot pan.", Party = "Light a midsummer fire · $60", PartyLine = "Fires on every mountain, one after the other. Ours was the biggest." },
+            new EuroHome { Key = "andrassylakas", Name = "Andrássy Palota", Land = "budapest", Where = "Budapest, on the avenue", What = "Palace flat with a corner tower", Price = 6900000, Style = "hungarian", No = 0,
+                About = "Four meters of ceiling, a tiled stove like a church, and a corner tower a composer used to throw his bad pages out of. The neighbors kept them. They're worth more than the flat.",
+                Buy = "Does the stove still work?", Night = "The little yellow metro rumbling under the street...", Morning = "Jó reggelt! The opera singer downstairs is warming up.", Dish = "Stuff cabbage rolls", DishLine = "Make a big pot. It's better tomorrow, and best the day after.", Party = "Give a salon · $60", PartyLine = "Somebody played a czardas until the chandelier joined in." },
+            new EuroHome { Key = "varhaz", Name = "Ház a Várban", Land = "budapest", Where = "Budapest, on Castle Hill", What = "Painted house over a wine cellar", Price = 8200000, Style = "hungarian", No = 1,
+                About = "Yellow walls, a gate for carriages, and under the kitchen a door to the old caves. The wine down there has survived three sieges, mostly because nobody told the soldiers.",
+                Buy = "And the caves come with it?", Night = "Bells from the church with the painted roof...", Morning = "Jó reggelt! You can see all of Pest from the end of your street.", Dish = "Cook fish soup", DishLine = "Red as a fire engine. Mind the bones.", Party = "Open the cellar · $60", PartyLine = "They found a bottle older than the country." },
+            new EuroHome { Key = "rozsadomb", Name = "Rózsadombi Villa", Land = "budapest", Where = "Budapest, on the Rose Hill", What = "White villa over the river", Price = 13500000, Style = "hungarian", No = 2,
+                About = "Everybody who ever was somebody in Budapest lived on this hill, or said they did. White walls, a round window, and roses a Turkish poet planted, or said he did.",
+                Buy = "Send the bill down the hill.", Night = "All the bridges lit up like necklaces...", Morning = "Jó reggelt! There's mist on the island.", Dish = "Roll cottage cheese dumplings", DishLine = "Breadcrumbs, sour cream, sugar. Dinner and dessert at once.", Party = "Throw a garden party · $60", PartyLine = "A water polo team jumped in the fountain. In suits." },
             new EuroHome { Key = "tancicibyt", Name = "Tančící dům", Land = "prague", Where = "Prague, on the river", What = "Penthouse in the dancing towers", Price = 9800000, Style = "czech", No = 0,
                 About = "Two towers, one glass, one stone, caught halfway through a dance. The windows are all at different heights, so nobody has ever managed to hang a curtain rail straight.",
                 Buy = "Which one's leading?", Night = "Trams singing round the bend by the bridge...", Morning = "Dobré ráno! The whole castle's in your window.", Dish = "Roll bread dumplings", DishLine = "Steam them in a cloth, cut them with a thread. Never a knife.", Party = "Dance on the roof · $60", PartyLine = "The glass one swayed. Everybody swears it." },
@@ -425,6 +434,30 @@ namespace PocketPet
                 {
                     new Dish { Name = "Coffee and a corner by the window", Cost = 5, Minutes = 45, Gain = 18, Too = 30, Also = Need.Fun, Sit = true, Line = "Kafka sat there. Well. Somebody sat there and looked sad." },
                     new Dish { Name = "Little open sandwiches, four kinds", Cost = 9, Minutes = 20, Gain = 46, Too = 18, Also = Need.Social, Sit = true, Line = "Ham and egg, herring, potato salad, and one nobody's sure about." },
+                },
+            },
+            ["hungary"] = new Dictionary<string, Dish[]>
+            {
+                ["gulyas"] = new[]
+                {
+                    new Dish { Name = "Goulash soup, bread, hot paprika", Cost = 9, Minutes = 25, Gain = 64, Too = 18, Sit = true, Line = "It's a soup. Tell everybody back home it's a soup.", Done = "Your forehead is sweating. That's how you know." },
+                    new Dish { Name = "Chicken paprikash with little dumplings", Cost = 13, Minutes = 35, Gain = 72, Too = 22, Also = Need.Fun, Sit = true, Line = "Sour cream on top, sour cream inside, sour cream next to it." },
+                    new Dish { Name = "A wine spritzer, long step", Cost = 4, Minutes = 15, Gain = 12, Too = 30, Also = Need.Social, Sit = true, Line = "One part wine, one part soda, one part gossip." },
+                },
+                ["langos"] = new[]
+                {
+                    new Dish { Name = "Lángos, garlic, sour cream, cheese", Cost = 6, Minutes = 10, Gain = 58, Too = 16, Sit = false, Line = "Bigger than your face. Lean forward when you bite.", Done = "There's sour cream on your nose." },
+                    new Dish { Name = "Sausage by the hundred grams, mustard", Cost = 7, Minutes = 10, Gain = 50, Too = 12, Sit = false, Line = "Point at the one you want. That one? Good eye." },
+                },
+                ["kave"] = new[]
+                {
+                    new Dish { Name = "Coffee with a glass of soda water", Cost = 4, Minutes = 20, Gain = 14, Too = 32, Also = Need.Fun, Sit = true, Line = "The poets wrote here because the heating was free." },
+                    new Dish { Name = "Six-layer cake with a caramel lid", Cost = 7, Minutes = 20, Gain = 36, Too = 30, Also = Need.Fun, Sit = true, Line = "Dobos torte. Crack the top with your fork, everybody does." },
+                },
+                ["kurtos"] = new[]
+                {
+                    new Dish { Name = "Chimney cake, walnut", Cost = 6, Minutes = 6, Gain = 38, Too = 24, Also = Need.Fun, Sit = false, Line = "Ours is the real one. Don't mention Prague." },
+                    new Dish { Name = "Poppy seed strudel", Cost = 5, Minutes = 8, Gain = 34, Too = 20, Sit = false, Line = "The dough's so thin you can read a love letter through it. My uncle checks." },
                 },
             },
             ["austria"] = new Dictionary<string, Dish[]>

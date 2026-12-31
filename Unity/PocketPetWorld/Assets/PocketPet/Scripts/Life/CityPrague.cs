@@ -31,13 +31,9 @@ namespace PocketPet
         public static Vector3 W3(float x, float y, float z) => new Vector3(OX + x, y, OZ + z);
         /// The castle yard, the top of Petřín, Letná with the metronome, the raven castle, the ridge with the one-eyed general, Vyšehrad.
         public const float Fort = 55, Hill = 90, Letna = 40, Raven = 90, Ridge = 35, Vys = 34;
+        protected override Material Flat => copper; protected override Material Lead => sand;
         Material sand, soot, cream, rose, yellow, copper, tile, slate, bronze, gilt, concrete, larch, parquet, meadow, hedge, marsh, paveG; SlopeRail slope;
 
-        static float Hump(Rect r, float top, float w, float e, float s, float n, float x, float z)
-        {
-            float dx = x < r.xMin ? (r.xMin - x) / w : x > r.xMax ? (x - r.xMax) / e : 0, dz = z < r.yMin ? (r.yMin - z) / s : z > r.yMax ? (z - r.yMax) / n : 0; return top * Mathf.SmoothStep(1, 0, Mathf.Sqrt(dx * dx + dz * dz));
-        }
-        static float Knoll(float cx, float cz, float top, float far, float near, float x, float z) => top * Soft(far, near, new Vector2(x - cx, z - cz).magnitude);
         protected override float Hills(float x, float z)
         {
             float n = Mathf.Sin(x * 0.012f + z * 0.008f) * 0.5f + Mathf.Sin(x * 0.027f - z * 0.017f + 1) * 0.3f + Mathf.Sin(z * 0.039f + x * 0.009f) * 0.2f;
@@ -47,8 +43,6 @@ namespace PocketPet
         }
         protected override Material Cover(float x, float z, float slope) => slope > 1.15f ? rock : x < -470 && z < -230 && z > -700 && slope > 0.22f ? marsh : Mathf.Abs(z) > 380 || x > 300 || x < -500 ? meadow : grass;
 
-        static float Ease(float t) => (t < 0.12f ? t * t / 0.24f : t < 0.88f ? t - 0.06f : 0.88f - (1 - t) * (1 - t) / 0.24f) / 0.88f;
-        static float Up1(float s, float len, float from, float rest, float b) => b * Ease(Mathf.Clamp01((s - from) / (len - rest - from)));
         static float[] Spiral() { var p = new List<float> { -372, 361, -440, 350, -560, 330, -640, 355, -690, 400 }; for (int i = 0; i <= 20; i++) { float a = Mathf.Lerp(-58, -450, i / 20f) * Mathf.Deg2Rad, r = Mathf.Lerp(162, 68, i / 20f); p.Add(-820 + Mathf.Cos(a) * r); p.Add(560 + Mathf.Sin(a) * r); } p.Add(-820); p.Add(532); return p.ToArray(); }
 
         protected override void Plan()
@@ -78,7 +72,7 @@ namespace PocketPet
             foreach (var w in L.Ways) if (w.Name is "Nerudova" or "Krkavčí cesta" or "Letenská" or "Vyšehradská") yield return GuardRails(w, 1.1f, steel, 9, w.Name[0] == 'K');
         }
 
-        void On(Site s, float u, float y, float v, string text, string hex, float wide, float high) => Letters(s.W(u, y, v), s.Yaw + 180, text, hex, wide, high);
+
 
         /// Red trams: over the river, past the station, round by the powder tower.
         void Rails()
@@ -149,7 +143,7 @@ namespace PocketPet
 
         /// What LifePrague moves on the hour: the ring of apostles behind two little windows, the doors before them, Death's arm, the hands of the dial.
         public static Transform Death, Sun, Moon; public static readonly Transform[] Shutters = new Transform[2], Apostles = new Transform[12]; public static Vector3 WindowAt(float u, float y, float v) => W3(-14 - v, y, -30 + u); public static readonly Vector3 ClockAt = W3(-13.4f, 5, -30);
-        static Transform Loose(Transform root, Vector3 at, float yaw, string name, System.Action<Kit> draw) { var t = new GameObject(name).transform; t.SetParent(root, true); t.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); var k = new Kit(); draw(k); k.Build(t, name, false, true); return t; }
+
 
         /// The town hall: a gray Gothic tower with the clock at its foot, a pink house, a black one with white pictures scratched into it.
         void Orloj()

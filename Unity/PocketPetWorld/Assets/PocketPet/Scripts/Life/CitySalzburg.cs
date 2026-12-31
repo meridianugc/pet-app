@@ -47,11 +47,6 @@ namespace PocketPet
 
         // ---------- The hills ----------
 
-        static float Hump(Rect r, float top, float w, float e, float s, float n, float x, float z)
-        {
-            float dx = x < r.xMin ? (r.xMin - x) / w : x > r.xMax ? (x - r.xMax) / e : 0, dz = z < r.yMin ? (r.yMin - z) / s : z > r.yMax ? (z - r.yMax) / n : 0; return top * Mathf.SmoothStep(1, 0, Mathf.Sqrt(dx * dx + dz * dz));
-        }
-        static float Knoll(float cx, float cz, float top, float far, float near, float x, float z) => top * Soft(far, near, new Vector2(x - cx, z - cz).magnitude);
         const float MineX = 600, MineZ = -880;
         protected override float Hills(float x, float z)
         {
@@ -65,7 +60,6 @@ namespace PocketPet
         }
         protected override Material Cover(float x, float z, float slope) => slope > 1.35f || slope > 0.9f && z < -860 ? rock : Height(x, z) > 24 && z > -860 && slope > 0.24f ? soil : z < -700 || x > 260 && z > 100 ? meadow : grass;
 
-        static float Ease(float t) => (t < 0.12f ? t * t / 0.24f : t < 0.88f ? t - 0.06f : 0.88f - (1 - t) * (1 - t) / 0.24f) / 0.88f;
         static float Up1(float s, float len, float from, float rest, float a, float b) => Mathf.Lerp(a, b, Ease(Mathf.Clamp01((s - from) / (len - rest - from))));
 
         protected override void Plan()

@@ -33,6 +33,7 @@ namespace PocketPet
             new Nation { Id = "germany", Name = "Germany", Own = "Deutschland", Main = "berlin", Air = "berlin", Flag = "h:#17191C,#D3202E,#F5C518", Fly = "AW", Hello = "Willkommen!", Paint = Jet.Adler },
             new Nation { Id = "switzerland", Name = "Switzerland", Own = "Schweiz · Suisse · Svizzera", Main = "zurich", Air = "zurich", Flag = "p:#D52B1E,#FFFFFF", Fly = "EZ", Hello = "Grüezi!", Paint = Jet.Enzian },
             new Nation { Id = "czechia", Name = "Czechia", Own = "Česko", Main = "prague", Air = "prague", Flag = "t:#FFFFFF,#D7141A,#11457E", Fly = "KO", Hello = "Dobrý den!", Paint = Jet.Koruna },
+            new Nation { Id = "hungary", Name = "Hungary", Own = "Magyarország", Main = "budapest", Air = "budapest", Flag = "h:#CE2939,#FFFFFF,#477050", Fly = "PK", Hello = "Jó napot!", Paint = Jet.Paprika },
             new Nation { Id = "austria", Name = "Austria", Own = "Österreich", Main = "vienna", Air = "vienna", Flag = "h:#ED2939,#FFFFFF,#ED2939", Fly = "WZ", Hello = "Servus!", Paint = Jet.Walzer },
         };
 
@@ -128,6 +129,13 @@ namespace PocketPet
                 Departures = "ODLETY", Arrivals = "PŘÍLETY", Gates = "GATES", Security = "BEZPEČNOST", Passport = "PASOVÁ KONTROLA", Baggage = "ZAVAZADLA", Exit = "VÝCHOD",
                 Coffee = "Kavárna Orloj", Food = "Guláš & Knedlík", Bar = "Pivnice U Letadla", Duty = "Křišťál & Loutky", Lounge = "Vltava Lounge",
                 OutsideA = Jet.Koruna, OutsideB = Jet.Walzer,
+            } },
+            new Port { Land = "budapest", Name = "Budapest Airport", Code = "BUD", Style = new Workplace.AirStyle
+            {
+                Name = "BUDAPEST REPÜLŐTÉR", Code = "BUD", Floor = "#B0A898", Accent = "#CE2939", Accent2 = "#477050", Wall = "#F2EDE2",
+                Departures = "INDULÁS", Arrivals = "ÉRKEZÉS", Gates = "GATES", Security = "BIZTONSÁG", Passport = "ÚTLEVÉL", Baggage = "POGGYÁSZ", Exit = "KIJÁRAT",
+                Coffee = "Duna Kávé", Food = "Lángos & Gulyás", Bar = "Fröccs Bár", Duty = "Paprika & Tokaji", Lounge = "Lánchíd Lounge",
+                OutsideA = Jet.Paprika, OutsideB = Jet.Walzer,
             } },
             new Port { Land = "vienna", Name = "Vienna Airport", Code = "VIE", Style = new Workplace.AirStyle
             {

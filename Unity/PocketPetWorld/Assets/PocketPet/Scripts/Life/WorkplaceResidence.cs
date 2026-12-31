@@ -45,6 +45,7 @@ namespace PocketPet
                 };
                 case "swiss": { var r = StyleOf("german", new[] { 4, 3, 6, 7 }[k % 4]); r.Sofa = Pick("#3E5A56", "#D9D3C4", "#8E2F2A", "#5E4A3A"); r.Chair = Pick("#C8202E", "#2F3A4E", "#C98A2E", "#C8202E"); r.Sign = "#C8202E"; r.Art = "Dihei"; return r; }
                 case "czech": { var r = StyleOf("german", new[] { 2, 1, 5, 4 }[k % 4]); r.Sofa = Pick("#2F3A4E", "#7A3A2A", "#5B1E1E", "#4E6A5A"); r.Chair = Pick("#C8322E", "#C9A24A", "#8E6A3A", "#2F4A3A"); r.Rug = Pick("#3E5A7A", "#7A1F2B", "#7A1220", "#2F5D7A"); r.Sign = "#1F4E9A"; r.Art = "Na zdraví"; return r; }
+                case "hungarian": { var r = StyleOf("german", new[] { 3, 4, 1, 5 }[k % 4]); r.Sofa = Pick("#7A1F2B", "#3E5A4A", "#E4DCCB", "#4E3A5A"); r.Chair = Pick("#C9A24A", "#8E3A2A", "#C8202E", "#2F4A3A"); r.Rug = Pick("#8E1F24", "#5B2A1E", "#D8B48A", "#7A1220"); r.Sign = "#477050"; r.Art = "Egészségedre"; return r; }
                 case "austrian": { var r = StyleOf("german", new[] { 1, 3, 4, 7 }[k % 4]); r.Sofa = Pick("#7A1F2B", "#4E6A4A", "#3E4E6E", "#4E6A5A"); r.Chair = Pick("#C9A24A", "#C98A2E", "#C8322E", "#2F4A3A"); r.Rug = Pick("#7A1F2B", "#3E5A3A", "#8E2F3A", "#2F5D7A"); r.Sign = "#6E1F24"; r.Art = "Servus"; return r; }
                 case "german": return new ResStyle
                 {
