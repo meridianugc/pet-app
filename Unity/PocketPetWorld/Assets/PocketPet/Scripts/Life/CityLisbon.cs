@@ -38,7 +38,7 @@ namespace PocketPet
         static readonly Rect AltoR = Rect.MinMaxRect(-520, -160, -425, -60), CastR = Rect.MinMaxRect(560, -290, 680, -172), PenaR = Rect.MinMaxRect(650, 470, 760, 576), FarolR = Rect.MinMaxRect(-720, 470, -655, 560), CristoR = Rect.MinMaxRect(-680, -880, -600, -820);
         protected override float Hills(float x, float z)
         {
-            float h = Mathf.Max(Hump(AltoR, Alto, 130, 105, 110, 150, x, z), Hump(CastR, Castelo, 200, 160, 130, 170, x, z)); h = Mathf.Max(h, Hump(PenaR, Pena, 200, 200, 170, 220, x, z)); h = Mathf.Max(h, Hump(FarolR, Farol, 10, 160, 80, 160, x, z)); return Mathf.Max(h, Hump(CristoR, Cristo, 110, 130, 50, 56, x, z));
+            float h = Mathf.Max(Hump(AltoR, Alto, 130, 105, 110, 150, x, z), Hump(CastR, Castelo, 200, 160, 130, 170, x, z)); h = Mathf.Max(h, Hump(PenaR, Pena, 200, 200, 170, 220, x, z)); h = Mathf.Max(h, Hump(FarolR, Farol, 10, 160, 25, 160, x, z)); return Mathf.Max(h, Hump(CristoR, Cristo, 110, 130, 50, 56, x, z));
         }
         /// Streets and squares outside the city's grid that are paved: the steep street of the Bica, Alfama, the Bairro Alto's top, the ways to the gates, Belém's walks, Nazaré.
         static bool Paved(float x, float z)

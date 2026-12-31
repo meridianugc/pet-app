@@ -19,7 +19,7 @@ namespace PocketPet
             var w = SpotThing(land.Root, "bigwave", "The tow crew", new Aurelia.DoorSpot { Door = Lisbon.SurfFoot + new Vector3(4, 0, 0), Stand = Lisbon.SurfFoot, Face = 90, Ok = true }, new Vector3(2, 2, 6));
             w.Add(new Act { Name = "Get towed into a big one", Minutes = 1, Trains = Skill.Fitness, Xp = 8, Anim = "idle", Blocked = s => wave != null ? "Hold on" : s.minute < 6 * 60 || s.minute >= 21 * 60 ? "Nobody goes in when you can't see it coming" : null, OnDone = l => l.WaveGo() });
             var c = SpotThing(land.Root, "wellcoin", "The star on the floor", new Aurelia.DoorSpot { Door = Lisbon.WellFloor, Stand = Lisbon.WellFloor + new Vector3(0, 0, -1.2f), Face = 0, Ok = true }, new Vector3(1.6f, 0.4f, 1.6f));
-            c.Add(new Act { Name = "Leave a coin and ask for something", Minutes = 3, Main = Need.Fun, Gain = 10, Also = Need.Energy, Trains = Skill.Creativity, Xp = 8, Anim = "pickup", Blocked = s => s.wellDay == s.day ? "One a day. It's listening, not rich" : null, OnDone = l => l.WellCoin() });
+            c.Add(new Act { Name = "Leave a coin and ask for something", Minutes = 3, Main = Need.Fun, Gain = 10, Also = new[] { (Need.Energy, 6f) }, Trains = Skill.Creativity, Xp = 8, Anim = "pickup", Blocked = s => s.wellDay == s.day ? "One a day. It's listening, not rich" : null, OnDone = l => l.WellCoin() });
         }
 
         void LisbonTick()

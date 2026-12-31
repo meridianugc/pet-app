@@ -35,7 +35,7 @@ namespace PocketPet
             {
                 { var d = new Abroad.Deck { Name = "Platja de Ponent", Half = (b - a) / 2 }; d.P.Add(P(-399, 0, (a + b) / 2)); d.P.Add(P(-413, Low + 0.1f, (a + b) / 2)); L.Decks.Add(d.Close()); }
                 for (float z = a; z < b - 0.1f; z += 32) { float e = Mathf.Min(b, z + 32); K(-362, (z + e) / 2).Ground(sand, L.R(-400, z, -323, e), 0.014f, 0.2f); }
-                for (float z = a; z < b - 0.1f; z += 16) { float e = Mathf.Min(b, z + 16); var k = K(-406, (z + e) / 2); k.Face(sand, P(-400, 0, e), P(-408, Low * 0.6f, e), P(-408, Low * 0.6f, z), P(-400, 0, z), Vector2.one * 0.2f); k.Face(wet, P(-408, Low * 0.6f, e), P(-422, Low - 1, e), P(-422, Low - 1, z), P(-408, Low * 0.6f, z), Vector2.one * 0.2f); }
+                for (float z = a; z < b - 0.1f; z += 16) { float e = Mathf.Min(b, z + 16); var k = K(-406, (z + e) / 2); k.Face(sand, P(-400, 0, z), P(-408, Low * 0.6f, z), P(-408, Low * 0.6f, e), P(-400, 0, e), Vector2.one * 0.2f); k.Face(wet, P(-408, Low * 0.6f, z), P(-422, Low - 1, z), P(-422, Low - 1, e), P(-408, Low * 0.6f, e), Vector2.one * 0.2f); }
                 for (float z = a; z < b - 0.1f; z += 4) { float e = Mathf.Min(b, z + 4), y = Low + 0.05f; var k = K(-412, z + 2); k.Cyl(white, P(-412, y - 0.6f, z), 0.07f, 1.6f, 6); k.Cyl(M("#E0508A"), P(-412, y + 0.7f, z), 0.075f, 0.16f, 6); foreach (float h in new[] { 0.35f, 0.85f }) { k.Tube(cream, P(-412, y + h, z), P(-412, y + h - 0.07f, (z + e) / 2), 0.03f, 4, false); k.Tube(cream, P(-412, y + h - 0.07f, (z + e) / 2), P(-412, y + h, e), 0.03f, 4, false); } Solid(-412.15f, z, -411.85f, e); }
                 yield return null;
             }
