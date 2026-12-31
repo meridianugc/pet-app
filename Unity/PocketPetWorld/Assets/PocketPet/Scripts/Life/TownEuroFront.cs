@@ -172,12 +172,18 @@ namespace PocketPet
             new MainShop { Name = "Ceramika Bolek", Color = "#2F5FA8", Kind = "desk", Frame = "#F4F6F8" }, new MainShop { Name = "Winyl na Pradze", Color = "#E0507A", Kind = "tech", Frame = "#17191C" }, new MainShop { Name = "Kwiaty Zosia", Color = "#8E4E8A", Kind = "flowers", Frame = "#F4EEE8", Awning = "#8E4E8A" }, new MainShop { Name = "Zegarmistrz Tik", Color = "#1F2F4E", Kind = "desk", Frame = "#C9A24A" }, new MainShop { Name = "Folk Łowicz", Color = "#C8322E", Kind = "clothes", Frame = "#F8F4EC", Awning = "#C8322E" }, new MainShop { Name = "Fryzjer Marcel", Color = "#3E8E96", Kind = "salon", Frame = "#F2F4F4" },
             new MainShop { Name = "Zabawki Miś", Color = "#E8B93A", Kind = "toys", Frame = "#8E1F24", Awning = "#E8B93A" }, new MainShop { Name = "Rowery Wisła", Color = "#3E6E9E", Kind = "parts", Frame = "#22282C" }, new MainShop { Name = "Pralnia Bąbel", Color = "#3F8FB0", Kind = "laundry", Frame = "#E9EDEC" }, new MainShop { Name = "Neon i Lampa", Color = "#E0702A", Kind = "tech", Frame = "#1C1E22" }, new MainShop { Name = "Kapelusze Zając", Color = "#4A3A2A", Kind = "clothes", Frame = "#E8DCC4" }, new MainShop { Name = "Sery i Miody", Color = "#C98A2E", Kind = "deli", Frame = "#FBF3DC", Awning = "#C98A2E" },
         };
+        static readonly MainShop[] NewYorkUnits =
+        {
+            new MainShop { Name = "Sal's Slice", Color = "#C8322E", Kind = "diner", Frame = "#F2EFE6", Awning = "#C8322E" }, new MainShop { Name = "Bodega 24", Color = "#E8B21E", Kind = "deli", Frame = "#1C5E3A", Awning = "#E8B21E" }, new MainShop { Name = "Bagel Boss", Color = "#D98A2E", Kind = "bakery", Frame = "#F4E8D0", Awning = "#D98A2E" }, new MainShop { Name = "Hudson Books", Color = "#1F3A2E", Kind = "books", Frame = "#EDE6D6" }, new MainShop { Name = "Duane & Sons Drugs", Color = "#2F6EB0", Kind = "pharmacy", Frame = "#F2F4EE" }, new MainShop { Name = "Lexington Hats", Color = "#4A3A2A", Kind = "clothes", Frame = "#E8DCC4" },
+            new MainShop { Name = "Knicker & Co", Color = "#F08A24", Kind = "clothes", Frame = "#1F4E9E" }, new MainShop { Name = "Vinyl Uptown", Color = "#E0507A", Kind = "tech", Frame = "#17191C" }, new MainShop { Name = "Greenmarket Flowers", Color = "#3E8E5A", Kind = "flowers", Frame = "#F4EEE8", Awning = "#3E8E5A" }, new MainShop { Name = "Mott Street Jewelers", Color = "#C9A24A", Kind = "desk", Frame = "#5B1A1E" }, new MainShop { Name = "Pastrami King", Color = "#8E1F24", Kind = "deli", Frame = "#F8EDD4", Awning = "#8E1F24" }, new MainShop { Name = "Clean Getaway Laundry", Color = "#3F8FB0", Kind = "laundry", Frame = "#E9EDEC" },
+            new MainShop { Name = "Fifth Avenue Shoes", Color = "#17191C", Kind = "clothes", Frame = "#D9B44A" }, new MainShop { Name = "Kicks on Canal", Color = "#2E2E34", Kind = "clothes", Frame = "#4AE0A0" }, new MainShop { Name = "Uptown Cuts", Color = "#C8102E", Kind = "salon", Frame = "#F2F4F4" }, new MainShop { Name = "Toy District", Color = "#E0702A", Kind = "toys", Frame = "#1F4E9E", Awning = "#E0702A" }, new MainShop { Name = "Brooklyn Roasters", Color = "#5E3A26", Kind = "bakery", Frame = "#E9DCC4", Awning = "#5E3A26" }, new MainShop { Name = "Empire Cameras", Color = "#22262C", Kind = "tech", Frame = "#F2C230" },
+        };
         const int OwnUnit = 42;       // from here up the table holds shops somebody runs; every third one, so the door is in the middle
         static readonly int[] euroOwn = new int[32];
 
         static void EuroUnits()
         {
-            foreach (var (n, table) in new[] { (6, ItalyUnits), (7, SwedenUnits), (9, FranceUnits), (10, UkUnits), (12, ScotUnits), (13, IrishUnits), (14, JapanUnits), (15, DutchUnits), (16, BelgianUnits), (17, GermanUnits), (18, SwissUnits), (19, AustrianUnits), (20, CzechUnits), (21, HungarianUnits), (22, PolishUnits) })
+            foreach (var (n, table) in new[] { (6, ItalyUnits), (7, SwedenUnits), (9, FranceUnits), (10, UkUnits), (12, ScotUnits), (13, IrishUnits), (14, JapanUnits), (15, DutchUnits), (16, BelgianUnits), (17, GermanUnits), (18, SwissUnits), (19, AustrianUnits), (20, CzechUnits), (21, HungarianUnits), (22, PolishUnits), (23, NewYorkUnits) })
             {
                 if (MoreUnits.ContainsKey(n)) continue;
                 var all = new MainShop[100]; table.CopyTo(all, 0); MoreUnits[n] = all; euroOwn[n] = 0;
@@ -204,7 +210,7 @@ namespace PocketPet
             var list = new List<(char, float, float, int)>(); var s = l.L; float wide = side < 2 ? l.R.width : l.R.height; int h = l.Seed / 3 + side * 57;
             // Round a corner leave room for the corner shop's own depth.
             float lo = side >= 2 && l.On(side == 2 ? 1 : 0) ? 5 : 0, hi = wide - (side >= 2 && l.On(side == 2 ? 0 : 1) ? 5 : 0);
-            int table = s.Shops * 100, many = s.Shops == 6 ? ItalyUnits.Length : s.Shops == 9 ? FranceUnits.Length : s.Shops == 10 ? UkUnits.Length : s.Shops == 12 ? ScotUnits.Length : s.Shops == 13 ? IrishUnits.Length : s.Shops == 14 ? JapanUnits.Length : s.Shops == 15 ? DutchUnits.Length : s.Shops == 16 ? BelgianUnits.Length : s.Shops == 17 ? GermanUnits.Length : s.Shops == 18 ? SwissUnits.Length : s.Shops == 19 ? AustrianUnits.Length : s.Shops == 22 ? PolishUnits.Length : s.Shops == 21 ? HungarianUnits.Length : s.Shops == 20 ? CzechUnits.Length : SwedenUnits.Length, likes = l.Closed ? 0 : s.Quiet ? 2 : s.Set == "ashlar" ? 3 : s.Noble ? 5 : 7;
+            int table = s.Shops * 100, many = s.Shops == 6 ? ItalyUnits.Length : s.Shops == 9 ? FranceUnits.Length : s.Shops == 10 ? UkUnits.Length : s.Shops == 12 ? ScotUnits.Length : s.Shops == 13 ? IrishUnits.Length : s.Shops == 14 ? JapanUnits.Length : s.Shops == 15 ? DutchUnits.Length : s.Shops == 16 ? BelgianUnits.Length : s.Shops == 17 ? GermanUnits.Length : s.Shops == 18 ? SwissUnits.Length : s.Shops == 19 ? AustrianUnits.Length : s.Shops == 23 ? NewYorkUnits.Length : s.Shops == 22 ? PolishUnits.Length : s.Shops == 21 ? HungarianUnits.Length : s.Shops == 20 ? CzechUnits.Length : SwedenUnits.Length, likes = l.Closed ? 0 : s.Quiet ? 2 : s.Set == "ashlar" ? 3 : s.Noble ? 5 : 7;
             bool gate = l.SignSide == side && l.Home;
             void Fill(float a, float b)
             {
@@ -429,6 +435,7 @@ namespace PocketPet
                         for (int j = 0; j <= posts; j++) { float x = Mathf.Lerp(0.3f, e.Wide - 0.3f, j / (float)posts); e.Box(k, s.Stone, x - 0.24f, x + 0.24f, y + 0.22f, y + 0.92f, 0.08f, 0.4f, false); }
                         int balls = Mathf.RoundToInt(e.Wide / 0.42f); for (int j = 1; j < balls; j++) k.Cyl(s.Stone, e.P(e.Wide * j / balls, y + 0.22f, -0.14f), 0.1f, 0.7f, 5, false, 0.5f, 0.07f);
                     }
+                    if (s.Shops == 23) { if (h % 3 != 0 && small > 7) NyTank(k, V(c.x + (h % 2 == 0 ? w : -w) * 0.2f, y + small * 0.05f, c.y + d * 0.14f), 0.9f + h % 4 * 0.1f); k.Block(s.Stone, V(c.x - (h % 2 == 0 ? w : -w) * 0.22f, y, c.y - d * 0.1f), V(2.6f, 2.8f, 3)); break; }
                     EuroChimney(k, l, V(c.x + w * 0.22f, y + small * 0.06f, c.y + 0.5f), 1.7f, north); if (w > 14) EuroChimney(k, l, V(c.x - w * 0.24f, y + small * 0.06f, c.y - 0.5f), 1.7f, north);
                     break;
                 }
@@ -593,6 +600,7 @@ namespace PocketPet
                     // Iron anchors holding the old beams, between the floors.
                     if (s.Tops[0] == EuroTop.GableOut && c < n && r % 2 == 0 && c % 2 == 0) { float ax = x, ay = y - 0.05f; k.Tube(iron, e.P(ax - 0.14f, ay - 0.28f, 0.04f), e.P(ax + 0.14f, ay + 0.28f, 0.04f), 0.025f, 4); k.Tube(iron, e.P(ax + 0.14f, ay - 0.28f, 0.04f), e.P(ax - 0.14f, ay + 0.28f, 0.04f), 0.025f, 4); }
                 }
+            if (s.Shops == 23 && n >= 3 && l.Floors > 3 && (l.L.Name == "ny brick" || l.L.Name == "ny iron" && h % 2 == 0)) NyEscape(k, e, s, foot, rows, n, pier);
             // Brackets under the cornice.
             float yTop = y0 + l.Tall; if (l.Top != EuroTop.GableOut && Local != "japan") { int many = Mathf.RoundToInt(e.Wide / (north ? 0.6f : 0.75f)); for (int i = 0; i <= many; i++) { float x = Mathf.Lerp(0.12f, e.Wide - 0.12f, i / (float)many); e.Box(k, s.Stone, x - 0.07f, x + 0.07f, yTop - 0.32f, yTop - 0.1f, 0.34f, 0); } }
             // Rain pipes at the ends, green or copper, with their collars.

@@ -33,6 +33,7 @@ namespace PocketPet
             new Nation { Id = "germany", Name = "Germany", Own = "Deutschland", Main = "berlin", Air = "berlin", Flag = "h:#17191C,#D3202E,#F5C518", Fly = "AW", Hello = "Willkommen!", Paint = Jet.Adler },
             new Nation { Id = "switzerland", Name = "Switzerland", Own = "Schweiz · Suisse · Svizzera", Main = "zurich", Air = "zurich", Flag = "p:#D52B1E,#FFFFFF", Fly = "EZ", Hello = "Grüezi!", Paint = Jet.Enzian },
             new Nation { Id = "czechia", Name = "Czechia", Own = "Česko", Main = "prague", Air = "prague", Flag = "t:#FFFFFF,#D7141A,#11457E", Fly = "KO", Hello = "Dobrý den!", Paint = Jet.Koruna },
+            new Nation { Id = "usa", Name = "New York", Own = "New York City", Main = "newyork", Air = "newyork", Flag = "v:#1F4E9E,#FFFFFF,#F08A24", Fly = "GN", Hello = "Welcome to New York. Keep it moving!", Paint = Jet.Gotham },
             new Nation { Id = "poland", Name = "Poland", Own = "Polska", Main = "warsaw", Air = "warsaw", Flag = "h:#FFFFFF,#DC143C", Fly = "BC", Hello = "Dzień dobry!", Paint = Jet.Bocian },
             new Nation { Id = "hungary", Name = "Hungary", Own = "Magyarország", Main = "budapest", Air = "budapest", Flag = "h:#CE2939,#FFFFFF,#477050", Fly = "PK", Hello = "Jó napot!", Paint = Jet.Paprika },
             new Nation { Id = "austria", Name = "Austria", Own = "Österreich", Main = "vienna", Air = "vienna", Flag = "h:#ED2939,#FFFFFF,#ED2939", Fly = "WZ", Hello = "Servus!", Paint = Jet.Walzer },
@@ -130,6 +131,13 @@ namespace PocketPet
                 Departures = "ODLETY", Arrivals = "PŘÍLETY", Gates = "GATES", Security = "BEZPEČNOST", Passport = "PASOVÁ KONTROLA", Baggage = "ZAVAZADLA", Exit = "VÝCHOD",
                 Coffee = "Kavárna Orloj", Food = "Guláš & Knedlík", Bar = "Pivnice U Letadla", Duty = "Křišťál & Loutky", Lounge = "Vltava Lounge",
                 OutsideA = Jet.Koruna, OutsideB = Jet.Walzer,
+            } },
+            new Port { Land = "newyork", Name = "New York JFK", Code = "JFK", Style = new Workplace.AirStyle
+            {
+                Name = "JOHN F. KENNEDY", Code = "JFK", Floor = "#C9C6BE", Accent = "#F2B21E", Accent2 = "#1C2A44", Wall = "#F2F1EC",
+                Departures = "DEPARTURES", Arrivals = "ARRIVALS", Gates = "GATES", Security = "SECURITY", Passport = "PASSPORT CONTROL", Baggage = "BAGGAGE CLAIM", Exit = "EXIT",
+                Coffee = "Regular Joe", Food = "Slice & Bagel", Bar = "Last Call", Duty = "Duty Free", Lounge = "Skyline Lounge",
+                OutsideA = Jet.Gotham, OutsideB = Jet.MapleAir,
             } },
             new Port { Land = "krakow", Name = "Kraków Balice Airport", Code = "KRK", Style = new Workplace.AirStyle
             {

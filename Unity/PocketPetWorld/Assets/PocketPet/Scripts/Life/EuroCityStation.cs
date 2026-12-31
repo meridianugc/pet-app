@@ -18,10 +18,13 @@ namespace PocketPet
         protected abstract float SZ { get; }
         protected virtual float HallHigh => 15;
         protected EuroNet.Place Net => EuroNet.On(Id);
+        /// False: no train goes there, so there is no station, no cutting and no hill over a tunnel. SX, SZ are then just the middle its ground is counted from.
+        public virtual bool Rails => true;
 
         /// Track, stop and boards, before anything is built.
         void PlanStation(bool city = true)
         {
+            if (!Rails) return;
             Take(SX - 60, SZ - 114, SX + 60, SZ + 176); Paint("#EADFCB", SX - 60, SZ - 114, SX + 60, SZ + Hall0); Paint("#CFD3D9", SX - HallW, SZ + Hall0, SX + HallW, SZ + Hall1); Paint("#CFD3D9", SX - ShedW, SZ + Hall1, SX + ShedW, SZ + PlatLong);
             const float start = -2, end = Mouth + 170; var p = new List<Vector3>(); for (float z = start; z <= end + 0.1f; z += 8) p.Add(P(SX, 0, SZ + z));
             float Half(float s) => Mathf.SmoothStep(Gap, 2.3f, Mathf.InverseLerp(170, 285, s)); float Most(float s) => s < 290 ? 24 : 46;
@@ -37,7 +40,7 @@ namespace PocketPet
         /// The platforms with the slopes onto them, the yard and the cutting. -1: not the station's ground.
         float StationGround(float x, float z)
         {
-            float dx = Mathf.Abs(x - SX), dz = z - SZ; if (dz <= Hall1 || dz >= Mouth || dx >= ShedW + 0.6f) return -1;
+            float dx = Mathf.Abs(x - SX), dz = z - SZ; if (!Rails || dz <= Hall1 || dz >= Mouth || dx >= ShedW + 0.6f) return -1;
             if (dz > 160) return dx < 8 ? 0 : -1;
             if (dz < -3.5f || dz > PlatLong + 3.5f || !(dx < 4 || dx > SideAt - 4 && dx < SideAt + 4)) return 0;
             return Mathf.Min(Mathf.InverseLerp(-3.5f, 0, dz), Mathf.InverseLerp(PlatLong + 3.5f, PlatLong, dz)) * EuroRail.PlatformY;
@@ -48,7 +51,7 @@ namespace PocketPet
         protected virtual float HillReach => 168;
         float Hill(float x, float z)
         {
-            float dz = z - SZ, dx = Mathf.Abs(x - SX); if (dz < 300) return 0;
+            float dz = z - SZ, dx = Mathf.Abs(x - SX); if (dz < 300 || !Rails) return 0;
             return HillHigh * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(300, 404, dz)) * Mathf.SmoothStep(1, 0, Mathf.InverseLerp(56, HillReach, dx));
         }
 

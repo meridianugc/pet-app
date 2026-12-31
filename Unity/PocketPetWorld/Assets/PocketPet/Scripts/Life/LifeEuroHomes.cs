@@ -138,6 +138,15 @@ namespace PocketPet
             new EuroHome { Key = "gaisberghof", Name = "Gaisberghof", Land = "salzburg", Where = "Salzburg, on top of the Gaisberg", What = "Farmhouse above the clouds", Price = 4700000, Style = "austrian", No = 5,
                 About = "In November the whole city drowns in fog and this place sits in the sun like an island. The farmer flew paragliders off the end of the meadow until his knees gave out.",
                 Buy = "Who feeds the cows?", Night = "A whole city of lights, far down...", Morning = "Servus! There's a sea of clouds, and you live on the beach.", Dish = "Make cheese dumplings", DishLine = "Old cheese, older bread, and a very hot pan.", Party = "Light a midsummer fire · $60", PartyLine = "Fires on every mountain, one after the other. Ours was the biggest." },
+            new EuroHome { Key = "sliver", Name = "The Sliver, 70th floor", Land = "newyork", Where = "New York, on Billionaires' Row", What = "Whole-floor penthouse over Central Park", Price = 48000000, Style = "newyork", No = 0,
+                About = "Fifteen meters wide and as tall as a mountain. It sways a little in the wind, and the bathwater knows it. All of Central Park is your front lawn, and you never have to mow it.",
+                Buy = "I'll get used to the swaying.", Night = "The whole park goes dark, and the city lights up round it...", Morning = "Good morning. You're above the weather today.", Dish = "Cook a dry-aged steak", DishLine = "Butter, garlic, and the window open.", Party = "Invite the neighbors · $60", PartyLine = "None of them live here. The doorman came, and he was wonderful." },
+            new EuroHome { Key = "brownstone", Name = "14 Willow Street", Land = "newyork", Where = "Brooklyn Heights", What = "Brownstone with a stoop", Price = 7400000, Style = "newyork", No = 1,
+                About = "Four floors, a stoop made for sitting on, and a cellar the old owner dug a good deal deeper than the plans say. During Prohibition this was the quietest house on the street.",
+                Buy = "I'll take it, stoop and all.", Night = "Somebody's radio, a ball game, a ship's horn...", Morning = "Good morning! The kids are drawing on your steps.", Dish = "Slow cook Sunday gravy", DishLine = "It isn't sauce. Don't call it sauce.", Party = "Throw a stoop party · $60", PartyLine = "Half the block came. The other half listened from the windows." },
+            new EuroHome { Key = "loft", Name = "Greene Street Loft", Land = "newyork", Where = "New York, SoHo", What = "Cast-iron loft with a freight elevator", Price = 13900000, Style = "newyork", No = 2,
+                About = "It made buttons, then it made nothing, then a painter broke in and made it famous. Columns down the middle, windows the size of garage doors, and still a button between every floorboard.",
+                Buy = "I'm keeping the buttons.", Night = "The freight elevator sighs, somewhere below...", Morning = "Good morning! There's paint on your sock again.", Dish = "Make dumplings from Canal Street", DishLine = "Forty for the price of a coffee.", Party = "Hang a show · $60", PartyLine = "Somebody bought the fire extinguisher. For nine hundred dollars." },
             new EuroHome { Key = "trabka", Name = "Kamienica pod Trąbką", Land = "krakow", Where = "Kraków, on the Main Square", What = "Merchant's house under the trumpet", Price = 6200000, Style = "polish", No = 3,
                 About = "Vaults below, painted beams above, and every hour a man in the tower across the way plays you half a tune. The last owner spent forty years humming the end of it.",
                 Buy = "I can live with half a tune.", Night = "He plays to the four sides of the world, and stops...", Morning = "Dzień dobry! The flower ladies are arguing already.", Dish = "Bake a poppy seed roll", DishLine = "More poppy than roll. That's the rule.", Party = "Open the cellar · $60", PartyLine = "Two poets, one cabaret, no survivors." },
@@ -452,6 +461,29 @@ namespace PocketPet
                 {
                     new Dish { Name = "Coffee and a corner by the window", Cost = 5, Minutes = 45, Gain = 18, Too = 30, Also = Need.Fun, Sit = true, Line = "Kafka sat there. Well. Somebody sat there and looked sad." },
                     new Dish { Name = "Little open sandwiches, four kinds", Cost = 9, Minutes = 20, Gain = 46, Too = 18, Also = Need.Social, Sit = true, Line = "Ham and egg, herring, potato salad, and one nobody's sure about." },
+                },
+            },
+            ["usa"] = new Dictionary<string, Dish[]>
+            {
+                ["slice"] = new[]
+                {
+                    new Dish { Name = "Plain slice, folded", Cost = 4, Minutes = 5, Gain = 42, Too = 14, Sit = false, Line = "Fold it. A fork is a confession.", Done = "The oil ran down your wrist. That's how you know." },
+                    new Dish { Name = "Square slice, burnt corner", Cost = 6, Minutes = 8, Gain = 52, Too = 16, Sit = false, Line = "The corner. Always ask for the corner." },
+                },
+                ["hotdog"] = new[]
+                {
+                    new Dish { Name = "Two dogs, everything", Cost = 7, Minutes = 6, Gain = 48, Too = 14, Sit = false, Line = "Mustard, onions, a cart older than you are.", Done = "You ate both before the light changed." },
+                    new Dish { Name = "Pretzel, too much salt", Cost = 4, Minutes = 5, Gain = 28, Too = 8, Sit = false, Line = "It's holding up the whole city, that salt." },
+                },
+                ["pastrami"] = new[]
+                {
+                    new Dish { Name = "Pastrami on rye", Cost = 24, Minutes = 25, Gain = 82, Too = 20, Sit = true, Line = "They cut it by hand and give you the first piece to argue about.", Done = "You need help standing up. Nobody here offers." },
+                    new Dish { Name = "Matzo ball soup", Cost = 10, Minutes = 18, Gain = 52, Too = 22, Also = Need.Fun, Sit = true, Line = "Sinker or floater. Families have split over it." },
+                },
+                ["bagel"] = new[]
+                {
+                    new Dish { Name = "Everything bagel, schmear", Cost = 5, Minutes = 6, Gain = 46, Too = 18, Sit = false, Line = "It's the water. Everyone will tell you it's the water.", Done = "Seeds on your coat until March." },
+                    new Dish { Name = "Coffee, regular", Cost = 3, Minutes = 4, Gain = 10, Too = 30, Sit = false, Line = "Regular means milk and two sugars. Nobody warned you." },
                 },
             },
             ["poland"] = new Dictionary<string, Dish[]>

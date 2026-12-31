@@ -28,6 +28,7 @@ namespace PocketPet
         public static readonly Livery Zinneke = new Livery { Name = "ZINNEKE AIR", Tail = "#17191C", Stripe = "#E8B93A", Engine = "#C8202E", Text = "#17191C" };
         public static readonly Livery Adler = new Livery { Name = "ADLERWING", Tail = "#8E1F2A", Stripe = "#E8B93A", Engine = "#2B2E33", Text = "#2B2E33" };
         public static readonly Livery Koruna = new Livery { Name = "KORUNA AIR", Tail = "#1F4E9A", Stripe = "#D7141A", Engine = "#F0EDE4", Text = "#1F4E9A" };
+        public static readonly Livery Gotham = new Livery { Name = "GOTHAM AIR", Tail = "#1C2A44", Stripe = "#F2B21E", Engine = "#1C2A44", Text = "#1C2A44" };
         public static readonly Livery Bocian = new Livery { Name = "BOCIAN AIR", Tail = "#1F2F4E", Stripe = "#C8102E", Engine = "#F4F4F0", Text = "#1F2F4E" };
         public static readonly Livery Paprika = new Livery { Name = "PAPRIKA AIR", Tail = "#C8202E", Stripe = "#477050", Engine = "#F2EDE2", Text = "#C8202E" };
         public static readonly Livery Walzer = new Livery { Name = "WALZER AIR", Tail = "#C8102E", Stripe = "#8E1F24", Engine = "#F2EFE6", Text = "#C8102E" };

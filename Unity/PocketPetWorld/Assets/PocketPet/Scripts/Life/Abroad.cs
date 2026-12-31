@@ -235,7 +235,7 @@ namespace PocketPet
             foreach (var c in EuroCity.All)
             {
                 var net = EuroNet.On(c.Id); var g = c.Ground; var port = Nations.PortOf(c.Id);
-                Lands.Add(new Land { Id = c.Id, Name = c.Name, Airport = port?.Name ?? net.Station, Code = port?.Code ?? c.Name.Substring(0, 3).ToUpper(), Language = c.Language, Hello = c.Hello, Thanks = c.Thanks, Currency = "euro", Origin = c.Origin, Area = new Rect(c.Origin.x + g.xMin, c.Origin.y + g.yMin, g.width, g.height) });
+                Lands.Add(new Land { Id = c.Id, Name = c.Name, Airport = port?.Name ?? net.Station, Code = port?.Code ?? c.Name.Substring(0, 3).ToUpper(), Language = c.Language, Hello = c.Hello, Thanks = c.Thanks, Currency = c.Id == "newyork" ? "dollar" : "euro", Origin = c.Origin, Area = new Rect(c.Origin.x + g.xMin, c.Origin.y + g.yMin, g.width, g.height) });
             }
         }
 
@@ -256,7 +256,7 @@ namespace PocketPet
             if (l != null && l.Under && Feet < -3) { if (OnDeck(q, Feet)) return true; float dug = H(q.x, q.y); return dug < -2 && Mathf.Abs(dug - Feet) < 1.6f; }      // what stands in the street over you isn't in the way
             if (l != null && l.Decks.Count > 0 && Town.I != null) { int shop = Town.I.InShop(q, Feet); if (shop != 0) return shop > 0; }
             if (l != null && l.Decks.Count > 0) return !l.Hit(q, Feet) && (!l.OnWater(q) || OnDeck(q, Feet));
-            return l != null && !l.Hit(q) && !l.OnWater(q);
+            return l != null && !l.Hit(q, Feet) && !l.OnWater(q);      // by height: a door that has gone up isn't in the way
         }
 
         /// Is a car blocked at q? Abroad that's a wall, water or the edge of the country.
@@ -272,7 +272,7 @@ namespace PocketPet
         public static bool CarBlocked(Vector3 here, Vector3 there, bool boat)
         {
             var q = new Vector2(there.x, there.z); var l = At(q);
-            if (l == null || boat || l.Decks.Count == 0) return CarBlocked(q, boat);
+            if (l == null || boat) return CarBlocked(q, boat); if (l.Decks.Count == 0) return l.Hit(q, here.y) || l.OnWater(q);
             return l.Hit(q, here.y) || l.OnWater(q) && !OnDeck(q, here.y) || DropsAt(here, there);
         }
 

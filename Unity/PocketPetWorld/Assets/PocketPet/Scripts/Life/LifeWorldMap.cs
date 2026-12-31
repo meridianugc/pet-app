@@ -287,7 +287,7 @@ namespace PocketPet
         /// what's yours. Tap a city to open its map.
         void RailMap(Transform on, float x, float y, float w, float h, string trip)
         {
-            var c = PhotoCard(on, x, y, w, h, null, null, Shapes.Hex("#101A2E"), Save.abroad != "" && Save.abroad != "west", null); var home = EuroNet.On(Save.abroad); bool europe = home == null || EuroNet.InEurope(home); var near = EuroNet.Places.FindAll(p => EuroNet.InEurope(p) == europe); Words(c, europe ? "Europe" : Nations.In(Save.abroad).Name, 24, 14, 300, 50, 32, Color.white);
+            var c = PhotoCard(on, x, y, w, h, null, null, Shapes.Hex("#101A2E"), Save.abroad != "" && Save.abroad != "west", null); var home = EuroNet.On(Save.abroad); bool europe = home == null || EuroNet.InEurope(home) || EuroNet.From(home.City).Count == 0; var near = EuroNet.Places.FindAll(p => EuroNet.InEurope(p) == europe && EuroNet.From(p.City).Count > 0); Words(c, europe ? "Europe" : Nations.In(Save.abroad).Name, 24, 14, 300, 50, 32, Color.white);
             Vector2 lo = Vector2.one * 1e6f, hi = -lo; foreach (var p in near) { lo = Vector2.Min(lo, p.Map); hi = Vector2.Max(hi, p.Map); }
             float per = Mathf.Max(0.3f, (hi.x - lo.x) / (w - 260), (hi.y - lo.y) / (h - 150)); var middle = (lo + hi) / 2; var at = new Vector2(w / 2 - 40, -h / 2 - 14); var bits = new List<MapArt.Bit>(); Vector2 Spot(Vector2 km) => at + (km - middle) / per;
             // The way there by rail, if you're on a trip.

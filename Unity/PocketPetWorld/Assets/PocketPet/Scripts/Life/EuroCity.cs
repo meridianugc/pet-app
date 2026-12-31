@@ -11,7 +11,7 @@ namespace PocketPet
     /// Every block throws its own dice, so changing one never moves another.
     public abstract partial class EuroCity
     {
-        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples(), new Gothenburg(), new Malmo(), new Copenhagen(), new Paris(), new Riviera(), new Chamonix(), new London(), new Edinburgh(), new Inverness(), new Dublin(), new Tokyo(), new Hakone(), new Amsterdam(), new Brussels(), new Bruges(), new Antwerp(), new Berlin(), new Hamburg(), new Munich(), new Garmisch(), new Zurich(), new Zermatt(), new Vienna(), new Salzburg(), new Prague(), new Budapest(), new Warsaw(), new Krakow() };
+        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples(), new Gothenburg(), new Malmo(), new Copenhagen(), new Paris(), new Riviera(), new Chamonix(), new London(), new Edinburgh(), new Inverness(), new Dublin(), new Tokyo(), new Hakone(), new Amsterdam(), new Brussels(), new Bruges(), new Antwerp(), new Berlin(), new Hamburg(), new Munich(), new Garmisch(), new Zurich(), new Zermatt(), new Vienna(), new Salzburg(), new Prague(), new Budapest(), new Warsaw(), new Krakow(), new NewYork() };
         public static EuroCity Of(string land) => All.Find(c => c.Id == land);
 
         // ---------- What each city says about itself ----------
@@ -159,7 +159,7 @@ namespace PocketPet
             up.Sort((a, b) => a.at.CompareTo(b.at)); across.Sort((a, b) => a.at.CompareTo(b.at)); int n = 0;
             for (int i = 0; i + 1 < up.Count; i++) for (int j = 0; j + 1 < across.Count; j++) { Block(i, j); if (++n % 12 == 0) yield return null; }
             yield return Abroad.FlushKits(L, kits, Name);
-            Prepare(); yield return Guarded(Station()); yield return Abroad.FlushKits(L, kits, Name);
+            Prepare(); if (Rails) yield return Guarded(Station()); yield return Abroad.FlushKits(L, kits, Name);
             if (AirAt != null) { yield return Guarded(Airport(AirAt.Value)); yield return Abroad.FlushKits(L, kits, Name); }
             yield return Guarded(Sights()); yield return Abroad.FlushKits(L, kits, Name);
             yield return Town.EuroRoads(L, K, Height, new Town.EuroRoadLook { Asphalt = asphalt, Shoulder = gravel, Line = white, Gravel = gravel, Snow = gravel, Post = white, Glint = M("#B8342B", 0.6f), Pole = PocketPet.Look.Wood("#7A6650"), Wire = dark, Sign = steel, Board = "#1F5FA8", Ink = "#F6F7F9" });
@@ -229,7 +229,7 @@ namespace PocketPet
                     var k = K(r.center.x, r.center.y); float u1 = 0, v1 = 0;
                     for (float u = r.xMin; u < r.xMax - 0.01f; u = u1) for (float v = r.yMin; v < r.yMax - 0.01f; v = v1)
                     {
-                        u1 = Next(u, SX, r.xMax); v1 = Next(v, SZ, r.yMax); if (IsWet(Rect.MinMaxRect(u + 0.1f, v + 0.1f, u1 - 0.1f, v1 - 0.1f))) continue; float e = Wild && (Mathf.Abs(u - SX) > 84 || v < SZ - 140) ? 0 : 0.02f; if (StationGround((u + u1) / 2, (v + v1) / 2) >= 0) { K(u, v).Ground(gravel, L.R(u, v, u1, v1), 0, 0.2f); continue; }
+                        u1 = Next(u, SX, r.xMax); v1 = Next(v, SZ, r.yMax); if (IsWet(Rect.MinMaxRect(u + 0.1f, v + 0.1f, u1 - 0.1f, v1 - 0.1f))) continue; float e = Wild && (!Rails || Mathf.Abs(u - SX) > 84 || v < SZ - 140) ? 0 : 0.02f; if (StationGround((u + u1) / 2, (v + v1) / 2) >= 0) { K(u, v).Ground(gravel, L.R(u, v, u1, v1), 0, 0.2f); continue; }
                         float h00 = Height(u + e, v + e), h01 = Height(u + e, v1 - e), h11 = Height(u1 - e, v1 - e), h10 = Height(u1 - e, v + e), slope = Mathf.Max(Mathf.Abs(h00 - h11), Mathf.Abs(h01 - h10)) / (cell * 1.41f);
                         var w = m == null ? Cover((u + u1) / 2, (v + v1) / 2, slope) : CityCover((u + u1) / 2, (v + v1) / 2, slope) ?? m; float s = m == null ? 0.1f : 0.5f; if (Wild && m == null && slope > 0.85f) { bool east = Mathf.Abs(h10 - h00) > Mathf.Abs(h01 - h00); Vector2 U(float a, float h, float b) => new Vector2(east ? b : a, h) * 0.1f; k.Hill(w, P(u, h00, v), P(u, h01, v1), P(u1, h11, v1), P(u1, h10, v), U(u, h00, v), U(u, h01, v1), U(u1, h11, v1), U(u1, h10, v)); continue; } k.Hill(w, P(u, h00, v), P(u, h01, v1), P(u1, h11, v1), P(u1, h10, v), new Vector2(u, v) * s, new Vector2(u, v1) * s, new Vector2(u1, v1) * s, new Vector2(u1, v) * s);
                     }
