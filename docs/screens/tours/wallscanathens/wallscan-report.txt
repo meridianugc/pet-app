@@ -1,13 +1,9 @@
 athens: reading the shapes; fences 8088 m, walls cut to their outline: 0
-athens: 172183 shapes, 301232k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+athens: 172603 shapes, 301667k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 27 s
-  edges tried: 192283 on foot, 192283 by car
-FAIL  athens, on foot: 4 spots, about 2 m, where nothing you can see stops you
-  0.5 m at (-17700.8, -31486.3), x -17701..-17701 z -31487..-31486, by box [-17701.6,-31487.0 0.8x0.5]
-  0.5 m at (-17673.8, -31459.3), x -17674..-17674 z -31460..-31459, by box [-17674.1,-31459.2 3.4x0.5]
-  0.5 m at (-17673.8, -31440.8), x -17674..-17674 z -31441..-31441, by box [-17674.1,-31441.3 3.4x0.5]
-  0.5 m at (-17700.8, -31413.8), x -17701..-17701 z -31414..-31414, by box [-17701.8,-31414.5 3.8x0.5]
+  rules known after 19 s
+  edges tried: 192771 on foot, 192771 by car
+PASS  athens, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 63 pieces over 300 m2
     3976 m2, x -18399..-18329 z -31013..-30956, one spot (-18398, -31012)
     3505 m2, x -18398..-18329 z -31451..-31400, one spot (-18398, -31450)
@@ -69,11 +65,7 @@ FAIL  athens, on foot: 4 spots, about 2 m, where nothing you can see stops you
     1174 m2, x -18067..-18031 z -31187..-31154, one spot (-18067, -31187)
     1111 m2, x -17985..-17960 z -31538..-31493, one spot (-17985, -31537)
     1096 m2, x -17988..-17958 z -31268..-31231, one spot (-17987, -31267)
-FAIL  athens, by car: 4 spots, about 2 m, where nothing you can see stops you
-  0.5 m at (-17700.8, -31486.3), x -17701..-17701 z -31487..-31486, by box [-17701.6,-31487.0 0.8x0.5]
-  0.5 m at (-17673.8, -31459.3), x -17674..-17674 z -31460..-31459, by box [-17674.1,-31459.2 3.4x0.5]
-  0.5 m at (-17673.8, -31440.8), x -17674..-17674 z -31441..-31441, by box [-17674.1,-31441.3 3.4x0.5]
-  0.5 m at (-17700.8, -31413.8), x -17701..-17701 z -31414..-31414, by box [-17701.8,-31414.5 3.8x0.5]
+PASS  athens, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 63 pieces over 300 m2
     3976 m2, x -18399..-18329 z -31013..-30956, one spot (-18398, -31012)
     3505 m2, x -18398..-18329 z -31451..-31400, one spot (-18398, -31450)
@@ -136,13 +128,5 @@ FAIL  athens, by car: 4 spots, about 2 m, where nothing you can see stops you
     1111 m2, x -17985..-17960 z -31538..-31493, one spot (-17985, -31537)
     1096 m2, x -17988..-17958 z -31268..-31231, one spot (-17987, -31267)
 PASS  athens, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: foot spot 2
-  picture 2102: foot spot 3
-  picture 2103: foot spot 4
-  picture 2104: car spot 1
-  picture 2105: car spot 2
-  picture 2106: car spot 3
-  picture 2107: car spot 4
-8 FAILED
+ALL PASS
 done

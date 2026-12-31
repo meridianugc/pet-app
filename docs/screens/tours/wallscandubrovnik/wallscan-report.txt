@@ -1,22 +1,18 @@
 dubrovnik: reading the shapes; fences 5924 m, walls cut to their outline: 0
-dubrovnik: 43297 shapes, 50858k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+dubrovnik: 42540 shapes, 50364k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 17 s
-  edges tried: 85308 on foot, 85308 by car
-FAIL  dubrovnik, on foot: 1 spots, about 2 m, where nothing you can see stops you
-  1.5 m at (-10019.3, -31398.8), x -10020..-10019 z -31400..-31398, by box [-10019.4,-31399.0 4.7x0.7]
+  rules known after 26 s
+  edges tried: 84348 on foot, 84348 by car
+PASS  dubrovnik, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 3 pieces over 300 m2
     53313 m2, x -11144..-10936 z -31640..-31320, one spot (-11096, -31640)
     32678 m2, x -11336..-11160 z -30832..-30608, one spot (-11296, -30832)
     3925 m2, x -10960..-10896 z -30600..-30536, one spot (-10960, -30600)
-FAIL  dubrovnik, by car: 1 spots, about 2 m, where nothing you can see stops you
-  1.5 m at (-10019.3, -31398.8), x -10020..-10019 z -31400..-31398, by box [-10019.4,-31399.0 4.7x0.7]
+PASS  dubrovnik, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 3 pieces over 300 m2
     53313 m2, x -11144..-10936 z -31640..-31320, one spot (-11096, -31640)
     32678 m2, x -11336..-11160 z -30832..-30608, one spot (-11296, -30832)
     3925 m2, x -10960..-10896 z -30600..-30536, one spot (-10960, -30600)
 PASS  dubrovnik, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: car spot 1
-2 FAILED
+ALL PASS
 done
