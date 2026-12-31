@@ -26,7 +26,7 @@ namespace PocketPet
         {
             get { Vector3 a = transform.TransformPoint(new Vector3(0.05f, 0, -CabW / 2)), b = transform.TransformPoint(new Vector3(Front + CabD, 0, CabW / 2)); return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z), Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z)); }
         }
-        Transform left, right;
+        Transform left, right; bool booth;
 
         public static HomeLift Holding(Vector3 p)
         {
@@ -50,7 +50,7 @@ namespace PocketPet
             k.Build(g.transform, "Elevator frame", false, true);
             if (wall) Town.Sign(g.transform.TransformPoint(V(-0.04f, High + 0.3f, 0)), g.transform.eulerAngles.y + 270, "ELEVATOR", "#8A6A3C", 1.3f, 0.24f, g.transform);
             var bulb = new GameObject("Cab light").AddComponent<Light>(); bulb.transform.SetParent(g.transform, false); bulb.transform.localPosition = V(Front + CabD / 2, 2.3f, 0); bulb.type = LightType.Point; bulb.range = 3.2f; bulb.intensity = 1.1f; bulb.color = Shapes.Hex("#FFF1DA"); bulb.shadows = LightShadows.None;
-            lift.Slide(0);
+            lift.booth = !wall; lift.Slide(0);
             return lift;
         }
 
@@ -61,7 +61,7 @@ namespace PocketPet
             var door = new GameObject("Elevator housing").transform; door.SetParent(parent, false); door.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
             Vector3 V(float x, float y, float z) => new Vector3(x, y, z); var k = new Kit();
             foreach (int e in new[] { -1, 1 }) k.Box(skin, V(deep / 2, tall / 2, e * 0.95f), V(deep, tall, 0.1f));
-            k.Box(skin, V(deep - 0.03f, tall / 2, 0), V(0.06f, tall, 1.8f)); k.Box(skin, V(0.05f, (High + 0.1f + tall) / 2, 0), V(0.1f, tall - High - 0.1f, 1.8f), 0, 0.5f, true, true);
+            k.Box(skin, V(deep - 0.03f, tall / 2, 0), V(0.06f, tall, 1.8f)); k.Box(skin, V(0.045f, (High + 0.1f + tall) / 2, 0), V(0.11f, tall - High - 0.1f, 1.8f), 0, 0.5f, true, true);
             k.Box(skin, V(deep / 2, tall - 0.05f, 0), V(deep, 0.1f, 1.8f), 0, 0.5f, true, true);
             k.Build(door, "Housing", false, true);
             return Build(door, false, false);
@@ -70,6 +70,8 @@ namespace PocketPet
         public void Slide(float o)
         {
             Open = o; float e = CabW / 4 + Mathf.SmoothStep(0, 1, o) * CabW * 0.46f;
+            // Standing free there's no wall to slide into: the doors fold up behind the frame.
+            if (booth) { float inner = e - CabW / 4, outer = Mathf.Min(inner + CabW / 2, 0.95f); e = (inner + outer) / 2; left.localScale = right.localScale = new Vector3((outer - inner) / (CabW / 2), 1, 1); }
             left.localPosition = new Vector3(Front - 0.05f, 0, -e); right.localPosition = new Vector3(Front - 0.05f, 0, e);
         }
 
