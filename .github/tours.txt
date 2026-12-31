@@ -1,6 +1,6 @@
 westclosed
-westlook
-westfive
-westmountains
 weststudio
-# west: outer limit, from above
+westrace
+storyjob3
+storyjob4
+# west: outer limit, studio, races
