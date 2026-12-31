@@ -1,4 +1,4 @@
-Belgrade built in 164.1 s, longest frame 2555 ms, 2.37 GB used, 744 MB reserved
+Belgrade built in 176.9 s, longest frame 2845 ms, 2.39 GB used, 745 MB reserved
     53 of 53 doors, counters and map spots can be reached
     spot Temple of Saint Sava: 38,-210
     spot Nikola Tesla Museum: 150,-206
@@ -51,19 +51,19 @@ ok    ashore in New Belgrade
 ok    2655-off-the-glass-tower has a deck
 ok    there's room at the edge
 ok    you jumped
-ok    you came down somewhere you can stand
+ok    you came down somewhere you can stand ((-6571.80, 0.00, -31540.00), feet 0.0)
 ok    2656-off-genex has a deck
 ok    there's room at the edge
 ok    you jumped
-FAIL  you came down somewhere you can stand
+FAIL  you came down somewhere you can stand ((-7183.00, 0.00, -31293.40), feet 0.0)
 ok    2657-off-avala has a deck
 FAIL  there's room at the edge
 ok    you jumped
-ok    you came down somewhere you can stand
+ok    you came down somewhere you can stand ((-5661.49, 0.00, -31766.52), feet 95.0)
 ok    Lasta is open at 23.5
-ok    Lasta: 38 people after 38 s, 3 lights
+ok    Lasta: 38 people after 37 s, 3 lights
 ok    Lasta: you move to the beat
-ok    Lasta: nobody has grown (1.62 m to the head)
+ok    Lasta: nobody has grown (1.63 m to the head)
 ok    Plavi šlep is open at 23.5
 ok    Plavi šlep: 38 people after 38 s, 3 lights
 ok    Plavi šlep: you move to the beat
@@ -75,9 +75,9 @@ ok    Sava noć: nobody has grown (1.63 m to the head)
 ok    Three Brothers, Skadarlija is open at 23.5
 ok    Three Brothers, Skadarlija: 26 people after 26 s, 3 lights
 ok    Three Brothers, Skadarlija: you move to the beat
-ok    Three Brothers, Skadarlija: nobody has grown (1.63 m to the head)
+ok    Three Brothers, Skadarlija: nobody has grown (1.62 m to the head)
 ok    the party stays behind
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.53 GB used, 866 MB reserved at the end, worst street step 2341 ms
+2.51 GB used, 867 MB reserved at the end, worst street step 2385 ms
 FAILED: 2

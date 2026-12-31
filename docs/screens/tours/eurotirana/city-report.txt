@@ -1,0 +1,27 @@
+Tirana built in 66.1 s, longest frame 1456 ms, 2.22 GB used, 730 MB reserved
+    16 of 16 doors, counters and map spots can be reached
+    spot Skanderbeg Square: 10,-70
+    spot Et'hem Bey Mosque: 132,-70
+    spot The Pyramid: -110,26
+    spot The great mosque: 10,-177
+    spot The colored towers: -240,-286
+    spot Bunk'Art: 380,60
+    spot Dajti: 632,-52
+    spot Stacioni i Trenit Tiranë: -240,-20
+    spot Tirana: 50,-1012
+FAIL  On top of the Pyramid: you can stand there (0.0)
+ok    roof 1: room at the edge (58 m)
+ok    you jumped
+FAIL  you came down somewhere you can stand ((-22666.90, 0.00, -41650.00), feet 0.0)
+ok    roof 2: room at the edge (76 m)
+ok    you jumped
+FAIL  you came down somewhere you can stand ((-22626.90, 0.00, -41627.00), feet 0.0)
+ok    Summer Day is open at 23.5
+ok    Summer Day: 30 people after 29 s, 3 lights
+ok    Summer Day: you move to the beat
+ok    Summer Day: nobody has grown (1.64 m to the head)
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.26 GB used, 792 MB reserved at the end, worst street step 1055 ms
+FAILED: 3
