@@ -23,8 +23,8 @@ namespace PocketPet
         readonly TrailRenderer[] tips = new TrailRenderer[2]; float step, open, slamAt = -9, shownHeat = -1, tilt, roll; Light warm; LineRenderer halo; Material haloPaint; bool worn = true, inside; float punchAt = -9, clangAt = -9, fan, tube = 1, torch; readonly LineRenderer[] blade = new LineRenderer[2]; Light torchLight; readonly List<Renderer> all = new List<Renderer>();
         const float Hip = 0.98f; const int Layer = 2;       // left out of the pictures that measure what's under it
 
-        public Vector3 HeadAt => parts.TryGetValue("Head", out var h) ? h.T.position + h.T.up * 0.2f + h.T.forward * 0.13f : transform.position + Vector3.up * 1.8f;
-        public Vector3 Rack(int side) => parts.TryGetValue(side < 0 ? "ShoulderL" : "ShoulderR", out var s) ? s.T.position + body.up * 0.16f : transform.position + Vector3.up * 1.6f;
+        public Vector3 HeadAt => parts.TryGetValue("Head", out var h) ? h.T.TransformPoint(0, 0.2f, 0.13f) : transform.position + Vector3.up * 1.8f * kind.Big;
+        public Vector3 Rack(int side) => parts.TryGetValue(side < 0 ? "ShoulderL" : "ShoulderR", out var s) ? s.T.position + body.up * 0.16f * kind.Big + (kind.Heavy ? body.forward * 0.4f : Vector3.zero) : transform.position + Vector3.up * 1.6f;
         /// What the arms hold somebody against.
         public Transform Grip => parts.TryGetValue("Chest", out var c) ? c.T : transform;
         public Vector3 Middle => body != null ? body.position : transform.position + Vector3.up;
@@ -68,7 +68,7 @@ namespace PocketPet
         public static Suit Build(Transform parent, Vector3 at, float yaw, int which = 1)
         {
             var go = new GameObject(SuitKind.Of(which).Name); go.transform.SetParent(parent, false); go.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
-            var s = go.AddComponent<Suit>(); s.kind = SuitKind.Of(which); s.number = which; s.Make(); if (Fitted != null) s.Fit(Fitted(which)); return s;
+            var s = go.AddComponent<Suit>(); s.kind = SuitKind.Of(which); s.number = which; go.transform.localScale = Vector3.one * s.kind.Big; s.Make(); if (Fitted != null) s.Fit(Fitted(which)); return s;
         }
 
         static readonly string[,] Joints = { { "Chest", "Hips" }, { "ThighL", "Hips" }, { "ThighR", "Hips" }, { "Head", "Chest" }, { "UpperArmL", "Chest" }, { "UpperArmR", "Chest" }, { "ShoulderL", "Chest" }, { "ShoulderR", "Chest" }, { "WingL", "Chest" }, { "WingR", "Chest" }, { "ForeArmL", "UpperArmL" }, { "ForeArmR", "UpperArmR" }, { "ShinL", "ThighL" }, { "ShinR", "ThighR" }, { "FootL", "ShinL" }, { "FootR", "ShinR" }, { "Lance", "Chest" }, { "Fan0", "ForeArmL" }, { "Fan1", "ForeArmL" }, { "Fan2", "ForeArmL" }, { "Fan3", "ForeArmL" }, { "Fan4", "ForeArmL" } };
@@ -222,7 +222,7 @@ namespace PocketPet
         {
             if (parts.Count == 0 || dt <= 0) return;
             float k = 1 - Mathf.Exp(-dt * 9), t = Time.time, slam = Mathf.Clamp01(1 - (t - slamAt) / 1.1f); slam = Mathf.SmoothStep(0, 1, Mathf.Min(1, slam * 1.6f)); if (Time.time - slamAt < 0.3f) k = 1 - Mathf.Exp(-dt * 30);
-            step += Pace * dt * 2.1f; float run = Mathf.InverseLerp(2.5f, 7, Pace), go = Mathf.Clamp01(Pace / 1.6f), wave = Mathf.Sin(t * 1.6f);
+            step += Pace * dt * 2.1f / kind.Big; float run = Mathf.InverseLerp(2.5f, 7, Pace), go = Mathf.Clamp01(Pace / 1.6f), wave = Mathf.Sin(t * 1.6f);
             bool air = Now == Pose.Hover || Now == Pose.Fall, flat = Now == Pose.Cruise; float drop = 0;
             float lean = flat ? 80 - Climb : air ? Lean : Lean * 0.4f + run * go * 13 + slam * 28; tilt = Mathf.LerpAngle(tilt, lean, 1 - Mathf.Exp(-dt * (flat ? 5 : 7))); roll = Mathf.Lerp(roll, Side, 1 - Mathf.Exp(-dt * 7));
             float hit = t - punchAt, punch = hit < 0.42f ? Mathf.Clamp01(hit / 0.07f) * Mathf.Clamp01((0.42f - hit) / 0.2f) : 0; if (hit < 0.42f) k = 1 - Mathf.Exp(-dt * 34); float clang = Mathf.Clamp01(1 - (t - clangAt) / 0.25f);
@@ -274,7 +274,7 @@ namespace PocketPet
             {
                 var l = jets[i]; bool more = i >= 6, arm = i % 3 == 0 && !more; float p = Thrust * (arm && flat ? 0.5f : 1); bool on = p > 0.03f && worn && (!more || Has("burners")) && !(damage >= 3 && i == 2 && Mathf.Sin(t * 23) < 0.4f); if (l.enabled != on) l.enabled = on; if (!on) continue;
                 float flick = 0.88f + 0.12f * Mathf.Sin(t * 61 + i * 2.1f) + 0.06f * Mathf.Sin(t * 97 + i), z = jetSize[i]; var dir = i % 3 == 2 && !more ? new Vector3(0, -1, -0.12f) : Vector3.down;
-                l.widthMultiplier = 0.15f * z * (0.6f + 0.4f * p); float len = (0.25f + p * (flat ? 1.7f : 0.95f)) * z * flick; l.SetPosition(0, Vector3.zero); l.SetPosition(1, dir * len * 0.3f); l.SetPosition(2, dir * len);
+                l.widthMultiplier = 0.15f * z * kind.Big * (0.6f + 0.4f * p); float len = (0.25f + p * (flat ? 1.7f : 0.95f)) * z * flick; l.SetPosition(0, Vector3.zero); l.SetPosition(1, dir * len * 0.3f); l.SetPosition(2, dir * len);
             }
             float heat = Mathf.Round((Heat + (Heat > 0.8f ? 0.08f * Mathf.Sin(t * 14) : 0)) * 40) / 40; if (!worn) heat = 0.02f;
             if (heat != shownHeat)

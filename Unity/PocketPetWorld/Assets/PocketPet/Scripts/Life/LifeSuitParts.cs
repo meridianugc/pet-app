@@ -12,7 +12,7 @@ namespace PocketPet
         SuitKind SuitNow { get { if (suitNow == null || suitNowFor != SuitIs) SuitTuned(); return suitNow; } }
         void SuitTuned() { suitNow = SuitKind.Of(SuitIs).Copy(); suitNowFor = SuitIs; foreach (var id in PartsOn(SuitIs)) SuitPart.Of(id)?.Does(suitNow); splinters = Mathf.Min(splinters, suitNow.Splinters); }
 
-        List<string> PartsOn(int suit) { var on = new List<string>(); string key = suit + "|"; foreach (var f in Save.suits.fitted) if (f.StartsWith(key)) on.Add(f.Substring(key.Length)); return on; }
+        List<string> PartsOn(int suit) { var on = new List<string>(); if (SuitKind.Of(suit).Bare) return on; string key = suit + "|"; foreach (var f in Save.suits.fitted) if (f.StartsWith(key)) on.Add(f.Substring(key.Length)); return on; }
         bool PartOn(int suit, string id) => Save.suits.fitted.Contains(suit + "|" + id);
 
         // ---------- The stands ----------
@@ -52,7 +52,7 @@ namespace PocketPet
         /// You see it done: the suit in its case, the part going on, and sparks off the bolts.
         void SwapPart(SuitPart p)
         {
-            if (suit == null || suitOn || LabBusy || spray != null || fitting != null) return; Hud.Dial?.Close(); Hud.CloseModal(); You.ResetAll();
+            if (suit == null || suitOn || LabBusy || spray != null || fitting != null) return; if (SuitNow.Bare) { Hud.Say("No room for that on the " + SuitNow.Name + ".", Hud.Gold, 2.4f); return; } Hud.Dial?.Close(); Hud.CloseModal(); You.ResetAll();
             fitting = p; fitAt = 0; fitOn = !PartOn(SuitIs, p.Id); fitDone = false; Sfx("shop_wrench", 0.5f); PartsLook();
         }
 

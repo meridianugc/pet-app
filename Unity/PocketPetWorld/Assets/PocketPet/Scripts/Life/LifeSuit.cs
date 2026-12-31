@@ -119,7 +119,7 @@ namespace PocketPet
             // What you're standing on fills its block of the map, so just over a roof that block doesn't count.
             if (Lab.Down) return false;
             bool At(float up) { var q = p + Vector3.up * up; return !(deck && q.y < floor + 2.02f) && flyAir.Hit(q); }
-            if (At(1) || At(1.75f) || deck && At(2.3f)) return true;
+            if (At(1) || At(1.75f) || (deck || SuitNow.Heavy) && At(2.3f) || SuitNow.Heavy && At(3.3f)) return true;
             if (suitFly.Aloft && SuitInManor(p + Vector3.up)) return true;
             foreach (var (r, lo, hi) in fieldTops) if (p.y + 1 > lo && p.y + 1 < hi && r.Contains(new Vector2(p.x, p.z))) return true;
             return Mtn.In(p.x, p.z) && p.y + 1 < Mtn.Grid(p.x, p.z) - 1.5f && !suitOnDeck && p.y > floor + 1.5f;
@@ -158,7 +158,7 @@ namespace PocketPet
             for (int i = 0; i < steps; i++)
             {
                 var was = f.Pos; ground = SuitFloor(was, out bool wet, out suitOnDeck); suitAfloat = wet; float high = was.y - ground;
-                float cool = Mathf.Clamp01(Weather.Rain * 0.4f + Mathf.InverseLerp(250, 800, was.y) * 0.4f + (wet ? Mathf.InverseLerp(7, 2, high) * 0.9f : 0));
+                float cool = Mathf.Clamp01(Weather.Rain * 0.4f + Mathf.InverseLerp(250, 800, was.y) * 0.4f + (wet ? Mathf.InverseLerp(7, 2, high) * 0.9f : 0)); if (SuitNow.Snow) { bool sand = Dunes.OnSand(was), snow = Mtn.In(was.x, was.z) && Mtn.Snowy(was) || Mtn.In(was.x, was.z) && was.y > 180; f.Warm = SuitNow.Warm * (sand ? 1.7f : snow ? 0.45f : 1); if (!sand) cool = Mathf.Min(1, cool + (snow ? 0.45f : 0.12f)); }
                 f.Step(s, h, ground, wet, cool);
                 if (f.Landed) { f.Landed = false; SuitDown(f.Sink, wet); }
                 if (f.Now == SuitFlight.Way.Stand)
@@ -183,7 +183,7 @@ namespace PocketPet
             suit.Heat = f.Quiet ? 0 : f.Heat; suit.Thrust = f.Thrust; suit.Pace = f.Now == SuitFlight.Way.Hover && !f.Quiet ? 0 : f.Speed; suit.Climb = f.Pitch; suit.Side = f.Bank + (f.Stagger > 0 ? Mathf.Sin(Time.time * 26) * 24 * f.Stagger : 0);
             suit.Lean = Mathf.Clamp(along * 1.7f, -22, 40) + (f.Stagger > 0 ? Mathf.Sin(Time.time * 19) * 30 * f.Stagger : 0); suit.Open = f.Now == SuitFlight.Way.Cruise || (f.Locked || f.Quiet) && f.Aloft ? 1 : f.Now == SuitFlight.Way.Hover ? 0.5f : 0; suit.Aim = Mathf.MoveTowards(suit.Aim, suitAiming || Time.time - splinterAt < 0.4f ? 1 : 0, dt * 5);
             suit.Look = Mathf.DeltaAngle(f.Yaw, suitYaw); suit.LookUp = -suitTilt; suit.Dark = FlyDark; suit.Tick(dt);
-            if (f.Now == SuitFlight.Way.Stand && f.Speed > 1) { suitStep += f.Speed * dt * 0.67f; if (suitStep > 1) { suitStep = 0; Sfx("impactPlate_light_000", 0.12f + f.Speed * 0.02f); } }
+            if (f.Now == SuitFlight.Way.Stand && f.Speed > 1) { suitStep += f.Speed * dt * 0.67f / SuitNow.Big; if (suitStep > 1) { suitStep = 0; Sfx("impactPlate_light_000", 0.12f + f.Speed * 0.02f); if (SuitNow.Heavy) { PlayClip(CarSound.Any("thud"), 0.32f + f.Speed * 0.03f); flyShake = Mathf.Max(flyShake, 0.12f + f.Speed * 0.012f); Haptics.Hit(0.35f); SuitPuffs(f.Pos, false, 3, 0.7f, 2.2f); } } }
             suit.TorchWay = SuitAhead; SuitFightTick(dt); if (!suitOn || suit == null) return; HoundTick(dt);
             // Low and slow you're somebody people see; high up the town doesn't have to keep up with you.
             if (Save.wanted > 0 || f.Pos.y - ground < 70 && f.Speed < 32) { var y = f.Pos; if (y.z > -5000) You.transform.position = y; }
@@ -317,10 +317,10 @@ namespace PocketPet
             }
             else
             {
-                suitCamYaw = Mathf.LerpAngle(suitCamYaw, suitYaw, 1 - Mathf.Exp(-dt * 14)); float back = f.Now == SuitFlight.Way.Stand ? 3.9f : cruise ? Mathf.Lerp(5, 5.8f, quick) : 5; if (suitAiming) back *= 0.8f;
+                suitCamYaw = Mathf.LerpAngle(suitCamYaw, suitYaw, 1 - Mathf.Exp(-dt * 14)); float back = f.Now == SuitFlight.Way.Stand ? 3.9f : cruise ? Mathf.Lerp(5, 5.8f, quick) : 5; if (suitAiming) back *= 0.8f; float big = SuitNow.Big; back *= Mathf.Lerp(1, big, 0.85f);
                 suitCamSide = Mathf.Lerp(suitCamSide, torchOn ? 1.15f : 0.55f, 1 - Mathf.Exp(-dt * 5));   // the Torch has to be seen past your shoulder
                 suitCamBack = Mathf.Lerp(suitCamBack, back, 1 - Mathf.Exp(-dt * 3)); suitCamHigh = Mathf.Abs(suitCamHigh - f.Pos.y) > 3 ? f.Pos.y + Mathf.Sign(suitCamHigh - f.Pos.y) * 3 : Mathf.Lerp(suitCamHigh, f.Pos.y, 1 - Mathf.Exp(-dt * (cruise ? 14 : 7)));
-                var aim = Quaternion.Euler(-suitTilt + (cruise ? 13 : 7), suitCamYaw, 0); var mid = new Vector3(f.Pos.x, suitCamHigh + (cruise ? 1.5f : 1.75f), f.Pos.z) + aim * new Vector3(cruise ? 0 : suitCamSide, cruise ? 0.7f : 0.15f, 0);
+                var aim = Quaternion.Euler(-suitTilt + (cruise ? 13 : 7), suitCamYaw, 0); var mid = new Vector3(f.Pos.x, suitCamHigh + (cruise ? 1.5f : 1.75f * big), f.Pos.z) + aim * new Vector3(cruise ? 0 : suitCamSide * big, cruise ? 0.7f : 0.15f, 0);
                 // Not through a wall behind you.
                 if (Lab.Down) { var near = Lab.Fit(mid - aim * new Vector3(suitCamSide * 0.7f, 0, 0), mid - aim * Vector3.forward * suitCamBack); c.position = near + aim * jig * 3; c.rotation = Quaternion.Euler(-suitTilt + 2, suitCamYaw, -flyRoll); cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, 58, 1 - Mathf.Exp(-dt * 6)); cam.nearClipPlane = 0.12f; Rig.Focus = f.Pos; Rig.Yaw = suitYaw; return; }
                 float d = suitCamBack; bool start = flyAir.Hit(mid); for (float q = 0.6f; q < d; q += 0.6f) { var at = mid - aim * Vector3.forward * q; bool hit = flyAir.Hit(at) && !(suitOnDeck && at.y < flyGround + 2.02f); if (!hit) start = false; else if (!start) { d = Mathf.Max(1, q - 0.5f); break; } }

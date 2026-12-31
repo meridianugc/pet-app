@@ -27,6 +27,12 @@ namespace PocketPet
         public float Warm = 1; public int Splinters = 12;
         /// Its jets go out when you ask, and it glides without a sound. Cameras look straight through it; there's no room for a Lance.
         public bool Hush;
+        /// How big it stands next to the others, and one that walks and jumps rather than flies: nobody lifts what it lifts.
+        public float Big = 1; public bool Heavy;
+        /// Made for the snow: cold air keeps its cell cool, and desert air does the opposite.
+        public bool Snow;
+        /// There's no room on it for anything you'd bolt on.
+        public bool Bare;
         public string Model => "bl-" + Id; public string Sheet => "PocketPet/Suit/" + Id;
 
         static readonly SuitKind[] all =
@@ -37,7 +43,11 @@ namespace PocketPet
             new SuitKind { Name = "Sunchaser", Id = "sunchaser", Top = 122, Dive = 176, Plunge = 56, Quick = 1.35f, Thin = 1.7f, DiveCools = 0.05f },
             // It carries next to nothing and it can go out like a lamp.
             new SuitKind { Name = "Blackout", Id = "blackout", Top = 84, Dive = 104, Quick = 1.1f, Thin = 1.25f, Splinters = 4, Hush = true },
-            null, null, null, null,
+            // A cell with more metal round it to cool. In the mountains it hardly gets warm at all; in the desert it cooks.
+            new SuitKind { Name = "Frostline", Id = "frostline", Top = 88, Dive = 110, Snow = true, Thin = 0.9f, Splinters = 10 },
+            // You climb into this one. It doesn't fly, it lands.
+            new SuitKind { Name = "Anvil", Id = "anvil", Top = 30, Dive = 40, Quick = 0.8f, Thin = 0.38f, Warm = 1.15f, Splinters = 24, Big = 1.9f, Heavy = true, Bare = true },
+            null, null,
         };
         public static SuitKind Of(int i) => i > 0 && i < all.Length && all[i] != null ? all[i] : all[1];
         public SuitKind Copy() => (SuitKind)MemberwiseClone();

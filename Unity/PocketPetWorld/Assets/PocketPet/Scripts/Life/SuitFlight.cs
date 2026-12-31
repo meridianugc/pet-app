@@ -26,7 +26,9 @@ namespace PocketPet
         public float Top = 90, Dive = 112, Plunge = 30, Quick = 1, DiveCools, Warm = 1;
         /// Jets out, on purpose: it glides, and steers, and comes down softly. Only a suit made for it can.
         public bool Hush, Quiet; bool sprung;
-        public void Be(SuitKind k) { Hush = k.Hush; Quiet &= Hush; Top = k.Top; Dive = k.Dive; Plunge = k.Plunge; Quick = k.Quick; DiveCools = k.DiveCools; Warm = k.Warm; }
+        /// Too heavy to fly: its jets are good for one long jump, and it comes down like a dropped safe.
+        public bool Heavy; float burn;
+        public void Be(SuitKind k) { Hush = k.Hush; Heavy = k.Heavy; Quiet &= Hush; Top = k.Top; Dive = k.Dive; Plunge = k.Plunge; Quick = k.Quick; DiveCools = k.DiveCools; Warm = k.Warm; }
         public const float ToMph = 2.237f, Ceiling = 900;
         const float Walk = 2.4f, Run = 7.5f, Drift = 15, G = 9.81f, Glide = 24;
 
@@ -48,6 +50,7 @@ namespace PocketPet
             // With the jets out the first push is legs: over a wall and off an edge without a sound. Pushed again, the jets light.
             if (!h.Up) sprung = false; else if (Quiet && !Locked && !sprung) { sprung = true; if (Now == Way.Stand) { Now = Way.Hover; Vel = flat * Vector3.forward * 9 + Vector3.up * 8.5f; } else { Quiet = false; Lifted = true; } }
             if (Now == Way.Stand) push = OnFeet(dt, h, ground, water, flat);
+            else if (Heavy) push = Jump(dt, h, ground, water, flat);
             else if (Locked || Quiet) Falling(dt, h, ground, water);
             else if (Now == Way.Hover) push = Hover(dt, h, ground, water, flat);
             else push = Cruise(dt, h);
@@ -63,12 +66,12 @@ namespace PocketPet
         float OnFeet(float dt, Hands h, float ground, bool water, Quaternion flat)
         {
             var want = flat * new Vector3(h.Stick.x, 0, h.Stick.y) * (h.Rim ? Run : Walk + (Run * 0.6f - Walk) * Mathf.InverseLerp(0.5f, 1, h.Stick.magnitude));
-            Vel = Vector3.MoveTowards(new Vector3(Vel.x, 0, Vel.z), want, dt * 26); Pos += Vel * dt; Pitch = 0; Bank = Mathf.MoveTowards(Bank, 0, dt * 90);
+            Vel = Vector3.MoveTowards(new Vector3(Vel.x, 0, Vel.z), want, dt * (Heavy ? 12 : 26)); Pos += Vel * dt; Pitch = 0; Bank = Mathf.MoveTowards(Bank, 0, dt * 90);
             // Looking around turns you on the spot; walking, you face where you look.
-            float off = Mathf.DeltaAngle(Yaw, h.Yaw); if (want.sqrMagnitude > 0.1f || Mathf.Abs(off) > 50) Yaw = Mathf.MoveTowardsAngle(Yaw, h.Yaw, dt * 300);
-            if (h.Up && !Locked && !Quiet || water) { Now = Way.Hover; Lifted = true; Vel += Vector3.up * 7; return 1; }
+            float off = Mathf.DeltaAngle(Yaw, h.Yaw); if (want.sqrMagnitude > 0.1f || Mathf.Abs(off) > 50) Yaw = Mathf.MoveTowardsAngle(Yaw, h.Yaw, dt * (Heavy ? 170 : 300));
+            if (h.Up && !Locked && !Quiet || water) { Now = Way.Hover; Lifted = true; burn = 1.3f; Vel += Vector3.up * (Heavy ? 11 : 7) + (Heavy ? want.normalized * 8 : Vector3.zero); if (Heavy) Add(0.10f); return 1; }
             // Off an edge higher than a truck: the jets catch you. Anything lower you just drop off.
-            if (ground < Pos.y - 2.3f) { Now = Way.Hover; Vel.y = 0; return Quiet ? 0 : 0.5f; }
+            if (ground < Pos.y - 2.3f) { Now = Way.Hover; burn = 0; Vel.y = 0; return Quiet ? 0 : 0.5f; }
             Pos.y = Mathf.MoveTowards(Pos.y, ground, dt * 9); if (ground > Pos.y) Pos.y = Mathf.Lerp(Pos.y, ground, 1 - Mathf.Exp(-dt * 20));
             return 0;
         }
@@ -117,6 +120,17 @@ namespace PocketPet
             Yaw = Mathf.MoveTowardsAngle(Yaw, yaw, dt * 160); Pitch = Mathf.MoveTowards(Pitch, easy ? -4 - nose * 34 : -12, dt * 60); Bank = Mathf.Lerp(Bank, Mathf.Clamp(off, -35, 35), 1 - Mathf.Exp(-dt * 3));
             if (water && high < 1.2f) { Vel.y = Mathf.Max(Vel.y, 2.5f); Heat = Mathf.Min(Heat, 0.5f); }      // the sea cools it at once
             else { if (Now == Way.Cruise) Now = Way.Hover; Touch(ground, water, true); }
+        }
+
+        /// One long jump. The jets push for as long as you hold them, a second and a bit, and catch it a little at the end.
+        float Jump(float dt, Hands h, float ground, bool water, Quaternion flat)
+        {
+            float high = Pos.y - ground; bool up = h.Up && burn > 0 && !Locked, brake = !Locked && Vel.y < -9 && high < 7; if (up) burn -= dt; else if (!h.Up) burn = Mathf.Min(burn, 0.35f);
+            var want = flat * new Vector3(h.Stick.x * 12, 0, h.Stick.y * 19); var side = Vector3.MoveTowards(new Vector3(Vel.x, 0, Vel.z), want, dt * (up ? 26 : 9));
+            float y = Vel.y + (up ? 17 : -21) * dt; if (brake) y = Mathf.MoveTowards(Vel.y, -13, dt * 60); if (water && high < 1.5f) y = Mathf.Max(y, 9);      // it can't swim: the jets kick it back out
+            Vel = new Vector3(side.x, Mathf.Clamp(y, -34, 17), side.z); Pos += Vel * dt; Now = Way.Hover;
+            Yaw = Mathf.MoveTowardsAngle(Yaw, h.Yaw, dt * 120); Pitch = Mathf.MoveTowards(Pitch, 0, dt * 120); Bank = Mathf.Lerp(Bank, h.Stick.x * 6, 1 - Mathf.Exp(-dt * 3));
+            Touch(ground, water, Vel.y < 0); return up ? 1 : brake ? 0.8f : 0.1f;
         }
 
         /// Out of a cruise at once, with this much speed left.

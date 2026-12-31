@@ -31,7 +31,7 @@ namespace PocketPet
             punchAt = Time.time; punchDue = true; suit.Punch(); Sfx("punch_air", 0.6f); suitFly.Add(0.03f); if (suitFly.Now == SuitFlight.Way.Stand) suitFly.Vel += Quaternion.Euler(0, suitYaw, 0) * Vector3.forward * 5;
         }
 
-        Vector3 SuitChest => suitFly.Pos + Vector3.up * 1.35f;
+        Vector3 SuitChest => suitFly.Pos + Vector3.up * 1.35f * SuitNow.Big;
         Vector3 SuitAhead => Quaternion.Euler(-suitTilt, suitYaw, 0) * Vector3.forward;
 
         void HandsTick(float dt)
@@ -48,9 +48,9 @@ namespace PocketPet
 
         void SuitPunchLands()
         {
-            var d = SuitAhead; var at = SuitChest + d * 1.5f; bool hit = false;
-            if (HoundUp && hound.Away(at) < 1.3f) { hit = true; if (houndNow == HoundIs.Leap) HoundReels("counter"); HoundHit(at, 45, HurtBy.Fist); hound.Jolt(0.8f); }
-            foreach (var c in Car.All.ToArray()) { if (c == null || !c.gameObject.activeInHierarchy || !InBox(c, at, 0.9f)) continue; hit = true; c.Shove(Flat(d).normalized * 9, at); HurtCar(c, 60, true); Bullets.Burst(at, -d, d, Bullets.Kind.Metal, 2); }
+            var d = SuitAhead; float arm = SuitNow.Big; var at = SuitChest + d * 1.5f * arm + Vector3.down * (arm - 1) * 1.1f; bool hit = false;
+            if (HoundUp && hound.Away(at) < 1.3f * arm) { hit = true; if (houndNow == HoundIs.Leap) HoundReels("counter"); HoundHit(at, 45 * arm * arm, HurtBy.Fist); hound.Jolt(0.8f * arm); }
+            foreach (var c in Car.All.ToArray()) { if (c == null || !c.gameObject.activeInHierarchy || !InBox(c, at, 0.9f * arm)) continue; hit = true; c.Shove(Flat(d).normalized * 9 * arm, at); HurtCar(c, 60 * arm * arm, true); Bullets.Burst(at, -d, d, Bullets.Kind.Metal, 2); }
             for (int i = foes.Count - 1; i >= 0; i--) { var f = foes[i]; if (!f.Alive || (f.Pos + Vector3.up - at).sqrMagnitude > 1.7f * 1.7f) continue; hit = true; lastShotFrom = SuitChest; lastShotPower = 3; fallAs = Falling.Limp; HitFoe(f, 200, f.Pos + Vector3.up * 1.2f); }
             if (!hit) return; PlayClip(CarSound.Any("crash"), 0.55f); Sfx("punch_big", 0.8f); Haptics.Hit(1); flyShake = Mathf.Max(flyShake, 0.5f);
         }
@@ -93,10 +93,10 @@ namespace PocketPet
         bool Liftable(out Car car, out Heavy wreck)
         {
             car = null; wreck = null; if (suitFly.Now == SuitFlight.Way.Cruise || suitFly.Locked || suitFly.Speed > 9 || HoundUp && hound.Away(SuitChest + SuitAhead * 1.5f) < 1.5f) return false; float least = 1e9f; var me = suitFly.Pos; var d = Flat(SuitAhead).normalized;
-            float Off(Vector3 at, float half) { var to = Flat(at - me); float far = to.magnitude; return Mathf.Abs(at.y - me.y) > 3 || far > Lifts + half * 0.4f || far > 1.2f && Vector3.Dot(to / far, d) < 0.35f ? 1e9f : far; }
+            float Off(Vector3 at, float half) { var to = Flat(at - me); float far = to.magnitude; return Mathf.Abs(at.y - me.y) > 3 || far > Lifts * SuitNow.Big + half * 0.4f || far > 1.2f && Vector3.Dot(to / far, d) < 0.35f ? 1e9f : far; }
             foreach (var w in oldWrecks) { float q = Off(w.T.position, w.Long / 2); if (q < least) { least = q; wreck = w; } }
             // Not your own, and nothing somebody on two wheels is sitting on.
-            foreach (var c in Car.All) { if (c == null || c == MyCar || !c.gameObject.activeInHierarchy || c.Length > 7 || c.Spec != null && (c.Spec.Bike || c.Spec.Boat) || cruisers.Exists(x => x.Car == c) || scene != null && (c == scene.Cruiser || c == scene.Van) || Mathf.Abs(c.Speed) > 7) continue; float q = Off(c.transform.position, c.Length / 2); if (q < least) { least = q; car = c; wreck = null; } }
+            foreach (var c in Car.All) { if (c == null || c == MyCar || !c.gameObject.activeInHierarchy || c.Length > (SuitNow.Heavy ? 14 : 7) || c.Spec != null && (c.Spec.Bike || c.Spec.Boat) || cruisers.Exists(x => x.Car == c) || scene != null && (c == scene.Cruiser || c == scene.Van) || Mathf.Abs(c.Speed) > 7) continue; float q = Off(c.transform.position, c.Length / 2); if (q < least) { least = q; car = c; wreck = null; } }
             return least < 1e8f;
         }
 
@@ -126,7 +126,7 @@ namespace PocketPet
             if (hefted != null)
             {
                 // Over your head, a little ahead so you still see the front of it from inside the helmet.
-                float k = Mathf.SmoothStep(0, 1, (Time.time - carryAt) / 0.4f); var turn = Quaternion.Euler(0, suitFly.Yaw, 0); var over = suitFly.Pos + turn * new Vector3(0, 0, 0.55f) + Vector3.up * (suitFly.Aloft ? 2.3f : 2.22f);
+                float k = Mathf.SmoothStep(0, 1, (Time.time - carryAt) / 0.4f); var turn = Quaternion.Euler(0, suitFly.Yaw, 0); var over = suitFly.Pos + turn * new Vector3(0, 0, 0.55f * SuitNow.Big) + Vector3.up * (suitFly.Aloft ? 2.3f : 2.22f) * SuitNow.Big;
                 hefted.T.SetPositionAndRotation(Vector3.Lerp(carryFrom, over, k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * 0.4f, Quaternion.Slerp(carryTurn, turn * Quaternion.Euler(-4, 90, 0), k)); suitFly.Add(0.02f * dt);
             }
             for (int i = thrown.Count - 1; i >= 0; i--)
@@ -135,7 +135,7 @@ namespace PocketPet
                 for (int s = 0; s < n && !done; s++)
                 {
                     var p = h.T.position + h.V * dt / n; h.T.position = p; h.T.Rotate(h.Turn * dt / n, Space.World); var mid = p + Vector3.up * 0.6f;
-                    if (h.Flung && suitOn && (mid - SuitChest).sqrMagnitude < 2.6f * 2.6f) { done = true; thrown.RemoveAt(i); WreckAtYou(h); }
+                    if (h.Flung && suitOn && (mid - SuitChest).sqrMagnitude < 2.6f * 2.6f * SuitNow.Big) { done = true; thrown.RemoveAt(i); WreckAtYou(h); }
                     else if (!h.Flung && HoundUp && hound.Away(mid) < 1.5f) { h.V = Vector3.Reflect(h.V, (mid - hound.Middle).normalized) * 0.2f; HoundHit(mid, 220, HurtBy.Heavy); hound.Jolt(1.6f); PlayClip(CarSound.Any("crash"), 1); done = true; thrown.RemoveAt(i); HeavyDown(h, p); }
                     else if (p.y < FlyFloor(p) || h.Age > 0.15f && flyAir != null && flyAir.Hit(mid)) { done = true; thrown.RemoveAt(i); HeavyDown(h, p); }
                     else if (h.Age > 12) { done = true; thrown.RemoveAt(i); Destroy(h.T.gameObject); }
