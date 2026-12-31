@@ -1,10 +1,12 @@
 westlook
 westla
 westvillage
-westgas2
-wallscanwest
+streetcost
+wallscanwest4
 wallscanwest5
 wallscanwest6
 wallscanwest7
-wallscanwest4
-# west: lighter cars and shadows, walls after fixes
+wallscanwest2
+westroads
+westgas
+# west: shadows in squares, walls after fixes
