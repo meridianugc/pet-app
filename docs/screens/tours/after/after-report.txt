@@ -1,157 +1,148 @@
 PASS every picture is there
 PASS somebody walks up to you 1
 PASS   and stops in front of you
-    picture 3900 in-the-street-1: draws 5559, triangles 2723k
+    picture 3900 in-the-street-1: draws 5553, triangles 2690k
 PASS somebody walks up to you 5
 PASS   and stops in front of you
-    picture 3901 in-the-street-5: draws 5374, triangles 2582k
+    picture 3901 in-the-street-5: draws 5448, triangles 2620k
 PASS somebody walks up to you 7
 PASS   and stops in front of you
-    picture 3902 in-the-street-7: draws 5362, triangles 2610k
+    picture 3902 in-the-street-7: draws 5457, triangles 2649k
 PASS somebody walks up to you 3
 PASS   and stops in front of you
-    picture 3903 in-the-street-3: draws 5428, triangles 2641k
+    picture 3903 in-the-street-3: draws 5419, triangles 2598k
 PASS Mochi has a helmet on
-    picture 3904 mochi-35: draws 2712, triangles 1653k
-    picture 3905 mochi-100: draws 3807, triangles 2058k
-    picture 3906 mochi-200: draws 1697, triangles 1587k
+    picture 3904 mochi-35: draws 3821, triangles 2606k
+    picture 3905 mochi-100: draws 3274, triangles 1651k
+    picture 3906 mochi-200: draws 802, triangles 896k
   Boots wet: 14 rings, 1747 m, steepest 27 degrees, lowest 10, highest 104, gold 24.4 silver 30.5 bronze 40.7
   Between the towers: 14 rings, 1165 m, steepest 32 degrees, lowest 24, highest 120, gold 22.0 silver 27.5 bronze 36.7
   Thin air: 14 rings, 2240 m, steepest 32 degrees, lowest 46, highest 173, gold 33.3 silver 41.7 bronze 55.5
   The long way round: 16 rings, 6980 m, steepest 14 degrees, lowest 40, highest 150, gold 85.6 silver 107.0 bronze 142.7
-    picture 3907 races: draws 5566, triangles 2658k
-    picture 3908 the-radio: draws 5651, triangles 2699k
+    picture 3907 races: draws 5715, triangles 2700k
+    picture 3908 the-radio: draws 5828, triangles 2760k
 PASS in the suit
----- Roof, 2.47 GB
+---- Roof, 2.57 GB
   0 s: The Northgate Tower building, the burning one
-    picture 3909 41-the-northgate-tower-building--the-burning-one: draws 5933, triangles 3419k
-    picture 3910 flying-together: draws 5091, triangles 3843k
+    picture 3909 41-the-northgate-tower-building--the-burning-one: draws 5928, triangles 3511k
+    picture 3910 flying-together: draws 5082, triangles 3838k
   16 s: Get them off the roof
     picture 3911 41-get-them-off-the-roof: draws 4181, triangles 3602k
-FAIL "Get them off the roof" can be done: suit True at (551.4, 100.8, 374.0), goal (551.43, 102.25, 378.69), Hover
-FAIL Roof finished: still going 116 s
+    picture 3912 41-carrying: draws 4134, triangles 3325k
+  23 s: Down to the street, gently
+    picture 3913 41-down-to-the-street--gently: draws 4632, triangles 3673k
+FAIL "Down to the street, gently" can be done: suit True at (560.0, 102.2, 378.0), goal (560.00, 0.00, 365.40), Hover
+FAIL Roof finished: still going 167 s
 FAIL   counted: 0 people, 0 Hounds
 PASS   put away
----- In the water, 2.59 GB
+---- In the water, 2.72 GB
   0 s: The smoke off Palm Shores
-    picture 3912 42-the-smoke-off-palm-shores: draws 3214, triangles 2756k
-  18 s: Get them out of the water
-    picture 3913 42-get-them-out-of-the-water: draws 1447, triangles 340k
-    picture 3914 42-carrying: draws 359, triangles 162k
-  25 s: Put them down on the sand
-    picture 3915 42-put-them-down-on-the-sand: draws 328, triangles 224k
-PASS In the water finished:  92 s
+    picture 3914 42-the-smoke-off-palm-shores: draws 5000, triangles 3545k
+  25 s: Get them out of the water
+    picture 3915 42-get-them-out-of-the-water: draws 1437, triangles 340k
+    picture 3916 42-carrying: draws 359, triangles 162k
+  32 s: Put them down on the sand
+    picture 3917 42-put-them-down-on-the-sand: draws 330, triangles 224k
+PASS In the water finished:  99 s
 PASS   counted: 4 people, 0 Hounds
 PASS   put away
----- White out, 2.63 GB
+---- White out, 2.76 GB
   2 s: Somewhere up here. Look for a red light
-    picture 3916 43-somewhere-up-here--look-for-a-red-light: draws 579, triangles 460k
-  23 s: Pick them up
-    picture 3917 43-pick-them-up: draws 420, triangles 178k
-    picture 3918 43-carrying: draws 885, triangles 291k
-  28 s: Down to the ranger station
-    picture 3919 43-down-to-the-ranger-station: draws 451, triangles 286k
-PASS White out finished:  61 s
+    picture 3918 43-somewhere-up-here--look-for-a-red-light: draws 546, triangles 436k
+  24 s: Pick them up
+    picture 3919 43-pick-them-up: draws 422, triangles 178k
+    picture 3920 43-carrying: draws 5901, triangles 3304k
+  30 s: Down to the ranger station
+    picture 3921 43-down-to-the-ranger-station: draws 315, triangles 257k
+PASS White out finished:  65 s
 PASS   counted: 2 people, 0 Hounds
 PASS   put away
----- Engine out, 2.55 GB
+---- Engine out, 2.65 GB
   0 s: The plane east of the city
-    picture 3920 44-the-plane-east-of-the-city: draws 1093, triangles 641k
+    picture 3922 44-the-plane-east-of-the-city: draws 683, triangles 345k
   30 s: Get underneath it, and match its speed
-    picture 3921 44-get-underneath-it--and-match-its-speed: draws 1967, triangles 1821k
+    picture 3923 44-get-underneath-it--and-match-its-speed: draws 1966, triangles 1815k
   35 s: You've got it. Eastgate Field, and gently
-    picture 3922 44-you-ve-got-it--eastgate-field--and-gently: draws 1331, triangles 1459k
-    picture 3923 setting-it-down: draws 1083, triangles 1000k
+    picture 3924 44-you-ve-got-it--eastgate-field--and-gently: draws 1320, triangles 1446k
+    picture 3925 setting-it-down: draws 1083, triangles 1002k
 PASS Engine out finished:  95 s
 PASS   counted: 2 people, 0 Hounds
 PASS   put away
----- Loose again, 2.51 GB
+---- Loose again, 2.58 GB
   0 s: Something is loose in the beach at Palm Shores
-    picture 3924 45-something-is-loose-in-the-beach-at-palm-shores: draws 501, triangles 557k
+    picture 3926 45-something-is-loose-in-the-beach-at-palm-shores: draws 520, triangles 582k
   39 s: Stop it
-    picture 3925 45-stop-it: draws 3138, triangles 2211k
-    picture 3926 45-the-hound: draws 1905, triangles 1878k
-    picture 3927 45-the-hound: draws 1579, triangles 1420k
-    picture 3928 45-the-hound: draws 1572, triangles 1416k
+    picture 3927 45-stop-it: draws 1904, triangles 1764k
+    picture 3928 45-the-hound: draws 3147, triangles 2865k
+    picture 3929 45-the-hound: draws 1815, triangles 1723k
+    picture 3930 45-the-hound: draws 2596, triangles 1859k
   after 12 s with 3 friends it has 0.94 left
   after 12 s with 3 friends it has 1.00 left
 PASS Loose again finished:  61 s
 PASS   counted: 0 people, 2 Hounds
 PASS   put away
----- Loose again, 2.78 GB
+---- Loose again, 2.82 GB
   0 s: Stop it
-    picture 3929 145-stop-it: draws 1745, triangles 1696k
-    picture 3930 145-the-hound: draws 1268, triangles 1361k
-    picture 3931 145-the-hound: draws 1417, triangles 1402k
-    picture 3932 145-the-hound: draws 2299, triangles 1699k
-  after 12 s with 3 friends it has 0.94 left
+    picture 3931 145-stop-it: draws 2383, triangles 2336k
+    picture 3932 145-the-hound: draws 2712, triangles 2186k
+    picture 3933 145-the-hound: draws 2647, triangles 1904k
+    picture 3934 145-the-hound: draws 2628, triangles 2121k
+  after 12 s with 3 friends it has 0.96 left
 PASS Loose again finished:  19 s
 PASS   counted: 0 people, 1 Hounds
 PASS   put away
----- Boots wet, 2.77 GB
-  32 s: Ring 2 of 14   0:00.0   4th
-    picture 3933 51-ring-2: draws 5986, triangles 3976k
-FAIL Boots wet finished: I'm taking the lamps down before the salt sets. Again tomorrow. 115 s
+---- Boots wet, 2.81 GB
+  35 s: Ring 2 of 14   0:00.0   4th
+    picture 3935 51-ring-2: draws 1330, triangles 686k
+FAIL Boots wet finished: I'm taking the lamps down before the salt sets. Again tomorrow. 117 s
 FAIL   a time on the board: 0:00.0, medal -1
 PASS   put away
 FAIL   your best round flies with you:  points
----- Between the towers, 2.63 GB
-  10 s: Ring 2 of 14   0:00.0   1st
-    picture 3934 52-ring-2: draws 4426, triangles 2456k
-FAIL Between the towers finished: I'm taking the lamps down before the salt sets. Again tomorrow. 84 s
+---- Between the towers, 2.69 GB
+  9 s: Ring 2 of 14   0:00.0   1st
+    picture 3936 52-ring-2: draws 5203, triangles 3171k
+FAIL Between the towers finished: I'm taking the lamps down before the salt sets. Again tomorrow. 83 s
 FAIL   a time on the board: 0:00.0, medal -1
 PASS   put away
----- Thin air, 2.72 GB
-  26 s: Ring 2 of 14   0:00.0   4th
-    picture 3935 53-ring-2: draws 7128, triangles 3689k
+---- Thin air, 2.79 GB
+  27 s: Ring 2 of 14   0:00.0   4th
+    picture 3937 53-ring-2: draws 7211, triangles 3803k
   41 s: Ring 6 of 14   0:14.4   4th
-    picture 3936 53-ring-6: draws 1975, triangles 1166k
-  52 s: Ring 10 of 14   0:26.2   4th
-    picture 3937 53-ring-10: draws 332, triangles 290k
-PASS Thin air finished:  71 s
-PASS   a time on the board: 0:41.3, medal 1
+    picture 3938 53-ring-6: draws 2629, triangles 1843k
+  53 s: Ring 10 of 14   0:26.5   4th
+    picture 3939 53-ring-10: draws 302, triangles 254k
+PASS Thin air finished:  74 s
+PASS   a time on the board: 0:41.8, medal 2
 PASS   put away
----- The long way round, 2.62 GB
+---- The long way round, 2.73 GB
   15 s: Ring 2 of 16   0:00.0   1st
-    picture 3938 54-ring-2: draws 3983, triangles 2590k
-  35 s: Ring 6 of 16   0:19.8   3rd
-    picture 3939 54-ring-6: draws 1725, triangles 1659k
-  72 s: Ring 10 of 16   0:56.4   4th
-    picture 3940 54-ring-10: draws 8653, triangles 4679k
-PASS The long way round finished:  131 s
-PASS   a time on the board: 1:52.2, medal 2
+    picture 3940 54-ring-2: draws 4081, triangles 2702k
+  33 s: Ring 6 of 16   0:17.9   2nd
+    picture 3941 54-ring-6: draws 3839, triangles 2484k
+  68 s: Ring 10 of 16   0:52.5   4th
+    picture 3942 54-ring-10: draws 8729, triangles 4701k
+PASS The long way round finished:  118 s
+PASS   a time on the board: 1:38.9, medal 1
 PASS   put away
-memory 2.51 GB before, 2.93 at most, 2.74 now
-    picture 3941 two-suits: draws 8384, triangles 4970k
+memory 2.51 GB before, 3.06 at most, 2.87 now
+    picture 3943 two-suits: draws 8404, triangles 4983k
 PASS their suit is up there with you: 5.2 m
-PASS yours goes out as a suit: S|town|-287.84|61.98|-785.25|0|0|idle|0|0|1|501|-190|-549.98|0|70|0|0|0.67|2
+PASS yours goes out as a suit: S|town|-299.66|64.87|-778.95|0|0|idle|0|0|1|501|-190|-549.98|0|70|0|0|0.65|2
 FAIL they've got one
 PASS and put them down safe
-    picture 3942 asked-along: draws 6313, triangles 3473k
+    picture 3944 asked-along: draws 6313, triangles 3473k
 PASS you can come along
 PASS the Hound goes where they say: 16.6 m, Stalk, 0.60
-    picture 3943 their-hound: draws 7924, triangles 4181k
+    picture 3945 their-hound: draws 7608, triangles 3927k
 PASS and falls when it falls there
 PASS they go home, and their suit goes with them
 PASS two of them work down there
 PASS the board is up
-    picture 3944 the-board: draws 1884, triangles 1379k
-    picture 3945 in-the-lab: draws 755, triangles 1335k
-    picture 3946 in-the-lab: draws 452, triangles 1162k
-    picture 3947 ines-dial: draws 1931, triangles 1405k
-FAIL no errors: 7
-Error: Button "lance" is covered by sun in Suit at ""
-
-Error: Button "moon" is covered by sun in Suit at ""
-
-Error: Button "shield" is covered by Bubble in Hud at "Ring 1 of 14"
-
-Error: Button "up" is covered by Bubble in Hud at "Ring 1 of 14"
-
-Error: Button "shield" is covered by Reply in Hud at "Ring 1 of 14"
-
-Error: Button "up" is covered by Reply in Hud at "Ring 1 of 14"
-
-Error: Button "home" is covered by Notification in Hud at "Ring 16 of 16   1:52.2   4th"
+    picture 3946 the-board: draws 1879, triangles 1376k
+    picture 3947 in-the-lab: draws 755, triangles 1335k
+    picture 3948 in-the-lab: draws 453, triangles 1164k
+    picture 3949 ines-dial: draws 1930, triangles 1405k
+FAIL no errors: 1
+Error: Button "home" is covered by Notification in Hud at "Ring 16 of 16   1:38.9   2nd"
 
 10 FAILED
