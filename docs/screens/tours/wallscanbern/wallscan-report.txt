@@ -1,8 +1,8 @@
 bern: reading the shapes; fences 7836 m, walls cut to their outline: 0
-bern: 52145 shapes, 49975k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+bern: 71244 shapes, 70641k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 19 s
-  edges tried: 62780 on foot, 62780 by car
+  rules known after 15 s
+  edges tried: 76720 on foot, 76720 by car
 PASS  bern, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 18 pieces over 300 m2
     5266 m2, x -26684..-26596 z -38164..-38104, one spot (-26684, -38164)

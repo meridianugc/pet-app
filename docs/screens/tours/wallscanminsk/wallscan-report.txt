@@ -1,0 +1,54 @@
+minsk: reading the shapes; fences 7820 m, walls cut to their outline: 0
+minsk: 76770 shapes, 82302k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+
+  rules known after 15 s
+  edges tried: 73413 on foot, 73413 by car
+FAIL  minsk, on foot: 2 spots, about 21 m, where nothing you can see stops you
+  13.0 m at (-9415.3, -45119.8), x -9422..-9409 z -45120..-45120, by box [-9442.0,-45120.1 40.0x0.6]; only its far-off shape stands there
+  8.0 m at (-9412.8, -45184.3), x -9417..-9409 z -45185..-45184, by box [-9442.0,-45184.6 40.0x0.6]; only its far-off shape stands there
+  ground you can't get to although nothing stands on it: 17 pieces over 300 m2
+    4974 m2, x -10683..-10597 z -44963..-44905, one spot (-10683, -44963)
+    4963 m2, x -10308..-10229 z -44966..-44903, one spot (-10307, -44965)
+    4822 m2, x -10429..-10351 z -45067..-45005, one spot (-10429, -45067)
+    4683 m2, x -10307..-10230 z -45067..-45006, one spot (-10306, -45066)
+    4450 m2, x -10189..-10117 z -44965..-44903, one spot (-10189, -44965)
+    4414 m2, x -10551..-10469 z -44667..-44613, one spot (-10551, -44667)
+    4375 m2, x -10549..-10472 z -44963..-44906, one spot (-10548, -44962)
+    4331 m2, x -10550..-10471 z -44858..-44803, one spot (-10549, -44857)
+    4186 m2, x -10188..-10118 z -45066..-45006, one spot (-10188, -45066)
+    4111 m2, x -10548..-10473 z -45064..-45009, one spot (-10547, -45063)
+    4067 m2, x -10429..-10352 z -44667..-44614, one spot (-10428, -44666)
+    3938 m2, x -10306..-10230 z -44666..-44614, one spot (-10306, -44666)
+    3811 m2, x -10428..-10353 z -44760..-44709, one spot (-10427, -44759)
+    3686 m2, x -10305..-10231 z -44759..-44709, one spot (-10305, -44759)
+    3505 m2, x -10188..-10119 z -44666..-44615, one spot (-10187, -44665)
+    3301 m2, x -10186..-10121 z -44856..-44805, one spot (-10185, -44855)
+    3269 m2, x -10187..-10120 z -44759..-44710, one spot (-10186, -44758)
+FAIL  minsk, by car: 2 spots, about 17 m, where nothing you can see stops you
+  11.0 m at (-9414.3, -45119.8), x -9420..-9409 z -45120..-45120, by box [-9442.0,-45120.1 40.0x0.6]
+  5.5 m at (-9411.8, -45184.3), x -9415..-9409 z -45185..-45184, by box [-9442.0,-45184.6 40.0x0.6]
+  ground you can't get to although nothing stands on it: 17 pieces over 300 m2
+    4974 m2, x -10683..-10597 z -44963..-44905, one spot (-10683, -44963)
+    4963 m2, x -10308..-10229 z -44966..-44903, one spot (-10307, -44965)
+    4822 m2, x -10429..-10351 z -45067..-45005, one spot (-10429, -45067)
+    4683 m2, x -10307..-10230 z -45067..-45006, one spot (-10306, -45066)
+    4450 m2, x -10189..-10117 z -44965..-44903, one spot (-10189, -44965)
+    4414 m2, x -10551..-10469 z -44667..-44613, one spot (-10551, -44667)
+    4375 m2, x -10549..-10472 z -44963..-44906, one spot (-10548, -44962)
+    4331 m2, x -10550..-10471 z -44858..-44803, one spot (-10549, -44857)
+    4186 m2, x -10188..-10118 z -45066..-45006, one spot (-10188, -45066)
+    4111 m2, x -10548..-10473 z -45064..-45009, one spot (-10547, -45063)
+    4067 m2, x -10429..-10352 z -44667..-44614, one spot (-10428, -44666)
+    3938 m2, x -10306..-10230 z -44666..-44614, one spot (-10306, -44666)
+    3811 m2, x -10428..-10353 z -44760..-44709, one spot (-10427, -44759)
+    3686 m2, x -10305..-10231 z -44759..-44709, one spot (-10305, -44759)
+    3505 m2, x -10188..-10119 z -44666..-44615, one spot (-10187, -44665)
+    3301 m2, x -10186..-10121 z -44856..-44805, one spot (-10185, -44855)
+    3269 m2, x -10187..-10120 z -44759..-44710, one spot (-10186, -44758)
+PASS  minsk, rails and center barriers: 0 stretches you can't see
+  picture 2100: foot spot 1
+  picture 2101: foot spot 2
+  picture 2102: car spot 1
+  picture 2103: car spot 2
+4 FAILED
+done

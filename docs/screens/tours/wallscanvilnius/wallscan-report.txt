@@ -1,8 +1,8 @@
 vilnius: reading the shapes; fences 7902 m, walls cut to their outline: 0
-vilnius: 54726 shapes, 48463k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+vilnius: 80264 shapes, 78991k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
   rules known after 16 s
-  edges tried: 56305 on foot, 56305 by car
+  edges tried: 70298 on foot, 70298 by car
 PASS  vilnius, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 17 pieces over 300 m2
     5566 m2, x -10685..-10595 z -34765..-34703, one spot (-10685, -34765)

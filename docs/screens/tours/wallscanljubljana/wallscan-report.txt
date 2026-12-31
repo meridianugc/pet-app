@@ -1,8 +1,8 @@
 ljubljana: reading the shapes; fences 7926 m, walls cut to their outline: 0
-ljubljana: 56765 shapes, 58239k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+ljubljana: 83094 shapes, 84645k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 20 s
-  edges tried: 60588 on foot, 60588 by car
+  rules known after 16 s
+  edges tried: 74705 on foot, 74705 by car
 PASS  ljubljana, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 18 pieces over 300 m2
     4974 m2, x -14683..-14597 z -38163..-38105, one spot (-14683, -38163)
