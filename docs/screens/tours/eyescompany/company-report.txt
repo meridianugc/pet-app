@@ -1,16 +1,16 @@
 PASS  it's yours  ($120000)
 PASS  people are there  (4 with you, 6 around)
-PASS  five contracts on the table, one in Sorvin  (The bread line, Market day again, The pilot boat, The park, The valley road)
+PASS  five contracts on the table, one in Sorvin  (The bread line, Fuel run, Things in the sky, Market day again, The park)
 PASS  the ops table opens  (5 flags)
 PASS  dearer is less likely  (0.00 < 0.56 < 1.00)
 PASS  it's yours, at your price  (Won)
-PASS  Corvus got one  (55% to 58%)
+PASS  Corvus got one  (55% to 56%)
 PASS  they've left  (4 of 8 still here)
 PASS  a truck in the next bay
 PASS  a helicopter
-PASS  the team came back  (3 nights, $13500)
+PASS  the team came back  (3 nights, $4620)
 PASS  there's always work  (5)
-INFO  four people and a truck, risk two: 90%
+INFO  four people and a truck, risk two: 87%
 PASS  the days add up
 PASS  home again where you left from  ((0.00, 0.00, 0.00))
 PASS  nothing left behind  (light FalseFalse, loose False, table False, people 0/0/0/0/0, bid False, part 0)
