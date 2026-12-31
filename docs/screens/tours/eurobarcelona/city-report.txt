@@ -1,4 +1,4 @@
-Barcelona built in 102.6 s, longest frame 2304 ms, 2.29 GB used, 715 MB reserved
+Barcelona built in 112.6 s, longest frame 2689 ms, 2.28 GB used, 730 MB reserved
     45 of 45 doors, counters and map spots can be reached
     spot Sagrada Família: 150,180
     spot La Pedrera: 24,180
@@ -35,7 +35,7 @@ ok    he's getting away
 ok    you got the bag
 ok    Quim's in the square
 ok    you're in the base
-FAIL  five floors stood
+ok    five floors stood
 ok    you can walk away
 ok    and falls when it leans
 ok    the roof of the Quarry
@@ -43,14 +43,17 @@ ok    the fountain dances
 ok    Platja Club at sundown is open at 23.5
 ok    Platja Club at sundown: 26 people after 26 s, 3 lights
 ok    Platja Club at sundown: you move to the beat
+ok    Platja Club at sundown: nobody has grown (1.64 m to the head)
 ok    Maremar deck is open at 23.5
 ok    Maremar deck: 14 people after 14 s, 3 lights
 ok    Maremar deck: you move to the beat
+ok    Maremar deck: nobody has grown (1.62 m to the head)
 ok    Verbena on the square is open at 23.5
 ok    Verbena on the square: 18 people after 18 s, 3 lights
 ok    Verbena on the square: you move to the beat
+ok    Verbena on the square: nobody has grown (1.63 m to the head)
 ok    the party stays behind
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.69 GB used, 864 MB reserved at the end, worst street step 2169 ms
-FAILED: 1
+2.63 GB used, 848 MB reserved at the end, worst street step 2350 ms
+PASS
