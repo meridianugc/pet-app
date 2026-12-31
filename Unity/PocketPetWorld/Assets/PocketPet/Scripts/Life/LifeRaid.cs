@@ -522,6 +522,7 @@ namespace PocketPet
                     }
                 }
                 if (face.sqrMagnitude > 0.01f) a.Body.transform.rotation = Quaternion.Slerp(a.Body.transform.rotation, Quaternion.LookRotation(face), dt * 8);
+                GunPose.On(a.Body).Strafe = target != null;
                 a.Body.Play(speed > 2.5f ? "run" : speed > 0 ? "walk" : target != null ? "shoot_onehanded" : "idle", false, true);
             }
         }
@@ -551,7 +552,7 @@ namespace PocketPet
             Gore.Hit(at, dir, a.Pos.y, lastShotPower);
             Gore.Wound(a.Body, at);
             a.Hp -= dmg * a.Tough;
-            if (a.Hp > 0) { Stagger(a.Body, dir, lastShotPower); if (!a.Body.Current.StartsWith("run")) a.Body.Play("recievehit", true); return; }
+            if (a.Hp > 0) { Stagger(a.Body, dir, lastShotPower); Struck(a.Body, BodyParts.Part.Chest, at); return; }
             a.Down = true; a.DownAt = Time.time;
             a.Body.Play("death", true);
             Gore.Ragdoll(a.Body, at, dir, lastShotPower);

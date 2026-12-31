@@ -413,6 +413,7 @@ namespace PocketPet
                     }
                 }
                 if (face.sqrMagnitude > 0.01f) a.Body.transform.rotation = Quaternion.Slerp(a.Body.transform.rotation, Quaternion.LookRotation(face), dt * 8);
+                GunPose.On(a.Body).Strafe = target != null;
                 a.Body.Play(speed > 3.2f ? "run" : speed > 0 ? "walk" : target != null ? "shoot_onehanded" : "idle", false, true);
             }
         }

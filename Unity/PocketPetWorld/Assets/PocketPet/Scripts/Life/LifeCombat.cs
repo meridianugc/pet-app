@@ -33,7 +33,7 @@ namespace PocketPet
             public Vector3 HideAt, PeekAt, StuckAt;
             public readonly List<Vector3> Way = new List<Vector3>();
             public int WayAt, Burst, Phase;         // 0 in the open or running, 1 keeping down, 2 leaning out
-            public float HurtAt = -9, Until, Think, NoSight, StuckFor, CrouchNow, Seen = -9, Pinned = -9;
+            public bool OnKnee; public float HurtAt = -9, Until, Think, NoSight, StuckFor, CrouchNow, Seen = -9, Pinned = -9;
             public Vector3 Pos => Body.transform.position;
             /// Still in the fight. Somebody down and crawling, begging or giving up isn't, but a bullet still finds them.
             public bool Active => Body != null && !Down && !Leaving && Last == Ending.None;
@@ -550,10 +550,15 @@ namespace PocketPet
                 if (covering) { }
                 else if (!hidden)
                 {
-                    if (Time.time > f.StrafeFlip) { f.Strafe = -f.Strafe; f.StrafeFlip = Time.time + Random.Range(1.4f, 3.2f); }
+                    if (Time.time > f.StrafeFlip)
+                    {
+                        f.Strafe = -f.Strafe; f.StrafeFlip = Time.time + Random.Range(1.4f, 3.2f);
+                        // Nothing to hide behind: every other time they drop to a knee and shoot from there.
+                        f.OnKnee = !f.OnKnee && shooter && d > 9 && f.LegHurt < 0 && Random.value < 0.65f;
+                    }
                     if (d > hi) { move = to.normalized; speed = d > 12 ? 3.3f : 2.4f; }
                     else if (d < lo) { move = -to.normalized; speed = 1.8f; }
-                    else if (shooter) { move = Vector3.Cross(Vector3.up, to.normalized) * f.Strafe; speed = 1.4f; }
+                    else if (shooter && !f.OnKnee) { move = Vector3.Cross(Vector3.up, to.normalized) * f.Strafe; speed = 1.4f; }
                 }
                 else if (f.Team == 1 && d < 60 && !InCar)
                 {
@@ -568,6 +573,7 @@ namespace PocketPet
                 if (f.Guard != null) { if (f.Held != null && !f.Held.activeSelf) f.Held.SetActive(true); if (!covering && !sees) { var way = GuardWay(f, me); if (way != Vector3.zero) { move = way.normalized; speed = 3.2f; face = way; } } }
                 // A guard holds near their post unless you're right on top of them.
                 if (!covering && f.Posted && speed > 0 && d > 14 && Flat(p + move - f.Post).magnitude > 5 && Vector3.Dot(move, f.Post - p) <= 0) { move = Vector3.Cross(Vector3.up, to.normalized) * f.Strafe; speed = Flat(p - f.Post).magnitude > 6 ? 0 : 1.2f; }
+                if (covering || hidden || speed > 0) f.OnKnee = false;
                 WoundTick(f, dt, ref speed, ref mayFire);
                 var was = p;
                 if (HoldsFire(f)) mayFire = false;

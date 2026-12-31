@@ -129,9 +129,9 @@ namespace PocketPet
         /// How they stand: down behind something, gun up when they're about to shoot, turned to you.
         void PoseFoe(Foe f, Vector3 goal, bool ready, bool moving, float dt)
         {
-            float want = f.HasHide && f.Phase == 1 && f.Hide.Low ? 1.12f : f.HasHide && f.Phase == 2 && f.Hide.Low ? Mathf.Clamp((StandOver - f.Hide.Top - 0.12f) / 0.52f, 0, 0.7f) : 0;
+            float want = f.HasHide && f.Phase == 1 && f.Hide.Low ? 1.12f : f.HasHide && f.Phase == 2 && f.Hide.Low ? Mathf.Clamp((StandOver - f.Hide.Top - 0.12f) / 0.52f, 0, 0.7f) : f.OnKnee ? 0.8f : 0;
             f.CrouchNow = Mathf.MoveTowards(f.CrouchNow, want, dt * 4.2f);
-            var pose = GunPose.On(f.Body); pose.Crouch = f.CrouchNow; pose.Strafe = true;
+            var pose = GunPose.On(f.Body); pose.Crouch = f.CrouchNow; pose.Strafe = true; pose.Kneel = Mathf.MoveTowards(pose.Kneel, f.OnKnee ? 1 : 0, dt * 5);
             if (f.Held == null || !f.Held.TryGetComponent<GunHold>(out var hold)) return;
             bool up = ready && !(f.HasHide && f.Phase == 1) && !(moving && Time.time - f.LastShot > 0.6f);
             hold.Raise = up ? 1 : 0;
