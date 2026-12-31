@@ -171,6 +171,7 @@ namespace PocketPet
                 case AtcTalk.NoseToNose: AtcNote("Nose to nose. A tug had to drag one of them out."); hot = true; break;
                 case AtcTalk.NearMiss: say = Pick("there's somebody on the runway! Going around!", "whoa. Going around. What was THAT?"); hot = true; s.Shake = 0.6f; Haptics.Hit(0.8f); break;
                 case AtcTalk.TooClose: say = Pick("we've got company up here. Very close.", "I can read their tail number."); hot = true; Haptics.Hit(0.5f); break;
+                case AtcTalk.StoppedShort: say = Pick("we're down, but there's somebody right in front of us!", "that was close. There's a plane on this runway, Tower."); hot = true; s.Shake = 0.3f; Haptics.Hit(0.5f); break;
                 case AtcTalk.BlockedWarning: hot = true; s.Shake = 0.3f; break;
                 case AtcTalk.Crash: hot = true; AtcCrash(s); break;
                 case AtcTalk.Fuel: say = "we're low on fuel. We need to be first."; hot = true; break;
@@ -228,7 +229,7 @@ namespace PocketPet
         {
             var s = shift; if (s == null) return; TalkSend("W|off"); shift = null; AtcHud(false); foreach (var x in s.Ships) if (x.T != null) FreePlane(x.T); foreach (var g in s.Things) if (g != null) FreePlane(g.transform); foreach (var g in s.Hidden) if (g != null) g.SetActive(true); if (s.Hiss != null) Destroy(s.Hiss); airRunBusy &= s.East ? ~1 : ~2; if (!s.East) AirTraffic.Hold = false; else fieldNextTraffic = Time.time + 20; PocketPet.Beyond.Show(Town, false); HideRooms(false); ShapeShelf.FarView(false); pineViewLock = s.Pine;
             Rig.Cam.farClipPlane = s.Far; Rig.Cam.nearClipPlane = s.Near; Rig.Cam.fieldOfView = s.FovWas; RenderSettings.fogStartDistance = s.Fog0; RenderSettings.fogEndDistance = s.Fog1; if (!stand) return; garageRide = false; Hud.SetFight(false); You.gameObject.SetActive(true); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform;
-            if (!s.East) { EnterCab(); return; } var foot = AtcSit; You.Place(foot, 100); ParkingGarage.FootY = TowerHigh + 0.45f; Rig.Focus = You.transform.position; Rig.Yaw = 100; Rig.Pitch = 8; Rig.Distance = 4; Rig.ShoulderFrom(100); Rig.Snap();
+            if (!s.East) { BackInCab(); return; } var foot = AtcSit; You.Place(foot, 100); ParkingGarage.FootY = TowerHigh + 0.45f; Rig.Focus = You.transform.position; Rig.Yaw = 100; Rig.Pitch = 8; Rig.Distance = 4; Rig.ShoulderFrom(100); Rig.Snap();
         }
     }
 }
