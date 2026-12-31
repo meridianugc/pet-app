@@ -1,3 +1,4 @@
+westlook
 westla
 westvillage
 westgas2
@@ -6,4 +7,4 @@ wallscanwest5
 wallscanwest6
 wallscanwest7
 wallscanwest4
-# west weights and walls after fixes
+# west: lighter cars and shadows, walls after fixes
