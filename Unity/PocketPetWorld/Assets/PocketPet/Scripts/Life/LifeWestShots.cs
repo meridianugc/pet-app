@@ -290,8 +290,10 @@ namespace PocketPet
         IEnumerator WestMemory(Action<string> note)
         {
             IEnumerator Clean() { var op = Resources.UnloadUnusedAssets(); while (!op.isDone) yield return null; GC.Collect(); yield return null; }
-            yield return WestSetOff(); yield return Clean(); long first = 0, last = 0, most = 0; string lastWhole = ""; note($"before: {HeldMB()} MB");
-            for (int trip = 1; trip <= 8; trip++)
+            yield return WestSetOff(); yield return Clean(); long most = 0; var held = new List<long>(); string lastWhole = ""; note($"before: {HeldMB()} MB");
+            // What's held settles after a few trips; a leak doesn't. So: the average of trips 3 to 6 against 13 to 16, and what it is made of.
+            const int Trips = 16;
+            for (int trip = 1; trip <= Trips; trip++)
             {
                 for (int i = 0; i < 4; i++) yield return null;
                 MyCar.Stop(); MyCar.transform.position = new Vector3(WestDive.Mouth.x - WestDive.Out - 3, West.TubeY(WestDive.Out + 3), WestDive.Mouth.z + 8.1f); for (int i = 0; i < 20 && Abroad.Here == null; i++) yield return null;
@@ -299,13 +301,16 @@ namespace PocketPet
                 foreach (float x in new[] { 120f, -100, -500, -900, -1300, -1700 })
                 {
                     MyCar.Stop(); MyCar.transform.position = West.W(x, 0.05f, West.C(x) + 8.1f); Rig.Snap(); yield return null; WestRush(MePos); for (int i = 0; i < 25; i++) yield return null; most = Math.Max(most, HeldMB());
-                    if (x == -100) { for (int i = 0; i < 90; i++) yield return null; lastWhole = WestWhole(); if (!lastWhole.StartsWith("PASS")) note($"  trip {trip}: " + lastWhole); } if (trip == 1 || trip == 8) note($"  trip {trip} at {x:0}: {HeldMB()} MB, {WestUp} pieces up");
+                    if (x == -100) { for (int i = 0; i < 90; i++) yield return null; lastWhole = WestWhole(); if (!lastWhole.StartsWith("PASS")) note($"  trip {trip}: " + lastWhole); } if (trip == 1 || trip == Trips) note($"  trip {trip} at {x:0}: {HeldMB()} MB, {WestUp} pieces up");
                 }
                 MyCar.Stop(); MyCar.transform.position = West.W(West.TubeX, West.TubeY(WestDive.Back - 4), West.TubeEnd - WestDive.Back + 4); for (int i = 0; i < 20 && Abroad.Here != null; i++) yield return null;
-                MyCar.transform.position = new Vector3(-300, 6, Town.I10WZ); Rig.Snap(); for (int i = 0; i < 30; i++) yield return null; yield return Clean(); last = HeldMB(); if (trip == 2) first = last;
-                if (trip == 8) note(lastWhole); note($"trip {trip}: home with {last} MB, the West is {(Abroad.Coast.Built ? "still up" : "put away")}");
+                MyCar.transform.position = new Vector3(-300, 6, Town.I10WZ); Rig.Snap(); for (int i = 0; i < 30; i++) yield return null; yield return Clean(); held.Add(HeldMB());
+                if (trip == Trips) note(lastWhole);
+                long MB(long b) => b >> 20; int Many<T>() where T : UnityEngine.Object => Resources.FindObjectsOfTypeAll<T>().Length;
+                note($"trip {trip}: home with {held[held.Count - 1]} MB, the West is {(Abroad.Coast.Built ? "still up" : "put away")}; engine {MB(UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong())} of {MB(UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong())} MB, scripts {MB(UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong())} of {MB(UnityEngine.Profiling.Profiler.GetMonoHeapSizeLong())} MB, {Many<Mesh>()} shapes, {Many<Texture>()} pictures, {Many<Material>()} paints, {Many<GameObject>()} things");
             }
-            note($"{(last - first < 50 ? "PASS" : "FAIL")}  from trip 2 to 8 it grew {last - first} MB, most held {most} MB");
+            long early = (held[2] + held[3] + held[4] + held[5]) / 4, late = (held[Trips - 1] + held[Trips - 2] + held[Trips - 3] + held[Trips - 4]) / 4;
+            note($"{(late - early < 50 ? "PASS" : "FAIL")}  from trips 3 to 6 to trips {Trips - 3} to {Trips} it grew {late - early} MB, most held {most} MB");
         }
     }
 }
