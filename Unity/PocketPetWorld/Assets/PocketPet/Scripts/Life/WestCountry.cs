@@ -43,7 +43,7 @@ namespace PocketPet
             if (kind >= 0) { float best = 1e3f; for (int i = 0; i < 4; i++) { var d = Quaternion.Euler(0, i * 90, 0) * Vector3.back; for (float s = 30; s < 130; s += 10) if (s < best && RoadAt(x + d.x * s, z + d.z * s, 0) != null) { best = s; turn = i * 90; } } }
             farms[c.N] = (kind, turn); return kind;
         }
-        static void ForgetCountry() { mtStops = null; farms.Clear(); }
+        static void ForgetCountry() { mtStops = null; dzStops = null; farms.Clear(); }
         /// Is this spot of a square taken up by what the square is worked for?
         public static bool OnFarm(Cell c, float x, float z, float pad) => Mathf.Abs(x - c.R.center.x) < FarmR + pad && Mathf.Abs(z - c.R.center.y) < FarmR + pad && FarmOf(c, out _) >= 0;
 
@@ -121,7 +121,7 @@ namespace PocketPet
 
         void PlanCountry()
         {
-            const float T = West.TownY; foreach (var q in West.MtStops) { var stop = q; Put("Mountain stop " + q.Kind, q.At.x - 20, q.At.z - 20, q.At.x + 20, q.At.z + 20, 560, T, t => t.MtStopSteps(stop)).Hi = 1e5f; }
+            PlanDesertLife(); const float T = West.TownY; foreach (var q in West.MtStops) { var stop = q; Put("Mountain stop " + q.Kind, q.At.x - 20, q.At.z - 20, q.At.x + 20, q.At.z + 20, 560, T, t => t.MtStopSteps(stop)).Hi = 1e5f; }
             // Power lines: along every road over the mountains and every country road of Texas.
             void Lines(West.Road r, int side, bool snowy) { for (float d = 0; d < r.Len - 1; d += 176) { var road = r; float a = d; var m = r.At(Mathf.Min(d + 88, r.Len), out _); Put("Power line", m.x - 100, m.z - 100, m.x + 100, m.z + 100, 340, T, t => t.PowerLineSteps(road, a, a + 176, side, snowy)).Hi = 1e5f; } }
             foreach (var r in West.MtPass) if (r.Half >= West.MtHalf) Lines(r, r == West.RabbitEars ? 1 : -1, true); foreach (var r in West.MtRoads) if (r.Country && r.Main && r.P[0].x < -3000 && r.P[0].z > 5000) Lines(r, 1, true);

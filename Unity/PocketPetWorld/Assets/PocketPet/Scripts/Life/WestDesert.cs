@@ -95,7 +95,7 @@ namespace PocketPet
         public static bool DzOpen(float x, float z, float r)
         {
             if (x < DzX0 + 3 + r || x > DzX1 - 3 - r || z < DzZ0 + 3 + r || z > DzZ1 - 3 - r) return false; var at = new Vector2(x, z);
-            foreach (var t in new[] { PalmTown, LancTown }) if (Grown(t, r).Contains(at)) return false; foreach (var (_, q) in DzPlaces) if (Grown(q, r).Contains(at)) return false; return RoadAt(x, z, 2.4f + r) == null;
+            foreach (var t in new[] { PalmTown, LancTown }) if (Grown(t, r).Contains(at)) return false; foreach (var (_, q) in DzPlaces) if (Grown(q, r).Contains(at)) return false; if (AtDzStop(x, z, r)) return false; return RoadAt(x, z, 2.4f + r) == null;
             static Rect Grown(Rect q, float r) => Rect.MinMaxRect(q.xMin - r, q.yMin - r, q.xMax + r, q.yMax + r);
         }
         public struct Joshua { public Vector3 At; public float High; public int Seed; }
