@@ -79,7 +79,7 @@ namespace PocketPet
         /// Out of it. Standing somewhere you can walk, it stays right there; anywhere else you come down first.
         void LeaveSuit()
         {
-            if (!suitOn || InMine || LabBusy || LabLeave()) return; LeaveSuitNow(suitFly.Pos, suitFly.Yaw);
+            if (!suitOn || InMine || LabBusy || suitPinned || LabLeave()) return; LeaveSuitNow(suitFly.Pos, suitFly.Yaw);
         }
 
         void LeaveSuitNow(Vector3 at, float yaw)

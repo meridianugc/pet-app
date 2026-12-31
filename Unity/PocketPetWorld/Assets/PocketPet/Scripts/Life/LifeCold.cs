@@ -82,8 +82,8 @@ namespace PocketPet
         /// The Anvil doesn't fly anywhere. Ines has a truck for it, and the dark covers the drive.
         IEnumerator Hauled(Vector3 at, float yaw, string line)
         {
-            yield return Curtain(1, 0.6f); AirSounds.Under("works", 0.4f); at.y = FlyFloor(at); if (Lab.Down || LabBusy) Lab.Put(Lab.Level.Up, at); suitFly.Stand(at, yaw); suitFly.Heat = 0.1f; suitYaw = suitCamYaw = yaw; suitTilt = 0; suitCamHigh = at.y; suitDeck = new SuitDeck(); suit.CutTrails(); if (line != null) yield return Tell(Ines, line);
-            float wait = 0; while (wait < 1.2f || flyAir != null && !flyAir.Ready && wait < 9) { wait += Time.unscaledDeltaTime; suitFly.Stand(at, yaw); yield return null; } yield return Curtain(0, 0.8f);
+            if (!suitOn) yield return Suited(); if (WingLost) yield break; suitPinned = true; yield return Curtain(1, 0.6f); AirSounds.Under("works", 0.4f); at.y = FlyFloor(at); if (Lab.Down || LabBusy) Lab.Put(Lab.Level.Up, at); suitFly.Stand(at, yaw); suitFly.Heat = 0.1f; suitYaw = suitCamYaw = yaw; suitTilt = 0; suitCamHigh = at.y; suitDeck = new SuitDeck(); suit.CutTrails(); if (line != null) yield return Tell(Ines, line);
+            float wait = 0; while (wait < 1.2f || flyAir != null && !flyAir.Ready && wait < 9) { wait += Time.unscaledDeltaTime; suitFly.Stand(at, yaw); yield return null; } suitPinned = false; yield return Curtain(0, 0.8f);
         }
 
         /// Two walls of old concrete in the side of a dune, a black room behind them, and a door hung on chains.

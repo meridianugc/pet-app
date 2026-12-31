@@ -34,7 +34,7 @@ namespace PocketPet
         public bool Ice(Vector3 p)
         {
             var q = p - IceO; int x = Mathf.FloorToInt((q.x + 72) * 2), z = Mathf.FloorToInt((q.z + 6) * 2), y = Mathf.FloorToInt((q.y + 48) * 2); if (iceBlocks == null) return false; if (x < 0 || z < 0 || y < 0 || x >= IceX || z >= IceZ) return true; if (y >= IceY) return Flat2(q).magnitude > 3.6f;
-            int i = (x * IceZ + z) * IceY + y; if ((iceBlocks[i >> 3] & (0x80 >> (i & 7))) != 0) return true; return PlateInWay(p);
+            int i = (x * IceZ + z) * IceY + y; if (InDoorway(p)) return PlateInWay(p); if ((iceBlocks[i >> 3] & (0x80 >> (i & 7))) != 0) return true; return PlateInWay(p);
         }
         static Vector2 Flat2(Vector3 q) => new Vector2(q.x, q.z - 14);
         float IceFloor(Vector3 p) { p.y += 0.4f; for (; p.y > IceO.y - 48; p.y -= 0.5f) if (Ice(p)) return Mathf.Ceil((p.y - IceO.y) * 2) / 2 + IceO.y; return IceO.y - 48; }
@@ -61,6 +61,8 @@ namespace PocketPet
             var old = new System.Random(4); for (int i = 0; i < 74; i++) { float t = i / 74f * 10.4f; var p = t < 2.3f ? new Vector3(t - 1.15f, 1.45f) : t < 5.2f ? new Vector3(1.15f, 1.45f - (t - 2.3f)) : t < 7.5f ? new Vector3(1.15f - (t - 5.2f), -1.45f) : new Vector3(-1.15f, -1.45f + (t - 7.5f)); float s = 0.045f + (float)old.NextDouble() * 0.03f; k.Box(icePlateHot, p + new Vector3(0, 0, 0.03f), new Vector3(s * 1.9f, s * 1.9f, s), 0, 0.5f, true, true); }
             k.Build(icePlate, "Plate", true, true);
         }
+        /// The doorway behind it. The blocks are half a meter and the ship leans, so they'd leave less of a gap than you see.
+        bool InDoorway(Vector3 p) { if (icePlate == null || (p - icePlateAt).sqrMagnitude > 5) return false; var q = Quaternion.Inverse(icePlateTurn) * (p - icePlateAt); return Mathf.Abs(q.z) < 1 && Mathf.Abs(q.x) < 1.3f && Mathf.Abs(q.y) < 1.3f; }
         bool PlateInWay(Vector3 p) { if (icePlate == null || PlateOpen) return false; var q = Quaternion.Inverse(icePlateTurn) * (p - icePlate.position); return Mathf.Abs(q.z) < 0.35f && Mathf.Abs(q.x) < 1.2f && Mathf.Abs(q.y) < 1.5f; }
         /// A flame or a fist on it. True if it was there.
         public bool HitPlate(Vector3 at, float much, bool cut)

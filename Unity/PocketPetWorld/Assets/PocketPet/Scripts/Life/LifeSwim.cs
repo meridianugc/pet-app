@@ -36,7 +36,8 @@ namespace PocketPet
 
         void SeaAway()
         {
-            if (seaEars != null) Destroy(seaEars); seaEars = null; if (seaBubbles != null) Destroy(seaBubbles.gameObject); seaBubbles = null; if (seaDust != null) Destroy(seaDust.gameObject); seaDust = null; foreach (var l in seaShafts) if (l != null) Destroy(l.gameObject); seaShafts.Clear(); if (bubbleLook != null) { Destroy(bubbleLook.mainTexture); Destroy(bubbleLook); } bubbleLook = null;
+            if (seaEars != null) DestroyImmediate(seaEars);   // gone at once: there can only be one, and the next may come this very frame
+            seaEars = null; if (seaBubbles != null) Destroy(seaBubbles.gameObject); seaBubbles = null; if (seaDust != null) Destroy(seaDust.gameObject); seaDust = null; foreach (var l in seaShafts) if (l != null) Destroy(l.gameObject); seaShafts.Clear(); if (bubbleLook != null) { Destroy(bubbleLook.mainTexture); Destroy(bubbleLook); } bubbleLook = null;
             foreach (var f in seaFish) if (f.T != null) Destroy(f.T.gameObject); seaFish.Clear(); if (fishShape != null) Destroy(fishShape); fishShape = null; SeaDogsAway();
         }
 
