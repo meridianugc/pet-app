@@ -236,6 +236,8 @@ namespace PocketPet
             bool Fits(Vector3 p, Vector3 f, ref float y)
             {
                 float g = Town.GroundY(p.x, p.z, y); if (Mathf.Abs(g - y) > 0.45f * steep) return false; y = g;
+                // Never out on a highway: you couldn't get to it, or out of it.
+                if (!Away && (Town.HighUp(new Vector3(p.x, g, p.z)) || Town.OnHighway(p) && Town.RawDeck(p.x, p.z) < 1.2f)) return false;
                 foreach (float s in new[] { 0, half, -half }) { var q = p + Right(f) * s; q.y = g; if (s != 0 && Mathf.Abs(Town.GroundY(q.x, q.z, g) - g) > half * 0.36f * steep || !Free(q) || Town.SeaFloor(q.x, q.z) < -0.1f) return false; }
                 foreach (var c in Car.All) if (c != null && c != self && c != MyCar && c.isActiveAndEnabled && (Flat(c.transform.position) - p).sqrMagnitude < 9) return false;
                 return true;

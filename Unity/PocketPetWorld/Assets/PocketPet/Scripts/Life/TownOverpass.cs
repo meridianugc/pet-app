@@ -208,6 +208,9 @@ namespace PocketPet
         }
 
         /// The highest deck right above (x, z), whatever is there; 0 if not over a deck.
+        /// Standing on a deck itself. A hillside under a highway doesn't count.
+        public bool HighUp(Vector3 p) => p.y > 1.2f && DeckBelow(p.x, p.z, p.y + 0.6f) > Mathf.Max(1.2f, p.y - 1.5f);
+
         public float RawDeck(float x, float z, float pad = 0.05f) => DeckBelow(x, z, 9999, pad);
 
         /// The highest deck at (x, z) no higher than 'limit' (0 if none).
