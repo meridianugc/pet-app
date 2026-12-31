@@ -1,4 +1,4 @@
-Budapest built in 75.3 s, longest frame 1532 ms, 2.29 GB used, 715 MB reserved
+Budapest built in 74.3 s, longest frame 1533 ms, 2.29 GB used, 717 MB reserved
     50 of 50 doors, counters and map spots can be reached
     spot Lánchíd: -211,-73
     spot Szabadság híd: -211,-337
@@ -40,7 +40,7 @@ ok    pool seat 4 can be reached
 ok    pool seat 5 can be reached
 ok    sitting in the hot water
 ok    it gets you clean
-FAIL  up again
+ok    up again
 ok    the escape room starts
 ok    the first door is shut
 ok    room 1 solved
@@ -59,10 +59,10 @@ ok    the crate can be reached
 ok    the bar can be reached
 ok    running shakes them
 ok    Krumpli Kert is open at 23.5
-ok    Krumpli Kert: 20 people after 14 s, 3 lights
+ok    Krumpli Kert: 20 people after 13 s, 3 lights
 ok    Krumpli Kert: you move to the beat
 ok    Sparty is open at 23.5
-ok    Sparty: 26 people after 25 s, 3 lights
+ok    Sparty: 26 people after 26 s, 3 lights
 ok    Sparty: you move to the beat
 ok    Margitszigeti Szabadtér is open at 23.5
 ok    Margitszigeti Szabadtér: 16 people after 16 s, 3 lights
@@ -70,5 +70,5 @@ ok    Margitszigeti Szabadtér: you move to the beat
 ok    the party stays behind
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.30 GB used, 791 MB reserved at the end, worst street step 1082 ms
-FAILED: 4
+2.30 GB used, 793 MB reserved at the end, worst street step 1049 ms
+FAILED: 3
