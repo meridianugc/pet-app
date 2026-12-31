@@ -88,6 +88,12 @@ namespace PocketPet
             City("Pristina", "Stacioni i Trenit Prishtinë", "PRISHTINË", "pristina", "Kosovo", 21.16f, 42.66f);
             City("Sofia", "Tsentralna gara Sofia", "СОФИЯ", "sofia", "Bulgaria", 23.32f, 42.7f);
             City("Chișinău", "Gara Chișinău", "CHIȘINĂU", "chisinau", "Moldova", 28.83f, 47.02f);
+            City("Valletta", "Valletta", "VALLETTA", "valletta", "Malta", 14.51f, 35.9f);
+            City("Nicosia", "Nicosia", "ΛΕΥΚΩΣΙΑ", "nicosia", "Cyprus", 33.37f, 35.17f);
+            City("Andorra la Vella", "Andorra la Vella", "ANDORRA", "andorra", "Andorra", 1.52f, 42.51f);
+            City("San Marino", "San Marino", "SAN MARINO", "sanmarino", "San Marino", 12.45f, 43.94f);
+            City("Minsk", "Minsk-Pasažyrski", "МІНСК", "minsk", "Belarus", 27.56f, 53.9f);
+            City("Moscow", "Belorussky vokzal", "МОСКВА", "moscow", "Russia", 37.62f, 55.75f);
             City("Dubai", "Dubai", "DUBAI", "dubai", "Emirates", 55.27f, 25.2f);
             City("New York", "New York", "NEW YORK", "newyork", "USA", -73.98f, 40.75f);      // no trains to anywhere else: the rides are all underneath
             // The looks are named from A to B.
@@ -191,6 +197,9 @@ namespace PocketPet
             Run("Sofia", "Istanbul", 660, 40, "hills", "plain");     // the night train to the Bosphorus
             Run("Skopje", "Athens", 560, 42, "coast", "peaks", "plain");     // past Olympus
             Run("Bucharest", "Chișinău", 780, 32, "plain", "plain", "hills");     // they change the wheels at the border, with you on board
+            Run("Warsaw", "Minsk", 540, 42, "plain", "woods", "plain");     // the night train with the wheels changed at Brest
+            Run("Vilnius", "Minsk", 150, 18, "woods", "plain");     // two and a half hours of birches
+            Run("Minsk", "Moscow", 460, 48, "plain", "woods", "woods");     // past Smolensk, tea in a metal holder
             Run("Prague", "Budapest", 405, 64, "hills", "plain", "plain");     // by way of Bratislava
             Run("Berlin", "Prague", 255, 62, "plain", "woods", "hills");         // down the Elbe through the sandstone rocks
             Run("Vienna", "Prague", 240, 58, "plain", "hills", "plain");       // by way of Brno

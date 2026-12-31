@@ -45,6 +45,12 @@ namespace PocketPet
             new Nation { Id = "kosovo", Name = "Kosovo", Own = "Kosova", Main = "pristina", Air = "pristina", Flag = "h:#244AA5,#D0A650,#244AA5", Fly = "KS", Hello = "Mirë se vini!", Paint = Jet.PristinaAir },
             new Nation { Id = "bulgaria", Name = "Bulgaria", Own = "Balgariya", Main = "sofia", Air = "sofia", Flag = "h:#FFFFFF,#00966E,#D62612", Fly = "BG", Hello = "Dobre doshli!", Paint = Jet.SofiaAir },
             new Nation { Id = "moldova", Name = "Moldova", Own = "Moldova", Main = "chisinau", Air = "chisinau", Flag = "v:#0046AE,#FFD200,#CC092F", Fly = "MD", Hello = "Bine ați venit!", Paint = Jet.ChisinauAir },
+            new Nation { Id = "malta", Name = "Malta", Own = "Malta", Main = "valletta", Air = "valletta", Flag = "v:#FFFFFF,#CF142B", Fly = "KM", Hello = "Merħba!", Paint = Jet.VallettaAir },
+            new Nation { Id = "cyprus", Name = "Cyprus", Own = "Kypros", Main = "nicosia", Air = "nicosia", Flag = "h:#FFFFFF,#D57800,#FFFFFF", Fly = "CY", Hello = "Kalós írthate!", Paint = Jet.NicosiaAir },
+            new Nation { Id = "andorra", Name = "Andorra", Own = "Andorra", Main = "andorra", Air = "andorra", Flag = "v:#10069F,#FEDD00,#D50032", Fly = "AN", Hello = "Bon dia!", Paint = Jet.AndorraAir },
+            new Nation { Id = "san marino", Name = "San Marino", Own = "San Marino", Main = "sanmarino", Air = "sanmarino", Flag = "h:#FFFFFF,#5EB6E4", Fly = "TT", Hello = "Benvenuti!", Paint = Jet.SanMarinoAir },
+            new Nation { Id = "belarus", Name = "Belarus", Own = "Bielaruś", Main = "minsk", Air = "minsk", Flag = "h:#CE1720,#CE1720,#007C30", Fly = "BY", Hello = "Vitajem!", Paint = Jet.MinskAir },
+            new Nation { Id = "russia", Name = "Russia", Own = "Rossiya", Main = "moscow", Air = "moscow", Flag = "h:#FFFFFF,#0039A6,#D52B1E", Fly = "RU", Hello = "Dobro pozhalovat!", Paint = Jet.MoscowAir },
             new Nation { Id = "iceland", Name = "Iceland", Own = "Ísland", Main = "reykjavik", Air = "reykjavik", Flag = "x:#02529C,#DC1E35", Fly = "LU", Hello = "Velkomin til Íslands!", Paint = Jet.Lundi },
             new Nation { Id = "france", Name = "France", Own = "France", Main = "paris", Air = "paris", Flag = "v:#1F3F8F,#FFFFFF,#E1343F", Fly = "HX", Hello = "Bienvenue !", Paint = Jet.Hexagone },
             new Nation { Id = "uk", Name = "United Kingdom", Own = "United Kingdom", Main = "london", Air = "london", Flag = "u:#1B2F6B,#FFFFFF,#C8102E", Fly = "AL", Hello = "Welcome!", Paint = Jet.Albion },
@@ -380,6 +386,48 @@ namespace PocketPet
                 Departures = "PLECĂRI", Arrivals = "SOSIRI", Gates = "PORȚI", Security = "SECURITATE", Passport = "PAȘAPOARTE", Baggage = "BAGAJE", Exit = "IEȘIRE",
                 Coffee = "Cafeneaua Barza", Food = "Plăcinte Express", Bar = "Bar Codru", Duty = "Vin & Nuci", Lounge = "Barza Lounge",
                 OutsideA = Jet.ChisinauAir, OutsideB = Jet.Lastun,
+            } },
+            new Port { Land = "valletta", Name = "Valletta", Code = "MLA", Style = new Workplace.AirStyle
+            {
+                Name = "MALTA", Code = "MLA", Floor = "#D8D4CA", Accent = "#CF142B", Accent2 = "#D8B878", Wall = "#F4F1E8",
+                Departures = "TLUQ", Arrivals = "WASLIET", Gates = "GATES", Security = "SIGURTÀ", Passport = "PASSAPORTI", Baggage = "BAGALJI", Exit = "ĦRUĠ",
+                Coffee = "Kafè Falkun", Food = "Pastizzi Express", Bar = "Bar Luzzu", Duty = "Bajtra & Honey", Lounge = "Falkun Lounge",
+                OutsideA = Jet.VallettaAir, OutsideB = Jet.Lastun,
+            } },
+            new Port { Land = "nicosia", Name = "Nicosia", Code = "NIC", Style = new Workplace.AirStyle
+            {
+                Name = "NICOSIA", Code = "NIC", Floor = "#D8D4CA", Accent = "#D57800", Accent2 = "#2E6E4E", Wall = "#F4F1E8",
+                Departures = "ΑΝΑΧΩΡΗΣΕΙΣ", Arrivals = "ΑΦΙΞΕΙΣ", Gates = "ΠΥΛΕΣ", Security = "ΑΣΦΑΛΕΙΑ", Passport = "ΔΙΑΒΑΤΗΡΙΑ", Baggage = "ΑΠΟΣΚΕΥΕΣ", Exit = "ΕΞΟΔΟΣ",
+                Coffee = "Kafe Mouflon", Food = "Halloumi Express", Bar = "Bar Afroditi", Duty = "Carob & Rose", Lounge = "Mouflon Lounge",
+                OutsideA = Jet.NicosiaAir, OutsideB = Jet.Lastun,
+            } },
+            new Port { Land = "andorra", Name = "Andorra la Vella", Code = "ALV", Style = new Workplace.AirStyle
+            {
+                Name = "ANDORRA", Code = "ALV", Floor = "#D8D4CA", Accent = "#1F3F9E", Accent2 = "#E8B820", Wall = "#F4F1E8",
+                Departures = "SORTIDES", Arrivals = "ARRIBADES", Gates = "PORTES", Security = "SEGURETAT", Passport = "PASSAPORTS", Baggage = "EQUIPATGE", Exit = "SORTIDA",
+                Coffee = "Cafè Isard", Food = "Trinxat Express", Bar = "Bar Neu", Duty = "Perfums Sense Taxes", Lounge = "Isard Lounge",
+                OutsideA = Jet.AndorraAir, OutsideB = Jet.Lastun,
+            } },
+            new Port { Land = "sanmarino", Name = "San Marino", Code = "SMR", Style = new Workplace.AirStyle
+            {
+                Name = "SAN MARINO", Code = "SMR", Floor = "#D8D4CA", Accent = "#3E96CC", Accent2 = "#D8B84E", Wall = "#F4F1E8",
+                Departures = "PARTENZE", Arrivals = "ARRIVI", Gates = "USCITE", Security = "SICUREZZA", Passport = "PASSAPORTI", Baggage = "BAGAGLI", Exit = "USCITA",
+                Coffee = "Caffè Tre Penne", Food = "Piadina Express", Bar = "Bar Titano", Duty = "Francobolli & Vino", Lounge = "Tre Penne Lounge",
+                OutsideA = Jet.SanMarinoAir, OutsideB = Jet.Lastun,
+            } },
+            new Port { Land = "minsk", Name = "Minsk", Code = "MSQ", Style = new Workplace.AirStyle
+            {
+                Name = "МІНСК", Code = "MSQ", Floor = "#D8D4CA", Accent = "#2E7E4E", Accent2 = "#C8322E", Wall = "#F4F1E8",
+                Departures = "ВЫЛЕТ", Arrivals = "ПРЫЛЁТ", Gates = "ВЫХАДЫ", Security = "БЯСПЕКА", Passport = "ПАШПАРТНЫ КАНТРОЛЬ", Baggage = "БАГАЖ", Exit = "ВЫХАД",
+                Coffee = "Kaviarnia Zubr", Food = "Draniki Express", Bar = "Bar Niamiha", Duty = "Linen & Honey", Lounge = "Zubr Lounge",
+                OutsideA = Jet.MinskAir, OutsideB = Jet.Lastun,
+            } },
+            new Port { Land = "moscow", Name = "Moscow", Code = "SVO", Style = new Workplace.AirStyle
+            {
+                Name = "МОСКВА", Code = "SVO", Floor = "#D8D4CA", Accent = "#B4202A", Accent2 = "#D9A82E", Wall = "#F4F1E8",
+                Departures = "ВЫЛЕТ", Arrivals = "ПРИЛЁТ", Gates = "ВЫХОДЫ", Security = "БЕЗОПАСНОСТЬ", Passport = "ПАСПОРТНЫЙ КОНТРОЛЬ", Baggage = "БАГАЖ", Exit = "ВЫХОД",
+                Coffee = "Kofeynya Zhar-Ptitsa", Food = "Bliny Express", Bar = "Bar Sputnik", Duty = "Matryoshka & Mёd", Lounge = "Zhar-Ptitsa Lounge",
+                OutsideA = Jet.MoscowAir, OutsideB = Jet.Lastun,
             } },
             new Port { Land = "dubai", Name = "Dubai International", Code = "DXB", Style = new Workplace.AirStyle
             {

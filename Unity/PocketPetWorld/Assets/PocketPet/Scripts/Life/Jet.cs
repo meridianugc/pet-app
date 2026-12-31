@@ -49,6 +49,12 @@ namespace PocketPet
         public static readonly Livery PristinaAir = new Livery { Name = "YJET", Tail = "#244AA5", Stripe = "#D0A650", Engine = "#F4F6F7", Text = "#244AA5" };
         public static readonly Livery SofiaAir = new Livery { Name = "ROZA", Tail = "#00966E", Stripe = "#D8486A", Engine = "#F4F6F7", Text = "#00966E" };
         public static readonly Livery ChisinauAir = new Livery { Name = "BARZA", Tail = "#0046AE", Stripe = "#FFD200", Engine = "#F4F6F7", Text = "#0046AE" };
+        public static readonly Livery VallettaAir = new Livery { Name = "FALKUN", Tail = "#CF142B", Stripe = "#E8D4A6", Engine = "#F4F6F7", Text = "#CF142B" };
+        public static readonly Livery NicosiaAir = new Livery { Name = "MOUFLON", Tail = "#D57800", Stripe = "#2E6E4E", Engine = "#F4F6F7", Text = "#D57800" };
+        public static readonly Livery AndorraAir = new Livery { Name = "ISARD", Tail = "#10069F", Stripe = "#FEDD00", Engine = "#F4F6F7", Text = "#D50032" };
+        public static readonly Livery SanMarinoAir = new Livery { Name = "TRE PENNE", Tail = "#5EB6E4", Stripe = "#D8B84E", Engine = "#F4F6F7", Text = "#2E7EB4" };
+        public static readonly Livery MinskAir = new Livery { Name = "ZUBR", Tail = "#007C30", Stripe = "#CE1720", Engine = "#F4F6F7", Text = "#007C30" };
+        public static readonly Livery MoscowAir = new Livery { Name = "ZHAR-PTITSA", Tail = "#B4202A", Stripe = "#D9A82E", Engine = "#F4F6F7", Text = "#0039A6" };
         public static readonly Livery Galeb = new Livery { Name = "GALEB", Tail = "#C8322E", Stripe = "#1F3F8E", Engine = "#F4F6F7", Text = "#1F3F8E" };
         public static readonly Livery Meltemi = new Livery { Name = "MELTEMI", Tail = "#1F5FA8", Stripe = "#F2C230", Engine = "#1F5FA8", Text = "#1F5FA8" };
         public static readonly Livery Lundi = new Livery { Name = "LUNDI", Tail = "#1B1D22", Stripe = "#F2792A", Engine = "#F2792A", Text = "#1B1D22" };
