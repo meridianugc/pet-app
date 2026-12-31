@@ -1,0 +1,23 @@
+Vilnius built in 36.1 s, longest frame 1465 ms, 2.19 GB used, 729 MB reserved
+    18 of 18 doors, counters and map spots can be reached
+    spot Gediminas Tower: 497,-62
+    spot Vilnius Cathedral: -10,-70
+    spot St Anne's Church: -130,28
+    spot Angel of Užupis: 132,-68
+    spot Gate of Dawn: -110,-176
+    spot Three Crosses: 640,158
+    spot Television tower: -640,-330
+    spot Halės market: -240,-276
+    spot The miracle tile: 34,-58
+    spot Vilniaus geležinkelio stotis: -240,-20
+    spot Vilnius: 50,-1012
+ok    The miracle tile: you can stand there (0.0)
+ok    Užupis independence day is open at 23.5
+ok    Užupis independence day: 30 people after 29 s, 3 lights
+ok    Užupis independence day: you move to the beat
+ok    Užupis independence day: nobody has grown (1.63 m to the head)
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.17 GB used, 791 MB reserved at the end, worst street step 939 ms
+PASS
