@@ -36,11 +36,14 @@ namespace PocketPet
                 town = t; Area = area; Land = land; W = Mathf.CeilToInt(area.width / C); H = Mathf.CeilToInt(area.height / C);
                 See = new byte[W * H]; Close = new byte[W * H]; Foot = new byte[W * H]; Drive = new byte[W * H]; landTop = new sbyte[W * H]; wetTop = new sbyte[W * H]; for (int i = 0; i < landTop.Length; i++) landTop[i] = wetTop[i] = sbyte.MinValue;
                 gw = Mathf.CeilToInt(area.width / GC) + 2; gh = Mathf.CeilToInt(area.height / GC) + 2; ground = new float[gw * gh];
-                for (int z = 0; z < gh; z++) for (int x = 0; x < gw; x++) { float wx = area.xMin + x * GC, wz = area.yMin + z * GC; ground[z * gw + x] = room ? floor : land != null ? Abroad.H(wx, wz) : Manor.In(wx, wz) ? Manor.H(wx, wz) : RoughGround(wx, wz); }
+                for (int z = 0; z < gh; z++) for (int x = 0; x < gw; x++) { float wx = area.xMin + x * GC, wz = area.yMin + z * GC; ground[z * gw + x] = room ? floor : land != null ? Top(land, wx, wz) : Manor.In(wx, wz) ? Manor.H(wx, wz) : RoughGround(wx, wz); }
             }
 
             public Vector2 At(int i) => new Vector2(Area.xMin + (i % W + 0.5f) * C, Area.yMin + (i / W + 0.5f) * C);
             public int Index(float x, float z) { int cx = Mathf.FloorToInt((x - Area.xMin) / C), cz = Mathf.FloorToInt((z - Area.yMin) / C); return cx < 0 || cz < 0 || cx >= W || cz >= H ? -1 : cz * W + cx; }
+
+            /// The ground there, or the top of a wall-walk that is solid all the way down.
+            static float Top(Abroad.Land land, float x, float z) { float y = Abroad.H(x, z); foreach (var d in land.Decks) if (d.Solidly(x, z) && d.Over(x, z, out _, out _, out float h) && h > y) y = h; return y; }
 
             float Ground(float x, float z)
             {
@@ -144,12 +147,22 @@ namespace PocketPet
                 for (int t = 0; t + 2 < tri.Length; t += 3)
                 {
                     Vector3 a = pts[tri[t]], b = pts[tri[t + 1]], c = pts[tri[t + 2]]; if (float.IsNaN(a.x + b.x + c.x + a.z + b.z + c.z + a.y + b.y + c.y)) { Broken++; continue; }
+                    if (Sheer) { Vector3 wa = a, wb = b, wc = c; wa.y += Ground(a.x, a.z); wb.y += Ground(b.x, b.z); wc.y += Ground(c.x, c.z); if (Steep(wa, wb, wc)) { Split(wa, wb, wc, what, 0); continue; } }
                     float lo = Mathf.Min(a.y, Mathf.Min(b.y, c.y)), hi = Mathf.Max(a.y, Mathf.Max(b.y, c.y));
                     if (wet && lo < 1.5f && hi > -4) Fill(a, b, c, -4, 1.5f, Wet, wetTop);
                     else if (!wet && what == Seen && lo < Low && hi > -4) { var up = Vector3.Cross(b - a, c - a); if (Mathf.Abs(up.y) > 0.5f * up.magnitude) Fill(a, b, c, -4, Low, 0, landTop); }
                     if (lo < High && hi > Low) Fill(a, b, c, Low, High, what);
                     if (decks && (hi > -6 || a.x < Mtn.East) && lo < 40 && what == Seen) RailMarks(a, b, c);      // in a tunnel the ground is the mountain over it
                 }
+            }
+
+            /// Where the ground drops off a rampart, a wall's corners can stand over ground of very different heights: such a triangle is cut small and each piece measured from its own ground.
+            bool Sheer => Land != null && (sheer ??= Land.Decks.Exists(d => d.Fill)); bool? sheer;
+            bool Steep(Vector3 a, Vector3 b, Vector3 c) { if (Mathf.Max((a - b).sqrMagnitude, Mathf.Max((b - c).sqrMagnitude, (c - a).sqrMagnitude)) < 0.5f) return false; float x0 = Mathf.Min(a.x, Mathf.Min(b.x, c.x)), x1 = Mathf.Max(a.x, Mathf.Max(b.x, c.x)), z0 = Mathf.Min(a.z, Mathf.Min(b.z, c.z)), z1 = Mathf.Max(a.z, Mathf.Max(b.z, c.z)); if (x1 < Area.xMin || x0 > Area.xMax || z1 < Area.yMin || z0 > Area.yMax || x1 - x0 > 300 || z1 - z0 > 300) return false; float lo = 1e9f, hi = -1e9f; for (int i = 0; i < 5; i++) for (int j = 0; j < 5; j++) { float g = Ground(Mathf.Lerp(x0, x1, i / 4f), Mathf.Lerp(z0, z1, j / 4f)); lo = Mathf.Min(lo, g); hi = Mathf.Max(hi, g); } return hi - lo > 2; }
+            void Split(Vector3 a, Vector3 b, Vector3 c, byte what, int deep)
+            {
+                if (deep < 14 && Steep(a, b, c)) { float ab = (a - b).sqrMagnitude, bc = (b - c).sqrMagnitude, ca = (c - a).sqrMagnitude; if (ab >= bc && ab >= ca) { var m = (a + b) / 2; Split(a, m, c, what, deep + 1); Split(m, b, c, what, deep + 1); } else if (bc >= ca) { var m = (b + c) / 2; Split(a, b, m, what, deep + 1); Split(a, m, c, what, deep + 1); } else { var m = (c + a) / 2; Split(a, b, m, what, deep + 1); Split(m, b, c, what, deep + 1); } return; }
+                a.y -= Ground(a.x, a.z); b.y -= Ground(b.x, b.z); c.y -= Ground(c.x, c.z); if (Mathf.Min(a.y, Mathf.Min(b.y, c.y)) < High && Mathf.Max(a.y, Mathf.Max(b.y, c.y)) > Low) Fill(a, b, c, Low, High, what);
             }
 
             float level = float.NaN;      // how high the sheet of water being drawn lies

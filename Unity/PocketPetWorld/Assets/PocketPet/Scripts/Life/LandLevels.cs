@@ -13,6 +13,12 @@ namespace PocketPet
         public class Deck
         {
             public string Name; public float Half, Roof;
+            /// Solid under it (a wall-walk, a rampart), so nobody is ever below: the wall scan looks from its top.
+            public bool Fill; public List<Vector2> Shape;
+            public bool Solidly(float x, float z)
+            {
+                if (!Fill) return false; if (Shape == null) return true; bool on = false; for (int i = 0, j = Shape.Count - 1; i < Shape.Count; j = i++) if (Shape[i].y > z != Shape[j].y > z && x < (Shape[j].x - Shape[i].x) * (z - Shape[i].y) / (Shape[j].y - Shape[i].y) + Shape[i].x) on = !on; return on;
+            }
             public readonly List<Vector3> P = new List<Vector3>(); public readonly List<float> S = new List<float>();
             public Rect Box;
             public float Len => S[S.Count - 1];

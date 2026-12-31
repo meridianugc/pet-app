@@ -155,6 +155,13 @@ namespace PocketPet
                 Coffee = "Café Manchado", Food = "El Pescaíto", Bar = "Bar Manzanilla", Duty = "Aceite & Azulejos", Lounge = "Sala Murillo",
                 OutsideA = Jet.Toro, OutsideB = Jet.Hexagone,
             } },
+            new Port { Land = "ibiza", Name = "Eivissa es Codolar", Code = "IBZ", Style = new Workplace.AirStyle
+            {
+                Name = "AEROPORT D'EIVISSA", Code = "IBZ", Floor = "#E9E2D2", Accent = "#E0508A", Accent2 = "#2E9AA0", Wall = "#FAF8F3",
+                Departures = "SORTIDES", Arrivals = "ARRIBADES", Gates = "PORTES", Security = "SEGURETAT", Passport = "CONTROL DE PASSAPORTS", Baggage = "RECOLLIDA D'EQUIPATGES", Exit = "SORTIDA",
+                Coffee = "Cafè Caleta", Food = "Bullit de Peix", Bar = "Bar de Herbes", Duty = "Sal & Espardenyes", Lounge = "Sala Tanit",
+                OutsideA = Jet.Toro, OutsideB = Jet.Hexagone,
+            } },
             new Port { Land = "dubai", Name = "Dubai International", Code = "DXB", Style = new Workplace.AirStyle
             {
                 Name = "DUBAI INTERNATIONAL", Code = "DXB", Floor = "#E4DCCB", Accent = "#C8A24A", Accent2 = "#8E1F2A", Wall = "#F6F1E6",

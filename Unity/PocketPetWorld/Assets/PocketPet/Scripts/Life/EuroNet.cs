@@ -59,7 +59,7 @@ namespace PocketPet
             City("Warsaw", "Warszawa Centralna", "WARSZAWA CENTRALNA", "warsaw", "Poland", 21.00f, 52.23f);
             City("Krakow", "Kraków Główny", "KRAKÓW GŁÓWNY", "krakow", "Poland", 19.95f, 50.07f);
             City("Barcelona", "Barcelona Sants", "BARCELONA SANTS", "barcelona", "Spain", 2.17f, 41.38f);
-            City("Madrid", "Madrid Chamartín", "MADRID CHAMARTÍN", "madrid", "Spain", -3.70f, 40.42f); City("Seville", "Sevilla Santa Justa", "SEVILLA SANTA JUSTA", "seville", "Spain", -5.98f, 37.39f);
+            City("Madrid", "Madrid Chamartín", "MADRID CHAMARTÍN", "madrid", "Spain", -3.70f, 40.42f); City("Seville", "Sevilla Santa Justa", "SEVILLA SANTA JUSTA", "seville", "Spain", -5.98f, 37.39f); City("Ibiza", "Ibiza", "IBIZA", "ibiza", "Spain", 1.43f, 38.91f);
             City("Dubai", "Dubai", "DUBAI", "dubai", "Emirates", 55.27f, 25.2f);
             City("New York", "New York", "NEW YORK", "newyork", "USA", -73.98f, 40.75f);      // no trains to anywhere else: the rides are all underneath
             // The looks are named from A to B.
