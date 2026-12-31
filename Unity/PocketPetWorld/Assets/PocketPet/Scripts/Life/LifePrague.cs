@@ -14,7 +14,7 @@ namespace PocketPet
         const int KarelTalks = 2, KarelPay = 11000; const float OrlojLong = 26;
         static Vector3 KarelAt => Prague.W3(-230.5f, 0, -70.2f); static Vector3 KarelStatue => Prague.W3(-191.2f, 0, -70);
         bool KarelNight => Save.minute >= 21 * 60 || Save.minute < 5 * 60; bool KarelOut => Save.minute >= 13 * 60 || Save.minute < 5 * 60;
-        static readonly Vector2[] KarelDrops = { new Vector2(-119.6f, -170), new Vector2(-305, -110), new Vector2(60, -160), new Vector2(-50, 22) };
+        static readonly Vector2[] KarelDrops = { new Vector2(-119.6f, -170), new Vector2(-303.4f, -103), new Vector2(60, -160), new Vector2(-50, 22) };
 
         void WirePrague(Abroad.Land land)
         {
