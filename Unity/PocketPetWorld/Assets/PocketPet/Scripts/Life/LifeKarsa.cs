@@ -193,6 +193,7 @@ namespace PocketPet
             if (lakeOn) { LakeTick(dt); return; }
             float since = Time.time - stageAt; var me = You.transform.position; float z = me.z - deployMap.O.z; int left = foes.FindAll(f => f.Team == 2 && f.Active && !(karsaHid.Contains(f) && (f.Pos - me).sqrMagnitude > 400)).Count;
             if (karsaDust != null) karsaDust.transform.position = me + Flat(Rig.Cam.transform.forward).normalized * 5 + Vector3.up * 2;
+            if (OnFront && karsaDust != null) KeepSnowOut();
             KiteTick(dt); KarsaMark();
             // A war going on somewhere else.
             if (Time.time > karsaRumble)

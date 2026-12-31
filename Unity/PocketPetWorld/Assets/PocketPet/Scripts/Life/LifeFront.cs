@@ -53,8 +53,17 @@ namespace PocketPet
             for (int i = 0; i < 30; i++) { var o = Random.insideUnitCircle.normalized * Random.Range(near, far); var at = me + new Vector3(o.x, 0, o.y); if (!WalkableHere(at) || escorts.Exists(e => e.B != null && Flat(e.B.transform.position - at).magnitude < 7.5f) || UnderRoof(at)) continue; StartCoroutine(TheirShell(at, dmg)); return; }
         }
         /// Inside a house: the roof takes it.
+        /// Snow stops at the roof: whatever drifts in under one is gone, and through the window you still see it fall.
+        static ParticleSystem.Particle[] flakes; readonly List<Rect> roofsNear = new List<Rect>();
+        void KeepSnowOut()
+        {
+            var o = CT(0, 0); var c = karsaDust.transform.position - o; roofsNear.Clear(); foreach (var r in FrontRoofs) if (c.x > r.xMin - 13 && c.x < r.xMax + 13 && c.z > r.yMin - 13 && c.z < r.yMax + 13) roofsNear.Add(r); if (roofsNear.Count == 0) return;
+            flakes ??= new ParticleSystem.Particle[900]; int n = karsaDust.GetParticles(flakes); bool any = false; bool world = karsaDust.main.simulationSpace == ParticleSystemSimulationSpace.World;
+            for (int i = 0; i < n; i++) { var p = (world ? flakes[i].position : karsaDust.transform.TransformPoint(flakes[i].position)) - o; foreach (var r in roofsNear) if (p.y < 5 && r.Contains(new Vector2(p.x, p.z))) { flakes[i].remainingLifetime = -1; any = true; break; } }
+            if (any) karsaDust.SetParticles(flakes, n);
+        }
         bool UnderRoof(Vector3 p) { var o = CT(0, 0); float x = p.x - o.x, z = p.z - o.z; foreach (var r in FrontRoofs) if (r.Contains(new Vector2(x, z))) return true; return false; }
-        static readonly Rect[] FrontRoofs = { new Rect(198, 62, 46, 12), new Rect(222, 132, 12, 38), new Rect(118, 62, 48, 12), new Rect(262, 66, 12, 44), new Rect(118, 92, 28, 12), new Rect(100, 90, 12, 18), new Rect(64, 32, 24, 11), new Rect(54, 142, 24, 16), new Rect(94, 146, 16, 14), new Rect(76, 82, 16, 30) };
+        static readonly Rect[] FrontRoofs = { new Rect(198, 62, 46, 12), new Rect(222, 132, 12, 38), new Rect(118, 62, 48, 12), new Rect(262, 66, 12, 44), new Rect(118, 92, 28, 12), new Rect(100, 90, 12, 18), new Rect(64, 32, 24, 11), new Rect(54, 142, 24, 16), new Rect(94, 146, 16, 14), new Rect(76, 82, 16, 30), new Rect(286, 72, 10, 8), new Rect(304, 74, 9, 9), new Rect(304, 96, 11, 8), new Rect(286, 134, 10, 9), new Rect(258, 136, 10, 8), new Rect(286, 158, 10, 8), new Rect(304, 154, 9, 9), new Rect(196, 160, 10, 8), new Rect(128, 156, 9, 8), new Rect(26, 34, 10, 8), new Rect(40, 72, 9, 8), new Rect(300, 34, 9, 8), new Rect(318, 32, 10, 9), new Rect(268, 32, 9, 9), new Rect(262, 312, 13, 9), new Rect(150, 318, 10, 9), new Rect(100, 326, 9, 8) };
 
         // ---------- By yourself ----------
 

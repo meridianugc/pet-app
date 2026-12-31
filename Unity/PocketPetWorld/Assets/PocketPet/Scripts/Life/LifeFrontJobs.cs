@@ -124,6 +124,14 @@ namespace PocketPet
 
         // ---------- Four: the hum ----------
 
+        /// Where they fly them from: two desks along the wall with a chair each, crates of new ones, some half built.
+        void FliersRoom()
+        {
+            void At(string what, float x, float z, float yaw, float size = 1, float up = 0) { var t = WarProps.Put(what, tourLoose); if (t == null) return; t.SetPositionAndRotation(CT(x, z) + Vector3.up * up, Quaternion.Euler(0, yaw, 0)); t.localScale = Vector3.one * size; }
+            At("guarddesk", 274.3f, 313.3f, 270); At("guarddesk", 274.3f, 314.75f, 270); At("drone", 274.25f, 313.75f, 40, 0.8f, 0.8f); At("drone", 274.25f, 315.1f, 200, 0.8f, 0.8f); PassBlock(CT(274.3f, 314.05f), 0, 0.9f, 2.7f, 0.8f);
+            At("crate", 269.8f, 313, 90, 0.8f); At("crate", 269.8f, 314.3f, 92, 0.8f); At("crate", 269.75f, 313.05f, 84, 0.8f, 0.6f); At("drone", 269.8f, 314.3f, 100, 0.8f, 0.6f); PassBlock(CT(269.8f, 313.65f), 0, 0.8f, 2.4f, 0.8f); At("ruck", 274.2f, 317.6f, 250); At("ruck", 274.3f, 318.5f, 290);
+        }
+
         void BuzzTick(float dt, Vector3 me, int ground)
         {
             foreach (var a in squad) if (a.Active && DronesLeft > 0 && Time.time > a.NextShot + 1.2f && Random.value < dt * 0.6f) { var d = drones.Find(q => !q.Falling); Shot(a.Pos + Vector3.up * (1.4f + Depth(a.Pos)), d.T.position + Random.insideUnitSphere * 1.8f, Arms.Guns[GunKey("m4a1")], false); }
@@ -133,10 +141,10 @@ namespace PocketPet
                     JobText(DronesLeft > 0 ? "Shoot them down   " + DronesLeft + " up there" : "Cross the field to the farm"); if (waveJob < 3 && JobSince > passClock && DronesLeft == 0) { waveJob++; passClock = JobSince + Random.Range(9f, 16); DroneUp(1 + waveJob); if (waveJob == 1) Side("Boone", "UP! There! It's looking at us! Why is it LOOKING at us?", 2.6f); }
                     if (Flat(me - objective).magnitude < 14) { JobTo(1); waveJob = 0; Dug(236, 262, 3); Holders(new Rect(252, 298, 34, 26), 5); karsaFightAt = Time.time; SetObjective(TourPlace("farm").at, "Take the farm"); Side("Imani", "Wires, out of the cellar window, up to the roof. That's where they're sitting. All of them, in one room, wearing goggles.", 3.8f); } break;
                 case 1:
-                    if (waveJob < 2 && JobSince > 8 + waveJob * 22 && DronesLeft == 0) { waveJob++; DroneUp(2); } JobText("Take the farm" + (ground > 0 ? "   " + ground + " left" : "")); if (ground <= 1 && JobSince > 6 && Flat(me - objective).magnitude < 16) { JobTo(2); jobThing = WarProps.Put("crate", tourLoose); jobThing.position = CityStandAt(272, 317, 4); SetObjective(jobThing.position, "Down to the ones who fly them"); foreach (var f in PutFoes(new Rect(264, 312, 16, 10), 3, 40)) f.NextShot = Time.time + 3.5f; } break;
+                    if (waveJob < 2 && JobSince > 8 + waveJob * 22 && DronesLeft == 0) { waveJob++; DroneUp(2); } JobText("Take the farm" + (ground > 0 ? "   " + ground + " left" : "")); if (ground <= 1 && JobSince > 6 && Flat(me - objective).magnitude < 16) { JobTo(2); jobThing = WarProps.Put("crate", tourLoose); jobThing.position = CityStandAt(272, 317, 4); FliersRoom(); SetObjective(jobThing.position, "Down to the ones who fly them"); foreach (var f in PutFoes(new Rect(264, 312, 16, 10), 3, 40)) f.NextShot = Time.time + 3.5f; } break;
                 case 2:
                     bool there = Flat(me - jobThing.position).magnitude < 2.4f; JobText(there ? "Pull it all out of the wall" : "Down to the ones who fly them"); if (!there || !HoldFor(dt, 2, "hammer", null)) break; foreach (var d in drones) d.Falling = true; Bullets.Burst(jobThing.position + Vector3.up * 0.4f, Vector3.up, Vector3.up, Bullets.Kind.Metal, 3); JobTo(3);
-                    JobOver(true, "Six chairs, six pairs of goggles, a heater, a cat. On every screen there's a field with snow on it, falling toward you, faster and faster, and then nothing.\n\nThe cat comes home with Boone. Nobody asked it, or him.", 0); break;
+                    JobOver(true, "Two desks, six pairs of goggles, a heater, a cat. On every screen there's a field with snow on it, falling toward you, faster and faster, and then nothing.\n\nThe cat comes home with Boone. Nobody asked it, or him.", 0); break;
             }
         }
 
