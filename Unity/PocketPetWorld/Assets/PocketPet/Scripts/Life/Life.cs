@@ -239,7 +239,7 @@ namespace PocketPet
             try { PerfLog.At("CombatTick"); CombatTick(); } catch (Exception e) { Broke("CombatTick", e); CombatFailSafe(); }
             try { PerfLog.At("StoryTick"); StoryTick(); } catch (Exception e) { Broke("StoryTick", e); }
             try { PerfLog.At("MovesTick"); MovesTick(); } catch (Exception e) { Broke("MovesTick", e); }
-            try { PerfLog.At("ControlsTick"); ControlsTick(); ThumbTick(); } catch (Exception e) { Broke("ControlsTick", e); }
+            try { PerfLog.At("ControlsTick"); ControlsTick(); ToolTick(Time.deltaTime); ThumbTick(); } catch (Exception e) { Broke("ControlsTick", e); }
             try { PerfLog.At("WillowTick"); WillowTick(); } catch (Exception e) { Broke("WillowTick", e); }
             try { PerfLog.At("RoomsTick"); RoomsTick(); } catch (Exception e) { Broke("RoomsTick", e); }
             try { PerfLog.At("PlaceTick"); if (InPlane && !InMine) PocketPet.Place.InTheAir(); Town.PlaceTick(InCar && MyCar != null ? MyCar.transform.position : You.transform.position); } catch (Exception e) { Broke("PlaceTick", e); }

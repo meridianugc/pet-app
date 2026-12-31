@@ -191,7 +191,7 @@ namespace PocketPet
 
         void MinePress()
         {
-            if (!workOn || Time.time < workedAt + (workHits > 1 ? 0.38f : 0.1f)) return; if (Speed == 0) SetSpeed(1); workedAt = Time.time; workDone++; workEach?.Invoke(workDone); if (workHits > 1) { if (torchHeld == null) You.Hands?.Press(You.transform.position + You.transform.forward * 0.6f + Vector3.up * 1.0f); Haptics.Hit(0.3f); }
+            if (!workOn || Time.time < workedAt + (workHits > 1 ? 0.38f : 0.1f)) return; if (Speed == 0) SetSpeed(1); workedAt = Time.time; workDone++; workEach?.Invoke(workDone); if (workHits > 1) { if (torchHeld == null && toolHeld == null) You.Hands?.Press(You.transform.position + You.transform.forward * 0.6f + Vector3.up * 1.0f); Haptics.Hit(0.3f); }
         }
 
         /// A slow ring on the floor where the next thing is.
