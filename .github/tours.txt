@@ -1,7 +1,5 @@
 wings
 back
-hollow
 sale
-equinox
-after
+hollow
 mine
