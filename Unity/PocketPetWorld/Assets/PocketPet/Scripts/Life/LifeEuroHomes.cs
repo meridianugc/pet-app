@@ -219,6 +219,15 @@ namespace PocketPet
             new EuroHome { Key = "hmokki", Name = "Nuuksion mökki", Land = "helsinki", Where = "Nuuksio, on the lake", What = "Red cottage with a sauna on the water", Price = 2400000, Style = "finnish", No = 2,
                 About = "The nearest neighbor's eleven hundred meters away, and he's thinking of moving, because it's getting crowded.",
                 Buy = "I'll wave from here.", Night = "A loon out on the lake. Or two loons. Or the same one, regretting it...", Morning = "Huomenta! Mist on the water, coffee on the step, nobody anywhere.", Dish = "Smoke a perch", DishLine = "Alder chips, a tin box, twenty minutes. Don't open it. Don't. You opened it.", Party = "Midsummer bonfire · $60", PartyLine = "The sun went down, thought about it, and came back up." },
+            new EuroHome { Key = "hlaugavegur", Name = "Laugavegur 28", Land = "reykjavik", Where = "Reykjavik, on the shopping street", What = "Red iron house with the bedroom up in the gable", Price = 6400000, Style = "icelandic", No = 0,
+                About = "Corrugated iron on the outside, wood and books on the inside. In a storm the whole house hums one note, and it's a good one.",
+                Buy = "I'll learn the note.", Night = "Friday. The whole town's walking past, slowly, singing...", Morning = "Góðan daginn! It's still dark. It's ten thirty. Coffee.", Dish = "Make lamb soup", DishLine = "Turnip, lamb, patience. It's better tomorrow. It never gets to tomorrow.", Party = "A book launch for a friend's cousin · $60", PartyLine = "One in ten people here publishes a book. Nine of them came, and the tenth read." },
+            new EuroHome { Key = "hgrotta", Name = "Grótta", Land = "reykjavik", Where = "Reykjavik, out by the lighthouse", What = "The keeper's house, with grass on the roof", Price = 7900000, Style = "icelandic", No = 1,
+                About = "At high tide it used to be an island. The eider ducks were here first and they'd like you to remember it.",
+                Buy = "I'll ask the ducks.", Night = "The light comes round. And round. You breathe along with it...", Morning = "Góðan daginn! There's a seal on the slipway, looking disappointed in you.", Dish = "Boil a haddock", DishLine = "Potatoes, butter, nothing else. It's Monday. Monday's haddock.", Party = "Northern lights on the roof · $60", PartyLine = "Everybody lay down in the grass up there and forgot to talk." },
+            new EuroHome { Key = "hsveit", Name = "Sveitabær", Land = "reykjavik", Where = "Out of town, between the geysers and the sea", What = "Turf farm with three gables", Price = 3600000, Style = "icelandic", No = 2,
+                About = "Three houses holding hands under one blanket of grass. A hot spring runs under the kitchen floor. The heating bill's a thank-you card.",
+                Buy = "I'll cut the roof in July.", Night = "Wind in the roof. The roof's a meadow, so it sounds like one...", Morning = "Góðan daginn! A sheep's on the bedroom. Not in. On.", Dish = "Bake bread in the ground", DishLine = "Dig a hole, wait a day. The oven's been on for nine thousand years.", Party = "Þorrablót, with everything on the table · $60", PartyLine = "There was a face on a plate. By midnight everyone was friends with it." },
             new EuroHome { Key = "burj", Name = "Burj Khalifa, floor 108", Land = "dubai", Where = "Dubai, in the tallest building there is", What = "Corner residence above the clouds", Price = 62000000, Style = "dubai", No = 0,
                 About = "In summer the sun sets twice: once for the street, and once for you, four minutes later. On foggy mornings only eleven roofs stick out, and they're all lower than your kitchen.",
                 Buy = "I'll take the one above the weather.", Night = "The fountain, very small, very far down...", Morning = "Good morning! The clouds are doing the street today.", Dish = "Cook saffron rice with lamb", DishLine = "Seven spices. The eighth is patience.", Party = "Watch the second sunset · $60", PartyLine = "Everyone ran for the elevator to see it again. It worked." },
@@ -649,6 +658,39 @@ namespace PocketPet
                 {
                     new Dish { Name = "A bag of salty licorice", Cost = 3, Minutes = 2, Gain = 4, Too = 12, Sit = false, Line = "It tastes like a tire that's been crying. The seller is watching your face. It's why they do this job.", Done = "You took another one. It's happening." },
                     new Dish { Name = "Ice cream, salmiakki flavor", Cost = 5, Minutes = 4, Gain = 14, Too = 18, Sit = false, Line = "Grey. Honest about it." },
+                },
+            },
+            ["iceland"] = new Dictionary<string, Dish[]>
+            {
+                ["pylsa"] = new[]
+                {
+                    new Dish { Name = "Hot dog with everything", Cost = 6, Minutes = 3, Gain = 34, Too = 24, Sit = false, Line = "Lamb, mostly. Raw onion, fried onion, sweet mustard, remoulade. Say eina með öllu and you're practically from here.", Done = "You're back in the queue. So is everyone." },
+                    new Dish { Name = "Two hot dogs, no conversation", Cost = 11, Minutes = 4, Gain = 52, Too = 22, Sit = false, Line = "It's minus four and there's a wind off the harbor. This is the warmest thing in Iceland that isn't a hole in the ground." },
+                },
+                ["kjotsupa"] = new[]
+                {
+                    new Dish { Name = "Lamb soup", Cost = 22, Minutes = 14, Gain = 56, Too = 18, Sit = true, Line = "Lamb, turnip, one potato, and a second bowl for nothing, because sending you out hungry would be a crime.", Done = "You had the second bowl. They'd have been worried otherwise." },
+                    new Dish { Name = "Rye bread baked in a hot spring", Cost = 9, Minutes = 6, Gain = 26, Too = 14, Sit = true, Line = "They bury the pot in the sand and dig it up tomorrow. It tastes like cake that's read a lot of books." },
+                },
+                ["skyr"] = new[]
+                {
+                    new Dish { Name = "Skyr with blueberries and cream", Cost = 9, Minutes = 5, Gain = 34, Too = 18, Sit = true, Line = "It isn't yogurt. Do not say yogurt. It's a cheese that's been to therapy." },
+                    new Dish { Name = "Ice cream, in a snowstorm", Cost = 7, Minutes = 6, Gain = 24, Too = 24, Sit = false, Line = "Nobody here has ever seen the connection between ice cream and the weather." },
+                },
+                ["hakarl"] = new[]
+                {
+                    new Dish { Name = "Fermented shark, with a shot of brennivín", Cost = 14, Minutes = 3, Gain = 4, Too = 20, Sit = false, Line = "It was in the ground all summer. It smells like a cleaning cupboard, and tastes like the cupboard won.", Done = "You swallowed it. The old man in the corner raised his glass a centimeter." },
+                    new Dish { Name = "Dried fish with butter", Cost = 12, Minutes = 6, Gain = 24, Too = 14, Sit = false, Line = "You hit it with a hammer first. Then it's a crisp. Then it's a fish again." },
+                },
+                ["snudur"] = new[]
+                {
+                    new Dish { Name = "Cinnamon bun the size of a steering wheel", Cost = 7, Minutes = 6, Gain = 38, Too = 22, Sit = false, Line = "Pink icing, chocolate icing, or an argument about it." },
+                    new Dish { Name = "Sourdough and whipped butter", Cost = 6, Minutes = 4, Gain = 24, Too = 14, Sit = false, Line = "The oven's been on since four. So has the baker's playlist." },
+                },
+                ["plokkfiskur"] = new[]
+                {
+                    new Dish { Name = "Fish stew in the pan it was made in", Cost = 28, Minutes = 14, Gain = 58, Too = 20, Sit = true, Line = "Cod, potatoes, butter, more butter, and rye bread to go after what's left.", Done = "There's nothing left. You checked the pan twice." },
+                    new Dish { Name = "Lobster soup from a plastic cup", Cost = 18, Minutes = 8, Gain = 42, Too = 22, Sit = false, Line = "The harbor's three meters away. So was the lobster, on Tuesday." },
                 },
             },
             ["portugal"] = new Dictionary<string, Dish[]>

@@ -65,6 +65,7 @@ namespace PocketPet
             City("Oslo", "Oslo Sentralstasjon", "OSLO S", "oslo", "Norway", 10.75f, 59.91f);
             City("Bergen", "Bergen stasjon", "BERGEN", "bergen", "Norway", 5.33f, 60.39f);
             City("Helsinki", "Helsingin päärautatieasema", "HELSINKI", "helsinki", "Finland", 24.94f, 60.17f);
+            City("Reykjavik", "Reykjavík", "REYKJAVÍK", "reykjavik", "Iceland", -21.94f, 64.15f);      // no trains in the whole country: by air
             City("Dubai", "Dubai", "DUBAI", "dubai", "Emirates", 55.27f, 25.2f);
             City("New York", "New York", "NEW YORK", "newyork", "USA", -73.98f, 40.75f);      // no trains to anywhere else: the rides are all underneath
             // The looks are named from A to B.
