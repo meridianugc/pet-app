@@ -96,6 +96,12 @@ namespace PocketPet
                     yield return snap($"{1700 + pic++}-{id}-{name}", 1.2f); Note($"INFO  {name}: draws {draws.LastValue}, triangles {tris.LastValue}, {PerfLog.UsedGb:0.00} GB"); yield return Heavy(v);
                 }
                 // And off again.
+                if (id == "home")
+                {
+                    // Out by the front door, down the path, and in again: the door opens by itself.
+                    var hall = Way(v, v.Local(Me()), Feet() - v.Origin.y, (p, y) => (p - new Vector2(0, 10.6f)).magnitude < 0.25f && Mathf.Abs(y - 0.15f) < 0.3f); if (hall == null) { Check(v.Name + ": a way to the front door", false); yield break; } yield return Follow(v, hall, v.Name + " to the front door"); List<Vector2> Line(float a, float b) { var l = new List<Vector2>(); for (float z = a; Mathf.Abs(z - b) > 0.1f; z = Mathf.MoveTowards(z, b, 0.15f)) l.Add(new Vector2(0, z)); return l; }
+                    yield return Follow(v, Line(10.4f, 3), v.Name + " out of the front door"); var o = v.Local(Me()); Check(v.Name + ": out by the front door", o.y < 4.5f, $"at {o.x:0.0},{Feet():0.00},{o.y:0.0}"); yield return Follow(v, Line(3.4f, 11), v.Name + " in by the front door"); o = v.Local(Me()); Check(v.Name + ": in by the front door", Vessel.Here == v && o.y > 10, $"at {o.x:0.0},{Feet():0.00},{o.y:0.0}"); yield break;
+                }
                 var off = Way(v, v.Local(Me()), Feet() - v.Origin.y, (p, y) => g.Contains(p) && Mathf.Abs(y + v.Origin.y - v.Shore) < 0.45f); if (off == null) { Check(v.Name + ": a way off", false); yield break; } yield return Follow(v, off, v.Name + " off"); var last = new List<Vector2>(); var here = v.Local(Me()); if (inboard) for (float z = here.y; z > g.yMin - 1; z -= 0.15f) last.Add(new Vector2(here.x, z)); else for (float x = Mathf.Abs(here.x); x < out0 + 1.2f; x += 0.15f) last.Add(new Vector2(side * x, here.y)); yield return Follow(v, last, v.Name + " down the gangway", () => Vessel.Here == null); Check(v.Name + ": back on the quay", Vessel.Here == null, $"height {Feet():0.00}"); Note("INFO  longest step putting things up: " + PocketPet.Town.ShipLongest());
             }
 

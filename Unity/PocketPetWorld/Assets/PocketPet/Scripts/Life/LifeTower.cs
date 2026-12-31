@@ -318,7 +318,7 @@ namespace PocketPet
         void StickTick()
         {
             bool busy = miniPanel != null || bowling || InBootCamp || palmBusy || legendRoot != null || drillUp || towerRide || garageRide || armyScript;
-            if (!Hud.StickAway || busy || Hud.Busy) { stickGone = 0; return; }
+            if (!Hud.StickAway || busy || Hud.Busy || Building) { stickGone = 0; return; }
             stickGone += Time.unscaledDeltaTime;
             if (stickGone < 1) return;
             stickGone = 0;

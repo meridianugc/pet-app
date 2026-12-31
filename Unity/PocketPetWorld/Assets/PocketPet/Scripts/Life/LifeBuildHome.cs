@@ -75,7 +75,7 @@ namespace PocketPet
         {
             var h = HomeOn(lot); if (h.owned) { StartBuild(lot); return; }
             bool can = CanBuy(Save, lot.Price);
-            Hud.OpenDial(lot.Name, new List<RadialDial.Item>
+            Hud.OpenDial("Lot for sale", new List<RadialDial.Item>
             {
                 new RadialDial.Item { Label = "Buy the lot", Tag = "$" + lot.Price.ToString("N0"), Sub = can ? Mathf.RoundToInt(lot.NX * 0.5f * 3.281f) + " by " + Mathf.RoundToInt(lot.NZ * 0.5f * 3.281f) + " feet, yours to build on" : ShortBy(Save, lot.Price), Icon = "house-with-garden", Enabled = can, Tint = Hud.Mint, Pick = () => BuyHomeLot(lot) },
                 new RadialDial.Item { Label = "Not now", Sub = "It'll still be here", Icon = "waving-hand", Pick = () => { } },
@@ -113,7 +113,7 @@ namespace PocketPet
         void OpenBuildScreen()
         {
             buildPeek = false; if (link == null) SetSpeed(0); Hud.SetGameUi(true); Hud.ShowCorner(false); Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Rig.IgnoreFinger = -99; Rig.Cam.nearClipPlane = 0.3f; Rig.Cam.fieldOfView = 42;
-            if (!buildCamSet) { buildCamSet = true; buildYaw = buildLot.Yaw + 25; buildPitch = 56; buildFar = 44; buildFocus = buildLot.Root.TransformPoint(new Vector3(0, 0, buildLot.NZ * 0.25f)); }
+            if (!buildCamSet) { buildCamSet = true; buildYaw = buildLot.Yaw + 25; buildPitch = 56; buildFar = 47; buildFocus = buildLot.Root.TransformPoint(new Vector3(0, 0, buildLot.NZ * 0.25f - 4)); }
             MakeBuildUi(); ShowLevels(); BuildCamera();
         }
         void CloseBuildScreen()
@@ -462,7 +462,7 @@ namespace PocketPet
             BuildButton(safe, "Down", "ladder", glass, new Vector2(1, 0.5f), new Vector2(-88, 46), 92, () => BuildLevelBy(-1)); roofRing = BuildButton(safe, "Roof", "house", glass, new Vector2(1, 0.5f), new Vector2(-88, -84), 92, () => { buildRoof = !buildRoof; ShowLevels(); }); BuildButton(safe, "Step inside", "man-standing", new Color(Hud.Gold.r, Hud.Gold.g, Hud.Gold.b, 0.85f), new Vector2(1, 0), new Vector2(-100, 128), 124, StepInsideHome);
             // Bottom: the wheel, and the free hand for looking round and moving pieces.
             toolRing = BuildButton(safe, "Pieces", "building-construction", new Color(Hud.Gold.r, Hud.Gold.g, Hud.Gold.b, 0.85f), new Vector2(0.5f, 0), new Vector2(0, 110), 132, OpenPieceDial); toolText = toolRing.transform.Find("Caption").GetComponent<Text>(); BuildButton(safe, "Look and move", "compass", glass, new Vector2(0.5f, 0), new Vector2(-170, 100), 100, () => PickTool(BuildTool.Hand)); turnButton = BuildButton(safe, "Turn", "right-arrow", glass, new Vector2(0.5f, 0), new Vector2(170, 100), 100, () => { buildTurn = (buildTurn + 1) & 3; }).gameObject; allButton = BuildButton(safe, "Everywhere", "house-with-garden", glass, new Vector2(0.5f, 0), new Vector2(170, 100), 100, PaintEverywhere).gameObject;
-            hintCard = Hud.Card("Hint", safe, new Color(0.07f, 0.09f, 0.14f, 0.8f)); hintCard.raycastTarget = false; Ui.Place(hintCard.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 186), new Vector2(900, 44)); hintText = Ui.Label("Words", hintCard.transform, "", 22, Color.white, true); Ui.Stretch(hintText.rectTransform); hintText.raycastTarget = false; Hud.Fit(hintText, 12);
+            hintCard = Hud.Card("Hint", safe, new Color(0.07f, 0.09f, 0.14f, 0.8f)); hintCard.raycastTarget = false; Ui.Place(hintCard.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -122), new Vector2(900, 44)); hintText = Ui.Label("Words", hintCard.transform, "", 22, Color.white, true); Ui.Stretch(hintText.rectTransform); hintText.raycastTarget = false; Hud.Fit(hintText, 12);
             var tag = Hud.Card("Measure", buildUi, new Color(0.07f, 0.09f, 0.14f, 0.92f)); tag.raycastTarget = false; sizeTag = tag.rectTransform; sizeTag.anchorMin = sizeTag.anchorMax = Vector2.zero; sizeTag.pivot = new Vector2(0.5f, 0); sizeTag.sizeDelta = new Vector2(300, 54); sizeTagText = Ui.Label("Feet", tag.transform, "", 28, Color.white, true); Ui.Stretch(sizeTagText.rectTransform); Hud.Fit(sizeTagText, 14); tag.gameObject.SetActive(false); BuildLabels();
         }
 
