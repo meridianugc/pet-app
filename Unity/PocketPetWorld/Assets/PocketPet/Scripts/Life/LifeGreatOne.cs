@@ -11,18 +11,18 @@ namespace PocketPet
     public partial class Life
     {
         enum GreatDoes { Watch, Ride, Lamps, Claw, Send, Vent, Dazed, Dive, Fall }
-        GreatOne great; GreatDoes greatNow; Vector3 greatAt, greatV, greatSpot, lampAim; float greatYaw, greatHp, greatFor, greatNext, greatSide = 1, greatOpen, greatDaze, greatClang; int greatStage, greatRounds, greatTurns, greatHits; bool greatStruck; AirThing greatThing; SuitMark greatMark; AudioSource greatHum; readonly LineRenderer[] lampBeam = new LineRenderer[2]; Material beamHot;
+        GreatOne great; GreatDoes greatNow; Vector3 greatAt, greatV, greatSpot, lampAim; float greatYaw, greatHp, greatFor, greatNext, greatSide = 1, greatOpen, greatDaze, greatClang; int greatStage, greatRounds, greatTurns, greatHits; bool greatStruck; AirThing greatThing; SuitMark greatMark; AudioSource greatHum; readonly LineRenderer[] lampBeam = new LineRenderer[2];
         const float GreatWhole = 2100; bool GreatUp => great != null && greatNow != GreatDoes.Fall && greatNow != GreatDoes.Watch; bool GreatBare => greatOpen > 0.55f;
 
         void GreatComes(Vector3 at, float yaw)
         {
-            GreatAway(); great = GreatOne.Build(mine.transform, at, yaw); greatAt = greatSpot = at; greatYaw = yaw; greatV = Vector3.zero; greatHp = GreatWhole; greatStage = greatTurns = greatHits = 0; greatOpen = 0; GreatGo(GreatDoes.Watch); beamHot = new Material(Shapes.Glow(new Color(2.2f, 4.2f, 7)));
+            GreatAway(); great = GreatOne.Build(mine.transform, at, yaw); greatAt = greatSpot = at; greatYaw = yaw; greatV = Vector3.zero; greatHp = GreatWhole; greatStage = greatTurns = greatHits = 0; greatOpen = 0; GreatGo(GreatDoes.Watch);
             greatMark = new SuitMark { Where = () => great != null ? great.Cell : Vector3.down * 999, Size = 2.6f }; greatMark.Hit = p => { Flames.Blast(p, 0.8f, -60); Sfx("blast", 0.5f); HurtGreat(p, 40, HurtBy.Splinter); }; suitGoals.Add(greatMark);
             greatThing = new AirThing { Away = p => great.Away(p), Hurt = HurtGreat, At = () => great.Cell, Daze = s => { if (!GreatUp) return; greatDaze = s; GreatGo(GreatDoes.Dazed); great.Jolt(1); } }; airThings.Add(greatThing);
-            for (int i = 0; i < 2; i++) { var l = lampBeam[i] = new GameObject("Lamp beam").AddComponent<LineRenderer>(); l.transform.SetParent(great.transform, false); l.sharedMaterial = beamHot; l.useWorldSpace = true; l.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; l.positionCount = 2; l.enabled = false; }
+            for (int i = 0; i < 2; i++) { var l = lampBeam[i] = new GameObject("Lamp beam").AddComponent<LineRenderer>(); l.transform.SetParent(great.transform, false); l.sharedMaterial = Suit.Soft(); l.colorGradient = Trail_((new Color(0.85f, 0.95f, 1), 0.95f, 0), (new Color(0.45f, 0.72f, 1), 0.5f, 0.75f), (new Color(0.35f, 0.6f, 1), 0, 1)); l.useWorldSpace = true; l.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; l.positionCount = 2; l.enabled = false; }
             greatHum = new GameObject("Its hum").AddComponent<AudioSource>(); greatHum.transform.SetParent(great.transform, false); greatHum.clip = AirSounds.Clip("under_works"); greatHum.loop = true; greatHum.spatialBlend = 1; greatHum.minDistance = 16; greatHum.maxDistance = 320; greatHum.rolloffMode = AudioRolloffMode.Linear; greatHum.pitch = 0.55f; greatHum.volume = 0.8f; if (greatHum.clip != null) greatHum.Play();
         }
-        void GreatAway() { if (great == null) return; greatMark.Alive = false; suitGoals.Remove(greatMark); airThings.Remove(greatThing); Destroy(great.gameObject); great = null; if (beamHot != null) Destroy(beamHot); }
+        void GreatAway() { if (great == null) return; greatMark.Alive = false; suitGoals.Remove(greatMark); airThings.Remove(greatThing); Destroy(great.gameObject); great = null; }
         void GreatGo(GreatDoes to) { greatNow = to; greatFor = 0; greatStruck = false; for (int i = 0; i < 2; i++) if (lampBeam[i] != null) lampBeam[i].enabled = false; }
 
         void HurtGreat(Vector3 at, float much, HurtBy by)
@@ -89,7 +89,7 @@ namespace PocketPet
             {
                 var l = lampBeam[i]; if (!great.Has("Hand" + (3 + i))) { l.enabled = false; continue; } var a = great.Hand(3 + i); var way = (lampAim - a).normalized; float len = 260; for (float d = 6; d < len; d += 1.2f) if (mine.Ship(a + way * d)) { len = d; if (Random_(0.3f)) Bullets.Burst(a + way * d, -way, way, Bullets.Kind.Metal, 2); break; }
                 float along = Mathf.Clamp(Vector3.Dot(me - a, way), 0, len); float miss = (a + way * along - me).magnitude; if (miss < 1.3f && !suitFell) { if (!SuitWound(20 * dt, me, a)) suitFly.Add(0.28f * dt); else suitFly.Add(0.12f * dt); flyShake = Mathf.Max(flyShake, 0.4f); if (Random_(dt * 18)) Bullets.Burst(me, -way, way, Bullets.Kind.Metal, 2); len = along; }
-                l.enabled = true; l.widthMultiplier = 0.34f * flick; l.SetPosition(0, a); l.SetPosition(1, a + way * len);
+                l.enabled = true; l.widthMultiplier = 0.5f * flick; l.SetPosition(0, a); l.SetPosition(1, a + way * len);
             }
         }
     }

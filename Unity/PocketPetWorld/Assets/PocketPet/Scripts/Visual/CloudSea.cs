@@ -22,11 +22,8 @@ namespace PocketPet
 
         void Make()
         {
-            const int S = 256; var h = new float[S * S]; float most = 0, least = 9;
-            for (int y = 0; y < S; y++) for (int x = 0; x < S; x++)
-            {
-                float v = 0, a = 0.5f; for (int o = 0; o < 5; o++) { int n = 4 << o; v += a * (1 - Mathf.Abs(2 * Lump(x / (float)S * n, y / (float)S * n, n, o) - 1)); a *= 0.5f; } h[y * S + x] = v; most = Mathf.Max(most, v); least = Mathf.Min(least, v);
-            }
+            // Round heads crowded together, small ones on the big ones, with a crease where two meet.
+            const int S = 256; var h = new float[S * S]; float most = 0, least = 9; Heads(h, S, 5, 0.62f, 1); Heads(h, S, 12, 0.25f, 2); Heads(h, S, 27, 0.13f, 3); foreach (float v in h) { most = Mathf.Max(most, v); least = Mathf.Min(least, v); }
             var px = new Color32[S * S]; float At(int x, int y) => (h[(y & (S - 1)) * S + (x & (S - 1))] - least) / (most - least);
             for (int y = 0; y < S; y++) for (int x = 0; x < S; x++) px[y * S + x] = new Color(At(x, y), Mathf.Clamp01(0.5f + (At(x - 1, y) - At(x + 1, y)) * 4), Mathf.Clamp01(0.5f + (At(x, y - 1) - At(x, y + 1)) * 4), 1);
             hills = new Texture2D(S, S, TextureFormat.RGBA32, true, true) { name = "Cloud hills", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4 }; hills.SetPixels32(px); hills.Apply(true, true);
@@ -40,11 +37,16 @@ namespace PocketPet
             hot = new Material(Shapes.Glow(new Color(5, 6.2f, 9))); bolt = new GameObject("Bolt").AddComponent<LineRenderer>(); bolt.transform.SetParent(transform, false); bolt.sharedMaterial = hot; bolt.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; bolt.useWorldSpace = true; bolt.widthCurve = new AnimationCurve(new Keyframe(0, 1), new Keyframe(0.8f, 0.7f), new Keyframe(1, 0.1f)); bolt.enabled = false;
         }
 
-        static float Lump(float x, float y, int n, int seed)
+        /// n by n round heads over the square, each a little off its place, added to h. The sides of the square fit each other.
+        static void Heads(float[] h, int size, int n, float much, int seed)
         {
-            int i = Mathf.FloorToInt(x), j = Mathf.FloorToInt(y); float u = x - i, v = y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
-            float R(int a, int b) { a = (a % n + n) % n; b = (b % n + n) % n; uint k = (uint)(a * 374761393 + b * 668265263 + seed * 1274126177); k = (k ^ (k >> 13)) * 1274126177u; return ((k ^ (k >> 16)) & 0xffff) / 65535f; }
-            return Mathf.Lerp(Mathf.Lerp(R(i, j), R(i + 1, j), u), Mathf.Lerp(R(i, j + 1), R(i + 1, j + 1), u), v);
+            var dice = new System.Random(seed); var px = new float[n * n]; var py = new float[n * n]; var tall = new float[n * n]; for (int i = 0; i < n * n; i++) { px[i] = (float)dice.NextDouble(); py[i] = (float)dice.NextDouble(); tall[i] = 0.55f + 0.45f * (float)dice.NextDouble(); }
+            for (int y = 0; y < size; y++) for (int x = 0; x < size; x++)
+            {
+                float u = x * n / (float)size, v = y * n / (float)size, best = 0; int ci = (int)u, cj = (int)v;
+                for (int b = cj - 1; b <= cj + 1; b++) for (int a = ci - 1; a <= ci + 1; a++) { int k = (b + n) % n * n + (a + n) % n; float dx = a + px[k] - u, dy = b + py[k] - v, d = 1 - (dx * dx + dy * dy) / 1.15f; if (d > 0) best = Mathf.Max(best, Mathf.Sqrt(d) * tall[k]); }
+                h[y * size + x] += best * much;
+            }
         }
 
         /// Lightning in here somewhere, or down onto something. power 1 is close by.
