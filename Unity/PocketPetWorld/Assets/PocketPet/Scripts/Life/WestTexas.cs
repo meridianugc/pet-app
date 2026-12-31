@@ -36,7 +36,7 @@ namespace PocketPet
         {
             float outX = Mathf.Max(TxX0 - x, x - TxX1, 0), outZ = Mathf.Max(TxZ0 - z, z - TxZ1, 0), away = Mathf.Min(Mathf.Sqrt(outX * outX + outZ * outZ), RectAway(SteamboatBox, x, z), RectAway(BreckBox, x, z)), roll = 11 * N(x * 0.0052f, z * 0.0052f) + 5 * N(x * 0.014f + 9, z * 0.014f) - 5;
             // Low hills all round, real mountains to the north.
-            float hills = 10 + 60 * N(x * 0.0018f + 3, z * 0.0018f) + 12 * N(x * 0.009f, z * 0.009f), high = Smooth(-2500, -4200, x) * (120 + 420 * N(x * 0.0015f, z * 0.0015f + 5)); float h = TownY + roll + Smooth(0, 700, away) * (hills + high); if (z < 4560) h = Mathf.Lerp(Wild(x, z), h, Smooth(TxFrom, 4560, z));
+            float hills = 10 + 60 * N(x * 0.0018f + 3, z * 0.0018f) + 12 * N(x * 0.009f, z * 0.009f), high = Smooth(-3000, -4500, x) * (120 + 420 * N(x * 0.0015f, z * 0.0015f + 5)); float h = TownY + roll + Smooth(0, 700, away) * (hills + high); if (z < 4560) h = Mathf.Lerp(Wild(x, z), h, Smooth(TxFrom, 4560, z));
             float level = TxLevel(x, z); h = MtWild(x, z, Mathf.Lerp(TownY, h, Smooth(66, 210, level)));
             // The Trinity between its levees, and the lake.
             if (z > 7600 && z < 7800) h = Mathf.Lerp(h, z > 7660 && z < 7740 ? TownY - 7.5f : TownY - 4.6f, x > TxX0 - 120 && x < TxX1 + 400 ? 1 : 0); var lake = TxPlace("Lake Worth"); float lx = (x - lake.center.x) / (lake.width / 2 - 24), lz = (z - lake.center.y) / (lake.height / 2 - 30), q = lx * lx * lx * lx + lz * lz * lz * lz; if (q < 1) h = TownY - 4 * (1 - Smooth(0.55f, 1, q)); return h;
@@ -121,7 +121,7 @@ namespace PocketPet
         public static List<Joshua> OaksOf(Cell c)
         {
             var l = new List<Joshua>(); var rng = new System.Random(c.N * 29 + 11); float R() => (float)rng.NextDouble(); int clumps = 1 + rng.Next(3) + (Mathf.Abs(c.R.center.y - TrinityZ) < 260 ? 2 : 0);
-            for (int k = 0; k < clumps; k++) { float cx = c.R.xMin + 14 + R() * (c.R.width - 28), cz = c.R.yMin + 14 + R() * (c.R.height - 28); int n = 1 + rng.Next(4); for (int i = 0; i < n; i++) { float x = cx + (R() - 0.5f) * 26, z = cz + (R() - 0.5f) * 26, h = 5.5f + R() * 5; if (x > c.R.xMin && x < c.R.xMax && z > c.R.yMin && z < c.R.yMax && TxOpen(x, z, 4)) l.Add(new Joshua { At = new Vector3(x, East(x, z) - TownY, z), High = h, Seed = rng.Next(1000) }); } } return l;
+            for (int k = 0; k < clumps; k++) { float cx = c.R.xMin + 14 + R() * (c.R.width - 28), cz = c.R.yMin + 14 + R() * (c.R.height - 28); int n = 1 + rng.Next(4); for (int i = 0; i < n; i++) { float x = cx + (R() - 0.5f) * 26, z = cz + (R() - 0.5f) * 26, h = 5.5f + R() * 5; if (x > c.R.xMin && x < c.R.xMax && z > c.R.yMin && z < c.R.yMax && !OnFarm(c, x, z, 3) && TxOpen(x, z, 4)) l.Add(new Joshua { At = new Vector3(x, East(x, z) - TownY, z), High = h, Seed = rng.Next(1000) }); } } return l;
         }
 
         // ---------- Limits, bridges, names, map ----------
