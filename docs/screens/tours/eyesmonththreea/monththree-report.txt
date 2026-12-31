@@ -1,0 +1,84 @@
+PASS  back at Post Nine, and it's month three  (day 1, 2400 a day)
+PASS  The Halcyon is on the table
+PASS  The Halcyon starts  (you at 164.0, 0.0, 28.0, 6 of them)
+INFO    60 s, step 0, you at 167.6, 0.0, 47.6, 0 of them
+INFO    120 s, step 0, you at 167.5, 0.0, 47.6, 0 of them
+INFO    180 s, step 0, you at 167.5, 0.0, 47.6, 0 of them
+INFO    240 s, step 0, you at 167.5, 0.0, 47.6, 0 of them
+INFO    300 s, step 0, you at 167.8, 0.0, 47.6, 0 of them
+INFO    360 s, step 0, you at 168.0, 0.0, 47.6, 0 of them
+INFO  The Halcyon: step 0, waves 0, up high 0, unnoticed True, clock 0, moved by hand 0
+FAIL  The Halcyon is done and paid  ($0, days 3)
+PASS  back at the post
+PASS  The valves is on the table
+PASS  The valves starts  (you at 246.0, 0.0, 179.0, 5 of them)
+INFO    60 s, step 0, you at 249.5, 0.0, 180.5, 0 of them
+INFO    120 s, step 0, you at 248.4, 0.0, 181.4, 0 of them
+INFO  The valves: step 0, waves 0, up high 0, unnoticed True, clock 0, moved by hand 0
+FAIL  The valves is done and paid  ($0, days 3)
+PASS  back at the post
+PASS  Fuel run is on the table
+PASS  Fuel run starts  (you at 114.0, 0.1, 338.0, 0 of them)
+INFO  the truck stands at 113.7, 0.0, 275.5, yaw 180
+INFO  the truck stands at 113.2, 0.0, 275.5, yaw 177
+INFO  the truck stands at 113.7, 0.0, 275.5, yaw 181
+INFO  the truck stands at 113.2, 0.0, 275.6, yaw 176
+INFO  the truck stands at 113.6, 0.0, 275.5, yaw 181
+INFO    60 s, step 0, you at 113.1, 0.1, 275.6, 0 of them
+INFO  the truck stands at 113.1, 0.0, 275.6, yaw 176
+INFO  the truck stands at 113.6, 0.0, 275.5, yaw 180
+INFO  the truck stands at 113.0, 0.0, 275.6, yaw 175
+INFO  the truck stands at 113.5, 0.0, 275.5, yaw 179
+INFO  the truck stands at 113.0, 0.0, 275.6, yaw 175
+INFO  the truck stands at 113.5, 0.0, 275.5, yaw 180
+INFO    120 s, step 0, you at 112.9, 0.1, 275.6, 0 of them
+INFO  the truck stands at 112.9, 0.0, 275.6, yaw 175
+INFO  the truck stands at 113.4, 0.0, 275.5, yaw 179
+INFO  the truck stands at 112.9, 0.0, 275.6, yaw 174
+INFO  the truck stands at 113.4, 0.0, 275.5, yaw 178
+INFO  the truck stands at 112.8, 0.0, 275.6, yaw 174
+INFO  the truck stands at 112.8, 0.0, 275.6, yaw 175
+INFO  the truck stands at 112.2, 0.0, 275.7, yaw 170
+INFO    180 s, step 0, you at 114.8, 0.1, 281.0, 0 of them
+INFO  the truck stands at 112.8, 0.0, 275.6, yaw 174
+INFO  the truck stands at 112.2, 0.0, 275.7, yaw 170
+INFO  the truck stands at 112.8, 0.0, 275.6, yaw 174
+INFO  the truck stands at 112.2, 0.0, 275.8, yaw 170
+INFO  the truck stands at 112.7, 0.0, 275.6, yaw 174
+INFO  the truck stands at 112.2, 0.0, 275.7, yaw 170
+INFO    240 s, step 0, you at 115.7, 0.1, 281.4, 0 of them
+INFO  the truck stands at 112.7, 0.0, 275.6, yaw 174
+INFO  the truck stands at 112.1, 0.0, 275.7, yaw 168
+INFO  the truck stands at 112.7, 0.0, 275.6, yaw 174
+INFO  the truck stands at 112.2, 0.0, 275.7, yaw 168
+INFO  the truck stands at 112.7, 0.0, 275.6, yaw 174
+INFO    300 s, step 0, you at 112.1, 0.1, 275.7, 0 of them
+INFO  the truck stands at 112.1, 0.0, 275.7, yaw 168
+INFO  the truck stands at 112.7, 0.0, 275.6, yaw 174
+INFO  the truck stands at 112.2, 0.0, 275.7, yaw 168
+INFO  the truck stands at 112.7, 0.0, 275.6, yaw 174
+INFO  the truck stands at 112.2, 0.0, 275.7, yaw 170
+INFO  the truck stands at 112.7, 0.0, 275.8, yaw 174
+INFO    360 s, step 0, you at 111.9, 0.1, 276.6, 0 of them
+INFO  the truck stands at 112.2, 0.0, 275.7, yaw 166
+INFO  the truck stands at 112.8, 0.0, 275.6, yaw 174
+INFO  the truck stands at 112.2, 0.0, 275.7, yaw 170
+INFO  the truck stands at 112.8, 0.0, 275.6, yaw 174
+INFO  the truck stands at 112.2, 0.0, 275.7, yaw 170
+INFO  the truck stands at 112.8, 0.0, 275.6, yaw 174
+INFO  Fuel run: step 0, waves 0, up high 0, unnoticed True, clock 0, moved by hand 0
+FAIL  Fuel run is done and paid  ($0, days 0)
+PASS  Side by side is on the table
+PASS  Side by side starts  (you at 200.0, 0.0, 14.0, 0 of them)
+INFO    60 s, step 0, you at 166.8, 0.0, 45.3, 0 of them
+INFO    120 s, step 0, you at 166.8, 0.0, 45.3, 0 of them
+INFO    180 s, step 0, you at 166.8, 0.0, 45.3, 0 of them
+INFO    240 s, step 0, you at 166.8, 0.0, 45.3, 0 of them
+INFO    300 s, step 0, you at 166.8, 0.0, 45.3, 0 of them
+INFO    360 s, step 0, you at 166.8, 0.0, 45.3, 0 of them
+INFO  Side by side: step 0, waves 2, up high 0, unnoticed True, clock 0, moved by hand 0, Captain Stroud 100%
+FAIL  Side by side is done and paid  ($0, days 0)
+PASS  home again
+PASS  nothing left behind
+PASS  no errors  (0)
+4 FAILED
