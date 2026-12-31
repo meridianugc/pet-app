@@ -1,1 +1,8 @@
+memory
+wallscan
+mine
+road
 atc
+flymem
+shipsnavy
+buildhome

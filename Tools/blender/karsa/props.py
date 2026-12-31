@@ -209,6 +209,81 @@ def jumpplane():
 def jumpprop():      # one propeller, turning round y
     for i in range(4): a = i * math.pi / 2; put('cloth', [[(.0, 0, 0), (math.cos(a - .05) * 1.75, .06, math.sin(a - .05) * 1.75), (math.cos(a + .07) * 1.75, -.06, math.sin(a + .07) * 1.75)], [(.0, 0, 0), (math.cos(a + .07) * 1.75, -.06, math.sin(a + .07) * 1.75), (math.cos(a - .05) * 1.75, .06, math.sin(a - .05) * 1.75)]], rgb('#2E2C28'))
 
+def truckcabin():      # the inside of the armored truck, for a ride seen from the seat: same space as guntruck, driver at x -.5. Its wheel is truckhelm
+    M = 'cloth'; tan = rgb('#6F6350'); dk = rgb('#3B372F'); blk = rgb('#171614'); steel = rgb('#55524B'); worn = rgb('#8A7F69'); web = rgb('#4A4B36'); r = random.Random(4); face = lambda pts, col, m=M: put(m, [[pts[0], pts[i], pts[i + 1]] for i in range(1, len(pts) - 1)], col, small=True)
+    def wall(a, b, c, d, col, n=5):      # a painted sheet, rubbed and dirty; a b c d run round as you see it
+        a, b, c, d = (np.array(q, float) for q in (a, b, c, d)); nu = max(2, int(np.linalg.norm(b - a) / .12)); nv = max(2, int(np.linalg.norm(d - a) / .12)); u, v = (q[..., None] for q in np.meshgrid(np.linspace(0, 1, nu + 1), np.linspace(0, 1, nv + 1), indexing='ij')); P = a * (1 - u) * (1 - v) + b * u * (1 - v) + c * u * v + d * (1 - u) * v
+        k = noise2((P[..., 1] + P[..., 0]) * 3 + 9, P[..., 2] * 3 + 4, 41, 3)[..., None]; q = noise2((P[..., 1] - P[..., 0]) * 9 + 5, P[..., 2] * 9 + 2, 42, 2)[..., None]; C = np.array(col) * (.66 + .5 * k + .2 * (q - .5)) * (1 - .45 * np.clip((1.35 - P[..., 2:]) / .4, 0, 1)); w = np.cross(b - a, d - a); A = lambda Q: np.concatenate([np.stack([Q[:-1, :-1], Q[1:, :-1], Q[1:, 1:]], 2).reshape(-1, 3, 3), np.stack([Q[:-1, :-1], Q[1:, 1:], Q[:-1, 1:]], 2).reshape(-1, 3, 3)]); put(M, A(P), A(np.clip(C, 0, 1)))
+    X = lambda s, z: s * (np.interp(z, [1.0, 1.62, 2.72], [1.10, 1.20, 1.03]))
+    def side(s, ya, yb, za, zb, col):
+        q = [(X(s, za), ya, za), (X(s, za), yb, za), (X(s, zb), yb, zb), (X(s, zb), ya, zb)]; wall(*(q if s < 0 else [q[1], q[0], q[3], q[2]]), col)
+    for s in (-1, 1):
+        # the wall, in strips round the windows
+        panes = [(-2.35, -1.72, 1.98, 2.40), (-1.25, -.62, 1.98, 2.40), (-.04, .52, 1.92, 2.38)]; y = -2.88
+        for ya, yb, za, zb in panes: side(s, y, ya, 1.04, 1.62, tan); side(s, y, ya, 1.62, 2.62, tan); side(s, ya, yb, 1.04, 1.62, tan); side(s, ya, yb, 1.62, za, tan); side(s, ya, yb, zb, 2.62, tan); y = yb
+        side(s, y, .74, 1.04, 1.62, tan); side(s, y, .74, 1.62, 2.62, tan)
+        for ya, yb, za, zb in panes:      # thick glass sits deep in a bolted frame
+            p = [(X(s, z) * .985, y, z) for y, z in ((ya, za), (yb, za), (yb, zb), (ya, zb), (ya, za))]; tube(p, .028, M, blk, 6)
+            for k in range(4): a, b = np.array(p[k]), np.array(p[k + 1]); [tube([a + (b - a) * t - [s * .02, 0, 0], a + (b - a) * t - [s * .045, 0, 0]], .010, M, steel, 6, caps=True) for t in (.1, .37, .63, .9)]
+        # the door: its rim, the lever and bar that lock it, a pull strap, a pouch with a map in it
+        rim = [(X(s, z) * .972, y, z) for y, z in ((-.17, 1.10), (-.17, 1.62), (-.17, 2.48), (.68, 2.48), (.68, 1.62), (.68, 1.10), (-.17, 1.10))]; tube(rim, .022, M, dk, 6); cbox((X(s, 1.36) * .955, .22, 1.36), (.05, .62, .36), M, dk, ch=.02); [cbox((X(s, 1.36) * .925, .22 + e * .17, 1.38), (.02, .26, .24), M, web, (0, 0, 0), ch=.015) for e in (-1, 1)]; cbox((X(s, 1.5) * .915, .10, 1.53), (.012, .22, .16), M, rgb('#CFC7B0'), (.12, 0, 0), ch=0)
+        tube([(X(s, 1.74) * .97, .50, 1.74), (X(s, 1.74) * .90, .47, 1.74), (X(s, 1.74) * .89, .22, 1.80)], [.022, .02, .017], M, steel, 8, caps=True); tube([(X(s, 1.8) * .885, .24, 1.795), (X(s, 1.8) * .885, .13, 1.82)], .024, M, blk, 9, caps=True); [tube([(X(s, z) * .96, .60, z - .16), (X(s, z) * .96, .60, z + .16)], .016, M, steel, 7) for z in (1.4, 2.1)]
+        tube([(X(s, 2.44) * .95, -.02, 2.46), (X(s, 2.44) * .88, .06, 2.40), (X(s, 2.44) * .88, .30, 2.40), (X(s, 2.44) * .95, .38, 2.46)], .015, M, blk, 7)
+        # ribs down the back, and a net with somebody's kit in it
+        for y in (-2.6, -1.5, -.42): [tube([(X(s, z0) * .97, y, z0), (X(s, z1) * .97, y, z1)], .026, M, dk, 5) for z0, z1 in ((1.04, 1.62), (1.62, 2.62))]
+    wall((-1.10, .80, 2.615), (1.10, .80, 2.615), (1.10, -2.92, 2.615), (-1.10, -2.92, 2.615), rgb('#5E5546')); wall((1.24, -2.87, 1.04), (-1.24, -2.87, 1.04), (-1.24, -2.87, 2.66), (1.24, -2.87, 2.66), tan); wall((-1.12, .95, 1.04), (-1.12, -2.88, 1.04), (1.12, -2.88, 1.04), (1.12, .95, 1.04), dk)
+    for s in (-1, 1):      # past the door: the corner down to the dash, and the strip between the windshield's post and the wall
+        q = [(X(s, 1.04), .72, 1.04), (X(s, 1.04), 1.14, 1.04), (X(s, 1.62) * 1.0, 1.14, 1.62), (X(s, 1.62), .72, 1.62)]; wall(*(q if s < 0 else q[::-1]), tan); q = [(X(s, 1.62), .72, 1.62), (X(s, 1.62), 1.14, 1.62), (X(s, 2.02), 1.14, 2.02), (X(s, 2.62), .72, 2.62)]; wall(*(q if s < 0 else q[::-1]), tan)
+        q = [(s * .97, 1.10, 1.96), (s * 1.22, 1.10, 1.96), (s * 1.22, .60, 2.64), (s * .97, .60, 2.64)]; wall(*(q if s > 0 else [q[1], q[0], q[3], q[2]]), dk)
+    # quilted pads overhead, the ring of the hatch, handles, the lamp
+    for x in (-.70, .0, .70):
+        for y in (.30, -1.0, -1.65, -2.3): cbox((x, y, 2.60), (.62, .50 if y > 0 else .58, .045), M, rgb('#6B6048'), ch=.02); [tube([(x + a * .16, y + b * .14, 2.575), (x + a * .16, y + b * .14, 2.582)], .014, M, dk, 6, caps=True) for a in (-1, 1) for b in (-1, 1)]
+    a = np.linspace(0, 2 * math.pi, 25); tube(np.stack([.44 * np.cos(a), -.36 + .44 * np.sin(a), np.full(25, 2.59)], 1), .034, M, steel, 7); cbox((0, .04, 2.575), (.16, .07, .03), M, blk, ch=.008); cbox((0, .04, 2.556), (.11, .045, .012), M, rgb('#D8CFB4'), ch=.003)
+    # round the windshield: the sill, the posts, the brow
+    lo, hi = np.array([0, 1.075, 2.015]), np.array([0, .628, 2.625]); at = lambda x, t: lo + (hi - lo) * t + [x, 0, 0]; n = np.array([0, -.807, -.591])
+    for x0, x1, w in ((0, 0, .055), (-1.0, -.96, .06), (1.0, .96, .06)): tube([at(x0, -.05), at(x1, 1.02)], w, M, dk, 8)
+    for x0, x1 in ((-.95, -.06), (.06, .95)):
+        fr = [at(x0, .02), at(x1, .02), at(x1, .98), at(x0, .98), at(x0, .02)]; tube([q + n * .03 for q in fr], .022, M, blk, 6)
+        for k in range(4): [tube([fr[k] * (1 - t) + fr[k + 1] * t + n * .045, fr[k] * (1 - t) + fr[k + 1] * t + n * .065], .010, M, steel, 6, caps=True) for t in (.08, .36, .64, .92)]
+        tube([at((x0 + x1) / 2 + .1, .99) + n * .05, at((x0 + x1) / 2 - .16, .30) + n * -.03], .007, M, blk, 5)
+    cbox((0, .60, 2.60), (2.0, .10, .09), M, tan, ch=.03); [cbox((e * .48, .52, 2.555), (.46, .17, .022), M, dk, (-.5 if e < 0 else -.12, 0, 0), ch=.01) for e in (-1, 1)]
+    # the dash: a deep shelf, a front that leans to you, a rolled edge
+    top = [(1.08, 2.02), (.80, 1.985), (.735, 1.95), (.72, 1.90), (.79, 1.60), (.92, 1.42), (.95, 1.04)]
+    for (ya, za), (yb, zb) in zip(top, top[1:]): wall((-1.10, yb, zb), (1.10, yb, zb), (1.10, ya, za), (-1.10, ya, za), rgb('#4A443A') if za > 1.93 else rgb('#5C5344'))
+    tube([(-1.08, .728, 1.925), (1.08, .728, 1.925)], .030, M, blk, 9); D = lambda x, z, d=0.: np.array([x, np.interp(z, [1.60, 1.90], [.79, .72]) - d, z]); tl = (-.229, 0, 0)
+    def dial(x, z, R, a, col='#D9D4C2'):
+        o = D(x, z); w = np.array([0, -.974, -.227]); up = np.array([0, -.227, .974]); tube([o, o + w * .022], R, M, blk, 20); tube([o + w * .022, o + w * .024], [R, R * .86], M, steel, 20); tube([o + w * .010, o + w * .0125], R * .88, M, rgb('#12120F'), 20, caps=True)
+        for q in np.linspace(-2.2, 2.2, 9): v = np.array([1., 0, 0]) * math.sin(q) + up * math.cos(q); tube([o + w * .0135 + v * R * .66, o + w * .0135 + v * R * .80], .0024, M, rgb(col), 4)
+        v = np.array([1., 0, 0]) * math.sin(a) + up * math.cos(a); tube([o + w * .016 - v * R * .15, o + w * .016 + v * R * .70], [.0035, .0012], M, rgb('#E2572B'), 4)
+    cbox(D(-.50, 1.77, .0), (.62, .035, .27), M, dk, tl, ch=.012); dial(-.60, 1.79, .072, -.5); dial(-.42, 1.79, .072, .35); [dial(x, z, .034, q) for x, z, q in ((-.75, 1.84, .2), (-.75, 1.74, -.7), (-.27, 1.84, .9), (-.27, 1.74, .1))]
+    for i in range(7): o = D(-.72 + i * .072, 1.655, .012); tube([o, o + [0, -.012, 0]], .011, M, steel, 7); tube([o + [0, -.01, 0], o + [0, -.032, .014 if i % 3 else -.014]], .004, M, worn, 5, caps=True)
+    # the middle: radio over radio, a handset on its coiled cord, a screen, switches under red guards
+    cbox(D(.03, 1.765, .03), (.42, .10, .30), M, blk, tl, ch=.012); cbox(D(.03, 1.84, .085), (.37, .012, .11), M, web, tl, ch=.006); cbox(D(.03, 1.70, .085), (.37, .012, .13), M, rgb('#2C2E27'), tl, ch=.006); cbox(D(-.05, 1.85, .095), (.15, .006, .045), M, rgb('#1A2A1C'), tl, ch=0); cbox(D(.03, 1.71, .094), (.24, .006, .10), M, rgb('#101C22'), tl, ch=0)
+    for x, z, R in ((.08, 1.85, .018), (.14, 1.85, .018), (.19, 1.855, .012), (-.13, 1.80, .012), (.19, 1.81, .012), (.19, 1.74, .014), (.19, 1.68, .014)): o = D(x, z, .09); tube([o, o + [0, -.026, -.006]], [R, R * .85], M, rgb('#0F0F0E'), 12, caps=True); cbox(o + [0, -.028, -.004], (.003, .002, R * 1.2), M, worn, ch=0)
+    for i in range(4): cbox(D(-.10 + i * .035, 1.795, .092), (.022, .008, .016), M, rgb('#3A3A34'), tl, ch=.002)
+    q = np.linspace(0, 1, 70); tube(np.stack([.27 + .06 * q + .012 * np.cos(q * 95), .62 + .05 * np.sin(q * 3) + .012 * np.sin(q * 95), 1.80 - .30 * np.sin(q * math.pi) * .9 - .02 * q], 1), .0035, M, blk, 4); cbox((.335, .675, 1.80), (.05, .055, .19), M, blk, (.1, 0, .1), ch=.018); [tube([(.335, .655, z), (.335, .632, z)], .029, M, blk, 12, caps=True) for z in (1.73, 1.87)]
+    # your side: a bar to hold on to, a steel lid somebody scratched, a clipboard, a cup in a ring, tape
+    tube([D(.50, 1.86, 0), D(.50, 1.86, .06), D(.92, 1.86, .06), D(.92, 1.86, 0)], .016, M, blk, 8); cbox(D(.71, 1.70, .004), (.46, .02, .19), M, dk, tl, ch=.01); tube([D(.71, 1.775, .015), D(.71, 1.775, .03)], .014, M, steel, 10, caps=True); [tube([D(.60 + i * .035, 1.665, .0155), D(.60 + i * .035 + (.03 if i == 4 else .004) - (.15 if i == 4 else 0), 1.725, .0155)], .0016, M, rgb('#A89F8A'), 4) for i in range(5)]
+    cbox((.62, .93, 2.022), (.23, .30, .008), M, rgb('#6B4E33'), (-.10, 0, .22), ch=.002); cbox((.62, .925, 2.029), (.205, .265, .004), M, rgb('#D6CFBC'), (-.10, 0, .25), ch=0); [cbox((.62 - .02 * math.sin(.25), .985 - i * .028, 2.035 - i * -.0002 + (.985 - .925 - i * .028) * .0), (.15 - (i * 7 % 5) * .015, .004, .002), M, rgb('#57534A'), (-.10, 0, .25), ch=0) for i in range(6)]; tube([(.27, .86, 2.0), (.27, .86, 2.09)], [.034, .040], M, rgb('#8D9290'), 14, caps=True); tube([(.27, .86, 2.075), (.27, .86, 2.092)], .036, M, rgb('#2A1A10'), 14, caps=True)
+    # a little horse cut from rock salt, stuck down over the wheel for luck
+    h = np.array([-.22, .88, 2.0]); wh = rgb('#EFE6DC'); [tube([h + [a, b, 0], h + [a * .9, b * .8, .035]], .006, M, wh, 6, caps=True) for a in (-.011, .011) for b in (-.024, .024)]; tube([h + [0, -.034, .044], h + [0, 0, .046], h + [0, .032, .050]], [.013, .017, .015], M, wh, 9, caps=True); tube([h + [0, .028, .055], h + [0, .044, .082], h + [0, .040, .088], h + [0, .068, .076]], [.012, .009, .010, .005], M, wh, 8, caps=True); tube([h + [0, -.036, .050], h + [0, -.050, .030]], [.006, .002], M, wh, 6)
+    # between the seats: the hump, the gear levers, a rifle in its clip, a red bottle for fires
+    cbox((0, .10, 1.24), (.34, 1.35, .42), M, rgb('#4E473B'), ch=.05); [(tube([(x, .42, 1.44), (x + .01, .40, 1.62), (x + .01, .37, 1.70)], .009, M, steel, 7), tube([(x + .01, .37, 1.69), (x + .01, .362, 1.735)], [.020, .024], M, blk, 10, caps=True), tube([(x, .42, 1.45), (x, .42, 1.50)], [.05, .016], M, blk, 10)) for x in (-.07, .06)]
+    cbox((.05, .02, 1.47), (.16, .26, .05), M, web, ch=.02); tube([(.135, .78, 1.46), (.135, .70, 2.02)], .011, M, blk, 8); tube([(.135, .775, 1.50), (.135, .74, 1.74)], .021, M, rgb('#24231F'), 8); cbox((.135, .80, 1.36), (.035, .10, .24), M, rgb('#24231F'), (.12, 0, 0), ch=.01); cbox((.135, .71, 1.70), (.05, .05, .03), M, steel, ch=.006)
+    tube([(.0, -.66, 1.05), (.0, -.66, 1.12), (.0, -.66, 1.42), (.0, -.66, 1.48), (0, -.66, 1.52)], [.055, .066, .066, .045, .016], M, rgb('#A32A1E'), 14, caps=True); cbox((0, -.62, 1.55), (.02, .11, .02), M, blk, (.3, 0, 0), ch=.004)
+    # the seats: tube frames, webbing over pads, a headrest, belts that hang
+    for x in (-.52, .52):
+        cbox((x, -.10, 1.44), (.50, .52, .11), M, web, (.06, 0, 0), ch=.045); cbox((x, -.41, 1.80), (.48, .11, .68), M, web, (.16, 0, 0), ch=.045); cbox((x, -.48, 2.24), (.30, .09, .18), M, web, (.12, 0, 0), ch=.035)
+        for e in (-1, 1): tube([(x + e * .26, .14, 1.38), (x + e * .26, -.38, 1.40), (x + e * .25, -.50, 2.12)], .017, M, blk, 7); tube([(x + e * .24, .10, 1.05), (x + e * .26, .12, 1.38)], .016, M, blk, 6); tube([(x + e * .24, -.36, 1.05), (x + e * .26, -.36, 1.40)], .016, M, blk, 6); q = [(x + e * .13, -.37, 2.10), (x + e * .13, -.32, 1.90), (x + e * .16, -.30, 1.62), (x + e * .20, -.18, 1.51)]; [face([np.array(p) + [-.022, 0, .0], np.array(p) + [.022, 0, 0], np.array(p2) + [.022, 0, 0], np.array(p2) + [-.022, 0, 0]], rgb('#2E2D24')) for p, p2 in zip(q, q[1:])]
+        [cbox((x + k * .12, -.352, 1.80), (.012, .012, .56), M, rgb('#3C3D2C'), (.16, 0, 0), ch=.004) for k in (-1, 0, 1)]
+    # the back: the pump you're bringing, strapped in its crate; water, a tool roll, a coat, a net on the wall
+    cbox((-.28, -1.95, 1.42), (.86, 1.10, .70), 'wood', rgb('#7A6040'), ch=.015); [cbox((-.28 + e * .40, -1.95, 1.42), (.08, 1.13, .74), 'wood', rgb('#6A5236'), ch=.008) for e in (-1, 1)]; [cbox((-.28, -1.95 + e * .36, 1.785), (.90, .05, .012), M, web, ch=.002) for e in (-1, 1)]; [cbox((-.28, -1.95 + e * .36, 1.42), (.90, .05, .74), M, web, ch=.004) for e in (-1, 1)]; cbox((-.28, -1.392, 1.46), (.34, .01, .16), M, rgb('#D9D2C0'), ch=0); [cbox((-.28, -1.385, 1.50 - i * .035), (.26 - i * .05, .004, .012), M, rgb('#4A2A22'), ch=0) for i in range(3)]
+    for k in range(2): cbox((.72, -1.55 - k * .24, 1.27), (.36, .17, .46), M, rgb('#5D6247'), ch=.03); tube([(.62, -1.55 - k * .24, 1.52), (.82, -1.55 - k * .24, 1.52)], .013, M, blk, 6)
+    cbox((.70, -2.42, 1.20), (.42, .60, .30), M, rgb('#6E6448'), (0, 0, .1), ch=.08); tube([(.42, -2.1, 1.60), (.98, -2.1, 1.62)], .075, M, rgb('#574C38'), 10, caps=True); cbox((-.80, -1.02, 2.02), (.10, .34, .70), M, rgb('#7A7052'), (0, .1, 0), ch=.045)
+def truckhelm():      # its steering wheel, turning round y, the driver on the -y side
+    M = 'cloth'; blk = rgb('#1A1917'); a = np.linspace(0, 2 * math.pi, 37); tube(np.stack([.215 * np.cos(a), 0 * a, .215 * np.sin(a)], 1), .0165, M, blk, 9); tube([(0, .30, 0), (0, .03, 0)], .024, M, rgb('#2E2B26'), 10); tube([(0, .035, 0), (0, -.012, 0), (0, -.02, 0)], [.055, .052, .036], M, blk, 16, caps=True)
+    for q in (math.pi / 2, math.pi * 7 / 6, math.pi * 11 / 6): tube([(.04 * math.cos(q), .015, .04 * math.sin(q)), (.12 * math.cos(q), .018, .12 * math.sin(q)), (.212 * math.cos(q), 0, .212 * math.sin(q))], [.017, .012, .011], M, rgb('#3A372F'), 7)
+    q = np.linspace(.3, 1.1, 14); tube(np.stack([.215 * np.cos(q), 0 * q, .215 * np.sin(q)], 1), .0195, M, rgb('#6E6148'), 9)
 def citymodel():      # Karsa on Harrow's table, a hundred and fifty times smaller: 2.4 m square, its middle at 0, north toward +y
     import city, shapely
     from shapely.geometry import box; P = city.plan(); k = 1 / 150; r = random.Random(9); q = lambda x, z, y=0.: ((x - 180) * k, (z - 180) * k, y * k)
@@ -256,7 +331,7 @@ def roadbomb():      # what's under a road that wasn't there yesterday: turned e
     r = random.Random(5)
     for i in range(46): a = r.uniform(0, 6.28); d = r.random() ** .6 * .62; e = r.uniform(.05, .13) * (1.2 - d); hull(np.random.default_rng(i).normal(0, .6, (8, 3)) * e + (math.cos(a) * d, math.sin(a) * d, .10 * (1 - d) + .02), 'cloth', rgb('#7E6B4C', r.uniform(.75, 1.15)))
     tube([(-.34, .05, .17), (0, .02, .21), (.34, 0, .16)], .08, 'metal', rgb('#4F5A3C'), 12, caps=True); tube([(.34, 0, .16), (1.3, .5, .02), (3.4, .7, .015), (6.5, 1.4, .02)], .008, 'cloth', rgb('#B03A2A'), 5); cbox((.06, -.1, .29), (.09, .05, .03), 'cloth', rgb('#20201E'), ch=.004)
-ALL = dict(bagwall=bagwall, mine=mine, roadbomb=roadbomb, citymodel=citymodel, flagours=flagours, flagheld=flagheld, flagjob=flagjob, doorwood=doorwood, doorsheet=doorsheet, sill=sill, charge=charge, crate=crate, chute=chute, drone=drone, blade=prop_, firedrum=firedrum, smokecan=smokecan, popfoe=popfoe, pophost=pophost, popfoot=popfoot, roadcar=roadcar, sparetire=sparetire, ruck=ruck, jumpplane=jumpplane, jumpprop=jumpprop, guntruck=guntruck, truckwheel=truckwheel)
+ALL = dict(bagwall=bagwall, mine=mine, roadbomb=roadbomb, citymodel=citymodel, flagours=flagours, flagheld=flagheld, flagjob=flagjob, doorwood=doorwood, doorsheet=doorsheet, sill=sill, charge=charge, crate=crate, chute=chute, drone=drone, blade=prop_, firedrum=firedrum, smokecan=smokecan, popfoe=popfoe, pophost=pophost, popfoot=popfoot, roadcar=roadcar, sparetire=sparetire, ruck=ruck, jumpplane=jumpplane, jumpprop=jumpprop, guntruck=guntruck, truckwheel=truckwheel, truckcabin=truckcabin, truckhelm=truckhelm)
 
 def make(f):
     G.parts.clear(); f(); d = {}
@@ -280,7 +355,7 @@ if __name__ == '__main__':
         from mathutils import Vector as V
         bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = 24; s.cycles.use_denoising = True; W = bpy.data.worlds.new('w'); s.world = W; W.use_nodes = True; W.node_tree.nodes['Background'].inputs[0].default_value = (.6, .65, .75, 1)
         mt = bpy.data.materials.new('v'); mt.use_nodes = True; c = mt.node_tree.nodes.new('ShaderNodeVertexColor'); c.layer_name = 'c'; mt.node_tree.links.new(c.outputs[0], mt.node_tree.nodes['Principled BSDF'].inputs[0])
-        at = dict(bagwall=(5, 5, 0), mine=(5, 4, 0), roadbomb=(6, 3, 0), citymodel=(0, 6, 1), flagours=(-.3, 6, 1.02), flagheld=(.3, 6.3, 1.02), flagjob=(0, 5.6, 1.02), doorwood=(-4.2, 0, 0), doorsheet=(-2.8, 0, 0), sill=(0, 0, 0), charge=(1.7, 0, 1), crate=(3, 0, 0), chute=(3, 0, 0), drone=(1.9, 0, 2), blade=(2.4, 0, 1.6), firedrum=(4.6, 0, 0), smokecan=(1.5, 0, .1), popfoe=(-3, -3, 0), pophost=(-2, -3, 0), popfoot=(-3, -3, 0), roadcar=(2, -2, 0), sparetire=(4.2, -3, .5), ruck=(-1, -3, .4), jumpplane=(0, 30, 6), jumpprop=(3.2, -3, 1.5), guntruck=(0, -60, 0), truckwheel=(3, -60, 0))
+        at = dict(truckcabin=(0, 12, 0), truckhelm=(0, 9, 1), bagwall=(5, 5, 0), mine=(5, 4, 0), roadbomb=(6, 3, 0), citymodel=(0, 6, 1), flagours=(-.3, 6, 1.02), flagheld=(.3, 6.3, 1.02), flagjob=(0, 5.6, 1.02), doorwood=(-4.2, 0, 0), doorsheet=(-2.8, 0, 0), sill=(0, 0, 0), charge=(1.7, 0, 1), crate=(3, 0, 0), chute=(3, 0, 0), drone=(1.9, 0, 2), blade=(2.4, 0, 1.6), firedrum=(4.6, 0, 0), smokecan=(1.5, 0, .1), popfoe=(-3, -3, 0), pophost=(-2, -3, 0), popfoot=(-3, -3, 0), roadcar=(2, -2, 0), sparetire=(4.2, -3, .5), ruck=(-1, -3, .4), jumpplane=(0, 30, 6), jumpprop=(3.2, -3, 1.5), guntruck=(0, -60, 0), truckwheel=(3, -60, 0))
         for name, d in soups.items():
             for T, N, ax, C in d.values():
                 me = bpy.data.meshes.new(name); me.from_pydata((T.reshape(-1, 3) + at[name]).tolist(), [], np.arange(len(T) * 3).reshape(-1, 3).tolist()); l = me.color_attributes.new('c', 'FLOAT_COLOR', 'CORNER'); C = np.asarray(C, float); C = np.where(C > .04, ((C + .055) / 1.055) ** 2.4, C / 12.92)
