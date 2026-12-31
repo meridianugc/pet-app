@@ -1,5 +1,3 @@
-eurodubai
-eurovienna
-eurolondon
-eurobudapest
-eurokrakow
+eurobarcelona
+euronewyork
+eurowarsaw
