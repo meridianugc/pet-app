@@ -1,0 +1,8 @@
+PASS  at the shoot house
+PASS  the view never goes through a wall  (0 of 5412)
+PASS  the view never leaves the house  (0 of 5412)
+PASS  the view stays under the walkway  (0)
+INFO  biggest step in one frame 0.05 m, on average 0.13 m behind you
+PASS  every target can be seen  (11 seen, 0 hidden)
+PASS  no errors  (0)
+ALL PASS
