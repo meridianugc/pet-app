@@ -112,9 +112,9 @@ namespace PocketPet
         static readonly Dictionary<Material, Material> flat = new Dictionary<Material, Material>();
         /// The same surface as you see it from hundreds of metres away: its average color, no pattern. Everything flat then shares
         /// one material (Kit's color chart). Anything that isn't one of these surfaces comes back as it is.
-        public static Material Flat(Material m)
+        public static Material Flat(Material m, bool ground = false)
         {
-            if (m == null || !setOf.TryGetValue(m, out var set)) return m; if (flat.TryGetValue(m, out var f) && f != null) return f;
+            if (m == null) return m; if (!setOf.TryGetValue(m, out var set)) { if (!ground || !m.name.StartsWith("Surf ") || !sets.ContainsKey(set = m.name.Substring(5))) return m; } if (flat.TryGetValue(m, out var f) && f != null) return f;
             var c = m.GetColor("_BaseColor").linear; var s = sets[set]; return flat[m] = Shapes.Mat(new Color(c.r * s.r, c.g * s.g, c.b * s.b, 1).gamma, 0.15f);
         }
 
