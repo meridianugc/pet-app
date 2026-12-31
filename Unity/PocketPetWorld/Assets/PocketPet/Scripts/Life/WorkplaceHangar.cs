@@ -27,7 +27,7 @@ namespace PocketPet
         {
             entryAt = P(8, 0, 33.5f); centerAt = P(52, 0, 24); Motion = root.gameObject.AddComponent<HallMoves>(); Motion.Set(this); Works = root.gameObject.AddComponent<UnderMoves>(); Works.Set(this);
             var picture = Resources.LoadAsync<Texture2D>("PocketPet/UnderPhotos/level7"); HangarPlan(); yield return null;
-            var parts = new[] { HangarShell(), HangarFloor(), HangarRoof(), JetPlateSteps(), Saucer(), HangarSouth(), HangarTank(), ReadyRoom(), ControlRoom(), HangarCrew() };
+            var parts = new[] { HangarShell(), HangarFloor(), HangarRoof(), JetPlateSteps(), Saucer(), HangarSouth(), HangarTank(), HangarCrack(), ReadyRoom(), ControlRoom(), HangarCrew() };
             foreach (var p in parts) { while (p.MoveNext()) yield return null; yield return null; }
             for (int i = 0; i < 40 && !picture.isDone; i++) yield return null;      // read off the disk while the rest went up
             HidePhoto(7, V(49.09f, 1.55f, 66.5f), 90, V(50.5f, 0, 66.5f), 270);
@@ -49,6 +49,7 @@ namespace PocketPet
             CutGap(true, HgZ1, 14.8f, 17.2f, 2.9f);                                       // the elevator
             CutDoor(false, 4, 31, 33, 2.5f); CutCells(2, 31, 4, 33); cutZones.Add((Rect.MinMaxRect(1.9f, 31, 5.9f, 33), 2.5f));   // the Deep Line
             CutGap(true, HgZ0, TruckX - TruckW / 2, TruckX + TruckW / 2, 4.6f); cutZones.Add((Rect.MinMaxRect(TruckX - TruckW / 2, TruckZ0, TruckX + TruckW / 2, HgZ0 + 0.9f), 4.8f));
+            CutGap(false, HgX1, CrackZ - 0.7f, CrackZ + 0.7f, 2.7f); cutZones.Add((Rect.MinMaxRect(HgX1 - 0.1f, CrackZ - 0.7f, HgX1 + 2.4f, CrackZ + 0.7f), 2.6f));      // what's behind the cold tanks
             CutTheRest();
         }
 
@@ -127,6 +128,27 @@ namespace PocketPet
             }
         }
 
+        // ---------- The crack ----------
+
+        const float CrackZ = 29.9f;
+        /// Where your head is once you're all the way in.
+        public Vector3 CrackDeep => P(HgX1 + 1.15f, 1.25f, CrackZ);
+
+        /// The wall gave way here, from the other side. It's as wide as you are if you breathe in, and warm air comes out of it.
+        IEnumerator HangarCrack()
+        {
+            var k = new Kit(); var wall = Surf.Get("concrete", "#6D747B", 0.5f); var rock = Surf.Get("stucco", "#6B4C3C", 0.6f, false, 1.2f, 1.2f); var dark = Shapes.Mat(Shapes.Hex("#0C0807"), 0.05f); var claw = Shapes.Mat(Shapes.Hex("#33383C"), 0.1f); var green = Shapes.Mat(Shapes.Hex("#49B36B"), 0.2f); var rng = new System.Random(8); float J() => (float)rng.NextDouble() - 0.5f;
+            // Broken slabs lean in from both sides, wide apart at the hip and touching at the top.
+            foreach (int s in new[] { -1, 1 }) for (int i = 0; i < 9; i++) { float y = i * 0.32f, half = 0.36f * (1 - Mathf.Pow(y / 2.75f, 2.4f)) + J() * 0.13f, wide = 0.86f - half; k.Box(wall, P(HgX1 + 0.17f + J() * 0.06f, y + 0.16f, CrackZ + s * (half + wide / 2)), V(0.36f, 0.4f, wide), Quaternion.Euler(s * (6 + J() * 26), J() * 14, 0), Vector2.one * 0.5f, true, true); k.Box(rock, P(HgX1 + 0.6f + J() * 0.2f, y + 0.16f, CrackZ + s * (half + 0.42f)), V(0.7f, 0.42f, 0.74f), Quaternion.Euler(s * 12 + J() * 30, J() * 30, J() * 20), Vector2.one * 0.5f, true, true); }
+            yield return null;
+            for (int i = 0; i < 14; i++) Rock(k, rock, P(HgX1 + 0.9f + J() * 0.8f + 0.5f, 0.2f + i % 7 * 0.4f, CrackZ + (i < 7 ? -1 : 1) * (0.62f + J() * 0.16f)), 0.32f, i); k.Box(rock, P(HgX1 + 1.1f, -0.04f, CrackZ), V(2.6f, 0.1f, 1.5f), 0, 0.5f); k.Box(dark, P(HgX1 + 2.35f, 1.35f, CrackZ), V(0.1f, 2.9f, 1.8f), 0, 0.5f, true, true); k.Box(dark, P(HgX1 + 1.35f, 2.72f, CrackZ), V(2.0f, 0.1f, 1.8f), 0, 0.5f, true, true); foreach (int s in new[] { -1, 1 }) k.Box(dark, P(HgX1 + 1.35f, 1.33f, CrackZ + s * 0.92f), V(2.0f, 2.76f, 0.1f), 0, 0.5f, true, true);
+            for (int i = 0; i < 11; i++) { float a = i * 2.1f; Rock(k, i % 3 == 0 ? rock : wall, P(HgX1 - 0.25f - (i % 4) * 0.13f, 0.03f, CrackZ + (i % 2 == 0 ? -1 : 1) * (0.42f + i * 0.06f) + Mathf.Sin(a) * 0.05f), 0.07f + i % 3 * 0.035f, i + 30); }
+            // Four claws, twice, and somebody's little arrow: a lizard with its nose down.
+            foreach (var (z, y, lean) in new[] { (CrackZ + 1.05f, 1.75f, 18f), (CrackZ - 1.1f, 1.25f, -14f) }) for (int i = 0; i < 4; i++) k.Box(claw, P(HgX1 - 0.006f, y - i * 0.015f, z + (i - 1.5f) * 0.075f), V(0.008f, 0.46f - Mathf.Abs(i - 1.5f) * 0.07f, 0.016f), Quaternion.Euler(lean, 0, 0), Vector2.one, true, true);
+            Lizard(k, green, P(HgX1 - 0.012f, 1.2f, CrackZ + 1.45f), Quaternion.Euler(0, 90, 0) * Quaternion.Euler(0, 0, 180), 0.4f); var b = Built(k, "The crack"); while (b.MoveNext()) yield return null;
+            UnderLamp(HgX1 + 1.0f, 0.7f, CrackZ, "#FF8A3C", 5.5f, 5); Station(BoxAt("The crack", V(HgX1 + 0.1f, 1.3f, CrackZ), V(0.9f, 2.5f, 1.4f)), "crack", "A crack in the wall", V(HgX1 - 0.9f, 0, CrackZ), 90).Touch = P(HgX1 + 0.1f, 1.2f, CrackZ);
+        }
+
         // ---------- The round stone room ----------
 
         /// The other end of the tank by the airfield fence: a drum of stone standing in the corner, older than the hangar round it.
@@ -154,14 +176,21 @@ namespace PocketPet
             k.Build(t, "Plate").transform.localPosition = Vector3.zero; return t;
         }
 
+        /// Steps on wheels, up to the black jet's cockpit.
+        void AirStairs(Kit k, float sx, float sz)
+        {
+            var steel = Surf.Get("brushed", "#9AA1A8", 1); var yellow = Shapes.Mat(Shapes.Hex("#E3B32E"), 0.35f); var rubber = Shapes.Mat(Shapes.Hex("#17181A"), 0.2f);
+            for (int i = 0; i < 7; i++) k.Box(steel, P(sx + 2.3f - i * 0.3f, 0.28f + i * 0.28f, sz), V(0.32f, 0.05f, 0.9f), 0, 0.5f, true, true); k.Box(steel, P(sx - 0.15f, 2.24f, sz), V(0.95f, 0.06f, 1.0f), 0, 0.5f, true, true);
+            foreach (int s in new[] { -1, 1 }) { k.Tube(yellow, P(sx + 2.5f, 0.1f, sz + s * 0.47f), P(sx + 0.3f, 2.2f, sz + s * 0.47f), 0.04f, 8); k.Tube(yellow, P(sx + 2.5f, 1.05f, sz + s * 0.47f), P(sx + 0.3f, 3.15f, sz + s * 0.47f), 0.025f, 8); foreach (var (x, y) in new[] { (2.5f, 0.1f), (1.4f, 1.15f), (0.3f, 2.2f) }) k.Tube(yellow, P(sx + x, y, sz + s * 0.47f), P(sx + x, y + 0.95f, sz + s * 0.47f), 0.022f, 6); foreach (var x in new[] { 0.35f, 2.4f }) { k.Tube(rubber, P(sx + x, 0.13f, sz + s * 0.42f), P(sx + x, 0.13f, sz + s * 0.52f), 0.13f, 14); if (x < 1) k.Tube(steel, P(sx + x, 0.13f, sz + s * 0.44f), P(sx + x, 2.2f, sz + s * 0.44f), 0.03f, 6); } }
+        }
+
         IEnumerator JetPlateSteps()
         {
             JetPlate = MakePlate(root); JetPlate.position = P(PlateMid.x, 0, PlateMid.z); yield return null; var k = new Kit(); var dark = Shapes.Mat(Shapes.Hex("#15181B"), 0.3f); var wall = Surf.Get("concrete", "#59616A", 0.5f); float hx = PlateW / 2, hz = PlateL / 2;
             foreach (int s in new[] { -1, 1 }) { k.Box(wall, P(PlateMid.x + s * (hx + 0.1f), -2, PlateMid.z), V(0.2f, 4, PlateL + 0.4f), 0, 0.5f, false); k.Box(wall, P(PlateMid.x, -2, PlateMid.z + s * (hz + 0.1f)), V(PlateW, 4, 0.2f), 0, 0.5f, false); } k.Box(dark, P(PlateMid.x, -4, PlateMid.z), V(PlateW, 0.1f, PlateL), 0, 0.5f);
             // Stairs on wheels at the cockpit, a fuel cart, chocks, a cart of things that beep.
             var steel = Surf.Get("brushed", "#9AA1A8", 1); var yellow = Shapes.Mat(Shapes.Hex("#E3B32E"), 0.35f); var rubber = Shapes.Mat(Shapes.Hex("#17181A"), 0.2f); var red = Shapes.Mat(Shapes.Hex("#B23A2E"), 0.4f); float sx = PlateMid.x + 2.2f, sz = PlateMid.z + 3.4f + JetAhead;
-            for (int i = 0; i < 7; i++) k.Box(steel, P(sx + 2.3f - i * 0.3f, 0.28f + i * 0.28f, sz), V(0.32f, 0.05f, 0.9f), 0, 0.5f, true, true); k.Box(steel, P(sx - 0.15f, 2.24f, sz), V(0.95f, 0.06f, 1.0f), 0, 0.5f, true, true);
-            foreach (int s in new[] { -1, 1 }) { k.Tube(yellow, P(sx + 2.5f, 0.1f, sz + s * 0.47f), P(sx + 0.3f, 2.2f, sz + s * 0.47f), 0.04f, 8); k.Tube(yellow, P(sx + 2.5f, 1.05f, sz + s * 0.47f), P(sx + 0.3f, 3.15f, sz + s * 0.47f), 0.025f, 8); foreach (var (x, y) in new[] { (2.5f, 0.1f), (1.4f, 1.15f), (0.3f, 2.2f) }) k.Tube(yellow, P(sx + x, y, sz + s * 0.47f), P(sx + x, y + 0.95f, sz + s * 0.47f), 0.022f, 6); foreach (var x in new[] { 0.35f, 2.4f }) { k.Tube(rubber, P(sx + x, 0.13f, sz + s * 0.42f), P(sx + x, 0.13f, sz + s * 0.52f), 0.13f, 14); if (x < 1) k.Tube(steel, P(sx + x, 0.13f, sz + s * 0.44f), P(sx + x, 2.2f, sz + s * 0.44f), 0.03f, 6); } }
+            AirStairs(k, sx, sz);
             { var g = Group("Air stairs", Vector3.zero); var b = k.BuildSteps(g.transform, "Things by the jet", true, true); g.transform.position = Vector3.zero; while (b.MoveNext()) yield return null; }
             k = new Kit(); float cx = PlateMid.x - 10.3f, cz = 46; k.Box(red, P(cx, 0.75f, cz), V(1.5f, 0.9f, 2.6f), 0, 0.5f); k.Tube(steel, P(cx, 1.55f, cz - 1.0f), P(cx, 1.55f, cz + 1.0f), 0.5f, 18); foreach (int s in new[] { -1, 1 }) foreach (int e in new[] { -1, 1 }) k.Tube(rubber, P(cx + s * 0.62f, 0.3f, cz + e * 0.85f), P(cx + s * 0.8f, 0.3f, cz + e * 0.85f), 0.3f, 16); k.Tube(rubber, P(cx + 0.7f, 0.9f, cz), P(cx + 1.0f, 0.05f, cz - 0.6f), 0.05f, 8); k.Tube(rubber, P(cx + 1.0f, 0.05f, cz - 0.6f), P(cx + 1.8f, 0.05f, cz - 2.4f), 0.05f, 8); BlockArea(cx - 1, cz - 1.4f, cx + 1, cz + 1.4f); Sign(P(cx - 0.77f, 0.8f, cz), 270, "JP-0  NO SMOKING", "#20262B", 1.9f, 0.32f);
             var bs = Built(k, "Fuel cart"); while (bs.MoveNext()) yield return null;

@@ -71,7 +71,7 @@ namespace PocketPet
                 case "bl-wagon": case "bl-luxe": case "bl-trail": case "bl-hauler": return 4;
                 case "bl-hatch": case "bl-tuner-r": case "bl-v8": return 3;
                 case "van": return 7;
-                default: return 1;
+                default: return Mathf.Max(1, m.Seats - 1);
             }
         }
 
@@ -111,7 +111,7 @@ namespace PocketPet
             Hud.OpenStory("crossed-swords", "Hit the " + rv.Name, new Vector2(980, 600), out var body);
             int muscle = raidMuscle = Mathf.Clamp(raidMuscle, 0, 3);
             string Text() => (crew.Count == 0 ? "You have no runners or dealers yet, so hire some shooters from Vic." : "Your crew: " + string.Join(", ", crew) + ".")
-                + "\nHired shooters: " + muscle + " ($" + MuscleFee + " each, paid now).\n\n"
+                + "\nHired shooters: " + muscle + " ($" + MuscleFee + " each, paid now)" + (HomeCrew.Count > 0 ? ". " + string.Join(", ", HomeCrew.ConvertAll(h => SquadFaces[h.who].Name)) + " come first, for nothing" : "") + ".\n\n"
                 + "They'll meet you at the corner. Pick them up in a car with enough seats: your " + (MyCar != null ? MyCar.Spec.Full : "car") + " fits " + seats + (seats < crew.Count + muscle ? ", so " + (crew.Count + muscle - seats) + " stay behind. A Kestrel Ridge SUV fits 6." : ".")
                 + "\n\nDrive past slow and the crew shoots out the windows. Stop and everyone piles out.";
             var text = Ui.Label("Text", body, Text(), 25, Color.white, false, TextAnchor.UpperLeft);
@@ -123,7 +123,7 @@ namespace PocketPet
             var go = Hud.Pill(body, "Text the crew", Hud.Mint, Hud.Ink, 26, () =>
             {
                 if (crew.Count + muscle == 0) { Toast("Bring at least one shooter.", true); return; }
-                if (!CanBuy(Save, muscle * MuscleFee)) { Toast("Not enough cash for the shooters.", true); return; }
+                if (!CanBuy(Save, Mathf.Max(0, muscle - HomeCrew.Count) * MuscleFee)) { Toast("Not enough cash for the shooters.", true); return; }
                 Hud.CloseModal();
                 StartRaid(r, muscle);
             });
@@ -135,7 +135,7 @@ namespace PocketPet
         void StartRaid(int r, int muscle)
         {
             if (raidStage > 0) EndRaid(null);
-            if (muscle > 0) PayMixed(muscle * MuscleFee);
+            var mates = HomeCrew; if (muscle > mates.Count) PayMixed((muscle - mates.Count) * MuscleFee);
             raidTarget = r; raidMuscle = muscle;
             var rv = Rivals[r];
             var node = Town.NearestNode(rv.Rough);
@@ -146,11 +146,11 @@ namespace PocketPet
             raidStage = 1; raidStageAt = Time.time;
             raidUntil = Now + 600;
             var names = CrewRoster();
-            for (int i = 0; i < muscle; i++) names.Add(new[] { "Brick", "Smoke", "Duke" }[i]);
+            for (int i = 0; i < muscle; i++) names.Add(i < mates.Count ? SquadFaces[mates[i].who].Name : new[] { "Brick", "Smoke", "Duke" }[i]);
             for (int i = 0; i < names.Count; i++)
             {
-                int look = i * 5 + 2;
-                var body = Avatar.Spawn(Town.transform, Avatar.Bodies[look % Avatar.Bodies.Length].model, (i + 1) % 6, (i * 3) % 8, 4, 1, names[i]);
+                int look = i * 5 + 2, m = i - (names.Count - muscle); var f = m >= 0 && m < mates.Count ? SquadFaces[mates[m].who] : null;
+                var body = f != null ? Avatar.Spawn(Town.transform, f.Model, f.Skin, f.Hair, 4, 1, names[i]) : Avatar.Spawn(Town.transform, Avatar.Bodies[look % Avatar.Bodies.Length].model, (i + 1) % 6, (i * 3) % 8, 4, 1, names[i]);
                 var spot = raidMeet + Quaternion.Euler(0, i * 47, 0) * Vector3.forward * (1.2f + (i % 3) * 0.7f);
                 if (!Town.Walkable(spot)) spot = raidMeet + new Vector3(i * 0.8f, 0, 0);
                 body.transform.position = spot;
@@ -546,16 +546,17 @@ namespace PocketPet
 
         void HurtAlly(Ally a, float dmg, Vector3 at)
         {
+            if (paintOn) { PaintSplash(at, 1); a.Hp -= dmg; if (a.Hp <= 0 && !a.Down) { a.Down = true; a.DownAt = Time.time; a.Frozen = false; NpcLine(a.Body, "I'm hit! Orange everywhere!", 2); a.Body.Play("death"); } return; }
             var dir = ShotDir(at);
             Gore.Hit(at, dir, a.Pos.y, lastShotPower);
             Gore.Wound(a.Body, at);
-            a.Hp -= dmg;
+            a.Hp -= dmg * a.Tough;
             if (a.Hp > 0) { Stagger(a.Body, dir, lastShotPower); if (!a.Body.Current.StartsWith("run")) a.Body.Play("recievehit", true); return; }
             a.Down = true; a.DownAt = Time.time;
             a.Body.Play("death", true);
             Gore.Ragdoll(a.Body, at, dir, lastShotPower);
             Gore.Pool(a.Body, 0.7f);
-            Hud.Say(a.Name + " is down!", Hud.Coral, 1.8f);
+            Hud.Say(a.Name + " is down!", Hud.Coral, 1.8f); WentDown(a);
         }
 
         /// Shots that hit the car while you sit in it: the doors take most of it.

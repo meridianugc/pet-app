@@ -41,7 +41,7 @@ namespace PocketPet
                 foreach (int e in new[] { -1, 1 })
                 {
                     float o = r.At + e * Mathf.Min(r.Width / 4, 3);
-                    Lane(r.Name + (e < 0 ? " (low side)" : " (high side)"), r.To - r.From, s => { float x = r.Horizontal ? r.From + s : o, z = r.Horizontal ? o : r.From + s; return new Vector3(x, r.Sky || r.Mountain ? 9 : Town.GroundY(x, z, r.Highway ? 30 : 0), z); });
+                    Lane(r.Name + (e < 0 ? " (low side)" : " (high side)"), r.To - r.From, s => { float x = r.Horizontal ? r.From + s : o, z = r.Horizontal ? o : r.From + s; return new Vector3(x, r.Sky || r.Mountain ? 9 : r.Highway ? Town.I.OwnHeight(r, x, z) : Town.GroundY(x, z, 0), z); });
                 }
             foreach (var w in Town.Ways) Lane("way " + w.Name, w.Len, s => w.At(s));
             return found;
@@ -94,9 +94,9 @@ namespace PocketPet
             Cam(new Vector3(Town.FieldGasX, 1, 636), 180, 18, 34); yield return snap("966-gas-station", 2f);
 
             SetWaypoint(door, "Eastgate Field");
-            yield return Go("in from Exit 84", new[] { new Vector3(1853, 0, 780), new Vector3(1847, 0, 760), new Vector3(1847, 0, 662), new Vector3(1836, 0, 652.5f), new Vector3(1690, 0, 652.5f), new Vector3(1668, 0, 656), new Vector3(1660, 0, 664) }, "967-driven-in");
+            yield return Go("in from Exit 84", new[] { new Vector3(1853, 0, 780), new Vector3(1847, 0, 760), new Vector3(1847, 0, 662), new Vector3(1836, 0, 652.5f), new Vector3(1690, 0, 652.5f), new Vector3(1674, 0, 656), new Vector3(1670, 0, 665) }, "967-driven-in");
             MyCar.Stop(); ExitCar(); yield return new WaitForSeconds(1); Check("got out at the airstrip", !InCar); Check("the office door can be walked to", Town.Walkable(door)); EnterCar(); yield return null; ClearWaypoint(false);
-            yield return Go("in from the boulevard", new[] { new Vector3(1853, 0, 520), new Vector3(1853, 0, 640), new Vector3(1848, 0, 650), new Vector3(1836, 0, 652.5f), new Vector3(1690, 0, 652.5f), new Vector3(1660, 0, 662) }, null);   // round the traffic light, not over it
+            yield return Go("in from the boulevard", new[] { new Vector3(1853, 0, 520), new Vector3(1853, 0, 640), new Vector3(1848, 0, 650), new Vector3(1836, 0, 652.5f), new Vector3(1690, 0, 652.5f), new Vector3(1670, 0, 663) }, null);   // round the traffic light, not over it
             yield return Go("onto the strip", new[] { new Vector3(1700, 0, 652.5f), new Vector3(1677, 0, 655), new Vector3(1677, 0, 676), new Vector3(1682, 0, 704), new Vector3(1716, 0, 716), new Vector3(1728, 0, 760), new Vector3(1728, 0, 960) }, "968-on-the-strip");
             yield return Go("out by the service gate", new[] { new Vector3(1732, 0, 740), new Vector3(1756, 0, 700), new Vector3(1759, 0, 668), new Vector3(1757, 0, 654), new Vector3(1700, 0, 652.5f) }, null);
             yield return Go("on to Circuit Road and Cargo Road", new[] { new Vector3(1690, 0, 652.5f), new Vector3(1584, 0, 652.5f), new Vector3(1573, 0, 664), new Vector3(1573, 0, 1276), new Vector3(1560, 0, 1292), new Vector3(1200, 0, 1292) }, "969-circuit-road");
@@ -121,7 +121,7 @@ namespace PocketPet
                 Save.fieldTier = t; ApplyField(); yield return null;
                 var now = BlockedRoads(); Check("stage " + t + ": " + now.Count + " blocked stretches", now.Count <= bad.Count);
                 Cam(new Vector3(1690, 0, 690), 330, 30, 170); yield return snap((969 + t) + "-stage-" + t, 3f);
-                yield return Go("in, stage " + t, new[] { new Vector3(1847, 0, 700), new Vector3(1847, 0, 662), new Vector3(1836, 0, 652.5f), new Vector3(1690, 0, 652.5f), new Vector3(1660, 0, 662) }, null);
+                yield return Go("in, stage " + t, new[] { new Vector3(1847, 0, 700), new Vector3(1847, 0, 662), new Vector3(1836, 0, 652.5f), new Vector3(1690, 0, 652.5f), new Vector3(1670, 0, 663) }, null);
             }
             Save.minute = 21 * 60; MyCar.SetLights(true); Cam(new Vector3(1640, 1, 668), 340, 12, 60); yield return snap("973-gate-at-night", 4f);
             Note("done");
@@ -137,7 +137,8 @@ namespace PocketPet
             {
                 Put(way[0] + Vector3.up * 0.05f, Quaternion.LookRotation(way[1] - way[0]).eulerAngles.y);
                 int at = 1, bumps = 0; float clock = 0, still = 0; bool stuck = false;
-                void Bump(float v) { bumps++; if (bumps < 5) Note("  bump " + v.ToString("0.0") + " at " + MyCar.transform.position.ToString("0.0")); }
+                // Traffic running into you is no fault of the road.
+                void Bump(float v) { if (MyCar.BumpedInto != null) { Note("  another car, " + v.ToString("0.0") + " at " + MyCar.transform.position.ToString("0.0")); return; } bumps++; if (bumps < 5) Note("  bump " + v.ToString("0.0") + " at " + MyCar.transform.position.ToString("0.0")); }
                 MyCar.Bumped += Bump;
                 while (at < way.Length)
                 {

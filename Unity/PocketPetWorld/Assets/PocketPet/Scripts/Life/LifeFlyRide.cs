@@ -8,7 +8,7 @@ namespace PocketPet
     /// flight, from takeoff to wherever they put it down.
     public partial class Life
     {
-        Transform matePlane; Skylark mateSky; int matePlaneKind = -1; Vector3 matePlaneAt, matePlaneV; float matePlaneYaw, matePlanePitch, matePlaneBank, matePlaneRpm, matePlaneHeard; Avatar matePilot, mateBeside; bool mateRides;
+        Transform matePlane; Skylark mateSky; int matePlaneKind = -1; string matePlaneId = ""; Vector3 matePlaneAt, matePlaneV; float matePlaneYaw, matePlanePitch, matePlaneBank, matePlaneRpm, matePlaneHeard; Avatar matePilot, mateBeside; bool mateRides;
         bool flyRide; Button rideButton, rideDoor; RectTransform rideUi; Vector3 rideLast;
         const int PlaneKind = 300, RideKind = 400;
 
@@ -20,7 +20,14 @@ namespace PocketPet
         {
             if (flyRide) return "|" + RideKind + "|0|0|0|0|0|0|0";
             if (!InPlane || flyBail || flyCrashed || fieldPlane == null || flyer == null) return null;
-            var p = flyer.Pos; return "|" + (PlaneKind + (PlaneDark ? 2 : PlaneTwin ? 1 : 0)) + "|" + F(p.x) + "|" + F(p.z) + "|" + F(flyer.Yaw) + "|" + F(p.y) + "|" + F(flyer.Pitch) + "|" + F(flyer.Bank) + "|" + F(flySky.Rpm);
+            var p = flyer.Pos; return "|" + (PlaneKind + (PlaneBig ? 3 : PlaneDark ? 2 : PlaneTwin ? 1 : 0)) + "|" + F(p.x) + "|" + F(p.z) + "|" + F(flyer.Yaw) + "|" + F(p.y) + "|" + F(flyer.Pitch) + "|" + F(flyer.Bank) + "|" + F(flySky.Rpm) + (PlaneBig ? PlaneLook() : "");
+        }
+
+        /// Which one, and in whose colors, so it's really yours they see.
+        string PlaneLook() { var paint = flight != null ? flight.Paint : Jet.MapleAir; return "|" + flySky.Air.S.Id + "|" + paint.Body + "|" + paint.Tail + "|" + paint.Stripe + "|" + paint.Engine; }
+        static Jet.Livery LookHeard(string[] p, out AirSpec spec)
+        {
+            spec = AirSpec.Medium; if (p.Length < 24) return Jet.MapleAir; var s = AirSpec.Of(p[19]); if (s != null) spec = s; string C(int i, string or) => p[i].Length == 7 && ColorUtility.TryParseHtmlString(p[i], out _) ? p[i] : or; return new Jet.Livery { Name = "", Body = C(20, "#F4F5F7"), Tail = C(21, "#C8372D"), Stripe = C(22, "#C8372D"), Engine = C(23, "#E8EAEE") };
         }
 
         /// True if they're in the air (or beside you), so there's no car and nobody on foot to show.
@@ -28,9 +35,9 @@ namespace PocketPet
         {
             mateRides = kind == RideKind; if (kind < PlaneKind || kind >= RideKind || p.Length < 19) { MatePlaneGone(); return mateRides; }
             var at = new Vector3(Pf(p[12]), Pf(p[15]), Pf(p[13])); float since = Mathf.Clamp(Time.unscaledTime - matePlaneHeard, 0.05f, 1);
-            if (matePlane == null || matePlaneKind != kind)
+            if (matePlane == null || matePlaneKind != kind || matePlaneId != (p.Length > 19 ? p[19] : ""))
             {
-                MatePlaneGone(); matePlaneKind = kind; mateSky = Skylark.Build(transform, at, Pf(p[14]), null, kind == PlaneKind + 1, kind == PlaneKind + 2); matePlane = mateSky.transform; matePlaneV = Vector3.zero; mateSky.enabled = true;
+                MatePlaneGone(); matePlaneKind = kind; matePlaneId = p.Length > 19 ? p[19] : ""; var look = LookHeard(p, out var spec); mateSky = kind == PlaneKind + 3 ? Skylark.Build(transform, at, Pf(p[14]), spec, look) : Skylark.Build(transform, at, Pf(p[14]), null, kind == PlaneKind + 1, kind == PlaneKind + 2); matePlane = mateSky.transform; matePlaneV = Vector3.zero; mateSky.enabled = true;
                 if (mate != null) matePilot = Seated(mate.Model, mate.Skin, mate.Hair, mate.Top, mate.Bottom, matePlane, -0.262f);
             }
             else if ((at - matePlaneAt).sqrMagnitude < 200 * 200) matePlaneV = Vector3.Lerp(matePlaneV, (at - matePlaneAt) / since, 0.5f); else matePlaneV = Vector3.zero;
@@ -61,7 +68,7 @@ namespace PocketPet
 
         void RideWithMate()
         {
-            if (flyRide || InPlane || matePlane == null || InCar) return; Hud.Dial?.Close(); Hud.CloseModal(); flyRide = true; fieldFlying = true; if (fieldTraffic != null) { StopCoroutine(fieldTraffic); fieldTraffic = null; } if (fieldMover != null) Destroy(fieldMover);
+            if (flyRide || InPlane || matePlane == null || InCar) return; Hud.Dial?.Close(); Hud.CloseModal(); flyRide = true; fieldFlying = true; if (fieldTraffic != null) { StopCoroutine(fieldTraffic); fieldTraffic = null; } DropMover();
             You.ResetAll(); You.gameObject.SetActive(false); FlyViewOn(matePlane.position, matePlaneYaw); mateBeside = Seated(Save.body, Save.skin, Save.hair, Save.top, Save.bottom, matePlane, 0.262f); FlySounds(true); flyCockpit = false; rideLast = matePlane.position; MakeRideUi(); mateSky.SetMap(TownPicture()); Hud.Say("Enjoy the view. Tap the camera to look out from your seat.", Hud.Mint, 3.5f);
         }
 
@@ -75,7 +82,7 @@ namespace PocketPet
         void RideAlongTick(float dt)
         {
             Hud.SetFight(true); rideLast = matePlane.position; FlyLooking(dt); var t = matePlane; var cam = Rig.Cam; var c = cam.transform; float speed = Mathf.InverseLerp(20, 65, matePlaneV.magnitude); RenderSettings.fogStartDistance = 420; RenderSettings.fogEndDistance = FlyView - 150; cam.farClipPlane = FlyView;
-            if (flyCockpit) { c.position = t.TransformPoint(mateSky.Dark ? mateSky.Eyes + new Vector3(0, 0.12f, -1.3f) : new Vector3(-Skylark.Eye.x, Skylark.Eye.y, Skylark.Eye.z)); c.rotation = Quaternion.Slerp(t.rotation, Quaternion.Euler(-matePlanePitch * 0.85f, matePlaneYaw, 0), 0.14f) * Quaternion.Euler(7.5f + flyLookUp, flyLook, 0); cam.fieldOfView = 64; cam.nearClipPlane = 0.13f; }
+            if (flyCockpit) { c.position = t.TransformPoint(mateSky.Big ? Vector3.Scale(mateSky.Eyes, new Vector3(-1, 1, 1)) : mateSky.Dark ? mateSky.Eyes + new Vector3(0, 0.12f, -1.3f) : new Vector3(-Skylark.Eye.x, Skylark.Eye.y, Skylark.Eye.z)); c.rotation = Quaternion.Slerp(t.rotation, Quaternion.Euler(-matePlanePitch * 0.85f, matePlaneYaw, 0), 0.14f) * Quaternion.Euler(7.5f + flyLookUp, flyLook, 0); cam.fieldOfView = 64; cam.nearClipPlane = 0.13f; }
             else
             {
                 flyCamYaw = Mathf.LerpAngle(flyCamYaw, matePlaneYaw, 1 - Mathf.Exp(-dt * 2.5f)); var aim = Quaternion.Euler(Mathf.Clamp(11 + flyLookUp, -40, 80), flyCamYaw + flyLook, 0); var mid = t.position + Vector3.up * mateSky.Middle; var at = mid - aim * Vector3.forward * Mathf.Lerp(12, 14.5f, speed) * mateSky.Size; at.y = Mathf.Max(at.y, FlyFloor(at) + 1.1f);

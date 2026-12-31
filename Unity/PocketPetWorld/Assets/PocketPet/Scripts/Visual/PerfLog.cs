@@ -51,11 +51,17 @@ namespace PocketPet
         [DllImport("__Internal")] static extern int PocketPetBuildNumber();
         [DllImport("__Internal")] static extern void PocketPetShareSmallShapes(int share);
         [DllImport("__Internal")] static extern void PocketPetTidyShapes();
+        [DllImport("__Internal")] static extern void PocketPetShapeGoes(int points, int indexes);
         [DllImport("__Internal")] static extern long PocketPetSmallShapes(int what);
         [DllImport("__Internal")] static extern double PocketPetChipWorked();
+        [DllImport("__Internal")] static extern int PocketPetPassesLook(int start);
+        [DllImport("__Internal")] static extern int PocketPetPassesRead(int pictures, byte[] words, int room);
 #else
+        static int PocketPetPassesLook(int start) => 0;
+        static int PocketPetPassesRead(int pictures, byte[] words, int room) => 0;
         static void PocketPetShareSmallShapes(int share) { }
         static void PocketPetTidyShapes() { }
+        static void PocketPetShapeGoes(int points, int indexes) { }
         static long PocketPetSmallShapes(int what) => 0;
         static double PocketPetChipWorked() => 0;
         static long PocketPetMemoryGraphics() => 0;
@@ -74,29 +80,69 @@ namespace PocketPet
         static long PocketPetMemoryLeft() => 0;
 #endif
 
-        // Small shapes share blocks of graphics memory (PocketPetShapes.mm). If a launch with that on never got as far as
-        // its first line in the log, the next one goes without it.
-        const string Sharing = "smallShapesTried"; static bool sharing;
+        // Small shapes share blocks of graphics memory (PocketPetShapes.mm), from the very start, which is where most of the
+        // town's shapes come from: about 100,000 of them, and some 400 MB of empty pages at home. The first try (TestFlight 410)
+        // never got through building the world, most likely because iOS closes a game that takes over 10 seconds to open; the
+        // loading screen fixed that in 454, and sharing from 25 seconds on has given no trouble since 448. Each launch leaves a
+        // mark until it has run for a minute. If a launch doesn't get there, the next one waits until the world is up, and if
+        // that doesn't last a minute either, this version goes without from then on.
+        const string Sharing = "smallShapesGaveUp", Early = "smallShapesEarly";
+        static bool sharing, sure, early, told; float sharedAt;
 
-        /// Before the world is built.
+        /// Before the world is built. After a launch that didn't last it only counts what the engine asks for.
         public static void ShareSmallShapes()
         {
-            sharing = PlayerPrefs.GetInt(Sharing, 0) == 0;
-            PlayerPrefs.SetInt(Sharing, sharing ? 1 : 0); PlayerPrefs.Save();
-            PocketPetShareSmallShapes(sharing ? 1 : 0);
+            string game = Application.buildGUID;
+            early = sharing = PlayerPrefs.GetString(Early, "") != game && PlayerPrefs.GetString(Sharing, "") != game;
+            if (early) { PlayerPrefs.SetString(Early, game); PlayerPrefs.Save(); }
+            PocketPetShareSmallShapes(early ? 1 : 0);
         }
 
-        /// The game is up and running: it went well.
-        static void SharingWorks()
+        void ShareWhenReady()
         {
-            if (sharing && PlayerPrefs.GetInt(Sharing, 0) != 0) { PlayerPrefs.SetInt(Sharing, 0); PlayerPrefs.Save(); }
+            if (early && !told) { told = true; Write("SMALL SHAPES from the very start in shared blocks"); }
+            if (sure || Time.realtimeSinceStartup < 25) return;
+            if (!sharing)
+            {
+                if (PlayerPrefs.GetString(Sharing, "") == Application.buildGUID) { sure = true; return; }
+                PlayerPrefs.SetString(Sharing, Application.buildGUID); PlayerPrefs.Save();
+                Write("SMALL SHAPES from here on in shared blocks"); sharing = true; sharedAt = Time.unscaledTime;
+                PocketPetShareSmallShapes(1);
+            }
+            else if (Time.unscaledTime - sharedAt > 60) SharedFine();
         }
+
+        static void SharedFine() { sure = true; PlayerPrefs.DeleteKey(Sharing); PlayerPrefs.DeleteKey(Early); PlayerPrefs.Save(); }
+
+        // What the graphics chip spends a picture on (PocketPetPasses.mm): twelve pictures long, once a minute.
+        const int Pictures = 12; float nextLook = 40; int lookFrom = -1; float lookEnd; readonly byte[] passWords = new byte[2000];
+
+        void LookAtPasses()
+        {
+            if (lookFrom < 0)
+            {
+                if (Time.unscaledTime < nextLook) return;
+                nextLook = Time.unscaledTime + 60;
+                if (PocketPetPassesLook(1) == 0) { nextLook = float.MaxValue; return; }
+                lookFrom = Time.frameCount; lookEnd = 0;
+            }
+            else if (lookEnd == 0) { if (Time.frameCount - lookFrom >= Pictures) { PocketPetPassesLook(0); lookEnd = Time.unscaledTime; } }
+            else if (Time.unscaledTime - lookEnd > 1)
+            {
+                lookFrom = -1; int n = PocketPetPassesRead(Pictures, passWords, passWords.Length);
+                if (n > 0) Write($"{DateTime.Now:HH:mm:ss} CHIP PASSES (corners + dots, ms a picture), {HeatWords[Mathf.Clamp(Heat, 0, 3)]}, {(Where != null ? Where() : "")}: " + System.Text.Encoding.UTF8.GetString(passWords, 0, n));
+            }
+        }
+
+        /// A shape about to go to the graphics chip that ShapeShelf will put away again: kept apart from the ones that stay,
+        /// or a few of those would hold on to nearly every shared block (TestFlight 468: 378 MB of blocks for 139 in use).
+        public static void ComesAndGoes(int points, int indexes) => PocketPetShapeGoes(points, indexes);
 
         static string SmallShapes()
         {
             PocketPetTidyShapes();
             if (PocketPetSmallShapes(2) + PocketPetSmallShapes(4) == 0) return "";
-            return $"SMALL SHAPES {(sharing ? "in shared blocks" : "on their own (the last launch didn't finish)")}: {PocketPetSmallShapes(0) * 4} MB of blocks, {PocketPetSmallShapes(1) >> 20} MB of it in use; so far {PocketPetSmallShapes(2)} shared, {PocketPetSmallShapes(3) >> 20} MB of empty pages saved; {PocketPetSmallShapes(4)} on their own, {PocketPetSmallShapes(5) >> 20} MB empty; no room {PocketPetSmallShapes(6)} times";
+            return $"SMALL SHAPES {(sharing ? "in shared blocks" : "on their own")}: {PocketPetSmallShapes(0)} MB of blocks, {PocketPetSmallShapes(1) >> 20} MB of it in use; so far {PocketPetSmallShapes(2)} shared, {PocketPetSmallShapes(3) >> 20} MB of empty pages saved; {PocketPetSmallShapes(4)} on their own, {PocketPetSmallShapes(5) >> 20} MB empty; no room {PocketPetSmallShapes(6)} times; {PocketPetSmallShapes(7)} known to come and go, in {PocketPetSmallShapes(9)} MB with {PocketPetSmallShapes(8) >> 20} in use; besides those {PocketPetSmallShapes(10) >> 20} MB in {PocketPetSmallShapes(11)} buffers and {PocketPetSmallShapes(12) >> 20} MB in {PocketPetSmallShapes(13)} blocks of the engine's own, {PocketPetSmallShapes(14) >> 20} MB in {PocketPetSmallShapes(15)} pictures; far view {ShapeShelf.FarPieces} pieces, {ShapeShelf.FarBytes >> 20} MB";
         }
 
         public static float UsedGb => PocketPetMemoryUsed() / 1073741824f;
@@ -141,7 +187,11 @@ namespace PocketPet
             Resources.UnloadUnusedAssets();
         }
 
-        string Line() => $"{DateTime.Now:HH:mm:ss} {Fps:0} fps of {Pace.Target}, {Pace.Uneven * 100:0}% uneven, slowest {worst * 1000:0} ms, {Work()}{UsedGb:0.00} GB used, {LeftGb:0.00} GB left ({Split()}), {HeatWords[Mathf.Clamp(Heat, 0, 3)]}{(PocketPetLowPower() != 0 ? ", low power mode" : "")}, look {Tier}, {(Where != null ? Where() : "")}";
+        // How fast the battery drains is the one true reading of the heat the whole phone makes. A phone
+        // on the charger, or with its screen turned right up, gets hot without the game's help.
+        static string Battery() => SystemInfo.batteryLevel < 0 ? "" : $", battery {SystemInfo.batteryLevel * 100:0}%{(SystemInfo.batteryStatus == BatteryStatus.Charging ? " and charging" : SystemInfo.batteryStatus == BatteryStatus.Discharging ? "" : " and plugged in")}, screen {Screen.brightness * 100:0}% bright";
+
+        string Line() => $"{DateTime.Now:HH:mm:ss} {Fps:0} fps of {Pace.Target}, {Pace.Uneven * 100:0}% uneven, slowest {worst * 1000:0} ms, {Work()}{UsedGb:0.00} GB used, {LeftGb:0.00} GB left ({Split()}), {HeatWords[Mathf.Clamp(Heat, 0, 3)]}{(PocketPetLowPower() != 0 ? ", low power mode" : "")}{Battery()}, look {Tier}, {(Where != null ? Where() : "")}";
 
         // How long the scripts, the draw commands and the graphics chip each took, so a slow stretch shows which one it was.
         readonly FrameTiming[] timing = new FrameTiming[1];
@@ -167,13 +217,14 @@ namespace PocketPet
             frames++; span += dt;
             if (since > 8 && dt < 1) worst = Mathf.Max(worst, dt);
             Held(dt);
+            LookAtPasses();
             KeepPace(dt);
             Time3();
             if (span >= 1) { Fps = frames / span; frames = 0; span = 0; if (since > 20 && !resting) Judge(); }
             if ((clock += dt) < (LeftGb > 0 && LeftGb < 0.4f ? 4 : 15)) return;      // more often when it's getting tight
             clock = 0;
             string parts = FrameParts.Line(); Write(Line()); Write(parts); if (Free) Debug.Log("[PocketPet] " + Line() + "\n" + parts);
-            SharingWorks(); string small = SmallShapes(); if (small != "") Write(small);
+            ShareWhenReady(); string small = SmallShapes(); if (small != "") Write(small);
             try { File.WriteAllText(alive, Line()); } catch (Exception) { }
             if (rests > 0) { Write($"at rest {restedFor:0} s of the last 15, at 30 a second"); rests = resting ? 1 : 0; restedFor = 0; }
             worst = 0; scriptsMs = drawMs = graphicsMs = 0; timed = 0;
@@ -184,6 +235,7 @@ namespace PocketPet
         static string part = "", longestPart = "";
         static long partFrom, longest;
         static readonly System.Text.StringBuilder built = new System.Text.StringBuilder();
+        static string builtBefore = "";   // what was done earlier in the frame that is only now over: a tap comes before this Update
         int collections = -1; float nextHeld;
 
         /// Which part of the game runs from here on. Costs next to nothing, so every tick calls it.
@@ -209,18 +261,23 @@ namespace PocketPet
                 double ms = longest * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
                 Write($"{DateTime.Now:HH:mm:ss} HELD {dt * 1000:0} ms, most of it in {(longestPart == "" ? "drawing or loading" : longestPart)} ({ms:0} ms)"
                     + $", longest step {FrameParts.Longest(out double step)} {step:0} ms"
-                    + (built.Length > 0 ? ", just did: " + built : "") + (collections >= 0 && gc > collections ? ", script memory cleaned" : "") + ", " + (Where != null ? Where() : ""));
+                    + (builtBefore.Length + built.Length > 0 ? ", just did: " + builtBefore + (builtBefore != "" && built.Length > 0 ? ", " : "") + built : "") + (collections >= 0 && gc > collections ? ", script memory cleaned" : "") + ", " + (Where != null ? Where() : ""));
             }
             FrameParts.NextFrame();
-            away = false; collections = gc; built.Clear(); longest = 0; longestPart = "";
+            away = false; collections = gc; builtBefore = built.Length > 0 ? built.ToString() : ""; built.Clear(); longest = 0; longestPart = "";
         }
 
         /// Another app was in front: the time away is no freeze.
         bool away;
         bool measuring; float mapUp, nextCount;
 
+        public static bool TestChip = Application.platform != RuntimePlatform.IPhonePlayer;
+
         bool Measure()
         {
+            // Both only on request now: counting froze the phone for 1.8 s when the map opened (TestFlight 439), and the chip
+            // test runs the graphics chip flat out on a phone that's too hot already.
+            if (!TestChip) return false;
             chip ??= new ChipTest(Write);
             // The big map covers a frozen game: a good moment to count what's in memory.
             if (Covered != null && Covered()) { if ((mapUp += Time.unscaledDeltaTime) > 0.6f && Time.unscaledTime > nextCount) { nextCount = Time.unscaledTime + 420; Did("counted what's in memory"); Write(Inventory.Take()); } } else mapUp = 0;
@@ -286,7 +343,7 @@ namespace PocketPet
         /// Leaving the game the normal way isn't a crash.
         /// A screenshot, the control center or a call lying over the game stops it too: named, so it isn't taken for a freeze.
         void OnApplicationFocus(bool focused) { Did(focused ? "back in front" : "something of the phone's came over the game"); }
-        void OnApplicationPause(bool paused) { Pace.Rest(); if (!paused) { away = true; Write($"{DateTime.Now:HH:mm:ss} back from another app"); } else try { File.Delete(alive); } catch (Exception) { } }
+        void OnApplicationPause(bool paused) { if (paused && sharing && !sure) SharedFine(); Pace.Rest(); if (!paused) { away = true; Write($"{DateTime.Now:HH:mm:ss} back from another app"); } else try { File.Delete(alive); } catch (Exception) { } }
         void OnApplicationQuit() { try { File.Delete(alive); } catch (Exception) { } }
 
         void OnGUI()

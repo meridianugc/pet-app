@@ -28,7 +28,7 @@ namespace PocketPet
             if (bizDone.Count > 0) { DropBiz(bizDone[0]); return; }
             foreach (var kv in jobRooms)
             {
-                bool here = kv.Value == ShopIn && kv.Value != null || AtWork && kv.Key == Save.career || kv.Key == "army" && (InBootCamp || armyScript);
+                bool here = kv.Value == ShopIn && kv.Value != null || AtWork && kv.Key == Save.career || kv.Key == "army" && (InBootCamp || armyScript) || kv.Key == "police" && EvIn != null;
                 if (kv.Value == null || here) { jobLeft.Remove(kv.Key); continue; }
                 if (!jobLeft.TryGetValue(kv.Key, out float at)) jobLeft[kv.Key] = Time.time;
                 else if (Time.time - at > RoomStays) bizDone.Add(kv.Key);
@@ -40,7 +40,7 @@ namespace PocketPet
                 TakeDown(ref room);
                 return;
             }
-            Stale(ref yachtRoom, ref yachtLeft); Stale(ref chopRoom, ref chopLeft); Stale(ref sparkLab, ref sparkLeft);
+            Stale(ref chopRoom, ref chopLeft); Stale(ref sparkLab, ref sparkLeft);
             if (!barShift) Stale(ref clubRoom, ref clubLeft);
             Stale(ref loungeBuilt, ref loungeLeft);
             if (!bowling) Stale(ref bowlRoom, ref bowlLeft);

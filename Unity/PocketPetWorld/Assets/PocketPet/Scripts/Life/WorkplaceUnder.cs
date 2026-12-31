@@ -17,13 +17,13 @@ namespace PocketPet
 
         static Vector2 UnderSize(string id) => id switch
         {
-            "under1" => new Vector2(BagsW, BagsD), "under2" => new Vector2(LostW, LostD), "under3" => new Vector2(HallsW, HallsD), "under4" => new Vector2(OfficesW, OfficesD), "under5" => new Vector2(BlockW, BlockD), "under6" => new Vector2(ArkW, ArkD), "under7" => new Vector2(HangarW, HangarD), "understop" => new Vector2(StopW, StopD),
-            "underbelt" or "undervent" or "undercart" or "undertrain" => new Vector2(8, 80), "undershaft" => new Vector2(20, 24), "undertruck" => new Vector2(16, 14), _ => new Vector2(12, 12),
+            "under1" => new Vector2(BagsW, BagsD), "under2" => new Vector2(LostW, LostD), "under3" => new Vector2(HallsW, HallsD), "under4" => new Vector2(OfficesW, OfficesD), "undervault" => new Vector2(VaultW, VaultD), "under5" => new Vector2(BlockW, BlockD), "under6" => new Vector2(ArkW, ArkD), "under7" => new Vector2(HangarW, HangarD), "under8" => new Vector2(NestW, NestD), "understop" => new Vector2(StopW, StopD),
+            "underbelt" or "underslide" or "undervent" or "undercart" or "undertrain" => new Vector2(8, 80), "undershaft" => new Vector2(20, 24), "undertruck" => new Vector2(16, 14), _ => new Vector2(12, 12),
         };
 
         IEnumerator UnderSteps() => Id switch
         {
-            "under1" => BagWorksSteps(), "under2" => LostMachineSteps(), "under3" => BackRoomsSteps(), "under4" => CommissionSteps(), "under5" => BuriedBlockSteps(), "under6" => ArkSteps(), "under7" => HangarSteps(), "understop" => DeepStopSteps(), "undertrain" => DeepTunnelSteps(), "undercart" => CartShaftSteps(),
+            "under1" => BagWorksSteps(), "under2" => LostMachineSteps(), "under3" => BackRoomsSteps(), "under4" => CommissionSteps(), "undervault" => DeepVaultSteps(), "under5" => BuriedBlockSteps(), "under6" => ArkSteps(), "under7" => HangarSteps(), "under8" => NestSteps(), "underslide" => RockSlideSteps(), "understop" => DeepStopSteps(), "undertrain" => DeepTunnelSteps(), "undercart" => CartShaftSteps(),
             "undershaft" => JetShaftSteps(), "undertruck" => TruckShaftSteps(), "undercab" => CabShaftSteps(), "understairs" => StairShaftSteps(), "underbelt" => BeltShaftSteps(), "undervent" => VentSteps(), "underflood" or "undermetro" => StairShaftSteps(), _ => PlateShaftSteps(),
         };
 
@@ -35,12 +35,14 @@ namespace PocketPet
                 case "under1": return z > 36 ? 3.1f : BagsH - 0.35f;
                 case "under2": return z > LostD - 8.5f ? 3.6f : LostH - 0.5f;
                 case "under3": return HallsH - 0.08f;
+                case "undervault": return new Vector2(x - VaultPit.x, z - VaultPit.z).magnitude < ShaftR + 0.1f ? 25 : CutCeiling(x, z);
                 case "under4": case "under5": case "under6": case "under7": case "understop": return CutCeiling(x, z);
+                case "under8": return Mathf.Max(2.1f, Rock8 == null ? 3 : Rock8.Roof(x, z) - 0.35f);
                 case "undervent": return 1.2f;
                 case "undercart": return 2.0f;
                 case "undertrain": return 2.4f;
                 case "understairs": case "underflood": case "undermetro": return feet + 2.9f;
-                case "underbelt": return 2.25f;
+                case "underbelt": case "underslide": return 2.25f;
                 case "undercab": return 2.5f;
                 case "undershaft": return 24;
                 case "undertruck": return TruckHigh;
@@ -57,10 +59,11 @@ namespace PocketPet
                 case "under1": return BagsRoom(x, z);
                 case "under2": return LostRoom(x, z);
                 case "under3": return z > 42 ? R(24, 41, 27, 45) : R(0, 0, HallsW, 42.4f);
-                case "under4": case "under5": case "under6": case "under7": case "understop": return CutAt(x, z);
+                case "undervault": case "under4": case "under5": case "under6": case "under7": case "understop": return CutAt(x, z);
+                case "under8": return NestRoom(x, z);
                 case "undervent": return R(3.4f, 0, 4.6f, 80);
                 case "understairs": case "underflood": case "undermetro": return SpiralRoom(p, Hall.FootY);
-                case "underbelt": case "undercart": return R(2.9f, 0, 5.1f, 80);
+                case "underbelt": case "underslide": case "undercart": return R(2.9f, 0, 5.1f, 80);
                 case "undertrain": return R(2.6f, 33.7f, 5.4f, 46.3f);
                 case "undershaft": return R(2, 2.4f, 18, 21.6f);
                 case "undertruck": return R(5, 1.8f, 11, 12.2f);
@@ -90,18 +93,22 @@ namespace PocketPet
             for (int i = 0; i < 8; i++) k.Tube(i < 3 ? ring : off, P(x + 1.075f, 1.55f - i / 2 * 0.15f, zDoor + 0.47f + i % 2 * 0.16f), P(x + 1.05f, 1.55f - i / 2 * 0.15f, zDoor + 0.47f + i % 2 * 0.16f), 0.045f, 14);
         }
 
+        /// One brass elevator door with fine upright lines, its middle at half its height.
+        Transform BrassLeaf()
+        {
+            var t = new GameObject("Lift door").transform; t.SetParent(root, false); var k = new Kit();
+            Town.CabLeaf(k, V(0, -1.2f, 0), 1.0f, 2.39f, Shapes.Mat(Shapes.Hex("#B8924A"), 0.6f), Shapes.Mat(Shapes.Hex("#7E6230"), 0.5f)); k.Build(t, "Leaf", false, true); return t;
+        }
+
         /// The hotel's elevator again, so stepping from one floor's cab into another's can't be seen.
         void UnderLift(Kit k, float x, float z)
         {
-            var walnut = Look.Wood("#7A5238", 1); var brass = Shapes.Mat(Shapes.Hex("#C49A4A"), 0.85f); var steel = Shapes.Mat(Shapes.Hex("#C7CCD3"), 0.75f); var dark = Shapes.Mat(Shapes.Hex("#22262D"), 0.5f); var warm = Shapes.Glow(Shapes.Hex("#FFE3B0"));
+            var walnut = Look.Wood("#7A5238", 1);
             k.Box(walnut, P(x - 1.6f, 1.45f, z + 0.1f), V(1.2f, 2.9f, 0.3f), 0, 0.5f); k.Box(walnut, P(x + 1.6f, 1.45f, z + 0.1f), V(1.2f, 2.9f, 0.3f), 0, 0.5f); k.Box(walnut, P(x, 2.65f, z + 0.1f), V(2.0f, 0.5f, 0.3f), 0, 0.5f, true, true);
-            k.Box(dark, P(x, 0.01f, z + 1.2f), V(2.2f, 0.02f, 2.0f), 0, 0.5f); k.Box(steel, P(x, 1.3f, z + 2.2f), V(2.4f, 2.6f, 0.1f), 0, 0.5f);
-            foreach (var s in new[] { -1.15f, 1.15f }) k.Box(steel, P(x + s, 1.3f, z + 1.2f), V(0.1f, 2.6f, 2.0f), 0, 0.5f);
-            k.Box(warm, P(x, 2.62f, z + 1.2f), V(2.0f, 0.05f, 1.8f), 0, 0.5f, false, true);
-            CabPlate(k, x, z);
+            BasementView.CabParts(k, P(x, -0.02f, z + 1.27f), -1, 2.36f, 2.04f, false); CabPlate(k, x, z);
             LiftStand = P(x, 0, z - 0.9f);
             cabDoors = new Transform[2];
-            for (int s = 0; s < 2; s++) cabDoors[s] = Shapes.Box(root, Vector3.zero, V(1.0f, 2.4f, 0.08f), brass, "Lift door").transform;
+            for (int s = 0; s < 2; s++) cabDoors[s] = BrassLeaf();
             CabOpen(0);
         }
 
@@ -110,7 +117,7 @@ namespace PocketPet
         {
             UnderLift(k, x, z);
             var brass = Shapes.Mat(Shapes.Hex("#C49A4A"), 0.85f);
-            k.Box(brass, P(x, 2.45f, z - 0.07f), V(2.3f, 0.1f, 0.08f), 0, 0.5f); k.Box(Shapes.Glow(Shapes.Hex("#FFB347")), P(x, 2.62f, z - 0.07f), V(0.5f, 0.18f, 0.04f), 0, 0.5f);
+            k.Box(brass, P(x, 2.45f, z - 0.07f), V(2.3f, 0.1f, 0.08f), 0, 0.5f); Sign(P(x, 2.68f, z - 0.13f), 180, level, "#22262D", 0.5f, 0.24f);
             Sign(P(x - 2.6f, 1.95f, z - 0.02f), 180, level, color, 0.6f, 0.6f);
             var g = Group("Elevator", V(x, 0, z)); var b = g.AddComponent<BoxCollider>(); b.center = V(0, 1.3f, 0); b.size = V(2.4f, 2.6f, 0.4f);
             Station(g, "lift", "Elevator", V(x, 0, z - 0.9f), 0);

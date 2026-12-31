@@ -14,7 +14,7 @@ namespace PocketPet
         bool InRobe => Dressed && Save.top == RobeTop;
 
         /// On the Commission's floor, where people shoot back. The police don't come down here.
-        bool UnderFight => under != null && ShopIn == under && under.UnderLevel == 4 && !under.Unfinished;
+        bool UnderFight => under != null && ShopIn == under && (under.UnderLevel == 4 || under.UnderLevel == 8) && !under.Unfinished;
 
         // ---------- The crawl ----------
 
@@ -124,7 +124,7 @@ namespace PocketPet
         void PutOnRobe()
         {
             if (InRobe) return; HangUpVest();
-            Save.underTop = Save.top; Save.underBottom = Save.bottom; Save.top = Save.bottom = RobeTop; You.Restyle(Save); Robe.On(You.Look); AirSounds.Under("cloth", 0.8f); Calmed();
+            Save.underTop = Save.top; Save.underBottom = Save.bottom; Save.top = Save.bottom = RobeTop; You.Restyle(Save); Robe.On(You.Look, false, Member ? "#23325C" : null, Member ? "#B98E3E" : null); AirSounds.Under("cloth", 0.8f); Calmed();
             Hud.Say("Hood up. Walk slowly. Look like you know a secret.", Hud.Gold, 3.5f);
         }
 
@@ -149,7 +149,9 @@ namespace PocketPet
             w.St["robes"].Add(new Act { Name = "Hang the robe back up", Minutes = 1, Blocked = s => InRobe ? null : "You aren't wearing one", OnDone = l => { l.HangUpVest(); AirSounds.Under("cloth", 0.7f); } });
             w.St["book"].Add(new Act { Name = "Sign the guest book", Minutes = 1, OnDone = l => l.GuestBook() });
             w.St["map"].Add(new Act { Name = "Follow the red lines", Minutes = 1, OnDone = l => l.Toast("Tunnels. One goes to Pinecrest, one to Silver Bay, one all the way across the sea. And one stops right under your house.") });
-            w.EmptyChair.Add(new Act { Name = "Take the empty chair", Minutes = 0, Blocked = s => !InRobe ? "Nine hoods turn around. You'd need a robe." : councilGone ? "The meeting's over." : s.underVoteDay == s.day ? "One vote a day. Even here." : null, OnDone = l => l.VoteDial(w) });
+            w.EmptyChair.Add(new Act { Name = "Take the empty chair", Minutes = 0, Blocked = s => !InRobe && !FreeBelow ? "Nine hoods turn around. You'd need a robe." : councilGone ? "The meeting's over." : s.underVoteDay == s.day ? "One vote a day. Even here." : null, OnDone = l => l.VoteDial(w) });
+            if (Member) w.EmptyChair.Add(new Act { Name = "Ask for a favor", Minutes = 0, Blocked = s => councilGone ? "The meeting's over." : s.day - s.underFavorDay < EndWait ? "One a week. They do keep count of that." : null, OnDone = l => l.FavorDial(w) });
+            w.St["story-lost"].Add(new Act { Name = "Take the crown", Minutes = 1, Anim = "pickup", Loop = false, Blocked = s => s.kingCrown > 0 ? "Just a warm cushion and a tag" : !s.kingMet ? "It's too warm to hold for long. Somebody must be missing it." : null, OnDone = l => l.TakeCrown(w) });
             for (int i = 0; i < Hiding.Length; i++)
             {
                 int n = i; var h = Hiding[i]; var s = w.Secrets.Find(x => x.Id == h.id);
@@ -319,22 +321,22 @@ namespace PocketPet
                     foreach (var m in w.Members) if (m != null && m != who) m.LookAt = who.transform.position + Vector3.up * 1.3f; NpcLine(who, line, 1.8f + line.Length * 0.055f);
                 }
             }
-            if (!councilGone && InChamber(me) && !InRobe) { if (!intruder) { intruder = true; councilAt = Time.time + 5; if (w.Members.Count > 2) NpcLine(w.Members[2], "Who let that in here without a hood?", 3); RadioCall(me); } } else if (!InChamber(me)) intruder = false;
+            if (!councilGone && !ScoreOn && InChamber(me) && !InRobe && !FreeBelow) { if (!intruder) { intruder = true; councilAt = Time.time + 5; if (w.Members.Count > 2) NpcLine(w.Members[2], "Who let that in here without a hood?", 3); RadioCall(me); } } else if (!InChamber(me)) intruder = false;
             if (Time.time > ringAt) { ringAt = Time.time + 38; if (Flat(me - w.St["redphone"].Stand).sqrMagnitude < 150 && You.Current == null) AirSounds.Under("phone_ring", 0.6f); }
             if (!councilGone && firedAt > councilStart && Time.time - firedAt < 1) StartCoroutine(CouncilRuns(w));
         }
         float councilStart;
 
         /// Somebody fired a gun at the meeting. Robes up, everybody out, the way they planned it for forty years.
-        IEnumerator CouncilRuns(Workplace w)
+        IEnumerator CouncilRuns(Workplace w, bool keepChair = false)
         {
             councilGone = true; var goal = HouseGrid.ToCell(w.St["flood"].Stand); var go = new List<(Avatar who, List<Vector2Int> way, int at, float wait)>();
-            for (int i = 0; i < w.Members.Count; i++)
+            for (int i = keepChair ? 1 : 0; i < w.Members.Count; i++)
             {
                 var m = w.Members[i]; if (m == null || m.Limp) continue; var p = m.transform.position; p.y = 0; var cell = w.Grid.NearestWalkable(HouseGrid.ToCell(p - m.transform.forward * 1.2f), HouseGrid.ToCell(p)); m.transform.position = HouseGrid.ToWorld(cell); m.LookAt = null; Robe.On(m);
                 go.Add((m, w.Grid.FindPath(cell, goal), 0, i * 0.12f)); m.Play("run", false, true); if (i % 4 == 3) yield return null;
             }
-            NpcLine(go.Count > 0 ? go[0].who : null, "Meeting adjourned! Meeting adjourned!", 2.5f); float t = 0;
+            if (!keepChair) NpcLine(go.Count > 0 ? go[0].who : null, "Meeting adjourned! Meeting adjourned!", 2.5f); float t = 0;
             while (w != null && go.Count > 0 && t < 25)
             {
                 t += Time.deltaTime;
@@ -383,6 +385,8 @@ namespace PocketPet
         static readonly string[] LostLines = { "Lost them. Checking around.", "They were right here.", "Anybody got eyes on them?" };
         static readonly string[] BackLines = { "All clear. Back on my round.", "Must've been the hum.", "I'm too old for this corridor." };
         static readonly string[] NodLines = { "Evening, member.", "Hood looks good.", "They've started without you.", "Mind the carpet." };
+        static readonly string[] BossNods = { "Evening, boss.", "All quiet, boss.", "We had the carpet cleaned, boss." };
+        static readonly string[] TourNods = { "No flash photography, please.", "Tour's that way. Gift shop's that way too.", "Yes, it's a real robe." };
         static readonly string[] RadioLines = { "Copy. On my way.", "Coming round the other side.", "Copy that." };
 
         /// One of them has seen you: the rest hear it on the radio and come from the other side.
@@ -408,9 +412,9 @@ namespace PocketPet
         void GuardTick(Foe f, float dt)
         {
             var g = f.Guard; float now = Time.time; var p = f.Pos; var me = You.transform.position; float d = Flat(me - p).magnitude; var t = f.Body.transform; if (f.Held != null && f.Held.activeSelf) f.Held.SetActive(false);
-            bool cover = InRobe && !gunOut && !SafePanel.IsOpen; float see = garageRide ? 0 : Notices(p, t.forward, me, 20);
+            bool cover = (InRobe && !NoMeeting || FreeBelow) && !(ScoreOn && jobAlarm) && !gunOut && !SafePanel.IsOpen; float see = garageRide ? 0 : Notices(p, t.forward, me, 20);
             if ((f.BodyClock -= dt) <= 0) { f.BodyClock = 0.5f; Corpse.Near(p, 13, bodiesSeen); foreach (var b in bodiesSeen) if (Clear(p, b + Flat(p - b).normalized * 0.5f)) { f.Place = b; f.Found = true; Rouse(f, 0.6f); break; } }
-            if (cover && !g.Chasing && !g.Escorting) { g.Wary = Mathf.Max(0, g.Wary - dt); if (see > 0 && d < 3.2f && now > g.NodAt) { g.NodAt = now + 25; f.Body.LookAt = You.Head; GuardSays(f, NodLines); } else if (d > 5) f.Body.LookAt = null; }
+            if (cover && !g.Chasing && !g.Escorting) { g.Wary = Mathf.Max(0, g.Wary - dt); if (see > 0 && d < 3.2f && now > g.NodAt) { g.NodAt = now + 25; f.Body.LookAt = You.Head; GuardSays(f, Boss ? BossNods : Exposed ? TourNods : NodLines); } else if (d > 5) f.Body.LookAt = null; }
             else if (see > 0) { g.Wary += see * dt * (gunOut ? 2 : 1); g.Place = me; if (g.Chasing) g.SeenAt = now; }
             else g.Wary = Mathf.Max(0, g.Wary - dt * 0.12f);
 
@@ -466,8 +470,8 @@ namespace PocketPet
         /// A hand on the shoulder: they walk you to the elevator. Pull away on the way there and it's a chase again.
         void Caught(Foe f)
         {
-            foreach (var o in foes) if (o.Guard != null && o != f) { o.Guard.Chasing = o.Guard.Searching = false; o.Guard.Wary = 0; o.Guard.Path = null; }
-            var g = f.Guard; g.Chasing = false; g.Escorting = true; g.Since = Time.time; g.SayAt = 0; g.Path = null; Buzz(); AirSounds.Under("cloth", 0.8f); GuardSays(f, new[] { "Elevator. Now. You were never here.", "Up you go. And you didn't see any robes." }, 3.5f); You.WalkTo(under.LiftStand);
+            bool bag = VaultCaught(f); foreach (var o in foes) if (o.Guard != null && o != f) { o.Guard.Chasing = o.Guard.Searching = false; o.Guard.Wary = 0; o.Guard.Path = null; }
+            var g = f.Guard; g.Chasing = false; g.Escorting = true; g.Since = Time.time; g.SayAt = 0; g.Path = null; Buzz(); AirSounds.Under("cloth", 0.8f); if (!bag) GuardSays(f, new[] { "Elevator. Now. You were never here.", "Up you go. And you didn't see any robes." }, 3.5f); You.WalkTo(under.LiftStand);
         }
 
         RectTransform marks;
@@ -486,12 +490,12 @@ namespace PocketPet
         }
 
         /// The gunfight's over for this one: nobody's seen you for a while.
-        void GuardSettles(Foe f) { MakeCalm(f, f.Pos + Vector3.forward); var g = f.Guard; g.Chasing = false; g.Searching = true; g.Looks = 0; g.Rest = Time.time + 1; g.Place = You.transform.position; g.Path = null; g.Wary = 0; GuardSays(f, LostLines); }
+        void GuardSettles(Foe f) { if (under != null && under.UnderLevel == 8) { f.Engaged = Time.time; return; } MakeCalm(f, f.Pos + Vector3.forward); var g = f.Guard; g.Chasing = false; g.Searching = true; g.Looks = 0; g.Rest = Time.time + 1; g.Place = You.transform.position; g.Path = null; g.Wary = 0; GuardSays(f, LostLines); }
 
         /// Off this level: the guards stay with it.
         void LeaveOffices()
         {
-            callOn++; if (marks != null) Destroy(marks.gameObject); marks = null; bool any = false; foreach (var f in foes) any |= f.Guard != null; if (!any) return;
+            NestLeft(); callOn++; if (marks != null) Destroy(marks.gameObject); marks = null; bool any = false; foreach (var f in foes) any |= f.Guard != null; if (!any) return;
             for (int i = foes.Count - 1; i >= 0; i--) if (foes[i].Guard != null) { if (lockFoe == foes[i]) lockFoe = null; Remove(foes[i]); foes.RemoveAt(i); }
             gunOut = false; firing = false;
         }
@@ -500,13 +504,15 @@ namespace PocketPet
         void KnockedOutBelow()
         {
             Gore.Clean(You.Look); yourLimp = 0; Save.bloodOn = 0; Save.knockouts++; int took = Mathf.Min(Save.money, 400); Save.money -= took; var w = under; AfterFight(); Save.hp = 70; Save.armor = 0; Save.minute += 180;
-            NowIn(w); You.Place(w.LiftStand + Vector3.back * 1.4f, 180); Rig.Yaw = 180; Rig.Focus = You.transform.position; Rig.Snap(); SetUpGuards(w);
+            NowIn(w); You.Place(w.LiftStand + Vector3.back * 1.4f, 180); Rig.Yaw = 180; Rig.Focus = You.transform.position; Rig.Snap();
+            if (w.UnderLevel == 8) { KnockedOutInNest(w); Toast("You wake up by the elevator with a warm stone under your head, and $" + took + " lighter. Somebody has drawn a small lizard on your hand."); return; }
+            SetUpGuards(w);
             Toast("You wake up by the elevator. Your head hurts, your robe is folded next to you, and $" + took + " is gone. \"For the carpet,\" says the note."); HangUpVest();
         }
 
         // ---------- The photos ----------
 
-        static readonly string[] PhotoNotes = { "", "The bags, going down.", "The day they switched it off.", "It wasn't there when I took this.", "Nine chairs. Count again.", "Five buildings. They put the lid on and went home.", "It's 4:00. It's always 4:00.", "They told us it was weather. It has a parking space.", "" };
+        static readonly string[] PhotoNotes = { "", "The bags, going down.", "The day they switched it off.", "It wasn't there when I took this.", "Nine chairs. Count again.", "Five buildings. They put the lid on and went home.", "It's 4:00. It's always 4:00.", "They told us it was weather. It has a parking space.", "He asked me if I'd eaten." };
 
         void WirePhoto(Workplace w)
         {
@@ -525,6 +531,7 @@ namespace PocketPet
 
         void ReadClueWall()
         {
+            if (PhotosFound == 8) { EndingDial(); return; }
             int pages = 0; for (int i = 0; i < 5; i++) if ((Save.underStory >> i & 1) != 0) pages++;
             string next = PhotosFound == 0 ? "Eight empty frames. Somebody down there has been taking pictures." : PhotosFound < 4 ? "The strings point at the floors you haven't found one on yet: " + Missing() + "." : UnderDeepest < 8 ? "The strings point at the floors you haven't found one on yet: " + (PhotosFound >= UnderDeepest ? "the ones whose buttons are still dark" : Missing()) + "." : "You have them all.";
             Toast(PhotosFound + " of 8 photos, " + pages + " of 5 pages. " + next);

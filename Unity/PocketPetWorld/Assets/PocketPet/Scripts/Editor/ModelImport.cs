@@ -7,7 +7,7 @@ namespace PocketPet.EditorTools
     /// import animations as looping generic clips, and generate smooth normals.
     public class ModelImport : AssetPostprocessor
     {
-        public override uint GetVersion() => 5;   // bump to reimport the packs after a rule change
+        public override uint GetVersion() => 12;   // bump to reimport the packs after a rule change
 
         bool InPacks => assetPath.Replace('\\', '/').Contains("/Resources/Packs/");
 
@@ -25,18 +25,27 @@ namespace PocketPet.EditorTools
             importer.importCameras = false;
             importer.importLights = false;
             var p = assetPath.Replace('\\', '/');
-            importer.isReadable = p.EndsWith("/ShibaInu.fbx") || p.Contains("/Packs/Cars/") || p.Contains("/Packs/Vehicles/");   // outfits split at runtime; body kits read the car shape, fur the dog's
+            importer.isReadable = p.EndsWith("/ShibaInu.fbx") || p.Contains("/Packs/Malibu/palm") || p.Contains("/Packs/Cars/") || p.Contains("/Packs/Vehicles/");   // outfits split at runtime; body kits read the car shape, fur the dog's
             importer.meshCompression = ModelImporterMeshCompression.Off;
             importer.animationType = ModelImporterAnimationType.Generic;
             importer.importAnimation = true;
+            // Lighter versions for farther off: the engine picks one whose difference stays under a dot of the screen.
+            if (p.EndsWith("/bl-tourheli.fbx")) importer.meshCompression = ModelImporterMeshCompression.Medium;
+            // A car a street away or a sea cliff across town otherwise sends several triangles to every dot. Never leaves: the lighter palm had no fronds at all (bluff-beach and bluff-hill are houses). People and animals have their own ways.
+            importer.generateMeshLods = p.Contains("/Packs/Cars/") || p.Contains("/Packs/Vehicles/") || p.Contains("/Packs/Guns/") || p.Contains("/Packs/Malibu/headland") || (p.Contains("/Packs/Malibu/bluff") && !p.Contains("-"));
+            // Everything sold at Auto World (it has a picture in CarTiles) is packed tighter: over a hundred of them would double the download.
+            if (p.Contains("/Packs/Vehicles/bl-") && System.IO.File.Exists("Assets/Resources/PocketPet/CarTiles/" + System.IO.Path.GetFileNameWithoutExtension(p).Substring(3) + ".png")) importer.meshCompression = ModelImporterMeshCompression.Medium;
+            if (p.Contains("-park")) { bool dot = p.Contains("-parkdot"); importer.isReadable = dot; importer.generateMeshLods &= !dot; importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.meshCompression = dot ? ModelImporterMeshCompression.Off : ModelImporterMeshCompression.Low; }   // cars that only stand there (ParkedCars)
             if (p.Contains("/bl-moto-")) { importer.isReadable = false; importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.meshCompression = ModelImporterMeshCompression.Medium; }
             if (p.Contains("/Packs/Guns/")) { importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.meshCompression = ModelImporterMeshCompression.Medium; }
+            if (p.Contains("/Packs/Suit/")) { importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.meshCompression = ModelImporterMeshCompression.Low; }
         }
 
         // Recorded engine loops: ADPCM keeps the loop points sample-exact (no Vorbis gap at the seam).
         void OnPreprocessAudio()
         {
             string at = assetPath.Replace('\\', '/');
+            if (at.Contains("/PocketPet/Radio/")) return;      // RadioImport
             if (at.Contains("/PocketPet/Places/"))
             {
                 // Minutes of stereo: kept packed in memory and unpacked as they play.
@@ -103,7 +112,8 @@ namespace PocketPet.EditorTools
             if (bump) { importer.textureType = TextureImporterType.NormalMap; importer.alphaIsTransparency = false; }
             importer.maxTextureSize = face ? 2048 : 1024;
             importer.mipmapEnabled = true; importer.filterMode = FilterMode.Trilinear; importer.anisoLevel = 4;
-            importer.wrapMode = path.Contains("/hair_") ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+            importer.wrapMode = path.Contains("/hair_") || path.EndsWith("/camo.png") ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+            if (path.EndsWith("/camo.png")) importer.sRGBTexture = false;     // how much of each print, not a color (Tools/people/camo.py)
             if (strands) { importer.mipMapsPreserveCoverage = path.Contains("/hair_"); importer.alphaTestReferenceValue = 0.4f; }
             var ios = importer.GetPlatformTextureSettings("iPhone");
             ios.overridden = true; ios.maxTextureSize = importer.maxTextureSize;

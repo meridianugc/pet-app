@@ -23,7 +23,7 @@ namespace PocketPet
         public readonly List<Job> Queue = new List<Job>();
         public Job Current => Queue.Count > 0 ? Queue[0] : null;
         public bool Driving;               // joystick mode
-        public Vector3 Head => transform.position + Vector3.up * (ParkingGarage.FootY + (Lying ? 0.9f : Sitting ? 1.45f : 2.0f));
+        public Vector3 Head => transform.position + Vector3.up * ((transform.position.y > 1.2f ? 0 : ParkingGarage.FootY) + (Lying ? 0.9f : Sitting ? 1.45f : 2.0f));
         public bool Sitting, Lying;
         public event System.Action<Job> Started, Finished;
         public float IdleTime;
@@ -88,8 +88,11 @@ namespace PocketPet
 
         static Act Stopped(Act a) => new Act { Name = a.Name, Pose = a.Pose, Minutes = 0 };
 
+        /// For the test tours: say in the log what cut a walk short.
+        public static bool TellStops;
+
         /// Drops everything at once (used by the screenshot tour).
-        public void ResetAll() { HopOff(); Queue.Clear(); path.Clear(); StandUp(); }
+        public void ResetAll() { if (TellStops && path.Count > 0) Debug.Log("WALK STOPPED at " + transform.position + "\n" + StackTraceUtility.ExtractStackTrace()); HopOff(); Queue.Clear(); path.Clear(); StandUp(); }
 
         public void CancelAll() { while (Queue.Count > 1) Queue.RemoveAt(1); if (Queue.Count == 1) Cancel(0); }
 
@@ -130,6 +133,21 @@ namespace PocketPet
         /// Straight there, whatever is in between (into and out of an elevator).
         public void StepTo(Vector3 target) { path.Clear(); path.Add(new Vector3(target.x, 0, target.z)); }
 
+        /// Times a script found no way round (the test tours read this).
+        public static int ThroughWalls;
+
+        /// The same, but round the walls if there's a way round them. How long the walk is.
+        public float StepRound(Vector3 target)
+        {
+            path.Clear(); tapped = byRoute = false; GridPath(HouseGrid.ToCell(transform.position), HouseGrid.ToCell(target), Flat(target));
+            if (path.Count == 0 || Flat(path[path.Count - 1] - target).magnitude > 2.5f) { ThroughWalls++; Debug.Log("No way round to " + target + " from " + transform.position); StepTo(target); return Flat(target - transform.position).magnitude; }
+            if (Flat(path[path.Count - 1] - target).magnitude > 0.05f) StepOn(target);
+            return Far(path);
+        }
+
+        /// Is there a wall of this room between you and there?
+        public bool WallTo(Vector3 target) => WallBetween(transform.position, target);
+
         /// ...and then on to here, round a corner of the stairs.
         public void StepOn(Vector3 target) => path.Add(new Vector3(target.x, 0, target.z));
 
@@ -144,6 +162,7 @@ namespace PocketPet
             path.Clear(); tapped = byRoute = false;
             // Up on a roof: straight across it, or not at all.
             if (Rooftops.On != null) { if (ClearTo(target)) path.Add(new Vector3(target.x, 0, target.z)); return; }
+            if (Vessel.Here != null) { var about = Vessel.Route(transform.position, new Vector3(target.x, 0, target.z)); if (about != null) { path.AddRange(about); byRoute = true; return; } }
             var g = Grid;
             var from = HouseGrid.ToCell(transform.position);
             var to = HouseGrid.ToCell(target);
@@ -252,7 +271,11 @@ namespace PocketPet
             return true;
         }
 
-        public void Place(Vector3 at, float yaw) { HopOff(); path.Clear(); transform.position = at; transform.rotation = Quaternion.Euler(0, yaw, 0); }
+        public void Place(Vector3 at, float yaw)
+        {
+            // Abroad you're kept flat on the map and lifted onto the level you were put on (SandFeet).
+            if (at.z < -5000 && at.y != 0 && Avatar.Player == transform && !Rooftops.Aloft && Basement.Here == null && Abroad.Hilly(at)) { Abroad.Feet = at.y; at.y = 0; }
+            HopOff(); path.Clear(); transform.position = at; transform.rotation = Quaternion.Euler(0, yaw, 0); }
 
         /// Walking somewhere by yourself, to something tapped.
         public bool OnPath => path.Count > 0;
@@ -287,6 +310,8 @@ namespace PocketPet
                             if (path.Count > 0) break;
                         }
                         triedPath = false;
+                        // Underground, nothing happens from the far side of a wall: what you do there can take you with it.
+                        if (life.Underground && !job.Thing.Dynamic && grid != null && grid != home.Grid && NoWay(job.Thing.Stand, life)) { life.Toast("There's no way over there from here.", true); Queue.RemoveAt(0); return; }
                         // Down in the street while you're on a roof: out of reach.
                         if (Rooftops.On != null && (Flat(transform.position) - Flat(job.Thing.Stand)).magnitude > 0.8f) { Queue.RemoveAt(0); return; }
                         var block = job.Act.Blocked?.Invoke(life.Save);
@@ -358,6 +383,9 @@ namespace PocketPet
         }
 
         bool triedPath;
+
+        /// You've walked as near as you can get, and it's still out of reach.
+        bool NoWay(Vector3 stand, Life life) { float far = (Flat(transform.position) - Flat(stand)).magnitude; return far > 3 || far > 1.2f && life.WallTo(stand); }
 
         /// Quick things (getting in the car, going through a door, buying, paying, opening an app)
         /// happen the moment you get there: no settling in, no progress bar.
@@ -515,6 +543,22 @@ namespace PocketPet
             var from = HouseGrid.ToCell(transform.position);
             var to = HouseGrid.ToCell(next + dir * 0.25f);
             bool inGrid = !InTown(next) && Rooftops.On == null;
+            // About a ship: only her own decks, stairs and walls count, and the ground's rules where a gangway ends. Her
+            // walls already keep your body clear, so a short look ahead does: stairs and doors aboard are narrow.
+            if (Vessel.Here != null && Rooftops.On == null)
+            {
+                const float Ahead = 0.1f; var at = transform.position;
+                bool Go(Vector3 to3)
+                {
+                    var d = to3 - at; d.y = 0; int n = Mathf.Max(1, Mathf.CeilToInt(d.magnitude / 0.08f));
+                    for (int i = 1; i <= n; i++) { var p = at + d * ((float)i / n); var w = Vessel.Walk(at, p); if (w == Vessel.Step.No || w == Vessel.Step.Ashore && !(InTown(p) ? Town.I == null || Town.I.StepOk(at, p) : Grid.Walkable(HouseGrid.ToCell(p)))) return false; }
+                    return true;
+                }
+                if (Go(next + dir * Ahead)) return step; var ox = new Vector3(step.x, 0, 0); var oz = new Vector3(0, 0, step.z); var on = Vector3.zero;
+                if (Go(at + ox + new Vector3(Mathf.Sign(step.x) * Ahead, 0, 0))) on += ox; if (Go(at + on + oz + new Vector3(0, 0, Mathf.Sign(step.z) * Ahead))) on += oz; return on;
+            }
+            // Onto a gangway from a naval pier.
+            if (inGrid && Vessel.Walk(transform.position, next + dir * 0.25f) == Vessel.Step.Fine) return step;
             if (!inGrid && Town.I != null)
             {
                 if (ClearTo(next + dir * 0.25f)) return step;
@@ -523,6 +567,15 @@ namespace PocketPet
                 if (ClearTo(transform.position + sx * 2 + new Vector3(Mathf.Sign(step.x) * 0.25f, 0, 0))) result += sx;
                 if (ClearTo(transform.position + sz * 2 + new Vector3(0, 0, Mathf.Sign(step.z) * 0.25f))) result += sz;
                 return result;
+            }
+            if (inGrid && Grid.Edges != null)
+            {
+                // Along the wall itself, not the tile it's on. Already too close (put down there): any way out will do.
+                const float Room = 0.24f; var at = transform.position; if (Grid.Stand(next, Room) || !Grid.Stand(at, Room - 0.02f) && Grid.Stand(next)) return step;
+                var ax = new Vector3(step.x, 0, 0); var az = new Vector3(0, 0, step.z); if (Grid.Stand(at + ax, Room)) return ax; if (Grid.Stand(at + az, Room)) return az;
+                // A wall that runs at a slant is a row of small steps, and its corners catch you: along it, whichever way is nearest to yours.
+                for (int turn = 15; turn < 90; turn += 15) for (int side = -1; side < 2; side += 2) { var by = Quaternion.Euler(0, turn * side, 0) * step * Mathf.Max(Mathf.Cos(turn * Mathf.Deg2Rad), 0.35f); if (Grid.Stand(at + by, Room)) return by; }
+                return Vector3.zero;
             }
             if (to == from || (Grid.Walkable(to) && !Grid.HasWall(from, to))) return step;
             {
@@ -541,6 +594,8 @@ namespace PocketPet
         /// Going over something: asked first, every frame. True while it's moving you; Carry is the run you come out of it with.
         public System.Func<float, bool> Leaper;
         public Vector3 Carry;
+        /// The same for Mover: the run you come out of a slide with.
+        public Vector3 MoverCarry;
         /// Off the ground: the legs belong to the jump, not to the walk, while you keep going and steering.
         public bool InAir;
         /// The way you're going, or facing if you're standing.
@@ -562,7 +617,7 @@ namespace PocketPet
         {
             float dt = Time.deltaTime;
             if (Leaper != null && Leaper(dt)) { path.Clear(); velocity = Carry; moveSpeed = velocity.magnitude; stillFor = 0; return; }
-            if (Mover != null && Mover(Driving ? driveInput : Vector3.zero, Run, dt)) { path.Clear(); velocity = Vector3.zero; moveSpeed = 0; return; }
+            if (Mover != null && Mover(Driving ? driveInput : Vector3.zero, Run, dt)) { path.Clear(); velocity = MoverCarry; moveSpeed = velocity.magnitude; MoverCarry = Vector3.zero; return; }
             if (Bike != null) { path.Clear(); velocity = Vector3.zero; moveSpeed = 0; if (!Bike.Held) Bike.Ride(Driving ? driveInput : Vector3.zero, Run, dt); return; }
             Vector3 step = Vector3.zero;
             bool stick = Driving && driveInput.sqrMagnitude > 0.0004f;
@@ -573,7 +628,8 @@ namespace PocketPet
                 float push = Mathf.Clamp01(driveInput.magnitude);
                 var want = stick ? driveInput.normalized * StickSpeed(push) : Vector3.zero;
                 // Speed up quickly, ease to a stop a touch faster; turning sharply sheds a little speed.
-                float rate = want.sqrMagnitude > velocity.sqrMagnitude ? 9f : 13f;
+                // Quick enough that you stop and turn where your thumb says, and quicker still where a step too far matters.
+                float rate = (want.sqrMagnitude > velocity.sqrMagnitude ? 14f : 20f) * (Rooftops.On != null ? 1.4f : 1);
                 velocity = Vector3.Lerp(velocity, want, 1 - Mathf.Exp(-dt * rate));
                 if (!stick && velocity.magnitude < 0.08f) velocity = Vector3.zero;
                 step = Slide(velocity * dt);
@@ -583,7 +639,7 @@ namespace PocketPet
                 moveSpeed = dt > 0 ? step.magnitude / dt : 0;
                 if (stick)
                 {
-                    float turnRate = Mathf.Lerp(18f, 11f, Mathf.InverseLerp(1f, 4f, velocity.magnitude));
+                    float turnRate = Mathf.Lerp(22f, 16f, Mathf.InverseLerp(1f, 4f, velocity.magnitude));
                     Turn(AimYaw ?? Quaternion.LookRotation(driveInput).eulerAngles.y, AimYaw.HasValue ? 16f : turnRate);
                 }
             }
@@ -664,6 +720,7 @@ namespace PocketPet
         void Footstep()
         {
             string surface = home.IsInside(transform.position) ? (home.RoomName(transform.position) == "Bedroom" ? "carpet" : "wood") : (transform.position.z < -7 || Mathf.Abs(transform.position.x - 5.5f) < 0.6f ? "concrete" : "grass");
+            if (!home.IsInside(transform.position) && Season.DeepAt(transform.position) > 0.22f && !Town.RoomAt(transform.position, out _, out _) && AirHouse.At(transform.position) == null) surface = "snow";
             var clip = Resources.Load<AudioClip>("PocketPet/Audio/footstep_" + surface + "_00" + Random.Range(0, 5));
             if (clip != null) feet.PlayOneShot(clip, 0.5f);
         }

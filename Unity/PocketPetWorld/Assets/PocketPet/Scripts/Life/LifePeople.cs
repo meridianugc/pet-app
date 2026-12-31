@@ -41,7 +41,7 @@ namespace PocketPet
         Townie dateWith; int dateSpot = -1; long dateUntil = -1;
         readonly Thing[] dateThings = new Thing[8];
         Townie replyFrom; float replyClock;
-        float scheduleClock;
+        float scheduleClock, placeShare; int placeAt;
         static readonly Color Pink = Shapes.Hex("#FF7FB0");
 
         static readonly Vector3 CafeAt = new Vector3(-73, 0, -41.5f);
@@ -344,12 +344,13 @@ namespace PocketPet
             if (townies.Count == 0) return;
             float dt = Speed == 0 ? 0 : Time.deltaTime;
 
-            scheduleClock -= Time.unscaledDeltaTime;
-            if (scheduleClock <= 0)
+            // Asking a faraway friend's Look would make them a body just to throw it away again, so ask Made first.
+            // Everybody gets looked at about once a second, a few a frame instead of all in the same one.
+            using (FrameParts.In("friends' places"))
             {
-                scheduleClock = 1;
-                foreach (var t in townies)
-                    if ((t.Mode == 0 || t.Mode == 3) && !TalkingTo(t) && !(t.Made && Scared.On(t.Look))) PlaceForNow(t, false);
+                void Place(Townie t) { if ((t.Mode == 0 || t.Mode == 3) && !TalkingTo(t) && !(t.Made && Scared.On(t.Look))) PlaceForNow(t, false); }
+                if (scheduleClock <= 0) { scheduleClock = 1; placeShare = 0; foreach (var t in townies) Place(t); }
+                else for (placeShare += Time.unscaledDeltaTime * townies.Count; placeShare >= 1; placeShare = Mathf.Min(placeShare - 1, 4)) Place(townies[placeAt = (placeAt + 1) % townies.Count]);
             }
 
             foreach (var t in townies)
@@ -407,7 +408,7 @@ namespace PocketPet
                 EndDate();
             }
 
-            UpdatePlates();
+            using (FrameParts.In("name plates")) UpdatePlates();
             if (replyClock > 0) replyClock -= Time.unscaledDeltaTime;
         }
 
@@ -497,7 +498,7 @@ namespace PocketPet
 
         static readonly string[] Jokes = { "Why don't eggs tell jokes? They'd crack up.", "I'm reading a book on gravity. Can't put it down.", "What do you call a sleeping dinosaur? A dino-snore!", "Why did the scarecrow win an award? Outstanding in his field." };
         static readonly string[] Compliments = { "I love your style!", "You have a great laugh.", "You always seem so calm.", "That color looks great on you." };
-        static string Pick(string[] a) => a[UnityEngine.Random.Range(0, a.Length)];
+        static string Pick(params string[] a) => a[UnityEngine.Random.Range(0, a.Length)];
 
         void Talk(Townie t, string name, float minutes, string line, Action done, int cost = 0)
         {
@@ -663,11 +664,12 @@ namespace PocketPet
             items.Add(("Flirt", "Romance  ·  better as friends first", true, () => Talk(t, "Flirt", 10, Pick(new[] { "Is it hot out here, or is it you?", "I was hoping I'd run into you.", "You look really nice today." }), () => Flirt(t))));
             items.Add(("Hug", b.friend >= 40 || b.dating ? "Friendship" : "Better as close friends", true, () => Talk(t, "Hug", 5, "Come here, you!", () => Hug(t))));
             items.Add(("Kiss", b.dating || b.partner ? "Romance" : "Date first", b.dating || b.partner, () => Talk(t, "Kiss", 4, "...", () => Kiss(t))));
-            items.Add(("Ask on a date", dateWith != null ? "A date is already planned" : "Coffee or a picnic", dateWith == null && !(guest == t), () => Talk(t, "Ask on a date", 6, "Want to go on a date with me?", () => AskDate(t))));
+            items.Add(("Ask on a date", dateWith != null || L.night >= 0 ? "A date is already planned" : "A concert, a road trip, the stars", dateWith == null && L.night < 0 && !(guest == t), () => Talk(t, "Ask on a date", 6, "Want to go on a date with me?", () => AskDate(t))));
             if (b.dating && !b.partner)
                 items.Add(("Ask to be partners", other != null ? "You're with " + other.P.First : b.dates < 3 || b.romance < 70 ? "After 3 dates and lots of romance" : "Make it official", other == null && b.dates >= 3 && b.romance >= 70, () => Talk(t, "Ask to be partners", 8, "Will you be my partner?", () => AskPartner(t))));
             if (b.dating || b.partner)
-                items.Add(("Break up", "Ends the romance", true, () => Talk(t, "Break up", 10, "We need to talk...", () => { b.dating = b.partner = false; b.romance = Mathf.Min(b.romance, 10); Bump(t, -25, 0, "I... okay. I understand."); })));
+                items.Add(("Break up", "Ends the romance", true, () => Talk(t, "Break up", 10, "We need to talk...", () => { LoveOver(t); b.dating = b.partner = false; b.romance = Mathf.Min(b.romance, 10); Bump(t, -25, 0, "I... okay. I understand."); })));
+            LoveItems(t, items);
             Tiles("Romance with " + p.First, items, 2);
         }
 
@@ -690,9 +692,11 @@ namespace PocketPet
 
         void AskDate(Townie t)
         {
-            var b = t.B;
-            if (b.romance < 20 || b.friend < 25) { Bump(t, 0, -2, b.friend < 25 ? "I don't know you that well yet." : "I like you... as a friend."); return; }
-            Reply(t, "I'd love to! Where should we go?");
+            if (t.B.romance >= 20 && t.B.friend >= 25) { Reply(t, "I'd love to! What did you have in mind?"); BigDates(t); } else Bump(t, 0, -2, t.B.friend < 25 ? "I don't know you that well yet." : "I like you... as a friend.");
+        }
+
+        void SmallDates(Townie t)
+        {
             var items = new List<(string, string, bool, Action)>();
             for (int i = 0; i < DateNames.Length; i++)
             {
@@ -801,6 +805,7 @@ namespace PocketPet
             var items = new List<(string, string, bool, Action)>();
             items.Add(("Compliment", "A kind word", true, () => Talk(t, "Compliment", 6, Pick(Compliments), () => Compliment(t))));
             items.Add(("Give flowers", "$15  ·  Friendship", CanBuy(Save, 15), () => Talk(t, "Give flowers", 6, "These made me think of you.", () => { Bump(t, 8 * Mult(t), b.romance >= 10 ? 5 : 0, "For me? They're beautiful!"); }, 15)));
+            if (PresentFor(t) is var gift && gift.HasValue) items.Insert(0, gift.Value);
             if (guest == t)
             {
                 items.Add(("Show off Mochi", Array.IndexOf(p.Likes, 2) >= 0 ? p.First + " loves dogs" : "Fun", true, () => Talk(t, "Show off Mochi", 15, "Mochi, show them your trick!", () => { Mochi.Trick(); Save[Need.Fun] += 15; Bump(t, (Array.IndexOf(p.Likes, 2) >= 0 ? 9 : 3) * Mult(t), 0, Array.IndexOf(p.Likes, 2) >= 0 ? "Oh my gosh, I love this dog!" : "Ha, cute."); })));
@@ -839,6 +844,7 @@ namespace PocketPet
             var partner = townies.Find(t => t.B.partner);
             var intro = townies.FindAll(t => !t.B.met && (t.P.Id == "june" || t.P.Id == "maya"));
             var friends = townies.FindAll(t => t.B.met && t.B.friend >= 15);
+            if (PartnerIn) partner = null; friends.RemoveAll(t => PartnerIn && t.B.partner);      // they live here
             if (partner != null && rng.NextDouble() < 0.7) who = partner;
             else if (Save.day >= 2 && intro.Count > 0 && rng.NextDouble() < 0.6) who = intro[rng.Next(intro.Count)];
             else if (friends.Count > 0 && rng.NextDouble() < 0.45) who = friends[rng.Next(friends.Count)];

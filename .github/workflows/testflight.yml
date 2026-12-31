@@ -30,6 +30,10 @@ on:
         description: "With from_run: put this branch's phone plugins (Assets/Plugins/iOS) in that game before compiling it"
         type: boolean
         default: false
+      skip_walls:
+        description: "Upload although the invisible-wall scans haven't passed (only for an urgent crash fix)"
+        type: boolean
+        default: false
       sign_test:
         description: "Only sign a tiny stand-in app, to see whether Apple grants the higher memory limit"
         type: boolean
@@ -47,9 +51,22 @@ jobs:
       target: device
     secrets: inherit
 
+  # Nothing invisible may stop the player: the last wall scans on this branch must have passed.
+  walls:
+    if: inputs.upload && !inputs.sign_test && !inputs.skip_walls
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: Tools/walls
+      - run: bash Tools/walls/check.sh
+
   upload:
-    needs: unity
-    if: ${{ !cancelled() && !inputs.sign_test && (needs.unity.result == 'success' || (inputs.from_run != '' && needs.unity.result == 'skipped')) }}
+    needs: [unity, walls]
+    if: ${{ !cancelled() && !inputs.sign_test && needs.walls.result != 'failure' && (needs.unity.result == 'success' || (inputs.from_run != '' && needs.unity.result == 'skipped')) }}
     runs-on: ${{ inputs.mac || 'macos-15' }}
     timeout-minutes: 75
     steps:
@@ -102,6 +119,8 @@ jobs:
             /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 2.0.0" "$WIDGET"
           fi
           echo "Build number $BUILD_NUMBER"
+          # Where the engine looks for the game's data: the app itself, unless something names another bundle.
+          grep -rnE "DataBundle|bundleWithIdentifier" "$RUNNER_TEMP/game/PocketPet/Classes" "$RUNNER_TEMP/game/PocketPet/MainApp" "$RUNNER_TEMP/game/PocketPet/UnityFramework" --include=*.mm --include=*.h --include=*.m | cut -c1-220 | sed "s|$RUNNER_TEMP/game/PocketPet/||" || true
           # Left alone, Unity holds a hot phone to 30 frames a second.
           THERMAL="$RUNNER_TEMP/game/PocketPet/Classes/UnityAppController+Thermal.mm"
           if [ -f "$THERMAL" ] && ! grep -q "Pocket Pet paces itself" "$THERMAL"; then
@@ -186,6 +205,12 @@ jobs:
           KEY: ${{ secrets.ASC_KEY_ID }}
           ISSUER: ${{ secrets.ASC_ISSUER_ID }}
         run: bash Config/sign_and_check.sh "$RUNNER_TEMP/PocketPet.xcarchive"
+
+      - name: How big the finished app is, and its biggest files (zipped, unpacked)
+        continue-on-error: true
+        run: |
+          I=$(ls "$RUNNER_TEMP"/check/*.ipa | head -1); ls -l "$I" | awk '{printf "APP SIZE %.1f MB\n", $5/1048576}'
+          unzip -v "$I" | awk '$1 ~ /^[0-9]+$/ && NF >= 8 {printf "APP FILE %.1f of %.1f MB %s\n", $3/1048576, $1/1048576, $8}' | sort -k3 -rn | head -25
 
       - name: Upload to App Store Connect
         if: inputs.upload

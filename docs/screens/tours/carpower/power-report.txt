@@ -1,0 +1,111 @@
+ok     0 Brook Wagon | stock 130 hp  ·  140 lb-ft, 0-60 10.2s, top 112 mph, quarter 18.0 at 81 | everything 341 hp  ·  341 lb-ft, 0-60 4.2s, top 149 mph, quarter 12.4 at 118
+ok     1 Vela Hatch GT | stock 228 hp  ·  258 lb-ft, 0-60 6.0s, top 150 mph, quarter 14.5 at 101 | everything 566 hp  ·  596 lb-ft, 0-60 2.9s, top 197 mph, quarter 10.4 at 143
+ok     2 Kestrel Ridge SUV | stock 295 hp  ·  263 lb-ft, 0-60 7.2s, top 124 mph, quarter 15.7 at 92 | everything 708 hp  ·  588 lb-ft, 0-60 3.2s, top 161 mph, quarter 11.1 at 129
+ok     3 Arden Luxe | stock 335 hp  ·  332 lb-ft, 0-60 5.0s, top 155 mph, quarter 13.6 at 104 | everything 789 hp  ·  729 lb-ft, 0-60 2.2s, top 202 mph, quarter 9.7 at 146
+ok     4 Torro Hauler | stock 325 hp  ·  400 lb-ft, 0-60 6.4s, top 107 mph, quarter 15.0 at 94 | everything 769 hp  ·  882 lb-ft, 0-60 2.8s, top 139 mph, quarter 10.7 at 132
+ok     5 Solis Comet | stock 394 hp  ·  309 lb-ft, 0-60 4.2s, top 183 mph, quarter 12.3 at 120 | everything 904 hp  ·  662 lb-ft, 0-60 2.1s, top 238 mph, quarter 9.0 at 164
+ok     6 Vela Sprint | stock 382 hp  ·  368 lb-ft, 0-60 4.1s, top 155 mph, quarter 12.4 at 118 | everything 881 hp  ·  792 lb-ft, 0-60 2.1s, top 202 mph, quarter 9.1 at 162
+ok     7 Corsa Spyder | stock 265 hp  ·  229 lb-ft, 0-60 5.4s, top 164 mph, quarter 13.8 at 107 | everything 646 hp  ·  519 lb-ft, 0-60 2.5s, top 214 mph, quarter 9.7 at 151
+ok     8 Hammer V8 | stock 435 hp  ·  400 lb-ft, 0-60 4.5s, top 155 mph, quarter 12.6 at 118 | everything 980 hp  ·  843 lb-ft, 0-60 2.2s, top 202 mph, quarter 9.1 at 162
+ok     9 Hammer V8 GT | stock 460 hp  ·  420 lb-ft, 0-60 4.3s, top 163 mph, quarter 12.4 at 120 | everything 1,026 hp  ·  876 lb-ft, 0-60 2.1s, top 212 mph, quarter 9.0 at 164
+ok     10 Torro Trail | stock 285 hp  ·  260 lb-ft, 0-60 7.6s, top 106 mph, quarter 16.0 at 92 | everything 688 hp  ·  584 lb-ft, 0-60 3.4s, top 138 mph, quarter 11.3 at 129
+ok     11 Sandline Rattler | stock 181 hp  ·  120 lb-ft, 0-60 4.6s, top 83 mph, quarter 14.0 at 83 | everything 461 hp  ·  284 lb-ft, 0-60 2.1s, top 109 mph, quarter 10.4 at 109
+ok     12 Kaze R-Spec GT | stock 400 hp  ·  360 lb-ft, 0-60 4.6s, top 168 mph, quarter 12.9 at 115 | everything 915 hp  ·  769 lb-ft, 0-60 2.2s, top 218 mph, quarter 9.3 at 158
+ok     13 Ford Mustang Dark Horse | stock 500 hp  ·  418 lb-ft, 0-60 4.1s, top 166 mph, quarter 12.2 at 121 | everything 1,098 hp  ·  859 lb-ft, 0-60 2.1s, top 216 mph, quarter 9.0 at 165
+ok     14 Subaru WRX STI | stock 310 hp  ·  290 lb-ft, 0-60 5.0s, top 159 mph, quarter 13.6 at 106 | everything 739 hp  ·  644 lb-ft, 0-60 2.3s, top 207 mph, quarter 9.6 at 148
+ok     15 Nissan 370Z | stock 332 hp  ·  270 lb-ft, 0-60 4.9s, top 155 mph, quarter 13.2 at 112 | everything 783 hp  ·  594 lb-ft, 0-60 2.3s, top 202 mph, quarter 9.4 at 156
+ok     16 McLaren 720S | stock 710 hp  ·  568 lb-ft, 0-60 2.7s, top 212 mph, quarter 10.1 at 145 | everything 1,448 hp  ·  1,089 lb-ft, 0-60 2.1s, top 275 mph, quarter 8.5 at 186
+ok     17 Toyota Supra RZ | stock 320 hp  ·  315 lb-ft, 0-60 4.8s, top 155 mph, quarter 13.2 at 111 | everything 759 hp  ·  696 lb-ft, 0-60 2.2s, top 202 mph, quarter 9.4 at 155
+ok     18 Nissan Skyline GT-R R34 | stock 276 hp  ·  289 lb-ft, 0-60 4.9s, top 156 mph, quarter 13.6 at 103 | everything 669 hp  ·  652 lb-ft, 0-60 2.1s, top 203 mph, quarter 9.6 at 144
+ok     19 Mazda RX-7 FD | stock 255 hp  ·  217 lb-ft, 0-60 5.1s, top 156 mph, quarter 13.6 at 107 | everything 625 hp  ·  495 lb-ft, 0-60 2.3s, top 204 mph, quarter 9.6 at 151
+ok     20 Honda NSX | stock 290 hp  ·  224 lb-ft, 0-60 4.8s, top 175 mph, quarter 13.2 at 110 | everything 698 hp  ·  502 lb-ft, 0-60 2.2s, top 228 mph, quarter 9.4 at 154
+ok     21 Nissan Silvia S15 | stock 247 hp  ·  203 lb-ft, 0-60 5.6s, top 149 mph, quarter 14.0 at 105 | everything 607 hp  ·  464 lb-ft, 0-60 2.6s, top 195 mph, quarter 9.9 at 148
+ok     22 Mitsubishi Lancer Evolution IX | stock 286 hp  ·  289 lb-ft, 0-60 4.6s, top 157 mph, quarter 13.3 at 105 | everything 690 hp  ·  649 lb-ft, 0-60 2.0s, top 204 mph, quarter 9.4 at 148
+ok     23 Honda S2000 | stock 240 hp  ·  162 lb-ft, 0-60 5.5s, top 149 mph, quarter 14.0 at 103 | everything 592 hp  ·  372 lb-ft, 0-60 2.4s, top 195 mph, quarter 9.9 at 146
+ok     24 Toyota Sprinter Trueno AE86 | stock 128 hp  ·  110 lb-ft, 0-60 8.2s, top 124 mph, quarter 16.5 at 90 | everything 336 hp  ·  268 lb-ft, 0-60 3.5s, top 165 mph, quarter 11.3 at 130
+ok     25 Dodge Charger R/T 1969 | stock 375 hp  ·  480 lb-ft, 0-60 6.1s, top 130 mph, quarter 14.4 at 103 | everything 867 hp  ·  1,036 lb-ft, 0-60 3.0s, top 169 mph, quarter 10.3 at 142
+ok     26 Shelby GT500 1967 | stock 355 hp  ·  420 lb-ft, 0-60 6.2s, top 132 mph, quarter 14.5 at 104 | everything 829 hp  ·  914 lb-ft, 0-60 3.0s, top 172 mph, quarter 10.3 at 144
+ok     27 Chevrolet Camaro Z/28 1969 | stock 290 hp  ·  290 lb-ft, 0-60 6.9s, top 133 mph, quarter 15.2 at 100 | everything 698 hp  ·  650 lb-ft, 0-60 3.3s, top 173 mph, quarter 10.7 at 141
+ok     28 Dodge Challenger SRT Demon 170 | stock 1,025 hp  ·  945 lb-ft, 0-60 1.9s, top 215 mph, quarter 9.2 at 151 | everything 1,916 hp  ·  1,670 lb-ft, 0-60 1.6s, top 270 mph, quarter 7.7 at 190
+ok     29 Dodge Viper GTS | stock 450 hp  ·  490 lb-ft, 0-60 4.0s, top 185 mph, quarter 12.0 at 123 | everything 1,008 hp  ·  1,026 lb-ft, 0-60 2.1s, top 241 mph, quarter 8.8 at 168
+ok     30 Chevrolet Corvette Z06 | stock 670 hp  ·  460 lb-ft, 0-60 2.6s, top 195 mph, quarter 10.4 at 136 | everything 1,384 hp  ·  893 lb-ft, 0-60 2.1s, top 254 mph, quarter 8.7 at 175
+ok     31 Ford GT | stock 550 hp  ·  500 lb-ft, 0-60 3.5s, top 205 mph, quarter 11.3 at 131 | everything 1,185 hp  ·  1,009 lb-ft, 0-60 2.1s, top 267 mph, quarter 8.7 at 175
+ok     32 Shelby Cobra 427 | stock 425 hp  ·  480 lb-ft, 0-60 4.2s, top 164 mph, quarter 12.0 at 125 | everything 962 hp  ·  1,015 lb-ft, 0-60 2.1s, top 213 mph, quarter 8.7 at 172
+ok     33 Porsche 911 GT3 RS | stock 518 hp  ·  342 lb-ft, 0-60 3.0s, top 184 mph, quarter 11.0 at 129 | everything 1,130 hp  ·  698 lb-ft, 0-60 2.1s, top 239 mph, quarter 8.9 at 169
+ok     34 BMW M3 GTR | stock 375 hp  ·  288 lb-ft, 0-60 4.5s, top 183 mph, quarter 12.6 at 119 | everything 867 hp  ·  622 lb-ft, 0-60 2.2s, top 238 mph, quarter 9.0 at 165
+ok     35 Mercedes-Benz 300 SL Gullwing | stock 215 hp  ·  203 lb-ft, 0-60 8.2s, top 155 mph, quarter 16.2 at 98 | everything 538 hp  ·  472 lb-ft, 0-60 3.8s, top 203 mph, quarter 11.3 at 140
+ok     36 Audi Sport quattro S1 | stock 302 hp  ·  258 lb-ft, 0-60 4.7s, top 155 mph, quarter 13.2 at 109 | everything 723 hp  ·  575 lb-ft, 0-60 2.2s, top 202 mph, quarter 9.4 at 153
+ok     37 Ferrari F40 | stock 471 hp  ·  426 lb-ft, 0-60 4.0s, top 201 mph, quarter 11.8 at 129 | everything 1,046 hp  ·  885 lb-ft, 0-60 2.1s, top 261 mph, quarter 8.7 at 175
+ok     38 Lamborghini Countach LP5000 QV | stock 449 hp  ·  369 lb-ft, 0-60 4.9s, top 183 mph, quarter 12.9 at 121 | everything 1,006 hp  ·  773 lb-ft, 0-60 2.5s, top 238 mph, quarter 9.3 at 165
+ok     39 Lamborghini Aventador SVJ | stock 759 hp  ·  531 lb-ft, 0-60 2.6s, top 217 mph, quarter 10.3 at 139 | everything 1,525 hp  ·  1,004 lb-ft, 0-60 1.8s, top 280 mph, quarter 8.3 at 180
+ok     40 Bugatti Chiron | stock 1,479 hp  ·  1,180 lb-ft, 0-60 2.4s, top 261 mph, quarter 9.2 at 165 | everything 2,520 hp  ·  1,913 lb-ft, 0-60 1.8s, top 332 mph, quarter 7.8 at 202
+Mustang with only Turbo: 774 hp  ·  647 lb-ft, 0-60 3.2s, top 196 mph, quarter 10.7 at 140, stops 14.6, grip 1.10
+Mustang with only Supercharger: 724 hp  ·  605 lb-ft, 0-60 3.3s, top 191 mph, quarter 10.9 at 137, stops 14.6, grip 1.10
+Mustang with only Camshaft: 545 hp  ·  444 lb-ft, 0-60 3.9s, top 171 mph, quarter 11.9 at 125, stops 14.6, grip 1.10
+Mustang with only Cold air intake: 520 hp  ·  430 lb-ft, 0-60 4.0s, top 168 mph, quarter 12.1 at 123, stops 14.6, grip 1.10
+Mustang with only Exhaust: 530 hp  ·  435 lb-ft, 0-60 4.0s, top 169 mph, quarter 12.0 at 124, stops 14.6, grip 1.10
+Mustang with only Internals: 530 hp  ·  435 lb-ft, 0-60 4.0s, top 169 mph, quarter 12.0 at 124, stops 14.6, grip 1.10
+Mustang with only ECU tune: 550 hp  ·  447 lb-ft, 0-60 3.9s, top 196 mph, quarter 11.9 at 125, stops 14.6, grip 1.10
+Mustang with only Transmission: 500 hp  ·  418 lb-ft, 0-60 3.9s, top 166 mph, quarter 12.0 at 123, stops 14.6, grip 1.10
+Mustang with only Suspension: 500 hp  ·  418 lb-ft, 0-60 4.1s, top 166 mph, quarter 12.2 at 121, stops 15.6, grip 1.34
+Mustang with only Tires: 500 hp  ·  418 lb-ft, 0-60 3.6s, top 166 mph, quarter 11.8 at 122, stops 17.0, grip 1.37
+Mustang with only Brakes: 500 hp  ·  418 lb-ft, 0-60 4.1s, top 166 mph, quarter 12.2 at 121, stops 17.2, grip 1.10
+Mustang with only Lightweight: 500 hp  ·  418 lb-ft, 0-60 3.8s, top 166 mph, quarter 11.8 at 124, stops 16.2, grip 1.19
+Phantom: 1,160 hp  ·  940 lb-ft, 0-60 2.5s, top 249 mph, quarter 9.2 at 169
+ok     Mustang Dark Horse stock: 0-60 driven in 4.13, worked out 4.10
+ok     Mustang Dark Horse stock: top 166 mph; from 158 it climbs to 165, from 171 it falls to 166
+       Mustang Dark Horse stock (rwd): in a bend it pulls 1.51 g on the gas, 1.35 g off it
+       Mustang Dark Horse stock: stops from 60 in 76 ft
+ok     Mustang Dark Horse with everything: 0-60 driven in 2.27, worked out 2.13
+ok     Mustang Dark Horse with everything: top 216 mph; from 205 it climbs to 216, from 222 it falls to 216
+       Mustang Dark Horse with everything (rwd): in a bend it pulls 2.01 g on the gas, 1.73 g off it
+       Mustang Dark Horse with everything: stops from 60 in 50 ft
+ok     Countach LP5000 QV stock: 0-60 driven in 5.03, worked out 4.90
+ok     Countach LP5000 QV stock: top 183 mph; from 174 it climbs to 176, from 188 it falls to 187
+       Countach LP5000 QV stock (rwd): in a bend it pulls 1.36 g on the gas, 1.22 g off it
+       Countach LP5000 QV stock: stops from 60 in 103 ft
+ok     Countach LP5000 QV with everything: 0-60 driven in 2.58, worked out 2.45
+ok     Countach LP5000 QV with everything: top 238 mph; from 226 it climbs to 233, from 245 it falls to 238
+       Countach LP5000 QV with everything (rwd): in a bend it pulls 1.78 g on the gas, 1.54 g off it
+       Countach LP5000 QV with everything: stops from 60 in 50 ft
+ok     Chiron stock: 0-60 driven in 2.53, worked out 2.40
+ok     Chiron stock: top 261 mph; from 248 it climbs to 255, from 269 it falls to 261
+       Chiron stock (awd): in a bend it pulls 1.38 g on the gas, 1.38 g off it
+       Chiron stock: stops from 60 in 82 ft
+ok     Chiron with everything: 0-60 driven in 1.90, worked out 1.78
+ok     Chiron with everything: top 332 mph; from 315 it climbs to 321, from 342 it falls to 337
+       Chiron with everything (awd): in a bend it pulls 1.71 g on the gas, 1.71 g off it
+       Chiron with everything: stops from 60 in 51 ft
+ok     Wagon stock: 0-60 driven in 10.35, worked out 10.19
+ok     Wagon stock: top 112 mph; from 106 it climbs to 108, from 115 it falls to 115
+       Wagon stock (fwd): in a bend it pulls 0.88 g on the gas, 0.95 g off it
+       Wagon stock: stops from 60 in 109 ft
+ok     Wagon with everything: 0-60 driven in 4.35, worked out 4.20
+ok     Wagon with everything: top 149 mph; from 141 it climbs to 147, from 153 it falls to 149
+       Wagon with everything (fwd): in a bend it pulls 1.11 g on the gas, 1.26 g off it
+       Wagon with everything: stops from 60 in 52 ft
+ok     Hatch GT stock: 0-60 driven in 6.15, worked out 5.99
+ok     Hatch GT stock: top 150 mph; from 143 it climbs to 144, from 155 it falls to 154
+       Hatch GT stock (fwd): in a bend it pulls 1.02 g on the gas, 1.12 g off it
+       Hatch GT stock: stops from 60 in 92 ft
+ok     Hatch GT with everything: 0-60 driven in 3.07, worked out 2.94
+ok     Hatch GT with everything: top 197 mph; from 187 it climbs to 194, from 202 it falls to 196
+       Hatch GT with everything (fwd): in a bend it pulls 1.23 g on the gas, 1.44 g off it
+       Hatch GT with everything: stops from 60 in 51 ft
+ok     WRX STI stock: 0-60 driven in 5.13, worked out 4.99
+ok     WRX STI stock: top 159 mph; from 151 it climbs to 153, from 164 it falls to 163
+       WRX STI stock (awd): in a bend it pulls 1.14 g on the gas, 1.15 g off it
+       WRX STI stock: stops from 60 in 87 ft
+ok     WRX STI with everything: 0-60 driven in 2.40, worked out 2.27
+ok     WRX STI with everything: top 207 mph; from 196 it climbs to 203, from 213 it falls to 207
+       WRX STI with everything (awd): in a bend it pulls 1.34 g on the gas, 1.43 g off it
+       WRX STI with everything: stops from 60 in 50 ft
+ok     Sprinter Trueno AE86 stock: 0-60 driven in 8.42, worked out 8.19
+ok     Sprinter Trueno AE86 stock: top 124 mph; from 118 it climbs to 119, from 128 it falls to 127
+       Sprinter Trueno AE86 stock (rwd): in a bend it pulls 1.05 g on the gas, 1.00 g off it
+       Sprinter Trueno AE86 stock: stops from 60 in 111 ft
+ok     Sprinter Trueno AE86 with everything: 0-60 driven in 3.67, worked out 3.53
+ok     Sprinter Trueno AE86 with everything: top 165 mph; from 156 it climbs to 164, from 170 it falls to 165
+       Sprinter Trueno AE86 with everything (rwd): in a bend it pulls 1.55 g on the gas, 1.28 g off it
+       Sprinter Trueno AE86 with everything: stops from 60 in 48 ft
+wrong: 0

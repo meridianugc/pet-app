@@ -23,10 +23,10 @@ namespace PocketPet
                 w.FinishBuilding();
                 return w;
             }
-            return Start(key, false);
+            return StartRoom(key, false);
         }
 
-        Workplace Start(string key, bool slowly)
+        Workplace StartRoom(string key, bool slowly)
         {
             if (key.StartsWith("biz:"))
             {
@@ -42,7 +42,7 @@ namespace PocketPet
             }
             if (key.StartsWith("job:")) return Workplace.Build(transform, key.Substring(4), JobSpot(key.Substring(4)), slowly);
             if (key.StartsWith("home:")) { Workplace.NextHome = HomeOf(key.Substring(5)); return Workplace.Build(transform, "residence", HomeRoomAt, slowly); }
-            if (key.StartsWith("house:")) { int i = int.Parse(key.Substring(6)); var l = Locals.All.Find(x => x.Index == i); Workplace.NextHouse = Mathf.FloorToInt(Roll(i, 20) * 11.99f); Workplace.NextWealth = JobAt(l).Wealth; Workplace.NextDark = false; return Workplace.Build(transform, "house", HouseAt, slowly); }
+            if (key.StartsWith("house:")) { int i = int.Parse(key.Substring(6)); var l = FolkAt(i); Workplace.NextHouse = Mathf.FloorToInt(Roll(i, 20) * 11.99f); Workplace.NextWealth = JobAt(l).Wealth; Workplace.NextDark = false; return Workplace.Build(transform, "house", HouseAt, slowly); }
             switch (key)
             {
                 case "lockup": return Workplace.Build(transform, "lockup", new Vector3(700, 0, 90), slowly);
@@ -96,7 +96,7 @@ namespace PocketPet
                 var (key, away) = outside ? NearestDoor(You.transform.position) : (null, float.MaxValue);
                 // Too far now, or another door is closer: let this one go.
                 if (warm != null && (away > WarmUntil || key != warmKey && away < WarmFrom)) { TakeDown(ref warm); warmKey = null; }
-                if (warm == null && away < WarmFrom && !(InCar && MyCar != null && Mathf.Abs(MyCar.Speed) > 6)) { warmKey = key; warm = Start(key, true); return; }
+                if (warm == null && away < WarmFrom && !(InCar && MyCar != null && Mathf.Abs(MyCar.Speed) > 6)) { warmKey = key; warm = StartRoom(key, true); return; }
             }
             if (warm == null || !warm.Unfinished) return;
             var clock = Stopwatch.StartNew(); double room = Time.unscaledDeltaTime > 0.019f ? 2 : 4;

@@ -18,11 +18,11 @@ namespace PocketPet
         const float SpinTime = 1.3f;
 
         /// More engine than the tires can use: 0 for a stock car, 1 and up for a dragster on drift tires.
-        public static float WildOf(Model m) => Mathf.Clamp01((m.Accel / 13f - 1) / 2.2f) / (m.Drift * m.Drift);
+        public static float WildOf(Model m) => Mathf.Clamp01((m.SlideAccel / 13f - 1) / 2.2f) / (m.Drift * m.Drift);
         /// Past this many degrees the car starts to come around on you.
         public static float SpinAngle(Model m) => 30 + 27 * m.Drift;
         /// The slick surface only takes so much power, so a big build is a little quicker here, not a rocket.
-        float SlickPull => Mathf.Min(Spec.Accel, 10) + Mathf.Max(0, Spec.Accel - 10) * 0.12f;
+        float SlickPull => Mathf.Min(Spec.SlideAccel, 10) + Mathf.Max(0, Spec.SlideAccel - 10) * 0.12f;
 
         /// Grip while sliding: gas breaks the back end loose, lifting lets it bite.
         public static float SlideGrip(Model m, float gas) => 0.95f / m.Drift * (1.3f - 0.42f * gas);
@@ -83,8 +83,8 @@ namespace PocketPet
             bool on = (AiSlip != 0 || Park && !OffTrack) && Mathf.Abs(Slip) > 12 && Mathf.Abs(Speed) > 4;
             // Out on the road: sliding, standing on the brakes, or knocked sideways. Not on sand, snow or soaked roads.
             if (!on && (Weighty || Loose))
-                on = (Loose ? Mathf.Abs(Vector3.Dot(knock, transform.right)) > 2 : HardBraking || Mathf.Abs(Slip) > 10 && Mathf.Abs(Speed) > 5)
-                    && !Airborne && Surf.Wet < 0.5f && !Dunes.OnSand(transform.position) && !Mtn.Snowy(transform.position);
+                on = (Loose ? Mathf.Abs(Vector3.Dot(knock, transform.right)) > 2 : HardBraking || Spin > 0.45f || Mathf.Abs(Slip) > 10 && Mathf.Abs(Speed) > 5)
+                    && !Airborne && Surf.Wet < 0.5f && !Dunes.OnSand(transform.position) && !Mtn.Snowy(transform.position) && Season.DeepAt(transform.position) < 0.15f;
             if (rubberL == null)
             {
                 if (!on) return;

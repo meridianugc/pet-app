@@ -1,0 +1,27 @@
+ok    A concert in the park: it's a date
+ok    A concert in the park: it's all there: (-92.0, 0.0, -28.0)
+ok    A concert in the park: it starts: (-92.4, 0.0, -28.1), trust 70
+ok    A concert in the park: over, and it counted: hits 16, romance 100
+ok    A concert in the park: standing on something: (-92.4, 0.0, -28.1), trust 77
+ok    Stargazing: it's a date
+ok    Stargazing: it's all there: (-940.0, 42.1, 357.0)
+ok    Stargazing: it starts: (-939.9, 42.0, 356.6), trust 77
+ok    Stargazing: over, and it counted: hits 0, romance 100
+ok    Stargazing: standing on something: (-938.7, 42.0, 356.6), trust 84
+ok    A cooking class: it's a date
+ok    A cooking class: it's all there: (430.0, 0.0, -640.0)
+ok    A cooking class: it starts: (430.4, 0.0, -639.8), trust 84
+ok    A cooking class: over, and it counted: hits 0, romance 100
+ok    A cooking class: standing on something: (430.4, 0.0, -639.2), trust 91
+ok    A helicopter over the bay: it's a date
+ok    A helicopter over the bay: it's all there: (706.8, 0.0, -672.2)
+ok    A helicopter over the bay: it starts: (705.6, 0.0, -672.2), trust 91
+ok    A helicopter over the bay: over, and it counted: hits 0, romance 100
+ok    A helicopter over the bay: standing on something: (706.8, 0.0, -672.2), trust 98
+ok    A road trip: it's a date
+ok    trip: by the car
+ok    trip: in the car
+ok    trip: at the lookout: (-627.6, 17.6, 209.5)
+ok    A road trip: over, and it counted: hits 0, romance 100
+ok    A road trip: standing on something: (-627.3, 17.5, 196.7), trust 100
+ALL GOOD

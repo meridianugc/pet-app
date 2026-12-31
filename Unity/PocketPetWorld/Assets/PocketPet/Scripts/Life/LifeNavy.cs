@@ -20,12 +20,12 @@ namespace PocketPet
         {
             get
             {
-                if (fleetMap == null) fleetMap = Workplace.Build(transform, "fleet", new Vector3(6000, 0, 200));
+                if (fleetMap == null) { fleetMap = Workplace.Build(transform, "fleet", new Vector3(6000, 0, 200)); PocketPet.Town.MoorNavy(fleetMap.transform, fleetMap.DestroyerBerth, fleetMap.PatrolBerth1, fleetMap.PatrolBerth2, fleetMap.SubBerth); }
                 return fleetMap;
             }
         }
-        bool AtSea => RouteGroup == "navy";
-        bool OnSub => Save.armyRoute == "subcrew";
+        bool AtSea => !OnContract && RouteGroup == "navy";
+        bool OnSub => !OnContract && Save.armyRoute == "subcrew";
         string Skipper => OnSub ? "XO Park" : "Cmdr. Reyes";
 
         readonly List<Rig3> ships = new List<Rig3>();
@@ -1150,6 +1150,8 @@ namespace PocketPet
         {
             if (!Deployed || deployMap != fleetMap || fleetMap == null) return;
             float dt = Time.deltaTime;
+            // Between missions the ships at the piers are ones you can walk about on.
+            PocketPet.Town.NavyAlongside(ships.Count == 0); PocketPet.Town.ShipLod(Rig.Cam.transform.position);
             if (ships.Count == 0) return;
             ShipTick(dt);
             ShipsTick(dt);

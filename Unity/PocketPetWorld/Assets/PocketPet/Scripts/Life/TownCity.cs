@@ -62,7 +62,7 @@ namespace PocketPet
                     if (s1 - s0 < 2) continue;
                     foreach (var (f0, f1) in FlatParts(r, s0, s1))
                     {
-                        if (f1 - f0 < 0.5f) continue;
+                        if (f1 - f0 < 0.5f || r.Mountain) continue;     // up there the road is on the mountainside, and has no divider
                         var c = r.Horizontal ? V((f0 + f1) / 2, 0.4f, r.At) : V(r.At, 0.4f, (f0 + f1) / 2);
                         Shapes.Box(root, c, r.Horizontal ? V(f1 - f0, 0.8f, 0.5f) : V(0.5f, 0.8f, f1 - f0), Jersey, "Divider");
                         AddGroundMedian(r, f0, f1, 0.25f, r.Horizontal ? new Rect(f0, r.At - 0.3f, f1 - f0, 0.6f) : new Rect(r.At - 0.3f, f0, 0.6f, f1 - f0));
@@ -223,7 +223,7 @@ namespace PocketPet
                 HQBays.Add(V(x, 0, bayZ));
                 // Parked cruisers in some bays.
                 if (i % 3 == 1)
-                    Catalog.Spawn(parent, new[] { "police", "sedan" }, V(x, 0, bayZ), 180, V(2.0f, 0, 4.3f), true, "Parked cruiser");
+                    ParkedCars.Put("bl-police", V(x, 0.03f, bayZ), 180, "#1E2A50");
             }
             HQGate = V(inner.center.x, 0, inner.yMax + 1);
             Town.Sign(V(inner.xMax - 3, 2.2f, inner.yMax - 1), 0, "POLICE ONLY", "#1E2A50", 2.6f, 0.6f, parent);
@@ -292,9 +292,12 @@ namespace PocketPet
             }
             if (cityHall)
             {
-                CityHall(c.x, r.yMax - 7, parent);
+                CityHall(c.x, r.yMax - 7, parent); HallFront = V(c.x, 0, r.yMax - 7);
             }
         }
+
+        /// The middle of City Hall. Its steps go down toward -z.
+        public static Vector3 HallFront;
 
         /// City Hall: steps up to a row of columns under a pediment, two wings of tall windows, and a
         /// green copper dome on a ring of smaller columns.
@@ -382,7 +385,7 @@ namespace PocketPet
         /// Shows close blocks in full and far ones as simple shapes.
         public void CityLod(Vector3 cam)
         {
-            jumped = (cam - lodAt).sqrMagnitude > 45 * 45; lodAt = cam;
+            jumped = !PocketPet.Place.Gentle && (cam - lodAt).sqrMagnitude > 45 * 45; lodAt = cam;
             StreetLod(cam);
             foreach (var b in CityBlocks)
             {

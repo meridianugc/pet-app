@@ -153,7 +153,7 @@ namespace PocketPet
         void ShopRefresh(int focus)
         {
             var now = MySpec();
-            shopStats.text = Horsepower(now) + " hp   ·   " + Sixty(now) + "   ·   top " + Mathf.RoundToInt(now.TopSpeed * 2.237f) + " mph   ·   grip " + now.Grip.ToString("0.00");
+            shopStats.text = PowerLine(now) + "   ·   " + Sixty(now) + "   ·   top " + Mathf.RoundToInt(now.TopSpeed * 2.237f) + " mph   ·   grip " + now.Grip.ToString("0.00");
             shopCards.Show(Owned(() => CurSlot.Cards()), focus, CurSlot.Name);
         }
 
@@ -366,7 +366,7 @@ namespace PocketPet
                 PerfSlot(9, ShopView.Wheel),
             };
             var kit = new List<ShopSlot>();
-            for (int k = 0; k < KitParts.Length; k++) kit.Add(KitSlot(k));
+            for (int k = 0; k < KitParts.Length; k++) if (k != 5 || MyCar == null || !MyCar.Spec.Electric) kit.Add(KitSlot(k));     // no exhaust on an electric
             kit.Add(new ShopSlot
             {
                 Name = "Kit finish", Art = "k_spoiler2", View = ShopView.Rear,
@@ -389,9 +389,12 @@ namespace PocketPet
             var perf = new List<ShopSlot>();
             // Each part opens on the view where you can see it: tips from the back, carbon from above, coilovers at the wheel.
             ShopView PerfView(int p) => p == 4 ? ShopView.Rear : p == 7 ? ShopView.Side : p == 8 ? ShopView.Wheel : p == 11 ? ShopView.Top : ShopView.Engine;
-            foreach (int p in new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 11 }) perf.Add(PerfSlot(p, PerfView(p)));
+            // An electric car has no engine to bolt things to: software, driveline, suspension and weight only
+            // (unless an engine has been swapped in, and then it's all there).
+            bool electric = MyCar != null && MyCar.Spec.Electric;
+            foreach (int p in new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 11 }) if (!electric || p > 5) perf.Add(PerfSlot(p, PerfView(p)));
             perf.Add(TuneSlot());
-            perf.Add(NitrousSlot());
+            if (!electric) perf.Add(NitrousSlot());
             AddPaintSlots(look); AddWheelSlots(wheels);
             return new[] { look, wheels, kit, perf, StanceSlots() };
         }

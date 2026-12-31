@@ -118,7 +118,7 @@ namespace PocketPet
 
         static Material wireMesh;
         /// Diamonds of wire with nothing between them, eight to a tile.
-        static Material WireMesh
+        internal static Material WireMesh
         {
             get
             {
@@ -168,13 +168,7 @@ namespace PocketPet
 
         void BurnedCar(Vector3 at, float yaw)
         {
-            var car = Catalog.Spawn(root, new[] { "sedan", "hatchback-sports" }, at, yaw, V(1.9f, 1.4f, 4.2f), true, "Burned car");
-            foreach (var r in car.GetComponentsInChildren<Renderer>())
-            {
-                var mats = r.sharedMaterials;
-                for (int i = 0; i < mats.Length; i++) mats[i] = i % 2 == 0 ? Char : Rust;
-                r.sharedMaterials = mats;
-            }
+            ParkedCars.Make(root, "bl-sedan", at, yaw, "#5C6369", Rust, Char, Char);
             var q = Quaternion.Euler(0, yaw, 0);
             var c = q * V(1, 0, 2.2f);
             Solids.Add(new Rect(at.x - Mathf.Abs(c.x), at.z - Mathf.Abs(c.z), Mathf.Abs(c.x) * 2, Mathf.Abs(c.z) * 2));

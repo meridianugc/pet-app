@@ -51,7 +51,7 @@ namespace PocketPet
             {
                 var b = Car.Lineup[r.Car];
                 r.Ride = null; r.Who = null;
-                r.Spec = new Car.Model { Brand = b.Brand, Name = b.Name, Kit = b.Kit, Accel = b.Accel * 1.5f, TopSpeed = b.TopSpeed, Grip = b.Grip, Drift = Mathf.Max(b.Drift, 1.1f), Paint = r.Paint, Loud = 1.2f };
+                r.Spec = new Car.Model { Brand = b.Brand, Name = b.Name, Kit = b.Kit, Accel = b.SlideAccel * 1.5f, TopSpeed = b.StreetSpeed, Grip = b.Grip, Drift = Mathf.Max(b.Drift, 1.1f), Paint = r.Paint, Loud = 1.2f };
             }
             PlanSlide();
         }

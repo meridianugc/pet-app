@@ -277,7 +277,7 @@ namespace PocketPet
         // ---------- The market ----------
 
         int MarketPrice(int g) => Mathf.RoundToInt(Goods[g].sell * 1.35f * QualMult(g) * BrandMult);
-        int FenceLeft { get { if (Save.blockSoldDay != Save.day) { Save.blockSoldDay = Save.day; Save.blockSold = 0; } return (BlocksOwned > 0 ? 150 : 60) - Save.blockSold; } }
+        int FenceLeft { get { if (Save.blockSoldDay != Save.day) { Save.blockSoldDay = Save.day; Save.blockSold = 0; } return (Boss ? 500 : BlocksOwned > 0 ? 150 : 60) - Save.blockSold; } }
 
         /// A stack of bags in a good's own color.
         static GameObject BagStack(Transform p, string hex, int n) => Prop(p, k => { var m = Shapes.Mat(Shapes.Hex(hex), 0.35f); var tape = Shapes.Mat(Shapes.Hex("#E9E4D8"), 0.3f); for (int i = 0; i < n; i++) { var at = new Vector3((i % 3 - 1) * 0.36f + i / 3 % 2 * 0.06f, 0.09f + i / 3 * 0.17f, 0); k.Box(m, at, new Vector3(0.33f, 0.16f, 0.46f), i * 5 - 8, 0.5f, true, true); k.Box(tape, at, new Vector3(0.335f, 0.165f, 0.07f), i * 5 - 8, 0.5f, true, true); } });

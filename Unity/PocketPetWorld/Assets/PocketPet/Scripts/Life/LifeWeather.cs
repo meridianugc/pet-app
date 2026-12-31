@@ -22,9 +22,11 @@ namespace PocketPet
 
         void WeatherTick(float hour, bool room)
         {
+            Season.Still = Shooting;
             var cam = Rig.Cam.transform.position;
             bool snow = Mtn.Snowy(cam) && Abroad.Here == null || Abroad.Here != null && Abroad.Here.Id == "norrland";
             Weather.Tick(Rig.Cam, You.transform.position.y, Save.day, hour, !snow, !room && !Indoors(cam), Shooting);
+            SeasonTick(hour, room, cam, snow);
             FarAway.Tick(cam, Mathf.Clamp(58f / Mathf.Max(Rig.Cam.fieldOfView, 2), 1, 9));
             if (Weather.Flash > 0 && !room && Lighting.Sun != null)
             {
@@ -41,11 +43,11 @@ namespace PocketPet
                 if ((wet || brolliesUp) && Traffic != null) foreach (var a in Traffic.People) { i++; if (a != null && (i * 7) % 10 < 7) Umbrella.Carry(a, wet && !a.Limp, i); }
                 brolliesUp = wet;
             }
-            PlaceSounds(hour, room);
+            PlaceSounds(Season.Sun(hour), room);
         }
 
         /// Under a tunnel's roof there's no rain either.
-        bool Indoors(Vector3 cam) => Town != null && (cam.y < 7 && (Town.TunnelBox.Contains(new Vector2(cam.x, cam.z)) || CargoTunnel.Under(cam) || Basement.Under(cam)) || Mtn.InTube(cam) || (cam.z < -5000 ? Abroad.TunnelAt(cam) != null : cam.y < 6 && WestDive.InTube(cam.x, cam.z, out float side) && Mathf.Abs(side) < Town.WestTubeHalf));
+        bool Indoors(Vector3 cam) => Town != null && (cam.y < 7 && (Town.TunnelBox.Contains(new Vector2(cam.x, cam.z)) || CargoTunnel.Under(cam) || Basement.Under(cam)) || Vessel.Under(cam) || Mtn.InTube(cam) || (cam.z < -5000 ? Abroad.TunnelAt(cam) != null : cam.y < 6 && WestDive.InTube(cam.x, cam.z, out float side) && Mathf.Abs(side) < Town.WestTubeHalf));
 
         void PlaceSounds(float hour, bool room)
         {
@@ -62,7 +64,7 @@ namespace PocketPet
             {
                 string id = Abroad.Here.Id;
                 if (id == "norrland") { woods = 1; day *= 0.4f; night = 0; }
-                else if (id == "west") { var q = West.S(x, z); float surf = q.y - West.SeaEdge - West.C(q.x); sea = surf < 0 ? 1 : Near(surf, 230); city = 0.55f * Near(Mathf.Max(0, -760 - q.x), 200); hood = 0.35f; }
+                else if (id == "west") { var q = West.S(x, z); float surf = q.y - West.SeaEdge - West.C(q.x); sea = surf < 0 ? 1 : Near(surf, 230); city = West.InLA(q.x, q.y) ? 1 : 0.55f * Near(Mathf.Max(0, -760 - q.x), 200); hood = 0.35f; }
                 else { city = 0.6f; hood = 0.5f; }
             }
             else if (Mtn.Snowy(p)) { woods = 1; night *= 0; if (Mtn.Valley.Contains(new Vector2(x, z))) woods = 0.75f; }
@@ -79,15 +81,16 @@ namespace PocketPet
                 else if (z > -130 && z <= -40 && Mathf.Abs(x) < 220) { city = 0.55f; hood = 0.4f; }
                 else { field = 1; city = 0.05f; }
             }
-            ambience.Set("rain", rain * 0.75f);
+            ambience.Set("rain", Mathf.Max(rain * 0.75f, Weather.Hail));
             ambience.Set("waves", sea * 0.6f);
             ambience.Set("harbor", dock * 0.6f);
             ambience.Set("street", city * rush * 0.65f * Mathf.Lerp(0.7f, 1, dry));
             ambience.Set("suburb", (hood * 0.5f + field * 0.3f) * 0.6f);
-            ambience.Set("birds", hood * day * dawn * dry * 0.5f);
-            ambience.Set("meadow", (field + city * 0.12f) * day * dawn * dry * 0.55f);
-            ambience.Set("pines", woods * 0.6f);
-            ambience.Set("crickets", (hood * 0.8f + field) * night * dry * (1 - sea) * 0.45f);
+            float song = Season.Plain ? 1 : Season.Of == Season.Part.Winter ? 0.25f : Season.Of == Season.Part.Fall ? 0.6f : 1, bugs = Season.Plain ? 1 : Season.Of == Season.Part.Summer ? 1 : Season.Of == Season.Part.Winter ? 0 : 0.4f;
+            ambience.Set("birds", hood * day * dawn * dry * 0.5f * song);
+            ambience.Set("meadow", (field + city * 0.12f) * day * dawn * dry * 0.55f * song);
+            ambience.Set("pines", Mathf.Max(woods * 0.6f, Mathf.InverseLerp(0.42f, 1, Weather.Gust)));     // a hard wind in the trees
+            ambience.Set("crickets", (hood * 0.8f + field) * night * dry * (1 - sea) * 0.45f * bugs);
             float up = Rig.Mode == CameraRig.View.Overview ? Mathf.Clamp01((Rig.Cam.transform.position.y - p.y - 14) / 40) : 0;   // looking down from the sky
             ambience.Tick(room ? 1 : InCar ? 0.62f : 0, (InCar ? 0.75f : 1) * (1 - 0.5f * up), Time.unscaledDeltaTime);
         }

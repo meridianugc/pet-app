@@ -1,0 +1,1 @@
+ERROR IndexOutOfRangeException: Index was outside the bounds of the array.  @ PocketPet.Town.Fir (PocketPet.Kit green, PocketPet.Kit white, UnityEngine.Vector3 at, System.Single tall, System.Single wide, System.Int32 seed, System.Int32 whorls, System.Single snow, System.Boolean plain) (at <d881db3aba5446818dc73d07bfb4d717>:0)

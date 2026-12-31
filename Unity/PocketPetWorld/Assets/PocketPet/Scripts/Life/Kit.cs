@@ -36,6 +36,8 @@ namespace PocketPet
         /// Plain colors share one material: each color is a dot on a small chart and its faces point at
         /// that dot. A shop with thirty colors of goods then costs a few draw calls, not thirty.
         public bool Chart;
+        /// Only ever seen from far away: patterned walls and roofs become their average color, and so one shape.
+        public bool Far;
 
         const int ChartSize = 64;
         static Texture2D chart;
@@ -67,17 +69,30 @@ namespace PocketPet
             return true;
         }
 
+        /// The spot on the color chart that stands for a surface seen from hundreds of metres away.
+        public static bool FarInk(Material m, out Material shared, out Vector2 at) => OnChart(Surf.Flat(m), out shared, out at);
+        public static void InkDry() { if (chartDirty) { chart.Apply(false); chartDirty = false; } }
+
         Part Of(Material m)
         {
             if (!parts.TryGetValue(m, out var p)) { p = spare.Count > 0 ? spare.Pop() : new Part(); parts[m] = p; order.Add(m); }
             return p;
         }
 
+        /// Everything in another kit, moved by at. Both must chart their colors, or neither.
+        public void Add(Kit other, Vector3 at)
+        {
+            foreach (var m in other.order)
+            {
+                var q = other.parts[m]; var p = Of(m); int n = p.V.Count; foreach (var v in q.V) p.V.Add(v + at); p.N.AddRange(q.N); p.U.AddRange(q.U); foreach (int t in q.T) p.T.Add(t + n);
+            }
+        }
+
         /// One flat four-sided face: a, b, c, d go around it clockwise seen from the front
         /// (so Cross(b - a, d - a) points out of the front).
         public void Quad(Material m, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud)
         {
-            if (Chart && OnChart(m, out var shared, out var dot)) { m = shared; ua = ub = uc = ud = dot; }
+            if (Far) m = Surf.Flat(m); if (Chart && OnChart(m, out var shared, out var dot)) { m = shared; ua = ub = uc = ud = dot; }
             var p = Of(m);
             var n = Facing(Vector3.Cross(b - a, d - a), Vector3.Cross(c - b, a - b), Vector3.Cross(d - c, b - c));
             int i = p.V.Count;
@@ -102,7 +117,7 @@ namespace PocketPet
 
         public void Tri(Material m, Vector3 a, Vector3 b, Vector3 c, Vector2 ua, Vector2 ub, Vector2 uc)
         {
-            if (Chart && OnChart(m, out var shared, out var dot)) { m = shared; ua = ub = uc = dot; }
+            if (Far) m = Surf.Flat(m); if (Chart && OnChart(m, out var shared, out var dot)) { m = shared; ua = ub = uc = dot; }
             var p = Of(m);
             var n = Facing(Vector3.Cross(b - a, c - a), Vector3.zero, Vector3.zero);
             int i = p.V.Count;
@@ -236,6 +251,21 @@ namespace PocketPet
             }
         }
 
+        /// Part of a big soft surface (a cave's wall, floor or roof): its corners are shared, so it takes a quarter of the room,
+        /// and the way it's lit is given for the whole surface, so parts of it meet without a seam. Clockwise like Sheet; want skips cells.
+        public void Skin(Material m, Vector3[,] g, Vector3[,] n, Vector2[,] u, int i0, int i1, int j0, int j1, System.Func<int, int, bool> want = null)
+        {
+            var p = Of(m); int h = j1 - j0 + 1; var at = new int[(i1 - i0 + 1) * h];
+            int Corner(int i, int j) { int q = (i - i0) * h + j - j0; if (at[q] == 0) { p.V.Add(g[i, j]); p.N.Add(n[i, j]); p.U.Add(u[i, j]); at[q] = p.V.Count; } return at[q] - 1; }
+            for (int i = i0; i < i1; i++) for (int j = j0; j < j1; j++)
+            {
+                if (want != null && !want(i, j)) continue;
+                int a = Corner(i, j), b = Corner(i, j + 1), c = Corner(i + 1, j + 1), d = Corner(i + 1, j);
+                // Folded along whichever corner to corner is flatter, so slopes have no saw teeth.
+                if ((g[i, j] - g[i + 1, j + 1]).sqrMagnitude <= (g[i, j + 1] - g[i + 1, j]).sqrMagnitude) { p.T.Add(a); p.T.Add(b); p.T.Add(c); p.T.Add(a); p.T.Add(c); p.T.Add(d); } else { p.T.Add(a); p.T.Add(b); p.T.Add(d); p.T.Add(b); p.T.Add(c); p.T.Add(d); }
+            }
+        }
+
         /// A dome (half sphere, squashed to height h) sitting on foot.
         public void Dome(Material m, Vector3 foot, float radius, float h, int sides = 16, int rings = 6, float uv = 0.5f)
         {
@@ -269,14 +299,21 @@ namespace PocketPet
         {
             // Abroad, where sheets are laid at their place in the world, a ramp down to a garage is a hole in each of them.
             if (r.yMax < -5000)
+            {
+                List<Rect> left = null;
                 foreach (var b in Basement.All)
                 {
                     // Lower than the street (the sea under a quay) it would run through the hall too.
                     if (!b.Far || y > b.Origin.y + 1.5f || y < b.Origin.y - b.Deep - 1) continue;
-                    var cut = y < b.Origin.y - 0.3f ? b.Whole : b.Cut; if (!cut.Overlaps(r)) continue;
-                    foreach (var part in Basement.Without(new List<Rect> { r }, cut)) if (part.width > 0.005f && part.height > 0.005f) Ground(m, part, y, uv);
-                    return;
+                    var cut = y < b.Origin.y - 0.3f ? b.Whole : b.Cut; if (cut.Overlaps(r)) left = Basement.Without(left ?? new List<Rect> { r }, cut);
                 }
+                if (left != null) { foreach (var part in left) if (part.width > 0.005f && part.height > 0.005f) Sheet(m, part, y, uv); return; }
+            }
+            Sheet(m, r, y, uv);
+        }
+
+        void Sheet(Material m, Rect r, float y, float uv)
+        {
             Quad(m, new Vector3(r.xMin, y, r.yMin), new Vector3(r.xMin, y, r.yMax), new Vector3(r.xMax, y, r.yMax), new Vector3(r.xMax, y, r.yMin),
                 new Vector2(r.xMin, r.yMin) * uv, new Vector2(r.xMin, r.yMax) * uv, new Vector2(r.xMax, r.yMax) * uv, new Vector2(r.xMax, r.yMin) * uv);
         }
@@ -378,15 +415,59 @@ namespace PocketPet
                 v.AddRange(p.V); n.AddRange(p.N); foreach (int i in p.T) t.Add(at + i);
             }
             if (!any) return;
+            // A whole block in one shape would be drawn into every one of the sun's four rings, however small the ring:
+            // cut into squares, each piece is only drawn where it lies.
+            if (release && t.Count > 3 * ShadeWhole && Squares(v, t)) { ShadePieces(root, v, n); return; }
+            MeshThin.Order(t, v);
             var mesh = new Mesh { name = KitMesh, indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
-            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTriangles(t, 0); mesh.RecalculateBounds();
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTriangles(t, 0); mesh.RecalculateBounds(); MeshThin.Mark(mesh, 0, t.Count, true);
             if (release) MeshPack.Finish(mesh); else MeshPack.Early(mesh);
             var go = new GameObject("Shade"); go.transform.SetParent(root, false);
+            // What stands inside a shop throws no shadow you could see through the glass from across the street.
+            if (root.parent != null && root.parent.name == "Inside") go.layer = Reach.RoomShade;
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>(); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly; r.receiveShadows = false;
             r.sharedMaterial = shadeOnly != null ? shadeOnly : shadeOnly = Shapes.Mat(Color.gray, 0.1f);
         }
         static Material shadeOnly;
+
+        const int ShadeWhole = 5000; const float ShadeSquare = 36;
+        static readonly Dictionary<long, List<int>> squares = new Dictionary<long, List<int>>();
+
+        /// Sorts the triangles into squares of ground; the very long ones (floors, roads) go together. False if it all fits in one or two.
+        static bool Squares(List<Vector3> v, List<int> t)
+        {
+            squares.Clear(); int top = -1; List<int> into = null; long of = long.MinValue;
+            for (int i = 0; i < t.Count; i += 3)
+            {
+                int a = t[i], b = t[i + 1], c = t[i + 2];
+                // The two halves of one face stay together.
+                if (into == null || a > top && b > top && c > top)
+                {
+                    Vector3 p = v[a], q = v[b], r = v[c]; float x0 = Mathf.Min(p.x, Mathf.Min(q.x, r.x)), x1 = Mathf.Max(p.x, Mathf.Max(q.x, r.x)), z0 = Mathf.Min(p.z, Mathf.Min(q.z, r.z)), z1 = Mathf.Max(p.z, Mathf.Max(q.z, r.z));
+                    long key = Mathf.Max(x1 - x0, z1 - z0) > ShadeSquare ? long.MaxValue : ((long)Mathf.FloorToInt((x0 + x1) / 2 / ShadeSquare) << 32) ^ (uint)Mathf.FloorToInt((z0 + z1) / 2 / ShadeSquare);
+                    if (into == null || key != of) { of = key; if (!squares.TryGetValue(key, out into)) squares[key] = into = new List<int>(); }
+                }
+                top = Mathf.Max(top, Mathf.Max(a, Mathf.Max(b, c))); into.Add(a); into.Add(b); into.Add(c);
+            }
+            if (squares.Count > 2) return true; squares.Clear(); return false;
+        }
+
+        static void ShadePieces(Transform root, List<Vector3> allV, List<Vector3> allN)
+        {
+            if (smap.Length < allV.Count) { smap = new int[allV.Count + 4000]; smark = new int[allV.Count + 4000]; }
+            var v = new List<Vector3>(); var n = new List<Vector3>();
+            foreach (var t in squares.Values)
+            {
+                v.Clear(); n.Clear(); int round = ++sround; for (int i = 0; i < t.Count; i++) { int src = t[i]; if (smark[src] != round) { smark[src] = round; smap[src] = v.Count; v.Add(allV[src]); n.Add(allN[src]); } t[i] = smap[src]; }
+                MeshThin.Order(t, v);
+                var mesh = new Mesh { name = KitMesh, indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+                mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTriangles(t, 0); mesh.RecalculateBounds(); MeshThin.Mark(mesh, 0, t.Count, true); MeshPack.Finish(mesh);
+                var go = new GameObject("Shade"); go.transform.SetParent(root, false); go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var r = go.AddComponent<MeshRenderer>(); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly; r.receiveShadows = false; r.sharedMaterial = shadeOnly != null ? shadeOnly : shadeOnly = Shapes.Mat(Color.gray, 0.1f);
+            }
+            squares.Clear();
+        }
 
         // Work lists that are used again for every shape. Thousands of new ones while the world is built would
         // make the scripts' memory grow far past what the game needs, and it never shrinks again.
@@ -465,6 +546,88 @@ namespace PocketPet
         /// What the last build made (from the first step of BuildSteps on).
         public GameObject Built { get; private set; }
 
+        static int spoilt;
+
+        /// One point that isn't a number spoils the size of the whole shape, so pieces with one are left out.
+        /// The graphics chip never drew them anyway. The log says whose they were.
+        void LeaveOutSpoilt(string name, Transform parent)
+        {
+            foreach (var m in order)
+            {
+                var p = parts[m]; bool any = false;
+                for (int i = 0; i < p.V.Count; i++)
+                {
+                    var a = p.V[i]; float all = a.x + a.y + a.z;
+                    if (!float.IsNaN(all) && !float.IsInfinity(all)) continue;
+                    if (!any && spoilt++ < 12) Debug.Log($"SPOILT PIECE in {name} ({(parent ? parent.name : "")}), {m.name}: point {i} of {p.V.Count} is {a}, the last good one {(i > 0 ? p.V[i - 1] : Vector3.zero)}, paint {p.U[i]}");
+                    if (!any) { any = true; for (int k = p.T.Count - 3; k >= 0; k -= 3) if (Bad(p.V[p.T[k]]) || Bad(p.V[p.T[k + 1]]) || Bad(p.V[p.T[k + 2]])) p.T.RemoveRange(k, 3); }
+                    p.V[i] = i > 0 ? p.V[i - 1] : Vector3.zero;
+                }
+            }
+        }
+
+        /// Set on the kits a garage's own driveway and ramp are made of: they belong in the hole.
+        public bool OverRamps;
+
+        /// At home, whatever lies flat on the street (a lot's paving, dirt, painted lines) is left open where a ramp goes
+        /// down to a garage. Done here, where it's known at last where in the world the pieces end up.
+        void OpenRamps(Transform parent)
+        {
+            if (Basement.All.Count == 0 || parent != null && parent.up.y < 0.999f) return;
+            bool plain = parent == null || parent.localToWorldMatrix.isIdentity; Vector3 World(Vector3 p) => plain ? p : parent.TransformPoint(p);
+            foreach (var m in order)
+            {
+                var p = parts[m]; int flat = 0; float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
+                for (int i = 0; i < p.V.Count; i++)
+                {
+                    if (p.N[i].y < 0.999f) continue; var w = World(p.V[i]); if (w.z < -5000 || w.z > 2600) continue;
+                    flat++; x0 = Mathf.Min(x0, w.x); x1 = Mathf.Max(x1, w.x); z0 = Mathf.Min(z0, w.z); z1 = Mathf.Max(z1, w.z);
+                }
+                if (flat == 0) continue; var all = Rect.MinMaxRect(x0, z0, x1, z1);
+                foreach (var b in Basement.All) if (!b.Far && b.Cut.Overlaps(all)) Open(p, b, World);
+            }
+        }
+
+        struct Corner { public Vector3 W, V; public Vector2 U; }
+
+        static void Open(Part p, Basement b, System.Func<Vector3, Vector3> World)
+        {
+            var cut = b.Cut; int n = p.T.Count, kept = 0; var add = new List<int>();
+            for (int t = 0; t < n; t += 3)
+            {
+                int i0 = p.T[t], i1 = p.T[t + 1], i2 = p.T[t + 2]; bool hit = p.N[i0].y > 0.999f; Vector3 a = default, c = default, d = default;
+                if (hit)
+                {
+                    a = World(p.V[i0]); c = World(p.V[i1]); d = World(p.V[i2]);
+                    hit = Mathf.Abs(a.y - b.Origin.y) < 0.2f && Mathf.Min(a.x, Mathf.Min(c.x, d.x)) < cut.xMax - 0.005f && Mathf.Max(a.x, Mathf.Max(c.x, d.x)) > cut.xMin + 0.005f
+                        && Mathf.Min(a.z, Mathf.Min(c.z, d.z)) < cut.yMax - 0.005f && Mathf.Max(a.z, Mathf.Max(c.z, d.z)) > cut.yMin + 0.005f;
+                }
+                if (!hit) { p.T[kept++] = i0; p.T[kept++] = i1; p.T[kept++] = i2; continue; }
+                // Slice off what lies past each side of the hole; what remains after four slices is the hole.
+                var up = p.N[i0]; var rest = new List<Corner> { new Corner { W = a, V = p.V[i0], U = p.U[i0] }, new Corner { W = c, V = p.V[i1], U = p.U[i1] }, new Corner { W = d, V = p.V[i2], U = p.U[i2] } };
+                for (int side = 0; side < 4 && rest.Count > 2; side++)
+                {
+                    float Past(Vector3 w) => side == 0 ? cut.xMin - w.x : side == 1 ? w.x - cut.xMax : side == 2 ? cut.yMin - w.z : w.z - cut.yMax;
+                    var beyond = new List<Corner>(); var within = new List<Corner>();
+                    for (int j = 0; j < rest.Count; j++)
+                    {
+                        Corner f = rest[j], g = rest[(j + 1) % rest.Count]; float u = Past(f.W), v = Past(g.W);
+                        if (u >= 0) beyond.Add(f); if (u <= 0) within.Add(f);
+                        if (u > 0 && v < 0 || u < 0 && v > 0) { float s = u / (u - v); var on = new Corner { W = Vector3.Lerp(f.W, g.W, s), V = Vector3.Lerp(f.V, g.V, s), U = Vector2.Lerp(f.U, g.U, s) }; beyond.Add(on); within.Add(on); }
+                    }
+                    if (beyond.Count > 2)
+                    {
+                        int first = p.V.Count; foreach (var f in beyond) { p.V.Add(f.V); p.N.Add(up); p.U.Add(f.U); }
+                        for (int j = 1; j + 1 < beyond.Count; j++) { add.Add(first); add.Add(first + j); add.Add(first + j + 1); }
+                    }
+                    rest = within;
+                }
+            }
+            p.T.RemoveRange(kept, n - kept); p.T.AddRange(add);
+        }
+
+        static bool Bad(Vector3 a) { float all = a.x + a.y + a.z; return float.IsNaN(all) || float.IsInfinity(all); }
+
         /// The same, one shape at a time, for things put up while you're playing.
         public System.Collections.IEnumerator BuildSteps(Transform parent, string name, bool shadows = true, bool release = false)
         {
@@ -472,6 +635,8 @@ namespace PocketPet
             root.transform.SetParent(parent, false);
             long began = Launch.Now;
             if (chartDirty) { chart.Apply(false); chartDirty = false; }
+            LeaveOutSpoilt(name, parent);
+            if (!OverRamps) OpenRamps(parent);
             bool one = Chart && shadows && order.Count > 2;
             if (one) { Shade(root.transform, release); yield return null; }
             foreach (var m in order)
@@ -483,13 +648,14 @@ namespace PocketPet
                 for (int pass = 0; pass < (split ? 2 : 1); pass++)
                 {
                     var T = !split ? p.T : pass == 0 ? bulk : fine;
+                    bool thin = m.renderQueue <= 2500 && !Shines(m); if (thin) MeshThin.Order(T, p.V);
                     for (int start = 0; start < T.Count;)
                     {
                         // Take whole quads/triangles until the vertex budget is used.
                         if (smap.Length < p.V.Count) { smap = new int[p.V.Count * 2]; smark = new int[p.V.Count * 2]; }
                         var map = smap; var mark = smark; int round = ++sround; var v = sv; var n = sn; var u = su; var t = st;
                         v.Clear(); n.Clear(); u.Clear(); t.Clear();
-                        int k = start;
+                        int k = start, begin = start;
                         while (k < T.Count && v.Count < Max)
                         {
                             for (int q = 0; q < 3; q++)
@@ -505,7 +671,7 @@ namespace PocketPet
                         var mesh = new Mesh { indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
                         mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTangents(Tangents(v, n, u, t)); mesh.SetUVs(0, u); mesh.SetTriangles(t, 0);
                         mesh.RecalculateBounds();
-                        mesh.name = KitMesh;
+                        mesh.name = KitMesh; if (thin) MeshThin.Mark(mesh, begin, t.Count);
                         if (release) MeshPack.Finish(mesh); else MeshPack.Early(mesh);   // the graphics copy is all we need
                         var go = new GameObject(m.name);
                         go.transform.SetParent(root.transform, false);

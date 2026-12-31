@@ -23,11 +23,12 @@ namespace PocketPet
             {
                 case "rgs-monster-truck": return 4;
                 case "delivery": case "truck": return 3.2f;
+                case "bl-tractor": return 6;
                 case "van": case "bl-hauler": return 2.4f;
                 case "bl-suv": case "suv": case "bl-trail": case "bl-luxe": return 2.1f;
                 case "bl-hatch": return 1.2f;
             }
-            return 1.6f;
+            return m.Weight > 0 ? Mathf.Clamp(m.Weight / 2150, 1.1f, 4) : 1.6f;
         }
 
         /// Knocked by a hit at 'at' that changes its speed by dv.
@@ -98,7 +99,7 @@ namespace PocketPet
                     o.Shove(-w * (j / its), spot); Shove(w * (j / mine), spot);
                 }
                 // Down onto whatever's underneath.
-                var here = transform.position; float ground = Town.GroundY(here.x, here.z, here.y);
+                var here = transform.position; float ground = Town.WheelY(here.x, here.z, here.y);
                 fallV = here.y > ground + 0.02f ? fallV + 20 * h : 0;
                 here.y = Mathf.Max(ground, here.y - fallV * h); transform.position = here;
             }
@@ -164,7 +165,7 @@ namespace PocketPet
                     transform.rotation = Quaternion.Euler(0, transform.eulerAngles.y + turn * dt, 0);
                     transform.position = p + transform.forward * Speed * dt;
                 }
-                var here = transform.position; here.y = Town.GroundY(here.x, here.z, here.y + 0.3f); transform.position = here;
+                var here = transform.position; here.y = Town.WheelY(here.x, here.z, here.y + 0.3f); transform.position = here;
             }
             Lean(dt); Settle(dt);
             Animate(dt, turn, 0, daze > 0 ? 1 : 0, 0);

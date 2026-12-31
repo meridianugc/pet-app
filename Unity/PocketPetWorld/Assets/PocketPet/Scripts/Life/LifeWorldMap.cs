@@ -18,32 +18,35 @@ namespace PocketPet
 
         // ---------- Drawing ----------
 
-        static List<MapArt.Bit> homeBits;
+        static List<MapArt.Bit> homeBits; static int homeBitsOf;
 
-        /// Home drawn the same light way as the other countries, for the small maps on the phone.
+        /// Home drawn the same light way as the other countries. The big map used to be thousands of separate little pictures,
+        /// which held the phone up for 2.3 seconds every time it opened (TestFlight 454).
         List<MapArt.Bit> HomeBits
         {
             get
             {
-                if (homeBits != null) return homeBits;
+                if (homeBits != null && homeBitsOf == Town.Map.Count + Town.Roads.Count + Town.Ways.Count) return homeBits;
+                homeBitsOf = Town.Map.Count + Town.Roads.Count + Town.Ways.Count;
+                float point = 1 / Mathf.Min(1180 / Town.World.width, 676 / Town.World.height);   // metres to a point on the big map
                 homeBits = new List<MapArt.Bit>();
-                void Area(Rect r, Color c, float grow = 0) => homeBits.Add(new MapArt.Bit { A = new Vector2(r.xMin - grow, r.center.y), B = new Vector2(r.xMax + grow, r.center.y), Half = r.height / 2 + grow, C = c });
+                void Area(Rect r, Color c, float grow = 0, float round = 0) => homeBits.Add(new MapArt.Bit { A = new Vector2(r.xMin - grow, r.center.y), B = new Vector2(r.xMax + grow, r.center.y), Half = r.height / 2 + grow, Round = round, C = c });
                 Area(Town.World, Shapes.Hex("#7FAF72"));
                 var shapes = new List<(Rect area, Color color, int layer)>(Town.Map); shapes.Sort((a, b) => a.layer.CompareTo(b.layer));
                 var road = Shapes.Hex("#E9ECF2"); bool drawn = false;
                 void Roads()
                 {
                     drawn = true;
-                    foreach (var r in Town.Roads) Area(r.Area, Shapes.Hex("#AEB6C4"), 1.4f);
+                    foreach (var r in Town.Roads) Area(r.Area, Shapes.Hex("#AEB6C4"), 0.6f * point);
                     foreach (var r in Town.Roads) Area(r.Area, Shapes.Hex(r.Highway ? "#F6C964" : "#FFFFFF"));
                     foreach (bool edge in new[] { true, false })
                         foreach (var w in Town.Ways)
                         {
-                            bool inter = w.Name.StartsWith("I-"); float half = (inter ? Mathf.Max(w.Half, 7) : w.Half) + (edge ? 1.4f : 0);
+                            bool inter = w.Name.StartsWith("I-"); float half = (inter ? Mathf.Max(w.Half, 7) : w.Half) + (edge ? 1.2f * point : 0);
                             var col = edge ? inter ? Shapes.Hex(Interstate(w.Name, true)) : Shapes.Hex("#AEB6C4") : inter ? Shapes.Hex(Interstate(w.Name, false)) : Shapes.Hex(w.Raised ? "#F6C964" : "#FFFFFF");
                             for (int i = 0; i + 4 < w.P.Count; i += 4)
                             {
-                                int j = i + 8 < w.P.Count ? i + 4 : w.P.Count - 1; Vector2 a = Flat2(w.P[i]), b = Flat2(w.P[j]), d = (b - a).normalized * half * 0.25f;
+                                int j = i + 8 < w.P.Count ? i + 4 : w.P.Count - 1; Vector2 a = Flat2(w.P[i]), b = Flat2(w.P[j]), d = (b - a).normalized * half * 0.5f;
                                 homeBits.Add(new MapArt.Bit { A = a - d, B = b + d, Half = half, C = col });
                             }
                         }
@@ -54,7 +57,7 @@ namespace PocketPet
                     if (layer >= 3 && !drawn) Roads();
                     if (Town.IsWayMapMark(area, color, layer)) continue;
                     if (layer == 2 && Mathf.Abs(color.r - road.r) < 0.01f && Mathf.Abs(color.g - road.g) < 0.01f && Mathf.Abs(color.b - road.b) < 0.01f) continue;
-                    Area(area, color);
+                    Area(area, color, 0, layer < 2 ? 40 / 6f * point : 0);
                 }
                 if (!drawn) Roads();
                 return homeBits;
@@ -63,14 +66,15 @@ namespace PocketPet
 
         List<MapArt.Bit> BitsOf(string land) => land == "" ? HomeBits : LandMap.Of(land)?.Bits ?? (LandHere != null && LandHere.Id == land ? MapArt.Of(LandHere) : null);
 
+        const int Sheet = 12000;   // strips to a picture: one shape holds 65,000 corners
         static void LayBits(List<MapArt.Bit> bits, Transform parent, Vector2 middle, float perMeter, Vector2 size, float reach = 0)
         {
-            for (int i = 0; i < bits.Count; i += 15000)
+            for (int i = 0; i < bits.Count; i += Sheet)
             {
                 var go = new GameObject("Country " + i, typeof(RectTransform)); go.transform.SetParent(parent, false);
                 var art = go.AddComponent<MapArt>(); art.raycastTarget = false; Ui.Place(art.rectTransform, Center, Center, Vector2.zero, size);
                 if (reach > 0) art.Near(middle, reach);
-                art.Show(bits, i, Mathf.Min(i + 15000, bits.Count), middle, perMeter);
+                art.Show(bits, i, Mathf.Min(i + Sheet, bits.Count), middle, perMeter);
             }
         }
 
@@ -127,6 +131,9 @@ namespace PocketPet
                     Prio = mine ? 0 : own != null ? 6 : p.cat == "Fun" ? 2 : p.cat == "Now" ? 5 : 4,
                 });
             }
+            // What you own there without a pin in the file (the cliff house).
+            foreach (var own in EveryPlace)
+                if (own.Land == mapView && Owns(own) && !list.Exists(p => p.Own == own) && DoorOf(own, out var at, out _)) list.Add(new MapPlace { At = Flat2(at), Go = at, Name = own.Name, Cat = own.Group == "Homes" ? "Home" : "Shops", Own = own, Mine = true, Color = Hud.Mint });
             return list;
         }
 
@@ -157,10 +164,11 @@ namespace PocketPet
             for (int i = 0; i < 4; i++) { var d = Ui.Panel("Dot", phone.transform, Color.white, false, 6f); d.raycastTarget = false; At(d.rectTransform, 16 + i % 2 * 17, 16 + i / 2 * 17, 13, 13); }
             Pic(Box(card, 106, 18, 72, 62, Panel1, OpenWorldMap).transform, "world-map", 13, 8, 46);
             float x = 192;
-            foreach (var land in new[] { "", "italy", "sweden" })
+            // Only the one you are looking at says its name: the others are flags, so all of them fit.
+            foreach (var land in new[] { "", "west", "italy", "sweden" })
             {
                 var l = land; int n = EveryPlace.FindAll(p => Nation(p.Land) == l && Owns(p)).Count;
-                x += LandChip(card, x, 18, l, LandName(l), n, Nation(mapView) == l, () => OpenMap(l));
+                x += LandChip(card, x, 18, l, Nation(mapView) == l ? LandName(l) : "", n, Nation(mapView) == l, () => OpenMap(l));
             }
             if (Nation(mapView) == "sweden") LandChip(card, x, 18, "norrland", "North", -1, mapView == "norrland", () => OpenMap(mapView == "norrland" ? "sweden" : "norrland"));
             // Pictures that pick what the map shows.
@@ -186,7 +194,7 @@ namespace PocketPet
             for (int i = mapCard.childCount - 1; i >= 0; i--) Destroy(mapCard.GetChild(i).gameObject);
             float w = mapCard.rect.width > 10 ? mapCard.rect.width : 470; bool here = MeOnMap(mapView); var me = Flat2(MapMe); string land = mapView;
             string Far(Vector2 at) => here ? "  ·  " + Dist(at - me) : "";
-            string Area(Vector2 at) => land == "" ? Town.District(new Vector3(at.x, 0, at.y)) : (LandMap.Of(land)?.DistrictAt(new Vector3(at.x, 0, at.y)) ?? CityOf(land)) + ", " + LandName(land);
+            string Area(Vector2 at) => land == "" ? Town.District(new Vector3(at.x, 0, at.y)) : (LandMap.Of(land)?.DistrictAt(new Vector3(at.x, 0, at.y)) ?? CityOf(land)) + ", " + StateAt(land, at);
             if (p == null && mapDrop == null)
             {
                 if (waypoint != null && mapWorld.Contains(Flat2(waypoint.Value)))
@@ -257,7 +265,7 @@ namespace PocketPet
             var body = PhonePage("The world", "world-map", () => OpenMap());
             var sea = Box(body, 0, 0, PhoneW, PhoneH, Shapes.Hex("#2A5F8C")); sea.gameObject.AddComponent<Mask>();
             // Soft rings of shallower water, so it reads as an ocean.
-            foreach (var (x, y, d) in new[] { (330f, 330f, 900f), (1200f, 160f, 620f), (1230f, 480f, 620f) }) { var ring = Ui.Panel("Shallow", sea.transform, new Color(0.45f, 0.75f, 0.92f, 0.16f), true); ring.type = Image.Type.Simple; ring.raycastTarget = false; At(ring.rectTransform, x - d / 2, y - d / 2, d, d); }
+            foreach (var (x, y, d) in new[] { (480f, 330f, 1150f), (1240f, 160f, 620f), (1270f, 480f, 620f) }) { var ring = Ui.Panel("Shallow", sea.transform, new Color(0.45f, 0.75f, 0.92f, 0.16f), true); ring.type = Image.Type.Simple; ring.raycastTarget = false; At(ring.rectTransform, x - d / 2, y - d / 2, d, d); }
             void Arc(Vector2 a, Vector2 b, float bow, bool mine)
             {
                 var side = new Vector2(-(b - a).y, (b - a).x).normalized * bow; int n = Mathf.RoundToInt((b - a).magnitude / 24);
@@ -269,7 +277,7 @@ namespace PocketPet
                 var m = (a + b) / 2 + side; Pic(sea.transform, "airplane", m.x - 24, m.y - 24, 48);
             }
             string trip = Trip?.Land; bool To(string l) => trip != null && Nation(trip) == l;
-            Arc(new Vector2(600, 230), new Vector2(980, 160), -60, To("sweden") && Save.abroad == ""); Arc(new Vector2(600, 420), new Vector2(980, 490), 60, To("italy") && Save.abroad == ""); Arc(new Vector2(1270, 270), new Vector2(1270, 380), -40, false);
+            Arc(new Vector2(1000, 230), new Vector2(1160, 160), -40, To("sweden") && Save.abroad == ""); Arc(new Vector2(1000, 420), new Vector2(1160, 490), 40, To("italy") && Save.abroad == ""); Arc(new Vector2(1370, 270), new Vector2(1370, 380), -40, false);
             void Island(string land, float x, float y, float w, float h)
             {
                 var mine = EveryPlace.FindAll(p => Nation(p.Land) == land && Owns(p)); bool here = Nation(Save.abroad) == land;
@@ -284,7 +292,7 @@ namespace PocketPet
                 Flag(c, land, 18, h - 60, 57); Words(c, LandName(land), 90, h - 64, w - 200, 46, 34, Color.white);
                 var tag = Box(c, w - 156, h - 64, 140, 46, here ? Hud.Mint : new Color(0.06f, 0.08f, 0.14f, 0.88f)); Words(tag.transform, here ? "You're here" : mine.Count + " yours", 8, 0, 124, 46, 20, here ? Hud.Ink : Color.white, TextAnchor.MiddleCenter);
             }
-            Island("", 40, 60, 560, 520); Island("sweden", 980, 24, 580, 250); Island("italy", 980, 370, 580, 250);
+            WestRoadLink(sea.transform, trip == "west"); Island("west", 24, 90, 500, 460); Island("", 600, 90, 400, 460); Island("sweden", 1160, 24, 416, 250); Island("italy", 1160, 370, 416, 250);
         }
     }
 }

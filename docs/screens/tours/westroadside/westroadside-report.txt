@@ -1,0 +1,7 @@
+  1510-pch: way 191 m, stop at 107, behind False, arrived after 10.4 s
+ok    1510-pch: tank 100, paid $87, full after 22.3 s, gone after 37.2 s, truck True, closest 0.65 m, biggest hop 0.00 m
+  1520-ocean-avenue: way 190 m, stop at 88, behind True, arrived after 7.9 s
+ok    1520-ocean-avenue: tank 100, paid $87, full after 19.7 s, gone after 33.7 s, truck True, closest 3.67 m, biggest hop 0.00 m
+  1530-canyon: way 190 m, stop at 107, behind False, arrived after 10.9 s
+ok    1530-canyon: tank 100, paid $87, full after 23.6 s, gone after 39.2 s, truck True, closest 0.49 m, biggest hop 0.03 m
+no errors

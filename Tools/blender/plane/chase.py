@@ -1,6 +1,6 @@
 """The police helicopter that comes after you in the air, and Los Halcones' go-fast boat, built from Python.
 
-    python chase.py OUT heli|boat [--look]     # OUT/bl-policeheli.fbx, OUT/bl-gofast.fbx
+    python chase.py OUT heli|tour|boat [--look]     # OUT/bl-policeheli.fbx, OUT/bl-tourheli.fbx, OUT/bl-gofast.fbx
 
 Nose toward +Y, right side +X, Z up, meters. The helicopter stands on its skids at z = 0; the boat floats at z = 0.
 Pieces the game moves: Rotor, RotorDisc, TailRotor, TailDisc (pivots on their hubs), Light (the searchlight).
@@ -14,6 +14,9 @@ src = open(os.path.join(_dir, 'skylark.py')).read()
 exec(compile(src[:src.index("# ---------------------------------------------------------------- the paint sheet")], 'skylark.py', 'exec'))
 M.update({n: mat(n, *a) for n, a in dict(Navy=((.012, .022, .075), .28), White=((.82, .84, .86), .3), Hull=((.028, .030, .034), .22), Deck=((.33, .32, .30), .7), Stripe=((.55, .05, .03), .3), Cushion=((.62, .58, .50), .6),
                                                  Skin=((.45, .27, .18), .6), Beam=((1, .95, .8), .1), Red=((.8, .02, .02), .2), Blue=((.02, .08, .9), .2)).items()})
+
+TOUR = WHAT == 'tour'
+if TOUR: M['Navy'], M['White'] = M['White'], M['Stripe']      # white over red, a pilot and no officers
 
 def lerp_rows(rows, t):
     """Smooth curve through the rows (first column is the position)."""
@@ -93,13 +96,14 @@ def heli():
         path([(sx * 1.08, -1.75, .05)] + [(sx * 1.08, y, .05) for y in (1.7,)] + [(sx * 1.08, 1.7 + .5 * math.sin(a), .05 + .5 * (1 - math.cos(a))) for a in [PI / 16 * i for i in range(1, 7)]], .045, 'Dark')
         for y in (1.05, -.95): path([V((sx * (.35 + .73 * t), y, .56 - .49 * t ** 2.2 + (.03 if t == 0 else 0))) for t in [i / 8 for i in range(9)]], .04, 'Dark')
         box('Body', (sx * 1.0, .5, .30), (.16, .55, .025), 'Alloy', bevel=.01); [box('Body', (sx * .98, y, .2), (.03, .03, .22), 'Dark', bevel=.006) for y in (.28, .72)]
-    # What makes it police: searchlight and camera ball under the nose, loudspeakers, antennas, beacons, the word on the boom.
-    tube('Body', (.34, 2.0, .62), (.34, 2.0, .42), .05, 'Dark'); lathe('Light', (.34, 1.88, .36), (.34, 2.2, .30), [(0, .06), (.2, .14), (.95, .16), (1, .165)], 'Dark', 24); lathe('Light', (.34, 2.19, .302), (.34, 2.215, .297), [(0, .145), (1, .14)], 'Beam', 24); PIVOT['Light'] = (.34, 2.0, .34)
-    tube('Body', (-.34, 2.05, .62), (-.34, 2.05, .48), .06, 'Dark'); ball('Body', (-.34, 2.05, .38), (.17, .17, .17), 'Alloy', 26); tube('Body', (-.34, 2.16, .38), (-.34, 2.225, .38), .07, 'Dark', n=18)
-    box('Body', (0, .2, .44), (.5, .6, .06), 'Dark', bevel=.02); [tube('Body', (x, -3.4, 1.86), (x * 1.6, -3.55, 2.32), .007, 'Dark', n=6) for x in (.03, -.03)]; box('Body', (0, -.9, .47), (.02, .26, .22), 'White', bevel=.006)
+    # What makes it police (the sightseeing one has none of this): searchlight and camera ball under the nose, loudspeakers, antennas, beacons, the word on the boom.
+    if not TOUR:
+        tube('Body', (.34, 2.0, .62), (.34, 2.0, .42), .05, 'Dark'); lathe('Light', (.34, 1.88, .36), (.34, 2.2, .30), [(0, .06), (.2, .14), (.95, .16), (1, .165)], 'Dark', 24); lathe('Light', (.34, 2.19, .302), (.34, 2.215, .297), [(0, .145), (1, .14)], 'Beam', 24); PIVOT['Light'] = (.34, 2.0, .34)
+        tube('Body', (-.34, 2.05, .62), (-.34, 2.05, .48), .06, 'Dark'); ball('Body', (-.34, 2.05, .38), (.17, .17, .17), 'Alloy', 26); tube('Body', (-.34, 2.16, .38), (-.34, 2.225, .38), .07, 'Dark', n=18)
+        box('Body', (0, .2, .44), (.5, .6, .06), 'Dark', bevel=.02); [tube('Body', (x, -3.4, 1.86), (x * 1.6, -3.55, 2.32), .007, 'Dark', n=6) for x in (.03, -.03)]; box('Body', (0, -.9, .47), (.02, .26, .22), 'White', bevel=.006)
     ball('Body', (0, -7.3, 2.98), (.05, .07, .05), 'Red', 12); ball('Body', (0, -1.6, .60), (.07, .07, .06), 'Blue', 12); tube('Body', (0, 2.45, 1.52), (0, 2.75, 1.95), .012, 'Dark', n=6)
     for sx in (1, -1):
-        for text, y, z, s in (('POLICE', -3.75, 1.56, .30), ('POLICE', -.55, .74, .36)):
+        for text, y, z, s in ((('BAY VIEW', -3.75, 1.56, .26),) if TOUR else (('POLICE', -3.75, 1.56, .30), ('POLICE', -.55, .74, .36))):
             bpy.ops.object.text_add(); t = bpy.context.active_object; t.data.body = text; t.data.size = s; t.data.extrude = .004; t.data.align_x = 'CENTER'; t.data.resolution_u = 3; t.data.space_character = 1.12; t.data.offset = .006
             bpy.ops.object.convert(target='MESH'); t = bpy.context.active_object; t.data.materials.clear(); t.data.materials.append(M['White' if y < -2 else 'Navy']); t.data.uv_layers.new(name='UVMap') if not t.data.uv_layers else None
             bm = bmesh.new(); bm.from_mesh(t.data); bmesh.ops.triangulate(bm, faces=bm.faces[:])
@@ -114,7 +118,7 @@ def heli():
     # Inside: floor, panel, four seats, a pilot and an officer in helmets.
     box('Inside', (0, .3, .62), (1.55, 3.0, .04), 'Dark'); box('Inside', (0, 1.95, 1.05), (.75, .30, .40), 'Dark', (.3, 0, 0), .06); box('Inside', (0, -1.22, 1.35), (1.5, .05, 1.4), 'Liner')
     for x, y in ((.40, .62), (-.40, .62), (.42, -.75), (-.42, -.75)): box('Inside', (x, y, .92), (.48, .48, .14), 'Leather', bevel=.05); box('Inside', (x, y - .25, 1.32), (.46, .12, .76), 'Leather', (-.14, 0, 0), .05)
-    for x, y in ((.40, .62), (-.40, .62), (.42, -.75)):
+    for x, y in ((.40, .62),) if TOUR else ((.40, .62), (-.40, .62), (.42, -.75)):
         ball('Inside', (x, y - .06, 1.27), (.21, .14, .31), 'Navy', 18); ball('Inside', (x, y + .02, 1.72), (.10, .11, .13), 'Skin', 16); ball('Inside', (x, y - .01, 1.77), (.145, .155, .14), 'White', 20); box('Inside', (x, y + .125, 1.76), (.19, .05, .08), 'Dark', bevel=.02)
         for e in (1, -1): tube('Inside', (x + e * .20, y - .04, 1.45), (x + e * .22, y + .16, 1.18), .055, 'Navy', n=10); tube('Inside', (x + e * .22, y + .16, 1.18), (x + e * .10, y + .42, 1.16), .045, 'Navy', n=10); tube('Inside', (x + e * .10, y, 1.02), (x + e * .13, y + .42, 1.05), .075, 'Navy', n=10); tube('Inside', (x + e * .13, y + .42, 1.05), (x + e * .13, y + .55, .66), .06, 'Dark', n=10)
     # Main rotor: hub, grips and four blades, each cambered, twisted and drooping a little. Tail rotor on the left.
@@ -174,7 +178,7 @@ def boat():
         ball('Body', (x, -6.42, -.45), (.085, .34, .085), 'Dark', 16); box('Body', (x, -6.42, -.62), (.02, .22, .24), 'Dark', bevel=.006); box('Body', (x, -6.5, -.16), (.30, .46, .02), 'Dark', bevel=.006); [box('Body', (x + .11 * math.cos(a), -6.80, -.45 + .11 * math.sin(a)), (.18, .02, .10), 'Chrome', (.5, -a, 0), .006) for a in (0, 2.09, 4.19)]
     [box('Body', (sx * .5, 5.0, 1.24), (.05, .2, .05), 'Chrome', bevel=.015) for sx in (1, -1)]; ball('Body', (0, 6.25, 1.22), (.04, .08, .04), 'Red', 10)
 
-GROUPS.clear(); PIVOT.clear(); (heli if WHAT == 'heli' else boat)()
-tail = src[src.index("root = bpy.data.objects.new('bl-kestrel'"):]; name = 'bl-policeheli' if WHAT == 'heli' else 'bl-gofast'
+GROUPS.clear(); PIVOT.clear(); (boat if WHAT == 'boat' else heli)()
+tail = src[src.index("root = bpy.data.objects.new('bl-kestrel'"):]; name = 'bl-gofast' if WHAT == 'boat' else 'bl-tourheli' if TOUR else 'bl-policeheli'
 tail = tail.replace("'bl-kestrel' if TWIN else 'bl-skylark'", repr(name)).replace("'kestrel.blend' if TWIN else 'skylark.blend'", repr(name + '.blend')).replace("print('DIALS', [[round(v, 4) for v in onpanel(*d, .004)] for d in DIALS], 'tilt', round(math.degrees(TILT), 2))", "pass")
 exec(compile(tail, 'skylark.py', 'exec'))

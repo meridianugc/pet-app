@@ -1,0 +1,49 @@
+PASS  the story wants to go on  (ready True, free True)
+---- 51. No Engines
+PASS  the phone rings  ()
+PASS  you can stand at the horse  ((14925.2, 27.9, -11049.8))
+PASS  a horse can stand there  ((-3520, 8490))
+PASS  a horse can stand there  ((-3520, 8490))
+PASS  a horse can stand there  ((-3520, 8490))
+PASS  a horse can stand there  ((-3480, 8560))
+PASS  a horse can stand there  ((-3480, 8560))
+PASS  a horse can stand there  ((-3480, 8560))
+PASS  a horse can stand there  ((-3480, 8560))
+PASS  a horse can stand there  ((-3452, 8628))
+PASS  a horse can stand there  ((-3452, 8628))
+PASS  a horse can stand there  ((-3452, 8628))
+PASS  a horse can stand there  ((-3431, 8690))
+PASS  a horse can stand there  ((-3431, 8690))
+PASS  a horse can stand there  ((-3431, 8690))
+PASS  a horse can stand there  ((-3441, 8745))
+PASS  a horse can stand there  ((-3441, 8745))
+      part 1 done in 22 s
+PASS  you can stand at the prize  ((15318.5, 82.4, -11138.2))
+      part 2 done in 3 s
+PASS  No Engines can be played through  (medals 15, 0 sent back, 42 s, 6 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+---- 52. Last Crew, Last Plan
+PASS  the phone rings  ()
+      part 1 done in 16 s
+      picked 2
+      part 2 done in 10 s
+      sent back (1) in part 3, "Keep them off Bear.  Wave 1 of 3"
+PASS  back at the checkpoint  (hp 100, 0 m off)
+PASS  Last Crew, Last Plan can be played through  (medals 14, 1 sent back, 69 s, 15 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+PASS  a finished one can be played again  ()
+PASS  and put down again  ()
+PASS  no leftovers  ()
+ERROR  Error: [PocketPet] Glitch in AirportTick: IndexOutOfRangeException: Index was outside the bounds of the array.
+System.IndexOutOfRangeException: Index was outside the bounds of the array.
+  at PocketPet.Town.Fir (PocketPet.Kit green, PocketPet.Kit white, UnityEngine.Vector3 at, System.Single tall, System.Single wide, System.Int32 seed, System.Int32 whorls, System.Single snow, System.Boolean plain) [0x0011a] in <d881db3aba5446818dc73d07bfb4d717>:0 
+  at PocketPet.Town+<MtCourtSteps>d__2821.MoveNext () [0x005f8] in <d881db3aba5446818dc73d07bfb4d717>:0 
+  at PocketPet.Town+<InTurn>d__1734.MoveNext () [0x00041] in <d881db3aba5446818dc73d07bfb4d717>:0 
+  at PocketPet.Town.ParcelStep (PocketPet.Town+Parcel s) [0x000c0] in <d881db3aba5446818dc73d07bfb4d717>:0 
+  at PocketPet.Life.WestParcelsTick (UnityEngine.Vector3 at, System.Boolean there, System.Single budget) [0x0013b] in <d881db3aba5446818dc73d07bfb4d717>:0 
+  at PocketPet.Life.WestDrive (UnityEngine.Vector3 me) [0x0022a] in <d881db3aba5446818dc73d07bfb4d717>:0 
+  at PocketPet.Life.AirportTick () [0x000bd] in <d881db3aba5446818dc73d07bfb4d717>:0 
+  at PocketPet.Life.Update () [0x00bb2] in <d881db3aba5446818dc73d07bfb4d717>:0 
+
+FAIL  no errors  (1)
+1 FAILED

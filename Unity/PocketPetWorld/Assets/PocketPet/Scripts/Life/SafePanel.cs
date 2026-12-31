@@ -110,7 +110,7 @@ namespace PocketPet
             var body = Ui.Label("Body", paper.transform, text, 29, ink, false, TextAnchor.UpperLeft); body.raycastTarget = false; body.lineSpacing = 1.12f; Ui.Place(body.rectTransform, tl, tl, new Vector2(left, -186), new Vector2(wide, 540));
             var end = Ui.Label("Foot", paper.transform, foot, 25, new Color(0.45f, 0.12f, 0.1f), true, TextAnchor.LowerLeft); end.raycastTarget = false; Ui.Place(end.rectTransform, Vector2.zero, Vector2.zero, new Vector2(left, 42), new Vector2(wide, 44));
             if (picture < 10) return;
-            var card = Ui.Panel("Print", paper.transform, new Color(0.98f, 0.97f, 0.94f)); card.sprite = null; card.raycastTarget = false; Ui.Place(card.rectTransform, new Vector2(1, 1), mid, new Vector2(-268, -290), new Vector2(430, 370)); card.rectTransform.localRotation = Quaternion.Euler(0, 0, -4); Ui.Shadow(card, 0.35f, 7); Pic(card.transform, "story" + (picture - 10), new Vector2(0, 14), new Vector2(390, 281));
+            var card = Ui.Panel("Print", paper.transform, new Color(0.98f, 0.97f, 0.94f)); card.sprite = null; card.raycastTarget = false; Ui.Place(card.rectTransform, new Vector2(1, 1), mid, new Vector2(-268, -290), new Vector2(430, 370)); card.rectTransform.localRotation = Quaternion.Euler(0, 0, -4); Ui.Shadow(card, 0.35f, 7); Pic(card.transform, picture >= 20 ? "level" + (picture - 20) : "story" + (picture - 10), new Vector2(0, 14), new Vector2(390, 281));
             var clip = Ui.Panel("Clip", paper.transform, new Color(0.62f, 0.64f, 0.67f)); clip.raycastTarget = false; Ui.Place(clip.rectTransform, new Vector2(1, 1), mid, new Vector2(-290, -98), new Vector2(26, 84)); clip.rectTransform.localRotation = Quaternion.Euler(0, 0, -4);
         }
 

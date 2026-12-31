@@ -37,7 +37,7 @@ namespace PocketPet
             var holder = new GameObject("Vest");
             holder.transform.SetParent(who.Body, false);
             var v = holder.AddComponent<Vests>();
-            v.Kind = kind; v.who = who; v.body = who.Body;
+            v.Kind = kind; v.who = who; v.body = who.Body; Changes++;
             var made = Instantiate(prefab, holder.transform);
             var levels = new Renderer[3]; var tucked = new Renderer[3];
             foreach (var r in made.GetComponentsInChildren<SkinnedMeshRenderer>())
@@ -53,7 +53,8 @@ namespace PocketPet
                 else if (r.name.StartsWith("Hair")) tucked[level] = r;
                 else { Dress(r, kind, cloth); levels[level] = r; }
             }
-            Destroy(made);
+            // Out from under the person right away: until the frame ends, whoever looks for a hip or a foot by name would find this second skeleton (and could never crouch again).
+            made.SetActive(false); made.transform.SetParent(null); Destroy(made);
 
             // Change detail together with the person.
             v.group = who.Body.GetComponentInChildren<LODGroup>();
@@ -125,6 +126,9 @@ namespace PocketPet
         public static int HolesAt(float left) => Mathf.Clamp(Mathf.CeilToInt((1 - left) * Holes - 0.2f), 0, Holes);
 
         public int HolesShown => Mathf.Max(0, shown);
+
+        /// Goes up when anybody puts a vest on, which swaps their hair: whoever hides your own hair looks again.
+        public static int Changes;
 
         /// Take it off: call this instead of Destroy, so the hair and the detail levels go back right away.
         public void Off()

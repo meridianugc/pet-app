@@ -95,6 +95,7 @@ namespace PocketPet
     public class GunPose : MonoBehaviour
     {
         public float Crouch;            // 0 standing, 1 down behind a planter
+        public float Slide;             // 1 going along the ground on one hip, a leg out ahead
         public float Lean;              // degrees to the right
         /// Lets the legs point the way they're walking while the chest keeps facing the aim.
         public bool Strafe;
@@ -106,7 +107,7 @@ namespace PocketPet
         readonly Transform[] thigh = new Transform[2], shin = new Transform[2], foot = new Transform[2];
         Vector3 last, going, set, was;
         bool moved;
-        float legYaw, still;
+        float legYaw, still, bindAgain;
 
         public static GunPose On(Avatar a)
         {
@@ -118,7 +119,9 @@ namespace PocketPet
         bool Bind()
         {
             if (body.Body == null) return false;
-            if (body.Body == bound) return root != null;
+            // The bones can go away under us (a change of clothes): look again now and then instead of standing stiff for good.
+            if (body.Body == bound && (root != null || Time.time < bindAgain)) return root != null;
+            bindAgain = Time.time + 0.5f;
             bound = body.Body; root = null; moved = false;
             foreach (var t in bound.GetComponentsInChildren<Transform>())
             {
@@ -181,14 +184,19 @@ namespace PocketPet
                 Vector3 a = foot[0].position, b = foot[1].position; Quaternion ra = foot[0].rotation, rb = foot[1].rotation;
                 // Standing still, one foot goes ahead of the other, like someone ready to move.
                 float split = Crouch * still;
-                a += (fwd * 0.17f - right * 0.05f) * split; b += (-fwd * 0.2f + right * 0.05f) * split;
-                root.position += Vector3.down * 0.44f * Crouch - fwd * 0.07f * Crouch;
+                split *= 1 - Slide; a += (fwd * 0.17f - right * 0.05f) * split; b += (-fwd * 0.2f + right * 0.05f) * split;
+                if (Slide > 0.01f)
+                {
+                    var under = new Vector3(root.position.x, transform.position.y + 0.09f, root.position.z);
+                    a = Vector3.Lerp(a, under + fwd * 0.72f - right * 0.1f, Slide); b = Vector3.Lerp(b, under + fwd * 0.1f + right * 0.2f, Slide);
+                }
+                root.position += Vector3.down * (0.44f * Crouch + 0.16f * Slide) - fwd * 0.07f * Crouch;
                 var knees = Quaternion.AngleAxis(legYaw, Vector3.up) * fwd;
                 GunHold.Reach(thigh[0], shin[0], foot[0], a, knees - right * 0.22f);
                 GunHold.Reach(thigh[1], shin[1], foot[1], b, knees + right * 0.22f);
                 foot[0].rotation = ra; foot[1].rotation = split > 0.01f ? Quaternion.AngleAxis(28 * split, right) * rb : rb;
-                abdomen.rotation = Quaternion.AngleAxis(26 * Crouch, right) * abdomen.rotation;
-                if (neck != null) neck.rotation = Quaternion.AngleAxis(-20 * Crouch, right) * neck.rotation;
+                abdomen.rotation = Quaternion.AngleAxis(Mathf.Lerp(26 * Crouch, -16, Slide), right) * abdomen.rotation;
+                if (neck != null) neck.rotation = Quaternion.AngleAxis(Mathf.Lerp(-20 * Crouch, 14, Slide), right) * neck.rotation;
             }
             if (Mathf.Abs(Lean) >= 0.5f) abdomen.rotation = Quaternion.AngleAxis(-Lean, fwd) * abdomen.rotation;
             set = root.localPosition; moved = true;

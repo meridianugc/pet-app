@@ -1,0 +1,229 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace PocketPet
+{
+    /// The Saltfire, modeled in Blender (Tools/blender/suit): bone white and charcoal plates over a black under-suit,
+    /// copper joints, folding metal wings, and a cell of melted salt on its back that shines brighter the hotter it
+    /// gets. Every piece turns about its own joint. The origin is on the ground between the feet, face +z.
+    public class Suit : MonoBehaviour
+    {
+        public enum Pose { Stand, Hover, Cruise, Fall, Slam }
+        // What to show. Whoever wears it sets these.
+        public Pose Now; public float Heat, Thrust, Pace, Lean, Side, Climb, Open, Aim, Look, LookUp, Dark, Lance = 1; public bool Torch, Hold, Guard; public Vector3 TorchWay = Vector3.forward;
+        /// 0 whole, 1 dented and scorched, 2 a shoulder plate gone, 3 the left wing dead, 4 nearly done for.
+        public int Damage { get => damage; set { if (damage != value) { damage = value; Wear(value); } } }
+        int damage;
+
+        class Part { public Transform T; public Quaternion Rest; public Vector3 At, Is; }
+        readonly Dictionary<string, Part> parts = new Dictionary<string, Part>(); readonly List<Renderer> headLook = new List<Renderer>();
+        Transform body; Material glow, hot; readonly List<LineRenderer> jets = new List<LineRenderer>(); readonly List<Transform> nozzles = new List<Transform>(); readonly List<float> jetSize = new List<float>();
+        readonly TrailRenderer[] tips = new TrailRenderer[2]; float step, open, slamAt = -9, shownHeat = -1, tilt, roll; Light warm; LineRenderer halo; Material haloPaint; bool worn = true, inside; float punchAt = -9, clangAt = -9, fan, tube = 1, torch; readonly LineRenderer[] blade = new LineRenderer[2]; Light torchLight; readonly List<Renderer> all = new List<Renderer>();
+        const float Hip = 0.98f; const int Layer = 2;       // left out of the pictures that measure what's under it
+
+        public Vector3 HeadAt => parts.TryGetValue("Head", out var h) ? h.T.position + h.T.up * 0.2f + h.T.forward * 0.13f : transform.position + Vector3.up * 1.8f;
+        public Vector3 Rack(int side) => parts.TryGetValue(side < 0 ? "ShoulderL" : "ShoulderR", out var s) ? s.T.position + body.up * 0.16f : transform.position + Vector3.up * 1.6f;
+        public Vector3 Middle => body != null ? body.position : transform.position + Vector3.up;
+
+        public Vector3 FistAt => parts.TryGetValue("ForeArmR", out var a) ? a.T.TransformPoint(0.02f, -0.36f, 0) : Middle;
+        public Vector3 ShieldAt => parts.TryGetValue("Fan0", out var f) ? f.T.position : Middle;
+        public Vector3 LanceTop => parts.TryGetValue("Lance", out var l) ? l.T.TransformPoint(0, 0.7f, 0) : Middle + Vector3.up * 0.7f;
+        /// Where it smokes from.
+        public Vector3 Wound => parts.TryGetValue(damage >= 3 && Time.frameCount % 2 == 0 ? "WingL" : "UpperArmR", out var w) ? w.T.position : Middle;
+
+        static readonly Dictionary<string, Material> paints = new Dictionary<string, Material>();
+
+        static Material Paint(string name)
+        {
+            if (paints.TryGetValue(name, out var m) && m != null) return m;
+            Material Lit(Color c, float smooth, float metal) { var x = new Material(Shapes.Mat(c, smooth)); if (x.HasProperty("_Metallic")) x.SetFloat("_Metallic", metal); return x; }
+            bool old = name.EndsWith("Worn"); if (name == "Visor") m = Lit(Shapes.Hex("#050608"), 0.95f, 0.1f);
+            else
+            {
+                m = name.StartsWith("Metal") ? Lit(Color.white, old ? 0.5f : 0.72f, 0.85f) : Lit(Color.white, old ? 0.34f : 0.56f, 0.08f); var tex = Resources.Load<Texture2D>(old ? "PocketPet/Suit/saltfire-worn" : "PocketPet/Suit/saltfire");
+                if (tex != null) { if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex); m.mainTexture = tex; }
+            }
+            m.name = "Suit " + name; return paints[name] = m;
+        }
+
+        public static Suit Build(Transform parent, Vector3 at, float yaw)
+        {
+            var go = new GameObject("Saltfire"); go.transform.SetParent(parent, false); go.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
+            var s = go.AddComponent<Suit>(); s.Make(); return s;
+        }
+
+        static readonly string[,] Joints = { { "Chest", "Hips" }, { "ThighL", "Hips" }, { "ThighR", "Hips" }, { "Head", "Chest" }, { "UpperArmL", "Chest" }, { "UpperArmR", "Chest" }, { "ShoulderL", "Chest" }, { "ShoulderR", "Chest" }, { "WingL", "Chest" }, { "WingR", "Chest" }, { "ForeArmL", "UpperArmL" }, { "ForeArmR", "UpperArmR" }, { "ShinL", "ThighL" }, { "ShinR", "ThighR" }, { "FootL", "ShinL" }, { "FootR", "ShinR" }, { "Lance", "Chest" }, { "Fan0", "ForeArmL" }, { "Fan1", "ForeArmL" }, { "Fan2", "ForeArmL" }, { "Fan3", "ForeArmL" }, { "Fan4", "ForeArmL" } };
+
+        void Make()
+        {
+            body = new GameObject("Body").transform; body.SetParent(transform, false); body.localPosition = Vector3.up * Hip;
+            glow = new Material(Shapes.Glow(Shapes.Hex("#FF8A2B"))); hot = new Material(Shapes.Glow(Shapes.Hex("#FFC27A")));
+            var prefab = Catalog.Find("bl-saltfire"); if (prefab == null) { Debug.LogError("[PocketPet] The suit's model is missing."); return; }
+            var go = Instantiate(prefab, transform, false); go.name = "Model"; foreach (var a in go.GetComponentsInChildren<Animator>(true)) Destroy(a);
+            var found = new Dictionary<string, Transform>();
+            foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var list = r.sharedMaterials; for (int i = 0; i < list.Length; i++) if (list[i] != null) { string n = list[i].name.Split(' ')[0].Split('.')[0]; list[i] = n == "Glow" ? glow : n == "Hot" ? hot : Paint(n); }
+                r.sharedMaterials = list; r.gameObject.layer = Layer; found[r.name] = r.transform; all.Add(r); if (r.name == "Head") headLook.Add(r);
+            }
+            if (!found.ContainsKey("Hips")) { Debug.LogError("[PocketPet] The suit's model has no hips."); return; }
+            // Each joint is a plain turning point with the shape hung under it, so every pose is a turn from standing straight.
+            Transform Joint(string n, Transform on)
+            {
+                var j = new GameObject(n).transform; j.SetParent(on, false); j.position = found[n].position; j.rotation = transform.rotation; found[n].SetParent(j, true); found[n].name = n + " shape";
+                parts[n] = new Part { T = j, At = j.localPosition }; return j;
+            }
+            Joint("Hips", body);
+            for (int i = 0; i < Joints.GetLength(0); i++) if (found.ContainsKey(Joints[i, 0])) Joint(Joints[i, 0], parts[Joints[i, 1]].T);
+            foreach (string e in new[] { "L", "R" }) for (int i = 0; i < 6; i++) if (found.ContainsKey("Blade" + e + i)) Joint("Blade" + e + i, parts["Wing" + e].T);
+            foreach (string e in new[] { "L", "R" })
+            {
+                float s = e == "L" ? -1 : 1;
+                Jet(parts["ForeArm" + e].T, new Vector3(s * 0.11f, -0.27f, 0), 0.55f); Jet(parts["Shin" + e].T, new Vector3(0, -0.40f, -0.13f), 1); Jet(parts["Chest"].T, new Vector3(s * 0.21f, 0.10f, -0.24f), 1.2f);
+                var tip = new GameObject("Vapor").AddComponent<TrailRenderer>(); tip.gameObject.layer = 1; tip.transform.SetParent(parts["Blade" + e + "5"].T, false); tip.transform.localPosition = new Vector3(s * 1.2f, 0.35f, 0);
+                tip.time = 0.55f; tip.minVertexDistance = 0.6f; tip.widthMultiplier = 0.09f; tip.widthCurve = AnimationCurve.Linear(0, 1, 1, 0.3f); tip.sharedMaterial = Soft(); tip.shadowCastingMode = ShadowCastingMode.Off; tip.emitting = false;
+                tip.startColor = new Color(0.9f, 0.95f, 1, 0.34f); tip.endColor = new Color(0.9f, 0.95f, 1, 0); tips[e == "L" ? 0 : 1] = tip;
+            }
+            for (int i = 0; i < 2; i++)
+            {
+                var l = blade[i] = new GameObject("Torch") { layer = 1 }.AddComponent<LineRenderer>(); l.transform.SetParent(transform, false); l.useWorldSpace = true; l.positionCount = 3; l.sharedMaterial = Soft(); l.shadowCastingMode = ShadowCastingMode.Off; l.enabled = false; l.widthCurve = new AnimationCurve(new Keyframe(0, 0.5f), new Keyframe(0.15f, 1), new Keyframe(0.8f, 0.8f), new Keyframe(1, 0.1f));
+                var c = new Gradient(); var tint = i == 0 ? new Color(1, 0.5f, 0.14f) : new Color(1, 0.97f, 0.9f); c.SetKeys(new[] { new GradientColorKey(tint, 0), new GradientColorKey(tint, 1) }, new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(1, 0.7f), new GradientAlphaKey(0, 1) }); l.colorGradient = c;
+            }
+            torchLight = new GameObject("Torch light").AddComponent<Light>(); torchLight.transform.SetParent(transform, false); torchLight.type = LightType.Point; torchLight.range = 8; torchLight.color = Shapes.Hex("#FFB066"); torchLight.shadows = LightShadows.None; torchLight.enabled = false;
+            // The glow in the air round the cell: a short soft line, always turned to you.
+            halo = new GameObject("Cell glow") { layer = 1 }.AddComponent<LineRenderer>(); halo.transform.SetParent(parts["Chest"].T, false); halo.useWorldSpace = false; halo.positionCount = 4; halo.sharedMaterial = Soft(); halo.shadowCastingMode = ShadowCastingMode.Off; for (int i = 0; i < 4; i++) halo.SetPosition(i, new Vector3(0, -0.02f + i * 0.17f, -0.27f)); halo.widthMultiplier = 0.62f; var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) }, new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(1, 0.4f), new GradientAlphaKey(1, 0.6f), new GradientAlphaKey(0, 1) }); halo.colorGradient = g;
+            haloPaint = new Material(Soft()); halo.sharedMaterial = haloPaint;
+            warm = new GameObject("Cell light").AddComponent<Light>(); warm.transform.SetParent(body, false); warm.transform.localPosition = new Vector3(0, 0.3f, -0.8f); warm.type = LightType.Point; warm.range = 9; warm.color = Shapes.Hex("#FF9A3C"); warm.shadows = LightShadows.None; warm.enabled = false;
+        }
+
+        static Material soft, haze;
+        /// Light that's thick in the middle and gone at the edges: jets, vapor and the Splinters' tails.
+        public static Material Soft(bool adds = true)
+        {
+            if (adds ? soft != null : haze != null) return adds ? soft : haze;
+            const int S = 32; var tex = new Texture2D(4, S, TextureFormat.RGBA32, true) { name = "Soft line", wrapMode = TextureWrapMode.Clamp }; var px = new Color[4 * S];
+            for (int y = 0; y < S; y++) for (int x = 0; x < 4; x++) { float v = (y + 0.5f) / S * 2 - 1; px[y * 4 + x] = new Color(1, 1, 1, Mathf.Exp(-v * v * 5) * Mathf.InverseLerp(1, 0.8f, Mathf.Abs(v))); }
+            tex.SetPixels(px); tex.Apply(true, true);
+            var m = new Material(Resources.Load<Material>("PocketPet/Particle")) { name = "Soft line", mainTexture = tex }; if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex);
+            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)(adds ? BlendMode.One : BlendMode.OneMinusSrcAlpha)); m.SetFloat("_ZWrite", 0); if (adds) soft = m; else haze = m; return m;
+        }
+
+        void Jet(Transform on, Vector3 at, float size)
+        {
+            var g = new GameObject("Jet") { layer = 1 }; g.transform.SetParent(on, false); g.transform.localPosition = at; var l = g.AddComponent<LineRenderer>();
+            l.useWorldSpace = false; l.positionCount = 3; l.sharedMaterial = Soft(); l.shadowCastingMode = ShadowCastingMode.Off; l.receiveShadows = false; l.numCapVertices = 2; l.enabled = false;
+            l.widthCurve = new AnimationCurve(new Keyframe(0, 0.75f), new Keyframe(0.25f, 1), new Keyframe(1, 0.35f));
+            var c = new Gradient(); c.SetKeys(new[] { new GradientColorKey(new Color(1, 0.95f, 0.82f), 0), new GradientColorKey(new Color(1, 0.62f, 0.2f), 0.35f), new GradientColorKey(new Color(1, 0.3f, 0.06f), 1) }, new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(0.75f, 0.4f), new GradientAlphaKey(0, 1) }); l.colorGradient = c;
+            jets.Add(l); nozzles.Add(g.transform); jetSize.Add(size);
+        }
+
+        /// One piece of it, for the arms in the lab to hold: a plate, or a whole wing with its blades. The shield and the lance come with what they're fixed to.
+        public Transform Piece(string name, List<Renderer> shapes)
+        {
+            if (!parts.TryGetValue(name, out var p)) return null; bool wing = name.StartsWith("Wing"); var t = wing ? p.T : p.T.Find(name + " shape");
+            if (t != null) shapes.AddRange(wing ? p.T.GetComponentsInChildren<MeshRenderer>(true) : t.GetComponentsInChildren<MeshRenderer>(true));
+            foreach (var (part, on) in new[] { ("Lance", "Chest"), ("Fan0", "ForeArmL"), ("Fan1", "ForeArmL"), ("Fan2", "ForeArmL"), ("Fan3", "ForeArmL"), ("Fan4", "ForeArmL") }) if (on == name && parts.TryGetValue(part, out var q)) shapes.AddRange(q.T.GetComponentsInChildren<MeshRenderer>(true));
+            return t;
+        }
+
+        /// Nobody sees their own head from inside it.
+        public void Inside(bool on) { inside = on; foreach (var r in headLook) r.shadowCastingMode = on ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On; }
+        public void Slam() => slamAt = Time.time;
+        /// The right fist goes out and comes back. In the shield: it takes a hit.
+        public void Punch() => punchAt = Time.time;
+        public void Clang() => clangAt = Time.time;
+
+        /// What's broken shows: scorched plates, then pieces missing.
+        void Wear(int stage)
+        {
+            foreach (var r in all)
+            {
+                if (r == null) continue; var list = r.sharedMaterials; bool changed = false;
+                for (int i = 0; i < list.Length; i++) foreach (string n in new[] { "Paint", "Metal" }) { var fresh = Paint(n); var old = Paint(n + "Worn"); if (stage > 0 && list[i] == fresh) { list[i] = old; changed = true; } else if (stage == 0 && list[i] == old) { list[i] = fresh; changed = true; } }
+                if (changed) r.sharedMaterials = list;
+            }
+            void Gone(string part, int from) { if (parts.TryGetValue(part, out var p)) foreach (var r in p.T.GetComponentsInChildren<MeshRenderer>(true)) if (r.transform.parent == p.T || r.name == part + " shape") r.enabled = stage < from; }
+            Gone("ShoulderR", 2); Gone("BladeR4", 2); Gone("BladeL2", 2); Gone("BladeL1", 3); Gone("BladeL4", 3); Gone("BladeL5", 3); Gone("ShoulderL", 4);
+        }
+
+        public void CutTrails() { foreach (var t in tips) if (t != null) t.Clear(); }
+
+        /// Turn a joint toward this pose, from standing straight. e: -1 is the left.
+        void To(string n, float x, float y, float z, float k) { if (!parts.TryGetValue(n, out var p)) return; p.Is = Vector3.Lerp(p.Is, new Vector3(x, y, z), k); p.T.localRotation = Quaternion.Euler(p.Is); }
+
+        public void Tick(float dt)
+        {
+            if (parts.Count == 0 || dt <= 0) return;
+            float k = 1 - Mathf.Exp(-dt * 9), t = Time.time, slam = Mathf.Clamp01(1 - (t - slamAt) / 1.1f); slam = Mathf.SmoothStep(0, 1, Mathf.Min(1, slam * 1.6f)); if (Time.time - slamAt < 0.3f) k = 1 - Mathf.Exp(-dt * 30);
+            step += Pace * dt * 2.1f; float run = Mathf.InverseLerp(2.5f, 7, Pace), go = Mathf.Clamp01(Pace / 1.6f), wave = Mathf.Sin(t * 1.6f);
+            bool air = Now == Pose.Hover || Now == Pose.Fall, flat = Now == Pose.Cruise; float drop = 0;
+            float lean = flat ? 80 - Climb : air ? Lean : Lean * 0.4f + run * go * 13 + slam * 28; tilt = Mathf.LerpAngle(tilt, lean, 1 - Mathf.Exp(-dt * (flat ? 5 : 7))); roll = Mathf.Lerp(roll, Side, 1 - Mathf.Exp(-dt * 7));
+            float hit = t - punchAt, punch = hit < 0.42f ? Mathf.Clamp01(hit / 0.07f) * Mathf.Clamp01((0.42f - hit) / 0.2f) : 0; if (hit < 0.42f) k = 1 - Mathf.Exp(-dt * 34); float clang = Mathf.Clamp01(1 - (t - clangAt) / 0.25f);
+            fan = Mathf.MoveTowards(fan, Guard && !flat ? 1 : 0, dt * 7); tube = Mathf.MoveTowards(tube, Lance, dt * (Lance > tube ? 1.6f : 20)); torch = Mathf.MoveTowards(torch, Torch ? 1 : 0, dt * 9);
+            foreach (int s in new[] { -1, 1 })
+            {
+                string e = s < 0 ? "L" : "R"; float foreTurn = 0, ph = step + (s < 0 ? 0 : Mathf.PI), sw = Mathf.Sin(ph), up = Mathf.Max(0, Mathf.Cos(ph));
+                float thigh, shin, foot, arm, out_, fore, turn = 0;
+                if (flat) { thigh = 3 + s * roll * 0.03f; shin = 5 + 2 * Mathf.Sin(t * 5 + s); foot = 52; arm = 9; out_ = 15 + Mathf.Abs(roll) * 0.12f; fore = -8; }
+                else if (air) { bool fall = Now == Pose.Fall; thigh = (s < 0 ? -24 : -7) + wave * 2 + (fall ? -14 : 0); shin = (s < 0 ? 42 : 20) + wave * 3 + (fall ? 26 : 0); foot = 34; arm = 14 + wave * 2 - (fall ? 38 : 0); out_ = (fall ? 66 : 27) + wave * 2; fore = fall ? -46 : -20; }
+                else { thigh = -sw * Mathf.Lerp(24, 42, run) * go - 1; shin = up * Mathf.Lerp(38, 82, run) * go + 3; foot = (-thigh - shin) * 0.55f * go; arm = sw * Mathf.Lerp(20, 46, run) * go; out_ = 9 + wave * 0.6f; fore = -Mathf.Lerp(12, 78, run * go) - 2; }
+                // Down on one knee and a fist, wings thrown open.
+                if (slam > 0) { float q = slam; thigh = Mathf.Lerp(thigh, s < 0 ? -128 : -28, q); shin = Mathf.Lerp(shin, s < 0 ? 100 : 88, q); foot = Mathf.Lerp(foot, s < 0 ? 0 : 78, q); arm = Mathf.Lerp(arm, s < 0 ? 40 : -50, q); out_ = Mathf.Lerp(out_, s < 0 ? 44 : 8, q); fore = Mathf.Lerp(fore, s < 0 ? -18 : -4, q); }
+                if (Aim > 0 && !flat) { arm = Mathf.Lerp(arm, 26, Aim); out_ = Mathf.Lerp(out_, 34, Aim); fore = Mathf.Lerp(fore, -34, Aim); }
+                if (Hold && !flat) { arm = -166; out_ = 16; fore = -10; }
+                else if (s < 0 && fan > 0.05f) { arm = (inside ? -54 : -52) + clang * 16; turn = inside ? -8 : 26; out_ = inside ? 8 : 6; fore = inside ? -34 : -24; foreTurn = inside ? 12 : 30; }
+                else if (s > 0 && torch > 0) { arm = inside ? -76 : -34; out_ = inside ? 12 : 26; fore = inside ? -26 : -48; }
+                if (s > 0 && punch > 0) { arm = Mathf.Lerp(arm, inside ? -103 : -84, punch); turn = 8 * punch; out_ = Mathf.Lerp(out_, -4, punch); fore = Mathf.Lerp(fore, -6, punch); }
+                To("Thigh" + e, thigh, 0, s * (flat ? 2.5f : 3), k); To("Shin" + e, shin, 0, 0, k); To("Foot" + e, foot, 0, 0, k); To("UpperArm" + e, arm, turn, s * out_, k); To("ForeArm" + e, fore, foreTurn, 0, k); To("Shoulder" + e, arm * 0.25f - Aim * 14, 0, s * (out_ * 0.32f + Aim * 9), k);
+            }
+            if (!flat && !air) drop = Mathf.Abs(Mathf.Sin(step)) * 0.035f * go + run * go * 0.03f;
+            float chest = flat ? -7 : air ? 4 : 1 + slam * 22; To("Chest", chest + punch * 5, (Now == Pose.Stand ? Mathf.Sin(step) * -7 * go : 0) - punch * 24 - torch * (inside ? 3 : 12) + fan * (inside ? 2 : 6), 0, k);
+            To("Head", flat ? -Mathf.Clamp(58 + LookUp * 0.3f, 20, 72) : Mathf.Clamp(LookUp, -35, 35) - tilt * 0.6f - slam * 14, Mathf.Clamp(Look, -60, 60), 0, k);
+            body.localPosition = Vector3.up * (Hip - drop - slam * 0.50f + (air ? wave * 0.03f : 0)); body.localRotation = Quaternion.AngleAxis(-roll, Vector3.forward) * Quaternion.Euler(tilt, 0, 0);
+
+            // The wings: folded down the back like a stack of blades, half open to hover, all the way out to cruise.
+            float want = Mathf.Max(Open, slam * 0.9f); open = Mathf.MoveTowards(open, want, dt * (want > open ? 4.2f : 2.2f)); float o = open * open * (3 - 2 * open), over = want > open ? Mathf.Sin(open * Mathf.PI) * 0.12f : 0;
+            foreach (int s in new[] { -1, 1 })
+            {
+                string e = s < 0 ? "L" : "R"; float flex = Mathf.Sin(t * (flat ? 21 : 3) + s) * (flat ? 0.6f : 1.2f) + s * roll * 0.10f;
+                if (parts.TryGetValue("Wing" + e, out var w)) w.T.localRotation = Quaternion.Euler(0, s * (1 - o) * -16, -s * ((1 - o - over) * 106 + flex + (air ? 9 * o : 0) + (s < 0 && damage >= 3 ? 34 * o + 5 * Mathf.Sin(t * 13) * o : 0)));
+                for (int i = 0; i < 6; i++) if (parts.TryGetValue("Blade" + e + i, out var b)) { float f = i / 5f; b.T.localRotation = Quaternion.Euler((i % 2 * 2 - 1) * (1 - o) * 1.5f, 0, s * ((1 - o) * Mathf.Lerp(66, 14, f) + flex * f * 1.4f)); b.T.localScale = Vector3.one * Mathf.Lerp(0.56f, 1, o); }
+            }
+            bool fast = flat && Pace > 38; foreach (var v in tips) if (v != null && v.emitting != fast) v.emitting = fast;
+
+            // The shield opens like a hand of cards, the Lance slides up out of the back, and the Torch burns.
+            for (int i = 0; i < 5; i++) if (parts.TryGetValue("Fan" + i, out var b)) { float q = fan * fan * (3 - 2 * fan); b.T.localRotation = Quaternion.Euler((1 - q) * 72 * i, 0, 0); b.T.localScale = Vector3.one * Mathf.Lerp(0.42f, 1, q); }
+            if (parts.TryGetValue("Lance", out var lan)) { bool there = tube > 0.03f; if (lan.T.gameObject.activeSelf != there) lan.T.gameObject.SetActive(there); if (there) lan.T.localPosition = lan.At + Vector3.down * (1 - tube) * 0.5f; }
+            bool burning = torch > 0.02f && worn; foreach (var l in blade) if (l != null && l.enabled != burning) l.enabled = burning; if (torchLight != null) torchLight.enabled = burning;
+            if (burning)
+            {
+                var from = FistAt; float len = 2.3f * torch * (0.94f + 0.06f * Mathf.Sin(t * 83)); for (int i = 0; i < 2; i++) { blade[i].widthMultiplier = (i == 0 ? 0.34f : 0.11f) * (0.9f + 0.1f * Mathf.Sin(t * 71 + i)); blade[i].SetPosition(0, from); blade[i].SetPosition(1, from + TorchWay * len * 0.5f); blade[i].SetPosition(2, from + TorchWay * len * (i == 0 ? 1.06f : 1)); }
+                torchLight.transform.position = from + TorchWay * 1.2f; torchLight.intensity = 3 + Mathf.Sin(t * 57);
+            }
+
+            // Fire, and the glow of the cell.
+            for (int i = 0; i < jets.Count; i++)
+            {
+                var l = jets[i]; bool arm = i % 3 == 0; float p = Thrust * (arm && flat ? 0.5f : 1); bool on = p > 0.03f && worn && !(damage >= 3 && i == 2 && Mathf.Sin(t * 23) < 0.4f); if (l.enabled != on) l.enabled = on; if (!on) continue;
+                float flick = 0.88f + 0.12f * Mathf.Sin(t * 61 + i * 2.1f) + 0.06f * Mathf.Sin(t * 97 + i), z = jetSize[i]; var dir = i % 3 == 2 ? new Vector3(0, -1, -0.12f) : Vector3.down;
+                l.widthMultiplier = 0.15f * z * (0.6f + 0.4f * p); float len = (0.25f + p * (flat ? 1.7f : 0.95f)) * z * flick; l.SetPosition(0, Vector3.zero); l.SetPosition(1, dir * len * 0.3f); l.SetPosition(2, dir * len);
+            }
+            float heat = Mathf.Round((Heat + (Heat > 0.8f ? 0.08f * Mathf.Sin(t * 14) : 0)) * 40) / 40; if (!worn) heat = 0.02f;
+            if (heat != shownHeat)
+            {
+                shownHeat = heat; if (halo != null) { halo.enabled = worn; Shapes.SetColor(haloPaint, new Color(1, Mathf.Lerp(0.5f, 0.72f, heat), Mathf.Lerp(0.14f, 0.42f, heat), Mathf.Lerp(0.22f, 0.95f, heat))); } var c = Color.Lerp(Shapes.Hex("#C8560F"), Shapes.Hex("#FFD9A6"), Mathf.Clamp01(heat * 1.1f)); Shapes.SetColor(glow, c * Mathf.Lerp(0.9f, 3.4f, heat)); Shapes.SetColor(hot, Color.Lerp(Shapes.Hex("#FF9A3C"), Color.white, heat) * Mathf.Lerp(1.4f, 4, Mathf.Max(heat, Thrust)));
+            }
+            bool lit = worn && Dark > 0.25f; if (warm.enabled != lit) warm.enabled = lit; if (lit) warm.intensity = (1.2f + Thrust * 2.5f + Heat * 2) * Dark;
+        }
+
+        /// Standing empty, waiting for you: one pose, no fire, only a faint warmth in the seams.
+        public void Rest()
+        {
+            worn = false; Torch = Hold = Guard = false; punchAt = clangAt = -9; Lance = 1; Now = Pose.Stand; Pace = Lean = Side = Climb = Open = Aim = Look = LookUp = Thrust = 0; slamAt = -9; for (int i = 0; i < 30; i++) Tick(0.1f); foreach (var t in tips) if (t != null) t.emitting = false;
+            enabled = false;
+        }
+        public void Wear() { worn = true; enabled = true; }
+        void OnDestroy() { Destroy(glow); Destroy(hot); Destroy(haloPaint); }
+    }
+}

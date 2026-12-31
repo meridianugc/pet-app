@@ -77,7 +77,12 @@ namespace PocketPet
                     var open = new List<(float, float)>(); foreach (var (x, h) in gaps) open.Add((x - h, x + h));
                     // A gap at every front path, a lamp every so often.
                     foreach (var p in pinePaths) if (along && Mathf.Abs(p.y - edge) < 9 && p.x > u0 - 2 && p.x < u1 + 2) open.Add((p.x - 1.1f, p.x + 1.1f));
-                    foreach (var g in Basement.All) if (along && !g.Far && Mathf.Abs(g.Origin.z - edge) < 9) open.Add((g.Origin.x + g.RampX - g.Wall - 0.8f, g.Origin.x + g.RampX + g.Wall + 0.8f));
+                    foreach (var g in Basement.All)
+                    {
+                        // Garages whose ramp starts at this side of the street, whichever way the street runs.
+                        if (g.Far || along != Mathf.Abs(Mathf.DeltaAngle(g.Yaw, 0)) % 180 < 1) continue;
+                        var mouth = g.World(g.RampX, 0, 0); if (Mathf.Abs((along ? mouth.z : mouth.x) - edge) < 9) { float m = along ? mouth.x : mouth.z; open.Add((m - g.Wall - 0.8f, m + g.Wall + 0.8f)); }
+                    }
                     var b = StreetPart(c, 31, name, (k, snow, lit) =>
                     {
                         Bank(snow, a - cu, u1 - cu, cu, open, u => along ? V(u, 0, -s * 0.05f) : V(-s * 0.05f, 0, u), o, 0.5f, 1.05f, (int)(u0 * 2 + at) + s);
@@ -198,6 +203,7 @@ namespace PocketPet
         /// A fir made of drooping boughs in whorls, snow lying along each one.
         static void Fir(Kit green, Kit white, Vector3 at, float tall, float wide, int seed, int whorls, float snow, bool plain = false)
         {
+            seed &= 0xffffff;       // small enough that adding to it below never runs over into minus
             var white1 = plain ? Pt("#F1F5FA", 0.1f) : PineSnow;
             green.Cyl(plain ? Pt("#54402F", 0.1f) : Surf.Get("timber", "#54402F", 1), at, wide * 0.09f, tall * 0.9f, 6, false, 0.5f, 0.01f);
             for (int w = 0; w < whorls; w++)

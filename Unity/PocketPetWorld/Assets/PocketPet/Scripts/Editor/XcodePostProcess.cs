@@ -26,6 +26,21 @@ namespace PocketPet.EditorTools
             Debug.Log("[PocketPet] The game picks its own pace on a hot phone.");
         }
 
+        /// The picture iOS shows by itself while it opens the app: the same dark as the loading screen that follows
+        /// it (PocketPetLoading.mm), so one runs into the other without a flash.
+        static void DarkLaunch(string path)
+        {
+            int n = 0;
+            foreach (var file in Directory.GetFiles(path, "LaunchScreen*.storyboard"))
+            {
+                string text = File.ReadAllText(file), was = text;
+                text = Regex.Replace(text, "<color key=\"backgroundColor\"[^>]*/>", "<color key=\"backgroundColor\" red=\"0.043\" green=\"0.055\" blue=\"0.078\" alpha=\"1\" colorSpace=\"custom\" customColorSpace=\"sRGB\"/>");
+                text = Regex.Replace(text, "<imageView (?!hidden)", "<imageView hidden=\"YES\" ");
+                if (text != was) { File.WriteAllText(file, text); n++; }
+            }
+            if (n == 0) Debug.LogWarning("[PocketPet] No launch screen found to darken."); else Debug.Log("[PocketPet] " + n + " launch screens darkened.");
+        }
+
         [PostProcessBuild(100)]
         public static void OnPostprocessBuild(BuildTarget target, string path)
         {
@@ -36,9 +51,9 @@ namespace PocketPet.EditorTools
             string framework = project.GetUnityFrameworkTargetGuid();
 
             string data = project.FindFileGuidByProjectPath("Data");
-            if (data != null)
-                project.AddFileToBuildSection(framework, project.GetResourcesBuildPhaseByTarget(framework), data);
-            else
+            // Only the app itself holds the game's data. Since the days Unity sat inside another app the framework carried a second
+            // copy that nothing read, so the game took twice its room on a phone (TestFlight 478: 800 MB for nothing).
+            if (data == null)
                 Debug.LogWarning("[PocketPet] Data folder not found in the Xcode project.");
 
             string header = project.FindFileGuidByProjectPath("Libraries/Plugins/iOS/PocketPetBridge.h");
@@ -60,6 +75,7 @@ namespace PocketPet.EditorTools
                     File.WriteAllText(umbrella, text + "\n#import <UnityFramework/PocketPetBridge.h>\n");
             }
             OwnPace(path);
+            DarkLaunch(path);
             string plistPath = Path.Combine(path, "Info.plist");
             var plist = new PlistDocument();
             plist.ReadFromFile(plistPath);

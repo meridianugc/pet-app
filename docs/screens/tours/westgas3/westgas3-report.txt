@@ -1,0 +1,92 @@
+FAIL  Palmdale: drove in 0.0 m
+PASS  Palmdale: the pumps are here, 0.21 m up
+PASS  Palmdale: tank 100, paid $30
+PASS  Palmdale: walked in to 0.2,1.9, in a room True, feet 0.00
+PASS  Palmdale: walked out to -0.2,-6.4
+PASS  Palmdale: the glass stops you at -0.3
+PASS    The counter can be reached
+PASS    Snacks can be reached
+PASS    Cold drinks can be reached
+PASS    Coffee and snacks can be reached
+FAIL  Lancaster: drove in 0.0 m
+PASS  Lancaster: the pumps are here, 0.21 m up
+PASS  Lancaster: tank 100, paid $30
+PASS  Lancaster: walked in to 0.2,1.9, in a room True, feet 0.00
+PASS  Lancaster: walked out to -0.2,-6.4
+PASS  Lancaster: the glass stops you at -0.3
+PASS    The counter can be reached
+PASS    Snacks can be reached
+PASS    Cold drinks can be reached
+PASS    Coffee and snacks can be reached
+FAIL  Cedar Gap: drove in 0.0 m
+PASS  Cedar Gap: the pumps are here, 0.21 m up
+PASS  Cedar Gap: tank 100, paid $30
+PASS  Cedar Gap: walked in to 0.2,1.9, in a room True, feet 0.00
+PASS  Cedar Gap: walked out to -0.2,-6.4
+PASS  Cedar Gap: the glass stops you at -0.3
+PASS    The counter can be reached
+PASS    Snacks can be reached
+PASS    Cold drinks can be reached
+PASS    Coffee and snacks can be reached
+FAIL  Fort Worth: drove in 0.0 m
+PASS  Fort Worth: the pumps are here, 0.21 m up
+PASS  Fort Worth: tank 100, paid $30
+PASS  Fort Worth: walked in to 0.2,1.9, in a room True, feet 0.00
+PASS  Fort Worth: walked out to -0.2,-6.4
+PASS  Fort Worth: the glass stops you at -0.3
+PASS    The counter can be reached
+PASS    Snacks can be reached
+PASS    Cold drinks can be reached
+PASS    Coffee and snacks can be reached
+FAIL  Fort Worth South: drove in 0.0 m
+PASS  Fort Worth South: the pumps are here, 0.21 m up
+PASS  Fort Worth South: tank 100, paid $30
+PASS  Fort Worth South: walked in to 0.2,1.9, in a room True, feet 0.00
+PASS  Fort Worth South: walked out to -0.2,-6.4
+PASS  Fort Worth South: the glass stops you at -0.3
+PASS    The counter can be reached
+PASS    Snacks can be reached
+PASS    Cold drinks can be reached
+PASS    Coffee and snacks can be reached
+FAIL  Dallas: drove in 0.0 m
+PASS  Dallas: the pumps are here, 0.21 m up
+PASS  Dallas: tank 100, paid $30
+PASS  Dallas: walked in to 0.2,1.9, in a room True, feet 0.00
+PASS  Dallas: walked out to -0.2,-6.4
+PASS  Dallas: the glass stops you at -0.3
+PASS    The counter can be reached
+PASS    Snacks can be reached
+PASS    Cold drinks can be reached
+PASS    Coffee and snacks can be reached
+FAIL  Deep Ellum: drove in 0.0 m
+PASS  Deep Ellum: the pumps are here, 0.21 m up
+PASS  Deep Ellum: tank 100, paid $30
+PASS  Deep Ellum: walked in to 0.2,1.9, in a room True, feet 0.00
+PASS  Deep Ellum: walked out to -0.2,-6.4
+PASS  Deep Ellum: the glass stops you at -0.3
+PASS    The counter can be reached
+PASS    Snacks can be reached
+PASS    Cold drinks can be reached
+PASS    Coffee and snacks can be reached
+FAIL  Steamboat Springs: drove in 0.0 m
+PASS  Steamboat Springs: the pumps are here, 0.21 m up
+PASS  Steamboat Springs: tank 100, paid $30
+PASS  Steamboat Springs: walked in to 0.2,1.9, in a room True, feet 0.00
+PASS  Steamboat Springs: walked out to -0.2,-6.4
+PASS  Steamboat Springs: the glass stops you at -0.3
+PASS    The counter can be reached
+PASS    Snacks can be reached
+PASS    Cold drinks can be reached
+PASS    Coffee and snacks can be reached
+FAIL  Breckenridge: drove in 0.0 m
+PASS  Breckenridge: the pumps are here, 0.21 m up
+PASS  Breckenridge: tank 100, paid $30
+PASS  Breckenridge: walked in to 0.2,1.9, in a room True, feet 0.00
+PASS  Breckenridge: walked out to -0.2,-6.4
+PASS  Breckenridge: the glass stops you at -0.3
+PASS    The counter can be reached
+PASS    Snacks can be reached
+PASS    Cold drinks can be reached
+PASS    Coffee and snacks can be reached
+done
+no errors

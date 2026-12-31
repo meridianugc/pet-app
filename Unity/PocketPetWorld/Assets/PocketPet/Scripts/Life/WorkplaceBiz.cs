@@ -68,7 +68,7 @@ namespace PocketPet
             Put(new[] { "laptop" }, V(15.6f, 0.78f, 9.75f), 0, V(0.4f, 0.25f, 0.3f), false);
             Put(new[] { "lampSquareTable" }, V(16.3f, 0.78f, 9.7f), 0, V(0.3f, 0.5f, 0.3f), false);
             Put(new[] { "pottedPlant" }, V(17.3f, 0, 11.3f), 0, V(0.6f, 1.2f, 0.6f), false);
-            Town.Sign(P(15.6f, 2.3f, 11.86f), 180, "CEO", color, 1.4f, 0.4f, root);
+            Town.Sign(P(15.6f, 2.3f, NextBizRoom == "bank" ? 11.72f : 11.86f), 180, "CEO", color, 1.4f, 0.4f, root);
             Put(new[] { "filing" }, V(14.2f, 0, 11.65f), 180, V(0.5f, 1.05f, 0.55f));
             Rug(V(15.6f, 0.012f, 9.9f), V(3.0f, 0.01f, 2.4f), "#4A5568");
             Station(g, "ceo", "Your desk", V(15.6f, 0, 8.9f), 0);
@@ -306,7 +306,7 @@ namespace PocketPet
             yield return null;
             // The vault: a big round door on the back wall.
             var vault = Group("Vault", V(9.5f, 0, 11.7f));
-            Put(new[] { "vaultDoor" }, V(9.5f, 0.15f, 11.98f), 180, V(2.9f, 2.9f, 0.4f), false);
+            var behind = BankVaultSteps(); while (behind.MoveNext()) yield return null;
             yield return null;
             Put(new[] { "ropeLine" }, V(6.0f, 0, 5.2f), 0, V(3.0f, 0.95f, 0.3f), false);
             yield return null;
@@ -316,7 +316,7 @@ namespace PocketPet
             yield return null;
             for (int i = 0; i < 2; i++) Put(new[] { "filing" }, V(6.2f + i * 0.55f, 0, 11.65f), 180, V(0.5f, 1.35f, 0.55f));
             yield return null;
-            Put(new[] { "flagStand" }, V(12.2f, 0, 11.5f), 180, V(0.5f, 2.4f, 0.3f), false);
+            Put(new[] { "flagStand" }, V(13.2f, 0, 11.4f), 180, V(0.5f, 2.4f, 0.3f), false);
             yield return null;
             Put(new[] { "laptop" }, V(3.0f, 0.78f, 9.4f), 270, V(0.36f, 0.24f, 0.26f), false);
             yield return null;
@@ -329,10 +329,10 @@ namespace PocketPet
             yield return null;
             Sitter("loanofficer", "Suit_Male", seed + 6, V(2.3f, 0, 9.6f), 90, Gesture.Kind.Write, P(3, 0.8f, 9.6f));
             yield return null;
-            var lobby = Group("Lobby chairs", V(3.5f, 0, 4));
-            for (int i = 0; i < 3; i++) Put(new[] { "chairCushion", "chair" }, V(2.4f + i * 0.9f, 0, 4), 180, V(0.6f, 0.9f, 0.6f), false);
+            var lobby = Group("Lobby chairs", V(5.6f, 0, 4));
+            for (int i = 0; i < 3; i++) Put(new[] { "chairCushion", "chair" }, V(4.7f + i * 0.9f, 0, 4), 180, V(0.6f, 0.9f, 0.6f), false);
             yield return null;
-            Station(lobby, "buy", "Lobby", V(3.5f, 0, 3), 0);
+            Station(lobby, "buy", "Lobby", V(5.6f, 0, 3), 0);
             yield return null;
             BizBoss("Suit_Female", V(14.6f, 0, 6.6f), 230, Gesture.Kind.Clipboard);
             yield return null;
@@ -489,7 +489,7 @@ namespace PocketPet
             // Mats for the class.
             for (int i = 0; i < 6; i++) Put(new[] { "yogaMat" }, V(10.3f + i % 3 * 1.7f, 0.0f, 4.2f + i / 3 * 2.1f), 0, V(0.75f, 0, 1.8f), false);
             yield return null;
-            Put(new[] { "dumbbells" }, V(0.4f, 0, 5.4f), 90, V(2.6f, 1.05f, 0.6f));
+            Put(new[] { "dumbbells" }, V(0.4f, 0, 7.0f), 90, V(2.6f, 1.05f, 0.6f));
             yield return null;
             Put(new[] { "mirrorWall" }, V(17.98f, 0.35f, 4.4f), 270, V(5.2f, 2.3f, 0.03f), false);
             yield return null;
@@ -554,7 +554,7 @@ namespace PocketPet
             yield return null;
             Put(new[] { "pottedPlant" }, V(6.4f, 0, 2.4f), 0, V(0.6f, 1.3f, 0.6f), false);
             yield return null;
-            Put(new[] { "pottedPlant" }, V(1.2f, 0, 4), 0, V(0.7f, 1.4f, 0.7f), false);
+            Put(new[] { "pottedPlant" }, V(0.6f, 0, 6.0f), 0, V(0.7f, 1.4f, 0.7f), false);
             yield return null;
             BizBoss("Casual3_Female", V(13.8f, 0, 5.4f), 200, Gesture.Kind.Type, P(13.8f, 1.0f, 4.6f));
             yield return null;
@@ -627,18 +627,18 @@ namespace PocketPet
             yield return null;
             Put(new[] { "trophyShelf" }, V(4.6f, 1.35f, 11.98f), 180, V(2.6f, 1.2f, 0.32f), false);
             yield return null;
-            Put(new[] { "tapRow" }, V(4.0f, 1.0f, 4.35f), 0, V(1.4f, 0.55f, 0.3f), false);
+            Put(new[] { "tapRow" }, V(5.7f, 1.0f, 4.35f), 0, V(1.4f, 0.55f, 0.3f), false);
             yield return null;
             Rug(V(9, 0.012f, 8.8f), V(5.4f, 0.01f, 2.8f), "#2A3044");
             yield return null;
             Put(new[] { "tableCoffeeGlass" }, V(9, 0, 7.6f), 0, V(1.6f, 0.4f, 0.7f), false);
             yield return null;
-            for (float x = 3; x <= 6; x += 1) Put(new[] { "kitchenBar" }, V(x, 0, 4.2f), 0, V(1.0f, 1.0f, 0.7f));
+            for (float x = 4.7f; x < 8; x += 1) Put(new[] { "kitchenBar" }, V(x, 0, 4.2f), 0, V(1.0f, 1.0f, 0.7f));
             yield return null;
-            Stander("waiter", "Suit_Female", seed + 6, V(4.5f, 0, 5.1f), 180, Gesture.Kind.Pour, P(4.5f, 1.1f, 4.2f));
+            Stander("waiter", "Suit_Female", seed + 6, V(6.2f, 0, 5.1f), 180, Gesture.Kind.Pour, P(6.2f, 1.1f, 4.2f));
             yield return null;
-            var bar = Group("Suite bar", V(4.5f, 0, 4.2f));
-            Station(bar, "work", "Suite bar", V(4.5f, 0, 3.1f), 0);
+            var bar = Group("Suite bar", V(6.2f, 0, 4.2f));
+            Station(bar, "work", "Suite bar", V(6.2f, 0, 3.1f), 0);
             yield return null;
             Sitter("guest1", "Suit_Male", seed + 7, V(7.6f, 0, 9.6f), 180, Gesture.Kind.Sip);
             yield return null;

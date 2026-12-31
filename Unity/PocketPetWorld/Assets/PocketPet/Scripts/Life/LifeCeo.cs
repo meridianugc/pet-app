@@ -466,7 +466,8 @@ namespace PocketPet
         {
             var d = Ceo.Def(id);
             var site = Town.Site(id);
-            if (d == null || site == null) return;
+            if (d == null || site == null || id == "bank" && BankLocked) return;
+            if (id == "eastgate" && fieldPlan != null) { EnterField(); return; }
             if (!bizRooms.TryGetValue(id, out var room))
             {
                 room = Ready("biz:" + id);
@@ -511,29 +512,36 @@ namespace PocketPet
         /// Hooks up the room's things: the exit, your desk, your shift spot, the customer spot and the manager.
         void DressBizRoom(Workplace r, BizDef d)
         {
-            string id = d.Id;
             r.Exit?.Add(new Act { Name = "Leave", Minutes = 0, OnDone = l => l.LeaveBiz() });
-            if (r.St.TryGetValue("ceo", out var desk))
-            {
-                desk.Add(new Act { Name = "Run the business", Minutes = 0, Blocked = s => s.empire.Get(id) == null ? "Not your desk" : null, OnDone = l => l.OpenCeo(id) });
-                desk.Add(new Act { Name = "Go over the books", Minutes = 30, Move = "Type", Trains = Skill.Business, Xp = 60, Line = "Let's see where the money goes.", Blocked = s => s.empire.Get(id) == null ? "Not your desk" : null, OnDone = l => { var b = l.E.Get(id); if (b != null) { b.visit = l.Save.day; b.stars = Mathf.Min(5, b.stars + 0.02f); } l.Toast("You found a few savings in the books."); } });
-                desk.Add(new Act { Name = "Count the day's cash", Minutes = 20, Move = "Count", Blocked = s => s.empire.Get(id) == null ? "Not your desk" : null, Done = "All there. Probably." });
-            }
-            if (r.St.TryGetValue("work", out var work))
-                work.Add(new Act { Name = d.Shift, Minutes = 60, Move = d.ShiftMove, Trains = Skill.Business, Xp = 40, Also = new[] { (Need.Energy, -6f) }, Line = "Let's get to work.", Blocked = s => s.empire.Get(id) == null ? "Only the owner works here" : null, OnDone = l => l.BizShift(id) });
-            if (r.St.TryGetValue("buy", out var buy)) foreach (var a in CustomerActs(d)) buy.Add(a);
-            if (r.Boss != null)
-            {
-                r.Boss.Title = d.Boss;
-                r.Boss.Add(new Act { Name = "Talk to " + d.Boss.Split(' ')[0], Minutes = 3, Main = Need.Social, Gain = 30, OnDone = l => l.NpcLine(r.People["boss"], l.BossLine(id), 4.5f) });
-                r.Boss.Add(new Act { Name = "Ask about buying the place", Minutes = 0, Blocked = s => s.empire.Get(id) != null ? "It's yours" : null, OnDone = l => l.OpenBizAbout(id) });
-            }
+            DressStations(r.St, r.Boss, () => r.People["boss"], d);
+            WireShopLift(r, "biz:" + d.Id);
             DressDesignRoom(r, d);
             DressHarborRoom(r, d);
             DressFunRoom(r, d);
             DressAutoRoom(r, d);
             DressCasinoRoom(r, d);
-            DressFieldRoom(r, d);
+        }
+
+        /// What you can do at the desk, the counter and the rest, wherever they stand: in a room of their own, or in a building you walk into.
+        void DressStations(Dictionary<string, Thing> st, Thing boss, Func<Avatar> body, BizDef d)
+        {
+            string id = d.Id;
+            if (st.TryGetValue("ceo", out var desk))
+            {
+                desk.Add(new Act { Name = "Run the business", Minutes = 0, Blocked = s => s.empire.Get(id) == null ? "Not your desk" : null, OnDone = l => l.OpenCeo(id) });
+                desk.Add(new Act { Name = "Go over the books", Minutes = 30, Move = "Type", Trains = Skill.Business, Xp = 60, Line = "Let's see where the money goes.", Blocked = s => s.empire.Get(id) == null ? "Not your desk" : null, OnDone = l => { var b = l.E.Get(id); if (b != null) { b.visit = l.Save.day; b.stars = Mathf.Min(5, b.stars + 0.02f); } l.Toast("You found a few savings in the books."); } });
+                desk.Add(new Act { Name = "Count the day's cash", Minutes = 20, Move = "Count", Blocked = s => s.empire.Get(id) == null ? "Not your desk" : null, Done = "All there. Probably." });
+            }
+            if (st.TryGetValue("work", out var work))
+                work.Add(new Act { Name = d.Shift, Minutes = 60, Move = d.ShiftMove, Trains = Skill.Business, Xp = 40, Also = new[] { (Need.Energy, -6f) }, Line = "Let's get to work.", Blocked = s => s.empire.Get(id) == null ? "Only the owner works here" : null, OnDone = l => l.BizShift(id) });
+            if (st.TryGetValue("buy", out var buy)) foreach (var a in CustomerActs(d)) buy.Add(a);
+            if (boss != null)
+            {
+                boss.Title = d.Boss;
+                boss.Add(new Act { Name = "Talk to " + d.Boss.Split(' ')[0], Minutes = 3, Main = Need.Social, Gain = 30, OnDone = l => { var who = body(); if (who != null) l.NpcLine(who, l.BossLine(id), 4.5f); else l.Toast(l.BossLine(id)); } });
+                boss.Add(new Act { Name = "Ask about buying the place", Minutes = 0, Blocked = s => s.empire.Get(id) != null ? "It's yours" : null, OnDone = l => l.OpenBizAbout(id) });
+            }
+            DressFieldStations(st, boss, d);
         }
 
         IEnumerable<Act> CustomerActs(BizDef d)

@@ -25,6 +25,9 @@ namespace PocketPet
             public Vector3 Land;
             public float LandY; public Rooftops.Deck Deck;      // coming down on a roof or a fire escape, or from one
             public bool FromUp;
+            public bool Fly, Grab;              // off a roof, along a curve; and caught by the edge at the end of it (LifeRoofLeap.cs)
+            public float Time, Low, Hang;       // how long it takes, how high the landing really is, and how far off you catch the edge
+            public Vector3 Edge;
         }
 
         /// A low thing the game has already looked at, by where you'd meet it and which way you're going.
@@ -45,6 +48,7 @@ namespace PocketPet
         /// What the Jump button would do right now: the word and the picture for it (read by whoever draws the button).
         public (string word, string icon) JumpOffer { get; private set; } = ("Jump", "up");
 
+        bool jumpAside;
         void SetUpJump()
         {
             // A tap jumps. Holding it gets you down into a crouch, and from there it's how you sneak (LifeControls.cs).
@@ -56,7 +60,7 @@ namespace PocketPet
             You.Leaper = LeapMove;
         }
 
-        bool CanJump => OnFootFree && !OnLadder && !HandsBusy && !gunOut && !garageRide && !dying && You.Bike == null && !(You.Swim != null && You.Swim.Swimming);
+        bool CanJump => OnFootFree && !towerRide && !Hud.StickAway && !OnLadder && !HandsBusy && (!gunOut || InKarsaCity && Rooftops.On != null) && !garageRide && !dying && You.Bike == null && !(You.Swim != null && You.Swim.Swimming);
 
         void Jump()
         {
@@ -71,9 +75,13 @@ namespace PocketPet
         void JumpTick(bool show)
         {
             show &= !flyRide;
-            LadderTick(show);
+            LadderTick(show || InKarsaCity && OnFootFree && !HandsBusy && !dying && !inCover);
             show |= OnLadder && OnFootFree;
+            if (show && !OnLadder && !Leaping) KnowTheRoof(You.transform.position);
+            ShowRing(show);
             if (jumpImg.gameObject.activeSelf != show) jumpImg.gameObject.SetActive(show);
+            // With a gun out, Crouch has its place.
+            if (jumpAside != (gunOut && InKarsaCity)) { jumpAside = !jumpAside; if (jumpAside) AtCorner(jumpImg, 505, 450, 50); else AtCorner(jumpImg, 300, 97, 60); }
             if (Leaping)
             {
                 if (!OnFootFree || dying || You.Current != null) { EndLeap(false); return; }
@@ -81,17 +89,22 @@ namespace PocketPet
                 GunPose.On(You.Look).Climb = You.transform.position.y > 0.05f ? LeapUp() : SandFeet.Ground(You.transform.position) + LeapUp();
                 return;
             }
-            if (OnLadder) { hurdleOn = false; leapWanted = -1; JumpSays("Let go", "up"); return; }
+            if (OnLadder) { hurdleOn = false; leapWanted = -1; if (ladder != null && ladder.Dip) JumpSays("Climb up", "ladder"); else JumpSays("Let go", "up"); return; }
             if (!show) { hurdleOn = false; leapWanted = -1; return; }
             GunProbe.WarmUp();
             leapScan -= Time.deltaTime;
             bool wanted = leapWanted >= 0;
             bool waiting = false;
-            if (leapScan <= 0 && You.Moving || wanted) { leapScan = 0.15f; hurdleOn = FindHurdle(out hurdle, out waiting); }
+            if (leapScan <= 0 && (You.Moving || Rooftops.On != null) || wanted) { leapScan = 0.15f; hurdleOn = FindHurdle(out hurdle, out waiting); }
+            // A wall that's too tall to go over: climb it by hand.
+            bool wall = false, wallWaiting = false;
+            if (!hurdleOn && !waiting && ladderNear == null) wall = WallAhead(Flat(You.transform.position), You.Heading, out wallWaiting);
             jumpImg.color = crouched ? HudOn : Hud.Glass;
-            if (crouched) JumpSays("Stand up", "crouch"); else if (ladderNear != null) JumpSays(ladderUp ? "Climb" : "Climb down", "ladder"); else if (hurdleOn) JumpSays("Climb over", "vault"); else JumpSays("Jump", "up");
+            if (crouched) JumpSays("Stand up", "crouch"); else if (ladderNear != null) JumpSays(ladderNear.Into != null ? "Get in" : ladderUp ? "Climb" : "Climb down", "ladder"); else if (hurdleOn) JumpSays(!hurdle.Fly ? "Climb over" : hurdle.Deck == null ? "Drop down" : hurdle.Grab ? "Jump and grab" : "Leap", "vault"); else if (wall) JumpSays("Climb", "ladder"); else JumpSays("Jump", "up");
             if (!wanted) return;
             if (ladderNear != null) { leapWanted = -1; GetOn(ladderNear, ladderUp); return; }
+            if (wall && !hurdleOn) { GetOnWall(); return; }
+            if (wallWaiting && Time.time - leapWanted < 0.35f) return;
             // Right in front of something nobody has looked at yet: give the look a moment to come back, then go by its shape.
             if (waiting && Time.time - leapWanted < 0.3f) return;
             if (waiting) hurdleOn = FindHurdle(out hurdle, out _, true);
@@ -137,9 +150,10 @@ namespace PocketPet
         bool FindHurdle(out Hurdle h, out bool waiting, bool guess = false)
         {
             h = default; waiting = false;
-            if (Town.I == null || Deployed || InTower) return false;
+            if (Town.I == null || Deployed && !(InKarsaCity && Rooftops.On != null) || InTower) return false;
             var me = Flat(You.transform.position); var dir = You.Heading;
-            if (Rooftops.On != null) return FindEdge(me, dir, out h);
+            if (Rooftops.On != null) return Rooftops.On.Mapped ? FindLanding(me, dir, out h) : FindEdge(me, dir, out h);
+            if (AirHouse.At(me) != null) return false;      // its rails and counters keep you where the floor is
             const float S = 0.1f;
             float reach = LeapReach, near = -1, far = -1; bool fence = false;
             var at = me;
@@ -165,7 +179,7 @@ namespace PocketPet
             bool outside = garage != null && ParkingGarage.At(me + dir * far) == null;
             float feet = SandFeet.Ground(me);
             float past = outside && feet > 1 ? 1.5f : 0.4f;
-            var land = me + dir * (far + past);
+            var land = me + dir * (far + past); if (AirHouse.At(land) != null) return false;
             if (!FeetOk(me + dir * far, land, out _)) return false;
             h = new Hurdle { From = me, Dir = dir, Near = near, Far = far, Land = land };
             h.Drop = feet - SandFeet.Ground(land);
@@ -208,7 +222,7 @@ namespace PocketPet
             float thick = far - near;
             var mid = me + dir * (near + thick / 2); var q = new Vector2(mid.x, mid.z);
             if (atHome) return thick < 2.4f && You.Grid == Home.Grid ? 1.1f : -1;
-            foreach (var (foot, top) in Town.Roofs) if (top > LeapHigh && foot.Contains(q)) return -1;
+            foreach (var (foot, top) in Town.Roofs) if (top > LeapHigh && foot.Contains(q) && !foot.Contains(new Vector2(me.x, me.z))) return -1;
             return thick < 0.7f ? 1.6f : thick < 1.6f ? 1.1f : -1;
         }
 
@@ -234,7 +248,7 @@ namespace PocketPet
         bool CarAhead(Vector3 me, Vector3 dir, float reach, out Hurdle h)
         {
             h = default;
-            if (Inside || Basement.Here != null) return false;
+            if (Inside || Basement.Here != null || Lab.Down || Vessel.Here != null) return false;
             float best = reach; bool any = false;
             foreach (var c in FightMap.CarsNear(new Vector3(me.x, SandFeet.Ground(me), me.z), reach + 1))
             {
@@ -333,7 +347,7 @@ namespace PocketPet
             if (leapOver)
             {
                 over = hurdle; hurdleOn = false;
-                leapFrom = leapLast = You.transform.position; leapTo = over.Land;
+                leapFrom = leapLast = You.transform.position; leapTo = over.Land; if (over.Fly) { groundFrom = leapFrom.y; leapTime = over.Time; goto up; }
                 groundFrom = over.FromUp ? leapFrom.y : SandFeet.Ground(leapFrom); groundTo = over.Deck != null ? over.LandY : SandFeet.Ground(Flat(leapTo));
                 float far = Flat(leapTo - leapFrom).magnitude, speed = Mathf.Clamp(You.Pace, 3.0f, 5.4f);
                 leapNear = Mathf.Clamp01((over.Near - 0.1f) / far); leapFar = Mathf.Clamp(over.Far / far, leapNear + 0.05f, 0.95f);
@@ -347,7 +361,7 @@ namespace PocketPet
                     leapRise = 0.32f + leapHeight * 0.24f + leapNear * far / speed; leapCross = 0.16f + (leapFar - leapNear) * far / 3.4f;
                     leapTime = leapRise + leapCross + Mathf.Sqrt(2 * leapHeight / 11f);
                 }
-                Sfx("impactGeneric_light_000", 0.4f);
+                up: Sfx("impactGeneric_light_000", 0.4f);
             }
             else
             {
@@ -362,9 +376,9 @@ namespace PocketPet
         }
 
         /// Off an upper floor: you really come down, and the view comes with you.
-        bool LeapFalls => leapOver && over.Drop > 1.3f;
+        bool LeapFalls => leapOver && !over.Fly && over.Drop > 1.3f;
         /// Too tall to swing over: hands on top and up.
-        bool LeapPulls => leapOver && !LeapFalls && over.Top > PullUp;
+        bool LeapPulls => leapOver && !over.Fly && !LeapFalls && over.Top > PullUp;
         /// When you let go of the railing and start to fall, from 0 to 1.
         float LetGoAt => 1 - Mathf.Sqrt(2 * over.Drop / 9.8f) / leapTime;
 
@@ -373,6 +387,7 @@ namespace PocketPet
         {
             float k = Mathf.Clamp01(leapAt);
             if (!leapOver) return leapHeight * 4 * k * (1 - k);
+            if (over.Fly) return 0.02f;
             if (LeapFalls) { float u = Mathf.Clamp01(k / LetGoAt); return leapHeight * Mathf.Clamp01(3.2f * u) * (k < LetGoAt ? 1 : Mathf.Clamp01(1 - (k - LetGoAt) / (1 - LetGoAt))); }
             if (LeapPulls)
             {
@@ -393,6 +408,7 @@ namespace PocketPet
             if (!Leaping) return false;
             leapAt += dt / leapTime;
             if (!leapOver) { if (leapAt >= 1) EndLeap(true); return false; }
+            if (over.Fly) { FlyMove(dt); if (leapAt >= 1) EndLeap(true); return true; }
             float k = Mathf.Clamp01(leapAt), along = LeapFalls ? Across(k) : LeapPulls ? PullAcross(k) : k;
             var p = Vector3.Lerp(leapFrom, leapTo, along);
             float y = over.FromUp ? Mathf.Lerp(groundFrom, over.LandY, Mathf.InverseLerp(leapNear, 1, along)) : 0;
@@ -414,7 +430,7 @@ namespace PocketPet
                 pose.Tuck = 0.5f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(leapRise * 0.55f, leapRise * 0.95f, t)) * (1 - Mathf.SmoothStep(0, 1, after));
                 Rig.Raise = LeapUp() * 0.7f;
             }
-            You.Carry = over.Dir * Mathf.Min(You.Pace, 5.4f);
+            You.Carry = over.Dir * Mathf.Min(You.Pace, 7);
             if (leapAt >= 1) EndLeap(true);
             return true;
         }
@@ -432,9 +448,11 @@ namespace PocketPet
 
         void EndLeap(bool landed)
         {
-            bool fell = LeapFalls; float drop = over.Drop;
+            bool fell = LeapFalls || leapOver && over.Fly && over.Drop > 3, grab = leapOver && landed && over.Grab; float drop = over.Drop;
             // Cut short (a door, a call, a menu): back on your feet on the nearer side, unless something already moved you.
-            if (leapOver && (landed || (You.transform.position - leapLast).sqrMagnitude < 0.01f)) { bool there = landed || leapAt * 2 >= leapNear + leapFar; var p = there ? leapTo : leapFrom; p.y = there ? over.LandY : over.FromUp ? groundFrom : 0; if (there && over.FromUp) Rooftops.On = over.Deck; You.transform.position = p; }
+            if (grab) Rooftops.On = Rooftops.Found;
+            else if (leapOver && over.Fly && !landed) { Rooftops.On = null; var p = You.transform.position; if (over.Deck != null) { p = over.Land; p.y = over.LandY; } else p = over.Land; You.transform.position = p; Rooftops.On = over.Deck; if (over.Deck != null) over.Deck.Y = over.LandY; }
+            else if (leapOver && (landed || (You.transform.position - leapLast).sqrMagnitude < 0.01f)) { bool there = landed || leapAt * 2 >= leapNear + leapFar; var p = there ? leapTo : leapFrom; p.y = there ? over.LandY : over.FromUp ? groundFrom : 0; if (there && over.FromUp) { Rooftops.On = over.Deck; if (over.Deck != null && over.Deck.Mapped) over.Deck.Y = over.LandY; } You.transform.position = upLast = p; }
             leapAt = -1; leapOver = false; leapScan = 0; Rig.Raise = 0;
             You.InAir = ParkingGarage.OffTheSide = false;
             GunPose.On(You.Look).Climb = -1;
@@ -442,6 +460,7 @@ namespace PocketPet
             if (You.Look.Current == "jump") You.Look.Play("idle");
             ClimbPose.On(You.Look).Rest();
             if (!landed) return;
+            if (grab) { var land = over.Land; land.y = over.LandY; StartMantle(over.Edge, over.Dir, land); return; }
             Sfx("footstep_concrete_00" + Random.Range(0, 5), fell ? 1 : 0.6f);
             if (!fell || drop < 5) return;
             // One floor down is fine. From higher it hurts, but it never kills you.

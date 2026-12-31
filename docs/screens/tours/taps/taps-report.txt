@@ -7,10 +7,10 @@ PASS  the hotel: brought back from inside the walls  (at (5291, 2745))
 PASS  the hotel: brought back with nothing to go by  (at (5299, 2731))
 PASS  the hotel: brought back from off the edge  (at (5293, 2744))
 PASS  16 taps at the walls round the round table all stay in the room  (0 went through)
-PASS  level 4: 240 taps, 195 walked, 45 ignored
-PASS  level 4: brought back from inside the walls  (at (8836, 2769))
+PASS  level 4: 240 taps, 201 walked, 39 ignored
+PASS  level 4: brought back from inside the walls  (at (8830, 2751))
 PASS  level 4: brought back with nothing to go by  (at (8857, 2738))
-PASS  level 4: brought back from off the edge  (at (8808, 2752))
+PASS  level 4: brought back from off the edge  (at (8856, 2748))
 PASS  got to level 1
 PASS  level 1: 240 taps, 212 walked, 28 ignored
 PASS  level 1: brought back from inside the walls  (at (8264, 2771))
@@ -22,10 +22,10 @@ PASS  level 2: brought back from inside the walls  (at (8462, 2730))
 PASS  level 2: brought back with nothing to go by  (at (8412, 2776))
 PASS  level 2: brought back from off the edge  (at (8426, 2744))
 PASS  got to level 3
-PASS  level 3: 240 taps, 209 walked, 31 ignored
-PASS  level 3: brought back from inside the walls  (at (8636, 2762))
+PASS  level 3: 240 taps, 213 walked, 27 ignored
+PASS  level 3: brought back from inside the walls  (at (8646, 2756))
 PASS  level 3: brought back with nothing to go by  (at (8638, 2771))
-PASS  level 3: brought back from off the edge  (at (8625, 2768))
+PASS  level 3: brought back from off the edge  (at (8627, 2770))
 PASS  got to level 5
 PASS  level 5: 240 taps, 152 walked, 88 ignored
 PASS  level 5: brought back from inside the walls  (at (9069, 2767))
@@ -78,12 +78,12 @@ PASS  cottage: brought back from inside the walls  (at (816, 2740))
 PASS  cottage: brought back with nothing to go by  (at (801, 2741))
 PASS  cottage: brought back from off the edge  (at (815, 2737))
 PASS  vault: 240 taps, 214 walked, 26 ignored
-FAIL  vault: brought back from inside the walls  (at (972, 2730))
+PASS  vault: brought back from inside the walls  (at (975, 2738))
 PASS  vault: brought back with nothing to go by  (at (972, 2730))
-FAIL  vault: brought back from off the edge  (at (976, 2733))
+PASS  vault: brought back from off the edge  (at (976, 2733))
 PASS  hideout: 240 taps, 165 walked, 75 ignored
-FAIL  hideout: brought back from inside the walls  (at (979, 2733))
-FAIL  hideout: brought back with nothing to go by  (at (979, 2733))
+PASS  hideout: brought back from inside the walls  (at (999, 2737))
+PASS  hideout: brought back with nothing to go by  (at (1015, 2730))
 PASS  hideout: brought back from off the edge  (at (976, 2737))
 PASS  home villa: 240 taps, 186 walked, 54 ignored
 PASS  home villa: brought back from inside the walls  (at (569, 2731))
@@ -432,5 +432,5 @@ PASS  Palm Shores: 12 taps all end where you can walk
 PASS  Pinecrest: 12 taps all end where you can walk
 PASS  the airport: 12 taps all end where you can walk
 PASS  brought back from inside a building in town
-129 rooms, 30960 taps worked out, 459 really walked, 207 times brought back
-4 FAILED
+129 rooms, 30960 taps worked out, 459 really walked, 208 times brought back
+ALL PASSED

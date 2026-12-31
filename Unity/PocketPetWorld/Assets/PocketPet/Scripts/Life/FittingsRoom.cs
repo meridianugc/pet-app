@@ -18,7 +18,7 @@ namespace PocketPet
             public string Ceil = "plaster", CeilHex = "#F1ECE0"; public float H = 3.5f;     // plaster, grid, beams, truss
             public string Lamp = "dome", LampHex = "#2E3B34"; public string Glow = "#FFE6BE", Light = "#FFDDAE"; public float Power = 2.4f;
             public string View = "street";                     // street, garden, or null for no windows to the outside
-            public bool BareLeft, BareRight;                   // no prints on that wall
+            public bool BareLeft, BareRight, LiftLeft;                   // no prints on that wall
             public bool Shop = true;                           // big shop windows at the front, or sash windows at home
             public float[] FrontAt, RightAt, LeftAt, BackAt;   // window middles; null for the usual ones
             public Decor Decor = new Decor();
@@ -162,6 +162,7 @@ namespace PocketPet
                         float x = w * (i + 0.5f) / nx, z = d * (j + 0.5f) / nz;
                         switch (s.Lamp)
                         {
+                            case "none": break;
                             case "panel":
                                 x = Mathf.Round(x / 0.6f) * 0.6f; z = (Mathf.Floor(z / 0.6f) + 0.5f) * 0.6f; k.Box(Pt("#E9EBEA", 0.4f), V(x, H - 0.012f, z), V(1.2f, 0.03f, 0.6f), 0, 0.5f, false, true); k.Box(glow, V(x, H - 0.03f, z), V(1.12f, 0.006f, 0.52f), 0, 0.5f, false, true); foreach (int e in new[] { -1, 0, 1 }) k.Box(Pt("#E9EBEA", 0.4f), V(x + e * 0.28f, H - 0.034f, z), V(0.012f, 0.008f, 0.52f), 0, 0.5f, false, true); break;
                             case "bay":
@@ -187,11 +188,11 @@ namespace PocketPet
                 const int n = 22; for (int i = 0; i < n; i++) { float a = i * Mathf.PI * 2 / n, b = (i + 1) * Mathf.PI * 2 / n; Vector3 P(float t, float q, float y) => foot + V(Mathf.Cos(t) * q, y, Mathf.Sin(t) * q); Face4(k, m, P(a, r, 0), P(a, top, h), P(b, top, h), P(b, r, 0), V(-Mathf.Cos(a), -0.4f, -Mathf.Sin(a))); }
             }
 
-            static void Globe(Kit k, Material m, Vector3 c, float r)
+            static void Globe(Kit k, Material m, Vector3 c, float r, int sides = 14, int rings = 5)
             {
-                k.Dome(m, c, r, r, 14, 5);
-                for (int j = 0; j < 5; j++) for (int i = 0; i < 14; i++)
-                    { float p0 = j * Mathf.PI / 10, p1 = (j + 1) * Mathf.PI / 10, a = i * Mathf.PI / 7, b = (i + 1) * Mathf.PI / 7; Vector3 P(float t, float q) => c + V(Mathf.Cos(t) * Mathf.Cos(q), -Mathf.Sin(q), Mathf.Sin(t) * Mathf.Cos(q)) * r; Face4(k, m, P(a, p0), P(a, p1), P(b, p1), P(b, p0), P((a + b) / 2, (p0 + p1) / 2) - c); }
+                k.Dome(m, c, r, r, sides, rings);
+                for (int j = 0; j < rings; j++) for (int i = 0; i < sides; i++)
+                    { float p0 = j * Mathf.PI / 2 / rings, p1 = (j + 1) * Mathf.PI / 2 / rings, a = i * Mathf.PI * 2 / sides, b = (i + 1) * Mathf.PI * 2 / sides; Vector3 P(float t, float q) => c + V(Mathf.Cos(t) * Mathf.Cos(q), -Mathf.Sin(q), Mathf.Sin(t) * Mathf.Cos(q)) * r; Face4(k, m, P(a, p0), P(a, p1), P(b, p1), P(b, p0), P((a + b) / 2, (p0 + p1) / 2) - c); }
             }
 
             // ---------- What's outside the windows ----------
@@ -290,7 +291,7 @@ namespace PocketPet
                     bool see = false; foreach (var q in gaps) see |= q.Side == i && q.Window; if (!see || s.View == null) continue;
                     int at = i; skin.Later.Add(() =>
                     {
-                        var b = new Kit { Chart = true }; var p = WallPen(b, at, w, d); if (s.View == "garden") Garden(p, at < 2 ? w : d, seed + at); else if (s.View == "snow") Winter(p, at < 2 ? w : d, seed + at); else if (s.View == "sea") Sea(p, at < 2 ? w : d, seed + at); else Street(p, at < 2 ? w : d, sky, seed + at);
+                        var b = new Kit { Chart = true }; var p = WallPen(b, at, w, d); if (s.View == "garden") Garden(p, at < 2 ? w : d, seed + at); else if (s.View == "snow") Winter(p, at < 2 ? w : d, seed + at); else if (s.View == "sea") Sea(p, at < 2 ? w : d, seed + at); else if (s.View == "sky") HighUp(p, at < 2 ? w : d, seed + at); else Street(p, at < 2 ? w : d, sky, seed + at);
                         skin.Outside.Add(b.Build(g.transform, "Outside " + Sides[at], false, true));
                     });
                 }
@@ -358,11 +359,13 @@ namespace PocketPet
         public float W, D, H;
         public readonly GameObject[] Walls = new GameObject[4];
         public GameObject Ceiling;
+        public GameObject Outer;           // a building that stands out in the open: what you see of it from outside
+        public static Transform Player;    // for Outer
         public readonly List<GameObject> Outside = new List<GameObject>();   // only seen through the windows
         public readonly List<GameObject> Tall = new List<GameObject>();      // full-height walls between rooms
         public readonly List<GameObject> Low = new List<GameObject>();       // the knee-high ones that stand in for them
         public readonly List<System.Action> Later = new List<System.Action>();   // what's outside, made the first time you look out
-        public bool Lift;                   // an elevator opens off the right-hand wall
+        public bool Lift, LiftLeft;         // an elevator opens off the right-hand wall, or the left
         Camera cam;
 
         static void Show(GameObject g, bool on) { if (g != null && g.activeSelf != on) g.SetActive(on); }
@@ -375,9 +378,16 @@ namespace PocketPet
 
         public void Look(Vector3 p)
         {
+            if (LiftLeft && p.x < 0 && p.x > -2.3f) p.x = 0;
             if (Lift && p.x > W && p.x < W + 2.3f) p.x = W;      // in its cab you still see out into the room
             bool under = p.y < H, inside = under && p.x > -0.3f && p.x < W + 0.3f && p.z > -0.3f && p.z < D + 0.3f;
             Show(Ceiling, under);
+            if (Outer != null)
+            {
+                // From outside, on foot, the building is whole. Once you're in, or from high up, you look into it.
+                var who = Player; bool isIn = inside; if (who != null) { var q = transform.InverseTransformPoint(who.position); isIn = q.x > -0.05f && q.x < W + 0.05f && q.z > -0.05f && q.z < D + 0.05f; }
+                Show(Outer, p.y < H + 2 && !isIn);
+            }
             Show(Walls[0], p.z < D + 0.05f); Show(Walls[1], under && p.z > -0.05f); Show(Walls[2], p.x > -0.05f); Show(Walls[3], p.x < W + 0.05f);
             if (inside && Later.Count > 0) { foreach (var make in Later) make(); Later.Clear(); }
             foreach (var g in Outside) Show(g, inside);

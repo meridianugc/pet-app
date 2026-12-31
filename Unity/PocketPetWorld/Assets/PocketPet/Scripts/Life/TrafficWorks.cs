@@ -71,7 +71,7 @@ namespace PocketPet
         public Bump Crash { get; private set; }
 
         /// Finds one car close behind another near `near` and has the one in back look at a phone for a second too long.
-        public Bump StartBump(Vector3 near, float from = 22, float to = 85)
+        public Bump StartBump(Vector3 near, float from = 22, float to = 85, float gap = 34)
         {
             if (Crash != null) return null;
             foreach (var f in drivers)
@@ -79,7 +79,7 @@ namespace PocketPet
                 if (!Plain(f)) continue; float d0 = Flat2(f.Car.transform.position - near); if (d0 < from || d0 > to) continue;
                 foreach (var b in drivers)
                 {
-                    if (b == f || !Plain(b) || b.From != f.From || b.To != f.To || f.S - b.S < 5 || f.S - b.S > 34 || b.S < 16 || f.Len - f.S < 34) continue;
+                    if (b == f || !Plain(b) || b.From != f.From || b.To != f.To || f.S - b.S < 5 || f.S - b.S > gap || b.S < 16 || f.Len - f.S < 30) continue;
                     if (Blocks.Exists(x => (x.A - f.Car.transform.position).sqrMagnitude < 90 * 90) || drivers.Exists(o => o != b && o != f && o.From == f.From && o.To == f.To && o.S > b.S && o.S < f.S)) continue;
                     f.Bumped = b.Bumped = true; f.Ghost = b.Ghost = 0;
                     return Crash = new Bump { Front = f.Car, Back = b.Car, F = f, B = b, Dir = f.Dir };

@@ -21,12 +21,13 @@ namespace PocketPet
             public readonly List<System.Action<Kit>> Details = new List<System.Action<Kit>>();
             public readonly List<GameObject> Insides = new List<GameObject>();
             public readonly List<Light> Lamps = new List<Light>();
-            public readonly List<Renderer> Shades = new List<Renderer>();
+            public readonly List<Renderer> Shades = new List<Renderer>(); public readonly List<Renderer> PartShades = new List<Renderer>();
             public readonly List<Mesh> Own = new List<Mesh>();
             public int Made;
             public IEnumerator Putting; public Transform Parts;     // the one being put out right now
             public int[] Pick;      // the shops this block draws from; left out, it's the common two dozen
             public Vector3 Shift;     // how far its things were moved inside that piece
+            internal readonly List<Seat> Seats = new List<Seat>();
             public Parcel Frame;      // the piece of a big land it belongs to (TownPieces.cs)
             public bool Ready => Putting == null && Made >= Shops.Count + Details.Count;
         }
@@ -244,7 +245,8 @@ namespace PocketPet
                     {
                         float w = to - at - 1.0f; int panes = Mathf.Max(1, Mathf.RoundToInt(w / 3));
                         e.Box(k, s.Stone, at, at + 0.5f, 0, 4.2f, 0.08f); e.Box(k, s.Stone, to - 0.5f, to, 0, 4.2f, 0.08f);
-                        k.Quad(ShopWall, e.P(at + 0.5f, 0, -0.05f), e.P(at + 0.5f, 3.2f, -0.05f), e.P(to - 0.5f, 3.2f, -0.05f), e.P(to - 0.5f, 0, -0.05f), new Vector2(seed % 9 * 9, 0) / 2, new Vector2(seed % 9 * 9, 3.2f) / 2, new Vector2(seed % 9 * 9 + panes * 3, 3.2f) / 2, new Vector2(seed % 9 * 9 + panes * 3, 0) / 2);
+                        bool west = fronts.Frame != null; float gap0 = at + 0.5f, gap1 = to - 0.5f; var far = west ? fronts.FarKit : k; if (west) SlimFronts(fronts, e, gap0, gap1, s.Stone, seed + i * 5 + j);
+                        far.Quad(ShopWall, e.P(at + 0.5f, 0, -0.05f), e.P(at + 0.5f, 3.2f, -0.05f), e.P(to - 0.5f, 3.2f, -0.05f), e.P(to - 0.5f, 0, -0.05f), new Vector2(seed % 9 * 9, 0) / 2, new Vector2(seed % 9 * 9, 3.2f) / 2, new Vector2(seed % 9 * 9 + panes * 3, 3.2f) / 2, new Vector2(seed % 9 * 9 + panes * 3, 0) / 2);
                         e.Box(k, s.Stone, at, to, 3.2f, 4.2f, 0.05f);
                     }
                     else if (to - at > 0.02f)
@@ -272,7 +274,7 @@ namespace PocketPet
                         foreach (float t in new[] { 2.5f, ShopWide - 2.5f }) k.Tube(metal, e.P(x + t, 3.6f, 1.7f), e.P(x + t, 4.7f, 0.05f), 0.025f, 5, false);
                         string name = lobby ?? TowerNames[(seed * 3 + i) % TowerNames.Length]; bool light = s.Top != Crown.Glass;
                         var signAt = e.P(x + ShopWide / 2, 3.31f, 1.915f); var turn = e.Turn;
-                        fronts.Details.Add(d => { var t = new GameObject("Tower name").transform; t.SetParent(fronts.Near.transform, false); t.SetPositionAndRotation(signAt, turn); Letters(t, Vector3.zero, name.ToUpperInvariant(), Shapes.Hex(light ? "#2B2620" : "#E9EDF0"), 6.8f, 0.5f); });
+                        fronts.Details.Add(d => { var t = new GameObject("Tower name").transform; t.SetParent(fronts.Near.transform, false); t.SetPositionAndRotation(signAt, turn); Letters(t, Vector3.zero, name.ToUpperInvariant(), Shapes.Hex(light ? "#F6E3B4" : "#E9EDF0"), 6.8f, 0.5f); });
                         unit = LobbyUnit + seed % LobbyLooks.Length;
                     }
                     fronts.Shops.Add((unit, e.P(x + ShopWide / 2, 0), e.Turn));
@@ -280,7 +282,7 @@ namespace PocketPet
                     var c0 = e.P(x + 0.2f, 0.145f, 0.05f); var c1 = e.P(x + ShopWide - 0.2f, 0.145f, 0.05f); var o = e.Out * 4.2f;
                     fronts.Glow.Quad(PoolSoft, c0 + o, c0 - e.Out * 1.2f, c1 - e.Out * 1.2f, c1 + o, Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
                 }
-                if (s.Masonry) { int f = floors; var kept = e; int sd = seed + kept.Wide.GetHashCode() % 7; bool up = roofed && f <= 7; float roofAt = up ? roof.Y + roof.Wall : 0; if (ladders) FileEscape(s, kept, Mathf.Min(f, 7), sd, up ? roof : null); fronts.Details.Add(d => WallParts(d, s, kept, Mathf.Min(f, 7), sd, kept.Out, roofAt)); }
+                if (s.Masonry) { int f = floors; var kept = e; int sd = seed + kept.Wide.GetHashCode() % 7; bool up = roofed && f <= 7; float roofAt = up ? roof.Y + roof.Wall : 0; if (ladders) FileEscape(s, kept, Mathf.Min(f, 7), sd, up ? roof : null); fronts.Details.Add(d => WallParts(d, s, kept, Mathf.Min(f, 7), sd, kept.Out, roofAt)); if (fronts.Frame != null) fronts.Details.Add(d => CoastWall(d, s, kept, f, sd)); }
             }
         }
 
@@ -421,7 +423,8 @@ namespace PocketPet
             foreach (var f in cityFronts)
             {
                 float dx = Mathf.Max(f.Area.xMin - cam.x, cam.x - f.Area.xMax, 0), dz = Mathf.Max(f.Area.yMin - cam.z, cam.z - f.Area.yMax, 0);
-                float d = Mathf.Sqrt(dx * dx + dz * dz + Mathf.Max(0, cam.y - 30) * Mathf.Max(0, cam.y - 30));
+                // How far over it you are: out of the city's own height at home, over its own street abroad, where a helicopter looks down on whole neighborhoods.
+                float over = f.Frame == null ? Mathf.Max(0, cam.y - 30) : Mathf.Max(0, cam.y - f.Frame.At.y - 14) * 2, d = Mathf.Sqrt(dx * dx + dz * dz + over * over);
                 if (!f.Ready && d < 130 && d < best) { best = d; next = f; }
                 if (f.Near == null) continue;
                 bool show = f.Ready && d < 95;
@@ -430,6 +433,7 @@ namespace PocketPet
                 if (!show) continue;
                 foreach (var i in f.Insides) { bool on = (i.transform.position - cam).sqrMagnitude < 46 * 46; if (i.activeSelf != on) i.SetActive(on); }
                 foreach (var r in f.Shades) { bool on = (r.transform.position - cam).sqrMagnitude < 40 * 40; if (r.enabled != on) r.enabled = on; }
+                foreach (var r in f.PartShades) { bool on = r.bounds.SqrDistance(cam) < 45 * 45; if (r.enabled != on) r.enabled = on; }
                 foreach (var l in f.Lamps) { bool on = (l.transform.position - cam).sqrMagnitude < 26 * 26; if (l.enabled != on) l.enabled = on; }
             }
             frontNext = next; frontNear = best < 60;
@@ -445,6 +449,12 @@ namespace PocketPet
             frontClock.Restart();
             while (!frontNext.Ready && frontClock.Elapsed.TotalMilliseconds < (frontNear ? 3 : 1.5)) PutOut(frontNext);
             if (frontNext.Ready) frontNext = null;
+        }
+
+        /// Every shop within reach of a spot at once, for tests that only stop for a picture.
+        public void FrontsNow(Vector3 at)
+        {
+            foreach (var f in cityFronts.ToArray()) { float dx = Mathf.Max(f.Area.xMin - at.x, at.x - f.Area.xMax, 0), dz = Mathf.Max(f.Area.yMin - at.z, at.z - f.Area.yMax, 0); if (dx * dx + dz * dz < 95 * 95) while (!f.Ready) PutOut(f); }
         }
 
         /// One step more of a row: part of a shop's pattern, a shop, or part of the wall details.
@@ -471,12 +481,17 @@ namespace PocketPet
                 if (inside != null) { f.Insides.Add(inside.gameObject); f.Lamps.AddRange(inside.GetComponentsInChildren<Light>(true)); inside.gameObject.SetActive(false); }
                 yield break;
             }
+            // Out on the big map four walls' worth go into one piece: as many things to see, a third of the pieces to draw.
+            int first = i - f.Shops.Count, batch = f.Frame != null ? 4 : 1; if (first % batch != 0) yield break;
             var k = new Kit { Chart = true };
-            f.Details[i - f.Shops.Count](k);
-            yield return null;
+            for (int n = first; n < first + batch && n < f.Details.Count; n++)
+            {
+                seating = f.Frame != null ? f.Seats : null; try { f.Details[n](k); } finally { seating = null; }
+                yield return null;
+            }
             for (var steps = k.BuildSteps(f.Near.transform, "Wall parts", true, true); steps.MoveNext();) { f.Parts = k.Built.transform; yield return null; }
             f.Parts = null;
-            OwnMeshes(f, k.Built.transform);
+            OwnMeshes(f, k.Built.transform); if (f.Frame != null) { foreach (Transform t in k.Built.transform) if (t.name == "Shade") f.PartShades.Add(t.GetComponent<Renderer>()); }
             Reach.Sort(k.Built.transform);
         }
 
@@ -490,8 +505,8 @@ namespace PocketPet
             // It's only gone at the end of the frame. Let go of it now: a piece of land freed in the same frame would take the shared shapes too.
             if (f.Frame != null) f.Near.transform.SetParent(null, false);
             Object.Destroy(f.Near);
-            f.Near = null; f.Own.Clear(); f.Insides.Clear(); f.Lamps.Clear(); f.Shades.Clear(); f.Made = 0;
-            if (!f.Far.activeSelf) f.Far.SetActive(true);
+            f.Near = null; f.Seats.Clear(); f.Own.Clear(); f.Insides.Clear(); f.Lamps.Clear(); f.Shades.Clear(); f.PartShades.Clear(); f.Made = 0;
+            if (f.Far != null && !f.Far.activeSelf) f.Far.SetActive(true);
         }
 
         /// What's hidden behind buildings, and how far away towers shade each other.

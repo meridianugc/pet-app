@@ -408,17 +408,19 @@ namespace PocketPet
             float roll = Random.value;
             p.Sort = rush && roll < 0.55f || f.A.Model.StartsWith("Suit") ? Sort.Commuter : roll < 0.64f ? Sort.Shopper : Sort.Couple;
             if (p.Sort == Sort.Couple) { float r2 = Random.value; p.Sort = r2 < 0.34f ? Sort.Couple : r2 < 0.64f ? Sort.Friend : r2 < 0.78f && rain < 0.1f ? Sort.Jogger : r2 < 0.90f && !night ? Sort.Parent : rain < 0.2f ? Sort.DogWalker : Sort.Shopper; }
+            // A street with this many people on it has a pram, a dog and somebody running for their health.
+            if (!night && !rush && rain < 0.1f && strangers.Count > 11 && Random.value < 0.35f) p.Sort = !strangers.Exists(s => s.Pram != null) ? Sort.Parent : !strangers.Exists(s => s.Dog != null) ? Sort.DogWalker : !strangers.Exists(s => s.Sort == Sort.Jogger) ? Sort.Jogger : p.Sort;
             if (p.Sort == Sort.Parent && strangers.Exists(s => s.Pram != null) || p.Sort == Sort.DogWalker && strangers.Exists(s => s.Dog != null)) p.Sort = Sort.Shopper;
             if (p.Sort == Sort.Commuter) p.Pace = Random.Range(1.45f, 1.7f);
             if (p.Sort == Sort.Jogger) p.Pace = Random.Range(2.6f, 3.0f);
             if (p.Sort == Sort.Couple || p.Sort == Sort.Parent) p.Pace = Random.Range(1.05f, 1.2f);
 
             bool placed = false;
-            if (!jumped && p.Sort != Sort.Jogger && p.Sort != Sort.DogWalker && p.Sort != Sort.Parent && Random.value < 0.6f)
+            bool athletic = p.Sort == Sort.Jogger || p.Sort == Sort.DogWalker || p.Sort == Sort.Parent; if (!jumped && Random.value < 0.6f)
                 for (int k = 0; k < 6 && !placed; k++)
                 {
                     var door = near[Random.Range(0, near.Count)]; float d = Flat(door.Door - eye);
-                    if (d < 9 || d > 100 || door.K == WalkNet.Kind.Bench || door.K == WalkNet.Kind.Stop) continue;
+                    if (d < 9 || d > (athletic ? 55 : 100) || door.K == WalkNet.Kind.Bench || door.K == WalkNet.Kind.Stop || athletic && door.K != WalkNet.Kind.Home) continue;
                     if (night && door.K != WalkNet.Kind.Home && door.K != WalkNet.Kind.Food) continue;
                     p.Now = Doing.Inside; p.Here = door; p.Edge = door.Edge; p.Along = door.At; p.P = door.Door; placed = true;
                     p.Bag = door.K == WalkNet.Kind.Shop && Random.value < 0.6f;
@@ -496,7 +498,7 @@ namespace PocketPet
             if (f.A.Limp || Scared.On(f.A)) { p.Shaken = true; p.P = f.A.transform.position; p.Yaw = f.A.transform.eulerAngles.y; f.Clip = null; if (p.Pram != null) p.Pram.SetActive(true); return; }
             if (p.Shaken) { p.Shaken = false; p.P = f.A.transform.position; f.Clip = null; if (p.Now == Doing.Sit && p.Here != null) SitDown(p); else if (p.Now == Doing.Stop) p.Timer = 0; }
             float far = Flat(p.P - eye);
-            if (p.Who == null && (far > Lost || far > 70 && p.Lead == null && p.In == null && strangers.Count > Wanted() + 4 && !InView(p.P, 200))) { Leave(p); return; }
+            if (p.Who == null && (far > Lost || far > (minute < 5 * 60 ? 30 : 60) && p.Lead == null && p.In == null && strangers.Count > Wanted() + 3 && !InView(p.P, 200))) { Leave(p); return; }
 
             // You walked up to talk: stop, turn round, wait.
             if (p.Now != Doing.Inside && Traffic.Hold != null && Traffic.Hold(f.A))
@@ -514,7 +516,7 @@ namespace PocketPet
             {
                 case Doing.Inside:
                     if (p.Who == null && (p.Timer -= dt) < 0 && !p.Asked && p.Goal == null) Somewhere(p);
-                    if (p.Who == null && p.Timer < -25) Leave(p);
+                    if (p.Who == null && (p.Timer < -25 || p.Lead == null && strangers.Count > Wanted() + 3)) Leave(p);
                     return;
                 case Doing.Walk: Walk(p, dt); break;
                 case Doing.Wait:
@@ -778,6 +780,7 @@ namespace PocketPet
 
         // ---------- For the test tour ----------
 
+        internal IEnumerable<Passer> Out { get { foreach (var p in strangers) yield return p; foreach (var p in locals) if (p.Body != null) yield return p; } }
         public Passer Find(System.Predicate<Passer> what) => strangers.Find(what) ?? locals.Find(p => p.Body != null && what(p));
         public int Company(Passer p) => p.With.Count;
         /// Nobody else close by, apart from whoever they came with.

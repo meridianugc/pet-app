@@ -12,7 +12,7 @@ namespace PocketPet
         public const float Half = 24, Tall = 99;
         const int Cells = 96;                       // half-meter squares for finding a way around things
 
-        public class Box { public Rect R; public float Top; public bool Post; }
+        public class Box { public Rect R; public float Top; public bool Post, Known; }
 
         public struct Hit
         {
@@ -26,6 +26,12 @@ namespace PocketPet
         public enum CarPart { Body, Glass, Engine, Wheel }
 
         static readonly List<Box> boxes = new List<Box>();
+        /// A war zone's own walls, exactly as they stand (null anywhere else), the low walls of its windows, and its shut doors:
+        /// a door stops eyes and bullets, but it's still the way through.
+        public static List<Rect> Exact; public static List<float> ExactTops;       // how tall each is, where that's known
+        public static readonly List<Box> Sills = new List<Box>(), Leaves = new List<Box>();
+        /// Low ground people go round, over the bridges.
+        public static readonly List<Rect> Beds = new List<Rect>();
         static readonly List<Town.Window> windows = new List<Town.Window>();
         static readonly bool[] taken = new bool[Cells * Cells];
         static readonly int[] from = new int[Cells * Cells];
@@ -91,6 +97,13 @@ namespace PocketPet
                     foreach (var b in boxes) if (b.Top >= Tall && foot.Contains(b.R.center) && b.R.width * b.R.height > 6) b.Top = Mathf.Max(3, top);
                 }
             }
+            else if (Exact != null)
+            {
+                for (int i = 0; i < Exact.Count; i++) if (Exact[i].Overlaps(area)) boxes.Add(new Box { R = Exact[i], Top = ExactTops != null ? ExactTops[i] - ground : Tall, Known = ExactTops != null });
+                foreach (var b in Sills) if (b.R.Overlaps(area)) boxes.Add(b);
+                // Nobody runs through a riverbed; it stops no bullets.
+                foreach (var r in Beds) if (r.Overlaps(area)) boxes.Add(new Box { R = r, Top = 0 });
+            }
             else
             {
                 // Spot by spot, in strips, close by only.
@@ -120,6 +133,7 @@ namespace PocketPet
             float cell = Half * 2 / size, x0 = center.x - Half, z0 = center.z - Half;
             foreach (var b in boxes)
             {
+                if (b.Known || b.Top <= 0 || Sills.Contains(b)) continue;
                 if (b.R.xMax < x0 + 0.5f || b.R.xMin > x0 + Half * 2 - 0.5f || b.R.yMax < z0 + 0.5f || b.R.yMin > z0 + Half * 2 - 0.5f) continue;
                 a.Clear(); b2.Clear();
                 int i0 = Mathf.Clamp(Mathf.FloorToInt((b.R.xMin - x0) / cell), 0, size - 1), i1 = Mathf.Clamp(Mathf.CeilToInt((b.R.xMax - x0) / cell) - 1, i0, size - 1);
@@ -237,13 +251,16 @@ namespace PocketPet
                 if (!Slab(p, d, new Vector3(b.R.xMin, ground - 1, b.R.yMin), new Vector3(b.R.xMax, ground + b.Top, b.R.yMax), hit.Distance, out float at, out var n)) continue;
                 hit = new Hit { Distance = at, Point = p + d * at, Normal = n, Box = b }; any = true;
             }
+            foreach (var b in Leaves)
+                if (Slab(p, d, new Vector3(b.R.xMin, ground - 1, b.R.yMin), new Vector3(b.R.xMax, ground + b.Top, b.R.yMax), hit.Distance, out float at, out var n)) { hit = new Hit { Distance = at, Point = p + d * at, Normal = n, Box = b }; any = true; }
             if (cars)
                 foreach (var c in Car.All)
                 {
                     if (c == skip || !Counts(c)) continue;
                     if (RayCar(c, p, d, hit.Distance, out var h)) { hit = h; any = true; }
                 }
-            if (floor && d.y < -1e-4f)
+            if (WarCity.Earth(p, d, hit.Distance, out float dirt)) { hit = new Hit { Distance = dirt, Point = p + d * dirt, Normal = d.y < -0.3f ? Vector3.up : -new Vector3(d.x, 0, d.z).normalized, Ground = true }; any = true; }
+            if (floor && d.y < -1e-4f && !(WarCity.Here != null && WarCity.Here.Zone == 3))
             {
                 float at = (ground - p.y) / d.y;
                 if (at > 0 && at < hit.Distance) { hit = new Hit { Distance = at, Point = p + d * at, Normal = Vector3.up, Ground = true }; any = true; }
@@ -273,9 +290,10 @@ namespace PocketPet
         {
             var d = b - a; float len = d.magnitude;
             if (len < 0.05f) return true;
-            d /= len;
+            d /= len; if (WarCity.Earth(a, d, len - 0.3f, out _)) return false;
             foreach (var x in boxes)
                 if (x.Top >= 0.25f && !x.Post && Slab(a, d, new Vector3(x.R.xMin, ground - 1, x.R.yMin), new Vector3(x.R.xMax, ground + x.Top, x.R.yMax), len, out _, out _)) return false;
+            foreach (var x in Leaves) if (Slab(a, d, new Vector3(x.R.xMin, ground - 1, x.R.yMin), new Vector3(x.R.xMax, ground + x.Top, x.R.yMax), len, out _, out _)) return false;
             foreach (var c in Car.All)
                 if (Counts(c) && RayCar(c, a, d, len, out var h) && h.Part != CarPart.Glass) return false;
             return true;
@@ -341,7 +359,7 @@ namespace PocketPet
             into.Clear();
             foreach (var b in boxes)
             {
-                if (b.Top < 0.75f || b.R.xMin - near.x > reach || near.x - b.R.xMax > reach || b.R.yMin - near.z > reach || near.z - b.R.yMax > reach) continue;
+                if (b.Top < 0.75f || b.Known && near.y > ground + b.Top - 0.3f || b.R.xMin - near.x > reach || near.x - b.R.xMax > reach || b.R.yMin - near.z > reach || near.z - b.R.yMax > reach) continue;
                 float x0 = b.R.xMin, x1 = b.R.xMax, z0 = b.R.yMin, z1 = b.R.yMax;
                 void Add(float ax, float az, float bx, float bz, Vector3 o, float deep)
                 {

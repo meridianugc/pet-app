@@ -69,7 +69,7 @@ namespace PocketPet
             float sz = AirSecZ;
             k.Box(Shapes.Mat(Shapes.Hex("#CBD0D6"), 0.4f), P(12, 1.2f, sz), V(24, 2.4f, 0.2f), 0, 0.5f);
             k.Box(Shapes.Mat(Shapes.Hex("#CBD0D6"), 0.4f), P(60, 1.2f, sz), V(24, 2.4f, 0.2f), 0, 0.5f);
-            WallX((int)sz + 1, 0, 24); WallX((int)sz + 1, 48, (int)AirHallW);
+            WallX((int)sz, 0, 24); WallX((int)sz, 48, (int)AirHallW);
             for (int i = 0; i < 3; i++)
             {
                 float lx = 26 + i * 8;
@@ -190,6 +190,10 @@ namespace PocketPet
                 for (float z = 1.0f; z < CabinD - 3; z += 1.7f) k.Box(Shapes.Mat(Shapes.Hex("#C9CDD3"), 0.5f), P(s + inward * 0.9f, 2.1f, z), V(0.02f, 0.4f, 0.02f), 0, 0.5f);
             }
             WallZ(1, 0, (int)CabinD); WallZ((int)CabinW - 1, 0, (int)CabinD);
+            // The back of the cabin, drawn on the inside only: a bulkhead with the rear lavatory's door and an exit sign.
+            k.Quad(wallM, P(CabinW, 0, 0.12f), P(CabinW, 2.5f, 0.12f), P(0, 2.5f, 0.12f), P(0, 0, 0.12f), new Vector2(0, 0), new Vector2(0, 1.2f), new Vector2(CabinW / 2, 1.2f), new Vector2(CabinW / 2, 0));
+            void Panel(Material m, float x, float y, float w, float h, float z) => k.Quad(m, P(x + w / 2, y - h / 2, z), P(x + w / 2, y + h / 2, z), P(x - w / 2, y + h / 2, z), P(x - w / 2, y - h / 2, z), Vector2.zero, new Vector2(0, h / 2), new Vector2(w / 2, h / 2), new Vector2(w / 2, 0));
+            Panel(Shapes.Mat(Shapes.Hex("#8E959D"), 0.5f), 3, 1.0f, 0.86f, 2.02f, 0.13f); Panel(Shapes.Mat(Shapes.Hex("#D9DCE1"), 0.6f), 3, 1.0f, 0.8f, 1.96f, 0.14f); Panel(Shapes.Mat(Shapes.Hex("#8E959D"), 0.5f), 3.28f, 1.0f, 0.05f, 0.18f, 0.15f); Panel(Shapes.Glow(Shapes.Hex("#3DDC97")), 3, 2.14f, 0.34f, 0.12f, 0.14f);
             // Seats: rows facing +Z (the nose). First class rows 1-3, then Economy.
             int row = 0;
             for (float z = CabinD - 7.5f; z > 1.2f; row++)

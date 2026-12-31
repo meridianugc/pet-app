@@ -35,6 +35,8 @@ Shader "PocketPet/Sea"
             TEXTURE2D_FLOAT(_LastDepth);
             float4x4 _LastVP;
             float _LastDepthOn;
+            // The ship you're aboard, whose lowest rooms lie below the sea: middle (x, z) and turn (cos, sin), half width and length (TownYard.cs).
+            float4 _DryHull, _DrySize;
             CBUFFER_START(UnityPerMaterial)
                 float4 _Waves_ST, _Foam_ST;
                 half4 _BaseColor;
@@ -65,6 +67,8 @@ Shader "PocketPet/Sea"
             half4 frag(Varyings i) : SV_Target
             {
                 float t = _Time.y; float2 w = i.positionWS.xz;
+                float2 hull = w - _DryHull.xy; hull = abs(float2(hull.x * _DryHull.z - hull.y * _DryHull.w, hull.x * _DryHull.w + hull.y * _DryHull.z));
+                if (hull.x < _DrySize.x && hull.y < _DrySize.y) discard;
                 float3 toEye = GetWorldSpaceViewDir(i.positionWS); float dist = length(toEye); half3 v = toEye / dist;
                 half rough = 1 - _Calm;
                 half3 a = UnpackNormal(SAMPLE_TEXTURE2D(_Waves, sampler_Waves, w / 5.0 + float2(0.045, 0.03) * t));
@@ -81,8 +85,15 @@ Shader "PocketPet/Sea"
                     here = was.w; uv = was.xy / max(was.w, 0.01) * 0.5 + 0.5;
                     bed = LinearEyeDepth(SAMPLE_TEXTURE2D_LOD(_LastDepth, sampler_PointClamp, uv + tilt * 0.02, 0).r, _ZBufferParams);
                     if (bed < here) bed = LinearEyeDepth(SAMPLE_TEXTURE2D_LOD(_LastDepth, sampler_PointClamp, uv, 0).r, _ZBufferParams);
-                    // Something stood in front of it a moment ago: take it for open water.
-                    if (_LastDepthOn > 1.5 || bed < here - 0.5) bed = here + 3;
+                    if (_LastDepthOn > 1.5) bed = here + 3;
+                    else if (bed < here - 0.5)
+                    {
+                        // Something stood in front of it a moment ago: as deep as the water to its left and right, or its shape shows on the sea.
+                        float2 aside = float2(0.2, 0);
+                        bed = max(LinearEyeDepth(SAMPLE_TEXTURE2D_LOD(_LastDepth, sampler_PointClamp, saturate(uv - aside), 0).r, _ZBufferParams),
+                                  LinearEyeDepth(SAMPLE_TEXTURE2D_LOD(_LastDepth, sampler_PointClamp, saturate(uv + aside), 0).r, _ZBufferParams));
+                        if (bed < here) bed = here + 3;
+                    }
                 }
                 else
                 {

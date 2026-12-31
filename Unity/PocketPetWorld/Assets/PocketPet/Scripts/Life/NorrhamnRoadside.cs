@@ -35,7 +35,7 @@ namespace PocketPet
             var look = RoadLook();
             Town.EuroSite Site(float x, float z, int turn) => new Town.EuroSite { L = L, X = x, Z = z, Turn = turn, K = K };
             foreach (var r in Lakes) keep.Add(Rect.MinMaxRect(r.center.x - 20, r.yMin - 27, r.center.x + 14, r.yMin));
-            keep.Add(Rect.MinMaxRect(-2790, -1300, -1610, -905));                                  // the airport
+            keep.Add(Rect.MinMaxRect(Town.EuroRun0 - 15, -1300, Town.EuroRun1 + 15, -1180)); keep.Add(Rect.MinMaxRect(-2790, -1180, -1610, -905));                                  // the airport
             keep.Add(Rect.MinMaxRect(NX0 - 24, NZ0, NX1 + 24, NZ1 + 24)); keep.Add(StadsTip);      // the city
 
             // Ekby: the church on its hill road, the shop on the corner, houses down the street.

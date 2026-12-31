@@ -90,6 +90,7 @@ namespace PocketPet
             Ui.Place(medImg.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(306, -118), new Vector2(62, 62));
             var heart = RoundPart("Heart", ring.transform, Color.white, 36, Vector2.zero); heart.sprite = Icons.Get("heart");
 
+            SetUpGlassHud();
             SetUpStealthHud();
             SetUpBlastHud();
 
@@ -114,8 +115,8 @@ namespace PocketPet
         void PressReload()
         {
             int g = GunNow;
-            if (g < 0 || reloadUntil > 0 || rollLeft > 0) return;
-            var gun = Arms.Guns[g];
+            if (g < 0 || reloadUntil > 0 || Plating || rollLeft > 0) return;
+            var gun = MyGun(g);
             int left = rangeOn || Deployed ? 999 : Save.ammo[gun.Ammo];
             if (magGun != g || mag < 0) { magGun = g; mag = Mathf.Min(gun.Mag, left); }
             if (mag >= Mathf.Min(gun.Mag, left)) return;
@@ -129,7 +130,7 @@ namespace PocketPet
             if (picFor != -100 - k) { picFor = -100 - k; gunPic.sprite = k >= 0 ? GunArt.Shape(Knives.All[k].Key) : null; gunPic.enabled = gunPic.sprite != null; pipsFor = -1; foreach (var p in pips) p.gameObject.SetActive(false); }
             magText.enabled = spareText.enabled = false; aimImg.color = Blocking ? HudOn : HudDark;
             crouchImg.color = crouched && !inCover ? HudOn : HudDark; Show(coverImg, inCover || coverNear); coverImg.color = inCover ? HudOn : HudReady;
-            healthRing.fillAmount = Save.hp / 100f; armorRing.fillAmount = Save.armorKind > 0 ? Save.armor / Arms.Armor[Save.armorKind].max : 0;
+            healthRing.fillAmount = Save.hp / 100f; armorRing.fillAmount = ArmorFull > 0 ? Save.armor / ArmorFull : 0;
             if (!aimed) return;
             var tint = aimOnFoe ? Shapes.Hex("#FF5A4E") : Color.white; crossDot.color = tint; float a = Mathf.Clamp01(1 - (Time.unscaledTime - hitShownAt - 0.12f) / 0.16f);
             for (int i = 0; i < 4; i++) { arms[i].color = new Color(1, 1, 1, 0); ticks[i].rectTransform.anchoredPosition = Quaternion.Euler(0, 0, 45 + i * 90) * new Vector3(0, hitKill ? 19 : 15); ticks[i].color = hitKill ? new Color(1, 0.22f, 0.16f, a) : new Color(1, 1, 1, a); }
@@ -137,7 +138,7 @@ namespace PocketPet
 
         void StartReload(int g)
         {
-            reloadUntil = Time.time + Arms.ReloadTime(g);
+            reloadUntil = Time.time + ReloadOf(g);
             PlayClip(Arms.Sound(Arms.ReloadSound(g)), 0.6f);
         }
 
@@ -145,10 +146,11 @@ namespace PocketPet
         {
             bool on = show && gunOut;
             if (gunUi.gameObject.activeSelf != on) gunUi.gameObject.SetActive(on);
-            Hud.SetFight(on || fistsOn || InPlane || flyRide);
+            Hud.SetFight(on || fistsOn || InPlane || flyRide || bullOn);
             bool aimed = on && rollLeft <= 0 && vaultAt < 0 && Rig.Mode == CameraRig.View.Overview;
             if (!windowOut && cross.gameObject.activeSelf != aimed) cross.gameObject.SetActive(aimed);
             if (!on) fireLeft = fireRight = false;
+            GlassHudTick(on);
             // Put away, the Gun button (LifeControls.cs) stands in for Fire.
             if (gunChip.activeSelf) gunChip.SetActive(false);
             Show(fireImg, on); Show(healthDisc, !Dash.MapShown);
@@ -157,7 +159,7 @@ namespace PocketPet
             if (!on) return;
             if (blade || GunNow < 0) { BladeCard(aimed); return; }
 
-            int g = GunNow; var gun = Arms.Guns[g];
+            int g = GunNow; var gun = MyGun(g);
             int left = rangeOn || Deployed ? 999 : Save.ammo[gun.Ammo], inMag = magGun == g && mag >= 0 ? mag : Mathf.Min(gun.Mag, left);
             magText.enabled = spareText.enabled = true;
             if (picFor != g) { picFor = g; gunPic.sprite = GunArt.Shape(gun.Key); gunPic.enabled = gunPic.sprite != null; }
@@ -177,12 +179,12 @@ namespace PocketPet
             crouchImg.color = crouched && !inCover ? HudOn : HudDark;
             // Cover only shows up when there is something to get behind.
             Show(coverImg, inCover || coverNear); coverImg.color = inCover ? HudOn : HudReady; coverIcon.color = inCover ? Color.white : Hud.Ink;
-            string c = WantsRoll ? "roll" : "crouch", v = canVault ? "vault" : inCover ? "uncover" : "cover";
-            if (c != crouchPic) { crouchPic = c; crouchIcon.sprite = Icons.Get(c); crouchImg.transform.Find("Caption").GetComponent<Text>().text = c == "roll" ? "Dive" : "Crouch"; }
+            string c = You.Run && You.Moving && !Aiming ? "slide" : WantsRoll ? "roll" : "crouch", v = canVault ? "vault" : inCover ? "uncover" : "cover";
+            if (c != crouchPic) { crouchPic = c; crouchIcon.sprite = Icons.Get(c == "slide" ? "crouch" : c); crouchImg.transform.Find("Caption").GetComponent<Text>().text = c == "slide" ? "Slide" : c == "roll" ? "Dive" : "Crouch"; }
             if (v != coverPic) { coverPic = v; coverIcon.sprite = Icons.Get(v == "vault" ? v : "cover"); coverImg.transform.Find("Caption").GetComponent<Text>().text = v == "vault" ? "Climb over" : v == "uncover" ? "Leave" : "Take cover"; }
-            reloadRing.fillAmount = reloadUntil > 0 ? Mathf.Clamp01(1 - (reloadUntil - Time.time) / Arms.ReloadTime(g)) : 0;
+            reloadRing.fillAmount = reloadUntil > 0 ? Mathf.Clamp01(1 - (reloadUntil - Time.time) / ReloadOf(g)) : 0;
             healthRing.fillAmount = Save.hp / 100f; healthRing.color = Save.hp < 30 ? Hud.Coral : Shapes.Hex("#3DDC97");
-            armorRing.fillAmount = Save.armorKind > 0 ? Save.armor / Arms.Armor[Save.armorKind].max : 0;
+            armorRing.fillAmount = ArmorFull > 0 ? Save.armor / ArmorFull : 0;
             if (!aimed) return;
 
             float px = Hud.Root.rect.height / 2 / Mathf.Tan(Rig.Cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
@@ -191,12 +193,14 @@ namespace PocketPet
             for (int i = 0; i < 4; i++)
             {
                 arms[i].rectTransform.anchoredPosition = Quaternion.Euler(0, 0, i * 90) * new Vector3(0, gap);
-                arms[i].color = tint;
+                arms[i].color = Clear(tint);
                 float age = Time.unscaledTime - hitShownAt, a = Mathf.Clamp01(1 - (age - 0.12f) / 0.16f);
                 ticks[i].rectTransform.anchoredPosition = Quaternion.Euler(0, 0, 45 + i * 90) * new Vector3(0, hitKill ? 19 : 15);
                 ticks[i].color = hitKill ? new Color(1, 0.22f, 0.16f, a) : new Color(1, 1, 1, a);
             }
-            crossDot.color = tint;
+            crossDot.color = Clear(tint);
         }
+        /// Through a scope the glass has its own mark.
+        static Color Clear(Color c) { c.a *= 1 - CameraRig.Through; return c; }
     }
 }

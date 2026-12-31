@@ -12,7 +12,7 @@ namespace PocketPet
         RectTransform chuteUi; Button chuteButton; Text chuteFeet; RectTransform chuteHand;
         const float ChuteAuto = 95;
 
-        bool CanBail => InPlane && !flyCrashed && !flyBail && flyer != null && !flyer.OnGround && flyer.Pos.y - flyGround > 105 && (flyJob == null || flyJob.Aboard.Count == 0) && !MateAboard;
+        bool CanBail => InPlane && !jetOut && !flyCrashed && !flyBail && flyer != null && !flyer.OnGround && flyer.Pos.y - flyGround > 105 && trip == null && odd == null && aloft == null && !flyAuto && (flyJob == null || flyJob.Aboard.Count == 0) && !MateAboard;
 
         /// Two taps: the first arms it, so a stray thumb doesn't cost you a plane.
         void BailTap()
@@ -55,7 +55,7 @@ namespace PocketPet
 
         void OpenChute()
         {
-            if (chuteOpen || !flyBail || chuteMan == null) return; chuteOpen = true; chuteSwing = 34; On(chuteButton.gameObject, false);
+            if (chuteOpen || !flyBail && drop != Dive.Falling || chuteMan == null) return; chuteOpen = true; chuteSwing = 34; On(chuteButton.gameObject, false);
             chuteWing = new GameObject("Parachute").transform; chuteWing.SetParent(chuteMan.transform, false); var look = new Material(Shapes.Mat(Shapes.Hex("#E8542A"), 0.25f));
             chuteWing.gameObject.AddComponent<MeshFilter>().sharedMesh = canopy; chuteWing.gameObject.AddComponent<MeshRenderer>().material = look; var strings = new GameObject("Lines"); strings.transform.SetParent(chuteWing, false); strings.AddComponent<MeshFilter>().sharedMesh = canopyLines; strings.AddComponent<MeshRenderer>().sharedMaterial = FM("#E9E6DC", 0.1f);
             chuteWing.localScale = new Vector3(0.08f, 0.9f, 0.3f); PlayClip(CarSound.Any("thud"), 0.6f); Haptics.Hit(0.9f); flyShake = 0.7f;
@@ -111,9 +111,10 @@ namespace PocketPet
         {
             var at = chutePos; float yaw = chuteYaw; bool wet = FlySurface(at) == 1; if (wet) SeaSplash(at, 1.2f, PocketPet.Town.OceanY); PlayClip(CarSound.Any("thud"), hard ? 0.8f : 0.35f); Haptics.Hit(hard ? 1 : 0.4f);
             if (chuteMan != null) { if (chuteWing != null) { chuteWing.SetParent(transform, true); StartCoroutine(ClothDown(chuteWing, wet)); } Destroy(chuteMan.gameObject); } chuteMan = null; chuteWing = null; if (chuteUi != null) Destroy(chuteUi.gameObject); chuteUi = null; flyBail = false;
-            bool twin = PlaneTwin, dark = PlaneDark; int bill = dark ? 40000 : twin ? 24000 : 9500; Save.billsDue += bill; if (dark) Save.jetBackDay = Save.day + 2; else if (twin) Save.kestrelBackDay = Save.day + 2; else Save.planeBackDay = Save.day + 1; LeavePlane(true); if (hard) Save.hp = Mathf.Max(20, Save.hp - 30);
+            if (skyJump) { SkyLanded(at, yaw, hard); return; }
+            bool twin = PlaneTwin, dark = PlaneDark; bool big = PlaneBig; int bill = big ? WreckBill : dark ? 40000 : twin ? 24000 : 9500; Save.billsDue += bill; if (big) Wrecked(); else if (dark) Save.jetBackDay = Save.day + 2; else if (twin) Save.kestrelBackDay = Save.day + 2; else Save.planeBackDay = Save.day + 1; LeavePlane(true); if (hard) Save.hp = Mathf.Max(20, Save.hp - 30);
             var spot = Landing(at, wet); You.ResetAll(); You.Place(spot, yaw); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Focus = spot; Rig.Yaw = yaw; Rig.Pitch = 22; Rig.Distance = 12; Rig.Snap();
-            Toast((hard ? "You came in hot, but you're walking. " : "Down in one piece. ") + "The plane is gone: $" + bill.ToString("N0") + ", and the shop has another ready " + (twin || dark ? "in two days." : "tomorrow."));
+            Toast((hard ? "You came in hot, but you're walking. " : "Down in one piece. ") + "The plane is gone: $" + bill.ToString("N0") + ", and the shop has another ready " + (twin || dark || big ? "in two days." : "tomorrow."));
             GainXp(Skill.Fitness, 25); if (!Shooting) Save.Write();
         }
 

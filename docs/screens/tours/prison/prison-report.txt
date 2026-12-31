@@ -21,19 +21,19 @@ PASS  the dial offers "Not guilty"  (How do you plead?)
 PASS  sent to Red Mesa  (5 days)
 PASS  in orange  ()
 PASS  the station is gone  ()
-PASS  nobody is stuck  (1 walking, 0 stuck)
-  Duke at (41.4, 0.0, 5.6) Lift
+PASS  nobody is stuck  (2 walking, 0 stuck)
+  Duke at (39.8, 0.0, 6.4) Stand
   Benny at (27.5, 0.0, 19.8) Stand
-  Old Walt at (46.3, 0.0, 40.3) Box
+  Old Walt at (43.8, 0.0, 40.3) Box
   Tiny at (42.9, 0.0, 6.2) Stand
-  Marcus at (5.1, 0.0, 13.7) Shoot
-  Fitz at (43.8, 0.0, 40.3) Box
-  Ramos at (30.9, 0.0, 14.3) Stand
-  Shades at (5.6, 0.0, 14.5) Shoot
-  Pike at (35.8, 0.0, 10.5) Laps (on the way)
+  Marcus at (36.1, 0.0, 10.7) Laps (on the way)
+  Fitz at (44.8, 0.0, 34.0) Box
+  Ramos at (36.0, 0.0, 10.3) Laps (on the way)
+  Shades at (34.0, 0.0, 5.0) Box
+  Pike at (23.1, 0.0, 5.0) Stand
   Officer Hollis at (2.5, 0.0, 23.4) Stand
-  Officer Banks at (32.8, 0.0, 25.5) Stand (on the way)
-  Officer Dunn at (32.8, 0.0, 19.5) Stand (on the way)
+  Officer Banks at (32.7, 0.0, 25.5) Stand (on the way)
+  Officer Dunn at (33.6, 0.0, 19.5) Stand (on the way)
 PASS  everybody sits down to eat  (7)
 PASS  a tray fills you up  (100)
 PASS  a bundle to pick up  (wash)
@@ -50,7 +50,7 @@ PASS  Duke fights  ()
 PASS  beating him makes you somebody  ()
 PASS  back to the cell for it  (+720)
 PASS  and locked in  ()
-PASS  everybody is in their cell  (9)
+PASS  everybody is in their cell  (8)
 PASS  the bell wakes you at seven  (422)
 PASS  the vent is loose  (vent)
 PASS  it gets deeper  (0.69)

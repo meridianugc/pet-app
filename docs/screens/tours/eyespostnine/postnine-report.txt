@@ -1,0 +1,86 @@
+PASS  Harrow offers it
+PASS  landed at Post Nine
+PASS  the base is there  (13 spots, longest step 9 ms (karsacity/ground))
+PASS  no gun in your hands
+INFO  2742-yard: 2523 draw calls, 1693216 triangles, you at 186.0, 0.0, -48.0
+INFO  2743-hall: 588 draw calls, 562026 triangles, you at 193.6, 0.0, -14.0
+INFO  2744-bunks: 349 draw calls, 442847 triangles, you at 160.0, 0.0, -40.0
+INFO  2745-mess: 599 draw calls, 633428 triangles, you at 174.0, 0.0, -28.0
+INFO  2746-gate: 2413 draw calls, 1580438 triangles, you at 180.0, 0.0, -16.0
+INFO  2747-from-the-gate: 447 draw calls, 552634 triangles, you at 180.0, 0.0, -4.0
+INFO  2748-trucks: 1783 draw calls, 1270421 triangles, you at 178.0, 0.0, -40.0
+PASS  never more to draw than a phone can take  (2523 draw calls, 1693216 triangles)
+PASS  there's something to do at the table  ('The war map', world-map, 2.1 m off)
+PASS  there's something to do at the bunk  ('Sleep', bed, 0.0 m off)
+PASS  there's something to do at the bench  ('The gun bench', wrench, 0.0 m off)
+PASS  there's something to do at the radio  ('Call home', telephone-receiver, 0.0 m off)
+PASS  there's something to do at the mess  ('Eat', pot-of-food, 0.0 m off)
+PASS  there's something to do at the helipad  ('The helicopter home', helicopter, 0.0 m off)
+PASS  there's something to do at the fire  ('Sit with them', fire, 0.0 m off)
+PASS  you can talk to Sami  (Talk to Sami)
+PASS  you can talk to Reece  (Talk to Reece)
+PASS  they shell the post
+PASS  you got under the roof  (196.8, 0.0, -18.3)
+PASS  then it's morning, and you're paid for the day  (day 1)
+PASS  the map table opens  (1 jobs, 12 places)
+PASS  and closes
+PASS  later there's more on it  (5 jobs)
+PASS  you walk out of the gate into the city  (180.0, 0.0, 6.1)
+PASS  with your gun out and the four behind you
+INFO  a watcher: 182.7, 0.0, 31.2
+PASS  and back in  (179.9, 0.0, -3.2)
+PASS  Water run is on the table
+PASS  Water run starts  (you at 262.0, 0.1, 26.0, 0 of them)
+PASS  you can get out  (door)
+PASS  shooting it sets it off
+PASS  back in the truck
+INFO  the truck was at 8 of 300, patched up for the test
+INFO  the truck at 97.8, 0.0, 192.8, 300 of 300 left, the other one 24 m behind
+PASS  you got to the hospital  (waypoint 9)
+PASS  Water run is done and paid  ($2400, days 3)
+PASS  back at the post
+PASS  The judge is on the table
+PASS  The judge starts  (you at 262.0, 0.0, 30.0, 0 of them)
+INFO  The judge: 51 s in step 0, Judge Rashad 7 m off, 100%, civilians hit 0, unnoticed True
+PASS  The judge is done and paid  ($2700, days 5)
+PASS  back at the post
+PASS  Sami asks you something
+PASS  and remembers
+PASS  The school is on the table
+PASS  The school starts  (you at 97.0, 0.0, 168.0, 6 of them)
+INFO  The school: 18 s in step 1, civilians hit 0, unnoticed False
+PASS  The school is done and paid  ($3600, days 8)
+PASS  back at the post
+PASS  Two nurses is on the table
+PASS  Two nurses starts  (you at 97.0, 0.0, 146.0, 6 of them)
+INFO  Two nurses: 10 s in step 1, Nurse Amina 14 m off, 100%, civilians hit 0, unnoticed True
+PASS  Two nurses is done and paid  ($4685, days 10)
+PASS  back at the post
+PASS  From the roof is on the table
+PASS  From the roof starts  (you at 279.8, 0.0, 68.8, 0 of them)
+PASS  you're up there and they start walking  (276.8, 9.9, 68.8)
+PASS  five corners, and four people still walking  (5 corners, 0 down, they're at 80)
+PASS  From the roof is done and paid  ($3400, days 12)
+PASS  back at the post
+PASS  Market day is on the table
+PASS  Market day starts  (you at 97.0, 0.0, 304.0, 5 of them)
+INFO  Market day: 4 s in step 1, civilians hit 0, unnoticed True
+PASS  Market day is done and paid  ($3200, days 14)
+PASS  back at the post
+PASS  The fort is on the table
+PASS  The fort starts  (you at 202.0, 0.0, 336.0, 0 of them)
+PASS  six walls of sandbags and five mines  (6, 5)
+PASS  and then you wait
+PASS  four waves of them  (4, 0 mines went off)
+PASS  The fort is done and paid  ($4800, days 17)
+PASS  back at the post
+PASS  The cinema is on the table
+PASS  The cinema starts  (you at 97.0, 0.0, 112.0, 5 of them)
+INFO  The cinema: 16 s in step 3, Reece 13 m off, 100%, civilians hit 0, unnoticed False
+PASS  The cinema is done and paid  ($6800, days 20)
+PASS  the month is over
+PASS  back at the post
+PASS  home again where you left from  ((0.00, 0.00, 0.00))
+PASS  nothing left behind
+PASS  no errors  (0)
+ALL PASS

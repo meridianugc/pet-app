@@ -1,0 +1,39 @@
+PASS  at Dry Lake
+PASS  home from Dry Lake
+PASS  in alone
+PASS  by yourself at the last checkpoint  (you at 180.0, 0.0, 20.0, 4 rifles, 4 in all)
+INFO  3400-the-last-checkpoint: 632 draw calls, 933159 triangles, you at 180.0, 0.0, 12.0
+INFO  3401-main-street: 553 draw calls, 948145 triangles, you at 178.0, 0.0, 50.0
+INFO  3402-the-square: 452 draw calls, 676034 triangles, you at 186.0, 0.0, 88.0
+INFO  3403-station: 166 draw calls, 236249 triangles, you at 92.0, 0.0, 36.0
+INFO  3404-in-the-church: 220 draw calls, 315245 triangles, you at 84.0, 0.0, 96.0
+INFO  3405-school: 432 draw calls, 623864 triangles, you at 132.0, 0.0, 98.0
+INFO  3406-the-elevator: 216 draw calls, 371958 triangles, you at 90.0, 0.0, 128.0
+INFO  3407-our-trench: 379 draw calls, 608771 triangles, you at 160.0, 0.0, 205.0
+INFO  3408-over-the-bags: 260 draw calls, 493238 triangles, you at 186.0, 0.0, 210.0
+INFO  3409-between: 224 draw calls, 444406 triangles, you at 210.0, 0.0, 244.0
+INFO  3405b-their-trench: 239 draw calls, 471377 triangles, you at 197.0, 0.0, 285.0
+INFO  3406b-farm: 160 draw calls, 322376 triangles, you at 250.0, 0.0, 296.0
+INFO  3407b-guns: 129 draw calls, 249866 triangles, you at 290.0, 0.0, 296.0
+PASS  never more to draw than a phone can take  (632 draw calls, 948145 triangles)
+PASS  a way from gate to square  (75 steps, ends 0.7 m off)
+PASS  a way from square to station  (107 steps, ends 0.7 m off)
+PASS  a way from station to platform  (22 steps, ends 0.7 m off)
+PASS  a way from square to elevator  (120 steps, ends 0.5 m off)
+PASS  a way from square to t2  (108 steps, ends 0.7 m off)
+PASS  a way from t2 to t1  (63 steps, ends 0.7 m off)
+PASS  a way from t2 to t4  (141 steps, ends 0.7 m off)
+PASS  a way from t2 to sap  (39 steps, ends 0.7 m off)
+PASS  a way from sap to h3  (43 steps, ends 0.7 m off)
+PASS  a way from h3 to h2  (68 steps, ends 0.7 m off)
+PASS  a way from h3 to h4  (51 steps, ends 0.7 m off)
+PASS  a way from h4 to farm  (32 steps, ends 0.7 m off)
+PASS  a way from farm to cellar  (14 steps, ends 0.7 m off)
+PASS  a way from farm to guns  (41 steps, ends 0.7 m off)
+PASS  a way from gate to guns  (289 steps, ends 0.7 m off)
+PASS  a way from square to nave  (99 steps, ends 0.7 m off)
+PASS  a way from square to class_  (51 steps, ends 0.7 m off)
+PASS  home again where you left from  ((0.00, 0.00, 0.00))
+PASS  nothing left behind  (light FalseFalse, loose False, table False, people 0/0/0/0/0, bid False, part 0)
+PASS  no errors  (0)
+ALL PASS

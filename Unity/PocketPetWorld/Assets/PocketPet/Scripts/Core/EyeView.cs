@@ -37,11 +37,21 @@ namespace PocketPet
         Vector3 eyesBack;
 
         bool PlayerView => Mode == View.Overview && FollowTarget != null && FollowTarget == Avatar.Player && Avatar.Player.gameObject.activeInHierarchy;
-        bool EyesWanted => FirstPerson && !StepBack && PlayerView && Head() != null;
+        bool EyesWanted => (FirstPerson || Glass) && !StepBack && PlayerView && Head() != null;
         /// Seeing through your own eyes right now.
         public bool Eyes => EyeCam != null && EyesWanted;
         /// No finger has turned the view for this long.
         public float LookedAgo => Clock - lookedAt;
+
+        /// Looking through a scope on the gun: how strong it is, and that you see through it even from over the shoulder.
+        public float Zoom = 1; public bool Glass;
+        /// How far the crouch has your head down right now, in meters. The view follows it exactly; only the steps are smoothed.
+        public float Down;
+
+        /// What the crosshair is on with a gun out. Rising from behind something, or going down, keeps you looking at it:
+        /// your eyes move half a meter, and without this the shot would go over their head.
+        public Vector3? HoldOn;
+        float downWas, eyeWas, standY, risingUntil;
 
         const float EyeFov = 60, EyeUp = 0.085f, EyeAhead = 0.115f;
 
@@ -58,6 +68,8 @@ namespace PocketPet
 
         /// Lying down, seen from beyond the feet.
         public bool Lying;
+        /// Leaning out past a corner: how far to the right, in meters.
+        public float LeanBy;
 
         Transform Head()
         {
@@ -65,12 +77,19 @@ namespace PocketPet
             if (me == null) return null;
             if (eyeBody == null || eyeBody.transform != me) eyeBody = me.GetComponent<Avatar>();
             if (eyeBody == null || eyeBody.Body == null) return null;
-            if (eyeBound == eyeBody.Body) return eyeHead;
-            eyeBound = eyeBody.Body; eyeHead = null; hair.Clear();
-            foreach (var r in eyeBound.GetComponentsInChildren<Renderer>(true)) if (r.name.StartsWith("Hair")) hair.Add(r);
+            if (eyeBound == eyeBody.Body && eyeHead != null)
+            {
+                if (vests != Vests.Changes) { vests = Vests.Changes; FindHair(); }
+                return eyeHead;
+            }
+            eyeBound = eyeBody.Body; eyeHead = null; vests = Vests.Changes; FindHair();
             foreach (var t in eyeBound.GetComponentsInChildren<Transform>()) if (t.name == "Head") { eyeHead = t; headScale = t.localScale; break; }
+            neckBone = eyeHead != null && eyeHead.parent != null && eyeHead.parent.name.ToLower().Contains("neck") ? eyeHead.parent : null; if (neckBone != null) neckScale = neckBone.localScale;
             return eyeHead;
         }
+
+        int vests;
+        void FindHair() { hair.Clear(); foreach (var r in eyeBound.GetComponentsInChildren<Renderer>(true)) if (r.name.StartsWith("Hair")) hair.Add(r); }
 
         public void SetFirstPerson(bool on)
         {
@@ -99,14 +118,36 @@ namespace PocketPet
         internal void EyesLate()
         {
             bool on = EyesWanted;
+            if (neckBone != null && backHidden) neckBone.localScale = neckScale;     // the head hangs from it: read where that is first
             if (on) { ApplyEyes(false); Sway(); }
             else if (wasEyes) LeaveEyes();
             if (on && eyeHead != null) HideHead();
+            BackHair(on && EyesBack != Vector3.zero);
+            // Your neck too, down to the collar.
+            if (backHidden && neckBone != null) neckBone.localScale = neckScale * 0.0001f;
+        }
+
+        /// Leaning back on a ladder puts your eyes behind your own shoulders, where long hair hangs: it's left out until you're off.
+        readonly System.Collections.Generic.List<(Renderer r, int slot)> backHair = new System.Collections.Generic.List<(Renderer, int)>();
+        Transform neckBone; Vector3 neckScale = Vector3.one;
+        bool backHidden; static Texture2D noHair; static MaterialPropertyBlock noHairBlock;
+        void BackHair(bool hide)
+        {
+            if (hide == backHidden) return;
+            backHidden = hide;
+            if (!hide) { foreach (var (r, slot) in backHair) if (r != null) r.SetPropertyBlock(null, slot); backHair.Clear(); return; }
+            if (noHair == null) { noHair = new Texture2D(1, 1, TextureFormat.RGBA32, false) { name = "No hair" }; noHair.SetPixel(0, 0, Color.clear); noHair.Apply(); }
+            noHairBlock ??= new MaterialPropertyBlock(); noHairBlock.SetTexture("_BaseMap", noHair);
+            foreach (var r in eyeBound.GetComponentsInChildren<Renderer>(true))
+            {
+                var m = r.sharedMaterials;
+                for (int i = 0; i < m.Length; i++) if (m[i] != null && m[i].name.StartsWith("Real hair_")) { r.SetPropertyBlock(noHairBlock, i); backHair.Add((r, i)); }
+            }
         }
 
         void LeaveEyes()
         {
-            wasEyes = false; EyeCam = null;
+            wasEyes = false; EyeCam = null; Through = 0;
             if (eyeHead != null) eyeHead.localScale = headScale;
             foreach (var r in hair) if (r != null) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             if (stand != null) stand.gameObject.SetActive(false);
@@ -153,31 +194,46 @@ namespace PocketPet
             dropNow = Gun ? Drop : 0; sideNow = Gun ? Side : 1;      // kept up for a switch to third person
             kick *= Mathf.Exp(-dt * 8);
             float k = snap ? 1 : 1 - Mathf.Exp(-dt * 38);            // your eyes answer your finger at once
-            yawSmooth = Mathf.LerpAngle(yawSmooth, Yaw, k);
-            pitchSmooth = Mathf.Lerp(pitchSmooth, ShoulderPitch, k);
+            RoundTick(dt);
+            yawSmooth = Mathf.LerpAngle(yawSmooth, Yaw + roundYaw, k);
+            pitchSmooth = Mathf.Lerp(pitchSmooth, ShoulderPitch + roundPitch, k);
 
             // The head's place over your feet, with the bounce of every step mostly taken out.
-            var at = Lifted(me); var off = head.position - at;
+            var at = Lifted(me); var off = head.position - at; off.y += Down;
+            // Crouched, the body's own ups and downs reach your eyes less than they do standing.
+            if (Down < 0.02f) standY = off.y; else if (Mathf.Abs(standY - off.y) < 0.2f) off.y = Mathf.Lerp(off.y, standY, 0.4f);
             if (snap || (off - headOff).sqrMagnitude > 2.5f) headOff = off;
             else
             {
-                float fall = Mathf.Abs(off.y - headOff.y) > 0.16f ? 20 : 8;
+                float fall = Mathf.Abs(off.y - headOff.y) > 0.16f ? 20 : Down > 0.2f ? 4 : 8;
                 headOff.y = Mathf.Lerp(headOff.y, off.y, 1 - Mathf.Exp(-dt * fall));
                 float flat = 1 - Mathf.Exp(-dt * 9);
                 headOff.x = Mathf.Lerp(headOff.x, off.x, flat); headOff.z = Mathf.Lerp(headOff.z, off.z, flat);
             }
             var level = Quaternion.Euler(0, yawSmooth, 0);
-            var neck = at + headOff;
+            var neck = at + headOff + Vector3.down * Down;
             // Looking down leans the head out over the chest, so you see your own legs and feet.
             var position = neck + Vector3.up * EyeUp + level * Vector3.forward * (EyeAhead + 0.13f * Mathf.Clamp01(pitchSmooth / 70));
             eyesBack = Vector3.Lerp(eyesBack, EyesBack, snap ? 1 : 1 - Mathf.Exp(-dt * 7)); position += eyesBack;
-            position.y = Mathf.Max(position.y, at.y + 0.3f);
+            position += level * Vector3.right * LeanBy; position.y = Mathf.Max(position.y, at.y + 0.3f);
             position = EyeClip(me.position, position);
-            float aim = aimNow * aimNow * (3 - 2 * aimNow), fov = Mathf.Lerp(EyeFov, 44, aim);
-            EyeAim = aim;
+            if (Mathf.Abs(Down - downWas) > 0.0005f) risingUntil = Clock + 0.15f;
+            downWas = Down;
+            float rose = position.y - eyeWas; eyeWas = position.y;
+            if (HoldOn.HasValue && !snap && Clock < risingUntil && Mathf.Abs(rose) < 0.3f)
+            {
+                var to = HoldOn.Value - position; float away = new Vector2(to.x, to.z).magnitude;
+                if (away > 3)
+                {
+                    float turn = (Mathf.Atan2(to.y + rose, away) - Mathf.Atan2(to.y, away)) * Mathf.Rad2Deg;
+                    ShoulderPitch += turn; pitchSmooth += turn;
+                }
+            }
+            float aim = aimNow * aimNow * (3 - 2 * aimNow), fov = Mathf.Lerp(EyeFov, Zoom > 1 ? 2 * Mathf.Atan(Mathf.Tan(EyeFov * 0.5f * Mathf.Deg2Rad) / Zoom) * Mathf.Rad2Deg : 44, aim);
+            EyeAim = aim; Through = Glass ? Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.55f, 0.92f, aim)) : 0;
             Cam.nearClipPlane = 0.04f;
-            Cam.fieldOfView = snap ? fov : Mathf.MoveTowards(Cam.fieldOfView, fov, dt * 90);
-            Cam.transform.SetPositionAndRotation(position, Quaternion.Euler(pitchSmooth - kick.x, yawSmooth + kick.y, 0));
+            Cam.fieldOfView = snap ? fov : Mathf.MoveTowards(Cam.fieldOfView, fov, dt * (Zoom > 1 ? 220 : 90));
+            Cam.transform.SetPositionAndRotation(position, Quaternion.Euler(pitchSmooth - kick.x, yawSmooth + kick.y, LeanBy * -26));
             shoulderPos = position; shoulderPivot = neck; distanceSmooth = 0.2f;     // so stepping back glides out from here
             Focus = focusSmooth = me.position;
             wasEyes = true; EyeCam = Cam.transform;

@@ -30,7 +30,7 @@ namespace PocketPet
         System.Collections.IEnumerator SayLater(Avatar who, float wait, string line) { yield return new WaitForSeconds(wait); if (who != null && who.gameObject.activeInHierarchy) { NpcLine(who, line, 2.8f); sayAt = Time.time + 6; } }
 
         /// You did something people would film.
-        void Wild(string what) { wild = what; wildAt = Time.time; }
+        void Wild(string what) { wild = what; wildAt = Time.time; RadioHears(what); }
 
         void ReactTick()
         {
@@ -144,7 +144,7 @@ namespace PocketPet
                 if (!now && kind == StreetCrowd.Drama.Wallet && inPocket != null) return;
                 drama = crowd.Begin(kind, SayDrama); if (drama != null) NextDrama = null; return;
             }
-            var m = drama; var me = You.transform.position; bool foot = !InCar;
+            var m = drama; var me = YouAt; bool foot = !InCar;
             switch (m.Kind)
             {
                 case StreetCrowd.Drama.Fan: case StreetCrowd.Drama.Grudge: MetDrama(m); break;
@@ -158,7 +158,7 @@ namespace PocketPet
                     }
                     break;
                 case StreetCrowd.Drama.Wallet:
-                    if (foot && Flat(m.At - me).magnitude < 0.9f)
+                    if (foot && Flat(m.At - me).magnitude < 1.2f)
                     {
                         inPocket = new Carried { Whose = m.A, Who = m.A.Who, What = "wallet", Cash = Random.Range(40, 190), Until = Time.time + 60 };
                         Sfx("ui_pluck_001", 0.5f); Hud.Say("A wallet with $" + inPocket.Cash + " in it. They can't be far.", Hud.Gold, 4); m.End();
@@ -183,13 +183,13 @@ namespace PocketPet
         {
             var c = inPocket; if (c == null) return;
             bool there = c.Whose != null && !c.Whose.Gone && c.Whose.Body != null;
-            if (!InCar && there && Flat(c.Whose.P - You.transform.position).magnitude < 1.9f && c.Whose.Now != StreetCrowd.Doing.Inside)
+            if (!InCar && there && Flat(c.Whose.P - YouAt).magnitude < 1.9f && c.Whose.Now != StreetCrowd.Doing.Inside)
             {
                 inPocket = null; if (drama != null && drama.Kind == StreetCrowd.Drama.Snatch) drama.End();
                 Traffic.Crowd.Stops(c.Whose, StreetCrowd.Why.Stare, 3.5f, You.transform);
                 Thanked(c.Whose, c.What == "purse" ? OneOf("You got it back! I can't believe you did that!", "Oh, bless you. Everything's still here!") : OneOf("My wallet! I didn't even notice!", "You could've kept that. Thank you."), Mathf.RoundToInt(c.Cash * (c.What == "purse" ? 0.4f : 0.25f)), c.What == "purse" ? "She made you take a reward" : "For being honest");
             }
-            else if (Time.time > c.Until || there && Flat(c.Whose.P - You.transform.position).magnitude > 90 || !there && Time.time > c.Until - 35)
+            else if (Time.time > c.Until || there && Flat(c.Whose.P - YouAt).magnitude > 90 || !there && Time.time > c.Until - 35)
             {
                 inPocket = null; Earn(c.Cash, "Nobody came back for the " + c.What); if (c.Who != null) Locals.Did(c.Who, Deed.Robbed, 0.4f);
             }

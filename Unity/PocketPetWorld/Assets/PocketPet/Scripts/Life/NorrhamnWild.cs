@@ -158,7 +158,9 @@ namespace PocketPet
         /// Planks on posts, a ladder down to the water, a bathing ring. at: where it leaves the shore.
         static void Jetty(Vector3 at, float len, bool south)
         {
-            float way = south ? -1 : 1; Town.EuroSwap(L, at + new Vector3(0, 0, way * len / 2), len / 2, 1.5f, (k, p) => k.Box(wood, p + Vector3.up * 0.35f, new Vector3(2.4f, 0.12f, len), 0, 0.5f), (k, p) =>
+            float way = south ? -1 : 1; var end = at + new Vector3(0.5f, 0, way * len); end.y = 0;
+            Rooftops.Add(new Rooftops.Climb { A = end + new Vector3(0, -0.75f, way * 0.35f), B = end + new Vector3(0, 0.4f, way * 0.35f), Foot = end - new Vector3(0, 0, way * 0.35f), Land = end - new Vector3(0, 0, way * 0.35f), Yaw = south ? 0 : 180, Dip = true });
+            Town.EuroSwap(L, at + new Vector3(0, 0, way * len / 2), len / 2, 1.5f, (k, p) => k.Box(wood, p + Vector3.up * 0.35f, new Vector3(2.4f, 0.12f, len), 0, 0.5f), (k, p) =>
             {
                 var a = Look.Wood("#9A8468"); var b = Look.Wood("#8A7458"); var s = p - new Vector3(0, 0, way * len / 2); int i = 0; for (float t = 0.08f; t < len; t += 0.17f, i++) k.Box(i % 3 == 0 ? b : a, s + new Vector3(0, 0.37f + i % 5 * 0.002f, way * t), new Vector3(2.4f + i % 4 * 0.02f, 0.045f, 0.155f), 0, 0.5f, true, true);
                 foreach (int e in new[] { -1, 1 }) { k.Box(b, p + new Vector3(e * 0.9f, 0.27f, 0), new Vector3(0.12f, 0.16f, len), 0, 0.5f); for (float t = 1.2f; t < len; t += 2.6f) { k.Cyl(bark, s + new Vector3(e * 1.12f, -1.6f, way * t), 0.1f, 2.4f, 8); } }

@@ -4,11 +4,11 @@ using UnityEngine;
 namespace PocketPet
 {
     /// Getting out of the way: crouching, putting your back to a car or a wall and sliding along it, leaning out to
-    /// aim, holding the gun over the top without looking, climbing over low things and diving between them.
+    /// aim, coming up over the top to shoot, climbing over low things and diving between them.
     public partial class Life
     {
         bool crouched, inCover, coverNear, canVault;
-        float crouchNow, coverK, coverTurn = 1, leaveFor, vaultFor, peek, coverClock;
+        float crouchNow, crouchWant, crouchV, coverV, endFor, peekWant, seeOver, seeClock, coverK, coverTurn = 1, leaveFor, vaultFor, peek, coverClock;
         FightMap.Face cover;
         Vector3 carWas; Quaternion carTurned;
         readonly List<FightMap.Face> faces = new List<FightMap.Face>();
@@ -22,13 +22,31 @@ namespace PocketPet
         void PressCrouch()
         {
             if (!gunOut || Leaping || vaultAt >= 0 || rollLeft > 0 || HandsBusy) return;
+            if (CanSlide) { Slide(); return; }
+            if (Sliding) return;
             if (WantsRoll) { Roll(); return; }
             if (inCover) { LeaveCover(); crouched = true; return; }
             crouched = !crouched;
         }
 
-        /// Pushing the stick hard turns the crouch button into a dive.
-        bool WantsRoll => Hud.Stick != null && Hud.Stick.Value.magnitude > 0.7f && !Aiming;
+        /// Running, or pushing away from your cover, turns the crouch button into a dive. Walking, it just gets you down.
+        bool WantsRoll => Hud.Stick != null && Hud.Stick.Value.magnitude > 0.7f && !Aiming && (You.Run || inCover);
+
+        /// Still on the way up from behind something: the shot waits until you can see over it.
+        bool ComingUp => (crouched || inCover) && crouchNow > crouchWant + 0.12f || inCover && Mathf.Abs(peek - peekWant) > 0.12f;
+
+        /// Crouched behind something low without taking cover: how far down you can stay and still see over it.
+        float SeeOver(float down)
+        {
+            var dir = Quaternion.Euler(0, Rig.Yaw, 0) * Vector3.forward; var p = You.transform.position; p.y = FightMap.Ground;
+            for (float c = down; ; c = Mathf.Max(0, c - 0.19f))
+            {
+                float high = Rig.Eyes ? 1.5f - 0.5f * c : 1.28f - 0.52f * c;
+                // A car's windows are as good as nothing there.
+                if (!FightMap.Ray(p + Vector3.up * high, dir, 1.8f, out var h, true, false, null, null) || h.Car != null && h.Part == FightMap.CarPart.Glass) return c;
+                if (c <= 0) return down;        // too tall to look over
+            }
+        }
 
         void Roll()
         {
@@ -80,13 +98,13 @@ namespace PocketPet
         void TakeCover(FightMap.Face f, float k)
         {
             You.ResetAll();
-            cover = f; coverK = k; inCover = true; crouched = false; peek = 0; leaveFor = vaultFor = 0; canVault = false;
+            cover = f; coverK = k; inCover = true; crouched = false; peek = peekWant = coverV = endFor = 0; leaveFor = vaultFor = 0; canVault = false;
             coverTurn = Vector3.Dot(Quaternion.Euler(0, Rig.Yaw, 0) * Vector3.forward, f.Along) >= 0 ? 1 : -1;
             if (f.Car != null) { carWas = f.Car.transform.position; carTurned = f.Car.transform.rotation; }
             Sfx("impactSoft_medium_00" + Random.Range(0, 2), 0.35f);
         }
 
-        void LeaveCover() { if (!inCover) return; inCover = false; canVault = false; peek = 0; Rig.Side = 1; }
+        void LeaveCover() { if (!inCover) return; inCover = false; canVault = false; peek = peekWant = 0; Rig.Side = 1; }
 
         void ClimbOver()
         {
@@ -106,6 +124,7 @@ namespace PocketPet
         void StanceTick(float dt, bool on)
         {
             if (You.Mover == null) You.Mover = CoverMove;
+            LookRoundTick(Hud.Walking && !InCar && !Hud.Busy && !dying && (on || You.Run && You.Moving));
             if (vaultAt < 0 && !Leaping && !OnLadder && You.Look != null) GunPose.On(You.Look).Climb = -1;
             if (!on || !FightMap.On) LeaveCover();
             if (!on && !CanSneak) crouched = false;
@@ -116,9 +135,19 @@ namespace PocketPet
                 if (gone || (Flat(You.transform.position) - cover.Spot(coverK)).sqrMagnitude > 9) LeaveCover();
             }
             // How far down you are: all the way behind something low, just high enough to shoot over it when you aim.
-            float want = rollLeft > 0 || vaultAt >= 0 || grab != null ? 0 : dragging != null ? 0.4f : inCover && cover.Low ? (Peeking ? Mathf.Clamp((StandOver - cover.Top - 0.16f) / 0.52f, 0, 0.9f) : 1.12f) : crouched ? 0.95f : 0;
-            crouchNow = Mathf.MoveTowards(crouchNow, want, dt * 4.6f);
-            if (You.Look != null) GunPose.On(You.Look).Crouch = crouchNow;
+            float want = Sliding ? 1.18f : rollLeft > 0 || vaultAt >= 0 || grab != null ? 0 : dragging != null ? 0.4f : inCover && cover.Low ? (Peeking ? Mathf.Clamp((StandOver - cover.Top - 0.16f) / 0.52f, 0, 0.9f) : 1.12f) : crouched ? 0.95f : 0;
+            if (crouched && !inCover && on && Aiming && want > 0.9f && FightMap.On)
+            {
+                if ((seeClock -= dt) <= 0) { seeClock = 0.1f; seeOver = SeeOver(want); }
+                want = Mathf.Min(want, seeOver);
+            }
+            else { seeClock = 0; seeOver = want; }
+            crouchWant = want;
+            if (dt > 0) crouchNow = Mathf.SmoothDamp(crouchNow, want, ref crouchV, Sliding || Time.time < slideAgain ? 0.045f : 0.075f, 14, dt);
+            if (Mathf.Abs(crouchNow - want) < 0.004f) { crouchNow = want; crouchV = 0; }
+            float slid = 0;
+            if (You.Look != null) { var pose = GunPose.On(You.Look); pose.Crouch = crouchNow; slid = pose.Slide = Mathf.MoveTowards(pose.Slide, Sliding ? 1 : 0, dt * 8); }
+            Rig.Down = crouchNow * 0.44f + slid * 0.16f;
             if (!on) { Rig.Drop = crouchNow * 0.5f; return; }
             Rig.Drop = vaultAt >= 0 ? -0.55f * Mathf.Max(0, GunPose.On(You.Look).Climb) : inCover && !Peeking ? (cover.Low ? 0.12f : 0) : crouchNow * 0.5f;
 
@@ -136,6 +165,7 @@ namespace PocketPet
         {
             var t = You.transform;
             if (grab != null) { GrabMove(dt); return true; }
+            if (SlideMove(dt)) return true;
             if (FistMove(drive, dt)) return true;
             if (dumping != null) return true;
             if (rollLeft > 0)
@@ -173,13 +203,17 @@ namespace PocketPet
             float along = Vector3.Dot(drive, cover.Along), away = Vector3.Dot(drive, cover.Out), len = cover.Length;
             // Pull away to leave. Push into something low to go over it.
             leaveFor = away > 0.5f && away > Mathf.Abs(along) ? leaveFor + dt : 0;
-            if (leaveFor > 0.16f) { LeaveCover(); return false; }
+            if (leaveFor > 0.16f) { bool low = cover.Low; LeaveCover(); crouched = low; return false; }       // you come out as low as you were
             vaultFor = canVault && away < -0.75f && Mathf.Abs(along) < 0.45f ? vaultFor + dt : 0;
             if (vaultFor > 0.4f) { ClimbOver(); return true; }
 
-            float speed = Mathf.Abs(along) > 0.15f ? along * (cover.Low ? 1.9f : 1.7f) * (Aiming ? 0.5f : run ? 1.4f : 1) : 0;
+            float speed = Mathf.Abs(along) > 0.15f ? along * (cover.Low ? 2.5f : 2.2f) * (Aiming ? 0.65f : run ? 1.3f : 1) : 0;
+            coverV = Mathf.Lerp(coverV, speed, 1 - Mathf.Exp(-dt * 14)); if (speed == 0 && Mathf.Abs(coverV) < 0.05f) coverV = 0;
             float was = coverK;
-            float next = Mathf.Clamp(coverK + speed * dt, 0.28f, Mathf.Max(0.28f, len - 0.28f));
+            float next = Mathf.Clamp(coverK + coverV * dt, 0.28f, Mathf.Max(0.28f, len - 0.28f));
+            // Keep pushing at the end and you carry on past it, still down.
+            endFor = !Aiming && Mathf.Abs(along) > 0.6f && (along > 0 ? coverK > len - 0.3f : coverK < 0.3f) ? endFor + dt : 0;
+            if (endFor > 0.3f) { bool low = cover.Low; LeaveCover(); crouched = low; return false; }
             if (!FightMap.Blocked(cover.Spot(next), 0.1f)) coverK = next;
             if (Mathf.Abs(speed) > 0.1f && !Aiming) coverTurn = Mathf.Sign(speed);
 
@@ -193,7 +227,7 @@ namespace PocketPet
                 bool a = toA < toB || toA < 1.3f && Vector3.Dot(look, cover.Along) < -0.2f && toA < 1.3f;
                 if ((a ? toA : toB) < 1.3f && !FightMap.Blocked(cover.Spot(a ? -0.38f : len + 0.38f), 0.08f)) lean = a ? -0.38f - coverK : len + 0.38f - coverK;
             }
-            peek = Mathf.MoveTowards(peek, lean, dt * 4.5f);
+            peekWant = lean; peek = Mathf.MoveTowards(peek, lean, dt * 4.5f);
             // The view goes over the shoulder that's out in the open.
             float side = lean == 0 ? 0 : Mathf.Sign(lean) * Mathf.Sign(Vector3.Dot(cover.Along, Vector3.Cross(Vector3.up, look)));
             Rig.Side = side != 0 ? side : cover.Low ? 1 : Mathf.Sign(Vector3.Dot(cover.Along * coverTurn, Vector3.Cross(Vector3.up, look)) + 1e-4f);

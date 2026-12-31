@@ -43,15 +43,15 @@ namespace PocketPet
             plowLaneUp = Lane(Mtn.Pass.P, 1, 4.3f);
             var rev = (Vector2[])Mtn.Pass.P.Clone(); Array.Reverse(rev);
             plowLaneDown = Lane(rev, 0, 4.3f);
-            var spec = new Car.Model { Brand = "Pinecrest", Name = "Snowplow", Kit = "truck", TopSpeed = 12, Paint = "#F28C28" };
-            plow = Car.Spawn(transform, spec, new Vector3(-700, 0, 400), 270, "truck", 2.4f);
+            var spec = new Car.Model { Brand = "Pinecrest", Name = "Snowplow", Kit = "bl-hauler", TopSpeed = 12, Paint = "#F28C28" };
+            plow = Car.Spawn(transform, spec, new Vector3(-700, 0, 400), 270, "bl-hauler", 2.4f);
             plow.Ai = true;
             var t = plow.transform;
             var blade = Shapes.Box(t, new Vector3(0, 0.55f, plow.Length / 2 + 0.6f), new Vector3(3.4f, 1.0f, 0.25f), Shapes.Mat(Shapes.Hex("#F2C230"), 0.4f), "Plow blade");
             blade.transform.localRotation = Quaternion.Euler(0, 18, 0);
             plowBeacons = new Renderer[2];
             for (int i = 0; i < 2; i++)
-                plowBeacons[i] = Shapes.Ball(t, new Vector3(i == 0 ? -0.6f : 0.6f, 3.0f, 0.2f), 0.28f, Shapes.Glow(Shapes.Hex("#FFB020")), "Plow beacon").GetComponent<Renderer>();
+                plowBeacons[i] = Shapes.Ball(t, new Vector3(i == 0 ? -0.5f : 0.5f, 2.12f, 0.1f), 0.28f, Shapes.Glow(Shapes.Hex("#FFB020")), "Plow beacon").GetComponent<Renderer>();
             plowS = 260;
 
             // The diner and the general store on Main Street.
@@ -121,10 +121,10 @@ namespace PocketPet
             // Snow and the view.
             var cam = Rig.Cam.transform.position;
             Town.PineLod(cam);
-            bool north = Abroad.Here != null && Abroad.Here.Id == "norrland" && !Inside;
+            bool north = Abroad.Here != null && Abroad.Here.Id == "norrland" && !Inside || InWestSnow(cam);
             bool up = north || Mtn.Snowy(cam) || (Rig.Focus.x < Mtn.East - 30 && Rig.Focus.z > -560);
             snowfall.transform.position = cam + Vector3.up * 12 + Rig.Cam.transform.forward * 14;
-            var em = snowfall.emission; em.rateOverTime = up ? (north ? NorthSnow : 420) : 0;
+            var em = snowfall.emission; bool storm = StormView(out float stormNear, out float stormFar, out float stormFalls); em.rateOverTime = stormFalls * (Inside ? 0 : 1) + (up ? (north ? NorthSnow : 420 + 900 * Weather.Snow * (0.4f + Weather.Gust)) : 0);
             bool roofed = !Inside && Indoors(cam); if (snowRenderer == null) snowRenderer = snowfall.GetComponent<ParticleSystemRenderer>(); if (snowRenderer.enabled == roofed) snowRenderer.enabled = !roofed;      // none falls in a tunnel
             bool coast = !Inside && cam.x < -70 && cam.x > Mtn.East && cam.z < -625;
             if (!pineViewLock)
@@ -132,7 +132,7 @@ namespace PocketPet
                 if (Abroad.Here != null && Abroad.Here.Id == "west" && !Inside)
                 {
                     // The whole bay, from the pier to the mountains and downtown behind.
-                    Rig.Cam.farClipPlane = 3600; RenderSettings.fogStartDistance = 500; RenderSettings.fogEndDistance = 3500; pineWest = true;
+                    Rig.Cam.farClipPlane = 3600; RenderSettings.fogStartDistance = 500; RenderSettings.fogEndDistance = 3500; if (storm) { RenderSettings.fogStartDistance = stormNear; RenderSettings.fogEndDistance = stormFar; } pineWest = true;
                 }
                 else if (pineWest) { pineWest = false; Rig.Cam.farClipPlane = Reach.Far; RenderSettings.fogStartDistance = InCar ? Reach.FogNearCar : Reach.FogNear; RenderSettings.fogEndDistance = InCar ? Reach.FogFarCar : Reach.FogFar; }
                 else if (up && north)

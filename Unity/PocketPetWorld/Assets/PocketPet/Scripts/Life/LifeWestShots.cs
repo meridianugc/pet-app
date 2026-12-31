@@ -13,7 +13,7 @@ namespace PocketPet
     public partial class Life
     {
         /// Eye and target in shore metres (West.cs), heights above the ground there unless `up` says above zero.
-        static (string name, float hour, bool up, Vector3 eye, Vector3 target, float fov)[] WestViews(string tour) => tour == "westlook" ? new[]
+        static (string name, float hour, bool up, Vector3 eye, Vector3 target, float fov)[] WestViews(string tour) => tour == "westroads" ? WestRoadViews() : tour == "westfive" ? FiveViews() : tour == "westvenice" ? VeniceViews() : tour == "westvillage" ? VillageViews() : tour == "westmalibu" ? MalibuViews() : tour == "westla" || tour == "westla2" ? LaViews(tour) : tour.StartsWith("westtexas") ? TexasViews(tour) : tour.StartsWith("westmountains") ? MountainViews(tour) : tour == "westdesert" || tour == "westdesert2" ? DesertViews(tour) : tour == "westfreeways" ? FreewayViews() : tour == "westlook" ? new[]
         {
             ("1700-pier-arch", 13f, false, V3(3, 1.7f, 74), V3(0, 7, 40), 66f),
             ("1701-ocean-ave", 13f, false, V3(-30, 1.7f, 74), V3(-130, 5, 70), 66f),
@@ -26,7 +26,7 @@ namespace PocketPet
             ("1708-pier-deck", 13f, true, V3(0, 8.7f, -50), V3(-4, 11, -150), 70f),
             ("1709-pier-park", 13f, true, V3(8, 8.7f, -170), V3(-50, 16, -190), 74f),
             ("1710-wheel", 13f, true, V3(-6, 8.7f, -224), V3(28, 22, -200), 78f),
-            ("1711-pier-end", 13f, true, V3(0, 8.7f, -285), V3(0, 8, -330), 70f),
+            ("1711-pier-end", 13f, true, V3(0, 8.7f, -285), V3(0, 8, -330), 70f), ("1711b-end-of-the-trail", 13f, true, V3(1.5f, 8.7f, -262), V3(0, 9, -285), 70f),
             ("1712-under-the-pier", 13f, false, V3(-30, 1.7f, -60), V3(10, 4, -120), 72f),
             ("1713-beach", 13f, false, V3(-240, 1.7f, -70), V3(-60, 7, -160), 66f),
             ("1714-beach-towers", 13f, false, V3(-420, 1.7f, -100), V3(-520, 3, -80), 66f),
@@ -43,7 +43,15 @@ namespace PocketPet
             ("1725-tunnel-mouth", 13f, true, V3(West.TubeX - 6, 1.7f, 60), V3(West.TubeX, 6, 110), 70f),
             ("1726-in-the-tunnel", 13f, true, V3(West.TubeX - 5, West.TubeY(330) + 1.7f, West.TubeEnd - 330), V3(West.TubeX - 3, 1, 200), 70f),
             ("1730-pier-cafe", 13, true, V3(-20, 8.7f, -275), V3(-28, 8.6f, -293), 62f), ("1731-swing-ride", 13, true, V3(6, 8.7f, -270), V3(27, 13, -287), 62f),
+            ("1800-promenade", 13f, false, V3(-118, 1.7f, 212), V3(-190, 4, 214), 68f), ("1801-promenade-dino", 13f, false, V3(-240, 1.7f, 208.5f), V3(-250, 2.4f, 214), 66f), ("1802-promenade-cinema", 13f, false, V3(-262, 1.7f, 208), V3(-244, 6, 226), 70f),
+            ("1803-promenade-wilshire", 13f, false, V3(-404, 1.7f, 214), V3(-330, 5, 214), 66f), ("1804-place-way-in", 13f, false, V3(-108, 1.7f, 214), V3(-50, 5, 214), 68f), ("1805-place-court", 13f, false, V3(-34, 1.7f, 199), V3(-56, 5, 226), 74f),
+            ("1806-place-terrace", 13f, true, V3(-36, West.TownY + 4.6f + 1.7f, 228.5f), V3(-62, West.TownY + 4.5f, 222), 74f), ("1807-fourth-street", 13f, false, V3(-240, 1.7f, 284), V3(-340, 6, 292), 66f), ("1808-fifth-street", 13f, false, V3(-460, 1.7f, 363), V3(-360, 5, 372), 66f),
+            ("1809-colorado-place", 13f, false, V3(4, 1.7f, 205), V3(-40, 6, 214), 70f), ("1810-promenade-from-above", 13f, true, V3(-60, 78, 150), V3(-190, 18, 224), 62f), ("1811-night-promenade", 21.5f, false, V3(-118, 1.7f, 212), V3(-190, 4, 214), 68f),
             ("1727-night-ocean-ave", 21.5f, false, V3(-30, 1.7f, 74), V3(-130, 5, 70), 66f),
+            ("1760-carousel-hall", 13f, true, V3(3, 8.7f, -58), V3(24, 10, -58), 74f), ("1761-carousel-inside", 13f, true, V3(16, 8.7f, -49), V3(25, 9.6f, -58), 74f), ("1762-arcade", 13f, true, V3(-4, 8.7f, -58), V3(-24, 10, -58), 74f), ("1763-arcade-inside", 13f, true, V3(-15, 8.7f, -58), V3(-30, 8.4f, -54), 74f), ("1764-pier-shops", 13f, true, V3(0, 8.7f, -70), V3(24, 8.6f, -88), 74f),
+            ("1765-ship-and-cups", 13f, true, V3(-24, 8.7f, -128), V3(-32, 12, -145), 78f), ("1766-ride-court", 13f, true, V3(-27, 8.7f, -200), V3(-31, 10, -172), 74f), ("1767-muscle-beach", 13f, false, V3(82, 1.7f, -54), V3(56, 3, -68), 72f), ("1768-shore-camps", 13f, false, V3(-510, 1.7f, -54), V3(-600, 2, -76), 70f), ("1769-dunes-path", 13f, false, V3(-1130, 1.7f, West.C(-1130) - 48), V3(-1220, 3, West.C(-1220) - 40), 70f),
+            ("1770-beach-washrooms", 13f, false, V3(-1012, 1.7f, West.C(-1012) - 52), V3(-998, 2, West.C(-1000) - 65), 72f), ("1771-canyon-corner", 13f, false, V3(-900, 1.7f, 4), V3(-918, 4, 34), 72f), ("1772-canyon-shops", 13f, false, V3(-895, 1.7f, 62), V3(-912, 3, 34), 74f), ("1773-ocean-ave-curb", 13f, false, V3(-140, 1.7f, 74), V3(-190, 3, 77), 72f), ("1774-fourth-street-shops", 13f, false, V3(-150, 1.7f, 301), V3(-180, 3, 305), 74f), ("1775-second-street-corner", 13f, false, V3(-190, 1.7f, 146), V3(-215, 4, 140), 74f),
+            ("1776-night-arcade", 21.5f, true, V3(2, 8.7f, -48), V3(-24, 11, -62), 74f),
             ("1728-night-pier", 21.5f, true, V3(0, 8.7f, -60), V3(6, 14, -180), 70f),
             ("1729-night-pch", 21.5f, false, V3(-380, 1.7f, -6), V3(-200, 7, 0), 66f),
         } : new[]
@@ -83,10 +91,74 @@ namespace PocketPet
             if (!Save.carClaimed) { ClaimCar(); Hud.CloseModal(); }
             CameraRig.ThirdPerson = true; yield return new WaitForSecondsRealtime(3f);
             if (OnlyShots == "westdrive") yield return WestDriveTour(snap, Note);
+            else if (OnlyShots == "westmap") yield return WestMapShots(snap, Note);
             else if (OnlyShots == "westmem") yield return WestMemory(Note);
-            else yield return WestLooks(snap, Note);
+            else if (OnlyShots == "westski") yield return WestSkiTour(snap, Note);
+            else if (OnlyShots == "weststudio") yield return StudioTour(snap, Note);
+            else if (OnlyShots == "westfive") { yield return WestLooks(snap, Note); yield return FiveTour(snap, Note); }
+            else if (OnlyShots == "westfreeways") { yield return WestLooks(snap, Note); yield return FreewayTour(snap, Note); }
+            else if (OnlyShots == "westlaroads") yield return LaRoadTour(snap, Note);
+            else if (OnlyShots == "westdesertroads") yield return DesertRoadTour(snap, Note);
+            else if (OnlyShots == "westtexasroads") yield return TexasRoadTour(snap, Note);
+            else if (OnlyShots == "westmountainroads") yield return MountainRoadTour(snap, Note);
+            else if (OnlyShots == "westclosed") yield return WestClosedTour(snap, Note);
+            else if (OnlyShots == "westprone") yield return WestProne(snap, Note);
+            else if (OnlyShots == "westroadside") yield return RoadsideWest(snap, Note);
+            else if (OnlyShots.StartsWith("westgas")) yield return WestGasTour(snap, Note);
+            else { yield return WestLooks(snap, Note); if (OnlyShots == "westroads") yield return WestRoadTour(snap, Note); }
             foreach (var e in errors) Note("ERROR x" + e.Value + "  " + e.Key);
             Note(errors.Count == 0 ? "no errors" : errors.Count + " kinds of error"); Application.logMessageReceived -= Heard;
+        }
+
+        /// Lying prone on Santa Monica's streets and up on the Palisades bluff: the scope eye must sit just
+        /// above the ground there, not under it (Trenton saw the palms from underneath).
+        IEnumerator WestProne(Func<string, float, IEnumerator> snap, Action<string> note)
+        {
+            var land = Abroad.Coast;
+            westSteps.Clear(); westSteps.Push(BuildWest(land)); while (!westWhole && Advance(westSteps)) { }
+            Abroad.Here = land; Save.abroad = "west"; land.Root.gameObject.SetActive(true); You.ResetAll(); You.Grid = null;
+            Save.guns = new List<int> { 0, Arms.Hawkeye }; Save.gun = 0; Save.ammo = new[] { 48, 0, 0, 80 };
+            int k = 0;
+            foreach (var (name, s, yaw) in new[] { ("ocean-avenue", V3(-300, 0, 72.9f), 270f), ("palisades", V3(-1200, 0, West.C(-1200) + 90), 270f), ("beach", V3(-120, 0, -60), 0f) })
+            {
+                var at = West.W(s); at.y = Abroad.Level(at.x, at.z, 60); Abroad.Feet = at.y;
+                WestRush(at);
+                You.ResetAll(); You.Place(at, yaw); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Yaw = yaw; Rig.Snap();
+                for (int i = 0; i < 20; i++) yield return null;
+                GoProne();
+                for (int i = 0; i < 20; i++) yield return null;
+                var eye = Rig.Cam.transform.position; float ground = Abroad.Level(eye.x, eye.z, at.y + 1);
+                note($"{(eye.y > ground + 0.1f && eye.y < ground + 1.2f ? "PASS" : "FAIL")}  prone on {name}: standing at height {at.y:0.00}, eye {eye.y:0.00}, ground under the eye {ground:0.00}, in the nest {perch != null}");
+                yield return snap((1617 + k++) + "-prone-" + name, 2f);
+                if (perch != null) LeaveNest(false);
+                yield return null;
+            }
+        }
+
+        /// What a heavy view is made of: what's in the picture by name, and what's left when each kind is put out.
+        IEnumerator WestWeigh(Action<string> note, Unity.Profiling.ProfilerRecorder draws, Unity.Profiling.ProfilerRecorder tris)
+        {
+            string Plain(string s) => System.Text.RegularExpressions.Regex.Replace(s, "[0-9(].*", "").Trim(); var kinds = new Dictionary<string, (int n, int parts, List<Renderer> all)>();
+            foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None)) { if (!r.isVisible || r.forceRenderingOff) continue; var t = r.transform; string top = "", mine = Plain(t.parent != null ? t.parent.name : t.name); while (t != null) { if (t.name.StartsWith("LA ") || t.name.StartsWith("City") || t.name.StartsWith("Texas") || t.name.StartsWith("West")) top = Plain(t.name); t = t.parent; } string key = top + " / " + mine; kinds.TryGetValue(key, out var k); k.all ??= new List<Renderer>(); k.all.Add(r); kinds[key] = (k.n + 1, k.parts + r.sharedMaterials.Length, k.all); }
+            var big = new List<KeyValuePair<string, (int n, int parts, List<Renderer> all)>>(kinds); var corners = new Dictionary<string, long>(); foreach (var kv in kinds) { long n = 0; foreach (var r in kv.Value.all) { var m = r.TryGetComponent<MeshFilter>(out var mf) ? mf.sharedMesh : null; if (m != null) for (int q = 0; q < m.subMeshCount; q++) n += m.GetIndexCount(q); } corners[kv.Key] = n; } bool byDraws = draws.LastValue > 4200; big.Sort((a, b) => byDraws ? b.Value.parts.CompareTo(a.Value.parts) : corners[b.Key].CompareTo(corners[a.Key])); long all = draws.LastValue, whole = tris.LastValue; int i = 0;
+            foreach (var k in big) { if (i++ >= 14) break; foreach (var r in k.Value.all) if (r != null) r.forceRenderingOff = true; for (int f = 0; f < 3; f++) yield return null; note($"     {k.Key}: {k.Value.n} shapes, {all - draws.LastValue} draws, {(whole - tris.LastValue) / 1000}k triangles"); foreach (var r in k.Value.all) if (r != null) r.forceRenderingOff = false; } for (int f = 0; f < 3; f++) yield return null;
+            if (QualitySettings.renderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset rp) { float was = rp.shadowDistance; rp.shadowDistance = 0.01f; Light sun = RenderSettings.sun; var kept = sun != null ? sun.shadows : LightShadows.None; if (sun != null) sun.shadows = LightShadows.None; for (int f = 0; f < 3; f++) yield return null; note($"     all the shadows: {all - draws.LastValue} draws, {(whole - tris.LastValue) / 1000}k triangles"); if (sun != null) sun.shadows = kept; rp.shadowDistance = was; for (int f = 0; f < 3; f++) yield return null; }
+            Grove.Off = true; for (int f = 0; f < 3; f++) yield return null; note($"     every tree by itself: {draws.LastValue - all} more draws, {(tris.LastValue - whole) / 1000}k more triangles"); Grove.Off = false; for (int f = 0; f < 3; f++) yield return null; Grove.Gone = true; for (int f = 0; f < 3; f++) yield return null; note($"     all the trees together: {all - draws.LastValue} draws, {(whole - tris.LastValue) / 1000}k triangles"); Grove.Gone = false; for (int f = 0; f < 3; f++) yield return null;
+        }
+
+        /// The same picture twice, with and without what the buildings hide: it has to be the same picture.
+        string HidRight()
+        {
+            Color32[] Shot()
+            {
+                var rt = RenderTexture.GetTemporary(480, 270, 24); var was = Rig.Cam.targetTexture; Rig.Cam.targetTexture = rt; Rig.Cam.Render(); Rig.Cam.targetTexture = was;
+                var on = RenderTexture.active; RenderTexture.active = rt; var t = new Texture2D(480, 270, TextureFormat.RGBA32, false); t.ReadPixels(new Rect(0, 0, 480, 270), 0, 0); RenderTexture.active = on; RenderTexture.ReleaseTemporary(rt); var c = t.GetPixels32(); Destroy(t); return c;
+            }
+            // Whole, hidden, whole again: only dots that are the same in both whole ones count, the rest is moving leaves, people and glare.
+            var eye = Rig.Cam.transform.position; int Far(Color32 p, Color32 q) => Mathf.Abs(p.r - q.r) + Mathf.Abs(p.g - q.g) + Mathf.Abs(p.b - q.b);
+            Horizon.Off = true; Town.WestSight.Look(eye); Shot(); var b = Shot(); Horizon.Off = false; Town.WestSight.Look(eye, true); int hid = Town.WestSight.Hidden; var a = Shot(); Horizon.Off = true; Town.WestSight.Look(eye); var c = Shot(); Horizon.Off = false; Town.WestSight.Look(eye, true);
+            int off = 0; long x = 0, y = 0; for (int i = 0; i < a.Length; i++) if (Far(b[i], c[i]) < 15 && Far(a[i], b[i]) > 45 && Far(a[i], c[i]) > 45) { off++; x += i % 480; y += i / 480; }
+            return $"     {(off < 40 ? "PASS" : "FAIL")}  hidden behind buildings: {hid} of {Town.WestSight.Count} pieces, {off} of {a.Length} dots differ{(off > 0 ? $", around {x / off / 4.8f:0}% across, {y / off / 2.7f:0}% up" : "")}";
         }
 
         IEnumerator WestLooks(Func<string, float, IEnumerator> snap, Action<string> note)
@@ -104,12 +176,18 @@ namespace PocketPet
                 var back = eye - (target - eye).normalized * 3; back.y = Abroad.Level(back.x, back.z, eye.y); Abroad.Feet = back.y; You.Place(back, 0);
                 Rig.Mode = CameraRig.View.Scope; Rig.FollowTarget = null; Rig.Focus = target; Rig.Cam.fieldOfView = v.fov; Rig.Cam.nearClipPlane = 0.5f;
                 Rig.Cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(target - eye));
-                yield return null; began = Time.realtimeSinceStartup; WestRush(eye); float took = Time.realtimeSinceStartup - began;
+                yield return null; began = Time.realtimeSinceStartup; WestRush(eye); Town.FrontsNow(eye); float took = Time.realtimeSinceStartup - began;
                 // The shops' own windows and rooms come a bit at a time.
                 for (int i = 0; i < 40; i++) yield return null;
                 yield return snap(v.name, 3f);
-                note($"{v.name}: draws {draws.LastValue}, triangles {tris.LastValue}, {HeldMB()} MB held, {WestUp} pieces up ({took:0.0} s){(v.up || Town.Walkable(new Vector3(eye.x, 0, eye.z)) ? "" : ", nobody could stand here")}");
+                if (OnlyShots == "westlook" || OnlyShots == "westla" || OnlyShots == "westvillage") note(HidRight());
+                note($"{v.name}: draws {draws.LastValue}, triangles {tris.LastValue}, {HeldMB()} MB held, {WestUp} pieces up ({took:0.0} s){(v.up || Town.Walkable(new Vector3(eye.x, 0, eye.z)) ? "" : ", nobody could stand here")}"); if (draws.LastValue > 4200 || tris.LastValue > 3300000) yield return WestWeigh(note, draws, tris);
             }
+            if (OnlyShots == "westroads") { Rig.Mode = CameraRig.View.Overview; yield break; }
+            if (OnlyShots == "westfreeways" || OnlyShots == "westfive") { Rig.Mode = CameraRig.View.Overview; yield break; }
+            if (OnlyShots.StartsWith("westdesert") || OnlyShots.StartsWith("westtexas") || OnlyShots.StartsWith("westmountains")) { if (OnlyShots.StartsWith("westtexas")) TexasChecks(Walk, note); else if (OnlyShots.StartsWith("westmountains")) MountainChecks(Walk, note); else DesertChecks(Walk, note); foreach (var line in Town.ShopFloorReport()) note(line); note(WestWhole()); Rig.Mode = CameraRig.View.Overview; yield break; }
+            if (OnlyShots.StartsWith("westla")) { LaChecks(Walk, note); foreach (var line in Town.ShopFloorReport()) note(line); note(WestWhole()); Rig.Mode = CameraRig.View.Overview; yield break; }
+            if (OnlyShots == "westvenice" || OnlyShots == "westvillage" || OnlyShots == "westmalibu") { if (OnlyShots == "westvenice") VeniceChecks(Walk); else if (OnlyShots == "westmalibu") MalibuChecks(Walk); else VillageChecks(Walk); foreach (var line in Town.ShopFloorReport()) note(line); note(WestWhole()); Rig.Mode = CameraRig.View.Overview; yield break; }
             // On foot from Ocean Avenue to the end of the pier, down the footbridge, and up and down the streets.
             void Walk(string what, float half, params Vector3[] line)
             {
@@ -127,6 +205,7 @@ namespace PocketPet
                 note($"{(bad == 0 ? "PASS" : "FAIL")}  walk {what}: {went:0} m, {bad} blocked steps{first}, biggest step up or down {jump:0.00} m, ends at height {at.y:0.0}");
             }
             WestRush(West.W(0, 0, 0)); Walk("down the pier", 1, V3(3, 18, 57), V3(3, 0, -300)); WestRush(West.W(-300, 0, 0)); Walk("the footbridge", 1, V3(-300, 18, 50), V3(-300, 0, -60));
+            WestRush(West.W(-200, 0, 214)); Walk("the Promenade", 1, V3(-110, 18, 209.4f), V3(-392, 0, 209.4f)); Walk("through Santa Monica Place", 1, V3(-6, 18, 208.8f), V3(-108, 0, 208.8f)); Walk("up to the terrace and down", 1, V3(-60, 18, 208), V3(-60, 0, 228), V3(-40, 0, 228), V3(-40, 0, 208)); Walk("4th Street", 1, V3(-10, 18, 284), V3(-780, 0, 284)); Walk("5th Street", 1, V3(-10, 18, 377.6f), V3(-780, 0, 377.6f)); WestRush(West.W(-300, 0, 0));
             Walk("Ocean Avenue", 1, V3(-20, 18, 72.9f), V3(-700, 0, 72.9f)); Walk("the beach under the pier", 1, V3(-120, 0, -60), V3(80, 0, -60)); WestRush(West.W(-1300, 0, 60)); Walk("the Palisades", 1, V3(-1200, 36, West.C(-1200) + 90), V3(-1300, 0, West.C(-1300) + 84), V3(-1400, 0, West.C(-1400) + 84));
             foreach (var line in Town.ShopFloorReport()) note(line);
             foreach (var s in land.Spots) { Abroad.Feet = s.at.y; note($"{(Town.Walkable(s.at) ? "PASS" : "FAIL")}  map spot {s.name}"); }
@@ -148,7 +227,7 @@ namespace PocketPet
         {
             int k = 1, mask = Rig.Cam.cullingMask; float still = 0, best = 1e9f; var was = MyCar.transform.position; var camWas = Rig.Cam.transform.position; bool land = Abroad.Here != null; float next = 0, done = 0;
             Time.captureDeltaTime = 1 / 30f;
-            while (k < line.Count && r.Clock < 400)
+            while (k < line.Count && r.Clock < Mathf.Max(400, line.Count * 0.8f))
             {
                 // The line is written in the West's own metres; at home the same road lies one tunnel over.
                 Vector3 off = Abroad.Here == null ? -WestDive.By : Vector3.zero, p = MyCar.transform.position; var to = line[k] + off; var from = line[k - 1] + off; float dt = Time.deltaTime; r.Clock += dt; r.Frames++;

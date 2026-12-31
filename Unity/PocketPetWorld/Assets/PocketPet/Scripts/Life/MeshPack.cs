@@ -17,6 +17,7 @@ namespace PocketPet
         /// Packs the shape and drops the copy the processor keeps, so only the graphics copy stays.
         public static void Finish(Mesh m) 
         {
+            if (MeshDiet.Off) return;     // the wall check reads every shape
             long t = Launch.Now; Pack(m); Launch.Job("packing", t);
             t = Launch.Now; ShapeShelf.Take(m); Launch.Job("saving shapes", t);
             t = Launch.Now; m.UploadMeshData(true); Launch.Job("to the graphics chip", t);
@@ -50,12 +51,21 @@ namespace PocketPet
             m.SetVertexBufferData(to, 0, 0, at.Count, 0, Quiet); to.Dispose();
             m.indexFormat = at.Count <= 65000 ? IndexFormat.UInt16 : IndexFormat.UInt32; m.SetTriangles(corners, 0);
         }
+        /// A copy of a model to change: only its full version, because the lighter ones for far off would still show the old shape.
+        public static Mesh Copy(Mesh model)
+        {
+            var m = Object.Instantiate(model); if (m.lodCount <= 1) return m;
+            var all = new List<int[]>(); for (int s = 0; s < model.subMeshCount; s++) all.Add(model.GetTriangles(s));
+            m.lodCount = 1; for (int s = 0; s < all.Count; s++) m.SetTriangles(all[s], s, false);
+            return m;
+        }
+
         struct Dot { public Vector3 At; public uint Way, Spot; }
 
         public static void Pack(Mesh m)
         {
             if (m == null || !m.isReadable || m.vertexCount == 0 || m.vertexBufferCount != 1 || m.blendShapeCount > 0) return;
-            var box = m.bounds; bool tight = ShapeShelf.Taking && m.name == Kit.KitMesh;
+            Step = "reading"; var lods = MeshThin.Of(m); var box = m.bounds; bool tight = ShapeShelf.Taking && m.name == Kit.KitMesh;
             var had = m.GetVertexAttributes(); var want = new List<VertexAttributeDescriptor>(had.Length);
             int normal = -1, tangent = -1, stride = m.GetVertexBufferStride(0) / 4, count = m.vertexCount;
             foreach (var a in had)
@@ -99,15 +109,34 @@ namespace PocketPet
                 else small = new NativeArray<ushort>(data[0].GetIndexData<ushort>(), Allocator.Persistent);
             }
             // Emptied first: the engine can't turn the old numbers into the new ones itself, and says so for every shape.
-            m.Clear();
-            m.SetVertexBufferParams(count, want.ToArray());
+            if (!Sound(box)) box = Mended(m, box);
+            for (int i = 0; i < subs.Length; i++) if (!Sound(subs[i].bounds)) { if (told++ < 8) Debug.Log("SHAPE SIZE: part " + i + " of " + subs.Length + " of " + m.name + " has " + subs[i].bounds + ", the shape " + box + ", " + count + " points, " + subs[i].indexCount + " corners"); subs[i].bounds = box; }
+            Step = "emptying"; m.Clear();
+            Step = "points"; m.SetVertexBufferParams(count, want.ToArray());
             m.SetVertexBufferData(to, 0, 0, to.Length, 0, Quiet);
             to.Dispose();
-            if (big.IsCreated) { m.SetIndexBufferParams(big.Length, IndexFormat.UInt32); m.SetIndexBufferData(big, 0, 0, big.Length, Quiet); big.Dispose(); }
+            Step = "corners"; if (big.IsCreated) { m.SetIndexBufferParams(big.Length, IndexFormat.UInt32); m.SetIndexBufferData(big, 0, 0, big.Length, Quiet); big.Dispose(); }
             else { m.SetIndexBufferParams(small.Length, IndexFormat.UInt16); m.SetIndexBufferData(small, 0, 0, small.Length, Quiet); small.Dispose(); }
-            m.subMeshCount = subs.Length;
+            Step = "parts"; m.subMeshCount = subs.Length;
             for (int i = 0; i < subs.Length; i++) m.SetSubMesh(i, subs[i], Quiet);
-            m.bounds = box;
+            Step = "size"; m.bounds = box; Step = "lighter versions"; MeshThin.Put(m, lods);     // its size first: the engine checks it when lighter versions go in
+            Step = "size again"; m.bounds = box; Step = "";
+        }
+
+        static int told;
+
+        /// How far packing has come, for the tour that looks for what upsets the engine.
+        public static string Step = "";
+
+        static bool Sound(Bounds b) { float x = b.center.sqrMagnitude + b.extents.sqrMagnitude; return !float.IsNaN(x) && !float.IsInfinity(x); }
+
+        /// A point that isn't a number spoils the size of the whole shape, and then the engine can't tell when it's in view.
+        static Bounds Mended(Mesh m, Bounds was)
+        {
+            var points = new List<Vector3>(); m.GetVertices(points); var b = new Bounds(); int good = 0;
+            foreach (var p in points) { if (!Sound(new Bounds(p, Vector3.zero))) continue; if (good++ == 0) b = new Bounds(p, Vector3.zero); else b.Encapsulate(p); }
+            if (told++ < 8) Debug.Log("SHAPE SIZE: " + m.name + " had " + was + ", " + (points.Count - good) + " of " + points.Count + " points aren't numbers, now " + b);
+            return b;
         }
 
         static uint Four(float a, float b, float c, float d) => Byte(a) | Byte(b) << 8 | Byte(c) << 16 | Byte(d) << 24;

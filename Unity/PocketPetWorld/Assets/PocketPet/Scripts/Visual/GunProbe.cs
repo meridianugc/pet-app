@@ -30,7 +30,7 @@ namespace PocketPet
         /// Spots looked at so far, and how many had something there (for the test tour).
         public static int Asked, Found;
 
-        struct Spot { public Vector3 From, Dir, Up; public float Near, Far, Half; public Action<Look> Then; }
+        struct Spot { public Vector3 From, Dir, Up; public float Near, Far, Half; public Action<Look> Then; public bool You; }
         readonly Queue<Spot> spots = new Queue<Spot>();
 
         /// What one spot looks like: the depth picture, and how to turn it back into places.
@@ -100,6 +100,18 @@ namespace PocketPet
             });
         }
 
+        readonly List<Renderer> yours = new List<Renderer>(), held = new List<Renderer>();
+        /// The gun in your hands, which hangs beside you and not on you.
+        public static GameObject Gun;
+        /// What else goes about with you without being part of you (what hangs on the view, what's loose in the game's own hands), looked through only for whoever is this close.
+        public static readonly List<Transform> Carried = new List<Transform>();
+        /// Leaves your own body out of the picture, or puts it back.
+        void Yours(bool hide)
+        {
+            if (hide) { yours.Clear(); if (Avatar.Player != null) Avatar.Player.GetComponentsInChildren(yours); if (Gun != null) { Gun.GetComponentsInChildren(held); yours.AddRange(held); } foreach (var c in Carried) if (c != null && Avatar.Player != null) for (int i = 0; i < c.childCount; i++) { var k = c.GetChild(i); if (!k.gameObject.activeSelf || Gun != null && k == Gun.transform) continue; var d = k.position - Avatar.Player.position; if (d.x * d.x + d.z * d.z > 2.6f || Mathf.Abs(d.y) > 3 || k == Avatar.Player || Avatar.Player.IsChildOf(k)) continue; k.GetComponentsInChildren(held); yours.AddRange(held); } yours.RemoveAll(r => r.forceRenderingOff); }
+            foreach (var r in yours) if (r != null) r.forceRenderingOff = hide;
+        }
+
         static void Targets(int size, out RenderTexture depth, out RenderTexture plain)
         {
             depth = new RenderTexture(size, size, 32, RenderTextureFormat.Depth) { name = "Gun probe depth", filterMode = FilterMode.Point };
@@ -112,7 +124,9 @@ namespace PocketPet
             transform.SetPositionAndRotation(s.From, Quaternion.LookRotation(s.Dir, s.Up != Vector3.zero ? s.Up : Mathf.Abs(s.Dir.y) > 0.99f ? Vector3.forward : Vector3.up));
             cam.orthographicSize = s.Half; cam.nearClipPlane = s.Near; cam.farClipPlane = s.Far;
             cam.targetTexture = depth;
+            if (s.You) Yours(true);
             cam.Render();
+            if (s.You) Yours(false);
             cam.targetTexture = null;
             Graphics.Blit(depth, plain, read);
             var look = new Look { Size = size, Origin = s.From, Right = transform.right, Up = transform.up, Forward = transform.forward, Half = s.Half, Walker = Avatar.Player != null ? Avatar.Player.position : s.From };
@@ -154,14 +168,34 @@ namespace PocketPet
             return true;
         }
 
-        /// The ground and everything on it, seen from straight above: from up at y = top down to y = bottom.
-        public static bool FromAbove(Vector3 center, float half, float top, float bottom, Action<Look> then)
+        /// The wall you're at, seen from behind your back as if you weren't there: half is how far it looks up, down and to each side.
+        public static bool AskWall(Vector3 from, Vector3 dir, float half, Action<Look> then)
+        {
+            var p = I;
+            if (!Works || p.spots.Count >= 3) return false;
+            p.spots.Enqueue(new Spot { From = from, Dir = dir, Near = 0.02f, Far = 4.2f, Half = half, Then = then, You = true });
+            return true;
+        }
+
+        /// A whole side of a building in one fine picture, from straight in front of it.
+        public static bool Face(Vector3 from, Vector3 dir, float half, float far, Action<Look> then)
         {
             var p = I;
             if (!Works || p.askedFrame == Time.frameCount) return false;
             if (p.largeDepth == null) Targets(Large, out p.largeDepth, out p.largeOut);
             p.askedFrame = Time.frameCount;
-            p.Draw(new Spot { From = new Vector3(center.x, top + 0.05f, center.z), Dir = Vector3.down, Near = 0.05f, Far = top - bottom + 0.05f, Half = half }, p.largeDepth, p.largeOut, Large, then);
+            p.Draw(new Spot { From = from, Dir = dir, Near = 0.02f, Far = far, Half = half, You = true }, p.largeDepth, p.largeOut, Large, then);
+            return true;
+        }
+
+        /// The ground and everything on it, seen from straight above: from up at y = top down to y = bottom.
+        public static bool FromAbove(Vector3 center, float half, float top, float bottom, Action<Look> then, bool you = false)
+        {
+            var p = I;
+            if (!Works || p.askedFrame == Time.frameCount) return false;
+            if (p.largeDepth == null) Targets(Large, out p.largeDepth, out p.largeOut);
+            p.askedFrame = Time.frameCount;
+            p.Draw(new Spot { From = new Vector3(center.x, top + 0.05f, center.z), Dir = Vector3.down, Near = 0.05f, Far = top - bottom + 0.05f, Half = half, You = you }, p.largeDepth, p.largeOut, Large, then);
             return true;
         }
 

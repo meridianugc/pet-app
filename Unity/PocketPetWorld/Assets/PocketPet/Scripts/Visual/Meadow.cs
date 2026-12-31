@@ -14,7 +14,10 @@ namespace PocketPet
         const float Wide = 128, Deep = 6, Cell = 32, Redraw = 9;
         const int Pixels = 512;
 
-        class Piece { public Renderer R; public Bounds B; public int Seen; }
+        class Piece { public Renderer R; public Bounds B; public int Seen; public bool Park; }
+        /// Ground that's open country wherever it lies. Everything else in a big land (Learn with park) is a lawn, and kept short.
+        public static readonly HashSet<Material> Country = new HashSet<Material>();
+        static int learned;
         static readonly Dictionary<(int, int), List<Piece>> near = new Dictionary<(int, int), List<Piece>>();
         static readonly List<Piece> wide = new List<Piece>();
         static readonly HashSet<Renderer> known = new HashSet<Renderer>();
@@ -28,15 +31,16 @@ namespace PocketPet
         static readonly int MapAt = Shader.PropertyToID("_GrassMapAt"), At = Shader.PropertyToID("_GrassAt"), Map = Shader.PropertyToID("_GrassMap");
 
         /// Files the ground and whatever stands on it. Called with everything Reach sorts.
-        public static void Learn(Transform root)
+        public static void Learn(Transform root, bool park = false)
         {
-            var trees = Trees.Material;
+            if (park && ++learned % 80 == 0) { known.RemoveWhere(r => r == null); wide.RemoveAll(p => p.R == null); }      // pieces of a big land come and go
+            var trees = Trees.Material; if (wide.Count > 0) wide.RemoveAll(q => q.R == null);
             foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
             {
                 if (r.sharedMaterial == trees && trees != null || !known.Add(r)) continue;
                 var b = Reach.Bounds(r);
                 if (b.size.x < 0.35f && b.size.z < 0.35f) continue;
-                var p = new Piece { R = r, B = b };
+                var p = new Piece { R = r, B = b, Park = park };
                 if (b.size.x > Cell * 3 || b.size.z > Cell * 3) { wide.Add(p); continue; }
                 for (int x = Mathf.FloorToInt(b.min.x / Cell); x <= Mathf.FloorToInt(b.max.x / Cell); x++)
                     for (int z = Mathf.FloorToInt(b.min.z / Cell); z <= Mathf.FloorToInt(b.max.z / Cell); z++)
@@ -46,6 +50,22 @@ namespace PocketPet
                     }
             }
             if (I != null) I.drawnAt = Vector3.one * 1e6f;
+        }
+
+        /// Everything standing within half of here that reaches above floor and is big enough to keep snow off the ground.
+        public static void Overhead(Vector3 at, float half, float floor, List<Renderer> into)
+        {
+            into.Clear(); stamp++;
+            void Look(Piece p)
+            {
+                if (p.Seen == stamp) return; p.Seen = stamp;
+                if (p.R == null || p.B.max.y < floor || p.B.size.x < 0.9f && p.B.size.z < 0.9f || p.B.max.x < at.x - half || p.B.min.x > at.x + half || p.B.max.z < at.z - half || p.B.min.z > at.z + half) return;
+                if (p.R.gameObject.activeInHierarchy) into.Add(p.R);
+            }
+            foreach (var p in wide) Look(p);
+            for (int x = Mathf.FloorToInt((at.x - half) / Cell); x <= Mathf.FloorToInt((at.x + half) / Cell); x++)
+                for (int z = Mathf.FloorToInt((at.z - half) / Cell); z <= Mathf.FloorToInt((at.z + half) / Cell); z++)
+                    if (near.TryGetValue((x, z), out var list)) foreach (var p in list) Look(p);
         }
 
         /// Something moved on the lawn: look at the ground again soon.
@@ -121,7 +141,7 @@ namespace PocketPet
             if (step > 0) speed = Mathf.Lerp(speed, Mathf.Min(move.magnitude / step, 90), 1 - Mathf.Exp(-step * 4));
             // At speed the map is drawn farther ahead and less often.
             var off = at - drawnAt; bool high = Mathf.Abs(off.y) > 1.2f; off.y = 0;
-            if (much > 0 && (off.magnitude > Redraw || high || waiting > 0) && Time.unscaledTime > nextDraw) Draw(at + (speed > 8 && step > 0 ? move / step * 0.35f : Vector3.zero));
+            if (much > 0 && (off.magnitude > (speed > 13 ? Redraw * 2 : Redraw) || high || waiting > 0) && Time.unscaledTime > nextDraw) Draw(at + (speed > 8 && step > 0 ? move / step * 0.35f : Vector3.zero));
             bool show = much > 0 && any;
             if (nearSheet.gameObject.activeSelf != (show && speed < 16)) nearSheet.gameObject.SetActive(show && speed < 16);
             if (farSheet.gameObject.activeSelf != (show && much > 0.7f)) farSheet.gameObject.SetActive(show && much > 0.7f);
@@ -154,6 +174,9 @@ namespace PocketPet
         static readonly List<Material> mats = new List<Material>();
         static readonly Dictionary<Material, bool> grassy = new Dictionary<Material, bool>();
 
+        static readonly Dictionary<Material, bool> paved = new Dictionary<Material, bool>();
+        static bool Paved(Material m) { if (!paved.TryGetValue(m, out bool yes)) paved[m] = yes = m.name.StartsWith("Surf asphalt") || m.name.StartsWith("Surf concrete") || m.name.StartsWith("Surf paving") || m.name.StartsWith("Surf slabs"); return yes; }
+
         void Add(Piece p, Bounds area)
         {
             if (p.Seen == stamp) return;
@@ -168,14 +191,14 @@ namespace PocketPet
                 if (!grassy.TryGetValue(m, out bool grass)) grassy[m] = grass = m.name.StartsWith("Surf grass");
                 if (grass)
                 {
-                    any = true; bool open = p.B.size.x * p.B.size.z > 6000; var kept = open ? wilds : lawns;
+                    any = true; bool open = p.Park ? Country.Contains(m) : p.B.size.x * p.B.size.z > 6000; var kept = open ? wilds : lawns;
                     if (!kept.TryGetValue(m, out with))
                     {
                         kept[m] = with = new Material(none) { name = open ? "Wild" : "Lawn" };
                         var c = Surf.GrassColor(m); c.a = open ? 2 : 1; with.SetVector("_Tint", c);
                     }
                 }
-                cmd.DrawRenderer(p.R, with, i, 1);
+                cmd.DrawRenderer(p.R, with, i, !grass && Paved(m) ? 3 : 1);
             }
         }
     }

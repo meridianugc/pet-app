@@ -61,6 +61,8 @@ namespace PocketPet
             w.St["toaster"].Add(new Act { Name = "Make toast", Minutes = 5, Main = Need.Hunger, Gain = 260, Line = "Engine three. They think it's engine three.", Done = "Perfectly brown on both sides, before you put the bread in." });
             w.St["flightboard"].Add(new Act { Name = "Read the board", Minutes = 1, OnDone = l => l.Toast(l.Save.jetFlights == 0 ? "Tonight: NIGHTJAR. Pilot: a blank strip of tape and a pen on a string." : l.Save.jetFlights + (l.Save.jetFlights == 1 ? " flight" : " flights") + " under your name, " + l.Save.nightLoads + " loads brought in. Weather upstairs: whatever they were told.") });
             w.St["coffee7"].Add(new Act { Name = "Night shift coffee", Minutes = 8, Main = Need.Energy, Gain = 150, Prop = "mug", Line = "You could stand a wrench up in this." });
+            w.St["crack"].Add(new Act { Name = "Squeeze into the crack", Minutes = 0, OnDone = l => l.StartCoroutine(l.CrackDown()) });
+            w.St["crack"].Add(new Act { Name = "Listen to it", Minutes = 1, Main = Need.Fun, Gain = 80, OnDone = l => l.Toast(l.BeenTo(8) ? "Splashing. Somebody's in the pool." : "Warm air, in and out. It smells of hot stone and salad. Far below, somebody is humming.") });
             w.St["suits"].Add(new Act { Name = "Try a helmet on", Minutes = 1, Main = Need.Fun, Gain = 120, OnDone = l => l.Toast("It's your size. There's already a strip of tape on it with your initials.") });
             w.St["tower0"].Add(new Act { Name = "Listen to the tower", Minutes = 2, Main = Need.Fun, Gain = 100, OnDone = l => l.Toast(new[] { "\"Tower, did you see that?\" \"See what?\" \"...Never mind.\"", "\"Runway one six is closed for mowing.\" It's nearly midnight.", "\"That's the third weather balloon this week.\" \"Busy week for weather.\"" }[l.Save.zeroTalks++ % 3]) });
             w.St["trucklift"].Add(new Act { Name = "Drive up to the truck tunnel", Minutes = 0, Blocked = _ => truckCar == null ? "Nothing to drive. There's a steel shutter in the truck tunnel upstairs: bring your own car down." : null, OnDone = l => l.StartCoroutine(l.TruckUp()) });
@@ -92,10 +94,10 @@ namespace PocketPet
         {
             if (garageRide || saucerOn > 0) yield break;
             BeginUnderRide(); saucerOn = 0.001f; var cam = Rig.Cam.transform; Vector3 c0 = cam.position; var r0 = cam.rotation; BeltSeat(true); AirSounds.Under("saucer", 0.8f); bool first = Save.zeroChair == 0; Save.zeroChair++;
-            float t = 0; bool said = false, said2 = false; const float Up = 5, Stay = 15, Down = 4;
+            float t = 0; bool said = false, said2 = false; const float Up = 5, Stay = 15, Down = 4; CanLetGo("Get up");
             while (t < Up + Stay + Down && ShopIn == w)
             {
-                float dt = Mathf.Min(Time.deltaTime, 0.1f); t += dt; saucerOn = Mathf.Max(0.001f, t < Up ? Mathf.SmoothStep(0, 1, t / Up) : t < Up + Stay ? 1 : Mathf.SmoothStep(1, 0, (t - Up - Stay) / Down)); w.SaucerWake(saucerOn, Time.time); w.LampTick(You.transform.position, dt); AirSounds.Ride("saucer", saucerOn * 0.9f);
+                float dt = Mathf.Min(Time.deltaTime, 0.1f); t += dt; if (LetMeGo && t < Up + Stay) t = Up + Stay + Down * (1 - Mathf.InverseLerp(0, 1, saucerOn)); saucerOn = Mathf.Max(0.001f, t < Up ? Mathf.SmoothStep(0, 1, t / Up) : t < Up + Stay ? 1 : Mathf.SmoothStep(1, 0, (t - Up - Stay) / Down)); w.SaucerWake(saucerOn, Time.time); w.LampTick(You.transform.position, dt); AirSounds.Ride("saucer", saucerOn * 0.9f);
                 var body = w.SaucerBody.rotation; var seat = w.SaucerSeat; SitHere(seat, body); FlyLooking(dt);
                 // First over your shoulder, then your own eyes, and you can look round.
                 float ease = Mathf.SmoothStep(0, 1, t / 1.4f), leave = Mathf.InverseLerp(Up + Stay + Down - 0.8f, Up + Stay + Down, t); var eye = seat + body * new Vector3(0, 0.98f, 0.12f); var look = body * Quaternion.Euler(-9 * saucerOn + flyLookUp, flyLook + Mathf.Sin(t * 0.35f) * 16 * saucerOn, 0);
@@ -105,7 +107,7 @@ namespace PocketPet
                 yield return null;
             }
             saucerOn = 0; AirSounds.Ride("saucer", 0); You.Look.gameObject.SetActive(true); w.SaucerWake(0, Time.time);
-            if (ShopIn == w) UnderStand(w, w.St["saucer"].Stand, 180); Save[Need.Fun] = Mathf.Min(100, Save[Need.Fun] + 30); garageRide = false; if (first) { Sfx("jingle_skill", 0.6f); Toast("You sat in it for twenty-four seconds. Your watch says four hours, and then it says it doesn't."); }
+            if (ShopIn == w) UnderStand(w, w.St["saucer"].Stand, 180); Save[Need.Fun] = Mathf.Min(100, Save[Need.Fun] + 30); bool whole = !LetMeGo; garageRide = false; if (first && whole) { Sfx("jingle_skill", 0.6f); Toast("You sat in it for twenty-four seconds. Your watch says four hours, and then it says it doesn't."); }
         }
 
         // ---------- Where to tonight ----------
@@ -242,7 +244,7 @@ namespace PocketPet
             while (gone < UnderRideLeast || !UnderReady) { float dt = Mathf.Min(Time.deltaTime, 0.1f); gone += Time.deltaTime; underWay.SlideShaft(v * dt); slid += v * dt; jet.transform.position = mid2 + nose; PlateFrame(mid2, 0, 0); AirSounds.Ride("jetlift", 0.8f); yield return null; }
             var w = under; NowIn(w); var mid = w.O + Workplace.PlateMid; py = Workplace.HangarH + 12 - BandShift(slid);
             while (py > 0) { float dt = Mathf.Min(Time.deltaTime, 0.1f); v = Mathf.MoveTowards(v, Mathf.Clamp(py * 1.3f, 0.3f, 4), dt * 5); py = Mathf.Max(0, py - v * dt); w.JetPlate.position = mid + Vector3.up * py; jet.transform.position = w.JetPlate.position + nose; PlateFrame(w.JetPlate.position, 0, 0); AirSounds.Ride("jetlift", v / 4); w.LampTick(jet.transform.position, dt); yield return null; }
-            AirSounds.Ride("jetlift", 0); AirSounds.Under("latch", 0.7f); yield return Over(0.5f, _ => PlateFrame(mid, 0, 0)); Destroy(jet.gameObject); w.StandJet(); TakeDown(ref underWay); You.gameObject.SetActive(true); UnderStand(w, w.St["nightjar"].Stand, 90);
+            AirSounds.Ride("jetlift", 0); AirSounds.Under("latch", 0.7f); yield return Over(0.5f, _ => PlateFrame(mid, 0, 0)); Destroy(jet.gameObject); w.StandJet(); TakeDown(ref underWay); You.gameObject.SetActive(true); UnderStand(w, w.St["nightjar"].Stand, 270);
             Workplace.JetGone = false; AirTraffic.Hold = false; jetRide = garageRide = false; Arrived(7); if (first) Toast("Nobody upstairs saw a thing. The board has your name on it now."); if (!Shooting) Save.Write();
         }
 

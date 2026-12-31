@@ -155,26 +155,28 @@ namespace PocketPet.EditorTools
         /// Template materials kept in Resources so their shaders ship in the build.
         static void SetUpMaterials()
         {
-            Save("Lit", "Universal Render Pipeline/Lit", m => { m.SetFloat("_Smoothness", 0.4f); });
+            Save("Lit", "Universal Render Pipeline/Lit", m => { m.SetFloat("_Smoothness", 0.4f); m.enableInstancing = true; });   // the palms are drawn all at once (Grove.cs)
             Save("Glow", "Universal Render Pipeline/Unlit", null);
             Save("Grass", "PocketPet/Grass", null);
             // Real surfaces (Surf.cs): color, bumps, shine; the same with big soft patches for wide
             // ground; and faint bumps only, for plain painted things.
-            Save("Surf", "Universal Render Pipeline/Lit", Surface);
-            Save("SurfMacro", "Universal Render Pipeline/Lit", m =>
+            Save("Surf", "PocketPet/Surf", Surface);
+            Save("SurfMacro", "PocketPet/Surf", m =>
             {
                 Surface(m);
                 m.SetTexture("_DetailAlbedoMap", SurfMap("macro_l.jpg"));
                 m.SetFloat("_DetailAlbedoMapScale", 1);
                 m.EnableKeyword("_DETAIL_MULX2");
             });
-            Save("SurfMicro", "Universal Render Pipeline/Lit", m => { m.SetTexture("_BumpMap", SurfMap("micro_n.jpg")); m.EnableKeyword("_NORMALMAP"); });
+            Save("Soil", "PocketPet/Soil", null);     // the same, fading into the ground next to it
+            Save("SurfMicro", "PocketPet/Surf", m => { m.SetTexture("_BumpMap", SurfMap("micro_n.jpg")); m.EnableKeyword("_NORMALMAP"); });
             Save("Sky", "PocketPet/Sky", null);
             Save("Sea", "PocketPet/Sea", null);
             Save("OnePass", "PocketPet/OnePass", null);
             Save("Tower", "PocketPet/Tower", null);
             Save("Tree", "PocketPet/Tree", m =>
             {
+                m.enableInstancing = true;
                 // Soft leaf edges come free with MSAA; without it (Linux pictures) they're cut hard.
                 bool msaa = ((UniversalRenderPipelineAsset)GraphicsSettings.defaultRenderPipeline)?.msaaSampleCount > 1;
                 m.SetFloat("_SmoothEdges", msaa ? 1 : 0); m.SetFloat("_AlphaToMask", msaa ? 1 : 0);

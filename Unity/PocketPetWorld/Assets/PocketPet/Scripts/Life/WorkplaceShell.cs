@@ -32,6 +32,9 @@ namespace PocketPet
         static Town.Decor Furnish(string wood, string front, string accent, string top, string seat, string leg = "#25272B", bool steel = false, int fill = 0, params string[] stock) =>
             new Town.Decor { Wood = wood, Front = front, Accent = accent, Top = top, Seat = seat, Leg = leg, Steel = steel, Fill = fill, Stock = stock.Length > 0 ? stock : null };
 
+        /// The business this room is, in the words of Basement.Shops. Null when it's a back room or somewhere else.
+        string BizKey => Id == "bowl" ? "biz:pinline" : Id != "biz" || NextBizRoom == "chop" || NextBizRoom == "yachtcabin" || NextBizId == null ? null : (NextBizRoom != null && NextBizRoom.StartsWith("row") ? "shop:" : "biz:") + NextBizId;
+
         /// How this room is finished. Rooms without an entry of their own go by what Shell is told.
         Town.RoomLook Finish(string floorKind, string floorA, string wallColor, string accent)
         {
@@ -41,6 +44,12 @@ namespace PocketPet
                 case "mechanic": return new Town.RoomLook { Floor = "concrete", FloorHex = "#A4A5A3", Wall = "brick", WallHex = "#B9B4AB", Dado = "paint", DadoHex = "#2F4A66", DadoH = 1.2f, Trim = "#2F4A66", Frame = "#23282E", Ceil = "truss", CeilHex = "#C9CCCB", H = 4.7f, Lamp = "bay", LampHex = "#3B4046", Glow = "#F4F8FF", Light = "#EAF1FF", Power = 3.0f, Decor = Furnish("#8A6B4A", "#B3322A", "#B3322A", "#C9CBCB", "#2E3338", "#1E2024", true, 0, "#C8322B", "#2D4F7C", "#E0A32E", "#E9E7E0", "#3C6B49") };
                 case "medical": return new Town.RoomLook { Floor = "terrazzo", FloorHex = "#DDE3DF", Wall = "plaster", WallHex = "#EEF3EF", Dado = "paint", DadoHex = "#8FBDB5", DadoH = 1.05f, Trim = "#F4F6F3", Frame = "#EDF0EE", Ceil = "grid", CeilHex = "#F4F5F2", Lamp = "panel", Glow = "#F6FAFF", Light = "#EEF5FF", Decor = Furnish("#C9A882", "#5FA39B", "#2F8C84", "#EDEFEB", "#4E8F92", "#9AA1A6", false, 2, "#E8ECEA", "#3FA8A0", "#4F86C6", "#F0C35A", "#FFFFFF") };
                 case "police": return new Town.RoomLook { Floor = "terrazzo", FloorHex = "#B4B8BC", Wall = "plaster", WallHex = "#DCE0E2", Dado = "panel", DadoHex = "#26385A", DadoH = 1.15f, Trim = "#E9ECEE", Frame = "#1B2A4A", Ceil = "grid", CeilHex = "#EDEEEB", Lamp = "panel", Glow = "#F2F6FF", Light = "#E6EFFF", Decor = Furnish("#7A5A40", "#26385A", "#2D5BA8", "#C9C6BE", "#2E3A52", "#25272B", false, 1) };
+                case "gala": return new Town.RoomLook { Floor = "marble", FloorHex = "#E6DECE", Wall = "weave", WallHex = "#B9995E", Dado = "panel", DadoHex = "#E9E0CC", DadoH = 1.05f, Trim = "#D8B866", Frame = "#3A2A1A", Ceil = "plaster", CeilHex = "#F4ECDA", H = 5.4f, Lamp = "none", Glow = "#FFE6BE", Light = "#FFE0B0", View = null, Shop = false, Decor = Furnish("#5C3E2A", "#7E1C26", "#7E1C26", "#EADFC8", "#5B2430", "#C99B3F", false, 1) };
+                case "skyvault": return SkyLook.Look;
+                case "siteten": return TenLook;
+                case "rodeo": return RodeoLook;
+                case "lodge": return LodgeLook;
+                case "evidence": return new Town.RoomLook { Floor = "concrete", FloorHex = "#9EA2A4", Wall = "brick", WallHex = "#C2C6C7", Dado = "paint", DadoHex = "#2C4470", DadoH = 1.1f, Trim = "#5A6068", Frame = "#2B3036", Ceil = "grid", CeilHex = "#E4E6E4", H = 3.3f, Lamp = "panel", Glow = "#F2F6FF", Light = "#E6EFFF", View = null, Shop = false, Decor = Furnish("#7A5A40", "#26385A", "#2D5BA8", "#C9C6BE", "#2E3A52", "#25272B", false, 1) };
                 case "pharmacy": return new Town.RoomLook { Floor = "tile", FloorHex = "#DDE3DE", Wall = "plaster", WallHex = "#EEF3EE", Dado = "panel", DadoHex = "#F3F4EF", Trim = "#F4F5F0", Frame = "#1F5A3E", Ceil = "grid", CeilHex = "#F4F5F2", Lamp = "panel", Glow = "#F8FBFF", Light = "#F0F6FF", Decor = Furnish("#B08A62", "#1F6E4A", "#2FA36B", "#EFEDE6", "#3C8060", "#8D949A", false, 2, "#E8574A", "#4FA3FF", "#FFD166", "#3DDC97", "#FFFFFF") };
                 case "guns": return new Town.RoomLook { Floor = "planks", FloorHex = "#6E4C33", Wall = "plaster", WallHex = "#C9B898", Back = "boards", BackHex = "#7A5638", Dado = "boards", DadoHex = "#4A3324", DadoH = 1.15f, Trim = "#3B2A1E", Frame = "#241D18", Ceil = "beams", CeilHex = "#DCCDB0", Lamp = "dome", LampHex = "#33402F", Decor = Furnish("#5C4030", "#4A3324", "#C2622D", "#6B4A33", "#7A3B2A", "#22201E", false, 0, "#5B6B3A", "#C2622D", "#3B4034", "#B89B62") };
                 case "residence": case "house": return resLook;
@@ -98,6 +107,7 @@ namespace PocketPet
             windows = new Material(Shapes.Glow(Shapes.Hex("#BFE3F5")));
             var gaps = new List<Town.Gap> { new Town.Gap { Side = 2, At = 2.2f, W = 1.0f, Y1 = 2.15f } };
             if (Basement.For(HomeKey) != null) gaps.Add(new Town.Gap { Side = 3, At = HomeLift.At, W = HomeLift.Wide, Y1 = HomeLift.High });
+            look.LiftLeft = Basement.For(BizKey) != null; if (look.LiftLeft) gaps.Add(new Town.Gap { Side = 2, At = HomeLift.BizAt, W = HomeLift.Wide, Y1 = HomeLift.High });
             if (staff) gaps.Add(new Town.Gap { Side = 2, At = 6.6f, W = 0.92f, Y1 = 2.1f });
             if (Id == "pharmacy") gaps.Add(new Town.Gap { Side = 3, At = 9.4f, W = 1.0f, Y1 = 2.15f });
             if (NextBizRoom == "arena" && Id == "biz") foreach (var a in new[] { 7.8f, 11.4f }) gaps.Add(new Town.Gap { Side = 0, At = a, W = 3.3f, Y0 = 0.75f, Y1 = 2.75f, Window = true });   // over the court
@@ -107,7 +117,7 @@ namespace PocketPet
                 // Shop windows across the front.
                 int n = Mathf.Max(1, Mathf.RoundToInt(W / 5.6f)); float pitch = W / n;
                 if (look.FrontAt == null) { look.FrontAt = new float[n]; for (int i = 0; i < n; i++) look.FrontAt[i] = pitch * (i + 0.5f); }
-                Row(1, look.FrontAt, Mathf.Min(4.3f, pitch - 1.1f), Mathf.Max(0.62f, 0), 3.0f);
+                Row(1, look.FrontAt, Mathf.Min(4.3f, pitch - 1.1f), Mathf.Max(0.62f, 0), 3.0f); if (Id == "skyvault") Row(3, look.RightAt, 3.6f, 0.62f, 3.0f);
             }
             else if (look.View != null)
             {
@@ -118,7 +128,7 @@ namespace PocketPet
             if (name != null)
             {
                 // Over the counter on two rods where the back wall is full of equipment, else on the back wall.
-                float hang = Id != "biz" ? 0 : NextBizRoom == "food" ? 7.0f : NextBizRoom == "taproom" ? 7.4f : NextBizRoom == "rowdiner" ? 7.2f : NextBizRoom == "rowcarwash" ? 5.6f : 0, y = Skin.H - (hang > 0 ? 0.62f : 0.4f);
+                float hang = Id != "biz" ? 0 : NextBizRoom == "food" ? 7.0f : NextBizRoom == "taproom" ? 7.4f : NextBizRoom == "rowdiner" ? 7.2f : NextBizRoom == "rowcarwash" ? 5.6f : NextBizRoom == "bank" ? 11.66f : 0, y = Skin.H - (hang > 0 ? 0.62f : 0.4f);
                 Town.Sign(P(W / 2, y, hang > 0 ? hang : D - 0.03f), 180, name, signColor, 3.4f, 0.5f, root);
                 if (hang > 0) foreach (var x in new[] { -1.4f, 1.4f }) Shapes.Cylinder(root, P(W / 2 + x, Skin.H - 0.18f, hang), V(0.025f, 0.2f, 0.025f), Shapes.Mat(Shapes.Hex("#26282C"), 0.5f), "Sign rod");
             }
@@ -126,6 +136,11 @@ namespace PocketPet
             var door = Group("Exit door", V(0, 0, 2.2f));
             Town.Fit.Door(door.transform, Vector3.zero, 270, look.Shop ? look.Frame : "#6B4A33", look.Shop, look.Shop ? "EXIT" : null, "#1F9D5C");
             Exit = MakeThing(door, "exit", "Door to Main Street", V(1.1f, 0, 2.2f), 270);
+            if (look.LiftLeft)
+            {
+                var up = Group("Elevator", V(0, 0, HomeLift.BizAt)); Elevator = HomeLift.Build(up.transform, true); Skin.LiftLeft = true;
+                MakeThing(up, "lift", "Elevator", V(1.1f, 0, HomeLift.BizAt), 270);
+            }
             Rug(V(1.5f, 0.012f, 2.2f), V(1.4f, 0.01f, 1.8f), "#5A4A3C");
             if (staff) StaffCorner();
             WallThings(look, staff);
@@ -203,6 +218,7 @@ namespace PocketPet
         void WallThings(Town.RoomLook look, bool staff)
         {
             // Rooms with something of their own on a side wall don't get prints there too.
+            if (Id == "evidence" || Id == "gala" || Id == "hold" || Id == "skyvault" || Id == "siteten" || Id == "rodeo" || Id == "lodge") return;
             string r = Id == "biz" ? NextBizRoom : null;
             look.BareRight = r == "office" || r == "studio" || r == "gym" || r == "arena" || r == "track" || r == "spa" || r != null && r.StartsWith("row"); look.BareLeft = r == "arena" || r == "taproom" || r != null && r.StartsWith("row") && r != "rowdrycleaners";
             Town.Fit.Wares(root, O, W, D, look, staff, Mathf.Abs((Id + BizId).GetHashCode()) % 50);

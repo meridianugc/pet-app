@@ -54,7 +54,7 @@ namespace PocketPet
                 var q = b.Pen(d); q.Box(red, 0, 0.045f, -6, 3.2f, 0.01f, 12); for (int i = 0; i < 6; i++) foreach (int e in new[] { -1, 1 }) { q.Cyl(gold, e * 1.9f, 0, -1.5f - i * 1.9f, 0.05f, 0.95f, 8); q.Ball(gold, e * 1.9f, 1.0f, -1.5f - i * 1.9f, 0.08f, 8); if (i < 5) q.Tube(red, V(e * 1.9f, 0.85f, -1.5f - i * 1.9f), V(e * 1.9f, 0.85f, -3.4f - i * 1.9f), 0.03f, 5); }
                 // The valet podium and two black cars at the curb.
                 q.Box(Pt("#3A2A20", 0.4f), 4.2f, 0.55f, -3.0f, 0.7f, 1.1f, 0.5f); q.Box(gold, 4.2f, 1.12f, -3.0f, 0.76f, 0.04f, 0.56f);
-                BayVan(d, b.W(-5.5f, 0.036f, -8.4f), b.Yaw + 90, "#121416", "#C9A24A"); BayVan(d, b.W(5.5f, 0.036f, -8.4f), b.Yaw + 90, "#121416", "#C9A24A");
+                foreach (int e in new[] { -1, 1 }) ParkedCars.Put("bl-luxe", b.W(e * 5.5f, 0.036f, -8.4f), b.Yaw + 90, "#1F2226");
             });
             // The forecourt: pale stone, a round fountain off to the side, palms down the drive.
             var g = new Kit(); g.Ground(Sf("slabs", "#D9D0BE"), b.R(b.X0 + 2, b.X1 - 2, -15.5f, 0), 0.034f); g.Build(root, "Casino forecourt", false, true);

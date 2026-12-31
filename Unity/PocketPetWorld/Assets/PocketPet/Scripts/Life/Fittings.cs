@@ -64,6 +64,20 @@ namespace PocketPet
             public static bool Knows(string name) => makers.ContainsKey(name);
 
             /// One piece, standing at a place in the parent's own space. Null when there's no such piece.
+            /// Gets a piece ready a little at a time, so that Make only has to copy it.
+            public static System.Collections.IEnumerator Ready(string name, Vector3 size, int seed)
+            {
+                if (!makers.TryGetValue(name, out var maker)) yield break;
+                if (size.y <= 0) size.y = 1;
+                seed = Mathf.Abs(seed) % 4; string key = name + size.ToString("F2") + seed + Look.Key; if (made.TryGetValue(key, out var first) && first != null) yield break;
+                var k = new Kit { Chart = true }; maker(new Pen(k, 0, 0), size.x, size.y, size.z, seed + 1); yield return null;
+                if (store == null) { store = new GameObject("Fittings").transform; store.gameObject.SetActive(false); }
+                for (var b = k.BuildSteps(store, name, true, true); b.MoveNext();) yield return null;
+                if (made.TryGetValue(key, out first) && first != null) yield break;      // somebody else wanted one meanwhile
+                first = k.Built; foreach (var f in first.GetComponentsInChildren<MeshFilter>(true)) f.sharedMesh.name = SharedMesh;
+                first.AddComponent<Fitting>().Key = key; made[key] = first;
+            }
+
             public static GameObject Make(Transform parent, string name, Vector3 at, float yaw, Vector3 size, int seed = 0)
             {
                 if (!makers.TryGetValue(name, out var maker)) return null;
@@ -85,6 +99,13 @@ namespace PocketPet
                 go.name = name;
                 go.transform.localPosition = at; go.transform.localRotation = Quaternion.Euler(0, yaw, 0);
                 return go;
+            }
+
+            /// The same piece drawn straight into a shape that's being made, so a hall full of furniture is one shape.
+            public static bool Into(Kit k, string name, Vector3 at, float yaw, Vector3 size, int seed = 0)
+            {
+                if (!makers.TryGetValue(name, out var maker)) return false; if (size.y <= 0) size.y = 1;
+                maker(new Pen(k, at.x, at.z, yaw, at.y), size.x, size.y, size.z, Mathf.Abs(seed) % 4 + 1); return true;
             }
 
             const string SharedMesh = "fitting mesh";

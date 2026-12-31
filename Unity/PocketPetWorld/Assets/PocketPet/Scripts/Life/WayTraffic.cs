@@ -18,7 +18,7 @@ namespace PocketPet
         Town town; bool shown = true; Life life;
 
         /// The cargo trucks instead: Cargo Road, the tunnel and the docks (Town.CargoLoop).
-        public bool Cargo;
+        public bool Cargo; public static bool Hold;
         public IEnumerable<Car> Trucks { get { foreach (var r in riders) yield return r.Car; } }
 
         public void Begin(Town t) { town = t; }
@@ -71,7 +71,7 @@ namespace PocketPet
             // Under the ground between the two ends of the tunnel, so the floor is looked up from down there.
             for (int i = 0; i < t.P.Count; i++) { var p = t.P[i]; if (CargoTunnel.GroundY(p.x, p.z, -5, out float y)) { p.y = y; t.P[i] = p; } }
             tracks.Add(t);
-            string[] kits = { "truck", "delivery", "bl-hauler", "delivery", "truck", "bl-hauler" }, paints = { "#5E3FA8", "#F2F2EE", "#5E3FA8", "#D9A441", "#C7CCD3", "#7A1F24" };
+            string[] kits = { "bl-tractor", "delivery", "bl-hauler", "delivery", "bl-tractor", "bl-hauler" }, paints = { "#5E3FA8", "#F2F2EE", "#5E3FA8", "#D9A441", "#C7CCD3", "#7A1F24" };
             for (int i = 0; i < kits.Length; i++) Ride(t, i, t.Len * ((i + 0.35f) / kits.Length), kits[i], paints[i], 12 + i % 3, 0);
             Show(false);
         }
@@ -81,7 +81,7 @@ namespace PocketPet
             var r = new Rider { On = track, S = s, Cruise = cruise, Lane = lane, NextStop = i % 3 };
             r.Speed = r.Cruise * 0.6f;
             Place(r, 0, out var p, out var dir);
-            r.Car = Car.Spawn(transform, new Car.Model { Brand = "", Name = kit, Kit = kit, TopSpeed = 14, Paint = paint }, p, Quaternion.LookRotation(dir).eulerAngles.y, kit, kit == "delivery" || kit == "truck" || kit == "bl-hauler" ? 2.3f : 2.1f);
+            r.Car = Car.Spawn(transform, new Car.Model { Brand = "", Name = kit, Kit = kit, TopSpeed = 14, Paint = paint }, p, Quaternion.LookRotation(dir).eulerAngles.y, kit, kit == "bl-tractor" ? 2.7f : kit == "delivery" || kit == "truck" || kit == "bl-hauler" ? 2.3f : 2.1f);
             r.Car.Ai = r.Car.Shovable = true;
             riders.Add(r);
         }
@@ -159,7 +159,7 @@ namespace PocketPet
             if (dt <= 0 || riders.Count == 0) return;
             var cam = Camera.main;
             var at = cam != null ? cam.transform.position : Vector3.zero;
-            Show(Cargo ? at.x > 330 && at.x < 1780 && at.z > 780 && at.z < 1560 : Mathf.Abs(at.x - 220) < Reach && Mathf.Abs(at.z - 640) < Reach);
+            Show(Cargo ? !Hold && at.x > 330 && at.x < 1780 && at.z > 780 && at.z < 1560 : Mathf.Abs(at.x - 220) < Reach && Mathf.Abs(at.z - 640) < Reach);
             if (!shown || (life != null && life.Traffic != null && life.Traffic.Paused)) return;
             bool night = life != null && life.Traffic != null && life.Traffic.Night;
             foreach (var r in riders) Step(r, dt, night);

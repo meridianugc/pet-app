@@ -25,11 +25,11 @@ namespace PocketPet
         Text legendName, legendPrice; RectTransform legendBars, legendDots; Image legendTag; Text legendTagText;
 
         // Where a dealer's cars leave from and come back to.
-        Vector3 LotExit(int index) => IsLegend(index) ? Town.LegendsExit : Town.DealerExit;
-        float LotYaw(int index) => IsLegend(index) ? Town.LegendsExitYaw : Town.DealerExitYaw;
-        Rect LotOf(int index) => IsLegend(index) ? Town.LegendsArea : Town.Lot;
-        static string LotName(int index) => IsLegend(index) ? "Legends" : "Row Motors";
-        static string SellerName(int index) => IsLegend(index) ? "Marco" : "Rory";
+        Vector3 LotExit(int index) => IsLegend(index) ? Town.LegendsExit : IsBrand(index) ? Town.WorldExit : Town.DealerExit;
+        float LotYaw(int index) => IsLegend(index) ? Town.LegendsExitYaw : IsBrand(index) ? Town.WorldExitYaw : Town.DealerExitYaw;
+        Rect LotOf(int index) => IsLegend(index) ? Town.LegendsArea : IsBrand(index) ? Town.WorldArea : Town.Lot;
+        static string LotName(int index) => IsLegend(index) ? "Legends" : IsBrand(index) ? "Auto World" : "Row Motors";
+        static string SellerName(int index) => IsLegend(index) ? "Marco" : IsBrand(index) ? "Dana" : "Rory";
         static (string name, string hex, int first) AisleOf(int i) => Town.LegendAisles[Mathf.Clamp(i / 4, 0, 5)];
 
         void SetUpLegends()
@@ -204,14 +204,14 @@ namespace PocketPet
             var spec = Car.Lineup[LegendFirst + i];
             var (aisle, hex, _) = AisleOf(i);
             legendTag.color = Shapes.Hex(hex); legendTagText.text = aisle;
-            legendName.text = spec.Full; legendPrice.text = "$" + spec.Price.ToString("N0") + "   ·   " + Horsepower(spec) + " hp";
+            legendName.text = spec.Full; legendPrice.text = "$" + spec.Price.ToString("N0") + "   ·   " + PowerLine(spec);
             foreach (Transform t in legendBars) Destroy(t.gameObject);
-            MiniBar(legendBars, 0, 0, 268, "Top speed  ·  " + Mathf.RoundToInt(spec.TopSpeed * 2.237f) + " mph", Mathf.InverseLerp(24, 47, spec.TopSpeed));
-            MiniBar(legendBars, 300, 0, 268, "Acceleration  ·  " + Sixty(spec), Mathf.InverseLerp(6, 17.6f, spec.Accel));
-            MiniBar(legendBars, 0, 66, 268, "Grip in corners", Mathf.InverseLerp(0.8f, 1.34f, spec.Grip));
+            MiniBar(legendBars, 0, 0, 268, "Top speed  ·  " + Mathf.RoundToInt(spec.TopSpeed * 2.237f) + " mph", Mathf.InverseLerp(38, 118, spec.TopSpeed));
+            MiniBar(legendBars, 300, 0, 268, "Acceleration  ·  " + Sixty(spec), Mathf.InverseLerp(10.5f, 1.8f, ZeroToSixty(spec)));
+            MiniBar(legendBars, 0, 66, 268, "Grip in corners", Mathf.InverseLerp(0.6f, 1.2f, spec.Figures.Skid));
             MiniBar(legendBars, 300, 66, 268, "Drag strip launch", Mathf.InverseLerp(0.7f, 1.26f, spec.Drag));
             MiniBar(legendBars, 0, 132, 268, "Drifting", Mathf.InverseLerp(0.7f, 1.42f, spec.Drift));
-            MiniBar(legendBars, 300, 132, 268, "Braking", Mathf.InverseLerp(0.5f, 1.4f, spec.Grip));
+            MiniBar(legendBars, 300, 132, 268, "Braking", Mathf.InverseLerp(150, 65, spec.StopFrom(26.82f)));
             LegendDots(spec);
             // Three-quarter view from the front, low, with the car in the clear part of the screen.
             var p = Town.LegendSpot(i);

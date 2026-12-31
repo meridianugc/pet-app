@@ -177,7 +177,7 @@ namespace PocketPet
             Launch.Did("mountain roads");
             Launch.Run(SnowShed, Lookouts, PassSigns, CrystalLake, PineTown, PinecrestMountain, PinecrestBiz, Forest);
             // The map: snow country, the valley and the lake.
-            Map.Add((Rect.MinMaxRect(World.xMin, Mtn.South, Mtn.East, World.yMax), Shapes.Hex("#A9BACA"), 1));
+            Map.Add((Rect.MinMaxRect(World.xMin, Mtn.South, Mtn.East, Mtn.NorthEnd), Shapes.Hex("#A9BACA"), 1));
             Map.Add((Rect.MinMaxRect(Mtn.Valley.xMin + 10, Mtn.Valley.yMin + 10, Mtn.Valley.xMax, Mtn.Valley.yMax - 10), Shapes.Hex("#BCCAD8"), 1));
             Map.Add((Rect.MinMaxRect(Mtn.LakeC.x - Mtn.LakeR.x * 0.85f, Mtn.LakeC.y - Mtn.LakeR.y * 0.85f, Mtn.LakeC.x + Mtn.LakeR.x * 0.85f, Mtn.LakeC.y + Mtn.LakeR.y * 0.85f), MapWater, 4));
             Pins.Add((new Vector2(-1270, PineMainZ), Shapes.Hex("#3E7A5A"), "Pinecrest"));
@@ -270,10 +270,10 @@ namespace PocketPet
         {
             var mat = MountainMat();
             // A fine mesh inside the world, a coarse one for the backdrop peaks past its edge.
-            Chunks(Rect.MinMaxRect(World.xMin, Mtn.Field.yMin, Mtn.East, World.yMax), 5, 121, mat, true);
+            Chunks(Rect.MinMaxRect(World.xMin, Mtn.Field.yMin, Mtn.East, Mtn.NearN), 5, 121, mat, true);
             Chunks(Rect.MinMaxRect(Mtn.Field.xMin, Mtn.Field.yMin, World.xMin + 5, Mtn.Field.yMax), 12, 180, mat, false);
-            RockOverMouths(mat);
-            if (World.yMax < Mtn.Field.yMax) Chunks(Rect.MinMaxRect(World.xMin, World.yMax - 5, Mtn.East, Mtn.Field.yMax), 12, 180, mat, false);
+            RockOverMouths(mat); RockFace(PrisonBasin, 46);
+            if (Mtn.NearN < Mtn.Field.yMax) Chunks(Rect.MinMaxRect(World.xMin, Mtn.NearN - 5, Mtn.East, Mtn.Field.yMax), 12, 180, mat, false);
         }
 
         void Chunks(Rect area, float step, float size, Material mat, bool roads)
@@ -384,6 +384,7 @@ namespace PocketPet
                     {
                         var c0 = a + dir * s; var c1 = a + dir * (s + 2);
                         if (NearPad(c0 + right * side * (half + 2)) || NearPad(c1 + right * side * (half + 2))) continue;
+                        var foot = c0 + right * side * (half + 1); if (Basement.Driveway(foot.x, foot.y, 1) || Basement.Driveway(foot.x + dir.x * 2, foot.y + dir.y * 2, 1)) continue;   // the way down to a garage
                         if (p.Name == "Pinecrest Pass" && Mathf.Abs(c0.y - 430) < 1 && c0.x < -795 && c0.x > -905) continue;   // in the snow shed
                         if (p.Name == "Pinecrest Pass" && side > 0 == (right.y > 0) && Mathf.Abs(c0.y - 400) < 1 && Mathf.Abs(c0.x - StripRoadX) < 9) continue;   // the dragway gate
                         if (p.Name == "Pinecrest Pass" && side > 0 != (right.y > 0) && Mathf.Abs(c0.y - 400) < 1 && Mathf.Abs(c0.x - DriftGateX) < 9) continue;   // the drift park gate

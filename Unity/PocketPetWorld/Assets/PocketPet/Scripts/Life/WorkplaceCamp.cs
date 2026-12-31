@@ -84,6 +84,7 @@ namespace PocketPet
             FenceRun(V(0, 0, 4.2f), V(0, 0, D));          // left side, gate gap at the front
             FenceRun(V(0, 0, D), V(W, 0, D));             // back
             FenceRun(V(W, 0, D), V(W, 0, 0));             // right side
+            FenceRun(V(W, 0, 0), V(0, 0, 0));             // front, along the road
             fence.Build(root, "Fence", true, true);
             BlockRect(-1, 33.4f, W + 1, D + 1);
 
@@ -92,7 +93,7 @@ namespace PocketPet
             Shapes.Box(gate.transform, V(-0.6f, 1.4f, -1.9f), V(0.3f, 2.8f, 0.3f), olive, "Gate post");
             Shapes.Box(gate.transform, V(-0.6f, 1.4f, 2.0f), V(0.3f, 2.8f, 0.3f), olive, "Gate post");
             var arm = Shapes.Box(gate.transform, V(-0.6f, 1.05f, 0.6f), V(0.12f, 0.12f, 3.2f), Shapes.Mat(Shapes.Hex("#D9473B"), 0.4f), "Boom");
-            arm.transform.localRotation = Quaternion.Euler(-70, 0, 0);
+            arm.transform.localPosition = V(-0.6f, 1.05f, 0.05f); arm.transform.localScale = V(0.12f, 0.12f, 3.7f);      // down: nobody just walks out
             Exit = MakeThing(gate, "exit", "Main gate", V(1.4f, 0, 2.2f), 270);
             Shapes.Box(root, P(-3.4f, 1.3f, 5.6f), V(2.4f, 2.6f, 2.4f), cream, "Guard shack");
             Shapes.Box(root, P(-3.4f, 2.7f, 5.6f), V(2.8f, 0.2f, 2.8f), oliveDark, "Shack roof");
@@ -190,12 +191,12 @@ namespace PocketPet
                 for (int i = 0; i < 4; i++) Shapes.Box(root, P(37.6f + i * 1.3f, 0.79f, z + 0.25f), V(0.42f, 0.03f, 0.3f), Shapes.Mat(Shapes.Hex("#9AA3B2"), 0.8f), "Tray");
             }
             MessSeat = P(37.6f, 0.44f, 4.9f);
-            // A latrine shed out the side.
-            var lat = Group("Latrine", V(44.0f, 0, 12.0f));
+            // A latrine in the corner.
+            var lat = Group("Latrine", V(43.38f, 0, 10.5f));
             Shapes.Box(lat.transform, V(0, 1.2f, 0), V(1.2f, 2.4f, 1.2f), Shapes.Mat(Shapes.Hex("#6B7A4F"), 0.2f), "Latrine");
             Shapes.Box(lat.transform, V(-0.61f, 1.0f, 0), V(0.04f, 2.0f, 0.8f), wood, "Latrine door");
-            Restroom = MakeThing(lat, "restroom", "Latrine", V(42.9f, 0, 12.0f), 90);
-            Block(V(44.0f, 0, 12.0f), 0, V(1.2f, 1, 1.2f));
+            Restroom = MakeThing(lat, "restroom", "Latrine", V(42.3f, 0, 10.5f), 90);
+            Block(V(43.38f, 0, 10.5f), 0, V(1.2f, 1, 1.0f));
 
             // ---------- Training center: simulators for every route ----------
             Building(V(26.5f, 0, 11.4f), 7.2f, 5.0f, Shapes.Mat(Shapes.Hex("#D9D3BF"), 0.15f), oliveDark, "TRAINING CENTER", out var simIn);
@@ -310,16 +311,18 @@ namespace PocketPet
                 Shapes.Box(tower.transform, V(x, 6.0f, z), V(0.08f, 1.5f, 0.08f), wood, "Roof post");
             var lamp = Shapes.Cylinder(tower.transform, V(0.8f, 5.9f, -1.3f), V(0.3f, 0.2f, 0.3f), darkSteel, "Searchlight");
             lamp.transform.localRotation = Quaternion.Euler(70, 0, 0);
-            for (int i = 0; i < 6; i++) Shapes.Box(tower.transform, V(1.1f, 0.4f + i * 0.75f, -1.2f), V(0.5f, 0.06f, 0.06f), wood, "Ladder rung");
+            for (int i = 0; i < 15; i++) Shapes.Box(tower.transform, V(1.0f, 0.35f + i * 0.32f, -1.36f), V(0.5f, 0.05f, 0.05f), wood, "Ladder rung");
+            foreach (float s in new[] { -0.25f, 0.25f }) Shapes.Box(tower.transform, V(1.0f + s, 2.5f, -1.36f), V(0.06f, 5.0f, 0.06f), wood, "Ladder rail");
+            var lookout = Rooftops.Add(new Rect(P(25.5f, 0, 31.6f).x - 1.05f, P(25.5f, 0, 31.6f).z - 1.0f, 2.1f, 2.0f), 4.9f, 0.8f); Rooftops.Block(lookout, P(25.5f, 0, 31.6f).x, P(25.5f, 0, 31.6f).z, 0.4f, 0.4f);
+            Rooftops.Add(new Rooftops.Climb { A = P(26.5f, 0, 29.92f), B = P(26.5f, 4.8f, 29.92f), Foot = P(26.5f, 0, 29.6f), Land = P(26.45f, 4.9f, 30.75f), Yaw = 0, High = lookout, Owner = tower });
             Block(V(25.5f, 0, 31.6f), 0, V(2.4f, 1, 2.4f));
             Station(tower, "guard", "Guard tower", V(25.5f, 0, 29.9f), 0);
             Person("sentry", "Sentry", "Casual3_Male", 2, 1, 100, 100, V(25.5f, 4.9f, 31.6f), 180, false);
             ArmyKit.Hat(People["sentry"], ArmyKit.Helmet);
 
             // ---------- Motor pool: the troop truck by the gate ----------
-            var truck = Model(new[] { "truck", "truck-flat" }, V(2.4f, 0, 16.6f), 0, V(2.4f, 2.6f, 6.2f));
+            var truck = Model(new[] { "bl-delivery" }, V(2.4f, 0, 16.6f), 0, V(2.4f, 2.6f, 6.2f));
             ArmyKit.Tint(truck, "#56663F", 0.85f);
-            Shapes.Box(root, P(2.4f, 2.3f, 15.6f), V(2.3f, 0.12f, 3.6f), Shapes.Mat(Shapes.Hex("#4E5B3A"), 0.1f), "Canvas top");
             foreach (var (x, z) in new[] { (47.4f, 1.4f), (53.6f, 1.4f) }) Shapes.Box(root, P(x, 0.45f, z), V(2.2f, 0.9f, 0.7f), sand, "Sandbags");
             foreach (var x in new[] { 26.0f, 43.8f }) Shapes.Box(root, P(x, 0.4f, 1.2f), V(0.9f, 0.8f, 0.9f), sand, "Sandbags");
             for (int i = 0; i < 4; i++) Shapes.Cylinder(root, P(44.2f, 0.45f, 14.0f + i * 0.75f), V(0.55f, 0.45f, 0.55f), Shapes.Mat(Shapes.Hex("#4E5B3A"), 0.3f), "Drum");
@@ -376,9 +379,11 @@ namespace PocketPet
 
         void Building(Vector3 corner, float w, float d, Material wall, Material trim, string sign, out Rect inside)
         {
+            // On whole meters, so you stop where the wall stands, inside and out.
+            float right = Mathf.Round(corner.x + w), back = Mathf.Round(corner.z + d); corner.x = Mathf.Floor(corner.x); corner.z = Mathf.Ceil(corner.z - 0.41f); w = right - corner.x; d = back - corner.z;
             Look.Ground(root, new Rect(O.x + corner.x, O.z + corner.z, w, d), 0.03f, Look.Tile("#C9C3B0", "#B5AE98", 0.9f), sign + " floor");
             var c = O + corner;
-            float door = w / 2;
+            float door = Mathf.Floor(w / 2);
             Town.Fit.Look = CampDecor;
             var look = new Town.RoomLook
             {
@@ -391,6 +396,7 @@ namespace PocketPet
             for (float z = 1.5f; z < d - 1; z += 2.4f) { Window(2, z); Window(3, z); }
             var skin = Town.Fit.Room(root, c, w, d, look, gaps, Shapes.Glow(Shapes.Hex("#CFE6F2")), Mathf.RoundToInt(corner.x + corner.z));
             Town.Sign(c + V(w / 2, 2.75f, d - 0.05f), 180, sign, "#3E4A2E", Mathf.Min(w - 1, 5.6f), 0.5f, root);
+            skin.Outer = Town.Fit.Barrack(skin.transform, w, d, look, gaps, sign, door);
             // Walls on the walking grid, with the door gap in the front.
             int x0 = Mathf.RoundToInt(corner.x), x1 = Mathf.RoundToInt(corner.x + w), z0 = Mathf.RoundToInt(corner.z), z1 = Mathf.RoundToInt(corner.z + d);
             int gap = Mathf.RoundToInt(corner.x + door);
@@ -413,7 +419,7 @@ namespace PocketPet
     /// a beret), a service rifle you hold at the range, and an olive paint job for vehicles.
     public static class ArmyKit
     {
-        public const int Cap = 0, Helmet = 1, Campaign = 2, Beret = 3, Police = 4, Swat = 5;
+        public const int Cap = 0, Helmet = 1, Campaign = 2, Beret = 3, Police = 4, Swat = 5, Scarf = 6;
 
         static Transform FindBone(Transform root, string name)
         {
@@ -422,7 +428,7 @@ namespace PocketPet
         }
 
         /// Puts a hat on someone. It rides on the head bone, so it moves with every nod.
-        public static GameObject Hat(Avatar a, int kind)
+        public static GameObject Hat(Avatar a, int kind, string cloth = null)
         {
             if (a == null) return null;
             Clear(a);
@@ -441,15 +447,15 @@ namespace PocketPet
             hat.rotation = a.transform.rotation;
             // The ones modeled to fit (Tools/blender/guns/headgear.py) start at the head bone. The simple ones shrink to a real head.
             bool fits = head != null && a.Real;
-            if (fits && (kind == Helmet || kind == Police || kind == Swat))
+            if (fits && (kind == Helmet || kind == Police || kind == Swat || kind == Scarf))
             {
-                var prefab = Resources.Load<GameObject>("Packs/Guns/" + (kind == Police ? "policecap" : "helmet"));
+                var prefab = Resources.Load<GameObject>("Packs/Guns/" + (kind == Police ? "policecap" : kind == Scarf ? "scarf" : "helmet"));
                 if (prefab != null)
                 {
                     hat.position = head.position; var gear = Object.Instantiate(prefab, hat, false); gear.name = "Gear";
                     foreach (var r in gear.GetComponentsInChildren<Renderer>())
                     {
-                        var mats = r.sharedMaterials; for (int i = 0; i < mats.Length; i++) if (mats[i] != null) mats[i] = Arms.Skin(kind == Helmet && mats[i].name.StartsWith("Shell") ? "ShellGreen" : mats[i].name);
+                        var mats = r.sharedMaterials; for (int i = 0; i < mats.Length; i++) if (mats[i] != null) mats[i] = Arms.Skin(kind == Scarf ? cloth ?? "ScarfSand" : kind == Helmet && mats[i].name.StartsWith("Shell") ? "ShellGreen" : mats[i].name);
                         r.sharedMaterials = mats; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
                     }
                     hat.SetParent(head, true); return hat.gameObject;

@@ -10,8 +10,10 @@ namespace PocketPet
     [RequireComponent(typeof(CanvasRenderer))]
     public class MapArt : MaskableGraphic
     {
-        public struct Bit { public Vector2 A, B; public float Half; public Color32 C; }
+        /// Round: how far in from the ends the corners are cut round, in metres (0 = square).
+        public struct Bit { public Vector2 A, B; public float Half, Round; public Color32 C; }
 
+        const int Turns = 6;
         List<Bit> bits; int from, to;
         Vector2 center; float scale, reach = float.MaxValue; Vector2 near;
 
@@ -35,6 +37,20 @@ namespace PocketPet
                 if (reach < 1e6f && (Mathf.Max(b.A.x, b.B.x) + b.Half < near.x - reach || Mathf.Min(b.A.x, b.B.x) - b.Half > near.x + reach || Mathf.Max(b.A.y, b.B.y) + b.Half < near.y - reach || Mathf.Min(b.A.y, b.B.y) - b.Half > near.y + reach)) continue;
                 var d = b.B - b.A; var side = d.sqrMagnitude > 1e-6f ? new Vector2(d.y, -d.x).normalized * b.Half : new Vector2(b.Half, 0);
                 void V(Vector2 p) => vh.AddVert((p - center) * scale, b.C, Vector2.zero);
+                if (b.Round > 0 && d.sqrMagnitude > 1e-6f)
+                {
+                    // A block with round corners: a fan around its middle.
+                    float r = Mathf.Min(b.Round, b.Half, d.magnitude / 2); Vector2 along = d.normalized, up = side.normalized, mid = (b.A + b.B) / 2; float far = d.magnitude / 2 - r, high = b.Half - r;
+                    V(mid); int around = 4 * (Turns + 1);
+                    for (int q = 0; q < 4; q++)
+                        for (int k = 0; k <= Turns; k++)
+                        {
+                            float a = (q + k / (float)Turns) * Mathf.PI / 2; int sx = q == 0 || q == 3 ? 1 : -1, sy = q < 2 ? 1 : -1;
+                            V(mid + along * (sx * far + Mathf.Cos(a) * r) + up * (sy * high + Mathf.Sin(a) * r));
+                        }
+                    for (int k = 0; k < around; k++) vh.AddTriangle(n, n + 1 + k, n + 1 + (k + 1) % around);
+                    n += around + 1; continue;
+                }
                 V(b.A - side); V(b.B - side); V(b.B + side); V(b.A + side);
                 vh.AddTriangle(n, n + 1, n + 2); vh.AddTriangle(n, n + 2, n + 3); n += 4;
             }
@@ -53,13 +69,13 @@ namespace PocketPet
             bool snow = l.Id == "norrland";
             Color32 H(string hex) => Shapes.Hex(hex);
             void Area(Rect r, Color32 c) => country.Add(new Bit { A = new Vector2(r.xMin, r.center.y), B = new Vector2(r.xMax, r.center.y), Half = r.height / 2, C = c });
-            Color32 land = H(snow ? "#E6EDF2" : l.Id == "italy" ? "#B9CE8E" : "#9DC58A"), sea = H(snow ? "#A9CBE0" : "#7DB9DC");
+            bool west = l.Id == "west"; Color32 land = H(snow ? "#E6EDF2" : l.Id == "italy" ? "#B9CE8E" : west ? "#C9CFA8" : "#9DC58A"), sea = H(snow ? "#A9CBE0" : west ? "#6FA8BC" : "#7DB9DC");
             Area(l.Area, land);
             foreach (var r in l.Water) Area(r, sea);
             foreach (var r in l.Dry) Area(r, land);
             foreach (var r in l.Canals) Area(r, sea);
-            var shapes = new List<(Rect area, Color color, int layer)>(l.Map); shapes.Sort((a, b) => a.layer.CompareTo(b.layer));
-            foreach (var s in shapes) Area(s.area, s.color);
+            // In the order they were laid within a layer (List.Sort shuffles equal ones, and the sea ended up under the grass).
+            foreach (var s in System.Linq.Enumerable.OrderBy(l.Map, m => m.layer)) Area(s.area, s.color);
             foreach (var r in l.Parking) Area(r, H("#CBD0D8"));
             // Buildings: the walls you can't walk through, big enough to be a house.
             Color32 house = H(snow ? "#C9B7A6" : "#D9C7AE"), hall = H("#C3AE92");
@@ -137,7 +153,7 @@ namespace PocketPet
                 list.Add(new AwayPlace { Name = name, Cat = cat, At = at, Go = go, Face = face, Mine = mine, Pic = pic, Color = Shapes.Hex(c) });
             }
             void Spot(string name, string cat, Aurelia.DoorSpot d, bool mine = false, string pic = null) { if (d.Ok) Add(name, cat, d.Door, d.Stand, d.Face, mine, pic); }
-            if (l.Id == "west") { foreach (var (name, at, yaw) in l.Spots) Add(name, "Fun", at, at, yaw); return list; }
+            if (l.Id == "west") { foreach (var h in Homes) if (h.Kind == "west" && OwnsHome(h) > 0 && HomeDoor(h, out var door, out float into)) Add(h.Name, "Home", door, door, into, true, "house-with-garden"); foreach (var (name, at, yaw) in l.Spots) Add(name, "Fun", at, at, yaw); return list; }
             bool italy = l.Id == "italy", sweden = l.Id == "sweden";
             var doors = italy ? Aurelia.Doors : sweden ? Norrhamn.Doors : Norrland.Doors;
             // Homes and businesses: yours first.
@@ -171,6 +187,7 @@ namespace PocketPet
             foreach (var p in AwayPlaces(l))
                 list.Add(new MapPlace { At = Flat2(p.At), Go = p.Go, Color = p.Color, Name = p.Name, Cat = p.Cat, Pic0 = p.Pic, Mine = p.Mine, Prio = p.Mine ? 0 : p.Cat == "Fun" ? 2 : p.Cat == "Now" ? 5 : 4 });
             if (!InCar && MyCar != null && renting) { var c = MyCar.transform.position; list.Add(new MapPlace { At = Flat2(c), Go = MyCar.DriverDoor, Color = Color.white, Name = "Your rental car", Cat = "Now", Prio = 0 }); }
+            else if (!InCar && MyCar != null && l.Area.Contains(Flat2(MyCar.transform.position))) list.Add(new MapPlace { At = Flat2(MyCar.transform.position), Go = MyCar.DriverDoor, Color = Color.white, Name = "Your " + MyCar.Spec.Name, Cat = "Now", Prio = 0 });
             return list;
         }
 

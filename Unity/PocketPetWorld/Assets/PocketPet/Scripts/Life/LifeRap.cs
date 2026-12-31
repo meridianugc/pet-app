@@ -16,7 +16,7 @@ namespace PocketPet
         static readonly (string name, string icon, string sub, int fee, float help, float shorter)[] Lawyers = { ("Public defender", "briefcase", "Mr. Pell. Free, tired, and has forty other cases today.", 0, 0.10f, 1.0f), ("Dana Reyes", "necktie", "Good suit, better memory. Takes a third off most sentences.", 1500, 0.32f, 0.7f), ("Saul Vance", "crown", "The shark. Half his clients walk. The rest get out early.", 6000, 0.55f, 0.5f) };
 
         Workplace lockup, pen; bool cuffed, trying; float whiteAt = -9; Image whiteUi; Text bustedText; RectTransform rapCard; RawImage mugUi; Texture2D mugshot; Transform mark2;
-        bool InLockup => lockup != null && ShopIn == lockup; bool InPrison => pen != null && ShopIn == pen; bool Locked => InLockup && Save.jail != "" || InPrison;
+        bool InLockup => lockup != null && ShopIn == lockup; bool InPrison => pen != null && ShopIn == pen && !penGuest; bool Locked => InLockup && Save.jail != "" || InPrison || InMine;
         long AbsMinute => (long)Save.day * 1440 + (long)Save.minute;
         readonly List<(Crime what, float at)> unproven = new List<(Crime, float)>();
 
@@ -35,7 +35,7 @@ namespace PocketPet
 
         void Arrested()
         {
-            if (cuffed || InLockup || InPrison) return;
+            if (cuffed || InLockup || InPrison || StoryCaught("The police got you")) return; ScoreLost();
             int level = Mathf.Max(1, Save.wanted); RapTick(); unproven.Clear(); if (Save.rapDay < Save.day - 3) System.Array.Clear(Save.raps, 0, Save.raps.Length);
             if (Save.trunkBodies > 0) { Save.raps[(int)Crime.Murder] += Save.trunkBodies; Save.trunkBodies = 0; }
             int held = Stock(); if (held > 0) Save.raps[(int)Crime.Drugs] += held > 25 ? 2 : 1; if (level >= 3) Save.raps[(int)Crime.Running]++;
@@ -48,7 +48,7 @@ namespace PocketPet
         /// The room is put together while the word is still on the screen, so nobody waits for it.
         IEnumerator GetRoom(string key, System.Action<Workplace> got, float ms = 9)
         {
-            var w = Start(key, true); var clock = new System.Diagnostics.Stopwatch(); while (w.Unfinished) { clock.Restart(); do w.BuildSome(); while (w.Unfinished && clock.Elapsed.TotalMilliseconds < ms); yield return null; } got(w);
+            var w = StartRoom(key, true); var clock = new System.Diagnostics.Stopwatch(); while (w.Unfinished) { clock.Restart(); do w.BuildSome(); while (w.Unfinished && clock.Elapsed.TotalMilliseconds < ms); yield return null; } got(w);
         }
 
         void StepInto(Workplace w, Vector3 at, float yaw) { ShopIn = w; You.ResetAll(); You.Grid = w.Grid; You.Place(at, yaw); MochiAway = true; ShopCamera(); Turn(yaw); }
@@ -107,6 +107,7 @@ namespace PocketPet
         void JailTick(float dt)
         {
             RapTick(); if (!resumed && creator == null && Save.created) { resumed = true; if (Save.jail != "" && !InLockup && !InPrison && !cuffed) StartCoroutine(BackInside()); } if (cuffed) You.Cap = 0; if (whiteUi != null) { float w = Mathf.Clamp01(1 - (Time.unscaledTime - whiteAt) / 0.45f); whiteUi.color = new Color(1, 1, 1, w * w); if (whiteUi.enabled != w > 0) whiteUi.enabled = w > 0; }
+            if (InMine) { MineTick(dt); return; }
             if (InLockup)
             {
                 lockup.GateTick(dt);
@@ -194,7 +195,7 @@ namespace PocketPet
         {
             whiteUi = Ui.Panel("White", Hud.Root, new Color(1, 1, 1, 0)); whiteUi.sprite = null; whiteUi.raycastTarget = false; Ui.Stretch(whiteUi.rectTransform, -60, -60, -60, -60); whiteUi.enabled = false;
             bustedText = Ui.Label("Busted", Hud.Root, "BUSTED", 150, Shapes.Hex("#FF4B3E"), true); Ui.Place(bustedText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(1100, 220)); var o = bustedText.gameObject.AddComponent<Outline>(); o.effectColor = new Color(0, 0, 0, 0.8f); o.effectDistance = new Vector2(4, -4); bustedText.gameObject.SetActive(false);
-            rapCard = Ui.Rect("Charges", Hud.Root); Ui.Place(rapCard, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-430, 0), new Vector2(420, 640)); rapCard.gameObject.SetActive(false); SetUpPrisonHud();
+            rapCard = Ui.Rect("Charges", Hud.Root); Ui.Place(rapCard, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-430, 0), new Vector2(420, 640)); rapCard.gameObject.SetActive(false); SetUpPrisonHud(); SetUpMineHud();
         }
 
         void Busting(bool on) { bustedText.gameObject.SetActive(on); if (on) { bustedText.transform.SetAsLastSibling(); Sfx("ui_error_004", 0.8f); StartCoroutine(BustedGrows()); } }

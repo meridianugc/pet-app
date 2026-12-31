@@ -38,7 +38,9 @@ namespace PocketPet
         }
         /// Gate stands: where each parked jet's root sits, its yaw, and its gate name.
         public static readonly List<(Vector3 at, float yaw, string gate)> Gates = new List<(Vector3, float, string)>();
-        public readonly List<Jet> ParkedJets = new List<Jet>();
+        public readonly List<Transform> ParkedJets = new List<Transform>();
+        /// Stands nobody's at, which the tower sends planes to.
+        public static readonly List<(Vector3 at, float yaw, string gate)> FreeStands = new List<(Vector3, float, string)>();
         public Transform AirRoot { get; private set; }
         public AirTraffic Jets { get; private set; }
 
@@ -59,7 +61,8 @@ namespace PocketPet
             var grass = Look.Lawn(0.35f);
 
             // ----- Fences round the airport grounds (the old north wall opens here).
-            Wall(V(AirW, 0, NorthZ), V(AirW, 0, AirN));
+            Wall(V(AirW, 0, NorthZ), V(AirW, 0, RunwayZ - 34));      // open to the north of that: the taxiway to the long runway goes out there
+            new GameObject("Taxiway gate").AddComponent<TaxiGate>().Begin(root, V(AirW, 0, RunwayZ), RunwayZ - 34, AirN);
             Wall(V(AirE, 0, NorthZ), V(AirE, 0, AirN));
             Wall(V(AirW, 0, AirN), V(AirE, 0, AirN));
             Map.Add((AirportArea, Shapes.Hex("#8FB27F"), 0));
@@ -138,13 +141,26 @@ namespace PocketPet
 
             DrawConcourses(k);
             Airfield(k);
-            // Airside is off limits on foot and by car (you get to your plane through the terminal).
-            Solids.Add(Rect.MinMaxRect(AirW, TermN + 3.3f, AirE, AirN));
+            AirsideWalls();
+            Solids.Add(Rect.MinMaxRect(TermW - 2, TermN - 0.5f, TermE + 2, TermN + 3.4f));      // no dead end between the terminal and the ramp
 
             Cargo();
 
             k.Build(AirRoot, "Airport parts", true, true);
             var moving = new GameObject("Air traffic"); moving.transform.SetParent(AirRoot, false); Jets = moving.AddComponent<AirTraffic>(); Jets.Begin();
+        }
+
+        /// Behind the fence you can walk about wherever a jet bridge's steps or your own plane let you down, so only what stands
+        /// there stops you: the concourses, the hangars, the tower, the footbridge's legs. (It used to be one block from fence to fence.)
+        void AirsideWalls()
+        {
+            void At(float x, float z, float hx, float hz) => Solids.Add(Rect.MinMaxRect(x - hx, z - hz, x + hx, z + hz));
+            foreach (var (z, x0, x1, _) in Concourses) Solids.Add(Rect.MinMaxRect(x0, z - ConHalf + 1.5f, x1, z + ConHalf - 1.5f));
+            foreach (var (x, z) in new[] { (606f, 1010f), (606f, 1138f), (-5f, 881f), (-5f, 1010f) }) At(x, z, 23, 35);
+            At(0, 1138, 15, 8); At(16, 1126, 1.5f, 4.8f);      // the fire station and its truck
+            SolidRound(new Vector2(TowerAt.x, TowerAt.z), 4.2f, 4.2f); At(TowerAt.x + 10, TowerAt.z, 8, 6); At(540, 1140, 0.8f, 0.8f);
+            float z1 = Concourses[0].z - ConHalf + 2; At(BridgeX, z1 + 4, 8, 5.5f); foreach (float z in new[] { TermN + 7, z1 - 5 }) SolidRound(new Vector2(BridgeX, z), 0.9f, 0.9f);
+            Solids.Add(Rect.MinMaxRect(AirW - 0.3f, RunwayZ - 34, AirW + 0.3f, AirN));      // the taxiway gate opens for planes only
         }
 
         static Material Stone(string hex) => EuroTex.Stone(hex);
@@ -402,10 +418,9 @@ namespace PocketPet
         static void FuelTruck(Kit k, Vector3 at, float yaw)
         {
             var r = Quaternion.Euler(0, yaw, 0);
-            k.Block(Shapes.Mat(Shapes.Hex("#F4F5F7"), 0.6f), at + r * V(0, 0, 2.6f), V(2.5f, 2.4f, 2.2f), yaw, 0.5f);
-            k.Tube(Shapes.Mat(Shapes.Hex("#C9CED8"), 0.85f), at + r * V(0, 2.0f, 1.3f), at + r * V(0, 2.0f, -4.6f), 1.15f, 14, true);
-            k.Block(DarkSteel, at + r * V(0, 0, -1.2f), V(2.3f, 0.9f, 7.8f), yaw, 0.5f);
-            foreach (var z in new[] { 2.6f, -2.0f, -3.6f }) foreach (var x in new[] { -1.2f, 1.2f }) k.Tube(Shapes.Mat(Shapes.Hex("#1A1A1C"), 0.2f), at + r * V(x - 0.18f, 0.5f, z), at + r * V(x + 0.18f, 0.5f, z), 0.5f, 10, true);
+            ParkedCars.Put("bl-tractor", at + r * V(0, 0, -0.2f), yaw, "#E9E8E4");
+            k.Tube(Shapes.Mat(Shapes.Hex("#C9CED8"), 0.85f), at + r * V(0, 2.12f, -0.75f), at + r * V(0, 2.12f, -5.6f), 1.05f, 20, true); foreach (var z in new[] { -1.3f, -3.1f, -4.9f }) k.Tube(DarkSteel, at + r * V(0, 2.12f, z - 0.05f), at + r * V(0, 2.12f, z + 0.05f), 1.075f, 20, true);
+            k.Box(DarkSteel, at + r * V(0, 1.0f, -3.2f), V(1.6f, 0.24f, 4.9f), yaw, 0.5f, true, true); k.Box(Shapes.Mat(Shapes.Hex("#C8322E"), 0.5f), at + r * V(0, 0.95f, -5.7f), V(2.3f, 0.3f, 0.12f), yaw, 0.5f, true, true);
         }
     }
 }

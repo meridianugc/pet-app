@@ -39,8 +39,10 @@ namespace PocketPet
             Launch.Did("traffic");
             Dash = DriveHud.Build(Hud, Town);
             Dash.PinsAbroad = l => AwayPlaces(l).ConvertAll(p => (Flat2(p.At), p.Color, p.Mine));
+            Dash.Paddle = by => { if (MyCar != null) MyCar.Shift(by); };
             Dash.Honk += () => { if (MyCar != null) MyCar.Honk(); };
             Dash.GetOut += ExitCar;
+            Dash.RadioTap += RadioNext; Dash.RadioHold += RadioDial;
             Rig.Bounds = Town.CamBounds;
             Rig.Cam.farClipPlane = Reach.Far;
             RenderSettings.fogStartDistance = Reach.FogNear; RenderSettings.fogEndDistance = Reach.FogFar;
@@ -185,7 +187,7 @@ namespace PocketPet
             float top = b.max.y;
             var red = Shapes.Mat(Shapes.Hex("#E0303E"), 0.6f);
             Shapes.RoundedBox(g, new Vector3(0, top / 2 + 0.02f, 0), new Vector3(b.size.x + 0.05f, top + 0.04f, 0.18f), red, "Ribbon", false, 0.03f);
-            Shapes.RoundedBox(g, new Vector3(0, top / 2 + 0.02f, 0), new Vector3(0.18f, top + 0.04f, b.size.z + 0.05f), red, "Ribbon", false, 0.03f);
+            Shapes.RoundedBox(g, new Vector3(0, top + 0.02f, 0), new Vector3(0.18f, 0.03f, Mathf.Min(1.5f, b.size.z * 0.3f)), red, "Ribbon", false, 0.03f);
             var l = Shapes.Pill(g, new Vector3(-0.32f, top + 0.25f, 0), new Vector3(0.36f, 0.5f, 0.2f), red, "Loop");
             l.transform.localRotation = Quaternion.Euler(0, 0, 55);
             var r = Shapes.Pill(g, new Vector3(0.32f, top + 0.25f, 0), new Vector3(0.36f, 0.5f, 0.2f), red, "Loop");
@@ -246,7 +248,7 @@ namespace PocketPet
             if (Mathf.Abs(MyCar.Speed) > 1.2f) { Toast("Come to a stop first.", true); return; }
             if (ValetAtDepartures()) return;
             WindowIn(); ducked = false;
-            if (Town != null && MyCar.transform.position.y > 1.2f && Town.RawDeck(MyCar.transform.position.x, MyCar.transform.position.z) > 1.2f) { Toast("No getting out on the overpass. Drive off it first.", true); return; }
+            if (Town != null && Town.HighUp(MyCar.transform.position)) { Toast("No getting out on the overpass. Drive off it first.", true); return; }
             if (CargoTunnel.In(MyCar.transform.position)) { Toast("No getting out in the tunnel. Drive on to the yard first.", true); return; }
             InCar = false;
             MyCar.Player = false;
@@ -288,6 +290,7 @@ namespace PocketPet
             PlaceCarThing();
             Sfx("car_door", 0.7f);
             if (testing) { AfterExitCar(); return; }
+            if (crewRide) { GetawayOver(); return; }
             if (OwnCar && ParkedInGarage()) return;
             var p = t.position;
             if (Town.OnRoad(p) && !Town.Parked(p) && raidStage == 0)
@@ -299,7 +302,7 @@ namespace PocketPet
 
         void SaveCar()
         {
-            if (MyCar == null || riding || superOut || boating || renting || boosting) return;
+            if (MyCar == null || riding || superOut || boating || renting || boosting || crewRide) return;
             var t = MyCar.transform;
             Save.carX = t.position.x; Save.carZ = t.position.z; Save.carYaw = t.eulerAngles.y;
             Save.carFuel = MyCar.Fuel;
@@ -309,6 +312,7 @@ namespace PocketPet
 
         void TownTick()
         {
+            RoadsideTick(Time.deltaTime);
             if (InCar) DriveTick();
             else if (Save.parkedOnStreetAt > 0 && Now - Save.parkedOnStreetAt > 60)
             {
@@ -319,6 +323,9 @@ namespace PocketPet
                 Sfx("ui_error_004", 0.6f);
             }
         }
+
+        /// Tests: how it was, with the engine pushing against the brakes.
+        public static bool BothPedals;
 
         void DriveTick()
         {
@@ -331,6 +338,8 @@ namespace PocketPet
             {
                 if (b > 0 && MyCar.Speed < 0.3f) { reverseHold += Time.deltaTime; if (reverseHold > 0.45f) { reverseGear = true; reverseHold = 0; } }
                 else reverseHold = 0;
+                // Brakes win: with a thumb on both pedals the engine used to push against them. (Drifting wants both.)
+                if (b > 0.05f && !MyCar.Park && !BothPedals) { g = 0; Dash.StopNitro(); }
                 MyCar.Throttle = g; MyCar.Brake = b;
             }
             else
@@ -349,6 +358,8 @@ namespace PocketPet
             MyCar.Steer = Dash.ShotGas >= 0 ? Dash.ShotSteer : TipsySteer(Dash.Steer);
             HurtDriving();
             if (StripOn) StripControls(g, b);
+            if (crewRide) { MyCar.Throttle = MyCar.Steer = MyCar.Brake = 0; MyCar.Handbrake = MyCar.Nitro = MyCar.Reverse = false; }
+            if (NightHeld || raceBot != null) { MyCar.Throttle = MyCar.Steer = 0; MyCar.Brake = raceBot != null ? 0 : 1; MyCar.Handbrake = MyCar.Nitro = MyCar.Reverse = false; }
             if (SlideOn) SlideControls();
             WashDrive();
             MyCar.SetLights(Dash.LightsOn || darkness > 0.5f);
@@ -358,14 +369,15 @@ namespace PocketPet
             var p = MyCar.transform.position;
             You.transform.position = p;
             if (Mathf.Abs(MyCar.Speed) > 3) GainXp(Skill.Driving, Time.deltaTime * 0.5f);
-            if (MyCar.OpenRoad && !StripOn && Save.First("open road")) Toast("Open road! Top speed is 25% higher on the highways: Loop 1, Route 9 and the I-5.");
+            if (MyCar.OpenRoad && !StripOn && Save.First("open road")) Toast(MyCar.Spec.Real ? "Open road! This one tops out at " + Mathf.RoundToInt(MyCar.Spec.TopSpeed * 2.237f) + " mph." : "Open road! Top speed is 25% higher on the highways.");
             Dash.Refresh(MyCar, Town.District(p), p, MyCar.transform.eulerAngles.y);
 
             var q = new Vector2(p.x, p.z);
             if (filling) { }
-            else if (StripOn || SlideOn) Dash.SetAction(null, null);
+            else if (StripOn || SlideOn || NightRacing || crewRide) Dash.SetAction(null, null);
+            else if (NightAction(out var nightText, out var nightAct)) Dash.SetAction(nightText, nightAct);
             else if (OnMoto) Dash.SetAction(MotoShopAction(out var text, out var act) || FavorAction(out text, out act) || HeistAction(out text, out act) || RaidAction(out text, out act) ? text : null, act);
-            else if (MyCar.Fuel <= 0.01f) Dash.SetAction("Out of gas  ·  Call a tow $60", Tow);
+            else if (RoadsideAction(out var helpText, out var helpAct)) Dash.SetAction(helpText, helpAct);
             else if (Save.garage >= 2 && OnHatch(p) && Mathf.Abs(MyCar.Speed) < 0.6f && superOut) Dash.SetAction("Park the Phantom in the vault", () => StartCoroutine(SuperDown()));
             else if (Save.garage >= 2 && OnHatch(p) && Mathf.Abs(MyCar.Speed) < 0.6f) Dash.SetAction("Elevator down to the vault", () => StartCoroutine(HatchDown()));
             else if (Save.garage >= 2 && Home.GarageInside.Contains(q) && Mathf.Abs(MyCar.Speed) < 0.6f && superOut) Dash.SetAction("Pull onto the lawn hatch to park the Phantom", null);
@@ -384,10 +396,14 @@ namespace PocketPet
             else if (RideAction(out var rideText, out var rideAct)) Dash.SetAction(rideText, rideAct);
             else Dash.SetAction(null, null);
 
+            if (MyCar.Fuel > 25) lowGasTold = false;
+            else if (MyCar.Fuel < 10 && !lowGasTold && !boating && !OnMoto) { lowGasTold = true; Toast("Low on gas. If you run dry, a fuel truck can come to you."); }
+
             carSaveClock += Time.unscaledDeltaTime;
             if (carSaveClock > 5) { carSaveClock = 0; SaveCar(); }
         }
 
+        bool lowGasTold;
         int FuelCost() => Mathf.Max(1, Mathf.CeilToInt((100 - MyCar.Fuel) * 0.42f));
 
         void FillUp()
@@ -401,8 +417,8 @@ namespace PocketPet
 
         void Tow()
         {
-            if (!CanBuy(Save, 60)) { Toast("A tow costs $60. Do a freelance gig at home to earn some.", true); return; }
-            Spend(60, "Tow");
+            if (!CanBuy(Save, TowPrice)) { Toast("A tow costs $" + TowPrice + ". A fuel truck can put it on your bills.", true); return; }
+            Spend(TowPrice, "Tow");
             var (at, yaw) = Town.NearestGas(MyCar.transform.position);
             MyCar.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
             MyCar.Stop();
@@ -428,10 +444,10 @@ namespace PocketPet
 
         void TownLights(float lamps)
         {
-            darkness = lamps;
+            darkness = lamps; float power = dimTown ? 0 : lamps;
             if (Town == null) return;
-            bool on = lamps > 0.3f;
-            Town.MainNight(lamps);
+            bool on = power > 0.3f;
+            Town.MainNight(power);
             Traffic.Night = lamps > 0.5f;
             // Every glowing lamp in every city: only when they go on or off, or some were added, and once a second to be sure.
             if (Town.LampGlows.Count != glowsSet || on != glowsOn || Time.unscaledTime >= glowsDue)
@@ -448,7 +464,7 @@ namespace PocketPet
             {
                 var l = Town.StreetLights[i];
                 if (l == null) { Town.StreetLights.RemoveAt(i); continue; }
-                l.enabled = lamps > 0.05f; l.intensity = Mathf.Lerp(0, 2.2f, lamps);
+                l.enabled = power > 0.05f; l.intensity = Mathf.Lerp(0, 2.2f, power);
             }
         }
 
@@ -649,7 +665,7 @@ namespace PocketPet
                 t.Stand = c.DriverDoor;
                 t.Face = spot.eulerAngles.y + 90;
                 Town.Sign(spot.position + spot.forward * (c.Length / 2 + 0.9f) + Vector3.up * 0.55f, spot.eulerAngles.y, "$" + spec.Price.ToString("N0"), "#1B2133", 1.6f, 0.5f);
-                t.Add(new Act { Name = "Look it over", Minutes = 6, Anim = "idle", Line = "Ooh, look at this one.", OnDone = l => l.Toast(spec.Full + ": tops out near " + Mathf.RoundToInt(spec.TopSpeed * 2.237f) + " mph, " + (spec.Accel > 8 ? "very quick" : spec.Accel > 6 ? "lively" : "easygoing") + " off the line.") });
+                t.Add(new Act { Name = "Look it over", Minutes = 6, Anim = "idle", Line = "Ooh, look at this one.", OnDone = l => l.Toast(spec.Full + ": tops out near " + Mathf.RoundToInt(spec.TopSpeed * 2.237f) + " mph, " + (ZeroToSixty(spec) < 4.5f ? "very quick" : ZeroToSixty(spec) < 7.5f ? "lively" : "easygoing") + " off the line.") });
                 t.Add(new Act
                 {
                     Name = "Buy it",

@@ -11,6 +11,17 @@ namespace PocketPet
     {
         public static Light Sun { get; private set; }
         public static ColorAdjustments Grade { get; private set; }
+        static ChannelMixer Mix;
+
+        /// One brightness for everything, shown in green. Draining the color comes last in the picture's treatment, so a green filter
+        /// before it does nothing: the three colors are mixed into one here instead.
+        public static void Phosphor(bool on)
+        {
+            var phosphor = Mix; if (phosphor == null) return;
+            void Row(ClampedFloatParameter r, ClampedFloatParameter g, ClampedFloatParameter b, float k, int own) { if (on) { r.Override(30 * k); g.Override(59 * k); b.Override(11 * k); } else { r.Override(own == 0 ? 100 : 0); g.Override(own == 1 ? 100 : 0); b.Override(own == 2 ? 100 : 0); } }
+            Row(phosphor.redOutRedIn, phosphor.redOutGreenIn, phosphor.redOutBlueIn, 0.34f, 0); Row(phosphor.greenOutRedIn, phosphor.greenOutGreenIn, phosphor.greenOutBlueIn, 1, 1); Row(phosphor.blueOutRedIn, phosphor.blueOutGreenIn, phosphor.blueOutBlueIn, 0.38f, 2);
+        }
+
         public static readonly System.Collections.Generic.List<Light> Lamps = new System.Collections.Generic.List<Light>();
 
         public static void Build(Transform parent, Camera cam)
@@ -56,7 +67,7 @@ namespace PocketPet
             var tone = profile.Add<Tonemapping>(true);
             tone.mode.Override(TonemappingMode.ACES);
             var grade = profile.Add<ColorAdjustments>(true);
-            Grade = grade;
+            Grade = grade; Mix = profile.Add<ChannelMixer>(false);
             grade.postExposure.Override(0.25f);
             grade.contrast.Override(4f);
             grade.saturation.Override(6f);
@@ -145,11 +156,27 @@ namespace PocketPet
             if (tier >= 1) meters = Mathf.Min(meters, 60);
             if (Mathf.Abs(meters - shadowNow) > 1) { shadowNow = meters; asset.shadowDistance = meters; }
             // In a room shadows only reach 24 m, so a quarter of the dots is still finer than the street gets (tour "heat").
-            int dots = tier == 0 && meters > 30 ? 4096 : 2048;
+            // In a war zone the light picture holds the street's shadows and only people and trucks throw live ones, close by.
+            int dots = tier == 0 && meters > 30 && !WarLight.On ? 4096 : 2048;
+            if (WarLight.On && slicesFor != -2) { asset.shadowCascadeCount = slicesNow = 2; asset.cascade2Split = 0.22f; slicesFor = -2; }   // SliceFor takes over again at home
             if (dots != shadowDots) { shadowDots = dots; asset.mainLightShadowmapResolution = dots; }
             if (tier == tierNow) return;
             tierNow = tier;
             if (PerfLog.OlderPhone && asset.msaaSampleCount > 2) asset.msaaSampleCount = 2;
+        }
+
+        static int slicesNow = 4; static float slicesFor = -1;
+
+        /// Shadows are drawn in slices, near ones finer. Up in the air there's nothing in the middle ones but empty sky,
+        /// and every tall building is still drawn into each of them. room: how far off the nearest thing is, the plane or
+        /// the suit itself aside, and own: how far off that reaches. The slice that's near and the one that's far stay exactly as fine as they were.
+        public static void SliceFor(float room, float own)
+        {
+            if (WarLight.On) return; int n = room > 86 ? 2 : room > 36 ? 3 : 4; if (n == slicesNow && (n == 4 || Mathf.Abs(shadowNow - slicesFor) < 1)) return;
+            if (!(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset asset) || shadowNow < 1) return;
+            slicesNow = n; slicesFor = shadowNow; float near = Mathf.Clamp(own / shadowNow, 0.07f, 0.4f);
+            if (n == 2) asset.cascade2Split = near; else if (n == 3) asset.cascade3Split = new Vector2(near, 0.48f);
+            asset.shadowCascadeCount = n;
         }
 
         /// How much of the screen's own dots the game is drawn at, look by look. FSR brings it back up to the screen's
@@ -164,6 +191,9 @@ namespace PocketPet
         {
             if (scale == scaleNow || !(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset asset)) return;
             scaleNow = scale; asset.renderScale = scale;
+            // Parts are left out once they're under four tenths of a dot (MeshThin). At 65% the dots themselves are half as big again,
+            // and driving on a warm phone nearly half the chip's work was corners (TestFlight 460).
+            QualitySettings.meshLodThreshold = 1 / Mathf.Clamp(scale, 0.5f, 1);
             asset.upscalingFilter = scale < 1 ? UpscalingFilterSelection.FSR : UpscalingFilterSelection.Auto;
         }
 
@@ -175,8 +205,8 @@ namespace PocketPet
 
         public static readonly string[] Trials =
         {
-            "no corner shading", "no shadows", "picture 100%", "picture 70%", "picture 50%", "no grass", "2x edges",
-            "two shadow slices", "world drawn in pieces", "no glow", "nothing but the sky", "only things over 11 m", "nobody", "small shadow picture",
+            "no corner shading", "no shadows", "picture 100%", "picture 70%", "picture 50%", "nothing past 60 m", "nothing past 300 m",
+            "every triangle", "world drawn in pieces", "no glow", "nothing but the sky", "only things over 11 m", "nobody", "nothing past 1200 m",
         };
 
         /// Switches one thing for a measurement; -1 puts everything back.
@@ -190,14 +220,12 @@ namespace PocketPet
                 case 0: OnePass.Corners = false; undo = () => OnePass.Corners = true; break;
                 case 1: { var was = Sun.shadows; Sun.shadows = LightShadows.None; undo = () => Sun.shadows = was; break; }
                 case 2: case 3: case 4: { float was = asset.renderScale; asset.renderScale = which == 2 ? 1 : which == 3 ? 0.7f : 0.5f; undo = () => asset.renderScale = was; break; }
-                case 5: Meadow.Hidden = true; undo = () => Meadow.Hidden = false; break;
-                case 6: { int was = asset.msaaSampleCount; asset.msaaSampleCount = Mathf.Min(was, 2); undo = () => asset.msaaSampleCount = was; break; }
-                case 7: { int was = asset.shadowCascadeCount; asset.shadowCascadeCount = 2; undo = () => asset.shadowCascadeCount = was; break; }
+                case 5: case 6: case 13: { var cam = view.GetComponent<Camera>(); float was = cam.farClipPlane; cam.farClipPlane = which == 5 ? 60 : which == 6 ? 300 : 1200; undo = () => cam.farClipPlane = was; break; }
+                case 7: { float was = QualitySettings.meshLodThreshold; QualitySettings.meshLodThreshold = 0.0001f; undo = () => QualitySettings.meshLodThreshold = was; break; }
                 case 8: { var was = OnePass.Now; OnePass.Now = OnePass.Way.Apart; undo = () => OnePass.Now = was; break; }
                 case 9: { bool was = glow.active; glow.active = false; undo = () => glow.active = was; break; }
                 case 10: case 11: { var cam = view.GetComponent<Camera>(); int was = cam.cullingMask; cam.cullingMask = which == 10 ? 0 : was & ~Reach.SmallLayers; undo = () => cam.cullingMask = was; break; }
                 case 12: { var off = new System.Collections.Generic.List<Renderer>(); foreach (var a in Avatar.Live) if (a != null) foreach (var r in a.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; off.Add(r); } undo = () => { foreach (var r in off) if (r != null) r.enabled = true; }; break; }
-                case 13: { int was = asset.mainLightShadowmapResolution; asset.mainLightShadowmapResolution = 2048; undo = () => asset.mainLightShadowmapResolution = was; break; }
             }
         }
 
