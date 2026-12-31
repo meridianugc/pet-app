@@ -1,10 +1,10 @@
 #!/bin/bash
 # Nothing invisible may stop the player: every TestFlight needs the wall scans (Linux tours "wallscan",
-# "wallscanrooms", "wallscanrooms2", "wallscanitaly", "wallscansweden", "wallscannorrland", "wallscanwest", see TownWallScan.cs) to have passed on this branch.
+# "wallscanrooms", "wallscanrooms2", "wallscanitaly", "wallscansweden", "wallscannorrland", "wallscanwest" and "wallscanwest1" to "7", one per part of the West, see TownWallScan.cs) to have passed on this branch.
 # Fails if a scan is missing or found something. Says so, without failing, if scripts changed after a scan.
 cd "$(git rev-parse --show-toplevel)" || exit 1
 bad=0; scripts=Unity/PocketPetWorld/Assets/PocketPet/Scripts
-for f in wallscan/wallscan-report.txt wallscanrooms/taps-report.txt wallscanrooms2/taps-report.txt wallscan{italy,sweden,norrland,west}/wallscan-report.txt; do
+for f in wallscan/wallscan-report.txt wallscanrooms/taps-report.txt wallscanrooms2/taps-report.txt wallscan{italy,sweden,norrland,west,west1,west2,west3,west4,west5,west6,west7}/wallscan-report.txt; do
   p=docs/screens/tours/$f; t=${f%%/*}; report=$(git show "HEAD:$p" 2>/dev/null)
   if [ -z "$report" ]; then echo "::error::$t: no report on this branch, run the tour"; bad=1; continue; fi
   if grep -q '^ALL PASS' <<< "$report"; then echo "$t: passed"; else

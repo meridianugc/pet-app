@@ -612,12 +612,17 @@ namespace PocketPet
             FirLod(cam); SmokeLod(cam); if (pineMade != null) MakePine();
             if ((pineLodClock -= Time.unscaledDeltaTime) > 0) return;
             pineLodClock = 0.05f;
-            if (cam.x > Mtn.East + 100 || cam.z < -5000) { if (pineOut) foreach (var b in pineBlocks) TakeInPine(b); pineOut = false; return; }
-            pineOut = true;
+            if (cam.x > Mtn.East + 100 || cam.z < -5000) { if (pineOut) foreach (var b in pineBlocks) TakeInPine(b); pineOut = false; if (westPines.Count > 0) PineShow(westPines, cam); return; }
+            pineOut = true; PineShow(pineBlocks, cam);
+        }
+
+        void PineShow(List<PineBlock> blocks, Vector3 cam)
+        {
             PineBlock next = null; float best = PineNear; bool room = false;
-            foreach (var b in pineBlocks)
+            foreach (var b in blocks)
             {
-                float d = Mathf.Max(0, new Vector2(b.At.x - cam.x, b.At.z - cam.z).magnitude - b.Reach) + Mathf.Max(0, cam.y - b.At.y - 45);
+                if (b.G == null) continue; var at = blocks == westPines ? b.G.position : b.At; // a piece of the West is moved after it is made, and taken away again
+                float d = Mathf.Max(0, new Vector2(at.x - cam.x, at.z - cam.z).magnitude - b.Reach) + Mathf.Max(0, cam.y - at.y - 45);
                 if (b.Near == null && d < best) { best = d; next = b; room = false; }
                 else if (b.Near != null && b.Fit != null && b.Room == null && d < PineRoom && d < best) { best = d; next = b; room = true; }
                 if (b.Near != null)
