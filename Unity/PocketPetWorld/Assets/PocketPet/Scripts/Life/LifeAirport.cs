@@ -743,11 +743,14 @@ namespace PocketPet
             if (MyCar != null) PlaceCarThing();
         }
 
+        bool opensAbroad;       // the loading screen waits for the land
         IEnumerator ResumeAbroad()
         {
             yield return null;
             var land = LandOf(Save.abroad);
             if (land == null) { Save.abroad = ""; yield break; }
+            float held = PerfLog.UsedGb; int put = ShapeShelf.EmptyNow(); opensAbroad = ShapeShelf.Hold = true; yield return null; ShapeShelf.Hold = false;
+            Perf?.Write($"opens abroad: {put} town shapes put away first, {held:0.00} to {PerfLog.UsedGb:0.00} GB");
             var e = BuildLand(land, null);
             Stack<IEnumerator> stack = new Stack<IEnumerator>(); stack.Push(e);
             while (stack.Count > 0)
@@ -756,7 +759,7 @@ namespace PocketPet
                 if (!top.MoveNext()) { stack.Pop(); continue; }
                 if (top.Current is IEnumerator inner) stack.Push(inner);
             }
-            Abroad.Here = land;
+            Abroad.Here = land; opensAbroad = false;
             if (InCar) ExitCar();
             You.ResetAll(); You.Grid = null;
             You.Place(land.Arrive, land.ArriveYaw);

@@ -178,7 +178,7 @@ namespace PocketPet
         /// Once the world stands: throw out what was only needed to build it.
         IEnumerator TidyUp()
         {
-            yield return null;
+            yield return null; for (int i = 0; i < 3 && opensAbroad; i++) yield return null;
             Launch.Did("rest"); yield return null; Launch.Did("first pictures");
             string launch = Launch.End(14); Perf.Write(launch); Debug.Log("[PocketPet] " + launch); if (Shooting) Debug.Log("[PocketPet] " + Launch.All);
             Trees.Forget();
