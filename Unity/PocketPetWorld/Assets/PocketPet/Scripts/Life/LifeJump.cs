@@ -59,7 +59,7 @@ namespace PocketPet
             You.Leaper = LeapMove;
         }
 
-        bool CanJump => OnFootFree && !OnLadder && !HandsBusy && !gunOut && !garageRide && !dying && You.Bike == null && !(You.Swim != null && You.Swim.Swimming);
+        bool CanJump => OnFootFree && !towerRide && !Hud.StickAway && !OnLadder && !HandsBusy && !gunOut && !garageRide && !dying && You.Bike == null && !(You.Swim != null && You.Swim.Swimming);
 
         void Jump()
         {
