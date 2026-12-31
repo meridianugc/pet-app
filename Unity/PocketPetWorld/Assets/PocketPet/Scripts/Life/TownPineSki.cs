@@ -14,7 +14,8 @@ namespace PocketPet
             for (int i = 0; i < 8; i++) { var a = ring[i]; var b = ring[(i + 1) % 8]; float zi = h.z, zo = h.z - cut; k.Face(m, Q(b.x, b.y, -zo), Q(b.x, b.y, zo), Q(a.x, a.y, zo), Q(a.x, a.y, -zo), Vector2.one * 0.5f); foreach (int e in new[] { -1, 1 }) { float f = 1 - cut / Mathf.Max(h.x, 0.01f), f2 = 1 - cut / Mathf.Max(h.y, 0.01f); var ai = Q(a.x * f, a.y * f2, e * zi); var bi = Q(b.x * f, b.y * f2, e * zi); var ao = Q(a.x, a.y, e * zo); var bo = Q(b.x, b.y, e * zo); var o = Q(0, 0, e * zi); if (e < 0) { k.Face(m, ao, ai, bi, bo, Vector2.one); k.Tri(m, ai, o, bi, Vector2.zero, Vector2.up, Vector2.one); } else { k.Face(m, bo, bi, ai, ao, Vector2.one); k.Tri(m, bi, o, ai, Vector2.zero, Vector2.up, Vector2.one); } } }
         }
 
-        PineBlock LiftStation(Vector3 w, float gy, float back)
+        /// hut: how much higher the ground lies where the operator's hut stands.
+        PineBlock LiftStation(Vector3 w, float gy, float back, float hut0 = 0)
         {
             var at = V(w.x, gy, w.z); float hub = w.y - gy; var steel = Pt("#8E969E", 0.65f); var dark = Pt("#2A2D33", 0.4f); var red = Pt("#C8372D", 0.5f); var glass = Pt("#33454F", 0.92f);
             return Place(at, 10, "Lift station", (k, snow, lit) =>
@@ -29,7 +30,7 @@ namespace PocketPet
                 snow.Sheet(16, 12, (i, j) => V(back * 2.4f + Mathf.Lerp(-3.3f, 3.3f, i / 15f), hub + 2.08f + 0.34f * Mathf.Pow(Mathf.Max(0, Mathf.Sin(i / 15f * Mathf.PI) * Mathf.Sin(j / 11f * Mathf.PI)), 0.3f) * (0.75f + 0.5f * Mathf.PerlinNoise(i * 0.3f, j * 0.3f)), Mathf.Lerp(-4.0f, 4.0f, j / 11f)), Vector3.up);
                 // The loading ramp, ropes to queue in, and the lift operator's hut.
                 snow.Sheet(12, 8, (i, j) => { float u = i / 11f, v = j / 7f; return V(-back * 3.5f + Mathf.Lerp(-3.8f, 3.8f, u), 0.42f * Mathf.Min(1, Mathf.Sin(u * Mathf.PI) * 2.2f) * Mathf.Min(1, Mathf.Sin(v * Mathf.PI) * 3) - 0.02f, -LiftR + Mathf.Lerp(-1.9f, 1.9f, v)); }, Vector3.up);
-                var h = new Pen(k, back * 3.5f, -6.2f, 180, 0.4f); var hut = Surf.Get("siding", "#A8322A"); h.Box(hut, 0, 1.25f, 0, 2.5f, 2.5f, 2.5f); foreach (int e in new[] { -1, 1 }) foreach (int f in new[] { -1, 1 }) h.Box(PineTrim, e * 1.25f, 1.25f, f * 1.25f, 0.14f, 2.5f, 0.14f); h.Box(PineTrim, 0, 1.62f, -1.27f, 2.0f, 1.12f, 0.06f); h.Box(LateRoom, 0, 1.62f, -1.31f, 1.84f, 0.96f, 0.02f); h.Box(PineTrim, 0, 1.62f, -1.33f, 0.05f, 0.96f, 0.03f); h.Box(PineTrim, 0, 2.58f, 0, 3.0f, 0.16f, 3.0f); snow.Heap(V(back * 3.5f, 3.03f, -6.2f), 1.42f, 0.34f, 1, 0, 14, 5, 0); h.Box(red, -0.9f, 0.55f, -1.4f, 0.3f, 0.5f, 0.2f);
+                var h = new Pen(k, back * 3.5f, -6.2f, 180, 0.4f + hut0); var hut = Surf.Get("siding", "#A8322A"); h.Box(hut, 0, 1.25f, 0, 2.5f, 2.5f, 2.5f); foreach (int e in new[] { -1, 1 }) foreach (int f in new[] { -1, 1 }) h.Box(PineTrim, e * 1.25f, 1.25f, f * 1.25f, 0.14f, 2.5f, 0.14f); h.Box(PineTrim, 0, 1.62f, -1.27f, 2.0f, 1.12f, 0.06f); h.Box(LateRoom, 0, 1.62f, -1.31f, 1.84f, 0.96f, 0.02f); h.Box(PineTrim, 0, 1.62f, -1.33f, 0.05f, 0.96f, 0.03f); h.Box(PineTrim, 0, 2.58f, 0, 3.0f, 0.16f, 3.0f); snow.Heap(V(back * 3.5f, 3.03f, -6.2f), 1.42f, 0.34f, 1, 0, 14, 5, 0); h.Box(red, -0.9f, 0.55f, -1.4f, 0.3f, 0.5f, 0.2f);
                 foreach (var z in new[] { -LiftR - 2.2f, -LiftR + 2.2f }) for (int i = 0; i < 4; i++) { var p = V(-back * (1.8f + i * 1.9f), 0.1f, z); k.Tube(Pt("#F28C28", 0.4f), p, p + V(0, 1.1f, 0), 0.035f, 6); if (i < 3) k.Tube(Pt("#1D3A6B"), p + V(0, 1, 0), p + V(-back * 1.9f, 1, 0), 0.018f, 5, false); }
             });
         }
