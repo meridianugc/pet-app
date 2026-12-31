@@ -1,12 +1,4 @@
-eurosalzburg
-eurovienna
-euroberlin
-euromunich
-eurohamburg
-eurogarmisch
-eurolondon
-euroriviera
-eurohakone
-trainnorth
-eurozermatt
-
+europrague
+callrideslondon
+callridesprague
+callridestokyo
