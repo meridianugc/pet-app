@@ -1,4 +1,5 @@
 eurobergen
+eurohelsinki
 wallscanmilan
 wallscannaples
 wallscangothenburg
@@ -8,5 +9,4 @@ wallscanriviera
 wallscanchamonix
 wallscanlondon
 wallscanedinburgh
-wallscaninverness
 wallscandublin
