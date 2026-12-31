@@ -1,0 +1,12 @@
+PASS every picture is there
+---- mission 29, An invitation, at 0 s, 2.49 GB
+  0 s: Wait for dark
+    picture 3700 wait-for-dark: draws 4706, triangles 2361k
+  7 s: Get into a suit that flies
+    picture 3701 get-into-a-suit-that-flies: draws 4707, triangles 2360k
+  34 s: Hold the arrow. The suit knows the tunnel
+    picture 3702 hold-the-arrow-the-suit-knows-the-: draws 1873, triangles 1334k
+  39 s: The Kestrel Building's roof
+    picture 3703 the-kestrel-building-s-roof: draws 2577, triangles 2021k
+    picture 3704 coming-in: draws 6793, triangles 4369k
+    picture 3705 coming-in-helmet: draws 6547, triangles 4183k
