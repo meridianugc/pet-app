@@ -1,7 +1,4 @@
-mine
-escape
-warehouse
-memory
+instant
+shootview
 wallscan
-buildhome
-eyescontrols
+memory
