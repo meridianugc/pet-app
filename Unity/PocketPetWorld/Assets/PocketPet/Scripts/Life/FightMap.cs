@@ -259,7 +259,8 @@ namespace PocketPet
                     if (c == skip || !Counts(c)) continue;
                     if (RayCar(c, p, d, hit.Distance, out var h)) { hit = h; any = true; }
                 }
-            if (floor && d.y < -1e-4f)
+            if (WarCity.Earth(p, d, hit.Distance, out float dirt)) { hit = new Hit { Distance = dirt, Point = p + d * dirt, Normal = d.y < -0.3f ? Vector3.up : -new Vector3(d.x, 0, d.z).normalized, Ground = true }; any = true; }
+            if (floor && d.y < -1e-4f && !(WarCity.Here != null && WarCity.Here.Zone == 3))
             {
                 float at = (ground - p.y) / d.y;
                 if (at > 0 && at < hit.Distance) { hit = new Hit { Distance = at, Point = p + d * at, Normal = Vector3.up, Ground = true }; any = true; }
@@ -289,7 +290,7 @@ namespace PocketPet
         {
             var d = b - a; float len = d.magnitude;
             if (len < 0.05f) return true;
-            d /= len;
+            d /= len; if (WarCity.Earth(a, d, len - 0.3f, out _)) return false;
             foreach (var x in boxes)
                 if (x.Top >= 0.25f && !x.Post && Slab(a, d, new Vector3(x.R.xMin, ground - 1, x.R.yMin), new Vector3(x.R.xMax, ground + x.Top, x.R.yMax), len, out _, out _)) return false;
             foreach (var x in Leaves) if (Slab(a, d, new Vector3(x.R.xMin, ground - 1, x.R.yMin), new Vector3(x.R.xMax, ground + x.Top, x.R.yMax), len, out _, out _)) return false;

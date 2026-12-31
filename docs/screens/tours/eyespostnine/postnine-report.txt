@@ -1,15 +1,15 @@
 PASS  Harrow offers it
 PASS  landed at Post Nine
-PASS  the base is there  (13 spots, longest step 13 ms (karsacity/houses))
+PASS  the base is there  (13 spots, longest step 9 ms (karsacity/ground))
 PASS  no gun in your hands
-INFO  2742-yard: 2527 draw calls, 1770052 triangles, you at 186.0, 0.0, -48.0
-INFO  2743-hall: 587 draw calls, 608346 triangles, you at 193.6, 0.0, -14.0
-INFO  2744-bunks: 349 draw calls, 490271 triangles, you at 160.0, 0.0, -40.0
-INFO  2745-mess: 598 draw calls, 680440 triangles, you at 174.0, 0.0, -28.0
-INFO  2746-gate: 2416 draw calls, 1631690 triangles, you at 180.0, 0.0, -16.0
-INFO  2747-from-the-gate: 447 draw calls, 600058 triangles, you at 180.0, 0.0, -4.0
-INFO  2748-trucks: 1789 draw calls, 1328405 triangles, you at 178.0, 0.0, -40.0
-PASS  never more to draw than a phone can take  (2527 draw calls, 1770052 triangles)
+INFO  2742-yard: 2523 draw calls, 1693216 triangles, you at 186.0, 0.0, -48.0
+INFO  2743-hall: 588 draw calls, 562026 triangles, you at 193.6, 0.0, -14.0
+INFO  2744-bunks: 349 draw calls, 442847 triangles, you at 160.0, 0.0, -40.0
+INFO  2745-mess: 599 draw calls, 633428 triangles, you at 174.0, 0.0, -28.0
+INFO  2746-gate: 2413 draw calls, 1580438 triangles, you at 180.0, 0.0, -16.0
+INFO  2747-from-the-gate: 447 draw calls, 552634 triangles, you at 180.0, 0.0, -4.0
+INFO  2748-trucks: 1783 draw calls, 1270421 triangles, you at 178.0, 0.0, -40.0
+PASS  never more to draw than a phone can take  (2523 draw calls, 1693216 triangles)
 PASS  there's something to do at the table  ('The war map', world-map, 2.1 m off)
 PASS  there's something to do at the bunk  ('Sleep', bed, 0.0 m off)
 PASS  there's something to do at the bench  ('The gun bench', wrench, 0.0 m off)
@@ -20,21 +20,22 @@ PASS  there's something to do at the fire  ('Sit with them', fire, 0.0 m off)
 PASS  you can talk to Sami  (Talk to Sami)
 PASS  you can talk to Reece  (Talk to Reece)
 PASS  they shell the post
-PASS  you got under the roof  (197.3, 0.0, -16.0)
+PASS  you got under the roof  (196.8, 0.0, -18.3)
 PASS  then it's morning, and you're paid for the day  (day 1)
 PASS  the map table opens  (1 jobs, 12 places)
 PASS  and closes
 PASS  later there's more on it  (5 jobs)
 PASS  you walk out of the gate into the city  (180.0, 0.0, 6.1)
 PASS  with your gun out and the four behind you
-INFO  a watcher: 186.5, 0.0, 28.6
+INFO  a watcher: 182.7, 0.0, 31.2
 PASS  and back in  (179.9, 0.0, -3.2)
 PASS  Water run is on the table
 PASS  Water run starts  (you at 262.0, 0.1, 26.0, 0 of them)
 PASS  you can get out  (door)
 PASS  shooting it sets it off
 PASS  back in the truck
-INFO  the truck at 97.8, 0.0, 192.8, 153 of 300 left, the other one 24 m behind
+INFO  the truck was at 8 of 300, patched up for the test
+INFO  the truck at 97.8, 0.0, 192.8, 300 of 300 left, the other one 24 m behind
 PASS  you got to the hospital  (waypoint 9)
 PASS  Water run is done and paid  ($2400, days 3)
 PASS  back at the post
@@ -75,7 +76,7 @@ PASS  The fort is done and paid  ($4800, days 17)
 PASS  back at the post
 PASS  The cinema is on the table
 PASS  The cinema starts  (you at 97.0, 0.0, 112.0, 5 of them)
-INFO  The cinema: 18 s in step 3, Reece 5 m off, 100%, civilians hit 0, unnoticed False
+INFO  The cinema: 16 s in step 3, Reece 13 m off, 100%, civilians hit 0, unnoticed False
 PASS  The cinema is done and paid  ($6800, days 20)
 PASS  the month is over
 PASS  back at the post

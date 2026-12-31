@@ -113,7 +113,7 @@ namespace PocketPet
         /// Who's in reach without knowing it, and which way it would go from here.
         void FindTakedown()
         {
-            takeFoe = null; if (HandsBusy || InCar || rollLeft > 0 || vaultAt >= 0 || rangeOn || Deployed && dying) return;
+            takeFoe = null; if (HandsBusy || InTheCell || InCar || rollLeft > 0 || vaultAt >= 0 || rangeOn || Deployed && dying) return;
             var me = YouAt; var look = Quaternion.Euler(0, Rig.Yaw, 0) * Vector3.forward; float best = float.MaxValue;
             foreach (var f in foes)
             {

@@ -290,7 +290,7 @@ namespace PocketPet
 
         void RefreshGunWall()
         {
-            SecretRoom.HangGuns(Save.guns);
+            SecretRoom.HangGuns(Save.guns); HangTrophies();
         }
 
         // ---------- In and out ----------

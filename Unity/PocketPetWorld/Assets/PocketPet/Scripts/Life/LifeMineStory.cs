@@ -8,12 +8,12 @@ namespace PocketPet
     /// suit out of dead tanks while the guards search. Each mission starts from its own beginning if you leave it halfway.
     public partial class Life
     {
-        const int PitMissions = 4;          // 0 the road, 1 Number 41, 2 White fire, 3 Piece by piece
+        const int PitMissions = 6;          // 0 the road, 1 Number 41, 2 White fire, 3 Piece by piece, 4 The Mule, 5 Nine levels up
         Transform mineCell; float mineNight;    // 0 the lamps are up, 1 the night shift
 
         Vector3 Dig(float x, float z) => mine.MineNear(x, z);
 
-        void StartPit() { mineRun.Clear(); mineCaught = false; if (Pit.next < 1) Pit.next = 1; mineRun.Push(PlayPit(Pit.next)); }
+        void StartPit() { mineRun.Clear(); mineCaught = false; if (Pit.next < 1) Pit.next = 1; mineRun.Push(PlayPit(Pit.next >= PitMissions ? 4 : Pit.next)); }
 
         void PitTick()
         {
@@ -30,7 +30,8 @@ namespace PocketPet
             if (m == 1) yield return Number41(); if (Pit.next == 1) Pit.next = 2; if (!Shooting) Save.Write(); if (m <= 1) yield return PitCard("Number 41", "You have a number, a bunk and three people worth knowing");
             if (m <= 2) yield return WhiteFire(); if (Pit.next == 2) Pit.next = 3; if (!Shooting) Save.Write(); if (m <= 2) yield return PitCard("White fire", "Melted salt holds heat like a battery. Nobody else knows");
             if (m <= 3) yield return PieceByPiece(); if (Pit.next == 3) Pit.next = 4; if (!Shooting) Save.Write(); if (m <= 3) yield return PitCard("Piece by piece", "It's standing. Now somebody has to get inside it");
-            yield return AfterPit();
+            if (m <= 4) yield return TheMule(); if (Pit.next == 4) Pit.next = 5; if (!Shooting) Save.Write(); if (m <= 4) yield return PitCard("The Mule", "It walks. Now it has to climb");
+            if (m <= 5) yield return NineLevelsUp(); if (Pit.next == 5) Pit.next = 6; Pit.level = Pit.lost = 0; if (!Shooting) Save.Write(); yield return PitCard("Nine levels up", "You're out. Teo isn't"); LeaveMine(); while (true) yield return null;
         }
 
         /// The end of a mission: dark for a moment, what you've got now, and on.
@@ -41,7 +42,7 @@ namespace PocketPet
 
         static IEnumerator PitWait(float secs) { while ((secs -= Time.deltaTime) > 0) yield return null; }
         IEnumerator Says(Digger d, Who w, string line) { if (d == null || d.Look == null) yield break; d.Look.LookAt = You.Head; if (!d.Sit && d.There) d.Yaw = Quaternion.LookRotation(Flat(You.transform.position - d.Look.transform.position) + Vector3.forward * 0.001f).eulerAngles.y; yield return Tell(w, line, d.Look); if (d.Look != null) d.Look.LookAt = null; }
-        IEnumerator ISay(string line) { yield return Tell(Me, line, You.Look); }
+        IEnumerator ISay(string line) { yield return Tell(Me, line, muleOn ? null : You.Look); }
 
         /// Walk to a place.
         IEnumerator PitReach(string icon, string text, Vector3 at, float near = 1.6f) { Goal(icon, text); goalAt = at; while (Flat(You.transform.position - at).magnitude > near && !mineCaught) yield return null; }
@@ -189,24 +190,18 @@ namespace PocketPet
         /// Whatever got the best steel shows on it.
         void MuleShape()
         {
-            void Size(string p, Vector3 s) { if (muleParts.TryGetValue(p, out var g)) g.transform.localScale = s; } Size("Chest", Recalls("plates") ? new Vector3(1.07f, 1.0f, 1.12f) : Vector3.one); Size("ArmR", Recalls("arm") ? Vector3.one * 1.12f : Vector3.one); Size("Back", Recalls("cell") ? new Vector3(1.06f, 1.12f, 1.1f) : Vector3.one);
-        }
-
-        /// Everything that's made so far is done: you can look round for as long as you like.
-        IEnumerator AfterPit()
-        {
-            yield return AtBunk(false); mine.MineGate(true, true); mine.MineDoorFalls(1); ShowMule(); MuleShape(); yield return Curtain(0, 0.9f); Goal("door", "Tap here when you want to go home"); goalAt = null; while (true) yield return null;
+            if (mule == null) return; void Size(string p, Vector3 s) => mule.Grow(p, s); Size("PlateChest", Recalls("plates") ? new Vector3(1.07f, 1.0f, 1.12f) : Vector3.one); Size("UpperR", Recalls("arm") ? Vector3.one * 1.12f : Vector3.one); Size("Back", Recalls("cell") ? new Vector3(1.06f, 1.12f, 1.1f) : Vector3.one);
         }
 
         void PitDial()
         {
-            Hud.OpenDial("Level nine", new System.Collections.Generic.List<RadialDial.Item>
+            Hud.OpenDial(mine.Id == "climb" ? "Level " + MuleLevel : mine.Id == "saltflat" ? "The salt flat" : "Level nine", new System.Collections.Generic.List<RadialDial.Item>
             {
                 new RadialDial.Item { Label = "Go home for now", Sub = "It all waits for you exactly like this", Icon = "house", Pick = LeaveMine },
-                new RadialDial.Item { Label = "From the top", Sub = "Start this part again", Icon = "clapper-board", Enabled = Pit.next < PitMissions, Pick = () => { StopAllMine(); StartPit(); } },
+                new RadialDial.Item { Label = "From the top", Sub = "Start this part again", Icon = "clapper-board", Pick = () => { StopAllMine(); StartPit(); } },
                 new RadialDial.Item { Label = "Keep going", Icon = "check-mark-button", Pick = () => { } },
             }, new RadialDial.Options { Icon = "hammer" });
         }
-        void StopAllMine() { workOn = false; mineWatch = false; cuffed = false; mineCaught = false; PutMineLoad(); foreach (var d in diggers) if (d.Sit) GetUp(d); }
+        void StopAllMine() { if (muleOn) mulePinned = false; Pit.level = Pit.lost = 0; FoesGone(); workOn = false; mineWatch = false; cuffed = false; mineCaught = false; PutMineLoad(); foreach (var d in diggers) if (d.Sit) GetUp(d); }
     }
 }

@@ -111,11 +111,18 @@ namespace PocketPet
     {
         public enum Kind { Frame, Rim, Cracks }
         public Kind What;
+        /// The Mule's helmet: a wide slot cut with a torch, not a visor.
+        public bool Slot;
         const int N = 72;
 
         /// The opening: wide, a little lower in the middle at the top and cut in at the lower corners for the jaw.
-        static Vector2 Edge(Rect r, float a, float grow)
+        Vector2 Edge(Rect r, float a, float grow)
         {
+            if (Slot)
+            {
+                float cx = Mathf.Cos(a), sy = Mathf.Sin(a), q = Mathf.Pow(Mathf.Pow(Mathf.Abs(cx), 9) + Mathf.Pow(Mathf.Abs(sy), 9), -1f / 9), rough = (Mathf.Sin(a * 23) + Mathf.Sin(a * 41 + 1)) * r.height * 0.0022f;
+                return r.center + new Vector2(cx * q * r.width * 0.488f, (sy * q * 0.405f + 0.012f) * r.height) + new Vector2(cx, sy) * (grow + rough);
+            }
             float c = Mathf.Cos(a), s = Mathf.Sin(a), p = 4.2f, k = Mathf.Pow(Mathf.Pow(Mathf.Abs(c), p) + Mathf.Pow(Mathf.Abs(s), p), -1 / p), x = c * k, y = s * k;
             float brow = y > 0 ? 0.05f * Mathf.Exp(-x * x * 9) : 0, jaw = y < 0 ? 0.10f * Mathf.InverseLerp(0.35f, 1, Mathf.Abs(x)) * -y : 0;
             return r.center + new Vector2(x * (0.965f - jaw * 0.7f) * r.width / 2, (y * 0.93f - Mathf.Sign(y) * (brow + jaw)) * r.height / 2) + new Vector2(c, s) * grow;
