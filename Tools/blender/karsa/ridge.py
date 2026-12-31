@@ -271,7 +271,7 @@ def crash():
 
 SPOTS = dict(south=(66, 14, 0), town=(160, 142, 90), well=(158.4, 143.6, 0), bridge=(*BRIDGE, 0), camp=(104, 247, 0), farm=(220, 58, 0), farmdoor=(230, 76, 180), north=(206, 330, 315), bend=(118, 124, 45), pass1=(84, 80, 25), bowl=(284, 214, 30))
 def build():
-    parts.clear(); solid.clear(); geo.off = (0., 0.); shelves(); land(); village(); farm(); caves(); crash(); ends(); stones(); beyond(); return parts, []
+    parts.clear(); solid.clear(); camp.windows.clear(); geo.off = (0., 0.); shelves(); land(); village(); farm(); caves(); crash(); ends(); stones(); beyond(); return parts, []
 
 def write(folder):
     D = lambda X, Z: edge(X, Z); s = 1.; out = []; a = np.arange(0, SIZE, s) + s / 2; X, Z = np.meshgrid(a, a, indexing='ij'); d = D(X, Z); H = height(X, Z, d); rim = (d > .15) & (d < 3.4); seen = np.zeros_like(rim)
@@ -287,6 +287,7 @@ def write(folder):
     soup = [q[0] for (m, b, k), v in parts.items() if b < 64 and k != 'small' and m != 'dirt' for q in v]; T = np.concatenate(soup); T = np.stack([-T[..., 0], T[..., 2], 24 - T[..., 1]], 2); roofs.above(T[T[:, :, 1].max(1) < 6], full, 0, 0)
     for x0, x1, y0, y1 in solid:
         r = (-x1, -x0, 24 - y1, 24 - y0); c = full[max(0, int(r[2] * 4)):int(r[3] * 4) + 1, max(0, int(r[0] * 4)):int(r[1] * 4) + 1]; out.append((*r, float(np.percentile(c, 70)) if c.size else 2.))
+    for wx, wy, al, wd in camp.windows: X_, Z_ = -wx, 24 - wy; out.append((X_ - wd / 2, X_ + wd / 2, Z_ - .23, Z_ + .23, 1.) if al == 'x' else (X_ - .23, X_ + .23, Z_ - wd / 2, Z_ + wd / 2, 1.))      # the wall left under a window
     lines = ['S %.2f %.2f %.2f %.2f %.2f' % q for q in out] + ['T %.2f %.2f %.2f %.2f %.2f %.2f %d %.2f' % q for q in LADDERS] + ['N %.2f %.2f %.2f' % (x, y, z) for x, z, y in RIDGES] + ['B %s %.2f %.2f %d' % (n, *v) for n, v in SPOTS.items()]
     for i in range(0, len(ROADL) - 3, 3): a_, b_ = ROADL[i], ROADL[i + 3]; q = (min(a_[0], b_[0]) - 3, max(a_[0], b_[0]) + 3, min(a_[1], b_[1]) - 3, max(a_[1], b_[1]) + 3); q[2] > 2 and q[3] < 346 and lines.append('R %.1f %.1f %.1f %.1f' % q)
     for L in LINES[1:]:
