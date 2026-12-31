@@ -22,7 +22,7 @@ namespace PocketPet
             IEnumerator Both(string name) { bool was = muleInside; MuleView(true); yield return PitWait(0.4f); yield return Still(name); MuleView(false); yield return PitWait(0.7f); yield return Still(name + "-behind"); MuleView(was); yield return null; }
 
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Save.wanted = 0; Save.heat = 0; Save.day = 23; Save.minute = 14 * 60; Save.mine = new MineSave { next = 4, door = true, built = new List<string> { "Tips", "Legs", "Chest", "ArmL", "ArmR", "Head", "Lamp", "Back" }, picks = new List<string> { "builder", "both", "arm" } }; CameraRig.ThirdPerson = false; for (int i = 0; i < Save.needs.Length; i++) Save.needs[i] = 60;
-            { var gone = new List<string>(); foreach (string a in "eyes shield man-standing boxing-glove door up house bolt person camera fire fist".Split(' ')) if (ActIcons.Art(a) == null) gone.Add(a); Check("every picture is there", gone.Count == 0, string.Join(", ", gone)); }
+            { var gone = new List<string>(); foreach (string a in "eyes shield man-standing boxing-glove door elevator house airplane fire".Split(' ')) if (ActIcons.Art(a) == null) gone.Add(a); Check("every picture is there", gone.Count == 0, string.Join(", ", gone)); }
             { var gone = new List<string>(); foreach (string a in "suit_breath suit_burn under_hiss under_works under_alarm".Split(' ')) if (AirSounds.Clip(a) == null) gone.Add(a); Check("every sound is there", gone.Count == 0, string.Join(", ", gone)); }
             float money = Save.money, minute = Save.minute, before = Memory_(), top = 0; var from = You.transform.position; GoToMine(); float wait = Time.realtimeSinceStartup; while ((!InMine || mineBusy) && Time.realtimeSinceStartup - wait < 60) yield return null; Check("you're down there", InMine && !mineBusy); if (!InMine) { Note("1 FAILED"); yield break; }
 
@@ -35,6 +35,7 @@ namespace PocketPet
                 if (Hud.Dial != null && !Hud.Dial.Closing && chose < 0) { if (dialAt == 0) dialAt = now; if (now - dialAt > 0.9f) { yield return Still("choice"); Hud.CloseModal(); chose = 0; dialAt = 0; } continue; } dialAt = 0;
                 if (now - sayAt > 2.4f) { sayAt = now; if (!workOn && goalAt == null && ++talks % 4 == 1 && talks < 80) yield return Still("talk"); skip = true; }
                 string g = chip.gameObject.activeSelf ? chipText.text : ""; string key = g + (muleOn && place == "climb" ? MuleLevel : ""); if (key != goal) { goal = key; goalSince = now; farSince = now; way = null; if (g != "" && seen.Add(key)) { yield return PitWait(1.0f); if (muleOn) yield return Both(Slug(g)); else yield return Still(Slug(g)); Note("  goal: " + g); } continue; }
+                if (muleOn && workOn && !cuffed) { if (now > workedAt + 0.5f && now - goalSince > 1) { if (mineUi.gameObject.activeSelf) MinePress(); else Note("  no button for " + workWord); workedAt = now; } continue; }
                 if (cuffed || mulePinned || g == "") { goalSince = now; continue; }
 
                 if (!muleOn)
@@ -55,7 +56,7 @@ namespace PocketPet
                 var face = fighting && near < 2.6f ? d : gateNear && !fighting ? Flat(gateAt - me) : Flat(next - me); if (face.sqrMagnitude > 0.01f) suitYaw = Mathf.MoveTowardsAngle(suitYaw, Quaternion.LookRotation(face).eulerAngles.y, 220 * Time.deltaTime); suitTilt = Mathf.MoveTowards(suitTilt, 0, 60 * Time.deltaTime); bool facing = Vector3.Angle(Quaternion.Euler(0, suitYaw, 0) * Vector3.forward, face) < 30;
                 if (facing && !(fighting && near < 1.5f) && !(gateNear && Flat(gateAt - me).magnitude < 0.9f)) stick = new Vector2(0, muleHeat > 0.8f ? 0.8f : 1);
                 // The first gate with the torch, the others with the fist.
-                if (gateNear && !fighting && place == "climb" && climbAt == 1 && !torched) { if (!muleHeld) PressMule(true); if (muleHeat > 0.55f && seen.Add("torch")) { yield return Both("torch"); } if (muleHeat > 0.85f) { PressMule(false); torched = true; } }
+                if (gateNear && !fighting && place == "climb" && climbAt == 1 && !torched) { if (!muleHeld) PressMule(true); if (muleTorch && now - muleDown > 0.8f && seen.Add("torch")) { yield return Both("torch"); } if (muleHeat > 0.85f) { PressMule(false); torched = true; } }
                 else { if (muleHeld) PressMule(false); if ((fighting && near < 2.3f || gateNear && !fighting) && facing && now > tapAt && muleHeat < 0.92f) { tapAt = now + 0.75f; PressMule(true); PressMule(false); if (gateNear && seen.Add("hit" + (place == "climb" ? MuleLevel : "9"))) { yield return PitWait(MuleSuit.Lands + 0.05f); yield return Still("hit-" + (place == "climb" ? MuleLevel : "9")); } } }
                 hurtMost = Mathf.Max(hurtMost, 100 - muleHull);
                 // Once, on level six, it's shot to a stop.

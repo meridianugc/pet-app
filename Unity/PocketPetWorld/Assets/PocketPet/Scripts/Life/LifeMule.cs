@@ -51,7 +51,7 @@ namespace PocketPet
                 Hud.RoundButton(muleUi, "fist", HudDark, Color.white, 164, null, out muleFist); AtCorner(muleFist, 97, 150, 82); var h = muleFist.gameObject.AddComponent<HoldButton>(); h.Changed = PressMule; h.Dragged = SuitLookBy;
                 Hud.RoundButton(muleUi, "camera", HudDark, Color.white, 100, () => MuleView(!muleInside), out var cam); AtCorner(cam, 97, 480, 46);
                 // One dial: the level you're on, the plates you have left round it, and the heat round that.
-                var bg = Ui.Panel("Dial", muleUi, new Color(0.075f, 0.068f, 0.06f, 0.84f), true); bg.type = Image.Type.Simple; bg.raycastTarget = false; Ui.Shadow(bg, 0.25f, 5); Ui.OwnSheet(bg); Ui.Place(bg.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(26, -20), new Vector2(186, 186));
+                var bg = Ui.Panel("Dial", muleUi, new Color(0.075f, 0.068f, 0.06f, 0.84f), true); bg.type = Image.Type.Simple; bg.raycastTarget = false; Ui.Shadow(bg, 0.25f, 5); Ui.OwnSheet(bg); Ui.Place(bg.rectTransform, Vector2.one, Vector2.one, new Vector2(-26, -20), new Vector2(186, 186));
                 Image Ring(string name, Color c, float size, float thick) { var r = RingPart(name, bg.transform, c, size, thick); r.fillOrigin = (int)Image.Origin360.Bottom; r.rectTransform.localRotation = Quaternion.Euler(0, 0, -45); r.fillAmount = 0.75f; return r; } Ring("Heat back", new Color(1, 1, 1, 0.13f), 174, 0.1f); muleHeatRing = Ring("Heat", Hud.Gold, 174, 0.1f); Ring("Hull back", new Color(1, 1, 1, 0.10f), 144, 0.07f); muleHullRing = Ring("Hull", Color.white, 144, 0.07f);
                 var mid = new Vector2(0.5f, 0.5f); muleNumber = Ui.Label("Level", bg.transform, "9", 66, Color.white, true); Ui.Place(muleNumber.rectTransform, mid, mid, new Vector2(0, 8), new Vector2(120, 80)); var flame = Hud.Art(bg.transform, ActIcons.Art("fire"), new Vector2(0, -66), 34); flame.raycastTarget = false;
             }
@@ -90,7 +90,12 @@ namespace PocketPet
             for (int i = 0; i < n; i++)
             {
                 bool Ok(Vector3 p) => g.Stand(p, room) || !g.Stand(muleAt, room - 0.02f) && g.Stand(p, 0.1f); var x = new Vector3(by.x, 0, 0); var z = new Vector3(0, 0, by.z);
-                if (Ok(muleAt + by)) muleAt += by; else if (Mathf.Abs(by.x) > 1e-5f && Ok(muleAt + x)) { muleAt += x; muleVel.z *= 0.9f; } else if (Mathf.Abs(by.z) > 1e-5f && Ok(muleAt + z)) { muleAt += z; muleVel.x *= 0.9f; } else { muleVel *= 0.6f; return; }
+                if (Ok(muleAt + by)) muleAt += by; else if (Mathf.Abs(by.x) > 1e-5f && Ok(muleAt + x)) { muleAt += x; muleVel.z *= 0.9f; } else if (Mathf.Abs(by.z) > 1e-5f && Ok(muleAt + z)) { muleAt += z; muleVel.x *= 0.9f; } else
+                {
+                    // A post or a crate you'd nearly miss: along it and past its edge, rather than stopping dead on it.
+                    var ahead = by.normalized; var side = Vector3.Cross(Vector3.up, ahead); float best = 0; for (int e = -1; e <= 1; e += 2) for (float s = 0.1f; s < 0.75f; s += 0.1f) { var q = muleAt + side * (e * s); if (!Ok(q)) break; if (!Ok(q + ahead * 0.12f)) continue; if (best == 0 || s < Mathf.Abs(best)) best = e * s; break; }
+                    bool round = best != 0 && Ok(muleAt + side * (Mathf.Sign(best) * by.magnitude * 0.8f)); if (round) muleAt += side * (Mathf.Sign(best) * by.magnitude * 0.8f); if (!round) { muleVel *= 0.6f; return; }
+                }
             }
         }
 

@@ -189,12 +189,20 @@ namespace PocketPet
         static Vector3 sunWay = Vector3.up; static Color sunLight;
         static Color Rest(Color light, float pull) => light * (1 - 0.6f * pull) + new Color(0.032f, 0.027f, 0.022f);
 
+        /// What the light on your front adds, the way War.shader has it on the walls.
+        static Vector4 beamAt, beamWay;
+        static void Beam(ref UnityEngine.Rendering.SphericalHarmonicsL2 sh, Vector3 p)
+        {
+            if (beamWay.w <= 0) return; var t = p + Vector3.up * 1.1f - (Vector3)beamAt; float deep = t.sqrMagnitude * beamAt.w; if (deep >= 1) return; var way = t.normalized; float c = Vector3.Dot(way, beamWay), cone = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.90f, 0.98f, c)) + 0.10f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.72f, 0.95f, c));
+            float power = beamWay.w * cone * (1 - deep) * (1 - deep) / (0.35f + deep * 14); if (power > 0.01f) sh.AddDirectionalLight(-way, new Color(1, 0.95f, 0.86f), Mathf.Min(power, 2.2f));
+        }
+
         /// There's one live light, and it's turned the way your own lamp shines. Everybody else gets the light of where they
         /// stand: that light added, and yours taken off again.
         public static UnityEngine.Rendering.SphericalHarmonicsL2 At(Vector3 p)
         {
             var sh = new UnityEngine.Rendering.SphericalHarmonicsL2(); sh.Clear(); if (Under == null) return sh; Under.At(p, out var way, out var light, out float pull); light *= Lamps; way.y = Mathf.Max(way.y, 0.35f);
-            float top = Mathf.Max(light.maxColorComponent, 0.001f); sh.AddAmbientLight(Rest(light, pull) * 0.9f);
+            float top = Mathf.Max(light.maxColorComponent, 0.001f); sh.AddAmbientLight(Rest(light, pull) * 0.9f); Beam(ref sh, p);
             // Right beside you it's the same lamp: taking it off and putting it back would only smear their faces.
             float far = Mathf.InverseLerp(3, 9, Vector3.Distance(p, You)); if (far <= 0) return sh; sh.AddDirectionalLight(way.normalized, light * (1 / top), top * pull * 1.5f * far); if (sunLight.maxColorComponent > 0.001f) sh.AddDirectionalLight(sunWay, sunLight, -far); return sh;
         }
@@ -222,7 +230,7 @@ namespace PocketPet
         public static float Moon = 1; static readonly int MoonId = Shader.PropertyToID("_WarMoon");
         static readonly bool[] lampStill = new bool[4];
         /// The lights on the front of whatever you're riding in. power 0: off.
-        public static void Headlight(Vector3 at, Vector3 way, float reach, float power) { Shader.SetGlobalVector(TorchAt, new Vector4(at.x, at.y, at.z, 1 / (reach * reach))); Shader.SetGlobalVector(TorchWay, new Vector4(way.x, way.y, way.z, power)); }
+        public static void Headlight(Vector3 at, Vector3 way, float reach, float power) { beamAt = new Vector4(at.x, at.y, at.z, 1 / (reach * reach)); beamWay = new Vector4(way.x, way.y, way.z, power); Shader.SetGlobalVector(TorchAt, beamAt); Shader.SetGlobalVector(TorchWay, beamWay); }
         static readonly int TorchAt = Shader.PropertyToID("_WarTorch");
 
         public static void Begin(bool night = false, WarLamps lampsHere = null)
@@ -234,7 +242,7 @@ namespace PocketPet
 
         public static void End()
         {
-            if (!On) return; On = Night = false; Under = null; Lamps = Moon = 1; lampLight = Color.clear; Shader.SetGlobalVector(FlashColor, Vector4.zero); Shader.SetGlobalVector(TorchWay, Vector4.zero); OnePass.Corners = corners; RenderSettings.fogStartDistance = near; RenderSettings.fogEndDistance = far; Shader.SetGlobalVector(FlashId, Vector4.zero);
+            if (!On) return; On = Night = false; Under = null; beamWay = Vector4.zero; Lamps = Moon = 1; lampLight = Color.clear; Shader.SetGlobalVector(FlashColor, Vector4.zero); Shader.SetGlobalVector(TorchWay, Vector4.zero); OnePass.Corners = corners; RenderSettings.fogStartDistance = near; RenderSettings.fogEndDistance = far; Shader.SetGlobalVector(FlashId, Vector4.zero);
         }
 
         /// Every frame, after the sky has set its own.

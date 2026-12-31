@@ -129,7 +129,7 @@ namespace PocketPet
 
         // ---------- Their own light ----------
 
-        static MaterialPropertyBlock lampBlock; static readonly UnityEngine.Rendering.SphericalHarmonicsL2[] lampOne = new UnityEngine.Rendering.SphericalHarmonicsL2[1]; Renderer[] muleSkin; float muleLitAt;
+        static MaterialPropertyBlock lampBlock; static readonly UnityEngine.Rendering.SphericalHarmonicsL2[] lampOne = new UnityEngine.Rendering.SphericalHarmonicsL2[1]; Renderer[] muleSkin; float muleLitAt, gateLitAt;
         static void LightUp(Renderer[] skin, Vector3 at)
         {
             lampBlock ??= new MaterialPropertyBlock(); lampBlock.Clear(); lampOne[0] = WarLight.At(at); lampBlock.CopySHCoefficientArraysFrom(lampOne);
@@ -142,6 +142,7 @@ namespace PocketPet
                 if (left == 0) break; if (d.Look == null || Time.time < d.LitAt) continue; left--; d.LitAt = Time.time + (Flat(d.Look.transform.position - me).magnitude < 25 ? 0.1f : 0.4f);
                 if (d.Skin == null) { var l = new List<Renderer>(d.Look.GetComponentsInChildren<Renderer>(true)); if (d.Held != null) l.AddRange(d.Held.GetComponentsInChildren<Renderer>(true)); d.Skin = l.ToArray(); } LightUp(d.Skin, d.Look.transform.position);
             }
+            if (mine.Id == "climb" && Time.time > gateLitAt) { gateLitAt = Time.time + 0.1f; for (int i = 0; i <= mine.PitGates; i++) { var at = i < mine.PitGates ? mine.PitGateAt(i) : mine.Floored(mine.P0(62, 0, 113.8f)); if (Flat(at - me).magnitude < 24) LightUp(mine.GateSkin(i), at + Vector3.up * 0.5f + Flat(me - at).normalized * 0.7f); } }
             if (mule != null && Time.time > muleLitAt) { muleLitAt = Time.time + 0.15f; muleSkin ??= mule.Skin; LightUp(muleSkin, mule.transform.position + (muleOn ? Vector3.zero : mule.transform.forward * 0.8f)); }
         }
 

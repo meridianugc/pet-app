@@ -75,6 +75,9 @@ namespace PocketPet
         public void GateBreaks(int i, bool now = false) { var g = climbGates[i]; if (g.Open) return; g.Open = true; g.Flew = now ? 1 : 0; Leaves(g); ClimbEdges(); }
         public void LastGate(float high, float turn) { lastHigh = high; lastGate.position = new Vector3(lastGate.position.x, MineFloor(P(62, 0, 113.8f)) + high, lastGate.position.z); lastWheel.localRotation = Quaternion.Euler(0, 0, turn); bool shut = high < 2.3f; if (shut != lastShut) { lastShut = shut; ClimbEdges(); } }
         public float LastHigh => lastHigh;
+        /// The steel nearest you, to be lit like people are: gate i, or the last one.
+        public Renderer[] GateSkin(int i) { gateSkin ??= new Renderer[climbGates.Count + 1][]; return gateSkin[i] ??= (i < climbGates.Count ? climbGates[i].Root : lastGate).GetComponentsInChildren<Renderer>(true); }
+        Renderer[][] gateSkin;
 
         void ClimbTick(float dt)
         {

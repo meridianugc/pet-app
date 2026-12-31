@@ -111,7 +111,7 @@ namespace PocketPet
         {
             var p = P(x, 0, z); if (Grid.Stand(p, room)) return Floored(p); for (float r = 0.2f; r < 5; r += 0.2f) for (int i = 0; i < 20; i++) { var q = p + Quaternion.Euler(0, i * 18, 0) * Vector3.forward * r; if (Grid.Stand(q, room)) return Floored(q); } return Floored(p);
         }
-        Vector3 Floored(Vector3 p) { p.y = MineFloor(p); return p; }
+        public Vector3 Floored(Vector3 p) { p.y = MineFloor(p); return p; }
 
         void OnDisable() { if (mineEdge != null) Destroy(mineEdge); foreach (var g in climbGates) if (g.Hot != null) Destroy(g.Hot); }
     }
