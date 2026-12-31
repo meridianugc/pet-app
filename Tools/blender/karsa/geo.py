@@ -71,6 +71,10 @@ def cbox(c, s, mat, col, r=(0, 0, 0), ch=.02, small=False, jit=0, rnd=None, shif
                     nj = np.zeros(3); nj[j] = a; nk = np.zeros(3); nk[k] = b; g = [nj, nj, nk, nk]
                     if np.dot(np.cross(p[1] - p[0], p[2] - p[0]), nj + nk) < 0: p, g = p[::-1], g[::-1]
                     T += [[p[0], p[1], p[2]], [p[0], p[2], p[3]]]; N += [[g[0], g[1], g[2]], [g[0], g[2], g[3]]]
+    if ch > .0205:      # the corners themselves, once they're big enough to see through
+        for e in np.array(np.meshgrid((-1, 1), (-1, 1), (-1, 1))).T.reshape(-1, 3):
+            if any(i * 2 + (e[i] > 0) in sk for i in range(3)): continue
+            p = [np.where(np.arange(3) == i, e * s, e * (s - ch)) for i in range(3)]; p = p if np.prod(e) > 0 else p[::-1]; T += [p]; N += [[e / 3 ** .5] * 3]
     T = np.array(T); N = np.array(N)
     if jit and rnd is not None:
         g = np.random.default_rng(rnd.randrange(1 << 30)); key = np.sign(T).astype(int); J = g.normal(0, jit, (3, 3, 3, 3)); T = T + J[key[..., 0] + 1, key[..., 1] + 1, key[..., 2] + 1]
