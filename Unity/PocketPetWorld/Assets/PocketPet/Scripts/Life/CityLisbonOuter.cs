@@ -8,7 +8,7 @@ namespace PocketPet
     /// where the ships left from and where the pastries stayed.
     public partial class Lisbon
     {
-        public static SlopeRail Bica; Abroad.Way bridgeWay, naWay, tramWay, penaWay;
+        public static SlopeRail Bica; Abroad.Way naWay, tramWay, penaWay;
         /// The line of the 28 in the world, with heights, and how far along it every point is.
         public static readonly List<Vector3> Tram28 = new List<Vector3>(); public static readonly List<float> Tram28S = new List<float>(); public static float[] TramStopS = new float[4];
         static readonly Rect SolR = Rect.MinMaxRect(757, -250, 786, -206); float solY;
@@ -45,22 +45,11 @@ namespace PocketPet
             for (int i = 0; i < 5; i++) for (int j = 0; j < 7; j++) { float x = -250 + i * 22, z = 440 + j * 24; if (!NearWay(x, z, 6)) Town.EuroTree(L, G(x, z), Town.EuroPlant.Olive, 5 + (i + j) % 3 * 0.6f); } for (int i = 0; i < 10; i++) Town.EuroSheep(L, G(-300 + i * 41 % 130, 620 + i * 29 % 90), i * 67, i);
             Beyond("Serra de Sintra e o mar", 1700, 80, (x, z) => x < -980 && z > -780 || x < -700 && z > 780 || z < -460 && z > -780 ? -6 : 3 + 5 * (0.5f + 0.5f * Rough(x, z)) + Soft(1000, 1900, z) * (60 + 40 * Rough(x * 0.8f, z * 0.8f)) + Soft(1000, 1600, x) * (34 + 20 * Rough(x, z)) + Soft(-1000, -1700, z) * 30, (x, z, y, sl) => y < -2 ? water : sl > 1 ? rock : y > 40 ? pine : Rough(x * 4, z * 4) > 0.12f ? straw : y > 12 ? pine : dry);
         }
-        readonly List<Rect> built = new List<Rect>(); bool Built(float x, float z) { foreach (var r in built) if (x > r.xMin - 5 && x < r.xMax + 5 && z > r.yMin - 5 && z < r.yMax + 5) return true; return false; }
 
-        /// A solid building that stands at a height of its own, with windows on the sides you ask for and a roof to walk on.
-        Rooftops.Deck Mass(float x0, float z0, float x1, float z1, float Y, float H, Material wall, Material trim, int floors, int sides, float step = 4.6f, bool pointed = false, bool rail = true, Material foot = null)
-        {
-            var k = K((x0 + x1) / 2, (z0 + z1) / 2); B(k, wall, x0, x1, Y, Y + H, z0, z1); if (foot != null) B(k, foot, x0 - 0.15f, x1 + 0.15f, Y - 5, Y + 0.6f, z0 - 0.15f, z1 + 0.15f); Solid(x0, z0, x1, z1); built.Add(Rect.MinMaxRect(x0, z0, x1, z1)); foreach (var (bit, x, z, yaw, len) in new[] { (1, x0, z0, 0f, x1 - x0), (2, x1, z1, 180f, x1 - x0), (4, x0, z1, 90f, z1 - z0), (8, x1, z0, -90f, z1 - z0) }) { var s = new Site(L, P(x, Y, z), yaw); if (rail) Town.EuroBalusters(k, trim, s.W(0, H, 0.3f), s.W(len, H, 0.3f), 0.95f); if ((sides & bit) != 0) Rows(k, s, 0, len, H, wall, trim, floors, step, pointed); else s.Box(k, trim, 0, len, H - 1, H - 0.4f, -0.3f, 0); } return High(x0, z0, x1, z1, Y + H, 0.9f);
-        }
 
         // ---------- The bridge ----------
 
         const float BX = -360;
-        /// A bridge deck that runs north and south, with its rails, its road and its place on the map.
-        void DeckNS(string name, float x, float z0, float z1, float half)
-        {
-            Crossings().Add(Rect.MinMaxRect(x - half, z0, x + half, z1)); var w = L.R(x - half, z0, x + half, z1); L.Dry.Add(w); L.Roads.Add(w); L.Map.Add((w, Shapes.Hex("#D8604A"), 3)); bridgeWay = Road(name, Town.WayStreet, 8, true, x, z0 - 7, x, z1 + 7);
-        }
         /// Everybody thinks it's the one in San Francisco. It was built by people who had practiced on the one in San Francisco's neighbor.
         IEnumerator RedBridge()
         {

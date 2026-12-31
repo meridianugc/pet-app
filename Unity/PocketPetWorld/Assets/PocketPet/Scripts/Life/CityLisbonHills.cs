@@ -24,11 +24,6 @@ namespace PocketPet
 
         // ---------- Alfama ----------
 
-        /// Little houses holding on to a slope wherever a road isn't, the lower ones up to their windows in the hill.
-        IEnumerator Hillside(float x0, float z0, float x1, float z1, string look, int seed, float each = 15)
-        {
-            int n = 0, made = 0; for (float x = x0; x < x1; x += each) for (float z = z0; z < z1; z += each) { n++; float cx = x + (n * 7 % 5 - 2) * 0.6f, cz = z + (n * 11 % 5 - 2) * 0.6f; if (NearWay(cx, cz, 11.6f) || OnPad(cx, cz, 9) || Built(cx, cz)) continue; float a = Height(cx - 6, cz - 6), b = Height(cx + 6, cz - 6), c = Height(cx - 6, cz + 6), d = Height(cx + 6, cz + 6), lo = Mathf.Min(Mathf.Min(a, b), Mathf.Min(c, d)), hi = Mathf.Max(Mathf.Max(a, b), Mathf.Max(c, d)); if (hi - lo > 6.4f) continue; float w = 5.4f + n % 3 * 0.5f, dd = 5.2f + n % 4 * 0.5f; House(cx - w, cz - dd, cx + w, cz + dd, look, 2 + (n * 5 + seed) % 5 / 2, seed + n, 15, -1, false); built.Add(Rect.MinMaxRect(cx - w, cz - dd, cx + w, cz + dd)); if (++made % 5 == 0) yield return null; }
-        }
 
         public static Vector3 FadoStage => S3(472, 0.5f, -354.6f); public static Vector3 LargoMid => S3(446, 0.03f, -402);
         IEnumerator Alfama()
@@ -70,7 +65,6 @@ namespace PocketPet
             yield return null; for (int i = 0; i < 5; i++) { float x = 616 + i * 11; var k = K(x, -276); k.Tube(iron, P(x, y + 0.7f, -276), P(x, y + 0.95f, -278.6f), 0.2f, 9, true, 0.15f); k.Box(oak, P(x, y + 0.4f, -276.2f), new Vector3(0.7f, 0.55f, 1.6f), 0, 1); foreach (int e in new[] { -1, 1 }) k.Tube(iron, P(x + e * 0.36f, y + 0.36f, -276.2f), P(x + e * 0.46f, y + 0.36f, -276.2f), 0.36f, 10); Solid(x - 0.46f, -278, x + 0.46f, -275.4f); } Raise = y; try { Peacock(630, -250, 200, true, M("#1E4E9E", 0.4f), M("#2E8A5A", 0.4f)); Peacock(642, -236, 60, false, M("#1E4E9E", 0.4f), M("#2E8A5A", 0.4f)); Peacock(612, -222, 300, true, M("#1E4E9E", 0.4f), M("#2E8A5A", 0.4f)); Peacock(656, -262, 140, false, white, white); Quiosque(650, -196, 180, "#8E2A34", "VINHO DO PORTO"); } finally { Raise = 0; } Trees(Town.EuroPlant.Umbrella, 10, 586, -200, 602, -214, 640, -214, 660, -226, 584, -226, 640, -268, 662, -250); Trees(Town.EuroPlant.Olive, 6, 630, -232, 616, -254, 654, -210); foreach (var (x, z, yaw) in new[] { (608f, -238f, 0f), (646, -250, 180), (630, -270, 180), (600, -192, 90) }) Town.EuroBenchAt(L, P(x, y + 0.02f, z), yaw, false); foreach (var (x, z, yy) in new[] { (622f, -196f, 180f), (634, -254, 200), (612, -268, 180), (648, -230, 260), (591, -262, 200) }) Someone(x, y + (x == 591 ? 15.02f : 0.03f), z == -262 ? -250 : z, yy); Stroll(620, -184, 620, -240); Stroll(574, -280, 574, -190); { var k = K(664, -200); foreach (var (a, b, c, d, h) in new[] { (656f, -204f, 657f, -188f, 2.2f), (657, -204, 668, -203, 3), (668, -204, 669, -192, 1.2f) }) { B(k, gothic, a, c, y, y + h, b, d); Solid(a, b, c, d); } } yield return null;
         }
         void SquareTower(float x, float z, float r, float h) { float y = Height(x, z); var k = K(x, z); B(k, honey, x - r, x + r, y - 2, y + h, z - r, z + r); B(k, gothic, x - r - 0.25f, x + r + 0.25f, y - 2, y + 1, z - r - 0.25f, z + r + 0.25f); Solid(x - r - 0.2f, z - r - 0.2f, x + r + 0.2f, z + r + 0.2f); for (int f = 0; f < 4; f++) { var q = new Site(L, P(x, y, z), f * 90).In(0, 0, -r); s_Slit(k, q, h * 0.62f); Merlons(k, honey, q.W(-r, h, 0.35f), q.W(r, h, 0.35f), false, 1.1f, 1.5f); } }
-        void s_Slit(Kit k, Site q, float y) { q.Box(k, dark, -0.16f, 0.16f, y, y + 1.6f, -0.03f, 0.02f); q.Box(k, dark, -0.5f, 0.5f, y + 0.7f, y + 0.95f, -0.03f, 0.02f); }
 
         // ---------- The viewpoint at the top of the yellow funicular ----------
 

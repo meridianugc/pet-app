@@ -4,7 +4,7 @@
 # Fails if a scan is missing or found something. Says so, without failing, if scripts changed after a scan.
 cd "$(git rev-parse --show-toplevel)" || exit 1
 bad=0; scripts=Unity/PocketPetWorld/Assets/PocketPet/Scripts
-for f in wallscan/wallscan-report.txt wallscanrooms/taps-report.txt wallscanrooms2/taps-report.txt wallscan{italy,florence,milan,naples,sweden,gothenburg,malmo,copenhagen,norrland,paris,riviera,chamonix,london,edinburgh,inverness,dublin,tokyo,hakone,amsterdam,brussels,bruges,antwerp,berlin,hamburg,munich,garmisch,zurich,zermatt,vienna,salzburg,prague,budapest,warsaw,krakow,newyork,dubai,barcelona,madrid,seville,ibiza,lisbon,west}/wallscan-report.txt; do
+for f in wallscan/wallscan-report.txt wallscanrooms/taps-report.txt wallscanrooms2/taps-report.txt wallscan{italy,florence,milan,naples,sweden,gothenburg,malmo,copenhagen,norrland,paris,riviera,chamonix,london,edinburgh,inverness,dublin,tokyo,hakone,amsterdam,brussels,bruges,antwerp,berlin,hamburg,munich,garmisch,zurich,zermatt,vienna,salzburg,prague,budapest,warsaw,krakow,newyork,dubai,barcelona,madrid,seville,ibiza,lisbon,porto,west}/wallscan-report.txt; do
   p=docs/screens/tours/$f; t=${f%%/*}; report=$(git show "HEAD:$p" 2>/dev/null)
   if [ -z "$report" ]; then echo "::error::$t: no report on this branch, run the tour"; bad=1; continue; fi
   if grep -q '^ALL PASS' <<< "$report"; then echo "$t: passed"; else

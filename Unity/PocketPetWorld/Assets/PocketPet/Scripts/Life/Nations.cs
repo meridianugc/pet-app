@@ -170,6 +170,13 @@ namespace PocketPet
                 Coffee = "Café Bica", Food = "A Bifana", Bar = "Bar Ginjinha", Duty = "Sardinhas & Porto", Lounge = "Sala Tejo",
                 OutsideA = Jet.Luz, OutsideB = Jet.Toro,
             } },
+            new Port { Land = "porto", Name = "Porto Sá Carneiro", Code = "OPO", Style = new Workplace.AirStyle
+            {
+                Name = "AEROPORTO DO PORTO", Code = "OPO", Floor = "#CFCBC2", Accent = "#1E4E8E", Accent2 = "#8E1F24", Wall = "#F2F2EE",
+                Departures = "PARTIDAS", Arrivals = "CHEGADAS", Gates = "PORTAS", Security = "SEGURANÇA", Passport = "CONTROLO DE PASSAPORTES", Baggage = "RECOLHA DE BAGAGEM", Exit = "SAÍDA",
+                Coffee = "Café Cimbalino", Food = "A Francesinha", Bar = "Bar Tawny", Duty = "Porto & Azulejo", Lounge = "Sala Douro",
+                OutsideA = Jet.Luz, OutsideB = Jet.Toro,
+            } },
             new Port { Land = "dubai", Name = "Dubai International", Code = "DXB", Style = new Workplace.AirStyle
             {
                 Name = "DUBAI INTERNATIONAL", Code = "DXB", Floor = "#E4DCCB", Accent = "#C8A24A", Accent2 = "#8E1F2A", Wall = "#F6F1E6",

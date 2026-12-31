@@ -7,7 +7,7 @@ namespace PocketPet
     /// Lisbon: a white city on more hills than it admits to, a river it calls a sea, and a yellow tram that shouldn't fit. The flat part is
     /// here; the bridge, Belém, Alfama and its castle, the giant waves and the palace in the clouds are in CityLisbonOuter.cs and
     /// CityLisbonHills.cs; what moves is in LifeLisbon.cs.
-    public partial class Lisbon : IberCity
+    public partial class Lisbon : LusoCity
     {
         public override string Id => "lisbon"; public override string Name => "Lisbon";
         public override string Language => "Portuguese"; public override string Hello => "Olá, bom dia!"; public override string Thanks => "Obrigado, fixe!";
@@ -32,7 +32,7 @@ namespace PocketPet
         public static Vector3 S3(float x, float y, float z) => new Vector3(OX + x, y, OZ + z);
         const float Low = -4, River0 = -760, River1 = -472, Coast = -720; protected override float WaterY(float x, float z) => Low;
         public const float Alto = 32, Castelo = 48, Pena = 70, Farol = 40, Cristo = 26;
-        Material amarelo, amareloD, azulejo, lioz, pretaP, redB, redP, yelP, granite, asph, straw, telha, pinkP, slate;
+        Material amarelo, amareloD, redB, redP, yelP, pinkP;
 
         static float Rough(float x, float z) => Mathf.Sin(x * 0.012f + z * 0.008f + 3) * 0.5f + Mathf.Sin(x * 0.024f - z * 0.019f) * 0.3f + Mathf.Sin(z * 0.043f + x * 0.013f) * 0.2f;
         static readonly Rect AltoR = Rect.MinMaxRect(-520, -160, -425, -60), CastR = Rect.MinMaxRect(560, -290, 680, -172), PenaR = Rect.MinMaxRect(650, 470, 760, 576), FarolR = Rect.MinMaxRect(-720, 470, -655, 560), CristoR = Rect.MinMaxRect(-680, -880, -600, -820);
@@ -71,27 +71,6 @@ namespace PocketPet
 
         // ---------- What every square here shares ----------
 
-        /// The black and white waves underfoot: laid by hand by men sitting on tiny stools, and lethal in the rain.
-        void Waves(float x0, float z0, float x1, float z1, float y, float each = 5.4f)
-        {
-            K((x0 + x1) / 2, (z0 + z1) / 2).Ground(lioz, L.R(x0, z0, x1, z1), y, 0.6f); for (float z = z0 + each * 0.7f; z < z1 - each * 0.6f; z += each) for (float x = x0; x < x1 - 0.05f; x += 1.6f) { float e = Mathf.Min(x1, x + 1.6f); float S(float q) => z + Mathf.Sin(q * 0.62f) * 1.25f; var k = K((x + e) / 2, z); k.Face(pretaP, P(x, y + 0.014f, S(x) - 0.85f), P(x, y + 0.014f, S(x) + 0.85f), P(e, y + 0.014f, S(e) + 0.85f), P(e, y + 0.014f, S(e) - 0.85f), Vector2.one * 0.6f); }
-        }
-        /// A green cast-iron kiosk with a pointed hat: coffee, ginjinha, gossip.
-        void Quiosque(float x, float z, float yaw, string hex, string name)
-        {
-            var k = K(x, z); var m = M(hex, 0.5f); k.Cyl(m, P(x, 0, z), 1.5f, 1.05f, 8, false); k.Cyl(lioz, P(x, 1.05f, z), 1.72f, 0.07f, 8); for (int i = 0; i < 8; i++) { float a = (i + 0.5f) * Mathf.PI / 4; k.Tube(m, P(x + Mathf.Cos(a) * 1.42f, 1.1f, z + Mathf.Sin(a) * 1.42f), P(x + Mathf.Cos(a) * 1.42f, 2.7f, z + Mathf.Sin(a) * 1.42f), 0.05f, 5); } k.Cyl(warm, P(x, 1.12f, z), 0.7f, 1.5f, 8); Eave(k, m, P(x, 2.7f, z), 1.4f, 2.3f, 8, 0.3f); k.Cyl(m, P(x, 2.7f, z), 2.3f, 0.5f, 8, true, 0.5f, 1.2f); k.Cyl(m, P(x, 3.2f, z), 1.2f, 1.4f, 8, true, 0.5f, 0.1f); Ball(k, gilt, P(x, 4.7f, z), 0.13f, 8, 4); SolidPoly(x, z, 1.6f, 8, 0); var s = At(x, z, yaw); On(s, 0, 2.95f, -2.1f, name, "#F6E8C8", 2.4f, 0.34f);
-            foreach (int e in new[] { -1, 1 }) { var o = s.W(e * 2.6f, 0, -3) - P(0, 0, 0); k.Cyl(iron, P(o.x, 0, o.z), 0.05f, 0.72f, 6); k.Cyl(m, P(o.x, 0.72f, o.z), 0.4f, 0.03f, 12); foreach (int f in new[] { -1, 1 }) { k.Cyl(iron, P(o.x + f * 0.75f, 0, o.z), 0.03f, 0.45f, 5); k.Cyl(m, P(o.x + f * 0.75f, 0.45f, o.z), 0.2f, 0.04f, 8); } SolidPoly(o.x, o.z, 0.4f, 6, 0); } Someone(x + 0.1f, 0.02f, z + 0.1f, yaw + 180);
-        }
-        /// A wing with a walk-through arcade under it: s stands on its left front corner, u along it, v into it.
-        void ArcadeWing(Site s, float len, float deep, float H, Material wall, Material trim, float bay = 4.6f, float walk = 4.6f)
-        {
-            const float Up0 = 6.2f; int n = Mathf.Max(1, Mathf.RoundToInt(len / bay)); float b = len / n; Kit Kk(float u) { var c = s.W(u, 0, 2) - P(0, 0, 0); return K(c.x, c.z); }
-            for (int i = 0; i <= n; i++) { float u = i * b, a0 = Mathf.Max(0, u - 0.75f), a1 = Mathf.Min(len, u + 0.75f); var k = Kk(u); s.Box(k, lioz, a0, a1, 0, Up0, 0, 1.1f); s.Solid(a0, a1, 0, 1.1f); if (i == n) break; ArchCut(k, s, u + b / 2, 3.5f, b / 2 - 0.75f, Up0, 0, 1.1f, trim, 0.9f); s.Box(k, whiteL, u, u + b, Up0 - 0.3f, Up0, 0, walk); s.Box(k, wall, u, u + b, 0, Up0, walk, deep); if (i % 2 == 0) { Opening(k, s.In(0, 0, walk), u + b / 2, 0.04f, 1.9f, 3.4f, true, lioz, i % 4 == 0 ? oak : shade, 0.3f); } else { Opening(k, s.In(0, 0, walk), u + b / 2, 0.9f, 1.7f, 2.4f, false, lioz, warm, 0.3f); } if (i % 3 == 1) { k.Tube(iron, s.W(u + b / 2, Up0 - 0.3f, walk / 2), s.W(u + b / 2, 4.7f, walk / 2), 0.02f, 4); k.Cyl(warm, s.W(u + b / 2, 4.2f, walk / 2), 0.2f, 0.5f, 6, true, 0.5f, 0.28f); } }
-            for (float u = 0; u < len - 0.1f; u += 24) { float e = Mathf.Min(len, u + 24); var k = Kk((u + e) / 2); var q = s.In(0, Up0, 0); q.Box(k, wall, u, e, 0, H - Up0, 0, deep); Rows(k, q, u, e, H - Up0, wall, trim, H > 13 ? 2 : 1, b); Town.EuroLedge(k, lioz, s.W(u, Up0 - 0.2f, 0), s.W(e, Up0 - 0.2f, 0), 0.4f, 0.35f); Town.EuroLedge(k, lioz, s.W(u, H - 0.4f, 0), s.W(e, H - 0.4f, 0), 0.5f, 0.6f); k.Ground(slabG, Bounds(s, u, e, 0, walk), 0.024f, 0.4f); }
-            s.Solid(0, len, walk, deep);
-        }
-        Rect Bounds(Site s, float u0, float u1, float v0, float v1) { var a = s.W(u0, 0, v0) - P(0, 0, 0); var b = s.W(u1, 0, v1) - P(0, 0, 0); return L.R(Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z), Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z)); }
-        Material whiteL => lime2;
 
         // ---------- The square on the river ----------
 
@@ -116,13 +95,6 @@ namespace PocketPet
         void Tukmarks() { TukTuk(-48, -437, 90, "#E8703A"); TukTuk(-43.4f, -437, 90, "#4AA06A"); TukTuk(30, -437, 90, "#2E7AC8"); }
         void k_Lantern(Kit k, Vector3 at) { k.Cyl(lioz, at, 1.5f, 2, 8, false); k.Dome(lioz, at + Vector3.up * 2, 1.7f, 1.2f, 8, 4); k.Tube(iron, at + Vector3.up * 3, at + Vector3.up * 5.4f, 0.05f, 5); }
 
-        /// Three wheels, a canopy and an engine with opinions.
-        void TukTuk(float x, float z, float yaw, string hex) => Town.EuroThing(L, G(x, z), 2.4f, 2.4f, (k, p) => DrawTuk(k, p, yaw, hex));
-        public static void DrawTuk(Kit k, Vector3 p, float yaw, string hex)
-        {
-            var q = Quaternion.Euler(0, yaw, 0); var m = Shapes.Mat(Shapes.Hex(hex), 0.6f); var dk = Shapes.Mat(Shapes.Hex("#22262A"), 0.3f); var cr = Shapes.Mat(Shapes.Hex("#F4F1E8"), 0.2f); void Bx(Material w, float u, float y, float v, float su, float sy, float sv) => k.Box(w, p + q * new Vector3(u, y, v), new Vector3(su, sy, sv), q, Vector2.one, true, true);
-            Bx(m, 0, 0.55f, -0.35f, 1.35f, 0.5f, 1.7f); Bx(m, 0, 0.75f, 0.95f, 0.8f, 0.8f, 0.7f); Bx(cr, 0, 0.92f, -0.75f, 1.15f, 0.26f, 0.5f); Bx(cr, 0, 1.25f, -1.05f, 1.15f, 0.5f, 0.12f); Bx(cr, 0, 0.92f, 0.15f, 0.7f, 0.2f, 0.4f); Bx(m, 0, 1.92f, -0.1f, 1.45f, 0.08f, 2.2f); foreach (int e in new[] { -1, 1 }) { k.Tube(dk, p + q * new Vector3(e * 0.62f, 0.8f, -1.1f), p + q * new Vector3(e * 0.62f, 1.9f, -1.1f), 0.03f, 5); k.Tube(dk, p + q * new Vector3(e * 0.36f, 1.1f, 1.05f), p + q * new Vector3(e * 0.6f, 1.9f, 0.85f), 0.03f, 5); k.Tube(dk, p + q * new Vector3(e * 0.55f, 0.26f, -0.8f), p + q * new Vector3(e * 0.75f, 0.26f, -0.8f), 0.27f, 12); } k.Tube(dk, p + q * new Vector3(-0.07f, 0.26f, 1.15f), p + q * new Vector3(0.07f, 0.26f, 1.15f), 0.27f, 12); k.Tube(cr, p + q * new Vector3(0, 0.85f, 1.3f), p + q * new Vector3(0, 0.85f, 1.36f), 0.13f, 10); k.Tube(dk, p + q * new Vector3(-0.35f, 1.2f, 0.75f), p + q * new Vector3(0.35f, 1.2f, 0.75f), 0.03f, 5);
-        }
 
         /// The arch at the end of the square. Glory on top hands out two crowns, one to Courage and one to Genius, and none to the architect.
         void Arco()
@@ -169,7 +141,7 @@ namespace PocketPet
             { var kf = K(-168, -142); foreach (int a in new[] { -1, 1 }) foreach (int b in new[] { -1, 1 }) B(kf, lioz, -168 + a * 2 - 0.4f, -168 + a * 2 + 0.4f, H, H + 4.6f, -142 + b * 2 - 0.4f, -142 + b * 2 + 0.4f); B(kf, lioz, -170.8f, -165.2f, H + 4.6f, H + 5.2f, -144.8f, -139.2f, true); kf.Dome(lioz, P(-168, H + 5.2f, -142), 2.4f, 1.6f, 10, 4); Spire(kf, lioz, P(-168, H + 6.6f, -142), 0.4f, 0.8f, 2, false); kf.Cyl(lioz, P(-168, H, -142), 1.1f, 0.9f, 8, false); kf.Cyl(water, P(-168, H + 0.8f, -142), 1, 0.02f, 8); Rooftops.Block(deck, OX - 168, OZ - 142, 5, 5); }
             foreach (var (x, z) in new[] { (-186f, -140f), (-150f, -141), (-186, -183), (-152, -183) }) { Town.EuroTree(L, P(x, H, z), Town.EuroPlant.Cherry, 6); Rooftops.Block(deck, OX + x, OZ + z, 0.8f, 0.8f); } foreach (var (x, z) in new[] { (-178f, -182f), (-170, -183), (-162, -182) }) { Town.EuroCafe(L, P(x, H + 0.02f, z), 20, "#2E6E4E", false); Rooftops.Block(deck, OX + x, OZ + z, 1.2f, 1.2f); } foreach (var (x, z, y) in new[] { (-159f, -181f, 200f), (-176, -156, 90), (-144.4f, -150, 90), (-160, -139, 300) }) Someone(x, H + 0.03f, z, y); Ladder(-194.02f, -150, -90, H, deck, 2.2f); yield return null;
         }
-        Material cal2 => lime2; Material sky2 => shade;
+        Material sky2 => shade;
 
         // ---------- The food hall and the pink street ----------
 
