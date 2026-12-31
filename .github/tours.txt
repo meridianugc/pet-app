@@ -1,4 +1,2 @@
 instant
-eyescontrols
-eyes1
-doorcheck
+doorcheck2
