@@ -1,0 +1,820 @@
+    leaving parts out at 1: 4164k and 7827k corners; 1.33: 3075k and 5704k corners; 1.54: 3010k and 5620k corners;
+=== Home: 4610k with every model in full; 3304k triangles in 5108 draws, 2770k in 5172 without shadows
+  up to    30 m:    483k triangles,   299 things,   950.0 dots each
+  up to   100 m:    391k triangles,   788 things,   318.6 dots each
+  up to   300 m:    315k triangles,   796 things,   491.7 dots each
+  up to   800 m:    833k triangles,  1171 things,   166.6 dots each
+  up to  2000 m:    144k triangles,   144 things,    10.8 dots each
+      163k in    6,   556-  681 m,     0.9 dots each: Town/bluff#/bluff#(Clone) : Near Rock#C#A#C
+      101k in    1,     3-    3 m,     1.0 dots each: Mochi/Body/ShibaInu : ShibaInu (coat) Coat
+       96k in    9,   640-  741 m,     3.3 dots each: Town/The Strip #/Chart #.# : kit mesh Chart #.#
+       89k in   33,     0-   13 m,  1029.3 dots each: Near grass/Block : Near grass Blades
+       81k in    5,    54-   55 m,     3.0 dots each: Town/Fresh Basket/Inside : kit mesh Chart #.#
+       76k in    4,   702-  703 m,   271.2 dots each: Town/Buoy line/Chart #.# : kit mesh Chart #.#
+       71k in    1,   653-  653 m,     0.8 dots each: Town/manor/manor(Clone) : Rocks Leaf##F#A#
+       69k in   16,     0-  602 m,   613.4 dots each: Town/I-#/Piers : kit mesh Surf concrete
+       45k in   51,     6-  852 m,   281.2 dots each: Town/Street paint/Paint : Street paint Surf concrete
+       43k in    3,   868-  889 m,     2.0 dots each: Town/Harbor quay and docks/Chart #.# : kit mesh Chart #.#
+       39k in    6,   474-  549 m,    10.3 dots each: Town/Surf Town #/Chart #.# : kit mesh Chart #.#
+       36k in    1,     3-    3 m,     8.9 dots each: You/Body/Casual#_Female : Person_LOD# Real skin_female
+       34k in    4,   806-  831 m,     3.0 dots each: Town/Sunset Pier/Pacific Plunge : kit mesh Lit
+       32k in    3,   789-  801 m,     2.5 dots each: Town/Harbor block/Chart #.# : kit mesh Chart #.#
+       31k in   95,     6-  887 m,   505.8 dots each: Town/Street paint/Paint : Street paint Surf marks
+       31k in   59,    14-  111 m,   154.6 dots each: Town/City shops/Wall parts : kit mesh Chart #.#
+       31k in    1,     3-    3 m,     3.2 dots each: Mochi/Body/ShibaInu : ShibaInu (rounded) Undercoat
+       27k in   38,   209-  557 m,     7.2 dots each: Town/Wild/Grove : Grove # # Trees
+       26k in    2,    86-  170 m,     0.2 dots each: Traffic/ bl-hatch/Body : Body Paint
+       25k in    1,     2-    2 m,   109.0 dots each: Brook Wagon/Body/bl-wagon : Body Paint
+       25k in   15,   698-  830 m,    96.9 dots each: Town/Waves/Swell : Swell Surf sea
+       23k in   34,     0-  543 m,  1473.9 dots each: Town/I-# and I-#/Way I-# North : kit mesh Surf concrete
+       22k in   33,     0-  506 m,  1293.0 dots each: Town/I-# and I-#/Way I-# South : kit mesh Surf concrete
+       19k in    3,    61-   61 m,     6.3 dots each: Town/Bean & Bloom/Inside : kit mesh Chart #.#
+       17k in    6,     0-   15 m,   819.8 dots each: Far grass/Block : Far grass Far blades
+       17k in   88,   113-  268 m,    18.5 dots each: Town/Pine/Grown : Spruce # # Trees
+       17k in    9,    53-   85 m,    62.0 dots each: Town/Main Street things/Main Street furniture : kit mesh Chart #.#
+       17k in    1,   168-  168 m,     0.1 dots each: Traffic/ bl-trail/Body : Body Paint
+       17k in    1,   111-  111 m,     0.1 dots each: Traffic/ bl-suv/Body : Body Paint
+       16k in   35,   438-  667 m,   100.9 dots each: Town/I-#/Way I-# Outer Loop : kit mesh Lit
+       15k in   36,   418-  645 m,   115.8 dots each: Town/I-#/Way I-# Inner Loop : kit mesh Lit
+       15k in    9,    56-   75 m,     6.0 dots each: Town/Pump & Go station/Near : kit mesh Chart #.#
+       15k in    1,   207-  207 m,     0.0 dots each: Traffic/ bl-wagon/Body : Body Paint
+       14k in   30,    33-  550 m,   823.6 dots each: Town/I-# and I-#/Way I-# North : kit mesh Lit
+       13k in   30,    67-  510 m,   534.1 dots each: Town/I-# and I-#/Way I-# South : kit mesh Lit
+       13k in   36,   437-  663 m,   122.5 dots each: Town/I-#/Way I-# Outer Loop : kit mesh Surf concrete
+       13k in    1,   803-  803 m,     0.5 dots each: Town/headland/headland(Clone) : Near Rock#A#C#
+       13k in   36,   417-  638 m,   139.9 dots each: Town/I-#/Way I-# Inner Loop : kit mesh Surf concrete
+       12k in   11,    16-  115 m,   107.0 dots each: Side ladder : Side ladder Lit
+       12k in    3,   228-  236 m,     0.8 dots each: Town/Hedge/Surf grass : kit mesh Surf grass
+       12k in   22,    64-   65 m,     0.1 dots each: Town/Pigeons/Pigeon(Clone) : kit mesh Chart #.#
+       10k in   15,    13-  225 m,    50.2 dots each: Town/Tree/Grown : Linden # # Trees
+       10k in    8,    88-  120 m,   383.0 dots each: Town/Downtown towers/Chart #.# : kit mesh Chart #.#
+        9k in    5,   317-  443 m,    23.9 dots each: Town/Sandline Dunes/Sand : Dunes Surf sand
+        9k in    1,   733-  733 m,     2.6 dots each: Town/Sunset Pier/Pier stands : kit mesh Chart glow
+  throwing shadows: 713k triangles
+       66k in    8,     0-    2 m: Town/I-#/Piers : kit mesh
+       56k in   27,    14-   73 m: Town/City shops/Wall parts : kit mesh
+       36k in    1,     3-    3 m: You/Body/Casual#_Female : Person_LOD#
+       31k in    1,     3-    3 m: Mochi/Body/ShibaInu : ShibaInu (rounded)
+       29k in    4,    14-   68 m: Town/Maple Lane south/Shade : kit mesh
+       27k in    4,    53-   85 m: Town/Main Street things/Main Street furniture : kit mesh
+       25k in    1,     2-    2 m: Brook Wagon/Body/bl-wagon : Body
+       24k in   39,     0-  185 m: Town/I-# and I-#/Way I-# South : kit mesh
+       22k in   31,     0-  190 m: Town/I-# and I-#/Way I-# North : kit mesh
+       19k in    5,    56-   61 m: Town/Pump & Go station/Near : kit mesh
+       17k in    1,   111-  111 m: Traffic/ bl-suv/Body : Body
+       15k in   20,    16-  115 m: Side ladder : Side ladder
+       14k in    4,    64-   71 m: Town/Bean & Bloom/Inside : Person_LOD#
+       13k in    1,    86-   86 m: Traffic/ bl-hatch/Body : Body
+       12k in   22,    64-   65 m: Town/Pigeons/Pigeon(Clone) : kit mesh
+       10k in    2,    88-   95 m: Town/Downtown towers/Shade : kit mesh
+    leaving parts out at 1: 3763k and 7194k corners; 1.33: 3632k and 6941k corners; 1.54: 3574k and 6848k corners;
+=== Main Street: 4491k with every model in full; 3701k triangles in 6581 draws, 2208k in 5694 without shadows
+  up to    30 m:    510k triangles,   310 things,  1101.3 dots each
+  up to   100 m:    375k triangles,   928 things,   443.7 dots each
+  up to   300 m:    899k triangles,   970 things,   146.9 dots each
+  up to   800 m:    860k triangles,  2108 things,   255.2 dots each
+  up to  2000 m:    225k triangles,   362 things,    73.5 dots each
+      121k in   84,     2-  900 m,   117.0 dots each: Town/Street paint/Paint : Street paint Surf concrete
+       97k in   36,     0-   13 m,   968.8 dots each: Near grass/Block : Near grass Blades
+       93k in   62,   378-  798 m,    15.5 dots each: Town/City towers #/Chart #.# : kit mesh Chart #.#
+       91k in   49,   952- 1275 m,     0.9 dots each: Town/Hill trees/Far : Grove # # Trees
+       81k in    5,     2-    4 m,   240.4 dots each: Town/Fresh Basket/Inside : kit mesh Chart #.#
+       76k in    4,   648-  648 m,   271.2 dots each: Town/Buoy line/Chart #.# : kit mesh Chart #.#
+       72k in  152,     2-  976 m,   248.0 dots each: Town/Street paint/Paint : Street paint Surf marks
+       67k in   97,   379-  816 m,    20.5 dots each: Town/City towers #/Surf ashlar : kit mesh Surf ashlar
+       67k in   12,     0-  592 m,   617.9 dots each: Town/I-#/Piers : kit mesh Surf concrete
+       62k in   22,   783-  962 m,    11.5 dots each: Town/River wall/Chart #.# : kit mesh Chart #.#
+       57k in  100,    30-  132 m,    41.8 dots each: Town/City shops/Wall parts : kit mesh Chart #.#
+       39k in    3,    79-  194 m,     0.2 dots each: Traffic/ bl-hatch/Body : Body Paint
+       36k in    1,     3-    3 m,     8.9 dots each: You/Body/Casual#_Female : Person_LOD# Real skin_female
+       36k in   67,     0-  968 m,   922.2 dots each: Town/I-# and I-#/Way I-# North : kit mesh Surf concrete
+       34k in    3,    13-   16 m,    29.5 dots each: Town/Corner Deli/Inside : kit mesh Chart #.#
+       34k in   61,     0-  908 m,   993.5 dots each: Town/I-# and I-#/Way I-# South : kit mesh Surf concrete
+       33k in    4,    31-   32 m,     8.5 dots each: Town/Hearth Bakery/Inside : kit mesh Chart #.#
+       31k in    2,    62-  237 m,     0.4 dots each: Traffic/ bl-luxe/Body : Body Paint
+       30k in   62,    69-  972 m,   360.0 dots each: Town/I-# and I-#/Way I-# North : kit mesh Lit
+       30k in    6,   544-  709 m,   179.0 dots each: Town/Maple International/Airport parts : kit mesh Lit
+       30k in    3,    18-   18 m,    20.7 dots each: Town/Main St Books/Inside : kit mesh Chart #.#
+       28k in    1,   152-  152 m,     0.0 dots each: Town/Kestrel Ridge SUV/Body : Body Paint
+       28k in    1,   158-  158 m,     0.0 dots each: Town/Kaze R-Spec GT/Body : Body Paint
+       28k in    1,   158-  158 m,     0.0 dots each: Town/Ford Mustang Dark Horse/Body : Body Paint
+       28k in    1,   153-  153 m,     0.0 dots each: Town/Arden Luxe/Body : Body Paint
+       27k in   57,    33-  910 m,   438.7 dots each: Town/I-# and I-#/Way I-# South : kit mesh Lit
+       27k in    1,   145-  145 m,     0.1 dots each: Town/Torro Trail/Body : Body Paint
+       26k in    1,   145-  145 m,     0.0 dots each: Town/Hammer V# GT/Body : Body Paint
+       26k in    1,   158-  158 m,     0.0 dots each: Town/Subaru WRX STI/Body : Body Paint
+       26k in    1,   153-  153 m,     0.1 dots each: Town/Torro Hauler/Body : Body Paint
+       25k in    1,   152-  152 m,     0.0 dots each: Town/Brook Wagon/Body : Body Paint
+       25k in    1,   160-  160 m,     0.0 dots each: Town/McLaren #S/Body : Body Paint
+       25k in   16,   307-  728 m,   291.1 dots each: Town/Overpass I-#/Girder :  Surf concrete
+       25k in    1,   155-  155 m,     0.0 dots each: Town/Solis Comet/Body : Body Paint
+       24k in    1,   144-  144 m,     0.1 dots each: Town/Hammer V#/Body : Body Paint
+       23k in    1,   144-  144 m,     0.0 dots each: Town/Vela Sprint/Body : Body Paint
+       23k in    1,   152-  152 m,     0.0 dots each: Town/Vela Hatch GT/Body : Body Paint
+       23k in    1,   159-  159 m,     0.0 dots each: Town/Nissan #Z/Body : Body Paint
+       22k in   30,   163-  918 m,     6.9 dots each: Town/Wild/Grove : Grove # # Trees
+       22k in   10,     1-  120 m,   513.4 dots each: Town/Main Street things/Main Street furniture : kit mesh Chart #.#
+       20k in   18,   790- 1053 m,     3.0 dots each: Town/Edge fences/Edge fence : kit mesh Chart #.#
+       18k in    9,    25-  114 m,   134.3 dots each: Town/Maple Lane south/Chart #.# : kit mesh Chart #.#
+       17k in    1,   144-  144 m,     0.1 dots each: Town/Corsa Spyder/Body : Body Paint
+       17k in    3,   522-  540 m,     1.9 dots each: Town/Service Row/Chart #.# : kit mesh Chart #.#
+       17k in    6,     0-   15 m,   876.4 dots each: Far grass/Block : Far grass Far blades
+  throwing shadows: 724k triangles
+       84k in    1,     2-    2 m: Town/Fresh Basket/Inside : kit mesh
+       66k in    8,     0-    2 m: Town/I-#/Piers : kit mesh
+       53k in   30,    30-   98 m: Town/City shops/Wall parts : kit mesh
+       36k in    1,     3-    3 m: You/Body/Casual#_Female : Person_LOD#
+       31k in    1,    63-   63 m: Mochi/Body/ShibaInu : ShibaInu (rounded)
+       25k in    1,    66-   66 m: Brook Wagon/Body/bl-wagon : Body
+       25k in   39,     0-  163 m: Town/I-# and I-#/Way I-# North : kit mesh
+       22k in   32,     0-  178 m: Town/I-# and I-#/Way I-# South : kit mesh
+       20k in    4,    34-   96 m: Town/Downtown towers/Shade : kit mesh
+       19k in    3,    78-   81 m: Town/Pump & Go station/Near : kit mesh
+       18k in    2,    24-   75 m: Town/Maple Lane south/Shade : kit mesh
+       17k in    3,     1-   79 m: Town/Main Street things/Main Street furniture : kit mesh
+       16k in   23,    37-  144 m: Side ladder : Side ladder
+       15k in    1,    66-   66 m: Traffic/ bl-hauler/Body : Body
+       15k in    1,    62-   62 m: Traffic/ bl-luxe/Body : Body
+       13k in   11,    51-  108 m: Town/City shops/Garden : Flower_#_Group
+    leaving parts out at 1: 1545k and 3092k corners; 1.33: 1484k and 2948k corners; 1.54: 1419k and 2803k corners;
+=== Showroom street: 2422k with every model in full; 1554k triangles in 3335 draws, 1105k in 2866 without shadows
+  up to    30 m:    232k triangles,    79 things,   993.3 dots each
+  up to   100 m:    626k triangles,   244 things,    74.2 dots each
+  up to   300 m:    489k triangles,   298 things,   124.0 dots each
+  up to   800 m:    351k triangles,   569 things,   153.9 dots each
+  up to  2000 m:    136k triangles,   359 things,    59.8 dots each
+      107k in   68,   126- 1077 m,   364.6 dots each: Town/Maple International/Airport parts : kit mesh Lit
+       86k in   32,     0-   13 m,   995.1 dots each: Near grass/Block : Near grass Blades
+       66k in    8,     0-    2 m,   627.1 dots each: Town/I-#/Piers : kit mesh Surf concrete
+       50k in   37,   350- 1273 m,     9.7 dots each: Town/Edge fences/Edge fence : kit mesh Chart #.#
+       36k in    1,     3-    3 m,     8.9 dots each: You/Body/Casual#_Female : Person_LOD# Real skin_female
+       36k in   15,   187-  198 m,    68.8 dots each: Town/Redline Dragway/Grandstand east : kit mesh Lit
+       32k in   26,   401- 1355 m,    72.6 dots each: Town/Pinecrest/Mountains :  Mountain snow
+       30k in    2,   258-  269 m,     0.0 dots each: Town/Maple International/ bl-wagon : Body Paint
+       28k in   15,   229-  235 m,    43.3 dots each: Town/Redline Dragway/Grandstand west : kit mesh Lit
+       28k in    1,   110-  110 m,     0.1 dots each: Dragway regulars/Ford Mustang Dark Horse/Body : Body Paint
+       26k in    1,   779-  779 m,     0.0 dots each: Dragway regulars/Subaru WRX STI/Body : Body Paint
+       26k in    1,   743-  743 m,     0.0 dots each: Dragway regulars/Torro Hauler/Body : Body Paint
+       24k in    1,   105-  105 m,     0.1 dots each: Town/Legends/Audi Sport quattro S# : Body Paint
+       23k in    1,   117-  117 m,     0.1 dots each: Dragway regulars/Vela Sprint/Body : Body Paint
+       23k in    1,   106-  106 m,     0.1 dots each: Town/Legends/Bugatti Chiron : Body Paint
+       23k in    1,    95-   95 m,     0.1 dots each: Town/Legends/Ford GT : Body Paint
+       23k in    1,    78-   78 m,     0.2 dots each: Town/Legends/Ferrari F# : Body Paint
+       23k in    1,   124-  124 m,     0.1 dots each: Dragway regulars/Nissan #Z/Body : Body Paint
+       22k in    1,    96-   96 m,     0.1 dots each: Town/Legends/Lamborghini Aventador SVJ : Body Paint
+       22k in    1,    86-   86 m,     0.2 dots each: Town/Legends/Shelby GT# # : Body Paint
+       22k in    1,    76-   76 m,     0.2 dots each: Town/Legends/Porsche # GT# RS : Body Paint
+       22k in    1,    86-   86 m,     0.2 dots each: Town/Legends/BMW M# GTR : Body Paint
+       22k in    1,    85-   85 m,     0.2 dots each: Town/Legends/Chevrolet Corvette Z# : Body Paint
+       22k in    1,    87-   87 m,     0.2 dots each: Town/Legends/Mitsubishi Lancer Evolution IX : Body Paint
+       22k in    1,    76-   76 m,     0.3 dots each: Town/Legends/Dodge Charger R/T # : Body Paint
+       21k in    1,    87-   87 m,     0.1 dots each: Town/Legends/Lamborghini Countach LP# QV : Body Paint
+       21k in    1,    95-   95 m,     0.1 dots each: Town/Legends/Chevrolet Camaro Z/# # : Body Paint
+       21k in    1,    90-   90 m,     0.2 dots each: Town/Legends/Nissan Skyline GT-R R# : Body Paint
+       20k in    1,   104-  104 m,     0.1 dots each: Town/Legends/Dodge Challenger SRT Demon # : Body Paint
+       20k in    1,   106-  106 m,     0.1 dots each: Town/Legends/Toyota Sprinter Trueno AE# : Body Paint
+       20k in    1,    95-   95 m,     0.1 dots each: Town/Legends/Mercedes-Benz # SL Gullwing : Body Paint
+       20k in    1,    81-   81 m,     0.2 dots each: Town/Legends/Toyota Supra RZ : Body Paint
+       20k in    1,   108-  108 m,     0.1 dots each: Town/Legends/Honda NSX : Body Paint
+       20k in    1,    76-   76 m,     0.2 dots each: Town/Legends/Dodge Viper GTS : Body Paint
+       19k in    1,    78-   78 m,     0.2 dots each: Town/Legends/Nissan Silvia S# : Body Paint
+       19k in    1,    99-   99 m,     0.1 dots each: Town/Legends/Mazda RX-# FD : Body Paint
+       18k in   16,   942- 1069 m,    21.3 dots each: Town/Maple International/Cargo tunnel : kit mesh Lit
+       17k in    6,     0-   14 m,   895.6 dots each: Far grass/Block : Far grass Far blades
+       16k in   20,   506- 1211 m,    17.1 dots each: Town/Edge fences/Edge fence : kit mesh Surf timber
+       15k in    1,    41-   41 m,     1.3 dots each: Traffic/ bl-hauler/Body : Body Paint
+       14k in    1,   105-  105 m,     0.1 dots each: Town/Legends/Shelby Cobra # : Body Paint
+       14k in    1,    97-   97 m,     0.2 dots each: Town/Legends/Honda S# : Body Paint
+       13k in    1,   546-  546 m,     0.0 dots each: Town/Maple International/ bl-hatch : Body Paint
+       10k in   21,   291-  891 m,   108.0 dots each: Town/I-#/Way I-# Inner Loop : kit mesh Lit
+        9k in   20,   299-  888 m,    96.8 dots each: Town/I-#/Way I-# Outer Loop : kit mesh Lit
+  throwing shadows: 333k triangles
+       66k in    8,     0-    2 m: Town/I-#/Piers : kit mesh
+       36k in    1,     3-    3 m: You/Body/Casual#_Female : Person_LOD#
+       28k in    1,   110-  110 m: Dragway regulars/Ford Mustang Dark Horse/Body : Body
+       23k in    1,   117-  117 m: Dragway regulars/Vela Sprint/Body : Body
+       23k in    1,   124-  124 m: Dragway regulars/Nissan #Z/Body : Body
+       19k in    9,   187-  190 m: Town/Redline Dragway/Grandstand east : kit mesh
+       17k in    1,    47-   47 m: Traffic/ bl-trail/Body : Body
+       15k in    1,    41-   41 m: Traffic/ bl-hauler/Body : Body
+        7k in    2,   126-  128 m: Town/Maple International/Airport parts : kit mesh
+        5k in    3,     6-   73 m: Town/I-#/Lamps : kit mesh
+        4k in    1,    43-   43 m: Traffic/ taxi/Body : Body
+        4k in    1,   125-  125 m: Dragway regulars/Nissan #Z/Body : Glass
+        4k in    1,   118-  118 m: Dragway regulars/Vela Sprint/Body : Glass
+        4k in    1,   111-  111 m: Dragway regulars/Ford Mustang Dark Horse/Body : Glass
+        4k in    1,    61-   61 m: Traffic/ van/Body : Body
+        3k in    1,   131-  131 m: Dragway regulars/RALLY KAT/Body : Person_LOD#
+    leaving parts out at 1: 2725k and 5102k corners; 1.33: 2214k and 4194k corners; 1.54: 2672k and 5018k corners;
+=== Maple City: 2408k with every model in full; 2178k triangles in 3953 draws, 1858k in 3973 without shadows
+  up to    30 m:    352k triangles,   200 things,  1230.6 dots each
+  up to   100 m:    242k triangles,   489 things,   508.5 dots each
+  up to   300 m:    318k triangles,   700 things,   545.0 dots each
+  up to   800 m:    567k triangles,  1249 things,   210.8 dots each
+  up to  2000 m:    125k triangles,   462 things,    84.0 dots each
+       95k in   75,     2-  982 m,   218.2 dots each: Town/Street paint/Paint : Street paint Surf concrete
+       84k in   86,     2-  108 m,   105.6 dots each: Town/City shops/City shop #(Clone) : kit mesh Chart #.#
+       82k in   24,     0-  102 m,   736.0 dots each: Town/Street life (#, -#)/Chart #.# : kit mesh Chart #.#
+       78k in   29,     0-   12 m,  1040.3 dots each: Near grass/Block : Near grass Blades
+       76k in    4,   451-  451 m,   271.2 dots each: Town/Buoy line/Chart #.# : kit mesh Chart #.#
+       67k in   12,     0-  693 m,   561.8 dots each: Town/I-#/Piers : kit mesh Surf concrete
+       59k in  154,     2- 1033 m,   406.2 dots each: Town/Street paint/Paint : Street paint Surf marks
+       48k in   16,   331-  520 m,    44.4 dots each: Town/River wall/Chart #.# : kit mesh Chart #.#
+       46k in   33,   274-  434 m,     0.9 dots each: Town/palm#/palm#(Clone) : Near Wood##A#
+       38k in   24,     0-  826 m,   538.9 dots each: Town/City towers #/Chart #.# : kit mesh Chart #.#
+       36k in    1,     3-    3 m,     8.9 dots each: You/Body/Casual#_Female : Person_LOD# Real skin_female
+       36k in   37,   361-  942 m,     2.2 dots each: Town/Wild/Grove : Grove # # Trees
+       32k in    3,   332-  347 m,    11.9 dots each: Town/Harbor block/Chart #.# : kit mesh Chart #.#
+       27k in    3,   272-  286 m,    18.2 dots each: Town/The Strip #/Chart #.# : kit mesh Chart #.#
+       26k in   43,     0- 1078 m,   884.6 dots each: Town/I-# and I-#/Way I-# North : kit mesh Surf concrete
+       25k in   42,     0- 1027 m,   934.1 dots each: Town/I-# and I-#/Way I-# South : kit mesh Surf concrete
+       22k in   47,    35-  204 m,    33.2 dots each: Town/Street life (#, -#)/Street tree : Oak # # Trees
+       22k in   50,    12-  109 m,   335.3 dots each: Town/City shops/Wall parts : kit mesh Chart #.#
+       21k in   25,     2-  811 m,   839.3 dots each: Town/City towers #/Surf ashlar : kit mesh Surf ashlar
+       20k in   23,    11-  236 m,    74.2 dots each: Town/Street life (#, -#)/Street tree : Linden # # Trees
+       18k in   39,   159- 1083 m,   133.1 dots each: Town/I-# and I-#/Way I-# North : kit mesh Lit
+       18k in   39,   141- 1030 m,   177.5 dots each: Town/I-# and I-#/Way I-# South : kit mesh Lit
+       17k in    6,     0-   17 m,   780.7 dots each: Far grass/Block : Far grass Far blades
+       17k in   58,   181- 1020 m,     6.1 dots each: Town/Exit gantry/Beam : RoundedBox Surf painted
+       17k in    1,   229-  229 m,     0.0 dots each: Traffic/ bl-trail/Body : Body Paint
+       15k in    1,   115-  115 m,     0.2 dots each: Traffic/ bl-hauler/Body : Body Paint
+       15k in    1,    16-   16 m,     5.7 dots each: Traffic/ bl-wagon/Body : Body Paint
+       14k in   48,   181-  418 m,     1.7 dots each: Town/Exit gantry/Post : RoundedBox Surf painted
+       14k in   33,   186-  908 m,   148.3 dots each: Town/I-#/Way I-# Inner Loop : kit mesh Lit
+       13k in    1,   194-  194 m,     0.1 dots each: Traffic/ bl-v#/Body : Body Paint
+       13k in    9,     4-  104 m,   398.7 dots each: Town/City shops/Wall parts : kit mesh Surf ashlar
+       12k in   44,     1-  233 m,   448.0 dots each: Town/Street life (#, -#)/City lamps : lamp pattern Chart #.#
+       11k in   25,   205-  933 m,   150.7 dots each: Town/I-#/Way I-# Outer Loop : kit mesh Lit
+       11k in   33,   185-  905 m,   185.6 dots each: Town/I-#/Way I-# Inner Loop : kit mesh Surf concrete
+       11k in   24,   145-  893 m,   235.5 dots each: Town/I-#/Way I-# West : kit mesh Lit
+       11k in   23,   138-  858 m,   245.4 dots each: Town/I-#/Way I-# East : kit mesh Lit
+       11k in    5,    72-   83 m,   153.9 dots each: Side ladder : Side ladder Lit
+       10k in   34,   176- 1055 m,    31.9 dots each: Town/Divider : RoundedBox Surf concrete
+       10k in   27,   205-  931 m,   196.0 dots each: Town/I-#/Way I-# Outer Loop : kit mesh Surf concrete
+        9k in   24,   145-  892 m,   286.5 dots each: Town/I-#/Way I-# West : kit mesh Surf concrete
+        9k in   24,   138-  857 m,   351.1 dots each: Town/I-#/Way I-# East : kit mesh Surf concrete
+        8k in    1,   327-  327 m,    14.3 dots each: Town/Bay Bridge/Towers and cables : kit mesh Chart #.#
+        8k in    2,   643-  650 m,     3.4 dots each: Town/Keystone Construction/Chart #.# : kit mesh Chart #.#
+        7k in    8,    37-   98 m,     0.7 dots each: Town/Signal/Head : RoundedBox Surf painted
+        7k in    2,   117-  119 m,     0.1 dots each: Town/In line #/Body : Person_LOD# Real skin_female_dark
+  throwing shadows: 360k triangles
+       67k in   10,     0-  169 m: Town/I-#/Piers : kit mesh
+       36k in    1,     3-    3 m: You/Body/Casual#_Female : Person_LOD#
+       32k in   30,     4-  101 m: Town/City shops/Wall parts : kit mesh
+       27k in    4,     0-   53 m: Town/City towers #/Shade : kit mesh
+       20k in    9,    22-  126 m: Side ladder : Side ladder
+       17k in    5,   116-  119 m: Town/In line #/Body : Person_LOD#
+       17k in   12,    11-  111 m: Town/Street life (#, -#)/Street tree : Linden # #
+       15k in    1,   115-  115 m: Traffic/ bl-hauler/Body : Body
+       15k in    1,    16-   16 m: Traffic/ bl-wagon/Body : Body
+       15k in   18,    35-  109 m: Town/Street life (#, -#)/Street tree : Oak # #
+       14k in   11,     0-  167 m: Town/I-# and I-#/Way I-# North : kit mesh
+       13k in   11,     0-  146 m: Town/I-# and I-#/Way I-# South : kit mesh
+        6k in    6,     1-   35 m: Town/City shops/City shop #(Clone) : kit mesh
+        6k in    4,     0-    0 m: Town/I-# and I-#/Lamps : kit mesh
+        6k in    3,     6-  110 m: Town/I-#/Lamps : kit mesh
+        5k in    5,    21-   81 m: Town/City block #/Tree : Oak # #
+    leaving parts out at 1: 3107k and 6668k corners; 1.33: 2993k and 6490k corners; 1.54: 2920k and 6363k corners;
+=== Beltway deck: 3660k with every model in full; 2924k triangles in 5235 draws, 2093k in 4602 without shadows
+  up to    30 m:    210k triangles,   100 things,  1662.4 dots each
+  up to   100 m:    164k triangles,   251 things,  1382.5 dots each
+  up to   300 m:    668k triangles,   929 things,   407.8 dots each
+  up to   800 m:   1190k triangles,  2197 things,    98.3 dots each
+  up to  2000 m:    247k triangles,   543 things,    83.8 dots each
+      343k in  241,    21-  440 m,     3.5 dots each: Town/palm#/palm#(Clone) : Near Wood##A#
+      160k in   17,   319-  583 m,     8.7 dots each: Town/The Strip #/Chart #.# : kit mesh Chart #.#
+      111k in   53,    35-  190 m,    25.9 dots each: Town/City shops/Wall parts : kit mesh Chart #.#
+       97k in   77,    22- 1085 m,   132.7 dots each: Town/Street paint/Paint : Street paint Surf concrete
+       88k in   62,   373-  855 m,    13.3 dots each: Town/City towers #/Chart #.# : kit mesh Chart #.#
+       78k in   29,     0-   12 m,  1038.3 dots each: Near grass/Block : Near grass Blades
+       76k in    4,   258-  259 m,   271.2 dots each: Town/Buoy line/Chart #.# : kit mesh Chart #.#
+       69k in   16,     0-  434 m,   709.6 dots each: Town/I-#/Piers : kit mesh Surf concrete
+       62k in   22,   751- 1210 m,    11.1 dots each: Town/River wall/Chart #.# : kit mesh Chart #.#
+       61k in  149,    27- 1154 m,   177.1 dots each: Town/Street paint/Paint : Street paint Surf marks
+       61k in   30,    21-  208 m,   534.4 dots each: Town/Street life (#, -#)/Chart #.# : kit mesh Chart #.#
+       61k in   87,   401-  870 m,    14.7 dots each: Town/City towers #/Surf ashlar : kit mesh Surf ashlar
+       60k in    7,   380-  380 m,    10.5 dots each: Town/Sunset Pier/Pier stands : kit mesh Chart #.#
+       52k in    8,    30-  125 m,   245.0 dots each: Town/Surf Town #/Chart #.# : kit mesh Chart #.#
+       43k in    3,   621-  649 m,     3.7 dots each: Town/Harbor quay and docks/Chart #.# : kit mesh Chart #.#
+       43k in    4,   222-  230 m,    18.8 dots each: Town/Boardwalk shops/Chart #.# : kit mesh Chart #.#
+       36k in    1,     3-    3 m,     8.9 dots each: You/Body/Casual#_Female : Person_LOD# Real skin_female
+       34k in    4,   406-  445 m,     9.8 dots each: Town/Sunset Pier/Pacific Plunge : kit mesh Lit
+       32k in    3,   587-  593 m,     4.4 dots each: Town/Harbor block/Chart #.# : kit mesh Chart #.#
+       26k in   43,    29- 1119 m,   758.8 dots each: Town/I-# and I-#/Way I-# North : kit mesh Surf concrete
+       26k in   43,    18- 1165 m,   778.5 dots each: Town/I-# and I-#/Way I-# South : kit mesh Surf concrete
+       18k in   39,   267- 1123 m,    97.3 dots each: Town/I-# and I-#/Way I-# North : kit mesh Lit
+       18k in   39,   249- 1170 m,   110.8 dots each: Town/I-# and I-#/Way I-# South : kit mesh Lit
+       18k in   19,   124- 1059 m,    10.7 dots each: Town/Wild/Grove : Grove # # Trees
+       18k in   16,   899- 1274 m,     2.2 dots each: Town/Edge fences/Edge fence : kit mesh Chart #.#
+       18k in   10,   260-  460 m,   518.3 dots each: Town/Waves/Swell : Swell Surf sea
+       17k in   82,    44-  189 m,   225.8 dots each: Town/City shops/Wall parts : kit mesh Surf weave
+       17k in    6,     0-   18 m,   792.5 dots each: Far grass/Block : Far grass Far blades
+       17k in   58,    77- 1131 m,     7.0 dots each: Town/Exit gantry/Beam : RoundedBox Surf painted
+       16k in   37,   373-  870 m,    27.0 dots each: Town/City towers #/Surf concrete : kit mesh Surf concrete
+       15k in   36,     1-  843 m,  1490.9 dots each: Town/I-#/Way I-# Outer Loop : kit mesh Lit
+       15k in   35,     8-  916 m,  1495.6 dots each: Town/I-#/Way I-# Inner Loop : kit mesh Lit
+       14k in   27,   320-  683 m,    51.5 dots each: Town/The Strip #/Surf stucco : kit mesh Surf stucco
+       14k in   57,   380-  879 m,    22.4 dots each: Town/City towers #/Surf corrugated : kit mesh Surf corrugated
+       13k in   33,   320-  680 m,    34.6 dots each: Town/The Strip #/Surf plaster : kit mesh Surf plaster
+       13k in   36,     1-  835 m,  1801.3 dots each: Town/I-#/Way I-# Outer Loop : kit mesh Surf concrete
+       13k in   36,     8-  915 m,  2504.3 dots each: Town/I-#/Way I-# Inner Loop : kit mesh Surf concrete
+       12k in    8,   645-  864 m,   131.4 dots each: Town/Overpass I-#/Girder :  Surf concrete
+       12k in    3,   814-  824 m,     2.8 dots each: Town/Quay, cranes and ship/Chart #.# : kit mesh Chart #.#
+       12k in   15,    43-  178 m,     6.4 dots each: Town/City shops/Wall parts : kit mesh Leaf##A#A#A
+       11k in   34,     3-  958 m,  1611.4 dots each: Town/I-#/Way Exit # : kit mesh Lit
+       11k in   38,    36-  296 m,    14.1 dots each: Town/Street life (#, -#)/City lamps : lamp pattern Chart #.#
+       10k in    1,   892-  892 m,     1.6 dots each: Town/Truss bridge/Truss : kit mesh Chart #.#
+        9k in   14,   276-  573 m,    22.5 dots each: Town/Main Beach #/Chart #.# : kit mesh Chart #.#
+        9k in    1,   381-  381 m,     9.2 dots each: Town/Sunset Pier/Pier stands : kit mesh Chart glow
+  throwing shadows: 354k triangles
+       80k in   27,    35-  187 m: Town/City shops/Wall parts : kit mesh
+       75k in    3,    30-  116 m: Town/Surf Town #/Shade : kit mesh
+       42k in    8,     0-   31 m: Town/I-#/Piers : kit mesh
+       36k in    1,     3-    3 m: You/Body/Casual#_Female : Person_LOD#
+       34k in   24,    21-  130 m: Town/palm#/palm#(Clone) : Near
+       14k in   11,    29-  172 m: Town/I-# and I-#/Way I-# North : kit mesh
+       13k in   10,    18-  124 m: Town/I-# and I-#/Way I-# South : kit mesh
+       10k in   35,     8-  163 m: Town/I-#/Way I-# Inner Loop : kit mesh
+        8k in   21,     1-  146 m: Town/I-#/Way I-# Outer Loop : kit mesh
+        6k in    4,     0-  134 m: Town/I-#/Lamps : kit mesh
+        6k in    4,    16-  122 m: Town/I-# and I-#/Lamps : kit mesh
+        5k in   14,     2-   74 m: Town/I-#/Way Exit # : kit mesh
+        3k in    2,   139-  141 m: Town/I-#/Way I-# North : kit mesh
+        2k in    2,   148-  151 m: Town/I-#/Way I-# South : kit mesh
+        2k in    7,    81-  118 m: Side ladder : Side ladder
+        2k in    1,   124-  124 m: Town/Wild/Grove : Grove # #
+    leaving parts out at 1: 2261k and 4007k corners; 1.33: 2172k and 3909k corners; 1.54: 2153k and 3873k corners;
+=== Meadow: 2481k with every model in full; 2178k triangles in 5120 draws, 1752k in 4833 without shadows
+  up to    30 m:    384k triangles,   134 things,   769.0 dots each
+  up to   100 m:     32k triangles,    90 things,  1727.0 dots each
+  up to   300 m:    364k triangles,   356 things,   558.2 dots each
+  up to   800 m:    740k triangles,  2164 things,   126.5 dots each
+  up to  2000 m:    451k triangles,  1246 things,    30.2 dots each
+       89k in   33,     0-   14 m,   941.2 dots each: Near grass/Block : Near grass Blades
+       71k in   80,    78-  902 m,     7.3 dots each: Town/Wild/Grove : Grove # # Trees
+       67k in   12,     0- 1087 m,   615.7 dots each: Town/I-#/Piers : kit mesh Surf concrete
+       63k in   43,    36- 1225 m,   102.6 dots each: Town/Street paint/Paint : Street paint Surf concrete
+       47k in   32,   729- 1119 m,     5.2 dots each: Town/City towers #/Chart #.# : kit mesh Chart #.#
+       40k in   91,    43- 1282 m,    84.3 dots each: Town/Street paint/Paint : Street paint Surf marks
+       37k in   30,   354- 1467 m,    39.1 dots each: Town/Pinecrest/Mountains :  Mountain snow
+       36k in    1,     3-    3 m,     8.9 dots each: You/Body/Casual#_Female : Person_LOD# Real skin_female
+       36k in   15,   201-  204 m,    61.5 dots each: Town/Sidewinder Drift Park/Drift grandstand : kit mesh Lit
+       34k in   16,   525-  765 m,     8.9 dots each: Town/Sandline Dunes/Sand : Dunes Surf sand
+       31k in   57,   134- 1273 m,   385.7 dots each: Town/I-# and I-#/Way I-# North : kit mesh Surf concrete
+       30k in   54,   131- 1234 m,   409.5 dots each: Town/I-# and I-#/Way I-# South : kit mesh Surf concrete
+       28k in   40,   729- 1111 m,     6.4 dots each: Town/City towers #/Surf ashlar : kit mesh Surf ashlar
+       27k in   60,   349- 1287 m,    48.2 dots each: Town/I-#/Way I-# Inner Loop : kit mesh Lit
+       25k in   54,   227- 1279 m,    70.2 dots each: Town/I-# and I-#/Way I-# North : kit mesh Lit
+       23k in   50,   362- 1307 m,    49.9 dots each: Town/I-#/Way I-# Outer Loop : kit mesh Lit
+       23k in   51,   225- 1238 m,    78.0 dots each: Town/I-# and I-#/Way I-# South : kit mesh Lit
+       23k in    1,   283-  283 m,     0.0 dots each: Drift regulars/Vela Sprint/Body : Body Paint
+       23k in    1,   283-  283 m,     0.0 dots each: Drift regulars/Vela Hatch GT/Body : Body Paint
+       22k in    1,    13-   13 m,     5.2 dots each: Town/Legends/Porsche # GT# RS : Body Paint
+       22k in   60,   349- 1280 m,    59.0 dots each: Town/I-#/Way I-# Inner Loop : kit mesh Surf concrete
+       22k in    1,     1-    1 m,   109.0 dots each: Town/Legends/Chevrolet Corvette Z# : Body Paint
+       22k in    1,    13-   13 m,     6.6 dots each: Town/Legends/Dodge Charger R/T # : Body Paint
+       22k in    8,   540-  591 m,     0.8 dots each: Town/Main Street things/Main Street furniture : kit mesh Chart #.#
+       20k in    7,   504-  553 m,     1.4 dots each: Town/Maple Lane south/Chart #.# : kit mesh Chart #.#
+       20k in   53,   362- 1306 m,    59.7 dots each: Town/I-#/Way I-# Outer Loop : kit mesh Surf concrete
+       20k in    1,    10-   10 m,     8.2 dots each: Town/Legends/Dodge Viper GTS : Body Paint
+       18k in   24,   673-  788 m,     2.4 dots each: Town/The Flats/Chart #.# : kit mesh Chart #.#
+       17k in    6,     0-   14 m,   865.3 dots each: Far grass/Block : Far grass Far blades
+       17k in    1,   167-  167 m,     0.1 dots each: Traffic/ bl-trail/Body : Body Paint
+       17k in    1,   216-  216 m,     0.0 dots each: Traffic/ bl-suv/Body : Body Paint
+       16k in    6,   471-  542 m,     1.8 dots each: Town/Maple Lane north/Chart #.# : kit mesh Chart #.#
+       15k in   52,   297-  306 m,     4.3 dots each: Town/Cedar Cottage/Lap : RoundedBox Surf painted
+       15k in    1,   158-  158 m,     0.1 dots each: Traffic/ bl-wagon/Body : Body Paint
+       13k in   46,    57- 1215 m,    17.0 dots each: Town/Exit gantry/Beam : RoundedBox Surf painted
+       13k in    1,   236-  236 m,     0.0 dots each: Traffic/ bl-v#/Body : Body Paint
+       13k in    5,   873- 1018 m,     7.2 dots each: Town/Pinecrest/Mountains : Rock face Surf rock
+       12k in   32,   499-  776 m,    75.5 dots each: Town/I-# West/Way I-# East : kit mesh Lit
+       12k in   54,   677-  799 m,     5.0 dots each: Town/The Flats/Surf concrete : kit mesh Surf concrete
+       11k in   62,   491-  769 m,     2.0 dots each: Town/Pine/Grown : Spruce # # Trees
+       11k in    3,    25- 1049 m,   442.7 dots each: Town/Pinecrest/Snowbanks : Snowbanks Surf snow
+       11k in   12,   256-  320 m,    96.8 dots each: Town/Sidewinder Drift Park/Tire wall : kit mesh Lit
+       10k in   24,   578-  852 m,    54.4 dots each: Town/I-#/Way I-# East : kit mesh Lit
+       10k in    1,    17-   17 m,     1.2 dots each: Town/Legends/Marco : Person_LOD# Real skin_male
+       10k in   39,   546- 1304 m,    32.2 dots each: Town/Pinecrest/Pines : Pines Lit
+  throwing shadows: 206k triangles
+       66k in    8,     0-    2 m: Town/I-#/Piers : kit mesh
+       36k in    1,     3-    3 m: You/Body/Casual#_Female : Person_LOD#
+       17k in    3,    78-  122 m: Town/Wild/Grove : Grove # #
+       10k in    1,    17-   17 m: Town/Legends/Marco : Person_LOD#
+        7k in    2,   131-  132 m: Town/I-# and I-#/Way I-# South : kit mesh
+        7k in    2,   134-  135 m: Town/I-# and I-#/Way I-# North : kit mesh
+        6k in    4,     6-  124 m: Town/I-#/Lamps : kit mesh
+        5k in    7,    61-  122 m: Town/I-#/Way I-# South : kit mesh
+        4k in    3,   142-  150 m: Town/Skyway I-#/Girder : 
+        4k in    6,    89-   92 m: Town/Iron Horse Cycles/Iron Horse walls : kit mesh
+        3k in    1,   139-  139 m: Town/Skyway I-#/Rail posts : 
+        3k in    2,   118-  119 m: Town/I-# and I-#/Lamps : kit mesh
+        3k in   11,    57-  110 m: Town/Exit gantry/Post : RoundedBox
+        3k in    2,   138-  139 m: Town/I-#/Way I-# North : kit mesh
+        3k in    2,   139-  154 m: Town/Skyway I-#/Top rail : 
+        3k in    2,   139-  154 m: Town/Skyway I-#/Parapet : 
+    leaving parts out at 1: 1375k and 2186k corners; 1.33: 1404k and 2229k corners; 1.54: 1382k and 2201k corners;
+=== Highway west: 1441k with every model in full; 1363k triangles in 2892 draws, 1309k in 2850 without shadows
+  up to    30 m:    185k triangles,    63 things,   972.7 dots each
+  up to   100 m:      4k triangles,    15 things,  1429.1 dots each
+  up to   300 m:     40k triangles,    52 things,   258.2 dots each
+  up to   800 m:    644k triangles,  1304 things,    26.0 dots each
+  up to  2000 m:    531k triangles,  1186 things,    33.4 dots each
+      141k in  116,     0- 1424 m,   169.2 dots each: Town/Pinecrest/Mountains :  Mountain snow
+       89k in   33,     0-   13 m,  1029.3 dots each: Near grass/Block : Near grass Blades
+       70k in   25,   573- 1067 m,     0.4 dots each: Town/Pinecrest/Cabin : kit mesh Surf snow
+       52k in  173,    13- 1555 m,   137.1 dots each: Town/Pinecrest/Pines : Pines Lit
+       52k in  167,    13- 1546 m,   133.5 dots each: Town/Pinecrest/Snow on the pines : Snow on the pines Surf snow
+       51k in  125,   574- 1069 m,     1.2 dots each: Town/Pinecrest/Cabin : kit mesh Surf timber
+       36k in    1,     3-    3 m,     8.9 dots each: You/Body/Casual#_Female : Person_LOD# Real skin_female
+       29k in   51,   330- 1222 m,    18.3 dots each: Town/Edge fences/Edge fence : kit mesh Surf timber
+       26k in   30,   552-  920 m,     6.5 dots each: Town/Pinecrest/Avenue banks : kit mesh Surf snow
+       25k in    6,   649-  674 m,     2.0 dots each: Town/Pinecrest/TIMBER LODGE : kit mesh Surf timber
+       20k in   52,   327- 1222 m,    27.6 dots each: Town/Edge fences/Edge fence : kit mesh Chart #.#
+       20k in    3,   579-  600 m,     0.7 dots each: Town/Pinecrest/Town square : kit mesh Chart #.#
+       18k in    1,   649-  649 m,     0.7 dots each: Town/Pinecrest/TIMBER LODGE : kit mesh Surf snow
+       17k in    6,     0-   15 m,   817.5 dots each: Far grass/Block : Far grass Far blades
+       17k in    1,   138-  138 m,     0.1 dots each: Traffic/ bl-suv/Body : Body Paint
+       15k in    1,     4-    4 m,    46.5 dots each: Traffic/ bl-hauler/Body : Body Paint
+       15k in   25,   576- 1070 m,     0.7 dots each: Town/Pinecrest/Cabin : kit mesh Chart #.#
+       14k in   14,   576-  878 m,     0.6 dots each: Town/Pinecrest/A-frame : kit mesh Surf snow
+       12k in   13,   978- 1123 m,     0.3 dots each: Town/Pinecrest/Lift tower : kit mesh Chart #.#
+       11k in    4,     0-  749 m,   642.5 dots each: Town/Pinecrest/Snowbanks : Snowbanks Surf snow
+       11k in    6,   906-  910 m,     0.6 dots each: Town/Pinecrest/SUMMIT SKI RESORT : kit mesh Surf timber
+       11k in   12,   583-  867 m,     6.6 dots each: Town/Pinecrest/Lakeshore banks : kit mesh Surf snow
+       11k in   38,    10- 1547 m,  1161.4 dots each: Town/Pinecrest/Pine trunks : Pine trunks Lit
+       11k in   16,   604-  873 m,     0.9 dots each: Town/Pinecrest/Main Street winter : kit mesh Chart glow
+       11k in    1,   584-  584 m,     0.5 dots each: Town/Pinecrest/Town square : kit mesh Chart glow
+       10k in   47,     6-  991 m,   457.6 dots each: Town/Street paint/Paint : Street paint Surf marks
+       10k in   34,   587-  888 m,     1.7 dots each: Town/Pinecrest/Main Street winter : kit mesh Chart #.#
+       10k in    2,   575-  578 m,     1.8 dots each: Town/Pinecrest/Town square : kit mesh Surf snow
+        9k in   16,   572-  856 m,     4.8 dots each: Town/Pinecrest/Main Street winter : kit mesh Surf snow
+        9k in    1,   652-  652 m,     1.1 dots each: Town/Pinecrest/TIMBER LODGE : kit mesh Chart #.#
+        9k in   31,   259-  359 m,     6.3 dots each: Town/Pinecrest/Snow shed : RoundedBox Surf concrete
+        8k in   12,   565-  829 m,     7.9 dots each: Town/Pinecrest/North Road banks : kit mesh Surf snow
+        8k in    1,   906-  906 m,     0.3 dots each: Town/Pinecrest/SUMMIT SKI RESORT : kit mesh Surf snow
+        7k in   14,   576-  878 m,     1.0 dots each: Town/Pinecrest/A-frame : kit mesh Surf timber
+        7k in   15,   553-  908 m,    83.1 dots each: Town/Street paint/Paint : Street paint Surf concrete
+        7k in    4,   574-  578 m,     1.2 dots each: Town/Pinecrest/Hearthside Inn : kit mesh Surf timber
+        7k in    8,   900-  914 m,     0.2 dots each: Town/Pinecrest/Log deck : kit mesh Surf timber
+        6k in   14,   579-  880 m,     0.7 dots each: Town/Pinecrest/A-frame : kit mesh Chart #.#
+        5k in    5,   837-  840 m,     0.4 dots each: Town/Pinecrest/Alpine Bakery : kit mesh Surf timber
+        5k in    5,   856-  859 m,     0.4 dots each: Town/Pinecrest/Summit Books : kit mesh Surf timber
+        5k in    5,   860-  861 m,     0.4 dots each: Town/Pinecrest/Copper Kettle Fondue : kit mesh Surf timber
+        4k in    5,   667-  671 m,     0.6 dots each: Town/Pinecrest/Trailhead Coffee : kit mesh Surf timber
+        4k in    1,  1049- 1049 m,     0.1 dots each: Town/Prairie Ranch/Hay barn : kit mesh Surf weave
+        4k in   52,   327- 1222 m,   124.9 dots each: Town/Edge fences/Edge fence : kit mesh Lit
+        4k in    1,   709-  709 m,     0.3 dots each: Town/Pinecrest/Pine Cone Diner : kit mesh Surf snow
+  throwing shadows: 62k triangles
+       36k in    1,     3-    3 m: You/Body/Casual#_Female : Person_LOD#
+       15k in    1,     4-    4 m: Traffic/ bl-hauler/Body : Body
+        3k in    2,    11-   59 m: Town/Pinecrest/Fir near : kit mesh
+        1k in    1,     7-    7 m: Traffic/ bl-hauler/Body : Glass
+        0k in    5,    13-   91 m: Town/Pinecrest/Pines : Pines
+        0k in    1,     9-    9 m: Traffic/ bl-hauler/Body : Wheel_FR
+        0k in    1,     9-    9 m: Traffic/ bl-hauler/Body : Wheel_FL
+        0k in    3,    58-   59 m: Town/Pinecrest/Pass signs : RoundedBox
+        0k in    1,    10-   10 m: Traffic/ bl-hauler/Body : HeadLamps
+        0k in    1,    58-   58 m: Town/Sign SPEED LIMIT
+#/Board : RoundedBox
+        0k in    1,    58-   58 m: Town/Sign post : Cylinder
+    leaving parts out at 1: 964k and 1719k corners; 1.33: 1012k and 1789k corners; 1.54: 978k and 1728k corners;
+=== Pinecrest road: 1095k with every model in full; 959k triangles in 1249 draws, 671k in 1171 without shadows
+  up to    30 m:     66k triangles,    21 things,  1132.6 dots each
+  up to   100 m:     35k triangles,    20 things,   274.4 dots each
+  up to   300 m:     98k triangles,   186 things,   231.4 dots each
+  up to   800 m:    312k triangles,   566 things,   131.6 dots each
+  up to  2000 m:    340k triangles,   185 things,    81.3 dots each
+      135k in    5,   898- 1069 m,     0.4 dots each: Town/bluff#/bluff#(Clone) : Near Rock#C#A#C
+       76k in    4,  1002- 1003 m,    75.2 dots each: Town/Buoy line/Chart #.# : kit mesh Chart #.#
+       71k in    1,  1140- 1140 m,     0.3 dots each: Town/manor/manor(Clone) : Rocks Leaf##F#A#
+       68k in   57,     0- 1031 m,   283.2 dots each: Town/Pinecrest/Mountains :  Mountain snow
+       41k in    4,   551-  564 m,   381.3 dots each: Town/I-#/Piers : kit mesh Surf concrete
+       36k in    1,     3-    3 m,     8.9 dots each: You/Body/Casual#_Female : Person_LOD# Real skin_female
+       35k in  103,     0- 1049 m,   366.1 dots each: Town/Pinecrest/Pines : Pines Lit
+       34k in  101,     0- 1006 m,   363.9 dots each: Town/Pinecrest/Snow on the pines : Snow on the pines Surf snow
+       22k in    9,   492-  709 m,    14.2 dots each: Town/Pinecrest/Mountains : Rock face Surf rock
+       17k in    1,   179-  179 m,     0.1 dots each: Traffic/ bl-suv/Body : Body Paint
+       15k in    1,    59-   59 m,     0.7 dots each: Traffic/ bl-hauler/Body : Body Paint
+       13k in    8,  1006- 1313 m,    37.0 dots each: Town/Waves/Swell : Swell Surf sea
+       13k in    1,   950-  950 m,     0.3 dots each: Town/headland/headland(Clone) : Near Rock#A#C#
+       13k in    1,   181-  181 m,     0.1 dots each: Traffic/ bl-hatch/Body : Body Paint
+       12k in    7,    20-   44 m,   110.9 dots each: Town/Pinecrest/Fir near : kit mesh Chart #.#
+       11k in    3,     0-  285 m,   914.6 dots each: Town/Pinecrest/Snowbanks : Snowbanks Surf snow
+       10k in    8,   494-  710 m,    28.0 dots each: Town/Pinecrest/Mountains : Snow on the ledges Surf snow
+        9k in    7,   586-  635 m,     3.0 dots each: Town/Red Mesa Correctional/Red Mesa Correctional : kit mesh Chart #.#
+        7k in   19,     0- 1007 m,  1636.2 dots each: Town/Pinecrest/Pine trunks : Pine trunks Lit
+        5k in    3,   585-  593 m,     4.0 dots each: Town/Red Mesa Truck Stop station/Station : kit mesh Chart #.#
+        4k in    2,   558-  561 m,  1237.9 dots each: Town/I-#/Lamps : kit mesh Lit
+        4k in    1,   178-  178 m,     0.4 dots each: Traffic/ police/Body : Body Paint
+        4k in   15,   211-  301 m,   559.5 dots each: Town/I-# West/Way I-# West : kit mesh Lit
+        4k in   18,   564-  719 m,    68.2 dots each: Town/Red Mesa Correctional/Red Mesa Correctional : kit mesh Surf concrete
+        4k in   13,   221-  306 m,   548.5 dots each: Town/I-# West/Way I-# East : kit mesh Lit
+        4k in   21,     2- 1095 m,  1779.6 dots each: Town/Street paint/Paint : Street paint Surf marks
+        3k in    1,   481-  481 m,     0.3 dots each: Town/Pinecrest/Fire lookout : kit mesh Surf timber
+        3k in    7,   340-  966 m,   280.3 dots each: Town/Street paint/Paint : Street paint Surf concrete
+        3k in    4,   166-  187 m,    20.3 dots each: Town/Pinecrest/Ice rink : kit mesh Chart glow
+        3k in    1,   503-  503 m,     0.8 dots each: Town/Red Mesa/Cabin : kit mesh Surf snow
+        3k in    6,   166-  187 m,    42.9 dots each: Town/Pinecrest/Ice rink : kit mesh Chart #.#
+        2k in    1,   480-  480 m,     3.7 dots each: Town/Pinecrest/Bridal Veil Falls rock : kit mesh Surf concrete
+        2k in    6,   704-  819 m,    45.5 dots each: Town/I-#/Way I-# Outer Loop : kit mesh Lit
+        2k in    6,   698-  796 m,    41.8 dots each: Town/I-#/Way I-# Inner Loop : kit mesh Lit
+        2k in    9,   211-  251 m,   529.7 dots each: Town/I-# West/Way I-# West : kit mesh Surf concrete
+        2k in    3,   463-  539 m,    48.5 dots each: Town/Red Mesa near/Red Mesa bits : kit mesh Surf timber
+        2k in    7,   503-  507 m,     2.8 dots each: Town/Red Mesa/Cabin : kit mesh Surf timber
+        2k in    1,   557-  557 m,     1.2 dots each: Town/Red Mesa/Canyon Motel : kit mesh Surf snow
+        2k in    1,     0-    0 m,  1892.5 dots each: Town/Pinecrest/Road lines : Road lines Surf marks
+        2k in    6,   558-  560 m,     5.1 dots each: Town/Red Mesa/Canyon Motel : kit mesh Surf timber
+        2k in    2,   492-  497 m,     1.8 dots each: Town/Pinecrest/Bridal Veil Falls rock : kit mesh Lit
+        2k in    2,   502-  503 m,     0.7 dots each: Town/Pinecrest/Bridal Veil Falls Trail : kit mesh Lit
+        2k in    6,   524-  538 m,     3.0 dots each: Town/Red Mesa/Mesa General Store : kit mesh Surf timber
+        2k in    1,   179-  179 m,     0.2 dots each: Traffic/ bl-suv/Body : Glass Glass
+        2k in    1,   523-  523 m,     0.9 dots each: Town/Red Mesa/Mesa General Store : kit mesh Surf snow
+  throwing shadows: 84k triangles
+       36k in    1,     3-    3 m: You/Body/Casual#_Female : Person_LOD#
+       19k in   11,    15-   46 m: Town/Pinecrest/Fir near : kit mesh
+       15k in    1,    59-   59 m: Traffic/ bl-hauler/Body : Body
+        5k in    8,   166-  187 m: Town/Pinecrest/Ice rink : kit mesh
+        3k in   10,     0-  170 m: Town/Pinecrest/Pines : Pines
+        1k in    1,    61-   61 m: Traffic/ bl-hauler/Body : Glass
+        0k in    2,     3-    4 m: Town/Pinecrest/Pass signs : RoundedBox
+        0k in    1,    61-   61 m: Traffic/ bl-hauler/Body : Interior
+        0k in    1,    14-   14 m: Town/Sign SPEED LIMIT
+#/Board : RoundedBox
+        0k in    1,    59-   59 m: Traffic/ bl-hauler/Body : BrakeLights
+        0k in    1,    15-   15 m: Town/Sign post : Cylinder
+    leaving parts out at 1: 1331k and 2332k corners; 1.33: 1321k and 2315k corners; 1.54: 1296k and 2272k corners;
+=== Pinecrest street: 1684k with every model in full; 1337k triangles in 3194 draws, 1194k in 3029 without shadows
+  up to    30 m:    101k triangles,    40 things,  1115.6 dots each
+  up to   100 m:     27k triangles,    22 things,  1180.6 dots each
+  up to   300 m:     90k triangles,    77 things,   149.7 dots each
+  up to   800 m:    320k triangles,   650 things,   249.1 dots each
+  up to  2000 m:   1037k triangles,  1770 things,    65.3 dots each
+  up to  9999 m:      0k triangles,     4 things, 65110.1 dots each
+      163k in    6,   954- 1171 m,     0.3 dots each: Town/bluff#/bluff#(Clone) : Near Rock#C#A#C
+       76k in    4,  1057- 1057 m,    71.2 dots each: Town/Buoy line/Chart #.# : kit mesh Chart #.#
+       71k in    1,  1197- 1197 m,     0.2 dots each: Town/manor/manor(Clone) : Rocks Leaf##F#A#
+       67k in   10,   592- 1240 m,   437.2 dots each: Town/I-#/Piers : kit mesh Surf concrete
+       53k in   61,   629- 1163 m,     1.1 dots each: Town/Wild/Grove : Grove # # Trees
+       51k in   41,     2-  781 m,   507.3 dots each: Town/Pinecrest/Mountains :  Mountain snow
+       39k in    6,  1192- 1246 m,     1.8 dots each: Town/Surf Town #/Chart #.# : kit mesh Chart #.#
+       36k in    1,     3-    3 m,     8.9 dots each: You/Body/Casual#_Female : Person_LOD# Real skin_female
+       36k in   15,   894-  895 m,     4.8 dots each: Town/Sidewinder Drift Park/Drift grandstand : kit mesh Lit
+       36k in   15,   884-  890 m,     4.5 dots each: Town/Redline Dragway/Grandstand east : kit mesh Lit
+       34k in   16,   656-  933 m,     6.0 dots each: Town/Sandline Dunes/Sand : Dunes Surf sand
+       33k in    1,     4-    4 m,     5.7 dots each: Traffic/Passer-by/Body : Person_LOD# Real skin_male_dark
+       33k in   16,  1015- 1456 m,   112.1 dots each: Town/Maple International/Airport parts : kit mesh Lit
+       28k in   15,   830-  835 m,     4.1 dots each: Town/Redline Dragway/Grandstand west : kit mesh Lit
+       28k in   19,   483- 1577 m,     5.1 dots each: Town/Edge fences/Edge fence : kit mesh Chart #.#
+       24k in   52,   603- 1259 m,    44.6 dots each: Town/I-#/Way I-# Inner Loop : kit mesh Lit
+       22k in   48,   591- 1179 m,    50.0 dots each: Town/I-#/Way I-# Outer Loop : kit mesh Lit
+       20k in   11,    15-   51 m,   172.1 dots each: Town/Pinecrest/Fir near : kit mesh Chart #.#
+       20k in   54,   602- 1254 m,    54.8 dots each: Town/I-#/Way I-# Inner Loop : kit mesh Surf concrete
+       18k in   48,   591- 1176 m,    61.1 dots each: Town/I-#/Way I-# Outer Loop : kit mesh Surf concrete
+       18k in   10,  1060- 1369 m,    33.8 dots each: Town/Waves/Swell : Swell Surf sea
+       17k in    1,   183-  183 m,     0.1 dots each: Traffic/ bl-suv/Body : Body Paint
+       17k in   21,   938- 1173 m,   209.4 dots each: Town/I-# and I-#/Way I-# South : kit mesh Surf concrete
+       16k in   70,     2- 1353 m,   773.0 dots each: Town/Street paint/Paint : Street paint Surf marks
+       16k in   18,   950- 1149 m,   217.1 dots each: Town/I-# and I-#/Way I-# North : kit mesh Surf concrete
+       15k in    1,   205-  205 m,     0.0 dots each: Traffic/ bl-luxe/Body : Body Paint
+       15k in    1,   182-  182 m,     0.1 dots each: Traffic/ bl-wagon/Body : Body Paint
+       13k in   60,     0-  864 m,  1018.0 dots each: Town/Pinecrest/Snow on the pines : Snow on the pines Surf snow
+       13k in   60,     0-  863 m,  1026.7 dots each: Town/Pinecrest/Pines : Pines Lit
+       13k in   21,     2- 1279 m,   559.0 dots each: Town/Street paint/Paint : Street paint Surf concrete
+       12k in   15,   630-  789 m,    20.9 dots each: Town/Sidewinder Drift Park/Tire wall : kit mesh Lit
+       12k in   32,   298-  978 m,    83.4 dots each: Town/I-# West/Way I-# East : kit mesh Lit
+       11k in   11,   599- 1762 m,  1242.5 dots each: Town/I-#/Lamps : kit mesh Lit
+       11k in    3,    13-  208 m,   865.8 dots each: Town/Pinecrest/Snowbanks : Snowbanks Surf snow
+       11k in    4,  1074- 1115 m,     0.4 dots each: Town/Maple Lane south/Chart #.# : kit mesh Chart #.#
+       10k in    3,   589-  728 m,    13.3 dots each: Town/Pinecrest/Mountains : Rock face Surf rock
+       10k in   24,   264-  911 m,   120.2 dots each: Town/I-# West/Way I-# West : kit mesh Lit
+       10k in   33,   298-  976 m,   104.1 dots each: Town/I-# West/Way I-# East : kit mesh Surf concrete
+       10k in   54,  1038- 1179 m,     0.7 dots each: Town/Pine/Grown : Spruce # # Trees
+       10k in    3,  1081- 1114 m,     0.2 dots each: Town/Main Street things/Main Street furniture : kit mesh Chart #.#
+        9k in   12,   838- 1179 m,     0.9 dots each: Town/Pump & Go station/Station : kit mesh Chart #.#
+        9k in    6,   962-  973 m,    70.7 dots each: Town/Skyway I-#/Girder :  Surf concrete
+        8k in   24,   264-  906 m,   144.8 dots each: Town/I-# West/Way I-# West : kit mesh Surf concrete
+        7k in   18,   938- 1177 m,    23.0 dots each: Town/I-# and I-#/Way I-# South : kit mesh Lit
+        7k in   26,  1054- 1054 m,     0.4 dots each: Town/Cedar Cottage/Lap : RoundedBox Surf painted
+  throwing shadows: 97k triangles
+       36k in    1,     3-    3 m: You/Body/Casual#_Female : Person_LOD#
+       33k in    1,     4-    4 m: Traffic/Passer-by/Body : Person_LOD#
+       20k in   11,    15-   51 m: Town/Pinecrest/Fir near : kit mesh
+        2k in   11,     0-  184 m: Town/Pinecrest/Pines : Pines
+        1k in    1,    22-   22 m: Town/Pinecrest/Lakeshore banks : lamp pattern
+        0k in    3,    60-   65 m: Town/Pinecrest/Pass signs : RoundedBox
+        0k in    2,    47-   57 m: Town/Exit gantry/Post : RoundedBox
+        0k in    1,    52-   52 m: Town/Sign EXIT #  Lakeshore Drive/Board : RoundedBox
+        0k in    1,    47-   47 m: Town/Exit gantry/Beam : RoundedBox
+        0k in    3,     4-   12 m: Town/Sidewalk : 
+        0k in    1,     4-    4 m: Town/Lakeshore Drive : 
+        0k in    1,     2-    2 m: Town/Pine Avenue : 
+    leaving parts out at 1: 2367k and 4441k corners; 1.33: 2292k and 4372k corners; 1.54: 2280k and 4346k corners;
+=== Airport road: 2619k with every model in full; 2379k triangles in 5469 draws, 1790k in 5242 without shadows
+  up to    30 m:    263k triangles,    78 things,  1059.1 dots each
+  up to   100 m:     38k triangles,    42 things,   482.5 dots each
+  up to   300 m:    325k triangles,   459 things,   489.4 dots each
+  up to   800 m:    931k triangles,  2430 things,   204.7 dots each
+  up to  2000 m:    414k triangles,  1302 things,    54.9 dots each
+       98k in   68,   165- 1301 m,    41.3 dots each: Town/Street paint/Paint : Street paint Surf concrete
+       89k in   33,     0-   14 m,   941.2 dots each: Near grass/Block : Near grass Blades
+       68k in   47,   254- 1007 m,    22.1 dots each: Town/City towers #/Chart #.# : kit mesh Chart #.#
+       66k in    8,     0-    2 m,   627.1 dots each: Town/I-#/Piers : kit mesh Surf concrete
+       58k in  128,   169- 1273 m,    54.6 dots each: Town/Street paint/Paint : Street paint Surf marks
+       56k in   68,   250-  941 m,     4.3 dots each: Town/Wild/Grove : Grove # # Trees
+       45k in   15,     0-  108 m,  1584.4 dots each: Town/Maple International/Airport parts : kit mesh Lit
+       45k in   63,   254-  953 m,    32.8 dots each: Town/City towers #/Surf ashlar : kit mesh Surf ashlar
+       36k in    1,     3-    3 m,     8.9 dots each: You/Body/Casual#_Female : Person_LOD# Real skin_female
+       36k in   15,   498-  502 m,    13.3 dots each: Town/Sidewinder Drift Park/Drift grandstand : kit mesh Lit
+       28k in   48,   271-  915 m,   508.2 dots each: Town/I-# and I-#/Way I-# North : kit mesh Surf concrete
+       27k in   46,   259-  890 m,   528.1 dots each: Town/I-# and I-#/Way I-# South : kit mesh Surf concrete
+       25k in   12,   792- 1000 m,     4.6 dots each: Town/Sandline Dunes/Sand : Dunes Surf sand
+       25k in   16,   209-  594 m,   428.5 dots each: Town/Overpass I-#/Girder :  Surf concrete
+       23k in    8,   813- 1074 m,     9.4 dots each: Town/River wall/Chart #.# : kit mesh Chart #.#
+       22k in    8,   705-  717 m,     0.5 dots each: Town/Main Street things/Main Street furniture : kit mesh Chart #.#
+       21k in   45,   474-  916 m,    59.8 dots each: Town/I-# and I-#/Way I-# North : kit mesh Lit
+       20k in    7,   667-  681 m,     0.9 dots each: Town/Maple Lane south/Chart #.# : kit mesh Chart #.#
+       20k in   42,   459-  895 m,    62.8 dots each: Town/I-# and I-#/Way I-# South : kit mesh Lit
+       19k in    4,    89-  145 m,     0.5 dots each: Town/Maple International/ taxi : Body Paint
+       18k in   24,   743-  856 m,     2.0 dots each: Town/The Flats/Chart #.# : kit mesh Chart #.#
+       17k in    6,     0-   14 m,   862.8 dots each: Far grass/Block : Far grass Far blades
+       17k in    1,   417-  417 m,     0.0 dots each: Town/Vacuum car/bl-suv-lo : Body Paint
+       16k in    6,   634-  667 m,     1.1 dots each: Town/Maple Lane north/Chart #.# : kit mesh Chart #.#
+       16k in   39,   645- 1152 m,    39.0 dots each: Town/I-#/Way I-# West : kit mesh Lit
+       15k in   36,   756- 1122 m,    37.0 dots each: Town/I-#/Way I-# East : kit mesh Lit
+       15k in    1,    94-   94 m,     0.3 dots each: Town/Maple International/ bl-hauler : Body Paint
+       15k in    1,   166-  166 m,     0.1 dots each: Town/Road crew/ bl-hauler : Body Paint
+       14k in    4,   207-  570 m,   205.2 dots each: Town/Overpass I-#/Rail posts :  Lit
+       14k in    6,   257-  295 m,    42.0 dots each: Town/Street life (#, #)/Chart #.# : kit mesh Chart #.#
+       13k in   29,   198-  836 m,   517.9 dots each: Town/I-#/Way I-# North : kit mesh Surf concrete
+       13k in   40,   658- 1145 m,    49.0 dots each: Town/I-#/Way I-# West : kit mesh Surf concrete
+       13k in   46,   197- 1187 m,     2.6 dots each: Town/Exit gantry/Beam : RoundedBox Surf painted
+       13k in   11,   785- 1390 m,    24.4 dots each: Town/Pinecrest/Mountains :  Mountain snow
+       13k in   38,   756- 1119 m,    45.6 dots each: Town/I-#/Way I-# East : kit mesh Surf concrete
+       13k in   29,   210-  824 m,   500.1 dots each: Town/I-#/Way I-# South : kit mesh Surf concrete
+       13k in    1,   140-  140 m,     0.1 dots each: Town/Maple International/ bl-sprint : Body Paint
+       13k in    1,   410-  410 m,     0.0 dots each: Town/Vacuum car/bl-hatch-lo : Body Paint
+       13k in   27,   199-  839 m,   239.9 dots each: Town/I-#/Way I-# North : kit mesh Lit
+       13k in   27,   210-  825 m,   226.7 dots each: Town/I-#/Way I-# South : kit mesh Lit
+       12k in   54,   747-  858 m,     4.3 dots each: Town/The Flats/Surf concrete : kit mesh Surf concrete
+       12k in   40,   660-  660 m,     0.0 dots each: Workplace greathall/Bag/Case : RoundedBox Surf painted
+       11k in   62,   683-  902 m,     1.2 dots each: Town/Pine/Grown : Spruce # # Trees
+       11k in   11,   206-  750 m,   389.5 dots each: Town/Overpass I-#/Top rail :  Lit
+       11k in   11,   206-  750 m,   389.9 dots each: Town/Overpass I-#/Parapet :  Surf concrete
+  throwing shadows: 349k triangles
+       66k in    8,     0-    2 m: Town/I-#/Piers : kit mesh
+       59k in   22,     0-  108 m: Town/Maple International/Airport parts : kit mesh
+       36k in    1,     3-    3 m: You/Body/Casual#_Female : Person_LOD#
+       19k in    4,    89-  145 m: Town/Maple International/ taxi : Body
+       15k in    1,    94-   94 m: Town/Maple International/ bl-hauler : Body
+       15k in    1,   166-  166 m: Town/Road crew/ bl-hauler : Body
+       13k in    1,   140-  140 m: Town/Maple International/ bl-sprint : Body
+        7k in    2,   166-  173 m: Town/Road crew/Flagger : Person_LOD#
+        5k in   16,    81-  126 m: Town/Maple International/Way East Departures : kit mesh
+        5k in    4,    91-  147 m: Town/Maple International/ taxi : Wheel_FL
+        5k in    4,    91-  146 m: Town/Maple International/ taxi : Wheel_RL
+        5k in    4,    90-  149 m: Town/Maple International/ taxi : Wheel_FR
+        5k in    4,    89-  147 m: Town/Maple International/ taxi : Wheel_RR
+        4k in    2,     6-   10 m: Town/I-#/Lamps : kit mesh
+        4k in    3,   180-  182 m: Town/Skyway US #/Girder : 
+        4k in    3,   186-  189 m: Town/Skyway SR #/Girder : 
+    leaving parts out at 1: 1053k and 2157k corners; 1.33: 1036k and 2148k corners; 1.54: 1038k and 2159k corners;
+=== Airport road north: 1145k with every model in full; 1080k triangles in 1073 draws, 485k in 831 without shadows
+  up to    30 m:    266k triangles,    78 things,  1076.3 dots each
+  up to   100 m:     50k triangles,    51 things,   583.8 dots each
+  up to   300 m:     79k triangles,   122 things,  1286.0 dots each
+  up to   800 m:     92k triangles,   236 things,   290.5 dots each
+  up to  2000 m:     61k triangles,   146 things,   133.1 dots each
+      107k in   68,     0-  669 m,  1448.5 dots each: Town/Maple International/Airport parts : kit mesh Lit
+       78k in   29,     0-   12 m,  1040.3 dots each: Near grass/Block : Near grass Blades
+       66k in    8,     0-    2 m,   627.1 dots each: Town/I-#/Piers : kit mesh Surf concrete
+       62k in   20,   645- 1144 m,     2.1 dots each: Town/Edge fences/Edge fence : kit mesh Chart #.#
+       36k in    1,     3-    3 m,     8.9 dots each: You/Body/Casual#_Female : Person_LOD# Real skin_female
+       18k in   16,   532-  659 m,    52.3 dots each: Town/Maple International/Cargo tunnel : kit mesh Lit
+       17k in    6,     0-   16 m,   770.8 dots each: Far grass/Block : Far grass Far blades
+       15k in    1,    76-   76 m,     0.3 dots each: Town/Maple International/ bl-wagon : Body Paint
+       13k in    1,    38-   38 m,     1.5 dots each: Town/Maple International/ bl-hatch : Body Paint
+        8k in    1,   141-  141 m,   127.8 dots each: Town/Maple International/Tent roof : kit mesh Lit
+        6k in   17,    74-  913 m,     6.3 dots each: Town/Tree/Grown : Linden # # Trees
+        6k in    8,   774- 1201 m,    93.3 dots each: Town/Pinecrest/Mountains :  Mountain snow
+        5k in   22,   261-  321 m,    29.5 dots each: Town/Maple International/Jet MAPLE AIR : kit mesh Lit
+        5k in   24,   239-  365 m,    28.6 dots each: Town/Maple International/Jet SKYLINE : kit mesh Lit
+        5k in   12,   731-  961 m,    36.6 dots each: Town/I-#/Way I-# Inner Loop : kit mesh Lit
+        5k in   12,   736-  964 m,    36.8 dots each: Town/I-#/Way I-# Outer Loop : kit mesh Lit
+        5k in    5,    21-  587 m,  3166.5 dots each: Town/Maple International/Airport parts : kit mesh Glow
+        4k in    2,     6-   10 m,  2148.8 dots each: Town/I-#/Lamps : kit mesh Lit
+        4k in   12,   731-  954 m,    45.8 dots each: Town/I-#/Way I-# Inner Loop : kit mesh Surf concrete
+        4k in   12,   736-  959 m,    45.9 dots each: Town/I-#/Way I-# Outer Loop : kit mesh Surf concrete
+        4k in    1,   141-  141 m,   232.9 dots each: Town/Maple International/Tent roof inside : kit mesh Glow
+        4k in   15,   176-  876 m,     3.5 dots each: Town/Tree/Grown : Oak # # Trees
+        3k in    5,   545-  659 m,   117.9 dots each: Town/Maple International/Cargo tunnel : kit mesh Glow
+        3k in   20,   645- 1144 m,    34.6 dots each: Town/Edge fences/Edge fence : kit mesh Lit
+        3k in   12,   402-  781 m,     0.0 dots each: Town/Windsock/Cloth # : RoundedBox Surf painted
+        3k in   10,   193-  976 m,     3.0 dots each: Town/Tree/Grown : Birch # # Trees
+        2k in   12,   246-  277 m,    35.6 dots each: Town/Maple International/Jet AURELIA : kit mesh Lit
+        2k in    1,    77-   77 m,     0.8 dots each: Town/Maple International/ bl-wagon : Glass Glass
+        2k in    6,     0-   29 m,  4795.1 dots each: Clumps/Block : Clumps Clumps
+        2k in   18,   826- 1253 m,   305.6 dots each: Town/Northfield/Long runway : kit mesh Glow
+        2k in    1,    39-   39 m,     3.9 dots each: Town/Maple International/ bl-hatch : Glass Glass
+        2k in    6,    47-   99 m,  1970.2 dots each: Town/Maple International/Way West Departures : kit mesh Lit
+        2k in    2,    95-   96 m,  2034.5 dots each: Town/Maple International/Way East Departures : kit mesh Surf concrete
+        2k in    7,    81-  100 m,  2250.5 dots each: Town/Maple International/Way West Departures : kit mesh Surf concrete
+        1k in   26,   265-  758 m,    35.1 dots each: Town/Maple International/Air traffic : kit mesh Lit
+        1k in    2,   532-  597 m,   133.6 dots each: Town/Maple International/Cargo tunnel : kit mesh Surf paving
+        1k in    2,   706-  706 m,     1.0 dots each: Town/Redline Dragway/Tire wall : kit mesh Lit
+        1k in   12,   839- 1254 m,   572.1 dots each: Town/Northfield/Long runway : kit mesh Lit
+        1k in    2,   596-  601 m,   284.7 dots each: Town/Maple International/Cargo tunnel : kit mesh Surf ashlar
+        1k in    1,    80-   80 m,     0.2 dots each: Town/Maple International/ bl-wagon : Wheel_RL Tire
+        1k in    1,    76-   76 m,     0.2 dots each: Town/Maple International/ bl-wagon : Wheel_FR Tire
+        1k in    1,    77-   77 m,     0.2 dots each: Town/Maple International/ bl-wagon : Wheel_FL Tire
+        1k in    1,    79-   79 m,     0.2 dots each: Town/Maple International/ bl-wagon : Wheel_RR Tire
+        0k in    1,    41-   41 m,     1.2 dots each: Town/Maple International/ bl-hatch : Wheel_RR Tire
+        0k in    3,   259-  620 m,  8219.5 dots each: Town/Airport wall : RoundedBox Surf painted
+  throwing shadows: 253k triangles
+       82k in   31,     0-  187 m: Town/Maple International/Airport parts : kit mesh
+       66k in    8,     0-    2 m: Town/I-#/Piers : kit mesh
+       36k in    1,     3-    3 m: You/Body/Casual#_Female : Person_LOD#
+       15k in    1,    76-   76 m: Town/Maple International/ bl-wagon : Body
+       13k in    1,    38-   38 m: Town/Maple International/ bl-hatch : Body
+        8k in    1,   141-  141 m: Town/Maple International/Tent roof : kit mesh
+        4k in    2,     6-   10 m: Town/I-#/Lamps : kit mesh
+        4k in   15,    36-  100 m: Town/Maple International/Way West Departures : kit mesh
+        2k in    1,    77-   77 m: Town/Maple International/ bl-wagon : Glass
+        2k in    1,    39-   39 m: Town/Maple International/ bl-hatch : Glass
+        2k in    2,    95-   96 m: Town/Maple International/Way East Departures : kit mesh
+        1k in    1,    80-   80 m: Town/Maple International/ bl-wagon : Wheel_RL
+        1k in    1,    76-   76 m: Town/Maple International/ bl-wagon : Wheel_FR
+        1k in    1,    77-   77 m: Town/Maple International/ bl-wagon : Wheel_FL
+        1k in    1,    79-   79 m: Town/Maple International/ bl-wagon : Wheel_RR
+        0k in    1,    74-   74 m: Town/Tree/Grown : Linden # #
+    leaving parts out at 1: 2078k and 4001k corners; 1.33: 2019k and 3870k corners; 1.54: 1970k and 3769k corners;
+=== Raised highway: 2585k with every model in full; 2080k triangles in 5776 draws, 1987k in 5586 without shadows
+  up to    30 m:     68k triangles,    42 things,  2619.0 dots each
+  up to   100 m:     13k triangles,    30 things,  2847.7 dots each
+  up to   300 m:    178k triangles,   224 things,   717.5 dots each
+  up to   800 m:   1098k triangles,  1951 things,   115.9 dots each
+  up to  2000 m:   1117k triangles,  2559 things,    42.2 dots each
+  up to  9999 m:      0k triangles,     3 things, 66385.7 dots each
+      103k in   67,   743- 1423 m,   103.0 dots each: Town/Maple International/Airport parts : kit mesh Lit
+       76k in    4,   704-  705 m,   119.7 dots each: Town/Buoy line/Chart #.# : kit mesh Chart #.#
+       75k in   89,   213- 1109 m,     3.0 dots each: Town/Wild/Grove : Grove # # Trees
+       73k in   12,   739-  917 m,     3.9 dots each: Town/Surf Town #/Chart #.# : kit mesh Chart #.#
+       71k in    1,   774-  774 m,     0.5 dots each: Town/manor/manor(Clone) : Rocks Leaf##F#A#
+       71k in   68,   232- 1171 m,    29.7 dots each: Town/Street paint/Paint : Street paint Surf concrete
+       68k in   14,   170- 1172 m,   557.3 dots each: Town/I-#/Piers : kit mesh Surf concrete
+       63k in    7,  1097- 1143 m,     1.3 dots each: Town/The Strip #/Chart #.# : kit mesh Chart #.#
+       63k in   42,   974- 1188 m,     4.5 dots each: Town/City towers #/Chart #.# : kit mesh Chart #.#
+       55k in    2,   691-  730 m,     0.6 dots each: Town/bluff#/bluff#(Clone) : Near Rock#C#A#C
+       46k in  129,   237- 1202 m,    27.8 dots each: Town/Street paint/Paint : Street paint Surf marks
+       43k in    4,  1023- 1032 m,     1.3 dots each: Town/Boardwalk shops/Chart #.# : kit mesh Chart #.#
+       41k in   56,   975- 1206 m,     6.4 dots each: Town/City towers #/Surf ashlar : kit mesh Surf ashlar
+       36k in    1,     3-    3 m,     8.9 dots each: You/Body/Casual#_Female : Person_LOD# Real skin_female
+       36k in   15,   506-  509 m,    13.9 dots each: Town/Sidewinder Drift Park/Drift grandstand : kit mesh Lit
+       34k in   16,   199-  474 m,    32.5 dots each: Town/Sandline Dunes/Sand : Dunes Surf sand
+       34k in    4,  1189- 1234 m,     1.5 dots each: Town/Sunset Pier/Pacific Plunge : kit mesh Lit
+       29k in   51,   563- 1137 m,   233.3 dots each: Town/I-# and I-#/Way I-# North : kit mesh Surf concrete
+       29k in   51,   541- 1079 m,   239.4 dots each: Town/I-# and I-#/Way I-# South : kit mesh Surf concrete
+       23k in    1,   421-  421 m,     0.0 dots each: Drift regulars/Vela Sprint/Body : Body Paint
+       23k in    1,   420-  420 m,     0.0 dots each: Drift regulars/Vela Hatch GT/Body : Body Paint
+       23k in    1,   532-  532 m,     0.0 dots each: Drift regulars/Nissan #Z/Body : Body Paint
+       22k in   48,   563- 1140 m,    42.5 dots each: Town/I-# and I-#/Way I-# North : kit mesh Lit
+       22k in   48,   541- 1081 m,    43.8 dots each: Town/I-# and I-#/Way I-# South : kit mesh Lit
+       22k in    8,   638-  770 m,     0.5 dots each: Town/Main Street things/Main Street furniture : kit mesh Chart #.#
+       20k in    7,   636-  758 m,     0.8 dots each: Town/Maple Lane south/Chart #.# : kit mesh Chart #.#
+       20k in   45,   180- 1123 m,   213.2 dots each: Town/I-#/Way I-# Inner Loop : kit mesh Lit
+       19k in   42,   168- 1190 m,   236.6 dots each: Town/I-#/Way I-# Outer Loop : kit mesh Lit
+       18k in   12,   931- 1078 m,    77.2 dots each: Town/Overpass I-#/Girder :  Surf concrete
+       18k in   24,   862-  956 m,     1.5 dots each: Town/The Flats/Chart #.# : kit mesh Chart #.#
+       18k in   10,   893- 1252 m,    50.2 dots each: Town/Waves/Swell : Swell Surf sea
+       17k in    3,  1083- 1092 m,     0.5 dots each: Town/Service Row/Chart #.# : kit mesh Chart #.#
+       16k in    6,   633-  761 m,     0.9 dots each: Town/Maple Lane north/Chart #.# : kit mesh Chart #.#
+       16k in   20,   852- 1266 m,     3.0 dots each: Town/Main Beach #/Chart #.# : kit mesh Chart #.#
+       16k in   45,   180- 1120 m,   260.8 dots each: Town/I-#/Way I-# Inner Loop : kit mesh Surf concrete
+       15k in   42,   168- 1187 m,   291.9 dots each: Town/I-#/Way I-# Outer Loop : kit mesh Surf concrete
+       14k in   34,   623-  959 m,   174.8 dots each: Town/I-#/Way I-# North : kit mesh Surf concrete
+       14k in   33,   730-  965 m,    34.5 dots each: Town/I-#/Way I-# North : kit mesh Lit
+       14k in   33,   712- 1031 m,    35.1 dots each: Town/I-#/Way I-# South : kit mesh Lit
+       14k in   34,   605- 1022 m,   179.5 dots each: Town/I-#/Way I-# South : kit mesh Surf concrete
+       14k in   18,   494-  998 m,     2.0 dots each: Town/Pump & Go station/Station : kit mesh Chart #.#
+       13k in    1,   236-  236 m,     0.1 dots each: Traffic/ bl-sprint/Body : Body Paint
+       13k in    1,   238-  238 m,     0.0 dots each: Traffic/ bl-hatch/Body : Body Paint
+       12k in   42,   519- 1118 m,     1.4 dots each: Town/Exit gantry/Beam : RoundedBox Surf painted
+       12k in   54,   862-  960 m,     3.2 dots each: Town/The Flats/Surf concrete : kit mesh Surf concrete
+  throwing shadows: 153k triangles
+       66k in    8,   170-  184 m: Town/I-#/Piers : kit mesh
+       36k in    1,     3-    3 m: You/Body/Casual#_Female : Person_LOD#
+        7k in   21,     1-  176 m: Town/I-# West/Way I-# West : kit mesh
+        7k in   21,     4-  140 m: Town/I-# West/Way I-# East : kit mesh
+        7k in   21,   168-  188 m: Town/I-#/Way I-# Outer Loop : kit mesh
+        6k in    4,   176-  179 m: Town/I-#/Lamps : kit mesh
+        5k in   13,   180-  188 m: Town/I-#/Way I-# Inner Loop : kit mesh
+        4k in   14,    37-  153 m: Town/I-# West/Way I-# to I-# South : kit mesh
+        4k in   14,    30-  146 m: Town/I-# West/Way I-# to I-# West : kit mesh
+        2k in    8,    63-  177 m: Town/Pinecrest/Pines : Pines
+        1k in    8,   159-  169 m: Town/I-# West/Piers : kit mesh
+        1k in    6,     0-    5 m: Town/I-# West/Tunnel : kit mesh
+        0k in    1,     9-    9 m: Town/I-# West/Sign GRANITE PASS TUNNEL : RoundedBox
+        0k in    2,   124-  143 m: Town/I-# West/Lamps : kit mesh
+        0k in    3,     0-   11 m: Town/I-# West/Tunnel portal : kit mesh
+        0k in    4,   187-  189 m: Town/Town lawn/Town lawn : 
+Threshold 1
+DONE

@@ -123,7 +123,7 @@ namespace PocketPet
             Show(mainImg, letGo || cabin || big && !fistsOn && !BigTaken);
             NearTick(big && !fistsOn && !BigTaken && You.Current == null && !Hud.OnBike);
 
-            bool armed = combatUi.gameObject.activeSelf && !gunOut && !fistsOn;
+            bool armed = combatUi.gameObject.activeSelf && !gunOut && !fistsOn && !lakeNoGun;
             Show(gunImg, armed);
             if (armed)
             {
@@ -153,7 +153,7 @@ namespace PocketPet
         void CornerTick(bool feet)
         {
             bool drive = InCar && Dash.Showing && !Dash.Racing;
-            Dash.ShowMap(feet || drive);
+            Dash.ShowMap((feet || drive) && worldUi == null);
             if (!feet && !drive) return;
             if (feet) Dash.MapAt(MapMe, Rig.Yaw, You.transform.eulerAngles.y, 1.5f);
             Dash.Health(Save.hp / 100f, Save.armorKind > 0 ? Save.armor / Arms.Armor[Save.armorKind].max : 0);

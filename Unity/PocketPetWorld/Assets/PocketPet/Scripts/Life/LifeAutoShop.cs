@@ -28,7 +28,7 @@ namespace PocketPet
                 case "bl-charger": case "bl-gt500": case "bl-camaro69": case "bl-demon": case "bl-viper": case "bl-c8": case "bl-fordgt": case "bl-cobra": return "muscle";
                 case "bl-gt3rs": case "bl-m3": case "bl-300sl": case "bl-quattro": case "bl-f40": case "bl-countach": case "bl-svj": case "bl-chiron": return "euro";
                 case "bl-hauler": case "bl-trail": case "bl-suv": return "truck";
-                default: return "generic";
+                default: return Car.OfKit(kit)?.Shop ?? "generic";
             }
         }
 

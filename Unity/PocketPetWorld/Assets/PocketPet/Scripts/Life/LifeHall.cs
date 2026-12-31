@@ -286,7 +286,7 @@ namespace PocketPet
             You.ResetAll(); You.Drive(Vector3.zero);
             int from = w.SummitZone(You.transform.position);
             var stand = Flat(w.St["lift" + from].Stand);
-            Sfx("ui_click_002", 0.4f);
+            Hud.SetGameUi(true); Sfx("ui_click_002", 0.4f); AirSounds.Under("lift_doors", 0.5f);
             for (float t = 0; t < 0.7f; t += Time.deltaTime) { w.LiftDoors(from, t / 0.7f); yield return null; }
             You.StepTo(stand + Vector3.forward * 1.9f);
             float wait = 0; while (You.Moving && wait < 3) { wait += Time.deltaTime; yield return null; }
@@ -295,8 +295,10 @@ namespace PocketPet
             // The same cab on the other floor: you're standing in it when the doors open again.
             var to = Flat(w.St["lift" + zone].Stand);
             You.Place(to + Vector3.forward * 1.9f, 180); Rig.Yaw = 180; Rig.Snap();
-            yield return new WaitForSeconds(1.2f);
-            Sfx("ui_confirmation_002", 0.35f);
+            bool up = zone > from; const float ride = 2.8f;
+            for (float t = 0; t < ride; t += Time.deltaTime) { RideLabel(true, Workplace.SummitFloor(t < ride / 2 ? from : zone), up); AirSounds.Ride("lift", 0.1f + 0.5f * Mathf.Sin(t / ride * Mathf.PI)); yield return null; }
+            AirSounds.Ride("lift", 0); RideLabel(false, 0, up); Hud.SetGameUi(false);
+            Sfx("ui_confirmation_002", 0.35f); AirSounds.Under("lift_doors", 0.5f);
             for (float t = 0; t < 0.7f; t += Time.deltaTime) { w.LiftDoors(zone, t / 0.7f); yield return null; }
             You.StepTo(to - Vector3.forward * 0.6f);
             wait = 0; while (You.Moving && wait < 3) { wait += Time.deltaTime; yield return null; }

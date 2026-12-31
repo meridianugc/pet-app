@@ -362,10 +362,10 @@ namespace PocketPet
             if (n == 2)
             {
                 // The elevator up the control tower, at the east end.
-                k.Box(main, P(131.5f, 1.8f, 15), V(0.7f, 3.6f, 4.6f), 0, 0.5f); k.Box(steel, P(131.1f, 1.3f, 15), V(0.1f, 2.6f, 2.6f), 0, 0.5f); k.Box(dark, P(131.04f, 1.3f, 15), V(0.05f, 2.6f, 0.05f), 0, 0.5f); k.Box(glow, P(131.08f, 2.75f, 15), V(0.08f, 0.1f, 2.7f), 0, 0.5f);
-                Sign(P(131.0f, 4.1f, 15), 270, "CONTROL TOWER TOURS", ConMain[n], 5.4f, 0.8f);
-                var tg = Group("Tower elevator", V(131.2f, 0, 15)); var tb = tg.AddComponent<BoxCollider>(); tb.center = V(0, 1.4f, 0); tb.size = V(0.8f, 2.8f, 3.2f);
-                TowerDoor = MakeThing(tg, "towerlift", "Control tower elevator", V(129.6f, 0, 15), 90);
+                TowerLift = HomeLift.Booth(root, P(129.85f, 0, 15), 0, main, 3.7f, 2.08f); Grid.Block(HouseGrid.ToCell(P(130.5f, 0, 14.5f))); Grid.Block(HouseGrid.ToCell(P(130.5f, 0, 15.5f))); Grid.Block(HouseGrid.ToCell(P(131.5f, 0, 14.5f))); Grid.Block(HouseGrid.ToCell(P(131.5f, 0, 15.5f)));
+                Sign(P(129.8f, 3.25f, 15), 270, "CONTROL TOWER", "#1C2A44", 1.9f, 0.45f);
+                var tg = Group("Tower elevator", V(129.9f, 0, 15)); var tb = tg.AddComponent<BoxCollider>(); tb.center = V(0, 1.3f, 0); tb.size = V(0.4f, 2.6f, 2.0f);
+                TowerDoor = MakeThing(tg, "towerlift", "Control tower elevator", V(128.6f, 0, 15), 90);
             }
             string[] folk = { "Casual2_Female", "Suit_Male", "Casual_Male", "Casual3_Female", "Suit_Female", "Casual2_Male" };
             var lanes = new[] { (V(6, 0, 12), V(56, 0, 12)), (V(58, 0, 18), V(8, 0, 18)), (V(76, 0, 12), V(126, 0, 12)), (V(126, 0, 18), V(76, 0, 18)), (V(12, 0, 14), V(48, 0, 14)), (V(120, 0, 16), V(86, 0, 16)), (V(60, 0, 19.3f), V(74, 0, 19.3f)) };

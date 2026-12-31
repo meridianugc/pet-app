@@ -359,14 +359,7 @@ namespace PocketPet
             views.Add(this);
             var shaft = ParkingGarage.Shaft;
             float w = shaft.width - 0.5f, d = shaft.height - 0.5f;
-            var glass = new Material(Shapes.Mat(Shapes.Hex("#CFE6F2"), 0.95f)) { color = new Color(0.81f, 0.9f, 0.95f, 0.16f) };
-            if (glass.HasProperty("_Surface"))
-            {
-                glass.SetFloat("_Surface", 1); glass.SetOverrideTag("RenderType", "Transparent"); glass.renderQueue = 3000;
-                glass.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha); glass.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-                glass.SetInt("_ZWrite", 0); glass.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            }
-            var steel = Shapes.Mat(Shapes.Hex("#B9C0CA"), 0.7f);
+            var glass = Town.Fit.HouseGlass;
             var dark = Shapes.Mat(Shapes.Hex("#2A2E36"), 0.5f);
 
             // The shaft's glass: the street side and both flanks, all the way up.
@@ -380,25 +373,18 @@ namespace PocketPet
                 p.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
 
-            cab = new GameObject("Elevator cab").transform;
-            cab.SetParent(transform, false);
+            // The same glass cab as the towers have, its doorway toward the cars. The doors are the landings' own.
+            cab = Town.GlassCab(transform, "Elevator cab", w, d, 2.7f, 0.86f, false);
+            cab.localRotation = Quaternion.Euler(0, 180, 0);
             cab.position = g.LiftCab;
-            Shapes.Box(cab, new Vector3(0, -0.06f, 0), new Vector3(w, 0.12f, d), dark, "Floor");
-            Shapes.Box(cab, new Vector3(0, 2.62f, 0), new Vector3(w, 0.12f, d), steel, "Roof");
-            Shapes.Box(cab, new Vector3(0, 2.54f, 0), new Vector3(w * 0.7f, 0.03f, d * 0.7f), Shapes.Glow(Shapes.Hex("#FFF6E2")), "Cab light");
-            foreach (var x in new[] { -w / 2 + 0.05f, w / 2 - 0.05f })
-            {
-                foreach (var z in new[] { -d / 2 + 0.05f, d / 2 - 0.05f }) Shapes.Box(cab, new Vector3(x, 1.28f, z), new Vector3(0.08f, 2.6f, 0.08f), steel, "Post");
-                Shapes.Box(cab, new Vector3(x, 1.0f, 0), new Vector3(0.05f, 0.06f, d - 0.1f), steel, "Handrail");
-            }
-            Shapes.Box(cab, new Vector3(0, 1.0f, -d / 2 + 0.05f), new Vector3(w - 0.1f, 0.06f, 0.05f), steel, "Handrail");
 
+            Transform Leaf(Vector3 at) { var t = new GameObject("Elevator door").transform; t.SetParent(transform, false); t.position = at; var k = new Kit(); Town.CabLeaf(k, Vector3.down * 1.24f, 0.866f, 2.45f); k.Build(t, "Leaf", false, true); return t; }
             int n = g.Levels;
             left = new Transform[n]; right = new Transform[n]; open = new float[n];
             for (int l = 0; l < n; l++)
             {
-                left[l] = Shapes.Box(transform, g.World(21.36f, l * ParkingGarage.H + 1.24f, shaft.yMax - 0.04f), new Vector3(0.86f, 2.46f, 0.06f), steel, "Elevator door").transform;
-                right[l] = Shapes.Box(transform, g.World(22.64f, l * ParkingGarage.H + 1.24f, shaft.yMax - 0.04f), new Vector3(0.86f, 2.46f, 0.06f), steel, "Elevator door").transform;
+                left[l] = Leaf(g.World(21.57f, l * ParkingGarage.H + 1.24f, shaft.yMax - 0.04f));
+                right[l] = Leaf(g.World(22.43f, l * ParkingGarage.H + 1.24f, shaft.yMax - 0.04f));
             }
 
             // Two short striped arms at each gate, one from each side.

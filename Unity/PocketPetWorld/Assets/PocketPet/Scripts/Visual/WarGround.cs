@@ -115,29 +115,47 @@ namespace PocketPet
         public static readonly Color Haze = new Color(0.62f, 0.50f, 0.37f);
         static float flashUntil, near, far; static bool corners; static Color flash;
 
-        public static void Begin()
+        /// The same street with the sun gone: a low moon where the sun stood, a few fires, and whatever you carry.
+        public static bool Night { get; private set; }
+        static readonly Color MoonColor = new Color(0.55f, 0.72f, 1); static readonly Color Dark = new Color(0.010f, 0.014f, 0.024f);
+        static readonly int LampAt = Shader.PropertyToID("_WarLamps"), LampColor = Shader.PropertyToID("_WarLampColor"), TorchWay = Shader.PropertyToID("_WarTorchWay");
+        static readonly Vector4[] lampAt = new Vector4[4], lampColor = new Vector4[4]; static int lamps;
+        /// How bright the moon and the sky are for people, who are lit the ordinary way.
+        static Color Dim(Color c) => new Color(c.r * 0.036f, c.g * 0.048f, c.b * 0.078f);
+
+        /// A fire in the street, seen at night only.
+        public static void Lamp(Vector3 at, float reach, Color color) { if (lamps >= 4) return; lampAt[lamps] = new Vector4(at.x, at.y, at.z, 1 / (reach * reach)); lampColor[lamps++] = color; }
+
+        public static void Begin(bool night = false)
         {
-            if (On) return; On = true; near = RenderSettings.fogStartDistance; far = RenderSettings.fogEndDistance;
+            if (On) return; On = true; Night = night; lamps = 0; for (int i = 0; i < 4; i++) lampAt[i] = lampColor[i] = Vector4.zero; near = RenderSettings.fogStartDistance; far = RenderSettings.fogEndDistance;
             // The corners are dark in the light picture already.
             corners = OnePass.Corners; OnePass.Corners = false;
         }
 
         public static void End()
         {
-            if (!On) return; On = false; OnePass.Corners = corners; RenderSettings.fogStartDistance = near; RenderSettings.fogEndDistance = far; Shader.SetGlobalVector(FlashId, Vector4.zero);
+            if (!On) return; On = Night = false; Shader.SetGlobalVector(FlashColor, Vector4.zero); Shader.SetGlobalVector(TorchWay, Vector4.zero); OnePass.Corners = corners; RenderSettings.fogStartDistance = near; RenderSettings.fogEndDistance = far; Shader.SetGlobalVector(FlashId, Vector4.zero);
         }
 
         /// Every frame, after the sky has set its own.
         public static void Tick(Light sun)
         {
             if (!On) return;
-            Shader.SetGlobalVector(SunId, new Vector4(SunColor.r * SunPower, SunColor.g * SunPower, SunColor.b * SunPower, White));
-            if (sun != null) { sun.transform.rotation = Quaternion.LookRotation(-ToSun); sun.color = SunColor.gamma; sun.intensity = SunPower; sun.shadowStrength = 1; }
-            RenderSettings.ambientSkyColor = new Color(0.92f, 0.86f, 0.82f).gamma; RenderSettings.ambientEquatorColor = new Color(0.52f, 0.45f, 0.37f).gamma; RenderSettings.ambientGroundColor = new Color(0.20f, 0.16f, 0.12f).gamma;
-            RenderSettings.fogColor = Haze.gamma; RenderSettings.fogStartDistance = 8; RenderSettings.fogEndDistance = 330;
-            Sky.War(ToSun, Haze.gamma, SunColor.gamma);
-            float k = Mathf.Clamp01((flashUntil - Time.time) / 0.07f); Shader.SetGlobalVector(FlashColor, flash * k); if (k <= 0) Shader.SetGlobalVector(FlashId, Vector4.zero);
+            var c = Night ? MoonColor : SunColor; float power = Night ? 0.13f : SunPower;
+            Shader.SetGlobalVector(SunId, new Vector4(c.r * power, c.g * power, c.b * power, White));
+            if (sun != null) { sun.transform.rotation = Quaternion.LookRotation(-ToSun); sun.color = c.gamma; sun.intensity = power; sun.shadowStrength = 1; }
+            Color sky = new Color(0.92f, 0.86f, 0.82f), side = new Color(0.52f, 0.45f, 0.37f), below = new Color(0.20f, 0.16f, 0.12f); if (Night) { sky = Dim(sky); side = Dim(side); below = Dim(below); }
+            RenderSettings.ambientSkyColor = sky.gamma; RenderSettings.ambientEquatorColor = side.gamma; RenderSettings.ambientGroundColor = below.gamma;
+            var haze = Night ? Dark : Haze; RenderSettings.fogColor = haze.gamma; RenderSettings.fogStartDistance = 8; RenderSettings.fogEndDistance = Night ? 190 : 330;
+            Sky.War(ToSun, haze.gamma, c.gamma, Night);
+            float k = Mathf.Clamp01((flashUntil - Time.time) / 0.07f); var f = flash * k; Shader.SetGlobalVector(FlashColor, new Vector4(f.r, f.g, f.b, Night ? 1 : 0)); if (k <= 0) Shader.SetGlobalVector(FlashId, Vector4.zero);
+            if (!Night) return;
+            // Every fire flickers in its own time.
+            for (int i = 0; i < 4; i++) flicker[i] = lampColor[i] * (0.8f + 0.35f * Mathf.PerlinNoise(Time.time * 6.5f, i * 9.1f));
+            Shader.SetGlobalVectorArray(LampAt, lampAt); Shader.SetGlobalVectorArray(LampColor, flicker);
         }
+        static readonly Vector4[] flicker = new Vector4[4];
 
         /// A shot or a blast lights the walls round it for a moment.
         public static void Flash(Vector3 at, float reach, float power, float secs = 0.07f)

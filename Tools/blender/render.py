@@ -23,6 +23,8 @@ fm = bpy.data.materials.new("Floor"); fm.use_nodes = True
 b = fm.node_tree.nodes["Principled BSDF"]
 b.inputs["Base Color"].default_value = (0.035, 0.037, 0.042, 1); b.inputs["Roughness"].default_value = 0.35
 floor.data.materials.append(fm)
+if os.environ.get("CUT"):      # the car alone with its shadow, on nothing: the pictures on the dealership's tiles
+    sc.render.film_transparent = True; floor.is_shadow_catcher = True
 
 w = sc.world or bpy.data.worlds.new("W"); sc.world = w; w.use_nodes = True
 nt = w.node_tree
@@ -72,6 +74,10 @@ cam_d = bpy.data.cameras.new("Cam"); cam_d.lens = 50
 cam = bpy.data.objects.new("Cam", cam_d); sc.collection.objects.link(cam); sc.camera = cam
 SHOTS = {
     "front34": ((6.4, 4.6, 1.9), (0.1, 0, 0.55), 50),
+    "big34": ((8.0, 5.2, 2.3), (0, 0, 0.8), 50),
+    "tile": ((8.0, 5.6, 2.1), (0.2, 0, 0.82), 42),
+    "bigr34": ((-7.8, 5.0, 2.5), (0, 0, 0.8), 50),
+    "bigside": ((0, 10.5, 1.2), (0, 0, 0.85), 50),
     "rear34": ((-6.2, 4.2, 2.2), (-0.2, 0, 0.6), 50),
     "side": ((0, 8.6, 1.0), (0, 0, 0.6), 50),
     "front": ((8.5, 0, 1.0), (0, 0, 0.6), 60),
