@@ -27,6 +27,8 @@ namespace PocketPet
         static readonly Dictionary<string, Mesh> shapes = new Dictionary<string, Mesh>();
         static readonly Material[] paint = new Material[16], rest = new Material[16]; static Material glass, whole;
         int turn;
+        /// In a full car park only the couple dozen nearest are the close-up shape: this is how far that reaches now.
+        const int Many = 22; float close = Close; int closeNow;
 
         /// How many stand somewhere, how many of them show now, and how many of those are the close-up shape (tests).
         public static (int all, int shown, int near) Count { get { if (I == null) return (0, 0, 0); int s = 0, n = 0; foreach (var p in I.spots) { if (p.Shows > 0 || p.In.On) s++; if (p.Shows == 2) n++; } return (I.spots.Count, s, n); } }
@@ -153,6 +155,7 @@ namespace PocketPet
         {
             var cam = Camera.main; if (cam == null) return;
             var me = cam.transform.position; float zoom = Reach.Zoom; turn = (turn + 1) % Turns; bool gone = false;
+            if (turn == 0) { closeNow = 0; foreach (var c in cells) if (!c.On) foreach (var s in c.Cars) if (s.Shows == 2) closeNow++; if (closeNow > Many) close = Mathf.Max(20, close * 0.95f); else if (closeNow < Many - 6) close = Mathf.Min(Close, close * 1.03f); }
             for (int i = turn; i < cells.Count; i += Turns)
             {
                 var c = cells[i];
@@ -164,7 +167,7 @@ namespace PocketPet
                     else foreach (var s in c.Cars) Show(s, 0);
                     continue;
                 }
-                bool near = up && d <= Joined; foreach (var s in c.Cars) Show(s, !near ? 0 : Vector3.Distance(me, s.At) / zoom < Close + (s.Shows == 2 ? Slack : 0) ? 2 : 1);
+                bool near = up && d <= Joined; foreach (var s in c.Cars) Show(s, !near ? 0 : Vector3.Distance(me, s.At) / zoom < close + (s.Shows == 2 ? Mathf.Min(Slack, close * 0.12f) : 0) ? 2 : 1);
                 if (c.On) { c.All.SetActive(false); c.On = false; } if (!near && c.All != null && d > end + 200) Part(c);
             }
             if (gone) { spots.RemoveAll(s => s.Kind == null); foreach (var c in cells) if (c.Gone) find.Remove((c.Owner, c.Key)); cells.RemoveAll(c => c.Gone); }

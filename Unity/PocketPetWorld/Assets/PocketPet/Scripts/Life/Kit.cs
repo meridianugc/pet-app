@@ -435,6 +435,13 @@ namespace PocketPet
 
         /// Everything in the kit as a single shape that is never seen and only casts the shadow. The sun
         /// draws its shadows up to four times over, so one shape instead of a dozen saves a lot.
+        /// A corner of something no bigger than a fist (a bulb, a bolt, a leaf of trim): too small to throw a shadow anyone could see.
+        internal static bool Speck(List<Vector3> v, List<int> t, int i)
+        {
+            Vector3 a = v[t[i]], b = v[t[i + 1]], c = v[t[i + 2]]; const float S = 0.13f;
+            return Mathf.Abs(a.x - b.x) < S && Mathf.Abs(a.x - c.x) < S && Mathf.Abs(b.x - c.x) < S && Mathf.Abs(a.y - b.y) < S && Mathf.Abs(a.y - c.y) < S && Mathf.Abs(b.y - c.y) < S && Mathf.Abs(a.z - b.z) < S && Mathf.Abs(a.z - c.z) < S && Mathf.Abs(b.z - c.z) < S;
+        }
+
         void Shade(Transform root, bool release) { var b = Borrow(); var all = ShadeSteps(root, release, b); while (all.MoveNext()) { } Return(b); }
         System.Collections.IEnumerator ShadeSteps(Transform root, bool release, Bench bench)
         {
@@ -444,7 +451,7 @@ namespace PocketPet
                 if (m.renderQueue > 2500) continue;
                 var p = parts[m]; int at = v.Count; if (p.V.Count == 0) continue;
                 any = true;
-                v.AddRange(p.V); n.AddRange(p.N); for (int i = 0; i < p.T.Count; i++) { t.Add(at + p.T[i]); if ((i & 4095) == 4095 && Pace.Long) yield return null; }
+                v.AddRange(p.V); n.AddRange(p.N); for (int i = 0; i + 2 < p.T.Count; i += 3) { if (!Speck(p.V, p.T, i)) { t.Add(at + p.T[i]); t.Add(at + p.T[i + 1]); t.Add(at + p.T[i + 2]); } if (i % 4095 == 0 && Pace.Long) yield return null; }
             }
             if (!any) yield break;
             // A whole block in one shape would be drawn into every one of the sun's four rings, however small the ring:
