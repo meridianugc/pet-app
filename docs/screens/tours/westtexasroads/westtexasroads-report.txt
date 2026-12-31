@@ -1,0 +1,100 @@
+FAIL  walls with nothing to see: 1560 of 18971
+FAIL  walls that stick out past what you see: 10 (19297 shapes could only be checked by their size)
+  STICKS OUT 1.4 m  LA block 660 at shore -180,8079, 2.1 by 4.9 m
+  STICKS OUT 1.3 m  LA block 705 at shore -82,9001, 2.1 by 4.9 m
+  STICKS OUT 1.3 m  LA block 705 at shore -82,9022, 2.1 by 4.9 m
+  STICKS OUT 1.3 m  LA block 705 at shore -82,9043, 2.1 by 4.9 m
+  STICKS OUT 1.3 m  LA block 705 at shore -82,9064, 2.1 by 4.9 m
+  STICKS OUT 1.3 m  LA block 710 at shore -156,9141, 2.1 by 4.9 m
+  NOTHING THERE  Range 716 at shore -2200,4304, 1.0 by 1.0 m
+  NOTHING THERE  Range 716 at shore -2216,4285, 1.0 by 1.0 m
+  NOTHING THERE  Range 716 at shore -2210,4303, 1.0 by 1.0 m
+  NOTHING THERE  Range 716 at shore -2200,4296, 1.0 by 1.0 m
+  NOTHING THERE  Range 716 at shore -2238,4293, 1.2 by 1.2 m
+  NOTHING THERE  Range 716 at shore -2208,4371, 1.2 by 1.2 m
+  NOTHING THERE  Range 716 at shore -2244,4301, 1.2 by 1.2 m
+  NOTHING THERE  Range 716 at shore -2216,4308, 1.2 by 1.2 m
+  NOTHING THERE  Range 716 at shore -2196,4357, 1.2 by 1.2 m
+  NOTHING THERE  Range 716 at shore -2191,4369, 1.2 by 1.2 m
+  NOTHING THERE  Range 717 at shore -2262,4482, 1.0 by 1.0 m
+  NOTHING THERE  Range 718 at shore -2219,4687, 1.0 by 1.0 m
+  NOTHING THERE  Range 718 at shore -2226,4656, 1.0 by 1.0 m
+  NOTHING THERE  Range 718 at shore -2272,4617, 1.6 by 1.6 m
+  NOTHING THERE  Range 718 at shore -2226,4616, 1.6 by 1.6 m
+  NOTHING THERE  Range 718 at shore -2274,4684, 1.6 by 1.6 m
+  NOTHING THERE  Range 718 at shore -2230,4682, 1.6 by 1.6 m
+  NOTHING THERE  Range 718 at shore -2180,4686, 1.6 by 1.6 m
+  NOTHING THERE  Range 719 at shore -2281,4760, 1.0 by 1.0 m
+  NOTHING THERE  Range 719 at shore -2259,4742, 1.0 by 1.0 m
+  NOTHING THERE  Range 719 at shore -2247,4746, 1.0 by 1.0 m
+  NOTHING THERE  Range 719 at shore -2263,4755, 1.0 by 1.0 m
+  NOTHING THERE  Range 719 at shore -2266,4743, 1.0 by 1.0 m
+  NOTHING THERE  Range 719 at shore -2243,4759, 1.0 by 1.0 m
+  NOTHING THERE  Range 719 at shore -2196,4770, 1.2 by 1.2 m
+  NOTHING THERE  Range 719 at shore -2251,4821, 1.2 by 1.2 m
+  NOTHING THERE  Range 719 at shore -2241,4832, 1.2 by 1.2 m
+  NOTHING THERE  Range 720 at shore -2211,4938, 1.0 by 1.0 m
+  NOTHING THERE  Range 720 at shore -2202,4956, 1.0 by 1.0 m
+  NOTHING THERE  Range 720 at shore -2212,4937, 1.0 by 1.0 m
+  NOTHING THERE  Range 720 at shore -2211,4960, 1.0 by 1.0 m
+  NOTHING THERE  Range 729 at shore -2277,6443, 1.6 by 1.6 m
+  NOTHING THERE  Range 731 at shore -2185,6675, 1.0 by 1.0 m
+  NOTHING THERE  Range 731 at shore -2192,6685, 1.0 by 1.0 m
+PASS  I-20 East: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Lancaster Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  I-30: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Commerce St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Rosedale St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  7th St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  3rd St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Weatherford St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Northside Dr: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+FAIL  Exchange Ave: 0 blocked spots on the road, 2 on the sidewalks -649,6714 (sidewalk) -631,6714 (sidewalk), ground 0.00 m off the road at most 
+PASS  28th St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Young St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Main St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Elm St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Ross Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  McKinney Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Cedar Springs Rd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Lemmon Ave: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Henderson St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Throckmorton St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Houston St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Main St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Commerce St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Jones St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Houston St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Market St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Griffin St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Akard St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Ervay St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Harwood St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Cesar Chavez Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Good Latimer Expy: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Malcolm X Blvd: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Hall St: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  State Hwy 114: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Farm Rd 730: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Farm Rd 5: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  County Rd 9: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  US 287: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  State Hwy 360: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  Dallas North Tollway: 0 blocked spots on the road, 0 on the sidewalks, ground 0.00 m off the road at most 
+PASS  the mile is closed all round: 12.92 sq km to walk on, 0 ways out
+PASS  drive I-20 East: 2497 m in 205 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive I-20 East back: 2497 m in 202 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive I-30: 1017 m in 84 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive I-30 back: 1017 m in 84 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Commerce St: 1229 m in 102 s, stuck 0, bumps 0, 7 m short of the end
+FAIL  drive Commerce St back: 1229 m in 103 s, stuck 0, bumps 1 -4,8551, 7 m short of the end
+PASS  drive Ross Ave: 1229 m in 101 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive Ross Ave back: 1229 m in 106 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive State Hwy 114: 3689 m in 313 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive State Hwy 114 back: 3689 m in 321 s, stuck 0, bumps 0, 7 m short of the end
+PASS  drive US 287: 1097 m in 91 s, stuck 0, bumps 0, 7 m short of the end
+FAIL  drive US 287 back: 1097 m in 99 s, stuck 0, bumps 1 -1306,6696, 7 m short of the end
+PASS  drive State Hwy 360: 1877 m in 164 s, stuck 0, bumps 0, 7 m short of the end
+FAIL  drive State Hwy 360 back: 1877 m in 162 s, stuck 0, bumps 1 -1295,7297, 7 m short of the end
+PASS  0 of 3926 shapes missing 
+no errors

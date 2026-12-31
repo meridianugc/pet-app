@@ -36,6 +36,7 @@ namespace PocketPet
                 var w = new WarWindow { At = K(x, z), Out = x > 40 ? Vector3.left : Vector3.right }; w.Box = new FightMap.Box { R = new Rect(w.At.x - 0.2f, w.At.z - 1.15f, 0.4f, 2.3f), Top = 0.92f };
                 var t = WarProps.Put("sill", warLoose); t.SetPositionAndRotation(w.At, Quaternion.Euler(0, x > 40 ? 90 : -90, 0)); warWindows.Add(w); FightMap.Sills.Add(w.Box);
             }
+            UpsStand();
         }
 
         /// The street as it was before you came: every door shut and on its hinges.

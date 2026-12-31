@@ -22,13 +22,13 @@ namespace PocketPet
             ("Your role", "busts-in-silhouette", false, "Day 8", "What you're going to be when it goes wrong"),
             ("Final raid", "crossed-swords", true, "Day 9 and 10", "Paint rounds, real people, one man to bring out. This is the one they remember"),
         };
-        const int LakeRole = 7, LakeRaid = 8;
+        const int LakeRole = 7, LakeRaid = 8, LakeHome = 9;      // 9: it's yours now, and nobody's testing anybody
         static readonly int[] LakeScored = { 0, 1, 2, 3, 4, 5, 6, 8 };
 
         bool lakeOn, lakeRide, lakeNoGun, lakeBusy; int lakeDay, lakeStep; float lakeAt, lakeCap = 99, lakeClock, lakePenalty, lakeFar = 900; int lakeShots, lakeHits, lakeHosts, lakeTook;
         Transform lakeLoose;
         // Where each of the four stands (nobody: they follow you as on a contract), and how quickly they get there.
-        readonly (Vector3 at, float yaw)?[] lakePosts = new (Vector3, float)?[4]; float lakePace = 1.9f;
+        readonly (Vector3 at, float yaw)?[] lakePosts = new (Vector3, float)?[12]; float lakePace = 1.9f;
 
         bool Selected => Save.lakeDay > LakeRaid;
         bool Veteran => Save.vetTier > 0;
@@ -47,12 +47,14 @@ namespace PocketPet
             StartCoroutine(FlyToLake(day));
         }
 
-        IEnumerator FlyToLake(int day)
+        IEnumerator FlyToLake(int day, bool back = false)
         {
             contractBusy = true; Hud.CloseModal();
             yield return Curtain(1, 0.35f);
-            leftAt = You.transform.position; leftFace = You.transform.eulerAngles.y; leftGrid = You.Grid; leftMode = Rig.Mode; leftBounds = Rig.Bounds;
-            OnContract = true; Deployed = true; lakeOn = true; You.ResetAll(); armorHome = Save.armor;
+            // Back from a job: where you left from at home is still where you'll be put.
+            if (back) { TourGone(); EndMission(); ClearSquad(); ClearFoes(); gogglesOn = false; WarLight.End(); ZoneOut(); yield return null; yield return Resources.UnloadUnusedAssets(); }
+            else { leftAt = You.transform.position; leftFace = You.transform.eulerAngles.y; leftGrid = You.Grid; leftMode = Rig.Mode; leftBounds = Rig.Bounds; armorHome = Save.armor; }
+            WarLight.Winter = false; OnContract = true; Deployed = true; lakeOn = true; You.ResetAll();
             karsa = deployMap = Workplace.Build(transform, "drylake", new Vector3(4800, 0, 200));
             { var o = karsa.O; Dash.WarMap(new Rect(o.x, o.z, Workplace.LakeW, Workplace.LakeD), karsa.War.Solids.ConvertAll(r => new Rect(r.x + o.x, r.y + o.z, r.width, r.height)), new List<Rect> { new Rect(o.x + 93, o.z + 32, 6, 108) }); }
             You.Look.Rebuild(Save.body, Save.skin, Save.hair, 111, 111, 104, 1, 0); You.Hands?.Restart(); ArmyKit.Hat(You.Look, ArmyKit.Helmet);
@@ -77,8 +79,8 @@ namespace PocketPet
 
         void LakeClear()
         {
-            if (dragging != null) DropBody(false); LakeLeaveTruck(); DropEnd(); PopsGone(); LakeHurtGone(); KiteGone(); foreach (var f in foes) { if (f.Held != null) Destroy(f.Held); if (f.Body != null) Destroy(f.Body.gameObject); } foes.Clear(); lockFoe = null; ShowScoreButton(null); lakeRide = lakeNoGun = false; armyScript = false; lakeCap = 99; lakePace = 1.9f; paintOn = false; paintHits = 0; TakeRuck();
-            if (lakeLoose != null) Destroy(lakeLoose.gameObject); lakeLoose = null; warLoose = null; for (int i = 0; i < 4; i++) lakePosts[i] = null;
+            if (dragging != null) DropBody(false); LakeLeaveTruck(); DropEnd(); PopsGone(); LakeHurtGone(); KiteGone(); foreach (var f in foes) { if (f.Held != null) Destroy(f.Held); if (f.Body != null) Destroy(f.Body.gameObject); } foes.Clear(); lockFoe = null; ShowScoreButton(null); lakeRide = lakeNoGun = false; armyScript = false; lakeCap = 99; lakePace = 1.9f; FolkGone(); OpsGone(); paintOn = false; paintHits = 0; TakeRuck();
+            if (lakeLoose != null) Destroy(lakeLoose.gameObject); lakeLoose = null; warLoose = null; for (int i = 0; i < lakePosts.Length; i++) lakePosts[i] = null;
             if (karsaDust != null) Destroy(karsaDust.gameObject); if (karsaSmoke != null) Destroy(karsaSmoke.gameObject); karsaDust = karsaSmoke = null;
         }
 
@@ -87,7 +89,7 @@ namespace PocketPet
 
         void LakeSetUp(int day)
         {
-            LakeClear(); lakeDay = day; lakeStep = 0; lakeAt = Time.time; lakeClock = lakePenalty = 0; lakeShots = lakeHits = lakeHosts = lakeTook = 0; bool night = LakeDays[day].night;
+            LakeClear(); lakeDay = day; lakeStep = 0; lakeAt = Time.time; lakeClock = lakePenalty = 0; lakeShots = lakeHits = lakeHosts = lakeTook = 0; bool night = day != LakeHome && LakeDays[day].night;
             if (WarLight.On && WarLight.Night != night) WarLight.End(); if (!WarLight.On) WarLight.Begin(night); gogglesOn = night && day != 1;
             lakeLoose = new GameObject("Out at the camp").transform; lakeLoose.SetParent(karsa.transform, false); lakeLoose.position = Vector3.zero; warLoose = lakeLoose; KarsaAir(); karsaSmoke.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             if (night) LakeFires(day);
@@ -103,6 +105,7 @@ namespace PocketPet
                 case 4: MedicDay(); break;
                 case 5: case 6: JumpDay(); break;
                 case LakeRole: RoleDay(); break;
+                case LakeHome: HqDay(); break;
                 default: RaidDay(); break;
             }
         }
@@ -146,6 +149,7 @@ namespace PocketPet
                 case 4: MedicTick(dt); break;
                 case 5: case 6: JumpDayTick(dt); break;
                 case LakeRaid: RaidDayTick(dt); break;
+                case LakeHome: HqTick(dt); break;
             }
         }
 
@@ -155,7 +159,7 @@ namespace PocketPet
         /// Somebody from Harrow with a place to be: they walk there and stand. False: they follow you.
         bool LakeMate(int i, Ally a, float dt)
         {
-            if (i >= 4 || lakePosts[i] == null) return false; var (at, yaw) = lakePosts[i].Value; var to = Flat(at - a.Pos); float d = to.magnitude; bool go = d > 0.3f;
+            if (i >= lakePosts.Length || lakePosts[i] == null) return false; var (at, yaw) = lakePosts[i].Value; var to = Flat(at - a.Pos); float d = to.magnitude; bool go = d > 0.3f;
             if (go) { float quick = d > 7 ? Mathf.Max(4.4f, lakePace) : lakePace; var step = to / d * Mathf.Min(d, quick * dt); if (WalkableHere(a.Pos + step)) a.Body.transform.position += step; else a.Body.transform.position += Quaternion.Euler(0, 90 * a.Strafe, 0) * step; a.Body.transform.rotation = Quaternion.Slerp(a.Body.transform.rotation, Quaternion.LookRotation(to), dt * 7); a.Body.Play(quick > 2.6f ? "run" : "walk", false, true); }
             else { a.Body.transform.rotation = Quaternion.Slerp(a.Body.transform.rotation, Quaternion.Euler(0, yaw, 0), dt * 5); a.Body.Play("idle", false, true); }
             return true;

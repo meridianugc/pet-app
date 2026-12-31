@@ -52,7 +52,7 @@ namespace PocketPet
             if (on && !glassWas && !Rig.Eyes)
             {
                 // From over the shoulder to your own eye: what was under the crosshair stays under it.
-                var eye = You.transform.position + Vector3.up * (1.66f - crouchNow * 0.5f + (FightMap.On ? FightMap.Ground - You.transform.position.y : 0));
+                var eye = YouAt + Vector3.up * (1.66f - crouchNow * 0.5f + (FightMap.On ? FightMap.Ground - YouAt.y : 0));
                 var look = Quaternion.LookRotation(aimPoint - eye).eulerAngles;
                 if ((aimPoint - eye).sqrMagnitude > 4) { Rig.Yaw = look.y; Rig.ShoulderPitch = Mathf.DeltaAngle(0, look.x); }
             }

@@ -51,9 +51,9 @@ namespace PocketPet.EditorTools
             string framework = project.GetUnityFrameworkTargetGuid();
 
             string data = project.FindFileGuidByProjectPath("Data");
-            if (data != null)
-                project.AddFileToBuildSection(framework, project.GetResourcesBuildPhaseByTarget(framework), data);
-            else
+            // Only the app itself holds the game's data. Since the days Unity sat inside another app the framework carried a second
+            // copy that nothing read, so the game took twice its room on a phone (TestFlight 478: 800 MB for nothing).
+            if (data == null)
                 Debug.LogWarning("[PocketPet] Data folder not found in the Xcode project.");
 
             string header = project.FindFileGuidByProjectPath("Libraries/Plugins/iOS/PocketPetBridge.h");

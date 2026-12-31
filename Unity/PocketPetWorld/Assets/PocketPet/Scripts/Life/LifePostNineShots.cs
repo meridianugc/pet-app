@@ -32,9 +32,9 @@ namespace PocketPet
             void Tap(string label) { var it = Hud.Dial?.Find(label); if (it == null) { Check("the dial has " + label, false, Hud.Dial == null ? "no dial" : ""); return; } Hud.CloseMenu(); it.Pick(); }
             bool Steer(Vector3 to)
             {
-                var me = You.transform.position; if (Time.time > cityWayAt || cityWay.Count == 0) { cityWayAt = Time.time + 1; cityWay = karsa.Grid.FindPath(HouseGrid.ToCell(me), HouseGrid.ToCell(to)).Select(HouseGrid.ToWorld).ToList(); }
+                var me = You.transform.position; if (Time.time > cityWayAt || cityWay.Count == 0) { cityWayAt = Time.time + 1; cityWay = karsa.Grid.FindPath(HouseGrid.ToCell(me), HouseGrid.ToCell(to), true).Select(HouseGrid.ToWorld).ToList(); }
                 while (cityWay.Count > 1 && Flat(cityWay[0] - me).magnitude < 0.8f) cityWay.RemoveAt(0); if (cityWay.Count == 0) { Hud.Stick.ShotThumb = null; return false; }
-                var d = Flat(cityWay[Mathf.Min(1, cityWay.Count - 1)] - me); if (d.sqrMagnitude > 0.01f) Rig.Yaw = Mathf.LerpAngle(Rig.Yaw, Quaternion.LookRotation(d).eulerAngles.y, 0.35f); Rig.ShoulderPitch = 2; Push(Vector2.up); return true;
+                var d = Flat(NextOn(cityWay, me) - me); if (d.sqrMagnitude > 0.01f) Rig.Yaw = Mathf.LerpAngle(Rig.Yaw, Quaternion.LookRotation(d).eulerAngles.y, 0.35f); Rig.ShoulderPitch = 2; Push(Vector2.up); return true;
             }
 
             Hud.CloseModal(); if (InCar) ExitCar(); You.ResetAll(); SetSpeed(1); Save.day = 10; Save.minute = 14 * 60; Save.money = 100000; Save.wanted = 0; Save.karsaTaken = 0; Save.contracts = 1; Save.dayRate = 600; Save.role = 0; Save.lakeDay = 9; Save.tourDay = Save.tourDone = Save.tourSami = Save.tourEnd = 0; Save.tourMonth = false; if (CameraRig.FirstPerson != eyes) SwitchView();
@@ -67,7 +67,7 @@ namespace PocketPet
             ClearFoes(); for (float t = 0; t < 20 && missionStage != BaseStage; t += Time.deltaTime) { ClearFoes(); Rig.Yaw = 180; Push(Vector2.up); yield return null; } LetGo(); Check("and back in", AtBase && lakeNoGun, At(You.transform.position)); yield return Play(1);
 
             // The jobs, each from the table to the pay.
-            for (int k = 0; k < TourJobs.Length; k++)
+            for (int k = 0; k < MonthOneJobs; k++)
             {
                 var j = TourJobs[k]; float money = Save.money; int days = Save.tourDay; Check(j.Name + " is on the table", TourOpen(k)); GoOnTour(k, j.Light == 1, false); yield return Until(() => !contractBusy && OnJob, 20); yield return Play(1.4f); Check(j.Name + " starts", OnJob && tourJob == k, "you at " + At(You.transform.position) + ", " + foes.Count + " of them"); if (!OnJob) continue; yield return Still(276 + k + "0-" + j.Name.ToLowerInvariant().Replace(' ', '-')); int pics = 0; Rig.Cam.enabled = false;
                 switch (k) { case JobWater: yield return Water(); break; case JobRoof: yield return Roof(); break; default: yield return OnFoot(k); break; }

@@ -37,6 +37,17 @@ namespace PocketPet
     [Serializable]
     public class HomeUps { public string key = ""; public int bits; }
 
+    /// Somebody who works with you overseas (Life.SquadFaces says who): what they think of you, the jobs they've been on, the day they're out of the hospital, whether they stay in, and how it ended.
+    [Serializable]
+    public class SquadHand { public int who, trust, jobs, back, told, away; public bool stays, lost, left; }
+
+    /// A piece of work on the ops table: where, what the client can pay, what it takes. job: the mission you'd lead (-1: only for a team). theirs: what the other side asks for.
+    [Serializable]
+    public class CompanyBid { public int zone, kind, job = -1, value, days, risk, trucks, until, theirs, price, id; public bool won; }
+    /// Some of your people, out on one.
+    [Serializable]
+    public class CompanyTeam { public List<int> who = new List<int>(); public int trucks, back; public bool kite; public CompanyBid bid; }
+
     /// Everything about your life that is kept between sessions.
     [Serializable]
     public class LifeSave
@@ -70,6 +81,7 @@ namespace PocketPet
         public int[] italyHomes = new int[6];       // 0 for sale, 1 yours, 2 rented to vacationers
         public int italyPaidDay = -1, italyTotal, gondolaTips, harvestDay = -1, guideDay = -1;
         public int[] swedenHomes = new int[6];      // 0 for sale, 1 yours, 2 rented to vacationers
+        public int[] westHomes = new int[1];        // 1 yours: the cliff house on Point Dume, won in the story
         public int swedenPaidDay = -1, swedenTotal, northDay = -1, auroraDay = -1, auroraPhotos;
         public bool created;
         public string name = "Alex";
@@ -157,7 +169,7 @@ namespace PocketPet
         // Pinecrest: the ski hill, sleds, the trail, the campground, wildlife photos.
         public int skiDay = -1, skiGearDay = -1, skiRuns, skiTricks, skiGates, sledRentDay = -1, hikes, lookouts, smokeCalls, campDay = -1, campNights, wildPhotos, wildPhotoCount;
         public bool skiPass, ownSkis, ownBoard, boardOn, sledOwned, photoSetPaid;
-        public float[] skiBest = new float[3]; public int skiCourse;
+        public float[] skiBest = new float[3]; public int skiCourse; public float jumpBest; public bool studio; public List<StudioFilm> films = new List<StudioFilm>();   // the movie studio (LifeWestStudio.cs)
         public float sledBestLap;
         // Pinecrest part 3: cabins, jobs, events, and the after-dark side in the mountains.
         public int[] pineCabins = new int[6];      // 0 for sale, 1 yours, 2 rented to skiers
@@ -290,6 +302,15 @@ namespace PocketPet
         public int karsaTaken;                           // the places of Karsa that are ours, a bit each (LifeKarsaCity)
         // Post Nine: days there, the jobs done (a bit each), whether the first month is over, what you did for Sami (0 not asked) and with Reece (1 brought in, 2 his money, 3 let go), times in alone and the most you walked out with.
         public int tourDay, tourDone, tourSami, tourEnd, aloneTrips, aloneBest; public bool tourMonth;
+        // Month two, in the mountains: the day it began (plus one; 0 not yet), what became of the man who buys roads (1 brought in, 2 Corvus's card, 3 the valley's), whether it's over; what you've built at the post (a bit each), nights the gate held, and what you said to Corvus (1 took it, 2 no, 3 asked).
+        public int tourTwo, passEnd, baseUp, baseHeld, corvusSaid; public bool passMonth;
+        // Month three, at the port: the day it began (plus one), the three parts of the battle you've been through (a bit each; the ones you won are in tourDone), how it ended (1 the port is ours, 2 it isn't), what became of Ms. Hale (1 brought in, 2 let go for what she knew, 3 let go for money), whether it's over, whether Karsa has fallen, and coming home: 1 on the way, 2 been met at the door.
+        public int tourThree, portTried, portEnd, haleEnd, homeComing; public bool portMonth, cityFell;
+        // Your own company: the day it began (plus one; 0 not yet), its name and badge, how well known it is, its trucks and helicopters, what it has earned, the last day that's been settled, how much of the work Corvus still has out of 100, and how Corvus ended (1 in court, 2 hired, 3 walked).
+        public int company, companyName, companyCrest, companyRep, companyTrucks, companyKites, companyEarned, companyDay, companyNext, corvusShare = 55, corvusEnd; public bool companySold;
+        public List<CompanyBid> companyBids = new List<CompanyBid>(); public List<CompanyTeam> companyTeams = new List<CompanyTeam>();
+        // Your people out there, the two at the gate looking for work and the day they came, how often you asked each of your old squad and when, times taken prisoner, and the day you last bought a round.
+        public List<SquadHand> hands = new List<SquadHand>(); public int[] asking = { -1, -1 }, oldAsked = new int[4], oldDay = new int[4]; public int askingDay = -1, captured, roundDay = -1;
         // Selection at Dry Lake: the next day to do (9 = all done), your best score for each, what you're paid a day, your roles, and whether their man at the range has found you.
         public int lakeDay, dayRate, role = -1, role2 = -1; public int[] lakeScores = new int[9]; public bool harrowCard;
         public int armyMissions, armyIssued = -1;        // deployments done; a rifle lent for one (taken back when you fly home)
@@ -355,18 +376,19 @@ namespace PocketPet
         // Living Town: what the neighbors remember about you.
         public List<LocalMemo> locals = new List<LocalMemo>();
         public List<Grudge> grudges = new List<Grudge>();
-        public int nightBeat, nightWins, nightBusted = -1, nightTold = -9; public int[] nightGone = new int[8], nightRide = new int[8];   // street races (LifeNightRace.cs)
+        public int nightBeat, nightWins, nightBusted = -1, nightTold = -9; public int[] nightGone = new int[14], nightRide = new int[14];   // street races (LifeNightRace.cs)
         public List<LostCar> nightLost = new List<LostCar>();
         public LoveSave love = new LoveSave();   // who you love, the wedding, living together and the kid (LifeLove.cs)
         public int scoreNow, heldHand = -1; public List<int> owesYou = new List<int>(); public List<ScoreSave> scores = new List<ScoreSave>(); public int[] evStock = new int[9]; public int evCash; public bool evSeen;  // the big jobs, one entry each (LifeScore.cs)
         public int radio;                                       // the station your car radio is on, -1 is off (LifeRadio.cs)
         public bool radioLow;
         public List<string> radioDid = new List<string>();      // "day|what|where", for the morning news
-        public StorySave story = new StorySave();
+        public StorySave story = new StorySave(); public int[] oddDay = new int[8], oddBest = new int[8];   // jobs west of the tunnel: the day each last paid in full (LifeOddJobs.cs)
         public MineSave mine = new MineSave();
         public SuitSave suits = new SuitSave();
         public int mailDay = -99;      // the last time there was something in the mail for you
         public int birthday;           // month * 100 + day, by the real calendar
+        public List<BuiltHome> builtHomes = new List<BuiltHome>();   // homes you built yourself (LifeBuildHome.cs)
         public int presents;           // wrapped, waiting for somebody (LifeFair.cs)
 
         static string PathOf => System.IO.Path.Combine(Application.persistentDataPath, "life.json");
@@ -425,6 +447,7 @@ namespace PocketPet
                         if (s.realty.biz == null) s.realty.biz = new List<string>();
                         if (s.italyHomes == null || s.italyHomes.Length < 6) s.italyHomes = new int[6];
                         if (s.swedenHomes == null || s.swedenHomes.Length < 6) s.swedenHomes = new int[6];
+                        if (s.westHomes == null || s.westHomes.Length < 1) s.westHomes = new int[1];
                         if (s.pineCabins == null || s.pineCabins.Length < 6) s.pineCabins = new int[6];
                         if (s.stamps == null) s.stamps = new List<string>();
                         if (s.beachHomes == null || s.beachHomes.Length < 6) { var bh = new int[6]; if (s.beachHomes != null) Array.Copy(s.beachHomes, bh, s.beachHomes.Length); s.beachHomes = bh; }

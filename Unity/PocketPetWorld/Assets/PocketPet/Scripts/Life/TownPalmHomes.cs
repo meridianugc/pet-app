@@ -406,7 +406,7 @@ namespace PocketPet
         }
 
         /// Kelp Street skate park: quarter pipes at both ends, a pyramid with a rail, stairs, a painted wall.
-        void SkatePark(Kit k, CityFronts fronts, Rect r)
+        void SkatePark(Kit k, CityFronts fronts, Rect r, string called = "KELP STREET SKATE")
         {
             var c = r.center; const float hw = 26, hd = 13; var pad = Rect.MinMaxRect(c.x - hw, c.y - hd, c.x + hw, c.y + hd);
             var smooth = Sf("concrete", "#C6C3BC", 0.7f); var dark = Sf("concrete", "#9C9992"); var steel = Pt("#A9B1B7", 0.75f);
@@ -435,7 +435,7 @@ namespace PocketPet
             }
             fronts.Details.Add(d =>
             {
-                var t = new GameObject("Skate park name").transform; t.SetParent(fronts.Near.transform, false); t.position = V(c.x, 0, c.y + hd - 0.33f); Letters(t, V(0, 1.45f, -0.06f), "KELP STREET SKATE", Color.white, 13, 1.2f); Bit(PenAt(d, V(c.x, 0, c.y + hd - 0.3f)), Pt("#1D2733", 0.25f), -7.2f, 7.2f, 0.75f, 2.15f, -0.03f, 0);
+                var t = new GameObject("Skate park name").transform; t.SetParent(fronts.Near.transform, false); t.position = V(c.x, 0, c.y + hd - 0.33f); Letters(t, V(0, 1.45f, -0.06f), called, Color.white, 13, 1.2f); Bit(PenAt(d, V(c.x, 0, c.y + hd - 0.3f)), Pt("#1D2733", 0.25f), -7.2f, 7.2f, 0.75f, 2.15f, -0.03f, 0);
                 var n = PenAt(d, V(c.x, 0, c.y));
                 for (int i = 0; i < 4; i++) { float x = -18 + i * 12; Bench(n, x, -hd + 0.6f, 0); if (i % 2 == 0) TrashCan(d, n.P(x + 1.6f, 0.04f, -hd + 0.6f)); }
                 for (int i = 0; i < 5; i++) { float x = 14 + i % 3 * 0.7f; Bit(n, Pt(BoardPaints[i], 0.4f), x - 0.1f, x + 0.1f, 0.14f, 0.16f, 6 + i * 0.6f - 0.4f, 6.4f + i * 0.6f); foreach (int f in new[] { -1, 1 }) n.K.Tube(Pt("#F4F1E8", 0.4f), n.P(x - 0.1f, 0.09f, 6 + i * 0.6f + f * 0.27f), n.P(x + 0.1f, 0.09f, 6 + i * 0.6f + f * 0.27f), 0.028f, 8); }
@@ -447,7 +447,7 @@ namespace PocketPet
         static void Bench(Pen n, float x, float z, float yaw)
         {
             if (n == null) return;
-            var q = PenOn(n, x, 0, z, yaw); var iron = Pt("#2B3034", 0.45f); var w = Sf("timber", "#A8794C");
+            var q = PenOn(n, x, 0, z, yaw); var iron = Pt("#2B3034", 0.45f); var w = Sf("timber", "#A8794C"); foreach (int e in new[] { -1, 1 }) SeatAt(q.P(e * 0.45f, 0.46f, 0), q.Turn.eulerAngles.y + 180, Rest.Chair);
             foreach (int e in new[] { -1, 1 }) { Bit(q, iron, e * 0.78f - 0.03f, e * 0.78f + 0.03f, 0, 0.44f, -0.25f, 0.22f); q.Tube(iron, V(e * 0.78f, 0.4f, 0.2f), V(e * 0.78f, 0.95f, 0.34f), 0.025f, 5); }
             for (int i = 0; i < 4; i++) Bit(q, w, -0.95f, 0.95f, 0.44f, 0.48f, -0.27f + i * 0.13f, -0.16f + i * 0.13f); for (int i = 0; i < 3; i++) q.K.Box(w, q.P(0, 0.6f + i * 0.14f, 0.25f + i * 0.035f), V(1.9f, 0.1f, 0.03f), q.Turn * Quaternion.Euler(14, 0, 0), Vector2.one * 0.5f, true, true);
         }

@@ -1,0 +1,23 @@
+---- 61. Night Boat
+PASS  somebody's hiring  ()
+PASS  you can stand at the boat  ((6351.9, -1.2, -14350.0))
+PASS  open water at the marker  ((-470, -320))
+PASS  open water at the marker  ((-930, -422))
+PASS  open water at the marker  ((-1380, -398))
+PASS  open water at the marker  ((-1700, -273))
+PASS  Night Boat can be played through  (medals 15, 0 sent back, 24 s, 6 pictures)
+PASS  nothing of yours is touched  ($600 and $88000)
+---- 62. Antelope Valley Run
+PASS  somebody's hiring  ()
+FAIL  the others race  (0.0 m/s)
+      sent back (1) in part 1, "To the finish   2nd"
+PASS  back at the checkpoint  (hp 100, 0 m off)
+FAIL  the others race  (0.0 m/s)
+FAIL  part 1 can be finished  (goal "To the finish   1st", pilot Race, 0 left, 34 m away, car True, scene False, busy False)
+PASS  Antelope Valley Run can be played through  (medals 15, 0 sent back, 337 s, 7 pictures)
+PASS  nothing of yours is touched  ($18600 and $88000)
+PASS  a finished one can be played again  ()
+PASS  and put down again  ()
+PASS  no leftovers  ()
+PASS  no errors  (0)
+3 FAILED

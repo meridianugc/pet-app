@@ -12,9 +12,12 @@ namespace PocketPet
         {
             public Car Car; public readonly List<Vector3> Line = new List<Vector3>(); public readonly List<float> Top = new List<float>();
             public int Node, Edge = -1; public bool Outer; public float Speed, Cruise, Dodge, Stuck, Ghost, Along; public Vector3 At;
+            public West.Road Free; public int FreeAt; public float FreeLane;      // on a freeway of Los Angeles (WestFreeways.cs)
         }
 
         const int AwayCars = 12;
+        /// How far round you they drive: closer in among the streets of a city out west, so there's always somebody on yours.
+        float AwayRound(Vector3 me) { if (Abroad.Here != Abroad.Coast) return 320; var s = West.S(me.x, me.z); return West.InLA(s.x, s.y, 20) || s.x > -800 && s.y > 40 && s.y < 420 && s.x < 1062 ? 210 : 320; }
         readonly List<AwayDriver> awayDrivers = new List<AwayDriver>();
         readonly List<int> awayNear = new List<int>(); Vector3 awayNearFor; List<RNode> awayGraph; float awayNext;
 
@@ -30,13 +33,13 @@ namespace PocketPet
             if ((Flat(me) - awayNearFor).sqrMagnitude > 60 * 60)
             {
                 awayNearFor = Flat(me); awayNear.Clear();
-                for (int i = 0; i < rEdges.Count; i++) { var e = rEdges[i]; if (e.Len > 9 && ((rNodes[e.A].P + rNodes[e.B].P) / 2 - awayNearFor).magnitude < 320) awayNear.Add(i); }
+                for (int i = 0; i < rEdges.Count; i++) { var e = rEdges[i]; if (e.Len > 9 && ((rNodes[e.A].P + rNodes[e.B].P) / 2 - awayNearFor).magnitude < AwayRound(me)) awayNear.Add(i); }
             }
             awayNext -= dt;
             bool night = Save.minute < 6 * 60 || Save.minute > 19.5f * 60;
             foreach (var d in awayDrivers)
             {
-                if (d.Line.Count < 2 || (Flat(d.At) - Flat(me)).magnitude > 360) { if (awayNext <= 0 && PutOnRoad(d, me)) awayNext = 0.25f; continue; }
+                if (d.Line.Count < 2 || (Flat(d.At) - Flat(me)).magnitude > AwayRound(me) + 40) { if (awayNext <= 0 && PutOnRoad(d, me)) awayNext = 0.25f; continue; }
                 DriveAway(d, dt, me, night);
             }
             if (awayDrivers.Count < Mathf.Min(AwayCars, awayNear.Count) && awayNext <= 0)
@@ -52,7 +55,9 @@ namespace PocketPet
         /// Starts a driver on a road near you that you aren't looking at. False when this try found none.
         bool PutOnRoad(AwayDriver d, Vector3 me)
         {
-            if (awayNear.Count == 0) return false;
+            // Up on a freeway most of them are with you, under one a few drive overhead.
+            if (Abroad.Here == Abroad.Coast) { var s = West.S(me.x, me.z); if ((West.InLA(s.x, s.y, 60) || s.y > West.TxFrom && (West.Central.Mid.Off(s.x, s.y, out _, out _) < 260 || West.Lbj.Mid.Off(s.x, s.y, out _, out _) < 260)) && Random.value < (me.y > West.TownY + 3 ? 0.85f : 0.35f)) return PutOnFreeway(d, me); }
+            d.Free = null; if (awayNear.Count == 0) return false;
             int k = awayNear[Random.Range(0, awayNear.Count)]; var e = rEdges[k]; bool back = Random.value < 0.5f;
             Vector3 a = rNodes[back ? e.B : e.A].P, b = rNodes[back ? e.A : e.B].P, mid = (a + b) / 2; float far = (mid - Flat(me)).magnitude;
             if (far < 70 || far > 300) return false;
@@ -71,6 +76,7 @@ namespace PocketPet
         /// Adds the next roads to a driver's line until it reaches far enough ahead. Corners are rounded off.
         void Ahead(AwayDriver d)
         {
+            if (d.Free != null) { AheadFree(d); return; }
             float left = -d.Along; for (int i = 0; i + 1 < d.Line.Count; i++) left += (d.Line[i + 1] - d.Line[i]).magnitude;
             for (int guard = 0; left < 90 && guard < 40; guard++)
             {
@@ -116,13 +122,14 @@ namespace PocketPet
                 foreach (var o in Car.All)
                 {
                     if (o == car || o == null || !o.isActiveAndEnabled) continue; var rel = o.transform.position - pos; float ahead = Vector3.Dot(rel, fwd), off = Mathf.Abs(Vector3.Dot(rel, side)), along = Vector3.Dot(o.transform.forward, fwd);
-                    if (ahead <= 0 || ahead > 24 || Mathf.Abs(rel.y) > 3) continue;
+                    if (ahead <= 0 || ahead > 24 + d.Speed * 0.7f || Mathf.Abs(rel.y) > 3) continue;
                     // One crossing in front goes first if it's nearer the middle; one coming the other way is in its own lane.
                     bool crossing = Mathf.Abs(along) < 0.7f && !o.Player; if (off > (crossing ? 4.5f : 1.8f) || (along < -0.7f && !o.Player)) continue;
                     if (crossing && ahead < off) continue;
                     gap = Mathf.Min(gap, ahead - (car.Length + o.Length) / 2);
                 }
                 if (!InCar) { var rel = me - pos; float ahead = Vector3.Dot(rel, fwd); if (ahead > 0 && ahead < 22 && Mathf.Abs(Vector3.Dot(rel, side)) < 1.9f) gap = Mathf.Min(gap, ahead - car.Length / 2 - 1.2f); }
+                foreach (var c in herd) { if (c.B == null) continue; var rel = c.B.transform.position - pos; float ahead = Vector3.Dot(rel, fwd); if (ahead > -1 && ahead < 34 && Mathf.Abs(Vector3.Dot(rel, side)) < 3.4f) gap = Mathf.Min(gap, ahead - car.Length / 2 - 4); }      // cattle on the road: everybody waits
                 target = Mathf.Min(target, Mathf.Sqrt(10 * Mathf.Max(0, gap - 1.6f)));
             }
             bool braking = target < d.Speed - 0.3f; d.Speed = Mathf.MoveTowards(d.Speed, target, (braking ? 8 : 2.6f) * dt);
