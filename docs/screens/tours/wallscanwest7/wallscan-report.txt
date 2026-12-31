@@ -1,28 +1,24 @@
 west7: reading the shapes; fences 0 m, walls cut to their outline: 0
-west7: 139370 shapes, 108231k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+west7: 139359 shapes, 108224k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 398 s
-  edges tried: 85119 on foot, 85119 by car
-FAIL  west7, on foot: 3 spots, about 4 m, where nothing you can see stops you
-  1.5 m at (13544.8, -10933.3), x 13545..13545 z -10934..-10933, by box [13544.4,-10935.6 3.2x3.2]
-  1.5 m at (13554.8, -10033.3), x 13555..13555 z -10034..-10033, by box [13554.4,-10035.6 3.2x3.2]
-  0.5 m at (13531.3, -10530.8), x 13531..13532 z -10531..-10531, by box [13524.7,-10531.8 6.6x6.6]
+  rules known after 453 s
+  edges tried: 85075 on foot, 85075 by car
+FAIL  west7, on foot: 2 spots, about 1 m, where nothing you can see stops you
+  0.5 m at (13544.8, -10932.8), x 13545..13545 z -10933..-10933, by box [13544.6,-10933.2 3.4x0.8]
+  0.5 m at (13554.8, -10032.8), x 13555..13555 z -10033..-10033, by box [13554.6,-10033.2 3.4x0.8]
   ground you can't get to although nothing stands on it: 2 pieces over 300 m2
     7771950 m2, x 13400..16360 z -12280..-8200, one spot (13814, -12280)
     1210793 m2, x 13400..14490 z -12280..-9271, one spot (13400, -12280)
-FAIL  west7, by car: 3 spots, about 4 m, where nothing you can see stops you
-  1.5 m at (13544.8, -10933.3), x 13545..13545 z -10934..-10933, by box [13544.4,-10935.6 3.2x3.2]
-  1.5 m at (13554.8, -10033.3), x 13555..13555 z -10034..-10033, by box [13554.4,-10035.6 3.2x3.2]
-  0.5 m at (13531.3, -10530.8), x 13531..13532 z -10531..-10531, by box [13524.7,-10531.8 6.6x6.6]
+FAIL  west7, by car: 2 spots, about 1 m, where nothing you can see stops you
+  0.5 m at (13544.8, -10932.8), x 13545..13545 z -10933..-10933, by box [13544.6,-10933.2 3.4x0.8]
+  0.5 m at (13554.8, -10032.8), x 13555..13555 z -10033..-10033, by box [13554.6,-10033.2 3.4x0.8]
   ground you can't get to although nothing stands on it: 2 pieces over 300 m2
     7771950 m2, x 13400..16360 z -12280..-8200, one spot (13814, -12280)
     1210793 m2, x 13400..14490 z -12280..-9271, one spot (13400, -12280)
 PASS  west7, rails and center barriers: 0 stretches you can't see
   picture 2100: foot spot 1
   picture 2101: foot spot 2
-  picture 2102: foot spot 3
-  picture 2103: car spot 1
-  picture 2104: car spot 2
-  picture 2105: car spot 3
-6 FAILED
+  picture 2102: car spot 1
+  picture 2103: car spot 2
+4 FAILED
 done
