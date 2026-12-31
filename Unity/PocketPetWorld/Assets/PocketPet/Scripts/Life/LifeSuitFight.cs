@@ -276,9 +276,11 @@ namespace PocketPet
         bool Shielded(Vector3 from) => guardHeld && suitFly.Now != SuitFlight.Way.Cruise && Vector3.Dot(Flat(from - suitFly.Pos).normalized, Quaternion.Euler(0, suitYaw, 0) * Vector3.forward) > 0.15f;
 
         /// How much the plates lose. The shield takes nearly all of it and turns it into heat.
+        /// Every time you go down in a mission, what hits you hurts less, so nobody stays stuck on one fight.
+        float suitSpared = 1;
         bool SuitWound(float much, Vector3 at, Vector3 from)
         {
-            if (!suitOn) return false; if (Shielded(from)) { suitFly.Add(much * 0.006f); much *= 0.08f; suit.Clang(); Spark(suit.ShieldAt, true); Sfx("metal_hit", 0.5f); Haptics.Hit(0.4f); SuitBreak(much); return true; }
+            if (!suitOn) return false; much *= suitSpared; if (Shielded(from)) { suitFly.Add(much * 0.006f); much *= 0.08f; suit.Clang(); Spark(suit.ShieldAt, true); Sfx("metal_hit", 0.5f); Haptics.Hit(0.4f); SuitBreak(much); return true; }
             suitFly.Add(Mathf.Clamp(much * 0.004f, 0.002f, 0.08f)); suitCrack = Mathf.Min(1, suitCrack + much * 0.02f); SuitBreak(much); return false;
         }
 

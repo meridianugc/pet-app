@@ -15,7 +15,7 @@ namespace PocketPet
         /// Shot to a stop down there: dark, and on your feet where it's safe.
         IEnumerator BelowUp(Vector3 at, float yaw, string say)
         {
-            suitPinned = true; yield return PitWait(0.9f); yield return Curtain(1, 0.5f); foreach (var f in foes.ToArray()) Remove(f); foes.Clear(); foeSkin.Clear(); lockFoe = null; gaveUpToast = false; suitHull = 100; suitFly.Heat = 0.15f; SuitMoves(at, yaw); foreach (var d in freed) if (d.Look != null) { d.Look.transform.position = d.Goal = mine.MineNear(at.x - mine.O.x, at.z - mine.O.z); d.Path = null; }
+            suitSpared = Mathf.Max(0.3f, suitSpared * 0.72f); suitPinned = true; yield return PitWait(0.9f); yield return Curtain(1, 0.5f); foreach (var f in foes.ToArray()) Remove(f); foes.Clear(); foeSkin.Clear(); lockFoe = null; gaveUpToast = false; suitHull = 100; suitFly.Heat = 0.15f; SuitMoves(at, yaw); foreach (var d in freed) if (d.Look != null) { d.Look.transform.position = d.Goal = mine.MineNear(at.x - mine.O.x, at.z - mine.O.z); d.Path = null; }
             yield return PitWait(0.7f); AirSounds.Under("breaker", 0.5f); yield return Curtain(0, 0.7f); suitPinned = false; if (say != null) Aside(Ines, say);
         }
 

@@ -61,6 +61,7 @@ namespace PocketPet
 
         void StartWing(int m)
         {
+            suitSpared = 1;
             Hud.CloseModal(); if (StoryOn || ScoreOn || Deployed || InMine && !wingBelow || Abroad.Here != null || Save.wanted > 0 || InPrison) { Toast("Finish up here first.", true); return; }
             StopWing(); wingOn = m >= AfterFirst ? m : Mathf.Clamp(m, WingFirst, WingLast); wingLost = null; mineCaught = cuffed = false; wingRun.Push(m >= AfterFirst ? PlayAfter(m) : PlayWing(wingOn));
         }

@@ -48,7 +48,7 @@ namespace PocketPet
         /// The suit gave out up here: it drops, the storm has it, and Ines brings it back.
         IEnumerator SkyUp(Vector3 at, float yaw, bool onFeet, string say)
         {
-            suitPinned = true; yield return PitWait(0.8f); yield return Curtain(1, 0.5f); foreach (var f in foes.ToArray()) Remove(f); foes.Clear(); foeSkin.Clear(); lockFoe = null; gaveUpToast = false; foreach (var s in shells) ShellOff(s); foreach (var s in houndShots) if (s.On) HoundShotOff(s);
+            suitSpared = Mathf.Max(0.3f, suitSpared * 0.72f); suitPinned = true; yield return PitWait(0.8f); yield return Curtain(1, 0.5f); foreach (var f in foes.ToArray()) Remove(f); foes.Clear(); foeSkin.Clear(); lockFoe = null; gaveUpToast = false; foreach (var s in shells) ShellOff(s); foreach (var s in houndShots) if (s.On) HoundShotOff(s);
             suitHull = 100; suitFly.Heat = 0.15f; SuitMoves(at, yaw); if (!onFeet) { suitFly.Throw(at, Quaternion.Euler(0, yaw, 0) * Vector3.forward * 26); suitYaw = yaw; } yield return PitWait(0.6f); AirSounds.Under("breaker", 0.5f); yield return Curtain(0, 0.7f); suitPinned = false; if (say != null) Aside(Ines, say);
         }
         /// Until it's done, up here. again: what has to be there once more after you fell.
