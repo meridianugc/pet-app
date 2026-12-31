@@ -138,7 +138,7 @@ namespace PocketPet
 
         // ---------- Your colors ----------
 
-        const float WheelR = 190; static readonly Vector2 TermWheelAt = new Vector2(250, 390);
+        const float WheelR = 190; static readonly Vector2 SteeringAt = new Vector2(250, 390);
         void OpenBrand()
         {
             var a = Save.airline; var card = Hud.OpenModal("", AirPage2, out var body); AirTop(card, body); termOpen = true; body.gameObject.AddComponent<AirGone>().Then = () => termOpen = false; int which = 0; string was = a.hex + a.trim; float hue, sat, val; void Read() => Color.RGBToHSV(Shapes.Hex(which == 0 ? a.hex : a.trim), out hue, out sat, out val); Read(); Vector2 grabbedOn = default;
@@ -146,8 +146,8 @@ namespace PocketPet
             // The wheel: which color goes round it, how strong toward the edge. The bar under it is how light.
             var wheel = AirSheet.Make("Wheel", body, s =>
             {
-                for (int ring = 0; ring < 6; ring++) { float r0 = ring / 6f * WheelR, r1 = (ring + 1) / 6f * WheelR; for (int i = 0; i < 60; i++) { Vector2 D(float k, float r) { float g = k / 60 * 2 * Mathf.PI; return new Vector2(Mathf.Cos(g), Mathf.Sin(g)) * r; } Vector2 p = D(i, r0), q = D(i, r1), u = D(i + 1, r1), w = D(i + 1, r0); s.Quad(TermWheelAt + p, TermWheelAt + q, TermWheelAt + u, TermWheelAt + w, At(p), At(q), At(u), At(w)); } }
-                var ringed = new List<Vector2>(); for (int i = 0; i < 90; i++) { float g = i / 90f * 2 * Mathf.PI; ringed.Add(TermWheelAt + new Vector2(Mathf.Cos(g), Mathf.Sin(g)) * (WheelR + 3)); } s.Line(ringed, 3.5f, new Color(1, 1, 1, 0.85f), true); float ha = hue * 2 * Mathf.PI; var knob = TermWheelAt + new Vector2(Mathf.Cos(ha), Mathf.Sin(ha)) * sat * WheelR; s.Disc(knob, 19, Color.white); s.Disc(knob, 14, Color.HSVToRGB(hue, sat, val));
+                for (int ring = 0; ring < 6; ring++) { float r0 = ring / 6f * WheelR, r1 = (ring + 1) / 6f * WheelR; for (int i = 0; i < 60; i++) { Vector2 D(float k, float r) { float g = k / 60 * 2 * Mathf.PI; return new Vector2(Mathf.Cos(g), Mathf.Sin(g)) * r; } Vector2 p = D(i, r0), q = D(i, r1), u = D(i + 1, r1), w = D(i + 1, r0); s.Quad(SteeringAt + p, SteeringAt + q, SteeringAt + u, SteeringAt + w, At(p), At(q), At(u), At(w)); } }
+                var ringed = new List<Vector2>(); for (int i = 0; i < 90; i++) { float g = i / 90f * 2 * Mathf.PI; ringed.Add(SteeringAt + new Vector2(Mathf.Cos(g), Mathf.Sin(g)) * (WheelR + 3)); } s.Line(ringed, 3.5f, new Color(1, 1, 1, 0.85f), true); float ha = hue * 2 * Mathf.PI; var knob = SteeringAt + new Vector2(Mathf.Cos(ha), Mathf.Sin(ha)) * sat * WheelR; s.Disc(knob, 19, Color.white); s.Disc(knob, 14, Color.HSVToRGB(hue, sat, val));
                 s.Quad(new Vector2(60, 132), new Vector2(60, 164), new Vector2(440, 164), new Vector2(440, 132), Color.black, Color.black, Color.HSVToRGB(hue, sat, 1), Color.HSVToRGB(hue, sat, 1)); var vk = new Vector2(60 + 380 * val, 148); s.Disc(vk, 23, Color.white); s.Disc(vk, 18, Color.HSVToRGB(hue, sat, val));
             }, true); Ui.Place(wheel.rectTransform, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(500, AirH));
             // What it does: the front of the terminal, a gate, two uniforms, drawn as you move.
@@ -161,8 +161,8 @@ namespace PocketPet
             // Pairs that go together, if you'd rather start from one.
             (string, string)[] sets = { ("#12315E", "#2D6CDF"), ("#0F5C4A", "#F2C230"), ("#7A1F2B", "#E8B48A"), ("#1B1D22", "#E8742A"), ("#5B2A86", "#29B6C9"), ("#C8452F", "#1E2A3A"), ("#0E7C86", "#FF7FA8"), ("#3A4A2A", "#D9A441") }; for (int i = 0; i < sets.Length; i++) { var (m, t2) = sets[i]; var b = Hud.Pill(body, "", Shapes.Hex(m), Color.white, 20, () => { a.hex = m; a.trim = t2; Read(); Changed(); Plane(); }); Ui.Place(((Image)b.targetGraphic).rectTransform, Vector2.zero, Mid, new Vector2(58 + i * 56, 66), new Vector2(50, 50)); var dot = AirPanel(b.transform, Shapes.Hex(t2), new Vector2(34, 16), new Vector2(24, 24), 8); dot.raycastTarget = false; }
             void Changed() { termDirty = true; Pots(); wheel.SetVerticesDirty(); show.SetVerticesDirty(); }
-            var grab = wheel.gameObject.AddComponent<AirGrab>(); grab.On = body; int part = 0; void Mix(Vector2 p) { if (part == 1) { var d = p - TermWheelAt; hue = Mathf.Repeat(Mathf.Atan2(d.y, d.x) / (2 * Mathf.PI), 1); sat = Mathf.Clamp01(d.magnitude / WheelR); if (val < 0.12f) val = 0.6f; } else if (part == 2) val = Mathf.Clamp((p.x - 60) / 380, 0.06f, 1); else return; string hex = "#" + ColorUtility.ToHtmlStringRGB(Color.HSVToRGB(hue, sat, val)); if (which == 0) a.hex = hex; else a.trim = hex; Changed(); }
-            grab.Down = p => { part = (p - TermWheelAt).magnitude < WheelR + 24 ? 1 : p.y > 112 && p.y < 186 && p.x < 480 ? 2 : 0; grabbedOn = p; Mix(p); }; grab.Move = Mix; grab.Up = p => { if (part != 0) Plane(); part = 0; };
+            var grab = wheel.gameObject.AddComponent<AirGrab>(); grab.On = body; int part = 0; void Mix(Vector2 p) { if (part == 1) { var d = p - SteeringAt; hue = Mathf.Repeat(Mathf.Atan2(d.y, d.x) / (2 * Mathf.PI), 1); sat = Mathf.Clamp01(d.magnitude / WheelR); if (val < 0.12f) val = 0.6f; } else if (part == 2) val = Mathf.Clamp((p.x - 60) / 380, 0.06f, 1); else return; string hex = "#" + ColorUtility.ToHtmlStringRGB(Color.HSVToRGB(hue, sat, val)); if (which == 0) a.hex = hex; else a.trim = hex; Changed(); }
+            grab.Down = p => { part = (p - SteeringAt).magnitude < WheelR + 24 ? 1 : p.y > 112 && p.y < 186 && p.x < 480 ? 2 : 0; grabbedOn = p; Mix(p); }; grab.Move = Mix; grab.Up = p => { if (part != 0) Plane(); part = 0; };
             // The fleet: all of them at once, or only the ones you buy from now on.
             int cost = 0, n = Save.planes.Count;
             if (n > 0) { var all = Hud.Pill(body, "Paint the whole fleet", Hud.Mint, Hud.Ink, 24, () => FleetPaint()); Ui.Place(((Image)all.targetGraphic).rectTransform, Vector2.zero, Mid, new Vector2(1048, 66), new Vector2(330, 84)); }
