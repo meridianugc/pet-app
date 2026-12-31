@@ -119,7 +119,7 @@ namespace PocketPet
                 if (away < FarBack || !farOn) if (!farOn && away >= 1000 || AllHere(s)) Swap(s, false);
             }
             farMore = next != null; FarShown = shown; FarHidden = hidden;
-            if (next != null && waitingFor < 2) { next.Busy = true; next.Pending = -1; joining.Add(next); roomy = true; }
+            if (next != null && waitingFor < 1) { next.Busy = true; next.Pending = -1; joining.Add(next); roomy = true; }
             if (next == null && waitingFor == 0 && roomy) { roomy = false; roomV.Clear(); roomI.Clear(); }      // the working room goes back until it's needed again
             if (!farOn && shown == 0) FarClear();
         }
@@ -175,13 +175,13 @@ namespace PocketPet
             if (p.Of.Gone) { foreach (var c in p.Parts) { roomV.Give(c.V); roomI.Give(c.I); } return; }
             int points = 0, turns = 0; foreach (var c in p.Parts) { points += c.Count; turns += c.Turns; }
             int bytes = points * p.Stride + turns * 2, v = 0, t = 0; var box = p.Parts[0].Box; var looks = new Material[p.Parts.Count];
-            var m = new Mesh { name = "Far view" }; m.SetVertexBufferParams(points, p.Points); m.SetIndexBufferParams(turns, IndexFormat.UInt16); m.subMeshCount = p.Parts.Count;
+            var m = new Mesh { name = "Far view" }; m.SetVertexBufferParams(points, p.Points); m.SetIndexBufferParams(turns, IndexFormat.UInt16); var subs = new SubMeshDescriptor[p.Parts.Count];
             for (int i = 0; i < p.Parts.Count; i++)
             {
                 var c = p.Parts[i]; m.SetVertexBufferData(c.V, 0, v * p.Stride, c.Count * p.Stride, 0, Quiet); m.SetIndexBufferData(c.I, 0, t, c.Turns, Quiet); looks[i] = c.Look; box.Encapsulate(c.Box);
-                m.SetSubMesh(i, new SubMeshDescriptor(t, c.Turns) { baseVertex = v, firstVertex = v, vertexCount = c.Count, bounds = c.Box }, Quiet); v += c.Count; t += c.Turns; roomV.Give(c.V); roomI.Give(c.I);
+                subs[i] = new SubMeshDescriptor(t, c.Turns) { baseVertex = v, firstVertex = v, vertexCount = c.Count, bounds = c.Box }; v += c.Count; t += c.Turns; roomV.Give(c.V); roomI.Give(c.I);
             }
-            m.bounds = box; m.UploadMeshData(true);
+            m.SetSubMeshes(subs, Quiet); m.bounds = box; m.UploadMeshData(true);
             var go = new GameObject("Far town"); go.transform.SetParent(farRoot, false); if (p.Size > 0) { go.transform.localPosition = p.Mid; go.transform.localScale = Vector3.one * p.Size; } go.AddComponent<MeshFilter>().sharedMesh = m; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterials = looks; r.shadowCastingMode = ShadowCastingMode.Off; r.enabled = false;
             p.Of.Next.Add(r); FarPieces++; FarBytes += bytes; p.Of.NextBytes += bytes; Interlocked.Decrement(ref p.Of.Pending);
         }
@@ -190,7 +190,7 @@ namespace PocketPet
         {
             Horizon.Off = false; joining.CompleteAdding(); joining = null;
             foreach (var s in squares) { s.Broken = s.Gone = true; Near(s, true); Free(s.Pieces); Free(s.Next); }
-            squares.Clear(); if (farRoot != null) UnityEngine.Object.Destroy(farRoot.gameObject); farRoot = null; FarPieces = FarShown = FarHidden = 0; FarBytes = 0; Array.Clear(FarTiers, 0, FarTiers.Length);
+            squares.Clear(); userOf.Clear(); farUsers = 0; if (farRoot != null) UnityEngine.Object.Destroy(farRoot.gameObject); farRoot = null; FarPieces = FarShown = FarHidden = 0; FarBytes = 0; Array.Clear(FarTiers, 0, FarTiers.Length);
             while (pieces.TryDequeue(out _)) { } roomV.Clear(); roomI.Clear(); Kit.Slim(); MeshThin.Slim();      // the work lists a plane was built with go too
         }
 
@@ -215,7 +215,7 @@ namespace PocketPet
             FileStream f = null; var buf = new byte[1 << 20]; var map = new int[70000]; var keep = new bool[30000]; var mark = new int[70000]; int round = 0;
             foreach (var sq in jobs.GetConsumingEnumerable())
             {
-                int made = 0, tier = sq.Work; bool slimmer = tier > 0; float from0 = From[tier], unseen = 0.4f * MeshThin.Dot * from0; var mid = (sq.Low + sq.High) / 2; float size = 0; { var e = (sq.High - sq.Low) / 2; size = Mathf.Max(e.x, Mathf.Max(e.y, e.z)) + 0.5f; }
+                int made = 0, tier = sq.Work; const bool slimmer = true; float from0 = From[tier], unseen = 0.4f * MeshThin.Dot * from0; var mid = (sq.Low + sq.High) / 2; float size = 0; { var e = (sq.High - sq.Low) / 2; size = Mathf.Max(e.x, Mathf.Max(e.y, e.z)) + 0.5f; }
                 var open = new Dictionary<string, Piece>(); var heaps = new Dictionary<(Material, string), Heap>();
                 void Out(Heap h, bool more)
                 {
@@ -241,10 +241,10 @@ namespace PocketPet
                         foreach (var a in points) { if (a.attribute == VertexAttribute.Normal) { normal = off; packed = Each(a.format); } if (a.attribute == VertexAttribute.Tangent) { tangent = off; if (normal >= 0 && Each(a.format) != packed) throw new InvalidDataException("mixed directions"); }
                             // From this far off a byte is plenty for each part of a direction.
                             bool way = a.attribute == VertexAttribute.Normal || a.attribute == VertexAttribute.Tangent; int wide = Wide(a);
-                            // Lighter still past 500 m: where it is to a centimeter, where on the picture in half the room, and no grain direction.
+                            // Where it is to a centimeter and no grain direction; past 500 m where on the picture in half the room too.
                             if (slimmer && a.attribute == VertexAttribute.Tangent) { off += wide; tangent = -1; continue; }
                             if (slimmer && a.attribute == VertexAttribute.Position) { slim.Add(new VertexAttributeDescriptor(a.attribute, VertexAttributeFormat.SNorm16, 4)); runs.Add((off, stride, 0)); stride += 8; off += wide; continue; }
-                            if (slimmer && a.attribute == VertexAttribute.TexCoord0 && a.format == VertexAttributeFormat.Float32 && a.dimension == 2) { spot = off; slim.Add(new VertexAttributeDescriptor(a.attribute, VertexAttributeFormat.Float16, 2)); runs.Add((off, stride, 0)); stride += 4; off += wide; continue; }
+                            if (tier > 0 && a.attribute == VertexAttribute.TexCoord0 && a.format == VertexAttributeFormat.Float32 && a.dimension == 2) { spot = off; slim.Add(new VertexAttributeDescriptor(a.attribute, VertexAttributeFormat.Float16, 2)); runs.Add((off, stride, 0)); stride += 4; off += wide; continue; }
                             slim.Add(way ? new VertexAttributeDescriptor(a.attribute, VertexAttributeFormat.SNorm8, 4) : a);
                             runs.Add((off, stride, way ? 0 : wide)); stride += way ? 4 : wide; off += wide; }
                         int place = 0; foreach (var (a, b, _) in runs) if (a == p.Offset) place = b;

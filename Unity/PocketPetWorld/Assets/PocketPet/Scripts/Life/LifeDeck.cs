@@ -30,6 +30,15 @@ namespace PocketPet
             var f = flyer; var d = s.Way(end); var r = s.Aim(end) - f.Pos; float away = r.x * d.x + r.z * d.z, side = r.z * d.x - r.x * d.z, wide = Bend(Mathf.Min(f.V, f.StallSpeed * 1.5f)), gate = 2500 + wide * 0.9f; nearIt = away * away + side * side < 1e8f;
             if (away < gate * 0.8f) autoOut = true; else if (away > gate + wide * 0.4f && Mathf.Abs(side) > wide * 1.4f || away > gate + wide * 3.5f) autoOut = false; float turn = autoOut ? 180 - Mathf.Clamp(((side >= 0 ? 1 : -1) * wide * 2.2f - side) / wide * 45, -70, 70) : -Mathf.Sign(side) * Mathf.Acos(Mathf.Clamp(1 - Mathf.Abs(side) / (wide * 1.5f), away > gate * 3 ? -0.2f : 0.4f, 1)) * Mathf.Rad2Deg; return s.Yaw(end) + turn;
         }
+        /// How far over what's below she keeps, on the way in: less and less as the runway comes up.
+        static float Over(float left) => Mathf.Clamp(left * 0.042f, 25, 90);
+        /// Nothing between here and the runway that would keep her up too high to get down after it.
+        bool ClearIn(Strip s, int end, float away)
+        {
+            var aim = s.Aim(end); var d = s.Way(end); var r = aim - flyer.Pos; if (Mathf.Abs(r.x * d.z - r.z * d.x) < 60) return true; float glide = Mathf.Tan(s.Glide[end] * Mathf.Deg2Rad);
+            for (float a = away; a > 700; a -= 130) { float floor = FlyFloor(Vector3.Lerp(aim, flyer.Pos, a / away)) - s.A.y; if (floor > 30 && floor + Over(a) - a * glide > (a - 700) * 0.04f) return false; }
+            return true;
+        }
         /// True while she's looking after it, so nobody hands her back to you.
         bool AutoLands()
         {
@@ -40,7 +49,7 @@ namespace PocketPet
             }
             if (f.OnGround || !AutoGoal(out var s, out int end)) return false; var d = s.Way(end); var r = s.Aim(end) - f.Pos; float away = r.x * d.x + r.z * d.z, side = Mathf.Abs(r.x * d.z - r.z * d.x), off = Mathf.Abs(Mathf.DeltaAngle(f.Yaw, s.Yaw(end))), bend = Bend(f.V);
             // Only once there's room left to straighten out, slow down and come down.
-            if (away > 900 + Mathf.Max(0, f.V - f.StallSpeed * 1.45f) * 45 + bend * (off / 57.3f * 1.1f + Mathf.Sqrt(2 * side / bend) * 0.9f) && side < 90 + away * 0.25f && off < 70 && f.Pos.y - s.A.y - away * Mathf.Tan(s.Glide[end] * Mathf.Deg2Rad) < (away - 700) * 0.075f) { autoOut = false; landTo = s; landEnd = end; Hud.Say(Pick("She's got the runway. Sit on your hands.", "Locked on. She'll take it from here."), Hud.Mint, 3); Sfx("ui_pluck_001", 0.5f); }
+            if (away > 900 + Mathf.Max(0, f.V - f.StallSpeed * 1.45f) * 45 + bend * (off / 57.3f * 1.1f + Mathf.Sqrt(2 * side / bend) * 0.9f) && side < 90 + away * 0.25f && off < 70 && f.Pos.y - s.A.y - away * Mathf.Tan(s.Glide[end] * Mathf.Deg2Rad) < (away - 700) * 0.075f && ClearIn(s, end, away)) { autoOut = false; landTo = s; landEnd = end; Hud.Say(Pick("She's got the runway. Sit on your hands.", "Locked on. She'll take it from here."), Hud.Mint, 3); Sfx("ui_pluck_001", 0.5f); }
             return true;
         }
 

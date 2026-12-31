@@ -29,7 +29,9 @@ namespace PocketPet
             var door = new Vector3(4, 0, -12); var ramp = new Vector3(1664, 0, 1040);
             BuyBiz("eastgate"); Hud.CloseModal(); Save.fieldTier = 3; ApplyField(); FieldTick();
             void Stand(Vector3 at) { You.Place(at, 0); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Snap(); }
-            Stand(door); yield return Rest(100); yield return Weigh("home"); home = now;
+            Stand(door); yield return Rest(100); yield return Weigh("home, fresh"); long fresh = now;
+            // A trip out there and back with no flying at all: what that leaves isn't the plane's doing.
+            Stand(ramp); yield return Rest(100); Stand(door); yield return Rest(130); yield return Weigh("home"); home = now; Write($"  being out at Eastgate and back, no flying: {home - fresh:+0;-0;0} MB");
             Stand(ramp); yield return Rest(100); yield return snap("2900-the-ramp", 1); yield return Weigh("on the ramp at Eastgate"); long beside = now;
             foreach (var id in new[] { "sr22", "737" })
             {
