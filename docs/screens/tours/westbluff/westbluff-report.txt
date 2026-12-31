@@ -1,0 +1,23 @@
+PASS  left on the bluff at -308,22 (height 5.5) facing 0: drives again after 1.9 s at -312,13 height 0.0
+PASS  left on the bluff at -308,22 (height 5.5) facing 180: drives again after 1.8 s at -307,13 height 0.0
+PASS  left on the bluff at -308,22 (height 5.5) facing 90: drives again after 1.9 s at -310,15 height 0.0
+PASS  left on the bluff at -308,22 (height 5.5) facing 270: drives again after 1.9 s at -310,10 height 0.0
+PASS  left on the bluff at -370,21 (height 5.9) facing 0: drives again after 1.9 s at -373,11 height 0.0
+PASS  left on the bluff at -370,21 (height 5.9) facing 180: drives again after 2.0 s at -367,11 height 0.0
+PASS  left on the bluff at -370,21 (height 5.9) facing 90: drives again after 1.8 s at -370,14 height 0.0
+PASS  left on the bluff at -370,21 (height 5.9) facing 270: drives again after 1.9 s at -370,8 height 0.0
+PASS  left on the bluff at -120,21 (height 5.9) facing 0: drives again after 1.9 s at -123,11 height 0.0
+PASS  left on the bluff at -120,21 (height 5.9) facing 90: drives again after 2.0 s at -120,14 height 0.0
+PASS  left on the bluff at -230,21 (height 5.9) facing 0: drives again after 2.0 s at -233,11 height 0.0
+PASS  left on the bluff at -230,21 (height 5.9) facing 90: drives again after 2.0 s at -230,14 height 0.0
+PASS  left on the bluff at -290,22 (height 6.2) facing 0: drives again after 1.9 s at -290,14 height 0.0
+PASS  left on the bluff at -290,22 (height 6.2) facing 90: drives again after 2.0 s at -287,16 height 0.0
+PASS  left on the bluff at -440,23 (height 5.9) facing 0: drives again after 1.9 s at -444,13 height 0.0
+PASS  left on the bluff at -440,23 (height 5.9) facing 90: drives again after 1.9 s at -441,16 height 0.0
+PASS  left on the bluff at -640,63 (height 18.0) facing 0: drives again after 1.8 s at -643,63 height 18.0
+PASS  left on the bluff at -640,63 (height 18.0) facing 90: drives again after 1.9 s at -640,66 height 18.0
+PASS  left on the bluff at -1150,3 (height 7.8) facing 0: drives again after 1.8 s at -1152,-6 height 0.0
+PASS  left on the bluff at -1150,3 (height 7.8) facing 90: drives again after 1.9 s at -1149,-4 height 0.0
+PASS  left on the bluff at -1400,-31 (height 7.8) facing 0: drives again after 1.9 s at -1402,-40 height 0.0
+PASS  left on the bluff at -1400,-31 (height 7.8) facing 90: drives again after 1.9 s at -1399,-38 height 0.0
+no errors
