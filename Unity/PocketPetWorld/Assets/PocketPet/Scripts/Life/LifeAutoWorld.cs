@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using System.Text;
 using UnityEngine;
@@ -413,6 +414,12 @@ namespace PocketPet
                 Note(h.Name + ": " + PerfLog.UsedGb.ToString("0.000") + " GB, out " + worldOut + ", showing " + worldCars.FindAll(w => w.Hall == h && w.C != null).Count + " of " + h.Kits.Length);
             }
             Eye(-222, 48, 270, 0); yield return Settle(30); yield return snap("2950-concourse", 1); yield return Count("concourse"); Eye(Town.WorldBack + 6, 47, 90, 0); yield return Settle(30); yield return snap("2951-concourse-back", 1); yield return Count("concourse from the back");
+            // Walking the whole concourse out into the lobby, 5 m a second at 60 frames: what leaving out the hidden town costs a frame.
+            {
+                var ms = new List<double>(); bool was = Rig.Cam.enabled; Rig.Cam.enabled = false; for (int i = 0; i < 240; i++) yield return null;
+                for (float x = Town.WorldBack + 6; x < Town.WorldLobby + 6; x += 5f / 60) { Eye(x, 47, 90, 0); var clock = System.Diagnostics.Stopwatch.StartNew(); Town.WorldBlinds(new Vector3(x, 1.65f, 47)); ms.Add(clock.Elapsed.TotalMilliseconds); yield return null; }
+                Rig.Cam.enabled = was; int at = ms.IndexOf(ms.Max()); double most = ms[at]; ms.Sort(); Note($"walk: hiding the town takes {ms[ms.Count / 2]:0.00} ms, slow frames {ms[(int)(ms.Count * 0.98f)]:0.00}, slowest {most:0.00} (frame {at} of {ms.Count})");
+            }
             Cam(new Vector3(-262, 0, 48), 0, 62, 70); yield return snap("2952-from-above", 1);
             Eye(-203, 48, 270); yield return Settle(30); OpenWorldBrands(); yield return snap("2953-brands", 1); Hud.CloseModal(); OpenWorldBrand(Town.BrandHalls[2]); yield return snap("2954-jeep", 0.6f); Hud.CloseModal(); OpenWorldBrand(Town.BrandHalls[16]); yield return snap("2955-exotics", 0.6f); Hud.CloseModal();
             int raptor = BrandIndex("bl-raptorr"); OpenWorldCar(raptor); for (float t = 0; t < 20 && worldStage == null; t += Time.unscaledDeltaTime) yield return null; yield return snap("2956-turntable", 1);
