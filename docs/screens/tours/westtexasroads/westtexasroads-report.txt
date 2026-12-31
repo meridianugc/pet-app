@@ -56,43 +56,47 @@ PASS  Ramp: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars,
 PASS  Flyover: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
 PASS  Ramp: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.01 m off the road at most 
 PASS  Flyover: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
-FAIL  State Hwy 9: 522 blocked spots on the road, 0 on the sidewalks -2119,7306 -2118,7306 -2117,7306 -2116,7306 -2115,7306 -2114,7306 -2113,7306 -2112,7306 -2111,7306 -2110,7306 -2109,7306 -2108,7306 -2107,7306 -2106,7306 -2105,7306, 0 m of parked cars, ground 4.11 m off the road at most at -2080,7294
+PASS  State Hwy 9: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.12 m off the road at most at -2284,7306
 PASS  the mile is closed all round: 12.91 sq km to walk on, 0 ways out
-PASS  drive I-20 East: 2493 m in 206 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive I-20 East: 2493 m in 212 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive I-20 East back: 2493 m in 200 s, stuck 0, bumps 0, 11 m short of the end
-  stuck at shore 5,7968 height 18.0: moved on; in front:  bl-wagon 0.8 to the side, 7 m on, 0.0 m/s; 
-FAIL  drive I-30: 1004 m in 89 s, stuck 1, bumps 0, 0 m short of the end
-PASS  drive I-30 back: 1013 m in 83 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Commerce St: 1225 m in 102 s, stuck 0, bumps 0 (and 1 against other cars), 11 m short of the end
+PASS  drive I-30: 1013 m in 83 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive I-30 back: 1013 m in 83 s, stuck 0, bumps 0 (and 1 against other cars), 11 m short of the end
+PASS  drive Commerce St: 1225 m in 100 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Commerce St back: 1225 m in 99 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive Ross Ave: 1225 m in 100 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive Ross Ave back: 1225 m in 99 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive State Hwy 114: 3685 m in 316 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive State Hwy 114 back: 3685 m in 295 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Ross Ave back: 1225 m in 101 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive State Hwy 114: 3685 m in 342 s, stuck 0, bumps 0 (and 1 against other cars), 11 m short of the end
+PASS  drive State Hwy 114 back: 3685 m in 313 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive US 287: 1093 m in 90 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive US 287 back: 1093 m in 89 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive State Hwy 360: 1873 m in 157 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive State Hwy 360 back: 1873 m in 161 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive US 287 back: 1093 m in 93 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive State Hwy 360: 1873 m in 163 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive State Hwy 360 back: 1873 m in 159 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive N Central Expy: 1205 m in 98 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive N Central Expy back: 1205 m in 98 s, stuck 0, bumps 0, 11 m short of the end
-PASS  drive US-75: 1173 m in 96 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive US-75: 1173 m in 95 s, stuck 0, bumps 0 (and 1 against other cars), 11 m short of the end
 PASS  drive US-75 back: 1173 m in 96 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive US-75: 1173 m in 96 s, stuck 0, bumps 0, 11 m short of the end
-  stuck at shore -1592,8834 height 32.2: moved on; in front:  bl-suv 0.4 to the side, 5 m on, 0.0 m/s; 
-FAIL  drive US-75 back: 1150 m in 99 s, stuck 1, bumps 0 (and 1 against other cars), 11 m short of the end
+  stuck at shore -1786,8834 height 31.4: moved on; in front:  taxi 0.4 to the side, 5 m on, 0.0 m/s;  (in the world at 15334.1,-12814.2, 0.0 m/s, gas 1, brake False, turning 0.00, step 44 of 297, 9.8 m to go, nothing solid round it)
+  stuck at shore -1719,8834 height 32.2: moved on; in front:  bl-suv 0.4 to the side, 5 m on, 0.0 m/s;  bl-hatch 0.4 to the side, 4 m on, 0.0 m/s (shoved);  (in the world at 15334.1,-12880.7, 0.0 m/s, gas 0, brake False, turning -0.02, step 61 of 297, 11.3 m to go, nothing solid round it)
+  stuck at shore -1412,8834 height 32.2: moved on; in front:  bl-suv 0.4 to the side, 5 m on, 0.0 m/s;  (in the world at 15334.1,-13187.5, 0.0 m/s, gas 0, brake False, turning -0.01, step 137 of 297, 8.5 m to go, nothing solid round it)
+  stuck at shore -1180,8834 height 32.2: moved on; in front:  taxi 0.4 to the side, 5 m on, 0.0 m/s;  (in the world at 15334.1,-13420.4, 0.0 m/s, gas 0, brake False, turning 0.00, step 195 of 297, 7.6 m to go, nothing solid round it)
+  stuck at shore -921,8834 height 29.9: moved on; in front:  delivery 0.3 to the side, 5 m on, 0.0 m/s;  (in the world at 15334.1,-13678.8, 0.0 m/s, gas 0, brake False, turning -0.03, step 260 of 297, 9.2 m to go, nothing solid round it)
+  stuck at shore -866,8834 height 25.8: moved on; in front:  bl-suv -3.4 to the side, 27 m on, 20.4 m/s;  bl-wagon 0.4 to the side, 5 m on, 0.0 m/s;  van 0.4 to the side, 11 m on, 0.0 m/s;  (in the world at 15334.1,-13733.7, 0.0 m/s, gas 0, brake False, turning 0.00, step 274 of 297, 10.3 m to go, nothing solid round it)
+  stuck at shore -836,8834 height 23.5: moved on; in front:  bl-sprint 0.4 to the side, 6 m on, 1.0 m/s;  (in the world at 15334.1,-13764.1, 0.0 m/s, gas 0, brake False, turning 0.00, step 281 of 297, 7.9 m to go, nothing solid round it)
+FAIL  drive US-75 back: 1001 m in 180 s, stuck 7, bumps 0 (and 8 against other cars), 11 m short of the end
 PASS  drive US-75: 1173 m in 96 s, stuck 0, bumps 0, 11 m short of the end
-  stuck at shore -1662,8826 height 32.2: moved on; in front:  bl-hatch 0.4 to the side, 5 m on, 0.0 m/s; 
-FAIL  drive US-75 back: 1149 m in 99 s, stuck 1, bumps 0 (and 1 against other cars), 11 m short of the end
-  stuck at shore -1293,8849 height 25.5: moved on; in front:  bl-sprint -3.3 to the side, 9 m on, 24.1 m/s;  taxi 0.5 to the side, 7 m on, 0.0 m/s; 
-FAIL  drive I-635: 1070 m in 96 s, stuck 1, bumps 0, 11 m short of the end
-  stuck at shore -1307,8775 height 25.5: moved on; in front:  taxi 0.5 to the side, 7 m on, 0.0 m/s; 
-FAIL  drive I-635 back: 1074 m in 95 s, stuck 1, bumps 0, 11 m short of the end
+PASS  drive US-75 back: 1173 m in 96 s, stuck 0, bumps 0, 11 m short of the end
 PASS  drive I-635: 1097 m in 90 s, stuck 0, bumps 0, 11 m short of the end
-  stuck at shore -1296,9063 height 25.5: moved on; in front:  bl-sprint 0.4 to the side, 5 m on, 0.0 m/s; 
-FAIL  drive I-635 back: 1074 m in 96 s, stuck 1, bumps 0 (and 1 against other cars), 11 m short of the end
-  stuck at shore -1311,8999 height 25.5: moved on; in front:  bl-sprint 0.6 to the side, 7 m on, 0.0 m/s; 
-FAIL  drive I-635: 1074 m in 95 s, stuck 1, bumps 0, 11 m short of the end
-  stuck at shore -1304,9407 height 25.5: moved on; in front:  bl-wagon 0.4 to the side, 5 m on, 0.0 m/s; 
-FAIL  drive I-635 back: 1073 m in 93 s, stuck 1, bumps 0 (and 1 against other cars), 11 m short of the end
+PASS  drive I-635 back: 1097 m in 90 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive I-635: 1097 m in 90 s, stuck 0, bumps 0, 11 m short of the end
+  stuck at shore -1296,8579 height 25.5: moved on; in front:  van 0.4 to the side, 5 m on, 0.0 m/s;  (in the world at 15078.9,-13304.1, 0.0 m/s, gas 0, brake False, turning -0.01, step 241 of 278, 10.9 m to go, nothing solid round it)
+  stuck at shore -1296,8465 height 21.5: moved on; in front:  van 0.4 to the side, 5 m on, 0.0 m/s;  (in the world at 14965.1,-13304.1, 0.0 m/s, gas 0, brake False, turning 0.00, step 269 of 278, 9.1 m to go, nothing solid round it)
+FAIL  drive I-635 back: 1046 m in 114 s, stuck 2, bumps 0 (and 2 against other cars), 11 m short of the end
+PASS  drive I-635: 1097 m in 90 s, stuck 0, bumps 0, 11 m short of the end
+  stuck at shore -1304,9215 height 25.5: moved on; in front:  van 0.4 to the side, 5 m on, 0.0 m/s;  (in the world at 15715.3,-13295.9, 0.0 m/s, gas 0, brake False, turning -0.02, step 198 of 278, 8.7 m to go, nothing solid round it)
+  stuck at shore -1304,9317 height 25.5: moved on; in front:  bl-wagon 0.4 to the side, 5 m on, 0.0 m/s;  taxi 0.4 to the side, 5 m on, 0.0 m/s (shoved);  (in the world at 15816.9,-13295.9, 0.1 m/s, gas 0, brake False, turning -0.01, step 224 of 278, 11.1 m to go, nothing solid round it)
+  stuck at shore -1304,9489 height 22.3: moved on; in front:  bl-hatch 0.4 to the side, 5 m on, 0.0 m/s;  (in the world at 15988.9,-13295.9, 0.0 m/s, gas 0, brake False, turning 0.00, step 266 of 278, 7.1 m to go, nothing solid round it)
+FAIL  drive I-635 back: 1025 m in 127 s, stuck 3, bumps 0 (and 4 against other cars), 11 m short of the end
 PASS  0 of 4198 shapes missing 
 no errors
