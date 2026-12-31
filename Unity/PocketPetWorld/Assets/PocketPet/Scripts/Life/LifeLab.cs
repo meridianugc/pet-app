@@ -219,9 +219,9 @@ namespace PocketPet
             }
             if (labDoes == LabDoes.Dress || labDoes == LabDoes.Undress)
             {
-                if (suit == null) { labDoes = LabDoes.Nothing; Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; return; }
+                if (suit == null) { labDoes = LabDoes.Nothing; if (labSlim != null) labSlim.Back(); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; return; }
                 if (labClock > 0.8f && Input.GetMouseButtonDown(0)) labSkip = 5; bool on = labDoes == LabDoes.Dress; var p = Lab.Platform; You.transform.SetPositionAndRotation(new Vector3(p.x, 0, p.z), Quaternion.Euler(0, 270, 0)); Lab.Put(Lab.Level.Below, p);
-                LabAssemble(on ? labClock : labLong - labClock * 1.35f, dt * labSkip * (on ? 1 : 1.35f), on); LabCamera(on ? labClock / labLong : 1 - labClock * 1.35f / labLong);
+                LabAssemble(on ? labClock : labLong - labClock * 1.35f, dt * labSkip * (on ? 1 : 1.35f), on); LabSlim(); LabCamera(on ? labClock / labLong : 1 - labClock * 1.35f / labLong);
                 if (on ? labClock > labLong : labClock * 1.35f > labLong) { if (on) LabDressed(); else LabUndressed(); }
             }
         }
@@ -233,11 +233,20 @@ namespace PocketPet
             Rig.Mode = CameraRig.View.Scope; Rig.Cam.transform.SetPositionAndRotation(at, Quaternion.LookRotation(look - at)); Rig.Cam.fieldOfView = Mathf.Lerp(58, 50, k); Rig.Cam.nearClipPlane = 0.1f; Rig.Focus = p; Rig.Yaw = 270;
         }
 
+        /// Once plates are on, the limb inside them is drawn in, so no clothes poke out between them.
+        void LabSlim()
+        {
+            if (labSlim == null) { if (You.Look == null) return; labSlim = You.gameObject.GetComponent<LabSlimmer>(); if (labSlim == null) labSlim = You.gameObject.AddComponent<LabSlimmer>(); }
+            bool On(string part) { foreach (var t in labTrips) if (t.On && Array.IndexOf(t.Parts, part) >= 0) return true; return false; }
+            labSlim.Leg[0] = On("ShinL") && On("ThighL"); labSlim.Leg[1] = On("ShinR") && On("ThighR"); labSlim.Arm[0] = On("ForeArmL") && On("UpperArmL"); labSlim.Arm[1] = On("ForeArmR") && On("UpperArmR"); labSlim.Belly = On("Hips") && On("Chest"); labSlim.Head = On("Head");
+        }
+        LabSlimmer labSlim;
+
         void LabAllOn() { foreach (var p in labTrips) { for (int k = 0; k < p.T.Length; k++) if (p.T[k] != null) { p.T[k].localPosition = p.Home[k]; p.T[k].localRotation = p.Turn[k]; p.T[k].localScale = Vector3.one; } foreach (var r in p.Shapes) if (r != null) r.enabled = true; } labTrips.Clear(); if (suit != null) { int was = suit.Damage; suit.Damage = 0; suit.Damage = was; } }
 
         void LabDressed()
         {
-            LabAllOn(); labDoes = LabDoes.Nothing; suitInside = !CameraRig.ThirdPerson; WearSuit(); Lab.Put(Lab.Level.Below, Lab.Platform); PlayClip(AirSounds.Clip("under_hiss"), 0.5f); Hud.Say("Hold the arrow to fly out through the tunnel.", Hud.Gold, 5);
+            LabAllOn(); labDoes = LabDoes.Nothing; if (labSlim != null) labSlim.Back(); suitInside = !CameraRig.ThirdPerson; WearSuit(); Lab.Put(Lab.Level.Below, Lab.Platform); PlayClip(AirSounds.Clip("under_hiss"), 0.5f); Hud.Say("Hold the arrow to fly out through the tunnel.", Hud.Gold, 5);
         }
 
         /// The door button by the platform: the arms take it off you. Anywhere else down here you just step out of it.
@@ -255,7 +264,7 @@ namespace PocketPet
 
         void LabUndressed()
         {
-            labTrips.Clear(); labDoes = LabDoes.Nothing; SuitAway(); PutSuit(suitHome, suitHomeYaw); var p = Lab.Platform; You.Place(new Vector3(p.x, 0, p.z), 270); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Focus = p; Rig.Yaw = 270; Rig.Pitch = 22; Rig.Distance = 12; Rig.Snap();
+            labTrips.Clear(); labDoes = LabDoes.Nothing; if (labSlim != null) labSlim.Back(); SuitAway(); PutSuit(suitHome, suitHomeYaw); var p = Lab.Platform; You.Place(new Vector3(p.x, 0, p.z), 270); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Focus = p; Rig.Yaw = 270; Rig.Pitch = 22; Rig.Distance = 12; Rig.Snap();
         }
 
         static Vector3 LabBeside(Vector3 at, float yaw) { at.y = 0; for (float r = 1.5f; r < 5; r += 0.5f) for (int i = 0; i < 12; i++) { var q = at + Quaternion.Euler(0, yaw + (i % 2 == 0 ? 1 : -1) * (i + 1) / 2 * 30, 0) * Vector3.forward * r; if (Lab.Open(q)) return q; } return at; }
@@ -310,5 +319,26 @@ namespace PocketPet
             suitCamYaw = Mathf.LerpAngle(suitCamYaw, f.Yaw, 1 - Mathf.Exp(-dt * 7)); var aim = Quaternion.Euler(6, suitCamYaw, 0); var mid = f.Pos + Vector3.up * 1.6f; float back = Mathf.Lerp(3.4f, 5.2f, Mathf.InverseLerp(4, 40, labFast)); suitCamBack = Mathf.Lerp(suitCamBack, back, 1 - Mathf.Exp(-dt * 3)); var want = mid - aim * Vector3.forward * suitCamBack; if (Lab.Down) want = Lab.Fit(mid, want);
             c.position = want + aim * jig * 3; c.rotation = Quaternion.LookRotation(mid + Vector3.up * 0.15f - want); cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, Mathf.Lerp(56, 68, Mathf.InverseLerp(5, 45, labFast)), 1 - Mathf.Exp(-dt * 6)); cam.nearClipPlane = 0.12f; suitCamHigh = f.Pos.y; Rig.Focus = f.Pos; Rig.Yaw = suitYaw;
         }
+    }
+
+    /// Draws the body in under the suit's plates while the arms dress you, after the body has been posed for the frame.
+    [DefaultExecutionOrder(900)]
+    public class LabSlimmer : MonoBehaviour
+    {
+        public readonly bool[] Leg = new bool[2], Arm = new bool[2]; public bool Belly, Head; readonly Transform[] bones = new Transform[7]; readonly Vector3[] was = new Vector3[7]; Transform root;
+        static readonly string[] Names = { "UpperLeg.L", "UpperLeg.R", "UpperArm.L", "UpperArm.R", "Abdomen", "Neck", "Head" };
+
+        void LateUpdate()
+        {
+            if (root == null) { Find(); if (root == null) return; }
+            for (int i = 0; i < 7; i++)
+            {
+                if (bones[i] == null) continue; float thin = i < 2 ? (Leg[i] ? 0.02f : 1) : i < 4 ? (Arm[i - 2] ? 0.02f : 1) : i == 4 ? (Belly ? 0.72f : 1) : i == 5 ? (Belly && bones[4] != null ? 1 / 0.72f : 1) : Head ? 0.02f : 1;
+                bones[i].localScale = i == 4 || i == 5 ? new Vector3(was[i].x * thin, was[i].y, was[i].z * thin) : was[i] * thin;
+            }
+        }
+        void Find() { foreach (var t in GetComponentsInChildren<Transform>()) { int i = System.Array.IndexOf(Names, t.name); if (i >= 0 && bones[i] == null) { bones[i] = t; was[i] = t.localScale; root = t; } } }
+        /// The body as it was.
+        public void Back() { for (int i = 0; i < 7; i++) if (bones[i] != null) bones[i].localScale = was[i]; Leg[0] = Leg[1] = Arm[0] = Arm[1] = Belly = Head = false; Destroy(this); }
     }
 }
