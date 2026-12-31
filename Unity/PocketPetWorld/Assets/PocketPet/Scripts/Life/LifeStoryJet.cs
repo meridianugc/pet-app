@@ -59,7 +59,8 @@ namespace PocketPet
         Vector2 JetHand(FlightModel f)
         {
             bool down = jetNext >= jetRings.Length; if (f.OnGround) { f.Lever = down ? 0 : 1; return new Vector2(0, !down && f.V > f.LiftSpeed * 1.03f ? 0.7f : 0); }
-            var to = (down ? jetLand : jetRings[jetNext]) - f.Pos; float d = Flat(to).magnitude, want = down ? Mathf.Clamp((d - 60) * 0.085f, 0, 130) - (f.Pos.y - jetLand.y) : to.y, turn = Mathf.DeltaAngle(f.Yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg); bool flare = down && f.Pos.y - flyGround < 14;
+            // She floats a long way over the ground, so she comes down well before the middle of the lake: later and she rolls out among the old airliners.
+            var to = (down ? jetLand : jetRings[jetNext]) - f.Pos; float d = Flat(to).magnitude, want = down ? Mathf.Clamp((d - 450) * 0.085f, 0, 130) - (f.Pos.y - jetLand.y) : to.y, turn = Mathf.DeltaAngle(f.Yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg); bool flare = down && f.Pos.y - flyGround < 14;
             f.Lever = down ? f.V > 58 || flare ? 0 : 0.35f : f.V < 82 ? 0.85f : 0.3f; 
             // Low down: let her sink, ever more gently. Holding the nose up here only floats her along to the end of the lake.
             if (flare) return new Vector2(0, Mathf.Clamp((-f.V * Mathf.Sin(f.Gamma * Mathf.Deg2Rad) - Mathf.Max(0.9f, (f.Pos.y - flyGround) * 0.45f)) * 0.22f, -0.4f, 0.5f));
