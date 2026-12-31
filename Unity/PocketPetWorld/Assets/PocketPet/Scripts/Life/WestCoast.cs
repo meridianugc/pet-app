@@ -100,14 +100,14 @@ namespace PocketPet
         }
 
         /// Lists every piece of the mile. Costs nothing: they're made when you come near.
-        public void PlanWest()
+        public IEnumerator PlanWestSteps()
         {
             WestParcels.Clear(); MoreUnits[8] = WestShops; foreach (var s in WestShops) s.Ajar = true;
             foreach (var r in West.Roads)
                 for (float s = 0; s < r.Len - 0.5f; s += 120)
                 {
                     float a = s, b = Mathf.Min(s + 120, r.Len); var m = r.At((a + b) / 2, out _); var road = r;
-                    Put(r.Name, m.x - 62, m.z - 62, m.x + 62, m.z + 62, 760, 0, t => t.WestRoadSteps(road, a, b)).First = 200;
+                    Put(r.Name, m.x - 62, m.z - 62, m.x + 62, m.z + 62, 760, 0, t => t.WestRoadSteps(road, a, b)).First = 200; if (Pace.Long) yield return null;
                 }
             for (int i = -1; i < 8; i++)
             {
@@ -115,13 +115,13 @@ namespace PocketPet
                 for (int row = 0; row < WestRowZ.Length; row++) { int w = row; string far = "block" + n + "-" + w; var (z0, z1) = WestRowZ[w]; var p = Put("Santa Monica " + n + " row " + w, x0, z0, x1, z1, w < 2 ? 300 : 250, West.TownY, t => t.WestBlockSteps(n, w)); p.Shown = (q, up) => { FarStands(far, up); }; }
                 Put("Palisades Park " + n, x0 - 10, 26, x1 + 10, 56, 330, West.TownY, t => t.WestParkSteps(n));
             }
-            PlanWestDowntown(); PlanWestStreetLife(); PlanWestVenice(); PlanWestVillage(); PlanWestMalibu(); PlanWestLA(); PlanWestCurbs();
+            PlanWestDowntown(); PlanWestStreetLife(); if (Pace.Long) yield return null; PlanWestVenice(); PlanWestVillage(); if (Pace.Long) yield return null; PlanWestMalibu(); if (Pace.Long) yield return null; var la = PlanWestLASteps(); while (la.MoveNext()) yield return null; PlanWestCurbs(); if (Pace.Long) yield return null;
             Put("Pier bridge", -8, PierBridgeEnd, 8, 56, 560, 0, t => t.WestPierBridgeSteps()); Put("Pier deck", -88, West.PierTip, 48, West.PierFoot, 900, 0, t => t.WestPierSteps()).Lo = 5.5f;
             Put("Pier coaster", -86, -262, -11, -104, 1100, West.PierY, t => t.WestCoasterSteps(), -CoasterOffX, -CoasterOffZ).Hi = 60; Put("Pier wheel", 12, -236, 46, -164, 1300, West.PierY, t => t.WestWheelSteps()).Hi = 60;
             Put("Pier stands", -11, West.PierTip, 11, West.PierFoot, 260, West.PierY, t => t.WestStandSteps()).Hi = 60; Put("Pier life", -42, West.PierTip, 42, West.PierFoot, 240, West.PierY, t => t.WestPierLifeSteps()).Hi = 60; Put("Pier end", -13, West.PierTip, 16, -262, 240, West.PierY, t => t.PierEndSteps()).Hi = 60; PlanPierFun(); PlanWestShore(); Put("Footbridge", -304, -46, -296, 48, 420, 0, t => t.WestFootbridgeSteps());
             // Houses on the sand, four to a piece.
             for (int i = 0; i < WestHomes; i += 4) { int n = i; float a = HomeX(Mathf.Min(i + 3, WestHomes - 1)), b = HomeX(i), hz = HomeZ(i); Put("Beach houses " + n, a - 10, hz - 45, b + 10, hz - 16, 820, 0, t => t.WestHomeSteps(n)).Hi = 1e5f; }
-            PlanWestEdge();
+            yield return null; PlanWestEdge(); yield return null;
             // The beach, sixty metres at a time, and what grows on the bluffs.
             for (int i = -18; i < 104; i++) { int n = i; float x1 = -60 * i, x0 = x1 - 60; if (x1 > West.DumeX0 - 30 && x0 < West.DumeX1 + 30) continue; float c = West.C(x0 + 30); Put("Beach " + n, x0, c - 125, x1, c - 46, 330, 0, t => t.WestBeachSteps(n)); }
             for (int i = -5; i < 62; i++) { int n = i; float x1 = -100 * i, x0 = x1 - 100, c = West.C(x0 + 50); Put("Bluffs " + n, x0, c + 12, x1, c + 60, 360, 0, t => t.WestBluffSteps(n)); }

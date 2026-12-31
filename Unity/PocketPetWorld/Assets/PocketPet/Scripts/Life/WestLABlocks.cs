@@ -37,11 +37,12 @@ namespace PocketPet
             }
         }
 
-        void PlanWestLA()
+        IEnumerator PlanWestLASteps()
         {
             laAll.Clear(); laUp.Clear(); laFar.Clear(); laSoil.Clear(); laWide.Clear(); laNine.Clear(); float T = West.TownY; var quarters = new HashSet<Vector2Int>();
             foreach (var c in West.Cells)
             {
+                if (Pace.Long) yield return null;
                 if (c.Kind == West.Lot.Range) { var open = c; quarters.Add(LaKey(c.R.center.x, c.R.center.y)); var p = Put("Range " + c.N, c.R.xMin, c.R.yMin, c.R.xMax, c.R.yMax, 330, T, t => t.RangeSteps(open)); p.Lo = -30; p.Hi = 1e5f; LaTwin(p, c.R.center.x, c.R.center.y); continue; }
                 if (c.Kind == West.Lot.Alpine) { var open = c; quarters.Add(LaKey(c.R.center.x, c.R.center.y)); var p = Put("Valley " + c.N, c.R.xMin, c.R.yMin, c.R.xMax, c.R.yMax, 260, T, t => t.AlpineSteps(open)); p.Lo = -30; p.Hi = 1e5f; LaTwin(p, c.R.center.x, c.R.center.y); continue; }
                 if (c.Kind == West.Lot.Desert) { var open = c; quarters.Add(LaKey(c.R.center.x, c.R.center.y)); LaTwin(Put("Desert " + c.N, c.R.xMin, c.R.yMin, c.R.xMax, c.R.yMax, 330, T, t => t.DesertSquareSteps(open)), c.R.center.x, c.R.center.y); continue; }
@@ -49,13 +50,13 @@ namespace PocketPet
                 bool tall = c.Kind == West.Lot.Tall; LaTwin(Put("LA block " + c.N, r.xMin - c.X0, r.yMin - c.Z0, r.xMax + c.X1, r.yMax + c.Z1, tall ? 300 : 230, T, t => t.LaBlockSteps(cell)), r.center.x, r.center.y);
             }
             foreach (var h in West.Homes) if (h.City) quarters.Add(LaKey(h.At.x, h.At.z));
-            foreach (var key in quarters) { var k = key; var p = Put("LA far " + k.x + " " + k.y, k.x * LaQuarter, k.y * LaQuarter, (k.x + 1) * LaQuarter, (k.y + 1) * LaQuarter, 1400, T, t => t.LaFarSteps(k, null)); p.First = -140; p.Shown = (q, up) => { if (!up) { laFar.Remove(k); laSoil.Remove(k); } }; if (!laNine.TryGetValue(WideOf(k), out var nine)) laNine[WideOf(k)] = nine = new List<Vector2Int>(); nine.Add(k); }
-            foreach (var key in laNine.Keys) { var k = key; var p = Put("LA far wide " + k.x + " " + k.y, k.x * LaWideSize, k.y * LaWideSize, (k.x + 1) * LaWideSize, (k.y + 1) * LaWideSize, 3400, T, t => t.LaFarSteps(k, laNine[k])); p.First = -100; p.Shown = (q, up) => { if (!up) { laWide.Remove(k); foreach (var m in laNine[k]) LaShow(m); } }; }
-            PlanLaSights(); PlanWestFreeways(); PlanDesertSights(); PlanTexasSights(); PlanMountainSights(); PlanWestGas();
+            foreach (var key in quarters) { if (Pace.Long) yield return null; var k = key; var p = Put("LA far " + k.x + " " + k.y, k.x * LaQuarter, k.y * LaQuarter, (k.x + 1) * LaQuarter, (k.y + 1) * LaQuarter, 1400, T, t => t.LaFarSteps(k, null)); p.First = -140; p.Shown = (q, up) => { if (!up) { laFar.Remove(k); laSoil.Remove(k); } }; if (!laNine.TryGetValue(WideOf(k), out var nine)) laNine[WideOf(k)] = nine = new List<Vector2Int>(); nine.Add(k); }
+            foreach (var key in laNine.Keys) { if (Pace.Long) yield return null; var k = key; var p = Put("LA far wide " + k.x + " " + k.y, k.x * LaWideSize, k.y * LaWideSize, (k.x + 1) * LaWideSize, (k.y + 1) * LaWideSize, 3400, T, t => t.LaFarSteps(k, laNine[k])); p.First = -100; p.Shown = (q, up) => { if (!up) { laWide.Remove(k); foreach (var m in laNine[k]) LaShow(m); } }; }
+            PlanLaSights(); if (Pace.Long) yield return null; PlanWestFreeways(); if (Pace.Long) yield return null; PlanDesertSights(); if (Pace.Long) yield return null; PlanTexasSights(); if (Pace.Long) yield return null; PlanMountainSights(); if (Pace.Long) yield return null; PlanWestGas(); if (Pace.Long) yield return null;
             // The corners where two streets cross and both go on.
             foreach (var a in West.LaRoads)
             {
-                if (a == West.SunsetSlant || a == West.MonicaSlant || !LaInland(a)) continue;
+                if (a == West.SunsetSlant || a == West.MonicaSlant || !LaInland(a)) continue; if (Pace.Long) yield return null;
                 foreach (var b in West.LaRoads)
                 {
                     if (b == West.SunsetSlant || b == West.MonicaSlant || LaInland(b) || a.Half + b.Half < 14 || a.Country && b.Country) continue; float x = a.P[0].x, z = b.P[0].z; if (z < a.Box.yMin + 1 || z > a.Box.yMax - 1 || x < b.Box.xMin + 1 || x > b.Box.xMax - 1) continue;

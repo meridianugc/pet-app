@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using UnityEngine;
 
@@ -226,6 +227,7 @@ namespace PocketPet
         /// Follows a line of points at up to `top`, the way a careful person would.
         IEnumerator WestFollow(List<Vector3> line, float top, WestRun r, Func<string, float, IEnumerator> snap, List<(float at, string name)> shots, Action<string> note)
         {
+            string InFront() { string s = ""; foreach (var o in Car.All) { if (o == MyCar || o == null || !o.isActiveAndEnabled) continue; var rel = MyCar.transform.InverseTransformPoint(o.transform.position); if (rel.z > -6 && rel.z < 40 && Mathf.Abs(rel.x) < 7) s += $"{o.name} {rel.x:0.0} to the side, {rel.z:0} m on, {o.Speed:0.0} m/s; "; } return s == "" ? "nothing" : s; }
             int k = 1, mask = Rig.Cam.cullingMask; float still = 0, best = 1e9f; var was = MyCar.transform.position; var camWas = Rig.Cam.transform.position; bool land = Abroad.Here != null; float next = 0, done = 0;
             Time.captureDeltaTime = 1 / 30f;
             while (k < line.Count && r.Clock < Mathf.Max(400, line.Count * 0.8f))
@@ -240,7 +242,7 @@ namespace PocketPet
                 // Behind someone slower: follow them.
                 foreach (var o in Car.All) { if (o == MyCar || o == null || !o.isActiveAndEnabled) continue; var rel = MyCar.transform.InverseTransformPoint(o.transform.position); if (rel.z > 0 && rel.z < 26 && Mathf.Abs(rel.x) < 2 && Mathf.Abs(rel.y) < 3) max = Mathf.Min(max, Mathf.Max(0, rel.z - 8) * 0.9f); } Dash.ShotGas = MyCar.Speed < max ? 1 : 0; Dash.ShotBrake = MyCar.Speed > max + 2; MyCar.Fuel = 100; Save.wanted = 0;
                 if (flat.magnitude < best - 1.5f) { best = flat.magnitude; still = 0; } else still += dt;
-                if (still > 3) { r.Hops++; still = 0; best = 1e9f; var s0 = West.S(p.x - off.x, p.z - off.z); note($"  stuck at shore {s0.x:0},{s0.y:0} height {p.y:0.0}: moved on"); int f = Mathf.Min(k + 4, line.Count - 1); MyCar.Stop(); var d2 = line[f] - line[f - 1]; d2.y = 0; MyCar.transform.SetPositionAndRotation(line[f] + off + Vector3.up * 0.05f, Quaternion.LookRotation(d2)); k = f; Rig.Snap(); was = MyCar.transform.position; camWas = Rig.Cam.transform.position; }
+                if (still > 3) { r.Hops++; still = 0; best = 1e9f; var s0 = West.S(p.x - off.x, p.z - off.z); note($"  stuck at shore {s0.x:0},{s0.y:0} height {p.y:0.0}: moved on; in front: {InFront()}"); int f = Mathf.Min(k + 4, line.Count - 1); MyCar.Stop(); var d2 = line[f] - line[f - 1]; d2.y = 0; MyCar.transform.SetPositionAndRotation(line[f] + off + Vector3.up * 0.05f, Quaternion.LookRotation(d2)); k = f; Rig.Snap(); was = MyCar.transform.position; camWas = Rig.Cam.transform.position; }
                 Rig.Cam.cullingMask = r.Frames % 30 == 0 ? mask : 0;
                 float speed = Mathf.Abs(MyCar.Speed); yield return null;
                 var now = MyCar.transform.position; bool there = Abroad.Here != null; Vector3 hop = there == land ? Vector3.zero : there ? WestDive.By : -WestDive.By; var stepped = now - was - hop; float flatStep = new Vector2(stepped.x, stepped.z).magnitude;

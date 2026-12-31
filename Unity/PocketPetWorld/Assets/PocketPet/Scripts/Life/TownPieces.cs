@@ -46,11 +46,11 @@ namespace PocketPet
         Kept Into(Parcel s)
         {
             var k = new Kept { Root = root, Solids = Solids, Parking = Parking, Roofs = Roofs, Map = Map, Pins = Pins, Parcel = parcel };
-            root = s.Hold != null ? s.Hold : s.Root; Solids = s.Solids; Parking = s.Parking; Roofs = s.Roofs; Map = s.Map; Pins = s.Pins; parcel = s;
+            Kit.Elsewhere = true; root = s.Hold != null ? s.Hold : s.Root; Solids = s.Solids; Parking = s.Parking; Roofs = s.Roofs; Map = s.Map; Pins = s.Pins; parcel = s;
             return k;
         }
 
-        void Back(Kept k) { root = k.Root; Solids = k.Solids; Parking = k.Parking; Roofs = k.Roofs; Map = k.Map; Pins = k.Pins; parcel = k.Parcel; }
+        void Back(Kept k) { root = k.Root; Solids = k.Solids; Parking = k.Parking; Roofs = k.Roofs; Map = k.Map; Pins = k.Pins; parcel = k.Parcel; Kit.Elsewhere = parcel != null; }
 
         /// A little more of a parcel. True when it's up.
         public bool ParcelStep(Parcel s)
