@@ -76,7 +76,7 @@ namespace PocketPet
             t.position = V(c.x, 0, tz);
 
             // The tower: a two-storey glass lobby, then the shaft, a mechanical crown on top.
-            var looks = kind == 0 ? Tailored(4, "#2E3B4E", "#93A3B5", "#9CC4E6", 4) : kind == 1 ? Tailored(8, "#E6DED0", "#F4EFE4", "#C2D8DE", 4) : kind == 2 ? Tailored(5, "#23413A", "#7FA396", "#9AD8C2", 4) : kind == 3 ? Tailored(3, "#6A4A38", "#A88A6C", "#D8C4A4", 4) : Tailored(6, "#3B3F5C", "#7E84A8", "#B4B8E8", 4);
+            var looks = TowerSkin(kind);
             var shell = new Kit { Chart = true }; var plan = Around(0, 0, w, d);
             int shaft = office ? 23 : 21;
             Shaft(shell, looks, plan, 8, shaft, 11 + kind * 7);
@@ -101,8 +101,9 @@ namespace PocketPet
                 Shapes.Box(t, V(e * 1.27f, 1.35f, -d / 2 - 0.09f), V(0.1f, 2.7f, 0.12f), metal, "Door post");
             }
             Shapes.Box(t, V(0, 2.68f, -d / 2 - 0.09f), V(2.64f, 0.12f, 0.12f), metal, "Door head");
-            Shapes.Box(t, V(0, 7.3f, -d / 2 - 1.6f), V(w - 4, 0.35f, 3.2f), stone, "Canopy");
-            var glow = Shapes.Box(t, V(0, 7.1f, -d / 2 - 1.6f), V(w - 5, 0.03f, 2.8f), Shapes.Glow(Shapes.Hex("#FFE9C4")), "Canopy lights");
+            float ex = w / 2 - 4.5f, canopy = (ex - 2.3f) * 2;      // it ends short of the elevator, which climbs past it
+            Shapes.Box(t, V(0, 7.3f, -d / 2 - 1.6f), V(canopy, 0.35f, 3.2f), stone, "Canopy");
+            var glow = Shapes.Box(t, V(0, 7.1f, -d / 2 - 1.6f), V(canopy - 1, 0.03f, 2.8f), Shapes.Glow(Shapes.Hex("#FFE9C4")), "Canopy lights");
             LampGlows.Add(glow.GetComponent<Renderer>());
             // Crown: a slim lit band and a mast.
             Shapes.Box(t, V(0, TowerHeight + 0.6f, 0), V(w + 0.6f, 1.2f, d + 0.6f), stone, "Crown");
@@ -139,17 +140,8 @@ namespace PocketPet
             Shapes.Cylinder(t, V(w / 2 - 1, TowerHeight + 3, d / 2 - 1), V(0.25f, 3, 0.25f), metal, "Mast");
             LampGlows.Add(beacon.GetComponent<Renderer>());
 
-            // The scenic elevator: a glass cab riding up rails on the street face.
-            float ex = w / 2 - 4.5f;
-            foreach (var dx in new[] { -1.6f, 1.6f }) Shapes.Box(t, V(ex + dx, TowerHeight / 2, -d / 2 - 0.35f), V(0.25f, TowerHeight, 0.25f), metal, "Elevator rail");
-            var cab = new GameObject("Scenic elevator").transform;
-            cab.SetParent(t, false);
-            cab.localPosition = V(ex, 0.2f, -d / 2 - 1.3f);
-            Shapes.Box(cab, V(0, 1.3f, 0), V(2.8f, 2.6f, 2.0f), Shapes.Mat(Shapes.Hex("#BFE3F5"), 0.95f), "Cab glass");
-            Shapes.Box(cab, V(0, 0.05f, 0), V(3.0f, 0.12f, 2.2f), metal, "Cab floor");
-            Shapes.Box(cab, V(0, 2.65f, 0), V(3.0f, 0.12f, 2.2f), metal, "Cab roof");
-            var cabLight = Shapes.Box(cab, V(0, 2.56f, 0), V(2.4f, 0.04f, 1.6f), Shapes.Glow(Shapes.Hex("#FFF4DA")), "Cab light");
-            TowerCabs.Add((cab, 0.2f, TowerHeight - 3.6f));
+            // The scenic elevator, on the street face.
+            ScenicLift(t, ex, -d / 2, kind == 1 ? 8 + shaft * 4 : 1000, style.light, Surf.Get(kind == 1 ? "ashlar" : "marble", style.stone));
 
             // Name over the door, plus a monument sign on the plaza.
             Sign(t.position + V(0, 6.2f, -d / 2 - 3.25f), 180, style.name.ToUpperInvariant(), kind == 1 ? "#7A5C2E" : style.stone, 9, 1.2f);

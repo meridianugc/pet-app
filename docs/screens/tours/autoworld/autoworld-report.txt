@@ -1,0 +1,23 @@
+before: 2.239 GB, vehicles 64
+lobby up: 2.248 GB, out 7
+FORD: 2.283 GB, out 22, showing 5 of 5
+BRONCO: 2.275 GB, out 22, showing 5 of 5
+JEEP: 2.263 GB, out 22, showing 8 of 8
+RAM  +  JEEP SRT: 2.266 GB, out 22, showing 4 of 4
+CHEVROLET: 2.296 GB, out 22, showing 5 of 5
+GMC  +  HUMMER: 2.312 GB, out 22, showing 5 of 5
+LAND CRUISER: 2.301 GB, out 22, showing 5 of 5
+TOYOTA TRUCKS: 2.291 GB, out 22, showing 5 of 5
+LEXUS: 2.252 GB, out 22, showing 4 of 4
+G-CLASS  +  LAND ROVER: 2.290 GB, out 22, showing 6 of 6
+ELECTRIC  +  LUXURY: 2.287 GB, out 22, showing 5 of 5
+WILD CARDS: 2.302 GB, out 22, showing 7 of 7
+test drive in Ford F-150 Raptor R at (-186.50, 0.00, 62.00)
+back: testing False
+kitted Ford F-150 Raptor R: 1,061 hp  ·  932 lb-ft, 132 mph, seats 4
+kitted Jeep Wrangler Rubicon 392: 733 hp  ·  723 lb-ft, 133 mph, seats 4
+kitted Mercedes-AMG G 63: 877 hp  ·  940 lb-ft, 161 mph, seats 4
+kitted Tesla Cybertruck Cyberbeast: 834 hp  ·  930 lb-ft, 131 mph, seats 4
+kitted Jeep Willys MB 1943: 108 hp  ·  186 lb-ft, 82 mph, seats 3
+home again: 2.414 GB, out 1
+done

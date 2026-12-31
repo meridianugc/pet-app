@@ -19,17 +19,22 @@ off = (0.0, 0.0)
 
 def rgb(h, k=1.0): return tuple(min(1, int(h[i:i+2], 16) / 255 * k) for i in (1, 3, 5))
 
+force = None        # a band of its own for what's far off, so what's near keeps its fine steps
 mapped = False      # True while laying walls, floors and ground: those get light at 5 cm steps, the rest at their corners
 def put(mat, tri, col, nor=None, small=False, uv=None, shift=None):
     "tri: n*3*3 corners. nor the same shape for round things, flat otherwise"
     tri = np.asarray(tri, float).reshape(-1, 3, 3)
     n = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]); l = np.linalg.norm(n, axis=1); ok = l > 1e-9
     tri, n, l = tri[ok], n[ok], l[ok]; n = n / l[:, None]
+    if nor is not None and uv is None:      # with its normals given, a corner the wrong way round is turned to face them
+        nor = np.asarray(nor, float).reshape(-1, 3, 3).copy(); q = np.flatnonzero(ok)[(n * nor[ok].mean(1)).sum(1) < -.02]; w = (n * nor[ok].mean(1)).sum(1) < -.02; tri[w] = tri[w][:, ::-1]; n[w] *= -1; nor[q] = nor[q][:, ::-1]
+        if np.ndim(col) == 3: col = np.asarray(col).copy(); col[q] = col[q][:, ::-1]
     if not len(tri): return
     N = np.repeat(n[:, None], 3, 1) if nor is None else np.asarray(nor, float).reshape(-1, 3, 3)[ok]
     a = np.abs(n); ax = np.where(a[:, 2] > .72, 2, np.where(a[:, 0] >= a[:, 1], 0, 1))      # which way the surface is laid on
     c = np.broadcast_to(np.asarray(col, float), (len(tri), 3, 3)) if np.ndim(col) < 3 else np.asarray(col)[ok]
     b = np.clip(((Y0 - tri[:, :, 1].mean(1)) // BAND).astype(int), 0, 6)
+    if force is not None: b[:] = force
     for k in np.unique(b): m = b == k; parts.setdefault((mat, int(k), 'map' if mapped else 'small' if small else 'big'), []).append((tri[m], N[m], ax[m], c[m]))
 
 # ---------- shapes ----------
@@ -78,7 +83,7 @@ def tube(pts, r, mat, col, n=6, small=True, caps=False):
         x = np.cross(d[i], up); x /= np.linalg.norm(x) + 1e-9; y = np.cross(x, d[i]); up = y; a = np.arange(n) * 2 * math.pi / n; k = np.cos(a)[:, None] * x + np.sin(a)[:, None] * y; V.append(pts[i] + k * r[i]); NN.append(k)
     grid(np.array(V), mat, col, np.array(NN), small, wrap=True)
     if caps:
-        for e, s in ((0, 1), (m - 1, -1)): v = V[e]; put(mat, [[pts[e], v[(i + 1) % n], v[i]][::s] for i in range(n)], col, small=small)
+        for e, s in ((0, 1), (m - 1, -1)): v = V[e]; put(mat, [[pts[e], v[(i + 1) % n], v[i]][::-s] for i in range(n)], col, small=small)
 
 def grid(P, mat, col, N=None, small=False, wrap=False, both=False, uv=None):
     "a sheet of points a*b, smooth"

@@ -134,7 +134,7 @@ namespace PocketPet
         bool HoldFor(float dt, float need, string art, string sound)
         {
             JobButton(art, null, evNap / need, Hud.Gold); if (!(scoreHeld || jobHeld)) { if (evNap > 0) HandsOf(You.Look).Set(PocketPet.Gesture.Kind.None); evNap = 0; return false; }
-            if (sound != null && (evNap == 0 || (int)(evNap / 1.3f) != (int)((evNap + dt) / 1.3f))) Sfx(UnityEngine.Random.value < 0.5f ? sound : sound + "_b", 0.6f); evNap += dt; HandsOf(You.Look).Set(sound != null ? PocketPet.Gesture.Kind.Repair : PocketPet.Gesture.Kind.Box); if (evNap < need) return false; evNap = 0; HandsOf(You.Look).Set(PocketPet.Gesture.Kind.None); return true;
+            if (sound != null && (evNap == 0 || (int)(evNap / 1.3f) != (int)((evNap + dt) / 1.3f))) Sfx(UnityEngine.Random.value < 0.5f ? sound : sound + "_b", 0.6f); evNap += dt; HandsOf(You.Look).Set(sound != null || art == "wrench" ? PocketPet.Gesture.Kind.Repair : OnContract ? PocketPet.Gesture.Kind.Wipe : PocketPet.Gesture.Kind.Box); if (evNap < need) return false; evNap = 0; HandsOf(You.Look).Set(PocketPet.Gesture.Kind.None); return true;
         }
 
         void SetTheStation(Workplace w, bool front)

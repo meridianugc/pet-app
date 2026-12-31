@@ -39,6 +39,7 @@ namespace PocketPet
             Launch.Did("traffic");
             Dash = DriveHud.Build(Hud, Town);
             Dash.PinsAbroad = l => AwayPlaces(l).ConvertAll(p => (Flat2(p.At), p.Color, p.Mine));
+            Dash.Paddle = by => { if (MyCar != null) MyCar.Shift(by); };
             Dash.Honk += () => { if (MyCar != null) MyCar.Honk(); };
             Dash.GetOut += ExitCar;
             Dash.RadioTap += RadioNext; Dash.RadioHold += RadioDial;
@@ -247,7 +248,7 @@ namespace PocketPet
             if (Mathf.Abs(MyCar.Speed) > 1.2f) { Toast("Come to a stop first.", true); return; }
             if (ValetAtDepartures()) return;
             WindowIn(); ducked = false;
-            if (Town != null && MyCar.transform.position.y > 1.2f && Town.RawDeck(MyCar.transform.position.x, MyCar.transform.position.z) > 1.2f) { Toast("No getting out on the overpass. Drive off it first.", true); return; }
+            if (Town != null && Town.HighUp(MyCar.transform.position)) { Toast("No getting out on the overpass. Drive off it first.", true); return; }
             if (CargoTunnel.In(MyCar.transform.position)) { Toast("No getting out in the tunnel. Drive on to the yard first.", true); return; }
             InCar = false;
             MyCar.Player = false;

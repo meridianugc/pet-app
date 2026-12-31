@@ -1,12 +1,12 @@
 PASS  the view  (eyes True)
-PASS  a crouch gets your whole body down  (head 1.67 to 1.21)
+PASS  a crouch gets your whole body down  (head 1.68 to 1.21)
 PASS  and the view with it  (view 1.67 to 1.23)
 PASS  the way down is smooth  (most in one step 13 cm)
 PASS  crouched: walking is steady and quick enough  (2.49 to 2.50 m/s)
-PASS  crouched: the view stays level  (3.3 cm)
+PASS  crouched: the view stays level  (4.8 cm)
 PASS  crouched: still down
 PASS  aiming: walking is steady and quick enough  (1.79 to 1.80 m/s)
-PASS  aiming: the view stays level  (3.5 cm)
+PASS  aiming: the view stays level  (2.6 cm)
 PASS  aiming: still down
 PASS  crouched, Fire only, Glock 17 at 20 m  (6 of 6 hit)
 PASS  crouched, Fire only, Colt M4A1 at 20 m  (6 of 6 hit)
@@ -31,7 +31,7 @@ PASS  sliding along it  (1.2 m)
 PASS  past its end you carry on, still crouched  (in cover False, crouched True)
 PASS  crouched beside a car, no cover button  (6 of 6 hit, down 0.95)
 PASS  and down again  (0.95)
-PASS  a fight from cover with a 2x is winnable  (4 of 4 down in 10 s, 19 health lost without a vest)
+PASS  a fight from cover with a 2x is winnable  (4 of 4 down in 6 s, 0 health lost without a vest)
 PASS  put away clean
 PASS  no errors  (0
 )

@@ -403,10 +403,9 @@ namespace PocketPet
         static void FuelTruck(Kit k, Vector3 at, float yaw)
         {
             var r = Quaternion.Euler(0, yaw, 0);
-            k.Block(Shapes.Mat(Shapes.Hex("#F4F5F7"), 0.6f), at + r * V(0, 0, 2.6f), V(2.5f, 2.4f, 2.2f), yaw, 0.5f);
-            k.Tube(Shapes.Mat(Shapes.Hex("#C9CED8"), 0.85f), at + r * V(0, 2.0f, 1.3f), at + r * V(0, 2.0f, -4.6f), 1.15f, 14, true);
-            k.Block(DarkSteel, at + r * V(0, 0, -1.2f), V(2.3f, 0.9f, 7.8f), yaw, 0.5f);
-            foreach (var z in new[] { 2.6f, -2.0f, -3.6f }) foreach (var x in new[] { -1.2f, 1.2f }) k.Tube(Shapes.Mat(Shapes.Hex("#1A1A1C"), 0.2f), at + r * V(x - 0.18f, 0.5f, z), at + r * V(x + 0.18f, 0.5f, z), 0.5f, 10, true);
+            ParkedCars.Put("bl-tractor", at + r * V(0, 0, -0.2f), yaw, "#E9E8E4");
+            k.Tube(Shapes.Mat(Shapes.Hex("#C9CED8"), 0.85f), at + r * V(0, 2.12f, -0.75f), at + r * V(0, 2.12f, -5.6f), 1.05f, 20, true); foreach (var z in new[] { -1.3f, -3.1f, -4.9f }) k.Tube(DarkSteel, at + r * V(0, 2.12f, z - 0.05f), at + r * V(0, 2.12f, z + 0.05f), 1.075f, 20, true);
+            k.Box(DarkSteel, at + r * V(0, 1.0f, -3.2f), V(1.6f, 0.24f, 4.9f), yaw, 0.5f, true, true); k.Box(Shapes.Mat(Shapes.Hex("#C8322E"), 0.5f), at + r * V(0, 0.95f, -5.7f), V(2.3f, 0.3f, 0.12f), yaw, 0.5f, true, true);
         }
     }
 }

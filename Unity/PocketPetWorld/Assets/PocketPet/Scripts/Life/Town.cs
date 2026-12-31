@@ -58,6 +58,8 @@ namespace PocketPet
         public Vector3 GasPump = new Vector3(57, 0, -50);
         Transform root;
         internal Transform TopLevel => root;
+        internal Transform HomeRoot => homeRoot; Transform homeRoot;      // the town itself, whatever is being made
+        internal Parcel Making => parcel;
 
         public const float Sidewalk = 1.6f;
         public const float Lane = 1.9f;      // lane center offset from the road center
@@ -75,7 +77,7 @@ namespace PocketPet
             var t = go.AddComponent<Town>();
             I = t;
             ParkingGarage.All.Clear(); ParkingGarage.Keep.Clear(); Rooftops.Clear();
-            t.root = go.transform;
+            t.root = t.homeRoot = go.transform;
             t.Lay();
             return t;
         }
@@ -118,6 +120,7 @@ namespace PocketPet
             AirportRoads();
             StripRoads();
             LegendsRoads();
+            AutoWorldRoads();
             IronRoads();
             DriftRoads();
             I35Roads();
@@ -735,14 +738,17 @@ namespace PocketPet
             return false;
         }
 
-        public bool Walkable(Vector3 p)
+        public bool Walkable(Vector3 p) => Walkable(p, Solids);
+
+        /// The same with only the walls round one place, for asking about a lot of spots there.
+        public bool Walkable(Vector3 p, List<Rect> solids)
         {
             var q = new Vector2(p.x, p.z);
             if (!World.Contains(q)) return Abroad.Walkable(q) && !Basement.StopsWalk(p.x, p.z);
             if (Manor.In(p)) return !Manor.Blocked(q);
             if (WestDive.InTube(p.x, p.z, out float off) && WestDive.Floor(p.x, p.z, p.y, out _)) return Mathf.Abs(off) < TubeHalf - 0.6f;
             if (ParkingGarage.At(p) != null) return false;      // only you go in there (see StepOk)
-            foreach (var r in Solids) if (r.Contains(q)) return false;
+            foreach (var r in solids) if (r.Contains(q)) return false;
             return !CargoTunnel.StopsWalk(p.x, p.z) && !Basement.StopsWalk(p.x, p.z) && !WayStopsWalk(p);
         }
 
@@ -778,6 +784,7 @@ namespace PocketPet
             if (AirportArea.Contains(new Vector2(p.x, p.z))) return "Maple International";
             if (StripArea.Contains(new Vector2(p.x, p.z))) return "Redline Dragway";
             if (LegendsArea.Contains(new Vector2(p.x, p.z))) return "Legends";
+            if (WorldArea.Contains(new Vector2(p.x, p.z))) return "Auto World";
             if (IronArea.Contains(new Vector2(p.x, p.z))) return "Iron Horse Cycles";
             if (DriftArea.Contains(new Vector2(p.x, p.z))) return "Sidewinder Drift Park";
             if (Circuit.Area.Contains(new Vector2(p.x, p.z))) return "Silver Bay Circuit";

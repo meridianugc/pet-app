@@ -472,8 +472,7 @@ namespace PocketPet
             // Taxis at the rank and the car rental kiosk.
             for (int t = 0; t < 3; t++)
             {
-                var at = P(-2100 + t * 7, -1001.5f); Town.EuroCar(L, at, 90, 1);
-                k.Box(Shapes.Glow(Shapes.Hex("#F2C230")), at + new Vector3(-0.6f, 1.56f, 0), new Vector3(0.24f, 0.16f, 0.6f), 0, 0.5f); k.Box(dark, at + new Vector3(-0.6f, 1.49f, 0), new Vector3(0.3f, 0.05f, 0.7f), 0, 0.5f);
+                var at = P(-2100 + t * 7, -1001.5f); ParkedCars.Put("bl-taxi", at, 90, "#F2B83A", L.Root);
             }
             k.Block(Shapes.Mat(Shapes.Hex("#1E3A5F"), 0.4f), P(-2205, 0.1f, -1014.4f), new Vector3(3, 1.1f, 0.9f), 0, 0.5f);
             k.Box(Shapes.Glow(Shapes.Hex("#F2C230")), P(-2205, 2.4f, -1014.4f), new Vector3(2.8f, 0.6f, 0.2f), 0, 0.5f);
