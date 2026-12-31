@@ -134,17 +134,18 @@ namespace PocketPet
         /// What stands on the sidewalks round a block: tall palms and lamps along the boulevards, shade trees on the avenues, benches, meters.
         IEnumerator LaSidewalks(Kit k, Kit lit, CityFronts fronts, West.Cell c)
         {
-            var r = c.R; bool homes = c.Kind == West.Lot.Homes; bool Ok(Vector3 q) => !West.AtGas(q.x, q.z, 0.3f) && !LaOnSlant(new Vector2(q.x, q.z), 0.5f) && !West.Roofed(q.x, q.z, 2.4f); var benches = new List<(Vector3 at, float turn)>(); var posts = new List<Vector3>(); int step = 0;
+            var r = c.R; bool homes = c.Kind == West.Lot.Homes; bool Ok(Vector3 q) => !West.AtGas(q.x, q.z, 0.3f) && !LaOnSlant(new Vector2(q.x, q.z), 0.5f) && !West.Roofed(q.x, q.z, 2.4f); var benches = new List<(Vector3 at, float turn)>(); var posts = new List<Vector3>(); var gaps = new List<(Vector3 at, float turn)>(); int step = 0;
             foreach (bool north in new[] { true, false })
             {
                 float walk = north ? c.X0 : c.X1; if (walk <= 0) continue; float x = north ? r.xMin - walk + 0.85f : r.xMax + walk - 0.85f; var over = V(north ? -1 : 1, 0, 0);
-                for (float z = r.yMin + 7; z < r.yMax - 4; z += 12, step++) { if (Pace.Long) yield return null; var at = V(x, 0.1f, z); if (!Ok(at)) continue; if (step % 4 == 2) RoadLamp(k, at, over, 8.6f); else Palm(at, (c.N + step) % 3 == 0 ? 15 : 12 + (c.N + step) % 4); if (c.Busy) { if (step % 3 == 0) benches.Add((V(x, 0.12f, z + 4), north ? 90 : 270)); if (!West.AtGas(x, z + 6)) posts.Add(V(x, 0.12f, z + 6)); } }
+                for (float z = r.yMin + 7; z < r.yMax - 4; z += 12, step++) { if (Pace.Long) yield return null; var at = V(x, 0.1f, z); if (!Ok(at)) continue; if (step % 4 == 2) RoadLamp(k, at, over, 8.6f); else Palm(at, (c.N + step) % 3 == 0 ? 15 : 12 + (c.N + step) % 4); if (c.Busy) { if (step % 3 == 0) benches.Add((V(x, 0.12f, z + 4), north ? 90 : 270)); if (!West.AtGas(x, z + 6)) posts.Add(V(x, 0.12f, z + 6)); var g = V(x, 0.12f, z + 8.7f); if (z + 8.7f < r.yMax - 5 && Ok(g)) gaps.Add((g, north ? 90 : 270)); } }
             }
             foreach (bool near in new[] { true, false })
             {
                 float walk = near ? c.Z0 : c.Z1; if (walk <= 0) continue; float z = near ? r.yMin - walk + 0.85f : r.yMax + walk - 0.85f; var over = V(0, 0, near ? -1 : 1);
-                for (float x = r.xMin + 8; x < r.xMax - 5; x += 13, step++) { if (Pace.Long) yield return null; var at = V(x, 0.1f, z); if (!Ok(at)) continue; if (step % 4 == 1) RoadLamp(k, at, over, 7.6f); else if ((c.N + step) % 5 == 0) Palm(at, 11); else StreetTree(at, c.N * 5 + step); if (!homes && step % 4 == 2) benches.Add((V(x + 5, 0.12f, z), near ? 0 : 180)); }
+                for (float x = r.xMin + 8; x < r.xMax - 5; x += 13, step++) { if (Pace.Long) yield return null; var at = V(x, 0.1f, z); if (!Ok(at)) continue; if (step % 4 == 1) RoadLamp(k, at, over, 7.6f); else if ((c.N + step) % 5 == 0) Palm(at, 11); else StreetTree(at, c.N * 5 + step); if (!homes && step % 4 == 2) benches.Add((V(x + 5, 0.12f, z), near ? 0 : 180)); var g = V(x + 9, 0.12f, z); if (!homes && x + 9 < r.xMax - 5 && (c.Busy || step % 2 == 0) && Ok(g)) gaps.Add((g, near ? 0 : 180)); }
             }
+            CurbLife(fronts, gaps, CityCurb, c.N, c.Busy);
             fronts.Details.Add(d =>
             {
                 var steel = Pt("#6E767B", 0.6f); var head = Pt("#30363B", 0.5f); foreach (var q in posts) { d.Cyl(steel, q, 0.03f, 1.05f, 7); d.Box(head, q + V(0, 1.2f, 0), V(0.17f, 0.32f, 0.13f), 0, 0.5f, true, true); d.Dome(head, q + V(0, 1.35f, 0), 0.085f, 0.08f, 8, 2); }
