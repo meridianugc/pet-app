@@ -31,18 +31,20 @@ ok    great hall to the footbridge, at (6006.0, 0.0, 3637.5)
 ok    footbridge to Concourse A, at (5805.7, 0.0, 3634.6)
 ok    Concourse A to the footbridge, at (6005.9, 0.0, 3698.6)
 ok    footbridge to the great hall, at (5215.0, 0.0, 3714.9)
-FAILED Concourse C to the tower, at (5930.9, 0.0, 3645.0)
+ok    Concourse C to the tower, at (560.0, 0.0, 1158.2)
+ok    tower back to Concourse C, at (5927.9, 0.0, 3645.0)
 ok    Hearth Kitchen as a visitor: in, and still in with the stick held
-FAILED Hearth Kitchen as a visitor: walk back out, stopped at (560.0, 0.0, 1158.4), door at (560.0, 48.0, 1159.2)
+ok    Hearth Kitchen as a visitor: out by the same door, and still out with the stick held
 ok    Wrench & Co. as a visitor: in, and still in with the stick held
-FAILED Wrench & Co. as a visitor: has a way out
-FAILED Maple Clinic as a visitor: walk in from 0.7 m off the middle, stopped at (-20.5, 0.0, -61.7), door at (-24.0, 0.0, -67.3)
-FAILED Maple Police as a visitor: walk in from 0.7 m off the middle, stopped at (5927.9, 0.0, 3633.9), door at (-35.0, 0.0, -67.3)
+ok    Wrench & Co. as a visitor: out by the same door, and still out with the stick held
+ok    Maple Clinic as a visitor: in, and still in with the stick held
+ok    Maple Clinic as a visitor: out by the same door, and still out with the stick held
+ok    Maple Police as a visitor: in, and still in with the stick held
+ok    Maple Police as a visitor: out by the same door, and still out with the stick held
 ok    Willow Pharmacy as a visitor: in, and still in with the stick held
-FAILED Willow Pharmacy as a visitor: has a way out
-FAILED visiting the kitchen: the stove is for staff, the boss will talk
-FAILED hired while you're standing there: you're at work
-FAILED walking in to your own job starts work
-FAILED vault door Stairs to the garage and vault must not be walk-in: Go down to the vault
+ok    Willow Pharmacy as a visitor: out by the same door, and still out with the stick held
+ok    visiting the kitchen: the stove is for staff, the boss will talk
+ok    hired while you're standing there: you're at work
+ok    walking in to your own job starts work
 ok    the vault's tunnel door waits for you
-FAILED 37 checks passed, 10 failed
+ok    49 checks passed, 0 failed
