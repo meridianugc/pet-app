@@ -69,7 +69,7 @@ namespace PocketPet
         /// A spot to stand on near here.
         Vector3 CityStand(Vector2 at, float within)
         {
-            for (float r = 0; r <= within; r += 0.7f) for (int i = 0; i < 12; i++) { var q = new Vector3(at.x + Mathf.Cos(i * 0.5236f) * r, 0, at.y + Mathf.Sin(i * 0.5236f) * r); if (karsa.Grid.Stand(q, 0.35f) && !WarCity.Low(q, out _)) return q; }
+            for (float r = 0; r <= within; r += 0.7f) for (int i = 0; i < 12; i++) { var q = new Vector3(at.x + Mathf.Cos(i * 0.5236f) * r, 0, at.y + Mathf.Sin(i * 0.5236f) * r); if (karsa.Grid.Stand(q, 0.35f) && !WarCity.Wet(q)) return q; }
             return new Vector3(at.x, 0, at.y);
         }
 
@@ -80,7 +80,7 @@ namespace PocketPet
             for (int tries = 0; tries < 90 && put < p.men; tries++)
             {
                 var at = new Vector3(Random.Range(r.xMin - 4, r.xMax + 4), 0, Random.Range(r.yMin - 4, r.yMax + 4)); float d = (at - me).magnitude;
-                if (d < 18 || !karsa.Grid.Stand(at, 0.4f) || WarCity.Low(at, out _) || d < 34 && SeenByYou(at)) continue;
+                if (d < 18 || !karsa.Grid.Stand(at, 0.4f) || WarCity.Wet(at) || d < 34 && SeenByYou(at)) continue;
                 bool close = false; foreach (var o in foes) if (o.Active && (o.Pos - at).sqrMagnitude < 9) { close = true; break; } if (close) continue;
                 var f = Talon(at, put % 3 != 2, p.men >= 7 && put == 0 ? 95 : 65); f.Body.transform.rotation = Quaternion.LookRotation(Flat(me - at)); f.NextShot = Time.time + Random.Range(1.5f, 4f); put++;
             }
@@ -91,14 +91,14 @@ namespace PocketPet
         /// Three of them on their way somewhere, and you're in it: out of a side street, never out of thin air in front of you.
         void CityPatrol(Vector3 me)
         {
-            if (OnPass || OnPort) { StartCoroutine(OffTheMountain(me, 3)); return; }
+            if (OnPass || OnPort || OnFront) { StartCoroutine(OffTheMountain(me, 3)); return; }
             cityQuiet = Time.time + Random.Range(45f, 110f); var lanes = karsa.Varos.Lanes; var streets = karsa.Varos.Streets;
             for (int tries = 0; tries < 40; tries++)
             {
                 var from = tries % 3 == 0 ? streets : lanes; var r = from[Random.Range(0, from.Count)]; var at = new Vector3(Random.Range(r.xMin + 1, r.xMax - 1), 0, Random.Range(r.yMin + 1, r.yMax - 1)); float d = (at - me).magnitude;
-                if (d < 32 || d > 62 || !karsa.Grid.Stand(at, 0.4f) || WarCity.Low(at, out _) || SeenByYou(at)) continue;
+                if (d < 32 || d > 62 || !karsa.Grid.Stand(at, 0.4f) || WarCity.Wet(at) || SeenByYou(at)) continue;
                 var cells = karsa.Grid.FindPath(HouseGrid.ToCell(at), HouseGrid.ToCell(me)); if (cells.Count < 12 || cells.Count > 130 || (HouseGrid.ToWorld(cells[cells.Count - 1]) - me).sqrMagnitude > 9) continue;
-                bool wet = false; foreach (var c in cells) if (WarCity.Low(HouseGrid.ToWorld(c), out _)) { wet = true; break; } if (wet) continue;
+                bool wet = false; foreach (var c in cells) if (WarCity.Wet(HouseGrid.ToWorld(c))) { wet = true; break; } if (wet) continue;
                 // They stop well short of you and use what's there.
                 int end = Mathf.Max(2, cells.Count - Random.Range(12, 18)); var way = new List<Vector3> { at };
                 for (int i = 1; i < end; i++) if (i == end - 1 || cells[i + 1] - cells[i] != cells[i] - cells[i - 1]) way.Add(HouseGrid.ToWorld(cells[i]));
@@ -143,7 +143,7 @@ namespace PocketPet
         }
 
         /// Where you've walked, so the squad comes the same way: round the corners you went round, over the same bridge.
-        void CityTrail(Vector3 me) { if (cityTrail.Count > 0 && (cityTrail[cityTrail.Count - 1] - me).sqrMagnitude < 0.8f) return; if (me.y > 0.4f || WarCity.Low(me, out _)) return; if (cityTrail.Count > 0 && (cityTrail[cityTrail.Count - 1] - me).sqrMagnitude > 36) cityTrail.Clear(); cityTrail.Add(me); if (cityTrail.Count > 60) cityTrail.RemoveAt(0); }
+        void CityTrail(Vector3 me) { if (cityTrail.Count > 0 && (cityTrail[cityTrail.Count - 1] - me).sqrMagnitude < 0.8f) return; if (me.y > 0.4f || WarCity.Wet(me)) return; if (cityTrail.Count > 0 && (cityTrail[cityTrail.Count - 1] - me).sqrMagnitude > 36) cityTrail.Clear(); cityTrail.Add(me); if (cityTrail.Count > 60) cityTrail.RemoveAt(0); }
 
         /// The next step of that way for the i-th of them, when what's between here and their place in the line is a wall.
         bool TrailStep(int i, Vector3 p, Vector3 goal, out Vector3 to)

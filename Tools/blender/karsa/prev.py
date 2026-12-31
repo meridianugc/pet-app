@@ -2,9 +2,9 @@
 import sys, math, os, numpy as np, bpy
 from mathutils import Vector as V
 from geo import TILE; TILE.setdefault('rock', 7.0)
-bk, tl, out = sys.argv[1:4]; a = [float(q) for q in sys.argv[4:10]]; w, h = (int(q) for q in (sys.argv[10:12] or (1200, 560))); D = np.load('/tmp/karsa_prev.npz'); T, N, AX, C, K, UV, LT, keys = (D[k] for k in ('T', 'N', 'AX', 'C', 'K', 'UV', 'light', 'keys')); FOG = (.62, .50, .37); G = {l.split()[0]: tuple(map(float, l.split()[2:5])) for l in open(bk + '/looks.txt') if l.strip()}
+bk, tl, out = sys.argv[1:4]; a = [float(q) for q in sys.argv[4:10]]; w, h = (int(q) for q in (sys.argv[10:12] or (1200, 560))); D = np.load('/tmp/karsa_prev.npz'); T, N, AX, C, K, UV, LT, keys = (D[k] for k in ('T', 'N', 'AX', 'C', 'K', 'UV', 'light', 'keys')); FRONT = 'TLF' in os.environ; FOG = (.60, .64, .70) if FRONT else (.62, .50, .37); G = {l.split()[0]: tuple(map(float, l.split()[2:5])) for l in open(bk + '/looks.txt') if l.strip()}
 bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = 8; s.cycles.use_denoising = False; s.cycles.max_bounces = 0; s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = .55
-W = bpy.data.worlds.new('w'); s.world = W; W.use_nodes = True; W.node_tree.nodes['Background'].inputs[0].default_value = (.80, .70, .56, 1)
+W = bpy.data.worlds.new('w'); s.world = W; W.use_nodes = True; W.node_tree.nodes['Background'].inputs[0].default_value = (.66, .70, .76, 1) if FRONT else (.80, .70, .56, 1)
 SUN = V((-.62, -.55, .36)).normalized(); lin = lambda c: np.where(c > .04045, ((c + .055) / 1.055) ** 2.4, c / 12.92)
 def mat(name, mapped):
     m = bpy.data.materials.new(name + str(mapped)); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); n = nt.nodes.new; L = nt.links.new; o = n('ShaderNodeOutputMaterial'); e = n('ShaderNodeEmission'); L(e.outputs[0], o.inputs[0])
@@ -25,7 +25,7 @@ def mat(name, mapped):
     d = vm('DOT_PRODUCT', nn, tuple(SUN)); cl = n('ShaderNodeClamp'); L(d.outputs['Value'], cl.inputs[0])
     if mapped: t = tex(bk + '/map.png', 'lm', False); t.image.alpha_mode = 'CHANNEL_PACKED'; am, su = t.outputs
     else: t = vc('l'); am = t.outputs[0]; q = vc('sun'); z = n('ShaderNodeSeparateColor'); L(q.outputs[0], z.inputs[0]); su = z.outputs[0]
-    k = n('ShaderNodeMath'); k.operation = 'MULTIPLY'; L(cl.outputs[0], k.inputs[0]); L(su, k.inputs[1]); sv = n('ShaderNodeVectorMath'); sv.operation = 'SCALE'; sv.inputs[0].default_value = (3.4, 3.4 * .72, 3.4 * .45); L(k.outputs[0], sv.inputs['Scale']); a2 = vm('SCALE', am, (0, 0, 0)); a2.inputs['Scale'].default_value = 3.2; tot = vm('ADD', a2.outputs[0], sv.outputs[0]); fin = vm('MULTIPLY', alb, tot.outputs[0])
+    k = n('ShaderNodeMath'); k.operation = 'MULTIPLY'; L(cl.outputs[0], k.inputs[0]); L(su, k.inputs[1]); sv = n('ShaderNodeVectorMath'); sv.operation = 'SCALE'; sv.inputs[0].default_value = (1.9, 1.6, 1.25) if FRONT else (3.4, 3.4 * .72, 3.4 * .45); L(k.outputs[0], sv.inputs['Scale']); a2 = vm('SCALE', am, (0, 0, 0)); a2.inputs['Scale'].default_value = 3.2; tot = vm('ADD', a2.outputs[0], sv.outputs[0]); fin = vm('MULTIPLY', alb, tot.outputs[0])
     # haze
     cd = n('ShaderNodeCameraData'); r = n('ShaderNodeMath'); r.operation = 'MULTIPLY'; L(cd.outputs['View Distance'], r.inputs[0]); r.inputs[1].default_value = -.0036; x = n('ShaderNodeMath'); x.operation = 'EXPONENT'; L(r.outputs[0], x.inputs[0]); mx = n('ShaderNodeMix'); mx.data_type = 'RGBA'; L(x.outputs[0], mx.inputs[0]); mx.inputs[6].default_value = (*FOG, 1); L(fin.outputs[0], mx.inputs[7]); L(mx.outputs[2], e.inputs[0]); return m
 for i, key in enumerate(keys):

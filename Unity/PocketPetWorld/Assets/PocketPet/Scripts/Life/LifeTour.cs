@@ -223,13 +223,13 @@ namespace PocketPet
         /// Walking home from the city, or put back there after a job.
         void BackAtPost() { cityWant = -1; AtPost(null); Radio("Imani", "Gate's behind us. Guns down.", 2.4f); if (!Shooting) Save.Write(); }
 
-        IEnumerator BackToPost(string spot) { contractBusy = true; Hud.CloseModal(); yield return Curtain(1, 0.45f); if (OnPass || OnPort) yield return ZoneTo(0); if (WarLight.Night) TourLight(false); AtPost(spot); yield return null; yield return null; yield return null; yield return Curtain(0, 0.8f); contractBusy = false; }
+        IEnumerator BackToPost(string spot) { contractBusy = true; Hud.CloseModal(); yield return Curtain(1, 0.45f); onBid = null; if (OnPass || OnPort || OnFront) yield return ZoneTo(0); if (WarLight.Night) TourLight(false); AtPost(spot); yield return null; yield return null; yield return null; yield return Curtain(0, 0.8f); contractBusy = false; }
 
         /// Gone down out there, on a job or on a walk: Vance sews, and a day is gone.
         void TourDown()
         {
             bool alone = tourSolo && missionStage == JobStage || missionStage == CityStage && !squad.Exists(a => a.Active && !a.Aboard); if (missionStage != BaseStage && alone && MayBeTaken) { TakenPrisoner(); return; }
-            if (missionStage != BaseStage) SettleWounded(false); if (missionStage == AttackStage) { gateLost = true; int took = Mathf.Min(4000, (int)Mathf.Max(0, Save.money) / 10); if (took > 0) Spend(took, "What they took from Post Nine"); } Gore.Clean(You.Look); Save.hp = 65; Save.tourDay++; Sfx("ui_error_004", 0.6f); StartCoroutine(TourWakeUp());
+            if (onBid != null) { CompanyDown(); return; } if (missionStage != BaseStage) SettleWounded(false); if (missionStage == AttackStage) { gateLost = true; int took = Mathf.Min(4000, (int)Mathf.Max(0, Save.money) / 10); if (took > 0) Spend(took, "What they took from Post Nine"); } Gore.Clean(You.Look); Save.hp = 65; Save.tourDay++; Sfx("ui_error_004", 0.6f); StartCoroutine(TourWakeUp());
         }
         IEnumerator TourWakeUp() { yield return BackToPost("door"); Radio("Vance", "Eleven stitches. You were out for a day. Don't make me run out of thread.", 4); }
 
@@ -273,8 +273,8 @@ namespace PocketPet
             if (watcher != null) return true; var f = Flat(Rig.Cam.transform.forward).normalized;
             for (int i = 0; i < 40; i++)
             {
-                var at = me + Quaternion.Euler(0, Random.Range(-32f, 32f), 0) * f * Random.Range(20f, 38f); if (!karsa.Grid.Stand(at, 0.4f) || WarCity.Low(at, out _) || !Clear(me, at)) continue;
-                for (int j = 0; j < 30; j++) { var to = at + Quaternion.Euler(0, Random.value * 360, 0) * Vector3.forward * Random.Range(8f, 18f); if (!karsa.Grid.Stand(to, 0.4f) || WarCity.Low(to, out _) || Clear(me, to) || !Clear(at, to)) continue; watcherTo = to; watcher = Avatar.Spawn(karsa.transform, "Casual_Bald", 3, 1, 9, 2, "A man on the corner"); watcher.transform.SetPositionAndRotation(at, Quaternion.LookRotation(Flat(me - at))); watcher.Play("idle", true, true); watcherAt = Time.time + Random.Range(3f, 6f); return true; }
+                var at = me + Quaternion.Euler(0, Random.Range(-32f, 32f), 0) * f * Random.Range(20f, 38f); if (!karsa.Grid.Stand(at, 0.4f) || WarCity.Wet(at) || !Clear(me, at)) continue;
+                for (int j = 0; j < 30; j++) { var to = at + Quaternion.Euler(0, Random.value * 360, 0) * Vector3.forward * Random.Range(8f, 18f); if (!karsa.Grid.Stand(to, 0.4f) || WarCity.Wet(to) || Clear(me, to) || !Clear(at, to)) continue; watcherTo = to; watcher = Avatar.Spawn(karsa.transform, "Casual_Bald", 3, 1, 9, 2, "A man on the corner"); watcher.transform.SetPositionAndRotation(at, Quaternion.LookRotation(Flat(me - at))); watcher.Play("idle", true, true); watcherAt = Time.time + Random.Range(3f, 6f); return true; }
             }
             return false;
         }

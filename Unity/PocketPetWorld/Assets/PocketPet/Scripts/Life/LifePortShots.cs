@@ -84,7 +84,7 @@ namespace PocketPet
 
             IEnumerator Jobs()
             {
-                for (int k = MonthTwoJobs; k < TourJobs.Length; k++)
+                for (int k = MonthTwoJobs; k < JobBread; k++)
                 {
                     var j = TourJobs[k]; float money = Save.money; int days = Save.tourDay, pics_ = 0, num = 3100 + (k - MonthTwoJobs) * 10; Check(j.Name + " is on the table", TourOpen(k)); GoOnTour(k, j.Light == 1, false); yield return Until(() => !contractBusy && OnJob, 60); yield return Play(1.2f); Check(j.Name + " starts", OnJob && tourJob == k && karsa.Varos.Zone == j.Zone, "you at " + At(You.transform.position) + ", " + foes.Count + " of them"); if (!OnJob) continue; yield return Still(num + "-" + j.Name.ToLowerInvariant().Replace(' ', '-')); Rig.Cam.enabled = false;
                     IEnumerator Pic(string n) { if (pics_ < 8) { pics_++; yield return Still((num + pics_) + "-" + n); } }

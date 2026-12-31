@@ -39,7 +39,14 @@ namespace PocketPet
 
     /// Somebody who works with you overseas (Life.SquadFaces says who): what they think of you, the jobs they've been on, the day they're out of the hospital, whether they stay in, and how it ended.
     [Serializable]
-    public class SquadHand { public int who, trust, jobs, back, told; public bool stays, lost, left; }
+    public class SquadHand { public int who, trust, jobs, back, told, away; public bool stays, lost, left; }
+
+    /// A piece of work on the ops table: where, what the client can pay, what it takes. job: the mission you'd lead (-1: only for a team). theirs: what the other side asks for.
+    [Serializable]
+    public class CompanyBid { public int zone, kind, job = -1, value, days, risk, trucks, until, theirs, price, id; public bool won; }
+    /// Some of your people, out on one.
+    [Serializable]
+    public class CompanyTeam { public List<int> who = new List<int>(); public int trucks, back; public bool kite; public CompanyBid bid; }
 
     /// Everything about your life that is kept between sessions.
     [Serializable]
@@ -297,6 +304,9 @@ namespace PocketPet
         public int tourTwo, passEnd, baseUp, baseHeld, corvusSaid; public bool passMonth;
         // Month three, at the port: the day it began (plus one), the three parts of the battle you've been through (a bit each; the ones you won are in tourDone), how it ended (1 the port is ours, 2 it isn't), what became of Ms. Hale (1 brought in, 2 let go for what she knew, 3 let go for money), whether it's over, whether Karsa has fallen, and coming home: 1 on the way, 2 been met at the door.
         public int tourThree, portTried, portEnd, haleEnd, homeComing; public bool portMonth, cityFell;
+        // Your own company: the day it began (plus one; 0 not yet), its name and badge, how well known it is, its trucks and helicopters, what it has earned, the last day that's been settled, how much of the work Corvus still has out of 100, and how Corvus ended (1 in court, 2 hired, 3 walked).
+        public int company, companyName, companyCrest, companyRep, companyTrucks, companyKites, companyEarned, companyDay, companyNext, corvusShare = 55, corvusEnd; public bool companySold;
+        public List<CompanyBid> companyBids = new List<CompanyBid>(); public List<CompanyTeam> companyTeams = new List<CompanyTeam>();
         // Your people out there, the two at the gate looking for work and the day they came, how often you asked each of your old squad and when, times taken prisoner, and the day you last bought a round.
         public List<SquadHand> hands = new List<SquadHand>(); public int[] asking = { -1, -1 }, oldAsked = new int[4], oldDay = new int[4]; public int askingDay = -1, captured, roundDay = -1;
         // Selection at Dry Lake: the next day to do (9 = all done), your best score for each, what you're paid a day, your roles, and whether their man at the range has found you.

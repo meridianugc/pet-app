@@ -67,7 +67,7 @@ namespace PocketPet
             {
                 // Read in the background, pictures too: they're in memory by the time something asks for them.
                 var ask = Resources.LoadAsync<TextAsset>(at + "mesh"); var light = Resources.LoadAsync<Texture2D>(at + "map"); while (!ask.isDone || !light.isDone) yield return null; file = ask.asset as TextAsset;
-                foreach (var n in Names) for (int e = 0; e < 2; e++) { var t = Resources.LoadAsync<Texture2D>((n == "rock" ? at : "PocketPet/War/karsa/") + n + (e == 0 ? "_c" : "_n")); while (!t.isDone) yield return null; }
+                foreach (var n in Names) for (int e = 0; e < 2; e++) { bool own_ = n == "rock" || at.EndsWith("/front/") && (n == "dirt" || n == "road" && e == 0); var t = Resources.LoadAsync<Texture2D>((own_ ? at : "PocketPet/War/karsa/") + n + (e == 0 ? "_c" : "_n")); while (!t.isDone) yield return null; }
             }
             else file = Resources.Load<TextAsset>(at + "mesh");
             if (file == null) { Debug.LogError("[PocketPet] No war ground at " + at); yield break; }
@@ -168,6 +168,9 @@ namespace PocketPet
         static readonly Color SunColor = new Color(1, 0.72f, 0.45f);
         const float SunPower = 3.4f, White = 3.2f;
         public static readonly Color Haze = new Color(0.62f, 0.50f, 0.37f);
+        /// The front in winter: a pale sun behind thin cloud, snow light from below, cold haze (front.py's own SUNC and sky).
+        public static bool Winter;
+        static readonly Color SnowSun = new Color(1, 0.84f, 0.66f); public static readonly Color SnowHaze = new Color(0.60f, 0.64f, 0.70f);
         static float flashUntil, near, far; static bool corners; static Color flash;
 
         /// The same street with the sun gone: a low moon where the sun stood, a few fires, and whatever you carry.
@@ -234,13 +237,13 @@ namespace PocketPet
         {
             if (!On) return;
             if (Under != null) { TickUnder(sun); FlashTick(1); return; }
-            var c = Night ? MoonColor : SunColor; float power = Night ? 0.13f : SunPower;
+            var c = Night ? MoonColor : Winter ? SnowSun : SunColor; float power = Night ? Winter ? 0.17f : 0.13f : Winter ? 1.9f : SunPower;
             Shader.SetGlobalVector(SunId, new Vector4(c.r * power, c.g * power, c.b * power, White));
             if (sun != null) { sun.transform.rotation = Quaternion.LookRotation(-ToSun); sun.color = c.gamma; sun.intensity = power; sun.shadowStrength = 1; }
-            Color sky = new Color(0.92f, 0.86f, 0.82f), side = new Color(0.52f, 0.45f, 0.37f), below = new Color(0.20f, 0.16f, 0.12f); if (Night) { sky = Dim(sky); side = Dim(side); below = Dim(below); }
+            Color sky = new Color(0.92f, 0.86f, 0.82f), side = new Color(0.52f, 0.45f, 0.37f), below = new Color(0.20f, 0.16f, 0.12f); if (Winter) { sky = new Color(0.74f, 0.80f, 0.90f); side = new Color(0.60f, 0.64f, 0.70f); below = new Color(0.46f, 0.49f, 0.54f); } if (Night) { sky = Dim(sky); side = Dim(side); below = Dim(below); }
             RenderSettings.ambientSkyColor = sky.gamma; RenderSettings.ambientEquatorColor = side.gamma; RenderSettings.ambientGroundColor = below.gamma;
-            var haze = Night ? Dark : Haze; RenderSettings.fogColor = haze.gamma; RenderSettings.fogStartDistance = 8; RenderSettings.fogEndDistance = Night ? 190 : 330;
-            Sky.War(ToSun, haze.gamma, c.gamma, Night);
+            var haze = Night ? Dark * (Winter ? 1.6f : 1) : Winter ? SnowHaze : Haze; RenderSettings.fogColor = haze.gamma; RenderSettings.fogStartDistance = 8; RenderSettings.fogEndDistance = Night ? 190 : Winter ? 400 : 330;
+            Sky.War(ToSun, haze.gamma, c.gamma, Night, Winter);
             FlashTick(Night ? 1 : 0);
             if (!Night) return;
             // Every fire flickers in its own time.

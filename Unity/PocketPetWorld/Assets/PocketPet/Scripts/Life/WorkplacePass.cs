@@ -14,6 +14,9 @@ namespace PocketPet
         /// Month three: the port on the coast, with the refinery behind it (Tools/blender/karsa/quay.py). The sea is where the floor ends.
         void PortSelka() { BaseName = "The south gate"; TownName = "Port Selka"; Outland(2); }
 
+        /// The winter front, a town between two lines of trenches (Tools/blender/karsa/front.py). Your own company works here.
+        void Sorvin() { BaseName = "The checkpoint"; TownName = "Sorvin"; Outland(3); }
+
         void Outland(int zone)
         {
             var corner = new Vector3(O.x - WarCity.StreetX, 0, O.z); Varos = new WarCity(root, corner, zone); int cx = (int)corner.x, cz = (int)corner.z;

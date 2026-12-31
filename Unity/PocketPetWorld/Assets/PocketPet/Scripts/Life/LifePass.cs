@@ -11,6 +11,8 @@ namespace PocketPet
     {
         bool OnPass => InKarsaCity && karsa.Varos.Zone == 1;
         bool OnPort => InKarsaCity && karsa.Varos.Zone == 2;
+        /// The winter front, where your own company fights (LifeFront.cs).
+        bool OnFront => InKarsaCity && karsa.Varos.Zone == 3;
 
         // ---------- The road ----------
 
@@ -95,7 +97,7 @@ namespace PocketPet
                     // Who it is this time: whoever stands up straightest, and more often you.
                     r.At_ = null; r.Rounds = r.Tube ? 1 : Random.Range(3, 9); if (Random.value < 0.45f && !lakeRide) { var seen = squad.FindAll(a => a.Active && !a.Aboard && Flat(a.Pos - r.At).magnitude < 100); if (seen.Count > 0) r.At_ = seen[Random.Range(0, seen.Count)]; }
                 }
-                var goal = r.At_ != null && r.At_.Active ? r.At_.Pos : lakeRide && truck != null ? truck.Pos : me; var eye = r.At + Vector3.up * 1.45f; float d = Flat(goal - r.At).magnitude; if (d > 118) { r.Next = Time.time + 2; continue; } var to = Flat(goal - r.At); if (to.sqrMagnitude > 0.1f) r.F.Body.transform.rotation = Quaternion.LookRotation(to); r.F.LastShot = Time.time;
+                var goal = r.At_ != null && r.At_.Active ? r.At_.Pos + Vector3.up * Depth(r.At_.Pos) : lakeRide && truck != null ? truck.Pos : me + Vector3.up * Depth(me); var eye = r.At + Vector3.up * 1.45f; float d = Flat(goal - r.At).magnitude; if (d > 118) { r.Next = Time.time + 2; continue; } var to = Flat(goal - r.At); if (to.sqrMagnitude > 0.1f) r.F.Body.transform.rotation = Quaternion.LookRotation(to); r.F.LastShot = Time.time;
                 if (r.Tube) { r.Rounds = 0; r.Next = Time.time + Random.Range(13f, 22f); var o = Random.insideUnitCircle * Random.Range(1.6f, 4.6f); StartCoroutine(TubeRound(eye, goal + new Vector3(o.x, 0.2f, o.y))); continue; }
                 r.Rounds--; r.Next = Time.time + (r.Rounds > 0 ? 0.105f : Random.Range(1.6f, 4.8f)); var gun = Arms.Guns[r.F.Gun]; var end = goal + new Vector3(Random.Range(-1.8f, 1.8f), Random.Range(0.02f, 1.7f), Random.Range(-1.8f, 1.8f));
                 if (r.At_ != null) { bool got = Random.value < 0.07f && OverTheRocks(eye, goal + Vector3.up * 1.1f); if (got) end = goal + Vector3.up * 1.1f; Shot(eye, end, gun, false); if (got) HurtAlly(r.At_, 14, end); else Spark(end, false); continue; }

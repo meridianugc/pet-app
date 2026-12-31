@@ -41,8 +41,8 @@ namespace PocketPet
             yield return Curtain(1, 0.35f);
             leftAt = You.transform.position; leftFace = You.transform.eulerAngles.y; leftGrid = You.Grid; leftMode = Rig.Mode; leftBounds = Rig.Bounds;
             OnContract = true; Deployed = true; You.ResetAll();
-            armorHome = Save.armor; Save.armor = ArmorFull; Save.plates = PlatesMost; WarLight.Begin(karsaNight); gogglesOn = karsaNight;
-            var zone = ZoneIn(0); while (zone.MoveNext()) yield return zone.Current;
+            armorHome = Save.armor; Save.armor = ArmorFull; Save.plates = PlatesMost; int going = landAs == 2 ? aloneZone : 0; aloneZone = 0; onBid = null; WarLight.Winter = going == 3; WarLight.Begin(karsaNight); gogglesOn = karsaNight;
+            var zone = ZoneIn(going); while (zone.MoveNext()) yield return zone.Current;
             yield return null;
             You.Look.Rebuild(Save.body, Save.skin, Save.hair, 111, 111, 104, 1, 0); You.Hands?.Restart(); ArmyKit.Hat(You.Look, ArmyKit.Helmet);
             issuedGun = IssuedGun(); if (!Save.guns.Contains(issuedGun)) { Save.guns.Add(issuedGun); Save.armyIssued = issuedGun; }
@@ -60,10 +60,10 @@ namespace PocketPet
         /// front of you is drawn as it comes and nothing has to be got ready all at once at the end.
         IEnumerator ZoneIn(int to)
         {
-            bool pass = to > 0; karsa = deployMap = Workplace.Build(transform, new[] { "karsa", "pass", "port" }[to], new Vector3(4800, 0, 200)); You.Grid = deployMap.Grid; You.Place(deployMap.FobSpawn, 0); DeployCamera(0);
+            bool pass = to > 0; WarLight.Winter = to == 3; karsa = deployMap = Workplace.Build(transform, new[] { "karsa", "pass", "port", "front" }[to], new Vector3(4800, 0, 200)); You.Grid = deployMap.Grid; You.Place(deployMap.FobSpawn, 0); DeployCamera(0);
             yield return null; if (karsa.Pouring != null) while (karsa.Pouring.MoveNext()) yield return karsa.Pouring.Current;
             var rest = karsa.Varos.Build(); while (rest.MoveNext()) yield return rest.Current;
-            CityLadders(); if (to == 2) PortOpenings(); else if (pass) PassOpenings(); else KarsaOpenings(); if (karsaNight && !pass) KarsaFires(); KarsaAir(); yield return null;
+            CityLadders(); if (to == 3) FrontOpenings(); else if (to == 2) PortOpenings(); else if (pass) PassOpenings(); else KarsaOpenings(); if (karsaNight && !pass) KarsaFires(); KarsaAir(); yield return null;
             var c = karsa.Varos; var o = karsa.O; int yard = pass ? 0 : WarCity.Yard; Dash.WarMap(new Rect(o.x - WarCity.StreetX, o.z - yard, WarCity.Size, WarCity.Size + yard), c.Solids, c.Streets, c.Beds);
         }
 
@@ -96,7 +96,7 @@ namespace PocketPet
         /// All of it goes: the street, the light, the squad, the kit.
         void HomeFromKarsa()
         {
-            if (!OnContract) return; LakeGone(); TourGone();
+            if (!OnContract) return; onBid = null; LakeGone(); TourGone();
             EndMission(); ClearSquad(); ClearFoes(); gogglesOn = false; Save.armor = Mathf.Min(Save.armor, armorHome);
             Deployed = false; OnContract = false; gunOut = false; firing = false; crouched = false; reloadUntil = 0;
             if (deployVest != null) { deployVest.GetComponent<Vests>().Off(); deployVest = null; }
@@ -148,10 +148,11 @@ namespace PocketPet
                 var r = go.GetComponent<ParticleSystemRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; return p;
             }
             // Dust hanging in the light, always round you; and two fires somewhere behind the houses.
-            karsaDust = Make("Dust in the air", 160, 22, 7, 0.012f, 0.035f, new Color(1, 0.9f, 0.7f, 0.5f), new Vector3(16, 5, 16));
+            karsaDust = OnFront ? Make("Snow in the air", 900, 210, 4.2f, 0.016f, 0.045f, new Color(1, 1, 1, 0.9f), new Vector3(24, 7, 24)) : Make("Dust in the air", 160, 22, 7, 0.012f, 0.035f, new Color(1, 0.9f, 0.7f, 0.5f), new Vector3(16, 5, 16));
+            if (OnFront) { var fall = karsaDust.velocityOverLifetime; fall.enabled = true; fall.space = ParticleSystemSimulationSpace.World; fall.y = -1.15f; fall.x = 0.7f; fall.z = -0.25f; }
             var n = karsaDust.noise; n.enabled = true; n.strength = 0.25f; n.frequency = 0.4f;
             karsaSmoke = Make("Smoke over the roofs", 44, 3.2f, 13, 6, 11, new Color(0.16f, 0.14f, 0.13f, 0.5f), new Vector3(3, 1, 3));
-            karsaSmoke.transform.position = (OnPort ? CT(284, 178) + Vector3.up * 14 : OnPass ? CT(296, 222) + Vector3.up * 2 : K(13, 96) + Vector3.up * 7); var v = karsaSmoke.velocityOverLifetime; v.enabled = true; v.space = ParticleSystemSimulationSpace.World; v.y = 3.1f; v.x = 1.3f; v.z = 0;
+            karsaSmoke.transform.position = (OnFront ? CT(268, 330) + Vector3.up * 3 : OnPort ? CT(284, 178) + Vector3.up * 14 : OnPass ? CT(296, 222) + Vector3.up * 2 : K(13, 96) + Vector3.up * 7); var v = karsaSmoke.velocityOverLifetime; v.enabled = true; v.space = ParticleSystemSimulationSpace.World; v.y = 3.1f; v.x = 1.3f; v.z = 0;
             karsaDust.transform.position = K(40, 14) + Vector3.up * 2; karsaDust.Play(); karsaSmoke.Play();
         }
 

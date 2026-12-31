@@ -272,7 +272,7 @@ namespace PocketPet
                 var face = OnContract ? SquadFaces[squadWho[i]] : null;
                 var body = Avatar.Spawn(map.transform, face != null ? face.Model : SquadModels[i], face != null ? face.Skin : (i * 2 + 1) % 6, face != null ? face.Hair : (i * 3) % 8, OnContract ? ContractTop[i % 4] : Camo, OnContract ? ContractPants[i % 4] : Camo, names[i], -1, 1, i % 2 == 0 ? 2 : 0);   // boots, not trainers
                 body.transform.position = map.FobSpawn + new Vector3(-2.4f + i * 1.6f, 0, -1.6f - (i % 2));
-                body.transform.rotation = Quaternion.identity;
+                body.transform.rotation = Quaternion.identity; if (OnFront) body.gameObject.AddComponent<SandFeet>();
                 body.Play("idle", false, true);
                 ArmyKit.Hat(body, ArmyKit.Helmet);
                 int gun = face != null ? GunKey(TradeGun(face.Does)) : i == 1 ? GunKey("m60") : GunKey("m4a1");
@@ -661,7 +661,7 @@ namespace PocketPet
             objChip.gameObject.SetActive(Deployed && mission >= 0 && !Hud.Busy);
             objLabel.text = objectiveText;
             var o = objChip.Find("Orders").GetComponent<Text>();
-            o.text = OnContract ? lakeOn ? "HARROW GROUP   Dry Lake, day " + (lakeDay + 1) : (OnPort ? "HARROW GROUP   Port Selka, Varos" : OnPass ? "HARROW GROUP   The Narrows, Varos" : "HARROW GROUP   Karsa, Varos") : holdFire ? "ORDERS: weapons tight, stay with the squad" : "ORDERS: weapons free, stay with the squad, no civilians";
+            o.text = OnContract ? AtHq ? CompanyTitle.ToUpperInvariant() + "   Dry Lake" : lakeOn ? "HARROW GROUP   Dry Lake, day " + (lakeDay + 1) : (OnFront ? (CompanyOpen ? CompanyTitle.ToUpperInvariant() : "HARROW GROUP") + "   Sorvin" : onBid != null ? CompanyTitle.ToUpperInvariant() + (OnPort ? "   Port Selka, Varos" : OnPass ? "   The Narrows, Varos" : "   Karsa, Varos") : OnPort ? "HARROW GROUP   Port Selka, Varos" : OnPass ? "HARROW GROUP   The Narrows, Varos" : "HARROW GROUP   Karsa, Varos") : holdFire ? "ORDERS: weapons tight, stay with the squad" : "ORDERS: weapons free, stay with the squad, no civilians";
         }
 
         void EndMission()

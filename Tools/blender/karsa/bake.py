@@ -11,9 +11,9 @@ from scipy import ndimage
 from PIL import Image
 import geo
 from geo import noise2, MATS
-place = next((__import__(q) for q in ('camp', 'houses', 'ground', 'marks', 'base', 'ridge', 'quay') if q in sys.argv), geo); build = place.build; MX = getattr(place, 'MX', 40)      # the game's x = MX - x
+place = next((__import__(q) for q in ('camp', 'houses', 'ground', 'marks', 'base', 'ridge', 'quay', 'front') if q in sys.argv), geo); build = place.build; MX = getattr(place, 'MX', 40)      # the game's x = MX - x
 out = sys.argv[1]; quick = 'quick' in sys.argv; RAYS = 24 if quick else 128; SIZE = 1024 if quick else 2048; DENS = .5 if quick else 1
-SUN = np.array([-.62, -.55, .36]); SUN /= np.linalg.norm(SUN); SUNC = np.array([1, .72, .45]) * 3.4; AMAX = 3.2      # AMAX: what white means in the picture
+SUN = np.array([-.62, -.55, .36]); SUN /= np.linalg.norm(SUN); SUNC = getattr(place, 'SUNC', np.array([1, .72, .45]) * 3.4); AMAX = 3.2      # AMAX: what white means in the picture
 lin = lambda c: np.where(c > .04045, ((c + .055) / 1.055) ** 2.4, c / 12.92); enc = lambda c: np.where(c > .0031308, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055, c * 12.92)
 AIM = dict(plaster=.46, concrete=.33, brick=.13, road=.15, dirt=.21, metal=.26, wood=.20, cloth=.42)      # how light each surface ends up on average, over tile and tint
 AIM.update(getattr(place, 'AIM', {}))
@@ -34,6 +34,7 @@ print('triangles', len(T), 'mapped', isMap.sum(), flush=True)
 def sky(d):
     up = np.clip(d[:, 2], 0, 1)[:, None]; s = np.clip(d @ SUN, 0, 1)[:, None]; h = np.array([.86, .70, .52]); z = np.array([.36, .43, .54])
     return 1.95 * (h + (z - h) * (1 - (1 - up) ** 2.4)) + np.array([1.2, .75, .42]) * s ** 6 * 1.2
+sky = getattr(place, 'sky', sky)
 scene = None
 def start():
     global scene
@@ -105,7 +106,7 @@ for turn in range(1 if quick else 2):
     # light on each triangle, coarse: big ones by a few points, enough for what they throw back
     g = np.random.default_rng(1); q = 4; b = g.dirichlet((1, 1, 1), (len(T), q)); p = np.einsum('ijk,ikl->ijl', b, T).reshape(-1, 3); save = RAYS; RAYS = 12
     a, s = run(p, np.repeat(FN, q, 0), bounce); RAYS = save; a = a.reshape(-1, q, 3).mean(1); s = s.reshape(-1, q).mean(1); bounce = ALB * (a + SUNC * (s * np.clip(FN @ SUN, 0, 1))[:, None]); print('round', turn, bounce.mean(0), flush=True)
-A, S = run(PP, PN, bounce); VA, VS = run(VP, VN, bounce); print('traced', A.mean(0), S.mean(), flush=True)
+A, S = run(PP, PN, bounce); VA, VS = run(VP, VN, bounce); A, VA = [np.sqrt(q * q + getattr(place, 'LEAST', 0.) ** 2) for q in (A, VA)]; print('traced', A.mean(0), S.mean(), flush=True)
 # years of dirt: runs under the sills, soot over the holes, a dark band where the wall meets the street
 x, y, z = PP.T; wall = np.abs(PN[:, 2]) < .5; along = np.where(np.abs(PN[:, 0]) > .5, y, x); big = noise2(along * .35 + 90, z * .35 + 50, 31, 5); run_ = noise2(along * 5 + 50, z * .30 + 70, 32, 4); low = np.clip(1 - (z + .5 * noise2(along * 1.6 + 90, z * .4 + 9, 33, 3) - .1) / 1.5, 0, 1) ** 1.4
 dirt = np.where(wall, (1 - .42 * np.clip(big * 2.2 - .95, 0, 1)) * (1 - .38 * np.clip(run_ * 3 - 1.45, 0, 1)) * (1 - .5 * low), 1 - .30 * np.clip(noise2(x * .3 + 70, y * .3 + 200, 34, 5) * 2.4 - 1.0, 0, 1))

@@ -16,7 +16,7 @@ namespace PocketPet
             public string Name, Model, Was, Bad, Why; public int Skin, Hair, Fee; public float Aim = 1; public Craft Does; public Temper Is; public string[] Story;
             public bool Female => Model.Contains("Female");
         }
-        internal const int ArmyFrom = 4, HiresFrom = 8, SquadMost = 6, SquadOut = 4;
+        internal const int ArmyFrom = 4, HiresFrom = 8, SquadOut = 4; internal int SquadMost => CompanyOpen ? 12 : 6;
 
         /// 0-3 came with the contract, 4-7 are the ones you served with, the rest turn up at the post looking for work.
         internal static readonly SquadFace[] SquadFaces =
@@ -43,7 +43,7 @@ namespace PocketPet
 
         SquadHand HandOf(int who) => Save.hands.Find(h => h.who == who);
         internal List<SquadHand> OnPayroll => Save.hands.FindAll(h => !h.lost && !h.left);
-        bool FitToGo(SquadHand h) => !h.lost && !h.left && h.back <= Save.tourDay;
+        bool FitToGo(SquadHand h) => !h.lost && !h.left && h.back <= Save.tourDay && h.away <= Save.tourDay;
         /// The four in the truck: whoever isn't dead, gone, in the hospital or told to stay.
         List<SquadHand> HandsOut { get { var l = Save.hands.FindAll(h => FitToGo(h) && !h.stays); if (l.Count > SquadOut) l.RemoveRange(SquadOut, l.Count - SquadOut); return l; } }
 
@@ -52,7 +52,7 @@ namespace PocketPet
 
         // Who's out with you at this moment, as numbers in SquadFaces.
         readonly List<int> squadWho = new List<int>();
-        void PickSquad() { SquadMeets(); squadWho.Clear(); if (lakeOn) { for (int i = 0; i < 4; i++) squadWho.Add(i); return; } foreach (var h in HandsOut) squadWho.Add(h.who); }
+        void PickSquad() { SquadMeets(); squadWho.Clear(); if (lakeOn && lakeDay != LakeHome) { for (int i = 0; i < 4; i++) squadWho.Add(i); return; } foreach (var h in HandsOut) squadWho.Add(h.who); }
 
         partial class Ally { public int Who = -1; public float Blood = 1, Patch, Aim = 1, Quick = 1, Tough = 1; public bool Bleeding, Dead, Hurt; public Ally Helping; public Escort Legs; public Transform Middle; public Image Heart, Ring; }
 

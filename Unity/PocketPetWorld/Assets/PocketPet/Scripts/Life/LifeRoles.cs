@@ -62,7 +62,7 @@ namespace PocketPet
         /// From the phone: what Harrow has for you.
         void OpenHarrow()
         {
-            var items = new List<RadialDial.Item>(); bool karsaOpen = Selected || Save.contracts > 0;
+            var items = new List<RadialDial.Item>(); bool karsaOpen = Selected || Save.contracts > 0; if (Save.homeComing == 2) items.Add(CompanyItem());
             if (!Selected) { int day = Mathf.Clamp(Save.lakeDay, 0, LakeRaid); if (day == 0 && Veteran) day = 1; var d = LakeDays[day]; items.Add(new RadialDial.Item { Label = Save.lakeDay == 0 ? "Selection" : d.name, Icon = Save.lakeDay == 0 ? "tent" : d.icon, Tag = Save.lakeDay == 0 ? "Ten days" : d.day, Sub = Save.lakeDay == 0 ? (Veteran ? "Dry Lake. Your service counts: no shooting test, and $100 more a day" : "Dry Lake, in the desert. What you score sets your day rate") : d.brief, Pick = () => GoToLake() }); }
             if (karsaOpen)
             {

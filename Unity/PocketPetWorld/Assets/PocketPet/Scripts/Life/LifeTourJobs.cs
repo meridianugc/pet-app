@@ -37,6 +37,12 @@ namespace PocketPet
             new TourJob { Name = "The gate", Icon = "shield", Days = 2, Bonus = 8000, Light = 0, Zone = 2, Flag = new Vector2(200, 58), Says = "Part one of three. We've got a tank. One. Stay next to it, and keep people off it.", Brief = "Clear the road for the tank, and when it meets the other one, go and do something about that by hand" },
             new TourJob { Name = "The refinery", Icon = "gear", Days = 2, Bonus = 9000, Light = 0, Zone = 2, Flag = new Vector2(310, 148), Says = "Part two. Osman ran that place for thirty years. Give him two minutes at his own desk.", Brief = "Walk the engineer to the control room and hold it until the pumps are ours" },
             new TourJob { Name = "The last pier", Icon = "anchor", Days = 2, Bonus = 12000, Light = 1, Zone = 2, Flag = new Vector2(50, 311), Says = "Part three. She's leaving by water. There's a light at the end of that wall and she'll be standing under it.", Brief = "The quay, the ship, and then as fast as you can run to the light" },
+            new TourJob { Name = "The bread line", Icon = "locomotive", Days = 2, Bonus = 0, Light = 0, Zone = 3, Flag = new Vector2(182, 100), Says = "There's a last train out of Sorvin, and there are people who won't leave the bread queue to get on it.", Brief = "Five people, a town being shelled, and three and a half minutes to the platform" },
+            new TourJob { Name = "The man with the rifle", Icon = "bullseye", Days = 3, Bonus = 0, Light = 0, Zone = 3, Flag = new Vector2(64, 140), Says = "Nobody in that trench has stood up straight since October.", Brief = "Climb the grain elevator, find the glass before it finds you, and don't shoot twice from the same place" },
+            new TourJob { Name = "Their trench", Icon = "bomb", Days = 3, Bonus = 0, Light = 1, Solo = true, Zone = 3, Flag = new Vector2(190, 280), Says = "Three hundred feet between their line and ours. At night you can hear them cough.", Brief = "Crawl across in the dark, three charges in their trench, and home before it goes. When a light goes up, don't move" },
+            new TourJob { Name = "The hum", Icon = "video-game", Days = 3, Bonus = 0, Light = 0, Zone = 3, Flag = new Vector2(268, 309), Says = "They sit in a cellar with goggles on and fly them into people. Somebody has to go and knock.", Brief = "Cross the open field under their drones, take the farm, and pull it all out of the wall" },
+            new TourJob { Name = "The crossing", Icon = "shield", Days = 4, Bonus = 0, Light = 0, Zone = 3, Flag = new Vector2(180, 212), Says = "They want the road, and the road goes through that trench. So do we.", Brief = "Sandbags, mines, and four times they come over the top. The last time, they bring a tank" },
+            new TourJob { Name = "The guns", Icon = "crossed-flags", Days = 5, Bonus = 0, Light = 1, Zone = 3, Flag = new Vector2(308, 306), Says = "Three guns, one of every four shells since autumn, and Corvus's own people round them. This is all they've got left.", Brief = "Round their line through the west wood, and put all three of them out. Then somebody will want to talk" },
         };
         const int JobWater = 0, JobJudge = 1, JobSchool = 2, JobNurses = 3, JobRoof = 4, JobMarket = 5, JobFort = 6, JobCinema = 7;
 
@@ -48,8 +54,8 @@ namespace PocketPet
         internal bool TourDid(int k) => (Save.tourDone & 1 << k) != 0;
         internal int TourCount { get { int n = 0; for (int k = 0; k < MonthOneJobs; k++) if (TourDid(k)) n++; return n; } }
         /// They come one after the other, with a second one to pick from; the last waits for all the rest.
-        internal bool TourOpen(int k) { if (k >= MonthTwoJobs) return PortOpen(k); if (k >= MonthOneJobs && Save.tourTwo == 0) return false; if (TourDid(k)) return true; if (k >= MonthOneJobs) { if (k == JobVarga) return PassCount == MonthTwoJobs - 1 - MonthOneJobs; int open = 0; for (int i = MonthOneJobs; i < k; i++) if (!TourDid(i)) open++; return open <= 1 && (k == JobRoad || PassCount > 0); } if (k == JobCinema) return TourCount == MonthOneJobs - 1; int before = 0; for (int i = 0; i < k; i++) if (!TourDid(i)) before++; return before <= 1 && (k == 0 || TourCount > 0); }
-        internal int PayFor(int k, bool night, bool solo) { int p = TourRate * TourJobs[k].Days + TourJobs[k].Bonus; if (TourDid(k)) p /= 2; if (night && TourJobs[k].Light < 0) p += NightPay; return solo ? p * 3 / 2 : p; }
+        internal bool TourOpen(int k) { if (k >= JobBread) return FrontOpen(k); if (k >= MonthTwoJobs) return PortOpen(k); if (k >= MonthOneJobs && Save.tourTwo == 0) return false; if (TourDid(k)) return true; if (k >= MonthOneJobs) { if (k == JobVarga) return PassCount == MonthTwoJobs - 1 - MonthOneJobs; int open = 0; for (int i = MonthOneJobs; i < k; i++) if (!TourDid(i)) open++; return open <= 1 && (k == JobRoad || PassCount > 0); } if (k == JobCinema) return TourCount == MonthOneJobs - 1; int before = 0; for (int i = 0; i < k; i++) if (!TourDid(i)) before++; return before <= 1 && (k == 0 || TourCount > 0); }
+        internal int PayFor(int k, bool night, bool solo) { if (onBid != null) return onBid.price; int p = TourRate * TourJobs[k].Days + TourJobs[k].Bonus; if (TourDid(k)) p /= 2; if (night && TourJobs[k].Light < 0) p += NightPay; return solo ? p * 3 / 2 : p; }
         float JobSince => Time.time - jobAt;
         void JobTo(int step) { jobStep = step; jobAt = Time.time; }
 
@@ -65,21 +71,21 @@ namespace PocketPet
         }
 
         /// Where something's burning on that one at night.
-        static Vector2[] JobFires(int k) => k >= MonthTwoJobs ? PortFires(k) : k >= MonthOneJobs ? PassFires(k) : k == JobJudge ? new[] { new Vector2(267, 60), new Vector2(257, 118), new Vector2(230, 168), new Vector2(188, 166) } : k == JobSchool ? new[] { new Vector2(60, 172), new Vector2(38, 190), new Vector2(50, 215), new Vector2(92, 160) } : k == JobNurses ? new[] { new Vector2(100, 150), new Vector2(101, 186), new Vector2(118, 178), new Vector2(120, 204) } : k == JobFort ? new[] { new Vector2(202, 345), new Vector2(184, 330), new Vector2(202, 318), new Vector2(216, 338) } : new[] { new Vector2(100, 84), new Vector2(116, 72), new Vector2(122, 88), new Vector2(98, 118) };
+        static Vector2[] JobFires(int k) => k >= JobBread ? FrontFires(k) : k >= MonthTwoJobs ? PortFires(k) : k >= MonthOneJobs ? PassFires(k) : k == JobJudge ? new[] { new Vector2(267, 60), new Vector2(257, 118), new Vector2(230, 168), new Vector2(188, 166) } : k == JobSchool ? new[] { new Vector2(60, 172), new Vector2(38, 190), new Vector2(50, 215), new Vector2(92, 160) } : k == JobNurses ? new[] { new Vector2(100, 150), new Vector2(101, 186), new Vector2(118, 178), new Vector2(120, 204) } : k == JobFort ? new[] { new Vector2(202, 345), new Vector2(184, 330), new Vector2(202, 318), new Vector2(216, 338) } : new[] { new Vector2(100, 84), new Vector2(116, 72), new Vector2(122, 88), new Vector2(98, 118) };
 
         void JobStart(float x, float z, float yaw) { You.Place(CityStandAt(x, z), yaw); DeployCamera(yaw); Rig.ShoulderFrom(yaw); SquadRound(You.transform.position - Quaternion.Euler(0, yaw, 0) * Vector3.forward * 3.5f); }
         void Side(string who, string line, float secs = 3) { if (!tourSolo || who == "Kite") Radio(who, line, secs); else Radio("Imani", line, secs); }
 
         void JobClear()
         {
-            PassClear(); PortClear(); tourJob = -1; foreach (var e in escorts) if (e.B != null) Destroy(e.B.gameObject); escorts.Clear(); jobThing = null; bombs.Clear(); mines.Clear(); foreach (var (box, cells) in bags) { FightMap.Sills.Remove(box); foreach (var c in cells) { karsa.Grid.Block(c, false); karsa.Dry?.Block(c, false); } } bags.Clear(); truckTwo = null; truckTrail.Clear(); if (watcher != null) Destroy(watcher.gameObject); watcher = null;
+            PassClear(); PortClear(); FrontClear(); tourJob = -1; foreach (var e in escorts) if (e.B != null) Destroy(e.B.gameObject); escorts.Clear(); jobThing = null; bombs.Clear(); mines.Clear(); foreach (var (box, cells) in bags) { FightMap.Sills.Remove(box); foreach (var c in cells) { karsa.Grid.Block(c, false); karsa.Dry?.Block(c, false); } } bags.Clear(); truckTwo = null; truckTrail.Clear(); if (watcher != null) Destroy(watcher.gameObject); watcher = null;
         }
 
         void JobSetUp(int k)
         {
             switch (k)
             {
-                default: if (k >= MonthTwoJobs) PortSetUp(k); else PassSetUp(k); break;
+                default: if (k >= JobBread) FrontSetUp(k); else if (k >= MonthTwoJobs) PortSetUp(k); else PassSetUp(k); break;
                 case JobWater: WaterRun(); break;
                 case JobJudge: JobStart(262, 30, 0); escorts.Add(NewEscort("Judge Rashad", "Suit_Female", 3, 5, 1, 1, 263.5f, 27)); SamiComes(260, 27); SetObjective(CityStandAt(180, 160), "Walk the judge to the clock tower"); Side("Dalton", "Slow and boring. If it's boring, we did it right.", 3.4f); break;
                 case JobSchool:
@@ -99,7 +105,7 @@ namespace PocketPet
             }
         }
 
-        Escort NewEscort(string name, string model, int skin, int hair, int top, int bottom, float x, float z) { var b = Avatar.Spawn(tourLoose, model, skin, hair, top, bottom, name, -1, 1, 1); b.transform.position = CityStandAt(x, z, 8); b.Play("idle", true, true); return new Escort { B = b }; }
+        Escort NewEscort(string name, string model, int skin, int hair, int top, int bottom, float x, float z) { var b = Avatar.Spawn(tourLoose, model, skin, hair, top, bottom, name, -1, 1, 1); b.transform.position = CityStandAt(x, z, 8); b.Play("idle", true, true); if (OnFront) b.gameObject.AddComponent<SandFeet>(); return new Escort { B = b }; }
         void SamiComes(float x, float z) { var e = NewEscort("Sami", "Casual3_Male", 3, 2, 9, 2, x, z); sami = e.B; escorts.Add(e); Vests.Wear(e.B, 1, CamoHex); }
         void HoldBack(float x, float z) { postsOn = true; lakePace = 2; for (int i = 0; i < 4; i++) lakePosts[i] = (CityStandAt(x + (i % 2) * 2.2f, z - i * 1.7f, 3), i * 95); }
         void AllIn() { postsOn = false; for (int i = 0; i < 4; i++) lakePosts[i] = null; }
@@ -113,7 +119,7 @@ namespace PocketPet
             var l = new List<Foe>(); var me = You.transform.position;
             for (int tries = 0; tries < 160 && l.Count < n; tries++)
             {
-                var at = CT(Random.Range(r.xMin, r.xMax), Random.Range(r.yMin, r.yMax)); if ((at - me).sqrMagnitude < 256 || !karsa.Grid.Stand(at, 0.4f) || WarCity.Low(at, out _) || l.Exists(o => (o.Pos - at).sqrMagnitude < 12)) continue;
+                var at = CT(Random.Range(r.xMin, r.xMax), Random.Range(r.yMin, r.yMax)); if ((at - me).sqrMagnitude < 256 || !karsa.Grid.Stand(at, 0.4f) || WarCity.Wet(at) || l.Exists(o => (o.Pos - at).sqrMagnitude < 12)) continue;
                 if (civs.Exists(c => (c.Home - at).sqrMagnitude < 2) || escorts.Exists(e => (e.B.transform.position - at).sqrMagnitude < 3)) continue; var f = Talon(at, true, hp); f.Body.transform.rotation = Quaternion.Euler(0, Random.value * 360, 0); l.Add(f);
             }
             return l;
@@ -127,7 +133,7 @@ namespace PocketPet
             if (!jobLoud && (tourJob == JobSchool || tourJob == JobCinema) && foes.Exists(f => f.Team == 2 && f.Active && !f.Calm)) { jobLoud = true; karsaFightAt = Time.time; JobHeard(me); }
             switch (tourJob)
             {
-                default: if (tourJob >= MonthTwoJobs) PortRun(dt, me, left); else PassRun(dt, me, left); break;
+                default: if (tourJob >= JobBread) FrontRun(dt, me, left); else if (tourJob >= MonthTwoJobs) PortRun(dt, me, left); else PassRun(dt, me, left); break;
                 case JobWater: WaterTick(dt, me, left); break;
                 case JobJudge: JudgeTick(dt, me, left); break;
                 case JobSchool: SchoolTick(dt, me); break;
@@ -146,7 +152,7 @@ namespace PocketPet
         void JobOver(bool won, string said, int extra = 0)
         {
             if (jobEnding) return; jobEnding = true; int k = tourJob; var j = TourJobs[k]; int pay = won ? Mathf.Max(0, PayFor(k, jobNight, tourSolo) + extra) : 0; bool first = won && !TourDid(k); firing = false; You.ResetAll(); if (objBeacon != null) objBeacon.SetActive(false); ShowScoreButton(null);
-            Save.tourDay += j.Days; string news = tourSolo ? "" : SquadAfterJob(won, j.Days); if (won) { Save.tourDone |= 1 << k; Save.contracts++; if (pay > 0) Earn(pay, "Harrow Group"); Sfx("jingle_skill", 0.8f); Burst(You.Head, Hud.Gold); } else Sfx("ui_error_004", 0.6f); if (k >= JobGate) Save.portTried |= 1 << k - JobGate; if (!Shooting) Save.Write();
+            Save.tourDay += j.Days; string news = tourSolo ? "" : SquadAfterJob(won, j.Days); if (won) { Save.tourDone |= 1 << k; Save.contracts++; if (pay > 0) Earn(pay, onBid != null ? CompanyTitle : "Harrow Group"); Sfx("jingle_skill", 0.8f); Burst(You.Head, Hud.Gold); } else Sfx("ui_error_004", 0.6f); if (k >= JobGate && k <= JobMole) Save.portTried |= 1 << k - JobGate; if (onBid != null) news += CompanyJobOver(won); if (!Shooting) Save.Write();
             string clue = first ? TourClues[k] : ""; StartCoroutine(JobSays(k, won, pay, WithStands(said) + news + (clue == "" ? "" : "\n\n" + clue))); 
         }
 
@@ -178,11 +184,14 @@ namespace PocketPet
             "",
             "",
             "",
+            "", "", "", "", "", "",
         };
 
         IEnumerator JobSays(int k, bool won, int pay, string said)
         {
-            yield return new WaitForSeconds(1.1f); if (!OnJob) yield break; bool month = won && (k == JobCinema || k == JobVarga) || k == JobMole;
+            yield return new WaitForSeconds(1.1f); if (!OnJob) yield break;
+            if (onBid != null) { Hud.OpenDial(TourJobs[k].Name, new List<RadialDial.Item> { new RadialDial.Item { Label = "Back to Dry Lake", Icon = "tent", Pick = () => StartCoroutine(BackToHq()) }, new RadialDial.Item { Label = "Fly home", Icon = "airplane", Sub = "The camp looks after itself for a while", Pick = () => { onBid = null; LeaveKarsa(); } } }, new RadialDial.Options { Icon = TourJobs[k].Icon, MustPick = true, Text = said + (won ? "\n\nThe client pays $" + pay.ToString("N0") + "." : "\n\nThe client doesn't pay for that. Corvus gets the next call.") }); yield break; }
+            bool month = won && (k == JobCinema || k == JobVarga) || k == JobMole;
             var items = new List<RadialDial.Item> { new RadialDial.Item { Label = "Back to Post Nine", Icon = "tent", Pick = () => { if (month) { if (k == JobMole) PortOver(); else if (k == JobVarga) MonthTwoOver(); else MonthOver(); } else StartCoroutine(BackToPost("gate")); } } };
             if (!won && k < JobGate) { bool n = jobNight, s = tourSolo; items.Add(new RadialDial.Item { Label = "Go again", Icon = "running-shoe", Sub = "They'll be somewhere else this time", Pick = () => StartCoroutine(GoOut(k, n, s)) }); }
             Hud.OpenDial(TourJobs[k].Name, items, new RadialDial.Options { Icon = TourJobs[k].Icon, MustPick = true, Text = said + (won ? "\n\nHarrow pays $" + pay.ToString("N0") + "." : "\n\nNobody gets paid for that one.") });

@@ -49,7 +49,7 @@ namespace PocketPet
 
         public WarCity(Transform parent, Vector3 corner, int zone = 0)
         {
-            this.parent = parent; this.corner = corner; Zone = zone; Here = this; string at = "PocketPet/War/" + new[] { "karsacity/", "pass/", "port/" }[zone];
+            this.parent = parent; this.corner = corner; Zone = zone; Here = this; string at = "PocketPet/War/" + new[] { "karsacity/", "pass/", "port/", "front/" }[zone];
             var file = Resources.Load<TextAsset>(at + "city"); if (file == null) { Debug.LogError("[PocketPet] No city"); return; }
             float N(string s) => float.Parse(s, NumberStyles.Float, CultureInfo.InvariantCulture);
             foreach (var line in file.text.Split('\n'))
@@ -64,7 +64,7 @@ namespace PocketPet
             var deep = Resources.Load<TextAsset>(at + "low"); if (deep != null) { low = deep.bytes; Resources.UnloadAsset(deep); }
             int one = (Size + 1) * (Size + 1); if (low != null && low.Length >= one * 2) { floor = new bool[one]; for (int i = 0; i < one; i++) floor[i] = low[one + i] != 0; }
             // The riverbed as strips two meters wide, for whoever goes round it.
-            for (int x = 0; low != null && x < Size; x += 2)
+            for (int x = 0; low != null && zone != 3 && x < Size; x += 2)
             {
                 int from = -1;
                 for (int z = 0; z <= Size; z++) { bool wet = z < Size && low[z * (Size + 1) + x + 1] > 12; if (wet && from < 0) from = z; if (!wet && from >= 0) { Beds.Add(new Rect(corner.x + x, corner.z + from, 2, z - from)); from = -1; } }
@@ -79,6 +79,21 @@ namespace PocketPet
             y = -0.01f * Mathf.Lerp(Mathf.Lerp(a, b, fx), Mathf.Lerp(d, e, fx), fz); return y < -0.02f;
         }
 
+        /// Low ground nobody on foot goes into. A trench isn't that: it's where you want to be.
+        public static bool Wet(Vector3 p) => Low(p, out _) && Here.Zone != 3;
+
+        /// In the front's trenches the earth itself stops a bullet: how far along the ground gets in the way, if it does before max.
+        public static bool Earth(Vector3 a, Vector3 d, float max, out float at)
+        {
+            at = 0; if (Here == null || Here.Zone != 3) return false; if (a.y >= 0 && d.y >= 0) return false; float t = 0.12f; if (a.y > 0) t = Mathf.Max(t, a.y / -d.y);
+            for (; t < max; t += 0.18f)
+            {
+                var p = a + d * t; if (p.y > 0 && d.y >= 0) return false; float g = Low(p, out float y) ? y : 0; if (p.y >= g - 0.02f) continue;
+                float lo = Mathf.Max(0, t - 0.18f), hi = t; for (int i = 0; i < 5; i++) { float m = (lo + hi) / 2; var q = a + d * m; if (q.y < (Low(q, out float z) ? z : 0) - 0.02f) hi = m; else lo = m; } at = hi; return true;
+            }
+            return false;
+        }
+
         /// The bridge is gone: what was under it is all there is (the third part of low.bytes).
         public void NoBridge(HouseGrid dry)
         {
@@ -89,7 +104,7 @@ namespace PocketPet
         /// All of it, a few milliseconds a frame. Nothing here waits for anything that happens in the game.
         public IEnumerator Build()
         {
-            foreach (var (id, use) in Zone > 0 ? new[] { (Zone == 1 ? "pass" : "port", (List<(Vector3, int)>[])null) } : new[] { ("karsacity/base", (List<(Vector3, int)>[])null), ("karsacity/ground", null), ("karsacity/houses", stands), ("karsacity/marks", null) })
+            foreach (var (id, use) in Zone > 0 ? new[] { (Zone == 1 ? "pass" : Zone == 2 ? "port" : "front", (List<(Vector3, int)>[])null) } : new[] { ("karsacity/base", (List<(Vector3, int)>[])null), ("karsacity/ground", null), ("karsacity/houses", stands), ("karsacity/marks", null) })
             {
                 Grounds.Add(WarGround.Later(parent, id, corner, use, out var work));
                 while (true) { step.Restart(); bool more = work.MoveNext(); float ms = (float)step.Elapsed.TotalMilliseconds; if (ms > Longest) { Longest = ms; LongestIn = id; } if (!more) break; yield return work.Current; }

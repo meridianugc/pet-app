@@ -342,6 +342,7 @@ namespace PocketPet
             RealtyNewDay();
             CeoNewDay();
             IronwoodNewDay();
+            CompanyNewDay();
             LoveNewDay();
         }
 
@@ -1034,6 +1035,7 @@ namespace PocketPet
             if (OnlyShots == "armor") { yield return ArmorShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "gunfeel" || OnlyShots == "eyesgunfeel") { yield return GunFeelShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "selection" || OnlyShots == "eyesselection") { yield return SelectionShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "company" || OnlyShots == "eyescompany" || OnlyShots.StartsWith("front") || OnlyShots.StartsWith("eyesfront")) { yield return CompanyShots((n, w) => Snap(n, w), folder, OnlyShots.Contains("front")); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "port" || OnlyShots == "eyesport" || OnlyShots == "monththree" || OnlyShots == "eyesmonththree") { yield return PortShots((n, w) => Snap(n, w), folder, OnlyShots.EndsWith("monththree")); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "narrows" || OnlyShots == "eyesnarrows" || OnlyShots == "monthtwo" || OnlyShots == "eyesmonthtwo" || OnlyShots == "eyesmonthtwofew") { yield return NarrowsShots((n, w) => Snap(n, w), folder, OnlyShots.Contains("monthtwo")); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "squad" || OnlyShots == "eyessquad") { yield return SquadShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }

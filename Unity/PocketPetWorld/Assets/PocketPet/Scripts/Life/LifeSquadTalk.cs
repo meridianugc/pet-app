@@ -90,7 +90,7 @@ namespace PocketPet
             NpcLine(b, line, 4.6f); if (!Shooting) Save.Write(); StartCoroutine(TourPause(1.6f));
         }
 
-        void ARound(Avatar b) { Spend(300, "A round at Post Nine"); Save.roundDay = Save.tourDay; foreach (var h in OnPayroll) Trusts(h, 4); Save.needs[(int)Need.Social] = Mathf.Min(100, Save.needs[(int)Need.Social] + 20); NpcLine(b, new[] { "To whoever's not here.", "You're a good boss. Don't let it get out.", "It's warm. It's perfect." }[Random.Range(0, 3)], 3); Sfx("jingle_money", 0.4f); if (!Shooting) Save.Write(); }
+        void ARound(Avatar b) { Spend(300, AtHq ? "A round at Dry Lake" : "A round at Post Nine"); Save.roundDay = Save.tourDay; foreach (var h in OnPayroll) Trusts(h, 4); Save.needs[(int)Need.Social] = Mathf.Min(100, Save.needs[(int)Need.Social] + 20); NpcLine(b, new[] { "To whoever's not here.", "You're a good boss. Don't let it get out.", "It's warm. It's perfect." }[Random.Range(0, 3)], 3); Sfx("jingle_money", 0.4f); if (!Shooting) Save.Write(); }
 
         void LetGoOf(SquadHand h, Avatar b) => Hud.OpenDial("Send " + SquadFaces[h.who].Name + " home?", new List<RadialDial.Item>
         {
@@ -101,7 +101,7 @@ namespace PocketPet
         /// The line-up changed: behind a blink, everybody is where they should be now.
         IEnumerator Shuffle()
         {
-            tourBusy = true; yield return new WaitForSeconds(2.2f); if (!AtBase) { tourBusy = false; yield break; } yield return Curtain(1, 0.35f); ToPosts(); yield return null; yield return null; yield return Curtain(0, 0.45f); tourBusy = false;
+            tourBusy = true; yield return new WaitForSeconds(2.2f); if (!AtBase && !AtHq) { tourBusy = false; yield break; } yield return Curtain(1, 0.35f); if (AtHq) HqPeople(); else ToPosts(); yield return null; yield return null; yield return Curtain(0, 0.45f); tourBusy = false;
         }
         void ToPosts() { SquadBack(); TourPosts(); TourPeople(); for (int i = 0; i < squad.Count && i < 4; i++) if (lakePosts[i] != null) squad[i].Body.transform.SetPositionAndRotation(lakePosts[i].Value.at, Quaternion.Euler(0, lakePosts[i].Value.yaw, 0)); tourSpot = "?"; }
 
@@ -112,7 +112,7 @@ namespace PocketPet
             var f = SquadFaces[who]; bool room = OnPayroll.Count < SquadMost; string heard = ""; if ((asked & 1) != 0) heard += "\n\n\"" + f.Was + "\""; if ((asked & 2) != 0) heard += "\n\n\"" + f.Bad + "\""; if ((asked & 4) != 0) heard += "\n\n\"" + f.Why + "\"";
             void Say(string line, int bit) { Voice.Say(line, f.Female, who % 5 + 1, 0.95f); Interview(who, b, asked | bit); }
             var items = new List<RadialDial.Item>(); if ((asked & 1) == 0) items.Add(new RadialDial.Item { Label = "What have you done?", Icon = "briefcase", Pick = () => Say(f.Was, 1) }); if ((asked & 2) == 0) items.Add(new RadialDial.Item { Label = "What goes wrong?", Icon = "warning", Pick = () => Say(f.Bad, 2) }); if ((asked & 4) == 0) items.Add(new RadialDial.Item { Label = "Why here?", Icon = "thinking-face", Pick = () => Say(f.Why, 4) });
-            items.Add(new RadialDial.Item { Label = "Hire", Icon = "handshake", Tag = "$" + f.Fee.ToString("N0"), Enabled = room && CanBuy(Save, f.Fee), Sub = room ? TradeName(f.Does) + ". " + TemperSays(f.Is) : "Six bunks, and all of them taken", Pick = () => Hire(who, b) }); items.Add(new RadialDial.Item { Label = "Not this time", Icon = "waving-hand", Pick = () => NpcLine(b, "I'll be over there. For a day or two.", 2.4f) });
+            items.Add(new RadialDial.Item { Label = "Hire", Icon = "handshake", Tag = "$" + f.Fee.ToString("N0"), Enabled = room && CanBuy(Save, f.Fee), Sub = room ? TradeName(f.Does) + ". " + TemperSays(f.Is) : CompanyOpen ? "Every bunk is taken" : "Six bunks, and all of them taken", Pick = () => Hire(who, b) }); items.Add(new RadialDial.Item { Label = "Not this time", Icon = "waving-hand", Pick = () => NpcLine(b, "I'll be over there. For a day or two.", 2.4f) });
             Hud.OpenDial(f.Name, items, new RadialDial.Options { Icon = "busts-in-silhouette", Text = TradeName(f.Does) + ", $" + f.Fee.ToString("N0") + " to sign." + (heard == "" ? "\n\nStands up when you walk over. Looks at your boots first, then at you." : heard) });
         }
 

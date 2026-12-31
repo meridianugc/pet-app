@@ -36,7 +36,7 @@ namespace PocketPet
         internal void TurnTable() { TableZone = TableNext; SetTable(); }
         internal int TableNext => (TableZone + 1) % MonthNow;
         /// Where the work is.
-        int TableFirst { get { for (int k = TourJobs.Length - 1; k >= 0; k--) if (TourOpen(k) && !TourDid(k)) return TourJobs[k].Zone; return MonthNow - 1; } }
+        int TableFirst { get { for (int k = JobBread - 1; k >= 0; k--) if (TourOpen(k) && !TourDid(k)) return TourJobs[k].Zone; return MonthNow - 1; } }
         /// Out of the gate with one place in mind.
         internal void WalkOutTo(int k) { cityWant = k; var g = TourPlace("gate"); You.Place(CityStand(new Vector2(g.at.x, g.at.z), 3), 0); DeployCamera(0); Rig.ShoulderFrom(0); Radio("Dalton", CityPlaces[k].name + ". On foot. Out of the gate and we're right behind you.", 3.4f); }
     }
