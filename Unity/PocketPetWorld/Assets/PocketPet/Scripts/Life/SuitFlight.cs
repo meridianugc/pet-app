@@ -23,8 +23,8 @@ namespace PocketPet
         public bool Lifted, Landed, TooHot, Cooled, Opened; public float Sink;
 
         /// Set by the suit you're in: the Saltfire does 200 miles an hour, and a little more on the way down.
-        public float Top = 90, Dive = 112, Plunge = 30, Quick = 1, DiveCools;
-        public void Be(SuitKind k) { Top = k.Top; Dive = k.Dive; Plunge = k.Plunge; Quick = k.Quick; DiveCools = k.DiveCools; }
+        public float Top = 90, Dive = 112, Plunge = 30, Quick = 1, DiveCools, Warm = 1;
+        public void Be(SuitKind k) { Top = k.Top; Dive = k.Dive; Plunge = k.Plunge; Quick = k.Quick; DiveCools = k.DiveCools; Warm = k.Warm; }
         public const float ToMph = 2.237f, Ceiling = 900;
         const float Walk = 2.4f, Run = 7.5f, Drift = 15, G = 9.81f, Glide = 24;
 
@@ -36,7 +36,7 @@ namespace PocketPet
         public void Stand(Vector3 at, float yaw) { Pos = at; Yaw = yaw; Vel = Vector3.zero; Pitch = Bank = Thrust = Stagger = 0; Now = Way.Stand; Lifted = Landed = TooHot = Cooled = Opened = false; }
         /// Straight into the air at this speed (the test tour).
         public void Throw(Vector3 at, Vector3 v) { Pos = at; Vel = v; Now = v.magnitude > 30 ? Way.Cruise : Way.Hover; Yaw = v.sqrMagnitude > 1 ? Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg : Yaw; Locked = false; }
-        public void Add(float heat) { Heat = Mathf.Min(1, Heat + heat); }
+        public void Add(float heat) { Heat = Mathf.Min(1, Heat + heat * Warm); }
 
         /// ground: how high the ground under the feet is. cool: extra cooling, 0 to 1. water: the ground here is water, which nobody stands on.
         public void Step(float dt, Hands h, float ground, bool water, float cool)
@@ -51,7 +51,7 @@ namespace PocketPet
             // The cell.
             float v = Mathf.Clamp01(Speed / Top), make = Locked || Now == Way.Stand ? 0 : Now == Way.Cruise ? 0.012f + 0.042f * v * v * v + (h.Up ? 0.008f : 0) : 0.012f + (h.Up ? 0.014f : 0);
             float lose = Now == Way.Stand ? 0.14f : Locked ? 0.1f : 0.016f; lose += cool * 0.16f; if (Now == Way.Cruise && Pitch < -20 && !Locked) lose += DiveCools;
-            Heat = Mathf.Clamp01(Heat + (make - lose) * dt);
+            Heat = Mathf.Clamp01(Heat + (make * Warm - lose) * dt);
             if (!Locked && Heat >= 1 && Now != Way.Stand) { Locked = TooHot = true; }
             else if (Locked && (Heat < 0.55f || Now == Way.Stand && Heat < 0.8f)) { Locked = false; Cooled = true; }
         }

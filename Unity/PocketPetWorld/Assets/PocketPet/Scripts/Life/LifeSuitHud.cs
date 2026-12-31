@@ -9,7 +9,7 @@ namespace PocketPet
     /// the top. In the helmet there's the edge of the visor too, that glows as the cell heats up and cracks when you hit things.
     public partial class Life
     {
-        RectTransform suitUi, suitArrow; Text suitMph, suitFeet; Image suitHeat, suitHeatBack, suitGoArt, suitFireImg, suitUpImg, suitDownImg, suitFill; Button suitDoor; GameObject visorUi; VisorArt visorRim, visorCracks; readonly Image[] suitPips = new Image[SplinterMost]; readonly List<Image> suitMarksUi = new List<Image>(); RectTransform suitAimDot;
+        RectTransform suitUi, suitArrow; Text suitMph, suitFeet; Image suitHeat, suitHeatBack, suitGoArt, suitFireImg, suitUpImg, suitDownImg, suitFill; Button suitDoor; GameObject visorUi; VisorArt visorRim, visorCracks; readonly Image[] suitPips = new Image[24]; readonly List<Image> suitMarksUi = new List<Image>(); RectTransform suitAimDot;
         int suitWay = 1; Image strikeImg, guardImg, lanceImg, strikeArt, lanceFill, flareFill, hullRing, houndRing, houndRingBack; readonly List<Image> shotMarks = new List<Image>(); float suitMphShown, suitFeetShown;
 
         void BuildSuitHud()
@@ -31,7 +31,7 @@ namespace PocketPet
             }
             Hold("up", 258, 270, 68, d => suitUpHeld = d, out suitUpImg); Hold("up", 300, 97, 60, d => suitDownHeld = d, out suitDownImg); suitDownImg.transform.Find("Icon").localRotation = Quaternion.Euler(0, 0, 180);
             Hold("crosshair", 97, 150, 82, PressSplinters, out suitFireImg);
-            for (int i = 0; i < suitPips.Length; i++) { float a = (90 - i * 360f / suitPips.Length) * Mathf.Deg2Rad; suitPips[i] = RoundPart("Ready", suitFireImg.transform, Hud.Gold, 13, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 69); }
+            for (int i = 0; i < suitPips.Length; i++) { bool more = i >= 12; float a = (90 - (i % 12 + (more ? 0.5f : 0)) * 30) * Mathf.Deg2Rad; suitPips[i] = RoundPart("Ready", suitFireImg.transform, Hud.Gold, 13, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (more ? 84 : 69)); if (more && SplinterMost <= 12) suitPips[i].enabled = false; }
             Hud.RoundButton(suitUi, "camera", HudDark, Color.white, 100, () => SuitView(!suitInside), out var cam); AtCorner(cam, 97, 480, 46);
             // Hands, shield and flares, and the Lance, with a ring that fills while they come back.
             Hold("fist", 440, 97, 62, PressStrike, out strikeImg); strikeArt = strikeImg.transform.Find("Icon").GetComponent<Image>(); Hold("shield", 97, 345, 58, PressGuard, out guardImg); Hold("lance", 237, 415, 56, d => { if (d) FireLance(); }, out lanceImg);
@@ -52,7 +52,7 @@ namespace PocketPet
             suitArrow = Ui.Rect("Arrow", ring.transform); Ui.Place(suitArrow, mid, mid, Vector2.zero, new Vector2(104, 104)); var tip = Hud.Art(suitArrow, Icons.Get("play1"), new Vector2(0, 47), 40); tip.color = Hud.Gold; tip.rectTransform.localRotation = Quaternion.Euler(0, 0, 90);
 
             var dot = RingPart("Aim", suitUi, new Color(1, 1, 1, 0.8f), 26, 0.16f); suitAimDot = dot.rectTransform; suitAimDot.SetAsFirstSibling();
-            for (int i = 0; i < SplinterMost; i++) { var m = RingPart("Lock", suitUi, Hud.Gold, 74, 0.09f); m.transform.SetAsFirstSibling(); RoundPart("Dot", m.transform, Hud.Gold, 9, Vector2.zero); m.gameObject.SetActive(false); suitMarksUi.Add(m); }
+            for (int i = 0; i < 24; i++) { var m = RingPart("Lock", suitUi, Hud.Gold, 74, 0.09f); m.transform.SetAsFirstSibling(); RoundPart("Dot", m.transform, Hud.Gold, 9, Vector2.zero); m.gameObject.SetActive(false); suitMarksUi.Add(m); }
         }
 
         void HideSuitHud()

@@ -10,6 +10,7 @@ namespace PocketPet
         public int worn = 1;                                // the one you put on last
         public List<int> built = new List<int> { 1 };       // the ones that are real; the rest are drawings
         public List<string> paints = new List<string>();    // "suit|part|color", for what you've sprayed
+        public List<string> fitted = new List<string>();    // "suit|part", for what's bolted on
         public bool flown;                                  // you've had one on
         public int next = 7;                                // the mission you're up to, once you're out of the mine
     }
@@ -22,6 +23,8 @@ namespace PocketPet
         public float Top = 90, Dive = 112, Plunge = 30, Quick = 1;
         /// How much of a hit gets through its plates, and how much the cell cools in a dive.
         public float Thin = 1, DiveCools;
+        /// How fast the cell heats, and how many Splinters it carries.
+        public float Warm = 1; public int Splinters = 12;
         public string Model => "bl-" + Id; public string Sheet => "PocketPet/Suit/" + Id;
 
         static readonly SuitKind[] all =
@@ -33,7 +36,22 @@ namespace PocketPet
             null, null, null, null, null,
         };
         public static SuitKind Of(int i) => i > 0 && i < all.Length && all[i] != null ? all[i] : all[1];
+        public SuitKind Copy() => (SuitKind)MemberwiseClone();
         /// There's more to it than a drawing.
         public static bool Real(int i) => i > 0 && i < all.Length && all[i] != null;
+    }
+
+    /// Something you can bolt onto any of the suits (Tools/blender/suit/extras.py). Each is good for one thing and costs a little of another.
+    public class SuitPart
+    {
+        public string Id, Name, Good, Bad; public string[] Shapes; public System.Action<SuitKind> Does; public Vector3 Lift;
+        public static readonly SuitPart[] All =
+        {
+            new SuitPart { Id = "cells", Name = "Hip cells", Good = "Heats up a third slower", Bad = "a little less nimble", Shapes = new[] { "CellL>ThighL", "CellR>ThighR" }, Lift = new Vector3(0, 0.62f, 0), Does = k => { k.Warm *= 0.66f; k.Quick *= 0.92f; } },
+            new SuitPart { Id = "racks", Name = "Shoulder racks", Good = "Twenty-four Splinters, not twelve", Bad = "a little slower", Shapes = new[] { "RackL>ShoulderL", "RackR>ShoulderR" }, Lift = new Vector3(0, -0.28f, 0), Does = k => { k.Splinters = 24; k.Top *= 0.96f; } },
+            new SuitPart { Id = "burners", Name = "Calf burners", Good = "Faster, and quicker off the mark", Bad = "runs hotter", Shapes = new[] { "BurnL>ShinL", "BurnR>ShinR" }, Lift = new Vector3(0, 1.02f, 0), Does = k => { k.Top *= 1.15f; k.Dive *= 1.08f; k.Quick *= 1.2f; k.Warm *= 1.2f; } },
+            new SuitPart { Id = "slabs", Name = "Heavy plates", Good = "Takes nearly twice the beating", Bad = "slower", Shapes = new[] { "Slab>Chest", "SlabL>ThighL", "SlabR>ThighR" }, Lift = new Vector3(0, 0.28f, 0), Does = k => { k.Thin *= 0.55f; k.Top *= 0.9f; k.Quick *= 0.9f; } },
+        };
+        public static SuitPart Of(string id) => System.Array.Find(All, p => p.Id == id);
     }
 }

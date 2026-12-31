@@ -77,6 +77,19 @@ namespace PocketPet
             // The paint, on the suit in its case.
             if (suitOn) { LeaveSuitNow(suitFly.Pos, suitFly.Yaw); yield return Go(0.5f); } { var d = Manor.At(4, -74); You.Place(new Vector3(d.x, 0, d.z), 0); Rig.Snap(); float w = Time.realtimeSinceStartup; while ((labRoom == null || !labRoom.Ready) && Time.realtimeSinceStartup - w < 90) yield return null; Lab.Put(Lab.Level.Below, d); SuitAway(); suitMade = false; yield return Go(2.5f); Check("both suits in their cases", suit != null && labRack.Count(s => s != null) == 1); You.transform.rotation = Quaternion.identity; Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Yaw = 0; Rig.Snap(); yield return Go(0.6f); yield return Still("the-cases"); }
             if (suit != null) { OpenSpray(); yield return Go(0.8f); yield return Still("paint-dial"); SprayColor("Plate", "The plates"); yield return Go(0.8f); yield return Still("paint-as-built"); foreach (var (zone, hex) in new[] { ("Plate", "#1F4B38"), ("Trim", "#D8B27A"), ("Metal", "#C8743A") }) { Save.suits.paints.Add(SuitIs + "|" + zone + "|" + hex); } SprayDone(); foreach (var z in Suit.Zones) Suit.Spray(SuitIs, z); SprayColor("Trim", "The dark parts"); yield return Go(1.2f); yield return Still("painted"); SprayDone(); Save.suits.paints.Clear(); foreach (var z in Suit.Zones) Suit.Spray(SuitIs, z); }
+            // The parts on their stands, each bolted on, and all of them at once in the air.
+            if (suit != null)
+            {
+                float w = Time.realtimeSinceStartup; while (stands.Count < SuitPart.All.Length && Time.realtimeSinceStartup - w < 20) yield return null; Check("four stands", stands.Count == 4 && stands.All(s => s.Part.childCount >= 2), string.Join(", ", stands.Select(s => s.Part.childCount)));
+                var from = Manor.At(1.5f, -76); You.Place(new Vector3(from.x, 0, from.z), 235); Lab.Put(Lab.Level.Below, from); Rig.Yaw = 235; Rig.Snap(); yield return Go(0.8f); yield return Still("the-parts");
+                for (int i = 0; i < 4; i++) { var at = PartStandAt(i); var front = Flat(Manor.At(4, -69) - at).normalized; var stand = LabFront(at, front); Check($"{SuitPart.All[i].Name}: room to walk up to it", Lab.Open(stand) && (stand - at).magnitude < 2.6f && !Lab.Open(at), $"{Flat(stand - at).magnitude:0.0} m"); }
+                var plain = SuitNow.Copy();
+                foreach (var p in SuitPart.All) { SwapPart(p); yield return Go(1.5f); Check($"{p.Name} on the suit", suit.Has(p.Id) && PartOn(SuitIs, p.Id)); yield return Still("bolt-" + p.Id); yield return Go(1.4f); Check($"{p.Name}: back to you", fitting == null); }
+                Note($"    with all four: top {plain.Top:0} to {SuitNow.Top:0}, heat x{SuitNow.Warm:0.00}, hits x{SuitNow.Thin / plain.Thin:0.00}, Splinters {plain.Splinters} to {SuitNow.Splinters}"); Check("they count", SuitNow.Splinters == 24 && SuitNow.Thin < plain.Thin && SuitNow.Warm < 1);
+                yield return Still("empty-stands"); suitDown = false; SuitAway(); var sky = new Vector3(-190, 60, -760); suitHome = sky; suitHomeYaw = 200; PutSuit(sky, 200); WearSuit(); yield return Go(0.3f);
+                if (suitOn) { SuitView(false); suitFly.Throw(sky, Quaternion.Euler(0, 200, 0) * Vector3.forward * 60); suitYaw = suitCamYaw = 200; yield return Go(0.5f); yield return Still("all-four-flying"); suitFly.Throw(sky, Vector3.zero); yield return Go(0.5f); yield return Still("all-four-hover"); SuitView(true); yield return Go(0.4f); yield return Still("racks-from-inside"); LeaveSuitNow(sky, 200); }
+                Save.suits.fitted.Clear(); SuitTuned(); suitMade = false; SuitAway();
+            }
             Application.logMessageReceived -= hook; Check("no errors", errors.Count == 0, errors.Count == 0 ? "" : errors.Count + "\n" + string.Join("\n", errors)); Note(failed == 0 ? "ALL PASSED" : failed + " FAILED");
         }
     }

@@ -30,7 +30,7 @@ namespace PocketPet
 
         void LabTick()
         {
-            Lab.Yours = Save.beachHomes[ManorHome] > 0 || WingsOpen; if (Suit.Sprayed == null) SprayOn(); SprayLook(); LabPeople(); var eye = Rig.Cam.transform.position; var me = suitOn ? suitFly.Pos : MePos; float far = Flat((suitOn ? me : eye) - Manor.At(4, -75)).magnitude;
+            Lab.Yours = Save.beachHomes[ManorHome] > 0 || WingsOpen; if (Suit.Sprayed == null) SprayOn(); if (Suit.Fitted == null) Suit.Fitted = PartsOn; SprayLook(); PartsLook(); LabPeople(); var eye = Rig.Cam.transform.position; var me = suitOn ? suitFly.Pos : MePos; float far = Flat((suitOn ? me : eye) - Manor.At(4, -75)).magnitude;
             bool flying = suitOn && suitFly.Aloft; float near = flying ? 420 : 190;
             if (labRoom == null && far < near) labRoom = LabRoom.Put(transform); else if (labRoom != null && far > near + 110 && !Lab.Down) LabGone();
             if (!suitOn) { if (InPlane || InCar || Inside) Lab.Put(Lab.Level.Up, me); else if (labDoes != LabDoes.Dress && labDoes != LabDoes.Undress) Lab.Follow(me); }
@@ -40,7 +40,7 @@ namespace PocketPet
             labRoom.Show(Lab.Down || Manor.Indoors(eye) || eye.z < Manor.At(0, -84).z || eye.x < Manor.At(-34, 0).x);
             if (!labRoom.Ready) return;
             LabRock(eye);
-            if (Lab.Yours != labThings.Count > 0 || labThings.Count > 0 && labWired != LabWants) LabWire(Lab.Yours); LabRack();
+            if (Lab.Yours != labThings.Count > 0 || labThings.Count > 0 && labWired != LabWants) LabWire(Lab.Yours); LabRack(); LabStands();
             if (Lab.Down || Manor.Indoors(eye)) LabCars(Mathf.Min(Time.deltaTime, 0.1f)); if (Lab.Down) LabLives(Mathf.Min(Time.deltaTime, 0.1f));
             if (Lab.At == Lab.Level.Below && !suitOn) { labRoom.Under(new Vector3(me.x, SandFeet.Ground(me), me.z), 0.34f); if (Save.First("suitlab")) Hud.Say("Your suit lab. The Saltfire is in its case.", Hud.Gold, 4); }
             if (suit != null) labRoom.Under(suit.transform.position, 0.5f);
@@ -57,7 +57,7 @@ namespace PocketPet
         void LabGone()
         {
             Reach.Rock = 0;
-            LabWire(false); labDoes = LabDoes.Nothing; LabRackAway(); Destroy(labRoom.gameObject); labRoom = null; labArms = null; labCarNext = 0; Lab.Cars = false; for (int i = 0; i < 3; i++) labCars[i] = null;
+            LabWire(false); labDoes = LabDoes.Nothing; LabRackAway(); PartsAway(); Destroy(labRoom.gameObject); labRoom = null; labArms = null; labCarNext = 0; Lab.Cars = false; for (int i = 0; i < 3; i++) labCars[i] = null;
         }
 
         /// After the sky and the sun have been set for this frame.
@@ -76,7 +76,7 @@ namespace PocketPet
 
         bool Built(int i) => SuitKind.Real(i) && Save.suits.built.Contains(i);
         /// The other suits you've built, each at rest in its own case. One comes in at a time, so none of them is felt.
-        readonly Suit[] labRack = new Suit[8]; float labRackAt; int labWired; int LabWants => SuitIs * 100 + Save.suits.built.Count + (LabInes != null ? 1000 : 0);
+        readonly Suit[] labRack = new Suit[8]; float labRackAt; int labWired; int LabWants => SuitIs * 100 + Save.suits.built.Count + (LabInes != null ? 1000 : 0) + Save.suits.fitted.Count * 10000;
         void LabRack()
         {
             for (int i = 1; i < 8; i++)
@@ -114,6 +114,11 @@ namespace PocketPet
                 .Add(new Act { Name = "Work on the next suit", Minutes = 45, Main = Need.Fun, Gain = 30, Trains = Skill.Mechanic, Xp = 60, Anim = "pickup", Line = "Lighter. It has to be lighter.", Blocked = mine })
                 .Add(new Act { Name = "Paint the suit", Minutes = 0, Blocked = mine, OnDone = l => l.OpenSpray() });
             if (LabInes != null) { var a = LabInes; var to = Quaternion.Euler(0, a.Yaw, 0) * Vector3.forward; Spot("labines", "Ines", a.At + Vector3.up * 0.05f, V3(0.9f, 1.8f, 0.9f), LabNear(a.At + Quaternion.Euler(0, 100, 0) * to * 1.3f)).Add(new Act { Name = "Talk to Ines", Minutes = 0, OnDone = l => l.InesDial() }); }
+            for (int i = 0; i < SuitPart.All.Length; i++)
+            {
+                var p = SuitPart.All[i]; var at = PartStandAt(i); var to = Flat(Manor.At(4, -69) - at).normalized; bool has = PartOn(SuitIs, p.Id); Spot("suitpart" + i, p.Name, at + Vector3.up * 0.1f, V3(1.1f, 2, 1.1f), LabFront(at, to))
+                    .Add(new Act { Name = has ? "Take them off the suit" : p.Good + ", " + p.Bad, Minutes = 0, OnDone = l => l.SwapPart(p) });
+            }
             Spot("labcars", "The cars", Lab.Round(1), V3(4, 1.7f, 4), LabNear(Lab.Round(1) + Vector3.left * 4)).Add(new Act { Name = "Admire the collection", Minutes = 20, Main = Need.Fun, Gain = 25, Trains = Skill.Mechanic, Xp = 15, Anim = "idle", Line = "One for every kind of Sunday.", Blocked = mine });
         }
 

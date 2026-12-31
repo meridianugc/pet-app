@@ -12,8 +12,8 @@ namespace PocketPet
         /// Something a Splinter can be sent to.
         class SuitMark { public Transform T; public Func<Vector3> Where; public Action<Vector3> Hit; public bool Alive = true; public float Back; public float Size = 2.5f; public Vector3 At => T != null ? T.position + Vector3.up * Lift : Where != null ? Where() : Vector3.zero; public float Lift; public bool Raft; public Vector3 Home; }
 
-        const int SplinterMost = 12; const float SplinterFar = 900;
-        float splinters = SplinterMost, splinterAt = -9, markClock, raftFrom, raftTold = -99; bool suitAiming; int splinterSide = 1;
+        const float SplinterFar = 900; int SplinterMost => SuitNow.Splinters;
+        float splinters = 12, splinterAt = -9, markClock, raftFrom, raftTold = -99; bool suitAiming; int splinterSide = 1;
         readonly List<SuitMark> suitGoals = new List<SuitMark>(), locked = new List<SuitMark>(); readonly List<float> lockedAt = new List<float>(); readonly Queue<(SuitMark to, Vector3 at)> salvo = new Queue<(SuitMark, Vector3)>(); float salvoClock;
 
         class Splinter { public Transform T; public TrailRenderer Tail; public SuitMark To; public Vector3 Goal, V, Curl; public float Age; public bool On; }
@@ -57,7 +57,7 @@ namespace PocketPet
         void Loose(SuitMark to, Vector3 at)
         {
             if (splinters < 1) return; splinters--; suitFly.Add(0.035f); splinterAt = Time.time; splinterSide = -splinterSide;
-            var d = darts.Find(q => !q.On); if (d == null) { if (darts.Count >= 16) return; d = MakeDart(); darts.Add(d); }
+            var d = darts.Find(q => !q.On); if (d == null) { if (darts.Count >= 28) return; d = MakeDart(); darts.Add(d); }
             var side = Quaternion.Euler(0, suitFly.Yaw, 0) * Vector3.right * splinterSide; var from = suit.Rack(splinterSide); d.T.position = from; d.On = true; d.To = to; d.Goal = at; d.Age = 0;
             var look = Rig.Cam.transform.forward; d.V = suitFly.Vel + side * UnityEngine.Random.Range(9, 17) + Vector3.up * UnityEngine.Random.Range(7, 15) + look * 22; d.Curl = UnityEngine.Random.insideUnitSphere * 34; d.T.rotation = Quaternion.LookRotation(d.V); d.T.gameObject.SetActive(true); d.Tail.Clear(); d.Tail.emitting = true;
             PlayClip(AirSounds.Clip("suit_launch"), 0.42f); Haptics.Hit(0.3f); flyShake = Mathf.Max(flyShake, 0.14f); Bullets.Burst(from, side + Vector3.up, side, Bullets.Kind.Soft, 0.5f);

@@ -276,7 +276,7 @@ namespace PocketPet
 
         void SuitBreak(float much)
         {
-            much *= SuitKind.Of(SuitIs).Thin; int was = SuitStage; suitHull = Mathf.Max(0, suitHull - much); int now = SuitStage; if (now > was) SuitLoses(now);
+            much *= SuitNow.Thin; int was = SuitStage; suitHull = Mathf.Max(0, suitHull - much); int now = SuitStage; if (now > was) SuitLoses(now);
             if (suitHull > 0) return; SuitGivesOut();
         }
 

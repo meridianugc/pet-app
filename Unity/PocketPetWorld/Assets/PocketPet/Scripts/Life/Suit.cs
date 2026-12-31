@@ -17,7 +17,7 @@ namespace PocketPet
         public int Damage { get => damage; set { if (damage != value) { damage = value; Wear(value); } } }
         int damage;
 
-        class Part { public Transform T; public Quaternion Rest; public Vector3 At, Is; }
+        class Part { public Transform T; public Quaternion Rest; public Vector3 At, Is, Root; }
         readonly Dictionary<string, Part> parts = new Dictionary<string, Part>(); readonly List<Renderer> headLook = new List<Renderer>();
         Transform body; Material glow, hot; readonly List<LineRenderer> jets = new List<LineRenderer>(); readonly List<Transform> nozzles = new List<Transform>(); readonly List<float> jetSize = new List<float>();
         readonly TrailRenderer[] tips = new TrailRenderer[2]; float step, open, slamAt = -9, shownHeat = -1, tilt, roll; Light warm; LineRenderer halo; Material haloPaint; bool worn = true, inside; float punchAt = -9, clangAt = -9, fan, tube = 1, torch; readonly LineRenderer[] blade = new LineRenderer[2]; Light torchLight; readonly List<Renderer> all = new List<Renderer>();
@@ -42,18 +42,25 @@ namespace PocketPet
         public static readonly string[] Zones = { "Plate", "Trim", "Metal" };
         public static System.Func<int, string, Color> Sprayed;
         /// Every suit of a kind shares its paint, so this repaints them all.
-        public static void Spray(int suit, string zone) { foreach (string w in new[] { "", "Worn" }) if (paints.TryGetValue(SuitKind.Of(suit).Id + zone + w, out var m) && m != null) Shapes.SetColor(m, Sprayed != null ? Sprayed(suit, zone) : Color.white); }
+        public static void Spray(int suit, string zone) { foreach (string w in new[] { "", "Worn" }) foreach (string x in new[] { "", Extra }) if (paints.TryGetValue(SuitKind.Of(suit).Id + x + zone + w, out var m) && m != null) Shapes.SetColor(m, Sprayed != null ? Sprayed(suit, zone) : Color.white); }
 
         Material Paint(string name)
         {
-            string key = kind.Id + name; if (paints.TryGetValue(key, out var m) && m != null) return m;
+            return Paint(kind.Id, name, number);
+        }
+        /// The parts you bolt on have a sheet of their own, and take the paint of the suit they're on. On their stands they're as they were made.
+        const string Extra = "Extra";
+        static Material Paint(string id, string name, int number)
+        {
+            string key = id + name; if (paints.TryGetValue(key, out var m) && m != null) return m;
             Material Lit(Color c, float smooth, float metal) { var x = new Material(Shapes.Mat(c, smooth)); if (x.HasProperty("_Metallic")) x.SetFloat("_Metallic", metal); return x; }
+            string sheet = "PocketPet/Suit/" + id; if (name.StartsWith(Extra)) { name = name.Substring(Extra.Length); sheet = "PocketPet/Suit/suitparts"; }
             bool old = name.EndsWith("Worn"); if (name == "Visor") m = Lit(Shapes.Hex("#050608"), 0.95f, 0.1f);
             else
             {
-                m = name.StartsWith("Metal") ? Lit(Color.white, old ? 0.5f : 0.72f, 0.85f) : Lit(Color.white, old ? 0.34f : 0.56f, 0.08f); var tex = Resources.Load<Texture2D>(old ? kind.Sheet + "-worn" : kind.Sheet);
+                m = name.StartsWith("Metal") ? Lit(Color.white, old ? 0.5f : 0.72f, 0.85f) : Lit(Color.white, old ? 0.34f : 0.56f, 0.08f); var tex = Resources.Load<Texture2D>(old ? sheet + "-worn" : sheet);
                 if (tex != null) { if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex); m.mainTexture = tex; }
-                if (Sprayed != null) Shapes.SetColor(m, Sprayed(number, old ? name.Substring(0, name.Length - 4) : name));
+                if (Sprayed != null && number > 0) Shapes.SetColor(m, Sprayed(number, old ? name.Substring(0, name.Length - 4) : name));
             }
             m.name = "Suit " + name; return paints[key] = m;
         }
@@ -61,7 +68,7 @@ namespace PocketPet
         public static Suit Build(Transform parent, Vector3 at, float yaw, int which = 1)
         {
             var go = new GameObject(SuitKind.Of(which).Name); go.transform.SetParent(parent, false); go.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
-            var s = go.AddComponent<Suit>(); s.kind = SuitKind.Of(which); s.number = which; s.Make(); return s;
+            var s = go.AddComponent<Suit>(); s.kind = SuitKind.Of(which); s.number = which; s.Make(); if (Fitted != null) s.Fit(Fitted(which)); return s;
         }
 
         static readonly string[,] Joints = { { "Chest", "Hips" }, { "ThighL", "Hips" }, { "ThighR", "Hips" }, { "Head", "Chest" }, { "UpperArmL", "Chest" }, { "UpperArmR", "Chest" }, { "ShoulderL", "Chest" }, { "ShoulderR", "Chest" }, { "WingL", "Chest" }, { "WingR", "Chest" }, { "ForeArmL", "UpperArmL" }, { "ForeArmR", "UpperArmR" }, { "ShinL", "ThighL" }, { "ShinR", "ThighR" }, { "FootL", "ShinL" }, { "FootR", "ShinR" }, { "Lance", "Chest" }, { "Fan0", "ForeArmL" }, { "Fan1", "ForeArmL" }, { "Fan2", "ForeArmL" }, { "Fan3", "ForeArmL" }, { "Fan4", "ForeArmL" } };
@@ -83,7 +90,7 @@ namespace PocketPet
             Transform Joint(string n, Transform on)
             {
                 var j = new GameObject(n).transform; j.SetParent(on, false); j.position = found[n].position; j.rotation = transform.rotation; found[n].SetParent(j, true); found[n].name = n + " shape";
-                parts[n] = new Part { T = j, At = j.localPosition }; return j;
+                parts[n] = new Part { T = j, At = j.localPosition, Root = transform.InverseTransformPoint(j.position) }; return j;
             }
             Joint("Hips", body);
             for (int i = 0; i < Joints.GetLength(0); i++) if (found.ContainsKey(Joints[i, 0])) Joint(Joints[i, 0], parts[Joints[i, 1]].T);
@@ -96,6 +103,8 @@ namespace PocketPet
                 tip.time = 0.55f; tip.minVertexDistance = 0.6f; tip.widthMultiplier = 0.09f; tip.widthCurve = AnimationCurve.Linear(0, 1, 1, 0.3f); tip.sharedMaterial = Soft(); tip.shadowCastingMode = ShadowCastingMode.Off; tip.emitting = false;
                 tip.startColor = new Color(0.9f, 0.95f, 1, 0.34f); tip.endColor = new Color(0.9f, 0.95f, 1, 0); tips[e == "L" ? 0 : 1] = tip;
             }
+            // Two more, for the burners you can bolt on.
+            foreach (string e in new[] { "L", "R" }) Jet(parts["Shin" + e].T, new Vector3((e == "L" ? -1 : 1) * 0.10f, -0.31f, -0.03f), 0.9f);
             for (int i = 0; i < 2; i++)
             {
                 var l = blade[i] = new GameObject("Torch") { layer = 1 }.AddComponent<LineRenderer>(); l.transform.SetParent(transform, false); l.useWorldSpace = true; l.positionCount = 3; l.sharedMaterial = Soft(); l.shadowCastingMode = ShadowCastingMode.Off; l.enabled = false; l.widthCurve = new AnimationCurve(new Keyframe(0, 0.5f), new Keyframe(0.15f, 1), new Keyframe(0.8f, 0.8f), new Keyframe(1, 0.1f));
@@ -106,6 +115,51 @@ namespace PocketPet
             halo = new GameObject("Cell glow") { layer = 1 }.AddComponent<LineRenderer>(); halo.transform.SetParent(parts["Chest"].T, false); halo.useWorldSpace = false; halo.positionCount = 4; halo.sharedMaterial = Soft(); halo.shadowCastingMode = ShadowCastingMode.Off; for (int i = 0; i < 4; i++) halo.SetPosition(i, new Vector3(0, -0.02f + i * 0.17f, -0.27f)); halo.widthMultiplier = 0.62f; var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) }, new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(1, 0.4f), new GradientAlphaKey(1, 0.6f), new GradientAlphaKey(0, 1) }); halo.colorGradient = g;
             haloPaint = new Material(Soft()); halo.sharedMaterial = haloPaint;
             warm = new GameObject("Cell light").AddComponent<Light>(); warm.transform.SetParent(body, false); warm.transform.localPosition = new Vector3(0, 0.3f, -0.8f); warm.type = LightType.Point; warm.range = 9; warm.color = Shapes.Hex("#FF9A3C"); warm.shadows = LightShadows.None; warm.enabled = false;
+        }
+
+        // ---------- What you bolt onto it ----------
+
+        /// Which of the parts a suit has on it.
+        public static System.Func<int, List<string>> Fitted;
+        readonly Dictionary<string, List<MeshRenderer>> extras = new Dictionary<string, List<MeshRenderer>>();
+        public bool Has(string part) => extras.ContainsKey(part);
+
+        /// The shapes of one part, loose, standing where they'd be on a suit with its feet at zero.
+        static List<MeshRenderer> Shapes_(SuitPart p, Transform on, System.Func<string, Material> paint)
+        {
+            var got = new List<MeshRenderer>(); var prefab = Catalog.Find("bl-suitparts"); if (prefab == null) { Debug.LogError("[PocketPet] The suit's parts are missing."); return got; }
+            var go = Instantiate(prefab, on, false); go.transform.localPosition = Vector3.zero; go.transform.localRotation = Quaternion.identity; foreach (var a in go.GetComponentsInChildren<Animator>(true)) Destroy(a);
+            foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (!System.Array.Exists(p.Shapes, s => s.StartsWith(r.name + ">"))) { r.gameObject.SetActive(false); continue; }
+                var list = r.sharedMaterials; for (int i = 0; i < list.Length; i++) if (list[i] != null) list[i] = paint(list[i].name.Split(' ')[0].Split('.')[0]); r.sharedMaterials = list; r.gameObject.layer = Layer; got.Add(r); r.transform.SetParent(on, true);
+            }
+            go.SetActive(false); Destroy(go); return got;
+        }
+
+        /// Bolt on what it should have, and take off what it shouldn't.
+        public void Fit(List<string> want)
+        {
+            foreach (var id in new List<string>(extras.Keys)) if (!want.Contains(id)) { foreach (var r in extras[id]) if (r != null) { all.Remove(r); r.gameObject.SetActive(false); Destroy(r.gameObject); } extras.Remove(id); }
+            foreach (var id in want)
+            {
+                var p = SuitPart.Of(id); if (p == null || extras.ContainsKey(id) || parts.Count == 0) continue; var stand = new GameObject("Fitting").transform; stand.SetParent(transform, false);
+                var got = Shapes_(p, stand, n => n == "Glow" ? glow : n == "Hot" ? hot : Paint(Extra + n));
+                foreach (var r in got)
+                {
+                    // Where it belongs beside its joint, whatever pose the suit is in now. It moves with the plate it's bolted to.
+                    string on = System.Array.Find(p.Shapes, s => s.StartsWith(r.name + ">")).Substring(r.name.Length + 1); var j = parts[on]; var at = r.transform.localPosition - j.Root; var turn = r.transform.localRotation; var size = r.transform.localScale;
+                    r.transform.SetParent(j.T, false); r.transform.localPosition = at; r.transform.localRotation = turn; r.transform.localScale = size; var shape = j.T.Find(on + " shape"); if (shape != null) r.transform.SetParent(shape, true); r.name = "Extra " + r.name; all.Add(r);
+                }
+                Destroy(stand.gameObject); extras[id] = got;
+            }
+            int was = damage; if (was > 0) Wear(was);
+        }
+
+        /// One part on its own, on its stand in the lab.
+        public static Transform Loose(SuitPart p, Transform on, Material lit)
+        {
+            var t = new GameObject(p.Name).transform; t.SetParent(on, false); t.localPosition = p.Lift; Shapes_(p, t, n => n == "Glow" || n == "Hot" ? lit : Paint("stand", Extra + n, 0)); return t;
         }
 
         static Material soft, haze;
@@ -145,17 +199,17 @@ namespace PocketPet
         public void Punch() => punchAt = Time.time;
         public void Clang() => clangAt = Time.time;
 
-        static readonly string[] Coats = { "Paint", "Plate", "Trim", "Metal" };
+        static readonly string[] Coats = { "Paint", "Plate", "Trim", "Metal" }, ExtraCoats = { "Paint", "Plate", "Trim", "Metal", Extra + "Paint", Extra + "Plate", Extra + "Trim", Extra + "Metal" };
         /// What's broken shows: scorched plates, then pieces missing.
         void Wear(int stage)
         {
             foreach (var r in all)
             {
                 if (r == null) continue; var list = r.sharedMaterials; bool changed = false;
-                for (int i = 0; i < list.Length; i++) foreach (string n in Coats) { var fresh = Paint(n); var old = Paint(n + "Worn"); if (stage > 0 && list[i] == fresh) { list[i] = old; changed = true; } else if (stage == 0 && list[i] == old) { list[i] = fresh; changed = true; } }
+                for (int i = 0; i < list.Length; i++) foreach (string n in extras.Count > 0 ? ExtraCoats : Coats) { var fresh = Paint(n); var old = Paint(n + "Worn"); if (stage > 0 && list[i] == fresh) { list[i] = old; changed = true; } else if (stage == 0 && list[i] == old) { list[i] = fresh; changed = true; } }
                 if (changed) r.sharedMaterials = list;
             }
-            void Gone(string part, int from) { if (parts.TryGetValue(part, out var p)) foreach (var r in p.T.GetComponentsInChildren<MeshRenderer>(true)) if (r.transform.parent == p.T || r.name == part + " shape") r.enabled = stage < from; }
+            void Gone(string part, int from) { if (parts.TryGetValue(part, out var p)) foreach (var r in p.T.GetComponentsInChildren<MeshRenderer>(true)) if (r.transform.parent == p.T || r.name == part + " shape" || r.transform.parent.name == part + " shape") r.enabled = stage < from; }
             Gone("ShoulderR", 2); Gone("BladeR4", 2); Gone("BladeL2", 2); Gone("BladeL1", 3); Gone("BladeL4", 3); Gone("BladeL5", 3); Gone("ShoulderL", 4);
         }
 
@@ -218,8 +272,8 @@ namespace PocketPet
             // Fire, and the glow of the cell.
             for (int i = 0; i < jets.Count; i++)
             {
-                var l = jets[i]; bool arm = i % 3 == 0; float p = Thrust * (arm && flat ? 0.5f : 1); bool on = p > 0.03f && worn && !(damage >= 3 && i == 2 && Mathf.Sin(t * 23) < 0.4f); if (l.enabled != on) l.enabled = on; if (!on) continue;
-                float flick = 0.88f + 0.12f * Mathf.Sin(t * 61 + i * 2.1f) + 0.06f * Mathf.Sin(t * 97 + i), z = jetSize[i]; var dir = i % 3 == 2 ? new Vector3(0, -1, -0.12f) : Vector3.down;
+                var l = jets[i]; bool more = i >= 6, arm = i % 3 == 0 && !more; float p = Thrust * (arm && flat ? 0.5f : 1); bool on = p > 0.03f && worn && (!more || Has("burners")) && !(damage >= 3 && i == 2 && Mathf.Sin(t * 23) < 0.4f); if (l.enabled != on) l.enabled = on; if (!on) continue;
+                float flick = 0.88f + 0.12f * Mathf.Sin(t * 61 + i * 2.1f) + 0.06f * Mathf.Sin(t * 97 + i), z = jetSize[i]; var dir = i % 3 == 2 && !more ? new Vector3(0, -1, -0.12f) : Vector3.down;
                 l.widthMultiplier = 0.15f * z * (0.6f + 0.4f * p); float len = (0.25f + p * (flat ? 1.7f : 0.95f)) * z * flick; l.SetPosition(0, Vector3.zero); l.SetPosition(1, dir * len * 0.3f); l.SetPosition(2, dir * len);
             }
             float heat = Mathf.Round((Heat + (Heat > 0.8f ? 0.08f * Mathf.Sin(t * 14) : 0)) * 40) / 40; if (!worn) heat = 0.02f;
