@@ -27,7 +27,7 @@ namespace PocketPet
         static SeaPort SeaPortAt(string land) { foreach (var p in seaPorts) if (p.Land == land) return p; return null; }
 
         enum SeaPart { Off, Out, Open, In, Tie }
-        class SeaTrip { public SeaPort From, To; public SeaPart Part; public SeaLane Lane; public float S, V, T, Left, Whole = 860, Gone, Turn, Mist; public bool Ready, Skip, Built; public Abroad.Land Land, Road; public Transform Root, Pass, Pod; public SeaLane Far; public int Told; public Kit K; }
+        class SeaTrip { public SeaPort From, To; public SeaPart Part; public SeaLane Lane; public float S, V, T, Left, Whole = 860, Gone, Turn, Mist; public bool Ready, Skip, Built; public Abroad.Land Land, Road; public Transform Root, Pass, Pod, Water; public SeaLane Far; public int Told; public Kit K; }
         PocketPet.Town.SeaBoat seaBoat; SeaPort seaAt; SeaTrip seaTrip; Transform seaWake; float seaFar, seaFog0, seaFog1;
         /// Where she lies when there's nothing but water.
         static readonly Vector3 SeaMiddle = new Vector3(0, -4, -6200);
@@ -129,7 +129,7 @@ namespace PocketPet
         {
             var p = seaTrip; p.Root = new GameObject("Open sea").transform; p.Root.SetParent(transform, false); p.Root.position = SeaMiddle; p.Pass = new GameObject("Islands").transform; p.Pass.SetParent(p.Root, false);
             p.Road = new Abroad.Land { Id = "sea", Name = "The Aegean", Airport = "", Code = "", Language = "Greek", Hello = "", Thanks = "", Currency = "euro", Origin = new Vector2(SeaMiddle.x, SeaMiddle.z), Area = Rect.MinMaxRect(-1000, SeaMiddle.z - 1000, 1000, SeaMiddle.z + 1000), Root = p.Root, Built = true };
-            var k = new Kit { Chart = true }; k.Ground(EuroTex.Water("#2E6C94"), Rect.MinMaxRect(-3400, SeaMiddle.z - 3400, 3400, SeaMiddle.z + 3400), SeaMiddle.y, 0.05f); k.Build(p.Root, "Sea", false, true);
+            p.Water = SeaSheet(p.Root);
             // She turns from the way she came to the way she'll come in, over the whole crossing.
             float a = SeaHead(p.From.Yaw, p.Lane, p.Lane.Len, false); p.Far = new SeaLane(p.To.In, p.To.Mid); float b = p.Far.Yaw(0); p.Turn = Mathf.DeltaAngle(a, b); p.T = 0; p.Gone = 0; var by = new List<Vector2> { Vector2.zero }; var at = Vector2.zero; for (int i = 0; i < 12; i++) { float yaw = (a + p.Turn * Mathf.SmoothStep(0, 1, (i + 0.5f) / 12)) * Mathf.Deg2Rad; at += new Vector2(Mathf.Sin(yaw), Mathf.Cos(yaw)) * p.Whole / 12; by.Add(at); } float last = (a + p.Turn) * Mathf.Deg2Rad; by.Add(at + new Vector2(Mathf.Sin(last), Mathf.Cos(last)) * 1600); p.Lane = new SeaLane(by.ToArray(), Vector2.zero);
             var old = Abroad.Here; p.Part = SeaPart.Open; Abroad.Here = p.Road; SeaCarry(SeaMiddle, a); if (old != null && old.Root != null) old.Root.gameObject.SetActive(false); Rig.Bounds = Town.CamBounds; SeaMist(1); StartCoroutine(SeaPassing(p)); StartCoroutine(SeaBuild(p));
@@ -141,33 +141,52 @@ namespace PocketPet
             PocketPet.Town.EuroAhead = true; for (int i = 0; i < 3000 && seaTrip == p; i++) { PocketPet.Town.EuroTick(p.Land, at, false); if (!PocketPet.Town.EuroBusy) break; yield return null; } PocketPet.Town.EuroAhead = false; if (seaTrip != p) yield break; Abroad.Crumb(null); p.Ready = true;
         }
 
-        /// Five islands, a lighthouse, a sail or two and streaks of foam, a little in every frame.
-        IEnumerator SeaPassing(SeaTrip p)
+        /// Water to the horizon, in small pieces near you so that the mist lies on it evenly. Its waves repeat every 20 m.
+        static Transform SeaSheet(Transform root)
         {
-            var rock = Shapes.Mat(Shapes.Hex("#A08C6C"), 0.05f); var dry = Shapes.Mat(Shapes.Hex("#B9A578"), 0.05f); var white = Shapes.Mat(Shapes.Hex("#F6F6F2"), 0.2f); var blue = Shapes.Mat(Shapes.Hex("#2B66B4"), 0.4f); var foam = Shapes.Mat(Shapes.Hex("#DDE9EE"), 0.3f); var red = Shapes.Mat(Shapes.Hex("#C4392E"), 0.3f); var pine = Shapes.Mat(Shapes.Hex("#4E6B3C"), 0.05f); var r = new System.Random(p.To.City.Length * 7 + 3); float R(float a, float b) => a + (float)r.NextDouble() * (b - a);
-            for (int i = 0; i < 6 && seaTrip == p; i++)
+            var t = new GameObject("Sea").transform; t.SetParent(root, false); var k = new Kit { Chart = true }; var m = EuroTex.Water("#2E6C94"); float[] half = { 0, 20, 40, 80, 120, 180, 260, 360, 500, 700, 1000, 1500, 2200, 3600 }; var at = new List<float>(); for (int i = half.Length - 1; i > 0; i--) at.Add(-half[i]); at.AddRange(half); Vector2 U(float x, float z) => new Vector2(x, z) * 0.05f; for (int i = 0; i + 1 < at.Count; i++) for (int j = 0; j + 1 < at.Count; j++) { float x0 = at[i], x1 = at[i + 1], z0 = at[j], z1 = at[j + 1]; k.Quad(m, new Vector3(x0, 0, z0), new Vector3(x0, 0, z1), new Vector3(x1, 0, z1), new Vector3(x1, 0, z0), U(x0, z0), U(x0, z1), U(x1, z1), U(x1, z0)); } k.Build(t, "Sea", false, true); return t;
+        }
+
+        /// Five islands, a lighthouse, a sail or two and streaks of foam, a little in every frame.
+        static IEnumerator SeaPassing(SeaTrip p)
+        {
+            var rock = Shapes.Mat(Shapes.Hex("#8C7660"), 0.05f); var dry = Shapes.Mat(Shapes.Hex("#B9A578"), 0.05f); var white = Shapes.Mat(Shapes.Hex("#F6F6F2"), 0.2f); var blue = Shapes.Mat(Shapes.Hex("#2B66B4"), 0.4f); var foam = Shapes.Mat(Shapes.Hex("#DDE9EE"), 0.3f); var red = Shapes.Mat(Shapes.Hex("#C4392E"), 0.3f); var pine = Shapes.Mat(Shapes.Hex("#5E7046"), 0.05f); var sage = Shapes.Mat(Shapes.Hex("#A39A6C"), 0.05f); var r = new System.Random(p.To.City.Length * 7 + 3); float R(float a, float b) => a + (float)r.NextDouble() * (b - a);
+            for (int i = 0; i < 6 && p.Root != null; i++)
             {
                 float s = 130 + i * 175; int e = i % 2 == 0 ? 1 : -1; var c = p.Lane.At(s); float yaw = p.Lane.Yaw(s) * Mathf.Deg2Rad; var side = new Vector2(Mathf.Cos(yaw), -Mathf.Sin(yaw)) * e; float off = i == 3 ? 74 : R(165, 260); var t = new GameObject("Island").transform; t.SetParent(p.Pass, false); t.localPosition = new Vector3(c.x + side.x * off, 0, c.y + side.y * off); t.localRotation = Quaternion.Euler(0, yaw * Mathf.Rad2Deg + (e > 0 ? 0 : 180), 0); var k = new Kit { Chart = true };
                 // Its own meters: x away from the ship, so the village looks at you.
                 if (i == 3) { k.Dome(rock, new Vector3(0, -1, 0), 11, 6, 12, 5); k.Dome(rock, new Vector3(4, -1, 9), 8, 4.4f, 10, 4); k.Cyl(white, new Vector3(0, 4.6f, 0), 1.7f, 12, 14, true, 0.5f, 1.2f); for (int j = 0; j < 2; j++) k.Cyl(red, new Vector3(0, 8 + j * 4, 0), 1.58f - j * 0.14f, 1.8f, 14, false, 0.5f, 1.5f - j * 0.14f); k.Cyl(Town.Fit.HouseGlass, new Vector3(0, 16.6f, 0), 1, 1.6f, 12); k.Dome(red, new Vector3(0, 18.2f, 0), 1.3f, 1, 12, 4); k.Box(white, new Vector3(4.4f, 5.4f, 5), new Vector3(5, 3, 4)); }
                 else
                 {
-                    float w = R(60, 95), h = R(34, 62); k.Dome(dry, new Vector3(w * 0.4f, -3, 0), w, h, 22, 8); k.Dome(rock, new Vector3(w * 0.6f, -3, R(-60, 60)), w * 0.8f, h * R(0.7f, 1.3f), 18, 7); k.Dome(dry, new Vector3(w * 0.3f, -3, R(30, 60)), w * 0.62f, h * 0.55f, 18, 6); yield return null; float High(float x, float z) { float a = 1 - ((x - w * 0.4f) * (x - w * 0.4f) + z * z) / (w * w); return -3 + h * Mathf.Sqrt(Mathf.Max(0, a)); }
-                    for (int j = 0; j < 34; j++) { float z = R(-26, 26), x = -w * 0.56f + Mathf.Abs(z) * 0.22f + R(0, 24), y = High(x, z); if (y < 1.5f) continue; float a = R(3, 5.4f); k.Box(white, new Vector3(x, y + a * 0.2f, z), new Vector3(a, a * R(0.8f, 1.5f), a * R(0.9f, 1.4f)), 0, 1, true); k.Box(blue, new Vector3(x - a * 0.5f - 0.03f, y + 0.4f, z), new Vector3(0.06f, 1, 0.8f)); if (j % 9 == 4) k.Dome(blue, new Vector3(x, y + a * 0.7f, z), a * 0.42f, a * 0.42f, 12, 4); } yield return null; for (int j = 0; j < 16; j++) { float z = R(-44, 44), x = R(-w * 0.4f, w * 0.1f), y = High(x, z); k.Dome(pine, new Vector3(x, y - 0.6f, z), R(1.6f, 3), R(2, 3.6f), 7, 3); } k.Box(white, new Vector3(-w * 0.6f, 0.4f, 0), new Vector3(6, 1.4f, 30));
+                    // A dry hill out of the sea: a ragged coast with a rock foot, a saddle, terraces, and the village on the side that looks at you.
+                    float w = R(74, 104), h = R(36, 62), sx = R(0, 90), sz = R(0, 90), bend = R(-0.5f, 0.5f); float High(float x, float z)
+                    {
+                        float u = (x - w * 0.55f) / w, v = (z + bend * x * 0.5f) / (w * 1.25f), d = Mathf.Sqrt(u * u + v * v) + (Mathf.PerlinNoise(x * 0.035f + sx, z * 0.035f + sz) - 0.5f) * 0.46f; if (d > 1) return Mathf.Max(-4, (1 - d) * 60); float top = 1 - Mathf.Pow(d, 1.7f), n = Mathf.PerlinNoise(x * 0.021f + sz, z * 0.021f + sx); float y = 3 + h * top * (0.45f + 0.85f * n) + Mathf.PerlinNoise(x * 0.12f, z * 0.12f) * 3; return Mathf.Lerp(y, Mathf.Round(y / 3.4f) * 3.4f, 0.55f) * Mathf.Clamp01((1 - d) * 14);
+                    }
+                    const float C = 7.5f; int n2 = Mathf.CeilToInt(w * 1.5f / C); for (int a = -n2; a < n2; a++) { for (int b = -n2; b < n2; b++) { float x = w * 0.55f + a * C, z = b * C, y0 = High(x, z), y1 = High(x, z + C), y2 = High(x + C, z + C), y3 = High(x + C, z); if (y0 <= -1 && y1 <= -1 && y2 <= -1 && y3 <= -1) continue; float steep = Mathf.Max(Mathf.Abs(y0 - y2), Mathf.Abs(y1 - y3)), mid = (y0 + y2) / 2; k.Quad(mid < 3.4f || steep > 7.4f ? rock : (a * 7 + b * 13 & 7) == 0 ? pine : (a + b * 3 & 3) == 0 ? sage : dry, new Vector3(x, y0, z), new Vector3(x, y1, z + C), new Vector3(x + C, y2, z + C), new Vector3(x + C, y3, z), Vector2.zero, Vector2.up, Vector2.one, Vector2.right); } if (a % 6 == 0) yield return null; }
+                    float cz = R(-24, 24); int put = 0; for (int j = 0; j < 260 && put < 46; j++) { float z = cz + R(-34, 34), x = R(-w * 0.5f, w * 0.45f), y = High(x, z); if (y < 4 || y > h * 0.8f || High(x + 5, z) - y < 0.6f) continue; put++; float a = R(3.4f, 6); k.Box(j % 11 == 3 ? dry : white, new Vector3(x, y + a * 0.15f, z), new Vector3(a, a * R(0.8f, 1.3f), a * R(0.9f, 1.4f)), 0, 1, true); k.Box(blue, new Vector3(x - a * 0.5f - 0.03f, y + 0.3f, z), new Vector3(0.06f, 1, 0.8f)); if (put % 14 == 5) { k.Cyl(white, new Vector3(x, y + a * 0.5f, z), a * 0.4f, a * 0.4f, 12); k.Dome(blue, new Vector3(x, y + a * 0.9f, z), a * 0.42f, a * 0.44f, 14, 5); } } yield return null;
+                    for (int j = 0; j < 50; j++) { float z = R(-w, w), x = R(-w * 0.3f, w), y = High(x, z); if (y > 4) k.Dome(pine, new Vector3(x, y - 0.7f, z), R(1.4f, 3), R(1.6f, 3), 7, 3); } 
                 }
-                for (int j = 0; j < 14; j++) { float a = j / 14f * Mathf.PI * 2, q = i == 3 ? 13 : 92; k.Box(foam, new Vector3((i == 3 ? 1 : 34) + Mathf.Cos(a) * q, 0.06f, Mathf.Sin(a) * q), new Vector3(q * 0.4f, 0.08f, 1.3f), -a * Mathf.Rad2Deg + 90, 1, false, true); } k.Build(t, "Island", false, true); yield return null;
+                if (i == 3) for (int j = 0; j < 14; j++) { float a = j / 14f * Mathf.PI * 2, q = i == 3 ? 13 : 92; k.Box(foam, new Vector3((i == 3 ? 1 : 34) + Mathf.Cos(a) * q, 0.06f, Mathf.Sin(a) * q), new Vector3(q * 0.4f, 0.08f, 1.3f), -a * Mathf.Rad2Deg + 90, 1, false, true); } k.Build(t, "Island", false, true); yield return null;
             }
-            for (int n = 0; n < 7 && seaTrip == p; n++)
+            for (int n = 0; n < 7 && p.Root != null; n++)
             {
                 var k = new Kit { Chart = true }; var t = new GameObject("Foam").transform; t.SetParent(p.Pass, false); for (int j = 0; j < 40; j++) { var c = p.Lane.At(n * 200 + R(0, 200)) + new Vector2(R(-190, 190), R(-190, 190)); k.Box(foam, new Vector3(c.x, 0.03f, c.y), new Vector3(R(2, 7), 0.05f, 0.4f), R(-25, 25), 1, false, true); } if (n % 2 == 1) { var c = p.Lane.At(n * 150 + 60); float yaw = p.Lane.Yaw(n * 150 + 60) * Mathf.Deg2Rad; var q = c + new Vector2(Mathf.Cos(yaw), -Mathf.Sin(yaw)) * (n % 4 == 1 ? -52 : 60); PocketPet.Town.EuroYacht(k, new Vector3(q.x, 0, q.y), R(0, 360), true); } k.Build(t, "Foam", false, true); yield return null;
             }
             // Three dolphins who've seen ferries before.
-            p.Pod = new GameObject("Dolphins").transform; p.Pod.SetParent(p.Root, false); for (int i = 0; i < 3 && seaTrip == p; i++) { var t = new GameObject("Dolphin").transform; t.SetParent(p.Pod, false); var k = new Kit(); var gray = Shapes.Mat(Shapes.Hex("#5F7482"), 0.8f); var pale = Shapes.Mat(Shapes.Hex("#D5DEE2"), 0.7f); Vector3 V(float x, float y, float z) => new Vector3(x, y, z); float[] zs = { 1.25f, 1.02f, 0.94f, 0.6f, 0.1f, -0.5f, -1 }, rs = { 0.035f, 0.055f, 0.15f, 0.24f, 0.27f, 0.17f, 0.06f }; for (int j = 0; j + 1 < zs.Length; j++) { k.Tube(gray, V(0, 0, zs[j + 1]), V(0, 0, zs[j]), rs[j + 1], 12, j == 0 || j == zs.Length - 2, rs[j]); k.Tube(pale, V(0, -0.045f, zs[j + 1]), V(0, -0.045f, zs[j]), rs[j + 1] * 0.94f, 12, false, rs[j] * 0.94f); } k.Tube(gray, V(0, 0.2f, 0), V(0, 0.52f, -0.24f), 0.13f, 6, true, 0.02f); foreach (int e in new[] { -1, 1 }) { k.Tube(gray, V(e * 0.18f, -0.1f, 0.42f), V(e * 0.5f, -0.24f, 0.14f), 0.08f, 6, true, 0.02f); k.Tube(gray, V(0, 0, -1), V(e * 0.34f, 0, -1.3f), 0.07f, 6, true, 0.02f); } k.Build(t, "Dolphin", true, true); }
+            p.Pod = new GameObject("Dolphins").transform; p.Pod.SetParent(p.Root, false); for (int i = 0; i < 3 && p.Root != null; i++) { var t = new GameObject("Dolphin").transform; t.SetParent(p.Pod, false); var k = new Kit(); var gray = Shapes.Mat(Shapes.Hex("#5F7482"), 0.8f); var pale = Shapes.Mat(Shapes.Hex("#D5DEE2"), 0.7f); Vector3 V(float x, float y, float z) => new Vector3(x, y, z); float[] zs = { 1.25f, 1.02f, 0.94f, 0.6f, 0.1f, -0.5f, -1 }, rs = { 0.035f, 0.055f, 0.15f, 0.24f, 0.27f, 0.17f, 0.06f }; for (int j = 0; j + 1 < zs.Length; j++) { k.Tube(gray, V(0, 0, zs[j + 1]), V(0, 0, zs[j]), rs[j + 1], 12, j == 0 || j == zs.Length - 2, rs[j]); k.Tube(pale, V(0, -0.045f, zs[j + 1]), V(0, -0.045f, zs[j]), rs[j + 1] * 0.94f, 12, false, rs[j] * 0.94f); } k.Tube(gray, V(0, 0.2f, 0), V(0, 0.52f, -0.24f), 0.13f, 6, true, 0.02f); foreach (int e in new[] { -1, 1 }) { k.Tube(gray, V(e * 0.18f, -0.1f, 0.42f), V(e * 0.5f, -0.24f, 0.14f), 0.08f, 6, true, 0.02f); k.Tube(gray, V(0, 0, -1), V(e * 0.34f, 0, -1.3f), 0.07f, 6, true, 0.02f); } k.Build(t, "Dolphin", true, true); }
         }
+
+        /// What goes by, on its own, for the preview tool.
+        public static IEnumerator SeaPreview(Transform root)
+        {
+            var p = new SeaTrip { To = seaPorts[1], Root = root, Pass = root, Lane = new SeaLane(new[] { Vector2.zero, new Vector2(0, 700), new Vector2(0, 1400) }, Vector2.zero) }; SeaSheet(root); return SeaPassing(p);
+        }
+        public static void SantoriniPreview(Transform root, bool boat) { if (boat) CaiqueDraw(root); else MakeDonkey(root); }
 
         void SeaOpenTick(SeaTrip p, float dt)
         {
-            float to = p.Whole - 60, before = p.Gone; p.V = Mathf.MoveTowards(p.V, SeaFast, dt * 2); p.Gone += p.V * dt; bool late = p.Gone > to && !p.Ready || p.Skip; float yaw = p.Lane.Yaw(Mathf.Min(p.Gone, p.Lane.Len - 40)); var at = p.Lane.At(Mathf.Min(p.Gone, p.Lane.Len - 8)); p.Pass.localPosition = new Vector3(-at.x, 0, -at.y);
+            float to = p.Whole - 60, before = p.Gone; p.V = Mathf.MoveTowards(p.V, SeaFast, dt * 2); p.Gone += p.V * dt; bool late = p.Gone > to && !p.Ready || p.Skip; float yaw = p.Lane.Yaw(Mathf.Min(p.Gone, p.Lane.Len - 40)); var at = p.Lane.At(Mathf.Min(p.Gone, p.Lane.Len - 8)); p.Pass.localPosition = new Vector3(-at.x, 0, -at.y); p.Water.localPosition = new Vector3(-Mathf.Repeat(at.x, 20), 0, -Mathf.Repeat(at.y, 20));
             SeaCarry(SeaMiddle + Sway(Time.time, 1.6f), yaw); float open = Mathf.InverseLerp(0.5f, 8, p.T) * (1 - Mathf.InverseLerp(p.Whole - 140, p.Whole - 20, p.Gone)); if (late) open = Mathf.Min(open, 0); SeaMist(Mathf.MoveTowards(p.Mist, 1 - open, dt * (p.Skip ? 2 : 0.4f)));
             if (p.Pod != null && !late)
             {

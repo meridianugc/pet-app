@@ -121,7 +121,7 @@ namespace PocketPet
             finally { Raise = 0; }
             yield return null; foreach (var (z, h) in new[] { (-60f, "#2B6FB4"), (-76, "#F2C230"), (-188, "#C8462E"), (-204, "#F4F1E8") }) Smack(-510, Low, z, 4 + z % 7, h, "#F4F6F7"); { var k = K(-512, -224); Town.EuroYacht(k, P(-514, Low, -224), 90, false); Town.EuroRowboat(k, P(-508.4f, Low, -170), 8, "#F4F1E8"); }
             // The way up: six hundred steps and the donkeys use them too.
-            Steps("Donkey steps", 1.9f, cobble, 6, -398.6f, 0, -52, -407, 0, -52, -407, -7.7f, -96, -415, -7.7f, -96, -415, -15.4f, -52, -423, -15.4f, -52, -423, -23.1f, -96, -431, -23.1f, -96, -431, -30.8f, -52, -439, -30.8f, -52, -439, -38.6f, -96, -447, -38.6f, -96, -447, Quay, -48, -452, Quay, -48); { var k = K(-407, -52); Town.Horse(k, P(-406.6f, 0, -51.6f), 100, "#6E5A4A", false, 9); }
+            Steps("Donkey steps", 1.9f, cobble, 6, -398.6f, 0, -52, -407, 0, -52, -407, -7.7f, -96, -415, -7.7f, -96, -415, -15.4f, -52, -423, -15.4f, -52, -423, -23.1f, -96, -431, -23.1f, -96, -431, -30.8f, -52, -439, -30.8f, -52, -439, -38.6f, -96, -447, -38.6f, -96, -447, Quay, -48, -452, Quay, -48);
             yield return null;
             // The cable car, on stilts over the drop.
             SlopeLine(cable, blueA, oak); for (float s = 14; s < cable.Len - 8; s += 9) { float x = -470 + s, y = cable.Rise(s), g = x < -441 ? Quay : -48 * Mathf.Pow(Mathf.Clamp01((Rim - x) / 41), 0.645f) - 1; if (y - g < 1) continue; var k = K(x, -212); foreach (int e in new[] { -1, 1 }) { k.Tube(steel, P(x, g, -212 + e * 2.6f), P(x, y, -212 + e * 1.6f), 0.18f, 7); } k.Tube(steel, P(x, y - 0.2f, -214), P(x, y - 0.2f, -210), 0.16f, 6); k.Tube(steel, P(x, g, -214.6f), P(x, y - 0.4f, -210.6f), 0.07f, 5); }
