@@ -1,22 +1,9 @@
-athens: reading the shapes; fences 6628 m, walls cut to their outline: 0
-athens: 172285 shapes, 301379k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+athens: reading the shapes; fences 8088 m, walls cut to their outline: 0
+athens: 172183 shapes, 301232k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 21 s
-  edges tried: 185858 on foot, 185858 by car
-FAIL  athens, on foot: 17 spots, about 225 m, where nothing you can see stops you
-  92.5 m at (-18440.3, -32344.3), x -18441..-18440 z -32391..-32298, by water that isn't drawn
-  46.0 m at (-18440.3, -32449.8), x -18441..-18440 z -32473..-32427, by water that isn't drawn
-  21.5 m at (-18440.3, -32404.3), x -18441..-18440 z -32415..-32394, by water that isn't drawn
-  11.0 m at (-18440.3, -32167.3), x -18441..-18440 z -32173..-32162, by water that isn't drawn
-  10.5 m at (-18440.3, -32152.8), x -18441..-18440 z -32158..-32148, by water that isn't drawn
-  9.0 m at (-18440.3, -32136.3), x -18441..-18440 z -32141..-32132, by water that isn't drawn
-  9.0 m at (-18440.3, -32183.8), x -18441..-18440 z -32189..-32180, by water that isn't drawn
-  8.0 m at (-18440.3, -32199.8), x -18441..-18440 z -32204..-32196, by water that isn't drawn
-  6.5 m at (-18440.3, -32290.8), x -18441..-18440 z -32294..-32288, by water that isn't drawn
-  5.0 m at (-18440.3, -32215.8), x -18441..-18440 z -32219..-32214, by water that isn't drawn
-  1.5 m at (-18440.3, -32476.3), x -18441..-18440 z -32477..-32476, by water that isn't drawn
-  1.5 m at (-18440.3, -32423.8), x -18441..-18440 z -32425..-32423, by water that isn't drawn
-  1.0 m at (-18440.3, -32208.8), x -18441..-18440 z -32210..-32209, by water that isn't drawn
+  rules known after 27 s
+  edges tried: 192283 on foot, 192283 by car
+FAIL  athens, on foot: 4 spots, about 2 m, where nothing you can see stops you
   0.5 m at (-17700.8, -31486.3), x -17701..-17701 z -31487..-31486, by box [-17701.6,-31487.0 0.8x0.5]
   0.5 m at (-17673.8, -31459.3), x -17674..-17674 z -31460..-31459, by box [-17674.1,-31459.2 3.4x0.5]
   0.5 m at (-17673.8, -31440.8), x -17674..-17674 z -31441..-31441, by box [-17674.1,-31441.3 3.4x0.5]
@@ -82,19 +69,7 @@ FAIL  athens, on foot: 17 spots, about 225 m, where nothing you can see stops yo
     1174 m2, x -18067..-18031 z -31187..-31154, one spot (-18067, -31187)
     1111 m2, x -17985..-17960 z -31538..-31493, one spot (-17985, -31537)
     1096 m2, x -17988..-17958 z -31268..-31231, one spot (-17987, -31267)
-FAIL  athens, by car: 16 spots, about 217 m, where nothing you can see stops you
-  92.5 m at (-18440.3, -32344.3), x -18441..-18440 z -32391..-32298, by water that isn't drawn
-  46.0 m at (-18440.3, -32449.8), x -18441..-18440 z -32473..-32427, by water that isn't drawn
-  20.5 m at (-18440.3, -32403.8), x -18441..-18440 z -32414..-32394, by water that isn't drawn
-  11.0 m at (-18440.3, -32167.3), x -18441..-18440 z -32173..-32162, by water that isn't drawn
-  10.5 m at (-18440.3, -32152.8), x -18441..-18440 z -32158..-32148, by water that isn't drawn
-  8.0 m at (-18440.3, -32136.8), x -18441..-18440 z -32141..-32133, by water that isn't drawn
-  7.5 m at (-18440.3, -32183.3), x -18441..-18440 z -32187..-32180, by water that isn't drawn
-  6.5 m at (-18440.3, -32290.8), x -18441..-18440 z -32294..-32288, by water that isn't drawn
-  6.0 m at (-18440.3, -32199.8), x -18441..-18440 z -32203..-32197, by water that isn't drawn
-  5.0 m at (-18440.3, -32215.8), x -18441..-18440 z -32219..-32214, by water that isn't drawn
-  0.5 m at (-18440.3, -32475.8), x -18441..-18440 z -32476..-32476, by water that isn't drawn
-  0.5 m at (-18440.3, -32424.3), x -18441..-18440 z -32425..-32424, by water that isn't drawn
+FAIL  athens, by car: 4 spots, about 2 m, where nothing you can see stops you
   0.5 m at (-17700.8, -31486.3), x -17701..-17701 z -31487..-31486, by box [-17701.6,-31487.0 0.8x0.5]
   0.5 m at (-17673.8, -31459.3), x -17674..-17674 z -31460..-31459, by box [-17674.1,-31459.2 3.4x0.5]
   0.5 m at (-17673.8, -31440.8), x -17674..-17674 z -31441..-31441, by box [-17674.1,-31441.3 3.4x0.5]
@@ -165,13 +140,9 @@ PASS  athens, rails and center barriers: 0 stretches you can't see
   picture 2101: foot spot 2
   picture 2102: foot spot 3
   picture 2103: foot spot 4
-  picture 2104: foot spot 5
-  picture 2105: foot spot 6
-  picture 2106: foot spot 7
-  picture 2107: foot spot 8
-  picture 2108: car spot 1
-  picture 2109: car spot 2
-  picture 2110: car spot 3
-  picture 2111: car spot 4
-33 FAILED
+  picture 2104: car spot 1
+  picture 2105: car spot 2
+  picture 2106: car spot 3
+  picture 2107: car spot 4
+8 FAILED
 done
