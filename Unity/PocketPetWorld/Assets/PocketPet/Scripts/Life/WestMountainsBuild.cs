@@ -146,6 +146,7 @@ namespace PocketPet
             int n = h.N; var k = new Kit { Chart = true }; var snow = new SnowPile(); int e = n % 2 == 0 ? -1 : 1; float front = h.Gap; void Tree(float x, float z, float tall) { Fir(k, k, V(x, 0, z), tall, tall * 0.26f, n * 3 + (int)x, 9, 0.7f, true); Solids.Add(new Rect(x - 0.35f, z - 0.35f, 0.7f, 0.7f)); }
             k.Ground(Sf("asphalt", "#74767A"), Rect.MinMaxRect(e > 0 ? 7.9f : -10.9f, -4, e > 0 ? 10.9f : -7.9f, front), 0.03f); Tree(-e * 9.6f, 0.5f, 7 + n % 4); Tree(-e * 9.2f, -14, 10 + n % 3); Tree(e * 8.6f, -17, 9 + n % 4); yield return null;
             foreach (int f in new[] { -1, 1 }) for (float z = -3; z < front - 1; z += 1.7f) snow.Heap(V(e * 9.4f + f * 1.9f, 0, z), 1, 0.4f + ((int)(z * 7) & 3) * 0.1f, 0.9f); for (int i = 0; i < 6; i++) snow.Heap(V(-10 + i * 4, 0, -13.5f - i % 2 * 3), 2, 0.5f, 0.7f, i * 33);
+            yield return null; var lit = new Kit(); HomeWinter(k, lit, snow, h); yield return null; lit.Build(root, "Bulbs", false, true);
             snow.Build(root, PineSnow, "Drifts"); yield return null; var up = Steps(k, root, "Yard"); while (up.MoveNext()) yield return null;
         }
         /// What a mountain home looks like from far off, in its own colors.
