@@ -51,7 +51,7 @@ namespace PocketPet
                 Foe foe = null; float near = 99; foreach (var f in foes) if (f.Active) { float m = Flat(f.Pos - me).magnitude; if (m < near) { near = m; foe = f; } }
                 Vector3? to = foe != null && near < 26 ? foe.Pos : goalAt; if (to == null) { goalSince = now; continue; } var d = Flat(to.Value - me); bool fighting = foe != null && near < 26;
                 if (fighting && near < 9 && near > 4 && seen.Add("fight" + (place == "climb" ? MuleLevel : "9"))) { suitYaw = Quaternion.LookRotation(d).eulerAngles.y; suitTilt = 0; yield return PitWait(0.3f); yield return Both("guards-on-" + (place == "climb" ? MuleLevel : "9")); }
-                if (now > pathAt || way == null) { pathAt = now + 0.8f; way = mine.Grid.FindPath(HouseGrid.ToCell(me), HouseGrid.ToCell(to.Value)); } var next = to.Value; if (way != null) { int k = 0; float best = 99; for (int i = 0; i < way.Count; i++) { float m = Flat(HouseGrid.ToWorld(way[i]) - me).magnitude; if (m < best) { best = m; k = i; } } if (k + 2 < way.Count) next = HouseGrid.ToWorld(way[k + 2]); else if (k + 1 < way.Count) next = HouseGrid.ToWorld(way[k + 1]); }
+                var next = MuleWay(me, to.Value);
                 bool gateNear = false; Vector3 gateAt = default; if (place == "climb") for (int i = 0; i < mine.PitGates; i++) if (!mine.PitGateOpen(i) && Flat(mine.PitGateAt(i) - me).magnitude < 2.2f) { gateNear = true; gateAt = mine.PitGateAt(i); } if (place == "climb" && g == "Get him out" && Flat(mine.O + new Vector3(62, 0, 113.8f) - me).magnitude < 3) { gateNear = true; gateAt = mine.O + new Vector3(62, 0, 113.8f); } if (place == "mine" && !doorDown && Flat(mine.MineDoorAt - me).magnitude < 2.4f) { gateNear = true; gateAt = mine.MineDoorAt; }
                 var face = fighting && near < 2.6f ? d : gateNear && !fighting ? Flat(gateAt - me) : Flat(next - me); if (face.sqrMagnitude > 0.01f) suitYaw = Mathf.MoveTowardsAngle(suitYaw, Quaternion.LookRotation(face).eulerAngles.y, 220 * Time.deltaTime); suitTilt = Mathf.MoveTowards(suitTilt, 0, 60 * Time.deltaTime); bool facing = Vector3.Angle(Quaternion.Euler(0, suitYaw, 0) * Vector3.forward, face) < 30;
                 if (facing && !(fighting && near < 1.5f) && !(gateNear && Flat(gateAt - me).magnitude < 0.9f)) stick = new Vector2(0, muleHeat > 0.8f ? 0.8f : 1);
@@ -61,7 +61,7 @@ namespace PocketPet
                 hurtMost = Mathf.Max(hurtMost, 100 - muleHull);
                 // Once, on level six, it's shot to a stop.
                 if (place == "climb" && climbAt == 2 && fighting && !died) { died = true; muleFell = true; Note("  (shot to a stop, for the test)"); } if (died && !deadUp && !muleFell && place == "climb" && climbAt == 2 && muleHull > 99) { deadUp = true; yield return Still("up-again"); }
-                if (now - goalSince > 200) { jumps++; Check("you can get through \"" + g + "\"", false, $"at {me - mine.O:0.0}, next {next - mine.O:0.0}, {foes.FindAll(f => f.Active).Count} guards left"); goalSince = now; if (foe != null) { FoesGone(); foreach (var f in foes.FindAll(x => x.Active).ToArray()) Remove(f); } var p = mine.MineNear(to.Value.x - mine.O.x, to.Value.z - mine.O.z, 0.5f); MulePut(p, suitYaw); way = null; }
+                if (now - goalSince > 200) { jumps++; Check("you can get through \"" + g + "\"", false, $"at {me - mine.O:0.0}, next {next - mine.O:0.0}, {foes.FindAll(f => f.Active).Count} guards left{(wayNone ? ", and NO way there is wide enough" : "")}"); goalSince = now; if (foe != null) { FoesGone(); foreach (var f in foes.FindAll(x => x.Active).ToArray()) Remove(f); } var p = mine.MineNear(to.Value.x - mine.O.x, to.Value.z - mine.O.z, 0.5f); MulePut(p, suitYaw); }
             }
             blind = false; Rig.Cam.cullingMask = drawn; Time.captureDeltaTime = 0; muleStick = null; Check("both missions finished", Pit.next >= PitMissions, $"at {Pit.next}, {Time.time - began:0} s of the game"); Check("walked it", walked > 500, $"{walked:0} m, moved by hand {jumps} times"); Check("never inside a wall", out_ < 1, $"{out_:0.0} s"); Check("they hurt", hurtMost > 15, $"{hurtMost:0} of 100 at most, locked up {locks} times"); Check("up again at the last gate", deadUp); Note("  picks: " + string.Join(", ", Pit.picks) + $", memory at most {top:0.00} GB");
             wait = Time.realtimeSinceStartup; while ((InMine || mineBusy) && Time.realtimeSinceStartup - wait < 40) { skip = true; yield return null; } yield return new WaitForSecondsRealtime(1.5f); Check("home again", !InMine && ShopIn == null && !muleOn && !InPlane && You.gameObject.activeSelf && Flat(You.transform.position - from).magnitude < 1.5f, You.transform.position.ToString("0.0")); Check("nothing at home moved on", Mathf.Abs(Save.minute - minute) < 12 && Save.money == money, $"{Save.minute - minute:0.0} min, {Save.money - money:0}"); Check("the light's back", !WarLight.On && CameraRig.Cave == null && FightMap.Exact == null && WarLight.Moon == 1 && foes.Count == 0); yield return Still("home");
@@ -69,6 +69,32 @@ namespace PocketPet
             // Coming back to a checkpoint: straight to level four with the plates you had.
             Pit.next = 5; Pit.level = 4; Pit.lost = 4; GoToMine(); wait = Time.realtimeSinceStartup; while ((!muleOn || mineBusy) && Time.realtimeSinceStartup - wait < 40) yield return null; yield return PitWait(2); Check("back at the gate you got to", muleOn && climbAt == 4 && muleLost == 4 && mine.PitGateOpen(3) && !mine.PitGateOpen(4), $"level {MuleLevel}, {muleLost} plates gone"); yield return Still("checkpoint"); LeaveMine(); wait = Time.realtimeSinceStartup; while ((InMine || mineBusy) && Time.realtimeSinceStartup - wait < 40) yield return null; yield return new WaitForSecondsRealtime(1.5f); Check("home from halfway", !InMine && !muleOn && !InPlane && You.gameObject.activeSelf && You.Grid == mineGridWas);
             Note($"memory {before:0.00} GB before, {Memory_():0.00} GB after"); Check("it's all put away", Memory_() - before < 0.05f, $"{(Memory_() - before) * 1000:0} MB more"); Application.logMessageReceived -= hook; Check("no errors", errors.Count == 0, errors.Count == 0 ? "" : errors.Count + "\n" + string.Join("\n", errors)); Note(failed == 0 ? "ALL PASSED" : failed + " FAILED");
+        }
+
+        // ---------- How the pilot finds its way ----------
+
+        List<Rect> wayEdges; byte[] wayFree; int[] wayFar; readonly List<int> wayRow = new List<int>(); Vector3 wayTo; int wayW, wayD; bool wayNone;
+        /// By quarter meters and with the Mule's own width, so it never heads for a gap it can't fit through. From here toward there: the next spot in a straight line.
+        Vector3 MuleWay(Vector3 me, Vector3 to)
+        {
+            const float C = 0.25f, Room = 0.48f; var g = mine.Grid; var o = new Vector3(g.MinX, 0, g.MinZ); wayW = Mathf.RoundToInt(g.Width / C); wayD = Mathf.RoundToInt(g.Depth / C); int size = wayW * wayD;
+            Vector3 At(int i) => o + new Vector3((i % wayW + 0.5f) * C, 0, (i / wayW + 0.5f) * C); int Of(Vector3 p) => Mathf.Clamp((int)((p.x - o.x) / C), 0, wayW - 1) + Mathf.Clamp((int)((p.z - o.z) / C), 0, wayD - 1) * wayW;
+            bool changed = wayEdges != g.Edges || wayFree == null || wayFree.Length != size; if (changed) { wayEdges = g.Edges; wayFree = new byte[size]; wayFar = new int[size]; }
+            bool Free(int i) { if (wayFree[i] == 0) wayFree[i] = (byte)(g.Stand(At(i), Room) ? 1 : 2); return wayFree[i] == 1; }
+            if (changed || Flat(to - wayTo).sqrMagnitude > 1)
+            {
+                // How far every spot is from where it's going.
+                wayTo = to; System.Array.Clear(wayFar, 0, size); wayRow.Clear(); for (float r = 0; r < 3 && wayRow.Count == 0; r += 0.5f) for (int a = 0; a < 16; a++) { int i = Of(to + Quaternion.Euler(0, a * 22.5f, 0) * Vector3.forward * r); if (wayFar[i] == 0 && Free(i)) { wayFar[i] = 1; wayRow.Add(i); } }
+                for (int k = 0; k < wayRow.Count; k++) { int i = wayRow[k], x = i % wayW, z = i / wayW; for (int d = 0; d < 4; d++) { int nx = x + (d == 0 ? 1 : d == 1 ? -1 : 0), nz = z + (d == 2 ? 1 : d == 3 ? -1 : 0); if (nx < 0 || nz < 0 || nx >= wayW || nz >= wayD) continue; int n = nx + nz * wayW; if (wayFar[n] != 0 || !Free(n)) continue; wayFar[n] = wayFar[i] + 1; wayRow.Add(n); } }
+            }
+            int here = -1, least = int.MaxValue; int cx = Of(me) % wayW, cz = Of(me) / wayW; for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) { int nx = cx + x, nz = cz + z; if (nx < 0 || nz < 0 || nx >= wayW || nz >= wayD) continue; int n = nx + nz * wayW; int score = wayFar[n] + (x * x + z * z) * 3; if (wayFar[n] > 0 && score < least) { least = score; here = n; } }
+            wayNone = here < 0; if (wayNone) return to; var best = At(here);
+            for (int s = 0; s < 14 && wayFar[here] > 1; s++)
+            {
+                int x = here % wayW, z = here / wayW, next = here; for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) { int nx = x + dx, nz = z + dz; if (nx < 0 || nz < 0 || nx >= wayW || nz >= wayD) continue; int n = nx + nz * wayW; if (wayFar[n] > 0 && wayFar[n] < wayFar[next]) next = n; }
+                if (next == here) break; here = next; var q = At(here); bool clear = true; float len = Flat(q - me).magnitude; for (float d = 0.2f; clear && d < len; d += 0.2f) clear = g.Stand(Vector3.Lerp(me, q, d / len), 0.47f); if (!clear && s > 1) break; best = q;
+            }
+            best.y = me.y; return best;
         }
     }
 }
