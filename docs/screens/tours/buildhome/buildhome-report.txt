@@ -3,17 +3,75 @@ PASS  the sign can be tapped from the sidewalk
 PASS  the lot's wheel opens
 PASS  bought  ($60000)
 PASS  the building screen is up
-FAIL  a room  (0 rooms, $0)
-FAIL  a second room beside it  (0 rooms)
-FAIL  a wall splits it  (0 rooms)
-FAIL  a front door
-FAIL  an inside door
-FAIL  a door to the second room
-FAIL  a glass wall
-FAIL  a window
-FAIL  stairs, and a story above them  (0 stairs, 0 rooms up there)
-FAIL  a terrace over the first room
-FAIL  a slider onto it  (0 in)
-FAIL  cedar on one wall
-ERROR NullReferenceException: Object reference not set to an instance of an object
-PocketPet.Life+<BuildHomeShots>d__1245.MoveNext () (at <3a28ac03c2ea40a796b50cb434dc64a4>:0)
+PASS  a room  (1 rooms, $22324)
+PASS  a second room beside it  (2 rooms)
+PASS  a wall splits it  (3 rooms)
+PASS  a front door
+PASS  an inside door
+PASS  a door to the second room
+PASS  a glass wall
+PASS  a window
+PASS  stairs, and a story above them  (1 stairs, 1 rooms up there)
+PASS  a terrace over the first room
+PASS  a slider onto it  (6 in)
+PASS  cedar on one wall
+PASS  the door slid along  (44 to 36)
+PASS  a tap takes a piece away  (6 to 5)
+PASS  undo brings it back at the same price  ($66695 and $66695)
+PASS  nothing is paid yet
+PASS  a box takes away a whole room  (1 left)
+PASS  step inside puts you in the room
+PASS  a button to go on building
+PASS  back on the building screen
+PASS  the drawing is kept
+PASS  and reads back the same  (1876 and 1876 pieces)
+PASS  saved for later: nothing stands, nothing paid
+PASS  and picked up again
+INFO  the whole house goes up in 30 ms, 4536 triangles
+PASS  paid for once  ($194160 for $194160)
+PASS  the house stands
+INFO  2022-street: draws 4219, triangles 2154640
+PASS  2022-street: you stand where you should
+INFO  2023-front-door: draws 3304, triangles 2053029
+PASS  2023-front-door: you stand where you should
+INFO  2024-corner: draws 3323, triangles 2014590
+PASS  2024-corner: you stand where you should
+INFO  2025-garden: draws 3576, triangles 2014059
+PASS  2025-garden: you stand where you should
+PASS  Your home on Maple Lane: you can stand at the foot of the gangway  (389.8,12.8)
+PASS  Your home on Maple Lane: the ground there is level with the quay  (feet 0.00, quay 0.00)
+INFO  Your home on Maple Lane from the quay: draws 5713, triangles 2633417
+      heavy: full look 5713, 2633417; without this ship 5713, 2633417; without any ship 5713, 2636624
+PASS  Your home on Maple Lane: aboard
+PASS  Your home on Maple Lane hall  (at -0.4,0.2,10.2)
+INFO  hall: draws 3222, triangles 1936578, 2.45 GB
+PASS  Your home on Maple Lane living  (at -6.5,0.2,17.8)
+INFO  living: draws 4515, triangles 2314036, 2.46 GB
+      heavy: full look 4515, 2314036; without this ship 4507, 2313006; without any ship 4506, 2312910
+PASS  Your home on Maple Lane kitchen  (at 6.4,0.2,17.9)
+INFO  kitchen: draws 4964, triangles 2275310, 2.50 GB
+      heavy: full look 4964, 2275310; without this ship 4964, 2275246; without any ship 4964, 2275246
+PASS  Your home on Maple Lane study  (at -6.7,0.2,11.5)
+INFO  study: draws 4078, triangles 2202320, 2.55 GB
+      heavy: full look 4078, 2202320; without this ship 4077, 2202292; without any ship 4076, 2203510
+PASS  Your home on Maple Lane side room  (at 6.7,0.2,13.4)
+INFO  side room: draws 4163, triangles 2155804, 2.55 GB
+      heavy: full look 4162, 2155559; without this ship 4162, 2155559; without any ship 4150, 2149757
+PASS  Your home on Maple Lane patio  (at 2.8,0.2,27.5)
+INFO  patio: draws 6211, triangles 2825461, 2.53 GB
+      heavy: full look 6211, 2825461; without this ship 6211, 2825461; without any ship 6203, 2823193
+PASS  Your home on Maple Lane landing  (at -1.8,3.4,8.5)
+INFO  landing: draws 3812, triangles 2061017, 2.50 GB
+PASS  Your home on Maple Lane bedroom  (at -6.5,3.4,17.8)
+INFO  bedroom: draws 4653, triangles 2350273, 2.49 GB
+      heavy: full look 4653, 2351841; without this ship 4653, 2351841; without any ship 4653, 2350440
+PASS  Your home on Maple Lane terrace  (at 6.9,3.4,23.5)
+INFO  terrace: draws 6181, triangles 2831906, 2.56 GB
+      heavy: full look 6190, 2833580; without this ship 6190, 2835363; without any ship 6190, 2835989
+FAIL  Your home on Maple Lane down the gangway: the walk there  (stuck at 2.2,0.5,12.0 going to 2.4,12.0)
+FAIL  Your home on Maple Lane: back on the quay  (height 0.49)
+INFO  longest step putting things up: 0.0 ms, 
+PASS  the save keeps the house  (5813 of 5813 pieces)
+PASS  taking out old glass walls pays half  ($-3400)
+PASS  putting it all back costs nothing
+2 FAILED
