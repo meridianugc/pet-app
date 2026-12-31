@@ -204,7 +204,8 @@ namespace PocketPet
         /// stand: that light added, and yours taken off again.
         public static UnityEngine.Rendering.SphericalHarmonicsL2 At(Vector3 p)
         {
-            var sh = new UnityEngine.Rendering.SphericalHarmonicsL2(); sh.Clear(); if (Under == null) return sh; Under.At(p, out var way, out var light, out float pull); light *= Lamps; way.y = Mathf.Max(way.y, 0.35f);
+            var sh = new UnityEngine.Rendering.SphericalHarmonicsL2(); sh.Clear();
+            if (Under == null) { Color up = RenderSettings.ambientSkyColor.linear, round = RenderSettings.ambientEquatorColor.linear, low = RenderSettings.ambientGroundColor.linear; sh.AddAmbientLight(Color.Lerp(round, low, 0.4f)); sh.AddDirectionalLight(Vector3.up, up - low, 0.4f); Beam(ref sh, p); return sh; } Under.At(p, out var way, out var light, out float pull); light *= Lamps; way.y = Mathf.Max(way.y, 0.35f);
             float top = Mathf.Max(light.maxColorComponent, 0.001f); sh.AddAmbientLight(Rest(light, pull) * 0.9f); Beam(ref sh, p);
             // Right beside you it's the same lamp: taking it off and putting it back would only smear their faces.
             float far = Mathf.InverseLerp(3, 9, Vector3.Distance(p, You)); if (far <= 0) return sh; sh.AddDirectionalLight(way.normalized, light * (1 / top), top * pull * 1.5f * far); if (sunLight.maxColorComponent > 0.001f) sh.AddDirectionalLight(sunWay, sunLight, -far); return sh;
