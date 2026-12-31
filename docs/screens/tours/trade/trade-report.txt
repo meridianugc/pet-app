@@ -15,16 +15,16 @@ PASS and she goes
 PASS an officer and a dog
 PASS they went home
 PASS in the chair
-PASS the cross points at runway 18 of Eastgate International
+PASS the cross points at runway 36 of Eastgate International
 PASS they're on the radar
 PASS in the plane they really fly: 737
 PASS their tag is up, and you can clear them
 PASS they asked to be talked down
 PASS cleared, and it went out
-PASS the cross says right of it and high: (0.61, 0.56)
+PASS the cross says right of it and high: (0.62, 0.60)
 PASS a little left
-FAIL right on it: (0.61, 0.56)
-FAIL nobody else gets the runway
+PASS right on it: (0.00, 0.00)
+PASS nobody else gets the runway
 PASS paid together: $2950
 PASS but only once
 PASS a plane it doesn't know still shows
@@ -33,7 +33,7 @@ PASS in the plane
 PASS a microphone, because somebody you know is up there
 PASS fog up to the glass, and they've been asked
 PASS cleared, and the arrow points there
-FAIL down through it, together: $0
+PASS down through it, together: $1900
 PASS and the microphone goes when they do
 PASS nonsense on the radio does nothing
-3 FAILED
+ALL PASS
