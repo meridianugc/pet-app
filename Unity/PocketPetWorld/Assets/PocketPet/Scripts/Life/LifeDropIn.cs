@@ -139,7 +139,7 @@ namespace PocketPet
         /// From up here you see for miles, so the haze starts much further out. After the light has set its own.
         void DropLate()
         {
-            if (drop == Dive.None || drop == Dive.Landed && DropFloor(dropAt) >= 0 && dropT > 1) return; float high = drop == Dive.Aboard ? DropHigh : dropAt.y, k = Mathf.InverseLerp(20, 320, high); RenderSettings.fogStartDistance = Mathf.Lerp(8, WarLight.Night ? 350 : 500, k); RenderSettings.fogEndDistance = Mathf.Lerp(WarLight.Night ? 190 : 330, WarLight.Night ? 1900 : 2600, k);
+            if (drop == Dive.None || drop == Dive.Landed && DropFloor(dropAt) >= 0 && dropT > 1) return; float high = drop == Dive.Aboard ? DropHigh : dropAt.y, k = Mathf.InverseLerp(20, 320, high); RenderSettings.fogStartDistance = Mathf.Lerp(8, WarLight.Night ? 350 : 500, k); RenderSettings.fogEndDistance = Mathf.Lerp(WarLight.Night ? 190 : 330, WarLight.Night ? 1900 : 2600, k); Rig.Cam.farClipPlane = RenderSettings.fogEndDistance + 20;       // past the haze there's only haze, and the game's own town
         }
 
         /// The plane, the cloth and the wind go; the view is the game's again.
