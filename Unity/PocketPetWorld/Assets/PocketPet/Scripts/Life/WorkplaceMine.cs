@@ -67,29 +67,36 @@ namespace PocketPet
             minePlug.localRotation = Quaternion.Euler(0, 0, -90 * t); minePlug.localPosition = V(0.05f * t, 0.075f * t, 0); if (t >= 1 != MineDoorOpen) { MineDoorOpen = t >= 1; MineEdges(); }
         }
 
+        /// The Mule goes through the rest of it: the frame tips over into the hall and there's only a hole in the rock.
+        public void MineDoorGone(float t)
+        {
+            var g = minePlug.parent; g.localRotation = Quaternion.Euler(0, 0, 90 * t); g.localPosition = V(66.6f - 0.4f * t, 0.09f * t, 79); minePlug.gameObject.SetActive(false); foreach (var r in mineRim) r.gameObject.SetActive(false); if (t >= 1 && !mineDoorGone) { mineDoorGone = true; MineDoorOpen = true; MineEdges(); }
+        }
+        bool mineDoorGone;
+
         public void MineGate(bool open, bool now = false) { if (mineGateOpen == open && !now) return; mineGateOpen = open; if (now) mineGateAt = open ? 1 : 0; MineEdges(); }
         public bool MineGateOpen => mineGateOpen;
-        public void MineTick(float dt) { mineGateAt = Mathf.MoveTowards(mineGateAt, mineGateOpen ? 1 : 0, dt * 0.7f); mineLeaf.position = P(28 + 1.9f * Mathf.SmoothStep(0, 1, mineGateAt), 0, 43.6f + 0.14f * Mathf.Min(1, mineGateAt * 9)); }
+        public void MineTick(float dt) { ClimbTick(dt); if (mineLeaf == null) return; mineGateAt = Mathf.MoveTowards(mineGateAt, mineGateOpen ? 1 : 0, dt * 0.7f); mineLeaf.position = P(28 + 1.9f * Mathf.SmoothStep(0, 1, mineGateAt), 0, 43.6f + 0.14f * Mathf.Min(1, mineGateAt * 9)); }
 
         void MineEdges()
         {
-            var all = new List<Rect>(mineWalls); void Add(Rect r) => all.Add(new Rect(r.x + O.x, r.y + O.z, r.width, r.height)); if (!mineGateOpen) Add(MineGateWay); if (MineDoorOpen) { Add(MineDoorSideA); Add(MineDoorSideB); } else Add(MineDoorAll);
-            Grid.SetEdges(all); int ox = (int)O.x, oz = (int)O.z;
+            var all = new List<Rect>(mineWalls); void Add(Rect r) => all.Add(new Rect(r.x + O.x, r.y + O.z, r.width, r.height)); if (!mineGateOpen) Add(MineGateWay); if (mineDoorGone) { } else if (MineDoorOpen) { Add(MineDoorSideA); Add(MineDoorSideB); } else Add(MineDoorAll);
+            Grid.SetEdges(all); FightMap.Exact = all; FightMap.ExactTops = null; int ox = (int)O.x, oz = (int)O.z;
             for (int x = 26; x <= 29; x++) Grid.SetWall(new Vector2Int(ox + x, oz + 43), new Vector2Int(ox + x, oz + 44), !mineGateOpen); for (int x = 26; x <= 29; x++) Grid.SetWall(new Vector2Int(ox + x, oz + 42), new Vector2Int(ox + x, oz + 43), !mineGateOpen);
             for (int z = 77; z <= 80; z++) { bool shut = !MineDoorOpen || z == 77 || z == 80; Grid.SetWall(new Vector2Int(ox + 65, oz + z), new Vector2Int(ox + 66, oz + z), shut); Grid.SetWall(new Vector2Int(ox + 66, oz + z), new Vector2Int(ox + 67, oz + z), shut); }
         }
 
-        /// How high the rock is over here. Zero inside the rock.
+        /// How high the rock is over here. Far below everything inside the rock.
         public float MineRoof(Vector3 p)
         {
-            if (mineRoof == null) return 4; int w = System.BitConverter.ToInt32(mineRoof, 0), d = System.BitConverter.ToInt32(mineRoof, 4), x = Mathf.FloorToInt((p.x - O.x) * 2), z = Mathf.FloorToInt((p.z - O.z) * 2); return x < 0 || z < 0 || x >= w || z >= d ? 0 : mineRoof[8 + z * w + x] * 0.1f;
+            if (mineRoof == null) return 4; int w = System.BitConverter.ToInt32(mineRoof, 0), d = System.BitConverter.ToInt32(mineRoof, 4), x = Mathf.FloorToInt((p.x - O.x) * 2), z = Mathf.FloorToInt((p.z - O.z) * 2); return x < 0 || z < 0 || x >= w || z >= d || mineRoof[8 + z * w + x] == 0 ? -99 : mineRoof[8 + z * w + x] * 0.1f + MineFloor(p);
         }
 
         /// The camera behind you stays out of the rock, the door and the gate.
         public Vector3 MineCamera(Vector3 look, Vector3 cam)
         {
             float len = (cam - look).magnitude; if (len < 0.05f) return cam; float ok = 0.12f;
-            for (float d = 0.12f; d <= len; d += 0.08f) { var p = Vector3.Lerp(look, cam, d / len); if (MineRoof(p) < p.y + 0.22f || MineRoof(p + Vector3.right * 0.22f) < p.y || MineRoof(p - Vector3.right * 0.22f) < p.y || MineRoof(p + Vector3.forward * 0.22f) < p.y || MineRoof(p - Vector3.forward * 0.22f) < p.y || !MineDoorOpen && Mathf.Abs(p.x - O.x - 66.6f) < 0.3f && Mathf.Abs(p.z - O.z - 79) < 1.4f) break; ok = d; }
+            for (float d = 0.12f; d <= len; d += 0.08f) { var p = Vector3.Lerp(look, cam, d / len); if (MineRoof(p) < p.y + 0.22f || MineRoof(p + Vector3.right * 0.22f) < p.y || MineRoof(p - Vector3.right * 0.22f) < p.y || MineRoof(p + Vector3.forward * 0.22f) < p.y || MineRoof(p - Vector3.forward * 0.22f) < p.y || p.y < MineFloor(p) + 0.12f || GateInWay(p) || minePlug != null && !MineDoorOpen && Mathf.Abs(p.x - O.x - 66.6f) < 0.3f && Mathf.Abs(p.z - O.z - 79) < 1.4f) break; ok = d; }
             return Vector3.Lerp(look, cam, ok / len);
         }
 
@@ -102,9 +109,10 @@ namespace PocketPet
         /// The nearest place to somewhere that somebody can stand.
         public Vector3 MineNear(float x, float z, float room = 0.3f)
         {
-            var p = P(x, 0, z); if (Grid.Stand(p, room)) return p; for (float r = 0.2f; r < 5; r += 0.2f) for (int i = 0; i < 20; i++) { var q = p + Quaternion.Euler(0, i * 18, 0) * Vector3.forward * r; if (Grid.Stand(q, room)) return q; } return p;
+            var p = P(x, 0, z); if (Grid.Stand(p, room)) return Floored(p); for (float r = 0.2f; r < 5; r += 0.2f) for (int i = 0; i < 20; i++) { var q = p + Quaternion.Euler(0, i * 18, 0) * Vector3.forward * r; if (Grid.Stand(q, room)) return Floored(q); } return Floored(p);
         }
+        Vector3 Floored(Vector3 p) { p.y = MineFloor(p); return p; }
 
-        void OnDisable() { if (mineEdge != null) Destroy(mineEdge); }
+        void OnDisable() { if (mineEdge != null) Destroy(mineEdge); foreach (var g in climbGates) if (g.Hot != null) Destroy(g.Hot); }
     }
 }
