@@ -1,5 +1,2 @@
-wallscan
-wallscanrooms
-wallscanwest
-memory
-streetcost
+wallscansweden
+wallscannorrland
