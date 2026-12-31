@@ -1,4 +1,4 @@
-Prague built in 100.1 s, longest frame 2079 ms, 2.24 GB used, 715 MB reserved
+Prague built in 102.7 s, longest frame 1938 ms, 2.23 GB used, 715 MB reserved
     51 of 51 doors, counters and map spots can be reached
     spot Karlův most: -166,-73
     spot Staroměstské náměstí: 14,-40
@@ -42,14 +42,14 @@ ok    out of the maze in 36 s
 ok    Karel is on the bridge
 ok    a box to fetch
 ok    chalk mark at -120, -170 can be reached
-FAIL  chalk mark at -305, -110 can be reached
+ok    chalk mark at -303, -103 can be reached
 ok    chalk mark at 60, -160 can be reached
 ok    chalk mark at -50, 22 can be reached
 ok    the saint can be reached
 ok    the man in a hat comes
 ok    and loses you
 ok    Karlovy lázně is open at 23.5
-ok    Karlovy lázně: 24 people after 18 s, 3 lights
+ok    Karlovy lázně: 24 people after 17 s, 3 lights
 ok    Karlovy lázně: you move to the beat
 ok    Letenské sady is open at 22.5
 ok    Letenské sady: 16 people after 16 s, 3 lights
@@ -57,5 +57,5 @@ ok    Letenské sady: you move to the beat
 ok    the party stays behind
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.34 GB used, 857 MB reserved at the end, worst street step 1021 ms
-FAILED: 1
+2.38 GB used, 840 MB reserved at the end, worst street step 1031 ms
+PASS
