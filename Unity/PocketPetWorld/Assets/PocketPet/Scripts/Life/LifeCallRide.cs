@@ -365,6 +365,17 @@ namespace PocketPet
             // Over to the curb at the end.
             int n = path.Count; var over = new Vector3[n];
             for (int i = 0; i < n; i++) over[i] = Right(Along(i)) * ((curb - lane) * CurbSide) * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(16, 4, (n - 1 - i) * PathStep));
+            // Cars standing along that curb (abroad they're part of the street): then it waits beside them, in its lane.
+            if (LandHere != null)
+            {
+                bool shut = false; float y = SandFeet.Ground(You.transform.position);
+                for (int i = n - 1; i >= 0 && !shut && over[i].sqrMagnitude > 0.0001f; i--)
+                {
+                    var f = Along(i); var c = path[i] + over[i]; y = Town.GroundY(c.x, c.z, y);
+                    foreach (float u in new[] { -1f, 0, 1 }) foreach (float w in new[] { -1f, 0, 1 }) shut |= LandHere.Hit(Flat2(c + f * (u * length / 2) + Right(f) * (w * width / 2)), y);
+                }
+                if (shut) for (int i = 0; i < n; i++) over[i] = Vector3.zero;
+            }
             for (int i = 0; i < n; i++) path[i] += over[i];
             return path;
         }
