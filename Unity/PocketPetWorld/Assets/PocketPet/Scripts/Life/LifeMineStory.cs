@@ -17,7 +17,7 @@ namespace PocketPet
 
         void PitTick()
         {
-            WarLight.Lamps = Mathf.MoveTowards(WarLight.Lamps, Mathf.Lerp(1, 0.42f, mineNight), Time.deltaTime * 0.6f);
+            WarLight.Lamps = Mathf.MoveTowards(WarLight.Lamps, Mathf.Lerp(1, 0.62f, mineNight), Time.deltaTime * 0.6f);
             for (int guard = 0; guard < 40 && mineRun.Count > 0; guard++)
             {
                 var top = mineRun.Peek(); bool more; try { more = top.MoveNext(); } catch (Exception e) { Debug.LogException(e); mineRun.Clear(); LeaveMine(); return; }
@@ -60,7 +60,7 @@ namespace PocketPet
         /// Black to the bunk, and morning (or night) again.
         IEnumerator AtBunk(bool night)
         {
-            mineNight = night ? 1 : 0; WarLight.Lamps = night ? 0.42f : 1; PutMineLoad(); You.ResetAll(); StepInto(mine, Dig(28.4f, 34), 0); Rig.Bounds = new Rect(mine.O.x - 60, mine.O.z - 60, mine.W + 120, mine.D + 120); mine.MineGate(night, true); mineCaught = false; mineSeen = 0; yield return null; yield return null;
+            mineNight = night ? 1 : 0; WarLight.Lamps = night ? 0.62f : 1; PutMineLoad(); You.ResetAll(); StepInto(mine, Dig(28.4f, 34), 0); Rig.Bounds = new Rect(mine.O.x - 60, mine.O.z - 60, mine.W + 120, mine.D + 120); mine.MineGate(night, true); mineCaught = false; mineSeen = 0; yield return null; yield return null;
         }
 
         // ---------- 2. Number 41 ----------
@@ -74,7 +74,7 @@ namespace PocketPet
 
             // Out to the hall, behind him.
             var tank = Dig(44.4f, 56.4f); SendTo(teo, Dig(34, 48.6f), 90); Goal("man-standing", "Follow Teo to the hall"); goalAt = null; yield return FollowTeo(2.4f); SendTo(teo, Dig(43.4f, 54.8f), 60); yield return FollowTeo(2.4f);
-            yield return Says(teo, Teo, "Take the torch. Cut along the weld, not across it. Then the plate goes in the cart by the tunnel.");
+            yield return Says(teo, Teo, "Take the torch. Cut along the weld, not across it. Then the plate goes in the cart by the tunnel."); SendTo(teo, Dig(49.5f, 62), 180, false, PocketPet.Gesture.Kind.Lift);
             for (int i = 0; i < 2; i++)
             {
                 var at = i == 0 ? tank : Dig(52.5f, 55.2f); var hot = mine.O + (i == 0 ? new Vector3(45.6f, 1.1f, 57.2f) : new Vector3(52.5f, 1.2f, 56.6f));
