@@ -362,6 +362,7 @@ namespace PocketPet
         public StorySave story = new StorySave();
         public int mailDay = -99;      // the last time there was something in the mail for you
         public int birthday;           // month * 100 + day, by the real calendar
+        public List<BuiltHome> builtHomes = new List<BuiltHome>();   // homes you built yourself (LifeBuildHome.cs)
         public int presents;           // wrapped, waiting for somebody (LifeFair.cs)
 
         static string PathOf => System.IO.Path.Combine(Application.persistentDataPath, "life.json");

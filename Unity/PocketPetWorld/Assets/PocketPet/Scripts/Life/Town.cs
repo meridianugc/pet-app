@@ -159,7 +159,7 @@ namespace PocketPet
             Launch.Did("roads");
             Launch.Run(Houses, Shops, Park, GasStation, Dealer, Willow, Highway, Flats, LoopHighway, City, Skyline, Overpasses, HighwayExtras, DuneLand, CottageLand,
                 SilverBay, I10Dressing, I35Dressing, DiagonalDressing, BeltwayDressing, I10WestDressing, US287Dressing, PalmShores, Pinecrest, Airport, Northfield, DragStrip,
-                Legends, IronHorse, DriftPark, F1Circuit, EastgateField, FarPlaces, HomeDriveways, Lamps, StreetLife, HideBehind);
+                Legends, IronHorse, DriftPark, F1Circuit, EastgateField, FarPlaces, HomeDriveways, Lamps, StreetLife, HomeLots, HideBehind);
         }
 
         void DrawRoad(Road r)
