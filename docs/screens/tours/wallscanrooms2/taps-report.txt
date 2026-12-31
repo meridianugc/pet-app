@@ -14,6 +14,10 @@ PASS  somebody's house 10: 171 squares to walk on, 154 edges, 0 blocked with not
 PASS  somebody's house 11: 171 squares to walk on, 154 edges, 0 blocked with nothing there
 PASS  gala: 304 squares to walk on, 156 edges, 0 blocked with nothing there
 PASS  evidence: 74 squares to walk on, 42 edges, 0 blocked with nothing there
+PASS  Crane's vault: 300 squares to walk on, 158 edges, 0 blocked with nothing there
+PASS  Site 10: 1014 squares to walk on, 308 edges, 0 blocked with nothing there
+PASS  The rodeo: 1538 squares to walk on, 618 edges, 0 blocked with nothing there
+PASS  High Lonesome: 836 squares to walk on, 252 edges, 0 blocked with nothing there
 PASS  hold 2: 86 squares to walk on, 108 edges, 0 blocked with nothing there
 PASS  hold 3: 86 squares to walk on, 108 edges, 0 blocked with nothing there
 PASS  chop shop: 188 squares to walk on, 86 edges, 0 blocked with nothing there
@@ -38,5 +42,5 @@ PASS  deploy: 10721 squares to walk on, 1856 edges, 0 blocked with nothing there
 PASS  deploysnow: 10721 squares to walk on, 1856 edges, 0 blocked with nothing there
 PASS  deployjungle: 10721 squares to walk on, 1856 edges, 0 blocked with nothing there
 PASS  fleet: 6815 squares to walk on, 1270 edges, 0 blocked with nothing there
-40 rooms
+44 rooms
 ALL PASS

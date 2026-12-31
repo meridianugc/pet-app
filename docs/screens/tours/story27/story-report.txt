@@ -1,0 +1,23 @@
+PASS  the story wants to go on  (ready True, free True)
+---- 55. High Lonesome
+PASS  the phone rings  ()
+      sent back (1) in part 2, "The ones who are still being paid. Clear the hall"
+PASS  back at the checkpoint  (hp 100, 0 m off)
+PASS  you can stand at the map  ((1529.6, 0.0, 4206.6))
+PASS  you can stand at the down  ((1501.1, 0.0, 4202.2))
+      part 2 done in 38 s
+      part 3 done in 13 s
+      picked 1
+PASS  High Lonesome can be played through  (medals 14, 1 sent back, 76 s, 13 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+---- 56. Untouchable
+PASS  the phone rings  ()
+      part 2 done in 6 s
+      part 3 done in 13 s
+PASS  Untouchable can be played through  (medals 15, 0 sent back, 91 s, 9 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+PASS  a finished one can be played again  ()
+PASS  and put down again  ()
+PASS  no leftovers  ()
+PASS  no errors  (0)
+ALL GOOD
