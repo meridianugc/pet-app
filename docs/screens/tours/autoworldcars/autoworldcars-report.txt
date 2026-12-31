@@ -1,5 +1,5 @@
-before: 2.270 GB, vehicles 128
-lobby up: 2.304 GB, out 9
+before: 2.285 GB, vehicles 128
+lobby up: 2.300 GB, out 9
 Ford F-150 Lariat PowerBoost: 2.43 x 6.31, wheels 4, plate True, 430 hp  ·  570 lb-ft, 107 mph (real 107), 0-60 5.3 (real 5.3)
 Ford F-150 Raptor R: 2.46 x 6.33, wheels 4, plate True, 720 hp  ·  640 lb-ft, 114 mph (real 114), 0-60 3.6 (real 3.6)
 Ford F-250 Super Duty King Ranch: 2.51 x 6.82, wheels 4, plate True, 500 hp  ·  1,200 lb-ft, 98 mph (real 98), 0-60 6.6 (real 6.6)
@@ -128,5 +128,5 @@ DeLorean DMC-12: 2.27 x 4.55, wheels 4, plate True, 130 hp  ·  153 lb-ft, 110 m
 Lucid Air Sapphire: 2.20 x 5.28, wheels 4, plate True, 1,234 hp  ·  1,430 lb-ft, 205 mph (real 205), 0-60 1.9 (real 1.9)
 Tesla Model S Plaid: 2.20 x 5.25, wheels 4, plate True, 1,020 hp  ·  1,050 lb-ft, 200 mph (real 200), 0-60 2.1 (real 2.1)
 Tesla Model 3 Performance: 2.10 x 5.01, wheels 4, plate True, 510 hp  ·  554 lb-ft, 163 mph (real 163), 0-60 2.9 (real 2.9)
-after all: 2.260 GB
+after all: 2.254 GB
 done
