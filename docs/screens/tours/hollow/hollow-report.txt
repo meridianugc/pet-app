@@ -1,269 +1,188 @@
 PASS every picture is there
----- mission 23, Hollow, at 0 s, 2.42 GB
+---- mission 23, Hollow, at 0 s, 2.44 GB
   0 s: Wait for dark
-    picture 3600 wait-for-dark: draws 4706, triangles 2310k
+    picture 3600 wait-for-dark: draws 4721, triangles 2327k
   6 s: Get into the suit. You can call it from your phone
-    picture 3601 get-into-the-suit-you-can-call-it-: draws 4696, triangles 2273k
+    picture 3601 get-into-the-suit-you-can-call-it-: draws 4742, triangles 2293k
   34 s: Hold the arrow. The suit knows the tunnel
     picture 3602 hold-the-arrow-the-suit-knows-the-: draws 1686, triangles 1277k
   39 s: Something is standing over the Aurora tower
-    picture 3603 something-is-standing-over-the-aur: draws 2636, triangles 2100k
-    picture 3604 coming-in: draws 6553, triangles 4222k
-    picture 3605 coming-in-helmet: draws 6600, triangles 4392k
-  44 s: It's looking at you
-    picture 3606 it-s-looking-at-you: draws 6278, triangles 3875k
-    picture 3607 it-s-looking-at-you-helmet: draws 6205, triangles 3837k
+    picture 3603 something-is-standing-over-the-aur: draws 2552, triangles 2006k
+    picture 3604 coming-in: draws 6604, triangles 4382k
+    picture 3605 coming-in-helmet: draws 6573, triangles 4382k
+  43 s: It's looking at you
+    picture 3606 it-s-looking-at-you: draws 6267, triangles 3874k
+    picture 3607 it-s-looking-at-you-helmet: draws 6166, triangles 3831k
   49 s: Fight it off
-    picture 3608 fight-it-off: draws 5862, triangles 3468k
-    picture 3609 duel-reel: draws 4974, triangles 3081k
-    picture 3610 duel-reel-helmet: draws 5697, triangles 4151k
-    picture 3611 duel-ride: draws 3786, triangles 2253k
-    picture 3612 duel-ride-helmet: draws 4049, triangles 2432k
-    picture 3613 duel-rush: draws 4086, triangles 2827k
-    picture 3614 duel-rush-helmet: draws 3953, triangles 2899k
-    picture 3615 duel-send: draws 5358, triangles 3754k
-    picture 3616 duel-send-helmet: draws 4859, triangles 3537k
-  76 s: It has you
-    picture 3617 it-has-you: draws 4760, triangles 3438k
-    picture 3618 it-has-you-helmet: draws 4602, triangles 3410k
-  79 s: Your left wing is gone. Get down in one piece
-    picture 3619 your-left-wing-is-gone-get-down-in: draws 4746, triangles 3418k
-    picture 3620 down-on-one-wing: draws 5114, triangles 3671k
-    picture 3621 down-on-one-wing-helmet: draws 5289, triangles 3776k
-    picture 3622 choice: draws 5876, triangles 4238k
-PASS Hollow finished: next 24, 96 s
+    picture 3608 fight-it-off: draws 5842, triangles 3454k
+    picture 3609 duel-reel: draws 4515, triangles 2809k
+    picture 3610 duel-reel-helmet: draws 5186, triangles 3408k
+    picture 3611 duel-ride: draws 3707, triangles 2196k
+    picture 3612 duel-ride-helmet: draws 3931, triangles 2362k
+    picture 3613 duel-rush: draws 4571, triangles 3660k
+    picture 3614 duel-rush-helmet: draws 4372, triangles 3741k
+  67 s: It has you
+    picture 3615 it-has-you: draws 5256, triangles 2795k
+    picture 3616 it-has-you-helmet: draws 5058, triangles 2720k
+  69 s: Your left wing is gone. Get down in one piece
+    picture 3617 your-left-wing-is-gone-get-down-in: draws 5375, triangles 2831k
+    picture 3618 choice: draws 5617, triangles 3253k
+PASS Hollow finished: next 24, 140 s
 PASS   without help: 0 lost, 0 falls, 0 times helped along
 PASS   everything's put away after it: mine False, foes 0, glove False, it False
-    picture 3623 after-23: draws 5837, triangles 4280k
----- mission 24, Eleven mistakes, at 99 s, 2.64 GB
+    picture 3619 after-23: draws 5586, triangles 3244k
+---- mission 24, Eleven mistakes, at 143 s, 2.57 GB
   0 s: Ines is down in the lab
-    picture 3624 ines-is-down-in-the-lab: draws 5885, triangles 4348k
+    picture 3620 ines-is-down-in-the-lab: draws 5621, triangles 3247k
   5 s: Talk to Ines
-    picture 3625 talk-to-ines: draws 582, triangles 1291k
+    picture 3621 talk-to-ines: draws 322, triangles 1016k
   9 s: Straighten the wing root
-    picture 3626 straighten-the-wing-root: draws 1046, triangles 1527k
-    picture 3627 bend: draws 789, triangles 1326k
+    picture 3622 straighten-the-wing-root: draws 1095, triangles 1520k
+    picture 3623 bend: draws 660, triangles 1340k
   16 s: Weld it back
-    picture 3628 weld-it-back: draws 2589, triangles 2299k
-    picture 3629 weld: draws 2581, triangles 2282k
+    picture 3624 weld-it-back: draws 2689, triangles 2356k
+    picture 3625 weld: draws 381, triangles 1102k
   19 s: Something is in the tunnel
-    picture 3630 something-is-in-the-tunnel: draws 2577, triangles 2285k
-    picture 3631 it-is-in-the-lab: draws 2563, triangles 2273k
+    picture 3626 something-is-in-the-tunnel: draws 334, triangles 1100k
+    picture 3627 it-is-in-the-lab: draws 334, triangles 1100k
   38 s: Pull the first lever, behind his back
-    picture 3632 pull-the-first-lever-behind-his-ba: draws 2581, triangles 2304k
-    picture 3633 at-the-cases: draws 2581, triangles 2299k
-    picture 3634 at-the-cases: draws 2471, triangles 1856k
-    picture 3635 pull: draws 4621, triangles 3007k
+    picture 3628 pull-the-first-lever-behind-his-ba: draws 334, triangles 1100k
+    picture 3629 at-the-cases: draws 362, triangles 1072k
+    picture 3630 at-the-cases: draws 4857, triangles 3128k
+    picture 3631 pull: draws 4575, triangles 2955k
   55 s: The second lever
-    picture 3636 the-second-lever: draws 4640, triangles 3011k
-    picture 3637 at-the-cases: draws 4640, triangles 3012k
-  60 s: The last one
-    picture 3638 the-last-one: draws 991, triangles 1489k
+    picture 3632 the-second-lever: draws 4553, triangles 2947k
+    picture 3633 at-the-cases: draws 4553, triangles 2947k
+  59 s: The last one
+    picture 3634 the-last-one: draws 989, triangles 1488k
   66 s: The arms have him
-    picture 3639 the-arms-have-him: draws 2297, triangles 2199k
-    picture 3640 choice: draws 2300, triangles 2201k
+    picture 3635 the-arms-have-him: draws 2311, triangles 2205k
+    picture 3636 choice: draws 2289, triangles 2192k
 PASS Eleven mistakes finished: next 25, 88 s
 PASS   without help: 0 lost, 0 falls, 0 times helped along
 PASS   everything's put away after it: mine False, foes 0, glove False, it False
-    picture 3641 after-24: draws 2295, triangles 2197k
----- mission 25, By hand, at 190 s, 2.54 GB
+    picture 3637 after-24: draws 2296, triangles 2208k
+---- mission 25, By hand, at 233 s, 2.35 GB
   9 s: The Port of Silver Bay. On foot, once you're close
-    picture 3642 the-port-of-silver-bay-on-foot-onc: draws 2320, triangles 2197k
-    picture 3643 one-glove: draws 2319, triangles 2197k
+    picture 3638 the-port-of-silver-bay-on-foot-onc: draws 2318, triangles 2205k
+    picture 3639 one-glove: draws 2308, triangles 2188k
   11 s: One's in the first box. I can hear it
-    picture 3644 one-s-in-the-first-box-i-can-hear-: draws 2215, triangles 1537k
-    picture 3645 fight-on-the-quay: draws 2244, triangles 1546k
-    picture 3646 the-glove-lands: draws 1705, triangles 1778k
-  put at "One's in the first box. I can hear it" from (873.3, 0.0, -319.8), wanted (868.5, 1.0, -359.3)
-  58 s: Knock on the door with the glove
-    picture 3647 knock-on-the-door-with-the-glove: draws 4602, triangles 2684k
-    picture 3648 hit-it: draws 4602, triangles 2684k
-  62 s: Take the cell
-    picture 3649 take-the-cell: draws 4585, triangles 2681k
-    picture 3650 take: draws 4803, triangles 2589k
-  65 s: The second box
-    picture 3651 the-second-box: draws 4879, triangles 2641k
-  92 s: Clear the quay
-    picture 3652 clear-the-quay: draws 2483, triangles 2236k
-    picture 3653 fight-on-the-quay: draws 2543, triangles 2148k
-  put at "Clear the quay" from (876.4, 0.0, -322.9), wanted (879.3, 2.0, -326.9)
-  120 s: He's got the last cell
-    picture 3654 he-s-got-the-last-cell: draws 1343, triangles 1768k
-  121 s: Take the last cell
-    picture 3655 take-the-last-cell: draws 1253, triangles 1691k
-    picture 3656 choice: draws 1200, triangles 1610k
-PASS By hand finished: next 26, 143 s
-PASS   without help: 0 lost, 0 falls, 7 times helped along
+    picture 3640 one-s-in-the-first-box-i-can-hear-: draws 2196, triangles 1529k
+    picture 3641 fight-on-the-quay: draws 2196, triangles 1520k
+    picture 3642 the-glove-lands: draws 5799, triangles 2957k
+  put at "One's in the first box. I can hear it" from (860.9, 0.0, -325.5), wanted (868.5, 1.0, -359.3)
+  61 s: Knock on the door with the glove
+    picture 3643 knock-on-the-door-with-the-glove: draws 6321, triangles 3078k
+    picture 3644 hit-it: draws 6325, triangles 3078k
+  65 s: Take the cell
+    picture 3645 take-the-cell: draws 6299, triangles 3063k
+    picture 3646 take: draws 5045, triangles 2564k
+  68 s: The second box
+    picture 3647 the-second-box: draws 5090, triangles 2544k
+  put at "The second box" from (866.7, 0.0, -322.0), wanted (866.5, 1.0, -318.7)
+  95 s: Clear the quay
+    picture 3648 clear-the-quay: draws 2617, triangles 2280k
+    picture 3649 fight-on-the-quay: draws 2598, triangles 1839k
+  107 s: He's got the last cell
+    picture 3650 he-s-got-the-last-cell: draws 4451, triangles 2395k
+    picture 3651 fight-on-the-quay: draws 5405, triangles 2684k
+  111 s: Take the last cell
+    picture 3652 take-the-last-cell: draws 6322, triangles 3087k
+    picture 3653 choice: draws 6504, triangles 3212k
+PASS By hand finished: next 26, 124 s
+PASS   without help: 0 lost, 0 falls, 6 times helped along
 PASS   everything's put away after it: mine False, foes 4, glove False, it False
-    picture 3657 after-25: draws 1120, triangles 1592k
----- mission 26, Undertow, at 336 s, 2.66 GB
+    picture 3654 after-25: draws 6377, triangles 3162k
+---- mission 26, Undertow, at 360 s, 2.53 GB
   0 s: Ines is at the bench, down in the lab
-    picture 3658 ines-is-at-the-bench-down-in-the-l: draws 1123, triangles 1592k
+    picture 3655 ines-is-at-the-bench-down-in-the-l: draws 6380, triangles 3173k
   4 s: Talk to Ines
-    picture 3659 talk-to-ines: draws 1993, triangles 1934k
+    picture 3656 talk-to-ines: draws 2493, triangles 2237k
   11 s: Beat out the helmet, round as a bell
-    picture 3660 beat-out-the-helmet-round-as-a-bel: draws 963, triangles 1639k
-    picture 3661 beat: draws 978, triangles 1617k
-  18 s: Pack the seals with salt grease
-    picture 3662 pack-the-seals-with-salt-grease: draws 1197, triangles 1960k
-    picture 3663 pack: draws 1197, triangles 1959k
-  21 s: Fit the screws to the calves
-    picture 3664 fit-the-screws-to-the-calves: draws 1165, triangles 1938k
-    picture 3665 turn: draws 1161, triangles 1939k
-  38 s: Swim down along the shelf (ice, 0 falls)
-    picture 3666 swim-down-along-the-shelf: draws 260, triangles 85k
-    picture 3667 swim-down-along-the-shelf-helmet: draws 81, triangles 40k
-    picture 3668 swimming: draws 353, triangles 253k
-    picture 3669 swimming-helmet: draws 177, triangles 202k
-  44 s: Over the edge, where it gets dark (ice, 0 falls)
-    picture 3670 over-the-edge-where-it-gets-dark: draws 344, triangles 242k
-    picture 3671 over-the-edge-where-it-gets-dark-helmet: draws 155, triangles 180k
-    picture 3672 swimming: draws 281, triangles 148k
-    picture 3673 swimming-helmet: draws 101, triangles 93k
-  47 s: Torpedoes. Three old floats, straight ahead (ice, 0 falls)
-    picture 3674 torpedoes-three-old-floats-straigh: draws 284, triangles 127k
-    picture 3675 torpedoes-three-old-floats-straigh-helmet: draws 88, triangles 49k
-    picture 3676 torpedoes-away: draws 358, triangles 246k
-    picture 3677 torpedoes-away-helmet: draws 192, triangles 211k
-  57 s: The Halvard (ice, 0 falls)
-    picture 3678 the-halvard: draws 339, triangles 240k
-    picture 3679 the-halvard-helmet: draws 160, triangles 190k
+    picture 3657 beat-out-the-helmet-round-as-a-bel: draws 1309, triangles 1627k
+    picture 3658 beat: draws 800, triangles 1615k
+  20 s: Pack the seals with salt grease
+    picture 3659 pack-the-seals-with-salt-grease: draws 3098, triangles 2536k
+    picture 3660 pack: draws 403, triangles 1159k
+  23 s: Fit the screws to the calves
+    picture 3661 fit-the-screws-to-the-calves: draws 409, triangles 1140k
+    picture 3662 turn: draws 407, triangles 1137k
+  40 s: Swim down along the shelf (ice, 0 falls)
+    picture 3663 swim-down-along-the-shelf: draws 259, triangles 89k
+    picture 3664 swim-down-along-the-shelf-helmet: draws 63, triangles 19k
+    picture 3665 swimming: draws 348, triangles 252k
+    picture 3666 swimming-helmet: draws 179, triangles 205k
+  47 s: Over the edge, where it gets dark (ice, 0 falls)
+    picture 3667 over-the-edge-where-it-gets-dark: draws 344, triangles 242k
+    picture 3668 over-the-edge-where-it-gets-dark-helmet: draws 155, triangles 180k
+    picture 3669 swimming: draws 281, triangles 148k
+    picture 3670 swimming-helmet: draws 101, triangles 93k
+  50 s: Torpedoes. Three old floats, straight ahead (ice, 0 falls)
+    picture 3671 torpedoes-three-old-floats-straigh: draws 284, triangles 127k
+    picture 3672 torpedoes-three-old-floats-straigh-helmet: draws 88, triangles 49k
+    picture 3673 torpedoes-away: draws 358, triangles 246k
+    picture 3674 torpedoes-away-helmet: draws 192, triangles 211k
+  60 s: The Halvard (ice, 0 falls)
+    picture 3675 the-halvard: draws 339, triangles 240k
+    picture 3676 the-halvard-helmet: draws 161, triangles 190k
   stuck in the water at (72.0, -11.0, 68.5), step 17 of 46, put forward
-PASS Undertow finished: next 27, 75 s
+PASS Undertow finished: next 27, 77 s
 PASS   without help: 0 lost, 0 falls, 1 times helped along
 PASS   everything's put away after it: mine False, foes 0, glove False, it False
-    picture 3680 after-26: draws 2083, triangles 1880k
----- mission 27, The Halvard, at 413 s, 2.65 GB
+    picture 3677 after-26: draws 1614, triangles 1837k
+---- mission 27, The Halvard, at 439 s, 2.42 GB
   4 s: In through the hatch (ice, 0 falls)
-    picture 3681 in-through-the-hatch: draws 306, triangles 190k
-    picture 3682 in-through-the-hatch-helmet: draws 139, triangles 150k
-    picture 3683 swimming: draws 301, triangles 179k
-    picture 3684 swimming-helmet: draws 306, triangles 183k
+    picture 3678 in-through-the-hatch: draws 307, triangles 190k
+    picture 3679 in-through-the-hatch-helmet: draws 139, triangles 150k
+    picture 3680 swimming: draws 297, triangles 178k
+    picture 3681 swimming-helmet: draws 294, triangles 183k
   8 s: One of them is open (ice, 0 falls)
-    picture 3685 one-of-them-is-open: draws 311, triangles 201k
-    picture 3686 one-of-them-is-open-helmet: draws 130, triangles 133k
-    picture 3687 choice: draws 304, triangles 178k
+    picture 3682 one-of-them-is-open: draws 311, triangles 201k
+    picture 3683 one-of-them-is-open-helmet: draws 130, triangles 133k
+    picture 3684 choice: draws 304, triangles 178k
   16 s: The light's behind that door (ice, 0 falls)
-    picture 3688 the-light-s-behind-that-door: draws 294, triangles 175k
-    picture 3689 the-light-s-behind-that-door-helmet: draws 115, triangles 130k
+    picture 3685 the-light-s-behind-that-door: draws 293, triangles 175k
+    picture 3686 the-light-s-behind-that-door-helmet: draws 115, triangles 130k
   20 s: Hold the fist, and burn along the weld (ice, 0 falls)
-    picture 3690 hold-the-fist-and-burn-along-the-w: draws 292, triangles 166k
-    picture 3691 hold-the-fist-and-burn-along-the-w-helmet: draws 98, triangles 65k
-    picture 3692 burning-the-weld: draws 285, triangles 156k
-    picture 3693 burning-the-weld-helmet: draws 128, triangles 108k
+    picture 3687 hold-the-fist-and-burn-along-the-w: draws 291, triangles 166k
+    picture 3688 hold-the-fist-and-burn-along-the-w-helmet: draws 98, triangles 65k
+    picture 3689 burning-the-weld: draws 285, triangles 156k
+    picture 3690 burning-the-weld-helmet: draws 128, triangles 108k
   28 s: Inside (ice, 0 falls)
-    picture 3694 inside: draws 293, triangles 170k
-    picture 3695 inside-helmet: draws 102, triangles 69k
-  no way through to (70.6, -31.2, 69.4) from (73.6, -32.4, 73.9): 3.8 m short after 90000 tries
-  stuck in the water at (70.6, -29.8, 73.0), step 4 of 5, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 4 of 5, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 4 of 5, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 4 of 5, put forward
-  no way through to (70.6, -31.2, 69.4) from (70.6, -30.9, 73.1): 3.8 m short after 90000 tries
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  no way through to (70.6, -31.2, 69.4) from (70.6, -30.9, 73.1): 3.8 m short after 90000 tries
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  no way through to (70.6, -31.2, 69.4) from (70.6, -30.9, 73.1): 3.8 m short after 90000 tries
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  no way through to (70.6, -31.2, 69.4) from (70.6, -30.9, 73.1): 3.8 m short after 90000 tries
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  no way through to (70.6, -31.2, 69.4) from (70.6, -30.9, 73.1): 3.8 m short after 90000 tries
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  no way through to (70.6, -31.2, 69.4) from (70.6, -30.9, 73.1): 3.8 m short after 90000 tries
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  no way through to (70.6, -31.2, 69.4) from (70.6, -30.9, 73.1): 3.8 m short after 90000 tries
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  no way through to (70.6, -31.2, 69.4) from (70.6, -30.9, 73.1): 3.8 m short after 90000 tries
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  no way through to (70.6, -31.2, 69.4) from (70.6, -30.9, 73.0): 3.8 m short after 90000 tries
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  no way through to (70.6, -31.2, 69.4) from (70.6, -30.9, 73.0): 3.8 m short after 90000 tries
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  no way through to (70.6, -31.2, 69.4) from (70.6, -30.9, 73.0): 3.8 m short after 90000 tries
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  stuck in the water at (70.6, -29.8, 73.0), step 0 of 1, put forward
-  no way through to (70.6, -31.2, 69.4) from (70.6, -30.9, 73.0): 3.8 m short after 90000 tries
-FAIL "Inside" can be done: suit True 6 at (70.6, -31.2, 73.0), goal (70.6, -29.8, 69.4), Hover, Up, bad 0, it gone
-    picture 3696 stuck: draws 291, triangles 165k
-    picture 3697 stuck-helmet: draws 137, triangles 95k
-FAIL The Halvard finished: next 27, 228 s
-FAIL   without help: 0 lost, 0 falls, 48 times helped along
+    picture 3691 inside: draws 294, triangles 170k
+    picture 3692 inside-helmet: draws 102, triangles 69k
+  36 s: Stop them (ice, 0 falls)
+    picture 3693 stop-them: draws 155, triangles 105k
+    picture 3694 stop-them-helmet: draws 105, triangles 78k
+    picture 3695 sea-hounds-3: draws 360, triangles 339k
+    picture 3696 sea-hounds-3-helmet: draws 332, triangles 337k
+  helped with a sea Hound
+    picture 3697 sea-hounds-2: draws 423, triangles 345k
+    picture 3698 sea-hounds-2-helmet: draws 353, triangles 347k
+  helped with a sea Hound
+    picture 3699 sea-hounds-1: draws 383, triangles 333k
+  helped with a sea Hound
+  109 s: The bridge (ice, 0 falls)
+  stuck in the water at (71.9, -30.3, 72.0), step 2 of 38, put forward
+  stuck in the water at (69.0, -23.7, 85.5), step 15 of 33, put forward
+  135 s: Up, to the light (ice, 0 falls)
+  stuck in the water at (65.8, -12.9, 70.5), step 6 of 71, put forward
+  stuck in the water at (65.8, -11.4, 64.5), step 14 of 71, put forward
+PASS The Halvard finished: next 28, 155 s
+PASS   without help: 0 lost, 0 falls, 7 times helped along
 PASS   everything's put away after it: mine False, foes 0, glove False, it False
-    picture 3698 after-27: draws 2089, triangles 1883k
----- mission 28, Teo, at 643 s, 2.63 GB
+---- mission 28, Teo, at 597 s, 2.37 GB
   2 s: Get into the suit. You can call it from your phone
-    picture 3699 get-into-the-suit-you-can-call-it-: draws 2837, triangles 2222k
   5 s: Hold the arrow to lift off
   6 s: He's out over the water
   19 s: Stop him. Don't kill him
-  59 s: Something's wrong with his suit
-  64 s: Catch him
-  68 s: Bring him home
-PASS Teo finished: next 29, 232 s
+  65 s: Something's wrong with his suit
+  70 s: Catch him
+  74 s: Bring him home
+PASS Teo finished: next 29, 149 s
 PASS   without help: 0 lost, 0 falls, 0 times helped along
 PASS   everything's put away after it: mine False, foes 0, glove False, it False
 PASS Teo's in the lab: goback, teo, everybody, asked_ines, getteo, docker_hush, counted, teohome
-memory 2.42 GB before, 2.86 at most, 2.70 now
-FAIL no errors: 11
-Error: Button "Story goal" is covered by Curtain in Hud at "Fit the screws to the calves"
-
-Error: Button "up" is covered by Curtain in Hud at "Fit the screws to the calves"
-
-Error: Button "crosshair" is covered by Curtain in Hud at "Fit the screws to the calves"
-
-Error: Button "camera" is covered by Curtain in Hud at "Fit the screws to the calves"
-
-Error: Button "fist" is covered by Curtain in Hud at "Fit the screws to the calves"
-
-Error: Button "shield" is covered by Curtain in Hud at "Fit the screws to the calves"
-
-Error: Button "home" is covered by Curtain in Hud at "Fit the screws to the calves"
-
-Error: [PocketPet] Glitch in FlyTick: NullReferenceException: Object reference not set to an instance of an object
-System.NullReferenceException: Object reference not set to an instance of an object
-  at PocketPet.Life.SeaBegin () [0x00026] in <62be643cbdd24aec9059313678559be0>:0 
-  at PocketPet.Life.DeepTick (System.Single dt) [0x0000e] in <62be643cbdd24aec9059313678559be0>:0 
-  at PocketPet.Life.BelowTick (System.Single dt) [0x00008] in <62be643cbdd24aec9059313678559be0>:0 
-  at PocketPet.Life.SuitTick () [0x00c6d] in <62be643cbdd24aec9059313678559be0>:0 
-  at PocketPet.Life.FlyTick () [0x00097] in <62be643cbdd24aec9059313678559be0>:0 
-  at PocketPet.Life.Update () [0x00c08] in <62be643cbdd24aec9059313678559be0>:0 
-
-Error: Button "up" is covered by Bubble in Hud at "Something's wrong with his suit"
-
-Error: Button "fist" is covered by Bubble in Hud at "Something's wrong with his suit"
-
-Error: Button "home" is covered by Bubble in Hud at "Bring him home"
-
-4 FAILED
+memory 2.44 GB before, 2.69 at most, 2.53 now
+PASS no errors
+ALL PASSED
