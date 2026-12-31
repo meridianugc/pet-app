@@ -71,12 +71,12 @@ namespace PocketPet
 
         void TalkTo(int who, Avatar b)
         {
-            var h = HandOf(who); if (h == null || Hud.Busy) return; var f = SquadFaces[who]; bool round = Save.roundDay != Save.tourDay; bool full = h.stays && HandsOut.Count >= SquadOut;
+            var h = HandOf(who); if (h == null || Hud.Busy) return; var f = SquadFaces[who]; bool round = Save.roundDay != Save.tourDay; bool sits = h.stays || !HandsOut.Contains(h), full = sits && HandsOut.Count >= SquadOut;
             var items = new List<RadialDial.Item>
             {
                 new RadialDial.Item { Label = "Talk", Icon = "speech-balloon", Sub = "The longer they know you, the more they say", Pick = () => TellMe(h, b) },
                 new RadialDial.Item { Label = "A round on you", Icon = "beer-mug", Tag = "$300", Enabled = round && CanBuy(Save, 300), Sub = round ? "For everybody at the post. It isn't beer, it's warm and it says beer" : "They've had theirs today", Pick = () => ARound(b) },
-                new RadialDial.Item { Label = h.stays ? "Come along" : "Stay in", Icon = h.stays ? "running-shoe" : "bed", Enabled = !full, Sub = h.stays ? full ? "Four fit in the truck. Somebody has to stay in first" : "Takes a place in the truck again" : "Leaves a place in the truck for somebody else", Pick = () => { h.stays = !h.stays; if (!Shooting) Save.Write(); NpcLine(b, h.stays ? "Fine. I'll do the laundry." : "Finally. Let me get my vest.", 2.4f); StartCoroutine(Shuffle()); } },
+                new RadialDial.Item { Label = sits ? "Come along" : "Stay in", Icon = sits ? "running-shoe" : "bed", Enabled = !full, Sub = sits ? full ? "Four fit in the truck. Somebody has to stay in first" : "Takes a place in the truck again" : "Leaves a place in the truck for somebody else", Pick = () => { h.stays = !sits; if (!Shooting) Save.Write(); NpcLine(b, h.stays ? "Fine. I'll do the laundry." : "Finally. Let me get my vest.", 2.4f); StartCoroutine(Shuffle()); } },
                 new RadialDial.Item { Label = "Send home", Icon = "airplane-departure", Sub = "For good. They won't ask twice", Pick = () => LetGoOf(h, b) },
                 new RadialDial.Item { Label = "Never mind", Icon = "waving-hand", Pick = () => { } },
             };
@@ -118,7 +118,7 @@ namespace PocketPet
 
         void Hire(int who, Avatar b)
         {
-            var f = SquadFaces[who]; Spend(f.Fee, f.Name + " signs on"); Save.hands.Add(new SquadHand { who = who, trust = 25, stays = HandsOut.Count >= SquadOut }); for (int i = 0; i < 2; i++) if (Save.asking[i] == who) Save.asking[i] = -1;
+            var f = SquadFaces[who]; Spend(f.Fee, f.Name + " signs on"); Save.hands.Add(new SquadHand { who = who, trust = 25 }); for (int i = 0; i < 2; i++) if (Save.asking[i] == who) Save.asking[i] = -1;
             Sfx("jingle_skill", 0.5f); NpcLine(b, new[] { "Where do I sleep?", "You won't be sorry. You might be, but not about me.", "Good. My bag's already here." }[Random.Range(0, 3)], 3); if (!Shooting) Save.Write(); StartCoroutine(Shuffle());
         }
 
@@ -134,7 +134,7 @@ namespace PocketPet
         /// What the night changed: somebody's back on their feet, somebody's bunk is empty.
         string HandsMorning()
         {
-            string news = null; foreach (var h in Save.hands) { if (h.lost || h.left) continue; if (h.back == Save.tourDay && h.back > 0) { h.stays = HandsOut.Count > SquadOut || h.stays; news = SquadFaces[h.who].Name + " is out of the hospital."; } else if (h.trust < 12 && Random.value < 0.35f && !Shooting) { h.left = true; news = SquadFaces[h.who].Name + "'s bunk is empty. The bag's gone too."; } } return news;
+            string news = null; foreach (var h in Save.hands) { if (h.lost || h.left) continue; if (h.back == Save.tourDay && h.back > 0) { news = SquadFaces[h.who].Name + " is out of the hospital."; } else if (h.trust < 12 && Random.value < 0.35f && !Shooting) { h.left = true; news = SquadFaces[h.who].Name + "'s bunk is empty. The bag's gone too."; } } return news;
         }
         IEnumerator MorningNews(string news) { yield return new WaitForSeconds(5.5f); if (AtBase) Hud.Say(news, Hud.Gold, 4); }
 
@@ -178,7 +178,7 @@ namespace PocketPet
             if (OnPayroll.Count >= SquadMost) { NpcLine(o.B, "You've got six already. I'm not sleeping on a floor. Not again.", 3.2f); return; }
             Save.oldAsked[i]++; Save.oldDay[i] = Save.day; bool yes = Save.oldAsked[i] >= OldAsks; SquadMeets();
             if (!yes) { NpcLine(o.B, o.Not[(Save.oldAsked[i] - 1) % o.Not.Length], 4); Hud.Say(Save.armyMissions >= 3 ? "Ask again another day" : "You haven't been through much together. Keep asking", Hud.Gold, 3); if (!Shooting) Save.Write(); return; }
-            Save.hands.Add(new SquadHand { who = o.Who, trust = Mathf.Min(85, 45 + Save.armyMissions * 3), stays = HandsOut.Count >= SquadOut }); NpcLine(o.B, o.Yes, 4.6f); Hud.Say(f.Name + " will be at Post Nine", Hud.Mint, 3.4f); Sfx("jingle_skill", 0.7f); if (!Shooting) Save.Write(); StartCoroutine(OldGoes(o));
+            Save.hands.Add(new SquadHand { who = o.Who, trust = Mathf.Min(85, 45 + Save.armyMissions * 3) }); NpcLine(o.B, o.Yes, 4.6f); Hud.Say(f.Name + " will be at Post Nine", Hud.Mint, 3.4f); Sfx("jingle_skill", 0.7f); if (!Shooting) Save.Write(); StartCoroutine(OldGoes(o));
         }
         IEnumerator OldGoes(OldFriend o) { oldLook = Time.time + 9; yield return new WaitForSeconds(5); if (o.B != null) { o.B.Play("wave", true); } }
     }

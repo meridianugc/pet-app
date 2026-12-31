@@ -81,7 +81,7 @@ namespace PocketPet
             {
                 default: if (k >= MonthTwoJobs) PortSetUp(k); else PassSetUp(k); break;
                 case JobWater: WaterRun(); break;
-                case JobJudge: JobStart(262, 30, 0); escorts.Add(NewEscort("Judge Rashad", "Casual2_Female", 3, 3, 4, 1, 263.5f, 27)); SamiComes(260, 27); SetObjective(CityStandAt(180, 160), "Walk the judge to the clock tower"); Side("Dalton", "Slow and boring. If it's boring, we did it right.", 3.4f); break;
+                case JobJudge: JobStart(262, 30, 0); escorts.Add(NewEscort("Judge Rashad", "Suit_Female", 3, 5, 1, 1, 263.5f, 27)); SamiComes(260, 27); SetObjective(CityStandAt(180, 160), "Walk the judge to the clock tower"); Side("Dalton", "Slow and boring. If it's boring, we did it right.", 3.4f); break;
                 case JobSchool:
                     JobStart(97, 168, -75); jobThing = WarProps.Put("crate", tourLoose); jobThing.position = CityStandAt(44, 203, 9); jobThing.localScale = Vector3.one * 0.6f; Guards(new Rect(34, 180, 20, 46), 6); SetObjective(jobThing.position, "Find the ledger in the school"); HoldBack(97, 165);
                     Side("Imani", "Six that I can see. Stay out of their light. If you haven't got a silencer, use the knife.", 4.4f); break;
