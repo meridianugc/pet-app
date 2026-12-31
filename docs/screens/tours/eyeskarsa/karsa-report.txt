@@ -1,28 +1,27 @@
 PASS  landed in Karsa
-INFO  street 336578 triangles, memory -1 MB more than at home
-PASS  the street has its walls  (333)
-INFO  2302-from-the-gate: 288 draw calls, 555206 triangles
-INFO  2303-left-side: 296 draw calls, 569949 triangles
-INFO  2304-right-side: 293 draw calls, 606782 triangles
-INFO  2305-back-down: 405 draw calls, 651822 triangles
-INFO  2306-in-the-alley: 428 draw calls, 890761 triangles
-INFO  2307-inside-a-house: 435 draw calls, 950772 triangles
-INFO  2308-rubble: 435 draw calls, 906005 triangles
-INFO  2309-far-end: 336 draw calls, 824103 triangles
-INFO  2310-wall-close: 444 draw calls, 1075476 triangles
+INFO  street 298266 triangles, memory 29 MB more than at home
+PASS  the street has its walls  (5177)
+INFO  2302-from-the-gate: 2347 draw calls, 1612336 triangles
+INFO  2303-left-side: 1978 draw calls, 1379731 triangles
+INFO  2304-right-side: 1919 draw calls, 1438380 triangles
+INFO  2305-back-down: 781 draw calls, 964910 triangles
+INFO  2306-in-the-alley: 1594 draw calls, 1598749 triangles
+INFO  2307-inside-a-house: 1918 draw calls, 1677812 triangles
+INFO  2308-rubble: 2197 draw calls, 1880061 triangles
+INFO  2309-far-end: 1834 draw calls, 1612609 triangles
+INFO  2310-wall-close: 1881 draw calls, 1878862 triangles
 PASS  walks right up to the wall at z 25  (x 32.94)
 PASS  walks right up to the wall at z 71.3  (x 32.87)
 PASS  you can walk into the open house  (x 55.0)
 PASS  you can slide out of a sprint  (pace 6.2)
-INFO  second slide 0.52: crouch 0.0 slide 0.0 head 1.59 idle, 0.49: crouch 0.3 slide 0.3 head 1.46 idle, 0.45: crouch 0.6 slide 0.5 head 1.29 idle, 0.42: crouch 0.9 slide 0.8 head 1.12 idle, 0.39: crouch 1.1 slide 1.0 head 1.02 idle, 0.35: crouch 1.2 slide 1.0 head 0.99 idle, 0.32: crouch 1.2 slide 1.0 head 0.98 idle, 0.29: crouch 1.2 slide 1.0 head 0.98 idle, 0.25: crouch 1.2 slide 1.0 head 0.98 idle, 0.22: crouch 1.2 slide 1.0 head 0.98 idle, 0.19: crouch 1.2 slide 1.0 head 0.98 idle, 0.15: crouch 1.2 slide 1.0 head 0.98 idle, 0.12: crouch 1.2 slide 1.0 head 0.98 idle, 0.09: crouch 1.2 slide 1.0 head 0.98 idle, 0.05: crouch 1.2 slide 1.0 head 0.98 idle, 0.02: crouch 1.2 slide 1.0 head 0.98 idle, 
+INFO  second slide 0.52: crouch 0.0 slide 0.0 head 1.59 idle, 0.49: crouch 0.3 slide 0.3 head 1.46 idle, 0.45: crouch 0.6 slide 0.5 head 1.29 idle, 0.42: crouch 0.9 slide 0.8 head 1.11 idle, 0.39: crouch 1.1 slide 1.0 head 1.02 idle, 0.35: crouch 1.2 slide 1.0 head 0.99 idle, 0.32: crouch 1.2 slide 1.0 head 0.98 idle, 0.29: crouch 1.2 slide 1.0 head 0.98 idle, 0.25: crouch 1.2 slide 1.0 head 0.98 idle, 0.22: crouch 1.2 slide 1.0 head 0.98 idle, 0.19: crouch 1.2 slide 1.0 head 0.98 idle, 0.15: crouch 1.2 slide 1.0 head 0.98 idle, 0.12: crouch 1.2 slide 1.0 head 0.98 idle, 0.09: crouch 1.2 slide 1.0 head 0.98 idle, 0.05: crouch 1.2 slide 1.0 head 0.98 idle, 0.02: crouch 1.2 slide 1.0 head 0.98 idle, 
 PASS  slides chain  (4 in 3.6 s)
 PASS  you go low  (head at 0.98 m)
 PASS  and get somewhere  (27.0 m)
 PASS  the view turns  (115)
 PASS  you don't  (0)
 PASS  and it comes back
-INFO  the machine got stuck at z 86
-PASS  fight 1 can be won  (stage 0, 99 s: 1 at 0 s, 2 at 8 s, 3 at 17 s, 4 at 30 s, 5 at 51 s, 6 at 74 s, 7 at 88 s, most at once 6, still here )
+PASS  fight 1 can be won  (stage 0, 175 s: 1 at 0 s, 2 at 8 s, 3 at 20 s, 4 at 31 s, 5 at 130 s, 6 at 140 s, 7 at 164 s, most at once 6, still here )
 PASS  home again where you left from  ((0.00, 0.00, 0.00))
 PASS  the street is gone
 PASS  your own gun and clothes
