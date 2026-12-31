@@ -1,4 +1,4 @@
-Dubai built in 114.1 s, longest frame 1786 ms, 2.24 GB used, 718 MB reserved
+Dubai built in 119.7 s, longest frame 2148 ms, 2.22 GB used, 718 MB reserved
     can't stand at counter Beach Canteen -320.4,429.6
     can't stand at door biz-beachclub -320.4,220.0
     can't stand at spot Burj Khalifa 130.0,20.0
@@ -37,7 +37,7 @@ ok    the beach pontoon can be stood on
 FAIL  the launch is in
 ok    floor 101 can be stood on
 ok    the parachute opened
-FAIL  you came down
+ok    you came down
 ok    the skydive ended
 FAIL  the fountain dances, 0 m
 ok    ten bars bought
@@ -53,11 +53,11 @@ ok    Kite Beach sundown is open at 22.5
 ok    Kite Beach sundown: 26 people after 26 s, 3 lights
 ok    Kite Beach sundown: you move to the beat
 ok    Marina deck is open at 23.5
-ok    Marina deck: 18 people after 17 s, 3 lights
+ok    Marina deck: 18 people after 18 s, 3 lights
 ok    Marina deck: you move to the beat
 ok    Desert camp is open at 23.5
 ok    Desert camp: 12 people after 12 s, 3 lights
 ok    Desert camp: you move to the beat
 ok    the party stays behind
-2.29 GB used, 850 MB reserved at the end, worst street step 1912 ms
-FAILED: 3
+2.27 GB used, 824 MB reserved at the end, worst street step 2075 ms
+FAILED: 2
