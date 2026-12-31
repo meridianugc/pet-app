@@ -22,6 +22,9 @@ namespace PocketPet
         public static Way Now { get; set; } = Way.Apart;
         /// Corner shading on, whichever way it's drawn.
         public static bool Corners = true;
+        /// Brings the smaller picture up to the screen's size in one step instead of three (the "Up" step of OnePass.shader).
+        public static bool OneUp = true;
+        static bool upWorks;                // Check saw it draw the right picture here
         /// What Check found, for perf.txt.
         public static string Found = "not checked yet";
 
@@ -36,9 +39,10 @@ namespace PocketPet
         static Action<UniversalResourceData, TextureHandle> setDepthTexture;
         static readonly First first = new First();
         static readonly Last last = new Last();
+        static readonly Up up = new Up();
 
         static readonly int LastDepth = Shader.PropertyToID("_LastDepth"), LastDepthOn = Shader.PropertyToID("_LastDepthOn"), LastVP = Shader.PropertyToID("_LastVP"),
-            Picture = Shader.PropertyToID("_OnePassPicture"), SourceSize = Shader.PropertyToID("_SourceSize"), Params = Shader.PropertyToID("_SSAOParams"),
+            Picture = Shader.PropertyToID("_OnePassPicture"), UpSize = Shader.PropertyToID("_UpSize"), UpEncode = Shader.PropertyToID("_UpEncode"), SourceSize = Shader.PropertyToID("_SourceSize"), Params = Shader.PropertyToID("_SSAOParams"),
             Noise = Shader.PropertyToID("_BlueNoiseTexture"), NoiseParams = Shader.PropertyToID("_SSAOBlueNoiseParams"), Projection2 = Shader.PropertyToID("_ProjectionParams2"),
             ViewProjections = Shader.PropertyToID("_CameraViewProjections"), TopLeft = Shader.PropertyToID("_CameraViewTopLeftCorner"),
             XExtent = Shader.PropertyToID("_CameraViewXExtent"), YExtent = Shader.PropertyToID("_CameraViewYExtent"), ZExtent = Shader.PropertyToID("_CameraViewZExtent");
@@ -88,8 +92,16 @@ namespace PocketPet
             bool mine = which == cam && Now != Way.Apart && Ready();
             foreach (var f in own) if (f != null && f.isActive != (Corners && !mine)) f.SetActive(Corners && !mine);
             if (which == cam) data.stopNaN = !mine;
+            bool one = false;
+            if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset asset && asset.renderScale < 1)
+            {
+                // Mirrors and photos keep the pipeline's own way up.
+                one = mine && OneUp && upWorks; var how = one ? UpscalingFilterSelection.Linear : UpscalingFilterSelection.FSR;
+                if (asset.upscalingFilter != how) asset.upscalingFilter = how;
+            }
             if (!mine) { Shader.SetGlobalFloat(LastDepthOn, 0); if (which == cam) depthGood = false; return; }
             data.scriptableRenderer.EnqueuePass(first); data.scriptableRenderer.EnqueuePass(last);
+            if (one) data.scriptableRenderer.EnqueuePass(up);
         }
 
         /// Before anything is drawn: hands the sea the last depth, and has this picture's depth kept for the next.
@@ -171,6 +183,35 @@ namespace PocketPet
             }
         }
 
+        /// The finished picture, up to the screen's size and sharpened in one go, straight onto the screen. The pipeline's own
+        /// way (FSR) goes over the whole screen twice more: it was the dearest step after the world itself (TestFlight 460).
+        class Up : ScriptableRenderPass
+        {
+            class Step { public Material Mat; public TextureHandle From, To; public Rect Where; public Vector4 Size; public float Encode; }
+            public Up() { renderPassEvent = RenderPassEvent.AfterRenderingPostProcessing; }
+
+            public override void RecordRenderGraph(RenderGraph graph, ContextContainer frame)
+            {
+                var res = frame.Get<UniversalResourceData>(); var view = frame.Get<UniversalCameraData>();
+                if (res.isActiveTargetBackBuffer) return;
+                var from = res.cameraColor; var to = res.backBufferColor; var d = graph.GetTextureDesc(from);
+                using (var builder = graph.AddRasterRenderPass<Step>("Up to the screen", out var step))
+                {
+                    step.Mat = mat; step.From = from; step.To = to; step.Where = view.camera.pixelRect; step.Size = new Vector4(1f / d.width, 1f / d.height, d.width, d.height);
+                    step.Encode = view.camera.targetTexture == null && Display.main.requiresSrgbBlitToBackbuffer ? 1 : 0;
+                    builder.UseTexture(from); builder.SetRenderAttachment(to, 0, AccessFlags.WriteAll); builder.AllowPassCulling(false);
+                    builder.SetRenderFunc((Step s, RasterGraphContext go) =>
+                    {
+                        s.Mat.SetVector(UpSize, s.Size); s.Mat.SetFloat(UpEncode, s.Encode);
+                        bool flip = go.GetTextureUVOrigin(in s.From) != go.GetTextureUVOrigin(in s.To);
+                        go.cmd.SetViewport(s.Where);
+                        Blitter.BlitTexture(go.cmd, s.From, flip ? new Vector4(1, -1, 0, 1) : new Vector4(1, 1, 0, 0), s.Mat, 4);
+                    });
+                }
+                res.SwitchActiveTexturesToBackbuffer();
+            }
+        }
+
         // ---------- Is it right on this phone? ----------
 
         /// Draws one small picture each way and keeps the best way whose picture matches the old one.
@@ -182,26 +223,41 @@ namespace PocketPet
             var clock = System.Diagnostics.Stopwatch.StartNew(); int looks = GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset asset ? asset.msaaSampleCount : 1;
             var small = new RenderTexture(480, 220, 24, RenderTextureFormat.ARGB32) { antiAliasing = Mathf.Max(looks, 1), name = "Check" };
             var read = new Texture2D(480, 220, TextureFormat.RGBA32, false); Color32[] before = null; var best = Way.Apart; string said = "";
+            var pipe = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset; float scale = pipe != null ? pipe.renderScale : 1; upWorks = false;
             try
             {
                 before = Shot(Way.Apart, small, read);
                 for (var w = Way.Together; w <= Way.TogetherThin; w++)
                 {
                     if (w == Way.TogetherThin && (!SystemInfo.supportsMemorylessTextures || looks < 2 || best == Way.Apart)) break;
-                    var now = Shot(w, small, read); long off = 0; int far = 0;
-                    for (int i = 0; i < now.Length; i++)
-                    {
-                        int d = Math.Max(Math.Abs(now[i].r - before[i].r), Math.Max(Math.Abs(now[i].g - before[i].g), Math.Abs(now[i].b - before[i].b)));
-                        off += d; if (d > 30) far++;
-                    }
-                    float mean = off / (float)now.Length, share = far * 100f / now.Length; bool same = mean < 3 && share < 2;
+                    var (mean, share) = Off(Shot(w, small, read), before); bool same = mean < 3 && share < 2;
                     said += $"{(said == "" ? "" : ", ")}{w} {(same ? "matches" : "DIFFERS")} ({mean:0.0} of 255, {share:0.0}% of dots far off)";
                     if (same) best = w;
                 }
+                if (best != Way.Apart && pipe != null)
+                {
+                    if (scale >= 1) pipe.renderScale = 0.75f;
+                    before = Shot(best, small, read); upWorks = true;
+                    // A little room: it keeps edges in its own way.
+                    var (mean, share) = Off(Shot(best, small, read), before); upWorks = mean < 4 && share < 6;
+                    said += $", up in one step {(upWorks ? "matches" : "DIFFERS")} ({mean:0.0} of 255, {share:0.0}% of dots far off)";
+                }
             }
-            finally { cam.targetTexture = null; cam.ResetAspect(); Now = best; depthGood = false; small.Release(); UnityEngine.Object.Destroy(small); UnityEngine.Object.Destroy(read); }
+            finally { if (pipe != null) pipe.renderScale = scale; cam.targetTexture = null; cam.ResetAspect(); Now = best; depthGood = false; small.Release(); UnityEngine.Object.Destroy(small); UnityEngine.Object.Destroy(read); }
             Found = best + ": " + said;
             write($"DRAWN {best} ({looks} looks a dot), checked in {clock.ElapsedMilliseconds} ms: {said}");
+        }
+
+        /// How far apart two pictures are: on average, and how much of them is far off.
+        static (float mean, float share) Off(Color32[] now, Color32[] before)
+        {
+            long off = 0; int far = 0;
+            for (int i = 0; i < now.Length; i++)
+            {
+                int d = Math.Max(Math.Abs(now[i].r - before[i].r), Math.Max(Math.Abs(now[i].g - before[i].g), Math.Abs(now[i].b - before[i].b)));
+                off += d; if (d > 30) far++;
+            }
+            return (off / (float)now.Length, far * 100f / now.Length);
         }
 
         static Color32[] Shot(Way way, RenderTexture to, Texture2D read)
