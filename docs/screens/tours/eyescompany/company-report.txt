@@ -1,0 +1,17 @@
+PASS  it's yours  ($120000)
+FAIL  people are there  (4 with you, 0 around)
+PASS  five contracts on the table, one in Sorvin  (The bread line, Fuel run, The pilot boat, The valley road, Market day again)
+FAIL  a button with world-map  (no button)
+FAIL  the ops table opens  (no table)
+FAIL  home again where you left from  ((4860.00, 0.00, 3876.20))
+FAIL  nothing left behind
+ERROR Exception: IndexOutOfRangeException: Index was outside the bounds of the array.
+PocketPet.Life.HqOne (System.Int32 who, UnityEngine.Vector3 at, System.Single yaw) (at <f055b8f331da4fa480a064d80fdec186>:0)
+PocketPet.Life.HqPeople () (at <f055b8f331da4fa480a064d80fdec186>:0)
+PocketPet.Life.HqDay () (at <f055b8f331da4fa480a064d80fdec186>:0)
+PocketPet.Life.LakeSetUp (System.Int32 day) (at <f055b8f331da4fa480a064d80fdec186>:0)
+PocketPet.Life+<FlyToLake>d__9744.MoveNext () (at <f055b8f331da4fa480a064d80fdec186>:0)
+UnityEngine.SetupCoroutine.InvokeMoveNext (System.Collections.IEnumerator enumerator, System.IntPtr returnValueAddress) (at <d47e0e7ff55142a5937853f584f5466d>:0)
+
+FAIL  no errors  (1)
+6 FAILED
