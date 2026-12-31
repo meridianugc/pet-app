@@ -13,7 +13,11 @@ namespace PocketPet
     public partial class Life
     {
         const float LanceWait = 14, FlareWait = 5, Lifts = 4.4f;
-        static float suitHull = 100;        // what's left of the plates; it stays as it is when you step out
+        /// The suit you're in, or would put on: counted as in the lab, 1 is the Saltfire.
+        static int SuitIs = 1;
+        static readonly float[] suitHulls = { 100, 100, 100, 100, 100, 100, 100, 100 };
+        /// What's left of its plates; it stays as it is when you step out.
+        static float suitHull { get => suitHulls[SuitIs]; set => suitHulls[SuitIs] = value; }
         float strikeDown = -9, strikeTap = -9, punchAt = -9, lanceAt = -99, guardDown = -9, flareAt = -99, torchClock, torchTold, carryAt, stopAt = -9; bool strikeHeld, torchOn, guardHeld, punchDue;
         AudioSource torchSound;
 
@@ -34,7 +38,7 @@ namespace PocketPet
         {
             torchOn = strikeHeld && hefted == null && Time.time - strikeDown > 0.2f && suitFly.Stagger <= 0 && !suitFly.Locked && suitFly.Now != SuitFlight.Way.Cruise;
             if (punchDue && Time.time - punchAt > 0.1f) { punchDue = false; SuitPunchLands(); }
-            suit.Torch = torchOn; suit.Hold = hefted != null; suit.Guard = guardHeld;
+            suit.Torch = torchOn; suit.Hold = hefted != null || suitLifts; suit.Guard = guardHeld;
             if (torchSound == null) { torchSound = new GameObject("Torch").AddComponent<AudioSource>(); torchSound.transform.SetParent(transform, false); torchSound.clip = AirSounds.Clip("suit_burn"); torchSound.loop = true; torchSound.spatialBlend = 0; torchSound.volume = 0; torchSound.pitch = 1.9f; torchSound.playOnAwake = false; if (torchSound.clip != null) torchSound.Play(); }
             torchSound.volume = Mathf.MoveTowards(torchSound.volume, torchOn ? 0.34f : 0, dt * 3);
             if (torchOn) { suitFly.Add(0.12f * dt); if ((torchClock -= dt) <= 0) { torchClock = 0.1f; TorchCuts(0.1f); } }
@@ -268,11 +272,11 @@ namespace PocketPet
             suitFly.Add(Mathf.Clamp(much * 0.004f, 0.002f, 0.08f)); suitCrack = Mathf.Min(1, suitCrack + much * 0.02f); SuitBreak(much); return false;
         }
 
-        static int SuitStage => suitHull <= 15 ? 4 : suitHull <= 30 ? 3 : suitHull <= 50 ? 2 : suitHull <= 75 ? 1 : 0;
+        static int SuitStage => StageAt(suitHull); static int StageAt(float hull) => hull <= 15 ? 4 : hull <= 30 ? 3 : hull <= 50 ? 2 : hull <= 75 ? 1 : 0;
 
         void SuitBreak(float much)
         {
-            int was = SuitStage; suitHull = Mathf.Max(0, suitHull - much); int now = SuitStage; if (now > was) SuitLoses(now);
+            much *= SuitKind.Of(SuitIs).Thin; int was = SuitStage; suitHull = Mathf.Max(0, suitHull - much); int now = SuitStage; if (now > was) SuitLoses(now);
             if (suitHull > 0) return; SuitGivesOut();
         }
 
@@ -285,6 +289,7 @@ namespace PocketPet
         /// Nothing left to stop anything with: it carries you home on what the cell has.
         void SuitGivesOut()
         {
+            if (WingsOn) wingLost = "I've got you. It flew itself home. Sit down, let it mend, and we go again.";
             if (hefted != null) { var h = hefted; hefted = null; h.V = Vector3.zero; h.Age = 0; thrown.Add(h); }
             HoundRests(); suitHull = 8; Flames.Blast(suit.Middle, 0.8f, -60); PlayClip(AirSounds.Clip("suit_light"), 0.8f); suitFly.Stand(SuitDock, SuitDockYaw); suitFly.Heat = 0.6f; suitYaw = suitCamYaw = SuitDockYaw; suitTilt = 0; suitCamHigh = SuitDock.y; if (suitDown) Lab.Put(Lab.Level.Below, SuitDock); suitStunned = 0; strikeHeld = guardHeld = torchOn = false;
             suitDeck = new SuitDeck(); suit.CutTrails(); homeDark = 1; Hud.Say("It got you home. Stand here and it mends.", Hud.Gold, 4);

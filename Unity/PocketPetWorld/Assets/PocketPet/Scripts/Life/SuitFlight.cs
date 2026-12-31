@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace PocketPet
 {
-    /// How the Saltfire moves: standing and walking, hovering on its jets, and cruising flat out with the wings open.
+    /// How a suit moves: standing and walking, hovering on its jets, and cruising flat out with the wings open.
     /// The suit flies where you look. The salt cell on its back is the limit: speed, climbing and firing heat it, and
     /// standing still, height, rain and water cool it. Let it get too hot and the jets lock until it has cooled off;
     /// the wings still glide. Nothing here knows about the town: whoever runs it says how high the ground is and what
@@ -22,8 +22,10 @@ namespace PocketPet
         /// Set when it happens; whoever runs this reads it and clears it.
         public bool Lifted, Landed, TooHot, Cooled, Opened; public float Sink;
 
-        /// 200 miles an hour, and a little more on the way down.
-        public const float Top = 90, Dive = 112, ToMph = 2.237f, Ceiling = 900;
+        /// Set by the suit you're in: the Saltfire does 200 miles an hour, and a little more on the way down.
+        public float Top = 90, Dive = 112, Plunge = 30, Quick = 1, DiveCools;
+        public void Be(SuitKind k) { Top = k.Top; Dive = k.Dive; Plunge = k.Plunge; Quick = k.Quick; DiveCools = k.DiveCools; }
+        public const float ToMph = 2.237f, Ceiling = 900;
         const float Walk = 2.4f, Run = 7.5f, Drift = 15, G = 9.81f, Glide = 24;
 
         public struct Hands { public Vector2 Stick; public bool Rim, Up, Down; public float Yaw, Pitch; }
@@ -48,7 +50,7 @@ namespace PocketPet
             Thrust = Mathf.MoveTowards(Thrust, push, dt * (push > Thrust ? 4 : 2.2f));
             // The cell.
             float v = Mathf.Clamp01(Speed / Top), make = Locked || Now == Way.Stand ? 0 : Now == Way.Cruise ? 0.012f + 0.042f * v * v * v + (h.Up ? 0.008f : 0) : 0.012f + (h.Up ? 0.014f : 0);
-            float lose = Now == Way.Stand ? 0.14f : Locked ? 0.1f : 0.016f; lose += cool * 0.16f;
+            float lose = Now == Way.Stand ? 0.14f : Locked ? 0.1f : 0.016f; lose += cool * 0.16f; if (Now == Way.Cruise && Pitch < -20 && !Locked) lose += DiveCools;
             Heat = Mathf.Clamp01(Heat + (make - lose) * dt);
             if (!Locked && Heat >= 1 && Now != Way.Stand) { Locked = TooHot = true; }
             else if (Locked && (Heat < 0.55f || Now == Way.Stand && Heat < 0.8f)) { Locked = false; Cooled = true; }
@@ -92,8 +94,8 @@ namespace PocketPet
             float dy = Mathf.Clamp(off * 3.4f, -turn, turn) * dt, dp = Mathf.Clamp(offUp * 3.4f, -turn, turn) * dt;
             yaw += dy; pitch = Mathf.Clamp(pitch + dp, -84, 80);
             float goal = Mathf.Lerp(46, Top, Mathf.InverseLerp(0.35f, 1, h.Rim ? 1 : h.Stick.y)), slope = Mathf.Sin(pitch * Mathf.Deg2Rad);
-            goal = Mathf.Min(Dive, goal * Weak - slope * (slope > 0 ? 22 : 30));
-            v = Mathf.MoveTowards(v, goal, dt * (v < goal ? Mathf.Lerp(40, 12, v / Top) : 13)); v += -G * slope * 0.35f * dt;
+            goal = Mathf.Min(Dive, goal * Weak - slope * (slope > 0 ? 22 : Plunge));
+            v = Mathf.MoveTowards(v, goal, dt * (v < goal ? Mathf.Lerp(40, 12, v / Top) * Quick : 13)); v += -G * slope * 0.35f * dt;
             float c = Mathf.Cos(pitch * Mathf.Deg2Rad), y = yaw * Mathf.Deg2Rad; Vel = new Vector3(Mathf.Sin(y) * c, slope, Mathf.Cos(y) * c) * v; Pos += Vel * dt;
             Yaw = yaw; Pitch = pitch; Bank = Mathf.Lerp(Bank, Mathf.Clamp(off * 1.7f, -68, 68), 1 - Mathf.Exp(-dt * 4));
             return Mathf.Clamp01(0.45f + 0.55f * (goal / Top)) * (slope < -0.35f ? 0.55f : 1);

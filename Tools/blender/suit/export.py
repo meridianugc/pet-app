@@ -14,6 +14,7 @@ Q = dict(hip=(0, .02, 1.02), neck=(0, -.04, 1.68), head=(0, -.09, 1.83), face=(0
          hpL=(.165, 0, 1.0), hpR=(-.165, 0, 1.0), knL=(.20, -.04, .60), knR=(-.20, -.04, .60), anL=(.21, 0, .17), anR=(-.21, 0, .17), toeL=(.10, -1, 0), toeR=(-.10, -1, 0), lfL=(.06, -1, 0), lfR=(-.06, -1, 0))
 hound.build() if NAME == 'hound' else mule.build(Q) if NAME == 'mule' else sunchaser.build(P) if NAME == 'sunchaser' else saltfire.build(P)
 SHEET = {'white': 'Paint', 'char': 'Paint', 'under': 'Paint', 'copper': 'Metal', 'steel': 'Metal', 'hull': 'Paint', 'plate': 'Paint', 'black': 'Paint', 'worn': 'Metal', 'olive': 'Paint', 'tan': 'Paint', 'grey': 'Metal', 'rusty': 'Paint', 'dark': 'Paint', 'weld': 'Metal', 'rubber': 'Paint', 'lamp': 'Hot'}
+if NAME in ('saltfire', 'sunchaser'): SHEET.update(white='Plate', char='Trim')      # these two can be painted
 pieces = []; bpy.ops.object.select_all(action='DESELECT')
 for bone, objs in PARTS.items():
     for o in objs:

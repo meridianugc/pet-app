@@ -4,14 +4,15 @@ using UnityEngine.Rendering;
 
 namespace PocketPet
 {
-    /// The Saltfire, modeled in Blender (Tools/blender/suit): bone white and charcoal plates over a black under-suit,
+    /// A suit, modeled in Blender (Tools/blender/suit). They all share the Saltfire's bones and moves; SuitKind says which is which.
+    /// The Saltfire: bone white and charcoal plates over a black under-suit,
     /// copper joints, folding metal wings, and a cell of melted salt on its back that shines brighter the hotter it
     /// gets. Every piece turns about its own joint. The origin is on the ground between the feet, face +z.
     public class Suit : MonoBehaviour
     {
         public enum Pose { Stand, Hover, Cruise, Fall, Slam }
         // What to show. Whoever wears it sets these.
-        public Pose Now; public float Heat, Thrust, Pace, Lean, Side, Climb, Open, Aim, Look, LookUp, Dark, Lance = 1; public bool Torch, Hold, Guard; public Vector3 TorchWay = Vector3.forward;
+        public Pose Now; public float Carry, Heat, Thrust, Pace, Lean, Side, Climb, Open, Aim, Look, LookUp, Dark, Lance = 1; public bool Torch, Hold, Guard; public Vector3 TorchWay = Vector3.forward;
         /// 0 whole, 1 dented and scorched, 2 a shoulder plate gone, 3 the left wing dead, 4 nearly done for.
         public int Damage { get => damage; set { if (damage != value) { damage = value; Wear(value); } } }
         int damage;
@@ -24,6 +25,8 @@ namespace PocketPet
 
         public Vector3 HeadAt => parts.TryGetValue("Head", out var h) ? h.T.position + h.T.up * 0.2f + h.T.forward * 0.13f : transform.position + Vector3.up * 1.8f;
         public Vector3 Rack(int side) => parts.TryGetValue(side < 0 ? "ShoulderL" : "ShoulderR", out var s) ? s.T.position + body.up * 0.16f : transform.position + Vector3.up * 1.6f;
+        /// What the arms hold somebody against.
+        public Transform Grip => parts.TryGetValue("Chest", out var c) ? c.T : transform;
         public Vector3 Middle => body != null ? body.position : transform.position + Vector3.up;
 
         public Vector3 FistAt => parts.TryGetValue("ForeArmR", out var a) ? a.T.TransformPoint(0.02f, -0.36f, 0) : Middle;
@@ -34,23 +37,31 @@ namespace PocketPet
 
         static readonly Dictionary<string, Material> paints = new Dictionary<string, Material>();
 
-        static Material Paint(string name)
+        SuitKind kind; int number = 1;
+        /// What's been sprayed on it: the plates, the dark parts and the metal, white meaning as it was made.
+        public static readonly string[] Zones = { "Plate", "Trim", "Metal" };
+        public static System.Func<int, string, Color> Sprayed;
+        /// Every suit of a kind shares its paint, so this repaints them all.
+        public static void Spray(int suit, string zone) { foreach (string w in new[] { "", "Worn" }) if (paints.TryGetValue(SuitKind.Of(suit).Id + zone + w, out var m) && m != null) Shapes.SetColor(m, Sprayed != null ? Sprayed(suit, zone) : Color.white); }
+
+        Material Paint(string name)
         {
-            if (paints.TryGetValue(name, out var m) && m != null) return m;
+            string key = kind.Id + name; if (paints.TryGetValue(key, out var m) && m != null) return m;
             Material Lit(Color c, float smooth, float metal) { var x = new Material(Shapes.Mat(c, smooth)); if (x.HasProperty("_Metallic")) x.SetFloat("_Metallic", metal); return x; }
             bool old = name.EndsWith("Worn"); if (name == "Visor") m = Lit(Shapes.Hex("#050608"), 0.95f, 0.1f);
             else
             {
-                m = name.StartsWith("Metal") ? Lit(Color.white, old ? 0.5f : 0.72f, 0.85f) : Lit(Color.white, old ? 0.34f : 0.56f, 0.08f); var tex = Resources.Load<Texture2D>(old ? "PocketPet/Suit/saltfire-worn" : "PocketPet/Suit/saltfire");
+                m = name.StartsWith("Metal") ? Lit(Color.white, old ? 0.5f : 0.72f, 0.85f) : Lit(Color.white, old ? 0.34f : 0.56f, 0.08f); var tex = Resources.Load<Texture2D>(old ? kind.Sheet + "-worn" : kind.Sheet);
                 if (tex != null) { if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex); m.mainTexture = tex; }
+                if (Sprayed != null) Shapes.SetColor(m, Sprayed(number, old ? name.Substring(0, name.Length - 4) : name));
             }
-            m.name = "Suit " + name; return paints[name] = m;
+            m.name = "Suit " + name; return paints[key] = m;
         }
 
-        public static Suit Build(Transform parent, Vector3 at, float yaw)
+        public static Suit Build(Transform parent, Vector3 at, float yaw, int which = 1)
         {
-            var go = new GameObject("Saltfire"); go.transform.SetParent(parent, false); go.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
-            var s = go.AddComponent<Suit>(); s.Make(); return s;
+            var go = new GameObject(SuitKind.Of(which).Name); go.transform.SetParent(parent, false); go.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
+            var s = go.AddComponent<Suit>(); s.kind = SuitKind.Of(which); s.number = which; s.Make(); return s;
         }
 
         static readonly string[,] Joints = { { "Chest", "Hips" }, { "ThighL", "Hips" }, { "ThighR", "Hips" }, { "Head", "Chest" }, { "UpperArmL", "Chest" }, { "UpperArmR", "Chest" }, { "ShoulderL", "Chest" }, { "ShoulderR", "Chest" }, { "WingL", "Chest" }, { "WingR", "Chest" }, { "ForeArmL", "UpperArmL" }, { "ForeArmR", "UpperArmR" }, { "ShinL", "ThighL" }, { "ShinR", "ThighR" }, { "FootL", "ShinL" }, { "FootR", "ShinR" }, { "Lance", "Chest" }, { "Fan0", "ForeArmL" }, { "Fan1", "ForeArmL" }, { "Fan2", "ForeArmL" }, { "Fan3", "ForeArmL" }, { "Fan4", "ForeArmL" } };
@@ -59,7 +70,7 @@ namespace PocketPet
         {
             body = new GameObject("Body").transform; body.SetParent(transform, false); body.localPosition = Vector3.up * Hip;
             glow = new Material(Shapes.Glow(Shapes.Hex("#FF8A2B"))); hot = new Material(Shapes.Glow(Shapes.Hex("#FFC27A")));
-            var prefab = Catalog.Find("bl-saltfire"); if (prefab == null) { Debug.LogError("[PocketPet] The suit's model is missing."); return; }
+            var prefab = Catalog.Find(kind.Model); if (prefab == null) { Debug.LogError("[PocketPet] The suit's model is missing."); return; }
             var go = Instantiate(prefab, transform, false); go.name = "Model"; foreach (var a in go.GetComponentsInChildren<Animator>(true)) Destroy(a);
             var found = new Dictionary<string, Transform>();
             foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true))
@@ -134,13 +145,14 @@ namespace PocketPet
         public void Punch() => punchAt = Time.time;
         public void Clang() => clangAt = Time.time;
 
+        static readonly string[] Coats = { "Paint", "Plate", "Trim", "Metal" };
         /// What's broken shows: scorched plates, then pieces missing.
         void Wear(int stage)
         {
             foreach (var r in all)
             {
                 if (r == null) continue; var list = r.sharedMaterials; bool changed = false;
-                for (int i = 0; i < list.Length; i++) foreach (string n in new[] { "Paint", "Metal" }) { var fresh = Paint(n); var old = Paint(n + "Worn"); if (stage > 0 && list[i] == fresh) { list[i] = old; changed = true; } else if (stage == 0 && list[i] == old) { list[i] = fresh; changed = true; } }
+                for (int i = 0; i < list.Length; i++) foreach (string n in Coats) { var fresh = Paint(n); var old = Paint(n + "Worn"); if (stage > 0 && list[i] == fresh) { list[i] = old; changed = true; } else if (stage == 0 && list[i] == old) { list[i] = fresh; changed = true; } }
                 if (changed) r.sharedMaterials = list;
             }
             void Gone(string part, int from) { if (parts.TryGetValue(part, out var p)) foreach (var r in p.T.GetComponentsInChildren<MeshRenderer>(true)) if (r.transform.parent == p.T || r.name == part + " shape") r.enabled = stage < from; }
@@ -171,6 +183,7 @@ namespace PocketPet
                 // Down on one knee and a fist, wings thrown open.
                 if (slam > 0) { float q = slam; thigh = Mathf.Lerp(thigh, s < 0 ? -128 : -28, q); shin = Mathf.Lerp(shin, s < 0 ? 100 : 88, q); foot = Mathf.Lerp(foot, s < 0 ? 0 : 78, q); arm = Mathf.Lerp(arm, s < 0 ? 40 : -50, q); out_ = Mathf.Lerp(out_, s < 0 ? 44 : 8, q); fore = Mathf.Lerp(fore, s < 0 ? -18 : -4, q); }
                 if (Aim > 0 && !flat) { arm = Mathf.Lerp(arm, 26, Aim); out_ = Mathf.Lerp(out_, 34, Aim); fore = Mathf.Lerp(fore, -34, Aim); }
+                if (Carry > 0) { arm = Mathf.Lerp(arm, -36, Carry); out_ = Mathf.Lerp(out_, 5, Carry); fore = Mathf.Lerp(fore, -58, Carry); turn = -s * 14 * Carry; }
                 if (Hold && !flat) { arm = -166; out_ = 16; fore = -10; }
                 else if (s < 0 && fan > 0.05f) { arm = (inside ? -54 : -52) + clang * 16; turn = inside ? -8 : 26; out_ = inside ? 8 : 6; fore = inside ? -34 : -24; foreTurn = inside ? 12 : 30; }
                 else if (s > 0 && torch > 0) { arm = inside ? -76 : -34; out_ = inside ? 12 : 26; fore = inside ? -26 : -48; }
@@ -220,7 +233,7 @@ namespace PocketPet
         /// Standing empty, waiting for you: one pose, no fire, only a faint warmth in the seams.
         public void Rest()
         {
-            worn = false; Torch = Hold = Guard = false; punchAt = clangAt = -9; Lance = 1; Now = Pose.Stand; Pace = Lean = Side = Climb = Open = Aim = Look = LookUp = Thrust = 0; slamAt = -9; for (int i = 0; i < 30; i++) Tick(0.1f); foreach (var t in tips) if (t != null) t.emitting = false;
+            worn = false; Torch = Hold = Guard = false; punchAt = clangAt = -9; Lance = 1; Now = Pose.Stand; Carry = Pace = Lean = Side = Climb = Open = Aim = Look = LookUp = Thrust = 0; slamAt = -9; for (int i = 0; i < 30; i++) Tick(0.1f); foreach (var t in tips) if (t != null) t.emitting = false;
             enabled = false;
         }
         public void Wear() { worn = true; enabled = true; }

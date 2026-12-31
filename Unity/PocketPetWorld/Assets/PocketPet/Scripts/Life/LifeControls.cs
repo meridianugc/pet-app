@@ -423,6 +423,7 @@ namespace PocketPet
             }
             if (MineOpen && !Deployed && !InMine) items.Add(new RadialDial.Item { Label = Pit.next < 1 ? "A job in Varos" : "The salt mine", Sub = Pit.next < 1 ? "A mine wants an engineer. The convoy leaves tonight" : "Back down to level nine", Icon = "hammer", Pick = GoToMine });
             if (!Deployed) items.Add(new RadialDial.Item { Label = "Harrow Group", Sub = "A contract overseas", Icon = "shield", Pick = OpenHarrow });
+            if (SuitCallable) items.Add(new RadialDial.Item { Label = "The suit", Sub = WingsOpen && Save.suits.next <= WingLast ? "Ines has something for you" : "Have it fly to you", Icon = "shield", Pick = SuitDial });
             items.Add(new RadialDial.Item { Label = "My cars", Sub = "Have one brought to you", Icon = "automobile", Pick = OpenRidesApp });
             items.Add(new RadialDial.Item { Label = "Call", Sub = "Friends and family", Icon = "telephone-receiver", Pick = OpenPeople });
             Hud.OpenDial("Phone", items);

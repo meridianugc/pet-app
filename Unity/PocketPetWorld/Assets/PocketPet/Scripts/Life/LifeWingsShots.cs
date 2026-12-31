@@ -1,0 +1,83 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using UnityEngine;
+
+namespace PocketPet
+{
+    /// The "wings" tour: plays Act 2 of the suit story with a pilot of its own, calls the suit, paints it, and checks that
+    /// everything is put away. Pictures 2750 and up, wings-report.txt.
+    public partial class Life
+    {
+        IEnumerator WingsShots(Func<string, float, IEnumerator> snap, string folder)
+        {
+            var log = new StringBuilder(); int failed = 0, pic = 2750; void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "wings-report.txt"), log.ToString()); }
+            void Check(string what, bool ok, string got = "") { if (!ok) failed++; Note((ok ? "PASS " : "FAIL ") + what + (got == "" ? "" : ": " + got)); }
+            using var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count"); using var tris = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
+            var errors = new List<string>(); Application.LogCallback hook = (msg, stack, type) => { if ((type == LogType.Exception || type == LogType.Error) && errors.Count < 30) errors.Add(type + ": " + msg + "\n" + stack); }; Application.logMessageReceived += hook;
+            string Slug(string s) { var b = new StringBuilder(); foreach (char c in s.ToLowerInvariant()) if (char.IsLetterOrDigit(c)) b.Append(c); else if (b.Length > 0 && b[b.Length - 1] != '-') b.Append('-'); var t = b.ToString().Trim('-'); return t.Substring(0, Mathf.Min(34, t.Length)); }
+            int drawn = Rig.Cam.cullingMask; bool blind = false; IEnumerator Still(string name) { if (pic > 2849) yield break; Time.timeScale = 0; Rig.Cam.cullingMask = drawn; yield return null; yield return null; yield return snap(pic++ + "-" + name, 0); Note($"    picture {pic - 1} {name}: draws {draws.LastValue}, triangles {tris.LastValue / 1000}k"); if (blind) Rig.Cam.cullingMask = 0; Time.timeScale = 1; }
+            void Blind(bool on) { blind = on; Rig.Cam.cullingMask = on ? 0 : drawn; Time.captureDeltaTime = on ? 1 / 30f : 0; } IEnumerator Go(float s, Func<bool> until = null) { while (s > 0 && (until == null || !until())) { s -= Time.deltaTime; yield return null; } }
+
+            Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); SetSpeed(1); Save.wanted = 0; Save.heat = 0; Save.day = 23; Save.minute = 11 * 60; Save.hounds = 0; Save.beachHomes[ManorHome] = 0; Save.mine = new MineSave { next = PitMissions, picks = new List<string> { "goback" } }; Save.suits = new SuitSave(); suitMade = false; SuitAway(); Rig.SetFirstPerson(false); CameraRig.ThirdPerson = true; for (int i = 0; i < Save.needs.Length; i++) Save.needs[i] = 60;
+            { var gone = Wings.Select(w => w.Icon).Concat("shield airplane-departure airplane-arrival warning hospital house speech-balloon wrench gear high-voltage bullseye locomotive busts-in-silhouette national-park red-heart clapper-board artist-palette t-shirt zipper-mouth-face waving-hand handshake crossed-swords ear".Split(' ')).Where(a => ActIcons.Art(a) == null).ToList(); Check("every picture is there", gone.Count == 0, string.Join(", ", gone)); }
+            yield return Go(1); Check("the lab is yours once you're out of the mine", Lab.Yours); float before = PerfLog.UsedGb, top = before;
+
+            // Called from the street outside Maple Lane.
+            { OpenSpot(You.transform.position, 6, 60, 2.5f, out var out_); You.Place(out_, 0); Rig.Snap(); yield return Go(1.5f); CallSuit(); Check("the suit comes when it's called", suitComing >= 0, suit == null ? "no suit" : ""); yield return Go(2.6f); yield return Still("on-its-way"); yield return Go(1.4f); yield return Still("coming-down"); yield return Go(4, () => suitThing != null); Check("and stands in front of you", suitThing != null && Flat(suit.transform.position - You.transform.position).magnitude < 16); yield return Still("landed"); SuitDial(); yield return Go(0.6f); yield return Still("suit-dial"); Hud.CloseModal(); }
+
+            // The missions, one after the other, the way somebody would play them.
+            HighEdge(out var edge, out var off); Note($"  the highest edge: {edge:0.0} toward {off:0.0}"); Blind(true); var hand = new SuitFlight.Hands(); suitHands = () => hand; var seen = new HashSet<string>(); string goal = ""; float goalSince = 0, sayAt = 0, dialAt = 0, began = Time.time; int lost = 0;
+            for (int m = WingFirst; m <= WingLast; m++)
+            {
+                if (suitOn && !Lab.Down && m != 14) { } StartWing(m); float from = Time.time; Note($"---- mission {m}, {WingOf(m).Name}, at {from - began:0} s, {PerfLog.UsedGb:0.00} GB"); bool walkedIn = false; float hounded = 0; goal = "";
+                while (WingsOn && Time.time - from < 420)
+                {
+                    yield return null; float now = Time.time; top = Mathf.Max(top, PerfLog.UsedGb); string g = chip != null && chip.gameObject.activeSelf ? chipText.text : ""; hand = new SuitFlight.Hands { Yaw = suitYaw, Pitch = suitTilt };
+                    if (Hud.Dial != null && !Hud.Dial.Closing && chose < 0) { if (dialAt == 0) dialAt = now; if (now - dialAt > 0.9f) { yield return Still("choice"); Hud.CloseModal(); chose = 0; dialAt = 0; } continue; } dialAt = 0; if (now - sayAt > 2.2f) { sayAt = now; skip = true; }
+                    if (g != goal) { goal = g; goalSince = now; if (g == "Once more, from the start") { lost++; Note($"  lost it at {now - from:0} s"); } if (g != "" && seen.Add(m + g) && !(g.StartsWith("Ring ") && g != "Ring 1 of 12" && g != "Ring 5 of 12" && g != "Ring 8 of 12")) { yield return Go(1.2f); Note($"  {now - from:0} s: {g}"); yield return Still(Slug(g)); } continue; }
+                    if (now - goalSince > 110) { Check("\"" + g + "\" can be done", false, $"suit {suitOn} at {(suitOn ? suitFly.Pos : You.transform.position):0.0}, goal {goalAt}, {suitFly.Now}, {Lab.At}"); break; }
+
+                    if (!suitOn)
+                    {
+                        if (LabBusy) { goalSince = now; if (labClock > 2 && labClock < 2.05f && seen.Add("arms")) yield return Still("the-arms"); continue; } bool wants = g.StartsWith("Get into the suit") || g.StartsWith("Take Sunchaser");
+                        if (wants) { if (Lab.Down && labRoom != null && labRoom.Ready) { int which = g.StartsWith("Take") ? 2 : SuitIs; if (which != SuitIs) { yield return Still("two-suits"); LabTake(which); } else LabSuitUp(); } else if (suitComing < 0) { if (suitThing != null && Flat(suit.transform.position - You.transform.position).magnitude < 20) WearSuit(); else if (suitKneel <= 0) { CallSuit(); if (suitComing < 0) { OpenSpot(You.transform.position, 4, 60, 2.5f, out var spot); You.Place(spot, 0); } } } continue; }
+                        // Straight to the lab: walking down there is the "lab" tour's job.
+                        if (!Lab.Down && goalAt != null && !walkedIn) { walkedIn = true; var top_ = Manor.At(14.6f, -93.5f); You.Place(new Vector3(top_.x, 0, top_.z), 180); Rig.Snap(); float w = Time.realtimeSinceStartup; while ((labRoom == null || !labRoom.Ready) && Time.realtimeSinceStartup - w < 90) yield return null; Lab.Put(Lab.Level.Below, Manor.At(4, -94.6f)); var d = Manor.At(4, -94.6f); You.Place(new Vector3(d.x, 0, d.z), 180); Rig.Snap(); yield return Go(1.5f); Check("Ines is down there", LabInes != null); if (seen.Add("ines")) yield return Still("ines"); continue; }
+                        if (workOn) { if (Flat(workAt - You.transform.position).magnitude < workReach * 0.9f) { if (now > workedAt + 0.45f) { if (seen.Add("work" + workWord)) yield return Still(Slug(workWord)); MinePress(); } } else if (Mathf.Repeat(now, 1.5f) < 0.04f) You.WalkTo(workAt); } else if (goalAt != null && Mathf.Repeat(now, 1.5f) < 0.04f) { var way = goalAt.Value; way.y = 0; You.WalkTo(way); }
+                        if (now - goalSince > 25 && Lab.Down && (goalAt != null || workOn)) { var way = LabNear(workOn ? workAt : goalAt.Value); way.y = 0; You.Place(way, 0); } continue;
+                    }
+
+                    // Flying: high over the town, then down onto it.
+                    var f = suitFly; if (g == "Step out of the suit" || goalAt != null && Lab.Down && !LabBusy && g.StartsWith("Ines has")) { if (Lab.Down && !LabBusy && f.Now == SuitFlight.Way.Stand) LeaveSuit(); else if (!LabBusy) { f.Throw(Lab.Mouth + new Vector3(-90, 9, -5), Vector3.right * 38); suitYaw = 88; } continue; } if (LabBusy) { goalSince = now; continue; }
+                    if (Lab.Down) { hand.Up = !g.StartsWith("Meet") && Mathf.Repeat(now, 1) < 0.5f; if (g.StartsWith("Ines has") || g.StartsWith("Meet")) LeaveSuit(); continue; }
+                    if (g.StartsWith("Ines has") || g.StartsWith("Meet") || g == "Fly into the tunnel, or set down on the drive") { f.Throw(Lab.Mouth + new Vector3(-90, 9, -5), Vector3.right * 38); suitYaw = 88; hand = new SuitFlight.Hands { Yaw = 88, Rim = true, Stick = Vector2.up }; yield return Go(4, () => LabBusy); continue; }
+                    if (g.StartsWith("Climb") || g.StartsWith("Up again")) { hand.Rim = f.Heat < 0.93f; hand.Stick = Vector2.up; hand.Pitch = Mathf.MoveTowards(suitTilt, 62, 3); hand.Yaw = suitYaw + 0.7f; if (f.Now == SuitFlight.Way.Stand) hand.Up = true; continue; }
+                    if (g.StartsWith("Dive past")) { hand.Rim = true; hand.Stick = Vector2.up; hand.Pitch = Mathf.MoveTowards(suitTilt, f.Pos.y > 130 ? -76 : 50, 4); if (f.Speed > 120 && seen.Add("diving")) { yield return Still("diving"); SuitView(true); yield return Go(0.2f); yield return Still("diving-helmet"); SuitView(false); } continue; }
+                    if (g == "Hold the arrow and push it back up") { hand.Up = f.Heat < 0.95f; if (Mathf.Abs(bar - 0.45f) < 0.02f && seen.Add("pushing")) yield return Still("pushing-the-bus"); continue; } if (g == "Push the stick into it") { hand.Stick = Vector2.up; if (railV < 14 && seen.Add("train")) { yield return Still("holding-the-train"); SuitView(true); yield return Go(0.2f); yield return Still("holding-the-train-helmet"); SuitView(false); } continue; }
+                    if (g == "Stop it") { hounded += Time.deltaTime; hand.Yaw = suitYaw; if (hounded > 6 && seen.Add("hound")) yield return Still("the-hound"); if (hounded > 8) houndHp = Mathf.Min(houndHp, HoundWhole * 0.5f); if (hounded > 14 && hound != null && houndNow != HoundIs.Dead) HoundDies(hound.Middle); if (hounded < 14) { suitHull = 100; } continue; }
+                    if (goalAt == null) { if (f.Now == SuitFlight.Way.Stand && f.Pos.y < 1) goalSince = Mathf.Max(goalSince, now - 90); continue; }
+
+                    var to = goalAt.Value; bool rings = g.StartsWith("Ring "), bus = g.EndsWith("the bus") || g == "Get back under it", under = bus || g.StartsWith("Get under the cradle"), train = g.StartsWith("Get in front"), land = g.Contains("street") || g.StartsWith("They're all") || g.StartsWith("The ranger") || g.StartsWith("Silver Bay");
+                    if (bus) { to += Vector3.down * 2.2f; var via = edge + off * 15; via.y = to.y; if (Vector3.Dot(f.Pos - edge, off) < 3 || Mathf.Abs(f.Pos.y - to.y) > 3) to = via; } if (rings) to += Vector3.down; if (train) to = new Vector3(railNose - 3, 1.5f, PocketPet.Town.RailZ); if (g == "Get them off the roof") to += Vector3.down * 0.9f; if (g.StartsWith("Dive for home")) rings = true;
+                    var gap = to - f.Pos; float flat = Flat(gap).magnitude; hand.Yaw = flat > 1.2f ? Quaternion.LookRotation(Flat(gap)).eulerAngles.y : suitYaw; if (f.Now == SuitFlight.Way.Stand && !(land && flat < 5)) { hand.Up = true; continue; }
+                    if (rings) { hand.Rim = true; hand.Stick = Vector2.up; hand.Pitch = Mathf.Atan2(gap.y, flat) * Mathf.Rad2Deg; continue; }
+                    if (flat > 46) { float high = flat > 120 ? Mathf.Max(to.y + 20, 128) : Mathf.Max(to.y + 6, flat * 0.8f); hand.Rim = f.Heat < 0.93f && !(wingHeld != null && f.Speed > 45); hand.Stick = Vector2.up; hand.Pitch = Mathf.Clamp((high - f.Pos.y) * 1.4f, -46, 58); if (f.Now == SuitFlight.Way.Hover && f.Pos.y < high - 30 && flat < 200) { hand.Rim = false; hand.Stick = Vector2.zero; hand.Up = true; } continue; }
+                    if (land) { hand.Stick = new Vector2(0, Mathf.Clamp(flat / 12, 0, 1)); hand.Down = flat < 6 || f.Pos.y > to.y + 30 && flat < 20; if (flat < 1) hand.Stick = Vector2.zero; continue; }
+                    hand.Stick = Mathf.Abs(gap.y) > 5 && flat > 6 && !train ? Vector2.zero : new Vector2(0, flat > 0.5f ? Mathf.Clamp(flat / 9, 0.14f, 1) : 0); hand.Up = gap.y > 0.7f; hand.Down = gap.y < -0.7f && !(under && flat < 3 && gap.y > -1);
+                }
+                Check($"{WingOf(m).Name} finished", !WingsOn && Save.suits.next == m + 1, $"next {Save.suits.next}, {Time.time - from:0} s"); if (WingsOn) StopWing(); Save.suits.next = m + 1; if (m >= 12 && !Save.suits.built.Contains(2)) { if (m == 13) Save.suits.built.Add(2); } Check("  everything's put away after it", wingRoot == null && railRush == 0 && !suitPinned); yield return Still("after-" + m);
+                if (suitOn && suitFly.Pos.y > 2) { suitHull = 100; } suitFly.Heat = 0.2f;
+            }
+            Check("won them without losing one", lost == 0, lost + " lost"); Blind(false); suitHands = null; Note($"memory {before:0.00} GB before, {top:0.00} at most, {PerfLog.UsedGb:0.00} now");
+
+            // The paint, on the suit in its case.
+            if (suitOn) { LeaveSuitNow(suitFly.Pos, suitFly.Yaw); yield return Go(0.5f); } { var d = Manor.At(4, -74); You.Place(new Vector3(d.x, 0, d.z), 0); Rig.Snap(); float w = Time.realtimeSinceStartup; while ((labRoom == null || !labRoom.Ready) && Time.realtimeSinceStartup - w < 90) yield return null; Lab.Put(Lab.Level.Below, d); SuitAway(); suitMade = false; yield return Go(2.5f); Check("both suits in their cases", suit != null && labRack.Count(s => s != null) == 1); You.transform.rotation = Quaternion.identity; Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; Rig.Yaw = 0; Rig.Snap(); yield return Go(0.6f); yield return Still("the-cases"); }
+            if (suit != null) { OpenSpray(); yield return Go(0.8f); yield return Still("paint-dial"); SprayColor("Plate", "The plates"); yield return Go(0.8f); yield return Still("paint-as-built"); foreach (var (zone, hex) in new[] { ("Plate", "#1F4B38"), ("Trim", "#D8B27A"), ("Metal", "#C8743A") }) { Save.suits.paints.Add(SuitIs + "|" + zone + "|" + hex); } SprayDone(); foreach (var z in Suit.Zones) Suit.Spray(SuitIs, z); SprayColor("Trim", "The dark parts"); yield return Go(1.2f); yield return Still("painted"); SprayDone(); Save.suits.paints.Clear(); foreach (var z in Suit.Zones) Suit.Spray(SuitIs, z); }
+            Application.logMessageReceived -= hook; Check("no errors", errors.Count == 0, errors.Count == 0 ? "" : errors.Count + "\n" + string.Join("\n", errors)); Note(failed == 0 ? "ALL PASSED" : failed + " FAILED");
+        }
+    }
+}
