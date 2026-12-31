@@ -79,8 +79,8 @@ PASS  a horse can stand there  ((-4071, 7098))
       part 1 done in 29 s
       sent back (1) in part 2, "Take the gate. Let him hear it"
 PASS  back at the checkpoint  (hp 100, 0 m off)
-      part 2 done in 14 s
-PASS  Whiteout can be played through  (medals 14, 1 sent back, 62 s, 10 pictures)
+      part 2 done in 16 s
+PASS  Whiteout can be played through  (medals 14, 1 sent back, 65 s, 14 pictures)
 PASS  nothing of yours is touched  ($600 and $48000)
 PASS  a finished one can be played again  ()
 PASS  and put down again  ()
