@@ -1,24 +1,16 @@
 west7: reading the shapes; fences 0 m, walls cut to their outline: 0
-west7: 139813 shapes, 114793k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+west7: 139750 shapes, 114737k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 277 s
-  edges tried: 85059 on foot, 85059 by car
-FAIL  west7, on foot: 2 spots, about 1 m, where nothing you can see stops you
-  0.5 m at (13544.8, -10932.8), x 13545..13545 z -10933..-10933, by box [13544.7,-10933.1 3.0x0.7]
-  0.5 m at (13554.8, -10032.8), x 13555..13555 z -10033..-10033, by box [13554.7,-10033.1 3.0x0.7]
+  rules known after 412 s
+  edges tried: 85027 on foot, 85027 by car
+PASS  west7, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 2 pieces over 300 m2
     7771950 m2, x 13400..16360 z -12280..-8200, one spot (13814, -12280)
     1210793 m2, x 13400..14490 z -12280..-9271, one spot (13400, -12280)
-FAIL  west7, by car: 2 spots, about 1 m, where nothing you can see stops you
-  0.5 m at (13544.8, -10932.8), x 13545..13545 z -10933..-10933, by box [13544.7,-10933.1 3.0x0.7]
-  0.5 m at (13554.8, -10032.8), x 13555..13555 z -10033..-10033, by box [13554.7,-10033.1 3.0x0.7]
+PASS  west7, by car: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 2 pieces over 300 m2
     7771950 m2, x 13400..16360 z -12280..-8200, one spot (13814, -12280)
     1210793 m2, x 13400..14490 z -12280..-9271, one spot (13400, -12280)
 PASS  west7, rails and center barriers: 0 stretches you can't see
-  picture 2100: foot spot 1
-  picture 2101: foot spot 2
-  picture 2102: car spot 1
-  picture 2103: car spot 2
-4 FAILED
+ALL PASS
 done
