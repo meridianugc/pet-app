@@ -49,6 +49,7 @@ namespace PocketPet
             if (Town == null || worldRoot == null) return;
             var at = InCar && MyCar != null ? MyCar.transform.position : You.transform.position; var H = Town.WorldHall;
             float far = Abroad.Here != null || Inside ? 9999 : Mathf.Max(Mathf.Abs(at.x - H.center.x) - H.width / 2, Mathf.Abs(at.z - H.center.y) - H.height / 2);
+            Town.WorldBlinds(Rig.Cam.transform.position);
             if (far > 240) { if (worldOut > 0 || worldHost != null || worldLoad != null) ClearWorld(); return; }
             WorldSolids(); WireWorldLift();
 
@@ -381,7 +382,7 @@ namespace PocketPet
             IEnumerator Settle(float most) { float until = Time.realtimeSinceStartup + most; yield return null; yield return null; int calm = 0; while (Time.realtimeSinceStartup < until && calm < 12) { calm = worldLoad == null && Town.WorldPlace.Up ? calm + 1 : 0; yield return null; } }
             // What one drawn picture costs from where the camera stands. The limit inside a hall is 3.0 M triangles and 5,000 draws.
             using var drawn = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count"); using var corners = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
-            IEnumerator Count(string what) { bool was = Rig.Cam.enabled; Rig.Cam.enabled = true; for (int i = 0; i < 5; i++) yield return null; long d = drawn.LastValue, c = corners.LastValue; Rig.Cam.enabled = was; Note($"{(d > 0 && c > 0 && d <= 5000 && c <= 3000000 ? "ok   " : "OVER ")} {what}: draws {d}, triangles {c / 1000}k"); }
+            IEnumerator Count(string what) { bool was = Rig.Cam.enabled; Rig.Cam.enabled = false; for (int i = 0; i < 240; i++) yield return null; Rig.Cam.enabled = true; for (int i = 0; i < 5; i++) yield return null; long d = drawn.LastValue, c = corners.LastValue; Rig.Cam.enabled = was; Note($"{(d > 0 && c > 0 && d <= 5000 && c <= 3000000 ? "ok   " : "OVER ")} {what}: draws {d}, triangles {c / 1000}k, {Town.WorldHidden} pieces of town not drawn"); }
             Note("before: " + PerfLog.UsedGb.ToString("0.000") + " GB, vehicles " + Car.BrandCount);
             You.Place(new Vector3(-188, 0, 48), 270); yield return Settle(40); Note("lobby up: " + PerfLog.UsedGb.ToString("0.000") + " GB, out " + worldOut);
 

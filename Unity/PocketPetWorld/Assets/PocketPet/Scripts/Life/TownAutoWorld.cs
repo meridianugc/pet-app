@@ -72,6 +72,83 @@ namespace PocketPet
         public readonly List<Light> WorldLights = new List<Light>();
         public Place WorldPlace;
 
+        // ---------- What the walls hide ----------
+
+        readonly Dictionary<Renderer, Bounds> worldHid = new Dictionary<Renderer, Bounds>();
+        readonly List<MeshRenderer> worldPart = new List<MeshRenderer>(); readonly List<Renderer> worldBack = new List<Renderer>();
+        int worldTurn; Vector3 worldSeen = new Vector3(1e6f, 0, 0);
+        public int WorldHidden => worldHid.Count;
+
+        /// Standing in the concourse or a hall, the town outside only shows through the strip of high windows, the skylight and
+        /// the opening to the lobby. What can't be seen through any of them isn't drawn. Goes round the town a piece a frame.
+        public void WorldBlinds(Vector3 eye)
+        {
+            var H = WorldHall;
+            bool inside = eye.x < WorldLobby - 2 && eye.x > H.xMin + 0.5f && eye.z > H.yMin + 0.5f && eye.z < H.yMax - 0.5f && eye.y > 0 && eye.y < WorldTop - 0.5f && WorldPlace != null && WorldPlace.Up;
+            if (!inside)
+            {
+                if (worldHid.Count == 0) return;
+                foreach (var r in worldHid.Keys) if (r != null) r.forceRenderingOff = false;
+                worldHid.Clear(); worldSeen = new Vector3(1e6f, 0, 0); return;
+            }
+            // Moved: whatever comes into view shows at once.
+            if ((eye - worldSeen).sqrMagnitude > 0.8f * 0.8f)
+            {
+                worldSeen = eye; worldBack.Clear();
+                foreach (var (r, b) in worldHid) if (r == null || !WorldUnseen(b, eye)) worldBack.Add(r);
+                foreach (var r in worldBack) { if (r != null) r.forceRenderingOff = false; worldHid.Remove(r); }
+            }
+            for (int n = 0, left = Mathf.Min(root.childCount, 60); n < 400 && left > 0; left--)
+            {
+                worldTurn = (worldTurn + 1) % root.childCount; root.GetChild(worldTurn).GetComponentsInChildren(false, worldPart); n += worldPart.Count + 4;
+                foreach (var r in worldPart)
+                {
+                    bool mine = worldHid.ContainsKey(r); if (r.forceRenderingOff && !mine) continue;       // somebody else's
+                    var b = r.bounds; bool hide = Mathf.Max(b.min.x - H.xMax, H.xMin - b.max.x, Mathf.Max(b.min.z - H.yMax, H.yMin - b.max.z)) > 40 && WorldUnseen(b, eye);
+                    if (hide) { worldHid[r] = b; r.forceRenderingOff = true; } else if (mine) { worldHid.Remove(r); r.forceRenderingOff = false; }
+                }
+            }
+            worldPart.Clear();
+        }
+
+        /// From here and from a step to every side of here.
+        static bool WorldUnseen(Bounds b, Vector3 eye)
+        {
+            var H = WorldHall; const float Step = 1.6f;
+            for (int i = 0; i < 5; i++)
+            {
+                var e = eye; if (i == 1) e.x -= Step; else if (i == 2) e.x += Step; else if (i == 3) e.z -= Step; else if (i == 4) e.z += Step;
+                e.x = Mathf.Clamp(e.x, H.xMin + 0.4f, WorldLobby - 0.4f); e.z = Mathf.Clamp(e.z, H.yMin + 0.45f, H.yMax - 0.45f);
+                if (WorldInView(b, e)) return false;
+            }
+            return true;
+        }
+
+        /// Is there a straight line from e to any part of b through glass? t is how far along that line the glass is. Never says no by mistake.
+        static bool WorldInView(Bounds b, Vector3 e)
+        {
+            const float Sill = 5.2f; var H = WorldHall; float up = Mathf.Max(b.max.y - e.y, 0), z0 = WorldMidZ - WorldAisle - 0.5f, z1 = WorldMidZ + WorldAisle + 0.5f;
+            // Past this much of the way the line has left by the end of the building.
+            float end = b.min.x > WorldLobby ? (WorldLobby - e.x) / (b.min.x - e.x) : b.max.x < H.xMin ? (H.xMin - e.x) / (b.max.x - e.x) : 1;
+            // The high windows, south and north.
+            if (b.min.z < H.yMin) { float g = e.z - H.yMin, most = g / (e.z - Mathf.Min(b.max.z, H.yMin)), least = g / (e.z - b.min.z); if (least <= end && e.y + Mathf.Min(most, end) * up > Sill) return true; }
+            if (b.max.z > H.yMax) { float g = H.yMax - e.z, most = g / (Mathf.Max(b.min.z, H.yMax) - e.z), least = g / (b.max.z - e.z); if (least <= end && e.y + Mathf.Min(most, end) * up > Sill) return true; }
+            // Out through the lobby.
+            if (b.max.x > WorldLobby)
+            {
+                float g = WorldLobby - e.x, ta = g / (Mathf.Max(b.min.x, WorldLobby) - e.x), tb = g / (b.max.x - e.x), a = b.min.z - e.z, c = b.max.z - e.z;
+                if (e.z + Mathf.Min(Mathf.Min(ta * a, tb * a), Mathf.Min(ta * c, tb * c)) < z1 && e.z + Mathf.Max(Mathf.Max(ta * a, tb * a), Mathf.Max(ta * c, tb * c)) > z0) return true;
+            }
+            // Up through the skylight: high enough by the time the line leaves the concourse again.
+            if (b.max.y > WorldTop)
+            {
+                float roof = (WorldTop - e.y) / up; if (roof > end) return false;
+                float Leaves(float z) { float d = z - e.z; if (Mathf.Abs(d) < 0.01f) return e.z > z0 && e.z < z1 ? 1 : -1; float edge = ((d > 0 ? z1 : z0) - e.z) / d; return edge < 0 ? -1 : edge; }
+                if (Mathf.Max(Leaves(b.min.z), Leaves(b.max.z), Leaves(Mathf.Clamp(e.z, b.min.z, b.max.z)), Leaves(Mathf.Clamp(z0, b.min.z, b.max.z)), Leaves(Mathf.Clamp(z1, b.min.z, b.max.z))) >= roof) return true;
+            }
+            return false;
+        }
+
         void AutoWorldRoads()
         {
             Roads.Add(new Road { Name = "Auto World Drive", Horizontal = true, At = WorldMidZ, From = -186, To = LoopW, Width = 10 });
