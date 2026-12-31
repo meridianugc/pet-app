@@ -93,7 +93,7 @@ namespace PocketPet
                 Time.timeScale = 1; yield return new WaitForSecondsRealtime(10); Time.timeScale = 0;
                 foreach (int looks in new[] { 1, 4 })
                 {
-                    asset.msaaSampleCount = looks;
+                    asset.msaaSampleCount = looks; OnePass.Keep = System.IO.Path.Combine(folder, shot + "-" + view + "-" + looks + "-looks-check");
                     yield return OnePass.Check(line => report += view + ": " + line + "\n");
                     foreach (var way in new[] { OnePass.Way.Apart, OnePass.Way.Together }) { OnePass.Now = way; yield return snap(shot + "-" + view + "-" + looks + "-looks-" + way, 1); }
                 }
@@ -103,7 +103,7 @@ namespace PocketPet
                 var going = StartCoroutine(Slide()); yield return snap(shot + "-" + view + "-moving", 0.5f); StopCoroutine(going);
                 shot++;
             }
-            asset.msaaSampleCount = 1; sharpPin = 0; Time.timeScale = 1;
+            OnePass.Keep = null; asset.msaaSampleCount = 1; sharpPin = 0; Time.timeScale = 1;
             Debug.Log("[PocketPet] ONEPASS\n" + report); System.IO.File.WriteAllText(System.IO.Path.Combine(folder, "onepass-report.txt"), report);
         }
     }
