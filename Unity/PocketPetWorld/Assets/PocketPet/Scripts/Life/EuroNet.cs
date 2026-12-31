@@ -53,6 +53,7 @@ namespace PocketPet
             City("Zermatt", "Zermatt", "ZERMATT", "zermatt", "Switzerland", 7.75f, 46.02f);
             City("Zurich", "Zürich Hauptbahnhof", "ZÜRICH HB", "zurich", "Switzerland", 8.54f, 47.38f);
             City("Vienna", "Wien Hauptbahnhof", "WIEN HBF", "vienna", "Austria", 16.37f, 48.21f);
+            City("Salzburg", "Salzburg Hauptbahnhof", "SALZBURG HBF", "salzburg", "Austria", 13.05f, 47.80f);
             // The looks are named from A to B.
             Run("Rome", "Venice", 192, 54, "hills", "plain");
             Run("Rome", "Florence", 76, 39, "hills");
@@ -104,6 +105,10 @@ namespace PocketPet
             Run("Zermatt", "Milan", 200, 72, "peaks", "tunnel", "plain");        // through the Simplon
             Run("Chamonix", "Zermatt", 205, 58, "peaks", "hills", "peaks");      // two valleys and a change in Martigny
             Run("Munich", "Vienna", 240, 78, "plain", "hills", "hills");       // through Salzburg, past the lakes
+            Run("Munich", "Salzburg", 98, 38, "plain", "hills", "peaks");     // along the edge of the Alps
+            Run("Vienna", "Salzburg", 145, 54, "hills", "plain", "hills");    // the fast one, 2 h 25
+            Run("Zurich", "Salzburg", 325, 78, "hills", "tunnel", "peaks");   // over the Arlberg and through Innsbruck
+            Run("Venice", "Salzburg", 390, 66, "plain", "peaks", "tunnel", "peaks");   // the Tauern line
             Run("Zurich", "Vienna", 470, 104, "hills", "tunnel", "peaks", "hills");   // over the Arlberg
             Run("Venice", "Vienna", 660, 96, "plain", "tunnel", "peaks");      // the night train through the Semmering
             Run("Munich", "Zurich", 213, 56, "plain", "hills", "coast");         // along the lake at Bregenz

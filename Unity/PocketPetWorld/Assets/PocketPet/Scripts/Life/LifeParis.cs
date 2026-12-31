@@ -70,7 +70,7 @@ namespace PocketPet
             }
             // Waiting. It comes to the end you're at, while you're still a way off.
             if (Flat(me - l.Gate(me.y > l.Mid)).sqrMagnitude > half * half) return;
-            bool high = me.y > l.Mid; float want = high ? l.High : l.Low; if (l.Low > 1 && me.y < l.Low - 5) return;
+            bool high = me.y > l.Mid; float want = high ? l.High : l.Low; if (!l.Rack && l.Low > 1 && me.y < l.Low - 5) return;
             var gate = l.Gate(high); float far = Flat(me - gate).magnitude; if (Mathf.Abs(me.y - gate.y) > 2) return;
             if (!l.Armed) { if (far > 2.2f) l.Armed = true; return; }
             if (l.Rack && Mathf.Abs(l.Y - want) > 130) l.Y = want + (high ? -130 : 130); if (Mathf.Abs(l.Y - want) > 0.001f) { l.Y = Mathf.MoveTowards(l.Y, want, l.Pace * 1.6f * dt); Place(l); return; }
@@ -78,7 +78,7 @@ namespace PocketPet
             if (Speed == 0) SetSpeed(1); gunOut = false; Go(l, me, l.At(l.Y), false);
         }
 
-        static void Go(TowerLift l, Vector3 from, Vector3 to, bool outOf) { l.Glide = 0; l.Out = outOf; from.y = to.y; l.From = from; l.To = to; }
+        static void Go(TowerLift l, Vector3 from, Vector3 to, bool outOf) { l.Glide = 0; l.Out = outOf; if (!l.Rack) from.y = to.y; l.From = from; l.To = to; }
 
         static void Floor(TowerLift l) { var c = l.Cab.position; l.Floor.Y = (l.Rack ? c.y : l.Y) + 0.02f; l.Floor.Area = new Rect(c.x - 0.95f, c.z - 0.95f, 1.9f, 1.9f); }
     }

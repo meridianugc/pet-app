@@ -88,7 +88,7 @@ namespace PocketPet
         {
             int n = 2470; foreach (var p in city.Parties)
             {
-                float hour = 23.5f; while (!p.Open(Save.day % 7, hour) && hour > 0) hour -= 1; Save.minute = Mathf.RoundToInt(hour * 60); test(p.Name + " is open at " + hour, p.Open(Save.day % 7, hour)); Hud.Root.gameObject.SetActive(true); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; You.ResetAll();
+                float hour = 23.5f; for (int d = 0; d < 7; d++) { hour = 23.5f; while (!p.Open(Save.day % 7, hour) && hour > 0) hour -= 1; if (hour > 0) break; Save.day++; }      // some are open one morning a week Save.minute = Mathf.RoundToInt(hour * 60); test(p.Name + " is open at " + hour, p.Open(Save.day % 7, hour)); Hud.Root.gameObject.SetActive(true); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; You.ResetAll();
                 var at = p.Mid; var back = p.Mid - p.Stage; back.y = 0; at += back.normalized * (Mathf.Abs(back.normalized.z) > 0.5f ? p.D : p.W) * 0.9f; You.Place(at, Mathf.Atan2(-back.x, -back.z) * Mathf.Rad2Deg); Abroad.Stream(at, true); Rig.Snap(); int want = p.People + (p.Seats ? p.Chairs.Count : 0); float t = 0; while (t < 60 && (party != p || partyFolk.Count < want)) { t += Time.deltaTime; yield return null; }
                 test($"{p.Name}: {partyFolk.Count} people after {t:0} s, {partyLights.Count} lights", party == p && partyFolk.Count >= want && partyLights.Count > 0); t = 0; while (t < 4) { t += Time.deltaTime; yield return null; } test(p.Name + ": you move to the beat", partyDance); yield return snap(n++ + "-party", 0.2f); t = 0; while (t < 14) { t += Time.deltaTime; yield return null; } yield return snap(n++ + "-party-later", 0.2f);
             }

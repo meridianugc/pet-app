@@ -129,6 +129,15 @@ namespace PocketPet
             new EuroHome { Key = "weingut", Name = "Weinhof Prillinger", Land = "vienna", Where = "Vienna, in the wine village", What = "Vintner's house under the vineyards", Price = 3600000, Style = "austrian", No = 2,
                 About = "Two hundred years of wine have soaked into the cellar walls, and the cellar goes a lot further into the hill than it says on the plan. The last tram stops at the gate.",
                 Buy = "How far does the cellar go?", Night = "Crickets, and somebody singing down the lane...", Morning = "Servus! There's mist in the vines.", Dish = "Roast pork with dumplings", DishLine = "Score the skin, salt it, and don't open that oven.", Party = "Hang out the green branch · $60", PartyLine = "They sang about dying. Everybody was very happy." },
+            new EuroHome { Key = "getreideflat", Name = "Haus zum Goldenen Horn", Land = "salzburg", Where = "Salzburg, under the iron signs", What = "Attic over the lane of iron signs", Price = 2900000, Style = "austrian", No = 3,
+                About = "Six floors of crooked stairs, and a piano on the fourth that was too big to get out again in 1788. Three houses down, a small boy was already writing symphonies.",
+                Buy = "The piano stays? Then I'll take it.", Night = "Eleven bells, none of them quite agreeing...", Morning = "Servus! It's raining. It's Salzburg. That's how it's done.", Dish = "Fry pancakes for the soup", DishLine = "Thin as paper, cut in ribbons, straight into the broth.", Party = "Give a house concert · $60", PartyLine = "The neighbor played the spoons. In four-part harmony." },
+            new EuroHome { Key = "weiherschloss", Name = "Schloss Weiher", Land = "salzburg", Where = "Salzburg, on the pond below the mountain", What = "Rococo palace on its own lake", Price = 24500000, Style = "austrian", No = 4,
+                About = "An archbishop built it and only his heart stayed here, in a silver box in the chapel. The stone sea horses have been about to jump in for three hundred years.",
+                Buy = "Do the sea horses come with it?", Night = "Frogs, and the mountain upside down in the water...", Morning = "Good morning! The swans are waiting. They're not patient.", Dish = "Whip up three peaks of sweet soufflé", DishLine = "Egg white, sugar, and don't you dare open the oven.", Party = "Give a lakeside ball · $60", PartyLine = "Somebody sang on the terrace. Seven children joined in." },
+            new EuroHome { Key = "gaisberghof", Name = "Gaisberghof", Land = "salzburg", Where = "Salzburg, on top of the Gaisberg", What = "Farmhouse above the clouds", Price = 4700000, Style = "austrian", No = 5,
+                About = "In November the whole city drowns in fog and this place sits in the sun like an island. The farmer flew paragliders off the end of the meadow until his knees gave out.",
+                Buy = "Who feeds the cows?", Night = "A whole city of lights, far down...", Morning = "Servus! There's a sea of clouds, and you live on the beach.", Dish = "Make cheese dumplings", DishLine = "Old cheese, older bread, and a very hot pan.", Party = "Light a midsummer fire · $60", PartyLine = "Fires on every mountain, one after the other. Ours was the biggest." },
             new EuroHome { Key = "hornchalet", Name = "Chalet Hörnli", Land = "zermatt", Where = "Zermatt, above the roofs", What = "Chalet with the Matterhorn in the window", Price = 14800000, Style = "swiss", No = 2,
                 About = "A climber built it so he could look at the mountain he never got up. He looked for forty years and said it was better that way. The hot tub is newer.",
                 Buy = "I'll take the mountain too.", Night = "Snow sliding off the roof, very slowly...", Morning = "Grüezi! The top's gone pink. Quick, look.", Dish = "Melt half a raclette wheel", DishLine = "Scrape. Eat. Scrape. There's no other step.", Party = "Fondue and the hot tub · $60", PartyLine = "Nobody could find their socks. It was minus twelve." },
@@ -396,6 +405,16 @@ namespace PocketPet
                 {
                     new Dish { Name = "A melange and the newspaper", Cost = 7, Minutes = 60, Main = Need.Fun, Gain = 26, Also = Need.Energy, Too = 18, Sit = true, Line = "One coffee buys you the table until evening. Take your time." },
                     new Dish { Name = "Chocolate cake with cream", Cost = 9, Minutes = 25, Gain = 40, Too = 28, Sit = true, Line = "Two shops have been in court over who made it first. Ours is better.", Done = "The case continues." },
+                },
+                ["nockerl"] = new[]
+                {
+                    new Dish { Name = "Salzburger Nockerl, three peaks", Cost = 18, Minutes = 35, Gain = 62, Too = 34, Also = Need.Fun, Sit = true, Line = "One for each mountain, with snow on top. Eat fast, they sink.", Done = "The Gaisberg went first." },
+                    new Dish { Name = "Marzipan, nougat and dark chocolate, a dozen", Cost = 14, Minutes = 6, Gain = 26, Too = 24, Also = Need.Fun, Sit = false, Line = "Rolled by hand on a little stick. The ones in gold foil are from the airport." },
+                },
+                ["bosna"] = new[]
+                {
+                    new Dish { Name = "Bosna with everything", Cost = 6, Minutes = 8, Gain = 52, Too = 14, Sit = false, Line = "Two sausages, onions, parsley, and a curry powder we don't talk about." },
+                    new Dish { Name = "Small Bosna, extra onions", Cost = 5, Minutes = 6, Gain = 38, Too = 10, Sit = false, Line = "Invented in this passage in 1950. The queue's been here since.", Done = "You'll smell of it until Tuesday. Worth it." },
                 },
                 ["wurstel"] = new[]
                 {
