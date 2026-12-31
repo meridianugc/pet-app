@@ -41,7 +41,7 @@ namespace PocketPet
                 && Mathf.Abs(Mathf.DeltaAngle(Quaternion.LookRotation(You.Heading).eulerAngles.y, ladderNear.Yaw)) < 28
                 && Flat(ladderNear.A - me).magnitude < 0.45f && !DoorBeside(me);
             // A long stair starts by itself when you walk toward it, from either end.
-            if (!into && ladderNear != null && (ladderNear.Next != null || ladderNear.Prev != null) && You.Moving && !You.OnPath && You.Current == null) { var way = Flat(ladderUp ? ladderNear.B - ladderNear.A : ladderNear.A - ladderNear.B).normalized; into = Vector3.Dot(You.Heading.normalized, way) > 0.6f; }
+            if (!into && ladderNear != null && (ladderNear.Walk || ladderNear.Next != null || ladderNear.Prev != null) && You.Moving && !You.OnPath && You.Current == null) { var way = Flat(ladderUp ? ladderNear.B - ladderNear.A : ladderNear.A - ladderNear.B).normalized; into = Vector3.Dot(You.Heading.normalized, way) > 0.6f; }
             ladderPush = into ? ladderPush + Time.deltaTime : 0;
             if (ladderPush > (ladderNear != null && ladderNear.Stairs ? 0.1f : 0.25f)) GetOn(ladderNear, ladderUp);
         }
