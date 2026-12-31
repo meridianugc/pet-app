@@ -1,4 +1,39 @@
-land and horizon: 21.1 s, 2081 MB held
-2500-us40-climb: draws 663, triangles 476752, 2043 MB held, 359 pieces up (4.0 s)
-2501-chain-law: draws 791, triangles 986691, 1935 MB held, 367 pieces up (1.1 s)
-ERROR IndexOutOfRangeException: Index was outside the bounds of the array.  @ PocketPet.Town.Fir (PocketPet.Kit green, PocketPet.Kit white, UnityEngine.Vector3 at, System.Single tall, System.Single wide, System.Int32 seed, System.Int32 whorls, System.Single snow, System.Boolean plain) (at <d881db3aba5446818dc73d07bfb4d717>:0)
+land and horizon: 19.5 s, 2259 MB held
+2500-us40-climb: draws 531, triangles 488548, 2289 MB held, 201 pieces up (4.2 s)
+2501-chain-law: draws 677, triangles 773780, 2085 MB held, 210 pieces up (1.2 s)
+2502-into-steamboat: draws 1746, triangles 1019337, 2142 MB held, 303 pieces up (14.6 s)
+2503-lincoln-ave: draws 2409, triangles 1317663, 2292 MB held, 397 pieces up (5.6 s)
+2504-lincoln-close: draws 2227, triangles 1292444, 2278 MB held, 407 pieces up (1.1 s)
+2505-lincoln-other-side: draws 2012, triangles 1203849, 2263 MB held, 397 pieces up (1.4 s)
+2506-courthouse: draws 2197, triangles 1272019, 2226 MB held, 396 pieces up (1.2 s)
+2507-lincoln-to-howelsen: draws 2159, triangles 1569337, 2300 MB held, 396 pieces up (2.0 s)
+2508-yampa-street: draws 1958, triangles 1012229, 2255 MB held, 395 pieces up (0.1 s)
+2509-howelsen-bridge: draws 799, triangles 767301, 2228 MB held, 386 pieces up (0.2 s)
+2510-river: draws 1814, triangles 920230, 2268 MB held, 389 pieces up (0.4 s)
+2511-oak-street: draws 3045, triangles 1545240, 2394 MB held, 394 pieces up (1.6 s)
+2512-pine-homes: draws 1792, triangles 1152948, 2382 MB held, 402 pieces up (0.4 s)
+2513-home-close: draws 552, triangles 581710, 2334 MB held, 393 pieces up (1.7 s)
+2514-ski-jumps: draws 731, triangles 925993, 2315 MB held, 369 pieces up (1.1 s)
+2515-jumps-above: draws 491, triangles 1123916, 2307 MB held, 324 pieces up (1.1 s)
+2516-howelsen-lodge: draws 693, triangles 1120784, 2315 MB held, 334 pieces up (0.6 s)
+2517-howelsen-chair: draws 832, triangles 1098890, 2294 MB held, 325 pieces up (0.1 s)
+2518-steamboat-above: draws 1924, triangles 879971, 2294 MB held, 312 pieces up (1.3 s)
+2519-lincoln-night: draws 3090, triangles 1716266, 2400 MB held, 391 pieces up (2.5 s)
+PASS  walk Lincoln Avenue: 60 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
+PASS  walk over the Howelsen bridge: 105 m, 0 blocked steps, biggest step up or down 0.16 m, ends at height 18.0
+PASS  walk up Howelsen Hill: 76 m, 0 blocked steps, biggest step up or down 0.16 m, ends at height 32.1
+PASS  map spot Steamboat Springs
+PASS  map spot Routt County Courthouse
+PASS  map spot Howelsen Hill
+PASS  map spot Pump & Go, Steamboat Springs
+PASS  Antelope Drugs: 14.2 square metres to walk in
+PASS  Yampa River Tap: 5.7 square metres to walk in
+PASS  Silver Screen Video: 15.5 square metres to walk in
+PASS  Routt County Tack: 15.7 square metres to walk in
+PASS  Winona's Cinnamon Rolls: 13.4 square metres to walk in
+PASS  F. M. Bright & Sons: 15.7 square metres to walk in
+PASS  Off the Trail Books: 12.6 square metres to walk in
+PASS  Champagne Powder Skis: 15.1 square metres to walk in
+PASS  Ski Town Drug: 14.3 square metres to walk in
+PASS  0 of 11054 shapes missing 
+no errors
