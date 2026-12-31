@@ -1,6 +1,2 @@
-westla
-westlots
-westcity
-westlook
-weststeps
-# [alongside] weight after lighter shadows
+westmountains2
+# [alongside] springs and falls
