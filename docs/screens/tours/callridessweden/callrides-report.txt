@@ -1,5 +1,5 @@
 82 fine, 0 wrong
-ok     a car finds a way to every spot: 386 spots, 162 by street, 224 over open ground, 0 with none; slowest search 66 ms at (-2430.00, 0.00, -22270.00) Sjöskogen
+ok     a car finds a way to every spot: 386 spots, 162 by street, 224 over open ground, 0 with none; slowest search 60 ms at (-2940.00, 0.00, -22270.00) Sjöskogen
 ok     car to arrivals: Wagon stopped 14 m away after 92 m and 8 s, 0.0 m above you, biggest step 0.00, in a wall 0, off the ground 0.00
 ok       got in
 ok       got out
