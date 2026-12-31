@@ -1,18 +1,18 @@
 PASS  Harrow offers it
 PASS  in the plane, by yourself  (3 stashes, 5 men on roofs)
 PASS  three stashes and men on the roofs
-PASS  down in the city on your own feet  (64.6, 0.0, 91.9)
+PASS  down in the city on your own feet  (51.1, 0.0, 81.0)
 PASS  your gun's out
 PASS  somebody up there can see the street
 PASS  you see the glass first  (100)
-PASS  then he fires  (health 54)
+PASS  then he fires  (health 35)
 PASS  and you can get him  (24 m, up 7)
 PASS  two shots from one spot, and they've got it
 PASS  you live if you move  (100)
-PASS  the money's yours to carry  ($1900)
-PASS  the money's yours to carry  ($6700)
-PASS  the money's yours to carry  ($12400)
-PASS  out by the south gate with it  ($12400)
+PASS  the money's yours to carry  ($2200)
+PASS  the money's yours to carry  ($7600)
+PASS  the money's yours to carry  ($10600)
+PASS  out by the south gate with it  ($10600)
 PASS  home again where you left from  ((0.00, 0.00, 0.00))
 PASS  nothing left behind
 PASS  no errors  (0)

@@ -1,0 +1,52 @@
+PASS  back at Post Nine, and it's month two  (day 1, 1200 a day)
+PASS  a board for the Gym  ('Build: Gym', you at 198.0, 0.0, -33.9)
+PASS  Gym stands, and it's paid for
+PASS  a board for the Armory  ('Build: Armory', you at 210.6, 0.0, -18.4)
+PASS  Armory stands, and it's paid for
+PASS  a board for the Field hospital  ('Build: Field hospital', you at 171.0, 0.0, -15.9)
+PASS  Field hospital stands, and it's paid for
+PASS  a board for the Watchtowers  ('Build: Watchtowers', you at 208.6, 0.0, -6.0)
+PASS  Watchtowers stands, and it's paid for
+PASS  a board for the Helipad  ('Build: Helipad', you at 190.4, 0.0, -49.0)
+PASS  Helipad stands, and it's paid for
+PASS  a board for the Bar  ('Build: Bar', you at 210.0, 0.0, -28.4)
+PASS  Bar stands, and it's paid for
+PASS  you can walk into the hospital  (171.0, 0.0, -14.5, syringe)
+PASS  somebody from Corvus is waiting
+PASS  she remembers what you said
+PASS  the mountains are on the table  (1 jobs, 0 places)
+PASS  and the city, if you turn it
+PASS  they come at night
+PASS  shot often enough, it goes up outside
+PASS  the gate held through four waves  (4 waves)
+PASS  and in the morning it's still yours  ($7200)
+INFO  the pass came in in 5807 ms, longest step 16 ms (pass)
+PASS  you're in the Narrows
+INFO  3000-roadblock: 355 draw calls, 494110 triangles, you at 66.0, 0.0, 14.0, 0.0 m off
+INFO  3001-the-first-bend: 315 draw calls, 390454 triangles, you at 84.0, 0.0, 80.0, 0.0 m off
+INFO  3002-village: 313 draw calls, 390292 triangles, you at 118.0, 0.0, 124.0, 0.0 m off
+INFO  3003-well: 610 draw calls, 599850 triangles, you at 158.4, 0.0, 143.6, 0.0 m off
+INFO  3004-farm: 576 draw calls, 792374 triangles, you at 230.0, 0.0, 76.0, 0.0 m off
+INFO  3005-camp: 124 draw calls, 161407 triangles, you at 104.0, 0.0, 247.0, 0.0 m off
+INFO  3006-cave: 101 draw calls, 134244 triangles, you at 88.4, 0.0, 278.5, 0.0 m off
+INFO  3007-in-the-cave: 739 draw calls, 675226 triangles, you at 84.6, 0.0, 293.5, 0.0 m off
+INFO  3008-bridge: 118 draw calls, 146166 triangles, you at 252.1, 0.0, 291.2, 0.0 m off
+INFO  3009-bowl: 125 draw calls, 185521 triangles, you at 284.0, 0.0, 214.0, 0.0 m off
+INFO  3010-north: 450 draw calls, 346693 triangles, you at 206.0, 0.0, 330.0, 0.0 m off
+PASS  never more to draw than a phone can take  (739 draw calls, 792374 triangles)
+PASS  a way from south to town  (151 steps, ends 0.7 m off)
+PASS  a way from town to bowl  (125 steps, ends 0.7 m off)
+PASS  a way from bowl to cave3  (367 steps, ends 0.3 m off)
+PASS  a way from town to north  (209 steps, ends 0.7 m off)
+PASS  a way from town to cave0  (186 steps, ends 0.1 m off)
+PASS  a way from town to cave1  (164 steps, ends 0.4 m off)
+PASS  a way from south to cave4  (168 steps, ends 0.4 m off)
+PASS  a way from town to farm  (209 steps, ends 0.7 m off)
+PASS  a way from farm to farmdoor  (22 steps, ends 0.7 m off)
+PASS  a way from town to bridge  (170 steps, ends 0.5 m off)
+INFO  ledges that look down on it: well 9, crash 16, bend 19, farm 2
+PASS  and back in the city
+PASS  home again
+PASS  nothing left behind
+PASS  no errors  (0)
+ALL PASS
