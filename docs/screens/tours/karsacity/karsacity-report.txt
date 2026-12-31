@@ -1,0 +1,136 @@
+PASS  landed in the city
+INFO  came in within 44.4 s, longest frame 1033 ms, 494 houses, 5177 walls, 240 ladders, 5959 pieces, 5110264 triangles in all
+INFO  memory 32 MB more than at home, graphics 0 MB more
+PASS  everything of it is there  (3 parts, 13 places)
+INFO  2700-first-street: 2244 draw calls, 1622062 triangles
+INFO  2701-square: 1468 draw calls, 975990 triangles
+INFO  2702-square-west: 1481 draw calls, 1109822 triangles
+INFO  2703-hospital: 1440 draw calls, 1014980 triangles
+INFO  2704-school: 1580 draw calls, 997660 triangles
+INFO  2705-bridge: 1138 draw calls, 932518 triangles
+INFO  2706-riverbed: 1315 draw calls, 845087 triangles
+INFO  2707-market: 1479 draw calls, 996940 triangles
+INFO  2708-mast: 968 draw calls, 778338 triangles
+INFO  2709-fort: 748 draw calls, 641328 triangles
+INFO  2710-bus-yard: 722 draw calls, 530414 triangles
+INFO  2711-water-tower: 1350 draw calls, 955028 triangles
+INFO  2712-hotel: 1755 draw calls, 1304330 triangles
+INFO  2713-power: 718 draw calls, 643989 triangles
+INFO  2714-embassy: 1171 draw calls, 889475 triangles
+INFO  2715-cinema: 2043 draw calls, 1402298 triangles
+INFO  2716-football: 2140 draw calls, 1418242 triangles
+INFO  2717-lane: 1928 draw calls, 1415922 triangles
+INFO  2718-long-street: 2125 draw calls, 1571776 triangles
+INFO  2719-city-edge: 451 draw calls, 681178 triangles
+PASS  a button at the ladder up the hotel  (ladder True at 250.3, 0.0, 128.4 top 34.1)
+PASS  walking into it gets you on
+PASS  you come up on the roof of the hotel  (250.3, 34.0, 128.1)
+INFO  2720-roof-north: 1506 draw calls, 990938 triangles
+INFO  2721-roof-west: 1699 draw calls, 1261092 triangles
+INFO  2722-roof-south: 1066 draw calls, 998115 triangles
+INFO  2723-roof-east: 995 draw calls, 790553 triangles
+PASS  never more to draw than a phone can take  (2244 draw calls, 1622062 triangles)
+PASS  there's a way down where you came up
+PASS  and it brings you to the ground  (250.3, 0.0, 129.1)
+PASS  a button at the ladder up a house  (ladder True at 278.4, 0.0, 150.6 top 6.7)
+PASS  walking into it gets you on
+PASS  you come up on the roof of a house  (277.4, 6.6, 150.6)
+PASS  you can take your gun out up there
+PASS  you walk about on the roof and stay on it  (from 6.6 to 277.4, 6.6, 150.6, 1.0 m from the ladder)
+INFO  21 spots on the ground in sight from up there
+PASS  you hit people in the street from the roof  (3 of 3)
+PASS  you can walk over the square and up to the bridge  (115 m in 20 s, ended at 180.4, 0.0, 227.7)
+INFO  squad then at 21, 22, 22, 22 m
+INFO  stuck at 167.4, 0.0, 245.7
+INFO  stuck at 167.4, 0.0, 245.7
+INFO  stuck at 167.4, 0.0, 245.7
+INFO  stuck at 167.4, 0.0, 245.7
+INFO  stuck at 167.4, 0.0, 245.7
+INFO  stuck at 167.4, 0.0, 245.7
+INFO  stuck at 167.4, 0.0, 245.7
+INFO  stuck at 167.4, 0.0, 245.7
+INFO  stuck at 167.4, 0.0, 245.7
+INFO  stuck at 167.4, 0.0, 245.7
+INFO  stuck at 167.4, 0.0, 245.7
+INFO  stuck at 167.4, 0.0, 245.7
+INFO  stuck at 167.4, 0.0, 245.7
+INFO  stuck at 167.4, 0.0, 245.7
+INFO  stuck at 167.4, 0.0, 245.7
+INFO  stuck at 167.4, 0.0, 245.7
+INFO  stuck at 167.4, 0.0, 245.7
+INFO  stuck at 167.4, 0.0, 245.7
+INFO  stuck at 167.4, 0.0, 245.7
+INFO  stuck at 167.4, 0.0, 245.7
+INFO  stuck at 167.4, 0.0, 245.7
+INFO  stuck at 167.4, 0.0, 245.7
+INFO  stuck at 167.4, 0.0, 245.7
+INFO  stuck at 167.4, 0.0, 245.7
+INFO  stuck at 167.4, 0.0, 245.7
+INFO  stuck at 167.4, 0.0, 245.7
+INFO  stuck at 167.4, 0.0, 245.7
+INFO  stuck at 167.4, 0.0, 245.7
+FAIL  you can walk over the bridge to the market  (20 m in 90 s, ended at 167.4, 0.0, 245.7)
+INFO  squad then at 3, 6, 8, 11 m
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+INFO  stuck at 230.4, 0.0, 186.7
+FAIL  you can walk from one end of the city to the football field  (43 m in 160 s, ended at 230.4, 0.0, 186.7)
+INFO  squad then at 10, 10, 10, 10 m
+FAIL  you stand down in the riverbed  (0.0 m)
+FAIL  and walk along it  (168.9, 0.0, 255.3)
+PASS  the city is open  (Hotel Varos)
+PASS  a place can be taken back  (8 of them, 24 s)
+PASS  and it pays  ($900)
+PASS  your squad kept up  (3, 2, 5, 5)
+PASS  a patrol comes from somewhere  (54 m, 54 m)
+PASS  home again where you left from  ((0.00, 0.00, 0.00))
+PASS  the city is gone
+INFO  back home: 39 MB more than before the trip
+PASS  no errors  (0)
+4 FAILED
