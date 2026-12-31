@@ -18,14 +18,14 @@ ok    Fairway Club garage: down the ramp on foot and into the elevator, 11 s, st
 ok    Daily Grind garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1140.4, 0.0, 73.3)
 ok    Paws & Claws garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1478.4, 0.0, 73.4)
 ok    Bloom & Co.  ·  Serenity Spa garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1477.4, 0.0, -17.7)
-ok    Lockbox  ·  Brightline garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (974.4, 0.0, -260.7)
+ok    Lockbox  ·  Brightline garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (974.4, 0.0, -260.6)
 ok    Channel 9 garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1398.4, 0.0, 182.3)
 ok    Lumen Labs garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1225.4, 0.0, 182.3)
-ok    Maple Trust garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1310.4, 0.0, 182.3)
-ok    Slice Society garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1310.4, 0.0, -192.7)
-ok    Ironworks Gym garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1281.6, 0.0, -107.6)
-ok    Two Barrels garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1138.4, 0.0, -192.7)
-ok    Bolt Burger garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1215.4, 0.0, -192.7)
+ok    Maple Trust garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1310.4, 0.0, 182.4)
+ok    Slice Society garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1310.4, 0.0, -192.6)
+ok    Ironworks Gym garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1281.7, 0.0, -107.6)
+ok    Two Barrels garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1138.4, 0.0, -192.6)
+ok    Bolt Burger garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1215.4, 0.0, -192.6)
 ok    Greenleaf garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1140.4, 0.0, -17.7)
 ok    Neon Records garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1055.4, 0.0, -17.7)
 ok    Gold Coast Pawn garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (1055.4, 0.0, -106.6)
@@ -50,6 +50,7 @@ ok    Black Bear Brewing garage: down the ramp on foot and into the elevator, 11
 ok    Summit Ski Resort garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1407.6, 0.0, 326.6)
 ok    Pinecrest Outfitters garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1236.7, 0.0, 333.6)
 ok    Timber Lodge garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-1216.4, 0.0, 116.7)
+ok    Auto World garage: down the ramp on foot and into the elevator, 11 s, started above True, 4.4 m down in the hall, at (-225.4, 0.0, 92.4)
 ok    Airport Station (319, 595): in, and still in with the stick held
 ok    Airport Station (319, 595): out by the same door, and still out with the stick held
 closed Aspen Ridge A-frame (-1336, 447): You don't own it
