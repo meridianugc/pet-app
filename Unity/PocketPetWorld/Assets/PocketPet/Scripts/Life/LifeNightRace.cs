@@ -39,18 +39,33 @@ namespace PocketPet
         /// A clear 30 by 26 metres in the area, nearest its middle.
         Vector3? MeetFloor(int i)
         {
-            if (meetLooked[i]) return meetFloor[i];
-            meetLooked[i] = true; var r = MeetPlaces[i].area; float best = float.MaxValue;
+            if (!meetLooked[i]) { var look = MeetLook(i); while (look.MoveNext()) { } }
+            return meetFloor[i];
+        }
+
+        /// Looking a whole lot over for room held a phone for most of a second, so while you play it's done a bit each frame.
+        IEnumerator meetLook; int meetLooking = -1;
+        bool MeetLooked(int i)
+        {
+            if (meetLooked[i]) return true;
+            if (meetLook == null || meetLooking != i) { meetLook = MeetLook(i); meetLooking = i; }
+            var clock = System.Diagnostics.Stopwatch.StartNew(); while (meetLook.MoveNext()) if (clock.Elapsed.TotalMilliseconds > 1.5) return false;
+            meetLook = null; return true;
+        }
+
+        IEnumerator MeetLook(int i)
+        {
+            var r = MeetPlaces[i].area; float best = float.MaxValue;
             for (float x = r.xMin + MeetW / 2; x <= r.xMax - MeetW / 2; x += 3)
                 for (float z = r.yMin + MeetD / 2; z <= r.yMax - MeetD / 2; z += 3)
                 {
                     float d = (new Vector2(x, z) - r.center).sqrMagnitude; if (d >= best) continue;
-                    bool ok = true;
+                    yield return null; bool ok = true;
                     for (float a = -MeetW / 2; a <= MeetW / 2 && ok; a += 1.5f) for (float b = -MeetD / 2; b <= MeetD / 2 && ok; b += 1.5f) { var p = new Vector3(x + a, 0, z + b); ok = Town.Walkable(p) && !Town.OnRoad(p); }
                     if (ok) foreach (var c in Car.Solids) if (c.Overlaps(new Rect(x - MeetW / 2, z - MeetD / 2, MeetW, MeetD))) { ok = false; break; }
                     if (ok) { best = d; meetFloor[i] = new Vector3(x, 0, z); }
                 }
-            return meetFloor[i];
+            meetLooked[i] = true;
         }
 
         void NightRaceTick()
@@ -59,7 +74,7 @@ namespace PocketPet
             if (race != RacePhase.Off) { RaceTick(); return; }
             bool on = (RaceHours || ForceMeet >= 0) && Abroad.Here == null && !Underground && !Deployed && Save.nightBusted != NightNo;
             if (!on) { if (meetRoot != null && !meetScatter) DropMeet(); else if (meetScatter) ScatterTick(); return; }
-            int place = MeetPlace;
+            int place = MeetPlace; if (!MeetLooked(place)) return;
             // Word gets around.
             if (Save.nightTold != NightNo && !Shooting && Save.wanted == 0 && !InFight && (Save.nightTold < 0 || NightNo - Save.nightTold >= 3 || Save.nightWins > 0 && NightNo - Save.nightTold >= 2) && MeetFloor(place) is Vector3 told)
             {

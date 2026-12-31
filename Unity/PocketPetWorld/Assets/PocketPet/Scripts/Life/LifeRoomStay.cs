@@ -40,7 +40,7 @@ namespace PocketPet
                 TakeDown(ref room);
                 return;
             }
-            Stale(ref yachtRoom, ref yachtLeft); Stale(ref chopRoom, ref chopLeft); Stale(ref sparkLab, ref sparkLeft);
+            Stale(ref chopRoom, ref chopLeft); Stale(ref sparkLab, ref sparkLeft);
             if (!barShift) Stale(ref clubRoom, ref clubLeft);
             Stale(ref loungeBuilt, ref loungeLeft);
             if (!bowling) Stale(ref bowlRoom, ref bowlLeft);

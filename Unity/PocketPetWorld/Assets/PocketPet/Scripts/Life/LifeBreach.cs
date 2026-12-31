@@ -41,7 +41,7 @@ namespace PocketPet
         /// The street as it was before you came: every door shut and on its hinges.
         void ShutOpenings()
         {
-            flung.Clear(); chargesLeft = 3; leanTo = 0;
+            flung.Clear(); chargesLeft = RoleIs(Breacher) ? 6 : 3; leanTo = 0;
             foreach (var d in warDoors)
             {
                 if (d.Charge != null) Destroy(d.Charge.gameObject); d.Charge = null; d.Fuse = -1; d.Turn[0] = d.Turn[1] = d.Want = 0; d.Open = d.Gone = false;
@@ -50,7 +50,7 @@ namespace PocketPet
             }
         }
 
-        void NoOpenings() { warDoors.Clear(); warWindows.Clear(); flung.Clear(); FightMap.Leaves.Clear(); FightMap.Sills.Clear(); FightMap.Exact = null; doorBy = null; windowBy = null; leanNow = 0; Rig.LeanBy = 0; WarProps.Free(); }
+        void NoOpenings() { warDoors.Clear(); warWindows.Clear(); flung.Clear(); FightMap.Leaves.Clear(); FightMap.Sills.Clear(); FightMap.Exact = null; FightMap.ExactTops = null; doorBy = null; windowBy = null; leanNow = 0; Rig.LeanBy = 0; WarProps.Free(); }
 
         static void HangDoor(WarDoor d)
         {
@@ -69,7 +69,7 @@ namespace PocketPet
             Sfx("impactWood_light_000", loud); Sfx("impactPlate_heavy_001", 0.7f * loud); Bullets.Burst(d.At + Vector3.up * 1.1f, inward ? d.In : -d.In, inward ? d.In : -d.In, Bullets.Kind.Stone, 1.6f);
             if (yours) { Rig.KickBy(1.6f, Random.Range(-0.6f, 0.6f)); Haptics.Hit(0.8f); }
             // Whoever was waiting behind it needs a moment.
-            if (yours) foreach (var f in foes) if (f.Active && f.Team == 2 && Vector3.Dot(Flat(f.Pos - d.At), inward ? d.In : -d.In) > 0 && Flat(f.Pos - d.At).magnitude < 6.5f) { f.NextShot = Mathf.Max(f.NextShot, Time.time + Random.Range(1.1f, 1.8f)); f.Pinned = Time.time; }
+            if (yours) foreach (var f in foes) if (f.Active && f.Team == 2 && Vector3.Dot(Flat(f.Pos - d.At), inward ? d.In : -d.In) > 0 && Flat(f.Pos - d.At).magnitude < 6.5f) { f.NextShot = Mathf.Max(f.NextShot, Time.time + Random.Range(1.1f, 1.8f) * (RoleIs(Breacher) ? 1.8f : 1)); f.Pinned = Time.time; }
         }
 
         void KickWarDoor()
@@ -107,6 +107,7 @@ namespace PocketPet
 
         void BreachTick(float dt, bool show)
         {
+            LadderButton(show);
             if (warDoors.Count == 0 && warWindows.Count == 0) { if (breachKickImg != null) { Show(breachKickImg, false); Show(chargeImg, false); Show(climbImg, false); } return; }
             var me = You.transform.position;
             foreach (var d in warDoors)

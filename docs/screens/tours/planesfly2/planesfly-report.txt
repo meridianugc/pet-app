@@ -1,0 +1,43 @@
+PASS atr72: rolls off her stand, 12 m in 4 s 
+PASS atr72: off the ground after 655 m of 1150, 158 knots 
+  atr72: 175 knots after 9 s level, the card says 250
+PASS atr72: stopped 331 m after touching, 717 of 1700 m used
+PASS atr72: engines off, still in the seat
+PASS atr72: out beside her on the runway
+PASS atr72: back on the lot once you've gone
+PASS e175: rolls off her stand, 12 m in 4 s 
+PASS e175: off the ground after 759 m of 1150, 195 knots 
+  e175: 230 knots after 9 s level, the card says 320
+PASS e175: stopped 472 m after touching, 880 of 1700 m used
+PASS e175: engines off, still in the seat
+PASS e175: out beside her on the runway
+PASS e175: back on the lot once you've gone
+PASS 737: rolls off her stand, 12 m in 4 s 
+PASS 737: off the ground after 857 m of 1250, 198 knots 
+  737: 228 knots after 9 s level, the card says 330
+PASS 737: stopped 497 m after touching, 919 of 1700 m used
+PASS 737: engines off, still in the seat
+PASS 737: out beside her on the runway
+PASS 737: back on the lot once you've gone
+PASS a320: rolls off her stand, 12 m in 4 s 
+PASS a320: off the ground after 870 m of 1250, 198 knots 
+  a320: 228 knots after 9 s level, the card says 330
+PASS a320: stopped 522 m after touching, 941 of 1700 m used
+PASS a320: engines off, still in the seat
+PASS a320: out beside her on the runway
+PASS a320: back on the lot once you've gone
+PASS 787: rolls off her stand, 13 m in 4 s 
+PASS 787: off the ground after 881 m of 1400, 210 knots 
+  787: 244 knots after 9 s level, the card says 345
+PASS 787: stopped 541 m after touching, 987 of 1700 m used
+PASS 787: engines off, still in the seat
+PASS 787: out beside her on the runway
+PASS 787: back on the lot once you've gone
+PASS 747: rolls off her stand, 13 m in 4 s 
+PASS 747: off the ground after 893 m of 1400, 212 knots 
+  747: 244 knots after 9 s level, the card says 345
+PASS 747: stopped 541 m after touching, 1003 of 1700 m used
+PASS 747: engines off, still in the seat
+PASS 747: out beside her on the runway
+PASS 747: back on the lot once you've gone
+ALL PASS

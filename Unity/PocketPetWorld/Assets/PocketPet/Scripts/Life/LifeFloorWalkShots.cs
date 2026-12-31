@@ -42,7 +42,7 @@ namespace PocketPet
                 string name = TowerName(kind) + (stairs ? " stairs to " : " elevator to ") + to;
                 StartCoroutine(stairs ? ClimbTo(to) : RideTo(to));
                 yield return null; yield return null;
-                for (float w = 0; w < 90 && towerRide; w += Time.unscaledDeltaTime) yield return null;
+                for (float w = 0; w < 90 && towerRide; w += RideStep) yield return null;
                 yield return new WaitForSecondsRealtime(0.3f);
                 if (towerRide) Bad(name + ": the ride never ended");
                 if (Tower.OnFloor != to) Bad(name + ": came out on floor " + Tower.OnFloor);

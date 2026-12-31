@@ -321,9 +321,8 @@ namespace PocketPet
             ArmyKit.Hat(People["sentry"], ArmyKit.Helmet);
 
             // ---------- Motor pool: the troop truck by the gate ----------
-            var truck = Model(new[] { "truck", "truck-flat" }, V(2.4f, 0, 16.6f), 0, V(2.4f, 2.6f, 6.2f));
+            var truck = Model(new[] { "bl-delivery" }, V(2.4f, 0, 16.6f), 0, V(2.4f, 2.6f, 6.2f));
             ArmyKit.Tint(truck, "#56663F", 0.85f);
-            Shapes.Box(root, P(2.4f, 2.3f, 15.6f), V(2.3f, 0.12f, 3.6f), Shapes.Mat(Shapes.Hex("#4E5B3A"), 0.1f), "Canvas top");
             foreach (var (x, z) in new[] { (47.4f, 1.4f), (53.6f, 1.4f) }) Shapes.Box(root, P(x, 0.45f, z), V(2.2f, 0.9f, 0.7f), sand, "Sandbags");
             foreach (var x in new[] { 26.0f, 43.8f }) Shapes.Box(root, P(x, 0.4f, 1.2f), V(0.9f, 0.8f, 0.9f), sand, "Sandbags");
             for (int i = 0; i < 4; i++) Shapes.Cylinder(root, P(44.2f, 0.45f, 14.0f + i * 0.75f), V(0.55f, 0.45f, 0.55f), Shapes.Mat(Shapes.Hex("#4E5B3A"), 0.3f), "Drum");

@@ -15,7 +15,7 @@ namespace PocketPet
 
         void NightTick(bool show)
         {
-            if (lateGun == null) { lateGun = gameObject.AddComponent<LateGun>(); lateGun.Late = () => { GunPartsLate(); NightLate(); }; }
+            if (lateGun == null) { lateGun = gameObject.AddComponent<LateGun>(); lateGun.Late = () => { DropLate(); GunPartsLate(); NightLate(); }; }
             bool can = NightKit; if (!can) gogglesOn = false;
             if (goggleImg == null) { if (!can || !show) return; Hud.RoundButton(Hud.Safe, "goggles", HudDark, Color.white, 80, PressGoggles, out goggleImg); AtLeft(goggleImg, 150, 535, 40); Hud.AddCaption(goggleImg.transform, "Goggles"); }
             Show(goggleImg, can && show); goggleImg.color = gogglesOn ? Shapes.Hex("#2F7A45") : HudDark;
@@ -26,11 +26,11 @@ namespace PocketPet
         {
             var g = Lighting.Grade; bool on = gogglesOn && !(Hud.Dial == null && Hud.Busy); nightIn = Mathf.MoveTowards(nightIn, on ? 1 : 0, Time.unscaledDeltaTime * 5);
             if (g == null) return;
-            if (!on && gradeKept) { gradeKept = false; g.saturation.value = gradeSat; g.contrast.value = gradeCon; g.colorFilter.value = gradeTint; if (grain != null) { grain.gameObject.SetActive(false); rim.gameObject.SetActive(false); } }
-            if (WarLight.Night && !on) g.postExposure.value += 0.75f;      // your own eyes get used to it
+            if (!on && gradeKept) { gradeKept = false; g.saturation.value = gradeSat; g.contrast.value = gradeCon; g.colorFilter.value = gradeTint; Lighting.Phosphor(false); if (grain != null) { grain.gameObject.SetActive(false); rim.gameObject.SetActive(false); } }
+            if (WarLight.Night && !on) g.postExposure.value += lakeOn && lakeDay == 1 ? 1.6f : 0.75f;      // your own eyes get used to it
             if (!on) return;
-            if (!gradeKept) { gradeKept = true; gradeSat = g.saturation.value; gradeCon = g.contrast.value; gradeTint = g.colorFilter.value; if (grain == null) MakeGoggles(); grain.gameObject.SetActive(true); rim.gameObject.SetActive(true); }
-            g.saturation.Override(-100); g.contrast.Override(gradeCon + 8); g.colorFilter.Override(new Color(0.42f, 1, 0.46f)); g.postExposure.value += 3.7f * nightIn;
+            if (!gradeKept) { gradeKept = true; gradeSat = g.saturation.value; gradeCon = g.contrast.value; gradeTint = g.colorFilter.value; Lighting.Phosphor(true); if (grain == null) MakeGoggles(); grain.gameObject.SetActive(true); rim.gameObject.SetActive(true); }
+            g.saturation.Override(0); g.contrast.Override(gradeCon + 8); g.colorFilter.Override(Color.white); g.postExposure.value += 3.7f * nightIn;
             if (Speed > 0) grain.uvRect = new Rect(Random.value, Random.value, Screen.width / 2.4f / 256, Screen.height / 2.4f / 256);
         }
 
@@ -44,7 +44,7 @@ namespace PocketPet
                 for (int y = 0; y < M; y++) for (int x = 0; x < M; x++) { float u = (x + 0.5f) / M * 2 - 1, v = (y + 0.5f) / M * 2 - 1, d = Mathf.Pow(Mathf.Pow(Mathf.Abs(u), 3.2f) + Mathf.Pow(Mathf.Abs(v), 3.2f), 1 / 3.2f); c[y * M + x] = new Color32(0, 0, 0, (byte)(255 * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.80f, 1.06f, d)))); }
                 t.SetPixels32(c); t.Apply(false, true); rimArt = Sprite.Create(t, new Rect(0, 0, M, M), Vector2.one / 2);
             }
-            grain = Ui.Rect("Grain", Hud.Root).gameObject.AddComponent<RawImage>(); grain.texture = grainTex; grain.color = new Color(0.75f, 1, 0.75f, 0.20f); grain.raycastTarget = false; Ui.Stretch(grain.rectTransform); grain.transform.SetAsFirstSibling();
+            grain = Ui.Rect("Grain", Hud.Root).gameObject.AddComponent<RawImage>(); grain.texture = grainTex; grain.color = new Color(0.75f, 1, 0.75f, 0.022f); grain.raycastTarget = false; Ui.Stretch(grain.rectTransform); grain.transform.SetAsFirstSibling();
             rim = Ui.Panel("Goggle rim", Hud.Root, Color.white); rim.sprite = rimArt; rim.type = Image.Type.Simple; rim.raycastTarget = false; Ui.Stretch(rim.rectTransform); rim.transform.SetSiblingIndex(1);
         }
 

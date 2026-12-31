@@ -95,7 +95,7 @@ namespace PocketPet
 
         void OrderHudTick()
         {
-            bool show = Mates.Exists(a => a.Active) && (raidStage >= 3 || OnContract);
+            bool show = Mates.Exists(a => a.Active) && (raidStage >= 3 || OnContract && (!lakeOn || lakeDay == LakeRaid));
             if (orderImg == null) { if (!show) return; SetUpOrderHud(); }
             Show(orderImg, show); if (!show) { orderOpen = false; order = CrewOrder.Cover; }
             Show(orderDial, orderOpen); int pick = orderOpen ? OrderPick() : -1;

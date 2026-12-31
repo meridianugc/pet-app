@@ -11,7 +11,7 @@ namespace PocketPet
     /// three. The road blows up under the first, you fight with a borrowed rifle, you go down, and a bag goes over your head.
     public partial class Life
     {
-        Workplace road; bool roadFight, roadOver; public bool OnRoad => road != null;
+        Workplace road; bool roadFight, roadOver; public bool OnConvoy => road != null;
 
         /// One truck of the convoy.
         class Hauler

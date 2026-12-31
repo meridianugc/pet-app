@@ -1,6 +1,8 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 using Unity.Collections;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -42,29 +44,57 @@ namespace PocketPet
         public static WarGround Put(Transform parent, string id, Vector3 origin)
         {
             var go = new GameObject("Ground"); go.transform.SetParent(parent, false); go.transform.position = origin;
-            var w = go.AddComponent<WarGround>(); w.Load("PocketPet/War/" + id + "/", origin); return w;
+            var w = go.AddComponent<WarGround>(); var work = w.Load("PocketPet/War/" + id + "/", origin, null, false); while (work.MoveNext()) { } return w;
         }
 
-        void Load(string at, Vector3 origin)
+        /// The same, but the shapes come in a few at a time: run what's handed back in work, and no frame of it is long. With
+        /// stands, the file is a shelf of things (each a band) and every one of them is put wherever stands says, in the plaster it says.
+        public static WarGround Later(Transform parent, string id, Vector3 origin, List<(Vector3 by, int paint)>[] stands, out IEnumerator work)
         {
-            var file = Resources.Load<TextAsset>(at + "mesh");
-            if (file == null) { Debug.LogError("[PocketPet] No war ground at " + at); return; }
-            Lamps = WarLamps.Load(at + "people", origin); var shader = Resources.Load<Shader>(Lamps != null ? "PocketPet/WarLamp" : "PocketPet/War"); var map = Resources.Load<Texture2D>(at + "map");
-            var mats = new Material[Names.Length * 2]; var looks = Looks(at);
-            Material Mat(int kind, bool mapped)
+            var go = new GameObject("Ground " + id); go.transform.SetParent(parent, false); go.transform.position = origin;
+            var w = go.AddComponent<WarGround>(); work = w.Load("PocketPet/War/" + id + "/", origin, stands, true); return w;
+        }
+
+        /// The plasters of a town that was never painted twice the same.
+        static readonly Vector3[] Paints = { Vector3.one, new Vector3(1.07f, 1.00f, 0.90f), new Vector3(0.92f, 0.95f, 0.99f), new Vector3(1.05f, 0.90f, 0.77f), new Vector3(0.86f, 0.84f, 0.80f) };
+        static readonly System.Diagnostics.Stopwatch clock = new System.Diagnostics.Stopwatch();
+        const double Slice = 7;         // milliseconds of a frame
+
+        IEnumerator Load(string at, Vector3 origin, List<(Vector3 by, int paint)>[] stands, bool slowly)
+        {
+            TextAsset file;
+            if (slowly)
             {
-                int i = kind * 2 + (mapped ? 1 : 0); if (mats[i] != null) return mats[i];
+                // Read in the background, pictures too: they're in memory by the time something asks for them.
+                var ask = Resources.LoadAsync<TextAsset>(at + "mesh"); var light = Resources.LoadAsync<Texture2D>(at + "map"); while (!ask.isDone || !light.isDone) yield return null; file = ask.asset as TextAsset;
+                foreach (var n in Names) for (int e = 0; e < 2; e++) { var t = Resources.LoadAsync<Texture2D>("PocketPet/War/karsa/" + n + (e == 0 ? "_c" : "_n")); while (!t.isDone) yield return null; }
+            }
+            else file = Resources.Load<TextAsset>(at + "mesh");
+            if (file == null) { Debug.LogError("[PocketPet] No war ground at " + at); yield break; }
+            Lamps = WarLamps.Load(at + "people", origin); var shader = Resources.Load<Shader>(Lamps != null ? "PocketPet/WarLamp" : "PocketPet/War"); var map = Resources.Load<Texture2D>(at + "map");
+            var mats = new Material[Names.Length * 2 * Paints.Length]; var looks = Looks(at);
+            Material Mat(int kind, bool mapped, int paint = 0)
+            {
+                if (kind != 0) paint = 0; int i = (paint * Names.Length + kind) * 2 + (mapped ? 1 : 0); if (mats[i] != null) return mats[i];
                 var m = new Material(shader) { name = "War " + Names[kind] }; var (tile, gain) = looks.TryGetValue(Names[kind], out var l) ? l : (1f, Vector4.one);
-                Texture2D Tile(string end) { var t = Resources.Load<Texture2D>(at + Names[kind] + end); if (t != null || Lamps == null && !at.EndsWith("/road/")) return t; t = Resources.Load<Texture2D>("PocketPet/War/karsa/" + Names[kind] + end); return t != null ? t : Resources.Load<Texture2D>("PocketPet/War/mine/" + Names[kind] + end); }   // common surfaces are kept once
+                Texture2D Tile(string end) { var t = Resources.Load<Texture2D>(at + Names[kind] + end); if (t != null || Lamps == null && !slowly && !at.EndsWith("/road/")) return t; t = Resources.Load<Texture2D>("PocketPet/War/karsa/" + Names[kind] + end); return t != null ? t : Resources.Load<Texture2D>("PocketPet/War/mine/" + Names[kind] + end); }   // common surfaces are kept once
                 var c = Names[kind] == "glow" ? null : Tile("_c"); var n = Names[kind] == "glow" ? null : Tile("_n");
                 if (c != null) m.SetTexture("_BaseMap", c); else m.SetTexture("_BaseMap", Texture2D.whiteTexture);
                 if (n != null) m.SetTexture("_BumpMap", n);
                 if (mapped) m.SetTexture("_LightMap", map);
-                m.SetVector("_Gain", gain); m.SetVector("_Tile", new Vector4(1 / tile, n != null ? 1.3f : 0, Lamps != null ? Shine(Names[kind]) : 0, mapped ? 1 : 0)); m.SetVector("_Origin", origin);
+                m.SetVector("_Gain", new Vector4(gain.x * Paints[paint].x, gain.y * Paints[paint].y, gain.z * Paints[paint].z, 1)); m.SetVector("_Tile", new Vector4(1 / tile, n != null ? 1.3f : 0, Lamps != null ? Shine(Names[kind]) : 0, mapped ? 1 : 0)); m.SetVector("_Origin", origin);
                 own.Add(m); return mats[i] = m;
             }
 
-            using var data = new Unity.Collections.NativeArray<byte>(WarPack.Open(file.bytes), Unity.Collections.Allocator.Persistent); int o = 4;
+            Unity.Collections.NativeArray<byte> data; var raw = file.bytes;
+            if (slowly)
+            {
+                var open = Task.Run(() => new Unity.Collections.NativeArray<byte>(WarPack.Open(raw), Unity.Collections.Allocator.Persistent)); while (!open.IsCompleted) yield return null;
+                if (this == null) { open.Result.Dispose(); yield break; }
+                data = open.Result; shelf = data;
+            }
+            else data = shelf = new Unity.Collections.NativeArray<byte>(WarPack.Open(raw), Unity.Collections.Allocator.Persistent);
+            raw = null; int o = 4; clock.Restart();
             int Int() { int v = data.GetSubArray(o, 4).Reinterpret<int>(1)[0]; o += 4; return v; }
             float Num() { float v = data.GetSubArray(o, 4).Reinterpret<float>(1)[0]; o += 4; return v; }
             int pieces = Int(), squares = Int(); Int();
@@ -81,15 +111,23 @@ namespace PocketPet
                 o += bytes; o += (4 - o % 4) % 4;
                 mesh.subMeshCount = 1; mesh.SetSubMesh(0, new SubMeshDescriptor(0, count) { bounds = new Bounds(Vector3.zero, Vector3.one * 2), vertexCount = corners }, Trust); mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 2);
                 mesh.UploadMeshData(true); own.Add(mesh); Triangles += count / 3;
-                var go = new GameObject(mesh.name); go.transform.SetParent(transform, false); go.transform.localPosition = c; go.transform.localScale = half;
-                go.AddComponent<MeshFilter>().sharedMesh = mesh; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = Mat(kind, size == 0);
-                r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off;
-                if (Lamps != null) { r.shadowCastingMode = ShadowCastingMode.Off; continue; }     // every shadow of its own is in the light already
-                // Walls and floors keep people in the shade; what's small does it in the light picture only.
-                r.shadowCastingMode = size == 0 && Names[kind] != "road" && Names[kind] != "dirt" || size == 1 && Names[kind] == "concrete" ? ShadowCastingMode.On : ShadowCastingMode.Off;
-                if (size == 2) go.layer = Reach.RoomShade;
+                if (stands == null) Stand(c, 0);
+                else if (band < stands.Length && stands[band] != null)
+                    foreach (var (by, paint) in stands[band]) { Stand(c + by, paint); if (slowly && clock.Elapsed.TotalMilliseconds > Slice) { yield return null; clock.Restart(); } }
+                if (slowly && clock.Elapsed.TotalMilliseconds > Slice) { yield return null; clock.Restart(); }
+
+                void Stand(Vector3 where, int paint)
+                {
+                    var go = new GameObject(mesh.name); go.transform.SetParent(transform, false); go.transform.localPosition = where; go.transform.localScale = half; Pieces++; Drawn += count / 3;
+                    go.AddComponent<MeshFilter>().sharedMesh = mesh; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = Mat(kind, size == 0, paint);
+                    r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off; if (stands != null && size == 1) go.layer = Reach.Detail;
+                    if (Lamps != null) { r.shadowCastingMode = ShadowCastingMode.Off; return; }     // every shadow of its own is in the light already
+                    // Walls and floors keep people in the shade; what's small does it in the light picture only.
+                    r.shadowCastingMode = size == 0 && Names[kind] != "road" && Names[kind] != "dirt" || size == 1 && Names[kind] == "concrete" ? ShadowCastingMode.On : ShadowCastingMode.Off;
+                    if (size == 2) go.layer = Reach.RoomShade;
+                }
             }
-            for (int i = 0; i < squares; i++) { float x0 = Num(), x1 = Num(), z0 = Num(), z1 = Num(); Solids.Add(Rect.MinMaxRect(x0, z0, x1, z1)); }
+            for (int i = 0; i < squares; i++) { float x0 = Num(), x1 = Num(), z0 = Num(), z1 = Num(); if (!slowly) Solids.Add(Rect.MinMaxRect(x0, z0, x1, z1)); }
             Resources.UnloadAsset(file);
             var spots = Resources.Load<TextAsset>(at + "spots"); float F(string t) => float.Parse(t, System.Globalization.CultureInfo.InvariantCulture);
             if (spots != null) foreach (var line in spots.text.Split('\n')) { var w = line.Trim().Split(' '); if (w.Length >= 4) Spots.Add((w[0], new Vector3(F(w[1]), 0, F(w[2])), 90 - F(w[3]) * Mathf.Rad2Deg)); }
@@ -111,7 +149,12 @@ namespace PocketPet
             return d;
         }
 
-        void OnDestroy() { foreach (var o in own) if (o != null) Destroy(o); }
+        /// How much of it stands there: pieces, and triangles with everything counted as often as it stands.
+        public int Pieces { get; private set; }
+        public int Drawn { get; private set; }
+        Unity.Collections.NativeArray<byte> shelf;
+
+        void OnDestroy() { if (shelf.IsCreated) shelf.Dispose(); foreach (var o in own) if (o != null) Destroy(o); }
     }
 
     /// The hour a war zone was lit at: late sun low over the end of the street, dust in the air. It stays that hour there,

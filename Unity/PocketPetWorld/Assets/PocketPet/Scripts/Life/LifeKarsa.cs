@@ -26,24 +26,12 @@ namespace PocketPet
 
         // ---------- There and back ----------
 
-        /// From the phone: Harrow has a job.
-        void OpenHarrow()
-        {
-            Hud.OpenDial("Harrow Group", new List<RadialDial.Item>
-            {
-                new RadialDial.Item { Label = "Fly to Karsa", Icon = "airplane", Tag = "+$" + KarsaPay.ToString("N0"), Sub = "One street, four of ours with you. Clear it to the clock tower", Pick = () => GoToKarsa(false) },
-                new RadialDial.Item { Label = "Karsa at night", Art = Icons.Get("goggles"), Tag = "+$" + (KarsaPay + NightPay).ToString("N0"), Sub = "The same street in the dark. You get the goggles", Pick = () => GoToKarsa(true) },
-                new RadialDial.Item { Label = "Your rifle", Art = GunArt.Shape("m4a1"), Sub = "Sights, barrels, grips and magazines, before you fly", Pick = () => OpenGunBench(new List<int> { GunKey("m4a1") }, GunKey("m4a1")) },
-                new RadialDial.Item { Label = "Not today", Icon = "door", Pick = () => { } },
-            }, new RadialDial.Options { Icon = "shield", Text = "\"Karsa, in Varos. The Ash Column held this street until last week, and we've been told it's empty. Walk it to the clock tower and make sure.\"" });
-        }
-
         const int NightPay = 900; bool karsaNight;
 
         void GoToKarsa(bool night = false)
         {
             if (contractBusy || Deployed) return;
-            if (AtWork || ShopIn != null || InCar || InTower || InFight || Underground || Abroad.Here != null || Save.wanted > 0) { Toast("Finish up here first. The plane leaves from outside.", true); return; }
+            if (AtWork || ShopIn != null || InCar || InTower || InFight || Underground || Abroad.Here != null || Save.wanted > 0) { landAs = 0; Toast("Finish up here first. The plane leaves from outside.", true); return; }
             karsaNight = night; StartCoroutine(FlyToKarsa());
         }
 
@@ -54,13 +42,20 @@ namespace PocketPet
             leftAt = You.transform.position; leftFace = You.transform.eulerAngles.y; leftGrid = You.Grid; leftMode = Rig.Mode; leftBounds = Rig.Bounds;
             OnContract = true; Deployed = true; You.ResetAll();
             karsa = deployMap = Workplace.Build(transform, "karsa", new Vector3(4800, 0, 200));
-            WarLight.Begin(karsaNight); KarsaOpenings(); if (karsaNight) KarsaFires(); KarsaAir(); armorHome = Save.armor; Save.armor = ArmorFull; Save.plates = PlatesMost; gogglesOn = karsaNight; { var o = karsa.O; Dash.WarMap(new Rect(o.x, o.z, Workplace.KarsaW, Workplace.KarsaD), karsa.War.Solids.ConvertAll(r => new Rect(r.x + o.x, r.y + o.z, r.width, r.height)), new Rect(o.x + 32, o.z + 1, 16, 130)); }
+            WarLight.Begin(karsaNight); armorHome = Save.armor; Save.armor = ArmorFull; Save.plates = PlatesMost; gogglesOn = karsaNight;
+            You.Grid = deployMap.Grid; You.Place(deployMap.FobSpawn, 0); DeployCamera(0);
+            // The city comes in a little every frame, behind the black. You're standing in it already, so what's in front of you
+            // is drawn as it comes and nothing has to be got ready all at once at the end.
+            yield return null; while (karsa.Pouring.MoveNext()) yield return karsa.Pouring.Current;
+            var rest = karsa.Varos.Build(); while (rest.MoveNext()) yield return rest.Current;
+            CityLadders(); KarsaOpenings(); if (karsaNight) KarsaFires(); KarsaAir(); yield return null;
+            { var c = karsa.Varos; var o = karsa.O; Dash.WarMap(new Rect(o.x - WarCity.StreetX, o.z - WarCity.Yard, WarCity.Size, WarCity.Size + WarCity.Yard), c.Solids, c.Streets, c.Beds); }
+            yield return null;
             You.Look.Rebuild(Save.body, Save.skin, Save.hair, 111, 111, 104, 1, 0); You.Hands?.Restart(); ArmyKit.Hat(You.Look, ArmyKit.Helmet);
             issuedGun = IssuedGun(); if (!Save.guns.Contains(issuedGun)) { Save.guns.Add(issuedGun); Save.armyIssued = issuedGun; }
-            Save.gun = issuedGun; mag = -1; magGun = -1;
-            You.Grid = deployMap.Grid; You.Place(deployMap.FobSpawn, 0);
-            SpawnSquad(); DeployCamera(0); DressDeployVest();
-            StartMission(System.Array.FindIndex(Missions, m => m.group == "contract"));
+            Save.gun = issuedGun; if (Save.knives.Count == 0) { Save.knives.Add(0); Save.knife = 0; } mag = -1; magGun = -1; yield return null;
+            SpawnSquad(); DeployCamera(0); DressDeployVest(); yield return null;
+            if (landAs == 1) AtPost("helipad"); else if (landAs == 2) AloneSetUp(); else StartMission(ContractMission);
             // The street is on the graphics chip and in the light before you see it.
             for (int i = 0; i < 4; i++) yield return null;
             Resources.UnloadUnusedAssets();
@@ -83,12 +78,12 @@ namespace PocketPet
         /// All of it goes: the street, the light, the squad, the kit.
         void HomeFromKarsa()
         {
-            if (!OnContract) return;
+            if (!OnContract) return; LakeGone(); TourGone();
             EndMission(); ClearSquad(); ClearFoes(); KiteGone(); RadioGone(); NoOpenings(); plateUntil = 0; deaf = 0; gogglesOn = false; Save.armor = Mathf.Min(Save.armor, armorHome);
             if (karsaDust != null) Destroy(karsaDust.gameObject); if (karsaSmoke != null) Destroy(karsaSmoke.gameObject); karsaDust = karsaSmoke = null;
-            Deployed = false; OnContract = false; gunOut = false; firing = false; reloadUntil = 0;
+            Deployed = false; OnContract = false; gunOut = false; firing = false; crouched = false; reloadUntil = 0;
             if (deployVest != null) { deployVest.GetComponent<Vests>().Off(); deployVest = null; }
-            ReturnIssuedGun(); WarLight.End(); Dash.NoWarMap(); TakeDown(ref karsa); deployMap = null;
+            ReturnIssuedGun(); WarLight.End(); Dash.NoWarMap(); NoCityLadders(); karsa?.Varos?.Gone(); FightMap.Beds.Clear(); TakeDown(ref karsa); deployMap = null;
             ArmyKit.Clear(You.Look); You.Restyle(Save); You.Hands?.Restart(); You.ResetAll();
             You.Grid = leftGrid; You.Place(leftAt, leftFace);
             Rig.Mode = leftMode; Rig.Bounds = leftBounds; Rig.FollowTarget = You.transform; Rig.Focus = leftAt; Rig.Yaw = leftFace; Rig.Snap();
@@ -99,6 +94,8 @@ namespace PocketPet
         /// Gone down on a contract: Harrow flies you home.
         void KarsaDown()
         {
+            if (lakeOn) { Gore.Clean(You.Look); Save.hp = 100; LakeGo(lakeDay); return; }
+            if (missionStage == AloneStage) { AloneDown(); return; } if (missionStage == JobStage || missionStage == BaseStage || missionStage == CityStage && Save.tourDay > 0) { TourDown(); return; }
             Gore.Clean(You.Look); Save.hp = 65; Save.armor = 0; HomeFromKarsa(); Sfx("ui_error_004", 0.6f);
             Hud.OpenDial("Medevac", new List<RadialDial.Item> { new RadialDial.Item { Label = "Back on my feet", Icon = "hospital", Pick = () => { } } },
                 new RadialDial.Options { Icon = "hospital", MustPick = true, Text = "Vance has you by the vest and she's dragging you backwards, still shooting. Then rotor wash, and nothing.\n\nYou wake up at home. No pay for that one. The street is still there." });
@@ -109,9 +106,14 @@ namespace PocketPet
         {
             foreach (var (x, z, warm) in new[] { (35.2f, 22f, 1f), (45.4f, 52.6f, 1.15f), (34.6f, 82.4f, 1), (45.2f, 110f, 1.1f) })
             {
-                var d = WarProps.Put("firedrum", warLoose); d.position = K(x, z); Flames.Burn(d.position + Vector3.up * 0.86f, 0.22f, 99999, false, d); var at = d.position + Vector3.up * 1.35f; WarLight.Lamp(at, 15, new Color(1, 0.48f, 0.16f) * 1.5f * warm);
-                var l = new GameObject("Fire light").AddComponent<Light>(); l.transform.SetParent(d, false); l.transform.localPosition = Vector3.up * 1.35f; l.type = LightType.Point; l.range = 12; l.intensity = 2.6f * warm; l.color = new Color(1, 0.62f, 0.30f); l.shadows = LightShadows.None;
+                FireDrum(K(x, z), warm);
             }
+        }
+
+        void FireDrum(Vector3 at0, float warm)
+        {
+            var d = WarProps.Put("firedrum", warLoose); d.position = at0; Flames.Burn(d.position + Vector3.up * 0.86f, 0.22f, 99999, false, d); var at = d.position + Vector3.up * 1.35f; WarLight.Lamp(at, 15, new Color(1, 0.48f, 0.16f) * 1.5f * warm);
+            var l = new GameObject("Fire light").AddComponent<Light>(); l.transform.SetParent(d, false); l.transform.localPosition = Vector3.up * 1.35f; l.type = LightType.Point; l.range = 12; l.intensity = 2.6f * warm; l.color = new Color(1, 0.62f, 0.30f); l.shadows = LightShadows.None;
         }
 
         // ---------- The street before anything happens ----------
@@ -136,13 +138,14 @@ namespace PocketPet
         }
 
         readonly List<(Vector3 at, Color color, bool far)> karsaMarks = new List<(Vector3, Color, bool)>();
-        static readonly Color MarkSquad = Shapes.Hex("#3DDC97"), MarkFoe = Shapes.Hex("#FF4A3D"), MarkGoal = Shapes.Hex("#FFD257");
+        static readonly Color MarkSquad = Shapes.Hex("#3DDC97"), MarkFoe = Shapes.Hex("#FF4A3D"), MarkGoal = Shapes.Hex("#FFD257"), MarkHeld = Shapes.Hex("#C98A3A");
 
         /// The gold mark over where to go, as big in the picture from far off as from close by, and the dots on the corner map.
         void KarsaMark()
         {
             karsaMarks.Clear(); foreach (var a in squad) if (!a.Down) karsaMarks.Add((a.Body.transform.position, MarkSquad, false));
-            foreach (var f in foes) if (f.Active && f.Team == 2 && Time.time - f.LastShot < 1.6f) karsaMarks.Add((f.Pos, MarkFoe, false));
+            foreach (var f in foes) if (f.Active && f.Team == 2 && (Time.time - f.LastShot < 1.6f || RoleIs(Pointman) && (f.Pos - You.transform.position).sqrMagnitude < 18 * 18)) karsaMarks.Add((f.Pos, MarkFoe, false));
+            if (missionStage == CityStage) for (int k = 0; k < CityPlaces.Length; k++) if (CityHeld(k) && k != cityAt) karsaMarks.Add((new Vector3(CityPlace(k).R.center.x, 0, CityPlace(k).R.center.y), MarkHeld, false));
             if (objBeacon != null && objBeacon.activeSelf)
             {
                 karsaMarks.Add((objBeacon.transform.position, MarkGoal, true)); var m = objBeacon.transform.Find("Mark");
@@ -153,7 +156,7 @@ namespace PocketPet
 
         void StartKarsa()
         {
-            karsaTalkAt = Time.time + 7; karsaLine = 0; karsaSign = Random.Range(0, 3); karsaFlank = Random.Range(0, 3); karsaKite = false; karsaRumble = Time.time + 4; karsaQuietUntil = 0;
+            cityTrail.Clear(); cityAt = -1; cityWoken = false; karsaTalkAt = Time.time + 7; karsaLine = 0; karsaSign = Random.Range(0, 3); karsaFlank = Random.Range(0, 3); karsaKite = false; karsaRumble = Time.time + 4; karsaQuietUntil = 0;
             order = CrewOrder.Cover; RadioGone(); RadioFresh(); ShutOpenings(); Save.plates = PlatesMost; karsaHid.Clear(); if (kite == null) MakeKite();
             SetObjective(K(40, 40), "Walk up the street");
             Radio("Dalton", "Harrow Two-One, moving. Spread out and watch the windows.");
@@ -168,6 +171,7 @@ namespace PocketPet
 
         void KarsaTick(float dt)
         {
+            if (lakeOn) { LakeTick(dt); return; }
             float since = Time.time - stageAt; var me = You.transform.position; float z = me.z - deployMap.O.z; int left = foes.FindAll(f => f.Team == 2 && f.Active && !(karsaHid.Contains(f) && (f.Pos - me).sqrMagnitude > 400)).Count;
             if (karsaDust != null) karsaDust.transform.position = me + Flat(Rig.Cam.transform.forward).normalized * 5 + Vector3.up * 2;
             KiteTick(dt); KarsaMark();
@@ -177,8 +181,11 @@ namespace PocketPet
                 karsaRumble = Time.time + Random.Range(5f, 16f);
                 if (Random.value < 0.45f) PlayClip(Resources.Load<AudioClip>("PocketPet/Places/thunder_far"), 0.16f); else StartCoroutine(FarBurst(Random.Range(2, 6)));
             }
+            if (InKarsaCity) CityTrail(me);
+            if (missionStage == BaseStage) { BaseTick(dt, me); return; } if (missionStage == JobStage) { JobRun(dt, me, left); return; } if (missionStage == AloneStage) { AloneTick(dt, me, left); return; } WatcherTick(dt);
             switch (missionStage)
             {
+                case CityStage: CityTick(me, left); break;
                 case 1:
                     // The quiet. They talk while you walk, and nothing tells you when it ends.
                     if (karsaLine < 3 && Time.time > karsaTalkAt && z > 12 + karsaLine * 5) { var (who, line) = KarsaQuiet[karsaSign][karsaLine++]; Radio(HarrowNames[who], line, 3.2f); karsaTalkAt = Time.time + Random.Range(5.5f, 8f); }
@@ -208,8 +215,13 @@ namespace PocketPet
                     if (z > 117) { missionStage = 8; KarsaDone(); }
                     break;
             }
-            // Somebody who can't find you any more goes home. Nobody has to be hunted down behind a wall.
-            if (left > 0 && left <= 2 && Time.time - karsaFightAt > 75) foreach (var f in foes) if (f.Team == 2 && f.Active && Time.time - f.LastShot > 10 && !SeenByYou(f.Pos)) { f.Leaving = true; f.GaveUp = true; f.DownAt = Time.time - 1.2f; if (lockFoe == f) lockFoe = null; }
+            KarsaStragglers(left);
+        }
+
+        /// Somebody who can't find you any more goes home. Nobody has to be hunted down behind a wall.
+        void KarsaStragglers(int left)
+        {
+            if (left > 0 && left <= 2 && Time.time - karsaFightAt > 75) foreach (var f in foes) if (f.Team == 2 && f.Active && f.Fight && !f.Calm && Time.time - f.LastShot > 10 && !SeenByYou(f.Pos)) { f.Leaving = true; f.GaveUp = true; f.DownAt = Time.time - 1.2f; if (lockFoe == f) lockFoe = null; }
         }
 
         bool SeenByYou(Vector3 p) { var v = Rig.Cam.WorldToViewportPoint(p + Vector3.up); return v.z > 0 && v.x > -0.1f && v.x < 1.1f && Clear(You.transform.position, p); }
@@ -347,6 +359,8 @@ namespace PocketPet
             int bonus = squad.Exists(a => a.Down) ? 0 : 600, pay = MissionPay(k) + bonus + (karsaNight ? NightPay : 0); Earn(pay, "Harrow Group"); Sfx("jingle_skill", 0.8f); Burst(You.Head, Hud.Gold);
             Hud.OpenDial("The clock tower", new List<RadialDial.Item>
             {
+                new RadialDial.Item { Label = "Into the city", Icon = "cityscape", Tag = CityLeft == 0 ? null : CityLeft + " places left", Sub = "The rest of Karsa, in any order. $" + HeldPay + " for every place you take back", Pick = () => OpenCity(k) },
+                new RadialDial.Item { Label = "Post Nine", Icon = "tent", Sub = "Your bunk, the map table, and a month of work", Pick = () => StartCoroutine(BackToPost("gate")) },
                 new RadialDial.Item { Label = "Fly home", Icon = "airplane", Pick = LeaveKarsa },
                 new RadialDial.Item { Label = "Walk it again", Icon = "refresh", Sub = "They come another way", Pick = () => StartMission(k) },
             }, new RadialDial.Options { Icon = "shield", MustPick = true, Text = "Dalton sits down on the rubble and unclips the helmet. \"Empty, they said.\"\n\nHarrow pays $" + (pay - bonus).ToString("N0") + (bonus > 0 ? ", and $" + bonus + " more because everybody walked out." : ". Not everybody walked out.") });

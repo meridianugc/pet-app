@@ -284,7 +284,54 @@ def truckhelm():      # its steering wheel, turning round y, the driver on the -
     M = 'cloth'; blk = rgb('#1A1917'); a = np.linspace(0, 2 * math.pi, 37); tube(np.stack([.215 * np.cos(a), 0 * a, .215 * np.sin(a)], 1), .0165, M, blk, 9); tube([(0, .30, 0), (0, .03, 0)], .024, M, rgb('#2E2B26'), 10); tube([(0, .035, 0), (0, -.012, 0), (0, -.02, 0)], [.055, .052, .036], M, blk, 16, caps=True)
     for q in (math.pi / 2, math.pi * 7 / 6, math.pi * 11 / 6): tube([(.04 * math.cos(q), .015, .04 * math.sin(q)), (.12 * math.cos(q), .018, .12 * math.sin(q)), (.212 * math.cos(q), 0, .212 * math.sin(q))], [.017, .012, .011], M, rgb('#3A372F'), 7)
     q = np.linspace(.3, 1.1, 14); tube(np.stack([.215 * np.cos(q), 0 * q, .215 * np.sin(q)], 1), .0195, M, rgb('#6E6148'), 9)
-ALL = dict(doorwood=doorwood, doorsheet=doorsheet, sill=sill, charge=charge, crate=crate, chute=chute, drone=drone, blade=prop_, firedrum=firedrum, smokecan=smokecan, popfoe=popfoe, pophost=pophost, popfoot=popfoot, roadcar=roadcar, sparetire=sparetire, ruck=ruck, jumpplane=jumpplane, jumpprop=jumpprop, guntruck=guntruck, truckwheel=truckwheel, truckcabin=truckcabin, truckhelm=truckhelm)
+def citymodel():      # Karsa on Harrow's table, a hundred and fifty times smaller: 2.4 m square, its middle at 0, north toward +y
+    import city, shapely
+    from shapely.geometry import box; P = city.plan(); k = 1 / 150; r = random.Random(9); q = lambda x, z, y=0.: ((x - 180) * k, (z - 180) * k, y * k)
+    def tile(g, y, mat, col, d=.0):
+        for h in (g.geoms if hasattr(g, 'geoms') else [g]):
+            if h.is_empty or h.geom_type != 'Polygon': continue
+            for t in shapely.constrained_delaunay_triangles(h).geoms: c = list(t.exterior.coords)[:3]; c = c if shapely.LinearRing(c).is_ccw else c[::-1]; put(mat, [[q(x, z, y) for x, z in c]], rgb(col))
+    square = box(0, 0, 360, 360); river = city.RIVER.intersection(square); tile(square.difference(river), 0, 'cloth', '#B49A6E'); tile(river, -2.4, 'cloth', '#7E7350')
+    for w in ((0, -1.4), (0, 1.4)): pass
+    for x0, y0, x1, y1 in ((-1.2, -1.2, 1.2, -1.2), (1.2, -1.2, 1.2, 1.2), (1.2, 1.2, -1.2, 1.2), (-1.2, 1.2, -1.2, -1.2)): put('cloth', [[(x0, y0, -.05), (x1, y1, -.05), (x1, y1, 0)], [(x0, y0, -.05), (x1, y1, 0), (x0, y0, 0)]], rgb('#8C7650'))
+    for _, g in P['roads']: tile(g.intersection(square), .35, 'cloth', '#8E8778')
+    for g in P['lanes']: tile(g.intersection(square), .3, 'cloth', '#A48C64')
+    def block(g, h, col): x0, z0, x1, z1 = g.bounds; a, b, c = q((x0 + x1) / 2, (z0 + z1) / 2, h / 2); cbox((a, b, c), ((x1 - x0) * k, (z1 - z0) * k, h * k), 'cloth', rgb(col, r.uniform(.9, 1.07)), ch=.0016)
+    for h in P['houses']:
+        e = 3.1 * h['floors'] + .8; g = h['at']; col = r.choice(('#D9C7A2', '#CDB890', '#C7B596', '#D3BE9C')); block(g, e, col); x0, z0, x1, z1 = g.bounds; block(box(x0 + .8, z0 + .8, x0 + 3.4, z0 + 3.4), e + 2.2, '#BDA981')
+    gold = '#C98A3A'
+    for n, g, h, kind in P['places']:
+        x0, z0, x1, z1 = g.bounds; cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+        if n == 'Clock Tower Square': tile(g, .5, 'cloth', '#B7AD96'); block(box(177.4, 173.4, 182.6, 178.6), 23, gold); block(box(178.4, 174.4, 181.6, 177.6), 27, '#8E5A2A')
+        elif n == 'Football field': tile(g, .5, 'cloth', '#8A8F56'); [block(box(cx - 3, zz, cx + 3, zz + .5), 2.4, '#E6DEC8') for zz in (z0 + 1, z1 - 1.5)]
+        elif n == 'Bus yard': tile(g, .5, 'cloth', '#7E776A'); [block(box(x0 + 3 + i * 4.6, z0 + 4, x0 + 5.8 + i * 4.6, z0 + 15), 3.2, '#B4562E') for i in range(5)]
+        elif n == 'Water tower': [block(box(cx + a * 3.4 - .5, cz + b * 3.4 - .5, cx + a * 3.4 + .5, cz + b * 3.4 + .5), 18, '#8E8A80') for a in (-1, 1) for b in (-1, 1)]; tube(np.array([q(cx, cz, 17), q(cx, cz, 21), q(cx, cz, 26)]), 5 * k, 'cloth', rgb(gold), 16, small=False, caps=True)
+        elif n == 'Radio mast': [tube(np.array([q(cx + a, cz + b, 0), q(cx + a * .4, cz + b * .4, 20), q(cx, cz, 38)]), .5 * k, 'cloth', rgb(gold), 5, small=False) for a, b in ((-3, -2), (3, -2), (0, 3))]
+        elif n == 'Embassy': [block(box(*e), 4, '#CFC6B0') for e in ((x0, z0, x1, z0 + 1), (x0, z1 - 1, x1, z1), (x0, z0, x0 + 1, z1), (x1 - 1, z0, x1, z1))]; block(box(x0 + 16, z0 + 6, x1 - 12, z1 - 6), h, gold)
+        elif n == 'Old fort': [block(box(*e), 9, gold) for e in ((x0, z0, x1, z0 + 3), (x0, z1 - 3, x1, z1), (x0, z0, x0 + 3, z1), (x1 - 3, z0, x1, z1))]; [block(box(a - 2.6, b - 2.6, a + 2.6, b + 2.6), 13, '#B9803A') for a in (x0 + 2, x1 - 2) for b in (z0 + 2, z1 - 2)]
+        elif n == 'Covered market': [block(box(x0 + i * 10, z0, x0 + i * 10 + 9, z1), 5 + i % 2 * 1.6, gold) for i in range(6)]
+        else: block(g, h, gold); block(box(cx - 2, cz - 2, cx + 2, cz + 2), h + 2.4, '#B9803A')
+    # outside the gate: the base, in green
+    def out(x0, z0, x1, z1, h, col): a, b, c = (x0 + x1) / 2, (z0 + z1) / 2, h; cbox(q(a, b, c / 2), ((x1 - x0) * k, (z1 - z0) * k, h * k), 'cloth', rgb(col), ch=.001)
+def tableflag(col):      # a pin with a pennant: 13 cm tall, stuck in at 0
+    tube(np.array([(0, 0, 0), (0, 0, .07), (0, 0, .14)]), .0022, 'metal', rgb('#D8D2C2'), 6); n = 7
+    for i in range(n):
+        a, b = i / n, (i + 1) / n; y = lambda t: .006 * math.sin(t * 7); w = lambda t: .024 * (1 - t); p = [(a * .075, y(a), .115 - w(a)), (b * .075, y(b), .115 - w(b)), (b * .075, y(b), .115 + w(b)), (a * .075, y(a), .115 + w(a))]
+        for t in ((0, 1, 2), (0, 2, 3)): put('cloth', [[p[m] for m in t]], rgb(col)); put('cloth', [[(p[m][0], p[m][1] + .0008, p[m][2]) for m in t[::-1]]], rgb(col))
+    hull(np.array([[math.cos(a) * s, math.sin(a) * s, z] for z, s in ((0, .012), (.006, .010)) for a in np.linspace(0, 5.6, 9)]), 'cloth', rgb(col))
+def flagours(): tableflag('#3F9A6E')
+def flagheld(): tableflag('#C23B2E')
+def flagjob(): tableflag('#F0B63C')
+
+def bagwall():      # two metres of sandbags, along x, to put where you like
+    G.bags(0, 0, math.pi / 2, 2.2, 6, 5)
+def mine():      # a mine on two legs with its wire, facing +y
+    cbox((0, 0, .14), (.24, .05, .13), 'cloth', rgb('#5A6040'), ch=.012); [tube([(s * .07, 0, .09), (s * .09, .03, .04), (s * .11, .05, 0)], .005, 'metal', rgb('#2C2B28'), 5) for s in (-1, 1)]; tube([(0, -.03, .2), (.05, -.2, .05), (.02, -.6, .01)], .004, 'metal', rgb('#B03A2A'), 5)
+def roadbomb():      # what's under a road that wasn't there yesterday: turned earth, a shell, a wire off to the side
+    r = random.Random(5)
+    for i in range(46): a = r.uniform(0, 6.28); d = r.random() ** .6 * .62; e = r.uniform(.05, .13) * (1.2 - d); hull(np.random.default_rng(i).normal(0, .6, (8, 3)) * e + (math.cos(a) * d, math.sin(a) * d, .10 * (1 - d) + .02), 'cloth', rgb('#7E6B4C', r.uniform(.75, 1.15)))
+    tube([(-.34, .05, .17), (0, .02, .21), (.34, 0, .16)], .08, 'metal', rgb('#4F5A3C'), 12, caps=True); tube([(.34, 0, .16), (1.3, .5, .02), (3.4, .7, .015), (6.5, 1.4, .02)], .008, 'cloth', rgb('#B03A2A'), 5); cbox((.06, -.1, .29), (.09, .05, .03), 'cloth', rgb('#20201E'), ch=.004)
+ALL = dict(bagwall=bagwall, mine=mine, roadbomb=roadbomb, citymodel=citymodel, flagours=flagours, flagheld=flagheld, flagjob=flagjob, doorwood=doorwood, doorsheet=doorsheet, sill=sill, charge=charge, crate=crate, chute=chute, drone=drone, blade=prop_, firedrum=firedrum, smokecan=smokecan, popfoe=popfoe, pophost=pophost, popfoot=popfoot, roadcar=roadcar, sparetire=sparetire, ruck=ruck, jumpplane=jumpplane, jumpprop=jumpprop, guntruck=guntruck, truckwheel=truckwheel, truckcabin=truckcabin, truckhelm=truckhelm)
 
 def make(f):
     G.parts.clear(); f(); d = {}
@@ -308,7 +355,7 @@ if __name__ == '__main__':
         from mathutils import Vector as V
         bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = 24; s.cycles.use_denoising = True; W = bpy.data.worlds.new('w'); s.world = W; W.use_nodes = True; W.node_tree.nodes['Background'].inputs[0].default_value = (.6, .65, .75, 1)
         mt = bpy.data.materials.new('v'); mt.use_nodes = True; c = mt.node_tree.nodes.new('ShaderNodeVertexColor'); c.layer_name = 'c'; mt.node_tree.links.new(c.outputs[0], mt.node_tree.nodes['Principled BSDF'].inputs[0])
-        at = dict(doorwood=(-4.2, 0, 0), doorsheet=(-2.8, 0, 0), sill=(0, 0, 0), charge=(1.7, 0, 1), crate=(3, 0, 0), chute=(3, 0, 0), drone=(1.9, 0, 2), blade=(2.4, 0, 1.6), firedrum=(4.6, 0, 0), smokecan=(1.5, 0, .1), popfoe=(-3, -3, 0), pophost=(-2, -3, 0), popfoot=(-3, -3, 0), roadcar=(2, -2, 0), sparetire=(4.2, -3, .5), ruck=(-1, -3, .4), jumpplane=(0, 30, 6), jumpprop=(3.2, -3, 1.5), guntruck=(0, -60, 0), truckwheel=(3, -60, 0), truckcabin=(0, -90, 0), truckhelm=(0, -120, 0))
+        at = dict(truckcabin=(0, 12, 0), truckhelm=(0, 9, 1), bagwall=(5, 5, 0), mine=(5, 4, 0), roadbomb=(6, 3, 0), citymodel=(0, 6, 1), flagours=(-.3, 6, 1.02), flagheld=(.3, 6.3, 1.02), flagjob=(0, 5.6, 1.02), doorwood=(-4.2, 0, 0), doorsheet=(-2.8, 0, 0), sill=(0, 0, 0), charge=(1.7, 0, 1), crate=(3, 0, 0), chute=(3, 0, 0), drone=(1.9, 0, 2), blade=(2.4, 0, 1.6), firedrum=(4.6, 0, 0), smokecan=(1.5, 0, .1), popfoe=(-3, -3, 0), pophost=(-2, -3, 0), popfoot=(-3, -3, 0), roadcar=(2, -2, 0), sparetire=(4.2, -3, .5), ruck=(-1, -3, .4), jumpplane=(0, 30, 6), jumpprop=(3.2, -3, 1.5), guntruck=(0, -60, 0), truckwheel=(3, -60, 0))
         for name, d in soups.items():
             for T, N, ax, C in d.values():
                 me = bpy.data.meshes.new(name); me.from_pydata((T.reshape(-1, 3) + at[name]).tolist(), [], np.arange(len(T) * 3).reshape(-1, 3).tolist()); l = me.color_attributes.new('c', 'FLOAT_COLOR', 'CORNER'); C = np.asarray(C, float); C = np.where(C > .04, ((C + .055) / 1.055) ** 2.4, C / 12.92)

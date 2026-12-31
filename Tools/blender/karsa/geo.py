@@ -3,7 +3,7 @@
 Blender's space here: the street runs toward -y, z is up, metres. bake.py lights it, pack.py writes it for the game.
 Pieces are filed by material and by how far down the street they are, so what's behind you isn't drawn.
 """
-import math, random, numpy as np
+import math, random, sys, numpy as np
 from scipy.spatial import ConvexHull
 from shapely.geometry import Polygon, box as sbox, Point
 from shapely.ops import unary_union
@@ -19,6 +19,7 @@ off = (0.0, 0.0)
 
 def rgb(h, k=1.0): return tuple(min(1, int(h[i:i+2], 16) / 255 * k) for i in (1, 3, 5))
 
+CITY = 'city' in sys.argv      # the same street standing in the whole city (city.py): the square, not a dead end, past its end
 force = None        # a band of its own for what's far off, so what's near keeps its fine steps
 mapped = False      # True while laying walls, floors and ground: those get light at 5 cm steps, the rest at their corners
 def put(mat, tri, col, nor=None, small=False, uv=None, shift=None):
@@ -361,7 +362,7 @@ def wire(a, b, sag, r=.012, n=10): a, b = np.array(a, float), np.array(b, float)
 def ground():
     global mapped
     mapped = True
-    ys = np.arange(Y0 + 12, Y1 - 40, -.6); xs = np.concatenate([np.arange(-7.4, 7.41, .57)]); X, Y = np.meshgrid(xs, ys); 
+    ys = np.arange(Y0 - .1 if CITY else Y0 + 12, Y1 - (6 if CITY else 40), -.6); xs = np.concatenate([np.arange(-7.4, 7.41, .57)]); X, Y = np.meshgrid(xs, ys); 
     road = np.abs(X) < 5.2; n = noise2(X * .55 + 40, Y * .55 + 200, 7, 4); m = noise2(X * .16 + 9, Y * .16 + 90, 5, 3); Z = (n - .5) * .055; drift = np.clip((np.abs(X) - 5.6) / 1.7, 0, 1) ** 2; Z = Z + drift * .06 * m + np.where(road, 0, .03)
     sand = np.clip((m - .45) * 4, 0, 1) * .7 + drift * .6; c = np.array(rgb('#7E776A')) * (1 - .0) ; col = c * (.86 + .3 * n[..., None])
     grid(np.stack([X, Y, Z], 2), 'road', col)
@@ -375,8 +376,8 @@ def ground():
             y -= 1
     # dirt behind the houses, in the alleys and out to the hills
     mapped = True
-    for x0, x1, k in ((-46, -19.5, 14), (-19.5, -7.4, 10), (7.4, 19.5, 10), (19.5, 46, 14)):
-        X, Y = np.meshgrid(np.linspace(x0, x1, k), np.linspace(Y0 + 30, Y1 - 60, 90)); Z = (noise2(X * .3 + 60, Y * .3 + 300, 11, 3) - .5) * .07; grid(np.stack([X, Y, Z], 2), 'dirt', np.array(rgb('#93816A')) * (.8 + .4 * noise2(X * .2 + 60, Y * .2 + 200, 12, 3))[..., None])
+    for x0, x1, k in ((-19.5, -7.4, 10), (7.4, 19.5, 10)) if CITY else ((-46, -19.5, 14), (-19.5, -7.4, 10), (7.4, 19.5, 10), (19.5, 46, 14)):
+        X, Y = np.meshgrid(np.linspace(x0, x1, k), np.linspace(*((Y0 - .1, Y1 + 1.2) if CITY else (Y0 + 30, Y1 - 60)), 90)); Z = (noise2(X * .3 + 60, Y * .3 + 300, 11, 3) - .5) * .07; grid(np.stack([X, Y, Z], 2), 'dirt', np.array(rgb('#93816A')) * (.8 + .4 * noise2(X * .2 + 60, Y * .2 + 200, 12, 3))[..., None])
 
     mapped = False
 
@@ -424,9 +425,11 @@ def street():
         drum(s * 9.6, y0 - .8, '#3F5A66', seed=1); drum(s * 10.3, y0 - .7, '#7A3A2A'); drum(s * 12.8, y1 + 1.1, '#5A5A50', lie=.4); crate(s * 14.5, y0 - .9, .1); crate(s * 14.6, y0 - .9, .25, (.7, .5, .45), .55); tyre(s * 11.8, y1 + .7, .11); tyre(s * 11.9, y1 + .75, .33); solid.append((s * 14.5 - .5, s * 14.5 + .5, y0 - 1.3, y0 - .5)); solid.append((s * 11.8 - .4, s * 11.8 + .4, y1 + .3, y1 + 1.1))
         for q in range(2): wire((s * (8 + q * 5), y0, 5.6 - q), (s * (10 + q * 5), y1, 6.0), .5)
     # behind you: baskets of dirt and T-walls, so the street plainly ends there
-    for x in (-6.2, -3.4, 3.4, 6.2): hesco(x, 20.0, 2.3 if abs(x) > 4 else 2.5, 1.2, 2.1, seed=int(x * 10) + 99)
-    for x in np.arange(-6.8, 7, 1.52): R = random.Random(int(x * 7)); cbox((x, 22.6, 1.9), (1.46, .26, 3.8), 'concrete', rgb('#A59C8A', R.uniform(.9, 1.05)), (0, R.gauss(0, .008), 0), ch=.05); cbox((x, 22.6, .22), (1.46, 1.1, .44), 'concrete', rgb('#A59C8A'), ch=.08)
-    solid.append((-8, 8, 22, 24))
+    for x in (-6.2, 6.2) if CITY else (-6.2, -3.4, 3.4, 6.2): hesco(x, 20.0, 2.3 if abs(x) > 4 else 2.5, 1.2, 2.1, seed=int(x * 10) + 99)
+    for x in np.arange(-6.8, 7, 1.52):
+        if CITY and abs(x) < 4.6: continue           # the way out to the base (base.py)
+        R = random.Random(int(x * 7)); cbox((x, 22.6, 1.9), (1.46, .26, 3.8), 'concrete', rgb('#A59C8A', R.uniform(.9, 1.05)), (0, R.gauss(0, .008), 0), ch=.05); cbox((x, 22.6, .22), (1.46, 1.1, .44), 'concrete', rgb('#A59C8A'), ch=.08)
+    solid.extend([(-8, -4, 22, 24), (4, 8, 22, 24)] if CITY else [(-8, 8, 22, 24)])
     # cover, near to far
     bags(-2.9, 9.3, math.pi / 2, 3.4, 4, 5); bags(4.2, 7.6, math.pi / 2, 2.8, 4, 6)
     barrier(1.9, -4.7, 1.5, 1); barrier(3.98, -4.55, 1.62, 2); barrier(-2.7, -8.3, 1.35, 3); barrier(-4.9, -8.0, 1.6, 4)
@@ -436,8 +439,9 @@ def street():
     heap(5.6, -54.0, 2.3, 3.2, 1.2, 210, 17, .7); barrier(-1.5, -52.6, 1.5, 8); barrier(-3.6, -52.9, 1.72, 9); barrier(.9, -62.5, 1.38, 10); heap(-5.9, -66.5, 2.0, 3.0, 1.0, 180, 19, .6)
     bags(3.4, -71.0, 1.7, 3.0, 4, 11); bags(-1.6, -77.8, 1.5, 3.4, 5, 12); barrier(-4.6, -78.4, 1.6, 11); barrier(5.2, -82.0, 1.5, 12); heap(6.0, -90.0, 2.2, 3.4, 1.1, 190, 23, .7)
     # the far end: a whole house came down across the street
-    heap(-3.6, -105.0, 5.2, 4.2, 3.0, 420, 31, 1.1); heap(3.9, -106.0, 5.0, 4.6, 3.6, 420, 32, 1.2); heap(0, -101.0, 7.0, 2.2, .8, 220, 33, .6, block=False); solid.append((-8, 8, -112, -102.4))
-    for x, y, z, r_ in ((-2.5, -103.5, 1.9, (.5, .25, .3)), (3.2, -104, 2.4, (.42, -.3, -.5)), (.6, -105.5, 3.0, (.7, .1, 1.2))): cbox((x, y, z), (3.4, 2.7, .22), 'concrete', rgb('#A39A88'), r_, ch=.03, jit=.06, rnd=random.Random(int(x * 9)))
+    if CITY: heap(-4.6, -105.0, 3.4, 4.2, 2.6, 420, 31, 1.1)          # one side is open: on to the square
+    else: heap(-3.6, -105.0, 5.2, 4.2, 3.0, 420, 31, 1.1); heap(3.9, -106.0, 5.0, 4.6, 3.6, 420, 32, 1.2); heap(0, -101.0, 7.0, 2.2, .8, 220, 33, .6, block=False); solid.append((-8, 8, -112, -102.4))
+    for x, y, z, r_ in ((-4.5, -103.5, 1.7, (.5, .25, .3)),) if CITY else ((-2.5, -103.5, 1.9, (.5, .25, .3)), (3.2, -104, 2.4, (.42, -.3, -.5)), (.6, -105.5, 3.0, (.7, .1, 1.2))): cbox((x, y, z), (3.4, 2.7, .22), 'concrete', rgb('#A39A88'), r_, ch=.03, jit=.06, rnd=random.Random(int(x * 9)))
     # small stuff everywhere: stones, bricks, paper
     r = random.Random(77)
     for i in range(640):
@@ -457,7 +461,8 @@ def street():
         t = .12 + i * .11; p = a + (b - a) * t - (0, 0, .7 * 4 * t * (1 - t)); w = r.uniform(.6, 1.1); h = r.uniform(.7, 1.3); u, v = np.meshgrid(np.linspace(0, 1, 7), np.linspace(0, 1, 6), indexing='ij'); d = (b - a) / np.linalg.norm(b - a); P = p + d * (u * w)[..., None] + np.stack([0 * u, .10 * np.sin(u * 7 + i) * v + .12 * v * v, -h * v], 2); grid(P, 'cloth', rgb(r.choice(('#B9B09A', '#7A2F28', '#2F5963', '#8A7A52', '#A8A296'))), small=True, both=True)
 
 def build():
-    ground(); street(); far()
+    ground(); street()
+    if not CITY: far()
     return parts, solid
 
 if __name__ == '__main__':

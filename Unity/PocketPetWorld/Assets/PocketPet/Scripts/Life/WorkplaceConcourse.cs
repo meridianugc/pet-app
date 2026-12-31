@@ -11,6 +11,8 @@ namespace PocketPet
         public const float ConW = 132, ConD = 30, BridgeW = 12, BridgeD = 76, TrainW = 46, TrainD = 11;
         public const float WellRun = 9, WellDrop = 4.6f;
         public const int ConGates = 8;
+        /// Whose colors the whole hall wears: empty for the airport's own.
+        public string ConBrand = "";
 
         /// Places you look at from over your shoulder, with a real ceiling.
         public bool EyeLevel => Id == "greathall" || Id == "airport" || Id == "airhotel" || Id == "airbridge" || Id == "airtrain" || Id == "citytrain" || Id == "towercab" || IsConcourse || IsUnder;
@@ -279,7 +281,7 @@ namespace PocketPet
             Motion = root.gameObject.AddComponent<HallMoves>(); Motion.Set(this);
             Upper = null;
             Material M(string hex, float s = 0.4f) => Shapes.Mat(Shapes.Hex(hex), s);
-            var main = M(ConMain[n]); var soft = M(ConSoft[n], 0.2f); var white = M("#ECEBE6", 0.45f); var steel = M("#C7CCD3", 0.75f); var dark = M("#2B313A", 0.5f); var wood = Look.Wood(n == 1 ? "#C9B79A" : "#B98A5E", 1); var glow = Shapes.Glow(Shapes.Hex("#FFF6E6")); var skyGlow = Shapes.Glow(Shapes.Hex("#DDEBF2"));
+            ConBrand = MapleGates.AllOf(n) ? MapleGates.Brand + MapleGates.Hex + MapleGates.Trim : ""; string hexMain = ConBrand != "" ? MapleGates.Hex : ConMain[n], hexSoft = ConBrand != "" ? MapleGates.Trim : ConSoft[n], called = ConBrand != "" ? MapleGates.Brand : ConName[n]; var main = M(hexMain); var soft = M(hexSoft, 0.2f); var white = M("#ECEBE6", 0.45f); var steel = M("#C7CCD3", 0.75f); var dark = M("#2B313A", 0.5f); var wood = Look.Wood(n == 1 ? "#C9B79A" : "#B98A5E", 1); var glow = Shapes.Glow(Shapes.Hex("#FFF6E6")); var skyGlow = Shapes.Glow(Shapes.Hex("#DDEBF2"));
             var k = new Kit();
             var top = O + V(61.2f, 0, 15);
             FloorWithHole(new Rect(O.x, O.z, W, D), WellHole(top, Vector3.right), Look.Tile(ConFloor[n], "#B7B0A2", 0.35f), dark);
@@ -299,8 +301,7 @@ namespace PocketPet
             }
             foreach (var z in new[] { -0.1f, ConD + 0.1f })
             {
-                k.Box(white, P(W / 2, 0.35f, z), V(W, 0.7f, 0.25f), 0, 0.5f); k.Box(white, P(W / 2, 5.6f, z), V(W, 0.5f, 0.3f), 0, 0.5f); k.Box(steel, P(W / 2, 3.2f, z), V(W, 0.07f, 0.12f), 0, 0.5f);
-                for (float x = 0; x <= W; x += 3) k.Box(x % 6 < 1 ? white : steel, P(x, 3, z), V(x % 6 < 1 ? 0.24f : 0.08f, 5.4f, 0.2f), 0, 0.5f);
+                GlassSide(k, z, white, steel);
             }
             foreach (var x in new[] { -0.15f, W + 0.15f }) { k.Box(M(ConSoft[n], 0.1f), P(x, 5.5f, D / 2), V(0.3f, 11, D), 0, 0.5f); float f = x < 0 ? 0.06f : -0.06f; for (int i = 0; i < 9; i++) { float a = i * 0.7f; k.Box(i % 2 == 0 ? main : wood, P(x + f * 3, 3 + Mathf.Sin(a) * 1.4f, 3 + i * 3), V(0.12f, 3.6f + Mathf.Cos(a), 2.4f), 0, 0.5f); } }
 
@@ -309,44 +310,28 @@ namespace PocketPet
             var far = M("#8FB0C4", 0.9f); var roofC = M("#E7E6E1", 0.2f); var rock = M("#7E8FA3", 0.05f); var snow = M("#EEF2F5", 0.1f); var yellow = M("#F0C531", 0.3f);
             foreach (int s in new[] { -1, 1 })
             {
-                float z = s < 0 ? -106 : D + 106;
-                k.Block(far, P(W / 2, -4.6f, z), V(230, 9, 22), 0, 0.2f); for (int i = 0; i < 6; i++) { float a = i * Mathf.PI / 6, b = (i + 1) * Mathf.PI / 6; k.Face(roofC, P(W / 2 - 116, 4.4f + Mathf.Sin(a) * 4, z - Mathf.Cos(a) * 12), P(W / 2 - 116, 4.4f + Mathf.Sin(b) * 4, z - Mathf.Cos(b) * 12), P(W / 2 + 116, 4.4f + Mathf.Sin(b) * 4, z - Mathf.Cos(b) * 12), P(W / 2 + 116, 4.4f + Mathf.Sin(a) * 4, z - Mathf.Cos(a) * 12), Vector2.one * 0.2f); }
-                k.Box(yellow, P(W / 2, -4.57f, s < 0 ? -62 : D + 62), V(330, 0.02f, 0.4f), 0, 0.5f);
+                bool open = n == 2 && s > 0; float z = s < 0 ? -124 : D + 124;      // nothing stands north of C but the taxiway
+                if (!open) k.Block(far, P(W / 2, -4.6f, z), V(230, 9, 22), 0, 0.2f); for (int i = 0; i < 6 && !open; i++) { float a = i * Mathf.PI / 6, b = (i + 1) * Mathf.PI / 6; k.Face(roofC, P(W / 2 - 116, 4.4f + Mathf.Sin(a) * 4, z - Mathf.Cos(a) * 12), P(W / 2 - 116, 4.4f + Mathf.Sin(b) * 4, z - Mathf.Cos(b) * 12), P(W / 2 + 116, 4.4f + Mathf.Sin(b) * 4, z - Mathf.Cos(b) * 12), P(W / 2 + 116, 4.4f + Mathf.Sin(a) * 4, z - Mathf.Cos(a) * 12), Vector2.one * 0.2f); }
+                k.Box(yellow, P(W / 2, -4.57f, s < 0 ? -78 : D + (open ? 108 : 78)), V(330, 0.02f, 0.4f), 0, 0.5f);
                 var rm = new System.Random(40 + s); for (int i = 0; i < 12; i++) { float x = -170 + i * 40 + rm.Next(20), h = 34 + rm.Next(34), zz = s < 0 ? -250 : D + 250; k.Cyl(rock, P(x, -6, zz), 46, h, 7, false, 0.1f, 9); k.Cyl(snow, P(x, -6 + h * 0.62f, zz), 46 - 37 * 0.62f + 0.4f, h * 0.38f, 7, true, 0.1f, 9.3f); }
             }
-            foreach (int s in new[] { -1, 1 }) root.gameObject.AddComponent<BridgeTraffic>().Set(this, -4.6f, s < 0 ? -62 : D + 62, W / 2, n + (s < 0 ? 0 : 1));
+            foreach (int s in new[] { -1, 1 }) root.gameObject.AddComponent<BridgeTraffic>().Set(this, -4.6f, s < 0 ? -78 : D + (n == 2 ? 108 : 78), W / 2, n + (s < 0 ? 0 : 1));
             root.gameObject.AddComponent<ApronCrew>().Set(this);
             yield return null;
-            // ----- Eight gates: seats, a podium with its screen, and the door to the jet bridge.
-            conStands.Clear();
-            float[] gx = { 10.5f, 43, 89, 121.5f };
-            var liveries = new[] { Jet.MapleAir, Jet.Skyline, Jet.AureliaAir, Jet.Nordvind };
+            // ----- Eight gates: the desk's agent, whoever waits, what you can do there. How each one looks is in WorkplaceGates.cs.
+            conStands.Clear(); var gx = ConX;
             for (int g = 0; g < ConGates; g++)
             {
-                bool north = g % 2 == 1; float x = gx[g / 2], dir = north ? 1 : -1, wallZ = north ? D : 0, face = north ? 180 : 0; string gate = "ABC"[n].ToString() + (g + 1);
-                Vector3 G(float dx, float y, float dz) => P(x + dx, y, wallZ - dir * dz);
-                int skip = n == 0 && g == 0 ? 2 : 0;      // fewer seats at A1, so there's room to walk through the bridge doors
-                for (int row = 0; row < 3; row++)
-                {
-                    k.Box(dark, G(-3.4f + skip * 0.64f, 0.4f, 2.6f + row * 1.9f), V(7.4f - skip * 1.28f, 0.06f, 0.12f), 0, 0.5f);
-                    for (int s = skip; s < 6; s++) { var p = G(-6.6f + s * 1.28f, 0, 2.6f + row * 1.9f); k.Box(s % 6 == 5 ? wood : main, p + V(0, 0.45f, 0), V(1.0f, 0.09f, 0.62f), 0, 0.5f); if (s % 6 != 5) k.Box(main, p + V(0, 0.82f, -dir * 0.3f), V(1.0f, 0.68f, 0.08f), Quaternion.Euler(-dir * 8, 0, 0), Vector2.one, true, true); foreach (var dx in new[] { -0.42f, 0.42f }) k.Box(steel, p + V(dx, 0.2f, 0), V(0.05f, 0.4f, 0.5f), 0, 0.5f); }
-                    for (int q = Mathf.FloorToInt(x - 7.1f + skip * 1.28f + 0.25f); q <= Mathf.FloorToInt(x + 0.05f); q++) Grid.Block(HouseGrid.ToCell(G(q + 0.5f - x, 0, 2.6f + row * 1.9f)));
-                }
-                // The door out to the bridge, in a lit portal.
-                k.Box(main, G(6.2f, 1.7f, 0.25f), V(3.6f, 3.4f, 0.5f), 0, 0.5f); k.Box(dark, G(6.2f, 1.3f, 0.52f), V(2.2f, 2.6f, 0.08f), 0, 0.5f); k.Box(steel, G(6.2f, 1.3f, 0.57f), V(0.06f, 2.6f, 0.05f), 0, 0.5f); k.Box(glow, G(6.2f, 2.75f, 0.53f), V(2.4f, 0.1f, 0.06f), 0, 0.5f);
-                Sign(G(6.2f, 4.1f, 0.7f), face, gate, ConMain[n], 2.2f, 1.2f);
+                bool north = g % 2 == 1; float x = gx[g / 2], dir = north ? 1 : -1, wallZ = north ? D : 0, face = north ? 180 : 0; string gate = MapleGates.Name(n * 8 + g);
+                Vector3 G(float dx, float y, float dz) => P(x + dx, y, wallZ - dir * dz); int skip = n == 0 && g == 0 ? 2 : 0;
+                for (int row = 0; row < 3; row++) for (int q = Mathf.FloorToInt(x - 7.1f + skip * 1.28f + 0.25f); q <= Mathf.FloorToInt(x + 0.05f); q++) Grid.Block(HouseGrid.ToCell(G(q + 0.5f - x, 0, 2.6f + row * 1.9f)));
                 var pod = Group("Gate " + gate, G(3.4f, 0, 2.6f) - O); var pb = pod.AddComponent<BoxCollider>(); pb.center = V(1.4f, 1.3f, -dir * -1.0f); pb.size = V(5.6f, 2.6f, 2.6f);
-                k.Block(wood, G(3.4f, 0, 2.6f), V(1.8f, 1.08f, 0.7f), 0, 0.5f); k.Box(white, G(3.4f, 1.12f, 2.6f), V(2.0f, 0.07f, 0.9f), 0, 0.5f); k.Box(dark, G(3.4f, 2.6f, 2.2f), V(2.6f, 1.2f, 0.1f), 0, 0.5f); k.Box(Shapes.Glow(Shapes.Hex("#12304A")), G(3.4f, 2.6f, 2.26f), V(2.45f, 1.05f, 0.02f), 0, 0.5f); foreach (var dx in new[] { -1.2f, 1.2f }) k.Box(steel, G(3.4f + dx, 1.3f, 2.2f), V(0.06f, 2.6f, 0.06f), 0, 0.5f);
-                for (int r = 0; r < 4; r++) k.Box(Shapes.Glow(Shapes.Hex(r == 0 ? "#F2C230" : "#E8F1FF")), G(3.4f - 0.35f, 2.95f - r * 0.22f, 2.28f), V(1.5f - r * 0.2f, 0.09f, 0.01f), 0, 0.5f);
                 Grid.Block(HouseGrid.ToCell(G(2.6f, 0, 2.6f))); Grid.Block(HouseGrid.ToCell(G(3.6f, 0, 2.6f)));
                 GatePods.Add(MakeThing(pod, "gate" + g, "Gate " + gate, G(3.4f, 0, 4.1f) - O, north ? 0 : 180));
                 Person("agent" + g, "Gate agent", g % 3 == 0 ? "Suit_Male" : "Suit_Female", 1 + g % 4, (g * 5) % 6, 1, 1, G(3.0f, 0, 1.7f) - O, face, false);
-                conStands.Add((G(6.2f, 0, 2.2f), face));
+                conStands.Add((G(PortalX, 0, 2.2f), face));
                 for (int s = 0; s < 2; s++) Person("wait" + g + s, "Traveler", new[] { "Casual2_Female", "Casual_Male", "Casual3_Female", "OldClassy_Female", "Casual2_Male", "Suit_Male" }[(g + s * 2) % 6], 1 + (g + s) % 4, (g * 2 + s) % 6, (g + s * 3) % 8, s % 4, G(-6.6f + Mathf.Max(skip, (g * 2 + s * 3) % 5) * 1.28f, 0, 2.6f + (s * 2 - 0) * 1.9f) - O, face, true, 0.5f);
-                // The bridge arm, and a jet on most stands.
-                k.Box(white, G(8.6f, -0.2f, -6), V(2.8f, 2.8f, 12), 0, 0.5f); k.Box(far, G(8.6f, 0.2f, -6), V(2.86f, 0.9f, 11), 0, 0.5f); k.Block(dark, V(O.x + x + 8.6f, -4.6f, O.z + wallZ + dir * 9), V(0.5f, 3.2f, 0.5f), 0, 0.5f);
-                if (g != 3 && g != 4) Jet.Build(root, liveries[(g + n) % 4], V(O.x + x + 2.2f, -4.6f, O.z + wallZ + dir * 27), north ? 180 : 0);
-                if (g % 3 == 0) yield return null;
+                DressConGate(g); if (g % 2 == 1) yield return null;
             }
             yield return null;
             // ----- Shops: small ones between the gates, big ones round the middle.
@@ -365,7 +350,7 @@ namespace PocketPet
             // ----- Moving walkways down the spine, planters at their ends.
             foreach (var (a, b) in new[] { (9f, 50f), (82f, 123f) }) { Walkway(k, V(a, 0, 14), V(b, 0, 14)); Walkway(k, V(b, 0, 16), V(a, 0, 16)); foreach (var x in new[] { a - 3, b + 3 }) { Planter(k, P(x, 0, 15), 1.0f); Grid.Block(HouseGrid.ToCell(P(x, 0, 14.9f))); Grid.Block(HouseGrid.ToCell(P(x - 0.6f, 0, 14.9f))); } }
             for (int i = 0; i < 4; i++) { float x = new[] { 27f, 48f, 84f, 105f }[i]; k.Box(steel, P(x, 5.2f, 15), V(0.06f, 2.6f, 0.06f), 0, 0.5f); Sign(P(x + 0.2f, 4.2f, 15), 90, i < 2 ? "TRAIN  ·  GATES " + "ABC"[n] + "5 - 8" : "GATES " + "ABC"[n] + "5 - 8", ConMain[n], 7, 0.8f); Sign(P(x - 0.2f, 4.2f, 15), 270, i < 2 ? "GATES " + "ABC"[n] + "1 - 4" : "TRAIN  ·  GATES " + "ABC"[n] + "1 - 4", ConMain[n], 7, 0.8f); }
-            Sign(P(0.3f, 7.2f, 15), 90, ConName[n], ConMain[n], 13, 1.8f); Sign(P(W - 0.3f, 7.2f, 15), 270, ConName[n], ConMain[n], 13, 1.8f);
+            Sign(P(0.3f, 7.2f, 15), 90, called, hexMain, 13, 1.8f); Sign(P(W - 0.3f, 7.2f, 15), 270, called, hexMain, 13, 1.8f);
             if (n == 0)
             {
                 // The footbridge back to the terminal comes in at the south side, beside gate A1.
@@ -377,18 +362,20 @@ namespace PocketPet
             if (n == 2)
             {
                 // The elevator up the control tower, at the east end.
-                k.Box(main, P(131.5f, 1.8f, 15), V(0.7f, 3.6f, 4.6f), 0, 0.5f); k.Box(steel, P(131.1f, 1.3f, 15), V(0.1f, 2.6f, 2.6f), 0, 0.5f); k.Box(dark, P(131.04f, 1.3f, 15), V(0.05f, 2.6f, 0.05f), 0, 0.5f); k.Box(glow, P(131.08f, 2.75f, 15), V(0.08f, 0.1f, 2.7f), 0, 0.5f);
-                Sign(P(131.0f, 4.1f, 15), 270, "CONTROL TOWER TOURS", ConMain[n], 5.4f, 0.8f);
-                var tg = Group("Tower elevator", V(131.2f, 0, 15)); var tb = tg.AddComponent<BoxCollider>(); tb.center = V(0, 1.4f, 0); tb.size = V(0.8f, 2.8f, 3.2f);
-                TowerDoor = MakeThing(tg, "towerlift", "Control tower elevator", V(129.6f, 0, 15), 90);
+                TowerLift = HomeLift.Booth(root, P(129.85f, 0, 15), 0, main, 3.7f, 2.08f); Grid.Block(HouseGrid.ToCell(P(130.5f, 0, 14.5f))); Grid.Block(HouseGrid.ToCell(P(130.5f, 0, 15.5f))); Grid.Block(HouseGrid.ToCell(P(131.5f, 0, 14.5f))); Grid.Block(HouseGrid.ToCell(P(131.5f, 0, 15.5f)));
+                Sign(P(129.8f, 3.25f, 15), 270, "CONTROL TOWER", "#1C2A44", 1.9f, 0.45f);
+                var tg = Group("Tower elevator", V(129.9f, 0, 15)); var tb = tg.AddComponent<BoxCollider>(); tb.center = V(0, 1.3f, 0); tb.size = V(0.4f, 2.6f, 2.0f);
+                TowerDoor = MakeThing(tg, "towerlift", "Control tower elevator", V(128.6f, 0, 15), 90);
             }
             string[] folk = { "Casual2_Female", "Suit_Male", "Casual_Male", "Casual3_Female", "Suit_Female", "Casual2_Male" };
             var lanes = new[] { (V(6, 0, 12), V(56, 0, 12)), (V(58, 0, 18), V(8, 0, 18)), (V(76, 0, 12), V(126, 0, 12)), (V(126, 0, 18), V(76, 0, 18)), (V(12, 0, 14), V(48, 0, 14)), (V(120, 0, 16), V(86, 0, 16)), (V(60, 0, 19.3f), V(74, 0, 19.3f)) };
             for (int i = 0; i < lanes.Length; i++) Motion.Walker(O + lanes[i].Item1, O + lanes[i].Item2, folk[(i + n) % folk.Length], i * 7 + n * 3 + 1, (i * 0.31f) % 1, i % 3 != 2);
             yield return null;
+            FillShops(k, plan[n], slots, n);
+            yield return null;
             // One flight is boarding: a line at the podium. And more people at the seats and tables.
             int busy = n == 0 ? 2 : n == 1 ? 5 : 6; bool up = busy % 2 == 1; float bx = gx[busy / 2] + 5.4f, bd = up ? -1 : 1, bz = up ? D : 0;
-            for (int i = 0; i < 6; i++) Motion.Stay(P(bx + Mathf.Sin(i * 1.7f) * 0.12f, 0, bz + bd * (3.2f + i * 0.95f)), (up ? 0 : 180) + i * 23 % 30 - 15, folk[(i + n) % 6], i + n * 7);
+            if (MapleGates.Spec(n * 8 + busy) != null) for (int i = 0; i < 6; i++) Motion.Stay(P(bx + Mathf.Sin(i * 1.7f) * 0.12f, 0, bz + bd * (3.2f + i * 0.95f)), (up ? 0 : 180) + i * 23 % 30 - 15, folk[(i + n) % 6], i + n * 7);
             for (int g = 0; g < ConGates; g++) for (int s = 0; s < 2; s++) { bool north = g % 2 == 1; float dir = north ? 1 : -1; int seat = (g + s * 2 + n) % 5; if (seat == (g * 2 + 3) % 5 || seat == g * 2 % 5) continue; Motion.Stay(P(gx[g / 2] - 6.6f + seat * 1.28f, 0, (north ? D : 0) - dir * (2.6f + 1.9f)), north ? 180 : 0, folk[(g * 3 + s + n) % 6], g * 2 + s, true); }
             yield return null;
             k.Build(root, "Concourse", true, true);
@@ -520,30 +507,15 @@ namespace PocketPet
 
         public void Set(Workplace place)
         {
-            w = place; float[] gx = { 10.5f, 43, 89, 121.5f }; var vest = Shapes.Mat(Shapes.Hex("#E9F03A"), 0.2f); var wand = Shapes.Glow(Shapes.Hex("#FF7A2A")); var belt = Shapes.Mat(Shapes.Hex("#2B313A"), 0.4f); var yellow = Shapes.Mat(Shapes.Hex("#F0C531"), 0.4f);
-            for (int g = 0; g < 8; g++)
+            // By the tail of each plane somebody with wands waits for the push.
+            w = place; float[] gx = { 10.5f, 43, 89, 121.5f }; var vest = Shapes.Mat(Shapes.Hex("#E9F03A"), 0.2f); var wand = Shapes.Glow(Shapes.Hex("#FF7A2A"));
+            foreach (int g in new[] { 0, 3, 5, 6 })
             {
-                int s = g % 2 == 1 ? 1 : -1; float x = gx[g / 2], wall = s > 0 ? Workplace.ConD : 0;
-                Avatar Crew(float dx, float dz, float yaw)
-                {
-                    var a = Avatar.Spawn(transform, g % 3 == 1 ? "Worker_Female" : "Worker_Male", 1 + g % 4, g % 6, 3, 1, "Ground crew"); a.transform.SetPositionAndRotation(w.O + new Vector3(x + dx, -4.6f, wall + s * dz), Quaternion.Euler(0, yaw, 0));
-                    var v = new GameObject("Vest").transform; v.SetParent(a.transform, false); var k = new Kit(); k.Cyl(vest, new Vector3(0, 0.95f, 0), 0.23f, 0.5f, 10, false, 0.5f, 0.21f); k.Build(v, "Vest", false); return a;
-                }
-                if (g % 2 == 0)
-                {
-                    // In front of the nose, wands going.
-                    var a = Crew(1.6f, 5.2f, s > 0 ? 0 : 180); Transform Wand(float dx) { var t = new GameObject("Wand").transform; t.SetParent(a.transform, false); t.localPosition = new Vector3(dx, 1.35f, 0.18f); var k = new Kit(); k.Box(wand, new Vector3(0, 0.3f, 0), new Vector3(0.06f, 0.55f, 0.06f), 0, 0.5f); k.Build(t, "Wand", false); return t; }
-                    wands.Add((Wand(-0.34f), Wand(0.34f), g));
-                }
-                else
-                {
-                    // A belt loader up to the hold, and someone feeding it.
-                    var k = new Kit(); var at = w.O + new Vector3(x + 6.2f, -4.6f, wall + s * 30); k.Block(yellow, at, new Vector3(2.0f, 0.9f, 5), 0, 0.5f); k.Box(belt, at + new Vector3(-0.6f, 1.7f, 0), new Vector3(0.9f, 0.12f, 6.4f), Quaternion.Euler(s * 16, 0, 0), Vector2.one, true, true);
-                    foreach (var dx in new[] { -0.9f, 0.9f }) foreach (var dz in new[] { -1.6f, 1.6f }) k.Tube(belt, at + new Vector3(dx - 0.12f, 0.4f, dz), at + new Vector3(dx + 0.12f, 0.4f, dz), 0.4f, 10);
-                    k.Build(transform, "Belt loader", false); Crew(8.2f, 28.5f, 270);
-                }
+                int s = g % 2 == 1 ? 1 : -1; var a = Avatar.Spawn(transform, g % 3 == 0 ? "Worker_Female" : "Worker_Male", 1 + g % 4, g % 6, 3, 1, "Ground crew"); a.transform.SetPositionAndRotation(w.O + new Vector3(gx[g / 2] + 6 - s * 4, -4.6f, (s > 0 ? Workplace.ConD : 0) + s * 7.4f), Quaternion.Euler(0, s > 0 ? 0 : 180, 0));
+                var v = new GameObject("Vest").transform; v.SetParent(a.transform, false); var k = new Kit(); k.Cyl(vest, new Vector3(0, 0.95f, 0), 0.23f, 0.5f, 10, false, 0.5f, 0.21f); k.Build(v, "Vest", false);
+                Transform Wand(float dx) { var t = new GameObject("Wand").transform; t.SetParent(a.transform, false); t.localPosition = new Vector3(dx, 1.35f, 0.18f); var kk = new Kit(); kk.Box(wand, new Vector3(0, 0.3f, 0), new Vector3(0.06f, 0.55f, 0.06f), 0, 0.5f); kk.Build(t, "Wand", false); return t; } wands.Add((Wand(-0.34f), Wand(0.34f), g));
             }
-            for (int i = 0; i < 4; i++) { var k = new Kit(); Town.Train(k, i + 9); tugs.Add((k.Build(transform, "Baggage tug", false).transform, i % 2 == 0 ? -50 - i : Workplace.ConD + 48 + i, -70 + i * 10, 250, i * 130)); }
+            for (int i = 0; i < 4; i++) { var k = new Kit(); Town.Train(k, i + 9); tugs.Add((k.Build(transform, "Baggage tug", false).transform, i % 2 == 0 ? -58 - i : Workplace.ConD + 57 + i, -70 + i * 10, 250, i * 130)); }
         }
 
         void Update()

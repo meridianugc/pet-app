@@ -27,7 +27,7 @@ namespace PocketPet
             bool foot = OnFootFree && !gunOut;
             JumpTick(CanJump && !fistsOn);
             LaddersTick();
-            bool prone = foot && (ProneInTower || (HasSniper && (ProneOnRoof || ProneOnStreet)));
+            bool prone = foot && !towerRide && (ProneInTower || (HasSniper && (ProneOnRoof || ProneOnStreet)));
             if (proneImg.gameObject.activeSelf != prone) proneImg.gameObject.SetActive(prone);
         }
 

@@ -126,7 +126,7 @@ namespace PocketPet
             BayMast(k, b.W(4, top, 12), 34, 1.5f, "#D6402F");
             BayName(b, half - 13 - 2.6f, top - 4, 6.2f, "9", "#FFFFFF", 3, 4.4f);
             // Trucks at the curb.
-            b.F.Details.Add(d => { BayVan(d, b.W(-25, 0.03f, 6), b.Yaw + 180, "#F1F3F6", "#1F5FBF"); var q = b.Pen(d, -25, 7.2f); q.Tube(steel, V(0, 2.3f, 0), V(0, 7.5f, 0), 0.07f, 8); d.Dome(Pt("#EDEFF2"), q.P(0, 7.4f, 0), 0.7f, 0.3f, 16, 3); BayVan(d, b.W(-25, 0.03f, 13.5f), b.Yaw + 180, "#F1F3F6", "#1F5FBF"); BayDish(b.Pen(d, -25, 14.2f, 40, 2.33f), 0.9f); });
+            b.F.Details.Add(d => { BayVan(b.W(-25, 0.03f, 6), b.Yaw + 180, "#F1F3F6"); var q = b.Pen(d, -25, 7.2f); q.Tube(steel, V(0, 2.3f, 0), V(0, 7.5f, 0), 0.07f, 8); d.Dome(Pt("#EDEFF2"), q.P(0, 7.4f, 0), 0.7f, 0.3f, 16, 3); BayVan(b.W(-25, 0.03f, 13.5f), b.Yaw + 180, "#F1F3F6"); BayDish(b.Pen(d, -25, 14.2f, 40, 2.33f), 0.9f); });
             ShadeFoot(k, foot); BayFile(foot, high); BayDoor(s, b, 6.5f, 0, foot); BayForecourt(b, half, seed, "#C4C9D0"); CloseFronts(b.F, k, s.Name); TowersOn(inner, seed + 31, 5, 1.7f);
         }
 
@@ -243,13 +243,14 @@ namespace PocketPet
             }
             RoofTop(k, new TowerStyle { Set = "corrugated", Hex = "#C9CBC8", Trim = "#E0702B", Plain = white, Stone = orange }, foot, high + 0.3f, 0.6f, seed, true); ShadeFoot(k, foot); BayFile(foot, high + 0.6f); Solids.Add(office); BayDoor(s, b, ox, -2.2f, foot);
             var g = new Kit(); g.Ground(Sf("concrete", "#9A968C"), b.R(b.X0 + 0.5f, b.X1 - 0.5f, -18.5f, 0), 0.03f); g.Build(root, "Truck yard", false, true); for (int i = 0; i < docks; i++) if (i % 3 != 1) { float x = -half + 17.5f + i * 5.6f; Solids.Add(b.R(x - 1.3f, x + 1.3f, i % 2 == 0 ? -14.4f : -10, -0.8f)); }
-            b.F.Details.Add(d => { for (int i = 0; i < docks; i++) if (i % 3 != 1) BaySemi(d, b.W(-half + 17.5f + i * 5.6f, 0.03f, -0.7f), b.Yaw + 180, i % 2 == 0 ? "#E0702B" : "#2D5FA8", i % 2 == 0); });
+            for (int i = 0; i < docks; i += 2) if (i % 3 != 1) BaySemi(null, b.W(-half + 17.5f + i * 5.6f, 0.03f, -0.7f), b.Yaw + 180, "#E0702B");
+            b.F.Details.Add(d => { for (int i = 1; i < docks; i += 2) if (i % 3 != 1) BaySemi(d, b.W(-half + 17.5f + i * 5.6f, 0.03f, -0.7f), b.Yaw + 180, "#2D5FA8", false); });
             b.F.Details.Add(d =>
             {
                 var q = b.Pen(d); for (int i = 0; i < docks; i++) { float x = -half + 17.5f + i * 5.6f; foreach (int e in new[] { -1, 1 }) q.Box(Yellow, x + e * 1.9f, 0.036f, -7, 0.12f, 0.008f, 12); if (i % 3 == 1) { BayForklift(d, b.W(x, 0.03f, -4.6f), b.Yaw + 10, "#C9A57A"); BayPallet(d, b.W(x + 1.0f, 0.03f, -8.6f), 12, "#C9A57A", 3); BayPallet(d, b.W(x - 0.6f, 0.03f, -8.9f), -6, "#D9D2C2", 2); } }
                 // The gate: booth, arms, fence.
                 q.Box(Pt("#EDE9DF"), -half + 9.5f, 0.55f, -15.5f, 2.2f, 1.1f, 2.2f); q.Box(Pt("#2A3B44", 0.92f), -half + 9.5f, 1.65f, -15.5f, 2.1f, 1.1f, 2.1f); q.Box(orange, -half + 9.5f, 2.35f, -15.5f, 2.8f, 0.25f, 2.8f, true); q.Box(dark, -half + 11.6f, 0.5f, -17.4f, 0.3f, 1.0f, 0.3f); for (int i = 0; i < 8; i++) q.Box(Pt(i % 2 == 0 ? "#D6361E" : "#F1EFEA"), -half + 12.2f + i * 0.7f, 0.95f, -17.4f, 0.7f, 0.12f, 0.08f, true); BayWire(d, b.W(b.X0 + 0.8f, 0, -18), b.W(-half + 8, 0, -18), 2.4f); BayWire(d, b.W(-half + 26, 0, -18), b.W(b.X1 - 0.8f, 0, -18), 2.4f); BayWire(d, b.W(b.X1 - 0.8f, 0, -18), b.W(b.X1 - 0.8f, 0, 0), 2.4f); BayWire(d, b.W(b.X0 + 0.8f, 0, -18), b.W(b.X0 + 0.8f, 0, -2), 2.4f);
-                for (int i = 0; i < 4; i++) BayCar(d, b.W(-half + 1.4f + i * 2.8f, 0.03f, -10.5f), b.Yaw + (i % 2 == 0 ? 0 : 180), seed + i * 3); BayYardLamp(d, b, -half + 13.8f, -11, orange); BayHedge(d, b.W(-half, 0, -5.4f), b.W(ox - 2.6f, 0, -5.4f), 0.7f, 0.6f, seed); BayHedge(d, b.W(ox + 2.6f, 0, -5.4f), b.W(-half + 12.6f, 0, -5.4f), 0.7f, 0.6f, seed + 3);
+                for (int i = 0; i < 4; i++) BayCar(b.W(-half + 1.4f + i * 2.8f, 0.03f, -10.5f), b.Yaw + (i % 2 == 0 ? 0 : 180), seed + i * 3); BayYardLamp(d, b, -half + 13.8f, -11, orange); BayHedge(d, b.W(-half, 0, -5.4f), b.W(ox - 2.6f, 0, -5.4f), 0.7f, 0.6f, seed); BayHedge(d, b.W(ox + 2.6f, 0, -5.4f), b.W(-half + 12.6f, 0, -5.4f), 0.7f, 0.6f, seed + 3);
             });
             CloseFronts(b.F, k, s.Name);
         }
@@ -336,7 +337,7 @@ namespace PocketPet
                 var lamp = neon("#FFF1D0"); int no = 100; foreach (var u in units) foreach (int i in new[] { 0, 1 }) { var e = b.Side(u, i); for (float x = 0.5f; x + 2.8f < e.Wide; x += 3.2f, no++) { d.Box(Pt("#F1EFEA"), e.P(x + 1.35f, 2.78f, 0.05f), V(0.5f, 0.24f, 0.02f), e.Turn, Vector2.one, true, true); if (no % 3 == 0) { d.Box(dark, e.P(x + 2.8f, 3.05f, 0.24f), V(0.3f, 0.12f, 0.26f), e.Turn, Vector2.one, true, true); d.Box(lamp, e.P(x + 2.8f, 2.98f, 0.26f), V(0.22f, 0.02f, 0.18f), e.Turn, Vector2.one, true, true); } } }
                 BayFence(d, b.W(b.X0 + 1, 0, -3), b.W(ox - 5, 0, -3), 2.2f); BayFence(d, b.W(ox + 5, 0, -3), b.W(ox + 10.4f, 0, -3), 2.2f); BayFence(d, b.W(ox + 17, 0, -3), b.W(b.X1 - 1, 0, -3), 2.2f); BayFence(d, b.W(b.X0 + 1, 0, -3), b.W(b.X0 + 1, 0, b.Deep - 1), 2.2f, "#2A2E33", 0.32f); BayFence(d, b.W(b.X1 - 1, 0, -3), b.W(b.X1 - 1, 0, b.Deep - 1), 2.2f, "#2A2E33", 0.32f);
                 // The gate, half slid open, its keypad, a removal van at an open unit.
-                var q = b.Pen(d); BayFence(d, b.W(ox + 13.8f, 0, -2.7f), b.W(ox + 17, 0, -2.7f), 2.0f, "#F26B1D"); q.Cyl(dark, ox + 11.2f, 0, -3.8f, 0.05f, 1.1f, 6); q.Box(dark, ox + 11.2f, 1.25f, -3.8f, 0.28f, 0.4f, 0.16f); q.Box(neon("#7DE0A6"), ox + 11.2f, 1.33f, -3.89f, 0.18f, 0.12f, 0.01f, true); BayVan(d, b.W(ox + 13, 0.03f, 11.4f), b.Yaw + 90, "#F1EFEA", "#F26B1D"); for (int i = 0; i < 5; i++) q.Box(Sf("concrete", "#C9A57A", 2), ox + 18 + i % 3 * 0.7f, 0.25f + i / 3 * 0.45f, 11.6f + i % 2 * 0.3f, 0.6f, 0.45f, 0.5f); BayTable(d, b.W(ox - 5.2f, 0.03f, -1.7f), 20, null); BayHedge(d, b.W(b.X0 + 1.6f, 0, -2.3f), b.W(ox - 2, 0, -2.3f), 0.7f, 0.5f, seed); for (int i = 0; i < 2; i++) BayCar(d, b.W(ox + 13.4f + i * 0.4f, 0.03f, 2.5f + i * 5.4f - 1), b.Yaw + (i == 0 ? 0 : 4), seed + i);
+                var q = b.Pen(d); BayFence(d, b.W(ox + 13.8f, 0, -2.7f), b.W(ox + 17, 0, -2.7f), 2.0f, "#F26B1D"); q.Cyl(dark, ox + 11.2f, 0, -3.8f, 0.05f, 1.1f, 6); q.Box(dark, ox + 11.2f, 1.25f, -3.8f, 0.28f, 0.4f, 0.16f); q.Box(neon("#7DE0A6"), ox + 11.2f, 1.33f, -3.89f, 0.18f, 0.12f, 0.01f, true); BayVan(b.W(ox + 13, 0.03f, 11.4f), b.Yaw + 90, "#F1EFEA"); for (int i = 0; i < 5; i++) q.Box(Sf("concrete", "#C9A57A", 2), ox + 18 + i % 3 * 0.7f, 0.25f + i / 3 * 0.45f, 11.6f + i % 2 * 0.3f, 0.6f, 0.45f, 0.5f); BayTable(d, b.W(ox - 5.2f, 0.03f, -1.7f), 20, null); BayHedge(d, b.W(b.X0 + 1.6f, 0, -2.3f), b.W(ox - 2, 0, -2.3f), 0.7f, 0.5f, seed); for (int i = 0; i < 2; i++) BayCar(b.W(ox + 13.4f + i * 0.4f, 0.03f, 2.5f + i * 5.4f - 1), b.Yaw + (i == 0 ? 0 : 4), seed + i);
             });
             CloseFronts(b.F, k, s.Name);
         }

@@ -16,7 +16,7 @@ namespace PocketPet
         void PressPlate()
         {
             if (Plating || Save.plates <= 0 || ArmorFull <= 0 || Save.armor >= ArmorFull - 1 || HandsBusy || dying || rollLeft > 0 || vaultAt >= 0) return;
-            plateUntil = Time.time + PlateTime; reloadUntil = 0; firing = false; aimHeld = aimOn = false; Sfx("impactSoft_medium_001", 0.5f);
+            plateUntil = Time.time + PlateSeconds; reloadUntil = 0; firing = false; aimHeld = aimOn = false; Sfx("impactSoft_medium_001", 0.5f);
         }
 
         void PlateTick(bool show)
@@ -32,7 +32,7 @@ namespace PocketPet
                 var dot = RoundPart("Count", plateImg.transform, HudOn, 32, new Vector2(34, 34)); plateText = Ui.Label("N", dot.transform, "", 19, Hud.Ink, true, TextAnchor.MiddleCenter); Ui.Stretch(plateText.rectTransform);
             }
             Show(plateImg, on); if (!on) return;
-            plateRing.fillAmount = Plating ? 1 - (plateUntil - Time.time) / PlateTime : 0; plateImg.color = Save.armor < ArmorFull * 0.35f && !Plating ? HudReady : HudDark; string n = Save.plates.ToString(); if (plateText.text != n) plateText.text = n;
+            plateRing.fillAmount = Plating ? 1 - (plateUntil - Time.time) / PlateSeconds : 0; plateImg.color = Save.armor < ArmorFull * 0.35f && !Plating ? HudReady : HudDark; string n = Save.plates.ToString(); if (plateText.text != n) plateText.text = n;
         }
 
         // ---------- Ears ----------

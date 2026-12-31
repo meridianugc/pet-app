@@ -12,7 +12,7 @@ namespace PocketPet
         /// Where a plane's nose stops: at a gate, and at a stand on the North Field.
         const float GateNose = 1612, NorthNose = 1606;
         static readonly float[] NorthStands = { 1580, 1625, 1670, 1715 };
-        static Material fieldClear, fieldFlood;
+        static Material fieldClear;
 
         AirYard FieldYard(Transform root)
         {
@@ -23,13 +23,7 @@ namespace PocketPet
         /// Three floodlights on a tall mast. They come on after dark.
         void FieldMast(Transform root, Vector3 at, float yaw)
         {
-            if (fieldFlood == null) { fieldFlood = new Material(Resources.Load<Material>("PocketPet/Particle")); var c = Shapes.Hex("#FFE2B0"); c.a = 0.34f; Shapes.SetColor(fieldFlood, c); }
-            PocketPet.Pole.Stand(root, "field mast", at, Quaternion.Euler(0, yaw, 0), 16.4f, Vector3.forward, Town.LampGlows, (post, bulb, glare) =>
-            {
-                var steel = FM("#8E969E", 0.55f); var dark = FM("#2E3338", 0.4f); post.Cyl(steel, Vector3.zero, 0.26f, 16, 10, true, 0.5f, 0.13f); post.Cyl(dark, Vector3.zero, 0.4f, 0.35f, 10); post.Box(dark, V3(0, 15.9f, 0.2f), V3(3.6f, 0.14f, 0.14f), 0, 0.5f, true, true); post.Box(steel, V3(0, 1.4f, -0.3f), V3(0.4f, 0.7f, 0.25f), 0, 0.5f, true, true);
-                foreach (float x in new[] { -1.4f, 0, 1.4f }) { var q = Quaternion.Euler(40, 0, 0); post.Box(dark, V3(x, 16.1f, 0.4f), V3(0.95f, 0.75f, 0.3f), q, Vector2.one, true, true); bulb.Box(FG("#FFF3D6"), V3(x, 16.1f, 0.4f) + q * V3(0, 0, 0.16f), V3(0.82f, 0.62f, 0.03f), q, Vector2.one, true, true); }
-                const float r = 21; var p = V3(0, 0.1f, 17); glare.Quad(fieldFlood, p + V3(-r, 0, -r), p + V3(-r, 0, r), p + V3(r, 0, r), p + V3(r, 0, -r), Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
-            });
+            AirYard.Flood(root, at, yaw, Town.LampGlows);
             FieldSolid(new Rect(at.x - 0.35f, at.z - 0.35f, 0.7f, 0.7f)); Top(at.x - 0.3f, at.z - 0.3f, at.x + 0.3f, at.z + 0.3f, 0, 16);
         }
 
@@ -81,27 +75,30 @@ namespace PocketPet
 
         void FieldInternational(Kit k, Transform root)
         {
-            const string navy = "#12315E", blue = "#2D6CDF"; var y = FieldYard(root); float door = Town.FieldDoor.z;
-            y.Terminal(1586, door, 1692, door + 40, 1640, "EASTGATE INTERNATIONAL", navy, blue);
-            y.Pier(1584, door + 40, 1606, 1006, navy, blue); y.Ramp(1606, door + 40, 1684, 1012, 1);
-            Jet.Livery[] paints = { EastgateAir, Jet.MapleAir, Jet.Nordvind, EastgateAir, Jet.Skyline, Jet.AureliaAir, EastgateAir };
+            string navy = SignSafe(Save.airline.hex), blue = SignSafe(Save.airline.trim); var kinds = Save.airline.term.gates; var y = FieldYard(root); float door = Town.FieldDoor.z;
+            var gates = new float[7]; var doors = new float[7]; for (int i = 0; i < 7; i++) { gates[i] = 740 + i * 40; doors[i] = gates[i] - 11; }
+            AirHouse house = new AirHouse { Name = "Terminal" }, tower = new AirHouse { Name = "Tower" }; y.CarSolid = (a, b0, c, d) => { var r = Rect.MinMaxRect(a, b0, c, d); Car.Solids.Add(r); fieldSolids.Add(r); };
+            y.Terminal(1586, door, 1692, door + 40, 1640, "EASTGATE INTERNATIONAL", navy, blue, house);
+            y.Pier(1584, door + 40, 1606, 1006, navy, blue, house, doors); y.Ramp(1606, door + 40, 1684, 1012, 1);
+            var ours = EastgateAir; Jet.Livery[] paints = { Jet.AureliaAir, Jet.MapleAir, Jet.Nordvind, Jet.MapleAir, Jet.Skyline, Jet.AureliaAir, Jet.Nordvind }; for (int i = 0; i < 7; i++) if (kinds[i] != 1) paints[i] = kinds[i] switch { 2 => Jet.Skyline, 3 => Jet.Nordvind, 4 => Jet.MapleAir, _ => ours };
             for (int i = 0; i < 7; i++)
             {
-                float z = 740 + i * 40; bool here = i != 3;     // gate 4 waits for the next arrival
+                float z = 740 + i * 40; bool here = i != 3 && kinds[i] != 5;     // gate 4 waits for the next arrival, and nobody parks in front of the view
                 y.Bridge(1606, z, GateNose, "" + (i + 1), navy, here); y.StandPaint(k, GateNose, z, 1682, "" + (i + 1)); if (i % 2 == 1) y.Mast(V3(1609.4f, 0, z + 20), 90);
                 if (!here) continue; y.Plane("At gate " + (i + 1), V3(GateNose + 19.6f, 0, z), 270, AirSpec.Medium, paints[i]); y.Turnround(GateNose, z, 11 + i * 7, i % 3 == 1 ? "#C8372D" : blue, true, i % 2 == 0, i % 3 != 2);
             }
-            FieldDish(y.Tower(V3(1600, 0, 1046), 30, 5.4f, navy, "TOWER"));
+            FieldDish(y.Tower(TowerFoot, TowerHigh, TowerR, navy, "TOWER", tower));
+            PlanFieldIn(root, new AirYard.Plan { X0 = 1586, Z0 = door, X1 = 1692, Z1 = door + 40, Door = 1640, PierX0 = 1584, PierX1 = 1606, PierZ1 = 1006, Gates = gates, Hex = navy, Trim = blue, Name = "EASTGATE INTERNATIONAL", Rooms = Save.airline.term.rooms, Kinds = kinds, Lanes = Save.airline.term.lanes, Halls = Save.airline.term.halls }, house, tower);
             // Cargo and its freighter, your plane by the small hangar.
             y.Ramp(1606, 1018, 1684, 1230, 2); y.Cargo(1586, 1074, 1650, 1150, navy, "#E8742A"); y.Mast(V3(1653, 0, 1070), 90); y.Mast(V3(1653, 0, 1156), 90);
-            y.Plane("Freighter", V3(1650, 0, 1192), 90, AirSpec.Medium, new Jet.Livery { Name = "EASTGATE CARGO", Body = "#F4F5F7", Tail = "#E8742A", Stripe = "#12315E", Engine = "#E8742A" });
+            y.Plane("Freighter", V3(1650, 0, 1192), 90, AirSpec.F737, new Jet.Livery { Name = "EASTGATE CARGO", Body = "#F4F5F7", Tail = "#E8742A", Stripe = navy, Engine = "#E8742A" });
             fieldPark = V3(1664, 0, 1040); fieldParkYaw = 90; FieldHangar(k, root, 1612, 1018, 1646, 1066, false, "GA HANGAR", navy);
             y.FireStation(1590, 1230, 1622, 1258);
             // The North Field: past the tunnel along the taxiway, then hangars, stands, fuel and the run-up pad.
             k.Ground(Look.Asphalt(), Rect.MinMaxRect(1654, 1258, 1684, 1404), 0.0125f); for (float z = 1262; z < 1400; z += 9) k.Box(FM("#F2F2EC", 0.3f), V3(1662, 0.02f, z + 1.5f), V3(0.14f, 0.012f, 3));
             y.Works(1584, 1350, 1628, 1400, navy); y.Ramp(1632, 1404, 1684, 1546, 3); y.Ramp(1590, 1546, 1684, 1772, 4); y.Ramp(1617, 1772, 1684, 1828, 5); y.Ramp(1640, 1828, 1684, 1892, 6);
-            y.Hangar(1582, 1416, 1632, 1472, "HANGAR 1", navy, true); y.Plane("In the hangar", V3(1609.6f, 0, 1444), 270, AirSpec.Medium, EastgateAir);
-            y.Hangar(1582, 1484, 1632, 1540, "HANGAR 2", blue, false); FieldTwin(root, V3(1612, 0, 1500), 90, false); y.Solid(1604, 1496, 1618, 1504); FieldSkylark(root, V3(1614, 0, 1526), 90, "#F2E6C8", "#B3261E", false); y.Solid(1609, 1523.5f, 1618, 1528.5f);
+            y.Hangar(1582, 1416, 1632, 1472, "HANGAR 1", navy, true); Airframe.Bare = -1; y.Plane("In the hangar", JackedAt, 270, AirSpec.Medium, EastgateAir); Airframe.Bare = 0;
+            y.Hangar(1582, 1484, 1632, 1540, "HANGAR 2", blue, false); FieldTwin(root, V3(1612, 0, 1500), 90, false); y.Solid(1604, 1499, 1607.5f, 1501.4f); y.Solid(1607.5f, 1499, 1616, 1502); y.Solid(1610, 1496.5f, 1615.4f, 1503.5f); FieldSkylark(root, V3(1614, 0, 1526), 90, "#F2E6C8", "#B3261E", false); y.Solid(1609, 1525, 1617.4f, 1528); y.Solid(1609, 1523.5f, 1611.5f, 1528.5f); y.Solid(1612, 1523.5f, 1616, 1528.5f);
             for (int i = 0; i < 4; i++) { float z = NorthStands[i]; y.StandPaint(k, NorthNose, z, 1682, "N" + (i + 1)); y.Mast(V3(1594, 0, z + 22.5f), 90); }
             y.Plane("On stand 1", V3(NorthNose + 19.6f, 0, NorthStands[0]), 270, AirSpec.Medium, EastgateAir); y.Turnround(NorthNose, NorthStands[0], 4, blue, false);
             y.Plane("On stand 3", V3(NorthNose + 19.6f, 0, NorthStands[2]), 270, AirSpec.Medium, Jet.MapleAir); y.Turnround(NorthNose, NorthStands[2], 9, "#C8372D", false, false);

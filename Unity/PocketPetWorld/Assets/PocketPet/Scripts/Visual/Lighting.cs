@@ -11,6 +11,17 @@ namespace PocketPet
     {
         public static Light Sun { get; private set; }
         public static ColorAdjustments Grade { get; private set; }
+        static ChannelMixer Mix;
+
+        /// One brightness for everything, shown in green. Draining the color comes last in the picture's treatment, so a green filter
+        /// before it does nothing: the three colors are mixed into one here instead.
+        public static void Phosphor(bool on)
+        {
+            var phosphor = Mix; if (phosphor == null) return;
+            void Row(ClampedFloatParameter r, ClampedFloatParameter g, ClampedFloatParameter b, float k, int own) { if (on) { r.Override(30 * k); g.Override(59 * k); b.Override(11 * k); } else { r.Override(own == 0 ? 100 : 0); g.Override(own == 1 ? 100 : 0); b.Override(own == 2 ? 100 : 0); } }
+            Row(phosphor.redOutRedIn, phosphor.redOutGreenIn, phosphor.redOutBlueIn, 0.34f, 0); Row(phosphor.greenOutRedIn, phosphor.greenOutGreenIn, phosphor.greenOutBlueIn, 1, 1); Row(phosphor.blueOutRedIn, phosphor.blueOutGreenIn, phosphor.blueOutBlueIn, 0.38f, 2);
+        }
+
         public static readonly System.Collections.Generic.List<Light> Lamps = new System.Collections.Generic.List<Light>();
 
         public static void Build(Transform parent, Camera cam)
@@ -56,7 +67,7 @@ namespace PocketPet
             var tone = profile.Add<Tonemapping>(true);
             tone.mode.Override(TonemappingMode.ACES);
             var grade = profile.Add<ColorAdjustments>(true);
-            Grade = grade;
+            Grade = grade; Mix = profile.Add<ChannelMixer>(false);
             grade.postExposure.Override(0.25f);
             grade.contrast.Override(4f);
             grade.saturation.Override(6f);
@@ -180,6 +191,9 @@ namespace PocketPet
         {
             if (scale == scaleNow || !(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset asset)) return;
             scaleNow = scale; asset.renderScale = scale;
+            // Parts are left out once they're under four tenths of a dot (MeshThin). At 65% the dots themselves are half as big again,
+            // and driving on a warm phone nearly half the chip's work was corners (TestFlight 460).
+            QualitySettings.meshLodThreshold = 1 / Mathf.Clamp(scale, 0.5f, 1);
             asset.upscalingFilter = scale < 1 ? UpscalingFilterSelection.FSR : UpscalingFilterSelection.Auto;
         }
 

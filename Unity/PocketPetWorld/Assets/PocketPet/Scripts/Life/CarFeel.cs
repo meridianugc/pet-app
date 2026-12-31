@@ -9,8 +9,9 @@ namespace PocketPet
     /// The drag strip, the drift park, boats and snowmobiles keep their own handling.
     public partial class Car
     {
-        /// The hardest a car with this grip can corner, in m/s2 (a stock one about 1.4 g: more than real, less than cartoon).
-        public static float CornerForce(Model m) => 14f * Mathf.Pow(Mathf.Max(m.Grip, 0.5f), 1.2f);
+        /// The hardest it can corner, in m/s2: what the real one does, and about a third more to stay easy with two thumbs.
+        /// Things without real figures (boats, bikes, vans) go by their grip.
+        public static float CornerForce(Model m) => m.Real ? 9.81f * m.Figures.Skid * 1.3f * Mathf.Pow(m.GripX, 0.45f) : 14f * Mathf.Pow(Mathf.Max(m.Grip, 0.5f), 1.2f);
         public static float CornerSpeed(Model m, float radius) => Mathf.Sqrt(CornerForce(m) * radius);
 
         /// How soft it rides: trucks wallow, old muscle rolls, sports cars and better suspension stay flat.
@@ -33,7 +34,7 @@ namespace PocketPet
             var p = Spec.Power;
             float left = 1;
             if (Weighty && GripUse > 0.3f) left -= (Spec.AllWheels ? 0.22f : Spec.Drive == "fwd" ? 0.5f : 0.42f) * Mathf.Clamp01(GripUse) * Mathf.Clamp01(GripUse);
-            float push = gas * p.Push(Speed, Boosting) * Mathf.Lerp(LaunchGrip, 1, (Speed - 12) / 8) * (StripRun ? StripPower : 1) * left;
+            float push = gas * p.Push(Speed, Boosting) * Mathf.Lerp(LaunchGrip, 1, (Speed - 12) / 8) * (StripRun ? StripPower : 1) * left * GearPull(gas, dt);
             if (Speed >= p.Most(Boosting) || Speed >= bog) push = 0;
             thrust = push;
             Speed += push * dt;
@@ -56,8 +57,12 @@ namespace PocketPet
         float EaseBrake(float dt)
         {
             if (Brake <= 0) return brakeFoot = 0;
-            return brakeFoot = Mathf.MoveTowards(Mathf.Max(brakeFoot, 0.4f * Brake), Brake, 2.2f * dt);
+            return brakeFoot = Mathf.MoveTowards(Mathf.Max(brakeFoot, 0.6f * Brake), Brake, 4 * dt);
         }
+
+        /// The brakes bite hardest at speed, right when you need them. A wet or snowy road costs you half of what it costs
+        /// you in a bend.
+        float BrakeBite => Spec.BrakeBite(Speed) * (Help == 0 ? 1.1f : 1) * Mathf.Lerp(1, RoadGrip(), 0.5f);
 
         /// Up a hill you lose speed, down it you gain some. Never so much that a car can't pull away.
         void Hill(float gas, float dt)
@@ -73,6 +78,7 @@ namespace PocketPet
         float RoadGrip()
         {
             if (Mtn.Snowy(transform.position)) return Spec.OffRoad ? 0.8f : 0.55f;
+            if (Dunes.OnSand(transform.position)) return Spec.OffRoad ? 0.92f : 0.6f;
             float deep = Season.DeepAt(transform.position);
             if (deep > 0.12f) return Mathf.Lerp(0.86f, Spec.OffRoad ? 0.82f : 0.62f, deep);
             return 1 - Surf.Wet * (Spec.OffRoad ? 0.2f : 0.3f);
@@ -84,7 +90,8 @@ namespace PocketPet
         /// The steering the tires can use at this speed. Full stick asks for a little more than they have.
         float TireSteer(float angle, float wheelbase)
         {
-            hold = CornerForce(Spec);
+            hold = CornerForce(Spec) * (Player ? DriveHud.SteerBite : 1);
+            if (Spec.Real) hold *= (Help == 0 ? 1.25f : Help == 1 ? 1 : 0.82f) * (1 + Spec.Downforce(Speed));
             hold *= RoadGrip();
             hold *= 1 - 0.25f * brakeFoot;                                         // braking uses some of it up
             if (Airborne) return 0;
@@ -104,9 +111,9 @@ namespace PocketPet
             float got = ask / Mathf.Pow(1 + a * a * a * a, 0.25f);
             if (a > 0.85f && Speed > 5) Speed = Mathf.MoveTowards(Speed, 0, Mathf.Min(1, (a - 0.85f) * 3) * (Spec.AllWheels ? 1.6f : 2.2f) * dt);
             float want = got * hold / v * Mathf.Rad2Deg;
-            if (Spec.Real && Speed > 4 && !Reverse) want *= PowerSteer(a);
+            if (Spec.Real && Speed > 4 && !Reverse) want *= PowerSteer(a) * (1 - Mathf.Clamp((Spec.Figures.Front - 0.5f) * 0.7f, -0.03f, 0.07f) * Mathf.Clamp01(a));
             // It takes a moment for the weight to shift over; heavy, soft cars take longer.
-            yawLag = Mathf.Lerp(yawLag, want, 1 - Mathf.Exp(-dt * 13 / Softness(Spec)));
+            yawLag = Mathf.Lerp(yawLag, want, 1 - Mathf.Exp(-dt * 13 * (Player ? DriveHud.SteerSnap : 1) / Softness(Spec) * TurnIn));
             return yawLag;
         }
 
@@ -116,7 +123,7 @@ namespace PocketPet
         float PowerSteer(float used)
         {
             float work = Mathf.Clamp01(used) * Mathf.Clamp01(thrust / Mathf.Max(hold, 1) * 2);
-            if (Spec.Drive == "fwd") return Throttle < 0.1f ? 1 + 0.05f * Mathf.Clamp01(used) : 1 - 0.16f * work;
+            if (Spec.Drive == "fwd") return Throttle < 0.1f ? 1 + 0.05f * Mathf.Clamp01(used) : 1 - (0.16f + 0.08f * Spin) * work;
             if (Spec.AllWheels) return 1 - 0.04f * work;
             return 1 + 0.1f * work;
         }
@@ -154,7 +161,7 @@ namespace PocketPet
         /// For the test drives: how far it leans (x nose down, y roll, z up).
         public Vector3 Sway => sway;
 
-        void Unspring() { sway = swayV = Vector3.zero; speedWas = vyWas = pushA = sideA = yawLag = brakeFoot = GripUse = slopeForce = 0; courseWas = transform.eulerAngles.y; }
+        void Unspring() { sway = swayV = Vector3.zero; speedWas = vyWas = pushA = sideA = yawLag = brakeFoot = GripUse = slopeForce = kick = Spin = shiftLeft = surge = 0; Gear = 1; courseWas = transform.eulerAngles.y; }
 
         struct Seat { public Vector3 Rest, Set; }
         readonly Dictionary<Transform, Seat> seats = new Dictionary<Transform, Seat>();

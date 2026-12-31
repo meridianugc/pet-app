@@ -19,7 +19,7 @@ namespace PocketPet
         readonly List<(Vector3 at, float until, ParticleSystem cloud)> smokes = new List<(Vector3, float, ParticleSystem)>(); readonly List<Image> droneTags = new List<Image>();
         Transform supplyCrate, crateChute; Vector3 crateAt; float crateFall = -1; const float SmokeWide = 4.4f;
 
-        void RadioFresh() { for (int i = 0; i < 5; i++) callsLeft[i] = FieldCalls[i].most; marking = -1; droneUntil = 0; }
+        void RadioFresh() { for (int i = 0; i < 5; i++) callsLeft[i] = FieldCalls[i].most + (i == 0 && RoleIs(DroneHand) ? 3 : 0); marking = -1; droneUntil = 0; }
 
         void PressRadio()
         {
@@ -52,7 +52,7 @@ namespace PocketPet
             if (callsLeft[(int)c] <= 0) return; callsLeft[(int)c]--;
             switch (c)
             {
-                case Call.Drone: Radio("Harrow", "Two-One, eyes are over you now.", 2.4f); droneUntil = Time.time + 25; break;
+                case Call.Drone: Radio("Harrow", "Two-One, eyes are over you now.", 2.4f); droneUntil = Time.time + (RoleIs(DroneHand) ? 45 : 25); break;
                 case Call.Smoke: Radio("Harrow", "Two-One, smoke on its way.", 2); StartCoroutine(SmokeDown(at)); break;
                 case Call.Mortars: Radio("Harrow", "Rounds out. Keep your heads down.", 2.6f); StartCoroutine(MortarsDown(at)); break;
                 case Call.Kite: SendKite(); break;
@@ -142,7 +142,7 @@ namespace PocketPet
 
         void RadioTick(float dt, bool show)
         {
-            smokes.RemoveAll(s => s.until < Time.time); bool on = show && OnContract && mission >= 0 && squad.Exists(a => a.Active); CrateTick(dt); ScoutTick(dt);
+            smokes.RemoveAll(s => s.until < Time.time); bool on = show && OnContract && !lakeOn && mission >= 0 && squad.Exists(a => a.Active); CrateTick(dt); ScoutTick(dt);
             if (radioImg == null) { if (!on) return; Hud.RoundButton(combatUi, "radio", HudDark, Color.white, 88, PressRadio, out radioImg); AtLeft(radioImg, 350, 330, 44); Hud.AddCaption(radioImg.transform, "Radio"); }
             Show(radioImg, on); if (!on || Time.time > markUntil || dying) marking = -1; SetIcon(radioImg, ref radioPic, marking >= 0 ? FieldCalls[marking].icon : "radio", marking >= 0 ? "Send it" : "Radio"); radioImg.color = marking >= 0 ? HudReady : HudDark;
             if (marking < 0) { if (markRing != null && markRing.gameObject.activeSelf) markRing.gameObject.SetActive(false); return; }

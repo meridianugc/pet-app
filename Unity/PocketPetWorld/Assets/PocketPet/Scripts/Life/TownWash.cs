@@ -193,8 +193,8 @@ namespace PocketPet
                 var m = V(x, 0, zb - 2.9f); foreach (int s in new[] { -1, 1 }) k.Cyl(chrome, m + V(0, 0, s * 0.75f), 0.035f, 1.35f, 8); k.Tube(chrome, m + V(0, 1.35f, -0.75f), m + V(0, 1.35f, 0.75f), 0.035f, 8); k.Box(Pt("#2B3036", 0.1f), m + V(0.03f, 1.0f, -0.36f), V(0.03f, 0.66f, 0.5f)); k.Box(Pt("#6B2430", 0.1f), m + V(-0.03f, 0.98f, 0.3f), V(0.03f, 0.7f, 0.5f)); Solids.Add(new Rect(m.x - 0.1f, m.z - 0.8f, 0.2f, 1.6f));
             }
             // Someone else's cars being vacuumed.
-            Catalog.Spawn(root, new[] { "bl-hatch-lo", "sedan" }, V(x0 + wide * 1.5f, 0.04f, zb - 3.4f), 180, V(2.0f, 1.9f, 4.3f), true, "Vacuum car"); Solids.Add(new Rect(x0 + wide * 1.5f - 1, zb - 5.5f, 2, 4.2f));
-            Catalog.Spawn(root, new[] { "bl-suv-lo", "suv" }, V(x0 + wide * 4.5f, 0.04f, zb - 3.4f), 0, V(2.0f, 1.9f, 4.3f), true, "Vacuum car"); Solids.Add(new Rect(x0 + wide * 4.5f - 1, zb - 5.5f, 2, 4.2f));
+            ParkedCars.Put("bl-hatch", V(x0 + wide * 1.5f, 0.04f, zb - 3.4f), 180, "#8E1F24"); Solids.Add(new Rect(x0 + wide * 1.5f - 1, zb - 5.5f, 2, 4.2f));
+            ParkedCars.Put("bl-suv", V(x0 + wide * 4.5f, 0.04f, zb - 3.4f), 0, "#2F4A3C"); Solids.Add(new Rect(x0 + wide * 4.5f - 1, zb - 5.5f, 2, 4.2f));
 
             // West of the glass: a strip of garden, a bench to watch from, and the tanks that clean the water again.
             var garden = Rect.MinMaxRect(inner.xMin + 0.4f, lane + 4.6f, inner.xMin + 3.4f, r.yMin - 0.6f); k.Ground(Sf("grass", "#86A852"), garden, 0.06f); foreach (int i in new[] { 0, 1, 2, 3 }) { var s = new Side(garden, i); s.Box(k, Sf("concrete", "#A9A49A"), -0.12f, s.Wide + 0.12f, 0, 0.16f, 0.12f, 0); }

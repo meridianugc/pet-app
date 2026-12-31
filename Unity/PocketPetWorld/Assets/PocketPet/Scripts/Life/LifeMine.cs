@@ -42,6 +42,8 @@ namespace PocketPet
 
         // ---------- In and out ----------
 
+        /// Whether the way in is on the dial.
+        static readonly bool MineOpen = true;
         void GoToMine()
         {
             if (mineBusy || Deployed || InMine) return;
