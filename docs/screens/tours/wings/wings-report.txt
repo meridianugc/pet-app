@@ -1,0 +1,111 @@
+PASS every picture is there
+PASS the lab is yours once you're out of the mine
+PASS the suit comes when it's called
+    picture 2750 on-its-way: draws 2319, triangles 1428k
+    picture 2751 coming-down: draws 2325, triangles 1459k
+FAIL and stands in front of you
+    picture 2752 landed: draws 2325, triangles 1459k
+    picture 2753 suit-dial: draws 2323, triangles 1461k
+  the highest edge: (36.0, 27.9, 333.5) toward (0.0, 0.0, 1.0)
+---- mission 7, Something lighter, at 0 s, 2.29 GB
+  0 s: Meet Ines in the lab under the cliff house
+    picture 2754 meet-ines-in-the-lab-under-the-cli: draws 2516, triangles 1521k
+FAIL Ines is down there
+    picture 2755 ines: draws 2305, triangles 1427k
+FAIL "Meet Ines in the lab under the cliff house" can be done: suit False at (-148.8, 0.0, -745.4), goal (-148.80, 7.00, -745.40), Stand, Below
+FAIL Something lighter finished: next 7, 110 s
+PASS   everything's put away after it
+    picture 2756 after-7: draws 2302, triangles 1426k
+---- mission 8, Off the cliff, at 110 s, 2.10 GB
+  0 s: Get into the suit. You can call it from your phone
+    picture 2757 get-into-the-suit-you-can-call-it-: draws 2305, triangles 1427k
+  2 s: Push the stick past its edge and open the wings
+    picture 2758 push-the-stick-past-its-edge-and-o: draws 11023, triangles 5661k
+  7 s: No jets. Glide, and look at the water
+    picture 2759 no-jets-glide-and-look-at-the-wate: draws 530, triangles 266k
+  24 s: Climb to a thousand feet
+    picture 2760 climb-to-a-thousand-feet: draws 422, triangles 180k
+  33 s: Dive for home
+    picture 2761 dive-for-home: draws 275, triangles 64k
+  41 s: Fly into the tunnel, or set down on the drive
+    picture 2762 fly-into-the-tunnel-or-set-down-on: draws 1513, triangles 1761k
+PASS Off the cliff finished: next 9, 45 s
+PASS   everything's put away after it
+    picture 2763 after-8: draws 2753, triangles 2752k
+---- mission 9, Rings over the water, at 155 s, 2.37 GB
+  0 s: Hold the arrow. The suit knows the tunnel
+    picture 2764 hold-the-arrow-the-suit-knows-the-: draws 1372, triangles 1606k
+    picture 2765 the-arms: draws 1334, triangles 1591k
+FAIL "Hold the arrow. The suit knows the tunnel" can be done: suit False at (-146.0, 0.0, -719.0), goal , Stand, Below
+FAIL Rings over the water finished: next 9, 118 s
+PASS   everything's put away after it
+    picture 2766 after-9: draws 2147, triangles 1966k
+---- mission 10, Twenty-five floors, at 273 s, 2.21 GB
+  0 s: Get into the suit. You can call it from your phone
+    picture 2767 get-into-the-suit-you-can-call-it-: draws 2140, triangles 1945k
+FAIL "Get into the suit. You can call it from your phone" can be done: suit False at (-151.4, 0.0, -719.0), goal (-157.19, 3.30, -710.75), Stand, Below
+FAIL Twenty-five floors finished: next 10, 110 s
+PASS   everything's put away after it
+    picture 2768 after-10: draws 2131, triangles 1926k
+---- mission 11, The name, at 383 s, 2.23 GB
+  0 s: Get into the suit. You can call it from your phone
+    picture 2769 get-into-the-suit-you-can-call-it-: draws 1224, triangles 1608k
+FAIL "Get into the suit. You can call it from your phone" can be done: suit False at (-151.4, 0.0, -719.0), goal (-157.19, 3.30, -710.75), Stand, Below
+FAIL The name finished: next 11, 110 s
+PASS   everything's put away after it
+    picture 2770 after-11: draws 1692, triangles 1711k
+---- mission 12, The bridge, at 493 s, 2.17 GB
+  0 s: Get into the suit. You can call it from your phone
+    picture 2771 get-into-the-suit-you-can-call-it-: draws 1622, triangles 1791k
+FAIL "Get into the suit. You can call it from your phone" can be done: suit False at (-151.4, 0.0, -719.0), goal (-157.19, 3.30, -710.75), Stand, Below
+FAIL The bridge finished: next 12, 110 s
+PASS   everything's put away after it
+    picture 2772 after-12: draws 1696, triangles 1706k
+---- mission 13, Sunchaser, at 603 s, 2.15 GB
+  0 s: Talk to Ines
+    picture 2773 talk-to-ines: draws 1631, triangles 1789k
+FAIL "Talk to Ines" can be done: suit True at (-116.0, 12.8, -744.1), goal (-148.80, 7.00, -745.40), Hover, Up
+FAIL Sunchaser finished: next 13, 137 s
+PASS   everything's put away after it
+    picture 2774 after-13: draws 3310, triangles 2830k
+---- mission 14, Something with four legs, at 740 s, 2.34 GB
+FAIL "" can be done: suit True at (-116.0, 12.9, -744.1), goal , Hover, Up
+FAIL Something with four legs finished: next 14, 0 s
+PASS   everything's put away after it
+    picture 2775 after-14: draws 3310, triangles 2830k
+PASS won them without losing one: 0 lost
+memory 2.30 GB before, 2.52 at most, 2.30 now
+PASS both suits in their cases
+    picture 2776 the-cases: draws 1011, triangles 1098k
+    picture 2777 paint-dial: draws 1018, triangles 1100k
+    picture 2778 paint-as-built: draws 3424, triangles 2563k
+    picture 2779 painted: draws 1202, triangles 1456k
+PASS four stands: 2, 2, 2, 3
+    picture 2780 the-parts: draws 752, triangles 1231k
+PASS Hip cells: room to walk up to it: 1.9 m
+PASS Shoulder racks: room to walk up to it: 1.9 m
+PASS Calf burners: room to walk up to it: 1.9 m
+PASS Heavy plates: room to walk up to it: 1.9 m
+FAIL Hip cells on the suit
+    picture 2781 bolt-cells: draws 1480, triangles 1533k
+FAIL Hip cells: back to you
+FAIL Shoulder racks on the suit
+    picture 2782 bolt-racks: draws 1867, triangles 1741k
+FAIL Shoulder racks: back to you
+FAIL Calf burners on the suit
+    picture 2783 bolt-burners: draws 2389, triangles 1985k
+FAIL Calf burners: back to you
+FAIL Heavy plates on the suit
+    picture 2784 bolt-slabs: draws 955, triangles 1298k
+FAIL Heavy plates: back to you
+    with all four: top 90 to 90, heat x0.66, hits x1.00, Splinters 12 to 12
+FAIL they count
+    picture 2785 empty-stands: draws 1167, triangles 1384k
+    picture 2786 all-four-flying: draws 376, triangles 77k
+    picture 2787 all-four-hover: draws 376, triangles 153k
+    picture 2788 racks-from-inside: draws 164, triangles 100k
+PASS the lab is a stop
+PASS up into the lab: Below (-146.00, 0.00, -724.50)
+    picture 2789 from-the-tunnel: draws 5152, triangles 2868k
+PASS no errors
+25 FAILED
