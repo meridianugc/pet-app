@@ -38,7 +38,7 @@ namespace PocketPet
 
         void SetUpMineHud()
         {
-            mineUi = Ui.Rect("Mine", Hud.Safe); Ui.Stretch(mineUi); Hud.RoundButton(mineUi, "person", HudOn, Color.white, 128, MinePress, out mineImg); AtCorner(mineImg, 180, 300, 64); Hud.AddCaption(mineImg.transform, "Talk"); mineRing = RingPart("Going", mineImg.transform, Color.white, 142, 0.09f); mineRing.fillAmount = 0; mineUi.gameObject.SetActive(false);
+            mineUi = Ui.Rect("Mine", Hud.Safe); Ui.Stretch(mineUi); Hud.RoundButton(mineUi, "person", HudOn, Color.white, 128, MinePress, out mineImg); AtCorner(mineImg, 180, 300, 64); Hud.AddCaption(mineImg.transform, "Talk"); mineRing = RingPart("Going", mineImg.transform, Color.white, 142, 0.09f); mineRing.fillAmount = 0; var hold = mineImg.gameObject.AddComponent<HoldButton>(); hold.Changed = d => mineHeld = d; hold.Dragged = Rig.LookBy; mineUi.gameObject.SetActive(false);
         }
 
         // ---------- In and out ----------
@@ -72,6 +72,7 @@ namespace PocketPet
 
         void CloseMine()
         {
+            TorchGone();
             if (mine == null) return; mineRun.Clear(); foreach (var f in foes.ToArray()) Remove(f); foes.Clear(); foeSkin.Clear(); lockFoe = null; gaveUpToast = false; FightMap.Stop(); FightMap.Exact = null; FightMap.ExactTops = null; WarLight.Moon = 1; workOn = false; mineWatch = false; StoryChip(false); PutMineLoad(); if (mineMark != null) Destroy(mineMark.gameObject); mineMark = null; Show(mineUi, false);
             foreach (var d in diggers) { if (d.Held != null) Destroy(d.Held); if (d.Look != null) Destroy(d.Look.gameObject); } diggers.Clear(); muleSkin = null; teo = ines = pike = null; NoMule(); if (mineCell != null) Destroy(mineCell.gameObject); mineCell = null;
             CameraRig.Cave = null; WarLight.End(); ShopIn = null; TakeDown(ref mine); You.Restyle(Save); You.Hands?.Restart(); You.ResetAll(); You.Cap = 1; crouched = false; if (mineNeeds != null) System.Array.Copy(mineNeeds, Save.needs, Mathf.Min(mineNeeds.Length, Save.needs.Length)); Save.hp = Mathf.Max(Save.hp, mineHp);
@@ -158,7 +159,7 @@ namespace PocketPet
         void MineTick(float dt)
         {
             if (mine == null) return; if (cuffed) You.Cap = 0; mine.MineTick(dt); WarLight.You = You.transform.position + Vector3.up; dt = Mathf.Min(dt, 0.1f); for (int i = 0; i < Save.needs.Length; i++) Save.needs[i] = Mathf.Max(Save.needs[i], 45); Save.hp = Mathf.Max(Save.hp, 40);
-            for (int i = 0; i < diggers.Count; i++) { var d = diggers[i]; DiggerTick(d, dt); if (d.Look != null && !d.Sit) { var p = d.Look.transform.position; p.y = mine.MineFloor(p); d.Look.transform.position = p; } } TrailTick(); DoorFallTick(dt); if (mine.War.Lamps != null) LampTick(); WatchTick(dt); if (mineBusy) return; PitTick(); MineButton(); MarkTick();
+            for (int i = 0; i < diggers.Count; i++) { var d = diggers[i]; DiggerTick(d, dt); if (d.Look != null && !d.Sit) { var p = d.Look.transform.position; p.y = mine.MineFloor(p); d.Look.transform.position = p; } } TrailTick(); DoorFallTick(dt); if (mine.War.Lamps != null) LampTick(); WatchTick(dt); if (mineBusy) return; PitTick(); MineButton(); MarkTick(); TorchTick(dt); SeeRing();
         }
 
         /// While you're carrying something you shouldn't, eyes on you fill the bar.
@@ -172,13 +173,13 @@ namespace PocketPet
 
         void MineButton()
         {
-            bool near = workOn && !cuffed && !Hud.Busy && Hud.Walking && Flat(workAt - You.transform.position).magnitude < workReach; Show(mineUi, near); if (!near) return;
-            SetIcon(mineImg, ref minePic, workIcon, workWord); var cap = mineImg.transform.Find("Caption"); if (cap != null) cap.GetComponent<Text>().text = workWord; if (muleOn) AtCorner(mineImg, 300, 118, 64); else BigSpot(mineImg); mineImg.color = HudOn; mineRing.fillAmount = workHits > 1 ? workDone / (float)workHits : 0;
+            bool near = WorkNear; if (near && !mineUi.gameObject.activeSelf) mineUi.SetAsLastSibling(); Show(mineUi, near); if (!near) { mineHeld = false; return; } if (mineHeld && workHits > 1) MinePress(); if (!workOn) return;
+            SetIcon(mineImg, ref minePic, workIcon, workWord); var pic = ActIcons.Art(workIcon); if (pic != null) mineImg.transform.Find("Icon").GetComponent<Image>().sprite = pic; var cap = mineImg.transform.Find("Caption"); if (cap != null) cap.GetComponent<Text>().text = workWord; if (muleOn) AtCorner(mineImg, 300, 118, 64); else BigSpot(mineImg); mineImg.color = HudOn; mineRing.fillAmount = workHits > 1 ? workDone / (float)workHits : 0;
         }
 
         void MinePress()
         {
-            if (!workOn || Time.time < workedAt + (workHits > 1 ? 0.38f : 0.1f)) return; if (Speed == 0) SetSpeed(1); workedAt = Time.time; workDone++; workEach?.Invoke(workDone); if (workHits > 1) { You.Hands?.Press(You.transform.position + You.transform.forward * 0.6f + Vector3.up * 1.0f); Haptics.Hit(0.3f); }
+            if (!workOn || Time.time < workedAt + (workHits > 1 ? 0.38f : 0.1f)) return; if (Speed == 0) SetSpeed(1); workedAt = Time.time; workDone++; workEach?.Invoke(workDone); if (workHits > 1) { if (torchHeld == null) You.Hands?.Press(You.transform.position + You.transform.forward * 0.6f + Vector3.up * 1.0f); Haptics.Hit(0.3f); }
         }
 
         /// A slow ring on the floor where the next thing is.
