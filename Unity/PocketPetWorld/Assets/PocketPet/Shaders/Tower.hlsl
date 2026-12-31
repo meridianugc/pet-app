@@ -137,15 +137,19 @@ TowerHit LookAtWall(TowerLook k, float2 p, float2 w, float3 d, float3 sun, float
     }
 
     // Who has a light on.
-    float share = lerp(0.06 + office * 0.22, k.life.x, night);
-    float lit = lerp(step(h3, share), share, far);
+    // Shops have their lights on all day.
+    float share = lerp(max(0.06 + office * 0.22, step(0.9, k.life.x) * 0.92), k.life.x, night);
+    // From far away: patches of light, a few rooms each, so a skyline still sparkles instead of going evenly gray.
+    float big = exp2(ceil(log2(max(max(w.x / bay, w.y / high) * 2.5, 1))));
+    float some = Rnd(floor(cell / big) + big * 1.7) < share * 0.8 ? 1.9 : 0.35;
+    float lit = lerp(step(h3, share), share * lerp(1, some, night), far);
     float3 lamp = lerp(Pick(h2, float3(1.0, 0.62, 0.28), float3(1.0, 0.70, 0.38), float3(1.0, 0.56, 0.24), float3(0.78, 0.86, 1.0)), float3(0.95, 0.93, 0.82), office * 0.75);
     float spread = 0.55 + 0.45 * saturate(e.y / high);
     float fixture = office * step(0, d.y) * (th == tt.y ? 1 : 0) * step(abs(frac(e.x / 1.5) - 0.5), 0.12) * step(abs(frac(-e.z / 1.8) - 0.5), 0.34);
     o.room = lerp(c, cloth, cover);
     o.shade = lerp(o.shade, 0.75, cover);
     o.glow = lamp * lit * lerp(0.55, 1.05, night) * lerp(c * spread * 1.25 + fixture * 1.6, cloth * 0.62, cover);
-    float3 usual = lamp * lerp(0.05, 0.30, night) * lit;
+    float3 usual = lamp * lerp(0.05, 0.62, night) * lit;
     o.glow = lerp(o.glow, usual, far);
     o.room = lerp(o.room, float3(0.30, 0.28, 0.25), far); o.shade = lerp(o.shade, 0.32, far);
     return o;

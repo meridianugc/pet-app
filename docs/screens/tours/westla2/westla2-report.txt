@@ -1,0 +1,121 @@
+land and horizon: 14.6 s, 2095 MB held
+1924-coliseum: draws 5359, triangles 3351994, 2374 MB held, 695 pieces up (51.1 s)
+      / The West's land: 57 shapes, 1962 draws, 2332k triangles
+     LA far - / LA far: 602 shapes, 583 draws, 53k triangles
+      / Far block: 551 shapes, 532 draws, 13k triangles
+     LA far / LA far: 287 shapes, 313 draws, 63k triangles
+      / Far Venice: 228 shapes, 176 draws, -20k triangles
+     LA freeway ramp / Ramp: 153 shapes, 84 draws, -28k triangles
+     LA freeway I- / Freeway: 133 shapes, 63 draws, -16k triangles
+      / Far village: 123 shapes, 52 draws, -36k triangles
+     LA garden / Garden: 90 shapes, 61 draws, 1k triangles
+      / I-: 80 shapes, 25 draws, 10k triangles
+     LA block / LA block: 66 shapes, -34 draws, 38k triangles
+     LA home / LA home: 23 shapes, 26 draws, -18k triangles
+     LA block / Post: 52 shapes, -43 draws, -62k triangles
+     LA far - / LA ground: 48 shapes, -82 draws, -48k triangles
+     every tree by itself: 406 more draws, -48k more triangles
+1925-arena: draws 3307, triangles 2903362, 2266 MB held, 760 pieces up (12.8 s)
+1926-figueroa-north: draws 3841, triangles 2443528, 2269 MB held, 764 pieces up (0.4 s)
+1927-pershing-square: draws 3847, triangles 4002700, 2304 MB held, 755 pieces up (2.3 s)
+1928-library-tower: draws 1042, triangles 2114633, 2324 MB held, 742 pieces up (1.9 s)
+1929-broadway-theaters: draws 3839, triangles 4490774, 2497 MB held, 745 pieces up (0.4 s)
+1930-city-hall: draws 2537, triangles 2688898, 2387 MB held, 723 pieces up (3.4 s)
+1931-concert-hall: draws 2187, triangles 1613676, 2319 MB held, 757 pieces up (6.8 s)
+1932-union-station: draws 2206, triangles 2384160, 2275 MB held, 659 pieces up (0.7 s)
+1933-little-tokyo: draws 3034, triangles 4394098, 2372 MB held, 683 pieces up (4.2 s)
+1934-arts-district: draws 3097, triangles 2937053, 2407 MB held, 656 pieces up (4.0 s)
+1935-under-the-ten: draws 5358, triangles 4071362, 2345 MB held, 821 pieces up (41.4 s)
+      / The West's land: 45 shapes, 1934 draws, 2346k triangles
+     LA far - / LA far: 454 shapes, 425 draws, 70k triangles
+     LA freeway ramp / Ramp: 346 shapes, 318 draws, 4k triangles
+     LA block / Wall parts: 266 shapes, 337 draws, 103k triangles
+     LA far / LA far: 219 shapes, 250 draws, 78k triangles
+     LA freeway I- / Freeway: 158 shapes, 160 draws, 25k triangles
+     LA freeway US- / Freeway: 155 shapes, 134 draws, 36k triangles
+     LA block / LA block: 125 shapes, 57 draws, 430k triangles
+     Texas / The West's land: 13 shapes, 20 draws, 7k triangles
+     LA block / Front: 97 shapes, -53 draws, -34k triangles
+     LA home / LA home: 29 shapes, -28 draws, -30k triangles
+      / I-: 83 shapes, -35 draws, -24k triangles
+     LA garden / Garden: 66 shapes, 21 draws, -14k triangles
+     LA block / Post: 66 shapes, 45 draws, -15k triangles
+     every tree by itself: 404 more draws, -182k more triangles
+1940-downtown-from-above: draws 3745, triangles 2888005, 2373 MB held, 794 pieces up (50.2 s)
+1941-hollywood-sign: draws 1967, triangles 3345099, 2420 MB held, 631 pieces up (23.7 s)
+1942-observatory: draws 1556, triangles 1179696, 2204 MB held, 422 pieces up (0.1 s)
+1943-basin-from-hills: draws 3564, triangles 1735630, 2212 MB held, 382 pieces up (0.0 s)
+1944-west-side-from-above: draws 5737, triangles 4200800, 2486 MB held, 596 pieces up (47.1 s)
+     LA far - / LA far: 1105 shapes, 1105 draws, 112k triangles
+      / The West's land: 63 shapes, 2298 draws, 2425k triangles
+     LA far / LA far: 387 shapes, 387 draws, 40k triangles
+     LA freeway ramp / Ramp: 260 shapes, 234 draws, 12k triangles
+     LA freeway I- / Freeway: 244 shapes, 206 draws, 33k triangles
+     LA block / LA block: 209 shapes, 175 draws, 718k triangles
+      / I-: 127 shapes, 101 draws, 49k triangles
+      / : 92 shapes, 91 draws, 27k triangles
+     LA block / Post: 88 shapes, 87 draws, 9k triangles
+     LA far - / LA ground: 86 shapes, 85 draws, 32k triangles
+      / bl-taxi: 18 shapes, 83 draws, 7k triangles
+      / Sepulveda Blvd: 50 shapes, 49 draws, 18k triangles
+      / Ramp: 46 shapes, 45 draws, 21k triangles
+      / Bundy Dr: 45 shapes, 44 draws, 13k triangles
+     every tree by itself: 386 more draws, -7k more triangles
+1945-whole-city: draws 3593, triangles 1616550, 2230 MB held, 346 pieces up (16.1 s)
+1946-hollywood-from-above: draws 3299, triangles 5248482, 2521 MB held, 625 pieces up (33.1 s)
+1947-beverly-hills-from-above: draws 3860, triangles 3346463, 2453 MB held, 726 pieces up (49.3 s)
+1948-night-downtown: draws 4147, triangles 3009891, 2446 MB held, 785 pieces up (66.4 s)
+1949-dusk-basin: draws 3595, triangles 1754732, 2355 MB held, 350 pieces up (11.3 s)
+PASS  walk Figueroa Street: 760 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
+PASS  walk into the Coliseum: 59 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
+PASS  walk Alameda Street: 220 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
+PASS  map spot Hollywood Boulevard
+PASS  map spot Chinese Theatre
+PASS  map spot Vine Records
+PASS  map spot The Dome Cinema
+PASS  map spot Summit Pictures
+PASS  map spot Sunset Strip
+PASS  map spot Rodeo Drive
+PASS  map spot Century City
+PASS  map spot Westwood University
+PASS  map spot Museum Row
+PASS  map spot Koreatown
+PASS  map spot MacArthur Park
+PASS  map spot Memorial Coliseum
+PASS  map spot Figueroa Arena
+PASS  map spot Pershing Square
+PASS  map spot Library Tower
+PASS  map spot City Hall
+PASS  map spot Grand Avenue Concert Hall
+PASS  map spot Union Station
+PASS  map spot Arts District
+PASS  Westside Drugs: 14.3 square metres to walk in
+PASS  Canyon Coffee: 13.4 square metres to walk in
+PASS  Pico Auto Parts: 15.1 square metres to walk in
+PASS  Olympic Donuts: 13.4 square metres to walk in
+PASS  El Farolito Grill: 5.7 square metres to walk in
+PASS  Sunbeam Laundry: 16.9 square metres to walk in
+PASS  La Brea Bagels: 13.4 square metres to walk in
+PASS  Silver Screen Video: 15.5 square metres to walk in
+PASS  Vermont Florist: 16.5 square metres to walk in
+PASS  Fairfax Vintage: 15.7 square metres to walk in
+PASS  Bunker Hill Books: 12.6 square metres to walk in
+PASS  Hill St Tailors: 15.7 square metres to walk in
+PASS  Grand Avenue Deli: 13.4 square metres to walk in
+PASS  Spring St Coffee: 13.4 square metres to walk in
+PASS  Sakura Sweets: 13.4 square metres to walk in
+PASS  Hanbit Bakery: 13.4 square metres to walk in
+PASS  Little Tokyo Toys: 15.8 square metres to walk in
+PASS  Neon Wig & Costume: 19.2 square metres to walk in
+PASS  Boulevard Boots: 15.7 square metres to walk in
+PASS  Star Souvenirs: 15.8 square metres to walk in
+PASS  Vine Street Vinyl: 12.6 square metres to walk in
+PASS  Cahuenga Books: 12.6 square metres to walk in
+PASS  Midnight Slice: 5.7 square metres to walk in
+PASS  Canon Drive Salon: 19.2 square metres to walk in
+PASS  Petit Palmier: 13.4 square metres to walk in
+PASS  Bellucci: 15.7 square metres to walk in
+PASS  Maison Doree: 15.7 square metres to walk in
+PASS  Aurum Jewelers: 15.5 square metres to walk in
+PASS  0 of 54676 shapes missing 
+no errors

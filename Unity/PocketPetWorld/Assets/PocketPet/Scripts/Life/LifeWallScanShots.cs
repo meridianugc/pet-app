@@ -9,10 +9,11 @@ namespace PocketPet
 {
     /// Is there anything invisible that stops you? OnlyShots "wallscan" does the whole home map, "wallscanitaly",
     /// "wallscansweden" and "wallscannorrland" one land each (an hour or so; "wallscanabroad" is all three, too long for
-    /// one tour machine), "wallscanwest" the West (2100-2139 are pictures of the longest spots). How it looks:
+    /// one tour machine), "wallscanwest" the West around Santa Monica, "wallscanwest1" Malibu, 2 Los Angeles, 3 the desert, 4 and 5 Texas, 6 Steamboat, 7 Breckenridge (2100-2139 are pictures of the longest spots). How it looks:
     /// TownWallScan.cs. wallscan-report.txt says PASS or FAIL and lists every spot; the maps next to it hold every square.
     public partial class Life
     {
+        const float TxPartX = -2320;
         int roomShot = 2150;
 
         /// A room: every square you can walk up to but not onto has to have something standing on it or right beside it.
@@ -141,10 +142,17 @@ namespace PocketPet
             {
                 foreach (var id in OnlyShots == "wallscanabroad" ? new[] { "italy", "sweden", "norrland" } : new[] { OnlyShots.Substring(8) })
                 {
-                    Save.abroad = id; yield return ResumeAbroad(); var land = Abroad.Here; if (land == null) { Note("FAIL  " + id + " didn't build"); bad++; continue; }
-                    var scan = new Town.WallScan(Town, land.Area, land); scan.Decks(); scan.Beat = Beat; Note(id + ": reading the shapes; fences " + land.LimitMetres.ToString("0") + " m, walls cut to their outline: " + land.Fitted); yield return scan.Read(transform, null, Hides);
+                    // The West is a map of its own size, so it's scanned a part at a time.
+                    int part = id.StartsWith("west") ? id.Length > 4 ? id[4] - '0' : 0 : -1; bool west = part >= 0; Save.abroad = west ? "west" : id; yield return ResumeAbroad(); var land = Abroad.Here; if (land == null) { Note("FAIL  " + id + " didn't build"); bad++; continue; }
+                    Rect area = land.Area; var start = land.Arrive;
+                    if (west)
+                    {
+                        var (r, x, z) = new[] { (Rect.MinMaxRect(-2100, -620, 1110, 478), -30f, 60f), (Rect.MinMaxRect(-9000, -800, -2100, 480), -4300f, 0f), (Rect.MinMaxRect(-1400, 470, 520, 3860), -394f, 700f), (Rect.MinMaxRect(-6300, 900, -1110, 4100), -3500f, 1700f), (Rect.MinMaxRect(TxPartX, 3790, 960, 7600), 3f, 6600f), (Rect.MinMaxRect(TxPartX, 7600, 960, 9860), -129f, 8199f), (Rect.MinMaxRect(-6400, 4040, TxPartX, 6900), West.LincolnX + 3, 5601f), (Rect.MinMaxRect(-6400, 6900, TxPartX, 9860), -4170f, 8001f) }[part];
+                        Vector3 a = West.W(r.xMin, 0, r.yMin), b = West.W(r.xMax, 0, r.yMax); area = Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z), Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z)); start = West.W(x, West.Ground(x, z), z);
+                    }
+                    var scan = new Town.WallScan(Town, area, land); scan.Decks(); scan.Beat = Beat; Note(id + ": reading the shapes; fences " + land.LimitMetres.ToString("0") + " m, walls cut to their outline: " + land.Fitted); yield return scan.Read(transform, null, Hides);
                     // Streets and woods come and go with you: stand everywhere once.
-                    var spots = Town.EuroSpots(land); for (float z = land.Area.yMin + 100; z < land.Area.yMax + 100; z += 200) for (float x = land.Area.xMin + 100; x < land.Area.xMax + 100; x += 200) spots.Add(new Vector3(x, 0, z));
+                    var spots = Town.EuroSpots(land); if (west) spots.Clear(); else for (float z = land.Area.yMin + 100; z < land.Area.yMax + 100; z += 200) for (float x = land.Area.xMin + 100; x < land.Area.xMax + 100; x += 200) spots.Add(new Vector3(x, 0, z));
                     var seen = new HashSet<Vector2Int>(); int stood = 0;
                     foreach (var p in spots)
                     {
@@ -154,13 +162,14 @@ namespace PocketPet
                         if (++stood % 5 == 0) Beat(id + ": stood at " + stood + " spots, " + scan.Shapes + " shapes"); yield return null;
                     }
                     // The coast's blocks go up as you come near, its houses in full only from a hundred metres: read each with everything out.
-                    if (id == "west") foreach (var p in Town.WestParcels)
+                    if (west) foreach (var p in Town.WestParcels)
                     {
-                        var mid = new Vector3(p.Box.center.x, 0, p.Box.center.y); You.transform.position = mid; WestRush(mid); if (p.Root == null) { Note("FAIL  " + p.Name + " didn't go up"); bad++; continue; }
+                        if (!p.Box.Overlaps(area)) continue;
+                        var mid = new Vector3(p.Box.center.x, 0, p.Box.center.y); You.transform.position = mid; WestRush(mid, 30); if (p.Root == null) { Note("FAIL  " + p.Name + " didn't go up"); bad++; continue; }
                         foreach (var (near, _, _, _) in p.Swaps) if (near != null) near.SetActive(true);
-                        scan.AtOnce = true; for (var e = scan.Read(p.Root, null, Hides); e.MoveNext();) { } for (var e = Town.FrontsNear(p.Box, t => { for (var q = scan.Read(t, null, Hides); q.MoveNext();) { } }, Beat); e.MoveNext();) { } scan.AtOnce = false; Beat("west: " + p.Name + ", " + scan.Shapes + " shapes"); yield return null;
+                        scan.AtOnce = true; for (var e = scan.Read(p.Root, null, Hides); e.MoveNext();) { } for (var e = Town.FrontsNear(p.Box, t => { for (var q = scan.Read(t, null, Hides); q.MoveNext();) { } }, Beat); e.MoveNext();) { } for (var e = Town.GasEach(p.Root, t => { for (var q = scan.Read(t, null, Hides); q.MoveNext();) { } }, Beat); e.MoveNext();) { } { var cars = ParkedCars.StandAll(p.Root); for (var e = scan.Read(cars, null, Hides); e.MoveNext();) { } Destroy(cars.gameObject); } scan.AtOnce = false; Beat("west: " + p.Name + ", " + scan.Shapes + " shapes"); yield return null;
                     }
-                    yield return Scan(scan, id, land.Arrive); yield return Look(scan, false, 8); yield return Look(scan, true, 4);
+                    yield return Scan(scan, id, start); yield return Look(scan, false, 8); yield return Look(scan, true, 4);
                 }
             }
             Rig.Cam.enabled = true; Note(bad == 0 ? "ALL PASS" : bad + " FAILED"); Note("done");
