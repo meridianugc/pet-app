@@ -18,7 +18,7 @@ namespace PocketPet
         void AcceptCloseHit()
         {
             // Back alleys with something to hide a body in, not on top of you and not at Vic's own door.
-            var me = You.transform.position; var spots = new List<Vector3>();
+            var me = YouAt; var spots = new List<Vector3>();
             foreach (var d in Town.Dumpsters) if (Flat(d - me).magnitude > 90 && Flat(d - VicAt).magnitude > 40 && StandNear(d, 2, 7, out _)) spots.Add(d);
             if (spots.Count == 0) { Toast("Vic: \"Nobody worth it right now. Try again soon.\""); return; }
             spots.Sort((a, b) => Flat(a - me).sqrMagnitude.CompareTo(Flat(b - me).sqrMagnitude));
@@ -46,7 +46,7 @@ namespace PocketPet
             if (closeCard.gameObject.activeSelf != card) closeCard.gameObject.SetActive(card);
             if (closeHit == null) return;
             var h = closeHit; if (card) { closePhoto.texture = hitPhoto; closeRing.fillAmount = Mathf.Clamp01((h.Until - Time.time) / CloseTime); }
-            var me = InCar && MyCar != null ? MyCar.transform.position : You.transform.position;
+            var me = InCar && MyCar != null ? MyCar.transform.position : YouAt;
             if (h.Target == null)
             {
                 if (Time.time > h.Until) { CloseHitOver("Too slow. They went home."); return; }

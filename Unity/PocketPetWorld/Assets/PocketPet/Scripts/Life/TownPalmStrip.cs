@@ -216,7 +216,7 @@ namespace PocketPet
                     float x = x0 + i * 2.8f, za = e * hd - e * 5.2f, zb = e * hd - e * 0.3f; Bit(s, line, x - 0.05f, x + 0.05f, 0.035f, 0.042f, Mathf.Min(za, zb), Mathf.Max(za, zb)); if (i == bays) continue;
                     if (i % 8 == 4)
                     {
-                        float a = Mathf.Min(za, zb), b = Mathf.Max(za, zb); Bit(s, curb, x + 0.35f, x + 2.45f, 0.03f, 0.18f, a, b); Bit(s, Sf("grass", "#7FA24C"), x + 0.5f, x + 2.3f, 0.18f, 0.2f, a + 0.15f, b - 0.15f); Solids.Add(new Rect(r.center.x + x + 0.35f, r.center.y + a, 2.1f, b - a)); var at = s.P(x + 1.4f, 0, (a + b) / 2); Palm(at, 7.5f + i % 3);
+                        float a = Mathf.Min(za, zb), b = Mathf.Max(za, zb); Bit(s, curb, x + 0.35f, x + 2.45f, 0.03f, 0.18f, a, b); Bit(s, Sf("grass", "#7FA24C"), x + 0.5f, x + 2.3f, 0.18f, 0.2f, a + 0.15f, b - 0.15f); if (fronts.Frame == null) Solids.Add(new Rect(r.center.x + x + 0.35f, r.center.y + a, 2.1f, b - a)); var at = s.P(x + 1.4f, 0, (a + b) / 2); Palm(at, 7.5f + i % 3);
                         fronts.Details.Add(d => { var n = PenAt(d, at); Agave(n, 0.1f, -1.6f, 0.7f, i); Agave(n, -0.1f, 1.5f, 0.8f, i + 1); Shrub(n, 0, 0.7f, 0.35f, "5B8B45", "#F08A3C", i, 0.15f); });
                     }
                     else Bit(s, stop, x + 0.5f, x + 2.3f, 0.035f, 0.15f, e * hd - e * 0.75f - 0.08f, e * hd - e * 0.75f + 0.08f);

@@ -85,13 +85,13 @@ namespace PocketPet
 
         static void BeachTowel(Pen p, float x, float z, int seed)
         {
-            if (p == null) return; var a = Sf("weave", BeachCloth[seed % 6]); var b = Sf("weave", seed % 2 == 0 ? "#FBF8F0" : BeachCloth[(seed + 3) % 6]); var q = PenOn(p, x, 0, z, seed % 14 - 7);
+            if (p == null) return; var a = Sf("weave", BeachCloth[seed % 6]); var b = Sf("weave", seed % 2 == 0 ? "#FBF8F0" : BeachCloth[(seed + 3) % 6]); var q = PenOn(p, x, 0, z, seed % 14 - 7); SeatAt(q.P(0, 0.03f, -0.85f), q.Turn.eulerAngles.y + 180, Rest.Towel);
             for (int i = 0; i < 9; i++) Bit(q, i % 2 == 0 ? a : b, -0.45f, 0.45f, 0.006f, 0.026f, -0.95f + i * 0.211f, -0.95f + (i + 1) * 0.211f, false); if (seed % 3 == 0) { Bit(q, b, -0.32f, 0.1f, 0.026f, 0.16f, 0.62f, 0.88f); q.K.Box(Pt("#2F6FC0", 0.4f), q.P(0.24f, 0.04f, 0.3f), V(0.15f, 0.03f, 0.22f), q.Turn * Quaternion.Euler(0, 20, 0), Vector2.one); }
         }
 
         static void BeachChair(Pen p, float x, float z, float yaw, string cloth)
         {
-            if (p == null) return; var q = PenOn(p, x, 0, z, yaw); var wood = Sf("timber", "#C9A874"); var m = Sf("weave", cloth);
+            if (p == null) return; var q = PenOn(p, x, 0, z, yaw); var wood = Sf("timber", "#C9A874"); var m = Sf("weave", cloth); SeatAt(q.P(0, 0.44f, -0.05f), q.Turn.eulerAngles.y + 180, Rest.Chair);
             foreach (int e in new[] { -1, 1 }) { q.Tube(wood, V(e * 0.3f, 0.02f, -0.42f), V(e * 0.3f, 1.0f, 0.42f), 0.022f, 6); q.Tube(wood, V(e * 0.27f, 0.02f, 0.38f), V(e * 0.27f, 0.42f, -0.4f), 0.022f, 6); q.Tube(wood, V(e * 0.3f, 0.6f, 0.08f), V(e * 0.3f, 0.6f, -0.36f), 0.02f, 6); } foreach (var (y, zz) in new[] { (1.0f, 0.42f), (0.42f, -0.4f) }) q.Tube(wood, V(-0.3f, y, zz), V(0.3f, y, zz), 0.02f, 6);
             Vector3 S(float t) => V(0, Mathf.Lerp(1.0f, 0.42f, t) - Mathf.Sin(t * Mathf.PI) * 0.26f, Mathf.Lerp(0.42f, -0.4f, t)); var o = Vector2.zero; for (int i = 0; i < 6; i++) { var a = S(i / 6f); var b = S((i + 1) / 6f); Vector3 P(Vector3 v, float w) => q.P(w, v.y, v.z); q.K.Quad(m, P(a, -0.26f), P(a, 0.26f), P(b, 0.26f), P(b, -0.26f), o, Vector2.right, Vector2.one, Vector2.up); q.K.Quad(m, P(b, -0.26f), P(b, 0.26f), P(a, 0.26f), P(a, -0.26f), o, Vector2.right, Vector2.one, Vector2.up); }
         }

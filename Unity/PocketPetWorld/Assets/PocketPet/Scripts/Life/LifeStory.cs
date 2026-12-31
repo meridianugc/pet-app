@@ -14,15 +14,17 @@ namespace PocketPet
         public bool again;               // playing a finished one for a better score
         public int bits;                 // what's done in a part you can do in any order
         public List<string> picks = new List<string>();   // what you chose, for people to bring up later
-        public int[] medals = new int[8];                 // the best of each: 1 no restarts, 2 quick, 4 the mission's own
+        public int[] medals = new int[56];                // the best of each: 1 no restarts, 2 quick, 4 the mission's own
         public int fails; public float time; public bool style = true;     // this time through
-        public int respect;              // in this region (Maple City)
+        public int respect;              // in Maple City
+        public int[] west = new int[5];  // and west of the tunnel: the coast, Los Angeles, the desert, Texas, the mountains
         public bool copied;              // the save was put aside before the story began
 
         public void Fix()
         {
             picks ??= new List<string>();
-            if (medals == null || medals.Length < 8) { var m = new int[8]; if (medals != null) Array.Copy(medals, m, medals.Length); medals = m; }
+            if (medals == null || medals.Length < 56) { var m = new int[56]; if (medals != null) Array.Copy(medals, m, medals.Length); medals = m; }
+            if (west == null || west.Length < 5) west = new int[5];
         }
     }
 
@@ -39,9 +41,21 @@ namespace PocketPet
             public Func<bool> When;                 // only calls when this is true (after dark)
             public Func<Vector3> At;                // where it starts, for the map
             public string Text;                     // what they write if you don't pick up
+            public int Act;                         // 0 at home, 1 to 5 west of the tunnel
+            public bool Side, Dirty; public int Pay;   // not the story: work somebody pays for (LifeOddJobs.cs)
         }
 
-        Mission[] fall; Mission[] Act1 => fall ??= FallMissions();
+        /// All of them, act after act.
+        Mission[] tales; Mission[] Tales
+        {
+            get
+            {
+                if (tales != null) return tales; var all = new List<Mission>(); int act = 0;
+                foreach (var set in new[] { FallMissions(), TideMissions(), LightsMissions(), DryMissions(), HornMissions(), WhiteMissions() }) { foreach (var m in set) { m.Act = act; all.Add(m); } act++; }
+                all.AddRange(OddJobs()); return tales = all.ToArray();
+            }
+        }
+        static readonly (string name, string art, string where)[] ActNames = { ("The Fall", "cityscape", "Maple City"), ("High Tide", "person-surfing", "Malibu and Santa Monica"), ("Bright Lights", "clapper-board", "Los Angeles"), ("Dry Lake", "desert", "Palmdale and Lancaster"), ("Longhorn", "barn", "Dallas and ranch country"), ("Whiteout", "snow-capped-mountain", "Steamboat and Breckenridge") };
         StorySave Tale => Save.story;
 
         readonly Stack<IEnumerator> storyRun = new Stack<IEnumerator>();
@@ -58,23 +72,25 @@ namespace PocketPet
         void MarkHere() { bool car = InCar && MyCar != null; Mark(MePos, car ? MyCar.transform.eulerAngles.y : You.transform.eulerAngles.y, car); }
 
         /// You've made it: that's when somebody wants it.
-        bool StoryReady => Save.created && Save.carClaimed && Tale.next < Act1.Length && (Save.day >= 6 || Save.day >= 2 && Save.money + Save.dirty >= 20000);
+        bool StoryReady => Save.created && Save.carClaimed && Tale.next < StoryCount && (Save.day >= 6 || Save.day >= 2 && Save.money + Save.dirty >= 20000);
 
         /// A good moment for a call: nothing else has hold of you.
         bool StoryFree => !InFight && !Hud.Busy && !AtWork && !InTower && raidStage == 0 && jobKind < 0 && creator == null && !Locked && !InPrison && !Deployed && !InPlane && !InHeli && !InTank && !InShip && !InJet
-            && !Sniping && !dying && !InBootCamp && !armyScript && !testing && !garageRide && !onCoaster && string.IsNullOrEmpty(Save.abroad) && You.transform.position.z > -5000 && !You.Lying && Save.jail == "" && brawls.Count == 0
+            && !Sniping && !dying && !InBootCamp && !armyScript && !testing && !garageRide && !onCoaster && (string.IsNullOrEmpty(Save.abroad) && You.transform.position.z > -5000 || Tale.next >= 8 && Abroad.Here != null && Abroad.Here == Abroad.Coast) && !boating && !You.Lying && Save.jail == "" && brawls.Count == 0
             && !ScoreOn && !wedOn && !kidScene && !nightOn && race == RacePhase.Off;      // nor a big job, a wedding, a night out or a street race
 
         void StoryTick()
         {
             if (Town == null || (Shooting && !storyTest)) return;
-            StageTick(); StoryCarsTick(Time.deltaTime); WalkersTick(); LeftoversTick();
+            StageTick(); StoryCarsTick(Time.deltaTime); SeaTick(Time.deltaTime); SteedTick(); if (clockEnd > 0 && Time.time > clockEnd) { clockEnd = 0; StoryFail(clockWhy); } WalkersTick(); LeftoversTick();
+            // Out of the West in the middle of a part there: it waits for you at its last checkpoint, and shows you the way back.
+            if (StoryOn && partWest && Abroad.Here != Abroad.Coast && storyFail == null && !sceneOn) { partWest = false; storyRun.Clear(); HangUp(); TidyPart(); storyRun.Push(Play(Tale.playing)); }
             if (storyRun.Count > 0 || storyFail != null) { if (StoryOn) Tale.time += Time.deltaTime; StepStory(); return; }
             if (StoryOn) { TidyPart(); MarkHere(); storyRun.Push(Play(Tale.playing)); return; }      // back in the game: on from the last checkpoint
             if (!StoryReady || storyTest) return;
             if (StoryFree) storyWait -= Time.unscaledDeltaTime;
             if (storyWait > 0 || !StoryFree || Speed == 0) return;
-            var m = Act1[Tale.next]; if (m.When != null && !m.When()) { storyWait = 20; return; }
+            var m = Tales[Tale.next]; if (m.When != null && !m.When()) { storyWait = 20; return; }
             storyRun.Push(Ring(Tale.next));
         }
 
@@ -109,13 +125,28 @@ namespace PocketPet
             Gore.Clean(You.Look); yourLimp = 0; Save.bloodOn = 0; Save.hp = 100; StoryFail(why); return true;
         }
 
+        bool partWest;
+
+        /// Everything after act 1 happens west of the tunnel.
+        IEnumerator GoWest()
+        {
+            while (Abroad.Here != Abroad.Coast || Abroad.Coast.Spots.Count == 0)
+            {
+                if (Abroad.Here == null) { var way = WestDive.Mouth + new Vector3(-6, 0, 0); way.y = 0; if (goalAt == null || Flat(goalAt.Value - way).magnitude > 1) Goal("motorway", "Take I-10 west, through the tunnel to Santa Monica", way, "I-10 West"); }
+                else if (chipText.text != "Fly home first, then take I-10 west") Goal("airplane", "Fly home first, then take I-10 west");
+                yield return null;
+            }
+            if (Hud.Dial == null && goalAt != null) ClearWaypoint(false, true); goalAt = null;
+        }
+
         IEnumerator Play(int m)
         {
-            var def = Act1[m]; StoryChip(true);
+            var def = Tales[m]; StoryChip(true); partWest = false;
             while (Tale.step < def.Parts.Length)
             {
+                if (def.Act != 0) { yield return GoWest(); partWest = true; }
                 MarkHere(); yield return def.Parts[Mathf.Max(0, Tale.step)](); storyBroke = 0;
-                LeavePart(); Tale.step++; Tale.bits = 0; if (!Shooting) Save.Write();
+                partWest = false; LeavePart(); Tale.step++; Tale.bits = 0; if (!Shooting) Save.Write();
             }
             yield return Passed(m);
         }
@@ -130,7 +161,7 @@ namespace PocketPet
         /// Not now. The mission waits, and they call again.
         void StopStory()
         {
-            storyRun.Clear(); storyFail = null; CloseScene(); TidyPart(); StoryChip(false); HangUp(); bool again = Tale.again; Tale.playing = -1; Tale.step = Tale.bits = 0; Tale.again = false; storyWait = again ? 240 : 420;
+            partWest = false; storyRun.Clear(); storyFail = null; CloseScene(); TidyPart(); StoryChip(false); HangUp(); bool again = Tale.again; Tale.playing = -1; Tale.step = Tale.bits = 0; Tale.again = false; storyWait = again ? 240 : 420;
             if (Save.wanted > 0) { Save.wanted = 0; ClearCruisers(); } if (!Shooting) Save.Write();
         }
 
@@ -174,9 +205,10 @@ namespace PocketPet
 
         IEnumerator Passed(int m)
         {
-            var def = Act1[m]; var s = Tale; int won = (s.fails == 0 ? 1 : 0) | (s.time < def.Par ? 2 : 0) | (s.style ? 4 : 0); bool first = !s.again; int before = s.medals[m]; s.medals[m] |= won | 8;
-            int more = 0; for (int i = 0; i < 3; i++) if ((won & 1 << i) != 0 && (before & 1 << i) == 0) more++; int respect = (first ? 40 : 0) + more * 10; s.respect += respect;
-            float time = s.time; s.playing = -1; s.step = s.bits = 0; s.again = false; if (first) s.next = Mathf.Max(s.next, m + 1); storyWait = 150; storyRun.Clear();
+            if (Tales[m].Side) { yield return OddDone(m); yield break; }
+            var def = Tales[m]; var s = Tale; int won = (s.fails == 0 ? 1 : 0) | (s.time < def.Par ? 2 : 0) | (s.style ? 4 : 0); bool first = !s.again; int before = s.medals[m]; s.medals[m] |= won | 8;
+            int more = 0; for (int i = 0; i < 3; i++) if ((won & 1 << i) != 0 && (before & 1 << i) == 0) more++; int respect = (first ? 40 : 0) + more * 10; if (def.Act == 0) s.respect += respect; else s.west[def.Act - 1] += respect;
+            partWest = false; float time = s.time; s.playing = -1; s.step = s.bits = 0; s.again = false; if (first) s.next = Mathf.Max(s.next, m + 1); storyWait = 150; storyRun.Clear();
             StoryChip(false); ClearWaypoint(false, true); if (!Shooting) Save.Write();
             storyRun.Push(PassCard(m, won, respect, time)); yield break;
         }
@@ -189,14 +221,16 @@ namespace PocketPet
         /// The end of a part: whoever and whatever it brought is let go, and goes away once you aren't looking.
         void LeavePart()
         {
-            storyOld.AddRange(storyThings); storyThings.Clear(); wheels.Clear(); hounds.Clear(); GoalBar(-1, default); ClearWaypoint(false, true);
+            NoClock(); pilot = Pilot.None; seaHounds.Clear(); storyOld.AddRange(storyThings); storyThings.Clear(); wheels.Clear(); hounds.Clear(); GoalBar(-1, default); ClearWaypoint(false, true);
             foreach (var f in foes) f.Story = false;
         }
 
         /// Everything it brought, gone now (behind a black screen).
         void TidyPart()
         {
-            storyWalk.Clear(); foreach (var g in storyThings) Drop(g); storyThings.Clear(); foreach (var g in storyOld) Drop(g); storyOld.Clear(); wheels.Clear(); hounds.Clear();
+            westLook = null;
+            NoClock(); pilot = Pilot.None; seaHounds.Clear(); if (boating && InCar && MyCar == storyBoat) { MyCar.Stop(); ExitCar(); }
+            if (jetOut) JetOver(); if (InCar && steed != null && MyCar == steed) { MyCar.Stop(); ExitCar(); } if (bullOn) BullOver(); herd.Clear(); sledders.Clear(); Storm(0); steed = null; LeaveSky(); storyWalk.Clear(); foreach (var g in storyThings) Drop(g); storyThings.Clear(); foreach (var g in storyOld) Drop(g); storyOld.Clear(); wheels.Clear(); hounds.Clear();
             for (int i = foes.Count - 1; i >= 0; i--) if (foes[i].Story) { Remove(foes[i]); foes.RemoveAt(i); }
             GoalBar(-1, default); if (Town != null && waypoint != null && wayQuiet) ClearWaypoint(false, true);
         }
@@ -220,12 +254,12 @@ namespace PocketPet
 
         // ---------- Places ----------
 
-        static Vector3 Footing(Vector3 p) { p.y = PocketPet.Town.GroundY(p.x, p.z, Mathf.Max(0, p.y)); return p; }
+        static Vector3 Footing(Vector3 p) { p.y = PocketPet.Town.GroundY(p.x, p.z, p.z < -5000 ? p.y : Mathf.Max(0, p.y)); return p; }
 
         /// The nearest open ground to there: room all round, outside, not in the road unless asked for.
         Vector3 Spot(Vector3 near, float room = 0.7f, bool road = true)
         {
-            near.y = 0;
+            bool away = near.z < -5000; float level = near.y, feet = Abroad.Feet; near.y = 0; if (away) Abroad.Feet = level;
             for (int ring = 0; ring < 34; ring++)
             {
                 int n = ring == 0 ? 1 : 6 + ring * 3;
@@ -233,10 +267,10 @@ namespace PocketPet
                 {
                     var p = near + Quaternion.Euler(0, i * 360f / n + ring * 17, 0) * Vector3.forward * ring * 0.8f; bool ok = Town.Walkable(p) && !Town.RoomAt(p, out _, out _) && (road || !Town.OnRoad(p));
                     for (int k = 0; ok && k < 8; k++) ok = Town.Walkable(p + Quaternion.Euler(0, k * 45, 0) * Vector3.forward * room);
-                    if (ok) return p;
+                    if (ok) { Abroad.Feet = feet; if (away) p.y = PocketPet.Town.GroundY(p.x, p.z, level); return p; }
                 }
             }
-            return near;
+            Abroad.Feet = feet; if (away) near.y = PocketPet.Town.GroundY(near.x, near.z, level); return near;
         }
 
         /// A spot at the side of the nearest street, and which way a car there faces.
@@ -247,10 +281,10 @@ namespace PocketPet
             float len = Flat(b - a).magnitude, t = Mathf.Clamp(Vector3.Dot(stop - a, dir), Mathf.Min(9, len * 0.4f), len - Mathf.Min(9, len * 0.4f)), side = Mathf.Max(0, rEdges[e].Road.Width / 2 - 1.35f);
             for (int k = 0; k < 8; k++)
             {
-                float s = Mathf.Clamp(t + (k % 2 == 0 ? 1 : -1) * (k + 1) / 2 * 6, 6, Mathf.Max(6, len - 6)); var p = Footing(a + dir * s + Right(dir) * side);
+                float s = Mathf.Clamp(t + (k % 2 == 0 ? 1 : -1) * (k + 1) / 2 * 6, 6, Mathf.Max(6, len - 6)); var p = a + dir * s + Right(dir) * side; p.y = near.y; p = Footing(p);
                 if (!Car.All.Exists(c => c != null && (c.transform.position - p).sqrMagnitude < 28)) return (p, Quaternion.LookRotation(dir).eulerAngles.y);
             }
-            return (Footing(a + dir * t + Right(dir) * side), Quaternion.LookRotation(dir).eulerAngles.y);
+            { var p = a + dir * t + Right(dir) * side; p.y = near.y; a = Footing(p); } return (a, Quaternion.LookRotation(dir).eulerAngles.y);
         }
 
         static float Yaw(Vector3 from, Vector3 to) { var d = Flat(to - from); return d.sqrMagnitude < 1e-4f ? 0 : Quaternion.LookRotation(d).eulerAngles.y; }
@@ -292,8 +326,8 @@ namespace PocketPet
         /// The mission waiting for you, for the map.
         bool StoryPin(out Vector3 at, out string name)
         {
-            at = default; name = null; if (Town == null || StoryOn || !StoryReady) return false; var m = Act1[Tale.next]; if (m.At == null || Tale.next == 0 && storyWait > 0) return false;
-            at = m.At(); name = m.Name; return true;
+            at = default; name = null; if (Town == null || StoryOn || !StoryReady) return false; var m = Tales[Tale.next]; if (m.At == null || Tale.next == 0 && storyWait > 0) return false;
+            at = m.Act > 0 && Abroad.Here != Abroad.Coast ? WestDive.Mouth : m.At(); name = m.Name; return Abroad.Here == null || m.Act > 0 && Abroad.Here == Abroad.Coast;
         }
     }
 }
