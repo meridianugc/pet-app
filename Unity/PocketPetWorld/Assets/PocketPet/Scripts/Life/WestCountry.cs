@@ -121,7 +121,7 @@ namespace PocketPet
 
         void PlanCountry()
         {
-            PlanDesertLife(); PlanSnowLife(); const float T = West.TownY; foreach (var q in West.MtStops) { var stop = q; Put("Mountain stop " + q.Kind, q.At.x - 20, q.At.z - 20, q.At.x + 20, q.At.z + 20, 560, T, t => t.MtStopSteps(stop)).Hi = 1e5f; }
+            PlanDesertLife(); PlanSnowLife(); PlanPeakLife(); const float T = West.TownY; foreach (var q in West.MtStops) { var stop = q; Put("Mountain stop " + q.Kind, q.At.x - 20, q.At.z - 20, q.At.x + 20, q.At.z + 20, 560, T, t => t.MtStopSteps(stop)).Hi = 1e5f; }
             // Power lines: along every road over the mountains and every country road of Texas.
             void Lines(West.Road r, int side, bool snowy) { for (float d = 0; d < r.Len - 1; d += 176) { var road = r; float a = d; var m = r.At(Mathf.Min(d + 88, r.Len), out _); Put("Power line", m.x - 100, m.z - 100, m.x + 100, m.z + 100, 340, T, t => t.PowerLineSteps(road, a, a + 176, side, snowy)).Hi = 1e5f; } }
             foreach (var r in West.MtPass) if (r.Half >= West.MtHalf) Lines(r, r == West.RabbitEars ? 1 : -1, true); foreach (var r in West.MtRoads) if (r.Country && r.Main && r.P[0].x < -3000 && r.P[0].z > 5000) Lines(r, 1, true);
