@@ -33,14 +33,15 @@ namespace PocketPet
                 var h = look.Far; float top = look.Origin.y;
                 for (int i = 0; i < h.Length; i++) h[i] = h[i] < 0 ? Deep : top - h[i];
                 // A tower taller than the picture starts inside it, and from in there it looks like open air.
-                if (Town.I != null)
-                    foreach (var (foot, roof) in Town.I.Roofs)
-                    {
-                        if (roof < top - 0.5f || foot.xMax < at.x - Half || foot.xMin > at.x + Half || foot.yMax < at.z - Half || foot.yMin > at.z + Half) continue;
-                        int x0 = Mathf.Clamp(Mathf.FloorToInt((foot.xMin - at.x + Half) / Cell), 0, N), x1 = Mathf.Clamp(Mathf.CeilToInt((foot.xMax - at.x + Half) / Cell), 0, N);
-                        int z0 = Mathf.Clamp(Mathf.FloorToInt((foot.yMin - at.z + Half) / Cell), 0, N), z1 = Mathf.Clamp(Mathf.CeilToInt((foot.yMax - at.z + Half) / Cell), 0, N);
-                        for (int z = z0; z < z1; z++) for (int x = x0; x < x1; x++) h[z * N + x] = Shut;
-                    }
+                if (WarCity.Here != null) { var c = WarCity.Here; for (int i = 0; i < c.Solids.Count; i++) TallOne(c.Solids[i], c.Tops[i]); }
+                else if (Town.I != null) foreach (var (foot, roof) in Town.I.Roofs) TallOne(foot, roof);
+                void TallOne(Rect foot, float roof)
+                {
+                    if (roof < top - 0.5f || foot.xMax < at.x - Half || foot.xMin > at.x + Half || foot.yMax < at.z - Half || foot.yMin > at.z + Half) return;
+                    int x0 = Mathf.Clamp(Mathf.FloorToInt((foot.xMin - at.x + Half) / Cell), 0, N), x1 = Mathf.Clamp(Mathf.CeilToInt((foot.xMax - at.x + Half) / Cell), 0, N);
+                    int z0 = Mathf.Clamp(Mathf.FloorToInt((foot.yMin - at.z + Half) / Cell), 0, N), z1 = Mathf.Clamp(Mathf.CeilToInt((foot.yMax - at.z + Half) / Cell), 0, N);
+                    for (int z = z0; z < z1; z++) for (int x = x0; x < x1; x++) h[z * N + x] = Shut;
+                }
                 high = h; mid = at; takenAt = Time.time;
             }, true)) return;
             askedAt = now;
