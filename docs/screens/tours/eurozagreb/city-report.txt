@@ -1,0 +1,23 @@
+Zagreb built in 112.0 s, longest frame 2598 ms, 2.21 GB used, 745 MB reserved
+    18 of 18 doors, counters and map spots can be reached
+    spot St Mark's Church: -530,-140
+    spot Zagreb Cathedral: -110,24
+    spot Ban Jelačić Square: 10,-70
+    spot Dolac market: 10,-176
+    spot National Theatre: 132,-70
+    spot Lotrščak Tower: -452,-74
+    spot The funicular: -346,-30
+    spot Maksimir Park: 420,0
+    spot The Grič cannon: -452,-68
+    spot Zagreb Glavni kolodvor: -240,-20
+    spot Zagreb: 50,-1012
+ok    The Grič cannon: you can stand there (26.0)
+ok    Advent on the square is open at 23.5
+ok    Advent on the square: 30 people after 30 s, 3 lights
+ok    Advent on the square: you move to the beat
+ok    Advent on the square: nobody has grown (1.64 m to the head)
+ok    the party stays behind
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.24 GB used, 821 MB reserved at the end, worst street step 1063 ms
+PASS
