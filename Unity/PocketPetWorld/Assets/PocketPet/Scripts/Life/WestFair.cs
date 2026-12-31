@@ -9,7 +9,7 @@ namespace PocketPet
     {
         void PlanTexasFair()
         {
-            const float y = West.TownY; Put("Fair rides west", -130, 9280, -24, 9440, 420, y, t => t.FairWestSteps()); Put("Fair rides east", 24, 9280, 126, 9460, 420, y, t => t.FairEastSteps()); PlanFairGrounds();
+            const float y = West.TownY; Put("Fair rides west", -130, 9280, -24, 9440, 420, y, t => t.FairWestSteps()); Put("Fair rides east", 24, 9280, 126, 9460, 420, y, t => t.FairEastSteps()); PlanFairGrounds(); PlanFairLife();
         }
 
         IEnumerator FairWestSteps()
