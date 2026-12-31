@@ -1,4 +1,4 @@
-Hakone built in 50.6 s, longest frame 1377 ms, 2.06 GB used, 681 MB reserved
+Hakone built in 71.4 s, longest frame 1941 ms, 2.06 GB used, 679 MB reserved
     22 of 22 doors, counters and map spots can be reached
     spot Odawara Castle: -128,164
     spot The gate in the lake: -360,-84
@@ -18,4 +18,8 @@ ok    3590 m and 195 m down in 116 s, top 159 km/h, 0 s stuck, won
 ok    paid right: $50000
 ok    her car is yours only if you won
 ok    the race is over and you keep the Silvia
-FAIL  0 springs steam
+ok    3 springs steam
+ok    walked from the square to platform 1
+ok    walked from the square to platform 2
+2.01 GB used, 756 MB reserved at the end, worst street step 910 ms
+PASS
