@@ -131,6 +131,9 @@ jobs:
           done
           xcrun simctl io "$DEVICE" screenshot "$RUNNER_TEMP/last.png" || true
           grep -E "PocketPet|Exception|Error" "$RUNNER_TEMP/game.log" | head -60 || true
+          # A game that ended by itself says why here.
+          for f in $(ls -t ~/Library/Logs/DiagnosticReports/*.ips 2>/dev/null | head -2); do echo "== $f"; head -c 6000 "$f"; echo; done
+          tail -c 3000 "$RUNNER_TEMP/game.log" || true
           mkdir -p docs/screens/game
           rm -f docs/screens/game/*.png
           cp "$DATA/Documents/shots/"*.png docs/screens/game/ 2>/dev/null || cp "$RUNNER_TEMP/last.png" docs/screens/game/last.png

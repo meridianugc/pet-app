@@ -8,7 +8,7 @@ namespace PocketPet
     /// and an enemy in red for as long as you'd still hear where the shot came from.
     public partial class DriveHud
     {
-        RectTransform warMap; Texture2D warArt; Vector2 warMid; readonly List<Image> warDots = new List<Image>();
+        RectTransform warMap; Image mapFrame; Texture2D warArt; Vector2 warMid; readonly List<Image> warDots = new List<Image>();
         const float WarDot = 13;
 
         /// zone: the ground it covers, in the world. solids: what stops you, in the world.
@@ -28,14 +28,14 @@ namespace PocketPet
             warArt = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "War map" }; warArt.SetPixels32(px); warArt.Apply(false, true);
             warMap = Ui.Rect("War map", mapRotor); var art = warMap.gameObject.AddComponent<RawImage>(); art.texture = warArt; art.raycastTarget = false;
             Ui.Place(warMap, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, zone.size * MapScale); warMid = zone.center;
-            mapContent.gameObject.SetActive(false);
+            mapContent.gameObject.SetActive(false); if (mapFrame != null) mapFrame.color = new Color32(58, 60, 58, 255);
         }
 
         public void NoWarMap()
         {
             if (warMap == null) return;
             Destroy(warMap.gameObject); Destroy(warArt); warMap = null; warArt = null; warDots.Clear();
-            mapContent.gameObject.SetActive(true); mapPut = new Vector2(1e6f, 0);
+            mapContent.gameObject.SetActive(true); if (mapFrame != null) mapFrame.color = Shapes.Hex("#6E9C66"); mapPut = new Vector2(1e6f, 0);
         }
 
         /// Everyone worth a dot. far: stays on the rim when it's off the map (the way to go).

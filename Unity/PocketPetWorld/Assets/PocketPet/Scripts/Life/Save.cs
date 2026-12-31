@@ -254,6 +254,9 @@ namespace PocketPet
         public int[] throwables = new int[3];       // grenades, Molotovs, flashbangs you carry
         public int knife = -1;                       // the one on your belt, -1 = none
         public List<int> silenced = new List<int>(); // guns with a silencer on the barrel
+        public List<int> kitGuns = new List<int>(), kitParts = new List<int>();     // the parts on each gun you've built (GunKit.cs)
+        public int kitOwned;                         // the parts you've bought
+        public int plates = 3;                       // spare armor plates in your vest
         public float bloodOn;                        // 0..1, how much of somebody else's blood is on your clothes
         public int trunkBodies;
         public int[] ammo = new int[4];              // rounds by kind: pistol, SMG, shells, rifle
@@ -274,6 +277,7 @@ namespace PocketPet
         public bool suppressor, bulletCamOff;
         // Your own buttons (Thumbs): left-handed, and each spot that was moved or resized.
         public float steerTune;         // how quick the steering is: -1 calm, 0 as it comes, 1 quick
+        public int driveHelp = 1; public bool paddles;      // 0 easy, 1 normal, 2 real; shifting for yourself
         public bool lefty; public List<string> thumbs = new List<string>();
         public float snipeLongest;
         // The Army: 0 civilian, 1 signed up (boot camp next), 2 graduated boot camp. Your route
@@ -283,6 +287,8 @@ namespace PocketPet
         public bool armyHonor;
         public string armyRoute = "";
         public int contracts;                            // jobs done for the Harrow Group
+        // Selection at Dry Lake: the next day to do (9 = all done), your best score for each, what you're paid a day, your roles, and whether their man at the range has found you.
+        public int lakeDay, dayRate, role = -1, role2 = -1; public int[] lakeScores = new int[9]; public bool harrowCard;
         public int armyMissions, armyIssued = -1;        // deployments done; a rifle lent for one (taken back when you fly home)
         public List<string> armyMedals = new List<string>();
         // Veterans: the tier earned on discharge (0 none, 1 enlisted, 2 NCO, 3 officer, 4 Colonel, 5 General), the rank held, the day.

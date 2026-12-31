@@ -39,6 +39,7 @@ namespace PocketPet
             Launch.Did("traffic");
             Dash = DriveHud.Build(Hud, Town);
             Dash.PinsAbroad = l => AwayPlaces(l).ConvertAll(p => (Flat2(p.At), p.Color, p.Mine));
+            Dash.Paddle = by => { if (MyCar != null) MyCar.Shift(by); };
             Dash.Honk += () => { if (MyCar != null) MyCar.Honk(); };
             Dash.GetOut += ExitCar;
             Dash.RadioTap += RadioNext; Dash.RadioHold += RadioDial;
