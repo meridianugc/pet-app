@@ -17,7 +17,7 @@ namespace PocketPet
 
         /// The building screen has the picture.
         public bool Building => buildLot != null && !buildPeek;
-        bool buildPeek;
+        bool buildPeek, buildDriven;     // buildDriven: a test has the finger
 
         // ---------- The lot, day to day ----------
 
@@ -195,7 +195,7 @@ namespace PocketPet
                 if (InCar || Inside || InTower || buildLot.Look.V.Far(You.transform.position) > 45) { LeaveBuild(); return; }
                 if (buildUi != null) { bool show = !Hud.Busy; if (buildUi.gameObject.activeSelf != show) buildUi.gameObject.SetActive(show); } return;
             }
-            Rig.Mode = CameraRig.View.Scope; BuildCamera(); if (buildUi != null) { bool show = !Hud.Busy; if (buildUi.gameObject.activeSelf != show) buildUi.gameObject.SetActive(show); }
+            if (!Hud.StickAway) { Hud.SetGameUi(true); Hud.ShowCorner(false); } Rig.Mode = CameraRig.View.Scope; BuildCamera(); if (buildUi != null) { bool show = !Hud.Busy; if (buildUi.gameObject.activeSelf != show) buildUi.gameObject.SetActive(show); }
         }
 
         // ---------- The view from above ----------
@@ -442,7 +442,7 @@ namespace PocketPet
 
         // ---------- What's on the screen ----------
 
-        RectTransform buildUi; Text billText, sizeText, hintText, levelText; Image toolRing; Text toolText; GameObject turnButton, allButton; RectTransform sizeTag; Text sizeTagText; Image roofRing;
+        RectTransform buildUi; Text billText, sizeText, hintText, levelText; Image toolRing; Text toolText; GameObject turnButton, allButton; RectTransform sizeTag; Text sizeTagText; Image roofRing, hintCard;
         static string Ft(float m) { int inches = Mathf.RoundToInt(m * 39.37f); return inches % 12 == 0 ? inches / 12 + " ft" : inches / 12 + " ft " + inches % 12 + " in"; }
 
         Image BuildButton(Transform on, string label, string icon, Color back, Vector2 anchor, Vector2 at, float size, Action act)
@@ -462,7 +462,7 @@ namespace PocketPet
             BuildButton(safe, "Down", "ladder", glass, new Vector2(1, 0.5f), new Vector2(-88, 46), 92, () => BuildLevelBy(-1)); roofRing = BuildButton(safe, "Roof", "house", glass, new Vector2(1, 0.5f), new Vector2(-88, -84), 92, () => { buildRoof = !buildRoof; ShowLevels(); }); BuildButton(safe, "Step inside", "man-standing", new Color(Hud.Gold.r, Hud.Gold.g, Hud.Gold.b, 0.85f), new Vector2(1, 0), new Vector2(-100, 128), 124, StepInsideHome);
             // Bottom: the wheel, and the free hand for looking round and moving pieces.
             toolRing = BuildButton(safe, "Pieces", "building-construction", new Color(Hud.Gold.r, Hud.Gold.g, Hud.Gold.b, 0.85f), new Vector2(0.5f, 0), new Vector2(0, 110), 132, OpenPieceDial); toolText = toolRing.transform.Find("Caption").GetComponent<Text>(); BuildButton(safe, "Look and move", "compass", glass, new Vector2(0.5f, 0), new Vector2(-170, 100), 100, () => PickTool(BuildTool.Hand)); turnButton = BuildButton(safe, "Turn", "right-arrow", glass, new Vector2(0.5f, 0), new Vector2(170, 100), 100, () => { buildTurn = (buildTurn + 1) & 3; }).gameObject; allButton = BuildButton(safe, "Everywhere", "house-with-garden", glass, new Vector2(0.5f, 0), new Vector2(170, 100), 100, PaintEverywhere).gameObject;
-            hintText = Ui.Label("Hint", safe, "", 24, Color.white, true); Ui.Place(hintText.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 186), new Vector2(1100, 34)); var sh = hintText.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, 0.75f); sh.effectDistance = new Vector2(0, -2); hintText.raycastTarget = false;
+            hintCard = Hud.Card("Hint", safe, new Color(0.07f, 0.09f, 0.14f, 0.8f)); hintCard.raycastTarget = false; Ui.Place(hintCard.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 186), new Vector2(900, 44)); hintText = Ui.Label("Words", hintCard.transform, "", 22, Color.white, true); Ui.Stretch(hintText.rectTransform); hintText.raycastTarget = false; Hud.Fit(hintText, 12);
             var tag = Hud.Card("Measure", buildUi, new Color(0.07f, 0.09f, 0.14f, 0.92f)); tag.raycastTarget = false; sizeTag = tag.rectTransform; sizeTag.anchorMin = sizeTag.anchorMax = Vector2.zero; sizeTag.pivot = new Vector2(0.5f, 0); sizeTag.sizeDelta = new Vector2(300, 54); sizeTagText = Ui.Label("Feet", tag.transform, "", 28, Color.white, true); Ui.Stretch(sizeTagText.rectTransform); Hud.Fit(sizeTagText, 14); tag.gameObject.SetActive(false); BuildLabels();
         }
 
@@ -471,7 +471,7 @@ namespace PocketPet
             if (buildUi == null || buildPeek || billText == null) return; billText.text = buildBill > 0 ? "$" + buildBill.ToString("N0") : buildBill < 0 ? "+$" + (-buildBill).ToString("N0") + " back" : "Nothing to pay"; int feet = buildPlan.Feet(); sizeText.text = feet > 0 ? feet.ToString("N0") + " sq ft  ·  pay when you're done" : "Pay when you're done";
             levelText.text = buildLevel == 0 ? "Ground" : buildLevel == 1 ? "2nd story" : "3rd story"; toolText.text = buildTool == BuildTool.Hand ? "Pieces" : buildTool == BuildTool.Gap ? HomePlan.Kinds[buildGap].Name : buildTool == BuildTool.Floor ? "Patio" : buildTool == BuildTool.Paint ? "Colors" : buildTool == BuildTool.Take ? "Take away" : buildTool.ToString();
             hintText.text = buildTool == BuildTool.Hand ? "Drag to look round. Slide a door or window along its wall, or tap any piece to change it" : buildTool == BuildTool.Room ? "Drag a box for the room" : buildTool == BuildTool.Wall ? "Drag a line for the wall" : buildTool == BuildTool.Gap ? "Drag it onto a wall and let go" : buildTool == BuildTool.Stairs ? "Drag the stairs into place and let go" : buildTool == BuildTool.Floor ? (buildLevel == 0 ? "Drag a box for the patio" : "Drag a box for the terrace") : buildTool == BuildTool.Paint ? (paintWhat == 2 ? "Tap a floor" : paintWhat >= 3 ? "Tap a door or window" : "Tap a wall") + ", or do it everywhere at once" : "Tap a piece, or drag a box round what has to go";
-            turnButton.SetActive(buildTool == BuildTool.Stairs); allButton.SetActive(buildTool == BuildTool.Paint); roofRing.color = buildRoof ? new Color(Hud.Gold.r, Hud.Gold.g, Hud.Gold.b, 0.85f) : Hud.Glass;
+            hintCard.rectTransform.sizeDelta = new Vector2(Mathf.Clamp(hintText.text.Length * 11.5f + 50, 260, 1050), 44); turnButton.SetActive(buildTool == BuildTool.Stairs); allButton.SetActive(buildTool == BuildTool.Paint); roofRing.color = buildRoof ? new Color(Hud.Gold.r, Hud.Gold.g, Hud.Gold.b, 0.85f) : Hud.Glass;
         }
 
         // ---------- What you're about to put down ----------

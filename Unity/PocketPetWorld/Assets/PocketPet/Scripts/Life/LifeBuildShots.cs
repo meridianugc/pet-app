@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace PocketPet
 {
-    /// Test tour "buildhome" (LifeShipShots.cs runs it, because a built house is walked like a ship): buys the lot on Oak Street from
+    /// Test tour "buildhome" (LifeShipShots.cs runs it, because a built house is walked like a ship): buys the lot on Maple Lane from
     /// its sign, draws rooms, walls, doors, windows, stairs and a terrace with a finger on the screen, colors and takes away, undoes,
     /// steps inside, puts up the ready-made house, pays, and walks into every room of it. Report: buildhome-report.txt.
     public partial class Life
@@ -15,9 +15,9 @@ namespace PocketPet
         {
             void Check(string what, bool ok, string more = "") => check(what, ok, more); IEnumerator Wait(int n) { for (int i = 0; i < n; i++) yield return null; }
             using var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count"); using var tris = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
-            Save.money = 2000000; Save.dirty = 0; var lot = HomeLots[0]; var h = HomeOn(lot); yield return Wait(5); Check("the lot is there", lot.Root != null && lot.Signs != null);
+            buildDriven = true; Save.money = 2000000; Save.dirty = 0; var lot = HomeLots[0]; var h = HomeOn(lot); yield return Wait(5); Check("the lot is there", lot.Root != null && lot.Signs != null);
             // From the sidewalk, through your own eyes.
-            void Stand(Vector3 local, Vector3 look) { Vessel.Here = null; ParkingGarage.FootY = 0; var at = lot.Root.TransformPoint(local); at.y = 0; You.Place(at, 0); var to = lot.Root.TransformPoint(look) - at - Vector3.up * 1.65f; Rig.Yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; Rig.ShoulderFrom(Rig.Yaw); Rig.ShoulderPitch = -Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg; Rig.Snap(); }
+            void Stand(Vector3 local, Vector3 look) { Vessel.Here = null; ParkingGarage.FootY = 0; var at = lot.Root.TransformPoint(local); at.y = 0; You.ResetAll(); You.Place(at, 0); Rig.Mode = CameraRig.View.Overview; Rig.FollowTarget = You.transform; var to = lot.Root.TransformPoint(look) - at - Vector3.up * 1.65f; Rig.Yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; Rig.ShoulderFrom(Rig.Yaw); Rig.ShoulderPitch = -Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg; Rig.Snap(); }
             Stand(V3(7, 0, -1.4f), V3(10, 1.4f, 1)); yield return snap("2000-lot-sign", 1.5f); Stand(V3(-3, 0, -4), V3(2, 1, 20)); yield return snap("2001-lot", 1);
             var sign = lot.Signs.GetComponentInChildren<Thing>(); Check("the sign can be tapped from the sidewalk", Vessel.Reaches(sign) && CanTouch(sign)); int money = Save.money; sign.Acts[0].OnDone(this); yield return null; Check("the lot's wheel opens", Hud.Dial != null); yield return snap("2002-buy", 1); Hud.Dial?.Find("Buy the lot")?.Pick(); yield return Wait(3); Check("bought", h.owned && Save.money == money - lot.Price, "$" + (money - Save.money)); Check("the building screen is up", Building);
             yield return new WaitForSecondsRealtime(3); yield return snap("2003-start", 1); var pick = Hud.Dial?.Find("Empty lot"); Hud.CloseMenu(); pick?.Pick(); yield return Wait(3);

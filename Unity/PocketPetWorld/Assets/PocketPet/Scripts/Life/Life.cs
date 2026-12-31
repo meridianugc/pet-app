@@ -402,7 +402,7 @@ namespace PocketPet
             if (creator != null) { creator.Tick(); return; }
             if (PhotoUp) return;
             if (InBootCamp) return;
-            if (Building) { BuildInput(); return; }
+            if (Building) { if (!buildDriven) BuildInput(); return; }
             if (Sniping) { SniperInput(); return; }
             if (InPlane) return;
             bool overUi = false;

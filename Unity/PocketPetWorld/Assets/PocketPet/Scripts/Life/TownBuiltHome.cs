@@ -59,7 +59,7 @@ namespace PocketPet
 
         public struct LotPlot { public string Key, Name; public Vector3 At; public float Yaw; public int NX, NZ, Price; public Rect Area; }
         /// Open lots you can buy and build on. At: the middle of the side along the sidewalk; Yaw: which way the lot runs back from it.
-        public static readonly LotPlot[] HomeLotPlots = { new LotPlot { Key = "oak", Name = "Oak Street", At = new Vector3(46.2f, 0, -290), Yaw = 90, NX = 52, NZ = 80, Price = HomePlan.LotPrice, Area = Rect.MinMaxRect(46.2f, -303, 86.2f, -277) } };
+        public static readonly LotPlot[] HomeLotPlots = { new LotPlot { Key = "maple", Name = "Maple Lane", At = new Vector3(380, 0, -6.2f), Yaw = 0, NX = 52, NZ = 80, Price = HomePlan.LotPrice, Area = Rect.MinMaxRect(367, -6.2f, 393, 33.8f) } };
 
         /// Keeps the lots open while the town goes up, and puts them on the map.
         void HomeLots() { foreach (var p in HomeLotPlots) { foreach (var r in Solids) if (r.Overlaps(p.Area)) Debug.Log("[home] something stands on the lot at " + p.Name + ": " + r); Map.Add((p.Area, Shapes.Hex("#8FBF7F"), 2)); Pins.Add((p.Area.center, Shapes.Hex("#FFD166"), "Build your own home")); } }
