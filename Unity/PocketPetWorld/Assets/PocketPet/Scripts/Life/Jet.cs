@@ -59,6 +59,7 @@ namespace PocketPet
         public static readonly Livery RioAir = new Livery { Name = "TUCANO", Tail = "#009C3B", Stripe = "#F2B81E", Engine = "#F4F6F7", Text = "#1F2E7A" };
         public static readonly Livery VegasAir = new Livery { Name = "SILVER STATE", Tail = "#8E2E9A", Stripe = "#F2B81E", Engine = "#F4F6F7", Text = "#8E2E9A" };
         public static readonly Livery CancunAir = new Livery { Name = "AEROCARIBE", Tail = "#D0287A", Stripe = "#22BCC4", Engine = "#F4F6F7", Text = "#D0287A" };
+        public static readonly Livery BangkokAir = new Livery { Name = "SAMUT AIR", Tail = "#6A2E8E", Stripe = "#F2C230", Engine = "#F4F6F7", Text = "#6A2E8E" };
         public static readonly Livery Galeb = new Livery { Name = "GALEB", Tail = "#C8322E", Stripe = "#1F3F8E", Engine = "#F4F6F7", Text = "#1F3F8E" };
         public static readonly Livery Meltemi = new Livery { Name = "MELTEMI", Tail = "#1F5FA8", Stripe = "#F2C230", Engine = "#1F5FA8", Text = "#1F5FA8" };
         public static readonly Livery Lundi = new Livery { Name = "LUNDI", Tail = "#1B1D22", Stripe = "#F2792A", Engine = "#F2792A", Text = "#1B1D22" };

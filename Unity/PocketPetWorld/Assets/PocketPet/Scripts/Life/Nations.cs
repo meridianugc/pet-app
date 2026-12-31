@@ -54,6 +54,7 @@ namespace PocketPet
             new Nation { Id = "ukraine", Name = "Ukraine", Own = "Ukrayina", Main = "kyiv", Air = "kyiv", Flag = "h:#0057B7,#FFD700", Fly = "UZ", Hello = "Laskavo prosymo!", Paint = Jet.KyivAir },
             new Nation { Id = "brazil", Name = "Brazil", Own = "Brasil", Main = "rio", Air = "rio", Flag = "b:#009C3B,#FFDF00,#1F2E7A", Fly = "LA", Hello = "Bem-vindo ao Rio!", Paint = Jet.RioAir },
             new Nation { Id = "mexico", Name = "Mexico", Own = "México", Main = "cancun", Air = "cancun", Flag = "v:#006847,#FFFFFF,#CE1126", Fly = "BT", Hello = "¡Bienvenidos! The water really is that color.", Paint = Jet.CancunAir },
+            new Nation { Id = "thailand", Name = "Thailand", Own = "Prathet Thai", Main = "bangkok", Air = "bangkok", Flag = "h:#A51931,#F4F5F8,#2D2A4A,#2D2A4A,#F4F5F8,#A51931", Fly = "BT", Hello = "Sawasdee! Eaten yet? No? Good.", Paint = Jet.BangkokAir },
             new Nation { Id = "iceland", Name = "Iceland", Own = "Ísland", Main = "reykjavik", Air = "reykjavik", Flag = "x:#02529C,#DC1E35", Fly = "LU", Hello = "Velkomin til Íslands!", Paint = Jet.Lundi },
             new Nation { Id = "france", Name = "France", Own = "France", Main = "paris", Air = "paris", Flag = "v:#1F3F8F,#FFFFFF,#E1343F", Fly = "HX", Hello = "Bienvenue !", Paint = Jet.Hexagone },
             new Nation { Id = "uk", Name = "United Kingdom", Own = "United Kingdom", Main = "london", Air = "london", Flag = "u:#1B2F6B,#FFFFFF,#C8102E", Fly = "AL", Hello = "Welcome!", Paint = Jet.Albion },
@@ -459,6 +460,13 @@ namespace PocketPet
                 Departures = "SALIDAS", Arrivals = "LLEGADAS", Gates = "PUERTAS", Security = "SEGURIDAD", Passport = "PASAPORTES", Baggage = "EQUIPAJE", Exit = "SALIDA",
                 Coffee = "Café de Olla", Food = "Tortas del Vuelo", Bar = "La Última Margarita", Duty = "Vainilla y Plata", Lounge = "Sala Caribe",
                 OutsideA = Jet.CancunAir, OutsideB = Jet.Lastun,
+            } },
+            new Port { Land = "bangkok", Name = "Bangkok", Code = "BKK", Style = new Workplace.AirStyle
+            {
+                Name = "BANGKOK", Code = "BKK", Floor = "#D8D4CA", Accent = "#6A2E8E", Accent2 = "#F2C230", Wall = "#F4F1E8",
+                Departures = "DEPARTURES", Arrivals = "ARRIVALS", Gates = "GATES", Security = "SECURITY", Passport = "PASSPORTS", Baggage = "BAGGAGE", Exit = "WAY OUT",
+                Coffee = "Cha Yen", Food = "Noodles at Gate 9", Bar = "The Last Mai Tai", Duty = "Silk & Orchids", Lounge = "The Lotus Lounge",
+                OutsideA = Jet.BangkokAir, OutsideB = Jet.Lastun,
             } },
             new Port { Land = "dubai", Name = "Dubai International", Code = "DXB", Style = new Workplace.AirStyle
             {

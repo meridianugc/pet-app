@@ -282,6 +282,9 @@ namespace PocketPet
             new EuroHome { Key = "hbalat", Name = "Merdivenli Yokuş 7", Land = "istanbul", Where = "Istanbul, in painted Balat", What = "Pink house on the street everybody photographs", Price = 640000, Style = "turkish", No = 2,
                 About = "Four floors, one room each, washing across the street. You'll be in eleven strangers' holiday pictures before lunch.",
                 Buy = "I'll wear something nice.", Night = "Televisions, tea spoons, a grandmother calling somebody's name...", Morning = "Günaydın! A basket's come down on a string from upstairs. She wants bread. You go.", Dish = "Stuff the vine leaves", DishLine = "Rice, currants, pine nuts, mint. Thin as a pencil, says the window across the street.", Party = "Everyone on the steps · $60", PartyLine = "Four generations, one tambourine, no neighbors to complain. They were all here." },
+            new EuroHome { Key = "hbangkok", Name = "Baan Lotus", Land = "bangkok", Where = "Bangkok, off Sukhumvit", What = "Teak house behind a glass tower", Price = 720000, Style = "capital", No = 26,
+                About = "Somebody refused to sell when the towers came. So it's still here: teak, steep roof, a pond, and under the pond a door nobody's put on the plans.",
+                Buy = "They built forty floors around it?", Night = "Frogs in the pond, trains in the sky, somebody frying garlic at one in the morning. Shoes off. Sleep...", Morning = "Morning! The monk's been by, the mango man's been by, and it's already thirty-one degrees.", Dish = "Green curry, the real one", DishLine = "You pounded the paste yourself for forty minutes. Your arm's finished. The curry isn't, it's perfect.", Party = "Karaoke till the neighbors join · $90", PartyLine = "They joined at ten. By midnight the grandmother from number 4 had the microphone and wasn't giving it back." },
             new EuroHome { Key = "hcancun", Name = "Casa Ceiba 9", Land = "cancun", Where = "Cancún, off the Parque de las Palapas", What = "Town house with a jungle in the courtyard", Price = 680000, Style = "capital", No = 25,
                 About = "White walls, a tree in the middle that the house was built around, hammock hooks in every room. Downstairs is older than downstairs should be.",
                 Buy = "How much older?", Night = "Frogs, a trumpet two streets away, a gecko that laughs. Hammock or bed? Hammock...", Morning = "Morning! There's papaya on the table, an iguana on the wall, and the sea's doing that color again.", Dish = "Tacos for the whole street", DishLine = "You lit the grill and eleven people you've never met brought chairs.", Party = "Mariachi in the courtyard · $140", PartyLine = "Seven of them, one trumpet too many. The neighbors complained they weren't invited, then they were." },
@@ -1322,6 +1325,23 @@ namespace PocketPet
                 {
                     new Dish { Name = "Aguachile, properly hot", Cost = 14, Minutes = 14, Gain = 58, Too = 32, Sit = true, Line = "Shrimp, lime, cucumber, and a green that means it. You've ninety seconds before your ears notice.", Done = "You can't feel your lips. Best thing you've ever eaten." },
                     new Dish { Name = "A whole fish, tikin xic", Cost = 22, Minutes = 26, Gain = 88, Too = 26, Sit = true, Line = "Split open, painted red, grilled over coconut husks with your feet in the sand.", Done = "The cat got the head. That was the deal." },
+                },
+            },
+            ["thailand"] = new Dictionary<string, Dish[]>
+            {
+                ["padthai"] = new[]
+                {
+                    new Dish { Name = "Pad thai from the big wok", Cost = 3, Minutes = 8, Gain = 58, Too = 28, Sit = true, Line = "Noodles, egg, tamarind, a squeeze of lime. She's made four hundred today. Yours took fifty seconds.", Done = "She looked at your plate, then at you, and gave you the thumbs-up of a lifetime." },
+                    new Dish { Name = "Pad kra pao, \"Thai spicy\"", Cost = 4, Minutes = 9, Gain = 64, Too = 24, Sit = true, Line = "\"Spicy?\" she says. You say yes. She says it again, slower.", Done = "You cried. A child brought you a tissue. You went back for more." },
+                },
+                ["boatnoodle"] = new[]
+                {
+                    new Dish { Name = "Five bowls of boat noodles", Cost = 5, Minutes = 12, Gain = 76, Too = 28, Sit = true, Line = "Each one's three bites. You stack the bowls. The record on the wall is thirty-eight.", Done = "Your tower had a lean to it. Applause anyway." },
+                },
+                ["mangorice"] = new[]
+                {
+                    new Dish { Name = "Mango with sticky rice", Cost = 4, Minutes = 8, Gain = 44, Too = 36, Sit = false, Line = "Cold mango, warm rice, salty coconut cream. Somebody worked this out centuries ago and nobody's improved it.", Done = "You scraped the banana leaf. Everyone does. There's no shame here." },
+                    new Dish { Name = "Cha yen in a bag", Cost = 2, Minutes = 3, Gain = 16, Too = 22, Sit = false, Line = "Orange tea, too much milk, a bag, a straw, a rubber band. It hangs from your finger like a goldfish." },
                 },
             },
             ["iceland"] = new Dictionary<string, Dish[]>
