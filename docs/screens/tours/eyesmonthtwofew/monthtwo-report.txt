@@ -1,0 +1,62 @@
+PASS  back at Post Nine, and it's month two  (day 1, 1200 a day)
+PASS  The road up is on the table
+PASS  The road up starts  (you at 64.7, 0.1, 12.0, 0 of them)
+INFO  the truck stands at 123.7, 0.0, 127.8, yaw 57
+INFO  the truck stands at 124.9, 0.0, 127.1, yaw 48
+INFO  the truck stands at 123.5, 0.0, 128.4, yaw 61
+INFO  the truck stands at 124.3, 0.0, 127.3, yaw 53
+INFO  the truck stands at 123.5, 0.0, 128.8, yaw 64
+INFO  the truck stands at 124.0, 0.0, 127.4, yaw 54
+INFO  the truck stands at 123.3, 0.0, 128.9, yaw 65
+INFO  the truck stands at 123.8, 0.0, 127.4, yaw 54
+INFO  the truck stands at 123.2, 0.0, 128.9, yaw 65
+INFO  the truck stands at 123.7, 0.0, 127.4, yaw 54
+INFO  the truck stands at 123.2, 0.0, 129.0, yaw 65
+INFO  the truck stands at 123.7, 0.0, 127.5, yaw 55
+INFO  the truck stands at 123.2, 0.0, 129.1, yaw 66
+INFO  the truck stands at 123.7, 0.0, 127.5, yaw 56
+INFO  the truck stands at 123.2, 0.0, 129.1, yaw 66
+INFO  the truck stands at 123.7, 0.0, 127.6, yaw 56
+INFO  the truck stands at 123.2, 0.0, 129.2, yaw 66
+INFO  the truck stands at 123.7, 0.0, 127.6, yaw 55
+INFO  the truck stands at 123.2, 0.0, 129.1, yaw 66
+INFO  the truck stands at 123.7, 0.0, 127.6, yaw 56
+INFO  the truck stands at 123.2, 0.0, 129.2, yaw 66
+INFO  the truck stands at 123.7, 0.0, 127.6, yaw 56
+INFO  the truck stands at 123.2, 0.0, 129.2, yaw 67
+INFO  the truck stands at 123.7, 0.0, 127.7, yaw 55
+INFO  the truck stands at 123.2, 0.0, 129.1, yaw 66
+INFO  the truck stands at 123.7, 0.0, 127.6, yaw 56
+INFO  the truck stands at 123.2, 0.0, 129.2, yaw 66
+INFO  the truck stands at 123.7, 0.0, 127.6, yaw 56
+INFO  the truck stands at 123.2, 0.0, 129.1, yaw 66
+INFO  the truck stands at 123.7, 0.0, 127.6, yaw 56
+INFO  the truck stands at 123.2, 0.0, 129.2, yaw 66
+INFO  the truck stands at 123.7, 0.0, 127.6, yaw 56
+INFO  the truck stands at 123.2, 0.0, 129.2, yaw 67
+INFO  the truck stands at 123.7, 0.0, 127.7, yaw 55
+INFO  the truck stands at 123.2, 0.0, 129.2, yaw 66
+INFO  the truck stands at 123.7, 0.0, 127.6, yaw 56
+INFO  the truck stands at 123.2, 0.0, 129.2, yaw 66
+INFO  the truck stands at 123.7, 0.0, 127.6, yaw 56
+INFO  the truck stands at 123.2, 0.0, 129.1, yaw 66
+INFO  the truck stands at 123.7, 0.0, 127.6, yaw 56
+INFO  the truck stands at 123.2, 0.0, 129.2, yaw 66
+INFO  the truck stands at 123.7, 0.0, 127.6, yaw 56
+INFO  the truck stands at 123.2, 0.0, 129.2, yaw 67
+INFO  the truck stands at 123.7, 0.0, 127.7, yaw 55
+INFO  the truck stands at 123.2, 0.0, 129.2, yaw 66
+INFO  The road up: step 2, waves 1, ridge 0, unnoticed True, Sami 100%
+FAIL  The road up is done and paid  ($0, days 0)
+PASS  The long walk is on the table
+PASS  The long walk starts  (you at 284.0, 0.0, 214.0, 6 of them)
+INFO  The long walk: stuck at 188.9, 0.0, 103.5, step 0, to 231.2, 0.0, 24.5
+INFO  The long walk: stuck at 221.5, 0.0, 78.1, step 0, to 231.2, 0.0, 24.5
+INFO  The long walk: stuck at 230.5, 0.0, 43.2, step 1, to 158.4, 0.0, 143.6
+INFO  The long walk: step 9, waves 0, ridge 0, unnoticed True, Imani 100%, blood 0.44
+PASS  The long walk is done and paid  ($17200, days 5)
+PASS  back at the post
+PASS  home again
+PASS  nothing left behind
+PASS  no errors  (0)
+1 FAILED
