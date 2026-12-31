@@ -86,14 +86,14 @@ namespace PocketPet
                 own.Add(m); return mats[i] = m;
             }
 
-            Unity.Collections.NativeArray<byte> data; var raw = file.bytes;
+            Unity.Collections.NativeArray<byte> data; var raw = file.bytes; Resources.UnloadAsset(file); file = null;
             if (slowly)
             {
-                var open = Task.Run(() => new Unity.Collections.NativeArray<byte>(WarPack.Open(raw), Unity.Collections.Allocator.Persistent)); while (!open.IsCompleted) yield return null;
+                var open = Task.Run(() => WarPack.OpenNative(raw)); while (!open.IsCompleted) yield return null;
                 if (this == null) { open.Result.Dispose(); yield break; }
                 data = open.Result; shelf = data;
             }
-            else data = shelf = new Unity.Collections.NativeArray<byte>(WarPack.Open(raw), Unity.Collections.Allocator.Persistent);
+            else data = shelf = WarPack.OpenNative(raw);
             raw = null; int o = 4; clock.Restart();
             int Int() { int v = data.GetSubArray(o, 4).Reinterpret<int>(1)[0]; o += 4; return v; }
             float Num() { float v = data.GetSubArray(o, 4).Reinterpret<float>(1)[0]; o += 4; return v; }
@@ -128,7 +128,7 @@ namespace PocketPet
                 }
             }
             for (int i = 0; i < squares; i++) { float x0 = Num(), x1 = Num(), z0 = Num(), z1 = Num(); if (!slowly) Solids.Add(Rect.MinMaxRect(x0, z0, x1, z1)); }
-            Resources.UnloadAsset(file);
+            shelf.Dispose(); shelf = default;       // the meshes have their own copy now
             var spots = Resources.Load<TextAsset>(at + "spots"); float F(string t) => float.Parse(t, System.Globalization.CultureInfo.InvariantCulture);
             if (spots != null) foreach (var line in spots.text.Split('\n')) { var w = line.Trim().Split(' '); if (w.Length >= 4) Spots.Add((w[0], new Vector3(F(w[1]), 0, F(w[2])), 90 - F(w[3]) * Mathf.Rad2Deg)); }
             Debug.Log("[PocketPet] War ground " + at + ": " + pieces + " pieces, " + Triangles + " triangles, " + Solids.Count + " solids");
