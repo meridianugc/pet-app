@@ -1,4 +1,4 @@
-Kraków built in 153.6 s, longest frame 2696 ms, 2.23 GB used, 716 MB reserved
+Kraków built in 87.6 s, longest frame 1729 ms, 2.21 GB used, 718 MB reserved
     47 of 47 doors, counters and map spots can be reached
     spot Sukiennice: -71,60
     spot Kościół Mariacki: -14,152
@@ -64,5 +64,5 @@ ok    Plac Nowy: you move to the beat
 ok    the party stays behind
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.29 GB used, 829 MB reserved at the end, worst street step 1079 ms
+2.31 GB used, 812 MB reserved at the end, worst street step 978 ms
 FAILED: 1
