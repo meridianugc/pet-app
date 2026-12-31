@@ -335,7 +335,7 @@ namespace PocketPet
             var position = focusSmooth + Vector3.up * (0.4f + low * 1.2f) - rotation * Vector3.forward * distanceSmooth;
             if (low > 0)
             {
-                float floor = Dunes.H(position.x, position.z) + 0.45f;
+                float floor = Bare(position.x, position.z) + 0.45f;
                 if (position.y < floor) position.y = floor;
             }
             if (Bounds.width > 200 && FollowTarget != null && Town.I != null) position = OutOfTowers(focusSmooth, position);
@@ -359,6 +359,8 @@ namespace PocketPet
         public static bool Below;
 
         /// Up in the mountains, never let the camera sink into a hillside.
+        /// The bare ground there. Abroad it can lie far below the sea at home (an old port under a cliff).
+        static float Bare(float x, float z) => z < -5000 ? Abroad.H(x, z) : Dunes.H(x, z);
         static Vector3 AboveMountain(Vector3 p)
         {
             if (Basement.Here != null || Below || Lab.Down || Vessel.Here != null) return p;        // down there the hillside is overhead
@@ -506,7 +508,7 @@ namespace PocketPet
             position = WallClip(look, position);
             position = StayInRoom(me.position, look, position);
             if (Cabin != null) position = Cabin(look, position);
-            float floor = Dunes.H(position.x, position.z) + 0.35f;
+            float floor = Bare(position.x, position.z) + 0.35f;
             if (position.y < floor && Basement.Here == null && !Lab.Down && Vessel.Here == null) position.y = floor;
             if (Town.I != null && Town.I.Spans.Count > 0)
             {
@@ -590,7 +592,7 @@ namespace PocketPet
             pulledBy = ideal - clear;
             SqueezedBy = pull < 0.98f ? "building " : "";
             var position = under ? Basement.CameraFit(car, ideal) : below ? CargoTunnel.CameraFit(car, ideal) : ideal;
-            float floor = Dunes.H(position.x, position.z) + 0.6f; if (position.y < floor && !below && car.y > -0.6f) { position.y = floor; SqueezedBy += "ground "; }
+            float floor = Bare(position.x, position.z) + 0.6f; if (position.y < floor && !below && car.y > -0.6f) { position.y = floor; SqueezedBy += "ground "; }
             // Driving under an overpass: keep the camera below the deck.
             if (Town.I != null && Town.I.Spans.Count > 0)
             {
@@ -794,7 +796,7 @@ namespace PocketPet
             {
                 var focus = pet + Vector3.up * (h * 0.7f);
                 position = focus - rotation * Vector3.forward * Mathf.Lerp(2.4f, 3.6f, h);
-                float floor = Dunes.H(position.x, position.z) + 0.25f; if (position.y < floor) position.y = floor;
+                float floor = Bare(position.x, position.z) + 0.25f; if (position.y < floor) position.y = floor;
             }
             focusSmooth = Vector3.Lerp(focusSmooth, pet, k);
             Focus = pet;

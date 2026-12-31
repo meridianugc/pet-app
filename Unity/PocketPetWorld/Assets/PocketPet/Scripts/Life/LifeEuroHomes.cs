@@ -255,6 +255,15 @@ namespace PocketPet
             new EuroHome { Key = "hlapad", Name = "Vila Orsula", Land = "dubrovnik", Where = "Dubrovnik, on the Gruž waterfront", What = "Captain's summer house on the harbor", Price = 3700000, Style = "croatian", No = 2,
                 About = "The old captains built out here to get away from the town. You can tie a boat up nearly at the front door.",
                 Buy = "Where do I tie up the boat?", Night = "Ropes creaking. A ferry's in from the islands, all its lights on...", Morning = "Dobro jutro! The fish market's open. The good ones are gone by eight.", Dish = "Bake octopus under the bell", DishLine = "Iron lid, embers on top, two hours. Nobody lifts it early. Nobody.", Party = "Fish supper on the quay · $60", PartyLine = "A ferry captain blew his horn at you all night. He wanted to come." },
+            new EuroHome { Key = "hkosan", Name = "Kosančićev venac 12", Land = "belgrade", Where = "Belgrade, by the cathedral", What = "Old town house over the river", Price = 1650000, Style = "serbian", No = 0,
+                About = "Cobbles outside, a walnut tree in the yard, and a cellar the Romans started. The last owner left the piano because nobody could get it out.",
+                Buy = "The piano stays? Then so do I.", Night = "A tram, a dog, a trumpet a long way off...", Morning = "Dobro jutro! The neighbor's left coffee on your windowsill. She'd like the cup back and all your news.", Dish = "Roll sarma", DishLine = "Sour cabbage, rice, meat, five hours. It's better tomorrow. It's best on the third day.", Party = "Slava: open house, everybody comes · $60", PartyLine = "Nobody was invited. That's how a slava works. Forty people came and one of them was the postman." },
+            new EuroHome { Key = "hgenex", Name = "Genex, 30th floor", Land = "belgrade", Where = "New Belgrade, the two-headed tower", What = "Flat at the top of the western gate", Price = 940000, Style = "serbian", No = 1,
+                About = "Raw concrete, orange doors, 1977. From the kitchen you can see planes land, both rivers and tomorrow's weather.",
+                Buy = "The orange doors stay.", Night = "The whole of New Belgrade, lit up like a circuit board...", Morning = "Dobro jutro! There's fog on the Sava and you're standing on top of it.", Dish = "Bake gibanica", DishLine = "Crumple the pastry, don't fold it. Cheese, eggs, more cheese. It should look like an accident.", Party = "Roof party at a hundred meters · $60", PartyLine = "The lift broke at midnight. Nobody minded. Nobody was leaving." },
+            new EuroHome { Key = "hdedinje", Name = "Vila Užička", Land = "belgrade", Where = "Belgrade, on Dedinje hill", What = "White villa with columns and a pool", Price = 7800000, Style = "serbian", No = 2,
+                About = "Built for a banker, taken by a marshal, sold to a singer. The bunker under it isn't in the papers. It's in the garden plan, if you know where to look.",
+                Buy = "Tell me more about the bunker.", Night = "Crickets, a guard's radio, somebody else's party two hedges over...", Morning = "Dobro jutro! The gardener says the roses are fine and the neighbors are under investigation.", Dish = "Roast a lamb outside", DishLine = "Six hours on the spit. Somebody has to turn it. Everybody has advice.", Party = "Pool party behind the hedge · $60", PartyLine = "A brass band climbed over the wall. Nobody had called them. They heard music." },
             new EuroHome { Key = "burj", Name = "Burj Khalifa, floor 108", Land = "dubai", Where = "Dubai, in the tallest building there is", What = "Corner residence above the clouds", Price = 62000000, Style = "dubai", No = 0,
                 About = "In summer the sun sets twice: once for the street, and once for you, four minutes later. On foggy mornings only eleven roofs stick out, and they're all lower than your kitchen.",
                 Buy = "I'll take the one above the weather.", Night = "The fountain, very small, very far down...", Morning = "Good morning! The clouds are doing the street today.", Dish = "Cook saffron rice with lamb", DishLine = "Seven spices. The eighth is patience.", Party = "Watch the second sunset · $60", PartyLine = "Everyone ran for the elevator to see it again. It worked." },
@@ -754,6 +763,41 @@ namespace PocketPet
                 {
                     new Dish { Name = "Kava s mlijekom, one hour", Cost = 3, Minutes = 20, Gain = 6, Too = 26, Sit = true, Line = "Coffee isn't a drink here, it's an appointment. Yours is with the street.", Done = "Two people you don't know sat down. Now you know them." },
                     new Dish { Name = "Bevanda, red wine and water", Cost = 4, Minutes = 10, Gain = 6, Too = 24, Sit = true, Line = "Half wine, half water. The old men will tell you which half goes in first. All of them, differently." },
+                },
+            },
+            ["serbia"] = new Dictionary<string, Dish[]>
+            {
+                ["cevapi"] = new[]
+                {
+                    new Dish { Name = "Ten ćevapi, onion, warm somun", Cost = 7, Minutes = 8, Gain = 46, Too = 22, Sit = true, Line = "\"Everything on it?\" It isn't a question.", Done = "You'll taste the onion on Thursday. It's Monday." },
+                    new Dish { Name = "Karađorđeva schnitzel", Cost = 12, Minutes = 14, Gain = 58, Too = 24, Sit = true, Line = "Rolled up, stuffed with cream, breaded and fried. It's as long as your arm.", Done = "Somebody at the next table clapped." },
+                },
+                ["burek"] = new[]
+                {
+                    new Dish { Name = "A quarter of burek and yogurt", Cost = 3, Minutes = 5, Gain = 40, Too = 18, Sit = false, Line = "Seven in the morning, meat or cheese, eaten standing up with everybody who hasn't been to bed.", Done = "The yogurt's to drink. All of it. In one go, if your grandmother's watching." },
+                },
+                ["pljeskavica"] = new[]
+                {
+                    new Dish { Name = "Pljeskavica with kajmak", Cost = 5, Minutes = 5, Gain = 52, Too = 22, Sit = false, Line = "A burger the size of a steering wheel. Point at the toppings. Point at all of them.", Done = "There's kajmak on your ear." },
+                },
+                ["riba"] = new[]
+                {
+                    new Dish { Name = "Fish soup by the river", Cost = 11, Minutes = 12, Gain = 44, Too = 26, Sit = true, Line = "Red, hot, made in a cauldron by a man who's been stirring since the eighties." },
+                    new Dish { Name = "Smederevka with soda", Cost = 4, Minutes = 12, Gain = 6, Too = 26, Sit = true, Line = "White wine and fizzy water. It's called a špricer and it's how the afternoon disappears." },
+                },
+                ["palacinke"] = new[]
+                {
+                    new Dish { Name = "Pancake, chocolate and biscuits", Cost = 4, Minutes = 4, Gain = 34, Too = 28, Sit = false, Line = "Folded in four, thick as a book. \"Plazma?\" Yes. Always Plazma." },
+                    new Dish { Name = "Krempita, a brick of cream", Cost = 5, Minutes = 6, Gain = 36, Too = 28, Sit = true, Line = "Eleven centimeters of custard. There's no elegant way in.", Done = "You went in from the side. It came out of the other one." },
+                },
+                ["kafa"] = new[]
+                {
+                    new Dish { Name = "Domestic coffee and a cube of lokum", Cost = 3, Minutes = 20, Gain = 4, Too = 28, Sit = true, Line = "You don't stir it. You wait. The fortune's in the bottom of the cup.", Done = "The waitress looks in your cup. \"Travel,\" she says. \"And money. And a tall man with a problem.\"" },
+                },
+                ["rakija"] = new[]
+                {
+                    new Dish { Name = "One plum brandy, for health", Cost = 3, Minutes = 5, Gain = 4, Too = 24, Sit = true, Line = "Look them in the eye. \"Živeli!\" If you don't look, it's seven years of something.", Done = "Your chest is a fireplace." },
+                    new Dish { Name = "Quince, then honey, then plum", Cost = 9, Minutes = 14, Gain = 6, Too = 34, Sit = true, Line = "\"That's three.\" \"That's breakfast.\"" },
                 },
             },
             ["iceland"] = new Dictionary<string, Dish[]>

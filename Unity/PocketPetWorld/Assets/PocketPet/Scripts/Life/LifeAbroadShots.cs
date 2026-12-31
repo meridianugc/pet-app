@@ -214,7 +214,7 @@ namespace PocketPet
         void DoorChecks(Abroad.Land land, System.Text.StringBuilder log)
         {
             int n = 0, bad = 0;
-            void Check(string what, bool ok, Vector3 at) { n++; if (ok && Town.Walkable(at)) return; bad++; log.AppendLine($"    can't stand at {what} {at.x - land.Origin.x:0.0},{at.z - land.Origin.y:0.0}{(ok ? "" : " (no door found)")}"); }
+            void Check(string what, bool ok, Vector3 at) { n++; if (ok && Town.Walkable(at)) return; if (ok) { float feet = Abroad.Feet; Abroad.Feet = at.y; bool there = Town.Walkable(at); Abroad.Feet = feet; if (there) return; } bad++; log.AppendLine($"    can't stand at {what} {at.x - land.Origin.x:0.0},{at.z - land.Origin.y:0.0}{(ok ? "" : " (no door found)")}"); }
             var doors = DoorsOf(land.Id); if (EuroCity.Of(land.Id) is EuroCity city) foreach (var c in city.Counters) Check("counter " + c.name, c.at.Ok, c.at.Stand);
             foreach (var d in doors) Check("door " + d.Key, d.Value.Ok, d.Value.Stand);
             if (land.Id == "italy") foreach (var c in Aurelia.Counters) Check("counter " + c.kind, c.at.Ok, c.at.Stand);

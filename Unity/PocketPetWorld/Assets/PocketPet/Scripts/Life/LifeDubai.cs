@@ -19,6 +19,9 @@ namespace PocketPet
         }
         Shuttle abra, launch; static readonly Vector3 abraGateW = Dubai.AbraW + Vector3.left * 6.3f;
 
+        /// For the test tours: the boat is suddenly further along, and you with it.
+        void ShuttleSkip(Shuttle f, float s, float v, bool west) { if (f == null) return; f.S = s; f.V = v; f.West = west; if (!f.Riding) return; var on = Vector3.Lerp(f.W, f.E, s) + Vector3.right * (f.HalfX - 1.6f); on.y = f.Deck; You.transform.position = upLast = on; }
+
         void ShuttleTick(ref Shuttle slot, Func<Shuttle> make, Abroad.Land land, Vector3 me, float dt)
         {
             var f = slot; if (f == null || f.Root == null)

@@ -69,6 +69,7 @@ namespace PocketPet
             City("Athens", "Athens Larissa", "ΑΘΗΝΑ", "athens", "Greece", 23.72f, 37.98f);
             City("Santorini", "Santorini", "ΣΑΝΤΟΡΙΝΗ", "santorini", "Greece", 25.43f, 36.42f);      // by air, or by sea from Piraeus
             City("Dubrovnik", "Dubrovnik", "DUBROVNIK", "dubrovnik", "Croatia", 18.09f, 42.65f);      // the railway was closed in 1976: by air
+            City("Belgrade", "Belgrade Centar", "BELGRADE CENTAR", "belgrade", "Serbia", 20.46f, 44.80f);
             City("Dubai", "Dubai", "DUBAI", "dubai", "Emirates", 55.27f, 25.2f);
             City("New York", "New York", "NEW YORK", "newyork", "USA", -73.98f, 40.75f);      // no trains to anywhere else: the rides are all underneath
             // The looks are named from A to B.
@@ -143,6 +144,8 @@ namespace PocketPet
             Run("Vienna", "Warsaw", 435, 66, "plain", "hills", "plain");       // through the Moravian Gate, 7 h 15
             Run("Vienna", "Budapest", 157, 54, "plain", "plain", "hills");      // down the Danube, 2 h 37
             Run("Budapest", "Athens", 1380, 118, "plain", "hills", "peaks", "coast");   // a night, a day and a lot of bridges down through the Balkans
+            Run("Budapest", "Belgrade", 175, 58, "plain", "plain", "hills");      // the new fast line by way of Novi Sad, 2 h 55
+            Run("Belgrade", "Athens", 1090, 96, "hills", "peaks", "coast");       // Niš, Skopje, Thessaloniki: a night and a morning
             Run("Prague", "Budapest", 405, 64, "hills", "plain", "plain");     // by way of Bratislava
             Run("Berlin", "Prague", 255, 62, "plain", "woods", "hills");         // down the Elbe through the sandstone rocks
             Run("Vienna", "Prague", 240, 58, "plain", "hills", "plain");       // by way of Brno
