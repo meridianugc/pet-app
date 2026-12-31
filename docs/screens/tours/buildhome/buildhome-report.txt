@@ -1,0 +1,19 @@
+PASS  the lot is there
+PASS  the sign can be tapped from the sidewalk
+PASS  the lot's wheel opens
+PASS  bought  ($60000)
+PASS  the building screen is up
+FAIL  a room  (0 rooms, $0)
+FAIL  a second room beside it  (0 rooms)
+FAIL  a wall splits it  (0 rooms)
+FAIL  a front door
+FAIL  an inside door
+FAIL  a door to the second room
+FAIL  a glass wall
+FAIL  a window
+FAIL  stairs, and a story above them  (0 stairs, 0 rooms up there)
+FAIL  a terrace over the first room
+FAIL  a slider onto it  (0 in)
+FAIL  cedar on one wall
+ERROR NullReferenceException: Object reference not set to an instance of an object
+PocketPet.Life+<BuildHomeShots>d__1245.MoveNext () (at <3a28ac03c2ea40a796b50cb434dc64a4>:0)
