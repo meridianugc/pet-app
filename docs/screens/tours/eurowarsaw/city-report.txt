@@ -1,4 +1,4 @@
-Warsaw built in 128.1 s, longest frame 2284 ms, 2.25 GB used, 730 MB reserved
+Warsaw built in 92.0 s, longest frame 1657 ms, 2.29 GB used, 734 MB reserved
     53 of 53 doors, counters and map spots can be reached
     spot Kolumna Zygmunta: 100,112
     spot Zamek Królewski: 136,117
@@ -60,8 +60,10 @@ ok    The stork burns
 ok    The book has a roof under it
 ok    The book can be mended
 ok    The book burns
-FAIL  The coffee pot has a roof under it
-FAIL  all six burn
+ok    The coffee pot has a roof under it
+ok    The coffee pot can be mended
+ok    The coffee pot burns
+ok    all six burn
 ok    Jadzia is at the depot
 ok    the tram is yours
 ok    the last 22 comes in
@@ -76,5 +78,5 @@ ok    Plaża Bar: you move to the beat
 ok    the party stays behind
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.28 GB used, 896 MB reserved at the end, worst street step 1088 ms
-FAILED: 3
+2.25 GB used, 850 MB reserved at the end, worst street step 1009 ms
+FAILED: 1
