@@ -171,7 +171,7 @@ namespace PocketPet
             OutfittersTick();
 
             bool onFoot = !lakeRide && !InCar && !InTank && !InHeli && !InShip && !InJet && !InPlane && Hud.Walking && creator == null && !Sniping;
-            bool show = !fistsOn && !InLockup && !InPrison && (CanFight || Deployed || Save.dealOn || Fought) && onFoot && !Hud.Busy && (Deployed || !AtWork && (rangeOn || UnderFight && !garageRide || RaidHere || InTower || ShopFight || (ShopIn == null && You.InTown(You.transform.position))));
+            bool show = !fistsOn && !InLockup && !Locked && (CanFight || Deployed || Save.dealOn || Fought) && onFoot && !Hud.Busy && (Deployed || !AtWork && (rangeOn || UnderFight && !garageRide || RaidHere || InTower || ShopFight || (ShopIn == null && You.InTown(You.transform.position))));
             if (combatUi.gameObject.activeSelf != show) combatUi.gameObject.SetActive(show);
             if (!show) firing = false;
             bool slim = Dash.MapShown;      // the map in the corner already shows health and armor
