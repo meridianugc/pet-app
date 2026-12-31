@@ -117,7 +117,7 @@ namespace PocketPet
         {
             UnderLift(k, x, z);
             var brass = Shapes.Mat(Shapes.Hex("#C49A4A"), 0.85f);
-            k.Box(brass, P(x, 2.45f, z - 0.07f), V(2.3f, 0.1f, 0.08f), 0, 0.5f); Sign(P(x, 2.68f, z - 0.03f), 180, level, "#22262D", 0.5f, 0.24f);
+            k.Box(brass, P(x, 2.45f, z - 0.07f), V(2.3f, 0.1f, 0.08f), 0, 0.5f); Sign(P(x, 2.68f, z - 0.13f), 180, level, "#22262D", 0.5f, 0.24f);
             Sign(P(x - 2.6f, 1.95f, z - 0.02f), 180, level, color, 0.6f, 0.6f);
             var g = Group("Elevator", V(x, 0, z)); var b = g.AddComponent<BoxCollider>(); b.center = V(0, 1.3f, 0); b.size = V(2.4f, 2.6f, 0.4f);
             Station(g, "lift", "Elevator", V(x, 0, z - 0.9f), 0);

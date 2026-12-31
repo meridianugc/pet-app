@@ -101,7 +101,7 @@ namespace PocketPet
             if (b != null)
             {
                 StartCoroutine(RideFromGarage(b, 1)); yield return Until(() => !garageRide && !towerRide, 40); Check("garage to the lobby", InTower && Tower.OnFloor == 1);
-                StartCoroutine(RideToGarage(b)); yield return Until(() => garageRide && ParkingGarage.FootY < -3.2f, 40); Look(b.LiftOut, 4); yield return Still("2750-basement-cab"); yield return Until(() => !garageRide && !towerRide, 40);
+                StartCoroutine(RideToGarage(b)); yield return Until(() => garageRide && ParkingGarage.FootY < -3.2f, 40); Look(b.LiftOut, 4); yield return Still("2750-basement-cab"); Look(b.LiftOut, 30); yield return Still("2750b-basement-cab-down"); yield return Until(() => !garageRide && !towerRide, 40);
                 Check("back down to the cars", Basement.Here == b); You.Place(b.LiftStand, b.LiftOut + 180); Look(b.LiftOut + 180, 2); yield return Fast(1.2f); Look(b.LiftOut + 180, 2); yield return Still("2751-basement-doors");
                 Basement.Here = null; ParkingGarage.FootY = 0; You.Place(Town.VantageStand, 180); yield return Fast(0.5f);
             }
@@ -111,7 +111,7 @@ namespace PocketPet
             if (summit != null)
             {
                 var s = Flat(summit.St["lift0"].Stand); You.Place(s + V(0, 0, -1.6f), 0); Look(0, 2); yield return Fast(0.4f); Look(0, 2); yield return Still("2755-hotel-doors");
-                StartCoroutine(SummitRide(summit, 1)); yield return Until(() => You.transform.position.z > s.z + 1.7f, 10); yield return Until(() => ridePill != null && ridePill.gameObject.activeSelf, 6); Look(180, 2); yield return Still("2756-hotel-cab"); Look(20, -10); yield return Still("2757-hotel-cab-back"); Look(180, 2); yield return Until(() => !garageRide, 20);
+                StartCoroutine(SummitRide(summit, 1)); yield return Until(() => You.transform.position.z > s.z + 1.7f, 10); yield return Until(() => ridePill != null && ridePill.gameObject.activeSelf, 6); Look(180, 2); yield return Still("2756-hotel-cab"); Look(20, -10); yield return Still("2757-hotel-cab-back"); Look(180, 2); yield return Until(() => !garageRide, 20); var r = Flat(summit.St["lift1"].Stand); You.Place(r + V(0, 0, -2.6f), 0); Look(0, -4); yield return Fast(0.4f); Look(0, -4); yield return Still("2758-hotel-floor-9");
             }
             PlanConcourse(2); var c = Concourse(2); yield return Until(() => !c.Unfinished, 40); EnterTerminal(c, c.TowerDoor.Stand, 90); Look(90, 2); yield return Fast(0.4f); Look(90, 2); yield return Still("2760-tower-lift-door");
             StartCoroutine(TowerLiftRide(true)); yield return Until(() => garageRide && You.transform.position.x > c.TowerLift.Out.x + 2.9f, 10); yield return Fast(0.9f); yield return Still("2760b-tower-lift-cab"); yield return Until(() => towerCab != null && ShopIn == towerCab, 30); yield return Still("2760c-tower-lift-coming"); yield return Until(() => !garageRide, 30);

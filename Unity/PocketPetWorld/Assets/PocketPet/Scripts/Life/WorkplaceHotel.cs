@@ -44,7 +44,7 @@ namespace PocketPet
                 float x = LiftX[i];
                 k.Box(walnut, P(x - 1.6f, 1.45f, 15.1f), V(1.2f, 2.9f, 0.3f), 0, 0.5f); k.Box(walnut, P(x + 1.6f, 1.45f, 15.1f), V(1.2f, 2.9f, 0.3f), 0, 0.5f); k.Box(walnut, P(x, 2.65f, 15.1f), V(2.0f, 0.5f, 0.3f), 0, 0.5f);
                 BasementView.CabParts(k, P(x, -0.02f, 16.27f), -1, 2.36f, 2.04f, false);
-                k.Box(brass, P(x, 2.45f, 14.93f), V(2.3f, 0.1f, 0.08f), 0, 0.5f); Town.Sign(P(x, 2.68f, 14.97f), 180, SummitFloor(i), "#22262D", 0.5f, 0.24f, root);
+                k.Box(brass, P(x, 2.45f, 14.93f), V(2.3f, 0.1f, 0.08f), 0, 0.5f); Town.Sign(P(x, 2.68f, 14.87f), 180, SummitFloor(i), "#22262D", 0.5f, 0.24f, root);
                 CabPlate(k, x, 15);
                 for (int s = 0; s < 2; s++) liftDoors[i, s] = BrassLeaf();
                 LiftDoors(i, 0);

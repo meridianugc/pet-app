@@ -360,7 +360,6 @@ namespace PocketPet
             var shaft = ParkingGarage.Shaft;
             float w = shaft.width - 0.5f, d = shaft.height - 0.5f;
             var glass = Town.Fit.HouseGlass;
-            var steel = Shapes.Mat(Shapes.Hex("#B9C0CA"), 0.7f);
             var dark = Shapes.Mat(Shapes.Hex("#2A2E36"), 0.5f);
 
             // The shaft's glass: the street side and both flanks, all the way up.
@@ -379,12 +378,13 @@ namespace PocketPet
             cab.localRotation = Quaternion.Euler(0, 180, 0);
             cab.position = g.LiftCab;
 
+            Transform Leaf(Vector3 at) { var t = new GameObject("Elevator door").transform; t.SetParent(transform, false); t.position = at; var k = new Kit(); Town.CabLeaf(k, Vector3.down * 1.24f, 0.866f, 2.45f); k.Build(t, "Leaf", false, true); return t; }
             int n = g.Levels;
             left = new Transform[n]; right = new Transform[n]; open = new float[n];
             for (int l = 0; l < n; l++)
             {
-                left[l] = Shapes.Box(transform, g.World(21.57f, l * ParkingGarage.H + 1.24f, shaft.yMax - 0.04f), new Vector3(0.86f, 2.46f, 0.06f), steel, "Elevator door").transform;
-                right[l] = Shapes.Box(transform, g.World(22.43f, l * ParkingGarage.H + 1.24f, shaft.yMax - 0.04f), new Vector3(0.86f, 2.46f, 0.06f), steel, "Elevator door").transform;
+                left[l] = Leaf(g.World(21.57f, l * ParkingGarage.H + 1.24f, shaft.yMax - 0.04f));
+                right[l] = Leaf(g.World(22.43f, l * ParkingGarage.H + 1.24f, shaft.yMax - 0.04f));
             }
 
             // Two short striped arms at each gate, one from each side.

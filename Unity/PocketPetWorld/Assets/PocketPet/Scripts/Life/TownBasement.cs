@@ -293,7 +293,9 @@ namespace PocketPet
 
         void Slide(float o)
         {
-            Open = o; float e = Mathf.SmoothStep(0, 1, o) * inX * 0.46f, z = B.Cab.yMax - 0.06f, y = Cab.localPosition.y;
+            Open = o; float e = Mathf.SmoothStep(0, 1, o) * inX * 0.46f, y = Cab.localPosition.y;
+            // Off its floor the doors stand further in, clear of the wall and the brass over the opening.
+            float z = B.Cab.yMax - 0.06f - 0.2f * Mathf.Clamp01(Mathf.Abs(y + B.Deep) / 0.1f);
             left.localPosition = new Vector3(B.Cab.center.x - inX / 4 - e, y, z); right.localPosition = new Vector3(B.Cab.center.x + inX / 4 + e, y, z);
         }
 

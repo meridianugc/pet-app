@@ -12,7 +12,7 @@ namespace PocketPet
         static TowerStyle TowerSkin(int kind) => towerSkins[kind] ??= kind == 0 ? Tailored(4, "#2E3B4E", "#93A3B5", "#9CC4E6", 4) : kind == 1 ? Tailored(8, "#E6DED0", "#F4EFE4", "#C2D8DE", 4) : kind == 2 ? Tailored(5, "#23413A", "#7FA396", "#9AD8C2", 4) : kind == 3 ? Tailored(3, "#6A4A38", "#A88A6C", "#D8C4A4", 4) : Tailored(6, "#3B3F5C", "#7E84A8", "#B4B8E8", 4);
 
         /// Elevator steel. Satin, not a mirror: real brushed metal only shows what's around it, which indoors is close to nothing, so it came out black.
-        static Material Satin(string hex = "#C6CAD0") => Shapes.Mat(Shapes.Hex(hex), 0.5f);
+        static Material Satin(string hex = "#A4A9B0") => Shapes.Mat(Shapes.Hex(hex), 0.5f);
 
         /// A glass elevator cab. The floor's middle is at the origin, the doors are on the -z side and the other three
         /// sides are clear glass. `gap` is half the doorway.
@@ -62,7 +62,7 @@ namespace PocketPet
             float bx = gap + side / 2 + 0.01f, bz = -z + 0.062f; var lit = Shapes.Glow(Shapes.Hex("#FFD79A"));
             k.Box(dark, V(bx, 1.22f, bz + 0.004f), V(Mathf.Min(0.24f, side - 0.08f), 0.62f, 0.012f), 0, 0.5f, true, true);
             for (int r = 0; r < 6; r++) foreach (int e in new[] { -1, 1 }) { var at = V(bx + e * 0.05f, 0.99f + r * 0.09f, bz + 0.01f); k.Tube(steel, at, at + V(0, 0, 0.009f), 0.03f, 14); k.Tube(r == 0 && e < 0 ? lit : dark, at, at + V(0, 0, 0.012f), 0.021f, 12); }
-            k.Box(dark, V(0, top + 0.21f, -z + 0.106f), V(0.5f, 0.18f, 0.016f), 0, 0.5f, true, true);      // in front of the ceiling's steel band
+            k.Box(Shapes.Mat(Shapes.Hex("#101216"), 0.08f), V(0, top + 0.21f, -z + 0.106f), V(0.5f, 0.18f, 0.016f), 0, 0.5f, true, true);      // in front of the ceiling's steel band
             if (shut) foreach (int e in new[] { -1, 1 }) CabLeaf(k, V(e * gap / 2, 0, -z + 0.03f), gap);
             k.Build(cab, name, false, true);
             return cab;
@@ -71,7 +71,7 @@ namespace PocketPet
         /// One of the two sliding doors, its foot in the middle at `at`: satin steel, or another metal, with fine upright lines.
         public static void CabLeaf(Kit k, Vector3 at, float w, float h = 2.44f, Material body = null, Material line = null)
         {
-            body ??= Satin("#BBC0C7"); line ??= Shapes.Mat(Shapes.Hex("#7B8189"), 0.45f);
+            body ??= Satin("#969CA4"); line ??= Shapes.Mat(Shapes.Hex("#5C626A"), 0.45f);
             k.Box(body, at + V(0, h / 2 + 0.005f, 0), V(w - 0.006f, h, 0.036f), 0, 0.5f, true, true);
             foreach (int f in new[] { -1, 1 }) { for (int i = 0; i < 6; i++) k.Box(line, at + V((i / 5f - 0.5f) * w, h / 2 + 0.005f, f * 0.018f), V(0.009f, h - 0.14f, 0.008f)); k.Box(line, at + V(0, 0.16f, f * 0.018f), V(w - 0.04f, 0.009f, 0.0085f), 0, 0.5f, true, true); }
         }
@@ -98,7 +98,7 @@ namespace PocketPet
                 k.Quad(HallGlass, e.P(1.6f, 0), e.P(1.6f, 7.1f), e.P(e.Wide - 1.6f, 7.1f), e.P(e.Wide - 1.6f, 0), Vector2.zero, new Vector2(0, 7.1f) / 2, new Vector2(panes * 3, 7.1f) / 2, new Vector2(panes * 3, 0) / 2);
             }
             // The landings: a strip of the building's own stone with the doors of every floor in it, and a small lamp over each.
-            var steel = Satin("#AEB3BA"); var trim = Shapes.Mat(Shapes.Hex(kind == 1 ? "#B8924A" : "#8F969C"), 0.8f); var lamp = Shapes.Glow(Shapes.Hex(TowerStyles[kind].light)); var seam = Shapes.Mat(Shapes.Hex("#3A3D42"), 0.4f);
+            var steel = Satin("#9CA2A9"); var trim = Shapes.Mat(Shapes.Hex(kind == 1 ? "#B8924A" : "#8F969C"), 0.8f); var lamp = Shapes.Glow(Shapes.Hex(TowerStyles[kind].light)); var seam = Shapes.Mat(Shapes.Hex("#3A3D42"), 0.4f);
             back.Box(k, stone, mid - half, mid + half, 0, y1, 0.035f);
             for (int f = 1; f <= 24; f++)
             {
@@ -119,7 +119,7 @@ namespace PocketPet
         /// the foot. The same axes as TallTower.
         public static GameObject LiftRails(Transform parent)
         {
-            var k = new Kit { Chart = true }; var steel = Satin("#A4AAB1"); var dark = Shapes.Mat(Shapes.Hex("#2A2E35"), 0.55f); var stone = Surf.Get("marble", "#8E9298"); const float top = 99.9f, z = 9.5f;
+            var k = new Kit { Chart = true }; var steel = Satin("#959BA2"); var dark = Shapes.Mat(Shapes.Hex("#2A2E35"), 0.55f); var stone = Surf.Get("marble", "#8E9298"); const float top = 99.9f, z = 9.5f;
             foreach (int e in new[] { -1, 1 })
             {
                 k.Box(steel, V(e * 1.68f, top / 2, z), V(0.1f, top, 0.16f)); k.Box(dark, V(e * 1.62f, top / 2, z + 0.02f), V(0.03f, top, 0.05f));
