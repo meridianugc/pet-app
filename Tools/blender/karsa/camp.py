@@ -274,8 +274,9 @@ def look(l):
 
 def far():
     "the dry lake and the hills round it, wide enough to fall towards from three thousand feet"
-    geo.force = 7; geo.mapped = False; cx, cz = W / 2, D / 2; a = np.linspace(2 * math.pi, 0, 161)      # this way round it faces up
-    t = np.linspace(0, 1, 40); A, S = np.meshgrid(a, t, indexing='ij'); ca, sa = np.cos(A), np.sin(A); edge = np.minimum((W / 2 + 5) / np.maximum(np.abs(ca), 1e-6), (D / 2 + 5) / np.maximum(np.abs(sa), 1e-6)); R = edge + (1500 - edge) * S ** 2.1; X, Z = cx + ca * R, cz + sa * R; o = R - edge
+    geo.force = 7; geo.mapped = False; cx, cz = W / 2, D / 2; a = np.linspace(2 * math.pi, 0, 193)      # this way round it faces up
+    t = np.linspace(0, 1, 78); A, S = np.meshgrid(a, t, indexing='ij'); ca, sa = np.cos(A), np.sin(A); edge = np.minimum((W / 2 + 5) / np.maximum(np.abs(ca), 1e-6), (D / 2 + 5) / np.maximum(np.abs(sa), 1e-6)); R = edge * (1500 / edge) ** S;      # squares all the way out: long thin ones smear when you fall towards them
+    X, Z = cx + ca * R, cz + sa * R; o = R - edge
     n = noise2(X * .012 + 90, Z * .012 + 90, 71, 5); m = noise2(X * .003 + 30, Z * .003 + 30, 72, 5); rid = 1 - np.abs(noise2(X * .0045 + 60, Z * .0045 + 60, 73, 5) * 2 - 1); Y = -.12 + np.clip(o / 60, 0, 1) * (n - .35) * 3.5 + np.clip((o - 420) / 700, 0, 1) ** 1.3 * (60 + 330 * rid * (.4 + m)); strip = (np.abs(X + 190) < 46) & (np.abs(Z - 90) < 560); Y = np.where(strip, -.1, Y); Y[:, 0] = -.4; Y[-1] = Y[0]
     k = noise2(X * .03 + 8, Z * .03 + 8, 74, 5)[..., None]; hill = np.clip(Y / 120, 0, 1)[..., None]; c = np.array(rgb('#B49A74')) * (.8 + .4 * k) * (1 - hill) + np.array(rgb('#86694E')) * (.6 + .8 * k) * hill; c = c * (1 + (m[..., None] - .5) * np.array([.3, .2, .05])); grid(np.stack([MX - X, 24 - Z, Y], 2), 'dirt', c)
     # the long runway beside the camp, its hangars, the road out and a village by it

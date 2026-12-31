@@ -26,11 +26,11 @@ namespace PocketPet
         {
             var g = Lighting.Grade; bool on = gogglesOn && !(Hud.Dial == null && Hud.Busy); nightIn = Mathf.MoveTowards(nightIn, on ? 1 : 0, Time.unscaledDeltaTime * 5);
             if (g == null) return;
-            if (!on && gradeKept) { gradeKept = false; g.saturation.value = gradeSat; g.contrast.value = gradeCon; g.colorFilter.value = gradeTint; if (grain != null) { grain.gameObject.SetActive(false); rim.gameObject.SetActive(false); } }
-            if (WarLight.Night && !on) g.postExposure.value += 0.75f;      // your own eyes get used to it
+            if (!on && gradeKept) { gradeKept = false; g.saturation.value = gradeSat; g.contrast.value = gradeCon; g.colorFilter.value = gradeTint; Lighting.Phosphor(false); if (grain != null) { grain.gameObject.SetActive(false); rim.gameObject.SetActive(false); } }
+            if (WarLight.Night && !on) g.postExposure.value += lakeOn && lakeDay == 1 ? 1.6f : 0.75f;      // your own eyes get used to it
             if (!on) return;
-            if (!gradeKept) { gradeKept = true; gradeSat = g.saturation.value; gradeCon = g.contrast.value; gradeTint = g.colorFilter.value; if (grain == null) MakeGoggles(); grain.gameObject.SetActive(true); rim.gameObject.SetActive(true); }
-            g.saturation.Override(-100); g.contrast.Override(gradeCon + 8); g.colorFilter.Override(new Color(0.42f, 1, 0.46f)); g.postExposure.value += 3.7f * nightIn;
+            if (!gradeKept) { gradeKept = true; gradeSat = g.saturation.value; gradeCon = g.contrast.value; gradeTint = g.colorFilter.value; Lighting.Phosphor(true); if (grain == null) MakeGoggles(); grain.gameObject.SetActive(true); rim.gameObject.SetActive(true); }
+            g.saturation.Override(0); g.contrast.Override(gradeCon + 8); g.colorFilter.Override(Color.white); g.postExposure.value += 3.7f * nightIn;
             if (Speed > 0) grain.uvRect = new Rect(Random.value, Random.value, Screen.width / 2.4f / 256, Screen.height / 2.4f / 256);
         }
 

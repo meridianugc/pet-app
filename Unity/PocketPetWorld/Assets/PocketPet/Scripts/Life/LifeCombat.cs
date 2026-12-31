@@ -874,6 +874,7 @@ namespace PocketPet
 
         void ShotsFired(string why = null)
         {
+            if (OnContract) return;      // nobody calls the police in a war
             if (Save.wanted == 0)
             {
                 Save.wanted = 1;

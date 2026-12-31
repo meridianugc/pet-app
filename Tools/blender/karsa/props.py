@@ -5,6 +5,7 @@ import sys, math, random, struct, numpy as np
 import geo as G
 from geo import cbox, tube, rgb, hull, put
 
+noise2 = G.noise2
 def doorwood():      # hinge at x 0, thickness round y 0
     r = random.Random(4); n = 7; w = 1.13 / n
     for i in range(n): cbox((w * (i + .5) + .005, r.gauss(0, .003), 1.33 + r.gauss(0, .008)), (w - .008, .046, 2.62 + r.gauss(0, .02)), 'wood', rgb(r.choice(('#6B5A48', '#5E4E3E', '#776552', '#665340'))), ch=.006)
@@ -87,7 +88,7 @@ def smokecan():
 def popup(kind):
     "a target that swings up: a person-shaped board on a steel foot. Its hinge is at 0, the front looks along -y"
     pol = [(-.27, .72), (.27, .72), (.31, 1.18), (.27, 1.46), (.10, 1.53), (.10, 1.58), (.155, 1.66), (.165, 1.76), (.12, 1.86), (0, 1.90), (-.12, 1.86), (-.165, 1.76), (-.155, 1.66), (-.10, 1.58), (-.10, 1.53), (-.27, 1.46), (-.31, 1.18)]
-    foe = kind == 'foe'; P = G.Polygon(pol); G.sheet(P, (0, -.012, 0), (1, 0, 0), (0, 0, 1), 'wood', rgb('#B08A5A'), .024, 'wood', rgb('#7A5C38')); f = lambda q, d, c: G.sheet(q, (0, -.013 - d, 0), (1, 0, 0), (0, 0, 1), 'cloth', rgb(c), 0, small=True)
+    foe = kind == 'foe'; P = G.Polygon(pol); G.sheet(P, (0, -.012, 0), (1, 0, 0), (0, 0, 1), 'wood', rgb('#B08A5A'), .024, 'wood', rgb('#7A5C38')); f = lambda q, d, c: G.sheet(q, (0, -.013 - d * 7, 0), (1, 0, 0), (0, 0, 1), 'cloth', rgb(c), 0, small=True)
     f(P.buffer(-.012), .001, '#16181B' if foe else '#2F6FA8'); body = G.sbox(-.2, .78, .2, 1.40)
     if foe:
         f(G.Polygon([(-.16, 1.62), (.16, 1.62), (.15, 1.70), (-.15, 1.70)]), .002, '#C8452E'); f(G.Point(0, 1.18).buffer(.16).difference(G.Point(0, 1.18).buffer(.135)), .002, '#D8D2C2'); f(G.Point(0, 1.18).buffer(.05), .002, '#D8D2C2'); q = G.affinity.rotate(G.sbox(-.27, .93, .25, .985), 18, origin=(0, .95)); f(q, .003, '#6E7276'); f(G.affinity.rotate(G.sbox(-.02, .84, .03, .95), 18, origin=(0, .95)), .003, '#6E7276')
@@ -105,11 +106,17 @@ def roadcar():      # a dead car to push out of the way, along y
 def sparetire(): truckwheel()
 def guntruck():      # Harrow's armored truck, nose toward +y, ground at 0. Smooth paint is 'cloth' (no picture), the wheels are their own thing
     sand = rgb('#A08A64'); dk = rgb('#8C7856'); blk = rgb('#1D1C1A'); glass = rgb('#22303A'); steel = rgb('#4A4740'); M = 'cloth'; r = random.Random(12)
+    def panel(a, b, c, d, col):      # paint that has been outside: cut small, so dust can lie low on it and grime run down it
+        nu = max(1, int(max(np.linalg.norm(b - a), np.linalg.norm(c - d)) / .11)); nv = max(1, int(max(np.linalg.norm(d - a), np.linalg.norm(c - b)) / .11)); u, v = np.meshgrid(np.linspace(0, 1, nu + 1), np.linspace(0, 1, nv + 1), indexing='ij'); u, v = u[..., None], v[..., None]
+        P = a * (1 - u) * (1 - v) + b * u * (1 - v) + c * u * v + d * (1 - u) * v; x, y, z = P[..., 0], P[..., 1], P[..., 2]; w = y + x * .7; n = noise2(w * 1.3 + 9, z * 1.3 + 3, 31, 3); f = noise2(w * 6 + 2, z * 6 + 7, 32, 3); run = noise2(w * 9 + 4, z * .8 + 1, 33, 3)
+        k = np.clip((1.75 - z) / .8 + (n - .5) * 1.1, 0, 1) * (.55 + .45 * f); C = np.asarray(col) * (.70 + .52 * n + .22 * (f - .5))[..., None] * (1 - .42 * np.clip(run * 2.8 - 1.45, 0, 1))[..., None]; C = C * (1 - k[..., None]) + np.array(rgb('#86704E')) * (.8 + .4 * f)[..., None] * k[..., None]
+        A = lambda Q: np.concatenate([np.stack([Q[:-1, :-1], Q[1:, :-1], Q[1:, 1:]], 2).reshape(-1, 3, 3), np.stack([Q[:-1, :-1], Q[1:, 1:], Q[:-1, 1:]], 2).reshape(-1, 3, 3)]); put(M, A(P), A(np.clip(C, 0, 1)))
     def block(rows, col):      # y stations: each (y, half width low, z low, half width mid, z mid, half width top, z top)
         P = [np.array([(-a, y, z0), (-b, y, zm), (-c, y, z1), (c, y, z1), (b, y, zm), (a, y, z0)]) for y, a, z0, b, zm, c, z1 in rows]
         for p, q in zip(P, P[1:]):
-            for i in range(6): j = (i + 1) % 6; put(M, [[p[i], p[j], q[j]], [p[i], q[j], q[i]]], col)
-        for p, f in ((P[0], 1), (P[-1], -1)): put(M, [[p[0], p[i + 1], p[i]][::f] for i in range(1, 5)], col)
+            for i in range(6): j = (i + 1) % 6; panel(p[i], p[j], q[j], q[i], col)
+        for p, f in ((P[0], 1), (P[-1], -1)):
+            for a, b, c, d in ((0, 5, 4, 1), (1, 4, 3, 2)): panel(*([p[a], p[b], p[c], p[d]][::f]), col)
     # the V under it, the crew box, the hood
     hull([(x, y, z) for y in (-2.85, 2.7) for x, z in ((-.35, .62), (.35, .62), (-1.05, 1.12), (1.05, 1.12))], M, dk, small=False)
     block([(-3.0, 1.12, 1.05, 1.24, 1.62, 1.05, 2.62), (-2.9, 1.18, 1.0, 1.28, 1.62, 1.10, 2.72), (.55, 1.18, 1.0, 1.28, 1.62, 1.10, 2.72), (1.16, 1.16, 1.0, 1.25, 1.60, 1.12, 1.95)], sand)

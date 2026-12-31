@@ -111,6 +111,9 @@ namespace PocketPet
             if (chuteWing != null) { chuteWing.SetParent(lakeLoose, true); StartCoroutine(ClothDown(chuteWing, false)); } chuteWing = null; if (chuteUi != null) Destroy(chuteUi.gameObject); chuteUi = null; if (flyWind != null) flyWind.volume = 0.04f; if (flyEngine != null) flyEngine.volume = 0; dropDone?.Invoke(floor > 1 || DropFloor(dropGoal) < 1 ? off : off + 12, dropHard);
         }
 
+        /// Falling, your eyes are on the ring, as far down as it is.
+        float DropLook(float least, float most) => Mathf.Clamp(Mathf.Atan2(dropAt.y - dropGoal.y, Mathf.Max(1, Flat(dropGoal - dropAt).magnitude)) * Mathf.Rad2Deg, least, most);
+
         void DropView(float dt)
         {
             var cam = Rig.Cam; var c = cam.transform; bool eyes = CameraRig.FirstPerson && drop != Dive.Landed; if (dropSkin == null || eyes != dropHid) { dropSkin ??= chuteMan.GetComponentsInChildren<Renderer>(true); dropHid = eyes; foreach (var r in dropSkin) if (r != null) r.enabled = !eyes; }
@@ -121,11 +124,11 @@ namespace PocketPet
             if (eyes)
             {
                 // Falling, you look down past your hands; under the cloth you look out, and up at it if you want.
-                float down = chuteOpen ? 24 : 60; var turn = Quaternion.Euler(Mathf.Clamp(down + flyLookUp, -70, 88), dropYaw + flyLook, chuteOpen ? -chuteLean * 14 : 0); var head = dropAt + (chuteOpen ? Vector3.up * 1.62f : Quaternion.Euler(0, dropYaw, 0) * new Vector3(0, 0.35f, 1.55f)); c.position = head + Random.insideUnitSphere * (flyShake * 0.08f + (chuteOpen ? 0 : 0.012f)); c.rotation = Quaternion.Slerp(c.rotation, turn, 1 - Mathf.Exp(-dt * 9)); cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, chuteOpen ? 66 : 76, dt * 3);
+                float down = chuteOpen ? 24 : DropLook(46, 82); var turn = Quaternion.Euler(Mathf.Clamp(down + flyLookUp, -70, 88), dropYaw + flyLook, chuteOpen ? -chuteLean * 14 : 0); var head = dropAt + (chuteOpen ? Vector3.up * 1.62f : Quaternion.Euler(0, dropYaw, 0) * new Vector3(0, 0.35f, 1.55f)); c.position = head + Random.insideUnitSphere * (flyShake * 0.08f + (chuteOpen ? 0 : 0.012f)); c.rotation = Quaternion.Slerp(c.rotation, turn, 1 - Mathf.Exp(-dt * 9)); cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, chuteOpen ? 66 : 76, dt * 3);
             }
             else
             {
-                float back = drop == Dive.Landed ? 5.4f : Mathf.Lerp(5.2f, 13.5f, chuteFull); flyCamYaw = Mathf.LerpAngle(flyCamYaw, dropYaw, 1 - Mathf.Exp(-dt * 2.2f)); var mid = dropAt + Vector3.up * (drop == Dive.Landed ? 1.2f : Mathf.Lerp(0.7f, 2.9f, chuteFull)); var aim = Quaternion.Euler(Mathf.Clamp((drop == Dive.Landed ? 16 : chuteOpen ? 17 : 60) + flyLookUp, -30, 85), flyCamYaw + flyLook + (drop == Dive.Landed ? 150 : 0), 0); var at = mid - aim * Vector3.forward * back; at.y = Mathf.Max(at.y, DropFloor(at) + 0.7f);
+                float back = drop == Dive.Landed ? 5.4f : Mathf.Lerp(5.2f, 13.5f, chuteFull); flyCamYaw = Mathf.LerpAngle(flyCamYaw, dropYaw, 1 - Mathf.Exp(-dt * 2.2f)); var mid = dropAt + Vector3.up * (drop == Dive.Landed ? 1.2f : Mathf.Lerp(0.7f, 2.9f, chuteFull)); var aim = Quaternion.Euler(Mathf.Clamp((drop == Dive.Landed ? 16 : chuteOpen ? 17 : DropLook(46, 74)) + flyLookUp, -30, 85), flyCamYaw + flyLook + (drop == Dive.Landed ? 150 : 0), 0); var at = mid - aim * Vector3.forward * back; at.y = Mathf.Max(at.y, DropFloor(at) + 0.7f);
                 flyCam = Vector3.Lerp(flyCam, at, 1 - Mathf.Exp(-dt * 16)); if ((flyCam - at).sqrMagnitude > 400) flyCam = at; c.position = flyCam + Random.insideUnitSphere * (flyShake * 0.12f + (chuteOpen ? 0 : 0.015f)); c.rotation = Quaternion.LookRotation(mid - flyCam); cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, chuteOpen ? 56 : 66, dt * 3);
             }
             Rig.Focus = dropAt; Rig.Yaw = dropYaw; You.transform.position = new Vector3(dropAt.x, 0, dropAt.z); if (dropMark != null) { float far = (c.position - dropGoal).magnitude; dropMark.localScale = new Vector3(Mathf.Clamp(far * 0.028f, 3.4f, 20), 1, Mathf.Clamp(far * 0.028f, 3.4f, 20)); }

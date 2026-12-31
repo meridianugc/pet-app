@@ -58,7 +58,7 @@ namespace PocketPet
             You.Look.Rebuild(Save.body, Save.skin, Save.hair, 111, 111, 104, 1, 0); You.Hands?.Restart(); ArmyKit.Hat(You.Look, ArmyKit.Helmet);
             issuedGun = IssuedGun(); if (!Save.guns.Contains(issuedGun)) { Save.guns.Add(issuedGun); Save.armyIssued = issuedGun; }
             Save.gun = issuedGun; You.Grid = deployMap.Grid; You.Place(deployMap.FobSpawn, 0); DressDeployVest();
-            lakeFar = Rig.Cam.farClipPlane; Rig.Cam.farClipPlane = 1700;      // the hills are a long way out
+            lakeFar = Rig.Cam.farClipPlane; Rig.Cam.farClipPlane = 1700; HideHome(true);      // the hills are a long way out
             LakeSetUp(day);
             for (int i = 0; i < 4; i++) yield return null;
             Resources.UnloadUnusedAssets();
@@ -83,7 +83,7 @@ namespace PocketPet
         }
 
         /// Everything the camp put up, before you go home.
-        void LakeGone() { if (!lakeOn) return; LakeClear(); lakeOn = false; Rig.Cam.farClipPlane = lakeFar; WarProps.Free(); }
+        void LakeGone() { if (!lakeOn) return; LakeClear(); lakeOn = false; Rig.Cam.farClipPlane = lakeFar; HideHome(false); WarProps.Free(); }
 
         void LakeSetUp(int day)
         {
@@ -105,6 +105,14 @@ namespace PocketPet
                 case LakeRole: RoleDay(); break;
                 default: RaidDay(); break;
             }
+        }
+
+        readonly List<Renderer> homeHid = new List<Renderer>();
+        /// From the plane you'd see the fields of home at the edge of the desert: the big pieces of ground over there aren't drawn meanwhile.
+        void HideHome(bool hide)
+        {
+            foreach (var r in homeHid) if (r != null) r.forceRenderingOff = false; homeHid.Clear(); if (!hide) return;
+            foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) { if (r.forceRenderingOff || r.transform.IsChildOf(karsa.transform)) continue; var b = r.bounds; if (Mathf.Max(b.size.x, b.size.z) < 60 || b.max.x < 1200 || b.SqrDistance(karsa.O + new Vector3(68, 0, 84)) < 100) continue; r.forceRenderingOff = true; homeHid.Add(r); }
         }
 
         void LakeStand(float x, float z, float yaw) { You.Place(K(x, z), yaw); DeployCamera(0); Rig.ShoulderFrom(yaw); Rig.ShoulderPitch = 2; Rig.Snap(); }
@@ -310,7 +318,7 @@ namespace PocketPet
             float pace = 3.05f + 0.25f * Mathf.Sin(lakeClock * 0.05f) + (marchDalton - marchMe > 22 ? -0.5f : marchDalton - marchMe < -26 ? 0.35f : 0); marchDalton = Mathf.Min(marchLong, marchDalton + pace * dt); var at = TrailAt(marchDalton, out var way); lakePace = pace; lakePosts[0] = (at + Vector3.Cross(Vector3.up, way) * 0.9f + way * 0.5f, Quaternion.LookRotation(way).eulerAngles.y);
             // Your breath: running takes it, walking gives it back. Empty, and all you can do is walk.
             bool runs = You.Moving && You.Pace > 3.3f; marchBreath = Mathf.Clamp01(marchBreath + (runs ? -0.043f : You.Moving ? 0.075f : 0.12f) * dt); if (marchBreath <= 0) { if (!marchTired) { Sfx("impactSoft_medium_000", 0.4f); Haptics.Hit(0.5f); } marchTired = true; } if (marchBreath > 0.35f) marchTired = false; lakeCap = marchTired ? 1.7f : 4.7f;
-            jobButtonUp = false; ShowScoreButton("lungs", null, marchBreath, marchTired ? Hud.Coral : marchBreath < 0.35f ? Hud.Gold : Hud.Mint);
+            jobButtonUp = false; ShowScoreButton("running-shoe", null, marchBreath, marchTired ? Hud.Coral : marchBreath < 0.35f ? Hud.Gold : Hud.Mint);
             SetObjective(TrailAt(Mathf.Min(marchLong, marchMe + 16), out _), marchMe >= marchDalton ? "Ahead of Dalton by " + Mathf.RoundToInt(marchMe - marchDalton) + " m" : "Behind Dalton by " + Mathf.RoundToInt(marchDalton - marchMe) + " m");
             if (marchSaid < MarchTalk.Length && marchMe > marchLong * (0.08f + marchSaid * 0.215f)) Radio("Dalton", MarchTalk[marchSaid++], 3.6f);
             if (marchDalton - marchMe > 75) { lakeBusy = true; Radio("Dalton", "I can't see you any more. Turn round. We go again.", 3); StartCoroutine(LakeOver(1)); return; }
