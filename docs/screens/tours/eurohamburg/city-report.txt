@@ -1,4 +1,4 @@
-Hamburg built in 82.8 s, longest frame 1975 ms, 2.23 GB used, 712 MB reserved
+Hamburg built in 81.0 s, longest frame 1575 ms, 2.22 GB used, 712 MB reserved
     30 of 30 doors, counters and map spots can be reached
     spot Speicherstadt: 112,-384
     spot Elbphilharmonie: -40,-441
@@ -21,14 +21,14 @@ Hamburg built in 82.8 s, longest frame 1975 ms, 2.23 GB used, 712 MB reserved
 ok    Sternenkeller is open at 23.5
 ok    Sternenkeller: 22 people after 22 s, 3 lights
 ok    Sternenkeller: you move to the beat
-FAIL  Fischauktionshalle is open at -0.5
-FAIL  Fischauktionshalle: 0 people after 25 s, 0 lights
-FAIL  Fischauktionshalle: you move to the beat
+ok    Fischauktionshalle is open at 10.5
+ok    Fischauktionshalle: 26 people after 26 s, 3 lights
+ok    Fischauktionshalle: you move to the beat
 ok    Strandperle is open at 23.5
 ok    Strandperle: 12 people after 12 s, 3 lights
 ok    Strandperle: you move to the beat
 ok    the party stays behind
 ok    walked from the square to platform 1
 ok    walked from the square to platform 2
-2.29 GB used, 778 MB reserved at the end, worst street step 1010 ms
-FAILED: 3
+2.29 GB used, 779 MB reserved at the end, worst street step 1044 ms
+PASS
