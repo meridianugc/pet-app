@@ -1,0 +1,54 @@
+land and horizon: 6.8 s, 2259 MB held
+3100-park-beds: draws 2847, triangles 1763525, 2596 MB held, 400 pieces up (8.5 s)
+3101-park-bars: draws 1893, triangles 1611248, 2464 MB held, 422 pieces up (0.6 s)
+3102-park-shuffleboard: draws 2534, triangles 1762117, 2460 MB held, 430 pieces up (0.1 s)
+3103-park-cannon: draws 2358, triangles 1457988, 2487 MB held, 445 pieces up (0.7 s)
+3104-park-totem: draws 2768, triangles 1822969, 2438 MB held, 468 pieces up (2.3 s)
+3105-park-tables: draws 2378, triangles 1668104, 2493 MB held, 441 pieces up (1.1 s)
+3106-ocean-ave-lamps: draws 3762, triangles 2237184, 2476 MB held, 450 pieces up (0.9 s)
+3107-promenade: draws 4274, triangles 2776525, 2562 MB held, 502 pieces up (1.9 s), nobody could stand here
+     City shops / Wall parts: 651 shapes, 798 draws, 541k triangles
+      / Block: 488 shapes, 620 draws, 471k triangles
+     City shops / Front: 398 shapes, 493 draws, 121k triangles
+      / The West's land: 40 shapes, 454 draws, 348k triangles
+      / palm: 95 shapes, 409 draws, 191k triangles
+      / Post: 250 shapes, 420 draws, 109k triangles
+      / Grown: 132 shapes, 273 draws, 302k triangles
+      / Far block: 95 shapes, 185 draws, 68k triangles
+     City shops / Room: 89 shapes, 179 draws, 245k triangles
+      / Parked cars: 83 shapes, 71 draws, 141k triangles
+      / Promenade: 69 shapes, 179 draws, 133k triangles
+      / Casual: 8 shapes, 198 draws, 123k triangles
+     Texas / The West's land: 3 shapes, 140 draws, 74k triangles
+      / : 40 shapes, 96 draws, 46k triangles
+     all the shadows: 789 draws, 879k triangles
+     every tree by itself: 54 more draws, -339k more triangles
+     all the trees together: 767 draws, 729k triangles
+3108-pch-hill-side: draws 2634, triangles 1618049, 2506 MB held, 459 pieces up (1.9 s)
+3109-pch-houses: draws 2933, triangles 1643229, 2527 MB held, 453 pieces up (0.9 s)
+3110-pch-open: draws 1902, triangles 1182071, 2419 MB held, 450 pieces up (5.1 s)
+3111-pch-malibu: draws 1600, triangles 992484, 2408 MB held, 152 pieces up (3.2 s)
+3112-carbon-beach: draws 2265, triangles 1306773, 2392 MB held, 176 pieces up (2.3 s)
+3113-sand-tracks: draws 2247, triangles 1335945, 2440 MB held, 377 pieces up (7.4 s)
+3114-tide-line: draws 1846, triangles 1031320, 2438 MB held, 398 pieces up (0.4 s)
+3115-truck: draws 2798, triangles 1668248, 2501 MB held, 389 pieces up (2.0 s)
+3116-venice-lamps: draws 2536, triangles 2035185, 2536 MB held, 266 pieces up (2.8 s)
+3117-village-lamps: draws 2812, triangles 1842944, 2485 MB held, 457 pieces up (8.0 s)
+3118-ocean-ave-night: draws 3384, triangles 1881104, 2542 MB held, 421 pieces up (5.8 s)
+3119-second-street: draws 3378, triangles 2113333, 2575 MB held, 456 pieces up (1.0 s)
+3120-sunset-climb: draws 1642, triangles 1579748, 2485 MB held, 304 pieces up (6.0 s)
+3121-topanga: draws 1999, triangles 1675307, 2444 MB held, 200 pieces up (2.8 s)
+3122-neilson-hill: draws 1878, triangles 1201167, 2450 MB held, 281 pieces up (3.7 s)
+3123-temescal: draws 1931, triangles 1943117, 2487 MB held, 400 pieces up (8.1 s)
+3124-village-green: draws 2871, triangles 2113058, 2507 MB held, 520 pieces up (2.7 s)
+3125-lake-park: draws 2987, triangles 1926983, 2590 MB held, 621 pieces up (10.0 s)
+3130-golf: draws 1702, triangles 1126728, 2527 MB held, 469 pieces up (2.9 s)
+3131-golf-tee: draws 1966, triangles 1337493, 2561 MB held, 496 pieces up (2.3 s)
+3132-the-slant: draws 1939, triangles 1319617, 2576 MB held, 536 pieces up (1.4 s)
+3133-campus: draws 2940, triangles 1686892, 2541 MB held, 496 pieces up (1.0 s)
+3134-beverly-homes: draws 2084, triangles 1412614, 2503 MB held, 587 pieces up (1.7 s)
+3135-yards-above: draws 3158, triangles 1990676, 2578 MB held, 592 pieces up (0.2 s)
+3136-alley: draws 2570, triangles 1482701, 2546 MB held, 618 pieces up (1.2 s)
+3137-idaho-flats: draws 2369, triangles 1556518, 2474 MB held, 573 pieces up (5.9 s)
+3126-chautauqua: draws 2278, triangles 1292665, 2458 MB held, 525 pieces up (3.7 s)
+no errors
