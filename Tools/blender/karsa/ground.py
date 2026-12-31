@@ -64,7 +64,7 @@ def edges():
         for x in (x0, x1): cbox(B(x, (z0 + z1) / 2, .5), (.34, z1 - z0, 1.0), 'concrete', rgb('#A39A88'), ch=.04)
         for z in (z0 + (z1 - z0) * .33, z0 + (z1 - z0) * .67): cbox(B((x0 + x1) / 2, z, -1.3), (x1 - x0 - .6, 1.0, 2.0), 'concrete', rgb('#8E8674'), ch=.05)
 
-def shade():
+def shade(places=True):
     "every house where it stands, plain: only what throws shade"
     kept = dict(geo.parts); P, _ = houses.build(); by = {}
     for (m, b, s), v in P.items():
@@ -80,6 +80,7 @@ def shade():
         if s == 'small': continue
         for T, N, ax, c in v: geo.parts.setdefault((m, OUT, 'big'), []).append((T + np.array([-180., 0, 0]), N, ax, c))
     geo.force = OUT; geo.mapped = False
+    if not places: geo.force = None; return
     for n, g, h, k in C['places']:
         if not h: continue
         x0, z0, x1, z1 = g.bounds
