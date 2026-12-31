@@ -1,9 +1,9 @@
 INFO  by the car: Drive, 1.9 m from the door
 PASS  the button is about the car  (Brook Wagon)
 PASS  driving, try 1: straight in  (1 frames)
-INFO  by the car: Pet Mochi, 1.9 m from the door
-FAIL  the button is about the car  (Mochi)
-FAIL  driving, try 2: straight in  (150 frames)
+INFO  by the car: Drive, 1.9 m from the door
+PASS  the button is about the car  (Brook Wagon)
+PASS  driving, try 2: straight in  (1 frames)
 PASS  from 7 m off: walks over and gets in  (60 frames)
 PASS  called off: you stay out
 PASS  picked again: straight in  (1 frames)
@@ -28,16 +28,16 @@ PASS  everything in the house starts within two thirds of a second  (17 tried)
 PASS  the big button gets you up  (Get up)
 PASS  and up you are  (21 frames)
 PASS  a second pick takes over  (9 frames)
-INFO  at the desk: , sees its spot False, wall False, can touch False, 0 in reach, busy False, at (5208.1, 6.5, 3651.6) spot (5206.9, 6.5, 3651.6)
-FAIL  checking in, try 1: right away  (150 frames)
-INFO  at the desk: , sees its spot False, wall False, can touch False, 0 in reach, busy False, at (5208.1, 6.5, 3651.6) spot (5206.9, 6.5, 3651.6)
-FAIL  checking in, try 2: right away  (150 frames)
-INFO  at the desk: , sees its spot False, wall False, can touch False, 0 in reach, busy False, at (5208.1, 6.5, 3656.6) spot (5206.9, 6.5, 3651.6)
-FAIL  checking in, try 3: right away  (150 frames)
-INFO  at the desk: , sees its spot False, wall False, can touch False, 0 in reach, busy False, at (5208.1, 6.5, 3656.6) spot (5206.9, 6.5, 3651.6)
-FAIL  checking in, try 4: right away  (150 frames)
+INFO  at the desk: Check in, sees its spot False, wall False, can touch True, 1 in reach, busy False, at (5208.1, 0.0, 3651.6) spot (5206.9, 6.5, 3651.6)
+PASS  checking in, try 1: right away  (1 frames)
+INFO  at the desk: Check in, sees its spot False, wall False, can touch True, 1 in reach, busy False, at (5208.1, 0.0, 3651.6) spot (5206.9, 6.5, 3651.6)
+PASS  checking in, try 2: right away  (1 frames)
+INFO  at the desk: Check in, sees its spot False, wall False, can touch True, 1 in reach, busy False, at (5208.1, 0.0, 3656.6) spot (5206.9, 6.5, 3651.6)
+PASS  checking in, try 3: right away  (1 frames)
+INFO  at the desk: Check in, sees its spot False, wall False, can touch True, 1 in reach, busy False, at (5208.1, 0.0, 3656.6) spot (5206.9, 6.5, 3651.6)
+PASS  checking in, try 4: right away  (1 frames)
 PASS  buying a ticket opens at once  (1 frames)
 PASS  the mail opens at once  (1 frames)
 PASS  talking starts right there  (8 frames)
 PASS  no white card at the bottom at any time
-6 FAILED
+ALL PASS
