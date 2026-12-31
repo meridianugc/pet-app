@@ -1,4 +1,4 @@
-16 bad, 50 floors
+14 bad, 50 floors
 BAD Halden Tower elevator to 12: the ride never ended
 BAD Halden Tower elevator to 12: no thumbstick afterwards
 BAD Halden Tower elevator to 12: only walked 0.00 m
@@ -11,16 +11,16 @@ BAD Halden Tower elevator to 24: only walked 0.00 m
 ok Halden Tower floor 1 Lobby: walked 16.1 m, 404 of 404 square meters
 ok Halden Tower floor 2 Mail & loading: walked 2.1 m, 428 of 428 square meters
 ok Halden Tower floor 3 Ferro Architects: walked 2.1 m, 432 of 432 square meters
-ok Halden Tower floor 4 Vacant: walked 2.1 m, 477 of 477 square meters
+ok Halden Tower floor 4 Vacant: walked 2.2 m, 477 of 477 square meters
 ok Halden Tower floor 5 Paxton Coin: walked 2.1 m, 432 of 432 square meters
 ok Halden Tower floor 6 Saffron Travel: walked 2.1 m, 432 of 432 square meters
 ok Halden Tower floor 7 Two Rivers Accounting: walked 2.1 m, 397 of 397 square meters
 ok Halden Tower floor 8 Food court: walked 2.1 m, 417 of 417 square meters
 ok Halden Tower floor 9 Vacant: walked 2.1 m, 479 of 479 square meters
-ok Halden Tower floor 10 Vacant: walked 2.1 m, 477 of 477 square meters
+ok Halden Tower floor 10 Vacant: walked 2.0 m, 477 of 477 square meters
 ok Halden Tower floor 11 Bolt Couriers: walked 2.1 m, 397 of 397 square meters
 ok Halden Tower floor 12 Fitness center: walked 2.1 m, 418 of 418 square meters
-ok Halden Tower floor 13 Vacant: walked 2.0 m, 477 of 477 square meters
+ok Halden Tower floor 13 Vacant: walked 2.1 m, 477 of 477 square meters
 ok Halden Tower floor 14 Quill Recruiting: walked 2.1 m, 397 of 397 square meters
 ok Halden Tower floor 15 Vacant: walked 2.1 m, 477 of 477 square meters
 ok Halden Tower floor 16 Conference center: walked 2.1 m, 397 of 397 square meters
@@ -34,8 +34,7 @@ ok Halden Tower floor 23 Boiler room: walked 2.1 m, 441 of 441 square meters
 ok Halden Tower floor 24 Executive floor: walked 2.1 m, 423 of 423 square meters
 ok Halden Tower floor 25 Rooftop helipad: walked 2.1 m, 444 of 444 square meters
 BAD The Vantage elevator to 2: the ride never ended
-BAD The Vantage elevator to 2: no thumbstick afterwards
-ok The Vantage elevator to 2: walked 1.4 m
+ok The Vantage elevator to 2: walked 1.3 m
 BAD The Vantage elevator to 24: the ride never ended
 BAD The Vantage elevator to 24: no thumbstick afterwards
 BAD The Vantage elevator to 24: only walked 0.00 m
@@ -43,22 +42,22 @@ BAD The Vantage stairs to 23: came out on floor 24
 ok The Vantage stairs to 23: walked 2.0 m
 BAD The Vantage elevator to 9: the ride never ended
 BAD The Vantage elevator to 9: no thumbstick afterwards
-BAD The Vantage elevator to 9: only walked 0.00 m
-ok The Vantage floor 1 Lobby: walked 16.1 m, 407 of 407 square meters
+ok The Vantage elevator to 9: walked 1.4 m
+ok The Vantage floor 1 Lobby: walked 2.1 m, 407 of 407 square meters
 ok The Vantage floor 2 Pool, spa & gym: walked 2.1 m, 301 of 306 square meters
 ok The Vantage floor 3 Laundry & storage: walked 2.1 m, 377 of 378 square meters
-ok The Vantage floor 4 Units 4A-D: walked 2.2 m, 384 of 384 square meters
+ok The Vantage floor 4 Units 4A-D: walked 2.1 m, 384 of 384 square meters
 ok The Vantage floor 5 Units 5A-D: walked 2.1 m, 382 of 382 square meters
 ok The Vantage floor 6 Units 6A-D: walked 2.1 m, 389 of 389 square meters
 ok The Vantage floor 7 Units 7A-D: walked 2.1 m, 386 of 386 square meters
 ok The Vantage floor 8 Units 8A-D: walked 2.1 m, 387 of 387 square meters
 ok The Vantage floor 9 Units 9A-D: walked 2.1 m, 400 of 400 square meters
 ok The Vantage floor 10 Units 10A-D: walked 2.1 m, 389 of 389 square meters
-ok The Vantage floor 11 Units 11A-D: walked 2.1 m, 394 of 394 square meters
-ok The Vantage floor 12 Units 12A-D: walked 2.0 m, 382 of 382 square meters
+ok The Vantage floor 11 Units 11A-D: walked 2.0 m, 394 of 394 square meters
+ok The Vantage floor 12 Units 12A-D: walked 2.2 m, 382 of 382 square meters
 ok The Vantage floor 13 Units 13A-D: walked 2.1 m, 389 of 389 square meters
 ok The Vantage floor 14 Units 14A-D: walked 2.1 m, 392 of 392 square meters
-ok The Vantage floor 15 Units 15A-D: walked 2.2 m, 389 of 389 square meters
+ok The Vantage floor 15 Units 15A-D: walked 2.1 m, 389 of 389 square meters
 ok The Vantage floor 16 Units 16A-D: walked 2.1 m, 386 of 386 square meters
 ok The Vantage floor 17 Units 17A-D: walked 2.1 m, 389 of 389 square meters
 ok The Vantage floor 18 Units 18A-D: walked 2.1 m, 399 of 399 square meters
