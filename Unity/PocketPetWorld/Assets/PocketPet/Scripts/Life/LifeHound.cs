@@ -25,7 +25,7 @@ namespace PocketPet
         /// Somewhere in town instead of the dunes: a street or a yard, and what's open in it. Set by a mission.
         class HoundGround
         {
-            public Vector3 Den; public float Yaw, Tough = 1; public bool Hold; public Rect Area; public Vector3[] Wrecks = new Vector3[0]; public const float Cell = 0.5f; bool[,] shut; int nx, nz;
+            public Vector3 Den; public float Yaw, Tough = 1; public bool Hold, Below; public Rect Area; public Vector3[] Wrecks = new Vector3[0]; public const float Cell = 0.5f; bool[,] shut; int nx, nz;
             /// Every wall in there, drawn half a Hound fatter on a grid, so asking about a spot costs nothing.
             public void Read(List<Rect> solids, float fat)
             {
@@ -38,9 +38,9 @@ namespace PocketPet
         }
         HoundGround houndTown; float houndStuck;
         Vector3 HoundDen => houndTown != null ? houndTown.Den : HoundSpot;
-        float SandAt(Vector3 p) => houndTown != null ? PocketPet.Town.GroundY(p.x, p.z, 1.5f) : Dunes.H(p.x, p.z);
+        float SandAt(Vector3 p) => InMine ? mine.MineFloor(p) : houndTown != null ? PocketPet.Town.GroundY(p.x, p.z, 1.5f) : Dunes.H(p.x, p.z);
         /// Somewhere it can go.
-        bool HoundOn(Vector3 p) => houndTown != null ? houndTown.Area.Contains(new Vector2(p.x, p.z)) && p.y < 6 : Dunes.OnSand(p);
+        bool HoundOn(Vector3 p) => InMine ? !Tunnels : houndTown != null ? houndTown.Area.Contains(new Vector2(p.x, p.z)) && p.y < 6 : Dunes.OnSand(p);
 
         // ---------- Being there ----------
 
@@ -110,7 +110,7 @@ namespace PocketPet
 
         void HoundGo(HoundIs to) { houndNow = to; houndFor = 0; houndJumped = houndTouched = false; }
 
-        bool HoundSees(Vector3 at) { var from = houndAt + Vector3.up * 2.9f; var d = at - from; float far = d.magnitude; for (float s = 3; s < far - 2; s += 2.5f) { var p = from + d * (s / far); if (houndTown != null ? flyAir != null && flyAir.Hit(p) : p.y < SandAt(p) && Dunes.OnSand(p)) return false; } return true; }
+        bool HoundSees(Vector3 at) { var from = houndAt + Vector3.up * 2.9f; var d = at - from; float far = d.magnitude; for (float s = 3; s < far - 2; s += 2.5f) { var p = from + d * (s / far); if (houndTown != null ? AirHit(p) : p.y < SandAt(p) && Dunes.OnSand(p)) return false; } return true; }
 
         void HoundThinks(float dt, Vector3 me, float far)
         {
@@ -260,7 +260,7 @@ namespace PocketPet
                 if (!s.On) continue; s.Age += dt; if (!suitOn) { HoundShotOff(s); continue; } if (s.After != null && !s.After.T.gameObject.activeSelf) { Flames.Blast(s.T.position, 0.8f, -60); HoundShotOff(s); continue; }
                 var goal = s.After != null ? s.After.T.position : SuitChest; var to = goal - s.T.position; float far = to.magnitude;
                 if (s.Age > 0.5f) { float v = Mathf.MoveTowards(s.V.magnitude, 25, dt * 24); s.V = Vector3.RotateTowards(s.V, to, dt * 1.75f, 0).normalized * v; } else s.V += Vector3.down * 6 * dt;
-                var p = s.T.position + s.V * dt; bool you = s.After == null && far < 1.5f + s.V.magnitude * dt, ground = p.y < FlyFloor(p), end = s.After != null && far < 2 || s.Age > 10 || flyAir != null && s.Age > 0.8f && flyAir.Hit(p);
+                var p = s.T.position + s.V * dt; bool you = s.After == null && far < 1.5f + s.V.magnitude * dt, ground = p.y < FlyFloor(p), end = s.After != null && far < 2 || s.Age > 10 || s.Age > 0.8f && AirHit(p);
                 // The closer it gets, the faster it beeps in your ear.
                 if (s.After == null && (s.Beep -= dt) < 0) { s.Beep = Mathf.Lerp(0.09f, 0.5f, far / 90); Sfx("ui_click_005", 0.5f); }
                 if (!you && !ground && !end) { s.T.SetPositionAndRotation(p, Quaternion.LookRotation(s.V)); continue; }

@@ -234,7 +234,7 @@ namespace PocketPet
         /// The ground under the plane, in the town and past its edges.
         float FlyFloor(Vector3 p)
         {
-            if (jetOut) return Abroad.H(p.x, p.z);
+            if (InMine) return mine.MineFloor(p); if (jetOut) return Abroad.H(p.x, p.z);
             if (odd != null && odd.Away) return 0;
             if (p.z > -5000 && !Town.World.Contains(new Vector2(p.x, p.z)) && !Mtn.In(p.x, p.z)) return Beyond.H(p.x, p.z);
             // In the air a road deck counts only once you're over it: flying under one, it's a ceiling.
@@ -244,7 +244,7 @@ namespace PocketPet
         /// What's painted on the map here: water, a road, or anything else.
         int FlySurface(Vector3 p)
         {
-            if (odd != null && odd.Away) return 0; var at = new Vector2(p.x, p.z); if (Abroad.Here is Abroad.Land away && p.z < -5000) return away.OnWater(at) && p.y < 1.5f + Abroad.H(p.x, p.z) ? 1 : away.OnRoad(at) ? 2 : 0;
+            if (InMine || odd != null && odd.Away) return 0; var at = new Vector2(p.x, p.z); if (Abroad.Here is Abroad.Land away && p.z < -5000) return away.OnWater(at) && p.y < 1.5f + Abroad.H(p.x, p.z) ? 1 : away.OnRoad(at) ? 2 : 0;
             if (!Town.World.Contains(at)) return p.z < PocketPet.Town.SandEdge ? 1 : 0;
             if (p.y > 1.2f) return 2;             // up on a deck
             int best = int.MinValue; Color c = Color.clear;

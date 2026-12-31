@@ -72,7 +72,7 @@ namespace PocketPet
 
         void CloseMine()
         {
-            if (mine == null) return; mineRun.Clear(); foreach (var f in foes.ToArray()) Remove(f); foes.Clear(); foeSkin.Clear(); lockFoe = null; gaveUpToast = false; FightMap.Stop(); FightMap.Exact = null; FightMap.ExactTops = null; WarLight.Moon = 1; workOn = false; mineWatch = false; StoryChip(false); PutMineLoad(); if (mineMark != null) Destroy(mineMark.gameObject); mineMark = null; Show(mineUi, false);
+            if (mine == null) return; if (suitOn) SuitOffBelow(You.transform.position, 0); BelowAway(); mineRun.Clear(); foreach (var f in foes.ToArray()) Remove(f); foes.Clear(); foeSkin.Clear(); lockFoe = null; gaveUpToast = false; FightMap.Stop(); FightMap.Exact = null; FightMap.ExactTops = null; WarLight.Moon = 1; workOn = false; mineWatch = false; StoryChip(false); PutMineLoad(); if (mineMark != null) Destroy(mineMark.gameObject); mineMark = null; Show(mineUi, false);
             foreach (var d in diggers) { if (d.Held != null) Destroy(d.Held); if (d.Look != null) Destroy(d.Look.gameObject); } diggers.Clear(); muleSkin = null; teo = ines = pike = null; NoMule(); if (mineCell != null) Destroy(mineCell.gameObject); mineCell = null;
             CameraRig.Cave = null; WarLight.End(); ShopIn = null; TakeDown(ref mine); You.Restyle(Save); You.Hands?.Restart(); You.ResetAll(); You.Cap = 1; crouched = false; if (mineNeeds != null) System.Array.Copy(mineNeeds, Save.needs, Mathf.Min(mineNeeds.Length, Save.needs.Length)); Save.hp = Mathf.Max(Save.hp, mineHp);
             You.Grid = mineGridWas; You.Place(mineFrom, mineFace); Rig.Mode = mineViewWas; Rig.Bounds = mineBoundsWas; Rig.FollowTarget = You.transform; Rig.Focus = mineFrom; Rig.Yaw = mineFace; Rig.Snap(); if (!Shooting) Save.Write();

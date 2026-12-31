@@ -33,7 +33,7 @@ namespace PocketPet
             Engine9 = new Who { Id = "engine9", Name = "Engine 9", Model = "Casual_Male", Skin = 3, Hair = 0, Top = 1, Bottom = 1, Color = "#D9534F", Voice = 2, Pitch = 0.92f, Rate = 1.08f },
             Dispatch = new Who { Id = "dispatch", Name = "Dispatch", Model = "Suit_Female", Skin = 2, Hair = 1, Top = 1, Bottom = 1, Color = "#4F7CC7", Voice = 1, Pitch = 1, Rate = 1.08f };
 
-        readonly Stack<IEnumerator> wingRun = new Stack<IEnumerator>(); int wingOn; string wingLost; Transform wingRoot; float wingCallAt = 45; bool wingChip; Image wingMark; Avatar wingHeld; bool suitUpNow, suitPush, suitPinned, suitLifts;
+        readonly Stack<IEnumerator> wingRun = new Stack<IEnumerator>(); int wingOn; string wingLost; Transform wingRoot; float wingCallAt = 45; bool wingChip; Image wingMark; Avatar wingHeld; bool wingBelow, suitUpNow, suitPush, suitPinned, suitLifts;
         public bool WingsOn => wingOn > 0;
         /// She got out with you, so there's somebody to build it.
         bool WingsOpen => MineOpen && (Pit.next >= PitMissions || Save.suits.next > WingFirst);
@@ -43,13 +43,13 @@ namespace PocketPet
 
         void StartWing(int m)
         {
-            Hud.CloseModal(); if (StoryOn || ScoreOn || Deployed || InMine || Abroad.Here != null || Save.wanted > 0 || InPrison) { Toast("Finish up here first.", true); return; }
+            Hud.CloseModal(); if (StoryOn || ScoreOn || Deployed || InMine && !wingBelow || Abroad.Here != null || Save.wanted > 0 || InPrison) { Toast("Finish up here first.", true); return; }
             StopWing(); wingOn = Mathf.Clamp(m, WingFirst, WingLast); wingLost = null; mineCaught = cuffed = false; wingRun.Push(PlayWing(wingOn));
         }
 
         void StopWing()
         {
-            wingRun.Clear(); wingOn = 0; wingLost = null; WingTidy(); workOn = false; if (mineUi != null) Show(mineUi, false); StoryChip(false); HangUp(); if (wingMark != null) On(wingMark.gameObject, false); if (wingChip && chip != null) { wingChip = false; At(chip, 22, 150, 430, 96); }
+            wingRun.Clear(); wingOn = 0; wingLost = null; WingTidy(); if (wingBelow) { wingBelow = false; mineBusy = false; if (InMine) CloseMine(); StartCoroutine(Curtain(0, 0.7f)); } workOn = false; if (mineUi != null) Show(mineUi, false); StoryChip(false); HangUp(); if (wingMark != null) On(wingMark.gameObject, false); if (wingChip && chip != null) { wingChip = false; At(chip, 22, 150, 430, 96); }
         }
 
         /// Everything a mission put in the world goes away.
@@ -63,7 +63,7 @@ namespace PocketPet
         void WingsTick()
         {
             float dt = Mathf.Min(Time.deltaTime, 0.1f); if (!WingsOn) { WingCalls(); return; }
-            if (InMine || Deployed || InPrison || Abroad.Here != null || dying) { StopWing(); return; } storyWait = Mathf.Max(storyWait, 30);
+            if (InMine && !wingBelow || Deployed || InPrison || Abroad.Here != null || dying) { StopWing(); return; } storyWait = Mathf.Max(storyWait, 30);
             for (int guard = 0; guard < 40 && wingRun.Count > 0; guard++)
             {
                 var top = wingRun.Peek(); bool more; try { more = top.MoveNext(); } catch (Exception e) { Debug.LogException(e); StopWing(); return; }

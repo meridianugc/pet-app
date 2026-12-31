@@ -111,6 +111,32 @@ namespace PocketPet
         {
             var p = P(x, 0, z); if (Grid.Stand(p, room)) return Floored(p); for (float r = 0.2f; r < 5; r += 0.2f) for (int i = 0; i < 20; i++) { var q = p + Quaternion.Euler(0, i * 18, 0) * Vector3.forward * r; if (Grid.Stand(q, room)) return Floored(q); } return Floored(p);
         }
+        readonly Dictionary<int, List<int>> wallsBy = new Dictionary<int, List<int>>(); static readonly List<int> noWalls = new List<int>(); float[] wallTop;
+        /// The walls and the things standing about near here, and how high each goes.
+        List<int> WallsNear(Vector3 p)
+        {
+            if (wallTop == null)
+            {
+                wallTop = new float[mineWalls.Count]; TextAsset f = Id == "mine" ? Resources.Load<TextAsset>("PocketPet/War/mine/tops") : null; var b = f != null ? f.bytes : null; if (f != null) Resources.UnloadAsset(f);
+                for (int i = 0; i < wallTop.Length; i++)
+                {
+                    var r = mineWalls[i]; wallTop[i] = i < climbTops.Count ? climbTops[i] : Id == "saltflat" ? O.y + 1.3f : O.y + (b != null && i < b.Length && b[i] > 0 ? b[i] * 0.1f : 99);
+                    for (int x = Mathf.FloorToInt(r.xMin / 4); x <= Mathf.FloorToInt(r.xMax / 4); x++) for (int z = Mathf.FloorToInt(r.yMin / 4); z <= Mathf.FloorToInt(r.yMax / 4); z++) { int k = x * 10007 + z; if (!wallsBy.TryGetValue(k, out var l)) wallsBy[k] = l = new List<int>(); l.Add(i); }
+                }
+            }
+            return wallsBy.TryGetValue(Mathf.FloorToInt(p.x / 4) * 10007 + Mathf.FloorToInt(p.z / 4), out var got) ? got : noWalls;
+        }
+        /// Is this inside something solid: the rock, a shut gate, a pillar, a dead tank?
+        public bool RockAt(Vector3 p)
+        {
+            if (Id == "saltflat") { var q = p - FlatO; if (q.z < -6.5f && Mathf.Abs(q.x) < 46 && q.y < 14 && !(Mathf.Abs(q.x) < 2.3f && q.y < 3.9f && q.z > -10)) return true; }
+            else if (MineRoof(p) < p.y || GateInWay(p) || minePlug != null && ShutHere(p)) return true;
+            foreach (int i in WallsNear(p)) if (p.y < wallTop[i] && mineWalls[i].Contains(new Vector2(p.x, p.z))) return true; return false;
+        }
+        bool ShutHere(Vector3 p) { var q = new Vector2(p.x - O.x, p.z - O.z); return p.y < 2.5f && !mineGateOpen && MineGateWay.Contains(q) || !mineDoorGone && (MineDoorOpen ? MineDoorSideA.Contains(q) || MineDoorSideB.Contains(q) || p.y > 2.05f && MineDoorAll.Contains(q) : MineDoorAll.Contains(q)); }
+        /// The top of whatever you could stand on here, no higher than this. Far below when there's only the floor.
+        public float TopUnder(Vector3 p, float most) { float best = -99; foreach (int i in WallsNear(p)) if (wallTop[i] <= most && wallTop[i] > best && mineWalls[i].Contains(new Vector2(p.x, p.z))) best = wallTop[i]; return best; }
+
         public Vector3 Floored(Vector3 p) { p.y = MineFloor(p); return p; }
 
         void OnDisable() { if (mineEdge != null) Destroy(mineEdge); foreach (var g in climbGates) if (g.Hot != null) Destroy(g.Hot); }

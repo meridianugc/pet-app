@@ -35,11 +35,11 @@ namespace PocketPet
             var c = Rig.Cam.transform; var p = c.position; var d = c.forward; float step = 1.5f;
             // The Hound isn't in the map of solid things: anywhere on it counts as it.
             if (HoundUp) { var to = hound.Middle - p; float along = Vector3.Dot(to, d); if (along > 3 && (to - d * along).magnitude < 1.5f + along * 0.02f && SuitSees(hound.Middle)) return p + d * along; }
-            for (float s = suitInside ? 4 : suitCamBack + 3; s < SplinterFar; s += step) { var q = p + d * s; if (flyAir.Hit(q) || q.y < FlyFloor(q)) return q; step = Mathf.Min(6, step * 1.02f); }
+            for (float s = suitInside ? 4 : suitCamBack + 3; s < SplinterFar; s += step) { var q = p + d * s; if (AirHit(q) || q.y < FlyFloor(q)) return q; step = Mathf.Min(6, step * 1.02f); }
             return p + d * SplinterFar;
         }
 
-        bool SuitSees(Vector3 to) { var from = Rig.Cam.transform.position; var d = to - from; float far = d.magnitude; d /= Mathf.Max(far, 0.01f); for (float s = suitCamBack + 2; s < far - 5; s += 3) if (flyAir.Hit(from + d * s)) return false; return true; }
+        bool SuitSees(Vector3 to) { var from = Rig.Cam.transform.position; var d = to - from; float far = d.magnitude; d /= Mathf.Max(far, 0.01f); for (float s = suitCamBack + 2; s < far - 5; s += 3) if (AirHit(from + d * s)) return false; return true; }
 
         void SplinterTick(float dt)
         {
@@ -59,7 +59,7 @@ namespace PocketPet
             if (splinters < 1) return; splinters--; suitFly.Add(0.035f); splinterAt = Time.time; splinterSide = -splinterSide;
             var d = darts.Find(q => !q.On); if (d == null) { if (darts.Count >= 28) return; d = MakeDart(); darts.Add(d); }
             var side = Quaternion.Euler(0, suitFly.Yaw, 0) * Vector3.right * splinterSide; var from = suit.Rack(splinterSide); d.T.position = from; d.On = true; d.To = to; d.Goal = at; d.Age = 0;
-            var look = Rig.Cam.transform.forward; d.V = suitFly.Vel + side * UnityEngine.Random.Range(9, 17) + Vector3.up * UnityEngine.Random.Range(7, 15) + look * 22; d.Curl = UnityEngine.Random.insideUnitSphere * 34; d.T.rotation = Quaternion.LookRotation(d.V); d.T.gameObject.SetActive(true); d.Tail.Clear(); d.Tail.emitting = true;
+            var look = Rig.Cam.transform.forward; float wild = Tunnels ? 0.12f : 1; d.V = suitFly.Vel + (side * UnityEngine.Random.Range(9, 17) + Vector3.up * UnityEngine.Random.Range(7, 15)) * wild + look * (Tunnels ? 40 : 22); d.Curl = UnityEngine.Random.insideUnitSphere * 34 * wild; d.T.rotation = Quaternion.LookRotation(d.V); d.T.gameObject.SetActive(true); d.Tail.Clear(); d.Tail.emitting = true;
             PlayClip(AirSounds.Clip("suit_launch"), 0.42f); Haptics.Hit(0.3f); flyShake = Mathf.Max(flyShake, 0.14f); Bullets.Burst(from, side + Vector3.up, side, Bullets.Kind.Soft, 0.5f);
         }
 
@@ -85,7 +85,7 @@ namespace PocketPet
             for (int i = 1; i <= n; i++)
             {
                 var p = Vector3.Lerp(was, was + d.V * dt, i / (float)n); float floor = FlyFloor(p); bool near = (p - d.Goal).sqrMagnitude < reach * reach;
-                if (!near && p.y > floor && !(HoundUp && d.Age > 0.3f && hound.Away(p) < 0.2f) && (d.Age < 0.3f || !flyAir.Hit(p)) && d.Age < 7) continue;
+                if (!near && p.y > floor && !(HoundUp && d.Age > 0.3f && hound.Away(p) < 0.2f) && (d.Age < 0.3f || !AirHit(p)) && d.Age < 7) continue;
                 d.T.position = p; Boom(d, p, floor, near); return;
             }
             d.T.SetPositionAndRotation(was + d.V * dt, Quaternion.LookRotation(d.V));
@@ -97,6 +97,7 @@ namespace PocketPet
             if (near && d.To != null && d.To.Alive) { d.To.Hit?.Invoke(at); return; }
             var low = at; low.y = 0; if (at.y < floor + 3 && at.y < 3 && FlySurface(low) == 1) { SuitSplash(at, 2.2f); PlayClip(CarSound.Any("thud"), Mathf.Clamp01(0.7f - far / 700)); return; }
             if (HoundUp && hound.Away(at) < 2.5f) HoundHit(at, 26, HurtBy.Splinter);
+            if (InMine) { PitBlast(at, 4.2f, 170, 0.8f, 0.9f); return; }
             // In town it's as real as any other explosion; out in the hills there's nobody to hurt.
             if (Town.World.Contains(new Vector2(at.x, at.z)) && !Dunes.OnSand(at) && at.y < floor + 6 && floor < 1.5f) Blow(at, 7, 150, true, 1.15f);
             else { Flames.Blast(at, 1.3f, at.y < floor + 2 ? floor : -60); Sfx("blast", Mathf.Clamp01(1.1f - far / 600)); }
