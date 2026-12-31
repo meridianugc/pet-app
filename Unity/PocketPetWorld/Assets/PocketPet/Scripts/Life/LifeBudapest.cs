@@ -87,7 +87,7 @@ namespace PocketPet
             }
             for (int d = 0; d < 3; d++)
             {
-                float want = escOn && escRoom > d ? 1 : 0; if (escLift[d] == want) continue; escLift[d] = Mathf.MoveTowards(escLift[d], want, dt / 1.3f); AirSounds.Ride("lift", escLift[d] == want ? 0 : 0.3f); var door = Budapest.EscDoors[d]; var at = door.position; at.y = land.Root.position.y + escLift[d] * 2.7f; door.position = at; var shut = Budapest.EscShut(d); for (int i = 0; i < land.Solids.Count; i++) if (land.Solids[i] == shut) { land.Tall[i] = escLift[d] > 0.7f ? new Vector2(1e6f, 1e6f + 1) : new Vector2(-5, 8); break; }
+                float want = escOn && escRoom > d ? 1 : 0; if (escLift[d] == want) continue; escLift[d] = Mathf.MoveTowards(escLift[d], want, dt / 1.3f); AirSounds.Ride("lift", escLift[d] == want ? 0 : 0.3f); var door = Budapest.EscDoors[d]; var at = door.position; at.y = land.Root.position.y + escLift[d] * 2.7f; door.position = at; var shut = Budapest.EscShut(d); land.Shut(r => r == shut, escLift[d] <= 0.7f);
             }
             if (!escOn || !inside) return; escTime += dt; escSince += dt; if (escRoom < 3) JobButton("stopwatch", null, Save.escapeBest > 0 ? Mathf.Clamp01(escTime / Save.escapeBest) : escTime % 60 / 60, Save.escapeBest > 0 && escTime > Save.escapeBest ? Hud.Coral : Hud.Gold);
             // The lamps play it when you walk in, and again whenever you've stood still too long.

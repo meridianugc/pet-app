@@ -9,7 +9,7 @@ namespace PocketPet
     /// one and its two pools, Wall Street, the terracotta tower, the square with the arch, the old railway in the air and the copper
     /// honeycomb. Midtown and the park are in CityNewYorkMidtown.cs; the bridges, the harbor, Brooklyn, Queens, Coney Island and
     /// Jersey in CityNewYorkOuter.cs; the subway in CityNewYorkSubway.cs; what moves is in LifeNewYork.cs.
-    public partial class NewYork : HillCity
+    public partial class NewYork : TowerCity
     {
         public override string Id => "newyork"; public override string Name => "New York";
         public override string Language => "English"; public override string Hello => "How you doin'?"; public override string Thanks => "Thanks, have a good one!";
@@ -30,12 +30,10 @@ namespace PocketPet
         protected override Material Flat => copper; protected override Material Lead => lime;
         const float Low = -4, LakeY = -1.2f; protected override float WaterY(float x, float z) => x > -183 && x < 12 && z > 377 && z < 610 ? LakeY : Low;
         public static Vector3 N3(float x, float y, float z) => new Vector3(OX + x, y, OZ + z);
-        Material lime, terra, copper, bronze, gilt, black, granite, concrete, chrome, sand, boards, redBrick, brownstone, paveG, neon, teal, snowGlass, cream, rust, meadow;
+        Material terra, copper, bronze, granite, concrete, sand, boards, redBrick, brownstone, teal, snowGlass, rust, meadow;
 
-        /// The tall ones, for whoever comes past on a parachute: where they stand (world) and how high.
-        public static readonly List<(Rect r, float top)> Towers = new List<(Rect, float)>();
         /// Roofs you jump from.
-        public static Rooftops.Deck Empire, World, Edge, Rock, Sliver, Torch; public static readonly List<Rooftops.Deck> Leaps = new List<Rooftops.Deck>();
+        public static Rooftops.Deck Empire, World, Edge, Rock, Sliver, Torch;
 
         protected override float Hills(float x, float z)
         {
@@ -47,7 +45,7 @@ namespace PocketPet
 
         protected override void Plan()
         {
-            HillsBegin(); Towers.Clear(); Leaps.Clear(); rock = Surf.Get("rock", "#6A5F57") ?? rock; lime = EuroTex.Stone("#CFC6B2", 1.2f); terra = EuroTex.Stone("#E6DCC4", 1.2f); copper = M("#7FAE98", 0.35f); bronze = M("#5A4A34", 0.55f); gilt = M("#DDB04A", 0.85f); black = M("#17191C", 0.5f); granite = Surf.Get("ashlar", "#A79F90", 1) ?? EuroTex.Stone("#A79F90"); concrete = Surf.Get("concrete", "#A9A69E", 1) ?? M("#A9A69E", 0.1f); chrome = M("#D9DEE2", 0.9f); sand = Surf.Get("sand", "#E2D2A8", 1) ?? M("#E2D2A8", 0.05f); boards = Surf.Get("planks", "#9C8468", 1) ?? wood; redBrick = Surf.Get("brick", "#9A4A38", 1) ?? brick; brownstone = EuroTex.Stone("#6E4636", 1.1f); paveG = EuroTex.Slabs("#A8A59D"); neon = Shapes.Glow(Shapes.Hex("#FF4A6A")); teal = M("#2F6E6A", 0.4f); snowGlass = M("#DCEAF2", 0.9f); cream = M("#F0E8D4", 0.25f); rust = M("#7A4A34", 0.15f); meadow = Surf.Get("grass", "#5E7E42", 1, true) ?? grass; water = EuroTex.Water("#3E5E68");
+            HillsBegin(); TowersBegin(); LeapRings.Add((N3(Leap.x, 0, Leap.z), "Bryant Park")); LeapWet = "The East River says hello. You swam ashore."; rock = Surf.Get("rock", "#6A5F57") ?? rock; terra = EuroTex.Stone("#E6DCC4", 1.2f); copper = M("#7FAE98", 0.35f); bronze = M("#5A4A34", 0.55f); granite = Surf.Get("ashlar", "#A79F90", 1) ?? EuroTex.Stone("#A79F90"); concrete = Surf.Get("concrete", "#A9A69E", 1) ?? M("#A9A69E", 0.1f); sand = Surf.Get("sand", "#E2D2A8", 1) ?? M("#E2D2A8", 0.05f); boards = Surf.Get("planks", "#9C8468", 1) ?? wood; redBrick = Surf.Get("brick", "#9A4A38", 1) ?? brick; brownstone = EuroTex.Stone("#6E4636", 1.1f); teal = M("#2F6E6A", 0.4f); snowGlass = M("#DCEAF2", 0.9f); rust = M("#7A4A34", 0.15f); meadow = Surf.Get("grass", "#5E7E42", 1, true) ?? grass; water = EuroTex.Water("#3E5E68");
             Up(-297, 14, -190, 14, -90, 16, 20, 16, 125, 14, 233, 14, 375, 14, 480, 14, 593, 14); Across(-449, 14, -365, 10, -295, 9, -225, 14, -150, 14, -72, 14, 5, 14, 75, 9, 145, 14, 220, 14, 295, 9, 370, 14, 450, 9, 530, 9, 617, 14, 690, 14, 753, 14);
             Canal(-432, -456, -304, 792); Canal(240, -456, 368, 792); Canal(-1000, -888, -192, -456); Canal(-192, -888, -88, -760); Canal(-192, -640, -88, -456); Canal(-88, -888, 368, -456); Canal(440, -888, 1000, -784);
             // What the great places take from the grid.
@@ -88,44 +86,6 @@ namespace PocketPet
         /// Paving or lawn that leaves the subway's stairs open.
         void Floor(Material m, float x0, float z0, float x1, float z1, float y, float uv) { var holes = new List<Rect>(); foreach (var s in Stops) holes.Add(Rect.MinMaxRect(-72, s, -64, s + 16)); foreach (var q in Without(Rect.MinMaxRect(x0, z0, x1, z1), holes)) K(q.center.x, q.center.y).Ground(m, L.R(q.xMin, q.yMin, q.xMax, q.yMax), y, uv); }
         Rect Wr(float x0, float z0, float x1, float z1) => L.R(x0, z0, x1, z1);
-        void Stands(float x0, float z0, float x1, float z1, float top) => Towers.Add((L.R(x0, z0, x1, z1), top));
-
-        /// The ground floor of a tower: tall shop windows between piers on every side, and a lobby cut into the front (yaw) if lobby > 0 (half its width).
-        void Podium(float x0, float z0, float x1, float z1, float high, Material wall, Material trim, float yaw = 0, float lobby = 0, float deep = 0, string sign = null, string ink = "#DDB04A", int seed = 0)
-        {
-            float cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, hx = (x1 - x0) / 2, hz = (z1 - z0) / 2; for (int f = 0; f < 4; f++)
-            {
-                bool wideX = f % 2 == 0; float W = wideX ? hx : hz, D = wideX ? hz : hx; var s = At(cx, cz, f * 90).In(0, 0, -D); var kk = K((s.W(0, 0, 1) - P(0, 0, 0)).x, (s.W(0, 0, 1) - P(0, 0, 0)).z); bool front = lobby > 0 && Mathf.Abs(Mathf.DeltaAngle(f * 90, yaw)) < 1; int n = Mathf.Max(1, Mathf.RoundToInt(W * 2 / 5.4f)); float step = W * 2 / n;
-                foreach (var (a, b) in front ? new[] { (-W, -lobby), (lobby, W) } : new[] { (-W, W) }) { s.Box(kk, wall, a, b, 0, high, 0, 0.5f); s.Box(kk, trim, a, b, 0, 0.6f, -0.16f, 0); } if (front) { s.Box(kk, wall, -lobby, lobby, high * 0.62f, high, 0, 0.5f); }
-                s.Box(kk, trim, -W - 0.2f, W + 0.2f, high - 0.7f, high, -0.35f, 0.1f); s.Box(kk, trim, -W, W, high - 1.7f, high - 1.55f, -0.18f, 0);
-                for (int i = 0; i <= n; i++) { float u = -W + i * step; if (front && Mathf.Abs(u) < lobby - 0.2f) continue; s.Box(kk, wall, Mathf.Max(-W, u - 0.5f), Mathf.Min(W, u + 0.5f), 0.6f, high - 1.7f, -0.2f, 0); }
-                for (int i = 0; i < n; i++)
-                {
-                    float u = -W + (i + 0.5f) * step, r = step / 2 - 0.55f; if (front && Mathf.Abs(u) < lobby + r) continue; int pick = (seed * 7 + i * 5 + f * 3) % 9; s.Box(kk, pick % 3 == 0 ? warm : Paned, u - r, u + r, 0.6f, high - 1.8f, -0.05f, 0.02f); foreach (float g in new[] { -r, 0, r }) s.Box(kk, black, u + g - 0.05f, u + g + 0.05f, 0.6f, high - 1.8f, -0.12f, -0.03f); s.Box(kk, black, u - r, u + r, high * 0.55f - 0.06f, high * 0.55f + 0.06f, -0.13f, -0.03f);
-                    if (pick is 1 or 4 or 7) { var cloth = M(new[] { "#1F5E3A", "#8E1F24", "#1F2F4E" }[pick / 3], 0.1f); Vector3 A(float q, float y, float v) => s.W(u + q, y, v); k_Awning(kk, cloth, A(-r, high * 0.55f, -0.1f), A(r, high * 0.55f, -0.1f), s, r, u, high * 0.55f); } if (pick == 2) { s.Box(kk, neon, u - 0.7f, u + 0.7f, 1.8f, 2.3f, -0.1f, -0.06f); }
-                }
-            }
-            var o = At(cx, cz, yaw); bool ax = Mathf.Abs(Mathf.DeltaAngle(yaw, 0)) < 1 || Mathf.Abs(Mathf.DeltaAngle(yaw, 180)) < 1; float w = ax ? hx : hz, d = ax ? hz : hx; if (lobby <= 0) { Solid(x0, z0, x1, z1); return; }
-            var g0 = o.In(0, 0, -d); g0.Solid(-w, -lobby, 0, 2 * d); g0.Solid(lobby, w, 0, 2 * d); if (deep < 2 * d - 0.2f) g0.Solid(-lobby, lobby, deep, 2 * d); var mid = g0.W(0, 0, deep / 2) - P(0, 0, 0); var ki = K(mid.x, mid.z); var gold2 = M("#C9A45C", 0.7f);
-            // Inside: marble to the ceiling, brass, a desk nobody gets past without a good morning.
-            foreach (int e in new[] { -1, 1 }) { g0.Box(ki, marble, e < 0 ? -lobby : lobby - 0.08f, e < 0 ? -lobby + 0.08f : lobby, 0, high - 0.6f, 0.5f, deep); for (float v = 2.4f; v < deep - 0.6f; v += 3) { g0.Box(ki, gold2, e < 0 ? -lobby + 0.08f : lobby - 0.16f, e < 0 ? -lobby + 0.16f : lobby - 0.08f, 0.2f, high - 1, v - 0.1f, v + 0.1f); g0.Box(ki, warm, e < 0 ? -lobby + 0.08f : lobby - 0.2f, e < 0 ? -lobby + 0.2f : lobby - 0.08f, 2.6f, 3.6f, v + 1.3f, v + 1.6f); } }
-            g0.Box(ki, marble, -lobby, lobby, 0, high - 0.6f, deep - 0.08f, deep); g0.Box(ki, cream, -lobby, lobby, high - 0.6f, high - 0.5f, 0.5f, deep); for (float v = 2; v < deep; v += 4) g0.Box(ki, warm, -lobby * 0.5f, lobby * 0.5f, high - 0.68f, high - 0.6f, v, v + 0.5f); var a0 = g0.W(-lobby, 0, 0) - P(0, 0, 0); var b0 = g0.W(lobby, 0, deep) - P(0, 0, 0); ki.Ground(marble, L.R(Mathf.Min(a0.x, b0.x), Mathf.Min(a0.z, b0.z), Mathf.Max(a0.x, b0.x), Mathf.Max(a0.z, b0.z)), 0.04f, 0.5f);
-            foreach (int e in new[] { -1, 1 }) { g0.Box(ki, gold2, e * lobby - 0.2f, e * lobby + 0.2f, 0, high * 0.62f, -0.4f, 0.55f); } g0.Box(ki, gold2, -lobby, lobby, high * 0.62f - 0.25f, high * 0.62f, -0.4f, 0.55f); if (sign != null) On(g0, 0, high * 0.62f + (high * 0.38f - 0.7f) / 2, -0.03f, sign, ink, Mathf.Min(lobby * 2.6f, sign.Length * 0.62f), 0.85f);
-            if (lobby > 5) { g0.Box(ki, oak2, -lobby + 1, -lobby + 3.6f, 0, 1.1f, deep * 0.4f, deep * 0.4f + 0.8f); g0.Box(ki, marble, -lobby + 0.9f, -lobby + 3.7f, 1.1f, 1.18f, deep * 0.4f - 0.1f, deep * 0.4f + 0.9f); g0.Solid(-lobby + 1, -lobby + 3.6f, deep * 0.4f, deep * 0.4f + 0.8f); var p = g0.W(-lobby + 2.2f, 0, deep * 0.4f + 1.5f) - P(0, 0, 0); Someone(p.x, 0.05f, p.z, g0.Yaw + 180); }
-        }
-        Material oak2 => _oak ??= PocketPet.Look.Wood("#4A3222"); Material _oak;
-        void k_Awning(Kit k, Material cloth, Vector3 a, Vector3 b, Site s, float r, float u, float y) { k.Face(cloth, s.W(u - r, y - 0.7f, -1.3f), s.W(u - r, y, -0.06f), s.W(u + r, y, -0.06f), s.W(u + r, y - 0.7f, -1.3f), Vector2.one); k.Face(cloth, s.W(u + r, y - 0.7f, -1.3f), s.W(u + r, y, -0.06f), s.W(u - r, y, -0.06f), s.W(u - r, y - 0.7f, -1.3f), Vector2.one); s.Box(k, cloth, u - r, u + r, y - 0.95f, y - 0.7f, -1.32f, -1.29f); }
-
-        /// A whole block of tower: pavement, ground floors, two shafts of different height, tanks and machines on top.
-        void FullBlock(float x0, float z0, float x1, float z1, int lookA, int lookB, int seed)
-        {
-            Town.EuroWalk(L, Rect.MinMaxRect(x0, z0, x1, z1), 3, 0, false, seed); x0 += 3; x1 -= 3; z0 += 3; z1 -= 3; float mid = Mathf.Lerp(x0, x1, seed % 2 == 0 ? 0.46f : 0.54f); int n = 0; K((x0 + x1) / 2, (z0 + z1) / 2).Ground(paveG, L.R(x0, z0, x1, z1), 0.05f, 0.4f);
-            foreach (var (a, b, look) in new[] { (x0, mid - 2.5f, lookA), (mid + 2.5f, x1, lookB) })
-            {
-                int its = seed * 3 + n * 7; float back = its % 3 == 0 ? 7 : 0; float za = z0 + back, zb = z1 - (its % 4 == 1 ? 6 : 0); var k = K((a + b) / 2, (za + zb) / 2); Podium(a, za, b, zb, 7, Town.NyPlain(look), Town.NyStone(look), 0, 0, 0, null, null, its); float fl = Town.NyFloor(look); int floors = 34 + its * 11 % 30; int crown = look is 0 or 8 or 11 or 3 ? 1 : its % 5 == 0 ? 3 : its % 2 == 0 ? 2 : 0; var rs = new List<(Rect r, float y)>(); float w = b - a, d = zb - za, inset = 2.5f; float top = Town.NyTower(k, look, L.R(a + inset, za + inset, b - inset, zb - inset), 7, floors, its, crown, rs); Town.NyRoof(k, look, L.R(a, za, b, zb), 7.2f, its, false); Stands(a, za, b, zb, top + 4);
-                if (back > 0) { for (float x = a + 3; x < b - 2; x += 6.5f) { Town.EuroTree(L, P(x, z0 + 3), Town.EuroPlant.Birch, 6); Solid(x - 0.3f, z0 + 2.7f, x + 0.3f, z0 + 3.3f); } Benches(a + 6, z0 + 1.4f, b - 6, z0 + 1.4f, 3, 0); } n++;
-            }
-        }
 
         // ---------- Downtown ----------
 
@@ -151,13 +111,6 @@ namespace PocketPet
             Cart(-114, -380, 200, 0); Cart(100, -381, 160, 1); Stroll(-280, -438.6f, -170, -438.6f); Stroll(-60, -438.6f, 220, -438.6f); Stroll(-280, -373, 220, -373); Stroll(20, -430, 20, -380); Stroll(110, -380, 110, -430); foreach (var (x, z, y) in new[] { (150f, -437f, 180f), (156, -438, 170), (-250, -437, 180) }) Someone(x, 0.03f, z, y);
         }
 
-        /// A steel cart under an umbrella: hot dogs, or pretzels and nuts.
-        void Cart(float x, float z, float yaw, int kind)
-        {
-            var s = At(x, z, yaw); var k = K(x, z); s.Box(k, chrome, -1.1f, 1.1f, 0.45f, 1.15f, -0.5f, 0.5f); s.Box(k, chrome, -1.15f, 1.15f, 1.15f, 1.2f, -0.55f, 0.55f); s.Box(k, Paned, -1, 0.2f, 1.2f, 1.7f, -0.45f, -0.4f); k.Tube(black, s.W(-0.7f, 0.3f, -0.56f), s.W(-0.7f, 0.3f, 0.56f), 0.3f, 12); k.Tube(black, s.W(0.7f, 0.3f, -0.56f), s.W(0.7f, 0.3f, 0.56f), 0.3f, 12); k.Cyl(steel, s.W(0.5f, 1.2f, 0), 0.03f, 1.5f, 6); string a = kind == 0 ? "#F2B21E" : "#1F4E9E", b = kind == 0 ? "#C8322E" : "#F2F0EA";
-            for (int i = 0; i < 8; i++) { float t = i * Mathf.PI / 4, u = t + Mathf.PI / 4; var c = s.W(0.5f, 2.95f, 0); Vector3 E(float g) => c + new Vector3(Mathf.Cos(g) * 1.7f, -0.55f, Mathf.Sin(g) * 1.7f); var m = M(i % 2 == 0 ? a : b, 0.15f); k.Tri(m, E(t), c, E(u), Vector2.zero, Vector2.up, Vector2.right); k.Tri(m, E(u), c, E(t), Vector2.zero, Vector2.up, Vector2.right); }
-            for (int i = 0; i < 5; i++) if (kind == 0) { k.Tube(M("#C98A44", 0.2f), s.W(-0.9f + i * 0.2f, 1.26f, -0.2f), s.W(-0.9f + i * 0.2f, 1.26f, 0.05f), 0.06f, 7); k.Tube(M("#A8382A", 0.5f), s.W(-0.9f + i * 0.2f, 1.31f, -0.23f), s.W(-0.9f + i * 0.2f, 1.31f, 0.08f), 0.035f, 7); } else k.Ring(M("#9E5E26", 0.3f), s.W(-0.8f + i * 0.2f, 1.4f, 0), 0.12f, 0.05f, 10); On(s, 0, 0.8f, -0.52f, kind == 0 ? "HOT DOGS" : "PRETZELS", kind == 0 ? "#C8322E" : "#1F4E9E", 1.7f, 0.36f); s.Solid(-1.2f, 1.2f, -0.6f, 0.6f); var p = s.W(0, 0, 1.2f) - P(0, 0, 0); Someone(p.x, 0.03f, p.z, yaw + 180); var c2 = s.W(-0.3f, 0, -1.6f) - P(0, 0, 0); if (kind == 0) Someone(c2.x, 0.03f, c2.z, yaw);
-        }
 
         /// The tallest: a square at the foot that has turned an eighth by the time it reaches the top.
         void WorldTower()
@@ -170,7 +123,7 @@ namespace PocketPet
             // The top: a diamond of a roof with a glass wall round it, and the mast.
             var kt = K(X, Z); kt.Face(paveG, high[2], high[1], high[0], high[3], Vector2.one * 0.3f); for (int i = 0; i < 4; i++) { var a = high[i]; var b = high[(i + 1) % 4]; kt.Tube(chrome, a + Vector3.up * 1.25f, b + Vector3.up * 1.25f, 0.06f, 5, false); for (int j = 0; j < 14; j++) kt.Tube(chrome, Vector3.Lerp(a, b, j / 14f), Vector3.Lerp(a, b, j / 14f) + Vector3.up * 1.25f, 0.04f, 4, false); }
             kt.Cyl(steel, P(X, Top, Z), 5, 2.4f, 18); kt.Cyl(chrome, P(X, Top + 2.4f, Z), 1.4f, 22, 10, false, 0.5f, 0.7f); kt.Cyl(chrome, P(X, Top + 24, Z), 0.7f, 16, 8, false, 0.5f, 0.08f); for (int j = 0; j < 5; j++) kt.Ring(chrome, P(X, Top + 6 + j * 4, Z), 2.2f - j * 0.25f, 0.3f, 12); for (int i = 0; i < 6; i++) { float a = i * Mathf.PI / 3; kt.Tube(steel, P(X + Mathf.Cos(a) * 4.6f, Top + 2.4f, Z + Mathf.Sin(a) * 4.6f), P(X, Top + 17, Z), 0.05f, 4, false); } kt.Dome(neon, P(X, Top + 40, Z), 0.3f, 0.5f, 8, 3);
-            World = High(X - r, Z - r, X + r, Z + r, Top, 1.25f); for (int i = -10; i < 10; i++) { float m = (i + 0.5f) * r / 10, w = r - Mathf.Abs(m); if (r - w < 0.2f) continue; foreach (int e in new[] { -1, 1 }) Rooftops.Block(World, P(X + e * (w + (r - w) / 2), 0, Z).x, P(0, 0, Z + m).z, r - w, r / 10); } Rooftops.Block(World, P(X, 0, Z).x, P(X, 0, Z).z, 9, 9); Lift(X, Z - 10, 0, 0, Top, World, 24, false); Leaps.Add(World); Stands(X - B, Z - B, X + B, Z + B, Top); Someone(X + 6, Top, Z - 9, 130); Someone(X - 7, Top, Z - 8, 240);
+            World = High(X - r, Z - r, X + r, Z + r, Top, 1.25f); for (int i = -10; i < 10; i++) { float m = (i + 0.5f) * r / 10, w = r - Mathf.Abs(m); if (r - w < 0.2f) continue; foreach (int e in new[] { -1, 1 }) Rooftops.Block(World, P(X + e * (w + (r - w) / 2), 0, Z).x, P(0, 0, Z + m).z, r - w, r / 10); } Rooftops.Block(World, P(X, 0, Z).x, P(X, 0, Z).z, 9, 9); Lift(X, Z - 10, 0, 0, Top, World, 24, false); Leaps.Add(World); LeapDecks = new List<Rooftops.Deck> { World }; Stands(X - B, Z - B, X + B, Z + B, Top); Someone(X + 6, Top, Z - 9, 130); Someone(X - 7, Top, Z - 8, 240);
             // A hall of white ribs, like a bird somebody let go of.
             { const float Cx = -217, Cz = -262; var kb = K(Cx, Cz); const int R = 15; for (int i = 0; i < R; i++) { float t = i / (R - 1f), z = Cz - 22 + t * 44, w = 9 * Mathf.Sin(Mathf.PI * (0.12f + t * 0.76f)), h = 6 + 13 * Mathf.Sin(Mathf.PI * (0.1f + t * 0.8f)); foreach (int e in new[] { -1, 1 }) { Vector3 E(float a) => P(Cx + e * (w * Mathf.Cos(a) + 0.4f), h * Mathf.Sin(a) * 0.86f, z); for (int j = 0; j < 5; j++) kb.Tube(white, E(j * 0.3f), E((j + 1) * 0.3f), 0.26f, 5, false); var tip = E(1.35f); kb.Tube(white, tip, P(Cx + e * (w + 9), h + 4 + 5 * Mathf.Sin(t * Mathf.PI), z + (t - 0.5f) * 6), 0.24f, 5, true, 0.06f); if (i + 1 < R) { float t1 = (i + 1f) / (R - 1), z1 = Cz - 22 + t1 * 44, w1 = 9 * Mathf.Sin(Mathf.PI * (0.12f + t1 * 0.76f)), h1 = 6 + 13 * Mathf.Sin(Mathf.PI * (0.1f + t1 * 0.8f)); Vector3 F(float a) => P(Cx + e * w1 * Mathf.Cos(a), h1 * Mathf.Sin(a) * 0.84f, z1); Vector3 E2(float a) => P(Cx + e * w * Mathf.Cos(a), h * Mathf.Sin(a) * 0.84f, z); for (int j = 0; j < 4; j++) { float a = j * 0.36f, b = a + 0.36f; if (e > 0) kb.Face(snowGlass, E2(a), E2(b), F(b), F(a), Vector2.one * 0.3f); else kb.Face(snowGlass, F(a), F(b), E2(b), E2(a), Vector2.one * 0.3f); } } } if (i < R - 1) { float wn = Mathf.Min(w, 9 * Mathf.Sin(Mathf.PI * (0.12f + (i + 1f) / (R - 1) * 0.76f))) + 0.3f; Solid(Cx - wn, z, Cx + wn, z + 3.2f); } } foreach (float ze in new[] { Cz - 22, Cz + 22 }) { var s = At(Cx, ze, ze < Cz ? 0 : 180); s.Box(kb, white, -3.6f, 3.6f, 0, 6.4f, -0.2f, 0.2f); Opening(kb, s.In(0, 0, -0.2f), 0, 0.05f, 4.4f, 5, true, white, glass, 0.2f); } }
             Trees(Town.EuroPlant.Birch, 8, -196 - 6, -300, -202, -290, -284, -304, -276, -306, -236, -304, -226, -300);

@@ -58,6 +58,7 @@ namespace PocketPet
             City("Budapest", "Budapest-Keleti", "BUDAPEST KELETI", "budapest", "Hungary", 19.04f, 47.50f);
             City("Warsaw", "Warszawa Centralna", "WARSZAWA CENTRALNA", "warsaw", "Poland", 21.00f, 52.23f);
             City("Krakow", "Kraków Główny", "KRAKÓW GŁÓWNY", "krakow", "Poland", 19.95f, 50.07f);
+            City("Dubai", "Dubai", "DUBAI", "dubai", "Emirates", 55.27f, 25.2f);
             City("New York", "New York", "NEW YORK", "newyork", "USA", -73.98f, 40.75f);      // no trains to anywhere else: the rides are all underneath
             // The looks are named from A to B.
             Run("Rome", "Venice", 192, 54, "hills", "plain");

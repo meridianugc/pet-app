@@ -11,7 +11,7 @@ namespace PocketPet
     /// Every block throws its own dice, so changing one never moves another.
     public abstract partial class EuroCity
     {
-        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples(), new Gothenburg(), new Malmo(), new Copenhagen(), new Paris(), new Riviera(), new Chamonix(), new London(), new Edinburgh(), new Inverness(), new Dublin(), new Tokyo(), new Hakone(), new Amsterdam(), new Brussels(), new Bruges(), new Antwerp(), new Berlin(), new Hamburg(), new Munich(), new Garmisch(), new Zurich(), new Zermatt(), new Vienna(), new Salzburg(), new Prague(), new Budapest(), new Warsaw(), new Krakow(), new NewYork() };
+        public static readonly List<EuroCity> All = new List<EuroCity> { new Florence(), new Milan(), new Naples(), new Gothenburg(), new Malmo(), new Copenhagen(), new Paris(), new Riviera(), new Chamonix(), new London(), new Edinburgh(), new Inverness(), new Dublin(), new Tokyo(), new Hakone(), new Amsterdam(), new Brussels(), new Bruges(), new Antwerp(), new Berlin(), new Hamburg(), new Munich(), new Garmisch(), new Zurich(), new Zermatt(), new Vienna(), new Salzburg(), new Prague(), new Budapest(), new Warsaw(), new Krakow(), new NewYork(), new Dubai() };
         public static EuroCity Of(string land) => All.Find(c => c.Id == land);
 
         // ---------- What each city says about itself ----------
@@ -272,6 +272,18 @@ namespace PocketPet
             for (int i = 0; i < up.Count; i++) Lay(true, i, up[i].at, up[i].wide); for (int i = 0; i < across.Count; i++) Lay(false, i, across[i].at, across[i].wide);
         }
 
+        /// What the houses round a yard share, seen from their roofs and back windows: gravel paths, a round bed, benches, bikes, washing on a line.
+        protected virtual void Yard(Rect r, int seed)
+        {
+            var c = r.center; var k = K(c.x, c.y); k.Ground(gravel, L.R(r.xMin + 1, c.y - 0.9f, r.xMax - 1, c.y + 0.9f), 0.03f, 0.4f); k.Ground(gravel, L.R(c.x - 0.9f, r.yMin + 1, c.x + 0.9f, r.yMax - 1), 0.034f, 0.4f); k.Cyl(gravel, P(c.x, 0, c.y), 4.2f, 0.045f, 18);
+            Town.EuroThing(L, P(c.x, 0, c.y), 9, 3, (q, p) =>
+            {
+                q.Cyl(stone, p, 2.1f, 0.4f, 16); q.Cyl(green, p + Vector3.up * 0.4f, 1.8f, 0.12f, 14); for (int i = 0; i < 9; i++) { float a = i * 0.7f, d = 0.4f + i % 3 * 0.5f; q.Dome(M(new[] { "#D8486A", "#F2C230", "#F4F1E8", "#8E5AB4" }[(i + seed) % 4]), p + new Vector3(Mathf.Cos(a) * d, 0.5f, Mathf.Sin(a) * d), 0.3f, 0.3f, 6, 2); }
+                foreach (int e in new[] { -1, 1 }) { var b = p + new Vector3(e * 3.3f, 0, 0); q.Box(wood, b + Vector3.up * 0.45f, new Vector3(0.5f, 0.07f, 1.7f), 0, 1, true, true); q.Box(wood, b + new Vector3(e * 0.26f, 0.78f, 0), new Vector3(0.06f, 0.4f, 1.7f), 0, 1, true, true); foreach (int z in new[] { -1, 1 }) q.Box(iron, b + new Vector3(0, 0.21f, z * 0.7f), new Vector3(0.45f, 0.42f, 0.06f), 0, 1); }
+                var l = p + new Vector3(r.width / 2 - 4, 0, r.height / 2 - 3.4f); foreach (float x in new[] { -3f, 3 }) q.Cyl(iron, l + new Vector3(x, 0, 0), 0.05f, 2, 6); q.Tube(white, l + new Vector3(-3, 1.95f, 0), l + new Vector3(3, 1.95f, 0), 0.012f, 3, false); for (int i = 0; i < 6; i++) q.Box(M(new[] { "#F4F1E8", "#5A7AA8", "#C8504A", "#E8D8B0" }[(i * 3 + seed) % 4]), l + new Vector3(-2.4f + i * 0.95f, 1.5f, 0), new Vector3(0.75f, 0.85f, 0.02f), 0, 1, true, true);
+            }); SolidPoly(c.x, c.y, 2.1f, 10, 0); foreach (int e in new[] { -1, 1 }) Solid(c.x + e * 3.3f - 0.3f, c.y - 0.85f, c.x + e * 3.3f + 0.3f, c.y + 0.85f);
+        }
+
         /// One block between four streets: houses all round, a yard with trees, cars at the curb, lamps.
         void Block(int i, int j)
         {
@@ -293,6 +305,7 @@ namespace PocketPet
             {
                 Row(x0, x1, z0, z0 + d, true, Chance(across[j].wide)); Row(x0, x1, z1 - d, z1, true, Chance(across[j + 1].wide)); Row(z0 + d, z1 - d, x0, x0 + d, false, Chance(up[i].wide)); Row(z0 + d, z1 - d, x1 - d, x1, false, Chance(up[i + 1].wide));
                 for (int t = 0; t < 3; t++) if (x1 - x0 > 2 * d + 9 && z1 - z0 > 2 * d + 9) Town.EuroTree(L, P(R(x0 + d + 4, x1 - d - 4), R(z0 + d + 4, z1 - d - 4)), t == 0 ? StreetTree : t == 1 && YardTree == Town.EuroPlant.Olive ? Town.EuroPlant.Lemon : YardTree, t == 0 ? R(8, 11) : R(3, 4.5f));
+                if (x1 - x0 > 2 * d + 14 && z1 - z0 > 2 * d + 14) Yard(Rect.MinMaxRect(x0 + d, z0 + d, x1 - d, z1 - d), seed);
             }
             if (!CarFree) for (float x = x0 + 4; x < x1 - 4; x += 6.5f) if (dice.NextDouble() < 0.3f) { var at = P(x, z0 - Walk - 1.3f); if (Basement.Driveway(at.x, at.z)) continue; Town.EuroCar(L, at, 90, RI(0, 4) == 0 ? 1 : 0); Solid(x - 1.8f, z0 - Walk - 2.1f, x + 1.8f, z0 - Walk - 0.5f); }
             bool wideZ = across[j].wide > 13, wideX = up[i].wide > 13;

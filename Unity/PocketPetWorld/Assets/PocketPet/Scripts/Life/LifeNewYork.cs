@@ -20,7 +20,7 @@ namespace PocketPet
 
         void NewYorkTick()
         {
-            var land = Abroad.Here; if (land == null || land.Id != "newyork" || !land.Built || land.Root == null) { if (nyLamp != null || subs[0] != null || subs[1] != null || ferry != null || baseRun != null || monteMan != null || ballRoot != null) NewYorkGone(); return; }
+            var land = Abroad.Here; if (land == null || land.Id != "newyork" || !land.Built || land.Root == null) { if (nyLamp != null || subs[0] != null || subs[1] != null || ferry != null || baseRun != null && land?.Id != "dubai" || monteMan != null || ballRoot != null) NewYorkGone(); return; }
             float dt = Time.deltaTime; var me = InCar ? MePos : You.transform.position;
             if (nyLamp == null) { nyLamp = new GameObject("Tunnel light").AddComponent<Light>(); nyLamp.transform.SetParent(land.Root, false); nyLamp.type = LightType.Point; nyLamp.color = Shapes.Hex("#FFF4DC"); nyLamp.range = 26; nyLamp.intensity = 0; nyLamp.shadows = LightShadows.None; }
             if (nySteam.Count == 0 || nySteam[0] == null) { nySteam.Clear(); foreach (var (x, z) in new[] { (-60f, 221f), (20, 221), (-60, 146), (22, 60), (-72, -120), (122, 221) }) { var go = new GameObject("Manhole"); go.transform.SetParent(land.Root, false); go.transform.position = NewYork.N3(x, 0.05f, z); Steam(go.transform); nySteam.Add(go); } }
@@ -205,10 +205,13 @@ namespace PocketPet
         void BaseTick(Vector3 me, float dt)
         {
             if (baseRun != null) { BaseFly(dt); return; }
-            var on = Rooftops.On; if (on == null || on.Y < 25 || InCar || Hud.Busy || ScoreOn || OnLadder || Leaping || gunOut || You.InAir || ferry != null && on == ferry.Floor || !NewYork.Leaps.Contains(on) && !on.Mapped) return; Vector3 way;
-            if (on.Mapped) way = You.transform.forward; else { var a = on.Area; float w = me.x - a.xMin, e = a.xMax - me.x, s = me.z - a.yMin, n = a.yMax - me.z, least = Mathf.Min(Mathf.Min(w, e), Mathf.Min(s, n)); if (on == NewYork.World) { way = Flat(me - new Vector3(a.center.x, 0, a.center.y)); if (way.magnitude < a.width * 0.32f) return; way = way.normalized; } else { if (least > 2) return; way = least == w ? Vector3.left : least == e ? Vector3.right : least == s ? Vector3.back : Vector3.forward; } }
+            var on = Rooftops.On; if (on == null || on.Y < 25 || InCar || Hud.Busy || ScoreOn || OnLadder || Leaping || gunOut || You.InAir || NoLeap(on) || !NewYork.Leaps.Contains(on) && !on.Mapped) return; Vector3 way;
+            if (on.Mapped) way = You.transform.forward; else { var a = on.Area; float w = me.x - a.xMin, e = a.xMax - me.x, s = me.z - a.yMin, n = a.yMax - me.z, least = Mathf.Min(Mathf.Min(w, e), Mathf.Min(s, n)); if (TowerCity.LeapDecks != null && TowerCity.LeapDecks.Contains(on)) { way = Flat(me - new Vector3(a.center.x, 0, a.center.y)); if (way.magnitude < a.width * 0.32f) return; way = way.normalized; } else { if (least > 2) return; way = least == w ? Vector3.left : least == e ? Vector3.right : least == s ? Vector3.back : Vector3.forward; } }
             if (Save.First("basejump")) Hud.Say("There's a parachute in your bag. Tap it when you've got the nerve.", Hud.Gold, 4); JobButton("parachute", () => BaseGo(way));
         }
+
+        static (Vector3 at, string name) LeapNear(Vector3 at) { var best = TowerCity.LeapRings[0]; foreach (var q in TowerCity.LeapRings) if (Flat(q.at - at).sqrMagnitude < Flat(best.at - at).sqrMagnitude) best = q; return best; }
+        bool NoLeap(Rooftops.Deck on) => ferry != null && on == ferry.Floor || abra != null && on == abra.Floor;
 
         void BaseGo(Vector3 way)
         {
@@ -253,9 +256,9 @@ namespace PocketPet
             BaseEnd(); if (wet) AirSounds.Under("splash", 0.7f); PlayClip(CarSound.Any("thud"), hard ? 0.8f : 0.35f); Haptics.Hit(hard ? 1 : 0.4f);
             if (deck != null) { if (deck == Rooftops.Found) deck.Y = floor; You.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); Rooftops.On = deck; Rooftops.Aloft = true; }
             else { Rooftops.On = null; Rooftops.Aloft = false; You.Place(BaseSpot(at), yaw); } upLast = You.transform.position; Rig.Yaw = yaw; if (hard) Save.hp = Mathf.Max(20, Save.hp - 25);
-            var ring = NewYork.N3(NewYork.Leap.x, 0, NewYork.Leap.z); float off = Flat(at - ring).magnitude; int score = deck != null || wet || off > 30 ? 0 : Mathf.Clamp(Mathf.RoundToInt(100 - Mathf.Max(0, off - 1) * 3.2f), 1, 100); Save[Need.Fun] += 22; GainXp(Skill.Fitness, 16);
-            if (score == 0) { Hud.Say(wet ? "The East River says hello. You swam ashore." : deck != null ? "That's somebody's roof. The pack is folded: you can go again from the edge." : Mathf.RoundToInt(fell) + " meters. The painted ring in Bryant Park is where they pay you.", Hud.Gold, 4.5f); return; }
-            bool best = score > Save.leapBest; if (best) Save.leapBest = score; string more = ""; if (Save.leapDay != Save.day) { Save.leapDay = Save.day; int pay = LeapPay * score / 100; Save.money += pay; Sfx("cash_rustle", 0.6f); more = " The crowd passed a hat: $" + pay.ToString("N0") + "."; } Sfx("jingle_skill", 0.6f); Toast("Bryant Park, " + score + " out of 100" + (best ? ", your best." : ".") + more);
+            var (ring, park) = LeapNear(at); float off = Flat(at - ring).magnitude; int score = deck != null || wet || off > 30 ? 0 : Mathf.Clamp(Mathf.RoundToInt(100 - Mathf.Max(0, off - 1) * 3.2f), 1, 100); Save[Need.Fun] += 22; GainXp(Skill.Fitness, 16);
+            if (score == 0) { Hud.Say(wet ? TowerCity.LeapWet : deck != null ? "That's somebody's roof. The pack is folded: you can go again from the edge." : Mathf.RoundToInt(fell) + " meters. The painted ring at " + park + " is where they pay you.", Hud.Gold, 4.5f); return; }
+            bool best = score > Save.leapBest; if (best) Save.leapBest = score; string more = ""; if (Save.leapDay != Save.day) { Save.leapDay = Save.day; int pay = LeapPay * score / 100; Save.money += pay; Sfx("cash_rustle", 0.6f); more = " The crowd passed a hat: $" + pay.ToString("N0") + "."; } Sfx("jingle_skill", 0.6f); Toast(park + ", " + score + " out of 100" + (best ? ", your best." : ".") + more);
         }
 
         Vector3 BaseSpot(Vector3 at) { at.y = Abroad.H(at.x, at.z); for (float d = 0; d < 200; d += d < 20 ? 1.5f : 5) for (int a = 0; a < (d == 0 ? 1 : 16); a++) { var q = at + Quaternion.Euler(0, a * 22.5f, 0) * Vector3.forward * d; q.y = Abroad.H(q.x, q.z); if (q.y > -1 && Town.Walkable(q)) return q; } return at; }

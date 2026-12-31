@@ -98,6 +98,13 @@ namespace PocketPet
                 Tall.Add(new Vector2(from, to)); Solid(r);
             }
 
+            /// Shuts or opens the walls it picks: a door that has gone up, chairs carried out. (Walls without a height of their own aren't in Tall until something after them is.)
+            public void Shut(System.Predicate<Rect> which, bool on)
+            {
+                while (Tall.Count < Solids.Count) Tall.Add(new Vector2(-1e6f, 1e6f));
+                for (int i = 0; i < Solids.Count; i++) if (which(Solids[i])) Tall[i] = on ? new Vector2(-5, 8) : new Vector2(1e6f, 1e6f + 1);
+            }
+
             /// Whether a wall (by its number in Solids) stands at height y.
             public bool Reaches(int i, float y) => i >= Tall.Count || y > Tall[i].x && y < Tall[i].y;
 
@@ -235,7 +242,7 @@ namespace PocketPet
             foreach (var c in EuroCity.All)
             {
                 var net = EuroNet.On(c.Id); var g = c.Ground; var port = Nations.PortOf(c.Id);
-                Lands.Add(new Land { Id = c.Id, Name = c.Name, Airport = port?.Name ?? net.Station, Code = port?.Code ?? c.Name.Substring(0, 3).ToUpper(), Language = c.Language, Hello = c.Hello, Thanks = c.Thanks, Currency = c.Id == "newyork" ? "dollar" : "euro", Origin = c.Origin, Area = new Rect(c.Origin.x + g.xMin, c.Origin.y + g.yMin, g.width, g.height) });
+                Lands.Add(new Land { Id = c.Id, Name = c.Name, Airport = port?.Name ?? net.Station, Code = port?.Code ?? c.Name.Substring(0, 3).ToUpper(), Language = c.Language, Hello = c.Hello, Thanks = c.Thanks, Currency = c.Id == "newyork" ? "dollar" : c.Id == "dubai" ? "dirham" : "euro", Origin = c.Origin, Area = new Rect(c.Origin.x + g.xMin, c.Origin.y + g.yMin, g.width, g.height) });
             }
         }
 

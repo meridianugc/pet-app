@@ -8,7 +8,7 @@ namespace PocketPet
     /// one that takes its place as you come near (TownEuro.cs puts them up and takes them down).
     public partial class Town
     {
-        public enum EuroPlant { Plane, Linden, Birch, Umbrella, Cypress, Spruce, Pine, Olive, Lemon, Bush, Flowers, Oleander, SnowSpruce, BareBirch, Cherry }
+        public enum EuroPlant { Plane, Linden, Birch, Umbrella, Cypress, Spruce, Pine, Olive, Lemon, Bush, Flowers, Oleander, SnowSpruce, BareBirch, Cherry, Date }
 
         class EuroTreeSpot { public Vector3 At; public EuroPlant Kind; public float High; public int Seed; public bool Real; }
         const int RealTrees = 40;      // in one block; past that they keep their light shapes (forests are in EuroForest.cs)
@@ -48,7 +48,7 @@ namespace PocketPet
         static void FarTree(Kit k, Vector3 at, EuroTreeSpot t)
         {
             float h = t.High; int s = t.Seed; var up = Vector3.up;
-            if (Trees.Material != null && t.Kind != EuroPlant.BareBirch && t.Kind != EuroPlant.Cypress)
+            if (Trees.Material != null && t.Kind != EuroPlant.BareBirch && t.Kind != EuroPlant.Cypress && t.Kind != EuroPlant.Date)
             {
                 // Its leaves are in FarTrees; an umbrella pine still needs its bare trunk.
                 if (t.Kind == EuroPlant.Umbrella) k.Tube(Pt("#7A5A48", 0.1f), at, at + up * 0.66f * h, 0.03f * h, 6, false, 0.02f * h);
@@ -77,6 +77,7 @@ namespace PocketPet
                     for (int i = 0; i < tiers; i++) { float f = i / (float)tiers, r = (1 - f * 0.82f) * 0.2f * h, y = (0.1f + f * 0.74f) * h, high = 0.28f * h * (1 - f * 0.4f); k.Cyl(g, at + up * y, r, high, 8, false, 0.5f, 0.012f * h); k.Cyl(w, at + up * (y + high * 0.2f), r * 0.86f, high * 0.7f, 8, false, 0.5f, r * 0.14f); }
                     break;
                 }
+                case EuroPlant.Date: DatePalm(k, at, h, s, false); break;
                 case EuroPlant.BareBirch:
                 {
                     k.Tube(Pt("#E6E1D6", 0.12f), at, at + up * h, 0.02f * h, 6, false, 0.006f * h); for (int i = 0; i < 6; i++) { float a = i * 2.4f + s, y = (0.4f + i * 0.09f) * h; k.Tube(Pt("#5E4F44", 0.1f), at + up * y, at + V(Mathf.Cos(a) * 0.17f * h, y + 0.2f * h, Mathf.Sin(a) * 0.17f * h), 0.008f * h, 4, false, 0.003f * h); }
@@ -109,7 +110,7 @@ namespace PocketPet
             float h = t.High; int s = t.Seed; size = new Vector3(h * 0.7f, h, h * 0.7f); lift = 0; kind = Trees.Kind.Linden;
             switch (t.Kind)
             {
-                case EuroPlant.BareBirch: case EuroPlant.Cypress: return false;
+                case EuroPlant.BareBirch: case EuroPlant.Cypress: case EuroPlant.Date: return false;
                 case EuroPlant.SnowSpruce: kind = Trees.Kind.Spruce; size = new Vector3(h * 0.5f, h, h * 0.5f); break;
                 case EuroPlant.Cherry: kind = Trees.Kind.Linden; size = new Vector3(h * 1.1f, h, h * 1.1f); break;
                 case EuroPlant.Spruce: kind = Trees.Kind.Spruce; break;
@@ -179,6 +180,7 @@ namespace PocketPet
                     k.Quad(m, b0, mid - z, tip, mid + z, Vector2.zero, Vector2.up, Vector2.one, Vector2.right); k.Quad(m, b0, mid + z, tip, mid - z, Vector2.zero, Vector2.right, Vector2.one, Vector2.up);
                 }
             }
+            else if (t.Kind == EuroPlant.Date) DatePalm(k, at, h, s, true);
             else if (t.Kind == EuroPlant.BareBirch)
             {
                 var pale = Pt("#E9E5DB", 0.15f); var mark = Pt("#3A3430", 0.1f); var twig = Pt("#54443A", 0.1f); var top = at + V(0.03f * h, h, 0.02f * h); k.Tube(pale, at, top, 0.019f * h, 8, false, 0.004f * h);

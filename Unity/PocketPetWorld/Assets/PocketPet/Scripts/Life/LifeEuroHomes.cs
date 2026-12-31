@@ -138,6 +138,18 @@ namespace PocketPet
             new EuroHome { Key = "gaisberghof", Name = "Gaisberghof", Land = "salzburg", Where = "Salzburg, on top of the Gaisberg", What = "Farmhouse above the clouds", Price = 4700000, Style = "austrian", No = 5,
                 About = "In November the whole city drowns in fog and this place sits in the sun like an island. The farmer flew paragliders off the end of the meadow until his knees gave out.",
                 Buy = "Who feeds the cows?", Night = "A whole city of lights, far down...", Morning = "Servus! There's a sea of clouds, and you live on the beach.", Dish = "Make cheese dumplings", DishLine = "Old cheese, older bread, and a very hot pan.", Party = "Light a midsummer fire · $60", PartyLine = "Fires on every mountain, one after the other. Ours was the biggest." },
+            new EuroHome { Key = "burj", Name = "Burj Khalifa, floor 108", Land = "dubai", Where = "Dubai, in the tallest building there is", What = "Corner residence above the clouds", Price = 62000000, Style = "dubai", No = 0,
+                About = "In summer the sun sets twice: once for the street, and once for you, four minutes later. On foggy mornings only eleven roofs stick out, and they're all lower than your kitchen.",
+                Buy = "I'll take the one above the weather.", Night = "The fountain, very small, very far down...", Morning = "Good morning! The clouds are doing the street today.", Dish = "Cook saffron rice with lamb", DishLine = "Seven spices. The eighth is patience.", Party = "Watch the second sunset · $60", PartyLine = "Everyone ran for the elevator to see it again. It worked." },
+            new EuroHome { Key = "palm", Name = "Frond G, number 7", Land = "dubai", Where = "Dubai, on the Palm", What = "Villa with its own beach", Price = 21000000, Style = "dubai", No = 1,
+                About = "The whole street was sea twenty-five years ago. The neighbor on the left was a singer, the one on the right was a goalkeeper, and the gardener knows both their secrets.",
+                Buy = "Do I own the sand, or just the towel?", Night = "Little waves, and a yacht playing one song too many...", Morning = "Sabah al khair! There's a ray in your bit of the sea.", Dish = "Grill hammour with lemon", DishLine = "Caught this morning by somebody who wasn't you.", Party = "Throw a beach barbecue · $60", PartyLine = "The goalkeeper caught everything except the hint to go home." },
+            new EuroHome { Key = "island", Name = "The Private Island", Land = "dubai", Where = "Off Dubai, twelve minutes by launch", What = "An island, with a house on it", Price = 88000000, Style = "dubai", No = 2,
+                About = "Somebody drew it on a napkin, and somebody else had a very large pump. Eleven palms, one house, a landing pad. The mail comes by boat, if you're polite to the skipper.",
+                Buy = "The napkin too, please.", Night = "Just the water, all the way round...", Morning = "Good morning! Population: you.", Dish = "Boil a lobster in sea water", DishLine = "There's plenty of it.", Party = "Fly everyone in · $60", PartyLine = "One helicopter, three launches, a man on a paddle board with the ice." },
+            new EuroHome { Key = "windhouse", Name = "Beit Al Hawa", Land = "dubai", Where = "Dubai, on the creek", What = "Pearl trader's house with a wind tower", Price = 5400000, Style = "dubai", No = 3,
+                About = "The walls are coral out of the sea, a meter thick. The tower catches every breath of wind and drops it into the bedroom, and it did that a hundred years before anyone plugged anything in.",
+                Buy = "It comes with its own weather? Sold.", Night = "The tower breathes, and a dhow creaks on its ropes...", Morning = "Sabah al khair! The tea boat's just gone past.", Dish = "Fry sweet dumplings in date syrup", DishLine = "Little, hot, and gone.", Party = "Open the courtyard · $60", PartyLine = "An old man sang a pearl diver's song. Nobody breathed until he did." },
             new EuroHome { Key = "sliver", Name = "The Sliver, 70th floor", Land = "newyork", Where = "New York, on Billionaires' Row", What = "Whole-floor penthouse over Central Park", Price = 48000000, Style = "newyork", No = 0,
                 About = "Fifteen meters wide and as tall as a mountain. It sways a little in the wind, and the bathwater knows it. All of Central Park is your front lawn, and you never have to mow it.",
                 Buy = "I'll get used to the swaying.", Night = "The whole park goes dark, and the city lights up round it...", Morning = "Good morning. You're above the weather today.", Dish = "Cook a dry-aged steak", DishLine = "Butter, garlic, and the window open.", Party = "Invite the neighbors · $60", PartyLine = "None of them live here. The doorman came, and he was wonderful." },
@@ -461,6 +473,29 @@ namespace PocketPet
                 {
                     new Dish { Name = "Coffee and a corner by the window", Cost = 5, Minutes = 45, Gain = 18, Too = 30, Also = Need.Fun, Sit = true, Line = "Kafka sat there. Well. Somebody sat there and looked sad." },
                     new Dish { Name = "Little open sandwiches, four kinds", Cost = 9, Minutes = 20, Gain = 46, Too = 18, Also = Need.Social, Sit = true, Line = "Ham and egg, herring, potato salad, and one nobody's sure about." },
+                },
+            },
+            ["emirates"] = new Dictionary<string, Dish[]>
+            {
+                ["shawarma"] = new[]
+                {
+                    new Dish { Name = "Chicken shawarma, extra garlic", Cost = 4, Minutes = 5, Gain = 44, Too = 12, Sit = false, Line = "He shaves it off the spit so fast you can't see the knife.", Done = "You smell of garlic till Thursday. Worth it." },
+                    new Dish { Name = "Falafel wrap and pickles", Cost = 3, Minutes = 5, Gain = 38, Too = 12, Sit = false, Line = "Crunch first. Then heat. Then pickle." },
+                },
+                ["karak"] = new[]
+                {
+                    new Dish { Name = "Karak tea in a paper cup", Cost = 1, Minutes = 10, Gain = 10, Too = 26, Also = Need.Social, Sit = false, Line = "Cardamom, milk, a frightening amount of sugar." },
+                    new Dish { Name = "Karak and a hot paratha", Cost = 3, Minutes = 12, Gain = 34, Too = 24, Sit = false, Line = "They bring it to the car if you flash your lights.", Done = "One dirham of tea and the whole evening's better." },
+                },
+                ["mezze"] = new[]
+                {
+                    new Dish { Name = "Mezze for the table", Cost = 26, Minutes = 60, Gain = 72, Too = 24, Also = Need.Social, Sit = true, Line = "Hummus, moutabal, tabbouleh, and then the actual food comes." },
+                    new Dish { Name = "Lamb ouzi on saffron rice", Cost = 38, Minutes = 75, Gain = 90, Too = 20, Also = Need.Fun, Sit = true, Line = "It arrives on a tray two people carry.", Done = "You can't get up. Nobody expects you to." },
+                },
+                ["dates"] = new[]
+                {
+                    new Dish { Name = "Dates filled with almonds", Cost = 9, Minutes = 5, Gain = 24, Too = 22, Sit = false, Line = "Twelve kinds. He makes you try nine." },
+                    new Dish { Name = "Camel milk ice cream", Cost = 6, Minutes = 8, Gain = 22, Too = 20, Also = Need.Fun, Sit = false, Line = "Salted caramel. The camel had nothing to say about it." },
                 },
             },
             ["usa"] = new Dictionary<string, Dish[]>

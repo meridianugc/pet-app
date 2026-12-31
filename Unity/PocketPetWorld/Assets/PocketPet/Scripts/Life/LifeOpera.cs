@@ -60,7 +60,7 @@ namespace PocketPet
         }
 
         /// The rows of seats stop you, except on the night they aren't there.
-        static void OperaWalls(Abroad.Land land, bool on) { for (int i = 0; i < land.Solids.Count && i < land.Tall.Count; i++) if (Vienna.StallWalls.Contains(land.Solids[i])) land.Tall[i] = on ? new Vector2(-5, 8) : new Vector2(1e6f, 1e6f + 1); }
+        static void OperaWalls(Abroad.Land land, bool on) => land.Shut(Vienna.StallWalls.Contains, on);
 
         void OperaCurtain(float to, float pace) { if (operaOpen == to || Vienna.Drapes[0] == null) return; operaOpen = Mathf.MoveTowards(operaOpen < 0 ? 0 : operaOpen, to, pace); float w = Mathf.Lerp(1, 0.13f, Mathf.SmoothStep(0, 1, operaOpen)); foreach (var d in Vienna.Drapes) d.localScale = new Vector3(w, 1, 1); }
 

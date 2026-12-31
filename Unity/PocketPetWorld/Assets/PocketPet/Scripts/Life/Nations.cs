@@ -33,6 +33,7 @@ namespace PocketPet
             new Nation { Id = "germany", Name = "Germany", Own = "Deutschland", Main = "berlin", Air = "berlin", Flag = "h:#17191C,#D3202E,#F5C518", Fly = "AW", Hello = "Willkommen!", Paint = Jet.Adler },
             new Nation { Id = "switzerland", Name = "Switzerland", Own = "Schweiz · Suisse · Svizzera", Main = "zurich", Air = "zurich", Flag = "p:#D52B1E,#FFFFFF", Fly = "EZ", Hello = "Grüezi!", Paint = Jet.Enzian },
             new Nation { Id = "czechia", Name = "Czechia", Own = "Česko", Main = "prague", Air = "prague", Flag = "t:#FFFFFF,#D7141A,#11457E", Fly = "KO", Hello = "Dobrý den!", Paint = Jet.Koruna },
+            new Nation { Id = "emirates", Name = "Dubai", Own = "Dubai", Main = "dubai", Air = "dubai", Flag = "h:#1F8E4A,#FFFFFF,#17191C", Fly = "FD", Hello = "Marhaba! Welcome to Dubai.", Paint = Jet.Falcon },
             new Nation { Id = "usa", Name = "New York", Own = "New York City", Main = "newyork", Air = "newyork", Flag = "v:#1F4E9E,#FFFFFF,#F08A24", Fly = "GN", Hello = "Welcome to New York. Keep it moving!", Paint = Jet.Gotham },
             new Nation { Id = "poland", Name = "Poland", Own = "Polska", Main = "warsaw", Air = "warsaw", Flag = "h:#FFFFFF,#DC143C", Fly = "BC", Hello = "Dzień dobry!", Paint = Jet.Bocian },
             new Nation { Id = "hungary", Name = "Hungary", Own = "Magyarország", Main = "budapest", Air = "budapest", Flag = "h:#CE2939,#FFFFFF,#477050", Fly = "PK", Hello = "Jó napot!", Paint = Jet.Paprika },
@@ -131,6 +132,13 @@ namespace PocketPet
                 Departures = "ODLETY", Arrivals = "PŘÍLETY", Gates = "GATES", Security = "BEZPEČNOST", Passport = "PASOVÁ KONTROLA", Baggage = "ZAVAZADLA", Exit = "VÝCHOD",
                 Coffee = "Kavárna Orloj", Food = "Guláš & Knedlík", Bar = "Pivnice U Letadla", Duty = "Křišťál & Loutky", Lounge = "Vltava Lounge",
                 OutsideA = Jet.Koruna, OutsideB = Jet.Walzer,
+            } },
+            new Port { Land = "dubai", Name = "Dubai International", Code = "DXB", Style = new Workplace.AirStyle
+            {
+                Name = "DUBAI INTERNATIONAL", Code = "DXB", Floor = "#E4DCCB", Accent = "#C8A24A", Accent2 = "#8E1F2A", Wall = "#F6F1E6",
+                Departures = "DEPARTURES", Arrivals = "ARRIVALS", Gates = "GATES", Security = "SECURITY", Passport = "PASSPORT CONTROL", Baggage = "BAGGAGE CLAIM", Exit = "EXIT",
+                Coffee = "Karak & Co", Food = "Saffron Kitchen", Bar = "The Oasis", Duty = "Gold & Oud", Lounge = "Falcon Lounge",
+                OutsideA = Jet.Falcon, OutsideB = Jet.Gotham,
             } },
             new Port { Land = "newyork", Name = "New York JFK", Code = "JFK", Style = new Workplace.AirStyle
             {

@@ -22,7 +22,7 @@ namespace PocketPet
         /// A race of laps from a grid: where, which way it heads, who's in it, what it pays.
         class LapPlace
         {
-            public string Land, Title, Act, Shut, Won, Car, Paint; public Vector3 Start, Desk; public float Yaw, DeskFace; public int Laps, Fee, From, To; public int[] Prize; public bool Ring; public Func<IEnumerable<Vector3>> Round;       // the corners of one lap, without the line itself
+            public string Land, Title, Act, Shut, Won, Car, Paint, Where; public Vector3 Start, Desk; public float Yaw, DeskFace; public int Laps, Fee, From, To; public int[] Prize; public bool Ring; public Func<IEnumerable<Vector3>> Round;       // the corners of one lap, without the line itself
             public (string name, string tint, string car, string paint, float edge)[] Field; public Vector3 Way => Quaternion.Euler(0, Yaw, 0) * Vector3.forward;
         }
         static readonly LapPlace lapMonaco = new LapPlace
@@ -31,7 +31,7 @@ namespace PocketPet
         };
         static IEnumerable<Vector3> MonacoRound() { for (int i = 1; i < Riviera.Lap.Length - 1; i++) yield return Riviera.LapAt(i); }
         LapPlace lapOf = lapMonaco; LapPlace[] lapPlaces; int LapCount => lapOf.Laps; int LapFee => lapOf.Fee; int[] LapPrize => lapOf.Prize; (string name, string tint, string car, string paint, float edge)[] LapField => lapOf.Field; int LapDay { get => lapOf.Ring ? Save.ringDay : Save.lapDay; set { if (lapOf.Ring) Save.ringDay = value; else Save.lapDay = value; } }
-        bool LapHere() { if (Abroad.Here == null) return false; foreach (var p in lapPlaces ??= new[] { lapMonaco, lapForest }) if (p.Land == Abroad.Here.Id) { lapOf = p; return true; } return false; }
+        bool LapHere() { if (Abroad.Here == null) return false; foreach (var p in lapPlaces ??= new[] { lapMonaco, lapForest, lapDunes }) if (p.Land == Abroad.Here.Id) { lapOf = p; return true; } return false; }
         Vector3 LapStart => lapOf.Start;
         bool LapHours => Save.minute >= lapOf.From * 60 && Save.minute < lapOf.To * 60 || Save.minute < (lapOf.To - 24) * 60;
         string LapBlocked(LifeSave s) => LapOn ? "You're in it" : !LapHours ? lapOf.Shut : LapDay == s.day ? "One race a day. Come back tomorrow" : lapRivals.Count < LapField.Length ? "They're still rolling onto the grid" : null;
@@ -138,7 +138,7 @@ namespace PocketPet
         void LapDone(int place, string why)
         {
             lapPhase = LapPhase.After; lapT = 0; if (nightWay != null) nightWay.enabled = false; bool paid = place > 0 && place <= LapPrize.Length; lapBig.text = place == 0 ? "OUT" : LapNth(place); lapBig.color = place == 1 ? Hud.Mint : paid ? Hud.Gold : Hud.Coral; lapMsg.text = why ?? (place == 1 ? lapOf.Won : paid ? "On the podium!" : "Faster tomorrow."); lapMsg.color = Color.white;
-            Sfx(paid ? "jingle_skill" : "ui_error_004", 0.7f); Haptics.Hit(paid ? 0.6f : 0.3f); GainXp(Skill.Driving, place == 1 ? 80 : paid ? 45 : 18); Save[Need.Fun] += paid ? 25 : 10; if (paid) { Earn(LapPrize[place - 1], lapOf.Title); Burst(MyCar.transform.position + Vector3.up * 1.6f, Hud.Gold); } if (place == 1) { if (lapOf.Ring) Save.ringWins++; else Save.lapWins++; RadioHears("won a race", lapOf.Ring ? "the Bavarian Alps" : "Monaco"); } if (!Shooting) Save.Write();
+            Sfx(paid ? "jingle_skill" : "ui_error_004", 0.7f); Haptics.Hit(paid ? 0.6f : 0.3f); GainXp(Skill.Driving, place == 1 ? 80 : paid ? 45 : 18); Save[Need.Fun] += paid ? 25 : 10; if (paid) { Earn(LapPrize[place - 1], lapOf.Title); Burst(MyCar.transform.position + Vector3.up * 1.6f, Hud.Gold); } if (place == 1) { if (lapOf.Ring) Save.ringWins++; else Save.lapWins++; RadioHears("won a race", lapOf.Where ?? (lapOf.Ring ? "the Bavarian Alps" : "Monaco")); } if (!Shooting) Save.Write();
         }
 
         /// The team takes its car back, and you're where you were, with whatever you came in.

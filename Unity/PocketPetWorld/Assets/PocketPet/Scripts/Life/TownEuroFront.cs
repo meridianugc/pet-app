@@ -172,6 +172,12 @@ namespace PocketPet
             new MainShop { Name = "Ceramika Bolek", Color = "#2F5FA8", Kind = "desk", Frame = "#F4F6F8" }, new MainShop { Name = "Winyl na Pradze", Color = "#E0507A", Kind = "tech", Frame = "#17191C" }, new MainShop { Name = "Kwiaty Zosia", Color = "#8E4E8A", Kind = "flowers", Frame = "#F4EEE8", Awning = "#8E4E8A" }, new MainShop { Name = "Zegarmistrz Tik", Color = "#1F2F4E", Kind = "desk", Frame = "#C9A24A" }, new MainShop { Name = "Folk Łowicz", Color = "#C8322E", Kind = "clothes", Frame = "#F8F4EC", Awning = "#C8322E" }, new MainShop { Name = "Fryzjer Marcel", Color = "#3E8E96", Kind = "salon", Frame = "#F2F4F4" },
             new MainShop { Name = "Zabawki Miś", Color = "#E8B93A", Kind = "toys", Frame = "#8E1F24", Awning = "#E8B93A" }, new MainShop { Name = "Rowery Wisła", Color = "#3E6E9E", Kind = "parts", Frame = "#22282C" }, new MainShop { Name = "Pralnia Bąbel", Color = "#3F8FB0", Kind = "laundry", Frame = "#E9EDEC" }, new MainShop { Name = "Neon i Lampa", Color = "#E0702A", Kind = "tech", Frame = "#1C1E22" }, new MainShop { Name = "Kapelusze Zając", Color = "#4A3A2A", Kind = "clothes", Frame = "#E8DCC4" }, new MainShop { Name = "Sery i Miody", Color = "#C98A2E", Kind = "deli", Frame = "#FBF3DC", Awning = "#C98A2E" },
         };
+        static readonly MainShop[] DubaiUnits =
+        {
+            new MainShop { Name = "Karak & Kadak", Color = "#C98A2E", Kind = "bakery", Frame = "#4A2E1E", Awning = "#C98A2E" }, new MainShop { Name = "Oud House", Color = "#5E3A26", Kind = "desk", Frame = "#E8D8B0" }, new MainShop { Name = "Date Palace", Color = "#7A4A2A", Kind = "bakery", Frame = "#F2E4C4", Awning = "#7A4A2A" }, new MainShop { Name = "Al Reef Abayas", Color = "#17191C", Kind = "clothes", Frame = "#D9B44A" }, new MainShop { Name = "Baqala 24", Color = "#2E8E5A", Kind = "deli", Frame = "#F2F4EE", Awning = "#2E8E5A" }, new MainShop { Name = "Desert Rose Flowers", Color = "#D9487A", Kind = "flowers", Frame = "#F4EEE8", Awning = "#D9487A" },
+            new MainShop { Name = "Shawarma Prince", Color = "#C8322E", Kind = "diner", Frame = "#FFF3DC", Awning = "#C8322E" }, new MainShop { Name = "Falcon Phones", Color = "#1F4E9E", Kind = "tech", Frame = "#F2F4F6" }, new MainShop { Name = "Silk Route Tailors", Color = "#2E6E7A", Kind = "clothes", Frame = "#E8DCC4" }, new MainShop { Name = "Pearl Jewelers", Color = "#C8A24A", Kind = "desk", Frame = "#5B1A1E" }, new MainShop { Name = "Marina Optics", Color = "#22303A", Kind = "tech", Frame = "#F2F4F6" }, new MainShop { Name = "Camel Toys", Color = "#E8703A", Kind = "toys", Frame = "#F6E8C8", Awning = "#E8703A" },
+            new MainShop { Name = "Creek Pharmacy", Color = "#2E9A6E", Kind = "pharmacy", Frame = "#F2F4EE" }, new MainShop { Name = "Kitab Books", Color = "#3A2E4A", Kind = "books", Frame = "#EDE6D6" }, new MainShop { Name = "Golden Scissors", Color = "#8E1F2A", Kind = "salon", Frame = "#F2E8D0" }, new MainShop { Name = "White Kandura Laundry", Color = "#3F8FB0", Kind = "laundry", Frame = "#F4F6F7" }, new MainShop { Name = "Saffron Grill", Color = "#E0902A", Kind = "diner", Frame = "#5E1F1A", Awning = "#E0902A" }, new MainShop { Name = "Dune Sneakers", Color = "#2E2E34", Kind = "clothes", Frame = "#F2C230" },
+        };
         static readonly MainShop[] NewYorkUnits =
         {
             new MainShop { Name = "Sal's Slice", Color = "#C8322E", Kind = "diner", Frame = "#F2EFE6", Awning = "#C8322E" }, new MainShop { Name = "Bodega 24", Color = "#E8B21E", Kind = "deli", Frame = "#1C5E3A", Awning = "#E8B21E" }, new MainShop { Name = "Bagel Boss", Color = "#D98A2E", Kind = "bakery", Frame = "#F4E8D0", Awning = "#D98A2E" }, new MainShop { Name = "Hudson Books", Color = "#1F3A2E", Kind = "books", Frame = "#EDE6D6" }, new MainShop { Name = "Duane & Sons Drugs", Color = "#2F6EB0", Kind = "pharmacy", Frame = "#F2F4EE" }, new MainShop { Name = "Lexington Hats", Color = "#4A3A2A", Kind = "clothes", Frame = "#E8DCC4" },
@@ -183,7 +189,7 @@ namespace PocketPet
 
         static void EuroUnits()
         {
-            foreach (var (n, table) in new[] { (6, ItalyUnits), (7, SwedenUnits), (9, FranceUnits), (10, UkUnits), (12, ScotUnits), (13, IrishUnits), (14, JapanUnits), (15, DutchUnits), (16, BelgianUnits), (17, GermanUnits), (18, SwissUnits), (19, AustrianUnits), (20, CzechUnits), (21, HungarianUnits), (22, PolishUnits), (23, NewYorkUnits) })
+            foreach (var (n, table) in new[] { (6, ItalyUnits), (7, SwedenUnits), (9, FranceUnits), (10, UkUnits), (12, ScotUnits), (13, IrishUnits), (14, JapanUnits), (15, DutchUnits), (16, BelgianUnits), (17, GermanUnits), (18, SwissUnits), (19, AustrianUnits), (20, CzechUnits), (21, HungarianUnits), (22, PolishUnits), (23, NewYorkUnits), (24, DubaiUnits) })
             {
                 if (MoreUnits.ContainsKey(n)) continue;
                 var all = new MainShop[100]; table.CopyTo(all, 0); MoreUnits[n] = all; euroOwn[n] = 0;
@@ -210,7 +216,7 @@ namespace PocketPet
             var list = new List<(char, float, float, int)>(); var s = l.L; float wide = side < 2 ? l.R.width : l.R.height; int h = l.Seed / 3 + side * 57;
             // Round a corner leave room for the corner shop's own depth.
             float lo = side >= 2 && l.On(side == 2 ? 1 : 0) ? 5 : 0, hi = wide - (side >= 2 && l.On(side == 2 ? 0 : 1) ? 5 : 0);
-            int table = s.Shops * 100, many = s.Shops == 6 ? ItalyUnits.Length : s.Shops == 9 ? FranceUnits.Length : s.Shops == 10 ? UkUnits.Length : s.Shops == 12 ? ScotUnits.Length : s.Shops == 13 ? IrishUnits.Length : s.Shops == 14 ? JapanUnits.Length : s.Shops == 15 ? DutchUnits.Length : s.Shops == 16 ? BelgianUnits.Length : s.Shops == 17 ? GermanUnits.Length : s.Shops == 18 ? SwissUnits.Length : s.Shops == 19 ? AustrianUnits.Length : s.Shops == 23 ? NewYorkUnits.Length : s.Shops == 22 ? PolishUnits.Length : s.Shops == 21 ? HungarianUnits.Length : s.Shops == 20 ? CzechUnits.Length : SwedenUnits.Length, likes = l.Closed ? 0 : s.Quiet ? 2 : s.Set == "ashlar" ? 3 : s.Noble ? 5 : 7;
+            int table = s.Shops * 100, many = s.Shops == 6 ? ItalyUnits.Length : s.Shops == 9 ? FranceUnits.Length : s.Shops == 10 ? UkUnits.Length : s.Shops == 12 ? ScotUnits.Length : s.Shops == 13 ? IrishUnits.Length : s.Shops == 14 ? JapanUnits.Length : s.Shops == 15 ? DutchUnits.Length : s.Shops == 16 ? BelgianUnits.Length : s.Shops == 17 ? GermanUnits.Length : s.Shops == 18 ? SwissUnits.Length : s.Shops == 19 ? AustrianUnits.Length : s.Shops == 24 ? DubaiUnits.Length : s.Shops == 23 ? NewYorkUnits.Length : s.Shops == 22 ? PolishUnits.Length : s.Shops == 21 ? HungarianUnits.Length : s.Shops == 20 ? CzechUnits.Length : SwedenUnits.Length, likes = l.Closed ? 0 : s.Quiet ? 2 : s.Set == "ashlar" ? 3 : s.Noble ? 5 : 7;
             bool gate = l.SignSide == side && l.Home;
             void Fill(float a, float b)
             {
@@ -304,6 +310,13 @@ namespace PocketPet
 
         static void EuroChimney(Kit k, EuroLot l, Vector3 at, float high, bool north)
         {
+            // Where nobody ever lit a fire: a cooling unit with its fan and pipes, now and then a white water tank or a dish.
+            if (l.L.Shops == 24)
+            {
+                var tin = Pt("#D8DADA", 0.3f); var dark = Pt("#2B2F33", 0.2f); float b = at.y + high - 1.1f; var o = V(at.x, b, at.z); k.Block(tin, V(at.x, at.y - 0.2f, at.z), V(1.1f, high - 0.9f, 0.7f)); k.Box(tin, o + V(0, 0.45f, 0), V(1.5f, 0.9f, 0.8f), 0, 0.5f); foreach (float x in new[] { -0.36f, 0.36f }) k.Cyl(dark, o + V(x, 0.9f, 0), 0.3f, 0.05f, 10); for (int i = 0; i < 4; i++) k.Box(dark, o + V(0, 0.18f + i * 0.17f, -0.41f), V(1.3f, 0.06f, 0.02f), 0, 1);
+                if (l.Seed % 3 == 0) { k.Cyl(Pt("#F2F2EE", 0.3f), o + V(1.7f, -0.3f, 0.4f), 0.6f, 1.5f, 12); k.Cyl(dark, o + V(1.7f, 1.2f, 0.4f), 0.2f, 0.08f, 8); } else if (l.Seed % 3 == 1) { k.Cyl(dark, o + V(-1.3f, -0.4f, 0), 0.04f, 1.2f, 5); k.Tube(Pt("#E4E6E6", 0.3f), o + V(-1.3f, 0.8f, 0), o + V(-1.45f, 0.95f, -0.2f), 0.5f, 12, true, 0.56f); }
+                return;
+            }
             var body = l.L.Set == "stucco" && !north ? l.L.Paint(l.Id) : Sf("brick", "#94553F", 1.6f); var cap = Sf("concrete", "#B9AE9C"); var clay = Pt("#B0603E", 0.15f);
             k.Block(body, at, V(0.62f, high, 0.95f)); k.Box(cap, at + V(0, high + 0.05f, 0), V(0.78f, 0.1f, 1.1f), 0, 0.5f, true, true);
             foreach (float z in new[] { -0.24f, 0.24f }) k.Cyl(clay, at + V(0, high + 0.1f, z), 0.12f, 0.36f, 7, true, 0.5f, 0.09f);

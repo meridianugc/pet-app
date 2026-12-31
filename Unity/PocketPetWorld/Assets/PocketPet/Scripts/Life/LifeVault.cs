@@ -106,7 +106,7 @@ namespace PocketPet
         /// What stops you is where the door is: across the hole, or swung out into the lobby.
         void BankWalls(Abroad.Land land)
         {
-            bool open = tresorSwing > 0.6f; for (int i = 0; i < land.Solids.Count && i < land.Tall.Count; i++) { bool shut = land.Solids[i] == Zurich.DoorShut, swung = land.Solids[i] == Zurich.DoorSwung; if (shut || swung) land.Tall[i] = shut != open ? new Vector2(-5, 8) : new Vector2(1e6f, 1e6f + 1); }
+            bool open = tresorSwing > 0.6f; land.Shut(r => r == Zurich.DoorShut, !open); land.Shut(r => r == Zurich.DoorSwung, open);
         }
 
         void DrillTick(Vector3 me, float dt)

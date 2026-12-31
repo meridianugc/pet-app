@@ -22,7 +22,7 @@ namespace PocketPet
         void LondonTick()
         {
             var land = Abroad.Here; bool here = land != null && land.Id == "london" && land.Built && land.Root != null; if (CabOn) CabTick(here);
-            if (!here) { if (shardLift != null) { Rooftops.Decks.Remove(shardLift.Floor); shardLift = null; } if (land == null || land.Id is not ("vienna" or "budapest" or "newyork")) EyeGone(); return; }
+            if (!here) { if (shardLift != null) { Rooftops.Decks.Remove(shardLift.Floor); shardLift = null; } if (land == null || land.Id is not ("vienna" or "budapest" or "newyork" or "dubai")) EyeGone(); return; }
             if (shardLift == null || shardLift.Cab == null)
             {
                 if (shardLift != null) Rooftops.Decks.Remove(shardLift.Floor); var go = new GameObject("Shard lift"); go.transform.SetParent(land.Root, false); London.LiftCab(go.transform);
@@ -47,8 +47,9 @@ namespace PocketPet
             new EyePlace { Land = "vienna", Hub = Vienna.Hub, R = Vienna.WheelR, Step = 24, W = 2.6f, D0 = -1.1f, D1 = 0.6f, First = "riesenrad", Told = "Once round, in a red wooden wagon from 1897. They still go up the way they did then: slowly.", Make = Vienna.Wheel },
             new EyePlace { Land = "budapest", Hub = Budapest.Hub, R = Vienna.WheelR, Step = 24, W = 2.6f, D0 = -1.1f, D1 = 0.6f, First = "budapesteye", Told = "Once round, over the roofs of Pest. The hill on the other side is Buda.", Make = r => Vienna.Wheel(r, Budapest.Hub, "#E9ECEE") },
             new EyePlace { Land = "newyork", Hub = NewYork.WheelHub, R = Vienna.WheelR, Step = 24, W = 2.6f, D0 = -1.1f, D1 = 0.6f, First = "wonderwheel", Told = "Once round, over the boardwalk. On a clear day you see the whole island.", Make = r => Vienna.Wheel(r, NewYork.WheelHub, "#C8322E") },
+            new EyePlace { Land = "dubai", Hub = Dubai.EyeHub, R = Vienna.WheelR, Step = 24, W = 2.6f, D0 = -1.1f, D1 = 0.6f, First = "dubaieye", Told = "Once round, over the marina. Look for the palm when you're at the top.", Make = r => Vienna.Wheel(r, Dubai.EyeHub, "#F4F6F7") },
         };
-        static EyePlace EyeHere => Abroad.Here != null && Abroad.Here.Id == "newyork" ? Eyes[3] : Abroad.Here != null && Abroad.Here.Id == "budapest" ? Eyes[2] : Abroad.Here != null && Abroad.Here.Id == "vienna" ? Eyes[1] : Eyes[0];
+        static EyePlace EyeHere => Abroad.Here != null && Abroad.Here.Id == "dubai" ? Eyes[4] : Abroad.Here != null && Abroad.Here.Id == "newyork" ? Eyes[3] : Abroad.Here != null && Abroad.Here.Id == "budapest" ? Eyes[2] : Abroad.Here != null && Abroad.Here.Id == "vienna" ? Eyes[1] : Eyes[0];
 
         void EyeGone() { if (eye == null) return; Rooftops.Decks.Remove(eye.Floor); eye = null; }
 
