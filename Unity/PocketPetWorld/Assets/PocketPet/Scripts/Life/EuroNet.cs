@@ -64,6 +64,7 @@ namespace PocketPet
             City("Porto", "Porto São Bento", "PORTO SÃO BENTO", "porto", "Portugal", -8.61f, 41.15f);
             City("Oslo", "Oslo Sentralstasjon", "OSLO S", "oslo", "Norway", 10.75f, 59.91f);
             City("Bergen", "Bergen stasjon", "BERGEN", "bergen", "Norway", 5.33f, 60.39f);
+            City("Helsinki", "Helsingin päärautatieasema", "HELSINKI", "helsinki", "Finland", 24.94f, 60.17f);
             City("Dubai", "Dubai", "DUBAI", "dubai", "Emirates", 55.27f, 25.2f);
             City("New York", "New York", "NEW YORK", "newyork", "USA", -73.98f, 40.75f);      // no trains to anywhere else: the rides are all underneath
             // The looks are named from A to B.
@@ -147,6 +148,7 @@ namespace PocketPet
             Run("Amsterdam", "Hamburg", 325, 66, "polder", "plain", "woods");
             Run("Copenhagen", "Berlin", 430, 66, "sound", "plain", "woods");
             Run("Stockholm", "Kiruna", 910, 118, "woods", "fells");      // the night train
+            Run("Kiruna", "Helsinki", 1010, 96, "fells", "woods", "coast");      // by Haparanda, where the tracks get wider: about 17 h with the night train down through Finland
         }
 
         /// Europe's rail map has no room for Japan: it gets a card of its own.

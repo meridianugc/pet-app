@@ -210,6 +210,15 @@ namespace PocketPet
             new EuroHome { Key = "undredal", Name = "Fjordbu", Land = "bergen", Where = "Undredal, under the Tongue", What = "Red farmhouse on the fjord with goats for neighbors", Price = 3100000, Style = "norwegian", No = 5,
                 About = "In winter the mountain keeps the sun for itself until the ninth of February. On that day the whole village eats buns outside, in coats, looking up.",
                 Buy = "I'll bring the buns.", Night = "A waterfall, and somewhere up the hill a bell on a goat...", Morning = "God morgen! There's a goat on the porch. She has a phone number. Nobody answers.", Dish = "Cook brown cheese stew", DishLine = "Reindeer, juniper, and a slice of the goat's own opinion.", Party = "Bonfire on the shore · $60", PartyLine = "Somebody came by parachute. They'd brought wine." },
+            new EuroHome { Key = "hkruununhaka", Name = "Kruununhaka 4", Land = "helsinki", Where = "Helsinki, one street behind the cathedral", What = "Senator's flat with tiled stoves and high white doors", Price = 9200000, Style = "finnish", No = 0,
+                About = "Six rooms in a row, so that from the front door you can see a person coming for a very long time. Finns consider this a luxury.",
+                Buy = "I'll sit at the far end.", Night = "The cathedral's bell, and then a silence with good manners...", Morning = "Hyvää huomenta! The light's coming in through six rooms, one after the other.", Dish = "Bake an oven pancake", DishLine = "One tray, one hour, strawberry jam. It stands up in the oven like it has something to say.", Party = "A dinner where nobody interrupts · $60", PartyLine = "The best silence you've ever heard. Everyone stayed until three." },
+            new EuroHome { Key = "heira", Name = "Eirankatu 7", Land = "helsinki", Where = "Helsinki, Eira, two streets from the sea", What = "Jugend tower flat with a round room", Price = 7800000, Style = "finnish", No = 1,
+                About = "Built in 1908 by an architect who disliked corners. The round room fits one chair, one lamp and one person who's reading.",
+                Buy = "I'll be that person.", Night = "Foghorn. The big ferry to Stockholm, turning round very slowly...", Morning = "Huomenta! Someone's already swum. You can tell by the wet footprints down the street.", Dish = "Make salmon soup", DishLine = "Don't boil it. Look at it warmly.", Party = "Crayfish and paper hats · $60", PartyLine = "There was singing. There was a song for each crayfish." },
+            new EuroHome { Key = "hmokki", Name = "Nuuksion mökki", Land = "helsinki", Where = "Nuuksio, on the lake", What = "Red cottage with a sauna on the water", Price = 2400000, Style = "finnish", No = 2,
+                About = "The nearest neighbor's eleven hundred meters away, and he's thinking of moving, because it's getting crowded.",
+                Buy = "I'll wave from here.", Night = "A loon out on the lake. Or two loons. Or the same one, regretting it...", Morning = "Huomenta! Mist on the water, coffee on the step, nobody anywhere.", Dish = "Smoke a perch", DishLine = "Alder chips, a tin box, twenty minutes. Don't open it. Don't. You opened it.", Party = "Midsummer bonfire · $60", PartyLine = "The sun went down, thought about it, and came back up." },
             new EuroHome { Key = "burj", Name = "Burj Khalifa, floor 108", Land = "dubai", Where = "Dubai, in the tallest building there is", What = "Corner residence above the clouds", Price = 62000000, Style = "dubai", No = 0,
                 About = "In summer the sun sets twice: once for the street, and once for you, four minutes later. On foggy mornings only eleven roofs stick out, and they're all lower than your kitchen.",
                 Buy = "I'll take the one above the weather.", Night = "The fountain, very small, very far down...", Morning = "Good morning! The clouds are doing the street today.", Dish = "Cook saffron rice with lamb", DishLine = "Seven spices. The eighth is patience.", Party = "Watch the second sunset · $60", PartyLine = "Everyone ran for the elevator to see it again. It worked." },
@@ -607,6 +616,39 @@ namespace PocketPet
                 {
                     new Dish { Name = "Salmon on rye with egg", Cost = 15, Minutes = 8, Gain = 42, Too = 14, Sit = true, Line = "It was in the fjord on Tuesday." },
                     new Dish { Name = "Cured salmon with mustard sauce", Cost = 18, Minutes = 10, Gain = 46, Too = 18, Sit = true, Line = "Two days under dill, sugar and salt, with a brick on top. The brick matters." },
+                },
+            },
+            ["finland"] = new Dictionary<string, Dish[]>
+            {
+                ["korvapuusti"] = new[]
+                {
+                    new Dish { Name = "Cinnamon bun called a slapped ear", Cost = 5, Minutes = 4, Gain = 28, Too = 20, Sit = false, Line = "Cardamom in the dough, sugar on top. It really does look like an ear that's been slapped.", Done = "The coffee refill was free. You nodded. Everyone understood." },
+                    new Dish { Name = "Filter coffee, very light", Cost = 3, Minutes = 4, Gain = 10, Too = 20, Sit = false, Line = "They drink more of this than anyone alive. It tastes like it was shown the bean." },
+                },
+                ["lohikeitto"] = new[]
+                {
+                    new Dish { Name = "Salmon soup", Cost = 16, Minutes = 12, Gain = 50, Too = 18, Sit = true, Line = "Cream, dill, potatoes, and a piece of rye bread so dark it absorbs the light.", Done = "You scraped the bowl. The cook saw, and almost smiled." },
+                    new Dish { Name = "Fried vendace, a whole paper cone", Cost = 12, Minutes = 8, Gain = 38, Too = 20, Sit = true, Line = "Tiny fish, rye flour, garlic sauce. You eat the heads. You do." },
+                },
+                ["makkara"] = new[]
+                {
+                    new Dish { Name = "Grilled sausage with strong mustard", Cost = 6, Minutes = 4, Gain = 32, Too = 18, Sit = false, Line = "It's a vegetable here. People say so with a straight face." },
+                    new Dish { Name = "Meat pie with everything, at midnight", Cost = 8, Minutes = 5, Gain = 46, Too = 14, Sit = false, Line = "Two sausages in a doughnut with cucumber mayonnaise. There are no witnesses." },
+                },
+                ["poro"] = new[]
+                {
+                    new Dish { Name = "Sautéed reindeer with mashed potatoes", Cost = 26, Minutes = 14, Gain = 60, Too = 16, Sit = true, Line = "Lingonberries on the side, sour, the way the winter likes it." },
+                    new Dish { Name = "Bear, in a very small tin", Cost = 38, Minutes = 6, Gain = 20, Too = 22, Sit = true, Line = "It costs more than the plate. It tastes like a decision." },
+                },
+                ["karjalanpiirakka"] = new[]
+                {
+                    new Dish { Name = "Karelian pasty with egg butter", Cost = 4, Minutes = 4, Gain = 28, Too = 18, Sit = false, Line = "Rye crust thin as a letter, rice inside, crimped by somebody's grandmother at five this morning." },
+                    new Dish { Name = "Blueberry pie with vanilla sauce", Cost = 7, Minutes = 6, Gain = 30, Too = 22, Sit = true, Line = "Picked in the woods, by hand. Anyone may. It's the law." },
+                },
+                ["salmiakki"] = new[]
+                {
+                    new Dish { Name = "A bag of salty licorice", Cost = 3, Minutes = 2, Gain = 4, Too = 12, Sit = false, Line = "It tastes like a tire that's been crying. The seller is watching your face. It's why they do this job.", Done = "You took another one. It's happening." },
+                    new Dish { Name = "Ice cream, salmiakki flavor", Cost = 5, Minutes = 4, Gain = 14, Too = 18, Sit = false, Line = "Grey. Honest about it." },
                 },
             },
             ["portugal"] = new Dictionary<string, Dish[]>

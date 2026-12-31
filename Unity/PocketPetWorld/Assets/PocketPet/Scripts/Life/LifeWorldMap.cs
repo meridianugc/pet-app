@@ -305,14 +305,16 @@ namespace PocketPet
             // Names go where there's room: the big cities first, small towns only as dots when it's crowded.
             var named = new List<Rect>(); var places = new List<EuroNet.Place>(near); places.Sort((a, b) => Weight(b).CompareTo(Weight(a)));
             int Weight(EuroNet.Place p) => (p.Land == Save.abroad ? 8 : 0) + (p.Land == trip ? 8 : 0) + (Nations.In(p.Land)?.Main == p.Land ? 4 : 0) + (Nations.PortOf(p.Land) != null ? 2 : 0);
+            foreach (var p in places) named.Add(new Rect(Spot(p.Map) - Vector2.one * 9, Vector2.one * 18));
             foreach (var p in places)
             {
                 var q = Spot(p.Map); string land = p.Land; bool here = land == Save.abroad; int own = EveryPlace.FindAll(o => o.Land == land && Owns(o)).Count; float r = here ? 30 : Nations.PortOf(land) != null ? 24 : 17;
                 var dot = Ui.Panel("Station", c, here ? Hud.Mint : own > 0 ? Hud.Gold : Color.white, true); dot.type = Image.Type.Simple; dot.raycastTarget = false; Ui.Place(dot.rectTransform, new Vector2(0, 1), Center, q, Vector2.one * r);
-                float wide = p.City.Length * 12.5f + 16; foreach (int e in new[] { 1, -1 })
+                float wide = p.City.Length * 12.5f + 8; foreach (int e in new[] { 1, -1, 2, -2 })
                 {
-                    var box = new Rect(e > 0 ? q.x + 16 : q.x - 16 - wide, q.y - 14, wide, 28); if (box.xMin < 4 || box.xMax > w - 4 || named.Exists(n => n.Overlaps(box))) continue; named.Add(box);
-                    var name = Ui.Label("City", c, p.City, 23, here ? Hud.Mint : Color.white, true, e > 0 ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight); name.raycastTarget = false; Ui.Place(name.rectTransform, new Vector2(0, 1), new Vector2(e > 0 ? 0 : 1, 0.5f), new Vector2(q.x + e * 18, q.y), new Vector2(wide + 30, 30)); break;
+                    // To the right, to the left, above, below: wherever it covers no other city.
+                    bool level = e is 1 or -1; var box = level ? new Rect(e > 0 ? q.x + 16 : q.x - 16 - wide, q.y - 13, wide, 26) : new Rect(q.x - wide / 2, e > 0 ? q.y + 12 : q.y - 38, wide, 26); if (box.xMin < 4 || box.xMax > w - 4 || named.Exists(n => n.Overlaps(box))) continue; named.Add(box);
+                    var name = Ui.Label("City", c, p.City, 23, here ? Hud.Mint : Color.white, true, level ? e > 0 ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight : TextAnchor.MiddleCenter); name.raycastTarget = false; Ui.Place(name.rectTransform, new Vector2(0, 1), new Vector2(level ? e > 0 ? 0 : 1 : 0.5f, 0.5f), level ? new Vector2(q.x + e * 18, q.y) : new Vector2(q.x, q.y + (e > 0 ? 25 : -25)), new Vector2(wide + 30, 30)); break;
                 }
                 var tap = Ui.Panel("Open " + p.City, c, new Color(1, 1, 1, 0.001f)); Ui.Place(tap.rectTransform, new Vector2(0, 1), Center, q, new Vector2(74, 56)); var go = tap.gameObject.AddComponent<Button>(); go.transition = Selectable.Transition.None; go.onClick.AddListener(() => OpenMap(land));
             }

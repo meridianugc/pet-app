@@ -25,6 +25,7 @@ namespace PocketPet
             new Nation { Id = "sweden", Name = "Sweden", Own = "Sverige", Main = "sweden", Air = "sweden", Flag = "x:#1F62A8,#FFCD1F", Fly = "NV", Hello = "Välkommen!", Paint = Jet.Nordvind },
             new Nation { Id = "denmark", Name = "Denmark", Own = "Danmark", Main = "copenhagen", Air = "sweden", Flag = "x:#C8102E,#FFFFFF", Fly = "NV", Hello = "Velkommen!", Paint = Jet.Nordvind },
             new Nation { Id = "norway", Name = "Norway", Own = "Norge", Main = "oslo", Air = "oslo", Flag = "x:#BA0C2F,#F4F4F0", Fly = "NL", Hello = "Velkommen til Norge!", Paint = Jet.Nordlys },
+            new Nation { Id = "finland", Name = "Finland", Own = "Suomi", Main = "helsinki", Air = "helsinki", Flag = "x:#F6F6F4,#0B3C8C", Fly = "SN", Hello = "Tervetuloa Suomeen!", Paint = Jet.Sinilintu },
             new Nation { Id = "france", Name = "France", Own = "France", Main = "paris", Air = "paris", Flag = "v:#1F3F8F,#FFFFFF,#E1343F", Fly = "HX", Hello = "Bienvenue !", Paint = Jet.Hexagone },
             new Nation { Id = "uk", Name = "United Kingdom", Own = "United Kingdom", Main = "london", Air = "london", Flag = "u:#1B2F6B,#FFFFFF,#C8102E", Fly = "AL", Hello = "Welcome!", Paint = Jet.Albion },
             new Nation { Id = "ireland", Name = "Ireland", Own = "Éire", Main = "dublin", Air = "dublin", Flag = "v:#169B62,#FFFFFF,#FF883E", Fly = "EM", Hello = "Fáilte!", Paint = Jet.Shamrock },
@@ -191,6 +192,13 @@ namespace PocketPet
                 Departures = "AVGANG", Arrivals = "ANKOMST", Gates = "UTGANGER", Security = "SIKKERHETSKONTROLL", Passport = "PASSKONTROLL", Baggage = "BAGASJE", Exit = "UTGANG",
                 Coffee = "Kaffe Regn", Food = "Fiskesuppe", Bar = "Bar Bryggen", Duty = "Tørrfisk & Ull", Lounge = "Fjord Salong",
                 OutsideA = Jet.Nordlys, OutsideB = Jet.Nordvind,
+            } },
+            new Port { Land = "helsinki", Name = "Helsinki-Vantaa", Code = "HEL", Style = new Workplace.AirStyle
+            {
+                Name = "HELSINKI-VANTAA", Code = "HEL", Floor = "#A8A49C", Accent = "#0B3C8C", Accent2 = "#2A2E32", Wall = "#F2F1EC",
+                Departures = "LÄHTEVÄT", Arrivals = "SAAPUVAT", Gates = "PORTIT", Security = "TURVATARKASTUS", Passport = "PASSINTARKASTUS", Baggage = "MATKATAVARAT", Exit = "ULOS",
+                Coffee = "Kahvila Aalto", Food = "Lohikeitto & Leipä", Bar = "Baari Hiljaisuus", Duty = "Salmiakki & Lasi", Lounge = "Sauna Salonki",
+                OutsideA = Jet.Sinilintu, OutsideB = Jet.Nordvind,
             } },
             new Port { Land = "dubai", Name = "Dubai International", Code = "DXB", Style = new Workplace.AirStyle
             {
