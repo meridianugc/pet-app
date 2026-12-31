@@ -1,0 +1,16 @@
+At launch: Together: Together matches (1.2 of 255, 0.3% of dots far off), up in one step DIFFERS (21.9 of 255, spots 5.4, 16.0% of dots far off)
+street full-again: 0.89 of 255 from full, 1.75% of dots over 8 off
+street half: 1.26 of 255 from full, 2.99% of dots over 8 off
+street none: 3.34 of 255 from full, 9.88% of dots over 8 off
+walls full-again: 1.35 of 255 from full, 2.70% of dots over 8 off
+walls half: 1.92 of 255 from full, 5.04% of dots over 8 off
+walls none: 5.26 of 255 from full, 20.49% of dots over 8 off
+home full-again: 0.86 of 255 from full, 1.50% of dots over 8 off
+home half: 1.17 of 255 from full, 2.59% of dots over 8 off
+home none: 3.11 of 255 from full, 9.36% of dots over 8 off
+home-back full-again: 1.24 of 255 from full, 0.63% of dots over 8 off
+home-back half: 1.39 of 255 from full, 1.08% of dots over 8 off
+home-back none: 10.06 of 255 from full, 53.96% of dots over 8 off
+shore full-again: 0.11 of 255 from full, 0.10% of dots over 8 off
+shore half: 0.17 of 255 from full, 0.23% of dots over 8 off
+shore none: 1.52 of 255 from full, 2.68% of dots over 8 off

@@ -175,6 +175,8 @@ namespace PocketPet
                         if (local.z > 0) c.frontWheels.Add(t);
                     }
                 }
+                // It was set down on its lowest part. If that's a bolt-on under the tires, the wheels hang in the air: lower it onto them.
+                float gap = spec.Bike ? 0 : c.WheelsOver(); if (gap > 0.004f && gap < 0.4f) { pivot.position -= c.Body.up * gap; c.Raised = gap; }
                 foreach (var r in m.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             }
             else
@@ -224,6 +226,15 @@ namespace PocketPet
             All.Add(c);
             return c;
         }
+
+        /// How high the lowest wheel is over the ground the car stands on (its own floor, so a slope counts as ground too).
+        public float WheelsOver()
+        {
+            float low = float.MaxValue; foreach (var w in Wheels) if (w != null) low = Mathf.Min(low, Catalog.LocalBounds(transform, w).min.y);
+            return low == float.MaxValue ? 0 : low;
+        }
+        /// How far the wheels hung in the air before Spawn lowered the car onto them.
+        public float Raised { get; private set; }
 
         void OnDestroy() { All.Remove(this); }
 

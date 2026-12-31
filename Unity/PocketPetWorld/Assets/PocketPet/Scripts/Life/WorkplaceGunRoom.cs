@@ -411,7 +411,7 @@ namespace PocketPet
             TunnelDoorShut.transform.SetParent(g.transform, false);
             Shapes.Box(TunnelDoorShut.transform, V(-0.05f, 1.2f, 0), V(0.08f, 2.3f, 2.3f), Shapes.Mat(Shapes.Hex("#5C6370"), 0.7f), "Shutter");
             for (int k = 0; k < 7; k++) Shapes.Box(TunnelDoorShut.transform, V(-0.1f, 0.25f + k * 0.3f, 0), V(0.03f, 0.04f, 2.2f), steel, "Rib");
-            Town.Sign(P(W - 0.04f, 2.85f, TunnelZ), 270, "TUNNEL  ·  ARMORY", "#5A1F22", 2.4f, 0.32f, root);
+            Town.Sign(P(W - 0.1f, 2.85f, TunnelZ), 270, "TUNNEL  ·  ARMORY", "#5A1F22", 2.4f, 0.32f, root);
             var c = g.AddComponent<BoxCollider>(); c.center = V(-0.2f, 1.2f, 0); c.size = V(0.6f, 2.4f, 2.6f);
             TunnelDoor = MakeThing(g, "tunnel", "Tunnel door", V(W - 1.4f, 0, TunnelZ), 90);
         }

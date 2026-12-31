@@ -7,7 +7,7 @@ PASS  level 1: 2502 squares to walk on, 792 edges, 0 blocked with nothing there
 PASS  got to level 2
 PASS  level 2: 3734 squares to walk on, 898 edges, 0 blocked with nothing there
 PASS  got to level 3
-PASS  level 3: 2146 squares to walk on, 1030 edges, 0 blocked with nothing there
+PASS  level 3: 2146 squares to walk on, 932 edges, 0 blocked with nothing there
 PASS  got to level 5
 PASS  level 5: 1410 squares to walk on, 518 edges, 0 blocked with nothing there
 PASS  got to level 6
@@ -27,7 +27,7 @@ PASS  club: 424 squares to walk on, 178 edges, 0 blocked with nothing there
 PASS  bowling: 424 squares to walk on, 224 edges, 0 blocked with nothing there
 PASS  lounge: 273 squares to walk on, 176 edges, 0 blocked with nothing there
 PASS  cottage: 166 squares to walk on, 130 edges, 0 blocked with nothing there
-PASS  vault: 194 squares to walk on, 82 edges, 0 blocked with nothing there
+PASS  vault: 197 squares to walk on, 84 edges, 0 blocked with nothing there
 PASS  hideout: 226 squares to walk on, 106 edges, 0 blocked with nothing there
 PASS  home villa: 234 squares to walk on, 202 edges, 0 blocked with nothing there
 PASS  home beach0: 234 squares to walk on, 202 edges, 0 blocked with nothing there
@@ -54,6 +54,7 @@ PASS  home sweden2: 234 squares to walk on, 202 edges, 0 blocked with nothing th
 PASS  home sweden3: 234 squares to walk on, 202 edges, 0 blocked with nothing there
 PASS  home sweden4: 234 squares to walk on, 202 edges, 0 blocked with nothing there
 PASS  home sweden5: 234 squares to walk on, 202 edges, 0 blocked with nothing there
+PASS  home west0: 234 squares to walk on, 202 edges, 0 blocked with nothing there
 PASS  business bank: 191 squares to walk on, 116 edges, 0 blocked with nothing there
 PASS  business logistics: 188 squares to walk on, 132 edges, 0 blocked with nothing there
 PASS  business lumen: 188 squares to walk on, 132 edges, 0 blocked with nothing there
@@ -109,7 +110,7 @@ PASS  business cinema: 129 squares to walk on, 98 edges, 0 blocked with nothing 
 PASS  business yachts: 198 squares to walk on, 104 edges, 0 blocked with nothing there
 PASS  business harborfish: 187 squares to walk on, 120 edges, 0 blocked with nothing there
 PASS  business reeldeal: 205 squares to walk on, 88 edges, 0 blocked with nothing there
-PASS  shop carwash: 86 squares to walk on, 90 edges, 0 blocked with nothing there
+PASS  shop carwash: 89 squares to walk on, 90 edges, 0 blocked with nothing there
 PASS  shop laundromat: 174 squares to walk on, 124 edges, 0 blocked with nothing there
 PASS  shop drycleaners: 170 squares to walk on, 138 edges, 0 blocked with nothing there
 PASS  shop diner: 171 squares to walk on, 116 edges, 0 blocked with nothing there
@@ -136,5 +137,5 @@ PASS  tower 2 floor 9: 389 squares to walk on, 320 edges, 0 blocked with nothing
 PASS  tower 2 floor 14: 384 squares to walk on, 320 edges, 0 blocked with nothing there
 PASS  tower 2 floor 20: 356 squares to walk on, 362 edges, 0 blocked with nothing there
 PASS  tower 2 floor 25: 430 squares to walk on, 184 edges, 0 blocked with nothing there
-130 rooms
+131 rooms
 ALL PASS

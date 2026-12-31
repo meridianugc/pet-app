@@ -9,7 +9,7 @@ namespace PocketPet
     /// lying over it can't pass.
     public partial class Life
     {
-        internal static bool ThumbWatch; float thumbAt; readonly HashSet<string> thumbSaid = new HashSet<string>(); readonly List<RaycastResult> thumbHits = new List<RaycastResult>();
+        internal static bool ThumbWatch; float thumbAt; readonly HashSet<string> thumbSaid = new HashSet<string>(); readonly Dictionary<string, float> thumbOnce = new Dictionary<string, float>(); readonly List<RaycastResult> thumbHits = new List<RaycastResult>();
 
         static Vector2 ThumbSpot(RectTransform r) => RectTransformUtility.WorldToScreenPoint(null, r.TransformPoint(r.rect.center));
         /// What a finger would touch in the middle of this button, or null when it's the button itself.
@@ -31,7 +31,12 @@ namespace PocketPet
         void ThumbTick()
         {
             if (!ThumbWatch || Time.unscaledTime < thumbAt || Hud.Busy || Hud.Covered || curtain != null && curtain.gameObject.activeInHierarchy && curtain.color.a > 0.05f) return; thumbAt = Time.unscaledTime + 0.5f; if (!(InMine || workOn || StoryOn || WingsOn || suitOn)) return;
-            foreach (var b in Hud.Safe.GetComponentsInChildren<Selectable>(false)) { var img = b.targetGraphic as Image; if (img == null || !img.raycastTarget || !b.IsInteractable()) continue; var bad = ThumbBlocked(img); if (bad != null && thumbSaid.Add(img.name + bad)) Debug.LogError("Button \"" + img.name + "\" is covered by " + bad + " at \"" + (chipText != null ? chipText.text : "") + "\""); }
+            foreach (var b in Hud.Safe.GetComponentsInChildren<Selectable>(false))
+            {
+                var img = b.targetGraphic as Image; if (img == null || !img.raycastTarget || !b.IsInteractable()) continue; var bad = ThumbBlocked(img); if (bad == null) { thumbOnce.Remove(img.name); continue; }
+                // Something passing by is all right. Something that stays there is not.
+                if (!thumbOnce.TryGetValue(img.name, out float since)) { thumbOnce[img.name] = Time.unscaledTime; continue; } if (Time.unscaledTime - since > 1.4f && thumbSaid.Add(img.name + bad)) Debug.LogError("Button \"" + img.name + "\" is covered by " + bad + " at \"" + (chipText != null ? chipText.text : "") + "\"");
+            }
         }
     }
 }
