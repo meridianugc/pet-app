@@ -55,7 +55,7 @@ namespace PocketPet
 
         void OpenChute()
         {
-            if (chuteOpen || !flyBail || chuteMan == null) return; chuteOpen = true; chuteSwing = 34; On(chuteButton.gameObject, false);
+            if (chuteOpen || !flyBail && drop != Dive.Falling || chuteMan == null) return; chuteOpen = true; chuteSwing = 34; On(chuteButton.gameObject, false);
             chuteWing = new GameObject("Parachute").transform; chuteWing.SetParent(chuteMan.transform, false); var look = new Material(Shapes.Mat(Shapes.Hex("#E8542A"), 0.25f));
             chuteWing.gameObject.AddComponent<MeshFilter>().sharedMesh = canopy; chuteWing.gameObject.AddComponent<MeshRenderer>().material = look; var strings = new GameObject("Lines"); strings.transform.SetParent(chuteWing, false); strings.AddComponent<MeshFilter>().sharedMesh = canopyLines; strings.AddComponent<MeshRenderer>().sharedMaterial = FM("#E9E6DC", 0.1f);
             chuteWing.localScale = new Vector3(0.08f, 0.9f, 0.3f); PlayClip(CarSound.Any("thud"), 0.6f); Haptics.Hit(0.9f); flyShake = 0.7f;

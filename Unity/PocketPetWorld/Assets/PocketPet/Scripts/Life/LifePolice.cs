@@ -69,7 +69,7 @@ namespace PocketPet
         void PoliceTick(float dt)
         {
             if (Town == null) return;
-            HQTick(dt);
+            HQTick(dt); if (OnContract) Save.wanted = 0;
             if (Save.wanted <= 0) { seenFor = 0; ClearRoadblock(); HeliTick(dt, false); return; }
 
             // Backup: a long chase where they keep seeing you climbs to 3 stars.

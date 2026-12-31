@@ -14,7 +14,7 @@ namespace PocketPet
         Vector3 aimPoint;
         Foe helpFoe;
 
-        bool Aiming => gunOut && !knifeOut && !HandsBusy && (aimHeld || aimOn || LowShot) && rollLeft <= 0 && vaultAt < 0;
+        bool Aiming => gunOut && !knifeOut && !HandsBusy && (aimHeld || aimOn || LowShot) && plateUntil <= 0 && rollLeft <= 0 && vaultAt < 0;
         /// Down behind something or crouched, Fire alone brings the gun up to your eye: nobody shoots blind from there.
         bool LowShot => (crouched || inCover) && (firing || shotOwed || Time.time - firedAt < 0.7f) && !rangeOn;
         bool shotOwed; float shotOwedAt;
@@ -76,12 +76,13 @@ namespace PocketPet
             }
             else FightMap.Stop();
 
-            StanceTick(dt, on);
+            StanceTick(dt, on); LeanTick(dt);
             bloom = Mathf.MoveTowards(bloom, 0, dt * (Aiming ? 5.5f : 4));
             lockFoe = helpFoe = null; lockTarget = -1; aimOnFoe = false;
             You.AimYaw = null; Rig.HoldOn = null;
             You.Cap = !on ? crouched ? 1.9f : 99 : Aiming ? (crouched ? 1.8f : 2.1f) : crouched ? 2.5f : 99;
             if (dragging != null) You.Cap = Mathf.Min(You.Cap, 1.15f);
+            if (lakeCap < 99) You.Cap = Mathf.Min(You.Cap, lakeCap);
             if (yourLimp > 0) You.Cap = Mathf.Min(You.Cap, Mathf.Lerp(3.6f, 1.5f, Mathf.Clamp01(yourLimp / 5)));
             var pose = GunPose.On(You.Look);
             pose.Strafe = on && Shooty && !inCover;
@@ -116,6 +117,7 @@ namespace PocketPet
                 for (int i = 0; i < ShopIn.Targets.Count; i++) if (TargetRay(i, from, dir, far, out float at)) { far = at; lockTarget = i; aimOnFoe = true; }
                 aimPoint = from + dir * far;
             }
+            if (pops.Count > 0 && PopRay(from, dir, far, out float atPop, out var popNow, out _)) { aimPoint = from + dir * atPop; aimOnFoe = !popNow.Host; lockFoe = null; }
             if (!rangeOn) Rig.HoldOn = aimPoint;
             Help(cam, dt);
             if (Shooty && !(inCover && !Aiming)) You.AimYaw = Quaternion.LookRotation(Flat(aimPoint - YouAt) + dir * 1e-3f).eulerAngles.y;
@@ -123,9 +125,9 @@ namespace PocketPet
             if (heldGun != null)
             {
                 var hold = heldGun.GetComponent<GunHold>();
-                hold.Mount(rangeOn || OwnGlass(GunNow) ? 1 : GunGlass);
+                hold.Mount(rangeOn || OwnGlass(GunNow) && !BareTop ? 1 : GunGlass);
                 hold.Raise = Shooty && rollLeft <= 0 && vaultAt < 0 ? 1 : 0;
-                hold.Reload = reloadUntil > 0 ? Mathf.Clamp(1 - (reloadUntil - Time.time) / Arms.ReloadTime(GunNow), 0.01f, 1) : 0;
+                hold.Reload = reloadUntil > 0 ? Mathf.Clamp(1 - (reloadUntil - Time.time) / ReloadOf(GunNow), 0.01f, 1) : 0; float slip = Plating ? Mathf.Clamp(1 - (plateUntil - Time.time) / PlateSeconds, 0.01f, 0.99f) : 0; if (slip > 0) { hold.Reload = slip; magOut = true; }
                 var g = YouAt + Vector3.up * GunHeight;
                 var to = aimPoint - g;
                 hold.Pitch = Shooty ? Mathf.Clamp(-Mathf.Atan2(to.y, Mathf.Max(0.5f, Flat(to).magnitude)) * Mathf.Rad2Deg, -45, 40) : 0;
@@ -150,7 +152,9 @@ namespace PocketPet
         float GunHeight => Mathf.Max(0.45f, (Rig.Eyes ? 1.54f : 1.42f) - crouchNow * 0.52f) + (FightMap.On ? FightMap.Ground - YouAt.y : 0);
 
         /// Where your bullets start. Through your own eyes that's the eye itself, so whatever the crosshair can see, you can hit.
-        Vector3 ShotStart => Rig.Eyes ? Rig.Cam.transform.position + Rig.Cam.transform.forward * 0.2f : YouAt + Vector3.up * GunHeight;
+        /// The rifle with its own scope taken off at the bench takes a new one like any other.
+        bool BareTop => Arms.Guns[GunNow].Key == "m4a1" && GunKit.Of(Save, GunNow) != GunKit.AsItCame(GunNow);
+        Vector3 ShotStart => Rig.Eyes ? Rig.Cam.transform.position + Rig.Cam.transform.forward * 0.2f : YouAt + Vector3.up * GunHeight + LeanOff;
 
         /// Your own cover lets your bullets out: over the top of something low, or past the end of a wall you're leaning round.
         bool OverCover => inCover && (cover.Low || Mathf.Abs(peek) > 0.2f);
@@ -175,7 +179,7 @@ namespace PocketPet
                 if (f != null && FightMap.On && !FightMap.Clear(ShotStart, p)) return;
                 best = a; at = p; helpFoe = f; vel = v;
             }
-            float range = Arms.Guns[Mathf.Max(0, GunNow)].Range * 1.8f;
+            float range = MyGun(Mathf.Max(0, GunNow)).Range * 1.8f;
             if (rangeOn) { for (int i = 0; i < ShopIn.Targets.Count; i++) if (targetUp[i] > 0.8f && targetLeft[i] > 0) Look(ShopIn.Targets[i].TransformPoint(new Vector3(0, 1.15f, 0)), null, Vector3.zero); }
             else foreach (var f in foes)
             {
@@ -184,6 +188,7 @@ namespace PocketPet
                 Look(b.Chest, f, Vector3.zero);
                 if (Aiming) Look(b.Head, f, Vector3.zero);      // aim high and it helps you high
             }
+            foreach (var p in pops) if (p.Want && !p.Host && p.Up > 0.75f) Look(p.Board.TransformPoint(new Vector3(0, 1.22f, 0)), null, Vector3.zero);
             if (best >= reach) return;
             float near = 1 - best / reach;
             Rig.LookScale = Mathf.Lerp(1, help == 1 ? 0.6f : 0.42f, near);
@@ -207,9 +212,9 @@ namespace PocketPet
         float Spread(Arms.Gun gun)
         {
             float loose = 1 - gun.Accuracy, steady = 1 - AimLevel * 0.03f;
-            float s = Aiming ? 0.12f + loose * 1.3f : 1.1f + loose * 4.2f;
+            float s = Aiming ? (0.12f + loose * 1.3f) * gun.Aimed : (1.1f + loose * 4.2f) * gun.Hip;
             if (gun.Type == Arms.SniperRifle && !Aiming) s += 3;
-            if (You.Moving && !inCover) s += Aiming ? 0.55f : 1.3f;
+            if (You.Moving && !inCover) s += (Aiming ? 0.55f : 1.3f) * (RoleIs(Pointman) ? 0.4f : 1); if (Aiming && RoleIs(Marksman)) s *= 0.6f;
             if (crouched || inCover) s *= 0.7f;
             if (Scoped) s *= 0.5f;                                 // steadied against the glass
             if (Deployed && Save.armyMedals != null && Save.armyMedals.Contains("Silver Star")) s *= 0.8f;
@@ -246,7 +251,7 @@ namespace PocketPet
             float cone = Spread(gun);
             lastShotFrom = start; lastShotPower = GorePower(gun);
             int pellets = gun.Type == Arms.Shotgun ? 8 : 1;
-            struck.Clear(); shotPasserby = null;
+            struck.Clear(); popStruck.Clear(); shotPasserby = null;
             Vector3 end = start + line * 60; int target = -1;
             for (int i = 0; i < pellets; i++)
             {
@@ -264,7 +269,7 @@ namespace PocketPet
             }
             shotOwed = false;
             var k = Kick(gun);
-            float calm = (crouched || inCover ? 0.7f : 1) * (1 - AimLevel * 0.03f) / Mathf.Sqrt(Rig.Zoom);
+            float calm = (crouched || inCover ? gun.Legs ? 0.3f : 0.75f : 1) * (1 - AimLevel * 0.03f) * gun.KickBy / Mathf.Sqrt(Rig.Zoom) * (RoleIs(Gunner) && gun.Type == Arms.Lmg ? 0.5f : RoleIs(Marksman) && Aiming ? 0.7f : 1);
             Rig.KickBy(k.up * calm, Random.Range(-1f, 1f) * k.side * calm);
             bloom = Mathf.Min(3.2f, bloom + k.grow * calm);
 
@@ -278,6 +283,7 @@ namespace PocketPet
                 hitShownAt = Time.unscaledTime; hitKill = !kv.Key.Active;
             }
             if (HitPasserby(gun)) { any = true; hitShownAt = Time.unscaledTime; hitKill = true; }
+            if (PopsHit()) { any = true; hitShownAt = Time.unscaledTime; hitKill = true; }
             if (any) TrainAim(3);
             if (target >= 0) { HitTarget(target, end); hitShownAt = Time.unscaledTime; hitKill = false; }
             quietShot = false;
@@ -338,8 +344,9 @@ namespace PocketPet
                     {
                         if (!f.Alive) continue;
                         if (BodyParts.Of(f.Body).Ray(from, d, far, out float at, out var p)) { far = at; foe = f; part = p; }
-                        else if (f.Phase != 0 && Near(from, d, far, f.Pos + Vector3.up) < 1.1f) f.Pinned = Time.time;      // that was close: heads down
+                        else if (f.Phase != 0 && Near(from, d, far, f.Pos + Vector3.up) < (RoleIs(Gunner) ? 2 : 1.1f)) f.Pinned = Time.time;      // that was close: heads down
                     }
+                    if (pops.Count > 0 && PopRay(from, d, far, out float atPop, out var pop, out var onHead)) { popStruck.Add((pop, from + d * atPop, onHead)); return from + d * atPop; }
                     if (!rangeOn && PasserbyRay(from, d, far, out float at3, out var who)) { far = at3; foe = null; shotPasserby = who; shotPasserbyAt = from + d * far; shotPasserbyDir = d; return shotPasserbyAt; }
                     if (rangeOn && ShopIn != null) for (int i = 0; i < ShopIn.Targets.Count; i++) if (TargetRay(i, from, d, far, out float at)) { far = at; target = i; }
                 }
@@ -434,7 +441,7 @@ namespace PocketPet
             var goal = b.Chest;
             if (FightMap.On && !FightMap.Clear(start, goal) && FightMap.Clear(start, b.Head)) goal = b.Head;
             float err = 1.5f + StyleErr(f) + (1 - gun.Accuracy) * 2.2f - AimLevel * 0.05f + (You.Moving && ally == null ? 0.9f : 0) + (f.Phase == 0 ? 1.4f : 0) + (Time.time - f.Seen < 0.5f ? 1.2f : 0) + (d < 6 ? 1.5f : 0) + (f.ArmHurt >= 0 ? 2.4f : 0) + (f.LegHurt >= 0 ? 0.6f : 0);
-            if ((rollLeft > 0 || Sliding) && ally == null) err += 3;
+            if ((rollLeft > 0 || Sliding) && ally == null) err += 3; if (ally == null) err += NightMiss(d);
             lastShotFrom = start; lastShotPower = GorePower(gun);
             int pellets = gun.Type == Arms.Shotgun ? 4 : 1, none = -1;
             var end = goal;

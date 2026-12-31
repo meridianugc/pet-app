@@ -301,7 +301,7 @@ namespace PocketPet
             Round(new Color(0.05f, 0.07f, 0.12f, 0.7f), true); Round(new Color(0.05f, 0.07f, 0.12f, 0.7f), false);
             healthArc = Round(Shapes.Hex("#3DDC97"), true); armorArc = Round(Shapes.Hex("#5AA9FF"), false);
             var frame = Ui.Panel("Minimap", mapCorner, Shapes.Hex("#6E9C66"), true);
-            frame.type = Image.Type.Simple;
+            frame.type = Image.Type.Simple; mapFrame = frame;
             Ui.Place(frame.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(184, 184));
             frame.gameObject.AddComponent<Mask>().showMaskGraphic = true;
             var mapPress = frame.gameObject.AddComponent<HudPress>(); mapPress.Tap = () => MapPressed?.Invoke(); mapPress.Hold = () => MapHeld?.Invoke();
