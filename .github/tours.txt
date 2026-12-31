@@ -1,6 +1,4 @@
-weststeps
-westmem
-wallscanwest4
-wallscanwest5
-wallscanwest6
-# [alongside] steps, memory, walls after the detail
+westla
+westlook
+westlife
+# [alongside] whole hills, seated people, desert plant
