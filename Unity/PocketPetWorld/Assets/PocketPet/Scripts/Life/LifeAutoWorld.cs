@@ -49,6 +49,7 @@ namespace PocketPet
             if (Town == null || worldRoot == null) return;
             var at = InCar && MyCar != null ? MyCar.transform.position : You.transform.position; var H = Town.WorldHall;
             float far = Abroad.Here != null || Inside ? 9999 : Mathf.Max(Mathf.Abs(at.x - H.center.x) - H.width / 2, Mathf.Abs(at.z - H.center.y) - H.height / 2);
+            Town.WorldBlinds(Rig.Cam.transform.position);
             if (far > 240) { if (worldOut > 0 || worldHost != null || worldLoad != null) ClearWorld(); return; }
             WorldSolids(); WireWorldLift();
 
@@ -379,6 +380,9 @@ namespace PocketPet
             Hud.CloseModal(); You.ResetAll(); if (InCar) ExitCar(); Save.minute = 13 * 60; Save.money = 9000000; Save.day = 9; if (!Save.carClaimed) { ClaimCar(); Hud.CloseModal(); }
             Rig.Bounds = Town.CamBounds; Rig.MaxDistanceOverride = 320;
             IEnumerator Settle(float most) { float until = Time.realtimeSinceStartup + most; yield return null; yield return null; int calm = 0; while (Time.realtimeSinceStartup < until && calm < 12) { calm = worldLoad == null && Town.WorldPlace.Up ? calm + 1 : 0; yield return null; } }
+            // What one drawn picture costs from where the camera stands. The limit inside a hall is 3.0 M triangles and 5,000 draws.
+            using var drawn = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count"); using var corners = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
+            IEnumerator Count(string what) { bool was = Rig.Cam.enabled; Rig.Cam.enabled = false; for (int i = 0; i < 240; i++) yield return null; Rig.Cam.enabled = true; for (int i = 0; i < 5; i++) yield return null; long d = drawn.LastValue, c = corners.LastValue; Rig.Cam.enabled = was; Note($"{(d > 0 && c > 0 && d <= 5000 && c <= 3000000 ? "ok   " : "OVER ")} {what}: draws {d}, triangles {c / 1000}k, {Town.WorldHidden} pieces of town not drawn"); }
             Note("before: " + PerfLog.UsedGb.ToString("0.000") + " GB, vehicles " + Car.BrandCount);
             You.Place(new Vector3(-188, 0, 48), 270); yield return Settle(40); Note("lobby up: " + PerfLog.UsedGb.ToString("0.000") + " GB, out " + worldOut);
 
@@ -401,14 +405,14 @@ namespace PocketPet
             Cam(new Vector3(-196, 4, 48), 270, 7, 46); yield return snap("2902-front", 1);
             Cam(new Vector3(-240, 2, 14), 20, 8, 26); yield return snap("2903-rocks", 1);
             Eye(-184, 40, 285, -4); yield return snap("2904-front-on-foot", 1);
-            Eye(-199, 48, 270); yield return Settle(30); yield return snap("2905-lobby", 1); Eye(-199, 46, 318); yield return snap("2906-turntable", 1); Eye(-201, 44, 232); yield return snap("2907-desk", 1);
+            Eye(-199, 48, 270); yield return Settle(30); yield return snap("2905-lobby", 1); yield return Count("lobby"); Eye(-199, 46, 318); yield return snap("2906-turntable", 1); Eye(-201, 44, 232); yield return snap("2907-desk", 1);
             foreach (var h in Town.BrandHalls)
             {
                 var p = h.At(0, 0, -3.2f); Eye(p.x, p.z, h.Side > 0 ? 0 : 180, 1); yield return Settle(40); string tag = (2910 + Array.IndexOf(Town.BrandHalls, h) * 3).ToString();
-                yield return snap(tag + "-hall-" + h.Name.ToLowerInvariant().Replace(" ", "").Replace("+", "-"), 1); p = h.At(-2.6f, 0, 1); Eye(p.x, p.z, h.Side > 0 ? 38 : 142, 6); yield return snap(tag + "a-stand", 0.6f); p = h.At(2.4f, 0, 14.6f); Eye(p.x, p.z, h.Side > 0 ? 200 : 340, 3); yield return snap(tag + "b-looking-out", 0.6f);
+                yield return snap(tag + "-hall-" + h.Name.ToLowerInvariant().Replace(" ", "").Replace("+", "-"), 1); yield return Count(h.Name + " from the door"); p = h.At(-2.6f, 0, 1); Eye(p.x, p.z, h.Side > 0 ? 38 : 142, 6); yield return snap(tag + "a-stand", 0.6f); yield return Count(h.Name + " at a stand"); p = h.At(2.4f, 0, 14.6f); Eye(p.x, p.z, h.Side > 0 ? 200 : 340, 3); yield return snap(tag + "b-looking-out", 0.6f); yield return Count(h.Name + " looking out");
                 Note(h.Name + ": " + PerfLog.UsedGb.ToString("0.000") + " GB, out " + worldOut + ", showing " + worldCars.FindAll(w => w.Hall == h && w.C != null).Count + " of " + h.Kits.Length);
             }
-            Eye(-222, 48, 270, 0); yield return Settle(30); yield return snap("2950-concourse", 1); Eye(-332, 47, 90, 0); yield return Settle(30); yield return snap("2951-concourse-back", 1);
+            Eye(-222, 48, 270, 0); yield return Settle(30); yield return snap("2950-concourse", 1); yield return Count("concourse"); Eye(-332, 47, 90, 0); yield return Settle(30); yield return snap("2951-concourse-back", 1); yield return Count("concourse from the back");
             Cam(new Vector3(-262, 0, 48), 0, 62, 70); yield return snap("2952-from-above", 1);
             Eye(-203, 48, 270); yield return Settle(30); OpenWorldBrands(); yield return snap("2953-brands", 1); Hud.CloseModal(); OpenWorldBrand(Town.BrandHalls[2]); yield return snap("2954-jeep", 0.6f); Hud.CloseModal(); OpenWorldBrand(Town.BrandHalls[3]); yield return snap("2955-ram", 0.6f); Hud.CloseModal();
             int raptor = BrandIndex("bl-raptorr"); OpenWorldCar(raptor); for (float t = 0; t < 20 && worldStage == null; t += Time.unscaledDeltaTime) yield return null; yield return snap("2956-turntable", 1);
