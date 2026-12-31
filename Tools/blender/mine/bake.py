@@ -1,4 +1,4 @@
-"""Lights the mine once, for good, by its own lamps, and writes it for the game: python3 bake.py <out folder> <tiles folder> [quick]
+"""Lights the mine once, for good, by its own lamps, and writes it for the game: python3 bake.py <out folder> <tiles folder> [quick] [climb]
 
 The floor gets its light in one picture (map.png). Everything else carries it at its corners, with the way most of it
 comes from packed beside the position, so bumps and wet salt catch the lamp that's really there. people.bytes says how
@@ -8,8 +8,11 @@ from multiprocessing import Pool
 import embreex.rtcore_scene as rs, embreex.mesh_construction as mc
 from scipy import ndimage
 from PIL import Image
-import geo
+place = 'climb' if 'climb' in sys.argv else 'mine'
+if place == 'climb': import climb as geo
+else: import geo
 from geo import MATS, TILE, W, D
+rise = getattr(geo, 'rise', lambda x, y: np.zeros(np.shape(x)))      # how high the floor is, where it isn't flat
 out, tiles = sys.argv[1:3]; quick = 'quick' in sys.argv; RAYS = 24 if quick else 96; SOFT = 3 if quick else 12; SIZE = 1024 if quick else 2048; AMAX = 4.0; EXPO = .30
 lin = lambda c: np.where(c > .04045, ((c + .055) / 1.055) ** 2.4, c / 12.92); enc = lambda c: np.where(c > .0031308, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055, c * 12.92); lum = lambda c: c @ np.array([.2126, .7152, .0722])
 AIM = dict(plaster=.46, concrete=.33, brick=.13, road=.15, dirt=.21, metal=.17, wood=.16, cloth=.22, salt=.46, saltfloor=.27, glow=1, timber=.17)
@@ -60,7 +63,7 @@ for turn in range(2 if quick else 3):
 vi = np.flatnonzero(~isMap); VT = T[vi]; mid = VT.mean(1, keepdims=True); d = mid - VT; l = np.linalg.norm(d, axis=2, keepdims=True); VP = VT + d * np.minimum(.4, .06 / np.maximum(l, 1e-6)); VN = N[vi] * .7 + FN[vi][:, None] * .3; VN /= np.linalg.norm(VN, axis=2)[..., None]
 row = np.concatenate([np.round(VT.reshape(-1, 3) * 500), np.round(N[vi].reshape(-1, 3) * 20)], 1).astype(np.int32); _, first, back = np.unique(row, axis=0, return_index=True, return_inverse=True); back = back.ravel(); VA, VW = run(VP.reshape(-1, 3)[first], VN.reshape(-1, 3)[first], bounce); print('corners', len(first), VA.mean(0), flush=True)
 # the floor, dot by dot
-s = max(W, D) / SIZE; Y, X = np.meshgrid((np.arange(SIZE) + .5) * s, (np.arange(SIZE) + .5) * s, indexing='ij'); q = np.stack([X, Y, np.full(X.shape, .25)], -1).reshape(-1, 3); near = np.concatenate([geo.hollow(c) for c in np.array_split(q, 64)]) < .5; q[:, 2] = 0; f = np.flatnonzero(near); FA, FW = run(q[f], np.broadcast_to([0, 0, 1.], (len(f), 3)).copy(), bounce); img = np.zeros((SIZE * SIZE, 3), 'f'); img[f] = FA; img = img.reshape(SIZE, SIZE, 3); have = near.reshape(SIZE, SIZE); i, j = ndimage.distance_transform_edt(~have, return_distances=False, return_indices=True); img = ndimage.gaussian_filter(img[i, j], (.7, .7, 0)); print('floor', len(f), flush=True)
+s = max(W, D) / SIZE; Y, X = np.meshgrid((np.arange(SIZE) + .5) * s, (np.arange(SIZE) + .5) * s, indexing='ij'); q = np.stack([X, Y, rise(X, Y) + .25], -1).reshape(-1, 3); near = np.concatenate([geo.hollow(c) for c in np.array_split(q, 64)]) < .5; q[:, 2] -= .25; f = np.flatnonzero(near); FA, FW = run(q[f], np.broadcast_to([0, 0, 1.], (len(f), 3)).copy(), bounce); img = np.zeros((SIZE * SIZE, 3), 'f'); img[f] = FA; img = img.reshape(SIZE, SIZE, 3); have = near.reshape(SIZE, SIZE); i, j = ndimage.distance_transform_edt(~have, return_distances=False, return_indices=True); img = ndimage.gaussian_filter(img[i, j], (.7, .7, 0)); print('floor', len(f), flush=True)
 px = np.concatenate([enc(np.clip(img * EXPO / AMAX, 0, 1)), np.ones(img.shape[:2] + (1,))], 2); Image.fromarray((px[::-1] * 255 + .5).astype('u1'), 'RGBA').convert('RGB').save(out + '/map.png')
 light = np.zeros((len(T), 3, 4)); light[vi, :, :3] = enc(np.clip(VA * EXPO / AMAX, 0, 1))[back].reshape(-1, 3, 3); light[glow] = 1
 def pack(v):
@@ -68,7 +71,7 @@ def pack(v):
     v = np.stack([v[:, 0], v[:, 2], v[:, 1]], 1); v = v / (np.abs(v).sum(1)[:, None] + 1e-9); a, b = v[:, 0].copy(), v[:, 2].copy(); lo = v[:, 1] < 0; a[lo], b[lo] = (1 - np.abs(v[lo, 2])) * np.where(v[lo, 0] >= 0, 1, -1), (1 - np.abs(v[lo, 0])) * np.where(v[lo, 2] >= 0, 1, -1); return (np.round((a * .5 + .5) * 254) * 255 + np.round((b * .5 + .5) * 254) - 32512).astype(int)
 way = np.zeros((len(T), 3, 3)); way[vi] = VW[back].reshape(-1, 3, 3); fw = np.zeros((SIZE * SIZE, 3), 'f'); fw[f] = FW; fw = ndimage.gaussian_filter(fw.reshape(SIZE, SIZE, 3), (6, 6, 0)); m = T[isMap]; way[isMap] = fw[np.clip(m[..., 1] / s, 0, SIZE - 1).astype(int), np.clip(m[..., 0] / s, 0, SIZE - 1).astype(int)] + np.array([0, 0, 1e-4]); UV = np.stack([T[..., 0] / (SIZE * s), T[..., 1] / (SIZE * s)], 2)
 # somebody standing there
-gx, gy = np.meshgrid(np.arange(W) + .5, np.arange(D) + .5); q = np.stack([gx, gy, np.full(gx.shape, 1.25)], -1).reshape(-1, 3); a, w = run(q, None, bounce, 64, 6); pr = np.concatenate([enc(np.clip(a * EXPO / AMAX, 0, 1)) * 255, np.clip(np.linalg.norm(w, axis=1) / (lum(a) + 1e-6), 0, 1)[:, None] * 255], 1).round().astype('u1'); code = (pack(w) + 32512).astype('<u2'); inside = geo.hollow(q) < 0; pr[~inside] = 0
+gx, gy = np.meshgrid(np.arange(W) + .5, np.arange(D) + .5); q = np.stack([gx, gy, rise(gx, gy) + 1.25], -1).reshape(-1, 3); a, w = run(q, None, bounce, 64, 6); pr = np.concatenate([enc(np.clip(a * EXPO / AMAX, 0, 1)) * 255, np.clip(np.linalg.norm(w, axis=1) / (lum(a) + 1e-6), 0, 1)[:, None] * 255], 1).round().astype('u1'); code = (pack(w) + 32512).astype('<u2'); inside = geo.hollow(q) < 0; pr[~inside] = 0
 open(out + '/people.bytes', 'wb').write(struct.pack('<ii', W, D) + np.concatenate([pr, code.view('u1').reshape(-1, 2)], 1).tobytes())
 # ---------- for the game: x, z up, y ahead. The same corners in the same place, but the game counts a front clockwise ----------
 pos = T[..., [0, 2, 1]]; nor = N[..., [0, 2, 1]]; blob = b''; V_ = I_ = 0
@@ -80,10 +83,12 @@ for i, key in enumerate(keys):
     raw = rec.view(np.dtype((np.void, rec.dtype.itemsize))); _, fi, inv = np.unique(raw, return_index=True, return_inverse=True); o = np.argsort(fi); rank = np.empty(len(o), int); rank[o] = np.arange(len(o)); v = rec[fi[o]]; ix = rank[inv.ravel()].reshape(-1, 3)[:, ::-1]
     wide = len(v) > 65535; blob += struct.pack('<BBBB6fII', MATS.index(key[0]), key[1], ('map', 'big', 'small').index(key[2]), wide, *c, *h, len(v), ix.size) + v.tobytes() + ix.astype('<u4' if wide else '<u2').tobytes(); blob += b'\0' * (-len(blob) % 4); V_ += len(v); I_ += len(ix)
 blob = struct.pack('<4sIII', b'KRS1', len(keys), len(solid), 0) + blob + np.array(solid, '<f4').tobytes(); open(out + '/mesh.bytes', 'wb').write(blob); print('written', len(blob) // 1024, 'KB', V_, 'corners', I_, 'triangles')
-open(out + '/spots.txt', 'w').write('\n'.join(f"{k} " + ' '.join('%.3f' % x for x in q) for k, v in geo.spots.items() for q in (v if isinstance(v, list) else [v])) + '\n'); np.savez('/tmp/mine_prev.npz', T=T.astype('f'), N=N.astype('f'), AX=AX, C=C.astype('f'), K=K, UV=UV.astype('f'), light=light.astype('f'), way=way.astype('f'), keys=np.array(['|'.join(map(str, k)) for k in keys]))
+open(out + '/spots.txt', 'w').write('\n'.join(f"{k} " + ' '.join('%.3f' % x for x in q) for k, v in geo.spots.items() for q in (v if isinstance(v, list) else [v])) + '\n'); np.savez(f'/tmp/{place}_prev.npz', T=T.astype('f'), N=N.astype('f'), AX=AX, C=C.astype('f'), K=K, UV=UV.astype('f'), light=light.astype('f'), way=way.astype('f'), keys=np.array(['|'.join(map(str, k)) for k in keys]))
 # how high the rock is over every half meter (0: rock), in 10 cm steps, so the camera behind you stays inside
 def roof(where):
-    cx, cy = np.meshgrid((np.arange(W * 2) + .5) / 2, (np.arange(D * 2) + .5) / 2); top = np.zeros(cx.shape); going = np.ones(cx.shape, bool)
-    for z in np.arange(.9, 14.5, .1): going &= geo.hollow(np.stack([cx, cy, np.full(cx.shape, z)], -1)) < 0; top[going] = z
+    cx, cy = np.meshgrid((np.arange(W * 2) + .5) / 2, (np.arange(D * 2) + .5) / 2); top = np.zeros(cx.shape); low = rise(cx, cy); going = np.ones(cx.shape, bool)
+    for z in np.arange(.9, 14.5, .1): going &= geo.hollow(np.stack([cx, cy, low + z], -1)) < 0; top[going] = z
     top[top < 1.6] = 0; open(where + '/roof.bytes', 'wb').write(struct.pack('<ii', W * 2, D * 2) + np.clip(np.round(top * 10), 0, 255).astype('u1').tobytes())
 roof(out)
+if place == 'climb':      # the floor itself, a hand's breadth at a time: every half meter, in centimeters
+    cx, cy = np.meshgrid(np.arange(W * 2 + 1) / 2, np.arange(D * 2 + 1) / 2); open(out + '/rise.bytes', 'wb').write(struct.pack('<ii', W * 2 + 1, D * 2 + 1) + np.round(rise(cx, cy) * 100).astype('<i2').tobytes())

@@ -41,15 +41,8 @@ namespace PocketPet
             yield return Curtain(1, 0.35f);
             leftAt = You.transform.position; leftFace = You.transform.eulerAngles.y; leftGrid = You.Grid; leftMode = Rig.Mode; leftBounds = Rig.Bounds;
             OnContract = true; Deployed = true; You.ResetAll();
-            karsa = deployMap = Workplace.Build(transform, "karsa", new Vector3(4800, 0, 200));
-            WarLight.Begin(karsaNight); armorHome = Save.armor; Save.armor = ArmorFull; Save.plates = PlatesMost; gogglesOn = karsaNight;
-            You.Grid = deployMap.Grid; You.Place(deployMap.FobSpawn, 0); DeployCamera(0);
-            // The city comes in a little every frame, behind the black. You're standing in it already, so what's in front of you
-            // is drawn as it comes and nothing has to be got ready all at once at the end.
-            yield return null; while (karsa.Pouring.MoveNext()) yield return karsa.Pouring.Current;
-            var rest = karsa.Varos.Build(); while (rest.MoveNext()) yield return rest.Current;
-            CityLadders(); KarsaOpenings(); if (karsaNight) KarsaFires(); KarsaAir(); yield return null;
-            { var c = karsa.Varos; var o = karsa.O; Dash.WarMap(new Rect(o.x - WarCity.StreetX, o.z - WarCity.Yard, WarCity.Size, WarCity.Size + WarCity.Yard), c.Solids, c.Streets, c.Beds); }
+            armorHome = Save.armor; Save.armor = ArmorFull; Save.plates = PlatesMost; int going = landAs == 2 ? aloneZone : 0; aloneZone = 0; onBid = null; WarLight.Winter = going == 3; WarLight.Begin(karsaNight); gogglesOn = karsaNight;
+            var zone = ZoneIn(going); while (zone.MoveNext()) yield return zone.Current;
             yield return null;
             You.Look.Rebuild(Save.body, Save.skin, Save.hair, 111, 111, 104, 1, 0); You.Hands?.Restart(); ArmyKit.Hat(You.Look, ArmyKit.Helmet);
             issuedGun = IssuedGun(); if (!Save.guns.Contains(issuedGun)) { Save.guns.Add(issuedGun); Save.armyIssued = issuedGun; }
@@ -63,27 +56,52 @@ namespace PocketPet
             contractBusy = false;
         }
 
+        /// The place itself, the city or the pass, a little every frame and behind the black. You're standing in it already, so what's in
+        /// front of you is drawn as it comes and nothing has to be got ready all at once at the end.
+        IEnumerator ZoneIn(int to)
+        {
+            bool pass = to > 0; WarLight.Winter = to == 3; karsa = deployMap = Workplace.Build(transform, new[] { "karsa", "pass", "port", "front" }[to], new Vector3(4800, 0, 200)); You.Grid = deployMap.Grid; You.Place(deployMap.FobSpawn, 0); DeployCamera(0);
+            yield return null; if (karsa.Pouring != null) while (karsa.Pouring.MoveNext()) yield return karsa.Pouring.Current;
+            var rest = karsa.Varos.Build(); while (rest.MoveNext()) yield return rest.Current;
+            CityLadders(); if (to == 3) FrontOpenings(); else if (to == 2) PortOpenings(); else if (pass) PassOpenings(); else KarsaOpenings(); if (karsaNight && !pass) KarsaFires(); KarsaAir(); yield return null;
+            var c = karsa.Varos; var o = karsa.O; int yard = pass ? 0 : WarCity.Yard; Dash.WarMap(new Rect(o.x - WarCity.StreetX, o.z - yard, WarCity.Size, WarCity.Size + yard), c.Solids, c.Streets, c.Beds);
+        }
+
+        /// What belongs to the place and goes with it.
+        void ZoneOut()
+        {
+            KiteGone(); RadioGone(); UpsGone(); NoOpenings(); plateUntil = 0; deaf = 0; if (karsaDust != null) Destroy(karsaDust.gameObject); if (karsaSmoke != null) Destroy(karsaSmoke.gameObject); karsaDust = karsaSmoke = null;
+            Dash.NoWarMap(); NoCityLadders(); karsa?.Varos?.Gone(); FightMap.Beds.Clear(); TakeDown(ref karsa); deployMap = null;
+        }
+
+        /// From the city to the pass and back, with everybody who's with you. Behind the curtain only.
+        IEnumerator ZoneTo(int to, bool again = false)
+        {
+            if (karsa == null || karsa.Varos == null || karsa.Varos.Zone == to && !again) yield break; TourGone(); EndMission(); ClearSquad(); ClearFoes(); You.ResetAll(); if (WarLight.Night) { WarLight.End(); WarLight.Begin(false); karsaNight = gogglesOn = false; }
+            tourLoose = nightLoose = null; ZoneOut(); yield return null; yield return Resources.UnloadUnusedAssets(); var zone = ZoneIn(to); while (zone.MoveNext()) yield return zone.Current; SpawnSquad(); yield return null;
+        }
+
         void LeaveKarsa() { if (!contractBusy) StartCoroutine(FlyFromKarsa()); }
 
         IEnumerator FlyFromKarsa()
         {
             contractBusy = true; Hud.CloseModal();
             yield return Curtain(1, 0.4f);
-            HomeFromKarsa();
+            HomeFromKarsa(); bool home = HomeDue && !Shooting || homeTest; if (home) { yield return null; HomeAtLast(); }
             yield return null; yield return null;
+            yield return TownBack();
             yield return Curtain(0, 0.8f);
-            contractBusy = false;
+            contractBusy = false; if (home) StartCoroutine(HomeScene());
         }
 
         /// All of it goes: the street, the light, the squad, the kit.
         void HomeFromKarsa()
         {
-            if (!OnContract) return; LakeGone(); TourGone();
-            EndMission(); ClearSquad(); ClearFoes(); KiteGone(); RadioGone(); NoOpenings(); plateUntil = 0; deaf = 0; gogglesOn = false; Save.armor = Mathf.Min(Save.armor, armorHome);
-            if (karsaDust != null) Destroy(karsaDust.gameObject); if (karsaSmoke != null) Destroy(karsaSmoke.gameObject); karsaDust = karsaSmoke = null;
+            if (!OnContract) return; onBid = null; LakeGone(); TourGone();
+            EndMission(); ClearSquad(); ClearFoes(); gogglesOn = false; Save.armor = Mathf.Min(Save.armor, armorHome);
             Deployed = false; OnContract = false; gunOut = false; firing = false; crouched = false; reloadUntil = 0;
             if (deployVest != null) { deployVest.GetComponent<Vests>().Off(); deployVest = null; }
-            ReturnIssuedGun(); WarLight.End(); Dash.NoWarMap(); NoCityLadders(); karsa?.Varos?.Gone(); FightMap.Beds.Clear(); TakeDown(ref karsa); deployMap = null;
+            ReturnIssuedGun(); WarLight.End(); WarLight.Winter = false; ZoneOut();
             ArmyKit.Clear(You.Look); You.Restyle(Save); You.Hands?.Restart(); You.ResetAll();
             You.Grid = leftGrid; You.Place(leftAt, leftFace);
             Rig.Mode = leftMode; Rig.Bounds = leftBounds; Rig.FollowTarget = You.transform; Rig.Focus = leftAt; Rig.Yaw = leftFace; Rig.Snap();
@@ -95,7 +113,8 @@ namespace PocketPet
         void KarsaDown()
         {
             if (lakeOn) { Gore.Clean(You.Look); Save.hp = 100; LakeGo(lakeDay); return; }
-            if (missionStage == AloneStage) { AloneDown(); return; } if (missionStage == JobStage || missionStage == BaseStage || missionStage == CityStage && Save.tourDay > 0) { TourDown(); return; }
+            if (PulledUp()) return; if (missionStage == CellStage) { CellDown(); return; }
+            if (missionStage == AloneStage) { AloneDown(); return; } if (missionStage == JobStage || missionStage == BaseStage || missionStage == AttackStage || missionStage == CityStage && Save.tourDay > 0) { TourDown(); return; }
             Gore.Clean(You.Look); Save.hp = 65; Save.armor = 0; HomeFromKarsa(); Sfx("ui_error_004", 0.6f);
             Hud.OpenDial("Medevac", new List<RadialDial.Item> { new RadialDial.Item { Label = "Back on my feet", Icon = "hospital", Pick = () => { } } },
                 new RadialDial.Options { Icon = "hospital", MustPick = true, Text = "Vance has you by the vest and she's dragging you backwards, still shooting. Then rotor wash, and nothing.\n\nYou wake up at home. No pay for that one. The street is still there." });
@@ -130,10 +149,11 @@ namespace PocketPet
                 var r = go.GetComponent<ParticleSystemRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; return p;
             }
             // Dust hanging in the light, always round you; and two fires somewhere behind the houses.
-            karsaDust = Make("Dust in the air", 160, 22, 7, 0.012f, 0.035f, new Color(1, 0.9f, 0.7f, 0.5f), new Vector3(16, 5, 16));
+            karsaDust = OnFront ? Make("Snow in the air", 900, 210, 4.2f, 0.016f, 0.045f, new Color(1, 1, 1, 0.9f), new Vector3(24, 7, 24)) : Make("Dust in the air", 160, 22, 7, 0.012f, 0.035f, new Color(1, 0.9f, 0.7f, 0.5f), new Vector3(16, 5, 16));
+            if (OnFront) { var fall = karsaDust.velocityOverLifetime; fall.enabled = true; fall.space = ParticleSystemSimulationSpace.World; fall.y = -1.15f; fall.x = 0.7f; fall.z = -0.25f; }
             var n = karsaDust.noise; n.enabled = true; n.strength = 0.25f; n.frequency = 0.4f;
             karsaSmoke = Make("Smoke over the roofs", 44, 3.2f, 13, 6, 11, new Color(0.16f, 0.14f, 0.13f, 0.5f), new Vector3(3, 1, 3));
-            karsaSmoke.transform.position = K(13, 96) + Vector3.up * 7; var v = karsaSmoke.velocityOverLifetime; v.enabled = true; v.space = ParticleSystemSimulationSpace.World; v.y = 3.1f; v.x = 1.3f; v.z = 0;
+            karsaSmoke.transform.position = (OnFront ? CT(268, 330) + Vector3.up * 3 : OnPort ? CT(284, 178) + Vector3.up * 14 : OnPass ? CT(296, 222) + Vector3.up * 2 : K(13, 96) + Vector3.up * 7); var v = karsaSmoke.velocityOverLifetime; v.enabled = true; v.space = ParticleSystemSimulationSpace.World; v.y = 3.1f; v.x = 1.3f; v.z = 0;
             karsaDust.transform.position = K(40, 14) + Vector3.up * 2; karsaDust.Play(); karsaSmoke.Play();
         }
 
@@ -174,6 +194,7 @@ namespace PocketPet
             if (lakeOn) { LakeTick(dt); return; }
             float since = Time.time - stageAt; var me = You.transform.position; float z = me.z - deployMap.O.z; int left = foes.FindAll(f => f.Team == 2 && f.Active && !(karsaHid.Contains(f) && (f.Pos - me).sqrMagnitude > 400)).Count;
             if (karsaDust != null) karsaDust.transform.position = me + Flat(Rig.Cam.transform.forward).normalized * 5 + Vector3.up * 2;
+            if (OnFront && karsaDust != null) KeepSnowOut();
             KiteTick(dt); KarsaMark();
             // A war going on somewhere else.
             if (Time.time > karsaRumble)
@@ -182,7 +203,7 @@ namespace PocketPet
                 if (Random.value < 0.45f) PlayClip(Resources.Load<AudioClip>("PocketPet/Places/thunder_far"), 0.16f); else StartCoroutine(FarBurst(Random.Range(2, 6)));
             }
             if (InKarsaCity) CityTrail(me);
-            if (missionStage == BaseStage) { BaseTick(dt, me); return; } if (missionStage == JobStage) { JobRun(dt, me, left); return; } if (missionStage == AloneStage) { AloneTick(dt, me, left); return; } WatcherTick(dt);
+            if (missionStage == BaseStage) { BaseTick(dt, me); return; } if (missionStage == JobStage) { JobRun(dt, me, left); return; } if (missionStage == AloneStage) { AloneTick(dt, me, left); return; } if (missionStage == AttackStage) { AttackTick(dt, me, left); return; } if (missionStage == CellStage) { CellTick(dt, me, left); return; } WatcherTick(dt);
             switch (missionStage)
             {
                 case CityStage: CityTick(me, left); break;
@@ -329,21 +350,27 @@ namespace PocketPet
         void SendKite()
         {
             if (kite == null) MakeKite(); if (kiteAt >= 0) return;
-            kite.position = K(40, -70) + Vector3.up * 30; kite.gameObject.SetActive(true); kiteSound.Play();
+            KiteWay(); kite.position = kiteFrom; kite.gameObject.SetActive(true); kiteSound.Play();
             kiteAt = 0; Radio("Boone", "That's Kite! Heads down!", 2.4f);
         }
 
-        float kiteShot;
+        float kiteShot; Vector3 kiteFrom, kiteTo;
+        /// Down the first street, as ever; anywhere else, over you, along the way you're looking (up the road in the mountains).
+        void KiteWay()
+        {
+            if (lakeOn || !InKarsaCity || missionStage < CityStage) { kiteFrom = K(40, -70) + Vector3.up * 30; kiteTo = K(41, 210) + Vector3.up * 34; return; }
+            var me = Flat(You.transform.position); var f = OnPass ? RoadAt(RoadFar(me)).way : Flat(You.transform.forward).normalized; if (f.sqrMagnitude < 0.1f) f = Vector3.forward; kiteFrom = me - f * 140 + Vector3.up * (OnPort ? 48 : OnPass ? 38 : 30); kiteTo = me + f * 140 + Vector3.up * (OnPort ? 52 : OnPass ? 42 : 34);
+        }
         void KiteTick(float dt)
         {
             if (kite == null || kiteAt < 0) return;
-            kiteAt += dt / 9.5f; float k = kiteAt; var from = K(40, -70) + Vector3.up * 30; var to = K(41, 210) + Vector3.up * 34;
-            var at = Vector3.Lerp(from, to, k); at.y -= Mathf.Sin(Mathf.Clamp01(k) * Mathf.PI) * 9; at.x += Mathf.Sin(k * 5) * 1.6f;
-            kite.SetPositionAndRotation(at, Quaternion.Euler(9, Mathf.Sin(k * 5 + 1) * 4, Mathf.Sin(k * 5) * -5)); if (kiteRotor != null) kiteRotor.Rotate(0, 1100 * dt, 0, Space.Self); if (kiteTail != null) kiteTail.Rotate(1500 * dt, 0, 0, Space.Self);
+            kiteAt += dt / 9.5f; float k = kiteAt; var from = kiteFrom; var to = kiteTo; var kiteOn = Quaternion.Euler(0, Quaternion.LookRotation(Flat(to - from)).eulerAngles.y, 0);
+            var at = Vector3.Lerp(from, to, k); at.y -= Mathf.Sin(Mathf.Clamp01(k) * Mathf.PI) * 9; at += kiteOn * Vector3.right * (Mathf.Sin(k * 5) * 1.6f);
+            kite.SetPositionAndRotation(at, kiteOn * Quaternion.Euler(9, Mathf.Sin(k * 5 + 1) * 4, Mathf.Sin(k * 5) * -5)); if (kiteRotor != null) kiteRotor.Rotate(0, 1100 * dt, 0, Space.Self); if (kiteTail != null) kiteTail.Rotate(1500 * dt, 0, 0, Space.Self);
             if (k > 0.35f && k < 0.68f && Time.time > kiteShot)
             {
                 kiteShot = Time.time + 0.11f; Foe t = null; float best = 40; foreach (var f in foes) if (f.Active && f.Team == 2) { float d = Flat(f.Pos - at).magnitude; if (d < best && Flat(f.Pos - You.transform.position).sqrMagnitude > 36) { best = d; t = f; } }
-                var goal = (t != null ? t.Pos : K(Random.Range(36f, 44f), at.z - deployMap.O.z + 14)) + new Vector3(Random.Range(-1.6f, 1.6f), 0.05f, Random.Range(-1.6f, 1.6f)); var gun = Arms.Guns[GunKey("m60")];
+                var goal = (t != null ? t.Pos : Flat(at) + kiteOn * new Vector3(Random.Range(-4f, 4f), 0, 14)) + new Vector3(Random.Range(-1.6f, 1.6f), 0.05f, Random.Range(-1.6f, 1.6f)); var gun = Arms.Guns[GunKey("m60")];
                 Shot(kite.position + kite.right * 1.4f + Vector3.down * 0.6f, goal, gun, false); Spark(goal, false); if (t != null && Random.value < 0.24f) HitFoe(t, gun.Damage, t.Pos + Vector3.up * 1.2f);
             }
             if (k > 1) { kiteAt = -1; kiteSound.Stop(); kite.gameObject.SetActive(false); }

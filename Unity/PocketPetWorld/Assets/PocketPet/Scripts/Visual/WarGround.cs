@@ -38,7 +38,7 @@ namespace PocketPet
             Layout[0], Layout[1], Layout[2], new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.UNorm16, 2),
         };
 
-        static readonly string[] Names = { "plaster", "concrete", "brick", "road", "dirt", "metal", "wood", "cloth", "salt", "saltfloor", "glow", "timber" };
+        static readonly string[] Names = { "plaster", "concrete", "brick", "road", "dirt", "metal", "wood", "cloth", "salt", "saltfloor", "glow", "timber", "rock" };
         readonly List<UnityEngine.Object> own = new List<UnityEngine.Object>();
 
         public static WarGround Put(Transform parent, string id, Vector3 origin)
@@ -67,7 +67,7 @@ namespace PocketPet
             {
                 // Read in the background, pictures too: they're in memory by the time something asks for them.
                 var ask = Resources.LoadAsync<TextAsset>(at + "mesh"); var light = Resources.LoadAsync<Texture2D>(at + "map"); while (!ask.isDone || !light.isDone) yield return null; file = ask.asset as TextAsset;
-                foreach (var n in Names) for (int e = 0; e < 2; e++) { var t = Resources.LoadAsync<Texture2D>("PocketPet/War/karsa/" + n + (e == 0 ? "_c" : "_n")); while (!t.isDone) yield return null; }
+                foreach (var n in Names) for (int e = 0; e < 2; e++) { bool own_ = n == "rock" || at.EndsWith("/front/") && (n == "dirt" || n == "road" && e == 0); var t = Resources.LoadAsync<Texture2D>((own_ ? at : "PocketPet/War/karsa/") + n + (e == 0 ? "_c" : "_n")); while (!t.isDone) yield return null; }
             }
             else file = Resources.Load<TextAsset>(at + "mesh");
             if (file == null) { Debug.LogError("[PocketPet] No war ground at " + at); yield break; }
@@ -77,7 +77,7 @@ namespace PocketPet
             {
                 if (kind != 0) paint = 0; int i = (paint * Names.Length + kind) * 2 + (mapped ? 1 : 0); if (mats[i] != null) return mats[i];
                 var m = new Material(shader) { name = "War " + Names[kind] }; var (tile, gain) = looks.TryGetValue(Names[kind], out var l) ? l : (1f, Vector4.one);
-                Texture2D Tile(string end) { var t = Resources.Load<Texture2D>(at + Names[kind] + end); if (t != null || Lamps == null && !slowly && !at.EndsWith("/road/")) return t; t = Resources.Load<Texture2D>("PocketPet/War/karsa/" + Names[kind] + end); return t != null ? t : Resources.Load<Texture2D>("PocketPet/War/mine/" + Names[kind] + end); }   // common surfaces are kept once
+                Texture2D Tile(string end) { var t = Resources.Load<Texture2D>(at + Names[kind] + end); if (t != null || Lamps == null && !slowly && !at.EndsWith("/road/") && !at.EndsWith("/saltflat/")) return t; if (kind >= 8 || at.EndsWith("/climb/")) t = Resources.Load<Texture2D>("PocketPet/War/mine/" + Names[kind] + end); if (t != null) return t; t = Resources.Load<Texture2D>("PocketPet/War/karsa/" + Names[kind] + end); return t != null ? t : Resources.Load<Texture2D>("PocketPet/War/mine/" + Names[kind] + end); }   // common surfaces are kept once
                 var c = Names[kind] == "glow" ? null : Tile("_c"); var n = Names[kind] == "glow" ? null : Tile("_n");
                 if (c != null) m.SetTexture("_BaseMap", c); else m.SetTexture("_BaseMap", Texture2D.whiteTexture);
                 if (n != null) m.SetTexture("_BumpMap", n);
@@ -86,14 +86,14 @@ namespace PocketPet
                 own.Add(m); return mats[i] = m;
             }
 
-            Unity.Collections.NativeArray<byte> data; var raw = file.bytes;
+            Unity.Collections.NativeArray<byte> data; var raw = file.bytes; Resources.UnloadAsset(file); file = null;
             if (slowly)
             {
-                var open = Task.Run(() => new Unity.Collections.NativeArray<byte>(WarPack.Open(raw), Unity.Collections.Allocator.Persistent)); while (!open.IsCompleted) yield return null;
+                var open = Task.Run(() => WarPack.OpenNative(raw)); while (!open.IsCompleted) yield return null;
                 if (this == null) { open.Result.Dispose(); yield break; }
                 data = open.Result; shelf = data;
             }
-            else data = shelf = new Unity.Collections.NativeArray<byte>(WarPack.Open(raw), Unity.Collections.Allocator.Persistent);
+            else data = shelf = WarPack.OpenNative(raw);
             raw = null; int o = 4; clock.Restart();
             int Int() { int v = data.GetSubArray(o, 4).Reinterpret<int>(1)[0]; o += 4; return v; }
             float Num() { float v = data.GetSubArray(o, 4).Reinterpret<float>(1)[0]; o += 4; return v; }
@@ -128,7 +128,7 @@ namespace PocketPet
                 }
             }
             for (int i = 0; i < squares; i++) { float x0 = Num(), x1 = Num(), z0 = Num(), z1 = Num(); if (!slowly) Solids.Add(Rect.MinMaxRect(x0, z0, x1, z1)); }
-            Resources.UnloadAsset(file);
+            shelf.Dispose(); shelf = default;       // the meshes have their own copy now
             var spots = Resources.Load<TextAsset>(at + "spots"); float F(string t) => float.Parse(t, System.Globalization.CultureInfo.InvariantCulture);
             if (spots != null) foreach (var line in spots.text.Split('\n')) { var w = line.Trim().Split(' '); if (w.Length >= 4) Spots.Add((w[0], new Vector3(F(w[1]), 0, F(w[2])), 90 - F(w[3]) * Mathf.Rad2Deg)); }
             Debug.Log("[PocketPet] War ground " + at + ": " + pieces + " pieces, " + Triangles + " triangles, " + Solids.Count + " solids");
@@ -168,6 +168,9 @@ namespace PocketPet
         static readonly Color SunColor = new Color(1, 0.72f, 0.45f);
         const float SunPower = 3.4f, White = 3.2f;
         public static readonly Color Haze = new Color(0.62f, 0.50f, 0.37f);
+        /// The front in winter: a pale sun behind thin cloud, snow light from below, cold haze (front.py's own SUNC and sky).
+        public static bool Winter;
+        static readonly Color SnowSun = new Color(1, 0.84f, 0.66f); public static readonly Color SnowHaze = new Color(0.60f, 0.64f, 0.70f);
         static float flashUntil, near, far; static bool corners; static Color flash;
 
         /// The same street with the sun gone: a low moon where the sun stood, a few fires, and whatever you carry.
@@ -189,12 +192,20 @@ namespace PocketPet
         static Vector3 sunWay = Vector3.up; static Color sunLight;
         static Color Rest(Color light, float pull) => light * (1 - 0.6f * pull) + new Color(0.032f, 0.027f, 0.022f);
 
+        /// What the light on your front adds, the way War.shader has it on the walls.
+        static Vector4 beamAt, beamWay;
+        static void Beam(ref UnityEngine.Rendering.SphericalHarmonicsL2 sh, Vector3 p)
+        {
+            if (beamWay.w <= 0) return; var t = p + Vector3.up * 1.1f - (Vector3)beamAt; float deep = t.sqrMagnitude * beamAt.w; if (deep >= 1) return; var way = t.normalized; float c = Vector3.Dot(way, beamWay), cone = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.90f, 0.98f, c)) + 0.10f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.72f, 0.95f, c));
+            float power = beamWay.w * cone * (1 - deep) * (1 - deep) / (0.35f + deep * 14); if (power > 0.01f) sh.AddDirectionalLight(-way, new Color(1, 0.95f, 0.86f), Mathf.Min(power, 2.2f));
+        }
+
         /// There's one live light, and it's turned the way your own lamp shines. Everybody else gets the light of where they
         /// stand: that light added, and yours taken off again.
         public static UnityEngine.Rendering.SphericalHarmonicsL2 At(Vector3 p)
         {
             var sh = new UnityEngine.Rendering.SphericalHarmonicsL2(); sh.Clear(); if (Under == null) return sh; Under.At(p, out var way, out var light, out float pull); light *= Lamps; way.y = Mathf.Max(way.y, 0.35f);
-            float top = Mathf.Max(light.maxColorComponent, 0.001f); sh.AddAmbientLight(Rest(light, pull) * 0.9f);
+            float top = Mathf.Max(light.maxColorComponent, 0.001f); sh.AddAmbientLight(Rest(light, pull) * 0.9f); Beam(ref sh, p);
             // Right beside you it's the same lamp: taking it off and putting it back would only smear their faces.
             float far = Mathf.InverseLerp(3, 9, Vector3.Distance(p, You)); if (far <= 0) return sh; sh.AddDirectionalLight(way.normalized, light * (1 / top), top * pull * 1.5f * far); if (sunLight.maxColorComponent > 0.001f) sh.AddDirectionalLight(sunWay, sunLight, -far); return sh;
         }
@@ -222,7 +233,7 @@ namespace PocketPet
         public static float Moon = 1; static readonly int MoonId = Shader.PropertyToID("_WarMoon");
         static readonly bool[] lampStill = new bool[4];
         /// The lights on the front of whatever you're riding in. power 0: off.
-        public static void Headlight(Vector3 at, Vector3 way, float reach, float power) { Shader.SetGlobalVector(TorchAt, new Vector4(at.x, at.y, at.z, 1 / (reach * reach))); Shader.SetGlobalVector(TorchWay, new Vector4(way.x, way.y, way.z, power)); }
+        public static void Headlight(Vector3 at, Vector3 way, float reach, float power) { beamAt = new Vector4(at.x, at.y, at.z, 1 / (reach * reach)); beamWay = new Vector4(way.x, way.y, way.z, power); Shader.SetGlobalVector(TorchAt, beamAt); Shader.SetGlobalVector(TorchWay, beamWay); }
         static readonly int TorchAt = Shader.PropertyToID("_WarTorch");
 
         public static void Begin(bool night = false, WarLamps lampsHere = null)
@@ -234,7 +245,7 @@ namespace PocketPet
 
         public static void End()
         {
-            if (!On) return; On = Night = false; Under = null; Lamps = Moon = 1; lampLight = Color.clear; Shader.SetGlobalVector(FlashColor, Vector4.zero); Shader.SetGlobalVector(TorchWay, Vector4.zero); OnePass.Corners = corners; RenderSettings.fogStartDistance = near; RenderSettings.fogEndDistance = far; Shader.SetGlobalVector(FlashId, Vector4.zero);
+            if (!On) return; On = Night = false; Under = null; beamWay = Vector4.zero; Lamps = Moon = 1; lampLight = Color.clear; Shader.SetGlobalVector(FlashColor, Vector4.zero); Shader.SetGlobalVector(TorchWay, Vector4.zero); OnePass.Corners = corners; RenderSettings.fogStartDistance = near; RenderSettings.fogEndDistance = far; Shader.SetGlobalVector(FlashId, Vector4.zero);
         }
 
         /// Every frame, after the sky has set its own.
@@ -243,13 +254,13 @@ namespace PocketPet
             if (!On) return;
             Shader.SetGlobalFloat(MoonId, Moon);
             if (Under != null) { TickUnder(sun); FlashTick(1); return; }
-            var c = Night ? MoonColor : SunColor; float power = Night ? 0.13f * Moon : SunPower;
+            var c = Night ? MoonColor : Winter ? SnowSun : SunColor; float power = Night ? (Winter ? 0.17f : 0.13f) * Moon : Winter ? 1.9f : SunPower;
             Shader.SetGlobalVector(SunId, new Vector4(c.r * power, c.g * power, c.b * power, White));
             if (sun != null) { sun.transform.rotation = Quaternion.LookRotation(-ToSun); sun.color = c.gamma; sun.intensity = power; sun.shadowStrength = 1; }
-            Color sky = new Color(0.92f, 0.86f, 0.82f), side = new Color(0.52f, 0.45f, 0.37f), below = new Color(0.20f, 0.16f, 0.12f); if (Night) { sky = Dim(sky) * Moon; side = Dim(side) * Moon; below = Dim(below) * Moon; }
+            Color sky = new Color(0.92f, 0.86f, 0.82f), side = new Color(0.52f, 0.45f, 0.37f), below = new Color(0.20f, 0.16f, 0.12f); if (Winter) { sky = new Color(0.74f, 0.80f, 0.90f); side = new Color(0.60f, 0.64f, 0.70f); below = new Color(0.46f, 0.49f, 0.54f); } if (Night) { sky = Dim(sky) * Moon; side = Dim(side) * Moon; below = Dim(below) * Moon; }
             RenderSettings.ambientSkyColor = sky.gamma; RenderSettings.ambientEquatorColor = side.gamma; RenderSettings.ambientGroundColor = below.gamma;
-            var haze = Night ? Dark : Haze; RenderSettings.fogColor = haze.gamma; RenderSettings.fogStartDistance = 8; RenderSettings.fogEndDistance = Night ? 190 : 330;
-            Sky.War(ToSun, haze.gamma, c.gamma, Night);
+            var haze = Night ? Dark * (Winter ? 1.6f : 1) : Winter ? SnowHaze : Haze; RenderSettings.fogColor = haze.gamma; RenderSettings.fogStartDistance = 8; RenderSettings.fogEndDistance = Night ? 190 : Winter ? 400 : 330;
+            Sky.War(ToSun, haze.gamma, c.gamma, Night, Winter);
             FlashTick(Night ? 1 : 0);
             if (!Night) return;
             // Every fire flickers in its own time.

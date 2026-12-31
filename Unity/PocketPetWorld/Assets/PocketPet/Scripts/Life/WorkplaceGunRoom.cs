@@ -22,6 +22,8 @@ namespace PocketPet
         /// Cash bricks and product bricks on the pallet by the safe (Life shows how many).
         public readonly List<GameObject> CashBricks = new List<GameObject>();
         public readonly List<GameObject> ProductBricks = new List<GameObject>();
+        /// Where what you brought home from the war stands.
+        public Transform TrophyWall { get; private set; }
         public Thing GunWall, ArmorRack, AmmoBench, Safe, Scanner, Monitors, DronePad, Wardrobe, PlanTable, Cot, VaultDoor;
         /// The steel shutter at the far end of the tunnel (down until you own the vault).
         public GameObject TunnelShutter;
@@ -334,6 +336,7 @@ namespace PocketPet
             var pc = padGo.AddComponent<BoxCollider>(); pc.center = V(0, 0.2f, 0); pc.size = V(1.6f, 0.4f, 1.6f);
             DronePad = MakeThing(padGo, "dronepad", "Scout drone", RL(9, 0, 1.9f), 0);
 
+            TrophyWall = new GameObject("Trophies").transform; TrophyWall.SetParent(root, false); TrophyWall.position = R(HideW - 0.19f, 0, 8.2f); TrophyWall.rotation = Quaternion.Euler(0, 90, 0);
             // ----- Disguise wardrobe and mirror, right wall -----
             var ward = Put(new[] { "bookcaseClosedWide", "bookcaseClosed" }, RL(17.35f, 0, 11.2f), 270, V(0.6f, 2.0f, 1.4f), true);
             foreach (var (z, c) in new[] { (10.8f, "#6B4B3A"), (11.1f, "#2F3B52"), (11.4f, "#5C6B43"), (11.7f, "#8B2E2E") })
@@ -408,7 +411,7 @@ namespace PocketPet
             TunnelDoorShut.transform.SetParent(g.transform, false);
             Shapes.Box(TunnelDoorShut.transform, V(-0.05f, 1.2f, 0), V(0.08f, 2.3f, 2.3f), Shapes.Mat(Shapes.Hex("#5C6370"), 0.7f), "Shutter");
             for (int k = 0; k < 7; k++) Shapes.Box(TunnelDoorShut.transform, V(-0.1f, 0.25f + k * 0.3f, 0), V(0.03f, 0.04f, 2.2f), steel, "Rib");
-            Town.Sign(P(W - 0.04f, 2.85f, TunnelZ), 270, "TUNNEL  ·  ARMORY", "#5A1F22", 2.4f, 0.32f, root);
+            Town.Sign(P(W - 0.1f, 2.85f, TunnelZ), 270, "TUNNEL  ·  ARMORY", "#5A1F22", 2.4f, 0.32f, root);
             var c = g.AddComponent<BoxCollider>(); c.center = V(-0.2f, 1.2f, 0); c.size = V(0.6f, 2.4f, 2.6f);
             TunnelDoor = MakeThing(g, "tunnel", "Tunnel door", V(W - 1.4f, 0, TunnelZ), 90);
         }

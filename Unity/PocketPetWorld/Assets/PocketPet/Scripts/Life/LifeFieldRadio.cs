@@ -19,7 +19,7 @@ namespace PocketPet
         readonly List<(Vector3 at, float until, ParticleSystem cloud)> smokes = new List<(Vector3, float, ParticleSystem)>(); readonly List<Image> droneTags = new List<Image>();
         Transform supplyCrate, crateChute; Vector3 crateAt; float crateFall = -1; const float SmokeWide = 4.4f;
 
-        void RadioFresh() { for (int i = 0; i < 5; i++) callsLeft[i] = FieldCalls[i].most + (i == 0 && RoleIs(DroneHand) ? 3 : 0); marking = -1; droneUntil = 0; }
+        void RadioFresh() { for (int i = 0; i < 5; i++) callsLeft[i] = FieldCalls[i].most + (i == 0 && RoleIs(DroneHand) ? 3 : 0) + (InKarsaCity && Save.tourDay > 0 ? (HasUp(UpArmory) && i != 3 ? 1 : 0) + (HasUp(UpPad) && i == 3 ? 1 : 0) : 0); marking = -1; droneUntil = 0; }
 
         void PressRadio()
         {

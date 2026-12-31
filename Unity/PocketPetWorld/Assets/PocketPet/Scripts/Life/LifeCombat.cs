@@ -441,7 +441,7 @@ namespace PocketPet
         {
             string model = like != null ? like.Model : team == 1 ? (Random.value < 0.5f ? "Casual3_Male" : "Casual3_Female") : team == 2 && Deployed ? MilitiaModels[Random.Range(0, MilitiaModels.Length)] : Avatar.Bodies[Random.Range(0, 5)].model;
             var body = Avatar.Spawn(Town.transform, model, like != null ? like.Skin : Random.Range(0, 6), like != null ? like.Hair : Random.Range(0, 8), top >= 0 ? top : team == 1 ? (Save.wanted >= 4 ? 106 : 102) : 4, bottom >= 0 ? bottom : team == 1 ? (Save.wanted >= 4 ? 106 : 102) : 1, name ?? (team == 1 ? "Officer" : "Viper"));
-            body.Mirror = true;
+            body.Mirror = true; if (OnFront) body.gameObject.AddComponent<SandFeet>();
             if (at.z < -5000) at.y = PocketPet.Town.GroundY(at.x, at.z, at.y > 0.05f || at.y < -0.05f ? at.y : YouAt.y);
             body.transform.position = at;
             body.transform.rotation = Quaternion.LookRotation(Flat(YouAt - at) + Vector3.forward * 1e-4f);
@@ -468,7 +468,7 @@ namespace PocketPet
         void FoesTick(float dt)
         {
             var me0 = YouAt;
-            bool hidden0 = InCar || HiddenAt(me0) && !ShopFight || Sniping;   // up on a roof, nobody down here can see you
+            bool hidden0 = InCar || HiddenAt(me0) && !ShopFight && !InMine || Sniping;   // up on a roof, nobody down here can see you
             for (int i = foes.Count - 1; i >= 0; i--)
             {
                 if (i >= foes.Count) continue;   // a knockout or arrest just cleared the street
@@ -692,11 +692,11 @@ namespace PocketPet
         {
             float h = 1.55f;
             if (Flat(p - YouAt).sqrMagnitude < 0.02f) { h -= crouchNow * 0.55f; p += LeanOff; }
-            return new Vector3(p.x, FightMap.Ground + h, p.z);
+            return new Vector3(p.x, (OnFront ? p.y > 0.3f ? p.y : SandFeet.Ground(Flat(p)) : FightMap.Ground) + h, p.z);
         }
 
         /// Outside it's the town; inside a tower it's the floor you're on (desks and walls block).
-        bool WalkableHere(Vector3 q) => Deployed && deployMap != null ? deployMap.Grid.Stand(q) && !WarCity.Low(q, out _) : InTower && Tower != null && Tower.Grid != null ? Tower.Grid.Walkable(HouseGrid.ToCell(q)) : UnderFight ? under.Grid.Walkable(HouseGrid.ToCell(q)) : ShopIn != null && ShopIn.Grid != null ? ShopIn.Grid.Walkable(HouseGrid.ToCell(q)) : Town.Walkable(q);
+        bool WalkableHere(Vector3 q) => InMine ? mine.Grid.Stand(q, 0.05f) : Deployed && deployMap != null ? deployMap.Grid.Stand(q) && !WarCity.Wet(q) : InTower && Tower != null && Tower.Grid != null ? Tower.Grid.Walkable(HouseGrid.ToCell(q)) : UnderFight ? under.Grid.Walkable(HouseGrid.ToCell(q)) : ShopIn != null && ShopIn.Grid != null ? ShopIn.Grid.Walkable(HouseGrid.ToCell(q)) : Town.Walkable(q);
 
         void HitFoe(Foe f, float dmg, Vector3 at, BodyParts.Part part = BodyParts.Part.Chest)
         {
@@ -752,7 +752,7 @@ namespace PocketPet
             if (lockFoe == f) lockFoe = null;
             if (f.Team == 1) { Save.wanted = Mathf.Min(5, Save.wanted + 1); Toast("Officer down! Wanted level " + Save.wanted + ".", true); }
             else if (Save.wanted == 1 && Random.value < 0.5f) Save.wanted = 2;
-            if (f.Team == 0) Save.heat = Mathf.Min(100, Save.heat + (quietShot || f.Held_ ? 1 : 3));
+            if (f.Team == 0 && !InMine) Save.heat = Mathf.Min(100, Save.heat + (quietShot || f.Held_ ? 1 : 3));
             if (f.Purse > 0) { Haul.Make(Town.transform, "bag", f.Pos + f.Body.transform.right * 0.6f, 40, f.Purse); f.Purse = 0; }
             f.Calm = false;
             SlowFinish(f);
@@ -792,13 +792,14 @@ namespace PocketPet
 
         void Hurt(float dmg, Vector3 at)
         {
+            if (muleOn) { MuleHurt(dmg, at); return; }
             if (suitOn) { SuitHurt(dmg, at); return; }
             if (InTank) { HurtRig(myTank, dmg * 1.5f, at); return; }
             if (InHeli) { HurtRig(myHeli, dmg * 1.2f, at); return; }
             if (InShip) { HurtRig(myShip, dmg, at); return; }
             if (InJet) { HurtPlane(myJet, dmg * 0.2f, at); return; }
             if (dying) return; if (InTourTruck) { HurtTruck(dmg * 0.55f); Spark(at, true); if (Random.value < 0.3f) Sfx("impactPlate_light_000", 0.4f); return; } if (paintOn) { PaintYou(at); return; }
-            lastHurtAt = Time.time;
+            lastHurtAt = Time.time; if (OnContract && HasUp(UpGym)) dmg *= 0.9f;
             bool vestHit = Save.armor > dmg * 0.5f;
             if (Save.armor > 0) { float soak = Mathf.Min(Save.armor, dmg * 0.7f); Save.armor -= soak; dmg -= soak; if (Save.armor <= 0.5f) { Save.armor = 0; Toast("Your vest is shot through.", true); } }
             Save.hp -= dmg;

@@ -22,6 +22,9 @@ namespace PocketPet
         public static Way Now { get; set; } = Way.Apart;
         /// Corner shading on, whichever way it's drawn.
         public static bool Corners = true;
+        /// The corner shading worked out on every other dot each way and laid over at full size: soft, faint shading that's blurred anyway.
+        /// It was four trips over the whole picture, 3 to 5.7 ms of about 33 on the 16 Pro (TestFlight 480).
+        public static bool HalfCorners = true;
         /// Brings the smaller picture up to the screen's size in one step instead of three (the "Up" step of OnePass.shader).
         /// On a phone it's only tried out on the small picture of Check until it has been seen right on a Metal screen; the
         /// simulator's tour (shots.flag) shows it.
@@ -153,6 +156,7 @@ namespace PocketPet
                 to.msaaSamples = MSAASamples.None; to.bindTextureMS = false; to.memoryless = RenderTextureMemoryless.None; to.clearBuffer = false; to.name = "Picture with corners";
                 Set(view, to.width, to.height);
                 var soft = to; soft.format = GraphicsFormat.R8G8B8A8_UNorm; soft.name = "Corners"; soft.filterMode = FilterMode.Bilinear;
+                if (HalfCorners) { soft.width = (to.width + 1) / 2; soft.height = (to.height + 1) / 2; }
                 var a = graph.CreateTexture(soft); soft.name = "Corners softened"; var b = graph.CreateTexture(soft); var done = graph.CreateTexture(to);
                 Add(graph, "Corners", res.cameraDepthTexture, a, 0, default);
                 Add(graph, "Soften across", a, b, 1, default);
@@ -184,7 +188,7 @@ namespace PocketPet
                 topLeft[0] = tl; x[0] = tr - tl; y[0] = bl - tl; z[0] = back.MultiplyPoint(new Vector4(0, 0, 1, 1));
                 mat.SetVector(Projection2, new Vector4(1f / view.camera.nearClipPlane, 0, 0, 0));
                 mat.SetMatrixArray(ViewProjections, vp); mat.SetVectorArray(TopLeft, topLeft); mat.SetVectorArray(XExtent, x); mat.SetVectorArray(YExtent, y); mat.SetVectorArray(ZExtent, z);
-                mat.SetVector(Params, corners); mat.SetVector(SourceSize, new Vector4(w, h, 1f / w, 1f / h));
+                mat.SetVector(Params, new Vector4(corners.x, corners.y, HalfCorners ? 0.5f : 1, corners.w)); mat.SetVector(SourceSize, new Vector4(w, h, 1f / w, 1f / h));
                 noiseAt = (noiseAt + 1) % noise.Length; var n = noise[noiseAt];
                 mat.SetTexture(Noise, n); mat.SetVector(NoiseParams, new Vector4(view.camera.pixelWidth / (float)n.width, view.camera.pixelHeight / (float)n.height, UnityEngine.Random.value, UnityEngine.Random.value));
             }

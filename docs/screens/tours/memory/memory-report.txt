@@ -6,9 +6,9 @@ Meshes shown, by place (496 MB)
       22 MB  PocketPetWorld/Town/I-410
       21 MB  PocketPetWorld/Town/Edge fences
       17 MB  PocketPetWorld/Town/Street paint
-      12 MB  PocketPetWorld/Town/Lady Vesper
       12 MB  PocketPetWorld/Town/Maple International
       12 MB  PocketPetWorld/Town/I-25 and I-45
+      12 MB  PocketPetWorld/Town/Lady Vesper
        9 MB  PocketPetWorld/Town/Fresh Basket
        9 MB  PocketPetWorld/Town/Overpass I-5
        6 MB  PocketPetWorld/Town/Sunset Pier
@@ -17,8 +17,8 @@ Meshes shown, by place (496 MB)
        5 MB  PocketPetWorld/Town/Pump & Go station
        4 MB  PocketPetWorld/Town/Buoy line
        4 MB  PocketPetWorld/Town/I-10 West
-       4 MB  PocketPetWorld/Town/Motor yacht
        4 MB  PocketPetWorld/Town/Redline Dragway
+       4 MB  PocketPetWorld/Town/Motor yacht
        4 MB  PocketPetWorld/Town/Boardwalk shops
        4 MB  PocketPetWorld/Town/manor
        4 MB  PocketPetWorld/Town/River wall
@@ -68,7 +68,6 @@ Meshes hidden (inactive), by place (114 MB)
        1 MB  PocketPetWorld/Town/Street life (3, -1)
        1 MB  PocketPetWorld/Town/Street life (4, -1)
        1 MB  PocketPetWorld/Town/Street life (1, -5)
-       1 MB  PocketPetWorld/Town/Street life (4, 0)
        1 MB  PocketPetWorld/Town/Street life (3, 0)
        1 MB  PocketPetWorld/Town/Pinecrest
        1 MB  PocketPetWorld/Town/Cliffside 51
@@ -403,7 +402,6 @@ Meshes shown, by place (728 MB)
       17 MB  PocketPetWorld/Town/Street paint
       15 MB  PocketPetWorld/Workplace biz/Room
       12 MB  PocketPetWorld/Town/I-25 and I-45
-      12 MB  PocketPetWorld/Town/Lady Vesper
       12 MB  PocketPetWorld/Town/Maple International
       12 MB  PocketPetWorld/Workplace tower/Floor 1
        9 MB  PocketPetWorld/Town/City shops
@@ -495,13 +493,14 @@ TEXTURES 97 MB in 553
        4 MB  AvenirNext-Bold 2048x2048
        3 MB  _BlendTexture_1311x603_R8G8B8A8_UNorm_Tex2D 1311x603
        3 MB  _SSAO_OcclusionTexture0_1311x603_R8G8B8A8_UNorm_Tex2D 1311x603
-       3 MB  _CameraTargetAttachment_1311x603_B10G11R11_UFloatPack32_Tex2D 1311x603
        3 MB  _EdgeTexture_1311x603_D24_UNorm_S8_UInt_Tex2D 1311x603
-       3 MB  Last depth_1311x603_R32_SFloat_Tex2D 1311x603
-       3 MB  Corners_1311x603_R8G8B8A8_UNorm_Tex2D 1311x603
-       3 MB  _StopNaNsTarget_1311x603_B10G11R11_UFloatPack32_Tex2D 1311x603
+       3 MB  _BlendTexture_1311x603_R8G8B8A8_UNorm_Tex2D 1311x603
+       3 MB  _CameraTargetAttachment_1311x603_B10G11R11_UFloatPack32_Tex2D 1311x603
        3 MB  Picture with corners_1311x603_B10G11R11_UFloatPack32_Tex2D 1311x603
        3 MB  Corners softened_1311x603_R8G8B8A8_UNorm_Tex2D 1311x603
+       3 MB  Corners_1311x603_R8G8B8A8_UNorm_Tex2D 1311x603
+       3 MB  Last depth_1311x603_R32_SFloat_Tex2D 1311x603
+       3 MB  _StopNaNsTarget_1311x603_B10G11R11_UFloatPack32_Tex2D 1311x603
        3 MB  Grass map 512x512
        1 MB   512x512
        1 MB   512x512

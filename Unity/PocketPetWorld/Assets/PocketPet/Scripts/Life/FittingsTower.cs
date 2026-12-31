@@ -78,7 +78,7 @@ namespace PocketPet
                 {
                     float t = i * 2.4f, q = Mathf.Sqrt((i + 0.5f) / 44), y = b + (h - b) * (1 - q * q * 0.62f) * (0.92f - (i % 3) * 0.06f); var head = V(Mathf.Cos(t) * q * w * 0.46f, y, Mathf.Sin(t) * q * w * 0.46f); p.Tube(g1, V(Mathf.Cos(t) * r * 0.5f, b - 0.02f, Mathf.Sin(t) * r * 0.5f), head, 0.004f, 4);
                     if (i % 4 == 3) { for (int k = 0; k < 5; k++) Leaf(p, k % 2 == 0 ? g1 : g2, head, k * 72 + i * 30, w * 0.16f, w * 0.07f, 0.03f, 0.05f); continue; }
-                    var m = Pt(c[(i / 5 + i + seed) % 5], 0.25f); float s = w * 0.055f; Globe(p.K, m, p.P(head.x, head.y, head.z), s * 0.62f); for (int k = 0; k < 7; k++) Leaf(p, m, head - V(0, s * 0.3f, 0), k * 51.4f + i * 17, s * 1.5f, s * 1.1f, s * 0.7f, s * 0.25f);
+                    var m = Pt(c[(i / 5 + i + seed) % 5], 0.25f); float s = w * 0.055f; Globe(p.K, m, p.P(head.x, head.y, head.z), s * 0.62f, w > 0.6f ? 14 : 9, w > 0.6f ? 5 : 3); for (int k = 0; k < 7; k++) Leaf(p, m, head - V(0, s * 0.3f, 0), k * 51.4f + i * 17, s * 1.5f, s * 1.1f, s * 0.7f, s * 0.25f);
                 }
             }
 

@@ -153,13 +153,16 @@ namespace PocketPet
         /// Somebody who doesn't know you're here: strolling round their spot, stopping to listen, coming to look.
         void CalmTick(Foe f, float dt)
         {
+            if (f == jailer) { JailerTick(f, dt); return; }
             if (f.Guard != null) { if (UnderFight && !garageRide) { if (f.AlertAt > 0 && Time.time >= f.AlertAt) Alert(f, f.Found); else GuardTick(f, dt); } return; }   // they were there before the elevator was
             float now = Time.time; var p = f.Pos; var me = InCar && MyCar != null ? MyCar.transform.position : YouAt; float d = Flat(me - p).magnitude;
             if (f.Raid ? raidStage == 0 || (me - raidAt).magnitude > 85 : d > 90 && !f.Story) { f.Calm = false; GiveUp(f); return; }
             if (f.AlertAt > 0 && now >= f.AlertAt) { Alert(f, f.Found); return; }
             var t = f.Body.transform;
 
-            float see = Sniping || HiddenAt(me) && !InCar ? 0 : Notices(p, t.forward, me);
+            // A prisoner in the cell is where they think you are; out of it, they're looking at the street, not at their own hall.
+            bool cell = missionStage == CellStage, locked = cell && cellStep < 3;
+            float see = locked || Sniping || HiddenAt(me) && !InCar ? 0 : Notices(p, t.forward, me) * (cell ? 0.45f : 1);
             if (see > 0)
             {
                 f.Wary += see * dt; f.NoticedAt = now; f.Place = me;
@@ -168,12 +171,12 @@ namespace PocketPet
             else if (now - f.NoticedAt > 1.6f && !f.Going) f.Wary = Mathf.Max(0, f.Wary - dt * 0.13f);
 
             // One of their own on the ground.
-            if ((f.BodyClock -= dt) <= 0)
+            if (!locked && (f.BodyClock -= dt) <= 0)
             {
                 f.BodyClock = 0.4f; Corpse.Near(p, 15, bodiesSeen);
                 foreach (var b in bodiesSeen)
                 {
-                    var to = Flat(b - p); if (to.magnitude > 1.5f && Vector3.Angle(t.forward, to) > 56 || to.magnitude > Mathf.Lerp(5, 15, LightAt(b)) || !Clear(p, b + Flat(p - b).normalized * 0.5f)) continue;
+                    var to = Flat(b - p); if (cell && to.magnitude > 7 || to.magnitude > 1.5f && Vector3.Angle(t.forward, to) > 56 || to.magnitude > Mathf.Lerp(5, 15, LightAt(b)) || !Clear(p, b + Flat(p - b).normalized * 0.5f)) continue;
                     f.Place = b; f.Wary = Mathf.Max(f.Wary, 0.9f); f.Found = true; Rouse(f, 0.9f); break;
                 }
             }
