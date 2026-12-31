@@ -16,7 +16,7 @@ namespace PocketPet
             var log = new StringBuilder(); int failed = 0, pic = 2650; void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "escape-report.txt"), log.ToString()); }
             void Check(string what, bool ok, string got = "") { if (!ok) failed++; Note((ok ? "PASS " : "FAIL ") + what + (got == "" ? "" : ": " + got)); }
             using var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count"); using var tris = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
-            var errors = new List<string>(); Application.LogCallback hook = (msg, stack, type) => { if ((type == LogType.Exception || type == LogType.Error) && errors.Count < 30) errors.Add(type + ": " + msg + "\n" + stack); }; Application.logMessageReceived += hook;
+            var errors = new List<string>(); Application.LogCallback hook = (msg, stack, type) => { if ((type == LogType.Exception || type == LogType.Error) && errors.Count < 30) errors.Add(type + ": " + msg + "\n" + stack); }; Application.logMessageReceived += hook; ThumbWatch = true;
             string Slug(string s) { var b = new StringBuilder(); foreach (char c in s.ToLowerInvariant()) if (char.IsLetterOrDigit(c)) b.Append(c); else if (b.Length > 0 && b[b.Length - 1] != '-') b.Append('-'); var t = b.ToString().Trim('-'); return t.Substring(0, Mathf.Min(34, t.Length)); }
             int drawn = Rig.Cam.cullingMask; bool blind = false; IEnumerator Still(string name) { if (pic > 2745) yield break; Time.timeScale = 0; Rig.Cam.cullingMask = drawn; yield return null; yield return null; yield return snap(pic++ + "-" + name, 0); Note($"    picture {pic - 1} {name}: draws {draws.LastValue}, triangles {tris.LastValue / 1000}k"); if (blind) Rig.Cam.cullingMask = 0; Time.timeScale = 1; }
             IEnumerator Both(string name) { bool was = muleInside; MuleView(true); yield return PitWait(0.4f); yield return Still(name); MuleView(false); yield return PitWait(0.7f); yield return Still(name + "-behind"); MuleView(was); yield return null; }
@@ -35,16 +35,16 @@ namespace PocketPet
                 if (Hud.Dial != null && !Hud.Dial.Closing && chose < 0) { if (dialAt == 0) dialAt = now; if (now - dialAt > 0.9f) { yield return Still("choice"); Hud.CloseModal(); chose = 0; dialAt = 0; } continue; } dialAt = 0;
                 if (now - sayAt > 2.4f) { sayAt = now; if (!workOn && goalAt == null && ++talks % 4 == 1 && talks < 80) yield return Still("talk"); skip = true; }
                 string g = chip.gameObject.activeSelf ? chipText.text : ""; string key = g + (muleOn && place == "climb" ? MuleLevel : ""); if (key != goal) { goal = key; goalSince = now; farSince = now; way = null; if (g != "" && seen.Add(key)) { yield return PitWait(1.0f); if (muleOn) yield return Both(Slug(g)); else yield return Still(Slug(g)); Note("  goal: " + g); } continue; }
-                if (muleOn && workOn && !cuffed) { if (now > workedAt + 0.5f && now - goalSince > 1) { if (mineUi.gameObject.activeSelf) MinePress(); else Note("  no button for " + workWord); workedAt = now; } continue; }
+                if (muleOn && workOn && !cuffed) { if (now > workedAt + 0.5f && now - goalSince > 1) { if (mineUi.gameObject.activeSelf) ThumbWork(); else Note("  no button for " + workWord); workedAt = now; } continue; }
                 if (cuffed || mulePinned || g == "") { goalSince = now; continue; }
 
                 if (!muleOn)
                 {
-                    if (goalAt == null) { goalSince = now; continue; } float off = Flat(goalAt.Value - me).magnitude; if (workOn && off < workReach * 0.9f) { if (now > workedAt + 0.45f) MinePress(); } else if (now - stepAt > 1.6f) { stepAt = now; You.Run = true; You.WalkTo(goalAt.Value); }
+                    if (goalAt == null) { goalSince = now; continue; } float off = Flat(goalAt.Value - me).magnitude; if (workOn && off < workReach * 0.9f) { if (now > workedAt + 0.45f) ThumbWork(); } else if (now - stepAt > 1.6f) { stepAt = now; You.Run = true; You.WalkTo(goalAt.Value); }
                     if (place == "saltflat" && me.z - mine.FlatO.z > 110 && seen.Add("flat on foot")) { Rig.SetFirstPerson(false); yield return PitWait(0.8f); yield return Still("on-foot"); Rig.SetFirstPerson(true); }
                     if (now - goalSince > 130) { Check("you can get to \"" + g + "\"", false, $"{off:0.0} m away at {me - mine.O:0.0}"); goalSince = now; You.ResetAll(); You.Place(Dig(goalAt.Value.x - mine.O.x, goalAt.Value.z - mine.O.z), 0); } continue;
                 }
-                if (workOn && Flat(workAt - me).magnitude < workReach) { if (now > workedAt + 0.5f) { if (seen.Add("press " + workWord)) yield return Still(Slug(workWord)); MinePress(); } continue; }
+                if (workOn && Flat(workAt - me).magnitude < workReach) { if (now > workedAt + 0.5f) { if (seen.Add("press " + workWord)) yield return Still(Slug(workWord)); ThumbWork(); } continue; }
                 if (place == "saltflat") { float z = me.z - mine.FlatO.z; foreach (var (at, n) in new[] { (24f, "salt-one"), (54f, "salt-two"), (68f, "salt-three") }) if (z > at && seen.Add(n)) yield return Both(n); }
 
                 // Whoever is nearest and can be seen, or the ring; round the pillars by the map.
@@ -68,7 +68,7 @@ namespace PocketPet
 
             // Coming back to a checkpoint: straight to level four with the plates you had.
             Pit.next = 5; Pit.level = 4; Pit.lost = 4; GoToMine(); wait = Time.realtimeSinceStartup; while ((!muleOn || mineBusy) && Time.realtimeSinceStartup - wait < 40) yield return null; yield return PitWait(2); Check("back at the gate you got to", muleOn && climbAt == 4 && muleLost == 4 && mine.PitGateOpen(3) && !mine.PitGateOpen(4), $"level {MuleLevel}, {muleLost} plates gone"); yield return Still("checkpoint"); LeaveMine(); wait = Time.realtimeSinceStartup; while ((InMine || mineBusy) && Time.realtimeSinceStartup - wait < 40) yield return null; yield return new WaitForSecondsRealtime(1.5f); Check("home from halfway", !InMine && !muleOn && !InPlane && You.gameObject.activeSelf && You.Grid == mineGridWas);
-            Note($"memory {before:0.00} GB before, {Memory_():0.00} GB after"); Check("it's all put away", Memory_() - before < 0.05f, $"{(Memory_() - before) * 1000:0} MB more"); Application.logMessageReceived -= hook; Check("no errors", errors.Count == 0, errors.Count == 0 ? "" : errors.Count + "\n" + string.Join("\n", errors)); Note(failed == 0 ? "ALL PASSED" : failed + " FAILED");
+            Note($"memory {before:0.00} GB before, {Memory_():0.00} GB after"); Check("it's all put away", Memory_() - before < 0.05f, $"{(Memory_() - before) * 1000:0} MB more"); Application.logMessageReceived -= hook; ThumbWatch = false; Check("no errors", errors.Count == 0, errors.Count == 0 ? "" : errors.Count + "\n" + string.Join("\n", errors)); Note(failed == 0 ? "ALL PASSED" : failed + " FAILED");
         }
 
         // ---------- How the pilot finds its way ----------
