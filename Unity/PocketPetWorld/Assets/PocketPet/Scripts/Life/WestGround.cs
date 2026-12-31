@@ -87,10 +87,12 @@ namespace PocketPet
             void Shade(Vector3[,] p, Material[,] on, int w, int h)
             {
                 int[] Every(int n) { var l = new List<int>(); for (int i = 0; i < n - 1; i += 2) l.Add(i); l.Add(n - 1); return l.ToArray(); } int[] x = Every(w), z = Every(h); int at = dark.Count;
+                // Ground that lies level for a way round has nothing below it to throw a shadow on.
+                bool Level(int a0, int a1, int b0, int b1) { float lo = 1e9f, hi = -1e9f; for (int a = Mathf.Max(0, a0 - 2); a <= Mathf.Min(w - 1, a1 + 2); a++) for (int b = Mathf.Max(0, b0 - 2); b <= Mathf.Min(h - 1, b1 + 2); b++) { float y = p[a, b].y; if (y < lo) lo = y; if (y > hi) hi = y; } return hi - lo < 0.25f; }
                 foreach (int i in x) foreach (int j in z) dark.Add(p[i, j] + Vector3.down * 0.3f);
                 for (int i = 0; i + 1 < x.Length; i++) for (int j = 0; j + 1 < z.Length; j++)
                 {
-                    bool whole = true; for (int a = x[i]; a < x[i + 1]; a++) for (int b = z[j]; b < z[j + 1]; b++) if (on[a + 1, b + 1] == null) whole = false; if (!whole) continue;
+                    bool whole = true; for (int a = x[i]; a < x[i + 1]; a++) for (int b = z[j]; b < z[j + 1]; b++) if (on[a + 1, b + 1] == null) whole = false; if (!whole || Level(x[i], x[i + 1], z[j], z[j + 1])) continue;
                     int k = at + i * z.Length + j, q = k + z.Length; darkAt.Add(k); darkAt.Add(k + 1); darkAt.Add(q + 1); darkAt.Add(k); darkAt.Add(q + 1); darkAt.Add(q);
                 }
             }

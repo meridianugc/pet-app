@@ -21,7 +21,7 @@ namespace PocketPet
             public readonly List<System.Action<Kit>> Details = new List<System.Action<Kit>>();
             public readonly List<GameObject> Insides = new List<GameObject>();
             public readonly List<Light> Lamps = new List<Light>();
-            public readonly List<Renderer> Shades = new List<Renderer>();
+            public readonly List<Renderer> Shades = new List<Renderer>(); public readonly List<Renderer> PartShades = new List<Renderer>();
             public readonly List<Mesh> Own = new List<Mesh>();
             public int Made;
             public IEnumerator Putting; public Transform Parts;     // the one being put out right now
@@ -432,6 +432,7 @@ namespace PocketPet
                 if (!show) continue;
                 foreach (var i in f.Insides) { bool on = (i.transform.position - cam).sqrMagnitude < 46 * 46; if (i.activeSelf != on) i.SetActive(on); }
                 foreach (var r in f.Shades) { bool on = (r.transform.position - cam).sqrMagnitude < 40 * 40; if (r.enabled != on) r.enabled = on; }
+                foreach (var r in f.PartShades) { bool on = r.bounds.SqrDistance(cam) < 45 * 45; if (r.enabled != on) r.enabled = on; }
                 foreach (var l in f.Lamps) { bool on = (l.transform.position - cam).sqrMagnitude < 26 * 26; if (l.enabled != on) l.enabled = on; }
             }
             frontNext = next; frontNear = best < 60;
@@ -489,7 +490,7 @@ namespace PocketPet
             }
             for (var steps = k.BuildSteps(f.Near.transform, "Wall parts", true, true); steps.MoveNext();) { f.Parts = k.Built.transform; yield return null; }
             f.Parts = null;
-            OwnMeshes(f, k.Built.transform);
+            OwnMeshes(f, k.Built.transform); if (f.Frame != null) { var shade = k.Built.transform.Find("Shade"); if (shade != null) f.PartShades.Add(shade.GetComponent<Renderer>()); }
             Reach.Sort(k.Built.transform);
         }
 
@@ -503,7 +504,7 @@ namespace PocketPet
             // It's only gone at the end of the frame. Let go of it now: a piece of land freed in the same frame would take the shared shapes too.
             if (f.Frame != null) f.Near.transform.SetParent(null, false);
             Object.Destroy(f.Near);
-            f.Near = null; f.Seats.Clear(); f.Own.Clear(); f.Insides.Clear(); f.Lamps.Clear(); f.Shades.Clear(); f.Made = 0;
+            f.Near = null; f.Seats.Clear(); f.Own.Clear(); f.Insides.Clear(); f.Lamps.Clear(); f.Shades.Clear(); f.PartShades.Clear(); f.Made = 0;
             if (f.Far != null && !f.Far.activeSelf) f.Far.SetActive(true);
         }
 

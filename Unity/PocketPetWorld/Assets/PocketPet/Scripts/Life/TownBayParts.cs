@@ -208,15 +208,26 @@ namespace PocketPet
             Q(glass, A(-1, wb, y0, f0), A(-1, wt, y1, f1), A(-1, wt, y1, r1), A(-1, wb, y0, r0)); Q(glass, A(1, wb, y0, r0), A(1, wt, y1, r1), A(1, wt, y1, f1), A(1, wb, y0, f0));
             Q(body, A(-1, wt, y1, r1), A(-1, wt, y1, f1), A(-1, wt * 0.8f, y1 + 0.05f, f1 - 0.1f), A(-1, wt * 0.8f, y1 + 0.05f, r1 + 0.1f)); Q(body, A(1, wt, y1, f1), A(1, wt, y1, r1), A(1, wt * 0.8f, y1 + 0.05f, r1 + 0.1f), A(1, wt * 0.8f, y1 + 0.05f, f1 - 0.1f));
             Q(body, A(-1, wt * 0.8f, y1 + 0.05f, r1 + 0.1f), A(-1, wt * 0.8f, y1 + 0.05f, f1 - 0.1f), A(1, wt * 0.8f, y1 + 0.05f, f1 - 0.1f), A(1, wt * 0.8f, y1 + 0.05f, r1 + 0.1f));
+            // A round face across the car, seen from side s.
+            void Face(Material m, float x, float y, float z, float r, int sides, int s)
+            {
+                for (int i = 0; i < sides; i++)
+                {
+                    float a = i * Mathf.PI * 2 / sides, b = (i + 1) * Mathf.PI * 2 / sides; Vector2 ua = V2(a), ub = V2(b); var p0 = P(x, y + ua.y * r, z + ua.x * r); var p1 = P(x, y + ub.y * r, z + ub.x * r);
+                    if (s > 0) k.Tri(m, P(x, y, z), p1, p0, Vector2.zero, ub, ua); else k.Tri(m, P(x, y, z), p0, p1, Vector2.zero, ua, ub);
+                }
+                static Vector2 V2(float a) => new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            }
             foreach (int s in new[] { -1, 1 })
             {
                 foreach (var (za, ya, zb, yb) in new[] { (f0, y0, f1, y1), (r0, y0, r1, y1), ((f0 + r0) / 2 - 0.1f, y0, (f1 + r1) / 2, y1) }) k.Tube(body, A(s, wb, ya, za), A(s, wt, yb, zb), 0.035f, 5, false);
                 k.Box(body, P(s * (wb + 0.14f), y0 + 0.08f, f0 - 0.42f), V(0.2f, 0.13f, 0.1f), turn, Vector2.one, true, true);
                 foreach (float z in new[] { len * 0.62f, -len * 0.6f })
                 {
-                    float x = s * (wide - 0.02f), r = 0.33f + up * 0.35f; k.Tube(dark, P(x - s * 0.1f, r, z), P(x + s * 0.012f, r, z), r + 0.07f, 16);
-                    k.Tube(tire, P(x - s * 0.2f, r, z), P(x + s * 0.03f, r, z), r, 16); k.Tube(rim, P(x, r, z), P(x + s * 0.045f, r, z), r * 0.66f, 12); k.Tube(dark, P(x, r, z), P(x + s * 0.05f, r, z), r * 0.2f, 8);
-                    for (int q = 0; q < 5; q++) { float an = q * Mathf.PI * 0.4f; k.Tube(dark, P(x + s * 0.047f, r + Mathf.Sin(an) * r * 0.3f, z + Mathf.Cos(an) * r * 0.3f), P(x + s * 0.047f, r + Mathf.Sin(an) * r * 0.6f, z + Mathf.Cos(an) * r * 0.6f), 0.022f, 4, false); }
+                    float x = s * (wide - 0.02f), r = 0.33f + up * 0.35f; Face(dark, x + s * 0.012f, r, z, r + 0.07f, 16, s);
+                    // Only what shows: the tread, and the outer face of everything on the wheel.
+                    k.Tube(tire, P(x - s * 0.2f, r, z), P(x + s * 0.03f, r, z), r, 16, false); Face(tire, x + s * 0.03f, r, z, r, 16, s); k.Tube(rim, P(x + s * 0.03f, r, z), P(x + s * 0.045f, r, z), r * 0.66f, 12, false); Face(rim, x + s * 0.045f, r, z, r * 0.66f, 12, s); Face(dark, x + s * 0.05f, r, z, r * 0.2f, 8, s);
+                    for (int q = 0; q < 5; q++) { float an = q * Mathf.PI * 0.4f; float sn = Mathf.Sin(an), cs = Mathf.Cos(an), h = 0.022f, a = r * 0.3f, b = r * 0.6f, o = x + s * 0.054f; Vector3 S(float d, float e) => P(o, r + sn * d + cs * e, z + cs * d - sn * e); if (s > 0) Q(dark, S(a, h), S(b, h), S(b, -h), S(a, -h)); else Q(dark, S(a, -h), S(b, -h), S(b, h), S(a, h)); }
                 }
                 k.Box(Pt("#EDF2F5", 0.8f), P(s * wide * 0.66f, 0.62f + up, len - 0.1f), V(0.34f, 0.12f, 0.14f), turn * Quaternion.Euler(0, s * 14, 0), Vector2.one, true, true); k.Box(Pt("#A81D1D", 0.7f), P(s * wide * 0.7f, 0.74f + up, -len + 0.02f), V(0.32f, 0.13f, 0.08f), turn, Vector2.one, true, true);
                 k.Box(dark, P(s * wide * 0.985f, 0.80f + up, 0.05f), V(0.03f, 0.03f, 0.18f), turn, Vector2.one);
