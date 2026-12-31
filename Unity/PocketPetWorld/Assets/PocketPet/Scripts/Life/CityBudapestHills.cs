@@ -70,9 +70,6 @@ namespace PocketPet
             House(-474, 136, -440, 163.5f, Look, 4, 17601, 15); House(-436, 142, -404, 163.5f, Look, 4, 17608, 15); House(-400, 142, -366, 163.5f, Look, 4, 17615, 15); Stroll(-434, 100, -434, 132); Stroll(-420, 138, -372, 138); Stroll(-420, 100, -374, 100);
         }
 
-        /// What you see of a round roof from underneath: the slope from the wall out to its edge.
-        static void Eave(Kit k, Material m, Vector3 at, float wall, float edge, int sides, float drop = 0.35f) => k.Cyl(m, at - Vector3.up * drop, wall, drop, sides, false, 0.5f, edge);
-
         // ---------- The castle ----------
 
         /// The palace: burned down, blown up and built again so often that nobody is sure which one this is. The green dome is new. The view isn't.

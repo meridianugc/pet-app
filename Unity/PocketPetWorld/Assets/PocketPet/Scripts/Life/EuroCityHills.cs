@@ -56,6 +56,21 @@ namespace PocketPet
             for (int i = 1; i < n; i++) if (i % 2 == 0 || n < 5) s.Box(k, Lead ?? stone, u - wide / 2 + i * cw - 0.05f, u - wide / 2 + i * cw + 0.05f, y, y + high * (1 - 0.3f * Mathf.Abs(i / (float)n * 2 - 1)), -0.12f, 0.02f); foreach (int e in new[] { -1, 1 }) s.Box(k, Lead ?? stone, u + e * (wide / 2 + 0.15f) - 0.15f, u + e * (wide / 2 + 0.15f) + 0.15f, y, y + high * 0.64f, -0.25f, 0.02f); s.Box(k, Lead ?? stone, u - wide / 2 - 0.4f, u + wide / 2 + 0.4f, y - 0.4f, y, -0.35f, 0.02f);
         }
 
+        /// What you see of a round roof from underneath: the slope from the wall out to its edge.
+        protected static void Eave(Kit k, Material m, Vector3 at, float wall, float edge, int sides, float drop = 0.35f) => k.Cyl(m, at - Vector3.up * drop, wall, drop, sides, false, 0.5f, edge);
+
+        /// The level road of a bridge over a river that runs north and south, its rails, and the ground it stands on for everything that asks. gap: where the north rail is open.
+        protected void Deckway(string name, float x0, float x1, float z, float half, Material pave, Material body, Material rail, (float a, float b)? gap = null)
+        {
+            Crossings().Add(Rect.MinMaxRect(x0, z - half, x1, z + half)); var w = L.R(x0, z - half, x1, z + half); L.Dry.Add(w); L.Roads.Add(w); L.Map.Add((w, Shapes.Hex("#F3E9D6"), 3)); float each = (x1 - x0) / 4;
+            for (int i = 0; i < 4; i++)
+            {
+                float a = x0 + i * each, b = a + each; var k = K((a + b) / 2, z); k.Ground(pave, L.R(a - (i == 0 ? 0.5f : 0), z - half, b + (i == 3 ? 0.5f : 0), z + half), 0.02f, 0.4f); B(k, body, a, b, -1, -0.02f, z - half, z + half);
+                foreach (int e in new[] { -1, 1 }) { float q = z + e * (half - 0.15f); foreach (var (p0, p1) in Cut(a - (i == 0 ? 0.4f : 0), b + (i == 3 ? 0.4f : 0), e > 0 && gap is (float, float) g && g.a < b && g.b > a ? new[] { g } : new (float, float)[0])) { foreach (float y in new[] { 0.2f, 1.06f }) k.Tube(rail, P(p0, y, q), P(p1, y, q), 0.05f, 5, false); for (float t = p0; t <= p1; t += 1.1f) k.Tube(rail, P(t, 0.02f, q), P(t, 1.06f, q), 0.028f, 4, false); Solid(p0, q - 0.12f, p1, q + 0.12f); } }
+            }
+            Road(name, Town.WayStreet, 8, true, x0 - 7, z, x1 + 7, z);
+        }
+
         protected void HillsBegin() { segs.Clear(); near.Clear(); pads.Clear(); rock = Surf.Get("rock", "#77746C") ?? EuroTex.Stone("#77746C", 2); }
         protected void Level(float x0, float z0, float x1, float z1, float h) => pads.Add((Rect.MinMaxRect(x0, z0, x1, z1), (x, z) => h));
         protected void Level(float x0, float z0, float x1, float z1, Func<float, float, float> h) => pads.Add((Rect.MinMaxRect(x0, z0, x1, z1), h));

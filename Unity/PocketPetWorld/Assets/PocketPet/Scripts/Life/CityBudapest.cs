@@ -85,13 +85,7 @@ namespace PocketPet
 
         // ---------- The bridges ----------
 
-        /// The road of a bridge over the Danube, its rails, and the ground it stands on for everything that asks. gap: where the north rail is open.
-        void Deckway(string name, float z, float half, Material body, Material rail, (float a, float b)? gap = null)
-        {
-            var r = Rect.MinMaxRect(W0, z - half, W1, z + half); Crossings().Add(r); var w = L.R(W0, z - half, W1, z + half); L.Dry.Add(w); L.Roads.Add(w); L.Map.Add((w, Shapes.Hex("#F3E9D6"), 3));
-            for (int i = 0; i < 4; i++) { float a = W0 + i * 34, b = a + 34; var k = K((a + b) / 2, z); k.Ground(paveG, L.R(a - (i == 0 ? 0.5f : 0), z - half, b + (i == 3 ? 0.5f : 0), z + half), 0.02f, 0.4f); B(k, body, a, b, -1, -0.02f, z - half, z + half); foreach (int e in new[] { -1, 1 }) { float q = z + e * (half - 0.15f); foreach (var (p0, p1) in Cut(a - (i == 0 ? 0.4f : 0), b + (i == 3 ? 0.4f : 0), e > 0 && gap is (float, float) g && g.a < b && g.b > a ? new[] { g } : new (float, float)[0])) { foreach (float y in new[] { 0.2f, 1.06f }) k.Tube(rail, P(p0, y, q), P(p1, y, q), 0.05f, 5, false); for (float t = p0; t <= p1; t += 1.1f) k.Tube(rail, P(t, 0.02f, q), P(t, 1.06f, q), 0.028f, 4, false); Solid(p0, q - 0.12f, p1, q + 0.12f); } } }
-            Road(name, Town.WayStreet, 8, true, W0 - 7, z, W1 + 7, z);
-        }
+        void Deckway(string name, float z, float half, Material body, Material rail, (float a, float b)? gap = null) => Deckway(name, W0, W1, z, half, paveG, body, rail, gap);
 
         /// Two stone gates, two iron chains and four lions. The sculptor forgot the tongues, they say. Get close and look: he didn't.
         void ChainBridge()

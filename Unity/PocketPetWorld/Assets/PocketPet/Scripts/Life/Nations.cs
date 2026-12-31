@@ -33,6 +33,7 @@ namespace PocketPet
             new Nation { Id = "germany", Name = "Germany", Own = "Deutschland", Main = "berlin", Air = "berlin", Flag = "h:#17191C,#D3202E,#F5C518", Fly = "AW", Hello = "Willkommen!", Paint = Jet.Adler },
             new Nation { Id = "switzerland", Name = "Switzerland", Own = "Schweiz · Suisse · Svizzera", Main = "zurich", Air = "zurich", Flag = "p:#D52B1E,#FFFFFF", Fly = "EZ", Hello = "Grüezi!", Paint = Jet.Enzian },
             new Nation { Id = "czechia", Name = "Czechia", Own = "Česko", Main = "prague", Air = "prague", Flag = "t:#FFFFFF,#D7141A,#11457E", Fly = "KO", Hello = "Dobrý den!", Paint = Jet.Koruna },
+            new Nation { Id = "poland", Name = "Poland", Own = "Polska", Main = "warsaw", Air = "warsaw", Flag = "h:#FFFFFF,#DC143C", Fly = "BC", Hello = "Dzień dobry!", Paint = Jet.Bocian },
             new Nation { Id = "hungary", Name = "Hungary", Own = "Magyarország", Main = "budapest", Air = "budapest", Flag = "h:#CE2939,#FFFFFF,#477050", Fly = "PK", Hello = "Jó napot!", Paint = Jet.Paprika },
             new Nation { Id = "austria", Name = "Austria", Own = "Österreich", Main = "vienna", Air = "vienna", Flag = "h:#ED2939,#FFFFFF,#ED2939", Fly = "WZ", Hello = "Servus!", Paint = Jet.Walzer },
         };
@@ -129,6 +130,13 @@ namespace PocketPet
                 Departures = "ODLETY", Arrivals = "PŘÍLETY", Gates = "GATES", Security = "BEZPEČNOST", Passport = "PASOVÁ KONTROLA", Baggage = "ZAVAZADLA", Exit = "VÝCHOD",
                 Coffee = "Kavárna Orloj", Food = "Guláš & Knedlík", Bar = "Pivnice U Letadla", Duty = "Křišťál & Loutky", Lounge = "Vltava Lounge",
                 OutsideA = Jet.Koruna, OutsideB = Jet.Walzer,
+            } },
+            new Port { Land = "warsaw", Name = "Warsaw Chopin Airport", Code = "WAW", Style = new Workplace.AirStyle
+            {
+                Name = "LOTNISKO CHOPINA", Code = "WAW", Floor = "#A8A49C", Accent = "#C8102E", Accent2 = "#1F2F4E", Wall = "#F0F0EC",
+                Departures = "ODLOTY", Arrivals = "PRZYLOTY", Gates = "GATES", Security = "KONTROLA", Passport = "PASZPORTY", Baggage = "BAGAŻ", Exit = "WYJŚCIE",
+                Coffee = "Kawa Nokturn", Food = "Pierogi & Żurek", Bar = "Żubr Bar", Duty = "Bursztyn & Wódka", Lounge = "Mazurek Lounge",
+                OutsideA = Jet.Bocian, OutsideB = Jet.Paprika,
             } },
             new Port { Land = "budapest", Name = "Budapest Airport", Code = "BUD", Style = new Workplace.AirStyle
             {
