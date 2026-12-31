@@ -60,6 +60,7 @@ jobs:
             Unity
             Config
             .github
+            Tools/urp
 
       - name: Go back to the older game
         if: matrix.side == 'before'
@@ -88,6 +89,9 @@ jobs:
           restore-keys: |
             unity-library-linux-
             unity-library-
+
+      - name: Our own copy of the render pipeline (far shadows by turns)
+        run: bash Tools/urp/copy.sh unityci/editor:ubuntu-6000.3.30f1-ios-4 Unity/PocketPetWorld
 
       - uses: game-ci/unity-builder@v4
         env:

@@ -54,6 +54,7 @@ jobs:
             Unity
             Config
             .github
+            Tools/urp
 
       - name: Free disk space
         run: |
@@ -66,6 +67,9 @@ jobs:
           restore-keys: |
             unity-library-${{ env.TARGET }}-${{ hashFiles('Unity/PocketPetWorld/Packages/manifest.json', 'Unity/PocketPetWorld/ProjectSettings/ProjectVersion.txt') }}-
             unity-library-
+
+      - name: Our own copy of the render pipeline (far shadows by turns)
+        run: bash Tools/urp/copy.sh unityci/editor:ubuntu-6000.3.30f1-ios-4 Unity/PocketPetWorld
 
       - uses: game-ci/unity-builder@v4
         env:

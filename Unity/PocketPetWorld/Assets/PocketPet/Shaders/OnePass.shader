@@ -104,6 +104,18 @@ Shader "PocketPet/OnePass"
             }
             ENDHLSL
         }
+        // Wipes one slice of the sun's shadow picture, so the others in it can be kept (Tools/urp/farshadows.py).
+        Pass
+        {
+            Name "Clear a slice"
+            ZWrite On ColorMask 0
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            float4 vert(uint id : SV_VertexID) : SV_POSITION { return GetFullScreenTriangleVertexPosition(id, UNITY_RAW_FAR_CLIP_VALUE); }
+            half4 frag() : SV_Target { return 0; }
+            ENDHLSL
+        }
     }
     FallBack Off
 }

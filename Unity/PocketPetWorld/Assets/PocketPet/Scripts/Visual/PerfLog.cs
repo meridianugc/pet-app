@@ -117,7 +117,7 @@ namespace PocketPet
         static void SharedFine() { sure = true; PlayerPrefs.DeleteKey(Sharing); PlayerPrefs.DeleteKey(Early); PlayerPrefs.Save(); }
 
         // What the graphics chip spends a picture on (PocketPetPasses.mm): twelve pictures long, once a minute.
-        const int Pictures = 12; float nextLook = 40; int lookFrom = -1; float lookEnd; readonly byte[] passWords = new byte[2000];
+        const int Pictures = 12; float nextLook = 40; int lookFrom = -1; float lookEnd, keptFrom, keptIn; int looks; readonly byte[] passWords = new byte[2000];
 
         void LookAtPasses()
         {
@@ -126,13 +126,15 @@ namespace PocketPet
                 if (Time.unscaledTime < nextLook) return;
                 nextLook = Time.unscaledTime + 60;
                 if (PocketPetPassesLook(1) == 0) { nextLook = float.MaxValue; return; }
+                // Every fourth look with all the shadows drawn every picture, to see on the phone what the turns save.
+                Lighting.FarInTurn = ++looks % 4 != 0; keptFrom = Lighting.FarKept;
                 lookFrom = Time.frameCount; lookEnd = 0;
             }
-            else if (lookEnd == 0) { if (Time.frameCount - lookFrom >= Pictures) { PocketPetPassesLook(0); lookEnd = Time.unscaledTime; } }
+            else if (lookEnd == 0) { if (Time.frameCount - lookFrom >= Pictures) { PocketPetPassesLook(0); lookEnd = Time.unscaledTime; keptIn = Lighting.FarKept - keptFrom; Lighting.FarInTurn = true; } }
             else if (Time.unscaledTime - lookEnd > 1)
             {
                 lookFrom = -1; int n = PocketPetPassesRead(Pictures, passWords, passWords.Length);
-                if (n > 0) Write($"{DateTime.Now:HH:mm:ss} CHIP PASSES (corners + dots, ms a picture), {HeatWords[Mathf.Clamp(Heat, 0, 3)]}, {(Where != null ? Where() : "")}: " + System.Text.Encoding.UTF8.GetString(passWords, 0, n));
+                if (n > 0) Write($"{DateTime.Now:HH:mm:ss} CHIP PASSES (corners + dots, ms a picture), a far shadow slice kept in {keptIn:0} of {Pictures}, {HeatWords[Mathf.Clamp(Heat, 0, 3)]}, {(Where != null ? Where() : "")}: " + System.Text.Encoding.UTF8.GetString(passWords, 0, n));
             }
         }
 
