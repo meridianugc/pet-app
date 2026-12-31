@@ -1,8 +1,8 @@
 luxembourg: reading the shapes; fences 7952 m, walls cut to their outline: 0
-luxembourg: 48190 shapes, 44597k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+luxembourg: 69079 shapes, 69559k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 25 s
-  edges tried: 54093 on foot, 54093 by car
+  rules known after 15 s
+  edges tried: 68439 on foot, 68439 by car
 PASS  luxembourg, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 18 pieces over 300 m2
     5070 m2, x -6551..-6469 z -34867..-34805, one spot (-6551, -34867)
