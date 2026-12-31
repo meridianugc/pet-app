@@ -1,8 +1,8 @@
 tallinn: reading the shapes; fences 6602 m, walls cut to their outline: 0
-tallinn: 55599 shapes, 49103k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
+tallinn: 81559 shapes, 77571k triangles read; shapes that couldn't be read: 0 (); triangles with no place: 0
 
-  rules known after 22 s
-  edges tried: 56417 on foot, 56417 by car
+  rules known after 18 s
+  edges tried: 70577 on foot, 70577 by car
 PASS  tallinn, on foot: 0 spots, about 0 m, where nothing you can see stops you
   ground you can't get to although nothing stands on it: 18 pieces over 300 m2
     5566 m2, x -18685..-18595 z -34765..-34703, one spot (-18685, -34765)
