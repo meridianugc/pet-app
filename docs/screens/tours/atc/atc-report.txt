@@ -3,39 +3,39 @@ PASS standing up in the glass, feet at 30.5
 PASS the runway isn't yours on the first day
 PASS in the chair as Ground
 PASS 8 planes that only stood there made room
-  8 planes, 108084 triangles; most at once 5
+  8 planes, 103968 triangles; most at once 5
 PASS somebody at a gate wants to go
 PASS the dial has only what makes sense: 1
 PASS she's being pushed
 PASS she stops when told
 PASS and goes on when told
 PASS somebody landed and wants a gate
-PASS on the way to Gate N2
+PASS on the way to Gate 1
 PASS the shift ended by itself
-PASS nobody was hurt; moved 4, score 85
+PASS nobody was hurt; moved 3, score 91
 PASS the shift went in the book
 PASS on your feet again, up in the tower at 30.5
 PASS the planes at the gates are back
 PASS and the traffic's gone
 PASS in the chair as Chief
-  10 planes, 125624 triangles
+  10 planes, 126240 triangles
 PASS the deer left
-PASS she comes past to be looked at: Coming, 7743 m to go, Gear, orbiting False, at (1728.00, 40.86, 886.29)
+PASS she comes past to be looked at: Coming, 7738 m to go, Gear, orbiting False, at (1728.00, 40.91, 891.12)
 PASS she's landing on her belly
 PASS and she's off the runway in the end
 PASS she circles when told
 PASS and comes back in
 PASS the shift ended by itself
-PASS chief's rush, nobody hurt; moved 6, score 117, close calls 0
-  the one coming in: Wreck, 92 m to go, the one on the runway: Wreck, 88 m along, 13 m apart
-PASS two on one runway is a crash
-FAIL broke: NullReferenceException: Object reference not set to an instance of an object. UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) (at <d47e0e7ff55142a5937853f584f5466d>:0)
+PASS chief's rush, nobody hurt; moved 6, score 109, close calls 0
+  the one coming in: Off, 1154 m to go, the one on the runway: Lined, 88 m along, 44 m apart
+FAIL two on one runway is a crash
+PASS up in Maple's tower
 PASS in the chair as Chief
-  Maple: 14 gates, 9 planes, 114188 triangles
+  Maple: 14 gates, 9 planes, 112520 triangles
 PASS enough gates at Maple
 PASS the shift ended by itself
-PASS Maple, nobody hurt; moved 7, score 88
-FAIL standing in Maple's tower again
+PASS Maple, nobody hurt; moved 8, score 113
+PASS standing in Maple's tower again
 PASS Maple's own jets fly again
-PASS nobody stood still longer than 119 s
-2 FAILED
+PASS nobody stood still longer than 66 s
+1 FAILED
