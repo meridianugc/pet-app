@@ -508,7 +508,7 @@ namespace PocketPet
                 Blocked = s => !t.Out ? t.P.First + " isn't around" : null,
                 OnDone = l => done(),
             };
-            You.Enqueue(t.Spot, act);
+            You.Use(t.Spot, act);
             if (Speed == 0) SetSpeed(1);
         }
 
@@ -968,7 +968,7 @@ namespace PocketPet
         void CallPerson(Townie t)
         {
             phone.Stand = You.transform.position; phone.Face = You.transform.eulerAngles.y;
-            You.Enqueue(phone, new Act
+            You.Use(phone, new Act
             {
                 Name = "Call " + t.P.First, Minutes = 20, Main = Need.Social, Gain = 110, Trains = Skill.Charisma, Xp = 20, Prop = "phone", Line = "Hey " + t.P.First + "! It's " + Save.name + ".", Hidden = true,
                 OnDone = l => { float m = Mult(t); t.B.friend = Mathf.Min(100, t.B.friend + 3 * m); Toast(t.P.First + " on the phone: \"" + Pick(SmallTalk[t.P.Trait]) + "\"   Friendship +" + Mathf.RoundToInt(3 * m)); },

@@ -69,8 +69,9 @@ namespace PocketPet
         /// Behind a curtain, back in the town: the shapes around you first, for two and a half seconds at most.
         IEnumerator TownBack()
         {
-            float until = Time.realtimeSinceStartup + 2.5f; int quiet = 0;
+            float until = Time.realtimeSinceStartup + 2.5f; int quiet = 0; ShapeShelf.Hurry = true;
             while (quiet < 18 && Time.realtimeSinceStartup < until) { yield return null; quiet = ShapeShelf.Settled ? quiet + 1 : 0; }
+            ShapeShelf.Hurry = false;
         }
 
         /// Back to where you were. The mission starts over next time; everything finished stays finished.

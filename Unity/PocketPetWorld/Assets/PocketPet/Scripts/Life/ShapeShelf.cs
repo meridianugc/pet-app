@@ -314,7 +314,7 @@ namespace PocketPet
             Ask();
             // The view reached farther all at once (a new end of the view, a longer lens): say so in the log.
             if (TooLate - lateWas > 20) Debug.Log("[PocketPet] " + (TooLate - lateWas) + " town shapes late at " + at + ", moved " + moved.ToString("0.0") + " m, view ends at " + cam.farClipPlane + ", lens " + cam.fieldOfView.ToString("0") + ", zoom " + Reach.Zoom.ToString("0.00") + ", nearest " + Closest().ToString("0") + " m inside");
-            if (!jump) { Bring(clock, wanted.Count > 60 ? 4 : 2); return; }
+            if (!jump) { Bring(clock, Hurry ? 24 : wanted.Count > 60 ? 4 : 2); return; }
             // Somewhere else all of a sudden: get most of what's around before the first picture of it.
             int got = 0;
             while (left > 0 && clock.ElapsedMilliseconds < 90) { int n = Bring(clock, 90); left -= n; got += n; if (n == 0) Thread.Sleep(1); else Ask(); }
@@ -325,6 +325,9 @@ namespace PocketPet
         /// all of it is put away, and what was there comes back on the way up.
         public static bool Away;
         static readonly List<Shape> back = new List<Shape>();
+
+        /// Nobody sees the picture right now: a frame may take longer, the town is back sooner.
+        public static bool Hurry;
 
         /// Nothing left on its way from the file. Wait for it behind a curtain when somebody comes back to the town.
         public static bool Settled => coming == 0 && back.Count == 0;

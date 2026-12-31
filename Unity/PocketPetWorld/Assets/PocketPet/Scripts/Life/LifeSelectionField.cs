@@ -64,9 +64,9 @@ namespace PocketPet
         void RideTruck(float dt)
         {
             var v = Hud.Busy ? Vector2.zero : Hud.Stick.Value; float was = truck.Speed, go = Mathf.Clamp(v.y * 1.4f, -1, 1), turn = Mathf.Clamp(v.x * 1.4f, -1, 1); if (truckFlat) { go *= 0.45f; turn = Mathf.Clamp(turn + 0.22f, -1, 1); truckJolt = Mathf.Max(truckJolt, Mathf.Abs(truck.Speed) * 0.05f); }
-            MoveRig(truck, go, turn, dt); TruckWheels(turn, dt); if (Mathf.Abs(was) > 3.4f && Mathf.Abs(truck.Speed) < Mathf.Abs(was) * 0.5f) { truckScrapes++; truckJolt = 0.7f; PlayClip(CarSound.Any("crash"), 0.4f); Haptics.Hit(0.7f); }
+            if (lakeOn) MoveTruck(go, turn, dt); else MoveRig(truck, go, turn, dt); TruckWheels(turn, dt); if (Mathf.Abs(was) > 3.4f && Mathf.Abs(truck.Speed) < Mathf.Abs(was) * 0.5f) { truckScrapes++; truckJolt = 0.7f; PlayClip(CarSound.Any("crash"), 0.4f); Haptics.Hit(0.7f); }
             You.transform.position = truck.Pos + Vector3.up * 0.1f; if (truckSound != null) { float q = Mathf.Abs(truck.Speed) / 11; truckSound.pitch = Mathf.Lerp(truckSound.pitch, 0.62f + q * 0.75f + Mathf.Abs(go) * 0.12f, dt * 4); truckSound.volume = 0.22f + q * 0.2f; }
-            Ram(); TruckView(1 - Mathf.Exp(-dt * 4.2f));
+            if (lakeOn) ShoveCars(dt); else Ram(); TruckView(1 - Mathf.Exp(-dt * 4.2f));
         }
 
         void DriveTick(float dt)
@@ -86,7 +86,7 @@ namespace PocketPet
                     break;
                 case 2:
                     truckKill += dt; if (Time.time > truckShot) { truckShot = Time.time + 0.09f; var from = K(Random.value < 0.5f ? 90.8f : 102, Random.Range(120f, 139f)) + Vector3.up * 3.6f; var to = truck.Pos + new Vector3(Random.Range(-1.6f, 1.6f), Random.Range(0.3f, 2.2f), Random.Range(-3f, 3f)); Shot(from, to, Arms.Guns[GunKey("ak47")], false); Spark(to, true); if (Random.value < 0.3f) Sfx("impactPlate_light_000", 0.4f); }
-                    if (z < 98) { LakeStepTo(3); truckFlat = true; Sfx("impactTin_medium_001", 0.9f); truckJolt = 0.8f; SetObjective(K(WheelSpot.x, WheelSpot.z), "Take the cross road and stop"); Radio("Dalton", "Good. You hear that? Front right's gone. Get us behind the berm and stop.", 3.4f); }
+                    if (z < 94.5f) { LakeStepTo(3); truckFlat = true; Sfx("impactTin_medium_001", 0.9f); truckJolt = 0.8f; SetObjective(K(WheelSpot.x, WheelSpot.z), "Take the cross road and stop"); Radio("Dalton", "Good. You hear that? Front right's gone. Get us behind the berm and stop.", 3.4f); }
                     else if (truckKill > 8 && truckSaid < 1) { truckSaid = 1; Radio("Dalton", "BACK! Not forward! Back the way we came!", 2.4f); }
                     break;
                 case 3:
@@ -108,7 +108,7 @@ namespace PocketPet
         void Ambush()
         {
             LakeStepTo(2); Blow(K(96, 137), 4, 0, false, 1.5f); WarLight.Flash(K(96, 134) + Vector3.up * 2, 26, 20, 0.2f); truckJolt = 1; truck.Speed *= 0.3f; truckShot = Time.time + 0.4f; var c = WarProps.Put("roadcar", lakeLoose); c.SetPositionAndRotation(K(96.4f, 133), Quaternion.Euler(0, 78, 4)); Flames.Burn(c.position + Vector3.up * 0.9f, 1.1f, 60, false, c); looseCars.Add(new LooseCar { T = c });
-            Radio("Vance", "AMBUSH! On the boxes, both sides! Reverse! REVERSE!", 2.8f); objectiveText = "Back out of it"; ShowObjective(); if (objBeacon != null) { objBeacon.transform.position = K(96, 94); objective = K(96, 94); }
+            Radio("Vance", "AMBUSH! On the boxes, both sides! Reverse! REVERSE!", 2.8f); objectiveText = "Back out of it"; ShowObjective(); if (objBeacon != null) { objBeacon.transform.position = K(96, 91); objective = K(96, 91); }
         }
 
         Vector3 WheelAt() => truck.Pos + Quaternion.Euler(0, truck.Yaw, 0) * new Vector3(1.75f, 0, 1.9f);

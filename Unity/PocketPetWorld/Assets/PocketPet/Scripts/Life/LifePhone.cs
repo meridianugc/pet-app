@@ -48,7 +48,7 @@ namespace PocketPet
             if (why != null) { Toast(why, true); return; }
             if (!CanBuy(Save, CostOf(a))) { Toast(ShortBy(Save, CostOf(a)), true); return; }
             phone.Stand = You.transform.position; phone.Face = You.transform.eulerAngles.y;
-            You.Enqueue(phone, a);
+            You.Use(phone, a);
             if (Speed == 0) SetSpeed(1);
         }
 

@@ -242,6 +242,7 @@ namespace PocketPet
         /// The eyes lean out ahead of the feet: never through a shop's wall.
         static Vector3 EyeClip(Vector3 me, Vector3 eye)
         {
+            if (WarWalls(me)) return WarEyes(me, eye);
             if (!Town.RoomAt(me, out var r, out _) && !Workplace.RoomAt(me, out r, out _)) return eye;
             const float gap = 0.12f;
             if (r.width > gap * 3) eye.x = Mathf.Clamp(eye.x, r.xMin + gap, r.xMax - gap);

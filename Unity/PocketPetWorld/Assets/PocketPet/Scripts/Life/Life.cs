@@ -110,7 +110,6 @@ namespace PocketPet
 
             Hud.SpeedPicked += SetSpeed;
             Hud.PhonePressed += OpenPhone;
-            Hud.CancelPressed += i => You.Cancel(i);
             Hud.RunToggled += on => You.Run = on;
             You.Driving = true;   // the thumbstick is always live on foot
             You.Started += OnStarted;
@@ -471,7 +470,7 @@ namespace PocketPet
                     Sub = why ?? Describe(a),
                     Enabled = why == null && afford,
                     Tint = a.Main.HasValue ? Needs.BarColor(Save[a.Main.Value]) : a.Trains.HasValue ? Hud.Gold : (Color?)null,
-                    Pick = () => { You.Enqueue(t, act); if (Speed == 0) SetSpeed(1); }
+                    Pick = () => { You.Use(t, act); if (Speed == 0) SetSpeed(1); }
                 });
             }
             Hud.OpenMenu(t.Title, screen, list);
@@ -677,7 +676,7 @@ namespace PocketPet
 
         public void OpenMail()
         {
-            Hud.OpenModal("Mail", new Vector2(900, 560), out var body, false);
+            Hud.OpenModal("Mail", new Vector2(900, 560), out var body);
             var lines = new List<string>();
             if (Save.billsDue > 0) lines.Add("Maple Lane Utilities: you owe $" + Save.billsDue + " for power, water and internet.");
             else lines.Add("No bills. Everything is paid up.");
@@ -694,7 +693,7 @@ namespace PocketPet
                 lines.Add("");
                 lines.Add("A flyer: \"Downtown is opening soon. New jobs, shops and a car dealership on Auto Row!\"");
             }
-            var text = Ui.Label("Letter", body, string.Join("\n", lines), 26, Hud.Ink, false, TextAnchor.UpperLeft);
+            var text = Ui.Label("Letter", body, string.Join("\n", lines), 26, Color.white, false, TextAnchor.UpperLeft);
             Ui.Stretch(text.rectTransform, 0, 0, 0, 90);
             if (Save.billsDue > 0)
             {
@@ -894,6 +893,7 @@ namespace PocketPet
             if (OnlyShots == "eyes1" || OnlyShots == "eyes2" || OnlyShots == "eyescontrols" || OnlyShots == "eyesmenus" || OnlyShots == "eyesbuttons" || OnlyShots == "eyesguns") { yield return EyesShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "crouch" || OnlyShots == "eyescrouch") { yield return CrouchShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots.StartsWith("mem") && OnlyShots != "memory") { yield return MemWhatShots((n, w) => Snap(n, w), folder); yield break; }
+            if (OnlyShots == "instant") { yield return InstantShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "dial") { yield return DialShots((n, w) => Snap(n, w)); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots.StartsWith("pass")) { yield return PassShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "poles") { yield return PoleShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
@@ -1073,6 +1073,7 @@ namespace PocketPet
             if (OnlyShots == "heli") { yield return HeliShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "armor") { yield return ArmorShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "gunfeel" || OnlyShots == "eyesgunfeel") { yield return GunFeelShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
+            if (OnlyShots == "shootview" || OnlyShots == "eyesshootview") { yield return ShootViewShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "selection" || OnlyShots == "eyesselection") { yield return SelectionShots((n, w) => Snap(n, w), folder); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "company" || OnlyShots == "eyescompany" || OnlyShots.StartsWith("front") || OnlyShots.StartsWith("eyesfront")) { yield return CompanyShots((n, w) => Snap(n, w), folder, OnlyShots.Contains("front")); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
             if (OnlyShots == "port" || OnlyShots == "eyesport" || OnlyShots == "monththree" || OnlyShots.StartsWith("eyesmonththree")) { yield return PortShots((n, w) => Snap(n, w), folder, OnlyShots.Contains("monththree")); File.WriteAllText(Path.Combine(folder, "done.txt"), "ok"); yield break; }
