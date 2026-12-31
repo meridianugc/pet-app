@@ -5,9 +5,9 @@ PASS  the phone rings  ()
       part 1 done in 13 s
       sent back (1) in part 2, "They followed her here. Deal with them"
 PASS  back at the checkpoint  (hp 100, 0 m off)
-      part 2 done in 14 s
+      part 2 done in 15 s
       1048 m of road to the courthouse
-FAIL  they come after you  (139 m behind, at 13.0)
+PASS  they come after you  (9 m behind, at 19.6)
       part 3 done in 41 s
 PASS  Twelve Below can be played through  (medals 14, 1 sent back, 87 s, 13 pictures)
 PASS  nothing of yours is touched  ($600 and $48000)
@@ -23,4 +23,4 @@ PASS  a finished one can be played again  ()
 PASS  and put down again  ()
 PASS  no leftovers  ()
 PASS  no errors  (0)
-1 FAILED
+ALL GOOD
