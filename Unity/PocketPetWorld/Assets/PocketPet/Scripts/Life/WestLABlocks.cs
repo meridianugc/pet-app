@@ -118,6 +118,7 @@ namespace PocketPet
                 if (c.Kind == West.Lot.Tall && !snowy) LaPlaza(kit, lit, fronts, q, plot, c.N); if (Pace.Long) yield return null;
             }
             if (c.Kind == West.Lot.Tall && !snowy) TowerYards(kit, fronts, c, plot);
+            if (!snowy) { var life = BlockLifeSteps(kit, fronts, c, plot); while (life.MoveNext()) yield return null; }
             yield return null; if (snowy) { var walks = MountainSidewalks(kit, snow, fronts, c); while (walks.MoveNext()) yield return null; yield return null; snow.Build(root, PineSnow, "Street snow"); } else { var walks = r.yMin > West.TxFrom ? TexasSidewalks(kit, fronts, c) : r.xMax < West.DzFrom ? DesertSidewalks(kit, fronts, c) : LaSidewalks(kit, lit, fronts, c); while (walks.MoveNext()) yield return null; } yield return null;
             var close = CloseFrontsSteps(fronts, kit, lit, "LA block"); while (close.MoveNext()) yield return null;
         }
