@@ -75,7 +75,7 @@ PASS Wheels: your hands on it
 PASS Wheels by hand: 0% worn after
 PASS 737 Cockpit: 5 things to do
 PASS Cockpit: your hands on it
-PASS Cockpit by hand: 11% worn after
+PASS Cockpit by hand: 0% worn after
 PASS 737 Cabin: 7 things to do
 PASS Cabin: your hands on it
 PASS Cabin by hand: 0% worn after
@@ -115,5 +115,9 @@ PASS 737: standing at home
 PASS up front, engines running
 PASS Maple: autopilot's on
 PASS Maple: found the runway
-FAIL Maple: landed herself,  at (1498.33, 0.00, 1558.76), 79.8 m/s, hardest 0.9
-1 FAILED
+PASS Maple: landed herself,  at (875.28, 0.00, 1563.44), 0.4 m/s, hardest 0.0
+PASS Eastgate: autopilot's on
+PASS Eastgate: found the runway
+PASS Eastgate: landed herself,  at (1726.31, 0.00, 1430.35), 0.3 m/s, hardest 0.0
+PASS the amber light's on: Engines
+ALL PASS
