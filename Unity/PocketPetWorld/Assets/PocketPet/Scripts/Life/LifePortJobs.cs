@@ -119,7 +119,7 @@ namespace PocketPet
 
         void FuelTick(float dt, Vector3 me, int ground)
         {
-            if (truck == null) return; LooseCarsTick(dt); if (lakeRide) { RideTruck(dt); GunOnTheRoof(dt); } float s = RoadFar(truck.Pos); int fuel = Mathf.CeilToInt(Mathf.Max(0, truckHp) / 4.2f);
+            if (truck == null) return; LooseCarsTick(dt); if (lakeRide) { RideTruck(dt); GunOnTheRoof(dt); } float s = RoadFar(truck.Pos); int fuel = Mathf.Clamp(Mathf.CeilToInt(truckHp / 4.2f), 0, 100);
             float[] when = { RoadFar(CT(114, 262)), RoadFar(CT(170, 223)), RoadFar(CT(222, 76)) }; if (waveJob < 3 && s < when[waveJob]) { waveJob++; HighUp(truck.Pos, 2 + waveJob, 80, _ => true); Wave(3 + waveJob, 30, 80); Radio(new[] { "Dalton", "Imani", "Dalton" }[waveJob - 1], new[] { "Contact left! Keep rolling! KEEP ROLLING!", "They're up on the containers. They're shooting at the TANK.", "Last corner! They've had all day to get ready for this one!" }[waveJob - 1], 2.8f); }
             if (fuelBlock == null && jobStep == 0 && s < fuelStop + 52) { fuelBlock = NewPassTruck("Across the road", fuelStop, false); fuelBlock.T.rotation *= Quaternion.Euler(0, 84, 0); fuelBags = bags.Count; PassBlock(fuelBlock.T.position, fuelBlock.T.eulerAngles.y, 2.4f, 5, 2.1f); }
             if (jobStep == 0 && fuelBlock != null && Flat(truck.Pos - fuelBlock.T.position).magnitude < 24) { JobTo(1); SetObjective(fuelBlock.T.position, "Get that truck out of the road"); HighUp(truck.Pos, 3, 80, _ => true); Wave(4, 28, 70); Radio("Dalton", "There's a truck across the road. That didn't park itself. Get out and move it, I'll cover you!", 3.2f); }
@@ -134,7 +134,7 @@ namespace PocketPet
 
         // ---------- Five: side by side ----------
 
-        static readonly Vector2[] StroudWay = { new Vector2(200, 30), new Vector2(164, 36), new Vector2(134, 80), new Vector2(114, 100), new Vector2(114, 150), new Vector2(114, 205) };
+        static readonly Vector2[] StroudWay = { new Vector2(200, 30), new Vector2(190, 58), new Vector2(134, 80), new Vector2(114, 100), new Vector2(114, 150), new Vector2(114, 205) };
         static readonly (int who, string line)[] StroudTalk =
         {
             (0, "Three times what you make. Did she tell you that? Three times. And dental."), (1, "They walk well. They don't look at the windows, though. They look at us."), (0, "You were in the pass, weren't you? Shame about Varga. He was cheap."), (2, "Does anybody else feel like the fourth guy at a dinner for three?"), (0, "Pretty, isn't it? The sea. You forget it's there, with all this in front of it."),

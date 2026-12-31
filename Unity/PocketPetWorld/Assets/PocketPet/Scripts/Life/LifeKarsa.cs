@@ -100,7 +100,7 @@ namespace PocketPet
             EndMission(); ClearSquad(); ClearFoes(); gogglesOn = false; Save.armor = Mathf.Min(Save.armor, armorHome);
             Deployed = false; OnContract = false; gunOut = false; firing = false; crouched = false; reloadUntil = 0;
             if (deployVest != null) { deployVest.GetComponent<Vests>().Off(); deployVest = null; }
-            ReturnIssuedGun(); WarLight.End(); ZoneOut();
+            ReturnIssuedGun(); WarLight.End(); WarLight.Winter = false; ZoneOut();
             ArmyKit.Clear(You.Look); You.Restyle(Save); You.Hands?.Restart(); You.ResetAll();
             You.Grid = leftGrid; You.Place(leftAt, leftFace);
             Rig.Mode = leftMode; Rig.Bounds = leftBounds; Rig.FollowTarget = You.transform; Rig.Focus = leftAt; Rig.Yaw = leftFace; Rig.Snap();

@@ -288,7 +288,15 @@ namespace PocketPet
 
         // ---------- People who walk with you ----------
 
-        class Escort { public Avatar B; public readonly List<Vector3> Way = new List<Vector3>(); public float LookAt, Hp = 100, Scared; public bool Down; }
+        class Escort { public Avatar B; public readonly List<Vector3> Way = new List<Vector3>(); public float LookAt, Hp = 100, Scared, StillFor; public Vector3 WasAt; public bool Down; }
+
+        /// Where to head next along a way: as far on as you can walk to in a straight line with your shoulders clear, or the next square if a corner's in the way.
+        Vector3 NextOn(List<Vector3> way, Vector3 p)
+        {
+            if (way.Count == 0) return p; var g = karsa.Dry ?? karsa.Grid;
+            for (int i = Mathf.Min(3, way.Count - 1); i > 0; i--) { var d = Flat(way[i] - p); int n = Mathf.CeilToInt(d.magnitude / 0.3f); bool free = true; for (int k = 1; k <= n && free; k++) free = g.Stand(p + d * (k / (float)n), 0.34f); if (free) return way[i]; }
+            return way[0];
+        }
 
         /// One step of the way there: straight if nothing's between, otherwise round it. True once they've arrived.
         bool Lead(Escort w, Vector3 goal, float speed, float dt, float stop = 0.5f)
@@ -297,10 +305,12 @@ namespace PocketPet
             if (!(to.magnitude < 16 && Clear(p, goal)))
             {
                 if (Time.time > w.LookAt) { w.LookAt = Time.time + 1.4f; w.Way.Clear(); foreach (var c in (karsa.Dry ?? karsa.Grid).FindPath(HouseGrid.ToCell(p), HouseGrid.ToCell(goal), true)) w.Way.Add(HouseGrid.ToWorld(c)); }
-                while (w.Way.Count > 1 && Flat(w.Way[0] - p).sqrMagnitude < 0.8f) w.Way.RemoveAt(0); if (w.Way.Count > 0) to = Flat(w.Way[Mathf.Min(1, w.Way.Count - 1)] - p);
+                while (w.Way.Count > 1 && Flat(w.Way[0] - p).sqrMagnitude < 0.8f) w.Way.RemoveAt(0); if (w.Way.Count > 0) to = Flat(NextOn(w.Way, p) - p);
             }
             else w.Way.Clear();
             if (to.sqrMagnitude < 0.001f) { w.B.Play("idle", false, true); return false; }
+            // Caught on a corner for two seconds: squeeze past it, onto the next square of the way.
+            if (Flat(p - w.WasAt).magnitude > 0.5f) { w.WasAt = p; w.StillFor = 0; } else if ((w.StillFor += dt) > 2 && w.Way.Count > 0) { w.StillFor = 0; w.B.transform.position = p = Vector3.MoveTowards(p, new Vector3(w.Way[0].x, p.y, w.Way[0].z), 1.5f); w.Way.Clear(); w.LookAt = 0; return false; }
             var step = to.normalized * Mathf.Min(to.magnitude, speed * dt); if (WalkableHere(p + step)) w.B.transform.position = p + step; else for (int s = -1; s <= 1; s += 2) { var q = p + Quaternion.Euler(0, s * 65, 0) * step; if (WalkableHere(q)) { w.B.transform.position = q; break; } }
             w.B.transform.rotation = Quaternion.Slerp(w.B.transform.rotation, Quaternion.LookRotation(to), dt * 8); w.B.Play(speed > 2.6f ? "run" : "walk", false, true); return false;
         }

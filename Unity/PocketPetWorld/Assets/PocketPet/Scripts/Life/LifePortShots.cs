@@ -39,7 +39,7 @@ namespace PocketPet
                 else if (Time.time > steerSince + 4) { steerSince = Time.time; Note("INFO    caught at " + At(You.transform.position) + ", moved on"); if (cityWay.Count > 3) { You.Place(cityWay[3], Rig.Yaw); cityWay.Clear(); } }
                 var me = You.transform.position; if (Time.time > cityWayAt || cityWay.Count == 0) { cityWayAt = Time.time + 1; cityWay = (karsa.Dry ?? karsa.Grid).FindPath(HouseGrid.ToCell(me), HouseGrid.ToCell(to), true).Select(HouseGrid.ToWorld).ToList(); }
                 while (cityWay.Count > 1 && Flat(cityWay[0] - me).magnitude < 0.8f) cityWay.RemoveAt(0); if (cityWay.Count == 0) { Hud.Stick.ShotThumb = null; return false; }
-                var d = Flat(cityWay[Mathf.Min(1, cityWay.Count - 1)] - me); if (d.sqrMagnitude > 0.01f) Rig.Yaw = Mathf.LerpAngle(Rig.Yaw, Quaternion.LookRotation(d).eulerAngles.y, 0.35f); Rig.ShoulderPitch = 2; Push(Vector2.up); return true;
+                var d = Flat(NextOn(cityWay, me) - me); if (d.sqrMagnitude > 0.01f) Rig.Yaw = Mathf.LerpAngle(Rig.Yaw, Quaternion.LookRotation(d).eulerAngles.y, 0.35f); Rig.ShoulderPitch = 2; Push(Vector2.up); return true;
             }
 
             void KillAll() { foreach (var f in foes.ToArray()) if (f.Active && f.Team == 2) { f.Hp = 1; lastShotFrom = f.Pos + Vector3.forward * 5; lastShotPower = 1; HitFoe(f, 999, f.Pos + Vector3.up * 1.2f); } }
@@ -102,7 +102,7 @@ namespace PocketPet
                         var alive = foes.Where(f => f.Team == 2 && f.Active && !f.Calm && !f.Leaving).ToList(); hot = alive.Count > 0 ? hot + Time.deltaTime : 0; if (hot > 6 && done.Add("fight")) { Face(alive.OrderBy(q => (q.Pos - me).sqrMagnitude).First().Pos, 0); yield return Pic("fight"); } if (hot > 13) { KillAll(); hot = 0; }
                         if (Hud.Dial != null) { yield return Pic(k == JobMole ? "ms-hale" : "the-question"); Tap(k == JobMole ? "Bring her in" : k == JobLast ? "Take both of them" : "Stand with"); yield return null; continue; }
                         if (OnLadder || Leaping) { yield return null; continue; }
-                        if (t % 60 < Time.deltaTime) Note("INFO    " + t.ToString("0") + " s, step " + jobStep + ", you at " + At(me) + ", " + alive.Count + " of them");
+                        if (t % 60 < Time.deltaTime) Note("INFO    " + t.ToString("0") + " s, step " + jobStep + ", you at " + At(me) + ", " + alive.Count + " of them" + string.Join("", escorts.Where(e => e.B != null && !e.Down).Select(e => " | " + At(e.B.transform.position))));
                         if (drones.Count > 0 && DronesLeft > 0 && t % 3 < Time.deltaTime) { var d = drones.First(q => !q.Falling); DroneShot(Rig.Cam.transform.position, d.T.position); }
                         // At the wheel.
                         if (lakeRide && truck != null)
