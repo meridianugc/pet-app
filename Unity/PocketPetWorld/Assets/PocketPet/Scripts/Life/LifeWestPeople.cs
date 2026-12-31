@@ -7,11 +7,11 @@ namespace PocketPet
     /// and up in the Palisades. There are never more than these few; whoever falls far behind turns up on another walk ahead.
     public partial class Life
     {
-        class Passer { public Avatar Look; public int Walk = -1; public float S, Pace, Side, Rest; public bool Back, Moving, Jogs; public float Y; }
+        class Passer { public Avatar Look; public int Walk = -1; public float S, Pace, Side, Rest; public bool Back, Moving, Jogs; public float Y; public Passer Friend; public Gesture Hands; public GameObject Pram; public Pup Dog; public HungBag Bag; public float Busy; }
 
         class Promenade { public readonly List<Vector3> P = new List<Vector3>(); public readonly List<float> L = new List<float>(); public float Room, Share, Clear = 0.15f; }
 
-        const int WestCrowd = 40;
+        static int WestCrowd => PerfLog.OlderPhone ? 30 : 46;
         readonly List<Passer> passers = new List<Passer>(); List<Promenade> promenades; float passerNext; readonly List<float> walksNear = new List<float>();
 
         /// Where people walk, in shore metres: a line, how far they spread to the sides, and how busy it is.
@@ -40,18 +40,21 @@ namespace PocketPet
 
         void WestPeopleTick(bool there, Vector3 me)
         {
-            if (!there) { if (passers.Count > 0) { foreach (var p in passers) if (p.Look != null) Destroy(p.Look.gameObject); passers.Clear(); } return; }
+            if (!there) { if (passers.Count > 0) { foreach (var p in passers) { if (p.Look != null) Destroy(p.Look.gameObject); if (p.Pram != null) Destroy(p.Pram); if (p.Dog != null) Destroy(p.Dog.gameObject); } passers.Clear(); } return; }
             promenades ??= WestWalks(); float dt = Mathf.Min(Time.deltaTime, 0.1f); passerNext -= dt; if (dt <= 0) return;
             if (passers.Count < WestCrowd && passerNext <= 0 && WestSpot(me, out int walk, out float s))
             {
                 passerNext = 0.35f; int i = passers.Count; var body = Avatar.Bodies[Random.Range(0, Avatar.Bodies.Length)].model;
-                var a = Avatar.Spawn(transform, body, Random.Range(0, 6), Random.Range(0, 8), Random.Range(0, 12), Random.Range(0, 8), "Passer-by"); var p = new Passer { Look = a }; Set(p, walk, s); passers.Add(p);
+                var a = Avatar.Spawn(transform, body, Random.Range(0, 6), Random.Range(0, 8), Random.Range(0, 12), Random.Range(0, 8), "Passer-by"); var p = new Passer { Look = a }; p.Hands = a.gameObject.AddComponent<Gesture>();
+                // Every third one or so is out with somebody.
+                if (i % 3 == 2 && passers[i - 1].Friend == null) { p.Friend = passers[i - 1]; p.Walk = p.Friend.Walk; Along(p, 0); } else Set(p, walk, s); passers.Add(p);
             }
+            float lose = InCar ? 170 : 118;
             foreach (var p in passers)
             {
-                if (p.Look == null) continue; var w = promenades[p.Walk]; var pos = p.Look.transform.position; float far = Flat(pos - me).magnitude;
-                if (far > 170 || p.Look.Limp && far > 90) { if (passerNext <= 0 && !p.Look.Limp && WestSpot(me, out int next, out float at)) { passerNext = 0.1f; Set(p, next, at); } continue; }
-                if (p.Look.Limp) continue; if (Scared.On(p.Look)) { p.Moving = false; continue; }
+                if (p.Look == null) continue; if (p.Friend != null) { if (p.Friend.Look == null || p.Friend.Look.Limp || p.Look.Limp || Scared.On(p.Look) || Scared.On(p.Friend.Look)) { p.Friend = null; p.Hands.Clear(); } else { Along(p, dt); continue; } } var w = promenades[p.Walk]; var pos = p.Look.transform.position; float far = Flat(pos - me).magnitude;
+                if (far > lose || p.Look.Limp && far > 90) { if (passerNext <= 0 && !p.Look.Limp && WestSpot(me, out int next, out float at)) { passerNext = 0.1f; Set(p, next, at); } continue; }
+                if (p.Look.Limp) continue; if (Scared.On(p.Look)) { p.Moving = false; p.Hands.Clear(); if (p.Dog != null) p.Dog.Owner = null; continue; } if (p.Dog != null) p.Dog.Owner = p.Look.transform; Busy(p, dt);
                 if (p.Rest > 0) { p.Rest -= dt; if (p.Moving) { p.Moving = false; p.Look.Play("idle", false, true); } continue; }
                 // Wait for you instead of walking through you.
                 var ahead = Flat(me - pos); if (!InCar && ahead.magnitude < 1.1f && Vector3.Dot(ahead, p.Look.transform.forward) > 0) { p.Rest = 0.6f; continue; }
@@ -59,11 +62,36 @@ namespace PocketPet
                 p.S += (p.Back ? -1 : 1) * p.Pace * dt; float len = w.L[w.L.Count - 1]; if (p.S < 0 || p.S > len) { p.S = Mathf.Clamp(p.S, 0, len); p.Back = !p.Back; } else if (Random.value < 0.0006f) p.Rest = Random.Range(2f, 6f);
                 Stand(p, dt);
             }
-            void Set(Passer p, int walk0, float s0) { p.Walk = walk0; p.S = s0; p.Back = Random.value < 0.5f; p.Jogs = promenades[walk0].Room >= 1 && promenades[walk0].Room < 1.2f && Random.value < 0.4f; p.Pace = p.Jogs ? Random.Range(2.5f, 3.2f) : Random.Range(1.05f, 1.5f); p.Side = Random.Range(-1f, 1f); p.Rest = !p.Jogs && Random.value < 0.2f ? Random.Range(1f, 5f) : 0; p.Moving = false; p.Y = PasserAt(promenades[walk0], s0, out _).y + 0.5f; p.Look.Play("idle", false, true); Stand(p, 0); }
+            void Set(Passer p, int walk0, float s0) { p.Walk = walk0; p.S = s0; p.Back = Random.value < 0.5f; p.Jogs = promenades[walk0].Room >= 1 && promenades[walk0].Room < 1.2f && Random.value < 0.4f; p.Pace = p.Jogs ? Random.Range(2.5f, 3.2f) : Random.Range(1.05f, 1.5f); p.Side = Random.Range(-1f, 1f); p.Rest = !p.Jogs && Random.value < 0.2f ? Random.Range(1f, 5f) : 0; p.Moving = false; p.Y = PasserAt(promenades[walk0], s0, out _).y + 0.5f; p.Look.Play("idle", false, true); Outfit(p); Stand(p, 0); }
+            // What they have with them this time: a bag from a shop, a dog, a pram, a phone.
+            void Outfit(Passer p)
+            {
+                p.Hands.Clear(); p.Busy = Random.Range(2f, 25f); if (p.Pram != null) { Destroy(p.Pram); p.Pram = null; } if (p.Dog != null) { Destroy(p.Dog.gameObject); p.Dog = null; } if (p.Bag != null) p.Bag.gameObject.SetActive(false); if (p.Jogs) return;
+                int prams = 0, dogs = 0; foreach (var o in passers) { if (o.Pram != null) prams++; if (o.Dog != null) dogs++; } float r = Random.value;
+                if (r < 0.08f && prams < 2) { p.Pram = StreetThings.Pram(transform); p.Busy = 1e9f; }
+                else if (r < 0.2f && dogs < 4) { int b = Random.Range(0, 5); p.Dog = Pup.Spawn(transform, b % 2 == 0 ? "ShibaInu" : "Husky", "stranger's dog", Shapes.Hex(new[] { "#FFFFFF", "#9A9AA6", "#D98A5A", "#FFFFFF", "#F2E2C4" }[b]), p.Look.transform.position, b % 2 == 0 ? 0.95f : 1.1f); p.Dog.Owner = p.Look.transform; p.Busy = 1e9f; }
+                else if (r < 0.42f) { if (p.Bag == null) p.Bag = HungBag.On(p.Look, passers.IndexOf(p) + 1); if (p.Bag != null) p.Bag.gameObject.SetActive(true); p.Busy = 1e9f; }
+            }
+            // Something to do with their hands on the way.
+            void Busy(Passer p, float step)
+            {
+                if (p.Jogs || (p.Busy -= step) > 0) return; if (p.Hands.Now != PocketPet.Gesture.Kind.None) { p.Hands.Clear(); p.Busy = Random.Range(12f, 45f); return; }
+                float r = Random.value; p.Hands.Set(r < 0.4f ? PocketPet.Gesture.Kind.Text : r < 0.7f ? PocketPet.Gesture.Kind.Call : PocketPet.Gesture.Kind.Sip); p.Busy = Random.Range(8f, 25f);
+            }
+            // Side by side where there's room, half a step behind where there isn't, talking by turns.
+            void Along(Passer p, float step)
+            {
+                var o = p.Friend; var w = promenades[o.Walk]; p.Walk = o.Walk; p.S = o.S; p.Back = o.Back; p.Pace = o.Pace; p.Side = o.Side; p.Y = o.Y; p.Jogs = o.Jogs; if (p.Moving != o.Moving || step == 0) { p.Moving = o.Moving; p.Look.Play(!p.Moving ? "idle" : p.Jogs ? "run" : "walk", false, true); }
+                var lead = o.Look.transform; bool wide = w.Room >= 0.8f; var goal = lead.position + (wide ? -lead.right * 0.72f - lead.forward * 0.08f : -lead.forward * 0.85f - lead.right * 0.25f); goal.y = Abroad.Level(goal.x, goal.z, o.Y) + 0.1f * (w.Room < 1 ? 1 : 0);
+                var t = p.Look.transform; t.position = step == 0 || (t.position - goal).sqrMagnitude > 4 ? goal : Vector3.MoveTowards(t.position, goal, (p.Pace + 0.6f) * step); var face = !p.Moving ? Flat(lead.position - t.position) : lead.forward; if (face.sqrMagnitude > 0.01f) t.rotation = step == 0 ? lead.rotation : Quaternion.RotateTowards(t.rotation, Quaternion.LookRotation(face), 240 * step);
+                if (p.Jogs || o.Pram != null || (p.Busy -= step) > 0) return; bool talks = p.Hands.Now == PocketPet.Gesture.Kind.Talk; if (talks) p.Hands.Clear(); else p.Hands.Set(PocketPet.Gesture.Kind.Talk); p.Busy = talks ? Random.Range(5f, 14f) : Random.Range(3f, 8f);
+            }
             void Stand(Passer p, float step)
             {
                 var w = promenades[p.Walk]; var at = PasserAt(w, p.S, out var dir); if (p.Back) dir = -dir; at += Vector3.Cross(Vector3.up, dir) * (Mathf.Abs(p.Side) * w.Room + w.Clear);
                 at.y = p.Y = Abroad.Level(at.x, at.z, p.Y); var t = p.Look.transform; t.position = at + Vector3.up * 0.1f * (w.Room < 1 ? 1 : 0); var turn = Quaternion.LookRotation(dir); t.rotation = step > 0 ? Quaternion.RotateTowards(t.rotation, turn, 300 * step) : turn;
+                if (p.Pram != null) { p.Pram.transform.SetPositionAndRotation(t.position + t.forward * 0.98f, t.rotation); var bar = t.position + t.forward * 0.44f + Vector3.up * 1.03f; if (p.Hands.Now != PocketPet.Gesture.Kind.Push) p.Hands.Set(PocketPet.Gesture.Kind.Push, bar); p.Hands.At = bar; }
+                if (p.Dog != null) { var d = p.Dog.transform.position; d.y = Abroad.Level(d.x, d.z, p.Y); p.Dog.transform.position = d; }
             }
         }
 
@@ -81,10 +109,22 @@ namespace PocketPet
             for (int tries = 0; tries < 12; tries++)
             {
                 float r = Random.value * all; walk = 0; while (walk + 1 < promenades.Count && r > walksNear[walk]) r -= walksNear[walk++]; if (walksNear[walk] <= 0) continue;
-                var w = promenades[walk]; s = Random.value * w.L[w.L.Count - 1]; var p = PasserAt(w, s, out _); float far = Flat(p - me).magnitude; if (far < 14 || far > 135) continue;
+                var w = promenades[walk]; s = Random.value * w.L[w.L.Count - 1]; var p = PasserAt(w, s, out _); float far = Flat(p - me).magnitude; if (far < 14 || far > (InCar ? 135 : 95)) continue;
                 var seen = Rig.Cam.WorldToViewportPoint(p + Vector3.up); if (far < 85 && !Shooting && seen.z > 0 && seen.x > -0.05f && seen.x < 1.05f) continue; return true;
             }
             walk = 0; s = 0; return false;
         }
+    }
+
+    /// A shopping bag that hangs straight down from the left hand, whatever the arm does.
+    public class HungBag : MonoBehaviour
+    {
+        Transform fist, body;
+        public static HungBag On(Avatar a, int look)
+        {
+            Transform hand = null; foreach (var t in a.GetComponentsInChildren<Transform>(true)) if (t.name == "Fist.L") { hand = t; break; } if (hand == null) return null;
+            var go = StreetThings.Bag(a.transform, look); var b = go.AddComponent<HungBag>(); b.fist = hand; b.body = a.transform; return b;
+        }
+        void LateUpdate() => transform.SetPositionAndRotation(fist.position - body.up * 0.06f, body.rotation * Quaternion.Euler(0, 90, 0));
     }
 }
