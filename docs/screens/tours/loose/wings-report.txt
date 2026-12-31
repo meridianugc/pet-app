@@ -1,0 +1,49 @@
+PASS every picture is there
+PASS the lab is yours once you're out of the mine
+  the highest edge: (36.0, 27.9, 333.5) toward (0.0, 0.0, 1.0)
+---- mission 15, Loose in the city, at 0 s, 2.27 GB
+  0 s: Get into the suit. You can call it from your phone
+    picture 2850 get-into-the-suit-you-can-call-it-: draws 2322, triangles 1448k
+  11 s: Something is loose in Maple City
+    picture 2851 something-is-loose-in-maple-city: draws 5772, triangles 3698k
+  19 s: Keep it off them
+    picture 2852 keep-it-off-them: draws 1867, triangles 1659k
+    picture 2853 the-hound: draws 6330, triangles 4517k
+  26 s: Stop it
+    picture 2854 stop-it: draws 6776, triangles 4675k
+    picture 2855 the-hound: draws 6454, triangles 4367k
+  42 s: Look at what's left of it
+    picture 2856 look-at-what-s-left-of-it: draws 6733, triangles 4512k
+    picture 2857 choice: draws 7967, triangles 4391k
+PASS Loose in the city finished: next 16, 58 s
+PASS   the Hound gets about and keeps out of the walls: 83 m, 0 frames in a wall
+PASS   everything's put away after it
+    picture 2858 after-15: draws 304, triangles 353k
+---- mission 16, Lights out, at 58 s, 2.60 GB
+  0 s: Ines is at the bench, down in the lab
+    picture 2859 ines-is-at-the-bench-down-in-the-l: draws 323, triangles 416k
+PASS Ines is down there
+    picture 2860 ines: draws 536, triangles 1124k
+FAIL "Ines is at the bench, down in the lab" can be done: suit False at (-146.0, 0.0, -744.6), goal (-146.00, 0.00, -743.00), Stand, Up
+FAIL Lights out finished: next 16, 110 s
+PASS   everything's put away after it
+    picture 2861 after-16: draws 518, triangles 1124k
+---- mission 17, Three boxes, at 168 s, 2.56 GB
+  0 s: Wait for dark
+    picture 2862 wait-for-dark: draws 310, triangles 350k
+  4 s: Take Blackout out of its case, or call it
+    picture 2863 take-blackout-out-of-its-case-or-c: draws 406, triangles 549k
+FAIL "Take Blackout out of its case, or call it" can be done: suit False at (711.3, 0.0, 3697.6), goal (-150.11, 3.30, -705.72), Stand, Up
+FAIL Three boxes finished: next 17, 114 s
+PASS   everything's put away after it
+    picture 2864 after-17: draws 407, triangles 542k
+---- mission 18, Berth four, at 282 s, 2.49 GB
+FAIL "" can be done: suit False at (711.3, 0.0, 3697.6), goal , Stand, Up
+FAIL Berth four finished: next 18, 0 s
+FAIL   the Hound gets about and keeps out of the walls: 0 m, 0 frames in a wall
+PASS   everything's put away after it
+    picture 2865 after-18: draws 405, triangles 542k
+PASS won them without losing one: 0 lost
+memory 2.27 GB before, 2.70 at most, 2.49 now
+PASS no errors
+7 FAILED
