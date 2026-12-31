@@ -207,8 +207,8 @@ namespace PocketPet
             /// Furniture is in your way at once; the piece itself goes up a moment later, one a step, as a new kind can take a while to read.
             public void Put(string name, float x, float y, float z, float yaw, float w, float h, float d, bool solid = true)
             {
-                void Go() { if (G != null) Fit.Make(G, name, new Vector3(x, y, z), yaw, new Vector3(w, h, d), Mathf.RoundToInt(x * 3 + z * 7)); }
-                if (shipLater) shipPuts.Enqueue(Go); else Go(); if (!solid) return;
+                int seed = Mathf.RoundToInt(x * 3 + z * 7); void Go() { if (G != null) Fit.Make(G, name, new Vector3(x, y, z), yaw, new Vector3(w, h, d), seed); }
+                if (shipLater) shipPuts.Enqueue((name, Go, Fit.Ready(name, new Vector3(w, h, d), seed))); else Go(); if (!solid) return;
                 bool turn = Mathf.Abs(Mathf.Sin(yaw * Mathf.Deg2Rad)) > 0.7f; float hx = (turn ? d : w) / 2, hz = (turn ? w : d) / 2; Stop(x - hx, x + hx, y, y + h, z - hz, z + hz);
             }
 
@@ -271,7 +271,10 @@ namespace PocketPet
         static void ShipShow(ShipStop s) { foreach (var (r, _, _, mode) in s.Held) if (r != null) { r.forceRenderingOff = false; r.shadowCastingMode = mode; } }
         static readonly List<ShipStop> shipStops = new List<ShipStop>();
         static ShipStop shipMaking; static IEnumerator shipSteps; static Transform shipHolder; static bool shipRoom; static Vector3 shipCam;
-        static (float took, string what) shipLongest;
+        static (float took, string what) shipLongest; static string shipDid; static readonly List<(float took, string what)> shipSlow = new List<(float, string)>();
+        /// The steps that took over 15 ms, longest first, and which they were: for the tours.
+        public static string ShipSlow() { shipSlow.Sort((a, b) => b.took.CompareTo(a.took)); string all = ""; for (int i = 0; i < shipSlow.Count && i < 8; i++) all += (i > 0 ? "; " : "") + (shipSlow[i].took * 1000).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " " + shipSlow[i].what; shipSlow.Clear(); return all; }
+        static string ShipStepName() { if (shipDid != null) return shipDid; string n = shipRoom ? "rooms" : "deck"; foreach (var j in shipWithin) n += " " + j.GetType().Name; var at = shipSteps.GetType().GetField("<>1__state", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic); return n + " part " + (at != null ? at.GetValue(shipSteps) : "?"); }
         /// The longest single step so far, for the tours, and start counting again.
         public static string ShipLongest() { var a = shipLongest; shipLongest = default; return (a.took * 1000).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " ms, " + a.what; }
 
@@ -289,12 +292,12 @@ namespace PocketPet
         }
 
         /// One step of a job whose steps can be jobs of their own (a sheet of shapes going up is one). False when it's all done.
-        static readonly Stack<IEnumerator> shipWithin = new Stack<IEnumerator>(); static IEnumerator shipOf; static readonly Queue<Action> shipPuts = new Queue<Action>(); static bool shipLater;
+        static readonly Stack<IEnumerator> shipWithin = new Stack<IEnumerator>(); static IEnumerator shipOf; static readonly Queue<(string name, Action go, IEnumerator ready)> shipPuts = new Queue<(string name, Action go, IEnumerator ready)>(); static bool shipLater;
         static bool Deeper(IEnumerator job)
         {
             if (shipOf != job) { shipWithin.Clear(); shipPuts.Clear(); shipOf = job; }
-            if (shipPuts.Count > 0) { shipPuts.Dequeue()(); return true; }
-            shipLater = true;
+            if (shipPuts.Count > 0) { var put = shipPuts.Peek(); shipDid = put.name; if (!put.ready.MoveNext()) { shipPuts.Dequeue(); put.go(); } return true; }
+            shipLater = true; shipDid = null;
             try
             {
                 while (shipWithin.Count > 0) { var top = shipWithin.Peek(); if (!top.MoveNext()) { shipWithin.Pop(); continue; } if (top.Current is IEnumerator sub) { shipWithin.Push(sub); continue; } return true; }
@@ -313,7 +316,7 @@ namespace PocketPet
             if (shipSteps != null)
             {
                 float far = shipMaking.V.Far(cam); bool now = (jumped || shipJump) && far < 24, more = true; float until = Time.realtimeSinceStartup + (far < 12 ? 0.008f : 0.003f); if (now) shipJump = true;
-                while (more && (now || Time.realtimeSinceStartup < until)) { float t = Time.realtimeSinceStartup; more = Deeper(shipSteps); t = Time.realtimeSinceStartup - t; if (t > shipLongest.took) shipLongest = (t, (shipRoom ? "rooms" : "deck things") + " of " + shipMaking.V.Name); }
+                while (more && (now || Time.realtimeSinceStartup < until)) { float t = Time.realtimeSinceStartup; more = Deeper(shipSteps); t = Time.realtimeSinceStartup - t; if (t > shipLongest.took) shipLongest = (t, (shipRoom ? "rooms" : "deck things") + " of " + shipMaking.V.Name); if (t > 0.015f && shipSlow.Count < 200) shipSlow.Add((t, ShipStepName())); }
                 if (!more) { Reach.Sort(shipHolder); if (shipRoom) shipMaking.RoomUp = true; else shipMaking.NearUp = true; shipSteps = null; }
             }
             ShipStop next = null; float best = 1e9f; bool room = false;
