@@ -21,7 +21,8 @@ namespace PocketPet
             // The street's own corner is O, as it always was; the city lies all round it.
             var corner = new Vector3(O.x - WarCity.StreetX, 0, O.z); Varos = new WarCity(root, corner);
             War = WarGround.Later(root, "karsa", O, null, out Pouring); foreach (var r in Varos.Solids) War.Solids.Add(new Rect(r.x - O.x, r.y - O.z, r.width, r.height));
-            Grid = new HouseGrid((int)corner.x, (int)corner.z, WarCity.Size, WarCity.Size);
+            Grid = new HouseGrid((int)corner.x, (int)corner.z - WarCity.Yard, WarCity.Size, WarCity.Size + WarCity.Yard);
+            for (int x = 146; x < 214; x++) for (int z = -64; z < 1; z++) if (z < -1 || x >= 176 && x < 184) Grid.SetFloor(new Vector2Int((int)corner.x + x, (int)corner.z + z), true);       // Post Nine, and its gate
             for (int x = 1; x < WarCity.Size - 1; x++) for (int z = 1; z < WarCity.Size - 1; z++) Grid.SetFloor(new Vector2Int((int)corner.x + x, (int)corner.z + z), true);
             var solids = new System.Collections.Generic.List<Rect>(Varos.Solids);
             FightMap.Exact = new System.Collections.Generic.List<Rect>(solids); FightMap.ExactTops = Varos.Tops; FightMap.Beds.Clear(); FightMap.Beds.AddRange(Varos.Beds);

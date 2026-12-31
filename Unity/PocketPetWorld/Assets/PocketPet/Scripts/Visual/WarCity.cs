@@ -23,6 +23,9 @@ namespace PocketPet
         /// Ladders up the backs of the houses: the footprint, where its foot is, the way it faces and how high the edge is.
         public readonly List<(Rect foot, Vector3 at, float yaw, float top)> Ladders = new List<(Rect, Vector3, float, float)>();
         public readonly List<Place> Places = new List<Place>();
+        /// How far the yard of the base reaches south of the city wall, and the spots in it, by name (base.py).
+        public const int Yard = 70;
+        public readonly Dictionary<string, (Vector3 at, float yaw)> Spots = new Dictionary<string, (Vector3, float)>();
         readonly List<(Vector3, int)>[] stands = new List<(Vector3, int)>[32];
         readonly Vector3 corner; readonly Transform parent; byte[] low;
         public int Houses { get; private set; }
@@ -45,7 +48,7 @@ namespace PocketPet
             float N(string s) => float.Parse(s, NumberStyles.Float, CultureInfo.InvariantCulture);
             foreach (var line in file.text.Split('\n'))
             {
-                var w = line.Split(' '); if (w.Length < 5) continue;
+                var w = line.Split(' '); if (w.Length < 5) continue; if (w[0] == "B") { Spots[w[1]] = (corner + new Vector3(N(w[2]), 0, N(w[3])), N(w[4])); continue; }
                 if (w[0] == "H" || w[0] == "O") { int id = int.Parse(w[1]); (stands[id] ??= new List<(Vector3, int)>()).Add((new Vector3(N(w[2]), 0, N(w[3])) - Shelf(id), int.Parse(w[4]))); Houses++; continue; }
                 var r = Rect.MinMaxRect(corner.x + N(w[1]), corner.z + N(w[3]), corner.x + N(w[2]), corner.z + N(w[4]));
                 if (w[0] == "S") { Solids.Add(r); Tops.Add(w.Length > 5 ? N(w[5]) : FightMap.Tall); } else if (w[0] == "T") Ladders.Add((r, new Vector3(corner.x + N(w[5]), 0, corner.z + N(w[6])), N(w[7]), N(w[8]))); else if (w[0] == "R") Streets.Add(r); else if (w[0] == "L") Lanes.Add(r); else if (w[0] == "P") Places.Add(new Place { R = r, Name = string.Join(" ", w, 5, w.Length - 5).Trim() });
@@ -71,7 +74,7 @@ namespace PocketPet
         /// All of it, a few milliseconds a frame. Nothing here waits for anything that happens in the game.
         public IEnumerator Build()
         {
-            foreach (var (id, use) in new[] { ("karsacity/ground", (List<(Vector3, int)>[])null), ("karsacity/houses", stands), ("karsacity/marks", null) })
+            foreach (var (id, use) in new[] { ("karsacity/base", (List<(Vector3, int)>[])null), ("karsacity/ground", null), ("karsacity/houses", stands), ("karsacity/marks", null) })
             {
                 Grounds.Add(WarGround.Later(parent, id, corner, use, out var work));
                 while (true) { step.Restart(); bool more = work.MoveNext(); float ms = (float)step.Elapsed.TotalMilliseconds; if (ms > Longest) { Longest = ms; LongestIn = id; } if (!more) break; yield return work.Current; }

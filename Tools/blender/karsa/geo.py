@@ -421,9 +421,11 @@ def street():
         drum(s * 9.6, y0 - .8, '#3F5A66', seed=1); drum(s * 10.3, y0 - .7, '#7A3A2A'); drum(s * 12.8, y1 + 1.1, '#5A5A50', lie=.4); crate(s * 14.5, y0 - .9, .1); crate(s * 14.6, y0 - .9, .25, (.7, .5, .45), .55); tyre(s * 11.8, y1 + .7, .11); tyre(s * 11.9, y1 + .75, .33); solid.append((s * 14.5 - .5, s * 14.5 + .5, y0 - 1.3, y0 - .5)); solid.append((s * 11.8 - .4, s * 11.8 + .4, y1 + .3, y1 + 1.1))
         for q in range(2): wire((s * (8 + q * 5), y0, 5.6 - q), (s * (10 + q * 5), y1, 6.0), .5)
     # behind you: baskets of dirt and T-walls, so the street plainly ends there
-    for x in (-6.2, -3.4, 3.4, 6.2): hesco(x, 20.0, 2.3 if abs(x) > 4 else 2.5, 1.2, 2.1, seed=int(x * 10) + 99)
-    for x in np.arange(-6.8, 7, 1.52): R = random.Random(int(x * 7)); cbox((x, 22.6, 1.9), (1.46, .26, 3.8), 'concrete', rgb('#A59C8A', R.uniform(.9, 1.05)), (0, R.gauss(0, .008), 0), ch=.05); cbox((x, 22.6, .22), (1.46, 1.1, .44), 'concrete', rgb('#A59C8A'), ch=.08)
-    solid.append((-8, 8, 22, 24))
+    for x in (-6.2, 6.2) if CITY else (-6.2, -3.4, 3.4, 6.2): hesco(x, 20.0, 2.3 if abs(x) > 4 else 2.5, 1.2, 2.1, seed=int(x * 10) + 99)
+    for x in np.arange(-6.8, 7, 1.52):
+        if CITY and abs(x) < 4.6: continue           # the way out to the base (base.py)
+        R = random.Random(int(x * 7)); cbox((x, 22.6, 1.9), (1.46, .26, 3.8), 'concrete', rgb('#A59C8A', R.uniform(.9, 1.05)), (0, R.gauss(0, .008), 0), ch=.05); cbox((x, 22.6, .22), (1.46, 1.1, .44), 'concrete', rgb('#A59C8A'), ch=.08)
+    solid.extend([(-8, -4, 22, 24), (4, 8, 22, 24)] if CITY else [(-8, 8, 22, 24)])
     # cover, near to far
     bags(-2.9, 9.3, math.pi / 2, 3.4, 4, 5); bags(4.2, 7.6, math.pi / 2, 2.8, 4, 6)
     barrier(1.9, -4.7, 1.5, 1); barrier(3.98, -4.55, 1.62, 2); barrier(-2.7, -8.3, 1.35, 3); barrier(-4.9, -8.0, 1.6, 4)

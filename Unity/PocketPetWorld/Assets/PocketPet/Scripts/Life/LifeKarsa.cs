@@ -49,7 +49,7 @@ namespace PocketPet
             yield return null; while (karsa.Pouring.MoveNext()) yield return karsa.Pouring.Current;
             var rest = karsa.Varos.Build(); while (rest.MoveNext()) yield return rest.Current;
             CityLadders(); KarsaOpenings(); if (karsaNight) KarsaFires(); KarsaAir(); yield return null;
-            { var c = karsa.Varos; var o = karsa.O; Dash.WarMap(new Rect(o.x - WarCity.StreetX, o.z, WarCity.Size, WarCity.Size), c.Solids, c.Streets, c.Beds); }
+            { var c = karsa.Varos; var o = karsa.O; Dash.WarMap(new Rect(o.x - WarCity.StreetX, o.z - WarCity.Yard, WarCity.Size, WarCity.Size + WarCity.Yard), c.Solids, c.Streets, c.Beds); }
             yield return null;
             You.Look.Rebuild(Save.body, Save.skin, Save.hair, 111, 111, 104, 1, 0); You.Hands?.Restart(); ArmyKit.Hat(You.Look, ArmyKit.Helmet);
             issuedGun = IssuedGun(); if (!Save.guns.Contains(issuedGun)) { Save.guns.Add(issuedGun); Save.armyIssued = issuedGun; }

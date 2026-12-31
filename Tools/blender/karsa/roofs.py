@@ -1,5 +1,6 @@
 """How high everything that stops you in Karsa is, and a ladder up the back of whatever has a roof left.
 python3 roofs.py <city.txt without heights> <out> <houses> <marks> <first street>      (the last three are mesh.bytes from bake.py, not packed)
+python3 roofs.py street <first street's mesh.bytes> <out> before it; python3 roofs.py yard <base mesh.bytes> <solids.txt> <spots.txt> <city.txt> after it
 Adds a height to every S line, and T lines: footprint x0 x1 z0 z1, the ladder's foot x z, the way it faces, the edge."""
 import struct, sys, math
 import numpy as np
@@ -69,7 +70,21 @@ def main(src, dst, houses, marks, street):
         else: print(name, 'no ladder')
     open(dst, 'w').write('\n'.join(out) + '\n'); print(n, 'houses of', len(H), 'and', big, 'landmarks have a way up'); return full
 
+def yard(mesh, solids, spots, dst):
+    "the base outside the gate, with the same heights, onto the end of the city: tables stay low though there's a roof over them"
+    T = np.concatenate(list(tris(mesh).values())); x0, z0 = 140., -70.; both = [above(q, np.full((int(72 / C), int(80 / C)), -9.), x0, z0) for q in (T, T[T[:, :, 1].max(1) < 2.45])]; out = []
+    for t in open(solids):
+        a, b, c, d = map(float, t.split()); all_, low = (float(np.percentile(h[max(0, int((c - z0) / C)):int((d - z0) / C) + 1, max(0, int((a - x0) / C)):int((b - x0) / C) + 1], 70)) for h in both)
+        h = low if min(b - a, d - c) > .35 and (b - a) * (d - c) < 8 and low > .3 else all_; out.append('S %.2f %.2f %.2f %.2f %.2f' % (a, b, c, d, h if h > .2 else .75))
+    open(dst, 'a').write('\n'.join(out) + '\n' + open(spots).read()); print(len(out), 'in the yard')
+
+def street(mesh, dst):
+    "what stops you in the first street, from its mesh.bytes, as the city writes it"
+    d = open(mesh, 'rb').read(); n = struct.unpack_from('<I', d, 8)[0]; q = np.frombuffer(d[-n * 16:], '<f4').reshape(-1, 4); open(dst, 'w').write(''.join('S %.2f %.2f %.2f %.2f\n' % (a + 140, b + 140, c, e) for a, b, c, e in q)); print(n, 'in the first street')
+
 if __name__ == '__main__':
+    if sys.argv[1] == 'street': street(*sys.argv[2:]); sys.exit()
+    if sys.argv[1] == 'yard': yard(*sys.argv[2:]); sys.exit()
     f = main(*sys.argv[1:])
     from PIL import Image
     Image.fromarray(np.clip(f[::-3, ::3] * 12, 0, 255).astype('u1')).save('/tmp/heights.png')

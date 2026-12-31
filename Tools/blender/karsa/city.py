@@ -71,7 +71,9 @@ def outside(seed=9):
     for _ in range(2600):
         way = r.choice('NESW'); k = r.randrange(len(KINDS)); m = KINDS[k][0]; l = m * BAY; w, d = (l, DEEP) if way in 'NS' else (DEEP, l); x, z = r.uniform(-75, SIZE + 75 - w), r.uniform(-75, SIZE + 75 - d); q = box(x, z, x + w, z + d)
         if q.intersects(taken) or q.buffer(3).intersects(RIVER): continue
-        taken = taken.union(q.buffer(r.choice((.3, 2, 5)))); x0, z0, x1, z1 = q.bounds; out.append((index(k, way), *{'E': (x1, (z0 + z1) / 2), 'W': (x0, (z0 + z1) / 2), 'N': ((x0 + x1) / 2, z1), 'S': ((x0 + x1) / 2, z0)}[way]))
+        taken = taken.union(q.buffer(r.choice((.3, 2, 5)))); x0, z0, x1, z1 = q.bounds
+        if q.intersects(box(134, -80, 226, 0)): continue          # where the base stands (base.py)
+        out.append((index(k, way), *{'E': (x1, (z0 + z1) / 2), 'W': (x0, (z0 + z1) / 2), 'N': ((x0 + x1) / 2, z1), 'S': ((x0 + x1) / 2, z0)}[way]))
     return out
 
 def export(out, houses_, *solids):

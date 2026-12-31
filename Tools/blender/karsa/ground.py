@@ -53,15 +53,19 @@ def ring():
     for k in range(4):
         t = 0
         while t < W:
-            l = min(r.uniform(5, 8), W - t); m = t + l / 2; h = r.choice((5.2, 5.6, 5.6, 6.0, 4.4)); x, z = ((m, .5), (m, W - .5), (.5, m), (W - .5, m))[k]; low = 2. if city.RIVER.buffer(2).contains(shapely.Point(x, z)) else .4; w, d = (l + .02, 1.) if k < 2 else (1., l + .02)
+            l = min(r.uniform(5, 8), W - t); m = t + l / 2; h = r.choice((5.2, 5.6, 5.6, 6.0, 4.4)); x, z = ((m, .5), (m, W - .5), (.5, m), (W - .5, m))[k]
+            if k == 0 and t < 184 and t + l > 176:           # the south gate, open to the base
+                if t < 175.9: l = 176 - t; m = t + l / 2; x = m
+                else: t = 184; continue
+            low = 2. if city.RIVER.buffer(2).contains(shapely.Point(x, z)) else .4; w, d = (l + .02, 1.) if k < 2 else (1., l + .02)
             at(x, z); geo.mapped = True; cbox(B(x, z, (h - low) / 2), (w, d, h + low), 'plaster', np.array(col) * r.uniform(.9, 1.06), ch=0); geo.mapped = False
             cbox(B(x, z, h + .08), (w + .1, d + .1, .2), 'concrete', rgb('#A39A88'), ch=.03); o = .62 if k in (0, 2) else -.62; px, pz = (t, z + o) if k < 2 else (x + o, t); cbox(B(px, pz, h / 2 - .3), (.8, .8, h), 'plaster', np.array(col) * .93, ch=.06); t += l
-    halt(0, W, 0, 1); halt(0, W, W - 1, W); halt(0, 1, 0, W); halt(W - 1, W, 0, W)
+    halt(0, 176, 0, 1); halt(184, W, 0, 1); halt(0, W, W - 1, W); halt(0, 1, 0, W); halt(W - 1, W, 0, W)
     for x0, z0, x1, z1 in ((-160, -160, W + 160, 0), (-160, W, W + 160, W + 160), (-160, 0, 0, W), (W, 0, W + 160, W)):
         for a in np.arange(x0, x1, 40):
             for b in np.arange(z0, z1, 40):
                 X, Z = np.meshgrid(np.linspace(a, min(a + 40, x1), 9), np.linspace(b, min(b + 40, z1), 9), indexing='ij'); k = noise2(X * .06 + 60, Z * .06 + 200, 12, 3); at(min(359, max(0, a)), min(359, max(0, b))); geo.mapped = True
-                geo.grid(np.stack([-X, 24 - Z, (k - .5) * .5 - .15], 2), 'dirt', np.array(rgb('#93816A')) * (.75 + .5 * k)[..., None]); geo.mapped = False
+                geo.grid(np.stack([-X, 24 - Z, (k - .5) * .5 - .15 - 2. * ((X > 139) & (X < 221) & (Z > -71) & (Z < 1))], 2), 'dirt', np.array(rgb('#93816A')) * (.75 + .5 * k)[..., None]); geo.mapped = False
 
 def at(x, z): geo.force = int(min(7, max(0, z // CELL)) * 8 + min(7, max(0, x // CELL)))
 

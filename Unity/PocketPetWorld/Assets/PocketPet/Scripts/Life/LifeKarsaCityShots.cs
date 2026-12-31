@@ -39,7 +39,7 @@ namespace PocketPet
             Check("landed in the city", OnContract && karsa != null && karsa.Varos != null && squad.Count == 4); if (!OnContract || karsa?.Varos == null) { Finish(); yield break; }
             var city = karsa.Varos; Note("INFO  came in within " + (Time.realtimeSinceStartup - asked).ToString("0.0") + " s, longest step " + city.Longest.ToString("0") + " ms (" + city.LongestIn + "), " + city.Houses + " houses, " + city.Solids.Count + " walls, " + city.Ladders.Count + " ladders, " + (karsa.War.Pieces + city.Grounds.Sum(g => g.Pieces)) + " pieces, " + (karsa.War.Drawn + city.Grounds.Sum(g => g.Drawn)) + " triangles in all");
             Note("INFO  memory " + (UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() - before) / 1048576 + " MB more than at home, graphics " + (UnityEngine.Profiling.Profiler.GetAllocatedMemoryForGraphicsDriver() - chip) / 1048576 + " MB more");
-            Check("everything of it is there", city.Grounds.Count == 3 && city.Grounds.All(g => g.Pieces > 0) && city.Houses > 400 && city.Places.Count >= 12, city.Grounds.Count + " parts, " + city.Places.Count + " places");
+            Check("everything of it is there", city.Grounds.Count == 4 && city.Grounds.All(g => g.Pieces > 0) && city.Houses > 400 && city.Places.Count >= 12, city.Grounds.Count + " parts, " + city.Places.Count + " places");
             karsaTalkAt = Time.time + 9999; missionStage = 99;
 
             using (var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count"))
