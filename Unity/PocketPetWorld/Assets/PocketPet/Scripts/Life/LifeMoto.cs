@@ -29,7 +29,7 @@ namespace PocketPet
 
         void CallMoto(OwnedMoto o)
         {
-            if (BikeBlocked() != null || Away || riding) return;
+            if (BikeBlocked() != null || riding) return;
             if (You.Bike != null) You.Bike.Dismount();
             You.ResetAll();
             var (at, yaw, here) = BikeSpot(1.05f);
