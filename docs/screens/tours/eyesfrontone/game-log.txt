@@ -1,0 +1,141 @@
+16:Forcing GfxDevice: OpenGL Core
+17:kGfxThreadingModeClientWorkerNativeJobs is not supported on OpenGL Core. Reverting to kGfxThreadingModeClientWorkerJobs instead.
+18-GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+19-Renderer: llvmpipe (LLVM 22.1.2, 256 bits)
+20-Vendor:   Mesa
+21-Version:  4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+22-GLES:     0
+23- GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
+--
+30:OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 643648080
+31-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+32-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+33-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+34-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+35-ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+36-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+--
+39:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+40-Forced to initialize FMOD to to the device driver's system output rate 48000, this may impact performance and/or give inconsistent experiences compared to selected sample rate 48000
+41-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+42-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+43-ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+44-ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+45-ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+--
+49:FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+50-FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
+51-Begin MonoManager ReloadAssembly
+52-- Loaded All Assemblies, in  0.107 seconds
+53-- Finished resetting the current domain, in  0.003 seconds
+54-[Physics::Module] Selected backend.
+55-[Physics::Module] Name: PhysX
+--
+70:[PocketPet] Catalog has 739 models.
+71:[PocketPet] Northfield: 301 groves
+72-[nests] bay_fin on roof (x:1337.50, y:163.50, width:40.00, height:21.00) top 11.0 at (1357.50, 11.00, 164.90) yaw 180
+73-[nests] bay_old on roof (x:994.83, y:18.50, width:11.33, height:13.00) top 18.7 at (1000.50, 18.70, 30.10) yaw 0
+74-[nests] palm_strip on roof (x:685.75, y:-632.10, width:28.25, height:18.00) top 9.7 at (712.60, 9.65, -623.10) yaw 90
+75-[nests] palm_surf on roof (x:249.00, y:-632.30, width:10.40, height:11.00) top 7.1 at (254.20, 7.10, -630.90) yaw 180
+76-[nests] pine_main on roof (x:-1432.30, y:309.50, width:17.80, height:13.70) top 7.3 at (-1430.90, 7.30, 316.35) yaw 270
+77-[nests] flats on roof (x:181.20, y:-129.20, width:9.60, height:9.00) top 7.4 at (186.00, 7.40, -121.60) yaw 0
+--
+79:[PocketPet] Groves on open land: 302
+80:[PocketPet] Street paint: 17079 pieces into 722
+81:[PocketPet] Sorted by size: 21071 and 3823
+82:[PocketPet] Spare mesh copies freed: 195 meshes, 0 MB
+83:[PocketPet] Town shapes: 11087 shapes, 642 MB, can come and go; 1328k of 1916k kit triangles are fine; file 662 MB, 18246 written so far. Staying put, used for copies 18 MB, off: Winter Festival 1 MB, off: Elevator cab 1 MB, off: Elevator door 0 MB, off: Jet plate 0 MB, off: Halcyon shutter 0 MB, off: Tent 0 MB, off: Crew flag Bean & Bloom 0 MB
+84:[PocketPet] 09:22:04 0 fps of 60, 0% uneven, slowest 0 ms, 2.24 GB used, 0.00 GB left (engine 499 of 662 MB, scripts 131 of 317 MB, graphics 0 MB, town shapes 642 of 642 MB), cool, look 0, home on foot (5, 0, 2)
+85-  processor, ms a frame (longest): physics 14.1 (14), loading 0.1 (0) | in scripts: MovesTick 362.0 (362), ControlsTick 228.3 (228), HustleTick 207.9 (208), near and far town 94.1 (94), shop fronts 87.8 (88), CombatTick 73.2 (73), DayLight 60.3 (60), FlyTick 49.1 (49), sidewalks 39.6 (40), main street rooms 28.7 (28), ScoreTick 24.9 (25), what's in view 20.4 (20)
+86:[PocketPet] LAUNCH 44.9 s: 2.4 s before the game's code ran (engine 0.3), 42.4 s building the world, script memory cleaned 472 times. Shared jobs: filling kits (with packing) 15.0 s (4250), packing 3.7 s (25431), mountain cuts 0.6 s (1), saving shapes 0.6 s (25431), to the graphics chip 0.1 s (25431), waiting for the file 0.0 s (18246), waiting for mountain heights 0.0 s (1), waiting for groves 0.0 s (1), waiting for mountain paint 0.0 s (1). Slowest steps: CleanUpWorld 3.24, WorldEdge 2.95, PalmShores 2.55, driving screen 2.53, SilverBay 2.20, StreetLife 2.18, rest 2.09, MountainGround 1.69, BeltwayDressing 1.50, PineTown 1.33, first pictures 1.29, road plan 1.27, Shops 1.19, roads 1.16
+87:[PocketPet] Launch steps: your save 14, home, people and screens 949, SetUpMochi 1, SetUpShower 7, SetUpOutside 0, SetUpPhone 1, road plan 1273, PlanOverpasses 4, PlanI10 8, PlanI35 17, PlanDiagonals 42, PlanBeltway 24, PlanI10West 15, I10WestBeltCuts 1, PlanUS287 4, PlanCargo 2, roads 1165, Houses 301, Shops 1189, Park 23, GasStation 1, Dealer 6, Willow 173, Highway 9, Flats 176, LoopHighway 89, City 743, Skyline 648, Overpasses 139, boards and billboards 43, StackDressing 9, WorldEdge 2954, HighwayExtras 0, DuneLand 31, CottageLand 54, SilverBay 2197, I10Dressing 268, I35Dressing 140, DiagonalDressing 501, BeltwayDressing 1503, I-10 West road 130, I-10 West piers 603, I-10 West tunnel 18, I10WestDressing 26, US287Dressing 62, PalmShores 2554, Pinecrest heights 1, MountainGround 1687, mountain roads 214, SnowShed 16, Lookouts 20, PassSigns 16, CrystalLake 137, PineTown 1327, PinecrestMountain 287, PinecrestBiz 223, Forest 272, Pinecrest 0, Airport 749, Northfield 360, DragStrip 156, Legends 32, IronHorse 120, DriftPark 139, F1Circuit 432, EastgateField 112, FarPlaces 1046, HomeDriveways 17, Lamps 1, street things 925, street names 11, StreetLife 2178, HideBehind 7, town, the rest 1, traffic 58, driving screen 2532, your car 42, SetUpTown 62, SetUpWork 197, SetUpHustles 217, SetUpPeople 251, SetUpCapybaras 50, SetUpCars 865, SetUpGigs 206, SetUpRooms 0, SetUpEstate 0, SetUpMap 3, SetUpCombat 341, SetUpMoves 8, SetUpControls 11, SetUpWillow 2, SetUpGarage 104, SetUpGunRoom 156, SetUpSuperCar 17, RestoreOldCars 0, RefreshFleet 2, SetUpLiftRide 10, SetUpStreetSales 1, SetUpFlats 23, SetUpPolice 12, SetUpClub 21, SetUpLounge 2, SetUpCeo 15, SetUpDunes 26, SetUpPalm 65, SetUpPalmLife 37, SetUpPinecrest 35, SetUpCoop 2, SetUpCottage 4, SetUpBowl 0, SetUpTowers 237, SetUpSniper 351, SetUpCooking 8, SetUpAirport 66, SetUpPhoneApps 0, SetUpStrip 39, SetUpSlide 7, SetUpCircuit 0, SetUpGarages 1, SetUpBasements 2, SetUpLegends 0, SetUpAutoWorld 2, SetUpWeather 2, SetUpQuickCash 1, SetUpGlimmer 1, SetUpDesign 0, SetUpHarbor2 34, SetUpFun 8, SetUpAuto 60, SetUpField 93, SetUpMotoShop 1, SetUpScores 0, SetUpCrowd 46, SetUpStory 3, CleanUpWorld 3244, Wild 17, Bundle 401, Sort 182, MeshDiet 138, ShapeShelf.Open 99, rest 2090, first pictures 1293
+88-Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+89-Unloading 4524 unused Assets to reduce memory usage. Loaded Objects now: 386677.
+90-Total: 154.937329 ms (FindLiveObjects: 42.856767 ms CreateObjectMapping: 9.503800 ms MarkObjects: 98.241620 ms  DeleteObjects: 4.334782 ms)
+91-
+92:[PocketPet] 09:22:18 0 fps of 60, 0% uneven, slowest 0 ms, 2.45 GB used, 0.00 GB left (engine 504 of 696 MB, scripts 134 of 317 MB, graphics 0 MB, town shapes 641 of 642 MB), cool, look 0, home on foot (3, 0, 2)
+93-  processor, ms a frame (longest): coroutines 6404.0 (12808), drawing 631.3 (1159), updates 630.0 (1210), loading 77.6 (155), late updates 33.8 (64), screen layout 9.0 (10), screen shapes 1.8 (2), animation 1.6 (3), physics 1.3 (2) | in scripts: HustleTick 14.2 (28), your car 10.7 (9), ShapeShelf 6.4 (11), gas stations 5.2 (10), shop fronts 3.5 (7), traffic 3.3 (6), switching town parts 2.6 (5), hands 2.5 (4), DoorsTick 2.5 (5), Needs 1.6 (3), DayLight 1.6 (3), street lights 1.5 (3)
+94:[PocketPet] DRAWN Together (1 looks a dot), checked in 16134 ms: Together matches (1.5 of 255, 0.3% of dots far off), up in one step DIFFERS (19.1 of 255, spots 8.2, 13.3% of dots far off)
+95:[PocketPet] Gun probe: works
+96:[PocketPet] 09:22:34 0 fps of 60, 0% uneven, slowest 0 ms, 2.52 GB used, 0.00 GB left (engine 502 of 696 MB, scripts 122 of 317 MB, graphics 0 MB, town shapes 639 of 642 MB), cool, look 0, home on foot (3, 0, 2)
+97-  processor, ms a frame (longest): coroutines 16168.8 (16169), physics 20.6 (21), updates 9.3 (9), drawing 4.8 (5), screen shapes 2.7 (3), late updates 1.7 (2), screen layout 1.4 (1), movers 0.4 (0), animation end 0.2 (0) | in scripts: your car 5.1 (0), traffic 1.0 (1), ShapeShelf 0.9 (1), people late 0.4 (0), people 0.4 (0), street lights 0.1 (0), capybaras 0.1 (0)
+98:[PocketPet] World built, holding 2.53 GB (engine 502 of 696 MB, scripts 122 of 317 MB, graphics 0 MB, town shapes 639 of 642 MB)
+99:[PocketPet] 09:22:50 1 fps of 60, 0% uneven, slowest 944 ms, game 1723 ms, draw calls 1415 ms, graphics chip 0 ms, 2.50 GB used, 0.00 GB left (engine 501 of 699 MB, scripts 122 of 317 MB, graphics 0 MB, town shapes 557 of 642 MB), cool, look 1, home on foot (3, 0, 2)
+100-  processor, ms a frame (longest): drawing 905.7 (1801), updates 8.8 (10), physics 2.9 (7), screen shapes 2.3 (3), screen layout 1.5 (2), late updates 1.3 (2), movers 0.8 (1), coroutines 0.2 (3), animation end 0.2 (0) | in scripts: your car 6.1 (2), traffic 1.3 (2), ShapeShelf 0.8 (1), people 0.3 (0), people late 0.2 (0), street lights 0.1 (0), capybaras 0.1 (0), hands 0.1 (0)
+101:[PocketPet] 09:23:06 1 fps of 60, 0% uneven, slowest 1000 ms, game 82 ms, draw calls 586 ms, graphics chip 0 ms, 2.47 GB used, 0.00 GB left (engine 502 of 699 MB, scripts 122 of 317 MB, graphics 0 MB, town shapes 509 of 642 MB), cool, look 2, home on foot (3, 0, 2)
+102-  processor, ms a frame (longest): drawing 921.6 (1040), updates 9.8 (13), physics 2.6 (7), screen shapes 2.5 (3), screen layout 1.7 (3), late updates 1.3 (2), movers 0.9 (2), animation end 0.2 (0), animation 0.2 (0) | in scripts: your car 6.8 (2), traffic 1.4 (3), ShapeShelf 0.8 (1), people 0.3 (0), people late 0.2 (0), street lights 0.2 (1), capybaras 0.1 (0), hands 0.1 (0)
+103:[PocketPet] 09:23:21 1 fps of 60, 0% uneven, slowest 976 ms, game 77 ms, draw calls 589 ms, graphics chip 0 ms, 2.40 GB used, 0.00 GB left (engine 500 of 699 MB, scripts 123 of 317 MB, graphics 0 MB, town shapes 473 of 642 MB), cool, look 2, home on foot (3, 0, 2)
+104-  processor, ms a frame (longest): drawing 868.9 (958), updates 9.1 (13), physics 2.6 (7), screen shapes 2.4 (3), screen layout 1.6 (2), late updates 1.3 (2), movers 0.8 (1), animation end 0.2 (0), coroutines 0.2 (3) | in scripts: your car 6.5 (3), traffic 1.2 (1), ShapeShelf 0.8 (1), people 0.3 (0), people late 0.2 (0), street lights 0.1 (0), hands 0.1 (1), capybaras 0.1 (0)
+105:[PocketPet] 09:23:37 1 fps of 60, 0% uneven, slowest 932 ms, game 80 ms, draw calls 580 ms, graphics chip 0 ms, 2.35 GB used, 0.00 GB left (engine 499 of 699 MB, scripts 124 of 317 MB, graphics 0 MB, town shapes 440 of 642 MB), cool, look 2, home on foot (3, 0, 2)
+106-  processor, ms a frame (longest): drawing 835.6 (914), updates 9.2 (14), screen shapes 2.4 (3), physics 2.1 (6), screen layout 1.6 (2), late updates 1.2 (2), movers 0.9 (1), animation end 0.2 (1), coroutines 0.2 (3) | in scripts: your car 6.3 (1), traffic 1.4 (4), ShapeShelf 0.7 (1), people 0.5 (3), people late 0.2 (0), street lights 0.1 (0), capybaras 0.1 (0), hands 0.1 (0)
+107:[PocketPet] 09:23:52 1 fps of 60, 0% uneven, slowest 967 ms, game 77 ms, draw calls 601 ms, graphics chip 0 ms, 2.35 GB used, 0.00 GB left (engine 498 of 699 MB, scripts 125 of 317 MB, graphics 0 MB, town shapes 418 of 642 MB), cool, look 2, home on foot (3, 0, 2)
+108-  processor, ms a frame (longest): drawing 863.5 (1043), updates 9.4 (13), screen shapes 2.5 (3), screen layout 1.8 (4), physics 1.6 (7), late updates 1.1 (2), movers 1.0 (3), coroutines 0.3 (5), animation end 0.2 (0) | in scripts: your car 6.4 (1), traffic 1.5 (4), ShapeShelf 0.7 (2), people 0.3 (0), people late 0.2 (0), street lights 0.1 (0), capybaras 0.1 (0), hands 0.1 (0)
+109:[PocketPet] 09:24:08 1 fps of 60, 0% uneven, slowest 930 ms, game 154 ms, draw calls 878 ms, graphics chip 0 ms, 2.51 GB used, 0.00 GB left (engine 512 of 715 MB, scripts 146 of 317 MB, graphics 0 MB, town shapes 403 of 642 MB), cool, look 2, home on foot (-26, 0, -60)
+110-  processor, ms a frame (longest): drawing 1128.9 (2418), updates 54.6 (333), physics 8.5 (90), coroutines 4.0 (47), screen layout 2.3 (5), late updates 2.0 (11), screen shapes 1.8 (2), movers 1.0 (2), animation end 0.2 (0) | in scripts: HustleTick 39.3 (317), main street rooms 28.3 (290), near and far town 26.1 (310), gas stations 5.0 (15), shop fronts 4.7 (20), DayLight 4.1 (14), SlideTick 3.6 (15), your car 2.9 (0), DoorsTick 1.7 (6), ShapeShelf 1.6 (11), MovesTick 1.2 (6), traffic 1.0 (1)
+111:[PocketPet] War ground PocketPet/War/drylake/: 109 pieces, 306632 triangles, 464 solids
+112-Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+113-Unloading 1346 unused Assets to reduce memory usage. Loaded Objects now: 386784.
+114-Total: 178.581853 ms (FindLiveObjects: 31.262690 ms CreateObjectMapping: 4.212525 ms MarkObjects: 141.463897 ms  DeleteObjects: 1.642242 ms)
+115-
+116:[PocketPet] 09:24:23 3 fps of 60, 0% uneven, slowest 377 ms, game 164 ms, draw calls 897 ms, graphics chip 0 ms, 2.49 GB used, 0.00 GB left (engine 518 of 724 MB, scripts 139 of 336 MB, graphics 0 MB, town shapes 386 of 642 MB), cool, look 2, home on foot (4860, 0, 3820)
+117-  processor, ms a frame (longest): drawing 923.0 (3470), coroutines 110.7 (1534), updates 34.7 (78), loading 12.8 (179), screen layout 2.2 (5), physics 1.9 (11), screen shapes 1.9 (5), late updates 1.6 (10), movers 1.1 (2) | in scripts: HustleTick 10.8 (37), WarmTick 9.1 (42), main street rooms 6.6 (31), DayLight 3.7 (8), CombatTick 2.0 (26), shop fronts 1.9 (4), your car 1.7 (2), DoorsTick 1.6 (6), sidewalks 1.3 (2), traffic 1.2 (3), gas stations 0.7 (5), FlyTick 0.6 (8)
+118-Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+119-Unloading 66 unused Assets to reduce memory usage. Loaded Objects now: 382245.
+120-Total: 210.793664 ms (FindLiveObjects: 31.021750 ms CreateObjectMapping: 5.124825 ms MarkObjects: 173.851536 ms  DeleteObjects: 0.795042 ms)
+121-
+122:[PocketPet] War ground PocketPet/War/front/: 670 pieces, 1121078 triangles, 0 solids
+123-[Voice] M2: The last train goes in three and a half minutes, and there are five people standing in a line for bread. They won't leave the line. Go and make them.
+124:[PocketPet] 09:24:40 1 fps of 60, 0% uneven, slowest 393 ms, game 39 ms, draw calls 169 ms, graphics chip 0 ms, 2.38 GB used, 0.00 GB left (engine 547 of 751 MB, scripts 210 of 347 MB, graphics 0 MB, town shapes 259 of 642 MB), cool, look 2, home on foot (4840, 0, 3820)
+125-  processor, ms a frame (longest): drawing 164.3 (355), updates 91.1 (4839), coroutines 8.5 (366), loading 4.2 (256), screen layout 2.2 (5), screen shapes 2.0 (5), late updates 1.4 (53), movers 1.2 (3), physics 0.6 (2) | in scripts: CombatTick 80.1 (4834), ControlsTick 3.9 (234), your car 1.9 (1), HustleTick 1.5 (3), sidewalks 1.2 (2), traffic 1.1 (2), WarmTick 0.5 (16), DoorsTick 0.5 (6), DayLight 0.4 (3), people 0.2 (0), near and far town 0.2 (0), people late 0.2 (0)
+126:[PocketPet] 09:24:55 2 fps of 60, 0% uneven, slowest 555 ms, game 165 ms, draw calls 410 ms, graphics chip 0 ms, 2.31 GB used, 0.00 GB left (engine 547 of 751 MB, scripts 214 of 349 MB, graphics 0 MB, town shapes 192 of 642 MB), cool, look 2, home on foot (4840, 0, 3820)
+127-  processor, ms a frame (longest): drawing 406.4 (533), updates 33.0 (423), screen layout 1.8 (4), screen shapes 1.6 (3), movers 0.9 (6), late updates 0.9 (7), physics 0.5 (4), animation end 0.3 (2), animation 0.1 (0) | in scripts: CombatTick 26.4 (418), HustleTick 1.7 (5), sidewalks 1.4 (5), your car 1.1 (0), DoorsTick 0.7 (6), traffic 0.6 (1), near and far town 0.3 (0), DayLight 0.2 (1), people 0.2 (0), people late 0.2 (0), shop fronts 0.1 (0), ShapeShelf 0.1 (0)
+128-[Voice] F48045108: We have been in this line since five. If I go now I lose my place.
+129-[Voice] M19079564: Vera. I'm the baker. There is no bread. I'm telling you there is no bread. GO.
+130-[Voice] F5: They're in the town. Coming down past the school.
+131:[PocketPet] 09:25:10 2 fps of 60, 0% uneven, slowest 910 ms, game 18 ms, draw calls 11 ms, graphics chip 0 ms, 2.16 GB used, 0.00 GB left (engine 544 of 751 MB, scripts 223 of 353 MB, graphics 0 MB, town shapes 1 of 642 MB), cool, look 2, home on foot (4789, 0, 3862)
+132-  processor, ms a frame (longest): drawing 13.2 (912), updates 8.8 (27), physics 3.3 (9), screen layout 1.6 (4), movers 0.7 (2), late updates 0.5 (6), coroutines 0.2 (9), animation end 0.2 (0), animation 0.1 (0) | in scripts: HustleTick 3.1 (24), sidewalks 3.0 (23), CombatTick 1.9 (10), your car 1.4 (0), traffic 0.9 (1), people 0.2 (0), people late 0.2 (0), DayLight 0.1 (3), DoorsTick 0.1 (6), Needs 0.1 (4), street lights 0.1 (0)
+133:[PocketPet] 09:25:25 38 fps of 60, 0% uneven, slowest 966 ms, game 30 ms, draw calls 87 ms, graphics chip 0 ms, 2.18 GB used, 0.00 GB left (engine 544 of 751 MB, scripts 217 of 353 MB, graphics 0 MB, town shapes 1 of 642 MB), cool, look 2, home on foot (4766, 0, 3850)
+134-  processor, ms a frame (longest): drawing 85.4 (532), updates 14.1 (32), physics 3.1 (9), screen layout 1.5 (2), late updates 0.8 (21), movers 0.7 (1), screen shapes 0.3 (2), animation end 0.2 (0), animation 0.1 (0) | in scripts: HustleTick 8.5 (29), sidewalks 8.3 (28), CombatTick 2.2 (18), your car 1.2 (0), traffic 0.7 (1), gun shine 0.3 (20), DoorsTick 0.3 (6), people 0.2 (0), people late 0.2 (0), DayLight 0.1 (1), near and far town 0.1 (0), street lights 0.1 (0)
+135:[PocketPet] 09:25:40 54 fps of 60, 0% uneven, slowest 157 ms, game 16 ms, draw calls 1 ms, graphics chip 0 ms, 2.14 GB used, 0.00 GB left (engine 546 of 751 MB, scripts 220 of 229 MB, graphics 0 MB, town shapes 1 of 642 MB), cool, look 2, home on foot (4740, 0, 3828)
+136-  processor, ms a frame (longest): updates 7.5 (71), physics 3.9 (13), screen layout 1.6 (6), movers 0.7 (2), late updates 0.7 (8), drawing 0.5 (142), animation end 0.2 (0), animation 0.1 (0), skin 0.1 (0) | in scripts: CombatTick 1.9 (17), HustleTick 1.7 (64), sidewalks 1.6 (63), your car 1.5 (3), traffic 0.9 (4), people 0.2 (0), people late 0.2 (0), sidewalk people 0.2 (23), gun shine 0.1 (7), DayLight 0.1 (7), DoorsTick 0.1 (7), street lights 0.1 (0)
+137:[PocketPet] 09:25:55 57 fps of 60, 0% uneven, slowest 30 ms, game 15 ms, draw calls 1 ms, graphics chip 0 ms, 2.14 GB used, 0.00 GB left (engine 546 of 751 MB, scripts 214 of 229 MB, graphics 0 MB, town shapes 1 of 642 MB), cool, look 2, home on foot (4740, 0, 3828)
+138-  processor, ms a frame (longest): updates 6.2 (22), physics 3.9 (15), screen layout 1.7 (3), movers 0.8 (2), late updates 0.5 (1), drawing 0.2 (2), animation end 0.2 (1), animation 0.1 (0), skin 0.1 (0) | in scripts: CombatTick 1.9 (8), your car 1.6 (2), traffic 0.9 (4), people 0.2 (2), people late 0.2 (0), DayLight 0.1 (1), DoorsTick 0.1 (14), HustleTick 0.1 (5), street lights 0.1 (1), capybaras 0.1 (0), PinecrestTick 0.1 (4)
+139:[PocketPet] 09:26:10 57 fps of 60, 0% uneven, slowest 25 ms, game 14 ms, draw calls 1 ms, graphics chip 0 ms, 2.13 GB used, 0.00 GB left (engine 546 of 751 MB, scripts 210 of 229 MB, graphics 0 MB, town shapes 1 of 642 MB), cool, look 2, home on foot (4740, 0, 3828)
+140-  processor, ms a frame (longest): updates 5.8 (13), physics 3.4 (11), screen layout 1.6 (3), movers 0.7 (2), late updates 0.5 (1), animation end 0.2 (0), drawing 0.2 (2), animation 0.1 (1), skin 0.1 (2) | in scripts: CombatTick 1.7 (8), your car 1.5 (3), traffic 0.9 (3), people 0.2 (0), people late 0.2 (0), DayLight 0.1 (1), DoorsTick 0.1 (8), HustleTick 0.1 (2), street lights 0.1 (3), capybaras 0.1 (0)
+141-Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+142-Unloading 995 unused Assets to reduce memory usage. Loaded Objects now: 377612.
+143-Total: 180.674887 ms (FindLiveObjects: 26.935411 ms CreateObjectMapping: 3.559076 ms MarkObjects: 148.325262 ms  DeleteObjects: 1.854649 ms)
+144-
+145:[PocketPet] War ground PocketPet/War/drylake/: 109 pieces, 306632 triangles, 464 solids
+146-Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+147-Unloading 780 unused Assets to reduce memory usage. Loaded Objects now: 379209.
+148-Total: 140.082615 ms (FindLiveObjects: 32.991603 ms CreateObjectMapping: 3.626582 ms MarkObjects: 102.404575 ms  DeleteObjects: 1.059135 ms)
+149-
+150:[PocketPet] 09:26:26 3 fps of 60, 0% uneven, slowest 808 ms, game 21 ms, draw calls 73 ms, graphics chip 0 ms, 2.21 GB used, 0.00 GB left (engine 514 of 724 MB, scripts 232 of 270 MB, graphics 0 MB, town shapes 1 of 642 MB), cool, look 2, home on foot (4860, 0, 3820)
+151-  processor, ms a frame (longest): drawing 83.0 (791), updates 6.9 (216), loading 5.1 (583), physics 2.1 (26), screen layout 1.8 (8), coroutines 1.7 (228), movers 0.7 (2), screen shapes 0.7 (2), late updates 0.5 (1) | in scripts: CombatTick 2.8 (210), your car 1.3 (0), traffic 0.8 (2), DayLight 0.3 (4), DoorsTick 0.2 (6), people 0.2 (0), people late 0.2 (0), HustleTick 0.2 (1), near and far town 0.1 (0), street lights 0.1 (0)
+152:[PocketPet] 475 town shapes late at (-25.83, 1.63, -60.20), moved 0.1 m, view ends at 900, lens 60, zoom 1.00, nearest 1406 m inside
+153:[PocketPet] 382 town shapes late at (-25.88, 1.66, -60.20), moved 0.0 m, view ends at 900, lens 60, zoom 1.00, nearest 1043 m inside
+154:[PocketPet] 120 town shapes late at (-25.90, 1.66, -60.20), moved 0.0 m, view ends at 900, lens 60, zoom 1.00, nearest 1487 m inside
+155:[PocketPet] 243 town shapes late at (-25.90, 1.67, -60.20), moved 0.0 m, view ends at 900, lens 60, zoom 1.00, nearest 1366 m inside
+156:[PocketPet] 81 town shapes late at (-25.91, 1.67, -60.20), moved 0.0 m, view ends at 900, lens 60, zoom 1.00, nearest 1458 m inside
+157:[PocketPet] 213 town shapes late at (-25.91, 1.67, -60.20), moved 0.0 m, view ends at 900, lens 60, zoom 1.00, nearest 1339 m inside
+158:[PocketPet] 155 town shapes late at (-25.91, 1.67, -60.20), moved 0.0 m, view ends at 900, lens 60, zoom 1.00, nearest 1533 m inside
+159:[PocketPet] 169 town shapes late at (-25.91, 1.67, -60.20), moved 0.0 m, view ends at 900, lens 60, zoom 1.00, nearest 1516 m inside
+160:[PocketPet] 24 town shapes late at (-25.91, 1.67, -60.20), moved 0.0 m, view ends at 900, lens 60, zoom 1.00, nearest 1535 m inside
+161:[PocketPet] 55 town shapes late at (-25.91, 1.67, -60.20), moved 0.0 m, view ends at 900, lens 60, zoom 1.00, nearest 1230 m inside
+162:[PocketPet] 97 town shapes late at (-25.91, 1.67, -60.20), moved 0.0 m, view ends at 900, lens 60, zoom 1.00, nearest 1414 m inside
+163:[PocketPet] 253 town shapes late at (-25.90, 1.67, -60.20), moved 0.0 m, view ends at 900, lens 60, zoom 1.00, nearest 1535 m inside
+164:[PocketPet] 09:26:41 1 fps of 60, 0% uneven, slowest 994 ms, game 71 ms, draw calls 492 ms, graphics chip 0 ms, 2.23 GB used, 0.00 GB left (engine 562 of 763 MB, scripts 240 of 283 MB, graphics 0 MB, town shapes 100 of 642 MB), cool, look 2, home on foot (-26, 0, -60)
+165-  processor, ms a frame (longest): drawing 515.0 (954), updates 49.2 (773), late updates 3.3 (12), screen layout 2.7 (13), screen shapes 2.0 (5), movers 1.5 (4), coroutines 1.1 (19), physics 0.9 (2), animation end 0.3 (1) | in scripts: ControlsTick 24.0 (624), HustleTick 8.0 (66), shop fronts 4.2 (45), WarmTick 3.4 (26), gas stations 2.6 (13), near and far town 2.6 (47), DayLight 2.5 (9), ShapeShelf 2.4 (8), ReactTick 2.3 (40), sidewalk people 1.9 (35), your car 1.8 (1), DoorsTick 1.4 (7)
+166:[PocketPet] 238 town shapes late at (-25.90, 1.67, -60.20), moved 0.0 m, view ends at 900, lens 60, zoom 1.00, nearest 1535 m inside
+167:[PocketPet] 243 town shapes late at (-25.90, 1.67, -60.20), moved 0.0 m, view ends at 900, lens 60, zoom 1.00, nearest 1535 m inside
+168:[PocketPet] 306 town shapes late at (-25.90, 1.67, -60.20), moved 0.0 m, view ends at 900, lens 60, zoom 1.00, nearest 1529 m inside
+169:[PocketPet] 43 town shapes late at (-25.90, 1.67, -60.20), moved 0.0 m, view ends at 900, lens 60, zoom 1.00, nearest 179 m inside
+170:[PocketPet] 148 town shapes late at (-25.89, 1.67, -60.20), moved 0.0 m, view ends at 900, lens 60, zoom 1.00, nearest 470 m inside
+171:[PocketPet] 173 town shapes late at (-25.89, 1.67, -60.20), moved 0.0 m, view ends at 900, lens 60, zoom 1.00, nearest 884 m inside
+172:[PocketPet] 28 town shapes late at (-25.89, 1.67, -60.20), moved 0.0 m, view ends at 900, lens 60, zoom 1.00, nearest 21 m inside
+173:[PocketPet] 52 town shapes late at (-25.88, 1.67, -60.20), moved 0.0 m, view ends at 900, lens 60, zoom 1.00, nearest 94 m inside
+174:[PocketPet] 317 town shapes late at (-25.88, 1.67, -60.20), moved 0.0 m, view ends at 900, lens 60, zoom 1.00, nearest 1030 m inside
+175:[PocketPet] 55 town shapes late at (-25.87, 1.67, -60.20), moved 0.0 m, view ends at 900, lens 60, zoom 1.00, nearest 169 m inside
+176:[PocketPet] 222 town shapes late at (-25.87, 1.67, -60.20), moved 0.0 m, view ends at 900, lens 60, zoom 1.00, nearest 1528 m inside
+177:[PocketPet] 201 town shapes late at (-25.86, 1.67, -60.20), moved 0.0 m, view ends at 900, lens 60, zoom 1.00, nearest 1027 m inside
