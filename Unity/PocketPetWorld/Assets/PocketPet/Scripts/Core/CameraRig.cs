@@ -630,8 +630,8 @@ namespace PocketPet
                 if (to < lo && from > lo) k = Mathf.Min(k, (from - lo) / (from - to));
                 if (to > hi && from < hi) k = Mathf.Min(k, (hi - from) / (to - from));
             }
-            Fit(look.x, cam.x, r.xMin + 0.3f, r.xMax - 0.3f);      // a shop front with sliding doors is a quarter of a metre thick
-            Fit(look.z, cam.z, r.yMin + 0.3f, r.yMax - 0.3f);
+            Fit(look.x, cam.x, r.xMin + 0.2f, r.xMax - 0.2f);
+            Fit(look.z, cam.z, r.yMin + 0.25f, r.yMax - 0.2f);
             Fit(look.y, cam.y, 0.3f, ceiling - 0.25f);
             return Vector3.Lerp(look, cam, Mathf.Max(k, 0.1f));
         }

@@ -15,7 +15,7 @@ namespace PocketPet
         public string Model = "";
         /// Shown on your partner's phone in co-op (buyers, cops, rivals around you).
         public bool Mirror;
-        public int Skin, Hair, Top, Bottom, Under = -1, Socks = -1, Shoes = -1;
+        public int Skin, Hair, Top, Bottom;
         public static readonly List<Avatar> Live = new List<Avatar>();
         void OnEnable() { if (!Live.Contains(this)) Live.Add(this); }
         void OnDisable() { Live.Remove(this); }
@@ -65,7 +65,7 @@ namespace PocketPet
             if (graph.IsValid()) graph.Destroy();
             slots.Clear(); playables.Clear(); current = "";
             if (NoBody.TryGetValue(model, out var other)) model = other;
-            Model = model; Skin = skin; Hair = hair; Top = top; Bottom = bottom; Under = under; Socks = socks; Shoes = shoes;
+            Model = model; Skin = skin; Hair = hair; Top = top; Bottom = bottom;
             if (Body != null) Destroy(Body.gameObject);
             Body = new GameObject("Body").transform;
             Body.SetParent(transform, false);

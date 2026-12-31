@@ -36,8 +36,6 @@ namespace PocketPet
         /// Plain colors share one material: each color is a dot on a small chart and its faces point at
         /// that dot. A shop with thirty colors of goods then costs a few draw calls, not thirty.
         public bool Chart;
-        /// Only ever seen from far away: patterned walls and roofs become their average color, and so one shape.
-        public bool Far;
 
         const int ChartSize = 64;
         static Texture2D chart;
@@ -69,10 +67,6 @@ namespace PocketPet
             return true;
         }
 
-        /// The spot on the color chart that stands for a surface seen from hundreds of metres away.
-        public static bool FarInk(Material m, out Material shared, out Vector2 at) => OnChart(Surf.Flat(m), out shared, out at);
-        public static void InkDry() { if (chartDirty) { chart.Apply(false); chartDirty = false; } }
-
         Part Of(Material m)
         {
             if (!parts.TryGetValue(m, out var p)) { p = spare.Count > 0 ? spare.Pop() : new Part(); parts[m] = p; order.Add(m); }
@@ -92,7 +86,7 @@ namespace PocketPet
         /// (so Cross(b - a, d - a) points out of the front).
         public void Quad(Material m, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud)
         {
-            if (Far) m = Surf.Flat(m); if (Chart && OnChart(m, out var shared, out var dot)) { m = shared; ua = ub = uc = ud = dot; }
+            if (Chart && OnChart(m, out var shared, out var dot)) { m = shared; ua = ub = uc = ud = dot; }
             var p = Of(m);
             var n = Facing(Vector3.Cross(b - a, d - a), Vector3.Cross(c - b, a - b), Vector3.Cross(d - c, b - c));
             int i = p.V.Count;
@@ -117,7 +111,7 @@ namespace PocketPet
 
         public void Tri(Material m, Vector3 a, Vector3 b, Vector3 c, Vector2 ua, Vector2 ub, Vector2 uc)
         {
-            if (Far) m = Surf.Flat(m); if (Chart && OnChart(m, out var shared, out var dot)) { m = shared; ua = ub = uc = dot; }
+            if (Chart && OnChart(m, out var shared, out var dot)) { m = shared; ua = ub = uc = dot; }
             var p = Of(m);
             var n = Facing(Vector3.Cross(b - a, c - a), Vector3.zero, Vector3.zero);
             int i = p.V.Count;
@@ -415,9 +409,6 @@ namespace PocketPet
                 v.AddRange(p.V); n.AddRange(p.N); foreach (int i in p.T) t.Add(at + i);
             }
             if (!any) return;
-            // A whole block in one shape would be drawn into every one of the sun's four rings, however small the ring:
-            // cut into squares, each piece is only drawn where it lies.
-            if (release && t.Count > 3 * ShadeWhole && Squares(v, t)) { ShadePieces(root, v, n); return; }
             MeshThin.Order(t, v);
             var mesh = new Mesh { name = KitMesh, indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
             mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTriangles(t, 0); mesh.RecalculateBounds(); MeshThin.Mark(mesh, 0, t.Count, true);
@@ -430,44 +421,6 @@ namespace PocketPet
             r.sharedMaterial = shadeOnly != null ? shadeOnly : shadeOnly = Shapes.Mat(Color.gray, 0.1f);
         }
         static Material shadeOnly;
-
-        const int ShadeWhole = 5000; const float ShadeSquare = 36;
-        static readonly Dictionary<long, List<int>> squares = new Dictionary<long, List<int>>();
-
-        /// Sorts the triangles into squares of ground; the very long ones (floors, roads) go together. False if it all fits in one or two.
-        static bool Squares(List<Vector3> v, List<int> t)
-        {
-            squares.Clear(); int top = -1; List<int> into = null; long of = long.MinValue;
-            for (int i = 0; i < t.Count; i += 3)
-            {
-                int a = t[i], b = t[i + 1], c = t[i + 2];
-                // The two halves of one face stay together.
-                if (into == null || a > top && b > top && c > top)
-                {
-                    Vector3 p = v[a], q = v[b], r = v[c]; float x0 = Mathf.Min(p.x, Mathf.Min(q.x, r.x)), x1 = Mathf.Max(p.x, Mathf.Max(q.x, r.x)), z0 = Mathf.Min(p.z, Mathf.Min(q.z, r.z)), z1 = Mathf.Max(p.z, Mathf.Max(q.z, r.z));
-                    long key = Mathf.Max(x1 - x0, z1 - z0) > ShadeSquare ? long.MaxValue : ((long)Mathf.FloorToInt((x0 + x1) / 2 / ShadeSquare) << 32) ^ (uint)Mathf.FloorToInt((z0 + z1) / 2 / ShadeSquare);
-                    if (into == null || key != of) { of = key; if (!squares.TryGetValue(key, out into)) squares[key] = into = new List<int>(); }
-                }
-                top = Mathf.Max(top, Mathf.Max(a, Mathf.Max(b, c))); into.Add(a); into.Add(b); into.Add(c);
-            }
-            if (squares.Count > 2) return true; squares.Clear(); return false;
-        }
-
-        static void ShadePieces(Transform root, List<Vector3> allV, List<Vector3> allN)
-        {
-            if (smap.Length < allV.Count) { smap = new int[allV.Count + 4000]; smark = new int[allV.Count + 4000]; }
-            var v = new List<Vector3>(); var n = new List<Vector3>();
-            foreach (var t in squares.Values)
-            {
-                v.Clear(); n.Clear(); int round = ++sround; for (int i = 0; i < t.Count; i++) { int src = t[i]; if (smark[src] != round) { smark[src] = round; smap[src] = v.Count; v.Add(allV[src]); n.Add(allN[src]); } t[i] = smap[src]; }
-                MeshThin.Order(t, v);
-                var mesh = new Mesh { name = KitMesh, indexFormat = v.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
-                mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTriangles(t, 0); mesh.RecalculateBounds(); MeshThin.Mark(mesh, 0, t.Count, true); MeshPack.Finish(mesh);
-                var go = new GameObject("Shade"); go.transform.SetParent(root, false); go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                var r = go.AddComponent<MeshRenderer>(); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly; r.receiveShadows = false; r.sharedMaterial = shadeOnly != null ? shadeOnly : shadeOnly = Shapes.Mat(Color.gray, 0.1f);
-            }
-            squares.Clear();
-        }
 
         // Work lists that are used again for every shape. Thousands of new ones while the world is built would
         // make the scripts' memory grow far past what the game needs, and it never shrinks again.
