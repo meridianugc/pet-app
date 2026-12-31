@@ -1,10 +1,2 @@
-westrace
-weststudio
-story4
-story5
-story7
-story8
-story11
-storyjob3
-storyjob4
-# The missions, races, studio and jobs that were fixed
+weststeps
+# How long each step of building the West takes
