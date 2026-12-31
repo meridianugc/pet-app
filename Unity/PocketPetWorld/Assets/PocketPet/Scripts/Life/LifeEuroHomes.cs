@@ -282,6 +282,9 @@ namespace PocketPet
             new EuroHome { Key = "hbalat", Name = "Merdivenli Yokuş 7", Land = "istanbul", Where = "Istanbul, in painted Balat", What = "Pink house on the street everybody photographs", Price = 640000, Style = "turkish", No = 2,
                 About = "Four floors, one room each, washing across the street. You'll be in eleven strangers' holiday pictures before lunch.",
                 Buy = "I'll wear something nice.", Night = "Televisions, tea spoons, a grandmother calling somebody's name...", Morning = "Günaydın! A basket's come down on a string from upstairs. She wants bread. You go.", Dish = "Stuff the vine leaves", DishLine = "Rice, currants, pine nuts, mint. Thin as a pencil, says the window across the street.", Party = "Everyone on the steps · $60", PartyLine = "Four generations, one tambourine, no neighbors to complain. They were all here." },
+            new EuroHome { Key = "hcancun", Name = "Casa Ceiba 9", Land = "cancun", Where = "Cancún, off the Parque de las Palapas", What = "Town house with a jungle in the courtyard", Price = 680000, Style = "capital", No = 25,
+                About = "White walls, a tree in the middle that the house was built around, hammock hooks in every room. Downstairs is older than downstairs should be.",
+                Buy = "How much older?", Night = "Frogs, a trumpet two streets away, a gecko that laughs. Hammock or bed? Hammock...", Morning = "Morning! There's papaya on the table, an iguana on the wall, and the sea's doing that color again.", Dish = "Tacos for the whole street", DishLine = "You lit the grill and eleven people you've never met brought chairs.", Party = "Mariachi in the courtyard · $140", PartyLine = "Seven of them, one trumpet too many. The neighbors complained they weren't invited, then they were." },
             new EuroHome { Key = "hvegas", Name = "Skyline Lofts 2407", Land = "vegas", Where = "Las Vegas, two blocks off the Strip", What = "Loft with the whole Strip in the window", Price = 1450000, Style = "capital", No = 24,
                 About = "Floor to ceiling glass, a poker table that came with the place, blackout curtains you'll need. The last owner lost it on red.",
                 Buy = "And he took it well?", Night = "Eleven million bulbs and every one of them's pointed at your bedroom. Curtains...", Morning = "Morning! It's ninety-eight degrees, the fountains are testing, and somebody in a tuxedo's asleep by the elevator.", Dish = "Grill steaks on the balcony", DishLine = "You don't even need the grill. It's July on that rail.", Party = "Poker night · $80", PartyLine = "Six players, two of them magicians. Nobody could prove a thing." },
@@ -1302,6 +1305,23 @@ namespace PocketPet
                 ["pastel"] = new[]
                 {
                     new Dish { Name = "Pastel and cold sugar cane juice", Cost = 4, Minutes = 5, Gain = 46, Too = 24, Sit = false, Line = "The pastel's all air on one side and lava on the other. Which side is a secret.", Done = "It was the lava side." },
+                },
+            },
+            ["mexico"] = new Dictionary<string, Dish[]>
+            {
+                ["pastor"] = new[]
+                {
+                    new Dish { Name = "Three tacos al pastor", Cost = 4, Minutes = 8, Gain = 52, Too = 30, Sit = false, Line = "The pork spins, the knife flashes, and a piece of pineapple flies three meters and lands in your taco. He didn't look.", Done = "Three was wrong. The number is never three." },
+                    new Dish { Name = "A plate of ten and an horchata", Cost = 11, Minutes = 16, Gain = 92, Too = 38, Sit = true, Line = "Ten small tacos on a plastic plate, four salsas in a row. The green one's a liar.", Done = "You trusted the green one. You know better now." },
+                },
+                ["cochinita"] = new[]
+                {
+                    new Dish { Name = "Cochinita pibil from the ground", Cost = 9, Minutes = 18, Gain = 80, Too = 30, Sit = true, Line = "Pork in orange and achiote, wrapped in a banana leaf, buried since last night. Pink onions on top.", Done = "Doña Mari watched until the plate was clean. That's the law." },
+                },
+                ["aguachile"] = new[]
+                {
+                    new Dish { Name = "Aguachile, properly hot", Cost = 14, Minutes = 14, Gain = 58, Too = 32, Sit = true, Line = "Shrimp, lime, cucumber, and a green that means it. You've ninety seconds before your ears notice.", Done = "You can't feel your lips. Best thing you've ever eaten." },
+                    new Dish { Name = "A whole fish, tikin xic", Cost = 22, Minutes = 26, Gain = 88, Too = 26, Sit = true, Line = "Split open, painted red, grilled over coconut husks with your feet in the sand.", Done = "The cat got the head. That was the deal." },
                 },
             },
             ["iceland"] = new Dictionary<string, Dish[]>

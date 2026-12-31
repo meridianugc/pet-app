@@ -97,6 +97,7 @@ namespace PocketPet
             City("Kyiv", "Kyiv-Pasazhyrskyi", "КИЇВ", "kyiv", "Ukraine", 30.52f, 50.45f);
             City("Rio de Janeiro", "Rio de Janeiro", "RIO DE JANEIRO", "rio", "Brazil", -43.19f, -22.91f);
             City("Las Vegas", "Las Vegas", "LAS VEGAS", "vegas", "USA", -115.14f, 36.17f);
+            City("Cancún", "Cancún", "CANCÚN", "cancun", "Mexico", -86.85f, 21.16f);
             City("Dubai", "Dubai", "DUBAI", "dubai", "Emirates", 55.27f, 25.2f);
             City("New York", "New York", "NEW YORK", "newyork", "USA", -73.98f, 40.75f);      // no trains to anywhere else: the rides are all underneath
             // The looks are named from A to B.

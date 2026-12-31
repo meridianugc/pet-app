@@ -23,7 +23,7 @@ namespace PocketPet
         void Yarded(float x0, float z0, float x1, float z1, Material m, float y)
         {
             if (x1 - x0 < 13 || z1 - z0 < 13 || m == null || m == asph || m == asphalt || m == water || m == field || m == snowM) return; bool green = m == grass || m == lawn;
-            var q = new Yard { R = Rect.MinMaxRect(x0, z0, x1, z1), M = m, Y = y, Green = green, Stone = !green && m != gravel && m != dry && m != sand }; if (q.Stone) q.Inlay = m == limeD || m == granite || m == pretaP || m == slate || m == cobble || m == slabG ? inlayL : inlayD;
+            var q = new Yard { R = Rect.MinMaxRect(x0, z0, x1, z1), M = m, Y = y, Green = green, Stone = !green && m != gravel && m != dry && m != sand && m != oak && m != teak }; if (q.Stone) q.Inlay = m == limeD || m == granite || m == pretaP || m == slate || m == cobble || m == slabG ? inlayL : inlayD;
             q.Nx = Mathf.Max(1, Mathf.RoundToInt((x1 - x0 - 5) / 8)); q.Nz = Mathf.Max(1, Mathf.RoundToInt((z1 - z0 - 5) / 8)); q.Px = (x1 - x0 - 5) / q.Nx; q.Pz = (z1 - z0 - 5) / q.Nz; yards.Add(q);
         }
 
@@ -78,7 +78,7 @@ namespace PocketPet
         }
         static string FlagHex(int h) => new[] { "#B8322E", "#2A5A9E", "#E8C23A", "#2E7A4E", "#7A2E5E" }[Mathf.Abs(h) % 5];
         static string BloomHex(int h) => new[] { "#D8433A", "#E87AA8", "#F2C84A", "#F4F1E8", "#9A5AC8" }[Mathf.Abs(h) % 5];
-        Material leadG => M("#6E7672", 0.4f); Material brassy => M("#B8923E", 0.7f); Material clayPot => M("#9A5236", 0.06f);
+        Material leadG => M("#6E7672", 0.4f); Material brassy => M("#B8923E", 0.7f); protected Material clayPot => M("#9A5236", 0.06f);
         protected override IEnumerator Dress()
         {
             dressed.Clear(); put.Clear(); quiet.Clear(); foreach (var b in EuroBiz.All) if (b.Land == Id) foreach (var (bx, bz, _) in b.Round) quiet.Add(P(bx, bz)); if (Its.Do.name != null) { quiet.Add(P(Its.Do.x, Its.Do.z)); quiet.Add(P(Its.Do.x, Its.Do.z - 3)); }
@@ -234,7 +234,7 @@ namespace PocketPet
                     }
             }
         }
-        Material leafy => M("#4E7E36", 0.08f);
+        protected Material leafy => M("#4E7E36", 0.08f);
         void Pave2(float x0, float z0, float x1, float z1, Material m, float y) => K((x0 + x1) / 2, (z0 + z1) / 2).Ground(m, L.R(x0, z0, x1, z1), y, 0.4f);
         void Crates(float x, float z, int n) { var k = K(x, z); for (int i = 0; i < 3; i++) { float u = i == 2 ? 0.35f : i * 0.7f, y = i == 2 ? 0.36f : 0; B(k, oak, x + u - 0.32f, x + u + 0.32f, y, y + 0.34f, z - 0.24f, z + 0.24f); for (int j = 0; j < 8; j++) k.Dome(M(n % 2 == 0 ? "#C8322E" : "#E0A02A", 0.4f), P(x + u - 0.22f + j % 4 * 0.15f, y + 0.33f, z - 0.1f + j / 4 * 0.2f), 0.075f, 0.08f, 6, 2); } Solid(x - 0.32f, z - 0.24f, x + 1.02f, z + 0.24f); }
 
