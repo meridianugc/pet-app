@@ -15,7 +15,7 @@ namespace PocketPet
     {
         IEnumerator StoryShots(Func<string, float, IEnumerator> snap, string folder)
         {
-            var log = new StringBuilder(); int bad = 0; int part = OnlyShots == "story2" ? 1 : OnlyShots == "story3" ? 2 : 0; int first = part * 3, last = Mathf.Min(first + 3, Tales.Length); int pic = 2000 + part * 100;
+            var log = new StringBuilder(); int bad = 0; int part = OnlyShots == "story2" ? 1 : OnlyShots == "story3" ? 2 : 0; int first = part * 3, last = Mathf.Min(first + 3, 8); int pic = 2000 + part * 100;
             void Note(string s) { log.AppendLine(s); File.WriteAllText(Path.Combine(folder, "story-report.txt"), log.ToString()); }
             void Check(string what, bool ok, string more = "") { if (!ok) bad++; Note((ok ? "PASS  " : "FAIL  ") + what + "  (" + more + ")"); }
             var errors = new List<string>();

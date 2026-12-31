@@ -3,18 +3,27 @@ PASS  every picture is there  ()
 PASS  the phone has its ring  ()
 ---- 7. Old Friends
 PASS  the phone rings  ()
-PASS  he drives for his life  (209 m in 14 s)
+PASS  he drives for his life  (237 m in 14 s)
       part 1 done in 26 s
 PASS  Old Friends can be played through  (medals 15, 0 sent back, 53 s, 10 pictures)
 PASS  nothing of yours is touched  ($600 and $48000)
 ---- 8. Westbound
 PASS  the phone rings  ()
-PASS  Crane gets up to speed on I-10  (16.3 m/s, 776 m to go)
-      part 1 done in 74 s
-PASS  Westbound can be played through  (medals 15, 0 sent back, 102 s, 4 pictures)
+PASS  Crane gets up to speed on I-10  (19.6 m/s, 701 m to go)
+      part 1 done in 64 s
+PASS  Westbound can be played through  (medals 15, 0 sent back, 92 s, 4 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+---- 9. Salt Air
+PASS  the phone rings  ()
+FAIL  part 1 can be finished  (goal "Take I-10 west, through the tunnel to Santa Monica", 0 left, 2 m away, car False, scene False, busy False)
+      part 1 done in 0 s
+FAIL  part 2 can be finished  (goal "Take I-10 west, through the tunnel to Santa Monica", 0 left, 2 m away, car False, scene False, busy False)
+      part 2 done in 0 s
+FAIL  part 3 can be finished  (goal "Take I-10 west, through the tunnel to Santa Monica", 0 left, 2 m away, car False, scene False, busy False)
+PASS  Salt Air can be played through  (medals 13, 0 sent back, 520 s, 2 pictures)
 PASS  nothing of yours is touched  ($600 and $48000)
 PASS  a finished one can be played again  ()
 PASS  and put down again  ()
 PASS  no leftovers  ()
 PASS  no errors  (0)
-ALL GOOD
+3 FAILED

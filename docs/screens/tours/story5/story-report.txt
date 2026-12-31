@@ -1,0 +1,28 @@
+PASS  the story wants to go on  (ready True, free True)
+---- 11. Night Boats
+PASS  the phone rings  ()
+PASS  you can stand at the boat  ((6351.9, -1.2, -14430.0))
+PASS  open water at the marker  ((-420, -300))
+PASS  open water at the marker  ((-860, -381))
+PASS  open water at the marker  ((-1420, -385))
+PASS  open water at the marker  ((-1700, -273))
+      part 1 done in 17 s
+      picked 2
+PASS  Night Boats can be played through  (medals 15, 0 sent back, 42 s, 12 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+---- 12. The Guest List
+PASS  the phone rings  ()
+      picked 1
+      sent back (1) in part 1, "Clear out Crane's party"
+PASS  back at the checkpoint  (hp 100, 0 m off)
+      picked 2
+PASS  you can stand at the prize  ((5732.3, 0.0, -9542.0))
+      part 1 done in 15 s
+      picked 1
+PASS  The Guest List can be played through  (medals 10, 1 sent back, 42 s, 13 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+PASS  a finished one can be played again  ()
+PASS  and put down again  ()
+PASS  no leftovers  ()
+PASS  no errors  (0)
+ALL GOOD

@@ -15,15 +15,19 @@ namespace PocketPet
         const int Levels = 5, Least = 600;      // corners, so 200 triangles
 
         public static bool Off;
-        static readonly List<(int from, int to, float size)> pieces = new List<(int, int, float)>();
-        static readonly List<int> sorted = new List<int>(100000);
-        static readonly List<Vector3> joined = new List<Vector3>();
+        /// The lists one shape is sorted in. Whoever stops halfway, or sorts beside the game, has its own.
+        public class Sorter
+        {
+            internal readonly List<(int from, int to, float size)> pieces = new List<(int, int, float)>(); internal readonly List<int> sorted = new List<int>(); internal readonly List<Vector3> joined = new List<Vector3>();
+            public void Clear() { pieces.Clear(); sorted.Clear(); joined.Clear(); }
+        }
+        static readonly Sorter own = new Sorter();
         static readonly System.Comparison<(int from, int to, float size)> Thickest = (a, b) => a.size != b.size ? b.size.CompareTo(a.size) : a.from.CompareTo(b.from);
 
         /// Puts a list of triangles in order, thickest piece first. Faces that touch the ones just before them are one piece.
-        public static void Order(List<int> t, List<Vector3> v)
+        public static void Order(List<int> t, List<Vector3> v, Sorter with = null)
         {
-            pieces.Clear(); if (Off || t.Count < Least) return;
+            var pieces = (with ?? own).pieces; var sorted = (with ?? own).sorted; var joined = (with ?? own).joined; pieces.Clear(); if (Off || t.Count < Least) return;
             int start = 0; Vector3 lo = Vector3.one * 1e9f, hi = -lo; joined.Clear();
             for (int i = 0; i < t.Count;)
             {
@@ -67,7 +71,7 @@ namespace PocketPet
         }
 
         /// The first corners of the ordered list that belong to pieces at least this thick.
-        static int Upto(float size)
+        static int Upto(List<(int from, int to, float size)> pieces, float size)
         {
             int lo = 0, hi = pieces.Count;
             while (lo < hi) { int mid = (lo + hi) / 2; if (pieces[mid].size >= size) lo = mid + 1; else hi = mid; }
@@ -75,24 +79,31 @@ namespace PocketPet
         }
 
         /// The lists a big thing was sorted in go back to a small size.
-        public static void Slim() { sorted.Clear(); if (sorted.Capacity > 8000) sorted.Capacity = 8000; joined.Clear(); if (joined.Capacity > 4200) joined.Capacity = 4200; pieces.Clear(); if (pieces.Capacity > 4000) pieces.Capacity = 4000; }
+        public static void Slim() { var pieces = own.pieces; var sorted = own.sorted; var joined = own.joined; sorted.Clear(); if (sorted.Capacity > 8000) sorted.Capacity = 8000; joined.Clear(); if (joined.Capacity > 4200) joined.Capacity = 4200; pieces.Clear(); if (pieces.Capacity > 4000) pieces.Capacity = 4000; }
 
         static readonly List<MeshLodRange> ranges = new List<MeshLodRange>();
 
         /// Tells the engine where to stop, for a shape made of the ordered list from "start" on.
         /// (The engine must work the size out when SetLods is called: told not to, it leaves the parts without any.)
-        public static void Mark(Mesh m, int start, int count, bool shade = false)
+        public static void Mark(Mesh m, int start, int count, bool shade = false, Sorter with = null) { var box = m.bounds; var v = Versions(with ?? own, box, start, count, shade); if (v != null) Put(m, v, box); }
+
+        /// How many corners each lighter version has. Nothing of the engine in it, so it can be worked out on another core.
+        public static int[] Versions(Sorter with, Bounds box, int start, int count, bool shade)
         {
-            if (Off || pieces.Count == 0 || count < Least) return;
-            var box = m.bounds; float r = box.extents.magnitude, first = Mathf.Max(50, 1.8f * r), d = first;
-            ranges.Clear(); ranges.Add(new MeshLodRange(0, (uint)count)); int left = count;
+            var pieces = with.pieces; if (Off || pieces.Count == 0 || count < Least) return null;
+            float r = box.extents.magnitude, first = Mathf.Max(50, 1.8f * r), d = first; var counts = new int[Levels + 1]; counts[0] = count; int left = count;
             for (int i = 0; i < Levels; i++, d *= Step)
             {
                 // Measured from its nearest edge, though the engine goes by its middle.
-                left = Mathf.Clamp(Upto((shade ? UnseenShade : Unseen) * Dot * (d - r)) - start, 3, left);
-                ranges.Add(new MeshLodRange(0, (uint)left));
+                left = Mathf.Clamp(Upto(pieces, (shade ? UnseenShade : Unseen) * Dot * (d - r)) - start, 3, left);
+                counts[i + 1] = left;
             }
-            if (left > count * 0.85f) return;
+            return left > count * 0.85f ? null : counts;
+        }
+
+        public static void Put(Mesh m, int[] counts, Bounds box)
+        {
+            float r = box.extents.magnitude, first = Mathf.Max(50, 1.8f * r); ranges.Clear(); foreach (int c in counts) ranges.Add(new MeshLodRange(0, (uint)c));
             var before = m.GetSubMesh(0).bounds.extents; m.lodCount = ranges.Count; var between = m.GetSubMesh(0).bounds.extents; m.SetLods(ranges, 0, MeshUpdateFlags.DontValidateIndices);
             float slope = 1 / Mathf.Log(Step, 2);
             m.lodSelectionCurve = new Mesh.LodSelectionCurve(slope, 1 - slope * Mathf.Log(first * Dot / (2 * r), 2));

@@ -1,0 +1,25 @@
+PASS  the story wants to go on  (ready True, free True)
+---- 25. The Tower
+PASS  the phone rings  ()
+PASS  you can stand at the prize  ((9912.0, 18.0, -14345.0))
+      part 1 done in 3 s
+PASS  you can stand at the lift  ((9914.7, 18.0, -14342.4))
+PASS  you can stand at the lock  ((1511.4, 0.0, 4210.9))
+      sent back (1) in part 2, "Stay by the drill"
+PASS  back at the checkpoint  (hp 100, 0 m off)
+PASS  you can stand at the lift  ((9914.7, 18.0, -14342.4))
+PASS  you can stand at the lock  ((1511.4, 0.0, 4210.9))
+PASS  you can stand at the files  ((1518.6, 0.0, 4214.3))
+PASS  you can stand at the down  ((1501.1, 0.0, 4202.2))
+PASS  The Tower can be played through  (medals 14, 1 sent back, 89 s, 8 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+---- 26. Every Light Red
+PASS  the phone rings  ()
+      part 1 done in 5 s
+PASS  Every Light Red can be played through  (medals 15, 0 sent back, 29 s, 6 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+PASS  a finished one can be played again  ()
+PASS  and put down again  ()
+PASS  no leftovers  ()
+PASS  no errors  (0)
+ALL GOOD

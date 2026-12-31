@@ -53,7 +53,7 @@ namespace PocketPet
         IEnumerator TestFlight()
         {
             var dark = Dark("They walk you out to the runway", false); for (float t = 0; t < 0.5f; t += Time.unscaledDeltaTime) { Shade(dark, t / 0.5f); yield return null; } Shade(dark, 1); if (InCar) { MyCar.Stop(); ExitCar(); } StartCoroutine(Lift(dark));
-            yield return JetRun(Shore(-4314, 1905), 90, new[] { High(-4314, 95, 2900), High(-4850, 165, 3680), High(-5850, 205, 3300), High(-6000, 90, 2350), High(-5400, 175, 1420), High(-4480, 240, 1270), High(-3560, 195, 1800), High(-3480, 110, 2850), High(-4020, 105, 3640) }, Shore(-5050, 3700), "the dry lake", "Through the rings", Iris,
+            yield return JetRun(Shore(-4314, 1905), 90, new[] { High(-4314, 95, 2900), High(-4850, 165, 3680), High(-5850, 205, 3300), High(-6000, 90, 2350), High(-5400, 175, 1420), High(-4480, 240, 1270), High(-3560, 195, 1800), High(-3600, 135, 2750), High(-4150, 105, 3300) }, Shore(-5050, 3700), "the dry lake", "Through the rings", Iris,
                 "Tower's clear. Lever forward, all the way, and keep her straight.", new[] { "Good climb. The numbers down here agree with you.", "Now low over the boneyard. Lower. That's it.", "Up again, hard. I want to see what the wings say.", "Last one, then the lake. It's five miles long. Try to use the middle." });
         }
 

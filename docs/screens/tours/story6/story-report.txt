@@ -1,0 +1,22 @@
+PASS  the story wants to go on  (ready True, free True)
+---- 13. Who He Pays
+PASS  the phone rings  ()
+      picked 1
+PASS  they drive for their life  (232 m in 14 s)
+      picked 2
+PASS  you can stand at the prize  ((5734.3, 0.0, -10609.0))
+      part 1 done in 69 s
+PASS  Who He Pays can be played through  (medals 15, 0 sent back, 87 s, 13 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+---- 14. Point Dume
+PASS  the phone rings  ()
+PASS  the others race  (22.0 m/s)
+      part 1 done in 39 s
+      picked 1
+PASS  Point Dume can be played through  (medals 15, 0 sent back, 64 s, 15 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+PASS  a finished one can be played again  ()
+PASS  and put down again  ()
+PASS  no leftovers  ()
+PASS  no errors  (0)
+ALL GOOD

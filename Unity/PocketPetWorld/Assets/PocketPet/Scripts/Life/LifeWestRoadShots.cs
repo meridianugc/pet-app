@@ -37,7 +37,7 @@ namespace PocketPet
             int road = 0; foreach (var r in free ? West.FreeRoads : West.Roads)
             {
                 if (!which(r)) continue;
-                foreach (bool back in free ? new[] { false } : new[] { false, true })
+                foreach (bool back in free || West.FreeRoads.Contains(r) ? new[] { false } : new[] { false, true })      // one side of a freeway goes one way only
                 {
                     float from = 4, to = Mathf.Min(r.Len, r.Stop) - 9; if (r == West.Pch) { from = West.TubeEnd - West.PortalZ + 30; for (int i = 0; i < r.P.Count; i++) if (r.P[i].x < West.NorthEnd + 16) { to = r.L[i]; break; } }
                     var line = new List<Vector3>(); float lane = free ? 0 : r.Half * 0.5f; for (float s = from; s < to; s += 4) { var p = r.At(s, out _); var d = r.Dir(s); d.y = 0; d.Normalize(); line.Add(West.W(p + new Vector3(d.z, 0, -d.x) * (back ? -lane : lane))); }
@@ -59,7 +59,7 @@ namespace PocketPet
             {
                 if (ParcelRegion(p) != region || p.Name.StartsWith("LA far")) continue; if (++done % 150 == 0) yield return snap($"1796-walls-{done / 150:00}", 1);
                 if (p.Root != null) Town.ParcelDown(p); while (!Town.ParcelStep(p)) { } Settle(p); if (p.Solids.Count == 0) { Town.ParcelDown(p); continue; }
-                var seen = new HashSet<long>(); long Key(int x, int z) => ((long)x << 32) ^ (uint)z; const float Cell = 0.5f; float Floor(float x, float z) => p.Lo < -20 ? Abroad.H(x, z) : p.At.y > 1 ? p.At.y : p.Lo > 0 ? West.PierY : Abroad.H(x, z);
+                var seen = new HashSet<long>(); long Key(int x, int z) => ((long)x << 32) ^ (uint)z; const float Cell = 0.5f; float Floor(float x, float z) => p.Lo < -20 || p.Name.StartsWith("Ski ") || p.Name == "Boreas Pass" ? Abroad.H(x, z) : p.At.y > 1 ? p.At.y : p.Lo > 0 ? West.PierY : Abroad.H(x, z);
                 void Mark(Vector3 lo, Vector3 hi) { float g = Floor((lo.x + hi.x) / 2, (lo.z + hi.z) / 2); if (hi.y < g + 0.3f || lo.y > g + 2.3f) return; int x0 = Mathf.FloorToInt(lo.x / Cell), x1 = Mathf.FloorToInt(hi.x / Cell), z0 = Mathf.FloorToInt(lo.z / Cell), z1 = Mathf.FloorToInt(hi.z / Cell); if ((x1 - x0 + 1) * (z1 - z0 + 1) > 6000) return; for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) seen.Add(Key(x, z)); }
                 void Read(Transform under)
                 {
@@ -76,7 +76,8 @@ namespace PocketPet
                 {
                     if (local.width < 1 && local.height < 1) continue; all++; var r = p.W(local); float x0 = 1e9f, x1 = -1e9f, z0 = 1e9f, z1 = -1e9f;
                     for (int x = Mathf.FloorToInt((r.xMin - 0.2f) / Cell); x <= Mathf.FloorToInt((r.xMax + 0.2f) / Cell); x++) for (int z = Mathf.FloorToInt((r.yMin - 0.2f) / Cell); z <= Mathf.FloorToInt((r.yMax + 0.2f) / Cell); z++) if (seen.Contains(Key(x, z))) { x0 = Mathf.Min(x0, x * Cell); x1 = Mathf.Max(x1, (x + 1) * Cell); z0 = Mathf.Min(z0, z * Cell); z1 = Mathf.Max(z1, (z + 1) * Cell); }
-                    var at = West.S(r.center.x, r.center.y); string who = $"{p.Name} at shore {at.x:0},{at.y:0}, {r.height:0.0} by {r.width:0.0} m";
+                    var at = West.S(r.center.x, r.center.y); for (int side = 0; side < 4; side++) { /* walls that stand just outside the block count too: a block may lie a step behind the fronts it belongs to */ bool alongX = side < 2; float u0 = alongX ? r.yMin : r.xMin, u1 = alongX ? r.yMax : r.xMax, edge = side == 0 ? r.xMin : side == 1 ? r.xMax : side == 2 ? r.yMin : r.yMax, way = side % 2 == 0 ? -1 : 1; int hit = 0, tried = 0; for (float u = u0 + 0.25f; u < u1; u += Cell) { tried++; for (float d = 0; d <= 1.7f; d += Cell) if (seen.Contains(alongX ? Key(Mathf.FloorToInt((edge + way * d) / Cell), Mathf.FloorToInt(u / Cell)) : Key(Mathf.FloorToInt(u / Cell), Mathf.FloorToInt((edge + way * d) / Cell)))) { hit++; break; } } if (tried == 0 || hit < tried * 0.8f) continue; if (side == 0) { x0 = Mathf.Min(x0, r.xMin); x1 = Mathf.Max(x1, r.xMin); } else if (side == 1) { x1 = Mathf.Max(x1, r.xMax); x0 = Mathf.Min(x0, r.xMax); } else if (side == 2) { z0 = Mathf.Min(z0, r.yMin); z1 = Mathf.Max(z1, r.yMin); } else { z1 = Mathf.Max(z1, r.yMax); z0 = Mathf.Min(z0, r.yMax); } }
+                    string who = $"{p.Name} at shore {at.x:0},{at.y:0}, {r.height:0.0} by {r.width:0.0} m";
                     if (x1 < x0) { ghosts++; if (list.Count < 40) list.Add("  NOTHING THERE  " + who); continue; }
                     float over = Mathf.Max(x0 - r.xMin, r.xMax - x1, z0 - r.yMin, r.yMax - z1); bool slice = Mathf.Max(r.width, r.height) > 4 * Mathf.Min(r.width, r.height) && over < Mathf.Min(r.width, r.height) + 0.1f; if (over > 1.3f && !slice && !p.Name.EndsWith("pond")) { wide++; if (list.Count < 40) list.Add($"  STICKS OUT {over:0.0} m  " + who); }
                 }
@@ -123,6 +124,13 @@ namespace PocketPet
             WestClosed(land, note); yield return snap("1796-checked", 1);
         }
 
+        /// How far inland Malibu's fences and gates stand at x.
+        static float MalibuTop(float x)
+        {
+            float top = -1e9f; foreach (var e in West.Edges) for (int i = 0; i + 1 < e.P.Length; i++) { var a = e.P[i]; var b = e.P[i + 1]; if (a.x > -1800 && b.x > -1800 || a.y > 395 || b.y > 395 || a.x == b.x || (x - a.x) * (x - b.x) > 0) continue; top = Mathf.Max(top, Mathf.Lerp(a.y, b.y, (x - a.x) / (b.x - a.x))); }
+            return top;
+        }
+
         /// Walks everywhere you can walk, from the pier's gate on, and sees whether that ever leads out of the finished mile.
         void WestClosed(Abroad.Land land, Action<string> note, int region = 0)
         {
@@ -137,7 +145,7 @@ namespace PocketPet
                 // Los Angeles is walked by its own tour.
                 if (!city && z > West.InlandEnd + 7 && West.InLA(x, z, 2)) continue; if (city && (z < West.InlandEnd + 2 || x < West.LaHills - 2 && Mathf.Abs(z - West.FourOhFiveZ) < 24)) continue; if (region == 2 && x > West.LaHills) continue; if (city && z > West.LaRiver - 1 && Mathf.Abs(x) < 15 || region == 3 && z < West.BridgeZ0) continue;
                 if (region == 4 && (z < West.TxFrom || x > West.TxX0) || region == 3 && x < West.TxX0 && Mathf.Abs(z - 7300) < 14 || region == 2 && z > West.DzZ1 && Mathf.Abs(x + 4150) < 14) continue;
-                if (region == 4 ? !West.InValley(x, z, 2) && !NearPass(x, z) : region == 3 ? !West.InTexas(x, z, 2) && !(z < West.TxZ0 + 2 && Mathf.Abs(x) < 17) : region == 2 ? !(x > West.DzX0 - 2 && x < West.DzX1 + 2 && z > West.DzZ0 - 2 && z < West.DzZ1 + 2) && West.PassSide(Mathf.Clamp(x, -2999, -1113), z) > 18 && !(x > -1116 && Mathf.Abs(z - West.FourOhFiveZ) < 16) && !(x < -2990 && Mathf.Abs(z - West.HighwayZ) < 16) : city ? !West.InLA(x, z, 2) || z > West.LaRiver + 2 : x < -1842 || x > West.SouthEnd + 6 || x > 190 && z > 248 || d > 420 && !(x < -960 && x > -1580) && !(x <= -1580 && x > -1668 && z < (x > -1625 ? Mathf.Lerp(368, 385, (x + 1625) / 45) : Mathf.Lerp(310, 368, (x + 1668) / 43)) + 3) || x > -780 && x < 180 && z > West.InlandEnd + 7 || x < -960 && x > -1600 && z > 388) {
+                if (region == 4 ? !West.InValley(x, z, 2) && !NearPass(x, z) : region == 3 ? !West.InTexas(x, z, 2) && !(z < West.TxZ0 + 2 && Mathf.Abs(x) < 17) : region == 2 ? !(x > West.DzX0 - 2 && x < West.DzX1 + 2 && z > West.DzZ0 - 2 && z < West.DzZ1 + 2) && West.PassSide(Mathf.Clamp(x, -2999, -1113), z) > 18 && !(x > -1116 && Mathf.Abs(z - West.FourOhFiveZ) < 16) && !(x < -2990 && Mathf.Abs(z - West.HighwayZ) < 16) : city ? !West.InLA(x, z, 2) || z > West.LaRiver + 2 : x < -1842 ? x < -6238 || z > MalibuTop(x) + 3 : x > West.SouthEnd + 6 || x > 190 && z > 248 || d > 420 && !(x < -960 && x > -1580) && !(x <= -1580 && x > -1668 && z < (x > -1625 ? Mathf.Lerp(368, 385, (x + 1625) / 45) : Mathf.Lerp(310, 368, (x + 1668) / 43)) + 3) || x > -780 && x < 180 && z > West.InlandEnd + 7 || x < -960 && x > -1600 && z > 388) {
                     // The first one tells how it got there.
                     if (outside++ == 0 || outside % 400 == 0 && where.Length < 900) { if (outside > 1) where += " |"; long at = Key(i, j); for (int b = 0; b < 1500; b++) { if (b < 4 || b % 12 == 0 && b < 720) where += $" {(at >> 32) * Step:0.0},{(int)(uint)at * Step:0.0}"; if (!via.TryGetValue(at, out at)) break; } }
                     continue;

@@ -10,7 +10,7 @@ namespace PocketPet
         IEnumerator LonesomeSteps(Rect r)
         {
             var k = new Kit { Chart = true }; var snow = new SnowPile(); var rocks = new SnowPile(); const float X = -4072; void Solid(float x0, float z0, float x1, float z1) => Solids.Add(Rect.MinMaxRect(x0, z0, x1, z1));
-            InPine(() => { BigLodge(V(X, 0, 7056), 0, 56, 17, 11, "#3A2A20", "#23262A", "HIGH LONESOME", "#15171B"); Cabin(V(-4111, 0, 7064), 0, 11, 9, 3.8f, "#4A3428", "#2B2F34", "SNOWCATS", "#15171B"); }); var up = PinesUp(); while (up.MoveNext()) yield return null;
+            InPine(() => { BigLodge(V(X, 0, 7056), 0, 56, 17, 11, "#3A2A20", "#23262A", "HIGH LONESOME", "#15171B"); }); yield return null; InPine(() => { Cabin(V(-4111, 0, 7064), 0, 11, 9, 3.8f, "#4A3428", "#2B2F34", "SNOWCATS", "#15171B"); }); var up = PinesUp(); while (up.MoveNext()) yield return null;
 
             // The wall across the front, and the gate the trail comes in by.
             float wz = r.yMax - 2; foreach (var (x0, x1) in new[] { (r.xMin + 1, X - 5.4f), (X + 5.4f, r.xMax - 1) })
