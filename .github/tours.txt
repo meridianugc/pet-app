@@ -1,14 +1,8 @@
 weststeps
-westmem
-westrace
+westdrive
 weststudio
+westlook
 story4
 story16
-story23
-story11
-storyjob3
 storyjob4
-story5
-story7
-story8
-# Everything fixed today again, sixteen trips of memory, and how long each building step takes
+# West in small steps, landings, movie sets
