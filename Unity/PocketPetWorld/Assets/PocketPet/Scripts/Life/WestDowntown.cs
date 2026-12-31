@@ -97,7 +97,7 @@ namespace PocketPet
                 else CityBuilding(kit, fronts, foot, look, floors, streets, joined, seed);
                 ShadeFoot(kit, foot); at++; yield return null;
             }
-            ShopsPutOut(fronts); BlockMural(kit, list, i + row);
+            ShopsPutOut(fronts); BlockMural(kit, list, i + row); DowntownLife(kit, list, i, row); yield return null;
             // Behind the fronts: their parking and a service lane.
             (float a, float b) lot = row == 0 ? (101, 113.5f) : row == 1 ? (166, 186) : row == 2 ? i % 2 == 0 ? (241.5f, 257.5f) : (242, 263) : i % 2 == 1 ? (326.5f, 342.5f) : (321, 342);
             if (!mall && row < 4) { PalmLot(kit, lit, fronts, Rect.MinMaxRect(x0 + 2, lot.a, x1 - 2, lot.b)); yield return null; }
@@ -191,6 +191,7 @@ namespace PocketPet
                 // The street plan on its post.
                 float mx = x0 + 5; d.Cyl(Pt("#2F4A52", 0.5f), V(mx, 0, Z + 2.4f), 0.07f, 2.3f, 10); d.Box(Pt("#2F4A52", 0.5f), V(mx, 1.55f, Z + 2.4f), V(0.12f, 1.3f, 1.0f), 0, 0.5f, true, true); foreach (int e in new[] { -1, 1 }) { d.Box(Pt("#EFE8D6", 0.6f), V(mx + e * 0.065f, 1.55f, Z + 2.4f), V(0.01f, 1.16f, 0.86f)); for (int j = 0; j < 5; j++) d.Box(Pt(j % 2 == 0 ? "#C98A4B" : "#4FB3BF", 0.4f), V(mx + e * 0.072f, 1.15f + j * 0.19f, Z + 2.4f), V(0.005f, 0.1f, 0.7f - j * 0.07f)); }
             });
+            PromenadeLife(k, fronts, i, x0, x1); yield return null;
             var close = CloseFrontsSteps(fronts, k, lit, "Promenade"); while (close.MoveNext()) yield return null;
         }
 
