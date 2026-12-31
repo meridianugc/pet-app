@@ -1,5 +1,3 @@
-westdrive
-westlook
-story5
-westbumps
-# [alongside] last look at the merged game
+westtexasroads
+westmountainroads
+# alongside Texas and mountain roads, corrected driver
