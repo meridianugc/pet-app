@@ -1,5 +1,6 @@
 westlook
 westla
+westmem
 storyjob2
 story22
-# west: shadows of hidden pieces
+# west on the newest shared build
