@@ -58,7 +58,7 @@ namespace PocketPet
         /// Whatever the last place had in it besides people.
         void BelowAway()
         {
-            foreach (var t in trucks) TruckGone(t); trucks.Clear(); freed.Clear(); if (cargoHold != null) Destroy(cargoHold.gameObject); cargoHold = null; if (heldBy != null) Destroy(heldBy.gameObject); heldBy = null; foreach (var m in truckGlow) Destroy(m); truckGlow.Clear(); if (houndTown != null && houndTown.Below) LooseAway(); if (belowSea != null) Destroy(belowSea); belowSea = null; belowOther.Clear();
+            foreach (var t in trucks) TruckGone(t); trucks.Clear(); freed.Clear(); if (cargoHold != null) Destroy(cargoHold.gameObject); cargoHold = null; if (heldBy != null) Destroy(heldBy.gameObject); heldBy = null; foreach (var m in truckGlow) Destroy(m); truckGlow.Clear(); if (houndTown != null && houndTown.Below) LooseAway(); if (belowSea != null) Destroy(belowSea); belowSea = null; belowOther.Clear(); SeaAway();
         }
 
         /// Way out on the salt there's nothing, and you come round by yourself.
@@ -74,7 +74,7 @@ namespace PocketPet
         readonly List<Renderer[]> belowOther = new List<Renderer[]>();       // things that stand still and need lighting now and then
         void BelowTick(float dt)
         {
-            FoesInMine(dt); var way = SuitAhead; float glare = suitFell ? Mathf.PerlinNoise(Time.time * 14, 2) : 1; WarLight.Headlight(suit.HeadAt + way * 0.2f, way, 38, 2.5f * glare);
+            if (UnderSea) { DeepTick(dt); return; } FoesInMine(dt); var way = SuitAhead; float glare = suitFell ? Mathf.PerlinNoise(Time.time * 14, 2) : 1; WarLight.Headlight(suit.HeadAt + way * 0.2f, way, 38, 2.5f * glare);
             if (Time.time > belowLitAt)
             {
                 belowLitAt = Time.time + 0.1f; if (belowSkin == null || belowSkinOf != suit) { belowSkinOf = suit; belowSkin = Array.FindAll(suit.GetComponentsInChildren<Renderer>(true), r => r is MeshRenderer); } LightUp(belowSkin, suitFly.Pos); foreach (var t in trucks) if (t.Skin != null && t.H.T != null && (t.H.T.position - suitFly.Pos).sqrMagnitude < 160 * 160) LightUp(t.Skin, t.H.T.position);
@@ -95,14 +95,14 @@ namespace PocketPet
         /// The gates and the trucks. True if there was one of them here.
         bool HitsBelow(Vector3 at, float power, bool cut)
         {
-            if (Tunnels && MuleStrikes(at, power, cut)) { if (!cut) flyShake = Mathf.Max(flyShake, 0.7f); return true; }
+            if (UnderSea) return SeaStrikes(at, power, cut); if (Tunnels && MuleStrikes(at, power, cut)) { if (!cut) flyShake = Mathf.Max(flyShake, 0.7f); return true; }
             var t = InTruck(at, cut ? 0.1f : 0.8f); if (t == null) return false; HurtTruck(t, power * 26); return true;
         }
 
         /// A bang under the ground: no street, no police, only whoever is standing there and whatever is shut.
         void PitBlast(Vector3 at, float reach, float dmg, float size, float steel)
         {
-            float g = mine.MineFloor(at), far = (at - Rig.Cam.transform.position).magnitude; Flames.Blast(at, size, at.y < g + 2.5f ? g : -60); WarLight.Flash(at + Vector3.up * 0.4f, 10 + size * 12, 8 + size * 9, 0.3f); Sfx("blast", Mathf.Clamp01(1.1f - far / 260)); if (size > 1.2f) Sfx("blast_b", Mathf.Clamp01(1.05f - far / 260)); Bullets.Burst(at, Vector3.up, Vector3.down, Bullets.Kind.Stone, 2 + size); if (far < 70) { flyShake = Mathf.Max(flyShake, Mathf.Lerp(0.5f + size * 0.4f, 0.1f, far / 70)); Haptics.Hit(Mathf.Clamp01(1 - far / 70)); }
+            if (UnderSea) { SeaBang(at, size); BangSeaDogs(at, reach, dmg); return; } float g = mine.MineFloor(at), far = (at - Rig.Cam.transform.position).magnitude; Flames.Blast(at, size, at.y < g + 2.5f ? g : -60); WarLight.Flash(at + Vector3.up * 0.4f, 10 + size * 12, 8 + size * 9, 0.3f); Sfx("blast", Mathf.Clamp01(1.1f - far / 260)); if (size > 1.2f) Sfx("blast_b", Mathf.Clamp01(1.05f - far / 260)); Bullets.Burst(at, Vector3.up, Vector3.down, Bullets.Kind.Stone, 2 + size); if (far < 70) { flyShake = Mathf.Max(flyShake, Mathf.Lerp(0.5f + size * 0.4f, 0.1f, far / 70)); Haptics.Hit(Mathf.Clamp01(1 - far / 70)); }
             foreach (var f in foes.ToArray())
             {
                 if (!f.Alive) continue; var chest = f.Pos + Vector3.up; float d = (chest - at).magnitude; if (d > reach) continue; float k = Mathf.Min(1, (1 - d / reach) * 1.35f); if (d > 1.5f && !mine.MineClear(at, f.Pos)) k *= 0.25f; if (k < 0.04f) continue; lastShotFrom = at - Vector3.up * 0.8f; lastShotPower = Mathf.Lerp(1.2f, 3.4f, k); if (k > 0.45f) fallAs = Falling.Limp; HitFoe(f, dmg * k, chest + (at - chest).normalized * 0.13f);

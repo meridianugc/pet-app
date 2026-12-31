@@ -12,7 +12,7 @@ namespace PocketPet
     public partial class Life
     {
         class Wing { public string Name, Icon, Sub, End; }
-        const int WingFirst = 7, WingLast = 22;
+        const int WingFirst = 7, WingLast = 28;
         static readonly Wing[] Wings =
         {
             new Wing { Name = "Something lighter", Icon = "wrench", Sub = "Ines has cleared the bench under the cliff", End = "Sixty pounds instead of four hundred" },
@@ -31,6 +31,12 @@ namespace PocketPet
             new Wing { Name = "Heavy lifting", Icon = "delivery-truck", Sub = "Something that doesn't fly, and a door that weighs eleven tons", End = "Now somebody can hold the gate" },
             new Wing { Name = "Nine levels down", Icon = "elevator", Sub = "We said we'd go back", End = "Teo is gone. They aren't" },
             new Wing { Name = "Everybody out", Icon = "busts-in-silhouette", Sub = "Two hundred and six people, and one door", End = "The number on the wall is nothing now" },
+            new Wing { Name = "Hollow", Icon = "crossed-swords", Sub = "There's a suit over Maple City, and it isn't yours", End = "It knew about the quarter second" },
+            new Wing { Name = "Eleven mistakes", Icon = "wrench", Sub = "Ines wants to see where the wing broke", End = "He took the cells" },
+            new Wing { Name = "By hand", Icon = "boxing-glove", Sub = "No suits. One glove, one wrench, and a quay full of them", End = "Three cells, and the name of a ship" },
+            new Wing { Name = "Undertow", Icon = "person-swimming", Sub = "Something round, for a ship under the ice", End = "There's a light on" },
+            new Wing { Name = "The Halvard", Icon = "ship", Sub = "One hundred units, lost with everything", End = "You've been invited" },
+            new Wing { Name = "Teo", Icon = "handshake", Sub = "He's out over the water, and he can see the light on", End = "He's nineteen" },
         };
         static Wing WingOf(int m) => Wings[m - WingFirst];
         static readonly Who CasimirDray = new Who { Id = "casimir", Name = "Casimir Dray", Model = "Suit_Male", Skin = 0, Hair = 6, Top = 1, Bottom = 1, Color = "#8E9AA6", Voice = 3, Pitch = 0.9f, Rate = 0.86f },
@@ -74,7 +80,7 @@ namespace PocketPet
                 if (wingRun.Count == 0 || wingRun.Peek() != top) continue; if (!more) { wingRun.Pop(); continue; } if (top.Current is IEnumerator inner) { wingRun.Push(inner); continue; } break;
             }
             if (!WingsOn) return; if (wingRun.Count == 0) { StopWing(); return; }
-            MineButton(); if (suit != null) suit.Carry = Mathf.MoveTowards(suit.Carry, wingHeld != null || railRush == 2 ? 1 : 0, dt * 5);
+            MineButton(); if (suit != null) suit.Carry = Mathf.MoveTowards(suit.Carry, wingHeld != null || railRush == 2 || hollow != null && hollow.Held ? 1 : 0, dt * 5);
             // In the suit the goal card sits beside the dial instead of under it.
             if (chip != null && wingChip != suitOn) { wingChip = suitOn; if (suitOn) At(chip, 238, 22, 430, 96); else At(chip, 22, 150, 430, 96); }
             WingMark();
@@ -104,7 +110,7 @@ namespace PocketPet
             float from = Time.time;
             while (true)
             {
-                wingLost = null; WingTidy(); yield return m == 7 ? Lighter() : m == 8 ? OffTheCliff() : m == 9 ? RingRun() : m == 10 ? TheFire() : m == 11 ? TheName() : m == 12 ? TheBridge() : m == 13 ? TheSunchaser() : m == 14 ? FourLegs() : m == 15 ? LooseInTown() : m == 16 ? LightsOut() : m == 17 ? ThreeBoxes() : m == 18 ? BerthFour() : m == 19 ? ColdPass() : m == 20 ? HeavyLifting() : m == 21 ? NineDown() : EverybodyOut(); if (!WingLost) break;
+                wingLost = null; WingTidy(); yield return m == 7 ? Lighter() : m == 8 ? OffTheCliff() : m == 9 ? RingRun() : m == 10 ? TheFire() : m == 11 ? TheName() : m == 12 ? TheBridge() : m == 13 ? TheSunchaser() : m == 14 ? FourLegs() : m == 15 ? LooseInTown() : m == 16 ? LightsOut() : m == 17 ? ThreeBoxes() : m == 18 ? BerthFour() : m == 19 ? ColdPass() : m == 20 ? HeavyLifting() : m == 21 ? NineDown() : m == 22 ? EverybodyOut() : m == 23 ? HollowComes() : m == 24 ? ElevenMistakes() : m == 25 ? ByHand() : m == 26 ? Undertow() : m == 27 ? TheHalvard() : TeoAgain(); if (!WingLost) break;
                 string why = wingLost; wingLost = null; workOn = false; goalAt = null; Goal("clapper-board", "Once more, from the start"); yield return Tell(Ines, why); yield return PitWait(1);
             }
             // From the bottom of the mine there's nowhere to go but on.
@@ -127,7 +133,7 @@ namespace PocketPet
             if (next <= WingLast) items.Add(new RadialDial.Item { Label = WingOf(next).Name, Sub = WingOf(next).Sub, Icon = WingOf(next).Icon, Tag = "Next", Tint = Hud.Gold, Pick = () => StartWing(next) });
             if (next > WingFirst) items.Add(new RadialDial.Item { Label = "One more time", Sub = "Fly one of the old ones again", Icon = "clapper-board", Pick = () => { var old = new List<RadialDial.Item>(); for (int m = WingFirst; m < Mathf.Min(next, WingLast + 1); m++) { int k = m; old.Add(new RadialDial.Item { Label = WingOf(k).Name, Sub = WingOf(k).End, Icon = WingOf(k).Icon, Pick = () => StartWing(k) }); } Hud.OpenDial("Which one?", old); } });
             if (Lab.Down && !suitOn) items.Add(new RadialDial.Item { Label = "The paint", Sub = "Any color, any part of it", Icon = "artist-palette", Pick = OpenSpray });
-            items.Add(new RadialDial.Item { Label = "Teo", Sub = "Ask if there's any word", Icon = "speech-balloon", Pick = () => LabSays(Ines, Pick(Recalls("goback") ? "Not yet. You said we'd go back. I'm holding you to it." : "Nothing. No news is him being stubborn.", "A trucker saw lights at the mine. Lots of them. They're building something.", "He's alive. They'd have stopped looking for us if he wasn't."), LabInes) });
+            items.Add(new RadialDial.Item { Label = "Teo", Sub = "Ask if there's any word", Icon = "speech-balloon", Pick = () => LabSays(Ines, Save.suits.next > 28 ? (Recalls("teohome") ? "He ate four bowls. Then he told me my welds were pretty. I nearly hit him with the ladle." : Recalls("teodone") ? "He's still cross. He eats, though. Cross people who eat are going to be all right." : "He sent a drawing. No letter. Just a drawing. It's very good.") : Save.suits.next > 24 ? "I keep thinking about how he said hello. He said hello to me first." : Save.suits.next > 21 ? "He asked for a pencil. That's what they said. He was down there in the dark and he asked for a pencil." : Pick(Recalls("goback") ? "Not yet. You said we'd go back. I'm holding you to it." : "Nothing. No news is him being stubborn.", "A trucker saw lights at the mine. Lots of them. They're building something.", "He's alive. They'd have stopped looking for us if he wasn't."), LabInes) });
             Hud.OpenDial("Ines", items, new RadialDial.Options { Icon = "speech-balloon" });
         }
 
@@ -157,7 +163,8 @@ namespace PocketPet
         /// Out through the tunnel, if you're in the lab.
         IEnumerator Outside()
         {
-            if (!Lab.Down && !LabBusy) yield break; Goal("airplane-departure", "Hold the arrow. The suit knows the tunnel"); goalAt = null; while (!WingLost && !(suitOn && !Lab.Down && !LabBusy && suitFly.Aloft)) yield return null;
+            if (!Lab.Down && !LabBusy) yield break; Goal("airplane-departure", "Hold the arrow. The suit knows the tunnel"); goalAt = null;
+            while (!WingLost && !(suitOn && !Lab.Down && !LabBusy && suitFly.Aloft)) { if (!suitOn && !LabBusy) { yield return Suited(); if (!WingLost) Goal("airplane-departure", "Hold the arrow. The suit knows the tunnel"); goalAt = null; } yield return null; }
         }
 
         /// Someone in your arms, against the chest plate.
@@ -180,7 +187,7 @@ namespace PocketPet
 
         void LabPeople()
         {
-            bool there = WingsOpen && labRoom != null && labRoom.Ready && Lab.Yours; if (there == (LabInes != null && LabInes.Look != null)) { if (!there) return; var i = LabInes; var a = i.Look; bool near = !suitOn && Lab.Down && Flat(You.transform.position - i.At).magnitude < 5; a.LookAt = near ? (Vector3?)You.Head : null; float yaw = near ? Yaw(i.At, You.transform.position) : i.Yaw; a.transform.rotation = Quaternion.Euler(0, Mathf.MoveTowardsAngle(a.transform.eulerAngles.y, yaw, Time.deltaTime * 160), 0); labRoom.Under(i.At, 0.34f); return; }
+            LabTeoThere(); bool there = WingsOpen && labRoom != null && labRoom.Ready && Lab.Yours; if (there == (LabInes != null && LabInes.Look != null)) { if (!there) return; var i = LabInes; var a = i.Look; bool near = !suitOn && Lab.Down && Flat(You.transform.position - i.At).magnitude < 5; a.LookAt = near ? (Vector3?)You.Head : null; float yaw = near ? Yaw(i.At, You.transform.position) : i.Yaw; a.transform.rotation = Quaternion.Euler(0, Mathf.MoveTowardsAngle(a.transform.eulerAngles.y, yaw, Time.deltaTime * 160), 0); labRoom.Under(i.At, 0.34f); return; }
             if (!there) { if (LabInes != null && LabInes.Look != null) Destroy(LabInes.Look.gameObject); LabInes = null; return; }
             var at = LabNear(InesSpot); at.y = Lab.Floor(at); if (float.IsNaN(at.y)) at.y = Lab.Deck; float to = Yaw(at, Manor.At(3.5f, -97.6f)); var w = Ines; var look = Avatar.Spawn(transform, w.Model, w.Skin, w.Hair, 9, 0, w.Name); look.transform.SetPositionAndRotation(at, Quaternion.Euler(0, to, 0)); look.Play("idle", false, true); LabInes = new LabFriend { Look = look, At = at, Yaw = to };
         }

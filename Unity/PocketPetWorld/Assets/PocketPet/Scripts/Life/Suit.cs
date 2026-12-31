@@ -12,7 +12,7 @@ namespace PocketPet
     {
         public enum Pose { Stand, Hover, Cruise, Fall, Slam }
         // What to show. Whoever wears it sets these.
-        public Pose Now; public float Carry, Heat, Thrust, Pace, Lean, Side, Climb, Open, Aim, Look, LookUp, Dark, Lance = 1; public bool Torch, Hold, Guard; public Vector3 TorchWay = Vector3.forward;
+        public Pose Now; public float Carry, Heat, Thrust, Pace, Lean, Side, Climb, Open, Aim, Look, LookUp, Dark, Lance = 1; public bool Torch, Hold, Guard, Swim; public Vector3 TorchWay = Vector3.forward;
         /// 0 whole, 1 dented and scorched, 2 a shoulder plate gone, 3 the left wing dead, 4 nearly done for.
         public int Damage { get => damage; set { if (damage != value) { damage = value; Wear(value); } } }
         int damage;
@@ -76,7 +76,7 @@ namespace PocketPet
         void Make()
         {
             body = new GameObject("Body").transform; body.SetParent(transform, false); body.localPosition = Vector3.up * Hip;
-            glow = new Material(Shapes.Glow(Shapes.Hex("#FF8A2B"))); hot = new Material(Shapes.Glow(Shapes.Hex("#FFC27A")));
+            glow = new Material(Shapes.Glow(Shapes.Hex(kind.Cold ? "#7FC8FF" : "#FF8A2B"))); hot = new Material(Shapes.Glow(Shapes.Hex(kind.Cold ? "#CFEAFF" : "#FFC27A")));
             var prefab = Catalog.Find(kind.Model); if (prefab == null) { Debug.LogError("[PocketPet] The suit's model is missing."); return; }
             var go = Instantiate(prefab, transform, false); go.name = "Model"; foreach (var a in go.GetComponentsInChildren<Animator>(true)) Destroy(a);
             var found = new Dictionary<string, Transform>();
@@ -114,7 +114,7 @@ namespace PocketPet
             // The glow in the air round the cell: a short soft line, always turned to you.
             halo = new GameObject("Cell glow") { layer = 1 }.AddComponent<LineRenderer>(); halo.transform.SetParent(parts["Chest"].T, false); halo.useWorldSpace = false; halo.positionCount = 4; halo.sharedMaterial = Soft(); halo.shadowCastingMode = ShadowCastingMode.Off; for (int i = 0; i < 4; i++) halo.SetPosition(i, new Vector3(0, -0.02f + i * 0.17f, -0.27f)); halo.widthMultiplier = 0.62f; var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) }, new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(1, 0.4f), new GradientAlphaKey(1, 0.6f), new GradientAlphaKey(0, 1) }); halo.colorGradient = g;
             haloPaint = new Material(Soft()); halo.sharedMaterial = haloPaint;
-            warm = new GameObject("Cell light").AddComponent<Light>(); warm.transform.SetParent(body, false); warm.transform.localPosition = new Vector3(0, 0.3f, -0.8f); warm.type = LightType.Point; warm.range = 9; warm.color = Shapes.Hex("#FF9A3C"); warm.shadows = LightShadows.None; warm.enabled = false;
+            warm = new GameObject("Cell light").AddComponent<Light>(); warm.transform.SetParent(body, false); warm.transform.localPosition = new Vector3(0, 0.3f, -0.8f); warm.type = LightType.Point; warm.range = 9; warm.color = Shapes.Hex(kind.Cold ? "#8FD0FF" : "#FF9A3C"); warm.shadows = LightShadows.None; warm.enabled = false;
         }
 
         // ---------- What you bolt onto it ----------
@@ -162,6 +162,13 @@ namespace PocketPet
             var t = new GameObject(p.Name).transform; t.SetParent(on, false); t.localPosition = p.Lift; Shapes_(p, t, n => n == "Glow" || n == "Hot" ? lit : Paint("stand", Extra + n, 0)); return t;
         }
 
+        /// A single piece of a suit by itself, the way it's made: its joint at zero, and hanging down from there.
+        public static Transform Piece(int which, string part, Transform on, Material lit)
+        {
+            var kind = SuitKind.Of(which); var prefab = Catalog.Find(kind.Model); if (prefab == null) return null; var t = new GameObject(part).transform; t.SetParent(on, false); var go = Instantiate(prefab); go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity); MeshRenderer got = null; foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true)) if (r.name == part) got = r;
+            if (got != null) { var list = got.sharedMaterials; for (int i = 0; i < list.Length; i++) if (list[i] != null) { string n = list[i].name.Split(' ')[0].Split('.')[0]; list[i] = n == "Glow" || n == "Hot" ? lit : Paint(kind.Id, n, which); } got.sharedMaterials = list; var turn = got.transform.rotation; var size = got.transform.lossyScale; got.transform.SetParent(t, false); got.transform.localPosition = Vector3.zero; got.transform.localRotation = turn; got.transform.localScale = size; } Destroy(go); return t;
+        }
+
         static Material soft, haze;
         /// Light that's thick in the middle and gone at the edges: jets, vapor and the Splinters' tails.
         public static Material Soft(bool adds = true)
@@ -179,7 +186,7 @@ namespace PocketPet
             var g = new GameObject("Jet") { layer = 1 }; g.transform.SetParent(on, false); g.transform.localPosition = at; var l = g.AddComponent<LineRenderer>();
             l.useWorldSpace = false; l.positionCount = 3; l.sharedMaterial = Soft(); l.shadowCastingMode = ShadowCastingMode.Off; l.receiveShadows = false; l.numCapVertices = 2; l.enabled = false;
             l.widthCurve = new AnimationCurve(new Keyframe(0, 0.75f), new Keyframe(0.25f, 1), new Keyframe(1, 0.35f));
-            var c = new Gradient(); c.SetKeys(new[] { new GradientColorKey(new Color(1, 0.95f, 0.82f), 0), new GradientColorKey(new Color(1, 0.62f, 0.2f), 0.35f), new GradientColorKey(new Color(1, 0.3f, 0.06f), 1) }, new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(0.75f, 0.4f), new GradientAlphaKey(0, 1) }); l.colorGradient = c;
+            var c = new Gradient(); c.SetKeys(new[] { new GradientColorKey(kind.Cold ? new Color(0.94f, 0.98f, 1) : new Color(1, 0.95f, 0.82f), 0), new GradientColorKey(kind.Cold ? new Color(0.45f, 0.78f, 1) : new Color(1, 0.62f, 0.2f), 0.35f), new GradientColorKey(kind.Cold ? new Color(0.12f, 0.38f, 1) : new Color(1, 0.3f, 0.06f), 1) }, new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(0.75f, 0.4f), new GradientAlphaKey(0, 1) }); l.colorGradient = c;
             jets.Add(l); nozzles.Add(g.transform); jetSize.Add(size);
         }
 
@@ -231,7 +238,12 @@ namespace PocketPet
             {
                 string e = s < 0 ? "L" : "R"; float foreTurn = 0, ph = step + (s < 0 ? 0 : Mathf.PI), sw = Mathf.Sin(ph), up = Mathf.Max(0, Mathf.Cos(ph));
                 float thigh, shin, foot, arm, out_, fore, turn = 0;
-                if (flat) { thigh = 3 + s * roll * 0.03f; shin = 5 + 2 * Mathf.Sin(t * 5 + s); foot = 52; arm = 9; out_ = 15 + Mathf.Abs(roll) * 0.12f; fore = -8; }
+                if (Swim)
+                {
+                    // Under water: a slow kick from the hips, arms back along the body when it's fast, treading when it isn't.
+                    float beat = Mathf.Sin(t * (flat ? 7.5f : 2.6f) + (s < 0 ? 0 : Mathf.PI)); if (flat) { thigh = 2 + beat * 13; shin = 9 + 10 * Mathf.Sin(t * 7.5f + (s < 0 ? 0 : Mathf.PI) - 1.1f); foot = 58; arm = 12; out_ = 14; fore = -10; } else { thigh = -16 + beat * 16; shin = 26 - beat * 12; foot = 40; arm = -8 + wave * 5; out_ = 38 + Mathf.Sin(t * 2.1f + s) * 9; fore = -36; }
+                }
+                else if (flat) { thigh = 3 + s * roll * 0.03f; shin = 5 + 2 * Mathf.Sin(t * 5 + s); foot = 52; arm = 9; out_ = 15 + Mathf.Abs(roll) * 0.12f; fore = -8; }
                 else if (air) { bool fall = Now == Pose.Fall; thigh = (s < 0 ? -24 : -7) + wave * 2 + (fall ? -14 : 0); shin = (s < 0 ? 42 : 20) + wave * 3 + (fall ? 26 : 0); foot = 34; arm = 14 + wave * 2 - (fall ? 38 : 0); out_ = (fall ? 66 : 27) + wave * 2; fore = fall ? -46 : -20; }
                 else { thigh = -sw * Mathf.Lerp(24, 42, run) * go - 1; shin = up * Mathf.Lerp(38, 82, run) * go + 3; foot = (-thigh - shin) * 0.55f * go; arm = sw * Mathf.Lerp(20, 46, run) * go; out_ = 9 + wave * 0.6f; fore = -Mathf.Lerp(12, 78, run * go) - 2; }
                 // Down on one knee and a fist, wings thrown open.
@@ -250,14 +262,14 @@ namespace PocketPet
             body.localPosition = Vector3.up * (Hip - drop - slam * 0.50f + (air ? wave * 0.03f : 0)); body.localRotation = Quaternion.AngleAxis(-roll, Vector3.forward) * Quaternion.Euler(tilt, 0, 0);
 
             // The wings: folded down the back like a stack of blades, half open to hover, all the way out to cruise.
-            float want = Mathf.Max(Open, slam * 0.9f); open = Mathf.MoveTowards(open, want, dt * (want > open ? 4.2f : 2.2f)); float o = open * open * (3 - 2 * open), over = want > open ? Mathf.Sin(open * Mathf.PI) * 0.12f : 0;
+            float want = Swim ? flat ? 0.78f + 0.22f * Mathf.Sin(t * 3.4f) : 0.55f + 0.2f * Mathf.Sin(t * 1.7f) : Mathf.Max(Open, slam * 0.9f); open = Mathf.MoveTowards(open, want, dt * (want > open ? 4.2f : 2.2f)); float o = open * open * (3 - 2 * open), over = want > open ? Mathf.Sin(open * Mathf.PI) * 0.12f : 0;
             foreach (int s in new[] { -1, 1 })
             {
                 string e = s < 0 ? "L" : "R"; float flex = Mathf.Sin(t * (flat ? 21 : 3) + s) * (flat ? 0.6f : 1.2f) + s * roll * 0.10f;
                 if (parts.TryGetValue("Wing" + e, out var w)) w.T.localRotation = Quaternion.Euler(0, s * (1 - o) * -16, -s * ((1 - o - over) * 106 + flex + (air ? 9 * o : 0) + (s < 0 && damage >= 3 ? 34 * o + 5 * Mathf.Sin(t * 13) * o : 0)));
                 for (int i = 0; i < 6; i++) if (parts.TryGetValue("Blade" + e + i, out var b)) { float f = i / 5f; b.T.localRotation = Quaternion.Euler((i % 2 * 2 - 1) * (1 - o) * 1.5f, 0, s * ((1 - o) * Mathf.Lerp(66, 14, f) + flex * f * 1.4f)); b.T.localScale = Vector3.one * Mathf.Lerp(0.56f, 1, o); }
             }
-            bool fast = flat && Pace > 38; foreach (var v in tips) if (v != null && v.emitting != fast) v.emitting = fast;
+            bool fast = flat && !Swim && Pace > 38; foreach (var v in tips) if (v != null && v.emitting != fast) v.emitting = fast;
 
             // The shield opens like a hand of cards, the Lance slides up out of the back, and the Torch burns.
             for (int i = 0; i < 5; i++) if (parts.TryGetValue("Fan" + i, out var b)) { float q = fan * fan * (3 - 2 * fan); b.T.localRotation = Quaternion.Euler((1 - q) * 72 * i, 0, 0); b.T.localScale = Vector3.one * Mathf.Lerp(0.42f, 1, q); }
@@ -272,12 +284,16 @@ namespace PocketPet
             // Fire, and the glow of the cell.
             for (int i = 0; i < jets.Count; i++)
             {
-                var l = jets[i]; bool more = i >= 6, arm = i % 3 == 0 && !more; float p = Thrust * (arm && flat ? 0.5f : 1); bool on = p > 0.03f && worn && (!more || Has("burners")) && !(damage >= 3 && i == 2 && Mathf.Sin(t * 23) < 0.4f); if (l.enabled != on) l.enabled = on; if (!on) continue;
+                var l = jets[i]; bool more = i >= 6, arm = i % 3 == 0 && !more; float p = Thrust * (arm && flat ? 0.5f : 1); bool on = p > 0.03f && worn && !Swim && (!more || Has("burners")) && !(damage >= 3 && i == 2 && Mathf.Sin(t * 23) < 0.4f); if (l.enabled != on) l.enabled = on; if (!on) continue;
                 float flick = 0.88f + 0.12f * Mathf.Sin(t * 61 + i * 2.1f) + 0.06f * Mathf.Sin(t * 97 + i), z = jetSize[i]; var dir = i % 3 == 2 && !more ? new Vector3(0, -1, -0.12f) : Vector3.down;
                 l.widthMultiplier = 0.15f * z * kind.Big * (0.6f + 0.4f * p); float len = (0.25f + p * (flat ? 1.7f : 0.95f)) * z * flick; l.SetPosition(0, Vector3.zero); l.SetPosition(1, dir * len * 0.3f); l.SetPosition(2, dir * len);
             }
             float heat = Mathf.Round((Heat + (Heat > 0.8f ? 0.08f * Mathf.Sin(t * 14) : 0)) * 40) / 40; if (!worn) heat = 0.02f;
-            if (heat != shownHeat)
+            if (kind.Cold && heat != shownHeat)
+            {
+                shownHeat = heat; if (halo != null) { halo.enabled = worn; Shapes.SetColor(haloPaint, new Color(0.5f, 0.8f, 1, Mathf.Lerp(0.3f, 0.95f, heat))); } Shapes.SetColor(glow, Color.Lerp(Shapes.Hex("#3E7FC0"), Shapes.Hex("#D8EEFF"), heat) * Mathf.Lerp(1, 3.4f, heat)); Shapes.SetColor(hot, Color.Lerp(Shapes.Hex("#8CC8F0"), Color.white, heat) * Mathf.Lerp(1.4f, 4, Mathf.Max(heat, Thrust)));
+            }
+            else if (heat != shownHeat)
             {
                 shownHeat = heat; if (halo != null) { halo.enabled = worn; Shapes.SetColor(haloPaint, new Color(1, Mathf.Lerp(0.5f, 0.72f, heat), Mathf.Lerp(0.14f, 0.42f, heat), Mathf.Lerp(0.22f, 0.95f, heat))); } var c = Color.Lerp(Shapes.Hex("#C8560F"), Shapes.Hex("#FFD9A6"), Mathf.Clamp01(heat * 1.1f)); Shapes.SetColor(glow, c * Mathf.Lerp(0.9f, 3.4f, heat)); Shapes.SetColor(hot, Color.Lerp(Shapes.Hex("#FF9A3C"), Color.white, heat) * Mathf.Lerp(1.4f, 4, Mathf.Max(heat, Thrust)));
             }

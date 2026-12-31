@@ -25,7 +25,7 @@ namespace PocketPet
         }
 
         public void CallSuit()
-        {
+        { if (handOn) { Toast("There's no cell in it.", true); return; }
             Hud.CloseModal(); if (suitOn || suitComing >= 0) return; var me = You.transform.position;
             if (InCar || InPlane || Inside || ShopIn != null || AtWork || Underground || Deployed || InMine || InPrison || Lab.Down || InVilla || Abroad.Here != null || me.z < -5000) { Toast("Call it from outside, on your own feet.", true); return; }
             var ahead = Flat(Rig.Cam.transform.forward).normalized; if (!OpenSpot(me + ahead * 4.5f, 0, 14, 1.2f, out var at)) { Toast("It needs a bit more room to land.", true); return; }

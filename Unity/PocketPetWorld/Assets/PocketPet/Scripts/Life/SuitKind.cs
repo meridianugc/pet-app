@@ -31,6 +31,10 @@ namespace PocketPet
         public float Big = 1; public bool Heavy;
         /// Made for the snow: cold air keeps its cell cool, and desert air does the opposite.
         public bool Snow;
+        /// Made for the water, and clumsy anywhere else.
+        public bool Swims;
+        /// Somebody else's: no salt cell, a cold white light.
+        public bool Cold;
         /// There's no room on it for anything you'd bolt on.
         public bool Bare;
         public string Model => "bl-" + Id; public string Sheet => "PocketPet/Suit/" + Id;
@@ -47,7 +51,11 @@ namespace PocketPet
             new SuitKind { Name = "Frostline", Id = "frostline", Top = 88, Dive = 110, Snow = true, Thin = 0.9f, Splinters = 10 },
             // You climb into this one. It doesn't fly, it lands.
             new SuitKind { Name = "Anvil", Id = "anvil", Top = 30, Dive = 40, Quick = 0.8f, Thin = 0.38f, Warm = 1.15f, Splinters = 24, Big = 1.9f, Heavy = true, Bare = true },
-            null, null,
+            // A bell for a helmet, fins for wings, and torpedoes instead of Splinters. On land it's a wardrobe.
+            new SuitKind { Name = "Undertow", Id = "undertow", Top = 46, Dive = 60, Quick = 0.5f, Thin = 0.72f, Splinters = 10, Swims = true, Bare = true },
+            null,
+            // The other one. It isn't yours: nothing in the lab ever counts this far.
+            new SuitKind { Name = "Hollow", Id = "hollow", Top = 98, Dive = 130, Quick = 1.4f, Bare = true, Cold = true },
         };
         public static SuitKind Of(int i) => i > 0 && i < all.Length && all[i] != null ? all[i] : all[1];
         public SuitKind Copy() => (SuitKind)MemberwiseClone();

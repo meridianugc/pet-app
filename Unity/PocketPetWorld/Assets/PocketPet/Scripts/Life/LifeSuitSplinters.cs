@@ -34,6 +34,7 @@ namespace PocketPet
         {
             var c = Rig.Cam.transform; var p = c.position; var d = c.forward; float step = 1.5f;
             // The Hound isn't in the map of solid things: anywhere on it counts as it.
+            if (RivalUp) { var to = RivalChest - p; float along = Vector3.Dot(to, d); if (along > 3 && (to - d * along).magnitude < 1.2f + along * 0.02f) return p + d * along; }
             if (HoundUp) { var to = hound.Middle - p; float along = Vector3.Dot(to, d); if (along > 3 && (to - d * along).magnitude < 1.5f + along * 0.02f && SuitSees(hound.Middle)) return p + d * along; }
             for (float s = suitInside ? 4 : suitCamBack + 3; s < SplinterFar; s += step) { var q = p + d * s; if (AirHit(q) || q.y < FlyFloor(q)) return q; step = Mathf.Min(6, step * 1.02f); }
             return p + d * SplinterFar;
@@ -59,16 +60,20 @@ namespace PocketPet
             if (splinters < 1) return; splinters--; suitFly.Add(0.035f); splinterAt = Time.time; splinterSide = -splinterSide;
             var d = darts.Find(q => !q.On); if (d == null) { if (darts.Count >= 28) return; d = MakeDart(); darts.Add(d); }
             var side = Quaternion.Euler(0, suitFly.Yaw, 0) * Vector3.right * splinterSide; var from = suit.Rack(splinterSide); d.T.position = from; d.On = true; d.To = to; d.Goal = at; d.Age = 0;
-            var look = Rig.Cam.transform.forward; float wild = Tunnels ? 0.12f : 1; d.V = suitFly.Vel + (side * UnityEngine.Random.Range(9, 17) + Vector3.up * UnityEngine.Random.Range(7, 15)) * wild + look * (Tunnels ? 40 : 22); d.Curl = UnityEngine.Random.insideUnitSphere * 34 * wild; d.T.rotation = Quaternion.LookRotation(d.V); d.T.gameObject.SetActive(true); d.Tail.Clear(); d.Tail.emitting = true;
+            var look = Rig.Cam.transform.forward; float wild = Tunnels ? 0.12f : 1; d.V = suitFly.Vel + (side * UnityEngine.Random.Range(9, 17) + Vector3.up * UnityEngine.Random.Range(7, 15)) * wild + look * (Tunnels ? 40 : 22); d.Curl = UnityEngine.Random.insideUnitSphere * 34 * wild; d.T.rotation = Quaternion.LookRotation(d.V); d.T.gameObject.SetActive(true); if (UnderSea) { d.V = suitFly.Vel * 0.5f + side * 3 + look * 9; d.Curl *= 0.15f; } d.Tail.colorGradient = UnderSea ? Wake : Flame; d.Tail.Clear(); d.Tail.emitting = true;
             PlayClip(AirSounds.Clip("suit_launch"), 0.42f); Haptics.Hit(0.3f); flyShake = Mathf.Max(flyShake, 0.14f); Bullets.Burst(from, side + Vector3.up, side, Bullets.Kind.Soft, 0.5f);
         }
+
+        /// What it leaves behind it: fire and smoke in the air, a white line of froth in the water.
+        static Gradient Trail_(params (Color c, float a, float at)[] k) { var g = new Gradient(); g.SetKeys(System.Array.ConvertAll(k, q => new GradientColorKey(q.c, q.at)), System.Array.ConvertAll(k, q => new GradientAlphaKey(q.a, q.at))); return g; }
+        static readonly Gradient Flame = Trail_((new Color(1, 0.94f, 0.8f), 1, 0), (new Color(1, 0.6f, 0.22f), 1, 0.12f), (new Color(0.9f, 0.88f, 0.86f), 0.75f, 0.25f), (new Color(0.8f, 0.8f, 0.8f), 0, 1)), Wake = Trail_((new Color(0.85f, 1, 1), 0.6f, 0), (new Color(0.5f, 0.8f, 0.85f), 0.3f, 0.3f), (new Color(0.3f, 0.6f, 0.65f), 0, 1));
 
         Splinter MakeDart()
         {
             var g = new GameObject("Splinter"); g.transform.SetParent(transform, false); var k = new Kit(); var body = Shapes.Mat(Shapes.Hex("#26282D"), 0.6f); k.Tube(body, new Vector3(0, 0, -0.16f), new Vector3(0, 0, 0.14f), 0.032f, 8); k.Tube(Shapes.Mat(Shapes.Hex("#E9E4D8"), 0.5f), new Vector3(0, 0, 0.14f), new Vector3(0, 0, 0.26f), 0.032f, 8, true, 0.004f);
             for (int i = 0; i < 2; i++) k.Box(body, new Vector3(0, 0, -0.12f), i == 0 ? new Vector3(0.15f, 0.008f, 0.07f) : new Vector3(0.008f, 0.15f, 0.07f)); k.Disc(Shapes.Glow(Shapes.Hex("#FFC27A")), new Vector3(0, 0, -0.165f), 0.03f, 8); k.Build(g.transform, "Body", false); foreach (var r in g.GetComponentsInChildren<Renderer>()) r.gameObject.layer = 2;
             var t = new GameObject("Tail") { layer = 1 }.AddComponent<TrailRenderer>(); t.transform.SetParent(g.transform, false); t.transform.localPosition = Vector3.back * 0.2f; t.time = 1.3f; t.minVertexDistance = 0.5f; t.sharedMaterial = Suit.Soft(false); t.widthMultiplier = 0.95f; t.widthCurve = new AnimationCurve(new Keyframe(0, 0.3f), new Keyframe(0.12f, 0.45f), new Keyframe(1, 1)); t.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            var c = new Gradient(); c.SetKeys(new[] { new GradientColorKey(new Color(1, 0.94f, 0.8f), 0), new GradientColorKey(new Color(1, 0.6f, 0.22f), 0.12f), new GradientColorKey(new Color(0.9f, 0.88f, 0.86f), 0.25f), new GradientColorKey(new Color(0.8f, 0.8f, 0.8f), 1) }, new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(1, 0.12f), new GradientAlphaKey(0.7f, 0.35f), new GradientAlphaKey(0, 1) }); t.colorGradient = c;
+            t.colorGradient = Flame;
             g.SetActive(false); return new Splinter { T = g.transform, Tail = t };
         }
 
@@ -77,15 +82,16 @@ namespace PocketPet
             d.Age += dt; if (d.To != null && d.To.Alive) d.Goal = d.To.At;
             if (d.Age > 0.22f)
             {
-                var to = d.Goal - d.T.position; float far = to.magnitude, v = Mathf.MoveTowards(d.V.magnitude, 175, dt * 210), k = Mathf.Clamp01((d.Age - 0.22f) / 0.5f); var curl = d.Curl * Mathf.Clamp01(1.4f - d.Age) * Mathf.Clamp01(far / 60);
+                var to = d.Goal - d.T.position; float far = to.magnitude, v = Mathf.MoveTowards(d.V.magnitude, UnderSea ? 40 : 175, dt * (UnderSea ? 60 : 210)), k = Mathf.Clamp01((d.Age - 0.22f) / 0.5f); var curl = d.Curl * Mathf.Clamp01(1.4f - d.Age) * Mathf.Clamp01(far / 60);
                 d.V = Vector3.RotateTowards(d.V, to / Mathf.Max(far, 0.01f) * v + curl, dt * Mathf.Lerp(2, 9, k) * Mathf.Max(1, 60 / Mathf.Max(far, 8)), 9999).normalized * v;
             }
-            else d.V += Vector3.down * 9 * dt;
+            else if (!UnderSea) d.V += Vector3.down * 9 * dt;
+            if (UnderSea && Random_(dt * 45)) Bubble(d.T.position - d.V.normalized * 0.3f, Vector3.zero, UnityEngine.Random.Range(0.05f, 0.13f));
             var was = d.T.position; float go = d.V.magnitude * dt; int n = Mathf.Max(1, Mathf.CeilToInt(go / 1.5f)); float reach = d.To != null && d.To.Alive ? d.To.Size : 1;
             for (int i = 1; i <= n; i++)
             {
                 var p = Vector3.Lerp(was, was + d.V * dt, i / (float)n); float floor = FlyFloor(p); bool near = (p - d.Goal).sqrMagnitude < reach * reach;
-                if (!near && p.y > floor && !(HoundUp && d.Age > 0.3f && hound.Away(p) < 0.2f) && (d.Age < 0.3f || !AirHit(p)) && d.Age < 7) continue;
+                if (!near && p.y > floor && !(HoundUp && d.Age > 0.3f && hound.Away(p) < 0.2f) && !(UnderSea && d.Age > 0.2f && SeaDogAt(p, 0.3f) != null) && !(d.Age > 0.2f && RivalAt(p, 0.4f)) && (d.Age < 0.3f || !AirHit(p)) && d.Age < 7) continue;
                 d.T.position = p; Boom(d, p, floor, near); return;
             }
             d.T.SetPositionAndRotation(was + d.V * dt, Quaternion.LookRotation(d.V));
@@ -96,7 +102,7 @@ namespace PocketPet
             d.On = false; d.Tail.emitting = false; d.T.gameObject.SetActive(false); float far = (at - Rig.Cam.transform.position).magnitude; if (d.Age >= 7 && !near) { Flames.Blast(at, 0.6f, -60); return; }
             if (near && d.To != null && d.To.Alive) { d.To.Hit?.Invoke(at); return; }
             var low = at; low.y = 0; if (at.y < floor + 3 && at.y < 3 && FlySurface(low) == 1) { SuitSplash(at, 2.2f); PlayClip(CarSound.Any("thud"), Mathf.Clamp01(0.7f - far / 700)); return; }
-            if (HoundUp && hound.Away(at) < 2.5f) HoundHit(at, 26, HurtBy.Splinter);
+            if (RivalAt(at, 2)) HurtRival(at, 34); if (HoundUp && hound.Away(at) < 2.5f) HoundHit(at, 26, HurtBy.Splinter);
             if (InMine) { PitBlast(at, 4.2f, 170, 0.8f, 0.9f); return; }
             // In town it's as real as any other explosion; out in the hills there's nobody to hurt.
             if (Town.World.Contains(new Vector2(at.x, at.z)) && !Dunes.OnSand(at) && at.y < floor + 6 && floor < 1.5f) Blow(at, 7, 150, true, 1.15f);

@@ -172,7 +172,7 @@ namespace PocketPet
 
         void PunchLands()
         {
-            fistDone = true; var arm = Mine.Held; var m = fistMove; var me = YouAt; var way = Quaternion.Euler(0, You.AimYaw ?? You.transform.eulerAngles.y, 0) * Vector3.forward;
+            fistDone = true; if (handOn && Mine.Held == null && HandLands(Quaternion.Euler(0, You.AimYaw ?? You.transform.eulerAngles.y, 0) * Vector3.forward)) return; var arm = Mine.Held; var m = fistMove; var me = YouAt; var way = Quaternion.Euler(0, You.AimYaw ?? You.transform.eulerAngles.y, 0) * Vector3.forward;
             if (m == FistHands.Move.Toss) { TossArm(way); return; }
             float reach = arm != null && m != FistHands.Move.Shove ? arm.Kind.Reach : m == FistHands.Move.Shove ? 1.5f : 1.32f, wide = arm != null ? 62 : 48;
             var b = InReach(reach, wide, out var a);

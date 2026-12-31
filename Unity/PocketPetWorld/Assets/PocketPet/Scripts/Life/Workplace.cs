@@ -67,6 +67,7 @@ namespace PocketPet
             if (id == "road") { w.W = RoadW; w.D = RoadD; }
             if (id == "climb") { w.W = ClimbW; w.D = ClimbD; }
             if (id == "saltflat") { w.W = FlatW; w.D = FlatD; }
+            if (id == "ice") { w.W = IceW; w.D = IceD; }
             if (id == "fleet") { w.W = FleetW; w.D = FleetD; }
             if (id == "airport") { w.W = AirHallW; w.D = AirHallD; }
             if (id == "greathall") { w.W = HallW; w.D = HallD; }
@@ -120,6 +121,7 @@ namespace PocketPet
                 case "road": w.Road(); break;
                 case "climb": w.Climb(); break;
                 case "saltflat": w.SaltFlat(); break;
+                case "ice": w.UnderIce(); break;
                 case "fleet": w.Fleet(); break;
                 case "biz": w.steps = w.BizRoomSteps(); break;
                 case "airport": w.Air = NextAir; w.steps = w.AbroadHallSteps(); break;
