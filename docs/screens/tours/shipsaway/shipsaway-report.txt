@@ -1,0 +1,16 @@
+PASS  Vaxholm: you can stand at the foot of the gangway  (-68.5,-20913.1)
+INFO  Vaxholm from the quay: draws 201, triangles 492727
+FAIL  Vaxholm: aboard
+PASS  Waxö: you can stand at the foot of the gangway  (491.5,-20855.4)
+INFO  Waxö from the quay: draws 292, triangles 1269074
+FAIL  Waxö: aboard
+PASS  Vindros: you can stand at the foot of the gangway  (303.8,-21033.7)
+INFO  Vindros from the quay: draws 286, triangles 338533
+FAIL  Vindros: aboard
+PASS  KNOT WORKING: you can stand at the foot of the gangway  (-2738.3,-8399.8)
+INFO  KNOT WORKING from the quay: draws 98, triangles 93714
+FAIL  KNOT WORKING: aboard
+PASS  MARISOL: you can stand at the foot of the gangway  (-2740.6,-8400.3)
+INFO  MARISOL from the quay: draws 140, triangles 122546
+FAIL  MARISOL: aboard
+5 FAILED
