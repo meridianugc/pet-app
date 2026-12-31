@@ -1,3 +1,5 @@
+awaymem
+flymem
 memory
 wallscan
 wallscanfield
@@ -8,3 +10,4 @@ maple1
 atc
 trips1
 flying
+terminal
