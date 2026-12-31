@@ -158,7 +158,7 @@ namespace PocketPet
         void MuleHurt(float dmg, Vector3 at)
         {
             if (muleFell || mulePinned) return; muleHurtAt = Time.time; float was = muleHull; muleHull -= dmg * 0.42f / MuleTop; if (Shooting && !tourDies) muleHull = Mathf.Max(muleHull, 6); MuleWarm(0.010f); mule.Knock(); Spark(at, true); Sfx(Random.value < 0.5f ? "impactPlate_light_000" : "metal_hit", 0.4f); Haptics.Hit(0.3f); muleShake = Mathf.Max(muleShake, 0.22f);
-            if (Mathf.FloorToInt(was / 34) != Mathf.FloorToInt(Mathf.Max(muleHull, 0) / 34)) LosePlate(at - mule.ChestAt); if (muleHull > 0) return; muleHull = 0; muleFell = true; AirSounds.Under("breaker", 0.6f);
+            if (Mathf.FloorToInt(was / 34) != Mathf.FloorToInt(Mathf.Max(muleHull, 0) / 34) && muleLost < PlatesBy(mine.Id == "climb" ? climbAt : 0)) LosePlate(at - mule.ChestAt); if (muleHull > 0) return; muleHull = 0; muleFell = true; AirSounds.Under("breaker", 0.6f);
         }
 
         /// The next plate comes off, and you hear it land.

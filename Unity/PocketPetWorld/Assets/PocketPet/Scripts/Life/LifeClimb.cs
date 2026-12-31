@@ -120,6 +120,8 @@ namespace PocketPet
         }
 
         void StandInMule() { ShopIn = mine; MineBounds(); }
+        /// How many plates may be gone by this level: some have to last until the salt.
+        static int PlatesBy(int level) => 1 + (level + 1) * 5 / 8;
         static float Warm(int level) => 0.05f + level * 0.045f;
         void LevelStart(int i, out Vector3 at, out float yaw) { if (i <= 0) { at = mine.MineNear(10.0f, 15.9f, 0.5f); yaw = 90; return; } var a = mine.PitGateAhead(i - 1); at = mine.PitGateAt(i - 1) + a * 2.2f; at = mine.MineNear(at.x - mine.O.x, at.z - mine.O.z, 0.5f); yaw = Quaternion.LookRotation(a).eulerAngles.y; }
         void Post(int i) { foreach (var w in Levels[i].who) PitFoe(w.x, w.z, w.gun, w.hp); }
@@ -137,7 +139,7 @@ namespace PocketPet
                 if (!muleFell) break; if (mine.PitGateOpen(i)) { muleFell = false; muleHull = 25; break; } falls++; gateHits[i] = 0; mine.GateBend(i, 0, 0); yield return StandUp(from, yaw, lost, falls == 1 ? "Up. Get up. It still runs, I can hear it." : "Slower. Let them come to you, and hit them when they do."); Post(i);
             }
             // Anybody still behind you can stay there. A few hits with a hammer, and on.
-            FoesGone(); if (muleLost < i + 1) LosePlate(-ahead); muleHull = 100; Sfx("shop_wrench", 0.4f); climbAt = i + 1; Pit.level = i + 1; Pit.lost = muleLost;
+            FoesGone(); if (muleLost < PlatesBy(i)) LosePlate(-ahead); muleHull = 100; Sfx("shop_wrench", 0.4f); climbAt = i + 1; Pit.level = i + 1; Pit.lost = muleLost;
         }
 
         IEnumerator LastLevel()
@@ -160,12 +162,12 @@ namespace PocketPet
         /// White salt, black water, a fence at the far end. The suit gives out about half way.
         IEnumerator AcrossTheSalt()
         {
-            int lost = Mathf.Max(muleLost, 5); MineBecomes("saltflat"); yield return null; yield return null; Resources.UnloadUnusedAssets(); ines = Mate(Ines, 31.6f, 15, 0); muleBase = 0; MuleUp(mine.FlatAt(0.5f), 0, lost); StandInMule(); muleHeat = 0.6f; muleHull = 14; Vector3 On(float z, float side = 0) { var p = mine.FlatAt(z, side); return mine.MineNear(p.x - mine.O.x, p.z - mine.O.z); } float Z() => (muleOn ? muleAt : You.transform.position).z - mine.FlatO.z;
+            int lost = Mathf.Clamp(muleLost, 3, 6); MineBecomes("saltflat"); yield return null; yield return null; Resources.UnloadUnusedAssets(); ines = Mate(Ines, 31.6f, 15, 0); muleBase = 0; MuleUp(mine.FlatAt(0.5f), 0, lost); StandInMule(); muleHeat = 0.6f; muleHull = 14; Vector3 On(float z, float side = 0) { var p = mine.FlatAt(z, side); return mine.MineNear(p.x - mine.O.x, p.z - mine.O.z); } float Z() => (muleOn ? muleAt : You.transform.position).z - mine.FlatO.z;
             void Beside(float ahead, bool run) { if (ines == null) return; var to = On(Mathf.Min(Z() + ahead, 184), 1.3f); if (Flat(to - ines.Goal).magnitude > 2.5f) SendTo(ines, to, 0, run); }
             yield return PitWait(0.8f); yield return Curtain(0, 2.2f); Aside(Ines, "Air. I'd forgotten it was cold.", ines); Goal("man-standing", "Walk to the border"); goalAt = On(40); bool lamp = false, claw = false, said = false; float next = 12;
             while (Z() < 72)
             {
-                float z = Z(); Beside(3, z > 30 ? false : true); goalAt = On(Mathf.Max(40, z + 30)); muleTired = Mathf.Lerp(1, 0.32f, Mathf.InverseLerp(18, 72, z)); muleHeat = Mathf.Max(muleHeat, Mathf.Lerp(0.6f, 0.06f, z / 72)); if (z > next) { next += 9; LosePlate(new Vector3(Random_(0.5f) ? 1 : -1, 0, -0.4f)); if (Random_(0.6f)) Steam(1); }
+                float z = Z(); Beside(3, z > 30 ? false : true); goalAt = On(Mathf.Max(40, z + 30)); muleTired = Mathf.Lerp(1, 0.32f, Mathf.InverseLerp(18, 72, z)); muleHeat = Mathf.Max(muleHeat, Mathf.Lerp(0.6f, 0.06f, z / 72)); if (z > next) { next += 13; LosePlate(new Vector3(Random_(0.5f) ? 1 : -1, 0, -0.4f)); if (Random_(0.6f)) Steam(1); }
                 if (!said && z > 26) { said = true; Aside(Ines, "You're leaving it behind you. A piece at a time.", ines); } if (!claw && z > 50) { claw = true; mule.Drop("PlateForeR", 0, Vector3.right, mine.transform); mule.Drop("ForeR", mine.O.y, Vector3.right, mine.transform); Sfx("impactPlate_heavy_001", 0.9f); muleShake = 0.6f; Aside(Me, "There goes the arm.", null); } if (!lamp && z > 63) { lamp = true; mule.Drop("Lamp", 0, Vector3.left, mine.transform); Sfx("glass_break", 0.3f); } yield return null;
             }
             // It goes down on its knees and that's all it had.
