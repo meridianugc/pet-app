@@ -27,7 +27,7 @@ namespace PocketPet
                 // In from the street, over the sidewalk, to beside the pumps.
                 float drive = site.Full ? -8 : -8.4f, edge = -site.Size.y / 2; if (!InCar) EnterCar(); Rig.enabled = true; Rig.Mode = CameraRig.View.Chase; Rig.Walker = MyCar.transform; Dash.ShotSteer = 0;
                 MyCar.transform.SetPositionAndRotation(g.TransformPoint(new Vector3(drive, 0.05f, edge - site.Walk - 1.2f)), g.rotation); MyCar.Stop(); reverseGear = false; MyCar.Fuel = 30; Rig.Snap(); yield return null;
-                float most = 0; Time.captureDeltaTime = 1 / 20f; Dash.ShotGas = 0.35f; for (float t = 0; t < 9 && most < site.Walk + 7; t += Time.deltaTime) { yield return null; most = Mathf.Max(most, g.InverseTransformPoint(MyCar.transform.position).z - edge + site.Walk + 1.2f); } Dash.ShotGas = -1; for (int q = 0; q < 12; q++) yield return null; Dash.ShotGas = 0; Time.captureDeltaTime = 0;
+                float most = 0; Time.captureDeltaTime = 1 / 20f; Dash.ShotGas = 1; for (float t = 0; t < 9 && most < site.Walk + 7; t += Time.deltaTime) { yield return null; most = Mathf.Max(most, g.InverseTransformPoint(MyCar.transform.position).z - edge + site.Walk + 1.2f); } Dash.ShotGas = -1; for (int q = 0; q < 12; q++) yield return null; Dash.ShotGas = 0; Time.captureDeltaTime = 0;
                 Check(site.Name + ": drove in " + most.ToString("0.0") + " m", most >= site.Walk + 7);
 
                 // At the pump, on foot of the first island, the hose in the car.

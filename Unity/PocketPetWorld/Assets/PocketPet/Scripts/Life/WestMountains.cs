@@ -187,7 +187,10 @@ namespace PocketPet
         public static readonly (string name, float at, float half, bool alongX, float a, float b)[] MtBridges = { ("Howelsen bridge", HowelsenZ - 10, 8.4f, true, -4918, -4842), ("Mt Werner bridge", WernerZ, 9.4f, true, -4918, -4842), ("Ski Hill bridge", -4520, 8.4f, false, 7802, 7878), ("Park Avenue bridge", -3720, 8.4f, false, 7802, 7878) };
         static void PlanMountains(Abroad.Land l)
         {
-            var yampa = Rect.MinMaxRect(YampaX - 17.5f, 5130, YampaX + 17.5f, 6880); var blue = Rect.MinMaxRect(-4880, BlueZ - 17.5f, -3290, BlueZ + 17.5f); l.Water.Add(W(yampa)); l.Water.Add(W(blue));
+            var yampa = Rect.MinMaxRect(YampaX - 17.5f, 5130, YampaX + 17.5f, 6880); var blue = Rect.MinMaxRect(-4880, BlueZ - 17.5f, -3290, BlueZ + 17.5f); 
+            // As wide as the water lies between its banks there.
+            void Wet(bool along, float from, float to) { for (float s = from; s < to; s += 5) { float mid = s + 2.5f, a = float.NaN, b = 0; for (float t = -20; t <= 20; t += 0.5f) if ((along ? East(YampaX + t, mid) : East(mid, BlueZ + t)) < MtWater - 0.12f) { if (float.IsNaN(a)) a = t; b = t; } if (!float.IsNaN(a) && b - a > 1) l.Water.Add(W(along ? Rect.MinMaxRect(YampaX + a, s, YampaX + b, s + 5) : Rect.MinMaxRect(s, BlueZ + a, s + 5, BlueZ + b))); } }
+            Wet(true, yampa.yMin, yampa.yMax); Wet(false, blue.xMin, blue.xMax);
             foreach (var (name, at, half, x, a, b) in MtBridges)
             {
                 l.Decks.Add(Deck(name, half, 0, x ? new[] { new Vector3(a, TownY, at), new Vector3(b, TownY, at) } : new[] { new Vector3(at, TownY, a), new Vector3(at, TownY, b) })); l.Dry.Add(W(x ? Rect.MinMaxRect(a, at - half, b, at + half) : Rect.MinMaxRect(at - half, a, at + half, b)));

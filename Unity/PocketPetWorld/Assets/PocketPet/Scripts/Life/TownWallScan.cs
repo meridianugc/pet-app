@@ -510,8 +510,16 @@ namespace PocketPet
                 read(b.Near.transform); if (b.Room != null) read(b.Room.transform);
                 TakeInPine(b); if (++n % 4 == 0) { beat("lodges, thing " + n); yield return null; }
             }
-            foreach (var s in gasStops)
+            var gas = GasEach(null, read, beat); while (gas.MoveNext()) yield return null;
+            var at = GameObject.Find("Edge fences"); if (at != null) beat("edge fences " + LimitMetres.ToString("0") + " m");
+        }
+
+        /// The pumps, the signs and the shop of every gas station, or of the one in this piece of the West.
+        public IEnumerator GasEach(Transform under, Action<Transform> read, Action<string> beat)
+        {
+            foreach (var s in gasStops.ToArray())
             {
+                if (under != null && !s.G.IsChildOf(under)) continue;
                 if (s.Near == null)
                 {
                     var t = new GameObject("Near").transform; t.SetParent(s.G, false); for (var steps = GasNear(s, t); steps.MoveNext();) { }
@@ -530,7 +538,6 @@ namespace PocketPet
                 }
                 beat("gas station " + s.Name); yield return null;
             }
-            var at = GameObject.Find("Edge fences"); if (at != null) beat("edge fences " + LimitMetres.ToString("0") + " m");
         }
 
         /// Every block and every side of one in a country, for standing beside each in turn.

@@ -30,7 +30,9 @@ namespace PocketPet
         /// A building of Pinecrest's in a piece of the West: what's solid now (its porch too), its shape a little at a time (PinesUp).
         void HoldPine(PineJob j, float solid)
         {
-            var c0 = j.G.TransformPoint(V(-j.W / 2 - 0.2f, 0, -2.35f)); var c1 = j.G.TransformPoint(V(j.W / 2 + 0.2f, 0, j.D + 0.2f)); var r = Rect.MinMaxRect(Mathf.Min(c0.x, c1.x), Mathf.Min(c0.z, c1.z), Mathf.Max(c0.x, c1.x), Mathf.Max(c0.z, c1.z));
+            Rect On(float x0, float z0, float x1, float z1) { var c0 = j.G.TransformPoint(V(x0, 0, z0)); var c1 = j.G.TransformPoint(V(x1, 0, z1)); return Rect.MinMaxRect(Mathf.Min(c0.x, c1.x), Mathf.Min(c0.z, c1.z), Mathf.Max(c0.x, c1.x), Mathf.Max(c0.z, c1.z)); }
+            // A great lodge has no porch rail: you walk right up to its wings, its hall stands out a little, and only the posts of the canopy are in the way.
+            var r = On(-j.W / 2 - 0.2f, j.Hall > 0 ? -0.1f : -2.35f, j.W / 2 + 0.2f, j.D + 0.2f); if (j.Hall > 0) { float post = Mathf.Min(j.Hall * 0.62f, 8.5f) / 2 - 0.4f; Solids.Add(On(-j.Hall / 2 - 0.15f, -1.6f, j.Hall / 2 + 0.15f, 0)); foreach (int e in new[] { -1, 1 }) Solids.Add(On(e * post - 0.5f, -3.5f, e * post + 0.5f, -0.8f)); }
             j.B.Foot = r; Solids.Add(r); Map.Add((r, MapBlock, 3)); heldPines.Add((j, root));
         }
         IEnumerator PinesUp()
