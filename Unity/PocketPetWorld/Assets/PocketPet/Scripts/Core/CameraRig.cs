@@ -518,12 +518,14 @@ namespace PocketPet
             }
             if (Vessel.Here != null) position = Vessel.Here.CameraFit(shoulderPivot, position);
             else if (ParkingGarage.RideY < 0) position = ParkingGarage.CameraFit(Lifted(me), position);
+            bool war = Cave == null && WarWalls(me.position); if (war) WarView(me.position, h, ref look, ref position);
             if (Hall.At(me.position)) position = Hall.CameraFit(look, position);
             else if (Basement.Here == null) position = AirHouse.CameraFit(Lifted(me), look, position);
             Cam.nearClipPlane = 0.08f;
             float fov = Mathf.Lerp(55, 42, aim);
             if (Cam.fieldOfView != fov) Cam.fieldOfView = snap ? fov : Mathf.MoveTowards(Cam.fieldOfView, fov, dt * 90);
             shoulderPos = snap ? position : Vector3.Lerp(shoulderPos, position, 1 - Mathf.Exp(-dt * Mathf.Lerp(16, 30, gunNow)));
+            if (war) shoulderPos = WarEase(me.position, look, shoulderPos);
             Cam.transform.position = AboveMountain(shoulderPos);
             Cam.transform.rotation = Quaternion.LookRotation(look + rotation * Vector3.forward * 4f - shoulderPos);
             Focus = focusSmooth = me.position;

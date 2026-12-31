@@ -1,9 +1,6 @@
 ---- 63. Test Flight
 PASS  somebody's hiring  ()
-      sent back (1) in part 1, "Throttle down. Put her on the dry lake"
-PASS  back at the checkpoint  (hp 100, 0 m off)
-FAIL  part 1 can be finished  (goal "Throttle down. Put her on the dry lake", pilot Fly, 0 left, 796 m away, car False, scene False, busy False)
-PASS  Test Flight can be played through  (medals 15, 0 sent back, 337 s, 12 pictures)
+PASS  Test Flight can be played through  (medals 15, 0 sent back, 164 s, 13 pictures)
 PASS  nothing of yours is touched  ($50600 and $48000)
 ---- 64. Avalanche Rescue
 PASS  somebody's hiring  ()
@@ -75,10 +72,10 @@ PASS  a horse can stand there  ((-4061, 7664))
 PASS  a horse can stand there  ((-3958, 7694))
 PASS  a horse can stand there  ((-3842, 7696))
 PASS  a horse can stand there  ((-3722, 7698))
-PASS  Avalanche Rescue can be played through  (medals 15, 0 sent back, 104 s, 9 pictures)
+PASS  Avalanche Rescue can be played through  (medals 15, 0 sent back, 105 s, 9 pictures)
 PASS  nothing of yours is touched  ($75600 and $48000)
 PASS  a finished one can be played again  ()
 PASS  and put down again  ()
 PASS  no leftovers  ()
 PASS  no errors  (0)
-1 FAILED
+ALL GOOD

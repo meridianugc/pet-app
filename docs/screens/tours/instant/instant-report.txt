@@ -1,0 +1,43 @@
+INFO  by the car: Drive, 1.9 m from the door
+PASS  the button is about the car  (Brook Wagon)
+PASS  driving, try 1: straight in  (1 frames)
+INFO  by the car: Drive, 1.9 m from the door
+PASS  the button is about the car  (Brook Wagon)
+PASS  driving, try 2: straight in  (1 frames)
+PASS  from 7 m off: walks over and gets in  (60 frames)
+PASS  called off: you stay out
+PASS  picked again: straight in  (1 frames)
+ok    Sofa / Watch TV: 8 frames
+ok    TV / Watch TV: 8 frames
+ok    Armchair / Sit and relax: 8 frames
+ok    Bookcase / Read a novel: 8 frames
+ok    Stereo / Dance: 8 frames
+ok    Fridge / Grab a snack: 8 frames
+ok    Stove / Practice a new recipe: 8 frames
+ok    Kitchen sink / Do the dishes: 8 frames
+ok    Coffee maker / Make coffee: 8 frames
+ok    Dining table / Sit and think: 8 frames
+ok    Bed / Sleep: 8 frames
+ok    Dresser / Change outfit: 1 frames
+ok    Toilet / Use the toilet: 8 frames
+ok    Shower / Take a shower: 8 frames
+ok    Sink and mirror / Brush teeth: 8 frames
+ok    Computer / Do a freelance gig: 8 frames
+ok    Workout mat / Work out: 8 frames
+PASS  everything in the house starts within two thirds of a second  (17 tried)
+PASS  the big button gets you up  (Get up)
+PASS  and up you are  (21 frames)
+PASS  a second pick takes over  (9 frames)
+INFO  at the desk: Check in, sees its spot False, wall False, can touch True, 1 in reach, busy False, at (5208.1, 0.0, 3651.6) spot (5206.9, 6.5, 3651.6)
+PASS  checking in, try 1: right away  (1 frames)
+INFO  at the desk: Check in, sees its spot False, wall False, can touch True, 1 in reach, busy False, at (5208.1, 0.0, 3651.6) spot (5206.9, 6.5, 3651.6)
+PASS  checking in, try 2: right away  (1 frames)
+INFO  at the desk: Check in, sees its spot False, wall False, can touch True, 1 in reach, busy False, at (5208.1, 0.0, 3656.6) spot (5206.9, 6.5, 3651.6)
+PASS  checking in, try 3: right away  (1 frames)
+INFO  at the desk: Check in, sees its spot False, wall False, can touch True, 1 in reach, busy False, at (5208.1, 0.0, 3656.6) spot (5206.9, 6.5, 3651.6)
+PASS  checking in, try 4: right away  (1 frames)
+PASS  buying a ticket opens at once  (1 frames)
+PASS  the mail opens at once  (1 frames)
+PASS  talking starts right there  (8 frames)
+PASS  no white card at the bottom at any time
+ALL PASS

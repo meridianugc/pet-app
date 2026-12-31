@@ -14,6 +14,9 @@ namespace PocketPet
             public float Elapsed;       // game minutes
             public enum Phase { Walk, Settle, Do, Leave }
             public Phase Step;
+            /// You picked it yourself: it happens as soon as you're close enough, with no walk to the exact spot first.
+            public bool Mine, Here;
+            public Vector3 From, To; public float Up;       // the last step up to it
             public float Progress => Act.Minutes <= 0 ? 0 : Mathf.Clamp01(Elapsed / Act.Minutes);
         }
 
@@ -72,6 +75,49 @@ namespace PocketPet
             if (Queue.Count > 6) Queue.RemoveAt(Queue.Count - 1);
         }
 
+        /// Something you picked yourself. Close enough, it starts right now; from further off you walk over and it starts
+        /// the moment you're in reach. Whatever you were doing, or on your way to, makes room for it.
+        public void Use(Thing t, Act a)
+        {
+            if (t == null || a == null) return;
+            HopOff();
+            while (Queue.Count > 1) Queue.RemoveAt(1);
+            if (Queue.Count == 1 && Queue[0].Step != Job.Phase.Leave) Cancel(0);
+            path.Clear(); triedPath = false;
+            Queue.Add(new Job { Thing = t, Act = a, Mine = true });
+        }
+
+        const float QuickReach = 4, SlowReach = 2.6f, StepReach = 3.5f;
+
+        /// Near enough to start: quick things (your car, a desk, a counter) from a few steps off, the rest from beside them.
+        bool CloseEnough(Job job, Life life)
+        {
+            var t = job.Thing; bool quick = Instant(job.Act); var me = transform.position;
+            float stand = Flat(t.Stand - me).magnitude; if (stand < 0.36f) return true;
+            float near = stand; var col = t.GetComponentInChildren<Collider>(); if (col != null) near = Mathf.Min(near, Flat(col.bounds.ClosestPoint(me) - me).magnitude);
+            if (near > (quick ? QuickReach : SlowReach)) return false;
+            if (t.Dynamic) return true;
+            if (!quick && stand > StepReach) return false;           // its seat is round the other side
+            if (Rooftops.On != null && stand > 0.8f && !ClearTo(t.Stand)) return false;
+            return !life.WallTo(t.Stand);                            // round the wall first
+        }
+
+        /// Where you end up: on its spot, or right where you are when that's as good.
+        Vector3 StepUpTo(Job job)
+        {
+            var me = transform.position; var to = new Vector3(job.Thing.Stand.x, me.y, job.Thing.Stand.z); float far = Flat(to - me).magnitude;
+            if (job.Act.Dial || far > StepReach) return me;
+            if (job.Thing.Dynamic && job.Thing.Follow != null) { float d = Flat(job.Thing.Follow.position - me).magnitude; if (d > 0.7f && d < 2.4f) return me; }
+            return to;
+        }
+
+        /// The way to face for it: its own way from its own spot, or straight at someone you're beside.
+        float FaceFor(Job job)
+        {
+            if (job.Here && job.Thing.Dynamic && job.Thing.Follow != null) { var d = Flat(job.Thing.Follow.position - transform.position); if (d.sqrMagnitude > 0.05f) return Quaternion.LookRotation(d).eulerAngles.y; }
+            return job.Thing.Face;
+        }
+
         public void Cancel(int index)
         {
             if (index < 0 || index >= Queue.Count) return;
@@ -80,7 +126,7 @@ namespace PocketPet
                 var j = Queue[0];
                 if (j.Step == Job.Phase.Do || j.Step == Job.Phase.Settle) { j.Act = Stopped(j.Act); j.Step = Job.Phase.Leave; settle = 0; return; }
                 Queue.RemoveAt(0);
-                path.Clear();
+                path.Clear(); triedPath = false;
                 return;
             }
             Queue.RemoveAt(index);
@@ -303,9 +349,21 @@ namespace PocketPet
             {
                 case Job.Phase.Walk:
                     if (job.Thing.Dynamic) job.Thing.Refresh();
-                    if (path.Count == 0)
+                    if (job.Mine && !job.Here && !InAir && CloseEnough(job, life))
                     {
-                        if ((Flat(transform.position) - Flat(job.Thing.Stand)).magnitude > 0.35f && !triedPath)
+                        job.Here = true; path.Clear(); velocity = Vector3.zero; moveSpeed = 0;
+                        job.From = transform.position; job.To = StepUpTo(job); job.Up = 0;
+                    }
+                    if (job.Here && job.Up < 1)
+                    {
+                        // The last step or two up to it takes a quarter of a second at most.
+                        float far = Flat(job.To - job.From).magnitude; job.Up = far < 0.05f ? 1 : Mathf.Min(1, job.Up + Time.unscaledDeltaTime / Mathf.Min(0.25f, far / 9));
+                        var at = Vector3.Lerp(job.From, job.To, Smooth(job.Up)); at.y = transform.position.y; transform.position = at;
+                        if (job.Up < 1) break;
+                    }
+                    if (job.Here || path.Count == 0)
+                    {
+                        if (!job.Here && (Flat(transform.position) - Flat(job.Thing.Stand)).magnitude > 0.35f && !triedPath)
                         {
                             PathTo(job.Thing.Stand);
                             triedPath = true;
@@ -313,9 +371,9 @@ namespace PocketPet
                         }
                         triedPath = false;
                         // Underground, nothing happens from the far side of a wall: what you do there can take you with it.
-                        if (life.Underground && !job.Thing.Dynamic && grid != null && grid != home.Grid && NoWay(job.Thing.Stand, life)) { life.Toast("There's no way over there from here.", true); Queue.RemoveAt(0); return; }
+                        if (!job.Here && life.Underground && !job.Thing.Dynamic && grid != null && grid != home.Grid && NoWay(job.Thing.Stand, life)) { life.Toast("There's no way over there from here.", true); Queue.RemoveAt(0); return; }
                         // Down in the street while you're on a roof: out of reach.
-                        if (Rooftops.On != null && (Flat(transform.position) - Flat(job.Thing.Stand)).magnitude > 0.8f) { Queue.RemoveAt(0); return; }
+                        if (!job.Here && Rooftops.On != null && (Flat(transform.position) - Flat(job.Thing.Stand)).magnitude > 0.8f) { Queue.RemoveAt(0); return; }
                         var block = job.Act.Blocked?.Invoke(life.Save);
                         if (block == null && !life.CanBuy(life.Save, life.CostOf(job.Act))) block = "Not enough money (needs $" + life.CostOf(job.Act) + ").";
                         if (block != null) { life.Toast(block, true); Queue.RemoveAt(0); return; }
@@ -331,11 +389,11 @@ namespace PocketPet
                     break;
 
                 case Job.Phase.Settle:
-                    settle += Time.deltaTime * 2.2f;
+                    settle += Time.deltaTime * (job.Mine ? 4.5f : 2.2f);
                     var t = Mathf.Clamp01(settle);
                     if (job.Act.Pose == Pose.Stand)
                     {
-                        Turn(job.Thing.Face, 12);
+                        Turn(FaceFor(job), job.Mine ? 20 : 12);
                         if (t >= 1) Begin(job);
                     }
                     else

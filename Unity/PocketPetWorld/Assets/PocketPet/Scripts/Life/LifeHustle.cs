@@ -853,7 +853,7 @@ namespace PocketPet
             var a = t.Get(act);
             if (a == null) return;
             if (InCar) { Toast("Drive over and tap it when you get there."); return; }
-            You.Enqueue(t, a);
+            You.Use(t, a);
             Rig.FollowTarget = You.transform;
         }
 

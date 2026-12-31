@@ -287,6 +287,37 @@ namespace PocketPet
             for (int x = r.xMin; x < r.xMax; x++) for (int z = r.yMin; z <= r.yMax; z++) if (EdgeOk(l, false, z, x) && !Keeps(l, false, z, x, r)) Put(l, false, z, x, default);
             Clean();
         }
+        /// The whole room round this half meter (or the patio round it): floor, its own walls and what's in them. A wall it shares with another room stays.
+        public void TakeRoom(int l, int x0, int z0)
+        {
+            Work(); if (!Mass(l, x0, z0)) return; var sel = new bool[NX, NZ]; int room = Room[l, x0, z0];
+            if (room > 0) { for (int x = 0; x < NX; x++) for (int z = 0; z < NZ; z++) sel[x, z] = Room[l, x, z] == room; }
+            else { var stack = new Stack<(int, int)>(); void Go(int x, int z) { if (Ok(l, x, z) && !sel[x, z] && Slab[l, x, z] > 0 && !In[l, x, z]) { sel[x, z] = true; stack.Push((x, z)); } } Go(x0, z0); while (stack.Count > 0) { var (x, z) = stack.Pop(); if (!Wall(l, true, x, z)) Go(x - 1, z); if (!Wall(l, true, x + 1, z)) Go(x + 1, z); if (!Wall(l, false, z, x)) Go(x, z - 1); if (!Wall(l, false, z + 1, x)) Go(x, z + 1); } }
+            TakeCells(l, sel); Clean(); Unheld();
+        }
+        void TakeCells(int l, bool[,] sel)
+        {
+            bool Sel(int x, int z) => Ok(l, x, z) && sel[x, z]; Stairs.RemoveAll(s => { if (s.l != l) return false; var f = Foot(s); for (int x = f.xMin; x < f.xMax; x++) for (int z = f.yMin; z < f.yMax; z++) if (Sel(x, z)) return true; return false; });
+            foreach (bool z in new[] { true, false }) for (int at = 0; at <= (z ? NX : NZ); at++) for (int u = 0; u < (z ? NZ : NX); u++)
+                    {
+                        if (!Wall(l, z, at, u)) continue; var (ax, az) = Beside(z, at, u, 0); var (bx, bz) = Beside(z, at, u, 1); bool a = Sel(ax, az), b = Sel(bx, bz); if ((a || b) && (a || !Mass(l, ax, az)) && (b || !Mass(l, bx, bz))) Put(l, z, at, u, default);
+                    }
+            for (int x = 0; x < NX; x++) for (int z = 0; z < NZ; z++) if (sel[x, z]) Slab[l, x, z] = 0;
+        }
+        /// Takes down what's left hanging in the air: an upstairs room or terrace that no longer rests on any room below, the same rule as for drawing one.
+        public void Unheld()
+        {
+            for (int l = 1; l < Levels; l++)
+            {
+                Work(); var seen = new bool[NX, NZ]; bool gone = false;
+                for (int x0 = 0; x0 < NX; x0++) for (int z0 = 0; z0 < NZ; z0++)
+                    {
+                        if (seen[x0, z0] || !Mass(l, x0, z0)) continue; var part = new bool[NX, NZ]; bool held = false; var stack = new Stack<(int, int)>(); void Go(int x, int z) { if (Ok(l, x, z) && !seen[x, z] && Mass(l, x, z) && Room[l, x, z] == Room[l, x0, z0]) { seen[x, z] = part[x, z] = true; stack.Push((x, z)); } } Go(x0, z0);
+                        while (stack.Count > 0) { var (x, z) = stack.Pop(); held |= Inside(l - 1, x, z); Go(x - 1, z); Go(x + 1, z); Go(x, z - 1); Go(x, z + 1); } if (!held) { TakeCells(l, part); gone = true; }
+                    }
+                if (gone) Clean();
+            }
+        }
         /// A wall on the edge of what's taken away stays when there's still floor on its other side.
         bool Keeps(int l, bool z, int at, int u, RectInt r) { for (int side = 0; side < 2; side++) { var (x, k) = Beside(z, at, u, side); if (!Has(r, x, k) && Ok(l, x, k) && Slab[l, x, k] > 0) return true; } return false; }
 

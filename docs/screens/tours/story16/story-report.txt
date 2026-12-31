@@ -1,0 +1,21 @@
+PASS  the story wants to go on  (ready True, free True)
+---- 33. Who Talks
+PASS  the phone rings  ()
+      part 1 done in 163 s
+      part 2 done in 24 s
+      picked 1
+PASS  Who Talks can be played through  (medals 15, 0 sent back, 215 s, 11 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+---- 34. No Such Plane
+PASS  the phone rings  ()
+PASS  you can stand at the hatch  ((8417.0, 18.0, -10430.0))
+PASS  you can stand at the ladder  ((1526.5, 0.0, 4218.4))
+      part 1 done in 13 s
+      part 2 done in 158 s
+PASS  No Such Plane can be played through  (medals 15, 0 sent back, 204 s, 17 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+PASS  a finished one can be played again  ()
+PASS  and put down again  ()
+PASS  no leftovers  ()
+PASS  no errors  (0)
+ALL GOOD

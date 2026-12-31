@@ -20,7 +20,7 @@ namespace PocketPet
                 float yaw = r.AlongX ? r.Out > 0 ? 90 : 270 : r.Out > 0 ? 180 : 0;
                 float c = r.Curb + r.Out * 1.1f; for (float a = r.From + CurbSpace / 2; a <= r.To - CurbSpace / 2; a += CurbSpace)
                 {
-                    n++; if ((n * 7 + seed) % 11 >= 6) continue; float x = r.AlongX ? a : c, z = r.AlongX ? c : a; if (free != null && !free(x, z)) continue;
+                    if (Pace.Long) yield return null; n++; if ((n * 7 + seed) % 11 >= 6) continue; float x = r.AlongX ? a : c, z = r.AlongX ? c : a; if (free != null && !free(x, z)) continue;
                     BayCar(V(x, y + 0.04f, z), yaw, n * 3 + seed); Solids.Add(r.AlongX ? new Rect(x - 2.15f, z - 0.85f, 4.3f, 1.7f) : new Rect(x - 0.85f, z - 2.15f, 1.7f, 4.3f)); if (n % 5 == 4) yield return null;
                 }
             }
@@ -76,7 +76,7 @@ namespace PocketPet
         static bool ClearCurb(West.Cell c, float x, float z)
         {
             if (West.AtGas(x, z, 2) || LaOnSlant(new Vector2(x, z), 4) || West.Roofed(x, z, 3)) return false; var r = c.R;
-            foreach (var q in West.PlotOf(c).Cars)
+            foreach (var q in West.PlotSeen(c).Cars)
             {
                 if ((x < r.xMin && q.xMin < r.xMin + 3 || x > r.xMax && q.xMax > r.xMax - 3) && z > q.yMin - 3 && z < q.yMax + 3) return false;
                 if ((z < r.yMin && q.yMin < r.yMin + 3 || z > r.yMax && q.yMax > r.yMax - 3) && x > q.xMin - 3 && x < q.xMax + 3) return false;

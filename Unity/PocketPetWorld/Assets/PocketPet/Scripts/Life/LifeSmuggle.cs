@@ -303,7 +303,7 @@ namespace PocketPet
             {
                 if (InCar) ExitCar();
                 if (InCar || handoffThing == null) return;
-                You.Enqueue(handoffThing, handoffThing.Acts[0]);
+                You.Use(handoffThing, handoffThing.Acts[0]);
             }, 8, () => handoffThing != null);
         }
 

@@ -1,0 +1,51 @@
+PASS  the story wants to go on  (ready True, free True)
+---- 37. Loose Herd
+PASS  the phone rings  ()
+PASS  you can stand at the horse  ((12194.0, 18.0, -14384.9))
+      part 1 done in 42 s
+      sent back (1) in part 2, "They've come back to finish it. Run them off"
+PASS  back at the checkpoint  (hp 100, 0 m off)
+      part 2 done in 14 s
+PASS  Loose Herd can be played through  (medals 14, 1 sent back, 74 s, 12 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+---- 38. Black Gold
+PASS  the phone rings  ()
+      part 1 done in 26 s
+PASS  you can stand at the horse  ((11274.9, 18.0, -13254.0))
+PASS  a horse can stand there  ((-1476, 4772))
+PASS  a horse can stand there  ((-1476, 4772))
+PASS  a horse can stand there  ((-1476, 4772))
+PASS  a horse can stand there  ((-1476, 4772))
+PASS  a horse can stand there  ((-1476, 4772))
+PASS  a horse can stand there  ((-1476, 4772))
+PASS  a horse can stand there  ((-1476, 4772))
+PASS  a horse can stand there  ((-1606, 4776))
+PASS  a horse can stand there  ((-1606, 4776))
+PASS  a horse can stand there  ((-1606, 4776))
+PASS  a horse can stand there  ((-1606, 4776))
+PASS  a horse can stand there  ((-1606, 4776))
+PASS  a horse can stand there  ((-1606, 4776))
+PASS  a horse can stand there  ((-1606, 4776))
+PASS  a horse can stand there  ((-1738, 4776))
+PASS  a horse can stand there  ((-1738, 4776))
+PASS  a horse can stand there  ((-1738, 4776))
+PASS  a horse can stand there  ((-1738, 4776))
+PASS  a horse can stand there  ((-1738, 4776))
+PASS  a horse can stand there  ((-1850, 4860))
+PASS  a horse can stand there  ((-1862, 5040))
+PASS  a horse can stand there  ((-1850, 5220))
+PASS  a horse can stand there  ((-1735, 5330))
+PASS  a horse can stand there  ((-1660, 5160))
+PASS  a horse can stand there  ((-1540, 5130))
+PASS  a horse can stand there  ((-1476, 4950))
+PASS  a horse can stand there  ((-1352, 4945))
+PASS  a horse can stand there  ((-1346, 4800))
+      part 2 done in 51 s
+      picked 1
+PASS  Black Gold can be played through  (medals 15, 0 sent back, 105 s, 18 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+PASS  a finished one can be played again  ()
+PASS  and put down again  ()
+PASS  no leftovers  ()
+PASS  no errors  (0)
+ALL GOOD

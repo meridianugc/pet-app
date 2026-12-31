@@ -20,6 +20,10 @@ namespace PocketPet
         public const float RunPush = 0.78f;
         /// The thumb has slid out past the rim: that's how you ask to run. Running is set by the game when you do.
         public bool Rim { get; private set; }
+        /// The stick is pushed all the way to its edge, or beyond (up on the padlock too). On foot that's a run.
+        public bool AllTheWay { get; private set; }
+        /// Screenshot tours walk with a full push; one that wants the real thing (a full push runs) turns this on.
+        public bool ShotRuns;
         public bool Running;
         /// Steering wheel mode: only left and right count, straight from the thumb's offset.
         public bool SteerOnly;
@@ -89,7 +93,7 @@ namespace PocketPet
             return j;
         }
 
-        void OnDisable() { Finger = -99; Value = Vector2.zero; Rim = false; Unlock(); }
+        void OnDisable() { Finger = -99; Value = Vector2.zero; Rim = AllTheWay = false; Unlock(); }
 
         public void Unlock() => SetLock(false);
 
@@ -178,7 +182,7 @@ namespace PocketPet
                 center = Ui.Ease(center, home, dt * 10);
                 ring.anchoredPosition = center;
                 knob.anchoredPosition = Ui.Ease(knob.anchoredPosition, Locked ? new Vector2(0, ring.rect.width * 0.42f) : Vector2.zero, dt * 22);
-                Rim = false;
+                Rim = AllTheWay = false;
                 Visuals(Locked ? 1 : 0, dt);
                 return;
             }
@@ -204,6 +208,7 @@ namespace PocketPet
             knob.anchoredPosition = clamped;
             float push = clamped.magnitude / radius;
             Rim = !SteerOnly && p.magnitude > radius * (Rim ? 1.02f : 1.18f);
+            AllTheWay = !SteerOnly && (ShotThumb == null || ShotRuns || Rim) && p.magnitude > radius * (AllTheWay ? 0.88f : 0.97f);
             float amount = Mathf.Clamp01((push - Dead) / (Full - Dead));
             if (SteerOnly)
             {

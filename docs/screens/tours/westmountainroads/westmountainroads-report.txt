@@ -1,1 +1,73 @@
-ERROR IndexOutOfRangeException: Index was outside the bounds of the array.  @ PocketPet.Town.Fir (PocketPet.Kit green, PocketPet.Kit white, UnityEngine.Vector3 at, System.Single tall, System.Single wide, System.Int32 seed, System.Int32 whorls, System.Single snow, System.Boolean plain) (at <d881db3aba5446818dc73d07bfb4d717>:0)
+FAIL  walls with nothing to see: 3 of 16990
+PASS  walls that stick out past what you see: 0 (4949 shapes could only be checked by their size)
+  NOTHING THERE  Ski jumps at shore -4668,5570, 5.0 by 5.0 m
+  NOTHING THERE  Boreas Pass at shore -3483,8793, 30.0 by 0.6 m
+  NOTHING THERE  Boreas Pass at shore -3432,8793, 19.0 by 0.6 m
+PASS  US 40: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.12 m off the road at most at -4156,4224
+PASS  US 40: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.05 m off the road at most 
+PASS  Lincoln Ave: 0 blocked spots on the road, 0 on the sidewalks, 351 m of parked cars, ground 0.12 m off the road at most at -4993,5125
+PASS  US 40: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.14 m off the road at most at -4994,6851
+PASS  Rabbit Ears Pass: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.02 m off the road at most 
+PASS  Main St: 0 blocked spots on the road, 0 on the sidewalks, 451 m of parked cars, ground 0.12 m off the road at most at -4855,8007
+PASS  State Hwy 9: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.13 m off the road at most at -3309,8006
+PASS  Hoosier Pass: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.01 m off the road at most 
+PASS  Oak St: 0 blocked spots on the road, 0 on the sidewalks, 206 m of parked cars, ground 0.00 m off the road at most 
+PASS  Pine St: 0 blocked spots on the road, 0 on the sidewalks, 39 m of parked cars, ground 0.12 m off the road at most at -5167,6093
+PASS  Yampa St: 0 blocked spots on the road, 0 on the sidewalks, 193 m of parked cars, ground 0.00 m off the road at most 
+PASS  13th St: 0 blocked spots on the road, 0 on the sidewalks, 27 m of parked cars, ground 0.00 m off the road at most 
+PASS  12th St: 0 blocked spots on the road, 0 on the sidewalks, 44 m of parked cars, ground 0.00 m off the road at most 
+PASS  11th St: 0 blocked spots on the road, 0 on the sidewalks, 56 m of parked cars, ground 0.00 m off the road at most 
+PASS  10th St: 0 blocked spots on the road, 0 on the sidewalks, 66 m of parked cars, ground 0.00 m off the road at most 
+PASS  9th St: 0 blocked spots on the road, 0 on the sidewalks, 57 m of parked cars, ground 0.12 m off the road at most at -5157,5557
+PASS  8th St: 0 blocked spots on the road, 0 on the sidewalks, 49 m of parked cars, ground 0.00 m off the road at most 
+PASS  7th St: 0 blocked spots on the road, 0 on the sidewalks, 35 m of parked cars, ground 0.00 m off the road at most 
+PASS  6th St: 0 blocked spots on the road, 0 on the sidewalks, 48 m of parked cars, ground 0.00 m off the road at most 
+PASS  5th St: 0 blocked spots on the road, 0 on the sidewalks, 54 m of parked cars, ground 0.00 m off the road at most 
+PASS  4th St: 0 blocked spots on the road, 0 on the sidewalks, 52 m of parked cars, ground 0.00 m off the road at most 
+PASS  3rd St: 0 blocked spots on the road, 0 on the sidewalks, 22 m of parked cars, ground 0.12 m off the road at most at -5157,6103
+PASS  Howelsen Pkwy: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.09 m off the road at most 
+PASS  Mt Werner Rd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.09 m off the road at most 
+PASS  Strawberry Park Rd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Fish Creek Falls Rd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.00 m off the road at most 
+PASS  Park Ave: 0 blocked spots on the road, 0 on the sidewalks, 212 m of parked cars, ground 0.00 m off the road at most 
+PASS  Ridge St: 0 blocked spots on the road, 0 on the sidewalks, 360 m of parked cars, ground 0.00 m off the road at most 
+PASS  French St: 0 blocked spots on the road, 0 on the sidewalks, 126 m of parked cars, ground 0.00 m off the road at most 
+PASS  High St: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.13 m off the road at most at -3627,8245
+PASS  Boreas Pass Rd: 0 blocked spots on the road, 0 on the sidewalks, 27 m of parked cars, ground 0.12 m off the road at most at -3617,8233
+PASS  S Park Ave: 0 blocked spots on the road, 0 on the sidewalks, 84 m of parked cars, ground 0.00 m off the road at most 
+PASS  Madison Ave: 0 blocked spots on the road, 0 on the sidewalks, 66 m of parked cars, ground 0.00 m off the road at most 
+PASS  Monroe St: 0 blocked spots on the road, 0 on the sidewalks, 62 m of parked cars, ground 0.00 m off the road at most 
+PASS  Jefferson Ave: 0 blocked spots on the road, 0 on the sidewalks, 97 m of parked cars, ground 0.00 m off the road at most 
+PASS  Adams Ave: 0 blocked spots on the road, 0 on the sidewalks, 72 m of parked cars, ground 0.00 m off the road at most 
+PASS  Washington Ave: 0 blocked spots on the road, 0 on the sidewalks, 56 m of parked cars, ground 0.00 m off the road at most 
+PASS  Lincoln Ave: 0 blocked spots on the road, 0 on the sidewalks, 63 m of parked cars, ground 0.00 m off the road at most 
+PASS  Wellington Rd: 0 blocked spots on the road, 0 on the sidewalks, 89 m of parked cars, ground 0.00 m off the road at most 
+PASS  Ski Hill Rd: 0 blocked spots on the road, 0 on the sidewalks, 100 m of parked cars, ground 0.00 m off the road at most 
+PASS  Watson Ave: 0 blocked spots on the road, 0 on the sidewalks, 71 m of parked cars, ground 0.00 m off the road at most 
+PASS  French Gulch Rd: 0 blocked spots on the road, 0 on the sidewalks, 40 m of parked cars, ground 0.00 m off the road at most 
+PASS  Ski Hill Rd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.09 m off the road at most 
+PASS  S Park Ave: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.09 m off the road at most 
+PASS  Boreas Pass Rd: 0 blocked spots on the road, 0 on the sidewalks, 0 m of parked cars, ground 0.03 m off the road at most 
+PASS  the mile is closed all round: 6.07 sq km to walk on, 0 ways out
+PASS  drive US 40: 905 m in 75 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive US 40 back: 905 m in 74 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive US 40: 1289 m in 105 s, stuck 0, bumps 0, 10 m short of the end
+PASS  drive US 40 back: 1289 m in 105 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Lincoln Ave: 1033 m in 85 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Lincoln Ave back: 1033 m in 84 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive US 40: 653 m in 55 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive US 40 back: 653 m in 54 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Rabbit Ears Pass: 1471 m in 120 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Rabbit Ears Pass back: 1482 m in 125 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Main St: 1273 m in 104 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Main St back: 1273 m in 103 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Hoosier Pass: 1245 m in 102 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Hoosier Pass back: 1245 m in 101 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Strawberry Park Rd: 562 m in 48 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Strawberry Park Rd back: 560 m in 47 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Fish Creek Falls Rd: 545 m in 46 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Fish Creek Falls Rd back: 546 m in 46 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Boreas Pass Rd: 610 m in 52 s, stuck 0, bumps 0, 11 m short of the end
+PASS  drive Boreas Pass Rd back: 608 m in 50 s, stuck 0, bumps 0, 11 m short of the end
+PASS  0 of 5025 shapes missing 
+no errors

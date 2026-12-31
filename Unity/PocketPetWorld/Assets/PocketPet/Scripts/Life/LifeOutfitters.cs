@@ -426,7 +426,7 @@ namespace PocketPet
             var permit = ShopCard(area, 1, 3, "#5E4B8B", "Paperwork", "Carry permit", out float pw);
             Shelf(permit, pw, "clipboard");
             Blurb(permit, pw, Save.permit ? "On file. You can buy any gun on the wall." : "Needed to buy guns here. Takes 15 minutes at the counter. A long record gets you turned down.", -210);
-            CardButton(permit, pw, Save.permit ? "Approved" : "Apply · $" + Arms.PermitPrice, !Save.permit && CanBuy(Save, Arms.PermitPrice), () => { Hud.CloseModal(); var c = Outfitters.St["counter"]; You.Enqueue(c, c.Acts[1]); });
+            CardButton(permit, pw, Save.permit ? "Approved" : "Apply · $" + Arms.PermitPrice, !Save.permit && CanBuy(Save, Arms.PermitPrice), () => { Hud.CloseModal(); var c = Outfitters.St["counter"]; You.Use(c, c.Acts[1]); });
 
             var range = ShopCard(area, 2, 3, "#E2463A", "Out back", "The range", out float rw);
             Shelf(range, rw, "bullseye");
@@ -434,7 +434,7 @@ namespace PocketPet
             var best = Ui.Label("Best", range, "Your best: " + Save.rangeBest + " points", 24, Hud.Gold, true, TextAnchor.MiddleLeft);
             Ui.Place(best.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(18, -230), new Vector2(rw - 36, 40));
             Stat(range, rw, 2, "Aim skill  ·  level " + AimLevel, AimLevel / 10f);
-            CardButton(range, rw, "Shoot a round · $" + Arms.RangePrice, CanBuy(Save, Arms.RangePrice) && !rangeOn, () => { Hud.CloseModal(); var r = Outfitters.St["range"]; You.Enqueue(r, r.Acts[0]); });
+            CardButton(range, rw, "Shoot a round · $" + Arms.RangePrice, CanBuy(Save, Arms.RangePrice) && !rangeOn, () => { Hud.CloseModal(); var r = Outfitters.St["range"]; You.Use(r, r.Acts[0]); });
         }
 
         // ---------- Vic's street guns ----------

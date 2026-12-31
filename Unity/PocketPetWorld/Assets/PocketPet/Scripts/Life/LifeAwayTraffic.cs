@@ -11,7 +11,7 @@ namespace PocketPet
         class AwayDriver
         {
             public Car Car; public readonly List<Vector3> Line = new List<Vector3>(); public readonly List<float> Top = new List<float>();
-            public int Node, Edge = -1; public bool Outer; public float Speed, Cruise, Quick, Dodge, Stuck, Ghost, Along; public Vector3 At;
+            public int Node, Edge = -1; public bool Outer; public float Speed, Cruise, Quick, Dodge, Stuck, Ghost, Along; public Vector3 At, Shift;
             public West.Road Free; public int FreeAt; public float FreeLane;      // on a freeway of Los Angeles (WestFreeways.cs)
         }
 
@@ -46,7 +46,7 @@ namespace PocketPet
             bool night = Save.minute < 6 * 60 || Save.minute > 19.5f * 60;
             foreach (var d in awayDrivers)
             {
-                if (d.Line.Count < 2 || (Flat(d.At) - Flat(me)).magnitude > AwayRound(me) + 40) { if (awayNext <= 0 && PutOnRoad(d, me)) awayNext = 0.25f; continue; }
+                if (d.Line.Count < 2 || (Flat(d.At) - Flat(me)).magnitude > AwayRound(me) + 40) { if (awayNext <= 0 && PutOnRoad(d, me)) { awayNext = 0.25f; if (d.Car != null) d.Car.Forget(); } continue; }
                 DriveAway(d, dt, me, night);
             }
             if (awayDrivers.Count < Mathf.Min(EuroCity.Of(land.Id) is { CarFree: true } ? 4 : AwayCars, awayNear.Count) && awayNext <= 0)
@@ -74,7 +74,7 @@ namespace PocketPet
             foreach (var o in awayDrivers) if (o != d && (Flat(o.At) - mid).magnitude < 26) return false;
             var dir = (b - a).normalized;
             d.Outer = Random.value < 0.5f; d.Line.Clear(); d.Top.Clear(); d.Line.Add(mid + Keep(dir) * AwayLane(e, d)); d.Quick = d.Outer ? 26 + Random.value * 7 : 40 + Random.value * 14; d.Top.Add(e.Road.Fast ? d.Quick : 40); d.Node = back ? e.A : e.B; d.Edge = k;
-            d.Cruise = (e.Road.Fast ? 13 : e.Road.Width > 20 ? 17 : e.Road.Width > 7.4f ? 11 : 9) + Random.value * 3; d.Speed = e.Road.Fast ? d.Quick * 0.85f : d.Cruise * 0.7f; d.Along = d.Dodge = d.Stuck = 0;
+            d.Cruise = (e.Road.Fast ? 13 : e.Road.Width > 20 ? 17 : e.Road.Width > 7.4f ? 11 : 9) + Random.value * 3; d.Speed = e.Road.Fast ? d.Quick * 0.85f : d.Cruise * 0.7f; d.Along = d.Dodge = d.Stuck = 0; d.Shift = Vector3.zero;
             Ahead(d); d.At = d.Line[0]; d.At.y = Abroad.H(d.At.x, d.At.z); if (Abroad.TunnelAt(new Vector3(d.At.x, West.TubeY(200), d.At.z), 4) != null) return false; if (d.Car != null) { var st = d.Car.transform.position; st.y = d.At.y; d.Car.transform.position = st; }
             return d.Line.Count > 1;
         }
@@ -117,11 +117,18 @@ namespace PocketPet
             }
         }
 
+        void BackOnRoad(AwayDriver d, float dt)
+        {
+            var car = d.Car; var c = car.transform.position; int k = -1; float best = 14, at = 0; for (int i = 0; i + 1 < d.Line.Count; i++) { Vector3 a = d.Line[i], w = d.Line[i + 1] - a; a.y = w.y = 0; float len = w.magnitude; if (len < 0.05f) continue; w /= len; float u = Mathf.Clamp(Vector3.Dot(Flat(c) - a, w), 0, len), off = (a + w * u - Flat(c)).magnitude; if (off < best) { best = off; k = i; at = u; } }
+            if (k < 0) return; Vector3 from = Flat(d.Line[k]), dir = (Flat(d.Line[k + 1]) - from).normalized, on = from + dir * at; bool there = car.SteerBack(on + dir * 6, dir, dt); var p = car.transform.position; p.y = Abroad.Level(p.x, p.z, c.y); car.transform.position = p; d.At = p; if (!there) return;
+            for (int i = 0; i < k; i++) { d.Line.RemoveAt(0); d.Top.RemoveAt(0); } d.Along = Mathf.Max(0, Vector3.Dot(Flat(p) - from, dir)); d.Shift = Flat(p) - from - dir * d.Along; d.Dodge = 0; d.Stuck = 0; d.Speed = Mathf.Max(0, car.Speed); Ahead(d);
+        }
+
         void DriveAway(AwayDriver d, float dt, Vector3 me, bool night)
         {
             var car = d.Car;
-            // Shoved off the road by you: it stays where it was left until it's out of sight.
-            if (car.Upset) { d.At = car.transform.position; if ((Flat(d.At) - Flat(me)).magnitude > 120) d.Line.Clear(); return; }
+            // Shoved by you: a moment to get over it, then back into its lane and on. One that ended up far off the road stays there until you're gone.
+            if (car.Upset) { d.At = car.transform.position; if ((Flat(d.At) - Flat(me)).magnitude > 120) d.Line.Clear(); else if (!car.Loose) BackOnRoad(d, dt); return; }
             bool fast = d.Line.Count > 1 && (d.Top[0] == d.Quick || d.Top[1] == d.Quick); float target = fast ? d.Quick : d.Cruise, s = -d.Along, look = fast ? 220 : 32, stop = fast ? 13 : 6, lead = 0;
             for (int i = 0; i < d.Line.Count && s < look; i++) { if (i > 0) s += (d.Line[i] - d.Line[i - 1]).magnitude; if (s > -6) target = Mathf.Min(target, Mathf.Sqrt(d.Top[i] * d.Top[i] + stop * Mathf.Max(0, s))); }
             var pos = car.transform.position; var fwd = car.transform.forward; var side = car.transform.right; float gap = 99;
@@ -150,7 +157,7 @@ namespace PocketPet
             var way = d.Line[1] - d.Line[0]; float len = Mathf.Max(way.magnitude, 0.01f); way /= len; var at = d.Line[0] + way * Mathf.Min(d.Along, len);
             // Round what's parked at the curb.
             bool blocked = false; var right = Keep(way); for (int i = 0; i < 5; i++) { var q = at + way * (i * 3 - 1.5f) + right * 0.95f; if (Abroad.Here.Hit(new Vector2(q.x, q.z), at.y)) { blocked = true; break; } }
-            d.Dodge = Mathf.MoveTowards(d.Dodge, blocked ? 1.5f : 0, dt * Mathf.Min(1.6f, d.Speed * 0.22f)); at -= right * d.Dodge;
+            d.Dodge = Mathf.MoveTowards(d.Dodge, blocked ? 1.5f : 0, dt * Mathf.Min(1.6f, d.Speed * 0.22f)); at -= right * d.Dodge; if (d.Shift.sqrMagnitude > 0) { at += d.Shift; d.Shift = Vector3.MoveTowards(d.Shift, Vector3.zero, dt * Mathf.Min(1, d.Speed * 0.3f)); }
             // On the road's slope, front and back.
             float was = pos.y; at.y = Abroad.Level(at.x, at.z, was); var nose = at + way * 1.4f; nose.y = Abroad.Level(nose.x, nose.z, was); var tail = at - way * 1.4f; tail.y = Abroad.Level(tail.x, tail.z, was); d.At = at;
             car.Drive(at, Quaternion.Slerp(car.transform.rotation, Quaternion.LookRotation(nose - tail), Mathf.Min(1, dt * 8)), d.Speed, braking || d.Speed < 0.2f);

@@ -1,0 +1,22 @@
+PASS  the story wants to go on  (ready True, free True)
+---- 43. High Five
+PASS  the phone rings  ()
+PASS  they drive for their life  (214 m in 14 s)
+      part 1 done in 23 s
+      part 2 done in 22 s
+      67 m of road to Fort Worth Stockyards
+PASS  High Five can be played through  (medals 15, 0 sent back, 62 s, 9 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+---- 44. The Lazy T
+PASS  the phone rings  ()
+      sent back (1) in part 1, "Keep them off June.  Wave 1 of 3"
+PASS  back at the checkpoint  (hp 100, 0 m off)
+      part 1 done in 38 s
+      part 2 done in 9 s
+PASS  The Lazy T can be played through  (medals 14, 1 sent back, 77 s, 12 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+PASS  a finished one can be played again  ()
+PASS  and put down again  ()
+PASS  no leftovers  ()
+PASS  no errors  (0)
+ALL GOOD

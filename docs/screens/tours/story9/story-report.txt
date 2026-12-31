@@ -1,0 +1,20 @@
+PASS  the story wants to go on  (ready True, free True)
+---- 19. Street Names
+PASS  the phone rings  ()
+PASS  the others race  (30.0 m/s)
+      part 1 done in 44 s
+      picked 2
+PASS  Street Names can be played through  (medals 15, 0 sent back, 70 s, 17 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+---- 20. The Understudy
+PASS  the phone rings  ()
+      part 1 done in 102 s
+      part 2 done in 10 s
+      picked 1
+PASS  The Understudy can be played through  (medals 15, 0 sent back, 134 s, 10 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+PASS  a finished one can be played again  ()
+PASS  and put down again  ()
+PASS  no leftovers  ()
+PASS  no errors  (0)
+ALL GOOD

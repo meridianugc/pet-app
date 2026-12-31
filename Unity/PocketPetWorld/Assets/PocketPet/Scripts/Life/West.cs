@@ -59,12 +59,22 @@ namespace PocketPet
                 return y;
             }
 
+            /// Could (x, z) lie within reach of it? Quick, and never no when it does.
+            public bool Near(float x, float z, float reach) => x >= Box.xMin - reach && x <= Box.xMax + reach && z >= Box.yMin - reach && z <= Box.yMax + reach;
+
+            /// Set once every road lies for good: then each is measured by its bits, a box round every eight of its pieces.
+            public static bool Quick; const int Bit = 8; Rect[] bits; int bitsOf;
+            void Cut() { bitsOf = P.Count; bits = new Rect[(P.Count - 1 + Bit - 1) / Bit]; for (int k = 0; k < bits.Length; k++) { float x0 = 1e9f, x1 = -1e9f, z0 = 1e9f, z1 = -1e9f; for (int i = k * Bit; i <= Mathf.Min(k * Bit + Bit, P.Count - 1); i++) { x0 = Mathf.Min(x0, P[i].x); x1 = Mathf.Max(x1, P[i].x); z0 = Mathf.Min(z0, P[i].z); z1 = Mathf.Max(z1, P[i].z); } bits[k] = Rect.MinMaxRect(x0, z0, x1, z1); } }
+
             /// How far (x, z) is from the middle line, and the road's height beside it.
             public float Off(float x, float z, out float y, out float s)
             {
-                y = s = 0; float best = 1e12f;
+                y = s = 0; float best = 1e12f, most = 1e12f;
+                // Bits of the road that are farther off, whole, than another bit's nearest corner can't be the nearest: only the rest is measured.
+                if (Quick && P.Count > Bit * 2) { if (bits == null || bitsOf != P.Count) Cut(); foreach (var b in bits) { float bx = Mathf.Max(Mathf.Abs(x - b.xMin), Mathf.Abs(x - b.xMax)), bz = Mathf.Max(Mathf.Abs(z - b.yMin), Mathf.Abs(z - b.yMax)); most = Mathf.Min(most, bx * bx + bz * bz); } most = most * 1.0001f + 0.01f; }
                 for (int i = 0; i + 1 < P.Count; i++)
                 {
+                    if (most < 1e12f && i % Bit == 0) { var b = bits[i / Bit]; float bx = Mathf.Max(0, Mathf.Max(b.xMin - x, x - b.xMax)), bz = Mathf.Max(0, Mathf.Max(b.yMin - z, z - b.yMax)); if (bx * bx + bz * bz > most) { i += Bit - 1; continue; } }
                     float ax = P[i + 1].x - P[i].x, az = P[i + 1].z - P[i].z, t = Mathf.Clamp01(((x - P[i].x) * ax + (z - P[i].z) * az) / Mathf.Max(ax * ax + az * az, 1e-6f));
                     float dx = x - P[i].x - ax * t, dz = z - P[i].z - az * t, d = dx * dx + dz * dz;
                     if (d < best) { best = d; y = Mathf.Lerp(P[i].y, P[i + 1].y, t); s = Mathf.Lerp(L[i], L[i + 1], t); }
@@ -305,26 +315,29 @@ namespace PocketPet
         static List<Vector3> TubeLine() { var l = new List<Vector3>(); for (float z = PortalZ; z <= TubeEnd + 0.1f; z += 5) l.Add(new Vector3(TubeX, TubeY(TubeEnd - z), z)); return l; }
 
         /// Everything about the land that costs nothing to keep: its roads, decks, walls, names and water.
-        public static void Plan(Abroad.Land l)
+        public static void Plan(Abroad.Land l) { var all = PlanSteps(l); while (all.MoveNext()) { } }
+        public static System.Collections.IEnumerator PlanSteps(Abroad.Land l)
         {
             l.Decks.Add(Deck("Pier bridge", 6, 0, PierRamp));
             foreach (var r in PierDecks) l.Decks.Add(Deck("Santa Monica Pier", r.width / 2, 0, new[] { new Vector3(r.center.x, PierY, r.yMax + (r.yMax < -40 ? 0.4f : 0)), new Vector3(r.center.x, PierY, r.yMin) }));
-            l.Decks.Add(Deck("Footbridge", BridgeHalf, 0, FootBridge)); PlanPlace(l); PlanVenice(l); PlanFreewayDecks(l); PlanTexas(l); PlanMountains(l);
+            l.Decks.Add(Deck("Footbridge", BridgeHalf, 0, FootBridge)); PlanPlace(l); if (Pace.Long) yield return null; PlanVenice(l); if (Pace.Long) yield return null; var part = PlanFreewayDecks(l); while (part.MoveNext()) yield return null; if (Pace.Long) yield return null; PlanTexas(l); if (Pace.Long) yield return null; part = PlanMountains(l); while (part.MoveNext()) yield return null; if (Pace.Long) yield return null;
             Tube = Deck("I-10 tunnel", Town.WestTubeHalf, 8.2f, TubeLine()); l.Decks.Add(Tube);
             foreach (var r in Roads)
             {
+                // The freeways have their own ways, up high: down here a route would run along under them, through their ramps.
+                if (FreeRoads.Contains(r) || Freeways.Exists(f => f.Mid == r)) continue;
                 var w = new Abroad.Way { Name = r.Name, Width = r.Half * 2, Main = r.Main };
                 for (int i = 0; i < r.P.Count; i++) { var p = r.P[i]; if (r == Pch && p.x < NorthEnd + 8 || r.L[i] > r.Stop - 1) break; var q = W(p); w.P.Add(new Vector2(q.x, q.z)); }
-                w.Close(); l.Ways.Add(w);
+                w.Close(); l.Ways.Add(w); if (Pace.Long) yield return null;
             }
             // The sea stops you, so it's only ever where you see it: farther up, the shore and its highway bend out to the west.
             l.Water.Add(W(Rect.MinMaxRect(-800, -1000, 1200, SeaEdge)));
-            for (float x = -800; x > -6700; x -= 20) l.Water.Add(W(Rect.MinMaxRect(x - 20, -1900, x, (x < DumeX1 + 40 && x > DumeX0 - 20 ? -248 : SeaEdge) + C(x - 10)))); PlanMalibu(l);
+            for (float x = -800; x > -6700; x -= 20) l.Water.Add(W(Rect.MinMaxRect(x - 20, -1900, x, (x < DumeX1 + 40 && x > DumeX0 - 20 ? -248 : SeaEdge) + C(x - 10)))); if (Pace.Long) yield return null; PlanMalibu(l); if (Pace.Long) yield return null;
             void D(string n, float x0, float z0, float x1, float z1) => l.Districts.Add((W(Rect.MinMaxRect(x0, z0, x1, z1)), n));
-            MalibuDistricts(D); LaDistricts(D); DesertDistricts(D); TexasDistricts(D); MountainDistricts(D); D("Santa Monica Pier", -40, -900, 40, 30); D("Venice Beach", 480, -900, 1190, -14); D("Ocean Front Walk", 480, -14, 1190, 16); D("Venice Canals", 911, 78, 1190, 900); D("Abbot Kinney", 480, 118, 911, 900); D("Venice", 480, 16, 1190, 900); D("Santa Monica State Beach", -860, -900, 480, -30); D("Ocean Park", 180, 15, 480, 900); D("Will Rogers State Beach", -2600, -900, -860, 15); D("Palisades Park", -790, 17, 60, 55);
+            MalibuDistricts(D); LaDistricts(D); if (Pace.Long) yield return null; DesertDistricts(D); TexasDistricts(D); MountainDistricts(D); if (Pace.Long) yield return null; D("Santa Monica Pier", -40, -900, 40, 30); D("Venice Beach", 480, -900, 1190, -14); D("Ocean Front Walk", 480, -14, 1190, 16); D("Venice Canals", 911, 78, 1190, 900); D("Abbot Kinney", 480, 118, 911, 900); D("Venice", 480, 16, 1190, 900); D("Santa Monica State Beach", -860, -900, 480, -30); D("Ocean Park", 180, 15, 480, 900); D("Will Rogers State Beach", -2600, -900, -860, 15); D("Palisades Park", -790, 17, 60, 55);
             D("Santa Monica Canyon", -1000, 15, -800, 900); D("Palisades Village", -1565, 205, -1130, 335); D("Pacific Palisades", -1700, 15, -1000, 900); D("Third Street Promenade", -392, 203, -108, 225); D("Santa Monica Place", -90, 147, -10, 282); D("Santa Monica", -800, 17, 900, 900); D("Pacific Coast Highway", -2600, -900, 900, 17); D("Sunset", -2600, 15, -1700, 900);
             void M(string hex, int layer, float x0, float z0, float x1, float z1) => l.Map.Add((W(Rect.MinMaxRect(x0, z0, x1, z1)), Shapes.Hex(hex), layer));
-            M("#C9CFA8", 0, -6400, -900, 1190, 4100); PlanLaMap(M); PlanDesertMap(M); PlanTexasMap(M); PlanMountainMap(M); for (float x = -800; x > -6400; x -= 40) M("#6FA8BC", 0, x - 40, -1900, x, SeaEdge + C(x - 20)); M("#B08B5E", 4, MalibuPierX - 5, MalibuK - 300, MalibuPierX + 5, MalibuK - 13); M("#6FA8BC", 0, -800, -1900, 1190, SeaEdge); M("#9BB77C", 1, -6400, 260, -790, 900); M("#D9D3C6", 1, -780, 74, 330, 900); M("#D9D3C6", 1, 478, -14, 1190, 900); M("#8FB36B", 1, -780, 26, 60, 54);
+            M("#C9CFA8", 0, -6400, -900, 1190, 4100); PlanLaMap(M); if (Pace.Long) yield return null; PlanDesertMap(M); if (Pace.Long) yield return null; PlanTexasMap(M); if (Pace.Long) yield return null; PlanMountainMap(M); if (Pace.Long) yield return null; for (float x = -800; x > -6400; x -= 40) M("#6FA8BC", 0, x - 40, -1900, x, SeaEdge + C(x - 20)); M("#B08B5E", 4, MalibuPierX - 5, MalibuK - 300, MalibuPierX + 5, MalibuK - 13); M("#6FA8BC", 0, -800, -1900, 1190, SeaEdge); M("#9BB77C", 1, -6400, 260, -790, 900); M("#D9D3C6", 1, -780, 74, 330, 900); M("#D9D3C6", 1, 478, -14, 1190, 900); M("#8FB36B", 1, -780, 26, 60, 54);
             M("#D9D3C6", 2, -1556, 205, -1137, 331); M("#8FB36B", 3, -1556, 245, -1469, 331); M("#8FB36B", 3, -1322, 262, -1268, 314); M("#8FB36B", 3, -1231, 245, -1137, 314);
             foreach (var r in Canals) M("#6FA8BC", 2, r.xMin, r.yMin, r.xMax, r.yMax);
             for (float x = 1190; x > -6300; x -= 40) M("#EFDDB0", 1, x - 40, SeaEdge + C(x - 20), x, C(x - 20) - 13);

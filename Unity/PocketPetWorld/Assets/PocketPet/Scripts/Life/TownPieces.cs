@@ -20,7 +20,7 @@ namespace PocketPet
             public readonly List<(string text, Vector3 at, float yaw, string hex, float w, float h)> Signs = new List<(string, Vector3, float, string, float, float)>();
             public System.Action<Parcel, bool> Shown;         // called when it's up and when it comes down
 
-            public Transform Root, Hold; public IEnumerator Steps; public bool Ready, Filed;
+            public Transform Root, Hold; public IEnumerator Steps; public bool Ready, Filed; public int Made;
             public readonly List<Rect> Solids = new List<Rect>(), Parking = new List<Rect>();
             public readonly List<(Rect foot, float top)> Roofs = new List<(Rect, float)>();
             public readonly List<(Rect area, Color color, int layer)> Map = new List<(Rect, Color, int)>();
@@ -46,26 +46,31 @@ namespace PocketPet
         Kept Into(Parcel s)
         {
             var k = new Kept { Root = root, Solids = Solids, Parking = Parking, Roofs = Roofs, Map = Map, Pins = Pins, Parcel = parcel };
-            root = s.Hold != null ? s.Hold : s.Root; Solids = s.Solids; Parking = s.Parking; Roofs = s.Roofs; Map = s.Map; Pins = s.Pins; parcel = s;
+            Kit.Elsewhere = true; root = s.Hold != null ? s.Hold : s.Root; Solids = s.Solids; Parking = s.Parking; Roofs = s.Roofs; Map = s.Map; Pins = s.Pins; parcel = s;
             return k;
         }
 
-        void Back(Kept k) { root = k.Root; Solids = k.Solids; Parking = k.Parking; Roofs = k.Roofs; Map = k.Map; Pins = k.Pins; parcel = k.Parcel; }
+        void Back(Kept k) { root = k.Root; Solids = k.Solids; Parking = k.Parking; Roofs = k.Roofs; Map = k.Map; Pins = k.Pins; parcel = k.Parcel; Kit.Elsewhere = parcel != null; }
 
         /// A little more of a parcel. True when it's up.
         public bool ParcelStep(Parcel s)
         {
-            if (s.Ready) return true;
+            if (s.Ready) return true; Pace.Begin();
             if (s.Root == null)
             {
-                s.Root = new GameObject(s.Name).transform; s.Root.gameObject.SetActive(false);
+                s.Root = new GameObject(s.Name).transform; s.Root.gameObject.SetActive(false); s.Made = 0;
                 s.Solids.Clear(); s.Parking.Clear(); s.Roofs.Clear(); s.Map.Clear(); s.Pins.Clear(); s.Fronts.Clear(); s.Swaps.Clear(); s.Ticks.Clear(); s.Seats.Clear();
             }
+            if (s.Made == 0)
+            {
             var was = Into(s); bool more; seating = s.Seats;
             // Made with the parcel already in place, so what it asks for as its parent is the parcel, not the town.
             try { s.Steps ??= InTurn(s.Make(this)); more = s.Steps.MoveNext(); } finally { Back(was); seating = null; }
             if (more) return false;
-            s.Steps = null; Reach.Sort(s.Root, false);
+            s.Steps = null; s.Made = 1; if (Pace.Long) return false;
+            }
+            // Whole: sorted by size, then shown, each in a frame of its own if need be.
+            if (s.Made == 1) { Reach.Sort(s.Root, false); s.Made = 2; if (Pace.Long) return false; }
             s.Root.SetPositionAndRotation(s.At, s.Turn);
             foreach (CityFronts f in s.Fronts) { f.Area = s.W(f.Area); cityFronts.Add(f); }
             s.Ready = true; s.Root.gameObject.SetActive(true); Meadow.Learn(s.Root, true); s.Shown?.Invoke(s, true);
@@ -73,10 +78,11 @@ namespace PocketPet
         }
 
         /// Steps inside steps, one at a time.
+        public static IEnumerator StepTop;      // the routine that ran last (tests)
         static IEnumerator InTurn(IEnumerator e)
         {
             var stack = new Stack<IEnumerator>(); stack.Push(e);
-            while (stack.Count > 0) { var top = stack.Peek(); if (!top.MoveNext()) { stack.Pop(); continue; } if (top.Current is IEnumerator inner) stack.Push(inner); else yield return null; }
+            while (stack.Count > 0) { var top = StepTop = stack.Peek(); if (!top.MoveNext()) { stack.Pop(); continue; } if (top.Current is IEnumerator inner) stack.Push(inner); else yield return null; }
         }
 
         public void ParcelDown(Parcel s)
@@ -96,8 +102,8 @@ namespace PocketPet
         IEnumerator CloseFrontsSteps(CityFronts f, Kit shell, Kit lit, string name)
         {
             var steps = shell.BuildSteps(root, name, true, true); while (steps.MoveNext()) yield return null;
-            var go = shell.Built; f.Far = f.FarKit.Build(go.transform, "Shop windows from afar", false, true); yield return null;
-            foreach (var r in f.Glow.Build(go.transform, "Window light", false, true).GetComponentsInChildren<Renderer>()) { r.receiveShadows = false; r.enabled = false; r.gameObject.layer = 22; LampGlows.Add(r); }
+            var go = shell.Built; steps = f.FarKit.BuildSteps(go.transform, "Shop windows from afar", false, true); while (steps.MoveNext()) yield return null; f.Far = f.FarKit.Built; yield return null;
+            steps = f.Glow.BuildSteps(go.transform, "Window light", false, true); while (steps.MoveNext()) yield return null; foreach (var r in f.Glow.Built.GetComponentsInChildren<Renderer>()) { r.receiveShadows = false; r.enabled = false; r.gameObject.layer = 22; LampGlows.Add(r); }
             if (lit != null) LitAfterDark(lit, go.transform, name + " lights");
         }
     }

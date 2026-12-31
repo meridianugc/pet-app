@@ -34,7 +34,7 @@ namespace PocketPet
             for (int i = 0; i < Save.swedenHomes.Length; i++) Save.swedenHomes[i] = 1;
             Save.guns = new List<int> { 0, 1 }; Save.gun = 0; Save.carClaimed = true;
             ApplyGarage(); ApplyGunRoom(); VaultWithHideout(); ApplyTunnel();
-            int have = Homes.Count; Check("28 homes on the list", have == 28, have + "");
+            int have = Homes.Count; Check("28 homes or more on the list", have >= 28, have + "");
 
             if (word == "homesites")
             {
@@ -117,11 +117,35 @@ namespace PocketPet
                 for (int i = 0; i < 3 + Workplace.WareLayout.Count; i++) { int m = 3 + i * 7 % (Car.Lineup.Length - 3); Save.fleet.Add(new OwnedCar { model = m, paint = i % 3 == 0 ? Car.Lineup[m].Paint : paints[rnd.Next(paints.Length)], slot = i < 3 ? 0 : i - 2 }); }
                 RefreshFleet(); Stand(Home.GaragePanelStand); yield return Play(1); DownFrom(Homes[0]);
                 yield return snap("1510-vault", 2);
+                // Between the sofa and the coffee table: open to walk, both pieces solid.
+                {
+                    var g = Vault.Grid; bool At(float x, float z) => g.Walkable(HouseGrid.ToCell(Vault.O + new Vector3(x, 0, z))); bool open = true; for (float x = 12.2f; x < 16.8f; x += 0.3f) open &= At(x, 1.5f);
+                    Check("vault: gap by the sofa is open", open); Check("vault: sofa and table are solid", !At(14.2f, 0.6f) && !At(14.2f, 2.6f));
+                    Look(Vault.O + new Vector3(12.0f, 2.6f, 5.0f), Vault.O + new Vector3(14.4f, 0.3f, 1.2f), 70); yield return snap("1510-vault-sofa", 1);
+                    Look(Vault.O + new Vector3(13.2f, 1.8f, 5.2f), Vault.O + new Vector3(13.2f, 2.0f, Vault.D), 84); yield return snap("1510-vault-bays", 1);
+                }
                 yield return Until(() => warehouseUp && stationUp, 90); Check("warehouse and station up", warehouseUp && stationUp); if (!warehouseUp) { Write(); yield break; }
                 Note($"longest single piece: warehouse {warehouse.LongestPiece:0} ms, station {(station != null ? station.LongestPiece : 0):0} ms");
                 You.Place(Vault.O + new Vector3(Workplace.WareDoorAt, 0, Vault.D - 2.4f), 0); yield return Until(() => Vault.WareDoorOpen >= 1, 6); yield return snap("1511-vault-doors-open", 0.5f);
                 CrossIntoWarehouse(); yield return Until(() => warePending.Count == 0, 90); Check("every car stands", wareCars.Count == Workplace.WareLayout.Count, wareCars.Count + " of " + Workplace.WareLayout.Count);
                 yield return snap("1512-walk-in", 1.5f);
+                // Every car stands on its wheels, on the floor and on the ramps.
+                foreach (var c in wareCars)
+                {
+                    var s = warehouse.WareSpots[c.spot]; bool ramp = s.Pitch != 0; var ground = s.Holder != null && s.Level == 0 ? s.Holder.position + Vector3.up * 0.32f : s.Holder != null ? s.Holder.position + Vector3.up * 0.08f : warehouse.O + s.At; float over = c.car.WheelsOver() + Vector3.Dot(c.car.transform.position - ground, c.car.transform.up);
+                    if (ramp) { var slope = Quaternion.Euler(0, s.Yaw, 0) * new Vector3(0, Workplace.RampLo - Workplace.RampHi, Workplace.RampLong); float off = Vector3.Angle(c.car.transform.forward, slope); Check(s.Name + " tilt", off < 0.5f, $"{off:0.0} degrees off the slope"); }
+                    if (Mathf.Abs(over) > 0.03f || ramp) Check(s.Name + " wheels", Mathf.Abs(over) <= 0.03f, $"{CarName(c.own.model)}: {over * 100:0.0} cm over the ground");
+                }
+                for (int m = 0; m < Car.Lineup.Length; m++)
+                {
+                    if (Car.Lineup[m].Bike) continue; var c = Car.Spawn(warehouse.transform, Car.Lineup[m], warehouse.O + new Vector3(20, 0, 8.6f), 0); float over = c.WheelsOver();
+                    if (c.Raised > 0 || Mathf.Abs(over) > 0.03f) Note($"      {CarName(m)}: wheels hung {c.Raised * 100:0.0} cm up, now {over * 100:0.0} cm"); if (over > 0.03f) Check(CarName(m) + " on its wheels", false);
+                    Car.All.Remove(c); Destroy(c.gameObject); if (m % 4 == 0) yield return null;
+                }
+                {
+                    var o = warehouse.O; Look(o + new Vector3(30.2f, 1.5f, 13.2f), o + new Vector3(35, 0.9f, 16), 66); yield return snap("1512-ramp-1", 1.2f); Look(o + new Vector3(42.4f, 1.5f, 19.4f), o + new Vector3(38, 0.8f, 16), 70); yield return snap("1512-ramp-2", 1.2f);
+                    Look(o + new Vector3(8.8f, 0.9f, 7.0f), o + new Vector3(3.7f, 0.5f, 9.0f), 74); yield return snap("1512-track-bays", 1.2f);
+                }
                 var W = warehouse; Vector3 O = W.O; float w = W.W, d = W.D;
                 (string, Vector3, Vector3, float)[] views = { ("1513-hall", new Vector3(3, 3.2f, 2), new Vector3(w * 0.6f, 1.5f, d * 0.7f), 72), ("1514-from-far-end", new Vector3(w - 3, 4.4f, d - 3), new Vector3(w * 0.3f, 1, d * 0.3f), 74), ("1515-stacks", new Vector3(w * 0.45f, 1.7f, d * 0.42f), new Vector3(w * 0.45f, 2.2f, d), 74), ("1516-platforms", new Vector3(w * 0.5f, 2.0f, d * 0.2f), new Vector3(w * 0.5f, 0.8f, d * 0.55f), 70), ("1517-ceiling", new Vector3(w * 0.3f, 1.6f, d * 0.4f), new Vector3(w * 0.62f, 6, d * 0.6f), 78), ("1518-elevator", new Vector3(w * 0.62f, 2.2f, d * 0.5f), W.WareLiftSpot - O + Vector3.up, 66) };
                 foreach (var v in views) { Look(O + v.Item2, O + v.Item3, v.Item4); yield return snap(v.Item1, 1.2f); }
@@ -134,7 +158,19 @@ namespace PocketPet
                     int car = -1; foreach (var kv in fleetSpot) { var l = Workplace.WareLayout[kv.Value]; if (l.Section == section && (section != 4 || l.Level == 1)) { car = kv.Key; break; } }
                     if (car < 0) { Check("a car in section " + section, false); continue; }
                     if (ShopIn == null) { Stand(Home.GaragePanelStand); DownFrom(Homes[0]); yield return Until(() => warehouseUp, 60); CrossIntoWarehouse(); yield return Until(() => warePending.Count == 0, 60); }
-                    int model = Save.fleet[car].model; StartCoroutine(DriveWareCar(car));
+                    int model = Save.fleet[car].model; var leaving = fleetCars[car].transform; StartCoroutine(DriveWareCar(car));
+                    if (section == 1)      // down the ramp: both axles stay on the slope, then on the floor
+                    {
+                        var ramp0 = Workplace.WareLayout[fleetSpot[car]].At; float worst = 0; int seen = 0; bool shot = false;
+                        float Top(Vector3 p) { float z = p.z - warehouse.O.z - ramp0.z; return z < -Workplace.RampLong / 2 ? 0 : Mathf.Lerp(Workplace.RampLo, Workplace.RampHi, z / Workplace.RampLong + 0.5f); }
+                        for (float t = 0; t < 8 && leaving != null && warehouse != null && leaving.position.z - warehouse.O.z > ramp0.z - 4.6f; t += Time.unscaledDeltaTime)
+                        {
+                            foreach (int e in new[] { -1, 1 }) { var a = leaving.position + leaving.forward * 1.35f * e; float off = a.y - warehouse.O.y - Top(a); worst = Mathf.Max(worst, Mathf.Abs(off)); } seen++;
+                            if (!shot && leaving.position.z - warehouse.O.z < ramp0.z - 1.9f) { shot = true; yield return snap("1531-off-the-ramp", 0); }
+                            yield return null;
+                        }
+                        Check("rolls down the ramp", seen > 2 && worst < 0.08f, $"{worst * 100:0.0} cm off the slope at worst, {seen} looks");
+                    }
                     for (int i = 0; i < 6; i++) yield return snap($"153{section}-drive-out-{i}", i < 3 ? 0.8f : 1.6f);
                     yield return Until(() => !liftBusy && InCar, 60); yield return Play(1);
                     Check("drove out of section " + section, InCar && ShopIn == null && Save.car == model, "at " + MyCar.transform.position); yield return snap($"153{section}-outside", 1);

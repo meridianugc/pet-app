@@ -5,7 +5,7 @@ PASS  the phone rings  ()
 PASS  back at the checkpoint  (hp 100, 0 m off)
 PASS  you can stand at the map  ((1529.6, 0.0, 4206.6))
 PASS  you can stand at the down  ((1501.1, 0.0, 4202.2))
-      part 2 done in 38 s
+      part 2 done in 37 s
       part 3 done in 13 s
       picked 1
 PASS  High Lonesome can be played through  (medals 14, 1 sent back, 76 s, 13 pictures)

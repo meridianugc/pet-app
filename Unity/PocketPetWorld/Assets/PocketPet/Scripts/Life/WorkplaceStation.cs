@@ -196,7 +196,7 @@ namespace PocketPet
             foreach (int e in new[] { -1, 1 }) { k.Box(dark, V(0.03f, StationDoorH / 2, e * (hw + 0.08f)), V(0.3f, StationDoorH, 0.16f)); k.Box(cyan, V(0.19f, StationDoorH / 2, e * (hw + 0.08f)), V(0.02f, StationDoorH - 0.2f, 0.04f)); k.Box(dark, V(-0.5f, StationDoorH / 2, e * (hw + 0.1f)), V(0.9f, StationDoorH, 0.2f)); }
             k.Box(dark, V(-0.4f, StationDoorH + 0.1f, 0), V(1.2f, 0.2f, StationDoorW + 0.4f), 0, 0.5f, true, true); k.Box(dark, V(-0.5f, -0.05f, 0), V(1.1f, 0.1f, StationDoorW)); k.Build(g.transform, "Frame", true, true);
             StationLeaf = new GameObject("Leaf").transform; StationLeaf.SetParent(g.transform, false); var d = new Kit(); d.Box(steel, V(0, StationDoorH / 2, 0), V(0.08f, StationDoorH, StationDoorW)); for (int r = 0; r < 4; r++) d.Box(dark, V(0.045f, 0.35f + r * 0.55f, 0), V(0.02f, 0.04f, StationDoorW - 0.2f)); d.Box(cyan, V(0.05f, 1.3f, 0), V(0.02f, 0.5f, 0.08f)); d.Build(StationLeaf, "Leaf", true, true);
-            Town.Sign(P(0.05f, StationDoorH + 0.4f, StationDoorAt), 90, "TUNNEL LINE", "#1F5C73", 1.7f, 0.3f, root);
+            Town.Sign(P(0.1f, StationDoorH + 0.4f, StationDoorAt), 90, "TUNNEL LINE", "#1F5C73", 1.7f, 0.3f, root);
             var box = g.AddComponent<BoxCollider>(); box.center = V(0.05f, 1.2f, 0); box.size = V(0.5f, 2.4f, StationDoorW);
             VaultStationDoor = MakeThing(g, "stationdoor", "Tunnel station", V(1.4f, 0, StationDoorAt), 270);
         }

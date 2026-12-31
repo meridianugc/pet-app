@@ -44,7 +44,7 @@ namespace PocketPet
             for (int i = 0; i < l.Ways.Count; i++)
                 for (int j = i + 1; j < l.Ways.Count; j++)
                 {
-                    var a = l.Ways[i]; var b = l.Ways[j]; const float pad = 8; if (a.High || b.High) continue;
+                    var a = l.Ways[i]; var b = l.Ways[j]; const float pad = 12; if (a.High || b.High) continue;      // a side street ends at the edge of a wide road, 11 m from its middle
                     if (a.Box.xMin > b.Box.xMax + pad || a.Box.xMax < b.Box.xMin - pad || a.Box.yMin > b.Box.yMax + pad || a.Box.yMax < b.Box.yMin - pad) continue;
                     void Join(float sa, float sb, Vector2 at)
                     {

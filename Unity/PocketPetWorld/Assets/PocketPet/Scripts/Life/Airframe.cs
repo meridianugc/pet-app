@@ -237,6 +237,19 @@ namespace PocketPet
         }
 
         /// The same plane standing at a gate or taxiing by: about a tenth of the triangles, drawn in a handful of calls.
+        /// The same without lamps, in a few steps, for one that goes up while you're around.
+        public static System.Collections.IEnumerator ParkedSteps(Transform on, string name, AirSpec spec, Jet.Livery livery)
+        {
+            var a = new Airframe(spec, livery); a.Root = new GameObject(name).transform; a.Root.SetParent(on, false); a.Root.localRotation = Quaternion.Euler(-spec.Sit, 0, 0); var k = NewKit();
+            for (int part = 0; part < 4; part++)
+            {
+                coarse = true; host = k;
+                try { if (part == 0) { a.Colors(); a.Body(k); } else if (part == 1) { a.Doors(k); a.Windscreen(k); a.Fairing(k); } else if (part == 2) { a.Wings(k); a.Tail(k); } else { a.Engines(k); a.Scars(k); a.Gear(); } } finally { coarse = false; host = null; }
+                yield return null;
+            }
+            var steps = k.BuildSteps(a.Root, "Airframe", true, true); while (steps.MoveNext()) yield return null; a.Titles();
+        }
+
         public static Transform Parked(Transform on, string name, Vector3 at, float yaw, AirSpec spec, Jet.Livery livery, bool lamps = false, bool legs = false)
         {
             var a = new Airframe(spec, livery); a.Root = new GameObject(name).transform; a.Root.SetParent(on, false); a.Root.localPosition = at; a.Root.localRotation = Quaternion.Euler(-spec.Sit, yaw, 0);

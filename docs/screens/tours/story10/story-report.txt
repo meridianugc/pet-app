@@ -1,0 +1,21 @@
+PASS  the story wants to go on  (ready True, free True)
+---- 21. Room at the Top
+PASS  the phone rings  ()
+      part 1 done in 36 s
+PASS  Room at the Top can be played through  (medals 15, 0 sent back, 51 s, 4 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+---- 22. Three Keys
+PASS  the phone rings  ()
+      picked 1
+PASS  you can stand at the prize  ((9995.1, 18.0, -14079.4))
+      picked 2
+PASS  they drive for their life  (282 m in 14 s)
+PASS  you can stand at the prize  ((9730.0, 18.0, -14590.0))
+      part 1 done in 48 s
+PASS  Three Keys can be played through  (medals 15, 0 sent back, 65 s, 12 pictures)
+PASS  nothing of yours is touched  ($600 and $48000)
+PASS  a finished one can be played again  ()
+PASS  and put down again  ()
+PASS  no leftovers  ()
+PASS  no errors  (0)
+ALL GOOD

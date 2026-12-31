@@ -89,6 +89,7 @@ namespace PocketPet
             yield return Curtain(1, 0.4f);
             bool ownWay = frontLand != null; HomeFromKarsa(); bool home = !ownWay && HomeDue && !Shooting || homeTest; if (home) { yield return null; HomeAtLast(); }
             yield return null; yield return null;
+            yield return TownBack();
             yield return Curtain(0, 0.8f);
             contractBusy = false; if (home) StartCoroutine(HomeScene());
         }

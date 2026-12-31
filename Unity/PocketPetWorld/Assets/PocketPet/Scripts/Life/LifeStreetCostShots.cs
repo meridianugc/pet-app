@@ -18,6 +18,29 @@ namespace PocketPet
         [System.Runtime.InteropServices.DllImport("libc")] static extern IntPtr fopen(string path, string mode);
         [System.Runtime.InteropServices.DllImport("libc")] static extern int fclose(IntPtr file);
 
+        [System.Runtime.InteropServices.DllImport("libc")] static extern int mallopt(int what, int value);
+
+        /// What this Linux computer holds for the game, by kind: the C library's heap, other plain memory by the size of its pieces,
+        /// code made while running, files.
+        static string HeldKinds()
+        {
+            var sum = new SortedDictionary<string, (long kb, int n)>(); string kind = "";
+            try
+            {
+                foreach (var l in System.IO.File.ReadLines("/proc/self/smaps"))
+                {
+                    int dash = l.IndexOf('-'), gap = l.IndexOf(' '); if (dash > 0 && dash < gap && !l.StartsWith("VmFlags"))
+                    {
+                        var w = l.Split(new[] { ' ' }, 6, StringSplitOptions.RemoveEmptyEntries); long size = (Convert.ToInt64(l.Substring(dash + 1, gap - dash - 1), 16) - Convert.ToInt64(l.Substring(0, dash), 16)) >> 20; string path = w.Length > 5 ? w[5].Trim() : "";
+                        kind = path == "[heap]" ? "heap" : path.StartsWith("[stack") ? "stack" : path != "" ? path.Contains("memfd") || path.StartsWith("/dev") ? "shared " + System.Text.RegularExpressions.Regex.Replace(path, "[0-9]+", "") : "files" : w[1].Contains("x") ? "made code" : size < 1 ? "plain under 1 MB" : size < 8 ? "plain 1 to 8 MB" : size < 60 ? "plain 8 to 60 MB" : size < 70 ? "plain of 64 MB" : "plain over 70 MB"; continue;
+                    }
+                    if (l.StartsWith("Rss:")) { long kb = long.Parse(System.Text.RegularExpressions.Regex.Match(l, "[0-9]+").Value); sum.TryGetValue(kind, out var was); sum[kind] = (was.kb + kb, was.n + 1); }
+                }
+            }
+            catch (Exception e) { return e.GetType().Name; }
+            var parts = new List<string>(); foreach (var k in sum) if (k.Value.kb > 2048) parts.Add(k.Key + " " + (k.Value.kb >> 10) + " MB in " + k.Value.n); return string.Join(", ", parts);
+        }
+
         /// The C library's memory books in one line (only on the Linux test computers).
         static string Books(string folder)
         {

@@ -207,7 +207,7 @@ namespace PocketPet
             Hud.OpenStory("automobile", "Your first car!", new Vector2(900, 520), out var body);
             var text = Ui.Label("Note", body, "Aunt June finally retired her trusty " + MyCar.Spec.Full + " and left it in your driveway with a big red bow.\n\nTank's about two-thirds full. Main Street, Downtown and Auto Row are waiting.", 26, Color.white, false, TextAnchor.UpperLeft);
             Ui.Stretch(text.rectTransform, 0, 0, 0, 96);
-            var go = Hud.Pill(body, "Let's drive", Hud.Mint, Hud.Ink, 28, () => { Hud.CloseModal(); You.Enqueue(carThing, carThing.Get("Drive")); });
+            var go = Hud.Pill(body, "Let's drive", Hud.Mint, Hud.Ink, 28, () => { Hud.CloseModal(); You.Use(carThing, carThing.Get("Drive")); });
             Ui.Place((RectTransform)go.transform, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, new Vector2(280, 74));
         }
 
