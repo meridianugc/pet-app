@@ -1,24 +1,24 @@
-land and horizon: 15.4 s, 2069 MB held
-2440-reunion-tower: draws 177, triangles 124564, 1953 MB held, 346 pieces up (13.4 s)
-2441-west-end: draws 3136, triangles 1309034, 2009 MB held, 380 pieces up (3.3 s)
-2442-main-st-dallas: draws 2060, triangles 863257, 1995 MB held, 408 pieces up (2.9 s)
-2443-emerald-up: draws 229, triangles 374077, 1952 MB held, 409 pieces up (0.0 s)
-2444-prism: draws 318, triangles 402667, 1976 MB held, 404 pieces up (1.9 s)
-2445-prism-pools: draws 1786, triangles 895419, 1986 MB held, 402 pieces up (0.0 s)
-2446-eyeball: draws 1940, triangles 984479, 2000 MB held, 406 pieces up (2.7 s)
-2447-woodall-park: draws 2087, triangles 1011825, 2030 MB held, 395 pieces up (0.9 s)
-2448-uptown: draws 2788, triangles 1463185, 2061 MB held, 413 pieces up (0.9 s)
-2449-deep-ellum: draws 1988, triangles 849843, 2086 MB held, 356 pieces up (0.8 s)
-2450-fair-gate: draws 225, triangles 109627, 2033 MB held, 325 pieces up (0.2 s)
-2451-midway: draws 209, triangles 108882, 2001 MB held, 320 pieces up (0.0 s)
-2452-cowboy: draws 3195, triangles 938341, 2013 MB held, 299 pieces up (0.0 s)
-2453-fair-wheel: draws 258, triangles 142227, 1998 MB held, 289 pieces up (0.0 s)
-2454-dallas-skyline: draws 1306, triangles 314657, 1975 MB held, 324 pieces up (8.8 s)
-2455-dallas-above: draws 1651, triangles 425974, 1980 MB held, 344 pieces up (4.8 s)
-2456-dallas-night: draws 1443, triangles 383171, 1966 MB held, 345 pieces up (2.7 s)
-2457-main-st-night: draws 2212, triangles 886027, 2015 MB held, 403 pieces up (10.3 s)
-2458-fair-dusk: draws 237, triangles 143959, 2011 MB held, 305 pieces up (3.3 s)
-2459-texas-from-above: draws 1443, triangles 333019, 2011 MB held, 269 pieces up (2.4 s)
+land and horizon: 6.7 s, 2264 MB held
+2440-reunion-tower: draws 241, triangles 236460, 2295 MB held, 268 pieces up (3.3 s)
+2441-west-end: draws 2450, triangles 1548972, 2369 MB held, 323 pieces up (0.9 s)
+2442-main-st-dallas: draws 1631, triangles 1363883, 2405 MB held, 370 pieces up (1.2 s)
+2443-emerald-up: draws 393, triangles 536957, 2346 MB held, 372 pieces up (0.0 s)
+2444-prism: draws 474, triangles 475648, 2349 MB held, 393 pieces up (1.1 s)
+2445-prism-pools: draws 1942, triangles 1506867, 2464 MB held, 393 pieces up (0.0 s)
+2446-eyeball: draws 1870, triangles 1477731, 2428 MB held, 404 pieces up (2.1 s)
+2447-woodall-park: draws 2034, triangles 1363672, 2474 MB held, 405 pieces up (2.4 s)
+2448-uptown: draws 3554, triangles 2289178, 2598 MB held, 457 pieces up (2.4 s)
+2449-deep-ellum: draws 2141, triangles 1751893, 2534 MB held, 378 pieces up (2.2 s)
+2450-fair-gate: draws 1541, triangles 1497271, 2643 MB held, 319 pieces up (1.9 s)
+2451-midway: draws 760, triangles 893358, 2622 MB held, 307 pieces up (0.0 s)
+2452-cowboy: draws 3174, triangles 2014755, 2655 MB held, 272 pieces up (0.4 s)
+2453-fair-wheel: draws 686, triangles 975643, 2582 MB held, 260 pieces up (0.1 s)
+2454-dallas-skyline: draws 1125, triangles 637570, 2522 MB held, 231 pieces up (1.9 s)
+2455-dallas-above: draws 1196, triangles 694183, 2508 MB held, 251 pieces up (0.9 s)
+2456-dallas-night: draws 1285, triangles 683013, 2503 MB held, 251 pieces up (0.6 s)
+2457-main-st-night: draws 2382, triangles 1800241, 2497 MB held, 364 pieces up (2.6 s)
+2458-fair-dusk: draws 926, triangles 1156368, 2550 MB held, 256 pieces up (2.5 s)
+2459-texas-from-above: draws 942, triangles 747008, 2510 MB held, 135 pieces up (2.3 s)
 PASS  walk Main Street: 110 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
 PASS  walk through the fair: 88 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
 PASS  walk Deep Ellum: 110 m, 0 blocked steps, biggest step up or down 0.00 m, ends at height 18.0
@@ -28,6 +28,8 @@ PASS  map spot Eyeball Plaza
 PASS  map spot Woodall Park
 PASS  map spot Deep Ellum
 PASS  map spot State Fair of Texas
+PASS  map spot Pump & Go, Dallas
+PASS  map spot Pump & Go, Deep Ellum
 PASS  Pegasus Coffee: 13.4 square metres to walk in
 PASS  Lone Star Drugs: 14.3 square metres to walk in
 PASS  Big D Tacos: 5.7 square metres to walk in
@@ -36,10 +38,10 @@ PASS  Bluebonnet Bakery: 13.4 square metres to walk in
 PASS  Neiman Row: 15.7 square metres to walk in
 PASS  Main Street Hatters: 15.7 square metres to walk in
 PASS  Bunker Hill Books: 12.6 square metres to walk in
+PASS  Ellum Records: 12.6 square metres to walk in
+PASS  Trinity Cycles: 15.1 square metres to walk in
+PASS  Brisket Bros. BBQ: 5.7 square metres to walk in
 PASS  Good Ink Tattoo: 19.2 square metres to walk in
 PASS  Blind Lemon Guitars: 15.5 square metres to walk in
-PASS  Ellum Records: 12.6 square metres to walk in
-PASS  Brisket Bros. BBQ: 5.7 square metres to walk in
-PASS  Trinity Cycles: 15.1 square metres to walk in
-PASS  0 of 21370 shapes missing 
+PASS  0 of 32563 shapes missing 
 no errors
