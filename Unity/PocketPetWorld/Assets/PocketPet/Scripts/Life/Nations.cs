@@ -131,6 +131,13 @@ namespace PocketPet
                 Coffee = "Kavárna Orloj", Food = "Guláš & Knedlík", Bar = "Pivnice U Letadla", Duty = "Křišťál & Loutky", Lounge = "Vltava Lounge",
                 OutsideA = Jet.Koruna, OutsideB = Jet.Walzer,
             } },
+            new Port { Land = "krakow", Name = "Kraków Balice Airport", Code = "KRK", Style = new Workplace.AirStyle
+            {
+                Name = "KRAKÓW BALICE", Code = "KRK", Floor = "#B0A898", Accent = "#1F4E9E", Accent2 = "#C9A24A", Wall = "#F2EEE4",
+                Departures = "ODLOTY", Arrivals = "PRZYLOTY", Gates = "GATES", Security = "KONTROLA", Passport = "PASZPORTY", Baggage = "BAGAŻ", Exit = "WYJŚCIE",
+                Coffee = "Kawa Hejnał", Food = "Obwarzanki & Żurek", Bar = "Smok Bar", Duty = "Sól & Bursztyn", Lounge = "Wawel Lounge",
+                OutsideA = Jet.Bocian, OutsideB = Jet.Paprika,
+            } },
             new Port { Land = "warsaw", Name = "Warsaw Chopin Airport", Code = "WAW", Style = new Workplace.AirStyle
             {
                 Name = "LOTNISKO CHOPINA", Code = "WAW", Floor = "#A8A49C", Accent = "#C8102E", Accent2 = "#1F2F4E", Wall = "#F0F0EC",

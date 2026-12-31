@@ -138,6 +138,15 @@ namespace PocketPet
             new EuroHome { Key = "gaisberghof", Name = "Gaisberghof", Land = "salzburg", Where = "Salzburg, on top of the Gaisberg", What = "Farmhouse above the clouds", Price = 4700000, Style = "austrian", No = 5,
                 About = "In November the whole city drowns in fog and this place sits in the sun like an island. The farmer flew paragliders off the end of the meadow until his knees gave out.",
                 Buy = "Who feeds the cows?", Night = "A whole city of lights, far down...", Morning = "Servus! There's a sea of clouds, and you live on the beach.", Dish = "Make cheese dumplings", DishLine = "Old cheese, older bread, and a very hot pan.", Party = "Light a midsummer fire · $60", PartyLine = "Fires on every mountain, one after the other. Ours was the biggest." },
+            new EuroHome { Key = "trabka", Name = "Kamienica pod Trąbką", Land = "krakow", Where = "Kraków, on the Main Square", What = "Merchant's house under the trumpet", Price = 6200000, Style = "polish", No = 3,
+                About = "Vaults below, painted beams above, and every hour a man in the tower across the way plays you half a tune. The last owner spent forty years humming the end of it.",
+                Buy = "I can live with half a tune.", Night = "He plays to the four sides of the world, and stops...", Morning = "Dzień dobry! The flower ladies are arguing already.", Dish = "Bake a poppy seed roll", DishLine = "More poppy than roll. That's the rule.", Party = "Open the cellar · $60", PartyLine = "Two poets, one cabaret, no survivors." },
+            new EuroHome { Key = "halny", Name = "Willa Halny", Land = "krakow", Where = "The hills west of Kraków", What = "Log villa with a hot pool", Price = 7900000, Style = "polish", No = 4,
+                About = "Whole spruces, no nails, and a carved sun over every window. When the mountain wind blows, people here do things they can't explain. The house just creaks.",
+                Buy = "Let it blow.", Night = "The logs tick as they cool...", Morning = "Dzień dobry! There's a sheep on the porch.", Dish = "Fry smoked cheese with cranberries", DishLine = "It squeaks. That's how you know.", Party = "Call the highland band · $60", PartyLine = "Three fiddles and an axe dance. Nobody lost anything important." },
+            new EuroHome { Key = "skala", Name = "Zamek na Skale", Land = "krakow", Where = "Eagles' Nests, north-west of Kraków", What = "Renaissance castle on a white rock", Price = 21500000, Style = "polish", No = 5,
+                About = "Kings kept their prisoners here, and later a countess kept bees. Two floors of arcades round a yard full of swallows, and a cliff on every side but one.",
+                Buy = "I'll need a longer driveway.", Night = "Wind in the arcades, an owl in the tower...", Morning = "Dzień dobry! Fog in the valley, and you above it.", Dish = "Roast a duck with apples", DishLine = "The apples do most of the work.", Party = "Light the courtyard · $60", PartyLine = "A polonaise, two by two, all the way round the arcades." },
             new EuroHome { Key = "kamienica", Name = "Kamienica pod Bazyliszkiem", Land = "warsaw", Where = "Warsaw, on the Old Town Market", What = "Painted merchant's house with a deep cellar", Price = 5400000, Style = "polish", No = 0,
                 About = "In 1945 this house was a heap of bricks with a number on it. People carried it back up from paintings, one window at a time. The basilisk over the door is supposed to live in your cellar. Nobody's checked.",
                 Buy = "I'll check the cellar myself.", Night = "The trumpeter plays once, and the square goes quiet...", Morning = "Dzień dobry! A pigeon is eating your geraniums.", Dish = "Fold pierogi", DishLine = "Pinch them shut like you mean it.", Party = "Give a name day party · $60", PartyLine = "They sang 'a hundred years' eleven times." },
@@ -447,6 +456,11 @@ namespace PocketPet
             },
             ["poland"] = new Dictionary<string, Dish[]>
             {
+                ["obwarzanek"] = new[]
+                {
+                    new Dish { Name = "Ring of bread, poppy seeds", Cost = 2, Minutes = 4, Gain = 26, Too = 8, Sit = false, Line = "Boiled, then baked, since 1394. From a blue cart, by law.", Done = "Poppy seeds in your teeth. You've joined the city." },
+                    new Dish { Name = "Ring of bread with smoked cheese", Cost = 4, Minutes = 6, Gain = 40, Too = 12, Sit = false, Line = "The mountains, on a bagel that says it isn't one." },
+                },
                 ["pierogi"] = new[]
                 {
                     new Dish { Name = "Pierogi, potato and cheese, fried onion", Cost = 7, Minutes = 20, Gain = 64, Too = 20, Sit = true, Line = "Nine to a plate. Somebody's grandmother counted.", Done = "You ate nine. She'd have given you twelve." },
