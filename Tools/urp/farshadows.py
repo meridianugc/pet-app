@@ -19,7 +19,7 @@ swap("""        // Constants and Statics
 """, """        // Pocket Life: the far slices by turns
         private RTHandle m_TurnsTexture;
         private bool m_Turns;
-        private int m_Kept, m_Turn, m_LastFrame = -100, m_LastCount;
+        private int m_Kept, m_Turn, m_Settle, m_LastFrame = -100, m_LastCount;
         private float m_LastDistance;
         private Light m_LastLight;
         private readonly ShadowSliceData[] m_KeptSlices = new ShadowSliceData[k_MaxCascades];
@@ -44,12 +44,15 @@ swap("""        // Constants and Statics
             fresh |= !m_TurnsTexture.rt.IsCreated() || Time.frameCount - m_LastFrame > 4 || m_LastCount != m_ShadowCasterCascadesCount
                 || m_LastDistance != cameraData.maxShadowDistance || m_LastLight != light;
             m_LastFrame = Time.frameCount; m_LastCount = m_ShadowCasterCascadesCount; m_LastDistance = cameraData.maxShadowDistance; m_LastLight = light;
-            m_Turn ^= 1;
+            m_Turn ^= 1; if (fresh) m_Settle = 3; else if (m_Settle > 0) m_Settle--;
             for (int i = 2; i < m_ShadowCasterCascadesCount; ++i)
             {
                 Vector4 now = m_CascadeSplitDistances[i], was = m_KeptSpheres[i];
-                bool keep = !fresh && (i & 1) == m_Turn && Mathf.Abs(now.w - was.w) < 0.01f * now.w && (now - was).sqrMagnitude < 1.5f * 1.5f
+                bool near = Mathf.Abs(now.w - was.w) < 0.01f * now.w && (now - was).sqrMagnitude < 2.5f * 2.5f
                     && Vector3.Dot(m_CascadeSlices[i].viewMatrix.GetRow(2), m_KeptSlices[i].viewMatrix.GetRow(2)) > 0.99999f;
+                // After a jump the game itself takes a picture or two to show and hide what belongs there.
+                if ((i & 1) == m_Turn && !near) m_Settle = 3;
+                bool keep = m_Settle == 0 && (i & 1) == m_Turn && near;
                 if (keep) { m_Kept |= 1 << i; m_CascadeSlices[i] = m_KeptSlices[i]; m_CascadeSplitDistances[i] = was; }
                 else { m_KeptSlices[i] = m_CascadeSlices[i]; m_KeptSpheres[i] = now; }
             }

@@ -40,7 +40,7 @@ namespace PocketPet
                         {
                             double sum = 0; int far = 0; for (int i = 0; i < now.Length; i++) { int d = Mathf.Abs(now[i].r - full[i].r) + Mathf.Abs(now[i].g - full[i].g) + Mathf.Abs(now[i].b - full[i].b); sum += d / 3.0; if (d > 24) far++; }
                             float off = (float)(sum / now.Length); if (how == "full-again") again = off;
-                            bool turnsWork = how != "turns" || (move == "quick-turn" || move == "jump" || kept >= steps / 2), ok = turnsWork && off < again + 0.4f; if (!ok) bad++;
+                            bool turnsWork = how != "turns" || (move == "quick-turn" || move == "jump" || kept >= steps / 2 - 2), ok = turnsWork && off < again + 0.4f; if (!ok) bad++;
                             report += $"{view} {move} {how}: {off:0.00} of 255 from full, {far * 100.0 / now.Length:0.00}% of dots over 8 off, a slice kept in {kept:0} of {steps + 1}, {ms:0} ms a picture{(how == "turns" ? ok ? " PASS" : " FAIL" : "")}\n";
                         }
                         if (how != "full-again") yield return snap(shot + "-" + view + "-" + move + "-" + how, 1);
