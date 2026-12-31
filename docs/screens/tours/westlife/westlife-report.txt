@@ -1,90 +1,52 @@
-land and horizon: 4.9 s, 2254 MB held
-ERROR [PocketPet] No parked car bl-bronco-parkdot  @ 
-3200-ranch-gate: draws 715, triangles 1064227, 2421 MB held, 221 pieces up (3.4 s)
-ERROR [PocketPet] No parked car bl-bronco-park  @ 
-ERROR [PocketPet] No parked car bl-willys-parkdot  @ 
-3201-ranch-house: draws 928, triangles 1149632, 2314 MB held, 230 pieces up (0.3 s)
-ERROR [PocketPet] No parked car bl-bronco-parkfar  @ 
-3202-ranch-cookout: draws 724, triangles 1125579, 2262 MB held, 234 pieces up (0.0 s)
-3203-ranch-garden: draws 794, triangles 1463883, 2276 MB held, 238 pieces up (0.0 s)
-3204-ranch-arena: draws 747, triangles 1013438, 2171 MB held, 243 pieces up (0.4 s)
-3205-ranch-bleachers: draws 1622, triangles 1275442, 2225 MB held, 243 pieces up (0.2 s)
-ERROR [PocketPet] No parked car bl-willys-parkfar  @ 
-3206-ranch-bunkhouse: draws 710, triangles 1042499, 2209 MB held, 249 pieces up (0.3 s)
-3207-ranch-pens: draws 739, triangles 1030791, 2198 MB held, 256 pieces up (0.3 s)
-3208-ranch-above: draws 1061, triangles 1084995, 2247 MB held, 240 pieces up (0.5 s)
-3210-oil-tanks: draws 1155, triangles 1120527, 2208 MB held, 244 pieces up (0.9 s)
-3211-oil-yard: draws 1221, triangles 1174624, 2232 MB held, 268 pieces up (0.5 s)
-3212-lease-road: draws 842, triangles 1018230, 2226 MB held, 226 pieces up (0.8 s)
-3213-oil-flare: draws 922, triangles 1149461, 2234 MB held, 247 pieces up (0.7 s), nobody could stand here
-3214-oil-above: draws 1070, triangles 1103989, 2247 MB held, 249 pieces up (0.2 s)
-3220-field-gate: draws 997, triangles 1201869, 2306 MB held, 280 pieces up (1.7 s)
-3221-field-track: draws 889, triangles 1085203, 2289 MB held, 284 pieces up (0.3 s)
-3222-field-stand: draws 1440, triangles 1051068, 2327 MB held, 290 pieces up (0.3 s)
-3223-field-snacks: draws 939, triangles 1173137, 2320 MB held, 290 pieces up (0.0 s)
-3224-field-buses: draws 898, triangles 1179152, 2342 MB held, 291 pieces up (0.1 s)
-3225-field-above: draws 1071, triangles 973166, 2301 MB held, 289 pieces up (0.0 s)
-3230-lake-gate: draws 904, triangles 809391, 2294 MB held, 253 pieces up (0.6 s)
-3231-lake-camp: draws 916, triangles 786678, 2304 MB held, 259 pieces up (0.1 s)
-3232-lake-ramp: draws 879, triangles 737082, 2296 MB held, 262 pieces up (0.1 s)
-3233-lake-shore: draws 1309, triangles 1041225, 2296 MB held, 264 pieces up (0.0 s)
-3234-lake-dock: draws 851, triangles 541584, 2265 MB held, 266 pieces up (0.0 s)
-3240-cow-camp: draws 946, triangles 1094375, 2302 MB held, 259 pieces up (1.5 s)
-3270-lift-0: draws 914, triangles 1225806, 2288 MB held, 291 pieces up (2.1 s)
-3271-lift-1: draws 850, triangles 1208110, 2278 MB held, 315 pieces up (0.4 s)
-3272-lift-2: draws 777, triangles 1280918, 2259 MB held, 301 pieces up (1.3 s)
-3273-lift-3: draws 1164, triangles 1242927, 2345 MB held, 338 pieces up (2.3 s)
-3274-lift-4: draws 1088, triangles 1069691, 2331 MB held, 353 pieces up (0.2 s)
-3275-lift-5: draws 1229, triangles 1513527, 2329 MB held, 330 pieces up (1.3 s)
-3276-lift-6: draws 1170, triangles 1539410, 2322 MB held, 326 pieces up (0.4 s)
-3277-run: draws 1075, triangles 1032832, 2311 MB held, 336 pieces up (1.2 s)
-3280-winter-home: draws 1805, triangles 1244357, 2357 MB held, 331 pieces up (2.5 s)
-3281-winter-home: draws 2383, triangles 1875852, 2391 MB held, 354 pieces up (0.4 s)
-3282-winter-home: draws 2526, triangles 1680446, 2418 MB held, 356 pieces up (0.0 s)
-3283-winter-home: draws 2371, triangles 1951027, 2440 MB held, 359 pieces up (0.1 s)
-3284-winter-home: draws 1791, triangles 1118592, 2339 MB held, 362 pieces up (0.0 s)
-ERROR [PocketPet] No parked car bl-willys-park  @ 
-ERROR [PocketPet] No parked car bl-chevelle-parkdot  @ 
-ERROR [PocketPet] No parked car bl-comet-parkdot  @ 
-ERROR [PocketPet] No parked car bl-woody-parkdot  @ 
-3250-desert-0: draws 1222, triangles 681543, 2266 MB held, 303 pieces up (1.5 s)
-3251-desert-1: draws 1104, triangles 797683, 2278 MB held, 269 pieces up (0.4 s)
-3252-desert-2: draws 1041, triangles 762046, 2279 MB held, 236 pieces up (0.4 s)
-ERROR [PocketPet] No parked car bl-chevelle-park  @ 
-ERROR [PocketPet] No parked car bl-comet-park  @ 
-ERROR [PocketPet] No parked car bl-woody-park  @ 
-3253-desert-3: draws 1233, triangles 750193, 2308 MB held, 351 pieces up (0.9 s)
-3254-desert-4: draws 923, triangles 702747, 2305 MB held, 305 pieces up (0.3 s)
-3255-desert-5: draws 1066, triangles 827229, 2278 MB held, 262 pieces up (0.4 s)
-3256-desert-6: draws 940, triangles 626839, 2275 MB held, 263 pieces up (1.1 s)
-ERROR [PocketPet] No parked car bl-continental-park  @ 
-3257-desert-7: draws 1225, triangles 938268, 2255 MB held, 316 pieces up (0.4 s)
-ERROR [PocketPet] No parked car bl-supra-parkfar  @ 
-ERROR [PocketPet] No parked car bl-camaro-parkfar  @ 
-ERROR [PocketPet] No parked car bl-chevelle-parkfar  @ 
-3260-speed-week: draws 955, triangles 771537, 2225 MB held, 148 pieces up (0.5 s)
-ERROR [PocketPet] No parked car bl-supra-park  @ 
-ERROR [PocketPet] No parked car bl-camaro-park  @ 
-3261-streamliner: draws 749, triangles 516606, 2220 MB held, 149 pieces up (0.0 s)
-ERROR [PocketPet] No parked car bl-continental-parkdot  @ 
-3262-desert-above: draws 1043, triangles 602653, 2269 MB held, 307 pieces up (1.2 s)
-ERROR x1  [PocketPet] No parked car bl-bronco-parkdot  @ 
-ERROR x1  [PocketPet] No parked car bl-bronco-park  @ 
-ERROR x1  [PocketPet] No parked car bl-willys-parkdot  @ 
-ERROR x1  [PocketPet] No parked car bl-bronco-parkfar  @ 
-ERROR x2  [PocketPet] No parked car bl-willys-parkfar  @ 
-ERROR x2  [PocketPet] No parked car bl-willys-park  @ 
-ERROR x1  [PocketPet] No parked car bl-chevelle-parkdot  @ 
-ERROR x1  [PocketPet] No parked car bl-comet-parkdot  @ 
-ERROR x1  [PocketPet] No parked car bl-woody-parkdot  @ 
-ERROR x2  [PocketPet] No parked car bl-chevelle-park  @ 
-ERROR x1  [PocketPet] No parked car bl-comet-park  @ 
-ERROR x1  [PocketPet] No parked car bl-woody-park  @ 
-ERROR x1  [PocketPet] No parked car bl-continental-park  @ 
-ERROR x1  [PocketPet] No parked car bl-supra-parkfar  @ 
-ERROR x1  [PocketPet] No parked car bl-camaro-parkfar  @ 
-ERROR x1  [PocketPet] No parked car bl-chevelle-parkfar  @ 
-ERROR x1  [PocketPet] No parked car bl-supra-park  @ 
-ERROR x1  [PocketPet] No parked car bl-camaro-park  @ 
-ERROR x1  [PocketPet] No parked car bl-continental-parkdot  @ 
-19 kinds of error
+land and horizon: 12.7 s, 2289 MB held
+3200-ranch-gate: draws 707, triangles 1211225, 2429 MB held, 221 pieces up (4.8 s)
+3201-ranch-house: draws 1022, triangles 1208331, 2330 MB held, 230 pieces up (0.6 s)
+3202-ranch-cookout: draws 853, triangles 1259799, 2262 MB held, 234 pieces up (0.0 s)
+3203-ranch-garden: draws 834, triangles 1564996, 2238 MB held, 238 pieces up (0.0 s)
+3204-ranch-arena: draws 816, triangles 1157634, 2237 MB held, 243 pieces up (0.6 s)
+3205-ranch-bleachers: draws 1568, triangles 1335409, 2261 MB held, 243 pieces up (0.4 s)
+3206-ranch-bunkhouse: draws 744, triangles 1062683, 2262 MB held, 249 pieces up (0.5 s)
+3207-ranch-pens: draws 755, triangles 1113628, 2245 MB held, 256 pieces up (0.5 s)
+3208-ranch-above: draws 995, triangles 1116433, 2289 MB held, 240 pieces up (0.8 s)
+3210-oil-tanks: draws 1114, triangles 1118152, 2258 MB held, 244 pieces up (1.3 s)
+3211-oil-yard: draws 1177, triangles 1159542, 2278 MB held, 268 pieces up (0.7 s)
+3212-lease-road: draws 885, triangles 1186285, 2241 MB held, 226 pieces up (1.3 s)
+3213-oil-flare: draws 880, triangles 1178517, 2261 MB held, 247 pieces up (1.0 s), nobody could stand here
+3214-oil-above: draws 1009, triangles 1091296, 2275 MB held, 249 pieces up (0.4 s)
+3220-field-gate: draws 1148, triangles 1214173, 2297 MB held, 280 pieces up (2.5 s)
+3221-field-track: draws 1176, triangles 1245295, 2316 MB held, 284 pieces up (0.6 s)
+3222-field-stand: draws 1797, triangles 1237054, 2308 MB held, 290 pieces up (0.4 s)
+3223-field-snacks: draws 1157, triangles 1346934, 2337 MB held, 290 pieces up (0.0 s)
+3224-field-buses: draws 982, triangles 1232451, 2298 MB held, 291 pieces up (0.1 s)
+3225-field-above: draws 1281, triangles 1011833, 2330 MB held, 289 pieces up (0.0 s)
+3230-lake-gate: draws 918, triangles 823821, 2270 MB held, 253 pieces up (1.0 s)
+3231-lake-camp: draws 1000, triangles 850037, 2281 MB held, 259 pieces up (0.1 s)
+3232-lake-ramp: draws 887, triangles 738576, 2274 MB held, 262 pieces up (0.1 s)
+3233-lake-shore: draws 1311, triangles 1160394, 2303 MB held, 264 pieces up (0.0 s)
+3234-lake-dock: draws 851, triangles 541584, 2239 MB held, 266 pieces up (0.0 s)
+3240-cow-camp: draws 1004, triangles 1136374, 2306 MB held, 259 pieces up (2.1 s)
+3270-lift-0: draws 958, triangles 1417683, 2251 MB held, 291 pieces up (3.2 s)
+3271-lift-1: draws 943, triangles 1415938, 2250 MB held, 315 pieces up (0.6 s)
+3272-lift-2: draws 962, triangles 1664819, 2247 MB held, 302 pieces up (2.2 s)
+3273-lift-3: draws 1321, triangles 1382206, 2370 MB held, 338 pieces up (3.7 s)
+3274-lift-4: draws 1195, triangles 1179809, 2361 MB held, 353 pieces up (0.2 s)
+3275-lift-5: draws 1401, triangles 1655007, 2340 MB held, 330 pieces up (2.2 s)
+3276-lift-6: draws 1267, triangles 1640073, 2360 MB held, 326 pieces up (0.7 s)
+3277-run: draws 1069, triangles 1031530, 2308 MB held, 336 pieces up (1.9 s)
+3280-winter-home: draws 2127, triangles 1572132, 2365 MB held, 331 pieces up (3.9 s)
+3281-winter-home: draws 2432, triangles 2062735, 2329 MB held, 355 pieces up (0.7 s)
+3282-winter-home: draws 2657, triangles 1713259, 2416 MB held, 357 pieces up (0.0 s)
+3283-winter-home: draws 2978, triangles 2530160, 2422 MB held, 360 pieces up (0.1 s)
+3284-winter-home: draws 1894, triangles 1161811, 2409 MB held, 363 pieces up (0.0 s)
+3250-desert-0: draws 1268, triangles 696867, 2321 MB held, 303 pieces up (2.2 s)
+3251-desert-1: draws 1127, triangles 805137, 2323 MB held, 269 pieces up (0.7 s)
+3252-desert-2: draws 1174, triangles 808502, 2326 MB held, 236 pieces up (0.6 s)
+3253-desert-3: draws 1290, triangles 795706, 2344 MB held, 351 pieces up (1.4 s)
+3254-desert-4: draws 922, triangles 702603, 2317 MB held, 305 pieces up (0.6 s)
+3255-desert-5: draws 1069, triangles 822333, 2323 MB held, 262 pieces up (0.7 s)
+3256-desert-6: draws 999, triangles 683458, 2325 MB held, 264 pieces up (1.8 s)
+3257-desert-7: draws 1243, triangles 1079431, 2352 MB held, 319 pieces up (0.8 s)
+3260-speed-week: draws 998, triangles 991577, 2274 MB held, 148 pieces up (0.8 s)
+3261-streamliner: draws 893, triangles 630211, 2275 MB held, 149 pieces up (0.0 s)
+3262-desert-above: draws 1195, triangles 640868, 2320 MB held, 310 pieces up (2.0 s)
+no errors
